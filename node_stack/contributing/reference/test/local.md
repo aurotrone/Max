@@ -27,11 +27,11 @@ usual routing.
 
 Gateway configurations marked exclusive drain other test plans before starting
 and finish before later plans are admitted. This applies to full-suite runs and
-explicit `AUROTRONE_TEST_PROJECTS_PARALLEL` overrides as well as automatic
+explicit `MAX_TEST_PROJECTS_PARALLEL` overrides as well as automatic
 exact-target scheduling. Ordinary plans retain their configured parallelism.
 
 Tests that create real managed worktrees must satisfy the
-[capacity and disk-space requirements](https://docs.aurotrone.ai/concepts/managed-worktrees#capacity-and-disk-space),
+[capacity and disk-space requirements](https://docs.max.ai/concepts/managed-worktrees#capacity-and-disk-space),
 including the additional allowance for executable setup scripts. Keep that space
 available throughout the run.
 
@@ -95,21 +95,21 @@ reconcile dependencies before the remote wrapper starts.
 Node 24.24.0+ or Node 26.15.1+ is required for orchestration and build preparation.
 Older Node bindings can truncate SQLite TEXT values at embedded NUL characters.
 
-### Aurotrone Bun fork
+### Max Bun fork
 
-Local source development uses the [Aurotrone Bun fork](https://github.com/aurotrone/bun)
+Local source development uses the [Max Bun fork](https://github.com/max/bun)
 for tests, `pnpm dev`, local formatting, and linting.
 The exact release, revision, and checksums are pinned in
-`scripts/lib/aurotrone-bun.json`. Use this fork for the Bun development path:
+`scripts/lib/max-bun.json`. Use this fork for the Bun development path:
 its runtime and built-in formatter and linter are the versions validated against
 this repository. These defaults do not change an installed Gateway's runtime;
-see [Bun compatibility](https://docs.aurotrone.ai/install/bun-compatibility).
+see [Bun compatibility](https://docs.max.ai/install/bun-compatibility).
 
 `scripts/lib/pinned-bun.mts` owns resolution for tests, `pnpm dev`, formatting,
 and linting. On first use it downloads the pinned release through
-`scripts/stage-aurotrone-bun.sh`, verifies the archive and executable checksums
+`scripts/stage-max-bun.sh`, verifies the archive and executable checksums
 and release identity, and caches the executable at
-`~/.cache/aurotrone/bun/<tag>/<platform>-<arch>/bin/bun`. `XDG_CACHE_HOME` replaces
+`~/.cache/max/bun/<tag>/<platform>-<arch>/bin/bun`. `XDG_CACHE_HOME` replaces
 `~/.cache` when set. Later runs reuse the verified cache; no global Bun installation
 or manual `PATH` change is required.
 
@@ -165,28 +165,28 @@ patterns. Selecting Bun lint retains the existing pipeline, configuration,
 type-aware checks, shards, and resource policy. Other phases, such as stylesheet
 linting, retain their own tools. Dedicated generated-artifact and docs formatters
 keep their existing oxfmt contracts; see the
-[formatter caller inventory](https://github.com/aurotrone/aurotrone/blob/main/scripts/README.md#formatting-and-lint-selection).
+[formatter caller inventory](https://github.com/max/Max/blob/main/scripts/README.md#formatting-and-lint-selection).
 
 Use the selectors to compare tools or force a fallback:
 
 ```sh
-AUROTRONE_VITEST_RUNTIME=node pnpm test <path-or-filter>
-AUROTRONE_VITEST_RUNTIME=bun pnpm test <path-or-filter>
-AUROTRONE_VITEST_RUNTIME=node pnpm dev
-AUROTRONE_FORMAT_TOOL=oxfmt pnpm format
-AUROTRONE_FORMAT_TOOL=bun pnpm format:check
-AUROTRONE_LINT_TOOL=oxlint pnpm lint
-AUROTRONE_LINT_TOOL=bun pnpm lint
+MAX_VITEST_RUNTIME=node pnpm test <path-or-filter>
+MAX_VITEST_RUNTIME=bun pnpm test <path-or-filter>
+MAX_VITEST_RUNTIME=node pnpm dev
+MAX_FORMAT_TOOL=oxfmt pnpm format
+MAX_FORMAT_TOOL=bun pnpm format:check
+MAX_LINT_TOOL=oxlint pnpm lint
+MAX_LINT_TOOL=bun pnpm lint
 ```
 
 Explicit `bun` selection fails if the executable is unavailable instead of
 silently using another tool. Explicit Node, oxfmt, or oxlint selection suppresses the
-fallback notice. `AUROTRONE_BUN_PATH=/absolute/path/to/bun` overrides the executable
+fallback notice. `MAX_BUN_PATH=/absolute/path/to/bun` overrides the executable
 for every Bun-selected command. This custom binary must be executable, but does
 not receive the pinned cache's checksum validation. An invalid path follows the
 command's explicit-selection or fallback behavior above. To verify a custom
 binary, compare its `--revision` output with the `revision` in
-`scripts/lib/aurotrone-bun.json`.
+`scripts/lib/max-bun.json`.
 
 To identify the selected formatter and linter locally, use the same environment
 as the real command and request their versions:
@@ -211,7 +211,7 @@ eligible tests; Full Release Validation runs Node and Bun. Named Node-only
 contracts and direct-entrypoint lanes retain their declared runtime. A standalone
 wrapper with `CI` set to a nonempty value other than `false` defaults tests to Node
 unless runtime policy selects Bun. CI Bun tests use the workflow-provisioned
-`bun` on `PATH` and verify its revision, unless `AUROTRONE_BUN_PATH` supplies it.
+`bun` on `PATH` and verify its revision, unless `MAX_BUN_PATH` supplies it.
 See [CI runtime selection](../../ci/pipeline.md#test-runtime-selection).
 
 CI formatting always gates on oxfmt and checks that pinned Bun identifies the same
@@ -221,28 +221,28 @@ against the same prepared configs and files. The existing lint jobs fail if exit
 status or full diagnostic multisets differ, preserving duplicate findings and all
 spans, messages, severity, and help text. Only rule spelling, documentation URLs,
 report order, and timing metadata are normalized. No additional runner is needed.
-Windows CI retains oxlint alone unless `AUROTRONE_BUN_PATH` supplies an executable;
+Windows CI retains oxlint alone unless `MAX_BUN_PATH` supplies an executable;
 automatic fork staging supports macOS and Linux.
 Metadata queries and commands that write fixes or output files do not run parity.
 
 On macOS, Bun test runs select SQLite like a standalone Bun install and refuse
-Apple's system library; see [SQLite library selection](https://docs.aurotrone.ai/install/bun-compatibility#sqlite-library-selection).
+Apple's system library; see [SQLite library selection](https://docs.max.ai/install/bun-compatibility#sqlite-library-selection).
 For an x64 Bun under Rosetta, build the pinned library with
 `scripts/build-mac-sqlite.sh universal <dir>` and set
-`AUROTRONE_SQLITE_LIBRARY=<dir>/lib/libsqlite3.dylib`.
+`MAX_SQLITE_LIBRARY=<dir>/lib/libsqlite3.dylib`.
 
 For the CI Control UI comparison, run the full selection on Node followed by Bun:
 
 ```sh
-AUROTRONE_NODE_TEST_CONFIGS_JSON='["ui/vitest.config.ts"]' \
-AUROTRONE_NODE_TEST_VITEST_ARGS_JSON='["--maxWorkers", "3"]' \
-AUROTRONE_CI_TEST_RUNTIME_POLICY=dual-all \
+MAX_NODE_TEST_CONFIGS_JSON='["ui/vitest.config.ts"]' \
+MAX_NODE_TEST_VITEST_ARGS_JSON='["--maxWorkers", "3"]' \
+MAX_CI_TEST_RUNTIME_POLICY=dual-all \
 node --import tsx scripts/ci-run-node-test-shard.mts
 ```
 
 The Node pass covers the complete selection; exact Node-only retention contracts
 stay on Node. To run the CI Bun selection with its named Node companions, use
-`AUROTRONE_CI_TEST_RUNTIME_POLICY=bun-all` in the same command.
+`MAX_CI_TEST_RUNTIME_POLICY=bun-all` in the same command.
 
 Test processes and their CLI fixtures keep Sparkplug baseline compilation enabled
 but run it synchronously. This avoids a Node 24 shutdown deadlock where a
@@ -267,14 +267,14 @@ The test toolchain pins stable Vitest `5.0.3`, including its browser and coverag
 packages. Use `describe(name, { concurrent: false }, callback)` for ordered
 suites. Await asynchronous assertions, keep `vi.mock`/`vi.hoisted` at module
 scope, and perform actions whose mock calls you assert inside the test.
-Aurotrone sets `clearMocks: false`, so setup and `beforeAll` calls are preserved.
+Max sets `clearMocks: false`, so setup and `beforeAll` calls are preserved.
 Clear or reset each assertion's owned mock actions explicitly as needed.
 Name patterns spanning suites use `suite > test`; native JSON retains its
 space-joined `fullName`, so evidence readers match `ancestorTitles` plus `title`.
 
 Filesystem transform caching uses `test.fsModuleCache` and
-`test.fsModuleCachePath`; the existing `AUROTRONE_VITEST_FS_MODULE_CACHE` and
-`AUROTRONE_VITEST_FS_MODULE_CACHE_PATH` controls retain their ownership and
+`test.fsModuleCachePath`; the existing `MAX_VITEST_FS_MODULE_CACHE` and
+`MAX_VITEST_FS_MODULE_CACHE_PATH` controls retain their ownership and
 disable behavior. Cache-key plugins use `defineCacheKeyGenerator`.
 The jsdom lanes optimize Lit and its exported subpaths together through
 `deps.optimizer.client`. CodeMirror and Lezer stay in Vite's module graph so
@@ -411,7 +411,7 @@ nor a fallback. Build errors, missing artifacts, and changes to recorded build
 inputs fail the run. Optional locale inputs are recorded even while absent;
 creating one invalidates cached compilation. Compilation includes the native subprocess fixtures before
 they impose resource limits. Third-party dependencies remain external except for
-the always-bundled Aurotrone packages. fs-safe remains external so its native loader
+the always-bundled Max packages. fs-safe remains external so its native loader
 resolves the optional platform package from fs-safe's own dependency scope, including
 nested pnpm installs. Compiled workers use that same installed package; they do not
 copy native binaries. Native mode defaults to `auto` on macOS, Linux, and Windows.
@@ -438,8 +438,8 @@ trailer.
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm test`                                       | Explicit file/directory targets route through scoped Vitest lanes. Untargeted runs are full-suite proof: fixed shard groups expand to leaf configs for local parallel execution, with the expected shard fanout printed before starting. The extension group always expands to per-extension shard configs instead of one giant root-project process. |
 | `pnpm test:changed`                               | Cheap smart changed-test run: precise targets from direct test edits, sibling `*.test.ts` files, explicit source mappings, and the local import graph. Broad/config/package changes are skipped unless they map to precise tests.                                                                                                                     |
-| `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed` | Explicit broad changed-test run; use when a test harness/config/package edit should fall back to Vitest's broader changed-test behavior.                                                                                                                                                                                                              |
-| `pnpm test:force`                                 | Frees the configured Aurotrone gateway port (default `18789`), then runs the full suite with an isolated gateway port so server tests do not collide with a running instance.                                                                                                                                                                          |
+| `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed` | Explicit broad changed-test run; use when a test harness/config/package edit should fall back to Vitest's broader changed-test behavior.                                                                                                                                                                                                              |
+| `pnpm test:force`                                 | Frees the configured Max gateway port (default `18789`), then runs the full suite with an isolated gateway port so server tests do not collide with a running instance.                                                                                                                                                                          |
 | `pnpm test:coverage`                              | Emits an informational V8 coverage report for the default unit lane (`vitest.unit.config.ts`); no coverage thresholds are enforced.                                                                                                                                                                                                                   |
 | `pnpm test:coverage:changed`                      | Unit coverage only for files changed since `origin/main`.                                                                                                                                                                                                                                                                                             |
 | `pnpm changed:lanes`                              | Shows the architectural lanes triggered by the diff against `origin/main`.                                                                                                                                                                                                                                                                            |
@@ -462,7 +462,7 @@ Remote filesystem fixtures that execute GNU `stat` and `readlink` run locally
 only on Linux. The shared leading-`@` file-tool scenario
 also runs against a portable remote-only bridge on every platform. Native
 Python helper coverage remains separate, including macOS; these fixture gates
-do not restrict the [SSH backend's Gateway host](https://docs.aurotrone.ai/gateway/sandboxing#ssh-backend).
+do not restrict the [SSH backend's Gateway host](https://docs.max.ai/gateway/sandboxing#ssh-backend).
 
 Tests that discover real bundled provider runtimes declare that prerequisite in
 `scripts/lib/vitest-build-prerequisites.mts`, including Telegram sticker-model
@@ -496,9 +496,9 @@ If an explicitly requested full local run fails, isolate the failed tests with
 prove a repair. For a PR CI failure, read its published classification, fix new
 failures, run `pnpm test:ci-failed <pr> --run` until those pass locally, then push
 once. Pre-existing failures follow the
-[failure-table landing rule](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
+[failure-table landing rule](https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/landing.md#red-main-and-inherited-failures).
 Never rerun CI just to chase green. For memory-constrained hosts explicitly
 running the full local suite:
 
-- `AUROTRONE_VITEST_MAX_WORKERS=1 pnpm test`
-- `AUROTRONE_VITEST_FS_MODULE_CACHE_PATH=/tmp/aurotrone-vitest-cache pnpm test:changed`
+- `MAX_VITEST_MAX_WORKERS=1 pnpm test`
+- `MAX_VITEST_FS_MODULE_CACHE_PATH=/tmp/max-vitest-cache pnpm test:changed`

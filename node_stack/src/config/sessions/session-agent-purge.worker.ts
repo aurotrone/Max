@@ -1,5 +1,5 @@
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import { applySessionEntryMaintenanceInDatabase } from "./session-accessor.sqlite-maintenance-store.js";
 import { prepareSessionEntryReplacementPublication } from "./session-accessor.sqlite-replacement-publication.js";
 import {
@@ -28,7 +28,7 @@ export function commitSessionAgentPurge(
   context: AgentWorkerOperationContext,
 ) {
   const mutate = <Receipt extends object>(
-    database: AurotroneAgentDatabase,
+    database: MaxAgentDatabase,
     wrapReceipt: (receipt: SessionEntryPatchReceipt) => Receipt,
   ): Receipt => {
     const result = commitSessionAgentPurgeInDatabase(database, input, (current) =>

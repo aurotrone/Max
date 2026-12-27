@@ -32,7 +32,7 @@ const sameReferences = (actual: unknown[], expected: unknown[]) =>
 it("coalesces a new projected boundary's invocation without borrowing from the previous turn", () => {
   const previous = assistant([toolCall("call", { turn: "old" })]);
   const current = assistant([toolCall("call", { turn: "new" })], {
-    __aurotrone: { turnBoundary: true },
+    __max: { turnBoundary: true },
   });
   const rows = messages([
     item(previous, "previous"),
@@ -77,7 +77,7 @@ const call = (status?: AgentActivityItem["status"], live = false) =>
     {
       activity: [{ ...activity(status), ...(!live && !status ? { unpairedCall: true } : {}) }],
       ...(live
-        ? { __aurotroneToolStreamLive: true, __aurotroneToolStreamResultReceived: false }
+        ? { __maxToolStreamLive: true, __maxToolStreamResultReceived: false }
         : {}),
     },
     live ? "live" : "history",
@@ -124,7 +124,7 @@ it("keeps a persisted call after its narration when an earlier live echo is pres
   const prose = { type: "text", text: "Inspecting the project." };
   const position = { source: "source", rawSeq: 5 };
   const persisted = execution([prose, activeCall], {
-    __aurotrone: { id: "same-assistant", runId: "run", transcriptPosition: position },
+    __max: { id: "same-assistant", runId: "run", transcriptPosition: position },
   });
   const rows = messages([call("completed", true), persisted]);
   expect(rows.map((row) => extractToolCardsCached(row).map((card) => card.callId))).toEqual([

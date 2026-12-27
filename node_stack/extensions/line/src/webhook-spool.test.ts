@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
 import type { webhook } from "@line/bot-sdk";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   observeChannelIngressQueueWrite,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import * as channelOutbound from "aurotrone/plugin-sdk/channel-outbound";
-import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createMockIncomingRequest, createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import * as channelOutbound from "max/plugin-sdk/channel-outbound";
+import type { ChannelIngressQueue } from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createMockIncomingRequest, createMockServerResponse } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLineNodeWebhookHandler } from "./webhook-node.js";
 import {
@@ -67,7 +67,7 @@ function acceptEvent(
 }
 describe("LINE webhook spool", () => {
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
   it("does not acknowledge when durable enqueue fails", async () => {
     await withQueue(async (queue) => {

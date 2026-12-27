@@ -71,25 +71,25 @@ function preparePolicy(
 
 const canonicalize = () => canonicalizeProviderModelId("policy-fixture", "authored-id");
 const selectBundled = (root: string) => {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", root);
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", root);
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
 };
 
 describe("provider policy generations", () => {
   it.each([false, true])("reuses completed private registry policies (missing=%s)", (missing) => {
-    const bundled = tempDirs.make("aurotrone-policy-private-");
+    const bundled = tempDirs.make("max-policy-private-");
     const root = path.join(bundled, "policy-fixture");
     const write = policyFiles(root, "commonjs", missing ? undefined : "private-model");
     write("index.js", 'module.exports = { id: "policy-fixture", register() {} };');
     write(
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       JSON.stringify({
         id: "policy-fixture",
         configSchema: { type: "object", additionalProperties: false },
       }),
     );
     selectBundled(bundled);
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
     const registry = loadPluginRegistryHandle({
       config: {
         plugins: {
@@ -137,7 +137,7 @@ describe("provider policy generations", () => {
   });
 
   it("reuses bundled policy libraries across registry selection and retirement", () => {
-    const root = tempDirs.make("aurotrone-policy-generation-");
+    const root = tempDirs.make("max-policy-generation-");
     const firstCache = createPluginCache();
     const { registry: first, record: firstRecord } = withCache(firstCache, () =>
       preparePolicy(path.join(root, "first"), "first"),
@@ -173,7 +173,7 @@ describe("provider policy generations", () => {
   });
 
   it("reads the current managed policy when a registry view changes owners", async () => {
-    const root = tempDirs.make("aurotrone-policy-owner-");
+    const root = tempDirs.make("max-policy-owner-");
     const first = preparePolicy(path.join(root, "first"), "first", "global");
     const missing = preparePolicy(path.join(root, "missing"), undefined, "global");
     const next = preparePolicy(path.join(root, "next"), "next", "global");
@@ -191,7 +191,7 @@ describe("provider policy generations", () => {
 
   it("keeps default account lookup independent of a quiesced policy when models inherit the provider URL", () => {
     const { registry, record } = preparePolicy(
-      tempDirs.make("aurotrone-policy-account-"),
+      tempDirs.make("max-policy-account-"),
       "first",
       "global",
     );
@@ -211,7 +211,7 @@ describe("provider policy generations", () => {
   });
 
   it("does not retain an absent policy while an unpublished registry is assembled", () => {
-    const root = tempDirs.make("aurotrone-policy-registration-");
+    const root = tempDirs.make("max-policy-registration-");
     selectBundled(root);
     const registry = createEmptyPluginRegistry();
     withCache(createPluginCache(), () =>
@@ -228,16 +228,16 @@ describe("provider policy generations", () => {
   });
 
   it("keeps bundled environment selection in the cache identity", () => {
-    const root = tempDirs.make("aurotrone-policy-environment-");
+    const root = tempDirs.make("max-policy-environment-");
     for (const marker of ["first", "second"]) {
       const pluginRoot = path.join(root, marker, "policy-fixture");
       policyFiles(pluginRoot, "commonjs", marker);
     }
     selectBundled(path.join(root, "first"));
     expect(canonicalize()).toBe("first");
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(root, "second"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(root, "second"));
     expect(canonicalize()).toBe("second");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     expect(directPolicy("policy-fixture")).toBeNull();
   });
 });

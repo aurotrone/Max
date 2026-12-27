@@ -6,9 +6,9 @@ import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -17,7 +17,7 @@ import { expandProvider, openTencentTokenHubKeyForm } from "./model-providers.te
 import { respondAsReasoningModel } from "./reasoning-upstream.test-support.js";
 
 const SAVED_KEY_WARNING =
-  "Aurotrone couldn’t verify access with this key. Check the key and its permissions.";
+  "Max couldn’t verify access with this key. Check the key and its permissions.";
 
 const STATUS_BY_KEY: Record<string, [number, string]> = {
   "sk-synthetic-revoked": [401, "Incorrect API key provided"],
@@ -29,7 +29,7 @@ const STATUS_BY_KEY: Record<string, [number, string]> = {
   ],
 };
 const firstFailureReplyAt = new Map<string, number>();
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const tempDirs = createTempDirTracker();
 const suite = createControlUiE2eSuite({
   name: "Saving an API key checks it against the provider",
@@ -95,11 +95,11 @@ const suite = createControlUiE2eSuite({
       globalThis.fetch.mock = {};
     `,
     );
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "model-key-save-check",
       reserveIdlePort: false,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         VITEST: undefined,
         NODE_ENV: undefined,
         NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${providerTransport}`,
@@ -209,7 +209,7 @@ suite.define(() => {
             row.getByRole("button", { name: "Test access: OpenAI", exact: true }).isEnabled(),
           )
           .toBe(true);
-        if (process.env.AUROTRONE_UI_E2E_RECORD === "1") {
+        if (process.env.MAX_UI_E2E_RECORD === "1") {
           const frame = await takeControlUiScreenshotFrame(page, page.locator(".shell"), [row], {
             elements: [status],
             animations: "disabled",

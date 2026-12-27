@@ -32,7 +32,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("aurotrone.chat concurrency", () => {
+describe("max.chat concurrency", () => {
   it("tracks every accepted request as active while serializing expensive execution", async () => {
     const firstStarted = createDeferred();
     const secondStarted = createDeferred();
@@ -59,8 +59,8 @@ describe("aurotrone.chat concurrency", () => {
     } as unknown as GatewayRequestContext;
     const handleChat = (sessionId: string) => {
       const params = { sessionId, message: "yes" };
-      return systemAgentHandlers["aurotrone.chat"]!({
-        req: gatewayRequest(sessionId, "aurotrone.chat", params),
+      return systemAgentHandlers["max.chat"]!({
+        req: gatewayRequest(sessionId, "max.chat", params),
         params,
         client: defaultClient,
         context,

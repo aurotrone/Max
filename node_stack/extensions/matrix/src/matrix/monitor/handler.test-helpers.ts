@@ -1,9 +1,9 @@
-import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
-import type { RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
-import { finalizeInboundContext as finalizeCoreInboundContext } from "aurotrone/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
-import { enqueueSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
+import * as channelInbound from "max/plugin-sdk/channel-inbound";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
+import type { RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
+import { finalizeInboundContext as finalizeCoreInboundContext } from "max/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
+import { enqueueSystemEvent } from "max/plugin-sdk/system-event-runtime";
 import { vi, type Mock } from "vitest";
 import type {
   MatrixConfig,
@@ -17,7 +17,7 @@ import { EventType, type MatrixRawEvent, type RoomMessageEventContent } from "./
 
 type MatrixMonitorHandlerParams = Parameters<typeof createMatrixRoomMessageHandler>[0];
 type MatrixDispatchInput = Parameters<
-  typeof import("aurotrone/plugin-sdk/reply-runtime").dispatchInboundMessage
+  typeof import("max/plugin-sdk/reply-runtime").dispatchInboundMessage
 >[0];
 type MatrixDispatchInboundMessage = (params: {
   ctx: MatrixDispatchInput["ctx"];
@@ -171,7 +171,7 @@ export function createMatrixHandlerTestHarness(
     dispatcherOptions,
     replyOptions,
   }: Parameters<
-    typeof import("aurotrone/plugin-sdk/reply-runtime").dispatchInboundMessageWithBufferedDispatcher
+    typeof import("max/plugin-sdk/reply-runtime").dispatchInboundMessageWithBufferedDispatcher
   >[0]) => {
     const prepared = createReplyDispatcherWithTyping(dispatcherOptions);
     try {

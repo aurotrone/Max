@@ -41,7 +41,7 @@ vi.mock("./media-probe.js", async (importOriginal) => ({
 }));
 
 const { createSource, resolveTranscode, resolveMetadata } = usePlaybackFixture(
-  "aurotrone-playback-transcode-",
+  "max-playback-transcode-",
   ["../infra/fs-safe.js", "./ffmpeg-exec.js", "./media-probe.js"],
 );
 

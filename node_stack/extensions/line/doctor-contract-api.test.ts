@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/account-resolution";
+import type { MaxConfig } from "max/plugin-sdk/account-resolution";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests as createChannelIngressQueue,
   listChannelIngressQueueAccountIdsForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorStateMigrationContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorStateMigrationContext } from "max/plugin-sdk/runtime-doctor-migrations";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { createEvent } from "./src/webhook-spool.test-support.js";
@@ -16,7 +16,7 @@ import { createEvent } from "./src/webhook-spool.test-support.js";
 const migration = stateMigrations[0]!;
 let stateDir: string;
 
-function migrationParams(config: AurotroneConfig = {}) {
+function migrationParams(config: MaxConfig = {}) {
   const open = <TPayload, TMetadata = unknown, TCompletedMetadata = unknown>(openOptions?: {
     accountId?: string;
   }) =>
@@ -48,7 +48,7 @@ function migrationParams(config: AurotroneConfig = {}) {
   };
 }
 
-async function expectMigration(config: AurotroneConfig, rows: Record<string, string>, note = "") {
+async function expectMigration(config: MaxConfig, rows: Record<string, string>, note = "") {
   for (const [accountId, webhookEventId] of Object.entries(rows)) {
     const legacySeed = createChannelIngressQueue<{
       version: number;
@@ -85,11 +85,11 @@ async function expectMigration(config: AurotroneConfig, rows: Record<string, str
 }
 
 beforeEach(async () => {
-  stateDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-line-doctor-")));
+  stateDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "max-line-doctor-")));
 });
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await fs.rm(stateDir, { recursive: true, force: true });
 });
 

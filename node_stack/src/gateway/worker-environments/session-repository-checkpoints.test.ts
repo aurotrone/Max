@@ -10,9 +10,9 @@ import type { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import * as processExec from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import * as publicationSnapshot from "../github-repository-publication-snapshot.js";
 import {
@@ -38,7 +38,7 @@ const assertCurrent = () => {};
 const hash = (bytes: string) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 const readText = (root: string, name: string) => fs.readFile(path.join(root, name), "utf8");
 const listRefs = (root: string, prefix = "worker-result-candidates/") =>
-  git(root, ["for-each-ref", "--format=%(refname)", `refs/aurotrone/${prefix}`]);
+  git(root, ["for-each-ref", "--format=%(refname)", `refs/max/${prefix}`]);
 const hasRef = (root: string, stagedResultRef: string) =>
   hasWorkerWorkspaceResultRef({ root, stagedResultRef });
 async function candidateLocks(root: string, candidates: string[], locked: boolean) {
@@ -66,18 +66,18 @@ function authority(message = "checkpoint authority closed") {
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const root of roots.splice(0)) {
-    await closeAurotroneStateDatabaseByPathAsync(path.join(root, "aurotrone.sqlite"));
+    await closeMaxStateDatabaseByPathAsync(path.join(root, "max.sqlite"));
     await fs.rm(root, { recursive: true, force: true });
   }
 });
 
 async function fixture(editContent?: string, repository = false) {
-  // aurotrone-temp-dir: allow database closure and artifact cleanup share this root.
+  // max-temp-dir: allow database closure and artifact cleanup share this root.
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-repository-checkpoint-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-repository-checkpoint-")),
   );
   roots.push(root);
-  const database = openAurotroneStateDatabase({ path: path.join(root, "aurotrone.sqlite") });
+  const database = openMaxStateDatabase({ path: path.join(root, "max.sqlite") });
   const store = createSessionRepositoryWorkspaceStore({ path: database.path });
   const remote = path.join(root, "remote");
   await fs.mkdir(remote);
@@ -232,7 +232,7 @@ it.for([
       });
       await Promise.race([held.promise, queueOwner]);
       const queue = resolveGlobalSingleton<KeyedAsyncQueue>(
-        Symbol.for("aurotrone.gitRefMutations"),
+        Symbol.for("max.gitRefMutations"),
         () => {
           throw new Error("Git ref queue not initialized");
         },
@@ -259,7 +259,7 @@ it.for([
     const mkdtemp = fs.mkdtemp.bind(fs);
     vi.spyOn(fs, "mkdtemp").mockImplementation(async (...args) => {
       const result = await mkdtemp(...args);
-      if (path.basename(args[0]).startsWith("aurotrone-workspace-import-")) {
+      if (path.basename(args[0]).startsWith("max-workspace-import-")) {
         importRoots.push(result);
         if (boundary === "before-preparation" && importRoots.length === 2) {
           await pause();
@@ -439,7 +439,7 @@ it("reuses accepted blobs while preserving cumulative provenance, deletions and 
   expect(await unchanged.publish()).toEqual(accepted);
   expect(importBytes).toHaveLength(2);
   expect(await hasRef(f.artifact, workerWorkspaceResultRef("unchanged-claim"))).toBe(true);
-  await closeAurotroneStateDatabaseByPathAsync(f.database.path);
+  await closeMaxStateDatabaseByPathAsync(f.database.path);
   await withCheckpoint(f.read(), async (snapshot) => {
     expectBytesEqual(
       await fs.readFile(path.join(snapshot.stagingRoot, "first.bin")),
@@ -539,7 +539,7 @@ it("recovers a published artifact after the acceptance transaction fails, withou
   await expect(prepared.publish()).rejects.toThrow("transaction interrupted");
   acceptance.mockRestore();
   await prepared.discard();
-  await closeAurotroneStateDatabaseByPathAsync(database.path);
+  await closeMaxStateDatabaseByPathAsync(database.path);
   const reopened = createSessionRepositoryWorkspaceStore({ path: database.path });
   const recovery = {
     store: reopened,
@@ -587,7 +587,7 @@ it.each(["caller", "database"] as const)(
       await fs.mkdir(artifact, { recursive: true });
       await fs.writeFile(path.join(artifact, "retained-owner"), "accepted target");
       if (retired === "database") {
-        await closeAurotroneStateDatabaseByPathAsync(store.path);
+        await closeMaxStateDatabaseByPathAsync(store.path);
       } else {
         guard.current = false;
       }

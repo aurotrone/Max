@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { PreservedSessionWorktree } from "../../packages/gateway-protocol/src/index.js";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import {
@@ -39,7 +39,7 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getChildLogger } from "../logging/logger.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 
 function belongsToSession(record: ManagedWorktreeRecord, sessionKey: string) {
   return record.ownerKind === "session" && record.ownerId === sessionKey;
@@ -48,7 +48,7 @@ function belongsToSession(record: ManagedWorktreeRecord, sessionKey: string) {
 export async function finalizeDetachedSessionWorktree(params: {
   id: string;
   env: NodeJS.ProcessEnv;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
 }): Promise<void> {
   params.context.admission.assertCurrent();
   const worktrees = new ManagedWorktreeService({ env: params.env });

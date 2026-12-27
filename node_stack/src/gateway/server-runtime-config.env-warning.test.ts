@@ -42,25 +42,25 @@ describe("Gateway legacy environment warning", () => {
     const [message, options] = emitWarning.mock.calls.at(0) ?? [];
     expect(message).toContain("Legacy LEGACY_ environment variables");
     expect(message).toContain("3 total");
-    expect(message).toContain("replacing the legacy prefix with AUROTRONE_");
+    expect(message).toContain("replacing the legacy prefix with MAX_");
     expect(message).not.toContain("GATEWAY_TOKEN");
     expect(message).not.toContain("GATEWAY_PASSWORD");
     expect(message).not.toContain("forged");
     expect(options).toEqual({
-      code: "AUROTRONE_LEGACY_ENV_VARS",
+      code: "MAX_LEGACY_ENV_VARS",
       type: "DeprecationWarning",
     });
   });
 
-  it("does not warn for current AUROTRONE names", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "token");
+  it("does not warn for current MAX names", async () => {
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "token");
     await resolve();
 
     expect(emitWarning).not.toHaveBeenCalled();
   });
 
   it("warns only once after a successful emit", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "old-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "old-token");
     await resolve();
     vi.stubEnv("LEGACY_GATEWAY_TOKEN", "old-token");
     await resolve();

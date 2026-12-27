@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import { buffer } from "node:stream/consumers";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { encodePngRgba } from "../../media/png-encode.js";
 import { saveMediaBuffer } from "../../media/store.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { createImageGenerateTool } from "./image-generate-tool.js";
 
@@ -96,7 +96,7 @@ it("edits an inbound PNG with the exact OpenAI model and router credential, then
       }),
   });
   try {
-    await withAurotroneTestState({ label: "aurorouter-upload-edit" }, async (state) => {
+    await withMaxTestState({ label: "aurorouter-upload-edit" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: {
@@ -109,7 +109,7 @@ it("edits an inbound PNG with the exact OpenAI model and router credential, then
         },
       });
       const baseUrl = "http://127.0.0.1:" + claim.port;
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         plugins: { allow: ["aurorouter", "openai"], entries: { aurorouter: { enabled: true } } },
         agents: { defaults: { mediaModels: { image: { primary: "aurorouter/" + MODEL } } } },
         models: {
@@ -177,9 +177,9 @@ it("edits an inbound PNG with the exact OpenAI model and router credential, then
 });
 
 it("uses the same request key for inferred and explicit Google edit resolution", async () => {
-  await withAurotroneTestState({ label: "aurorouter-edit-resolution" }, async (state) => {
+  await withMaxTestState({ label: "aurorouter-edit-resolution" }, async (state) => {
     const model = "aurorouter/google/gemini-3-pro-image";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
       agents: { defaults: { mediaModels: { image: { primary: model } } } },
       models: {

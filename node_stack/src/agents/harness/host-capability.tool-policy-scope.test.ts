@@ -6,7 +6,7 @@ import {
   resetGlobalHookRunner,
 } from "../../plugins/hook-runner-global.js";
 import { createMockPluginRegistry } from "../../plugins/hooks.test-fixtures.js";
-import * as pluginTools from "../aurotrone-plugin-tools.js";
+import * as pluginTools from "../max-plugin-tools.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
 import { createPluginOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import { getGatewayToolCallerIdentity } from "../tools/gateway-caller-context.js";
@@ -34,7 +34,7 @@ async function observeHostTool(
 ) {
   setRuntimeConfigSnapshot({});
   let identity: ReturnType<typeof getGatewayToolCallerIdentity>;
-  vi.spyOn(pluginTools, "resolveAurotronePluginToolsForOptions").mockReturnValue([
+  vi.spyOn(pluginTools, "resolveMaxPluginToolsForOptions").mockReturnValue([
     {
       ...createStubTool("file_fetch"),
       execute: async () => {

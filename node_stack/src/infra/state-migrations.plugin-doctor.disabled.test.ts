@@ -55,9 +55,9 @@ it.each([
     "package.json": {
       name: "@fixture/inspection",
       version: "1.0.0",
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     },
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: pluginId,
       configSchema: { type: "object" },
       doctorContract: scenario.noMigrations
@@ -86,10 +86,10 @@ it.each([
   const env = {
     ...process.env,
     HOME: stateDir,
-    AUROTRONE_HOME: stateDir,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: stateDir,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   await using cache = createPluginCache();
   const result = await withPluginCache(cache, () =>

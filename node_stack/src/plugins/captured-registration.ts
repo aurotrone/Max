@@ -1,6 +1,6 @@
 import type { AgentHarnessImplementation } from "../agents/harness/types.js";
 import { normalizePluginCliRegistrationMetadata } from "../cli/program/command-descriptor-utils.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { StorageProvider } from "../storage/types.js";
 import type {
   AgentToolResultMiddleware,
@@ -32,14 +32,14 @@ import { normalizePluginToolMatcher } from "./tool-hook-matcher.js";
 import type {
   AnyAgentTool,
   CliBackendPlugin,
-  AurotronePluginApi,
+  MaxPluginApi,
   ImageGenerationProviderPlugin,
   MediaUnderstandingProviderPlugin,
   TranscriptSourceProvider,
   MigrationProviderPlugin,
   MusicGenerationProviderPlugin,
-  AurotronePluginCliRootCommandDescriptor,
-  AurotronePluginCliRegistrar,
+  MaxPluginCliRootCommandDescriptor,
+  MaxPluginCliRegistrar,
   ProviderPlugin,
   RealtimeTranscriptionProviderPlugin,
   RealtimeVoiceProviderPlugin,
@@ -52,10 +52,10 @@ import type {
 } from "./types.js";
 
 type CapturedPluginCliRegistration = {
-  register: AurotronePluginCliRegistrar;
+  register: MaxPluginCliRegistrar;
   parentPath: string[];
   commands: string[];
-  descriptors: AurotronePluginCliRootCommandDescriptor[];
+  descriptors: MaxPluginCliRootCommandDescriptor[];
 };
 
 export type CapturedPluginRegistration = ReturnType<typeof createCapturedPluginRegistration>;
@@ -75,11 +75,11 @@ function captureCapabilityInto<T extends { id: string }>(entries: T[]) {
 }
 
 export function createCapturedPluginRegistration(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   contracts?: PluginManifestContracts;
   id?: string;
   name?: string;
-  registrationMode?: AurotronePluginApi["registrationMode"];
+  registrationMode?: MaxPluginApi["registrationMode"];
   source?: string;
 }) {
   const captured = {
@@ -252,7 +252,7 @@ export function createCapturedPluginRegistration(params?: {
 
 export function capturePluginRegistration(
   params: NonNullable<Parameters<typeof createCapturedPluginRegistration>[0]> & {
-    register(api: AurotronePluginApi): void;
+    register(api: MaxPluginApi): void;
   },
 ): CapturedPluginRegistration {
   const captured = createCapturedPluginRegistration(params);

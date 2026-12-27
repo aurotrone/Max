@@ -8,7 +8,7 @@ import { resolveSessionModelRef } from "../agents/session-model-ref.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
 import { selectBySessionId } from "../config/sessions/session-entry-view.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveChatAttachmentMaxBytes } from "./chat-attachment-policy.js";
@@ -76,7 +76,7 @@ let sideForkLoad: Promise<typeof import("../agents/session-side-fork.js")> | und
 const loadSideFork = () => (sideForkLoad ??= import("../agents/session-side-fork.js"));
 
 export function createSessionCompanionAskRuntime(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   threads: Map<string, SessionCompanionThread>;
   now: () => number;
 }) {

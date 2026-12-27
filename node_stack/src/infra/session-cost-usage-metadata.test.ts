@@ -3,15 +3,15 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeConfiguredModel } from "../agents/test-helpers/provider-model-fixture.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { resolvePluginMetadataSnapshotAsync as resolveSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { loadSessionLogs } from "./session-cost-usage.js";
 
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 it("keeps an async forced fresh inventory outside the adopted process snapshot", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-async-usage-metadata-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("max-async-usage-metadata-") };
   const config = { plugins: { enabled: false } };
   const first = await resolveSnapshot({ config, env });
   expect(await resolveSnapshot({ config, env, index: first.index, allowCurrent: false })).not.toBe(
@@ -36,7 +36,7 @@ it.each(["database admission", "plugin cache"] as const)(
   "retains every log record or rejects when pricing loses its %s",
   async (owner) => {
     const sessionFile = path.join(tempDirs.make("usage-log-cancellation-"), "transcript.jsonl");
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.dirname(sessionFile));
+    vi.stubEnv("MAX_STATE_DIR", path.dirname(sessionFile));
     const logRecord = (message: Record<string, unknown>) =>
       JSON.stringify({ message: { role: "assistant", ...message } });
     await fs.writeFile(
@@ -60,10 +60,10 @@ it.each(["database admission", "plugin cache"] as const)(
     );
     const started = createDeferredCore<string>();
     const reading = createDeferredCore();
-    const executeRead = stateReads.executeExistingAurotroneStateRead;
-    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementationOnce(
+    const executeRead = stateReads.executeExistingMaxStateRead;
+    vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementationOnce(
       async (options, command, readOptions) => {
-        const context = readOptions?.context ?? captureAurotroneStateReadWorkerContext(options);
+        const context = readOptions?.context ?? captureMaxStateReadWorkerContext(options);
         started.resolve(context.admission.databasePath);
         await reading.promise;
         return executeRead(options, command, { ...readOptions, context });
@@ -77,7 +77,7 @@ it.each(["database admission", "plugin cache"] as const)(
       contextWindow: 8192,
       maxTokens: 1024,
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       models: {
         catalogRefresh: { enabled: false },
@@ -106,7 +106,7 @@ it.each(["database admission", "plugin cache"] as const)(
       expect(first).toBe("reading");
       retirement = owner === "plugin cache" ? retirePluginCache(cache) : undefined;
       if (owner === "database admission") {
-        await closeAurotroneStateDatabaseByPathAsync(await started.promise);
+        await closeMaxStateDatabaseByPathAsync(await started.promise);
       }
       reading.resolve();
       if (owner === "database admission") {

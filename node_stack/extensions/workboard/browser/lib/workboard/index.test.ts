@@ -1,7 +1,7 @@
 // @vitest-environment node
 import "../../test/host.setup.ts";
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import { expect, it } from "vitest";
 import { getWorkboardDependencyState } from "./card-state.ts";
 import { getWorkboardLifecycle, indexWorkboardSessions } from "./lifecycle.ts";

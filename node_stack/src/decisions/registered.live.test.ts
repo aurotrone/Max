@@ -11,7 +11,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createImageProcessor } from "../media/image-processor.js";
 import {
   clearPluginRegistryLoadCache,
@@ -20,7 +20,7 @@ import {
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { DecisionOutcome, DecisionOutcomeV2 } from "./host-outcomes.js";
 import { prepareDecisionProviderReload } from "./provider-reload.js";
 import type { DecisionBatchResultV2, DecisionBatchV2 } from "./types-v2.js";
@@ -47,7 +47,7 @@ const routes = [
     env: { GOOGLE_API_KEY: undefined },
   })),
 ].filter(
-  (route) => process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env[route.keyEnv]?.trim()),
+  (route) => process.env.MAX_LIVE_TEST === "1" && Boolean(process.env[route.keyEnv]?.trim()),
 );
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -55,9 +55,9 @@ describe.skipIf(routes.length === 0)("registered Decision live flow", () => {
   it.each(routes)(
     "evaluates text and supported inline media through $plugin/$model decision_evaluate",
     async ({ plugin, model: modelId, providers, env: routeEnv }) => {
-      const state = await createAurotroneTestState({ applyEnv: false });
-      const workspaceDir = tempDirs.make("aurotrone-decisions-live-");
-      const config: AurotroneConfig = {
+      const state = await createMaxTestState({ applyEnv: false });
+      const workspaceDir = tempDirs.make("max-decisions-live-");
+      const config: MaxConfig = {
         agents: {
           defaults: { workspace: workspaceDir, decisionModel: `${plugin}/${modelId}` },
           entries: { main: {} },
@@ -69,8 +69,8 @@ describe.skipIf(routes.length === 0)("registered Decision live flow", () => {
         ...state.envVars,
         ...routeEnv,
         CODEX_HOME: path.join(state.root, "empty-codex"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
         HTTP_PROXY: undefined,
         HTTPS_PROXY: undefined,
         ALL_PROXY: undefined,

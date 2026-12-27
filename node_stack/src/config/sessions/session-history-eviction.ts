@@ -17,12 +17,12 @@ import {
 import { runWithSessionControllerCleanup } from "../../sessions/session-controller.owner-context.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/max-agent-db.paths.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
 import { resolveStateDir } from "../paths.js";
 import {
@@ -106,7 +106,7 @@ async function inspectSessionHistoryDiskBudget(
     return { diskBudget: null, wouldMutate: false };
   }
   const params = { ...input, env: { ...(input.env ?? process.env) } };
-  params.env.AUROTRONE_STATE_DIR = resolveStateDir(params.env);
+  params.env.MAX_STATE_DIR = resolveStateDir(params.env);
   const { highWaterBytes, maxDiskBytes } = params.maintenance;
   if (maxDiskBytes == null || highWaterBytes == null) {
     return { diskBudget: null, wouldMutate: false };
@@ -170,7 +170,7 @@ async function inspectSessionHistoryDiskBudget(
 }
 
 export function collectAdmissionProtectedSessionIds(params: {
-  database: Pick<AurotroneAgentDatabase, "db">;
+  database: Pick<MaxAgentDatabase, "db">;
   storePath: string;
 }): Set<string> {
   return collectSessionAdmissionReferences({
@@ -183,7 +183,7 @@ export function collectAdmissionProtectedSessionIds(params: {
 }
 
 async function readHistoricalSessionIds(params: {
-  databaseOptions: AurotroneAgentDatabaseOptions;
+  databaseOptions: MaxAgentDatabaseOptions;
   preserveRecentMs?: number | null;
   reclamationMode?: SessionHistoryDiskBudgetParams["reclamationMode"];
   storePath: string;
@@ -200,7 +200,7 @@ async function readHistoricalSessionIds(params: {
   if (params.reclamationMode === "in-process") {
     return readHistoricalSessionIdsInDatabase({
       ...input,
-      database: openAurotroneAgentDatabase(params.databaseOptions),
+      database: openMaxAgentDatabase(params.databaseOptions),
     });
   }
   return withSessionHistoryWorkerDatabase(
@@ -219,7 +219,7 @@ async function readDiskEvictableArchivedSessionBatch({
   personalSessionKeys,
   ...query
 }: Omit<ArchivedSessionEvictionQuery, "liveSessionKeys"> & {
-  databaseOptions: AurotroneAgentDatabaseOptions;
+  databaseOptions: MaxAgentDatabaseOptions;
   personalSessionKeys: readonly string[];
 }): Promise<ArchivedSessionEvictionBatch> {
   const archived = {
@@ -229,7 +229,7 @@ async function readDiskEvictableArchivedSessionBatch({
       ...iterateProjectedAgentRunSessionKeys(buildProjectedAgentRunIndex()),
     ],
   };
-  const options = { ...databaseOptions, path: resolveAurotroneAgentSqlitePath(databaseOptions) };
+  const options = { ...databaseOptions, path: resolveMaxAgentSqlitePath(databaseOptions) };
   return withSqliteMutationWorkerLifetime(options, async ({ assertCurrent }) => {
     assertCurrent();
     const batch = await withSessionHistoryWorkerDatabase(
@@ -280,7 +280,7 @@ export function kickSessionHistoryDiskBudgetMaintenance(input: SessionHistoryBud
   if (state.running) {
     if (input.force) {
       const env = { ...(input.env ?? process.env) };
-      env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+      env.MAX_STATE_DIR = resolveStateDir(env);
       state.pendingForce = { ...input, env, maintenanceConfig: maintenance, now: undefined };
     }
     return;
@@ -293,7 +293,7 @@ export function kickSessionHistoryDiskBudgetMaintenance(input: SessionHistoryBud
     return;
   }
   const params = { ...input, env: { ...(input.env ?? process.env) } };
-  params.env.AUROTRONE_STATE_DIR = resolveStateDir(params.env);
+  params.env.MAX_STATE_DIR = resolveStateDir(params.env);
   state.lastCheckAt = now;
   if (input.force) {
     state.lastForcedCheckAt = now;
@@ -341,7 +341,7 @@ async function runSessionHistoryDiskBudgetMaintenance(
     return null;
   }
   const params = { ...input, env: { ...(input.env ?? process.env) } };
-  params.env.AUROTRONE_STATE_DIR = resolveStateDir(params.env);
+  params.env.MAX_STATE_DIR = resolveStateDir(params.env);
   const candidates =
     params.mode === "enforce" &&
     params.maintenance.maxDiskBytes != null &&
@@ -435,7 +435,7 @@ async function enforceSessionHistoryMaintenanceForDatabase(
   expectedIdentity: DatabasePathIdentity,
 ): Promise<SessionDiskBudgetSweepResult> {
   const databaseOptions = toDatabaseOptions(resolved);
-  const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const databasePath = resolveMaxAgentSqlitePath(databaseOptions);
   const budgetState = getBudgetKickState(params.storePath, params.maintenance);
   // Share one delay allowance across all archive removals and evictions in this sweep.
   const checkpointRetry = { remainingMs: 1_000 };

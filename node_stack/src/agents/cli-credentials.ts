@@ -2,13 +2,13 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveOsHomeRelativePath } from "../infra/home-dir.js";
 import { loadJsonFileThroughSymlink } from "../infra/json-file.js";
 import { attestClaudeNativeLoginOwner } from "../plugin-sdk/provider-auth-claude-compat.js";
@@ -482,7 +482,7 @@ export type NativeCliLoginAttestation = {
 
 export function isNativeCliLoginAttestationEnabled(
   backendId: string,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ): boolean {
   const pluginConfig = asOptionalRecord(config?.plugins?.entries?.anthropic?.config);
   return (

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   resolveWhatsAppGroupRequireMention,
@@ -22,7 +22,7 @@ describe("whatsapp group policy", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(resolveWhatsAppGroupRequireMention({ cfg, groupId: "1203630@g.us" })).toBe(false);
     expect(resolveWhatsAppGroupRequireMention({ cfg, groupId: "other@g.us" })).toBe(true);
@@ -46,7 +46,7 @@ describe("whatsapp group policy", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const fallbackCfg = {
       channels: {
         whatsapp: {
@@ -54,7 +54,7 @@ describe("whatsapp group policy", () => {
           accounts: { work: { groups: {} } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(
       resolveWhatsAppGroupRequireMention({
@@ -84,7 +84,7 @@ describe("whatsapp group policy", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(
       resolveWhatsAppGroupToolPolicy({

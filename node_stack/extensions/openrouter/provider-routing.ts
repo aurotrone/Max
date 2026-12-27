@@ -1,10 +1,10 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ProviderPlugin } from "max/plugin-sdk/plugin-entry";
+import { resolveMergedModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
 import { normalizeOpenRouterApiModelId } from "./models.js";
 
-type OpenRouterModelParamsContext = { config?: AurotroneConfig; agentId?: string; modelId: string };
+type OpenRouterModelParamsContext = { config?: MaxConfig; agentId?: string; modelId: string };
 type OpenRouterTransportContext = Parameters<
   NonNullable<ProviderPlugin["extraParamsForTransport"]>
 >[0];

@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("loads installed tooling when the prepared CLI validates native Vitest options", async ({
   signal,
 }) => {
-  const directory = tempDirs.make("aurotrone-compiled-tooling-");
+  const directory = tempDirs.make("max-compiled-tooling-");
   const result = await runNodeScript(
     (workerArgv) => [
       ...workerArgv(resolveRuntimeWorkerUrl(scriptModuleEntrypoints.testProjects)),
@@ -19,7 +19,7 @@ it("loads installed tooling when the prepared CLI validates native Vitest option
       "--invalid-native-vitest-option",
     ],
     testRunnerFixtureEnv({
-      ...(process.versions.bun ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
+      ...(process.versions.bun ? { MAX_BUN_PATH: process.execPath } : {}),
       TMPDIR: directory,
       TMP: directory,
       TEMP: directory,

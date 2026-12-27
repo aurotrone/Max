@@ -14,9 +14,9 @@ import { createReplyOperation } from "../../sessions/session-controller.operatio
 import { getRpcSource } from "../../sessions/session-controller.rpc-sources.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { expectRpcError, expectRpcResult } from "./rpc-response.test-support.js";
@@ -28,7 +28,7 @@ import type { GatewayRequestContext, GatewayRequestHandlerOptions } from "./type
 
 afterEach(() => vi.restoreAllMocks());
 
-async function prepareTranscript(state: AurotroneTestState, sessionId: string) {
+async function prepareTranscript(state: MaxTestState, sessionId: string) {
   const cfg = { agents: { entries: { main: {} } } };
   await state.writeConfig(cfg);
   const scope = {
@@ -102,7 +102,7 @@ function observeSettlement(fakeTime = false) {
 it.each(["committed", "failed"] as const)(
   "waits for a %s reply owner to finish its transcript write before compacting",
   (outcome) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { scope, context, target } = await prepareTranscript(state, "terminal-compact");
       const operation = createReplyOperation({
         ...scope,
@@ -145,7 +145,7 @@ it.each(["committed", "failed"] as const)(
 it.each(["compact", "rewind"] as const)(
   "refuses %s immediately when a newer live admission coexists with an older terminal writer",
   (action) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { scope, context, target } = await prepareTranscript(state, "live-settlement");
       const terminal = registerChatAbortController({
         runId: "older-terminal",

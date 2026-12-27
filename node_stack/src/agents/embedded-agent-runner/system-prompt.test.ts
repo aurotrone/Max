@@ -14,7 +14,7 @@ vi.mock("../../tts/tts-settings.js", async (importOriginal) => ({
 
 function basicPromptInputs(): Parameters<typeof buildConfiguredAgentSystemPrompt>[0] {
   return {
-    workspaceDir: "/tmp/aurotrone",
+    workspaceDir: "/tmp/max",
     reasoningTagHint: false,
     runtimeInfo: {
       host: "local",
@@ -30,8 +30,8 @@ function basicPromptInputs(): Parameters<typeof buildConfiguredAgentSystemPrompt
 
 function fixedEmbeddedPromptInputs(): Parameters<typeof buildConfiguredAgentSystemPrompt>[0] {
   return {
-    workspaceDir: "/tmp/aurotrone-prompt-agent",
-    runtimeCwd: "/tmp/aurotrone-prompt-project",
+    workspaceDir: "/tmp/max-prompt-agent",
+    runtimeCwd: "/tmp/max-prompt-project",
     reasoningTagHint: true,
     runtimeInfo: {
       host: "fixture-host",
@@ -128,7 +128,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     expect(prompt).toContain(
       "Working directory: /tmp/task-repo (tools, deliverables, and relative reply file paths; write other files as absolute paths).",
     );
-    expect(prompt).toContain("Agent workspace: /tmp/aurotrone");
+    expect(prompt).toContain("Agent workspace: /tmp/max");
   });
 
   it("keeps post-compaction curated context scoped to the prepared project", async () => {
@@ -137,7 +137,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
       activeProjectKeys: ["github.com/acme/Alpha"],
       contextFiles: [
         {
-          path: "/tmp/aurotrone/MEMORY.md",
+          path: "/tmp/max/MEMORY.md",
           content: [
             "- Alpha compaction fact. <!-- project: github.com/acme/Alpha -->",
             "- Beta compaction fact. <!-- project: github.com/acme/Beta -->",
@@ -214,7 +214,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     });
 
     expect(prompt).toContain("- sessions_spawn");
-    expect(prompt).not.toContain("Aurotrone lists the standard tools above");
+    expect(prompt).not.toContain("Max lists the standard tools above");
     expect(prompt).not.toContain("For long waits, avoid rapid poll loops");
     expect(prompt).not.toContain("Larger work: use `sessions_spawn`");
     expect(prompt).not.toContain("Do not poll `subagents list` / `sessions_list` in a loop");
@@ -294,14 +294,14 @@ describe("buildConfiguredAgentSystemPrompt", () => {
         ...fixedEmbeddedPromptInputs(),
         promptMode,
       });
-      expect(prompt).toContain("You are a personal assistant running inside Aurotrone.");
+      expect(prompt).toContain("You are a personal assistant running inside Max.");
       if (promptMode === "none") {
         expect(prompt).not.toContain("Fixture");
         expect(prompt).not.toContain("## Tooling");
       } else {
         expect(prompt).toContain("Fixture stable provider guidance.");
         expect(prompt).toContain("Fixture project guidance.");
-        expect(prompt).toContain("Working directory: /tmp/aurotrone-prompt-project");
+        expect(prompt).toContain("Working directory: /tmp/max-prompt-project");
       }
       expect(prompt.includes("- direct-alias: fixture/direct")).toBe(promptMode === "full");
     },

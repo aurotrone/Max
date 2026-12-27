@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const UNKNOWN_PACKAGE = "@aurotrone/not-a-real-release-wrapper-test-package";
+const UNKNOWN_PACKAGE = "@max/not-a-real-release-wrapper-test-package";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const tsxImport = new URL("../../scripts/tsx.mjs", import.meta.url).href;
 const scripts = join(process.cwd(), "scripts");
@@ -49,14 +49,14 @@ it("requires a version before release verification", () => {
 });
 
 it("runs trusted harness planning and verification against an old release target cwd", () => {
-  const oldTarget = tempDirs.make("aurotrone-old-release-target-");
+  const oldTarget = tempDirs.make("max-old-release-target-");
   mkdirSync(join(oldTarget, "extensions"));
   mkdirSync(join(oldTarget, "scripts"));
   writeFileSync(
     join(oldTarget, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "2026.7.1-beta.3" }),
+    JSON.stringify({ name: "max", version: "2026.7.1-beta.3" }),
   );
-  for (const script of ["aurotrone-release-aurohub-plan", "release-verify-beta"]) {
+  for (const script of ["max-release-aurohub-plan", "release-verify-beta"]) {
     writeFileSync(
       join(oldTarget, `scripts/${script}.ts`),
       'throw new Error("old target invoked");\n',
@@ -64,7 +64,7 @@ it("runs trusted harness planning and verification against an old release target
   }
   const bootstrapWorkflowRef = `release-publish/${"b".repeat(12)}-123`;
   const plan = runScript(
-    "aurotrone-release-aurohub-plan",
+    "max-release-aurohub-plan",
     plannerFlags({
       "bootstrap-workflow-ref": bootstrapWorkflowRef,
       "release-tag": "v2026.7.1-beta.3",
@@ -88,7 +88,7 @@ it("runs trusted harness planning and verification against an old release target
       "--release-sha",
       releaseSha,
       "--aurohub-bootstrap-plugins",
-      "@aurotrone/meta",
+      "@max/meta",
       "--plugin-aurohub-bootstrap-run",
       "34",
     ],

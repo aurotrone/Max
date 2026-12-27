@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { createSignal, onCleanup } from "solid-js";
 import { beforeAll, vi, expect } from "vitest";
 import { resolveThemeBranding } from "../../../../packages/gateway-protocol/src/theme.ts";

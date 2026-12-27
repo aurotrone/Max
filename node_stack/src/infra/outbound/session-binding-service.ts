@@ -1,8 +1,8 @@
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
 import { resolveSpawnThreadBindingPlacement } from "../../channels/conversation-resolution.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   testing as genericCurrentConversationBindingTesting,
   bindGenericCurrentConversation,
@@ -120,7 +120,7 @@ function resolveAdapterCapabilities(
   };
 }
 
-const SESSION_BINDING_ADAPTERS_KEY = Symbol.for("aurotrone.sessionBinding.adapters");
+const SESSION_BINDING_ADAPTERS_KEY = Symbol.for("max.sessionBinding.adapters");
 
 type NativeCapableSessionBindingAdapter = (SessionBindingAdapter | SessionBindingAdapterV2) &
   NativeSessionBindingReads;
@@ -260,7 +260,7 @@ export async function listSessionBindingsBySessionsAsync(
   if (keys.length === 0) {
     return new Map();
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const adapters = getActiveRegisteredAdapters();
   const prepared = new Map<NativeCapableSessionBindingAdapter, SessionBindingRecord[][]>();
   for (const adapter of adapters) {

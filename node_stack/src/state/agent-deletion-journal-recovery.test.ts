@@ -16,14 +16,14 @@ import {
   readReport,
   type RecoveryDatabase,
 } from "./agent-deletion-journal-recovery.kernel.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "./max-state-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let database: RecoveryDatabase;
 let root: string;
 const target = (agentId: string) => ({
   agentId,
-  path: path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+  path: path.join(root, "agents", agentId, "agent", "max-agent.sqlite"),
 });
 let main: ReturnType<typeof target>;
 let other: ReturnType<typeof target>;
@@ -31,9 +31,9 @@ beforeEach(() => {
   root = tempDirs.make("deletion-journal-provenance-");
   database = {
     db: new DatabaseSync(":memory:"),
-    path: path.join(root, "state", "aurotrone.sqlite"),
+    path: path.join(root, "state", "max.sqlite"),
   };
-  database.db.exec(AUROTRONE_STATE_SCHEMA_SQL);
+  database.db.exec(MAX_STATE_SCHEMA_SQL);
   [main, other] = [target("main"), target("other")];
 });
 afterEach(() => database.db.close());
@@ -87,7 +87,7 @@ it("records and revokes missing-journal provenance", () => {
 });
 
 it.each([true, false])("retains only legacy reserved holds (reconstruct: %s)", (reconstruction) => {
-  const reserved = [target("aurotrone"), target("crestodian")];
+  const reserved = [target("max"), target("crestodian")];
   if (reconstruction) {
     database.db.exec("DROP TABLE agent_deletion_journal");
     transaction(() => reconstruct(database, [main, ...reserved]));

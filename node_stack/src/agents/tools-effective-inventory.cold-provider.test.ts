@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { resolvePluginProviders } from "aurotrone/plugin-sdk/provider-catalog-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { resolvePluginProviders } from "max/plugin-sdk/provider-catalog-runtime";
 import { Type } from "typebox";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
 import { applySessionEntryLifecycleMutation } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { toolsEffectiveHandlers, testing } from "../gateway/server-methods/tools-effective.js";
 import type { GatewayRequestContext, RespondFn } from "../gateway/server-methods/types.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
@@ -41,9 +41,9 @@ import {
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import type { McpToolCatalog } from "./agent-bundle-mcp-catalog.types.js";
 import { catalogTool } from "./agent-bundle-mcp-fixture.test-support.js";
 import { resolveModelAsync } from "./embedded-agent-runner/model.js";
@@ -96,7 +96,7 @@ vi.mock("./agent-tools.async.js", () => {
     throw new Error("Inventory must not execute tools");
   };
   return {
-    createAurotroneCodingToolsInternalAsync: async () =>
+    createMaxCodingToolsInternalAsync: async () =>
       (
         [
           ["healthy_tool", { type: "object", properties: {} }],
@@ -120,7 +120,7 @@ const persistedId = "Persisted-Session-Model";
 
 function ownerCount() {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.preparedModelRuntimeTestApi")
+    Symbol.for("max.preparedModelRuntimeTestApi")
   ] as { getPreparedModelRuntimeOwnerCountForTest(): number };
   return api.getPreparedModelRuntimeOwnerCountForTest();
 }
@@ -159,14 +159,14 @@ function ambientRegistry(
 }
 
 async function withColdFixture(run: (fixture: ReturnType<typeof createFixture>) => Promise<void>) {
-  await withAurotroneTestState(
-    { prefix: "aurotrone-cold-inventory-", layout: "split" },
+  await withMaxTestState(
+    { prefix: "max-cold-inventory-", layout: "split" },
     async (state) => {
       const fixture = createFixture(state);
       await withEnvAsync(
         {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: fixture.emptyBundledRoot,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_BUNDLED_PLUGINS_DIR: fixture.emptyBundledRoot,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
         async () => {
           await resetPreparedModelRuntimeSnapshotsForTest();
@@ -195,14 +195,14 @@ async function withColdFixture(run: (fixture: ReturnType<typeof createFixture>) 
   );
 }
 
-function createFixture(state: AurotroneTestState) {
+function createFixture(state: MaxTestState) {
   const root = state.root;
   const selectedRoot = path.join(root, "selected");
   const unrelatedRoot = path.join(root, "unrelated");
   const emptyBundledRoot = path.join(root, "empty-bundled");
   const normalizationTrace = path.join(root, "normalization-trace.jsonl");
   const normalizationFailure = path.join(root, "fail-normalization");
-  const resourceKey = `__aurotrone_inventory_resources_${path.basename(root)}`;
+  const resourceKey = `__max_inventory_resources_${path.basename(root)}`;
   const connections: Array<{
     database: DatabaseSync;
     disposals: number;
@@ -307,7 +307,7 @@ module.exports = {
       normalizeToolSchemas(ctx) {
         database.prepare("SELECT 42 AS value").get();
         if (ctx.model?.api !== "openai-completions") return ctx.tools;
-        const owners = globalThis[Symbol.for("aurotrone.preparedModelRuntimeTestApi")]
+        const owners = globalThis[Symbol.for("max.preparedModelRuntimeTestApi")]
           .getPreparedModelRuntimeOwnerCountForTest();
         fs.appendFileSync(${JSON.stringify(normalizationTrace)}, JSON.stringify({
           owners, workspaceDir: ctx.workspaceDir, tools: ctx.tools.map(tool => tool.name), modelId: ctx.model.id,
@@ -325,7 +325,7 @@ module.exports = {
 `,
     "utf8",
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: { model: { primary: `${provider}/${pinnedId}` }, workspace: workspaceDir },
     },
@@ -359,7 +359,7 @@ module.exports = {
     inventoryParams,
     connections,
     pausePreparation: async () => {
-      const manifestPath = path.join(selected.rootDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(selected.rootDir, "max.plugin.json");
       const manifest: Record<string, unknown> = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       manifest.syntheticAuthRefs = [provider];
       fs.writeFileSync(manifestPath, JSON.stringify(manifest), "utf8");
@@ -863,7 +863,7 @@ it.each([
   async ({ plugins }) => {
     await withColdFixture(async (fixture) => {
       await selectPersistedModel(fixture);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...fixture.config,
         plugins: { ...fixture.config.plugins, ...plugins },
       };

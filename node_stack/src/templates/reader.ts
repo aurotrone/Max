@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { realpath, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
-import { assertNoSymlinkParents, readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { assertNoSymlinkParents, readFileHandleBounded } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { MAX_WORKSPACE_BOOTSTRAP_FILE_BYTES } from "../agents/workspace-bootstrap-read.js";
 import { CRON_JOB_SCRATCH_MAX_BYTES } from "../cron/scratch-contract.js";
 import { FsSafeError, root as fsSafeRoot, type OpenResult } from "../infra/fs-safe.js";
@@ -40,7 +40,7 @@ import { parseTemplateYaml } from "./yaml-document.js";
 type PackageJson = {
   name: string;
   version: string;
-  aurotrone: { template: string };
+  max: { template: string };
 };
 
 type ResolvedTemplateSource = Omit<
@@ -95,14 +95,14 @@ function parsePackageJson(value: unknown): PackageJson | undefined {
     return undefined;
   }
   const record = value;
-  const aurotrone = record.aurotrone;
-  if (!isRecord(aurotrone)) {
+  const max = record.max;
+  if (!isRecord(max)) {
     return undefined;
   }
-  if (Object.hasOwn(aurotrone, "auro")) {
+  if (Object.hasOwn(max, "auro")) {
     return undefined;
   }
-  const template = aurotrone.template;
+  const template = max.template;
   if (
     typeof record.name !== "string" ||
     !isCanonicalAuroHubPackageName(record.name) ||
@@ -114,7 +114,7 @@ function parsePackageJson(value: unknown): PackageJson | undefined {
   ) {
     return undefined;
   }
-  return { name: record.name, version: record.version, aurotrone: { template } };
+  return { name: record.name, version: record.version, max: { template } };
 }
 
 export function parseTemplateMarkdown(
@@ -210,10 +210,10 @@ async function resolvePackageSource(
   if (!packageJson) {
     return fileFailure(
       "invalid_package_metadata",
-      "package.json must declare a valid name, version, and aurotrone.template naming a safe package-relative AURO.md without the obsolete aurotrone.auro field.",
+      "package.json must declare a valid name, version, and max.template naming a safe package-relative AURO.md without the obsolete max.auro field.",
     );
   }
-  const declaredManifestPath = resolve(packageRootReal, packageJson.aurotrone.template);
+  const declaredManifestPath = resolve(packageRootReal, packageJson.max.template);
   const manifestPath = await realpath(declaredManifestPath).catch(() => undefined);
   if (!manifestPath || !isContained(packageRootReal, manifestPath)) {
     return fileFailure(

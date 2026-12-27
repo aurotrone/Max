@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/opencode-go-provider",
+  "name": "@max/opencode-go-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone OpenCode Go provider plugin",
+  "description": "Max OpenCode Go provider plugin",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/opencode-go-provider",
-      "npmSpec": "@aurotrone/opencode-go-provider",
+      "aurohubSpec": "aurohub:@max/opencode-go-provider",
+      "npmSpec": "@max/opencode-go-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.7.2"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": true
     },
     "release": {

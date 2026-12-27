@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
-import { resetFileLockStateForTest } from "aurotrone/plugin-sdk/file-lock";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { PluginDoctorRecoveryCliContext } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resetFileLockStateForTest } from "max/plugin-sdk/file-lock";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import type { PluginDoctorRecoveryCliContext } from "max/plugin-sdk/runtime-doctor-migrations";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { registerMatrixDoctorCommands } from "../cli-doctor.js";
 import { getMatrixRuntime } from "../runtime.js";
@@ -54,7 +54,7 @@ function snapshotStore() {
   );
 }
 function doctor() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   const command = new Command();
   registerMatrixDoctorCommands({
@@ -85,7 +85,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetFileLockStateForTest();
   await fs.rm(stateDir, { recursive: true, force: true });

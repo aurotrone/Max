@@ -6,7 +6,7 @@ import {
   isLegacyParentWritableUpdateDoctorPass,
   isUpdateDoctorInspectionReportMode,
 } from "../commands/doctor/shared/update-phase.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import type {
   DoctorHealthContribution,
@@ -16,7 +16,7 @@ import type {
 export function isUpdateDoctorRun(
   env: NodeJS.ProcessEnv | Record<string, string | undefined>,
 ): boolean {
-  const value = env.AUROTRONE_UPDATE_IN_PROGRESS;
+  const value = env.MAX_UPDATE_IN_PROGRESS;
   return value === "1" || value === "true";
 }
 
@@ -28,10 +28,10 @@ export function shouldDeferPostActivationInspections(env: NodeJS.ProcessEnv): bo
   );
 }
 
-export function resolveDoctorMode(cfg: AurotroneConfig): "local" | "remote" {
+export function resolveDoctorMode(cfg: MaxConfig): "local" | "remote" {
   return cfg.gateway?.mode === "remote" ? "remote" : "local";
 }
-export function resolveDoctorWorkspaceDir(cfg: AurotroneConfig, env = process.env) {
+export function resolveDoctorWorkspaceDir(cfg: MaxConfig, env = process.env) {
   const agentId = tryResolveSoleAgentId(cfg);
   return agentId ? resolveAgentWorkspaceDir(cfg, agentId, env) : undefined;
 }

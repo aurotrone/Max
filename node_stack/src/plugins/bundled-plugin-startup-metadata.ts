@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { tryReadJsonSync } from "../infra/json-files.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
 
@@ -12,6 +12,6 @@ export function hasBundledPluginStartupManifest(params: {
     return false;
   }
   const rootDir = path.join(bundledPluginsDir, params.pluginId);
-  const manifest = tryReadJsonSync(path.join(rootDir, "aurotrone.plugin.json"));
+  const manifest = tryReadJsonSync(path.join(rootDir, "max.plugin.json"));
   return isRecord(manifest) && manifest.id === params.pluginId;
 }

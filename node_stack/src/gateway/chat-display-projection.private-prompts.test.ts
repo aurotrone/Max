@@ -11,7 +11,7 @@ it.each(["history", "live", "delta"] as const)(
       role: "user",
       content: text,
       timestamp: 1,
-      __aurotrone: {
+      __max: {
         runId: "next-turn-run",
         modelPromptProjection: { version: 1, text: `${guidance}\n\n${text}` },
       },
@@ -26,12 +26,12 @@ it.each(["history", "live", "delta"] as const)(
             historyDelta: surface === "delta",
           }).payload?.message;
 
-    expect(display).not.toHaveProperty(["__aurotrone", "modelPromptProjection"]);
+    expect(display).not.toHaveProperty(["__max", "modelPromptProjection"]);
     expect(JSON.stringify(display)).not.toContain(guidance);
     expect(display).toMatchObject({
       role: "user",
       content: text,
-      __aurotrone: { runId: "next-turn-run" },
+      __max: { runId: "next-turn-run" },
     });
     expect(message).toEqual(canonical);
   },
@@ -48,10 +48,10 @@ it.each(["history", "live", "delta"] as const)(
           type: "toolCall",
           id: "call-1",
           name: "example",
-          arguments: { aurotroneResponsesInputReplay: "user-supplied argument" },
+          arguments: { maxResponsesInputReplay: "user-supplied argument" },
         },
       ],
-      aurotroneResponsesInputReplay: {
+      maxResponsesInputReplay: {
         afterResponseId: "synthetic-response",
         before: ["synthetic-input-fingerprint"],
         after: [],
@@ -67,7 +67,7 @@ it.each(["history", "live", "delta"] as const)(
             historyDelta: surface === "delta",
           }).payload?.message;
 
-    expect(display).not.toHaveProperty("aurotroneResponsesInputReplay");
+    expect(display).not.toHaveProperty("maxResponsesInputReplay");
     expect(display).toMatchObject({ role: "assistant", content: message.content });
     expect(message).toEqual(canonical);
   },

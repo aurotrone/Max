@@ -1,6 +1,6 @@
 # Archive extraction
 
-`@aurotrone/fs-safe/archive` extracts ZIP and TAR archives behind one API, with traversal checks, blocked-link-type rejection, and entry-count and byte budgets. When the native binding is available for the current platform, Rust streams ZIP, TAR, gzip, zstd, and bzip2 while TypeScript remains the sole policy owner; every accepted output is created fd-relative in a private staging root. Extraction then merges through the same safe-open boundary used by direct writes — a symlinked entry can't trick the merge into following an out-of-tree path.
+`@max/fs-safe/archive` extracts ZIP and TAR archives behind one API, with traversal checks, blocked-link-type rejection, and entry-count and byte budgets. When the native binding is available for the current platform, Rust streams ZIP, TAR, gzip, zstd, and bzip2 while TypeScript remains the sole policy owner; every accepted output is created fd-relative in a private staging root. Extraction then merges through the same safe-open boundary used by direct writes — a symlinked entry can't trick the merge into following an out-of-tree path.
 
 TAR admission uses one Rust core compiled into both the native binding and a
 bundled, import-free WebAssembly module. In `off`, or `auto` when the native
@@ -26,7 +26,7 @@ resolution. The separate `inspectTarArchive()` API still accepts only plain TAR
 and gzip.
 
 ```ts
-import { extractArchive, resolveArchiveKind } from "@aurotrone/fs-safe/archive";
+import { extractArchive, resolveArchiveKind } from "@max/fs-safe/archive";
 ```
 
 ## `extractArchive`
@@ -626,7 +626,7 @@ uses the same complete Rust/WASM admission and TypeScript extraction planner as
 input bytes; ZIP, zstd, and bzip2 are not part of this inspection API.
 
 ```ts
-import { inspectTarArchive } from "@aurotrone/fs-safe/archive";
+import { inspectTarArchive } from "@max/fs-safe/archive";
 
 const entries = await inspectTarArchive({
   archivePath: "/srv/uploads/tree.tar.gz",
@@ -678,7 +678,7 @@ and availability semantics; inspection does not fall back after native failure.
 ## `resolveArchiveKind`
 
 ```ts
-import { resolveArchiveKind, type ArchiveKind } from "@aurotrone/fs-safe/archive";
+import { resolveArchiveKind, type ArchiveKind } from "@max/fs-safe/archive";
 
 const kind = resolveArchiveKind("upload.zip"); // "zip"
 const tar = resolveArchiveKind("upload.tar.gz"); // "tar"
@@ -704,8 +704,8 @@ For a deployment that requires native archive processing, configure native mode
 before the first archive call so a missing binding fails at the boundary:
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
-import { extractArchive } from "@aurotrone/fs-safe/archive";
+import { configureFsSafeNative } from "@max/fs-safe/config";
+import { extractArchive } from "@max/fs-safe/archive";
 
 configureFsSafeNative({ mode: "require" });
 await extractArchive({
@@ -803,7 +803,7 @@ import {
   resolveArchiveOutputPath,
   stripArchivePath,
   validateArchiveEntryPath,
-} from "@aurotrone/fs-safe/archive";
+} from "@max/fs-safe/archive";
 ```
 
 - `validateArchiveEntryPath(raw, opts)` — throws `ArchiveSecurityError` for `..`, absolute, NUL-containing, drive-relative, or otherwise unsafe entry paths, including alternate data stream names on Windows.
@@ -821,7 +821,7 @@ pre-strip identity used by extraction filters (or `null` for an empty path).
 ### Extract an upload, surface budget violations
 
 ```ts
-import { extractArchive, ArchiveLimitError, ARCHIVE_LIMIT_ERROR_CODE } from "@aurotrone/fs-safe/archive";
+import { extractArchive, ArchiveLimitError, ARCHIVE_LIMIT_ERROR_CODE } from "@max/fs-safe/archive";
 
 try {
   await extractArchive({
@@ -854,8 +854,8 @@ await extractArchive({ archivePath, destDir, kind, timeoutMs: 10_000 });
 ### Stage to private dir, then commit as a directory
 
 ```ts
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
-import { replaceDirectoryAtomic } from "@aurotrone/fs-safe/atomic";
+import { withTempWorkspace } from "@max/fs-safe/temp";
+import { replaceDirectoryAtomic } from "@max/fs-safe/atomic";
 
 await withTempWorkspace({ rootDir: "/srv/site/tmp", prefix: "extract-" }, async (ws) => {
   await extractArchive({
@@ -876,4 +876,4 @@ await withTempWorkspace({ rootDir: "/srv/site/tmp", prefix: "extract-" }, async 
 - [Temp workspaces](temp.md) — extract into a private workspace and commit as one step.
 - [Errors](errors.md) — `FsSafeError` codes the underlying writes can raise.
 - [Migrating to 0.5](migrating-to-0.5.md) — clamp-default and native-format upgrade checklist.
-- [`extractArchive` source](https://github.com/aurotrone/fs-safe/blob/main/src/archive.ts).
+- [`extractArchive` source](https://github.com/max/fs-safe/blob/main/src/archive.ts).

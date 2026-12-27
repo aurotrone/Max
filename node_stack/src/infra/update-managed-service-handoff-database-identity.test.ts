@@ -47,8 +47,8 @@ function aliasedPath() {
 it.each(["file", "parent directory", "path", "missing file", "missing parent"] as const)(
   "explains a changed %s without accepting or repairing it",
   (change) => {
-    vi.stubEnv("AUROTRONE_PROFILE", "diagnostic-test");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+    vi.stubEnv("MAX_PROFILE", "diagnostic-test");
+    vi.stubEnv("MAX_CONTAINER_HINT", "");
     const binding = fixture();
     const original = fs.readFileSync(databasePath);
     let detail: string;
@@ -75,7 +75,7 @@ it.each(["file", "parent directory", "path", "missing file", "missing parent"] a
         : assertManagedUpdateLeaseDatabaseIdentity(binding);
     expect(assertion).toThrow(`managed handoff lease database identity changed at ${currentPath}`);
     expect(assertion).toThrow(detail);
-    expect(assertion).toThrow("Run aurotrone --profile diagnostic-test update repair");
+    expect(assertion).toThrow("Run max --profile diagnostic-test update repair");
     if (change.startsWith("missing")) {
       expect(assertion).toThrow(expect.objectContaining({ code: "ENOENT" }));
       expect(fs.existsSync(databasePath)).toBe(false);
@@ -232,7 +232,7 @@ describe("older writer contention", () => {
       holder.exec("BEGIN IMMEDIATE");
       const failure = captureError(() => store.acquire(root, "candidate", { kind: "update" }));
       expect(failure.message).toMatch(/managed handoff database is locked/i);
-      expect(failure.message).toMatch(/another Aurotrone update or Doctor from an older release/i);
+      expect(failure.message).toMatch(/another Max update or Doctor from an older release/i);
       expect(failure.message).toMatch(/wait for it to finish, then rerun this command/i);
       expect(failure.cause).toMatchObject({ message: "database is locked", errcode: 5 });
       expect(store.read(root)).toEqual({ kind: "absent" });
@@ -382,7 +382,7 @@ describe("cold journal recovery", () => {
     return { key, owner, payload: JSON.stringify(original()), updatedAt: 0 };
   }
   it.each<[string, () => Parameters<typeof seed>]>([
-    ["child", () => [original(), `${installKey}/.aurotrone-update-child-1`]],
+    ["child", () => [original(), `${installKey}/.max-update-child-1`]],
     ["foreign", () => [original(), `${installKey}-foreign`]],
     ["bound", () => [{ ...original(), executor: { ...dead, pid: dead.pid - 1 } }]],
     ["custody", () => [{ ...original(), action: { ...original().action, custody: "bound" } }]],

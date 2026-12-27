@@ -1,5 +1,5 @@
 import { configForProviders } from "../../agents/model-auth.fixtures.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { GatewayAgentRuntime } from "../../shared/session-types.js";
 
 export const EXPECTED_DEMO_IDENTITY = {
@@ -15,7 +15,7 @@ export function thinkingLevels(levels: string) {
   });
 }
 
-export function claudeOptOutConfig(modelId: string): AurotroneConfig {
+export function claudeOptOutConfig(modelId: string): MaxConfig {
   return {
     agents: {
       defaults: { models: { [`anthropic/${modelId}`]: { agentRuntime: { id: "claude-cli" } } } },
@@ -23,10 +23,10 @@ export function claudeOptOutConfig(modelId: string): AurotroneConfig {
     models: configForProviders({
       anthropic: { models: [{ id: modelId, name: modelId, reasoning: false }] },
     }).models,
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
 }
 
-const AUROTRONE_DEVICE_PLACEMENT: NonNullable<GatewayAgentRuntime["devicePlacement"]> = {
+const MAX_DEVICE_PLACEMENT: NonNullable<GatewayAgentRuntime["devicePlacement"]> = {
   requiredNodeCommands: [],
   consumesWorkerSlot: false,
 };
@@ -38,11 +38,11 @@ export const EXPECTED_IMPLICIT_CODEX_RUNTIME: GatewayAgentRuntime = {
   source: "implicit",
 };
 
-export const EXPECTED_IMPLICIT_AUROTRONE_RUNTIME: GatewayAgentRuntime = {
-  id: "aurotrone",
+export const EXPECTED_IMPLICIT_MAX_RUNTIME: GatewayAgentRuntime = {
+  id: "max",
   cloudPlacementSupported: true,
   cloudPlacementExecutionMode: "remote-exec",
-  devicePlacement: AUROTRONE_DEVICE_PLACEMENT,
+  devicePlacement: MAX_DEVICE_PLACEMENT,
   devicePlacementSupported: true,
   source: "implicit",
 };
@@ -52,7 +52,7 @@ export function withStatedRuntime(models: unknown): unknown {
     ? models.map((model: Record<string, unknown>) =>
         typeof model.asymmetricMatch === "function"
           ? model
-          : { agentRuntime: EXPECTED_IMPLICIT_AUROTRONE_RUNTIME, ...model },
+          : { agentRuntime: EXPECTED_IMPLICIT_MAX_RUNTIME, ...model },
       )
     : models;
 }

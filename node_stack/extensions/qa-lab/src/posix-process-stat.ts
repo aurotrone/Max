@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 function parseLinuxProcessStat(raw: string) {
   const commandStart = raw.indexOf("(");

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import { normalizeAgentDirRegistryPath } from "../agents/agent-dir-registry.js";
 import {
@@ -35,17 +35,17 @@ import type {
 } from "./agent-deletion-journal.types.js";
 import { deleteAgentProvenanceForAgent } from "./agent-provenance.kernel.js";
 import type {
-  AurotroneStateDatabase,
-  AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db-contract.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+  MaxStateDatabase,
+  MaxStateDatabaseOptions,
+} from "./max-state-db-contract.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
 import {
   assertAgentDeletionJournalAvailable,
   ensureAgentDeletionJournalPhaseSchema,
-} from "./aurotrone-state-db-schema-additive.js";
-import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
-import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+} from "./max-state-db-schema-additive.js";
+import type { DB as MaxStateKyselyDatabase } from "./max-state-db.generated.js";
+import { resolveMaxRegisteredAgentDatabasePath } from "./max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 
 export type {
   AgentDeletionJournalCleanupPath,
@@ -53,7 +53,7 @@ export type {
   AgentDeletionJournalInput,
 } from "./agent-deletion-journal.types.js";
 
-function prepareDeletionDiscovery(database: AurotroneStateDatabase) {
+function prepareDeletionDiscovery(database: MaxStateDatabase) {
   return (
     getAgentDeletionDiscovery(database.db) ??
     readRetainedAgentDeletionsFromDatabase(database.db, database.path, "runtime-discovery")
@@ -61,14 +61,14 @@ function prepareDeletionDiscovery(database: AurotroneStateDatabase) {
 }
 
 function publishDeletingAgent(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   discovery: AgentDeletionJournalDisposition,
   entry: AgentDeletionJournalEntry,
 ) {
   updateAgentDeletionDiscovery(database.db, discovery, entry.agentId, () => ({
     agentId: entry.agentId,
     agentDir: entry.agentDir,
-    databasePaths: [path.join(entry.agentDir, "aurotrone-agent.sqlite"), ...entry.databasePaths],
+    databasePaths: [path.join(entry.agentDir, "max-agent.sqlite"), ...entry.databasePaths],
     cleanupCompleted: false,
   }));
   agentDeletionJournalPublication.stagePostimages(database.db, [
@@ -81,7 +81,7 @@ function publishDeletingAgent(
 }
 
 type AgentDeletionDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "agent_databases" | "agent_deletion_journal"
 >;
 
@@ -102,13 +102,13 @@ function assertAgentDeletionIdentityClaimAllowed(
 ): void {
   if (deletedAgentId && normalizeAgentId(claimAgentId) === normalizeAgentId(deletedAgentId)) {
     throw new AgentDatabaseDeletionRefusedError(
-      `Aurotrone agent database is unavailable while agent ${normalizeAgentId(deletedAgentId)} is deleted.`,
+      `Max agent database is unavailable while agent ${normalizeAgentId(deletedAgentId)} is deleted.`,
     );
   }
 }
 
 function readAgentDeletionPathFenceRows(
-  database: AurotroneStateDatabase["db"],
+  database: MaxStateDatabase["db"],
   purpose: AgentDeletionJournalPurpose = "runtime",
   agentId?: string,
 ) {
@@ -147,7 +147,7 @@ function readAgentDeletionPathFenceRows(
 
 export function prepareAgentDeletionPathFence(
   claim: { agentId: string; path: string; fenceAgentId?: string },
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   purpose: AgentDeletionJournalPurpose = claim.fenceAgentId ? "maintenance" : "runtime",
 ): AgentDeletionPathFenceSnapshot {
   const env = options.env ?? process.env;
@@ -164,7 +164,7 @@ export function prepareAgentDeletionPathFence(
 }
 
 export function assertAgentDeletionPathFence(
-  state: AurotroneStateDatabase,
+  state: MaxStateDatabase,
   snapshot: AgentDeletionPathFenceSnapshot,
 ): void {
   const database = state.db;
@@ -232,7 +232,7 @@ export function assertAgentDeletionPathFence(
       );
       if (blockedPath) {
         throw new AgentDatabaseDeletionRefusedError(
-          `Aurotrone agent database ${blockedPath} is unavailable while agent ${row.agent_id} deletion owns ${fence.path}.`,
+          `Max agent database ${blockedPath} is unavailable while agent ${row.agent_id} deletion owns ${fence.path}.`,
         );
       }
     }
@@ -292,7 +292,7 @@ export function parseCleanupPaths(value: string): AgentDeletionJournalCleanupPat
 }
 
 export function readAgentDeletionJournalInDatabase(
-  database: Pick<AurotroneStateDatabase, "db">,
+  database: Pick<MaxStateDatabase, "db">,
   agentId: string,
   purpose: AgentDeletionJournalPurpose = "maintenance",
 ): AgentDeletionJournalEntry | undefined {
@@ -301,7 +301,7 @@ export function readAgentDeletionJournalInDatabase(
 }
 
 export function listPendingAgentDeletionJournalsInDatabase(
-  database: Pick<AurotroneStateDatabase, "db">,
+  database: Pick<MaxStateDatabase, "db">,
 ): { entries: AgentDeletionJournalEntry[]; manualTemplateAgentIds: string[] } {
   const entries: AgentDeletionJournalEntry[] = [];
   const manualTemplateAgentIds: string[] = [];
@@ -319,7 +319,7 @@ export function listPendingAgentDeletionJournalsInDatabase(
 }
 
 export function beginAgentDeletionJournalInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   entry: AgentDeletionJournalInput,
   preserveDeleteFiles = false,
   recoveryOperationId?: string,
@@ -358,7 +358,7 @@ export function beginAgentDeletionJournalInDatabase(
     db.selectFrom("agent_databases").select("path").where("agent_id", "=", normalized.agentId),
   ).rows.flatMap((row) =>
     resolveSqliteDatabaseFilePaths(
-      resolveAurotroneRegisteredAgentDatabasePath(database.path, row.path),
+      resolveMaxRegisteredAgentDatabasePath(database.path, row.path),
     ),
   );
   const previous = existing && fromRow(existing);
@@ -430,7 +430,7 @@ export function beginAgentDeletionJournalInDatabase(
 }
 
 export function updateAgentDeletionJournalPathsInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   agentId: string,
   operationId: string,
   ...change:
@@ -460,7 +460,7 @@ export function updateAgentDeletionJournalPathsInDatabase(
         (entry) =>
           entry && {
             ...entry,
-            databasePaths: [path.join(entry.agentDir, "aurotrone-agent.sqlite"), ...paths],
+            databasePaths: [path.join(entry.agentDir, "max-agent.sqlite"), ...paths],
           },
       );
     }
@@ -470,7 +470,7 @@ export function updateAgentDeletionJournalPathsInDatabase(
 }
 
 export function handoffAgentDeletionJournalInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   agentId: string,
   operationId: string,
   retryOperationId: string,
@@ -501,7 +501,7 @@ export function handoffAgentDeletionJournalInDatabase(
 }
 
 export function completeAgentDeletionJournalInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   agentId: string,
   operationId: string,
 ): boolean {
@@ -543,7 +543,7 @@ export function completeAgentDeletionJournalInDatabase(
 }
 
 export function deleteAgentDeletionJournalInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   agentId: string,
   operationId: string,
   completedOnly: boolean,
@@ -572,14 +572,14 @@ export function deleteAgentDeletionJournalInDatabase(
 
 export async function readAgentDeletionJournalAsync(
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<AgentDeletionJournalEntry | undefined> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
-  const result = await runAurotroneStateWorkerOperation(
+  const { runMaxStateWorkerOperation } = await import("./max-state-worker-store.js");
+  const result = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({ type: "agentDeletion.read", input: { agentId: normalizeAgentId(agentId) } }),
@@ -590,9 +590,9 @@ export async function readAgentDeletionJournalAsync(
 }
 
 export async function listPendingAgentDeletionJournalsAsync(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<ReturnType<typeof listPendingAgentDeletionJournalsInDatabase>> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "agentRecovery.pendingDeletions", input: undefined },
     { current: true },
@@ -605,14 +605,14 @@ export async function listPendingAgentDeletionJournalsAsync(
 
 export async function assertNoAgentDatabaseLeasesAsync(
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { executeAurotroneStateWorker } = await import("./aurotrone-state-worker-store.js");
-  await executeAurotroneStateWorker(context, {
+  const { executeMaxStateWorker } = await import("./max-state-worker-store.js");
+  await executeMaxStateWorker(context, {
     type: "agentDeletion.assertNoDatabaseLeasesUnowned",
     input: { agentId: normalizeAgentId(agentId) },
   });

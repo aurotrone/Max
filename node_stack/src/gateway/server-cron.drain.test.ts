@@ -2,11 +2,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isCronJobActive } from "../cron/active-jobs.js";
 import { CronService } from "../cron/service.js";
 import { waitForActiveCronTaskRuns } from "../cron/service/active-run-cancellation.js";
@@ -65,7 +65,7 @@ import { sessionHasAutomation } from "./session-automation-index.js";
 type StartedGatewayCron = ReturnType<typeof buildGatewayCronService> & {
   clock: ReturnType<typeof createGatewaySchedulerClock>;
   scheduler: ReturnType<typeof createTestGatewayScheduler>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   cleanupError?: Error;
 };
@@ -82,8 +82,8 @@ async function startGatewayCron(
   enabled = true,
   broadcast: Parameters<typeof buildGatewayCronService>[0]["broadcast"] = () => {},
 ): Promise<StartedGatewayCron> {
-  const stateDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-cron-drain-${label}-`));
-  const cfg: AurotroneConfig = {
+  const stateDir = await mkdtemp(path.join(os.tmpdir(), `max-cron-drain-${label}-`));
+  const cfg: MaxConfig = {
     session: { mainKey: "main" },
     cron: { enabled, triggers: { enabled: true } },
   };
@@ -93,13 +93,13 @@ async function startGatewayCron(
   const state = buildGatewayCronService({
     storePath: await resolveCronJobsStorePathFromConfigAsync(cfg, {
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
     }),
     scheduler,
     cfg,
     deps: {} as CliDeps,
     broadcast,
-    env: { ...process.env, AUROTRONE_SKIP_CRON: "0", AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_SKIP_CRON: "0", MAX_STATE_DIR: stateDir },
   });
   const fixture: StartedGatewayCron = { ...state, cfg, stateDir, clock, scheduler };
   fixtures.push(fixture);

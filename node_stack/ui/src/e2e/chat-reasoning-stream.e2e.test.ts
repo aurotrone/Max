@@ -35,7 +35,7 @@ suite.define(() => {
         historyMessages: [],
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       await pane.locator(".agent-chat__composer-combobox textarea").fill(prompt);
       await page.getByRole("button", { name: "Send message" }).click();
       const send = await gateway.waitForRequest("chat.send");
@@ -69,7 +69,7 @@ suite.define(() => {
           role: "user",
           content: prompt,
           timestamp: 1_000,
-          __aurotrone: { id: "durable-user", seq: 1, idempotencyKey: `${runId}:user` },
+          __max: { id: "durable-user", seq: 1, idempotencyKey: `${runId}:user` },
         },
       ];
       const persist = async (index: number) => {
@@ -92,7 +92,7 @@ suite.define(() => {
           ],
           stopReason: isFinal ? "stop" : "toolUse",
           timestamp: 1_050 + index * 100,
-          __aurotrone: { id: messageId, seq: messageSeq, runId },
+          __max: { id: messageId, seq: messageSeq, runId },
         };
         await agent(
           "thinking",
@@ -148,7 +148,7 @@ suite.define(() => {
       await expectStepOrder();
 
       const menuTrigger = pane.locator(".chat-header-session-menu__trigger");
-      const menu = pane.locator("aurotrone-chat-header-session-menu > .chat-header-session-menu");
+      const menu = pane.locator("max-chat-header-session-menu > .chat-header-session-menu");
       for (const visible of [false, true]) {
         await menuTrigger.click();
         await menu.getByRole("menuitem", { name: "View", exact: true }).hover();
@@ -196,7 +196,7 @@ suite.define(() => {
         await rethrowWithControlUiE2eFailureFacts(page, error, "reasoningFactsRead", () =>
           toolSummary.evaluateAll((summaries) => {
             const paneElement = document.querySelector<HTMLElement & { state?: ChatState }>(
-              'aurotrone-chat-pane[aria-hidden="false"]',
+              'max-chat-pane[aria-hidden="false"]',
             );
             const state = paneElement?.state;
             const items = state?.chatReasoning?.items ?? [];

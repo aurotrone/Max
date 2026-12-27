@@ -1,16 +1,16 @@
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
   type MessageReceiptPartKind,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
-import { loadOutboundMediaFromUrl, type AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import type { OutboundMediaLoadOptions } from "max/plugin-sdk/outbound-media";
+import { loadOutboundMediaFromUrl, type MaxConfig } from "../runtime-api.js";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import {
   classifyMSTeamsSendError,
@@ -46,7 +46,7 @@ type MSTeamsSendOptions = MSTeamsSendHandoff & {
 };
 
 type SendMSTeamsMessageParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   to: string;
   text: string;
@@ -143,7 +143,7 @@ function createMSTeamsSendResult(params: {
 }
 
 type SendMSTeamsPollParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   to: string;
   question: string;
@@ -155,7 +155,7 @@ type SendMSTeamsCardParams = Pick<SendMSTeamsMessageParams, "cfg" | "accountId" 
   card: Record<string, unknown>;
 } & MSTeamsSendOptions;
 
-function resolveMSTeamsMarkdownTableMode(cfg: AurotroneConfig, accountId?: string | null) {
+function resolveMSTeamsMarkdownTableMode(cfg: MaxConfig, accountId?: string | null) {
   return resolveMarkdownTableMode({
     cfg: {
       ...cfg,
@@ -510,7 +510,7 @@ export async function sendAdaptiveCardMSTeams(
 }
 
 type MSTeamsMessageMutationParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   to: string;
   activityId: string;

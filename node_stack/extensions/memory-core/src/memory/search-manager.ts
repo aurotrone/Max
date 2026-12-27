@@ -1,19 +1,19 @@
-import { getAgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
-import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { getAgentWorkspaceAccess } from "max/plugin-sdk/agent-workspace-runtime";
+import type { AcquireConfiguredProviderLocalService } from "max/plugin-sdk/embedding-providers";
+import { extractErrorCode, formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   resolveAgentWorkspaceDir,
   resolveMemorySearchConfig,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import type { MemorySearchManager } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemorySearchManager } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import { loadMemoryManagerRuntime } from "./manager-runtime-loader.js";
 import type { MemoryCoreRuntimeHost } from "./runtime-host.js";
 
 type MemorySearchManagerPurpose = "default" | "status" | "cli";
 type MemorySearchManagerParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   purpose?: MemorySearchManagerPurpose;
   inspectSources?: boolean;
@@ -65,7 +65,7 @@ export async function getMemorySearchManager(
 }
 
 export async function closeMemorySearchManager(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
 }): Promise<void> {
   if (!loadMemoryManagerRuntime.peek()) {

@@ -1,9 +1,9 @@
 import {
   createChannelCommandSource,
   replaceChannelCommandSource,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { SlackSlashCommandConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import type { SlackSlashCommandConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export function resolveSlackCommandSource(
   text: string,
@@ -32,9 +32,9 @@ export function resolveSlackSlashCommandConfig(
   raw?: SlackSlashCommandConfig,
 ): Required<SlackSlashCommandConfig> {
   const normalizedName = normalizeSlackSlashCommandName(
-    normalizeOptionalString(raw?.name) ?? "aurotrone",
+    normalizeOptionalString(raw?.name) ?? "max",
   );
-  const name = normalizedName || "aurotrone";
+  const name = normalizedName || "max";
   return {
     enabled: raw?.enabled === true,
     name,

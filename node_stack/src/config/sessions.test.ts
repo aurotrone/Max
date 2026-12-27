@@ -12,14 +12,14 @@ import {
 import { buildGroupDisplayName } from "./sessions/group-display.js";
 
 describe("sessions", () => {
-  const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-sessions-suite-" });
+  const dirs = createSuiteTempRootTracker({ prefix: "max-sessions-suite-" });
   beforeAll(dirs.setup);
   afterAll(dirs.cleanup);
 
   const sessionPath = (root: string, agent: string, file: string) =>
     path.join(path.resolve(root), "agents", agent, "sessions", file);
   const inState = <T>(fn: () => T, stateDir = "/custom/state") =>
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, fn);
+    withEnv({ MAX_STATE_DIR: stateDir }, fn);
 
   it("falls back to unknown when sender missing", () => {
     expect(deriveSessionKey("per-sender", {})).toBe("unknown");
@@ -30,10 +30,10 @@ describe("sessions", () => {
       buildGroupDisplayName({
         provider: "discord",
         groupChannel: "#general",
-        space: "friends-of-aurotrone",
+        space: "friends-of-max",
         key: "discord:group:123",
       }),
-    ).toBe("discord:friends-of-aurotrone#general");
+    ).toBe("discord:friends-of-max#general");
   });
 
   it.each([

@@ -32,7 +32,7 @@ it.each([
     dir: broken.dir,
     id,
     channels: [id],
-    packageJson: { aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup.cjs" } },
+    packageJson: { max: { extensions: ["./index.cjs"], setupEntry: "./setup.cjs" } },
   });
   fs.writeFileSync(
     path.join(broken.dir, "setup.cjs"),

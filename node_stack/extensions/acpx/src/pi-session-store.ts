@@ -1,17 +1,17 @@
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { isPathStrictlyInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { parseDateFirstTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import type { SessionCatalogSession } from "aurotrone/plugin-sdk/session-catalog";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { isPathStrictlyInside } from "max/plugin-sdk/file-access-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { parseDateFirstTimestampMs } from "max/plugin-sdk/number-runtime";
+import type { SessionCatalogSession } from "max/plugin-sdk/session-catalog";
 import {
   isRecord,
   normalizeBoundedOptionalString as readBoundedString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import { PI_SESSION_ID_PATTERN } from "./pi-session-catalog-shared.js";
 import { piAcpSessionStoreRoot, piSessionStore } from "./pi-session-paths.js";
 

@@ -144,7 +144,7 @@ When the provider reports a prompt cache lifetime, the Usage table shows **Promp
 
 Turn on **Settings → Labs → Audio recordings** (off by default). In Chat or New Session, click the microphone and speak. Select **Send** while recording to send the clip, or click the microphone again to stop and review it first. You can play or remove the clip before sending. **Escape** cancels recording. Recordings in one message share a 16 MiB limit. Recording stops sooner if you reach the attachment limit.
 
-Use the Gateway’s built-in runtime with a model whose Responses endpoint accepts audio input. Remote workers, CLI backends and plugin runtimes cannot forward recordings. The model receives the WAV file and any text you type, not a transcript. Chat shows the waveform and, when available, a transcript below it. **Settings → Talk → Voice notes** selects the transcriber. **Automatic** uses a ready local Talk transcriber that can also transcribe files. If none is available, you can still send and play the clip. When Aurotrone resends conversation history, it includes the newest recordings that fit in 16 MiB, starting with the current message. It marks older clips that do not fit as omitted rather than sending their captions.
+Use the Gateway’s built-in runtime with a model whose Responses endpoint accepts audio input. Remote workers, CLI backends and plugin runtimes cannot forward recordings. The model receives the WAV file and any text you type, not a transcript. Chat shows the waveform and, when available, a transcript below it. **Settings → Talk → Voice notes** selects the transcriber. **Automatic** uses a ready local Talk transcriber that can also transcribe files. If none is available, you can still send and play the clip. When Max resends conversation history, it includes the newest recordings that fit in 16 MiB, starting with the current message. It marks older clips that do not fit as omitted rather than sending their captions.
 
 To use the microphone for editable text instead, turn **Audio recordings** off.
 
@@ -168,7 +168,7 @@ In an idle, empty composer, the waveform replaces Send and starts Talk (realtime
 
 GPT-Live tries a ChatGPT OAuth subscription profile before Platform API-key access. The browser never receives a provider API key or OAuth token. Provider, model, voice, transport, and VAD defaults live in **Settings → Communications → Talk** (requires `operator.admin`). See [Talk mode](/nodes/talk).
 
-- While Talk is live, the waveform shows the microphone level. Screen readers announce `Connecting voice input…`, `Listening…`, or `Asking Aurotrone…` while a realtime tool call consults the larger model.
+- While Talk is live, the waveform shows the microphone level. Screen readers announce `Connecting voice input…`, `Listening…`, or `Asking Max…` while a realtime tool call consults the larger model.
 - If the selected microphone fails, **Use System default for this call** retries once with the system default without changing your preference.
 - Status chimes (**Listening**, **Call end**, **Ready for reply**) can be turned off under **Settings → Talk → Status chimes**.
 - **Video Talk** works with OpenAI Platform Realtime WebRTC and Google Live (GPT-Live is audio-only). Camera frames go directly from the browser to the provider, never through the Gateway.
@@ -344,8 +344,8 @@ The agent requests cards through `message`:
 | Field    | Description                                                                                                                                                                      |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `query`  | Required search text, unless `plugin` is set.                                                                                                                                    |
-| `kind`   | `app`, `plugin`, or `skill`. Omit to check plugins, then skills. `app` matches only official plugins whose title names the app (for example **Gmail for Aurotrone**).             |
-| `plugin` | Exact AuroHub package name, such as `@expediagroup/expedia-aurotrone`. Cannot be combined with `query` or `kind`. Community plugins show **View details** instead of **Install**. |
+| `kind`   | `app`, `plugin`, or `skill`. Omit to check plugins, then skills. `app` matches only official plugins whose title names the app (for example **Gmail for Max**).             |
+| `plugin` | Exact AuroHub package name, such as `@expediagroup/expedia-max`. Cannot be combined with `query` or `kind`. Community plugins show **View details** instead of **Install**. |
 
 Omit `channel` and `target` to reply to the current conversation. AuroHub supplies the official badge and the Gateway checks installation status; the agent cannot set either. No match or an unavailable catalog returns an explanation in chat.
 

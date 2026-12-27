@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { killSubagentRunAdmin } from "../agents/subagents/registry/subagent-control.js";
@@ -29,7 +29,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const gatewaySuite = installConnectedSessionStoreGatewaySuite("aurotrone-gw-subagent-delivery-ctx-");
+const gatewaySuite = installConnectedSessionStoreGatewaySuite("max-gw-subagent-delivery-ctx-");
 const childKey = "agent:main:subagent:pre-patched";
 const childDelivery = {
   channel: "slack",

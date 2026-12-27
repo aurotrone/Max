@@ -1,5 +1,5 @@
 ---
-summary: "Where Aurotrone loads environment variables and the precedence order"
+summary: "Where Max loads environment variables and the precedence order"
 read_when:
   - You need to know which env vars are loaded, and in what order
   - You are debugging missing API keys in the Gateway
@@ -7,8 +7,8 @@ read_when:
 title: "Environment variables"
 ---
 
-Aurotrone pulls environment variables from multiple sources. The normal rule is **never override existing values**. For an Aurotrone-installed systemd service, the global `.env` may replace only service values that Aurotrone recorded as managed. Operator-owned service values still take precedence.
-Workspace `.env` files are a lower-trust source: Aurotrone ignores provider credentials and protected runtime controls from workspace `.env` before applying precedence.
+Max pulls environment variables from multiple sources. The normal rule is **never override existing values**. For an Max-installed systemd service, the global `.env` may replace only service values that Max recorded as managed. Operator-owned service values still take precedence.
+Workspace `.env` files are a lower-trust source: Max ignores provider credentials and protected runtime controls from workspace `.env` before applying precedence.
 
 Systemd startup preserves managed process values referenced by config, including
 `${VAR}` and `$VAR` SecretRef shorthand in `$include` files. This also covers
@@ -19,33 +19,33 @@ Gateway process environment.
 ## Precedence (highest to lowest)
 
 1. **Process environment** (what the Gateway process already has from the parent shell/daemon).
-2. **`.env` in the current working directory** (dotenv default). It does not override. Aurotrone ignores provider credentials and protected runtime controls from this file.
-3. **Global `.env`** at `~/.aurotrone/.env`, also known as `$AUROTRONE_STATE_DIR/.env`. It is recommended for provider API keys. It does not override, except for recorded Aurotrone-managed systemd service values.
-4. **Config `env` block** in `~/.aurotrone/aurotrone.json` (applied only if missing).
-5. **Optional login-shell import** (`env.shellEnv.enabled` or `AUROTRONE_LOAD_SHELL_ENV=1`), applied only for missing expected keys.
+2. **`.env` in the current working directory** (dotenv default). It does not override. Max ignores provider credentials and protected runtime controls from this file.
+3. **Global `.env`** at `~/.max/.env`, also known as `$MAX_STATE_DIR/.env`. It is recommended for provider API keys. It does not override, except for recorded Max-managed systemd service values.
+4. **Config `env` block** in `~/.max/Max.json` (applied only if missing).
+5. **Optional login-shell import** (`env.shellEnv.enabled` or `MAX_LOAD_SHELL_ENV=1`), applied only for missing expected keys.
 
-On fresh Ubuntu installs that use the default state dir, Aurotrone reads `~/.config/aurotrone/gateway.env` too. That file is a compatibility fallback after the global `.env`. If both files exist and disagree, Aurotrone keeps `~/.aurotrone/.env` and prints a warning.
+On fresh Ubuntu installs that use the default state dir, Max reads `~/.config/max/gateway.env` too. That file is a compatibility fallback after the global `.env`. If both files exist and disagree, Max keeps `~/.max/.env` and prints a warning.
 
 If the config file is missing entirely, step 4 is skipped. Shell import still runs if enabled.
 
 ## Supported operator-facing variables
 
-The variables below are the supported environment contract for operators. Undocumented `AUROTRONE_*` variables are internal implementation details and may disappear without notice.
+The variables below are the supported environment contract for operators. Undocumented `MAX_*` variables are internal implementation details and may disappear without notice.
 
 ### Paths and instances
 
 | Variable                  | Purpose                                                                                              |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `AUROTRONE_HOME`           | Override the home directory used for Aurotrone path defaults.                                         |
-| `AUROTRONE_STATE_DIR`      | Override the mutable state directory.                                                                |
-| `AUROTRONE_CONFIG_PATH`    | Override the active config file path.                                                                |
-| `AUROTRONE_WORKSPACE_DIR`  | Override the default agent workspace.                                                                |
-| `AUROTRONE_PROFILE`        | Select a named profile and its isolated defaults.                                                    |
-| `AUROTRONE_GIT_DIR`        | Override the source checkout used by development-channel updates.                                    |
-| `AUROTRONE_INCLUDE_ROOTS`  | Allow `$include` to resolve from additional roots.                                                   |
-| `AUROTRONE_SQLITE_LIBRARY` | Override the SQLite library for [Bun on macOS](/install/bun-compatibility#sqlite-library-selection). |
+| `MAX_HOME`           | Override the home directory used for Max path defaults.                                         |
+| `MAX_STATE_DIR`      | Override the mutable state directory.                                                                |
+| `MAX_CONFIG_PATH`    | Override the active config file path.                                                                |
+| `MAX_WORKSPACE_DIR`  | Override the default agent workspace.                                                                |
+| `MAX_PROFILE`        | Select a named profile and its isolated defaults.                                                    |
+| `MAX_GIT_DIR`        | Override the source checkout used by development-channel updates.                                    |
+| `MAX_INCLUDE_ROOTS`  | Allow `$include` to resolve from additional roots.                                                   |
+| `MAX_SQLITE_LIBRARY` | Override the SQLite library for [Bun on macOS](/install/bun-compatibility#sqlite-library-selection). |
 
-A named `AUROTRONE_PROFILE` uses `~/.aurotrone-<profile>` for state and config defaults, even before that profile has a config file. Explicit `AUROTRONE_STATE_DIR` and `AUROTRONE_CONFIG_PATH` values take precedence. An explicit CLI `--profile` selects the requested profile as described in [Global flags](/cli#global-flags).
+A named `MAX_PROFILE` uses `~/.max-<profile>` for state and config defaults, even before that profile has a config file. Explicit `MAX_STATE_DIR` and `MAX_CONFIG_PATH` values take precedence. An explicit CLI `--profile` selects the requested profile as described in [Global flags](/cli#global-flags).
 
 After startup environment selection, the Gateway pins the default home-based state
 directory when the config directory matches it. Named profiles and separate config
@@ -53,38 +53,38 @@ directories keep their existing selection behavior. Foreground child restarts
 inherit a pinned directory. To select a different home, profile, or state directory, stop the
 Gateway and launch it with the new environment.
 
-#### `AUROTRONE_HOME`
+#### `MAX_HOME`
 
-When set, `AUROTRONE_HOME` replaces the system home directory (`$HOME` / `os.homedir()`) for internal Aurotrone path defaults. This includes the default state directory, config path, agent directories, credentials, installer onboarding workspace, and the default dev checkout used by `aurotrone update --channel dev`.
+When set, `MAX_HOME` replaces the system home directory (`$HOME` / `os.homedir()`) for internal Max path defaults. This includes the default state directory, config path, agent directories, credentials, installer onboarding workspace, and the default dev checkout used by `max update --channel dev`.
 
-`AUROTRONE_HOME` does not grant ownership of the OS account's native Gateway service. Gateway service-management commands treat a relocated home as isolated state. Use the OS account home and a named profile when a separate native service identity is required.
+`MAX_HOME` does not grant ownership of the OS account's native Gateway service. Gateway service-management commands treat a relocated home as isolated state. Use the OS account home and a named profile when a separate native service identity is required.
 
-**Precedence:** `AUROTRONE_HOME` > `$HOME` > `USERPROFILE` > Termux `PREFIX` home fallback on Android > `os.homedir()`
+**Precedence:** `MAX_HOME` > `$HOME` > `USERPROFILE` > Termux `PREFIX` home fallback on Android > `os.homedir()`
 
-Blank values and the literal strings `undefined` and `null` (after trimming) are treated as unset. CLI home-path display uses `~` in that case; valid overrides use `$AUROTRONE_HOME`.
+Blank values and the literal strings `undefined` and `null` (after trimming) are treated as unset. CLI home-path display uses `~` in that case; valid overrides use `$MAX_HOME`.
 
 **Example** (macOS LaunchDaemon):
 
 ```xml
 <key>EnvironmentVariables</key>
 <dict>
-  <key>AUROTRONE_HOME</key>
+  <key>MAX_HOME</key>
   <string>/Users/user</string>
 </dict>
 ```
 
-`AUROTRONE_HOME` can also be set to a tilde path (e.g. `~/svc`), which gets expanded using the same OS home fallback chain before use.
+`MAX_HOME` can also be set to a tilde path (e.g. `~/svc`), which gets expanded using the same OS home fallback chain before use.
 
-Explicit path variables such as `AUROTRONE_STATE_DIR`, `AUROTRONE_CONFIG_PATH`, and `AUROTRONE_GIT_DIR` still take precedence. OS-account tasks such as shell startup file detection, package-manager setup, and host `~` expansion may still use the real system home.
+Explicit path variables such as `MAX_STATE_DIR`, `MAX_CONFIG_PATH`, and `MAX_GIT_DIR` still take precedence. OS-account tasks such as shell startup file detection, package-manager setup, and host `~` expansion may still use the real system home.
 
 ### Temporary compile cache
 
-Aurotrone ignores `NODE_COMPILE_CACHE`, `TMPDIR`, `TMP`, and `TEMP` in workspace `.env` files.
-To customize these paths for a CLI command, set them in your shell before starting Aurotrone.
+Max ignores `NODE_COMPILE_CACHE`, `TMPDIR`, `TMP`, and `TEMP` in workspace `.env` files.
+To customize these paths for a CLI command, set them in your shell before starting Max.
 
-Packaged Aurotrone worker caches use `node-compile-cache/aurotrone` under the OS
-temporary directory by default. If `NODE_COMPILE_CACHE` is inherited, Aurotrone's
-worker cache namespace is `NODE_COMPILE_CACHE/aurotrone/<version>/<build>`.
+Packaged Max worker caches use `node-compile-cache/max` under the OS
+temporary directory by default. If `NODE_COMPILE_CACHE` is inherited, Max's
+worker cache namespace is `NODE_COMPILE_CACHE/max/<version>/<build>`.
 Gateway workers and child processes reuse that namespace, including in built
 source checkouts. Workers retain their existing flush boundaries on their own
 threads. Keep `NODE_COMPILE_CACHE` unset for a launcher-managed Gateway
@@ -104,13 +104,13 @@ prewarming still populates worker caches. `NODE_DISABLE_COMPILE_CACHE` disables
 caching for both the Gateway and its workers.
 
 Release builds use a stable 16-character hash of the build ID. On Windows,
-Aurotrone skips cache paths longer than 200 characters with a warning and disables
+Max skips cache paths longer than 200 characters with a warning and disables
 unsafe inherited caches for child processes, avoiding a Node startup hang.
 
 The compile-cache bootstrap owner starts best-effort maintenance in a detached
 process, so cleanup can finish after a short CLI command exits. Node permission
 mode skips maintenance because a child process cannot inherit its filesystem
-restrictions. Other applications' caches outside the `aurotrone` subtree are preserved.
+restrictions. Other applications' caches outside the `max` subtree are preserved.
 
 Cleanup streams the combined release caches in bounded passes, evicting the oldest
 observed files to target 512 MiB and 4,096 files, and removing bytecode older than
@@ -125,11 +125,11 @@ writes can temporarily exceed them, and a large backlog may need several invocat
 
 | Variable                                  | Purpose                                                                                                                                                                                                                  |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AUROTRONE_GATEWAY_URL`                    | Override the remote Gateway URL used by clients.                                                                                                                                                                         |
-| `AUROTRONE_GATEWAY_PORT`                   | Override the local Gateway port.                                                                                                                                                                                         |
-| `AUROTRONE_GATEWAY_TOKEN`                  | Supply token authentication for Gateway servers and clients.                                                                                                                                                             |
-| `AUROTRONE_GATEWAY_PASSWORD`               | Supply password authentication for Gateway servers and clients.                                                                                                                                                          |
-| `AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP` | Cap outstanding unauthenticated WebSocket connections per resolved client IP (default `128`; positive integer). See [pre-auth connection limits](/gateway/security/rate-limiting#unauthenticated-websocket-connections). |
+| `MAX_GATEWAY_URL`                    | Override the remote Gateway URL used by clients.                                                                                                                                                                         |
+| `MAX_GATEWAY_PORT`                   | Override the local Gateway port.                                                                                                                                                                                         |
+| `MAX_GATEWAY_TOKEN`                  | Supply token authentication for Gateway servers and clients.                                                                                                                                                             |
+| `MAX_GATEWAY_PASSWORD`               | Supply password authentication for Gateway servers and clients.                                                                                                                                                          |
+| `MAX_MAX_PREAUTH_CONNECTIONS_PER_IP` | Cap outstanding unauthenticated WebSocket connections per resolved client IP (default `128`; positive integer). See [pre-auth connection limits](/gateway/security/rate-limiting#unauthenticated-websocket-connections). |
 
 ### Provider credentials
 
@@ -137,52 +137,52 @@ Core and bundled provider plugins recognize the following credential and provide
 
 `ABLITERATION_API_KEY`, `ABLIT_KEY`, `AI_GATEWAY_API_KEY`, `ANTHROPIC_ADMIN_API_KEY`, `ANTHROPIC_ADMIN_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_OAUTH_TOKEN`, `ARCEEAI_API_KEY`, `AZURE_OPENAI_API_KEY`, `AZURE_SPEECH_API_KEY`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `BASETEN_API_KEY`, `BRAVE_API_KEY`, `BYTEPLUS_API_KEY`, `BYTEPLUS_SEED_SPEECH_API_KEY`, `CEREBRAS_API_KEY`, `CHUTES_API_KEY`, `CHUTES_OAUTH_TOKEN`, `AUROROUTER_API_KEY`, `CLOUDFLARE_AI_GATEWAY_API_KEY`, `CODEX_API_KEY`, `COHERE_API_KEY`, `COMFY_API_KEY`, `COMFY_CLOUD_API_KEY`, `COPILOT_GITHUB_TOKEN`, `DASHSCOPE_API_KEY`, `DEEPGRAM_API_KEY`, `DEEPINFRA_API_KEY`, `DEEPSEEK_API_KEY`, `ELEVENLABS_API_KEY`, `EXA_API_KEY`, `FAL_API_KEY`, `FAL_KEY`, `FEATHERLESS_API_KEY`, `FIRECRAWL_API_KEY`, `FIREWORKS_API_KEY`, `FISH_API_KEY`, `FISH_AUDIO_API_KEY`, `GCLOUD_PROJECT`, `GEMINI_API_KEY`, `GMI_API_KEY`, `GOOGLE_API_KEY`, `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_CLOUD_API_KEY`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_CLOUD_PROJECT`, `GRADIUM_API_KEY`, `GROQ_API_KEY`, `HF_TOKEN`, `HUGGINGFACE_HUB_TOKEN`, `INWORLD_API_KEY`, `KILOCODE_API_KEY`, `KIMICODE_API_KEY`, `KIMI_API_KEY`, `LITELLM_API_KEY`, `LLAMA_SERVER_API_KEY`, `LM_API_TOKEN`, `LONGCAT_API_KEY`, `MINIMAX_API_KEY`, `MINIMAX_CODE_PLAN_KEY`, `MINIMAX_CODING_API_KEY`, `MINIMAX_OAUTH_TOKEN`, `MISTRAL_API_KEY`, `MODELSTUDIO_API_KEY`, `MODEL_API_KEY`, `MOONSHOT_API_KEY`, `NOVITA_API_KEY`, `NVIDIA_API_KEY`, `OLLAMA_API_KEY`, `OPENAI_ADMIN_KEY`, `OPENAI_API_KEY`, `OPENCODE_API_KEY`, `OPENCODE_ZEN_API_KEY`, `OPENROUTER_API_KEY`, `PARALLEL_API_KEY`, `PERPLEXITY_API_KEY`, `PIXVERSE_API_KEY`, `QIANFAN_API_KEY`, `QWEN_API_KEY`, `QWEN_TOKEN_PLAN_API_KEY`, `RUNWAYML_API_SECRET`, `RUNWAY_API_KEY`, `SENSEAUDIO_API_KEY`, `SGLANG_API_KEY`, `SPEECH_KEY`, `SPEECH_REGION`, `STEPFUN_API_KEY`, `SYNTHETIC_API_KEY`, `TAVILY_API_KEY`, `TOGETHER_API_KEY`, `TOKENHUB_API_KEY`, `TOKENPLAN_API_KEY`, `VENICE_API_KEY`, `VLLM_API_KEY`, `VOLCANO_ENGINE_API_KEY`, `VOLCENGINE_TTS_API_KEY`, `VOLCENGINE_TTS_APPID`, `VOLCENGINE_TTS_TOKEN`, `VOYAGE_API_KEY`, `VYDRA_API_KEY`, `XAI_API_KEY`, `XIAOMI_API_KEY`, `XIAOMI_TOKEN_PLAN_API_KEY`, `XI_API_KEY`, `ZAI_API_KEY`, and `Z_AI_API_KEY`.
 
-Installed third-party plugins may declare additional credential variables in their plugin manifests. Those variables are contracts of the plugin that declares them, not core Aurotrone variables.
+Installed third-party plugins may declare additional credential variables in their plugin manifests. Those variables are contracts of the plugin that declares them, not core Max variables.
 
 ### Logging and diagnostics
 
 | Variable                             | Purpose                                                       |
 | ------------------------------------ | ------------------------------------------------------------- |
-| `AUROTRONE_LOG_LEVEL`                 | Override file and console log levels.                         |
-| `AUROTRONE_DEBUG_MODEL_TRANSPORT`     | Enable model transport timing diagnostics.                    |
-| `AUROTRONE_DEBUG_MODEL_PAYLOAD`       | Select redacted model payload diagnostics.                    |
-| `AUROTRONE_DEBUG_SSE`                 | Select content-free SSE timing diagnostics.                   |
-| `AUROTRONE_DEBUG_CODE_MODE`           | Enable code-mode surface diagnostics.                         |
-| `AUROTRONE_DIAGNOSTICS`               | Enable named diagnostic flags, or disable all flags with `0`. |
-| `AUROTRONE_DIAGNOSTICS_TIMELINE_PATH` | Select the JSONL path for timeline diagnostics.               |
-| `AUROTRONE_DIAGNOSTICS_EVENT_LOOP`    | Add event-loop samples to timeline diagnostics.               |
+| `MAX_LOG_LEVEL`                 | Override file and console log levels.                         |
+| `MAX_DEBUG_MODEL_TRANSPORT`     | Enable model transport timing diagnostics.                    |
+| `MAX_DEBUG_MODEL_PAYLOAD`       | Select redacted model payload diagnostics.                    |
+| `MAX_DEBUG_SSE`                 | Select content-free SSE timing diagnostics.                   |
+| `MAX_DEBUG_CODE_MODE`           | Enable code-mode surface diagnostics.                         |
+| `MAX_DIAGNOSTICS`               | Enable named diagnostic flags, or disable all flags with `0`. |
+| `MAX_DIAGNOSTICS_TIMELINE_PATH` | Select the JSONL path for timeline diagnostics.               |
+| `MAX_DIAGNOSTICS_EVENT_LOOP`    | Add event-loop samples to timeline diagnostics.               |
 
 ### Feature and runtime toggles
 
 | Variable                                | Purpose                                                                                         |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `AUROTRONE_CONFIG_READONLY`              | Set to `1` for [externally managed immutable config](/cli/config#externally-managed-config).    |
-| `AUROTRONE_CONFIG_READONLY_NOTICE`       | Customize the read-only configuration banner in the [Control UI](/web/control-ui).              |
-| `AUROTRONE_GATEWAY_RESTART_RESUME_SCOPE` | Opaque supervisor token; [restart](/gateway/restart-recovery) resume only under the same token. |
-| `AUROTRONE_LOAD_SHELL_ENV`               | Import missing expected variables from the login shell.                                         |
-| `AUROTRONE_SHELL_ENV_TIMEOUT_MS`         | Set the login-shell import timeout.                                                             |
-| `AUROTRONE_EXEC_SHELL_SNAPSHOT`          | Disable exec shell snapshots with `0`.                                                          |
-| `AUROTRONE_OFFLINE`                      | Prevent downloads of pinned agent helper binaries.                                              |
-| `AUROTRONE_BROWSER_HEADLESS`             | Force managed browser launches headed (`0`) or headless (`1`).                                  |
-| `AUROTRONE_DISABLE_BONJOUR`              | Force Bonjour advertising on (`0`) or off (`1`).                                                |
-| `AUROTRONE_NO_AUTO_UPDATE`               | Disable automatic update checks, applies, and Gateway update telemetry with `1`.                |
-| `AUROTRONE_ALLOW_INSECURE_PRIVATE_WS`    | Allow trusted private-DNS `ws://` connections as a break-glass override.                        |
-| `AUROTRONE_ALLOW_MULTI_GATEWAY`          | Allow multiple Gateway processes while preserving per-state ownership locks.                    |
-| `AUROTRONE_SKIP_CHANNELS`                | Start the Gateway without channel transports for troubleshooting.                               |
-| `AUROTRONE_THEME`                        | Force the TUI palette to `light` or `dark`.                                                     |
+| `MAX_CONFIG_READONLY`              | Set to `1` for [externally managed immutable config](/cli/config#externally-managed-config).    |
+| `MAX_CONFIG_READONLY_NOTICE`       | Customize the read-only configuration banner in the [Control UI](/web/control-ui).              |
+| `MAX_GATEWAY_RESTART_RESUME_SCOPE` | Opaque supervisor token; [restart](/gateway/restart-recovery) resume only under the same token. |
+| `MAX_LOAD_SHELL_ENV`               | Import missing expected variables from the login shell.                                         |
+| `MAX_SHELL_ENV_TIMEOUT_MS`         | Set the login-shell import timeout.                                                             |
+| `MAX_EXEC_SHELL_SNAPSHOT`          | Disable exec shell snapshots with `0`.                                                          |
+| `MAX_OFFLINE`                      | Prevent downloads of pinned agent helper binaries.                                              |
+| `MAX_BROWSER_HEADLESS`             | Force managed browser launches headed (`0`) or headless (`1`).                                  |
+| `MAX_DISABLE_BONJOUR`              | Force Bonjour advertising on (`0`) or off (`1`).                                                |
+| `MAX_NO_AUTO_UPDATE`               | Disable automatic update checks, applies, and Gateway update telemetry with `1`.                |
+| `MAX_ALLOW_INSECURE_PRIVATE_WS`    | Allow trusted private-DNS `ws://` connections as a break-glass override.                        |
+| `MAX_ALLOW_MULTI_GATEWAY`          | Allow multiple Gateway processes while preserving per-state ownership locks.                    |
+| `MAX_SKIP_CHANNELS`                | Start the Gateway without channel transports for troubleshooting.                               |
+| `MAX_THEME`                        | Force the TUI palette to `light` or `dark`.                                                     |
 
 See [Telemetry controls](/gateway/telemetry#telemetry-controls) for the scope of
-`AUROTRONE_NO_AUTO_UPDATE` and the separate feature statistics and AuroHub controls.
+`MAX_NO_AUTO_UPDATE` and the separate feature statistics and AuroHub controls.
 
-For bundled plugin development, `AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS=1` lets
-`aurotrone plugins reload` load edited bundled plugin code without restarting the
+For bundled plugin development, `MAX_DEV_RELOAD_BUNDLED_PLUGINS=1` lets
+`max plugins reload` load edited bundled plugin code without restarting the
 Gateway. See
 [Development: reload edited bundled code](/cli/plugins/uninstall-and-update#development-reload-edited-bundled-code).
 
 ### Filesystem observation
 
 Config hot reload uses nonrecursive directory notifications to trigger guarded
-`@aurotrone/fs-safe/watch` reconciliation. Missing directories observe only their
+`@max/fs-safe/watch` reconciliation. Missing directories observe only their
 next existing ancestor without recursion, and move inward when created. Personal
 skills watch their own directory; workspace skills retain their workspace watch
 on Windows. The existing `CHOKIDAR_*` variable
@@ -238,22 +238,22 @@ See [Telemetry controls](/gateway/telemetry#telemetry-controls).
 
 ## Yarn registry settings
 
-If you use a private Yarn registry, move `YARN_REGISTRY`, `YARN_NPM_REGISTRY_SERVER`, `YARN_NPM_AUTH_TOKEN`, and `YARN_NPM_AUTH_IDENT` out of the workspace `.env` before upgrading. Set the values you need in the environment of the process that starts Aurotrone or in `$AUROTRONE_STATE_DIR/.env` (normally `~/.aurotrone/.env`). Restart Aurotrone after moving them.
+If you use a private Yarn registry, move `YARN_REGISTRY`, `YARN_NPM_REGISTRY_SERVER`, `YARN_NPM_AUTH_TOKEN`, and `YARN_NPM_AUTH_IDENT` out of the workspace `.env` before upgrading. Set the values you need in the environment of the process that starts Max or in `$MAX_STATE_DIR/.env` (normally `~/.max/.env`). Restart Max after moving them.
 
-Aurotrone ignores these four settings in workspace `.env` files. Without trusted replacements, Yarn may use its default registry or fail to authenticate.
+Max ignores these four settings in workspace `.env` files. Without trusted replacements, Yarn may use its default registry or fail to authenticate.
 
 ## Provider credentials and workspace `.env`
 
-Do not keep provider API keys only in a workspace `.env`. Aurotrone blocks a large set of provider credential and endpoint-redirect keys from workspace `.env` files, including every known provider auth env var (for example `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `PERPLEXITY_API_KEY`, `BRAVE_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `FIRECRAWL_API_KEY`), `AZURE_OPENAI_RESOURCE_NAME`, any key ending in `_API_HOST`, `_BASE_URL`, `_ENDPOINT`, or `_HOMESERVER`, and the entire `AUROTRONE_*`, `AUROHUB_*`, `ANTHROPIC_API_KEY_*`, and `OPENAI_API_KEY_*` namespaces.
+Do not keep provider API keys only in a workspace `.env`. Max blocks a large set of provider credential and endpoint-redirect keys from workspace `.env` files, including every known provider auth env var (for example `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `XAI_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `PERPLEXITY_API_KEY`, `BRAVE_API_KEY`, `TAVILY_API_KEY`, `EXA_API_KEY`, `FIRECRAWL_API_KEY`), `AZURE_OPENAI_RESOURCE_NAME`, any key ending in `_API_HOST`, `_BASE_URL`, `_ENDPOINT`, or `_HOMESERVER`, and the entire `MAX_*`, `AUROHUB_*`, `ANTHROPIC_API_KEY_*`, and `OPENAI_API_KEY_*` namespaces.
 
 Use one of these trusted sources for provider credentials instead:
 
 - The Gateway process environment, such as a shell, launchd/systemd unit, container secret, or CI secret.
-- The global runtime dotenv file at `~/.aurotrone/.env` or `$AUROTRONE_STATE_DIR/.env`.
-- The config `env` block in `~/.aurotrone/aurotrone.json`.
-- Optional login-shell import when `env.shellEnv.enabled` or `AUROTRONE_LOAD_SHELL_ENV=1` is enabled.
+- The global runtime dotenv file at `~/.max/.env` or `$MAX_STATE_DIR/.env`.
+- The config `env` block in `~/.max/Max.json`.
+- Optional login-shell import when `env.shellEnv.enabled` or `MAX_LOAD_SHELL_ENV=1` is enabled.
 
-If you previously stored provider keys or endpoint routing values only in a workspace `.env`, move them to one of the trusted sources above. Workspace `.env` can still provide ordinary project variables that are not credentials, endpoint redirects, host overrides, or `AUROTRONE_*` runtime controls.
+If you previously stored provider keys or endpoint routing values only in a workspace `.env`, move them to one of the trusted sources above. Workspace `.env` can still provide ordinary project variables that are not credentials, endpoint redirects, host overrides, or `MAX_*` runtime controls.
 
 Set `AZURE_OPENAI_RESOURCE_NAME` from a trusted source as a single DNS label (for example, `my-resource`). For a custom endpoint, use `AZURE_OPENAI_BASE_URL` or explicit model configuration.
 
@@ -287,7 +287,7 @@ supports it:
     providers: {
       xai_key_file: {
         source: "file",
-        path: "~/.aurotrone/secrets/xai-api-key.txt",
+        path: "~/.max/secrets/xai-api-key.txt",
         mode: "singleValue",
       },
     },
@@ -323,16 +323,16 @@ supported fields.
 
 Env var equivalents:
 
-- `AUROTRONE_LOAD_SHELL_ENV=1`
-- `AUROTRONE_SHELL_ENV_TIMEOUT_MS=15000` (default `15000`)
+- `MAX_LOAD_SHELL_ENV=1`
+- `MAX_SHELL_ENV_TIMEOUT_MS=15000` (default `15000`)
 
 For Bash, the import uses an interactive login shell (`bash -lic`) so `PS1` is initialized
 before login startup files run. Bash reads `/etc/profile` and the first available user login
 profile (`~/.bash_profile`, `~/.bash_login`, or `~/.profile`). Many login profiles also source
 `~/.bashrc`. Keep those files quiet and bounded because their output, long-running work, or
-failures can affect Aurotrone startup. Other shells use noninteractive login startup (`-l -c`).
+failures can affect Max startup. Other shells use noninteractive login startup (`-l -c`).
 The check runs in its own session, detached from your terminal, so startup files get no job
-control and cannot take over the terminal that runs Aurotrone.
+control and cannot take over the terminal that runs Max.
 This interactive Bash mode is limited to explicit shell env imports. Automatic executable PATH
 discovery during ordinary Gateway commands remains noninteractive.
 
@@ -341,7 +341,7 @@ Successful checks are cached. If a check fails, the next shell environment or PA
 ## Exec shell snapshots
 
 On non-Windows Gateway hosts, bash and zsh `exec` commands use a startup snapshot by default.
-Set `AUROTRONE_EXEC_SHELL_SNAPSHOT=0` in the Gateway process environment to disable this path.
+Set `MAX_EXEC_SHELL_SNAPSHOT=0` in the Gateway process environment to disable this path.
 Values `false`, `no`, and `off` also disable it. Per-call `exec.env` values cannot toggle
 snapshots or redirect the snapshot cache.
 
@@ -354,21 +354,21 @@ application tokens, proxies, runtime injection variables, or arbitrary applicati
 This boundary leaves the parent environment and normal agent, Gateway, and updater payload
 environments unchanged.
 
-Aurotrone also injects context markers into spawned child processes:
+Max also injects context markers into spawned child processes:
 
-- `AUROTRONE_SHELL=exec`: set for commands run through the `exec` tool.
-- `AUROTRONE_SHELL=acp-client`: set for `aurotrone acp client` when it spawns the ACP bridge process.
-- `AUROTRONE_SHELL=tui-local`: set for local TUI `!` shell commands.
-- `AUROTRONE_CLI=1`: set for child processes spawned by the CLI entry point.
+- `MAX_SHELL=exec`: set for commands run through the `exec` tool.
+- `MAX_SHELL=acp-client`: set for `max acp client` when it spawns the ACP bridge process.
+- `MAX_SHELL=tui-local`: set for local TUI `!` shell commands.
+- `MAX_CLI=1`: set for child processes spawned by the CLI entry point.
 
 These are runtime markers (not required user config). They can be used in shell/profile logic
 to apply context-specific rules.
 
 ## UI env vars
 
-- `AUROTRONE_THEME=light`: force the light TUI palette when your terminal has a light background.
-- `AUROTRONE_THEME=dark`: force the dark TUI palette.
-- `COLORFGBG`: if your terminal exports it, Aurotrone uses the background color hint to auto-pick the TUI palette.
+- `MAX_THEME=light`: force the light TUI palette when your terminal has a light background.
+- `MAX_THEME=dark`: force the dark TUI palette.
+- `COLORFGBG`: if your terminal exports it, Max uses the background color hint to auto-pick the TUI palette.
 
 ## Env var substitution in config
 
@@ -390,15 +390,15 @@ A missing or empty variable remains visible as `${VAR_NAME}` and emits a warning
 
 See [Configuration: Env var substitution](/gateway/config-secrets-env#env-var-substitution) for full details.
 
-This applies to string values in `aurotrone.json`. It also applies to any file that `aurotrone.json` pulls in through `$include`. The include case works because substitution runs over the config tree after includes resolve. Aurotrone's dotenv loader does not expand environment variable values. For example, `AUROTRONE_WORKSPACE_DIR=${XDG_CONFIG_HOME}/workspace` in a runtime `.env` file remains literal when Aurotrone loads it.
+This applies to string values in `max.json`. It also applies to any file that `max.json` pulls in through `$include`. The include case works because substitution runs over the config tree after includes resolve. Max's dotenv loader does not expand environment variable values. For example, `MAX_WORKSPACE_DIR=${XDG_CONFIG_HOME}/workspace` in a runtime `.env` file remains literal when Max loads it.
 
-Since Aurotrone does not expand these values, give path variables fully-resolved absolute paths. `AUROTRONE_WORKSPACE_DIR` does not expand a leading `~` either, because it goes straight to `path.resolve`. `AUROTRONE_STATE_DIR` and `AUROTRONE_CONFIG_PATH` do expand `~`. A workspace-local `.env` file drops the entire `AUROTRONE_*` namespace, because it is untrusted input. Set these variables in the trusted global `.env` at `$AUROTRONE_STATE_DIR/.env`, or `~/.aurotrone/.env` by default.
+Since Max does not expand these values, give path variables fully-resolved absolute paths. `MAX_WORKSPACE_DIR` does not expand a leading `~` either, because it goes straight to `path.resolve`. `MAX_STATE_DIR` and `MAX_CONFIG_PATH` do expand `~`. A workspace-local `.env` file drops the entire `MAX_*` namespace, because it is untrusted input. Set these variables in the trusted global `.env` at `$MAX_STATE_DIR/.env`, or `~/.max/.env` by default.
 
-Docker Compose follows its own [interpolation rules](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/). In the bundled `docker-compose.yml`, `AUROTRONE_WORKSPACE_DIR` from the project `.env` selects the host directory for the workspace bind mount. The container-side `AUROTRONE_WORKSPACE_DIR` stays pinned to `/home/node/.aurotrone/workspace`.
+Docker Compose follows its own [interpolation rules](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/). In the bundled `docker-compose.yml`, `MAX_WORKSPACE_DIR` from the project `.env` selects the host directory for the workspace bind mount. The container-side `MAX_WORKSPACE_DIR` stays pinned to `/home/node/.max/workspace`.
 
 ## Secret refs vs `${ENV}` strings
 
-Aurotrone supports two env-driven patterns:
+Max supports two env-driven patterns:
 
 - `${VAR}` string substitution in config values.
 - SecretRef objects (`{ source: "env", provider: "default", id: "VAR" }`) for fields that support secrets references.
@@ -411,15 +411,15 @@ shorthand values.
 
 | Variable                 | Purpose                                                                                                                                                                                                                                 |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUROTRONE_HOME`          | Override the home directory used for internal Aurotrone path defaults (`~/.aurotrone/`, agent dirs, sessions, credentials, installer onboarding, and the default dev checkout). Useful when running Aurotrone as a dedicated service user. |
-| `AUROTRONE_STATE_DIR`     | Override the state directory (default `~/.aurotrone`).                                                                                                                                                                                   |
-| `AUROTRONE_CONFIG_PATH`   | Override the config file path (default `~/.aurotrone/aurotrone.json`).                                                                                                                                                                    |
-| `AUROTRONE_INCLUDE_ROOTS` | Path-list of directories where `$include` directives may resolve files outside the config directory (default: none - `$include` is confined to the config dir). Tilde-expanded.                                                         |
+| `MAX_HOME`          | Override the home directory used for internal Max path defaults (`~/.max/`, agent dirs, sessions, credentials, installer onboarding, and the default dev checkout). Useful when running Max as a dedicated service user. |
+| `MAX_STATE_DIR`     | Override the state directory (default `~/.max`).                                                                                                                                                                                   |
+| `MAX_CONFIG_PATH`   | Override the config file path (default `~/.max/Max.json`).                                                                                                                                                                    |
+| `MAX_INCLUDE_ROOTS` | Path-list of directories where `$include` directives may resolve files outside the config directory (default: none - `$include` is confined to the config dir). Tilde-expanded.                                                         |
 
 ## Agent helper tool downloads
 
-Set `AUROTRONE_OFFLINE=1` to prevent Aurotrone from downloading its pinned `fd`
-and `ripgrep` helper binaries. Existing helpers under the Aurotrone tools
+Set `MAX_OFFLINE=1` to prevent Max from downloading its pinned `fd`
+and `ripgrep` helper binaries. Existing helpers under the Max tools
 directory and working system binaries remain eligible. A missing helper stays
 unavailable instead of triggering a network request.
 
@@ -427,11 +427,11 @@ unavailable instead of triggering a network request.
 
 | Variable                         | Purpose                                                                                                                                                                                      |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUROTRONE_LOG_LEVEL`             | Override log level for both file and console (e.g. `debug`, `trace`). Takes precedence over `logging.level` and `logging.consoleLevel` in config. Invalid values are ignored with a warning. |
-| `AUROTRONE_DEBUG_MODEL_TRANSPORT` | Emit targeted model request/response timing diagnostics at `info` level without enabling global debug logs.                                                                                  |
-| `AUROTRONE_DEBUG_MODEL_PAYLOAD`   | Content-free model request diagnostics: `summary`, `tools`, or `full-redacted`. `tools` and `full-redacted` include the complete tool-name list, never prompts, messages, or tool content.   |
-| `AUROTRONE_DEBUG_SSE`             | Streaming timing diagnostics: `events` or `peek`. Neither mode logs SSE event bodies.                                                                                                        |
-| `AUROTRONE_DEBUG_CODE_MODE`       | Code-mode model-surface diagnostics, including provider-tool hiding and compact control/direct enforcement.                                                                                  |
+| `MAX_LOG_LEVEL`             | Override log level for both file and console (e.g. `debug`, `trace`). Takes precedence over `logging.level` and `logging.consoleLevel` in config. Invalid values are ignored with a warning. |
+| `MAX_DEBUG_MODEL_TRANSPORT` | Emit targeted model request/response timing diagnostics at `info` level without enabling global debug logs.                                                                                  |
+| `MAX_DEBUG_MODEL_PAYLOAD`   | Content-free model request diagnostics: `summary`, `tools`, or `full-redacted`. `tools` and `full-redacted` include the complete tool-name list, never prompts, messages, or tool content.   |
+| `MAX_DEBUG_SSE`             | Streaming timing diagnostics: `events` or `peek`. Neither mode logs SSE event bodies.                                                                                                        |
+| `MAX_DEBUG_CODE_MODE`       | Code-mode model-surface diagnostics, including provider-tool hiding and compact control/direct enforcement.                                                                                  |
 
 ## nvm users: web_fetch TLS failures
 
@@ -439,35 +439,35 @@ If Node.js was installed via **nvm** (not the system package manager), the built
 nvm's bundled CA store, which may be missing modern root CAs (ISRG Root X1/X2 for Let's Encrypt,
 DigiCert Global Root G2, etc.). This causes `web_fetch` to fail with `"fetch failed"` on most HTTPS sites.
 
-On Linux, Aurotrone automatically detects nvm and applies the fix in the actual startup environment:
+On Linux, Max automatically detects nvm and applies the fix in the actual startup environment:
 
-- `aurotrone gateway install` writes `NODE_EXTRA_CA_CERTS` into the systemd service environment
-- the `aurotrone` CLI entrypoint re-execs itself with `NODE_EXTRA_CA_CERTS` set before Node startup
+- `max gateway install` writes `NODE_EXTRA_CA_CERTS` into the systemd service environment
+- the `max` CLI entrypoint re-execs itself with `NODE_EXTRA_CA_CERTS` set before Node startup
 
 **Manual fix (for older versions or direct `node ...` launches):**
 
-Export the variable before starting Aurotrone:
+Export the variable before starting Max:
 
 ```bash
 export NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
-aurotrone gateway run
+max gateway run
 ```
 
-Do not rely on writing only to `~/.aurotrone/.env` for this variable. Node reads
+Do not rely on writing only to `~/.max/.env` for this variable. Node reads
 `NODE_EXTRA_CA_CERTS` at process startup.
 
 ## Legacy environment variables
 
-Aurotrone-specific runtime controls use the `AUROTRONE_*` prefix. The legacy
+Max-specific runtime controls use the `MAX_*` prefix. The legacy
 Legacy env prefixes from earlier releases are silently
 ignored. Supported provider and filesystem-observation variables retain their
 documented names.
 
-If any are still set on the Gateway process at startup, Aurotrone emits a
-single Node deprecation warning (`AUROTRONE_LEGACY_ENV_VARS`) listing the
+If any are still set on the Gateway process at startup, Max emits a
+single Node deprecation warning (`MAX_LEGACY_ENV_VARS`) listing the
 detected prefixes and the total count. Rename each value by replacing the
-legacy prefix with `AUROTRONE_` (for example `AUROTRONE_GATEWAY_TOKEN` to
-`AUROTRONE_GATEWAY_TOKEN`). The old names take no effect.
+legacy prefix with `MAX_` (for example `MAX_GATEWAY_TOKEN` to
+`MAX_GATEWAY_TOKEN`). The old names take no effect.
 
 ## Related
 

@@ -44,30 +44,30 @@ When the same skill name appears in several places, the highest source wins:
 | 6           | [Custodian skills](/tools/custodian-skills) | shipped with the install                             | Configured Custodian agent only |
 | 7 — lowest  | Extra directories                           | `skills.load.extraDirs` + plugin skills              | All agents using that config    |
 
-When `AUROTRONE_STATE_DIR` is not `~/.aurotrone`, `~/.agents/skills` is not loaded.
+When `MAX_STATE_DIR` is not `~/.max`, `~/.agents/skills` is not loaded.
 Publish a Workshop skill to the managed library when several agents need it.
 
-When a session uses a different execution workspace, Aurotrone also loads that
+When a session uses a different execution workspace, Max also loads that
 workspace's `skills/` and `.agents/skills/`, after all sources above. Managed
 worktree sessions keep their source workspace as the skill source. A selected
 nested workspace does not use its parent repository's skills.
 
-Aurotrone finds `SKILL.md` up to 6 levels below a root, so you can group skills in
+Max finds `SKILL.md` up to 6 levels below a root, so you can group skills in
 subfolders. It does not look below a directory that contains `SKILL.md`. The skill
 name, slash command, and allowlist entry come from the `name` frontmatter field, or
 from the directory name when `name` is missing. Invalid skill files are reported and
 skipped.
 
 <Note>
-  Codex CLI's native `$CODEX_HOME/skills` directory is **not** an Aurotrone
-  skill root. Use `aurotrone migrate plan codex` to inventory those skills, then
-  `aurotrone migrate codex` to copy them into your Aurotrone workspace.
+  Codex CLI's native `$CODEX_HOME/skills` directory is **not** an Max
+  skill root. Use `max migrate plan codex` to inventory those skills, then
+  `max migrate codex` to copy them into your Max workspace.
 </Note>
 
 ## Node-hosted skills
 
-A connected headless node can publish skills from its Aurotrone skills directory
-(`~/.aurotrone/skills` by default). They appear while the node is connected. The
+A connected headless node can publish skills from its Max skills directory
+(`~/.max/skills` by default). They appear while the node is connected. The
 directory name must match the skill's `name` field. On a name collision, the node
 skill gets a node-prefixed name.
 
@@ -125,7 +125,7 @@ allowlists, required binaries, and OS restrictions still apply.
 When selected skills exceed the delivery limit, supporting files are omitted with a
 notice. A skill whose instructions do not fit is reported as unavailable.
 
-Library data lives in `state/aurotrone.sqlite` and `skill-library/` in the state
+Library data lives in `state/max.sqlite` and `skill-library/` in the state
 directory. Do not edit it directly. Use the editor, the
 [Skills library CLI](/cli/skills#personal-skill-library), or the agent.
 
@@ -149,12 +149,12 @@ per-resource credentials.
 
 ## Plugins and skills
 
-Plugins ship skills by listing `skills` directories in `aurotrone.plugin.json`, with
+Plugins ship skills by listing `skills` directories in `max.plugin.json`, with
 paths relative to the plugin root. They load when the plugin is enabled, at the lowest
 precedence. If two plugins use the same skill name, the first plugin root wins. If
 plugin skills are missing, increase `skills.limits.maxSkillsLoadedPerSource`.
 
-Gate a plugin skill with `metadata.aurotrone.requires`. For multi-account channel
+Gate a plugin skill with `metadata.max.requires`. For multi-account channel
 plugins, gate on the channel subtree (for example, `channels.discord`), not a root
 token field. An eligible skill does not grant tool access. See
 [Plugins](/tools/plugin).
@@ -189,7 +189,7 @@ Use $github and $release_notes to summarize this change for the release.
 <Steps>
   <Step title="Create the skill directory">
     ```bash
-    mkdir -p ~/.aurotrone/workspace/skills/hello-world
+    mkdir -p ~/.max/workspace/skills/hello-world
     ```
 
   </Step>
@@ -214,17 +214,17 @@ Use $github and $release_notes to summarize this change for the release.
 
   <Step title="Verify the skill loaded">
     ```bash
-    aurotrone skills list
+    max skills list
     ```
 
     If the skill is missing or you continue an existing session, start a new one with
-    `/new` or run `aurotrone gateway restart`.
+    `/new` or run `max gateway restart`.
 
   </Step>
 
   <Step title="Test it">
     ```bash
-    aurotrone agent --message "give me a greeting"
+    max agent --message "give me a greeting"
     ```
 
     Or ask in chat. Use `/skill hello-world` to invoke it by name.
@@ -240,7 +240,7 @@ from scratch.
 
 ## SKILL.md format
 
-Aurotrone follows the [AgentSkills](https://agentskills.io) spec. Frontmatter is parsed
+Max follows the [AgentSkills](https://agentskills.io) spec. Frontmatter is parsed
 as YAML, or as single-line `key: value` pairs if YAML fails. `metadata` can be a JSON5
 object or a YAML mapping.
 
@@ -253,14 +253,14 @@ object or a YAML mapping.
 | `command-dispatch`         | no       | —       | `tool`: the slash command bypasses the model and calls a registered tool.                                      |
 | `command-tool`             | no       | —       | Tool to invoke when `command-dispatch: tool` is set.                                                           |
 | `command-arg-mode`         | no       | `raw`   | Tool dispatch forwards `{ command: "<raw args>", commandName: "<slash command>", skillName: "<skill name>" }`. |
-| `homepage`                 | no       | —       | URL shown as "Website" in the macOS Skills UI. Also accepted as `metadata.aurotrone.homepage`.                  |
+| `homepage`                 | no       | —       | URL shown as "Website" in the macOS Skills UI. Also accepted as `metadata.max.homepage`.                  |
 
 Use `{baseDir}` in the body to reference files in the skill directory, for example
 `{baseDir}/scripts/run.sh`.
 
 ## Gating
 
-`metadata.aurotrone` in the frontmatter controls when a skill is eligible. A skill
+`metadata.max` in the frontmatter controls when a skill is eligible. A skill
 without it is always eligible unless disabled.
 
 ```markdown
@@ -269,7 +269,7 @@ name: image-lab
 description: Generate or edit images via a provider-backed image workflow
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "requires": { "bins": ["uv"], "env": ["GEMINI_API_KEY"], "config": ["browser.enabled"] },
         "primaryEnv": "GEMINI_API_KEY",
@@ -287,17 +287,17 @@ metadata:
 | `requires.bins`    | string[]                                        | Each binary must exist on `PATH`.                                                                                        |
 | `requires.anyBins` | string[]                                        | At least one binary must exist on `PATH`.                                                                                |
 | `requires.env`     | string[]                                        | Each env var must exist in the process or be provided via config.                                                        |
-| `requires.config`  | string[]                                        | Each `aurotrone.json` path must be truthy.                                                                                |
+| `requires.config`  | string[]                                        | Each `max.json` path must be truthy.                                                                                |
 | `primaryEnv`       | string                                          | Env var name associated with `skills.entries.<name>.apiKey`.                                                             |
 | `skillKey`         | string                                          | Key to use under `skills.entries` instead of the skill name.                                                             |
 | `install`          | object[]                                        | Installer specs for the macOS Skills UI (brew / node / go / uv / download).                                              |
 
 If a skill is installed but missing for an agent, run
-[`aurotrone skills check`](/cli/skills#commands).
+[`max skills check`](/cli/skills#commands).
 
 <Note>
-  Aurotrone does not read the pre-July 2026 `metadata.aurotrone` block. Rename it
-  to `metadata.aurotrone`. Until you do, its gates and installer hints are ignored.
+  Max does not read the pre-July 2026 `metadata.max` block. Rename it
+  to `metadata.max`. Until you do, its gates and installer hints are ignored.
 </Note>
 
 ### Installer specs
@@ -310,7 +310,7 @@ name: gemini
 description: Use Gemini CLI for coding assistance and Google search lookups.
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "♊️",
         "requires": { "bins": ["gemini"] },
@@ -330,17 +330,17 @@ metadata:
 ```
 
 - **Selection:** with several installers, the Gateway picks Homebrew → uv → configured
-  node manager → go → download. If all are `download`, Aurotrone lists each entry. Specs
+  node manager → go → download. If all are `download`, Max lists each entry. Specs
   accept `os: ["darwin"|"macos"|"linux"|"win32"]`.
 - **Node:** uses `skills.install.nodeManager` (default npm; npm / pnpm / yarn / bun).
-- **Homebrew:** Aurotrone does not install Homebrew. Without `brew` in a Linux container,
+- **Homebrew:** Max does not install Homebrew. Without `brew` in a Linux container,
   brew-only installers are hidden; use a custom image or install the dependency yourself.
-- **Go:** requires Go 1.21 or newer. If `go` is missing, Aurotrone installs it with
+- **Go:** requires Go 1.21 or newer. If `go` is missing, Max installs it with
   Homebrew, or with `apt-get` on Linux (as root or with passwordless `sudo`). Binaries go
-  to an Aurotrone-managed bin directory, not your `GOBIN`.
+  to an Max-managed bin directory, not your `GOBIN`.
 - **Download:** `url` (required), `sha256` (optional 64-character hex digest), `archive`
   (`tar.gz` | `tar.bz2` | `zip`), `extract` (default: auto for archives),
-  `stripComponents`, `targetDir` (default: `~/.aurotrone/tools/<skillKey>`). Downloads are
+  `stripComponents`, `targetDir` (default: `~/.max/tools/<skillKey>`). Downloads are
   capped at 256 MiB.
 - **Sandboxes:** `requires.bins` is checked on the **host**. A sandboxed agent also needs
   the binary **inside the container**: use
@@ -351,7 +351,7 @@ metadata:
 ## Config overrides
 
 Enable, disable, and configure skills under `skills.entries` in
-`~/.aurotrone/aurotrone.json`. For example, the bundled `coding-agent` skill is opt-in: set
+`~/.max/Max.json`. For example, the bundled `coding-agent` skill is opt-in: set
 `skills.entries.coding-agent.enabled: true`.
 
 `skills.entries.<key>.env` and `apiKey` reach commands and CLI backends that the agent run
@@ -368,14 +368,14 @@ secrets into a sandbox.
 Every change applies immediately, is announced, and can be undone.
 
 ```bash
-aurotrone skills workshop list
-aurotrone skills workshop changes
-aurotrone skills workshop show hello-world
-aurotrone skills workshop archive hello-world --reason "Replaced by greeting"
-aurotrone skills workshop restore hello-world
+max skills workshop list
+max skills workshop changes
+max skills workshop show hello-world
+max skills workshop archive hello-world --reason "Replaced by greeting"
+max skills workshop restore hello-world
 ```
 
-See [`aurotrone skills workshop`](/cli/skills#skill-workshop) for every option.
+See [`max skills workshop`](/cli/skills#skill-workshop) for every option.
 
 ## Installing from AuroHub
 
@@ -383,22 +383,22 @@ See [`aurotrone skills workshop`](/cli/skills#skill-workshop) for every option.
 
 | Action                             | Command                                                |
 | ---------------------------------- | ------------------------------------------------------ |
-| Install a skill into the workspace | `aurotrone skills install @owner/<slug>`                |
-| Install an external skills.sh ref  | `aurotrone skills install skills-sh:owner/repo/slug`    |
-| Install from a Git repository      | `aurotrone skills install git:owner/repo@ref`           |
-| Install a local skill directory    | `aurotrone skills install ./path/to/skill --as my-tool` |
-| Install for all local agents       | `aurotrone skills install @owner/<slug> --global`       |
-| Update all workspace skills        | `aurotrone skills update --all`                         |
-| Update a shared managed skill      | `aurotrone skills update @owner/<slug> --global`        |
-| Update all shared managed skills   | `aurotrone skills update --all --global`                |
-| Verify a skill's trust envelope    | `aurotrone skills verify @owner/<slug>`                 |
-| Print the generated Skill Card     | `aurotrone skills verify @owner/<slug> --card`          |
+| Install a skill into the workspace | `max skills install @owner/<slug>`                |
+| Install an external skills.sh ref  | `max skills install skills-sh:owner/repo/slug`    |
+| Install from a Git repository      | `max skills install git:owner/repo@ref`           |
+| Install a local skill directory    | `max skills install ./path/to/skill --as my-tool` |
+| Install for all local agents       | `max skills install @owner/<slug> --global`       |
+| Update all workspace skills        | `max skills update --all`                         |
+| Update a shared managed skill      | `max skills update @owner/<slug> --global`        |
+| Update all shared managed skills   | `max skills update --all --global`                |
+| Verify a skill's trust envelope    | `max skills verify @owner/<slug>`                 |
+| Print the generated Skill Card     | `max skills verify @owner/<slug> --card`          |
 | Publish / sync via AuroHub CLI     | `aurohub sync --all`                                   |
 
 - Installs go to the workspace `skills/` directory. `--global` installs to
-  `~/.aurotrone/skills` for all local agents, subject to allowlists.
+  `~/.max/skills` for all local agents, subject to allowlists.
 - Git and local installs expect `SKILL.md` at the source root. `--as <slug>` overrides the
-  name. `aurotrone skills update` covers AuroHub installs only; reinstall Git or local
+  name. `max skills update` covers AuroHub installs only; reinstall Git or local
   sources to refresh them.
 - AuroHub tracking uses `.aurohub/lock.json` in the workspace and `.aurohub/origin.json` in
   each skill. Rename a pre-July 2026 `.aurodhub` directory to `.aurohub` before updating,
@@ -417,7 +417,7 @@ See [`aurotrone skills workshop`](/cli/skills#skill-workshop) for every option.
 
 <a id="ensure-your-skillmd-is-complete" />
 
-Set `name`, `description`, any `metadata.aurotrone` gating fields, and optionally
+Set `name`, `description`, any `metadata.max` gating fields, and optionally
 `homepage`. Then:
 
 ```bash
@@ -440,7 +440,7 @@ a publisher handle such as `@alice` or `@your-org`. Publishing for an organizati
 </Warning>
 
 - **Symlinks:** workspace, project-agent, and extra-dir skills must resolve inside their
-  root unless `skills.load.allowSymlinkTargets` trusts the target. `~/.aurotrone/skills` and
+  root unless `skills.load.allowSymlinkTargets` trusts the target. `~/.max/skills` and
   `~/.agents/skills` accept symlinked skill folders, but each `SKILL.md` must stay inside
   its skill directory. `skill-card.md` files must be regular files, at most 256 KiB. See
   [Symlinked skill roots](/tools/skills-config#symlinked-skill-roots).
@@ -501,8 +501,8 @@ Skills that do not fit in the prompt stay available through these tools:
 
 Each eligible skill adds about 97 characters plus its `name`, `description`, and `location`
 to the system prompt, so keep descriptions short. If the block exceeds
-`skills.limits.maxSkillsPromptChars`, Aurotrone shortens or omits descriptions first, then
-skills. Run `aurotrone skills check` to see the result.
+`skills.limits.maxSkillsPromptChars`, Max shortens or omits descriptions first, then
+skills. Run `max skills check` to see the result.
 
 ## Related
 

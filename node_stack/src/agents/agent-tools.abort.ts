@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   attachInternalToolExecutionPreparer,
   getInternalToolExecutionPreparer,
@@ -26,7 +26,7 @@ const acceptedHandoffs = new WeakMap<
 >();
 
 const toolTurnHandoffContext = new AsyncContext<ToolTurnHandoffRow>(
-  Symbol.for("aurotrone.toolTurnHandoffContext"),
+  Symbol.for("max.toolTurnHandoffContext"),
 );
 
 export function runWithToolTurnHandoffContext<T>(row: ToolTurnHandoffRow, run: () => T): T {

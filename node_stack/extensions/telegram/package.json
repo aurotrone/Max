@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/telegram",
+  "name": "@max/telegram",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone Telegram channel plugin",
+  "description": "Max Telegram channel plugin",
   "type": "module",
   "dependencies": {
     "@grammyjs/transformer-throttler": "1.2.1",
@@ -14,18 +14,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "compat": {
       "pluginApi": ">=2026.12.15"
     },
@@ -70,7 +70,7 @@
       "selectionDocsPrefix": "",
       "selectionDocsOmitLabel": true,
       "selectionExtras": [
-        "https://aurotrone.ai"
+        "https://max.ai"
       ],
       "markdownCapable": true,
       "doctorCapabilities": {

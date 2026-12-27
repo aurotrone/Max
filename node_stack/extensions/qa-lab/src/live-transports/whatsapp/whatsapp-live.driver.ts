@@ -2,9 +2,9 @@ import {
   startWhatsAppQaDriverSession,
   type WhatsAppQaDriverObservedMessage,
   type WhatsAppQaDriverSession,
-} from "@aurotrone/whatsapp/api.js";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+} from "@max/whatsapp/api.js";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import type {
   WhatsAppQaMessageScenarioContext,
   WhatsAppQaResolvedScenarioTarget,

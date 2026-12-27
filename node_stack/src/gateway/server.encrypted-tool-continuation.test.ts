@@ -31,7 +31,7 @@ describe("chat.send encrypted tool continuation", () => {
 
   beforeAll(async () => {
     let arrival = "before";
-    const home = await setupGatewayTempHome({ prefix: "aurotrone-encrypted-continuation-" });
+    const home = await setupGatewayTempHome({ prefix: "max-encrypted-continuation-" });
     cleanup.defer(async () => {
       resetGatewayTestState();
       try {

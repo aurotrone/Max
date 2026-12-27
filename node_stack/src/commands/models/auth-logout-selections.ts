@@ -17,7 +17,7 @@ import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
 import { readUtilityModelSetting } from "../../agents/utility-model-setting.js";
 import { resolveAgentModelFallbackValues, toAgentModelListLike } from "../../config/model-input.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 
 export type ModelAuthProfileRemoval = {
@@ -26,7 +26,7 @@ export type ModelAuthProfileRemoval = {
 };
 
 export async function resolveModelAuthProfileRemoval(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   scopes: readonly AuthProfileRemovalScope[],
 ): Promise<ModelAuthProfileRemoval> {
   const owners = new Map<string, Set<string>>();
@@ -72,9 +72,9 @@ export async function resolveModelAuthProfileRemoval(
 }
 
 export function removeModelAuthProfileSelections(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   removed: ModelAuthProfileRemoval,
-): AurotroneConfig {
+): MaxConfig {
   if (!cfg.agents) {
     return cfg;
   }
@@ -120,7 +120,7 @@ export function removeModelAuthProfileSelections(
       continue;
     }
     const ids = removed.agents.get(agentId);
-    const resolveFallbacks = (config: AurotroneConfig, key: "model" | "utilityModel") => {
+    const resolveFallbacks = (config: MaxConfig, key: "model" | "utilityModel") => {
       if (key === "model") {
         return (
           resolveAgentModelFallbacksOverride(config, agentId) ??

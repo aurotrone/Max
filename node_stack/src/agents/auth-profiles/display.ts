@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveAuthProfileMetadata } from "./identity.js";
 import type { AuthProfileStore } from "./types.js";
 
 export function resolveAuthProfileDisplayLabel(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   store: AuthProfileStore;
   profileId: string;
 }): string {

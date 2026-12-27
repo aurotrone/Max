@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GatewayErrorDetailCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { buildSandboxHostDocument } from "../../agents/sandbox-host.js";
-import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
+import { setMaxIdAuroOriginResolver } from "../max-id/auro-origin.js";
 
 const mocks = vi.hoisted(() => ({
   scopedRead: vi.fn(),
@@ -113,14 +113,14 @@ async function invoke(
     scopes = ["operator.write"],
     profileId,
     remoteControlUiIngress,
-    aurotroneIdTunnel = false,
+    maxIdTunnel = false,
   }: {
     mcpAppsEnabled?: boolean;
     config?: Record<string, unknown>;
     scopes?: string[];
     profileId?: string;
     remoteControlUiIngress?: RemoteControlUiIngressContext;
-    aurotroneIdTunnel?: boolean;
+    maxIdTunnel?: boolean;
   } = {},
 ) {
   const respond = vi.fn();
@@ -140,7 +140,7 @@ async function invoke(
     client: {
       connect: { scopes },
       remoteControlUiIngress,
-      browserOrigin: { aurotroneIdTunnel },
+      browserOrigin: { maxIdTunnel },
       ...(profileId ? { authenticatedUserProfile: { profileId } } : {}),
     },
     context: {
@@ -346,7 +346,7 @@ describe("MCP App gateway bridge", () => {
     mocks.restoreMcpAppView.mockReset().mockResolvedValue(undefined);
     mocks.createMcpAppStandaloneTicket.mockReset().mockReturnValue({
       ticket: "ticket",
-      url: "/__aurotrone__/mcp-app#ticket",
+      url: "/__max__/mcp-app#ticket",
       expiresAtMs: 1_800_000_120_000,
     });
   });
@@ -663,10 +663,10 @@ describe("MCP App gateway bridge", () => {
   it("bootstraps only linked tunnel MCP views without changing other connections", async () => {
     const direct = (await invoke("mcp.app.view")).mock.calls[0]![1];
     const tunnelView = async () =>
-      (await invoke("mcp.app.view", {}, { aurotroneIdTunnel: true })).mock.calls[0]![1];
+      (await invoke("mcp.app.view", {}, { maxIdTunnel: true })).mock.calls[0]![1];
     expect(await tunnelView()).toEqual(direct);
-    setAurotroneIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
-    onTestFinished(() => setAurotroneIdAuroOriginResolver(undefined));
+    setMaxIdAuroOriginResolver(() => "https://studio-k7x2q.crabd.xyz");
+    onTestFinished(() => setMaxIdAuroOriginResolver(undefined));
     expect(await tunnelView()).toEqual({
       ...direct,
       sandboxUrl:

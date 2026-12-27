@@ -1,4 +1,4 @@
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
 import { assert, describe, expect, it, vi } from "vitest";
 import { wrapPluginSystemContextSection } from "../../../../src/agents/hook-system-context-boundary.js";
 import {
@@ -131,11 +131,11 @@ it.each(["raw override", "hook addition", "workspace"] as const)(
   (source) => {
     const literal = [
       "<!-- ordinary comment -->",
-      "&lt;!-- aurotrone:attempt:STABLE -->",
+      "&lt;!-- max:attempt:STABLE -->",
       ...["STABLE", "DYNAMIC", "PERMISSION"].flatMap((section) => [
-        `<!-- aurotrone:attempt:${section} -->`,
+        `<!-- max:attempt:${section} -->`,
         `${section} authored content`,
-        `<!-- /aurotrone:attempt:${section} -->`,
+        `<!-- /max:attempt:${section} -->`,
       ]),
     ].join("\n");
     const opaque =
@@ -803,7 +803,7 @@ describe("OpenAI completions sampling and response format", () => {
     expect(
       buildOpenAICompletionsParams(model, emptyContext(), { responseFormat: schema })
         .response_format,
-    ).toEqual({ type: "json_schema", json_schema: { name: "aurotrone_response", schema } });
+    ).toEqual({ type: "json_schema", json_schema: { name: "max_response", schema } });
     const withTools = buildOpenAICompletionsParams(model, toolContext(), {
       responseFormat: schema,
     });

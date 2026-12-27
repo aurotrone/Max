@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { GatewaySessionMessageSubscription } from "@aurotrone/gateway-client/browser";
+import type { GatewaySessionMessageSubscription } from "@max/gateway-client/browser";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import type {
   SessionsProcessesListResult,
   SessionsProcessesStopResult,
 } from "../../../packages/gateway-protocol/src/schema/session-processes.js";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import type { ChatHistoryResult } from "../pages/chat/chat-history-snapshot.ts";
@@ -31,10 +31,10 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 import { waitForCommittedComposerDraft } from "./settle.test-support.ts";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let provider: Awaited<ReturnType<typeof startBackgroundWorkProvider>>;
 let artifactDir: string;
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const screenshots: string[] = [];
 const proof: Record<string, unknown> = {
   provider: "loopback OpenAI Responses fixture; no external live API",
@@ -145,7 +145,7 @@ suite.define(() => {
           colorScheme: "dark",
         });
         await context.addInitScript(() => {
-          const key = "aurotrone:control-ui:community-invite:v3";
+          const key = "max:control-ui:community-invite:v3";
           if (localStorage.getItem(key) === null) {
             localStorage.setItem(key, JSON.stringify({ dismissedAtMs: 1770000000000 }));
           }
@@ -180,7 +180,7 @@ suite.define(() => {
         await pairControlUiPage(page, runCli);
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, fixture.key));
         await waitForControlUiGatewayReady(page);
-        const parent = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+        const parent = page.locator("max-chat-pane.chat-pane-cache__pane--active");
         const composer = parent.getByRole("textbox", { name: "Chat composer", exact: true });
         await composer.waitFor();
         const parentUrl = page.url();
@@ -230,7 +230,7 @@ suite.define(() => {
 
         proof.stage = "independent subagent list and transcript";
         await openChatSidePanelType(page, "Subagents");
-        const subagents = parent.locator("aurotrone-chat-subagents-panel");
+        const subagents = parent.locator("max-chat-subagents-panel");
         const childOpen = subagents
           .locator(".subagents-desktop__open")
           .filter({ has: page.getByText(fixture.childLabel, { exact: true }) });
@@ -294,7 +294,7 @@ suite.define(() => {
 
         proof.stage = "independent process list and retained output";
         await openChatSidePanelType(page, "Processes");
-        const processes = parent.locator("aurotrone-chat-processes-panel");
+        const processes = parent.locator("max-chat-processes-panel");
         proof.stage = "wait for process list with retained output";
         const processList = payloadOf(
           await wire.waitFor(

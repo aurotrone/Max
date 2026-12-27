@@ -1,11 +1,11 @@
-import type { AurotronePluginSecurityAuditContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
-import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
-import { isPrivateNetworkOptInEnabled, isPrivateIpAddress } from "aurotrone/plugin-sdk/ssrf-policy";
+import type { MaxPluginSecurityAuditContext } from "max/plugin-sdk/plugin-entry";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
+import { formatCliCommand } from "max/plugin-sdk/setup-tools";
+import { isPrivateNetworkOptInEnabled, isPrivateIpAddress } from "max/plugin-sdk/ssrf-policy";
 import {
   hasNonEmptyString,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { canonicalCdpAuthority } from "./browser/cdp.helpers.js";
 import { resolveBrowserConfig, resolveProfile } from "./browser/config.js";
 import { resolveBrowserControlAuth } from "./browser/control-auth.js";
@@ -21,7 +21,7 @@ function isTrustedPrivateHostname(hostname: string): boolean {
   return normalized.length > 0 && BLOCKED_HOSTNAMES.has(normalized);
 }
 
-export function collectBrowserSecurityAuditFindings(ctx: AurotronePluginSecurityAuditContext) {
+export function collectBrowserSecurityAuditFindings(ctx: MaxPluginSecurityAuditContext) {
   const findings: Array<{
     checkId: string;
     severity: "warn" | "critical";
@@ -39,7 +39,7 @@ export function collectBrowserSecurityAuditFindings(ctx: AurotronePluginSecurity
       severity: "warn" as const,
       title: "Browser control config looks invalid",
       detail: String(err),
-      remediation: `Fix browser.cdpUrl in ${ctx.configPath} and re-run "${formatCliCommand("aurotrone security audit --deep")}".`,
+      remediation: `Fix browser.cdpUrl in ${ctx.configPath} and re-run "${formatCliCommand("max security audit --deep")}".`,
     });
     return findings;
   }
@@ -64,7 +64,7 @@ export function collectBrowserSecurityAuditFindings(ctx: AurotronePluginSecurity
   const explicitAuthMode = ctx.config.gateway?.auth?.mode;
   const tokenConfigured =
     Boolean(browserAuth.token) ||
-    hasNonEmptyString(ctx.env.AUROTRONE_GATEWAY_TOKEN) ||
+    hasNonEmptyString(ctx.env.MAX_GATEWAY_TOKEN) ||
     hasConfiguredSecretInput(ctx.config.gateway?.auth?.token, ctx.config.secrets?.defaults);
   const passwordCanWin =
     explicitAuthMode === "password" ||
@@ -75,7 +75,7 @@ export function collectBrowserSecurityAuditFindings(ctx: AurotronePluginSecurity
   const passwordConfigured =
     Boolean(browserAuth.password) ||
     (passwordCanWin &&
-      (hasNonEmptyString(ctx.env.AUROTRONE_GATEWAY_PASSWORD) ||
+      (hasNonEmptyString(ctx.env.MAX_GATEWAY_PASSWORD) ||
         hasConfiguredSecretInput(
           ctx.config.gateway?.auth?.password,
           ctx.config.secrets?.defaults,

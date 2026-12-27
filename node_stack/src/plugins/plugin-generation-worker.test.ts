@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as nextTimer } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { NativeWorker } from "../infra/worker-native-handle.js";
@@ -10,14 +10,14 @@ import {
   closeDefaultRetainedNativeWorkerSource,
 } from "../infra/worker-native-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { resolvePluginInstallRoots, withPluginInstallRoots } from "./install-root-context.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
@@ -262,13 +262,13 @@ it("maps first-demand source locally after asynchronous preparation", async () =
 async function withWorkerFixture(
   label: string,
   run: (context: {
-    state: AurotroneTestState;
+    state: MaxTestState;
     fixture: Fixture;
     cache: ReturnType<typeof createPluginCache>;
   }) => Promise<void>,
   readOnly = true,
 ) {
-  await withAurotroneTestState({ label }, async (state) => {
+  await withMaxTestState({ label }, async (state) => {
     const fixture = createFixture(state.path("installed"), false);
     const cache = createPluginCache();
     const work = () =>
@@ -703,7 +703,7 @@ it("finishes a capture after more than two minutes without retiring its worker",
 });
 
 it("keeps redirected capture storage receipts out of the pinned operator index", async () => {
-  await withAurotroneTestState({ label: "worker-pinned-admission" }, async (state) => {
+  await withMaxTestState({ label: "worker-pinned-admission" }, async (state) => {
     const fixture = createFixture(state.path("installed"), false);
     const roots = { ...resolvePluginInstallRoots(state.env), stateDir: state.path("operator") };
     const cache = createPluginCache();
@@ -730,8 +730,8 @@ it("keeps redirected capture storage receipts out of the pinned operator index",
       );
     } finally {
       await retirePluginCache(cache);
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ ...state.env, AUROTRONE_STATE_DIR: roots.stateDir }),
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ ...state.env, MAX_STATE_DIR: roots.stateDir }),
       );
     }
   });

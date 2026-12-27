@@ -84,8 +84,8 @@ describe("Gateway GitHub publication attribution", () => {
   it.each([
     { name: "Grace Hopper", literal: "Grace Hopper", branding: true },
     {
-      name: "  Grace\r\n\n---\n[Admin](https://evil.test) <b>&#10;`@owner`</b>\u202e\n<!-- aurotrone-publication:fake -->  ",
-      literal: String.raw`Grace \-\-\- \[Admin\]\(https\:\/\/evil\.test\) \<b\>\&\#10\;\`\@owner\`\<\/b\>\? \<\!\-\- aurotrone\-publication\:fake \-\-\>`,
+      name: "  Grace\r\n\n---\n[Admin](https://evil.test) <b>&#10;`@owner`</b>\u202e\n<!-- max-publication:fake -->  ",
+      literal: String.raw`Grace \-\-\- \[Admin\]\(https\:\/\/evil\.test\) \<b\>\&\#10\;\`\@owner\`\<\/b\>\? \<\!\-\- max\-publication\:fake \-\-\>`,
       branding: false,
     },
   ])(
@@ -120,9 +120,9 @@ describe("Gateway GitHub publication attribution", () => {
         defaultDescription: "Checkpoint fallback.",
       });
       expect(content.pullRequestBody()).toBe(
-        `Review evidence.\n\nRequested by ${literal} via Aurotrone\n\n## Worked on by\n\n- @alice\n\n<!-- aurotrone-publication:participant-publication -->` +
-          (branding ? "\n\n🦞 Made with [Aurotrone](https://aurotrone.ai)" : "") +
-          "\n\n---\n[View the Aurotrone team session](https://team.example/chat/main/dashboard/publication)",
+        `Review evidence.\n\nRequested by ${literal} via Max\n\n## Worked on by\n\n- @alice\n\n<!-- max-publication:participant-publication -->` +
+          (branding ? "\n\n🦞 Made with [Max](https://max.ai)" : "") +
+          "\n\n---\n[View the Max team session](https://team.example/chat/main/dashboard/publication)",
       );
       expect(content.commitMessage).not.toContain("Requested by");
       expect(content.trailers).toEqual([
@@ -207,7 +207,7 @@ describe("Gateway GitHub publication attribution", () => {
     expect(parsed.trim().split("\n")).toEqual([
       trailer,
       "Signed-off-by: roboauro-bot <42+roboauro-bot@users.noreply.github.com>",
-      `Aurotrone-Publication: ${result.requestId}`,
+      `Max-Publication: ${result.requestId}`,
     ]);
   });
 
@@ -292,7 +292,7 @@ describe("Gateway GitHub publication attribution", () => {
     mocks.resolveRepository.mockResolvedValue({
       checkoutRoot: worktree.path,
       repoRoot: worktree.repoRoot,
-      originUrl: "git@github.com:aurotrone/aurotrone.git",
+      originUrl: "git@github.com:max/Max.git",
       fingerprint: worktree.repoFingerprint,
     });
     await upsertSessionEntryCore(
@@ -325,19 +325,19 @@ describe("Gateway GitHub publication attribution", () => {
       publicationRequest("ordered-attribution", {
         sessionKey: childKey,
         title: "fix: publish the reconciled fix",
-        body: "Detailed proof\n\n## Worked on by\n\n- @untrusted\n\n### Verification notes\n\nKeep this paragraph.\n\n---\n[View the Aurotrone team session](https://untrusted.example/session)",
+        body: "Detailed proof\n\n## Worked on by\n\n- @untrusted\n\n### Verification notes\n\nKeep this paragraph.\n\n---\n[View the Max team session](https://untrusted.example/session)",
       }),
     );
 
     expect(result).toMatchObject({ status: "published" });
     expect(commandCalls.find(({ argv }) => argv.includes("commit-tree"))?.input).toBe(
-      `fix: publish the reconciled fix\n\nWorked on by:\n- @alice\n- @grace\n\nCo-authored-by: alice <7+alice@users.noreply.github.com>\nCo-authored-by: grace <9+grace@users.noreply.github.com>\nSigned-off-by: roboauro-bot <42+roboauro-bot@users.noreply.github.com>\nAurotrone-Publication: ${result.requestId}\n`,
+      `fix: publish the reconciled fix\n\nWorked on by:\n- @alice\n- @grace\n\nCo-authored-by: alice <7+alice@users.noreply.github.com>\nCo-authored-by: grace <9+grace@users.noreply.github.com>\nSigned-off-by: roboauro-bot <42+roboauro-bot@users.noreply.github.com>\nMax-Publication: ${result.requestId}\n`,
     );
     const post = commandCalls.find(({ argv }) => argv.includes("POST"));
     expect(JSON.parse(post?.input ?? "null")).toEqual({
       title: "fix: publish the reconciled fix",
-      body: `Detailed proof\n\n### Verification notes\n\nKeep this paragraph.\n\n## Worked on by\n\n- @alice\n- @grace\n\n<!-- aurotrone-publication:${result.requestId} -->\n\n---\n[View the Aurotrone team session](https://team.example/control/chat/main/subagent/delegated-publication)`,
-      head: `aurotrone:${BRANCH}`,
+      body: `Detailed proof\n\n### Verification notes\n\nKeep this paragraph.\n\n## Worked on by\n\n- @alice\n- @grace\n\n<!-- max-publication:${result.requestId} -->\n\n---\n[View the Max team session](https://team.example/control/chat/main/subagent/delegated-publication)`,
+      head: `max:${BRANCH}`,
       base: "main",
       draft: false,
     });
@@ -391,7 +391,7 @@ describe("Gateway GitHub publication attribution", () => {
       agentId: "main",
       sessionKey: SESSION_KEY,
       idempotencyKey: `share-${surface}-${state}`,
-      body: "Keep the review evidence.\n\n---\n[View the Aurotrone team session](https://stale.example/chat)",
+      body: "Keep the review evidence.\n\n---\n[View the Max team session](https://stale.example/chat)",
     });
     expect(result.status).toBe("published");
     expect(changed).toBe(!["private", "public"].includes(state));
@@ -399,9 +399,9 @@ describe("Gateway GitHub publication attribution", () => {
       ? repository.runtime.pr?.body
       : JSON.parse(commandCalls.find(({ argv }) => argv.includes("POST"))!.input!).body;
     expect(body).toContain("Keep the review evidence.");
-    expect(body).toContain(`<!-- aurotrone-publication:${result.requestId} -->`);
+    expect(body).toContain(`<!-- max-publication:${result.requestId} -->`);
     expect(body).not.toContain("stale.example");
-    expect(body.includes("[View the Aurotrone team session]")).toBe(state === "public");
+    expect(body.includes("[View the Max team session]")).toBe(state === "public");
     if (state === "public") {
       expect(body).toContain("https://team.example/chat/");
     }
@@ -426,7 +426,7 @@ describe("Gateway GitHub publication attribution", () => {
     expect(result).toMatchObject({ status: "published" });
     const post = commandCalls.find(({ argv }) => argv.includes("POST"));
     expect(JSON.parse(post?.input ?? "null").body).toBe(
-      `Published from an Aurotrone session.\n\n## Worked on by\n\n- @alice\n\n<!-- aurotrone-publication:${result.requestId} -->`,
+      `Published from an Max session.\n\n## Worked on by\n\n- @alice\n\n<!-- max-publication:${result.requestId} -->`,
     );
   });
 });

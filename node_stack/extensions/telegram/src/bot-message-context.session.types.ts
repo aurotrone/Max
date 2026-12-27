@@ -1,10 +1,10 @@
 import type {
-  AurotroneConfig,
+  MaxConfig,
   TelegramDirectConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/config-contracts";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
 import type { NormalizedAllowFrom } from "./bot-access.js";
 import type { resolveTelegramInboundBody } from "./bot-message-context.body.js";
 import type {
@@ -20,7 +20,7 @@ import type { TelegramReplyChainEntry } from "./message-cache-codec.js";
 
 export type BuildTelegramInboundContextPayloadParams = {
   conversationAvatar?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   primaryCtx: TelegramContext;
   msg: TelegramContext["message"];
   allMedia: TelegramMediaRef[];

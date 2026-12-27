@@ -16,7 +16,7 @@ import {
   collectMessagingMediaUrlsFromRecord,
   collectMessagingMediaUrlsFromToolResult,
 } from "../embedded-agent-tool-media.js";
-import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../tool-display-call.js";
 import { resolveSourceReplySinkDeliveryMode } from "../tools/message-tool-source-policy.js";
 import type { PreparedCliRunContext } from "./types.js";
 
@@ -27,7 +27,7 @@ export function extractCliMessagingTarget(
   toolName: string,
   args: Record<string, unknown>,
 ): MessagingToolSend | undefined {
-  const normalizedToolName = stripAurotroneMcpToolPrefix(toolName);
+  const normalizedToolName = stripMaxMcpToolPrefix(toolName);
   const currentProvider = context.params.messageChannel ?? context.params.messageProvider;
   const hasExplicitProvider =
     (typeof args.provider === "string" && args.provider.trim().length > 0) ||
@@ -142,7 +142,7 @@ export async function isPreparedCliInternalSourceReply(
   call: McpLoopbackToolCallStart,
 ): Promise<boolean> {
   if (
-    stripAurotroneMcpToolPrefix(call.toolName) !== "message" ||
+    stripMaxMcpToolPrefix(call.toolName) !== "message" ||
     call.args.action !== "send" ||
     !context.params.config
   ) {

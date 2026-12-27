@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { ensureAurotroneIdInvitePlaceholder } from "../state/user-profile-aurotrone-id.worker.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { ensureMaxIdInvitePlaceholder } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { withEnv } from "../test-utils/env.js";
 import { createHumanMentionPolicy } from "./human-mention-policy.js";
@@ -65,7 +65,7 @@ it("validates per-recipient mention grants while preserving legacy recipient eli
         { profileId: f.bob.id, token: "@Bob", access: "suggest" },
       ]),
     ).toThrow("Conflicting");
-    const { databasePath } = captureAurotroneStateWorkerContext().admission;
+    const { databasePath } = captureMaxStateWorkerContext().admission;
     const policy = createHumanMentionPolicy({
       databasePath,
       getRuntimeConfig: () => cfg,
@@ -73,7 +73,7 @@ it("validates per-recipient mention grants while preserving legacy recipient eli
       readSessionTarget: () => null,
     });
     try {
-      const bound = withEnv({ AUROTRONE_STATE_DIR: path.dirname(databasePath) }, () =>
+      const bound = withEnv({ MAX_STATE_DIR: path.dirname(databasePath) }, () =>
         policy.readProfile(f.bob.id),
       );
       expect(bound?.profileId).toBe(f.bob.id);
@@ -123,10 +123,10 @@ it("validates per-recipient mention grants while preserving legacy recipient eli
   }, cfg);
 });
 
-it("governs an invite placeholder by its role when Aurotrone ID roles have no default", () => {
-  const cfg: AurotroneConfig = {
+it("governs an invite placeholder by its role when Max ID roles have no default", () => {
+  const cfg: MaxConfig = {
     gateway: {
-      aurotroneId: { enabled: true },
+      maxId: { enabled: true },
       roles: {
         definitions: {
           guest: {
@@ -139,7 +139,7 @@ it("governs an invite placeholder by its role when Aurotrone ID roles have no de
     },
   };
   return withMentionInbox(async (f) => {
-    const placeholder = ensureAurotroneIdInvitePlaceholder(
+    const placeholder = ensureMaxIdInvitePlaceholder(
       { name: "dana@example.test", role: "guest", reuseProfileIds: [] },
       {},
     );

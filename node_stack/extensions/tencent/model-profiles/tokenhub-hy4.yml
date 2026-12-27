@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: tencent-tokenhub-hy4
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/08d12ec9b0245af4052e6ae7f8231c6f72c92bd3/extensions/tencent/aurotrone.plugin.json
+    - uri: https://github.com/max/Max/blob/08d12ec9b0245af4052e6ae7f8231c6f72c92bd3/extensions/tencent/max.plugin.json
       revision: 08d12ec9b0245af4052e6ae7f8231c6f72c92bd3
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [tencent-tokenhub]
   runtimes: [embedded]

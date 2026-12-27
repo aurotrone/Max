@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import type {
   SetupInferenceActivationRejection,
   SetupInferenceFailureStatus,
@@ -11,7 +11,7 @@ import { FAILOVER_PROBE_STATUS as SETUP_STATUS_BY_FAILOVER_REASON } from "../age
 import { DEFAULT_AGENT_WORKSPACE_DIR } from "../agents/workspace-default.js";
 import type { InferenceBackendKind } from "../commands/onboard-inference.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -47,7 +47,7 @@ export function resolveSetupContextShortfall(
   ) {
     return undefined;
   }
-  return `${route.modelLabel} has an effective context window of ${contextTokens} tokens. A first Aurotrone turn usually needs at least ${SETUP_INFERENCE_MIN_CONTEXT_TOKENS} for the system prompt and tool definitions, so messages may fail with a context overflow. Raise the model's context limit (the server's context size, and contextWindow or contextTokens in its model settings), or choose a larger model.`;
+  return `${route.modelLabel} has an effective context window of ${contextTokens} tokens. A first Max turn usually needs at least ${SETUP_INFERENCE_MIN_CONTEXT_TOKENS} for the system prompt and tool definitions, so messages may fail with a context overflow. Raise the model's context limit (the server's context size, and contextWindow or contextTokens in its model settings), or choose a larger model.`;
 }
 
 const PROVIDER_AUTO_SETUP_KIND_PREFIX = "provider-auto:";
@@ -178,7 +178,7 @@ export type ActivateSetupInferenceParams = {
   beforePersistentEffect?: () => void | Promise<void>;
   onPreparationComplete?: () => void;
   onActivationStarted?: () => void;
-  onCommitStarted?: (sourceConfig: AurotroneConfig) => void;
+  onCommitStarted?: (sourceConfig: MaxConfig) => void;
   onActivationCompletion?: (complete: () => Promise<boolean>) => void;
 };
 
@@ -248,7 +248,7 @@ export function invalidSetupConfigError(snapshot: {
 }): string {
   const issue = snapshot.issues?.[0];
   const detail = issue ? ` (${issue.path ? `${issue.path}: ` : ""}${issue.message})` : "";
-  return `Aurotrone config ${snapshot.path} is invalid${detail}. Fix it before running setup.`;
+  return `Max config ${snapshot.path} is invalid${detail}. Fix it before running setup.`;
 }
 
 export async function redactSetupInferenceError(
@@ -352,7 +352,7 @@ export function validateSetupInferenceEvidence(
       !params.auth.runtimeOwnerKind ||
       !params.auth.runtimeOwnerId?.trim())
   ) {
-    reason = "its runtime did not report an owner that Aurotrone can safely reuse";
+    reason = "its runtime did not report an owner that Max can safely reuse";
   } else if (
     params.runner === "cli" &&
     (!params.auth.runtimeArtifactFingerprint || !params.auth.runtimeArtifactId?.trim())
@@ -369,7 +369,7 @@ export function validateSetupInferenceEvidence(
     ) {
       reason = "its exact agent harness could not be safely reused";
     } else if (
-      successfulHarnessId !== "aurotrone" &&
+      successfulHarnessId !== "max" &&
       (params.auth.runtimeOwnerKind !== "plugin-harness" ||
         params.auth.runtimeOwnerId?.trim() !== successfulHarnessId ||
         !params.auth.runtimeArtifactFingerprint ||
@@ -445,14 +445,14 @@ export type StagedCandidate = {
   agentRuntimeId?: string;
   authProfileId?: string;
   pluginId?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   pendingPluginInstalls?: Record<string, PluginInstallRecord>;
 };
 export type StageFailure = { error: string };
 export type SaveSetupCredentialParams = {
   profile: ProviderAuthResult["profiles"][number];
-  config: AurotroneConfig;
-  baseConfig: AurotroneConfig;
+  config: MaxConfig;
+  baseConfig: MaxConfig;
   agentDir: string;
   modelRef: string;
   authChoice?: string;
@@ -478,7 +478,7 @@ export function validateSetupModelTarget(
 export type StageContext = {
   params: ActivateSetupInferenceParams;
   snapshot: ConfigFileSnapshot;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   routeAgentId: string;
   agentDir: string;
   workspace: string;

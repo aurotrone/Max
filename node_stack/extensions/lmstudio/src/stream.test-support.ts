@@ -1,4 +1,4 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 type StreamModel = Parameters<StreamFn>[0];
 
 export function listedModel(

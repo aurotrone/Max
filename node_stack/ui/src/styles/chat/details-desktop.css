@@ -263,18 +263,18 @@
   padding-inline: var(--details-row-padding);
 }
 
-.chat-details-desktop-body__content > aurotrone-chat-details-progress {
+.chat-details-desktop-body__content > max-chat-details-progress {
   padding-block: var(--details-section-padding);
 }
 
 .chat-details-desktop-body__content
   > :is(
-    aurotrone-chat-details-session:has([data-details-group], .chat-details-processes__error),
-    aurotrone-chat-details-progress:has(> [data-progress-card-placement="details"]),
+    max-chat-details-session:has([data-details-group], .chat-details-processes__error),
+    max-chat-details-progress:has(> [data-progress-card-placement="details"]),
     .chat-details__muted
   ) {
-  & ~ aurotrone-chat-details-progress,
-  & ~ aurotrone-chat-summary-automations > .chat-details-desktop-section {
+  & ~ max-chat-details-progress,
+  & ~ max-chat-summary-automations > .chat-details-desktop-section {
     border-top: 1px solid var(--details-separator);
   }
 }

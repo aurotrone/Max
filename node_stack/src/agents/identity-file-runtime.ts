@@ -113,7 +113,7 @@ export function prepareCachedIdentityRead<
 
 export function prepareIdentityFile(identityPath: string): Promise<PreparedIdentityFile> {
   return prepareCachedIdentityRead<"identityFile", PreparedIdentityFile, LoadedIdentityFile>({
-    runtimeKey: Symbol.for("aurotrone.identityFiles"),
+    runtimeKey: Symbol.for("max.identityFiles"),
     worker: "identityFile",
     readerName: "Identity file reader",
     key: () => path.resolve(identityPath),

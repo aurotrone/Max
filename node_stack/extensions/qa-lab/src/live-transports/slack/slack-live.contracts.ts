@@ -1,10 +1,10 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { z } from "zod";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import { splitQaModelRef } from "../../model-selection.js";
 
-type SlackQaRuntime = typeof import("@aurotrone/slack/test-api.js");
+type SlackQaRuntime = typeof import("@max/slack/test-api.js");
 type CreateSlackWebClient = SlackQaRuntime["createSlackWebClient"];
 
 export type SlackQaWebClient = ReturnType<CreateSlackWebClient>;
@@ -78,7 +78,7 @@ export const SLACK_QA_NATIVE_TABLE = {
 const SLACK_QA_CODEX_PROVIDER_IDS = new Set(["codex", "openai"]);
 
 export type SlackQaApprovalDecision = "allow-always" | "allow-once" | "deny";
-export const SLACK_QA_APPROVAL_ACTION_PREFIX = "aurotrone:approval:v1:";
+export const SLACK_QA_APPROVAL_ACTION_PREFIX = "max:approval:v1:";
 export const SlackQaApprovalActionValueSchema = z
   .object({
     approvalId: z.string().min(1),
@@ -127,7 +127,7 @@ type SlackQaDirectTransportScenarioRun = {
 };
 
 export type SlackQaDirectTransportScenarioContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   sutAccountId: string;
   sutIdentity: SlackAuthIdentity;
@@ -242,9 +242,9 @@ export type SlackApprovalCheckpointMessage = {
   text: string;
 };
 
-export const SLACK_QA_APPROVAL_CHECKPOINT_DIR_ENV = "AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR";
+export const SLACK_QA_APPROVAL_CHECKPOINT_DIR_ENV = "MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR";
 export const SLACK_QA_APPROVAL_CHECKPOINT_TIMEOUT_MS_ENV =
-  "AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS";
+  "MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS";
 export const SLACK_QA_WEB_API_TIMEOUT_MS = 45_000;
 export const slackQaCredentialPayloadSchema = z.object({
   channelId: z.string().trim().min(1),

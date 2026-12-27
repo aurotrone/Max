@@ -1,8 +1,8 @@
-import { resolveExpiresAtMsFromDurationMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveExpiresAtMsFromDurationMs } from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ExecToolDefaults } from "../../agents/bash-tools.js";
 import {
   getLoadedChannelPlugin,

@@ -1,13 +1,13 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { loadSessionEntryReadOnly } from "./session-accessor.sqlite-entry.js";
 import {
   createFixture,
@@ -21,10 +21,10 @@ import type { SqliteReclamationWorkerMessage } from "./session-accessor.sqlite-r
 const removedOne = { kind: "lifecycle-artifacts", value: { removedEntries: 1 } };
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -33,7 +33,7 @@ test.each(["caller refusal", "source retirement"] as const)(
   "preserves cold native lease custody before preparation acceptance after %s",
   async (failure) => {
     const fixture = createFixture(["victim"]);
-    await closeAurotroneAgentDatabaseByPathAsync(fixture.database.path);
+    await closeMaxAgentDatabaseByPathAsync(fixture.database.path);
     let allowed = true;
     let receivedLease = false;
     let closing: Promise<unknown> | undefined;
@@ -46,7 +46,7 @@ test.each(["caller refusal", "source retirement"] as const)(
         if (failure === "caller refusal") {
           allowed = false;
         } else {
-          closing = closeAurotroneAgentDatabaseByPathAsync(fixture.database.path);
+          closing = closeMaxAgentDatabaseByPathAsync(fixture.database.path);
           void closing.catch(() => {});
         }
       });
@@ -80,7 +80,7 @@ test.each(["caller refusal", "source retirement"] as const)(
       }
     } finally {
       await closing;
-      await closeAurotroneAgentDatabaseByPathAsync(fixture.database.path);
+      await closeMaxAgentDatabaseByPathAsync(fixture.database.path);
     }
     expect([spawned.map((worker) => worker.threadId), leasesFor(fixture)]).toEqual([[-1], []]);
   },

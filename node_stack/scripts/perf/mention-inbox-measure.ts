@@ -76,7 +76,7 @@ const counts = {
   sidebarUnchanged: 0,
 };
 const hooks: string[] = [];
-const observerKey = Symbol.for("aurotrone.bench.mention-counts");
+const observerKey = Symbol.for("max.bench.mention-counts");
 Object.defineProperty(globalThis, observerKey, { value: counts });
 const originalTarget = new URL("../../src/gateway/mention-inbox-targets.ts", import.meta.url).href;
 registerHooks({
@@ -114,7 +114,7 @@ registerHooks({
       assert(pattern.test(source), `missing source counter hook: ${name}`);
       source = source.replace(
         pattern,
-        `$1globalThis[Symbol.for("aurotrone.bench.mention-counts")].${name}++;\n`,
+        `$1globalThis[Symbol.for("max.bench.mention-counts")].${name}++;\n`,
       );
       hooks.push(name);
     }
@@ -156,7 +156,7 @@ const fixture = await generateTeamShapeFixture(
   ]),
 );
 process.env = { ...fixture.env, OPENAI_API_KEY: "synthetic-loopback-only" };
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const config = JSON.parse(readFileSync(configPath, "utf8"));
 const origin = `http://127.0.0.1:${port}`;
 const emails = ["alice@mention-bench.example.test", "bob@mention-bench.example.test"];
@@ -275,7 +275,7 @@ async function connect(email: string, index: number) {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const client = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",

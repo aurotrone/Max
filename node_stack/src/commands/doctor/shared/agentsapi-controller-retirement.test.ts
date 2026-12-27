@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { createPluginCache, withPluginCache } from "../../../plugins/plugin-cache.js";
 import { maybeRepairInvalidPluginConfig } from "./invalid-plugin-config.js";
@@ -11,10 +11,10 @@ afterEach(() => vi.unstubAllEnvs());
 it.each([true, false])(
   "preserves retired AgentsAPI ownership through Doctor repair when enabled=%s",
   async (enabled) => {
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-    const config: AurotroneConfig = {
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+    const config: MaxConfig = {
       plugins: {
         allow: ["agentsapi"],
         entries: {
@@ -30,7 +30,7 @@ it.each([true, false])(
       expect(await findDoctorLegacyConfigIssues(config)).toContainEqual(
         expect.objectContaining({
           path: "plugins.entries.agentsapi.config.executorController",
-          message: expect.stringContaining("previous Aurotrone version"),
+          message: expect.stringContaining("previous Max version"),
         }),
       );
       if (enabled) {

@@ -2,14 +2,14 @@ import type {
   ChannelCommandSource,
   GroupThreadMentionFacts,
   InboundEventKind,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { AurotroneConfig, ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import type { SessionBindingRecord } from "aurotrone/plugin-sdk/conversation-runtime";
-import type { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import type { MaxConfig, ReplyToMode } from "max/plugin-sdk/config-contracts";
+import type { SessionBindingRecord } from "max/plugin-sdk/conversation-runtime";
+import type { resolveAgentRoute } from "max/plugin-sdk/routing";
 import type { ChannelType, Client, User } from "../internal/discord.js";
 import type { DiscordChannelConfigResolved, DiscordGuildEntryResolved } from "./allow-list.js";
 import type { DiscordIngressLifecycle } from "./ingress.js";
@@ -26,14 +26,14 @@ import type { DiscordThreadChannel } from "./threading.js";
 export type { DiscordSenderIdentity } from "./sender-identity.js";
 
 type BuildChannelInboundContext =
-  typeof import("aurotrone/plugin-sdk/channel-inbound").buildChannelInboundEventContext;
-type RuntimeEnv = import("aurotrone/plugin-sdk/runtime-env").RuntimeEnv;
+  typeof import("max/plugin-sdk/channel-inbound").buildChannelInboundEventContext;
+type RuntimeEnv = import("max/plugin-sdk/runtime-env").RuntimeEnv;
 
 export type DiscordMessageEvent = import("./listeners.js").DiscordMessageEvent;
 
 type DiscordMessagePreflightSharedFields = {
-  cfg: AurotroneConfig;
-  discordConfig: NonNullable<AurotroneConfig["channels"]>["discord"];
+  cfg: MaxConfig;
+  discordConfig: NonNullable<MaxConfig["channels"]>["discord"];
   accountId: string;
   token: string;
   runtime: RuntimeEnv;

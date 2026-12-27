@@ -202,7 +202,7 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       cancellationSent = true;
       // Isolate the outer five-second deadline from Git's older 300 ms grace.
       frozenNow = now();
-      process.kill(Number(process.env.AUROTRONE_PR_LOCK_SUPERVISOR_PID), 'SIGTERM');
+      process.kill(Number(process.env.MAX_PR_LOCK_SUPERVISOR_PID), 'SIGTERM');
     };
     const releaseCleanup = () => {
       if (!acknowledged) {
@@ -220,7 +220,7 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       process.on('SIGUSR2', releaseCleanup);
       // This idempotent marker follows the production grace announcement on
       // the same pipe; the supervisor acknowledges its actual consumption.
-      writeSync(Number(process.env.AUROTRONE_PR_LOCK_NOTIFY_FD), 'phase\\tside-effects-started\\n');
+      writeSync(Number(process.env.MAX_PR_LOCK_NOTIFY_FD), 'phase\\tside-effects-started\\n');
     }
     checkoutChild = child;
     child.once('exit', () => {
@@ -252,7 +252,7 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
         if (cleanupReady) {
           if (external) {
             cleaning = true;
-            process.kill(Number(process.env.AUROTRONE_PR_LOCK_SUPERVISOR_PID), 'SIGUSR2');
+            process.kill(Number(process.env.MAX_PR_LOCK_SUPERVISOR_PID), 'SIGUSR2');
             continue;
           }
           // Cross the former 300 ms cleanup grace at an acknowledged live

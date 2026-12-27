@@ -12,7 +12,7 @@ const headSha = "0123456789abcdef0123456789abcdef01234567";
 const baseSha = "1111111111111111111111111111111111111111";
 const workflowSha = "2222222222222222222222222222222222222222";
 const changedSha = "fedcba9876543210fedcba9876543210fedcba98";
-const runUrl = "https://github.com/aurotrone/aurotrone/actions/runs/99";
+const runUrl = "https://github.com/max/Max/actions/runs/99";
 const summary = (proofBase = baseSha) =>
   formatCrabboxGateCheckSummary({
     baseSha: proofBase,
@@ -40,7 +40,7 @@ type RunOptions = {
 };
 
 function createFiles() {
-  const tempDir = tempDirs.make("aurotrone-pr-ci-dispatch-");
+  const tempDir = tempDirs.make("max-pr-ci-dispatch-");
   const binDir = join(tempDir, "bin");
   const pathGh = join(binDir, "gh");
   const realGh = join(tempDir, "real-gh");
@@ -51,41 +51,41 @@ function createFiles() {
   mkdirSync(join(tempDir, ".local"));
   const fakeGhScript = `#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\\t%s\\n' "$(basename "$0")" "$*" >> "$AUROTRONE_TEST_GH_CALLS"
+printf '%s\\t%s\\n' "$(basename "$0")" "$*" >> "$MAX_TEST_GH_CALLS"
 case "$1 $2" in
   "auth token") printf 'forwarded-test-token\\n' ;;
-  "api repos/aurotrone/aurotrone/pulls/12345")
-    if [ -e "$AUROTRONE_TEST_GH_DISPATCHED" ] && [ "\${AUROTRONE_TEST_GH_MODE:-}" = "head-change" ]; then
-      printf '%s\\n' "$AUROTRONE_TEST_CHANGED_HEAD_SHA"
+  "api repos/max/Max/pulls/12345")
+    if [ -e "$MAX_TEST_GH_DISPATCHED" ] && [ "\${MAX_TEST_GH_MODE:-}" = "head-change" ]; then
+      printf '%s\\n' "$MAX_TEST_CHANGED_HEAD_SHA"
     else
-      printf '%s\\n' "$AUROTRONE_TEST_HEAD_SHA"
+      printf '%s\\n' "$MAX_TEST_HEAD_SHA"
     fi
     ;;
   "workflow run")
     test "\${GH_TOKEN-}" = "forwarded-test-token"
-    : > "$AUROTRONE_TEST_GH_DISPATCHED"
-    if [ "\${AUROTRONE_TEST_DISPATCH_FAIL:-}" = true ]; then exit 1; fi
+    : > "$MAX_TEST_GH_DISPATCHED"
+    if [ "\${MAX_TEST_DISPATCH_FAIL:-}" = true ]; then exit 1; fi
     ;;
   "api --method")
     case "$4" in
       *"/actions/workflows/"*"/runs")
-        if [ -e "$AUROTRONE_TEST_GH_DISPATCHED" ]; then
-          printf '%s\\n' "$AUROTRONE_TEST_RUN_LIST"
+        if [ -e "$MAX_TEST_GH_DISPATCHED" ]; then
+          printf '%s\\n' "$MAX_TEST_RUN_LIST"
         else
           printf '{"workflow_runs":[]}\\n'
         fi
         ;;
       *"/actions/runs/99")
-        if [ -e "$AUROTRONE_TEST_GH_DISPATCHED.checked" ]; then
-          printf '%s\\n' "$AUROTRONE_TEST_FINAL_RUN"
+        if [ -e "$MAX_TEST_GH_DISPATCHED.checked" ]; then
+          printf '%s\\n' "$MAX_TEST_FINAL_RUN"
         else
-          printf '%s\\n' "$AUROTRONE_TEST_RUN"
+          printf '%s\\n' "$MAX_TEST_RUN"
         fi
         ;;
       *) echo "unexpected API: $*" >&2; exit 2 ;;
     esac
     ;;
-  "api --paginate") : > "$AUROTRONE_TEST_GH_DISPATCHED.checked"; printf '%s\\n' "$AUROTRONE_TEST_CHECK_PAGES" ;;
+  "api --paginate") : > "$MAX_TEST_GH_DISPATCHED.checked"; printf '%s\\n' "$MAX_TEST_CHECK_PAGES" ;;
   *) echo "unexpected gh invocation: $*" >&2; exit 2 ;;
 esac
 `;
@@ -120,7 +120,7 @@ function runDispatch(fakeGh: ReturnType<typeof createFiles>, options: RunOptions
     details_url: runUrl,
     head_sha: headSha,
     id: 88,
-    name: "aurotrone/crabbox-gate",
+    name: "max/crabbox-gate",
     output: { summary: summary(options.proofBase) },
     status: "completed",
   };
@@ -139,9 +139,9 @@ function runDispatch(fakeGh: ReturnType<typeof createFiles>, options: RunOptions
   };
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    AUROTRONE_GH_BIN: fakeGh.realGh,
-    AUROTRONE_TEST_CHANGED_HEAD_SHA: changedSha,
-    AUROTRONE_TEST_CHECK_PAGES: JSON.stringify([
+    MAX_GH_BIN: fakeGh.realGh,
+    MAX_TEST_CHANGED_HEAD_SHA: changedSha,
+    MAX_TEST_CHECK_PAGES: JSON.stringify([
       {
         check_runs: options.checkOnLaterPage
           ? [{ ...check, id: 77, name: "unrelated/check" }]
@@ -149,14 +149,14 @@ function runDispatch(fakeGh: ReturnType<typeof createFiles>, options: RunOptions
       },
       ...(options.checkOnLaterPage ? [{ check_runs: [check] }] : []),
     ]),
-    AUROTRONE_TEST_GH_CALLS: fakeGh.calls,
-    AUROTRONE_TEST_GH_DISPATCHED: fakeGh.dispatched,
-    AUROTRONE_TEST_GH_MODE: options.mode ?? "",
-    AUROTRONE_TEST_HEAD_SHA: headSha,
-    AUROTRONE_TEST_RUN: JSON.stringify(run),
-    AUROTRONE_TEST_FINAL_RUN: JSON.stringify({ ...run, ...options.finalRun }),
-    AUROTRONE_TEST_DISPATCH_FAIL: String(options.dispatchFails ?? false),
-    AUROTRONE_TEST_RUN_LIST: JSON.stringify(runList),
+    MAX_TEST_GH_CALLS: fakeGh.calls,
+    MAX_TEST_GH_DISPATCHED: fakeGh.dispatched,
+    MAX_TEST_GH_MODE: options.mode ?? "",
+    MAX_TEST_HEAD_SHA: headSha,
+    MAX_TEST_RUN: JSON.stringify(run),
+    MAX_TEST_FINAL_RUN: JSON.stringify({ ...run, ...options.finalRun }),
+    MAX_TEST_DISPATCH_FAIL: String(options.dispatchFails ?? false),
+    MAX_TEST_RUN_LIST: JSON.stringify(runList),
     PATH: `${fakeGh.binDir}:${process.env.PATH ?? ""}`,
   };
   for (const name of [
@@ -164,7 +164,7 @@ function runDispatch(fakeGh: ReturnType<typeof createFiles>, options: RunOptions
     "GITHUB_TOKEN",
     "GH_ENTERPRISE_TOKEN",
     "GITHUB_ENTERPRISE_TOKEN",
-    "AUROTRONE_PR_LOCK_NOTIFY_FD",
+    "MAX_PR_LOCK_NOTIFY_FD",
   ]) {
     delete env[name];
   }
@@ -253,10 +253,10 @@ function createFakeGh(
 describePosix("scripts/pr ci-dispatch", () => {
   it("dispatches qualified PR-shaped CI despite an inherited operation notifier", () => {
     const fakeGh = createFakeGh();
-    const result = withEnv({ AUROTRONE_PR_LOCK_NOTIFY_FD: "3" }, () => fakeGh.ok());
+    const result = withEnv({ MAX_PR_LOCK_NOTIFY_FD: "3" }, () => fakeGh.ok());
     expect(result.stdout).toContain(`observed_run_url=${runUrl}`);
     const calls = fakeGh.callsText();
-    expect(calls).toContain("gh\tapi repos/aurotrone/aurotrone/pulls/12345 --jq .head.sha");
+    expect(calls).toContain("gh\tapi repos/max/Max/pulls/12345 --jq .head.sha");
     expect(calls).not.toContain("pr view");
     expect(calls.split("\n").filter((line) => line.includes("\tworkflow run "))).toEqual([
       `real-gh\tworkflow run ci.yml --ref contributor/fix-hosted-gates -f target_ref=${headSha} -f release_gate=true -f pull_request_number=12345 -f runner_backend=hybrid -f ci_shape=default`,
@@ -288,9 +288,9 @@ describePosix("scripts/pr ci-dispatch", () => {
     expect(calls).toContain(
       `real-gh\tworkflow run pr-crabbox-gate-publisher.yml --ref main -f pr_number=12345 -f head_sha=${headSha} -f base_sha=${baseSha}`,
     );
-    expect(calls).toContain(`gh\tapi --method GET repos/aurotrone/aurotrone/actions/runs/99`);
+    expect(calls).toContain(`gh\tapi --method GET repos/max/Max/actions/runs/99`);
     expect(calls).toContain(
-      `gh\tapi --paginate --slurp repos/aurotrone/aurotrone/commits/${headSha}/check-runs?filter=latest&per_page=100`,
+      `gh\tapi --paginate --slurp repos/max/Max/commits/${headSha}/check-runs?filter=latest&per_page=100`,
     );
   });
 
@@ -321,8 +321,8 @@ describePosix("scripts/pr ci-dispatch", () => {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_GH_BIN: fakeGh.realGh,
-        AUROTRONE_TEST_GH_CALLS: fakeGh.calls,
+        MAX_GH_BIN: fakeGh.realGh,
+        MAX_TEST_GH_CALLS: fakeGh.calls,
         PATH: `${fakeGh.binDir}:${process.env.PATH ?? ""}`,
       },
     });

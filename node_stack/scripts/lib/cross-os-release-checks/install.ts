@@ -79,7 +79,7 @@ export async function prepareCandidate(params: {
   const packResult = await runCommand(
     process.execPath,
     [
-      join(params.sourceDir, "scripts", "package-aurotrone-for-docker.mjs"),
+      join(params.sourceDir, "scripts", "package-max-for-docker.mjs"),
       "--skip-build",
       "--output-dir",
       packDir,
@@ -93,7 +93,7 @@ export async function prepareCandidate(params: {
   const packedCandidate = resolvePackDestinationTarball(
     packResult.stdout.trim().split(/\r?\n/u).findLast(Boolean),
     packDir,
-    "package-aurotrone-for-docker",
+    "package-max-for-docker",
   );
   writeFileSync(
     packJsonPath,
@@ -451,7 +451,7 @@ export async function runBundledPluginPostinstall(params: LaneCommandParams) {
   const installEnv = {
     ...params.env,
   };
-  delete installEnv.AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL;
+  delete installEnv.MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL;
   delete installEnv.NPM_CONFIG_PREFIX;
   delete installEnv.npm_config_global;
   delete installEnv.npm_config_location;
@@ -470,24 +470,24 @@ export function shouldRunWindowsInstalledBrowserOverrideImportSmoke(platform = p
 }
 
 export function buildInstalledBrowserOverrideImportProbeScript(
-  runtimeModuleSpecifier = "aurotrone/plugin-sdk/plugin-runtime",
+  runtimeModuleSpecifier = "max/plugin-sdk/plugin-runtime",
 ) {
   return `
 import { existsSync } from "node:fs";
 import { startLazyPluginServiceModule } from ${JSON.stringify(runtimeModuleSpecifier)};
 
-const startedPath = process.env.AUROTRONE_BROWSER_OVERRIDE_STARTED_PATH;
-const stoppedPath = process.env.AUROTRONE_BROWSER_OVERRIDE_STOPPED_PATH;
+const startedPath = process.env.MAX_BROWSER_OVERRIDE_STARTED_PATH;
+const stoppedPath = process.env.MAX_BROWSER_OVERRIDE_STOPPED_PATH;
 
-if (!process.env.AUROTRONE_BROWSER_CONTROL_MODULE) {
-  throw new Error("Missing AUROTRONE_BROWSER_CONTROL_MODULE.");
+if (!process.env.MAX_BROWSER_CONTROL_MODULE) {
+  throw new Error("Missing MAX_BROWSER_CONTROL_MODULE.");
 }
 if (!startedPath || !stoppedPath) {
   throw new Error("Missing browser override sentinel path env.");
 }
 
 const handle = await startLazyPluginServiceModule({
-  overrideEnvVar: "AUROTRONE_BROWSER_CONTROL_MODULE",
+  overrideEnvVar: "MAX_BROWSER_CONTROL_MODULE",
   validateOverrideSpecifier: (specifier) => specifier,
   loadDefaultModule: async () => {
     throw new Error("Default browser control service should not load during override probe.");
@@ -518,11 +518,11 @@ function buildBrowserOverrideProbeServiceModule() {
 import { writeFileSync } from "node:fs";
 
 export async function startBrowserControlService() {
-  writeFileSync(process.env.AUROTRONE_BROWSER_OVERRIDE_STARTED_PATH, "started\\n", "utf8");
+  writeFileSync(process.env.MAX_BROWSER_OVERRIDE_STARTED_PATH, "started\\n", "utf8");
 }
 
 export async function stopBrowserControlService() {
-  writeFileSync(process.env.AUROTRONE_BROWSER_OVERRIDE_STOPPED_PATH, "stopped\\n", "utf8");
+  writeFileSync(process.env.MAX_BROWSER_OVERRIDE_STOPPED_PATH, "stopped\\n", "utf8");
 }
 `.trim();
 }
@@ -557,9 +557,9 @@ export async function runInstalledBrowserOverrideImportSmoke(
     cwd: packageRoot,
     env: {
       ...params.env,
-      AUROTRONE_BROWSER_CONTROL_MODULE: pathToFileURL(overridePath).href,
-      AUROTRONE_BROWSER_OVERRIDE_STARTED_PATH: startedPath,
-      AUROTRONE_BROWSER_OVERRIDE_STOPPED_PATH: stoppedPath,
+      MAX_BROWSER_CONTROL_MODULE: pathToFileURL(overridePath).href,
+      MAX_BROWSER_OVERRIDE_STARTED_PATH: startedPath,
+      MAX_BROWSER_OVERRIDE_STOPPED_PATH: stoppedPath,
     },
     logPath: params.logPath,
     timeoutMs: 60_000,
@@ -701,12 +701,12 @@ export function resolveInstalledPackageRootFromCliPath(
 
 function installedPackageRoot(prefixDir: string, platform = process.platform) {
   return platform === "win32"
-    ? join(prefixDir, "node_modules", "aurotrone")
-    : join(prefixDir, "lib", "node_modules", "aurotrone");
+    ? join(prefixDir, "node_modules", "max")
+    : join(prefixDir, "lib", "node_modules", "max");
 }
 
 export function installedEntryPath(prefixDir: string) {
-  return join(installedPackageRoot(prefixDir), "aurotrone.mjs");
+  return join(installedPackageRoot(prefixDir), "max.mjs");
 }
 
 function npmShimPath(prefixDir: string) {

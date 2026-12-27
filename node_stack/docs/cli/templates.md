@@ -7,9 +7,9 @@ read_when:
 title: "Templates"
 ---
 
-# `aurotrone templates`
+# `max templates`
 
-A Template is a portable setup for a new Aurotrone agent. It can include agent
+A Template is a portable setup for a new Max agent. It can include agent
 instructions, workspace files, skills, plugins, MCP servers, and automations.
 **Add is a one-way action:** it creates an ordinary agent and installs its
 requirements. It does not create an installed Template to manage. Adding the same
@@ -31,17 +31,17 @@ packages work regardless of this setting.
 `templates add` accepts a AuroHub Template reference (`@publisher/slug`, using the
 publisher's AuroHub handle), a canonical local package directory, or `AURO.md`
 with YAML frontmatter. Other source-reading commands are local-only. Packages must
-declare `package.json.aurotrone.template` as a safe package-relative path whose
+declare `package.json.max.template` as a safe package-relative path whose
 filename is `AURO.md`, such as `AURO.md` or `nested/AURO.md`. Local
 [project commands](/cli/templates#author-locally) require `AURO.md` at the package root. The obsolete
-`aurotrone.auro` selector and JSON Template manifests are rejected.
+`max.auro` selector and JSON Template manifests are rejected.
 `AURO.md` and `package.json` must be valid UTF-8; if inspection reports an
 encoding error, re-encode the file as UTF-8 and retry.
 
 ## Add an unpublished local project to a running Gateway
 
 ```bash
-aurotrone templates add ./incident-triage --json
+max templates add ./incident-triage --json
 ```
 
 When a local Gateway is running, Add sends the project directory to it; no
@@ -63,7 +63,7 @@ dependency acknowledgements to apply.
 ## Import a Template archive in the Control UI
 
 Open **Customize → Templates**, click **+ Import** (the Import icon in the header
-on mobile), and select a `.tgz` built with `aurotrone templates build` from your
+on mobile), and select a `.tgz` built with `max templates build` from your
 computer. Uploads are limited to 1 MiB compressed, 8 MiB extracted, and 4,096
 archive entries. Unsafe paths, links, malformed archives, and invalid projects are
 rejected.
@@ -87,7 +87,7 @@ failed import.
 ## Create with an agent
 
 Choose **Create template** from an agent's sidebar menu, or ask the agent to
-save itself as a template. Aurotrone prepares a private draft in the same
+save itself as a template. Max prepares a private draft in the same
 conversation. Review requires an administrator connection and a workspace on the
 Gateway host.
 
@@ -102,7 +102,7 @@ publishing.
 
 Portable MCP connections keep their endpoint or command, arguments, tool filters,
 and timeouts. Templates include only the names of environment variables and HTTP
-headers; recipients supply the values. Aurotrone warns when it skips unsupported
+headers; recipients supply the values. Max warns when it skips unsupported
 names or arguments, local scripts, packages without exact versions, or remote
 non-HTTPS connections.
 
@@ -140,10 +140,10 @@ and publisher are separate identities. A described Template includes only the
 files authored for that proposal. Known private paths and credential-like text
 are rejected; review the rest for personal facts.
 
-Review shows the agent's local or embedded portrait on the card; Aurotrone never
+Review shows the agent's local or embedded portrait on the card; Max never
 fetches a remote portrait, and the original stays on the source computer. It
 must be a PNG, JPEG, GIF, WebP, or self-contained SVG of at most 2 MiB whose
-contents match its extension. Aurotrone re-encodes it as a PNG of at most 512
+contents match its extension. Max re-encodes it as a PNG of at most 512
 pixels and 512 KiB, without the original metadata, stored as `assets/icon.png`
 (the AuroHub listing icon) and mapped to `avatars/avatar.png` for each created
 agent. Links and paths outside the workspace are refused. An unusable image
@@ -160,7 +160,7 @@ link**.
 
 ## Add through the setup helper
 
-An agent can delegate installing a published AuroHub Template to the `aurotrone`
+An agent can delegate installing a published AuroHub Template to the `max`
 setup helper. The helper calls `template_review` with an exact
 `source: { packageName, version }`, then proposes `template_install` with the
 returned `target.agentId` and `planIntegrity`. Required risk, capability, and
@@ -180,7 +180,7 @@ kept agent rather than adding another copy.
 
 ## Author locally
 
-`aurotrone templates draft <workspace> --json` initializes an empty private
+`max templates draft <workspace> --json` initializes an empty private
 proposal in that workspace and returns its unique `draftId` and path. It does
 not copy source files, start a model turn, contact AuroHub, or publish. Each run
 creates a new proposal; keep the returned ID.
@@ -189,21 +189,21 @@ Create a minimal project, validate its inputs, preview it without mutation,
 and build an immutable package artifact:
 
 ```bash
-aurotrone templates create ./incident-triage
-aurotrone templates validate ./incident-triage
-aurotrone templates dev ./incident-triage
-aurotrone templates build ./incident-triage --out ./incident-triage-1.0.0.tgz
+max templates create ./incident-triage
+max templates validate ./incident-triage
+max templates dev ./incident-triage
+max templates build ./incident-triage --out ./incident-triage-1.0.0.tgz
 ```
 
 A package contains `package.json`, `AURO.md`, and any files selected by its
 manifest. `validate`, `dev` and `build` require a project whose `AURO.md` sits
-beside `package.json`, with `aurotrone.template` set to `"AURO.md"`; move a nested
+beside `package.json`, with `max.template` set to `"AURO.md"`; move a nested
 `AURO.md` to the package root before validating or building. `inspect` and `add`
 also read a package whose selector names a nested `AURO.md`. `create` writes
 only `package.json` and `AURO.md` and refuses to merge into a nonempty directory.
 Validation rejects package scripts and lifecycle hooks. `dev` builds the package
 and checks Add requirements locally without installing, contacting AuroHub,
-starting an agent turn, or changing Aurotrone state; requirements that need online
+starting an agent turn, or changing Max state; requirements that need online
 checks appear as blockers. `build` creates a deterministic `.tgz` and refuses to
 overwrite an existing file. `validate` and `build` accept a symlinked project
 directory.
@@ -218,7 +218,7 @@ A minimal `package.json` identifies the package and its manifest:
   "name": "@acme/incident-triage-template",
   "version": "1.0.0",
   "type": "module",
-  "aurotrone": { "template": "AURO.md" }
+  "max": { "template": "AURO.md" }
 }
 ```
 
@@ -254,7 +254,7 @@ accepts. Categories do not change the agent's runtime behavior.
 under `agent`, and dependencies in `skills` and `plugins`. Each entry selects
 either a bundled package-relative folder with `path`, or an exact AuroHub release
 with `ref` and `version`; do not combine those forms.
-The retired `packages`, `profiles`, and `metadata.aurotrone.config` declarations
+The retired `packages`, `profiles`, and `metadata.max.config` declarations
 are rejected; move supported settings into `agent` and keep `schemaVersion: 1`.
 
 A package may add named bootstrap files and other workspace files from
@@ -298,7 +298,7 @@ automations:
 
 ### Optional scripts in public Templates
 
-When you publish a draft, Aurotrone moves workspace and bundled skill scripts
+When you publish a draft, Max moves workspace and bundled skill scripts
 to `template-scripts/` in the package. The rest of each path is where the
 script belongs in the new workspace. For example, `template-scripts/scripts/brief.py`
 becomes `scripts/brief.py` only after the recipient turns it on. Keep these
@@ -390,7 +390,7 @@ agent:
 
 Exec mode (`tools.exec`) and cross-provider messaging (`tools.message`) are
 operator decisions, so a Template cannot set them either; after Add, set them on
-the new agent with `aurotrone config set agents.entries.<id>.tools.exec ...`.
+the new agent with `max config set agents.entries.<id>.tools.exec ...`.
 
 Set `enabled: false` on an automation to install it disabled; omitting the field
 keeps the enabled default. Jobs belong to the new agent. First-run instructions
@@ -424,9 +424,9 @@ prompts. An unset or empty list keeps the defaults.
 
 Prompts use the shared metadata limits: at most three nonempty strings, each at
 most 128 Unicode code points after whitespace normalization. Declare them in
-`AURO.md`, not in `profiles/aurotrone.yml`.
+`AURO.md`, not in `profiles/max.yml`.
 
-Aurotrone 2026.11.4 and older reject `recommendedPrompts`; omit it to support
+Max 2026.11.4 and older reject `recommendedPrompts`; omit it to support
 those versions.
 See [agent welcome settings](/gateway/config-agents/entries-and-multi-agent#chat-welcome).
 
@@ -437,20 +437,20 @@ See [agent welcome settings](/gateway/config-agents/entries-and-multi-agent#chat
 Inspect a source before using it:
 
 ```bash
-aurotrone templates inspect ./incident-triage
+max templates inspect ./incident-triage
 ```
 
 Add it to create a new ordinary agent:
 
 ```bash
-aurotrone templates add ./incident-triage
+max templates add ./incident-triage
 ```
 
 Add a published AuroHub Template directly, or preview the same flow first:
 
 ```bash
-aurotrone templates add @aurotrone/api-integration-engineer --dry-run --json
-aurotrone templates add @aurotrone/api-integration-engineer
+max templates add @max/api-integration-engineer --dry-run --json
+max templates add @max/api-integration-engineer
 ```
 
 Preview uses a frozen SQLite snapshot of local state. If the database and its
@@ -463,7 +463,7 @@ Offline Add does not start scheduled execution and keeps explicitly disabled
 automations disabled.
 
 A registry name resolves to the latest release's exact version and digest.
-Aurotrone applies registry trust checks, verifies the download, and extracts it to a
+Max applies registry trust checks, verifies the download, and extracts it to a
 temporary location. Previews need network access but create nothing. Review the
 version, digest, requirements, and trust warnings in `--dry-run --json` output.
 A previewing client without `operator.admin` does not see dependency
@@ -471,8 +471,8 @@ install-policy warnings. A warned release requires `--acknowledge-aurohub-risk`.
 Template approval never approves its skill or plugin dependencies: their trust
 acknowledgements and `--accept-capabilities` still apply.
 
-Each Add chooses an unused agent ID. Like `aurotrone agents add`, Add rejects
-reserved system agent IDs such as `aurotrone`; choose another with `--agent-id` or
+Each Add chooses an unused agent ID. Like `max agents add`, Add rejects
+reserved system agent IDs such as `max`; choose another with `--agent-id` or
 in the manifest. The CLI reports the chosen ID. The first reply is a normal
 greeting in the agent's voice.
 
@@ -577,7 +577,7 @@ Add reuses matching shared dependencies and never overwrites an existing agent o
 workspace. If Add fails before exposing the agent, new resources are cleaned up where safe;
 preexisting resources stay untouched.
 If the agent was kept, continue in it instead of adding another copy. When Gateway
-Add kept the agent before setup finished, rerun `aurotrone templates add <source> --agent-id <id>` once the error
+Add kept the agent before setup finished, rerun `max templates add <source> --agent-id <id>` once the error
 is resolved. The rerun continues in the same agent with the same Template version.
 
 ## Remove the agent
@@ -585,7 +585,7 @@ is resolved. The rerun continues in the same agent with the same Template versio
 Deleting an agent added from a Template is the same as deleting any other agent:
 
 ```bash
-aurotrone agents delete incident-triage
+max agents delete incident-triage
 ```
 
 The ordinary agent deletion flow removes the agent's dedicated workspace,
@@ -598,16 +598,16 @@ There is no Template ownership record or reverse-install operation.
 ## Agents from the earlier lifecycle
 
 Agents created by the earlier `auros add` or `auros migrate` commands still carry
-a Template consent record. Aurotrone refuses to run such an agent after its
+a Template consent record. Max refuses to run such an agent after its
 configuration changes, for example after
-`aurotrone config set agents.entries.<id>.tools.exec '{"mode":"full"}'`, and the
+`max config set agents.entries.<id>.tools.exec '{"mode":"full"}'`, and the
 error names the agent. Undo the change, or release the agent with the Gateway
 stopped:
 
 ```bash
-aurotrone gateway stop
-aurotrone templates release <agent-id>
-aurotrone gateway start
+max gateway stop
+max templates release <agent-id>
+max gateway start
 ```
 
 Release shows the agent's tool settings and asks for confirmation; pass `--yes`

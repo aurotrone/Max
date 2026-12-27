@@ -1,6 +1,6 @@
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { readCronStoreSelectionForDoctor } from "./doctor/cron/default-store-selection.js";
 import { hasLegacyCronStoreRepairWork } from "./doctor/cron/legacy-repair-plan.js";
 import {
@@ -19,7 +19,7 @@ export type DoctorStartupMigration = {
 };
 
 export async function planDoctorStartupMigrations(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<readonly DoctorStartupMigration[]> {
   const { cfg, env } = params;
@@ -30,11 +30,11 @@ export async function planDoctorStartupMigrations(params: {
       databasePaths: [],
       apply: async () => ({
         changes: [],
-        warnings: [`${id}: run aurotrone doctor --fix in the selected state environment.`],
+        warnings: [`${id}: run max doctor --fix in the selected state environment.`],
       }),
     }));
   }
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const selection = await readCronStoreSelectionForDoctor(cfg, env);
   const storePath = selection.status === "ready" ? selection.storePath : undefined;
   const payloadWarning = selection.status !== "ready" ? selection.message : undefined;

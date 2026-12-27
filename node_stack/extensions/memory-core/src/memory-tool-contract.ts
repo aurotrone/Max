@@ -1,24 +1,24 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { AcquireConfiguredProviderLocalService } from "max/plugin-sdk/embedding-providers";
 import {
   asToolParamsRecord,
   type AnyAgentTool,
   resolveMemorySearchIndexConfig,
   type MemoryPromptSectionBuilder,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-runtime-core";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import type { TSchema } from "typebox";
 import type { MemoryCoreRuntimeHost } from "./memory/runtime-host.js";
 
 export type MemoryToolOptions = {
-  config?: AurotroneConfig;
-  getConfig?: () => AurotroneConfig | undefined;
+  config?: MaxConfig;
+  getConfig?: () => MaxConfig | undefined;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;
   oneShotCliRun?: boolean;
-  conversationRecall?: AurotronePluginToolContext["conversationRecall"];
+  conversationRecall?: MaxPluginToolContext["conversationRecall"];
   activeProjectKeys?: readonly string[];
   acquireLocalService?: AcquireConfiguredProviderLocalService;
   runInBackgroundContext?: MemoryCoreRuntimeHost["runInBackgroundContext"];
@@ -51,7 +51,7 @@ const MemoryGetSchema = {
 type MemorySourceContract = Readonly<{
   files: string;
   search: string;
-  citationsMode?: NonNullable<AurotroneConfig["memory"]>["citations"];
+  citationsMode?: NonNullable<MaxConfig["memory"]>["citations"];
 }>;
 
 function resolveMemorySourceContract(

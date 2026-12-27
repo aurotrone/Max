@@ -1,6 +1,6 @@
 import type { Tool } from "@modelcontextprotocol/client";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { logWarn } from "../logger.js";
@@ -400,7 +400,7 @@ function createServerMcpRuntime(
         const ClientType = nativeContext ? Client : SessionMcpClient;
         const client = new ClientType(
           {
-            name: "aurotrone-bundle-mcp",
+            name: "max-bundle-mcp",
             version: "0.0.0",
           },
           {

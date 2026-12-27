@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { recoverClientCredentialStore } from "./client-credential-migration.js";
 import type { ClientSocketRecord } from "./client-credential-operations.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
@@ -21,18 +21,18 @@ import { openNodeSqliteDatabase } from "./node-sqlite.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   });
 });
 
 function fixture(label: string) {
   const root = dirs.make(`client-state-owner-${label}-`);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   return {
     root,
     env,
-    sharedPath: path.join(root, "state", "aurotrone.sqlite"),
+    sharedPath: path.join(root, "state", "max.sqlite"),
     localPath: resolveClientCredentialStorePath(env),
     read: () => runClientCredentialOperation(env, { kind: "socket.read" }, { readOnly: true }),
     socket: (): ClientSocketRecord => ({
@@ -55,12 +55,12 @@ function receipt(env: NodeJS.ProcessEnv) {
 it("keeps explicit canonical root credentials independent of populated ambient state", () => {
   const ambient = fixture("ambient");
   const selected = fixture("selected");
-  openAurotroneStateDatabase({ env: ambient.env });
+  openMaxStateDatabase({ env: ambient.env });
   const socket = ambient.socket();
   runClientCredentialOperation(ambient.env, { kind: "socket.ensure", fallback: socket });
   const previous = receipt(ambient.env);
   const before = digest(ambient.localPath);
-  const shared = openAurotroneStateDatabase({ path: selected.sharedPath, env: ambient.env });
+  const shared = openMaxStateDatabase({ path: selected.sharedPath, env: ambient.env });
   expect(receipt(selected.env)?.receipt.sharedFile).toEqual(
     readClientCredentialFileIdentity(selected.sharedPath),
   );
@@ -77,11 +77,11 @@ it.each([false, true])(
     const ambient = fixture("aux-ambient");
     const auxiliary = fixture("auxiliary");
     if (existing) {
-      openAurotroneStateDatabase({ env: ambient.env });
+      openMaxStateDatabase({ env: ambient.env });
     }
     const before = existing ? digest(ambient.localPath) : null;
-    const pathname = path.join(auxiliary.root, "aurotrone.sqlite");
-    const database = openAurotroneStateDatabase({ path: pathname, env: ambient.env });
+    const pathname = path.join(auxiliary.root, "max.sqlite");
+    const database = openMaxStateDatabase({ path: pathname, env: ambient.env });
     database.db.exec("CREATE TABLE auxiliary_sentinel(value TEXT)");
     database.db.prepare("INSERT INTO auxiliary_sentinel VALUES (?)").run("retained");
     recoverClientCredentialStore(database.db, { path: pathname, env: ambient.env });
@@ -100,7 +100,7 @@ it.each([false, true])(
 it("preserves a credential-bearing standalone source without backed-up migration custody", async () => {
   const ambient = fixture("legacy-ambient");
   const auxiliary = fixture("legacy-auxiliary");
-  const pathname = path.join(auxiliary.root, "aurotrone.sqlite");
+  const pathname = path.join(auxiliary.root, "max.sqlite");
   {
     using source = openNodeSqliteDatabase(pathname);
     source.exec(CLIENT_CREDENTIAL_LEGACY_TABLES_SQL);
@@ -122,10 +122,10 @@ it("preserves a credential-bearing standalone source without backed-up migration
     ].map((query) => source.prepare(query).all());
   };
   const before = snapshot();
-  expect(() => openAurotroneStateDatabase({ path: pathname, env: ambient.env })).toThrow(
+  expect(() => openMaxStateDatabase({ path: pathname, env: ambient.env })).toThrow(
     "backed-up migration custody",
   );
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(snapshot()).toEqual(before);
   expect(fs.existsSync(ambient.localPath)).toBe(false);
   expect(fs.existsSync(auxiliary.localPath)).toBe(false);

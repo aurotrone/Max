@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { storeDeviceAuthToken } from "../lib/nodes/index.ts";
 import * as prewarm from "../pages/chat/chat-snapshot-prewarm.ts";
@@ -9,7 +9,7 @@ import { makeBootRecord as bootRecord, makeBootRoster } from "./bootstrap.test-s
 import { bootstrapApplication } from "./bootstrap.ts";
 import { loadSettings, persistSessionToken, saveSettings } from "./settings.ts";
 
-const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "max.control.bootRecord.v1:";
 
 beforeEach(() => {
   const previousUrl = window.location.href;
@@ -114,7 +114,7 @@ it.each([
     window.history.replaceState({}, "", "/chat");
     const settings = configure({ sessionKey: "agent:main:main" }, token);
     localStorage.setItem(
-      "aurotrone-device-identity-v1",
+      "max-device-identity-v1",
       JSON.stringify({
         version: 1,
         deviceId: "device-one",

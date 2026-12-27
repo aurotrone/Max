@@ -19,7 +19,7 @@ const aurohubToolchainIntegrity =
   "sha512-YvUImhsVaM90BUAv3uP7lfABziwR5XL3ch2Owa+GvNxwQ2xzZFmZC0yVjAtQbvep+dDDS16nUGRwKx7jqnTOEA==";
 
 const packageCoordinates = {
-  packageName: "@aurotrone/meta",
+  packageName: "@max/meta",
   packageVersion: "2026.7.1-beta.3",
   publishTag: "beta",
 };
@@ -49,14 +49,14 @@ function writeManifest(
   artifact = bytes,
   runAttempt = "1",
 ) {
-  const root = tempDirs.make("aurotrone-aurohub-readback-");
+  const root = tempDirs.make("max-aurohub-readback-");
   const path = join(root, "manifest.json");
   const artifactIdentity = identity(artifact);
   writeFileSync(
     path,
     JSON.stringify({
       schemaVersion: 1,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       targetSha: "a".repeat(40),
       workflowSha: "b".repeat(40),
       runId: "123",
@@ -65,17 +65,17 @@ function writeManifest(
       aurohubToolchainIntegrity,
       aurohubToolchainSha256,
       aurohubToolchainVersion,
-      requestedPlugins: ["@aurotrone/meta"],
+      requestedPlugins: ["@max/meta"],
       entries: [
         {
-          packageName: "@aurotrone/meta",
+          packageName: "@max/meta",
           version: "2026.7.1-beta.3",
           packageDir: "extensions/meta",
           publishTag: "beta",
           bootstrapMode: mode,
           family: "",
           requiresManualOverride: mode === "configure-only",
-          artifactPath: "packages/meta/aurotrone-meta-2026.7.1-beta.3.tgz",
+          artifactPath: "packages/meta/max-meta-2026.7.1-beta.3.tgz",
           sha256: artifactIdentity.sha256,
           size: artifactIdentity.size,
         },
@@ -120,8 +120,8 @@ function verifyPackage(
 }
 
 function writeExpectedArtifact(artifact: Uint8Array) {
-  const artifactDir = tempDirs.make("aurotrone-aurohub-oidc-readback-");
-  writeFileSync(join(artifactDir, "aurotrone-meta-2026.7.1-beta.3.tgz"), artifact);
+  const artifactDir = tempDirs.make("max-aurohub-oidc-readback-");
+  writeFileSync(join(artifactDir, "max-meta-2026.7.1-beta.3.tgz"), artifact);
   return artifactDir;
 }
 
@@ -139,7 +139,7 @@ function artifactResponse(artifact: Uint8Array, body: BodyInit = artifact as unk
 
 function metadataResponse(artifact: Uint8Array) {
   return Response.json({
-    package: { name: "@aurotrone/meta" },
+    package: { name: "@max/meta" },
     version: "2026.7.1-beta.3",
     artifact: { kind: "npm-pack", ...identity(artifact) },
   });
@@ -152,7 +152,7 @@ function registryFetch(artifact: Uint8Array) {
       return Response.json({
         trustedPublisher: {
           provider: "github-actions",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           workflowFilename: "plugin-aurohub-release.yml",
           environment: null,
         },
@@ -178,7 +178,7 @@ it("verifies exact artifact bytes without claiming the publication authenticatio
     publicationAuthentication: "not-verified",
     expectedArtifact: identity(bytes),
     package: {
-      packageName: "@aurotrone/meta",
+      packageName: "@max/meta",
       registrySha256: identity(bytes).sha256,
       registrySize: bytes.byteLength,
     },
@@ -194,7 +194,7 @@ it("rejects ambiguous or symlinked normal OIDC artifacts before registry access"
     "exactly one root .tgz regular file",
   );
 
-  const root = tempDirs.make("aurotrone-aurohub-oidc-symlink-");
+  const root = tempDirs.make("max-aurohub-oidc-symlink-");
   const artifactDir = join(root, "artifact");
   const target = join(root, "target.tgz");
   mkdirSync(artifactDir);
@@ -212,10 +212,10 @@ it("rejects a missing configure-only tag before artifact or publisher requests",
   );
 
   await expect(verifyManifest(fetchImpl)).rejects.toThrow(
-    "@aurotrone/meta AuroHub tag beta mismatch",
+    "@max/meta AuroHub tag beta mismatch",
   );
   expect(fetchImpl.mock.calls.map(([url]) => String(url))).toEqual([
-    "https://aurohub.example/api/v1/packages/%40aurotrone%2Fmeta",
+    "https://aurohub.example/api/v1/packages/%40max%2Fmeta",
   ]);
 });
 
@@ -224,7 +224,7 @@ it.each([
   [
     "missing artifact object",
     "metadata",
-    () => Response.json({ package: { name: "@aurotrone/meta" } }),
+    () => Response.json({ package: { name: "@max/meta" } }),
     "missing or invalid",
   ],
   [

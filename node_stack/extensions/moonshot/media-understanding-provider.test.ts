@@ -1,10 +1,10 @@
-import type { VideoDescriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import type { VideoDescriptionRequest } from "max/plugin-sdk/media-understanding";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
 import {
   createRequestCaptureJsonFetch,
   installPinnedHostnameTestHooks,
-} from "aurotrone/plugin-sdk/test-media-understanding";
+} from "max/plugin-sdk/test-media-understanding";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 

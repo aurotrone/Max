@@ -74,7 +74,7 @@ it("offers private login recovery in a Telegram group after Claude Code reports 
   expect(
     knownReply(error, { Provider: "telegram", Surface: "telegram", ChatType: "group" }),
   ).toMatchObject({
-    text: "⚠️ Your model provider needs a new login. Send /login from a private chat or the Aurotrone app.",
+    text: "⚠️ Your model provider needs a new login. Send /login from a private chat or the Max app.",
     isError: true,
   });
   expect(error).toMatchObject({ reason: "auth", status: 401 });
@@ -353,7 +353,7 @@ it("preserves local capacity guidance through provider-looking wrappers without 
   });
   for (const error of [local, wrapped, new AggregateError([local], "503 overloaded")]) {
     expect(knownReply(error)).toMatchObject({
-      text: "Aurotrone's local workers are at capacity. Check the conversation for completed work before trying again.",
+      text: "Max's local workers are at capacity. Check the conversation for completed work before trying again.",
       isError: true,
     });
   }
@@ -523,7 +523,7 @@ it.each(["billing route requested", "provider-authored route requested"] as cons
           ...planLimit,
           reason: "rate_limit",
           userMessage:
-            "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. Until then, use a Gemini API key.",
+            "You've used your Google AI Ultra plan allowance for Gemini in Max. Until then, use a Gemini API key.",
           providerAuthoredUserMessage: true,
         }),
         label: "models",
@@ -614,7 +614,7 @@ it.each([1_000, 1_051_200_000])(
   "keeps provider allowance copy ahead of a generic reset summary (%i ms)",
   (retryAfterMs) => {
     const copy =
-      "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. Until then, use a Gemini API key.";
+      "You've used your Google AI Ultra plan allowance for Gemini in Max. Until then, use a Gemini API key.";
     const err = new FailoverError("429 Request cannot be served", {
       reason: "rate_limit",
       provider: "google",

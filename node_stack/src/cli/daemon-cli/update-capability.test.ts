@@ -15,7 +15,7 @@ describe("early service capability routing", () => {
   ])("keeps the capability child alive until input admission: %j", async (...args) => {
     const entry = new URL("./update-capability.ts", import.meta.url).href;
     const script = `import {tryRunGatewayServiceUpdateCapabilityProbe} from ${JSON.stringify(entry)};
-      await tryRunGatewayServiceUpdateCapabilityProbe(${JSON.stringify(["node", "aurotrone", ...args])});
+      await tryRunGatewayServiceUpdateCapabilityProbe(${JSON.stringify(["node", "max", ...args])});
       process.stdout.write("\\nprobe returned");`;
     const child = spawn(
       process.execPath,
@@ -70,7 +70,7 @@ describe("early service capability routing", () => {
     ["plugin", "install", "--update-executor", "check"],
   ])("leaves non-probes and validation to Commander: %j", async (...args) => {
     const output = vi.spyOn(process.stdout, "write").mockReturnValue(true);
-    expect(await tryRunGatewayServiceUpdateCapabilityProbe(["node", "aurotrone", ...args])).toBe(
+    expect(await tryRunGatewayServiceUpdateCapabilityProbe(["node", "max", ...args])).toBe(
       false,
     );
     expect(output).not.toHaveBeenCalled();

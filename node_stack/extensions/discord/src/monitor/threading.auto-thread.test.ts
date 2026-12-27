@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ChannelType } from "../internal/discord.js";
 import { EMPTY_DISCORD_TEST_CONFIG } from "../test-support/config.js";
@@ -10,8 +10,8 @@ const { generateConversationLabelMock } = vi.hoisted(() => ({
   generateConversationLabelMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime")>()),
+vi.mock("max/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/reply-dispatch-runtime")>()),
   generateConversationLabel: generateConversationLabelMock,
 }));
 
@@ -114,8 +114,8 @@ describe("maybeCreateDiscordAutoThread", () => {
       generatedParams({
         baseText: "Need help with deploy rollout",
         combinedBody: "Need help with deploy rollout",
-        channelName: "aurotrone",
-        channelDescription: "Aurotrone development coordination and release planning",
+        channelName: "max",
+        channelDescription: "Max development coordination and release planning",
       }),
     );
     expect(result).toBe("thread1");
@@ -125,7 +125,7 @@ describe("maybeCreateDiscordAutoThread", () => {
     expect(generateConversationLabelMock.mock.calls[0]?.[0]).toMatchObject({
       agentId: "main",
       userMessage:
-        "Channel: aurotrone\n\nChannel description: Aurotrone development coordination and release planning\n\nMessage:\nNeed help with deploy rollout",
+        "Channel: max\n\nChannel description: Max development coordination and release planning\n\nMessage:\nNeed help with deploy rollout",
     });
     expectRestBodyField(patchMock, "name", "Deploy rollout summary");
   });
@@ -153,7 +153,7 @@ describe("maybeCreateDiscordAutoThread", () => {
     const cfg = {
       ...generatedParams().cfg,
       channels: { modelByChannel: { discord: { thread1: "openai/gpt-4.1-mini" } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await maybeCreateDiscordAutoThread(generatedParams({ cfg }));
 
     await flushAsyncWork();

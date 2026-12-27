@@ -44,23 +44,23 @@ it("keeps only a bounded model, an applicable deadline and allowlisted access co
 describe("desktop failure detail", () => {
   const readDesktop = (message: unknown) => readRunFailureNotice(message, { audience: "desktop" });
   const message = {
-    aurotroneRunError: {
+    maxRunError: {
       runId: "failed-run",
       summary: "Your request couldn't be completed.",
-      desktopSummary: "Aurotrone storage is busy. Check its status before retrying.",
+      desktopSummary: "Max storage is busy. Check its status before retrying.",
     },
   };
 
   it("keeps the shared summary unless the desktop viewer opts in", () => {
-    expect(readRunFailureNotice(message)?.summary).toBe(message.aurotroneRunError.summary);
-    expect(readDesktop(message)?.summary).toBe(message.aurotroneRunError.desktopSummary);
+    expect(readRunFailureNotice(message)?.summary).toBe(message.maxRunError.summary);
+    expect(readDesktop(message)?.summary).toBe(message.maxRunError.desktopSummary);
     expect(readRunFailureNotice(message)?.summaryAsTitle).toBeUndefined();
     expect(readDesktop(message)?.summaryAsTitle).toBe(true);
   });
 
   it("decodes only the shared provider excerpt for plain-text readers", () => {
     const read = (summary: string, desktopSummary?: string) => {
-      const receipt = { aurotroneRunError: { runId: "failed-run", summary, desktopSummary } };
+      const receipt = { maxRunError: { runId: "failed-run", summary, desktopSummary } };
       expect(readRunFailureNotice(receipt)?.summary).toBe(summary);
       return readDesktop(receipt)?.summary;
     };
@@ -75,9 +75,9 @@ describe("desktop failure detail", () => {
 
   it.each([undefined, "", "  ", 42, {}])("ignores invalid desktop detail %j", (desktopSummary) => {
     const notice = readDesktop({
-      aurotroneRunError: { ...message.aurotroneRunError, desktopSummary },
+      maxRunError: { ...message.maxRunError, desktopSummary },
     });
-    expect(notice?.summary).toBe(message.aurotroneRunError.summary);
+    expect(notice?.summary).toBe(message.maxRunError.summary);
     expect(notice?.summaryAsTitle).toBeUndefined();
   });
 
@@ -87,8 +87,8 @@ describe("desktop failure detail", () => {
 
   it("keeps explicit desktop copy and reads only the public presentation fields", () => {
     const receipt = {
-      aurotroneRunError: {
-        ...message.aurotroneRunError,
+      maxRunError: {
+        ...message.maxRunError,
         presentation: {
           title: "  The shared title. ",
           description: " Check the latest messages. ",
@@ -105,17 +105,17 @@ describe("desktop failure detail", () => {
       recoveries: ["refresh", "start_new_session"],
       details: "Published diagnostic.",
     });
-    expect(readDesktop(receipt)?.presentation?.title).toBe(message.aurotroneRunError.desktopSummary);
+    expect(readDesktop(receipt)?.presentation?.title).toBe(message.maxRunError.desktopSummary);
     expect(presentation && formatRunFailurePresentationText(presentation)).toBe(
       "The shared title. Check the latest messages.",
     );
     expect(
       readRunFailureNotice({
-        aurotroneRunError: { ...receipt.aurotroneRunError, presentation: { title: " " } },
+        maxRunError: { ...receipt.maxRunError, presentation: { title: " " } },
       }),
     ).toEqual({
-      runId: message.aurotroneRunError.runId,
-      summary: message.aurotroneRunError.summary,
+      runId: message.maxRunError.runId,
+      summary: message.maxRunError.summary,
     });
   });
 });
@@ -189,13 +189,13 @@ describe("provider notice presentation", () => {
   it("keeps simple sign-in failures inline unless the surface can open the credential owner", () => {
     const cause = { provider: "fixture", failoverReason: "auth" };
     expect(readProviderRunFailurePresentation(cause, options)).toEqual({
-      title: "Aurotrone couldn’t sign in to Example Router.",
+      title: "Max couldn’t sign in to Example Router.",
     });
     expect(
       readProviderRunFailurePresentation(cause, { ...options, openModelsAvailable: () => true }),
     ).toEqual({
       title: "Sign-in failed",
-      description: "Aurotrone couldn’t sign in to Example Router.",
+      description: "Max couldn’t sign in to Example Router.",
       recoveries: ["open_models"],
     });
   });
@@ -205,7 +205,7 @@ describe("provider notice presentation", () => {
       { failoverReason: "billing" },
       {
         title: "Billing problem",
-        description: "Example Router reported a billing problem with the account Aurotrone uses.",
+        description: "Example Router reported a billing problem with the account Max uses.",
         recoveries: ["choose_model", "open_models"],
       },
     ],
@@ -213,7 +213,7 @@ describe("provider notice presentation", () => {
       { failoverReason: "auth_permanent" },
       {
         title: "Account rejected",
-        description: "Example Router isn’t accepting the account Aurotrone uses.",
+        description: "Example Router isn’t accepting the account Max uses.",
         recoveries: ["open_models"],
       },
     ],
@@ -221,7 +221,7 @@ describe("provider notice presentation", () => {
       { code: "api_key_rejected", failoverReason: "auth" },
       {
         title: "API key rejected",
-        description: "Check or replace the key Aurotrone uses.",
+        description: "Check or replace the key Max uses.",
         recoveries: ["open_models"],
       },
     ],
@@ -229,7 +229,7 @@ describe("provider notice presentation", () => {
       { code: "api_key_expired", failoverReason: "auth" },
       {
         title: "API key expired",
-        description: "Create a new key with your model provider and replace the one Aurotrone uses.",
+        description: "Create a new key with your model provider and replace the one Max uses.",
         recoveries: ["open_models"],
       },
     ],

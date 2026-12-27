@@ -175,10 +175,10 @@ function createState(capacity = DEFAULT_DIAGNOSTIC_STABILITY_CAPACITY): Diagnost
 
 function getDiagnosticStabilityState(): DiagnosticStabilityState {
   const globalStore = globalThis as typeof globalThis & {
-    __aurotroneDiagnosticStabilityState?: DiagnosticStabilityState;
+    __maxDiagnosticStabilityState?: DiagnosticStabilityState;
   };
-  globalStore["__aurotroneDiagnosticStabilityState"] ??= createState();
-  return globalStore["__aurotroneDiagnosticStabilityState"];
+  globalStore["__maxDiagnosticStabilityState"] ??= createState();
+  return globalStore["__maxDiagnosticStabilityState"];
 }
 
 function copyReasonCode(reason: unknown): string | undefined {
@@ -783,7 +783,7 @@ export function resetDiagnosticStabilityRecorderForTest(): void {
   const state = getDiagnosticStabilityState();
   state.unsubscribe?.();
   const globalStore = globalThis as typeof globalThis & {
-    __aurotroneDiagnosticStabilityState?: DiagnosticStabilityState;
+    __maxDiagnosticStabilityState?: DiagnosticStabilityState;
   };
-  globalStore["__aurotroneDiagnosticStabilityState"] = createState(state.capacity);
+  globalStore["__maxDiagnosticStabilityState"] = createState(state.capacity);
 }

@@ -1,14 +1,14 @@
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createContext as createGatewayTestContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import {
   createReplyRuntimeMocks,
@@ -38,7 +38,7 @@ vi.mock("../../agents/tools-effective-inventory.js", async (importOriginal) => {
 
 const runtime = createReplyRuntimeMocks();
 installReplyRuntimeMocks(runtime);
-let state: AurotroneTestState;
+let state: MaxTestState;
 let getReplyFromConfig: typeof import("./get-reply.js").getReplyFromConfig;
 
 beforeAll(async () => {
@@ -47,9 +47,9 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "native-tools-selection",
-    env: { AUROTRONE_TEST_FAST: "1" },
+    env: { MAX_TEST_FAST: "1" },
   });
   resetReplyRuntimeMocks(runtime);
   runtime.runEmbeddedAgent.mockImplementation(() => {
@@ -101,7 +101,7 @@ it.each<ToolsCase>([
     locked: true,
     turnModel: "openai/gpt-4.1-mini",
     expectedModel: "gpt-4.1",
-    expectedRuntime: "aurotrone",
+    expectedRuntime: "max",
     expectedPublication: true,
   },
   {
@@ -111,7 +111,7 @@ it.each<ToolsCase>([
     locked: true,
     turnModel: "openai/gpt-4.1-mini",
     expectedModel: "gpt-4.1",
-    expectedRuntime: "aurotrone",
+    expectedRuntime: "max",
     expectedPublication: true,
   },
   {
@@ -145,7 +145,7 @@ it.each<ToolsCase>([
     turnModel: "openai/gpt-4.1",
     channelModel: "gpt-4.1-mini",
     expectedModel: "gpt-4.1",
-    expectedRuntime: "aurotrone",
+    expectedRuntime: "max",
     expectedPublication: true,
   },
   {
@@ -176,7 +176,7 @@ it.each<ToolsCase>([
   }) => {
     const sessionKey = "agent:main:telegram:123";
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
-    const cfg: AurotroneConfig = markCompleteReplyConfig({
+    const cfg: MaxConfig = markCompleteReplyConfig({
       session: { store: storePath },
       commands: { text: true, allowFrom: { "*": ["123"] } },
       channels: channelModel
@@ -189,7 +189,7 @@ it.each<ToolsCase>([
           modelPolicy: { allow: ["openai/*"] },
           sandbox: { mode: "off" },
           models: {
-            "openai/gpt-4.1": { agentRuntime: { id: "aurotrone" } },
+            "openai/gpt-4.1": { agentRuntime: { id: "max" } },
             "openai/gpt-4.1-mini": { agentRuntime: { id: "codex" } },
           },
         },

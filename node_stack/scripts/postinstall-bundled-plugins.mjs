@@ -15,7 +15,7 @@ import { restoreFsSafePrebuild } from "./lib/fs-safe-prebuild.mjs";
 import { PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH } from "./lib/package-lifecycle-marker.mjs";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_PACKAGE_ROOT = join(scriptDir, "..");
-const DISABLE_POSTINSTALL_ENV = "AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL";
+const DISABLE_POSTINSTALL_ENV = "MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL";
 const DIST_INVENTORY_PATH = "dist/postinstall-inventory.json";
 export const MAX_INSTALLED_DIST_SCAN_ENTRIES = 100_000;
 class InstalledDistScanLimitError extends Error {}
@@ -225,7 +225,7 @@ function pruneEmptyDistDirectories(params = {}) {
 }
 
 function isLegacyInstalledPluginDependencyDirName(name) {
-  return name === "node_modules" || /^\.aurotrone-install-stage(?:-[^/]+)?$/iu.test(name);
+  return name === "node_modules" || /^\.max-install-stage(?:-[^/]+)?$/iu.test(name);
 }
 
 function pruneLegacyInstalledPluginDependencyDirs(params) {
@@ -394,7 +394,7 @@ if (isDirectPostinstallInvocation()) {
   runBundledPluginPostinstall();
   if (
     process.versions.bun &&
-    process.env.AUROTRONE_PACKAGE_BUN_LAUNCHER &&
+    process.env.MAX_PACKAGE_BUN_LAUNCHER &&
     !isSourceCheckoutRoot({ packageRoot: DEFAULT_PACKAGE_ROOT })
   ) {
     try {
@@ -404,14 +404,14 @@ if (isDirectPostinstallInvocation()) {
       installPackageBunCliLauncher({ packageRoot: DEFAULT_PACKAGE_ROOT });
     } catch (error) {
       console.warn(
-        `[postinstall] Bun CLI launcher repair deferred: ${String(error)}. Run Bun with this package's aurotrone.mjs doctor --fix.`,
+        `[postinstall] Bun CLI launcher repair deferred: ${String(error)}. Run Bun with this package's max.mjs doctor --fix.`,
       );
     }
   }
   let admitted = true;
   if (
     process.platform === "win32" &&
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" &&
+    process.env.MAX_UPDATE_IN_PROGRESS === "1" &&
     !isSourceCheckoutRoot({ packageRoot: DEFAULT_PACKAGE_ROOT })
   ) {
     try {

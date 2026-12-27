@@ -169,7 +169,7 @@ it("keeps the cache checkpoint off the prewarm's placeholder, where the next tur
         ...context.messages,
         {
           role: "user",
-          content: "Aurotrone runtime context",
+          content: "Max runtime context",
           runtimeContextCarrier: true,
           cacheCheckpoint: false,
           timestamp: 3,

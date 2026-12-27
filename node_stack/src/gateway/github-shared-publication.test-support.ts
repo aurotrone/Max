@@ -1,7 +1,7 @@
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
 import { repositoryRow } from "../state/github-publication.worker.test-support.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { digestGitHubPublicationRequest } from "./github-publication-receipt.js";
 import type { PublicationSessionIdentity } from "./github-publication-session.types.js";
@@ -47,7 +47,7 @@ export function insertSharedWorktreeReceipt(
     idempotencyKey: options.idempotencyKey ?? requestId,
     draft: false,
   };
-  return runAurotroneStateWriteTransaction(({ db }) =>
+  return runMaxStateWriteTransaction(({ db }) =>
     insertGitHubPublicationRequest(db, {
       request,
       requestId,

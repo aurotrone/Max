@@ -1,5 +1,5 @@
 ---
-summary: "How Aurotrone presence entries are produced, merged, and displayed"
+summary: "How Max presence entries are produced, merged, and displayed"
 read_when:
   - Debugging live status on the Control UI Devices page
   - Investigating duplicate or stale instance rows
@@ -7,7 +7,7 @@ read_when:
 title: "Presence"
 ---
 
-Aurotrone "presence" is a lightweight, best-effort view of:
+Max "presence" is a lightweight, best-effort view of:
 
 - the **Gateway** itself, and
 - **user-visible clients connected to the Gateway** (mac app, WebChat, nodes, etc.)
@@ -53,7 +53,7 @@ than one row per browser tab. `me` uses the authenticated person who requested
 the turn, including on a remote worker. Ambiguous names return candidates;
 unidentified turns receive `identity-unavailable` for `me`.
 
-Device activity retains its source: `aurotrone-interaction`, `app-input`, or
+Device activity retains its source: `max-interaction`, `app-input`, or
 `system-input`. A person's activity summary identifies the device associated
 with their latest observed activity. Devices without an authenticated person
 association remain separate; use `list` with `devices` to inspect shared or
@@ -84,7 +84,7 @@ to a Gateway without the presence capability omit the tool.
 To query the same snapshot from the CLI:
 
 ```bash
-aurotrone gateway call presence.query --params '{"action":"person","person":"me","include":["devices"]}' --json
+max gateway call presence.query --params '{"action":"person","person":"me","include":["devices"]}' --json
 ```
 
 ## Presence fields (what shows up)
@@ -236,17 +236,17 @@ A connected person is **Online**. Activity is a separate, recent-interaction hin
 
 The sidebar ages active people into idle without waiting for another Gateway
 update. The card keeps continuous online duration separate from **Last interaction**.
-The UI activity label uses the newest Aurotrone interaction across a person's
+The UI activity label uses the newest Max interaction across a person's
 live, identity-qualified connections. Heartbeats and native input recency do not
 determine this label. The agent's presence query also exposes native device
 activity with its source, so it can identify the most recently used connected
-machine without treating native input as interaction with Aurotrone.
+machine without treating native input as interaction with Max.
 
 The Control UI reports its initial foreground visit and throttled keyboard,
 pointer, and scrolling interactions. Automatic reconnects, background tabs,
 incoming messages, and background requests do not count as fresh interaction.
 Clients that do not report interaction can still be online. This describes
-recent use of Aurotrone, not physical presence or attention: someone reading
+recent use of Max, not physical presence or attention: someone reading
 without interacting may become idle. The separate native
 [active computer signal](/nodes/presence) does not identify a person.
 

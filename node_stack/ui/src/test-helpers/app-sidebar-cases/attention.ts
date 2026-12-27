@@ -71,7 +71,7 @@ function agentAttentionRow(
 
 async function errorDescription(container: ParentNode): Promise<string> {
   const attention = container.querySelector('[data-session-attention="error"]')!;
-  await attention.closest("aurotrone-tooltip")!.updateComplete;
+  await attention.closest("max-tooltip")!.updateComplete;
   return (attention.getAttribute("aria-describedby") ?? "")
     .split(/\s+/u)
     .map((id) => attention.ownerDocument.getElementById(id)?.textContent ?? "")
@@ -150,13 +150,13 @@ describe("AppSidebar session attention", () => {
     const { dom } = await mountAttention([
       failedRow(sessionKey, {
         lastRunError:
-          "Cannot find module '/Users/example/.local/share/aurotrone/dist/status-text-old.mjs' imported from /Users/example/.local/share/aurotrone/dist/aurotrone-tools-old.mjs",
+          "Cannot find module '/Users/example/.local/share/max/dist/status-text-old.mjs' imported from /Users/example/.local/share/max/dist/max-tools-old.mjs",
       }),
     ]);
     const row = dom.query(`[data-session-key="${sessionKey}"]`)!;
 
     expect(await errorDescription(row)).toContain(
-      "Cannot find module '/Users/example/.local/share/aurotrone/dist/status-text-old.mjs' imported from /Users/example/.local/share/aurotrone/dist/aurotrone-tools-old.mjs",
+      "Cannot find module '/Users/example/.local/share/max/dist/status-text-old.mjs' imported from /Users/example/.local/share/max/dist/max-tools-old.mjs",
     );
   });
 
@@ -225,7 +225,7 @@ describe("AppSidebar session attention", () => {
     });
     expect(
       questionAttention
-        ?.closest("aurotrone-tooltip")
+        ?.closest("max-tooltip")
         ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
     ).toBe("Continue?");
     expect(
@@ -351,7 +351,7 @@ describe("AppSidebar session attention", () => {
     expect(homeAttention).not.toBeNull();
     expect(
       homeAttention
-        ?.closest("aurotrone-tooltip")
+        ?.closest("max-tooltip")
         ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
     ).toBe("git status");
 
@@ -397,7 +397,7 @@ describe("AppSidebar session attention", () => {
     const agentHeader = () => dom.query('[data-agent-group="main"] .sidebar-agent-roster__header');
     await waitForFast(() => {
       expect(
-        dom.query(`aurotrone-sidebar-agent-roster [data-session-key="${parentKey}"]`),
+        dom.query(`max-sidebar-agent-roster [data-session-key="${parentKey}"]`),
       ).not.toBeNull();
       expect(agentHeader()).not.toBeNull();
       expect(agentHeader()?.querySelector('[data-session-attention="error"]')).toBeNull();
@@ -428,7 +428,7 @@ describe("AppSidebar session attention", () => {
 
   it("marks a collapsed section that contains agent-declared attention", async () => {
     localStorage.setItem(
-      "aurotrone:sidebar:sessions:collapsed-sections",
+      "max:sidebar:sessions:collapsed-sections",
       JSON.stringify(["ungrouped"]),
     );
     const { dom } = await mountAttention([agentAttentionRow(), peerRow(1)]);
@@ -445,7 +445,7 @@ describe("AppSidebar session attention", () => {
   it("bubbles unloaded child attention to its parent and collapsed section", async () => {
     const parentKey = "agent:main:parent";
     for (const kind of ["question", "approval"] as const) {
-      localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]");
+      localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]");
       const childKey = `agent:main:subagent:${kind}`;
       const gatewayHarness = questionsGateway();
       const approval = approvalRequest(childKey, { id: "approval-child" });

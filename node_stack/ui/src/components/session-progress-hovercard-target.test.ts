@@ -66,7 +66,7 @@ describe("session progress hovercard ownership", () => {
       triggerKind: "markdown",
       rowDetails: { label: "Referenced session facts" },
     });
-    harness.provider.querySelector("aurotrone-app-sidebar")!.remove();
+    harness.provider.querySelector("max-app-sidebar")!.remove();
     document.body.append(harness.provider);
     flush();
     await harness.focus();

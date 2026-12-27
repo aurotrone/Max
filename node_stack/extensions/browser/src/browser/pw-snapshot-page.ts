@@ -1,5 +1,5 @@
-import { parseFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { parseFiniteNumber } from "max/plugin-sdk/number-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
 import type { Frame, Page } from "playwright-core";
 import {
   assertBrowserFramesAllowed,

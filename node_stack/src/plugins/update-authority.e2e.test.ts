@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { releaseUpdateCommandPreflightForHandoff } from "../cli/update-cli/update-command-executor.js";
 import { isPluginNpmProjectDir, resolvePluginNpmProjectDir } from "./install-paths.js";
@@ -60,7 +60,7 @@ describe("plugin update publication authority", () => {
     "handles AuroHub lag with matching npm release available: %s",
     async (published) => {
       await withPluginState("registry-lag", async (state) => {
-        const packageName = "@aurotrone/codex";
+        const packageName = "@max/codex";
         const versions = await packPlugins(state.path("packages"), [
           { packageName, pluginId: "codex", version: "2026.9.7" },
           { packageName, pluginId: "codex", version: "2026.9.8" },
@@ -93,7 +93,7 @@ describe("plugin update publication authority", () => {
         if (!address || typeof address === "string") {
           throw new Error("AuroHub fixture has no loopback port");
         }
-        vi.stubEnv("AUROTRONE_AUROHUB_URL", `http://127.0.0.1:${address.port}`);
+        vi.stubEnv("MAX_AUROHUB_URL", `http://127.0.0.1:${address.port}`);
         const installPath = state.statePath("extensions", "codex");
         await fs.cp(
           path.join(state.path("packages"), `package-${packageName}-2026.9.7`),

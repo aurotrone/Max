@@ -1,11 +1,11 @@
-import { createScopedDmSecurityResolver } from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createScopedDmSecurityResolver } from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { identityEntryAuthenticationClassifier } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   createConditionalWarningCollector,
   createOpenProviderConfiguredRouteWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/channel-policy";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   resolveSlackAccountAllowFrom,
   resolveSlackAccountDmPolicy,

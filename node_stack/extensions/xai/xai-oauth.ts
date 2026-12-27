@@ -1,31 +1,31 @@
-import { matchesNoProxy, resolveEnvHttpProxyAgentOptions } from "aurotrone/plugin-sdk/fetch-runtime";
+import { matchesNoProxy, resolveEnvHttpProxyAgentOptions } from "max/plugin-sdk/fetch-runtime";
 import {
   positiveSecondsToSafeMilliseconds,
   resolveExpiresAtMsFromDurationSeconds,
   resolveExpiresAtMsFromEpochSeconds,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/number-runtime";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
 import {
   buildOauthProviderAuthResult,
   ProviderAuthFailure,
   toFormUrlEncoded,
   type OAuthCredential,
   type ProviderAuthResult,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   createOAuthRefreshError,
   createOAuthRefreshResponseError,
   readOAuthRefreshErrorReason,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readNonBlankString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { applyXaiOAuthConfig, XAI_DEFAULT_MODEL_REF } from "./onboard.js";
 import { buildLiveXaiOAuthProvider, buildXaiProvider } from "./provider-catalog.js";
 import { xaiUserAgent } from "./src/xai-user-agent.js";
@@ -501,7 +501,7 @@ export async function loginXaiDeviceCode(ctx: ProviderAuthContext): Promise<Prov
       },
       notes: [
         "xAI OAuth uses device-code verification without requiring a localhost callback.",
-        "xAI may label the consent app as Grok Build because Aurotrone uses xAI's shared OAuth client.",
+        "xAI may label the consent app as Grok Build because Max uses xAI's shared OAuth client.",
       ],
     });
   } catch (err) {

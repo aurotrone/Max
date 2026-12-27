@@ -1,29 +1,29 @@
 import { createRequire } from "node:module";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelRuntimeSurface } from "max/plugin-sdk/channel-contract";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig, SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
-  openAurotroneStateDatabase,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+  openMaxStateDatabase,
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { waitForAbortSignal } from "max/plugin-sdk/runtime-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { slackPlugin } from "../channel.js";
 import { assertSlackDetachedTargetAllowed } from "../detached-target-admission.js";
@@ -222,7 +222,7 @@ describe("auth.test boot call", () => {
       user_id: "UUSER",
       user: "human-installer",
       team_id: "T1",
-      team: "Aurotrone",
+      team: "Max",
       is_enterprise_install: false,
     });
     client.conversations.info.mockResolvedValueOnce(generalChannel);
@@ -237,7 +237,7 @@ describe("auth.test boot call", () => {
   });
 
   describe("stalled startup auth", () => {
-    beforeEach(() => void openAurotroneStateDatabase());
+    beforeEach(() => void openMaxStateDatabase());
 
     it("settles and closes a real stalled startup auth request before degraded startup", async (context) => {
       const run = (async () => {
@@ -394,7 +394,7 @@ describe("user identity provider transport", () => {
       ...overrides,
     });
 
-  async function startWithoutBotToken(config: AurotroneConfig) {
+  async function startWithoutBotToken(config: MaxConfig) {
     const controller = new AbortController();
     const run = monitorSlackProvider({
       scheduler: createTestPluginServiceScheduler(),
@@ -562,7 +562,7 @@ describe("connected identity health", () => {
     await configureSlack({
       dmPolicy: "disabled",
       groupPolicy: "open",
-      slashCommand: { enabled: true, name: "aurotrone" },
+      slashCommand: { enabled: true, name: "max" },
       channels: {
         "team:TWORKSPACE:channel:C12345678": { enabled: true, requireMention: true },
       },
@@ -757,11 +757,11 @@ function userEvent(user: string, ts: string, channel: string, channel_type: "im"
   return { event: { type: "message", user, ts, text: "hello", channel, channel_type } };
 }
 
-function slackConfig(slack: SlackAccountConfig): AurotroneConfig {
+function slackConfig(slack: SlackAccountConfig): MaxConfig {
   return { channels: { slack: { enabled: true, ...slack } } };
 }
 
-function approvalConfig(slack: SlackAccountConfig): AurotroneConfig {
+function approvalConfig(slack: SlackAccountConfig): MaxConfig {
   return slackConfig({ botToken: "xoxb-test", appToken: "xapp-test", ...slack });
 }
 
@@ -799,7 +799,7 @@ describe("slack startup user allowlist resolution", () => {
   it.each(["allowBots", "room users"] as const)(
     "delivers an allowed bot's reply by default and stops subsequent turns after %s revocation",
     async (revokedPolicy) => {
-      const initial: AurotroneConfig = slackConfig({
+      const initial: MaxConfig = slackConfig({
         groupPolicy: "open",
         historyLimit: 0,
         streaming: { mode: "off" },
@@ -840,7 +840,7 @@ describe("slack startup user allowlist resolution", () => {
         await receive("BDENIED", "002");
         expect([replyMock.mock.calls, sendMock.mock.calls]).toEqual([[], []]);
 
-        const revoked: AurotroneConfig = slackConfig({
+        const revoked: MaxConfig = slackConfig({
           ...initial.channels?.slack,
           ...(revokedPolicy === "allowBots"
             ? { allowBots: false }
@@ -855,7 +855,7 @@ describe("slack startup user allowlist resolution", () => {
   );
 
   it("rejects a sender revoked while workspace policy resolution is pending", async () => {
-    const initial: AurotroneConfig = slackConfig({
+    const initial: MaxConfig = slackConfig({
       dangerouslyAllowNameMatching: true,
       dmPolicy: "allowlist",
       allowFrom: ["UOLD"],

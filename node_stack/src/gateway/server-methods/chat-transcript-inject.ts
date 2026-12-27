@@ -10,7 +10,7 @@ import { appendAbortedSessionTranscriptPartial } from "../../config/sessions/ses
 import type { SessionLifecycleRevisionExpectation } from "../../config/sessions/session-transcript-turn-lifecycle.types.js";
 import { applyAssistantDeliveryDirectives } from "../../config/sessions/transcript-assistant-delivery.js";
 import { messagesMatchForIdempotentReplay } from "../../config/sessions/transcript-message-equality.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   attachSessionTranscriptRunId,
@@ -21,7 +21,7 @@ import {
   projectAssistantDisplayContent,
   retainAssistantModelContent,
 } from "../../shared/assistant-display-content.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-max-assistant.js";
 import type { ChatAbortOrigin } from "./chat-aborted-partial.js";
 
 type AppendMessageArg = Parameters<SessionManager["appendMessage"]>[0];
@@ -85,7 +85,7 @@ export async function appendInjectedAssistantMessageToTranscript(params: {
   notificationHash?: string;
   literal?: true;
   assertCurrent?: () => void;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   onMessageCommitted?: SessionTranscriptTurnPersistOptions["onMessageCommitted"];
 }): Promise<GatewayInjectedTranscriptAppendResult> {
   if (!params.sessionKey.trim() || !params.sessionId.trim() || !params.storePath) {
@@ -96,7 +96,7 @@ export async function appendInjectedAssistantMessageToTranscript(params: {
   const displayMessage: {
     role: "assistant";
     content: Array<Record<string, unknown>>;
-    aurotroneDelivery?: unknown;
+    maxDelivery?: unknown;
   } = {
     role: "assistant",
     content: resolvedContent.map((block) => Object.assign({}, block)),
@@ -111,7 +111,7 @@ export async function appendInjectedAssistantMessageToTranscript(params: {
   ) {
     return { ok: false, error: "mentioned message text must be plain displayed text" };
   }
-  const aurotroneMeta = {
+  const maxMeta = {
     ...(params.notificationHash ? { notificationHash: params.notificationHash } : {}),
     ...(params.contextFreeCommand === true ? { contextFreeCommand: true } : {}),
     ...(params.humanMentions?.length
@@ -147,15 +147,15 @@ export async function appendInjectedAssistantMessageToTranscript(params: {
         : {}),
     },
     api: "openai-responses",
-    provider: "aurotrone",
+    provider: "max",
     model: "gateway-injected",
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
-    ...(params.ttsSupplement ? { aurotroneTtsSupplement: params.ttsSupplement } : {}),
+    ...(params.ttsSupplement ? { maxTtsSupplement: params.ttsSupplement } : {}),
     ...(params.contextFreeCommand === true ? { excludeFromContext: true } : {}),
-    ...(Object.keys(aurotroneMeta).length ? { __aurotrone: aurotroneMeta } : {}),
+    ...(Object.keys(maxMeta).length ? { __max: maxMeta } : {}),
     ...(params.abortMeta
       ? {
-          aurotroneAbort: {
+          maxAbort: {
             aborted: true,
             origin: params.abortMeta.origin,
             runId: params.abortMeta.runId,
@@ -163,8 +163,8 @@ export async function appendInjectedAssistantMessageToTranscript(params: {
         }
       : {}),
   };
-  if (messageBody.role === "assistant" && displayMessage.aurotroneDelivery) {
-    messageBody.aurotroneDelivery = displayMessage.aurotroneDelivery;
+  if (messageBody.role === "assistant" && displayMessage.maxDelivery) {
+    messageBody.maxDelivery = displayMessage.maxDelivery;
   }
 
   const scope = {

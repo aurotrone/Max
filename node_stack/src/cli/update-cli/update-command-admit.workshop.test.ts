@@ -27,12 +27,12 @@ beforeEach(() => {
   });
   vi.spyOn(console, "error").mockImplementation(() => {});
   home = dirs.make("workshop-admission-");
-  const root = path.join(home, "prefix", "lib", "node_modules", "aurotrone");
+  const root = path.join(home, "prefix", "lib", "node_modules", "max");
   const stateDir = path.join(home, "profile");
   fs.mkdirSync(root, { recursive: true });
   fs.mkdirSync(stateDir);
-  writeFixtureJsonSync(path.join(root, "package.json"), { name: "aurotrone", version: "2026.10.9" });
-  configPath = path.join(stateDir, "aurotrone.json");
+  writeFixtureJsonSync(path.join(root, "package.json"), { name: "max", version: "2026.10.9" });
+  configPath = path.join(stateDir, "max.json");
   contextPath = path.join(home, "context.json");
   const context: UpdateAdmissionContext = {
     protocol: 1,
@@ -43,7 +43,7 @@ beforeEach(() => {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "max@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: true, acceptCapabilities: false, json: true },
     run: { id: "workshop-admission-fixture" },
     supervisor: { version: "2026.10.9", host: "fixture", pid: process.pid },
@@ -56,14 +56,14 @@ beforeEach(() => {
   for (const [key, value] of Object.entries({
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_OAUTH_DIR: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
+    MAX_OAUTH_DIR: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_COMPATIBILITY_HOST_VERSION: undefined,
   })) {
     vi.stubEnv(key, value);
   }

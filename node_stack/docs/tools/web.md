@@ -9,7 +9,7 @@ read_when:
   - You want to understand auto-detection and provider selection
 ---
 
-`web_search` searches the web with your configured provider. Aurotrone also bundles
+`web_search` searches the web with your configured provider. Max also bundles
 `x_search` for X (formerly Twitter) posts and [`web_fetch`](/tools/web-fetch) for fetching a
 specific URL. For JS-heavy sites or logins, use the [Web Browser](/tools/browser).
 
@@ -25,16 +25,16 @@ specific URL. For JS-heavy sites or logins, use the [Web Browser](/tools/browser
     its credentials, and test a search. Or use the CLI:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
     You can instead set the provider's env var (for example `BRAVE_API_KEY`), or
-    say `configure web search` to [Aurotrone](/cli/aurotrone) in `aurotrone setup` or
-    **Settings → Ask Aurotrone**.
+    say `configure web search` to [Max](/cli/max) in `max setup` or
+    **Settings → Ask Max**.
 
   </Step>
   <Step title="Use it">
     ```javascript
-    await web_search({ query: "Aurotrone plugin SDK" });
+    await web_search({ query: "Max plugin SDK" });
     await x_search({ query: "dinner recipes" });
     ```
 
@@ -79,35 +79,35 @@ Each guide covers authentication and options.
 
 ### Provider comparison
 
-<!-- aurotrone-plugin-inventory:web-start -->
+<!-- max-plugin-inventory:web-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve web search, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer web providers` to see providers on this host.
+Run `max infer web providers` to see providers on this host.
 
 | Provider id      | Plugin                                      | Availability                                                     |
 | ---------------- | ------------------------------------------- | ---------------------------------------------------------------- |
 | `brave`          | [brave](/plugins/reference/brave)           | [Install separately](/plugins/reference/brave#distribution)      |
-| `aurorouter`     | [aurorouter](/plugins/reference/aurorouter) | Included in Aurotrone                                             |
+| `aurorouter`     | [aurorouter](/plugins/reference/aurorouter) | Included in Max                                             |
 | `codex`          | [codex](/plugins/reference/codex)           | [Install separately](/plugins/reference/codex#distribution)      |
 | `deepseek`       | [deepseek](/plugins/reference/deepseek)     | [Install separately](/plugins/reference/deepseek#distribution)   |
 | `duckduckgo`     | [duckduckgo](/plugins/reference/duckduckgo) | [Install separately](/plugins/reference/duckduckgo#distribution) |
 | `exa`            | [exa](/plugins/reference/exa)               | [Install separately](/plugins/reference/exa#distribution)        |
 | `firecrawl`      | [firecrawl](/plugins/reference/firecrawl)   | [Install separately](/plugins/reference/firecrawl#distribution)  |
 | `firecrawl-free` | [firecrawl](/plugins/reference/firecrawl)   | [Install separately](/plugins/reference/firecrawl#distribution)  |
-| `gemini`         | [google](/plugins/reference/google)         | Included in Aurotrone                                             |
-| `grok`           | [xai](/plugins/reference/xai)               | Included in Aurotrone                                             |
+| `gemini`         | [google](/plugins/reference/google)         | Included in Max                                             |
+| `grok`           | [xai](/plugins/reference/xai)               | Included in Max                                             |
 | `kimi`           | [moonshot](/plugins/reference/moonshot)     | [Install separately](/plugins/reference/moonshot#distribution)   |
-| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Aurotrone                                             |
-| `ollama`         | [ollama](/plugins/reference/ollama)         | Included in Aurotrone                                             |
+| `minimax`        | [minimax](/plugins/reference/minimax)       | Included in Max                                             |
+| `ollama`         | [ollama](/plugins/reference/ollama)         | Included in Max                                             |
 | `parallel`       | [parallel](/tools/parallel-search)          | [Install separately](/tools/parallel-search)                     |
 | `parallel-free`  | [parallel](/tools/parallel-search)          | [Install separately](/tools/parallel-search)                     |
 | `perplexity`     | [perplexity](/plugins/reference/perplexity) | [Install separately](/plugins/reference/perplexity#distribution) |
 | `searxng`        | [searxng](/plugins/reference/searxng)       | [Install separately](/plugins/reference/searxng#distribution)    |
 | `tavily`         | [tavily](/plugins/reference/tavily)         | [Install separately](/plugins/reference/tavily#distribution)     |
 
-<!-- aurotrone-plugin-inventory:web-end -->
+<!-- max-plugin-inventory:web-end -->
 
 ## Result shape
 
@@ -175,12 +175,12 @@ be an ISO date. Structured results share a 20,000-character budget; truncated ou
 
 If a provider signs in through a model auth profile (for example Grok through xAI OAuth) and the
 sign-in expires, send `/login <id>` from a private chat or Control UI session, or run
-`aurotrone models auth login --provider <id>`.
+`max models auth login --provider <id>`.
 
 ## Auto-detection
 
 Auto-detection runs only when the turn's runtime has no native search and
-`tools.web.search.provider` is unset. Aurotrone uses the first provider in this order whose credential
+`tools.web.search.provider` is unset. Max uses the first provider in this order whose credential
 or endpoint is configured.
 
 | Order | Provider       | Env var                                                                                        | Config key                                                                                                                                   |
@@ -198,11 +198,11 @@ or endpoint is configured.
 | 80    | DeepSeek       | `DEEPSEEK_API_KEY`                                                                             | `plugins.entries.deepseek.config.webSearch.apiKey`, or `models.providers.deepseek.apiKey` when that provider uses `https://api.deepseek.com` |
 | 200   | SearXNG        | `SEARXNG_BASE_URL`                                                                             | `plugins.entries.searxng.config.webSearch.baseUrl`                                                                                           |
 
-If an auto-detected provider fails, Aurotrone tries the next one and, if all fail, reports the first
+If an auto-detected provider fails, Max tries the next one and, if all fail, reports the first
 error. An explicitly selected provider never falls back.
 
 **Parallel Search (Free)**, **DuckDuckGo**, **Ollama Web Search**, and **Codex Hosted Search** never win
-auto-detection; select them with `tools.web.search.provider` or `aurotrone configure --section web`.
+auto-detection; select them with `tools.web.search.provider` or `max configure --section web`.
 
 <Note>
   Provider key fields support SecretRef objects. In auto-detect mode, only the selected provider's
@@ -237,7 +237,7 @@ no managed provider is selected. The two are never offered together. Configure h
 | `userLocation`   | Approximate `country`, `region`, `city`, and `timezone`.                                                                                                                   |
 
 Set `tools.web.search.provider: "codex"` to use Codex Hosted Search from any parent model. This enables the
-`codex` plugin; authenticate first with `aurotrone models auth login --provider openai`. Each call runs
+`codex` plugin; authenticate first with `max models auth login --provider openai`. Each call runs
 a short Codex turn and fails if Codex does not perform a hosted search.
 
 ```json5
@@ -267,8 +267,8 @@ a short Codex turn and fails if Codex does not perform a hosted search.
 
 ## CLI harness search
 
-Aurotrone's Claude Code, Codex CLI, and Gemini CLI adapters keep native search unless
-`tools.web.search.provider` selects a managed provider, which is then offered through Aurotrone's MCP
+Max's Claude Code, Codex CLI, and Gemini CLI adapters keep native search unless
+`tools.web.search.provider` selects a managed provider, which is then offered through Max's MCP
 connection. To keep native search, omit the key; `"auto"` and `"openai"` are not valid provider IDs.
 `tools.web.search.enabled: false` disables search.
 
@@ -313,18 +313,18 @@ For `web_fetch`, enable `tools.web.fetch.ssrfPolicy.allowRfc2544BenchmarkRange` 
 | `tools.web.search.provider`        | auto-detect | Provider id, matched case-insensitively. Must be declared by an installed plugin; typos fail validation. |
 | `tools.web.search.cacheTtlMinutes` | `15`        | Local result cache. `0` bypasses it; a longer TTL does not extend existing entries.                      |
 
-If startup warns that a configured provider's plugin is missing, reinstall it or run `aurotrone doctor --fix`.
+If startup warns that a configured provider's plugin is missing, reinstall it or run `max doctor --fix`.
 
 - Provider settings (API keys, base URLs, modes) live under `plugins.entries.<plugin>.config.webSearch.*`.
 - Gemini can reuse `models.providers.google.apiKey` and `models.providers.google.baseUrl` (see [Gemini search](/tools/gemini-search)).
-- Grok can reuse an xAI OAuth profile from `aurotrone models auth login --provider xai --method oauth`.
+- Grok can reuse an xAI OAuth profile from `max models auth login --provider xai --method oauth`.
 - For Kimi, `plugins.entries.moonshot.config.webSearch.model` is deprecated and ignored. Setup can also ask for the Moonshot region (`https://api.moonshot.ai/v1` or `https://api.moonshot.cn/v1`). See [Kimi search](/tools/kimi-search).
-- `web_fetch` provider selection is separate: set `tools.web.fetch.provider` or let Aurotrone auto-detect a [fetch provider](/tools/web-fetch).
+- `web_fetch` provider selection is separate: set `tools.web.fetch.provider` or let Max auto-detect a [fetch provider](/tools/web-fetch).
 - Sandboxed agents need [permission to use each tool](/gateway/config-tools/tool-policy).
 
 ### Storing API keys
 
-Run `aurotrone configure --section web`, or set the key directly:
+Run `max configure --section web`, or set the key directly:
 
 <Tabs>
   <Tab title="Config file">
@@ -347,7 +347,7 @@ Run `aurotrone configure --section web`, or set the key directly:
   </Tab>
   <Tab title="Environment variable">
     Set the provider env var in the Gateway process environment. For a gateway
-    install, put it in `~/.aurotrone/.env`. See [Env vars](/help/faq#env-vars-and-env-loading).
+    install, put it in `~/.max/.env`. See [Env vars](/help/faq#env-vars-and-env-loading).
 
     ```bash
     export BRAVE_API_KEY="YOUR_KEY"
@@ -425,7 +425,7 @@ xAI API key with a non-xAI model, or `false` to disable it everywhere.
 ```
 
 The base URL is `xSearch.baseUrl`, then `webSearch.baseUrl`, then `https://api.x.ai/v1`. Set
-`plugins.entries.xai.config.xSearch.cacheTtlMinutes` to `0` to bypass the local cache. `aurotrone doctor --fix` migrates legacy
+`plugins.entries.xai.config.xSearch.cacheTtlMinutes` to `0` to bypass the local cache. `max doctor --fix` migrates legacy
 `tools.web.x_search.*` config.
 
 ### x_search parameters

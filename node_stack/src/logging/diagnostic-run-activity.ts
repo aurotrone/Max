@@ -595,7 +595,7 @@ export function resetDiagnosticRunActivityForTest(): void {
 
 function installDiagnosticRunActivityTestApi(): void {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.diagnosticRunActivityTestApi")
+    Symbol.for("max.diagnosticRunActivityTestApi")
   ] = {
     markDiagnosticModelStartedForTest,
     markDiagnosticToolStartedForTest: recordToolStarted,

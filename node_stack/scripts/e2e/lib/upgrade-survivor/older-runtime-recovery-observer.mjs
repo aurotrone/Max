@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readDatabase } from "./observations.mjs";
 
-const specPath = process.env.AUROTRONE_SURVIVOR_OLDER_RUNTIME;
+const specPath = process.env.MAX_SURVIVOR_OLDER_RUNTIME;
 if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   const params = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -14,7 +14,7 @@ if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
   assert.equal(params.runId, spec.runId);
   assert.equal(params.handoffId, spec.handoffId);
   assert.equal(params.action, "update");
-  assert(params.commandArgv.includes(path.join(spec.root, "aurotrone.mjs")));
+  assert(params.commandArgv.includes(path.join(spec.root, "max.mjs")));
   const snapshot = () =>
     readDatabase(params.stateDatabasePath, (db) =>
       db
@@ -51,7 +51,7 @@ if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
     const child = spawn.call(this, command, args, options);
     if (
       !observed &&
-      options?.env?.AUROTRONE_UPDATE_RUN_HANDOFF === "1" &&
+      options?.env?.MAX_UPDATE_RUN_HANDOFF === "1" &&
       options.detached === true &&
       Array.isArray(options.stdio) &&
       options.stdio.length === 5 &&
@@ -59,7 +59,7 @@ if (specPath && path.basename(process.argv[2] ?? "") === "handoff.json") {
       options.stdio[1] === "pipe" &&
       options.stdio[3] === "ipc" &&
       options.stdio[4] === "pipe" &&
-      args.includes(path.join(spec.root, "aurotrone.mjs")) &&
+      args.includes(path.join(spec.root, "max.mjs")) &&
       args.includes("update")
     ) {
       observed = true;

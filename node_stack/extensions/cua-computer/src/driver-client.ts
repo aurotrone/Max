@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeMethodBinder } from "aurotrone/plugin-sdk/lazy-runtime";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeMethodBinder } from "max/plugin-sdk/lazy-runtime";
 import { verifyInstalledCuaDriverArtifacts } from "./driver-artifacts.js";
 
 type DriverClickButton = import("@trycua/cua-driver").ClickButton;
@@ -76,7 +76,7 @@ function asyncOptions(signal?: AbortSignal) {
 class DirectCuaDriverSession {
   private readonly runtime: CuaDriverLike;
   private readonly session: CuaDriverSessionLike;
-  private readonly publicSession = `aurotrone-${randomUUID()}`;
+  private readonly publicSession = `max-${randomUUID()}`;
   private readonly desktopTarget: import("@trycua/cua-driver").ActionTarget;
   private startPromise: Promise<void> | undefined;
   private started = false;

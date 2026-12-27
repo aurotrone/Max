@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { StatementSync } from "node:sqlite";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   observeSqliteReadSql,
@@ -21,8 +21,8 @@ import type { ContextEngine, ContextEngineSessionTarget } from "../../context-en
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
@@ -60,7 +60,7 @@ import {
   finalizeTurn,
 } from "./context-engine-turn.test-support.js";
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-context-outbox-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "max-context-outbox-");
 const runtimeContext = {
   provider: "anthropic",
   modelId: "claude-sonnet-4-6",
@@ -83,9 +83,9 @@ function createPayload(
 }
 
 function createDatabase() {
-  return openAurotroneAgentDatabase({
+  return openMaxAgentDatabase({
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make() },
+    env: { MAX_STATE_DIR: tempDirs.make() },
   });
 }
 
@@ -159,7 +159,7 @@ async function createTranscript(sessionId: string, content = "current") {
     logicalTurnId: `${sessionId}-logical-turn`,
     role: "user" as const,
   } satisfies TranscriptTurnAdmission;
-  const database = openAurotroneAgentDatabase({ agentId: "main", path: admission.storePath });
+  const database = openMaxAgentDatabase({ agentId: "main", path: admission.storePath });
   return { stateDir, target, current, anchor: current.anchor, admission, database };
 }
 
@@ -175,7 +175,7 @@ describe("context-engine turn outbox", () => {
       const appended = await manager.appendMessageWithTranscriptAnchorAsync(message);
       const completed = captureCompletedTurnMessageAnchor(manager, appended.entryId);
       const terminal = completed?.anchor;
-      await manager.appendCustomEntryAsync("aurotrone.cache-ttl", { timestamp: 1 });
+      await manager.appendCustomEntryAsync("max.cache-ttl", { timestamp: 1 });
       expect(manager[sessionManagerReadMessageAnchor](appended.entryId)).toEqual(terminal);
 
       if (change === "rewrite") {
@@ -583,7 +583,7 @@ describe("context-engine turn outbox", () => {
       "agents",
       "main",
       "agent",
-      "incognito-aurotrone-agent.sqlite",
+      "incognito-max-agent.sqlite",
     );
     expect(
       resolveSessionTranscriptDatabasePath({
@@ -614,22 +614,22 @@ describe("context-engine turn outbox", () => {
     const { stateDir, target, admission, database } = await createTranscript("lane-turn");
     const { currentMessage, recorder, lease } = await prepareRuntimeAdmission(target);
 
-    const otherDatabase = openAurotroneAgentDatabase({
+    const otherDatabase = openMaxAgentDatabase({
       agentId: "other",
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
     });
     const otherGate = createEnteredGate();
-    const otherWrite = runAurotroneAgentWriteAdmission(
+    const otherWrite = runMaxAgentWriteAdmission(
       { agentId: otherDatabase.agentId, path: otherDatabase.path },
       otherGate.wait,
     );
     await otherGate.entered;
-    const otherQueuedWrite = runAurotroneAgentWriteAdmission(
+    const otherQueuedWrite = runMaxAgentWriteAdmission(
       { agentId: otherDatabase.agentId, path: otherDatabase.path },
       () => undefined,
     );
     try {
-      await runAurotroneAgentWriteAdmission(
+      await runMaxAgentWriteAdmission(
         { agentId: database.agentId, path: database.path },
         () => {
           recorder.markRuntimePersisted(currentMessage, admission);

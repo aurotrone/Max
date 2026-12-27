@@ -20,7 +20,7 @@ function runAssertions(root: string, args: string[], env: NodeJS.ProcessEnv) {
       NODE_OPTIONS: [process.env.NODE_OPTIONS, "--disable-warning=ExperimentalWarning"]
         .filter(Boolean)
         .join(" "),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
       ...env,
     },
   });
@@ -129,15 +129,15 @@ describe("Codex package audit qualification", () => {
 
 describe("Codex audit package CLI boundary", () => {
   it("enables audit identity only in the opted-in package fixture and queries the public CLI", () => {
-    const root = auditTempDirs.make("aurotrone-codex-audit-");
+    const root = auditTempDirs.make("max-codex-audit-");
     const { file, read, write, json } = fixtureFiles(root);
-    const configPath = file("state/aurotrone.json");
+    const configPath = file("state/max.json");
     const configure = (auditIdentity = "0") =>
       runAssertions(root, ["configure"], {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY: auditIdentity,
+        MAX_CONFIG_PATH: configPath,
+        MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY: auditIdentity,
       });
-    const readConfig = () => JSON.parse(read("state/aurotrone.json"));
+    const readConfig = () => JSON.parse(read("state/max.json"));
     const defaultConfig = configure();
     expect(defaultConfig.status, defaultConfig.stderr).toBe(0);
     expect(readConfig()).not.toHaveProperty("logging.audit.executionIdentity");
@@ -148,7 +148,7 @@ describe("Codex audit package CLI boundary", () => {
       gateway: { mode: "local", bind: "loopback", auth: { mode: "token" } },
     });
     const fixture = codexAuditFixture();
-    const databasePath = path.join(root, "state", "state", "aurotrone.sqlite");
+    const databasePath = path.join(root, "state", "state", "max.sqlite");
     mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     try {
@@ -166,7 +166,7 @@ describe("Codex audit package CLI boundary", () => {
     }
     json("replies.json", Object.fromEntries(fixture.replies));
     const cliPath = write(
-      "aurotrone-fixture.cjs",
+      "max-fixture.cjs",
       `const fs = require("node:fs");
 const path = require("node:path");
 const [command, ...args] = process.argv.slice(2);
@@ -177,7 +177,7 @@ if (!reply) process.exit(3);
 process.stdout.write(JSON.stringify(reply));\n`,
     );
     const result = runAssertions(root, ["assert-audit", "PRIVATE_REPLY_MARKER"], {
-      AUROTRONE_E2E_CLI_BIN: cliPath,
+      MAX_E2E_CLI_BIN: cliPath,
     });
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('codex_audit_identity: {"executionCount":3}');

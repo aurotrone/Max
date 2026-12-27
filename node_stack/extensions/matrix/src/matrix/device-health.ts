@@ -4,10 +4,10 @@ export type MatrixManagedDeviceInfo = {
   current: boolean;
 };
 
-export function listStaleAurotroneMatrixDevices(
+export function listStaleMaxMatrixDevices(
   devices: MatrixManagedDeviceInfo[],
 ): MatrixManagedDeviceInfo[] {
   return devices.filter(
-    (device) => !device.current && device.displayName?.startsWith("Aurotrone ") === true,
+    (device) => !device.current && device.displayName?.startsWith("Max ") === true,
   );
 }

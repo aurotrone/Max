@@ -2,7 +2,7 @@
   "name": "golden-template",
   "version": "1.0.0",
   "type": "module",
-  "aurotrone": {
+  "max": {
     "template": "AURO.md"
   }
 }

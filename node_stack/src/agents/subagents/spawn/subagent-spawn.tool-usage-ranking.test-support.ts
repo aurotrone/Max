@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
 import * as toolUsage from "../../../config/sessions/tool-usage.js";
 import { seedAgentToolUsageRunForTest } from "../../../config/sessions/tool-usage.test-support.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { getReplyOperationSessionReader } from "../../../sessions/session-controller.session-reader.js";
 import {
   buildSystemPromptRouteKey,
@@ -31,7 +31,7 @@ import {
 } from "./subagent-spawn.production-boundary.test-support.js";
 
 type RankingSpawnOptions = NativePluginSpawnTestOptions & {
-  configure: (update: (config: AurotroneConfig) => AurotroneConfig) => Promise<void>;
+  configure: (update: (config: MaxConfig) => MaxConfig) => Promise<void>;
 };
 
 export function registerToolUsageRankingSpawnCase(options: RankingSpawnOptions) {
@@ -93,9 +93,9 @@ export function registerToolUsageRankingSpawnCase(options: RankingSpawnOptions) 
       "parent session",
     );
     const parentAt = 1_700_000_000_000;
-    const allowedId = "aurotrone:core:read";
-    const deniedId = "aurotrone:core:write";
-    const liveId = "aurotrone:core:edit";
+    const allowedId = "max:core:read";
+    const deniedId = "max:core:write";
+    const liveId = "max:core:edit";
     const sessionIds = [parent.sessionId];
     const failures: unknown[] = [];
     let childRunId: string | undefined;

@@ -1,12 +1,12 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../../../config/bundled-channel-config-metadata.generated.js";
 import type { LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
-import type { ConfigValidationIssue } from "../../../config/types.aurotrone.js";
+import type { ConfigValidationIssue } from "../../../config/types.max.js";
 import { parseToolsBySenderTypedKey } from "../../../config/types.tools.js";
 import { visitAgentConfigScopes } from "./legacy-config-record-shared.js";
 
 const migrationMessage =
-  'Untyped toolsBySender keys are retired. Run "aurotrone doctor --fix" to migrate them to id: entries.';
+  'Untyped toolsBySender keys are retired. Run "max doctor --fix" to migrate them to id: entries.';
 
 type SenderPolicyScope = { parent: Record<string, unknown>; path: string };
 type LegacySenderMap = SenderPolicyScope & { policies: Record<string, unknown>; keys: string[] };

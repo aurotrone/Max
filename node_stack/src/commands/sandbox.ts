@@ -92,7 +92,7 @@ export async function sandboxListCommand(
   if (mismatchCount > 0) {
     runtime.log(`\n⚠️  ${mismatchCount} runtime(s) with config mismatch detected.`);
     const command = formatCliCommand(
-      `aurotrone sandbox recreate --all${opts.browser ? " --browser" : ""}`,
+      `max sandbox recreate --all${opts.browser ? " --browser" : ""}`,
     );
     runtime.log(`   Run '${command}' to update all runtimes.`);
   }
@@ -110,7 +110,7 @@ export async function sandboxRecreateCommand(
 ): Promise<void> {
   if (!opts.all && !opts.session && !opts.agent) {
     runtime.error(
-      `Choose the sandbox scope: --all, --session <key>, or --agent <id>. Run ${formatCliCommand(`aurotrone sandbox list${opts.browser ? " --browser" : ""}`)} to inspect active runtimes first.`,
+      `Choose the sandbox scope: --all, --session <key>, or --agent <id>. Run ${formatCliCommand(`max sandbox list${opts.browser ? " --browser" : ""}`)} to inspect active runtimes first.`,
     );
     runtime.exit(1);
     return;
@@ -143,7 +143,7 @@ export async function sandboxRecreateCommand(
 
       if (containers.length === 0) {
         runtime.log(
-          `No sandbox runtimes found matching the criteria. Run ${formatCliCommand(`aurotrone sandbox list${selected.browser ? " --browser" : ""}`)} to inspect active runtimes.`,
+          `No sandbox runtimes found matching the criteria. Run ${formatCliCommand(`max sandbox list${selected.browser ? " --browser" : ""}`)} to inspect active runtimes.`,
         );
         return;
       }
@@ -192,7 +192,7 @@ export async function sandboxRecreateCommand(
       }
       if (failCount > 0) {
         runtime.error(
-          `Run ${formatCliCommand(`aurotrone sandbox list${selected.browser ? " --browser" : ""}`)} to inspect what remains.`,
+          `Run ${formatCliCommand(`max sandbox list${selected.browser ? " --browser" : ""}`)} to inspect what remains.`,
         );
         runtime.exit(1);
       }

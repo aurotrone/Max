@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 
 type DiscussionBindingGeneration = {
   accountId?: string;

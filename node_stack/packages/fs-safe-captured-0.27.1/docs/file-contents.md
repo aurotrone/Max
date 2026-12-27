@@ -7,7 +7,7 @@ and observed EOF on both inputs; a difference can return `false` immediately.
 
 ```ts
 import fs from "node:fs";
-import { sameFileContentsSync } from "@aurotrone/fs-safe/advanced";
+import { sameFileContentsSync } from "@max/fs-safe/advanced";
 
 const source = fs.openSync("/trusted/source.sqlite", "r");
 try {

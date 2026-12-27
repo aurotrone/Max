@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isIncognitoSessionKey } from "../../../../src/shared/incognito-session-key.js";
 import { requestResult, transactionComplete } from "../../lib/chat/control-ui-database.runtime.ts";
 import { listen } from "../../lib/reactive/listener.ts";
@@ -9,7 +9,7 @@ import {
   type SnapshotInvalidation,
 } from "./session-snapshot-invalidation-events.ts";
 
-const CHAT_SNAPSHOT_DB_NAME = "aurotrone-chat-snapshots";
+const CHAT_SNAPSHOT_DB_NAME = "max-chat-snapshots";
 export const CHAT_SNAPSHOT_STORE_NAME = "snapshots";
 export const CHAT_SNAPSHOT_METADATA_STORE_NAME = "snapshotMetadata";
 export const SIDEBAR_SNAPSHOT_STORE_NAME = "sidebarSnapshots";
@@ -61,7 +61,7 @@ function openIndexedDb(factory: IDBFactory): Promise<IDBDatabase> {
       }
       try {
         listen(
-          factory.deleteDatabase("aurotrone-session-roster"),
+          factory.deleteDatabase("max-session-roster"),
           "error",
           (error) => error.preventDefault(),
           { once: true },

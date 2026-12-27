@@ -4,14 +4,14 @@ import { UPDATE_ADMISSION_PROTOCOL } from "./update-run-schema.js";
 
 const authorityEnvKeys = new Set<string>([
   ...SUPERVISOR_HINT_ENV_VARS,
-  "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
-  "AUROTRONE_GATEWAY_SERVICE_PID",
-  "AUROTRONE_COMPATIBILITY_HOST_VERSION",
+  "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META",
+  "MAX_GATEWAY_SERVICE_PID",
+  "MAX_COMPATIBILITY_HOST_VERSION",
 ]);
 
 export function isUpdateAdmissionAuthorityEnvKey(key: string): boolean {
   const normalized = key.toUpperCase();
-  return authorityEnvKeys.has(normalized) || normalized.startsWith("AUROTRONE_UPDATE_");
+  return authorityEnvKeys.has(normalized) || normalized.startsWith("MAX_UPDATE_");
 }
 
 const text = z.string().min(1);

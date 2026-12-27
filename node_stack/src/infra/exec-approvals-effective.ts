@@ -1,9 +1,9 @@
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import {
   listAgentEntries,
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ExecToolConfig } from "../config/types.tools.js";
 import {
   DEFAULT_EXEC_APPROVAL_ASK_FALLBACK,
@@ -42,7 +42,7 @@ function resolveRequestedField<TValue extends string>(params: {
   if (params.globalValue !== undefined) {
     return { value: params.globalValue, source: params.globalSource };
   }
-  return { value: params.fallback, source: `Aurotrone default (${params.fallback})` };
+  return { value: params.fallback, source: `Max default (${params.fallback})` };
 }
 
 type ExecPolicyField = "security" | "ask" | "askFallback";
@@ -116,7 +116,7 @@ function resolveRequestedPolicy(params: {
 }
 
 export function collectExecPolicyScopeSnapshots(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   approvals: ExecApprovalsFile;
   hostPath?: string;
   hostDefaults?: ExecPolicyHostDefaults;
@@ -204,7 +204,7 @@ export function resolveExecPolicyScopeSnapshot(params: {
       return params.hostDefaultSource;
     }
     if (field === "askFallback") {
-      return `Aurotrone default (${DEFAULT_EXEC_APPROVAL_ASK_FALLBACK})`;
+      return `Max default (${DEFAULT_EXEC_APPROVAL_ASK_FALLBACK})`;
     }
     return "inherits requested tool policy";
   };

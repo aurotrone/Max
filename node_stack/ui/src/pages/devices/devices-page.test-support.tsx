@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter, definePage } from "@max/uirouter";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -34,7 +34,7 @@ export const cleanups: Array<() => void> = [];
 
 export function stubLocalDeviceIdentity() {
   localStorage.setItem(
-    "aurotrone-device-identity-v1",
+    "max-device-identity-v1",
     JSON.stringify({
       version: 1,
       deviceId: "00",
@@ -241,7 +241,7 @@ export function button(container: ParentNode, label: string) {
 }
 
 export function dialogButton(label: string) {
-  const modal = document.body.querySelector("aurotrone-modal-dialog");
+  const modal = document.body.querySelector("max-modal-dialog");
   if (!modal) {
     throw new Error("Expected an open dialog");
   }
@@ -271,7 +271,7 @@ export function secretDialogText() {
 }
 
 export async function expectNoModal() {
-  await vi.waitFor(() => expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull());
+  await vi.waitFor(() => expect(document.body.querySelector("max-modal-dialog")).toBeNull());
 }
 
 export function mountPaired(request: Parameters<typeof clientFor>[0]) {
@@ -306,7 +306,7 @@ export function setupDevicesPageFixtures() {
   beforeEach(() => {
     dialogs = createModalDialogTestFixture((modal) => {
       const acknowledge = modal.querySelector<HTMLButtonElement>(
-        "aurotrone-modal-actions button[autofocus]",
+        "max-modal-actions button[autofocus]",
       );
       if (acknowledge) {
         acknowledge.click();

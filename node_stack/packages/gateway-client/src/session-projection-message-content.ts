@@ -1,6 +1,6 @@
-import { GATEWAY_ASSISTANT_ERROR_FALLBACK_TEXT } from "@aurotrone/gateway-protocol/gateway-error-details";
-import { asNullableRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as readNonemptyString } from "@aurotrone/normalization-core/string-coerce";
+import { GATEWAY_ASSISTANT_ERROR_FALLBACK_TEXT } from "@max/gateway-protocol/gateway-error-details";
+import { asNullableRecord as readRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as readNonemptyString } from "@max/normalization-core/string-coerce";
 
 export function readSessionMessageDisplayContent(message: unknown): {
   text: string;
@@ -8,7 +8,7 @@ export function readSessionMessageDisplayContent(message: unknown): {
 } {
   const record = readRecord(message);
   const content = typeof message === "string" ? message : record?.content;
-  const media = readRecord(record?.["__aurotrone"])?.media;
+  const media = readRecord(record?.["__max"])?.media;
   let hasNonText = Array.isArray(media) && media.length > 0;
   const texts: string[] = [];
   for (const block of Array.isArray(content) ? content : [content]) {
@@ -40,7 +40,7 @@ export function projectSessionTerminalReplyMessage(message: unknown): unknown {
     return message;
   }
   const content = record.content.filter(
-    (block) => readRecord(block)?.aurotroneStatusNotice !== true,
+    (block) => readRecord(block)?.maxStatusNotice !== true,
   );
   if (content.length === record.content.length || content.length === 0) {
     return message;

@@ -10,7 +10,7 @@ export function createTuiReconnectRelease(tempDir: string, holdReconnect = false
     return releasePromise;
   };
   return {
-    env: { AUROTRONE_TUI_PTY_RECONNECT_RELEASE_PATH: releasePath },
+    env: { MAX_TUI_PTY_RECONNECT_RELEASE_PATH: releasePath },
     releaseReconnect,
     wrapDispose(run: PtyRun) {
       if (!releasePath) {
@@ -30,15 +30,15 @@ export function createTuiReconnectRelease(tempDir: string, holdReconnect = false
 
 export const TUI_PTY_RECONNECT_FIXTURE = {
   variables: `
-      const disconnectReason = process.env.AUROTRONE_TUI_PTY_DISCONNECT_REASON;
-      const reconnectReleasePath = process.env.AUROTRONE_TUI_PTY_RECONNECT_RELEASE_PATH;
-      const reconnectOutcome = process.env.AUROTRONE_TUI_PTY_RECONNECT_OUTCOME;
-      const peerMessage = { role: "user", content: "Peer message", __aurotrone: { id: "peer", seq: 1 } };
-      const reconnectMembership = process.env.AUROTRONE_TUI_PTY_RECONNECT_MEMBERSHIP;
+      const disconnectReason = process.env.MAX_TUI_PTY_DISCONNECT_REASON;
+      const reconnectReleasePath = process.env.MAX_TUI_PTY_RECONNECT_RELEASE_PATH;
+      const reconnectOutcome = process.env.MAX_TUI_PTY_RECONNECT_OUTCOME;
+      const peerMessage = { role: "user", content: "Peer message", __max: { id: "peer", seq: 1 } };
+      const reconnectMembership = process.env.MAX_TUI_PTY_RECONNECT_MEMBERSHIP;
       const replacementReconnect = ["replacement", "appeared", "gap"].includes(reconnectOutcome);
       let disconnectPending = disconnectReason === undefined
         ? 0
-        : Number(process.env.AUROTRONE_TUI_PTY_DISCONNECT_COUNT ?? 1);
+        : Number(process.env.MAX_TUI_PTY_DISCONNECT_COUNT ?? 1);
       let reconnectHistoryReady = false;
       let reconnectRunId = "run-reconnect-fixture";
       let reconnectSessionKey = "agent:main:main";

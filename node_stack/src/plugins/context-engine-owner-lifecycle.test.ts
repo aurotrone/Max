@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ensureContextEnginesInitialized } from "../context-engine/init.js";
 import { disposeContextEngineSources } from "../context-engine/registry.resources.js";
 import { resetContextEngineRuntimeQuarantineForTests } from "../context-engine/registry.test-support.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -55,7 +55,7 @@ module.exports = { id: ${JSON.stringify(params.id)}, register(api) {
   }
 } };`,
   });
-  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+  writeFixtureJson(plugin.dir, "max.plugin.json", {
     id: params.id,
     kind: params.kind,
     contextEngineIds: params.declaredEngineIds,
@@ -70,7 +70,7 @@ it.each([
 ])("loads mixed-case owner of exact engine $engineId", async ({ engineId, allow }) => {
   useNoBundledPlugins();
   const workspaceDir = makePluginLoaderTempDir();
-  vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+  vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
   const plugin = writeEnginePlugin({
     workspaceDir,
     id: "MiXeD-demo",
@@ -78,14 +78,14 @@ it.each([
     kind: "context-engine",
     declaredEngineIds: [engineId],
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       load: { paths: [plugin.file] },
       allow,
       slots: { memory: "none", contextEngine: engineId },
     },
   };
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     config,
     workspaceDir,
     cache: false,
@@ -119,7 +119,7 @@ it.each([
 it("keeps canonical denial ahead of mixed-case equal-ID selection", async () => {
   useNoBundledPlugins();
   const workspaceDir = makePluginLoaderTempDir();
-  vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+  vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
   const plugin = writeEnginePlugin({
     workspaceDir,
     id: "MiXeD-demo",
@@ -127,7 +127,7 @@ it("keeps canonical denial ahead of mixed-case equal-ID selection", async () => 
     kind: "context-engine",
     declaredEngineIds: ["MiXeD-demo"],
   });
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     config: {
       plugins: {
         load: { paths: [plugin.file] },
@@ -156,7 +156,7 @@ it("rebuilds declared factories when switching engines on the same owner", async
     await import("../context-engine/registry.js");
   useNoBundledPlugins();
   const workspaceDir = makePluginLoaderTempDir();
-  vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+  vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
   const plugins = [
     writeEnginePlugin({ workspaceDir, id: "secondary-capability", engineIds: ["second"] }),
     writeEnginePlugin({
@@ -168,7 +168,7 @@ it("rebuilds declared factories when switching engines on the same owner", async
     }),
     writeEnginePlugin({ workspaceDir, id: "ordinary", engineIds: [] }),
   ];
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       load: { paths: plugins.map((plugin) => plugin.file) },
       entries: {
@@ -179,13 +179,13 @@ it("rebuilds declared factories when switching engines on the same owner", async
       slots: { memory: "none", contextEngine: "first" },
     },
   };
-  const initial = loadAurotronePlugins({
+  const initial = loadMaxPlugins({
     config,
     workspaceDir,
     cache: false,
     runtimeSideEffects: true,
   });
-  let replacement: ReturnType<typeof loadAurotronePlugins> | undefined;
+  let replacement: ReturnType<typeof loadMaxPlugins> | undefined;
   try {
     expect(fs.readFileSync(path.join(workspaceDir, "registrations"), "utf8")).toBe(
       "secondary-capability\nvendor\nordinary\n",
@@ -196,11 +196,11 @@ it("rebuilds declared factories when switching engines on the same owner", async
       engineId: "first",
       owner: "plugin:vendor",
     });
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       ...config,
       plugins: { ...config.plugins, slots: { memory: "none", contextEngine: "second" } },
     };
-    replacement = loadAurotronePlugins({
+    replacement = loadMaxPlugins({
       config: nextConfig,
       workspaceDir,
       cache: false,
@@ -224,7 +224,7 @@ it("rebuilds declared factories when switching engines on the same owner", async
       "vendor-service",
     ]);
 
-    const unchanged = loadAurotronePlugins({
+    const unchanged = loadMaxPlugins({
       config: nextConfig,
       workspaceDir,
       cache: false,
@@ -284,7 +284,7 @@ it.each(["standalone", "logical-turn"] as const)(
       await import("../context-engine/registry.js");
     useNoBundledPlugins();
     const workspaceDir = makePluginLoaderTempDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+    vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
     const plugins = [
       writeEnginePlugin({
         workspaceDir,
@@ -300,14 +300,14 @@ it.each(["standalone", "logical-turn"] as const)(
         declaredEngineIds: ["existing-engine"],
       }),
     ];
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         load: { paths: plugins.map((plugin) => plugin.file) },
         allow: ["unrelated-plugin"],
         slots: { memory: "existing-engine", contextEngine: "existing-engine" },
       },
     };
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       config,
       workspaceDir,
       cache: false,

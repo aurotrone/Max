@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import type { ExecApprovalRequest } from "../../app/exec-approval.ts";
@@ -79,7 +79,7 @@ it("leaves ordinary turn history and the draft intact without delegated-work row
     {
       role: "assistant",
       timestamp: 2,
-      __aurotrone: { id: "launch", runId: "review-run" },
+      __max: { id: "launch", runId: "review-run" },
       content: [
         {
           type: "toolCall",
@@ -94,7 +94,7 @@ it("leaves ordinary turn history and the draft intact without delegated-work row
       toolCallId: "spawn-1",
       toolName: "sessions_spawn",
       timestamp: 3,
-      __aurotrone: { id: "accepted", runId: "review-run" },
+      __max: { id: "accepted", runId: "review-run" },
       content: [
         {
           type: "text",
@@ -182,7 +182,7 @@ it("places inline approval above the composer and enforces its grant projection"
     await vi.dynamicImportSettled();
     const host = await waitForSolid(() =>
       expectDefined(
-        container.querySelector<SolidBridgeElement<object>>("aurotrone-exec-approval-card"),
+        container.querySelector<SolidBridgeElement<object>>("max-exec-approval-card"),
         "inline approval host",
       ),
     );

@@ -12,7 +12,7 @@ import {
 import * as builtInProfiles from "../../agents/model-profiles/built-in.js";
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
 import { makeConfiguredModel } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { OperatorRefusalError } from "../../gateway/operator-refusal.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -95,11 +95,11 @@ afterEach(() => {
 
 const sessionKey = "agent:main:telegram:direct:1";
 type SelectionOptions = Partial<Parameters<typeof createModelSelectionState>[0]>;
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 function selectionConfig(
   defaults: Defaults,
-  providers?: NonNullable<AurotroneConfig["models"]>["providers"],
-): AurotroneConfig {
+  providers?: NonNullable<MaxConfig["models"]>["providers"],
+): MaxConfig {
   return { agents: { defaults }, ...(providers ? { models: { providers } } : {}) };
 }
 
@@ -156,7 +156,7 @@ it.each([undefined, ["synthetic/chat", "synthetic/voice"]])(
 );
 
 function selectSession(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
   model: string,
   entry: SessionEntry,
@@ -188,7 +188,7 @@ describe("catalog and thinking selection", () => {
         wireModelId: initial.id,
         level: "high",
       });
-      const selection = { provider: initial.provider, model: initial.id, agentRuntime: "aurotrone" };
+      const selection = { provider: initial.provider, model: initial.id, agentRuntime: "max" };
       for (let attempt = 0; attempt < 2; attempt++) {
         const result = await state.resolvePreparedThinkingDefault(selection, preparedModelProfile);
         expect(result.level).toBe(marked ? "high" : "medium");
@@ -303,11 +303,11 @@ describe("catalog and thinking selection", () => {
         provider,
         modelId: model,
         wireModelId: model,
-        runtime: "aurotrone",
+        runtime: "max",
         selectedModel: selected,
       });
       const admission = await state.resolvePreparedThinkingDefault(
-        { provider, model, agentRuntime: "aurotrone" },
+        { provider, model, agentRuntime: "max" },
         previous,
       );
       expect(admission.preparedModelProfile?.modelProfile.resolved.context).toMatchObject({
@@ -329,7 +329,7 @@ describe("catalog and thinking selection", () => {
     const sessionEntry = { agentRuntimeOverride: "codex" };
     vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValueOnce([embedded]);
     const prepared = await prepareModelSelectionRuntime({
-      cfg: selectionConfig({ models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } } }),
+      cfg: selectionConfig({ models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } } }),
       agentId: "main",
       provider: "openai",
       model: "gpt-5.4",
@@ -370,9 +370,9 @@ describe("catalog and thinking selection", () => {
         [PREPARED_THINKING_POLICY]: policy,
       };
       vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValue([row]);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
-          defaults: { modelProfile: "aurotrone/zai-glm-5-3", thinkingDefault },
+          defaults: { modelProfile: "max/zai-glm-5-3", thinkingDefault },
           entries: { main: { modelProfile: agentProfile } },
         },
       };
@@ -394,7 +394,7 @@ describe("catalog and thinking selection", () => {
       vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValue([row]);
       const pinned = mode === "pinned";
       const state = await createInitialState(
-        pinned ? { agents: { defaults: { modelProfile: "aurotrone/base" } } } : {},
+        pinned ? { agents: { defaults: { modelProfile: "max/base" } } } : {},
         row.provider,
         row.id,
         {
@@ -413,7 +413,7 @@ describe("catalog and thinking selection", () => {
       const result = await state.resolvePreparedThinkingDefault({
         provider: row.provider,
         model: row.id,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       });
       expect(result.preparedModelProfile).toBeUndefined();
       expect(result.preparedThinkingCatalog).toBeUndefined();
@@ -472,7 +472,7 @@ describe("catalog and thinking selection", () => {
       preparedModelCatalog: preparedCatalog([row]),
     });
     resolve.mockClear();
-    const selection = { provider, model, agentRuntime: "aurotrone" };
+    const selection = { provider, model, agentRuntime: "max" };
     const fixture = {
       provider,
       modelId: model,
@@ -523,7 +523,7 @@ describe("catalog and thinking selection", () => {
       };
 
       const defaults = await state.resolvePreparedThinkingDefault(
-        { provider, model, agentRuntime: "aurotrone" },
+        { provider, model, agentRuntime: "max" },
         probeProfile,
       );
 
@@ -555,11 +555,11 @@ describe("catalog and thinking selection", () => {
       provider,
       modelId: model,
       wireModelId: model,
-      runtime: "aurotrone",
+      runtime: "max",
       selectedModel: allowed,
     });
     const admission = await state.resolvePreparedThinkingDefault(
-      { provider, model, agentRuntime: "aurotrone" },
+      { provider, model, agentRuntime: "max" },
       early,
     );
     expect(admission.preparedModelProfile).toBeDefined();
@@ -611,7 +611,7 @@ describe("catalog and thinking selection", () => {
             task: "chat",
           });
       using select = vi.spyOn(builtInProfiles, "resolveBuiltInModelProfile").mockReturnValue(final);
-      const selection = { provider, model, agentRuntime: "aurotrone" };
+      const selection = { provider, model, agentRuntime: "max" };
       const admitted = await state.resolvePreparedThinkingDefault(selection, early);
       expect(admitted.level).toBe(runtimeLevel ?? "medium");
       expect(admitted.preparedModelProfile?.catalogCanonicalModelId).toBe("runtime-B");

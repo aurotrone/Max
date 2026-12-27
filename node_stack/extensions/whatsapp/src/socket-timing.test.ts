@@ -1,5 +1,5 @@
 import type { AnyMessageContent, WAMessage } from "baileys";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_WHATSAPP_SOCKET_TIMING,
@@ -16,14 +16,14 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("max/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
 afterEach(() => {
   effectGate.prepare = undefined;
 });
 
 describe("resolveWhatsAppSocketTiming", () => {
-  it("uses Aurotrone's explicit WhatsApp Web socket defaults", () => {
+  it("uses Max's explicit WhatsApp Web socket defaults", () => {
     expect(resolveWhatsAppSocketTiming()).toEqual(DEFAULT_WHATSAPP_SOCKET_TIMING);
   });
 

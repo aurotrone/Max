@@ -31,7 +31,7 @@ function assistant(runId: string | undefined, text: string | undefined, metadata
       role: "assistant",
       stopReason: "stop",
       content: [{ type: "text", text }],
-      __aurotrone: { runId },
+      __max: { runId },
       ...metadata,
     },
   };
@@ -549,7 +549,7 @@ describe("maybeWakeRequesterAfterAllChildrenSettled", () => {
     transcriptsFor([child], () => [
       assistant("previous-run", "stale source reply"),
       assistant(child.runId, text, {
-        aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true },
+        maxDeliveryMirror: { kind: "message-tool-source-reply", final: true },
       }),
       assistant(child.runId, "NO_REPLY"),
       assistant("replacement-run", "unrelated source reply"),

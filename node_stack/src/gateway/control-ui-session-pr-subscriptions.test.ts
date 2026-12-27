@@ -598,7 +598,7 @@ describe("control UI session PR subscriptions", () => {
 
   it("propagates rate-limit and failure states per key", async () => {
     vi.useFakeTimers();
-    const repository = { owner: "aurotrone", repo: "aurotrone" };
+    const repository = { owner: "max", repo: "max" };
     load.mockImplementation(async ({ sessionKey }) => {
       if (sessionKey === "limited") {
         return { ...READY, rateLimited: true };

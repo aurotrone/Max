@@ -141,10 +141,10 @@ async function openMenu(page: Page, surface: Surface) {
   }
   const row =
     surface === "sidebar"
-      ? page.locator('aurotrone-app-sidebar [data-session-key="' + sessionKey + '"]')
-      : page.locator("aurotrone-sessions-page .session-row").filter({ hasText: label });
+      ? page.locator('max-app-sidebar [data-session-key="' + sessionKey + '"]')
+      : page.locator("max-sessions-page .session-row").filter({ hasText: label });
   await row.click({ button: "right" });
-  return page.locator("aurotrone-session-menu");
+  return page.locator("max-session-menu");
 }
 
 suite.define(() => {
@@ -182,7 +182,7 @@ suite.define(() => {
           const action = menu.getByText("Move to cloud…", { exact: true });
           await action.waitFor();
           await action.click();
-          const dialog = page.locator("aurotrone-modal-dialog");
+          const dialog = page.locator("max-modal-dialog");
           await dialog.locator('[data-value="device:runner"]').waitFor();
           expect(await dialog.locator(".session-move__description").textContent()).toContain(label);
           expect(await dialog.locator('[data-value="gateway"]').count()).toBe(0);
@@ -310,13 +310,13 @@ suite.define(() => {
         await (await openMenu(page, "sidebar")).getByText("Retry move", { exact: true }).click();
         await expectMove(gateway, retry);
         expect(await gateway.getRequests("environments.list")).toHaveLength(0);
-        expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+        expect(await page.locator("max-modal-dialog").count()).toBe(0);
         await gateway.rejectDeferred("sessions.move", {
           code: "UNAVAILABLE",
           message: "Workspace still cannot be reconciled.",
         });
         await page
-          .locator("aurotrone-toast-host")
+          .locator("max-toast-host")
           .getByText("Workspace still cannot be reconciled.", { exact: false })
           .waitFor();
         await page.reload();

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import type { Frame, Page } from "playwright-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
@@ -24,7 +24,7 @@ import { setInputFilesViaPlaywright } from "./pw-tools-core.interactions.content
 import { executeActViaPlaywright } from "./pw-tools-core.interactions.execution.js";
 import { snapshotRoleViaPlaywright } from "./pw-tools-core.snapshot.js";
 
-const runChromiumProof = process.env.AUROTRONE_BROWSER_DOWNLOAD_E2E === "1";
+const runChromiumProof = process.env.MAX_BROWSER_DOWNLOAD_E2E === "1";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function listen(server: Server): Promise<number> {
@@ -115,7 +115,7 @@ describe.runIf(runChromiumProof)("managed Chromium action and download cancellat
   }
 
   async function createActionPages(html: string[]) {
-    const { context, cdpUrl } = await launchBrowser(tempDirs.make("aurotrone-action-cancel-"));
+    const { context, cdpUrl } = await launchBrowser(tempDirs.make("max-action-cancel-"));
     const pages = [];
     for (const [index, content] of html.entries()) {
       const owner = index === 0 ? context.pages()[0]! : await context.newPage();
@@ -136,7 +136,7 @@ describe.runIf(runChromiumProof)("managed Chromium action and download cancellat
   }
 
   async function preparePolicyDownload(mode: string, allowed: boolean) {
-    const rootDir = tempDirs.make("aurotrone-download-policy-");
+    const rootDir = tempDirs.make("max-download-policy-");
     const payload = Buffer.from("policy download proof\n");
     let downloadRequestCount = 0;
     const downloadServer = createServer((request, response) => {
@@ -241,7 +241,7 @@ describe.runIf(runChromiumProof)("managed Chromium action and download cancellat
   }
 
   it("saves a guarded ref download within a short timeout while browser-level interception never starts", async () => {
-    const rootDir = tempDirs.make("aurotrone-download-hung-start-");
+    const rootDir = tempDirs.make("max-download-hung-start-");
     const payload = Buffer.from("hung start download proof\n");
     const server = createServer((request, response) => {
       if (request.url === "/proof.txt") {
@@ -436,7 +436,7 @@ describe.runIf(runChromiumProof)("managed Chromium action and download cancellat
     async (failure, { signal, onTestFinished }) => {
       const { write, writeSettled } = observeOutputWriteSettlement(outputFiles);
       onTestFinished(() => write.mockRestore());
-      const rootDir = tempDirs.make("aurotrone-download-stream-cancel-");
+      const rootDir = tempDirs.make("max-download-stream-cancel-");
       let closeDownloadResponse: (() => void) | undefined;
       let responseClosed = false;
       const downloadServer = createServer((request, response) => {
@@ -517,7 +517,7 @@ describe.runIf(runChromiumProof)("managed Chromium action and download cancellat
   );
 
   it("does not let a cancelled waiter capture and write a later download", async () => {
-    const rootDir = tempDirs.make("aurotrone-download-cancel-");
+    const rootDir = tempDirs.make("max-download-cancel-");
 
     const abandonedPayload = Buffer.from("abandoned-click-download\n");
     const successorPayload = Buffer.from("successor-download\n");

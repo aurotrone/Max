@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "max/plugin-sdk/codex-mcp-projection";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   CodexAppServerUnsafeSubscriptionError,
@@ -37,7 +37,7 @@ import type { CodexAppServerThreadLifecycleBinding } from "./thread-lifecycle-ty
 import {
   buildDeveloperInstructions,
   prepareCodexThreadPrompt,
-  resolveCodexAurotroneBaseInstructions,
+  resolveCodexMaxBaseInstructions,
 } from "./thread-prompt.js";
 import {
   attestCodexRestrictedToolSurfaceMcpServersDisabled,
@@ -265,7 +265,7 @@ export async function materializePendingSupervisionBranch(
       }),
     };
     const startParams = await buildThreadStartParams(nativeAttempt, nativeStartOptions);
-    const openAuroBaseInstructions = resolveCodexAurotroneBaseInstructions(
+    const openAuroBaseInstructions = resolveCodexMaxBaseInstructions(
       nativeAttempt,
       nativeStartOptions,
     );
@@ -415,7 +415,7 @@ export async function materializePendingSupervisionBranch(
         model: startResponse.model,
         modelProvider: startResponse.modelProvider ?? undefined,
       },
-      preparedAurotroneBaseInstructions: openAuroBaseInstructions,
+      preparedMaxBaseInstructions: openAuroBaseInstructions,
       preparedInstructionSources: startResponse.instructionSources,
       lifecycle: { action: "forked" },
     };

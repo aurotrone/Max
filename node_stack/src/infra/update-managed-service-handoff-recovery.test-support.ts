@@ -5,8 +5,8 @@ import type { Compilable } from "kysely";
 import { vi } from "vitest";
 import * as pidAlive from "../shared/pid-alive.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
-import * as census from "./aurotrone-process-census.js";
-import * as temporaryState from "./tmp-aurotrone-dir.js";
+import * as census from "./max-process-census.js";
+import * as temporaryState from "./tmp-max-dir.js";
 import * as bootReader from "./update-managed-service-handoff-boot.js";
 import * as cleanup from "./update-managed-service-handoff-cleanup.js";
 import {
@@ -28,7 +28,7 @@ const boot =
 export function createManagedHandoffRecoveryFixture(root: string) {
   const control = path.join(root, "handoff-control");
   fs.mkdirSync(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   vi.spyOn(bootReader, "createManagedHandoffBootIdentityReader").mockReturnValue(() => boot);
   const births = new Map<number, number | null>([[process.pid, 10]]);
   vi.spyOn(pidAlive, "getFileLockProcessStartTime").mockImplementation(
@@ -72,7 +72,7 @@ export function createManagedHandoffRecoveryFixture(root: string) {
       ? { matchingPids: holders, unverifiedPids: [] }
       : (runCensus.get(references.runId) ?? processCensus);
   }
-  vi.spyOn(census, "inspectOtherAurotroneProcesses").mockImplementation(inspect);
+  vi.spyOn(census, "inspectOtherMaxProcesses").mockImplementation(inspect);
   const databasePath = path.join(control, "managed-update-handoffs.sqlite");
   const database = createManagedHandoffLeaseDatabase(databasePath);
   const store = createManagedHandoffLeaseStore({ databasePath, serviceManagerEnv: {} });
@@ -141,7 +141,7 @@ export function createManagedHandoffRecoveryFixture(root: string) {
       });
       const keys = { slot: `${root}-slot`, service: `${root}-service` };
       const originalGeneration = generation(root, "original-owner", original);
-      const lineage = `/.aurotrone-update-child-01234567-89ab-cdef-0123-456789abcdef-lineage-${"b".repeat(64)}`;
+      const lineage = `/.max-update-child-01234567-89ab-cdef-0123-456789abcdef-lineage-${"b".repeat(64)}`;
       const child = (parent: string, action: object) => ({
         install_root: parent + lineage,
         owner: "retained-update",
@@ -181,7 +181,7 @@ export function createManagedHandoffRecoveryFixture(root: string) {
       options: { ageMs?: number; timeoutMs?: number; legacy?: string } = {},
     ): ManagedHandoffLease {
       const updatedAt = Date.now() - (options.ageMs ?? 45 * 60_000 + 1_000);
-      const key = options.legacy ? `${root}/.aurotrone-update-child-${options.legacy}` : root;
+      const key = options.legacy ? `${root}/.max-update-child-${options.legacy}` : root;
       const payload = JSON.stringify({
         version: 2,
         executor,

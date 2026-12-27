@@ -4,7 +4,7 @@ description: "OpenAI Audio Transcriptions API via curl; gpt-4o-transcribe, mini,
 homepage: https://platform.openai.com/docs/guides/speech-to-text
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🌐",
         "requires": { "bins": ["curl", "node"], "env": ["OPENAI_API_KEY"] },
@@ -58,7 +58,7 @@ Notes:
 
 ## API key
 
-Set `OPENAI_API_KEY`, or configure it in the active Aurotrone config file (`$AUROTRONE_CONFIG_PATH`, default `~/.aurotrone/aurotrone.json`). Optionally set `OPENAI_BASE_URL`:
+Set `OPENAI_API_KEY`, or configure it in the active Max config file (`$MAX_CONFIG_PATH`, default `~/.max/Max.json`). Optionally set `OPENAI_BASE_URL`:
 
 ```json5
 {

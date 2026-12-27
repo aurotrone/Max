@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import * as subagentControlSession from "../../agents/subagents/registry/subagent-control-session.js";
@@ -6,7 +6,7 @@ import {
   addSubagentRunForTests,
   releaseSubagentRun,
 } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
-import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import {
@@ -36,7 +36,7 @@ import { enqueueFollowupRun, getFollowupQueueDepth } from "./queue.js";
 import { createQueueTestRun } from "./queue.test-helpers.js";
 
 type StopFixture = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedRuntimeMsgContext;
   entry: SessionEntry;
   params: HandleCommandsParams;

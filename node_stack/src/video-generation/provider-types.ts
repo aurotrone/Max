@@ -1,5 +1,5 @@
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   VideoGenerationCatalogModelEntry,
   VideoGenerationProviderCapabilities,
@@ -9,7 +9,7 @@ import type {
 } from "./types.js";
 
 export type VideoGenerationProviderConfiguredContext = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
 };
 
@@ -24,7 +24,7 @@ export type VideoGenerationRequest = {
   provider: string;
   model: string;
   prompt: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
   timeoutMs?: number;

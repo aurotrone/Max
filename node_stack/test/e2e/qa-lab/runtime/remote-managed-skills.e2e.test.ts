@@ -18,7 +18,7 @@ import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
 } from "../../../../src/plugin-sdk/plugin-test-api.js";
-import type { AurotronePluginApi } from "../../../../src/plugins/types.js";
+import type { MaxPluginApi } from "../../../../src/plugins/types.js";
 import { prepareWorkspaceSkills } from "../../../../src/skills/loading/workspace-skill-loader.js";
 import { closeSkillsWatchers } from "../../../../src/skills/runtime/refresh.js";
 import {
@@ -28,9 +28,9 @@ import {
 import { resolveSkillFileHost } from "../../../../src/skills/skill-file-host.js";
 import { writeSkill } from "../../../../src/skills/test-support/e2e-test-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../../../src/state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../../../src/state/max-state-db.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -43,8 +43,8 @@ async function writeResourceSkill(root: string, name: string, host: "Gateway" | 
 }
 afterEach(async () => {
   await closeSkillsWatchers(true);
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
 });
@@ -58,9 +58,9 @@ it.skipIf(process.platform === "win32").each(["empty", "repository"] as const)(
     const stateDir = path.join(root, "gateway-state");
     await fs.mkdir(local, { recursive: true });
     await fs.mkdir(remote, { recursive: true });
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     const worktrees = new ManagedWorktreeService({
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       getConfig: () => ({ worktreeAcceleration: false }),
     });
     const owner = { ownerKind: "session" as const, ownerId: "agent:main:" + kind, name: kind };
@@ -91,12 +91,12 @@ it.skipIf(process.platform === "win32").each(["empty", "repository"] as const)(
       plugins: { enabled: false, entries: { "file-transfer": { config: pluginConfig } } },
     };
     setRuntimeConfigSnapshot(config);
-    const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+    const registerService = vi.fn<MaxPluginApi["registerService"]>();
     const runtime = { agent: { resolveAgentWorkspaceDir: () => local } };
     const api = createTestPluginApi({
       config,
       pluginConfig,
-      runtime: runtime as unknown as AurotronePluginApi["runtime"],
+      runtime: runtime as unknown as MaxPluginApi["runtime"],
       registerService,
     });
     registerNodeWorkspaces(api);

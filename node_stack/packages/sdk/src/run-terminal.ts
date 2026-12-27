@@ -3,10 +3,10 @@ import {
   isDefinitiveRunLifecycle,
   resolveAgentRunLifecycleTerminalFacts,
   resolveAgentRunWaitTerminalFacts,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonEmptyStringPreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
-import type { JsonObject, AurotroneEventType, RunResult, RunTimestamp } from "./types.js";
+} from "@max/normalization-core/agent-run-terminal-outcome";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { readNonEmptyStringPreservingWhitespace } from "@max/normalization-core/string-coerce";
+import type { JsonObject, MaxEventType, RunResult, RunTimestamp } from "./types.js";
 
 const SDK_STATUS_BY_TERMINAL_CLASSIFICATION = {
   success: "completed",
@@ -25,7 +25,7 @@ export function readSdkRunTimestamp(value: unknown): RunTimestamp | undefined {
 export function resolveSdkLifecycleEventType(
   data: JsonObject,
   phase: "end" | "error",
-): AurotroneEventType {
+): MaxEventType {
   if (!isDefinitiveRunLifecycle({ phase, data })) {
     return "raw";
   }

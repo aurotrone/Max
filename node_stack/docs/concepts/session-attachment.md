@@ -8,18 +8,18 @@ read_when:
 title: "Session synchronization and attachment"
 ---
 
-Aurotrone keeps shared session state on the Gateway. The Control UI, mobile
-clients, ACP, `aurotrone tui <target>`, and `aurotrone attach <target>` project
+Max keeps shared session state on the Gateway. The Control UI, mobile
+clients, ACP, `max tui <target>`, and `max attach <target>` project
 that Gateway-owned state instead of keeping independent session copies. This
 lets you open one session in several clients without exporting or copying its
 transcript.
 
-Use `aurotrone tui` when you want to continue the conversation in a terminal.
-Use `aurotrone attach` when you want a coding harness beside the session with a
+Use `max tui` when you want to continue the conversation in a terminal.
+Use `max attach` when you want a coding harness beside the session with a
 temporary, session-scoped MCP grant.
 
-Embedded local mode is separate: `aurotrone tui --local`, `aurotrone chat`, and
-`aurotrone terminal` use the local agent runtime and cannot accept a session
+Embedded local mode is separate: `max tui --local`, `max chat`, and
+`max terminal` use the local agent runtime and cannot accept a session
 target. See the [TUI CLI reference](/cli/tui#notes) for local-mode behavior.
 
 ## One Gateway, many clients
@@ -99,12 +99,12 @@ separately when first pairing with a Gateway origin.
 ### Continue in the terminal
 
 From the Control UI, open the session header menu and choose **Continue in
-terminal…**. The dialog copies a credential-free `aurotrone resume` command with
+terminal…**. The dialog copies a credential-free `max resume` command with
 one opaque, versioned handoff argument. The argument encodes only the exact
 agent-qualified session key and selected Gateway WebSocket URL. The key is
 bounded to 512 user-perceived characters. Its URL-safe alphabet needs no shell
 quoting, so the command is safe to paste in common POSIX shells, PowerShell, and
-`cmd.exe`. Run it in an Aurotrone CLI profile that is already configured for that
+`cmd.exe`. Run it in an Max CLI profile that is already configured for that
 Gateway; the terminal authenticates independently. The Gateway normalizes
 the key before the TUI attaches, and a missing session produces recovery
 guidance instead of creating another session. The session ACL still applies.
@@ -117,22 +117,22 @@ with explicit `--token` or `--password`, or configure a queryless Gateway URL.
 You can also choose or query a recent session directly:
 
 ```bash
-aurotrone resume
-aurotrone resume agent:main:deploy-monitor
+max resume
+max resume agent:main:deploy-monitor
 ```
 
 For Gateway-backed continuation from a URL or short reference, pass the target
-to `aurotrone tui`:
+to `max tui`:
 
 ```bash
-aurotrone tui https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
-aurotrone tui deploy-monitor-6db92d48
+max tui https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
+max tui deploy-monitor-6db92d48
 ```
 
 You can also paste a complete session URL directly at the CLI root:
 
 ```bash
-aurotrone https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
+max https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
 ```
 
 This opens the TUI on the normalized session key returned by the Gateway. It does
@@ -141,11 +141,11 @@ conflicts, supported bare-URL options, and examples.
 
 ### Attach a coding harness
 
-Pass the same URL or reference to `aurotrone attach`:
+Pass the same URL or reference to `max attach`:
 
 ```bash
-aurotrone attach https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
-aurotrone attach deploy-monitor-6db92d48
+max attach https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
+max attach deploy-monitor-6db92d48
 ```
 
 The Gateway resolves the session first, then mints a temporary grant scoped to
@@ -158,9 +158,9 @@ launch options.
 ## Pair once per Gateway origin
 
 A URL or gateway shorthand authoritatively selects one normalized Gateway
-origin. Aurotrone never reuses configured credentials or a stored device token
+origin. Max never reuses configured credentials or a stored device token
 from another origin for that target. The credential-free command copied by
-**Continue in terminal…** has a narrower rule: `aurotrone resume` may reuse the
+**Continue in terminal…** has a narrower rule: `max resume` may reuse the
 current CLI profile only when its explicit WebSocket URL byte-for-byte matches
 that profile's mode: local and public-origin targets are eligible only in local
 mode, while only `gateway.remote.url` is eligible in remote mode. It never
@@ -172,7 +172,7 @@ inherit the local listener's pin; pass `--tls-fingerprint` explicitly if that
 proxy origin needs one. The payload contains no credentials; explicit `--token`,
 `--password`, or `--tls-fingerprint` values supplied beside the handoff still
 take priority. Handoff resolution suppresses ambient
-`AUROTRONE_GATEWAY_TOKEN` and `AUROTRONE_GATEWAY_PASSWORD` fallback while keeping
+`MAX_GATEWAY_TOKEN` and `MAX_GATEWAY_PASSWORD` fallback while keeping
 those explicit values and exact-target configured credentials eligible.
 
 On first contact:
@@ -180,9 +180,9 @@ On first contact:
 1. Run the TUI or attach command with `--token` or `--password` once.
 2. Open **Settings > Devices** in that Gateway's Control UI and approve the
    pending request. On the Gateway host, you can instead preview the newest
-   request with `aurotrone devices approve --latest`, verify it, and run the
-   printed `aurotrone devices approve <requestId>` command.
-3. Retry the original command. Aurotrone stores the issued operator device token
+   request with `max devices approve --latest`, verify it, and run the
+   printed `max devices approve <requestId>` command.
+3. Retry the original command. Max stores the issued operator device token
    in SQLite under that exact normalized Gateway origin.
 4. Later connections to the same origin can use the stored device token. An
    explicit `--token` or `--password` always wins for the entire connection.
@@ -212,12 +212,12 @@ TUI give the same category and recovery guidance.
 | Failure or kind                    | What it means                                                                            | What to do                                                                                                                                                      |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Older Gateway short-link rejection | The Gateway does not accept `shortId` in `sessions.resolve`.                             | Copy the full session key from that Gateway's Control UI, or upgrade the Gateway.                                                                               |
-| Session missing                    | The selected Gateway cannot find that key or short ID.                                   | For the configured Gateway, run `aurotrone sessions list`. For a URL target, choose the session in that Gateway's Control UI.                                    |
+| Session missing                    | The selected Gateway cannot find that key or short ID.                                   | For the configured Gateway, run `max sessions list`. For a URL target, choose the session in that Gateway's Control UI.                                    |
 | Session reference ambiguous        | More than one visible session shares the prefix and the slug did not select one.         | Use one of the longer ID prefixes shown by the CLI, or copy the full key.                                                                                       |
-| `pairing-required`                 | The device is new or an existing device needs a role, scope, or metadata approval.       | Approve the pending request in **Settings > Devices**, or preview it with `aurotrone devices approve --latest` and run the printed exact-ID command, then retry. |
-| `device-identity-required`         | The Gateway requires a signed device identity for this connection.                       | Use a current Aurotrone client, let it create its device identity, and complete pairing.                                                                         |
-| `scope-mismatch`                   | The stored device token is valid but lacks the requested operator scope.                 | Review `aurotrone devices list`, approve the pending scope upgrade, and reconnect.                                                                               |
-| `auth-rejected`                    | An explicit shared credential is wrong, or a paired-device token was revoked or rotated. | Verify explicit Gateway auth. For a stale device token, rotate it with `aurotrone devices rotate --device <deviceId> --role operator` or pair again.             |
+| `pairing-required`                 | The device is new or an existing device needs a role, scope, or metadata approval.       | Approve the pending request in **Settings > Devices**, or preview it with `max devices approve --latest` and run the printed exact-ID command, then retry. |
+| `device-identity-required`         | The Gateway requires a signed device identity for this connection.                       | Use a current Max client, let it create its device identity, and complete pairing.                                                                         |
+| `scope-mismatch`                   | The stored device token is valid but lacks the requested operator scope.                 | Review `max devices list`, approve the pending scope upgrade, and reconnect.                                                                               |
+| `auth-rejected`                    | An explicit shared credential is wrong, or a paired-device token was revoked or rotated. | Verify explicit Gateway auth. For a stale device token, rotate it with `max devices rotate --device <deviceId> --role operator` or pair again.             |
 | `rate-limited`                     | Too many failed authentication attempts caused a temporary lockout.                      | Wait for the lockout to expire, then retry. Do not rotate credentials merely because the Gateway is rate-limited.                                               |
 | `gateway-rejected`                 | The Gateway returned another structured rejection, such as a protocol mismatch.          | Follow the error details. For version skew, update the older client or Gateway before retrying.                                                                 |
 | `unreachable`                      | The selected origin cannot be reached.                                                   | Check the Gateway process and route. For a `*.ts.net` host, connect Tailscale and confirm tailnet reachability; for SSH, confirm the tunnel is running.         |

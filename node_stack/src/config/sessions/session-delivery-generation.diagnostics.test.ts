@@ -2,18 +2,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
 import { flushLogger, getLogger, resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { createLeaseDiagnostics } from "./session-delivery-generation-diagnostics.js";
 import {
@@ -48,11 +48,11 @@ it.aroundEach(async (run) => {
   const logDir = fs.mkdtempSync(path.join(os.tmpdir(), "generation-diagnostics-"));
   setLoggerOverride({ level: "warn", file: path.join(logDir, "lease-diagnostics.log") });
   try {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const handoff = resolveManagedUpdateLeaseDatabasePath();
       const canonical = path.join(fs.realpathSync(path.dirname(handoff)), path.basename(handoff));
-      expect(canonical).not.toBe("/private/tmp/aurotrone/managed-update-handoffs.sqlite");
-      expect(canonical).not.toBe("/tmp/aurotrone/managed-update-handoffs.sqlite");
+      expect(canonical).not.toBe("/private/tmp/max/managed-update-handoffs.sqlite");
+      expect(canonical).not.toBe("/tmp/max/managed-update-handoffs.sqlite");
       expect(canonical.startsWith(fs.realpathSync(process.env.TMPDIR!) + path.sep)).toBe(true);
       try {
         await run();
@@ -80,7 +80,7 @@ function records() {
   return seen;
 }
 async function fixture(cron = false, onRevoked?: (reason: unknown) => void) {
-  const database = openAurotroneAgentDatabase({ agentId: "agent-canary" });
+  const database = openMaxAgentDatabase({ agentId: "agent-canary" });
   const scope = {
     agentId: "agent-canary",
     storePath: database.path,
@@ -197,7 +197,7 @@ it("leaves genuine generation revocation unchanged and unlogged", async () => {
   expect(seen[0]!.branch).toBe("active-closed");
 });
 it("records an untagged prepare failure before cleanup and preserves its cause", async () => {
-  const storePath = path.join(process.env.AUROTRONE_STATE_DIR!, "malformed.sqlite");
+  const storePath = path.join(process.env.MAX_STATE_DIR!, "malformed.sqlite");
   fs.writeFileSync(storePath, "MALFORMED_DATABASE_CANARY");
   const seen = records();
   const callback = vi.fn();
@@ -234,9 +234,9 @@ it("records an untagged prepare failure before cleanup and preserves its cause",
     state: { active: true, invalidated: false, revoked: false },
     flip: { kind: "none", captured: false, notCapturedReason: "no-flip" },
   });
-  await closeAurotroneAgentDatabaseByPathAsync(storePath);
+  await closeMaxAgentDatabaseByPathAsync(storePath);
   expect(callback).not.toHaveBeenCalled();
-  expect(hasAurotroneAgentDatabaseAsyncResources({ path: storePath })).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources({ path: storePath })).toBe(false);
   expect(fs.readFileSync(storePath, "utf8")).toBe("MALFORMED_DATABASE_CANARY");
   expect(JSON.stringify(seen)).not.toContain("MALFORMED_DATABASE_CANARY");
 });
@@ -277,7 +277,7 @@ it.each([false, true])(
           throw new Error("LOGGER_CANARY");
         })
       : undefined;
-    await closeAurotroneAgentDatabaseByPathAsync(database.path, "agent-canary");
+    await closeMaxAgentDatabaseByPathAsync(database.path, "agent-canary");
     const callsAfterClose = callback.mock.calls.length;
     expect(callsAfterClose).toBe(2);
     expect(seen).toHaveLength(0);

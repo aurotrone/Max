@@ -9,7 +9,7 @@ export interface RenderLifecycle {
 export function notifyRenderLifecycleForTest(host: object, phase: "invalidate" | "commit"): void {
   // SAFETY: The E2E probe installs this optional property using the shared hook type.
   const scope = globalThis as typeof globalThis & {
-    aurotroneRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
+    maxRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
   };
-  scope.aurotroneRenderLifecycleTestHook?.(host, phase);
+  scope.maxRenderLifecycleTestHook?.(host, phase);
 }

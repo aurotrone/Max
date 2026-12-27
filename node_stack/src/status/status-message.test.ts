@@ -4,7 +4,7 @@ import { model as catalogModel } from "../agents/model-catalog-fixtures.test-sup
 import type { SessionEntry } from "../config/sessions.js";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../config/sessions/types.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 vi.mock("../version.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../version.js")>();
@@ -45,7 +45,7 @@ const providerConfig = (
   provider: string,
   baseUrl: string,
   models: ModelDefinitionConfig[],
-): AurotroneConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
+): MaxConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
 function statusTable(parts: ReturnType<typeof buildStatusMessageParts>) {
   const table = parts.presentation.blocks.find((block) => block.type === "table");
   if (!table) {
@@ -95,7 +95,7 @@ describe("buildStatusMessageParts presentation", () => {
     expect(parts.text).toContain("(UTC)");
     expect(parts.text).toContain("Reference UTC: 2025-07-03 08:00 UTC");
     expect(parts.text).toContain("Telegram rich messages: on");
-    expect(parts.presentation.title).toMatch(/^🦞 Aurotrone /);
+    expect(parts.presentation.title).toMatch(/^🦞 Max /);
     expect(parts.presentation.title).toContain("(aaaaaaa)");
     const table = statusTable(parts);
     expect(table.headers).toEqual(["Item", "Value"]);
@@ -335,7 +335,7 @@ describe("buildStatusMessage context window", () => {
       sessionEntry: session(11, entry),
     });
   }
-  const lunarConfig = (contextTokens: number): AurotroneConfig => ({
+  const lunarConfig = (contextTokens: number): MaxConfig => ({
     agents: { defaults: { model: "openai/gpt-5.6-luna" } },
     ...providerConfig("openai", "https://api.openai.com/v1", [
       {
@@ -499,14 +499,14 @@ describe("buildStatusMessage context window", () => {
         modelOverrideFallbackOriginModel: "deepseek-v4-pro",
         modelProvider: "ollama-cloud",
         model: "deepseek-v4-pro",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 128_000,
         contextTokensSource: "runtime",
       }),
       {
         runtimeContextTokens: 128_000,
         sessionKey: "agent:main:telegram:direct:auto-fallback",
-        resolvedHarness: "aurotrone",
+        resolvedHarness: "max",
       },
     );
 

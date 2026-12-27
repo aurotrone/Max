@@ -381,7 +381,7 @@ export async function persistCliAssistantTranscript(params: {
             {},
             message,
             narration,
-            fallback && { aurotroneStreamFallback: fallback },
+            fallback && { maxStreamFallback: fallback },
           );
         }
         return message
@@ -396,7 +396,7 @@ export async function persistCliAssistantTranscript(params: {
       message: {
         ...(nativeMetadata || params.contextHandoff
           ? {
-              __aurotrone: {
+              __max: {
                 ...nativeMetadata,
                 ...(params.contextHandoff && { contextHandoff: params.contextHandoff }),
               },
@@ -416,7 +416,7 @@ export async function persistCliAssistantTranscript(params: {
         }),
         ...(!usageOnly && params.yielded && params.stopReason === "stop"
           ? {
-              aurotroneStreamFallback: {
+              maxStreamFallback: {
                 replacementText: params.text,
                 source: "segment",
                 itemId: runParams.runId,
@@ -464,7 +464,7 @@ async function prepareCliBlockFallbackWrite(
   const identity = { ...target };
   const memory = getSessionActorStorageBinding(identity);
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const readScope = { ...identity, env } satisfies SessionTranscriptReadScope;
   const assertOwnedWrite = captureOwnedTranscriptWriteAssertion(identity);
   const fence = getOwnedSessionTranscriptWriterFence({

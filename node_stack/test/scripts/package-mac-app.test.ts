@@ -71,7 +71,7 @@ function runShell(script: string, args: string[] = [], env?: NodeJS.ProcessEnv) 
 describe.skipIf(process.platform === "win32")("cloud-worker app packaging identity", () => {
   const script = readFileSync(scriptPath, "utf8");
   const initialization = script.slice(
-    script.indexOf('CLOUD_WORKER_HOST="${AUROTRONE_MAC_CLOUD_WORKER_HOST:-0}"'),
+    script.indexOf('CLOUD_WORKER_HOST="${MAX_MAC_CLOUD_WORKER_HOST:-0}"'),
     script.indexOf("PKG_VERSION="),
   );
 
@@ -86,25 +86,25 @@ describe.skipIf(process.platform === "win32")("cloud-worker app packaging identi
   it.each([false, true])(
     "keeps the cloud variant %s separate from the ordinary output",
     (cloud) => {
-      const result = resolveVariant({ AUROTRONE_MAC_CLOUD_WORKER_HOST: cloud ? "1" : "0" });
+      const result = resolveVariant({ MAX_MAC_CLOUD_WORKER_HOST: cloud ? "1" : "0" });
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout.trim().split("\n")).toEqual([
-        path.join(process.cwd(), "dist", cloud ? "AurotroneCloudWorker.app" : "Aurotrone.app"),
-        cloud ? "ai.aurotrone.cloud-worker" : "ai.aurotrone.mac.debug",
+        path.join(process.cwd(), "dist", cloud ? "MaxCloudWorker.app" : "Max.app"),
+        cloud ? "ai.max.cloud-worker" : "ai.max.mac.debug",
       ]);
     },
   );
 
   it.each([
-    { BUNDLE_ID: "ai.aurotrone.mac" },
+    { BUNDLE_ID: "ai.max.mac" },
     { ALLOW_ADHOC_SIGNING: "1" },
     { DISABLE_LIBRARY_VALIDATION: "1" },
     { SKIP_TEAM_ID_CHECK: "1" },
-    { AUROTRONE_PACKAGE_APP_ROOT: path.join(process.cwd(), "dist/Aurotrone.app") },
+    { MAX_PACKAGE_APP_ROOT: path.join(process.cwd(), "dist/Max.app") },
   ])(
     "rejects a cloud build that weakens its identity or replaces the ordinary app: %j",
     (override) => {
-      const result = resolveVariant({ AUROTRONE_MAC_CLOUD_WORKER_HOST: "1", ...override });
+      const result = resolveVariant({ MAX_MAC_CLOUD_WORKER_HOST: "1", ...override });
       expect(result.status).toBe(1);
       expect(result.stderr).toContain("ERROR:");
     },
@@ -113,9 +113,9 @@ describe.skipIf(process.platform === "win32")("cloud-worker app packaging identi
   it.runIf(process.platform === "darwin").each([false, true])(
     "stamps cloud capability only in its dedicated bundle: %s",
     (cloud) => {
-      const app = tempDirs.make("aurotrone-cloud-bundle-");
+      const app = tempDirs.make("max-cloud-bundle-");
       writeFiles(app, {
-        "Contents/Info.plist": readFileSync("apps/macos/Sources/Aurotrone/Resources/Info.plist"),
+        "Contents/Info.plist": readFileSync("apps/macos/Sources/Max/Resources/Info.plist"),
       });
       const stamp = script.slice(
         script.indexOf(
@@ -130,17 +130,17 @@ describe.skipIf(process.platform === "win32")("cloud-worker app packaging identi
         [
           path.resolve("scripts/lib/plistbuddy.sh"),
           app,
-          cloud ? "ai.aurotrone.cloud-worker" : "ai.aurotrone.mac.debug",
+          cloud ? "ai.max.cloud-worker" : "ai.max.mac.debug",
           cloud ? "1" : "0",
         ],
       );
       expect(result.status, result.stderr).toBe(0);
       const plist = JSON.parse(result.stdout);
       expect(plist.CFBundleIdentifier).toBe(
-        cloud ? "ai.aurotrone.cloud-worker" : "ai.aurotrone.mac.debug",
+        cloud ? "ai.max.cloud-worker" : "ai.max.mac.debug",
       );
-      expect(plist.CFBundleName).toBe(cloud ? "Aurotrone Cloud Worker" : "Aurotrone");
-      expect(plist.AurotroneCloudWorkerHostVersion).toBe(cloud ? 1 : undefined);
+      expect(plist.CFBundleName).toBe(cloud ? "Max Cloud Worker" : "Max");
+      expect(plist.MaxCloudWorkerHostVersion).toBe(cloud ? 1 : undefined);
       expect(plist.CFBundleURLTypes).toEqual(cloud ? undefined : expect.any(Array));
     },
   );
@@ -154,7 +154,7 @@ describe.skipIf(process.platform === "win32" || availableParallelism() < 2)(
       "joins architecture workers and preserves assembly safety: %s",
       { timeout: 15_000 },
       async (mode, { mac, onTestFinished, signal }) => {
-        const root = mac.createTempDir("aurotrone-swift-parallel-");
+        const root = mac.createTempDir("max-swift-parallel-");
         const stage = path.join(root, "stage");
         const scripts = path.join(root, "scripts/lib");
         mkdirSync(scripts, { recursive: true });
@@ -227,7 +227,7 @@ ROOT_DIR=${JSON.stringify(root)}
 APP_STAGE_DIR=${JSON.stringify(stage)}
 SWIFT_BUILD_RESULTS=""
 SWIFT_BUILD_PID=""
-PRODUCT=Aurotrone
+PRODUCT=Max
 BUILD_CONFIG=release
 PEEKABOO_LOCKED_SOURCE_COMMIT=${commit}
 SKIP_MLX_TTS=0
@@ -313,7 +313,7 @@ touch "$ROOT_DIR/assembled"
           const pid = Number(read(root, `pid-${arch}`));
           expect(() => process.kill(pid, 0)).toThrow();
           expect(
-            existsSync(path.join(root, "apps/macos/.build", `.aurotrone-package-${arch}.lock`)),
+            existsSync(path.join(root, "apps/macos/.build", `.max-package-${arch}.lock`)),
           ).toBe(mode === "cleanup-failure");
         }
       },
@@ -336,11 +336,11 @@ describe("packaged worker freshness", () => {
   it.skipIf(process.platform === "win32")(
     "keeps private app staging out of package contents and removes it after use",
     async () => {
-      const root = tempDirs.make("aurotrone-package-stage-");
+      const root = tempDirs.make("max-package-stage-");
       const dist = path.join(root, "dist");
-      const output = tempDirs.make("aurotrone-package-stage-output-");
-      const previousApp = path.join(dist, "Aurotrone.app/Contents/MacOS/Aurotrone");
-      const arbitraryApp = path.join(dist, "Aurotrone-proof.app/Contents/MacOS/Aurotrone");
+      const output = tempDirs.make("max-package-stage-output-");
+      const previousApp = path.join(dist, "Max.app/Contents/MacOS/Max");
+      const arbitraryApp = path.join(dist, "Max-proof.app/Contents/MacOS/Max");
       const { files, packageManager, version } = JSON.parse(
         readFileSync("package.json", "utf8"),
       ) as {
@@ -349,16 +349,16 @@ describe("packaged worker freshness", () => {
         version: string;
       };
       writeFiles(root, {
-        "dist/Aurotrone.app/Contents/MacOS/Aurotrone": "previous signed app\n",
-        "dist/Aurotrone-proof.app/Contents/MacOS/Aurotrone": "unrelated signed app\n",
+        "dist/Max.app/Contents/MacOS/Max": "previous signed app\n",
+        "dist/Max-proof.app/Contents/MacOS/Max": "unrelated signed app\n",
         "dist/entry.js": "export {};\n",
-        "package.json": JSON.stringify({ name: "aurotrone", version, packageManager, files }),
+        "package.json": JSON.stringify({ name: "max", version, packageManager, files }),
       });
       const allocated = runShell(
         `set -euo pipefail
 ROOT_DIR="$1"
-APP_DESTINATION="$ROOT_DIR/dist/Aurotrone.app"
-APP_BUNDLE_NAME=Aurotrone.app
+APP_DESTINATION="$ROOT_DIR/dist/Max.app"
+APP_BUNDLE_NAME=Max.app
 ${scriptBlock('mkdir -p "$(dirname "$APP_DESTINATION")"', 'echo "🔨 Building $PRODUCT')}
 printf '%s' "$APP_STAGE_DIR"
 `,
@@ -372,7 +372,7 @@ printf '%s' "$APP_STAGE_DIR"
         "arm64/peekaboo-commit": "private stage canary\n",
         "cleanup-complete": "verified\n",
       });
-      writeFiles(stage, { "Aurotrone.app/Contents/MacOS/Aurotrone": "candidate app\n" });
+      writeFiles(stage, { "Max.app/Contents/MacOS/Max": "candidate app\n" });
       try {
         expect(statSync(stage).dev).toBe(statSync(dist).dev);
         expect(statSync(stage).mode & 0o777).toBe(0o700);
@@ -384,7 +384,7 @@ printf '%s' "$APP_STAGE_DIR"
         expect(packed.status, packed.stderr).toBe(0);
         const entries: string[] = [];
         await tar.t({
-          file: path.join(output, `aurotrone-${version}.tgz`),
+          file: path.join(output, `max-${version}.tgz`),
           onentry: (entry) => {
             if (entry.type !== "Directory") {
               entries.push(entry.path);
@@ -422,7 +422,7 @@ ${scriptBlock("cleanup_package_build() {", "thin_macho_for_arch() {")}
       "wrong-identity",
       "legacy-skip",
     ])("admits an existing source generation through the package script: %s", (mode) => {
-    const root = tempDirs.make("aurotrone-package-source-reuse-");
+    const root = tempDirs.make("max-package-source-reuse-");
     const builtAt = "2026-10-18T10:20:30.000Z";
     writeFiles(root, {
       ".gitignore": "dist/\n.artifacts/\n",
@@ -442,7 +442,7 @@ ${scriptBlock("cleanup_package_build() {", "thin_macho_for_arch() {")}
       "scripts/lib/mac-app-bundle.sh": readFileSync("scripts/lib/mac-app-bundle.sh"),
       "scripts/lib/mac-swift-build.sh": "",
       "scripts/lib/swift-toolchain.sh": "require_swift_toolchain() { :; }\n",
-      "scripts/build-mac-swift.mts": `console.log("SWIFT_IDENTITY=" + process.env.AUROTRONE_BUILD_TIMESTAMP); process.exit(86);\n`,
+      "scripts/build-mac-swift.mts": `console.log("SWIFT_IDENTITY=" + process.env.MAX_BUILD_TIMESTAMP); process.exit(86);\n`,
       "scripts/prepare-apple-mermaid.mjs": "",
     });
     for (const script of ["tsx.mjs", "verify-mac-source-build.mts"]) {
@@ -528,7 +528,7 @@ ${scriptBlock("cleanup_package_build() {", "thin_macho_for_arch() {")}
         APP_BUILD: "1",
         ...(mode === "legacy-skip"
           ? { SKIP_TSC: "1", SKIP_PNPM_INSTALL: "1" }
-          : { AUROTRONE_MAC_REUSE_BUILD: "1" }),
+          : { MAX_MAC_REUSE_BUILD: "1" }),
       },
     });
     if (mode === "reuse") {
@@ -555,7 +555,7 @@ ${scriptBlock("cleanup_package_build() {", "thin_macho_for_arch() {")}
 });
 
 function makePlist(): string {
-  const dir = tempDirs.make("aurotrone-plistbuddy-");
+  const dir = tempDirs.make("max-plistbuddy-");
   const plist = path.join(dir, "Info.plist");
   writeFileSync(
     plist,
@@ -572,7 +572,7 @@ function plistDocument(value: string) {
 }
 
 function runHelper(script: string, shell = process.platform === "win32" ? "bash" : "/bin/bash") {
-  const home = tempDirs.make("aurotrone-package-helper-");
+  const home = tempDirs.make("max-package-helper-");
   return spawnSync(shell, ["-c", script], {
     cwd: process.cwd(),
     encoding: "utf8",
@@ -595,7 +595,7 @@ function runPackageEntrypointHarness(
     signingVariant?: string;
   } = {},
 ) {
-  const root = tempDirs.make("aurotrone-package-entrypoint-");
+  const root = tempDirs.make("max-package-entrypoint-");
   const tools = path.join(root, "tools");
   const eventsPath = path.join(root, "events");
   mkdirSync(tools);
@@ -634,7 +634,7 @@ function runPackageEntrypointHarness(
     `printf 'pnpm:%s\\n' "$*" >> "$FIXTURE_EVENTS"
 case "$1" in
   install) exit 0 ;;
-  build) printf 'BUILD_SELECTION=%s\\n' "\${AUROTRONE_RUN_NODE_SKIP_DTS_BUILD-<unset>}"; exit 77 ;;
+  build) printf 'BUILD_SELECTION=%s\\n' "\${MAX_RUN_NODE_SKIP_DTS_BUILD-<unset>}"; exit 77 ;;
   *) exit 79 ;;
 esac`,
   );
@@ -651,7 +651,7 @@ esac`,
       PATH: `${tools}:/usr/bin:/bin`,
       FIXTURE_EVENTS: eventsPath,
       GIT_COMMIT: "a".repeat(40),
-      AUROTRONE_BUILD_TIMESTAMP: "2026-08-13T00:00:00.000Z",
+      MAX_BUILD_TIMESTAMP: "2026-08-13T00:00:00.000Z",
       APP_BUILD: "1",
       BUILD_ARCHS: "arm64",
       SKIP_PNPM_INSTALL: options.install ? "0" : "1",
@@ -659,7 +659,7 @@ esac`,
       ...(options.buildConfig === undefined ? {} : { BUILD_CONFIG: options.buildConfig }),
       ...(options.signingVariant === undefined
         ? {}
-        : { AUROTRONE_MAC_SIGNING_VARIANT: options.signingVariant }),
+        : { MAX_MAC_SIGNING_VARIANT: options.signingVariant }),
     },
   });
   return {
@@ -702,7 +702,7 @@ function runSwiftToolchainHarness(options: {
   selectedDeveloperDir: "command-line-tools" | "xcode";
   xcodebuildFailure?: string;
 }) {
-  const root = tempDirs.make("aurotrone-package-swift-root-");
+  const root = tempDirs.make("max-package-swift-root-");
   const toolsDir = path.join(root, "tools");
   const commandLineToolsDir = path.join(root, "Library", "Developer", "CommandLineTools");
   const xcodeDeveloperDir = path.join(root, "Applications", "Xcode.app", "Contents", "Developer");
@@ -751,36 +751,36 @@ exec "$xcodebuild" "\${@:2}"
 }
 
 function runPeekabooSourceCommitHarness(packageResolved: string, expectedRevision?: string) {
-  const root = tempDirs.make("aurotrone-package-peekaboo-source-");
+  const root = tempDirs.make("max-package-peekaboo-source-");
   writeFiles(root, { "apps/macos/Package.resolved": packageResolved });
 
   return runBlock(
     "resolve_peekaboo_source_commit() {",
     "sparkle_canonical_build_from_version()",
-    `${shellVars({ ROOT_DIR: root })}\n${expectedRevision ? shellVars({ AUROTRONE_EXPECTED_PEEKABOO_SOURCE_COMMIT: expectedRevision }) : "unset AUROTRONE_EXPECTED_PEEKABOO_SOURCE_COMMIT"}`,
+    `${shellVars({ ROOT_DIR: root })}\n${expectedRevision ? shellVars({ MAX_EXPECTED_PEEKABOO_SOURCE_COMMIT: expectedRevision }) : "unset MAX_EXPECTED_PEEKABOO_SOURCE_COMMIT"}`,
     "resolve_peekaboo_source_commit",
   );
 }
 
 function runSourceProvenanceStampHarness(corruptKey?: string) {
-  const root = tempDirs.make("aurotrone-package-provenance-");
+  const root = tempDirs.make("max-package-provenance-");
   const openAuroCommit = "a".repeat(40);
   const peekabooCommit = "b".repeat(40);
   const corruptCommit = "c".repeat(40);
   const result = runHelper(`
     set -euo pipefail
-    stamped_aurotrone=
+    stamped_max=
     stamped_peekaboo=
     plist_set_string_required() {
       case "$2" in
-        AurotroneGitCommit) stamped_aurotrone="$3" ;;
+        MaxGitCommit) stamped_max="$3" ;;
         PeekabooSourceCommit) stamped_peekaboo="$3" ;;
       esac
     }
     plist_print_required() {
       local value
       case "$2" in
-        AurotroneGitCommit) value="$stamped_aurotrone" ;;
+        MaxGitCommit) value="$stamped_max" ;;
         PeekabooSourceCommit) value="$stamped_peekaboo" ;;
         *) return 1 ;;
       esac
@@ -790,15 +790,15 @@ function runSourceProvenanceStampHarness(corruptKey?: string) {
       printf '%s' "$value"
     }
     ROOT_DIR=${JSON.stringify(root)}
-    APP_ROOT="$ROOT_DIR/Aurotrone.app"
+    APP_ROOT="$ROOT_DIR/Max.app"
     node() { echo fixture-build-id; }
     plist_set_or_add_string() { :; }
     BUILD_TS=2026-08-13T00:00:00.000Z
     BUILD_GIT_COMMIT=${JSON.stringify(openAuroCommit)}
     PEEKABOO_SOURCE_COMMIT=${JSON.stringify(peekabooCommit)}
     BUILD_CONFIG=release
-    ${scriptBlock('plist_set_string_required "$APP_ROOT/Contents/Info.plist" AurotroneBuildTimestamp', 'plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" SUFeedURL')}
-    printf '%s\n%s\n' "$stamped_aurotrone" "$stamped_peekaboo"
+    ${scriptBlock('plist_set_string_required "$APP_ROOT/Contents/Info.plist" MaxBuildTimestamp', 'plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" SUFeedURL')}
+    printf '%s\n%s\n' "$stamped_max" "$stamped_peekaboo"
   `);
 
   return { result, openAuroCommit, peekabooCommit };
@@ -898,7 +898,7 @@ function runRealCompiledPeekabooHarness(
     | "replacement-ref",
   expectedOverride?: string,
 ) {
-  const root = tempDirs.make(`aurotrone-compiled-peekaboo-real-${mutation}-`);
+  const root = tempDirs.make(`max-compiled-peekaboo-real-${mutation}-`);
   const buildPath = path.join(root, "build");
   const checkout = path.join(buildPath, "checkouts", "Peekaboo");
   const sourcePath = path.join(checkout, "Core", "Sources", "Fixture.swift");
@@ -974,9 +974,9 @@ function runRealCompiledPeekabooHarness(
 
 const swiftPMResourceBundles = [
   "GRDB_GRDB.bundle",
-  "Aurotrone_Aurotrone.bundle",
-  "AurotroneKit_AurotroneKit.bundle",
-  "AurotroneKit_AurotroneChatUI.bundle",
+  "Max_Max.bundle",
+  "MaxKit_MaxKit.bundle",
+  "MaxKit_MaxChatUI.bundle",
   "KeyboardShortcuts_KeyboardShortcuts.bundle",
   "SwiftMath_SwiftMath.bundle",
 ] as const;
@@ -992,10 +992,10 @@ const mlxTTSResourceFiles = [
 ] as const;
 
 function runSwiftPMResourceBundleHarness(options: { missingBundle?: string } = {}) {
-  const root = tempDirs.make("aurotrone-package-resources-root-");
+  const root = tempDirs.make("max-package-resources-root-");
   const buildRoot = path.join(root, "build");
   const helperBuildRoot = path.join(root, "helper build");
-  const appRoot = path.join(root, "Aurotrone.app");
+  const appRoot = path.join(root, "Max.app");
   const buildProducts = path.join(buildRoot, "arm64", "debug");
   const helperBuildProducts = path.join(helperBuildRoot, "arm64", "out", "Products", "Debug");
 
@@ -1031,8 +1031,8 @@ function runSwiftPMResourceBundleHarness(options: { missingBundle?: string } = {
 }
 
 function runSwiftPMResourcePatchHarness(failRestore = false) {
-  const root = tempDirs.make("aurotrone-package-resource-patch-");
-  const workRoot = tempDirs.make("aurotrone-resource-backups-");
+  const root = tempDirs.make("max-package-resource-patch-");
+  const workRoot = tempDirs.make("max-resource-backups-");
   const backupRoot = path.join(workRoot, "resource-backups");
   const buildPath = path.join(root, "build");
   const checkoutRoot = path.join(buildPath, "checkouts");
@@ -1106,11 +1106,11 @@ let second = Bundle.module.url(forResource: "mathFonts", withExtension: "bundle"
 }
 
 function runStopPackagedAppHarness(exitsAfterSignal: boolean) {
-  const root = tempDirs.make("aurotrone-package-stop-root-");
-  const toolsDir = tempDirs.make("aurotrone-package-stop-tools-");
+  const root = tempDirs.make("max-package-stop-root-");
+  const toolsDir = tempDirs.make("max-package-stop-tools-");
 
-  const appRoot = path.join(root, "dist", "Aurotrone.app");
-  const appBinary = path.join(appRoot, "Contents", "MacOS", "Aurotrone");
+  const appRoot = path.join(root, "dist", "Max.app");
+  const appBinary = path.join(appRoot, "Contents", "MacOS", "Max");
   const lsofPath = path.join(toolsDir, "lsof");
   const pgrepPath = path.join(toolsDir, "pgrep");
   const sleepPath = path.join(toolsDir, "sleep");
@@ -1123,7 +1123,7 @@ function runStopPackagedAppHarness(exitsAfterSignal: boolean) {
   const result = runHelper(`
     set -euo pipefail
     APP_DESTINATION=${JSON.stringify(appRoot)}
-    PRODUCT=Aurotrone
+    PRODUCT=Max
     PATH=${JSON.stringify(`${toolsDir}:/usr/bin:/bin`)}
     app_alive=1
     kill() {
@@ -1147,10 +1147,10 @@ function runStopPackagedAppHarness(exitsAfterSignal: boolean) {
 }
 
 function runSwiftCompatibilityHarness() {
-  const root = tempDirs.make("aurotrone-package-swift-root-");
-  const toolsDir = tempDirs.make("aurotrone-package-swift-tools-");
+  const root = tempDirs.make("max-package-swift-root-");
+  const toolsDir = tempDirs.make("max-package-swift-tools-");
   const developerDir = path.join(root, "Xcode.app", "Contents", "Developer");
-  const appRoot = path.join(root, "Aurotrone.app");
+  const appRoot = path.join(root, "Max.app");
   const xcodeSelectPath = path.join(toolsDir, "xcode-select");
 
   writeExecutable(xcodeSelectPath, `#!/bin/bash\nprintf '%s\\n' ${JSON.stringify(developerDir)}`);
@@ -1163,8 +1163,8 @@ function runSwiftCompatibilityHarness() {
 }
 
 function runSwiftPackageResolutionHarness() {
-  const root = tempDirs.make("aurotrone-swift-resolve-root-");
-  const toolsDir = tempDirs.make("aurotrone-swift-resolve-tools-");
+  const root = tempDirs.make("max-swift-resolve-root-");
+  const toolsDir = tempDirs.make("max-swift-resolve-tools-");
 
   const resolvedFile = path.join(root, "apps", "macos", "Package.resolved");
   const swiftPath = path.join(toolsDir, "swift");
@@ -1203,7 +1203,7 @@ describe("package-mac-app plist stamping", () => {
 
   it.each([
     { key: undefined, diagnostic: "" },
-    { key: "AurotroneGitCommit", diagnostic: "Release app Aurotrone source mismatch" },
+    { key: "MaxGitCommit", diagnostic: "Release app Max source mismatch" },
     { key: "PeekabooSourceCommit", diagnostic: "Release app Peekaboo source mismatch" },
   ])("validates independent source stamps (corrupt key: $key)", ({ key, diagnostic }) => {
     const { result, openAuroCommit, peekabooCommit } = runSourceProvenanceStampHarness(key);
@@ -1272,7 +1272,7 @@ describe("package-mac-app plist stamping", () => {
   it.each(["primary", "secondary"])(
     "merges framework architectures when %s file output exceeds the pipe buffer",
     (verboseFramework) => {
-      const root = tempDirs.make("aurotrone-package-framework-pipe-");
+      const root = tempDirs.make("max-package-framework-pipe-");
       const primary = path.join(root, "primary.framework");
       const secondary = path.join(root, "secondary.framework");
       const destination = path.join(root, "destination.framework");
@@ -1327,11 +1327,11 @@ describe("package-mac-app plist stamping", () => {
     "merges framework Mach-O binaries with arm64e slices and glob metacharacters in the checkout path",
     () => {
       const secondaryArchitecture = "arm64e";
-      const root = tempDirs.make("aurotrone-package-framework-[fixture]-");
+      const root = tempDirs.make("max-package-framework-[fixture]-");
       const primary = path.join(root, "Primary.framework");
       const secondary = path.join(root, "Secondary.framework");
       const destination = path.join(root, "Destination.framework");
-      const relativeBinary = path.join("Versions", "A", "AurotroneFixture");
+      const relativeBinary = path.join("Versions", "A", "MaxFixture");
 
       for (const framework of [primary, secondary, destination]) {
         mkdirSync(path.dirname(path.join(framework, relativeBinary)), { recursive: true });
@@ -1383,11 +1383,11 @@ describe("package-mac-app plist stamping", () => {
   it.each([true, false])(
     "embeds the resolved Sparkle artifact or fails before signing (present=%s)",
     (present) => {
-      const root = tempDirs.make("aurotrone-package-sparkle-artifact-");
+      const root = tempDirs.make("max-package-sparkle-artifact-");
       const artifact =
         "arm64/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework";
       writeFiles(root, {
-        "build/arm64/out/Products/Release/Aurotrone": "app",
+        "build/arm64/out/Products/Release/Max": "app",
         ...(present ? { [`build/${artifact}/Sparkle`]: "locked framework" } : {}),
       });
       symlinkSync("out/Products/Release", path.join(root, "build/arm64/release"));
@@ -1427,13 +1427,13 @@ describe("package-mac-app plist stamping", () => {
     { arch: "arm64", input: "missing-compat-slice" },
     { arch: "arm64", input: "absent-framework" },
   ])("assembles $arch embedded frameworks from $input inputs", ({ arch, input }) => {
-    const root = tempDirs.make("aurotrone-package-embedded-[fixture]-");
+    const root = tempDirs.make("max-package-embedded-[fixture]-");
     const buildRoot = path.join(root, "build");
     const primaryArch = arch === "x86_64" ? "x86_64" : "arm64";
     const artifact =
       "artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework";
     const framework = path.join(buildRoot, primaryArch, artifact);
-    const app = path.join(root, "Aurotrone.app");
+    const app = path.join(root, "Max.app");
     const destination = path.join(app, "Contents", "Frameworks");
     const compatRelative =
       "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-6.2/macosx/libswiftCompatibilitySpan.dylib";
@@ -1558,7 +1558,7 @@ describe("package-mac-app plist stamping", () => {
       mkdir "$MLX_TTS_HELPER_ROOT"
       echo locked > "$HOME/mlx-lock"
       cp "$HOME/mlx-lock" "$MLX_TTS_HELPER_ROOT/Package.resolved"
-      arch=x86_64 SKIP_MLX_TTS=0 BUILD_CONFIG=release SWIFT_BUILD_JOBS=2 MLX_TTS_HELPER_PRODUCT=aurotrone-mlx-tts
+      arch=x86_64 SKIP_MLX_TTS=0 BUILD_CONFIG=release SWIFT_BUILD_JOBS=2 MLX_TTS_HELPER_PRODUCT=max-mlx-tts
       sleep() { :; }
       swift() {
         if [[ "$1" == build && -f "$HOME/calls" ]]; then echo built; return 0; fi
@@ -1583,11 +1583,11 @@ describe("package-mac-app plist stamping", () => {
 
   it("builds and locates the MLX helper with SwiftBuild without a legacy output alias", () => {
     const arch = "arm64";
-    const tempRoot = tempDirs.make("aurotrone-package-mlx-metal-");
+    const tempRoot = tempDirs.make("max-package-mlx-metal-");
     const invocationPath = path.join(tempRoot, "swift-args");
     const helperBuildRoot = path.join(tempRoot, "build");
     const helperBuildProducts = path.join(helperBuildRoot, arch, "out", "Products", "Release");
-    writeFiles(helperBuildProducts, { "aurotrone-mlx-tts": arch });
+    writeFiles(helperBuildProducts, { "max-mlx-tts": arch });
 
     const result = runHelper(`
       set -euo pipefail
@@ -1603,7 +1603,7 @@ describe("package-mac-app plist stamping", () => {
       }
       MLX_TTS_HELPER_ROOT=${JSON.stringify(path.join(tempRoot, "helper"))}
       MLX_TTS_HELPER_BUILD_ROOT=${JSON.stringify(helperBuildRoot)}
-      MLX_TTS_HELPER_PRODUCT=aurotrone-mlx-tts
+      MLX_TTS_HELPER_PRODUCT=max-mlx-tts
       BUILD_CONFIG=release
       SWIFT_BUILD_JOBS=2
       SWIFT_BUILD_RESULTS=${JSON.stringify(tempRoot)}
@@ -1626,7 +1626,7 @@ describe("package-mac-app plist stamping", () => {
       "-c",
       "release",
       "--product",
-      "aurotrone-mlx-tts",
+      "max-mlx-tts",
       "--build-path",
       path.join(helperBuildRoot, arch),
       "--arch",
@@ -1641,18 +1641,18 @@ describe("package-mac-app plist stamping", () => {
     expect(invocations).toEqual([buildArgs, [...buildArgs, "--show-bin-path"]]);
   });
 
-  it("refuses AUROTRONE_SKIP_MLX_TTS for release builds but allows it for dev builds", () => {
-    const guard = scriptBlock('SKIP_MLX_TTS="${AUROTRONE_SKIP_MLX_TTS:-0}"', "BUILD_TS=");
+  it("refuses MAX_SKIP_MLX_TTS for release builds but allows it for dev builds", () => {
+    const guard = scriptBlock('SKIP_MLX_TTS="${MAX_SKIP_MLX_TTS:-0}"', "BUILD_TS=");
 
     const released = runHelper(
-      `set -euo pipefail\nexport AUROTRONE_SKIP_MLX_TTS=1\nBUILD_CONFIG=release\n${guard}\necho reached-build`,
+      `set -euo pipefail\nexport MAX_SKIP_MLX_TTS=1\nBUILD_CONFIG=release\n${guard}\necho reached-build`,
     );
     expect(released.status).toBe(1);
     expect(released.stderr).toContain("not allowed for release builds");
     expect(released.stdout).not.toContain("reached-build");
 
     const dev = runHelper(
-      `set -euo pipefail\nexport AUROTRONE_SKIP_MLX_TTS=1\nBUILD_CONFIG=debug\n${guard}\necho reached-build`,
+      `set -euo pipefail\nexport MAX_SKIP_MLX_TTS=1\nBUILD_CONFIG=debug\n${guard}\necho reached-build`,
     );
     expect(dev.status, dev.stderr).toBe(0);
     expect(dev.stdout).toContain("reached-build");
@@ -1660,9 +1660,9 @@ describe("package-mac-app plist stamping", () => {
 
   it("prefers repo Corepack pnpm over a global pnpm shim", () => {
     const helperBlock = readFileSync("scripts/lib/mac-pnpm.sh", "utf8");
-    const tempRoot = tempDirs.make("aurotrone-package-pnpm-root-");
-    const outerRoot = tempDirs.make("aurotrone-package-pnpm-outer-");
-    const toolsDir = tempDirs.make("aurotrone-package-pnpm-tools-");
+    const tempRoot = tempDirs.make("max-package-pnpm-root-");
+    const outerRoot = tempDirs.make("max-package-pnpm-outer-");
+    const toolsDir = tempDirs.make("max-package-pnpm-tools-");
     const logPath = path.join(tempRoot, "pnpm.log");
     symlinkSync("/bin/bash", path.join(toolsDir, "bash"));
     symlinkSync("/usr/bin/grep", path.join(toolsDir, "grep"));
@@ -1677,7 +1677,7 @@ describe("package-mac-app plist stamping", () => {
       path.join(toolsDir, "pnpm"),
       `#!/bin/bash
 set -euo pipefail
-printf "global|%s|%s\\n" "$PWD" "$*" >> "$AUROTRONE_TEST_LOG"
+printf "global|%s|%s\\n" "$PWD" "$*" >> "$MAX_TEST_LOG"
 if [[ "\${1:-}" == "--version" ]]; then echo "11.8.0"; fi
 `,
     );
@@ -1685,7 +1685,7 @@ if [[ "\${1:-}" == "--version" ]]; then echo "11.8.0"; fi
       path.join(toolsDir, "corepack"),
       `#!/bin/bash
 set -euo pipefail
-printf "corepack|%s|%s\\n" "$PWD" "$*" >> "$AUROTRONE_TEST_LOG"
+printf "corepack|%s|%s\\n" "$PWD" "$*" >> "$MAX_TEST_LOG"
 if [[ "\${1:-}" == "pnpm" && "\${2:-}" == "--version" ]]; then
   if grep -q "pnpm@11.2.2" package.json 2>/dev/null; then echo "11.2.2"; else echo "11.8.0"; fi
 fi
@@ -1695,12 +1695,12 @@ fi
     const result = runHelper(`
       set -euo pipefail
       ROOT_DIR=${JSON.stringify(tempRoot)}
-      AUROTRONE_TEST_LOG=${JSON.stringify(logPath)}
-      export AUROTRONE_TEST_LOG
+      MAX_TEST_LOG=${JSON.stringify(logPath)}
+      export MAX_TEST_LOG
       PATH=${JSON.stringify(toolsDir)}
       cd ${JSON.stringify(outerRoot)}
       ${helperBlock}
-      [[ ! -e "$AUROTRONE_TEST_LOG" ]]
+      [[ ! -e "$MAX_TEST_LOG" ]]
       run_pnpm --version
       run_pnpm install "argument with spaces" "" "*[literal]"
       [[ "$PWD" == ${JSON.stringify(outerRoot)} ]]
@@ -1747,7 +1747,7 @@ fi
     if (options.xcodebuildFailure) {
       const diagnosticIndex = result.stderr.indexOf(options.xcodebuildFailure);
       const guidanceIndex = result.stderr.indexOf(
-        "ERROR: Aurotrone macOS app packaging requires a full Xcode developer directory",
+        "ERROR: Max macOS app packaging requires a full Xcode developer directory",
       );
       expect(diagnosticIndex).toBeGreaterThanOrEqual(0);
       expect(guidanceIndex).toBeGreaterThan(diagnosticIndex);
@@ -1759,15 +1759,15 @@ fi
       "sparkle_canonical_build_from_version()",
       'source "$ROOT_DIR/scripts/lib/mac-swift-build.sh"',
     );
-    const tempRoot = tempDirs.make("aurotrone-package-sparkle-root-");
-    const toolsDir = tempDirs.make("aurotrone-package-sparkle-tools-");
+    const tempRoot = tempDirs.make("max-package-sparkle-root-");
+    const toolsDir = tempDirs.make("max-package-sparkle-tools-");
 
     const nodePath = path.join(toolsDir, "node");
     writeExecutable(
       nodePath,
       `#!/bin/bash
 set -euo pipefail
-if [[ "$PWD" != "$AUROTRONE_ROOT" ]]; then
+if [[ "$PWD" != "$MAX_ROOT" ]]; then
   echo "node ran outside repo root: $PWD" >&2
   exit 1
 fi
@@ -1778,9 +1778,9 @@ echo 2026060290
     const result = runHelper(`
       set -euo pipefail
       ROOT_DIR=${JSON.stringify(tempRoot)}
-      AUROTRONE_ROOT=${JSON.stringify(tempRoot)}
+      MAX_ROOT=${JSON.stringify(tempRoot)}
       PATH=${JSON.stringify(`${toolsDir}:/usr/bin:/bin`)}
-      export AUROTRONE_ROOT PATH
+      export MAX_ROOT PATH
       cd /tmp
       ${helperBlock}
       sparkle_canonical_build_from_version 2026.6.2
@@ -1792,24 +1792,24 @@ echo 2026060290
   });
 
   it("signals only exact packaged-app matches, including the command-line fallback", () => {
-    const root = tempDirs.make("aurotrone-package-process-selection-");
-    const app = path.join(root, "Aurotrone.app");
+    const root = tempDirs.make("max-package-process-selection-");
+    const app = path.join(root, "Max.app");
     const events = path.join(root, "signals");
     const result = runHelper(`
       set -euo pipefail
       APP_DESTINATION=${JSON.stringify(app)}
-      PRODUCT=Aurotrone
-      pgrep() { [[ "$*" == '-x Aurotrone' ]]; printf '%s\n' 101 102 103 104 105 invalid; }
+      PRODUCT=Max
+      pgrep() { [[ "$*" == '-x Max' ]]; printf '%s\n' 101 102 103 104 105 invalid; }
       lsof() {
         [[ "$*" == '-a -p 101 -d txt -Fn' ]] || return 1
-        printf 'n%s\n' "$APP_DESTINATION/Contents/MacOS/Aurotrone"
+        printf 'n%s\n' "$APP_DESTINATION/Contents/MacOS/Max"
       }
       ps() {
         case "$*" in
-          '-p 102 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Aurotrone --flag" ;;
-          '-p 103 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Aurotrone" ;;
-          '-p 104 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Aurotrone-other" ;;
-          '-p 105 -o command=') printf '%s\n' '/another/Aurotrone.app/Contents/MacOS/Aurotrone' ;;
+          '-p 102 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Max --flag" ;;
+          '-p 103 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Max" ;;
+          '-p 104 -o command=') printf '%s\n' "$APP_DESTINATION/Contents/MacOS/Max-other" ;;
+          '-p 105 -o command=') printf '%s\n' '/another/Max.app/Contents/MacOS/Max' ;;
           *) return 1 ;;
         esac
       }
@@ -1833,17 +1833,17 @@ echo 2026060290
       const start = script.indexOf('if [[ "$SIGNING_VARIANT" == "elevation-host" ]]; then');
       expect(start).toBeGreaterThanOrEqual(0);
       const signingBlock = script.slice(start);
-      const tempRoot = tempDirs.make("aurotrone-package-signing-identity-");
+      const tempRoot = tempDirs.make("max-package-signing-identity-");
       const scriptsDir = path.join(tempRoot, "scripts");
       const signerPath = path.join(scriptsDir, "codesign-mac-app.sh");
       const appStage = path.join(tempRoot, "stage");
-      const appRoot = path.join(appStage, "Aurotrone.app");
+      const appRoot = path.join(appStage, "Max.app");
       const callerHome = path.join(tempRoot, "caller-home");
       const callerTemp = path.join(tempRoot, "caller temp [*]");
       const tools = path.join(tempRoot, "tools");
       const eventsPath = path.join(tempRoot, "events");
       const observationsPath = path.join(tempRoot, "worker-scratch.jsonl");
-      const identity = "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)";
+      const identity = "Developer ID Application: Max Foundation (FWJYW4S8P8)";
       const arch = process.arch === "arm64" ? "arm64" : "x86_64";
       for (const directory of [scriptsDir, appRoot, callerHome, callerTemp, tools]) {
         mkdirSync(directory, { recursive: true });
@@ -1885,7 +1885,7 @@ import path from 'node:path';
 const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'worker-proof-')));
 try {
   fs.writeFileSync(path.join(scratch, 'created-by-worker'), 'scratch');
-  fs.appendFileSync(${JSON.stringify(observationsPath)}, JSON.stringify({ home: process.env.HOME, scratch, callerCanary: process.env.AUROTRONE_TEST_CALLER_CANARY ?? null }) + '\\n');
+  fs.appendFileSync(${JSON.stringify(observationsPath)}, JSON.stringify({ home: process.env.HOME, scratch, callerCanary: process.env.MAX_TEST_CALLER_CANARY ?? null }) + '\\n');
   fs.appendFileSync(${JSON.stringify(eventsPath)}, 'worker:' + path.basename(process.argv[2]) + '\\n');
 } finally {
   fs.rmSync(scratch, { recursive: true, force: true });
@@ -1901,14 +1901,14 @@ try {
       set -euo pipefail
       ROOT_DIR="$1"
       APP_STAGE_DIR="$ROOT_DIR/stage"
-      APP_ROOT="$APP_STAGE_DIR/Aurotrone.app"
-      APP_DESTINATION="$ROOT_DIR/Aurotrone.app"
+      APP_ROOT="$APP_STAGE_DIR/Max.app"
+      APP_DESTINATION="$ROOT_DIR/Max.app"
       BUILD_ARCHS=(${arch})
       PRIMARY_ARCH=${arch}
       BUILD_CONFIG=debug
       SIGNING_VARIANT=standard
       SKIP_MLX_TTS=1
-      PRODUCT=Aurotrone
+      PRODUCT=Max
       source "$3"
       build_path_for_arch() { printf '%s\\n' "$ROOT_DIR/build/$1"; }
       lipo() {
@@ -1946,7 +1946,7 @@ try {
           env: {
             HOME: callerHome,
             PATH: `${tools}:/usr/bin:/bin`,
-            AUROTRONE_TEST_CALLER_CANARY: "must-not-reach-worker",
+            MAX_TEST_CALLER_CANARY: "must-not-reach-worker",
             ...(tempMode === "configured" ? { TMPDIR: callerTemp } : {}),
           },
         },
@@ -1966,7 +1966,7 @@ try {
         "stop",
         "published",
       ]);
-      expect(read(tempRoot, "Aurotrone.app/candidate")).toBe("verified replacement");
+      expect(read(tempRoot, "Max.app/candidate")).toBe("verified replacement");
       const observations = readFileSync(observationsPath, "utf8")
         .trim()
         .split("\n")
@@ -1987,7 +1987,7 @@ try {
     const result = runStopPackagedAppHarness(false);
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("ERROR: Packaged Aurotrone bundle did not exit: 123");
+    expect(result.stderr).toContain("ERROR: Packaged Max bundle did not exit: 123");
     expect(result.signals).toEqual(["123", "-KILL 123"]);
   });
 
@@ -2006,7 +2006,7 @@ try {
     expect(result.stderr).toContain("ERROR: Swift compatibility library not found");
   });
 
-  it.each([undefined, "AurotroneKit_AurotroneKit.bundle"])(
+  it.each([undefined, "MaxKit_MaxKit.bundle"])(
     "requires complete main and MLX resource bundles (missing: %s)",
     (missingBundle) => {
       const { appRoot, result } = runSwiftPMResourceBundleHarness({ missingBundle });
@@ -2059,7 +2059,7 @@ try {
   ])(
     "keeps native builds inside the committed Swift lock ($mutation, skip MLX $skipMlx)",
     ({ mutation, skipMlx }) => {
-      const root = tempDirs.make("aurotrone-package-swift-boundaries-");
+      const root = tempDirs.make("max-package-swift-boundaries-");
       const events = path.join(root, "events");
       const commit = "b".repeat(40);
       const pin = (identity: string, revision: string) => ({ identity, state: { revision } });
@@ -2080,9 +2080,9 @@ try {
         writeFileSync(path.join(appRoot, "Package.swift"), "// fixture\n");
         writeFileSync(path.join(appRoot, "Package.resolved"), committed);
       }
-      const plist = path.join(root, "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+      const plist = path.join(root, "apps/macos/Sources/Max/Resources/Info.plist");
       mkdirSync(path.dirname(plist), { recursive: true });
-      writeFileSync(plist, readFileSync("apps/macos/Sources/Aurotrone/Resources/Info.plist"));
+      writeFileSync(plist, readFileSync("apps/macos/Sources/Max/Resources/Info.plist"));
       const result = runHelper(`
         set -euo pipefail
         source ${JSON.stringify(swiftScriptPath)}
@@ -2090,11 +2090,11 @@ try {
         BUILD_ROOT="$ROOT_DIR/apps/macos/.build"
         SWIFT_WORK_ROOT="$ROOT_DIR/work"
         MLX_TTS_HELPER_BUILD_ROOT="$ROOT_DIR/helper-build"
-        MLX_TTS_HELPER_PRODUCT=aurotrone-mlx-tts
+        MLX_TTS_HELPER_PRODUCT=max-mlx-tts
         PEEKABOO_LOCKED_SOURCE_COMMIT=${JSON.stringify(commit)}
         BUILD_CONFIG=debug
         SWIFT_BUILD_JOBS=1
-        PRODUCT=Aurotrone
+        PRODUCT=Max
         SKIP_MLX_TTS=${skipMlx ? 1 : 0}
         event() { printf '%s\\n' "$1" >> ${JSON.stringify(events)}; }
         mutate() {
@@ -2112,12 +2112,12 @@ try {
               operation=edited-resolve
               cp ${JSON.stringify(edited)} "$SWIFT_PACKAGE_ROOT/Package.resolved" ;;
             'package --scratch-path '*' unedit --force Peekaboo') operation=unedit ;;
-            'build '*"--product Aurotrone "*) operation=app-build ;;
-            'build '*"--product aurotrone-mac "*) operation=cli-build ;;
-            'build '*"--product aurotrone-mlx-tts "*' --show-bin-path')
+            'build '*"--product Max "*) operation=app-build ;;
+            'build '*"--product max-mac "*) operation=cli-build ;;
+            'build '*"--product max-mlx-tts "*' --show-bin-path')
               operation=helper-products
               printf '%s\\n' "$ROOT_DIR/helper-products" ;;
-            'build '*"--product aurotrone-mlx-tts "*) operation=helper-build ;;
+            'build '*"--product max-mlx-tts "*) operation=helper-build ;;
             *) printf 'unexpected swift: %s\\n' "$*" >&2; return 79 ;;
           esac
           event "$operation"
@@ -2176,7 +2176,7 @@ try {
   it.each([false, true])(
     "stages native inputs before the locked lock-file resolve (native %s)",
     (native) => {
-      const root = tempDirs.make("aurotrone-swift-first-resolve-");
+      const root = tempDirs.make("max-swift-first-resolve-");
       for (const app of ["macos", "macos-mlx-tts"]) {
         writeFiles(path.join(root, "apps", app), {
           "Package.swift": "// fixture\n",
@@ -2184,12 +2184,12 @@ try {
         });
       }
       if (native) {
-        writeFiles(root, { "crates/aurotrone-iroh-ffi/Package.swift": "// native fixture\n" });
+        writeFiles(root, { "crates/max-iroh-ffi/Package.swift": "// native fixture\n" });
       }
       const invocations = path.join(root, "swift-invocations");
       const result = runHelper(`
       set -euo pipefail
-      ${native ? "export AUROTRONE_IROH_NATIVE=1" : "unset AUROTRONE_IROH_NATIVE"}
+      ${native ? "export MAX_IROH_NATIVE=1" : "unset MAX_IROH_NATIVE"}
       source ${JSON.stringify(swiftScriptPath)}
       ROOT_DIR=${JSON.stringify(root)}
       BUILD_ROOT="$ROOT_DIR/apps/macos/.build"
@@ -2199,8 +2199,8 @@ try {
         printf '%s\\n' "$*" >> ${JSON.stringify(invocations)}
         ${
           native
-            ? 'cat "$SWIFT_PACKAGE_CONTAINER/crates/aurotrone-iroh-ffi/Package.swift" > "$ROOT_DIR/native-at-resolve"'
-            : 'test ! -e "$SWIFT_PACKAGE_CONTAINER/crates/aurotrone-iroh-ffi/Package.swift"'
+            ? 'cat "$SWIFT_PACKAGE_CONTAINER/crates/max-iroh-ffi/Package.swift" > "$ROOT_DIR/native-at-resolve"'
+            : 'test ! -e "$SWIFT_PACKAGE_CONTAINER/crates/max-iroh-ffi/Package.swift"'
         }
       }
       create_verified_peekaboo_snapshot() { exit 0; }
@@ -2220,7 +2220,7 @@ try {
   );
 
   it("names every pin the edited Peekaboo resolution moved away from the committed lock", () => {
-    const root = tempDirs.make("aurotrone-snapshot-swift-lock-");
+    const root = tempDirs.make("max-snapshot-swift-lock-");
     const packageRoot = path.join(root, "package");
     const baseline = path.join(root, "Package.resolved.committed");
     mkdirSync(packageRoot);
@@ -2275,7 +2275,7 @@ try {
   ])(
     "preserves Peekaboo snapshot diagnostics and cleanup: $operation / $mounts",
     ({ operation, exitCode, reason, mounts }) => {
-      const root = tempDirs.make("aurotrone-peekaboo-snapshot-fixture-");
+      const root = tempDirs.make("max-peekaboo-snapshot-fixture-");
       const buildPath = path.join(root, "build with spaces");
       const checkout = path.join(buildPath, "checkouts", "Peekaboo");
       const scratch = path.join(root, "temporary snapshots");
@@ -2369,7 +2369,7 @@ ${mounts === "failed" ? "exit 1" : mounts === "mounted" ? `printf '/dev/disk9 on
         "-srcfolder",
         checkout,
         "-volname",
-        "AurotronePeekabooSnapshot",
+        "MaxPeekabooSnapshot",
         image,
       ]);
       if (operation !== "create") {
@@ -2389,7 +2389,7 @@ ${mounts === "failed" ? "exit 1" : mounts === "mounted" ? `printf '/dev/disk9 on
   );
 
   it("retries a transient Peekaboo snapshot attach after detaching its unmounted devices", () => {
-    const root = tempDirs.make("aurotrone-peekaboo-attach-retry-");
+    const root = tempDirs.make("max-peekaboo-attach-retry-");
     const buildPath = path.join(root, "build");
     const checkout = path.join(buildPath, "checkouts/Peekaboo");
     const mount = path.join(root, "mounted source");
@@ -2465,7 +2465,7 @@ esac
   it.each([false, true])(
     "cleans up an unmounted Peekaboo image through the standalone entry point (detach fails: %s)",
     (detachFails) => {
-      const root = tempDirs.make("aurotrone-peekaboo-device-cleanup-");
+      const root = tempDirs.make("max-peekaboo-device-cleanup-");
       const work = path.join(root, "work");
       const snapshot = path.join(work, "snapshot");
       const image = path.join(snapshot, "Peekaboo.dmg");
@@ -2595,7 +2595,7 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
   it.skipIf(process.platform === "win32").each([false, true])(
     "uses the declared CUA release and verifies the cached archive (valid checksum: %s)",
     (validChecksum) => {
-      const root = tempDirs.make("aurotrone-package-cua-pin-");
+      const root = tempDirs.make("max-package-cua-pin-");
       const tools = path.join(root, "tools");
       const script = path.join(root, "scripts/stage-cua-driver-macos.sh");
       const manifest = path.join(root, "extensions/cua-computer/package.json");
@@ -2642,7 +2642,7 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
           `https://github.com/trycua/cua/releases/download/${tag}/${asset}`,
         );
       }
-      expect(readdirSync(root).filter((entry) => entry.startsWith("aurotrone-cua-driver."))).toEqual(
+      expect(readdirSync(root).filter((entry) => entry.startsWith("max-cua-driver."))).toEqual(
         [],
       );
     },
@@ -2656,8 +2656,8 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
   ])(
     "stages the CUA driver for $variant/$archs and refuses a wrong slice: $wrongSlice",
     ({ variant, archs, wrongSlice }) => {
-      const root = tempDirs.make("aurotrone-package-cua-stage-");
-      const app = path.join(root, "Aurotrone.app");
+      const root = tempDirs.make("max-package-cua-stage-");
+      const app = path.join(root, "Max.app");
       const driver = path.join(app, "Contents/Resources/cua-driver");
       const events = path.join(root, "events");
       mkdirSync(path.dirname(driver), { recursive: true });
@@ -2717,7 +2717,7 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
     () => {
       const { result, events } = runPackageEntrypointHarness({ signingVariant: "unknown" });
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Unknown AUROTRONE_MAC_SIGNING_VARIANT value");
+      expect(result.stderr).toContain("Unknown MAX_MAC_SIGNING_VARIANT value");
       expect(events).toEqual([]);
     },
   );
@@ -2727,16 +2727,16 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
     "CFBundleName",
     "CFBundleShortVersionString",
     "CFBundleVersion",
-    "AurotroneBuildTimestamp",
-    "AurotroneGitCommit",
+    "MaxBuildTimestamp",
+    "MaxGitCommit",
     "PeekabooSourceCommit",
   ])("stops assembly when the required %s stamp fails", (key) => {
-    const root = tempDirs.make("aurotrone-package-stamp-failure-");
+    const root = tempDirs.make("max-package-stamp-failure-");
     const result = runHelper(`
       set -euo pipefail
       ROOT_DIR=${JSON.stringify(root)}
-      APP_ROOT="$ROOT_DIR/Aurotrone.app"
-      BUNDLE_ID=ai.aurotrone.mac.debug
+      APP_ROOT="$ROOT_DIR/Max.app"
+      BUNDLE_ID=ai.max.mac.debug
       CLOUD_WORKER_HOST=${key === "CFBundleName" ? 1 : 0}
       APP_VERSION=1.0.0
       APP_BUILD=1
@@ -2771,7 +2771,7 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
       const result = runHelper(`
         set -euo pipefail
         source scripts/lib/plistbuddy.sh
-        plist_set_string_required ${JSON.stringify(plist)} CFBundleIdentifier 'ai.aurotrone.test'
+        plist_set_string_required ${JSON.stringify(plist)} CFBundleIdentifier 'ai.max.test'
         /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' ${JSON.stringify(plist)}
         broken=${JSON.stringify(path.join(path.dirname(plist), "broken"))}
         mkdir "$broken"
@@ -2779,7 +2779,7 @@ printf '/dev/disk99 on /unrelated (apfs, read-only)\\n'
       `);
 
       expect(result.status).toBe(1);
-      expect(result.stdout).toContain("ai.aurotrone.test");
+      expect(result.stdout).toContain("ai.max.test");
       expect(result.stderr).toContain("Error Reading File");
     },
   );

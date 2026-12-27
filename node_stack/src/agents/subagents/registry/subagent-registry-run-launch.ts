@@ -14,7 +14,7 @@ import {
 } from "../../../plugins/runtime/gateway-request-scope.js";
 import { resolveAgentIdFromSessionKey } from "../../../routing/session-key.js";
 import { emitSessionLifecycleEvent } from "../../../sessions/session-lifecycle-events.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { normalizeDeliveryContext } from "../../../utils/delivery-context.shared.js";
 import { resolveSubagentRequesterAgentId } from "../../subagent-requester-owner.js";
 import { getGatewayToolCallerIdentity } from "../../tools/gateway-caller-context.js";
@@ -96,7 +96,7 @@ export class SubagentLaunchManager extends SubagentRecoveryManager {
         "Subagent registration requires the original child sessionId. Inspect the created child and its run before retrying; do not register a replacement from the current session key.",
       );
     }
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const gatewayContextResolver = registerParams.gatewayContextResolver;
     const gatewayContext = gatewayContextResolver?.();
     let selected = this.options.runs.get(runId);
@@ -505,7 +505,7 @@ export class SubagentLaunchManager extends SubagentRecoveryManager {
         );
       }
     };
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const started = await mutateSubagentRuns(
       [selected.runId, nextRunId],
       (rows) => {
@@ -602,7 +602,7 @@ export class SubagentLaunchManager extends SubagentRecoveryManager {
       return false;
     }
     const wasQueued = typeof selected.execution.endedAt !== "number";
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const prepared = await prepareSwarmCollectorCompletion(
       selected,
       this.options.getRuntimeConfig(),

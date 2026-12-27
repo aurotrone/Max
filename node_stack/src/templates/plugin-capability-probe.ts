@@ -1,12 +1,12 @@
 import path from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { tempWorkspace } from "@max/fs-safe/temp";
+import { coerceErrorMessage } from "@max/normalization-core";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginAcceptedDeclaredSurface } from "../config/types.plugins.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { inspectPluginCapabilityArtifact } from "../plugins/capability-artifact.js";
 import { buildPluginCapabilitySummary } from "../plugins/capability-summary.js";
 import { installPluginFromAuroHub } from "../plugins/aurohub.js";
@@ -38,7 +38,7 @@ export function inspectTemplatePluginCapabilities(
   rootDir: string,
   pluginId: string,
   env?: NodeJS.ProcessEnv,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   currentArtifactDir?: string,
 ) {
   const { declared, manifest, manifests } = inspectPluginCapabilityArtifact(rootDir, env, {
@@ -74,7 +74,7 @@ export type TemplatePluginProbeDeps = {
   probePlugin?: typeof installPluginFromAuroHub;
   inspectPluginCapabilities?: typeof inspectTemplatePluginCapabilities;
   env?: NodeJS.ProcessEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   currentArtifactDir?: string;
 };
 
@@ -121,7 +121,7 @@ export async function sourceHostPluginConflict(
     }
   }
   const label = pkg.source === "bundled" ? pkg.path : `${pkg.ref}@${pkg.version}`;
-  return `Plugin ${label} cannot become active because this source build prioritizes its bundled plugin ${pluginId}. Use a packaged Aurotrone build or a plugin with a distinct ID.`;
+  return `Plugin ${label} cannot become active because this source build prioritizes its bundled plugin ${pluginId}. Use a packaged Max build or a plugin with a distinct ID.`;
 }
 
 export async function probeTemplatePluginArtifact(
@@ -166,8 +166,8 @@ export async function probeTemplatePluginArtifact(
   } as const;
   const workspace = isolateFromLiveExtensions
     ? await tempWorkspace({
-        rootDir: resolvePreferredAurotroneTmpDir(),
-        prefix: "aurotrone-template-plugin-probe-",
+        rootDir: resolvePreferredMaxTmpDir(),
+        prefix: "max-template-plugin-probe-",
       })
     : undefined;
   let probe: Awaited<ReturnType<typeof installPluginFromAuroHub>>;
@@ -199,7 +199,7 @@ export async function preflightTemplatePluginPackage(
   pkg: TemplatePackage,
   options: {
     env?: NodeJS.ProcessEnv;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     deps?: { preflightPlugin?: typeof preflightPluginInstall } & TemplatePluginProbeDeps;
   } = {},
 ): Promise<TemplatePackagePreflightResult> {

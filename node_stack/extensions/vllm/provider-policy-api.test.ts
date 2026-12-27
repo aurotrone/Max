@@ -66,7 +66,7 @@ describe("vLLM provider thinking policy", () => {
   const supplied = {
     modelId: "nemotron-3-super",
     api: "openai-completions",
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     reasoning: true,
     modelProfileDefaultThinkingLevel: "low",
   } as const;

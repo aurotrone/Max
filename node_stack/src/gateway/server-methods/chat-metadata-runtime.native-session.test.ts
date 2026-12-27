@@ -5,11 +5,11 @@ import type { AgentHarness, AgentHarnessLegacyImplementation } from "../../agent
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createChatMetadataHarness,
   createChatMetadataOwner,
@@ -22,7 +22,7 @@ import {
 
 const sol = { provider: "openai", id: "gpt-5.6-sol", name: "Sol" };
 const luna = { provider: "openai", id: "gpt-5.6-luna", name: "Luna" };
-const nativeConfig = (): AurotroneConfig => ({
+const nativeConfig = (): MaxConfig => ({
   agents: { defaults: { model: { primary: "openai/gpt-5.6-sol" } }, entries: { main: {} } },
 });
 function nativeRegistry(
@@ -73,7 +73,7 @@ describe("gateway chat metadata native session ownership", () => {
       agentId: "main",
       sessionKey: "agent:main:switched",
       workerInference: "worker" as const,
-      sessionEntry: { modelOverride: luna.id, agentRuntimeOverride: "aurotrone" },
+      sessionEntry: { modelOverride: luna.id, agentRuntimeOverride: "max" },
     };
     expect(projectSessionModelCatalog(scope, models, cfg, undefined)).toEqual([sol, luna]);
     expect(projectSessionModelCatalog(scope, models, cfg, undefined, "admitted")).toEqual([
@@ -140,11 +140,11 @@ describe("gateway chat metadata native session ownership", () => {
     expect(resolveSessionCatalogProfiles(sessionEntry, nativeConfig(), "main")).toEqual({});
     expect(
       resolveSessionCatalogProfiles(
-        { ...sessionEntry, agentRuntimeOverride: "aurotrone" },
+        { ...sessionEntry, agentRuntimeOverride: "max" },
         nativeConfig(),
         "main",
       ),
-    ).toEqual({ profileProvider: "openai", runtimeOverride: "aurotrone" });
+    ).toEqual({ profileProvider: "openai", runtimeOverride: "max" });
     expect(
       projectSessionModelCatalog(
         { agentId: "main", workerInference: "worker", sessionEntry },
@@ -158,12 +158,12 @@ describe("gateway chat metadata native session ownership", () => {
   test.each([false, true])(
     "keeps runtime-only startup projections scoped to their provider (default model: %s)",
     async (defaultModel) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { entries: { copilot: { enabled: true } } },
         agents: {
           defaults: {
             model: { primary: "github-copilot/fixture-model" },
-            models: { "github-copilot/fixture-model": { agentRuntime: { id: "aurotrone" } } },
+            models: { "github-copilot/fixture-model": { agentRuntime: { id: "max" } } },
           },
           entries: { main: {} },
         },
@@ -189,7 +189,7 @@ describe("gateway chat metadata native session ownership", () => {
       });
       const provider = defaultModel ? {} : { providerOverride: "github-copilot" };
       const native = { ...provider, agentRuntimeOverride: "copilot" };
-      const host = { ...provider, agentRuntimeOverride: "aurotrone" };
+      const host = { ...provider, agentRuntimeOverride: "max" };
       const otherProvider = { providerOverride: "unrelated", agentRuntimeOverride: "copilot" };
       try {
         await harness.refresh();
@@ -200,11 +200,11 @@ describe("gateway chat metadata native session ownership", () => {
         await harness.read({ sessionEntry: native });
         const nativeStartup = await harness.startup({ sessionEntry: native });
         expect((await harness.read({ sessionEntry: host })).models?.[0]?.agentRuntime?.id).toBe(
-          "aurotrone",
+          "max",
         );
         expect(
           (await harness.read({ sessionEntry: otherProvider })).models?.[0]?.agentRuntime?.id,
-        ).toBe("aurotrone");
+        ).toBe("max");
         await expect(
           harness.startup({ sessionEntry: native, readPolicy: "ready" }),
         ).resolves.toEqual({
@@ -299,11 +299,11 @@ describe("gateway chat metadata native session ownership", () => {
     { change: "same-id lineage mutation", expectedNative: true },
     { change: "physical session replacement", expectedNative: false },
   ])("resolves $change after metadata preparation", (scenario) =>
-    withAurotroneTestState({ label: "metadata-native-lineage" }, async (state) => {
+    withMaxTestState({ label: "metadata-native-lineage" }, async (state) => {
       const config = {
         ...nativeConfig(),
         session: { store: state.path("alternate", "sessions.json") },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const harness = createChatMetadataHarness(config);
       const hostModels = [{ ...sol, available: false, unavailableReason: "missing-auth" }];
       const projection = { modelCatalog: hostModels, models: hostModels };

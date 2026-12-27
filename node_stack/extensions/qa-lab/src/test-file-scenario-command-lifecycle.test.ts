@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -85,7 +85,7 @@ function runCommand(
     command: "/usr/local/bin/scenario-command",
     args: ["--run"],
     cwd: "/tmp/qa",
-    env: { AUROTRONE_QA_REF: "test" },
+    env: { MAX_QA_REF: "test" },
     ...(onOutput ? { onOutput } : {}),
     ...(timeoutMs === undefined ? {} : { timeoutMs }),
   });
@@ -212,8 +212,8 @@ describe.skipIf(process.platform === "win32")("qa scenario command real POSIX li
     const settlementFixture = "qa-command-settlement-timing";
     await esbuild({
       alias: {
-        "aurotrone/plugin-sdk/process-runtime": sourcePath("../../../src/shared/pid-alive.ts"),
-        "aurotrone/plugin-sdk/text-utility-runtime": sourcePath(
+        "max/plugin-sdk/process-runtime": sourcePath("../../../src/shared/pid-alive.ts"),
+        "max/plugin-sdk/text-utility-runtime": sourcePath(
           "../../../packages/normalization-core/src/utf16-slice.ts",
         ),
       },
@@ -385,7 +385,7 @@ describe.skipIf(process.platform === "win32")("qa scenario command lifecycle", (
     expect(spawnMock).toHaveBeenCalledWith("/usr/local/bin/scenario-command", ["--run"], {
       cwd: "/tmp/qa",
       detached: true,
-      env: { AUROTRONE_QA_REF: "test" },
+      env: { MAX_QA_REF: "test" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     expect(parentHandlers.size).toBe(0);

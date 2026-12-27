@@ -1,15 +1,15 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { expectPassthroughReplayPolicy } from "aurotrone/plugin-sdk/provider-test-contracts";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { expectPassthroughReplayPolicy } from "max/plugin-sdk/provider-test-contracts";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { getStaticRequestyModelCatalog, projectRequestyModels } from "./api.js";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 function toRequestyModel(
   definition: ReturnType<typeof getStaticRequestyModelCatalog>[number],
@@ -107,8 +107,8 @@ describe("requesty provider plugin", () => {
     });
 
     expect(baseStreamFn.mock.calls[0]?.[2]?.headers).toEqual({
-      "X-Title": "Aurotrone",
-      "HTTP-Referer": "https://aurotrone.ai",
+      "X-Title": "Max",
+      "HTTP-Referer": "https://max.ai",
       "X-Custom": "1",
     });
   });

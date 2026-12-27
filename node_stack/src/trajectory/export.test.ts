@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { Message } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { Message } from "max/plugin-sdk/llm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createReadTool } from "../agents/sessions/tools/read.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
@@ -18,17 +18,17 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { assertNoMaxAgentDatabaseLeasesReadOnly } from "../state/max-agent-db-lease-inspection.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { captureEnv } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { exportTrajectoryBundle, resolveDefaultTrajectoryExportDir } from "./export.js";
 import {
   assistantMessage,
@@ -52,7 +52,7 @@ import { TRAJECTORY_RUNTIME_FILE_MAX_BYTES } from "./paths.js";
 import { appendSqliteTrajectoryRuntimeEvents } from "./runtime-store.test-support.js";
 import type { TrajectoryBundleManifest, TrajectoryEvent } from "./types.js";
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-trajectory-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-trajectory-"));
 let tempDirId = 0;
 
 function makeTempDir(): string {
@@ -132,8 +132,8 @@ async function exportRuntimeArtifacts(
 
 afterAll(async () => {
   resetSecretRedactionRegistryForTest();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   fs.rmSync(tempRoot, { recursive: true, force: true });
 });
@@ -380,9 +380,9 @@ describe("exportTrajectoryBundle", () => {
     expect(outputDir).toBe(
       path.join(
         "/tmp/workspace",
-        ".aurotrone",
+        ".max",
         "trajectory-exports",
-        "aurotrone-trajectory-___evil_-2026-04-22T08-00-00",
+        "max-trajectory-___evil_-2026-04-22T08-00-00",
       ),
     );
   });
@@ -695,13 +695,13 @@ describe("exportTrajectoryBundle", () => {
   it.each([
     {
       name: "sparse",
-      message: { __aurotrone: { media: [{}, { path: "media/sparse.png" }] } },
+      message: { __max: { media: [{}, { path: "media/sparse.png" }] } },
       expectedPath: "media/sparse.png",
       expectedIndex: 1,
     },
     {
       name: "type-only",
-      message: { __aurotrone: { media: [{ contentType: "image/png" }] } },
+      message: { __max: { media: [{ contentType: "image/png" }] } },
       expectedPath: undefined,
     },
   ])("exports $name transcript rows as facts only", async (testCase) => {
@@ -716,7 +716,7 @@ describe("exportTrajectoryBundle", () => {
       entries?: Array<{ type?: string; message?: Record<string, unknown> }>;
     };
     const exported = sessionBranch.entries?.find((entry) => entry.type === "message")?.message;
-    const media = (exported?.["__aurotrone"] as { media?: Array<{ path?: string }> })?.media;
+    const media = (exported?.["__max"] as { media?: Array<{ path?: string }> })?.media;
     const expectedIndex = "expectedIndex" in testCase ? (testCase.expectedIndex ?? 0) : 0;
     expect(media?.[expectedIndex]?.path).toBe(testCase.expectedPath);
     expect(exported).not.toHaveProperty("MediaPath");
@@ -726,7 +726,7 @@ describe("exportTrajectoryBundle", () => {
   });
 
   it("preserves bundle JSON and contextual secret masks", async () => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       const { tmpDir, sessionTarget, outputDir } = exportPaths(state.root);
       const promptBody = "retained context ".repeat(4_000);
       const registered = "FIXTURE-LOOKUP-OPAQ-7422";
@@ -809,7 +809,7 @@ describe("exportTrajectoryBundle", () => {
         [
           "trace.metadata",
           {
-            harness: { type: "aurotrone", token: rawSecrets[3] },
+            harness: { type: "max", token: rawSecrets[3] },
             metadata: {
               [`https://example.test/callback?token=${rawSecrets[1]}`]:
                 "secret-looking metadata key",
@@ -869,7 +869,7 @@ describe("exportTrajectoryBundle", () => {
   });
 
   it("preserves URL sibling fields while redacting exported JSON", async () => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       const { tmpDir, sessionTarget, outputDir } = exportPaths(state.root);
       await replaceTranscriptEvents(sessionTarget, simpleSessionEntries(tmpDir));
       appendSqliteTrajectoryRuntimeEvents(sessionTarget, [
@@ -1103,7 +1103,7 @@ describe("exportTrajectoryBundle", () => {
     writeEntries(pointedFile, [createRuntimeEvent("retired-pointer")]);
     writeEntries(path.join(tmpDir, "session.trajectory-path.json"), [
       {
-        traceSchema: "aurotrone-trajectory-pointer",
+        traceSchema: "max-trajectory-pointer",
         schemaVersion: 1,
         sessionId: "session-1",
         runtimeFile: pointedFile,
@@ -1189,7 +1189,7 @@ describe("exportTrajectoryBundle", () => {
 
   it("exports identical complete bundles from compressed, legacy, and mixed runtime rows", async () => {
     const { tmpDir, sessionTarget, outputDir } = exportPaths();
-    sessionTarget.storePath = path.join(tmpDir, "aurotrone-agent.sqlite");
+    sessionTarget.storePath = path.join(tmpDir, "max-agent.sqlite");
     await replaceSessionEntry(sessionTarget, { sessionId: sessionTarget.sessionId, updatedAt: 1 });
     await replaceTranscriptEvents(sessionTarget, toolCallSessionEntries(tmpDir));
 
@@ -1218,7 +1218,7 @@ describe("exportTrajectoryBundle", () => {
       [
         "trace.metadata",
         {
-          harness: { type: "aurotrone", version: "0.1.0" },
+          harness: { type: "max", version: "0.1.0" },
           model: { provider: "openai", name: "gpt-5.4" },
           skills: {
             entries: [
@@ -1255,7 +1255,7 @@ describe("exportTrajectoryBundle", () => {
     appendSqliteTrajectoryRuntimeEvents(sessionTarget, runtimeEvents);
 
     const exportAtFixedTime = async (directory: string, useLegacyMarker = false) => {
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       if (process.platform !== "win32") {
         fs.chmodSync(sessionTarget.storePath, 0o640);
       }
@@ -1273,9 +1273,9 @@ describe("exportTrajectoryBundle", () => {
           tools: [{ name: "fallback" }],
         });
         expect(
-          getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: sessionTarget.storePath }),
+          getMaxAgentDatabaseIfOpen({ agentId: "main", path: sessionTarget.storePath }),
         ).toBeUndefined();
-        await expect(assertNoAurotroneAgentDatabaseLeasesReadOnly()).resolves.toBeUndefined();
+        await expect(assertNoMaxAgentDatabaseLeasesReadOnly()).resolves.toBeUndefined();
         if (process.platform !== "win32") {
           expect(fs.statSync(sessionTarget.storePath).mode & 0o777).toBe(0o640);
         }
@@ -1349,8 +1349,8 @@ describe("exportTrajectoryBundle", () => {
     }
 
     const options = toDatabaseOptions(resolveSqliteReadScope(sessionTarget));
-    runAurotroneAgentWriteTransaction((database) => {
-      const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+    runMaxAgentWriteTransaction((database) => {
+      const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
       const stored = executeSqliteQuerySync(
         database.db,
         db.selectFrom("trajectory_runtime_events").select("event_codec"),
@@ -1375,8 +1375,8 @@ describe("exportTrajectoryBundle", () => {
     const legacyDir = path.join(tmpDir, "legacy-bundle");
     await exportAtFixedTime(legacyDir);
 
-    runAurotroneAgentWriteTransaction((database) => {
-      const db = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db);
+    runMaxAgentWriteTransaction((database) => {
+      const db = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db);
       executeSqliteQuerySync(
         database.db,
         db

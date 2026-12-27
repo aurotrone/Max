@@ -6,19 +6,19 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readSqliteReaderDiagnosticsForPath } from "../../infra/sqlite-reader-lifecycle.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db-registry.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import {
   listCandidateAuthProfileStores as discover,
@@ -34,25 +34,25 @@ import { closeAuthProfileReadPool } from "./sqlite.js";
 import type { AuthProfileCredential as Credential } from "./types.js";
 
 const tempDirs = createTempDirTracker();
-const registrations: Parameters<typeof registerAurotroneAgentDatabase>[0][] = [];
+const registrations: Parameters<typeof registerMaxAgentDatabase>[0][] = [];
 const profileId = "fixture:manual";
 afterEach(async () => {
   for (const root of tempDirs.dirs) {
     closeAuthProfileReadPool({ kind: "root", rootPath: root });
   }
-  registrations.splice(0).forEach(unregisterAurotroneAgentDatabase);
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  registrations.splice(0).forEach(unregisterMaxAgentDatabase);
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
-async function freshCandidate(root = fs.realpathSync(tempDirs.make("aurotrone-auth-candidates-"))) {
+async function freshCandidate(root = fs.realpathSync(tempDirs.make("max-auth-candidates-"))) {
   const agentDir = path.join(root, "agents", "probe", "agent");
   const candidates = await discover({
     cfg: { agents: { entries: { probe: { agentDir } } } },
-    env: { AUROTRONE_STATE_DIR: root },
+    env: { MAX_STATE_DIR: root },
   });
   const candidate = candidates.find((entry) => entry.agentId === "probe");
   if (!candidate) {
@@ -61,7 +61,7 @@ async function freshCandidate(root = fs.realpathSync(tempDirs.make("aurotrone-au
   return { root, candidate };
 }
 const open = ({ agentId, databasePath, env }: Candidate) =>
-  openAurotroneAgentDatabase({ agentId, path: databasePath, env });
+  openMaxAgentDatabase({ agentId, path: databasePath, env });
 const write = (candidate: Candidate, id: string, credential: Credential) =>
   update({
     candidate,
@@ -83,7 +83,7 @@ it.each(["async", "async-pending", "update"] as const)(
     if (pending) {
       expect(await pending).toBeNull();
     }
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     if (firstCheck === "async") {
       expect(await load(candidate)).toBeNull();
     }
@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32").each(["adopted", "existing"] as const)(
     const retained = `${candidate.databasePath}.retained`;
     try {
       open(candidate);
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       if (state === "existing") {
         candidate = (await freshCandidate(root)).candidate;
       } else {
@@ -127,16 +127,16 @@ it("fails closed when the state-root agent inventory cannot be read", async () =
   const error = Object.assign(new Error("permission denied"), { code: "EACCES" });
   vi.spyOn(fsPromises, "readdir").mockRejectedValueOnce(error);
   await expect(
-    discover({ cfg: {}, env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-auth-denied-") } }),
+    discover({ cfg: {}, env: { MAX_STATE_DIR: tempDirs.make("max-auth-denied-") } }),
   ).rejects.toBe(error);
 });
 
 it("dedupes configured, state-root, and registered custom database paths", async () => {
-  const root = tempDirs.make("aurotrone-auth-candidates-");
+  const root = tempDirs.make("max-auth-candidates-");
   const stateDir = path.join(root, "state");
   const configured = path.join(root, "configured-agent");
   const customPath = path.join(root, "custom", "credentials.sqlite");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   for (const dir of [
     configured,
     path.join(stateDir, "agents", "state-agent", "agent"),
@@ -145,13 +145,13 @@ it("dedupes configured, state-root, and registered custom database paths", async
     fs.mkdirSync(dir, { recursive: true });
   }
   registrations.push(
-    { agentId: "configured", path: path.join(configured, "aurotrone-agent.sqlite"), env },
+    { agentId: "configured", path: path.join(configured, "max-agent.sqlite"), env },
     { agentId: "custom", path: customPath, env },
   );
   for (const registration of registrations) {
-    registerAurotroneAgentDatabase(registration);
+    registerMaxAgentDatabase(registration);
   }
-  openAurotroneAgentDatabase({ agentId: "custom", path: customPath, env });
+  openMaxAgentDatabase({ agentId: "custom", path: customPath, env });
   const entries = {
     configured: { agentDir: configured },
     custom: { agentDir: path.join(root, "active-custom-agent") },
@@ -174,7 +174,7 @@ it("dedupes configured, state-root, and registered custom database paths", async
   } finally {
     sql.restore();
   }
-  await closeAurotroneAgentDatabaseByPathAsync(customPath, "custom");
+  await closeMaxAgentDatabaseByPathAsync(customPath, "custom");
   expect((await load(custom!))?.profiles["openai:default"]).toMatchObject({
     access: "custom-access",
     refresh: "custom-refresh",

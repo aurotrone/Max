@@ -22,7 +22,7 @@ const subscribe =
 
 export function contextWith(
   models: ModelCatalogEntry[],
-  runtime = "aurotrone",
+  runtime = "max",
   featureMethods: string[] = [],
   cloudPlacementSupported?: boolean,
   devicePlacementSupported?: boolean,

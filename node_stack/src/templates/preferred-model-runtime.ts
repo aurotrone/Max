@@ -2,13 +2,13 @@ import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolvePublishedModelCatalogOwner } from "../agents/prepared-model-catalog-owner.js";
 import { withPreparedModelCatalogOwner } from "../agents/prepared-model-catalog.js";
 import { getPreparedModelRuntimeAuthMaterializations } from "../agents/prepared-model-runtime-auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import { resolveTemplatePreferredModel } from "./preferred-model.js";
 
 export async function resolveLocalTemplatePreferredModel(
   requested: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<string | undefined> {
   return resolveTemplatePreferredModel(requested, async () => {
     const agentId = resolveAmbientOwnerAgentId(config);

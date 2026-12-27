@@ -2,21 +2,21 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
 import { WebClient } from "@slack/web-api";
-import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelRuntimeSurface } from "max/plugin-sdk/channel-contract";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 import { createSlackTestChannelRuntime } from "./monitor/channel-runtime.test-support.js";
@@ -30,7 +30,7 @@ type SlackStartupAuthClientFactory = typeof import("./client.js").createSlackSta
 
 const createSlackTestEvent = vi.hoisted(() => () => Promise.withResolvers<void>());
 
-const SLACK_INGRESS_LIFECYCLE_CONTEXT_KEY = "aurotroneIngressLifecycle";
+const SLACK_INGRESS_LIFECYCLE_CONTEXT_KEY = "maxIngressLifecycle";
 
 type SlackRunOnceOptions = {
   botToken?: string;
@@ -357,18 +357,18 @@ let lastSlackTestStateDir: string | undefined;
 export async function resetSlackTestState(
   config: Record<string, unknown> = defaultSlackTestConfig(),
 ) {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   slackTestTransport.handlers?.clear();
   if (lastSlackTestStateDir) {
     fs.rmSync(lastSlackTestStateDir, { recursive: true, force: true });
   }
   const stateDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-slack-monitor-state-")),
+    fs.mkdtempSync(path.join(resolvePreferredMaxTmpDir(), "max-slack-monitor-state-")),
   );
   lastSlackTestStateDir = stateDir;
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  process.env.MAX_STATE_DIR = stateDir;
   setSlackRuntime({
     channel: createPluginRuntimeMock().channel,
     state: {
@@ -447,20 +447,20 @@ export async function resetSlackTestState(
   getSlackHandlers()?.clear();
 }
 
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>();
+vi.mock("max/plugin-sdk/session-store-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/session-store-runtime")>();
   return {
     ...actual,
     readSessionUpdatedAtAsync: vi.fn(async () => undefined),
     getSessionEntryAsync: vi.fn(async () => undefined),
     recordSessionMetaFromInbound: vi.fn().mockResolvedValue(undefined),
-    resolveStorePath: vi.fn(() => "/tmp/aurotrone-sessions.json"),
+    resolveStorePath: vi.fn(() => "/tmp/max-sessions.json"),
     updateLastRoute: slackTestState.updateLastRouteMock,
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   type DispatchParams = Parameters<typeof actual.dispatchChannelInboundTurn>[0];
   type ReplyResolver = NonNullable<DispatchParams["replyResolver"]>;
   const replyResolver: ReplyResolver = (...args) =>
@@ -493,8 +493,8 @@ vi.mock("./client.js", async (importOriginal) => {
 // mock-isolation: Capture monitor replies without invoking the Slack outbound transport.
 vi.mock("./send.js", () => ({ sendMessageSlack: slackTestState.sendMock }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>();
   return {
     ...actual,
     readChannelAllowFromStore: slackTestState.readAllowFromStoreMock,

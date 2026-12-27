@@ -42,7 +42,7 @@ export function defineSessionPlacementRecoveryModuleBoundaryTests(
         const message = "original accepted turn";
         const messageId = "initial-release-attempt";
         const accepted = chatMessage("user", message, {
-          __aurotrone: { idempotencyKey: `${messageId}:user` },
+          __max: { idempotencyKey: `${messageId}:user` },
         });
         const history = {
           sessionId,

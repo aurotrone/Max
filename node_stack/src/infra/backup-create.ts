@@ -2,8 +2,8 @@ import type { BigIntStats, Stats } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
-import { resolveDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { isPathInside } from "@max/fs-safe/path";
+import { resolveDateTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   sealBackupResourceInventory,
   describeCapturedBackupSqliteSnapshots,
@@ -361,8 +361,8 @@ async function createBackupArchiveAttempt(
   if (plan.included.length === 0) {
     throw new Error(
       onlyConfig
-        ? "No Aurotrone config file was found to back up."
-        : "No local Aurotrone state was found to back up.",
+        ? "No Max config file was found to back up."
+        : "No local Max state was found to back up.",
     );
   }
 

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   action,
   createEffect,
@@ -171,7 +171,7 @@ function ReadAloudPlayback(props: {
   const label = () => t(playing() ? "chat.messages.stopReading" : "chat.messages.readAloud");
   return (
     <Show when={playing() || props.available}>
-      <aurotrone-tooltip>
+      <max-tooltip>
         <span slot="content">{label()}</span>
         <button
           ref={(element) => props.input.buttonRef?.(element)}
@@ -183,7 +183,7 @@ function ReadAloudPlayback(props: {
         >
           <Icon name={playing() ? "square" : "volume2"} />
         </button>
-      </aurotrone-tooltip>
+      </max-tooltip>
       <Show when={!playing()}>
         <Errored
           fallback={(error) => (

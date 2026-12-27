@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveShardPlans, runShardPlans } from "../../scripts/ci-run-node-test-shard.mts";
 import { createChangedNodeTestShards } from "../../scripts/lib/ci-changed-node-test-plan.mts";
@@ -19,8 +19,8 @@ const infraConfig = "test/vitest/vitest.infra.config.ts";
 type Job = NonNullable<ReturnType<typeof createChangedNodeTestShards>>[number];
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", undefined);
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME", undefined);
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -99,16 +99,16 @@ async function report(job: Job, target: string, prebuilt: string) {
   });
   const groups = job.groups?.filter((group) => group.includePatterns?.includes(target));
   const env = {
-    AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all",
-    AUROTRONE_E2E_USE_PREBUILT_DIST: prebuilt,
-    AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(job.env ?? {}),
+    MAX_CI_TEST_RUNTIME_POLICY: "bun-all",
+    MAX_E2E_USE_PREBUILT_DIST: prebuilt,
+    MAX_NODE_TEST_ENV_JSON: JSON.stringify(job.env ?? {}),
     ...(groups?.length
       ? {
-          AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(groups),
+          MAX_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(groups),
         }
       : {
-          AUROTRONE_NODE_TEST_TARGETS_JSON: JSON.stringify([target]),
-          AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: encodeNodeTestGroups(
+          MAX_NODE_TEST_TARGETS_JSON: JSON.stringify([target]),
+          MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: encodeNodeTestGroups(
             job.targetVolumes ?? [],
           ),
         }),
@@ -236,15 +236,15 @@ it("preserves explicit job and group prerequisite overrides in full profiles", (
   for (const clearGroup of [false, true]) {
     const describe = prepareNodeTestVolumes({
       ...ordinary,
-      environment: { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" },
+      environment: { MAX_E2E_USE_PREBUILT_DIST: "1" },
       fullPlan: (config) =>
         ordinary.fullPlan(config).map((job) =>
           Object.assign({}, job, {
             pretestBuildMode: clearGroup ? ("private-qa" as const) : undefined,
-            env: { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" },
+            env: { MAX_E2E_USE_PREBUILT_DIST: "1" },
             groups: job.groups?.map((group) =>
               Object.assign({}, group, {
-                env: clearGroup ? { AUROTRONE_E2E_USE_PREBUILT_DIST: "" } : undefined,
+                env: clearGroup ? { MAX_E2E_USE_PREBUILT_DIST: "" } : undefined,
               }),
             ),
           }),

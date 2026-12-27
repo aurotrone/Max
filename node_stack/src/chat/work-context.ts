@@ -1,5 +1,5 @@
-import { isRecord, asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord, asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   CHAT_WORK_CONTEXT_DETAIL_LIMITS,
   CHAT_WORK_CONTEXT_LIMITS,
@@ -95,7 +95,7 @@ export function readMessageWorkContext(
   if (entry?.role !== "user") {
     return undefined;
   }
-  const attached = asOptionalRecord(asOptionalRecord(entry["__aurotrone"])?.workContext);
+  const attached = asOptionalRecord(asOptionalRecord(entry["__max"])?.workContext);
   const snapshot = readChatWorkContext(attached?.snapshot);
   return snapshot
     ? { snapshot, ...(typeof attached?.text === "string" ? { text: attached.text } : {}) }
@@ -111,8 +111,8 @@ export function projectChatWorkContextForDisplay(message: unknown): unknown {
   const original = message as Record<string, unknown>;
   const entry: Record<string, unknown> = {
     ...original,
-    __aurotrone: {
-      ...asOptionalRecord(original["__aurotrone"]),
+    __max: {
+      ...asOptionalRecord(original["__max"]),
       workContext: { snapshot: attached.snapshot },
     },
   };

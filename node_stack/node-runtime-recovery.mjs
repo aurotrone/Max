@@ -4,7 +4,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync, statSync } from "no
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAurotroneCliRespawn } from "./cli-invocation.mjs";
+import { resolveMaxCliRespawn } from "./cli-invocation.mjs";
 import {
   consumeRootOptionToken as consumeLauncherRootOptionToken,
   isUpdateCommandArgv,
@@ -169,7 +169,7 @@ export const runRespawnedChild = ({ command, args, env }) => {
     child.once("error", (error) => {
       failed = true;
       process.stderr.write(
-        `[aurotrone] Failed to respawn launcher: ${error instanceof Error ? formatRespawnErrorDetail(error) : String(error)}\n`,
+        `[max] Failed to respawn launcher: ${error instanceof Error ? formatRespawnErrorDetail(error) : String(error)}\n`,
       );
     });
     child.once("exit", () => {
@@ -297,7 +297,7 @@ function readWindowsServiceScript(filename) {
       buffer = buffer.subarray(end < 0 ? buffer.length : end + 1);
       end = buffer.indexOf(0x0a);
     }
-    const marker = /^@rem aurotrone-launcher-encoding=(\S+)\s*$/.exec(
+    const marker = /^@rem max-launcher-encoding=(\S+)\s*$/.exec(
       buffer.subarray(0, end < 0 ? buffer.length : end).toString("latin1"),
     );
     if (marker) {
@@ -325,7 +325,7 @@ function readWindowsServiceScript(filename) {
     // A missing decoder or invalid byte sequence must not select a guessed path.
   }
   process.stderr.write(
-    `aurotrone: service script uses code page ${Number.isFinite(codePage) ? codePage : "unknown"}; not decodable here\n`,
+    `max: service script uses code page ${Number.isFinite(codePage) ? codePage : "unknown"}; not decodable here\n`,
   );
   return null;
 }
@@ -485,7 +485,7 @@ function windowsServiceNode(text) {
 }
 
 function managedServiceNode(homeDir, env) {
-  let profile = env.AUROTRONE_PROFILE?.trim();
+  let profile = env.MAX_PROFILE?.trim();
   const args = process.argv.slice(2);
   for (let index = 0; index < args.length;) {
     const consumed = consumeLauncherRootOptionToken(args, index);
@@ -507,7 +507,7 @@ function managedServiceNode(homeDir, env) {
     if (!homeDir) {
       return null;
     }
-    const label = env.AUROTRONE_LAUNCHD_LABEL?.trim() || `ai.aurotrone.${suffix || "gateway"}`;
+    const label = env.MAX_LAUNCHD_LABEL?.trim() || `ai.max.${suffix || "gateway"}`;
     if (!/^[A-Za-z0-9._-]+$/.test(label)) {
       return null;
     }
@@ -530,7 +530,7 @@ function managedServiceNode(homeDir, env) {
       return null;
     }
     const name =
-      env.AUROTRONE_SYSTEMD_UNIT?.trim() || `aurotrone-gateway${suffix ? `-${suffix}` : ""}`;
+      env.MAX_SYSTEMD_UNIT?.trim() || `max-gateway${suffix ? `-${suffix}` : ""}`;
     if (!/^[A-Za-z0-9._@-]+$/.test(name)) {
       return null;
     }
@@ -542,17 +542,17 @@ function managedServiceNode(homeDir, env) {
     const executable = service?.match(/^\s*ExecStart=\s*(?:"((?:[^"\\]|\\.)*)"|(\S+))/m);
     command = (executable?.[1] ?? executable?.[2])?.replace(/\\(.)/g, "$1");
   } else if (process.platform === "win32") {
-    const scriptName = env.AUROTRONE_TASK_SCRIPT_NAME?.trim() || "gateway.cmd";
+    const scriptName = env.MAX_TASK_SCRIPT_NAME?.trim() || "gateway.cmd";
     if (/[/\\]|\.\./.test(scriptName)) {
       return null;
     }
     const stateDir = resolveRecoveryPath(
-      env.AUROTRONE_STATE_DIR?.trim() ||
-        (homeDir && path.join(homeDir, `.aurotrone${suffix ? `-${suffix}` : ""}`)),
+      env.MAX_STATE_DIR?.trim() ||
+        (homeDir && path.join(homeDir, `.max${suffix ? `-${suffix}` : ""}`)),
       homeDir,
     );
     const filename = resolveRecoveryPath(
-      env.AUROTRONE_TASK_SCRIPT?.trim() || (stateDir && path.join(stateDir, scriptName)),
+      env.MAX_TASK_SCRIPT?.trim() || (stateDir && path.join(stateDir, scriptName)),
       homeDir,
     );
     const text = readWindowsServiceScript(filename);
@@ -710,11 +710,11 @@ export async function findUsableNodeRuntime({
     allowCwd: true,
   });
   const recoveryHome = resolveRecoveryPath(
-    homeDir ?? (env.AUROTRONE_HOME?.trim() || osHome),
+    homeDir ?? (env.MAX_HOME?.trim() || osHome),
     osHome,
     { allowMissing: true, allowCwd: true },
   );
-  const recoveryPath = recoveryHome && path.join(recoveryHome, ".aurotrone");
+  const recoveryPath = recoveryHome && path.join(recoveryHome, ".max");
   const recoveryRoot =
     recoveryPath &&
     resolveRecoveryPath(recoveryPath, undefined, {
@@ -730,7 +730,7 @@ export async function findUsableNodeRuntime({
         installCommand,
       })
     : null;
-  let reason = "cached Aurotrone runtime";
+  let reason = "cached Max runtime";
   const currentNode = realNodePath(process.execPath);
   if (!nodePath) {
     const seen = new Set([currentNode]);
@@ -759,7 +759,7 @@ export async function findUsableNodeRuntime({
       nodeVersion,
       installCommand,
     });
-    reason = "private Aurotrone runtime";
+    reason = "private Max runtime";
   }
   return nodePath ? { nodePath, reason } : null;
 }
@@ -775,7 +775,7 @@ export async function recoverNodeRuntime({
 } = {}) {
   if (
     process.versions.bun ||
-    env.AUROTRONE_NODE_UPDATE_RESPAWNED === "1" ||
+    env.MAX_NODE_UPDATE_RESPAWNED === "1" ||
     !process.argv[1] ||
     isForegroundGmailRunInvocation(process.argv) ||
     (process.platform !== "win32" && isNativeHookRelayInvocation(process.argv))
@@ -803,12 +803,12 @@ export async function recoverNodeRuntime({
     return false;
   }
   process.stderr.write(
-    `aurotrone: Retrying with ${JSON.stringify(nodePath)} (${reason}; ${failure ? "current Node failed runtime admission" : "recommended security patch"}).\n`,
+    `max: Retrying with ${JSON.stringify(nodePath)} (${reason}; ${failure ? "current Node failed runtime admission" : "recommended security patch"}).\n`,
   );
   return await runRespawnedChild(
-    resolveAurotroneCliRespawn({
+    resolveMaxCliRespawn({
       execPath: nodePath,
-      env: { ...withNodeRuntimePath(env, nodePath), AUROTRONE_NODE_UPDATE_RESPAWNED: "1" },
+      env: { ...withNodeRuntimePath(env, nodePath), MAX_NODE_UPDATE_RESPAWNED: "1" },
     }),
   );
 }

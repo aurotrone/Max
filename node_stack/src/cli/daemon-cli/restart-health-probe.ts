@@ -1,7 +1,7 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   classifyGatewayConnectFailure,
   ConnectErrorDetailCodes,
@@ -10,7 +10,7 @@ import {
 import { readMissingScopeError } from "../../../packages/gateway-protocol/src/gateway-error-details.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { createConfigIO } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveReadOnlyLocalGatewayAuth } from "../../gateway/call-device-auth.js";
 import { callGateway, isGatewayCredentialsRequiredError } from "../../gateway/call.js";
 import { isGatewayProtocolResponseError } from "../../gateway/client.js";
@@ -112,7 +112,7 @@ function readGatewayFailingChannels(response: { statusCode: number; body: string
 
 export async function waitForGatewayHttpReadiness(params: {
   attempts: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   deadlineAt: number;
   delayMs: number;
   probeTimeoutMs?: number;
@@ -269,7 +269,7 @@ function readUnavailablePlugins(health: unknown): UnavailablePluginHealthSummary
 export async function confirmGatewayReachable(params: {
   port: number;
   auth?: GatewayRestartProbeAuth;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   configuredProbe?: ConfiguredGatewayLocalProbe;
   env?: NodeJS.ProcessEnv;
   allowDeviceIdentityRequired?: boolean;
@@ -406,7 +406,7 @@ export async function confirmGatewayReachable(params: {
       configuredProbe
     ) {
       result.operatorScopeWarning =
-        "Gateway connected, but this CLI lacks operator.read scope; detailed health checks are unavailable. Reconnect with credentials granted operator.read, then run aurotrone gateway status --deep.";
+        "Gateway connected, but this CLI lacks operator.read scope; detailed health checks are unavailable. Reconnect with credentials granted operator.read, then run max gateway status --deep.";
       const ready = await configuredProbe.requestHttp({
         host: "127.0.0.1",
         port: params.port,
@@ -489,14 +489,14 @@ export async function confirmGatewayReachable(params: {
 
 export type GatewayRestartProbeContext = {
   auth: GatewayRestartProbeAuth | undefined;
-  config: AurotroneConfig;
+  config: MaxConfig;
 };
 
 export async function resolveGatewayRestartProbeContext(
   env: NodeJS.ProcessEnv | undefined,
   explicitAuth?: GatewayRestartProbeAuth,
   signal?: AbortSignal,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): Promise<GatewayRestartProbeContext> {
   signal?.throwIfAborted();
   const mergedEnv: NodeJS.ProcessEnv = { ...process.env, ...env };
@@ -509,7 +509,7 @@ export async function resolveGatewayRestartProbeContext(
       suppressFutureVersionWarning: true,
     })
       .readBestEffortConfig()
-      .catch((): AurotroneConfig => ({})));
+      .catch((): MaxConfig => ({})));
   signal?.throwIfAborted();
   const resolved = await resolveGatewayProbeAuthSafeWithSecretInputs({
     cfg,
@@ -524,7 +524,7 @@ export async function resolveGatewayRestartProbeContext(
 export async function inspectGatewayPortHealth(params: {
   port: number;
   auth?: GatewayRestartProbeAuth;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   configuredProbe?: ConfiguredGatewayLocalProbe;
   expectedListenerPid?: number;
   signal?: AbortSignal;

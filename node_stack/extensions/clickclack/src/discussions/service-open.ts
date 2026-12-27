@@ -1,5 +1,5 @@
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import {
   listClickClackAccountIds,
   resolveClickClackAccountAsync,
@@ -208,7 +208,7 @@ export async function openClickClackDiscussionBinding(
     return undefined;
   }
   if (!entry.sessionId?.trim()) {
-    throw new Error("Aurotrone session does not yet have a concrete session id");
+    throw new Error("Max session does not yet have a concrete session id");
   }
   const client = params.clientFactory(account);
   const workspaces = await client.workspaces();
@@ -436,7 +436,7 @@ export async function openClickClackDiscussionBinding(
     if (!currentEntry?.sessionId || currentEntry.archivedAt !== undefined) {
       await clearPendingDiscussionOpen(generationScope);
       params.warn(`unattached discussion channel remains quarantined: ${channel.id}`);
-      throw new Error("Aurotrone session became inactive while opening its ClickClack discussion");
+      throw new Error("Max session became inactive while opening its ClickClack discussion");
     }
     const nextBinding: ClickClackDiscussionBinding = {
       accountId: account.accountId,

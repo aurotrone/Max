@@ -10,22 +10,22 @@ export const legacyLauncherSource = fs.readFileSync(
 export function createLegacyLauncherFixture(state: string) {
   const prefix = path.join(state, "git-install");
   for (const id of ["previous", "candidate"]) {
-    const root = path.join(prefix, "releases", id, "aurotrone");
+    const root = path.join(prefix, "releases", id, "max");
     fs.mkdirSync(path.join(root, "dist"), { recursive: true });
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
     for (const entry of ["index.js", "entry.js"]) {
       fs.writeFileSync(path.join(root, "dist", entry), "console.log('diagnostic fixture');\n");
     }
   }
-  const target = "releases/candidate/aurotrone";
-  const slot = path.join(prefix, "aurotrone");
+  const target = "releases/candidate/max";
+  const slot = path.join(prefix, "max");
   fs.symlinkSync(path.resolve(prefix, target), slot, "junction");
-  const launcher = path.join(prefix, "aurotrone-launcher.mjs");
+  const launcher = path.join(prefix, "max-launcher.mjs");
   fs.writeFileSync(launcher, legacyLauncherSource);
   const trial = path.join(prefix, "releases", ".trial");
   const record = JSON.stringify({
     target: fs.readlinkSync(slot),
-    previous: path.resolve(prefix, "releases/previous/aurotrone"),
+    previous: path.resolve(prefix, "releases/previous/max"),
     version: "2026.11.7",
     createdAt: Date.now(),
     attempts: 0,

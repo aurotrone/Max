@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -100,7 +100,7 @@ function buildNodeContext(
     model: "claude-opus-4-8",
     ...overrides,
     sessionEntry: {
-      sessionId: "aurotrone-session",
+      sessionId: "max-session",
       updatedAt: 1,
       execHost: "node",
       execNode: "node-a",
@@ -129,7 +129,7 @@ async function createCliPackageFixture(version: string): Promise<{
   root: string;
   entrypoint: string;
 }> {
-  const root = tempDirs.make("aurotrone-cli-version-gate-");
+  const root = tempDirs.make("max-cli-version-gate-");
   const entrypoint = path.join(root, "bin", "cli.js");
   await fs.mkdir(path.dirname(entrypoint), { recursive: true });
   await fs.writeFile(
@@ -244,7 +244,7 @@ describe("runCliAgent spawn path", () => {
       "--mcp-config",
       "/tmp/gateway-mcp.json",
       "--allowedTools",
-      "mcp__aurotrone__*",
+      "mcp__max__*",
     ];
     const context = buildNodeContext({
       runId: "run-node-claude",
@@ -751,7 +751,7 @@ describe("runCliAgent spawn path", () => {
       {
         type: "result",
         result: "accepted",
-        aurotrone_interim_result: true,
+        max_interim_result: true,
         usage: { input_tokens: 10, output_tokens: 2 },
       },
       {
@@ -820,7 +820,7 @@ describe("runCliAgent spawn path", () => {
     supervisorSpawnMock.mockImplementationOnce(async (...args: unknown[]) => {
       const input = (args[0] ?? {}) as { argv?: string[] };
       systemPromptPath = requireArgAfter(input.argv, "--append-system-prompt-file");
-      expect(systemPromptPath).toContain("aurotrone-cli-system-prompt-");
+      expect(systemPromptPath).toContain("max-cli-system-prompt-");
       await expect(fs.readFile(systemPromptPath, "utf-8")).resolves.toBe(
         "Stable prefix\nDynamic suffix",
       );
@@ -842,7 +842,7 @@ describe("runCliAgent spawn path", () => {
 
   it("resends system prompts through a file for soft-resumed system-prompt drift", async () => {
     const writeSoftResumeSystemPromptFile = vi.fn(async () => ({
-      filePath: "/tmp/aurotrone-soft-resume-system-prompt.md",
+      filePath: "/tmp/max-soft-resume-system-prompt.md",
       cleanup: async () => {},
     }));
     vi.spyOn(cliHelpers, "writeCliSystemPromptFile").mockImplementation(
@@ -852,7 +852,7 @@ describe("runCliAgent spawn path", () => {
       const input = (args[0] ?? {}) as { argv?: string[] };
       expect(input.argv).toContain("resume");
       expect(input.argv).toContain("soft-cli-session");
-      expect(input.argv?.join(" ")).toContain("/tmp/aurotrone-soft-resume-system-prompt.md");
+      expect(input.argv?.join(" ")).toContain("/tmp/max-soft-resume-system-prompt.md");
       return createManagedRun({
         ...createSuccessfulProcessExit(),
         stdout: "ok",
@@ -884,7 +884,7 @@ describe("runCliAgent spawn path", () => {
         buildPreparedCliRunContext({
           cliToolAvailability: {
             native: [],
-            openAuro: ["aurotrone"],
+            openAuro: ["max"],
           },
           resolveExecutionArgs,
         }),
@@ -1059,7 +1059,7 @@ describe("runCliAgent spawn path", () => {
   });
 
   it("captures a runtime artifact while preserving a strict CLI shim invocation", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cli-strict-artifact-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-cli-strict-artifact-"));
     const implementation = path.join(dir, "2.1.205");
     const executable = path.join(dir, "claude-fixture");
     try {
@@ -1420,7 +1420,7 @@ describe("runCliAgent spawn path", () => {
     supervisorSpawnMock.mockImplementationOnce(async (...args: unknown[]) => {
       const input = args[0] as Parameters<ReturnType<typeof getProcessSupervisor>["spawn"]>[0];
       const captureHandle = markMcpLoopbackToolCallStarted({
-        captureKey: input.env?.AUROTRONE_MCP_CLI_CAPTURE_KEY ?? "",
+        captureKey: input.env?.MAX_MCP_CLI_CAPTURE_KEY ?? "",
         toolName: "message",
         args: { action: "send", target: "chat123", message: "done" },
       });
@@ -1513,7 +1513,7 @@ describe("runCliAgent spawn path", () => {
   });
 
   it("keeps selected Claude auth authoritative over ambient and configured credentials", async () => {
-    vi.stubEnv("AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV", '["ANTHROPIC_API_KEY"]');
+    vi.stubEnv("MAX_LIVE_CLI_BACKEND_PRESERVE_ENV", '["ANTHROPIC_API_KEY"]');
     vi.stubEnv("ANTHROPIC_API_KEY", "ambient-api-key");
     mockSuccessfulCliRun(CLAUDE_OK_JSONL);
 

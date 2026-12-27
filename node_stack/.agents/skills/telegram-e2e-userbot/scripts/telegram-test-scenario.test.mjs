@@ -418,7 +418,7 @@ for (const status of ["setup-failed", "truncated", "deletion-pending-verificatio
     const f = fixture();
     f.credential.driverEnv.TELEGRAM_USER_DRIVER_STATE_DIR = root;
     const intent = {
-      title: "Aurotrone QA forum uncertain",
+      title: "Max QA forum uncertain",
       testerUserId: "123",
       createdAt: "2026-10-10T14:32:19Z",
       status,

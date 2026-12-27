@@ -2,13 +2,13 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { acquireTestPortBlock, withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { acquireTestPortBlock, withEnvAsync, withTempDir } from "max/plugin-sdk/test-env";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it } from "vitest";
 import { relayTestKey } from "../../chrome-extension/relay-key.test-support.js";
 import { startBrowserControlServiceFromConfig } from "../control-service.js";
@@ -27,7 +27,7 @@ async function expectClosed(port: number) {
   }
 }
 
-it.each(["extension", "aurotrone"] as const)(
+it.each(["extension", "max"] as const)(
   "starts only configured extension relays with HTTP control (chrome driver=%s)",
   async (driver) => {
     const claim = await acquireTestPortBlock({ offsets: [0, 2, 10, 11] });
@@ -44,11 +44,11 @@ it.each(["extension", "aurotrone"] as const)(
         }
         await withEnvAsync(
           {
-            AUROTRONE_STATE_DIR: dir,
-            AUROTRONE_OAUTH_DIR: credentials,
-            AUROTRONE_GATEWAY_PORT: String(claim.port),
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
+            MAX_STATE_DIR: dir,
+            MAX_OAUTH_DIR: credentials,
+            MAX_GATEWAY_PORT: String(claim.port),
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
           },
           async () => {
             const config = {

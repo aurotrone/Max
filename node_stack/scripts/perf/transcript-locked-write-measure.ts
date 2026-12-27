@@ -11,9 +11,9 @@ import { setImmediate } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { MessageChannel } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SqliteTranscriptSnapshotState } from "../../src/config/sessions/session-accessor.sqlite-read.js";
-import type { AgentWorkerOperationContext } from "../../src/state/aurotrone-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../src/state/max-agent-operation-context.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -52,14 +52,14 @@ if (values.owner) {
 const parent = path.resolve(".local");
 await mkdir(parent, { recursive: true });
 const root = await mkdtemp(path.join(parent, "transcript-locked-write-"));
-const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root };
-Object.assign(process.env, { AUROTRONE_STATE_DIR: root, AUROTRONE_HOME: root });
+const env = { ...process.env, MAX_STATE_DIR: root, MAX_HOME: root };
+Object.assign(process.env, { MAX_STATE_DIR: root, MAX_HOME: root });
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 setRuntimeConfigSnapshot({
   logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
 });
-const agent = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const agent = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { replaceSqliteTranscriptEventsInTransaction } =
@@ -100,14 +100,14 @@ const { port1, port2 } = new MessageChannel();
 try {
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const options = { agentId: "main", env, path: path.join(root, "agent.sqlite") };
-    const database = agent.openAurotroneAgentDatabase(options);
+    const database = agent.openMaxAgentDatabase(options);
     const scope = (sessionId: string) => ({
       agentId: "main",
       path: database.path,
       sessionKey: `agent:main:${sessionId}`,
       sessionId,
     });
-    agent.runAurotroneAgentWriteTransaction(() => {
+    agent.runMaxAgentWriteTransaction(() => {
       for (let index = 0; index < sessions; index++) {
         replaceSessionEntryInDatabase(database, scope(`background-${index}`).sessionKey, {
           sessionId: `background-${index}`,
@@ -134,7 +134,7 @@ try {
     );
     for (const length of lengths) {
       const target = scope(`history-${length}`);
-      agent.runAurotroneAgentWriteTransaction(() => {
+      agent.runMaxAgentWriteTransaction(() => {
         replaceSessionEntryInDatabase(database, target.sessionKey, {
           sessionId: target.sessionId,
           updatedAt: 1,
@@ -240,7 +240,7 @@ try {
         entry.durationMs += value.durationMs;
         sql.set(value.sql, entry);
       };
-      const statements = channel("aurotrone.database.statement");
+      const statements = channel("max.database.statement");
       statements.subscribe(observe);
       const stop = startSqliteStatementTiming();
       try {
@@ -384,7 +384,7 @@ try {
             open: () => database,
             admit() {},
             writeTransaction(operationLabel, _owner, write) {
-              return agent.runAurotroneAgentWriteTransaction(
+              return agent.runMaxAgentWriteTransaction(
                 () => {
                   const before = performance.now();
                   try {
@@ -476,7 +476,7 @@ try {
 } finally {
   port1.close();
   port2.close();
-  await agent.closeAurotroneAgentDatabasesAsync(root);
-  await closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync(root);
+  await closeMaxStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

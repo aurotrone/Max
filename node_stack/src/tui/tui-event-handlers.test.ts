@@ -969,11 +969,11 @@ describe("tui-event-handlers: handleAgentEvent", () => {
     const h = createHarness({ activeChatRunId: "run-message-tool" });
     const sourceReply = {
       ...textMessage("Tool reply"),
-      __aurotrone: { id: "message-tool-source-reply", seq: 7 },
+      __max: { id: "message-tool-source-reply", seq: 7 },
     };
     const automaticReply = {
       ...textMessage("Final reply"),
-      __aurotrone: { id: "automatic-final-reply", seq: 8 },
+      __max: { id: "automatic-final-reply", seq: 8 },
     };
     h.chat(h.runId, { state: "final", message: sourceReply });
     h.chat(h.runId, { state: "final", message: automaticReply });
@@ -1043,14 +1043,14 @@ describe("tui-event-handlers: handleAgentEvent", () => {
       const h = createHarness({ activeChatRunId: "pair-run" });
       const canonical = {
         ...textMessage("Setup code: [login code redacted]"),
-        __aurotrone: { id: "pair-reply", runId: h.runId, seq: 1 },
+        __max: { id: "pair-reply", runId: h.runId, seq: 1 },
       };
       h.chat(h.runId, {
         state: "final",
         message: {
           ...canonical,
           content: [{ type: "text", text: "Setup code: synthetic-private-code" }],
-          aurotronePrivateCommand: {
+          maxPrivateCommand: {
             content: canonical.content,
             text: "Setup code: [login code redacted]",
           },
@@ -1087,7 +1087,7 @@ describe("tui-event-handlers: handleAgentEvent", () => {
           messageSeq: 99,
           message: {
             ...textMessage("Canonical cross-client prompt.", "user"),
-            __aurotrone: {
+            __max: {
               id: "persisted-user",
               idempotencyKey: "persisted-run:user",
               seq: 7,
@@ -1126,7 +1126,7 @@ describe("tui-event-handlers: handleAgentEvent", () => {
         message: {
           role: "user",
           content: "Partially imported prompt.",
-          __aurotrone: {
+          __max: {
             id: "provider-local-id",
             importedFrom: "claude-cli",
             ...(persistedSequence === null ? {} : { seq: persistedSequence }),
@@ -1152,7 +1152,7 @@ describe("tui-event-handlers: handleAgentEvent", () => {
           : {
               role: "user",
               content: "private previous-session prompt",
-              __aurotrone: { id: "previous-session-message", seq: 1 },
+              __max: { id: "previous-session-message", seq: 1 },
             },
       });
       expect(h.state.currentSessionId).toBe(newer ? "session-other" : "session-current");

@@ -56,7 +56,7 @@ suite.define(() => {
         await page.locator(".sidebar-issues-button:visible").click();
         const panel = page.locator("#sidebar-issues-panel");
         const row = panel.locator(
-          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'max-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         const summary = row.locator("summary");
         await summary.click();
@@ -80,9 +80,9 @@ suite.define(() => {
         ).toBe(true);
         const review = row.getByRole("button", { name: "View update details", exact: true });
         await review.press("Enter");
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         await dialog
-          .getByText(/Aurotrone couldn't finish updating/)
+          .getByText(/Max couldn't finish updating/)
           .first()
           .waitFor();
         expect(await dialog.textContent()).toContain("preflight-no-good-commit");
@@ -118,7 +118,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         const toast = page.locator(".app-toast-lane--top-right .app-toast");
-        await toast.getByText("Preparing Aurotrone update…").waitFor();
+        await toast.getByText("Preparing Max update…").waitFor();
         await page.screenshot({
           path: path.join(suite.artifactDir, "update-toast-waiting.png"),
           animations: "disabled",
@@ -150,7 +150,7 @@ suite.define(() => {
         await gateway.setMethodResponse("update.runs.get", { run: failed });
         await gateway.setMethodResponse("update.status", { lastRun: failed });
         await gateway.closeLatest();
-        await toast.getByText("Aurotrone couldn’t finish the update.").waitFor();
+        await toast.getByText("Max couldn’t finish the update.").waitFor();
         await page.screenshot({
           path: path.join(suite.artifactDir, "update-toast-failed.png"),
           animations: "disabled",
@@ -191,10 +191,10 @@ suite.define(() => {
         await page.clock.install();
         await page.goto(suite.server.baseUrl + "chat");
         const toast = page.locator(".app-toast-lane--top-right .app-toast");
-        await toast.getByText("Updating Aurotrone…").waitFor();
+        await toast.getByText("Updating Max…").waitFor();
         await pauseVirtualClock(page);
         await page.clock.fastForward(12_000);
-        expect(await toast.getByText("Updating Aurotrone…").isVisible()).toBe(true);
+        expect(await toast.getByText("Updating Max…").isVisible()).toBe(true);
 
         const failed = {
           ...run,
@@ -217,7 +217,7 @@ suite.define(() => {
         });
         await gateway.waitForRequest("update.runs.get", { after });
         await gateway.resolveDeferred("update.runs.get", { run: failed });
-        const error = toast.getByText("Aurotrone couldn’t finish the update.");
+        const error = toast.getByText("Max couldn’t finish the update.");
         await error.waitFor();
         await page.clock.fastForward(4_000);
         await toast.hover();
@@ -248,7 +248,7 @@ suite.define(() => {
         const card = page.locator('[data-attention-kind="updateAvailable"]');
         await card.locator("summary").click();
         await card.getByRole("button", { name: "View update details", exact: true }).click();
-        const inboxReport = page.locator('aurotrone-modal-dialog [data-run-status="failed"]');
+        const inboxReport = page.locator('max-modal-dialog [data-run-status="failed"]');
         await inboxReport.waitFor();
         expect(await inboxReport.textContent()).toContain("Synthetic installer output");
         expect(await toast.count()).toBe(0);
@@ -263,8 +263,8 @@ suite.define(() => {
   });
 
   it.each([
-    ["rolled-back", "Aurotrone update rolled back", "Update to 2.0.0 rolled back"],
-    ["skipped", "Aurotrone update skipped", "1 check with no new version"],
+    ["rolled-back", "Max update rolled back", "Update to 2.0.0 rolled back"],
+    ["skipped", "Max update skipped", "1 check with no new version"],
   ] as const)(
     "expires an app update warning (%s) without removing its report",
     async (status, message, report) => {
@@ -290,7 +290,7 @@ suite.define(() => {
           await page.clock.install();
           await page.goto(suite.server.baseUrl + "chat");
           const toast = page.locator(".app-toast-lane--top-right .app-toast");
-          await toast.getByText("Updating Aurotrone…").waitFor();
+          await toast.getByText("Updating Max…").waitFor();
           await pauseVirtualClock(page);
           const finished = {
             ...run,
@@ -373,7 +373,7 @@ suite.define(() => {
         const card = page.locator('[data-attention-kind="updateAvailable"]');
         await inbox.click();
         await card
-          .getByText(/Aurotrone couldn't finish updating/)
+          .getByText(/Max couldn't finish updating/)
           .first()
           .waitFor();
 
@@ -394,7 +394,7 @@ suite.define(() => {
           },
         });
         const release = page.locator(
-          'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
+          'max-sidebar-update-card[data-attention-kind="updateAvailable"]',
         );
         await release.getByText("Update available", { exact: true }).waitFor();
         await release.locator("summary").hover();
@@ -435,7 +435,7 @@ suite.define(() => {
             verification: recorded ? { serviceRunning: true, runningVersion: recorded } : {},
             target: { kind: "git", channel: "dev" },
             finishedAtMs: Date.now(),
-            origin: { nextAction: "Run aurotrone update." },
+            origin: { nextAction: "Run max update." },
           } as const;
           const schedule = {
             channel: "dev",
@@ -467,7 +467,7 @@ suite.define(() => {
             await page.getByRole("button", { name: "Retry update", exact: true }).count(),
           ).toBe(historical ? 0 : 1);
           if (historical) {
-            expect(await surface.textContent()).not.toContain("Run aurotrone update.");
+            expect(await surface.textContent()).not.toContain("Run max update.");
           }
           expect(await gateway.getRequests("update.run")).toHaveLength(0);
           const frame = await takeControlUiScreenshotFrame(page, surface, [surface], {
@@ -608,7 +608,7 @@ suite.define(() => {
           .locator(".updates-timeline")
           .getByRole("button", { name: "Update and restart", exact: true })
           .click();
-        const dialog = page.locator("aurotrone-modal-dialog");
+        const dialog = page.locator("max-modal-dialog");
         await dialog.getByRole("button", { name: "Update and restart", exact: true }).waitFor();
         expect(await gateway.getRequests("update.run")).toHaveLength(0);
 
@@ -617,9 +617,9 @@ suite.define(() => {
         expect((await gateway.waitForRequest("update.runs.get")).params).toEqual({
           runId: run.runId,
         });
-        const runView = dialog.locator("aurotrone-update-run-view");
+        const runView = dialog.locator("max-update-run-view");
         const runDetails = runView.locator(".update-run-view__details");
-        await text(runView, "⬆️ Aurotrone update in progress: staging.").waitFor();
+        await text(runView, "⬆️ Max update in progress: staging.").waitFor();
         await text(runDetails, "Downloading the update package.", false).waitFor();
         const installationSteps = runView.locator(".update-run-view__step-list");
         await installationSteps.locator(":scope > summary").click();
@@ -677,7 +677,7 @@ suite.define(() => {
           status: run.status,
           updatedAtMs: run.updatedAtMs,
         });
-        const headline = "✅ Aurotrone updated to 2.0.0.";
+        const headline = "✅ Max updated to 2.0.0.";
         await text(runView, headline).first().waitFor();
         await text(runView, "Gateway downtime: 1s.", false).waitFor();
         await text(
@@ -704,7 +704,7 @@ suite.define(() => {
         expect(await gateway.getRequests("update.run")).toHaveLength(1);
 
         await dialog
-          .locator("aurotrone-modal-actions")
+          .locator("max-modal-actions")
           .getByRole("button", { name: "Close", exact: true })
           .click();
         await dialog.waitFor({ state: "detached" });

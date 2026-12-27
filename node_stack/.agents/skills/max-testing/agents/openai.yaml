@@ -1,0 +1,4 @@
+interface:
+  display_name: "Max Testing"
+  short_description: "Choose cheap, targeted Max validation"
+  default_prompt: "Use $max-testing to choose the cheapest safe test or CI verification path, inspect failures, and rerun only the relevant Max lane."

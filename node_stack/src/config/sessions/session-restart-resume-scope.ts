@@ -79,7 +79,7 @@ export type PendingSessionShellCalls = {
   };
 };
 
-const GATEWAY_RESTART_RESUME_SCOPE_ENV = "AUROTRONE_GATEWAY_RESTART_RESUME_SCOPE";
+const GATEWAY_RESTART_RESUME_SCOPE_ENV = "MAX_GATEWAY_RESTART_RESUME_SCOPE";
 
 export function resolveRestartResumeScope(
   env: NodeJS.ProcessEnv = process.env,

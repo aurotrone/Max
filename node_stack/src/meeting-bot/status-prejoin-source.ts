@@ -93,7 +93,7 @@ export function createMeetingStatusPreludeSource(
   // Keep these names scoped: older plugin lifecycle fragments declare their own helpers.
   const meetingAudioInput = (() => {
     const isVirtualAudioDevice = (value) =>
-      /^(?:blackhole 2ch(?: \\(virtual\\))?|aurotrone meeting audio)$/i.test(
+      /^(?:blackhole 2ch(?: \\(virtual\\))?|max meeting audio)$/i.test(
         String(value || "").replace(/\\s+/g, " ").trim()
       );
     const isVirtualAudioDeviceNode = (node) => [
@@ -293,7 +293,7 @@ export function createMeetingStatusPreludeSource(
   );
   const identityMatchedUrl = Boolean(expectedIdentity && currentIdentity === expectedIdentity);
   const identityVerifiedBeforeCall = identityMatchedUrl;
-  const previousRemoteCapture = window.__aurotroneMeetingRemoteAudio;
+  const previousRemoteCapture = window.__maxMeetingRemoteAudio;
   if (canMutateSession && allowSessionAdoption && previousRemoteCapture && previousRemoteCapture.sessionId !== sessionId) {
     await previousRemoteCapture.stop();
   }

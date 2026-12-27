@@ -1,5 +1,5 @@
-import type { Root } from "@aurotrone/fs-safe/root";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import type { Root } from "@max/fs-safe/root";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { readObservationSnapshot } from "../infra/fs-observation-snapshot.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 

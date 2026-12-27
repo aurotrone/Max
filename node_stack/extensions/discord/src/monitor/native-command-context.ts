@@ -1,9 +1,9 @@
 import {
   resolveNativeCommandSessionTargets,
   type CommandArgs,
-} from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
 import { resolveDiscordConversationIdentity } from "../conversation-identity.js";
 import type { BaseComponentInteraction, CommandInteraction } from "../internal/discord.js";
 import { getDiscordRuntime } from "../runtime.js";
@@ -20,7 +20,7 @@ import type { resolveDiscordNativeInteractionChannelContext } from "./native-int
 import { buildDiscordRoutePeer } from "./route-resolution.js";
 
 export async function buildDiscordNativeInteractionContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompt: string;
   commandArgs: CommandArgs;
   buildContext: DiscordBuildInboundContext;

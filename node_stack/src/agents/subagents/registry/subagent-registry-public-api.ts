@@ -1,5 +1,5 @@
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { prepareRequesterCronAuthority } from "../requester-cron-authority.js";
 import { resolveRecordedRequester } from "./subagent-child-owner-match.js";
 import type { SubagentLifecycleController } from "./subagent-registry-lifecycle.js";
@@ -33,7 +33,7 @@ import { isSubagentRunQueued } from "./subagent-run-liveness.js";
 
 export function createSubagentRegistryPublicApi(config: {
   runs: Map<string, SubagentRunRecord>;
-  restoreOnce: (context?: AurotroneStateWorkerContext) => Promise<void>;
+  restoreOnce: (context?: MaxStateWorkerContext) => Promise<void>;
   settleRequesterTurn: SubagentLifecycleController["settleRequesterTurnAfterSessionSpawns"];
   markRequesterYielded: SubagentLifecycleController["markRequesterTurnYielded"];
 }) {
@@ -253,7 +253,7 @@ export function createSubagentRegistryPublicApi(config: {
   async function markRequesterTurnYielded(
     params: Parameters<SubagentLifecycleController["markRequesterTurnYielded"]>[0],
   ): Promise<number> {
-    const stateContext = params.stateContext ?? captureAurotroneStateWorkerContext();
+    const stateContext = params.stateContext ?? captureMaxStateWorkerContext();
     const assertCurrent = () => {
       assertSubagentRegistryWriteSourceCurrent(stateContext);
       params.assertCurrent?.();
@@ -312,7 +312,7 @@ export function createSubagentRegistryPublicApi(config: {
       hasPendingWork: () => boolean;
       acknowledgment?: string;
     }) => {
-      const stateContext = captureAurotroneStateWorkerContext();
+      const stateContext = captureMaxStateWorkerContext();
       const assertCurrent = () => assertSubagentRegistryWriteSourceCurrent(stateContext);
       assertCurrent();
       await restoreOnce(stateContext);

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import {
   readSqliteDatabasePendingScopedWriteToken,
@@ -22,8 +22,8 @@ import {
   captureSessionRowChanges,
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import { readStagedConversationPublications } from "./session-accessor.sqlite-conversation-publication.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import { captureSessionEntrySnapshot } from "./session-accessor.sqlite-entry-snapshot.js";
@@ -96,11 +96,11 @@ export function createSessionActorWorker(
     ...sessionIds.map(sqliteSessionIdWriteScope),
   ];
   const token = (
-    database: Pick<AurotroneAgentDatabase, "db">,
+    database: Pick<MaxAgentDatabase, "db">,
     target: SessionActorTarget,
     sessionIds?: readonly string[],
   ) => readSqliteDatabaseScopedWriteToken(database.db, scopes(target, sessionIds));
-  const retainedState = (database: Pick<AurotroneAgentDatabase, "db">, sessionKey: string) => {
+  const retainedState = (database: Pick<MaxAgentDatabase, "db">, sessionKey: string) => {
     if (closed) {
       return undefined;
     }
@@ -125,7 +125,7 @@ export function createSessionActorWorker(
       : undefined;
   };
   const stageResidentState = (
-    database: Pick<AurotroneAgentDatabase, "db">,
+    database: Pick<MaxAgentDatabase, "db">,
     working: SessionActorStoredState,
   ) => {
     const sessionKey = working.hot.target.sessionKey;
@@ -150,7 +150,7 @@ export function createSessionActorWorker(
     });
   };
   const prepareParticipantUpdate = (
-    database: Pick<AurotroneAgentDatabase, "db">,
+    database: Pick<MaxAgentDatabase, "db">,
     sessionKey: string,
     singleStatement = false,
   ) => {
@@ -204,12 +204,12 @@ export function createSessionActorWorker(
       },
     };
   };
-  const registerParticipantOwner = (database: AurotroneAgentDatabase) =>
+  const registerParticipantOwner = (database: MaxAgentDatabase) =>
     registerSessionActorParticipantOwner(database, {
       read: (opened, sessionKey) => retainedState(opened, sessionKey)?.hot.participants,
       prepare: prepareParticipantUpdate,
     });
-  const prepareEntryPatch = (database: AurotroneAgentDatabase, sessionKey: string) => {
+  const prepareEntryPatch = (database: MaxAgentDatabase, sessionKey: string) => {
     const before = retainedState(database, sessionKey);
     const selected = before?.entryRows.get(sessionKey);
     if (!before?.hot.entry || !selected) {
@@ -281,7 +281,7 @@ export function createSessionActorWorker(
       publish,
     };
   };
-  const registerTranscriptRewriteOwner = (database: AurotroneAgentDatabase) =>
+  const registerTranscriptRewriteOwner = (database: MaxAgentDatabase) =>
     registerSessionActorTranscriptRewriteOwner(database, {
       read(opened, scope) {
         if (readSessionActorTransactionState(opened)) {
@@ -356,7 +356,7 @@ export function createSessionActorWorker(
     }
   };
   const read = (
-    database: AurotroneAgentDatabase,
+    database: MaxAgentDatabase,
     target: SessionActorTarget,
   ): SessionActorStoredState => {
     const resident = residents.get(target.sessionKey);
@@ -409,7 +409,7 @@ export function createSessionActorWorker(
       const phase = command.type.slice("session.actor.".length) as SessionActorPhase | "read";
       const observed = observeSessionActorCommand(phase);
       const target = command.input.target;
-      let database: AurotroneAgentDatabase | undefined;
+      let database: MaxAgentDatabase | undefined;
       let committed = false;
       let stale: Extract<SessionActorOutcome<never>, { kind: "stale-version" }> | undefined;
       try {
@@ -429,7 +429,7 @@ export function createSessionActorWorker(
         }
         const payloadBytes = transcriptPayloadBytes(command);
         const diagnosticContext: Record<string, number | boolean | undefined> = { payloadBytes };
-        const apply = (opened: AurotroneAgentDatabase): { kind: "committed" } => {
+        const apply = (opened: MaxAgentDatabase): { kind: "committed" } => {
           database = opened;
           registerSessionActorEntryPatchOwner(opened, prepareEntryPatch);
           registerParticipantOwner(opened);

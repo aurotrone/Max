@@ -6,7 +6,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { createGardenKeeperDesign } from "./avatar-design.test-support.js";
 import { GatewayClient, type GatewayClientOptions } from "./client.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
@@ -52,18 +52,18 @@ it(
   "generates through authenticated RPC and provider I/O, rejecting read-only and revoked callers",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "avatar-generation-e2e",
       env: {
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     });
     const arrivals = [createDeferred(), createDeferred(), createDeferred()];

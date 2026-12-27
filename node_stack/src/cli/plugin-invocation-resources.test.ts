@@ -19,16 +19,16 @@ const expectedRows = [{ value: "registrar" }, { value: "action" }];
 const activePhases = ["opened", "registrar-entered", "registrar-completed", "action-entered"];
 
 it("keeps native plugin resources through registration and action, then disposes at CLI completion", async () => {
-  const root = tempDirs.make("aurotrone-cli-registration-resources-");
+  const root = tempDirs.make("max-cli-registration-resources-");
   const pluginDir = path.join(root, "plugin");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const eventsPath = path.join(root, "resource-events.log");
   const databasePath = path.join(root, "runtime.sqlite");
   fs.mkdirSync(pluginDir);
   fs.mkdirSync(stateDir);
   const files = {
-    "aurotrone.plugin.json": JSON.stringify({
+    "max.plugin.json": JSON.stringify({
       id: "cli-native-resource",
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     }),
@@ -110,11 +110,11 @@ module.exports = {
       TMPDIR: process.env.TMPDIR,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_NO_RESPAWN: "1",
       NODE_DISABLE_COMPILE_CACHE: "1",
       TSX_TSCONFIG_PATH: fileURLToPath(new URL("../../tsconfig.json", import.meta.url)),
       NO_COLOR: "1",

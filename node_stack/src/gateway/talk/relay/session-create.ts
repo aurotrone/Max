@@ -60,7 +60,7 @@ import { enqueueRelayVoiceTranscript } from "./voice.js";
 
 const RELAY_OUTPUT_AUDIO_FRAME_BYTES = 960;
 const PROVIDER_CANCELLED_CONSULT_PROMPT = [
-  "The earlier Aurotrone request was interrupted before it reported back, so its outcome is unknown; some steps may already have happened.",
+  "The earlier Max request was interrupted before it reported back, so its outcome is unknown; some steps may already have happened.",
   "Do not say it finished or that nothing happened. Check what was done before running it again.",
 ].join(" ");
 
@@ -507,7 +507,7 @@ export function createTalkRealtimeRelaySession(
           if (forcedConsult.kind === "already_delivered") {
             const result = relay.harness.forcedConsults.isCancelled(forcedConsult.handle)
               ? buildRealtimeVoiceAgentCancelProviderResult(
-                  "Aurotrone cancelled this consult before completion. Do not restart it.",
+                  "Max cancelled this consult before completion. Do not restart it.",
                 )
               : buildAlreadyDeliveredToolResult();
             return submitFinalProviderToolResult({

@@ -67,7 +67,7 @@ const root = path.resolve(values["state-dir"]);
 const fixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
-if (!isRecord(fixture) || fixture.format !== "aurotrone-team-shape-v1") {
+if (!isRecord(fixture) || fixture.format !== "max-team-shape-v1") {
   throw new Error("Expected generated team-shape fixture; never use live state");
 }
 const fixtureNow = Number(fixture.now);
@@ -95,15 +95,15 @@ const sessionKey = `agent:main:${sessionId}`;
 const seedDir = path.join(root, "history-diff-fixture");
 const seedPath = path.join(seedDir, "summary.json");
 const profile = `team-shape-${port}`;
-const env = createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+const env = createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-${profile}`,
-    AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.${profile}`,
-    AUROTRONE_WINDOWS_TASK_NAME: `Aurotrone Gateway (${profile})`,
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: root,
+    MAX_PROFILE: profile,
+    MAX_SYSTEMD_UNIT: `max-gateway-${profile}`,
+    MAX_LAUNCHD_LABEL: `ai.max.${profile}`,
+    MAX_WINDOWS_TASK_NAME: `Max Gateway (${profile})`,
+    MAX_SKIP_CHANNELS: "1",
     TMPDIR: path.join(root, "tmp"),
   },
 });
@@ -166,8 +166,8 @@ async function seed() {
     const [{ captureSessionDiffBaseline }, agentDb, stateDb, entries, transcripts, lifecycle] =
       await Promise.all([
         import("../../src/sessions/session-diff.js"),
-        import("../../src/state/aurotrone-agent-db.js"),
-        import("../../src/state/aurotrone-state-db.js"),
+        import("../../src/state/max-agent-db.js"),
+        import("../../src/state/max-state-db.js"),
         import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
         import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
         import("../../src/shared/global-singleton.js"),
@@ -190,7 +190,7 @@ async function seed() {
         const repository = await repositories.resolveRepositoryIdentity(repo);
         managedBinding.repoRoot = repository.repoRoot;
         const baseCommit = (await git("rev-parse", "HEAD")).stdout.trim();
-        stateDb.runAurotroneStateWriteTransaction(
+        stateDb.runMaxStateWriteTransaction(
           ({ db }) => {
             registry.insertRegistryWorktreeInDatabase(db, {
               record: {
@@ -237,7 +237,7 @@ async function seed() {
         );
       }
       const databaseOptions = { agentId: "main", env };
-      agentDb.runAurotroneAgentWriteTransaction((database) => {
+      agentDb.runMaxAgentWriteTransaction((database) => {
         if (entries.readExactSessionEntryRow(database, sessionKey)) {
           throw new Error("Synthetic history/diff session already exists");
         }
@@ -312,7 +312,7 @@ async function seed() {
           });
           parentId = id;
         }
-        agentDb.runAurotroneAgentWriteTransaction((database) => {
+        agentDb.runMaxAgentWriteTransaction((database) => {
           transcripts.appendTranscriptEventsInTransaction(
             database,
             { ...databaseOptions, sessionId, sessionKey },
@@ -332,9 +332,9 @@ async function seed() {
           `Synthetic untracked file ${index}\n${"Synthetic new line\n".repeat(64)}`,
         );
       }
-      const database = agentDb.openAurotroneAgentDatabase(databaseOptions);
+      const database = agentDb.openMaxAgentDatabase(databaseOptions);
       const summary = {
-        format: "aurotrone-history-diff-v1",
+        format: "max-history-diff-v1",
         sessionKey,
         sessionId,
         logicalBytes,
@@ -350,8 +350,8 @@ async function seed() {
       console.log(JSON.stringify(summary));
     } finally {
       await Promise.all([
-        agentDb.closeAurotroneAgentDatabasesAsync(),
-        stateDb.closeAurotroneStateDatabaseAsync(),
+        agentDb.closeMaxAgentDatabasesAsync(),
+        stateDb.closeMaxStateDatabaseAsync(),
       ]);
       await lifecycle.drainGlobalSingletonLifecycleState();
     }
@@ -375,7 +375,7 @@ const summarize = (numbers: number[]) => {
 
 async function measure() {
   const seeded: unknown = JSON.parse(readFileSync(seedPath, "utf8"));
-  if (!isRecord(seeded) || seeded.format !== "aurotrone-history-diff-v1") {
+  if (!isRecord(seeded) || seeded.format !== "max-history-diff-v1") {
     throw new Error("Run --seed once while the fixture is offline");
   }
   const seededCount = (field: "trackedFiles" | "untrackedFiles") => {
@@ -406,7 +406,7 @@ async function measure() {
   let gatewayEnv: NodeJS.ProcessEnv = {
     ...env,
     GIT_TRACE2_EVENT: gitTracePath,
-    ...(historySource ? { AUROTRONE_BENCH_HISTORY_SOURCE: path.resolve(historySource) } : {}),
+    ...(historySource ? { MAX_BENCH_HISTORY_SOURCE: path.resolve(historySource) } : {}),
   };
   if (diffSource) {
     if (path.resolve(values.entry) !== path.resolve("src/entry.ts")) {
@@ -430,7 +430,7 @@ registerHooks({ load(url, context, nextLoad) {
     gatewayEnv.NODE_OPTIONS = `--require=${JSON.stringify(preload)}`;
   }
   if (scopedReader) {
-    const config: unknown = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+    const config: unknown = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
     if (!isRecord(config) || !isRecord(config.gateway)) {
       throw new Error("Expected generated Gateway configuration");
     }
@@ -456,7 +456,7 @@ registerHooks({ load(url, context, nextLoad) {
     };
     const configPath = path.join(output, "gateway-config.json");
     writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
-    gatewayEnv = { ...gatewayEnv, AUROTRONE_CONFIG_PATH: configPath };
+    gatewayEnv = { ...gatewayEnv, MAX_CONFIG_PATH: configPath };
   }
   const clients: ReturnType<typeof createGatewayWsClient>[] = [];
   const readerProfileIds = new Set<string>();
@@ -586,7 +586,7 @@ registerHooks({ load(url, context, nextLoad) {
         minProtocol: PROTOCOL_VERSION,
         maxProtocol: PROTOCOL_VERSION,
         client: {
-          id: scopedReader ? "aurotrone-control-ui" : "gateway-client",
+          id: scopedReader ? "max-control-ui" : "gateway-client",
           displayName: "synthetic-history-diff-measurement",
           version: "1.0.0",
           platform: process.platform,

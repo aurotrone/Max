@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import type { processGatewayAllowlist } from "./bash-tools.exec-host-gateway.js";
@@ -34,7 +34,7 @@ const createGuardTool = () =>
 const runExec = (command: string, workdir = process.cwd()) =>
   createGuardTool().execute("call-exec-guard", { command, workdir });
 const withScripts = <T>(files: Record<string, string>, run: (workdir: string) => Promise<T>) =>
-  withTempDir("aurotrone-exec-guard-", async (workdir) => {
+  withTempDir("max-exec-guard-", async (workdir) => {
     for (const [name, source] of Object.entries(files)) {
       const file = path.join(workdir, name);
       await fs.mkdir(path.dirname(file), { recursive: true });
@@ -52,15 +52,15 @@ beforeEach(() => {
 
 it("blocks interactive channel login commands from exec", async () => {
   for (const command of [
-    "aurotrone channels login --channel whatsapp --verbose",
-    "pnpm exec aurotrone channels login --channel whatsapp",
-    "sudo -u aurotrone bash -lc 'aurotrone channels login --channel whatsapp'",
-    "sudo -EH bash -lc 'aurotrone channels login --channel whatsapp'",
-    "env env env env env env aurotrone channels login --channel whatsapp",
-    "env -S 'aurotrone channels' login --channel whatsapp",
+    "max channels login --channel whatsapp --verbose",
+    "pnpm exec max channels login --channel whatsapp",
+    "sudo -u max bash -lc 'max channels login --channel whatsapp'",
+    "sudo -EH bash -lc 'max channels login --channel whatsapp'",
+    "env env env env env env max channels login --channel whatsapp",
+    "env -S 'max channels' login --channel whatsapp",
   ]) {
     await expect(runExec(command)).rejects.toThrow(
-      /exec cannot run interactive Aurotrone channel login commands/,
+      /exec cannot run interactive Max channel login commands/,
     );
   }
 });
@@ -112,18 +112,18 @@ describeNonWin("exec launch preparation", () => {
   });
 });
 
-describeNonWin("exec sqlite3 against live Aurotrone state", () => {
+describeNonWin("exec sqlite3 against live Max state", () => {
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   it.each([
     ["path", (databasePath: string) => JSON.stringify(databasePath)],
-    ["file: URI", () => '"file:$AUROTRONE_STATE_DIR/state/aurotrone.sqlite?mode=ro"'],
+    ["file: URI", () => '"file:$MAX_STATE_DIR/state/max.sqlite?mode=ro"'],
   ])("starts sqlite3 on a live state %s", async (_kind, target) => {
-    await withTempDir("aurotrone-exec-live-sqlite-", async (root) => {
+    await withTempDir("max-exec-live-sqlite-", async (root) => {
       const stateDir = path.join(root, "state");
-      const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
+      const databasePath = path.join(stateDir, "state/max.sqlite");
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const sqlitePath = path.join(root, "sqlite3");
       const markerPath = path.join(root, "sqlite-spawned");
@@ -135,7 +135,7 @@ describeNonWin("exec sqlite3 against live Aurotrone state", () => {
         },
       );
       await withEnvAsync(
-        { HOME: root, USERPROFILE: root, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir },
+        { HOME: root, USERPROFILE: root, MAX_HOME: root, MAX_STATE_DIR: stateDir },
         async () => {
           const result = await runExec(
             `${JSON.stringify(sqlitePath)} ${target(databasePath)} "PRAGMA user_version"`,
@@ -151,21 +151,21 @@ describeNonWin("exec sqlite3 against live Aurotrone state", () => {
 
 describeNonWin("exec shell control-byte preflight", () => {
   it("rejects a control command recovered before a later syntax error", async () => {
-    await withTempDir("aurotrone-exec-recovered-command-", async (root) => {
+    await withTempDir("max-exec-recovered-command-", async (root) => {
       const marker = path.join(root, "started");
-      const command = `printf started > ${JSON.stringify(marker)}; aurotrone channels login\n"`;
+      const command = `printf started > ${JSON.stringify(marker)}; max channels login\n"`;
 
-      await expect(runExec(command, root)).rejects.toThrow(/interactive Aurotrone channel login/);
+      await expect(runExec(command, root)).rejects.toThrow(/interactive Max channel login/);
       await expect(fs.stat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     });
   });
 
   it("rejects raw and decoded bytes before spawn and runs inert quoted, heredoc, and nested text", async () => {
-    await withTempDir("aurotrone-exec-control-byte-", async (root) => {
+    await withTempDir("max-exec-control-byte-", async (root) => {
       const stateDir = path.join(root, "state");
       const marker = path.join(root, "started");
       await withEnvAsync(
-        { HOME: root, USERPROFILE: root, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir },
+        { HOME: root, USERPROFILE: root, MAX_HOME: root, MAX_STATE_DIR: stateDir },
         async () => {
           const tool = createGuardTool();
           for (const command of [

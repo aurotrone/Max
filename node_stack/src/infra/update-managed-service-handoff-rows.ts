@@ -81,14 +81,14 @@ export function createManagedHandoffLeaseRows(
       !managedHandoffLeaseText.safeParse(value.owner).success ||
       (payload.version === 2 &&
         payload.mutationOriginal &&
-        (payload.mutationOriginal.key === root || root.includes("/.aurotrone-update-child-"))) ||
+        (payload.mutationOriginal.key === root || root.includes("/.max-update-child-"))) ||
       (payload.version === 4 &&
         (payload.cancellation.key !== root ||
           payload.cancellation.owner !== value.owner ||
           payload.cancellation.updatedAt >= value.updated_at))
     ) {
       throw new Error(
-        "existing managed handoff lease is incompatible; retain diagnostics and run aurotrone triage manually",
+        "existing managed handoff lease is incompatible; retain diagnostics and run max triage manually",
       );
     }
     return {
@@ -100,7 +100,7 @@ export function createManagedHandoffLeaseRows(
     };
   }
   function descendants(db: HandoffDatabase, parent: { key: string }): LeaseTable[] {
-    const prefix = `${parent.key}/.aurotrone-update-child-`;
+    const prefix = `${parent.key}/.max-update-child-`;
     return executeSqliteQuerySync(
       db,
       leaseQueries(db)

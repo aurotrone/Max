@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { stripGatewayAllocatorEnv } from "../../process/child-env.js";
 import { runOutsideCommandProcessScope, waitForCommandSpawn } from "../../process/exec-spawn.js";
 import { isPlainCommandExitFailure, spawnCommand } from "../../process/exec.js";
@@ -28,9 +28,9 @@ import {
 const CONTROL_TIMEOUT_MS = 30_000;
 const START_POLL_INTERVAL_MS = 100;
 const MAX_OUTPUT_CHUNK_BYTES = 1_048_576;
-const ATTEMPT_LABEL = "aurotrone.persistentExecAttempt";
-const PARENT_LABEL = "aurotrone.persistentExecParentId";
-const STORE_LABEL = "aurotrone.streamStore";
+const ATTEMPT_LABEL = "max.persistentExecAttempt";
+const PARENT_LABEL = "max.persistentExecParentId";
+const STORE_LABEL = "max.streamStore";
 
 type ChildContainer = {
   receipt: DockerPersistentExecReceipt;

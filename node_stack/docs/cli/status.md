@@ -1,9 +1,9 @@
 ---
-summary: "CLI reference for `aurotrone status` (diagnostics, checks, usage snapshots)"
+summary: "CLI reference for `max status` (diagnostics, checks, usage snapshots)"
 read_when:
   - You want a quick diagnosis of channel health + recent session recipients
   - You want a pasteable "all" status for debugging
-title: "aurotrone status"
+title: "max status"
 ---
 
 Local status reads shared-state metadata in place without staging a database copy.
@@ -32,12 +32,12 @@ These summaries are not a full physical database-integrity check. Full registry
 restoration and Doctor retain their integrity verification.
 
 ```bash
-aurotrone status
-aurotrone status --all
-aurotrone status --deep
-aurotrone status --usage
-aurotrone status --all --usage
-aurotrone status --usage --agent work
+max status
+max status --all
+max status --deep
+max status --usage
+max status --all --usage
+max status --usage --agent work
 ```
 
 | Flag                    | Description                                                                                                     |
@@ -87,11 +87,11 @@ observations, unknown live identities, and a still-matching serving identity kee
 the failure actionable, including when the installed package is newer than the
 Gateway. The comparison uses recorded identities, not the age of the run.
 
-`aurotrone update status` and the Control UI use the same comparison: historical
+`max update status` and the Control UI use the same comparison: historical
 failures do not prescribe another update, and the UI omits their retry action.
 Status does not rewrite the failed run or claim the update succeeded.
 Starting, unreachable, degraded, and remote Gateways do not qualify for this note.
-Use `aurotrone update status` to inspect the saved verification failure.
+Use `max update status` to inspect the saved verification failure.
 
 `--deep` also asks the running Gateway whether the Node executable it still holds can be started. A Homebrew upgrade can delete that Cellar path while the LaunchAgent plist still points at a valid symlink and the Gateway port stays reachable. Status then warns:
 
@@ -99,7 +99,7 @@ Use `aurotrone update status` to inspect the saved verification failure.
 Gateway runtime is stale after Node upgrade: child workers are using <path>, which no longer exists. Restart the Gateway.
 ```
 
-The check does not restart the Gateway. Run `aurotrone gateway restart` after the warning.
+The check does not restart the Gateway. Run `max gateway restart` after the warning.
 Exec and stdio MCP command relays can use the stable Homebrew Node path when the
 old executable is gone. Workers that require the Gateway's exact runtime still
 need a restart; a failed supervisor or broker launch reports the same warning.
@@ -112,11 +112,11 @@ message counts even when a channel connection is healthy. See
 Deep health also warns when a context engine is quarantined or configuration hot
 reload is disabled. Healthy auxiliary components do not add warning rows.
 
-Plain `aurotrone status` stays on the fast read-only path and marks memory as
+Plain `max status` stays on the fast read-only path and marks memory as
 `not checked` instead of unavailable when it skips memory inspection. Heavy
 security audit, plugin compatibility, and memory-vector checks are left to
-`aurotrone status --all`, `aurotrone status --deep`, `aurotrone security audit`,
-and `aurotrone memory status --deep`.
+`max status --all`, `max status --deep`, `max security audit`,
+and `max memory status --deep`.
 
 Local agent ownership checks read schema and owner metadata from one consistent
 SQLite snapshot, including committed WAL changes. They do not copy the entire
@@ -129,7 +129,7 @@ The CLI runs in a separate process and contacts the Gateway over WebSocket, even
 for a local loopback target. `--timeout` bounds checks, not the entire status
 command. Cold device-token worker initialization happens during request preparation,
 before the RPC timeout starts; connection token reads remain fresh. Compare
-`aurotrone gateway call status --json` with `aurotrone status --json`
+`max gateway call status --json` with `max status --json`
 to separate the Gateway response from local report collection. Gateway
 [Prometheus RPC timings](/gateway/prometheus) exclude CLI startup and connection
 setup; a slow CLI can finish without a slow Gateway handler.
@@ -151,14 +151,14 @@ Online status leaves workspace and bootstrap checks unknown, including
 `agents.bootstrapPendingCount: null`. It returns `channelSummary: []` without
 loading channel plugins and records `channelSummary` in `collection.notCollected`.
 An empty list there means the field was not collected, not that no channels are
-configured. Use `aurotrone channels status` for the configured inventory, or
-`aurotrone channels status --probe` for live account checks. Online status skips
+configured. Use `max channels status` for the configured inventory, or
+`max channels status --probe` for live account checks. Online status skips
 local config validation, channel and memory credential inspection, and the local
 plugin inspections normally requested by `--all` or `--deep`. Requested security
 audit and plugin compatibility sections report `collected: false`; memory remains
 `null`. Use
-`aurotrone security audit`, `aurotrone plugins inspect --all`, or
-`aurotrone memory status --deep` for those local inspections. `--deep` still requests
+`max security audit`, `max plugins inspect --all`, or
+`max memory status --deep` for those local inspections. `--deep` still requests
 Gateway health, and `--usage --agent <id>` retains its credential scope.
 When the Gateway is unavailable, JSON status retains local diagnostics.
 
@@ -172,8 +172,8 @@ run records a completed fetch, the Update row shows
 cached comparison is unchanged. The history belongs to the current state
 directory. A later run that completes its fetch clears the warning even if the
 rest of that update is skipped, fails, or rolls back. A manual `git fetch` does
-not clear the recorded warning. Use `aurotrone update status` for a fresh check
-and the last update run, or run `aurotrone update` again. `aurotrone status --deep`
+not clear the recorded warning. Use `max update status` for a fresh check
+and the last update run, or run `max update` again. `max status --deep`
 also fetches for that check; it does not change the ledger. See
 [Release channels](/install/development-channels#checking-current-status).
 
@@ -190,7 +190,7 @@ bound or unreadable input prevents a complete inventory, `incomplete: true`,
 `measurement: "partial"`, and `incompleteReasons` identify an estimate of observed
 bytes, not a full accounting. Eligibility that could not be checked remains
 protected. Large history databases are not copied just for status. Limits never
-make the command fail. Use `aurotrone update cleanup --dry-run` for the detailed
+make the command fail. Use `max update cleanup --dry-run` for the detailed
 inventory and [explicit retirement](/cli/update/repair-and-recovery#explicitly-retire-an-unmanifested-original).
 Logical bytes do not measure physical blocks or guarantee reclaimed space.
 
@@ -199,9 +199,9 @@ Logical bytes do not measure physical blocks or guarantee reclaimed space.
 Use the existing diagnostic timeline to locate time spent outside Gateway RPCs:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=timeline \
-AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/aurotrone-status-timeline.jsonl \
-  aurotrone status --json
+MAX_DIAGNOSTICS=timeline \
+MAX_DIAGNOSTICS_TIMELINE_PATH=/tmp/max-status-timeline.jsonl \
+  max status --json
 ```
 
 The timeline includes configuration and secret resolution, agent admission,
@@ -212,12 +212,12 @@ waiting; parallel stages overlap and should not be added together.
 
 `status --all` reports eligible skills and skills with missing prerequisites for
 the workspace shown in the Skills row. Missing prerequisites use the same category as
-`aurotrone skills check`: intentionally disabled skills and skills blocked by the
+`max skills check`: intentionally disabled skills and skills blocked by the
 bundled allowlist are excluded; agent allowlist exclusions remain independent.
 Unmet OS requirements are included in this count, although Doctor does not disable
 skills for OS incompatibility. On a node-only host without a local agent workspace,
 `status --all` omits the Skills row.
-Use `aurotrone skills check --agent <id>` to inspect the missing requirements.
+Use `max skills check --agent <id>` to inspect the missing requirements.
 
 ## Session and model resolution
 
@@ -226,7 +226,7 @@ Use `aurotrone skills check --agent <id>` to inspect the missing requirements.
   lookups do not start provider discovery.
 - Session status output separates `Execution:` from `Runtime:`. `Execution`
   is the sandbox path (`direct`, `docker/*`), while `Runtime` tells you
-  whether the session is using `Aurotrone Default`, `OpenAI Codex`, a CLI
+  whether the session is using `Max Default`, `OpenAI Codex`, a CLI
   backend, or an ACP backend such as `codex (acp/acpx)`. See
   [Agent runtimes](/concepts/agent-runtimes) for the provider/model/runtime
   distinction.
@@ -272,10 +272,10 @@ Use `aurotrone skills check --agent <id>` to inspect the missing requirements.
   from starting another request; completed provider snapshots remain available.
 - In an explicit multi-agent setup, `--usage` reads the auth profiles owned by
   `agents.defaults.systemAgent.agentId` by default. Pass `--agent <id>` to
-  inspect another agent; without either owner, Aurotrone does not guess one
+  inspect another agent; without either owner, Max does not guess one
   agent's credentials from an ambiguous roster.
 - MiniMax's raw `usage_percent` / `usagePercent` fields are remaining quota,
-  so Aurotrone inverts them before display; count-based fields win when
+  so Max inverts them before display; count-based fields win when
   present. `model_remains` responses prefer the chat-model entry, derive the
   window label from timestamps when needed, and include the model name in
   the plan label.
@@ -286,7 +286,7 @@ Use `aurotrone skills check --agent <id>` to inspect the missing requirements.
 
 The Gateway service row compares its installed package with the active CLI.
 If they resolve to different installations, status names both package paths and
-versions. It recommends `aurotrone doctor --fix` or `aurotrone gateway install --force`
+versions. It recommends `max doctor --fix` or `max gateway install --force`
 when service installation is allowed, or reports the installation owner's refusal.
 This local diagnostic remains available when the Gateway connection fails,
 including a protocol mismatch. JSON exposes the comparison as
@@ -305,7 +305,7 @@ If time runs out, status skips that warning even when the installations differ.
   manager is unavailable; its runtime status stays unknown.
 - Overview includes update channel + git SHA (for source checkouts).
 - Update info surfaces in the Overview; if an update is available, status
-  prints a hint to run `aurotrone update` (see [Updating](/install/updating)).
+  prints a hint to run `max update` (see [Updating](/install/updating)).
 - `status` and `status --all` keep current availability in **Update** and show
   active or recent update history separately in **Update run**. A distinct
   **Update restart** report remains visible unless it names that same run ID.
@@ -319,11 +319,11 @@ If time runs out, status skips that warning even when the installations differ.
 
 A plugin that failed to load appears in a **Plugins not loaded** overview row
 (`failedPlugins` in JSON). The Gateway keeps serving without it, keeps its config and
-data, and retries it on the next start. Run `aurotrone doctor` for the load error.
+data, and retries it on the next start. Run `max doctor` for the load error.
 
 Plugin-health collection warns when persisted quarantine records cannot be read
 and continues with the available health information. The inventory may be
-incomplete; run `aurotrone doctor` to inspect state storage. The warning does not
+incomplete; run `max doctor` to inspect state storage. The warning does not
 include stored records or raw database errors.
 
 ## Plugin reload
@@ -357,7 +357,7 @@ succeeds or the Gateway restarts.
   markers from the final output.
 - Human status combines Gateway-owned degraded secrets with distinct command-local
   diagnostics, deduplicating matching config paths. It shows cold/stale state,
-  redacted reasons, and `aurotrone secrets reload` guidance. The `status --all`
+  redacted reasons, and `max secrets reload` guidance. The `status --all`
   Secrets row and diagnosis count use that same list, bounded for readability.
   JSON keeps Gateway owners and command-local `secretDiagnostics` separate.
 
@@ -375,4 +375,4 @@ last reported vector state.
 
 - [CLI reference](/cli)
 - [Doctor](/gateway/doctor)
-- [`aurotrone health`](/cli/health) — Gateway health snapshot over RPC
+- [`max health`](/cli/health) — Gateway health snapshot over RPC

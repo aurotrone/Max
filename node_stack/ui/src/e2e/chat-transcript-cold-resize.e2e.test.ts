@@ -130,7 +130,7 @@ suite.define(() => {
           const errors = resized.map((frame) =>
             Math.abs(frame.bottomOffset - initial.bottomOffset),
           );
-          const artifactParent = process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
+          const artifactParent = process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR?.trim();
           if (artifactParent) {
             const directory = createControlUiE2eArtifactDir(
               "cold-resize-admission",

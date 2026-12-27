@@ -1,8 +1,8 @@
-import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { AcquireConfiguredProviderLocalService } from "max/plugin-sdk/embedding-providers";
+import { resolveGlobalSingleton } from "max/plugin-sdk/memory-core-host-engine-foundation";
 
 const MEMORY_LOCAL_SERVICE_HOST_IDENTITIES_KEY = Symbol.for(
-  "aurotrone.memoryLocalServiceHostIdentities",
+  "max.memoryLocalServiceHostIdentities",
 );
 
 const LOCAL_SERVICE_HOST_IDENTITIES = resolveGlobalSingleton<{

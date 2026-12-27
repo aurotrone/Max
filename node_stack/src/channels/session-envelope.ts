@@ -2,12 +2,12 @@ import { resolveEnvelopeFormatOptions } from "../auto-reply/envelope.js";
 import { resolveSessionStorePathCore } from "../config/sessions.js";
 import { readSessionUpdatedAtCore } from "../config/sessions/session-accessor.js";
 import { readSessionUpdatedAtInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 
 /** @deprecated Await resolveInboundSessionEnvelopeContextAsync. Retained during stable deprecation. */
 export function resolveInboundSessionEnvelopeContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
 }) {

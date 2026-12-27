@@ -21,7 +21,7 @@ export function ConnectMachineDialog(props: ReturnType<ConnectMachineSetupState[
       : undefined;
   return (
     <Show when={props.open}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         class="connect-machine-dialog"
         label={t("newSession.connectMachineTitle")}
         description={description()}
@@ -53,7 +53,7 @@ export function ConnectMachineDialog(props: ReturnType<ConnectMachineSetupState[
             </Loading>
           </Errored>
         </section>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }

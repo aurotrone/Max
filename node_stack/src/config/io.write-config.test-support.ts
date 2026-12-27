@@ -7,10 +7,10 @@ export function createConfigWriteHomeFixture(makeHome: (prefix: string) => Promi
     const home = await makeHome("case");
     return withEnvAsync(
       createPathResolutionEnv(home, {
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_DEFER_SHELL_ENV_FALLBACK: undefined,
-        AUROTRONE_LOAD_SHELL_ENV: undefined,
-        AUROTRONE_SHELL_ENV_TIMEOUT_MS: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_DEFER_SHELL_ENV_FALLBACK: undefined,
+        MAX_LOAD_SHELL_ENV: undefined,
+        MAX_SHELL_ENV_TIMEOUT_MS: undefined,
       }),
       () => fn(home),
     );
@@ -22,7 +22,7 @@ export function createConfigWritePluginRegistry(
   configSchema: NonNullable<PluginManifestRegistry["plugins"][number]["configSchema"]>,
   enabledByDefault?: boolean,
 ): PluginManifestRegistry {
-  const rootDir = `/tmp/aurotrone-test-${id}`;
+  const rootDir = `/tmp/max-test-${id}`;
   return {
     diagnostics: [],
     plugins: [
@@ -30,7 +30,7 @@ export function createConfigWritePluginRegistry(
         id,
         rootDir,
         source: `${rootDir}/index.ts`,
-        manifestPath: `${rootDir}/aurotrone.plugin.json`,
+        manifestPath: `${rootDir}/max.plugin.json`,
         configSchema,
         ...(enabledByDefault === undefined ? {} : { enabledByDefault }),
       }),

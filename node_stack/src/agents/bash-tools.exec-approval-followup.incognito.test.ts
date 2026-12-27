@@ -11,7 +11,7 @@ import {
 } from "../config/sessions/session-actor-storage-binding.js";
 import { sendMessage } from "../infra/outbound/message.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { sendExecApprovalFollowup } from "./bash-tools.exec-approval-followup.js";
 import { callGatewayTool } from "./tools/gateway.js";
 
@@ -26,10 +26,10 @@ let actor: ReturnType<typeof memorySessionActorOwners.get>;
 const bindings: SessionActorStorageBinding[] = [];
 let sql: ReturnType<typeof observeHostDataSql>;
 beforeAll(() => {
-  const env = { AUROTRONE_STATE_DIR: temporary.make("approval-followup-incognito-") };
+  const env = { MAX_STATE_DIR: temporary.make("approval-followup-incognito-") };
   actor = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   });
 });
 afterAll(async () => {

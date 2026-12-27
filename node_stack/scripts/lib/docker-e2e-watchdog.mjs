@@ -14,7 +14,7 @@ function parseTimeoutMs(value) {
 
 export async function runWatchdog(kind, timeoutValue, [command, ...args]) {
   const docker = kind === "docker";
-  const label = docker ? "Docker" : "Aurotrone E2E";
+  const label = docker ? "Docker" : "Max E2E";
 
   if (!command) {
     console.error("missing command for Node watchdog");
@@ -46,7 +46,7 @@ export async function runWatchdog(kind, timeoutValue, [command, ...args]) {
   ]);
   const killGraceMs = Number.parseInt(
     process.env[
-      docker ? "AUROTRONE_DOCKER_TIMEOUT_KILL_GRACE_MS" : "AUROTRONE_E2E_TIMEOUT_KILL_GRACE_MS"
+      docker ? "MAX_DOCKER_TIMEOUT_KILL_GRACE_MS" : "MAX_E2E_TIMEOUT_KILL_GRACE_MS"
     ] || "30000",
     10,
   );

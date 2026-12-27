@@ -1,19 +1,19 @@
-import { onAgentEvent, type AgentEventPayload } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { onAgentEvent, type AgentEventPayload } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createProcessPollDeliveryContract,
   createRequiredExecRuntimeContract,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   hasPendingInternalDiagnosticEvent,
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { createDynamicToolCall, textToolResult } from "./dynamic-tools.test-support.js";
@@ -249,7 +249,7 @@ describe("runCodexAppServerAttempt dynamic tools", () => {
   });
 
   it("prepares hosted search policy for a recovered dashboard turn", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", `${tempDir}/state`);
+    vi.stubEnv("MAX_STATE_DIR", `${tempDir}/state`);
     const sessionKey = "agent:main:dashboard:recovered";
     const harness = createStartedThreadHarness();
     const params = Object.assign(createTestParams(), {
@@ -451,7 +451,7 @@ describe("runCodexAppServerAttempt dynamic tools", () => {
     const diagnostics = observeDiagnostics();
     onAgentEvent((event) => globals.push(event));
     const identity = { name: "lookup", toolCallId: "call-1", commandBearing: true };
-    const errorText = "Unknown Aurotrone tool: lookup";
+    const errorText = "Unknown Max tool: lookup";
     const params = createTestParams();
     params.onAgentEvent = onEvent;
     params.onExecutionPhase = onPhase;

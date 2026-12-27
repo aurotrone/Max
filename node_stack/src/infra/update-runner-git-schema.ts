@@ -1,9 +1,9 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import {
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import type { CommandRunner } from "./update-runner-types.js";
 
 type GitTargetSchemaMetadata =
@@ -11,7 +11,7 @@ type GitTargetSchemaMetadata =
       status: "ok";
       version?: string;
       nodeEngine: string | null;
-      schemaVersions?: AurotroneSchemaVersions;
+      schemaVersions?: MaxSchemaVersions;
       databaseEngines?: unknown;
       postgresFamilies?: unknown;
     }
@@ -40,11 +40,11 @@ export async function readGitTargetSchemaVersions(params: {
   }
   try {
     const manifest: unknown = JSON.parse(result.stdout);
-    const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
+    const schemaVersions = parsePackageMaxSchemaVersions(manifest);
     const version = normalizeNullableString(asNullableRecord(manifest)?.version);
-    const databaseEngines = asNullableRecord(asNullableRecord(manifest)?.aurotrone)?.databaseEngines;
+    const databaseEngines = asNullableRecord(asNullableRecord(manifest)?.max)?.databaseEngines;
     const postgresFamilies = asNullableRecord(
-      asNullableRecord(manifest)?.aurotrone,
+      asNullableRecord(manifest)?.max,
     )?.postgresFamilies;
     return {
       status: "ok",

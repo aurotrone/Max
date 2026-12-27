@@ -15,16 +15,16 @@ The browser Control UI includes a dedicated MCP settings page at `/settings/mcp`
 
 For a shorter setup walkthrough covering Settings, the composer path (**+** → **Plugins** → **Add MCP server…**) and its **This session** / **Everywhere** scopes, CLI, and direct config, see [Connect MCP servers](/tools/mcp).
 
-For shared OAuth servers, **Signed in** reflects the saved credentials. Aurotrone does not contact the server to check them, and the status does not mean this session has listed tools. If the server needs a new grant, an administrator can select **Sign in**. If Settings cannot read the grant, select **Retry**.
+For shared OAuth servers, **Signed in** reflects the saved credentials. Max does not contact the server to check them, and the status does not mean this session has listed tools. If the server needs a new grant, an administrator can select **Sign in**. If Settings cannot read the grant, select **Retry**.
 
-If you sign out with `aurotrone mcp logout <name>` while MCP Settings is open, the visible page checks saved sign-ins every 15 seconds. You do not need to reload it.
+If you sign out with `max mcp logout <name>` while MCP Settings is open, the visible page checks saved sign-ins every 15 seconds. You do not need to reload it.
 
-Use the page for operator edits and quick inventory. Use `aurotrone mcp doctor --probe` or `aurotrone mcp probe` when you need live server proof.
+Use the page for operator edits and quick inventory. Use `max mcp doctor --probe` or `max mcp probe` when you need live server proof.
 
 Enabled plugin detail pages show **Accounts** for their declared HTTP MCP servers
 with `auth: "oauth"`. Choose **Sign in** to open the provider in your browser.
 If the tab doesn’t open, choose **Reopen browser tab** in the dialog. Complete
-the provider’s sign-in and consent, then return to Aurotrone. The page refreshes its saved status and shows **Connected**
+the provider’s sign-in and consent, then return to Max. The page refreshes its saved status and shows **Connected**
 after authorization is saved. **Edit** opens the MCP settings page. Sign-in requires
 an administrator connection.
 
@@ -36,7 +36,7 @@ offers a **Settings** button. Provider sign-in does not authorize a separate app
 Canceling, reopening an already signed-in card, or signing in from Settings does not start a chat turn.
 
 For shared OAuth, an owner can also ask the agent to connect in a direct chat, or
-run `aurotrone mcp login <name>` while the Gateway runs. After approval, the next
+run `max mcp login <name>` while the Gateway runs. After approval, the next
 turn can use the account without restarting the Gateway. See
 [OAuth workflow](/cli/mcp/transports#oauth-workflow) for public-origin, loopback,
 and pasted-redirect instructions.
@@ -73,7 +73,7 @@ Operator workflow:
 4. Turn a server off to keep its definition but exclude it from runtime discovery. The switch shows your choice while it saves and returns to the saved setting if the write fails. Turning it on does not confirm a connection or make tools available immediately.
 5. Edit the scoped `mcp` config section for structural changes such as new servers, headers, TLS, OAuth metadata, or tool filters.
 6. Choose **Save** to persist config only, or **Save & Publish** to apply through the Gateway config path.
-7. Run `aurotrone mcp doctor --probe` when you need live proof that the edited server starts and lists tools.
+7. Run `max mcp doctor --probe` when you need live proof that the edited server starts and lists tools.
 
 Notes:
 

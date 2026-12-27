@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { invalidateMaxAgentDatabaseValidation } from "../../state/max-agent-db-validation-cache.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import { withSessionHistoryWorkerDatabase } from "./session-transcript-worker-runtime.js";
@@ -14,7 +14,7 @@ it("names the owner that revoked a receipt between capture and dispatch", async 
     agentId: "main",
     sessionId: "race",
     sessionKey: "agent:main:race",
-    storePath: path.join(dirs.make("aurotrone-receipt-race-"), "aurotrone-agent.sqlite"),
+    storePath: path.join(dirs.make("max-receipt-race-"), "max-agent.sqlite"),
   };
   await upsertSessionEntryCore(target, { sessionId: "race", updatedAt: 1 });
   const scope = {
@@ -34,7 +34,7 @@ it("names the owner that revoked a receipt between capture and dispatch", async 
   await expect(
     read((captured) => {
       expect(captured).toBeDefined();
-      invalidateAurotroneAgentDatabaseValidation(
+      invalidateMaxAgentDatabaseValidation(
         target.storePath,
         "a lease release without a confirmed close",
       );

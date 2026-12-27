@@ -1,10 +1,10 @@
 import { once } from "node:events";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
   createRealtimeVoiceSessionHarness,
   type RealtimeVoiceResponseOutcome,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import { expect, it, vi } from "vitest";
 import { type WebSocket, WebSocketServer } from "ws";
 import { createCatalogContextFixture } from "../../../plugins/capability-catalog.test-support.js";
@@ -14,9 +14,9 @@ import { TalkRealtimeRelayOutputOwnership } from "./state.js";
 
 it("hands an interrupted xAI response to its successor without losing Talk ownership", async () => {
   const { default: plugin } = await loadBundledPluginFacade<{
-    default: { register: (api: AurotronePluginApi) => void };
+    default: { register: (api: MaxPluginApi) => void };
   }>({ pluginId: "xai", artifactBasename: "index.js" });
-  const registerRealtimeVoiceProvider = vi.fn<AurotronePluginApi["registerRealtimeVoiceProvider"]>();
+  const registerRealtimeVoiceProvider = vi.fn<MaxPluginApi["registerRealtimeVoiceProvider"]>();
   plugin.register(createTestPluginApi({ registerRealtimeVoiceProvider }));
   const factory = registerRealtimeVoiceProvider.mock.calls[0]?.[0];
   if (typeof factory !== "function") {

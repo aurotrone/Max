@@ -1,8 +1,8 @@
 import type { LookupAddress, LookupOneOptions } from "node:dns";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
-import * as proxyCapture from "aurotrone/plugin-sdk/proxy-capture";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MAX_DATE_TIMESTAMP_MS } from "max/plugin-sdk/number-runtime";
+import * as proxyCapture from "max/plugin-sdk/proxy-capture";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveTelegramFetch, resolveTelegramTransport } from "./fetch.js";
 import { isSafeToRetrySendError, TelegramRequestNotStartedError } from "./network-errors.js";
@@ -24,7 +24,7 @@ const loggerWarn = vi.hoisted(() => vi.fn());
 
 const undiciFetch = vi.hoisted(() => vi.fn());
 const setGlobalDispatcher = vi.hoisted(() => vi.fn());
-const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
+const TEST_UNDICI_RUNTIME_DEPS_KEY = "__MAX_TEST_UNDICI_RUNTIME_DEPS__";
 type MockDispatcherInstance = {
   options?: Record<string, unknown> | string;
   compose?: () => MockDispatcherInstance;
@@ -77,8 +77,8 @@ vi.mock("undici/index.js", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   createSubsystemLogger: () => ({
     info: loggerInfo,
     debug: vi.fn(),
@@ -97,8 +97,8 @@ vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
 beforeEach(() => {
   vi.unstubAllEnvs();
   for (const key of [
-    "AUROTRONE_DEBUG_PROXY_ENABLED",
-    "AUROTRONE_DEBUG_PROXY_URL",
+    "MAX_DEBUG_PROXY_ENABLED",
+    "MAX_DEBUG_PROXY_URL",
     "ALL_PROXY",
     "all_proxy",
     "HTTP_PROXY",
@@ -107,12 +107,12 @@ beforeEach(() => {
     "https_proxy",
     "NO_PROXY",
     "no_proxy",
-    "AUROTRONE_PROXY_URL",
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_PROXY_CA_FILE",
-    "AUROTRONE_TELEGRAM_DNS_RESULT_ORDER",
-    "AUROTRONE_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY",
-    "AUROTRONE_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY",
+    "MAX_PROXY_URL",
+    "MAX_PROXY_ACTIVE",
+    "MAX_PROXY_CA_FILE",
+    "MAX_TELEGRAM_DNS_RESULT_ORDER",
+    "MAX_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY",
+    "MAX_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY",
   ]) {
     vi.stubEnv(key, "");
   }
@@ -354,7 +354,7 @@ describe("resolveTelegramFetch", () => {
     });
     getDefaultResultOrder.mockReturnValue(source === "process" ? order : "verbatim");
     if (source === "environment") {
-      vi.stubEnv("AUROTRONE_TELEGRAM_DNS_RESULT_ORDER", "ipv4first");
+      vi.stubEnv("MAX_TELEGRAM_DNS_RESULT_ORDER", "ipv4first");
     }
     const transport = resolveTelegramTransport(
       undefined,
@@ -377,8 +377,8 @@ describe("resolveTelegramFetch", () => {
     }
   });
 
-  it("preserves caller-provided custom fetch when AUROTRONE_PROXY_URL is present", async () => {
-    vi.stubEnv("AUROTRONE_PROXY_URL", "http://127.0.0.1:7788");
+  it("preserves caller-provided custom fetch when MAX_PROXY_URL is present", async () => {
+    vi.stubEnv("MAX_PROXY_URL", "http://127.0.0.1:7788");
     const proxyFetch = vi.fn(async () => ({ ok: true }) as Response) as unknown as typeof fetch;
 
     const transport = resolveTelegramTransport(proxyFetch, {
@@ -397,7 +397,7 @@ describe("resolveTelegramFetch", () => {
   });
 
   it("skips sticky IPv4 fallback when the DNS result order env override is verbatim", async () => {
-    vi.stubEnv("AUROTRONE_TELEGRAM_DNS_RESULT_ORDER", "verbatim");
+    vi.stubEnv("MAX_TELEGRAM_DNS_RESULT_ORDER", "verbatim");
     undiciFetch.mockResolvedValueOnce({ ok: true } as Response);
     const transport = resolveTelegramTransport();
     expect(AgentCtor).toHaveBeenLastCalledWith(
@@ -416,7 +416,7 @@ describe("resolveTelegramFetch", () => {
   });
 
   it("does not blind-retry when sticky IPv4 fallback is disallowed for explicit proxy paths", async () => {
-    const { makeProxyFetch } = await import("aurotrone/plugin-sdk/fetch-runtime");
+    const { makeProxyFetch } = await import("max/plugin-sdk/fetch-runtime");
     const proxyFetch = makeProxyFetch("http://127.0.0.1:7890");
     ProxyAgentCtor.mockClear();
     primeStickyFallbackRetry("EHOSTUNREACH", 1);
@@ -451,7 +451,7 @@ describe("resolveTelegramFetch", () => {
   );
 
   it("fails closed when explicit proxy dispatcher initialization fails", async () => {
-    const { makeProxyFetch } = await import("aurotrone/plugin-sdk/fetch-runtime");
+    const { makeProxyFetch } = await import("max/plugin-sdk/fetch-runtime");
     const proxyFetch = makeProxyFetch("http://127.0.0.1:7890");
     ProxyAgentCtor.mockClear();
     ProxyAgentCtor.mockImplementationOnce(function ThrowingProxyAgent() {
@@ -786,7 +786,7 @@ describe("resolveTelegramTransport proxy tunnel failures", () => {
     },
     { message: "Request aborted", name: "AbortError", code: "UND_ERR_ABORTED", retry: false },
   ])("classifies explicit proxy failure: $message", async ({ message, name, code, retry }) => {
-    vi.stubEnv("AUROTRONE_PROXY_URL", "http://127.0.0.1:7788");
+    vi.stubEnv("MAX_PROXY_URL", "http://127.0.0.1:7788");
     const rejection = Object.assign(new TypeError("fetch failed"), {
       cause: Object.assign(new Error(message), { name, code }),
     });

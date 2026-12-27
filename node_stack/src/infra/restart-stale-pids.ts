@@ -1,9 +1,9 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { formatErrorMessage as formatRawErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
-import { readProcessAncestry } from "@aurotrone/proc-safe/identity";
+import { formatErrorMessage as formatRawErrorMessage } from "@max/normalization-core/error-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
+import { readProcessAncestry } from "@max/proc-safe/identity";
 import { resolveGatewayPort } from "../config/paths.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { readUnixProcessGroupMembers, signalProcessTree } from "../process/kill-tree.js";
@@ -20,7 +20,7 @@ import { formatErrorMessage, hasErrnoCode } from "./errors.js";
 import { readGatewayLockProcessCmdline } from "./gateway-lock-process.js";
 import { readGatewayOwnerLease, readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import type { GatewayOwnerLeaseIdentity } from "./gateway-owner-lease.types.js";
-import { classifyAurotroneArgv } from "./gateway-process-argv.js";
+import { classifyMaxArgv } from "./gateway-process-argv.js";
 import { resolveLsofCommandSync } from "./ports-lsof.js";
 import { resolveDiagnosticProcessEnv } from "./process-env.js";
 import { spawnPsSync } from "./spawn-ps.js";
@@ -298,7 +298,7 @@ function parsePidsFromLsofOutput(
     const args = readUnixProcessArgsSync(pid, spawnTimeoutMs);
     if (
       args != null &&
-      classifyAurotroneArgv(args, { command: "gateway", pid }).kind === "aurotrone"
+      classifyMaxArgv(args, { command: "gateway", pid }).kind === "max"
     ) {
       pids.push(pid);
     }
@@ -310,11 +310,11 @@ function verifyWindowsGatewayArgv(pid: number, args: string[] | null): boolean {
   if (!args) {
     return false;
   }
-  const identity = classifyAurotroneArgv(args, { command: "gateway", pid });
+  const identity = classifyMaxArgv(args, { command: "gateway", pid });
   if (identity.kind === "unclassified") {
     restartLog.warn(`Could not classify PID ${pid}: ${identity.reason}; leaving listener running.`);
   }
-  return identity.kind === "aurotrone";
+  return identity.kind === "max";
 }
 
 function filterVerifiedWindowsGatewayPids(rawPids: number[], protectedPid?: number): number[] {

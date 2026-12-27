@@ -26,12 +26,12 @@ export function quarantineManagedHandoffStore(
       return undefined;
     }
     warn(
-      `[aurotrone] managed handoff lease store was ${defect}; removed ${path.basename(databasePath)} to restore updates`,
+      `[max] managed handoff lease store was ${defect}; removed ${path.basename(databasePath)} to restore updates`,
     );
     return undefined;
   }
   warn(
-    `[aurotrone] managed handoff lease store was ${defect}; retained it as ${path.basename(retained)} and started a new one`,
+    `[max] managed handoff lease store was ${defect}; retained it as ${path.basename(retained)} and started a new one`,
   );
   return retained;
 }

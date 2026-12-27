@@ -71,7 +71,7 @@ Rules:
 
 Supported keys: `voice` / `voice_id` / `voiceId`, `model` / `model_id` / `modelId`, `speed`, `rate` (WPM), `stability`, `similarity`, `style`, `speakerBoost`, `seed`, `normalize`, `lang`, `output_format`, `latency_tier`, `once`.
 
-## Config (`~/.aurotrone/aurotrone.json`)
+## Config (`~/.max/Max.json`)
 
 Angle-bracket values such as `<elevenlabs-api-key>` are placeholders. Replace them
 with your own values.
@@ -123,7 +123,7 @@ When configuring multiple providers, select one explicitly.
 OpenAI browser WebRTC and Gateway-relay Talk support native GPT-Live. Select
 `gpt-live-1` for the public API or `gpt-live-1-codex` for the Codex route in
 **Settings → Talk**. The public API requires a Platform key; the Codex route
-prefers an Aurotrone ChatGPT OAuth profile and falls back to Platform API-key
+prefers an Max ChatGPT OAuth profile and falls back to Platform API-key
 authentication. Browser Talk uses client WebRTC with Gateway-owned control.
 Gateway relay uses direct Platform-key WebSockets for `gpt-live-1` and
 Gateway-owned WebRTC for `gpt-live-1-codex`. Discord uses these same Gateway
@@ -171,7 +171,7 @@ WebSocket paths.
 For GA `gpt-realtime-2.1`, `gpt-realtime-2.1-mini`, and `gpt-realtime-2`
 browser sessions, Platform credentials remain preferred in this order: the
 configured realtime API key, an `openai` API-key profile, then
-`OPENAI_API_KEY`. With none configured, browser Talk falls back to an Aurotrone
+`OPENAI_API_KEY`. With none configured, browser Talk falls back to an Max
 ChatGPT OAuth profile and exchanges SDP through the Gateway's single-use offer
 broker, so the OAuth token never reaches the browser. A configured Platform
 credential that cannot be resolved blocks the request instead of silently falling
@@ -201,16 +201,16 @@ The resolved `talk.config` response uses the same selection.
 | `silenceTimeoutMs`                       | `700` ms macOS/Android, `900` ms iOS        | Pause window before Talk sends the transcript.                                                                                                                                                                                                                 |
 | `interruptOnSpeech`                      | `true`                                      |                                                                                                                                                                                                                                                                |
 | `providers.<id>.outputFormat`            | `pcm_44100` macOS/iOS, `pcm_24000` Android  | Set `mp3_*` to force MP3 streaming.                                                                                                                                                                                                                            |
-| `consultThinkingLevel`                   | unset                                       | Thinking level override for the agent run behind realtime `aurotrone_agent_consult` calls and split STT/TTS replies.                                                                                                                                            |
-| `consultFastMode`                        | unset                                       | Fast-mode override for realtime `aurotrone_agent_consult` calls and split STT/TTS replies.                                                                                                                                                                      |
+| `consultThinkingLevel`                   | unset                                       | Thinking level override for the agent run behind realtime `max_agent_consult` calls and split STT/TTS replies.                                                                                                                                            |
+| `consultFastMode`                        | unset                                       | Fast-mode override for realtime `max_agent_consult` calls and split STT/TTS replies.                                                                                                                                                                      |
 | `realtime.provider`                      | -                                           | `openai` or Google Duplex for browser WebRTC, Google Bidi for provider WebSocket, or a bridge provider for Gateway relay.                                                                                                                                      |
 | `realtime.providers.<id>`                | -                                           | Provider-owned realtime config. Browsers receive only ephemeral/constrained session credentials, never a standard API key.                                                                                                                                     |
 | `realtime.providers.openai.speakerVoice` | `alloy` for GA; route-specific for GPT-Live | Built-in OpenAI realtime voice id (the older `voice` key still works but is deprecated). GA voices: `alloy`, `ash`, `ballad`, `cedar`, `coral`, `echo`, `marin`, `sage`, `shimmer`, `verse`. GPT-Live uses the route-specific voice families documented above. |
 | `realtime.model`                         | provider default                            | Realtime voice model. Overrides `realtime.providers.<id>.model` when both are set — the same precedence `talk.client.create` applies at session time.                                                                                                          |
 | `realtime.transport`                     | -                                           | `webrtc`: OpenAI on iOS, browser and Watch, or Google Duplex in the browser. `provider-websocket`: Google Bidi in the browser, relay on iOS. `gateway-relay`: provider audio through the Gateway, including Android.                                           |
 | `realtime.brain`                         | -                                           | `agent-consult` routes realtime tool calls through Gateway policy; `direct-tools` is legacy direct-tool compatibility; `none` is for transcription/external orchestration.                                                                                     |
-| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `aurotrone_agent_consult`; `force-agent-consult` routes finalized user transcripts through Aurotrone instead.                                                                              |
-| `realtime.instructions`                  | -                                           | Appends provider-facing system instructions to Aurotrone's built-in realtime prompt.                                                                                                                                                                            |
+| `realtime.consultRouting`                | -                                           | `provider-direct` preserves the provider's direct reply when it skips `max_agent_consult`; `force-agent-consult` routes finalized user transcripts through Max instead.                                                                              |
+| `realtime.instructions`                  | -                                           | Appends provider-facing system instructions to Max's built-in realtime prompt.                                                                                                                                                                            |
 
 Realtime Talk reads `talk.realtime`; Voice Call settings do not change it. Doctor copies
 inherited Voice Call realtime settings into Talk, preserving explicit Talk settings. See [Talk realtime migration](/gateway/doctor/config-migrations#talk-realtime-inheritance).
@@ -234,7 +234,7 @@ speech plays in full. Both transports support tools. Duplex accepts spoken turns
 
 For a caller-first outbound Voice Call, set
 `plugins.entries.voice-call.config.realtime.providers.google.model` to
-`gemini-live-duplex-1`. Run `aurotrone voicecall start --to <number> --mode conversation`
+`gemini-live-duplex-1`. Run `max voicecall start --to <number> --mode conversation`
 without an opening message. The person answering speaks first. Choose
 `gemini-live-1` for inbound calls, which have a built-in greeting, or for
 outbound calls that need a configured opening. End the call to stop streaming.
@@ -245,7 +245,7 @@ outbound calls that need a configured opening. End the call to stop streaming.
 - ElevenLabs `talk.speak` uses the resolved Talk format unless the request specifies one. Browser and Android Talk play raw PCM, 8 kHz μ-law, and 8 kHz A-law without changing the bytes returned to RPC clients. Read Aloud and native Chat Listen use `tts.speak` and keep the standard ElevenLabs MP3 format.
 - Native speech recognition requires the platform's speech and microphone access. Standalone Watch realtime requires microphone access, not local speech recognition.
 - The gateway resolves Talk playback through `talk.speak` using the active Talk provider. Android falls back to local system TTS only when that RPC is unavailable.
-- macOS local MLX playback uses the bundled `aurotrone-mlx-tts` helper when present, or an executable on `PATH`. Set `AUROTRONE_MLX_TTS_BIN` to point at a custom helper binary during development. The helper streams PCM, keeps one selected model resident, and supports Fish S2 Pro reference audio through `providers.mlx.referenceAudioPath` plus `referenceText`.
+- macOS local MLX playback uses the bundled `max-mlx-tts` helper when present, or an executable on `PATH`. Set `MAX_MLX_TTS_BIN` to point at a custom helper binary during development. The helper streams PCM, keeps one selected model resident, and supports Fish S2 Pro reference audio through `providers.mlx.referenceAudioPath` plus `referenceText`.
 - Voice directive value ranges (ElevenLabs): the `stability`, `similarity`, and `style` keys accept `0..1`. For `speed`, see the [ElevenLabs voice settings](/tools/tts/field-reference). The `latency_tier` key accepts `0..4`.
 
 ## Related

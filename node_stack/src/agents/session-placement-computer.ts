@@ -13,7 +13,7 @@ type PlacementComputerContext = Readonly<{
 }>;
 
 const placementComputer = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionPlacementComputer"),
+  Symbol.for("max.sessionPlacementComputer"),
   () => new AsyncLocalStorage<PlacementComputerContext>(),
 );
 

@@ -58,7 +58,7 @@ function handoffService(home: string, overrides: Partial<GatewayService> = {}, p
     readRuntime: async () => ({
       status: "running",
       pid,
-      systemd: { managerUid: 2001, controlGroup: "/system.slice/aurotrone-gateway.service" },
+      systemd: { managerUid: 2001, controlGroup: "/system.slice/max-gateway.service" },
     }),
     ...overrides,
   });
@@ -177,7 +177,7 @@ it
               if (scenario.membership === "unknown") {
                 throw new Error("Fixture procfs inspection denied");
               }
-              return `0::/system.slice/aurotrone-gateway.service/${file === `/proc/${gatewayPid}/cgroup` ? "worker.service" : "caller"}`;
+              return `0::/system.slice/max-gateway.service/${file === `/proc/${gatewayPid}/cgroup` ? "worker.service" : "caller"}`;
             }
             return readFile(file, options);
           });
@@ -187,15 +187,15 @@ it
         }
         await withEnvAsync(
           {
-            AUROTRONE_UPDATE_RUN_HANDOFF: identity === "missing marker" ? undefined : "1",
+            MAX_UPDATE_RUN_HANDOFF: identity === "missing marker" ? undefined : "1",
             [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]:
               identity === "missing metadata" ? undefined : metaPath,
             ...(!replacedAtStop && {
-              AUROTRONE_UPDATE_RUN_ID:
+              MAX_UPDATE_RUN_ID:
                 identity === "missing run" ? undefined : phase === "inspect" ? runId : randomUUID(),
-              AUROTRONE_SERVICE_MARKER: inherited ? "aurotrone" : undefined,
-              AUROTRONE_SERVICE_KIND: inherited ? "gateway" : undefined,
-              AUROTRONE_GATEWAY_SERVICE_PID: inherited ? String(gatewayPid) : undefined,
+              MAX_SERVICE_MARKER: inherited ? "max" : undefined,
+              MAX_SERVICE_KIND: inherited ? "gateway" : undefined,
+              MAX_GATEWAY_SERVICE_PID: inherited ? String(gatewayPid) : undefined,
             }),
           },
           async () => {
@@ -303,7 +303,7 @@ it.runIf(nativeHost).each(["inspect", "prepare"] as const)(
           systemd: {
             managerUid: 2001,
             tasksCurrent: 1,
-            controlGroup: "/system.slice/aurotrone-gateway.service",
+            controlGroup: "/system.slice/max-gateway.service",
           },
         }),
       });

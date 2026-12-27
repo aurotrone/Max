@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import type { Page } from "playwright";
 import { expect as expectBrowser } from "playwright/test";
 import { expect, it } from "vitest";
@@ -96,7 +96,7 @@ async function rememberDestination(
 ) {
   const url = new URL(suite.server.baseUrl);
   const gatewayUrl = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
-  const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
+  const storageKey = `max.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
   await page.addInitScript(
     ({ key, workspace, where, agent, worktree }) => {
       localStorage.setItem(
@@ -115,7 +115,7 @@ async function rememberDestination(
 }
 
 async function captureReadyDeviceProof(page: Page, state: string) {
-  const stage = process.env.AUROTRONE_READYNODES_PROOF;
+  const stage = process.env.MAX_READYNODES_PROOF;
   if (stage !== "before" && stage !== "after") {
     return;
   }
@@ -163,7 +163,7 @@ suite.define(() => {
             operatorScopes: ["operator.read", "operator.write", "operator.admin"],
             heldRequests: [
               { method: "environments.list", match: {}, exactParams: true },
-              { method: "environments.list", match: { runtimeId: "aurotrone" }, exactParams: true },
+              { method: "environments.list", match: { runtimeId: "max" }, exactParams: true },
               { method: "environments.list", match: { projection: "profiles" }, exactParams: true },
             ],
             methodResponses: {
@@ -186,7 +186,7 @@ suite.define(() => {
               message: "Cloud catalog unavailable",
             });
           }
-          if (process.env.AUROTRONE_READYNODES_PROOF === "before") {
+          if (process.env.MAX_READYNODES_PROOF === "before") {
             await captureReadyDeviceProof(page, state);
           }
           const start = page.getByRole("button", { name: "Start session" });
@@ -194,7 +194,7 @@ suite.define(() => {
           const device = page.locator('[data-value="device:paired-runner"]');
           await expectBrowser(device).toBeEnabled();
           await expectBrowser(device).toHaveAttribute("aria-pressed", "true");
-          if (process.env.AUROTRONE_READYNODES_PROOF === "after") {
+          if (process.env.MAX_READYNODES_PROOF === "after") {
             await captureReadyDeviceProof(page, state);
           }
           await device.click();
@@ -355,7 +355,7 @@ suite.define(() => {
         {
           locale: "en-US",
           serviceWorkers: "block",
-          ...(process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          ...(process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? { recordVideo: { dir: path.join(suite.artifactDir, "device-runtime-gating") } }
             : {}),
         },
@@ -602,7 +602,7 @@ suite.define(() => {
       await page.locator('[data-value="device:paired-runner"]').click();
       await pollAttribute(where, "data-device-id").toBe("paired-runner");
       await captureDeviceRuntimeUiProof(suite, page, "01-main-agent-paired-node-selected.png");
-      const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
+      const agentPicker = page.locator(".new-session-page__select--agent max-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "research", exact: true }).click();
       await pollText(agentPicker.locator(".agent-select__label")).toBe("research");

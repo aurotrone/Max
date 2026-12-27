@@ -31,7 +31,7 @@ Slack support covers DMs and channels via Slack app integrations. Default transp
 
 ## Interaction permissions
 
-Aurotrone applies the [sender's tool policy](/gateway/config-tools/tool-policy#tools.toolsbysender)
+Max applies the [sender's tool policy](/gateway/config-tools/tool-policy#tools.toolsbysender)
 to the person who uses a button, shortcut, or modal. This applies even in
 a shared session or when you select someone else's message.
 
@@ -43,17 +43,17 @@ they can give a sender more or fewer tools than the fallback policy.
 
 Reply buttons created by the agent follow the same checks as a Slack
 message from you. For other buttons, shortcuts, and modals that queue an
-agent turn, Aurotrone rechecks access and refreshes your Slack profile
-before the turn starts. Aurotrone stops the request if Slack reports that
+agent turn, Max rechecks access and refreshes your Slack profile
+before the turn starts. Max stops the request if Slack reports that
 your account is inactive or if the destination agent or session key changes.
 
 Resetting the same chat can give it a new session ID. If the agent and
 session key stay the same, the queued request can still run in the new
-session after Aurotrone rechecks access.
+session after Max rechecks access.
 
-On workspace installations, Aurotrone checks the current thread, room and
+On workspace installations, Max checks the current thread, room and
 configured bindings when it selects the agent and again before execution.
-If a plugin claims the conversation, Aurotrone stops the agent request.
+If a plugin claims the conversation, Max stops the agent request.
 The fallback agent can still respond when the plugin has no active claim
 handler.
 If the conversation uses [ACP](/tools/acp-agents/bindings), send your
@@ -67,19 +67,19 @@ the thread. If a modal identifies the room only by its session, the reply
 stays in that session.
 
 During a temporary Slack profile outage, rules that match your user ID
-can still apply. If Aurotrone can't confirm your tool permissions,
+can still apply. If Max can't confirm your tool permissions,
 including [elevated access](/tools/elevated), it stops the request.
-Try again when Slack can load your profile. If Aurotrone reports missing
+Try again when Slack can load your profile. If Max reports missing
 profile access, add `users:read` to the Slack app and reauthorize it in
 your workspace.
 
-A checkmark on a button means Aurotrone accepted the request. If the agent
-can't start it, Aurotrone can use the button's private response to let you
+A checkmark on a button means Max accepted the request. If the agent
+can't start it, Max can use the button's private response to let you
 know. Send your request as a message if the button is gone.
 
-Aurotrone acknowledges shortcuts and modal submissions to Slack before it
+Max acknowledges shortcuts and modal submissions to Slack before it
 checks whether it can queue the request. If a message shortcut fails before
-the agent starts, Aurotrone can use Slack's private response to let you know
+the agent starts, Max can use Slack's private response to let you know
 while you still have access.
 
 To start agent turns from these interactions, check that the bundled
@@ -90,7 +90,7 @@ can still work independently.
 ## Huddles
 
 Use the separate [Slack huddles plugin](/plugins/slack-huddles) to call an agent
-into an active huddle. It drives Slack in the Aurotrone Chrome profile, signed in
+into an active huddle. It drives Slack in the Max Chrome profile, signed in
 as a dedicated Slack user account. Slack app and bot tokens cannot join huddles
 or read their audio.
 
@@ -147,11 +147,11 @@ Every section heading from the previous single-page version keeps its anchor her
 - <a id="size-download-and-model-limits" />[Size, download, and model limits](/channels/slack/messaging#size-download-and-model-limits)
 - <a id="socket-mode-default" />[Socket Mode (default)](/channels/slack/setup#socket-mode-default)
 - <a id="create-a-new-slack-app" />[Create a new Slack app](/channels/slack/setup#create-a-new-slack-app)
-- <a id="configure-aurotrone" />[Configure Aurotrone](/channels/slack/setup#configure-aurotrone)
+- <a id="configure-max" />[Configure Max](/channels/slack/setup#configure-max)
 - <a id="start-gateway" />[Start gateway](/channels/slack/setup#start-gateway)
 - <a id="http-request-urls-1" />[HTTP Request URLs](/channels/slack/setup#http-request-urls)
 - <a id="create-a-new-slack-app-1" />[Create a new Slack app](/channels/slack/setup#create-a-new-slack-app-1)
-- <a id="configure-aurotrone-1" />[Configure Aurotrone](/channels/slack/setup#configure-aurotrone-1)
+- <a id="configure-max-1" />[Configure Max](/channels/slack/setup#configure-max-1)
 - <a id="start-gateway-1" />[Start gateway](/channels/slack/setup#start-gateway-1)
 - <a id="optional-native-slash-commands" />[Optional native slash commands](/channels/slack/manifest-and-scopes#optional-native-slash-commands)
 - <a id="socket-mode-default-2" />[Socket Mode (default)](/channels/slack/manifest-and-scopes#socket-mode-default)

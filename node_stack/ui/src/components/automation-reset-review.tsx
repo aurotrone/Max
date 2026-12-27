@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import type { ApplicationGateway } from "../app/gateway.ts";
-import { registerAurotroneIdDialogsEnglish } from "../i18n/locales/en-aurotrone-id-dialogs.ts";
+import { registerMaxIdDialogsEnglish } from "../i18n/locales/en-max-id-dialogs.ts";
 import { registerSidebarAttentionEnglish } from "../i18n/locales/en-sidebar-attention.ts";
 import { automationRecovery, canRestoreAutomation } from "../lib/cron/reset-recovery.ts";
 import { registerEnglishCatalog, t } from "../lib/reactive/i18n.ts";
@@ -9,7 +9,7 @@ import { showConfirmDialog } from "./confirm-dialog.ts";
 import { InlineAlert } from "./solid/inline-alert.tsx";
 import "./automation-reset-review.css";
 
-registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
+registerEnglishCatalog(registerMaxIdDialogsEnglish);
 registerEnglishCatalog(registerSidebarAttentionEnglish);
 
 const projectRecovery = createSharedOwnerProjection(
@@ -24,15 +24,15 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
   const restoreLabel = () =>
     t(
       state().jobs.some((job) => job.blocked)
-        ? "aurotroneId.automationsRestoreEligible"
-        : "aurotroneId.automationsRestore",
+        ? "maxId.automationsRestoreEligible"
+        : "maxId.automationsRestore",
     );
   const restore = () => {
     const confirmLabel = restoreLabel();
     return owner().restore((signal) =>
       showConfirmDialog({
-        title: t("aurotroneId.automationsConfirm"),
-        message: t("aurotroneId.automationsExplain"),
+        title: t("maxId.automationsConfirm"),
+        message: t("maxId.automationsExplain"),
         confirmLabel,
         signal,
       }),
@@ -52,7 +52,7 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
               data-test-id="automation-reset-result"
               onDismiss={() => owner().dismissResult()}
             >
-              {t("aurotroneId.automationsResult", {
+              {t("maxId.automationsResult", {
                 enabled: String(result().enabled),
                 disabled: String(result().disabled),
                 skipped: String(result().skipped.length),
@@ -63,7 +63,7 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
                     {(job) => (
                       <li>
                         <strong>{job.name}</strong> —{" "}
-                        {t(`aurotroneId.automationsSkipped.${job.reason}`)}
+                        {t(`maxId.automationsSkipped.${job.reason}`)}
                       </li>
                     )}
                   </For>
@@ -85,8 +85,8 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
           >
             {t(
               state().error === "load"
-                ? "aurotroneId.automationsLoadError"
-                : "aurotroneId.automationsRestoreError",
+                ? "maxId.automationsLoadError"
+                : "maxId.automationsRestoreError",
             )}
           </InlineAlert>
         </Show>
@@ -98,7 +98,7 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
               count: String(count()),
             })}
           >
-            <Show when={canRestore()}>{t("aurotroneId.automationsExplain")}</Show>
+            <Show when={canRestore()}>{t("maxId.automationsExplain")}</Show>
             <ul data-test-id="automation-reset-jobs">
               <For each={state().jobs} keyed={(job) => job.id}>
                 {(job) => (
@@ -106,14 +106,14 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
                     <strong>{job().name}</strong> —{" "}
                     {t(
                       job().recreate
-                        ? "aurotroneId.automationRecreate"
+                        ? "maxId.automationRecreate"
                         : job().blocked === "unknown"
-                          ? "aurotroneId.automationUnverified"
+                          ? "maxId.automationUnverified"
                           : job().blocked === "admin"
-                            ? "aurotroneId.automationAdminRequired"
+                            ? "maxId.automationAdminRequired"
                             : job().wasEnabled
-                              ? "aurotroneId.automationWasOn"
-                              : "aurotroneId.automationWasOff",
+                              ? "maxId.automationWasOn"
+                              : "maxId.automationWasOff",
                     )}
                   </li>
                 )}
@@ -129,7 +129,7 @@ export function AutomationResetReview(props: { gateway: ApplicationGateway }) {
                   type="button"
                   class="btn btn--sm"
                   data-test-id="automation-reset-retry"
-                  aria-label={t("aurotroneId.automationsRetryVerification")}
+                  aria-label={t("maxId.automationsRetryVerification")}
                   disabled={state().busy}
                   onClick={() => void owner().refresh()}
                 >

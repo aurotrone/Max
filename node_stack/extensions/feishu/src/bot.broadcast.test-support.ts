@@ -2,12 +2,12 @@ import {
   buildChannelInboundEventContext,
   type BuildChannelInboundEventContextParams,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { isControlCommandMessage } from "max/plugin-sdk/command-detection";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../runtime-api.js";
 import { feishuGroupNameCache } from "./bot-group-name-state.js";
 import { handleFeishuMessage as handleFeishuMessageImpl } from "./bot.js";
 import {
@@ -20,7 +20,7 @@ import {
 import { feishuDedupeState } from "./dedup-state.js";
 import { setFeishuRuntime } from "./runtime.js";
 
-export { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+export { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 
 const mocks = vi.hoisted(() => {
   const makeReplyDispatcher = () => replyDispatcher();
@@ -38,7 +38,7 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock(import("aurotrone/plugin-sdk/session-store-runtime"), async (importOriginal) => ({
+vi.mock(import("max/plugin-sdk/session-store-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   resolveStorePath: mocks.mockResolveStorePath,
 }));
@@ -118,7 +118,7 @@ export function setupFeishuBroadcastTestHarness() {
     await handleFeishuMessageImpl(params);
   }
 
-  function createBroadcastConfig(requireMention = true): AurotroneConfig {
+  function createBroadcastConfig(requireMention = true): MaxConfig {
     return createFeishuTestConfig(
       {
         appId: "cli_test",
@@ -173,7 +173,7 @@ export function setupFeishuBroadcastTestHarness() {
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     feishuDedupeState.reset();
   });

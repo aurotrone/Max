@@ -20,10 +20,10 @@ type NativeBackgroundSessionCompletion = {
 };
 
 type NativeNotificationsWindow = Window & {
-  __AUROTRONE_NATIVE_NOTIFICATIONS__?: unknown;
+  __MAX_NATIVE_NOTIFICATIONS__?: unknown;
 };
 
-const NATIVE_NOTIFICATIONS_STATUS_EVENT = "aurotrone:native-notifications-status";
+const NATIVE_NOTIFICATIONS_STATUS_EVENT = "max:native-notifications-status";
 
 export type NativeNotificationsCapability = NonNullable<
   ReturnType<typeof createNativeNotificationsCapability>
@@ -57,14 +57,14 @@ function snapshotFrom(value: unknown): NativeNotificationsSnapshot | null {
 }
 
 export function createNativeNotificationsCapability() {
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneNotifications;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.maxNotifications;
   const postMessage = handler?.postMessage.bind(handler);
   if (!postMessage) {
     return null;
   }
 
   const nativeWindow = window as NativeNotificationsWindow;
-  let snapshot = snapshotFrom(nativeWindow["__AUROTRONE_NATIVE_NOTIFICATIONS__"]) ?? {
+  let snapshot = snapshotFrom(nativeWindow["__MAX_NATIVE_NOTIFICATIONS__"]) ?? {
     permission: "unknown" as const,
     test: null,
   };

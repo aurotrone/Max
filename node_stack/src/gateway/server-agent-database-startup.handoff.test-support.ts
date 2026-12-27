@@ -12,10 +12,10 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../state/agent-database-admission.js";
 import type { getAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 
 export async function prepareAgentHandoffStores(agentIds: string[], env: NodeJS.ProcessEnv) {
@@ -25,13 +25,13 @@ export async function prepareAgentHandoffStores(agentIds: string[], env: NodeJS.
       "anthropic:fleet": {
         type: "api_key",
         provider: "anthropic",
-        keyRef: { source: "env", provider: "default", id: "AUROTRONE_TEST_FLEET_SECRET" },
+        keyRef: { source: "env", provider: "default", id: "MAX_TEST_FLEET_SECRET" },
       },
     },
   });
-  const paths = agentIds.map((agentId) => openAurotroneAgentDatabase({ agentId, env }).path);
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  const paths = agentIds.map((agentId) => openMaxAgentDatabase({ agentId, env }).path);
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   for (const pathname of paths) {
     retireSqliteDatabaseAdmissionForPath(pathname);

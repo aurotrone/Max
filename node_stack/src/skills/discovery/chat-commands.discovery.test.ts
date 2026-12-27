@@ -6,7 +6,7 @@ import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { mergeNativeCommandSpecs } from "../../auto-reply/commands-registry.js";
 import { createSkillCommandLoaders } from "../../auto-reply/reply/skill-command-loaders.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { readWorkspaceSkillSources } from "../loading/workspace-skill-source-reader.js";
 import { resolveWorkspaceSkillSourcePlan } from "../loading/workspace-skill-sources.js";
@@ -28,9 +28,9 @@ function putSkill(dir: string, name: string, description = name, metadata?: stri
 }
 
 function configFor(
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
-  skills?: AurotroneConfig["skills"],
-): AurotroneConfig {
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
+  skills?: MaxConfig["skills"],
+): MaxConfig {
   return {
     plugins: { allow: ["skill-workshop"] },
     agents: { entries },
@@ -71,12 +71,12 @@ async function withBundledDir(root: string, run: () => Promise<void>) {
   const bundledSkillsDir = path.join(root, "bundled");
   await fs.mkdir(bundledSkillsDir);
   await withEnvAsync(
-    { AUROTRONE_STATE_DIR: root, AUROTRONE_BUNDLED_SKILLS_DIR: bundledSkillsDir },
+    { MAX_STATE_DIR: root, MAX_BUNDLED_SKILLS_DIR: bundledSkillsDir },
     run,
   );
 }
 
-function menuNames(cfg: AurotroneConfig, workspace: string) {
+function menuNames(cfg: MaxConfig, workspace: string) {
   const agentMenu = listSkillCommandsForAgents({ cfg, agentIds: ["main"] });
   const workspaceMenu = listSkillCommandsForWorkspace({
     cfg,
@@ -102,7 +102,7 @@ describe("skill command discovery through workspace loading", () => {
     ] as const) {
       await Promise.all(names.map((name) => putSkill(path.join(workspace, "skills"), name)));
     }
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { first: { workspace: first }, second: { workspace: second } },
@@ -154,7 +154,7 @@ describe("skill command discovery through workspace loading", () => {
     await putSkill(common, "code-review");
     await putSkill(path.join(first, "skills"), "code_review");
     await fs.mkdir(second);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { first: { workspace: first }, second: { workspace: second } },
@@ -230,9 +230,9 @@ describe("skill command discovery through workspace loading", () => {
         bundled,
         "control-ui",
         "Gateway bundled dashboard",
-        '{"aurotrone":{"requires":{"bins":["remote-dashboard-helper"]}}}',
+        '{"max":{"requires":{"bins":["remote-dashboard-helper"]}}}',
       );
-      await withEnvAsync({ AUROTRONE_BUNDLED_SKILLS_DIR: bundled }, async () => {
+      await withEnvAsync({ MAX_BUNDLED_SKILLS_DIR: bundled }, async () => {
         const loaders = commandLoaders(params);
         expect(await loaders.loadSkillCommands!()).toEqual([
           expect.objectContaining({
@@ -257,7 +257,7 @@ describe("skill command discovery through workspace loading", () => {
   it.each(["workspace", "workshop"] as const)(
     "applies the allowlist to %s skills without loading another agent's skills",
     async (source) => {
-      const root = tempDirs.make("aurotrone-skill-command-discovery-");
+      const root = tempDirs.make("max-skill-command-discovery-");
       const workspaceDir = path.join(root, "workspace");
       const config = configFor(
         {
@@ -366,7 +366,7 @@ describe("skill command discovery through workspace loading", () => {
   });
 
   it("invokes a session's project skills through the reply-path loaders", async () => {
-    const root = tempDirs.make("aurotrone-session-project-invocation-");
+    const root = tempDirs.make("max-session-project-invocation-");
     const workspaceDir = path.join(root, "workspace");
     const project = path.join(root, "project");
     await putSkill(path.join(workspaceDir, "skills"), "agent-fixture");

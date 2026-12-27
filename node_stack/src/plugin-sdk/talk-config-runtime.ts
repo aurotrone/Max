@@ -1,2 +1,2 @@
 export { resolveActiveTalkProviderConfig } from "../config/talk.js";
-export type { AurotroneConfig } from "../config/types.js";
+export type { MaxConfig } from "../config/types.js";

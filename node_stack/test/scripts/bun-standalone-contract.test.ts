@@ -18,7 +18,7 @@ const parse = (...flags: string[]) => parseStandaloneArguments(["out", ...flags]
 const identity = (info: Parameters<typeof resolveStandaloneBuildIdentity>[0]) =>
   resolveStandaloneBuildIdentity(info, version);
 function fixture() {
-  const root = tempDirs.make("aurotrone-standalone-contract-");
+  const root = tempDirs.make("max-standalone-contract-");
   const runtime = path.join(root, "runtime");
   fs.mkdirSync(runtime);
   return { root, runtime };
@@ -171,20 +171,20 @@ describe("standalone build interface", () => {
 
   it("describes the executable and deterministic sidecar without following links", async () => {
     const { root, runtime } = fixture();
-    fs.writeFileSync(path.join(root, "aurotrone"), "standalone\n");
+    fs.writeFileSync(path.join(root, "max"), "standalone\n");
     fs.writeFileSync(path.join(runtime, "a.js"), "export const value = 7;\n");
     fs.symlinkSync("a.js", path.join(runtime, "link"));
     const manifest = await createStandaloneManifest({
       outputRoot: root,
       mode: "jit",
       bun: { version: "1.4.4", revision: "1.4.4+fixture", executableSha256: "a".repeat(64) },
-      aurotrone: { version: "2026.10.3", commit: "b".repeat(40) },
+      max: { version: "2026.10.3", commit: "b".repeat(40) },
       embedded: { modules: 4, plugins: 1, workers: 2, inlineWorkers: 0 },
       plugins: { embedded: ["slack", "codex"], omitted: ["signal", "matrix"] },
       pluginContract: {
         schemaVersion: 1,
         sdk: {
-          "aurotrone/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
+          "max/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
         },
         plugins: {},
       },
@@ -192,7 +192,7 @@ describe("standalone build interface", () => {
       pruning: { categories: {}, sidecarPlugins: [] },
     });
     expect(manifest).toMatchObject({
-      executable: { path: "aurotrone", sizeBytes: 11 },
+      executable: { path: "max", sizeBytes: 11 },
       runtime: {
         path: "runtime",
         sizeBytes: 24,
@@ -205,7 +205,7 @@ describe("standalone build interface", () => {
         contract: {
           schemaVersion: 1,
           sdk: {
-            "aurotrone/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
+            "max/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
           },
           plugins: {},
         },

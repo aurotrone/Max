@@ -92,26 +92,26 @@ async function assertReleaseUpdateAdmission(
 function assertReleaseOptions(opts: UpdateCommandOptions, firstDevSwitch = false) {
   if (opts.reapplyLocalOverrides && !firstDevSwitch) {
     throw new Error(
-      "--reapply-local-overrides is not supported by prepared-release updates. Save your local dist edits, update without this flag, then reapply the overrides by hand. See https://docs.aurotrone.ai/install/updating#local-packaged-code-overrides",
+      "--reapply-local-overrides is not supported by prepared-release updates. Save your local dist edits, update without this flag, then reapply the overrides by hand. See https://docs.max.ai/install/updating#local-packaged-code-overrides",
     );
   }
   if (opts.fullIntegrityCheck) {
     if (firstDevSwitch) {
       const keep = opts.reapplyLocalOverrides ? "; keep --reapply-local-overrides" : "";
       throw new Error(
-        `The first switch to dev cannot run full migration checks. Retry without --full-integrity-check${keep}. After the dev Gateway starts, run \`aurotrone doctor --fix --full-integrity-check\` for any remaining migrations. Doctor does not recheck completed migrations or scan an already-current database.`,
+        `The first switch to dev cannot run full migration checks. Retry without --full-integrity-check${keep}. After the dev Gateway starts, run \`max doctor --fix --full-integrity-check\` for any remaining migrations. Doctor does not recheck completed migrations or scan an already-current database.`,
       );
     }
     throw new Error(
-      "--full-integrity-check is not supported by prepared-release updates. Run aurotrone doctor --fix --full-integrity-check separately for full checks during migrations, then update without this flag. Doctor does not scan an already-current database as a separate verification job.",
+      "--full-integrity-check is not supported by prepared-release updates. Run max doctor --fix --full-integrity-check separately for full checks during migrations, then update without this flag. Doctor does not scan an already-current database as a separate verification job.",
     );
   }
 }
 
 export function resolveReleasePackageTag(tag: string | null) {
   const requested = tag ?? "";
-  const spec = resolveGlobalInstallSpec({ packageName: "aurotrone", tag: requested });
-  return spec === `aurotrone@${requested}` ? (tag ?? undefined) : spec;
+  const spec = resolveGlobalInstallSpec({ packageName: "max", tag: requested });
+  return spec === `max@${requested}` ? (tag ?? undefined) : spec;
 }
 
 export async function tryRunReleaseUpdateCommand(
@@ -140,7 +140,7 @@ export async function tryRunReleaseUpdateCommand(
         const channel = switching ? "dev" : opts.channel;
         const route = channel ? `--channel ${channel}` : "--tag main";
         throw new Error(
-          `The resident launcher owns this installation. ${route} requires the in-place installer, which cannot replace it. To update the current installation instead, run: ${formatCliCommand("aurotrone update", env)}`,
+          `The resident launcher owns this installation. ${route} requires the in-place installer, which cannot replace it. To update the current installation instead, run: ${formatCliCommand("max update", env)}`,
         );
       }
       return false;
@@ -299,7 +299,7 @@ export async function withUpdateAdmissionReporting<T>(
       (error instanceof SystemPackageOwnershipError || error instanceof UpdatePreMutationError
         ? error.message
         : error instanceof GatewayServiceUpdateOwnershipError
-          ? `${error.message} Run \`aurotrone gateway status --deep\` from the service's owning account before retrying.`
+          ? `${error.message} Run \`max gateway status --deep\` from the service's owning account before retrying.`
           : undefined);
     if (opts.json) {
       defaultRuntime.error(message);

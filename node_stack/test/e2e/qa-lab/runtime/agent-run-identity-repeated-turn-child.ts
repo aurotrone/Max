@@ -1,6 +1,6 @@
 import { channel } from "node:diagnostics_channel";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   disposeAllSessionMcpRuntimes,
   setSessionMcpRuntimeScheduler,
@@ -20,7 +20,7 @@ async function main() {
   const scheduler = new GatewayScheduler();
   const recorder = createAuditEventRecorder({ scheduler, getConfig: getRuntimeConfig });
   const clearSink = configureExecutionIdentityAdmissionSink(recorder.recordExecutionIdentity);
-  const tasks = channel("aurotrone.worker.task");
+  const tasks = channel("max.worker.task");
   const failedWorkers: string[] = [];
   const observeTask = (event: unknown) => {
     if (isRecord(event) && event.outcome === "failed") {

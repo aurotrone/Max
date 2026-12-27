@@ -24,8 +24,8 @@ suite.define(() => {
             "sessions.catalog.list": {
               catalogs: [
                 {
-                  id: "aurotrone",
-                  label: "Aurotrone Sessions",
+                  id: "max",
+                  label: "Max Sessions",
                   capabilities: { continueSession: true, archive: false },
                   requiresFreshList: true,
                   hosts: [],
@@ -36,11 +36,11 @@ suite.define(() => {
           },
         });
         await page.addInitScript(() => {
-          localStorage.setItem("aurotrone:sidebar:sessions:grouping", "none");
+          localStorage.setItem("max:sidebar:sessions:grouping", "none");
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessions[0]!.key));
         const list = page.locator('[data-session-section="ungrouped"]');
-        const catalog = page.locator('[data-session-section="catalog:aurotrone"]');
+        const catalog = page.locator('[data-session-section="catalog:max"]');
         const body = page.locator(".sidebar-shell__body");
         const shown = async () =>
           Number(

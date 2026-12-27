@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
@@ -101,7 +101,7 @@ async function approveNodeIdentity(params: { identityPath: string; caps: string[
 function pairFirstTimeNodes(port: number, count: number) {
   return Promise.all(
     Array.from({ length: count }, (_, index) =>
-      attemptNodePairing(port, makeIdentityPath(`aurotrone-node-pairing-${index}`)),
+      attemptNodePairing(port, makeIdentityPath(`max-node-pairing-${index}`)),
     ),
   );
 }
@@ -123,7 +123,7 @@ describe("node pairing rate limit", () => {
         );
 
       using startup = {
-        identityPath: makeIdentityPath("aurotrone-node-startup-unpaired"),
+        identityPath: makeIdentityPath("max-node-startup-unpaired"),
         [Symbol.dispose]() {
           startupAdmission.mockRestore();
         },
@@ -175,7 +175,7 @@ describe("node pairing rate limit", () => {
   test("records paired reconnect reapproval despite first-time pairing limits", async () => {
     setPairingLimit();
     await withGatewayServer(async ({ port }) => {
-      const identityPath = makeIdentityPath("aurotrone-node-pairing-upgrade-paired");
+      const identityPath = makeIdentityPath("max-node-pairing-upgrade-paired");
       const paired = await approveNodeIdentity({ identityPath, caps: ["camera"] });
 
       const firstTimeResponses = await pairFirstTimeNodes(port, 3);
@@ -193,7 +193,7 @@ describe("node pairing rate limit", () => {
   test("reuses identical paired reapproval without rejecting the node", async () => {
     setPairingLimit(1, true);
     await withGatewayServer(async ({ port }) => {
-      const identityPath = makeIdentityPath("aurotrone-node-reapproval");
+      const identityPath = makeIdentityPath("max-node-reapproval");
       const identity = await approveNodeIdentity({ identityPath, caps: ["camera"] });
       const pending = async () =>
         (await listNodePairing()).pending.find((entry) => entry.nodeId === identity.deviceId);

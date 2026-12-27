@@ -1,6 +1,6 @@
 import { qaLiveFrontierProvider } from "../../extensions/qa-lab/test-api.js";
 import { resolveProviderEnvAuthEvidence } from "../../src/agents/model-auth-env.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { getProviderEnvVarsCore } from "../../src/secrets/provider-env-vars.js";
 
 export type MatrixProviderFailureCategory =
@@ -41,7 +41,7 @@ export function classifyCodeModeMatrixProviderFailure(
   return null;
 }
 
-export function matrixModelConfig(model: string, thinking: string): AurotroneConfig["agents"] {
+export function matrixModelConfig(model: string, thinking: string): MaxConfig["agents"] {
   return {
     defaults: {
       model: { primary: model, fallbacks: [] },
@@ -49,7 +49,7 @@ export function matrixModelConfig(model: string, thinking: string): AurotroneCon
       fastModeDefault: false,
       models: {
         [model]: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: {
             ...qaLiveFrontierProvider.resolveModelParams({ modelRef: model, fastMode: false }),
             fastMode: false,
@@ -63,7 +63,7 @@ export function matrixModelConfig(model: string, thinking: string): AurotroneCon
 
 export function matrixProviderEnv(
   model: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   baseEnv: NodeJS.ProcessEnv,
 ): NodeJS.ProcessEnv {
   const provider = model.slice(0, model.indexOf("/"));

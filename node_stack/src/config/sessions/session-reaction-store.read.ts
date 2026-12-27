@@ -1,15 +1,15 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { groupPluginRecords as groupRecords } from "../../plugins/record-groups.js";
 import type {
-  DB as AurotroneAgentKyselyDatabase,
+  DB as MaxAgentKyselyDatabase,
   SessionReactions,
-} from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+} from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { StoredMessageReactionSummary } from "./session-reaction-store.types.js";
 
-export function reactionDb(database: Pick<AurotroneAgentDatabase, "db">) {
+export function reactionDb(database: Pick<MaxAgentDatabase, "db">) {
   return getNodeSqliteKysely<
-    Pick<AurotroneAgentKyselyDatabase, "session_reactions" | "transcript_event_identities">
+    Pick<MaxAgentKyselyDatabase, "session_reactions" | "transcript_event_identities">
   >(database.db);
 }
 
@@ -31,7 +31,7 @@ export function summarizeReactions(rows: SessionReactions[]): StoredMessageReact
 }
 
 export function reactionRows(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
   sessionId: string,
 ) {
@@ -46,7 +46,7 @@ export function reactionRows(
 }
 
 export function listSessionReactionsInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionKey: string,
   params: { sessionId: string },
 ): Record<string, StoredMessageReactionSummary[]> {

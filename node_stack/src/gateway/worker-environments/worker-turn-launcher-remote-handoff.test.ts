@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
@@ -225,7 +225,7 @@ describe("worker turn launcher remote handoff", () => {
       clock.mockRestore();
     }
     const conflictSummary =
-      "Cloud result applied with 1 conflict(s); kept local versions: src/local.ts. Cloud versions staged at refs/aurotrone/worker-results/";
+      "Cloud result applied with 1 conflict(s); kept local versions: src/local.ts. Cloud versions staged at refs/max/worker-results/";
     expect(result.payloads).toEqual([
       { text: expect.stringMatching(/^Worker reply\n\nCloud result applied with 1 conflict/u) },
     ]);
@@ -238,7 +238,7 @@ describe("worker turn launcher remote handoff", () => {
     expect(placements.get(SESSION_ID)?.turnClaim).toBeNull();
     expect(placements.get(SESSION_ID)?.workspaceResultConflict).toMatchObject({
       paths: ["src/local.ts"],
-      stagedResultRef: expect.stringMatching(/^refs\/aurotrone\/worker-results\//u),
+      stagedResultRef: expect.stringMatching(/^refs\/max\/worker-results\//u),
     });
     expect(await placements.listPendingWorkspaceResultsAsync()).toEqual([]);
     expect(reconcileWorkspace).toHaveBeenCalledTimes(2);

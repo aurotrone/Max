@@ -12,16 +12,16 @@ Operator configuration: turning on the bundled native Codex mode, and pinning pr
 
 ## Native Codex harness mode
 
-The bundled `codex` harness is the native Codex mode for embedded Aurotrone
+The bundled `codex` harness is the native Codex mode for embedded Max
 agent turns. Enable the bundled `codex` plugin first, and include `codex` in
 `plugins.allow` if your config uses a restrictive allowlist. Native app-server
 configs should use `openai/gpt-*`; OpenAI agent turns select the Codex harness
 only when the effective route declares Codex compatibility. Legacy Codex model
-refs should be repaired with `aurotrone doctor --fix`, and legacy `codex/*`
+refs should be repaired with `max doctor --fix`, and legacy `codex/*`
 model refs remain compatibility aliases for the native harness.
 
 When this mode runs, Codex owns the native thread id, resume behavior,
-compaction, and app-server execution. Aurotrone still owns the chat channel,
+compaction, and app-server execution. Max still owns the chat channel,
 visible transcript mirror, tool policy, approvals, media delivery, and session
 selection. Use provider/model `agentRuntime.id: "codex"` to require a registered
 Codex harness. Unsupported routes/auth are rejected unless the harness declares
@@ -34,14 +34,14 @@ The `agentsapi` plugin accepts `plugins.entries.agentsapi.config.environment` wi
 the values `openai_hosted` and `self_hosted`. Omitted configuration uses
 `openai_hosted`.
 
-For `self_hosted`, Aurotrone sends its prepared absolute workspace path as the
+For `self_hosted`, Max sends its prepared absolute workspace path as the
 Agents API `workspace_directory`. The executor must already have that directory
 at the same path. Before selecting this mode, configure an operator-owned
 [webhook controller](https://developers.openai.com/api/docs/guides/agents-api/environments/lifecycle#start-compute-from-webhooks)
 for the Gateway's sessions. The controller retrieves each session's environment
 ID and remote URL through the authenticated Agents API and connects its executor,
 following the [official self-hosted setup](https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted).
-It owns startup, reconnection, and cleanup. Aurotrone does not launch or provision
+It owns startup, reconnection, and cleanup. Max does not launch or provision
 executors through this setting. Input submission has a 60-second HTTP deadline,
 including any wait for the executor to connect. The controller must connect
 promptly; the API's longer connection window does not extend this deadline.
@@ -49,14 +49,14 @@ promptly; the API's longer connection window does not extend this deadline.
 Set `plugins.entries.agentsapi.config.hostExecutorSkillDirectories` to absolute
 paths on the executor host machine. These directories must already be set up
 with the skill files and be available to the Agents API harness through the
-executor. Aurotrone sends the paths as the Agents API `capability_directories`
-field. The harness discovers and reads skills through that executor; Aurotrone
+executor. Max sends the paths as the Agents API `capability_directories`
+field. The harness discovers and reads skills through that executor; Max
 does not copy or install the files.
-This explicit directory selection uses native skill discovery, without Aurotrone's
+This explicit directory selection uses native skill discovery, without Max's
 per-skill eligibility filters. Gateway function policies still apply.
 Omitted and empty lists keep the existing behavior. Hosted sessions ignore this list.
 
-Reset the Aurotrone session after changing its environment or a self-hosted
+Reset the Max session after changing its environment or a self-hosted
 workspace or skill directories. Existing hosted sessions continue with omitted or explicit
 `openai_hosted` configuration. This selection does not expand the MVP's existing
 tool or media capabilities.
@@ -67,7 +67,7 @@ The Agents API harness reads enabled HTTP servers from `mcp.servers` and plugin 
 bundles. Set `transport: "streamable-http"`, a `url`, and optional `headers` on each
 server. HTTP connections run from the session's execution environment, including
 the self-hosted executor for private-network services. Native MCP owns discovery
-and execution; Aurotrone does not create another Gateway transport for these tools.
+and execution; Max does not create another Gateway transport for these tools.
 
 Exact `toolFilter.include` names are forwarded as the native allowlist. Exclusions
 and session tool denials require an explicit include list and are subtracted from
@@ -82,7 +82,7 @@ Stdio MCP forwarding remains a deferred implementation gap. The executor's nativ
 MCP lifecycle will own those processes when support is added.
 
 Harness authors can reuse `loadAgentHarnessMcpConfig` from
-`aurotrone/plugin-sdk/agent-harness-runtime` to merge enabled bundle and operator
+`max/plugin-sdk/agent-harness-runtime` to merge enabled bundle and operator
 definitions with session server overrides. It returns static connection config,
 diagnostics, and the names of omitted requester-scoped servers, without opening
 connections. The same SDK exports `decodeHeaderEnvPlaceholder` for recognizing
@@ -95,7 +95,7 @@ harness's responsibility.
 
 ## Runtime strictness
 
-By default, Aurotrone uses `auto` provider/model runtime policy: registered
+By default, Max uses `auto` provider/model runtime policy: registered
 plugin harnesses can claim compatible effective routes, and the embedded
 runtime handles the turn when none match. A provider/model prefix alone never
 selects a harness. Use an explicit provider/model plugin runtime such as
@@ -103,7 +103,7 @@ selects a harness. Use an explicit provider/model plugin runtime such as
 of routing through the embedded runtime. Explicit selection does not make an
 incompatible route compatible. Selected plugin harness failures always fail
 hard. This does not block an explicit provider/model
-`agentRuntime.id: "aurotrone"`.
+`agentRuntime.id: "max"`.
 
 To request Codex for embedded runs:
 
@@ -181,7 +181,7 @@ Legacy whole-agent runtime examples like this are ignored:
 
 With an explicit plugin runtime, a session fails early when the requested
 harness is not registered or rejects the resolved provider/model without a
-declared fallback. An authored transport override may select Aurotrone through
+declared fallback. An authored transport override may select Max through
 that fallback even with an explicit runtime. To prove native execution, inspect
 the actual harness in the completed result; configured intent alone is not proof.
 

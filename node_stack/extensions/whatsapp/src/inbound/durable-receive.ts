@@ -4,9 +4,9 @@ import {
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
 import { getWhatsAppRuntime } from "../runtime.js";
 import {
   deserializeWhatsAppDurableInboundMessage,

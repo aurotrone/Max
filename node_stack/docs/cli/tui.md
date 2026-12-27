@@ -1,34 +1,34 @@
 ---
-summary: "CLI reference for `aurotrone tui` (Gateway-backed or local embedded terminal UI)"
+summary: "CLI reference for `max tui` (Gateway-backed or local embedded terminal UI)"
 read_when:
   - You want a terminal UI for the Gateway (remote-friendly)
   - You want to pass url/token/session from scripts
   - You want to run the TUI in local embedded mode without a Gateway
-  - You want to use aurotrone chat or aurotrone tui --local
-title: "aurotrone tui"
+  - You want to use max chat or max tui --local
+title: "max tui"
 ---
 
-# `aurotrone tui`
+# `max tui`
 
 Open the terminal UI connected to the Gateway, or run it in local embedded
 mode.
 
 ```bash
-aurotrone tui [target]
+max tui [target]
 ```
 
 `target` can be a Control UI session URL, a compact `host/agent/ref`, a bare
 short reference such as `movies-a1166b81`, or a literal `agent:...` session key.
 A URL or host target authoritatively selects that Gateway; a bare reference
 uses the configured or default Gateway. You can also paste a Control UI URL
-directly as `aurotrone <url>` and place the TUI options before or after it, for example
-`aurotrone <url> --token <token> --deliver`.
+directly as `max <url>` and place the TUI options before or after it, for example
+`max <url> --token <token> --deliver`.
 
 The bare-URL form accepts `--token`, `--password`, `--tls-fingerprint`,
 `--deliver`, `--thinking`, `--message`, `--timeout-ms`, and `--history-limit`.
 URL-valued messages work in either position, including
-`aurotrone --message https://example.com/article <url>`.
-Use `aurotrone tui <url>` when you need another TUI option; `--local`, `--url`,
+`max --message https://example.com/article <url>`.
+Use `max tui <url>` when you need another TUI option; `--local`, `--url`,
 and `--session` conflict with a session URL.
 
 Related guide: [TUI](/web/tui)
@@ -49,7 +49,7 @@ Related guide: [TUI](/web/tui)
 | `--timeout-ms <ms>`          | `agents.defaults.timeoutSeconds`          | Agent timeout. Invalid values log a warning and are ignored.                       |
 | `--history-limit <n>`        | `200`                                     | History entries to load on attach.                                                 |
 
-Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
+Aliases: `max chat` and `max terminal` invoke this command with
 `--local` implied.
 
 ## Notes
@@ -59,7 +59,7 @@ Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
 - Pass only one Gateway target. A URL target cannot combine with `--url`, and
   any positional target cannot combine with `--session` or local mode.
 - A URL or host target never reuses configured credentials or
-  `AUROTRONE_GATEWAY_TOKEN` / `AUROTRONE_GATEWAY_PASSWORD`. It uses the stored
+  `MAX_GATEWAY_TOKEN` / `MAX_GATEWAY_PASSWORD`. It uses the stored
   device token for that exact Gateway origin, or explicit `--token`/`--password`
   credentials. On first contact, pass one of those credentials once, approve
   the pairing request in that Gateway's Control UI, and retry; see
@@ -94,13 +94,13 @@ Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
   pending approvals need `operator.read` and `operator.approvals` and stay
   empty.
 - With no explicit URL or port, `tui` follows the active local Gateway port
-  recorded by the running Gateway. Explicit `--url`, `AUROTRONE_GATEWAY_URL`,
-  `AUROTRONE_GATEWAY_PORT`, and remote Gateway config keep precedence.
+  recorded by the running Gateway. Explicit `--url`, `MAX_GATEWAY_URL`,
+  `MAX_GATEWAY_PORT`, and remote Gateway config keep precedence.
 - With no explicit target and no running local Gateway, `tui` stops before
-  connecting and points to `aurotrone chat` instead of asking for a token. A
+  connecting and points to `max chat` instead of asking for a token. A
   local Gateway started with a generated token pairs this CLI automatically.
   A node host has no local Gateway: its pairing has the node role, so
-  operator chat with its Gateway uses `aurotrone tui <Gateway URL>` with
+  operator chat with its Gateway uses `max tui <Gateway URL>` with
   `--token` or `--password` once, plus a one-time pairing approval.
 - Launched from inside a configured agent workspace directory, TUI auto-selects
   that agent for the session key default (unless `--session` is explicitly
@@ -110,7 +110,7 @@ Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
 - Local mode requires exclusive ownership of the configured state directory. It
   refuses to start while a Gateway or another embedded writer owns that state;
   run without `--local` to use the active Gateway, or stop it first with
-  `aurotrone gateway stop`.
+  `max gateway stop`.
 - Local mode adds `/auth [provider]` to the TUI command surface.
 - Plugin approval gates still apply in local mode: tools that require approval
   prompt for a decision in the terminal, nothing is silently auto-approved.
@@ -118,7 +118,7 @@ Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
   both modes. Esc collapses a prompt without answering; `/question` reopens it.
 - Gateway mode accepts [`secrets`](/tools/secrets) requests in a masked input
   with a read-only allowed-host list. Local mode cannot fulfill store-bound
-  requests; use `aurotrone secrets store` or the Control UI with a running Gateway.
+  requests; use `max secrets store` or the Control UI with a running Gateway.
 - Session [goals](/tools/goal) appear in the footer and can be managed with
   `/goal`.
 
@@ -127,26 +127,26 @@ Aliases: `aurotrone chat` and `aurotrone terminal` invoke this command with
 | Failure                                    | Recovery                                                                                                                                         |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The Gateway predates short-link resolution | Copy the full session key from that Gateway's Control UI.                                                                                        |
-| Session missing or short ref ambiguous     | For the configured/local Gateway, run `aurotrone sessions list`; for a URL/host target, choose a longer or full key in that Gateway's Control UI. |
+| Session missing or short ref ambiguous     | For the configured/local Gateway, run `max sessions list`; for a URL/host target, choose a longer or full key in that Gateway's Control UI. |
 | Gateway unreachable                        | The error names the selected origin. For a `*.ts.net` host, connect Tailscale and confirm the Gateway is reachable on the tailnet.               |
 | Identity-aware proxy rejected the upgrade  | Configure `gateway.remote.edgeAuth` for the configured remote Gateway; the error includes the relevant remote-access docs link.                  |
-| Stored device token revoked or rotated     | Rotate it with `aurotrone devices rotate --device <deviceId> --role operator`, then reconnect.                                                    |
+| Stored device token revoked or rotated     | Rotate it with `max devices rotate --device <deviceId> --role operator`, then reconnect.                                                    |
 | TLS certificate pin mismatch               | The original TLS fingerprint error passes through unchanged; verify the configured or explicit pin before retrying.                              |
 
 ## Examples
 
 ```bash
-aurotrone chat
-aurotrone tui --local
-aurotrone tui
-aurotrone tui https://gateway.example/dashboard/main/movies-a1166b81
-aurotrone https://gateway.example/dashboard/main/movies-a1166b81 --token <token>
-aurotrone tui movies-a1166b81
-aurotrone tui --url ws://127.0.0.1:18789 --token <token>
-aurotrone tui --session main --deliver
-aurotrone chat --message "Compare my config to the docs and tell me what to fix"
+max chat
+max tui --local
+max tui
+max tui https://gateway.example/dashboard/main/movies-a1166b81
+max https://gateway.example/dashboard/main/movies-a1166b81 --token <token>
+max tui movies-a1166b81
+max tui --url ws://127.0.0.1:18789 --token <token>
+max tui --session main --deliver
+max chat --message "Compare my config to the docs and tell me what to fix"
 # when run inside an agent workspace, infers that agent automatically
-aurotrone tui --session bugfix
+max tui --session bugfix
 ```
 
 ## Config repair loop
@@ -154,25 +154,25 @@ aurotrone tui --session bugfix
 Use local mode to have the embedded agent inspect the current config, compare
 it against the docs, and help repair it from the same terminal.
 
-If `aurotrone config validate` is already failing, run `aurotrone configure` or
-`aurotrone doctor --fix` first; `aurotrone chat` does not bypass the
+If `max config validate` is already failing, run `max configure` or
+`max doctor --fix` first; `max chat` does not bypass the
 invalid-config guard.
 
 ```bash
-aurotrone chat
+max chat
 ```
 
 Then inside the TUI:
 
 ```text
-!aurotrone config file
-!aurotrone docs gateway auth token secretref
-!aurotrone config validate
-!aurotrone doctor
+!max config file
+!max docs gateway auth token secretref
+!max config validate
+!max doctor
 ```
 
-Apply targeted fixes with `aurotrone config set` or `aurotrone configure`, then
-rerun `aurotrone config validate`. See [TUI](/web/tui) and
+Apply targeted fixes with `max config set` or `max configure`, then
+rerun `max config validate`. See [TUI](/web/tui) and
 [Config](/cli/config).
 
 ## Related
@@ -182,5 +182,5 @@ rerun `aurotrone config validate`. See [TUI](/web/tui) and
 - [Control UI URLs](/web/urls)
 - [Devices](/cli/devices)
 - [Goal](/tools/goal)
-- [`aurotrone attach`](/cli/attach) — launch Claude Code with a temporary session-scoped Gateway MCP grant
-- [`aurotrone resume`](/cli/resume) — attach this TUI to an existing Gateway session
+- [`max attach`](/cli/attach) — launch Claude Code with a temporary session-scoped Gateway MCP grant
+- [`max resume`](/cli/resume) — attach this TUI to an existing Gateway session

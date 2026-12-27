@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { readUpdateRunDriver } from "../../infra/update-run-driver.js";
 import { deadDriverFixture } from "../../infra/update-run-fixture.test-support.js";
 import * as ledger from "../../infra/update-run-ledger.js";
-import * as state from "../../state/aurotrone-state-db.js";
+import * as state from "../../state/max-state-db.js";
 import { formatGatewayServiceInstallationDrift } from "../daemon-cli/shared.js";
 import {
   readRefusedRestartRecovery,
@@ -17,53 +17,53 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await state.closeAurotroneStateDatabaseAsync();
-  state.closeAurotroneStateDatabaseForTest();
+  await state.closeMaxStateDatabaseAsync();
+  state.closeMaxStateDatabaseForTest();
 });
 
 const NOTICE =
-  "If this updater leaves the Gateway stopped, run `aurotrone gateway install --force` and then `aurotrone gateway restart`.";
-const RECOVERY = "Run `aurotrone gateway install --force`, then `aurotrone gateway restart`.";
+  "If this updater leaves the Gateway stopped, run `max gateway install --force` and then `max gateway restart`.";
+const RECOVERY = "Run `max gateway install --force`, then `max gateway restart`.";
 const TRIAGE =
-  "Run `aurotrone triage` on this machine to open a coding agent that can diagnose and repair the installation.";
+  "Run `max triage` on this machine to open a coding agent that can diagnose and repair the installation.";
 
 function writePackage(root: string, version: string) {
   fs.mkdirSync(root, { recursive: true });
-  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone", version }));
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "max", version }));
   return fs.realpathSync(root);
 }
 
 function pnpmSwitch(candidate: "registry" | "tarball" | "pnpm11-group" = "registry") {
-  const base = tempDirs.make("aurotrone-refused-restart-");
+  const base = tempDirs.make("max-refused-restart-");
   const storeEntry = (home: string, version: string, hash: string) =>
-    path.join(home, "store/v11/links/@/aurotrone", version, hash, "node_modules/aurotrone");
+    path.join(home, "store/v11/links/@/max", version, hash, "node_modules/max");
   const home = path.join(fs.realpathSync(base), "pnpm-home");
   const project = path.join(home, "global", "v11", "708-1a1f51a997e-d997f18d74ab61bc");
   const candidates = {
     registry: storeEntry(home, "2026.11.6", "b2"),
-    tarball: path.join(project, "node_modules/.pnpm/aurotrone@file+x.tgz/node_modules/aurotrone"),
+    tarball: path.join(project, "node_modules/.pnpm/max@file+x.tgz/node_modules/max"),
     "pnpm11-group": path.join(
       project,
-      ".pnpm/aurotrone@2026.11.6_@opentelemetry+api@1.10.0/node_modules/aurotrone",
+      ".pnpm/max@2026.11.6_@opentelemetry+api@1.10.0/node_modules/max",
     ),
   };
   const current = writePackage(candidates[candidate], "2026.11.6");
   fs.mkdirSync(path.join(project, "node_modules"), { recursive: true });
-  const entry = path.join(project, "node_modules", "aurotrone");
+  const entry = path.join(project, "node_modules", "max");
   fs.symlinkSync(current, entry, "dir");
   const paths = {
     previous: writePackage(storeEntry(home, "2026.11.5", "a1"), "2026.11.5"),
     current,
     foreign: writePackage(storeEntry(path.join(base, "o"), "2026.11.5", "c3"), "2026.11.5"),
     pruned: storeEntry(home, "2026.11.4", "d4"),
-    npm: writePackage(path.join(base, "npm", "lib", "node_modules", "aurotrone"), "2026.11.6"),
+    npm: writePackage(path.join(base, "npm", "lib", "node_modules", "max"), "2026.11.6"),
   };
-  const env = { AUROTRONE_STATE_DIR: path.join(base, "state") };
+  const env = { MAX_STATE_DIR: path.join(base, "state") };
   const keepPreviousActive = () => {
     const other = path.join(home, "global", "v11", "9a0-other-project");
     fs.mkdirSync(path.join(other, "node_modules"), { recursive: true });
-    fs.writeFileSync(path.join(other, "package.json"), '{"dependencies":{"aurotrone":"2026.11.5"}}');
-    fs.symlinkSync(paths.previous, path.join(other, "node_modules", "aurotrone"), "dir");
+    fs.writeFileSync(path.join(other, "package.json"), '{"dependencies":{"max":"2026.11.5"}}');
+    fs.symlinkSync(paths.previous, path.join(other, "node_modules", "max"), "dir");
     fs.symlinkSync(other, path.join(home, "global", "v11", "5e7c0d1a"), "dir");
   };
   return { entry, paths, env, keepPreviousActive };
@@ -118,7 +118,7 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
     { name: "a live driver that is not an ancestor", unrelated: true },
     { name: "a dead driver", dead: true },
     { name: "an npm install", root: "npm" },
-    { name: "a service outside pnpm", service: "/opt/aurotrone" },
+    { name: "a service outside pnpm", service: "/opt/max" },
     { name: "a service of another pnpm home", service: "foreign" },
     { name: "a service already on this package", service: "current" },
     { name: "a service this installation does not own", owned: false },
@@ -146,10 +146,10 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
       root: variant.root === "npm" ? fixture.paths.npm : fixture.entry,
       env: {
         ...fixture.env,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: variant.repair ?? "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-        ...(noRunId ? {} : { AUROTRONE_UPDATE_RUN_ID: runId }),
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: variant.repair ?? "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        ...(noRunId ? {} : { MAX_UPDATE_RUN_ID: runId }),
       },
       diagnose: (message) => diagnosed.push(message),
       inspectService: serviceReader(fixture, variant),
@@ -169,10 +169,10 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
       root: fixture.entry,
       env: {
         ...fixture.env,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-        AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
-        AUROTRONE_UPDATE_RUN_ID: runId,
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+        MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+        MAX_UPDATE_RUN_ID: runId,
       },
       diagnose: (message) => diagnosed.push(message),
       inspectService: async () => {
@@ -232,19 +232,19 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
     const recovery = await resolveRefusedRestartRecovery({
       run,
       activeRoot: fixture.entry,
-      env: { ...fixture.env, AUROTRONE_PROFILE: "work" },
+      env: { ...fixture.env, MAX_PROFILE: "work" },
       inspectService: serviceReader(fixture, {}),
     });
     expect(recovery).toBe(
-      "Run `aurotrone --profile work gateway install --force`, then `aurotrone --profile work gateway restart`.",
+      "Run `max --profile work gateway install --force`, then `max --profile work gateway restart`.",
     );
   });
 
   it("gateway status replaces the generic drift advice only when a verified step is known", () => {
     const drift = {
-      serviceRoot: "/pnpm-home/store/v11/links/@/aurotrone/2026.11.5/a1/node_modules/aurotrone",
+      serviceRoot: "/pnpm-home/store/v11/links/@/max/2026.11.5/a1/node_modules/max",
       serviceVersion: "2026.11.5",
-      activeRoot: "/pnpm-home/global/v11/708/node_modules/aurotrone",
+      activeRoot: "/pnpm-home/global/v11/708/node_modules/max",
       activeVersion: "2026.11.6",
     };
     const facts = `CLI 2026.11.6 at ${drift.activeRoot} differs from the Gateway service's 2026.11.5 at ${drift.serviceRoot}.`;
@@ -252,7 +252,7 @@ describe.skipIf(process.platform === "win32")("refused pnpm Gateway restart reco
       `${facts} ${RECOVERY}`,
     );
     const generic = formatGatewayServiceInstallationDrift(drift, {});
-    expect(generic.startsWith(`${facts} Run \`aurotrone update\` or use the CLI from `)).toBe(true);
+    expect(generic.startsWith(`${facts} Run \`max update\` or use the CLI from `)).toBe(true);
     expect(generic).not.toContain(RECOVERY);
   });
 });

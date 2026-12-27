@@ -1,8 +1,8 @@
 import {
   getSessionEntryByIdAsync,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "max/plugin-sdk/session-transcript-runtime";
 import type { CodexAppServerAuthProfileLookup } from "./app-server/auth-profile.js";
 import { retainSharedCodexAppServerClientByInstanceId } from "./app-server/shared-client.js";
 import { projectBoundedCodexVisibleSessionHistory } from "./app-server/transcript-history-projection.js";

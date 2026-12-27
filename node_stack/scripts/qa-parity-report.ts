@@ -24,7 +24,7 @@ function parseArgs(args: string[]): Options {
         if (arg !== "--help" && arg !== "-h") {
           throw new Error(`Unknown qa parity-report option: ${arg}`);
         }
-        process.stdout.write(`Usage: aurotrone qa parity-report [options]
+        process.stdout.write(`Usage: max qa parity-report [options]
 
 Options:
   --candidate-summary <path>  Candidate qa-suite-summary.json path

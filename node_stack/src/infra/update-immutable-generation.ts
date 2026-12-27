@@ -3,13 +3,13 @@ import fsSync, { constants, type Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { parsePackageAurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
+import { parsePackageMaxSchemaVersions } from "../state/max-schema-versions.js";
 import { requireDirectorySync, syncDirectory, syncDirectorySync } from "./directory-durability.js";
 import { hasErrnoCode } from "./errno.js";
 import { tryReadJson } from "./json-files.js";
-import { resolveAurotronePackageRoot } from "./aurotrone-root.js";
+import { resolveMaxPackageRoot } from "./max-root.js";
 import {
   packageActivationRuntimeIdentity,
   resolvePackageActivationAnchor,
@@ -23,7 +23,7 @@ import type { CommandRunner } from "./update-runner-types.js";
 
 export async function readImmutableSchemaContracts(record: ImmutableInstallRecord) {
   const read = async (root: string) =>
-    parsePackageAurotroneSchemaVersions(
+    parsePackageMaxSchemaVersions(
       JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8")),
     );
   const current = await read(record.descriptor.current.path);
@@ -137,7 +137,7 @@ export async function assertImmutableGenerationControlVersion(root: string, vers
   const manifest = asNullableRecord(
     await tryReadJson<unknown>(path.join(root, "package.json"), { maxBytes: 1024 * 1024 }),
   );
-  if (asNullableRecord(manifest?.aurotrone)?.immutableInstallDescriptorVersion !== version) {
+  if (asNullableRecord(manifest?.max)?.immutableInstallDescriptorVersion !== version) {
     throw new Error(
       "Immutable generation cannot read this control format. Select a compatible bridge or newer generation.",
     );
@@ -230,8 +230,8 @@ async function verifyPluginSdkExports(root: string): Promise<void> {
   );
   const exports = asNullableRecord(manifest?.exports);
   const sdk = Object.entries(exports ?? {}).filter(([key]) => key.startsWith("./plugin-sdk/"));
-  if (manifest?.name !== "aurotrone" || sdk.length === 0) {
-    throw new Error("Immutable generation has no Aurotrone plugin SDK exports.");
+  if (manifest?.name !== "max" || sdk.length === 0) {
+    throw new Error("Immutable generation has no Max plugin SDK exports.");
   }
   const verifyTarget = async (target: unknown): Promise<void> => {
     if (typeof target === "string") {
@@ -373,7 +373,7 @@ function upgradeImmutableLauncher(params: {
   assertUpgrade();
   const stage = fsSync.mkdtempSync(path.join(bin, ".launcher-upgrade-"));
   const stageIdentity = fsSync.lstatSync(stage);
-  const backup = path.join(control, `aurotrone-gateway.v${params.version}`);
+  const backup = path.join(control, `max-gateway.v${params.version}`);
   const isExpectedBackup = (stat: Stats) =>
     stat.isFile() &&
     stat.uid === 0 &&
@@ -447,12 +447,12 @@ export async function installImmutableLauncher(params: {
       "Immutable launcher requires a root-owned external Node executable without whitespace in its path.",
     );
   }
-  const packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+  const packageRoot = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
   if (!packageRoot) {
     throw new Error("Cannot locate the packaged immutable Gateway launcher.");
   }
   const source = await fs.readFile(
-    path.join(packageRoot, "scripts", "aurotrone-immutable-launcher.mjs"),
+    path.join(packageRoot, "scripts", "max-immutable-launcher.mjs"),
     "utf8",
   );
   const content = source.replace(/^#![^\n]*\n/u, `#!${runtime}\n`);
@@ -467,7 +467,7 @@ export async function installImmutableLauncher(params: {
   if (!binStat.isDirectory() || binStat.uid !== 0 || (binStat.mode & 0o022) !== 0) {
     throw new Error("Immutable launcher directory is not root-owned and protected.");
   }
-  const launcher = path.join(bin, "aurotrone-gateway");
+  const launcher = path.join(bin, "max-gateway");
   const handle = await fs.open(launcher, "wx", 0o755).catch(async (error: unknown) => {
     if (!hasErrnoCode(error, "EEXIST")) {
       throw error;

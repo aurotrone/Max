@@ -4,7 +4,7 @@ import {
   admitObservationRoot,
   watch,
   type WatchSubscription,
-} from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/file-access-runtime";
 
 export type DirtyDirectoryWatch = ReturnType<typeof createDirtyDirectoryWatch>;
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
 import { expect, it, vi } from "vitest";
 import { buildLlamaServerPreset } from "./llama-server-preset.js";
 import { LLAMA_CPP_MODEL_RECIPES, resolveLlamaCppCatalogArtifact } from "./model-catalog.js";
@@ -260,7 +260,7 @@ it("turns the speed-up on and off in the activated preset without losing the use
     return await fs.readFile(presetPath, "utf8");
   };
   const managed =
-    /^(?:; Aurotrone managed draft companion.*|spec-[a-z-]+ = .*|n-gpu-layers = all)$/mu;
+    /^(?:; Max managed draft companion.*|spec-[a-z-]+ = .*|n-gpu-layers = all)$/mu;
 
   expect(await activate(true)).toMatch(managed);
   await fs.appendFile(presetPath, "threads = 8\n");

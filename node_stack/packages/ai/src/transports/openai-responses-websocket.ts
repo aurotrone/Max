@@ -1,6 +1,6 @@
-import { omitNullRequestHeaders } from "@aurotrone/llm-core";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { omitNullRequestHeaders } from "@max/llm-core";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type OpenAI from "openai";
 import type { ResponseInput, ResponsesServerEvent } from "openai/resources/responses/responses.js";
 import { ResponsesWS } from "openai/resources/responses/ws.js";

@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { pathExists } from "../infra/fs-safe.js";
 import { safeStat } from "../infra/path-existence.js";
@@ -19,8 +19,8 @@ import {
 } from "./official-external-install-records.js";
 import { validatePackageExtensionEntriesForInstall } from "./package-entry-resolution.js";
 import {
-  auditAurotronePeerDependencyLink,
-  resolveAurotroneHostDependency,
+  auditMaxPeerDependencyLink,
+  resolveMaxHostDependency,
 } from "./plugin-peer-link.js";
 import type { PluginVerificationFailure } from "./runtime-degraded-state.js";
 
@@ -54,7 +54,7 @@ export function isPayloadMissing(env: NodeJS.ProcessEnv, rawInstallPath?: string
 
 export async function collectMissingPluginInstallPayloads(params: {
   records: Record<string, PluginInstallRecord>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<MissingPluginInstallPayload[]> {
   const env = params.env ?? process.env;
@@ -285,13 +285,13 @@ async function validatePackagePayload(params: {
 }): Promise<PluginPayloadSmokeFailure[]> {
   const failures: PluginPayloadSmokeFailure[] = [];
 
-  const hostDependency = resolveAurotroneHostDependency(params.manifest);
+  const hostDependency = resolveMaxHostDependency(params.manifest);
   if (
     hostDependency &&
     (hostDependency.declaration === "peerDependencies" ||
       (params.installSourceIsAuthoritative && params.installSource === "npm"))
   ) {
-    const peerIssue = await auditAurotronePeerDependencyLink({
+    const peerIssue = await auditMaxPeerDependencyLink({
       packageDir: params.installPath,
       packageName: params.manifest.name ?? params.pluginId,
     });
@@ -299,10 +299,10 @@ async function validatePackagePayload(params: {
       failures.push({
         pluginId: params.pluginId,
         installPath: params.installPath,
-        reason: "missing-aurotrone-peer-link",
+        reason: "missing-max-peer-link",
         detail: `Plugin declares ${
           hostDependency.declaration === "peerDependencies" ? "peerDependency" : "dependency"
-        } "aurotrone" but ${
+        } "max" but ${
           hostDependency.declaration === "peerDependencies" ? "peer" : "host"
         } link audit failed: ${peerIssue.reason}.`,
       });
@@ -323,7 +323,7 @@ async function validatePackagePayload(params: {
             error:
               extensionResolution.status === "invalid"
                 ? extensionResolution.error
-                : "package.json aurotrone.extensions is empty",
+                : "package.json max.extensions is empty",
           };
     if (!extensionValidation.ok) {
       failures.push({

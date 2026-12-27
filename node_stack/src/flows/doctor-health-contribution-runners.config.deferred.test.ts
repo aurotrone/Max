@@ -7,7 +7,7 @@ import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
 } from "../infra/deferred-plugin-migrations.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   checkInitialConfigWriteHealthPending,
   checkWriteConfigHealthPending,
@@ -31,8 +31,8 @@ it.each([
     const startedAt = Date.now();
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(startedAt);
-    await withAurotroneTestState(
-      { env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const plugins = {
           allow: ["codex", "fixture"],
@@ -46,7 +46,7 @@ it.each([
         }
         await state.writeConfig({
           gateway: { mode: "local" },
-          agents: { defaults: { workspace: "${AUROTRONE_HOME}" } },
+          agents: { defaults: { workspace: "${MAX_HOME}" } },
           plugins: include ? { $include: "./plugins.json" } : plugins,
         });
         const outputPath = include ? state.statePath("plugins.json") : state.configPath;
@@ -58,7 +58,7 @@ it.each([
               {
                 pluginId: "codex",
                 reason: "The configured plugin is not available.",
-                command: "aurotrone doctor --fix",
+                command: "max doctor --fix",
                 configPaths: [["plugins", "entries", "codex", "config"]],
               },
             ],
@@ -99,7 +99,7 @@ it.each([
           });
           expect(JSON.parse(await read(state.configPath))).toHaveProperty(
             "agents.defaults.workspace",
-            "${AUROTRONE_HOME}",
+            "${MAX_HOME}",
           );
         };
         const deferRepairs = { runPostWriteRepairs: false };

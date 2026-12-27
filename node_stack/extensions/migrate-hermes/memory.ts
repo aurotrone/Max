@@ -3,14 +3,14 @@ import {
   createMigrationItem,
   MIGRATION_REASON_TARGET_EXISTS,
   summarizeMigrationItems,
-} from "aurotrone/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+} from "max/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import type { HermesSource } from "./source.js";
 
 const MIGRATION_REASON_TARGET_NOT_REGULAR = "target is not a regular file";
@@ -52,7 +52,7 @@ export async function buildHermesMemoryPlan(
           : targetConflict
             ? MIGRATION_REASON_TARGET_EXISTS
             : undefined,
-        message: "Copy Hermes memory into the Aurotrone memory index.",
+        message: "Copy Hermes memory into the Max memory index.",
         details: {
           sourceType: "hermes-memory",
           sourceLabel: `Hermes ${filename}`,

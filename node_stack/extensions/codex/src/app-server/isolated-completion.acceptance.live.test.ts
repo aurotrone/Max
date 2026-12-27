@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import type { Model } from "max/plugin-sdk/llm";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCodexIsolatedCompletion } from "./isolated-completion.js";
 import { isolatedParams } from "./isolated-completion.params-test-support.js";
@@ -10,7 +10,7 @@ import { setManagedCodexPluginRoot } from "./managed-binary.js";
 import * as shared from "./shared-client.js";
 
 const live =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_RESEARCH_ACCEPTANCE === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_RESEARCH_ACCEPTANCE === "1";
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -21,14 +21,14 @@ it.skipIf(!live)(
   "uses a real selected API route and joins native cancellation",
   { timeout: 300_000 },
   async () => {
-    await withTempDir("aurotrone-native-research-live-", async (root) => {
+    await withTempDir("max-native-research-live-", async (root) => {
       setManagedCodexPluginRoot(path.resolve(import.meta.dirname, "../.."));
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const auth = await resolveApiKeyForProvider({ provider: "openai", cfg: {}, agentDir: root });
       if (auth.mode !== "api-key" || !auth.apiKey) {
         throw new Error("Selected OpenAI API-key route unavailable");
       }
-      const modelId = process.env.AUROTRONE_LIVE_RESEARCH_MODEL || "gpt-6.1-sol";
+      const modelId = process.env.MAX_LIVE_RESEARCH_MODEL || "gpt-6.1-sol";
       const baseUrl = process.env.OPENAI_BASE_URL || "https://api.openai.com/v1";
       const selected = new URL(baseUrl);
       if (

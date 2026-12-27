@@ -1,14 +1,14 @@
 ---
 summary: "Raft External Agent support through the Raft CLI wake bridge"
 read_when:
-  - You want to connect Aurotrone to a Raft workspace
+  - You want to connect Max to a Raft workspace
   - You are configuring a Raft External Agent
   - You are debugging Raft wake delivery
 title: "Raft"
 sidebarTitle: "Raft"
 ---
 
-Raft connects an Aurotrone agent to a Raft External Agent through the local
+Raft connects an Max agent to a Raft External Agent through the local
 Raft CLI. Raft sends authenticated wake hints to the Gateway; the agent then
 uses the Raft CLI to check and send messages. Direct chat only (no groups).
 
@@ -17,7 +17,7 @@ uses the Raft CLI to check and send messages. Direct chat only (no groups).
 Raft is an official external plugin. Install it on the Gateway host:
 
 ```bash
-aurotrone plugins install @aurotrone/raft
+max plugins install @max/raft
 ```
 
 Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect) before continuing.
@@ -25,7 +25,7 @@ Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect
 ## Prerequisites
 
 - A Raft workspace with an External Agent.
-- The Raft CLI installed on the same host as the Aurotrone Gateway, on the
+- The Raft CLI installed on the same host as the Max Gateway, on the
   service's `PATH`.
 - A Raft CLI profile that is already signed in and associated with that
   External Agent.
@@ -42,7 +42,7 @@ Set the profile in config:
   channels: {
     raft: {
       enabled: true,
-      profile: "aurotrone",
+      profile: "max",
     },
   },
 }
@@ -52,7 +52,7 @@ For the default account, you can instead set `RAFT_PROFILE` in the Gateway
 environment:
 
 ```bash
-RAFT_PROFILE=aurotrone
+RAFT_PROFILE=max
 ```
 
 Use a named account when one Gateway connects to more than one Raft External Agent:
@@ -77,7 +77,7 @@ Use a named account when one Gateway connects to more than one Raft External Age
 Interactive setup records the same profile:
 
 ```bash
-aurotrone channels add --channel raft
+max channels add --channel raft
 ```
 
 ## How it works
@@ -95,28 +95,28 @@ When the Gateway starts, the plugin:
    including across Gateway restarts.
 6. Returns a stable runtime session for the current bridge and an empty
    activity-drain batch for the Raft CLI protocol.
-7. Starts one serialized Aurotrone agent turn per accepted wake.
+7. Starts one serialized Max agent turn per accepted wake.
 
-The bridge owns Raft delivery retries and reconnects. The Aurotrone turn
+The bridge owns Raft delivery retries and reconnects. The Max turn
 receives only a wake notice, not a copied Raft message body. It uses the CLI
 to read pending messages and to send its response:
 
 ```bash
-raft --profile aurotrone message check
-raft --profile aurotrone message send
+raft --profile max message check
+raft --profile max message send
 ```
 
 <Note>
-Raft is not a push-message transport. Aurotrone does not automatically send the model's final text back through the bridge, so the agent must use the Raft CLI after processing a wake.
+Raft is not a push-message transport. Max does not automatically send the model's final text back through the bridge, so the agent must use the Raft CLI after processing a wake.
 </Note>
 
 ## Verify
 
-Check that Aurotrone can find the CLI and has a configured profile:
+Check that Max can find the CLI and has a configured profile:
 
 ```bash
-aurotrone channels status --probe
-aurotrone plugins inspect raft --runtime --json
+max channels status --probe
+max plugins inspect raft --runtime --json
 ```
 
 Then send a message to the Raft External Agent. The Gateway log should show

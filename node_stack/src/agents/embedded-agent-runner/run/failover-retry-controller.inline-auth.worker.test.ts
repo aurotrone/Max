@@ -1,25 +1,25 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useSqliteWorkerFault } from "../../../../test/helpers/sqlite-worker-fault.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../../../shared/detached-async-context.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
-import { closeAurotroneAgentDatabases } from "../../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../../../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
-import * as admission from "../../../state/aurotrone-agent-write-admission.js";
-import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
+import * as admission from "../../../state/max-agent-write-admission.js";
+import { openMaxStateDatabase } from "../../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import {
   noteCommittedSharedAuthStoreOwnership,
   SHARED_AUTH_STORE_STATE_KEY,
@@ -82,13 +82,13 @@ function expectPublished(agentDir: string, store: AuthProfileStore) {
   ]);
   return persisted;
 }
-function sharedOwnership(state: AurotroneTestState) {
+function sharedOwnership(state: MaxTestState) {
   const ownership = { location: "state-db" } as const;
   writeConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, ownership, { env: state.env });
   noteCommittedSharedAuthStoreOwnership(ownership, state.env);
 }
 async function withoutHostSql(
-  database: ReturnType<typeof openAurotroneAgentDatabase>,
+  database: ReturnType<typeof openMaxAgentDatabase>,
   run: () => Promise<void>,
 ) {
   const sql = observeHostDataSql();
@@ -110,7 +110,7 @@ async function withQueuedFailure(
   const entered = createDeferredCore();
   const release = createDeferredCore();
   const queued = createTestCheckpoint();
-  const held = admission.runAurotroneAgentWriteAdmission(
+  const held = admission.runMaxAgentWriteAdmission(
     { agentId: "voice", path: f.database.path, env: f.state.env },
     async () => {
       entered.resolve();
@@ -119,9 +119,9 @@ async function withQueuedFailure(
     },
   );
   await entered.promise;
-  const original = admission.runAurotroneAgentWriteAdmission;
+  const original = admission.runMaxAgentWriteAdmission;
   const spy = vi
-    .spyOn(admission, "runAurotroneAgentWriteAdmission")
+    .spyOn(admission, "runMaxAgentWriteAdmission")
     .mockImplementation((...args) => {
       const result = original(...args);
       if (args[0].path === f.database.path) {
@@ -166,7 +166,7 @@ afterEach(() => {
   clearRuntimeConfigSnapshot();
 });
 
-async function fixture(state: AurotroneTestState, owner: Owner = "local-agent", empty = false) {
+async function fixture(state: MaxTestState, owner: Owner = "local-agent", empty = false) {
   const config = {
     agents: { entries: { main: {}, voice: {} } },
     models: {
@@ -179,7 +179,7 @@ async function fixture(state: AurotroneTestState, owner: Owner = "local-agent", 
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config, config);
   prepareSharedAuthStoreOwnershipForNative(state.env);
@@ -235,7 +235,7 @@ async function fixture(state: AurotroneTestState, owner: Owner = "local-agent", 
   if (!empty) {
     store.usageStats = { ...store.usageStats, [usageId]: { errorCount: 99 } };
   }
-  const database = openAurotroneAgentDatabase({ agentId, env: state.env });
+  const database = openMaxAgentDatabase({ agentId, env: state.env });
   let derived:
     | { agentDir: string; durable: AuthProfileStore; profiles: AuthProfileStore["profiles"] }
     | undefined;
@@ -291,9 +291,9 @@ async function fixture(state: AurotroneTestState, owner: Owner = "local-agent", 
   return { agentDir, initial, store, database, fail, sharedBefore, derived };
 }
 
-type Fixture = Awaited<ReturnType<typeof fixture>> & { state: AurotroneTestState };
+type Fixture = Awaited<ReturnType<typeof fixture>> & { state: MaxTestState };
 function withFixture(run: (fixture: Fixture) => Promise<void>, owner?: Owner, empty?: boolean) {
-  return withAurotroneTestState({ label: "inline-auth", scenario: "minimal" }, async (state) =>
+  return withMaxTestState({ label: "inline-auth", scenario: "minimal" }, async (state) =>
     run({ ...(await fixture(state, owner, empty)), state }),
   );
 }
@@ -368,7 +368,7 @@ it("rereads durable inline health in FIFO order and publishes before the next ad
       async (update, release) => {
         expect(loadPersistedAuthProfileStore(agentDir)?.usageStats?.[usageId]?.errorCount).toBe(2);
         expect(store.usageStats?.[usageId]?.errorCount).toBe(99);
-        const following = admission.runAurotroneAgentWriteAdmission(options, () => ({
+        const following = admission.runMaxAgentWriteAdmission(options, () => ({
           durable: loadPersistedAuthProfileStore(agentDir)?.usageStats,
           runtime: getRuntimeAuthProfileStoreSnapshotCore(agentDir)?.usageStats,
         }));
@@ -400,9 +400,9 @@ it.each(["agent", "root"] as const)(
       const before = healthState(agentDir, structuredClone(store));
       await withQueuedFailure(f, async (update, release) => {
         if (scope === "agent") {
-          closeAurotroneAgentDatabaseByPath(database.path, "voice");
+          closeMaxAgentDatabaseByPath(database.path, "voice");
         } else {
-          closeAurotroneAgentDatabases(state.stateDir);
+          closeMaxAgentDatabases(state.stateDir);
         }
         release();
         const error: unknown = await update.then(
@@ -418,7 +418,7 @@ it.each(["agent", "root"] as const)(
           ),
         ).toBe(true);
         expect(
-          getAurotroneAgentDatabaseIfOpen({ agentId: "voice", path: database.path, env: state.env }),
+          getMaxAgentDatabaseIfOpen({ agentId: "voice", path: database.path, env: state.env }),
         ).toBeUndefined();
         expect(store).toEqual(before.caller);
         const retainedRuntime = getRuntimeAuthProfileStoreSnapshotCore(agentDir);
@@ -460,7 +460,7 @@ it.each(["local", "inherited"] as const)(
       }
       saveStore(initial, scopedAgentDir);
       setRuntimeAuthProfileStoreSnapshot(initial, scopedAgentDir);
-      const sharedDatabase = openAurotroneStateDatabase({ env: state.env });
+      const sharedDatabase = openMaxStateDatabase({ env: state.env });
       const sharedRows = () => ({
         credentials: readAuthProfileJsonCellText(sharedDatabase.db, "store", "shared-state"),
         state: readAuthProfileJsonCellText(sharedDatabase.db, "state", "shared-state"),
@@ -513,7 +513,7 @@ it.each(["local-agent", "legacy-main"] as const)(
           if (args[2]?.databasePath === database.path && args[1].stateChanged) {
             commits++;
             closing ??= runInDetachedAsyncContext(() =>
-              closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId),
+              closeMaxAgentDatabaseByPathAsync(database.path, database.agentId),
             );
             void closing.catch(() => {});
           }

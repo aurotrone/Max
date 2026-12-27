@@ -12,8 +12,8 @@ const tempDirs = createTempDirHarness();
 const owners: ReturnType<typeof createQaGatewayChild>[] = [];
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
 });
 
 afterEach(async () => {

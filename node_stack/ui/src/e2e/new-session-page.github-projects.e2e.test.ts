@@ -1,5 +1,5 @@
 import { Buffer } from "node:buffer";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -40,11 +40,11 @@ const remoteSearchResult = {
   credential: "missing",
   projects: [
     {
-      name: "aurotrone",
-      fullName: "aurotrone/aurotrone",
+      name: "max",
+      fullName: "max/Max",
       description: "Personal AI assistant",
-      cloneUrl: "https://github.com/aurotrone/aurotrone.git",
-      webUrl: "https://github.com/aurotrone/aurotrone",
+      cloneUrl: "https://github.com/max/Max.git",
+      webUrl: "https://github.com/max/Max",
       defaultBranch: "main",
       private: false,
     },
@@ -64,7 +64,7 @@ suite.define(() => {
           const ref = branch ? "release/current" : "main";
           const appUrl = new URL(suite.server.baseUrl);
           const gatewayUrl = `${appUrl.protocol === "https:" ? "wss:" : "ws:"}//${appUrl.host}`;
-          const storageKey = `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
+          const storageKey = `max.new-session.preferences.v1:${gatewayOriginScope(gatewayUrl)}`;
           if (source !== "explicit") {
             const preference = branch
               ? {
@@ -268,7 +268,7 @@ suite.define(() => {
         role: "user",
         content: message,
         timestamp: acceptedAt,
-        __aurotrone: {
+        __max: {
           id: "pending:accepted-project-input",
           senderId: "synthetic-author",
           senderName: "Synthetic Author",
@@ -343,20 +343,20 @@ suite.define(() => {
       const search = place.getByRole("searchbox", {
         name: "Search projects or paste a Git URL",
       });
-      await search.fill("aurotrone");
+      await search.fill("max");
 
       const searchRequest = await gateway.waitForRequest("projects.searchRemote");
-      expect(searchRequest.params).toEqual({ query: "aurotrone" });
+      expect(searchRequest.params).toEqual({ query: "max" });
       await place
         .getByText(
           "No GitHub account is configured for the web app or Gateway. Only public GitHub results are shown.",
         )
         .waitFor();
-      await place.getByRole("button", { name: /aurotrone\/aurotrone/u }).click();
+      await place.getByRole("button", { name: /max\/max/u }).click();
 
       expect(await gateway.getRequests("projects.add")).toHaveLength(0);
       await pollLocatorText(trigger.locator(".new-session-page__trigger-label")).toBe(
-        "aurotrone/aurotrone",
+        "max/Max",
       );
       expect(await trigger.getAttribute("data-project-id")).toBeNull();
 
@@ -402,7 +402,7 @@ suite.define(() => {
         message,
         attachments: [{ type: "image", mimeType: "image/png", content: ONE_PIXEL_PNG_B64 }],
         permissionMode: "read-only",
-        projectGitUrl: "https://github.com/aurotrone/aurotrone.git",
+        projectGitUrl: "https://github.com/max/Max.git",
         ...(worktree ? { worktree: true } : {}),
       });
       if (missingCheckout) {

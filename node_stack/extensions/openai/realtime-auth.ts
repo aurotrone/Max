@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveOpenAICodexAuthIdentity } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveOpenAICodexAuthIdentity } from "max/plugin-sdk/provider-oauth-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import type { OpenAIQuicksilverAuth } from "./realtime-quicksilver-wire.js";
 
@@ -7,7 +7,7 @@ export const OPENAI_CHATGPT_SUBSCRIPTION_PROFILE_TYPES = ["oauth", "token"] as c
 
 export async function resolveOpenAIChatGptSubscriptionAuth(
   params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     agentDir?: string;
   },
   { resolveProviderAuthProfileApiKey }: OpenAIRealtimeHost,

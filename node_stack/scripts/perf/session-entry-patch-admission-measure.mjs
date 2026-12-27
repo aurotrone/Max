@@ -37,14 +37,14 @@ assert(!values["heap-profile"] || values.mode === "allocation");
 assert(!values["cpu-profile"] || values.mode === "timing");
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 assert(values.checkout);
 const checkout = path.resolve(values.checkout);
 const load = (relative) => import(pathToFileURL(path.join(checkout, relative)).href);
 const source = [
   "src/config/sessions/session-entry-patch-source.ts",
   "src/config/sessions/session-accessor.sqlite-replacement-worker.ts",
-  "src/state/aurotrone-agent-execution.worker.ts",
+  "src/state/max-agent-execution.worker.ts",
 ]
   .map((name) => fs.readFileSync(path.join(checkout, name), "utf8"))
   .join("\n");
@@ -55,18 +55,18 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await load("src/state/aurotrone-agent-db.ts");
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await load(
-  "src/state/aurotrone-state-db.ts",
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await load("src/state/max-agent-db.ts");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } = await load(
+  "src/state/max-state-db.ts",
 );
 const { writeSessionEntry } = await load(
   "src/config/sessions/session-accessor.sqlite-entry-store.ts",
 );
-const { captureAurotroneAgentDatabaseExecution: captureExecution } = await load(
-  "src/state/aurotrone-agent-execution.ts",
+const { captureMaxAgentDatabaseExecution: captureExecution } = await load(
+  "src/state/max-agent-execution.ts",
 );
 const { createSqliteWorkerOperationAdmission } = await load(
   "src/infra/sqlite-worker-operation-admission.ts",
@@ -81,7 +81,7 @@ const { openSqliteWorkerStore, runSqliteWorkerStoreOperation } = await load(
   "src/infra/sqlite-worker-store.ts",
 );
 const { peekSqliteDatabaseAdmissionForPath } = await load("src/infra/sqlite-database-admission.ts");
-const env = { AUROTRONE_STATE_DIR: root };
+const env = { MAX_STATE_DIR: root };
 const sessionsPerAgent = values.mixed ? 160 : 5000;
 const mixed = values.mixed
   ? {
@@ -454,7 +454,7 @@ const inspector = new Session();
 let counter;
 let firstUse;
 try {
-  const state = openAurotroneStateDatabase({ env });
+  const state = openMaxStateDatabase({ env });
   statePath = state.path;
   if (values["worker-facts"]) {
     stateSchemaVersion = state.db.prepare("PRAGMA user_version").get().user_version;
@@ -462,9 +462,9 @@ try {
   for (let agent = 0; agent < agents; agent++) {
     const agentId = `synthetic-${agent}`;
     const options = { agentId, env };
-    const seeded = openAurotroneAgentDatabase(options);
+    const seeded = openMaxAgentDatabase(options);
     paths.add(seeded.path);
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       for (let i = 0; i < sessionsPerAgent; i++) {
         writeSessionEntry(database, `agent:${agentId}:session-${i}`, {
           sessionId: `${agentId}-${i}`,
@@ -473,7 +473,7 @@ try {
       }
     }, options);
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   if (values.mode === "count") {
     counter = await countAdmissionWork();
   }
@@ -618,8 +618,8 @@ try {
   for (const execution of retained) {
     await execution.release();
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -28,7 +28,7 @@ export function createTelegramRuntimeEnvironment(stateRoot, hostEnv = process.en
   const root = path.join(stateRoot, "runtime");
   const directories = {
     HOME: "home",
-    AUROTRONE_HOME: "home",
+    MAX_HOME: "home",
     TMPDIR: "tmp",
     TMP: "tmp",
     TEMP: "tmp",

@@ -1,5 +1,5 @@
 import { isCommandFlagEnabled } from "../config/commands.flags.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SkillCommandSpec } from "../skills/types.js";
 import { getChatCommands } from "./commands-registry.data.js";
 import type { ChatCommandDefinition } from "./commands-registry.types.js";
@@ -27,7 +27,7 @@ export function listChatCommands(params?: {
   return commands;
 }
 
-export function isCommandEnabled(cfg: AurotroneConfig, commandKey: string): boolean {
+export function isCommandEnabled(cfg: MaxConfig, commandKey: string): boolean {
   return commandKey === "config" ||
     commandKey === "mcp" ||
     commandKey === "plugins" ||
@@ -38,7 +38,7 @@ export function isCommandEnabled(cfg: AurotroneConfig, commandKey: string): bool
 }
 
 export function listChatCommandsForConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params?: { skillCommands?: SkillCommandSpec[] },
 ): ChatCommandDefinition[] {
   return listChatCommands(params).filter((command) => isCommandEnabled(cfg, command.key));

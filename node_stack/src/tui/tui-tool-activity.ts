@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import {

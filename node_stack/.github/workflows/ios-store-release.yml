@@ -42,7 +42,7 @@ env:
 jobs:
   screenshots:
     name: Capture release screenshots without uploading
-    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'screenshots' && github.repository == 'aurotrone/aurotrone'
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'screenshots' && github.repository == 'max/Max'
     permissions:
       contents: read
     runs-on: xcode-27-xlarge
@@ -95,7 +95,7 @@ jobs:
           ./scripts/install-swift-tools.sh "$swift_tools_dir"
           echo "$swift_tools_dir" >> "$GITHUB_PATH"
           export PATH="$HOME/.cargo/bin:$PATH"
-          watch_toolchain="$(awk -F '\"' '/^channel =/ { print $2; exit }' apps/shared/AurotroneWatchRTC/rust-toolchain.toml)"
+          watch_toolchain="$(awk -F '\"' '/^channel =/ { print $2; exit }' apps/shared/MaxWatchRTC/rust-toolchain.toml)"
           test -n "$watch_toolchain"
           rustup toolchain install "$watch_toolchain" --profile minimal --component rust-src
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
@@ -104,7 +104,7 @@ jobs:
         id: ios-cache-inputs
         run: |
           echo "xcode=$(xcodebuild -version | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          echo "AUROTRONE_WATCH_RTC_CACHE_DIR=$RUNNER_TEMP/aurotrone-watch-rtc-libraries" >> "$GITHUB_ENV"
+          echo "MAX_WATCH_RTC_CACHE_DIR=$RUNNER_TEMP/max-watch-rtc-libraries" >> "$GITHUB_ENV"
 
       # Match main CI's archive paths and keys; validation never publishes caches.
       - name: Restore Watch RTC build inputs
@@ -114,8 +114,8 @@ jobs:
         with:
           path: |
             ~/.cargo/registry
-            ${{ runner.temp }}/aurotrone-watch-rtc-libraries
-          key: watch-rtc-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.ios-cache-inputs.outputs.xcode }}-${{ hashFiles('apps/shared/AurotroneWatchRTC/Cargo.lock', 'apps/shared/AurotroneWatchRTC/Cargo.toml', 'apps/shared/AurotroneWatchRTC/rust-toolchain.toml', 'apps/shared/AurotroneWatchRTC/build.sh', 'apps/shared/AurotroneWatchRTC/src/**', 'apps/ios/project.yml') }}
+            ${{ runner.temp }}/max-watch-rtc-libraries
+          key: watch-rtc-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.ios-cache-inputs.outputs.xcode }}-${{ hashFiles('apps/shared/MaxWatchRTC/Cargo.lock', 'apps/shared/MaxWatchRTC/Cargo.toml', 'apps/shared/MaxWatchRTC/rust-toolchain.toml', 'apps/shared/MaxWatchRTC/build.sh', 'apps/shared/MaxWatchRTC/src/**', 'apps/ios/project.yml') }}
           # The build phase verifies each slice fingerprint and checksum before reuse.
           restore-keys: |
             watch-rtc-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.ios-cache-inputs.outputs.xcode }}-
@@ -130,11 +130,11 @@ jobs:
 
       - name: Capture iPhone, iPad, and Watch screenshots
         env:
-          AUROTRONE_SNAPSHOT_DIAGNOSTICS: "1"
-          AUROTRONE_IOS_RESOURCE_DIAGNOSTICS: ${{ (inputs.resource_diagnostics || inputs.startup_probe) && '1' || '0' }}
-          AUROTRONE_SNAPSHOT_STARTUP_PROBE: ${{ inputs.startup_probe && '1' || '0' }}
-          AUROTRONE_SNAPSHOT_DEVICE_FAMILY: ${{ inputs.startup_probe && 'iphone' || '' }}
-          AUROTRONE_SNAPSHOT_SKIP_WATCH: ${{ inputs.startup_probe && '1' || '0' }}
+          MAX_SNAPSHOT_DIAGNOSTICS: "1"
+          MAX_IOS_RESOURCE_DIAGNOSTICS: ${{ (inputs.resource_diagnostics || inputs.startup_probe) && '1' || '0' }}
+          MAX_SNAPSHOT_STARTUP_PROBE: ${{ inputs.startup_probe && '1' || '0' }}
+          MAX_SNAPSHOT_DEVICE_FAMILY: ${{ inputs.startup_probe && 'iphone' || '' }}
+          MAX_SNAPSHOT_SKIP_WATCH: ${{ inputs.startup_probe && '1' || '0' }}
         run: |
           node scripts/ios-resource-timeline.mjs --output "$RUNNER_TEMP/ios-resource-timeline.jsonl" -- \
             pnpm ios:screenshots &&
@@ -167,7 +167,7 @@ jobs:
 
   qualify:
     if: >-
-      github.ref == 'refs/heads/main' && github.repository == 'aurotrone/aurotrone' &&
+      github.ref == 'refs/heads/main' && github.repository == 'max/Max' &&
       ((github.event_name == 'schedule' && github.event.schedule == '0 11 * * 1') ||
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'release'))
     permissions:
@@ -185,7 +185,7 @@ jobs:
     needs: qualify
     if: >-
       !cancelled() &&
-      github.ref == 'refs/heads/main' && github.repository == 'aurotrone/aurotrone' &&
+      github.ref == 'refs/heads/main' && github.repository == 'max/Max' &&
       ((github.event_name == 'schedule' && github.event.schedule == '0 7 * * *' && vars.IOS_TESTFLIGHT_ENABLED == 'true') ||
       (github.event_name == 'workflow_dispatch' && inputs.operation == 'testflight') ||
       (needs.qualify.result == 'success' &&
@@ -252,18 +252,18 @@ jobs:
       - name: Install pinned Swift build tools
         run: |
           set -euo pipefail
-          swift_tools_dir="${RUNNER_TEMP}/aurotrone-swift-tools"
+          swift_tools_dir="${RUNNER_TEMP}/max-swift-tools"
           ./scripts/install-xcodegen.sh "$swift_tools_dir"
           ./scripts/install-swift-tools.sh "$swift_tools_dir"
           echo "$swift_tools_dir" >> "$GITHUB_PATH"
 
       - name: Install Watch Rust toolchain
-        if: hashFiles('apps/shared/AurotroneWatchRTC/Cargo.toml') != ''
+        if: hashFiles('apps/shared/MaxWatchRTC/Cargo.toml') != ''
         run: |
           set -euo pipefail
           export PATH="$HOME/.cargo/bin:$PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' apps/shared/AurotroneWatchRTC/rust-toolchain.toml)"
+          watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' apps/shared/MaxWatchRTC/rust-toolchain.toml)"
           test -n "$watch_toolchain"
           rustup toolchain install "$watch_toolchain" --profile minimal --component rust-src
 
@@ -271,7 +271,7 @@ jobs:
         id: watch-rtc-inputs
         run: |
           echo "xcode=$(xcodebuild -version | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-          echo "AUROTRONE_WATCH_RTC_CACHE_DIR=$RUNNER_TEMP/aurotrone-watch-rtc-release-libraries" >> "$GITHUB_ENV"
+          echo "MAX_WATCH_RTC_CACHE_DIR=$RUNNER_TEMP/max-watch-rtc-release-libraries" >> "$GITHUB_ENV"
 
       - name: Restore Watch RTC release libraries
         id: watch-rtc-cache
@@ -279,8 +279,8 @@ jobs:
         timeout-minutes: 3
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: &watch_rtc_release_cache_path ${{ runner.temp }}/aurotrone-watch-rtc-release-libraries
-          key: watch-rtc-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.watch-rtc-inputs.outputs.xcode }}-${{ hashFiles('apps/shared/AurotroneWatchRTC/Cargo.lock', 'apps/shared/AurotroneWatchRTC/Cargo.toml', 'apps/shared/AurotroneWatchRTC/rust-toolchain.toml', 'apps/shared/AurotroneWatchRTC/build.sh', 'apps/shared/AurotroneWatchRTC/src/**', 'apps/ios/project.yml') }}
+          path: &watch_rtc_release_cache_path ${{ runner.temp }}/max-watch-rtc-release-libraries
+          key: watch-rtc-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.watch-rtc-inputs.outputs.xcode }}-${{ hashFiles('apps/shared/MaxWatchRTC/Cargo.lock', 'apps/shared/MaxWatchRTC/Cargo.toml', 'apps/shared/MaxWatchRTC/rust-toolchain.toml', 'apps/shared/MaxWatchRTC/build.sh', 'apps/shared/MaxWatchRTC/src/**', 'apps/ios/project.yml') }}
           # The build phase verifies each slice fingerprint and checksum before reuse.
           restore-keys: |
             watch-rtc-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.watch-rtc-inputs.outputs.xcode }}-
@@ -293,7 +293,7 @@ jobs:
         timeout-minutes: 3
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: &ios_release_packages_cache_path ~/Library/Developer/Xcode/DerivedData/Aurotrone-*/SourcePackages
+          path: &ios_release_packages_cache_path ~/Library/Developer/Xcode/DerivedData/Max-*/SourcePackages
           key: ios-release-packages-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.watch-rtc-inputs.outputs.xcode }}-${{ hashFiles('apps/ios/**/Package.resolved', 'apps/ios/project.yml', 'apps/shared/**/Package*.swift', 'apps/shared/**/Package.resolved', 'apps/swabble/Package*.swift', 'apps/swabble/Package.resolved') }}
 
       - name: Restore iOS release compilation cache
@@ -302,7 +302,7 @@ jobs:
         timeout-minutes: 3
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: &ios_release_compilation_cache_path ${{ runner.temp }}/aurotrone-ios-release-cas
+          path: &ios_release_compilation_cache_path ${{ runner.temp }}/max-ios-release-cas
           key: ios-release-cas-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.watch-rtc-inputs.outputs.xcode }}-${{ github.run_id }}-${{ github.run_attempt }}
           # Compiler input hashes own source invalidation; keep cross-release reuse.
           restore-keys: |
@@ -314,14 +314,14 @@ jobs:
         with:
           app-id: "2729701"
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
-          owner: aurotrone
+          owner: max
           repositories: apps-signing
           permission-contents: read
 
       - name: Checkout encrypted iOS signing assets
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/apps-signing
+          repository: max/apps-signing
           ref: main
           path: apps/ios/build/release-signing/apps-signing
           token: ${{ steps.apps-signing-token.outputs.token }}
@@ -331,7 +331,7 @@ jobs:
         run: |
           set -euo pipefail
           signing_repo="file://${GITHUB_WORKSPACE}/apps/ios/build/release-signing/apps-signing/"
-          git config --global url."${signing_repo}".insteadOf git@github.com:aurotrone/apps-signing.git
+          git config --global url."${signing_repo}".insteadOf git@github.com:max/apps-signing.git
 
       - name: Create job-owned iOS signing keychain
         uses: ./.github/actions/ios-signing-keychain
@@ -355,11 +355,11 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
           IOS_RELEASE_DESTINATION: ${{ ((github.event_name == 'schedule' && github.event.schedule == '0 7 * * *') || inputs.operation == 'testflight') && 'testflight' || 'app-store' }}
-          AUROTRONE_TESTFLIGHT_GROUP_ID: ${{ vars.AUROTRONE_TESTFLIGHT_GROUP_ID }}
-          AUROTRONE_IOS_COMPILATION_CACHE_DIR: ${{ runner.temp }}/aurotrone-ios-release-cas
-          SCAN_APP_NAME: Aurotrone
+          MAX_TESTFLIGHT_GROUP_ID: ${{ vars.MAX_TESTFLIGHT_GROUP_ID }}
+          MAX_IOS_COMPILATION_CACHE_DIR: ${{ runner.temp }}/max-ios-release-cas
+          SCAN_APP_NAME: Max
           SCAN_DEPLOYMENT_TARGET_VERSION: "18.0"
-          AUROTRONE_SNAPSHOT_DIAGNOSTICS: "1"
+          MAX_SNAPSHOT_DIAGNOSTICS: "1"
         run: |
           set -euo pipefail
           gh auth setup-git
@@ -445,7 +445,7 @@ jobs:
     needs: [qualify, release]
     if: >-
       always() &&
-      github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' &&
+      github.repository == 'max/Max' && github.ref == 'refs/heads/main' &&
       github.event_name == 'schedule' && github.event.schedule == '0 11 * * 1'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

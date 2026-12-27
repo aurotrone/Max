@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo } from "solid-js";
 import type { SessionsUsageResult } from "../../api/types.ts";
@@ -45,7 +45,7 @@ export function UsagePageShell(props: {
     <>
       <HubPageHeader
         active="usage"
-        docsUrl="https://docs.aurotrone.ai/concepts/usage-tracking"
+        docsUrl="https://docs.max.ai/concepts/usage-tracking"
         actions={
           phone() ? (
             <FloatingHeaderActions fallback={props.phoneActions}>

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
 import type {
@@ -12,11 +12,11 @@ import { createPluginRegistry } from "../../plugins/registry.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 import { createBundledPluginRecord } from "../../plugins/status.test-fixtures.js";
-import type { AurotronePluginCommandDefinition, PluginCommandContext } from "../../plugins/types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxPluginCommandDefinition, PluginCommandContext } from "../../plugins/types.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 
-type PluginCommandHandler = AurotronePluginCommandDefinition["handler"];
+type PluginCommandHandler = MaxPluginCommandDefinition["handler"];
 import type { MsgContext } from "../templating.js";
 import { handleDiagnosticsCommand as defaultDiagnosticsCommandHandler } from "./commands-diagnostics.js";
 import type { HandleCommandsParams } from "./commands-types.js";
@@ -113,7 +113,7 @@ function buildDiagnosticsParams(
   overrides: Partial<HandleCommandsParams> = {},
 ): HandleCommandsParams {
   return {
-    cfg: { commands: { text: true } } as AurotroneConfig,
+    cfg: { commands: { text: true } } as MaxConfig,
     ctx: {
       Provider: "whatsapp",
       Surface: "whatsapp",
@@ -192,7 +192,7 @@ function registerCodexDiagnosticsCommandForTest(
         text: [
           "Codex runtime thread detected.",
           "Approving diagnostics will also send this thread's feedback bundle to OpenAI servers.",
-          "The completed diagnostics reply will list the Aurotrone session ids and Codex thread ids that were sent.",
+          "The completed diagnostics reply will list the Max session ids and Codex thread ids that were sent.",
           "Included: Codex logs and spawned Codex subthreads when available.",
         ].join("\n"),
       };
@@ -203,7 +203,7 @@ function registerCodexDiagnosticsCommandForTest(
           "Codex diagnostics sent to OpenAI servers:",
           "Session 1",
           "Channel: whatsapp",
-          "Aurotrone session id: `session-1`",
+          "Max session id: `session-1`",
           "Codex thread id: `codex-thread-1`",
           "Inspect locally: `codex resume codex-thread-1`",
           "Included Codex logs and spawned Codex subthreads when available.",
@@ -285,7 +285,7 @@ function createDiagnosticsHandlerForTest(
             expiresAtMs: Date.now() + 60_000,
             allowedDecisions: ["allow-once", "deny"] as const,
             host: "gateway" as const,
-            command: "aurotrone gateway diagnostics export --json",
+            command: "max gateway diagnostics export --json",
             cwd: "/tmp",
           },
         }
@@ -378,7 +378,7 @@ describe("diagnostics command", () => {
     expect(result?.reply?.text).toContain(
       "Diagnostics can include sensitive local logs and host-level runtime metadata.",
     );
-    expect(result?.reply?.text).toContain("https://docs.aurotrone.ai/gateway/diagnostics");
+    expect(result?.reply?.text).toContain("https://docs.max.ai/gateway/diagnostics");
     expect(result?.reply?.text).toContain("no interactive approval client");
     expect(execCalls).toHaveLength(1);
   });
@@ -480,7 +480,7 @@ describe("diagnostics command", () => {
   });
 
   it("loads diagnostics inventory after authorization when the reply view contains one row", async () => {
-    await withAurotroneTestState({ label: "diagnostics-session-inventory" }, async (state) => {
+    await withMaxTestState({ label: "diagnostics-session-inventory" }, async (state) => {
       const storePath = path.join(state.sessionsDir("main"), "sessions.json");
       const sessionKey = "agent:main:whatsapp:direct:user-1";
       const otherKey = "agent:main:discord:channel:123";
@@ -530,7 +530,7 @@ describe("diagnostics command", () => {
     registerCodexCommandForTest(
       vi.fn(async () => ({
         text: [
-          "No Codex thread is attached to this Aurotrone session yet.",
+          "No Codex thread is attached to this Max session yet.",
           "Use /codex threads to find a thread, then /codex resume <thread-id> before sending diagnostics.",
         ].join("\n"),
       })),
@@ -604,7 +604,7 @@ describe("diagnostics command", () => {
 
     expect(result?.shouldContinue).toBe(false);
     expect(result?.reply?.text).toBe(
-      "Aurotrone couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.",
+      "Max couldn’t find a private chat with an owner for the diagnostics request. If you’re an owner, run /diagnostics in a direct chat with Max.",
     );
     expect(execCalls).toHaveLength(0);
     expect(privateReplies).toHaveLength(0);
@@ -617,7 +617,7 @@ describe("diagnostics command", () => {
     ],
     [
       "failed",
-      "Aurotrone couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with Aurotrone.",
+      "Max couldn’t send the diagnostics message to an owner privately. If you’re an owner, run /diagnostics in a direct chat with Max.",
     ],
   ] as const;
   it.each(confirmationReplies)(
@@ -626,7 +626,7 @@ describe("diagnostics command", () => {
       const commandHandler = vi.fn(async () => ({
         text: [
           "Codex diagnostics sent to OpenAI servers:",
-          "- channel whatsapp, Aurotrone session session-1, Codex thread codex-thread-1",
+          "- channel whatsapp, Max session session-1, Codex thread codex-thread-1",
         ].join("\n"),
       }));
       registerCodexCommandForTest(commandHandler);
@@ -671,7 +671,7 @@ describe("diagnostics command", () => {
     );
 
     expect(result?.reply?.text).toBe(
-      "Diagnostics are sensitive. Aurotrone can’t confirm private delivery to the owner yet.",
+      "Diagnostics are sensitive. Max can’t confirm private delivery to the owner yet.",
     );
     expect(privateReplies).toEqual([
       {

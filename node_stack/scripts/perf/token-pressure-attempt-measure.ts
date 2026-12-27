@@ -9,7 +9,7 @@ import { PerformanceObserver, type PerformanceEntry } from "node:perf_hooks";
 import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import type { AssistantMessage, Message, Model } from "@aurotrone/llm-core";
+import type { AssistantMessage, Message, Model } from "@max/llm-core";
 import type { EmbeddedAttemptExecutionPhaseInput } from "../../src/agents/embedded-agent-runner/run/attempt-execution-types.js";
 import type { AgentMessage } from "../../src/agents/runtime/index.js";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.js";
@@ -32,7 +32,7 @@ assert(global.gc, "use --expose-gc");
 const scans = { calls: 0, chars: 0 };
 const scanLengths: number[] = [];
 const scanOwners = new Map<string, { calls: number; chars: number }>();
-const scanKey = Symbol.for("aurotrone.perf.token-pressure.scan");
+const scanKey = Symbol.for("max.perf.token-pressure.scan");
 Reflect.set(globalThis, scanKey, (chars: number) => {
   scans.calls++;
   scans.chars += chars;
@@ -81,7 +81,7 @@ const loader = registerHooks({
       source = source.replace(
         /export function estimateStringCharsWithMinimumRawWeight\([\s\S]*?\): number \{/,
         (signature) =>
-          `${signature}\n globalThis[Symbol.for("aurotrone.perf.token-pressure.scan")](text.length);`,
+          `${signature}\n globalThis[Symbol.for("max.perf.token-pressure.scan")](text.length);`,
       );
     }
     return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
@@ -124,7 +124,7 @@ const [
   import("../../src/shared/stage-timing.js"),
   import("../../src/agents/embedded-agent-subscribe.model-state.js"),
 ]);
-const { getPublishedRuntimeToolInputSchema } = await import("@aurotrone/ai/internal/tool-schema");
+const { getPublishedRuntimeToolInputSchema } = await import("@max/ai/internal/tool-schema");
 const noop = () => {};
 const contextTokenBudget =
   values["large-results"] || values["projected-history"] ? 10_000_000 : 1_000_000;
@@ -201,7 +201,7 @@ for (let round = 0; round < historyTurns; round++) {
     timestamp: round,
     ...(values["projected-history"]
       ? {
-          __aurotrone: {
+          __max: {
             ...(round % 3 === 0 ? { senderName: "Synthetic participant" } : {}),
             ...(round % 3 !== 1
               ? { modelPromptProjection: { version: 1, text: `${capturedText} File ${round}.` } }

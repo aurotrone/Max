@@ -2,7 +2,7 @@ import {
   embeddedAgentLog,
   type CompactEmbeddedAgentSessionParams,
   type EmbeddedAgentCompactResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import type { JsonObject } from "./protocol.js";
 
 export function codexNativeCompactionResult(

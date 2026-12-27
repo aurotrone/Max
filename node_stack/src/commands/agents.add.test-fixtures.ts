@@ -11,7 +11,7 @@ export async function createAgentForAddCommandTest(params: {
 }) {
   const name = params.name ?? params.entry?.name ?? params.entry?.id ?? "";
   const agentId = (params.entry?.id ?? name).toLowerCase();
-  if (agentId === "aurotrone" || agentId === "crestodian") {
+  if (agentId === "max" || agentId === "crestodian") {
     return { status: "error", reason: "reserved-id", agentId };
   }
   const binding = params.bindingSpecs?.[0]

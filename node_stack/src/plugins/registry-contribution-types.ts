@@ -5,7 +5,7 @@ import type {
 } from "../../packages/memory-host-sdk/src/host/search-manager.types.js";
 import type { ConversationRecallContext } from "../agents/conversation-recall.types.js";
 import type { MemoryCitationsMode } from "../config/types.memory.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ContextEngine } from "../context-engine/types.js";
 import type {
   LegacyMemoryReadResult,
@@ -26,7 +26,7 @@ import type {
 } from "./memory-provider-types.js";
 
 export type ContextEngineFactoryContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
 };
@@ -185,7 +185,7 @@ export type MemoryFlushToolsPlan = Partial<MemoryFlushPlanTiming> & {
 };
 
 type MemoryFlushPlanResolverParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   nowMs?: number;
   contextWindowTokens?: number;
 };
@@ -209,7 +209,7 @@ type MemoryRuntimeBackendConfig = { backend: "builtin" };
 export type MemoryPluginRuntime = {
   searchForCli?(params: MemoryCliSearchParams): Promise<MemoryCliSearchResult>;
   getMemorySearchManager(params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     purpose?: "default" | "status" | "cli";
     inspectSources?: boolean;
@@ -223,11 +223,11 @@ export type MemoryPluginRuntime = {
     error?: string;
   }>;
   resolveMemoryBackendConfig(params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
   }): MemoryRuntimeBackendConfig;
   authorizeSearchHits?(params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     requesterSessionKey: string | undefined;
     sandboxed: boolean;
@@ -235,11 +235,11 @@ export type MemoryPluginRuntime = {
     trustedAgentScope?: boolean;
     conversationRecall?: ConversationRecallContext;
   }): Promise<MemorySearchResult[]>;
-  /** @deprecated Unused: Aurotrone no longer classifies workspace memory files. */
+  /** @deprecated Unused: Max no longer classifies workspace memory files. */
   supportsWorkspaceMemoryReadSources?: true;
-  /** @deprecated Unused: Aurotrone no longer classifies workspace memory files. */
+  /** @deprecated Unused: Max no longer classifies workspace memory files. */
   classifyWorkspaceMemoryPaths?(params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     workspaceDir: string;
     relativePaths: string[];
@@ -252,7 +252,7 @@ export type MemoryPluginRuntime = {
     drain(): Promise<void | { errors: readonly unknown[] }>;
     resume(): void;
   };
-  closeMemorySearchManager?(params: { cfg: AurotroneConfig; agentId: string }): Promise<void>;
+  closeMemorySearchManager?(params: { cfg: MaxConfig; agentId: string }): Promise<void>;
   closeAllMemorySearchManagers?(): Promise<void>;
 };
 
@@ -275,7 +275,7 @@ export type MemoryPluginPublicArtifact = {
 };
 
 export type MemoryPluginPublicArtifactsProvider = {
-  listArtifacts(params: { cfg: AurotroneConfig }): Promise<MemoryPluginPublicArtifact[]>;
+  listArtifacts(params: { cfg: MaxConfig }): Promise<MemoryPluginPublicArtifact[]>;
 };
 
 export type MemoryPluginCapability = {
@@ -300,7 +300,7 @@ type LearnGuidance = {
 
 type LearnSubcommandContext = {
   args: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey?: string;
   assertOwnerCurrent?: () => void;

@@ -29,8 +29,8 @@ import {
 
 const envBeforeSuite = {
   PATH: process.env.PATH,
-  AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT,
-  AUROTRONE_PATH_BOOTSTRAPPED: process.env.AUROTRONE_PATH_BOOTSTRAPPED,
+  MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT,
+  MAX_PATH_BOOTSTRAPPED: process.env.MAX_PATH_BOOTSTRAPPED,
 };
 
 installGatewayTestHooks();
@@ -61,14 +61,14 @@ async function closeListener(server: Server): Promise<void> {
 
 describe("Gateway test environment lifecycle", () => {
   it("owns an explicit E2E listener across startup and a rejected close", async () => {
-    const configPath = process.env.AUROTRONE_CONFIG_PATH;
+    const configPath = process.env.MAX_CONFIG_PATH;
     assert(configPath);
     setTestEnvValue("PATH", process.env.PATH ?? "");
-    deleteTestEnvValue("AUROTRONE_PATH_BOOTSTRAPPED");
+    deleteTestEnvValue("MAX_PATH_BOOTSTRAPPED");
     const envBeforeServer = {
       PATH: process.env.PATH,
-      AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT,
-      AUROTRONE_PATH_BOOTSTRAPPED: process.env.AUROTRONE_PATH_BOOTSTRAPPED,
+      MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT,
+      MAX_PATH_BOOTSTRAPPED: process.env.MAX_PATH_BOOTSTRAPPED,
     };
     const serverModule = await import("./server.js");
     const start = serverModule.startGatewayServer;
@@ -107,8 +107,8 @@ describe("Gateway test environment lifecycle", () => {
       release.resolve();
       const started = await acquisition;
       await started.server.startupSettled;
-      expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(String(started.port));
-      expect(process.env.AUROTRONE_PATH_BOOTSTRAPPED).toBe("1");
+      expect(process.env.MAX_GATEWAY_PORT).toBe(String(started.port));
+      expect(process.env.MAX_PATH_BOOTSTRAPPED).toBe("1");
       const response = await fetch(`http://127.0.0.1:${port}/healthz`);
       await response.text();
       expect(response.ok).toBe(true);
@@ -119,8 +119,8 @@ describe("Gateway test environment lifecycle", () => {
       try {
         await expect(started.server.close()).rejects.toBe(closeError);
         expect((await tryListen(competitor, port))?.code).toBe("EADDRINUSE");
-        expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(String(port));
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe(configPath);
+        expect(process.env.MAX_GATEWAY_PORT).toBe(String(port));
+        expect(process.env.MAX_CONFIG_PATH).toBe(configPath);
       } finally {
         close.mockRestore();
       }
@@ -129,8 +129,8 @@ describe("Gateway test environment lifecycle", () => {
       expect(await tryListen(competitor, port)).toBeUndefined();
       expect({
         PATH: process.env.PATH,
-        AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT,
-        AUROTRONE_PATH_BOOTSTRAPPED: process.env.AUROTRONE_PATH_BOOTSTRAPPED,
+        MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT,
+        MAX_PATH_BOOTSTRAPPED: process.env.MAX_PATH_BOOTSTRAPPED,
       }).toEqual(envBeforeServer);
     } finally {
       release.resolve();
@@ -155,11 +155,11 @@ describe("Gateway test environment lifecycle", () => {
   ])(
     "keeps startup listener custody (adopted: $adopted, retained: $retained)",
     async ({ adopted, retained }) => {
-      const stateDir = process.env.AUROTRONE_STATE_DIR;
+      const stateDir = process.env.MAX_STATE_DIR;
       assert(stateDir);
       const configPath = path.join(stateDir, "failed-startup.json");
-      const previousConfig = process.env.AUROTRONE_CONFIG_PATH;
-      const previousPort = process.env.AUROTRONE_GATEWAY_PORT;
+      const previousConfig = process.env.MAX_CONFIG_PATH;
+      const previousPort = process.env.MAX_GATEWAY_PORT;
       const failure = new Error("synthetic startup failure");
       const cleanupFailure = new Error("synthetic required cleanup failure");
       const unadoptedFailure = retained
@@ -174,7 +174,7 @@ describe("Gateway test environment lifecycle", () => {
         .mockImplementation(async (selectedPort, options) => {
           port = selectedPort;
           if (!adopted) {
-            process.env.AUROTRONE_GATEWAY_PORT = String(selectedPort);
+            process.env.MAX_GATEWAY_PORT = String(selectedPort);
             throw unadoptedFailure;
           }
           ownedServer = await start(selectedPort, options);
@@ -206,11 +206,11 @@ describe("Gateway test environment lifecycle", () => {
           expect(collision).toBeUndefined();
         }
         if (retained) {
-          expect(process.env.AUROTRONE_CONFIG_PATH).toBe(configPath);
-          expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(String(port));
+          expect(process.env.MAX_CONFIG_PATH).toBe(configPath);
+          expect(process.env.MAX_GATEWAY_PORT).toBe(String(port));
         } else {
-          expect(process.env.AUROTRONE_CONFIG_PATH).toBe(previousConfig);
-          expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(previousPort);
+          expect(process.env.MAX_CONFIG_PATH).toBe(previousConfig);
+          expect(process.env.MAX_GATEWAY_PORT).toBe(previousPort);
         }
       } finally {
         startup.mockRestore();
@@ -224,8 +224,8 @@ describe("Gateway test environment lifecycle", () => {
     "joins %s client cleanup before rejecting acquisition",
     async (failureMode) => {
       await withGatewayServer(async ({ port }) => {
-        expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(String(port));
-        expect(process.env.AUROTRONE_PATH_BOOTSTRAPPED).toBe("1");
+        expect(process.env.MAX_GATEWAY_PORT).toBe(String(port));
+        expect(process.env.MAX_PATH_BOOTSTRAPPED).toBe("1");
         // oxlint-disable-next-line typescript/unbound-method -- Each call binds the acquired client.
         const { start, stopAndWait } = GatewayClient.prototype;
         const startError = new Error("client start failed after allocating its socket");
@@ -287,8 +287,8 @@ describe("Gateway test environment lifecycle", () => {
   it("restores startup-owned environment before the next test", () => {
     expect({
       PATH: process.env.PATH,
-      AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT,
-      AUROTRONE_PATH_BOOTSTRAPPED: process.env.AUROTRONE_PATH_BOOTSTRAPPED,
+      MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT,
+      MAX_PATH_BOOTSTRAPPED: process.env.MAX_PATH_BOOTSTRAPPED,
     }).toEqual(envBeforeSuite);
   });
 
@@ -318,7 +318,7 @@ describe("Gateway test environment lifecycle", () => {
     async ({ fixture }) => {
       const actual = await vi.importActual<typeof import("../config/io.js")>("../config/io.js");
       const { writeConfigFile } = createGatewayConfigOverrides(actual);
-      const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+      const configPath = process.env.MAX_CONFIG_PATH!;
       const workspace = path.dirname(configPath);
       const agents = {
         ownership: "explicit",

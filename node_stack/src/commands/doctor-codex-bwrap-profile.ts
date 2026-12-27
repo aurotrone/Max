@@ -31,7 +31,7 @@ if [ -e "$active" ] || [ -L "$active" ]; then
   trusted "$active" f || die "Unsafe $active"
   publish=no
 fi
-stage=$(mktemp -d "$dir/.aurotrone-bwrap.XXXXXXXX")
+stage=$(mktemp -d "$dir/.max-bwrap.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 cd "$stage" || exit 1

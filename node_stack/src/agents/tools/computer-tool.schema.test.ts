@@ -589,7 +589,7 @@ describe("createComputerTool v2 execution", () => {
     expect(executionId).toEqual(expect.any(String));
     await expectForwarded(tool, "replay", {
       action: "replay_trajectory",
-      resourceHandle: "aurotrone:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000",
+      resourceHandle: "max:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000",
       delayMs: 25,
       stopOnError: false,
     });

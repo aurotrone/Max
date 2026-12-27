@@ -2,7 +2,7 @@ import path from "node:path";
 import { constants, DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 import {
   repairCanonicalSqliteIndexes,
   verifyAndRepairCanonicalSqliteIndexSteps,
@@ -105,7 +105,7 @@ function traceSqlExecutions(
 
 describe("repairCanonicalSqliteIndexes", () => {
   it("inspects one committed index snapshot and releases it before later repair writes", () => {
-    const filename = path.join(tempDirs.make("aurotrone-index-snapshot-"), "state.sqlite");
+    const filename = path.join(tempDirs.make("max-index-snapshot-"), "state.sqlite");
     const writer = new DatabaseSync(filename);
     writer.exec(`PRAGMA journal_mode=WAL; ${CANONICAL_SCHEMA}`);
     const reader = new DatabaseSync(filename);
@@ -135,7 +135,7 @@ describe("repairCanonicalSqliteIndexes", () => {
     }
   });
 
-  it.each([["agent schema", AUROTRONE_AGENT_SCHEMA_SQL]])(
+  it.each([["agent schema", MAX_AGENT_SCHEMA_SQL]])(
     "inspects canonical indexes with bounded SQL without rewriting them: %s",
     (_name, schema) => {
       using db = new DatabaseSync(":memory:");
@@ -325,7 +325,7 @@ describe("repairCanonicalSqliteIndexes", () => {
     expect(
       db
         .prepare(
-          "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'aurotrone_probe_%'",
+          "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'max_probe_%'",
         )
         .all(),
     ).toEqual([]);
@@ -382,7 +382,7 @@ describe("repairCanonicalSqliteIndexes", () => {
           integrity: {},
         }),
       ),
-    ).toThrow(/integrity_check failed.*aurotrone doctor --fix/iu);
+    ).toThrow(/integrity_check failed.*max doctor --fix/iu);
     expect(db.prepare("PRAGMA integrity_check").get()?.integrity_check).not.toBe("ok");
   });
 
@@ -450,7 +450,7 @@ describe("repairCanonicalSqliteIndexes", () => {
 
     expect(() =>
       repairCanonicalSqliteIndexes(db, "test database", expectedCatalog, { integrity: {} }),
-    ).toThrow(/integrity_check failed.*aurotrone doctor --fix/iu);
+    ).toThrow(/integrity_check failed.*max doctor --fix/iu);
     expect(db.prepare("PRAGMA integrity_check").get()?.integrity_check).not.toBe("ok");
   });
 

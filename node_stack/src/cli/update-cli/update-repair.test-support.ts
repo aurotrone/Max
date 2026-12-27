@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { defaultRuntime } from "../../runtime.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
 
 const mocks = vi.hoisted(() => ({
@@ -45,9 +45,9 @@ export async function createRepairState(
   env: Record<string, string | undefined> = {},
 ) {
   vi.clearAllMocks();
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label,
-    env: { AUROTRONE_UPDATE_RUN_ID: undefined, ...env },
+    env: { MAX_UPDATE_RUN_ID: undefined, ...env },
   });
   await state.writeConfig({ plugins: { enabled: false }, update: { channel: "stable" } });
   mocks.root.mockResolvedValue(state.root);

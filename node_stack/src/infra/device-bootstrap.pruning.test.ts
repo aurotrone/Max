@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
-import * as state from "../state/aurotrone-state-db.js";
+import * as state from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import * as schedulers from "../test-utils/gateway-scheduler-clock.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
@@ -15,18 +15,18 @@ import { deviceBootstrapOperations as operations } from "./device-bootstrap.work
 import { runWithSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 
 const tempDirs = createTrackedTempDirs();
-const createTempDir = () => tempDirs.make("aurotrone-device-bootstrap-test-");
+const createTempDir = () => tempDirs.make("max-device-bootstrap-test-");
 
 afterEach(async () => {
-  await state.closeAurotroneStateDatabaseAsync();
-  state.closeAurotroneStateDatabaseForTest();
+  await state.closeMaxStateDatabaseAsync();
+  state.closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
 it("keeps idle setup cleanup read-only and reports its expiry fact", async () => {
   const baseDir = await createTempDir();
-  const env = { ...process.env, AUROTRONE_STATE_DIR: baseDir };
-  const database = state.openAurotroneStateDatabase({ env });
+  const env = { ...process.env, MAX_STATE_DIR: baseDir };
+  const database = state.openMaxStateDatabase({ env });
   const write = vi.fn(() => {
     throw new Error("Idle pruning must not acquire a writer");
   });
@@ -49,7 +49,7 @@ it("keeps idle setup cleanup read-only and reports its expiry fact", async () =>
 
 it("refreshes the host expiry cache after a worker write and prunes at its deadline", async () => {
   const baseDir = await createTempDir();
-  await withEnvAsync({ AUROTRONE_STATE_DIR: baseDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: baseDir }, async () => {
     const recordedAtMs = Date.now();
     const clock = schedulers.createGatewaySchedulerClock(recordedAtMs);
     let scheduler = schedulers.createTestGatewayScheduler(clock.clock);
@@ -57,7 +57,7 @@ it("refreshes the host expiry cache after a worker write and prunes at its deadl
     const onError = vi.fn();
     const retainedIdsSql = "SELECT setup_id FROM device_pair_setup_completions ORDER BY setup_id";
     const readRetainedSetupIds = () =>
-      state.openAurotroneStateDatabase().db.prepare(retainedIdsSql).all();
+      state.openMaxStateDatabase().db.prepare(retainedIdsSql).all();
     try {
       startMaintenance({ scheduler: scheduler.scope(), onError });
       await clock.wake();
@@ -80,12 +80,12 @@ it("refreshes the host expiry cache after a worker write and prunes at its deadl
       expect(readRetainedSetupIds()).toEqual([]);
       await expect(completion()).resolves.toBeNull();
       await scheduler.stop();
-      await state.closeAurotroneStateDatabaseAsync();
-      const { db } = state.openAurotroneStateDatabase();
+      await state.closeMaxStateDatabaseAsync();
+      const { db } = state.openMaxStateDatabase();
       db.prepare(
         "INSERT INTO device_pair_setup_completions (setup_id, device_id, access, completed_at_ms, delivery_state, retain_until_ms) VALUES ('restart-expired', 'device-123', 'node', 1, 'confirmed', ?)",
       ).run(recordedAtMs);
-      await state.closeAurotroneStateDatabaseAsync();
+      await state.closeMaxStateDatabaseAsync();
       scheduler = schedulers.createTestGatewayScheduler(clock.clock);
       startMaintenance({ scheduler: scheduler.scope(), onError });
       await clock.wake();

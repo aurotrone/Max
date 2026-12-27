@@ -40,7 +40,7 @@ export function formatDoctorWaitSeconds(ms: number) {
 
 function describeHolder(error: GatewayStateOwnerContentionError) {
   const { holder } = error;
-  return `the Aurotrone ${holder?.role ? `${holder.role} ` : ""}process ${holder?.pid ?? "(unknown PID)"}`;
+  return `the Max ${holder?.role ? `${holder.role} ` : ""}process ${holder?.pid ?? "(unknown PID)"}`;
 }
 
 function isTransientHolder(error: unknown): error is GatewayStateOwnerContentionError {

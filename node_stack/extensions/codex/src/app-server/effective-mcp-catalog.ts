@@ -1,13 +1,13 @@
-import type { AgentHarness } from "aurotrone/plugin-sdk/agent-harness";
+import type { AgentHarness } from "max/plugin-sdk/agent-harness";
 import {
   assignMcpCatalogSafeServerNames,
   type McpToolCatalog,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { hasCodexAppServerLiveThread, protectCodexAppServerLiveThread } from "./client-runtime.js";
 import { listCodexMcpServerStatuses } from "./mcp-server-status.js";
 import { projectCodexMcpServerMetadata, projectCodexMcpToolMetadata } from "./mcp-tool-metadata.js";

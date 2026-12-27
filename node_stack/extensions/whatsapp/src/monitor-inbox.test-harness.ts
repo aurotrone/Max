@@ -2,12 +2,12 @@ import { EventEmitter } from "node:events";
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
-import { closeAurotroneStateDatabaseByPathAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
+import { closeMaxStateDatabaseByPathAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { createInboundWorkDrain } from "./inbound-work.test-support.js";
 import {
@@ -112,10 +112,10 @@ export function getRecordChannelActivityMock(): AnyMockFn {
   return channelActivityMocks.recordChannelActivity;
 }
 
-vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async () => {
+vi.mock("max/plugin-sdk/channel-activity-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/channel-activity-runtime")
-  >("aurotrone/plugin-sdk/channel-activity-runtime");
+    typeof import("max/plugin-sdk/channel-activity-runtime")
+  >("max/plugin-sdk/channel-activity-runtime");
   return {
     ...actual,
     recordChannelActivity: (...args: unknown[]) =>
@@ -337,7 +337,7 @@ export async function waitForPairingPromptSent(sock: MockSock, jid: string, send
   const sendCall = sock.sendMessage.mock.calls.at(0);
   expect(sendCall?.[0]).toBe(jid);
   const text = (sendCall?.[1] as { text?: string } | undefined)?.text ?? "";
-  expect(text).toContain("Aurotrone: You need approval to continue.");
+  expect(text).toContain("Max: You need approval to continue.");
   expect(text).toContain("Share this pairing code privately with the bot owner.");
   expect(text).toContain(`Your WhatsApp phone number: ${senderE164}`);
   expect(text).toContain("Pairing code:");
@@ -373,7 +373,7 @@ export function installWebMonitorInboxUnitTestHooks() {
       // database before unlinking its root, including after a failed test.
       const closed = await Promise.allSettled(
         [...tempDirs.dirs].map((root) =>
-          closeAurotroneStateDatabaseByPathAsync(path.join(root, "state", "aurotrone.sqlite")),
+          closeMaxStateDatabaseByPathAsync(path.join(root, "state", "max.sqlite")),
         ),
       );
       const closeErrors = closed.flatMap((result) =>
@@ -402,7 +402,7 @@ export function installWebMonitorInboxUnitTestHooks() {
     inboundWork.reset();
     channelActivityMocks.recordChannelActivity.mockClear();
     pluginRuntimeMocks.reset();
-    const stateDir = tempDirs.make("aurotrone-whatsapp-ingress-");
+    const stateDir = tempDirs.make("max-whatsapp-ingress-");
     setWhatsAppRuntime({
       channel: createPluginRuntimeMock().channel,
       state: {
@@ -421,6 +421,6 @@ export function installWebMonitorInboxUnitTestHooks() {
       ({ resetWebInboundDedupe } = await import("./inbound/dedupe.js"));
     }
     resetWebInboundDedupe();
-    authDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "aurotrone-auth-"));
+    authDir = fsSync.mkdtempSync(path.join(os.tmpdir(), "max-auth-"));
   });
 }

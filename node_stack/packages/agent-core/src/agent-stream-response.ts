@@ -1,18 +1,18 @@
-import { isResponsesOutputLimitToolCallError } from "@aurotrone/ai/diagnostics";
-import { prepareSystemPrompt } from "@aurotrone/ai/internal/shared";
-import { createEmptyTransportUsage } from "@aurotrone/ai/transports";
+import { isResponsesOutputLimitToolCallError } from "@max/ai/diagnostics";
+import { prepareSystemPrompt } from "@max/ai/internal/shared";
+import { createEmptyTransportUsage } from "@max/ai/transports";
 import {
   appendTextDeltaToAssistantMessage,
   DEGENERATE_OUTPUT_ERROR_CODE,
   PROVIDER_FAILURE_WITH_OUTPUT_ERROR_CODE,
   REPETITIVE_OUTPUT_ERROR_CODE,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import type {
   AssistantMessage,
   AssistantMessageEvent,
   Context,
   ToolResultMessage,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { AssistantRepetitionGuard } from "./assistant-repetition-guard.js";
 import { REPETITIVE_OUTPUT_ERROR_MESSAGE } from "./errors.js";
 import { uuidv7 } from "./harness/session/uuid.js";
@@ -177,7 +177,7 @@ export async function streamAgentResponse(
       : messages;
     return config.convertToLlm(
       transformed.map<AgentMessage>((message) => {
-        if (message.role !== "custom" || message.customType !== "aurotrone:turn-aborted") {
+        if (message.role !== "custom" || message.customType !== "max:turn-aborted") {
           return message;
         }
         return {

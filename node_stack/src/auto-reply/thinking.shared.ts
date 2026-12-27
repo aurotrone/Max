@@ -1,4 +1,4 @@
-import type { ModelCatalogContextWindowOption } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelCatalogContextWindowOption } from "@max/model-catalog-core/model-catalog-types";
 import {
   type FastMode,
   normalizeFastMode,

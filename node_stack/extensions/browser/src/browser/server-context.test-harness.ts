@@ -8,13 +8,13 @@ export function makeBrowserProfile(
   overrides: Partial<ResolvedBrowserProfile> = {},
 ): ResolvedBrowserProfile {
   return {
-    name: "aurotrone",
+    name: "max",
     cdpUrl: "http://127.0.0.1:18800",
     cdpHost: "127.0.0.1",
     cdpIsLoopback: true,
     cdpPort: 18800,
     color: "#FF4500",
-    driver: "aurotrone",
+    driver: "max",
     headless: false,
     attachOnly: false,
     ...overrides,
@@ -74,17 +74,17 @@ export function makeBrowserServerState(params?: {
 }
 
 export function mockLaunchedChrome(
-  launchAurotroneChrome: { mockResolvedValue: (value: RunningChrome) => unknown },
+  launchMaxChrome: { mockResolvedValue: (value: RunningChrome) => unknown },
   pid: number,
 ) {
   const proc = new EventEmitter() as unknown as ChildProcessWithoutNullStreams;
   const running: RunningChrome = {
     pid,
     exe: { kind: "chromium", path: "/usr/bin/chromium" },
-    userDataDir: "/tmp/aurotrone-test",
+    userDataDir: "/tmp/max-test",
     cdpPort: 18800,
     proc,
   };
-  launchAurotroneChrome.mockResolvedValue(running);
+  launchMaxChrome.mockResolvedValue(running);
   return running;
 }

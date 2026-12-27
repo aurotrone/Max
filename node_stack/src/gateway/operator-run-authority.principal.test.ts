@@ -27,7 +27,7 @@ import { assignSessionOwner, patchSessionEntryCore } from "../config/sessions/se
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { cronTestDeps } from "../cron/service.fixture-builders.test-support.js";
 import { CronService } from "../cron/service.js";
 import {
@@ -41,19 +41,19 @@ import {
   captureSessionTarget,
 } from "../sessions/session-controller.lifecycle.js";
 import { acknowledgeSessionEffectTransition } from "../sessions/session-controller.owner-context.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { prepareUserProfileRoleAuthority } from "../state/user-channel-identity-operations.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  linkCanonicalAurotroneIdUserProfile,
+  linkCanonicalMaxIdUserProfile,
   setCanonicalUserProfileRole,
-  unlinkCanonicalAurotroneIdUserProfile,
+  unlinkCanonicalMaxIdUserProfile,
 } from "../state/user-profile-writes.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createFixture as createPrFixture } from "./control-ui-session-pr-access.test-support.js";
 import { createControlUiSessionPrRead } from "./control-ui-session-pr-read.js";
 import {
@@ -61,7 +61,7 @@ import {
   invalidateGatewayDeviceRevocation,
 } from "./device-revocation.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
-import { setAurotroneIdMemberAccountLookup } from "./aurotrone-id/tunnel-principal.js";
+import { setMaxIdMemberAccountLookup } from "./max-id/tunnel-principal.js";
 import { operatorRefusalText } from "./operator-refusal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
@@ -114,9 +114,9 @@ const config = {
       },
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
-function principalContext(cfg: AurotroneConfig) {
+function principalContext(cfg: MaxConfig) {
   const context = createGatewayRequestContext(makeContextParams());
   context.getRuntimeConfig = () => cfg;
   context.getCommittedRuntimeConfig = () => cfg;
@@ -128,7 +128,7 @@ async function admitPrincipal(params: Parameters<typeof prepareSessionPrincipalR
   return { ...admitted, [Symbol.dispose]: admitted.release };
 }
 
-function fixture(cfg: AurotroneConfig = config) {
+function fixture(cfg: MaxConfig = config) {
   setRuntimeConfigSnapshot(cfg);
   const profile = ensureProfileForEmail("resume-principal@example.test");
   const entry: SessionEntry = {
@@ -142,7 +142,7 @@ function fixture(cfg: AurotroneConfig = config) {
   return {
     profile,
     entry,
-    admit: (storePath = resolveAurotroneAgentSqlitePath({ agentId: scope.agentId })) =>
+    admit: (storePath = resolveMaxAgentSqlitePath({ agentId: scope.agentId })) =>
       admitPrincipal({
         ...scope,
         profileId: profile.id,
@@ -154,7 +154,7 @@ function fixture(cfg: AurotroneConfig = config) {
 }
 
 it("admits a recorded person's current role and refuses revoked, demoted, archived and foreign targets", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const { profile, entry, admit } = fixture();
     const accepted = await admit();
     expect(accepted.authority.profileId).toBe(profile.id);
@@ -164,7 +164,7 @@ it("admits a recorded person's current role and refuses revoked, demoted, archiv
     const logical = await admit(resolveSessionStorePathCore(undefined, { agentId: scope.agentId }));
     logical.release();
     await expect(
-      admit(resolveAurotroneAgentSqlitePath({ agentId: "foreign-principal-store" })),
+      admit(resolveMaxAgentSqlitePath({ agentId: "foreign-principal-store" })),
     ).rejects.toThrow("Session is unavailable");
 
     setUserProfileRole(profile.id, "reader");
@@ -196,7 +196,7 @@ it("admits a recorded person's current role and refuses revoked, demoted, archiv
   }));
 
 it("retains admitted session access across row progress and later role edits", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const { profile, admit } = fixture();
     const accepted = await admit();
     const releaseRun = accepted.authority.retain?.();
@@ -222,7 +222,7 @@ it.each([
   },
   { change: "archive", patch: { archivedAt: 1 }, allowed: false },
 ])("commits $change under the admitted principal and checks fresh starts", ({ patch, allowed }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const { admit } = fixture();
     using accepted = await admit();
     expect(accepted.authority.profileId).toBeDefined();
@@ -237,7 +237,7 @@ it.each([
 );
 
 it("admits the recorded Gateway owner without roles and never substitutes it for another person", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const owner = ensureGatewayOwnerProfile("Gateway owner");
     replaceSessionEntrySync(scope, {
@@ -248,7 +248,7 @@ it("admits the recorded Gateway owner without roles and never substitutes it for
     const params = {
       ...scope,
       sessionId,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: scope.agentId }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: scope.agentId }),
       context: principalContext({}),
     };
     using accepted = await admitPrincipal({ ...params, profileId: owner.id });
@@ -353,7 +353,7 @@ it.for([
             sourceTool: "exec",
           });
           const { tools, close } = await openEventToolHost(params, "exec completion admission", {
-            includeAurotroneTools: true,
+            includeMaxTools: true,
           });
           try {
             const tool = tools.find((candidate) => candidate.name === "sessions_spawn")!;
@@ -426,7 +426,7 @@ it.for([false, true])(
         .mockReset()
         .mockImplementation(async (params) => {
           const { tools, close } = await openEventToolHost(params, "delayed plugin reply", {
-            includeAurotroneTools: true,
+            includeMaxTools: true,
           });
           try {
             await expect(
@@ -593,7 +593,7 @@ it.for([
           const { admittedRunContext, tools, close } = await openEventToolHost(
             params,
             "manual wake",
-            { includeAurotroneTools: true },
+            { includeMaxTools: true },
           );
           try {
             const auth = readAdmittedRunOperatorAuthority(admittedRunContext);
@@ -713,14 +713,14 @@ describe("canonical membership role admission", () => {
     agents: ["main"],
     sessions: { others: "none" as const },
   };
-  const memberConfig: AurotroneConfig = {
-    gateway: { aurotroneId: { enabled: true }, roles: { definitions: { reader } } },
+  const memberConfig: MaxConfig = {
+    gateway: { maxId: { enabled: true }, roles: { definitions: { reader } } },
   };
-  afterEach(() => setAurotroneIdMemberAccountLookup(undefined));
+  afterEach(() => setMaxIdMemberAccountLookup(undefined));
 
   it("keeps the global default switch separate from per-person catalog enforcement", () => {
     for (const member of [false, true]) {
-      const subject = { profileId: "person", aurotroneIdMember: member };
+      const subject = { profileId: "person", maxIdMember: member };
       expect(isOperatorRoleEnforcedFor({}, subject)).toBe(false);
       expect(isNamedOperatorRoleEnforcementEnabled(memberConfig)).toBe(false);
       expect(isOperatorRoleEnforcedFor(memberConfig, subject)).toBe(member);
@@ -731,11 +731,11 @@ describe("canonical membership role admission", () => {
   });
 
   it("joins prepared canonical links with current membership without socket or hot-path SQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const profile = await ensureCanonicalUserProfileForEmail("member@example.test");
       await setCanonicalUserProfileRole(profile.id, "reader");
       expect(
-        await linkCanonicalAurotroneIdUserProfile({
+        await linkCanonicalMaxIdUserProfile({
           profileId: profile.id,
           accountId: "member",
           email: null,
@@ -744,25 +744,25 @@ describe("canonical membership role admission", () => {
       const catalog = await prepareUserProfileCatalog();
       using _ = { [Symbol.dispose]: catalog.release };
       const prepared = await prepareUserProfileRoleAuthority(profile.id);
-      expect(prepared?.aurotroneIdAccountIds).toEqual(["member"]);
+      expect(prepared?.maxIdAccountIds).toEqual(["member"]);
       const members = new Set<string>();
-      setAurotroneIdMemberAccountLookup((accountId) => members.has(accountId));
+      setMaxIdMemberAccountLookup((accountId) => members.has(accountId));
       const sql = observeMainThreadSql();
       try {
         expect(operatorRoleSubject(prepared)).toEqual({
           profileId: profile.id,
-          aurotroneIdMember: false,
+          maxIdMember: false,
         });
         expect(resolveOperatorRolePolicyForProfile(profile.id, memberConfig)).toBeUndefined();
         members.add("member");
         expect(operatorRoleSubject(prepared)).toEqual({
           profileId: profile.id,
-          aurotroneIdMember: true,
+          maxIdMember: true,
         });
         expect(resolveOperatorRolePolicyForProfile(profile.id, memberConfig)).toEqual(reader);
         expect(
           resolveOperatorRolePolicyForProfile(profile.id, {
-            gateway: { aurotroneId: { enabled: true } },
+            gateway: { maxId: { enabled: true } },
           })?.scopes,
         ).toEqual([]);
         expect(
@@ -781,22 +781,22 @@ describe("canonical membership role admission", () => {
         sql.restore();
       }
       members.add("member");
-      expect(await unlinkCanonicalAurotroneIdUserProfile({ profileId: profile.id })).toEqual({
+      expect(await unlinkCanonicalMaxIdUserProfile({ profileId: profile.id })).toEqual({
         unlinked: true,
       });
       expect(prepared?.isCurrent()).toBe(false);
       const unlinked = await prepareUserProfileRoleAuthority(profile.id);
-      expect(operatorRoleSubject(unlinked).aurotroneIdMember).toBe(false);
+      expect(operatorRoleSubject(unlinked).maxIdMember).toBe(false);
       expect(resolveOperatorRolePolicyForProfile(profile.id, memberConfig)).toBeUndefined();
     });
   });
 
   for (const initiallyMember of [true, false]) {
     it(`keeps recovery policy tied to its admitted member subject (${initiallyMember})`, async () => {
-      await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      await withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const profile = await ensureCanonicalUserProfileForEmail("recovery-member@example.test");
         await setCanonicalUserProfileRole(profile.id, "reader");
-        await linkCanonicalAurotroneIdUserProfile({
+        await linkCanonicalMaxIdUserProfile({
           profileId: profile.id,
           accountId: "recovery-member",
           email: null,
@@ -804,14 +804,14 @@ describe("canonical membership role admission", () => {
         const catalog = await prepareUserProfileCatalog();
         using _ = { [Symbol.dispose]: catalog.release };
         let member = initiallyMember;
-        setAurotroneIdMemberAccountLookup((accountId) => member && accountId === "recovery-member");
+        setMaxIdMemberAccountLookup((accountId) => member && accountId === "recovery-member");
         const role = {
           ...reader,
           scopes: ["operator.read", "operator.write"],
           sandbox: "required" as const,
         } satisfies GatewayOperatorRoleDefinition;
-        const cfg: AurotroneConfig = {
-          gateway: { aurotroneId: { enabled: true }, roles: { definitions: { reader: role } } },
+        const cfg: MaxConfig = {
+          gateway: { maxId: { enabled: true }, roles: { definitions: { reader: role } } },
         };
         setRuntimeConfigSnapshot(cfg);
         const recovery = await recoveryFixture(stateDir, profile.id, {
@@ -853,22 +853,22 @@ describe("canonical membership role admission", () => {
   }
 
   it("rechecks a retained PR audience after membership-only admission", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const audience = await createPrFixture("operator.read");
       try {
-        await linkCanonicalAurotroneIdUserProfile({
+        await linkCanonicalMaxIdUserProfile({
           profileId: audience.profile.id,
           accountId: "pr-reader",
           email: null,
         });
         const cfg = structuredClone(audience.cfg);
-        cfg.gateway!.aurotroneId = { enabled: true };
+        cfg.gateway!.maxId = { enabled: true };
         delete cfg.gateway!.roles!.default;
         cfg.gateway!.roles!.definitions.reader!.sessions.others = "none";
         setRuntimeConfigSnapshot(cfg);
         prepareGatewayRecipientProfile(audience.client);
         let member = false;
-        setAurotroneIdMemberAccountLookup((accountId) => member && accountId === "pr-reader");
+        setMaxIdMemberAccountLookup((accountId) => member && accountId === "pr-reader");
         const sessionKey = "agent:main:member-audience";
         await audience.seed(sessionKey, audience.other.id, { visibility: "shared" });
         await audience.subscribe([sessionKey]);
@@ -898,7 +898,7 @@ it.each([
   { requester: "member", scopes: ["operator.sessions.write"], owner: false },
   { requester: "guest", scopes: ["operator.read"], owner: undefined },
 ])("wakes a durable exec result after a restart as its $requester requester", (cell) =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     setRuntimeConfigSnapshot({});
     const owner = ensureProfileForEmail("session-owner@example.test");
     const requester = ensureProfileForEmail("exec-requester@example.test");
@@ -957,7 +957,7 @@ it.for([
         .mockReset()
         .mockImplementation(async (params) => {
           const { tools, close } = await openEventToolHost(params, "device authority", {
-            includeAurotroneTools: true,
+            includeMaxTools: true,
           });
           try {
             const gateway = tools.find((tool) => tool.name === "gateway")!;
@@ -1024,8 +1024,8 @@ it.for([
     const { applyJobPatch } = await import("../cron/service/jobs.js");
     const { admitGatewayCronOccurrence, runGatewayCronSessionEvent } =
       await import("./server-cron-event-dispatch.js");
-    const { setAurotroneIdTunnelPrincipalLookup } =
-      await import("./aurotrone-id/tunnel-principal.js");
+    const { setMaxIdTunnelPrincipalLookup } =
+      await import("./max-id/tunnel-principal.js");
     const { captureScheduledOperatorSource } =
       await import("../agents/operator-run-recovery-source.js");
     const { captureGatewayAuthPolicy } = await import("./auth-policy.js");
@@ -1294,7 +1294,7 @@ it.for([
           const { admittedRunContext, tools, close } = await openEventToolHost(
             params,
             "deferred wake",
-            { includeAurotroneTools: true },
+            { includeMaxTools: true },
           );
           try {
             const authority = readAdmittedRunOperatorAuthority(admittedRunContext);
@@ -1431,7 +1431,7 @@ it.for([
         }
         now = (cron.getJob(job.id)?.state.nextRunAtMs ?? now + 60_000) + 1;
         const openInbox = async () => {
-          const { sha256Hex } = await import("@aurotrone/normalization-core/node-crypto");
+          const { sha256Hex } = await import("@max/normalization-core/node-crypto");
           const { resolveDefaultCronStorePath } = await import("../cron/store/paths.js");
           const { createCorePluginStateKeyedStore } =
             await import("../plugin-state/plugin-state-store.js");
@@ -1595,8 +1595,8 @@ it.for([
         connection.abort();
         ownerAdmission.release();
         writerAdmission.release();
-        setAurotroneIdTunnelPrincipalLookup(undefined);
-        setAurotroneIdMemberAccountLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
+        setMaxIdMemberAccountLookup(undefined);
       }
     });
   },

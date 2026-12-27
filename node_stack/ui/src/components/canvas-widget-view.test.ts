@@ -2,8 +2,8 @@
 import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
-} from "@aurotrone/gateway-client/browser";
-import type { CanvasDocumentViewResult } from "@aurotrone/gateway-protocol";
+} from "@max/gateway-client/browser";
+import type { CanvasDocumentViewResult } from "@max/gateway-protocol";
 import { createComponent, createSignal } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.ts";
@@ -43,7 +43,7 @@ import {
   commitWidget,
   setupCanvasWidgetTests,
 } from "./canvas-widget-view.test-support.ts";
-import { CanvasWidgetView, type AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
+import { CanvasWidgetView, type MaxCanvasWidgetView } from "./canvas-widget-view.tsx";
 import { WIDGET_PROMPT_EVENT } from "./mcp-app-pane-events.ts";
 
 setupCanvasWidgetTests();
@@ -58,18 +58,18 @@ describe("Canvas widget view", () => {
     const frame = await frameFor(view);
     const post = vi.spyOn(frame.contentWindow!, "postMessage");
     for (const height of [240, 120, 360]) {
-      message(frame, { type: "aurotrone:widget-size", height }, [], "null");
+      message(frame, { type: "max:widget-size", height }, [], "null");
       await settle(view);
       expect(Number.parseFloat(frame.style.height)).toBe(Math.max(240, height));
     }
-    message(frame, { type: "aurotrone:widget-input-ready" }, [], "null");
+    message(frame, { type: "max:widget-input-ready" }, [], "null");
     await settle(view);
     expect(client.request).not.toHaveBeenCalled();
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
     view.inputPreview = { title: "Survey", html: "<p>First complete</p>" };
     await settle(view);
     expect(view.querySelector("iframe")).toBe(frame);
-    expect(post.mock.calls.filter(([data]) => data.type === "aurotrone:widget-input")).toHaveLength(
+    expect(post.mock.calls.filter(([data]) => data.type === "max:widget-input")).toHaveLength(
       2,
     );
     const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
@@ -82,7 +82,7 @@ describe("Canvas widget view", () => {
     visibility.mockReturnValue("visible");
     document.dispatchEvent(new Event("visibilitychange"));
     await settle(view);
-    expect(post.mock.calls.filter(([data]) => data.type === "aurotrone:widget-input")).toHaveLength(
+    expect(post.mock.calls.filter(([data]) => data.type === "max:widget-input")).toHaveLength(
       1,
     );
     view.inputPreview = undefined;
@@ -91,7 +91,7 @@ describe("Canvas widget view", () => {
     await settle(view);
     const finalFrame = await frameFor(view);
     expect(finalFrame).not.toBe(frame);
-    message(finalFrame, { type: "aurotrone:widget-size", height: 180 });
+    message(finalFrame, { type: "max:widget-size", height: 180 });
     await settle(view);
     expect(finalFrame.style.height).toBe("180px");
     expectRead(client, "cv_final");
@@ -217,7 +217,7 @@ describe("Canvas widget view", () => {
       "http://gateway.example:8444",
     );
     expect(first.documentHtml).toBe(documentView.html);
-    message(frame, { type: "aurotrone:widget-size", height: 3000 });
+    message(frame, { type: "max:widget-size", height: 3000 });
     await first.updateComplete;
     expect(frame.style.height).toBe("3000px");
     expect(secondFrame.style.height).toBe("420px");
@@ -303,8 +303,8 @@ describe("Canvas widget view", () => {
         }),
       { wrapper: provider.wrapper },
     );
-    const view = mounted.container.querySelector<AurotroneCanvasWidgetView>(
-      "aurotrone-canvas-widget-view",
+    const view = mounted.container.querySelector<MaxCanvasWidgetView>(
+      "max-canvas-widget-view",
     )!;
     const interactive = await frameFor(view);
 
@@ -388,10 +388,10 @@ describe("Canvas widget view", () => {
       proxyReady(target);
       await settle(view);
       expect(post).toHaveBeenCalledWith(
-        { type: "aurotrone:widget-board-host", nonce: expect.any(String) },
+        { type: "max:widget-board-host", nonce: expect.any(String) },
         new URL(target.src).origin,
       );
-      const nonce = post.mock.calls.find(([data]) => data.type === "aurotrone:widget-board-host")![0]
+      const nonce = post.mock.calls.find(([data]) => data.type === "max:widget-board-host")![0]
         .nonce;
       const renderId = post.mock.calls.find(
         ([data]) => data.method === "ui/notifications/sandbox-resource-ready",
@@ -402,13 +402,13 @@ describe("Canvas widget view", () => {
         params: { renderId },
       });
       expect(post).toHaveBeenCalledWith(
-        { type: "aurotrone:widget-board-host", nonce },
+        { type: "max:widget-board-host", nonce },
         new URL(target.src).origin,
       );
       return nonce;
     };
     const nonce = await start(frame);
-    const scroll = { type: "aurotrone:widget-scroll", nonce, deltaY: 120 };
+    const scroll = { type: "max:widget-scroll", nonce, deltaY: 120 };
     const foreignFrame = document.createElement("iframe");
     foreignFrame.src = frame.src;
     sibling.append(foreignFrame);
@@ -580,7 +580,7 @@ describe("Canvas widget view", () => {
         }),
       { wrapper: provider.wrapper },
     );
-    const view = mounted.container.querySelector<AurotroneCanvasWidgetView>(elementName)!;
+    const view = mounted.container.querySelector<MaxCanvasWidgetView>(elementName)!;
     await settle(view);
     expect(listenersAtLookup).toEqual([1]);
     expect(events.size).toBe(1);
@@ -769,11 +769,11 @@ describe("Canvas widget view", () => {
 
   it("does not wake the agent for offline or resource-download errors", async () => {
     const { view, frame } = await loaded("cv_network_error");
-    message(frame, { type: "aurotrone:widget-runtime-error", message: "Failed to fetch" });
+    message(frame, { type: "max:widget-runtime-error", message: "Failed to fetch" });
     await settle(view);
     expect(notice(view)).toContain("Couldn’t load this widget.");
     connection(view, "reconnecting");
-    message(frame, { type: "aurotrone:widget-runtime-error", message: "d3 is not defined" });
+    message(frame, { type: "max:widget-runtime-error", message: "d3 is not defined" });
     await settle(view);
     expect(client.request).toHaveBeenCalledOnce();
     expect(view.querySelector("iframe")).toBe(frame);
@@ -803,7 +803,7 @@ describe("Canvas widget view", () => {
       view.title = title;
       const frame = await frameFor(view);
       const report = {
-        type: "aurotrone:widget-runtime-error",
+        type: "max:widget-runtime-error",
         message: errorMessage,
         source: "https://example.test/private/widget.js",
         line: 12,
@@ -833,7 +833,7 @@ describe("Canvas widget view", () => {
 
   it("ignores stale sessions and malformed errors and omits invalid locations", async () => {
     const { view, frame } = await loaded("cv_runtime_invalid");
-    const report = { type: "aurotrone:widget-runtime-error", message: "Missing element" };
+    const report = { type: "max:widget-runtime-error", message: "Missing element" };
     message(frame, { ...report, message: { message: "Invalid" } });
     view.sessionKey = "agent:main:changed";
     message(frame, report);
@@ -861,7 +861,7 @@ describe("Canvas widget view", () => {
       const view = mount(client, `cv_runtime_age_${label}`);
       view.messageTimestamp = ageMs === undefined ? undefined : now - ageMs;
       const frame = await frameFor(view);
-      message(frame, { type: "aurotrone:widget-runtime-error", message: "Missing element" });
+      message(frame, { type: "max:widget-runtime-error", message: "Missing element" });
       await view.updateComplete;
       expect(notice(view)).toBe("Widget script error: Missing element");
       expect(client.request.mock.calls.filter(([method]) => method === "wake")).toHaveLength(0);
@@ -874,7 +874,7 @@ describe("Canvas widget view", () => {
       "operator.sessions.read",
       "operator.sessions.write",
     ]);
-    const report = { type: "aurotrone:widget-runtime-error", message: "Missing element" };
+    const report = { type: "max:widget-runtime-error", message: "Missing element" };
     message(await frameFor(view), report);
     await view.updateComplete;
     expect(notice(view)).toBe("Widget script error: Missing element");
@@ -905,7 +905,7 @@ describe("Canvas widget view", () => {
     await expect
       .poll(() =>
         post.mock.calls.some(
-          ([data]) => data.type === "aurotrone:widget-theme" && data.mode === "light",
+          ([data]) => data.type === "max:widget-theme" && data.mode === "light",
         ),
       )
       .toBe(true);
@@ -945,25 +945,25 @@ describe("Canvas widget view", () => {
     } as unknown as MessagePort;
     const received = vi.fn();
     view.addEventListener(WIDGET_PROMPT_EVENT, received);
-    message(frame, { type: "aurotrone:widget-prompt-offer" }, [port]);
-    expect(postMessage).toHaveBeenCalledWith({ type: "aurotrone:widget-prompt-host-ready" });
+    message(frame, { type: "max:widget-prompt-offer" }, [port]);
+    expect(postMessage).toHaveBeenCalledWith({ type: "max:widget-prompt-host-ready" });
     const prompt = (text: string) =>
       onMessage(
         new MessageEvent("message", {
-          data: { type: "aurotrone:widget-prompt", prompt: text },
+          data: { type: "max:widget-prompt", prompt: text },
         }),
       );
     prompt("Background");
     expect(received).not.toHaveBeenCalled();
     Object.defineProperty(document, "activeElement", { get: () => frame, configurable: true });
     Object.defineProperty(frame, "checkVisibility", { value: () => true });
-    message(frame, { type: "aurotrone:widget-prompt", prompt: "Forged window message" });
+    message(frame, { type: "max:widget-prompt", prompt: "Forged window message" });
     expect(received).not.toHaveBeenCalled();
     prompt("Show details");
     expect(received).toHaveBeenCalledOnce();
     expect(client.request).toHaveBeenCalledOnce();
     if (change === "parking") {
-      const report = { type: "aurotrone:widget-runtime-error", message: "Missing details" };
+      const report = { type: "max:widget-runtime-error", message: "Missing details" };
       view.presentationActive = false;
       prompt("Resume details");
       message(frame, report);
@@ -971,7 +971,7 @@ describe("Canvas widget view", () => {
         prompts: received.mock.calls.length,
         requests: client.request.mock.calls.map(([method]) => method),
       }).toEqual({ prompts: 1, requests: ["canvas.document.view"] });
-      message(frame, { type: "aurotrone:widget-size", height: 520 });
+      message(frame, { type: "max:widget-size", height: 520 });
       await settle(view);
       expect(view.querySelector("iframe")).toBe(frame);
       expect(frame.style.height).toBe("520px");
@@ -1020,7 +1020,7 @@ describe("Canvas widget view", () => {
       expect(view.querySelector("iframe")).toBe(frame);
       expect(close).not.toHaveBeenCalled();
       if (change === "client replacement") {
-        message(frame, { type: "aurotrone:widget-runtime-error", message: "Missing details" });
+        message(frame, { type: "max:widget-runtime-error", message: "Missing details" });
         expect(currentClient.request).toHaveBeenLastCalledWith(
           "wake",
           expect.objectContaining({ sessionKey: view.sessionKey }),

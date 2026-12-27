@@ -16,14 +16,14 @@ Use when logs include:
 Skipping escaped skill path outside its configured root: ... reason=symlink-escape
 ```
 
-Every skill root is a containment boundary. A symlink under `~/.agents/skills`, `<workspace>/.agents/skills`, `<workspace>/skills`, or `~/.aurotrone/skills` is skipped when its real target resolves outside that root, unless the target is explicitly trusted.
+Every skill root is a containment boundary. A symlink under `~/.agents/skills`, `<workspace>/.agents/skills`, `<workspace>/skills`, or `~/.max/skills` is skipped when its real target resolves outside that root, unless the target is explicitly trusted.
 
 Inspect the link:
 
 ```bash
 ls -l ~/.agents/skills/<name>
 realpath ~/.agents/skills/<name>
-aurotrone config get skills.load
+max config get skills.load
 ```
 
 If the target is intentional, configure both the direct skill root and the allowed symlink target:
@@ -56,9 +56,9 @@ Related:
 Use when logs/errors include: `HTTP 429: rate_limit_error: Extra usage is required for long context requests`.
 
 ```bash
-aurotrone logs --follow
-aurotrone models status
-aurotrone config get agents.defaults.models
+max logs --follow
+max models status
+max config get agents.defaults.models
 ```
 
 Look for:
@@ -92,12 +92,12 @@ Related:
 
 Use when an upstream LLM provider returns a generic `403` such as `Your request was blocked`.
 
-Do not assume this is always an Aurotrone configuration issue. The response can come from an upstream security layer such as a CDN, WAF, bot-management rule, or reverse proxy in front of an OpenAI-compatible endpoint.
+Do not assume this is always an Max configuration issue. The response can come from an upstream security layer such as a CDN, WAF, bot-management rule, or reverse proxy in front of an OpenAI-compatible endpoint.
 
 ```bash
-aurotrone status
-aurotrone gateway status
-aurotrone logs --follow
+max status
+max gateway status
+max logs --follow
 ```
 
 Look for:
@@ -107,7 +107,7 @@ Look for:
 - Provider-side security events for the same request time.
 - A tiny direct `curl` check succeeding while normal SDK-shaped requests fail.
 
-Fix the provider-side filtering first when evidence points to a WAF/CDN block. Prefer a narrowly scoped allow or skip rule for the API path Aurotrone uses, and avoid disabling protection for the whole site.
+Fix the provider-side filtering first when evidence points to a WAF/CDN block. Prefer a narrowly scoped allow or skip rule for the API path Max uses, and avoid disabling protection for the whole site.
 
 <Warning>
 A successful minimal `curl` does not guarantee that real SDK-style requests will pass through the same upstream security layer.
@@ -127,20 +127,20 @@ Use when:
 
 - `curl ... /v1/models` works.
 - Tiny direct `/v1/chat/completions` calls work.
-- Aurotrone model runs fail only on normal agent turns.
+- Max model runs fail only on normal agent turns.
 
 ```bash
 curl http://127.0.0.1:1234/v1/models
 curl http://127.0.0.1:1234/v1/chat/completions \
   -H 'content-type: application/json' \
   -d '{"model":"<id>","messages":[{"role":"user","content":"hi"}],"stream":false}'
-aurotrone infer model run --model <provider/model> --prompt "hi" --json
-aurotrone logs --follow
+max infer model run --model <provider/model> --prompt "hi" --json
+max logs --follow
 ```
 
 Look for:
 
-- Direct tiny calls succeed, but Aurotrone runs fail only on larger prompts.
+- Direct tiny calls succeed, but Max runs fail only on larger prompts.
 - `model_not_found` or 404 errors even though direct `/v1/chat/completions` works with the same bare model id.
 - Backend errors about `messages[].content` expecting a string.
 - Intermittent `incomplete turn detected ... stopReason=stop payloads=0` warnings with an OpenAI-compatible local backend.
@@ -151,17 +151,17 @@ Look for:
     - `model_not_found` with a local MLX/vLLM-style server: verify `baseUrl` includes `/v1`, `api` is `"openai-completions"` for `/v1/chat/completions` backends, and `models.providers.<provider>.models[].id` is the bare provider-local id. Select it with the provider prefix once, for example `mlx/mlx-community/Qwen3-30B-A3B-6bit`; keep the catalog entry as `mlx-community/Qwen3-30B-A3B-6bit`.
     - `messages[...].content: invalid type: sequence, expected a string`: backend rejects structured Chat Completions content parts. Fix: set `models.providers.<provider>.models[].compat.requiresStringContent: true`.
     - `validation.keys` or allowed message keys like `["role","content"]`: backend rejects OpenAI-style replay metadata on Chat Completions messages. Fix: set `models.providers.<provider>.models[].compat.strictMessageKeys: true`.
-    - `incomplete turn detected ... stopReason=stop payloads=0`: the backend completed the Chat Completions request but returned no user-visible assistant text for that turn. Aurotrone retries replay-safe empty OpenAI-compatible turns once; persistent failures usually mean the backend is emitting empty/non-text content or suppressing final-answer text.
-    - Direct tiny requests succeed, but Aurotrone agent runs fail with backend/model crashes (for example Gemma on some `llama-server` builds behind `llmman`): Aurotrone transport is likely already correct; the backend is failing on the larger agent-runtime prompt shape.
+    - `incomplete turn detected ... stopReason=stop payloads=0`: the backend completed the Chat Completions request but returned no user-visible assistant text for that turn. Max retries replay-safe empty OpenAI-compatible turns once; persistent failures usually mean the backend is emitting empty/non-text content or suppressing final-answer text.
+    - Direct tiny requests succeed, but Max agent runs fail with backend/model crashes (for example Gemma on some `llama-server` builds behind `llmman`): Max transport is likely already correct; the backend is failing on the larger agent-runtime prompt shape.
     - Failures shrink after disabling tools but do not disappear: tool schemas were part of the pressure, but the remaining issue is still upstream model/server capacity or a backend bug.
 
   </Accordion>
   <Accordion title="Fix options">
     1. Set `compat.requiresStringContent: true` for string-only Chat Completions backends.
     2. Set `compat.strictMessageKeys: true` for strict Chat Completions backends that only accept `role` and `content` on each message.
-    3. Set `compat.supportsTools: false` for models/backends that cannot handle Aurotrone's tool schema surface reliably.
+    3. Set `compat.supportsTools: false` for models/backends that cannot handle Max's tool schema surface reliably.
     4. Lower prompt pressure where possible: smaller workspace bootstrap, shorter session history, lighter local model, or a backend with stronger long-context support.
-    5. If tiny direct requests keep passing while Aurotrone agent turns still crash inside the backend, treat it as an upstream server/model limitation and file a repro there with the accepted payload shape.
+    5. If tiny direct requests keep passing while Max agent turns still crash inside the backend, treat it as an upstream server/model limitation and file a repro there with the accepted payload shape.
   </Accordion>
 </AccordionGroup>
 

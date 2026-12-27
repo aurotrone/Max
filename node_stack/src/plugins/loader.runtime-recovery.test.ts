@@ -9,11 +9,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
@@ -30,7 +30,7 @@ import {
   callFixtureGatewayMethod,
 } from "./loader-fixture-builders.test-support.js";
 import type { PluginLoadOptions } from "./loader-types.js";
-import { loadAurotronePlugins, acquirePluginRegistryForInspection } from "./loader.js";
+import { loadMaxPlugins, acquirePluginRegistryForInspection } from "./loader.js";
 import {
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
@@ -77,7 +77,7 @@ describe("runtime recovery", () => {
   });
 
   function load(options: PluginLoadOptions) {
-    const registry = loadAurotronePlugins({ activate: false, cache: false, ...options });
+    const registry = loadMaxPlugins({ activate: false, cache: false, ...options });
     registries.push(registry);
     return registry;
   }
@@ -102,7 +102,7 @@ describe("runtime recovery", () => {
       },
     };
     await withEnvAsync(
-      { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+      { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
       async () => {
         await using cache = createPluginCache();
         await withPluginCache(cache, async () => {
@@ -168,7 +168,7 @@ describe("runtime recovery", () => {
           }
         };`,
       });
-      const configWith = (marker = "original", fail = false): AurotroneConfig => ({
+      const configWith = (marker = "original", fail = false): MaxConfig => ({
         plugins: {
           allow: [id],
           slots: { memory: "none" },
@@ -178,9 +178,9 @@ describe("runtime recovery", () => {
       });
       const config = configWith();
       const context = { config, workspaceDir: root };
-      const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
+      const manifestPath = path.join(plugin.dir, "max.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-      writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+      writeFixtureJson(plugin.dir, "max.plugin.json", {
         ...manifest,
         contracts: { tools: ["recovery_inbound_probe"] },
       });
@@ -190,10 +190,10 @@ describe("runtime recovery", () => {
       try {
         await withEnvAsync(
           {
-            AUROTRONE_HOME: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_BUNDLED_PLUGINS_DIR: bundled ? bundledDir : undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: bundled ? undefined : "1",
+            MAX_HOME: root,
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_BUNDLED_PLUGINS_DIR: bundled ? bundledDir : undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: bundled ? undefined : "1",
           },
           async () => {
             const metadata = withPluginCache(publishedCache, () =>
@@ -595,7 +595,7 @@ describe("module recovery", () => {
     const writeEntry = (value: number) =>
       fs.writeFileSync(
         entry,
-        `import { emptyPluginConfigSchema } from "aurotrone/plugin-sdk/plugin-entry";
+        `import { emptyPluginConfigSchema } from "max/plugin-sdk/plugin-entry";
        export const value: number = ${value};
        export const schema = emptyPluginConfigSchema().jsonSchema;`,
       );
@@ -671,7 +671,7 @@ describe("module recovery", () => {
 
 describe("main-thread inspection authority", () => {
   const PLUGIN_ID = "main-inspection-authority";
-  const authority = Symbol.for("aurotrone.test.mainInspectionAuthority");
+  const authority = Symbol.for("max.test.mainInspectionAuthority");
 
   type AuthoritySlot = {
     evaluations: number;
@@ -686,7 +686,7 @@ describe("main-thread inspection authority", () => {
     vi.restoreAllMocks();
     Reflect.deleteProperty(globalThis, authority);
     try {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetPluginStateStoreForTests();
       resetPluginLoaderTestStateForTest();
     } finally {
@@ -719,9 +719,9 @@ describe("main-thread inspection authority", () => {
       name: `@vendor/${PLUGIN_ID}`,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.mjs"] },
+      max: { extensions: ["./index.mjs"] },
     });
-    writeFixtureJson(pluginDir, "aurotrone.plugin.json", {
+    writeFixtureJson(pluginDir, "max.plugin.json", {
       id: PLUGIN_ID,
       configSchema: EMPTY_PLUGIN_SCHEMA,
       providers: ["fixture-provider"],
@@ -729,7 +729,7 @@ describe("main-thread inspection authority", () => {
     for (const [name, source] of Object.entries(files)) {
       fs.writeFileSync(path.join(pluginDir, name), source);
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -746,7 +746,7 @@ describe("main-thread inspection authority", () => {
         slots: { memory: "none" },
       },
     };
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot(config);
       const previous = getProcessPluginCache();
       const inventories: ReturnType<typeof createPluginCache>[] = [];
@@ -806,7 +806,7 @@ describe("main-thread inspection authority", () => {
   it("reuses only published workspace code while preserving inspection authority and capture lifetime", async () => {
     await withInstalledEsmPlugin(
       {
-        "index.mjs": `const slot = (globalThis[Symbol.for("aurotrone.test.mainInspectionAuthority")] ??= {
+        "index.mjs": `const slot = (globalThis[Symbol.for("max.test.mainInspectionAuthority")] ??= {
   evaluations: 0, registrations: 0, effects: 0, gate: Promise.withResolvers(),
 });
 slot.evaluations++;

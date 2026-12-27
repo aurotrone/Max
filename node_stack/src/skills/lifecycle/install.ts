@@ -6,7 +6,7 @@ import {
   WorkspaceAccessUnavailableError,
   type AgentWorkspaceAccess,
 } from "../../agents/workspace-access.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveBrewExecutable } from "../../infra/brew.js";
 import { isDefaultAuroHubBaseUrl } from "../../infra/aurohub-client.js";
 import { AUROHUB_SKILLS_SH_TRUST_STATE } from "../../infra/aurohub-skills.js";
@@ -74,7 +74,7 @@ type SkillInstallRequest = {
   skillName: string;
   installId: string;
   timeoutMs?: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 export type { SkillInstallSkipReason } from "./install-types.js";
 
@@ -450,9 +450,9 @@ export async function installSkill(params: SkillInstallRequest): Promise<SkillIn
       "Remote skill dependency installation is unavailable",
     );
   }
-  const managed = skillSource === "aurotrone-managed";
-  const extra = skillSource === "aurotrone-extra";
-  const bundled = skillSource === "aurotrone-bundled";
+  const managed = skillSource === "max-managed";
+  const extra = skillSource === "max-extra";
+  const bundled = skillSource === "max-bundled";
   const auroHubLink =
     managed && (!access || resolveSkillFileHost(entry.skill) === "gateway")
       ? resolveAuroHubSkillStatusLinkSync({
@@ -469,7 +469,7 @@ export async function installSkill(params: SkillInstallRequest): Promise<SkillIn
       isDefaultAuroHubBaseUrl(auroHubLink.registry));
   const source: InstallPolicySource = {
     kind: bundled ? "bundled" : managed ? "managed" : extra ? "local-path" : "workspace",
-    authority: trusted ? "aurotrone" : "user",
+    authority: trusted ? "max" : "user",
     mutable: !trusted,
     network: false,
   };
@@ -547,7 +547,7 @@ export async function installSkillDependencies(
     if (process.platform === "freebsd") {
       return createInstallFailure({
         message:
-          "brew not installed — Homebrew is not supported on FreeBSD. Install the required binaries on the Gateway host using pkg or Ports, then run `aurotrone skills check` (use `--agent <id>` for a specific agent) to verify readiness.",
+          "brew not installed — Homebrew is not supported on FreeBSD. Install the required binaries on the Gateway host using pkg or Ports, then run `max skills check` (use `--agent <id>` for a specific agent) to verify readiness.",
       });
     }
     const formula = spec.formula ?? "this package";

@@ -18,12 +18,12 @@ const context = {
   entry,
   env: process.env,
   url: `ws://127.0.0.1:${process.env.PORT}`,
-  token: process.env.AUROTRONE_GATEWAY_TOKEN,
+  token: process.env.MAX_GATEWAY_TOKEN,
 };
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const stateDir = process.env.MAX_STATE_DIR;
 const fixturePath = path.join(proofDir, "fixture.json");
 const historyRestoresCold =
-  process.env.AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE === "legacy";
+  process.env.MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE === "legacy";
 
 async function patchPolicy(coldStorage) {
   const before = await gatewayCall(context, "config.get", {});
@@ -72,7 +72,7 @@ async function assertHistory(session) {
 if (phase === "seed") {
   const sessions = await seedColdStorageFixture({
     stateDir,
-    workspaceDir: process.env.AUROTRONE_TEST_WORKSPACE_DIR,
+    workspaceDir: process.env.MAX_TEST_WORKSPACE_DIR,
   });
   const config = {
     gateway: {
@@ -83,7 +83,7 @@ if (phase === "seed") {
     },
     agents: {
       defaults: {
-        workspace: process.env.AUROTRONE_TEST_WORKSPACE_DIR,
+        workspace: process.env.MAX_TEST_WORKSPACE_DIR,
         skipBootstrap: true,
       },
     },
@@ -98,7 +98,7 @@ if (phase === "seed") {
       },
     },
   };
-  await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  await fs.writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
   await runCli(context, ["doctor", "--fix", "--yes", "--force"]);
   for (const session of sessions) {
     session.rows = readTranscriptRows(stateDir, session.sessionId);
@@ -198,7 +198,7 @@ if (phase === "seed") {
       readColdArchives(recoveredState).every((row) => row.storage === "sqlite"),
       "backup must embed cold payloads",
     );
-    await fs.copyFile(process.env.AUROTRONE_CONFIG_PATH, path.join(recoveredState, "aurotrone.json"));
+    await fs.copyFile(process.env.MAX_CONFIG_PATH, path.join(recoveredState, "max.json"));
     await assertHistory(old);
     assert.deepEqual(
       readColdArchives(stateDir).map((row) => row.session_id),

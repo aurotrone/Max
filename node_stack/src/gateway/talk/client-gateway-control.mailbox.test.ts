@@ -114,7 +114,7 @@ function createOwner(
     owner.control.onToolCall?.({
       itemId: `item-${callId}`,
       callId,
-      name: "aurotrone_agent_consult",
+      name: "max_agent_consult",
       args: { question },
     });
   return {

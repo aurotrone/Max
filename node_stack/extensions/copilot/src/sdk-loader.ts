@@ -5,9 +5,9 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Sdk from "@microsoft/copilot-sdk";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { sha256File } from "aurotrone/plugin-sdk/file-access-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { sha256File } from "max/plugin-sdk/file-access-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import copilotPluginPackage from "../package.json" with { type: "json" };
 
 const COPILOT_SDK_SPEC = `@microsoft/copilot-sdk@${copilotPluginPackage.dependencies["@microsoft/copilot-sdk"]}`;
@@ -101,7 +101,7 @@ async function importInstalledSdk(selectedEntry: string): Promise<LoadedCopilotS
     try {
       if ((await fingerprintCopilotPackage(packageRoot)) !== fingerprint) {
         throw new Error(
-          "Copilot SDK changed while loading. Restart Aurotrone before verifying inference.",
+          "Copilot SDK changed while loading. Restart Max before verifying inference.",
         );
       }
     } catch (error) {
@@ -174,11 +174,11 @@ function createMissingSdkError(
   const lines = [
     "[copilot] @microsoft/copilot-sdk is not installed.",
     "",
-    "The external @aurotrone/copilot plugin depends on @microsoft/copilot-sdk",
+    "The external @max/copilot plugin depends on @microsoft/copilot-sdk",
     "including its platform-specific Copilot runtime package.",
     "Reinstall the plugin once with:",
     "",
-    "  aurotrone plugins install @aurotrone/copilot",
+    "  max plugins install @max/copilot",
     "",
     "For source checkouts or offline repair, install the SDK directly:",
     "",

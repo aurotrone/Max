@@ -61,8 +61,8 @@ export default {
         lightningAddress: "you@getalby.com",
       },
       notices: {
-        saveTimedOut: "Couldn’t confirm whether Aurotrone saved the profile.",
-        importTimedOut: "Couldn’t confirm whether Aurotrone imported the profile.",
+        saveTimedOut: "Couldn’t confirm whether Max saved the profile.",
+        importTimedOut: "Couldn’t confirm whether Max imported the profile.",
         updateFailed: "Couldn’t save the profile.",
         validationFailed: "Couldn’t save the profile. Check the profile fields.",
         rateLimited: "Too many profile updates. Wait a minute before you try again.",

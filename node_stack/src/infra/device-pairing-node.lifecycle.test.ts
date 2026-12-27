@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { approveDevicePairing } from "./device-pairing-approval.js";
 import {
   approveNodePairing,
@@ -20,11 +20,11 @@ import {
   updatePairedDeviceMetadata,
 } from "./device-pairing.js";
 
-const state = usePairingState("aurotrone-node-pairing-lifecycle-");
+const state = usePairingState("max-node-pairing-lifecycle-");
 let baseDir: string;
 beforeEach(() => {
   baseDir = state.baseDir;
-  vi.stubEnv("AUROTRONE_STATE_DIR", baseDir);
+  vi.stubEnv("MAX_STATE_DIR", baseDir);
 });
 afterEach(() => vi.restoreAllMocks());
 afterEach(() => vi.unstubAllEnvs());
@@ -47,8 +47,8 @@ function approve(requestId: string, callerScopes = ["operator.pairing", "operato
 }
 
 function reopen() {
-  const database = openAurotroneStateDatabase({ env: state.env });
-  return closeAurotroneStateDatabaseByPathAsync(database.path);
+  const database = openMaxStateDatabase({ env: state.env });
+  return closeMaxStateDatabaseByPathAsync(database.path);
 }
 
 test.each(["initial", "reapproval"])(
@@ -61,7 +61,7 @@ test.each(["initial", "reapproval"])(
     }
     const age = agingClock();
     const { request } = await requestSurface({ platform: "android" });
-    const database = openAurotroneStateDatabase({ env: state.env });
+    const database = openMaxStateDatabase({ env: state.env });
     age();
     const expectedPending = { requestId: request.requestId, caps: ["voiceWake"] };
 
@@ -73,7 +73,7 @@ test.each(["initial", "reapproval"])(
       .toMatchObject(expectedPending);
     expect.soft((await listNodePairing(baseDir)).pending).toEqual([request]);
     await updatePairedDeviceMetadata("node-1", { displayName: "Still connected" }, baseDir);
-    expect(await closeAurotroneStateDatabaseByPathAsync(database.path)).toBe(true);
+    expect(await closeMaxStateDatabaseByPathAsync(database.path)).toBe(true);
     expect
       .soft((await getPairedDevice("node-1", baseDir))?.pendingNodeSurface)
       .toMatchObject(expectedPending);

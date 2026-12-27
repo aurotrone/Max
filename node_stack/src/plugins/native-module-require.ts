@@ -84,7 +84,7 @@ export type BunPluginRuntime = {
 };
 
 const bunRuntimeOnResolveProbe = resolveGlobalSingleton(
-  Symbol.for("aurotrone.bunRuntimeOnResolveProbe"),
+  Symbol.for("max.bunRuntimeOnResolveProbe"),
   () => ({ tested: false, supported: false }),
 );
 
@@ -97,7 +97,7 @@ export function supportsBunRuntimeOnResolveTargets(): boolean {
   if (!bun?.resolveSync) {
     return false;
   }
-  const specifier = "aurotrone-bun-runtime-onresolve-probe";
+  const specifier = "max-bun-runtime-onresolve-probe";
   const target = fileURLToPath(import.meta.url);
   let seen = false;
   try {
@@ -105,7 +105,7 @@ export function supportsBunRuntimeOnResolveTargets(): boolean {
       name: specifier,
       setup(builder) {
         builder.onResolve(
-          { filter: /^aurotrone-bun-runtime-onresolve-probe$/u, namespace: "file" },
+          { filter: /^max-bun-runtime-onresolve-probe$/u, namespace: "file" },
           () => {
             seen = true;
             return { path: target, namespace: "file" };
@@ -122,7 +122,7 @@ export function supportsBunRuntimeOnResolveTargets(): boolean {
 }
 
 const capturedModuleResolvers = resolveGlobalSingleton(
-  Symbol.for("aurotrone.capturedModuleResolvers"),
+  Symbol.for("max.capturedModuleResolvers"),
   () => ({
     installed: false,
     loaderInstalled: false,
@@ -154,7 +154,7 @@ function resolveCapturedPluginModule<T>(
 function installCapturedPluginModuleResolver(bun: BunPluginRuntime | undefined): void {
   if (bun) {
     bun.plugin({
-      name: "aurotrone-plugin-source-capture",
+      name: "max-plugin-source-capture",
       setup(builder) {
         const filter = new RegExp(`^(?!${escapeRegExp(bun.main)}(?![\\s\\S]))`);
         builder.onResolve({ filter, namespace: "file" }, ({ path: request, importer, kind }) => {
@@ -182,7 +182,7 @@ function installCapturedPluginModuleResolver(bun: BunPluginRuntime | undefined):
 
 function installCapturedPluginModuleLoader(bun: BunPluginRuntime): void {
   bun.plugin({
-    name: "aurotrone-plugin-source-jsx",
+    name: "max-plugin-source-jsx",
     setup(builder) {
       builder.onLoad(
         {

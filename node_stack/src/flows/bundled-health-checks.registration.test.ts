@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { registerBundledHealthChecks } from "./bundled-health-checks.js";
 import {
   clearHealthChecksForTest,
@@ -11,7 +11,7 @@ import {
 afterEach(clearHealthChecksForTest);
 
 it("keeps one real OpenAI retirement check across repeated bundled registration", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     clearHealthChecksForTest();
     registerBundledHealthChecks({ cfg: {} });
     const id = "openai/daybreak-alias-retirement";

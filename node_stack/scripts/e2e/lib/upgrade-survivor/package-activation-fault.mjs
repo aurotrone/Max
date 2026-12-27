@@ -52,7 +52,7 @@ function installPackageActivationFault({ journal, evidence, cut, terminate }) {
   };
 }
 
-const specPath = process.env.AUROTRONE_SURVIVOR_PACKAGE_FAULT;
+const specPath = process.env.MAX_SURVIVOR_PACKAGE_FAULT;
 if (specPath) {
   const spec = JSON.parse(fs.readFileSync(specPath, "utf8"));
   if (

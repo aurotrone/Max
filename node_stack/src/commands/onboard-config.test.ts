@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   applyLocalSetupWorkspaceConfig,
   applySkipBootstrapConfig,
@@ -14,11 +14,11 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const current = "/tmp/current-workspace";
 const requested = "/tmp/requested-workspace";
-const workspaceConfig: AurotroneConfig = { agents: { defaults: { workspace: current } } };
+const workspaceConfig: MaxConfig = { agents: { defaults: { workspace: current } } };
 afterEach(() => vi.restoreAllMocks());
 
 it("sets skipBootstrap without mutating the existing agent defaults or other config", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: { workspace: "/tmp/workspace" },
       entries: { ops: { name: "Operations" } },
@@ -35,14 +35,14 @@ it("sets skipBootstrap without mutating the existing agent defaults or other con
 });
 
 it("defaults to full tools and preserves independent policies on rerun", () => {
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     tools: {
-      allow: ["group:aurotrone"],
+      allow: ["group:max"],
       deny: ["exec"],
       byProvider: { anthropic: { profile: "messaging", deny: ["browser"] } },
       exec: { security: "deny", ask: "always" },
       fs: { workspaceOnly: true },
-      sandbox: { tools: { deny: ["aurotrone"] } },
+      sandbox: { tools: { deny: ["max"] } },
     },
     agents: {
       defaults: { sandbox: { mode: "all" } },
@@ -74,7 +74,7 @@ it.each([
     { tools: { profile: "messaging", alsoAllow: ["exec"] } },
     'Tool profile: messaging (tools.profile). This profile allows chat, messages and sessions, but not files, commands or the web. These settings also change which tools the agent gets: tools.alsoAllow. To widen it, set tools.profile to "full".',
   ],
-] satisfies Array<[string, AurotroneConfig, string]>)(
+] satisfies Array<[string, MaxConfig, string]>)(
   "names the tool profile setup leaves when %s",
   (_case, base, line) => {
     const config = applyLocalSetupWorkspaceConfig(base, "/tmp/workspace");
@@ -83,7 +83,7 @@ it.each([
 );
 
 it.each([false, true])("moves a roster workspace only with confirmation (%s)", (confirmed) => {
-  const baseConfig: AurotroneConfig = {
+  const baseConfig: MaxConfig = {
     agents: {
       ...workspaceConfig.agents,
       entries: { main: {}, ops: {} },
@@ -102,9 +102,9 @@ it.each([false, true])("moves a roster workspace only with confirmation (%s)", (
 });
 
 it("keeps fresh-install workspace writes when only inference state exists on disk", async () => {
-  const stateDir = tempDirs.make("aurotrone-onboard-state-");
+  const stateDir = tempDirs.make("max-onboard-state-");
   await fs.mkdir(path.join(stateDir, "agents", "main", "sessions"), { recursive: true });
-  const env = { HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
+  const env = { HOME: stateDir, MAX_STATE_DIR: stateDir };
 
   const result = applyLocalSetupWorkspaceConfig({}, requested, { env });
 
@@ -118,7 +118,7 @@ it("fails closed when existing agent state cannot be inspected", () => {
     throw Object.assign(new Error("permission denied"), { code: "EACCES" });
   });
   const result = applyLocalSetupWorkspaceConfig(workspaceConfig, requested, {
-    env: { HOME: "/tmp/unreadable-home", AUROTRONE_STATE_DIR: "/tmp/unreadable-state" },
+    env: { HOME: "/tmp/unreadable-home", MAX_STATE_DIR: "/tmp/unreadable-state" },
   });
   expect(result.agents?.defaults?.workspace).toBe(current);
 });

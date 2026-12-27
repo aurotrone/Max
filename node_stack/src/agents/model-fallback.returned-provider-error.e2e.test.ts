@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import type {
   EmbeddedRunAttemptParams,
@@ -26,7 +26,7 @@ const runEmbeddedAttemptMock =
 const fallbackMocks = createFallbackE2eMocks((params) => runEmbeddedAttemptMock(params));
 // mock-isolation: keep model config writes out of the isolated fallback workspace.
 vi.mock("./models-config.js", () => ({
-  ensureAurotroneModelsJson: vi.fn(async () => ({ wrote: false })),
+  ensureMaxModelsJson: vi.fn(async () => ({ wrote: false })),
 }));
 
 let runEmbeddedEntryFallback: Awaited<ReturnType<typeof createEmbeddedFallbackEntryRunner>>;
@@ -53,7 +53,7 @@ async function runCommand(
     fallbacksOverride?: string[];
     runId?: string;
     sessionId?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
   } = {},
 ) {
   const steps: ModelFallbackStepFields[] = [];
@@ -182,7 +182,7 @@ it("keeps the failed candidate's reply when no fallback model is configured", as
 function safetyRefusal(category: string) {
   return (params: EmbeddedAttemptParams) =>
     makeEmbeddedRunnerAttempt({
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       lastAssistant: buildEmbeddedRunnerAssistant({
         provider: params.provider,
         model: params.modelId,
@@ -199,7 +199,7 @@ function safetyRefusal(category: string) {
     });
 }
 
-function refusalRecoveryOff(): AurotroneConfig {
+function refusalRecoveryOff(): MaxConfig {
   const cfg = makeModelFallbackConfig();
   return {
     ...cfg,
@@ -294,7 +294,7 @@ it("does not keep a fallback that a hook blocked", async () => {
       return safetyRefusal("bio")(attempt);
     }
     return makeEmbeddedRunnerAttempt({
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       terminal: {
         kind: "failed",
         source: "hook:before_agent_run",

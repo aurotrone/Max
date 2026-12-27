@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   loadCronJobsStoreWithConfigJobs,
   loadCronStore,
@@ -27,18 +27,18 @@ const makeStorePath = createStorePathFixture();
 const requireRecord = createRequireRecord("record", "expected-label");
 
 describe("resolveCronStorePath", () => {
-  const envSnapshot = captureEnv(["AUROTRONE_HOME", "HOME"]);
+  const envSnapshot = captureEnv(["MAX_HOME", "HOME"]);
 
   afterEach(() => {
     envSnapshot.restore();
   });
 
-  it("uses AUROTRONE_HOME for tilde expansion", () => {
-    setTestEnvValue("AUROTRONE_HOME", "/srv/aurotrone-home");
+  it("uses MAX_HOME for tilde expansion", () => {
+    setTestEnvValue("MAX_HOME", "/srv/max-home");
     setTestEnvValue("HOME", "/home/other");
 
     const result = resolveCronStorePath("~/cron/jobs.json");
-    expect(result).toBe(path.resolve("/srv/aurotrone-home", "cron", "jobs.json"));
+    expect(result).toBe(path.resolve("/srv/max-home", "cron", "jobs.json"));
   });
 });
 
@@ -154,7 +154,7 @@ describe("cron store", () => {
     await saveCronJobsStore(storePath, store, { transactionHooks: { afterCommit } });
     expect(afterCommit).toHaveBeenCalledOnce();
 
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     database.exec(
       "CREATE TEMP TRIGGER reject_cron_post_commit BEFORE UPDATE ON cron_jobs BEGIN SELECT RAISE(ABORT, 'cron update rejected'); END",
     );
@@ -174,7 +174,7 @@ describe("cron store", () => {
     const surviving = makeStore("surviving-second", true).jobs[0];
     surviving.state = { nextRunAtMs: 987_654 };
     await saveCronStore(storePath, { version: 1, jobs: [malformed, surviving] });
-    openAurotroneStateDatabase()
+    openMaxStateDatabase()
       .db.prepare(
         "UPDATE cron_jobs SET job_json = json_set(job_json, '$.schedule.kind', ?) WHERE store_key = ? AND job_id = ?",
       )
@@ -196,11 +196,11 @@ describe("cron store", () => {
   });
 
   it("rejects alias-only job identities without replacing existing rows", async () => {
-    await withAurotroneTestState({ label: "cron-canonical-identity" }, async (state) => {
+    await withMaxTestState({ label: "cron-canonical-identity" }, async (state) => {
       const storePath = state.statePath("cron", "jobs.json");
       const store = makeStore("retained", true);
       await saveCronStore(storePath, store);
-      const database = openAurotroneStateDatabase().db;
+      const database = openMaxStateDatabase().db;
       const rows = () =>
         database
           .prepare("SELECT * FROM cron_jobs WHERE store_key = ? ORDER BY job_id")
@@ -228,7 +228,7 @@ describe("cron store", () => {
     expectDefined(first.jobs[0], "prior job").description = "x".repeat(128 * 1024);
     await saveCronStore(store.storePath, first);
     const counter = trackSqliteStatementExecutions(
-      requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
+      requireNativeSqliteDatabase(openMaxStateDatabase().db),
       ["priorRows"],
       (sql) => (/^select\b/i.test(sql) && sql.includes('"cron_jobs"') ? "priorRows" : null),
     );
@@ -255,7 +255,7 @@ describe("cron store", () => {
     const first = expectDefined(makeStore("legacy", true).jobs[0], "legacy fixture");
     const second = expectDefined(makeStore("healthy", true).jobs[0], "healthy fixture");
     await saveCronStore(storePath, { version: 1, jobs: [first, second] });
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
     db.prepare(
       "UPDATE cron_jobs SET job_json = json_set(job_json, '$.delivery', json(?)), sort_order = 10 WHERE store_key = ? AND job_id = 'legacy'",
     ).run(JSON.stringify({ mode: "unsupported", to: "authored-target" }), cronStoreKey(storePath));
@@ -375,7 +375,7 @@ describe("cron store", () => {
 
     await saveCronStore(store.storePath, payload);
 
-    const queuedRow = openAurotroneStateDatabase()
+    const queuedRow = openMaxStateDatabase()
       .db.prepare("SELECT state_json FROM cron_jobs WHERE job_id = ?")
       .get(job.id) as { state_json: string };
     const queuedState = JSON.parse(queuedRow.state_json) as Record<string, unknown>;
@@ -582,7 +582,7 @@ describe("cron store", () => {
 
     await saveCronStore(storePath, { version: 1, jobs: [job] });
 
-    const row = openAurotroneStateDatabase()
+    const row = openMaxStateDatabase()
       .db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?")
       .get(job.id) as { job_json: string };
     expect(JSON.parse(row.job_json).delivery.failureDestination).toEqual({

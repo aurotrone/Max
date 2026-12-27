@@ -1,20 +1,20 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/number-runtime";
+import { LiveModelCatalogHttpError } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-model-shared";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const log = createSubsystemLogger("bedrock-mantle-discovery");
 

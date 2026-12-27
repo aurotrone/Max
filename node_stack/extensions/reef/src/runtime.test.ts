@@ -1,6 +1,6 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 
 const reefRuntimeSlot = createPluginRuntimeStore<PluginRuntime>({

@@ -5,7 +5,7 @@ import { executeWithCachedStatement } from "./kysely-sync-cache-state.js";
 import { sqliteErrorCode, sqliteExtendedResultCode } from "./sqlite-error-diagnostics.js";
 
 const snapshots = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqlitePinnedReadSnapshots"),
+  Symbol.for("max.sqlitePinnedReadSnapshots"),
   () => new WeakMap<DatabaseSync, object>(),
 );
 

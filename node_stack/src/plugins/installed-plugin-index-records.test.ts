@@ -8,11 +8,11 @@ import {
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
+import * as stateDbReadOnly from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { expectObjectFields } from "../test-utils/mock-call-assertions.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -40,7 +40,7 @@ import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
 const tempDirs = createTempDirTracker();
-const makeStateDir = () => tempDirs.make("aurotrone-plugin-index-records-");
+const makeStateDir = () => tempDirs.make("max-plugin-index-records-");
 const seedRecords = (
   stateDir: string,
   records: Record<string, PluginInstallRecord>,
@@ -50,7 +50,7 @@ const managedPlugin = (
   stateDir: string,
   pluginId: string,
   version: string,
-  packageName = `@aurotrone/${pluginId}`,
+  packageName = `@max/${pluginId}`,
 ) => writeManagedNpmPlugin({ stateDir, packageName, pluginId, version });
 
 function createPluginCandidate(stateDir: string, pluginId: string): PluginCandidate {
@@ -59,7 +59,7 @@ function createPluginCandidate(stateDir: string, pluginId: string): PluginCandid
   const source = path.join(rootDir, "index.ts");
   fs.writeFileSync(source, "export function register() {}\n", "utf8");
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({ id: pluginId, configSchema: { type: "object" } }),
     "utf8",
   );
@@ -70,7 +70,7 @@ function createPluginCandidate(stateDir: string, pluginId: string): PluginCandid
 }
 
 function managedGeneration(stateDir: string, version = "2026.7.1") {
-  const packageName = "@aurotrone/discord";
+  const packageName = "@max/discord";
   const npmDir = path.join(stateDir, "npm");
   const packageDir = (generationKey: string) =>
     path.join(
@@ -104,8 +104,8 @@ function npmRecord(packageName: string, version: string, installPath: string): P
   };
 }
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.doUnmock("./installed-plugin-index-store.js");
   clearLoadInstalledPluginIndexInstallRecordsCache();
   tempDirs.cleanup();
@@ -122,7 +122,7 @@ describe("plugin index install records store", () => {
       errcode: 6,
       errstr: "database table is locked",
     });
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingMaxStateDatabaseReadOnly");
     const scanSpy = vi.spyOn(fs, "readdirSync");
     for (const read of [
       inspectPersistedInstalledPluginIndexInstallRecordsSync,
@@ -164,11 +164,11 @@ describe("plugin index install records store", () => {
     const records = {
       twitch: {
         source: "npm" as const,
-        spec: "@aurotrone/plugin-twitch@1.0.0",
-        installPath: "plugins/npm/@aurotrone/plugin-twitch",
+        spec: "@max/plugin-twitch@1.0.0",
+        installPath: "plugins/npm/@max/plugin-twitch",
       },
     };
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     expect(loadInstalledPluginIndexInstallRecordsSync({ env }).twitch).toBeUndefined();
     await withPluginLifecycleLease({ env }, (lease) =>
       writePersistedInstalledPluginIndexInstallRecordsWithLease(records, {
@@ -181,7 +181,7 @@ describe("plugin index install records store", () => {
     expect(loadInstalledPluginIndexInstallRecordsSync({ env }).twitch).toEqual(records.twitch);
 
     expect(resolveInstalledPluginIndexStorePath({ stateDir })).toBe(
-      path.join(stateDir, "state", "aurotrone.sqlite"),
+      path.join(stateDir, "state", "max.sqlite"),
     );
     expect(await readPersistedInstalledPluginIndex({ stateDir })).toMatchObject({
       version: 1,
@@ -198,11 +198,11 @@ describe("plugin index install records store", () => {
 
   it("keeps persisted install record metadata over recovered npm records", async () => {
     const stateDir = makeStateDir();
-    const customInstallPath = path.join(stateDir, "custom", "node_modules", "@aurotrone", "discord");
+    const customInstallPath = path.join(stateDir, "custom", "node_modules", "@max", "discord");
     managedPlugin(stateDir, "discord", "2026.5.2");
     const record: PluginInstallRecord = {
       source: "npm",
-      spec: "@aurotrone/discord@beta",
+      spec: "@max/discord@beta",
       installPath: customInstallPath,
       integrity: "sha512-persisted",
     };
@@ -242,14 +242,14 @@ describe("plugin index install records store", () => {
     await seedRecords(stateDir, {
       discord: {
         source: "npm",
-        spec: "@aurotrone/discord@latest",
+        spec: "@max/discord@latest",
         installPath: stalePackageDir.replace(stateDir, stateDir.toUpperCase()),
         resolvedName: packageName,
         resolvedVersion: "2026.6.4",
       },
     });
 
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const loaded = await withMockedWindowsPlatform(() =>
       loadInstalledPluginIndexInstallRecords({ stateDir }),
     );
@@ -266,7 +266,7 @@ describe("plugin index install records store", () => {
       stateDir,
       {
         codex: {
-          ...npmRecord("@aurotrone/codex", "2026.5.16-beta.1", codexDir),
+          ...npmRecord("@max/codex", "2026.5.16-beta.1", codexDir),
           integrity: "sha512-stale",
           shasum: "stale",
           installedAt: "2026-05-16T01:42:54.609Z",
@@ -277,7 +277,7 @@ describe("plugin index install records store", () => {
     );
 
     expectObjectFields((await loadInstalledPluginIndexInstallRecords({ stateDir })).codex, {
-      ...npmRecord("@aurotrone/codex", "2026.5.18-beta.1", codexDir),
+      ...npmRecord("@max/codex", "2026.5.18-beta.1", codexDir),
       integrity: undefined,
       shasum: undefined,
       installedAt: undefined,

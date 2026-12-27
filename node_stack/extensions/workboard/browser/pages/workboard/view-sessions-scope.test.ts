@@ -1,9 +1,9 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createDefaultWorkboardSessionsBoardSpec,
   type WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import { expect, it, vi } from "vitest";
 import { requireButton, type SelectPicker } from "./view.test-support.ts";
 import { mountSessionsBoardPage, openBoardEditor } from "./workboard-page.test-support.ts";
@@ -142,7 +142,7 @@ it("creates a board with the filters chosen under Advanced", async () => {
   summary.click();
   enter(form, ".workboard-board-draft__name input", "Retry work");
   choose(form, "Group", "Design");
-  choose(form, "Project", "Aurotrone");
+  choose(form, "Project", "Max");
   enter(form, title, "  retry ");
   mode(form, "Only selected sessions").click();
   await settle();
@@ -155,7 +155,7 @@ it("creates a board with the filters chosen under Advanced", async () => {
     name: "Retry work",
     scope: {
       group: "Design",
-      projectId: "aurotrone",
+      projectId: "max",
       titleContains: "retry",
       includeSessionKeys: [retry],
     },
@@ -229,7 +229,7 @@ it("recovers both choice lists on reconnect without losing the open draft", asyn
   await settle();
   const reopened = boardForm(page.container);
   expect(mode(reopened, "Only selected sessions").checked).toBe(true);
-  choose(reopened, "Project", "Aurotrone");
+  choose(reopened, "Project", "Max");
   choose(reopened, "Group", "Design");
 });
 
@@ -248,8 +248,8 @@ it("discards unsaved filters on cancel", async () => {
 it.each([
   { scope: { includeSessionKeys: [] }, heading: "No sessions selected", action: "Select sessions" },
   {
-    scope: { group: "Design", projectId: "aurotrone" },
-    heading: "Design · Aurotrone",
+    scope: { group: "Design", projectId: "max" },
+    heading: "Design · Max",
     action: "Edit filters",
   },
 ])(

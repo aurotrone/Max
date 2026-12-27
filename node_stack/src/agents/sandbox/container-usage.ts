@@ -1,9 +1,9 @@
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { listExecSessionsForCancellation } from "../bash-process-registry.js";
 import type { SandboxRegistryEntry } from "./registry.types.js";
 
 const uses = new Map<string, number>();
-const usageKey = (scopeKey: string) => JSON.stringify([resolveAurotroneStateSqlitePath(), scopeKey]);
+const usageKey = (scopeKey: string) => JSON.stringify([resolveMaxStateSqlitePath(), scopeKey]);
 
 export function retainSandboxContainerUsage(scopeKey: string): () => void {
   const key = usageKey(scopeKey);

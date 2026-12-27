@@ -15,8 +15,8 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { UPDATE_RUN_ID_PATTERN } from "../infra/update-displaced-database-receipt.js";
 import { getUpdateRun } from "../infra/update-run-reader.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { VERSION } from "../version.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 
@@ -64,7 +64,7 @@ export function recordDoctorMigrationBackups(
       };
     },
   );
-  const candidateRunId = env.AUROTRONE_UPDATE_RUN_ID?.trim();
+  const candidateRunId = env.MAX_UPDATE_RUN_ID?.trim();
   let updateRunId: string | undefined;
   if (candidateRunId && UPDATE_RUN_ID_PATTERN.test(candidateRunId)) {
     try {
@@ -75,7 +75,7 @@ export function recordDoctorMigrationBackups(
       updateRunId = undefined;
     }
   }
-  getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
+  getMaxDatabaseMaintenanceScope()?.assertAdmission();
   writeSessionSqliteMigrationManifest({
     manifestPath,
     manifest: {
@@ -95,7 +95,7 @@ function* listCompletableDoctorMigrationBackups(
   versionPhaseOnly: boolean,
 ) {
   const verified = new Set(
-    [...verifiedDatabasePaths, resolveAurotroneStateSqlitePath(env)].map(canonicalMigrationFilePath),
+    [...verifiedDatabasePaths, resolveMaxStateSqlitePath(env)].map(canonicalMigrationFilePath),
   );
   for (const manifestPath of listSessionSqliteMigrationManifestPaths(env)) {
     const manifest = readSessionSqliteMigrationManifest(manifestPath);
@@ -132,7 +132,7 @@ export function checkDoctorMigrationBackupsPending(
   env: NodeJS.ProcessEnv,
   databasePaths: readonly string[],
 ): DoctorMaintenancePending {
-  if (!getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+  if (!getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
     return "none";
   }
   return listCompletableDoctorMigrationBackups(env, databasePaths, false).next().done
@@ -145,7 +145,7 @@ export function completeDoctorMigrationBackups(
   verifiedDatabasePaths: readonly string[],
   versionPhaseOnly = false,
 ): void {
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     return;
   }

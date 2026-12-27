@@ -1,7 +1,7 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it as baseIt, vi } from "vitest";
 import { fetchWithSsrFGuard } from "../../infra/net/fetch-guard.js";
 import {
@@ -15,10 +15,10 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createOAuthRefreshError } from "../../shared/oauth-refresh-outcome.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import * as workerStore from "../../state/aurotrone-state-worker-store.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import * as workerStore from "../../state/max-state-worker-store.js";
 import { withPersonalCredentialPublication } from "../../state/user-model-account-authority.js";
 import {
   clearUserProfileAuthLinkAsync,
@@ -38,7 +38,7 @@ import { mergeCanonicalUserProfiles } from "../../state/user-profile-writes.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   withCanonicalAuthProfileCredentialObserver,
   type CanonicalAuthProfileCredentialObservation,
@@ -179,7 +179,7 @@ const it = baseIt.extend<
 >({
   state: async ({ task: _task }, use) => {
     try {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => use(fixture()));
+      await withMaxTestState({ scenario: "minimal" }, async () => use(fixture()));
     } finally {
       vi.restoreAllMocks();
     }
@@ -327,7 +327,7 @@ it.for(["commit", "rollback"] as const)(
 );
 
 it("waits for all overlapping admissions", async ({ credential, readCurrent }) => {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const createAdmission = withPersonalCredentialPublication(
     createSqliteWorkerWriteAdmission(() => {}, [context.admission.databasePath]),
     context,
@@ -646,7 +646,7 @@ it.for(["disconnect", "reassignment", "same-account-reassignment"] as const)(
   "rejects retired personal authority after transient %s",
   async (change, { owner, profileId, credential, replacement }) => {
     const current = captureUserProfileModelAccountLinksAuthority(
-      captureAurotroneStateWorkerContext().admission,
+      captureMaxStateWorkerContext().admission,
       owner.id,
     );
     await transientRefresh(profileId, credential, () => {
@@ -759,10 +759,10 @@ it.for(["capture fails", "capture revoked"])(
 );
 
 it("leaves the writer free while the host decides auth authorization enrollment", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const profileId = "synthetic:enrollment";
-    const context = captureAurotroneStateWorkerContext();
-    const expected = runAurotroneStateWriteTransaction(({ db }) => {
+    const context = captureMaxStateWorkerContext();
+    const expected = runMaxStateWriteTransaction(({ db }) => {
       writeAuthProfileJsonCell(db, "store", "shared-state", {
         version: 1,
         profiles: {
@@ -771,13 +771,13 @@ it("leaves the writer free while the host decides auth authorization enrollment"
       });
       return inspectAuthProfileJsonCell(db, "store", "shared-state");
     }, {});
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     using contention = probe.writerLock(databasePath);
     probe.admission(operationAdmission, (request, grant, admit) => {
       contention.observe(request.stage);
       admit(request, grant);
     });
-    const enrolled = await workerStore.runAurotroneStateWorkerOperation(
+    const enrolled = await workerStore.runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({ type: "authProfiles.enrollAuthorization", input: { profileId, expected } }),
@@ -791,7 +791,7 @@ it("leaves the writer free while the host decides auth authorization enrollment"
       authorizationLifetimes: { [profileId]: expect.any(String) },
     });
     expect(
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         ({ db }) => inspectAuthProfileJsonCell(db, "store", "shared-state"),
         {},
       ),

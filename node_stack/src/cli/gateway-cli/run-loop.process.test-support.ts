@@ -37,8 +37,8 @@ export function createProcessFixture() {
           env: {
             PATH: process.env.PATH,
             HOME: home,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_CONFIG_PATH: path.join(root, "max.json"),
             NODE_DISABLE_COMPILE_CACHE: "1",
             ...env,
           },

@@ -1,7 +1,7 @@
 import type { GatewayPluginContract } from "../internal/plugin-contract.js";
 
 export const DISCORD_GATEWAY_TRANSPORT_ACTIVITY_EVENT =
-  "aurotrone:discord-gateway-transport-activity";
+  "max:discord-gateway-transport-activity";
 
 export type MutableDiscordGateway = GatewayPluginContract & {
   state?: {

@@ -1,14 +1,14 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
   type ErrorShape,
   missingScopeErrorShape,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
 import { assertPreparedSkillLibrarySelection } from "../../skills/library/selection.js";
 import { matchAgentSessionResetCommand } from "../agent-command-policy.js";
@@ -49,7 +49,7 @@ type AgentResetPhaseResult = {
 export async function runAgentResetPhase(params: {
   assertAdmissionCurrent?: () => void;
   request: AgentRunRequest;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requestedSessionKey?: string;
   resolvedSessionId?: string;
   effectiveTranscriptInputText: string;

@@ -8,7 +8,7 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { buildPluginApi } from "./api-builder.js";
 import { instrumentPluginInstanceApi } from "./api-facades.js";
 import { PluginInstance } from "./plugin-instance.js";
-import type { AurotronePluginCliRegistrar } from "./plugin-registration.types.js";
+import type { MaxPluginCliRegistrar } from "./plugin-registration.types.js";
 
 const runtime = createPluginRuntimeStore<{ id: string }>({
   pluginId: "cli-binding-test",
@@ -18,7 +18,7 @@ const instances: PluginInstance[] = [];
 function fixture(id = "alpha") {
   const instance = new PluginInstance(id);
   instances.push(instance);
-  const registrations: AurotronePluginCliRegistrar[] = [];
+  const registrations: MaxPluginCliRegistrar[] = [];
   const api = instrumentPluginInstanceApi(
     buildPluginApi({
       id,
@@ -36,13 +36,13 @@ function fixture(id = "alpha") {
   instance.run(() => runtime.setRuntime({ id }));
   return {
     instance,
-    async register(program: Command, registrar: AurotronePluginCliRegistrar) {
+    async register(program: Command, registrar: MaxPluginCliRegistrar) {
       api.registerCli(registrar, { commands: [id] });
       await registrations.at(-1)!({ program, parentPath: [], config: {}, logger: api.logger });
     },
   };
 }
-async function register(registrar: AurotronePluginCliRegistrar, host = new Command()) {
+async function register(registrar: MaxPluginCliRegistrar, host = new Command()) {
   const owner = fixture();
   await owner.register(host, registrar);
   return { host, instance: owner.instance };
@@ -235,7 +235,7 @@ describe("managed CLI callbacks", () => {
       const finish = createDeferredCore();
       const first = new Command();
       const second = new Command();
-      const registrar: AurotronePluginCliRegistrar = ({ program }) => {
+      const registrar: MaxPluginCliRegistrar = ({ program }) => {
         const command = prepared ? new Command("run") : program.command("run");
         command.action(async () => {
           started.resolve();

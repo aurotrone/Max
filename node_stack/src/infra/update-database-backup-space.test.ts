@@ -25,8 +25,8 @@ async function fixture({
 }) {
   const root = await fs.realpath(dirs.make("update-backup-space-"));
   const stateDir = path.join(root, "state");
-  const shared = path.join(stateDir, "state/aurotrone.sqlite");
-  const agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+  const shared = path.join(stateDir, "state/max.sqlite");
+  const agent = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
   const backupRoot = path.join(root, "backup");
   const stagingRoot = path.join(root, "scratch");
   const directory = `${backupRoot}.databases`;
@@ -107,7 +107,7 @@ sparse("refuses only when the migration itself has no room, saying how much to f
   expect(step.exitCode).toBe(1);
   expect(shortfall).toBe(true);
   expect(step.stderrTail?.split("\n")[0]).toBe(
-    `Update refused: A database migration may need up to 20 GiB (${20 * GiB + 64 * MiB} bytes) of free space near ${path.dirname(f.shared)} for its write-ahead log, but only 10 GiB (${10 * GiB} bytes) is available. Free at least 10 GiB (${10 * GiB + 64 * MiB} bytes) on that volume, then run aurotrone update again; nothing has changed.`,
+    `Update refused: A database migration may need up to 20 GiB (${20 * GiB + 64 * MiB} bytes) of free space near ${path.dirname(f.shared)} for its write-ahead log, but only 10 GiB (${10 * GiB} bytes) is available. Free at least 10 GiB (${10 * GiB + 64 * MiB} bytes) on that volume, then run max update again; nothing has changed.`,
   );
 });
 

@@ -1,13 +1,13 @@
 import {
   normalizeUniqueSingleOrTrimmedStringList,
   uniqueStrings,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
 import { getLoadedChannelPluginEntryById } from "../channels/plugins/registry-loaded.js";
 import { resolveSessionConversation } from "../channels/plugins/session-conversation.js";
 import { resolveChannelGroupToolsPolicy } from "../config/group-policy.js";
 import type { SessionConversationScope } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { logWarn } from "../logger.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -52,7 +52,7 @@ export { resolveProviderToolPolicy };
 const SUBAGENT_TOOL_DENY_ALWAYS = [
   "gateway",
   "agents_list",
-  "aurotrone",
+  "max",
   "session_status",
   "progress_card",
   "message",
@@ -71,7 +71,7 @@ const SUBAGENT_TOOL_DENY_LEAF = [
 ];
 
 export function resolveSubagentToolPolicyForSession(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   sessionKey: string,
   opts?: {
     store?: SessionCapabilityStore;
@@ -99,7 +99,7 @@ export function resolveSubagentToolPolicyForSession(
 }
 
 export function resolveInheritedToolPolicyForSession(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   sessionKey: string | undefined | null,
   opts?: {
     store?: SessionCapabilityStore;
@@ -123,7 +123,7 @@ export function resolveInheritedToolPolicyForSession(
 }
 
 export function resolveConfiguredToolPolicies(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentTools?: AgentToolsConfig;
   sandboxMode?: "off" | "non-main" | "all";
   agentId?: string | null;
@@ -203,7 +203,7 @@ function profileAllowsGatewayManagementActions(profile?: string, alsoAllow?: str
 }
 
 function detectImplicitProfileGrants(params: {
-  globalTools?: AurotroneConfig["tools"];
+  globalTools?: MaxConfig["tools"];
   agentTools?: AgentToolsConfig;
   includeGlobalSections: boolean;
 }): Array<{ section: string; grants: string[] }> {
@@ -220,7 +220,7 @@ function detectImplicitProfileGrants(params: {
 }
 
 export function resolveEffectiveToolPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   modelProvider?: string;
@@ -401,7 +401,7 @@ export function resolveEffectiveToolPolicy(params: {
 
 function scheduledAccountStatus(
   plugin: ReturnType<typeof getLoadedChannelPlugin> | null,
-  config: AurotroneConfig,
+  config: MaxConfig,
   accountId: string,
 ) {
   if (plugin === null) {
@@ -419,7 +419,7 @@ function scheduledAccountStatus(
 }
 
 export function resolveGroupToolPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   spawnedBy?: string | null;
   messageProvider?: string;

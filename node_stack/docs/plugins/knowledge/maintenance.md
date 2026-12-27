@@ -48,7 +48,7 @@ writes enabled.
 ## Schedule
 
 The pass is on by default and runs daily at 03:30 in the Gateway host's time
-zone. It uses the plugin service scheduler, so it does not appear in Aurotrone
+zone. It uses the plugin service scheduler, so it does not appear in Max
 automations. It runs only while `writesEnabled` is `true`.
 
 ```json5
@@ -88,7 +88,7 @@ last run, and per-store counts. Operators with `operator.read` or higher can rea
 the same data when `operatorRead` is `true`:
 
 ```bash
-aurotrone gateway call plugins.sessionAction --params '{"pluginId":"knowledge","actionId":"maintenance_status","payload":{}}' --json
+max gateway call plugins.sessionAction --params '{"pluginId":"knowledge","actionId":"maintenance_status","payload":{}}' --json
 ```
 
 Each pass logs one summary line, as a warning if any store failed.
@@ -112,7 +112,7 @@ scribe's session is reset or removed, start the scribe again. It doesn't
 review conversation partitions.
 
 The retired `maintenance.reviewJobId` setting fails validation; run
-`aurotrone doctor --fix` to remove it.
+`max doctor --fix` to remove it.
 
 The same skill also runs a claim consolidation review over other scopes when
 you ask: the claims on one hub or oversized page, or the claims about one

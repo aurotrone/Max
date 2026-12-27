@@ -5,13 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import type {
   SqliteArchiveOperation,
   SqliteArchiveSessionResponse,
   TranscriptArchiveReadPlan,
 } from "../../src/config/sessions/session-accessor.sqlite-archive-types.js";
-import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../src/state/max-agent-db.generated.js";
 
 const { values } = parseArgs({
   options: {
@@ -51,33 +51,33 @@ const output = path.join(root, "workers");
 const env = {
   HOME: path.join(root, "home"),
   USERPROFILE: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(fixture ?? root, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(root, "config.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(fixture ?? root, "state"),
+  MAX_CONFIG_PATH: path.join(root, "config.json"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 fs.mkdirSync(root);
 for (const directory of [output, env.HOME, env.TMPDIR]) {
   fs.mkdirSync(directory);
 }
 if (!fixture) {
-  fs.mkdirSync(env.AUROTRONE_STATE_DIR);
+  fs.mkdirSync(env.MAX_STATE_DIR);
 }
-fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify({ plugins: { enabled: false } }));
+fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify({ plugins: { enabled: false } }));
 Object.assign(process.env, env);
-const databasePath = path.join(env.AUROTRONE_STATE_DIR, "archive.sqlite");
+const databasePath = path.join(env.MAX_STATE_DIR, "archive.sqlite");
 const options = { agentId: "main", env, path: databasePath };
 const sessions = 64;
 const messagesPerSession = 100;
 
 async function prepareFixture() {
-  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+  const agentDb = await import("../../src/state/max-agent-db.js");
   const { executeSqliteQuerySync, getNodeSqliteKysely } =
     await import("../../src/infra/kysely-sync.js");
   try {
-    const database = agentDb.openAurotroneAgentDatabase(options);
-    agentDb.runAurotroneAgentWriteTransaction(() => {
+    const database = agentDb.openMaxAgentDatabase(options);
+    agentDb.runMaxAgentWriteTransaction(() => {
       const query = getNodeSqliteKysely<DB>(database.db);
       for (let index = 0; index < sessions; index++) {
         const sessionId = `synthetic-session-${index}`;
@@ -93,7 +93,7 @@ async function prepareFixture() {
               role: item % 2 ? "assistant" : "user",
               content: `Synthetic message ${index}/${item} `.padEnd(1024, "x"),
               ...(item % 2
-                ? { stopReason: "stop", __aurotrone: { runId: `synthetic-run-${index}` } }
+                ? { stopReason: "stop", __max: { runId: `synthetic-run-${index}` } }
                 : {}),
             },
           });
@@ -117,17 +117,17 @@ async function prepareFixture() {
       }
     }, options);
   } finally {
-    await agentDb.closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+    await agentDb.closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
   }
   console.log(JSON.stringify({ prepared: true, fixture: root, sessions, messagesPerSession }));
 }
 
 async function measureFixture() {
-  process.env.AUROTRONE_BENCH_RETAINED_WORKER_DIR = output;
+  process.env.MAX_BENCH_RETAINED_WORKER_DIR = output;
   if (values["owner-dir"]) {
-    process.env.AUROTRONE_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
+    process.env.MAX_BENCH_BASELINE_DIR = path.resolve(values["owner-dir"]);
   } else {
-    delete process.env.AUROTRONE_BENCH_BASELINE_DIR;
+    delete process.env.MAX_BENCH_BASELINE_DIR;
   }
   await import("./worker-retained-heap-preload.js");
   const { createSqliteTranscriptArchiveWorker } =

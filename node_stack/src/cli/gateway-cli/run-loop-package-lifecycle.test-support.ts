@@ -53,18 +53,18 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
       await fs.mkdir(evidenceRoot, { recursive: true });
       const home = dirs.make("case-", await fs.realpath(evidenceRoot));
       let preserveArtifacts = false;
-      const root = path.join(home, "prefix", "lib", "node_modules", "aurotrone");
+      const root = path.join(home, "prefix", "lib", "node_modules", "max");
       const control = path.join(home, "control");
       const readControl = (name: string) => fs.readFile(path.join(control, name), "utf8");
       const controlExists = (name: string) => fsSync.existsSync(path.join(control, name));
-      const configPath = path.join(home, "aurotrone.json");
+      const configPath = path.join(home, "max.json");
       const releasePath = path.join(control, "release-script");
       await fs.mkdir(path.join(root, "dist", "cli"), { recursive: true });
       await fs.mkdir(control);
       await fs.writeFile(configPath, "{}");
       await fs.writeFile(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "1.0.0", type: "module" }),
+        JSON.stringify({ name: "max", version: "1.0.0", type: "module" }),
       );
       await fs.writeFile(path.join(root, "dist", "index.js"), "export {};\n");
       const entrypoint = await writePackageLifecycleFixture(root, control, receipts.endpoint);
@@ -73,9 +73,9 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
         const work = withEnvAsync(
           {
             HOME: home,
-            AUROTRONE_HOME: undefined,
-            AUROTRONE_STATE_DIR: home,
-            AUROTRONE_CONFIG_PATH: configPath,
+            MAX_HOME: undefined,
+            MAX_STATE_DIR: home,
+            MAX_CONFIG_PATH: configPath,
             TSX_TSCONFIG_PATH: path.resolve("tsconfig.json"),
           },
           async () => {
@@ -140,9 +140,9 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                   captureSignal,
                 });
                 const { runtime, exited, requestStop } = stop;
-                const temporary = await import("../../infra/tmp-aurotrone-dir.js");
+                const temporary = await import("../../infra/tmp-max-dir.js");
                 const temporarySpy = vi
-                  .spyOn(temporary, "resolvePreferredAurotroneTmpDir")
+                  .spyOn(temporary, "resolvePreferredMaxTmpDir")
                   .mockReturnValue(control);
                 const leaseWorker = installPrivateUpdateHandoffWorker(control);
                 const handoff = await vi.importActual<
@@ -189,8 +189,8 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                   await import("../../infra/gateway-owner-lease.js");
                 const { resolvePathViaExistingAncestorSync } =
                   await import("../../infra/boundary-path.js");
-                const { resolveAurotroneStateSqlitePath } =
-                  await import("../../state/aurotrone-state-db.paths.js");
+                const { resolveMaxStateSqlitePath } =
+                  await import("../../state/max-state-db.paths.js");
                 const ledger = await import("../../infra/update-run-ledger.js");
                 const { createManagedHandoffLeaseStore } =
                   await import("../../infra/update-managed-service-handoff-lease.js");
@@ -262,7 +262,7 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                       startedAt: ownerStartedAt,
                       port: address.port,
                       stateDatabasePath: resolvePathViaExistingAncestorSync(
-                        resolveAurotroneStateSqlitePath(process.env),
+                        resolveMaxStateSqlitePath(process.env),
                       ),
                       configPath: resolvePathViaExistingAncestorSync(configPath),
                     },
@@ -350,8 +350,8 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                     prefix: string;
                     packageRoot: string;
                   };
-                  const pendingPath = path.join(stage.packageRoot, ".aurotrone-lifecycle-pending");
-                  const lockPath = path.join(stage.packageRoot, ".aurotrone-lifecycle-lock");
+                  const pendingPath = path.join(stage.packageRoot, ".max-lifecycle-pending");
+                  const lockPath = path.join(stage.packageRoot, ".max-lifecycle-lock");
                   context.signal.throwIfAborted();
                   expect(await fs.readFile(pendingPath, "utf8")).toBe(
                     "pending candidate lifecycle\n",
@@ -496,9 +496,9 @@ export function registerPackageLifecycleStopTests(fixtures: UpdateRespawnFixture
                     await settle(closeServer);
                     await settle(() => gatewayLock.current?.release());
                     await settle(async () => {
-                      const { closeAurotroneStateDatabaseForTest } =
-                        await import("../../state/aurotrone-state-db.js");
-                      closeAurotroneStateDatabaseForTest();
+                      const { closeMaxStateDatabaseForTest } =
+                        await import("../../state/max-state-db.js");
+                      closeMaxStateDatabaseForTest();
                     });
                     helper.restore();
                     preparing?.restore();

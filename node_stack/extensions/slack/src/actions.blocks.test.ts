@@ -2,8 +2,8 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MarkdownTableMode } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { handleSlackAction, slackActionRuntime } from "./action-runtime.js";
 import { createSlackEditTestClient, createSlackSendTestClient } from "./blocks.test-helpers.js";
@@ -96,10 +96,10 @@ describe("Slack edits", () => {
       accounts: { work: { markdown: { tables: mode } } },
     };
     await edit(
-      "**bold** and [Aurotrone](https://example.com)\n\n| Name | Value |\n| --- | --- |\n| Beta | 2 |",
+      "**bold** and [Max](https://example.com)\n\n| Name | Value |\n| --- | --- |\n| Beta | 2 |",
       { cfg: { channels: { slack } } },
     );
-    expectUpdate("*bold* and <https://example.com|Aurotrone>\n\n" + expected);
+    expectUpdate("*bold* and <https://example.com|Max>\n\n" + expected);
   });
 
   it.each([
@@ -173,7 +173,7 @@ describe("Slack edits", () => {
     );
     expect(result.details).toEqual({ ok: true });
     expect(result.content).toEqual([{ type: "text", text: '{"ok":true}' }]);
-    expect(Reflect.get(result, Symbol.for("aurotrone.messageAction.appliedMutation"))).toMatchObject(
+    expect(Reflect.get(result, Symbol.for("max.messageAction.appliedMutation"))).toMatchObject(
       {
         channelId: "C123",
         messageId: "171234.567",

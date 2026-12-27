@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   buildGenericCliContextEngineHostSupport,
   type ContextEngineHostSupport,
@@ -24,7 +24,7 @@ const log = createSubsystemLogger("agents/cli-runner");
 
 export async function prepareCliContextEngine(options: {
   run: RunCliAgentParams;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir: string;
   workspaceDir: string;
   host: ContextEngineHostSupport;

@@ -1,9 +1,9 @@
-import type { NodeListNode } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { NodeListNode } from "max/plugin-sdk/agent-harness-runtime";
 import {
   type EligibleNodeMessages,
   resolveEligibleNodeFromList,
-} from "aurotrone/plugin-sdk/node-selection-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/node-selection-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 
 type CanvasNodeDescriptor = Pick<
   Awaited<ReturnType<PluginRuntime["nodes"]["list"]>>["nodes"][number],

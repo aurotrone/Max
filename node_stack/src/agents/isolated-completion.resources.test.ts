@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
@@ -132,8 +132,8 @@ it.for(["overlap", "callback-tail", "cancel-tail", "auth-tail", "auth-failure"] 
       await withEnvAsync(
         {
           ...createColdPluginHermeticEnv(root, { bundledPluginsDir: roots.makeTempDir() }),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: path.join(root, "state"),
         },
         async () => {
           expect(getAsyncWorkSignal()).toBeUndefined();
@@ -211,7 +211,7 @@ it.for(["overlap", "callback-tail", "cancel-tail", "auth-tail", "auth-failure"] 
               provider: fixture.providerId,
               model: "isolated-model",
               agentId: "main",
-              agentHarnessRuntimeOverride: "aurotrone",
+              agentHarnessRuntimeOverride: "max",
               systemPrompt: "Return a short reply.",
               prompt: "Fixture input",
               timeoutMs: 10_000,

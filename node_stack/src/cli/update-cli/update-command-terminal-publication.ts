@@ -157,7 +157,7 @@ export function completeUpdateCommandResult(
     defaultRuntime.error(message);
     result.steps.push({
       name: "managed-service-membership",
-      command: "aurotrone update",
+      command: "max update",
       cwd: result.root ?? "",
       durationMs: 0,
       exitCode: 0,
@@ -269,7 +269,7 @@ export function createPostUpdateExceptionResult(
           ...params.result.steps,
           {
             name: "post-update maintenance",
-            command: "aurotrone update",
+            command: "max update",
             cwd: params.result.root ?? params.root,
             durationMs: Math.max(0, Date.now() - params.startedAt),
             exitCode: 0,
@@ -300,7 +300,7 @@ export function createPostUpdateExceptionResult(
         ...params.result.steps,
         {
           name: "post-update verification",
-          command: "aurotrone update",
+          command: "max update",
           cwd: params.result.root ?? params.root,
           durationMs: Math.max(0, Date.now() - params.startedAt),
           exitCode: 1,

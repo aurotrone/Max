@@ -48,7 +48,7 @@ export const GatewayErrorDetailCodes = {
   AUROHUB_RISK_ACKNOWLEDGEMENT_REQUIRED,
   TEMPLATE_REVIEW_REQUIRED,
   PENDING_INPUT_NOT_RETIRED: "PENDING_INPUT_NOT_RETIRED",
-  AUROTRONE_CONFIG_READONLY: "AUROTRONE_CONFIG_READONLY",
+  MAX_CONFIG_READONLY: "MAX_CONFIG_READONLY",
 } as const;
 
 export type CronJobNotFoundErrorDetails = Static<
@@ -129,7 +129,7 @@ export type GatewayErrorDetails =
   | TemplateReviewRequiredErrorDetails
   | PendingInputNotRetiredErrorDetails
   | { code: typeof GatewayErrorDetailCodes.TASK_HISTORY_PREVIEW_CAPACITY }
-  | { code: typeof GatewayErrorDetailCodes.AUROTRONE_CONFIG_READONLY };
+  | { code: typeof GatewayErrorDetailCodes.MAX_CONFIG_READONLY };
 
 export function readTemplateReviewRequiredError(
   error: unknown,

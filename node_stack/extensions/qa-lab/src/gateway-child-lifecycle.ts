@@ -1,8 +1,8 @@
 import type { ChildProcess } from "node:child_process";
 import type { WriteStream } from "node:fs";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { withTimeout } from "max/plugin-sdk/time-runtime";
 import { QaSuiteInfraError } from "./errors.js";
 import {
   cleanupQaGatewayTempRoots,
@@ -60,7 +60,7 @@ export class QaGatewayChildLifecycle {
   private artifactsFinalized = false;
   private stoppedArtifactsCaptured = false;
   private tempRootsCleaned = false;
-  private readonly keepTemp = process.env.AUROTRONE_QA_KEEP_TEMP === "1";
+  private readonly keepTemp = process.env.MAX_QA_KEEP_TEMP === "1";
 
   repoRoot?: string;
   onProcessSpawn?: (process: { kind: "gateway" | "cli"; pid: number }) => void;

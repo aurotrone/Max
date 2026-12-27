@@ -1,5 +1,5 @@
 ---
-summary: "Optional Docker-based setup and onboarding for Aurotrone"
+summary: "Optional Docker-based setup and onboarding for Max"
 read_when:
   - You want a containerized Gateway instead of local installs
   - You are validating the Docker flow
@@ -30,21 +30,21 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     ./scripts/docker/setup.sh
     ```
 
-    This builds the Gateway image locally as `aurotrone:local`. To use a pre-built image instead:
+    This builds the Gateway image locally as `max:local`. To use a pre-built image instead:
 
     ```bash
-    export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
+    export MAX_IMAGE="ghcr.io/max/Max:latest"
     ./scripts/docker/setup.sh
     ```
 
-    Pre-built images are published first to the [GitHub Container Registry](https://github.com/aurotrone/aurotrone/pkgs/container/aurotrone). GHCR is the primary registry for release automation, pinned deployments, and provenance checks. The same release publishes a Docker Hub mirror at `aurotrone/aurotrone`:
+    Pre-built images are published first to the [GitHub Container Registry](https://github.com/max/Max/pkgs/container/max). GHCR is the primary registry for release automation, pinned deployments, and provenance checks. The same release publishes a Docker Hub mirror at `max/Max`:
 
     ```bash
-    export AUROTRONE_IMAGE="aurotrone/aurotrone:latest"
+    export MAX_IMAGE="max/Max:latest"
     ./scripts/docker/setup.sh
     ```
 
-    Use `ghcr.io/aurotrone/aurotrone` or `aurotrone/aurotrone` and avoid unofficial mirrors, which don't share Aurotrone's release timing or retention policy. Version-specific tags include releases such as `2026.9.3` and prereleases such as `2026.9.1-beta.1`. Stable releases move `latest` and `main`; trailing-month Gateway releases move only `extended-stable`. Variants include `slim`, `main-slim`, `extended-stable-slim`, `latest-browser`, `main-browser`, and `extended-stable-browser`. The default images bundle the `codex` and `diagnostics-otel` plugins. A `-browser` variant also ships with Chromium baked in for the [Gateway-controlled browser](/install/docker#using-the-control-ui-browser). The agent sandbox browser uses a separate image.
+    Use `ghcr.io/max/Max` or `max/Max` and avoid unofficial mirrors, which don't share Max's release timing or retention policy. Version-specific tags include releases such as `2026.9.3` and prereleases such as `2026.9.1-beta.1`. Stable releases move `latest` and `main`; trailing-month Gateway releases move only `extended-stable`. Variants include `slim`, `main-slim`, `extended-stable-slim`, `latest-browser`, `main-browser`, and `extended-stable-browser`. The default images bundle the `codex` and `diagnostics-otel` plugins. A `-browser` variant also ships with Chromium baked in for the [Gateway-controlled browser](/install/docker#using-the-control-ui-browser). The agent sandbox browser uses a separate image.
 
   </Step>
 
@@ -52,14 +52,14 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     On offline hosts, transfer and load the image first:
 
     ```bash
-    docker load -i aurotrone-image.tar
-    export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest"
+    docker load -i max-image.tar
+    export MAX_IMAGE="ghcr.io/max/Max:latest"
     ./scripts/docker/setup.sh --offline
     ```
 
-    `--offline` verifies `AUROTRONE_IMAGE` already exists locally, disables implicit Compose pulls/builds, then runs the normal flow: `.env` sync, permission fixes, onboarding, Gateway config sync, Compose startup.
+    `--offline` verifies `MAX_IMAGE` already exists locally, disables implicit Compose pulls/builds, then runs the normal flow: `.env` sync, permission fixes, onboarding, Gateway config sync, Compose startup.
 
-    If `AUROTRONE_SANDBOX=1`, offline setup also checks the configured default and per-agent sandbox images on the daemon behind `AUROTRONE_DOCKER_SOCKET`, including the browser-contract label on Docker-backed browser images. If a required image is missing or stale, setup exits without changing sandbox config rather than reporting a broken success.
+    If `MAX_SANDBOX=1`, offline setup also checks the configured default and per-agent sandbox images on the daemon behind `MAX_DOCKER_SOCKET`, including the browser-contract label on Docker-backed browser images. If a required image is missing or stale, setup exits without changing sandbox config rather than reporting a broken success.
 
   </Step>
 
@@ -71,7 +71,7 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     - creates the legacy auth-profile secret key directory
     - starts the Gateway via Docker Compose
 
-    Pre-start onboarding and config writes run through `aurotrone-gateway` directly (with `--no-deps --entrypoint node`), since `aurotrone-cli` shares the Gateway's network and PID namespaces and only works once the Gateway container exists.
+    Pre-start onboarding and config writes run through `max-gateway` directly (with `--no-deps --entrypoint node`), since `max-cli` shares the Gateway's network and PID namespaces and only works once the Gateway container exists.
 
   </Step>
 
@@ -81,10 +81,10 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
     Need the URL again?
 
     ```bash
-    docker compose run --rm aurotrone-cli dashboard --no-open
+    docker compose run --rm max-cli dashboard --no-open
     ```
 
-    With a custom `AUROTRONE_GATEWAY_PORT`, replace port `18789` in the printed URL with your host port before opening it in the browser; keep the rest of the URL intact. Dashboard commands inside either container use the internal listener port.
+    With a custom `MAX_GATEWAY_PORT`, replace port `18789` in the printed URL with your host port before opening it in the browser; keep the rest of the URL intact. Dashboard commands inside either container use the internal listener port.
 
     The Compose file passes the published host port to the Gateway. With current images and `gateway.controlUi.allowedOrigins` unset, the dashboard accepts `gateway.publicOrigin` plus `http://localhost:<port>` and `http://127.0.0.1:<port>` for your host port. Localhost defaults require a localhost-accessible mapping and auth mode other than `trusted-proxy`. They apply at runtime and are never written to config. An explicit `allowedOrigins` list, including `[]`, replaces these defaults; if an older setup saved a list for a different port, update it or remove it to use the defaults.
 
@@ -93,13 +93,13 @@ Hosting mutually untrusted users? Run a separate Gateway for each trust boundary
   <Step title="Configure channels (optional)">
     ```bash
     # WhatsApp (QR)
-    docker compose run --rm aurotrone-cli channels login
+    docker compose run --rm max-cli channels login
 
     # Telegram
-    docker compose run --rm aurotrone-cli channels add --channel telegram --token "<token>"
+    docker compose run --rm max-cli channels add --channel telegram --token "<token>"
 
     # Discord
-    docker compose run --rm aurotrone-cli channels add --channel discord --token "<token>"
+    docker compose run --rm max-cli channels add --channel discord --token "<token>"
     ```
 
     Docs: [WhatsApp](/channels/whatsapp), [Telegram](/channels/telegram), [Discord](/channels/discord)
@@ -118,19 +118,19 @@ For a new installation, use the official browser-equipped image with the normal
 Compose setup; no custom Dockerfile is needed:
 
 ```bash
-export AUROTRONE_IMAGE="ghcr.io/aurotrone/aurotrone:latest-browser"
+export MAX_IMAGE="ghcr.io/max/Max:latest-browser"
 ./scripts/docker/setup.sh
 ```
 
 For a pinned deployment, choose a release's `-browser` tag instead of the moving
-`latest-browser` tag. For an existing Compose installation, change `AUROTRONE_IMAGE`
+`latest-browser` tag. For an existing Compose installation, change `MAX_IMAGE`
 in its `.env` to the browser variant, then pull and recreate the Gateway using
 the same Compose files and overlays as your current deployment:
 
 ```bash
-docker compose pull aurotrone-gateway aurotrone-cli
-docker compose stop aurotrone-gateway
-docker compose up -d aurotrone-gateway
+docker compose pull max-gateway max-cli
+docker compose stop max-gateway
+docker compose up -d max-gateway
 ```
 
 Keep your existing volumes, ports, and other settings. Do not rerun setup with an
@@ -146,15 +146,15 @@ cache visible; recreating the container does not refresh a populated home volume
 For a new installation from a local source build, bake Chromium into the image:
 
 ```bash
-AUROTRONE_IMAGE=aurotrone:local AUROTRONE_INSTALL_BROWSER=1 ./scripts/docker/setup.sh
+MAX_IMAGE=max:local MAX_INSTALL_BROWSER=1 ./scripts/docker/setup.sh
 ```
 
-`AUROTRONE_INSTALL_BROWSER=1` installs full Chromium and headless shell, preserving
+`MAX_INSTALL_BROWSER=1` installs full Chromium and headless shell, preserving
 existing Playwright scripts that use default headless launches. Choose `chromium`
 to install only full Chromium, or `headless-shell` for a smaller, headless-only image:
 
 ```bash
-AUROTRONE_IMAGE=aurotrone:local AUROTRONE_INSTALL_BROWSER=headless-shell ./scripts/docker/setup.sh
+MAX_IMAGE=max:local MAX_INSTALL_BROWSER=headless-shell ./scripts/docker/setup.sh
 ```
 
 All modes use the repository-pinned Playwright installer, including its system
@@ -165,7 +165,7 @@ Chrome extensions. Keep full Chromium for those workflows and validate your site
 before switching. Neither browser distribution is MIT-only; inventory the actual
 image and preserve all third-party license notices.
 
-Aurotrone automatically discovers full Chromium only. A `headless-shell` image
+Max automatically discovers full Chromium only. A `headless-shell` image
 requires an explicit shell executable path on a separate managed profile. Find
 the installed path inside the container (the revision directory changes with
 Playwright updates):
@@ -190,13 +190,13 @@ otherwise retains Playwright's default headless-shell selection.
 The image supplies Chromium, not a replacement for your browser configuration:
 
 - Keep browser control enabled (`browser.enabled`). Use a local managed profile
-  such as `aurotrone` for the container's Chromium, not an extension, attach-only,
+  such as `max` for the container's Chromium, not an extension, attach-only,
   or remote-CDP profile intended for another browser.
-- Aurotrone auto-detects the image's Playwright-managed Chromium on Linux. An
+- Max auto-detects the image's Playwright-managed Chromium on Linux. An
   explicit `browser.executablePath` or profile executable path must point to a
   binary inside the container; a path from your laptop will not work there.
 - Managed browsers run headless by default. Check explicit
-  `browser.headless`, profile headless settings, and `AUROTRONE_BROWSER_HEADLESS`
+  `browser.headless`, profile headless settings, and `MAX_BROWSER_HEADLESS`
   overrides if startup reports a missing display. See [Browser configuration](/tools/browser-control).
 - Connect with `operator.admin` access to a Gateway advertising `browser.request`.
   Open **+ → Browser** in the Chat side panel, navigate to a page, and confirm that
@@ -211,16 +211,16 @@ does not build or configure that sandbox image.
 
 Before manual or headless onboarding, create the three directories that Compose
 bind-mounts. On rootful Docker Engine, Docker creates missing directories as
-`root`, but Aurotrone runs as `node` (UID 1000) and cannot write to them.
+`root`, but Max runs as `node` (UID 1000) and cannot write to them.
 
 Run this on the Docker host. If you set custom paths in the Compose `.env` file
 rather than exporting them in your shell, use those paths for the corresponding
 assignments below. The shell does not read Compose's `.env` file.
 
 ```bash
-config_dir="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
-workspace_dir="${AUROTRONE_WORKSPACE_DIR:-$HOME/.aurotrone/workspace}"
-secrets_dir="${AUROTRONE_AUTH_PROFILE_SECRET_DIR:-$HOME/.aurotrone-auth-profile-secrets}"
+config_dir="${MAX_CONFIG_DIR:-$HOME/.max}"
+workspace_dir="${MAX_WORKSPACE_DIR:-$HOME/.max/workspace}"
+secrets_dir="${MAX_AUTH_PROFILE_SECRET_DIR:-$HOME/.max-auth-profile-secrets}"
 mkdir -p -- "$config_dir" "$workspace_dir" "$secrets_dir"
 ```
 
@@ -241,7 +241,7 @@ For an unattended container host, put provider, Gateway, and channel credentials
 
 ```bash
 OPENAI_API_KEY=<provider-key>
-AUROTRONE_GATEWAY_TOKEN=<gateway-token>
+MAX_GATEWAY_TOKEN=<gateway-token>
 TELEGRAM_BOT_TOKEN=<bot-token>
 ```
 
@@ -249,23 +249,23 @@ TELEGRAM_BOT_TOKEN=<bot-token>
 then run onboarding and channel provisioning without a pseudo-TTY and start the Gateway:
 
 ```bash
-docker compose run -T --rm --no-deps --entrypoint node aurotrone-gateway \
+docker compose run -T --rm --no-deps --entrypoint node max-gateway \
   dist/index.js onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice openai-api-key \
   --secret-input-mode ref \
   --gateway-auth token \
-  --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
+  --gateway-token-ref-env MAX_GATEWAY_TOKEN \
   --skip-channels \
   --no-install-daemon
-docker compose run -T --rm --no-deps --entrypoint node aurotrone-gateway \
+docker compose run -T --rm --no-deps --entrypoint node max-gateway \
   dist/index.js channels add --channel telegram --use-env
-docker compose up -d aurotrone-gateway
+docker compose up -d max-gateway
 ```
 
-The channel command fails before changing config if a plugin-declared environment variable is missing. Keep `TELEGRAM_BOT_TOKEN` in `.env` after bootstrap: `--use-env` leaves credential lookup to the environment without copying the token into `aurotrone.json`, and the running Gateway needs the same variable. When channel config changes after startup, the Gateway's config watcher hot-reloads the affected channel automatically.
+The channel command fails before changing config if a plugin-declared environment variable is missing. Keep `TELEGRAM_BOT_TOKEN` in `.env` after bootstrap: `--use-env` leaves credential lookup to the environment without copying the token into `max.json`, and the running Gateway needs the same variable. When channel config changes after startup, the Gateway's config watcher hot-reloads the affected channel automatically.
 
-See [`aurotrone channels`](/cli/channels) for credential-flag alternatives and other channel plugins.
+See [`max channels`](/cli/channels) for credential-flag alternatives and other channel plugins.
 
 ### Manual flow
 
@@ -277,13 +277,13 @@ BUILD_GIT_COMMIT="$(git rev-parse HEAD)"
 BUILD_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 docker build \
   --build-arg "GIT_COMMIT=${BUILD_GIT_COMMIT}" \
-  --build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}" \
-  -t aurotrone:local -f Dockerfile .
-docker compose run --rm --no-deps --entrypoint node aurotrone-gateway \
+  --build-arg "MAX_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}" \
+  -t max:local -f Dockerfile .
+docker compose run --rm --no-deps --entrypoint node max-gateway \
   dist/index.js onboard --mode local --no-install-daemon
-docker compose run --rm --no-deps --entrypoint node aurotrone-gateway \
+docker compose run --rm --no-deps --entrypoint node max-gateway \
   dist/index.js config set --batch-json '[{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]'
-docker compose up -d aurotrone-gateway
+docker compose up -d max-gateway
 ```
 
 The Docker context excludes `.git`. Pass the source identity as build arguments
@@ -292,16 +292,16 @@ one build timestamp. `scripts/docker/setup.sh` resolves and passes both values
 automatically.
 
 <Note>
-Run `docker compose` from the repo root. If you enabled `AUROTRONE_EXTRA_MOUNTS` or `AUROTRONE_HOME_VOLUME`, the setup script writes `docker-compose.extra.yml`; include it after any `docker-compose.override.yml` you maintain yourself, e.g. `-f docker-compose.yml -f docker-compose.override.yml -f docker-compose.extra.yml`.
+Run `docker compose` from the repo root. If you enabled `MAX_EXTRA_MOUNTS` or `MAX_HOME_VOLUME`, the setup script writes `docker-compose.extra.yml`; include it after any `docker-compose.override.yml` you maintain yourself, e.g. `-f docker-compose.yml -f docker-compose.override.yml -f docker-compose.extra.yml`.
 </Note>
 
 ### Upgrading container images
 
-When you replace the Aurotrone image but keep the same mounted state/config, the
+When you replace the Max image but keep the same mounted state/config, the
 entrypoint starts the Gateway directly. Boot migrates supported state in place;
 installed plugins converge in the background after readiness. Routine image
 upgrades do not run a separate Doctor pass or take a full pre-repair capture.
-`aurotrone update` inside the official image does not replace its code: the
+`max update` inside the official image does not replace its code: the
 image declares itself the owner of its installation, so the command and the
 Control UI tell you to pull the new image and recreate the container.
 
@@ -310,9 +310,9 @@ starting its replacement. Boot needs exclusive ownership of that state.
 For Compose, use the same files and overlays as your running deployment:
 
 ```bash
-docker compose pull aurotrone-gateway aurotrone-cli
-docker compose stop aurotrone-gateway
-docker compose up -d aurotrone-gateway
+docker compose pull max-gateway max-cli
+docker compose stop max-gateway
+docker compose up -d max-gateway
 ```
 
 In Docker Swarm, keep `replicas: 1` and use `update_config.order: stop-first` and
@@ -327,7 +327,7 @@ Docker Desktop with WSL2 can hide a renamed file on a Windows-drive bind mount
 until the last open file descriptor closes. This can make config and state writes
 fail with `ENOENT` even though the file appears in the directory listing.
 
-Aurotrone enables fs-safe's rename recovery for config, state, and atomic writes.
+Max enables fs-safe's rename recovery for config, state, and atomic writes.
 fs-safe skips recovery preparation on known non-9p filesystems and verifies the
 directory descriptor belongs to a DrvFS mount before recovery. It checks the
 reopened file's identity, ownership, permissions, size, link count, and available
@@ -341,11 +341,11 @@ these avoid that exception. Keep only one Gateway on the state volume.
 ### Read-only container root
 
 A read-only container root still needs writable runtime storage. For example,
-with `HOME=/state` and `AUROTRONE_STATE_DIR=/state`, provide these mounts:
+with `HOME=/state` and `MAX_STATE_DIR=/state`, provide these mounts:
 
 | Path                                                                   | Purpose                                                                                                  | Storage                             |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `/state`                                                               | SQLite databases and sidecars, credentials, and state ownership locks under `/state/tmp/aurotrone-<uid>/` | Persistent writable volume          |
+| `/state`                                                               | SQLite databases and sidecars, credentials, and state ownership locks under `/state/tmp/max-<uid>/` | Persistent writable volume          |
 | Configured workspace directories, such as `/workspace`                 | Agent files and workspace migrations                                                                     | Persistent writable volume          |
 | `/state/.cache` or the absolute directory selected by `XDG_CACHE_HOME` | Private SQLite snapshot staging                                                                          | Writable volume or tmpfs            |
 | `/tmp`                                                                 | Runtime temporary files and the container activation marker                                              | Writable tmpfs                      |
@@ -366,9 +366,9 @@ of a later fatal filesystem error. Keep the capture volume private: it contains
 raw pre-repair state and credentials, and is excluded from normal backups and
 support exports.
 
-For a read-only config bind such as `/run/config/aurotrone.json`, set
-`AUROTRONE_CONFIG_PATH=/run/config/aurotrone.json` and
-`AUROTRONE_CONFIG_READONLY=1` in both the Gateway and CLI container environments.
+For a read-only config bind such as `/run/config/max.json`, set
+`MAX_CONFIG_PATH=/run/config/max.json` and
+`MAX_CONFIG_READONLY=1` in both the Gateway and CLI container environments.
 Doctor can still repair writable state, but config repairs must be applied in
 your external deployment source. Invalid or legacy config that blocks startup
 must be migrated there before restarting. See
@@ -385,7 +385,7 @@ Current images use the guarded filesystem fallback; keep native filesystem
 checks enabled. Doctor reports the underlying lock failure and recovery action
 instead of treating every acquisition error as an active Gateway. Permission
 errors require a writable state mount for the container user. If the filesystem
-cannot provide exclusive file creation for state ownership, stop Aurotrone, back
+cannot provide exclusive file creation for state ownership, stop Max, back
 up its state, and move the state volume to a local filesystem that supports it.
 Ordinary database transactions use SQLite locking on that volume. Do not delete
 state or lock files to bypass ownership.
@@ -399,7 +399,7 @@ legacy workspace setup imports. Before advancing database schemas, Doctor saves
 verified SQLite copies beside the originals as
 `<database>.pre-startup-migration-<id>.bak`. Fully declared table migrations may
 instead use `.scoped.bak` archives; restore those with
-`aurotrone database restore-migration-backup`, never by replacing the database file.
+`max database restore-migration-backup`, never by replacing the database file.
 See [declared migration scopes](/reference/database-schemas/versioning#declared-migration-backup-scopes).
 The shared database and affected agent
 databases use the same backup ID. Config backups and retired workspace-file
@@ -415,7 +415,7 @@ capture is recaptured; a missing or damaged member of a completed group stops
 migration and preserves the surviving snapshots for recovery. Repeated
 failed attempts therefore do not create another full backup group each time.
 Older backup groups remain available for operator-managed rollback.
-Doctor records these originals for `aurotrone update cleanup --dry-run`. They stay
+Doctor records these originals for `max update cleanup --dry-run`. They stay
 protected until Doctor verifies that the migration completed and a later update
 finishes successfully. Cleanup can then retire the recorded group after your
 confirmation. Older unrecorded `.bak` files are listed as protected. Keep these
@@ -457,12 +457,12 @@ retrying (for example, an Unraid pool path instead of the `shfs` share).
 
 With a restart policy, Docker, Podman, or Kubernetes may show
 the Gateway container restarting. Keep the mounted state volume, then run the
-same image once with `aurotrone doctor --fix` as the container command, using the
+same image once with `max doctor --fix` as the container command, using the
 same state/config mounts the Gateway uses:
 
 ```bash
-docker run --rm -v <aurotrone-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
-podman run --rm -v <aurotrone-state>:/home/node/.aurotrone <image> aurotrone doctor --fix
+docker run --rm -v <max-state>:/home/node/.max <image> max doctor --fix
+podman run --rm -v <max-state>:/home/node/.max <image> max doctor --fix
 ```
 
 After doctor finishes, restart the Gateway container with its default command.
@@ -478,29 +478,29 @@ After the container is running again, run the read-only deployment preflight
 against the same mounted state:
 
 ```bash
-docker compose run --rm aurotrone-cli doctor --json
+docker compose run --rm max-cli doctor --json
 ```
 
 ### Source-built images with selected plugins
 
-`AUROTRONE_EXTENSIONS` selects plugin manifest ids from the source checkout;
+`MAX_EXTENSIONS` selects plugin manifest ids from the source checkout;
 existing source-directory names are also accepted when they differ. The Docker
 build resolves the selection to source directories once, installs production
 dependencies, links each selected plugin's own runtime dependencies under its
 packaged root in `/app/dist/extensions/<id>`, and includes the selected plugin
 runtime in the image. Source checkouts also compile first-party plugins
 published separately with
-`aurotrone.build.bundledDist: false`; that marker still preserves the plugin's
+`max.build.bundledDist: false`; that marker still preserves the plugin's
 external npm or AuroHub ownership and does not change either artifact contract.
 Unknown, invalid, or ambiguous ids fail the image build. If a selected plugin
 declares `requiresPlugins`, include each required plugin that the image does
 not already bundle. For example, use
-`AUROTRONE_EXTENSIONS=diffs,diffs-language-pack` to build the language pack
+`MAX_EXTENSIONS=diffs,diffs-language-pack` to build the language pack
 with its viewer. The build fails if a required plugin is missing. The Control UI
 build uses the same selection, even when an earlier build left plugin assets
 in the output directory.
 
-Custom package builds using `scripts/package-aurotrone-for-docker.mjs --bundle-plugin`
+Custom package builds using `scripts/package-max-for-docker.mjs --bundle-plugin`
 retain each selected plugin's declared npm bundles from its own installation,
 including their installed runtime dependencies and local patches. Packaging does
 not change the checkout's dependency links or shared package store.
@@ -512,7 +512,7 @@ This lets plugin-owned code emitted into shared root chunks resolve the same
 packages while retaining the plugin-local links needed by plugin-root chunks.
 The composition performs no second install or dependency resolution and fails
 instead of replacing an incompatible root binding.
-This includes WhatsApp: `AUROTRONE_EXTENSIONS=whatsapp` compiles and packages its
+This includes WhatsApp: `MAX_EXTENSIONS=whatsapp` compiles and packages its
 runtime. Ordinary source builds generate its runtime through the separate
 external-plugin build path; root npm artifacts continue to exclude it. Selected
 plugins must compile successfully; unselected external plugin source and
@@ -526,7 +526,7 @@ does not select that plugin for the runtime image.
 
 For example, these commands build separate, multi-architecture standalone
 FakeCo Gateway images for ClickClack, Slack, and Microsoft Teams. AuroRouter is
-already part of the root Aurotrone runtime, so the ClickClack image selects only
+already part of the root Max runtime, so the ClickClack image selects only
 `clickclack`. The explicit empty browser argument keeps the default image free
 of Chromium:
 
@@ -541,12 +541,12 @@ build_gateway_image() {
   docker buildx build \
     --platform linux/amd64,linux/arm64 \
     --build-arg "GIT_COMMIT=${SOURCE_SHA}" \
-    --build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}" \
-    --build-arg "AUROTRONE_EXTENSIONS=${selected_plugin}" \
-    --build-arg AUROTRONE_INSTALL_BROWSER= \
+    --build-arg "MAX_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}" \
+    --build-arg "MAX_EXTENSIONS=${selected_plugin}" \
+    --build-arg MAX_INSTALL_BROWSER= \
     --provenance=mode=max \
     --sbom=true \
-    --tag "${REGISTRY}/aurotrone-${gateway}:${SOURCE_SHA}" \
+    --tag "${REGISTRY}/max-${gateway}:${SOURCE_SHA}" \
     --push \
     .
 }
@@ -564,32 +564,32 @@ mutable source-SHA tag:
 
 ```bash
 docker buildx imagetools inspect \
-  "${REGISTRY}/aurotrone-clickclack:${SOURCE_SHA}"
-# Deploy: registry.example.com/fakeco/aurotrone-clickclack@sha256:<manifest-digest>
+  "${REGISTRY}/max-clickclack:${SOURCE_SHA}"
+# Deploy: registry.example.com/fakeco/max-clickclack@sha256:<manifest-digest>
 ```
 
 These images are for standalone OCI-based Gateways and generic Docker users.
 Crabhelm-managed Gateways do not consume them: that delivery path builds a
-separate x86_64 appliance archive containing an Aurotrone npm tarball and pins
+separate x86_64 appliance archive containing an Max npm tarball and pins
 the Node, archive, and manifest digests. Build that appliance independently
-from the same landed Aurotrone source.
+from the same landed Max source.
 
-To test bundled plugin source against a packaged image, mount one plugin source directory over its packaged source path, e.g. `AUROTRONE_EXTRA_MOUNTS=/path/to/fork/extensions/synology-chat:/app/extensions/synology-chat:ro`. That overrides the matching compiled `/app/dist/extensions/synology-chat` bundle for the same plugin id. Restart the Gateway after adding or changing a mount; runtime loading and setup use the mounted source.
+To test bundled plugin source against a packaged image, mount one plugin source directory over its packaged source path, e.g. `MAX_EXTRA_MOUNTS=/path/to/fork/extensions/synology-chat:/app/extensions/synology-chat:ro`. That overrides the matching compiled `/app/dist/extensions/synology-chat` bundle for the same plugin id. Restart the Gateway after adding or changing a mount; runtime loading and setup use the mounted source.
 
 ### Observability
 
 OpenTelemetry export is outbound from the Gateway container to your OTLP collector; it needs no published Docker port. To include the bundled exporter in a locally built image:
 
 ```bash
-export AUROTRONE_EXTENSIONS="diagnostics-otel"
+export MAX_EXTENSIONS="diagnostics-otel"
 export OTEL_EXPORTER_OTLP_ENDPOINT="http://otel-collector:4318"
-export OTEL_SERVICE_NAME="aurotrone-gateway"
+export OTEL_SERVICE_NAME="max-gateway"
 ./scripts/docker/setup.sh
 ```
 
-Official prebuilt images already bundle `diagnostics-otel`; install `@aurotrone/diagnostics-otel` yourself only if you removed it. To enable export, allow and enable the `diagnostics-otel` plugin in config, then set `diagnostics.otel.enabled=true` (see the full example in [OpenTelemetry export](/gateway/opentelemetry)). Collector auth headers go through `diagnostics.otel.headers`, not Docker environment variables.
+Official prebuilt images already bundle `diagnostics-otel`; install `@max/diagnostics-otel` yourself only if you removed it. To enable export, allow and enable the `diagnostics-otel` plugin in config, then set `diagnostics.otel.enabled=true` (see the full example in [OpenTelemetry export](/gateway/opentelemetry)). Collector auth headers go through `diagnostics.otel.headers`, not Docker environment variables.
 
-Prometheus metrics reuse the already-published Gateway port. Install `@aurotrone/diagnostics-prometheus`, enable the `diagnostics-prometheus` plugin, then scrape:
+Prometheus metrics reuse the already-published Gateway port. Install `@max/diagnostics-prometheus`, enable the `diagnostics-prometheus` plugin, then scrape:
 
 ```text
 http://<gateway-host>:18789/api/diagnostics/prometheus
@@ -608,7 +608,7 @@ curl -fsS http://127.0.0.1:18789/readyz    # deep, channel-aware readiness
 ```
 
 The image's built-in `HEALTHCHECK` pings `/healthz`; repeated failures mark the container `unhealthy` so orchestrators can restart or replace it.
-It uses the live Gateway lock's port first, then `AUROTRONE_GATEWAY_PORT`, then
+It uses the live Gateway lock's port first, then `MAX_GATEWAY_PORT`, then
 the configured port. An explicit environment port still works when the config
 cannot be loaded for a plain HTTP Gateway. With native Gateway TLS, the check
 verifies the HTTPS listener against the Gateway's public certificate; no
@@ -618,7 +618,7 @@ Use `/startupz` for an orchestrator startup or readiness check so a failed chann
 Authenticated deep health snapshot:
 
 ```bash
-docker compose exec aurotrone-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'
+docker compose exec max-gateway sh -lc 'node dist/index.js gateway health --token "$MAX_GATEWAY_TOKEN"'
 ```
 
 ## Detailed topics
@@ -648,7 +648,7 @@ docker compose exec aurotrone-gateway sh -lc 'node dist/index.js gateway health 
   - <a id="enable-agent-sandbox-for-docker-gateway" />[Enable agent sandbox for Docker gateway](/install/docker/compose-operations#enable-agent-sandbox-for-docker-gateway)
   - <a id="automation-ci-non-interactive" />[Automation / CI (non-interactive)](/install/docker/compose-operations#automation-ci-non-interactive)
   - <a id="shared-network-security-note" />[Shared-network security note](/install/docker/compose-operations#shared-network-security-note)
-  - <a id="docker-desktop-dns-failures-in-aurotrone-cli" />[Docker Desktop DNS failures in aurotrone-cli](/install/docker/compose-operations#docker-desktop-dns-failures-in-aurotrone-cli)
+  - <a id="docker-desktop-dns-failures-in-max-cli" />[Docker Desktop DNS failures in max-cli](/install/docker/compose-operations#docker-desktop-dns-failures-in-max-cli)
   - <a id="permissions-and-eacces" />[Permissions and EACCES](/install/docker/compose-operations#permissions-and-eacces)
   - <a id="faster-rebuilds" />[Faster rebuilds](/install/docker/compose-operations#faster-rebuilds)
   - <a id="power-user-container-options" />[Power-user container options](/install/docker/compose-operations#power-user-container-options)
@@ -674,12 +674,12 @@ docker compose exec aurotrone-gateway sh -lc 'node dist/index.js gateway health 
 - [Kubernetes](/install/kubernetes) — a minimal Kustomize starting point for running the Gateway on a cluster
 - [Ansible](/install/ansible) — automated server deployment with Tailscale VPN and firewall isolation
 - [Cloudflare Containers](/install/cloudflare) — experimental Worker plus container deployment with Litestream backups to R2
-- [Updating](/install/updating) — keeping Aurotrone up to date
+- [Updating](/install/updating) — keeping Max up to date
 - [Configuration](/gateway/configuration) — Gateway configuration after install
 
 ## Build from an offline installed runtime
 
-Release tooling can combine a portable Aurotrone package with an inventoried
+Release tooling can combine a portable Max package with an inventoried
 Linux/x64 dependency tree without rebuilding the package. Keep the package,
 dependency input, and source checkout immutable during composition. The source
 checkout must match the dependency input's package and lockfile hashes and the
@@ -689,7 +689,7 @@ From the tooling checkout:
 
 ```bash
 node --import ./scripts/tsx.mjs scripts/compose-installed-runtime.mts \
---package /path/to/aurotrone.tgz \
+--package /path/to/max.tgz \
 --package-receipt /path/to/package-receipt.json \
 --dependency-root /path/to/linux-dependencies \
 --dependency-manifest /path/to/linux-dependencies.jsonl \
@@ -754,14 +754,14 @@ For an archive-bound recipe, add `--image-input archive` to `image-recipe`. This
 checks the receipt, archive, and manifest digests plus the small identity, root
 module, and helper inputs used during admission, without rehashing all of `app/`.
 Its `archive-bound` result is not a full directory verification. The recipe adds
-`AUROTRONE_INSTALLED_RUNTIME_INPUT=installed-runtime-archive-input` and
-`AUROTRONE_INSTALLED_RUNTIME_SHA256`: Docker copies the archive, verifies that exact
+`MAX_INSTALLED_RUNTIME_INPUT=installed-runtime-archive-input` and
+`MAX_INSTALLED_RUNTIME_SHA256`: Docker copies the archive, verifies that exact
 digest inside the build, and only then extracts it. Changes to unchecked `app/`
 bytes cannot enter this route; a changed archive fails before extraction.
 
-The JSON recipe names the maintained Dockerfile, `aurotrone-runtime` target,
-`AUROTRONE_RUNTIME_ASSETS=installed-runtime-assets` build argument, and
-`aurotrone_installed_runtime` named context pointing at the composition root.
+The JSON recipe names the maintained Dockerfile, `max-runtime` target,
+`MAX_RUNTIME_ASSETS=installed-runtime-assets` build argument, and
+`max_installed_runtime` named context pointing at the composition root.
 Pass these to Buildx from the pinned tooling checkout. Keep the context unchanged
 through consumption, then verify it again. The default source-build route is
 unchanged. The installed-assets stage runs finalization with networking disabled;

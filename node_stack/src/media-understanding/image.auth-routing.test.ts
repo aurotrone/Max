@@ -14,14 +14,14 @@ import {
   createRequiredImageTool,
   ONE_PIXEL_PNG_B64,
 } from "../agents/tools/image-tool.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { describeImageWithModelCore } from "./image.js";
 
 afterEach(restoreMocksAndEnvs);
@@ -52,10 +52,10 @@ it.each([
     tool: true,
   },
 ])("describes an image using $name", async (scenario) => {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.stubEnv("CODEX_API_KEY", "");
-  await withAurotroneTestState({ label: "image-auth-routing" }, async (state) => {
+  await withMaxTestState({ label: "image-auth-routing" }, async (state) => {
     const agentDir = state.agentDir();
     const credential = scenario.requiredWorker
       ? createApiKeyCredential("openai", "image-api-key")
@@ -67,7 +67,7 @@ it.each([
       });
     }
     const modelId = "gpt-5.6-luna";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir, imageModel: `openai/${modelId}` } },
       plugins: { entries: { openai: { enabled: true } } },
       ...(scenario.requiredWorker ? { cloudWorkers: { requiredProfile: "required" } } : {}),

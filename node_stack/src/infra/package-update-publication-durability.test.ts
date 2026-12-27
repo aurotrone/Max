@@ -46,7 +46,7 @@ async function activationParams(
     previous: await reader.tree(f.packageRoot),
     launchers: [
       {
-        name: "aurotrone",
+        name: "max",
         previous: encodePackageActivationLauncher(await reader.launcher(f.launcher)),
       },
     ],
@@ -114,14 +114,14 @@ it
       if (changed === "candidate-version") {
         await fsp.writeFile(
           path.join(candidateRoot, "package.json"),
-          '{"name":"aurotrone","version":"3.0.0"}',
+          '{"name":"max","version":"3.0.0"}',
         );
       } else if (changed === "candidate-directory") {
         await fsp.rename(candidateRoot, path.join(fixture.root, "displaced-candidate"));
         await fsp.mkdir(candidateRoot);
         await fsp.writeFile(
           path.join(candidateRoot, "package.json"),
-          '{"name":"aurotrone","version":"2.0.0"}',
+          '{"name":"max","version":"2.0.0"}',
         );
       } else if (changed === "previous" || changed === "candidate" || changed === "interrupted") {
         await fsp.writeFile(tampered, `changed ${changed} package content\n`);
@@ -356,7 +356,7 @@ it.skipIf(process.platform === "win32").each([
     expect(pending).toMatchObject({ phase: "publishing", publications: [] });
     expect(fs.existsSync(path.join(anchor, "previous"))).toBe(true);
     if (cut === "directory") {
-      expect(pending.intent).toMatchObject({ kind: "launcher", name: "aurotrone" });
+      expect(pending.intent).toMatchObject({ kind: "launcher", name: "max" });
       expect(read(f.launcher)).toBe("candidate launcher\n");
       const before = refused;
       await expect(recover("repair")).rejects.toBe(failure);

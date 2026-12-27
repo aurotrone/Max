@@ -1,7 +1,7 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/retry-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import type { Frame, Page } from "playwright-core";
 import { BROWSER_ACTION_NAVIGATION_GRACE_MS } from "./act-policy.js";
 import type { CurrentDocumentPolicy } from "./cdp-page-session.js";

@@ -1,9 +1,9 @@
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
@@ -14,7 +14,7 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { delegateCompactionToRuntime } from "../../context-engine/delegate.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -66,7 +66,7 @@ import {
   resolveBootstrapContextForRunMock,
   contextEngineCompactMock,
   createAgentSessionMock,
-  createAurotroneCodingToolsMock,
+  createMaxCodingToolsMock,
   enqueueCommandInLaneMock,
   ensureAuthProfileStoreMock,
   getApiKeyForModelMock,
@@ -129,7 +129,7 @@ const compactionFixture = useCompactHooksSessionFixture(TEST_SESSION_KEY);
 let TEST_SESSION_FILE: string;
 let TEST_WORKSPACE_DIR: string;
 const TEST_CUSTOM_INSTRUCTIONS = "focus on decisions";
-function plannedCompactionPluginSelections(config: AurotroneConfig) {
+function plannedCompactionPluginSelections(config: MaxConfig) {
   const derive = expectDefined(
     acquireAgentRunPreparedModelRuntimeMock.mock.calls[0]?.[1]?.deriveRuntimePluginSelections,
     "admitted compaction selection recipe",
@@ -290,7 +290,7 @@ function rateLimited() {
 }
 
 function providerSettings(config: unknown, provider: string) {
-  return (config as AurotroneConfig | undefined)?.models?.providers?.[provider];
+  return (config as MaxConfig | undefined)?.models?.providers?.[provider];
 }
 
 function mockNativeCompactionSuccess() {
@@ -547,7 +547,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
     const params = await nativeCompactionArgs(codexArgs({ model: "gpt-5.6-luna" }));
     const result = await compactEmbeddedAgentSessionDirect({
       ...params,
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       sessionEntry: { sessionId: TEST_SESSION_ID, updatedAt: 1, pluginOwnerId: "stale-owner" },
     });
 
@@ -597,7 +597,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
         expectRecordFields(fallbackPlanCall[0], {
           provider: "anthropic",
           modelId: "claude-fallback",
-          harnessId: "aurotrone",
+          harnessId: "max",
           modelRoute: undefined,
         });
       } else {
@@ -674,7 +674,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
             status: "ready" as const,
             modelAccessPrograms: [
               {
-                runtimeId: "aurotrone",
+                runtimeId: "max",
                 ...route,
                 cyber: ["standard" as const],
               },
@@ -845,7 +845,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
     fixture: compactionFixture,
     workspaceDir: () => TEST_WORKSPACE_DIR,
     sessionId: () => TEST_SESSION_ID,
-    toolOptions: () => mockCallArg(createAurotroneCodingToolsMock),
+    toolOptions: () => mockCallArg(createMaxCodingToolsMock),
   });
 
   it.each([true, false])(
@@ -884,7 +884,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
     const refused = markAgentToolExecutionUnavailable(
       copyAgentToolMetadata(source, gateAgentToolExecution(source, "Unavailable on this turn")),
     );
-    createAurotroneCodingToolsMock.mockReturnValueOnce([createStubTool("portal"), refused]);
+    createMaxCodingToolsMock.mockReturnValueOnce([createStubTool("portal"), refused]);
 
     const result = await compactWorkspace();
 
@@ -912,7 +912,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
         toolsAllow,
       });
       expect(result.ok, result.reason).toBe(true);
-      expect(mockCallArg(createAurotroneCodingToolsMock)).toMatchObject({
+      expect(mockCallArg(createMaxCodingToolsMock)).toMatchObject({
         runtimeToolAllowlist: ["read", "tts"],
         conversationCapabilityProfile: {
           policy: {
@@ -942,7 +942,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
       toolsAllow: ["read", "sessions_search", "sessions_history"],
     });
     expect(result.ok, result.reason).toBe(true);
-    expect(mockCallArg(createAurotroneCodingToolsMock)).toMatchObject({
+    expect(mockCallArg(createMaxCodingToolsMock)).toMatchObject({
       scheduledToolPolicy,
       conversationCapabilityProfile: {
         sender: { isOwner: false },
@@ -975,7 +975,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
       metadataSnapshot,
     });
     acquireAgentRunPreparedModelRuntimeMock.mockResolvedValueOnce(preparedModelRuntimeLease);
-    createAurotroneCodingToolsMock.mockReturnValueOnce([
+    createMaxCodingToolsMock.mockReturnValueOnce([
       compactionTool(toolName, {
         parameters: { type: "object", properties: {}, additionalProperties: false },
         execute: async () => ({ content: [{ type: "text", text: "ok" }], details: {} }),
@@ -985,7 +985,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
     const result = await compactWorkspace({ config: { tools: { profile: "coding" } } });
 
     expect(result.ok).toBe(true);
-    expect(mockCallArg(createAurotroneCodingToolsMock)).toMatchObject({
+    expect(mockCallArg(createMaxCodingToolsMock)).toMatchObject({
       conversationCapabilityProfile: {
         policy: { explicitToolAllowlist: expect.arrayContaining([toolName]) },
       },
@@ -1001,7 +1001,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
 
     await compactWorkspace();
 
-    expect(createAurotroneCodingToolsMock).not.toHaveBeenCalled();
+    expect(createMaxCodingToolsMock).not.toHaveBeenCalled();
   });
 
   it("quarantines unsupported tool schemas before session creation", async () => {
@@ -1010,7 +1010,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
       ...createCompactHooksResolvedModel(provider, modelId),
       model: { provider: "openai", api: "openai-responses", id: "fake", input: [] },
     }));
-    createAurotroneCodingToolsMock.mockReturnValueOnce([
+    createMaxCodingToolsMock.mockReturnValueOnce([
       compactionTool("healthy_lookup", {
         execute: async () => ({ text: "ok" }),
       }),
@@ -1248,7 +1248,7 @@ describe("compactEmbeddedAgentSessionDirect hooks", () => {
   });
 
   it("plans canonical fallback plugins from the configured alias", async () => {
-    const config: AurotroneConfig = defaultsConfig({
+    const config: MaxConfig = defaultsConfig({
       models: { "anthropic/claude-fallback": { alias: "summary-backup" } },
     });
     const result = await compactDirect({
@@ -1687,7 +1687,7 @@ describe("compactEmbeddedAgentSession hooks (ownsCompaction engine)", () => {
   );
 
   it("resolves the durable session key before invoking an owning context engine", async () => {
-    const dir = await realpath(compactionFixture.makeTempDir("aurotrone-compaction-session-key-"));
+    const dir = await realpath(compactionFixture.makeTempDir("max-compaction-session-key-"));
     const storePath = join(dir, "sessions.json");
     const sessionId = "9d6c8436-7cb2-4bd5-a302-e33305bfc8c4";
     const sessionKey = "agent:main:telegram:direct:reporter";
@@ -2254,7 +2254,7 @@ describe("compactEmbeddedAgentSession hooks (ownsCompaction engine)", () => {
     async (format) => {
       const dir =
         format === "session-key"
-          ? await realpath(compactionFixture.makeTempDir("aurotrone-compaction-successor-mismatch-"))
+          ? await realpath(compactionFixture.makeTempDir("max-compaction-successor-mismatch-"))
           : undefined;
       const storePath = dir ? join(dir, "sessions.json") : TEST_STORE_PATH;
       const activeTarget = { ...wrappedCompactionArgs().sessionTarget, storePath };
@@ -2339,7 +2339,7 @@ describe("compactEmbeddedAgentSession hooks (ownsCompaction engine)", () => {
       modelProviders: expect.arrayContaining([
         expect.objectContaining({
           preparedAuth: expect.objectContaining({ source: "harness" }),
-          runtimePolicy: expect.objectContaining({ compatibleIds: ["aurotrone", "codex"] }),
+          runtimePolicy: expect.objectContaining({ compatibleIds: ["max", "codex"] }),
         }),
       ]),
     });

@@ -1,14 +1,14 @@
 import { createServer } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { DiagnosticEventPrivateData } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import type { DiagnosticEventPrivateData } from "max/plugin-sdk/diagnostic-runtime";
+import { createMockServerResponse } from "max/plugin-sdk/test-env";
 import { expect } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-  AurotronePluginHttpRouteHandler,
-  AurotronePluginServiceContext,
+  MaxPluginHttpRouteHandler,
+  MaxPluginServiceContext,
 } from "../api.js";
 import { createDiagnosticsPrometheusExporter } from "./service.js";
 
@@ -37,7 +37,7 @@ export type ExporterHealthReport = {
   reason?: "configured";
 };
 export type TrustedExporterInternalDiagnostics = NonNullable<
-  AurotronePluginServiceContext["internalDiagnostics"]
+  MaxPluginServiceContext["internalDiagnostics"]
 > & {
   reportExporterHealth?: (update: ExporterHealthReport) => void;
 };
@@ -46,7 +46,7 @@ export function baseEvent(): Pick<DiagnosticEventPayload, "seq" | "ts"> {
   return { seq: 1, ts: 1700000000000 };
 }
 
-export function scrapeMetrics(handler: AurotronePluginHttpRouteHandler): string {
+export function scrapeMetrics(handler: MaxPluginHttpRouteHandler): string {
   const response = createMockServerResponse();
   response.flushHeaders = () => {};
   response.req.method = "GET";
@@ -59,9 +59,9 @@ export function scrapeMetrics(handler: AurotronePluginHttpRouteHandler): string 
 
 export function createMetricsHarness(
   getRuntimeIdentity?: NonNullable<
-    AurotronePluginServiceContext["internalDiagnostics"]
+    MaxPluginServiceContext["internalDiagnostics"]
   >["getRuntimeIdentity"],
-  config: AurotronePluginServiceContext["config"] = {},
+  config: MaxPluginServiceContext["config"] = {},
   onGatewayWorkMetrics?: TrustedExporterInternalDiagnostics["onGatewayWorkMetrics"],
   collectAgentRunRegistryMetrics?: TrustedExporterInternalDiagnostics["collectAgentRunRegistryMetrics"],
   collectAgentCleanupMetrics?: TrustedExporterInternalDiagnostics["collectAgentCleanupMetrics"],
@@ -115,9 +115,9 @@ export function createMetricsHarness(
     },
     reportExporterHealth() {},
   };
-  const context: AurotronePluginServiceContext = {
+  const context: MaxPluginServiceContext = {
     config,
-    stateDir: "/tmp/aurotrone-prometheus-test",
+    stateDir: "/tmp/max-prometheus-test",
     logger: {
       info() {},
       warn() {},

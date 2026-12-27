@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   closeDatabases,
   databaseFixture,
 } from "../state/database-preflight-fixtures.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   changedStoreFiles,
   snapshotStoreFiles,
@@ -26,13 +26,13 @@ const diagnosticOnly = resolveDoctorHealthContributions().filter(
 );
 
 describe("diagnostic-only Doctor contributions", () => {
-  let state: AurotroneTestState;
-  let cfg: AurotroneConfig;
+  let state: MaxTestState;
+  let cfg: MaxConfig;
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "home",
-      prefix: "aurotrone-doctor-diagnostic-only-",
+      prefix: "max-doctor-diagnostic-only-",
     });
     cfg = {
       gateway: { mode: "local", auth: { mode: "token", token: "diagnostic-only-test-token" } },

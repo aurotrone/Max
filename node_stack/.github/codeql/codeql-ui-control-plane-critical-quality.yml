@@ -1,4 +1,4 @@
-name: aurotrone-codeql-ui-control-plane-critical-quality
+name: max-codeql-ui-control-plane-critical-quality
 
 disable-default-queries: true
 

@@ -9,8 +9,8 @@ import { listUpdateRuns } from "../../infra/update-run-ledger.js";
 import * as windowsUser from "../../infra/windows-user-sid.js";
 import * as processRunner from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import * as releaseUpdate from "../../update/cli.js";
@@ -34,10 +34,10 @@ beforeEach(async () => {
   const base = dirs.make("update-install-layout-");
   root = path.join(base, "app");
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","version":"2026.9.4"}');
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max","version":"2026.9.4"}');
   vi.stubEnv("HOME", base);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, "state", "max.json"));
   vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
   vi.spyOn(process, "cwd").mockReturnValue(root);
   vi.spyOn(processRunner, "runCommandWithTimeout").mockImplementation(async (argv) => {
@@ -98,7 +98,7 @@ it.runIf(process.platform === "darwin")(
 );
 
 const expectNoDatabase = () =>
-  expect(fs.stat(resolveAurotroneStateSqlitePath(process.env))).rejects.toMatchObject({
+  expect(fs.stat(resolveMaxStateSqlitePath(process.env))).rejects.toMatchObject({
     code: "ENOENT",
   });
 
@@ -137,7 +137,7 @@ it.each(["missing", "invalid"])(
             expect.objectContaining({
               check: "installation-inspection",
               code: "installation-unclassified",
-              message: expect.stringContaining("aurotrone gateway status --deep and npm root -g"),
+              message: expect.stringContaining("max gateway status --deep and npm root -g"),
             }),
           ],
         }),
@@ -160,18 +160,18 @@ it.skipIf(process.platform === "win32").each([false, true])(
   async (existingDatabase) => {
     vi.spyOn(container, "isContainerEnvironment").mockReturnValue(false);
     if (existingDatabase) {
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
     }
     const prefix = dirs.make("brew-cellar-");
     vi.stubEnv("HOMEBREW_PREFIX", prefix);
     const brewRoot = path.join(
       prefix,
-      "Cellar/aurotrone-cli/2026.9.4/libexec/lib/node_modules/aurotrone",
+      "Cellar/max-cli/2026.9.4/libexec/lib/node_modules/max",
     );
     await fs.mkdir(path.join(brewRoot, "dist"), { recursive: true });
     await fs.writeFile(
       path.join(brewRoot, "package.json"),
-      '{"name":"aurotrone","version":"2026.9.4"}',
+      '{"name":"max","version":"2026.9.4"}',
     );
     vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(brewRoot);
     vi.spyOn(process, "cwd").mockReturnValue(brewRoot);
@@ -184,7 +184,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       before: { version: "2026.9.4" },
       steps: [],
     });
-    expect(lines.join("\n")).toContain("brew upgrade aurotrone-cli");
+    expect(lines.join("\n")).toContain("brew upgrade max-cli");
     if (existingDatabase) {
       expect(listUpdateRuns({ limit: 1 })).toEqual([]);
     } else {
@@ -194,9 +194,9 @@ it.skipIf(process.platform === "win32").each([false, true])(
 
     lines = [];
     await expect(updateCommand({ yes: true })).rejects.toMatchObject({ code: 0 });
-    expect(lines.join("\n")).toContain("Aurotrone wasn't updated.");
-    expect(lines.join("\n")).toContain("brew upgrade aurotrone-cli");
-    expect(lines.join("\n")).toContain("aurotrone gateway restart");
+    expect(lines.join("\n")).toContain("Max wasn't updated.");
+    expect(lines.join("\n")).toContain("brew upgrade max-cli");
+    expect(lines.join("\n")).toContain("max gateway restart");
     expect(triage).not.toHaveBeenCalled();
   },
 );

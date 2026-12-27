@@ -2,23 +2,23 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
@@ -114,7 +114,7 @@ function setupCleanupSuite(
       vi.unstubAllEnvs();
     }
   });
-  const dirs = useSessionStoreTempDirs(cleanup, "aurotrone-cleanup-race-");
+  const dirs = useSessionStoreTempDirs(cleanup, "max-cleanup-race-");
   beforeEach(() => {
     hooks.synchronous = synchronous;
     tempDir = dirs.make();
@@ -124,7 +124,7 @@ function setupCleanupSuite(
 
 describe("cleanup races", () => {
   setupCleanupSuite(false);
-  const database = () => openAurotroneAgentDatabase(databaseOptionsFor(storePath));
+  const database = () => openMaxAgentDatabase(databaseOptionsFor(storePath));
   type Events = Parameters<typeof replaceTranscript>[1];
   let now: number;
   beforeEach(() => {
@@ -277,7 +277,7 @@ describe("cleanup races", () => {
     const db = database();
     const refreshed = { label: "refreshed", sessionId: target.sessionId, updatedAt: now + 1 };
     hooks.after = () =>
-      runAurotroneAgentWriteAdmission({ agentId: "main", path: db.path }, () => {
+      runMaxAgentWriteAdmission({ agentId: "main", path: db.path }, () => {
         db.db
           .prepare("UPDATE session_nodes SET entry_json = ?, updated_at = ? WHERE session_key = ?")
           .run(JSON.stringify(refreshed), refreshed.updatedAt, target.sessionKey);
@@ -428,10 +428,10 @@ describe("generation cleanup races", () => {
     }
     const currentEntry = expectDefined(readEntry(scope), "Expected current generation");
     const databaseOptions = databaseOptionsFor(storePath);
-    const write = <T>(operation: (database: AurotroneAgentDatabase) => T) =>
-      runAurotroneAgentWriteTransaction(operation, databaseOptions);
+    const write = <T>(operation: (database: MaxAgentDatabase) => T) =>
+      runMaxAgentWriteTransaction(operation, databaseOptions);
     const expected = write((database) => ({
-      expectedDatabaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
+      expectedDatabaseIdentity: readMaxAgentDatabaseIdentity(database).identity,
       expectedGenerations: readSqliteSessionGenerationWindows(database, [sessionKey], []).map(
         (window) => readSqliteSessionGenerationClaim(database, window),
       ),
@@ -617,7 +617,7 @@ describe("generation cleanup races", () => {
 
 describe("cleanup reclamation", () => {
   setupCleanupSuite(true, afterEach, true);
-  const database = () => openAurotroneAgentDatabase(databaseOptionsFor(storePath));
+  const database = () => openMaxAgentDatabase(databaseOptionsFor(storePath));
   const staleEntry = { deleted: false, expectedEntryMismatch: true };
   function metadata(now: number, runId = "cleanup-reclamation-marker") {
     return { type: "metadata", runId, timestamp: new Date(now - 600_000).toISOString() };
@@ -636,8 +636,8 @@ describe("cleanup reclamation", () => {
       ...options,
     });
   async function closeDatabases() {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
   }
   const archive = (sessionId: string) =>
     database()
@@ -651,7 +651,7 @@ describe("cleanup reclamation", () => {
       const entry = { sessionId: current.sessionId, updatedAt: Date.now() };
       const replacement = { ...entry, label: "changed by the preceding owner" };
       await replaceEntry(current, entry);
-      await closeAurotroneAgentDatabaseByPathAsync(database().path);
+      await closeMaxAgentDatabaseByPathAsync(database().path);
       const deletionParams = {
         archiveTranscript: false,
         storePath,

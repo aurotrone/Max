@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { predictGatewayStartupResourceProfile } from "./server-startup-resource-profile.js";
 
 const memory = vi.hoisted(() => ({ limit: 1.5 * 1024 ** 3 }));
@@ -14,7 +14,7 @@ vi.mock("../infra/host-memory.js", async (importOriginal) => ({
   }),
 }));
 
-const config = (profile: unknown) => ({ gateway: { resources: { profile } } }) as AurotroneConfig;
+const config = (profile: unknown) => ({ gateway: { resources: { profile } } }) as MaxConfig;
 const snapshotRead = (profile: unknown) =>
   ({ snapshot: { config: config(profile) } }) as unknown as Parameters<
     typeof predictGatewayStartupResourceProfile
@@ -67,15 +67,15 @@ it("falls back to automatic selection for unreadable or invalid settings", async
 
 it("resolves the profile with the dotenv values bootstrap will apply, without changing process env", async () => {
   const directory = tempDirs.make("startup-resource-profile-");
-  const configPath = path.join(directory, "aurotrone.json");
+  const configPath = path.join(directory, "max.json");
   fs.writeFileSync(
     configPath,
-    JSON.stringify({ gateway: { resources: { profile: "${AUROTRONE_PREDICTED_PROFILE_PROBE}" } } }),
+    JSON.stringify({ gateway: { resources: { profile: "${MAX_PREDICTED_PROFILE_PROBE}" } } }),
   );
-  fs.writeFileSync(path.join(directory, ".env"), "AUROTRONE_PREDICTED_PROFILE_PROBE=standard\n");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_STATE_DIR", directory);
-  vi.stubEnv("AUROTRONE_PREDICTED_PROFILE_PROBE", undefined);
+  fs.writeFileSync(path.join(directory, ".env"), "MAX_PREDICTED_PROFILE_PROBE=standard\n");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", directory);
+  vi.stubEnv("MAX_PREDICTED_PROFILE_PROBE", undefined);
   try {
     const before = { ...process.env };
     await expect(predictGatewayStartupResourceProfile(undefined)).resolves.toBe("standard");

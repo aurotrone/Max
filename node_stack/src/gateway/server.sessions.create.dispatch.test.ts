@@ -506,7 +506,7 @@ test.each(["generated key", "junction"])(
           ...(repository
             ? {
                 repositoryWorkspaceId: workspaceId,
-                repository: { ...repository, branch: `aurotrone/${workspaceId}` },
+                repository: { ...repository, branch: `max/${workspaceId}` },
               }
             : {}),
         };
@@ -735,7 +735,7 @@ test("sessions.create sends selected global initial tasks to the requested agent
   onTestFinished(async () =>
     resetConfiguredGlobalAgentSessionStore({
       ...(await getGatewayConfigModule()),
-      configPath: requireNonEmptyString(process.env.AUROTRONE_CONFIG_PATH, "config path"),
+      configPath: requireNonEmptyString(process.env.MAX_CONFIG_PATH, "config path"),
     }),
   );
   const { ws } = await openClient();

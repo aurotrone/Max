@@ -1,4 +1,4 @@
-import { projectCopilotRequestFacts } from "@aurotrone/ai/internal/shared";
+import { projectCopilotRequestFacts } from "@max/ai/internal/shared";
 import type { Context } from "../llm/types.js";
 
 /** @deprecated GitHub Copilot provider-owned helper; do not use from third-party plugins. */

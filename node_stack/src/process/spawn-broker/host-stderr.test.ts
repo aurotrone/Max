@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createSqliteReadOnlyWorkerSession } from "../../infra/sqlite-readonly-worker-session.js";
@@ -16,7 +16,7 @@ import { SpawnBrokerError } from "./protocol.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const executable = process.execPath;
 async function brokenRuntime(diagnostic: string, mode: number, exit = 134) {
-  const runtime = path.join(tempDirs.make("aurotrone-broker-runtime-"), "node");
+  const runtime = path.join(tempDirs.make("max-broker-runtime-"), "node");
   await writeFile(runtime, `#!/bin/sh\necho "${diagnostic}" >&2\nexit ${exit}\n`, { mode });
   return runtime;
 }
@@ -63,7 +63,7 @@ it.skipIf(process.platform === "win32")(
 it.for([undefined, true] as const)(
   "retains bounded, redacted UTF-8 stderr on shutdown (native resources: %s)",
   async (nativeResources, { task, onTestFinished }) => {
-    const dir = tempDirs.make("aurotrone-broker-stderr-");
+    const dir = tempDirs.make("max-broker-stderr-");
     const worker = path.join(dir, "worker.mjs");
     const pending: { phase: string; pid?: number } = { phase: "write fixture" };
     const parentEvents: string[] = [];

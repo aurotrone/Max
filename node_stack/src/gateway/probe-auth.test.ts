@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { REDACTED_SENTINEL } from "../config/redact-sentinel.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
@@ -11,18 +11,18 @@ import {
   resolveGatewayProbeTarget,
 } from "./probe-auth.js";
 
-type Gateway = NonNullable<AurotroneConfig["gateway"]>;
+type Gateway = NonNullable<MaxConfig["gateway"]>;
 type Input = Parameters<typeof resolveGatewayProbeAuthSafeWithSecretInputs>[0];
 type Auth = Awaited<ReturnType<typeof resolveGatewayProbeAuthSafeWithSecretInputs>>["auth"];
 type ProbeCase = [string, Input, Auth, string[]?];
 const EMPTY_AUTH = { token: undefined, password: undefined };
 const REMOTE_URL = "wss://gateway.example";
 const AMBIENT_AUTH = {
-  AUROTRONE_GATEWAY_TOKEN: "ambient-token",
-  AUROTRONE_GATEWAY_PASSWORD: "ambient-password",
+  MAX_GATEWAY_TOKEN: "ambient-token",
+  MAX_GATEWAY_PASSWORD: "ambient-password",
 };
 const ref = (id: string) => ({ source: "env" as const, provider: "default", id });
-const config = (gateway: Gateway): AurotroneConfig => ({
+const config = (gateway: Gateway): MaxConfig => ({
   gateway,
   secrets: { providers: { default: { source: "env" } } },
 });
@@ -97,7 +97,7 @@ it.each(["config-first", "env-first"] as const)(
     for (const detail of [
       "env:default:GATEWAY_SECRET",
       "redaction placeholder",
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     ]) {
       expect(result.warning).toContain(detail);
     }
@@ -108,9 +108,9 @@ describe("newer state database schema", () => {
   const tempDirs = useStateDatabaseTempDirs();
   const STORE_TOKEN = { source: "store" as const, provider: "default", id: "GATEWAY_TOKEN" };
   function createNewerSchemaStateDir(): string {
-    const stateDir = tempDirs.make("aurotrone-probe-auth-");
+    const stateDir = tempDirs.make("max-probe-auth-");
     fs.mkdirSync(path.join(stateDir, "state"));
-    using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+    using database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
     database.exec(
       "CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, app_version TEXT NOT NULL);" +
         "INSERT INTO schema_meta (meta_key, app_version) VALUES ('primary', '2099.1.1');" +
@@ -146,11 +146,11 @@ describe("newer state database schema", () => {
   ])("reports a newer state database schema to the %s probe", async (_name, input) => {
     const result = await resolveGatewayProbeAuthSafeWithSecretInputs({
       ...input,
-      env: { ...AMBIENT_AUTH, AUROTRONE_STATE_DIR: createNewerSchemaStateDir() },
+      env: { ...AMBIENT_AUTH, MAX_STATE_DIR: createNewerSchemaStateDir() },
     });
     expect(result.auth).toStrictEqual({});
     expect(result.warning).toContain("newer schema version 999");
-    expect(result.warning).toContain("Aurotrone 2099.1.1");
+    expect(result.warning).toContain("Max 2099.1.1");
     expect(result.warning).not.toContain("unresolved");
   });
 });
@@ -187,7 +187,7 @@ it.each<ProbeCase>([
       { password: ref("MISSING") },
       {
         localPrecedence: "env-first",
-        env: { AUROTRONE_GATEWAY_TOKEN: "ambient-token" },
+        env: { MAX_GATEWAY_TOKEN: "ambient-token" },
       },
     ),
     {},
@@ -238,7 +238,7 @@ it.each<ProbeCase>([
       ...remote({}),
       urlOverride: "wss://override.example",
       urlOverrideSource: "cli",
-      env: { AUROTRONE_GATEWAY_PASSWORD: "ambient-password" },
+      env: { MAX_GATEWAY_PASSWORD: "ambient-password" },
     },
     {},
   ],

@@ -18,7 +18,7 @@ meets a condition.
 model architectures and inference backends. Sharing the interface does not make
 their reasoning ability or probabilities interchangeable.
 
-The role and TypeSafe AI adapter were added after released Aurotrone
+The role and TypeSafe AI adapter were added after released Max
 `2026.9.5`. These instructions apply to development checkouts containing those
 features and to later releases that include them. See each provider's setup
 page for its host requirements.
@@ -35,7 +35,7 @@ chooses the provider for explicit evaluation and supported consumers. The core
 Selection does not start background work or replace the chat model.
 Automatic experimental consumers additionally require explicit
 [Decision assistance opt-in](/concepts/experimental-features#decision-assistance).
-The built-in Aurotrone runtime uses that opt-in for conversational tool filtering
+The built-in Max runtime uses that opt-in for conversational tool filtering
 with bounded recent conversation. The selected Decision provider receives that
 secondary evidence; see the [privacy and fallback contract](/concepts/experimental-features#conversational-tool-filtering).
 Explicit `decision_evaluate` remains independent of Labs.
@@ -181,8 +181,8 @@ the provider receives the evidence. Decision requests omit chat prompts and
 tools. An explicit `reasoning` option, including `"auto"`, takes precedence over
 the profile. If both omit it, the provider keeps its own behavior.
 
-For local setup verification, `aurotrone onnx models` lists the presets and
-`aurotrone onnx probe gliclass-edge-v3.0` runs a Choice, Score, and Boolean smoke
+For local setup verification, `max onnx models` lists the presets and
+`max onnx probe gliclass-edge-v3.0` runs a Choice, Score, and Boolean smoke
 evaluation after the model has been downloaded.
 
 ## Define a decision
@@ -471,7 +471,7 @@ with normal provider catalog and auth ownership. V1 remains supported through
 lossless codecs; native V2 features require a V2 caller and provider.
 
 A V1 provider plugin implements `DecisionProviderV1` from
-`aurotrone/plugin-sdk/decisions` and registers it with
+`max/plugin-sdk/decisions` and registers it with
 `api.registerDecisionProvider(provider)`. Its `id` and `contractVersion: 1`
 identify the contract; `evaluate(batch, context)` returns validated typed answers
 or a supported unavailable reason. The context includes the selected model,
@@ -509,7 +509,7 @@ or [TypeSafe AI](/plugins/typesafe) setup pages.
 ## Contract ownership
 
 The Decision SDK separates supplied evidence and typed answers from execution.
-Plugins continue to import `aurotrone/plugin-sdk/decisions`; V1 and V2 provider
+Plugins continue to import `max/plugin-sdk/decisions`; V1 and V2 provider
 interfaces and evaluation calls keep their existing shapes.
 
 | Responsibility                                                     | Owner                                            |
@@ -517,13 +517,13 @@ interfaces and evaluation calls keep their existing shapes.
 | Evidence, question and answer shapes                               | Shared Decision contracts                        |
 | Declared answer semantics and route support                        | Canonical schemas in the model catalog workspace |
 | Native request/response translation and model restrictions         | Provider plugin                                  |
-| Credentials, network policy, admission, deadlines and cancellation | Aurotrone host and prepared provider context      |
-| Runtime provenance and accepted usage accounting                   | Aurotrone host                                    |
+| Credentials, network policy, admission, deadlines and cancellation | Max host and prepared provider context      |
+| Runtime provenance and accepted usage accounting                   | Max host                                    |
 
 Result validation accepts answer semantics without requiring a catalog route:
 
 ```ts
-import { validateDecisionResultV2 } from "aurotrone/plugin-sdk/decisions";
+import { validateDecisionResultV2 } from "max/plugin-sdk/decisions";
 
 const valid = validateDecisionResultV2(batch, response, { confidence: "none" });
 ```
@@ -542,7 +542,7 @@ exercises Celeris, Fastino, Nace, and Perplexity through their registered V2
 adapters and real HTTPS transport:
 
 ```sh
-AUROTRONE_LIVE_TEST=1 node scripts/run-vitest.mjs --config test/vitest/vitest.live.config.ts test/decision-index-providers.live.test.ts
+MAX_LIVE_TEST=1 node scripts/run-vitest.mjs --config test/vitest/vitest.live.config.ts test/decision-index-providers.live.test.ts
 ```
 
 Supply only the providers you intend to test through protected credentials:

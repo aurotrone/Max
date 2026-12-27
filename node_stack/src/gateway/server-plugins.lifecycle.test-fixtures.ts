@@ -100,7 +100,7 @@ export function installInstanceBindingProbeCoordinator(options?: {
 }): InstanceBindingProbeCoordinator {
   const ids = new WeakMap<object, number>();
   let nextId = 1;
-  const channelName = `aurotrone.test.gatewayInstanceBindingProbe.${randomUUID()}`;
+  const channelName = `max.test.gatewayInstanceBindingProbe.${randomUUID()}`;
   const coordinator: InstanceBindingProbeCoordinator = {
     channelName,
     ...(options?.reportReloadSettlement ? { reportReloadSettlement: true } : {}),
@@ -145,12 +145,12 @@ export async function writeInstanceBindingProbePlugin(
       name: "instance-binding-probe",
       type: "commonjs",
       main: "index.js",
-      aurotrone: { extensions: ["./index.js"] },
-      peerDependencies: { aurotrone: ">=2026.1.1" },
+      max: { extensions: ["./index.js"] },
+      peerDependencies: { max: ">=2026.1.1" },
     })}\n`,
   );
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify({
       id: "instance-binding-probe",
       name: "Startup plugin",
@@ -238,12 +238,12 @@ export async function writeChannelBindingProbePlugin(
       name: "instance-binding-channels",
       type: "commonjs",
       main: "index.js",
-      aurotrone: { extensions: ["./index.js"] },
-      peerDependencies: { aurotrone: ">=2026.1.1" },
+      max: { extensions: ["./index.js"] },
+      peerDependencies: { max: ">=2026.1.1" },
     }),
   );
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: "instance-binding-channels",
       channels: channelIds,

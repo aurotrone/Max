@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-aurotrone_prepublish_plugin_registry_configure_docker_args() {
+max_prepublish_plugin_registry_configure_docker_args() {
   local registry_dir="$1"
   local resolved_registry_dir
   resolved_registry_dir="$(cd "$registry_dir" && pwd)"
@@ -10,26 +10,26 @@ aurotrone_prepublish_plugin_registry_configure_docker_args() {
     return 1
   fi
 
-  local source_sha="${AUROTRONE_DOCKER_E2E_SELECTED_SHA:-}"
-  local candidate_version="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:-}"
-  local manifest_sha256="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}"
+  local source_sha="${MAX_DOCKER_E2E_SELECTED_SHA:-}"
+  local candidate_version="${MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:-}"
+  local manifest_sha256="${MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:-}"
   source_sha="${source_sha:-$(node -e 'process.stdout.write(require(process.argv[1]).sourceSha)' "$manifest")}"
   candidate_version="${candidate_version:-$(node -e 'process.stdout.write(require(process.argv[1]).candidateVersion)' "$manifest")}"
   if [ -z "$manifest_sha256" ]; then
     manifest_sha256="$(node -e 'const fs=require("node:fs"),crypto=require("node:crypto");process.stdout.write(crypto.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex"))' "$manifest")"
   fi
 
-  AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS=(
-    -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR=/tmp/aurotrone-prepublish-plugin-registry
-    -e AUROTRONE_DOCKER_E2E_SELECTED_SHA="$source_sha"
-    -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
-    -e AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$manifest_sha256"
-    -v "$resolved_registry_dir:/tmp/aurotrone-prepublish-plugin-registry:ro"
-    --entrypoint /opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
+  MAX_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS=(
+    -e MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR=/tmp/max-prepublish-plugin-registry
+    -e MAX_DOCKER_E2E_SELECTED_SHA="$source_sha"
+    -e MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
+    -e MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$manifest_sha256"
+    -v "$resolved_registry_dir:/tmp/max-prepublish-plugin-registry:ro"
+    --entrypoint /opt/max-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh
   )
 }
 
-aurotrone_prepublish_plugin_registry_start() {
+max_prepublish_plugin_registry_start() {
   local artifact_dir="$1" source_sha="$2" candidate_version="$3"
   local manifest_sha256="$4" registry_root="$5" pid_variable="$6"
   shift 6
@@ -45,9 +45,9 @@ aurotrone_prepublish_plugin_registry_start() {
 
   local helper_dir
   helper_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  local artifact_script="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_SCRIPT:-$helper_dir/../../prepublish-plugin-registry-artifact.mjs}"
-  local server_script="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_SERVER_SCRIPT:-$helper_dir/plugins/npm-registry-server.mjs}"
-  local required_packages_json="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON:-[]}" registry_args=()
+  local artifact_script="${MAX_PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_SCRIPT:-$helper_dir/../../prepublish-plugin-registry-artifact.mjs}"
+  local server_script="${MAX_PREPUBLISH_PLUGIN_REGISTRY_SERVER_SCRIPT:-$helper_dir/plugins/npm-registry-server.mjs}"
+  local required_packages_json="${MAX_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON:-[]}" registry_args=()
 
   if [ -n "$artifact_dir" ]; then
     node "$artifact_script" verify \
@@ -68,7 +68,7 @@ const manifestPath = process.env.PREPUBLISH_PLUGIN_REGISTRY_MANIFEST;
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 for (const entry of manifest.packages) {
   // Root installs use their explicit tarball; baseline selectors stay upstream.
-  if (entry.name === "aurotrone") continue;
+  if (entry.name === "max") continue;
   process.stdout.write(
     `${entry.name}\t${entry.version}\t${path.join(path.dirname(manifestPath), entry.tarball)}\n`,
   );
@@ -90,18 +90,18 @@ NODE
 
   mkdir -p "$registry_root"
   local port_file="$registry_root/port" log_file="$registry_root/server.log"
-  local merge_upstream="${AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM:-versions}"
-  local dist_tags="${AUROTRONE_NPM_REGISTRY_DIST_TAGS-}"
-  if [ -z "${AUROTRONE_NPM_REGISTRY_DIST_TAGS+x}" ]; then
+  local merge_upstream="${MAX_NPM_REGISTRY_MERGE_UPSTREAM:-versions}"
+  local dist_tags="${MAX_NPM_REGISTRY_DIST_TAGS-}"
+  if [ -z "${MAX_NPM_REGISTRY_DIST_TAGS+x}" ]; then
     dist_tags="beta=$candidate_version"
     if [[ "$candidate_version" =~ -(alpha|beta)\.[1-9][0-9]*$ ]]; then
       dist_tags="latest=0.0.0,$dist_tags"
     fi
   fi
   rm -f "$port_file"
-  export AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_NPM_REGISTRY_UPSTREAM:-https://registry.npmjs.org}"
-  AUROTRONE_NPM_REGISTRY_DIST_TAGS="$dist_tags" \
-    AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM="${artifact_dir:+$merge_upstream}" \
+  export MAX_NPM_REGISTRY_UPSTREAM="${MAX_NPM_REGISTRY_UPSTREAM:-https://registry.npmjs.org}"
+  MAX_NPM_REGISTRY_DIST_TAGS="$dist_tags" \
+    MAX_NPM_REGISTRY_MERGE_UPSTREAM="${artifact_dir:+$merge_upstream}" \
     node "$server_script" "$port_file" "${registry_args[@]}" >"$log_file" 2>&1 &
   local server_pid="$!"
 
@@ -132,21 +132,21 @@ NODE
 
 
 
-aurotrone_prepublish_plugin_registry_run_published() {
-  if [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-}" ]; then
+max_prepublish_plugin_registry_run_published() {
+  if [ -z "${MAX_PREPUBLISH_PLUGIN_REGISTRY_URL:-}" ]; then
     "$@"
     return
   fi
-  local registry="${AUROTRONE_NPM_REGISTRY_UPSTREAM:?missing published registry upstream}"
+  local registry="${MAX_NPM_REGISTRY_UPSTREAM:?missing published registry upstream}"
   NPM_CONFIG_REGISTRY="$registry" npm_config_registry="$registry" BUN_CONFIG_REGISTRY="$registry" "$@"
 }
 
 
 
-aurotrone_prepublish_plugin_registry_run_mounted() (
+max_prepublish_plugin_registry_run_mounted() (
   set -euo pipefail
   local registry_root registry_pid="" command_pid=""
-  registry_root="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-prepublish-registry.XXXXXX")"
+  registry_root="$(mktemp -d "${TMPDIR:-/tmp}/max-prepublish-registry.XXXXXX")"
   cleanup_registry_command() {
     local pid
     for pid in "$command_pid" "$registry_pid"; do
@@ -163,32 +163,32 @@ aurotrone_prepublish_plugin_registry_run_mounted() (
   trap 'exit 129' HUP
 
 
-  AUROTRONE_NPM_REGISTRY_DIST_TAGS="" AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM=1 \
-    aurotrone_prepublish_plugin_registry_start_mounted "$registry_root" registry_pid '[]'
+  MAX_NPM_REGISTRY_DIST_TAGS="" MAX_NPM_REGISTRY_MERGE_UPSTREAM=1 \
+    max_prepublish_plugin_registry_start_mounted "$registry_root" registry_pid '[]'
   if [ -n "$registry_pid" ]; then
-    export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL="$NPM_CONFIG_REGISTRY"
+    export MAX_PREPUBLISH_PLUGIN_REGISTRY_URL="$NPM_CONFIG_REGISTRY"
   fi
   "$@" <&0 &
   command_pid="$!"
   wait "$command_pid"
 )
 
-aurotrone_prepublish_plugin_registry_start_mounted() {
+max_prepublish_plugin_registry_start_mounted() {
   local registry_root="$1" pid_variable="$2" required_packages_json="$3"
   shift 3
-  [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
+  [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] || return 0
 
-  AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON="$required_packages_json" \
-    aurotrone_prepublish_plugin_registry_start \
-    "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
-    "${AUROTRONE_DOCKER_E2E_SELECTED_SHA:?missing selected SHA}" \
-    "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" \
-    "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:?missing manifest SHA-256}" \
+  MAX_PREPUBLISH_PLUGIN_REGISTRY_REQUIRED_PACKAGES_JSON="$required_packages_json" \
+    max_prepublish_plugin_registry_start \
+    "$MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR" \
+    "${MAX_DOCKER_E2E_SELECTED_SHA:?missing selected SHA}" \
+    "${MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}" \
+    "${MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:?missing manifest SHA-256}" \
     "$registry_root" \
     "$pid_variable" \
     "$@"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
-  aurotrone_prepublish_plugin_registry_run_mounted "$@"
+  max_prepublish_plugin_registry_run_mounted "$@"
 fi

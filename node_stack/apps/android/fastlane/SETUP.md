@@ -1,4 +1,4 @@
-# fastlane setup (Aurotrone Android)
+# fastlane setup (Max Android)
 
 For the standard local setup:
 
@@ -20,7 +20,7 @@ Fastlane and its transitive dependencies are checksum-locked in
 it is installed. Normal local commands otherwise retain the direct Homebrew
 Fastlane and rbenv fallbacks.
 
-Create a Google Play service account JSON key with Google Play Developer API access, then grant that service account access to the Aurotrone app in Play Console.
+Create a Google Play service account JSON key with Google Play Developer API access, then grant that service account access to the Max app in Play Console.
 
 Recommended local auth:
 
@@ -31,7 +31,7 @@ GOOGLE_PLAY_JSON_KEY=/absolute/path/to/google-play-service-account.json
 Optional app targeting:
 
 ```bash
-GOOGLE_PLAY_PACKAGE_NAME=ai.aurotrone.app
+GOOGLE_PLAY_PACKAGE_NAME=ai.max.app
 ```
 
 Android release signing uses the same private `apps-signing` repository and `MATCH_PASSWORD` secret as iOS, but with Android-specific encrypted assets. Pull the shared upload key before release validation:
@@ -48,17 +48,17 @@ For the first setup or rotation, provide the Play upload keystore and a local si
 
 ```bash
 MATCH_PASSWORD=<signing repo password> \
-AUROTRONE_ANDROID_UPLOAD_KEYSTORE=<path-to-upload-keystore.jks> \
-AUROTRONE_ANDROID_SIGNING_PROPERTIES=<path-to-android-signing.properties> \
+MAX_ANDROID_UPLOAD_KEYSTORE=<path-to-upload-keystore.jks> \
+MAX_ANDROID_SIGNING_PROPERTIES=<path-to-android-signing.properties> \
 pnpm android:release:signing:sync:push
 ```
 
 The source signing properties file must contain:
 
 ```properties
-AUROTRONE_ANDROID_STORE_PASSWORD=<store-password>
-AUROTRONE_ANDROID_KEY_ALIAS=<upload-key-alias>
-AUROTRONE_ANDROID_KEY_PASSWORD=<key-password>
+MAX_ANDROID_STORE_PASSWORD=<store-password>
+MAX_ANDROID_KEY_ALIAS=<upload-key-alias>
+MAX_ANDROID_KEY_PASSWORD=<key-password>
 ```
 
 Store the Google Play upload key, not the irreplaceable app signing key, when Play App Signing is enabled.
@@ -113,8 +113,8 @@ plans a release from the root Gateway version, selects the Android public
 revision and sequential phone/Wear codes, and generates OpenAI release notes
 from source changes since each form factor's public production release. It keeps tracked version
 defaults and notes unchanged and passes the saved plan through
-`AUROTRONE_ANDROID_RELEASE_PLAN` to select the build version and codes at runtime.
-`AUROTRONE_MOBILE_RELEASE_NOTES` selects the saved generated notes artifact. The
+`MAX_ANDROID_RELEASE_PLAN` to select the build version and codes at runtime.
+`MAX_MOBILE_RELEASE_NOTES` selects the saved generated notes artifact. The
 local CLI uses the same flow. Android preparation is independent of iOS.
 
 Choose `operation=internal`, or use `pnpm android:release:upload -- --destination internal`
@@ -143,7 +143,7 @@ The workflow uses the locked Fastlane bundle and the existing signing assets.
 Both operations commit phone and Wear bundles and generated notes in one Play
 edit to `internal` and `wear:internal`; `release` also uploads listing metadata
 and screenshots. They then record the release commit at
-`refs/aurotrone/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>`.
+`refs/max/mobile-releases/android/v2/<G>/<R>/<buildNumber>/<phoneCode>-<wearCode>`.
 Before the first new-format upload, it records the immutable
 `android/cutover-v2/<legacyMaxCode>` marker under the same mobile-release ref prefix.
 The marker distinguishes legacy codes and does not prove an upload succeeded.
@@ -199,7 +199,7 @@ explicitly requested. Agent-driven releases must use
 Release rules:
 
 - The root `package.json` supplies the Gateway version for automatic preparation and the default version for local builds. There is no separate Android version pin.
-- Store uploads use generated phone and Wear notes from `AUROTRONE_MOBILE_RELEASE_NOTES`, bound to the selected source commit and release plan.
+- Store uploads use generated phone and Wear notes from `MAX_MOBILE_RELEASE_NOTES`, bound to the selected source commit and release plan.
 - `apps/android/Config/ReleaseSigning.json` pins the encrypted Android signing assets in the shared signing repo.
 - `apkCertificateSha256` in that manifest pins the upload certificate accepted for standalone release APKs; rotate it only with the encrypted keystore.
 - `MATCH_PASSWORD` enables Fastlane to pull encrypted Android signing assets into `apps/android/build/release-signing/` before release validation or archive builds.
@@ -211,7 +211,7 @@ Release rules:
 - `pnpm android:screenshots` builds and installs the phone and Wear OS debug
   apps, launches fixed screenshot scenes, and writes Play-ready JPEGs
   to the matching `phoneScreenshots` and `wearScreenshots` metadata folders.
-- `pnpm android:release:archive` builds the signed phone Play AAB, Wear AAB, and third-party APK into `apps/android/build/release-artifacts/`. It uses root-package-derived defaults unless `AUROTRONE_ANDROID_RELEASE_PLAN` selects a saved plan matching the source commit; replay also requires the saved `AUROTRONE_MOBILE_RELEASE_NOTES` artifact.
+- `pnpm android:release:archive` builds the signed phone Play AAB, Wear AAB, and third-party APK into `apps/android/build/release-artifacts/`. It uses root-package-derived defaults unless `MAX_ANDROID_RELEASE_PLAN` selects a saved plan matching the source commit; replay also requires the saved `MAX_MOBILE_RELEASE_NOTES` artifact.
 - `pnpm android:release:upload` commits the phone AAB, Wear AAB, metadata, and screenshots in one Google Play edit across the configured phone and `wear:` form-factor tracks. The default tracks are `internal` and `wear:internal`. With `--destination internal`, it uses those Internal testing tracks and generated notes without screenshot capture or listing updates.
 - Current Android releases are independent of Gateway publication. Gateway releases skip Android when the source has no legacy version manifest. `.github/workflows/android-release.yml` remains available for APK builds and legacy recovery, retaining exact-source qualification, protected `android-release` approval, signing, and artifact verification. Builds without a legacy manifest use runtime defaults from the root package version.
 - Production promotion remains manual in Google Play Console.

@@ -1,5 +1,5 @@
-import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { streamSimpleOpenAICompletions } from "@aurotrone/ai/internal/openai";
+import { createAiTransportHost, getAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { streamSimpleOpenAICompletions } from "@max/ai/internal/openai";
 import { assert, beforeAll, expect, it } from "vitest";
 import { loadBundledProviderPlugin } from "../../test/helpers/media-generation/bundled-provider-builders.js";
 import {
@@ -57,17 +57,17 @@ it.each([
     const route = { provider, modelId, wireModelId };
     const preparedModelProfile =
       requested === "high"
-        ? prepareCandidateModelProfile({ ...route, runtime: "aurotrone" })
+        ? prepareCandidateModelProfile({ ...route, runtime: "max" })
         : prepareThinkingProfileFixture({ ...route, level: requested });
     if (requested === "high") {
       expect(preparedModelProfile.modelProfile.resolved.profileId).toBe(
-        "aurotrone/qwen-token-plan-deepseek-v4-pro",
+        "max/qwen-token-plan-deepseek-v4-pro",
       );
     }
     const selection = resolveThinkingSelectionForModel({
       provider,
       model: modelId,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       providerPolicySource,
       preparedModelProfile,
       catalogResolver: () => row,

@@ -1,5 +1,5 @@
-import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { MediaPlaceholderTextFact } from "max/plugin-sdk/channel-inbound";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import { isLidJid, normalizeDeviceScopedJid } from "./phone-identity.js";
 import { jidToE164 } from "./targets-runtime.js";
 import type { WhatsAppStructuredContactContext } from "./vcard.js";

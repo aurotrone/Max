@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { buildQaTarget } from "aurotrone/plugin-sdk/qa-channel-protocol";
-import type { QaRunnerCliRegistration } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { buildQaTarget } from "max/plugin-sdk/qa-channel-protocol";
+import type { QaRunnerCliRegistration } from "max/plugin-sdk/qa-runner-runtime";
 import { createQaPollingErrorState } from "../../qa-transport.js";
 import { readQaScenarioExecutionConfig } from "../../scenario-catalog.js";
 import {
@@ -36,7 +36,7 @@ const MATRIX_SHARED_FLOW_TOPOLOGY = {
       key: "main",
       kind: "group",
       members: ["driver", "observer", "sut"],
-      name: "Aurotrone Matrix QA",
+      name: "Max Matrix QA",
       requireMention: true,
     },
     {
@@ -147,7 +147,7 @@ export async function createMatrixQaTransportAdapter(
       driverLocalpart: `qa-driver-${suffix}`,
       observerLocalpart: `qa-observer-${suffix}`,
       registrationToken: harness.registrationToken,
-      roomName: `Aurotrone Matrix QA ${suffix}`,
+      roomName: `Max Matrix QA ${suffix}`,
       sutLocalpart: `qa-sut-${suffix}`,
       topology: resolveMatrixQaAdapterTopology(options.scenarioIds),
     });
@@ -283,8 +283,8 @@ export async function createMatrixQaTransportAdapter(
       });
       const actor = input.senderId === "observer" ? provisioning.observer : provisioning.driver;
       const actorClient = input.senderId === "observer" ? observerClient : driverClient;
-      const hasPortableMention = input.text.includes("@aurotrone");
-      const body = input.text.replaceAll("@aurotrone", provisioning.sut.userId);
+      const hasPortableMention = input.text.includes("@max");
+      const body = input.text.replaceAll("@max", provisioning.sut.userId);
       const mentionUserIds = hasPortableMention ? [provisioning.sut.userId] : undefined;
       const replyToEventId = input.replyToId ? nativeEventIds.get(input.replyToId) : undefined;
       const threadRootEventId = input.threadId ? nativeEventIds.get(input.threadId) : undefined;
@@ -335,7 +335,7 @@ export async function createMatrixQaTransportAdapter(
       busMessageIds.clear();
     },
     createGatewayConfig: () =>
-      buildMatrixQaConfig({} as AurotroneConfig, {
+      buildMatrixQaConfig({} as MaxConfig, {
         driverAccessToken: provisioning.driver.accessToken,
         driverUserId: provisioning.driver.userId,
         homeserver: harness.baseUrl,
@@ -348,13 +348,13 @@ export async function createMatrixQaTransportAdapter(
         topology: provisioning.topology,
       }),
     createRuntimeEnvPatch: () => ({
-      AUROTRONE_QA_MATRIX_DRIVER_USER_ID: provisioning.driver.userId,
-      AUROTRONE_QA_MATRIX_OBSERVER_USER_ID: provisioning.observer.userId,
-      AUROTRONE_QA_MATRIX_SUT_ACCOUNT_ID: accountId,
-      AUROTRONE_QA_MATRIX_MAIN_ROOM_ID:
+      MAX_QA_MATRIX_DRIVER_USER_ID: provisioning.driver.userId,
+      MAX_QA_MATRIX_OBSERVER_USER_ID: provisioning.observer.userId,
+      MAX_QA_MATRIX_SUT_ACCOUNT_ID: accountId,
+      MAX_QA_MATRIX_MAIN_ROOM_ID:
         provisioning.topology.rooms.find((room) => room.key === "main")?.roomId ??
         provisioning.roomId,
-      AUROTRONE_QA_MATRIX_SECONDARY_ROOM_ID:
+      MAX_QA_MATRIX_SECONDARY_ROOM_ID:
         provisioning.topology.rooms.find((room) => room.key === "secondary")?.roomId ?? "",
     }),
     prepareFlow: scenarioEnvironment.prepareFlow,

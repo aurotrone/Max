@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { validateProviderSettings } from "../config/provider-settings.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { isManifestPluginOwnerAllowedByControlPlanePolicy } from "./manifest-contract-eligibility.js";
@@ -10,7 +10,7 @@ import type { PluginRegistry } from "./registry-types.js";
 import type { WorkerProfile } from "./types.js";
 import { collectConfiguredWorkerProviderIds } from "./worker-provider-config.js";
 
-function configuredSettings(config: AurotroneConfig, providerId: string) {
+function configuredSettings(config: MaxConfig, providerId: string) {
   return Object.entries(config.cloudWorkers?.profiles ?? {})
     .filter(([, profile]) => normalizeCapabilityProviderId(profile.provider) === providerId)
     .toSorted(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
@@ -19,7 +19,7 @@ function configuredSettings(config: AurotroneConfig, providerId: string) {
 
 export async function maintainConfiguredWorkerProviders(params: {
   getRegistry: () => PluginRegistry;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   signal: AbortSignal;
   warn: (message: string) => void;
   collectPreparedRepositorySnapshots?: (

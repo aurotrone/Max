@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   readResolvedSessionEntryInWorker,
@@ -11,10 +11,10 @@ import {
 import { replaceSessionEntry } from "./session-accessor.sqlite-entry.js";
 
 it("keeps an unbound incognito read in its process-local store", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const scope = { agentId: "main", env, sessionKey: "agent:main:dashboard:incognito-reader" };
     await replaceSessionEntry(
-      { ...scope, storePath: resolveIncognitoAurotroneAgentSqlitePath(scope) },
+      { ...scope, storePath: resolveIncognitoMaxAgentSqlitePath(scope) },
       { sessionId: "private", updatedAt: 1, incognito: true },
     );
     expect(await readResolvedSessionEntryInWorker({ ...scope, cfg: {} })).toMatchObject({
@@ -33,7 +33,7 @@ it("keeps an unbound incognito read in its process-local store", async () => {
 });
 
 it("keeps candidate order and observes a committed replacement through the worker", async () => {
-  await withAurotroneTestState({ label: "candidate-runtime" }, async (state) => {
+  await withMaxTestState({ label: "candidate-runtime" }, async (state) => {
     const scope = { agentId: "main", env: state.env };
     const firstKey = "agent:main:first";
     const secondKey = "agent:main:second";

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isPidAlive } from "aurotrone/plugin-sdk/process-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isPidAlive } from "max/plugin-sdk/process-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 const CHROME_SINGLETON_LOCK_PATHS = [
   "SingletonLock",

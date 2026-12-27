@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { captureRuntimeConfigAsyncReader } from "../../../config/config.js";
@@ -71,7 +71,7 @@ export async function recordSpawnBoundaryFinal(params: {
         role: "assistant",
         content: [{ type: "text", text: params.text }],
         stopReason: "stop",
-        __aurotrone: { runId: params.runId },
+        __max: { runId: params.runId },
       },
     },
   );

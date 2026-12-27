@@ -1,30 +1,30 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
 import {
   closeTrackedStateDatabase,
   openTrackedStateDatabase,
-} from "../state/aurotrone-state-db-handle.js";
-import { assertStateReadSchema } from "../state/aurotrone-state-db-read-connection.js";
+} from "../state/max-state-db-handle.js";
+import { assertStateReadSchema } from "../state/max-state-db-read-connection.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { runManagedStateTransaction } from "../state/aurotrone-state-db-transaction.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  withExistingMaxStateDatabaseArtifactPreservingReadOnly,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { runManagedStateTransaction } from "../state/max-state-db-transaction.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   capturePluginCohortMigrationRowsBeforeWrite,
   captureCohortMigrationContext,
@@ -112,7 +112,7 @@ export function withDeferredPluginConfigRollback(
   }
   let failure: { error: unknown } | undefined;
   const pluginCohort = cohortMigrationBinding(captureCohortMigrationContext(params.env));
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       params.assertCurrent();
       recordDeferredPluginMigrationsInTransaction(
@@ -180,7 +180,7 @@ export class DeferredPluginMigrationConflictError extends Error {
       ? ` expected=${formatConflictIds(context.expected.map((entry) => entry.pluginId))}, current=${formatConflictIds(pending.map((entry) => entry.pluginId))}, changed=${formatChangedObligationFields(context.expected, pending)}.`
       : "";
     super(
-      `Plugin migration obligations changed during ${phase}.${difference} Retained inputs remain protected; run "aurotrone doctor --fix" after the other repair finishes.`,
+      `Plugin migration obligations changed during ${phase}.${difference} Retained inputs remain protected; run "max doctor --fix" after the other repair finishes.`,
     );
     this.name = "DeferredPluginMigrationConflictError";
     this.pending = pending;
@@ -273,18 +273,18 @@ export function readDeferredPluginMigrations(
 ): readonly DeferredPluginMigration[] {
   const read =
     options.artifactPreservingReadOnly === false
-      ? withExistingAurotroneStateDatabaseReadOnly
-      : withExistingAurotroneStateDatabaseArtifactPreservingReadOnly;
+      ? withExistingMaxStateDatabaseReadOnly
+      : withExistingMaxStateDatabaseArtifactPreservingReadOnly;
   return read(({ db }) => readPendingMigrationRecords(db, options.includeDeferred), options) ?? [];
 }
 
 export async function prepareDeferredPluginMigrationRuntime(): Promise<void> {
-  const { prepareAurotroneStateLeaseWorkerRuntime } =
-    await import("../state/aurotrone-state-lease-worker-operation.js");
+  const { prepareMaxStateLeaseWorkerRuntime } =
+    await import("../state/max-state-lease-worker-operation.js");
   await Promise.all([
-    import("../state/aurotrone-state-worker-store.js"),
+    import("../state/max-state-worker-store.js"),
     import("../plugins/plugin-lifecycle-lease.js"),
-    prepareAurotroneStateLeaseWorkerRuntime(),
+    prepareMaxStateLeaseWorkerRuntime(),
   ]);
 }
 
@@ -292,7 +292,7 @@ export async function readDeferredPluginMigrationsAsync(
   options: Parameters<typeof readDeferredPluginMigrations>[0] = {},
 ): Promise<readonly DeferredPluginMigration[]> {
   const read = () =>
-    executeExistingAurotroneStateRead(options, {
+    executeExistingMaxStateRead(options, {
       type: "plugins.deferredMigrations.read",
       input: options.includeDeferred ? { includeDeferred: true } : undefined,
     });
@@ -340,7 +340,7 @@ export function readDeferredPluginMigrationCompletions(
   options: Parameters<typeof readDeferredPluginMigrations>[0] = {},
 ) {
   return (
-    withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(({ db }) => {
+    withExistingMaxStateDatabaseArtifactPreservingReadOnly(({ db }) => {
       if (!tableExists(db, "migration_runs")) {
         return [];
       }
@@ -384,9 +384,9 @@ export function withDeferredPluginMigrationsCurrent<T>(
   if (expectedPending === undefined) {
     return publish();
   }
-  const databasePath = resolveAurotroneStateSqlitePath(params.env);
+  const databasePath = resolveMaxStateSqlitePath(params.env);
   const pluginCohort = cohortMigrationBinding(captureCohortMigrationContext(params.env));
-  const existing = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(databasePath);
+  const existing = openAuroStateDatabaseCache.getMaxStateDatabaseIfOpenAtPath(databasePath);
   if (expectedPending.length === 0 && !existing) {
     if (!existsSync(databasePath)) {
       return withStateDatabaseSchemaMaintenance({ databasePath }, () =>
@@ -414,7 +414,7 @@ export function withDeferredPluginMigrationsCurrent<T>(
       },
       "Plugin migration input publication",
       () => {
-        setSqliteBusyTimeout(db, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS);
+        setSqliteBusyTimeout(db, MAX_SQLITE_BUSY_TIMEOUT_MS);
         runManagedStateTransaction(
           db,
           (): T | undefined => {
@@ -437,7 +437,7 @@ export function withDeferredPluginMigrationsCurrent<T>(
       return publication.value;
     }
   }
-  const result = runAurotroneStateWriteTransaction(
+  const result = runMaxStateWriteTransaction(
     ({ db }) => {
       const pending = pendingMigrationRecords(readPendingMigrationRows(db));
       if (params.onConflict && !sameDeferredPluginMigrationInputs(pending, expectedPending)) {
@@ -479,10 +479,10 @@ export function formatDeferredPluginMigration(
   pending: DeferredPluginMigration,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const retry = pending.command === "aurotrone doctor --fix" ? "" : ', then "aurotrone doctor --fix"';
+  const retry = pending.command === "max doctor --fix" ? "" : ', then "max doctor --fix"';
   const packageSwap =
-    isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS) &&
-    !isTruthyEnvValue(env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE);
+    isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS) &&
+    !isTruthyEnvValue(env.MAX_UPDATE_POST_CORE_CONVERGENCE);
   const next = packageSwap
     ? `Let the current update or repair finish. If this warning remains afterward, run "${pending.command}"${retry} to retry the upgrade.`
     : `Run "${pending.command}"${retry} to retry the upgrade.`;
@@ -591,7 +591,7 @@ export async function restorePluginCohortMigrationPublications(
     return [];
   }
   const rows = foldPluginCohortMigrationPublications(publications);
-  const present = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
+  const present = withExistingMaxStateDatabaseArtifactPreservingReadOnly(
     ({ db }) => tableExists(db, "migration_runs"),
     { env: authority.env },
   );
@@ -607,7 +607,7 @@ export async function restorePluginCohortMigrationPublications(
         authority.assertCurrent();
         lease.assertOwned();
       };
-      return runExistingAurotroneStateWriteTransaction(
+      return runExistingMaxStateWriteTransaction(
         ({ db }) =>
           restorePluginCohortMigrationRowsInDatabase(db, rows, assertCurrent, (database) => {
             invalidatePinnedMigrationReads();
@@ -618,7 +618,7 @@ export async function restorePluginCohortMigrationPublications(
         {
           operationLabel: "state.plugin-migration-cohort-rollback",
           schemaSql: ["schema_meta", "migration_runs"]
-            .map((table) => getAurotroneStateFeatureSchemaSql(table))
+            .map((table) => getMaxStateFeatureSchemaSql(table))
             .join("\n"),
         },
       );
@@ -644,16 +644,16 @@ export async function recordDeferredPluginMigrations(
     expectedPending: params.expectedPending,
   });
   const { withPluginLifecycleLeaseAsync } = await import("../plugins/plugin-lifecycle-lease.js");
-  const { runWithAurotroneStateLeaseWorker } =
-    await import("../state/aurotrone-state-lease-worker-operation.js");
+  const { runWithMaxStateLeaseWorker } =
+    await import("../state/max-state-lease-worker-operation.js");
   return withPluginLifecycleLeaseAsync({ env: params.env }, async (lease) => {
-    const context = captureAurotroneStateWorkerContext({
+    const context = captureMaxStateWorkerContext({
       env: params.env,
       path: lease.databasePath,
     });
     const cohort = captureCohortMigrationContext(params.env);
     const pluginCohort = cohortMigrationBinding(cohort);
-    const result = await runWithAurotroneStateLeaseWorker(
+    const result = await runWithMaxStateLeaseWorker(
       lease.stateLease,
       context,
       (scope, identity) =>

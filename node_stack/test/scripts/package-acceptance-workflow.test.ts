@@ -23,7 +23,7 @@ import { runInNewContext } from "node:vm";
 import JSZip from "jszip";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { measureInstalledPackageTree } from "../../scripts/check-aurotrone-installed-package-budget.mts";
+import { measureInstalledPackageTree } from "../../scripts/check-max-installed-package-budget.mts";
 import { listFirstHopSourceVersions } from "../../scripts/e2e/lib/update-first-hop-package-fixtures.mjs";
 import { buildFullReleaseCandidateBinding } from "../../scripts/full-release-candidate-contract.mjs";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
@@ -58,12 +58,12 @@ import {
 import { gitPathShimGuard } from "./git-path-shim.test-support.js";
 
 const PACKAGE_ACCEPTANCE_WORKFLOW = ".github/workflows/package-acceptance.yml";
-const LIVE_E2E_WORKFLOW = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW = ".github/workflows/max-live-and-e2e-checks-reusable.yml";
 const INSTALL_SMOKE_REUSABLE_WORKFLOW = ".github/workflows/install-smoke-reusable.yml";
 const CROSS_OS_RELEASE_CHECKS_REUSABLE_WORKFLOW =
-  ".github/workflows/aurotrone-cross-os-release-checks-reusable.yml";
+  ".github/workflows/max-cross-os-release-checks-reusable.yml";
 const LIVE_MEDIA_RUNNER_DOCKERFILE = ".github/images/live-media-runner/Dockerfile";
-const LIVE_MEDIA_RUNNER_IMAGE = "ghcr.io/aurotrone/aurotrone-live-media-runner:ubuntu-24.04";
+const LIVE_MEDIA_RUNNER_IMAGE = "ghcr.io/max/Max-live-media-runner:ubuntu-24.04";
 const LIVE_MEDIA_RUNNER_IMAGE_WORKFLOW = ".github/workflows/live-media-runner-image.yml";
 const NPM_TELEGRAM_WORKFLOW = ".github/workflows/npm-telegram-beta-e2e.yml";
 const MANTIS_DISCORD_SMOKE_WORKFLOW = ".github/workflows/mantis-discord-smoke.yml";
@@ -78,16 +78,16 @@ const MANTIS_WEB_UI_CHAT_PROOF_WORKFLOW = ".github/workflows/mantis-web-ui-chat-
 const PACKAGE_JSON = "package.json";
 const SETUP_PNPM_STORE_CACHE_ACTION = ".github/actions/setup-pnpm-store-cache/action.yml";
 const SETUP_RELEASE_HARNESS_ACTION = ".github/actions/setup-release-harness/action.yml";
-const RELEASE_CHECKS_WORKFLOW = ".github/workflows/aurotrone-release-checks.yml";
-const RELEASE_TELEGRAM_QA_WORKFLOW = ".github/workflows/aurotrone-release-telegram-qa.yml";
-const RELEASE_PUBLISH_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
+const RELEASE_CHECKS_WORKFLOW = ".github/workflows/max-release-checks.yml";
+const RELEASE_TELEGRAM_QA_WORKFLOW = ".github/workflows/max-release-telegram-qa.yml";
+const RELEASE_PUBLISH_WORKFLOW = ".github/workflows/max-release-publish.yml";
 const PLUGIN_PRERELEASE_WORKFLOW = ".github/workflows/plugin-prerelease.yml";
-const AUROTRONE_NPM_RELEASE_WORKFLOW = ".github/workflows/aurotrone-npm-release.yml";
-const AUROTRONE_NPM_PREFLIGHT_WORKFLOW = ".github/workflows/aurotrone-npm-preflight.yml";
+const MAX_NPM_RELEASE_WORKFLOW = ".github/workflows/max-npm-release.yml";
+const MAX_NPM_PREFLIGHT_WORKFLOW = ".github/workflows/max-npm-preflight.yml";
 const PLUGIN_AUROHUB_RELEASE_WORKFLOW = ".github/workflows/plugin-aurohub-release.yml";
 const PLUGIN_NPM_RELEASE_WORKFLOW = ".github/workflows/plugin-npm-release.yml";
 const ANDROID_RELEASE_WORKFLOW = ".github/workflows/android-release.yml";
-const STABLE_MAIN_CLOSEOUT_WORKFLOW = ".github/workflows/aurotrone-stable-main-closeout.yml";
+const STABLE_MAIN_CLOSEOUT_WORKFLOW = ".github/workflows/max-stable-main-closeout.yml";
 const WINDOWS_NODE_RELEASE_WORKFLOW = ".github/workflows/windows-node-release.yml";
 const FULL_RELEASE_VALIDATION_WORKFLOW = ".github/workflows/full-release-validation.yml";
 const FULL_RELEASE_STATE_WATCHER = ".github/workflows/full-release-state-watcher.yml";
@@ -95,7 +95,7 @@ const FULL_RELEASE_CANDIDATE_WORKFLOW = ".github/workflows/full-release-candidat
 const FULL_RELEASE_ARTIFACTS_WORKFLOW = ".github/workflows/full-release-artifacts.yml";
 const ACTIONS_CACHE_V6 = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
 const CI_WORKFLOW = ".github/workflows/ci.yml";
-const PERFORMANCE_WORKFLOW = ".github/workflows/aurotrone-performance.yml";
+const PERFORMANCE_WORKFLOW = ".github/workflows/max-performance.yml";
 
 const FULL_RELEASE_CHILD_DISPATCHES = [
   {
@@ -126,17 +126,17 @@ const FULL_RELEASE_CHILD_DISPATCHES = [
     jobName: "release_checks_independent",
     kind: "release-checks",
     nonceSuffix: "-release-checks-independent",
-    runName: "Aurotrone Release Checks",
+    runName: "Max Release Checks",
     stepName: "Dispatch release checks independent phase",
-    workflow: "aurotrone-release-checks.yml",
+    workflow: "max-release-checks.yml",
   },
   {
     jobName: "release_checks_candidate",
     kind: "release-checks",
     nonceSuffix: "-release-checks-candidate",
-    runName: "Aurotrone Release Checks",
+    runName: "Max Release Checks",
     stepName: "Dispatch release checks candidate phase",
-    workflow: "aurotrone-release-checks.yml",
+    workflow: "max-release-checks.yml",
   },
   {
     jobName: "npm_telegram",
@@ -150,9 +150,9 @@ const FULL_RELEASE_CHILD_DISPATCHES = [
     jobName: "performance",
     kind: "performance",
     nonceSuffix: "",
-    runName: "Aurotrone Performance",
-    stepName: "Dispatch Aurotrone Performance",
-    workflow: "aurotrone-performance.yml",
+    runName: "Max Performance",
+    stepName: "Dispatch Max Performance",
+    workflow: "max-performance.yml",
   },
   {
     jobName: "prepare_npm_package",
@@ -188,18 +188,18 @@ const CI_BUILD_ARTIFACTS_TESTBOX_WORKFLOW = ".github/workflows/ci-build-artifact
 const WINDOWS_BLACKSMITH_TESTBOX_WORKFLOW = ".github/workflows/windows-blacksmith-testbox.yml";
 const CRABBOX_HYDRATE_WORKFLOW = ".github/workflows/crabbox-hydrate.yml";
 const CRABBOX_CONFIG = ".crabbox.yaml";
-const SCHEDULED_LIVE_CHECKS_WORKFLOW = ".github/workflows/aurotrone-scheduled-live-checks.yml";
+const SCHEDULED_LIVE_CHECKS_WORKFLOW = ".github/workflows/max-scheduled-live-checks.yml";
 const CI_HYDRATE_LIVE_AUTH_SCRIPT = "scripts/ci-hydrate-live-auth.sh";
 const RELEASE_CHECK_ARTIFACT_RESOLVER = "scripts/github/resolve-release-check-artifacts.sh";
 const RELEASE_FILTER_VALIDATOR = "scripts/github/validate-release-suite-filters.sh";
 const VERIFY_PROVIDER_SECRETS_SCRIPT =
-  ".agents/skills/release-aurotrone-ci/scripts/verify-provider-secrets.mjs";
+  ".agents/skills/release-max-ci/scripts/verify-provider-secrets.mjs";
 const UPGRADE_SURVIVOR_RUN_SCRIPT = "scripts/e2e/lib/upgrade-survivor/run.sh";
 const SETUP_NODE_V6 = "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1";
 const DOWNLOAD_ARTIFACT_V8 = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333";
 const UPLOAD_ARTIFACT_V7 = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9";
 const RUN_TESTBOX_WITH_FAILURE_REPORTING =
-  "aurotrone/run-testbox@2b6b1be536ec7f3c73757fedf5460a27ab4856b4";
+  "max/run-testbox@2b6b1be536ec7f3c73757fedf5460a27ab4856b4";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const templateDirs = useAutoCleanupTempDirTracker(afterAll);
 const toolingTemplates = new Map<string, { directory: string; sha: string }>();
@@ -443,7 +443,7 @@ function frozenWorkflowFixture(
     LANG: "C.UTF-8",
     RUNNER_TEMP: root,
     GITHUB_OUTPUT: join(root, "outputs"),
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ID: "123",
     GITHUB_RUN_ATTEMPT: "2",
     ADMISSION_WORKFLOW: plan.env?.ADMISSION_WORKFLOW ?? "",
@@ -452,7 +452,7 @@ function frozenWorkflowFixture(
     ADMISSION_SELECTED_SHA: sha,
     ADMISSION_TOOLING_ROOT: tooling,
     ADMISSION_TOOLING_SHA: toolingSha,
-    ADMISSION_WORKFLOW_REF: `aurotrone/aurotrone/${file}@${toolingSha}`,
+    ADMISSION_WORKFLOW_REF: `max/Max/${file}@${toolingSha}`,
     ...overrides,
   };
   function run(
@@ -739,7 +739,7 @@ function packageAdmissionBaselineFixture(
         GITHUB_OUTPUT: outputPath,
         CANDIDATE_VERSION: "2026.9.9",
         CANDIDATE_PUBLISHED: "false",
-        FALLBACK_BASELINE: String(inputs.published_upgrade_survivor_baseline ?? "aurotrone@beta"),
+        FALLBACK_BASELINE: String(inputs.published_upgrade_survivor_baseline ?? "max@beta"),
         REQUESTED_BASELINES: String(inputs.published_upgrade_survivor_baselines ?? ""),
         TARGET_CONTEXT_REF: "",
         GH_TOKEN: "",
@@ -861,8 +861,8 @@ function packageToolingCheckoutFixture() {
     } = {},
   ) {
     const context = {
-      workflow_repository: "aurotrone/aurotrone",
-      workflow_ref: `aurotrone/aurotrone/.github/workflows/package-acceptance.yml@${options.capturedRef ?? "refs/heads/main"}`,
+      workflow_repository: "max/Max",
+      workflow_ref: `max/Max/.github/workflows/package-acceptance.yml@${options.capturedRef ?? "refs/heads/main"}`,
       workflow_sha: capturedSha,
       ...options.context,
     };
@@ -874,12 +874,12 @@ function packageToolingCheckoutFixture() {
       PATH: process.env.PATH,
       HOME: root,
       JOB_CONTEXT: JSON.stringify(context),
-      GITHUB_REPOSITORY: options.githubRepository ?? "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: options.githubRepository ?? "max/Max",
       GITHUB_SHA: advancedSha,
       GITHUB_REF: "refs/heads/other-caller",
       GITHUB_WORKFLOW_REF:
         options.callerWorkflowRef ??
-        "aurotrone/aurotrone/.github/workflows/other-caller.yml@refs/heads/main",
+        "max/Max/.github/workflows/other-caller.yml@refs/heads/main",
       GITHUB_RUN_ATTEMPT: String(options.attempt ?? 1),
       WORKFLOW_REF: options.workflowRef ?? "main",
       PACKAGE_REF: advancedSha,
@@ -953,11 +953,11 @@ describe("frozen admission workflow barriers", () => {
     const jobs = Object.values(readWorkflow(RELEASE_CHECKS_WORKFLOW).jobs ?? {});
     const callers = jobs.filter(
       (job) =>
-        job.uses === "./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml" ||
+        job.uses === "./.github/workflows/max-live-and-e2e-checks-reusable.yml" ||
         job.uses === "./.github/workflows/package-acceptance.yml",
     );
     const transports = Object.values(readWorkflow(PACKAGE_ACCEPTANCE_WORKFLOW).jobs ?? {}).filter(
-      (job) => job.uses === "./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      (job) => job.uses === "./.github/workflows/max-live-and-e2e-checks-reusable.yml",
     );
     expect(callers).toHaveLength(3);
     expect(transports).toHaveLength(2);
@@ -1000,7 +1000,7 @@ describe("frozen admission workflow barriers", () => {
   it.each(["beta", "2026.8.1-alpha.1"])(
     "preserves an unused package %s baseline without a registry lookup",
     (tag) => {
-      const baseline = `aurotrone@${tag}`;
+      const baseline = `max@${tag}`;
       const f = frozenWorkflowFixture(PACKAGE_ACCEPTANCE_WORKFLOW, "resolve_package", {
         source: "artifact",
         suite_profile: "custom",
@@ -1059,7 +1059,7 @@ describe("frozen admission workflow barriers", () => {
   ])("pins package %s baselines only after the canonical plan", (lane) => {
     const f = packageAdmissionBaselineFixture({
       docker_lanes: lane,
-      published_upgrade_survivor_baseline: "aurotrone@beta",
+      published_upgrade_survivor_baseline: "max@beta",
     });
     expect(f.initialPlan.obligations).toContainEqual({
       kind: "upgrade-baselines",
@@ -1070,15 +1070,15 @@ describe("frozen admission workflow barriers", () => {
     const resolved = f.resolveBaselines();
     expect(resolved.status, resolved.stderr).toBe(0);
     expect(readFileSync(f.calls, "utf8").trim().split("\n")).toEqual([
-      "view aurotrone@beta version --json --silent --prefer-online",
+      "view max@beta version --json --silent --prefer-online",
     ]);
     const request = f.request();
     expect(request.binding).toEqual(f.initialRequest.binding);
     expect(request.selected).toEqual(f.initialRequest.selected);
     expect(request.requestedBaselines).toEqual(f.initialRequest.requestedBaselines);
     expect(request.options).toMatchObject({
-      upgradeSurvivorBaseline: "aurotrone@2026.9.1",
-      upgradeSurvivorBaselines: "aurotrone@2026.9.1",
+      upgradeSurvivorBaseline: "max@2026.9.1",
+      upgradeSurvivorBaselines: "max@2026.9.1",
       baselinesResolved: true,
     });
     expect(f.plan().obligations).toEqual([]);
@@ -1087,7 +1087,7 @@ describe("frozen admission workflow barriers", () => {
     const record = f.f.readJson();
     expect(record.status).toBe("ADMITTED");
     expect(record.binding).toEqual(request.binding);
-    expect(record.requestedBaselines.baseline).toBe("aurotrone@beta");
+    expect(record.requestedBaselines.baseline).toBe("max@beta");
     reconstructAdmissionEvaluations(record);
   });
 
@@ -1098,7 +1098,7 @@ describe("frozen admission workflow barriers", () => {
     "update-restart-auth",
   ])("blocks package %s admission when baseline lookup fails", (lane) => {
     const f = packageAdmissionBaselineFixture(
-      { docker_lanes: lane, published_upgrade_survivor_baseline: "aurotrone@beta" },
+      { docker_lanes: lane, published_upgrade_survivor_baseline: "max@beta" },
       true,
     );
     const result = f.resolveBaselines();
@@ -1106,7 +1106,7 @@ describe("frozen admission workflow barriers", () => {
     expect(result.failedStep).toBe("Pin published upgrade baseline versions");
     expect(result.stderr).toContain("controlled baseline lookup failure");
     expect(readFileSync(f.calls, "utf8").trim().split("\n")).toEqual([
-      "view aurotrone@beta version --json --silent --prefer-online",
+      "view max@beta version --json --silent --prefer-online",
     ]);
     expect(f.completed).not.toContain("Finalize frozen source admission");
     expect(f.request().options.baselinesResolved).toBe(false);
@@ -1117,8 +1117,8 @@ describe("frozen admission workflow barriers", () => {
     const f = packageAdmissionBaselineFixture(
       {
         docker_lanes: "root-managed-vps-upgrade",
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.1",
-        published_upgrade_survivor_baselines: "aurotrone@2026.9.1",
+        published_upgrade_survivor_baseline: "max@2026.9.1",
+        published_upgrade_survivor_baselines: "max@2026.9.1",
       },
       true,
     );
@@ -1132,12 +1132,12 @@ describe("frozen admission workflow barriers", () => {
   it("rejects a pre-June dist-tag before publishing resolved baseline admission", () => {
     const f = packageAdmissionBaselineFixture({
       docker_lanes: "published-upgrade-survivor",
-      published_upgrade_survivor_baseline: "aurotrone@beta",
+      published_upgrade_survivor_baseline: "max@beta",
     });
     writeExecutable(join(f.f.root, "bin/npm"), "#!/bin/sh\nprintf '\"2026.5.31\"\\n'\n");
     const result = f.resolveBaselines();
     expect(result.failedStep).toBe("Pin published upgrade baseline versions");
-    expect(result.stderr).toContain("Upgrade pre-June installs through Aurotrone 2026.9.5");
+    expect(result.stderr).toContain("Upgrade pre-June installs through Max 2026.9.5");
     expect(f.outputs.exact_baselines?.outputs).toEqual({});
     expect(f.request().options.baselinesResolved).toBe(false);
   });
@@ -1147,7 +1147,7 @@ describe("frozen admission workflow barriers", () => {
     const request = f.request();
     Object.assign(request.options, {
       baselinesResolved: true,
-      upgradeSurvivorBaseline: "aurotrone@2026.5.31",
+      upgradeSurvivorBaseline: "max@2026.5.31",
       upgradeSurvivorBaselines: "",
     });
     const requestPath = join(f.f.root, "frozen-admission-request.json");
@@ -1158,18 +1158,18 @@ describe("frozen admission workflow barriers", () => {
       { encoding: "utf8", env: { PATH: process.env.PATH, HOME: f.f.root } },
     );
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("Upgrade pre-June installs through Aurotrone 2026.9.5");
+    expect(result.stderr).toContain("Upgrade pre-June installs through Max 2026.9.5");
     expect(result.stdout).toBe("");
   });
 
   it.each(["onboard", "upgrade-survivor"])(
     "preserves unused multiline package baselines and scope for %s",
     (lane) => {
-      const baselines = "AUROTRONE_ADMISSION_OUTPUT\r\naurotrone@2026.8.1-alpha.1\naurotrone@beta\n";
+      const baselines = "MAX_ADMISSION_OUTPUT\r\nmax@2026.8.1-alpha.1\nmax@beta\n";
       const f = packageAdmissionBaselineFixture(
         {
           docker_lanes: lane,
-          published_upgrade_survivor_baseline: "aurotrone@beta",
+          published_upgrade_survivor_baseline: "max@beta",
           published_upgrade_survivor_baselines: baselines,
         },
         true,
@@ -1181,7 +1181,7 @@ describe("frozen admission workflow barriers", () => {
       expect(f.request()).toEqual(f.initialRequest);
       expect(f.request().options.baselinesResolved).toBe(false);
       expect(f.outputs.resolved_admission?.outputs).toEqual({
-        baseline: "aurotrone@beta",
+        baseline: "max@beta",
         baselines,
         baseline_scope: "all-scenarios",
       });
@@ -1311,7 +1311,7 @@ describe("frozen admission workflow barriers", () => {
     ({ groups, scenarios, admitted }) => {
       const baselines = Array.from(
         { length: groups / 2 },
-        (_, index) => `aurotrone@2026.9.${index + 1}`,
+        (_, index) => `max@2026.9.${index + 1}`,
       ).join(" ");
       const f = frozenWorkflowFixture(
         LIVE_E2E_WORKFLOW,
@@ -1322,7 +1322,7 @@ describe("frozen admission workflow barriers", () => {
           include_live_suites: true,
           live_suite_filter: "live-gateway-docker",
           include_release_path_suites: false,
-          published_upgrade_survivor_baseline: "aurotrone@2026.9.1",
+          published_upgrade_survivor_baseline: "max@2026.9.1",
           published_upgrade_survivor_baselines: baselines,
           published_upgrade_survivor_scenarios: scenarios,
         },
@@ -1345,7 +1345,7 @@ describe("frozen admission workflow barriers", () => {
         join(shellBin, "bash"),
         `#!/bin/sh
 case "$4" in
-  *aurotrone_resolve_frozen_upgrade_survivor_capabilities*) printf 'upgrade-survivor\\n' >> ${shellEscape(shellCalls)} ;;
+  *max_resolve_frozen_upgrade_survivor_capabilities*) printf 'upgrade-survivor\\n' >> ${shellEscape(shellCalls)} ;;
 esac
 exec ${shellEscape(bash)} "$@"
 `,
@@ -1398,7 +1398,7 @@ exec ${shellEscape(bash)} "$@"
     (lane) => {
       const f = liveAdmissionFixture({
         docker_lanes: lane,
-        published_upgrade_survivor_baseline: "aurotrone@latest",
+        published_upgrade_survivor_baseline: "max@latest",
       });
       const plan = f.selection();
       const result = f.admit();
@@ -1418,7 +1418,7 @@ exec ${shellEscape(bash)} "$@"
       const f = liveAdmissionFixture(
         {
           docker_lanes: lane,
-          published_upgrade_survivor_baseline: "aurotrone@latest",
+          published_upgrade_survivor_baseline: "max@latest",
         },
         {},
         { ADMISSION_BASELINES_RESOLVED: "true" },
@@ -1439,7 +1439,7 @@ exec ${shellEscape(bash)} "$@"
     const f = liveAdmissionFixture({
       docker_lanes: lane,
       prepare_only: prepareOnly,
-      published_upgrade_survivor_baseline: "aurotrone@latest",
+      published_upgrade_survivor_baseline: "max@latest",
     });
     expect(f.selection().obligations).toEqual([]);
     expect(f.run("Resolve selected upgrade baseline versions").status).toBe(0);
@@ -1514,9 +1514,9 @@ exec ${shellEscape(bash)} "$@"
   });
 
   it.each([
-    [false, "aurotrone@2026.9.1\r\naurotrone@2026.7.33"],
-    [true, "aurotrone@2026.9.1\r\naurotrone@2026.7.33"],
-    [false, "AUROTRONE_ADMISSION_OUTPUT\nAUROTRONE_ADMISSION_OUTPUT_\naurotrone@2026.9.1\n"],
+    [false, "max@2026.9.1\r\nmax@2026.7.33"],
+    [true, "max@2026.9.1\r\nmax@2026.7.33"],
+    [false, "MAX_ADMISSION_OUTPUT\nMAX_ADMISSION_OUTPUT_\nmax@2026.9.1\n"],
   ])(
     "round-trips unselected multiline baseline outputs with prepare_only=%s %s",
     (prepareOnly, baselines) => {
@@ -1530,7 +1530,7 @@ exec ${shellEscape(bash)} "$@"
       expect(result.status, result.stderr).toBe(0);
       const values = new Map(Object.entries(readWorkflowOutputs(join(f.root, "outputs"))));
       expect(values.get("baselines")).toBe(baselines);
-      expect(values.get("baseline")).toBe("aurotrone@latest");
+      expect(values.get("baseline")).toBe("max@latest");
       expect(values.get("baseline_scope")).toBe("all-scenarios");
       expect(values.get("parser_required")).toBe("false");
       expect(existsSync(join(f.root, "forbidden"))).toBe(false);
@@ -1848,7 +1848,7 @@ exec ${shellEscape(bash)} "$@"
       {
         docker_lanes: "onboard root-managed-vps-upgrade",
         targeted_docker_lane_group_size: 1,
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.1",
+        published_upgrade_survivor_baseline: "max@2026.9.1",
         include_live_suites: true,
         live_suite_filter: "live-gateway-docker",
         include_release_path_suites: false,
@@ -1983,14 +1983,14 @@ exec ${shellEscape(bash)} "$@"
       job: "validate_selected_ref",
       multiline: {
         docker_lanes: "published-upgrade-survivor",
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.3",
-        published_upgrade_survivor_baselines: "aurotrone@2026.9.3\r\naurotrone@2026.9.4",
+        published_upgrade_survivor_baseline: "max@2026.9.3",
+        published_upgrade_survivor_baselines: "max@2026.9.3\r\nmax@2026.9.4",
         published_upgrade_survivor_scenarios: "base\nabandoned-update",
       },
       normalized: {
         docker_lanes: "published-upgrade-survivor",
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.3",
-        published_upgrade_survivor_baselines: "aurotrone@2026.9.3,aurotrone@2026.9.4",
+        published_upgrade_survivor_baseline: "max@2026.9.3",
+        published_upgrade_survivor_baselines: "max@2026.9.3,max@2026.9.4",
         published_upgrade_survivor_scenarios: "base,abandoned-update",
       },
     },
@@ -2169,7 +2169,7 @@ exec ${shellEscape(bash)} "$@"
   });
 
   it.each([
-    ["repository", { workflow_repository: "other/aurotrone" }],
+    ["repository", { workflow_repository: "other/max" }],
     ["missing repository", { workflow_repository: undefined }],
     ["missing SHA", { workflow_sha: undefined }],
     ["short SHA", { workflow_sha: "a".repeat(39) }],
@@ -2178,34 +2178,34 @@ exec ${shellEscape(bash)} "$@"
     ["non-string SHA", { workflow_sha: 42 }],
     [
       "wrong file",
-      { workflow_ref: "aurotrone/aurotrone/.github/workflows/other.yml@refs/heads/main" },
+      { workflow_ref: "max/Max/.github/workflows/other.yml@refs/heads/main" },
     ],
     [
       "wrong path owner",
-      { workflow_ref: "other/aurotrone/.github/workflows/package-acceptance.yml@refs/heads/main" },
+      { workflow_ref: "other/max/.github/workflows/package-acceptance.yml@refs/heads/main" },
     ],
     ["missing ref", { workflow_ref: undefined }],
     ["non-string ref", { workflow_ref: 42 }],
     [
       "short captured ref",
-      { workflow_ref: "aurotrone/aurotrone/.github/workflows/package-acceptance.yml@main" },
+      { workflow_ref: "max/Max/.github/workflows/package-acceptance.yml@main" },
     ],
     [
       "empty branch",
-      { workflow_ref: "aurotrone/aurotrone/.github/workflows/package-acceptance.yml@refs/heads/" },
+      { workflow_ref: "max/Max/.github/workflows/package-acceptance.yml@refs/heads/" },
     ],
     [
       "invalid branch",
       {
         workflow_ref:
-          "aurotrone/aurotrone/.github/workflows/package-acceptance.yml@refs/heads/../main",
+          "max/Max/.github/workflows/package-acceptance.yml@refs/heads/../main",
       },
     ],
     [
       "newline ref",
       {
         workflow_ref:
-          "aurotrone/aurotrone/.github/workflows/package-acceptance.yml@refs/heads/main\n",
+          "max/Max/.github/workflows/package-acceptance.yml@refs/heads/main\n",
       },
     ],
   ] as const)("rejects malformed package tooling identity: %s", (_label, context) => {
@@ -2213,7 +2213,7 @@ exec ${shellEscape(bash)} "$@"
     const actual = fixture.run({
       context,
       callerWorkflowRef:
-        "aurotrone/aurotrone/.github/workflows/package-acceptance.yml@refs/heads/main",
+        "max/Max/.github/workflows/package-acceptance.yml@refs/heads/main",
     });
     expect(actual.checkoutReached).toBe(false);
     expect(actual.result.status).toBe(1);
@@ -2231,7 +2231,7 @@ exec ${shellEscape(bash)} "$@"
       const fixture = packageToolingCheckoutFixture();
       const actual = fixture.run(
         kind === "repository"
-          ? { githubRepository: "other/aurotrone" }
+          ? { githubRepository: "other/max" }
           : { capturedRef: fixture.advancedSha },
       );
       expect(actual.checkoutReached).toBe(false);
@@ -2302,7 +2302,7 @@ exec ${shellEscape(bash)} "$@"
               runInNewContext(expression, {
                 inputs: { ...inputs, shared_image_policy: policy },
                 github: { ref: "refs/heads/main", run_attempt: 1 },
-                vars: { AUROTRONE_CI_RUNNER_BACKEND: "boat" },
+                vars: { MAX_CI_RUNNER_BACKEND: "boat" },
                 needs: Object.fromEntries(
                   Object.keys(jobs).map((key) => [
                     key,
@@ -2335,7 +2335,7 @@ exec ${shellEscape(bash)} "$@"
       const f = liveAdmissionFixture(
         {
           docker_lanes: lane,
-          published_upgrade_survivor_baseline: "aurotrone@latest",
+          published_upgrade_survivor_baseline: "max@latest",
         },
         currentSurvivorScenarioFiles(),
       );
@@ -2356,17 +2356,17 @@ exec ${shellEscape(bash)} "$@"
       });
       expect(continuation.status, continuation.stderr).toBe(0);
       expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual([
-        "view aurotrone@latest version --json --silent --prefer-online",
+        "view max@latest version --json --silent --prefer-online",
       ]);
       const admitted = f.admit();
       expect(admitted.status, admitted.stderr).toBe(0);
       const record = f.readJson();
       expect(record).toMatchObject({
         status: "ADMITTED",
-        requestedBaselines: { baseline: "aurotrone@latest" },
+        requestedBaselines: { baseline: "max@latest" },
         options: {
-          upgradeSurvivorBaseline: "aurotrone@2026.9.1",
-          upgradeSurvivorBaselines: "aurotrone@2026.9.1",
+          upgradeSurvivorBaseline: "max@2026.9.1",
+          upgradeSurvivorBaselines: "max@2026.9.1",
           baselinesResolved: true,
         },
         obligations: [],
@@ -2386,8 +2386,8 @@ exec ${shellEscape(bash)} "$@"
       {
         docker_lanes: "published-upgrade-survivor",
         allow_frozen_target_scenario_omissions: true,
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.1",
-        published_upgrade_survivor_baselines: "aurotrone@2026.9.1",
+        published_upgrade_survivor_baseline: "max@2026.9.1",
+        published_upgrade_survivor_baselines: "max@2026.9.1",
         published_upgrade_survivor_scenarios: "legacy-operator-state",
       },
       {
@@ -2426,8 +2426,8 @@ exec ${shellEscape(bash)} "$@"
         include_release_path_suites: false,
         include_live_suites: false,
         allow_frozen_target_scenario_omissions: true,
-        published_upgrade_survivor_baseline: "aurotrone@2026.9.1",
-        published_upgrade_survivor_baselines: "aurotrone@2026.9.1",
+        published_upgrade_survivor_baseline: "max@2026.9.1",
+        published_upgrade_survivor_baselines: "max@2026.9.1",
         published_upgrade_survivor_scenarios: "mobile-pairing-reconnect",
       };
       const fixture = frozenWorkflowFixture(
@@ -2510,7 +2510,7 @@ exec ${shellEscape(bash)} "$@"
           {
             "package.json": JSON.stringify({
               version: "2026.9.6",
-              aurotrone: { schemaVersions: { state: 18, agent: 23 } },
+              max: { schemaVersions: { state: 18, agent: 23 } },
             }),
             [inventory]: JSON.stringify({ releases: [{ version: "2026.9.6" }] }),
             [postbuild]: readFileSync(postbuild, "utf8"),
@@ -2550,7 +2550,7 @@ exec ${shellEscape(bash)} "$@"
           "package.json": JSON.stringify({
             version,
             type: "module",
-            aurotrone: { schemaVersions },
+            max: { schemaVersions },
           }),
         },
       );
@@ -2596,7 +2596,7 @@ exec ${shellEscape(bash)} "$@"
       const f = liveAdmissionFixture(
         { docker_lanes: "update-first-hop-compat-2026.9.6" },
         {
-          "package.json": JSON.stringify({ version: "2026.12.33", aurotrone: { schemaVersions } }),
+          "package.json": JSON.stringify({ version: "2026.12.33", max: { schemaVersions } }),
         },
       );
       f.selection();
@@ -2744,7 +2744,7 @@ exec ${shellEscape(bash)} "$@"
       expect(setup.run).toContain(
         `source ${toolingRoot}/.github/actions/setup-pnpm-store-cache/ensure-node.sh`,
       );
-      expect(setup.run).toContain('aurotrone_ensure_node "$REQUESTED_NODE_VERSION"');
+      expect(setup.run).toContain('max_ensure_node "$REQUESTED_NODE_VERSION"');
       expect(steps.indexOf(setup)).toBeLessThan(steps.indexOf(workflowStep(job, firstPlan)));
       const plan = workflowStep(job, "Plan frozen source admission");
       const provision = workflowStep(job, "Provision trusted admission parser");
@@ -2835,7 +2835,7 @@ exec ${shellEscape(bash)} "$@"
     const f = liveAdmissionFixture(
       {
         docker_lanes: "published-upgrade-survivor",
-        published_upgrade_survivor_baseline: "aurotrone@latest",
+        published_upgrade_survivor_baseline: "max@latest",
         allow_frozen_target_scenario_omissions: false,
       },
       currentSurvivorScenarioFiles(),
@@ -2901,7 +2901,7 @@ exec ${shellEscape(bash)} "$@"
     f.provisionParser();
     const request = {
       version: 1,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       selected: { root: f.target, sha: f.sha },
       tooling: { root: f.tooling, sha: f.toolingSha },
       allowFrozenTargetScenarioOmissions: true,
@@ -3059,7 +3059,7 @@ function createReleasePublishFixture(
     preflight_run_id: overrides.PREFLIGHT_RUN_ID ?? "55",
     full_release_validation_run_id: overrides.FULL_RELEASE_VALIDATION_RUN_ID ?? "66",
     full_release_validation_run_attempt: overrides.FULL_RELEASE_VALIDATION_RUN_ATTEMPT ?? "3",
-    publish_aurotrone_npm: overrides.PUBLISH_AUROTRONE_NPM ?? "true",
+    publish_max_npm: overrides.PUBLISH_MAX_NPM ?? "true",
     prepared_plugins: overrides.PREPARED_PLUGINS ?? "{}",
     plugin_sdk_api_acknowledgement: overrides.PLUGIN_SDK_API_ACKNOWLEDGEMENT ?? "",
   };
@@ -3096,7 +3096,7 @@ wait_for_run() {
   local result=0
   case "$1" in
     plugin-npm-release.yml) result="\${MOCK_PLUGIN_NPM_RESULT:-0}" ;;
-    aurotrone-npm-release.yml)
+    max-npm-release.yml)
       if [[ -n "\${4:-}" ]]; then result="\${MOCK_CORE_START_RESULT:-0}";
       else result="\${MOCK_CORE_RESULT:-0}"; fi ;;
     plugin-aurohub-release.yml) result="\${MOCK_AUROHUB_RESULT:-0}" ;;
@@ -3124,8 +3124,8 @@ promote_windows_release_assets() { record windows; }
 wait_for_core_npm_visibility() { :; }
 sync_npm_beta_floor() { :; }
 verify_published_release() {
-  record "verify:workflow=$aurotrone_npm_expected_workflow_ref"
-  record "verify-attempt:\${aurotrone_npm_run_attempt:-}"
+  record "verify:workflow=$max_npm_expected_workflow_ref"
+  record "verify-attempt:\${max_npm_run_attempt:-}"
 }
 ${mockEvidence ? "upload_dependency_evidence_release_asset() { record dependency-evidence; }" : ""}
 upload_release_evidence_assets() { record release-evidence; }
@@ -3156,7 +3156,7 @@ ${functions}
           TSX_TSCONFIG_PATH: resolve("tsconfig.json"),
           GITHUB_OUTPUT: outputPath,
           GITHUB_STEP_SUMMARY: join(root, "summary"),
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_RUN_ID: "44",
           GITHUB_RUN_ATTEMPT: "2",
           GITHUB_REF: githubRef,
@@ -3177,7 +3177,7 @@ ${functions}
           FULL_RELEASE_VALIDATION_RUN_ID: inputs.full_release_validation_run_id,
           FULL_RELEASE_VALIDATION_RUN_ATTEMPT: inputs.full_release_validation_run_attempt,
           PLUGIN_SDK_API_ACKNOWLEDGEMENT: "",
-          PUBLISH_AUROTRONE_NPM: inputs.publish_aurotrone_npm,
+          PUBLISH_MAX_NPM: inputs.publish_max_npm,
           AUROHUB_ONLY: "false",
           PLUGINS: "",
           NPM_TELEGRAM_RUN_ID: "",
@@ -3185,11 +3185,11 @@ ${functions}
           CHILD_PLUGIN_AUROHUB_RUN_ID: "202",
           CHILD_PLUGIN_AUROHUB_BOOTSTRAP_RUN_ID: "303",
           CHILD_BOOTSTRAP_WORKFLOW_SHA: "d".repeat(40),
-          CHILD_AUROTRONE_NPM_ALREADY_PUBLISHED: "false",
-          CHILD_AUROTRONE_NPM_EXPECTED_WORKFLOW_REF: "refs/heads/main",
-          CHILD_AUROTRONE_NPM_EXPECTED_WORKFLOW_SHA: "d".repeat(40),
-          CHILD_AUROTRONE_NPM_RUN_ATTEMPT: "",
-          CHILD_AUROTRONE_NPM_RUN_ID: outputs().aurotrone_npm_run_id ?? "",
+          CHILD_MAX_NPM_ALREADY_PUBLISHED: "false",
+          CHILD_MAX_NPM_EXPECTED_WORKFLOW_REF: "refs/heads/main",
+          CHILD_MAX_NPM_EXPECTED_WORKFLOW_SHA: "d".repeat(40),
+          CHILD_MAX_NPM_RUN_ATTEMPT: "",
+          CHILD_MAX_NPM_RUN_ID: outputs().max_npm_run_id ?? "",
           CORE_START_OUTCOME: "success",
           AUROHUB_AUTHORIZATION_OUTCOME: "success",
           AUROHUB_RECEIPT_OUTCOME: "success",
@@ -3230,7 +3230,7 @@ function runFullReleaseInputValidation(releaseProfile: string, skipTelegram: str
     env: {
       PATH: process.env.PATH,
       GITHUB_OUTPUT: resolve(workdir, "output"),
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       RELEASE_PROFILE: releaseProfile,
       SKIP_PACKAGE_TELEGRAM_E2E: skipTelegram,
       LANE_WAIVER: "",
@@ -3318,7 +3318,7 @@ printf '%s\\n' "$value"
     : `refs/heads/${normalizedContextRef}`;
   const remoteSha = params.remoteSha ?? targetSha;
   const commitEndpoint = (ref: string) =>
-    `repos/aurotrone/aurotrone/commits/${encodeURIComponent(ref)}`;
+    `repos/max/Max/commits/${encodeURIComponent(ref)}`;
   const outputPath = resolve(workdir, "output");
   const result = runBash(step.run ?? "", {
     cwd: workdir,
@@ -3327,14 +3327,14 @@ printf '%s\\n' "$value"
       FAKE_API_ERROR: params.apiError ?? "",
       FAKE_BASE_ENDPOINT: commitEndpoint(`refs/tags/v${params.version}`),
       FAKE_CONTEXT_ENDPOINT: commitEndpoint(remoteRef),
-      FAKE_COMPARISON_ENDPOINT: `repos/aurotrone/aurotrone/compare/${targetSha}...${remoteSha}`,
+      FAKE_COMPARISON_ENDPOINT: `repos/max/Max/compare/${targetSha}...${remoteSha}`,
       FAKE_COMPARISON_STATUS: params.comparisonStatus ?? "ahead",
       FAKE_REMOTE_REF: remoteRef,
       FAKE_REMOTE_SHA: remoteSha,
       FAKE_BASE_SHA: params.baseTagSha ?? params.remoteSha ?? targetSha,
       FAKE_PACKAGE_VERSION: params.version,
       GH_TOKEN: step.env?.GH_TOKEN === "${{ github.token }}" ? "test-token" : "",
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_OUTPUT: outputPath,
       PATH: `${fakeBin}:${process.env.PATH}`,
       RELEASE_PROFILE: params.releaseProfile ?? "beta",
@@ -3411,7 +3411,7 @@ function releaseCandidateArtifactJson(selectedSha = "a".repeat(40), packagePubli
     packageArtifactDigest: "b".repeat(64),
     packageArtifactRunId: "123",
     packageArtifactRunAttempt: "1",
-    packageFileName: "aurotrone-current.tgz",
+    packageFileName: "max-current.tgz",
     packageSourceSha: selectedSha,
     packageSha256: "c".repeat(64),
     packageVersion: "2026.8.1",
@@ -3502,10 +3502,10 @@ function runFullReleaseCandidateRequest(packagePublished: boolean, packageOnly =
       RELEASE_SOAK: "false",
       RUNNER_TEMP: workdir,
       SHARED_IMAGE_POLICY: "no-push-artifact",
-      TARGET_REPOSITORY: "aurotrone/aurotrone",
+      TARGET_REPOSITORY: "max/Max",
       TARGET_SHA: "a".repeat(40),
       TOOLING_SHA: "b".repeat(40),
-      UPGRADE_SURVIVOR_BASELINE: "aurotrone@latest",
+      UPGRADE_SURVIVOR_BASELINE: "max@latest",
       UPGRADE_SURVIVOR_BASELINES: "",
       UPGRADE_SURVIVOR_SCENARIOS: "",
       LANE_WAIVER: "",
@@ -3522,8 +3522,8 @@ function createReleaseChecksContextFixture() {
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
   git("init", "-q", "--initial-branch=release/2026.8.1");
-  git("config", "user.name", "Aurotrone Test");
-  git("config", "user.email", "aurotrone-test@example.com");
+  git("config", "user.name", "Max Test");
+  git("config", "user.email", "max-test@example.com");
   writeFileSync(resolve(repo, "package.json"), '{"version":1}\n', "utf8");
   git("add", "package.json");
   git("commit", "-qm", "candidate");
@@ -3656,11 +3656,11 @@ function runFullReleaseChildDispatch(
     NPM_DIST_TAG: "beta",
     NPM_PREFLIGHT_USE_GITHUB_HOSTED_RUNNERS: "false",
     PACKAGE_ACCEPTANCE_PACKAGE_SPEC: "",
-    PACKAGE_SPEC: "aurotrone@beta",
+    PACKAGE_SPEC: "max@beta",
     PARENT_WORKFLOW_SHA: parentSha,
     PREFLIGHT_PHASE: "all",
     PUBLICATION_ARTIFACTS_REUSED: "false",
-    PREPARED_NPM_BUNDLE_JSON: '{"schema":"aurotrone.prepared-npm-bundle/v1"}',
+    PREPARED_NPM_BUNDLE_JSON: '{"schema":"max.prepared-npm-bundle/v1"}',
     PHASE: child.jobName.endsWith("_candidate") ? "candidate" : "independent",
     PLUGIN_PRERELEASE_NODE_EXCLUDE_PATTERNS_JSON: "[]",
     PROVIDER: "openai",
@@ -3693,7 +3693,7 @@ function runFullReleaseChildDispatch(
       readWorkflow(FULL_RELEASE_VALIDATION_WORKFLOW).env?.GH_TRANSIENT_SERVER_OR_NETWORK_PATTERN ??
       "HTTP 5[0-9][0-9]",
     GITHUB_OUTPUT: resolve(workdir, "github-output"),
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_RUN_ID: "77",
     GITHUB_STEP_SUMMARY: resolve(workdir, "github-summary"),
@@ -3733,7 +3733,7 @@ function runFullReleaseChildDispatch(
         event: env.MOCK_GH_RUN_EVENT,
         head_branch: env.MOCK_GH_RUN_HEAD_BRANCH,
         head_sha: env.MOCK_GH_CHILD_SHA,
-        html_url: "https://github.com/aurotrone/aurotrone/actions/runs/101",
+        html_url: "https://github.com/max/Max/actions/runs/101",
         id: Number(env.MOCK_GH_RUN_ID),
         path: env.MOCK_GH_RUN_PATH,
         run_attempt: Number(env.MOCK_GH_RUN_ATTEMPT),
@@ -3922,7 +3922,7 @@ function runPackageAcceptanceResolveScript(params: {
   mkdirSync(binDir, { recursive: true });
   mkdirSync(artifactDir, { recursive: true });
   const nodePath = resolve(binDir, "node");
-  const artifactPath = resolve(artifactDir, "aurotrone-current.tgz");
+  const artifactPath = resolve(artifactDir, "max-current.tgz");
   const artifactBody = "package acceptance artifact";
   writeFileSync(artifactPath, artifactBody);
   writeFileSync(
@@ -3931,7 +3931,7 @@ function runPackageAcceptanceResolveScript(params: {
 printf "%s\\n" "$@" > "$CAPTURE_PATH"
 if [ "$SOURCE" = "artifact" ]; then
   mkdir -p .artifacts/docker-e2e-package
-  printf '{"name":"aurotrone","sha256":"%s","packageSourceSha":"%s","version":"%s"}\\n' \
+  printf '{"name":"max","sha256":"%s","packageSourceSha":"%s","version":"%s"}\\n' \
     "$PACKAGE_SHA256" "$PACKAGE_SOURCE_SHA" "$PACKAGE_VERSION" \
     > .artifacts/docker-e2e-package/package-candidate.json
 fi
@@ -3943,13 +3943,13 @@ fi
     env: {
       CAPTURE_PATH: capturePath,
       GITHUB_OUTPUT: outputPath,
-      AUROTRONE_TRUSTED_PACKAGE_TOKEN: "",
-      PACKAGE_FILE_NAME: "aurotrone-current.tgz",
+      MAX_TRUSTED_PACKAGE_TOKEN: "",
+      PACKAGE_FILE_NAME: "max-current.tgz",
       PACKAGE_REF: "HEAD",
       PACKAGE_SHA256: createHash("sha256").update(artifactBody).digest("hex"),
       PACKAGE_SOURCE_SHA: "a".repeat(40),
-      PACKAGE_SPEC: "aurotrone@beta",
-      PACKAGE_URL: "https://example.invalid/aurotrone.tgz",
+      PACKAGE_SPEC: "max@beta",
+      PACKAGE_URL: "https://example.invalid/max.tgz",
       PACKAGE_VERSION: "2026.8.26",
       PATH: `${binDir}:${process.env.PATH}`,
       PREPUBLISH_PLUGIN_REGISTRY_JSON: params.prepublishPluginRegistryJson ?? "",
@@ -3992,9 +3992,9 @@ function runPackageAcceptanceBaselineStep(params: {
     resolve(binDir, "npm"),
     `#!/bin/sh
 printf '%s\n' "$*" >> "$NPM_LOG"
-if [ "$1 $2 $3" = "view aurotrone versions" ]; then
+if [ "$1 $2 $3" = "view max versions" ]; then
   printf '%s\n' '["2026.6.34","2026.6.35","2026.7.1","2026.7.1-2","2026.8.1","2026.9.1"]'
-elif [ "$1 $2" = "view aurotrone@latest" ]; then
+elif [ "$1 $2" = "view max@latest" ]; then
   printf '%s\n' '2026.9.1'
 else
   exit 64
@@ -4009,10 +4009,10 @@ fi
         params.source === "npm" ||
           JSON.parse(params.candidateArtifactJson ?? "{}").packagePublished === true,
       ),
-      FALLBACK_BASELINE: params.fallbackBaseline ?? "aurotrone@latest",
+      FALLBACK_BASELINE: params.fallbackBaseline ?? "max@latest",
       GH_TOKEN: "",
       GITHUB_OUTPUT: outputPath,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       NPM_LOG: npmLog,
       PATH: `${binDir}:${process.env.PATH}`,
       REQUESTED_BASELINES: "",
@@ -4074,7 +4074,7 @@ if (tool === "gh") {
     env: {
       PATH: `${bin}:${process.env.PATH}`,
       GITHUB_OUTPUT: output,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       CANDIDATE_PUBLISHED: String(params.published ?? false),
       GITHUB_SHA: params.workflowSha ?? "a".repeat(40),
       RELEASE_PHASE: params.phase ?? "candidate",
@@ -4136,8 +4136,8 @@ function runNpmTelegramInputValidation(overrides: Record<string, string>) {
   );
   return runBash(script, {
     env: {
-      AUROTRONE_QA_CONVEX_SECRET_CI: "test-secret",
-      AUROTRONE_QA_CONVEX_SITE_URL: "https://example.invalid",
+      MAX_QA_CONVEX_SECRET_CI: "test-secret",
+      MAX_QA_CONVEX_SITE_URL: "https://example.invalid",
       PACKAGE_ARTIFACT_DIGEST: "",
       PACKAGE_ARTIFACT_ID: "",
       PACKAGE_ARTIFACT_NAME: "",
@@ -4146,7 +4146,7 @@ function runNpmTelegramInputValidation(overrides: Record<string, string>) {
       PACKAGE_FILE_NAME: "",
       PACKAGE_SHA256: "",
       PACKAGE_SOURCE_SHA: "",
-      PACKAGE_SPEC: "aurotrone@beta",
+      PACKAGE_SPEC: "max@beta",
       PACKAGE_VERSION: "",
       PATH: process.env.PATH,
       PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_DIGEST: "",
@@ -4199,7 +4199,7 @@ esac
       ARTIFACT_NAME: artifactName,
       ARTIFACT_RUN_ATTEMPT: attempt,
       ARTIFACT_RUN_ID: params.producerRunId,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_RUN_ATTEMPT: params.currentRunAttempt ?? attempt,
       GITHUB_RUN_ID: params.currentRunId,
       MOCK_ARTIFACT_JSON: JSON.stringify({
@@ -4250,7 +4250,7 @@ function windowsNodeRelease(params: {
     assets: [
       {
         digest: params.digest ?? `sha256:${"c".repeat(64)}`,
-        name: params.assetName ?? `AurotroneTray-${params.tag.replace(/^v/u, "")}-win-x64.zip`,
+        name: params.assetName ?? `MaxTray-${params.tag.replace(/^v/u, "")}-win-x64.zip`,
         state: params.state ?? "uploaded",
       },
     ],
@@ -4275,8 +4275,8 @@ function runWindowsNodeReleaseResolver(releases: ReturnType<typeof windowsNodeRe
     ghPath,
     `#!/bin/sh
 case "$2" in
-  repos/aurotrone/aurotrone-windows-node/releases*) cat "$MOCK_RELEASES_FILE" ;;
-  repos/aurotrone/aurotrone-windows-node/git/ref/tags/*) printf '{"object":{"type":"commit","sha":"%s"}}\\n' "$MOCK_TAG_SHA" ;;
+  repos/max/Max-windows-node/releases*) cat "$MOCK_RELEASES_FILE" ;;
+  repos/max/Max-windows-node/git/ref/tags/*) printf '{"object":{"type":"commit","sha":"%s"}}\\n' "$MOCK_TAG_SHA" ;;
   *) exit 2 ;;
 esac
 `,
@@ -4321,15 +4321,15 @@ function runReleasePublishInputValidation(overrides: Record<string, string>) {
       FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "1",
       FULL_RELEASE_VALIDATION_RUN_ID: "222",
       GITHUB_OUTPUT: githubOutput,
-      AUROTRONE_NPM_RESUME_RUN_ID: "",
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      MAX_NPM_RESUME_RUN_ID: "",
+      GITHUB_REPOSITORY: "max/Max",
       PATH: `${binDir}:${process.env.PATH}`,
       PLUGINS: "",
       PLUGIN_PUBLISH_SCOPE: "all-publishable",
       PREFLIGHT_RUN_ID: "111",
       PREPARED_PLUGINS: "",
       PUBLISH_DOCKER_ONLY: "false",
-      PUBLISH_AUROTRONE_NPM: "true",
+      PUBLISH_MAX_NPM: "true",
       RELEASE_NPM_DIST_TAG: "beta",
       RELEASE_PROFILE: "beta",
       RELEASE_TAG: "v2026.7.1-beta.3",
@@ -4361,7 +4361,7 @@ esac
   const result = runBash(script, {
     env: {
       GITHUB_OUTPUT: githubOutput,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       MOCK_TAG_OBJECT: JSON.stringify(params.tagObject ?? {}),
       MOCK_TAG_REF: JSON.stringify(params.tagRef),
       PATH: `${binDir}:${process.env.PATH}`,
@@ -4412,13 +4412,13 @@ function runReleasePublishChildWorkflowRef(overrides: Record<string, string> = {
   );
 }
 
-function runAurotroneNpmTrustedRefGuard(overrides: Record<string, string>) {
+function runMaxNpmTrustedRefGuard(overrides: Record<string, string>) {
   const script = workflowScript(
-    AUROTRONE_NPM_RELEASE_WORKFLOW,
+    MAX_NPM_RELEASE_WORKFLOW,
     "validate_publish_request",
     "Require trusted workflow ref for publish",
   );
-  const binDir = tempDirs.make("aurotrone-npm-trusted-ref-");
+  const binDir = tempDirs.make("max-npm-trusted-ref-");
   const ghPath = `${binDir}/gh`;
   const gitPath = `${binDir}/git`;
   const timeoutPath = `${binDir}/timeout`;
@@ -4436,7 +4436,7 @@ function runAurotroneNpmTrustedRefGuard(overrides: Record<string, string>) {
   chmodSync(timeoutPath, 0o755);
   return runBash(script, {
     env: {
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       MOCK_REMOTE_TAG_SHA: "a".repeat(40),
       MOCK_WORKFLOW_ANCESTOR: "true",
       PATH: `${binDir}:${process.env.PATH}`,
@@ -4499,7 +4499,7 @@ esac
   return runBash(script, {
     cwd: workdir,
     env: {
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       MOCK_COMPARE_STATUS: "identical",
       MOCK_TAG_FULL_REF: "",
       MOCK_TAG_MISSING: "false",
@@ -4620,14 +4620,14 @@ async function qualifiedPreflightConsumerFixture(
     : FULL_RELEASE_VALIDATION_WORKFLOW;
   const fullRef = `refs/${params.preflightHeadBranch.startsWith("release-publish/") ? "tags" : "heads"}/${params.preflightHeadBranch}`;
   const producer = {
-    repository: "aurotrone/aurotrone",
-    workflowRef: `aurotrone/aurotrone/${workflowPath}@${fullRef}`,
+    repository: "max/Max",
+    workflowRef: `max/Max/${workflowPath}@${fullRef}`,
     workflowSha: params.preflightHeadSha,
     runId,
     runAttempt: "1",
     jobId: "999",
     jobName: "Prepare release npm artifacts / Qualify prepared npm package",
-    producerWorkflowPath: AUROTRONE_NPM_PREFLIGHT_WORKFLOW,
+    producerWorkflowPath: MAX_NPM_PREFLIGHT_WORKFLOW,
   };
   const producerRun = {
     id: Number(runId),
@@ -4638,8 +4638,8 @@ async function qualifiedPreflightConsumerFixture(
     event: "workflow_dispatch",
     status: "completed",
     conclusion: "success",
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
   };
   const manifest = Buffer.from(
     JSON.stringify({ version: 3, releaseSha: "d".repeat(40), producer }),
@@ -4653,7 +4653,7 @@ async function qualifiedPreflightConsumerFixture(
   });
   const artifact = {
     id: "555",
-    name: params.preflightArtifactName ?? "aurotrone-npm-preflight-v2026.8.1-beta.3",
+    name: params.preflightArtifactName ?? "max-npm-preflight-v2026.8.1-beta.3",
     digest: createHash("sha256").update(archive).digest("hex"),
     runId,
     runAttempt: "1",
@@ -4667,7 +4667,7 @@ async function qualifiedPreflightConsumerFixture(
     workflowSha: params.preflightHeadSha,
     publicationArtifacts: {
       npmPreflight: {
-        schema: "aurotrone.qualified-npm-preflight/v1",
+        schema: "max.qualified-npm-preflight/v1",
         source: { sha: "d".repeat(40) },
         producer,
         artifact,
@@ -4695,8 +4695,8 @@ async function qualifiedPreflightConsumerFixture(
     preload,
     `import { readFileSync } from 'node:fs';
 globalThis.fetch = async (url) => {
-  if (url === 'https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/555') return Response.json(JSON.parse(process.env.MOCK_QUALIFIED_ARTIFACT));
-  if (url === 'https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/555/zip') return new Response(new Uint8Array(readFileSync(process.env.MOCK_QUALIFIED_ARCHIVE)));
+  if (url === 'https://api.github.com/repos/max/Max/actions/artifacts/555') return Response.json(JSON.parse(process.env.MOCK_QUALIFIED_ARTIFACT));
+  if (url === 'https://api.github.com/repos/max/Max/actions/artifacts/555/zip') return new Response(new Uint8Array(readFileSync(process.env.MOCK_QUALIFIED_ARCHIVE)));
   throw new Error('Unexpected fixture network request: ' + url);
 };\n`,
   );
@@ -4745,7 +4745,7 @@ globalThis.fetch = async (url) => {
 async function runReleasePublishPreflightConsumerGuard(params: ProtectedPreflightConsumerParams) {
   const script = publishJobs.script(
     "resolve_release_target",
-    "Download Aurotrone npm preflight manifest",
+    "Download Max npm preflight manifest",
   );
   const workdir = tempDirs.make("release-publish-preflight-consumer-");
   const binDir = resolve(workdir, "bin");
@@ -4754,7 +4754,7 @@ async function runReleasePublishPreflightConsumerGuard(params: ProtectedPrefligh
   mkdirSync(runnerTemp);
   const qualificationEnv = await qualifiedPreflightConsumerFixture(workdir, params);
   writePreflightConsumerTooling(resolve(workdir, ".release-validation-tooling/scripts"));
-  const preflightName = params.preflightArtifactName ?? "aurotrone-npm-preflight-v2026.8.1-beta.3";
+  const preflightName = params.preflightArtifactName ?? "max-npm-preflight-v2026.8.1-beta.3";
   const producerRun = qualificationEnv.MOCK_QUALIFIED_RUN
     ? JSON.parse(qualificationEnv.MOCK_QUALIFIED_RUN)
     : { id: 111, run_attempt: 1 };
@@ -4856,7 +4856,7 @@ exit 64
     NODE_OPTIONS: `--import=${pathToFileURL(fetchMock).href}`,
     GITHUB_OUTPUT: resolve(workdir, "github-output"),
     GITHUB_REF: params.currentRef,
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_WORKSPACE: workdir,
     FULL_RELEASE_VALIDATION_RUN_ID:
       params.fullReleaseRunId ?? (params.fullReleasePreflight ? "111" : "222"),
@@ -4864,8 +4864,8 @@ exit 64
       params.fullReleaseRunAttempt ?? (params.independentProducer ? "3" : "1"),
     MOCK_PREFLIGHT_RUN: JSON.stringify({
       id: 111,
-      repository: { full_name: "aurotrone/aurotrone" },
-      head_repository: { full_name: "aurotrone/aurotrone" },
+      repository: { full_name: "max/Max" },
+      head_repository: { full_name: "max/Max" },
       status: "completed",
       conclusion: "success",
       event: "workflow_dispatch",
@@ -4873,7 +4873,7 @@ exit 64
       head_sha: params.preflightHeadSha,
       path: params.fullReleasePreflight
         ? ".github/workflows/full-release-validation.yml"
-        : ".github/workflows/aurotrone-npm-release.yml",
+        : ".github/workflows/max-npm-release.yml",
       run_attempt: 1,
     }),
     PATH: `${binDir}:${dirname(process.execPath)}:${process.env.PATH}`,
@@ -4899,13 +4899,13 @@ exit 64
   };
 }
 
-async function runAurotroneNpmPreflightConsumerGuard(params: ProtectedPreflightConsumerParams) {
+async function runMaxNpmPreflightConsumerGuard(params: ProtectedPreflightConsumerParams) {
   const script = workflowScript(
-    AUROTRONE_NPM_RELEASE_WORKFLOW,
-    "publish_aurotrone_npm",
+    MAX_NPM_RELEASE_WORKFLOW,
+    "publish_max_npm",
     "Verify preflight run metadata",
   );
-  const workdir = tempDirs.make("aurotrone-npm-preflight-consumer-");
+  const workdir = tempDirs.make("max-npm-preflight-consumer-");
   const binDir = resolve(workdir, "bin");
   mkdirSync(binDir);
   const qualificationEnv = await qualifiedPreflightConsumerFixture(workdir, params);
@@ -4952,7 +4952,7 @@ exit 64
       FULL_RELEASE_VALIDATION_RUN_ATTEMPT:
         params.fullReleaseRunAttempt ?? (params.independentProducer ? "3" : "1"),
       GITHUB_OUTPUT: resolve(workdir, "github-output"),
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       MOCK_PREFLIGHT_RUN: JSON.stringify({
         databaseId: 111,
         attempt: 1,
@@ -4961,16 +4961,16 @@ exit 64
         event: "workflow_dispatch",
         headBranch: params.preflightHeadBranch,
         headSha: params.preflightHeadSha,
-        url: "https://github.com/aurotrone/aurotrone/actions/runs/111",
+        url: "https://github.com/max/Max/actions/runs/111",
         workflowName: params.fullReleasePreflight
           ? "Full Release Validation"
-          : "Aurotrone NPM Release",
+          : "Max NPM Release",
       }),
       MOCK_PREFLIGHT_METADATA: JSON.stringify({
         run_attempt: 1,
         path: params.fullReleasePreflight
           ? ".github/workflows/full-release-validation.yml"
-          : ".github/workflows/aurotrone-npm-release.yml",
+          : ".github/workflows/max-npm-release.yml",
       }),
       MOCK_RELEASE_SHA: "d".repeat(40),
       MOCK_REMOTE_TAG_SHA: params.liveTagSha ?? params.currentWorkflowSha,
@@ -5045,7 +5045,7 @@ function runReleaseCheckArtifactResolve(params: {
     resolve(REPO_ROOT, RELEASE_CHECK_ARTIFACT_RESOLVER),
     "resolve",
     "--repository",
-    "aurotrone/aurotrone",
+    "max/Max",
     "--run-id",
     runId,
     "--consumer-attempt",
@@ -5157,7 +5157,7 @@ function runReleaseChecksSummary(params: {
   }
   const runId = "123456";
   const targetSha = "a".repeat(40);
-  const workdir = tempDirs.make("aurotrone-release-check-status-");
+  const workdir = tempDirs.make("max-release-check-status-");
   const selectionDir = resolve(workdir, ".artifacts/release-check-selection");
   mkdirSync(selectionDir, { recursive: true });
   writeJson(
@@ -5254,10 +5254,10 @@ describe("package acceptance workflow", () => {
         PATH: `${root}:${process.env.PATH}`,
         EXPECTED_SIGNED_TAG_SHA: "a".repeat(40),
         EXPECTED_SIGNED_TAG_OBJECT_SHA: "c".repeat(40),
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         RELEASE_TAG: tag,
         RELEASE_NPM_DIST_TAG: tag.includes("-beta.") ? "beta" : "latest",
-        PUBLISH_AUROTRONE_NPM: "true",
+        PUBLISH_MAX_NPM: "true",
         PUBLISH_DOCKER_ONLY: "false",
         GITHUB_OUTPUT: join(root, "output"),
         GITHUB_STEP_SUMMARY: summaryPath,
@@ -5283,8 +5283,8 @@ describe("package acceptance workflow", () => {
     const workflow = readWorkflow(RELEASE_PUBLISH_WORKFLOW);
     const input = workflow.on?.workflow_dispatch?.inputs?.plugin_sdk_api_acknowledgement;
     const resolveJob = publishJobs.job("resolve_release_target");
-    const downloadPreflight = workflowStep(resolveJob, "Download Aurotrone npm preflight manifest");
-    const validateEvidence = workflowStep(resolveJob, "Validate Aurotrone npm preflight manifest");
+    const downloadPreflight = workflowStep(resolveJob, "Download Max npm preflight manifest");
+    const validateEvidence = workflowStep(resolveJob, "Validate Max npm preflight manifest");
     const publishJob = publishJobs.job("publish");
     const dispatch = releasePublishOrchestration(publishJob);
 
@@ -5293,7 +5293,7 @@ describe("package acceptance workflow", () => {
         String(
           evaluateWorkflowExpression(expression, {
             eventName: "workflow_dispatch",
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runAttempt: 1,
             inputs: {
               release_profile: aurohubOnly ? "aurohub-only" : "from-validation",
@@ -5304,7 +5304,7 @@ describe("package acceptance workflow", () => {
         ),
       );
       expect(group).toBe(
-        "aurotrone-release-publish-" + (aurohubOnly ? "aurohub" : "core") + "-beta",
+        "max-release-publish-" + (aurohubOnly ? "aurohub" : "core") + "-beta",
       );
     }
 
@@ -5338,7 +5338,7 @@ describe("package acceptance workflow", () => {
     );
     expect(validateEvidence.run).toContain('node "$PLUGIN_SDK_API_VALIDATOR"');
     expect(validateEvidence.run).toContain('--acknowledge "$PLUGIN_SDK_API_ACKNOWLEDGEMENT"');
-    expect(validateEvidence.run).toContain('npm view "aurotrone@${RELEASE_NPM_DIST_TAG}" version');
+    expect(validateEvidence.run).toContain('npm view "max@${RELEASE_NPM_DIST_TAG}" version');
     expect(validateEvidence.run).toContain('--current-selector-ref "$current_selector_ref"');
     expect(validateEvidence.run).toContain('--current-selector-sha "$current_selector_sha"');
     expect(validateEvidence.run).toContain("Immutable Plugin SDK API evidence artifact is missing");
@@ -5346,7 +5346,7 @@ describe("package acceptance workflow", () => {
     expectTextToIncludeAll(downloadPreflight.run, [
       'preflight_conclusion" != "success"',
       'expected_extended_stable_branch="extended-stable/${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.33"',
-      'preflight_path" != ".github/workflows/aurotrone-npm-release.yml"',
+      'preflight_path" != ".github/workflows/max-npm-release.yml"',
     ]);
     expectTextToIncludeAll(validateEvidence.run, [
       '--workflow-sha "$PREFLIGHT_WORKFLOW_SHA" --publisher-sha "$WORKFLOW_SHA"',
@@ -5434,10 +5434,10 @@ describe("package acceptance workflow", () => {
     const selected = runReleasePublishInputValidation({
       FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "",
       FULL_RELEASE_VALIDATION_RUN_ID: "",
-      PLUGINS: "@aurotrone/meta",
+      PLUGINS: "@max/meta",
       PLUGIN_PUBLISH_SCOPE: "selected",
       PREFLIGHT_RUN_ID: "",
-      PUBLISH_AUROTRONE_NPM: "false",
+      PUBLISH_MAX_NPM: "false",
     });
     expect(selected.status, selected.stderr).toBe(0);
 
@@ -5447,7 +5447,7 @@ describe("package acceptance workflow", () => {
       PLUGINS: "   ",
       PLUGIN_PUBLISH_SCOPE: "selected",
       PREFLIGHT_RUN_ID: "",
-      PUBLISH_AUROTRONE_NPM: "false",
+      PUBLISH_MAX_NPM: "false",
     });
     expect(emptySelected.status).toBe(1);
     expect(emptySelected.stderr).toContain("plugin_publish_scope=selected requires plugins");
@@ -5456,7 +5456,7 @@ describe("package acceptance workflow", () => {
       FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "",
       FULL_RELEASE_VALIDATION_RUN_ID: "",
       PREFLIGHT_RUN_ID: "",
-      PUBLISH_AUROTRONE_NPM: "false",
+      PUBLISH_MAX_NPM: "false",
     });
     expect(broadWithoutEvidence.status).toBe(1);
     expect(broadWithoutEvidence.stderr).toContain("require preflight_run_id");
@@ -5464,39 +5464,39 @@ describe("package acceptance workflow", () => {
     const partialEvidence = runReleasePublishInputValidation({
       FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "",
       FULL_RELEASE_VALIDATION_RUN_ID: "",
-      PLUGINS: "@aurotrone/meta",
+      PLUGINS: "@max/meta",
       PLUGIN_PUBLISH_SCOPE: "selected",
-      PUBLISH_AUROTRONE_NPM: "false",
+      PUBLISH_MAX_NPM: "false",
     });
     expect(partialEvidence.status).toBe(1);
     expect(partialEvidence.stderr).toContain("require full_release_validation_run_id");
 
-    expect(runReleasePublishInputValidation({ PUBLISH_AUROTRONE_NPM: "false" }).status).toBe(0);
+    expect(runReleasePublishInputValidation({ PUBLISH_MAX_NPM: "false" }).status).toBe(0);
 
     const invalidResumeRun = runReleasePublishInputValidation({
-      AUROTRONE_NPM_RESUME_RUN_ID: "not-a-run-id",
+      MAX_NPM_RESUME_RUN_ID: "not-a-run-id",
     });
     expect(invalidResumeRun.status).toBe(1);
     expect(invalidResumeRun.stderr).toContain(
-      "aurotrone_npm_resume_run_id must be a positive GitHub Actions run id",
+      "max_npm_resume_run_id must be a positive GitHub Actions run id",
     );
   });
 
   it.each([
     { scope: "all-publishable", core: "true", plugins: "" },
     { scope: "all-publishable", core: "false", plugins: "" },
-    { scope: "selected", core: "false", plugins: "@aurotrone/meta" },
+    { scope: "selected", core: "false", plugins: "@max/meta" },
   ])("rejects main before publishing children (scope=$scope, core=$core)", (mode) => {
     const result = runReleasePublishInputValidation({
       WORKFLOW_REF: "refs/heads/main",
       PLUGIN_PUBLISH_SCOPE: mode.scope,
-      PUBLISH_AUROTRONE_NPM: mode.core,
+      PUBLISH_MAX_NPM: mode.core,
       PLUGINS: mode.plugins,
     });
     expect(result.status, result.stderr).toBe(1);
     expect(result.stderr).toContain("git tag release-publish/");
     expect(result.stderr).toContain("git push origin refs/tags/");
-    expect(result.stderr).toContain("gh workflow run aurotrone-release-publish.yml --ref");
+    expect(result.stderr).toContain("gh workflow run max-release-publish.yml --ref");
   });
 
   it.each<Record<string, string>>([
@@ -5519,7 +5519,7 @@ describe("package acceptance workflow", () => {
     ({ core, prepared, allowed }) => {
       const result = runReleasePublishInputValidation({
         FINALIZE_RELEASE_BEFORE_DOCKER: "true",
-        PUBLISH_AUROTRONE_NPM: core,
+        PUBLISH_MAX_NPM: core,
         PREPARED_PLUGINS: prepared,
       });
       expect(result.status, result.stderr).toBe(allowed ? 0 : 1);
@@ -5541,7 +5541,7 @@ describe("package acceptance workflow", () => {
       const result = runReleasePublishInputValidation({
         WORKFLOW_REF: "refs/heads/main",
         PUBLISH_DOCKER_ONLY: "true",
-        PUBLISH_AUROTRONE_NPM: "false",
+        PUBLISH_MAX_NPM: "false",
         RELEASE_NPM_DIST_TAG: release.distTag,
         RELEASE_TAG: release.tag,
       });
@@ -5560,14 +5560,14 @@ describe("package acceptance workflow", () => {
     ]) {
       const result = runReleasePublishInputValidation({
         PUBLISH_DOCKER_ONLY: "true",
-        PUBLISH_AUROTRONE_NPM: "false",
+        PUBLISH_MAX_NPM: "false",
         RELEASE_NPM_DIST_TAG: "latest",
         RELEASE_TAG: tag,
       });
       expect(result.status, tag).toBe(1);
     }
     const rejectedInputs: Record<string, string>[] = [
-      { PUBLISH_AUROTRONE_NPM: "true" },
+      { PUBLISH_MAX_NPM: "true" },
       { PREFLIGHT_RUN_ID: "" },
       { FULL_RELEASE_VALIDATION_RUN_ID: "", FULL_RELEASE_VALIDATION_RUN_ATTEMPT: "" },
       { RELEASE_NPM_DIST_TAG: "alpha", RELEASE_TAG: "v2026.8.1-alpha.1" },
@@ -5576,7 +5576,7 @@ describe("package acceptance workflow", () => {
       expect(
         runReleasePublishInputValidation({
           PUBLISH_DOCKER_ONLY: "true",
-          PUBLISH_AUROTRONE_NPM: "false",
+          PUBLISH_MAX_NPM: "false",
           RELEASE_NPM_DIST_TAG: "latest",
           RELEASE_TAG: "v2026.8.1",
           ...overrides,
@@ -5595,8 +5595,8 @@ describe("package acceptance workflow", () => {
     );
     expect(input?.description).toContain("beta, stable, or extended-stable");
     expect(verifyStep.env?.RELEASE_NPM_DIST_TAG).toBe("${{ inputs.npm_dist_tag }}");
-    expect(verifyStep.run).toContain('npm view "aurotrone@${RELEASE_NPM_DIST_TAG}" version');
-    expect(verifyStep.run).not.toContain("npm view aurotrone@extended-stable version");
+    expect(verifyStep.run).toContain('npm view "max@${RELEASE_NPM_DIST_TAG}" version');
+    expect(verifyStep.run).not.toContain("npm view max@extended-stable version");
   });
 
   it("accepts only main-reachable protected SHA-pinned release publish tags", () => {
@@ -5606,7 +5606,7 @@ describe("package acceptance workflow", () => {
     writeFileSync(ghPath, `#!/bin/sh\nprintf '%s\\n' "\${MOCK_REMOTE_TAG_SHA}"\n`);
     chmodSync(ghPath, 0o755);
     const pinnedEnv = {
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       PATH: `${binDir}:${process.env.PATH}`,
       WORKFLOW_REF: `refs/tags/release-publish/${workflowSha.slice(0, 12)}-123`,
       WORKFLOW_SHA: workflowSha,
@@ -5685,7 +5685,7 @@ describe("package acceptance workflow", () => {
       const dispatchPath = join(root, "dispatch.json");
       const workflowRef = "release-publish/aaaaaaaaaaaa-123";
       const workflowSha = "a".repeat(40);
-      const runUrl = "https://github.com/aurotrone/aurotrone/actions/runs/91";
+      const runUrl = "https://github.com/max/Max/actions/runs/91";
       writeExecutable(
         join(root, "gh"),
         `#!${process.execPath}
@@ -5696,12 +5696,12 @@ if (args[0] === 'run' && args[1] === 'list') {
   const matches = args[args.indexOf('--status') + 1] === ${JSON.stringify(state)};
   console.log(JSON.stringify(matches ? [{ databaseId: 91, headBranch: ${JSON.stringify(otherRef ? "release-publish/bbbbbbbbbbbb-456" : workflowRef)}, status: ${JSON.stringify(state)}, url: ${JSON.stringify(runUrl)} }] : []));
 } else if (args[0] === 'run' && args[1] === 'view') {
-  console.log(JSON.stringify({ headSha: ${JSON.stringify(workflowSha)}, url: 'https://github.com/aurotrone/aurotrone/actions/runs/92' }));
+  console.log(JSON.stringify({ headSha: ${JSON.stringify(workflowSha)}, url: 'https://github.com/max/Max/actions/runs/92' }));
 } else if (args[0] === 'api' && args.some(arg => arg.includes('/commits/'))) {
   console.log(${JSON.stringify(workflowSha)});
 } else if (args[0] === 'api' && args.some(arg => arg.endsWith('/dispatches'))) {
   writeFileSync(${JSON.stringify(dispatchPath)}, readFileSync(0, 'utf8'));
-  console.log(JSON.stringify({ workflow_run_id: 92, html_url: 'https://github.com/aurotrone/aurotrone/actions/runs/92' }));
+  console.log(JSON.stringify({ workflow_run_id: 92, html_url: 'https://github.com/max/Max/actions/runs/92' }));
 } else throw new Error('Unexpected GitHub operation: ' + JSON.stringify(args));
 `,
       );
@@ -5715,7 +5715,7 @@ require_aurohub_dispatch_available "$WORKFLOW_REF" plugin-aurohub-release.yml &&
             PATH: `${root}:${process.env.PATH}`,
             HELPER_SCRIPT: resolve("scripts/lib/release-publish-children.sh"),
             GITHUB_REF: `refs/tags/${workflowRef}`,
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             GITHUB_STEP_SUMMARY: join(root, "summary"),
             WORKFLOW_REF: workflowRef,
             PARENT_WORKFLOW_SHA: workflowSha,
@@ -5743,30 +5743,30 @@ require_aurohub_dispatch_available "$WORKFLOW_REF" plugin-aurohub-release.yml &&
     const workflowSha = "a".repeat(40);
     const protectedRef = `refs/tags/release-publish/${workflowSha.slice(0, 12)}-123`;
 
-    const valid = runAurotroneNpmTrustedRefGuard({
+    const valid = runMaxNpmTrustedRefGuard({
       WORKFLOW_REF: protectedRef,
       WORKFLOW_SHA: workflowSha,
       MOCK_REMOTE_TAG_SHA: workflowSha,
     });
     expect(valid.status, valid.stderr).toBe(0);
 
-    const mismatchedName = runAurotroneNpmTrustedRefGuard({
+    const mismatchedName = runMaxNpmTrustedRefGuard({
       WORKFLOW_REF: `refs/tags/release-publish/${"b".repeat(12)}-123`,
       WORKFLOW_SHA: workflowSha,
     });
     expect(mismatchedName.status).toBe(1);
     expect(mismatchedName.stderr).toContain(
-      "SHA-pinned release-publish tag does not match the Aurotrone npm workflow SHA",
+      "SHA-pinned release-publish tag does not match the Max npm workflow SHA",
     );
 
-    const moved = runAurotroneNpmTrustedRefGuard({
+    const moved = runMaxNpmTrustedRefGuard({
       MOCK_REMOTE_TAG_SHA: "c".repeat(40),
       WORKFLOW_REF: protectedRef,
       WORKFLOW_SHA: workflowSha,
     });
     expect(moved.status).toBe(1);
     expect(moved.stderr).toContain(
-      "SHA-pinned release-publish tag does not resolve to the Aurotrone npm workflow SHA",
+      "SHA-pinned release-publish tag does not resolve to the Max npm workflow SHA",
     );
   });
 
@@ -5800,7 +5800,7 @@ esac
         { state: "failed", recoverable: false, attemptId: "attempt_blocked" },
         { state: "failed", recoverable: true },
       ].map((publication, index) => ({
-        packageName: `@aurotrone/example-${index}`,
+        packageName: `@max/example-${index}`,
         packageDir: `extensions/example-${index}`,
         version: "2026.9.1",
         publishTag: "latest",
@@ -5913,14 +5913,14 @@ esac
       );
     }
     const plugin = {
-      packageName: "@aurotrone/example",
+      packageName: "@max/example",
       packageDir: "extensions/example",
       version: "2026.9.1",
       channel: "stable",
       publishTag: "latest",
     };
     const warning =
-      '@aurotrone/example@2026.9.1: example-runtime pinned "1.2.3", npm latest is "1.2.4".';
+      '@max/example@2026.9.1: example-runtime pinned "1.2.3", npm latest is "1.2.4".';
     const planPath = join(root, "plan.json");
     writeJson(planPath, {
       all: [plugin],
@@ -6189,14 +6189,14 @@ esac
     const workflowSha = "a".repeat(40);
     const workflowTag = `release-publish/${workflowSha.slice(0, 12)}-123`;
     const protectedRef = `refs/tags/${workflowTag}`;
-    const predecessor = runAurotroneNpmTrustedRefGuard({
+    const predecessor = runMaxNpmTrustedRefGuard({
       MOCK_REMOTE_TAG_SHA: workflowSha,
       WORKFLOW_REF: protectedRef,
       WORKFLOW_SHA: workflowSha,
     });
     expect(predecessor.status, predecessor.stderr).toBe(0);
 
-    const consumer = await runAurotroneNpmPreflightConsumerGuard({
+    const consumer = await runMaxNpmPreflightConsumerGuard({
       currentRef: protectedRef,
       currentWorkflowSha: workflowSha,
       liveTagSha: "b".repeat(40),
@@ -6237,7 +6237,7 @@ esac
   );
 
   it("reuses exact core and SDK archives while preserving historical preflight names", async () => {
-    const historicalName = `aurotrone-npm-preflight-${"a".repeat(40)}`;
+    const historicalName = `max-npm-preflight-${"a".repeat(40)}`;
     const result = await runReleasePublishPreflightConsumerGuard({
       currentRef: "refs/heads/main",
       currentWorkflowSha: "a".repeat(40),
@@ -6250,8 +6250,8 @@ esac
     expect(result.outputs).toContain(`name=${historicalName}`);
     expect(result.requests.filter((url) => url.endsWith("/zip"))).toHaveLength(2);
     for (const [directory, name] of [
-      ["aurotrone-npm-preflight-manifest", "dependency-evidence/proof.json"],
-      ["aurotrone-plugin-sdk-api-evidence", "plugin-sdk-api-release-evidence.json"],
+      ["max-npm-preflight-manifest", "dependency-evidence/proof.json"],
+      ["max-plugin-sdk-api-evidence", "plugin-sdk-api-release-evidence.json"],
     ] as const) {
       expect(readFileSync(join(result.runnerTemp, directory, name), "utf8")).toBe(
         JSON.stringify({ fixture: name }),
@@ -6265,7 +6265,7 @@ esac
   ])(
     "accepts the readable SDK diff summary but still requires both JSON proofs ($name)",
     async ({ fullReleasePreflight }) => {
-      const qualifiedName = `aurotrone-npm-preflight-${"a".repeat(40)}`;
+      const qualifiedName = `max-npm-preflight-${"a".repeat(40)}`;
       const run = (sdkArtifactFiles: string[]) =>
         runReleasePublishPreflightConsumerGuard({
           currentRef: "refs/heads/main",
@@ -6286,7 +6286,7 @@ esac
         readFileSync(
           join(
             withSummary.runnerTemp,
-            "aurotrone-plugin-sdk-api-evidence",
+            "max-plugin-sdk-api-evidence",
             "plugin-sdk-api-release-evidence.json",
           ),
           "utf8",
@@ -6315,13 +6315,13 @@ esac
       currentWorkflowSha: "a".repeat(40),
       preflightHeadBranch: "main",
       preflightHeadSha: "a".repeat(40),
-      additionalPreflightArtifactNames: [`aurotrone-npm-preflight-${"a".repeat(40)}`],
+      additionalPreflightArtifactNames: [`max-npm-preflight-${"a".repeat(40)}`],
       archiveFailureStatus: 401,
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("HTTP 401");
     expect(result.requests.filter((url) => url.endsWith("/zip"))).toEqual([
-      "https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/301/zip",
+      "https://api.github.com/repos/max/Max/actions/artifacts/301/zip",
     ]);
   });
 
@@ -6344,7 +6344,7 @@ esac
       preflightHeadBranch: "extended-stable/2026.6.33",
     },
   ])("rejects $name without P admission at the core npm boundary", async ({ name, ...mode }) => {
-    const result = await runAurotroneNpmPreflightConsumerGuard({
+    const result = await runMaxNpmPreflightConsumerGuard({
       ...mode,
       currentRef: "refs/heads/main",
       currentWorkflowSha: "b".repeat(40),
@@ -6387,7 +6387,7 @@ esac
   ])("carries the $name artifact owner without replacing publication authority", async (mode) => {
     const producerRunId = mode.independentProducer ? "333" : "111";
     const fullReleaseRunId = mode.fullReleasePreflight ? "111" : "222";
-    const qualifiedName = `aurotrone-npm-preflight-${"a".repeat(40)}`;
+    const qualifiedName = `max-npm-preflight-${"a".repeat(40)}`;
     const resolved = await runReleasePublishPreflightConsumerGuard({
       ...mode,
       currentRef: "refs/heads/main",
@@ -6396,7 +6396,7 @@ esac
       preflightHeadSha: "a".repeat(40),
       preflightArtifactName: mode.fullReleasePreflight ? qualifiedName : undefined,
       additionalPreflightArtifactNames: mode.fullReleasePreflight
-        ? ["aurotrone-npm-preflight-v2026.8.1-beta.3"]
+        ? ["max-npm-preflight-v2026.8.1-beta.3"]
         : undefined,
       repeatDownload: mode.fullReleasePreflight,
     });
@@ -6436,7 +6436,7 @@ esac
         EXPECTED_PRODUCER_RUN_ID: producerRunId,
         RELEASE_TAG: `v${mode.version}`,
         TARGET_SHA: "d".repeat(40),
-        AUROTRONE_NPM_RESUME_RUN_ID: "777",
+        MAX_NPM_RESUME_RUN_ID: "777",
         NPM_TELEGRAM_RUN_ID: "",
       },
       {
@@ -6463,13 +6463,13 @@ gh() {
     record notes
   else return 99; fi
 }
-npm() { printf '%s\\n' 'https://example.invalid/aurotrone.tgz'; }
+npm() { printf '%s\\n' 'https://example.invalid/max.tgz'; }
 curl() {
   while [[ "$1" != "-o" ]]; do shift; done
   cp "$RUNNER_TEMP/registry.tgz" "$2"
 }
 node() {
-  if [[ "\${3:-}" == "$GITHUB_WORKSPACE/.release-harness/scripts/aurotrone-npm-resume-run.mts" ]]; then
+  if [[ "\${3:-}" == "$GITHUB_WORKSPACE/.release-harness/scripts/max-npm-resume-run.mts" ]]; then
     printf '%s\\n' '{"runId":"777","runAttempt":1,"url":"https://example.invalid/runs/777","workflowRef":"refs/tags/release-publish-verified","workflowSha":"${"a".repeat(40)}"}'
   else command node "$@"; fi
 }
@@ -6491,18 +6491,18 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     writeFileSync(join(fixture.root, "dependency-evidence/npm-package-locks.json"), "{}");
     writeFileSync(join(fixture.root, "dependency-evidence/npm-package-locks.md"), "# npm locks\n");
     writeJson(join(fixture.root, "release-postpublish-evidence.json"), {
-      aurotroneNpmTarball: "https://example.invalid/aurotrone.tgz",
-      aurotroneNpmIntegrity: "sha512-fixture",
+      maxNpmTarball: "https://example.invalid/max.tgz",
+      maxNpmIntegrity: "sha512-fixture",
     });
     const resume = fixture.run(
       {
-        run: 'set -euo pipefail; source "$GITHUB_WORKSPACE/.release-harness/scripts/lib/release-publish-children.sh"; resolve_aurotrone_npm_publish_state; [[ "$aurotrone_npm_already_published" == true ]]',
+        run: 'set -euo pipefail; source "$GITHUB_WORKSPACE/.release-harness/scripts/lib/release-publish-children.sh"; resolve_max_npm_publish_state; [[ "$max_npm_already_published" == true ]]',
       },
       stepEnv(workflowStep(publish, "Dispatch publish workflows")),
     );
     expect.soft(resume.status, resume.stderr).toBe(0);
-    expect(fixture.outputs().aurotrone_npm_resume_run_id).toBe("777");
-    expect(fixture.outputs().aurotrone_npm_resume_run_attempt).toBe("1");
+    expect(fixture.outputs().max_npm_resume_run_id).toBe("777");
+    expect(fixture.outputs().max_npm_resume_run_attempt).toBe("1");
     const evidence = fixture.run(
       {
         run: 'set -euo pipefail; source "$GITHUB_WORKSPACE/.release-harness/scripts/lib/release-publish-children.sh"; upload_dependency_evidence_release_asset',
@@ -6526,7 +6526,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
 
     const proof = fixture.run(
       {
-        run: 'set -euo pipefail; source "$GITHUB_WORKSPACE/.release-harness/scripts/lib/release-publish-children.sh"; plugin_npm_run_id=101; aurotrone_npm_run_id=404; windows_node_run_id=""; android_release_note=""; append_release_proof_to_github_release',
+        run: 'set -euo pipefail; source "$GITHUB_WORKSPACE/.release-harness/scripts/lib/release-publish-children.sh"; plugin_npm_run_id=101; max_npm_run_id=404; windows_node_run_id=""; android_release_note=""; append_release_proof_to_github_release',
       },
       {
         ...stepEnv(workflowStep(publish, "Complete publish workflows")),
@@ -6540,10 +6540,10 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     expect
       .soft(proofText)
       .toContain(
-        `- npm preflight: https://github.com/aurotrone/aurotrone/actions/runs/${producerRunId}`,
+        `- npm preflight: https://github.com/max/Max/actions/runs/${producerRunId}`,
       );
     expect(proofText).toContain(
-      `- full release validation: https://github.com/aurotrone/aurotrone/actions/runs/${fullReleaseRunId}`,
+      `- full release validation: https://github.com/max/Max/actions/runs/${fullReleaseRunId}`,
     );
   });
 
@@ -6578,7 +6578,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
 
   it("revalidates protected tooling immediately before every core and plugin npm publish", () => {
     const corePublish = workflowStep(
-      workflowJob(AUROTRONE_NPM_RELEASE_WORKFLOW, "publish_aurotrone_npm"),
+      workflowJob(MAX_NPM_RELEASE_WORKFLOW, "publish_max_npm"),
       "Publish",
     );
     expect(corePublish.env).toMatchObject(
@@ -6587,12 +6587,12 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       ),
     );
     expect(corePublish.run).toContain(
-      'bash trusted-workflow/scripts/aurotrone-npm-publish.sh --publish "./${tarball_path}"',
+      'bash trusted-workflow/scripts/max-npm-publish.sh --publish "./${tarball_path}"',
     );
     expect(corePublish.run).toContain(
-      'bash trusted-workflow/scripts/aurotrone-npm-publish.sh --publish "${publish_target}"',
+      'bash trusted-workflow/scripts/max-npm-publish.sh --publish "${publish_target}"',
     );
-    const coreWrapper = readFileSync("scripts/aurotrone-npm-publish.sh", "utf8");
+    const coreWrapper = readFileSync("scripts/max-npm-publish.sh", "utf8");
     expect(coreWrapper).toMatch(
       /--verify-publication-authority\s*\nfi\s*\nif "\$\{publish_cmd\[@\]\}" 2>"\$\{publish_stderr\}"; then/u,
     );
@@ -6610,16 +6610,16 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     const oidcPublish = workflowStep(pluginPublishJob, "Publish with trusted publisher");
     expect(oidcPublish.env).toMatchObject({
       GH_TOKEN: "${{ github.token }}",
-      AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT: "${{ inputs.release_publish_run_attempt }}",
-      AUROTRONE_RELEASE_PUBLISH_RUN_ID: "${{ inputs.release_publish_run_id }}",
-      AUROTRONE_RELEASE_PUBLISH_REF: "${{ inputs.release_publish_branch }}",
-      AUROTRONE_RELEASE_PUBLISH_FULL_REF: "${{ inputs.release_publish_full_ref }}",
-      AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY:
+      MAX_RELEASE_PUBLISH_RUN_ATTEMPT: "${{ inputs.release_publish_run_attempt }}",
+      MAX_RELEASE_PUBLISH_RUN_ID: "${{ inputs.release_publish_run_id }}",
+      MAX_RELEASE_PUBLISH_REF: "${{ inputs.release_publish_branch }}",
+      MAX_RELEASE_PUBLISH_FULL_REF: "${{ inputs.release_publish_full_ref }}",
+      MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY:
         "${{ inputs.release_publish_run_id != '' && (needs.validate_release_publish_approval.outputs.parent_approval == 'receipt' && 'active' || (github.actor == 'github-actions[bot]' && 'active-or-failure' || 'manual-recovery')) || '' }}",
-      AUROTRONE_RELEASE_TOOLING_FULL_REF: "${{ github.ref }}",
-      AUROTRONE_RELEASE_TOOLING_REF: "${{ github.ref_name }}",
-      AUROTRONE_RELEASE_TOOLING_REPOSITORY: "${{ github.repository }}",
-      AUROTRONE_RELEASE_TOOLING_SHA: "${{ github.workflow_sha }}",
+      MAX_RELEASE_TOOLING_FULL_REF: "${{ github.ref }}",
+      MAX_RELEASE_TOOLING_REF: "${{ github.ref_name }}",
+      MAX_RELEASE_TOOLING_REPOSITORY: "${{ github.repository }}",
+      MAX_RELEASE_TOOLING_SHA: "${{ github.workflow_sha }}",
     });
 
     expect(oidcPublish.env).toMatchObject({
@@ -6628,7 +6628,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     });
     expect(oidcPublish.run).toContain("node scripts/release-tooling-identity.mjs verify");
     expect(oidcPublish.run).toContain(
-      '--release-publish-parent-state-policy "$AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY"',
+      '--release-publish-parent-state-policy "$MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY"',
     );
     expect(oidcPublish.run).not.toContain("plugin-npm-publish.sh");
 
@@ -6666,9 +6666,9 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
 
     const pluginWrapper = readFileSync("scripts/plugin-npm-publish.sh", "utf8");
     expectTextToIncludeAll(pluginWrapper, [
-      '--release-publish-ref "${AUROTRONE_RELEASE_PUBLISH_REF:-}"',
-      '--release-publish-full-ref "${AUROTRONE_RELEASE_PUBLISH_FULL_REF:-}"',
-      '--release-publish-parent-state-policy "${AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY:-}"',
+      '--release-publish-ref "${MAX_RELEASE_PUBLISH_REF:-}"',
+      '--release-publish-full-ref "${MAX_RELEASE_PUBLISH_FULL_REF:-}"',
+      '--release-publish-parent-state-policy "${MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY:-}"',
     ]);
     const distTagIndex = pluginWrapper.indexOf(
       'npm dist-tag add "${package_name}@${package_version}"',
@@ -6689,8 +6689,8 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
         "Validate full release validation manifest",
       ],
       [
-        AUROTRONE_NPM_RELEASE_WORKFLOW,
-        "publish_aurotrone_npm",
+        MAX_NPM_RELEASE_WORKFLOW,
+        "publish_max_npm",
         "Verify full release validation evidence",
       ],
     ] as const) {
@@ -6738,15 +6738,15 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     const events = fixture.events();
     const pluginIndex = events.indexOf("finished:plugin-npm-release.yml:0");
     const dispatchIndex = events.findIndex((event) =>
-      event.startsWith("dispatch:aurotrone-npm-release.yml"),
+      event.startsWith("dispatch:max-npm-release.yml"),
     );
     const draftIndex = events.indexOf("draft");
     expect(pluginIndex).toBeGreaterThanOrEqual(0);
     expect(draftIndex).toBeGreaterThan(pluginIndex);
     expect(dispatchIndex).toBeGreaterThan(draftIndex);
     expect(events).toContain("wait:plugin-npm-release.yml:terminal:false");
-    expect(events).toContain("wait:aurotrone-npm-release.yml:publish_aurotrone_npm:false");
-    expect(events).toContain("wait:aurotrone-npm-release.yml:terminal:false");
+    expect(events).toContain("wait:max-npm-release.yml:publish_max_npm:false");
+    expect(events).toContain("wait:max-npm-release.yml:terminal:false");
     expect(events.some((event) => event.startsWith("wait:plugin-aurohub"))).toBe(false);
     expect(events).not.toContain("windows");
     expect(events).not.toContain("android");
@@ -6772,7 +6772,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
 
   it("collects ENEEDAUTH deferrals before resuming an already-published core", () => {
     const fixture = createReleasePublishFixture({
-      CHILD_AUROTRONE_NPM_ALREADY_PUBLISHED: "true",
+      CHILD_MAX_NPM_ALREADY_PUBLISHED: "true",
       PREPARED_NPM_ARTIFACT: "prepared",
     });
     writeFileSync(
@@ -6781,7 +6781,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
         'import { appendFileSync } from "node:fs";',
         "export async function main(args) {",
         '  appendFileSync(process.env.PUBLISH_EVENTS, "load:" + args.join(" ") + "\\n");',
-        "  appendFileSync(process.env.GITHUB_OUTPUT, 'auth_deferred_plugins=[\"@aurotrone/gbrain\"]\\n');",
+        "  appendFileSync(process.env.GITHUB_OUTPUT, 'auth_deferred_plugins=[\"@max/gbrain\"]\\n');",
         "}",
       ].join("\n"),
     );
@@ -6790,10 +6790,10 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     expect(start.status, start.stderr).toBe(0);
     const events = fixture.events();
     expect(events.some((event) => event.startsWith("load:load "))).toBe(true);
-    expect(events.some((event) => event.startsWith("dispatch:aurotrone-npm-release.yml"))).toBe(
+    expect(events.some((event) => event.startsWith("dispatch:max-npm-release.yml"))).toBe(
       false,
     );
-    expect(fixture.outputs().auth_deferred_plugins).toBe('["@aurotrone/gbrain"]');
+    expect(fixture.outputs().auth_deferred_plugins).toBe('["@max/gbrain"]');
     expect(fixture.summary()).toContain("already on npm; resuming postpublish stages");
   });
 
@@ -6811,10 +6811,10 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     const completed = fixture.run(workflowStep(job, "Complete publish workflows"), env);
     expect(completed.status, completed.stderr).toBe(0);
     const events = fixture.events();
-    expect(events).toContain("wait:aurotrone-npm-release.yml:terminal:false");
+    expect(events).toContain("wait:max-npm-release.yml:terminal:false");
     expect(events.some((event) => event.startsWith("wait:plugin-aurohub"))).toBe(false);
     expect(events.indexOf("verify:workflow=refs/heads/main")).toBeGreaterThan(
-      events.indexOf("finished:aurotrone-npm-release.yml:0"),
+      events.indexOf("finished:max-npm-release.yml:0"),
     );
     expect(events).toContain("release-evidence");
     expect(fixture.summary()).toContain("evidence complete");
@@ -6836,7 +6836,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
     (_name, env, status, approve) => {
       const fixture = createReleasePublishFixture({
         AUROHUB_ONLY: "true",
-        PUBLISH_AUROTRONE_NPM: "false",
+        PUBLISH_MAX_NPM: "false",
       });
       const job = publishJobs.job("publish");
       const result = fixture.run(workflowStep(job, "Complete AuroHub publish workflows"), env);
@@ -6844,7 +6844,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       const events = fixture.events();
       expect(events).toContain("wait:plugin-aurohub-release.yml:terminal:" + approve);
       expect(events).toContain("wait:plugin-aurohub-new.yml:terminal:" + approve);
-      expect(events.some((event) => event.includes("aurotrone-npm-release.yml"))).toBe(false);
+      expect(events.some((event) => event.includes("max-npm-release.yml"))).toBe(false);
       expect(events.some((event) => event.includes("plugin-npm-release.yml"))).toBe(false);
       expect(events.some((event) => event.startsWith("verify:"))).toBe(false);
       expect(events).not.toContain("release-evidence");
@@ -6882,15 +6882,15 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       const receipt = readJson(join(fixture.root, "aurohub-detached-dispatch.json"));
       expect(receipt).toMatchObject({
         state: uncertain ? "intent" : "dispatched",
-        workflow: "aurotrone-release-publish.yml",
+        workflow: "max-release-publish.yml",
         ref: "release-publish/aaaaaaaaaaaa-42",
         workflowSha: "d".repeat(40),
         inputs: {
           release_profile: "aurohub-only",
-          publish_aurotrone_npm: "false",
+          publish_max_npm: "false",
           publish_docker_only: "false",
           finalize_release_before_docker: "false",
-          aurotrone_npm_resume_run_id: "",
+          max_npm_resume_run_id: "",
           full_release_validation_run_attempt: "3",
           prepared_plugins: prepared,
           plugin_sdk_api_acknowledgement: acknowledgement,
@@ -6904,7 +6904,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       expect(args.slice(0, 3)).toEqual([
         "release-publish/aaaaaaaaaaaa-42",
         "d".repeat(40),
-        "aurotrone-release-publish.yml",
+        "max-release-publish.yml",
       ]);
       expect(args).toContain("prepared_plugins=" + prepared);
       expect(args).toContain("plugin_sdk_api_acknowledgement=" + acknowledgement);
@@ -6942,7 +6942,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       } else {
         expect(fixture.outputs()).toMatchObject({
           plugin_npm_completed: "true",
-          aurotrone_npm_run_id: "404",
+          max_npm_run_id: "404",
         });
         const completed = fixture.run(workflowStep(job, "Complete publish workflows"), {
           CORE_START_OUTCOME: "failure",
@@ -6950,8 +6950,8 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
           AUROHUB_RECEIPT_OUTCOME: "skipped",
         });
         expect(completed.status, completed.stderr).toBe(1);
-        expect(fixture.events()).toContain("cancel:run cancel --repo aurotrone/aurotrone 404");
-        expect(fixture.events()).toContain("wait:aurotrone-npm-release.yml:terminal:false");
+        expect(fixture.events()).toContain("cancel:run cancel --repo max/Max 404");
+        expect(fixture.events()).toContain("wait:max-npm-release.yml:terminal:false");
         expect(fixture.events().some((event) => event.startsWith("verify:"))).toBe(false);
       }
       const terminal = job.steps?.find((step) => step.name === "Record postpublish outcome");
@@ -6962,7 +6962,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
           PUBLISH_JOB_STATUS: "failure",
         });
         expect(recorded.status, recorded.stderr).toBe(0);
-        expect(fixture.summary()).toContain("gh workflow run aurotrone-release-publish.yml");
+        expect(fixture.summary()).toContain("gh workflow run max-release-publish.yml");
       }
       expect(
         readJson(join(fixture.root, "evidence/release-postpublish-diagnostics.json")),
@@ -6972,7 +6972,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
         stages: { coreNpm: { state: "unattempted" } },
         children: {
           pluginNpm: { suppliedRunId: "101", runAttempt: null },
-          aurotroneNpm: { suppliedRunId: failedPublisher === "core" ? "404" : null },
+          maxNpm: { suppliedRunId: failedPublisher === "core" ? "404" : null },
         },
       });
       expect(existsSync(join(fixture.root, "evidence/release-postpublish-evidence.json"))).toBe(
@@ -6983,9 +6983,9 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
 
   it.each([false, true])("preserves detached AuroHub and npm resume=%s", (resume) => {
     const fixture = createReleasePublishFixture({
-      CHILD_AUROTRONE_NPM_ALREADY_PUBLISHED: String(resume),
-      CHILD_AUROTRONE_NPM_EXPECTED_WORKFLOW_REF: "refs/tags/release-publish/aaaaaaaaaaaa-42",
-      CHILD_AUROTRONE_NPM_RUN_ATTEMPT: resume ? "1" : "",
+      CHILD_MAX_NPM_ALREADY_PUBLISHED: String(resume),
+      CHILD_MAX_NPM_EXPECTED_WORKFLOW_REF: "refs/tags/release-publish/aaaaaaaaaaaa-42",
+      CHILD_MAX_NPM_RUN_ATTEMPT: resume ? "1" : "",
     });
     const job = publishJobs.job("publish");
     for (const stepName of ["Start core npm publication", "Complete publish workflows"]) {
@@ -7018,7 +7018,7 @@ render_github_release_notes() { cp "$2" "$1"; printf '%s\\n' '{"verificationIncl
       const fixture = createReleasePublishFixture(
         {
           RELEASE_TAG: `v${version}`,
-          PUBLISH_AUROTRONE_NPM: "false",
+          PUBLISH_MAX_NPM: "false",
         },
         {
           functions: `
@@ -7030,7 +7030,7 @@ ${outcome === "assets" ? "upload_release_evidence_assets() { echo asset-upload-d
       writeJson(join(fixture.root, "package.json"), { type: "module", version });
       mkdirSync(join(fixture.root, "extensions"));
       mkdirSync(join(fixture.root, "scripts"));
-      writeFileSync(join(fixture.root, "scripts/aurotrone-npm-postpublish-verify.ts"), "");
+      writeFileSync(join(fixture.root, "scripts/max-npm-postpublish-verify.ts"), "");
       copyFileSync(
         resolve("scripts/release-verify-beta.ts"),
         join(fixture.root, ".release-harness/scripts/release-verify-beta.ts"),
@@ -7049,9 +7049,9 @@ if [ "$PWD" = "$GITHUB_WORKSPACE" ] && [ "$*" = "rev-parse HEAD" ]; then printf 
           `#!${process.execPath}
 const args = process.argv.slice(2);
 if (args[0] === "view") {
-  console.log(JSON.stringify({ version: "${version}", "dist-tags.beta": "${version}", "dist.integrity": "sha512-fixture", "dist.tarball": "https://example.invalid/aurotrone.tgz" }));
+  console.log(JSON.stringify({ version: "${version}", "dist-tags.beta": "${version}", "dist.integrity": "sha512-fixture", "dist.tarball": "https://example.invalid/max.tgz" }));
 } else if (args[0] === "run" && args[1] === "view") {
-  console.log(JSON.stringify({ workflowName: args[2] === "101" ? "Plugin NPM Release" : "Aurotrone NPM Release", headBranch: "main", event: "workflow_dispatch", status: "completed", conclusion: "success", jobs: [] }));
+  console.log(JSON.stringify({ workflowName: args[2] === "101" ? "Plugin NPM Release" : "Max NPM Release", headBranch: "main", event: "workflow_dispatch", status: "completed", conclusion: "success", jobs: [] }));
 } else { throw new Error("Unexpected verifier mutation: " + args.join(" ")); }
 `,
         );
@@ -7084,7 +7084,7 @@ if (args[0] === "view") {
       const env = {
         PATH: `${bin}:${process.env.PATH}`,
         FULL_RELEASE_VALIDATION_MANIFEST_DIR: manifest,
-        CHILD_AUROTRONE_NPM_RUN_ID: "404",
+        CHILD_MAX_NPM_RUN_ID: "404",
       };
       const initialized = fixture.run(workflowStep(job, "Initialize postpublish diagnostics"), env);
       expect(initialized.status, initialized.stderr).toBe(0);
@@ -7131,7 +7131,7 @@ if (args[0] === "view") {
               id: "66",
               runAttempt: "3",
               targetSha: "a".repeat(40),
-              url: "https://github.com/aurotrone/aurotrone/actions/runs/66",
+              url: "https://github.com/max/Max/actions/runs/66",
               workflowRef: recovery ? "main" : "release-ci/tooling",
             }),
           ]),
@@ -7179,13 +7179,13 @@ if (args[0] === "view") {
     expect(diagnostics["continue-on-error"]).toBe(true);
     expect(diagnostics.uses).toBe(UPLOAD_ARTIFACT_V7);
     expect(diagnostics.with).toMatchObject({
-      name: "aurotrone-release-postpublish-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}",
-      path: "${{ runner.temp }}/aurotrone-release-postpublish-evidence/release-postpublish-diagnostics.json",
+      name: "max-release-postpublish-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}",
+      path: "${{ runner.temp }}/max-release-postpublish-evidence/release-postpublish-diagnostics.json",
       "if-no-files-found": "warn",
     });
     const success = workflowStep(job, "Upload postpublish evidence");
     expect(success.with?.path).toBe(
-      "${{ runner.temp }}/aurotrone-release-postpublish-evidence/release-postpublish-evidence.json",
+      "${{ runner.temp }}/max-release-postpublish-evidence/release-postpublish-evidence.json",
     );
     expect(success.with?.["if-no-files-found"]).toBe("error");
     expect(success.if).toContain("steps.complete.outcome == 'success'");
@@ -7256,7 +7256,7 @@ print_failed_run_summary 404
       {
         env: {
           PATH: process.env.PATH,
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           JOBS_FILE: jobsPath,
           LOG_REQUESTS: callsPath,
         },
@@ -7301,11 +7301,11 @@ gh() {
     elif [[ "$*" == *"--json jobs"* ]]; then
       local jobs
       if [[ "$MODE" == "duplicate" ]]; then
-        jobs='[{"name":"publish_aurotrone_npm","status":"in_progress"},{"name":"publish_aurotrone_npm","status":"in_progress"}]'
+        jobs='[{"name":"publish_max_npm","status":"in_progress"},{"name":"publish_max_npm","status":"in_progress"}]'
       elif [[ "$MODE" == "started" || "$iteration" -gt 0 ]]; then
-        jobs='[{"name":"publish_aurotrone_npm","status":"in_progress"}]'
+        jobs='[{"name":"publish_max_npm","status":"in_progress"}]'
       else
-        jobs='[{"name":"publish_aurotrone_npm","status":"queued"}]'
+        jobs='[{"name":"publish_max_npm","status":"queued"}]'
       fi
       printf '{"jobs":%s}\\n' "$jobs" | jq -c "\${!#}"
     else
@@ -7335,12 +7335,12 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
           PATH: process.env.PATH,
           MODE: mode,
           EXPECTED_SHA: "a".repeat(40),
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_STEP_SUMMARY: join(root, "summary"),
           APPROVED: join(root, "approved"),
           CALLS: calls,
-          WORKFLOW: bootstrap ? "plugin-aurohub-new.yml" : "aurotrone-npm-release.yml",
-          STARTED_JOB: bootstrap || mode === "terminal" ? "" : "publish_aurotrone_npm",
+          WORKFLOW: bootstrap ? "plugin-aurohub-new.yml" : "max-npm-release.yml",
+          STARTED_JOB: bootstrap || mode === "terminal" ? "" : "publish_max_npm",
           APPROVE_ENVIRONMENTS: String(bootstrap),
         },
       },
@@ -7387,7 +7387,7 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
         outputs[name] = stepOutputs[field] ?? "";
       }
     }
-    const inputs = { tag, publish_aurotrone_npm: true, publish_docker_only: false };
+    const inputs = { tag, publish_max_npm: true, publish_docker_only: false };
     const needs = {
       resolve_release_target: { result: "success", outputs },
       publish: { result: "success" },
@@ -7408,7 +7408,7 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
     outputs.coverage_policy = "npm-stable-v1";
     needs.qualify_android_native.outputs.qualified = "";
     expect(admitted("publish_android")).toBe(false);
-    inputs.publish_aurotrone_npm = false;
+    inputs.publish_max_npm = false;
     expect(admitted("qualify_android_native")).toBe(false);
     expect(admitted("publish_android")).toBe(false);
     expect(outputs.android_pin_version).toBe(pin ?? "");
@@ -7430,7 +7430,7 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
       {
         RELEASE_TAG: tag,
         ANDROID_RELEASE_NOTE: outputs.android_release_note ?? "",
-        CHILD_AUROTRONE_NPM_ALREADY_PUBLISHED: "true",
+        CHILD_MAX_NPM_ALREADY_PUBLISHED: "true",
       },
       { functions: 'append_release_proof_to_github_release() { record "$android_release_note"; }' },
     );
@@ -7445,10 +7445,10 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
     const publishOrchestration = releasePublishOrchestration(publishJob);
 
     for (const stepName of [
-      "Download Aurotrone npm preflight manifest",
+      "Download Max npm preflight manifest",
       "Resolve full release validation run",
       "Acquire authenticated publication manifest",
-      "Validate Aurotrone npm preflight manifest",
+      "Validate Max npm preflight manifest",
       "Validate full release validation manifest",
     ]) {
       expect(workflowStep(resolveJob, stepName).if).toContain(
@@ -7473,7 +7473,7 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
     ]) {
       const androidJob = publishJobs.job("publish_android");
       expect(workflowStep(androidJob, stepName)).toBeDefined();
-      expect(androidJob.if).toContain("inputs.publish_aurotrone_npm");
+      expect(androidJob.if).toContain("inputs.publish_max_npm");
     }
     const nativeJob = publishJobs.job("qualify_android_native");
     const androidJob = publishJobs.job("publish_android");
@@ -7507,7 +7507,7 @@ wait_for_run "$WORKFLOW" 404 "$EXPECTED_SHA" "$STARTED_JOB" "$APPROVE_ENVIRONMEN
       'approve_pending_deployments "${workflow}" "${run_id}" "${expected_sha}"',
       'dispatch_workflow_at_ref "${RELEASE_TAG}" "${TARGET_SHA}" android-release.yml',
       'if ! wait_for_run plugin-npm-release.yml "${plugin_npm_run_id}" "${PARENT_WORKFLOW_SHA}" "" false true; then',
-      'wait_for_run_background aurotrone-npm-release.yml "${aurotrone_npm_run_id}" "${PARENT_WORKFLOW_SHA}"',
+      'wait_for_run_background max-npm-release.yml "${max_npm_run_id}" "${PARENT_WORKFLOW_SHA}"',
       '-f release_publish_branch="${PARENT_WORKFLOW_BRANCH}"',
       '-f release_publish_full_ref="${PARENT_WORKFLOW_FULL_REF}"',
     ]);
@@ -7541,7 +7541,7 @@ printf 'native_failed=%s\\n' "$native_failed"
             PATH: process.env.PATH,
             RUNNER_TEMP: root,
             GITHUB_STEP_SUMMARY: summaryPath,
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             GITHUB_RUN_ID: "123",
             GITHUB_RUN_ATTEMPT: "2",
             RELEASE_TAG: "v2026.8.1",
@@ -7560,13 +7560,13 @@ printf 'native_failed=%s\\n' "$native_failed"
       const summary = readFileSync(summaryPath, "utf8");
       if (assetsVerified) {
         expect(summary).toContain("previously published assets verified");
-        expect(summary).toContain("releases/download/v2026.8.1/Aurotrone-Android.apk");
+        expect(summary).toContain("releases/download/v2026.8.1/Max-Android.apk");
         expect(summary).not.toContain("actions/runs/456");
       } else if (dispatchFailure) {
         expect(summary).not.toContain("actions/runs/456");
       } else {
         expect(summary).toContain("completion not awaited");
-        expect(summary).toContain("https://github.com/aurotrone/aurotrone/actions/runs/456");
+        expect(summary).toContain("https://github.com/max/Max/actions/runs/456");
       }
     },
   );
@@ -7612,7 +7612,7 @@ printf 'native_failed=%s\\n' "$native_failed"
           head_branch: mode === "other-ref" ? "main" : workflowRef,
           head_sha: mode === "other-tooling" ? "c".repeat(40) : workflowSha,
           repository: {
-            full_name: mode === "other-repository" ? "example/other" : "aurotrone/aurotrone",
+            full_name: mode === "other-repository" ? "example/other" : "max/Max",
           },
           actor: { login: "github-actions[bot]" },
           triggering_actor: { login: "github-actions[bot]" },
@@ -7631,10 +7631,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 if (args[0] === 'api' && args.some(arg => arg.endsWith('/workflows/ci.yml/dispatches'))) {
   writeFileSync(${JSON.stringify(dispatchPath)}, readFileSync(0, 'utf8'));
-  console.log(JSON.stringify({ workflow_run_id: 91, html_url: 'https://github.com/aurotrone/aurotrone/actions/runs/91' }));
+  console.log(JSON.stringify({ workflow_run_id: 91, html_url: 'https://github.com/max/Max/actions/runs/91' }));
 } else if (args[0] === 'api' && args.some(arg => arg.endsWith('/workflows/android-release.yml/dispatches'))) {
   writeFileSync(${JSON.stringify(androidDispatchPath)}, readFileSync(0, 'utf8'));
-  console.log(JSON.stringify({ workflow_run_id: 92, html_url: 'https://github.com/aurotrone/aurotrone/actions/runs/92' }));
+  console.log(JSON.stringify({ workflow_run_id: 92, html_url: 'https://github.com/max/Max/actions/runs/92' }));
 } else if (args[0] === 'api' && args.some(arg => arg.includes('/commits/'))) {
   const endpoint = args.find(arg => arg.includes('/commits/'));
   if (endpoint.endsWith('/v2026.8.1')) {
@@ -7655,7 +7655,7 @@ if (args[0] === 'api' && args.some(arg => arg.endsWith('/workflows/ci.yml/dispat
     headSha: args.includes('92') ? ${JSON.stringify(targetSha)} : run.head_sha,
     status: run.status, conclusion: run.conclusion,
     createdAt: '2026-08-30T10:00:00Z', updatedAt: '2026-08-30T10:01:00Z',
-    url: 'https://github.com/aurotrone/aurotrone/actions/runs/91',
+    url: 'https://github.com/max/Max/actions/runs/91',
   }));
 } else throw new Error('Unexpected GitHub operation: ' + JSON.stringify(args));
 `,
@@ -7717,7 +7717,7 @@ NODE
                 RUNNER_TEMP: root,
                 GITHUB_OUTPUT: outputPath,
                 GITHUB_STEP_SUMMARY: join(root, "summary"),
-                GITHUB_REPOSITORY: "aurotrone/aurotrone",
+                GITHUB_REPOSITORY: "max/Max",
                 GITHUB_RUN_ID: "123",
                 GITHUB_RUN_ATTEMPT: "2",
                 GITHUB_REF: `refs/tags/${workflowRef}`,
@@ -7790,8 +7790,8 @@ NODE
         if (approved) {
           expect(readJson(approvalPath)).toEqual({
             version: 3,
-            repository: "aurotrone/aurotrone",
-            workflow: "Aurotrone Release Publish",
+            repository: "max/Max",
+            workflow: "Max Release Publish",
             parentRunId: "123",
             parentRunAttempt: 2,
             workflowBranch: "main",
@@ -7822,9 +7822,9 @@ NODE
     git("remote", "add", "origin", root);
     git(
       "-c",
-      "user.name=Aurotrone Test",
+      "user.name=Max Test",
       "-c",
-      "user.email=aurotrone-test@example.com",
+      "user.email=max-test@example.com",
       "commit",
       "--allow-empty",
       "-qm",
@@ -7836,9 +7836,9 @@ NODE
     git("add", "scripts/android-native-ci.mjs");
     git(
       "-c",
-      "user.name=Aurotrone Test",
+      "user.name=Max Test",
       "-c",
-      "user.email=aurotrone-test@example.com",
+      "user.email=max-test@example.com",
       "commit",
       "-qm",
       "native-bound consumer",
@@ -7950,7 +7950,7 @@ NODE
       expect(script).toBeDefined();
       const root = tempDirs.make("stable-closeout-recovery-");
       const runPath = join(root, "run.json");
-      const jobs = npm ? [{ name: "Publish plugins, then Aurotrone", conclusion: "success" }] : [];
+      const jobs = npm ? [{ name: "Publish plugins, then Max", conclusion: "success" }] : [];
       if (docker === "current" || docker === "both") {
         jobs.push({ name: "Publish Docker images / Publish prepared Docker images", conclusion });
       }
@@ -7961,7 +7961,7 @@ NODE
         });
       }
       writeJson(runPath, {
-        path: ".github/workflows/aurotrone-release-publish.yml",
+        path: ".github/workflows/max-release-publish.yml",
         event: "workflow_dispatch",
         status: "completed",
         conclusion: "failure",
@@ -8090,7 +8090,7 @@ NODE
       "Stable closeout requires repository variables RELEASE_ROLLBACK_DRILL_ID and RELEASE_ROLLBACK_DRILL_DATE, or explicit manual overrides.",
       "REPAIR_PARTIAL_CLOSEOUT: ${{ needs.resolve.outputs.repair_partial_closeout }}",
       '--allow-stale-rollback-drill "$REPAIR_PARTIAL_CLOSEOUT"',
-      'awk -v asset="aurotrone-${release_version}-stable-main-closeout.json"',
+      'awk -v asset="max-${release_version}-stable-main-closeout.json"',
       "attach_or_verify \\",
     ]);
     expect(attachStep.run).toContain('cp -- "$source_path" "$existing_dir/$asset_name"');
@@ -8101,7 +8101,7 @@ NODE
     expectTextToIncludeAll(workflow, [
       "full_release_validation_run_attempt: ${{ steps.inputs.outputs.full_release_validation_run_attempt }}",
       "(.[0].runAttempt == null) or",
-      'release_manifest_asset="aurotrone-${evidence_version}-release-manifest.json"',
+      'release_manifest_asset="max-${evidence_version}-release-manifest.json"',
       'sha256sum --strict --status -c "$release_manifest_checksum_asset"',
       '"$existing_closeout_full_release_validation_run_attempt" != "$full_release_validation_run_attempt"',
     ]);
@@ -8111,7 +8111,7 @@ NODE
     expectTextToIncludeAll(evidenceStep.run, [
       "actions/runs/${FULL_RELEASE_VALIDATION_RUN_ID}/attempts/${FULL_RELEASE_VALIDATION_RUN_ATTEMPT}",
       'String(run.run_attempt ?? "") !== process.env.FULL_RELEASE_VALIDATION_RUN_ATTEMPT',
-      'manifest_asset="aurotrone-${evidence_version}-release-manifest.json"',
+      'manifest_asset="max-${evidence_version}-release-manifest.json"',
       'gh_with_retry release download "$EVIDENCE_TAG"',
     ]);
     const identityPredicate = evidenceStep.run?.match(
@@ -8269,7 +8269,7 @@ test "$package_manager" = "pnpm@12.1.0"
     chmodSync(pnpmPath, 0o755);
 
     const sdkStep = workflowStep(
-      workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "check_sdk_npm"),
+      workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "check_sdk_npm"),
       "Verify Plugin SDK API changes",
     );
     expect(sdkStep.run).toContain(
@@ -8280,17 +8280,17 @@ test "$package_manager" = "pnpm@12.1.0"
     );
     expect(
       workflowStep(
-        workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "verify_aurotrone_npm"),
+        workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "verify_max_npm"),
         "Upload Plugin SDK API release diff",
       ).with?.path,
     ).toContain("plugin-sdk-api-release-diff.md");
     const sdkCommandBlock = (sdkStep.run ?? "").match(
-      /\(\n\s+cd "\$tooling_dir"\n\s+pnpm install --frozen-lockfile --ignore-scripts --filter aurotrone\n\s+pnpm run plugin-sdk:api:diff -- "\$\{diff_args\[@\]\}"\n\s*\)/u,
+      /\(\n\s+cd "\$tooling_dir"\n\s+pnpm install --frozen-lockfile --ignore-scripts --filter max\n\s+pnpm run plugin-sdk:api:diff -- "\$\{diff_args\[@\]\}"\n\s*\)/u,
     )?.[0];
     expect(sdkCommandBlock).toBeDefined();
     const installSteps = ["check_dependencies_npm", "check_contents_npm"].map((jobName) =>
       workflowStep(
-        workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, jobName),
+        workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, jobName),
         "Install trusted qualification dependencies",
       ),
     );
@@ -8339,7 +8339,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(hydrateNode.run).toContain(
       "source .github/actions/setup-pnpm-store-cache/ensure-node.sh",
     );
-    expect(hydrateNode.run).toContain('aurotrone_ensure_node "24.24.0"');
+    expect(hydrateNode.run).toContain('max_ensure_node "24.24.0"');
     const hydratePnpm = workflowStep(hydrate, "Setup pnpm and dependencies");
     expect(hydratePnpm.if).toBeUndefined();
     expect(hydratePnpm.run).toContain('corepack enable --install-directory "$PNPM_HOME"');
@@ -8349,7 +8349,7 @@ test "$package_manager" = "pnpm@12.1.0"
       'preferred_pnpm_store="/var/cache/crabbox/pnpm/store"',
       'mkdir -p "$preferred_pnpm_store" 2>/dev/null',
       '[ -w "$preferred_pnpm_store" ]',
-      'export PNPM_CONFIG_STORE_DIR="$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store"',
+      'export PNPM_CONFIG_STORE_DIR="$GITHUB_WORKSPACE/.cache/max-pnpm-store"',
       'export PNPM_CONFIG_PACKAGE_IMPORT_METHOD="hardlink"',
       'echo "PNPM_CONFIG_STORE_DIR=$PNPM_CONFIG_STORE_DIR"',
       'echo "PNPM_CONFIG_PACKAGE_IMPORT_METHOD=${PNPM_CONFIG_PACKAGE_IMPORT_METHOD:-}"',
@@ -8384,14 +8384,14 @@ test "$package_manager" = "pnpm@12.1.0"
       'if [ "$docker_required" = true ]; then',
       "Docker is unavailable for ${CRABBOX_JOB:-hydrate}; route this workload to a Docker-capable provider",
       "Docker is unavailable; standard hydration will continue without Docker",
-      'echo "AUROTRONE_CRABBOX_DOCKER_AVAILABLE=0" >> "$GITHUB_ENV"',
-      'echo "AUROTRONE_CRABBOX_DOCKER_AVAILABLE=1" >> "$GITHUB_ENV"',
+      'echo "MAX_CRABBOX_DOCKER_AVAILABLE=0" >> "$GITHUB_ENV"',
+      'echo "MAX_CRABBOX_DOCKER_AVAILABLE=1" >> "$GITHUB_ENV"',
     ]);
     expect(workflowStep(hydrate, "Ensure SSH is available").if).toBeUndefined();
     expect(workflowStep(hydrate, "Hydrate provider env helper").if).toBeUndefined();
     const markCrabboxReady = workflowStep(hydrate, "Mark Crabbox ready").run;
     expect(markCrabboxReady).toContain("COREPACK_HOME");
-    expect(markCrabboxReady).toContain("AUROTRONE_CRABBOX_DOCKER_AVAILABLE");
+    expect(markCrabboxReady).toContain("MAX_CRABBOX_DOCKER_AVAILABLE");
     expect(markCrabboxReady).toContain("PNPM_CONFIG_PACKAGE_IMPORT_METHOD");
     expect(markCrabboxReady).not.toContain("PNPM_CONFIG_MODULES_DIR");
     expect(markCrabboxReady).not.toContain("PNPM_CONFIG_VIRTUAL_STORE_DIR");
@@ -8414,7 +8414,7 @@ test "$package_manager" = "pnpm@12.1.0"
       '$env:PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN = "false"',
       "$Value | Out-File -FilePath $Path -Encoding utf8 -Append",
       '"--filter",',
-      '"aurotrone",',
+      '"max",',
       "New-Item -ItemType Junction -Path $workspaceNodeModules -Target $env:PNPM_CONFIG_MODULES_DIR",
       ".pnpm-workspace-state-v1.json",
     ]);
@@ -8455,8 +8455,8 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(markWindowsCrabboxReady).not.toContain('"PNPM_CONFIG_MODULES_DIR"');
     expect(markWindowsCrabboxReady).not.toContain('"PNPM_CONFIG_VIRTUAL_STORE_DIR"');
     expect(markWindowsCrabboxReady).toContain('"PATH"');
-    expect(workflowText).toContain("AUROTRONE_CRABBOX_HYDRATE_DOWNLOAD_TIMEOUT_SECONDS:-300");
-    expect(workflowText).toContain("AUROTRONE_CRABBOX_HYDRATE_DOWNLOAD_RETRIES:-3");
+    expect(workflowText).toContain("MAX_CRABBOX_HYDRATE_DOWNLOAD_TIMEOUT_SECONDS:-300");
+    expect(workflowText).toContain("MAX_CRABBOX_HYDRATE_DOWNLOAD_RETRIES:-3");
     expect(workflowText).toContain("--retry-all-errors");
     expect(workflowText).not.toContain("curl -fsSL https://get.docker.com | sudo sh");
 
@@ -8473,7 +8473,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(hydrateGithubCrabboxShell).toContain('readlink -f "$target"');
     expect(hydrateGithubCrabboxShell).toContain("link_node_tool corepack");
     const markHydrateGithubReady = workflowStep(hydrateGithub, "Mark Crabbox ready").run;
-    expect(markHydrateGithubReady).toContain("AUROTRONE_CRABBOX_DOCKER_AVAILABLE");
+    expect(markHydrateGithubReady).toContain("MAX_CRABBOX_DOCKER_AVAILABLE");
     expect(markHydrateGithubReady).toContain("PNPM_CONFIG_PACKAGE_IMPORT_METHOD");
     expect(workflowStep(hydrateGithub, "Hydrate provider env helper").env?.FACTORY_API_KEY).toBe(
       "${{ secrets.FACTORY_API_KEY }}",
@@ -8497,13 +8497,13 @@ test "$package_manager" = "pnpm@12.1.0"
       "trusted_source_id:",
       "TRUSTED_SOURCE_ID: ${{ inputs.trusted_source_id }}",
       '--trusted-source-id "$TRUSTED_SOURCE_ID"',
-      "scripts/resolve-aurotrone-package-candidate.mts",
+      "scripts/resolve-max-package-candidate.mts",
       '--package-ref "$PACKAGE_REF"',
       "artifact-ids: ${{ inputs.artifact_id }}",
       "actions/artifacts/${ARTIFACT_ID}",
       "name: ${{ env.PACKAGE_ARTIFACT_NAME }}",
       "pull-requests: read",
-      "uses: ./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      "uses: ./.github/workflows/max-live-and-e2e-checks-reusable.yml",
       "ref: ${{ needs.resolve_package.outputs.package_source_sha }}",
       "package_artifact_name: ${{ needs.resolve_package.outputs.package_artifact_name }}",
       "package_integrity:",
@@ -8519,8 +8519,8 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(npm12Step.run).toContain("npm@12.0.2");
     expect(npm12Step.run).toContain("bash scripts/install.sh");
     expect(npm12Step.run).toContain("scripts/docker/install-sh-common/version-parse.sh");
-    expect(npm12Step.run).toContain("extract_aurotrone_semver");
-    expect(npm12Step.run).toContain(".aurotrone-lifecycle-pending");
+    expect(npm12Step.run).toContain("extract_max_semver");
+    expect(npm12Step.run).toContain(".max-lifecycle-pending");
     expect(JSON.stringify(npm12Job)).not.toContain("secrets.");
   });
 
@@ -8532,7 +8532,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(steps.indexOf(budget)).toBe(steps.indexOf(install) + 1);
     expect(budget.shell).toBe("bash");
     expect(budget.run).toBe(
-      'set -euo pipefail\nnode scripts/check-aurotrone-installed-package-budget.mts "$RUNNER_TEMP/aurotrone-npm12-prefix/lib/node_modules/aurotrone"\n',
+      'set -euo pipefail\nnode scripts/check-max-installed-package-budget.mts "$RUNNER_TEMP/max-npm12-prefix/lib/node_modules/max"\n',
     );
   });
 
@@ -8546,7 +8546,7 @@ test "$package_manager" = "pnpm@12.1.0"
     mkdirSync(outside);
     const integrity = "sha512-" + Buffer.alloc(64, 1).toString("base64");
     writeJson(join(root, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: "1.0.0",
       private: "secret",
     });
@@ -8620,7 +8620,7 @@ test "$package_manager" = "pnpm@12.1.0"
       {
         type: "package",
         path: ".",
-        name: "aurotrone",
+        name: "max",
         version: "1.0.0",
         integrity: null,
         integritySource: "not-retained",
@@ -8648,7 +8648,7 @@ test "$package_manager" = "pnpm@12.1.0"
       expect(
         evaluateWorkflowExpression("${{ " + upload.if + " }}", {
           eventName: "workflow_dispatch",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: 1,
           failed: true,
           steps: { npm12_install: { outputs: {}, outcome } },
@@ -8671,7 +8671,7 @@ test "$package_manager" = "pnpm@12.1.0"
     mkdirSync(nested, { recursive: true });
     writeFileSync(
       join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+      JSON.stringify({ name: "max", version: "1.0.0" }),
     );
     const sentinel = "sensitive7319";
     writeFileSync(join(nested, "package.json"), sentinel);
@@ -8719,11 +8719,11 @@ test "$package_manager" = "pnpm@12.1.0"
       path: ".artifacts/prepublish-plugin-registry",
     });
     expect(install.env).toMatchObject({
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: "${{ needs.resolve_package.outputs.package_source_sha }}",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:
+      MAX_DOCKER_E2E_SELECTED_SHA: "${{ needs.resolve_package.outputs.package_source_sha }}",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:
         "${{ needs.resolve_package.outputs.package_version }}",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: `\${{ ${tuple} != '' && format('{0}/.artifacts/prepublish-plugin-registry', github.workspace) || '' }}`,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: field("ManifestSha256"),
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: `\${{ ${tuple} != '' && format('{0}/.artifacts/prepublish-plugin-registry', github.workspace) || '' }}`,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: field("ManifestSha256"),
     });
     expect(install.run).toMatch(
       /bash scripts\/e2e\/lib\/prepublish-plugin-registry\.sh\s*\\\s*bash scripts\/install\.sh/u,
@@ -8740,7 +8740,7 @@ test "$package_manager" = "pnpm@12.1.0"
       workflow.indexOf("  package_integrity:"),
     );
 
-    expect(resolveJob).toContain("scripts/resolve-aurotrone-package-candidate.mts");
+    expect(resolveJob).toContain("scripts/resolve-max-package-candidate.mts");
     expect(resolveJob).not.toContain("pnpm install");
   });
 
@@ -8818,7 +8818,7 @@ test "$package_manager" = "pnpm@12.1.0"
       package_sha256: "${{ needs.resolve_package.outputs.package_sha256 }}",
       package_source_sha: "${{ needs.resolve_package.outputs.package_source_sha }}",
       package_version: "${{ needs.resolve_package.outputs.package_version }}",
-      package_label: "aurotrone@${{ needs.resolve_package.outputs.package_version }}",
+      package_label: "max@${{ needs.resolve_package.outputs.package_version }}",
       harness_ref: "${{ needs.resolve_package.outputs.tooling_sha }}",
       provider_mode: "${{ needs.resolve_package.outputs.telegram_mode }}",
       scenario: "${{ needs.resolve_package.outputs.telegram_scenarios }}",
@@ -8858,7 +8858,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(npmTelegramInputs?.workflow_dispatch?.inputs).toMatchObject(registryInputSchema);
     expectTextToIncludeAll(npmTelegramWorkflow, [
       "Artifact-backed Telegram E2E requires the complete prerelease plugin registry tuple.",
-      "Prerelease plugin registry inputs require an artifact-backed Aurotrone package.",
+      "Prerelease plugin registry inputs require an artifact-backed Max package.",
       'expected_registry_suffix="-${PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_RUN_ID}-${PREPUBLISH_PLUGIN_REGISTRY_ARTIFACT_RUN_ATTEMPT}"',
     ]);
     expect(npmTelegramWorkflow).toContain(
@@ -8870,11 +8870,11 @@ test "$package_manager" = "pnpm@12.1.0"
     );
     expect(npmTelegramWorkflow).toContain('verify-upload "Prerelease plugin registry"');
     expect(npmTelegramWorkflow).toContain("Download prerelease plugin registry artifact");
-    expect(npmTelegramWorkflow).toContain("--required-packages-json '[\"@aurotrone/codex\"]'");
+    expect(npmTelegramWorkflow).toContain("--required-packages-json '[\"@max/codex\"]'");
     expect(packageTelegram.secrets).toEqual({
       OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
-      AUROTRONE_QA_CONVEX_SECRET_CI: "${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}",
-      AUROTRONE_QA_CONVEX_SITE_URL: "${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}",
+      MAX_QA_CONVEX_SECRET_CI: "${{ secrets.MAX_QA_CONVEX_SECRET_CI }}",
+      MAX_QA_CONVEX_SITE_URL: "${{ secrets.MAX_QA_CONVEX_SITE_URL }}",
     });
     expect(dockerAcceptance.with?.ref).toBe(
       "${{ needs.resolve_package.outputs.package_source_sha }}",
@@ -8915,7 +8915,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(workflow).not.toContain("id-token: write");
     expect(buildPrivateQa.env).toMatchObject({
       NODE_OPTIONS: "--max-old-space-size=8192",
-      AUROTRONE_BUILD_PRIVATE_QA: "1",
+      MAX_BUILD_PRIVATE_QA: "1",
     });
     expectTextToIncludeAll(buildPrivateQa.run, [
       "pnpm build qaRuntime",
@@ -9019,7 +9019,7 @@ test "$package_manager" = "pnpm@12.1.0"
       expect(generated.result.status, generated.result.stderr).toBe(0);
       expect(generated.args).toContain("--plugin-registry-output-dir\n");
       expect(generated.args).toContain(".artifacts/package-acceptance-telegram-plugin-registry\n");
-      expect(generated.args).toContain('--required-plugin-packages-json\n["@aurotrone/codex"]\n');
+      expect(generated.args).toContain('--required-plugin-packages-json\n["@max/codex"]\n');
     }
 
     for (const source of ["npm", "url", "trusted-url"] as const) {
@@ -9064,22 +9064,22 @@ test "$package_manager" = "pnpm@12.1.0"
       });
 
       expect(result.result.status, result.result.stderr).toBe(0);
-      expect(result.output).toContain(`baseline=aurotrone@${expected}\n`);
+      expect(result.output).toContain(`baseline=max@${expected}\n`);
       expect(result.npmCalls).toHaveLength(1);
-      expect(result.npmCalls[0]).toContain("view aurotrone versions");
-      expect(result.npmCalls[0]).not.toContain("aurotrone@latest");
+      expect(result.npmCalls[0]).toContain("view max versions");
+      expect(result.npmCalls[0]).not.toContain("max@latest");
     },
   );
 
   it("reuses a propagated artifact baseline without resolving npm metadata again", () => {
     const result = runPackageAcceptanceBaselineStep({
       candidateVersion: "2026.8.1",
-      fallbackBaseline: "aurotrone@2026.7.1-2",
+      fallbackBaseline: "max@2026.7.1-2",
       source: "artifact",
     });
 
     expect(result.result.status, result.result.stderr).toBe(0);
-    expect(result.output).toContain("baseline=aurotrone@2026.7.1-2\n");
+    expect(result.output).toContain("baseline=max@2026.7.1-2\n");
     expect(result.npmCalls).toEqual([]);
   });
 
@@ -9168,7 +9168,7 @@ test "$package_manager" = "pnpm@12.1.0"
     const releaseChecksWorkflow = readFileSync(RELEASE_CHECKS_WORKFLOW, "utf8");
     const performanceJob = workflowStep(
       workflowJob(FULL_RELEASE_VALIDATION_WORKFLOW, "performance"),
-      "Dispatch Aurotrone Performance",
+      "Dispatch Max Performance",
     ).run;
 
     expect(workflow).toContain("TARGET_SHA: ${{ needs.resolve_target.outputs.sha }}");
@@ -9183,13 +9183,13 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(workflow).toContain("codex_plugin_spec:");
     expect(workflow).toContain('args+=(-f codex_plugin_spec="$CODEX_PLUGIN_SPEC")');
     expect(releaseChecksWorkflow).toContain(
-      'codex_plugin_spec="npm:@aurotrone/codex@${BASH_REMATCH[1]}"',
+      'codex_plugin_spec="npm:@max/codex@${BASH_REMATCH[1]}"',
     );
     expect(releaseChecksWorkflow.match(/run: pnpm build qaRuntime/gu)).toHaveLength(5);
     const parityReportJob = releaseChecks.job("qa_lab_parity_report_release_checks");
     expect(parityReportJob.steps?.some((step) => step.run?.includes("pnpm build"))).toBe(false);
     expect(workflowStep(parityReportJob, "Generate parity report").run).toContain(
-      "pnpm aurotrone qa parity-report",
+      "pnpm max qa parity-report",
     );
     expect(releaseChecksWorkflow).not.toContain(
       "node --import tsx scripts/build-all.mts qaRuntime",
@@ -9223,14 +9223,14 @@ test "$package_manager" = "pnpm@12.1.0"
     expectTextToIncludeAll(releaseChecksWorkflow, [
       "refs/heads/release-ci/[0-9a-f]{12}-[0-9]+",
       "source: ${{ needs.resolve_target.outputs.package_acceptance_package_spec != '' && 'npm' || 'artifact' }}",
-      "package_spec: ${{ needs.resolve_target.outputs.package_acceptance_package_spec || 'aurotrone@beta' }}",
+      "package_spec: ${{ needs.resolve_target.outputs.package_acceptance_package_spec || 'max@beta' }}",
     ]);
   });
 
   it("reports beta performance regressions while blocking selected execution failures", () => {
     const performanceStep = workflowStep(
       workflowJob(FULL_RELEASE_VALIDATION_WORKFLOW, "performance"),
-      "Dispatch Aurotrone Performance",
+      "Dispatch Max Performance",
     );
     const summaryStep = fullValidation.step("summary", "Verify exact release state artifacts");
 
@@ -9255,8 +9255,8 @@ test "$package_manager" = "pnpm@12.1.0"
     const validation = fullValidation.step("summary", "Validate release validation manifest");
     for (const key of [
       "GH_TOKEN",
-      "AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR",
-      "AUROTRONE_RELEASE_WAIVERS_PATH",
+      "MAX_RELEASE_CI_SUMMARY_VALIDATOR",
+      "MAX_RELEASE_WAIVERS_PATH",
     ]) {
       expect(validation.env?.[key]).toBe(manifestStep.env?.[key]);
     }
@@ -9268,7 +9268,7 @@ test "$package_manager" = "pnpm@12.1.0"
       "Validate full release validation manifest",
     );
     const npmValidationStep = workflowStep(
-      workflowJob(".github/workflows/aurotrone-npm-release.yml", "publish_aurotrone_npm"),
+      workflowJob(".github/workflows/max-npm-release.yml", "publish_max_npm"),
       "Verify full release validation target",
     );
 
@@ -9348,7 +9348,7 @@ test "$package_manager" = "pnpm@12.1.0"
     ),
   )("adopts and validates the exact $jobName run without waiting for terminal status", (child) => {
     const { calls, result } = runFullReleaseChildDispatch(child, {
-      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/aurotrone/aurotrone/actions/runs/101",
+      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/max/Max/actions/runs/101",
       MOCK_GH_STATUSES: '["in_progress"]',
     });
 
@@ -9368,7 +9368,7 @@ test "$package_manager" = "pnpm@12.1.0"
       );
 
       const { calls, result } = runFullReleaseChildDispatch(child, {
-        MOCK_GH_DISPATCH_OUTPUT: "https://github.com/aurotrone/aurotrone/actions/runs/101",
+        MOCK_GH_DISPATCH_OUTPUT: "https://github.com/max/Max/actions/runs/101",
         MOCK_GH_RUN_TITLES: JSON.stringify(titles),
       });
 
@@ -9387,7 +9387,7 @@ test "$package_manager" = "pnpm@12.1.0"
   ] as const)("rejects child %s without reposting", (mode, kind, error, reads) => {
     const child = fullReleaseChild(kind);
     const overrides: Record<string, string> = {
-      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/aurotrone/aurotrone/actions/runs/101",
+      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/max/Max/actions/runs/101",
     };
     if (mode === "immutable mismatch") {
       overrides.MOCK_GH_RUN_EVENT = "push";
@@ -9451,7 +9451,7 @@ test "$package_manager" = "pnpm@12.1.0"
   );
 
   it("checks generated release files before downloading the package or installing verifier dependencies", () => {
-    const job = workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "check_contents_npm");
+    const job = workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "check_contents_npm");
     const steps = job.steps ?? [];
     const check = workflowStep(job, "Check generated release files");
     expect(steps.filter((step) => step.run?.includes("pnpm release:generated:check"))).toEqual([
@@ -9469,7 +9469,7 @@ test "$package_manager" = "pnpm@12.1.0"
   });
 
   it("requires successful request validation before every npm preflight consumer", () => {
-    const control = workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "validate_npm_request");
+    const control = workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "validate_npm_request");
     expect(control["runs-on"]).toBe("ubuntu-24.04");
     expect(control["timeout-minutes"]).toBe(5);
     expect(control.steps?.map((step) => step.name)).toEqual([
@@ -9478,19 +9478,19 @@ test "$package_manager" = "pnpm@12.1.0"
       "Forbid preflight artifact promotion on validation-only runs",
     ]);
     const consumers = [
-      "check_aurotrone_npm_stage",
-      "check_aurotrone_npm",
-      "prepare_aurotrone_npm",
+      "check_max_npm_stage",
+      "check_max_npm",
+      "prepare_max_npm",
       "check_sdk_npm",
       "check_dependencies_npm",
       "check_contents_npm",
-      "verify_aurotrone_npm",
+      "verify_max_npm",
     ];
     const phases: [string, string, string[]][] = [
-      ["source", "", ["check_aurotrone_npm_stage", "check_aurotrone_npm"]],
-      ["prepare", "", ["prepare_aurotrone_npm"]],
+      ["source", "", ["check_max_npm_stage", "check_max_npm"]],
+      ["prepare", "", ["prepare_max_npm"]],
       ["all", "", consumers],
-      ["verify", "", consumers.filter((job) => job !== "prepare_aurotrone_npm")],
+      ["verify", "", consumers.filter((job) => job !== "prepare_max_npm")],
       ["verify", "sealed", consumers.slice(3)],
     ];
     for (const [phase, sourceEvidence, scheduled] of phases) {
@@ -9500,12 +9500,12 @@ test "$package_manager" = "pnpm@12.1.0"
           jobResults[name] = scheduled.includes(name) ? "success" : "skipped";
         }
         for (const jobName of consumers) {
-          const job = workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, jobName);
+          const job = workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, jobName);
           expect(jobNeeds(job)).toContain("validate_npm_request");
           expect(
             evaluateWorkflowExpression(job.if, {
               eventName: "workflow_dispatch",
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               runAttempt: 1,
               inputs: { preflight_phase: phase, source_check_json: sourceEvidence },
               jobResults,
@@ -9557,7 +9557,7 @@ test "$package_manager" = "pnpm@12.1.0"
     expect(summary).toContain(`full-release-validation-77-2${child.nonceSuffix}`);
     const dispatch = calls.find(({ args }) => args[0] === "workflow")!;
     const request = [
-      "aurotrone/aurotrone",
+      "max/Max",
       child.workflow,
       dispatch.childWorkflowRef,
       "a".repeat(40),
@@ -9591,7 +9591,7 @@ test "$package_manager" = "pnpm@12.1.0"
 
     const mismatched = runFullReleaseChildDispatch(FULL_RELEASE_CHILD_DISPATCHES[0], {
       MOCK_GH_CHILD_SHA: "c".repeat(40),
-      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/aurotrone/aurotrone/actions/runs/101",
+      MOCK_GH_DISPATCH_OUTPUT: "https://github.com/max/Max/actions/runs/101",
     });
     expect(mismatched.result.status).toBe(1);
     expect(mismatched.result.stderr).toContain("expected parent workflow SHA");
@@ -9639,7 +9639,7 @@ test "$package_manager" = "pnpm@12.1.0"
       "release_execution_plan",
     ];
     expect(decision.uses).toBe(
-      "aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@ec3f0296a7df35dd69c5dd544dcf1ef93a16fe0b",
+      "max/Max/.github/workflows/full-release-state-watcher.yml@ec3f0296a7df35dd69c5dd544dcf1ef93a16fe0b",
     );
     expect(drain.uses).toBe(decision.uses);
     expect(decision.with?.mode).toBe("decision");
@@ -9956,7 +9956,7 @@ describe("package artifact reuse", () => {
       const bytes = Buffer.from("canonical package bytes");
       if (state !== "missing") {
         writeFileSync(
-          join(directory, "aurotrone-current.tgz"),
+          join(directory, "max-current.tgz"),
           state === "valid" ? bytes : Buffer.from("different package bytes"),
         );
       }
@@ -9999,14 +9999,14 @@ describe("package artifact reuse", () => {
     expectTextToIncludeAll(workflow, [
       "docker_e2e_bare_image:",
       "docker_e2e_functional_image:",
-      "AUROTRONE_DOCKER_E2E_SELECTED_SHA:",
-      "AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: ${{ needs.validate_selected_ref.outputs.upgrade_baseline }}",
-      "AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: ${{ matrix.group.published_upgrade_survivor_baselines || needs.validate_selected_ref.outputs.upgrade_baselines }}",
-      "AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: ${{ inputs.published_upgrade_survivor_scenarios }}",
-      "AUROTRONE_UPGRADE_SURVIVOR_TARGET_ROOT: ${{ github.workspace }}",
-      "AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}",
-      "Download current-run Aurotrone Docker E2E package",
-      "Download previous-run Aurotrone Docker E2E package",
+      "MAX_DOCKER_E2E_SELECTED_SHA:",
+      "MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: ${{ needs.validate_selected_ref.outputs.upgrade_baseline }}",
+      "MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: ${{ matrix.group.published_upgrade_survivor_baselines || needs.validate_selected_ref.outputs.upgrade_baselines }}",
+      "MAX_UPGRADE_SURVIVOR_SCENARIOS: ${{ inputs.published_upgrade_survivor_scenarios }}",
+      "MAX_UPGRADE_SURVIVOR_TARGET_ROOT: ${{ github.workspace }}",
+      "MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: ${{ inputs.allow_frozen_target_scenario_omissions && '1' || '0' }}",
+      "Download current-run Max Docker E2E package",
+      "Download previous-run Max Docker E2E package",
       "needs.validate_selected_ref.outputs.package_artifact_present == 'true'",
       'bare_image="${PROVIDED_BARE_IMAGE:-ghcr.io/${repository}-docker-e2e-bare:${image_tag}}"',
       'functional_image="${PROVIDED_FUNCTIONAL_IMAGE:-ghcr.io/${repository}-docker-e2e-functional:${image_tag}}"',
@@ -10017,7 +10017,7 @@ describe("package artifact reuse", () => {
     ]);
     expect(workflow).not.toContain("uses: ./.github/actions/docker-e2e-plan");
     expect(workflow).toContain("Checkout trusted release harness");
-    expect(workflow).toContain("AUROTRONE_DOCKER_E2E_REPO_ROOT:");
+    expect(workflow).toContain("MAX_DOCKER_E2E_REPO_ROOT:");
     expect(workflow).toContain("node .release-harness/scripts/test-docker-all.mjs --plan-json");
     expect(workflow).toContain("node .release-harness/scripts/docker-e2e.mjs github-outputs");
     expect(parsedWorkflow.on?.workflow_call?.inputs).toHaveProperty(
@@ -10029,7 +10029,7 @@ describe("package artifact reuse", () => {
     expect(workflow).toContain("Pack prerelease plugin registry artifact");
     expect(workflow).toContain("Validate prerelease plugin registry artifact");
     expect(workflow).toContain("Download targeted prerelease plugin registry artifact");
-    expect(workflow).toContain("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR");
+    expect(workflow).toContain("MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR");
     expect(workflow).toContain("prepublishPluginRegistryManifestSha256");
     expect(
       liveE2e.step("prepare_docker_e2e_image", "Pack prerelease plugin registry artifact").id,
@@ -10051,8 +10051,8 @@ describe("package artifact reuse", () => {
     for (const jobId of ["validate_docker_e2e", "validate_docker_lanes"]) {
       const job = liveE2e.job(jobId);
       expect(job.env).toMatchObject({
-        AUROTRONE_SELECTED_SHA: "${{ needs.validate_selected_ref.outputs.selected_sha }}",
-        AUROTRONE_TOOLING_SHA: "${{ needs.validate_selected_ref.outputs.workflow_sha }}",
+        MAX_SELECTED_SHA: "${{ needs.validate_selected_ref.outputs.selected_sha }}",
+        MAX_TOOLING_SHA: "${{ needs.validate_selected_ref.outputs.workflow_sha }}",
       });
       const registrySteps = (job.steps ?? []).filter((step) =>
         /^(Validate|Download) .*prerelease plugin registry/u.test(step.name ?? ""),
@@ -10067,7 +10067,7 @@ describe("package artifact reuse", () => {
         "${{ steps.plan.outputs.required_prepublish_plugin_packages }}",
       );
       const runStep = (job.steps ?? []).find((step) =>
-        step.run?.includes("export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR="),
+        step.run?.includes("export MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR="),
       );
       expect(runStep).toBeDefined();
       expect(`${runStep?.run}\n${JSON.stringify(runStep?.env)}`).toContain(
@@ -10157,11 +10157,11 @@ describe("package artifact reuse", () => {
       INCLUDE_OPENWEBUI: "${{ inputs.include_openwebui }}",
       INCLUDE_RELEASE_PATH_SUITES: "${{ inputs.include_release_path_suites }}",
       LANES: "${{ inputs.docker_lanes }}",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:
         "${{ needs.validate_selected_ref.outputs.upgrade_baseline }}",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS:
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPECS:
         "${{ needs.validate_selected_ref.outputs.upgrade_baselines }}",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "${{ inputs.published_upgrade_survivor_scenarios }}",
+      MAX_UPGRADE_SURVIVOR_SCENARIOS: "${{ inputs.published_upgrade_survivor_scenarios }}",
       PREPARE_ONLY: "${{ inputs.prepare_only }}",
       RELEASE_TEST_PROFILE: "${{ inputs.release_test_profile }}",
     });
@@ -10179,9 +10179,9 @@ describe("package artifact reuse", () => {
     );
     expect(groupPlanner.env).toMatchObject({
       LANES: "${{ fromJSON(needs.validate_selected_ref.outputs.execution_lanes) }}",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:
         "${{ needs.validate_selected_ref.outputs.upgrade_baseline }}",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE:
+      MAX_UPGRADE_SURVIVOR_BASELINE_SCOPE:
         "${{ needs.validate_selected_ref.outputs.upgrade_baseline_scope }}",
     });
     expect(liveE2e.job("plan_docker_lane_groups").outputs?.max_parallel).toBe(
@@ -10207,7 +10207,7 @@ describe("package artifact reuse", () => {
           ? maxParallel
           : evaluateWorkflowExpression(maxParallel, {
               eventName: "workflow_dispatch",
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               runAttempt: 1,
               inputs: {
                 use_github_hosted_runners: hostedDefault,
@@ -10230,19 +10230,19 @@ describe("package artifact reuse", () => {
     expect(workflow).toContain("targeted_docker_lane_group_size:");
     expect(workflow).toContain("scripts/plan-targeted-docker-lane-groups.mjs");
     expect(workflow).toContain(
-      "AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: ${{ needs.validate_selected_ref.outputs.upgrade_baselines }}",
+      "MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: ${{ needs.validate_selected_ref.outputs.upgrade_baselines }}",
     );
     expect(workflow).toContain("Docker E2E targeted lanes (${{ matrix.group.label }})");
     expect(workflow).toContain("GROUP_LABEL: ${{ matrix.group.label }}");
     expect(workflow).toContain("DOCKER_E2E_LANES: ${{ matrix.group.docker_lanes }}");
     expect(workflow).toContain("name: docker-e2e-${{ steps.plan.outputs.artifact_suffix }}");
-    expect(packageJson).toContain("AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1");
+    expect(packageJson).toContain("MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1");
     expect(packageJson).toContain("test:docker:update-restart-auth");
-    expect(packageJson).toContain("AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth");
-    expect(publishedUpgradeSurvivor).toContain("AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE");
+    expect(packageJson).toContain("MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE=auto-auth");
+    expect(publishedUpgradeSurvivor).toContain("MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE");
     expect(publishedUpgradeSurvivor).toContain("write_update_restart_service_env");
     expect(publishedUpgradeSurvivor).toContain("GATEWAY_AUTH_TOKEN_REF=%s");
-    expect(publishedUpgradeSurvivor).toContain("AUROTRONE_AUROHUB_URL=%s");
+    expect(publishedUpgradeSurvivor).toContain("MAX_AUROHUB_URL=%s");
     expect(publishedUpgradeSurvivor).toContain("assert-no-requests");
     expect(publishedUpgradeSurvivor).toContain("phase prepare-update-restart-probe");
     expect(publishedUpgradeSurvivor).toContain("configure_watchos_tls_fixture");
@@ -10268,7 +10268,7 @@ describe("package artifact reuse", () => {
     expect(publishedUpgradeSurvivor.indexOf("phase seed-source-only-plugin-shadow")).toBeLessThan(
       publishedUpgradeSurvivor.indexOf("phase assert-baseline"),
     );
-    expect(publishedUpgradeSurvivor).toContain('"id": "opik-aurotrone"');
+    expect(publishedUpgradeSurvivor).toContain('"id": "opik-max"');
     expect(publishedUpgradeSurvivor).toContain('"configSchema": {');
   });
 
@@ -10286,7 +10286,7 @@ describe("package artifact reuse", () => {
       "env DOCKER_BUILDKIT=1 docker build",
       'if bash .release-harness/scripts/ci-docker-pull-retry.sh "$CACHE_IMAGE_REF"; then',
       "Bare image cache pull failed; continuing with a cold build.",
-      '--build-context "aurotrone_package=$package_context"',
+      '--build-context "max_package=$package_context"',
       'cache=(--cache-from "$BARE_IMAGE_REF")',
     ]);
     expect(workflow).not.toContain('docker push "$CACHE_IMAGE_REF"');
@@ -10531,7 +10531,7 @@ describe("package artifact reuse", () => {
     expect(workflowJob(FULL_RELEASE_ARTIFACTS_WORKFLOW, "candidate").uses).toBe(
       "./.github/workflows/full-release-candidate.yml",
     );
-    expect(prepare.uses).toBe("./.github/workflows/aurotrone-live-and-e2e-checks-reusable.yml");
+    expect(prepare.uses).toBe("./.github/workflows/max-live-and-e2e-checks-reusable.yml");
     expect(prepare.with).toMatchObject({
       enable_prepublish_plugin_registry: true,
       emit_candidate_evidence: true,
@@ -10600,7 +10600,7 @@ describe("package artifact reuse", () => {
       "retention-days": 7,
     });
     expect(workflowRevision.env).toMatchObject({
-      EXPECTED_WORKFLOW_PATH: ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      EXPECTED_WORKFLOW_PATH: ".github/workflows/max-live-and-e2e-checks-reusable.yml",
       JOB_CONTEXT: "${{ toJSON(job) }}",
       RUN_ATTEMPT: "${{ github.run_attempt }}",
       RUN_ID: "${{ github.run_id }}",
@@ -10695,7 +10695,7 @@ describe("package artifact reuse", () => {
     expect(binderCheckouts.map(({ uses, with: inputs }) => ({ inputs, uses }))).toEqual([
       {
         inputs: {
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           ref: "${{ github.sha }}",
           "fetch-depth": 1,
           path: ".release-harness",
@@ -10709,14 +10709,14 @@ describe("package artifact reuse", () => {
       producerSteps.indexOf(producerCheckouts[0]!),
     );
     expect(workflowRevision.env).toEqual({
-      EXPECTED_WORKFLOW_PATH: ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      EXPECTED_WORKFLOW_PATH: ".github/workflows/max-live-and-e2e-checks-reusable.yml",
       EXPECTED_WORKFLOW_REPOSITORY: "${{ github.repository }}",
       GH_TOKEN: "${{ github.token }}",
       JOB_CONTEXT: "${{ toJSON(job) }}",
       RUN_ATTEMPT: "${{ github.run_attempt }}",
       RUN_ID: "${{ github.run_id }}",
     });
-    expect(workflowRevision.run).toContain('repository !== "aurotrone/aurotrone"');
+    expect(workflowRevision.run).toContain('repository !== "max/Max"');
     expect(workflowRevision.run).toContain("job.workflow_repository !== repository");
     expect(workflowRevision.run).toContain("job.workflow_sha");
     expect(workflowRevision.run).not.toContain('"fetch"');
@@ -10763,7 +10763,7 @@ describe("package artifact reuse", () => {
       );
       writeExecutable(
         join(root, "gh"),
-        '#!/bin/sh\n[ "$*" = "api repos/aurotrone/aurotrone/actions/jobs/123" ] || exit 1\n' +
+        '#!/bin/sh\n[ "$*" = "api repos/max/Max/actions/jobs/123" ] || exit 1\n' +
           "if [ -e retry ]; then cat running.json; else cat queued.json; fi\n",
       );
       writeExecutable(join(root, "sleep"), "#!/bin/sh\n: > retry\n");
@@ -10773,16 +10773,16 @@ describe("package artifact reuse", () => {
           ...process.env,
           PATH: [root, process.env.PATH].join(":"),
           GITHUB_OUTPUT: output,
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_RUN_ID: "456",
           GITHUB_RUN_ATTEMPT: "2",
           JOB_CONTEXT: JSON.stringify({
             check_run_id: job.id,
             workflow_file_path: LIVE_E2E_WORKFLOW,
-            workflow_repository: "aurotrone/aurotrone",
+            workflow_repository: "max/Max",
             workflow_sha: workflowSha,
           }),
-          TOOLING_REPOSITORY: "aurotrone/aurotrone",
+          TOOLING_REPOSITORY: "max/Max",
           TOOLING_SHA: workflowSha,
         },
       });
@@ -10799,7 +10799,7 @@ describe("package artifact reuse", () => {
           "run_attempt=2",
           "run_id=456",
           "workflow_path=" + LIVE_E2E_WORKFLOW,
-          "workflow_repository=aurotrone/aurotrone",
+          "workflow_repository=max/Max",
           "workflow_sha=" + workflowSha,
           "",
         ].join("\n"),
@@ -10925,14 +10925,14 @@ describe("package artifact reuse", () => {
 
     expect(workflow.on?.schedule).toEqual([{ cron: "23 4 * * *" }, { cron: "41 6 * * 1" }]);
     expect(daily.if).toBe(
-      "github.repository == 'aurotrone/aurotrone' && ((github.event_name == 'workflow_dispatch' && !inputs.every_file_only) || github.event.schedule == '23 4 * * *')",
+      "github.repository == 'max/Max' && ((github.event_name == 'workflow_dispatch' && !inputs.every_file_only) || github.event.schedule == '23 4 * * *')",
     );
     expect(daily.with).toMatchObject({
       enable_prepublish_plugin_registry: true,
       ref: "${{ github.sha }}",
     });
     expect(weekly.if).toBe(
-      "github.repository == 'aurotrone/aurotrone' && github.event_name == 'schedule' && github.event.schedule == '41 6 * * 1'",
+      "github.repository == 'max/Max' && github.event_name == 'schedule' && github.event.schedule == '41 6 * * 1'",
     );
     expect(weekly.permissions).toEqual({
       actions: "read",
@@ -11099,7 +11099,7 @@ describe("package artifact reuse", () => {
 
   it("forwards the Coding Plan secret through scheduled, release, and package callers", () => {
     for (const [file, job] of [
-      [".github/workflows/aurotrone-scheduled-live-checks.yml", "live_and_openwebui_checks"],
+      [".github/workflows/max-scheduled-live-checks.yml", "live_and_openwebui_checks"],
       [RELEASE_CHECKS_WORKFLOW, "live_repo_e2e_release_checks"],
       [RELEASE_CHECKS_WORKFLOW, "package_acceptance_release_checks"],
       [PACKAGE_ACCEPTANCE_WORKFLOW, "docker_acceptance"],
@@ -11157,12 +11157,12 @@ describe("package artifact reuse", () => {
       "native-live-test",
     );
     const names = [
-      "AUROTRONE_LIVE_CODEX_NODE_EXEC_TIMEOUT",
-      "AUROTRONE_LIVE_CODEX_GOAL_RESUME",
-      "AUROTRONE_LIVE_OWNER_ASSIGNMENT",
-      "AUROTRONE_LIVE_RESEARCH_ACCEPTANCE",
-      "AUROTRONE_LIVE_CODEX_HARNESS_AUTH",
-      "AUROTRONE_LIVE_CODEX_HARNESS_MODEL",
+      "MAX_LIVE_CODEX_NODE_EXEC_TIMEOUT",
+      "MAX_LIVE_CODEX_GOAL_RESUME",
+      "MAX_LIVE_OWNER_ASSIGNMENT",
+      "MAX_LIVE_RESEARCH_ACCEPTANCE",
+      "MAX_LIVE_CODEX_HARNESS_AUTH",
+      "MAX_LIVE_CODEX_HARNESS_MODEL",
     ];
     const result = spawnSync("bash", ["-c", ["node() { env; };", suite.command].join("\n")], {
       encoding: "utf8",
@@ -11179,12 +11179,12 @@ describe("package artifact reuse", () => {
         }),
     );
     expect(Object.fromEntries(names.map((name) => [name, assigned[name]]))).toEqual({
-      AUROTRONE_LIVE_CODEX_NODE_EXEC_TIMEOUT: "1",
-      AUROTRONE_LIVE_CODEX_GOAL_RESUME: "1",
-      AUROTRONE_LIVE_OWNER_ASSIGNMENT: "1",
-      AUROTRONE_LIVE_RESEARCH_ACCEPTANCE: "1",
-      AUROTRONE_LIVE_CODEX_HARNESS_AUTH: "api-key",
-      AUROTRONE_LIVE_CODEX_HARNESS_MODEL: "openai/gpt-5.6-luna",
+      MAX_LIVE_CODEX_NODE_EXEC_TIMEOUT: "1",
+      MAX_LIVE_CODEX_GOAL_RESUME: "1",
+      MAX_LIVE_OWNER_ASSIGNMENT: "1",
+      MAX_LIVE_RESEARCH_ACCEPTANCE: "1",
+      MAX_LIVE_CODEX_HARNESS_AUTH: "api-key",
+      MAX_LIVE_CODEX_HARNESS_MODEL: "openai/gpt-5.6-luna",
     });
     expect(suite.profiles).toBe("stable full");
     for (const name of [
@@ -11217,7 +11217,7 @@ describe("package artifact reuse", () => {
     const workflow = readFileSync(LIVE_E2E_WORKFLOW, "utf8");
     const nativeLiveJob = liveE2e.job("validate_live_provider_suites");
     expect(workflowStep(nativeLiveJob, "Run ${{ matrix.label }}").env).toMatchObject({
-      AUROTRONE_LIVE_SUITE_ID: "${{ matrix.suite_id }}",
+      MAX_LIVE_SUITE_ID: "${{ matrix.suite_id }}",
     });
     const selection = workflowStep(nativeLiveJob, "Select native live suite");
 
@@ -11276,14 +11276,14 @@ describe("package artifact reuse", () => {
       ),
     ).toMatchObject({
       command:
-        "AUROTRONE_LIVE_RETAINED_CHILD=1 AUROTRONE_LIVE_OPENAI_COMPACTION=1 AUROTRONE_LIVE_OPENAI_COMPACTION_FULL=0 node .release-harness/scripts/test-live-shard.mjs native-live-src-agents",
+        "MAX_LIVE_RETAINED_CHILD=1 MAX_LIVE_OPENAI_COMPACTION=1 MAX_LIVE_OPENAI_COMPACTION_FULL=0 node .release-harness/scripts/test-live-shard.mjs native-live-src-agents",
       profiles: "stable full",
     });
     expect(workflow).toContain("suite_id: native-live-src-agents-zai-coding");
     expect(workflow).toContain(
       "command: ZAI_CODING_LIVE_TEST=1 node .release-harness/scripts/test-live-shard.mjs native-live-src-agents-zai-coding",
     );
-    expect(workflow).toContain("AUROTRONE_LIVE_COMMAND: ${{ matrix.command }}");
+    expect(workflow).toContain("MAX_LIVE_COMMAND: ${{ matrix.command }}");
     expect(workflow).toContain("live_suite_filter:");
     const admissionSteps = liveE2e.job("validate_selected_ref").steps ?? [];
     expect(
@@ -11298,20 +11298,20 @@ describe("package artifact reuse", () => {
       "inputs.live_suite_filter == '' || inputs.live_suite_filter == matrix.suite_id",
     ]);
     expect(workflow).toContain("inputs.live_suite_filter == matrix.suite_group");
-    expect(workflow).toContain("AUROTRONE_LIVE_CLI_BACKEND_MODEL=claude-cli/claude-sonnet-4-6");
-    expect(workflow).toContain("AUROTRONE_LIVE_CLI_BACKEND_AUTH=api-key");
-    expect(workflow).toContain("AUROTRONE_LIVE_CLI_BACKEND_CACHE_PROBE=1");
-    expect(workflow).not.toContain("AUROTRONE_LIVE_CLI_BACKEND_USE_CI_SAFE_CODEX_CONFIG=1");
+    expect(workflow).toContain("MAX_LIVE_CLI_BACKEND_MODEL=claude-cli/claude-sonnet-4-6");
+    expect(workflow).toContain("MAX_LIVE_CLI_BACKEND_AUTH=api-key");
+    expect(workflow).toContain("MAX_LIVE_CLI_BACKEND_CACHE_PROBE=1");
+    expect(workflow).not.toContain("MAX_LIVE_CLI_BACKEND_USE_CI_SAFE_CODEX_CONFIG=1");
     expect(workflow).not.toContain('service_tier=\\"fast\\"');
-    expect(workflow).not.toContain("AUROTRONE_LIVE_CLI_BACKEND_ARGS=");
-    expect(workflow).not.toContain("AUROTRONE_LIVE_CLI_BACKEND_RESUME_ARGS=");
+    expect(workflow).not.toContain("MAX_LIVE_CLI_BACKEND_ARGS=");
+    expect(workflow).not.toContain("MAX_LIVE_CLI_BACKEND_RESUME_ARGS=");
     expect(workflow).not.toContain(
-      'AUROTRONE_LIVE_CLI_BACKEND_ARGS=["exec","--json","--color","never","--sandbox","danger-full-access","--skip-git-repo-check"]',
+      'MAX_LIVE_CLI_BACKEND_ARGS=["exec","--json","--color","never","--sandbox","danger-full-access","--skip-git-repo-check"]',
     );
-    expect(workflow).toContain('bash -o pipefail -c "$AUROTRONE_LIVE_COMMAND"');
+    expect(workflow).toContain('bash -o pipefail -c "$MAX_LIVE_COMMAND"');
     expect(workflow).toContain("use_github_hosted_runners:");
     const repoE2eHarnessCheckout = workflowStep(
-      workflowJob(".github/workflows/aurotrone-repo-e2e-reusable.yml", "build"),
+      workflowJob(".github/workflows/max-repo-e2e-reusable.yml", "build"),
       "Checkout trusted artifact harness",
     );
     expect(repoE2eHarnessCheckout.with).toMatchObject({
@@ -11322,16 +11322,16 @@ describe("package artifact reuse", () => {
     expectTextToIncludeAll(workflow, [
       "suite_id: native-live-src-gateway-core",
       "suite_id: native-live-src-gateway-backends",
-      "command: AUROTRONE_LIVE_CODEX_HARNESS=1 AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-core",
-      "command: AUROTRONE_LIVE_CODEX_HARNESS=1 AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-backends",
+      "command: MAX_LIVE_CODEX_HARNESS=1 MAX_LIVE_CODEX_HARNESS_AUTH=api-key node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-core",
+      "command: MAX_LIVE_CODEX_HARNESS=1 MAX_LIVE_CODEX_HARNESS_AUTH=api-key node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-backends",
       "suite_id: native-live-src-infra",
-      "command: AUROTRONE_LIVE_APNS_REACHABILITY=1 AUROTRONE_LIVE_SESSION_EVENT_WAKE=1 node .release-harness/scripts/test-live-shard.mjs native-live-src-infra",
-      "command: AUROTRONE_LIVE_CODEX_NODE_EXEC_TIMEOUT=1 AUROTRONE_LIVE_CODEX_GOAL_RESUME=1 AUROTRONE_LIVE_OWNER_ASSIGNMENT=1 AUROTRONE_LIVE_RESEARCH_ACCEPTANCE=1 AUROTRONE_LIVE_CODEX_HARNESS_AUTH=api-key AUROTRONE_LIVE_CODEX_HARNESS_MODEL=openai/gpt-5.6-luna node .release-harness/scripts/test-live-shard.mjs native-live-test",
+      "command: MAX_LIVE_APNS_REACHABILITY=1 MAX_LIVE_SESSION_EVENT_WAKE=1 node .release-harness/scripts/test-live-shard.mjs native-live-src-infra",
+      "command: MAX_LIVE_CODEX_NODE_EXEC_TIMEOUT=1 MAX_LIVE_CODEX_GOAL_RESUME=1 MAX_LIVE_OWNER_ASSIGNMENT=1 MAX_LIVE_RESEARCH_ACCEPTANCE=1 MAX_LIVE_CODEX_HARNESS_AUTH=api-key MAX_LIVE_CODEX_HARNESS_MODEL=openai/gpt-5.6-luna node .release-harness/scripts/test-live-shard.mjs native-live-test",
       "suite_id: native-live-src-gateway-profiles-anthropic-smoke",
       "suite_id: native-live-src-gateway-profiles-anthropic-opus",
       "suite_id: native-live-src-gateway-profiles-anthropic-sonnet-haiku",
       "suite_group: native-live-src-gateway-profiles-anthropic",
-      "AUROTRONE_LIVE_GATEWAY_MODELS=anthropic/claude-opus-5",
+      "MAX_LIVE_GATEWAY_MODELS=anthropic/claude-opus-5",
       "anthropic/claude-sonnet-4-6,anthropic/claude-haiku-4-5",
     ]);
     expect(workflow).toContain(`image: ${LIVE_MEDIA_RUNNER_IMAGE}`);
@@ -11361,7 +11361,7 @@ describe("package artifact reuse", () => {
     expect(buildStep.with?.file).toBe(LIVE_MEDIA_RUNNER_DOCKERFILE);
     expect(buildStep.with?.tags).toContain(LIVE_MEDIA_RUNNER_IMAGE);
     expect(buildStep.with?.tags).toContain(
-      "ghcr.io/aurotrone/aurotrone-live-media-runner:${{ github.sha }}",
+      "ghcr.io/max/Max-live-media-runner:${{ github.sha }}",
     );
     expectTextToIncludeAll(workflow, [
       "inputs.live_suite_filter == 'native-live-src-gateway-profiles-anthropic'",
@@ -11393,13 +11393,13 @@ describe("package artifact reuse", () => {
 
     expect(deepSeek).toMatchObject({
       command:
-        "AUROTRONE_LIVE_GATEWAY_PROVIDERS=deepseek AUROTRONE_LIVE_GATEWAY_MODELS=deepseek/deepseek-v4-flash,deepseek/deepseek-v4-pro node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-profiles",
+        "MAX_LIVE_GATEWAY_PROVIDERS=deepseek MAX_LIVE_GATEWAY_MODELS=deepseek/deepseek-v4-flash,deepseek/deepseek-v4-pro node .release-harness/scripts/test-live-shard.mjs native-live-src-gateway-profiles",
       profiles: "full",
     });
-    expect(openCodeGo.command).toContain("AUROTRONE_LIVE_GATEWAY_MODELS=opencode-go/glm-5.3 ");
+    expect(openCodeGo.command).toContain("MAX_LIVE_GATEWAY_MODELS=opencode-go/glm-5.3 ");
     expect(openCodeGo.command).not.toContain("opencode-go/deepseek-v4-flash");
     expect(openCodeGoSmoke.command).toContain(
-      "AUROTRONE_LIVE_GATEWAY_MODELS=opencode-go/glm-5.3 AUROTRONE_LIVE_GATEWAY_SMOKE=1",
+      "MAX_LIVE_GATEWAY_MODELS=opencode-go/glm-5.3 MAX_LIVE_GATEWAY_SMOKE=1",
     );
     expect(openCodeGo.command).not.toContain("opencode-go/deepseek-v4-pro");
   });
@@ -11427,14 +11427,14 @@ describe("package artifact reuse", () => {
     const commands = dockerRows.map((row: { command: string }) => row.command).join("\n");
 
     expect(workflow).toContain(
-      'run: AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-models-docker.sh',
+      'run: MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-models-docker.sh',
     );
     expectTextToIncludeAll(commands, [
-      "AUROTRONE_LIVE_GATEWAY_THINKING=off AUROTRONE_LIVE_GATEWAY_PROVIDERS=openai AUROTRONE_LIVE_GATEWAY_MODELS=openai/gpt-5.6-luna AUROTRONE_LIVE_GATEWAY_MAX_MODELS=1",
-      "AUROTRONE_LIVE_GATEWAY_PROVIDERS=minimax,minimax-portal AUROTRONE_LIVE_GATEWAY_MODELS=minimax/MiniMax-M3,minimax-portal/MiniMax-M3 AUROTRONE_LIVE_GATEWAY_MAX_MODELS=2",
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-acp-bind-docker.sh',
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
+      "MAX_LIVE_GATEWAY_THINKING=off MAX_LIVE_GATEWAY_PROVIDERS=openai MAX_LIVE_GATEWAY_MODELS=openai/gpt-5.6-luna MAX_LIVE_GATEWAY_MAX_MODELS=1",
+      "MAX_LIVE_GATEWAY_PROVIDERS=minimax,minimax-portal MAX_LIVE_GATEWAY_MODELS=minimax/MiniMax-M3,minimax-portal/MiniMax-M3 MAX_LIVE_GATEWAY_MAX_MODELS=2",
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-cli-backend-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 45m bash .release-harness/scripts/test-live-acp-bind-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 35m bash .release-harness/scripts/test-live-codex-harness-docker.sh',
     ]);
     const codexCompatibility = workflowStep(
       providerSuites,
@@ -11443,10 +11443,10 @@ describe("package artifact reuse", () => {
     expect(codexCompatibility).toMatchObject({
       id: "codex_compat",
       env: {
-        AUROTRONE_FROZEN_CODEX_SUITE_ID: "${{ matrix.suite_id }}",
-        AUROTRONE_FROZEN_TARGET_ROOT: "${{ github.workspace }}",
-        AUROTRONE_SELECTED_SHA: "${{ needs.validate_selected_ref.outputs.selected_sha }}",
-        AUROTRONE_WORKFLOW_SHA: "${{ needs.validate_selected_ref.outputs.workflow_sha }}",
+        MAX_FROZEN_CODEX_SUITE_ID: "${{ matrix.suite_id }}",
+        MAX_FROZEN_TARGET_ROOT: "${{ github.workspace }}",
+        MAX_SELECTED_SHA: "${{ needs.validate_selected_ref.outputs.selected_sha }}",
+        MAX_WORKFLOW_SHA: "${{ needs.validate_selected_ref.outputs.workflow_sha }}",
       },
       run: "node .release-harness/scripts/resolve-frozen-codex-live-suite.mjs",
     });
@@ -11473,7 +11473,7 @@ describe("package artifact reuse", () => {
       ["luna", "max"],
     ]) {
       expect(commands).toContain(
-        `AUROTRONE_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-${model}=${thinking}`,
+        `MAX_LIVE_CODEX_HARNESS_TARGETS=openai/gpt-5.6-${model}=${thinking}`,
       );
     }
     expect(workflow.match(/live-codex-harness\*-docker\)/gu)).toHaveLength(2);
@@ -11486,15 +11486,15 @@ describe("package artifact reuse", () => {
     expect(codexLiveTest).toContain("command: `/model ${modelKey} --runtime codex`");
     expect(codexLiveTest).toContain("thinkingLevel: CODEX_HARNESS_THINKING");
     expect(commands).toContain(
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 20m bash .release-harness/scripts/test-live-subagent-announce-docker.sh',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$GITHUB_WORKSPACE" timeout --foreground --kill-after=30s 20m bash .release-harness/scripts/test-live-subagent-announce-docker.sh',
     );
     expect(scenarios).toContain("function liveDockerScriptCommand");
     expect(scenarios).toContain("const LIVE_DOCKER_DEFAULT_HARNESS_DIR");
     expect(scenarios).toContain("fileURLToPath(import.meta.url)");
     expect(scenarios).toContain('? ".release-harness"');
-    expect(scenarios).toContain("process.env.AUROTRONE_DOCKER_E2E_REPO_ROOT");
+    expect(scenarios).toContain("process.env.MAX_DOCKER_E2E_REPO_ROOT");
     expect(scenarios).toContain(
-      'harness="\\${AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR:-${LIVE_DOCKER_DEFAULT_HARNESS_DIR}}"',
+      'harness="\\${MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR:-${LIVE_DOCKER_DEFAULT_HARNESS_DIR}}"',
     );
     expect(scenarios).not.toContain("harness=.release-harness");
     expect(scenarios).toMatch(/liveDockerScriptCommand\(\s*"test-live-models-docker\.sh"/u);
@@ -11509,48 +11509,48 @@ describe("package artifact reuse", () => {
       /liveDockerScriptCommand\(\s*"test-live-subagent-announce-docker\.sh"/u,
     );
     expect(liveDockerAuth).toContain("codex-cli | openai)");
-    expect(liveDockerAuth).toContain("aurotrone_live_init_docker_run_args()");
-    expect(liveDockerAuth).toContain("aurotrone_live_stage_profile_into_home()");
-    expect(liveDockerAuth).toContain("aurotrone_live_chown_bind_dirs_for_container_user()");
-    expect(liveDockerAuth).toContain("aurotrone_live_uses_managed_bind_dirs()");
-    expect(liveDockerAuth).toContain('aurotrone_live_truthy "${AUROTRONE_TESTBOX:-}"');
-    expect(liveDockerAuth).toContain('[[ -n "${AUROTRONE_DOCKER_CACHE_HOME_DIR:-}" ]]');
+    expect(liveDockerAuth).toContain("max_live_init_docker_run_args()");
+    expect(liveDockerAuth).toContain("max_live_stage_profile_into_home()");
+    expect(liveDockerAuth).toContain("max_live_chown_bind_dirs_for_container_user()");
+    expect(liveDockerAuth).toContain("max_live_uses_managed_bind_dirs()");
+    expect(liveDockerAuth).toContain('max_live_truthy "${MAX_TESTBOX:-}"');
+    expect(liveDockerAuth).toContain('[[ -n "${MAX_DOCKER_CACHE_HOME_DIR:-}" ]]');
     expect(liveDockerAuth).toContain(
-      'timeout_value="${2:-${AUROTRONE_LIVE_DOCKER_RUN_TIMEOUT:-2700s}}"',
+      'timeout_value="${2:-${MAX_LIVE_DOCKER_RUN_TIMEOUT:-2700s}}"',
     );
     expect(harness).toContain('source "$TRUSTED_HARNESS_DIR/scripts/lib/live-docker-auth.sh"');
     expect(harness).not.toContain('source "$ROOT_DIR/scripts/lib/live-docker-auth.sh"');
     expectTextToIncludeAll(harness, [
-      'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"',
-      '-e AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts"',
+      'MAX_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"',
+      '-e MAX_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts"',
       'node --import tsx "$trusted_scripts_dir/prepare-codex-ci-auth.ts"',
       'source "$trusted_scripts_dir/lib/live-docker-stage.sh"',
     ]);
     for (const script of [harness, ...sharedLiveScripts]) {
       expect(script).toContain('source "$TRUSTED_HARNESS_DIR/scripts/lib/live-docker-auth.sh"');
       expect(script).not.toContain('source "$ROOT_DIR/scripts/lib/live-docker-auth.sh"');
-      expect(script).toContain("aurotrone_live_init_docker_run_args DOCKER_RUN_ARGS");
+      expect(script).toContain("max_live_init_docker_run_args DOCKER_RUN_ARGS");
       expect(script).toContain("DOCKER_RUN_ARGS+=(--rm -t \\");
       expect(script).not.toContain("DOCKER_RUN_ARGS=(docker run --rm -t \\");
     }
-    expect(liveDockerAuth).toContain("aurotrone_live_prepare_bind_dir_for_container_user");
+    expect(liveDockerAuth).toContain("max_live_prepare_bind_dir_for_container_user");
     for (const script of sharedLiveScripts) {
       expectTextToIncludeAll(script, [
-        "aurotrone_live_uses_managed_bind_dirs",
-        'AUROTRONE_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"',
+        "max_live_uses_managed_bind_dirs",
+        'MAX_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"',
         'source "$trusted_scripts_dir/lib/live-docker-stage.sh"',
-        '-e AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts"',
-        "aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT",
+        '-e MAX_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts"',
+        "max_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT",
       ]);
     }
     for (const [file, helper] of [
-      ["scripts/test-live-cli-backend-docker.sh", "aurotrone_live_prepare_cli_backend"],
-      ["scripts/test-live-acp-bind-docker.sh", "aurotrone_live_run_setup_command"],
-      ["scripts/test-live-codex-harness-docker.sh", "aurotrone_live_run_setup_command"],
+      ["scripts/test-live-cli-backend-docker.sh", "max_live_prepare_cli_backend"],
+      ["scripts/test-live-acp-bind-docker.sh", "max_live_run_setup_command"],
+      ["scripts/test-live-codex-harness-docker.sh", "max_live_run_setup_command"],
     ] as const) {
       const script = readFileSync(file, "utf8");
       expect(script).toContain(helper);
-      expect(script).not.toContain('timeout --kill-after=30s "${AUROTRONE_LIVE_');
+      expect(script).not.toContain('timeout --kill-after=30s "${MAX_LIVE_');
     }
     expect(stage).toContain("elif command -v gtimeout >/dev/null 2>&1; then");
     expect(stage).toContain('if "$timeout_bin" --kill-after=1s 1s true');
@@ -11559,60 +11559,60 @@ describe("package artifact reuse", () => {
       'echo "timeout command not found; cannot bound ${label} after ${timeout_seconds}s"',
     );
     expect(readFileSync("scripts/test-live-models-docker.sh", "utf8")).toContain(
-      "AUROTRONE_LIVE_MODELS_DOCKER_RUN_TIMEOUT:-2100s",
+      "MAX_LIVE_MODELS_DOCKER_RUN_TIMEOUT:-2100s",
     );
     expect(readFileSync("scripts/test-live-gateway-models-docker.sh", "utf8")).toContain(
-      "AUROTRONE_LIVE_GATEWAY_DOCKER_RUN_TIMEOUT:-2100s",
+      "MAX_LIVE_GATEWAY_DOCKER_RUN_TIMEOUT:-2100s",
     );
     expectTextToIncludeAll(readFileSync("scripts/test-live-cli-backend-docker.sh", "utf8"), [
-      "AUROTRONE_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s",
-      'CLI_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"',
-      '"$docker_package" "$AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS"',
+      "MAX_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s",
+      'CLI_SETUP_TIMEOUT_SECONDS="$(max_live_read_positive_int_env MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"',
+      '"$docker_package" "$MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS"',
     ]);
     expect(stage).toContain('"live CLI backend setup"');
     expectTextToIncludeAll(readFileSync("scripts/test-live-acp-bind-docker.sh", "utf8"), [
-      "AUROTRONE_LIVE_ACP_BIND_DOCKER_RUN_TIMEOUT:-2700s",
-      'ACP_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS 180)"',
-      '"${AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS:?missing live ACP bind setup timeout seconds}"',
-      '-e AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS="$ACP_SETUP_TIMEOUT_SECONDS"',
-      '-e AUROTRONE_LIVE_ACP_BIND_REQUIRE_CRON="${AUROTRONE_LIVE_ACP_BIND_REQUIRE_CRON:-}"',
+      "MAX_LIVE_ACP_BIND_DOCKER_RUN_TIMEOUT:-2700s",
+      'ACP_SETUP_TIMEOUT_SECONDS="$(max_live_read_positive_int_env MAX_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS 180)"',
+      '"${MAX_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS:?missing live ACP bind setup timeout seconds}"',
+      '-e MAX_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS="$ACP_SETUP_TIMEOUT_SECONDS"',
+      '-e MAX_LIVE_ACP_BIND_REQUIRE_CRON="${MAX_LIVE_ACP_BIND_REQUIRE_CRON:-}"',
       '"live ACP bind setup"',
     ]);
     const acpBindScript = readFileSync("scripts/test-live-acp-bind-docker.sh", "utf8");
     expectTextToIncludeAll(acpBindScript, [
-      "AUROTRONE_LIVE_ACP_BIND_CLAUDE_AUTH must be one of: auto, api-key, subscription.",
+      "MAX_LIVE_ACP_BIND_CLAUDE_AUTH must be one of: auto, api-key, subscription.",
       'if [[ "$ACP_AGENT" == "claude" && "$CLAUDE_AUTH_MODE" == "subscription" ]]; then',
       "unset ANTHROPIC_API_KEY ANTHROPIC_API_KEY_OLD ANTHROPIC_API_TOKEN",
       '-e CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN:-}"',
     ]);
     expect(acpBindScript).not.toContain("    -e ANTHROPIC_API_KEY \\\n");
-    expect(workflow.match(/AUROTRONE_LIVE_ACP_BIND_CLAUDE_AUTH=subscription/g)).toHaveLength(2);
-    expect(workflow.match(/AUROTRONE_LIVE_ACP_BIND_CLAUDE_AUTH=api-key/g)).toHaveLength(2);
+    expect(workflow.match(/MAX_LIVE_ACP_BIND_CLAUDE_AUTH=subscription/g)).toHaveLength(2);
+    expect(workflow.match(/MAX_LIVE_ACP_BIND_CLAUDE_AUTH=api-key/g)).toHaveLength(2);
     expect(readFileSync("scripts/test-live-acp-bind-docker.sh", "utf8")).toContain(
       "run_setup_command bash -lc 'curl -fsSL https://app.factory.ai/cli | sh'",
     );
     expectTextToIncludeAll(readFileSync("scripts/test-live-codex-harness-docker.sh", "utf8"), [
-      "AUROTRONE_LIVE_CODEX_HARNESS_DOCKER_RUN_TIMEOUT:-$((2100 * CODEX_HARNESS_TARGET_COUNT))s",
-      'CODEX_HARNESS_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS 180)"',
-      '"${AUROTRONE_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS:?missing live Codex harness setup timeout seconds}"',
-      '-e AUROTRONE_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS="$CODEX_HARNESS_SETUP_TIMEOUT_SECONDS"',
+      "MAX_LIVE_CODEX_HARNESS_DOCKER_RUN_TIMEOUT:-$((2100 * CODEX_HARNESS_TARGET_COUNT))s",
+      'CODEX_HARNESS_SETUP_TIMEOUT_SECONDS="$(max_live_read_positive_int_env MAX_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS 180)"',
+      '"${MAX_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS:?missing live Codex harness setup timeout seconds}"',
+      '-e MAX_LIVE_CODEX_HARNESS_SETUP_TIMEOUT_SECONDS="$CODEX_HARNESS_SETUP_TIMEOUT_SECONDS"',
       '"live Codex harness setup"',
-      'run_setup_command npm install -g "$AUROTRONE_LIVE_CODEX_CLI_PACKAGE_SPEC"',
+      'run_setup_command npm install -g "$MAX_LIVE_CODEX_CLI_PACKAGE_SPEC"',
     ]);
     expect(readFileSync("scripts/test-live-subagent-announce-docker.sh", "utf8")).toContain(
-      "AUROTRONE_LIVE_SUBAGENT_DOCKER_RUN_TIMEOUT:-1200s",
+      "MAX_LIVE_SUBAGENT_DOCKER_RUN_TIMEOUT:-1200s",
     );
-    expect(build).toContain('ROOT_DIR="${AUROTRONE_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"');
+    expect(build).toContain('ROOT_DIR="${MAX_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"');
     expect(build).toContain('source "$SCRIPT_ROOT_DIR/scripts/lib/docker-build.sh"');
     expect(build).toContain('source "$SCRIPT_ROOT_DIR/scripts/lib/docker-e2e-container.sh"');
     expect(build).toContain(
-      'DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${AUROTRONE_LIVE_DOCKER_PULL_TIMEOUT:-600s}}"',
+      'DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${MAX_LIVE_DOCKER_PULL_TIMEOUT:-600s}}"',
     );
-    expect(build).toContain('LIVE_IMAGE_PULL_ATTEMPTS="${AUROTRONE_LIVE_DOCKER_PULL_ATTEMPTS:-3}"');
+    expect(build).toContain('LIVE_IMAGE_PULL_ATTEMPTS="${MAX_LIVE_DOCKER_PULL_ATTEMPTS:-3}"');
     expect(build).toContain('docker_e2e_docker_cmd pull "$LIVE_IMAGE_NAME"');
     expect(build).not.toContain('docker pull "$LIVE_IMAGE_NAME"');
     expect(stage).toContain(
-      'local scripts_dir="${AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"',
+      'local scripts_dir="${MAX_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"',
     );
     expect(stage).toContain('node --import tsx "$scripts_dir/live-docker-normalize-config.ts"');
   });
@@ -11620,9 +11620,9 @@ describe("package artifact reuse", () => {
   it("fails Droid ACP Docker live proof when Factory auth is missing", () => {
     const script = readFileSync("scripts/test-live-acp-bind-docker.sh", "utf8");
 
-    expect(script).toContain("aurotrone_live_acp_bind_load_factory_api_key_from_profile");
+    expect(script).toContain("max_live_acp_bind_load_factory_api_key_from_profile");
     expect(script).not.toContain('source "$PROFILE_FILE"');
-    expect(script.indexOf("aurotrone_live_acp_bind_load_factory_api_key_from_profile")).toBeLessThan(
+    expect(script.indexOf("max_live_acp_bind_load_factory_api_key_from_profile")).toBeLessThan(
       script.indexOf('if [[ "$ACP_AGENT" == "droid" && -z "${FACTORY_API_KEY:-}" ]]; then'),
     );
     expect(script).toContain(
@@ -11664,11 +11664,11 @@ describe("package artifact reuse", () => {
       "MINIMAX_API_KEY",
       "OPENCODE_API_KEY",
       "OPENCODE_ZEN_API_KEY",
-      "AUROTRONE_LIVE_BROWSER_CDP_URL",
-      "AUROTRONE_LIVE_SETUP_TOKEN",
-      "AUROTRONE_LIVE_SETUP_TOKEN_MODEL",
-      "AUROTRONE_LIVE_SETUP_TOKEN_PROFILE",
-      "AUROTRONE_LIVE_SETUP_TOKEN_VALUE",
+      "MAX_LIVE_BROWSER_CDP_URL",
+      "MAX_LIVE_SETUP_TOKEN",
+      "MAX_LIVE_SETUP_TOKEN_MODEL",
+      "MAX_LIVE_SETUP_TOKEN_PROFILE",
+      "MAX_LIVE_SETUP_TOKEN_VALUE",
       "GEMINI_API_KEY",
       "GOOGLE_API_KEY",
       "OPENROUTER_API_KEY",
@@ -11684,13 +11684,13 @@ describe("package artifact reuse", () => {
       "BYTEPLUS_ACCESS_KEY_ID",
       "BYTEPLUS_SECRET_ACCESS_KEY",
       "CLAUDE_CODE_OAUTH_TOKEN",
-      "AUROTRONE_CODEX_AUTH_JSON",
-      "AUROTRONE_CODEX_CONFIG_TOML",
-      "AUROTRONE_CLAUDE_JSON",
-      "AUROTRONE_CLAUDE_CREDENTIALS_JSON",
-      "AUROTRONE_CLAUDE_SETTINGS_JSON",
-      "AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON",
-      "AUROTRONE_GEMINI_SETTINGS_JSON",
+      "MAX_CODEX_AUTH_JSON",
+      "MAX_CODEX_CONFIG_TOML",
+      "MAX_CLAUDE_JSON",
+      "MAX_CLAUDE_CREDENTIALS_JSON",
+      "MAX_CLAUDE_SETTINGS_JSON",
+      "MAX_CLAUDE_SETTINGS_LOCAL_JSON",
+      "MAX_GEMINI_SETTINGS_JSON",
       "FIREWORKS_API_KEY",
     ];
     const githubBackedTestboxProviderSteps = [
@@ -11795,16 +11795,16 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       'if [[ "$credentials" == *",openai,"* ]]; then',
       "require_any OpenAI OPENAI_API_KEY",
       'if [[ "$credentials" == *",codex,"* ]]; then',
-      "require_any Codex AUROTRONE_CODEX_AUTH_JSON",
+      "require_any Codex MAX_CODEX_AUTH_JSON",
       'if [[ "$credentials" == *",gemini,"* ]]; then',
-      "require_any Gemini GEMINI_API_KEY GOOGLE_API_KEY AUROTRONE_GEMINI_SETTINGS_JSON",
+      "require_any Gemini GEMINI_API_KEY GOOGLE_API_KEY MAX_GEMINI_SETTINGS_JSON",
       'if [[ "$credentials" == *",opencode,"* ]]; then',
       "require_any OpenCode OPENCODE_API_KEY OPENCODE_ZEN_API_KEY",
     ]);
-    expect(reusableWorkflow.match(/AUROTRONE_LIVE_CLI_BACKEND_AUTH=subscription/g)).toHaveLength(2);
+    expect(reusableWorkflow.match(/MAX_LIVE_CLI_BACKEND_AUTH=subscription/g)).toHaveLength(2);
     expect(
       reusableWorkflow.match(
-        /if \[\[ -n "\$\{AUROTRONE_CLAUDE_CREDENTIALS_JSON:-\}" \|\| -n "\$\{CLAUDE_CODE_OAUTH_TOKEN:-\}" \]\]; then/g,
+        /if \[\[ -n "\$\{MAX_CLAUDE_CREDENTIALS_JSON:-\}" \|\| -n "\$\{CLAUDE_CODE_OAUTH_TOKEN:-\}" \]\]; then/g,
       ),
     ).toHaveLength(4);
   });
@@ -11829,7 +11829,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     const runWindowsTestboxStep = workflowStep(windowsTestboxJob, "Run Testbox");
     const windowsTestboxActionMarker = workflowStep(windowsTestboxJob, "Testbox action marker");
 
-    expect(workflow).not.toContain('PNPM_CONFIG_STORE_DIR: "/tmp/aurotrone-pnpm-store"');
+    expect(workflow).not.toContain('PNPM_CONFIG_STORE_DIR: "/tmp/max-pnpm-store"');
     expect(workflow).not.toContain("PNPM_CONFIG_MODULES_DIR");
     expect(workflow).not.toContain("PNPM_CONFIG_VIRTUAL_STORE_DIR");
     expect(setupNodeWith).not.toHaveProperty("dependency-cache");
@@ -11842,7 +11842,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       expect(
         evaluateWorkflowExpression(checkTestboxJob["timeout-minutes"], {
           eventName: "workflow_dispatch",
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           runAttempt: 1,
           additionalNeeds: { admission: { outputs: { minutes }, result: "success" } },
         }),
@@ -11868,7 +11868,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
         expect(
           evaluateWorkflowExpression(`\${{ ${step.if} }}`, {
             eventName,
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             runAttempt: 1,
             failed: true,
             cancelled: true,
@@ -11901,7 +11901,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(workflow).toContain("package_artifact_name:");
     expect(workflow).toContain("harness_ref:");
     expect(workflow).toContain("ref: ${{ inputs.harness_ref || github.sha }}");
-    expect(workflow).toContain("AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ");
+    expect(workflow).toContain("MAX_NPM_TELEGRAM_PACKAGE_TGZ");
     expect(workflow).toContain("provider_mode:");
     expect(workflow).toContain("provider_mode must be mock-openai or live-frontier");
     expect(workflow).toContain("run_package_telegram_e2e:");
@@ -11918,7 +11918,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
         file: "./scripts/e2e/Dockerfile",
         target: "build",
         platforms: "linux/amd64",
-        tags: "aurotrone-docker-e2e:local",
+        tags: "max-docker-e2e:local",
         load: true,
         push: false,
         provenance: false,
@@ -11941,7 +11941,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       workflowStep(
         workflowJob(NPM_TELEGRAM_WORKFLOW, "run_package_telegram_e2e"),
         "Run package Telegram E2E",
-      ).env?.AUROTRONE_NPM_TELEGRAM_RTT_CHECKS,
+      ).env?.MAX_NPM_TELEGRAM_RTT_CHECKS,
     ).toBe("${{ inputs.rtt_scenario }}");
   });
 
@@ -11965,7 +11965,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       workflowStep(
         workflowJob(NPM_TELEGRAM_WORKFLOW, "run_package_telegram_e2e"),
         "Run package Telegram E2E",
-      ).env?.AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS,
+      ).env?.MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS,
     ).toBe("${{ inputs.allow_older_binary_destructive_actions && '1' || '' }}");
   });
 
@@ -12208,7 +12208,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       });
 
       expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain("must be a canonical Aurotrone release branch or tag");
+      expect(result.stderr).toContain("must be a canonical Max release branch or tag");
       expect(result.output).not.toContain("ci_release_scope=");
     },
   );
@@ -12306,7 +12306,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     });
     expect(workflow.concurrency).toEqual({
       group:
-        "aurotrone-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
+        "max-release-checks-${{ inputs.expected_sha || inputs.ref }}-${{ github.sha }}-${{ inputs.rerun_group }}-${{ inputs.phase }}-${{ inputs.release_profile == 'minimum' && 'beta' || inputs.release_profile }}-${{ inputs.run_release_soak || inputs.release_profile == 'stable' || inputs.release_profile == 'full' }}",
       "cancel-in-progress": false,
     });
   });
@@ -12361,7 +12361,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       "false",
       "",
       {
-        packageAcceptancePackageSpec: "aurotrone@beta",
+        packageAcceptancePackageSpec: "max@beta",
         phase: "candidate",
       },
     );
@@ -12373,7 +12373,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       "",
       {
         phase: "candidate",
-        releasePackageSpec: "aurotrone@beta",
+        releasePackageSpec: "max@beta",
       },
     );
     const conflictingPublishedRelease = runReleaseChecksInputValidation(
@@ -12385,7 +12385,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       {
         candidateArtifactJson: releaseCandidateArtifactJson(),
         phase: "candidate",
-        releasePackageSpec: "aurotrone@beta",
+        releasePackageSpec: "max@beta",
       },
     );
     const missingProvenance = runReleaseChecksInputValidation("beta", "false", "all", "false", "", {
@@ -12433,7 +12433,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       "",
       {
         candidateArtifactJson: releaseCandidateArtifactJson(),
-        packageAcceptancePackageSpec: "aurotrone@next",
+        packageAcceptancePackageSpec: "max@next",
         phase: "candidate",
       },
     );
@@ -12441,7 +12441,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(result.status, result.stderr).toBe(0);
     const output = readFileSync(outputPath, "utf8");
     expect(output).toContain("package_mode=artifact\n");
-    expect(output).toContain("package_acceptance_package_spec=aurotrone@next\n");
+    expect(output).toContain("package_acceptance_package_spec=max@next\n");
     expect(output).toContain("cross_os_scheduled=true\n");
     expect(output).toContain("docker_required=true\n");
     expect(output).toContain("package_acceptance_scheduled=true\n");
@@ -12545,7 +12545,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       rerunGroup: "package",
       skipTelegram: "false",
       overrides: {},
-      expected: "Package Telegram E2E: Aurotrone Release Checks Package Acceptance",
+      expected: "Package Telegram E2E: Max Release Checks Package Acceptance",
     },
     {
       label: "focused Telegram without a package",
@@ -12559,8 +12559,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       label: `published package from ${input}`,
       rerunGroup: "npm-telegram",
       skipTelegram: "false",
-      overrides: { [input]: "aurotrone@2026.8.1-beta.3" },
-      expected: "Published-package Telegram E2E: `aurotrone@2026.8.1-beta.3`",
+      overrides: { [input]: "max@2026.8.1-beta.3" },
+      expected: "Published-package Telegram E2E: `max@2026.8.1-beta.3`",
     })),
   ])(
     "summarizes Telegram package outcome for $label",
@@ -12597,7 +12597,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     { name: "different tooling", workflowSha: "b".repeat(40) },
     { name: "different version", candidateVersion: "2026.9.3-beta.1" },
     { name: "published", published: true },
-    { name: "override", override: "aurotrone@next" },
+    { name: "override", override: "max@next" },
     { name: "historical", candidateVersion: "2026.8.2" },
     { name: "extended stable", context: "refs/heads/extended-stable/2026.9.33" },
     { name: "tag", context: "refs/tags/v2026.9.3" },
@@ -12629,7 +12629,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
           tool: "gh",
           args: [
             "api",
-            `repos/aurotrone/aurotrone/contents/scripts/e2e/lib/upgrade-survivor?ref=${"a".repeat(40)}`,
+            `repos/max/Max/contents/scripts/e2e/lib/upgrade-survivor?ref=${"a".repeat(40)}`,
             "--jq",
             "[.[].name]",
           ],
@@ -12651,7 +12651,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       candidateVersion: "2026.9.3-beta.1",
       published: true,
     },
-    { name: "npm package override", override: "aurotrone@2026.6.35" },
+    { name: "npm package override", override: "max@2026.6.35" },
     { name: "source before the new scenario", supportsScenario: false },
     {
       name: "frozen source with the new scenario",
@@ -12686,7 +12686,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
 
   const predecessorUpgradeSurvivorScenarios = [
     "base",
-    "acpx-aurotrone-tools-bridge",
+    "acpx-max-tools-bridge",
     "feishu-channel",
     "bootstrap-persona",
     "channel-post-core-restore",
@@ -12780,7 +12780,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       target_context_ref:
         "${{ needs.resolve_target.outputs.package_acceptance_package_spec == '' && inputs.target_context_ref || '' }}",
       published_upgrade_survivor_baseline:
-        "${{ inputs.qualification_baselines_json != '' && fromJSON(inputs.qualification_baselines_json).upgradeBaseline || (needs.resolve_target.outputs.package_acceptance_package_spec == '' && format('aurotrone@{0}', needs.prepare_release_package.outputs.upgrade_baseline) || 'aurotrone@latest') }}",
+        "${{ inputs.qualification_baselines_json != '' && fromJSON(inputs.qualification_baselines_json).upgradeBaseline || (needs.resolve_target.outputs.package_acceptance_package_spec == '' && format('max@{0}', needs.prepare_release_package.outputs.upgrade_baseline) || 'max@latest') }}",
     });
     expect(packageAcceptanceJob.with?.candidate_artifact_json).toBe(
       "${{ needs.resolve_target.outputs.package_acceptance_package_spec == '' && needs.prepare_release_package.outputs.candidate_artifact_json || '' }}",
@@ -12875,8 +12875,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expectTextToIncludeAll(workflow, [
       "ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}",
       "ANTHROPIC_API_TOKEN: ${{ secrets.ANTHROPIC_API_TOKEN }}",
-      "AUROTRONE_QA_CONVEX_SITE_URL: ${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}",
-      "AUROTRONE_QA_CONVEX_SECRET_CI: ${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}",
+      "MAX_QA_CONVEX_SITE_URL: ${{ secrets.MAX_QA_CONVEX_SITE_URL }}",
+      "MAX_QA_CONVEX_SECRET_CI: ${{ secrets.MAX_QA_CONVEX_SECRET_CI }}",
       "rerun_group:",
       "repo_live_suite_filter:",
       "RELEASE_FILTER_VALIDATOR: workflow/scripts/github/validate-release-suite-filters.sh",
@@ -12905,7 +12905,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       "cross_os_suite_filter requires rerun_group=all or cross-os",
     ]);
     expect(workflow).toContain("live_suite_filter explicitly requested disabled QA live lane(s)");
-    expect(workflow).toContain("AUROTRONE_RELEASE_QA_*_LIVE_CI_ENABLED");
+    expect(workflow).toContain("MAX_RELEASE_QA_*_LIVE_CI_ENABLED");
     expect(workflow).not.toContain(
       "QA release-check lanes are advisory and do not block release validation.",
     );
@@ -12943,7 +12943,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     const stable = releaseChecks.job("windows_node_stable_e2e");
     const main = releaseChecks.job("windows_node_main_e2e");
     const reusableWorkflow =
-      "aurotrone/aurotrone-windows-node/.github/workflows/release-candidate-e2e.yml";
+      "max/Max-windows-node/.github/workflows/release-candidate-e2e.yml";
     const releaseWorkflowSha = "15b4276c7d2ce696918d5fa7a4cf5010db25c6a4";
     const mainWorkflowSha = "3ca6ac4b313cc4f8bf600f8f5466ccb11ce431d2";
 
@@ -13012,7 +13012,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
   it("selects Windows-node release channels by canonical tag convention", () => {
     const releases = [
       windowsNodeRelease({
-        assetName: "Aurotrone.Tray.WinUI_0.7.0_x64.msix",
+        assetName: "Max.Tray.WinUI_0.7.0_x64.msix",
         prerelease: true,
         publishedAt: "2026-07-20T00:00:00Z",
         tag: "v0.7.0-msixtest.9",
@@ -13047,9 +13047,9 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
 
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     expect(outputs.stable_tag).toBe("v0.6.12-1");
-    expect(outputs.stable_asset_name).toBe("AurotroneTray-0.6.12-1-win-x64.zip");
+    expect(outputs.stable_asset_name).toBe("MaxTray-0.6.12-1-win-x64.zip");
     expect(outputs.prerelease_tag).toBe("v0.6.13-alpha.2");
-    expect(outputs.prerelease_asset_name).toBe("AurotroneTray-0.6.13-alpha.2-win-x64.zip");
+    expect(outputs.prerelease_asset_name).toBe("MaxTray-0.6.13-alpha.2-win-x64.zip");
     expect(outputs.prerelease_asset_sha256).toBe("c".repeat(64));
     expect(outputs.prerelease_release_sha).toBe("b".repeat(40));
     expect(summary).toContain("v0.6.13-alpha.2");
@@ -13064,7 +13064,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
         {
           tag: "v0.6.11-msixtest.1",
           publishedAt: "2026-06-12T19:41:07Z",
-          assetName: "Aurotrone.Tray.WinUI_0.6.11_x64.msix",
+          assetName: "Max.Tray.WinUI_0.6.11_x64.msix",
         },
       ],
       warning: "No published Windows-node production prerelease (vX.Y.Z-alpha.N)",
@@ -13131,8 +13131,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(releaseJob.uses).toBe("./.github/workflows/qa-live-transports-convex.yml");
     expect(releaseJob.secrets).toEqual({
       OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
-      AUROTRONE_QA_CONVEX_SECRET_CI: "${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}",
-      AUROTRONE_QA_CONVEX_SITE_URL: "${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}",
+      MAX_QA_CONVEX_SECRET_CI: "${{ secrets.MAX_QA_CONVEX_SECRET_CI }}",
+      MAX_QA_CONVEX_SITE_URL: "${{ secrets.MAX_QA_CONVEX_SITE_URL }}",
     });
     expect(releaseJob.permissions).toEqual({ contents: "read", "pull-requests": "read" });
     expect(releaseJob.if).toBe(
@@ -13168,8 +13168,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     }
     expect(releaseWorkflow).not.toContain("qa_live_matrix_release_checks");
     expect(releaseWorkflow).not.toContain("Run QA Lab live Matrix lane");
-    expect(releaseWorkflow).not.toContain("pnpm aurotrone qa matrix");
-    expect(qaWorkflow).toContain("pnpm aurotrone qa matrix");
+    expect(releaseWorkflow).not.toContain("pnpm max qa matrix");
+    expect(qaWorkflow).toContain("pnpm max qa matrix");
     expect(qaWorkflow).toContain('if [[ "$FAIL_FAST" == "true" ]]');
     expect(qaWorkflow).toContain('trusted_reason="repository-branch"');
     expect(qaWorkflow).toContain('"${selected_revision}" != "${EXPECTED_SHA}"');
@@ -13199,8 +13199,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       FAIL_FAST: "${{ inputs.fail_fast }}",
       INPUT_SCENARIO: "${{ inputs.matrix_scenario || '' }}",
       OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
-      AUROTRONE_LIVE_OPENAI_KEY: "${{ secrets.OPENAI_API_KEY }}",
-      AUROTRONE_QA_REDACT_PUBLIC_METADATA: "1",
+      MAX_LIVE_OPENAI_KEY: "${{ secrets.OPENAI_API_KEY }}",
+      MAX_QA_REDACT_PUBLIC_METADATA: "1",
     });
     expect(workflowStep(matrixJob, "Run Matrix live lane").run).toContain(
       'matrix_args+=(--scenario "${scenario}")',
@@ -13246,8 +13246,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(releaseJob.uses).toBe("./.github/workflows/qa-live-transports-convex.yml");
     expect(releaseJob.secrets).toEqual({
       OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}",
-      AUROTRONE_QA_CONVEX_SECRET_CI: "${{ secrets.AUROTRONE_QA_CONVEX_SECRET_CI }}",
-      AUROTRONE_QA_CONVEX_SITE_URL: "${{ secrets.AUROTRONE_QA_CONVEX_SITE_URL }}",
+      MAX_QA_CONVEX_SECRET_CI: "${{ secrets.MAX_QA_CONVEX_SECRET_CI }}",
+      MAX_QA_CONVEX_SITE_URL: "${{ secrets.MAX_QA_CONVEX_SITE_URL }}",
     });
     expect(releaseJob.permissions).toEqual({ contents: "read", "pull-requests": "read" });
     expect(releaseJob.if).toBe(
@@ -13332,16 +13332,16 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     for (const channel of ["DISCORD", "WHATSAPP", "SLACK"]) {
       const lower = channel.toLowerCase();
       expect(releaseWorkflow).toContain(
-        `RELEASE_QA_${channel}_LIVE_CI_ENABLED: \${{ vars.AUROTRONE_RELEASE_QA_${channel}_LIVE_CI_ENABLED || 'false' }}`,
+        `RELEASE_QA_${channel}_LIVE_CI_ENABLED: \${{ vars.MAX_RELEASE_QA_${channel}_LIVE_CI_ENABLED || 'false' }}`,
       );
       expect(releaseWorkflow).toContain(`qa_live_${lower}_enabled="$qa_live_${lower}_ci_enabled"`);
       expect(releaseWorkflow).toContain(
         `needs.resolve_target.outputs.qa_live_${lower}_enabled == 'true'`,
       );
       expect(releaseWorkflow).not.toContain(
-        `vars.AUROTRONE_RELEASE_QA_${channel}_LIVE_CI_ENABLED == 'true'`,
+        `vars.MAX_RELEASE_QA_${channel}_LIVE_CI_ENABLED == 'true'`,
       );
-      expect(qaWorkflow).not.toContain(`AUROTRONE_QA_${channel}_LIVE_CI_ENABLED`);
+      expect(qaWorkflow).not.toContain(`MAX_QA_${channel}_LIVE_CI_ENABLED`);
     }
   });
 
@@ -13464,7 +13464,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       });
       expect(result.status, contextRef).toBe(1);
       expect(result.stderr).toContain(
-        "target_context_ref must be a canonical Aurotrone release branch or tag.",
+        "target_context_ref must be a canonical Max release branch or tag.",
       );
     }
 
@@ -13561,7 +13561,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(runStep.run).toContain("--scenario gateway-restart-multi-live");
     expect(runStep.run).toContain("--model openai/gpt-5.4");
     expect(runStep.run).toContain("--alt-model openai/gpt-5.4");
-    expect(runStep.run).toContain("--runtime-pair aurotrone,codex");
+    expect(runStep.run).toContain("--runtime-pair max,codex");
     expect(runStep.run).toContain(
       "steps.run_lane.outputs.output_dir }}/gateway-restart-gpt-5.4-runtime-pair",
     );
@@ -13634,9 +13634,9 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(runtimePairValidation).toContain(
       'node --import tsx trusted-suite-validator/scripts/validate-qa-runtime-pair-summary.mts "${validator_args[@]}"',
     );
-    const coreRestartRun = workflowStep(laneJob, "Run Aurotrone core restart proof").run;
+    const coreRestartRun = workflowStep(laneJob, "Run Max core restart proof").run;
     expect(coreRestartRun).toContain("--scenario gateway-restart-inflight-run");
-    expect(coreRestartRun).toContain('--output-dir ".artifacts/qa-e2e/aurotrone-core-restart"');
+    expect(coreRestartRun).toContain('--output-dir ".artifacts/qa-e2e/max-core-restart"');
     const trustedValidatorCheckout = workflowStep(
       laneJob,
       "Checkout trusted validator after candidate suite",
@@ -13775,7 +13775,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       expect(job.steps?.filter(({ name }) => name === "Prepare Git owner")).toEqual([
         {
           name: "Prepare Git owner",
-          uses: "aurotrone/aurotrone/.github/actions/git-owner@88095dc00eef288c3829909d4dc64a9e249fa7ef",
+          uses: "max/Max/.github/actions/git-owner@88095dc00eef288c3829909d4dc64a9e249fa7ef",
         },
       ]);
       const prepare =
@@ -13862,10 +13862,10 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       expect(steps.indexOf(install)).toBeLessThan(steps.indexOf(workflowStep(job, candidateStep)));
       expect(install.run).toBe("node scripts/crabbox-setup.mjs");
       expect(install.env).toEqual({
-        AUROTRONE_STATE_DIR: "${{ runner.temp }}/aurotrone-crabbox-setup",
+        MAX_STATE_DIR: "${{ runner.temp }}/max-crabbox-setup",
       });
-      expect(job.env?.AUROTRONE_STATE_DIR).toBeUndefined();
-      expect(workflow.env?.AUROTRONE_STATE_DIR).toBeUndefined();
+      expect(job.env?.MAX_STATE_DIR).toBeUndefined();
+      expect(workflow.env?.MAX_STATE_DIR).toBeUndefined();
       expect(install.if).toBe(
         telegram ? "${{ inputs.scenario == 'telegram-bot-e2e-proof' }}" : undefined,
       );
@@ -13923,7 +13923,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(job.if).toBe(
       "(!inputs.prepare_only) && inputs.include_openwebui && inputs.docker_lanes == '' && (inputs.release_test_profile == 'stable' || inputs.release_test_profile == 'full')",
     );
-    expect(job.env?.AUROTRONE_DOCKER_ALL_RELEASE_PROFILE).toBe("${{ inputs.release_test_profile }}");
+    expect(job.env?.MAX_DOCKER_ALL_RELEASE_PROFILE).toBe("${{ inputs.release_test_profile }}");
     expect(setupNode.with).toMatchObject({
       "cache-mode": "off",
       "install-bun": "false",
@@ -14170,7 +14170,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     ] as const) {
       const result = runInNewContext(candidateCondition, {
         github: { run_attempt: 1 },
-        inputs: { release_package_spec: "aurotrone@next", rerun_group: "cross-os" },
+        inputs: { release_package_spec: "max@next", rerun_group: "cross-os" },
         needs: {
           resolve_target: {
             result: "success",
@@ -14228,7 +14228,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       'target_version="$(jq -er',
       "is not reachable from release context branch",
       "does not match release tag",
-      "target_context_ref must be a canonical Aurotrone release branch or tag.",
+      "target_context_ref must be a canonical Max release branch or tag.",
     ]);
     expect(npmTelegramJob.name).toBe("Run package Telegram E2E");
     expect(npmTelegramJob.needs).toEqual([
@@ -14332,7 +14332,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(
       evaluateWorkflowExpression(workflowStep(watcher, "Evaluate release state").env?.FAIL_FAST, {
         eventName: "workflow_dispatch",
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: 1,
         inputs: { mode: drain.with?.mode, fail_fast: true },
       }),
@@ -14378,7 +14378,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expectTextToIncludeAll(validateStep.run, [
       'if [[ -z "${PACKAGE_ARTIFACT_NAME// }" ]]; then',
       "Artifact-backed Telegram E2E requires all artifact identity fields or none.",
-      "package_spec must be aurotrone@beta",
+      "package_spec must be max@beta",
       "Artifact-backed Telegram E2E requires the complete immutable artifact and package identity tuple.",
     ]);
     expect(identityStep.env).toMatchObject({
@@ -14421,13 +14421,13 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       "Array.isArray(manifest.corePackageTarballs)",
       "manifest.corePackageTarballs === undefined",
       "package artifact tarball set does not match preflight manifest",
-      "package candidate manifest does not match the Aurotrone tarball",
+      "package candidate manifest does not match the Max tarball",
       "Package Telegram artifact SHA-256 differs from package_sha256.",
       "package candidate digest mismatch",
       "Package Telegram artifact tarball differs from package_file_name.",
       "Package Telegram artifact source SHA/version differs from the declared identity.",
-      'export AUROTRONE_NPM_TELEGRAM_PACKAGE_DIR="${package_dir}"',
-      'export AUROTRONE_NPM_TELEGRAM_PACKAGE_TGZ="${package_tgz}"',
+      'export MAX_NPM_TELEGRAM_PACKAGE_DIR="${package_dir}"',
+      'export MAX_NPM_TELEGRAM_PACKAGE_TGZ="${package_tgz}"',
     ]);
   });
 
@@ -14513,7 +14513,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       PACKAGE_ARTIFACT_NAME: "package-under-test",
       PACKAGE_ARTIFACT_RUN_ATTEMPT: "2",
       PACKAGE_ARTIFACT_RUN_ID: "456",
-      PACKAGE_FILE_NAME: "aurotrone-2026.8.1.tgz",
+      PACKAGE_FILE_NAME: "max-2026.8.1.tgz",
       PACKAGE_SHA256: "b".repeat(64),
       PACKAGE_SOURCE_SHA: "c".repeat(40),
       PACKAGE_VERSION: "2026.8.1",
@@ -14565,7 +14565,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "Prerelease plugin registry inputs require an artifact-backed Aurotrone package.",
+      "Prerelease plugin registry inputs require an artifact-backed Max package.",
     );
   });
 
@@ -14580,7 +14580,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       const job = workflowJob(workflowPath, jobName);
       expect(job.concurrency).toBeUndefined();
       const step = workflowStep(job, stepName);
-      expect(step.env?.AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS).toBe(acquireTimeoutMs);
+      expect(step.env?.MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS).toBe(acquireTimeoutMs);
     }
   });
 
@@ -14877,7 +14877,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
 
     const telegramCaller = releaseChecks.job("qa_live_telegram_release_checks");
     const telegramDispatch = workflowStep(telegramCaller, "Dispatch and await trusted Telegram QA");
-    expect(telegramDispatch.run).toContain('workflow="aurotrone-release-telegram-qa.yml"');
+    expect(telegramDispatch.run).toContain('workflow="max-release-telegram-qa.yml"');
     expect(telegramDispatch.run).toContain('--repo "$GITHUB_REPOSITORY"');
     expect(telegramDispatch.env).toMatchObject({
       PARENT_WORKFLOW_REF: "${{ github.ref_name }}",
@@ -15165,7 +15165,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       releaseResolveJob,
       "Acquire authenticated publication manifest",
     );
-    const npmPublishJob = workflowJob(AUROTRONE_NPM_RELEASE_WORKFLOW, "publish_aurotrone_npm");
+    const npmPublishJob = workflowJob(MAX_NPM_RELEASE_WORKFLOW, "publish_max_npm");
     const npmRun = workflowStep(npmPublishJob, "Verify full release validation evidence");
     const npmManifest = workflowStep(npmPublishJob, "Acquire authenticated publication manifest");
 
@@ -15226,7 +15226,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     const validateManifest = workflowStep(resolveJob, "Validate full release validation manifest");
     const publishDownload = workflowStep(publishJob, "Acquire authenticated publication manifest");
     const publishOrchestration = releasePublishOrchestration(publishJob);
-    const npmPublishJob = workflowJob(AUROTRONE_NPM_RELEASE_WORKFLOW, "publish_aurotrone_npm");
+    const npmPublishJob = workflowJob(MAX_NPM_RELEASE_WORKFLOW, "publish_max_npm");
     const npmCheckout = workflowStep(npmPublishJob, "Checkout");
     const npmFullRun = workflowStep(npmPublishJob, "Verify full release validation evidence");
     const npmDownload = workflowStep(npmPublishJob, "Acquire authenticated publication manifest");
@@ -15250,9 +15250,9 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(trustedTooling.with?.["sparse-checkout"]).toBeUndefined();
     expect(validateManifest.env).toMatchObject({
       PUBLICATION_CONSUMER:
-        "${{ inputs.publish_docker_only && !inputs.publish_aurotrone_npm && 'docker-only' || 'publisher' }}",
+        "${{ inputs.publish_docker_only && !inputs.publish_max_npm && 'docker-only' || 'publisher' }}",
       PUBLISH_DOCKER_ONLY: "${{ inputs.publish_docker_only }}",
-      PUBLISH_AUROTRONE_NPM: "${{ inputs.publish_aurotrone_npm }}",
+      PUBLISH_MAX_NPM: "${{ inputs.publish_max_npm }}",
       RELEASE_NPM_DIST_TAG: "${{ inputs.npm_dist_tag }}",
       PLUGIN_PUBLISH_SCOPE: "${{ inputs.plugin_publish_scope }}",
       RELEASE_PLUGINS: "${{ inputs.plugins }}",
@@ -15300,7 +15300,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(npmDownload.run).toContain("--expected-run-attempts-json");
     expect(npmTarget.env?.FULL_RELEASE_VALIDATION_RUN_ID).toBeUndefined();
     expect(npmTarget.run).not.toContain(
-      "node scripts/aurotrone-npm-extended-stable-release.mjs verify-manifest",
+      "node scripts/max-npm-extended-stable-release.mjs verify-manifest",
     );
     expect(npmCheckout.with?.["fetch-depth"]).toBe(1);
 
@@ -15313,7 +15313,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     expect(notesIndex).toBeGreaterThan(setupIndex);
     expect(publishSteps.some((step) => step.name === "Write Android release approval")).toBe(false);
     expect(publishJobs.job("publish_android").needs).toContain("publish");
-    expect(publishSteps[notesIndex]?.if).toBe("${{ inputs.publish_aurotrone_npm }}");
+    expect(publishSteps[notesIndex]?.if).toBe("${{ inputs.publish_max_npm }}");
 
     const publishRun = publishOrchestration.run ?? "";
     const createReleaseIndex = publishRun.lastIndexOf("create_or_update_github_release");
@@ -15396,7 +15396,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     },
   ])("validates frozen npm release ancestry for $name", (scenario) => {
     const metadata = workflowStep(
-      workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "check_dependencies_npm"),
+      workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "check_dependencies_npm"),
       "Validate release metadata",
     );
     const root = tempDirs.make("npm-preflight-release-ancestry-");
@@ -15408,9 +15408,9 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
         "git",
         [
           "-c",
-          "user.name=Aurotrone Test",
+          "user.name=Max Test",
           "-c",
-          "user.email=aurotrone-test@example.com",
+          "user.email=max-test@example.com",
           "-c",
           "commit.gpgsign=false",
           "-c",
@@ -15458,7 +15458,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       [
         'timeout() { shift 3; "$@"; }',
         "pnpm() {",
-        '  [[ "$*" == release:aurotrone:npm:check ]]',
+        '  [[ "$*" == release:max:npm:check ]]',
         '  printf "%s\\n" "$RELEASE_TAG" "$RELEASE_MAIN_REF" > "$PACKAGE_CHECK_FACTS"',
         '  git merge-base --is-ancestor "$RELEASE_SHA" "$RELEASE_MAIN_REF"',
         "}",
@@ -15474,8 +15474,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
           RELEASE_TAG: "",
           PREFLIGHT_ONLY: "true",
           WORKFLOW_REF_NAME: "main",
-          AUROTRONE_NPM_PUBLISH_TAG: "beta",
-          AUROTRONE_NPM_RELEASE_SKIP_PACK_CHECK: "1",
+          MAX_NPM_PUBLISH_TAG: "beta",
+          MAX_NPM_RELEASE_SKIP_PACK_CHECK: "1",
         },
       },
     );
@@ -15504,7 +15504,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
     }
     expect(publish.needs).toEqual(["resolve_release_target"]);
     expect(workflowStep(publish, "Write Windows release approval").if).toBe(
-      "${{ inputs.publish_aurotrone_npm && inputs.npm_dist_tag != 'extended-stable' }}",
+      "${{ inputs.publish_max_npm && inputs.npm_dist_tag != 'extended-stable' }}",
     );
     expect(finalize.needs).toEqual([
       "resolve_release_target",
@@ -15558,7 +15558,7 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
         ...process.env,
         RUNNER_TEMP: root,
         GITHUB_STEP_SUMMARY: join(root, "summary"),
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_RUN_ID: "456",
         VALIDATION_OUTCOME: "failure",
         PROMOTION_OUTCOME: "skipped",
@@ -15610,8 +15610,8 @@ printf '%s\\n' "$DEEPSEEK_API_KEY" "$DEEPINFRA_API_KEY"`,
       const workflowSha = "d".repeat(40);
       const workflowRef = `release-publish/${workflowSha.slice(0, 12)}-123`;
       const digests = JSON.stringify({
-        "AurotroneCompanion-Setup-x64.exe": `sha256:${"a".repeat(64)}`,
-        "AurotroneCompanion-Setup-arm64.exe": `sha256:${"b".repeat(64)}`,
+        "MaxCompanion-Setup-x64.exe": `sha256:${"a".repeat(64)}`,
+        "MaxCompanion-Setup-arm64.exe": `sha256:${"b".repeat(64)}`,
       });
       writeFileSync(summaryPath, "");
       const result = runBash(
@@ -15633,7 +15633,7 @@ promote_windows_release_assets
             PATH: process.env.PATH,
             DISPATCH_ARGS: dispatchPath,
             GITHUB_STEP_SUMMARY: summaryPath,
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             RELEASE_TAG: "v2026.9.1",
             RELEASE_NPM_DIST_TAG: scenario === "extended-stable" ? "extended-stable" : "latest",
             CHILD_WORKFLOW_REF: workflowRef,
@@ -15680,14 +15680,14 @@ promote_windows_release_assets
       "Every matched installer is signature-checked",
       "Get-ChildItem -LiteralPath dist -File",
       "Downloaded Windows source asset does not match pinned digest",
-      "--repo aurotrone/aurotrone-windows-node --json tagName,isDraft,isPrerelease,assets,url",
+      "--repo max/Max-windows-node --json tagName,isDraft,isPrerelease,assets,url",
       "Windows source release must contain exactly one required asset",
       "Windows source release asset digest does not match the pinned digest",
-      "CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US",
+      "CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US",
       "has unexpected signer subject",
-      "AurotroneCompanion-SHA256SUMS.txt",
+      "MaxCompanion-SHA256SUMS.txt",
       "Verify promoted release asset contract",
-      "Promoted AurotroneCompanion asset names do not exactly match the current contract",
+      "Promoted MaxCompanion asset names do not exactly match the current contract",
       "$targetRelease = gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json assets",
       "Promoted Windows SHA-256 manifest does not match",
       "Promoted Windows release asset checksum mismatch",
@@ -15735,7 +15735,7 @@ promote_windows_release_assets
     expectTextToIncludeAll(androidWorkflow, [
       "Download parent release approval",
       "android-release-approval-${{ inputs.release_publish_run_id }}",
-      '--signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/aurotrone-release-publish.yml"',
+      '--signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/max-release-publish.yml"',
       '--source-ref "${EXPECTED_WORKFLOW_FULL_REF}"',
       '--source-digest "${EXPECTED_WORKFLOW_SHA}"',
     ]);
@@ -15743,8 +15743,8 @@ promote_windows_release_assets
       "Attested Android release approval does not match this run request.",
     );
     expect(androidWorkflow).toContain('--artifact", "third-party');
-    expect(androidWorkflow).toContain("Aurotrone-Android.apk");
-    expect(androidWorkflow).toContain("Aurotrone-Android-SHA256SUMS.txt");
+    expect(androidWorkflow).toContain("Max-Android.apk");
+    expect(androidWorkflow).toContain("Max-Android-SHA256SUMS.txt");
     expect(androidWorkflow).toContain("actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6");
     expect(androidWorkflow).toContain('--source-ref "refs/tags/${RELEASE_TAG}"');
     expect(androidWorkflow).toContain("--deny-self-hosted-runners");
@@ -15756,7 +15756,7 @@ promote_windows_release_assets
       "must resolve to the same source commit as ${fallback_base_tag}",
       '--source-digest "${FALLBACK_ANDROID_BASE_SHA}"',
       "steps.release_source.outputs.fallback_base_tag == ''",
-      "AUROTRONE_BUILD_TIMESTAMP: ${{ steps.release_approval.outputs.build_timestamp }}",
+      "MAX_BUILD_TIMESTAMP: ${{ steps.release_approval.outputs.build_timestamp }}",
       "GIT_COMMIT: ${{ inputs.release_target_sha }}",
     ]);
     expect(approvalScript).toContain("tagName,isPrerelease,createdAt");
@@ -15769,7 +15769,7 @@ promote_windows_release_assets
 
     expect(releaseWorkflow).toContain("promote_android_release_asset()");
     expect(releaseWorkflow).toContain("is_android_release()");
-    expect(androidWorkflow).toContain("requires a final or correction Aurotrone release tag");
+    expect(androidWorkflow).toContain("requires a final or correction Max release tag");
     expect(androidWorkflow).toContain("previous_version_code");
     expect(androidWorkflow).toContain("must exceed ${previous_tag} versionCode");
     expect(androidWorkflow).toContain("standalone channel bootstrap");
@@ -15783,9 +15783,9 @@ promote_windows_release_assets
 
     expect(releaseWorkflow).toContain("finalize_github_release:");
 
-    expect(androidDocs).toContain("github.com/aurotrone/aurotrone/releases");
-    expect(androidDocs).not.toContain("releases/latest/download/Aurotrone-Android.apk");
-    expect(androidDocs).toContain("gh attestation verify Aurotrone-Android.apk");
+    expect(androidDocs).toContain("github.com/max/Max/releases");
+    expect(androidDocs).not.toContain("releases/latest/download/Max-Android.apk");
+    expect(androidDocs).toContain("gh attestation verify Max-Android.apk");
     expect(androidDocs).toContain('--source-ref "refs/tags/${release_tag}"');
   });
 
@@ -15809,7 +15809,7 @@ promote_windows_release_assets
       "if ($stableRelease -and $sourceRelease.isPrerelease)",
     );
     const rejectUnexpectedTargetAssetsIndex = windowsWorkflow.indexOf(
-      "Target Aurotrone release contains unexpected AurotroneCompanion assets before upload",
+      "Target Max release contains unexpected MaxCompanion assets before upload",
     );
     const uploadAssetsIndex = windowsWorkflow.indexOf(
       "node scripts/windows-release-promotion.mjs publish",
@@ -15837,9 +15837,9 @@ promote_windows_release_assets
         "${{ inputs.release_publish_branch || github.ref_name }}",
       ],
       [
-        AUROTRONE_NPM_RELEASE_WORKFLOW,
+        MAX_NPM_RELEASE_WORKFLOW,
         "validate_publish_request",
-        "publish_aurotrone_npm",
+        "publish_max_npm",
         "${{ inputs.release_publish_branch || github.ref_name }}",
       ],
       [
@@ -15867,7 +15867,7 @@ promote_windows_release_assets
     const npmPublish = workflowJob(PLUGIN_NPM_RELEASE_WORKFLOW, "publish_plugins_npm");
     expect(npmPublish.if).toContain("always() && !cancelled()");
 
-    for (const workflowPath of [PLUGIN_NPM_RELEASE_WORKFLOW, AUROTRONE_NPM_RELEASE_WORKFLOW]) {
+    for (const workflowPath of [PLUGIN_NPM_RELEASE_WORKFLOW, MAX_NPM_RELEASE_WORKFLOW]) {
       const authorization = workflowStep(
         workflowJob(
           workflowPath,
@@ -15891,7 +15891,7 @@ promote_windows_release_assets
 
     for (const [workflowPath, publishJobName, environment] of [
       [PLUGIN_NPM_RELEASE_WORKFLOW, "publish_plugins_npm", "npm-publish"],
-      [AUROTRONE_NPM_RELEASE_WORKFLOW, "publish_aurotrone_npm", "npm-publish"],
+      [MAX_NPM_RELEASE_WORKFLOW, "publish_max_npm", "npm-publish"],
       [
         ".github/workflows/plugin-aurohub-new.yml",
         "publish_bootstrap_plugins",
@@ -16014,11 +16014,11 @@ promote_windows_release_assets
     expect(receiptIndex).toBeGreaterThan(authorizeIndex);
     expect(completionIndex).toBeGreaterThan(receiptIndex);
     expect(releasePublishJob.environment).toBe("npm-release");
-    expect(releasePublishJob.name).toBe("Publish plugins, then Aurotrone");
+    expect(releasePublishJob.name).toBe("Publish plugins, then Max");
     for (const aurohubOnly of [false, true]) {
       const context = {
         eventName: "workflow_dispatch" as const,
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         runAttempt: 2,
         inputs: {
           release_profile: aurohubOnly ? "aurohub-only" : "from-validation",
@@ -16073,7 +16073,7 @@ promote_windows_release_assets
       "approve_plugins_aurohub_release",
     ]);
     expect(auroHubPublish.uses).toBe(
-      "aurotrone/aurohub/.github/workflows/package-publish.yml@11f935929080ad9ff2fc539154b6521c1b85c123",
+      "max/aurohub/.github/workflows/package-publish.yml@11f935929080ad9ff2fc539154b6521c1b85c123",
     );
     expect(auroHubPublish.permissions).toMatchObject({
       actions: "read",
@@ -16149,11 +16149,11 @@ promote_windows_release_assets
     );
 
     expect(postpublishEvidence.if).toContain("always()");
-    expect(postpublishEvidence.if).toContain("inputs.publish_aurotrone_npm");
+    expect(postpublishEvidence.if).toContain("inputs.publish_max_npm");
     expect(postpublishEvidence.with).toMatchObject({
       "if-no-files-found": "error",
-      name: "aurotrone-release-postpublish-evidence-${{ inputs.tag }}",
-      path: "${{ runner.temp }}/aurotrone-release-postpublish-evidence/release-postpublish-evidence.json",
+      name: "max-release-postpublish-evidence-${{ inputs.tag }}",
+      path: "${{ runner.temp }}/max-release-postpublish-evidence/release-postpublish-evidence.json",
     });
     expect(postpublishEvidence.uses).toBe(UPLOAD_ARTIFACT_V7);
 
@@ -16181,7 +16181,7 @@ promote_windows_release_assets
     const publishRun = releasePublishOrchestration(publishJobs.job("publish")).run ?? "";
     const resolvePublishState = shellFunctionSource(
       publishRun,
-      "resolve_aurotrone_npm_publish_state",
+      "resolve_max_npm_publish_state",
     );
     const registryDownload = resolvePublishState.match(
       /curl -fsSL[\s\S]*?"\$\{published_tarball_url\}"/u,
@@ -16204,7 +16204,7 @@ promote_windows_release_assets
     const result = runBash(
       `
 set -uo pipefail
-GITHUB_REPOSITORY=aurotrone/aurotrone
+GITHUB_REPOSITORY=max/Max
 GITHUB_STEP_SUMMARY=/dev/null
 gh() {
   if [[ "$1" == "run" && "$2" == "view" ]]; then
@@ -16345,7 +16345,7 @@ ${operation} plugin-aurohub-new.yml 123 "${expectedSha}" || status=$?
       packageArtifactDigest: "b".repeat(64),
       packageArtifactRunId: "456",
       packageArtifactRunAttempt: "1",
-      packageFileName: "aurotrone-current.tgz",
+      packageFileName: "max-current.tgz",
       packageSourceSha: selectedSha,
       packageSha256: "c".repeat(64),
       packageVersion: "2026.7.2",
@@ -16388,7 +16388,7 @@ esac
     const validationEnv = {
       ...process.env,
       GH_TOKEN: "test-token",
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
       SELECTED_SHA: selectedSha,
     };
@@ -16472,7 +16472,7 @@ esac
   });
 
   it("provisions the trusted parser before packing a frozen npm candidate", () => {
-    const job = workflowJob(AUROTRONE_NPM_PREFLIGHT_WORKFLOW, "prepare_aurotrone_npm");
+    const job = workflowJob(MAX_NPM_PREFLIGHT_WORKFLOW, "prepare_max_npm");
     const steps = job.steps ?? [];
     const materialize = workflowStep(job, "Materialize trusted package preparation runtime");
     const provision = workflowStep(job, "Provision trusted package preparation runtime");
@@ -16500,7 +16500,7 @@ esac
 
     expect(stepNames).not.toContain("Ensure matching GitHub release exists");
     expect(macosRelease.jobs?.validate_macos_release_request).toBeDefined();
-    expect(buildControlUi?.env?.AUROTRONE_CONTROL_UI_RELEASE_BUILD).toBe("1");
+    expect(buildControlUi?.env?.MAX_CONTROL_UI_RELEASE_BUILD).toBe("1");
     expect(publicReleaseBranch).toMatchObject({ required: true });
     expect(publicReleaseBranch).not.toHaveProperty("default");
   });
@@ -16508,7 +16508,7 @@ esac
   it("classifies fast pretag Control UI output as a release artifact", () => {
     const script = readFileSync("scripts/release-fast-pretag-check.sh", "utf8");
 
-    expect(script).toContain("AUROTRONE_CONTROL_UI_RELEASE_BUILD=1 pnpm ui:build");
+    expect(script).toContain("MAX_CONTROL_UI_RELEASE_BUILD=1 pnpm ui:build");
   });
 
   it("keeps every tracked repository skill visible to Git-aware syncs", () => {

@@ -20,7 +20,7 @@ import {
   createColdPluginFixture,
 } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import { createGatewayAuxHandlers } from "../server-aux-handlers.js";
 import { createGatewayAuxHandlerTestParams } from "../server-aux-handlers.test-support.js";
@@ -34,7 +34,7 @@ import { computerCapabilities } from "./computer.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createRuntimeFixture(pluginId: string, managed = false) {
-  const state = await createAurotroneTestState({ label: pluginId, applyEnv: managed });
+  const state = await createMaxTestState({ label: pluginId, applyEnv: managed });
   const pluginRoot = state.path("plugin");
   fs.mkdirSync(pluginRoot);
   const fixture = createColdPluginFixture({
@@ -55,11 +55,11 @@ async function createRuntimeFixture(pluginId: string, managed = false) {
     PATH: path.dirname(process.execPath),
     HOME: state.home,
     USERPROFILE: state.home,
-    AUROTRONE_HOME: state.home,
-    AUROTRONE_STATE_DIR: state.stateDir,
-    AUROTRONE_CONFIG_PATH: state.configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    ...(sdkHost ? { AUROTRONE_DEV_SOURCE_ROOT: sdkHost } : {}),
+    MAX_HOME: state.home,
+    MAX_STATE_DIR: state.stateDir,
+    MAX_CONFIG_PATH: state.configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    ...(sdkHost ? { MAX_DEV_SOURCE_ROOT: sdkHost } : {}),
     NODE_ENV: "test",
   };
   return { state, fixture, config, env };
@@ -128,7 +128,7 @@ it.each(["direct-run", "parent-closes-scope", "scope-closes"] as const)(
       `
 const fs = require("node:fs");
 const http = require("node:http");
-const { registerComputerUseProvider } = require("aurotrone/plugin-sdk/computer-use");
+const { registerComputerUseProvider } = require("max/plugin-sdk/computer-use");
 const record = (event) => fs.appendFileSync(${JSON.stringify(events)}, event + "\\n");
 const effects = ${JSON.stringify(effects)};
 const request = (route, signal) => new Promise((resolve, reject) => {
@@ -368,7 +368,7 @@ it.each(["sync", "async", "reject"] as const)(
       fixture.runtimeSource,
       `
 const { appendFileSync } = require("node:fs");
-const { registerComputerUseProvider } = require("aurotrone/plugin-sdk/computer-use");
+const { registerComputerUseProvider } = require("max/plugin-sdk/computer-use");
 const record = (event) => appendFileSync(${JSON.stringify(lifecycleFile)}, event + "\\n");
 process.once("exit", (code) => record("exit:" + code));
 record("runtime:" + process.execPath);

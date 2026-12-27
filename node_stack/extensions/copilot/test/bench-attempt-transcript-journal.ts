@@ -4,16 +4,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { BroadcastChannel } from "node:worker_threads";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessagesByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { makeTextToolResult } from "../../test-support/message-fixtures.test-support.js";
 import { createAttemptTranscriptJournal } from "../src/attempt-transcript-journal.js";
 import type { AttemptParamsLike } from "../src/attempt-types.js";
@@ -21,13 +21,13 @@ import type { AttemptParamsLike } from "../src/attempt-types.js";
 const { values } = parseArgs({ options: { "history-mib": { type: "string", default: "1" } } });
 const historyBytes = Number(values["history-mib"]) * 1024 * 1024;
 assert([0.25, 1, 4].includes(Number(values["history-mib"])));
-assert(process.env.AUROTRONE_STATE_DIR, "Set AUROTRONE_STATE_DIR to isolated benchmark state");
+assert(process.env.MAX_STATE_DIR, "Set MAX_STATE_DIR to isolated benchmark state");
 assert(process.env.NODE_OPTIONS?.includes("journal-allocation-probe.mjs"), "Load allocation probe");
 const target = {
   agentId: "main",
   sessionId: "journal-benchmark",
   sessionKey: "agent:main:journal-benchmark",
-  storePath: path.join(process.env.AUROTRONE_STATE_DIR, "agents/main/sessions/sessions.json"),
+  storePath: path.join(process.env.MAX_STATE_DIR, "agents/main/sessions/sessions.json"),
 };
 const channel = new BroadcastChannel(`copilot-journal-${process.pid}`);
 const threads = new Set<number>();
@@ -137,6 +137,6 @@ try {
   console.log(JSON.stringify({ historyBytes, groups: 10, measurements }));
 } finally {
   channel.close();
-  await closeAurotroneAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(process.env.MAX_STATE_DIR);
+  await closeMaxStateDatabaseAsync();
 }

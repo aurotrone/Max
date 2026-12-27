@@ -19,7 +19,7 @@ import {
   captureWorktreeRunEndContext,
 } from "../agents/worktrees/run-end-lifecycle.js";
 import { readResolvedSessionStoreTargetsInWorker } from "../config/sessions/session-accessor.entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getAgentRunContext,
   hasAgentRunContextExecutionOwner,
@@ -39,7 +39,7 @@ import {
 } from "../sessions/session-row-changes.js";
 import { resolveSessionWorkerPlacementContext } from "./session-worker-placement-context.js";
 
-function currentLocalRunSessions(cfg: AurotroneConfig) {
+function currentLocalRunSessions(cfg: MaxConfig) {
   let unboundSince = Infinity;
   const unboundPaths: Array<string | undefined> = [];
   const keys = new Set<string>();
@@ -100,7 +100,7 @@ function currentLocalRunSessions(cfg: AurotroneConfig) {
 }
 
 export async function prepareScratchMaintenanceTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<{ targets: ScratchCleanupTarget[]; release: () => void }> {
   const context = captureWorktreeRunEndContext(process.env);
   const assertInventory = captureWorktreeRegistryAuthority(context, [
@@ -181,7 +181,7 @@ export async function prepareScratchMaintenanceTargets(
       const entries = await fs.readdir(directory, { withFileTypes: true }).catch(() => []);
       hasSandboxWorkspaces ||= entries.length > 0;
       for (const entry of entries) {
-        if (entry.isDirectory() && entry.name !== ".aurotrone") {
+        if (entry.isDirectory() && entry.name !== ".max") {
           otherRoots.push(path.join(directory, entry.name));
         }
       }

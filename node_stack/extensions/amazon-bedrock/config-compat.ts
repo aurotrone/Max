@@ -1,6 +1,6 @@
-import { ensureRecord } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { mergeMissing } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asNullableRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { ensureRecord } from "max/plugin-sdk/collection-input-runtime";
+import { mergeMissing } from "max/plugin-sdk/runtime-doctor-migrations";
+import { asNullableRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type JsonRecord = Record<string, unknown>;
 

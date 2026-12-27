@@ -1,9 +1,9 @@
 import type {
   DiscordGuildChannelConfig,
   DiscordGuildEntry,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { setDiscordPolicyBindings } from "../channel-policy-state.js";
 import { resolveDiscordGroupToolPolicy } from "../group-policy.js";
@@ -28,7 +28,7 @@ it.each([
   { name: "forum post", parentType: ChannelType.GuildForum },
   { name: "renamed channel", parentType: undefined },
 ])("preserves tool policy for a $name", async ({ parentType }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const isThread = parentType !== undefined;
     const channelId = isThread ? "357" : "999";
     const allowExec = { allow: ["exec"] };
@@ -51,7 +51,7 @@ it.each([
         channels: { "246": { includeThreadStarter: false }, general: {} },
       },
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: state.path("sessions.json") },
       channels: { discord: { guilds: { "145": guild } } },
     };
@@ -162,8 +162,8 @@ it.each<ThreadOpenerCase>([
     expected: { deny: ["exec"] },
   },
 ])("applies the posting channel policy to a message that opens a thread: $name", async (row) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const config = (channels: Record<string, DiscordGuildChannelConfig>): AurotroneConfig => ({
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const config = (channels: Record<string, DiscordGuildChannelConfig>): MaxConfig => ({
       session: { store: state.path("sessions.json") },
       channels: {
         discord: {

@@ -1,8 +1,8 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -23,7 +23,7 @@ describeLive("xiaomi plugin live", () => {
     const provider = requireRegisteredProvider(speechProviders, "xiaomi");
 
     const audioFile = await provider.synthesize({
-      text: "Aurotrone Xiaomi MiMo text to speech integration test OK.",
+      text: "Max Xiaomi MiMo text to speech integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: XIAOMI_API_KEY, format: "mp3", voice: "mimo_default" },
       target: "audio-file",
@@ -40,7 +40,7 @@ describeLive("xiaomi plugin live", () => {
     const provider = requireRegisteredProvider(speechProviders, "xiaomi");
 
     const voiceNote = await provider.synthesize({
-      text: "Aurotrone Xiaomi MiMo voice note test OK.",
+      text: "Max Xiaomi MiMo voice note test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: XIAOMI_API_KEY, format: "mp3", voice: "mimo_default" },
       target: "voice-note",

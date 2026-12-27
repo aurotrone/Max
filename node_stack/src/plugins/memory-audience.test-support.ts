@@ -1,4 +1,4 @@
-import { ok, type Result } from "@aurotrone/normalization-core/result";
+import { ok, type Result } from "@max/normalization-core/result";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 
 export type FakeSessionRow = Partial<InternalSessionEntry> & {

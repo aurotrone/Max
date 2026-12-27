@@ -6,11 +6,11 @@ import { collectSnapshotUrls } from "./pw-snapshot-page.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
+it.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1")(
   "masks only the captured anchor after URL deduplication, not identical display text",
   async () => {
     await withChromiumPage(
-      tempDirs.make("aurotrone-cdp-links-"),
+      tempDirs.make("max-cdp-links-"),
       `<input type="password" value="RiverSpruce">
        <span id="secret" hidden>RiverSpruce</span>
        <a href="https://example.test/public">River ↗</a>

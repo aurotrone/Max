@@ -1,5 +1,5 @@
 import path from "node:path";
-import * as agentHarnessToolRuntime from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import * as agentHarnessToolRuntime from "max/plugin-sdk/agent-harness-tool-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { settleReplyDispatcher } from "../../auto-reply/dispatch-dispatcher.js";
@@ -35,7 +35,7 @@ import { buildTestCtx } from "../../auto-reply/reply/test-ctx.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
 import type { GetReplyOptions, ReplyPayload } from "../../auto-reply/types.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import type { FailoverReason } from "../failover/signal.js";
 import type { AgentHarnessHostCapabilities } from "../harness/host-capability-types.js";
 import { registerAgentHarness } from "../harness/registry.js";
@@ -90,16 +90,16 @@ function runAdmittedAttempt(
 beforeAll(globalBeforeAll0);
 
 describe("prepared harness source delivery", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let restoreSynthesis: (() => void) | undefined;
   async function loadSourceDeliveryHarness(agentId = "main") {
     vi.doUnmock("../tools/ask-user-tool.js");
     vi.doMock("../../auto-reply/reply-payload.js", () => replyPayloadRuntime);
     const loaded = await loadRunOverflowCompactionHarness();
-    const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
-    state = await createAurotroneTestState({ label: "prepared-source-delivery" });
-    const { openAurotroneAgentDatabase } = await import("../../state/aurotrone-agent-db.js");
-    openAurotroneAgentDatabase({ agentId });
+    const { createMaxTestState } = await import("../../test-utils/max-test-state.js");
+    state = await createMaxTestState({ label: "prepared-source-delivery" });
+    const { openMaxAgentDatabase } = await import("../../state/max-agent-db.js");
+    openMaxAgentDatabase({ agentId });
     const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
     setRuntimeConfigSnapshot({});
     const storePath = path.join(state.sessionsDir(agentId), "sessions.json");
@@ -697,9 +697,9 @@ describe("prepared harness source delivery", () => {
   it.each(["complete", "parent abort", "queue timeout"] as const)(
     "starts an isolated probe outside its caller's admitted generation (%s)",
     async (outcome) => {
-      const { runEmbeddedAgent } = await loadSourceDeliveryHarness("aurotrone");
+      const { runEmbeddedAgent } = await loadSourceDeliveryHarness("max");
       const { config, workspaceDir, baseLease, admittedGeneration } =
-        await createAdmittedGeneration("aurotrone");
+        await createAdmittedGeneration("max");
       const isolatedMetadataSnapshot = {
         ...baseLease.snapshot.metadataSnapshot,
         policyHash: "isolated",
@@ -742,8 +742,8 @@ describe("prepared harness source delivery", () => {
 
       const isolatedProbeParams: RunEmbeddedAgentInternalParams = {
         ...createOverflowRunParams(state),
-        agentId: "aurotrone",
-        agentDir: state.agentDir("aurotrone"),
+        agentId: "max",
+        agentDir: state.agentDir("max"),
         config,
         provider: "openai",
         model: "gpt-5.4",

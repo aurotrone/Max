@@ -48,15 +48,15 @@ run_linux_ci_mirror() {
   run_step node scripts/run-vitest.mjs run --config test/vitest/vitest.extensions.config.ts --maxWorkers=1
   run_step env CI=true node scripts/run-vitest.mjs run --config test/vitest/vitest.unit.config.ts --maxWorkers=1
 
-  log_step "AUROTRONE_VITEST_MAX_WORKERS=${AUROTRONE_VITEST_MAX_WORKERS:-1} NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=6144} pnpm test"
-  AUROTRONE_VITEST_MAX_WORKERS="${AUROTRONE_VITEST_MAX_WORKERS:-1}" \
+  log_step "MAX_VITEST_MAX_WORKERS=${MAX_VITEST_MAX_WORKERS:-1} NODE_OPTIONS=${NODE_OPTIONS:---max-old-space-size=6144} pnpm test"
+  MAX_VITEST_MAX_WORKERS="${MAX_VITEST_MAX_WORKERS:-1}" \
   NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=6144}" \
     pnpm test
 }
 
 run_macos_ci_mirror() {
-  if [[ "${AUROTRONE_PREPUSH_SKIP_MACOS:-0}" == "1" ]]; then
-    log_step "Skipping macOS mirror because AUROTRONE_PREPUSH_SKIP_MACOS=1"
+  if [[ "${MAX_PREPUSH_SKIP_MACOS:-0}" == "1" ]]; then
+    log_step "Skipping macOS mirror because MAX_PREPUSH_SKIP_MACOS=1"
     return 0
   fi
 

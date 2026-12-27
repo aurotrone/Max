@@ -25,22 +25,22 @@ vi.mock("./systemd-user-transport.js", () => ({
   resolveSystemdUserTransport: vi.fn(async () => undefined),
 }));
 
-const programArguments = ["/usr/bin/aurotrone", "gateway", "run"];
+const programArguments = ["/usr/bin/max", "gateway", "run"];
 
 describe.skipIf(process.platform === "win32")("systemd scalar paths", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   let home: string;
-  const serviceEnv = () => ({ HOME: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-scalar-fixture" });
+  const serviceEnv = () => ({ HOME: home, MAX_SYSTEMD_UNIT: "max-scalar-fixture" });
   const unitPath = () => resolveSystemdUnitPath(serviceEnv());
 
   beforeEach(async () => {
-    home = await fs.realpath(tempDirs.make("aurotrone-systemd-scalars-"));
+    home = await fs.realpath(tempDirs.make("max-systemd-scalars-"));
     await fs.mkdir(path.dirname(unitPath()), { recursive: true });
     execBusctlUser.mockReset();
     execBusctlUser.mockResolvedValue(nativeExit("", "Synthetic manager unavailable", 1));
   });
 
-  async function writeUnit(content = "[Service]\nExecStart=/usr/bin/aurotrone gateway run\n") {
+  async function writeUnit(content = "[Service]\nExecStart=/usr/bin/max gateway run\n") {
     await fs.writeFile(unitPath(), content, "utf8");
   }
 
@@ -124,7 +124,7 @@ describe.skipIf(process.platform === "win32")("systemd scalar paths", () => {
     await fs.mkdir(workingDirectory);
     const expression = `${workingDirectory.replaceAll("%", "%%")}/.`;
     await writeUnit(
-      `[Service]\nExecStart=/usr/bin/aurotrone gateway run\nWorkingDirectory=${expression}\n`,
+      `[Service]\nExecStart=/usr/bin/max gateway run\nWorkingDirectory=${expression}\n`,
     );
     const command = await readCommand();
     expect(command?.workingDirectory).toBe(workingDirectory);
@@ -132,8 +132,8 @@ describe.skipIf(process.platform === "win32")("systemd scalar paths", () => {
 
   it("keeps percent input literal in argv and inline environment", async () => {
     const literal = path.join(home, 'source %h literal%% "quoted"');
-    const argv = [path.join(literal, "aurotrone"), "gateway", "--label", "two words"];
-    const environment = { AUROTRONE_STATE_DIR: literal };
+    const argv = [path.join(literal, "max"), "gateway", "--label", "two words"];
+    const environment = { MAX_STATE_DIR: literal };
     await writeUnit(buildSystemdUnit({ programArguments: argv, environment }));
 
     const command = await readCommand();
@@ -211,7 +211,7 @@ describe.skipIf(process.platform === "win32")("systemd scalar paths", () => {
       await writeNeighbors(["missing-one"], "gateway.systemd.env");
       const expression = path.join(home, "missing\\*", "gateway.systemd.env");
       await writeUnit(
-        "[Service]\nExecStart=/usr/bin/aurotrone gateway run\nEnvironment=INLINE=retained\n",
+        "[Service]\nExecStart=/usr/bin/max gateway run\nEnvironment=INLINE=retained\n",
       );
       mockManager({
         environment: ["INLINE=retained"],
@@ -231,7 +231,7 @@ describe.skipIf(process.platform === "win32")("systemd scalar paths", () => {
       const relativeFile = path.join(path.dirname(unitPath()), "operator.env");
       await writeEnvironmentFile(relativeFile, "FOREIGN=must-not-be-read\n");
       const unit =
-        "[Service]\nExecStart=/usr/bin/aurotrone gateway run\n" +
+        "[Service]\nExecStart=/usr/bin/max gateway run\n" +
         (manager ? "" : "Environment=INLINE=retained\nEnvironmentFile=-./operator.env\n");
       await writeUnit(unit);
       if (manager) {

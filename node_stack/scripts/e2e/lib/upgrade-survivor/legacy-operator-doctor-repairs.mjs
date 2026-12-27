@@ -7,14 +7,14 @@ import { fileURLToPath } from "node:url";
 import { readDatabase } from "./observations.mjs";
 
 const enabled = () =>
-  ["2026.9.33", "2026.9.34"].includes(process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION);
-const stateDir = () => process.env.AUROTRONE_STATE_DIR;
-const source = () => path.join(stateDir(), "agents/main/agent/aurotrone-agent.sqlite");
+  ["2026.9.33", "2026.9.34"].includes(process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION);
+const stateDir = () => process.env.MAX_STATE_DIR;
+const source = () => path.join(stateDir(), "agents/main/agent/max-agent.sqlite");
 const stoppedOutcome = JSON.stringify({ status: "error", reason: "cancelled", stopReason: "rpc" });
 const marker = () => path.join(stateDir(), "agents/main/agent/auth-state.json");
 const evidence = () =>
   path.join(
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
+    process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
     "legacy-operator-doctor-repairs.json",
   );
 
@@ -49,7 +49,7 @@ export function seedLegacyOperatorAuth() {
       undefined,
     ],
   ]) {
-    const result = spawnSync("aurotrone", args, { encoding: "utf8", input });
+    const result = spawnSync("max", args, { encoding: "utf8", input });
     assert.equal(result.status, 0, `published auth seed failed: ${result.stderr}`);
   }
   fs.rmSync(marker());
@@ -131,11 +131,11 @@ function assertLegacyOperatorDoctorRepairs() {
       stoppedOutcome,
       "Published update lost the operator Stop result",
     );
-    assert.equal(entry.displayName, "Reply with exactly AUROTRONE_E2E_LEGACY_OPERATOR_BASELINE.");
+    assert.equal(entry.displayName, "Reply with exactly MAX_E2E_LEGACY_OPERATOR_BASELINE.");
     delete entry.displayName;
     assert.deepEqual(entry, before.entry, "title repair changed other session metadata");
   });
-  readDatabase(path.join(stateDir(), "state/aurotrone.sqlite"), (db) => {
+  readDatabase(path.join(stateDir(), "state/max.sqlite"), (db) => {
     for (const [kind, key] of [
       ["store", "authProfiles.store"],
       ["state", "authProfiles.state"],

@@ -1,17 +1,17 @@
-import { observesStreamedReasoning } from "@aurotrone/ai/internal/openai-completions-compat";
-import { normalizeResolvedPricing } from "@aurotrone/llm-core";
-import { ownsThinkingProfile } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { observesStreamedReasoning } from "@max/ai/internal/openai-completions-compat";
+import { normalizeResolvedPricing } from "@max/llm-core";
+import { ownsThinkingProfile } from "@max/model-catalog-core/model-catalog-types";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeConfiguredProviderCatalogModelId } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import { finiteSecondsToTimerSafeMilliseconds } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord as readModelParams } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { normalizeConfiguredProviderCatalogModelId } from "@max/model-catalog-core/provider-model-id-normalization";
+import { finiteSecondsToTimerSafeMilliseconds } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord as readModelParams } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { mergeModelCost } from "../../config/model-cost.js";
 import { findConfiguredProviderModel } from "../../config/model-provider-config.js";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../../config/model-provider-rows.js";
 import { projectOmlxModelDefaults } from "../../config/omlx-model-defaults.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { Api, Model } from "../../llm/types.js";
 import type { PluginMetadataSnapshotOwnerMaps } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
@@ -69,7 +69,7 @@ import type { ManifestModelCatalogProviderAliasMetadata } from "./model.static-c
 function hasConfiguredModelRouteSupport(params: {
   provider: string;
   modelId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   configuredModel?: { id: string };
   catalogModel?: ProviderRuntimeModel;
   manifestAlias: ManifestModelCatalogProviderAliasMetadata;
@@ -114,7 +114,7 @@ function hasConfiguredModelRouteSupport(params: {
 export function shouldSuppressConfiguredModel(params: {
   provider: string;
   modelId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   baseUrl?: string;
 }): boolean {
@@ -146,7 +146,7 @@ export function shouldSuppressConfiguredModel(params: {
 export function resolveConfiguredProviderDefaultApi(params: {
   provider: string;
   providerConfig: InlineProviderConfig | undefined;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   runtimeHooks?: ProviderRuntimeHooks;
 }): Api | undefined {
@@ -207,7 +207,7 @@ export function findInlineModelMatch(params: {
 }
 
 export function resolveConfiguredProviderConfig(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
 ): InlineProviderConfig | undefined {
   const configuredProviders = cfg?.models?.providers;
@@ -281,7 +281,7 @@ export function applyConfiguredProviderOverrides(params: {
   discoveredModel?: ProviderRuntimeModel;
   providerConfig?: InlineProviderConfig;
   modelId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   manifestAlias: ManifestModelCatalogProviderAliasMetadata;
   providerMetadataOwners?: PluginMetadataSnapshotOwnerMaps;
   runtimeHooks?: ProviderRuntimeHooks;

@@ -5,13 +5,13 @@ import {
   type WorkboardSessionPlacement,
   type WorkboardSessionsBoard,
   type WorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   runSqliteImmediateTransactionSync,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import type {
   PersistedWorkboardBoard,
   WorkboardSessionPlacementWrite,

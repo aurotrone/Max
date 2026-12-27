@@ -1,4 +1,4 @@
-import { sniffInlineImageMime } from "@aurotrone/media-core/inline-image-data-url";
+import { sniffInlineImageMime } from "@max/media-core/inline-image-data-url";
 import { isSelfContainedSvg } from "../../packages/gateway-protocol/src/svg-image.js";
 import {
   MAX_THEME_DEFINITION_BYTES,

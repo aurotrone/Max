@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createOperationalRunInstanceRef } from "../agents/admitted-run-context.js";
 import { createTestAdmittedRunContext } from "../agents/admitted-run-context.test-support.js";
@@ -20,7 +20,7 @@ import {
   withPluginRuntimeGatewayRequestScope,
 } from "../plugins/runtime/gateway-request-scope.js";
 import { createReplyTurnParticipants } from "../sessions/session-controller.tool-authority.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   captureGatewayDeviceRevocation,
   invalidateGatewayDeviceRevocation,
@@ -72,7 +72,7 @@ describe("retained requester continuation", () => {
   ] as const)(
     "keeps admitted policy and fences closed requester owners (%s, origin: %s)",
     async (boundary, hasOrigin) =>
-      withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+      withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
         const client = createOperatorClient({
           profileName: "retained-requester",
           scopes: ["operator.read", "operator.write"],
@@ -199,7 +199,7 @@ describe("retained requester continuation", () => {
   );
 
   it("retains Bob selected through Alice with their scope intersection and Bob's source fence", async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         const alice = createOperatorClient({

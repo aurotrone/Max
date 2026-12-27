@@ -1,11 +1,11 @@
-import { mergeChatStreamMessage, recoverTerminalReply } from "@aurotrone/gateway-client";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { computeBackoff, sleepWithAbort } from "@aurotrone/retry";
+import { mergeChatStreamMessage, recoverTerminalReply } from "@max/gateway-client";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { computeBackoff, sleepWithAbort } from "@max/retry";
 import {
   normalizeSessionKeyPreservingOpaquePeerIds,
   parseAgentSessionKey,
-} from "@aurotrone/session-url-contract/session-key-normalization";
+} from "@max/session-url-contract/session-key-normalization";
 import { isTerminalRunEvent, readChatProjection } from "./chat-projection.js";
 import { EventHub } from "./event-hub.js";
 import { normalizeGatewayEvent } from "./normalize.js";
@@ -16,14 +16,14 @@ import {
   type GatewayEventReceipt,
   type GatewayReconnectContext,
 } from "./transport.js";
-import type { GatewayEvent, AurotroneEvent } from "./types.js";
+import type { GatewayEvent, MaxEvent } from "./types.js";
 
 type AssistantProjection = { itemId?: string; text: string };
 
 function projectAssistantRunEvent(
-  event: AurotroneEvent,
+  event: MaxEvent,
   previous: AssistantProjection | undefined,
-): { event: AurotroneEvent; assistant: AssistantProjection | undefined } | undefined {
+): { event: MaxEvent; assistant: AssistantProjection | undefined } | undefined {
   if (event.raw?.event !== "agent" || asRecord(event.raw.payload).stream !== "assistant") {
     return undefined;
   }
@@ -121,7 +121,7 @@ function recoveryRetryDelay(attempt: number): number {
 }
 
 type ReplayRun = {
-  events: AurotroneEvent[];
+  events: MaxEvent[];
   chatMessage?: unknown;
   assistant?: AssistantProjection;
   scope?: ReplaySessionScope;
@@ -140,7 +140,7 @@ type ReplayRun = {
 };
 
 export class SdkRunReplay {
-  readonly events = new EventHub<AurotroneEvent>();
+  readonly events = new EventHub<MaxEvent>();
   private readonly replayByRunId = new Map<string, ReplayRun>();
   private readonly consumedEvents = new WeakSet<GatewayEvent>();
   private replayConnectionEpoch: object | undefined;
@@ -238,7 +238,7 @@ export class SdkRunReplay {
     this.replayConnectionEpoch = undefined;
   }
 
-  private recordReplayEvent(input: AurotroneEvent): AurotroneEvent {
+  private recordReplayEvent(input: MaxEvent): MaxEvent {
     const runId = input.runId;
     if (!runId) {
       return input;
@@ -397,7 +397,7 @@ export class SdkRunReplay {
   private recoveryEvent(
     runId: string,
     run: ReplayRun,
-    type: AurotroneEvent["type"],
+    type: MaxEvent["type"],
     data: Record<string, unknown>,
   ): void {
     this.events.publish(
@@ -614,7 +614,7 @@ export class SdkRunReplay {
     }
   }
 
-  snapshot(runId: string): AurotroneEvent[] {
+  snapshot(runId: string): MaxEvent[] {
     return [...(this.replayByRunId.get(runId)?.events ?? [])];
   }
 }

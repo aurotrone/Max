@@ -6,12 +6,12 @@ import {
   resolveApiKeyForProfile,
   type AuthProfileCredential,
   type AuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import { decodeOpenAICodexJwtPayload } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/agent-runtime";
+import { decodeOpenAICodexJwtPayload } from "max/plugin-sdk/provider-auth";
 import type { CodexAppServerPreparedAuth } from "./auth-types.js";
 import type { CodexAppServerHomeScope } from "./config-contracts.js";
 
-export const CODEX_RESPONSES_OAUTH_PROVIDER = "aurotrone_token_sharing";
+export const CODEX_RESPONSES_OAUTH_PROVIDER = "max_token_sharing";
 
 export function isCodexResponsesOAuthRun(params: {
   runtimePlan?: { auth: { selectedAuthMode?: string; selectedAuthFlow?: string } };
@@ -56,7 +56,7 @@ export function isCodexResponsesOAuth(prepared: CodexAppServerPreparedAuth | und
 
 function fingerprintCodexResponsesOAuth(credential: AuthProfileCredential | undefined) {
   if (!isCodexResponsesOAuthCredential(credential) || credential?.type !== "oauth") {
-    throw new Error("ChatGPT subscription sharing is unavailable; sign in with Aurotrone again.");
+    throw new Error("ChatGPT subscription sharing is unavailable; sign in with Max again.");
   }
   const subject = credential.idToken && decodeOpenAICodexJwtPayload(credential.idToken)?.sub;
   if (!credential.issuer || !credential.clientId || typeof subject !== "string" || !subject) {

@@ -1,10 +1,10 @@
-import { OPENAI_RESPONSES_APIS } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { OPENAI_RESPONSES_APIS } from "@max/ai/internal/openai-responses-payload-policy";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import {
   asOptionalObjectRecord,
   asOptionalRecord as asRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import {
   createStreamingDirectiveAccumulator,
@@ -44,7 +44,7 @@ import {
 } from "./embedded-agent-utils.js";
 import type { AgentMessage } from "./runtime/index.js";
 
-export function isSubscribeTranscriptOnlyAurotroneAssistantMessage(
+export function isSubscribeTranscriptOnlyMaxAssistantMessage(
   message: AgentMessage | undefined,
 ): boolean {
   if (!message || message.role !== "assistant") {
@@ -52,7 +52,7 @@ export function isSubscribeTranscriptOnlyAurotroneAssistantMessage(
   }
   const provider = normalizeOptionalString(message.provider) ?? "";
   const model = normalizeOptionalString(message.model) ?? "";
-  return provider === "aurotrone" && (model === "delivery-mirror" || model === "gateway-injected");
+  return provider === "max" && (model === "delivery-mirror" || model === "gateway-injected");
 }
 
 function readAssistantMessageApi(message: AgentMessage | undefined) {
@@ -65,7 +65,7 @@ export function isResponsesApiAssistantMessage(message: AgentMessage | undefined
 
 export function isOpenAiCompletionsAssistantMessage(message: AgentMessage | undefined): boolean {
   const api = readAssistantMessageApi(message);
-  return api === "openai-completions" || api === "aurotrone-openai-completions-transport";
+  return api === "openai-completions" || api === "max-openai-completions-transport";
 }
 
 export function extractStandaloneMessageToolText(

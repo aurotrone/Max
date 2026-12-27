@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Static } from "typebox";
 import {
   acknowledgeInternalToolResult,
@@ -337,7 +337,7 @@ export function createProcessTool(
   defaults?: ProcessToolDefaults,
 ): AgentToolWithMeta<typeof processSchema, unknown> {
   const inputWaitIdleMs = clampWithDefault(
-    defaults?.inputWaitIdleMs ?? readEnvInt("AUROTRONE_PROCESS_INPUT_WAIT_IDLE_MS"),
+    defaults?.inputWaitIdleMs ?? readEnvInt("MAX_PROCESS_INPUT_WAIT_IDLE_MS"),
     DEFAULT_INPUT_WAIT_IDLE_MS,
     MIN_INPUT_WAIT_IDLE_MS,
     MAX_INPUT_WAIT_IDLE_MS,

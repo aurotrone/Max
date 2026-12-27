@@ -8,9 +8,9 @@ export function resetAppHostTestGlobals(): void {
   vi.useRealTimers();
   Reflect.deleteProperty(window, "webkit");
   document.documentElement.classList.remove(
-    "aurotrone-native-macos",
-    "aurotrone-native-nav",
-    "aurotrone-native-web-chrome",
+    "max-native-macos",
+    "max-native-nav",
+    "max-native-web-chrome",
   );
   vi.unstubAllGlobals();
 }

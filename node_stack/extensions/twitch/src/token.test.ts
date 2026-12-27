@@ -1,26 +1,26 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 import { makeTwitchChannelTestConfig } from "./test-fixtures.js";
 import { resolveTwitchToken } from "./token.js";
 
 describe("token", () => {
-  const originalAccessToken = process.env.AUROTRONE_TWITCH_ACCESS_TOKEN;
+  const originalAccessToken = process.env.MAX_TWITCH_ACCESS_TOKEN;
 
   const mockSimplifiedConfig = makeTwitchChannelTestConfig({
     accessToken: "oauth:config-token",
-  }) as unknown as AurotroneConfig;
+  }) as unknown as MaxConfig;
 
   afterEach(() => {
     if (originalAccessToken === undefined) {
-      delete process.env.AUROTRONE_TWITCH_ACCESS_TOKEN;
+      delete process.env.MAX_TWITCH_ACCESS_TOKEN;
     } else {
-      process.env.AUROTRONE_TWITCH_ACCESS_TOKEN = originalAccessToken;
+      process.env.MAX_TWITCH_ACCESS_TOKEN = originalAccessToken;
     }
   });
 
   describe("resolveTwitchToken", () => {
     it("should prioritize config token over env var (simplified config)", () => {
-      process.env.AUROTRONE_TWITCH_ACCESS_TOKEN = "oauth:env-token";
+      process.env.MAX_TWITCH_ACCESS_TOKEN = "oauth:env-token";
 
       const result = resolveTwitchToken(mockSimplifiedConfig, "default");
 
@@ -28,11 +28,11 @@ describe("token", () => {
     });
 
     it("should use env var when config token is empty (simplified config)", () => {
-      process.env.AUROTRONE_TWITCH_ACCESS_TOKEN = "oauth:env-token";
+      process.env.MAX_TWITCH_ACCESS_TOKEN = "oauth:env-token";
 
       const configWithEmptyToken = makeTwitchChannelTestConfig({
         accessToken: "",
-      }) as unknown as AurotroneConfig;
+      }) as unknown as MaxConfig;
 
       const result = resolveTwitchToken(configWithEmptyToken, "default");
 
@@ -40,7 +40,7 @@ describe("token", () => {
     });
 
     it("should not use env var for non-default accounts (multi-account)", () => {
-      process.env.AUROTRONE_TWITCH_ACCESS_TOKEN = "oauth:env-token";
+      process.env.MAX_TWITCH_ACCESS_TOKEN = "oauth:env-token";
 
       const configWithoutToken = makeTwitchChannelTestConfig({
         accounts: {
@@ -48,7 +48,7 @@ describe("token", () => {
             accessToken: "",
           },
         },
-      }) as unknown as AurotroneConfig;
+      }) as unknown as MaxConfig;
 
       const result = resolveTwitchToken(configWithoutToken, "secondary");
 

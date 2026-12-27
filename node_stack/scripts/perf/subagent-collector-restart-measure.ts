@@ -23,12 +23,12 @@ assert(values.fixture && values.output && global.gc, "Pass --fixture, --output a
 const fixture = path.resolve(values.fixture);
 const summary = JSON.parse(readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"));
 assert(
-  summary.format === "aurotrone-team-shape-v1" && summary.sessionCount >= 10_800,
+  summary.format === "max-team-shape-v1" && summary.sessionCount >= 10_800,
   "Requires the generated synthetic Team fixture",
 );
-process.env.AUROTRONE_HOME = fixture;
-process.env.AUROTRONE_STATE_DIR = fixture;
-process.env.AUROTRONE_CONFIG_PATH = path.join(fixture, "aurotrone.json");
+process.env.MAX_HOME = fixture;
+process.env.MAX_STATE_DIR = fixture;
+process.env.MAX_CONFIG_PATH = path.join(fixture, "max.json");
 const owner = new URL(
   "../../src/agents/subagents/registry/subagent-registry-restore-metadata.ts",
   import.meta.url,
@@ -53,9 +53,9 @@ const { restoreSubagentRunsFromDisk } =
   await import("../../src/agents/subagents/registry/subagent-registry-persistence.js");
 const { saveSubagentRegistryToSqlite } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
-const { captureAurotroneStateWorkerContext } =
-  await import("../../src/state/aurotrone-state-worker-context.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { captureMaxStateWorkerContext } =
+  await import("../../src/state/max-state-worker-context.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 assert(loaded, "Requested owner was not loaded");
 await captureRuntimeConfigAsyncReader()();
 const now = Date.now();
@@ -123,7 +123,7 @@ try {
     subagentRuns.clear();
     saveSubagentRegistryToSqlite(rows);
     await restoreSubagentRunsFromDisk({ runs: subagentRuns });
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     global.gc();
     if (values.allocation) {
       await inspector.post("HeapProfiler.startSampling", {
@@ -197,5 +197,5 @@ try {
 } finally {
   inspector.disconnect();
   subagentRuns.clear();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }

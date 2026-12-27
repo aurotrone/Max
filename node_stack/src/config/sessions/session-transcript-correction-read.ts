@@ -1,6 +1,6 @@
 import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-number.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import type {
   SessionTranscriptEventRow,
   SessionTranscriptWriteScope,
@@ -19,7 +19,7 @@ export function loadTranscriptCorrectionEventRowsAfterSeqSync(
   afterSeq: number,
 ): SessionTranscriptEventRow[] {
   const resolved = resolveSqliteTranscriptScope(scope);
-  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
+  const database = openMaxAgentDatabase(toDatabaseOptions(resolved));
   return readHotSessionTranscriptSnapshot(database, resolved.sessionId, "incremental", () => {
     const db = getSessionKysely(database.db);
     const rows: SessionTranscriptEventRow[] = [];

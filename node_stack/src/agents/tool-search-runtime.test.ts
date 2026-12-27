@@ -1,4 +1,4 @@
-import { Agent, type AgentEvent, type AgentTool } from "aurotrone/plugin-sdk/agent-core";
+import { Agent, type AgentEvent, type AgentTool } from "max/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { prepareDispatchArguments } from "../../packages/agent-core/src/dispatch-call.js";
@@ -673,7 +673,7 @@ describe("Tool Search catalog indexing", () => {
     const effectiveOptions = { limit: 1, allowedIds: projection.byId };
 
     await expect(runtime.search("harvesting", { limit: 1 })).resolves.toEqual([
-      expect.objectContaining({ name: shadowed.name, source: "aurotrone" }),
+      expect.objectContaining({ name: shadowed.name, source: "max" }),
     ]);
     const matches = await runtime.search("harvesting", effectiveOptions);
 
@@ -698,7 +698,7 @@ describe("Tool Search catalog indexing", () => {
       expect.objectContaining({ name: visible.name }),
     ]);
     await expect(runtime.search("harvesting", { limit: 1 })).resolves.toEqual([
-      expect.objectContaining({ name: shadowed.name, source: "aurotrone" }),
+      expect.objectContaining({ name: shadowed.name, source: "max" }),
     ]);
   });
 
@@ -882,7 +882,7 @@ it("stops building result blocks once they exceed the array's JSON size", async 
   const shell = fakeTool("shell", Type.Object({ command: Type.String() }));
   shell.execute = vi.fn(async () => textResult("OK", { ok: true }));
   const { runtime } = createRuntime([shell]);
-  const value = await runtime.callExactValue("aurotrone:core:shell", { command: "x".repeat(120) });
+  const value = await runtime.callExactValue("max:core:shell", { command: "x".repeat(120) });
   const recorded: Map<string, unknown> = Reflect.get(runtime, "toolResultText");
   const lookups = vi.spyOn(recorded, "get");
   const rendered = runtime.ownToolText(JSON.stringify(Array(1_000).fill(value)));
@@ -893,8 +893,8 @@ it("stops building result blocks once they exceed the array's JSON size", async 
 it("admits complete values without lending that route to direct or nested dispatch", async () => {
   const small = "complete";
   const large = "é🙂".repeat(20_000);
-  const reportId = "aurotrone:core:report";
-  const proxyId = "aurotrone:core:proxy";
+  const reportId = "max:core:report";
+  const proxyId = "max:core:proxy";
   const target = fakeTool("report");
   target.execute = async (_id, input) => {
     await Promise.resolve();

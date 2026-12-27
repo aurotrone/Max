@@ -63,7 +63,7 @@ export async function reconcileGatewayServiceDefinition(params: {
     if (!command) {
       return deny("Gateway service definition could not be inspected; it was left unchanged.");
     }
-    const inspectHint = `Run ${formatCliCommand("aurotrone gateway status --deep", params.env)} before retrying after the active maintenance or update finishes.`;
+    const inspectHint = `Run ${formatCliCommand("max gateway status --deep", params.env)} before retrying after the active maintenance or update finishes.`;
     let keys: string[] = [];
     let preservePolicy: string[] = [];
     let execStartOnly = false;
@@ -161,7 +161,7 @@ export async function reconcileGatewayServiceDefinition(params: {
         }
         const preserveExecDelegation =
           isUpdateOwnedGatewayServiceCommand() ||
-          isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS);
+          isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS);
         keys =
           audit.definitionDrift
             ?.filter(
@@ -202,7 +202,7 @@ export async function reconcileGatewayServiceDefinition(params: {
                   )
                 : [];
             const applied = keys.filter((key) => !kept.includes(key));
-            const outcome = `${applied.length ? `Reconciled Gateway service definition: ${applied.join(", ")}.` : "Refreshed Gateway service definition."}${kept.length ? ` Scheduled Task settings were left unchanged: ${kept.join(", ")}. Run ${formatCliCommand("aurotrone doctor --fix", params.env)} from a terminal opened with Run as administrator to apply them.` : ""}`;
+            const outcome = `${applied.length ? `Reconciled Gateway service definition: ${applied.join(", ")}.` : "Refreshed Gateway service definition."}${kept.length ? ` Scheduled Task settings were left unchanged: ${kept.join(", ")}. Run ${formatCliCommand("max doctor --fix", params.env)} from a terminal opened with Run as administrator to apply them.` : ""}`;
             warn(`${outcome} Backup: ${transaction.backupPaths.join(", ")}`);
             return receipt;
           },

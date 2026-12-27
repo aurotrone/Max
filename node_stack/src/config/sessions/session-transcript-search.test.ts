@@ -4,17 +4,17 @@ import path from "node:path";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  isAurotroneAgentDatabaseOpen,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  isMaxAgentDatabaseOpen,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { readSessionTranscriptWatermark, type TranscriptEvent } from "./session-accessor.js";
@@ -59,7 +59,7 @@ let paths: TestPaths;
 
 beforeEach(() => {
   setRuntimeConfigSnapshot({});
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-session-search-"));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-session-search-"));
   paths = {
     stateDir: path.join(tempDir, "state"),
     tempDir,
@@ -67,7 +67,7 @@ beforeEach(() => {
 });
 
 function env(): NodeJS.ProcessEnv {
-  return { ...process.env, AUROTRONE_STATE_DIR: paths.stateDir };
+  return { ...process.env, MAX_STATE_DIR: paths.stateDir };
 }
 
 function transcriptScope(sessionId: string, sessionKey: string) {
@@ -90,7 +90,7 @@ function searchSessionTranscripts(params: SessionTranscriptSearchParams) {
   const indexing =
     found &&
     listSessionsNeedingTranscriptIndexReconcile(
-      openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(params))).db,
+      openMaxAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(params))).db,
     ).length > 0;
   return { ...result, indexing };
 }
@@ -126,17 +126,17 @@ async function waitForSearchReconcile(query: string): Promise<void> {
 
 afterEach(async () => {
   await waitForSearchReconcile("cleanup-probe");
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   fs.rmSync(paths.tempDir, { recursive: true, force: true });
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
 
 function agentDatabase() {
-  return openAurotroneAgentDatabase({ agentId: "main", env: env() }).db;
+  return openMaxAgentDatabase({ agentId: "main", env: env() }).db;
 }
 
 describe("searchSessionTranscripts", () => {
@@ -261,27 +261,27 @@ describe("searchSessionTranscripts", () => {
       const sessionKey = `agent:${agentId}:main`;
       const storePath = shared ? path.join(paths.tempDir, "shared.sqlite") : undefined;
       if (shared) {
-        openAurotroneAgentDatabase({ agentId: "alpha", env: env(), path: storePath });
+        openMaxAgentDatabase({ agentId: "alpha", env: env(), path: storePath });
       }
       await appendTranscriptMessage(
         { agentId, env: env(), sessionId: "session-1", sessionKey, storePath },
         { message: { role: "user", content: [{ type: "text", text: "readonly search needle" }] } },
       );
-      const databasePath = storePath ?? resolveAurotroneAgentSqlitePath({ agentId, env: env() });
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      const databasePath = storePath ?? resolveMaxAgentSqlitePath({ agentId, env: env() });
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
 
       expect(
         searchSessionTranscriptsReadOnlySync({ agentId, env: env(), query: "needle", storePath })
           .hits,
       ).toEqual([expect.objectContaining({ sessionKey, sessionId: "session-1" })]);
-      expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
+      expect(isMaxAgentDatabaseOpen(databasePath)).toBe(false);
     },
   );
 
   it("scopes omitted filters to a logical namespace in a shared database", async () => {
     const storePath = path.join(paths.tempDir, "shared.sqlite");
-    openAurotroneAgentDatabase({ agentId: "owner", env: env(), path: storePath });
+    openMaxAgentDatabase({ agentId: "owner", env: env(), path: storePath });
     const sessions = [
       ["work_team", "agent:work_team:main"],
       ["workxteam", "agent:workxteam:main"],
@@ -323,36 +323,36 @@ describe("searchSessionTranscripts", () => {
   });
 
   it("returns empty results without creating a missing database", async () => {
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: env() });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env: env() });
 
     expect(search("missing")).toEqual({ hits: [], indexing: false, truncated: false });
     expect(
       await searchSessionTranscriptsAsync({ agentId: "main", env: env(), query: "missing" }),
     ).toEqual({ hits: [], indexing: false, truncated: false });
     expect(fs.existsSync(databasePath)).toBe(false);
-    expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
+    expect(isMaxAgentDatabaseOpen(databasePath)).toBe(false);
   });
 
   it("reports archived search exclusions within the requested scope and searches again after restore", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", paths.stateDir);
+    vi.stubEnv("MAX_STATE_DIR", paths.stateDir);
     const sessionKey = "agent:main:archived";
     const scope = transcriptScope("old", sessionKey);
     await appendUserMessage("old", sessionKey, "archived needle");
     await replaceSessionEntry(scope, { sessionId: "current", updatedAt: Date.now() });
     const options = { agentId: "main", env: env() };
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
       ).run(scope.sessionId);
     }, options);
     const watermark = readSessionTranscriptWatermark(scope);
     await expect(
-      withEnvAsync({ AUROTRONE_STATE_DIR: paths.stateDir }, () =>
+      withEnvAsync({ MAX_STATE_DIR: paths.stateDir }, () =>
         runSessionColdStorageMaintenance({
           config: {
             agents: { entries: { main: {} } },
             session: {
-              store: resolveAurotroneAgentSqlitePath(options),
+              store: resolveMaxAgentSqlitePath(options),
               maintenance: { coldStorage: { enabled: true, afterDays: 30 } },
             },
           },
@@ -447,7 +447,7 @@ describe("searchSessionTranscripts", () => {
     ] as const) {
       await appendUserMessage(id, key, "anchor");
     }
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db }) => {
         for (const id of ["permitted", "generation", "dirty", "excluded"]) {
           const insert = createSessionTranscriptFtsInserter(db, id);
@@ -673,7 +673,7 @@ describe("searchSessionTranscripts", () => {
     const options = { agentId: "main", env: env() };
     await appendUserMessage("off", "agent:main:off", "anchor");
     await appendUserMessage("on", "agent:main:on", "anchor");
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       createSessionTranscriptFtsInserter(
         db,
         "off",
@@ -721,7 +721,7 @@ describe("searchSessionTranscripts", () => {
     const params = { ...options, query: "needle" };
     const before = searchSessionTranscriptsReadOnlySync(params);
     expect(before.hits[0]?.snippet).toBe("original needle");
-    using writer = new DatabaseSync(openAurotroneAgentDatabase(options).path);
+    using writer = new DatabaseSync(openMaxAgentDatabase(options).path);
     const result = await searchSessionTranscriptsFiltered(
       params,
       options,
@@ -981,7 +981,7 @@ describe("searchSessionTranscripts", () => {
         .get("active-ghost"),
     ).toBeUndefined();
 
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         createSessionTranscriptFtsInserter(
           database.db,

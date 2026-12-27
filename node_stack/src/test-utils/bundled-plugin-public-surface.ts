@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveBundledPluginsDir } from "../plugins/bundled-dir.js";
 import { findBundledPluginMetadataById } from "../plugins/bundled-plugin-metadata.js";
 import { resolveBundledPluginSourcePublicSurfacePath } from "../plugins/public-surface-runtime.js";
 import { resolveLoaderPackageRoot } from "../plugins/sdk-alias.js";
 
-const AUROTRONE_PACKAGE_ROOT =
+const MAX_PACKAGE_ROOT =
   resolveLoaderPackageRoot({
     modulePath: fileURLToPath(import.meta.url),
     moduleUrl: import.meta.url,
@@ -23,7 +23,7 @@ function isSafeBundledPluginDirName(pluginId: string): boolean {
 
 function readPluginManifestId(pluginDir: string): string | undefined {
   try {
-    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginDir, "max.plugin.json");
     const parsed = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as { id?: unknown };
     return typeof parsed.id === "string" ? parsed.id : undefined;
   } catch {
@@ -39,9 +39,9 @@ function findBundledPluginMetadataFast(
   }
   const rawRoots = [
     resolveBundledPluginsDir(),
-    path.resolve(AUROTRONE_PACKAGE_ROOT, "extensions"),
-    path.resolve(AUROTRONE_PACKAGE_ROOT, "dist-runtime", "extensions"),
-    path.resolve(AUROTRONE_PACKAGE_ROOT, "dist", "extensions"),
+    path.resolve(MAX_PACKAGE_ROOT, "extensions"),
+    path.resolve(MAX_PACKAGE_ROOT, "dist-runtime", "extensions"),
+    path.resolve(MAX_PACKAGE_ROOT, "dist", "extensions"),
   ].filter((entry): entry is string => Boolean(entry));
   const roots = uniqueStrings(rawRoots);
 
@@ -83,7 +83,7 @@ export function resolveBundledPluginPublicModulePath(params: {
   artifactBasename: string;
 }): string {
   const metadata = findBundledPluginMetadata(params.pluginId);
-  const sourceRoot = path.resolve(AUROTRONE_PACKAGE_ROOT, "extensions");
+  const sourceRoot = path.resolve(MAX_PACKAGE_ROOT, "extensions");
   const sourcePath = resolveBundledPluginSourcePublicSurfacePath({
     sourceRoot,
     dirName: metadata.dirName,

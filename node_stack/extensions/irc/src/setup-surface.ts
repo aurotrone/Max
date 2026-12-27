@@ -1,6 +1,6 @@
-import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
-import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "aurotrone/plugin-sdk/setup";
+import { parseTcpPort } from "max/plugin-sdk/number-runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
+import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "max/plugin-sdk/setup";
 import {
   createAllowFromSection,
   createPromptParsedAllowFromForAccount,
@@ -9,13 +9,13 @@ import {
   formatDocsLink,
   setSetupChannelEnabled,
   splitSetupEntries,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeStringifiedOptionalString,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultIrcAccountId, resolveIrcAccount } from "./accounts.js";
 import {
   isChannelTarget,
@@ -216,18 +216,18 @@ export const ircSetupWizard: ChannelSetupWizard = {
       initialValue: ({ cfg, accountId, credentialValues }) =>
         resolveIrcAccount({ cfg: cfg as CoreConfig, accountId }).config.username ||
         credentialValues.token ||
-        "aurotrone",
+        "max",
     }),
     ircAccountTextInput("realname", {
       inputKey: "deviceName",
       message: t("wizard.irc.realNamePrompt"),
       initialValue: ({ cfg, accountId }) =>
-        resolveIrcAccount({ cfg: cfg as CoreConfig, accountId }).config.realname || "Aurotrone",
+        resolveIrcAccount({ cfg: cfg as CoreConfig, accountId }).config.realname || "Max",
     }),
     {
       inputKey: "groupChannels",
       message: t("wizard.irc.autoJoinPrompt"),
-      placeholder: "#aurotrone, #ops",
+      placeholder: "#max, #ops",
       required: false,
       applyEmptyValue: true,
       currentValue: ({ cfg, accountId }) =>
@@ -245,7 +245,7 @@ export const ircSetupWizard: ChannelSetupWizard = {
   ],
   groupAccess: {
     label: "IRC channels",
-    placeholder: "#aurotrone, #ops, *",
+    placeholder: "#max, #ops, *",
     currentPolicy: ({ cfg, accountId }) =>
       resolveIrcAccount({ cfg: cfg as CoreConfig, accountId }).config.groupPolicy ?? "allowlist",
     currentEntries: ({ cfg, accountId }) =>

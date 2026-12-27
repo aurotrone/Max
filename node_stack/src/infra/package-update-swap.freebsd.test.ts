@@ -39,8 +39,8 @@ function update(
   return runGlobalPackageUpdateSteps({
     installTarget,
     packageRoot: installTarget.packageRoot,
-    packageName: "aurotrone",
-    installSpec: "aurotrone@2.0.0",
+    packageName: "max",
+    installSpec: "max@2.0.0",
     timeoutMs: 1000,
     runCommand: createRootRunner(installTarget.globalRoot!),
     runStep,
@@ -65,8 +65,8 @@ describe("system package replacement ownership", () => {
       await fs.mkdir(checkout);
       await fs.writeFile(path.join(checkout, "sentinel"), "operator checkout");
       await withMockedPlatform(platform, async () => {
-        const historicalName = ".aurotrone.package-backup-1-100";
-        const laterName = ".aurotrone.package-backup-2-200";
+        const historicalName = ".max.package-backup-1-100";
+        const laterName = ".max.package-backup-2-200";
         const { transaction, globalRoot, packageRoot } = await createRetainedPackageSwap(
           base,
           async ({ globalRoot: fixtureRoot }) => {

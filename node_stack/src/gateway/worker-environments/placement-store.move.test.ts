@@ -8,11 +8,11 @@ import {
 } from "../../config/runtime-snapshot.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createWorkerPlacementMoveService } from "./placement-move-service.js";
@@ -35,13 +35,13 @@ const SESSION: WorkerSessionPlacementIdentity = {
 
 describe("worker session placement moves", () => {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let store: WorkerSessionPlacementStore;
   let nowMs: number;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-move-store-"));
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-move-store-"));
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     nowMs = 1_000;
     store = createWorkerSessionPlacementStore({ database, now: () => nowMs });
   });
@@ -233,7 +233,7 @@ describe("worker session placement moves", () => {
     });
     expect(begun.intent.operationId).toMatch(/^move:v1:[A-Za-z0-9_-]{43}$/u);
     expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(await store.getPlacementMoveAsync(SESSION.sessionId)).toEqual(begun.intent);
     expect(await store.readProjection([SESSION.sessionId, "missing"])).toMatchObject({

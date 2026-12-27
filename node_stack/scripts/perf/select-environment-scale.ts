@@ -27,7 +27,7 @@ const { values, positionals } = parseArgs({
 });
 assert(values["state-dir"], "--state-dir must name an isolated synthetic directory");
 const root = path.resolve(values["state-dir"]);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const markerPath = path.join(root, "select-environment-fixture.json");
 const number = (key: "agent-mib" | "shared-mib" | "sessions" | "port", min = 0) =>
   parseStrictIntegerOption({ raw: values[key], fallback: 0, min, label: `--${key}` });
@@ -36,20 +36,20 @@ assert(port <= 65535);
 const env: NodeJS.ProcessEnv = {
   PATH: process.env.PATH,
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_PROFILE: "select-environment-synthetic",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: configPath,
+  MAX_PROFILE: "select-environment-synthetic",
   TMPDIR: path.join(root, "tmp"),
   TMP: path.join(root, "tmp"),
   TEMP: path.join(root, "tmp"),
   CI: "1",
   NO_COLOR: "1",
-  AUROTRONE_NO_RESPAWN: "1",
-  AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
+  MAX_NO_RESPAWN: "1",
+  MAX_EXEC_SHELL_SNAPSHOT: "0",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_GATEWAY_STARTUP_TRACE: "1",
 };
 const mib = 1024 ** 2;
 
@@ -66,10 +66,10 @@ async function seedChild() {
   const sharedMiB = number("shared-mib");
   const sessionCount = number("sessions", 6);
   assert(agentMiB * 6 + sharedMiB <= 6144, "Logical fixture payload must fit within 6 GiB");
-  process.env = { ...env, AUROTRONE_GATEWAY_STARTUP_TRACE: "0" };
+  process.env = { ...env, MAX_GATEWAY_STARTUP_TRACE: "0" };
   const [agentOwner, stateOwner, entries, transcripts, health, fingerprints] = await Promise.all([
-    import("../../src/state/aurotrone-agent-db.js"),
-    import("../../src/state/aurotrone-state-db.js"),
+    import("../../src/state/max-agent-db.js"),
+    import("../../src/state/max-state-db.js"),
     import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
     import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
     import("../../src/config/io.health-state.js"),
@@ -112,7 +112,7 @@ async function seedChild() {
     pluginValidation: "core-only",
   }).readConfigFileSnapshot();
   assert(snapshot.valid, JSON.stringify(snapshot.issues));
-  const shared = stateOwner.openAurotroneStateDatabase();
+  const shared = stateOwner.openMaxStateDatabase();
   health.patchConfigHealthEntryToStore(
     { env: process.env, homedir: () => env.HOME!, logger: console },
     configPath,
@@ -148,7 +148,7 @@ async function seedChild() {
         ? { path: path.join(root, "agents", agentId, "agent", "retained.sqlite") }
         : {}),
     };
-    const database = agentOwner.openAurotroneAgentDatabase(options);
+    const database = agentOwner.openMaxAgentDatabase(options);
     databasePaths.push(database.path);
     const count =
       Math.floor(((index + 1) * sessionCount) / 6) - Math.floor((index * sessionCount) / 6);
@@ -157,7 +157,7 @@ async function seedChild() {
       sessionKey: `agent:${agentId}:synthetic-${index}-${n}`,
     }));
     for (let offset = 0; offset < identities.length; offset += 100) {
-      agentOwner.runAurotroneAgentWriteTransaction((db) => {
+      agentOwner.runMaxAgentWriteTransaction((db) => {
         for (const identity of identities.slice(offset, offset + 100)) {
           entries.writeSessionEntry(db, identity.sessionKey, {
             sessionId: identity.sessionId,
@@ -190,7 +190,7 @@ async function seedChild() {
           message: { role: "user", content: [{ type: "text", text: nextText() }], timestamp: now },
         }),
       );
-      agentOwner.runAurotroneAgentWriteTransaction(
+      agentOwner.runMaxAgentWriteTransaction(
         (db) =>
           transcripts.appendTranscriptEventsInTransaction(db, { ...options, ...identity }, events),
         options,
@@ -203,7 +203,7 @@ async function seedChild() {
     }
     database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     leaveAgentWal.push(() =>
-      agentOwner.runAurotroneAgentWriteTransaction(
+      agentOwner.runMaxAgentWriteTransaction(
         (db) =>
           entries.writeSessionEntry(db, identities[0]!.sessionKey, {
             sessionId: identities[0]!.sessionId,
@@ -216,7 +216,7 @@ async function seedChild() {
   }
   const chunks = Math.ceil((sharedMiB * mib) / (64 * 1024));
   for (let offset = 0; offset < chunks; offset += 32) {
-    stateOwner.runAurotroneStateWriteTransaction(({ db }) => {
+    stateOwner.runMaxStateWriteTransaction(({ db }) => {
       const insert = db.prepare(
         "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, NULL)",
       );
@@ -231,9 +231,9 @@ async function seedChild() {
     await setImmediate();
   }
   shared.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  const { listAurotroneRegisteredAgentDatabases } =
-    await import("../../src/state/aurotrone-agent-db-registry.js");
-  const registrations = listAurotroneRegisteredAgentDatabases({ env: process.env });
+  const { listMaxRegisteredAgentDatabases } =
+    await import("../../src/state/max-agent-db-registry.js");
+  const registrations = listMaxRegisteredAgentDatabases({ env: process.env });
   assert.equal(registrations.length, 6, "Canonical owner must register all six databases");
   const healthState = health.readConfigHealthStateFromStore({
     env: process.env,
@@ -247,7 +247,7 @@ async function seedChild() {
   for (const leaveWal of leaveAgentWal) {
     leaveWal();
   }
-  stateOwner.runAurotroneStateWriteTransaction(({ db }) =>
+  stateOwner.runMaxStateWriteTransaction(({ db }) =>
     db
       .prepare("UPDATE config_health_entries SET updated_at_ms = ? WHERE config_path = ?")
       .run(now, configPath),

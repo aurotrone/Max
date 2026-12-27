@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveIsNixMode, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 import {
-  findStaleAurotroneUpdateLaunchdJobs,
+  findStaleMaxUpdateLaunchdJobs,
   isLaunchAgentEnabled,
   isLaunchAgentLoaded,
   launchAgentPlistExists,
@@ -78,8 +78,8 @@ export async function noteMacDisabledGatewayLaunchAgent(env: NodeJS.ProcessEnv =
     return;
   }
   const label = resolveLaunchAgentLabel(env);
-  const labelEnv = env.AUROTRONE_LAUNCHD_LABEL?.trim() ? `AUROTRONE_LAUNCHD_LABEL=${label} ` : "";
-  const start = `${labelEnv}${formatCliCommand("aurotrone gateway start", env)}`;
+  const labelEnv = env.MAX_LAUNCHD_LABEL?.trim() ? `MAX_LAUNCHD_LABEL=${label} ` : "";
+  const start = `${labelEnv}${formatCliCommand("max gateway start", env)}`;
   if (await hasOperatorDisabledGateway(env)) {
     note(`You turned the Gateway off. To start it again, run ${start}.`, "Gateway (macOS)");
     return;
@@ -89,13 +89,13 @@ export async function noteMacDisabledGatewayLaunchAgent(env: NodeJS.ProcessEnv =
       `Gateway LaunchAgent ${label} is installed but unloaded and disabled in launchd.`,
       "A terminated update helper can leave it disabled across logins. Doctor does not automatically re-enable it.",
       `After verifying the installation is safe to run, use ${start} to re-enable and start it. Keep the same state/config overrides.`,
-      `If an update was interrupted or installation safety is uncertain, run ${formatCliCommand("aurotrone update", env)} or ${formatCliCommand("aurotrone doctor", env)} and ${formatCliCommand("aurotrone triage", env)} before starting it.`,
+      `If an update was interrupted or installation safety is uncertain, run ${formatCliCommand("max update", env)} or ${formatCliCommand("max doctor", env)} and ${formatCliCommand("max triage", env)} before starting it.`,
     ].join("\n"),
     "Gateway (macOS)",
   );
 }
 
-async function collectMacStaleAurotroneUpdateLaunchdJobsWarning(): Promise<string | null> {
+async function collectMacStaleMaxUpdateLaunchdJobsWarning(): Promise<string | null> {
   if (process.platform !== "darwin") {
     return null;
   }
@@ -103,22 +103,22 @@ async function collectMacStaleAurotroneUpdateLaunchdJobsWarning(): Promise<strin
   const service = resolveGatewayService();
   const command = await service.readCommand(baseEnv).catch(() => null);
   const scanEnv = mergeGatewayServiceEnv(baseEnv, command);
-  let jobs: Awaited<ReturnType<typeof findStaleAurotroneUpdateLaunchdJobs>>;
+  let jobs: Awaited<ReturnType<typeof findStaleMaxUpdateLaunchdJobs>>;
   try {
-    jobs = await findStaleAurotroneUpdateLaunchdJobs(scanEnv);
+    jobs = await findStaleMaxUpdateLaunchdJobs(scanEnv);
   } catch (error) {
     const detail = redactSupportDiagnosticLine(formatErrorMessage(error), {
       env: scanEnv,
       stateDir: resolveStateDir(scanEnv),
     });
-    return `Could not inspect stale Aurotrone updater launchd jobs: ${detail}; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun ${formatCliCommand("aurotrone doctor", baseEnv)}.`;
+    return `Could not inspect stale Max updater launchd jobs: ${detail}; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun ${formatCliCommand("max doctor", baseEnv)}.`;
   }
   if (jobs.length === 0) {
     return null;
   }
 
   return [
-    "- Stale Aurotrone updater launchd job(s) detected.",
+    "- Stale Max updater launchd job(s) detected.",
     ...jobs.map((job) => {
       const exitStatus =
         job.lastExitStatus !== undefined ? `, last exit ${job.lastExitStatus}` : "";
@@ -127,7 +127,7 @@ async function collectMacStaleAurotroneUpdateLaunchdJobsWarning(): Promise<strin
     }),
     "- Fix after confirming no update is running:",
     "  launchctl remove <label>",
-    `  ${formatCliCommand("aurotrone gateway restart")}`,
+    `  ${formatCliCommand("max gateway restart")}`,
   ].join("\n");
 }
 
@@ -144,7 +144,7 @@ async function launchctlGetenv(name: string): Promise<string | undefined> {
 }
 
 async function collectMacLaunchctlGatewayEnvOverrideWarning(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<string | null> {
   if (process.platform !== "darwin") {
     return null;
@@ -160,8 +160,8 @@ async function collectMacLaunchctlGatewayEnvOverrideWarning(
     return null;
   }
 
-  const envToken = await launchctlGetenv("AUROTRONE_GATEWAY_TOKEN");
-  const envPassword = await launchctlGetenv("AUROTRONE_GATEWAY_PASSWORD");
+  const envToken = await launchctlGetenv("MAX_GATEWAY_TOKEN");
+  const envPassword = await launchctlGetenv("MAX_GATEWAY_PASSWORD");
   if (!envToken && !envPassword) {
     return null;
   }
@@ -170,21 +170,21 @@ async function collectMacLaunchctlGatewayEnvOverrideWarning(
     "- Host-wide launchctl gateway auth overrides detected.",
     "- Current managed Gateway installs do not need these values unless config intentionally references the env var.",
     envToken
-      ? "- `AUROTRONE_GATEWAY_TOKEN` is set; explicit environment URL or node-host targets can use a different token than gateway.auth.token."
+      ? "- `MAX_GATEWAY_TOKEN` is set; explicit environment URL or node-host targets can use a different token than gateway.auth.token."
       : undefined,
     envPassword
-      ? "- `AUROTRONE_GATEWAY_PASSWORD` is set; explicit environment URL or node-host targets can use a different password than gateway.auth.password."
+      ? "- `MAX_GATEWAY_PASSWORD` is set; explicit environment URL or node-host targets can use a different password than gateway.auth.password."
       : undefined,
     "- Clear overrides and restart the app/gateway:",
-    envToken ? "  launchctl unsetenv AUROTRONE_GATEWAY_TOKEN" : undefined,
-    envPassword ? "  launchctl unsetenv AUROTRONE_GATEWAY_PASSWORD" : undefined,
+    envToken ? "  launchctl unsetenv MAX_GATEWAY_TOKEN" : undefined,
+    envPassword ? "  launchctl unsetenv MAX_GATEWAY_PASSWORD" : undefined,
   ]
     .filter((line): line is string => Boolean(line))
     .join("\n");
 }
 
 export async function noteMacGatewayPlatformWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   prompter?: DoctorPrompter,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
@@ -212,7 +212,7 @@ export async function noteMacGatewayPlatformWarnings(
           return;
         }
         note(
-          `${inspected.filePath}: values have wrapping double quotes (${inspected.keys.join(", ")}). These may be legacy corruption or intentional data. Run interactive ${formatCliCommand("aurotrone doctor", env)} to review removal; values are never displayed.`,
+          `${inspected.filePath}: values have wrapping double quotes (${inspected.keys.join(", ")}). These may be legacy corruption or intentional data. Run interactive ${formatCliCommand("max doctor", env)} to review removal; values are never displayed.`,
           "Service environment",
         );
         if (
@@ -227,7 +227,7 @@ export async function noteMacGatewayPlatformWarnings(
         }
         const backup = await inspected.repair(assertCurrent);
         note(
-          `Repaired ${inspected.keys.join(", ")}. Backup: ${backup}. Restart with ${formatCliCommand(`aurotrone ${kind} restart`, env)} to apply. If your shell inherited the quoted values, correct it before reinstalling.`,
+          `Repaired ${inspected.keys.join(", ")}. Backup: ${backup}. Restart with ${formatCliCommand(`max ${kind} restart`, env)} to apply. If your shell inherited the quoted values, correct it before reinstalling.`,
           "Service environment",
         );
       });
@@ -241,7 +241,7 @@ export async function noteMacGatewayPlatformWarnings(
 }
 
 export async function collectGatewayPlatformWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly string[]> {
   if (process.platform === "linux") {
     if (cfg.gateway?.mode === "remote" || resolveIsNixMode()) {
@@ -262,13 +262,13 @@ export async function collectGatewayPlatformWarnings(
           ? `${issue.message} (${issue.detail})`
           : [
               issue.detail ? `${issue.message} (${issue.detail})` : issue.message,
-              `Run ${formatCliCommand("aurotrone gateway install --force")} only after verification; inspect drop-ins separately.`,
+              `Run ${formatCliCommand("max gateway install --force")} only after verification; inspect drop-ins separately.`,
             ].join("\n"),
       );
   }
   return [
     collectMacLaunchAgentOverrideWarning(),
-    await collectMacStaleAurotroneUpdateLaunchdJobsWarning(),
+    await collectMacStaleMaxUpdateLaunchdJobsWarning(),
     await collectMacLaunchctlGatewayEnvOverrideWarning(cfg),
   ].filter((warning): warning is string => Boolean(warning));
 }
@@ -312,8 +312,8 @@ export function noteStartupOptimizationHints(env: NodeJS.ProcessEnv = process.en
 
   const suggestions = [
     "- Optional cache for CLI commands only (not Gateway services):",
-    "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
-    "  mkdir -p /var/tmp/aurotrone-compile-cache",
+    "  export NODE_COMPILE_CACHE=/var/tmp/max-compile-cache",
+    "  mkdir -p /var/tmp/max-compile-cache",
     disableCompileCache ? "  unset NODE_DISABLE_COMPILE_CACHE" : undefined,
   ].filter((line): line is string => Boolean(line));
 

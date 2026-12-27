@@ -1,4 +1,4 @@
-import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isBlockedHostnameOrIp } from "max/plugin-sdk/ssrf-runtime";
 
 export function normalizeNostrProfileUrlForRuntime(urlStr: string): string {
   return urlStr.replace(

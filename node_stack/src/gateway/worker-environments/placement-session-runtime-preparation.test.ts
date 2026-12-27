@@ -6,11 +6,11 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareWorkerPlacementSessionRuntime } from "./placement-session-runtime-preparation.js";
 
 it("prepares parent model facts without host SQL and recomputes current config", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const parent = { agentId: "main", sessionKey: "agent:main:placement-runtime-parent" };
     const child = { agentId: "main", sessionKey: "agent:main:placement-runtime-child" };
     const cfg = { agents: { defaults: { model: { primary: "anthropic/claude-test" } } } };
@@ -24,19 +24,19 @@ it("prepares parent model facts without host SQL and recomputes current config",
     const sql = observeHostDataSql();
     try {
       const absent = await prepareWorkerPlacementSessionRuntime({ ...child, cfg, entry });
-      expect(absent(cfg, entry)).toBe("aurotrone");
+      expect(absent(cfg, entry)).toBe("max");
       await upsertSessionEntryCore(parent, {
         sessionId: "placement-runtime-parent",
         updatedAt: 1,
         providerOverride: "openai",
         modelOverride: "gpt-5.6-sol",
       });
-      expect(absent(cfg, entry)).toBe("aurotrone");
+      expect(absent(cfg, entry)).toBe("max");
 
       const prepared = await prepareWorkerPlacementSessionRuntime({ ...child, cfg, entry });
       expect(prepared(cfg, entry)).toBe("codex");
       expect(prepared({ ...cfg, cloudWorkers: { requiredProfile: "test-profile" } }, entry)).toBe(
-        "aurotrone",
+        "max",
       );
       await patchSessionEntryCore(child, () => ({ label: "A display-only edit" }), {
         workerGuard: {},
@@ -51,7 +51,7 @@ it("prepares parent model facts without host SQL and recomputes current config",
       );
       expect(prepared(cfg, currentChild!)).toBe("codex");
       const refreshed = await prepareWorkerPlacementSessionRuntime({ ...child, cfg, entry });
-      expect(refreshed(cfg, currentChild!)).toBe("aurotrone");
+      expect(refreshed(cfg, currentChild!)).toBe("max");
       expect(sql.queries).toEqual([]);
     } finally {
       sql.restore();

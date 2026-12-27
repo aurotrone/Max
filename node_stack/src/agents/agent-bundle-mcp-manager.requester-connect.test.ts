@@ -249,7 +249,7 @@ describe("requester MCP connect runtime", () => {
     );
     await expect(disconnected.tools[0]!.execute("failed-registration", {})).rejects.toThrow(
       new Error(
-        "The service declined Aurotrone's registration (HTTP 400, invalid_redirect_uri). There is no sign-in link to open yet. Ask the provider to approve the callback address Aurotrone uses for this connection.",
+        "The service declined Max's registration (HTTP 400, invalid_redirect_uri). There is no sign-in link to open yet. Ask the provider to approve the callback address Max uses for this connection.",
       ),
     );
     startAuthorization

@@ -57,7 +57,7 @@ export function registerSharedClientUsageTests() {
         profiles: { [profileId]: credential, "openai:another": { ...credential } },
       };
       vi.mocked(resolveCodexAppServerAuthProfileStore).mockResolvedValue(store);
-      const agentDir = "/tmp/aurotrone-agent";
+      const agentDir = "/tmp/max-agent";
       const startOptions = createStartOptions();
       const binding = await prepareCodexAppServerAuthBinding({
         authProfileId: profileId,

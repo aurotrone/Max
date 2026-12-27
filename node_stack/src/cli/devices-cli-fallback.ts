@@ -1,8 +1,8 @@
-import { coerceErrorMessage as normalizeErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage as normalizeErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   readConnectPairingRequiredMessage,
   type ConnectPairingRequiredDetails,
@@ -83,7 +83,7 @@ export function buildFallbackStateMismatchError(
         `Approve the current request instead: ${formatPairingApproveCommand("devices", currentRequestId)}`,
       ]
     : [
-        "The running gateway may be using a different AUROTRONE_PROFILE or AUROTRONE_STATE_DIR than this CLI.",
+        "The running gateway may be using a different MAX_PROFILE or MAX_STATE_DIR than this CLI.",
         "Rerun with the gateway's profile/state-dir; if the gateway uses shared auth, pass --token/--password to approve through it.",
       ];
   return new Error([heading, ...guidance].join("\n"));

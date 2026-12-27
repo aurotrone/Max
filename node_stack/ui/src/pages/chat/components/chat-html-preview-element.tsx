@@ -2,7 +2,7 @@ import type {
   CanvasDocumentViewResult,
   SessionsFilesAssetsResult,
   SessionsFilesPreviewResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import { defaultTreeAdapter, html, parse, type DefaultTreeAdapterTypes } from "parse5";
 import { Errored, Show, createMemo, createSignal, onCleanup, onSettled } from "solid-js";
 import type { ApplicationContext } from "../../../app/context.ts";
@@ -117,7 +117,7 @@ type PreviewView = {
 };
 
 export const ChatHtmlPreview = defineSolidBridge<HtmlPreviewProps>(
-  "aurotrone-chat-html-preview",
+  "max-chat-html-preview",
   (props, host) => {
     const context = useApplication();
     const gateway = context && projectGateway(context.gateway);
@@ -458,14 +458,14 @@ export const ChatHtmlPreview = defineSolidBridge<HtmlPreviewProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-html-preview": ChatHtmlPreviewElement;
+    "max-chat-html-preview": ChatHtmlPreviewElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-html-preview": HTMLAttributes<ChatHtmlPreviewElement> & {
+      "max-chat-html-preview": HTMLAttributes<ChatHtmlPreviewElement> & {
         [Key in keyof HtmlPreviewProps as `prop:${Key}`]?: HtmlPreviewProps[Key];
       };
     }

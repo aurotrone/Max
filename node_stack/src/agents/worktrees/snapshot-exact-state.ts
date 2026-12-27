@@ -43,7 +43,7 @@ const metadataSchema = z
     sourceIdentity: z
       .object({ device: z.string().regex(/^\d+$/u), inode: z.string().regex(/^\d+$/u) })
       .strict(),
-    retirementName: z.string().regex(/^\.aurotrone-retiring-[a-f0-9-]{36}$/u),
+    retirementName: z.string().regex(/^\.max-retiring-[a-f0-9-]{36}$/u),
     head: oid,
     branch: z.string(),
     branchHead: oid,
@@ -61,12 +61,12 @@ const metadataSchema = z
   .strict();
 export type ExactStateSnapshot = z.infer<typeof metadataSchema>;
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-export const exactSnapshotPrefix = "refs/aurotrone/snapshots/exact-v1/";
+export const exactSnapshotPrefix = "refs/max/snapshots/exact-v1/";
 const identity = {
-  GIT_AUTHOR_NAME: "Aurotrone",
-  GIT_AUTHOR_EMAIL: "aurotrone@localhost",
-  GIT_COMMITTER_NAME: "Aurotrone",
-  GIT_COMMITTER_EMAIL: "aurotrone@localhost",
+  GIT_AUTHOR_NAME: "Max",
+  GIT_AUTHOR_EMAIL: "max@localhost",
+  GIT_COMMITTER_NAME: "Max",
+  GIT_COMMITTER_EMAIL: "max@localhost",
 };
 const assertSnapshotCurrent = () =>
   requestGitWorkerEffect<"worktree.assert-current">({ type: "worktree.assert-current", input: {} });
@@ -402,7 +402,7 @@ export async function writeExactStateCommit(
       "-p",
       captured.metadata.branchHead,
       "-m",
-      "Aurotrone worktree exact state v1",
+      "Max worktree exact state v1",
     ],
     { env: identity },
   );
@@ -415,7 +415,7 @@ export async function readExactStateSnapshot(
   options: Parameters<typeof requireGit>[2],
 ) {
   if (!snapshotRef.startsWith(exactSnapshotPrefix)) {
-    if (snapshotRef.startsWith("refs/aurotrone/snapshots/exact-")) {
+    if (snapshotRef.startsWith("refs/max/snapshots/exact-")) {
       throw new Error(
         "Unsupported exact-state snapshot version; preserve the snapshot and use a compatible runtime",
       );

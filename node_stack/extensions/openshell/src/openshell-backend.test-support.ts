@@ -22,8 +22,8 @@ export let createOpenShellSandboxBackendManager: typeof import("./backend.js").c
 export let createOpenShellSandboxBackendFactory: typeof import("./backend.js").createOpenShellSandboxBackendFactory;
 
 export async function installOpenShellBackendMocks() {
-  vi.doMock("aurotrone/plugin-sdk/sandbox", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/sandbox")>()),
+  vi.doMock("max/plugin-sdk/sandbox", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("max/plugin-sdk/sandbox")>()),
     disposeSshSandboxSession: sandboxMocks.disposeSshSandboxSession,
     prepareSshSandboxExec: sandboxMocks.prepareSshSandboxExec,
     runSshSandboxCommand: sandboxMocks.runSshSandboxCommand,
@@ -37,7 +37,7 @@ export async function installOpenShellBackendMocks() {
 }
 
 export function uninstallOpenShellBackendMocks() {
-  vi.doUnmock("aurotrone/plugin-sdk/sandbox");
+  vi.doUnmock("max/plugin-sdk/sandbox");
   vi.doUnmock("./cli.js");
   vi.resetModules();
 }

@@ -16,9 +16,9 @@ const enBoard = {
         "GitHub Actions query {name}: {selectors}; fields={fields} (uses the agent's credentials; shares selected private and future results with session readers)",
       granted: "Granted",
       allow: "Allow",
-      allowFailed: "Aurotrone couldn’t confirm this widget approval.",
+      allowFailed: "Max couldn’t confirm this widget approval.",
       reject: "Reject",
-      rejectFailed: "Aurotrone couldn’t confirm this widget rejection.",
+      rejectFailed: "Max couldn’t confirm this widget rejection.",
       rejected: "Access rejected",
       rejectedDetail: "This widget stays inactive until it is removed or replaced.",
       appLoading: "Loading app…",
@@ -34,9 +34,9 @@ const enBoard = {
       linkFailed: "Couldn’t open this link. Try clicking it again.",
       resourceUnavailable: "Couldn’t load this widget.",
       frameAuthorizationFailed:
-        "The widget still couldn’t load after Aurotrone tried to renew access.",
+        "The widget still couldn’t load after Max tried to renew access.",
       sandboxOriginRequired:
-        "The widget still couldn’t load after Aurotrone tried to renew access. If a proxy or tunnel doesn’t forward sandbox requests, a Gateway admin can route a separate public address to the sandbox port and set mcp.apps.sandboxOrigin to that address.",
+        "The widget still couldn’t load after Max tried to renew access. If a proxy or tunnel doesn’t forward sandbox requests, a Gateway admin can route a separate public address to the sandbox port and set mcp.apps.sandboxOrigin to that address.",
       moreInfo: "More info",
       sandboxUnreachableHint:
         "The widget sandbox didn’t respond. If a proxy or tunnel doesn’t forward sandbox requests, a Gateway admin can route a separate public address to the sandbox port and set mcp.apps.sandboxOrigin to that address.",

@@ -1,8 +1,8 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { useBundledProviderPolicyArtifactsForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { useBundledProviderPolicyArtifactsForTest } from "max/plugin-sdk/plugin-test-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import { vi } from "vitest";
-import type { AurotroneConfig, TelegramAccountConfig } from "../runtime-api.js";
+import type { MaxConfig, TelegramAccountConfig } from "../runtime-api.js";
 import type { registerTelegramNativeCommands } from "./bot-native-commands.js";
 import { setTelegramRuntime } from "./runtime.js";
 
@@ -31,7 +31,7 @@ export function createNativeCommandTestParams(
         },
         command: vi.fn(),
       } as unknown as NativeCommandTestParams["bot"]),
-    cfg: params.cfg ?? ({} as AurotroneConfig),
+    cfg: params.cfg ?? ({} as MaxConfig),
     runtime:
       params.runtime ??
       ({
@@ -102,7 +102,7 @@ export function createTelegramGroupCommandContext(params?: {
       chat: {
         id: params?.chatId ?? -1001234567890,
         type: "supergroup" as const,
-        title: params?.title ?? "Aurotrone",
+        title: params?.title ?? "Max",
       },
       from: { id: params?.userId ?? 200, username: params?.username ?? "bob" },
     },

@@ -8,7 +8,7 @@ import {
   resetAgentEventsForTest,
 } from "../infra/agent-events.js";
 import { registerAgentRunContext } from "../infra/agent-run-registry.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { emitAgentEvents } from "./server-chat.agent-events.test-helpers.js";
 import {
   createAgentEventHandler,
@@ -90,7 +90,7 @@ describe("agent event goal lifecycle", () => {
       status: "timeout",
     },
   ])("persists $name without waiting for retry grace", ({ terminal, status }) =>
-    withAurotroneTestState({ label: "terminal-projection" }, async (state) => {
+    withMaxTestState({ label: "terminal-projection" }, async (state) => {
       const sessionKey = "agent:main:session-terminal-error";
       const storePath = state.statePath("agents", "main", "sessions", "sessions.json");
       const target = { storePath, sessionKey };

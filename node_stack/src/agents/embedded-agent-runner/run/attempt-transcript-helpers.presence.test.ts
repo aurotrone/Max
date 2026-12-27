@@ -6,19 +6,19 @@ import { hasSessionTranscriptMessageInDatabase } from "../../../config/sessions/
 import { replaceTranscriptEventsSync } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import type { SessionTranscriptRuntimeTarget } from "../../../config/sessions/session-accessor.types.js";
 import { createTranscriptEventInserter } from "../../../config/sessions/transcript-payload.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { resolveExistingAttemptTranscriptState } from "./attempt-transcript-helpers.js";
 
 function withPresence(
   run: (
     target: SessionTranscriptRuntimeTarget,
-    database: ReturnType<typeof openAurotroneAgentDatabase>,
+    database: ReturnType<typeof openMaxAgentDatabase>,
     expectPresence: (expected: boolean) => Promise<void>,
   ) => Promise<void>,
 ) {
-  return withAurotroneTestState({ label: "bootstrap-presence" }, async (state) => {
+  return withMaxTestState({ label: "bootstrap-presence" }, async (state) => {
     const sessionTarget = {
       agentId: "main",
       sessionId: "bootstrap-presence",
@@ -26,7 +26,7 @@ function withPresence(
       storePath: path.join(state.sessionsDir(), "sessions.json"),
     };
     replaceSessionEntrySync(sessionTarget, { sessionId: sessionTarget.sessionId, updatedAt: 1 });
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     const input = { ...sessionTarget, sessionTarget, sessionFile: sessionTarget.sessionKey };
     await run(sessionTarget, database, (expected) =>
       expect(resolveExistingAttemptTranscriptState(input)).resolves.toEqual({

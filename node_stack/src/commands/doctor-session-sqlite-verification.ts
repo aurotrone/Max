@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveLegacyTranscriptPaths } from "../config/sessions/legacy-store-inspection.js";
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { attachSessionEntrySnapshots } from "../config/sessions/session-entry-snapshot-values.js";
@@ -36,8 +36,8 @@ import type { SqliteFileGeneration } from "../infra/sqlite-file-generation.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { normalizeLegacySessionEntryDelivery } from "../infra/state-migrations.legacy-session-store.js";
 import { migrateLegacySessionCreator } from "../state/creator-namespace-migration.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { inspectAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { inspectMaxAgentDatabaseOwner } from "../state/max-agent-db.js";
 import type { LegacySessionRecord } from "./doctor-session-sqlite-discovery.js";
 import {
   isRecoveryDestinationReplaced,
@@ -97,7 +97,7 @@ export function createRecoveryDestinationVerifier(
       const expected = destinations.get(target.sqlitePath);
       let agentId = expected?.agentId;
       if (!expected) {
-        const owner = inspectAurotroneAgentDatabaseOwner(target.sqlitePath);
+        const owner = inspectMaxAgentDatabaseOwner(target.sqlitePath);
         agentId = owner.status === "owned" ? owner.agentId : undefined;
       }
       if (!target.databaseIdentity && agentId !== target.agentId) {
@@ -167,7 +167,7 @@ export function createRecoveryDestinationVerifier(
             generation.database.sha256 !== (identity.sha256 ?? original?.sha256))
         ) {
           throw new Error(
-            `Recovery destination device changed from ${identity.dev} to ${files[0]!.dev}; destination contents could not be verified against recorded recovery evidence. Originals retained. Run aurotrone doctor --fix to check current state; retain the originals for manual verification.`,
+            `Recovery destination device changed from ${identity.dev} to ${files[0]!.dev}; destination contents could not be verified against recorded recovery evidence. Originals retained. Run max doctor --fix to check current state; retain the originals for manual verification.`,
           );
         }
         assertCurrent();
@@ -230,7 +230,7 @@ export function verifyHistoricalMigrationArtifact(params: {
           .map((item) => item.sourcePath)
       : [],
   );
-  const verified = withAurotroneAgentDatabaseReadOnly(
+  const verified = withMaxAgentDatabaseReadOnly(
     (database) => {
       const db = getSessionKysely(database.db);
       for (const [key, raw] of entries) {
@@ -405,7 +405,7 @@ function validateLegacySessionRecord(
       "sqlite_transcript_count_mismatch",
       beforeArchive
         ? `Stored transcript has ${sqliteEvents} events; verified import expects ${expectedEvents}.`
-        : `Stored transcript has ${sqliteEvents} events; source has ${result.events}, but its events are not all present with matching content. Run aurotrone doctor --session-sqlite recover to import a missing suffix or identify conflicting events.`,
+        : `Stored transcript has ${sqliteEvents} events; source has ${result.events}, but its events are not all present with matching content. Run max doctor --session-sqlite recover to import a missing suffix or identify conflicting events.`,
     );
     return;
   }

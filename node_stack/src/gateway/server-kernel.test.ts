@@ -84,7 +84,7 @@ function createRegisteredChannel(plugin: ChannelPlugin) {
 describe("createGatewayKernel", () => {
   it("defers disabled terminal sessions until the launch policy commits enablement", async () => {
     const fixture = await createKernelFixture("gateway-kernel-terminal-policy", {
-      env: { AUROTRONE_DISABLE_GATEWAY_LOCAL_TERMINALS: "1" },
+      env: { MAX_DISABLE_GATEWAY_LOCAL_TERMINALS: "1" },
     });
     const disabled = { gateway: { terminal: { enabled: false } } };
     let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
@@ -121,8 +121,8 @@ describe("createGatewayKernel", () => {
       const closing = phase === "closing" || phase === "draining";
       const fixture = await createKernelFixture("gateway-kernel-breaker-recovery-close", {
         env: {
-          AUROTRONE_SKIP_CHANNELS: undefined,
-          AUROTRONE_SKIP_PROVIDERS: undefined,
+          MAX_SKIP_CHANNELS: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
         },
       });
       const { state } = fixture;
@@ -419,7 +419,7 @@ describe("createGatewayKernel", () => {
 
   it("keeps startup readiness and sidecar shutdown at their lifecycle boundaries", async () => {
     const fixture = await createKernelFixture("gateway-kernel-deferred-readiness", {
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
+      env: { MAX_TEST_MINIMAL_GATEWAY: "0" },
     });
     const { state, open: openKernel } = fixture;
     let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;

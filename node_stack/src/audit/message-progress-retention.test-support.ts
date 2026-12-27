@@ -1,15 +1,15 @@
 import { channel } from "node:diagnostics_channel";
 import { expect } from "vitest";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   pruneExpiredOutboundMessageProgressInDatabase,
   recordOutboundMessageProgressInDatabase,
 } from "./message-delivery-progress-store.js";
 
-export function assertMessageProgressOverflowRetention(database: AurotroneStateDatabase): void {
+export function assertMessageProgressOverflowRetention(database: MaxStateDatabase): void {
   const options = { database };
   const now = Date.now();
   const append = (sourceId: string) =>
@@ -34,7 +34,7 @@ export function assertMessageProgressOverflowRetention(database: AurotroneStateD
     );
   append("bootstrap");
   const { db } = database;
-  runAurotroneStateWriteTransaction(() => {
+  runMaxStateWriteTransaction(() => {
     db.prepare(
       `WITH digits(d) AS (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)),
             numbers(n) AS (
@@ -63,7 +63,7 @@ export function assertMessageProgressOverflowRetention(database: AurotroneStateD
     return [Number(row?.count), Number(row?.oldest), Number(row?.newest)];
   };
   const statements: string[] = [];
-  const observation = channel("aurotrone.database.statement");
+  const observation = channel("max.database.statement");
   const observe = (event: unknown) => {
     if (
       event &&

@@ -5,7 +5,7 @@ import { readRemoteMediaBuffer } from "./fetch.js";
 
 it("readRemoteMediaBuffer preserves extensionless bytes with a prototype-named Content-Type", async () => {
   const contentType = "__proto__";
-  const bytes = Buffer.from("Aurotrone MIME attachment probe\n");
+  const bytes = Buffer.from("Max MIME attachment probe\n");
   const server = createServer((_request, response) => {
     response.writeHead(200, { "Content-Type": contentType }).end(bytes);
   });

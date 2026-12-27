@@ -16,8 +16,8 @@ import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { oversizedTranscriptStandIn } from "../../sessions/transcript-display-row.js";
 import type { TranscriptReadWindow } from "../../sessions/transcript-read-window.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type {
   SessionTranscriptContextVersion,
   TranscriptEvent,
@@ -48,7 +48,7 @@ import {
 } from "./transcript-payload.js";
 
 type ActiveTranscriptDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   | "session_transcript_active_events"
   | "session_transcript_active_event_facts"
   | "session_transcript_cold_archives"
@@ -59,7 +59,7 @@ type ActiveTranscriptDatabase = Pick<
   | "transcript_events"
 >;
 
-type TranscriptReadDatabase = Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">;
+type TranscriptReadDatabase = Pick<MaxAgentDatabase, "agentId" | "db" | "path">;
 type ReadonlyFacts<T> = { readonly [K in keyof T]: ReadonlyFacts<T[K]> };
 
 export type CurrentTranscriptProjection = {

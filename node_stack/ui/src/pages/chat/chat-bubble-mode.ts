@@ -1,4 +1,4 @@
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { UiSettings } from "../../app/settings-contract.ts";
 import {
   areStoredUiSessionKeysEquivalent,

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { withFastReplyConfig } from "../src/auto-reply/reply/get-reply-fast-path.test-support.js";
 import { clearRuntimeConfigSnapshot, getRuntimeConfigSnapshot } from "../src/config/config.js";
 import { clearSessionStoreCacheForTest } from "../src/config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import {
   disconnectGatewayClient,
   startGatewayWithClient,
@@ -16,17 +16,17 @@ import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
 
 const envKeys = [
   "HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ] as const;
 
 type LaneSnapshot = {
@@ -112,10 +112,10 @@ describe("PR #126853 real Gateway lane proof", () => {
       const providerOrder: string[] = [];
 
       try {
-        const tempHome = tempDirs.make("aurotrone-pr126853-proof-");
-        const stateDir = path.join(tempHome, ".aurotrone");
+        const tempHome = tempDirs.make("max-pr126853-proof-");
+        const stateDir = path.join(tempHome, ".max");
         const workspaceDir = path.join(tempHome, "workspace");
-        const configPath = path.join(stateDir, "aurotrone.json");
+        const configPath = path.join(stateDir, "max.json");
         const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
         await Promise.all([
           fs.mkdir(workspaceDir, { recursive: true }),
@@ -125,17 +125,17 @@ describe("PR #126853 real Gateway lane proof", () => {
         const token = "pr126853-proof-token";
         for (const [key, value] of Object.entries({
           HOME: tempHome,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_GATEWAY_TOKEN: token,
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_SKIP_CRON: "0",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-          AUROTRONE_SKIP_PROVIDERS: "1",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_GATEWAY_TOKEN: token,
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_SKIP_CRON: "0",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_PROVIDERS: "1",
+          MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         })) {
           setTestEnvValue(key, value);
         }
@@ -206,7 +206,7 @@ describe("PR #126853 real Gateway lane proof", () => {
           },
           gateway: { auth: { mode: "token", token } },
           plugins: { slots: { memory: "none" } },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         gateway = await within(
           startGatewayWithClient({
             cfg,

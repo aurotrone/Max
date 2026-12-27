@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ExecutionIdentityAdmissionToken } from "../../audit/execution-identity-admission.js";
 import { getGroupThreadDispatchContext } from "../../auto-reply/group-thread-context.js";
 import {
@@ -6,7 +6,7 @@ import {
   type ReplyPayload,
 } from "../../auto-reply/reply-payload.js";
 import type { FinalizedMsgContext } from "../../auto-reply/templating.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isProvenDeliveryNotSentError } from "../../infra/delivery-recovery.shared.js";
 import { normalizeDeliverableOutboundChannel } from "../../infra/outbound/channel-resolution.js";
 import { isOutboundDeliveryError } from "../../infra/outbound/deliver-types.js";
@@ -37,7 +37,7 @@ import type {
 export type DurableInboundReplyDeliveryOptions = ChannelTurnDurableDeliveryOptions;
 
 export type DurableInboundReplyDeliveryParams = DurableInboundReplyDeliveryOptions & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
   agentId: string;
@@ -146,7 +146,7 @@ async function deliverInboundReplyWithMessageSendContext(
   }
 
   try {
-    const deliver = (cfg: AurotroneConfig, assertCurrent?: () => void) =>
+    const deliver = (cfg: MaxConfig, assertCurrent?: () => void) =>
       deliverAdmittedInboundReply({ ...input, cfg }, sendBatch, assertCurrent);
     const registry = getPluginRuntimeGatewayRequestScope()?.pluginRegistry;
     if (!registry) {

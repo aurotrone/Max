@@ -20,7 +20,7 @@ export function buildSandboxWidgetScrollBridgeHtml(): string {
   const prepend=Element.prototype.prepend;
   let nonce="";
   registerPrivateHostMessage(data=>{
-    if(data?.type!=="aurotrone:widget-board-host"||typeof data.nonce!=="string"||!data.nonce)return;
+    if(data?.type!=="max:widget-board-host"||typeof data.nonce!=="string"||!data.nonce)return;
     const firstHost=!nonce;
     nonce=data.nonce;
     if(firstHost){
@@ -67,7 +67,7 @@ export function buildSandboxWidgetScrollBridgeHtml(): string {
     const deltaY=remainder(apply(targetGetter,event,[]),delta);
     if(!deltaY)return;
     if(deltaY===delta)apply(prevent,event,[]);
-    post({type:"aurotrone:widget-scroll",deltaY,nonce},"*");
+    post({type:"max:widget-scroll",deltaY,nonce},"*");
   },{passive:false});
 })();</script>`;
 }

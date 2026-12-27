@@ -7,7 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../../test/helpers/image-fixtures.js";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { collectErrorGraphCandidates } from "../../infra/errors.js";
 import * as inspection from "../../plugins/registry-inspection-resources.js";
 import { retireInspectionInstances } from "../../plugins/registry-inspection.test-support.js";
@@ -18,7 +18,7 @@ import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { resolveWidgetPresenters } from "../../plugins/widget-presenters.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { prepareWorkspaceBuildGroup } from "../prepared-model-runtime.facts.js";
 import { closePreparedModelRuntimeSnapshots } from "../prepared-model-runtime.lifecycle.js";
@@ -41,7 +41,7 @@ afterEach(() => {
 it.each(["managed", "failure", "primary-failure", "rollback", "raw"] as const)(
   "keeps copied donor resources through media and disposal (%s)",
   (mode) =>
-    withAurotroneTestState({ prefix: "aurotrone-media-donor-", layout: "split" }, async (state) => {
+    withMaxTestState({ prefix: "max-media-donor-", layout: "split" }, async (state) => {
       const id = "media-donor-fixture";
       const pluginRoot = state.path("plugin");
       fs.mkdirSync(state.agentDir(), { recursive: true });
@@ -83,9 +83,9 @@ it.each(["managed", "failure", "primary-failure", "rollback", "raw"] as const)(
       writeJsonFile(path.join(pluginRoot, "package.json"), {
         name: id,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.cjs"] },
+        max: { extensions: ["./index.cjs"] },
       });
-      writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
+      writeJsonFile(path.join(pluginRoot, "max.plugin.json"), {
         id,
         contracts: { imageGenerationProviders: [id] },
         configSchema: { type: "object" },
@@ -116,7 +116,7 @@ module.exports = { id: '${id}', register(api) {
 }};
 `,
       );
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: {
             workspace: state.workspaceDir,

@@ -4,16 +4,16 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 
-const roots = createSuiteTempRootTracker({ prefix: "aurotrone-config-factory-" });
+const roots = createSuiteTempRootTracker({ prefix: "max-config-factory-" });
 beforeAll(() => roots.setup());
 beforeEach(() => vi.resetModules());
 afterEach(async () => {
   vi.doUnmock("./io.write.js");
-  const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
-  closeAurotroneStateDatabaseForTest();
+  const { closeMaxStateDatabaseForTest } = await import("../state/max-state-db.js");
+  closeMaxStateDatabaseForTest();
 });
 afterAll(() => roots.cleanup());
 
@@ -22,15 +22,15 @@ const catalog = (enabled = false) => ({ config: { sessionCatalog: { enabled } } 
 
 async function fixture(absent = false) {
   const home = await roots.make();
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   const raw = JSON.stringify(gateway());
   if (!absent) {
     await fs.writeFile(configPath, raw);
   }
   const env: NodeJS.ProcessEnv = {
     HOME: home,
-    ...(absent ? { AUROTRONE_STATE_DIR: home } : { NODE_ENV: "test" }),
-    AUROTRONE_CONFIG_PATH: configPath,
+    ...(absent ? { MAX_STATE_DIR: home } : { NODE_ENV: "test" }),
+    MAX_CONFIG_PATH: configPath,
   };
   const { createConfigIO } = await import("./io.factory.js");
   const logger = { warn: vi.fn(), error: vi.fn() };
@@ -38,10 +38,10 @@ async function fixture(absent = false) {
   const readRaw = () => fs.readFile(configPath, "utf8");
   const saved = async () => JSON.parse(await readRaw());
   const health = async () => {
-    const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
+    const { openMaxStateDatabase } = await import("../state/max-state-db.js");
     const { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } =
       await import("../infra/kysely-sync.js");
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     return executeSqliteQueryTakeFirstSync(
       db,
       getNodeSqliteKysely<Pick<DB, "config_health_entries">>(db)
@@ -161,7 +161,7 @@ it.each(["path", "snapshot"] as const)("rechecks %s after writer import", async 
   try {
     await entered.promise;
     if (change === "path") {
-      env.AUROTRONE_CONFIG_PATH = secondPath;
+      env.MAX_CONFIG_PATH = secondPath;
     } else {
       expectedRaw = JSON.stringify(gateway(19003));
       await fs.writeFile(configPath, expectedRaw);

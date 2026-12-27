@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ManagedWorktreeService } from "../../agents/worktrees/service.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -10,8 +10,8 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { initializeRepository } from "../server.sessions.create.projects.test-support.js";
 import { sessionDispatchHandlers } from "./sessions-dispatch.js";
 import {
@@ -37,7 +37,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await dismissPendingTaskSuggestions();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
 async function sourceSuggestion(cwd: string, prompt: string, operator = false) {
@@ -72,7 +72,7 @@ async function sourceSuggestion(cwd: string, prompt: string, operator = false) {
 }
 
 it("isolates a cloud suggestion without requesting host setup", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ root }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ root }) => {
     const cwd = await initializeRepository(root, "cloud-project");
     const { taskId, context } = await sourceSuggestion(cwd, "Review the service", true);
     const operator = operatorClient();
@@ -98,7 +98,7 @@ it("isolates a cloud suggestion without requesting host setup", () =>
   }));
 
 it("keeps an unborn-repository suggestion retryable and starts it once from the corrected repository", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ root, workspaceDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ root, workspaceDir }) => {
     const cwd = await fs.realpath(workspaceDir);
     await promisify(execFile)("git", ["init", "-b", "main", cwd]);
     const repository = await initializeRepository(root, "project");
@@ -138,7 +138,7 @@ it("keeps an unborn-repository suggestion retryable and starts it once from the 
   }));
 
 it.each(["plain folder", "unavailable Git metadata"])("starts a local task: %s", (scenario) =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
     const cwd = await fs.realpath(workspaceDir);
     const gitMarker = path.join(cwd, ".git");
     const brokenGit = "gitdir: /missing/follow-up-repository\n";

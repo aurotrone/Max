@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, onTestFinished, vi } from "vitest";
 import type { ChatAttachment } from "../../lib/chat/chat-types.ts";
 import { mountSolid } from "../../test-helpers/mount-solid.ts";
@@ -38,7 +38,7 @@ export async function renderSettledPastedTextAttachment(
   try {
     const container = renderChatView(overrides);
     await waitForSolid(() =>
-      expectDefined(container.querySelector("aurotrone-chat-pasted-text"), "pasted text attachment"),
+      expectDefined(container.querySelector("max-chat-pasted-text"), "pasted text attachment"),
     );
     flush();
     expect(read).toHaveBeenCalledOnce();

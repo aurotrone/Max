@@ -47,7 +47,7 @@ describe("scheduled task runtime derivation", () => {
   async function readRuntime() {
     return readScheduledTaskRuntime({
       USERPROFILE: "C:\\Users\\test",
-      AUROTRONE_PROFILE: "default",
+      MAX_PROFILE: "default",
     });
   }
 
@@ -70,12 +70,12 @@ describe("scheduled task runtime derivation", () => {
           enabled: false,
           lastRunResult: result,
           lastRunTime: false,
-          taskPath: "Aurotrone Gateway",
+          taskPath: "Max Gateway",
           actions: [
             {
               type: 0,
               path: "C:\\node.exe",
-              arguments: "C:\\aurotrone\\entry.js gateway --port 18789",
+              arguments: "C:\\max\\entry.js gateway --port 18789",
               workingDirectory: "",
             },
           ],
@@ -88,8 +88,8 @@ describe("scheduled task runtime derivation", () => {
         state: name,
         lastRunResult: typeof result === "number" ? String(result) : undefined,
       });
-      expect(probeScheduledTaskExists("Aurotrone Gateway")).toBe(true);
-      expect(isScheduledTaskDefinitelyNotRunning("Aurotrone Gateway")).toBe(status === "stopped");
+      expect(probeScheduledTaskExists("Max Gateway")).toBe(true);
+      expect(isScheduledTaskDefinitelyNotRunning("Max Gateway")).toBe(status === "stopped");
     },
   );
 
@@ -109,7 +109,7 @@ describe("scheduled task runtime derivation", () => {
       const runtime = await readRuntime();
       if (missing) {
         expect(runtime).toEqual({ status: "stopped", missingUnit: true });
-        expect(isScheduledTaskDefinitelyNotRunning("Aurotrone Gateway")).toBe(false);
+        expect(isScheduledTaskDefinitelyNotRunning("Max Gateway")).toBe(false);
       } else {
         expect(runtime).toMatchObject({
           status: "unknown",
@@ -117,14 +117,14 @@ describe("scheduled task runtime derivation", () => {
           inspectionFailure: { code: "service-runtime-inspection-failed" },
         });
       }
-      expect(probeScheduledTaskExists("Aurotrone Gateway")).toBe(missing ? false : null);
+      expect(probeScheduledTaskExists("Max Gateway")).toBe(missing ? false : null);
     },
   );
 
   it.each(["sqlite-maintenance", "agent-embedded"] as const)(
     "distinguishes the inspecting maintenance scope from a live %s owner of a Ready task",
     async (role) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("schtasks-maintenance-") };
+      const env = { MAX_STATE_DIR: tempDirs.make("schtasks-maintenance-") };
       const lock = await acquireGatewayLock({ env, role, allowInTests: true });
       if (!lock) {
         throw new Error("Expected state custody");
@@ -180,7 +180,7 @@ describe("scheduled task runtime derivation", () => {
         : { status: 0, stdout: JSON.stringify({ state: 3 }) };
     });
     try {
-      expect(isScheduledTaskDefinitelyNotRunning("Aurotrone Gateway")).toBe(task.expected);
+      expect(isScheduledTaskDefinitelyNotRunning("Max Gateway")).toBe(task.expected);
       expect(Date.now()).toBe(Math.min(task.responseAfterMs, 5_000));
     } finally {
       vi.useRealTimers();
@@ -199,7 +199,7 @@ describe("scheduled task runtime derivation", () => {
       name === "Scheduler evidence"
         ? waitForScheduledTaskRunningEvidence({})
         : waitForFallbackTakeoverRuntime(
-            { AUROTRONE_SERVICE_KIND: "node", AUROTRONE_GATEWAY_PORT: "19011" },
+            { MAX_SERVICE_KIND: "node", MAX_GATEWAY_PORT: "19011" },
             null,
             { status: "unknown" },
             { status: "stopped" },
@@ -253,7 +253,7 @@ describe("scheduled task runtime derivation", () => {
     const env = {
       USERPROFILE: tempDirs.make("schtasks-startup-home-"),
       APPDATA: tempDirs.make("schtasks-startup-appdata-"),
-      AUROTRONE_WINDOWS_TASK_NAME: "Startup Fixture",
+      MAX_WINDOWS_TASK_NAME: "Startup Fixture",
     };
     const startupPath = resolveStartupEntryPath(env);
     await fs.mkdir(path.dirname(startupPath), { recursive: true });
@@ -277,7 +277,7 @@ describe("Scheduled Task load-state inspection", () => {
   async function loadEnv(startup = false) {
     const env = {
       APPDATA: tempDirs.make("schtasks-load-state-"),
-      AUROTRONE_WINDOWS_TASK_NAME: "Registration Fixture",
+      MAX_WINDOWS_TASK_NAME: "Registration Fixture",
     };
     if (startup) {
       const startupPath = resolveStartupEntryPath(env);

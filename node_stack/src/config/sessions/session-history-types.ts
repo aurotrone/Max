@@ -133,7 +133,7 @@ type SessionHistoryTranscriptMeta = {
 };
 
 export type SessionHistoryMessage = Record<string, unknown> & {
-  __aurotrone?: SessionHistoryTranscriptMeta;
+  __max?: SessionHistoryTranscriptMeta;
 };
 
 export type PaginatedSessionHistory = {

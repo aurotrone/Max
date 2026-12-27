@@ -23,7 +23,7 @@ describe("Gateway connection work", () => {
       root: "/fixture/installed",
       version: "2026.11.3",
       cliVersion: "2026.11.4",
-      databasePath: "/fixture/state/aurotrone.sqlite",
+      databasePath: "/fixture/state/max.sqlite",
     };
     const work = caller.run("startup", () =>
       withGatewayServiceInstallation({ installation }, () => new GatewayConnectionWork()),

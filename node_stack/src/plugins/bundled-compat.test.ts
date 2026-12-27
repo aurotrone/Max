@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { withBundledPluginEnablementCompat } from "./bundled-compat.js";
 
 const readBundledDiscoveryModeMemoized = vi.hoisted(() => vi.fn<() => "compat" | "allowlist">());
@@ -13,7 +13,7 @@ describe("withBundledPluginEnablementCompat", () => {
   });
 
   it("returns unchanged config for an empty plugin list without reading upgrade state", () => {
-    const config = { plugins: { allow: ["openai"] } } satisfies AurotroneConfig;
+    const config = { plugins: { allow: ["openai"] } } satisfies MaxConfig;
 
     expect(withBundledPluginEnablementCompat({ config, pluginIds: [] })).toBe(config);
     expect(readBundledDiscoveryModeMemoized).not.toHaveBeenCalled();
@@ -25,7 +25,7 @@ describe("withBundledPluginEnablementCompat", () => {
       plugins: {
         allow: ["discord"],
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const result = withBundledPluginEnablementCompat({
       config,
@@ -44,7 +44,7 @@ describe("withBundledPluginEnablementCompat", () => {
       plugins: {
         allow: ["openai"],
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(
       withBundledPluginEnablementCompat({
@@ -65,7 +65,7 @@ describe("withBundledPluginEnablementCompat", () => {
           deepseek: { enabled: true },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(
       withBundledPluginEnablementCompat({

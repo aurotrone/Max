@@ -1,6 +1,6 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { parseTtsDirectives } from "aurotrone/plugin-sdk/speech";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { parseTtsDirectives } from "max/plugin-sdk/speech";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 import { createClosedChunkStream } from "../test-support/streaming-error-response.js";
@@ -10,7 +10,7 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -189,7 +189,7 @@ describe("Volcengine speech provider", () => {
           "X-Api-App-Key": "aGjiRDfUWi",
         },
         body: JSON.stringify({
-          user: { uid: "aurotrone" },
+          user: { uid: "max" },
           req_params: {
             text: "hello",
             speaker: "zh_male_aojiao_mars_bigtts",
@@ -339,7 +339,7 @@ describe("Volcengine speech provider", () => {
         const result = await synthesize(config, { providerOverrides: { voice: override } });
         if (code === 0) {
           expect(requestBody()).toEqual({
-            user: { uid: "aurotrone" },
+            user: { uid: "max" },
             req_params: {
               text: "hello",
               speaker: expected,

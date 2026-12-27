@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { withMockedPlatform } from "aurotrone/plugin-sdk/test-node-mocks";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { withMockedPlatform } from "max/plugin-sdk/test-node-mocks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildLlamaServerPreset,
@@ -55,7 +55,7 @@ it.each([
     chatModel: { ...chatModel, path: modelPath },
     serviceSettings: { env },
   });
-  expect(preset).not.toMatch(/spec-(?:type|draft-)|Aurotrone managed draft companion/u);
+  expect(preset).not.toMatch(/spec-(?:type|draft-)|Max managed draft companion/u);
   expect(preset).toContain(`model = ${modelPath}`);
   expect(preset).toContain("ctx-size = 65536");
   expect(preset.slice(preset.indexOf(EMBEDDING))).toBe(initial.slice(initial.indexOf(EMBEDDING)));
@@ -77,7 +77,7 @@ it("removes or keeps only the managed companion lines it wrote after the model k
   }).replace("model = /models/chat.gguf", "m = /models/chat.gguf");
 
   expect(removeManagedLlamaCppDraft(edited, "chat")).not.toMatch(
-    /spec-|n-gpu-layers|Aurotrone managed draft companion/u,
+    /spec-|n-gpu-layers|Max managed draft companion/u,
   );
   const userLine = edited.replace(
     "n-gpu-layers = all\n",
@@ -96,9 +96,9 @@ it("removes or keeps only the managed companion lines it wrote after the model k
   );
   expect(earlierEdit).toMatch(/^spec-draft-n-max = 3$/mu);
   expect(earlierEdit).not.toMatch(
-    /spec-type|spec-draft-model|spec-draft-ngl|n-gpu-layers|Aurotrone managed draft companion/u,
+    /spec-type|spec-draft-model|spec-draft-ngl|n-gpu-layers|Max managed draft companion/u,
   );
-  const spaced = edited.replace(/^(; Aurotrone managed draft companion.*\n)/mu, "$1\n");
+  const spaced = edited.replace(/^(; Max managed draft companion.*\n)/mu, "$1\n");
   expect(removeManagedLlamaCppDraft(spaced, "chat")).not.toMatch(/spec-|n-gpu-layers/u);
   const kept = buildLlamaServerPreset(edited, {
     chatModel: { ...chatModel, draft: { recipe: draft } },
@@ -250,7 +250,7 @@ describe("settings appended to a model section", () => {
       },
     );
     const chat = preset.slice(preset.indexOf("[chat]"), preset.indexOf("[next]"));
-    expect(chat).toMatch(/^jinja = true\n; Aurotrone managed draft companion/mu);
-    expect(chat).toMatch(/\n; End of Aurotrone managed draft companion\n\n$/u);
+    expect(chat).toMatch(/^jinja = true\n; Max managed draft companion/mu);
+    expect(chat).toMatch(/\n; End of Max managed draft companion\n\n$/u);
   });
 });

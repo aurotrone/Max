@@ -6,7 +6,7 @@ read_when:
 title: "Signal"
 ---
 
-Signal is a downloadable channel plugin (`@aurotrone/signal`). The gateway talks over HTTP to a `signal-cli` daemon or the [bbernhard/signal-cli-rest-api](https://github.com/bbernhard/signal-cli-rest-api) container.
+Signal is a downloadable channel plugin (`@max/signal`). The gateway talks over HTTP to a `signal-cli` daemon or the [bbernhard/signal-cli-rest-api](https://github.com/bbernhard/signal-cli-rest-api) container.
 
 ## The number model (read this first)
 
@@ -14,22 +14,22 @@ The gateway connects as a **Signal device** for the `signal-cli` account. On **y
 
 ## Quick setup
 
-1. Install the plugin from AuroHub (or use `npm:@aurotrone/signal`):
+1. Install the plugin from AuroHub (or use `npm:@max/signal`):
 
    ```bash
-   aurotrone plugins install @aurotrone/signal
+   max plugins install @max/signal
    ```
 
 2. Run the guided setup:
 
    ```bash
-   aurotrone channels add
+   max channels add
    ```
 
-   When `signal-cli` is not on `PATH`, the wizard offers to install it. It then prompts for the bot number and `signal-cli` path. For non-interactive setup, `aurotrone channels add --channel signal` accepts `--signal-number <e164>`, `--http-host <host>`, and `--http-port <port>` (default `127.0.0.1:8080`).
+   When `signal-cli` is not on `PATH`, the wizard offers to install it. It then prompts for the bot number and `signal-cli` path. For non-interactive setup, `max channels add --channel signal` accepts `--signal-number <e164>`, `--http-host <host>`, and `--http-port <port>` (default `127.0.0.1:8080`).
 
 3. Link an account by [QR code](#setup-path-a-link-existing-signal-account-qr) or [register a dedicated number](#setup-path-b-register-dedicated-bot-number-sms-linux).
-4. Run `aurotrone channels status --probe`, send a first DM, and approve it with `aurotrone pairing approve signal <CODE>`.
+4. Run `max channels status --probe`, send a first DM, and approve it with `max pairing approve signal <CODE>`.
 
 Minimal config:
 
@@ -56,7 +56,7 @@ For multiple accounts, use `channels.signal.accounts` ([shared account schema](/
 
 ## Setup path A: link existing Signal account (QR)
 
-Install `signal-cli`, run `signal-cli link -n "Aurotrone"`, scan the QR in Signal, then configure Signal and start the gateway.
+Install `signal-cli`, run `signal-cli link -n "Max"`, scan the QR in Signal, then configure Signal and start the gateway.
 
 ## Setup path B: register dedicated bot number (SMS, Linux)
 
@@ -90,8 +90,8 @@ signal-cli -a +<BOT_PHONE_NUMBER> register --captcha '<SIGNALCAPTCHA_URL>'
 signal-cli -a +<BOT_PHONE_NUMBER> verify <VERIFICATION_CODE>
 ```
 
-4. Configure Aurotrone, then run `aurotrone doctor` and `aurotrone channels status --probe`. Restart the Gateway if you changed the service's `PATH`.
-5. Message the bot number, then run `aurotrone pairing approve signal <PAIRING_CODE>`.
+4. Configure Max, then run `max doctor` and `max channels status --probe`. Restart the Gateway if you changed the service's `PATH`.
+5. Message the bot number, then run `max pairing approve signal <PAIRING_CODE>`.
 
 Upstream references: `https://github.com/AsamK/signal-cli` (README), `https://github.com/AsamK/signal-cli/wiki/Registration-with-captcha` (captcha), `https://github.com/AsamK/signal-cli/wiki/Linking-other-devices-(Provisioning)` (linking).
 
@@ -99,18 +99,18 @@ Upstream references: `https://github.com/AsamK/signal-cli` (README), `https://gi
 
 | `transport.kind`    | Behavior                                                                                           |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `"managed-native"`  | Aurotrone starts `signal-cli`. `url` may select a connection endpoint distinct from the daemon bind |
+| `"managed-native"`  | Max starts `signal-cli`. `url` may select a connection endpoint distinct from the daemon bind |
 | `"external-native"` | Connect to a native `signal-cli` daemon you run                                                    |
 | `"container"`       | Connect to the bbernhard container                                                                 |
 
-Aurotrone does not detect or switch transports at runtime.
+Max does not detect or switch transports at runtime.
 
 ### External native daemon mode
 
 To manage `signal-cli` yourself (slow JVM cold starts, container init, shared CPUs):
 
 ```bash
-aurotrone channels add --channel signal --signal-number +15551234567 \
+max channels add --channel signal --signal-number +15551234567 \
   --http-url http://127.0.0.1:8080 --signal-transport external-native
 ```
 
@@ -133,7 +133,7 @@ For a slow managed daemon, raise `channels.signal.transport.startupTimeoutMs` in
 
 A managed daemon inherits only `PATH`, `HOME`, user, locale (`LANG`, `LC_*`), `TZ`, temp directories, `XDG_*`, Java launcher inputs (`JAVA_HOME`, `JAVA_OPTS`, `JAVA_TOOL_OPTIONS`, `JDK_JAVA_OPTIONS`, `_JAVA_OPTIONS`, `SIGNAL_CLI_OPTS`), `SIGNAL_CLI_CONFIG`, `SIGNAL_CLI_USER_AGENT`, native library paths (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `DYLD_FALLBACK_LIBRARY_PATH`), and common Windows system variables. Provider keys, Gateway tokens, and other secrets do not reach it.
 
-Proxy and trust-store variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `ALL_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`) are not inherited either; the Gateway and `aurotrone doctor` warn when any is set. Instead:
+Proxy and trust-store variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`, `ALL_PROXY`, `SSL_CERT_FILE`, `SSL_CERT_DIR`, `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `NODE_EXTRA_CA_CERTS`) are not inherited either; the Gateway and `max doctor` warn when any is set. Instead:
 
 - Pass Java properties through `JAVA_TOOL_OPTIONS`:
 
@@ -162,7 +162,7 @@ signal-cli:
 ```
 
 ```bash
-aurotrone channels add --channel signal --signal-number +15551234567 \
+max channels add --channel signal --signal-number +15551234567 \
   --http-url http://signal-cli:8080 --signal-transport container
 ```
 
@@ -202,7 +202,7 @@ A loopback HTTP bind does not stop another local OS user from reaching the unaut
 }
 ```
 
-- The socket's directory must belong to the Gateway OS user with mode `0700`. Aurotrone creates it if missing (when the parent exists) but does not repair permissions.
+- The socket's directory must belong to the Gateway OS user with mode `0700`. Max creates it if missing (when the parent exists) but does not repair permissions.
 - Symlink paths are rejected. On macOS, access-granting ACL entries for non-owners are rejected. On Linux, ACLs are not inspected; choose a parent hierarchy without them.
 - Use a distinct socket path per account. Windows is not supported.
 - `socketPath` cannot be combined with `url`, `httpHost`, or `httpPort`. Omit `receiveMode` or set it to `"manual"`.
@@ -212,7 +212,7 @@ The socket does not separate processes running as the same user or administrator
 
 ## Access control (DMs + groups)
 
-DMs: `channels.signal.dmPolicy` defaults to `"pairing"`. Codes expire after 1 hour; use `aurotrone pairing list signal` and `aurotrone pairing approve signal <CODE>`. See [Pairing](/channels/pairing).
+DMs: `channels.signal.dmPolicy` defaults to `"pairing"`. Codes expire after 1 hour; use `max pairing list signal` and `max pairing approve signal <CODE>`. See [Pairing](/channels/pairing).
 
 Groups (shared behavior: [Groups](/channels/groups)):
 
@@ -240,7 +240,7 @@ Groups (shared behavior: [Groups](/channels/groups)):
   },
   messages: {
     groupChat: {
-      mentionPatterns: ["\\baurotrone\\b"],
+      mentionPatterns: ["\\bmax\\b"],
     },
   },
 }
@@ -326,14 +326,14 @@ Aliases give stable names to recurring targets. They do not touch Signal contact
 ```
 
 ```bash
-aurotrone message send --channel signal --target signal:ops --message "Deployment is complete"
+max message send --channel signal --target signal:ops --message "Deployment is complete"
 ```
 
-`aurotrone directory peers list --channel signal` and `aurotrone directory groups list --channel signal` list configured aliases.
+`max directory peers list --channel signal` and `max directory groups list --channel signal` list configured aliases.
 
 ## Troubleshooting
 
-Start with the [command ladder](/channels/troubleshooting#command-ladder) and `aurotrone pairing list signal`.
+Start with the [command ladder](/channels/troubleshooting#command-ladder) and `max pairing list signal`.
 
 - Daemon reachable but no replies: verify `account`, `transport.kind`, the transport URL, and receive mode.
 - Event stream repeatedly closes: inspect the daemon or proxy.
@@ -341,7 +341,7 @@ Start with the [command ladder](/channels/troubleshooting#command-ladder) and `a
 
 ```bash
 pgrep -af signal-cli
-aurotrone logs --plain --limit 500 | grep -i "signal" | tail -20
+max logs --plain --limit 500 | grep -i "signal" | tail -20
 ```
 
 ## Security notes
@@ -370,7 +370,7 @@ Keys live under `channels.signal`; most also work per account under `channels.si
 | `sendReadReceipts`                                            | boolean                                          |                  | Forward read receipts for allowed DMs                                                               |
 | `dmPolicy`                                                    | `pairing \| allowlist \| open \| disabled`       | `pairing`        | DM access                                                                                           |
 | `allowFrom`                                                   | E.164 or `uuid:<id>`                             |                  | DM allowlist; `open` requires `"*"`                                                                 |
-| `aliases`                                                     | map                                              |                  | Aurotrone-side target aliases                                                                        |
+| `aliases`                                                     | map                                              |                  | Max-side target aliases                                                                        |
 | `groupPolicy`                                                 | `open \| allowlist \| disabled`                  | `allowlist`      | Group access                                                                                        |
 | `groupAllowFrom`                                              | group IDs, E.164, `uuid:<id>`                    |                  | Group allowlist                                                                                     |
 | `groups`                                                      | map by group ID or `"*"`                         |                  | `requireMention`, `tools`, `toolsBySender`, `ingest`, `includeOtherMembersHistoryImages` (exact ID) |

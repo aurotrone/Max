@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   appendSessionTranscriptReport,
   readLatestSessionTranscriptReport,
@@ -21,9 +21,9 @@ import type { SessionDeliveryWorkerOperations } from "../../../infra/session-del
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { isSessionRunActive } from "../../../sessions/session-controller.queries.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { buildAnnounceIdempotencyKey } from "../../announce-idempotency.js";
 import { classifyFailoverReasonCore } from "../../failover/classify-core.js";
 import type { FailoverReason } from "../../failover/signal.js";
@@ -88,8 +88,8 @@ const PLAIN_DELIVERY_FAILURES: Partial<Record<FailoverReason, string>> = {
   rate_limit: "the AI service reached its usage limit",
   billing: "the AI service reported a billing problem",
   overloaded: "the AI service is busy",
-  auth: "Aurotrone couldn't sign in to the AI service",
-  auth_permanent: "Aurotrone couldn't sign in to the AI service",
+  auth: "Max couldn't sign in to the AI service",
+  auth_permanent: "Max couldn't sign in to the AI service",
 };
 const NEXT_ACTION =
   "If you still need this work, resume it with sessions_send or start a new child with sessions_spawn.";
@@ -242,7 +242,7 @@ async function appendChildStatusToRequester(
     ...requester,
     storePath: requester.storePath?.trim()
       ? requester.storePath
-      : resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(requester))),
+      : resolveMaxAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(requester))),
   };
   const current = await readSessionEntryReadOnlyInWorker(scope);
   assertCurrent();
@@ -408,7 +408,7 @@ export async function admitSubagentCompletionDelivery(params: {
     queueEntry: QueuedSessionDelivery;
     subagent: SubagentRunRecord;
   };
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   assertCurrent: () => void;
 }): Promise<{
   id: string;
@@ -486,7 +486,7 @@ export async function admitSubagentCompletionDelivery(params: {
 }
 
 type CompletionMutationOptions = {
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   assertCurrent?: () => void;
 };
 
@@ -545,7 +545,7 @@ async function mutateCompletion(
   } = {},
 ): Promise<CompletionMutationPublication> {
   const runIds = entries.map((entry) => entry.runId);
-  const context = options.context ?? captureAurotroneStateWorkerContext();
+  const context = options.context ?? captureMaxStateWorkerContext();
   const result = await mutateSubagentRuns(
     runIds,
     (rows) => {
@@ -661,7 +661,7 @@ export async function settleSubagentCompletionDelivery(
 export async function settleSubagentCompletionInHistory(
   params: { subagent: SubagentRunRecord } & CompletionMutationOptions,
 ): Promise<boolean | "requesterBusy"> {
-  const context = params.context ?? captureAurotroneStateWorkerContext();
+  const context = params.context ?? captureMaxStateWorkerContext();
   const retired = new SubagentCompletionSourceChangedError("Subagent history reply was retired");
   const assertCurrent = () => {
     assertSubagentRegistryWriteSourceCurrent(context);

@@ -1,18 +1,18 @@
 import type { DatabaseSync } from "node:sqlite";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
 import {
   openSqliteWorkerStore,
   openNodeSqliteDatabase,
-  openAurotroneAgentSqliteWorkerStoreV2,
+  openMaxAgentSqliteWorkerStoreV2,
   runSqliteWorkerStoreWrite,
-  type AurotroneAgentSqliteWorkerStore,
+  type MaxAgentSqliteWorkerStore,
   type SqliteWorkerStore,
   runQueuedStoreWrite,
-  readAurotroneAgentDatabaseIdentity,
+  readMaxAgentDatabaseIdentity,
   readSqliteDatabaseScopedWriteTokenForPath,
   type StoreWriterQueue,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/sqlite-runtime";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 import {
   runMemoryDatabaseAdmission,
@@ -57,7 +57,7 @@ type CacheRetireInput = MemoryPublicationOperations["cache.retire"]["input"];
 const log = createSubsystemLogger("memory");
 type PublicationWorker = {
   store: Pick<
-    AurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>,
+    MaxAgentSqliteWorkerStore<MemoryPublicationOperations>,
     "execute" | "run" | "close"
   >;
 };
@@ -220,7 +220,7 @@ export class MemoryIndexDatabase {
     db?: DatabaseSync,
     release?: () => void,
     readonly readOnly = false,
-    readonly writeOptions?: Parameters<typeof openAurotroneAgentSqliteWorkerStoreV2>[0],
+    readonly writeOptions?: Parameters<typeof openMaxAgentSqliteWorkerStoreV2>[0],
     readonly hasIndex = true,
     readonly admission?: MemoryDatabaseAdmission,
   ) {
@@ -368,7 +368,7 @@ export class MemoryIndexDatabase {
     }
     const source =
       this.admission?.identity ??
-      (this.nativeDb ? readAurotroneAgentDatabaseIdentity({ db: this.nativeDb }) : undefined);
+      (this.nativeDb ? readMaxAgentDatabaseIdentity({ db: this.nativeDb }) : undefined);
     const current = readMemoryShadowIdentity(this.writeOptions.path);
     if (source?.identity !== `${current.device}:${current.inode}`) {
       throw new Error("Memory publication source file changed");
@@ -383,7 +383,7 @@ export class MemoryIndexDatabase {
       }
       if (this.writeOptions) {
         this.assertPublishedFileCurrent();
-        const store = await openAurotroneAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
+        const store = await openMaxAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
           this.writeOptions,
           {
             version: 2,
@@ -736,7 +736,7 @@ export class MemoryIndexDatabase {
     await withPublishedMemoryExecution(
       this.readOnly ? undefined : this.writeOptions,
       this.admission?.identity ??
-        (this.nativeDb ? readAurotroneAgentDatabaseIdentity({ db: this.nativeDb }) : undefined),
+        (this.nativeDb ? readMaxAgentDatabaseIdentity({ db: this.nativeDb }) : undefined),
       run,
     );
   }

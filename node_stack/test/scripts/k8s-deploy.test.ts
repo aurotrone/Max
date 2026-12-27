@@ -12,7 +12,7 @@ function runWithStubbedKubectl(
   deleteKustomizeStatus = 0,
   clusterStatus = 0,
 ) {
-  const root = tempDirs.make("aurotrone-k8s-delete-");
+  const root = tempDirs.make("max-k8s-delete-");
   const logPath = path.join(root, "kubectl.log");
   writeFileSync(logPath, "");
 
@@ -20,12 +20,12 @@ function runWithStubbedKubectl(
     path.join(root, "kubectl"),
     `#!/usr/bin/env bash
 set -euo pipefail
-printf '%s\\n' "$*" >> "$AUROTRONE_KUBECTL_LOG"
+printf '%s\\n' "$*" >> "$MAX_KUBECTL_LOG"
 if [[ "$1" == "delete" && "$2" == "-k" ]]; then
-  exit "\${AUROTRONE_KUBECTL_DELETE_KUSTOMIZE_STATUS:-0}"
+  exit "\${MAX_KUBECTL_DELETE_KUSTOMIZE_STATUS:-0}"
 fi
 case "$1" in
-  cluster-info) exit "\${AUROTRONE_KUBECTL_CLUSTER_STATUS:-0}" ;;
+  cluster-info) exit "\${MAX_KUBECTL_CLUSTER_STATUS:-0}" ;;
   delete) exit 0 ;;
   *) exit 99 ;;
 esac
@@ -38,10 +38,10 @@ esac
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_KUBECTL_DELETE_KUSTOMIZE_STATUS: String(deleteKustomizeStatus),
-      AUROTRONE_KUBECTL_CLUSTER_STATUS: String(clusterStatus),
-      AUROTRONE_KUBECTL_LOG: logPath,
-      AUROTRONE_NAMESPACE: namespace,
+      MAX_KUBECTL_DELETE_KUSTOMIZE_STATUS: String(deleteKustomizeStatus),
+      MAX_KUBECTL_CLUSTER_STATUS: String(clusterStatus),
+      MAX_KUBECTL_LOG: logPath,
+      MAX_NAMESPACE: namespace,
       PATH: `${root}:${process.env.PATH ?? ""}`,
     },
   });
@@ -80,7 +80,7 @@ it.each([
     expect(output).toContain(
       wholeNamespace
         ? `Deleting namespace '${namespace}' and all resources`
-        : `Deleting Aurotrone resources from namespace '${namespace}'`,
+        : `Deleting Max resources from namespace '${namespace}'`,
     );
     expect(calls).toEqual([
       "cluster-info",
@@ -90,7 +90,7 @@ it.each([
             `delete -k ${path.resolve("scripts/k8s/manifests")} -n ${namespace} --ignore-not-found`,
             ...(status
               ? []
-              : [`delete secret aurotrone-secrets -n ${namespace} --ignore-not-found`]),
+              : [`delete secret max-secrets -n ${namespace} --ignore-not-found`]),
           ]),
     ]);
     if (status) {

@@ -1,4 +1,4 @@
-import type { BoardSnapshot } from "@aurotrone/gateway-protocol";
+import type { BoardSnapshot } from "@max/gateway-protocol";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { buildWidgetDocument } from "../../../src/canvas/wrap.js";
@@ -136,9 +136,9 @@ suite.define(() => {
           await held.request;
           const { gateway } = await opening;
           expect(
-            await page.evaluate(() => Boolean(customElements.get("aurotrone-board-view"))),
+            await page.evaluate(() => Boolean(customElements.get("max-board-view"))),
           ).toBe(false);
-          expect(await page.locator("aurotrone-board-view").count()).toBe(0);
+          expect(await page.locator("max-board-view").count()).toBe(0);
           expect(await gateway.getRequests("board.update")).toHaveLength(0);
           const pendingMenu = await showDashboardMenu(page);
           await pendingMenu.locator('[data-value="resize:xl"]').click();
@@ -154,7 +154,7 @@ suite.define(() => {
           expect(await widget.locator(chrome).count()).toBe(0);
           expect(
             await page.evaluate(
-              () => document.querySelector("aurotrone-board-view")?.pageWidgetName,
+              () => document.querySelector("max-board-view")?.pageWidgetName,
             ),
           ).toBe("release-status");
           const menu = await showDashboardMenu(page);

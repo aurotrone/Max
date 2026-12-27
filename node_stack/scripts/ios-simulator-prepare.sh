@@ -3,7 +3,7 @@
 set -euo pipefail
 
 
-simslim_binary="${AUROTRONE_CI_SIMSLIM_BINARY:-}"
+simslim_binary="${MAX_CI_SIMSLIM_BINARY:-}"
 [[ -n "$simslim_binary" ]] || exit 0
 
 if [[ "${CI:-}" != "true" ]]; then
@@ -15,7 +15,7 @@ if [[ "$#" -ne 1 || ! "$1" =~ ^[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[
   exit 2
 fi
 if [[ "$simslim_binary" != /* || ! -x "$simslim_binary" ]]; then
-  echo "AUROTRONE_CI_SIMSLIM_BINARY must be an absolute executable path" >&2
+  echo "MAX_CI_SIMSLIM_BINARY must be an absolute executable path" >&2
   exit 1
 fi
 
@@ -31,7 +31,7 @@ run_timed() {
 
   time {
     "$@" || status=$?
-    TIMEFORMAT=$'\n'"AUROTRONE_SIMULATOR_TIMING phase=$phase seconds=%3R exit=$status"
+    TIMEFORMAT=$'\n'"MAX_SIMULATOR_TIMING phase=$phase seconds=%3R exit=$status"
   }
   return "$status"
 }

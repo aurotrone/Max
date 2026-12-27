@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveAuthProfileOrder } from "../agents/auth-profiles/order.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth-profiles/store-runtime.js";
 import { readCodexCliActiveApiKey } from "../agents/cli-credentials.js";
 import { isProviderAuthError } from "../agents/model-auth-runtime-shared.js";
 import { resolveApiKeyForProviderCore } from "../agents/model-auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import { normalizePluginTargetConfig } from "../plugins/config-state.js";
@@ -40,7 +40,7 @@ const acceptAutomaticCodexCapabilities: PluginCapabilityConsentHandler = async (
     source?.kind !== "npm" ||
     !isTrustedOfficialPluginInstallRecord({
       pluginId: "codex",
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
       record: {
         source: "npm",
         spec: source.spec,
@@ -54,7 +54,7 @@ const acceptAutomaticCodexCapabilities: PluginCapabilityConsentHandler = async (
 };
 
 type PrepareCodexRuntimeParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   workspace: string;
   beforePersistentEffect: () => void | Promise<void>;
@@ -68,7 +68,7 @@ type PrepareCodexRuntimeParams = {
 
 async function prepareCodexRuntimePlugin(
   params: PrepareCodexRuntimeParams,
-): Promise<{ config: AurotroneConfig } | StageFailure> {
+): Promise<{ config: MaxConfig } | StageFailure> {
   if (params.automaticSetup) {
     const { resolvePluginMetadataSnapshot: resolveMetadata } =
       await import("../plugins/plugin-metadata-snapshot.js");
@@ -102,7 +102,7 @@ async function prepareCodexRuntimePlugin(
     if ((installed || record) && !trustedBundled && !trustedInstall) {
       return {
         error:
-          "Automatic setup requires the official Codex plugin. Remove the conflicting Codex plugin source with aurotrone plugins uninstall codex, then retry, or select it manually in Model Setup.",
+          "Automatic setup requires the official Codex plugin. Remove the conflicting Codex plugin source with max plugins uninstall codex, then retry, or select it manually in Model Setup.",
       };
     }
   }
@@ -148,7 +148,7 @@ async function prepareCodexRuntimePlugin(
       !(await markRetained({
         packageDir: install.installPath,
         pluginId: "codex",
-        reason: "aurotrone-inference-activation-not-committed",
+        reason: "max-inference-activation-not-committed",
       }))
     ) {
       throw new SetupInferenceActivationIndeterminateError(
@@ -160,13 +160,13 @@ async function prepareCodexRuntimePlugin(
 }
 
 export async function prepareAutomaticSetupCodex(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   workspace: string;
   beforePersistentEffect: () => void | Promise<void>;
   beforePersistentApply: () => void;
   signal?: AbortSignal;
-}): Promise<{ ok: true; config: AurotroneConfig } | StageFailure> {
+}): Promise<{ ok: true; config: MaxConfig } | StageFailure> {
   const leaseOptions = { signal: params.signal, assertCurrent: params.beforePersistentApply };
   return await withPluginLifecycleLeaseAsync(leaseOptions, async () => {
     const { ensureCodexRuntimePluginForSupervision } =

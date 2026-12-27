@@ -1,7 +1,7 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, expect, test, vi } from "vitest";
 import type { WebSocket } from "ws";
 import type { HelloOk } from "../../packages/gateway-protocol/src/schema/frames.js";
@@ -12,7 +12,7 @@ import type {
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getPairedDevice, listDevicePairing } from "../infra/device-pairing.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "./control-ui-bootstrap-contract.js";
 import { buildControlUiUserAvatarPath } from "./control-ui-user-avatar-route.js";
 import { seedApprovedOperatorReadPairing } from "./server.auth.control-ui.fixtures.test-support.js";
@@ -103,7 +103,7 @@ test("delegated browsers retain profile identity and enforce scopes and current 
         ...TRUSTED_BROWSER_HEADERS,
         "x-occ-identity": `oce:v1:${subject.repeat(64)}`,
         "x-occ-browser-key": credential,
-        "x-aurotrone-scopes": scope,
+        "x-max-scopes": scope,
       });
       const readHttp = async (path: string, subject: string, scope: string, credential = key) => {
         const response = await fetch(`http://127.0.0.1:${port}${path}`, {
@@ -204,7 +204,7 @@ test("delegated browsers retain profile identity and enforce scopes and current 
         const staticHeaders = {
           ...TRUSTED_BROWSER_HEADERS,
           "x-occ-identity": "external@example.test",
-          "x-aurotrone-scopes": "operator.admin",
+          "x-max-scopes": "operator.admin",
         };
         const ambientBootstrap = await fetch(
           `http://127.0.0.1:${port}${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`,
@@ -357,7 +357,7 @@ test("delegated browsers retain profile identity and enforce scopes and current 
         const savedToken = savedDevice?.tokens?.operator?.token;
         expect(savedToken).toBeTruthy();
         const paired = { identityPath: seeded.identityPath, token: savedToken! };
-        const blockingWriter = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath());
+        const blockingWriter = openNodeSqliteDatabase(resolveMaxStateSqlitePath());
         blockingWriter.exec("BEGIN IMMEDIATE");
         try {
           expect(

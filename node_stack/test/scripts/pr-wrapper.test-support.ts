@@ -44,7 +44,7 @@ exec git "$@"
     calls,
     env: {
       ...parentEnv,
-      AUROTRONE_PR_GIT: selected,
+      MAX_PR_GIT: selected,
       GIT_EXEC: selected,
       PR_TEST_GIT_CALLS: calls,
       PR_TEST_GIT_DEPTH: "0",
@@ -57,7 +57,7 @@ export function createIndependentPrFixtureEnv(
 ): NodeJS.ProcessEnv {
   const env = { ...parentEnv };
   for (const key of Object.keys(env)) {
-    if (key === "GIT_EXEC" || key.startsWith("AUROTRONE_PR_")) {
+    if (key === "GIT_EXEC" || key.startsWith("MAX_PR_")) {
       delete env[key];
     }
   }
@@ -112,9 +112,9 @@ export function linkPrWrapperDependencies(destination: string): void {
   const modulesDir = join(destination, "node_modules");
   mkdirSync(modulesDir, { recursive: true });
   for (const dependency of [
-    "@aurotrone/fs-safe",
-    "@aurotrone/proc-safe",
-    "@aurotrone/proxyline",
+    "@max/fs-safe",
+    "@max/proc-safe",
+    "@max/proxyline",
     "acorn",
     "chalk",
     "commander",

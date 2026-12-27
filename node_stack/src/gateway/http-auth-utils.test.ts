@@ -5,13 +5,13 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { getUserProfileListItem } from "../state/user-profile-list-item.test-support.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
@@ -21,7 +21,7 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { linkEmail, setDisplayName } from "../state/user-profile-writes.worker.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { forceFullGc } from "../test-utils/retention.js";
 import type { GatewayAuthResult } from "./auth.js";
 import {
@@ -52,25 +52,25 @@ vi.mock("../infra/host-account-name.js", () => ({
 vi.mock("../state/user-profile-writes.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../state/user-profile-writes.js")>();
   ensureOwner.mockImplementation(actual.ensureCanonicalGatewayOwnerProfile);
-  ensureMember.mockImplementation(actual.ensureCanonicalUserProfileForAurotroneIdIdentity);
+  ensureMember.mockImplementation(actual.ensureCanonicalUserProfileForMaxIdIdentity);
   return {
     ...actual,
     ensureCanonicalGatewayOwnerProfile: ensureOwner,
-    ensureCanonicalUserProfileForAurotroneIdIdentity: ensureMember,
+    ensureCanonicalUserProfileForMaxIdIdentity: ensureMember,
   };
 });
 
 const roles = {
   default: "reader",
   definitions: { reader: { sessions: { others: "view" }, agents: "*", scopes: ["operator.read"] } },
-} satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>;
+} satisfies NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]>;
 const req = { headers: {}, socket: { remoteAddress: "127.0.0.1" } } as IncomingMessage;
 const noAuth = { mode: "none" as const, allowTailscale: false };
 const accessDenied = { ok: false, authResult: { reason: "operator_access_denied" } };
 
 async function authenticate(
   method: GatewayAuthResult["method"],
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   user?: string,
 ) {
   setRuntimeConfigSnapshot(cfg);
@@ -78,7 +78,7 @@ async function authenticate(
   return checkAuth(cfg);
 }
 
-function checkAuth(cfg: AurotroneConfig) {
+function checkAuth(cfg: MaxConfig) {
   return checkGatewayHttpRequestAuth({ req, auth: noAuth, cfg, getRuntimeConfig: () => cfg });
 }
 
@@ -113,7 +113,7 @@ async function completeResponseCapture(email: string) {
 
 async function registerPersonAccessFixture() {
   const { config, registry } = createPluginRegistryFixture();
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         ...roles,
@@ -165,7 +165,7 @@ async function registerPersonAccessFixture() {
 }
 
 function inState<T extends unknown[]>(run: (...args: T) => Promise<void>) {
-  return (...args: T) => withAurotroneTestState({ label: "http-auth" }, () => run(...args));
+  return (...args: T) => withMaxTestState({ label: "http-auth" }, () => run(...args));
 }
 
 beforeEach(() => vi.clearAllMocks());
@@ -408,13 +408,13 @@ describe("HTTP gateway owner profiles", () => {
   it(
     "refuses member HTTP profile failures even without a role catalog",
     inState(async () => {
-      const cfg = { gateway: { aurotroneId: { enabled: true } } };
+      const cfg = { gateway: { maxId: { enabled: true } } };
       setRuntimeConfigSnapshot(cfg);
       authorize.mockResolvedValueOnce({
         ok: true,
         method: "trusted-proxy",
         user: "member@example.test",
-        aurotroneId: {
+        maxId: {
           kind: "member",
           peerKey: `iroh:${"ab".repeat(32)}`,
           accountId: "member",
@@ -485,14 +485,14 @@ describe("Control UI session owner reads", () => {
       isolated: { sessions: { others: "none" }, agents: "*", scopes: ["operator.read"] },
       admin: { sessions: { others: "write" }, agents: "*", scopes: ["operator.admin"] },
     },
-  } satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>;
+  } satisfies NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]>;
   const sessionBy = (profileId: string, visibility: "shared" | "draft" = "shared") => ({
     createdActor: { type: "human" as const, source: "profile" as const, id: profileId },
     visibility,
   });
 
   async function authorizeSessionRead(
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     email: string,
     method: GatewayAuthResult["method"] = "trusted-proxy",
   ) {
@@ -512,7 +512,7 @@ describe("Control UI session owner reads", () => {
   it(
     "lets a profile read its own sessions and shared sessions within its role cap",
     inState(async () => {
-      const cfg: AurotroneConfig = { gateway: { roles: rolesWithIsolation } };
+      const cfg: MaxConfig = { gateway: { roles: rolesWithIsolation } };
       const creator = await ensureCanonicalUserProfileForEmail("creator@example.test");
       const other = await ensureCanonicalUserProfileForEmail("other@example.test");
 
@@ -545,7 +545,7 @@ describe("Control UI session owner reads", () => {
   it(
     "keeps the unfiltered view for shared-secret admin scope",
     inState(async () => {
-      const cfg: AurotroneConfig = { gateway: { roles: rolesWithIsolation } };
+      const cfg: MaxConfig = { gateway: { roles: rolesWithIsolation } };
       const other = await ensureCanonicalUserProfileForEmail("other@example.test");
       const operator = await ensureCanonicalUserProfileForEmail("admin@example.test");
       await setCanonicalUserProfileRole(operator.id, "admin");

@@ -59,9 +59,9 @@ it.each([
   },
 ])("registers the selected channel's options with $label", async ({ selection, expected }) => {
   const args = ["channels", "add", ...selection, "--homeserver", "https://matrix.example.org"];
-  const program = new Command().name("aurotrone").exitOverride();
+  const program = new Command().name("max").exitOverride();
   program.configureOutput({ writeErr: () => undefined });
-  await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+  await registerChannelsCli(program, ["node", "max", ...args]);
   await program.parseAsync(args, { from: "user" });
 
   expect(addCommand).toHaveBeenCalledWith(

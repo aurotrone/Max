@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import { isCanvasHostEnabled, parseCanvasPluginConfig, resolveCanvasHostConfig } from "./config.js";
 
 describe("Canvas presenter config", () => {
-  const originalSkipCanvasHost = process.env.AUROTRONE_SKIP_CANVAS_HOST;
+  const originalSkipCanvasHost = process.env.MAX_SKIP_CANVAS_HOST;
 
   afterEach(() => {
     if (originalSkipCanvasHost === undefined) {
-      delete process.env.AUROTRONE_SKIP_CANVAS_HOST;
+      delete process.env.MAX_SKIP_CANVAS_HOST;
     } else {
-      process.env.AUROTRONE_SKIP_CANVAS_HOST = originalSkipCanvasHost;
+      process.env.MAX_SKIP_CANVAS_HOST = originalSkipCanvasHost;
     }
   });
 
@@ -28,7 +28,7 @@ describe("Canvas presenter config", () => {
   });
 
   it("honors the internal skip-host test switch", () => {
-    process.env.AUROTRONE_SKIP_CANVAS_HOST = "1";
+    process.env.MAX_SKIP_CANVAS_HOST = "1";
     expect(isCanvasHostEnabled()).toBe(false);
   });
 });

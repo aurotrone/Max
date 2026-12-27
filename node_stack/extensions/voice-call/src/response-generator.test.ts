@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotronePluginApi } from "../api.js";
+import type { MaxPluginApi } from "../api.js";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { generateVoiceResponse } from "./response-generator.js";
 
-type AgentRuntime = AurotronePluginApi["runtime"]["agent"];
+type AgentRuntime = MaxPluginApi["runtime"]["agent"];
 type TestSessionEntry = NonNullable<
   Awaited<ReturnType<AgentRuntime["session"]["getSessionEntryAsync"]>>
 >;
@@ -69,10 +69,10 @@ function createAgentRuntime(
       provider: "together",
       model: "Qwen/Qwen2.5-7B-Instruct-Turbo",
     },
-    resolveAgentDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/aurotrone/agents/${agentId}`,
-    resolveAgentWorkspaceDir: (_cfg: AurotroneConfig, agentId: string) =>
-      `/tmp/aurotrone/workspace/${agentId}`,
-    resolveAgentIdentity: (_cfg: AurotroneConfig, agentId: string) => ({
+    resolveAgentDir: (_cfg: MaxConfig, agentId: string) => `/tmp/max/agents/${agentId}`,
+    resolveAgentWorkspaceDir: (_cfg: MaxConfig, agentId: string) =>
+      `/tmp/max/workspace/${agentId}`,
+    resolveAgentIdentity: (_cfg: MaxConfig, agentId: string) => ({
       name: `${agentId} tester`,
     }),
     resolveThinkingDefault: () => "off",
@@ -81,7 +81,7 @@ function createAgentRuntime(
     runEmbeddedAgent,
     session: {
       resolveStorePath: (_store: string | undefined, params: { agentId?: string }) =>
-        `/tmp/aurotrone/${params.agentId ?? "main"}/sessions.json`,
+        `/tmp/max/${params.agentId ?? "main"}/sessions.json`,
       getSessionEntryAsync: async (params: { sessionKey: string }) =>
         sessionStore[params.sessionKey],
       prepareSessionEntryPatch,
@@ -113,7 +113,7 @@ function requireEmbeddedAgentArgs(
 
 const coreConfigWithDefaultModel = {
   agents: { defaults: { model: { primary: "together/Qwen/Qwen2.5-7B-Instruct-Turbo" } } },
-} as AurotroneConfig;
+} as MaxConfig;
 
 async function runGenerateVoiceResponse(
   payloads: ReplyPayload[],
@@ -169,14 +169,14 @@ describe("generateVoiceResponse", () => {
     async (permissionMode) => {
       const entry = sessionEntry({
         permissionMode,
-        sessionRoot: "/tmp/aurotrone/workspace/main/project",
+        sessionRoot: "/tmp/max/workspace/main/project",
         toolOverrides: { webSearch: false },
         execHost: "sandbox",
       });
       const { args } = await generated({ senderIsOwner: false }, entry);
       expect(args).toMatchObject({
         permissionMode,
-        sessionRoot: "/tmp/aurotrone/workspace/main/project",
+        sessionRoot: "/tmp/max/workspace/main/project",
         toolOverrides: { webSearch: false },
         execSession: entry,
       });
@@ -269,7 +269,7 @@ describe("generateVoiceResponse", () => {
     expect(args.senderIsOwner).toBeUndefined();
     expect(runWithWorkAdmission).toHaveBeenCalledWith(
       {
-        storePath: "/tmp/aurotrone/main/sessions.json",
+        storePath: "/tmp/max/main/sessions.json",
         sessionKey: "agent:main:voice:15550001111",
       },
       expect.any(Function),
@@ -492,7 +492,7 @@ describe("generateVoiceResponse", () => {
       sessionEntry({
         sessionId: "catalog-adopted-session",
         agentHarnessId: "codex",
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
         modelSelectionLocked: true,
         pluginExtensions: {
           codex: {
@@ -520,7 +520,7 @@ describe("generateVoiceResponse", () => {
       name: "plugin-owned runtime request",
       entry: {
         agentHarnessId: "codex",
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
         modelSelectionLocked: true,
         pluginOwnerId: "voice-call",
       },
@@ -643,7 +643,7 @@ describe("generateVoiceResponse", () => {
     { policy: "allowlist with a deny", tools: { allow: ["web_search", "read"], deny: ["read"] } },
   ])("keeps the routed agent's $policy in conversation config across turns", async ({ tools }) => {
     const { runtime, runEmbeddedAgent } = createAgentRuntime([spoken("No tools needed.")]);
-    const coreConfig = { agents: { entries: { voice: { tools } } } } satisfies AurotroneConfig;
+    const coreConfig = { agents: { entries: { voice: { tools } } } } satisfies MaxConfig;
 
     const params = {
       voiceConfig: voiceConfig({ agentId: "main", responseModel: "ollama/qwen2.5:1.5b" }),

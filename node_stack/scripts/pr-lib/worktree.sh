@@ -56,7 +56,7 @@ EOF_WORKSPACE
 ensure_gh_api_auth() {
   local context login
   # Keep credential selection in non-exported process memory; never record it in artifacts.
-  printf -v context '%s\037' "${AUROTRONE_GH_BIN:-}" "${GH_HOST:-}" "${GH_CONFIG_DIR:-}" \
+  printf -v context '%s\037' "${MAX_GH_BIN:-}" "${GH_HOST:-}" "${GH_CONFIG_DIR:-}" \
     "${GH_TOKEN:-}" "${GITHUB_TOKEN:-}" "${GH_ENTERPRISE_TOKEN:-}" "${GITHUB_ENTERPRISE_TOKEN:-}"
   if [ -n "${PR_GH_WRITER_LOGIN:-}" ] && [ "${PR_GH_WRITER_CONTEXT:-}" = "$context" ]; then
     return 0
@@ -124,7 +124,7 @@ require_no_ignored_transition_paths() {
         fi
       done
     done |
-    xargs -0 -r -s 32768 "${AUROTRONE_PR_GIT:-${GIT_EXEC:-git}}" ls-files --others --ignored --exclude-standard -z -- |
+    xargs -0 -r -s 32768 "${MAX_PR_GIT:-${GIT_EXEC:-git}}" ls-files --others --ignored --exclude-standard -z -- |
     while IFS= read -r -d '' file; do
       refuse_review_transition "$pr" "ignored file '$file' would be overwritten by the journaled transition."
       return 1
@@ -531,7 +531,7 @@ provision_pr_worktree() {
     # must not redirect this source loader or reconcile its dependency links.
     unset PNPM_CONFIG_MODULES_DIR pnpm_config_modules_dir npm_config_modules_dir
     # Bind startup diagnostics and descendants as well as explicit store calls.
-    AUROTRONE_STATE_DIR="$root/.local/pr-state" \
+    MAX_STATE_DIR="$root/.local/pr-state" \
       TSX_TSCONFIG_PATH="$provisioner_dir/../../tsconfig.json" \
       node --import "$provisioner_dir/../tsx.mjs" "$provisioner_dir/worktree-provision.mts" \
         "$root" "$pr" "$seed_sha" "$PR_OPERATION_LOCK_REF" "$PR_OPERATION_LOCK_OWNER_OID"
@@ -804,7 +804,7 @@ gc_finalized_task() (
   if [ "$dry_run" = true ]; then
     # A dry-run does not acquire, retire, or recover a native operation lock.
     local existing
-    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/aurotrone/pr-operation-locks/$pr" 2>&1) || return 1
+    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/max/pr-operation-locks/$pr" 2>&1) || return 1
     [ -z "$existing" ] || { echo "Preserving task resources: native PR operation requires recovery or release." >&2; return 1; }
   else
     try_acquire_pr_operation_lock "$pr" || return 1
@@ -882,7 +882,7 @@ gc_orphan_pr_refs() (
     return 1
   fi
   if [ "$dry_run" = true ]; then
-    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/aurotrone/pr-operation-locks/$pr" 2>&1) || return 1
+    existing=$(pr_git for-each-ref --format='%(refname)' -- "refs/max/pr-operation-locks/$pr" 2>&1) || return 1
     [ -z "$existing" ] || { echo "Preserving orphan refs: native PR operation requires recovery or release." >&2; return 1; }
   else
     try_acquire_pr_operation_lock "$pr" || return 1

@@ -5,8 +5,8 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { listConfiguredOwnerInputs } from "../agents/prepared-model-runtime.configured.js";
 import { setConfigValueAtPath } from "../config/config-paths.js";
 import { promoteConfigSnapshotToLastKnownGood, readConfigFileSnapshot } from "../config/config.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import {
   loadCronJobsStore,
@@ -20,9 +20,9 @@ import {
   runWriteConfigHealth,
 } from "../flows/doctor-health-contribution-runners.config.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   prepareDoctorContext,
@@ -34,7 +34,7 @@ import {
 } from "./doctor-config-preflight.test-support.js";
 
 function writeConfig(home: string, config: Record<string, unknown>) {
-  return writeAurotroneConfig(home, {
+  return writeMaxConfig(home, {
     gateway: { mode: "local" },
     plugins: { enabled: false },
     ...config,
@@ -63,7 +63,7 @@ function withHome(
 ) {
   return () =>
     withDoctorConfigPreflightHome((home) =>
-      withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", ...environment(home) }, () =>
+      withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1", ...environment(home) }, () =>
         run(home),
       ),
     );
@@ -71,7 +71,7 @@ function withHome(
 
 const withQueueDefaultHome = useDoctorConfigPreflightHome();
 
-afterEach(closeAurotroneStateDatabaseForTest);
+afterEach(closeMaxStateDatabaseForTest);
 
 it(
   "keeps a valid Kubernetes reseed without metadata and still recovers a later invalid config",
@@ -127,12 +127,12 @@ it.each([
   "keeps steering defaults runtime-only and preserves authored config (included=$included, other repair=$otherRepair, value=$value)",
   async ({ included, otherRepair, value }) => {
     await withQueueDefaultHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
         const messages = {
           responsePrefix: "keep-prefix",
           ...(value === undefined ? {} : { queue: { allowCollaborativeSteering: value } }),
         };
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           agents: {
             entries: { main: otherRepair ? { $include: "./agent.json" } : {} },
           },
@@ -240,7 +240,7 @@ it(
       ...Object.keys(retired),
       "models.providers.custom.models.0.api",
       "2026.9.5",
-      "aurotrone doctor --fix",
+      "max doctor --fix",
       "latest",
     ]) {
       await expect.soft(repair).rejects.toThrow(setting);
@@ -333,8 +333,8 @@ it(
       await expectSettled(configPath);
     },
     () => ({
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
     }),
   ),
 );
@@ -372,7 +372,7 @@ it(
       }
       await expectSettled(configPath);
     },
-    () => ({ AUROTRONE_WORKSPACE_DIR: undefined }),
+    () => ({ MAX_WORKSPACE_DIR: undefined }),
   ),
 );
 
@@ -420,7 +420,7 @@ it.each(["agent", "defaults"] as const)(
             : "agents.defaults.heartbeat.activeHours.start",
         );
         expect(diagnostic).toContain(JSON.stringify(invalid));
-        expect(diagnostic).toContain("aurotrone doctor --fix");
+        expect(diagnostic).toContain("max doctor --fix");
       }
       await fs.writeFile(
         configPath,
@@ -483,7 +483,7 @@ const convergedRoster = (workspace: string) => ({
     entries: { main: {}, dev: {} },
   },
 });
-const mainLaunchDir = (config: AurotroneConfig, workspace: string) =>
+const mainLaunchDir = (config: MaxConfig, workspace: string) =>
   listConfiguredOwnerInputs(config, workspace).find((input) => input.agentId === "main")
     ?.workspaceDir;
 
@@ -543,9 +543,9 @@ it(
       const moved = path.join(home, "moved-workspace");
       await fs.mkdir(path.join(workspace, "main", "memory"), { recursive: true });
       await fs.writeFile(path.join(workspace, "main", "SOUL.md"), "agent persona");
-      await fs.mkdir(path.join(home, ".aurotrone"), { recursive: true });
+      await fs.mkdir(path.join(home, ".max"), { recursive: true });
       await fs.writeFile(
-        path.join(home, ".aurotrone", "defaults.json5"),
+        path.join(home, ".max", "defaults.json5"),
         '{ workspace: "${WORKSPACE_ROOT}", systemAgent: { agentId: "main" } }\n',
       );
       const configPath = await writeConfig(home, {
@@ -584,7 +584,7 @@ it(
           entries: { main: { default: true }, ops: {} },
         },
       });
-      const storePath = path.join(home, ".aurotrone", "cron", "jobs.json");
+      const storePath = path.join(home, ".max", "cron", "jobs.json");
       await saveCronJobsStore(storePath, {
         version: 1,
         jobs: [
@@ -599,7 +599,7 @@ it(
           }),
         ],
       });
-      const seededRows = loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath));
+      const seededRows = loadCronRows(openMaxStateDatabase().db, cronStoreKey(storePath));
       expect(seededRows).toMatchObject([{ agent_id: null }]);
       const seededJob: unknown = JSON.parse(seededRows[0]!.job_json);
       expect(seededJob).not.toHaveProperty("agentId");
@@ -617,7 +617,7 @@ it(
           main: snapshot.config.agents?.entries?.main?.models,
           ops: snapshot.config.agents?.entries?.ops?.models,
         };
-        const rows = loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath));
+        const rows = loadCronRows(openMaxStateDatabase().db, cronStoreKey(storePath));
         expect.soft(snapshot.valid, `pass ${pass}`).toBe(true);
         expect.soft(snapshot.config.agents?.defaults?.systemAgent?.agentId).toBe("ops");
         expect.soft(policies, `pass ${pass}`).toEqual({
@@ -635,7 +635,7 @@ it(
         first = { policies, rows };
       }
     },
-    (home) => ({ AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") }),
+    (home) => ({ MAX_STATE_DIR: path.join(home, ".max") }),
   ),
 );
 
@@ -647,7 +647,7 @@ it(
       gateway: { mode: "local" },
       plugins: { enabled: false },
     };
-    const configPath = await writeAurotroneConfig(home, canonical);
+    const configPath = await writeMaxConfig(home, canonical);
     expect(await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot())).toBe(true);
     const backup = await readText(configPath);
     await fs.writeFile(`${configPath}.bak`, backup);
@@ -667,7 +667,7 @@ it(
     await expect
       .soft(writeInitial(configPath))
       .rejects.toThrow(
-        /talk\.mode, talk\.transport, talk\.brain, talk\.model, talk\.voice[\s\S]*2026\.9\.5[\s\S]*aurotrone doctor --fix/,
+        /talk\.mode, talk\.transport, talk\.brain, talk\.model, talk\.voice[\s\S]*2026\.9\.5[\s\S]*max doctor --fix/,
       );
     expect.soft(await readText(configPath)).toBe(original);
     expect.soft(await readText(`${configPath}.bak`)).toBe(backup);

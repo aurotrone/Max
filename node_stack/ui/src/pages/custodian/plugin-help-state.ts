@@ -1,4 +1,4 @@
-import type { SystemAgentPluginReference } from "@aurotrone/gateway-protocol/system-agent-context";
+import type { SystemAgentPluginReference } from "@max/gateway-protocol/system-agent-context";
 import type { ApplicationContext } from "../../app/context.ts";
 import { CustodianSessionOwner } from "./custodian-session-owner.ts";
 

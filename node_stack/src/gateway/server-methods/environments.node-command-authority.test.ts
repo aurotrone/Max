@@ -130,10 +130,10 @@ it.each([
     } else {
       const remediation =
         state === "pending-approval"
-          ? "aurotrone nodes approve <requestId>"
+          ? "max nodes approve <requestId>"
           : state === "unauthorized"
             ? "gateway.nodes.commands.deny"
-            : "aurotrone plugins enable codex";
+            : "max plugins enable codex";
       expect(message).toContain(remediation);
       if (state === "undeclared") {
         expect(message).not.toContain("gateway.nodes.commands.allow");

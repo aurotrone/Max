@@ -1,13 +1,13 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { preparePublishedModelRuntimeChoice } from "../../agents/model-runtime-choice.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
 import { expectRpcError, expectRpcResult } from "./rpc-response.test-support.js";
 
 const fixture = vi.hoisted(() => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   return {
     config,
     beforeWrite: () => {},
@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => {
 vi.mock("../../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/config.js")>()),
   mutateConfigFileWithRetry: async (params: {
-    mutate: (draft: AurotroneConfig) => Promise<void>;
+    mutate: (draft: MaxConfig) => Promise<void>;
     writeOptions?: { assertConfigPathForWrite?: () => void };
   }) => {
     const draft = structuredClone(fixture.config);
@@ -39,7 +39,7 @@ vi.mock("../../agents/model-runtime-choice.js", () => ({
     typeof preparePublishedModelRuntimeChoice
   > => ({
     kind: "ready",
-    runtimeId: runtimeId ?? "aurotrone",
+    runtimeId: runtimeId ?? "max",
     validate: () => (fixture.current ? undefined : "Replaced"),
   }),
 }));

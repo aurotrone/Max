@@ -7,11 +7,11 @@ import { createDirectChatContext } from "../../gateway/server-chat.agent-events.
 import { authorizationClient } from "../../gateway/server-methods.authorization.test-support.js";
 import { preparePersonalProfileAction } from "../../gateway/server-methods/personal-profile-authorization.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { userChannelIdentitySubject } from "../../state/user-channel-identities.js";
 import {
   authorizeCanonicalUserChannelIdentity,
@@ -42,7 +42,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
 });
 
 const writeProfile = (run: (sql: ReturnType<typeof sessionSqlFixture>) => void) =>
-  admit(() => runAurotroneStateWriteTransaction(({ db }) => run(sessionSqlFixture(db))));
+  admit(() => runMaxStateWriteTransaction(({ db }) => run(sessionSqlFixture(db))));
 
 describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
   "%s profile authority workers",
@@ -72,7 +72,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     };
     const custody = (subject: string) =>
       admit(() => {
-        const { db } = openAurotroneStateDatabase();
+        const { db } = openMaxStateDatabase();
         return sessionSqlFixture(db)`SELECT authorization_id, authorization_basis_json
           FROM user_profile_identities WHERE subject = ${subject}`.get();
       });
@@ -88,7 +88,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         const person = profile(`native-fence-${rollback}`);
         const action = await prepareAction(person);
         const authority = await captureUserProfileAuthorityRead(
-          captureAurotroneStateWorkerContext({}).admission,
+          captureMaxStateWorkerContext({}).admission,
         );
         const bound = authority.bind(person.id)!;
         const readBound = prepareProfileAuthorityRead(structuredClone(bound.transferable));
@@ -103,7 +103,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
           );
         await expect(perform(true)).resolves.toMatchObject({ ok: true });
 
-        const { db } = admit(() => openAurotroneStateDatabase());
+        const { db } = admit(() => openMaxStateDatabase());
         const execute = db.exec.bind(db);
         let commits = 0;
         using _ = vi.spyOn(db, "exec").mockImplementation((sql) => {
@@ -120,7 +120,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         });
         const mutate = () =>
           admit(() =>
-            runAurotroneStateWriteTransaction(() => {
+            runMaxStateWriteTransaction(() => {
               setUserProfileRole(person.id, "member");
               expect([bound(), readBound(), readSettled()]).toEqual([true, "current", "current"]);
             }),
@@ -170,9 +170,9 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         role: "reviewer",
       });
       expect(custody(subject)).toEqual({ authorization_id: null, authorization_basis_json: null });
-      const context = captureAurotroneStateWorkerContext({});
+      const context = captureMaxStateWorkerContext({});
       await expect(
-        runAurotroneStateWorkerOperation(
+        runMaxStateWorkerOperation(
           context,
           (scope) =>
             scope.execute({
@@ -229,7 +229,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         const person = profile("lost-role-commit");
         const action = await prepareAction(person);
         const authority = await captureUserProfileAuthorityRead(
-          captureAurotroneStateWorkerContext({}).admission,
+          captureMaxStateWorkerContext({}).admission,
         );
         const bound = authority.bind(person.id)!;
         const readBound = prepareProfileAuthorityRead(structuredClone(bound.transferable));
@@ -237,7 +237,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
           structuredClone(authority.transferSettled(person.id)),
         );
         expect([bound(), readBound(), readSettled()]).toEqual([true, "current", "current"]);
-        const { db } = admit(() => openAurotroneStateDatabase());
+        const { db } = admit(() => openMaxStateDatabase());
         if (!isPostgresSqlConnection(db)) {
           throw new Error("Expected the configured PostgreSQL state owner");
         }

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listLineAccountIds } from "./accounts.js";
 import { lineConfigAdapter } from "./config-adapter.js";
@@ -29,7 +29,7 @@ describe("LINE config adapter", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     const nextCfg = lineConfigAdapter.deleteAccount!({ cfg, accountId: "default" });
 

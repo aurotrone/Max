@@ -4,12 +4,12 @@ import fs, { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs"
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { replaceFileAtomicSync } from "@max/fs-safe/atomic";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import pMap from "p-map";
 import { PRECOMPUTED_SUBCOMMAND_HELP_NAMES as PRECOMPUTED_SUBCOMMAND_HELP_COMMANDS } from "../src/cli/precomputed-help-commands.js";
 import type { RootHelpRenderOptions } from "../src/cli/program/root-help.js";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import { resolveCliStartupRootHelpBundleIdentity } from "./lib/cli-startup-root-help-bundle.js";
 import {
   inspectManagedProcessGroup,
@@ -290,7 +290,7 @@ function readBundledChannelCatalog(
       const raw = readFileSync(packageJsonPath, "utf8");
       signature.update(`${dirEntry.name}\0${raw}\0`);
       const parsed = JSON.parse(raw) as {
-        aurotrone?: {
+        max?: {
           channel?: {
             id?: unknown;
             order?: unknown;
@@ -298,12 +298,12 @@ function readBundledChannelCatalog(
           };
         };
       };
-      const id = parsed.aurotrone?.channel?.id;
+      const id = parsed.max?.channel?.id;
       if (typeof id !== "string" || !id.trim()) {
         continue;
       }
-      const orderRaw = parsed.aurotrone?.channel?.order;
-      const labelRaw = parsed.aurotrone?.channel?.label;
+      const orderRaw = parsed.max?.channel?.order;
+      const labelRaw = parsed.max?.channel?.label;
       entries.push({
         id: id.trim(),
         order: typeof orderRaw === "number" ? orderRaw : 999,
@@ -322,7 +322,7 @@ function readBundledChannelCatalog(
 }
 
 function createRootHelpRenderStateDir(): string {
-  return mkdtempSync(path.join(tmpdir(), "aurotrone-build-root-help-"));
+  return mkdtempSync(path.join(tmpdir(), "max-build-root-help-"));
 }
 
 function cleanupRootHelpRenderStateDir(stateDir: string): void {
@@ -382,19 +382,19 @@ function createIsolatedRootHelpRenderContext(
   const homeDir = path.join(stateDir, "home");
   const env: NodeJS.ProcessEnv = {
     HOME: homeDir,
-    LOGNAME: process.env.LOGNAME ?? process.env.USER ?? "aurotrone-build",
-    USER: process.env.USER ?? process.env.LOGNAME ?? "aurotrone-build",
+    LOGNAME: process.env.LOGNAME ?? process.env.USER ?? "max-build",
+    USER: process.env.USER ?? process.env.LOGNAME ?? "max-build",
     PATH: process.env.PATH ?? "",
     TMPDIR: process.env.TMPDIR ?? "/tmp",
     LANG: process.env.LANG ?? "C.UTF-8",
     LC_ALL: process.env.LC_ALL ?? "C.UTF-8",
     TERM: process.env.TERM ?? "dumb",
     NO_COLOR: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "",
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "",
+    MAX_STATE_DIR: stateDir,
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: {
         workspace: workspaceDir,
@@ -793,11 +793,11 @@ async function renderSourceCommandHelpText(
   renderContext: RootHelpRenderContext,
   taskContext?: RenderTaskContext,
 ): Promise<string> {
-  return await spawnText(["aurotrone.mjs", command, "--help"], {
+  return await spawnText(["max.mjs", command, "--help"], {
     cwd: rootDir,
     env: {
       ...renderContext.env,
-      AUROTRONE_DISABLE_CLI_STARTUP_HELP_FAST_PATH: "1",
+      MAX_DISABLE_CLI_STARTUP_HELP_FAST_PATH: "1",
     },
     failureMessage: `Failed to render source ${command} help`,
     onTerminalFailure: taskContext?.reportFailure,

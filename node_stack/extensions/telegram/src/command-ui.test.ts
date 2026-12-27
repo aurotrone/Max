@@ -1,13 +1,13 @@
 import {
   createEmptyPluginRegistry,
   withPluginRuntimeRegistryScope,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import {
   buildCommandsMessage,
   buildCommandsMessagePaginated,
-} from "aurotrone/plugin-sdk/command-status";
-import { createPluginCommandRuntime } from "aurotrone/plugin-sdk/plugin-command-runtime";
-import { matchPluginCommand, registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/command-status";
+import { createPluginCommandRuntime } from "max/plugin-sdk/plugin-command-runtime";
+import { matchPluginCommand, registerPluginCommand } from "max/plugin-sdk/plugin-runtime";
 import { expect, it } from "vitest";
 import { buildPluginTelegramMenuCommands } from "./bot-native-command-menu.js";
 import { buildCommandsPaginationKeyboard } from "./command-ui.js";

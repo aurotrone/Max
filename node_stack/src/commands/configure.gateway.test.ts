@@ -1,7 +1,7 @@
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { CONFIG_PATH } from "../config/paths.js";
 import { authorizeHttpGatewayConnect, resolveGatewayAuth } from "../gateway/auth.js";
 import { isTrustedProxyAddress } from "../gateway/net.js";
@@ -60,7 +60,7 @@ import { promptGatewayConfig } from "./configure.gateway.js";
 async function runGatewayPrompt(params: {
   selectQueue: string[];
   textQueue: Array<string | undefined>;
-  baseConfig?: AurotroneConfig;
+  baseConfig?: MaxConfig;
   randomToken?: string;
   confirmResult?: boolean;
 }) {
@@ -85,7 +85,7 @@ async function runTrustedProxyPrompt(params: {
   proxies?: string;
   bind?: "loopback" | "lan";
   tailscaleMode?: "off" | "serve" | "funnel";
-  baseConfig?: AurotroneConfig;
+  baseConfig?: MaxConfig;
   confirmResult?: boolean;
 }) {
   return runGatewayPrompt({
@@ -103,7 +103,7 @@ async function runTrustedProxyPrompt(params: {
 
 afterEach(() => vi.unstubAllEnvs());
 
-async function authorizeConfiguredProxy(config: AurotroneConfig, remoteAddress = "127.0.0.1") {
+async function authorizeConfiguredProxy(config: MaxConfig, remoteAddress = "127.0.0.1") {
   const req = new IncomingMessage(new Socket());
   Object.defineProperty(req.socket, "remoteAddress", { value: remoteAddress });
   req.headers = {
@@ -207,7 +207,7 @@ describe("promptGatewayConfig", () => {
 
   it("accepts runtime auth after consent for a mapped loopback proxy", async () => {
     const proxies = "::ffff:127.0.0.0/104";
-    vi.stubEnv("AUROTRONE_LOCALE", "en");
+    vi.stubEnv("MAX_LOCALE", "en");
     const result = await runTrustedProxyPrompt({
       textQueue: ["18789", "x-forwarded-user", "x-forwarded-proto", "", proxies],
       confirmResult: true,
@@ -253,9 +253,9 @@ describe("promptGatewayConfig", () => {
   it.each(["fresh", "rerun", "password"] as const)(
     "requires fresh loopback consent: %s",
     async (previous) => {
-      vi.stubEnv("AUROTRONE_LOCALE", "en");
+      vi.stubEnv("MAX_LOCALE", "en");
       const sameMode = previous === "rerun";
-      const auth: NonNullable<AurotroneConfig["gateway"]>["auth"] = {
+      const auth: NonNullable<MaxConfig["gateway"]>["auth"] = {
         mode: sameMode ? "trusted-proxy" : "password",
         ...(sameMode ? {} : { password: "old-password" }),
         trustedProxy: {
@@ -288,7 +288,7 @@ describe("promptGatewayConfig", () => {
       const refusalMessage = mocks.note.mock.calls.at(-1)?.[0];
       expect(refusalMessage).toContain("will be rejected");
       expect(refusalMessage).toContain("trusted_proxy_loopback_source");
-      expect(refusalMessage).toContain("https://docs.aurotrone.ai/gateway/trusted-proxy-auth");
+      expect(refusalMessage).toContain("https://docs.max.ai/gateway/trusted-proxy-auth");
       expect(await authorizeConfiguredProxy(result.config)).toMatchObject({
         ok: false,
         reason: "trusted_proxy_loopback_source",
@@ -309,15 +309,15 @@ describe("promptGatewayConfig", () => {
   });
 
   it("stores gateway token as SecretRef when token source is ref", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "env-gateway-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "env-gateway-token");
     const result = await runGatewayPrompt({
       selectQueue: ["loopback", "token", "off", "ref"],
-      textQueue: ["18789", "AUROTRONE_GATEWAY_TOKEN"],
+      textQueue: ["18789", "MAX_GATEWAY_TOKEN"],
     });
 
     expect(result.config.gateway?.auth).toEqual({
       mode: "token",
-      token: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" },
+      token: { source: "env", provider: "default", id: "MAX_GATEWAY_TOKEN" },
     });
   });
 });

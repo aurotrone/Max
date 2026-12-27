@@ -196,7 +196,7 @@ export function DevicePermissionsPage() {
     );
   }
   return (
-    <aurotrone-device-permissions-page>
+    <max-device-permissions-page>
       <SettingsPageHeader
         title={titleForRoute("device-permissions", t)}
         subtitle={
@@ -207,7 +207,7 @@ export function DevicePermissionsPage() {
                 : "configPage.deviceSettings.permissionsIntroIos",
             )}{" "}
             <LearnMoreLink
-              url={`https://docs.aurotrone.ai/platforms/${snapshot()?.device.platform ?? "macos"}`}
+              url={`https://docs.max.ai/platforms/${snapshot()?.device.platform ?? "macos"}`}
             />
           </>
         }
@@ -231,6 +231,6 @@ export function DevicePermissionsPage() {
           </Show>
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-device-permissions-page>
+    </max-device-permissions-page>
   );
 }

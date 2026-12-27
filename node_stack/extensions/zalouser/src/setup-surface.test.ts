@@ -1,10 +1,10 @@
-import { installChannelDmPolicyContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { installChannelDmPolicyContractSuite } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createQueuedWizardPrompter,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 
 // oxfmt-ignore
@@ -26,7 +26,7 @@ function runSetup({
   prompter = createPrompter(prompts),
   ...params
 }: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   prompts?: Parameters<typeof createPrompter>[0];
   prompter?: Prompter;
   accountOverrides?: Record<string, string>;
@@ -243,7 +243,7 @@ it.each(["pairing", "open"] as const)(
             },
           },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       prompts: { note, dmPolicy: policy },
       options: { quickstartDefaults: true },
       accountOverrides: { zalouser: "work" },

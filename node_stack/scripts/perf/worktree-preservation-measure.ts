@@ -27,7 +27,7 @@ fs.mkdirSync(output);
 execFileSync("chattr", ["+C", output]);
 const repo = path.join(output, "repo");
 execFileSync("cp", ["-a", "--reflink=auto", values.repo, repo]);
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
 if (baseline) {
   await import("./worker-retained-heap-preload.js");
 }
@@ -37,8 +37,8 @@ for (const name of Object.keys(process.env)) {
   }
 }
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
-  AUROTRONE_HOME: output,
+  MAX_STATE_DIR: path.join(output, "state"),
+  MAX_HOME: output,
   TMPDIR: path.join(output, "tmp"),
   GIT_CONFIG_GLOBAL: os.devNull,
   GIT_CONFIG_SYSTEM: os.devNull,
@@ -46,17 +46,17 @@ Object.assign(process.env, {
   GIT_ATTR_NOSYSTEM: "1",
 });
 fs.mkdirSync(process.env.TMPDIR!);
-const agentDir = path.join(process.env.AUROTRONE_STATE_DIR!, "agents/main/agent");
+const agentDir = path.join(process.env.MAX_STATE_DIR!, "agents/main/agent");
 fs.mkdirSync(agentDir, { recursive: true });
 execFileSync("chattr", ["+C", agentDir]);
 if (values.kind !== "scratch") {
   fs.copyFileSync(
     values["agent-db"],
-    path.join(agentDir, "aurotrone-agent.sqlite"),
+    path.join(agentDir, "max-agent.sqlite"),
     fs.constants.COPYFILE_FICLONE_FORCE,
   );
 }
-const clockKey = Symbol.for("aurotrone.perf.preservation-now");
+const clockKey = Symbol.for("max.perf.preservation-now");
 let now = Date.now();
 Object.defineProperty(globalThis, clockKey, { value: () => now, configurable: true });
 const sourceRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -76,7 +76,7 @@ const hooks = registerHooks({
         .slice(clock)
         .replace(
           "const now = Date.now();",
-          'const now = globalThis[Symbol.for("aurotrone.perf.preservation-now")]();',
+          'const now = globalThis[Symbol.for("max.perf.preservation-now")]();',
         );
     return { source, format: "module-typescript", shortCircuit: true };
   },
@@ -121,7 +121,7 @@ try {
       packs,
       fs.readdirSync(packs).find((name) => name.endsWith(".pack"))!,
     );
-    const clone = path.join(created.path, ".aurotrone/tmp/landing/native");
+    const clone = path.join(created.path, ".max/tmp/landing/native");
     fs.mkdirSync(path.dirname(clone), { recursive: true });
     git("clone", "--local", "--no-checkout", repo, clone);
     assert.equal(fs.statSync(sharedPack).nlink, 2);

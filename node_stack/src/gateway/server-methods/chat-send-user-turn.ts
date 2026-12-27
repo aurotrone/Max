@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_IDS,
   isNativeAppUiClient,
@@ -6,7 +6,7 @@ import {
 import { resolveAgentDir, resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { bindRequesterProfile } from "../../auto-reply/requester-profile.js";
 import type { RuntimeMsgContext as MsgContext } from "../../auto-reply/templating.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   DEFAULT_ECHO_TRANSCRIPT_FORMAT,
   formatAudioTranscriptForAgent,
@@ -55,7 +55,7 @@ const audioPreflightLoader = createLazyImportLoader(
 
 async function prepareChatUiAudio(params: {
   agentId: string;
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   ctx: MsgContext;
   assertCurrent: () => void;
   clientInfo: NormalizedChatSendRequest["clientInfo"];
@@ -237,7 +237,7 @@ export function prepareChatSendUserTurn(params: {
   attachments: PreparedChatSendAttachments;
   client: GatewayRequestHandlerOptions["client"];
   logGateway: GatewayRequestContext["logGateway"];
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
   assertInputCurrent?: () => void;
   userTurn: {
     baseInput: UserTurnInput;

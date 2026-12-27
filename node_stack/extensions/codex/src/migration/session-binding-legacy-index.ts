@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { decodeUtf8Input, Utf8InputError } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/file-access-runtime";
+import { decodeUtf8Input, Utf8InputError } from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 type LegacySessionIndexEntry = {
   sessionId: string;

@@ -1,6 +1,6 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import type { RawData, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import type { RawData, WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import type { BrowserRelayProofFields } from "./auth-v2-crypto.js";
 import {

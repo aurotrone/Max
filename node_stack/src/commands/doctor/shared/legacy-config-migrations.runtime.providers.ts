@@ -7,7 +7,7 @@ const LEGACY_OPENAI_CODEX_PLUGIN_ID = "openai-codex";
 const OPENAI_PLUGIN_ID = "openai";
 const LEGACY_CODEX_SUPERVISOR_PLUGIN_ID = "codex-supervisor";
 const CODEX_PLUGIN_ID = "codex";
-const RETIRED_ACCESS_PLUGIN_ID = "aurotrone-id-access";
+const RETIRED_ACCESS_PLUGIN_ID = "max-id-access";
 
 function normalizePluginIdForMigration(value: unknown): string | undefined {
   return typeof value === "string" ? value.trim().toLowerCase() : undefined;
@@ -173,7 +173,7 @@ function migrateLegacyCodexSupervisorPlugin(raw: Record<string, unknown>): strin
   return changes;
 }
 
-function removeRetiredAurotroneIdAccessPolicy(raw: Record<string, unknown>): string[] {
+function removeRetiredMaxIdAccessPolicy(raw: Record<string, unknown>): string[] {
   const plugins = isRecord(raw.plugins) ? raw.plugins : undefined;
   if (!plugins) {
     return [];
@@ -186,7 +186,7 @@ function removeRetiredAurotroneIdAccessPolicy(raw: Record<string, unknown>): str
     if (Array.isArray(list) && list.some(isAccessPlugin)) {
       plugins[key] = list.filter((entry) => !isAccessPlugin(entry));
       changes.push(
-        `Removed aurotrone-id-access from plugins.${key}; the Access page is part of the Control UI.`,
+        `Removed max-id-access from plugins.${key}; the Access page is part of the Control UI.`,
       );
     }
   }
@@ -222,17 +222,17 @@ function pluginPolicyMigration(
 export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_PROVIDERS: LegacyConfigMigrationSpec[] = [
   pluginPolicyMigration(
     "plugins.codex-supervisor->plugins.codex.config.supervision",
-    'plugins.entries.codex-supervisor and related plugin policy references are retired; use plugins.entries.codex.config.supervision. Run "aurotrone doctor --fix".',
+    'plugins.entries.codex-supervisor and related plugin policy references are retired; use plugins.entries.codex.config.supervision. Run "max doctor --fix".',
     migrateLegacyCodexSupervisorPlugin,
   ),
   pluginPolicyMigration(
-    "plugins.aurotrone-id-access->removed",
-    'plugins.aurotrone-id-access references are retired; the Access page is part of the Control UI. Run "aurotrone doctor --fix".',
-    removeRetiredAurotroneIdAccessPolicy,
+    "plugins.max-id-access->removed",
+    'plugins.max-id-access references are retired; the Access page is part of the Control UI. Run "max doctor --fix".',
+    removeRetiredMaxIdAccessPolicy,
   ),
   pluginPolicyMigration(
     "plugins.openai-codex->plugins.openai",
-    'plugins.openai-codex references are retired; use the openai plugin id. Run "aurotrone doctor --fix".',
+    'plugins.openai-codex references are retired; use the openai plugin id. Run "max doctor --fix".',
     rewriteLegacyOpenAICodexPluginPolicy,
   ),
   {
@@ -242,7 +242,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_PROVIDERS: LegacyConfigMigrationSp
         path: ["tools", "web", "x_search"],
         match: isRecord,
         message:
-          'Use plugins.entries.xai.config.xSearch for tools.web.x_search settings and plugins.entries.xai.config.webSearch.apiKey for the API key. Run "aurotrone doctor --fix".',
+          'Use plugins.entries.xai.config.xSearch for tools.web.x_search settings and plugins.entries.xai.config.webSearch.apiKey for the API key. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {

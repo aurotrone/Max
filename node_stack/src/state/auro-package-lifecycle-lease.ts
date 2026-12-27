@@ -3,13 +3,13 @@ import {
   auroPackageLifecycleLeaseKey,
   type AuroPackageLifecycleArtifact,
 } from "./auro-package-lifecycle-lease-key.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { MaxStateLeaseError } from "./max-state-lease-error.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "./aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "./max-state-lease.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 
 export type AuroPackageLifecycleLeaseIdentity = {
   scope: typeof AURO_PACKAGE_LIFECYCLE_LEASE_SCOPE;
@@ -24,7 +24,7 @@ export type AuroPackageLifecycleLease = {
   release: () => Promise<void> | void;
 };
 
-type AuroPackageLifecycleLeaseOptions = AurotroneStateDatabaseOptions & {
+type AuroPackageLifecycleLeaseOptions = MaxStateDatabaseOptions & {
   required?: boolean;
 };
 
@@ -73,7 +73,7 @@ export async function acquireAuroPackageLifecycleLease(
   } catch (error) {
     if (
       options.required ||
-      (error instanceof AurotroneStateLeaseError && error.code === "AUROTRONE_STATE_LEASE_HELD")
+      (error instanceof MaxStateLeaseError && error.code === "MAX_STATE_LEASE_HELD")
     ) {
       throw error;
     }
@@ -84,16 +84,16 @@ export async function acquireAuroPackageLifecycleLease(
 export function withAuroPackageLifecycleLease<T>(
   artifact: AuroPackageLifecycleArtifact,
   operation: (
-    lease: AurotroneStateAsyncLeaseContext,
+    lease: MaxStateAsyncLeaseContext,
     identity: AuroPackageLifecycleLeaseIdentity,
   ) => Promise<T>,
-  options: AurotroneStateDatabaseOptions & { signal?: AbortSignal } = {},
+  options: MaxStateDatabaseOptions & { signal?: AbortSignal } = {},
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     env: options.env,
     path: options.database?.path ?? options.path,
   });
-  return withAurotroneStateLeaseAsync(
+  return withMaxStateLeaseAsync(
     {
       scope: AURO_PACKAGE_LIFECYCLE_LEASE_SCOPE,
       key: auroPackageLifecycleLeaseKey(artifact),

@@ -2,17 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
 import { recordAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { repairDoctorAgentDeletionJournal } from "./doctor-agent-deletion-journal.js";
 import { prepareDoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import {
@@ -30,9 +30,9 @@ it.each([
   "recorded-empty",
   "recorded-secondary",
 ] as const)("verifies required agents after schema-26 repair (%s)", async (scenario) => {
-  await withAurotroneTestState({ scenario: "empty" }, async (state) => {
+  await withMaxTestState({ scenario: "empty" }, async (state) => {
     const agentId = scenario === "recorded-secondary" ? "worker" : "main";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         entries: { main: {}, ...(agentId === "worker" ? { worker: {} } : {}) },
         defaults: { systemAgent: { agentId: "main" } },
@@ -40,12 +40,12 @@ it.each([
       plugins: { enabled: false },
     };
     await state.writeConfig(cfg);
-    const shared = openAurotroneStateDatabase({ env: state.env });
+    const shared = openMaxStateDatabase({ env: state.env });
     if (scenario !== "intact") {
       shared.db.exec("DROP TABLE agent_deletion_journal");
     }
-    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(state.env));
-    const pathname = path.join(state.agentDir(agentId), "aurotrone-agent.sqlite");
+    await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(state.env));
+    const pathname = path.join(state.agentDir(agentId), "max-agent.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     const transcript =
       '{"type":"message","id":"reply","parentId":null,"timestamp":1,"message":{"role":"assistant","content":[{"type":"text","text":"preserved schema-26 reply"}]}}';
@@ -53,7 +53,7 @@ it.each([
     const seedSql = sessionSqlFixture(seed);
     seed.exec(
       fs.readFileSync(
-        new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
+        new URL("../../test/fixtures/sqlite/max-agent-schema-v26.sql", import.meta.url),
         "utf8",
       ),
     );
@@ -87,7 +87,7 @@ it.each([
     }
     seed.close();
     if (scenario.startsWith("recorded-")) {
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (database) => recordAgentDeletionRecoveryHolds(database, [{ agentId, path: pathname }]),
         { env: state.env },
       );
@@ -126,7 +126,7 @@ it.each([
       using migrated = new DatabaseSync(pathname, { readOnly: true });
       const sql = sessionSqlFixture(migrated);
       expect(sql`PRAGMA user_version`.get()).toEqual({
-        user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+        user_version: MAX_AGENT_SCHEMA_VERSION,
       });
       expect(sql`SELECT event_json FROM transcript_events`.all()).toEqual(
         empty ? [] : [{ event_json: transcript }],

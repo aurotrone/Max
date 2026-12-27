@@ -3,8 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { TextDecoder } from "node:util";
-import { safeStatSync } from "@aurotrone/fs-safe/path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeStatSync } from "@max/fs-safe/path";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   classifySessionFileEntry,
   migrateSessionFileEntryToCurrentVersion,
@@ -30,12 +30,12 @@ import {
   resolveAllAgentSessionStoreCandidateTargetsSync,
   resolveConfiguredAgentDatabaseTargets,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { createRetainedAgentDatabaseMatcher } from "../state/agent-deletion-discovery.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import { tableExists, tableHasColumn } from "../state/max-state-db-schema-helpers.js";
 import { getDatabaseEngineInput } from "./database-engine/context.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
@@ -273,7 +273,7 @@ function assertTranscriptFileUnchanged(
     current.size !== expected.size
   ) {
     throw new Error(
-      "Legacy transcript changed during import; stop active session writers and rerun `aurotrone doctor --fix`.",
+      "Legacy transcript changed during import; stop active session writers and rerun `max doctor --fix`.",
     );
   }
 }
@@ -364,7 +364,7 @@ export function readSessionImportValidationSnapshot(
     return readOnlySqliteValidationSnapshot(target, env);
   }
   try {
-    const result = withAurotroneAgentDatabaseReadOnly(
+    const result = withMaxAgentDatabaseReadOnly(
       ({ db }) => readSessionValidationRows(db),
       resolveTargetSqliteOptions(target, env),
     );
@@ -585,13 +585,13 @@ export function resolveTargetSqlitePath(
   target: SessionStoreTarget,
   env?: NodeJS.ProcessEnv,
 ): string {
-  return resolveAurotroneAgentSqlitePath(resolveTargetSqliteOptions(target, env));
+  return resolveMaxAgentSqlitePath(resolveTargetSqliteOptions(target, env));
 }
 
 export function projectExistingAgentDatabaseTargets(
   targets: readonly SessionStoreTarget[],
   env: NodeJS.ProcessEnv,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ExistingAgentDatabaseTarget[] {
   const seenPaths = new Set<string>();
   const isRetained = createRetainedAgentDatabaseMatcher(env, () =>
@@ -618,7 +618,7 @@ export function projectExistingAgentDatabaseTargets(
 }
 
 export function listExistingAgentDatabaseTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): ExistingAgentDatabaseTarget[] {
   return projectExistingAgentDatabaseTargets(

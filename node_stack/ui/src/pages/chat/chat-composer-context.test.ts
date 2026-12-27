@@ -363,7 +363,7 @@ describe("renderChatComposer context usage", () => {
   it("does not take a provider from transcript replies", () => {
     const session = sessionRow({
       model: "gateway-injected",
-      modelProvider: "aurotrone",
+      modelProvider: "max",
       estimatedCostUsd: 0.03,
     });
     const composerProps = {
@@ -538,7 +538,7 @@ describe("renderChatComposer context usage", () => {
         }),
         assistant({
           model: "gateway-injected",
-          provider: "aurotrone",
+          provider: "max",
           usage: { cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
         }),
       ],

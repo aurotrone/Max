@@ -6,8 +6,8 @@ import type { RecoveryCleanupReport } from "../commands/doctor-session-sqlite-re
 import { useDoctorSessionSqliteTestFixture } from "../commands/doctor-session-sqlite.test-support.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { readSessionSqliteMigrationManifest } from "../infra/session-sqlite-migration-manifest.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -69,16 +69,16 @@ it.each(["write", "replace"] as const)(
     expect(originals.size).toBe(2);
     const trajectory = fixture.target.completedMoves.find((move) => move.kind === "trajectory");
     expect(trajectory?.artifact?.classification).toBe("protected");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await withEnvAsync(
       {
         ...createAuthorityGatewayTestEnv(),
         HOME: fixture.store.tempDir,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_AGENT_DIR: undefined,
-        AUROTRONE_STATE_DIR: fixture.store.stateDir,
-        AUROTRONE_CONFIG_PATH: fixture.store.configPath,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_AGENT_DIR: undefined,
+        MAX_STATE_DIR: fixture.store.stateDir,
+        MAX_CONFIG_PATH: fixture.store.configPath,
       },
       async () => {
         const { client, server } = await startGatewayWithClient({
@@ -103,7 +103,7 @@ it.each(["write", "replace"] as const)(
         let changed = false;
         try {
           await server.startupSettled;
-          const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath());
+          const owner = captureGatewayStateOwner(resolveMaxStateSqlitePath());
           expect(owner?.ownerId).toBeTruthy();
           const configBefore = fs.readFileSync(fixture.store.configPath);
           observation.beforeAdmission = () => {

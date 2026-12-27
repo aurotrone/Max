@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { stateFileArchiveDirectory, stateFileBackupResources } from "./doctor-backup-resources.js";
 import {
   MSTEAMS_DELEGATED_TOKEN_KEY,
@@ -97,7 +97,7 @@ function retiredJsonMigration(
 ): PluginDoctorStateMigration {
   const guidance =
     `Microsoft Teams ${label} JSON state predates June 2026. ` +
-    'Install Aurotrone 2026.9.5, run "aurotrone doctor --fix", then upgrade to latest. ' +
+    'Install Max 2026.9.5, run "max doctor --fix", then upgrade to latest. ' +
     "The legacy source was left untouched.";
   return {
     id: `msteams-${name}-json-to-plugin-state`,

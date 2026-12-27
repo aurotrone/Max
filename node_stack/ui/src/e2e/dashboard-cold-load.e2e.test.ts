@@ -44,7 +44,7 @@ suite.define(() => {
           let reloading = false;
           let boardDocumentRequests = 0;
           let widgetHtml = buildWidgetDocument(title, "<h1>All systems ready</h1>");
-          await page.route("**/__aurotrone__/board/**", async (route) => {
+          await page.route("**/__max__/board/**", async (route) => {
             if (reloading) {
               boardDocumentRequests += 1;
               documentRequested.resolve();
@@ -62,7 +62,7 @@ suite.define(() => {
               title,
               sizeW: 12,
               sizeH: 8,
-              frameUrl: `${new URL(suite.server.baseUrl).origin}/__aurotrone__/board/${encodeURIComponent(sessionKey)}/mission/index.html?bt=synthetic-ticket`,
+              frameUrl: `${new URL(suite.server.baseUrl).origin}/__max__/board/${encodeURIComponent(sessionKey)}/mission/index.html?bt=synthetic-ticket`,
               viewTicket: "synthetic-ticket",
               viewTicketTtlMs: 1_200_000,
               viewGeneration: "0123456789abcdef0123456789abcdef",
@@ -115,23 +115,23 @@ suite.define(() => {
           await expect
             .poll(() =>
               page
-                .locator("aurotrone-board-view")
+                .locator("max-board-view")
                 .evaluate((view) => view.closest("[data-region]")?.getAttribute("data-region")),
             )
             .toBe("main");
           const readSnapshots = () =>
             page.evaluate(async () => {
               const boot = Object.keys(localStorage).some((key) =>
-                key.startsWith("aurotrone.control.bootRecord.v1:"),
+                key.startsWith("max.control.bootRecord.v1:"),
               );
               if (
-                !(await indexedDB.databases()).some((db) => db.name === "aurotrone-chat-snapshots")
+                !(await indexedDB.databases()).some((db) => db.name === "max-chat-snapshots")
               ) {
                 return { boot, sidebar: false, snapshots: [] };
               }
               return new Promise<{ boot: boolean; sidebar: boolean; snapshots: unknown[] }>(
                 (resolve, reject) => {
-                  const open = indexedDB.open("aurotrone-chat-snapshots");
+                  const open = indexedDB.open("max-chat-snapshots");
                   open.addEventListener("error", () =>
                     reject(open.error ?? new Error("Boot snapshot open failed")),
                   );
@@ -195,7 +195,7 @@ suite.define(() => {
                 if (
                   effect instanceof KeyframeEffect &&
                   effect.target instanceof Element &&
-                  effect.target.closest("aurotrone-panel-loading-skeleton") &&
+                  effect.target.closest("max-panel-loading-skeleton") &&
                   effect.getKeyframes().some((frame) => frame.visibility !== undefined)
                 ) {
                   animation.pause();
@@ -231,7 +231,7 @@ suite.define(() => {
                   empty: Boolean(pane?.querySelector(".agent-chat__empty")),
                   board: Boolean(bounds && bounds.width > 0 && bounds.height > 0),
                   shimmers: [
-                    ...pane!.querySelectorAll("aurotrone-panel-loading-skeleton .skeleton"),
+                    ...pane!.querySelectorAll("max-panel-loading-skeleton .skeleton"),
                   ].filter((node) => {
                     const box = node.getBoundingClientRect();
                     return (

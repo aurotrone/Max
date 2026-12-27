@@ -25,11 +25,11 @@ export async function preparePackage(params: {
   inheritIgnoreScripts?: boolean;
   onStep?: (name: string, status: "in_progress" | "completed") => void | Promise<void>;
 }): Promise<PrepareResult> {
-  const releaseRoot = path.join(params.staging, "aurotrone");
+  const releaseRoot = path.join(params.staging, "max");
   const deadline = Date.now() + params.timeoutMs;
   const bun = runsOnBun(params.node);
   const env: NodeJS.ProcessEnv = withNodeRuntimePath(params.env ?? process.env, params.node);
-  delete env.AUROTRONE_UPDATE_IN_PROGRESS;
+  delete env.MAX_UPDATE_IN_PROGRESS;
   applyNpmFreshnessBypassEnv(env, new Date(), { npmConfigCwd: params.staging });
   const remaining = () => {
     const ms = deadline - Date.now();
@@ -105,8 +105,8 @@ export async function preparePackage(params: {
       workspaces?: unknown;
       scripts?: Record<string, string>;
     } = JSON.parse(manifestBytes.toString("utf8"));
-    if (manifest.name !== "aurotrone") {
-      throw new Error("Prepared archive is not the aurotrone package.");
+    if (manifest.name !== "max") {
+      throw new Error("Prepared archive is not the max package.");
     }
     const version = typeof manifest.version === "string" ? manifest.version.trim() : "";
     if (!version) {
@@ -156,7 +156,7 @@ export async function preparePackage(params: {
         }
       }
       const spec = `file:${path.resolve(archivePath)}`;
-      const dependencies = { aurotrone: spec };
+      const dependencies = { max: spec };
       await fs.writeFile(
         path.join(prefix, "package.json"),
         JSON.stringify({ private: true, dependencies, allowScripts: { [spec]: true } }),
@@ -167,7 +167,7 @@ export async function preparePackage(params: {
           lockfileVersion: 3,
           packages: {
             "": { dependencies },
-            "node_modules/aurotrone": { ...manifest, resolved: spec },
+            "node_modules/max": { ...manifest, resolved: spec },
           },
         }),
       );
@@ -191,7 +191,7 @@ export async function preparePackage(params: {
         ),
       );
       await renameStagedNpmPackageRoot(
-        path.join(prefix, "node_modules", "aurotrone"),
+        path.join(prefix, "node_modules", "max"),
         releaseRoot,
         process.platform,
         deadline,

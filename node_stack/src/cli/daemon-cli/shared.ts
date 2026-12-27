@@ -65,11 +65,11 @@ export function resolveDaemonInstallBlockMessage(
   if (process.platform === "linux" && hasSudoToRootSystemdUserManagerMismatch(env)) {
     return (
       "Gateway install blocked: Refusing a sudo-to-root systemd user-service install because " +
-      "Aurotrone state and service files would belong to root while systemctl targets the " +
+      "Max state and service files would belong to root while systemctl targets the " +
       "invoking user's manager. Rerun the same command without sudo. If [unsafe-permissions] " +
       "blocked the non-sudo command, repair the reported directory with `chmod go-w <path>` " +
       "and retry; do not use sudo or --force to bypass it. " +
-      "See https://docs.aurotrone.ai/cli/gateway#install-identity."
+      "See https://docs.max.ai/cli/gateway#install-identity."
     );
   }
   return undefined;
@@ -91,9 +91,9 @@ export function assertGatewayServiceActionAllowed(
 }
 
 export function formatDaemonServiceInstallCommand(env: NodeJS.ProcessEnv, port?: number): string {
-  const servicePort = port ?? parseTcpPort(env.AUROTRONE_GATEWAY_PORT);
+  const servicePort = port ?? parseTcpPort(env.MAX_GATEWAY_PORT);
   return formatCliCommand(
-    `aurotrone gateway install --force${servicePort ? ` --port ${servicePort}` : ""}`,
+    `max gateway install --force${servicePort ? ` --port ${servicePort}` : ""}`,
     env,
   );
 }
@@ -116,11 +116,11 @@ export function resolveDaemonServiceInstallGuidance(
     return block;
   }
   if (hasGatewayServiceLauncherOverride(service?.command)) {
-    return "An operator-owned launcher override prevents automatic repair. Run `aurotrone gateway status --deep`, then update or remove the override. On systemd, inspect it with systemctl cat (--user for user services) and reload the manager after editing. Reinstalling alone will not fix it.";
+    return "An operator-owned launcher override prevents automatic repair. Run `max gateway status --deep`, then update or remove the override. On systemd, inspect it with systemctl cat (--user for user services) and reload the manager after editing. Reinstalling alone will not fix it.";
   }
   return service?.stopped
     ? `Stopped service definitions are preserved; run \`${formatDaemonServiceInstallCommand(env, service.port)}\` from the active CLI. Installation may start the service.`
-    : `Run \`${formatCliCommand("aurotrone doctor --fix", env)}\` or \`${formatDaemonServiceInstallCommand(env, service?.port)}\` from the active CLI.`;
+    : `Run \`${formatCliCommand("max doctor --fix", env)}\` or \`${formatDaemonServiceInstallCommand(env, service?.port)}\` from the active CLI.`;
 }
 
 export function formatGatewayServiceInstallationDrift(
@@ -142,7 +142,7 @@ export function formatGatewayServiceInstallationDrift(
   }
   const recovery = override
     ? `Use the CLI from ${serviceRoot} to check or repair this Gateway.`
-    : `Run \`${formatCliCommand("aurotrone update", env)}\` or use the CLI from ${serviceRoot}.`;
+    : `Run \`${formatCliCommand("max update", env)}\` or use the CLI from ${serviceRoot}.`;
   const guidance = resolveDaemonServiceInstallGuidance(undefined, env, service);
   return guidance ? `${facts} ${recovery} ${guidance}` : `${facts} ${recovery}`;
 }
@@ -193,12 +193,12 @@ export function resolveRuntimeStatusColor(status: string | undefined): (value: s
 }
 
 const SAFE_DAEMON_ENV_KEYS = [
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_PORT",
-  "AUROTRONE_CONFIG_READONLY",
-  "AUROTRONE_NIX_MODE",
+  "MAX_PROFILE",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_PORT",
+  "MAX_CONFIG_READONLY",
+  "MAX_NIX_MODE",
 ];
 
 function filterDaemonEnv(env: Record<string, string> | undefined): Record<string, string> {
@@ -252,7 +252,7 @@ export function resolveLaunchdInspectionWarnings(service: {
   }
   if (service.staleLaunchdInspectionError) {
     warnings.push(
-      terminalText`Could not inspect stale Aurotrone updater launchd jobs: ${service.staleLaunchdInspectionError}; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun ${formatCliCommand("aurotrone doctor")}.`,
+      terminalText`Could not inspect stale Max updater launchd jobs: ${service.staleLaunchdInspectionError}; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun ${formatCliCommand("max doctor")}.`,
     );
   }
   return warnings;
@@ -263,13 +263,13 @@ export function renderGatewayServiceStartHints(env: NodeJS.ProcessEnv = process.
   if (container) {
     return [`Restart the container or the service that manages it for ${container}.`];
   }
-  const profile = env.AUROTRONE_PROFILE;
+  const profile = env.MAX_PROFILE;
   const installHint =
     resolveDaemonInstallBlockMessage("gateway", env) ??
-    formatCliCommand("aurotrone gateway install", env);
+    formatCliCommand("max gateway install", env);
   return buildPlatformServiceStartHints({
     installHint,
-    startCommand: formatCliCommand("aurotrone gateway start", env),
+    startCommand: formatCliCommand("max gateway start", env),
     launchAgentPlistPath: `~/Library/LaunchAgents/${resolveGatewayLaunchAgentLabel(profile)}.plist`,
     systemdServiceName: resolveGatewaySystemdServiceName(profile),
     windowsTaskName: resolveGatewayWindowsTaskName(profile),
@@ -278,14 +278,14 @@ export function renderGatewayServiceStartHints(env: NodeJS.ProcessEnv = process.
 
 export function renderGatewayServiceStopHints(): string[] {
   return [
-    `Run ${formatCliCommand("aurotrone gateway status --deep")} to inspect the service, then retry.`,
+    `Run ${formatCliCommand("max gateway status --deep")} to inspect the service, then retry.`,
   ];
 }
 
 export function renderGatewayServiceUninstallHints(): string[] {
   return [
     ...renderGatewayServiceStopHints(),
-    "To remove the service manually, see https://docs.aurotrone.ai/install/uninstall#manual-service-removal-cli-not-installed",
+    "To remove the service manually, see https://docs.max.ai/install/uninstall#manual-service-removal-cli-not-installed",
   ];
 }
 

@@ -5,13 +5,13 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type { UserProfileAuthLink } from "../../state/user-model-accounts.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 import {
   setupModelAccountConnectTest,
@@ -377,7 +377,7 @@ describe("users model-account control plane", () => {
 });
 
 it("uses the canonical profile role for administrator access, not the membership label", async () => {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const { captureResidentUserProfileAccess } = await vi.importActual<
       typeof import("../../state/user-profile-list.js")
     >("../../state/user-profile-list.js");
@@ -393,7 +393,7 @@ it("uses the canonical profile role for administrator access, not the membership
     });
     const profile = ensureProfileForEmail("account-admin@example.test");
     setUserProfileRole(profile.id, "admin");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       gateway: {
         roles: {
           default: "reader",
@@ -420,9 +420,9 @@ it("uses the canonical profile role for administrator access, not the membership
       accountId: "account-admin",
       role: "reader",
     };
-    setAurotroneIdTunnelPrincipalLookup(() => principal);
+    setMaxIdTunnelPrincipalLookup(() => principal);
     const admin = createClient(profile.id, ["operator.admin"]);
-    admin.internal = { aurotroneIdPrincipal: principal };
+    admin.internal = { maxIdPrincipal: principal };
     listUserModelAccounts.mockReturnValue({ accounts: [] });
     try {
       const response = await rpc("users.listModelAccounts", { profileId: "profile-other" }, admin);
@@ -437,7 +437,7 @@ it("uses the canonical profile role for administrator access, not the membership
         await rpc("users.listModelAccounts", { profileId: "profile-other" }, admin),
       ).toHaveBeenCalledWith(false, undefined, expect.objectContaining({ code: "FORBIDDEN" }));
     } finally {
-      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
       clearRuntimeConfigSnapshot();
     }
     expect(listUserModelAccounts).not.toHaveBeenCalled();

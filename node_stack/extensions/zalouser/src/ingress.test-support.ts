@@ -1,13 +1,13 @@
 import {
   createChannelIngressQueueForTests,
   observeChannelIngressQueueWrite,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "aurotrone/plugin-sdk/test-state";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "max/plugin-sdk/test-state";
 import { afterAll, beforeAll, expect } from "vitest";
 import type { createZalouserIngressMonitor } from "./ingress.js";
 import type { ZaloInboundMessage } from "./types.js";
@@ -66,18 +66,18 @@ function createTestQueue(stateDir: string): ZalouserTestQueue {
 export async function withZalouserIngressTestQueue<T>(
   fn: (queue: ZalouserTestQueue) => Promise<T>,
 ): Promise<T> {
-  return await withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-zalouser-ingress-" },
+  return await withMaxTestState(
+    { layout: "state-only", prefix: "max-zalouser-ingress-" },
     ({ stateDir }) => fn(createTestQueue(stateDir)),
   );
 }
 
 export function useZalouserMonitorTestQueue() {
-  let state: AurotroneTestState | undefined;
+  let state: MaxTestState | undefined;
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-zalouser-monitor-",
+      prefix: "max-zalouser-monitor-",
     });
   });
   afterAll(async () => {

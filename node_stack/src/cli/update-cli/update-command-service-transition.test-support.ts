@@ -65,7 +65,7 @@ export function registerInstallRootTransitionTests(getFixture: () => InstallRoot
       await fs.mkdir(path.dirname(replacementEntry), { recursive: true });
       await fs.writeFile(
         path.join(replacementRoot, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: VERSION }),
+        JSON.stringify({ name: "max", version: VERSION }),
       );
       await fs.writeFile(replacementEntry, "export {};\n");
       mocks.capability.mockResolvedValue(
@@ -75,8 +75,8 @@ export function registerInstallRootTransitionTests(getFixture: () => InstallRoot
       );
       if (unresolved) {
         mocks.command.mockResolvedValue({
-          programArguments: ["aurotrone", "gateway", "run"],
-          environment: { AUROTRONE_SERVICE_MARKER: "aurotrone", AUROTRONE_SERVICE_KIND: "gateway" },
+          programArguments: ["max", "gateway", "run"],
+          environment: { MAX_SERVICE_MARKER: "max", MAX_SERVICE_KIND: "gateway" },
         });
         mocks.running = false;
       }
@@ -295,7 +295,7 @@ export function registerPluginMaintenanceTests(getFixture: () => PluginMaintenan
         "older than the config",
       );
 
-      process.env.AUROTRONE_UPDATE_RUN_HANDOFF = "1";
+      process.env.MAX_UPDATE_RUN_HANDOFF = "1";
       const doctorRunner = vi.spyOn(commandRunner, "runUtf8CommandWithTimeout");
       await runUpdateFinalizationDoctorInFreshProcess({
         root,

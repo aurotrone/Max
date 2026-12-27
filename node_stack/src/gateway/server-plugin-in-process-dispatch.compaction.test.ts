@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { readTranscriptEventRows } from "../config/sessions/session-accessor.sqlite-read.js";
@@ -8,7 +8,7 @@ import { createManualCompactRecords } from "../config/sessions/transcript-messag
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionCompactHandlers } from "./server-methods/sessions-compact.js";
 import { dispatchGatewayMethodInProcess } from "./server-plugin-in-process-dispatch.js";
@@ -23,7 +23,7 @@ it.each([
 ] as const)(
   "keeps in-process manual compaction authority at its worker commit (%s, revoked=%s)",
   (authority, revoke) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { agents: { entries: { main: {} } } };
       await state.writeConfig(cfg);
       const f = createSessionCompoundWorkerFixture();

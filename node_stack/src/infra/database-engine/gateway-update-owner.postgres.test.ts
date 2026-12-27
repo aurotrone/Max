@@ -7,13 +7,13 @@ import { expect, it } from "vitest";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import { updateExecutorEntrypoints } from "../../cli/cli-entrypoint.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { withEnv } from "../../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { resolvePathViaExistingAncestorSync } from "../boundary-path.js";
 import { acquireGatewayLock } from "../gateway-lock.js";
@@ -38,7 +38,7 @@ import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
 const updateOwnerPgInput: unknown = getEnvironmentData(
-  "aurotrone.test.state.conformance.connection",
+  "max.test.state.conformance.connection",
 );
 const updateOwnerPgConnection =
   typeof updateOwnerPgInput === "string" ? updateOwnerPgInput : undefined;
@@ -56,7 +56,7 @@ it.skipIf(!updateOwnerPgConnection)(
     };
     await withPostgresConnection(database.postgres, async (client) => {
       try {
-        await withAurotroneTestState({ label: "postgres-update-owner" }, async (state) =>
+        await withMaxTestState({ label: "postgres-update-owner" }, async (state) =>
           withEnv({ TMPDIR: state.root }, async () => {
             state.env.TMPDIR = state.root;
             state.env.UPDATE_OWNER_POSTGRES_CONNECTION = updateOwnerPgConnection;
@@ -78,7 +78,7 @@ it.skipIf(!updateOwnerPgConnection)(
               postgres: database.postgres,
             });
             const opened = withEngineStoreAdmission(() =>
-              openAurotroneStateDatabase({ env: state.env }),
+              openMaxStateDatabase({ env: state.env }),
             );
             expect(getPostgresPhysicalFacts(opened.db)?.namespace).toMatch(
               new RegExp(`^${schemaPrefix}_`),
@@ -115,7 +115,7 @@ it.skipIf(!updateOwnerPgConnection)(
                 startedAt: owner.startedAt,
                 port: port.claim.port,
                 stateDatabasePath: resolvePathViaExistingAncestorSync(
-                  resolveAurotroneStateSqlitePath(state.env),
+                  resolveMaxStateSqlitePath(state.env),
                 ),
                 configPath: resolvePathViaExistingAncestorSync(state.configPath),
               };
@@ -136,9 +136,9 @@ it.skipIf(!updateOwnerPgConnection)(
               await fs.mkdir(path.join(installRoot, "dist", "cli"), { recursive: true });
               await fs.writeFile(
                 path.join(installRoot, "package.json"),
-                JSON.stringify({ name: "aurotrone", type: "module", version: "1.0.0" }),
+                JSON.stringify({ name: "max", type: "module", version: "1.0.0" }),
               );
-              const cliEntry = path.join(installRoot, "aurotrone.mjs");
+              const cliEntry = path.join(installRoot, "max.mjs");
               await fs.writeFile(cliEntry, "");
               await fs.writeFile(
                 path.join(installRoot, "dist", "cli", "daemon-cli.js"),
@@ -205,13 +205,13 @@ it.skipIf(!updateOwnerPgConnection)(
                 },
                 port.releaseListener,
                 port.claim.release,
-                closeAurotroneStateDatabaseAsync,
+                closeMaxStateDatabaseAsync,
               );
             }
           }),
         );
       } finally {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         resetDatabaseEngineSelectionForTest();
         await dropPostgresTestSchemas(client, schemaPrefix);
       }

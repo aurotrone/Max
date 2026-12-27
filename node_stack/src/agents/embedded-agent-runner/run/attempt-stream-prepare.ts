@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { MessageInjectionClosedError } from "../../../auto-reply/reply/message-injection-authority.js";
 import { captureAgentRunLifecycleGeneration } from "../../../infra/agent-events.js";
 import {

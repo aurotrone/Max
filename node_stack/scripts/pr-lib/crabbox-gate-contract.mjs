@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const CRABBOX_GATE_CHECK_NAME = "aurotrone/crabbox-gate";
+export const CRABBOX_GATE_CHECK_NAME = "max/crabbox-gate";
 const CRABBOX_GATE_TEST_ENV = "CI=1 NODE_OPTIONS=--max-old-space-size=4096";
 
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
@@ -83,14 +83,14 @@ export function buildCrabboxGateCommand(plan, bootstrapSha256) {
   return [
     "set -euo pipefail",
     "umask 022",
-    `printf '%s\\n' 'AUROTRONE_CRABBOX_GATE_VERSION=1' 'AUROTRONE_CRABBOX_GATE_MODE=remote_crabbox_aws' 'AUROTRONE_CRABBOX_GATE_BASE=${validated.baseSha}' 'AUROTRONE_CRABBOX_GATE_HEAD=${validated.headSha}' 'AUROTRONE_CRABBOX_GATE_PLAN_SHA256=${planDigest}' 'AUROTRONE_CRABBOX_GATE_TARGET_COUNT=${validated.targets.length}' 'AUROTRONE_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}'`,
-    "printf '%s\\n' 'AUROTRONE_CRABBOX_GATE_STAGE=build:start'",
+    `printf '%s\\n' 'MAX_CRABBOX_GATE_VERSION=1' 'MAX_CRABBOX_GATE_MODE=remote_crabbox_aws' 'MAX_CRABBOX_GATE_BASE=${validated.baseSha}' 'MAX_CRABBOX_GATE_HEAD=${validated.headSha}' 'MAX_CRABBOX_GATE_PLAN_SHA256=${planDigest}' 'MAX_CRABBOX_GATE_TARGET_COUNT=${validated.targets.length}' 'MAX_CRABBOX_BOOTSTRAP_SHA256=${bootstrapSha256}'`,
+    "printf '%s\\n' 'MAX_CRABBOX_GATE_STAGE=build:start'",
     "pnpm build",
-    "printf '%s\\n' 'AUROTRONE_CRABBOX_GATE_STAGE=build:ok' 'AUROTRONE_CRABBOX_GATE_STAGE=check:start'",
+    "printf '%s\\n' 'MAX_CRABBOX_GATE_STAGE=build:ok' 'MAX_CRABBOX_GATE_STAGE=check:start'",
     "pnpm check",
-    "printf '%s\\n' 'AUROTRONE_CRABBOX_GATE_STAGE=check:ok' 'AUROTRONE_CRABBOX_GATE_STAGE=test:start'",
+    "printf '%s\\n' 'MAX_CRABBOX_GATE_STAGE=check:ok' 'MAX_CRABBOX_GATE_STAGE=test:start'",
     testCommand,
-    "printf '%s\\n' 'AUROTRONE_CRABBOX_GATE_STAGE=test:ok' 'AUROTRONE_CRABBOX_GATE_RESULT=success'",
+    "printf '%s\\n' 'MAX_CRABBOX_GATE_STAGE=test:ok' 'MAX_CRABBOX_GATE_RESULT=success'",
   ].join("; ");
 }
 
@@ -121,7 +121,7 @@ export function parseCrabboxGateCheckSummary(summary) {
     /^Trusted Crabbox AWS proof (run_[a-z0-9]+) \/ (cbx_[a-z0-9]+); build, check, and PR-derived tests passed for base ([0-9a-f]{40}), head ([0-9a-f]{40}), workflow ([0-9a-f]{40}), plan ([0-9a-f]{64}) \((\d+) targets\)\.$/u,
   );
   if (!match) {
-    throw new Error("aurotrone/crabbox-gate summary binding is malformed");
+    throw new Error("max/crabbox-gate summary binding is malformed");
   }
   const targetCount = Number(match[7]);
   const binding = {
@@ -134,7 +134,7 @@ export function parseCrabboxGateCheckSummary(summary) {
     workflowSha: match[5],
   };
   if (formatCrabboxGateCheckSummary(binding) !== summary) {
-    throw new Error("aurotrone/crabbox-gate summary binding is not canonical");
+    throw new Error("max/crabbox-gate summary binding is not canonical");
   }
   return binding;
 }

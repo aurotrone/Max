@@ -1,10 +1,10 @@
 import {
   formatInboundEnvelope,
   type resolveEnvelopeFormatOptions,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { IMessageRpcClient } from "../client.js";
 import { normalizeIMessageHandle } from "../targets.js";
 import { parseIMessageNotification } from "./parse-notification.js";

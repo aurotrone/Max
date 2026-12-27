@@ -29,7 +29,7 @@ async function parkExpiringRun(method: "callValue" | "agentWait") {
         method,
         startedAtMs: Date.now(),
         liveness: {},
-        args: method === "agentWait" ? ["collector-1"] : ["aurotrone:core:slow", {}],
+        args: method === "agentWait" ? ["collector-1"] : ["max:core:slow", {}],
         reply: owner.inbox.createReply(`bridge:${method}:1`),
         cancel,
       },

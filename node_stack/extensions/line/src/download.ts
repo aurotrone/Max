@@ -1,7 +1,7 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
-import { saveMediaStream } from "aurotrone/plugin-sdk/media-store";
-import { fetchWithRuntimeDispatcherOrMockedGlobal } from "aurotrone/plugin-sdk/runtime-fetch";
+import { MediaFetchError } from "max/plugin-sdk/media-runtime";
+import { saveMediaStream } from "max/plugin-sdk/media-store";
+import { fetchWithRuntimeDispatcherOrMockedGlobal } from "max/plugin-sdk/runtime-fetch";
 
 const CONTENT_READY_MAX_ATTEMPTS = 6;
 const CONTENT_READY_BASE_DELAY_MS = 500;

@@ -1,4 +1,4 @@
-import { readPcm16AudioStats } from "aurotrone/plugin-sdk/realtime-voice";
+import { readPcm16AudioStats } from "max/plugin-sdk/realtime-voice";
 import { describe, expect, it } from "vitest";
 import { openAIRealtimeHost } from "./realtime-host.js";
 import { OpenAIQuicksilverGatewayBridge } from "./realtime-quicksilver-gateway-bridge.js";
@@ -6,7 +6,7 @@ import { resolveConfiguredLiveQuicksilverModel } from "./realtime-quicksilver-li
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
 const LIVE_ENABLED =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_GPT_LIVE === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_GPT_LIVE === "1";
 const describeLive = LIVE_ENABLED ? describe : describe.skip;
 const LIVE_TIMEOUT_MS = 60_000;
 const MAX_PENDING_AUDIO_BYTES = 240_000;

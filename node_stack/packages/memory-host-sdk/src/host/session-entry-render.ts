@@ -1,7 +1,7 @@
 import path from "node:path";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { EXEC_TIMEOUT_RETRY_GUIDANCE } from "../../../../src/agents/bash-tools.exec-output.js";
 import { stripInternalRuntimeContext } from "../../../../src/agents/internal-runtime-context.js";
 import { isHeartbeatUserMessage } from "../../../../src/auto-reply/heartbeat-filter.js";
@@ -43,7 +43,7 @@ import type { MemoryEntryProvenance, MemoryOriginClass } from "./types.js";
 
 const SESSION_ENTRY_PARSE_YIELD_LINES = 250;
 const DIRECT_CRON_PROMPT_RE = /^\[cron:[^\]]+\]\s*/;
-const SESSION_RESET_RECALL_CUTOFF = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
+const SESSION_RESET_RECALL_CUTOFF = Symbol.for("max.memory.sessionResetRecallCutoff");
 
 type SessionEntrySource = SessionFileState &
   (
@@ -115,14 +115,14 @@ function isDreamingNarrativeGeneratedRecord(record: unknown): boolean {
   const data = asOptionalRecord(candidate.data);
   if (
     candidate.type === "custom" &&
-    candidate.customType === "aurotrone:bootstrap-context:full" &&
+    candidate.customType === "max:bootstrap-context:full" &&
     typeof data?.runId === "string" &&
     data.runId.startsWith(DREAMING_NARRATIVE_RUN_PREFIX)
   ) {
     return true;
   }
   const message = candidate.type === "message" ? asOptionalRecord(candidate.message) : undefined;
-  const metadata = asOptionalRecord(message?.["__aurotrone"]);
+  const metadata = asOptionalRecord(message?.["__max"]);
   return (
     hasDreamingNarrativeIdentity(candidate.runId) ||
     hasDreamingNarrativeIdentity(candidate.sessionKey) ||

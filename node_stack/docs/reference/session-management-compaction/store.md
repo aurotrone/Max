@@ -43,9 +43,9 @@ continue to follow the current configuration.
 Older installs may still have `sessions.json` files under the agent `sessions/`
 directory. Treat those files as legacy session-row migration inputs or explicit
 offline-maintenance targets. Gateway startup does not import them. Stop the
-Gateway, back up its state, and use `aurotrone doctor --fix` to import legacy rows
+Gateway, back up its state, and use `max doctor --fix` to import legacy rows
 and transcript history into the per-agent SQLite store. Run
-`aurotrone doctor --session-sqlite inspect --session-sqlite-all-agents`, then
+`max doctor --session-sqlite inspect --session-sqlite-all-agents`, then
 follow the [Doctor migration sequence](/cli/doctor#session-sqlite-migration)
 for inspection and validation. If a migration fails after legacy transcript
 artifacts were archived, use the Doctor recovery mode from that sequence.
@@ -74,7 +74,7 @@ the consumer contracts required before enforcing resident budgets after writes.
 
 Per agent, on the Gateway host (resolved via `src/config/sessions.ts`):
 
-- Runtime session row store: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
-- Runtime transcript rows: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
-- Legacy/archive transcript artifacts: `~/.aurotrone/agents/<agentId>/sessions/`
-- Legacy row migration input: `~/.aurotrone/agents/<agentId>/sessions/sessions.json`
+- Runtime session row store: `~/.max/agents/<agentId>/agent/max-agent.sqlite`
+- Runtime transcript rows: `~/.max/agents/<agentId>/agent/max-agent.sqlite`
+- Legacy/archive transcript artifacts: `~/.max/agents/<agentId>/sessions/`
+- Legacy row migration input: `~/.max/agents/<agentId>/sessions/sessions.json`

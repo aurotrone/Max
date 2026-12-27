@@ -53,7 +53,7 @@ it("delivers a shared-room HTTP 503 once, with guidance only for the Gateway own
     "This assistant’s AI service is busy. Check the conversation for completed work before trying again after";
   expect(stripWarning(member.text)).toBe(`${cause} ${member.retryAt}.`);
   expect(stripWarning(owner.text)).toBe(
-    `${cause} ${owner.retryAt}. The Gateway owner can choose another model under Models in the Aurotrone app.`,
+    `${cause} ${owner.retryAt}. The Gateway owner can choose another model under Models in the Max app.`,
   );
   writeSync(1, `${scenarioId}: ${JSON.stringify([member, owner])}\n`);
 }, 600_000);

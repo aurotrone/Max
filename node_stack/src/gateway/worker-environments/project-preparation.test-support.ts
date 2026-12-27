@@ -92,7 +92,7 @@ export async function createProjectPreparationFixture(
     await fs.symlink("input.txt", path.join(repository, "linked-input"));
   }
   if (setup) {
-    await write(".aurotrone/worktree-setup.sh", setup, 0o755);
+    await write(".max/worktree-setup.sh", setup, 0o755);
     await write(".gitignore", "build/\n");
   }
   for (const [relative, content] of Object.entries(files)) {
@@ -120,7 +120,7 @@ export async function createProjectPreparationFixture(
   const operation = (requireCurrent = () => {}) =>
     createWorkerProjectPreparation({ project, namespace: "gateway", requireCurrent });
   const seedKey = workerProjectSeedKey(project);
-  const seed = path.join(home, ".aurotrone-worker", "git-seeds", "gateway", seedKey);
+  const seed = path.join(home, ".max-worker", "git-seeds", "gateway", seedKey);
   const preparedOperation = async (
     requireCurrent = () => {},
     options: { project?: typeof project; key?: string; cacheKey?: string } = {},

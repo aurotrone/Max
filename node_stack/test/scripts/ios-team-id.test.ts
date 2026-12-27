@@ -15,9 +15,9 @@ it.each([
     "fallback only",
     [fallback],
     "",
-    `Official Aurotrone iOS Team ID '${canonical}' is not available`,
+    `Official Max iOS Team ID '${canonical}' is not available`,
   ],
-  ["explicit fallback", [], fallback, "is not the official Aurotrone iOS team"],
+  ["explicit fallback", [], fallback, "is not the official Max iOS team"],
 ] as const)("resolves signing team: %s", (_name, teams, explicit, error) => {
   const home = tempDirs.make("ios-team-id-");
   const bin = path.join(home, "bin");

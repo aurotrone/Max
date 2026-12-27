@@ -81,9 +81,9 @@ export function dispatchFrameMessage(
 
 export function acknowledgeWidgetHostInit(port: MessagePort, ready: { resolve: () => void }) {
   port.addEventListener("message", (event) => {
-    if (event.data.type === "aurotrone:widget-host-init") {
+    if (event.data.type === "max:widget-host-init") {
       port.postMessage({
-        type: "aurotrone:widget-host-init-ack",
+        type: "max:widget-host-init-ack",
         ticket: event.data.ticket,
       });
       ready.resolve();

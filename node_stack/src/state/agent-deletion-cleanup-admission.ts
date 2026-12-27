@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createSqliteLifecycleAggregateError } from "../infra/sqlite-lifecycle-errors.js";
 import type { SqliteWorkerAdmissionRequest } from "../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { recordWorkerMessage } from "../infra/worker-message-metrics.js";
 import { getAgentDeletionDatabaseCleanup } from "./agent-deletion-cleanup.js";
-import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "./max-agent-db-contract.js";
 
 export function captureAgentDeletionCleanupAdmission(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   operation: RetainedWorkerTransactionAdmission,
   assertSourceCurrent: () => void,
 ) {

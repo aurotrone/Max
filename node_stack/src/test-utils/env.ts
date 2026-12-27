@@ -51,10 +51,10 @@ const PATH_RESOLUTION_ENV_KEYS = [
   "USERPROFILE",
   "HOMEDRIVE",
   "HOMEPATH",
-  "AUROTRONE_HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_HOME",
+  "MAX_STATE_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ] as const;
 
 function resolveWindowsHomeParts(homeDir: string): { homeDrive?: string; homePath?: string } {
@@ -80,10 +80,10 @@ export function createPathResolutionEnv(
     ...process.env,
     HOME: resolvedHome,
     USERPROFILE: resolvedHome,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_STATE_DIR: undefined,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+    MAX_HOME: undefined,
+    MAX_STATE_DIR: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: undefined,
   };
 
   const windowsHome = resolveWindowsHomeParts(resolvedHome);

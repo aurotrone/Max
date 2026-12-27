@@ -1,4 +1,4 @@
-name: aurotrone-codeql-plugin-trust-boundary-critical-security
+name: max-codeql-plugin-trust-boundary-critical-security
 
 disable-default-queries: true
 

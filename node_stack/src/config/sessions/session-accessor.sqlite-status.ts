@@ -1,7 +1,7 @@
 import { sql, type AliasableExpression } from "kysely";
 import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import {
   hasSqliteSessionOwnerColumns,
   projectSqliteSessionOwner,
@@ -22,12 +22,12 @@ import {
 import type { SessionEntry } from "./types.js";
 
 export function selectSessionEntryRows(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   projection: SessionEntryProjection,
   fullEntryKeys: readonly string[] = [],
   entryJson?: AliasableExpression<string>,
 ) {
-  return getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
+  return getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db)
     .selectFrom("session_nodes")
     .select("session_key")
     .select(entryJson?.as("entry_json") ?? "entry_json")

@@ -9,7 +9,7 @@ import { resolvePluginConfigContractsById } from "./config-contracts.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { makePluginMetadataIndex } from "./current-plugin-metadata.test-support.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
-import { listAurotronePluginManifestMetadata } from "./manifest-metadata-scan.js";
+import { listMaxPluginManifestMetadata } from "./manifest-metadata-scan.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import {
   completePluginMetadataSnapshot,
@@ -44,17 +44,17 @@ const tempRoots = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function createPluginFixture(pluginName: string, contents?: string | object, bundled?: string) {
-  const root = tempRoots.make("aurotrone-manifest-metadata-");
+  const root = tempRoots.make("max-manifest-metadata-");
   const home = path.join(root, "home");
   const bundledRoot = path.join(root, bundled ?? "empty-bundled");
   const pluginDir = path.join(
-    bundled ? bundledRoot : path.join(home, ".aurotrone", "extensions"),
+    bundled ? bundledRoot : path.join(home, ".max", "extensions"),
     pluginName,
   );
-  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(pluginDir, "max.plugin.json");
   fs.mkdirSync(pluginDir, { recursive: true });
   if (contents !== undefined) {
-    writeFiles(pluginDir, { "aurotrone.plugin.json": contents });
+    writeFiles(pluginDir, { "max.plugin.json": contents });
   }
   return {
     root,
@@ -63,14 +63,14 @@ function createPluginFixture(pluginName: string, contents?: string | object, bun
     pluginDir,
     manifestPath,
     env: {
-      AUROTRONE_HOME: home,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
+      MAX_HOME: home,
+      MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
     },
   };
 }
 
 function scanPlugin(env: NodeJS.ProcessEnv, id: string) {
-  return listAurotronePluginManifestMetadata(env).find((record) => record.manifest.id === id);
+  return listMaxPluginManifestMetadata(env).find((record) => record.manifest.id === id);
 }
 
 function warningMessagesForPath(manifestPath: string): string[] {
@@ -79,7 +79,7 @@ function warningMessagesForPath(manifestPath: string): string[] {
     .filter((message) => message.includes(manifestPath));
 }
 
-describe("listAurotronePluginManifestMetadata", () => {
+describe("listMaxPluginManifestMetadata", () => {
   beforeEach(() => {
     manifestScanWarn.mockClear();
   });
@@ -98,12 +98,12 @@ describe("listAurotronePluginManifestMetadata", () => {
           "package.json": {
             name: `@fixture/${pluginId}`,
             version: generation,
-            aurotrone: {
+            max: {
               extensions: ["./index.cjs"],
               channel: { id: "startup-channel", label: generation },
             },
           },
-          "aurotrone.plugin.json": {
+          "max.plugin.json": {
             id: pluginId,
             version: generation,
             configSchema: { type: "object" },
@@ -155,8 +155,8 @@ describe("listAurotronePluginManifestMetadata", () => {
   it("skips manifests left behind by an interrupted install", () => {
     const manifest = (id: string) => ({ id, configSchema: { type: "object" } });
     const { pluginDir, env } = createPluginFixture("installed", manifest("installed"));
-    writeFiles(path.join(path.dirname(pluginDir), ".aurotrone-install-stage-AbC123"), {
-      "aurotrone.plugin.json": manifest("staged"),
+    writeFiles(path.join(path.dirname(pluginDir), ".max-install-stage-AbC123"), {
+      "max.plugin.json": manifest("staged"),
     });
     expect(scanPlugin(env, "installed")).toBeDefined();
     expect(scanPlugin(env, "staged")).toBeUndefined();
@@ -166,22 +166,22 @@ describe("listAurotronePluginManifestMetadata", () => {
     const { root, home, bundledRoot, env } = createPluginFixture("openai", undefined, "extensions");
     const staleBundledRoot = path.join(root, "stale", "extensions");
 
-    writeJson(path.join(bundledRoot, "openai", "aurotrone.plugin.json"), {
+    writeJson(path.join(bundledRoot, "openai", "max.plugin.json"), {
       id: "openai",
       providerEndpoints: [{ endpointClass: "openai-public", hosts: ["api.openai.com"] }],
     });
-    writeJson(path.join(staleBundledRoot, "openai", "aurotrone.plugin.json"), {
+    writeJson(path.join(staleBundledRoot, "openai", "max.plugin.json"), {
       id: "openai",
       providers: ["openai"],
     });
     const index = makePluginMetadataIndex("openai");
     Object.assign(index.plugins[0]!, {
-      manifestPath: path.join(staleBundledRoot, "openai", "aurotrone.plugin.json"),
+      manifestPath: path.join(staleBundledRoot, "openai", "max.plugin.json"),
       manifestHash: "stale-openai",
       rootDir: path.join(staleBundledRoot, "openai"),
       origin: "bundled",
     });
-    await writePersistedInstalledPluginIndex(index, { stateDir: path.join(home, ".aurotrone") });
+    await writePersistedInstalledPluginIndex(index, { stateDir: path.join(home, ".max") });
 
     const openai = scanPlugin(env, "openai");
     expect(openai?.pluginDir).toBe(path.join(bundledRoot, "openai"));
@@ -215,12 +215,12 @@ describe("listAurotronePluginManifestMetadata", () => {
     manifest.pad = "x".repeat(bytes - Buffer.byteLength(JSON.stringify(manifest), "utf8"));
     const { pluginDir, manifestPath, env } = createPluginFixture(manifest.id, manifest);
     const goodPluginDir = path.join(path.dirname(pluginDir), "good-plugin");
-    writeJson(path.join(goodPluginDir, "aurotrone.plugin.json"), { id: "good-plugin" });
+    writeJson(path.join(goodPluginDir, "max.plugin.json"), { id: "good-plugin" });
     expect(fs.statSync(manifestPath).size).toBe(bytes);
-    const records = listAurotronePluginManifestMetadata(env);
+    const records = listMaxPluginManifestMetadata(env);
     expect(records.find((record) => record.manifest.id === "good-plugin")).toBeTruthy();
     expect(records.some((record) => record.manifest.id === manifest.id)).toBe(!overflow);
-    expect(listAurotronePluginManifestMetadata(env)).toEqual(records);
+    expect(listMaxPluginManifestMetadata(env)).toEqual(records);
     expect(warningMessagesForPath(manifestPath)).toEqual(
       overflow
         ? [
@@ -247,7 +247,7 @@ describe("listAurotronePluginManifestMetadata", () => {
       fs.mkdirSync(manifestPath);
     }
     for (let scan = 0; scan < 2; scan++) {
-      const record = listAurotronePluginManifestMetadata(env).find(
+      const record = listMaxPluginManifestMetadata(env).find(
         (entry) => entry.pluginDir === pluginDir,
       );
       expect(record).toEqual(

@@ -1,7 +1,7 @@
 import path from "node:path";
-import { jsonSchemaValuesEqual } from "@aurotrone/normalization-core/json-schema";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { jsonSchemaValuesEqual } from "@max/normalization-core/json-schema";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import type { ToolPluginMetadata } from "../plugin-sdk/tool-plugin.js";
 import { listBuiltRuntimeEntryCandidates } from "../plugins/package-entrypoints.js";
 import { resolvePackageExtensionEntries } from "../plugins/package-manifest.js";
@@ -78,12 +78,12 @@ export function buildToolPluginPackageManifest(params: {
   packageManifest: JsonObject;
   entry: string;
 }): JsonObject {
-  const aurotrone = isRecord(params.packageManifest.aurotrone) ? params.packageManifest.aurotrone : {};
-  const extensions = filterStringEntries(aurotrone.extensions);
+  const max = isRecord(params.packageManifest.max) ? params.packageManifest.max : {};
+  const extensions = filterStringEntries(max.extensions);
   const selected = path.posix.normalize(params.entry);
   const matchesSelected = (entry: string) => path.posix.normalize(entry) === selected;
-  const runtimeExtensions = Array.isArray(aurotrone.runtimeExtensions)
-    ? aurotrone.runtimeExtensions
+  const runtimeExtensions = Array.isArray(max.runtimeExtensions)
+    ? max.runtimeExtensions
     : [];
   let index = extensions.findIndex(matchesSelected);
   if (index < 0) {
@@ -115,8 +115,8 @@ export function buildToolPluginPackageManifest(params: {
   }
   return {
     ...params.packageManifest,
-    aurotrone: {
-      ...aurotrone,
+    max: {
+      ...max,
       extensions,
     },
   };
@@ -135,15 +135,15 @@ export function validateToolPluginProject(params: {
     existingManifest: params.manifest,
   });
   if (!jsonSchemaValuesEqual(params.manifest, expectedManifest)) {
-    errors.push("aurotrone.plugin.json generated metadata is stale. Run aurotrone plugins build.");
+    errors.push("max.plugin.json generated metadata is stale. Run max plugins build.");
   }
   if (params.manifest.id !== params.metadata.id) {
     errors.push(
-      `aurotrone.plugin.json id (${String(params.manifest.id)}) must match entry id (${params.metadata.id})`,
+      `max.plugin.json id (${String(params.manifest.id)}) must match entry id (${params.metadata.id})`,
     );
   }
   if (!params.manifest.configSchema || typeof params.manifest.configSchema !== "object") {
-    errors.push("aurotrone.plugin.json must include object configSchema");
+    errors.push("max.plugin.json must include object configSchema");
   }
   const manifestTools = filterStringEntries(
     isRecord(params.manifest.contracts) ? params.manifest.contracts.tools : undefined,
@@ -152,11 +152,11 @@ export function validateToolPluginProject(params: {
   const missing = metadataTools.filter((tool) => !manifestTools.includes(tool));
   const extra = manifestTools.filter((tool) => !metadataTools.includes(tool));
   if (missing.length > 0) {
-    errors.push(`aurotrone.plugin.json contracts.tools is missing: ${missing.join(", ")}`);
+    errors.push(`max.plugin.json contracts.tools is missing: ${missing.join(", ")}`);
   }
   if (extra.length > 0) {
     errors.push(
-      `aurotrone.plugin.json contracts.tools has no matching defineToolPlugin tool: ${extra.join(
+      `max.plugin.json contracts.tools has no matching defineToolPlugin tool: ${extra.join(
         ", ",
       )}`,
     );
@@ -169,13 +169,13 @@ export function validatePackageEntry(packageManifest: JsonObject, entry: string)
   if (extensionResolution.status !== "ok") {
     return [
       extensionResolution.status === "missing" || extensionResolution.status === "empty"
-        ? "package.json must include aurotrone.extensions"
+        ? "package.json must include max.extensions"
         : extensionResolution.error,
     ];
   }
   return extensionResolution.entries.includes(entry)
     ? []
-    : [`package.json aurotrone.extensions must include ${entry}`];
+    : [`package.json max.extensions must include ${entry}`];
 }
 
 export function createConfigSchema() {

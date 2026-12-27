@@ -1,12 +1,12 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import { resolveStaticAllowlistModelKey } from "./model-selection-normalize.js";
 
 export function ensureStaticModelAllowlistEntry(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelRef: string;
   defaultProvider?: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const rawModelRef = params.modelRef.trim();
   if (!rawModelRef) {
     return params.cfg;

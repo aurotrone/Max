@@ -1,11 +1,11 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { runSqliteWorkerTransactionSync } from "../infra/sqlite-transaction.js";
 import { bindSqliteWorkerDatabase } from "../infra/sqlite-worker-binding.js";
 import { isSqliteWorkerError, type SqliteWorkerBackend } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../infra/sqlite-worker-database-context.js";
 import { encodeSqliteWorkerDomainError } from "../infra/sqlite-worker-domain-error.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import type { MaxStateWorkerErrorPayload } from "../state/max-state-worker-error.js";
 import {
   prepareSessionProgressCardWrite,
   writePreparedSessionProgressCard,
@@ -16,7 +16,7 @@ export type ProgressCardWorkerOperations = {
     input: Parameters<typeof prepareSessionProgressCardWrite>[0] & { sessionKey: string };
     output: Result<
       ReturnType<typeof writePreparedSessionProgressCard>,
-      AurotroneStateWorkerErrorPayload
+      MaxStateWorkerErrorPayload
     >;
   };
 };
@@ -36,7 +36,7 @@ export function bindSqliteWorkerBackend(
           {
             databaseLabel: context.databasePath,
             operationLabel: "progress-card.put",
-            busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+            busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
           },
         );
         return { ok: true, value };

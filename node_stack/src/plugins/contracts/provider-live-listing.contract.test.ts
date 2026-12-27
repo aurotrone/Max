@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as readRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveProviderRequestPolicy } from "../../agents/provider-attribution.js";
 import { clearLiveCatalogCacheForTests } from "../../plugin-sdk/provider-catalog-live-runtime.js";
@@ -38,7 +38,7 @@ function collectHostedOpenAICompatibleProviders(): HostedProvider[] {
     throw new Error("unable to list bundled plugin files from git");
   }
   const hosted: HostedProvider[] = [];
-  for (const file of files.filter((f) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(f))) {
+  for (const file of files.filter((f) => /^extensions\/[^/]+\/max\.plugin\.json$/.test(f))) {
     const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as Record<
       string,
       unknown
@@ -158,9 +158,9 @@ describe("OpenAI subscription models list and run without a release", () => {
     vi.unstubAllEnvs();
   });
 
-  it("lists with the Responses version, and Aurotrone turns pass the model gate", async () => {
+  it("lists with the Responses version, and Max turns pass the model gate", async () => {
     clearLiveCatalogCacheForTests();
-    vi.stubEnv("AUROTRONE_VERSION", "2026.11.5");
+    vi.stubEnv("MAX_VERSION", "2026.11.5");
     const minimumCodex = "0.999.0";
     const listedAs: string[] = [];
     fetchWithSsrFGuard.mockImplementation(async ({ url }) => {

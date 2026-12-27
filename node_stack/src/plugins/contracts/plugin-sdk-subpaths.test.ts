@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type * as Contract from "aurotrone/plugin-sdk/channel-contract";
-import type * as Core from "aurotrone/plugin-sdk/core";
-import type * as Reply from "aurotrone/plugin-sdk/reply-runtime";
+import type * as Contract from "max/plugin-sdk/channel-contract";
+import type * as Core from "max/plugin-sdk/core";
+import type * as Reply from "max/plugin-sdk/reply-runtime";
 import * as ts from "typescript/ast";
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from "vitest";
 import { createNativeTypeScriptParser } from "../../../scripts/lib/native-typescript.mts";
@@ -22,7 +22,7 @@ import type * as Shared from "../../plugin-sdk/channel-plugin-common.js";
 import * as coreDirectSdk from "../../plugin-sdk/core.js";
 import { listGitTrackedFiles, toRepoRelativePath } from "../../test-utils/repo-files.js";
 import type { PluginRuntime } from "../runtime/types.js";
-import type { AurotronePluginApi } from "../types.js";
+import type { MaxPluginApi } from "../types.js";
 
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = resolve(SRC_ROOT, "..");
@@ -43,7 +43,7 @@ const PUBLIC_SDK_TEST_HELPER_SUBPATHS = identifiers(`
 `);
 const PUBLIC_SDK_TEST_HELPER_SUBPATHS_WITH_TOP_LEVEL_MOCKS = ["provider-http-test-mocks"] as const;
 
-const importSdk = async (subpath: string) => import(`aurotrone/plugin-sdk/${subpath}`);
+const importSdk = async (subpath: string) => import(`max/plugin-sdk/${subpath}`);
 
 type BrowserHelperContract = {
   subpath: string;
@@ -82,8 +82,8 @@ const BROWSER_HELPER_CONTRACTS: readonly BrowserHelperContract[] = [
     expectedExports: identifiers(`
       DEFAULT_AI_SNAPSHOT_MAX_CHARS DEFAULT_BROWSER_ACTION_TIMEOUT_MS
       DEFAULT_BROWSER_DEFAULT_PROFILE_NAME DEFAULT_BROWSER_EVALUATE_ENABLED
-      DEFAULT_AUROTRONE_BROWSER_COLOR DEFAULT_AUROTRONE_BROWSER_ENABLED
-      DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME DEFAULT_UPLOAD_DIR ResolvedBrowserConfig
+      DEFAULT_MAX_BROWSER_COLOR DEFAULT_MAX_BROWSER_ENABLED
+      DEFAULT_MAX_BROWSER_PROFILE_NAME DEFAULT_UPLOAD_DIR ResolvedBrowserConfig
       ResolvedBrowserProfile ResolvedBrowserTabCleanupConfig resolveBrowserConfig
       resolveProfile
     `),
@@ -311,7 +311,7 @@ describe("plugin-sdk subpath exports", () => {
         resolve(REPO_ROOT, "test"),
       ],
       pattern:
-        /(?:from\s+|import\s+(?:type\s+)?|import\s*\(\s*)["']aurotrone\/plugin-sdk\/channel-runtime(?=["'])/u,
+        /(?:from\s+|import\s+(?:type\s+)?|import\s*\(\s*)["']max\/plugin-sdk\/channel-runtime(?=["'])/u,
       exclude: ["src/plugins/compat/registry.ts", "src/plugins/sdk-alias.test.ts"],
     });
   });
@@ -663,10 +663,10 @@ describe("plugin-sdk subpath exports", () => {
   it("keeps shared plugin-sdk types aligned", () => {
     expectTypeOf<Contract.BaseProbeResult>().toMatchTypeOf<Channel.BaseProbeResult>();
     expectTypeOf<Contract.ChannelMessageActionContext>().toMatchTypeOf<Channel.ChannelMessageActionContext>();
-    expectTypeOf<Core.AurotronePluginApi>().toMatchTypeOf<AurotronePluginApi>();
+    expectTypeOf<Core.MaxPluginApi>().toMatchTypeOf<MaxPluginApi>();
     expectTypeOf<Core.PluginRuntime>().toMatchTypeOf<PluginRuntime>();
     expectTypeOf<Core.ChannelMessageActionContext>().toMatchTypeOf<Channel.ChannelMessageActionContext>();
-    expectTypeOf<Core.AurotronePluginApi>().toMatchTypeOf<Shared.AurotronePluginApi>();
+    expectTypeOf<Core.MaxPluginApi>().toMatchTypeOf<Shared.MaxPluginApi>();
     expectTypeOf<Core.PluginRuntime>().toMatchTypeOf<Shared.PluginRuntime>();
     expectTypeOf<Core.ChannelMessageActionContext>().toMatchTypeOf<Shared.ChannelMessageActionContext>();
     type PrivateResumeOptionKeys = Extract<

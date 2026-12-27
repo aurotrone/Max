@@ -8,16 +8,16 @@ import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { ensureSessionTranscriptArchiveSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { ensureSessionTranscriptArchiveSchema } from "../../state/max-agent-session-transcript-archive-schema.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { prunePublishedSessionArchivesByRetention } from "./session-accessor.sqlite-archive-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import * as pageReclamation from "./session-accessor.sqlite-page-reclamation.js";
@@ -44,8 +44,8 @@ const deletionFault = useSqliteWorkerFault([
   },
 ]);
 
-let state: AurotroneTestState;
-let database: AurotroneAgentDatabase;
+let state: MaxTestState;
+let database: MaxAgentDatabase;
 let directory: string;
 const options = () => ({ agentId: "main", path: database.path, env: state.env });
 const db = () => getSessionKysely(database.db);
@@ -71,19 +71,19 @@ const prune = (assertCurrent?: () => void) =>
   });
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     prefix: "archive-retention-",
     scenario: "minimal",
     layout: "state-only",
   });
-  database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  database = openMaxAgentDatabase({ agentId: "main", env: state.env });
   ensureSessionTranscriptArchiveSchema(database.db);
   directory = resolveSqliteTranscriptArchiveDirectory(options());
   fs.mkdirSync(directory, { recursive: true });
 });
 
 beforeEach(() => {
-  database = openAurotroneAgentDatabase(options());
+  database = openMaxAgentDatabase(options());
   rows(db().deleteFrom("session_transcript_archives"));
   rows(db().deleteFrom("session_nodes"));
   for (const name of fs.readdirSync(directory)) {
@@ -235,7 +235,7 @@ it.each(["database", "file"])(
       await expect(prune()).rejects.toThrow(
         failure === "database" ? "synthetic late archive retention failure" : /EISDIR|EPERM/,
       );
-      database = openAurotroneAgentDatabase(options());
+      database = openMaxAgentDatabase(options());
       expect(archiveRows()).toEqual(before);
     } finally {
       deletionFault.disable();
@@ -335,7 +335,7 @@ it.each(["changed", "revoked", "rejected", "policy"])(
       await entered.waitBefore(work, "retention never reached deletion");
       expect(retainedIds()).toEqual([...candidates, "unaffected"]);
       if (outcome === "revoked") {
-        closeAurotroneAgentDatabaseByPath(database.path);
+        closeMaxAgentDatabaseByPath(database.path);
       } else if (outcome === "policy") {
         policyCurrent = false;
       } else if (outcome === "changed") {
@@ -360,9 +360,9 @@ it.each(["changed", "revoked", "rejected", "policy"])(
           /revoked|closed|injected retention rejection|retention policy changed/,
         );
         if (outcome === "revoked") {
-          await closeAurotroneAgentDatabaseByPathAsync(database.path);
+          await closeMaxAgentDatabaseByPathAsync(database.path);
         }
-        database = openAurotroneAgentDatabase(options());
+        database = openMaxAgentDatabase(options());
         expect(retainedIds()).toEqual([...candidates, "unaffected"]);
       } else {
         expect(await work).toBe(1);

@@ -240,29 +240,29 @@ flow:
             then:
               - set: completionRunId
                 value:
-                  expr: completionReceipt.runId ?? completionReceipt.__aurotrone?.runId
+                  expr: completionReceipt.runId ?? completionReceipt.__max?.runId
               - assert:
                   expr: typeof completionRunId === "string" && completionRunId.length > 0
                   message: goal completion lacks a post-continue turn identity
               - set: completingFinal
                 value:
                   expr: >-
-                    goalMessages.findLast((message) => message.role === "assistant" && message.__aurotrone?.runId === completionRunId &&
-                      (message.__aurotrone?.mirrorOrigin === "codex-app-server"
-                        ? message.__aurotrone.runTerminal === true
+                    goalMessages.findLast((message) => message.role === "assistant" && message.__max?.runId === completionRunId &&
+                      (message.__max?.mirrorOrigin === "codex-app-server"
+                        ? message.__max.runTerminal === true
                         : message.stopReason === "stop" || message.stopReason === "end_turn"))
               - assert:
                   expr: completingFinal && extractGatewayMessageText(completingFinal).includes(config.doneMarker)
                   message: goal completing turn omitted its completion marker
               - set: continueEventIndex
                 value:
-                  expr: goalTranscript.events.findIndex((event) => event.message?.role === "user" && event.message.__aurotrone?.transport?.messageId === continueInbound.id)
+                  expr: goalTranscript.events.findIndex((event) => event.message?.role === "user" && event.message.__max?.transport?.messageId === continueInbound.id)
               - assert:
                   expr: continueEventIndex >= 0
                   message: goal continue lacks its recorded input boundary
               - set: continueRunId
                 value:
-                  expr: goalTranscript.events.slice(continueEventIndex + 1).map((event) => event.message).find((message) => message?.role === "assistant" && message.__aurotrone?.runId)?.__aurotrone.runId
+                  expr: goalTranscript.events.slice(continueEventIndex + 1).map((event) => event.message).find((message) => message?.role === "assistant" && message.__max?.runId)?.__max.runId
               - assert:
                   expr: typeof continueRunId === "string" && continueRunId.length > 0
                   message: goal continue lacks its recorded turn identity

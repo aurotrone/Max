@@ -1,27 +1,27 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "max/plugin-sdk/approval-handler-adapter-runtime";
 import {
   readPositiveIntegerParam,
   resolveReactionMessageId,
-} from "aurotrone/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin } from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
-import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
-import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+} from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
+import { createConditionalWarningCollector } from "max/plugin-sdk/channel-policy";
+import { registerChannelRuntimeContext } from "max/plugin-sdk/channel-runtime-context";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { normalizeMessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
-import { createComputedAccountStatusAdapter } from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/directory-runtime";
+import { normalizeMessagePresentation } from "max/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeNamedExport } from "max/plugin-sdk/lazy-runtime";
+import { createComputedAccountStatusAdapter } from "max/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { msteamsDirectoryContractPlugin } from "../directory-contract-api.js";
 import type { ChannelOutboundAdapter, ChannelPlugin } from "../runtime-api.js";
 import {

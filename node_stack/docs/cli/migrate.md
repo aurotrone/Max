@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone migrate` (import state from another agent system)"
+summary: "CLI reference for `max migrate` (import state from another agent system)"
 read_when:
-  - You want to migrate from Hermes or another agent system into Aurotrone
+  - You want to migrate from Hermes or another agent system into Max
   - You are adding a plugin-owned migration provider
 title: "Migrate"
 ---
 
-# `aurotrone migrate`
+# `max migrate`
 
 Import state from another agent system through a plugin-owned migration provider. Bundled providers cover Claude, Codex CLI, and [Hermes](/install/migrating-hermes). Plugins can register additional providers.
 
@@ -25,34 +25,34 @@ Gateway's ownership.
 ## Commands
 
 ```bash
-aurotrone migrate list
-aurotrone migrate claude --dry-run
-aurotrone migrate codex --dry-run
-aurotrone migrate codex --skill gog-vault77-google-workspace
-aurotrone migrate codex --plugin google-calendar --dry-run
-aurotrone migrate codex --plugin google-calendar --verify-plugin-apps --dry-run
-aurotrone migrate hermes --dry-run
-aurotrone migrate hermes
-aurotrone migrate apply codex --yes --skill gog-vault77-google-workspace
-aurotrone migrate apply codex --yes --plugin google-calendar
-aurotrone migrate apply codex --yes
-aurotrone migrate apply claude --yes
-aurotrone migrate apply hermes --yes
-aurotrone migrate apply hermes --include-secrets --yes
-aurotrone onboard --flow import
-aurotrone onboard --import-from claude --import-source ~/.claude
-aurotrone onboard --import-from hermes --import-source ~/.hermes
+max migrate list
+max migrate claude --dry-run
+max migrate codex --dry-run
+max migrate codex --skill gog-vault77-google-workspace
+max migrate codex --plugin google-calendar --dry-run
+max migrate codex --plugin google-calendar --verify-plugin-apps --dry-run
+max migrate hermes --dry-run
+max migrate hermes
+max migrate apply codex --yes --skill gog-vault77-google-workspace
+max migrate apply codex --yes --plugin google-calendar
+max migrate apply codex --yes
+max migrate apply claude --yes
+max migrate apply hermes --yes
+max migrate apply hermes --include-secrets --yes
+max onboard --flow import
+max onboard --import-from claude --import-source ~/.claude
+max onboard --import-from hermes --import-source ~/.hermes
 ```
 
-Running `aurotrone migrate <provider>` with no other flags plans, previews, and (in a TTY) prompts before applying. `aurotrone migrate plan <provider>` and `aurotrone migrate apply <provider>` split preview and apply into separate subcommands with the same flags.
+Running `max migrate <provider>` with no other flags plans, previews, and (in a TTY) prompts before applying. `max migrate plan <provider>` and `max migrate apply <provider>` split preview and apply into separate subcommands with the same flags.
 
-Shared flags work in either position, so `aurotrone migrate --no-auth-credentials apply hermes --yes` and `aurotrone migrate apply hermes --no-auth-credentials --yes` behave the same. A flag placed on the subcommand overrides the same flag placed before it. `--dry-run` is the exception: `aurotrone migrate apply` rejects it instead of applying, because apply always changes state.
+Shared flags work in either position, so `max migrate --no-auth-credentials apply hermes --yes` and `max migrate apply hermes --no-auth-credentials --yes` behave the same. A flag placed on the subcommand overrides the same flag placed before it. `--dry-run` is the exception: `max migrate apply` rejects it instead of applying, because apply always changes state.
 
 <ParamField path="<provider>" type="string">
-  Name of a registered migration provider, for example `hermes`. Run `aurotrone migrate list` to see installed providers.
+  Name of a registered migration provider, for example `hermes`. Run `max migrate list` to see installed providers.
 </ParamField>
 <ParamField path="--dry-run" type="boolean">
-  Build the plan and exit without changing state. Not accepted by `aurotrone migrate apply`; use `aurotrone migrate plan <provider>` instead.
+  Build the plan and exit without changing state. Not accepted by `max migrate apply`; use `max migrate plan <provider>` instead.
 </ParamField>
 <ParamField path="--from <path>" type="string">
   Override the source state directory. Hermes follows `$HERMES_HOME` and the active profile, then uses the platform default (`~/.hermes` or `%LOCALAPPDATA%\hermes`). Codex defaults to `~/.codex` (or `$CODEX_HOME`), Claude defaults to `~/.claude`.
@@ -61,7 +61,7 @@ Shared flags work in either position, so `aurotrone migrate --no-auth-credential
   Import into a configured agent. Omit this only when the configured default agent is the intended owner. Invalid and unknown agent IDs are rejected.
 </ParamField>
 <ParamField path="--include-secrets" type="boolean">
-  Import supported credentials without an Aurotrone confirmation prompt. Codex may still request operating-system credential-store access, such as macOS Keychain access. Interactive apply asks before inspecting and importing auth credentials, with yes selected by default. Non-interactive `--yes` requires `--include-secrets` to import them.
+  Import supported credentials without an Max confirmation prompt. Codex may still request operating-system credential-store access, such as macOS Keychain access. Interactive apply asks before inspecting and importing auth credentials, with yes selected by default. Non-interactive `--yes` requires `--include-secrets` to import them.
 </ParamField>
 <ParamField path="--no-auth-credentials" type="boolean">
   Skip auth credential import, including the interactive prompt.
@@ -85,10 +85,10 @@ Shared flags work in either position, so `aurotrone migrate --no-auth-credential
   Codex only. Forces a fresh source Codex app-server `app/installed` snapshot read before planning native plugin activation. Off by default to keep migration planning fast.
 </ParamField>
 <ParamField path="--backup-output <path>" type="string">
-  Pre-migration backup archive path or directory. Passed through to `aurotrone backup create`.
+  Pre-migration backup archive path or directory. Passed through to `max backup create`.
 </ParamField>
 <ParamField path="--no-backup" type="boolean">
-  Skip the pre-apply backup. Requires `--force` when local Aurotrone state exists.
+  Skip the pre-apply backup. Requires `--force` when local Max state exists.
 </ParamField>
 <ParamField path="--force" type="boolean">
   Required alongside `--no-backup` when apply would otherwise refuse to skip the backup.
@@ -99,19 +99,19 @@ Shared flags work in either position, so `aurotrone migrate --no-auth-credential
 
 ## Safety model
 
-`aurotrone migrate` is preview-first.
+`max migrate` is preview-first.
 
 <AccordionGroup>
   <Accordion title="Preview before apply">
     The provider returns an itemized plan before anything changes, including conflicts, skipped items, and sensitive items. JSON plans, apply output, and migration reports redact nested secret-looking keys such as API keys, tokens, authorization headers, cookies, and passwords.
 
-    `aurotrone migrate apply <provider>` previews the plan and prompts before changing state unless `--yes` is set. In non-interactive mode, apply requires `--yes`.
+    `max migrate apply <provider>` previews the plan and prompts before changing state unless `--yes` is set. In non-interactive mode, apply requires `--yes`.
 
   </Accordion>
   <Accordion title="Backups">
-    Apply creates and verifies an Aurotrone backup before applying the migration. If no local Aurotrone state exists yet, the backup step is skipped and the migration continues. To skip a backup when state exists, pass both `--no-backup` and `--force`.
+    Apply creates and verifies an Max backup before applying the migration. If no local Max state exists yet, the backup step is skipped and the migration continues. To skip a backup when state exists, pass both `--no-backup` and `--force`.
 
-    `aurotrone migrate` writes the archive where `aurotrone backup create` does: the current directory, or the `--backup-output` path. Memory imports from the Control UI or Gateway, and migrations started during onboarding, write it to your home directory, or to the current directory when your home directory is itself backed up (for example, when it is an agent workspace).
+    `max migrate` writes the archive where `max backup create` does: the current directory, or the `--backup-output` path. Memory imports from the Control UI or Gateway, and migrations started during onboarding, write it to your home directory, or to the current directory when your home directory is itself backed up (for example, when it is an agent workspace).
 
   </Accordion>
   <Accordion title="Conflicts">
@@ -135,21 +135,21 @@ For a user-facing walkthrough, see [Migrating from Claude](/install/migrating-cl
 - Claude Code auto-memory Markdown from `~/.claude/projects/*/memory` and a
   user-configured `autoMemoryDirectory`, copied under
   `memory/imports/claude-code/` for indexed recall.
-- Project `CLAUDE.md` and `.claude/CLAUDE.md` into the Aurotrone agent workspace (`AGENTS.md`).
+- Project `CLAUDE.md` and `.claude/CLAUDE.md` into the Max agent workspace (`AGENTS.md`).
 - User `~/.claude/CLAUDE.md` appended to workspace `USER.md`.
 - MCP server definitions from project `.mcp.json`, Claude Code `~/.claude.json` (including its per-project entries), and Claude Desktop `claude_desktop_config.json`.
 - Claude skill directories that include `SKILL.md` (user `~/.claude/skills` and project `.claude/skills`).
-- Claude command Markdown files (user `~/.claude/commands` and project `.claude/commands`) converted into Aurotrone skills with manual invocation only.
+- Claude command Markdown files (user `~/.claude/commands` and project `.claude/commands`) converted into Max skills with manual invocation only.
 
 ### Archive and manual-review state
 
-Claude hooks, permissions, environment defaults, project `CLAUDE.local.md`, `.claude/rules`, user and project `agents/` directories, and project history (`projects`, `cache`, `plans` under `~/.claude`) are preserved in the migration report or reported as manual-review items. Aurotrone does not execute hooks, copy broad allowlists, or import OAuth/Desktop credential state automatically.
+Claude hooks, permissions, environment defaults, project `CLAUDE.local.md`, `.claude/rules`, user and project `agents/` directories, and project history (`projects`, `cache`, `plans` under `~/.claude`) are preserved in the migration report or reported as manual-review items. Max does not execute hooks, copy broad allowlists, or import OAuth/Desktop credential state automatically.
 
 ## Codex provider
 
 The bundled Codex provider detects Codex CLI state at `~/.codex` by default, or at `CODEX_HOME` when that environment variable is set. Use `--from <path>` to inventory a specific Codex home.
 
-Use this provider when moving to the Aurotrone Codex harness and you want to promote useful personal Codex CLI assets deliberately. Local Codex app-server launches use a per-agent `CODEX_HOME`, so they do not read your personal `~/.codex` by default. The normal process `HOME` is still inherited, so Codex can see shared `$HOME/.agents/*` skills/plugin marketplace entries and subprocesses can find user-home config and tokens.
+Use this provider when moving to the Max Codex harness and you want to promote useful personal Codex CLI assets deliberately. Local Codex app-server launches use a per-agent `CODEX_HOME`, so they do not read your personal `~/.codex` by default. The normal process `HOME` is still inherited, so Codex can see shared `$HOME/.agents/*` skills/plugin marketplace entries and subprocesses can find user-home config and tokens.
 
 Codex credentials are sensitive migration inputs. Initial credential planning
 offers import without inspecting native credential storage. Accepting the
@@ -158,48 +158,48 @@ and import from Codex's selected storage; macOS may request Keychain access.
 Native plugin inventory discovery separately follows Codex's authentication
 behavior, including during a dry run. The default
 agent-scoped runtime does not consume a copied or mounted `auth.json` directly.
-Import those credentials into the owning agent's Aurotrone auth store explicitly.
-If native account state changes during inspection, Aurotrone retries the credential
+Import those credentials into the owning agent's Max auth store explicitly.
+If native account state changes during inspection, Max retries the credential
 read once within the same deadline. A startup account announcement can therefore
 recover; another change during the retry leaves the credential unimported.
 Replace `<agent-id>` with that configured agent's ID:
 
 ```bash
-aurotrone migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai
-aurotrone migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes
+max migrate plan codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai
+max migrate apply codex --from <codex-home> --agent <agent-id> --include-secrets --item auth:openai --yes
 ```
 
 For callers embedding the Codex migration provider, an explicit
 `providerOptions.allowKeychainPrompt: false` disables credential inspection for
 auth import, including file-backed imports, even with `includeSecrets: true`.
 Earlier tagged versions could import file credentials with that override. Native
-startup can access credential storage before Aurotrone can inspect the selected
+startup can access credential storage before Max can inspect the selected
 store, so the auth-import step does not start its native reader when this override
 is false. The normal migration CLI and onboarding consent flows do not set this
 override. Plugin discovery is separate and can still request operating-system
 credential access.
 
-Running `aurotrone migrate codex` in an interactive terminal previews the full plan, then opens checkbox selectors before the final apply confirmation. Skill copy items are prompted first. Use `Toggle all on` or `Toggle all off` for bulk selection. Press Space to toggle rows, or Enter to activate the highlighted row and continue. Planned skills start checked, conflict skills start unchecked, and `Skip for now` skips skill copies for this run while still continuing to plugin selection. When source-installed curated Codex plugins are migratable and `--plugin` was not supplied, migration then prompts for native Codex plugin activation by plugin name. Plugin items start checked unless the target Aurotrone Codex plugin config already has that plugin. Existing target plugins start unchecked and show a conflict hint such as `conflict: plugin exists`. Choose `Toggle all off` to migrate no native Codex plugins in that run, or `Skip for now` to stop before applying.
+Running `max migrate codex` in an interactive terminal previews the full plan, then opens checkbox selectors before the final apply confirmation. Skill copy items are prompted first. Use `Toggle all on` or `Toggle all off` for bulk selection. Press Space to toggle rows, or Enter to activate the highlighted row and continue. Planned skills start checked, conflict skills start unchecked, and `Skip for now` skips skill copies for this run while still continuing to plugin selection. When source-installed curated Codex plugins are migratable and `--plugin` was not supplied, migration then prompts for native Codex plugin activation by plugin name. Plugin items start checked unless the target Max Codex plugin config already has that plugin. Existing target plugins start unchecked and show a conflict hint such as `conflict: plugin exists`. Choose `Toggle all off` to migrate no native Codex plugins in that run, or `Skip for now` to stop before applying.
 
 For scripted or exact runs, select one or more skills or plugins explicitly:
 
 ```bash
-aurotrone migrate codex --dry-run --skill gog-vault77-google-workspace
-aurotrone migrate apply codex --yes --skill gog-vault77-google-workspace
-aurotrone migrate codex --dry-run --plugin google-calendar
-aurotrone migrate apply codex --yes --plugin google-calendar
+max migrate codex --dry-run --skill gog-vault77-google-workspace
+max migrate apply codex --yes --skill gog-vault77-google-workspace
+max migrate codex --dry-run --plugin google-calendar
+max migrate apply codex --yes --plugin google-calendar
 ```
 
 ### What Codex imports
 
 - ChatGPT OAuth or OpenAI API-key credentials from Codex's selected native storage,
-  imported into the agent's Aurotrone auth store only when `--include-secrets`
+  imported into the agent's Max auth store only when `--include-secrets`
   is set.
 - Consolidated Codex `MEMORY.md` and `memory_summary.md` from
   `$CODEX_HOME/memories`, copied under `memory/imports/codex/` for indexed
   recall. Raw rollout memory is not imported.
 - Codex CLI skill directories under `$CODEX_HOME/skills`, excluding Codex's `.system` cache.
-- Personal AgentSkills under `$HOME/.agents/skills`, copied into the current Aurotrone agent workspace for per-agent ownership.
+- Personal AgentSkills under `$HOME/.agents/skills`, copied into the current Max agent workspace for per-agent ownership.
 - Source-installed `openai-curated` Codex plugins discovered through Codex app-server `plugin/installed`. Planning reads `plugin/read` for each enabled installed plugin.
 
 Codex sessions and chat history are not imported. Consolidated memories are not conversation transcripts. Migration does not move or delete your source files.
@@ -212,7 +212,7 @@ App-backed plugin migration has extra gates:
 - By default, migration does not read the source app inventory. App-backed plugins that pass the account gate are therefore planned without source app-accessibility verification. Account-lookup transport failures skip with `codex_account_unavailable`.
 - Pass `--verify-plugin-apps` to force a fresh source `app/installed` snapshot, with authorized metadata from batched `app/read`. That mode requires every owned app to be present, enabled, and accessible before it plans native activation. In that mode, account-lookup transport failures fall through to source app-inventory verification. The snapshot is kept in memory for the current process only. It is never written to migration output or target config.
 
-Disabled plugins, unreadable plugin details, subscription-gated source accounts, and (when `--verify-plugin-apps` is set) missing, disabled, or inaccessible apps become manual skipped items with typed reasons instead of target config entries. Apply calls app-server `plugin/install` for each selected eligible plugin, even if the target app-server already reports that plugin as installed and enabled. Migrated Codex plugins are usable only in sessions that select the native Codex harness. They are not exposed to Aurotrone provider runs, ACP conversation bindings, or other harnesses.
+Disabled plugins, unreadable plugin details, subscription-gated source accounts, and (when `--verify-plugin-apps` is set) missing, disabled, or inaccessible apps become manual skipped items with typed reasons instead of target config entries. Apply calls app-server `plugin/install` for each selected eligible plugin, even if the target app-server already reports that plugin as installed and enabled. Migrated Codex plugins are usable only in sessions that select the native Codex harness. They are not exposed to Max provider runs, ACP conversation bindings, or other harnesses.
 
 ### Manual-review Codex state
 
@@ -239,16 +239,16 @@ The bundled Hermes provider follows `$HERMES_HOME` and the active profile, then 
 
 - Default model configuration from `config.yaml`. `--agent <id>` applies the model to the selected agent without changing shared defaults or other agents.
 - Configured model providers and custom OpenAI-compatible endpoints from `model`, `providers`, and `custom_providers`, including supported Hermes transport aliases, camelCase fields, and model list metadata.
-- MCP server definitions from `mcp_servers` or `mcp.servers`. Exact Aurotrone mappings cover default Streamable HTTP routing, OAuth scope, boolean TLS verification, separate client certificate/key paths, and Hermes native/resource/prompt tool policy. Unsupported Hermes-only runtime or credential fields are reported for manual review.
-- `SOUL.md` and `AGENTS.md` into the Aurotrone agent workspace.
+- MCP server definitions from `mcp_servers` or `mcp.servers`. Exact Max mappings cover default Streamable HTTP routing, OAuth scope, boolean TLS verification, separate client certificate/key paths, and Hermes native/resource/prompt tool policy. Unsupported Hermes-only runtime or credential fields are reported for manual review.
+- `SOUL.md` and `AGENTS.md` into the Max agent workspace.
 - `memories/MEMORY.md` and `memories/USER.md` appended to workspace memory files.
   Memory-only surfaces (the onboarding memory page and the Control UI Memory
   import page) instead copy these files under `memory/imports/hermes/` for
   indexed recall without touching existing workspace memory.
-- Memory config defaults for Aurotrone file memory, plus archive or manual-review items for external memory providers such as Honcho.
+- Memory config defaults for Max file memory, plus archive or manual-review items for external memory providers such as Honcho.
 - Skills that include a `SKILL.md` file under active directories in `skills/`. Nested skills are flattened into the workspace skill directory, and organization mirrors follow `_org/.active_org`.
 - Per-skill config values from `skills.config` and global disabled state from `skills.disabled`.
-- Current Hermes OpenAI Codex OAuth credentials and OpenCode OpenAI OAuth credentials when interactive credential migration is accepted, or when `--include-secrets` is set. Do not keep Hermes and Aurotrone using the same imported refresh grant.
+- Current Hermes OpenAI Codex OAuth credentials and OpenCode OpenAI OAuth credentials when interactive credential migration is accepted, or when `--include-secrets` is set. Do not keep Hermes and Max using the same imported refresh grant.
 - Supported API keys and tokens from Hermes `.env` and OpenCode `auth.json` when interactive credential migration is accepted, or when `--include-secrets` is set.
 
 ### Supported `.env` keys
@@ -257,17 +257,17 @@ The bundled Hermes provider follows `$HERMES_HOME` and the active profile, then 
 
 ### Archive-only state
 
-Hermes state that Aurotrone cannot safely interpret is copied into the migration report for manual review. It is not loaded into live Aurotrone config or credentials. This includes `plugins/`, `sessions/`, `logs/`, `cron/`, `mcp-tokens/`, `plans/`, `workspace/`, `skins/`, `kanban/`, pairing/platform state, gateway routing/process state, and the detected Hermes SQLite databases.
+Hermes state that Max cannot safely interpret is copied into the migration report for manual review. It is not loaded into live Max config or credentials. This includes `plugins/`, `sessions/`, `logs/`, `cron/`, `mcp-tokens/`, `plans/`, `workspace/`, `skins/`, `kanban/`, pairing/platform state, gateway routing/process state, and the detected Hermes SQLite databases.
 
 ### After applying
 
 ```bash
-aurotrone doctor
+max doctor
 ```
 
 ## Plugin contract
 
-Migration sources are plugins. A plugin declares its provider ids in `aurotrone.plugin.json`:
+Migration sources are plugins. A plugin declares its provider ids in `max.plugin.json`:
 
 ```json
 {
@@ -277,24 +277,24 @@ Migration sources are plugins. A plugin declares its provider ids in `aurotrone.
 }
 ```
 
-At runtime the plugin calls `api.registerMigrationProvider(...)`. The provider implements `detect`, `plan`, and `apply`. Core owns CLI orchestration, backup policy, prompts, JSON output, and conflict preflight. Core passes the reviewed plan into `apply(ctx, plan)`, and providers may rebuild the plan only when that argument is absent for compatibility. Migration items may set `applyPhase: "after-promotion"` for external activation effects that onboarding must defer until staged local data is durably published. Those providers must declare `deferredApply: { retrySafe: true }` and make each deferred effect safe to replay after an interrupted process. Onboarding rejects undeclared deferred effects. An already-completed effect should return a non-mutating item with `deferredCompletion: true` so recovery can record it as complete. Standalone `aurotrone migrate` still applies the complete plan through its normal backup-backed flow.
+At runtime the plugin calls `api.registerMigrationProvider(...)`. The provider implements `detect`, `plan`, and `apply`. Core owns CLI orchestration, backup policy, prompts, JSON output, and conflict preflight. Core passes the reviewed plan into `apply(ctx, plan)`, and providers may rebuild the plan only when that argument is absent for compatibility. Migration items may set `applyPhase: "after-promotion"` for external activation effects that onboarding must defer until staged local data is durably published. Those providers must declare `deferredApply: { retrySafe: true }` and make each deferred effect safe to replay after an interrupted process. Onboarding rejects undeclared deferred effects. An already-completed effect should return a non-mutating item with `deferredCompletion: true` so recovery can record it as complete. Standalone `max migrate` still applies the complete plan through its normal backup-backed flow.
 
-Provider plugins can use `aurotrone/plugin-sdk/migration` for item construction and summary counts, plus `aurotrone/plugin-sdk/migration-runtime` for conflict-aware file copies, archive-only report copies, cached config-runtime wrappers, and migration reports.
+Provider plugins can use `max/plugin-sdk/migration` for item construction and summary counts, plus `max/plugin-sdk/migration-runtime` for conflict-aware file copies, archive-only report copies, cached config-runtime wrappers, and migration reports.
 
 In JSON mode, an apply that finishes with item errors or conflicts writes one complete migration report and exits with code `1`. Inspect `summary` and `items` to identify partial results.
 
 ## Onboarding integration
 
-Onboarding can offer migration when a provider detects a known source. Both `aurotrone onboard --flow import` and `aurotrone setup --wizard --import-from hermes` use the same plugin migration provider and still show a preview before applying. Unlike standalone migration, the fresh-target onboarding path stages local artifacts and imported credentials. It verifies or repairs imported inference inside staging. It then promotes workspace and agent state before it commits configuration. A mode-`0600` promotion journal lets the next run finish or roll back an interrupted publish, including any deferred external activation, without replaying imported local data.
+Onboarding can offer migration when a provider detects a known source. Both `max onboard --flow import` and `max setup --wizard --import-from hermes` use the same plugin migration provider and still show a preview before applying. Unlike standalone migration, the fresh-target onboarding path stages local artifacts and imported credentials. It verifies or repairs imported inference inside staging. It then promotes workspace and agent state before it commits configuration. A mode-`0600` promotion journal lets the next run finish or roll back an interrupted publish, including any deferred external activation, without replaying imported local data.
 
 <Note>
-Onboarding imports require a fresh Aurotrone setup. Reset config, credentials, sessions, and the workspace first if you already have local state. Backup-plus-overwrite or merge imports are feature-gated for existing setups.
+Onboarding imports require a fresh Max setup. Reset config, credentials, sessions, and the workspace first if you already have local state. Backup-plus-overwrite or merge imports are feature-gated for existing setups.
 </Note>
 
 ## Related
 
 - [Migrating from Hermes](/install/migrating-hermes): user-facing walkthrough.
 - [Migrating from Claude](/install/migrating-claude): user-facing walkthrough.
-- [Migrating](/install/migrating): move Aurotrone to a new machine.
+- [Migrating](/install/migrating): move Max to a new machine.
 - [Doctor](/gateway/doctor): health check after applying a migration.
 - [Plugins](/tools/plugin): plugin install and registration.

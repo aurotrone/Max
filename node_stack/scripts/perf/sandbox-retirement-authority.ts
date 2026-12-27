@@ -43,13 +43,13 @@ const output = path.resolve(values.output);
 await mkdir(path.dirname(output), { recursive: true });
 await mkdir(output);
 const stateDir = await mkdtemp(path.join(output, "synthetic-state-"));
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 await mkdir(path.join(stateDir, "home"));
 await mkdir(path.join(stateDir, "tmp"));
 await writeFile(configPath, JSON.stringify({ plugins: { enabled: false } }));
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   TMPDIR: path.join(stateDir, "tmp"),
 };
 
@@ -59,10 +59,10 @@ const registryModuleUrl = values["registry-module"]
 const registry: typeof import("../../src/agents/sandbox/registry.js") = await import(
   registryModuleUrl.href
 );
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const { resolveAurotroneStateSqlitePath } =
-  await import("../../src/state/aurotrone-state-db.paths.js");
-const database = { path: resolveAurotroneStateSqlitePath(), env: process.env };
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const { resolveMaxStateSqlitePath } =
+  await import("../../src/state/max-state-db.paths.js");
+const database = { path: resolveMaxStateSqlitePath(), env: process.env };
 const inspector = new Session();
 const collections: Array<{ startTime: number; duration: number; kind: number }> = [];
 const observer = new PerformanceObserver((list) => {
@@ -279,6 +279,6 @@ try {
   clearInterval(memoryTimer);
   observer.disconnect();
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true, force: true });
 }

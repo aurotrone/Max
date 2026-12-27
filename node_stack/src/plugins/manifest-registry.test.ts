@@ -43,13 +43,13 @@ vi.mock("./provider-manifest-defaults.generated.js", async (importOriginal) => {
   };
 });
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-manifest-registry", () => {
   vi.restoreAllMocks();
 });
 
-function makeAurotroneDevSourceRoot() {
+function makeMaxDevSourceRoot() {
   const root = makeTempDir();
-  writeTextFile(root, "package.json", { name: "aurotrone" });
+  writeTextFile(root, "package.json", { name: "max" });
   writeTextFile(root, "pnpm-workspace.yaml", "packages: [extensions/*]\n");
   mkdirSafe(path.join(root, "src"));
   mkdirSafe(path.join(root, "extensions"));
@@ -57,7 +57,7 @@ function makeAurotroneDevSourceRoot() {
 }
 
 function writeManifest(dir: string, manifest: Record<string, unknown>) {
-  writeTextFile(dir, "aurotrone.plugin.json", { configSchema: { type: "object" }, ...manifest });
+  writeTextFile(dir, "max.plugin.json", { configSchema: { type: "object" }, ...manifest });
 }
 
 function writeTextFile(rootDir: string, relativePath: string, value: string | object) {
@@ -121,7 +121,7 @@ function officialInstallRecord(
   installPath: string,
   overrides: Partial<PluginInstallRecord> = {},
 ): PluginInstallRecord {
-  const name = source === "npm" ? "@aurotrone/diffs" : "@aurotrone/msteams";
+  const name = source === "npm" ? "@max/diffs" : "@max/msteams";
   return {
     source,
     installPath,
@@ -144,7 +144,7 @@ function officialInstallRecord(
 
 function officialCandidate(id: string, dir: string, origin: PluginCandidate["origin"] = "global") {
   return createPluginCandidate(id, dir, origin, {
-    packageName: `@aurotrone/${id}`,
+    packageName: `@max/${id}`,
     installOwner: id,
   });
 }
@@ -174,8 +174,8 @@ function loadRegistry(candidates: PluginCandidate[]) {
 
 function hermeticEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-    AUROTRONE_VERSION: undefined,
+    MAX_BUNDLED_PLUGINS_DIR: undefined,
+    MAX_VERSION: undefined,
     VITEST: "true",
     ...overrides,
   };
@@ -251,7 +251,7 @@ function compatibilityCandidate({
     packageDir: rootDir,
     packageManifest: {
       install: {
-        npmSpec: `@aurotrone/${idHint}`,
+        npmSpec: `@max/${idHint}`,
         minHostVersion,
       },
       ...(pluginApi === undefined ? {} : { compat: { pluginApi: pluginApi as string } }),
@@ -266,13 +266,13 @@ describe("loadPluginManifestRegistry", () => {
     mkdirSafe(pluginDir);
     writeTextFile(pluginDir, "index.js", "export default function () {}");
     writeTextFile(pluginDir, "package.json", {
-      name: "@aurotrone/cached-manifest",
-      aurotrone: { extensions: ["./index.js"] },
+      name: "@max/cached-manifest",
+      max: { extensions: ["./index.js"] },
     });
-    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(pluginDir, "max.plugin.json");
     writeManifest(pluginDir, { id: "cached-manifest", name: "Before" });
     writeTextFile(pluginDir, "assets/activity/before.svg", "before activity");
-    const env = hermeticEnv({ AUROTRONE_STATE_DIR: stateDir });
+    const env = hermeticEnv({ MAX_STATE_DIR: stateDir });
     const load = () => loadPluginManifestRegistryCore({ env });
     const cachedPlugin = (registry: ReturnType<typeof load>) =>
       registry.plugins.find((plugin) => plugin.id === "cached-manifest");
@@ -499,7 +499,7 @@ describe("loadPluginManifestRegistry", () => {
     const candidates = ["first", "second"].map((parent) => {
       const rootDir = path.join(root, parent, "plugin");
       mkdirSafe(rootDir);
-      fs.writeFileSync(path.join(rootDir, "aurotrone.plugin.json"), '{"id":', "utf-8");
+      fs.writeFileSync(path.join(rootDir, "max.plugin.json"), '{"id":', "utf-8");
       writeTextFile(rootDir, "index.js", "export default {};");
       return createPluginCandidate("index", rootDir, "config", { sourceName: "index.js" });
     });
@@ -511,7 +511,7 @@ describe("loadPluginManifestRegistry", () => {
         expect.objectContaining({
           level: "error",
           pluginId: "index",
-          source: path.join(candidate.rootDir, "aurotrone.plugin.json"),
+          source: path.join(candidate.rootDir, "max.plugin.json"),
         }),
       ),
     );
@@ -536,14 +536,14 @@ describe("loadPluginManifestRegistry", () => {
   );
 
   it("prefers dev dist-runtime plugins over installed globals with the same id", () => {
-    const devSourceRoot = makeAurotroneDevSourceRoot();
+    const devSourceRoot = makeMaxDevSourceRoot();
     const bundledDir = path.join(devSourceRoot, "dist-runtime/extensions/codex");
     const globalDir = makePluginDir("codex");
     mkdirSafe(bundledDir);
     writeManifest(bundledDir, { id: "codex" });
 
     const registry = loadPluginManifestRegistryCore({
-      env: hermeticEnv({ AUROTRONE_DEV_SOURCE_ROOT: devSourceRoot }),
+      env: hermeticEnv({ MAX_DEV_SOURCE_ROOT: devSourceRoot }),
       installRecords: {
         codex: { source: "npm", installPath: globalDir },
       },
@@ -600,7 +600,7 @@ describe("loadPluginManifestRegistry", () => {
   ] as const)(
     "attributes installed manifest defaults only to the official provider (%s, %s, case %#)",
     (origin, variant, reason, admitted, providerCatalogEntry?: string) => {
-      const packageName = "@aurotrone/particle-provider";
+      const packageName = "@max/particle-provider";
       const id = variant === "child" ? "particle/child" : "particle";
       const modelId = providerCatalogEntry ? "discovery-model" : "fixture-model";
       const models = [{ id: modelId, compat: { defaultThinkingLevel: "off" } }];
@@ -671,16 +671,16 @@ describe("loadPluginManifestRegistry", () => {
       "consistent official AuroHub source and resolution identities",
       "aurohub",
       {
-        spec: "aurohub:@aurotrone/msteams@2026.6.11",
-        resolvedSpec: "@aurotrone/msteams@2026.6.11",
-        resolvedName: "@aurotrone/msteams",
+        spec: "aurohub:@max/msteams@2026.6.11",
+        resolvedSpec: "@max/msteams@2026.6.11",
+        resolvedName: "@max/msteams",
       },
       true,
     ],
     ["community AuroHub channel", "aurohub", { aurohubChannel: "community" }],
     ["custom AuroHub URL", "aurohub", { aurohubUrl: "https://example.invalid" }],
-    ["conflicting requested spec", "aurohub", { spec: "aurohub:@aurotrone/line" }],
-    ["malformed AuroHub package", "aurohub", { aurohubPackage: "@aurotrone/msteams@2026.6.11" }],
+    ["conflicting requested spec", "aurohub", { spec: "aurohub:@max/line" }],
+    ["malformed AuroHub package", "aurohub", { aurohubPackage: "@max/msteams@2026.6.11" }],
     ["malformed resolved spec", "aurohub", { resolvedSpec: "file:plugin.tgz" }],
     [
       "resolved identity without AuroHub source identity",
@@ -688,7 +688,7 @@ describe("loadPluginManifestRegistry", () => {
       {
         aurohubPackage: undefined,
         spec: undefined,
-        resolvedSpec: "@aurotrone/msteams@2026.6.11",
+        resolvedSpec: "@max/msteams@2026.6.11",
       },
     ],
   ] satisfies [string, "npm" | "aurohub", Partial<PluginInstallRecord>, boolean?][])(
@@ -714,7 +714,7 @@ describe("loadPluginManifestRegistry", () => {
     const dir = makePluginDir("diagnostics-otel");
     const registry = loadOfficialRegistry("diagnostics-otel", dir, {
       source: "aurohub",
-      spec: "aurohub:@aurotrone/diagnostics-otel@2026.5.18",
+      spec: "aurohub:@max/diagnostics-otel@2026.5.18",
       installPath: dir,
     });
 
@@ -729,7 +729,7 @@ describe("loadPluginManifestRegistry", () => {
       {
         source: "npm",
         installPath: dir,
-        resolvedName: "@aurotrone/diagnostics-prometheus",
+        resolvedName: "@max/diagnostics-prometheus",
         resolvedVersion: "2026.5.3",
       },
       ["global", "config"],
@@ -745,7 +745,7 @@ describe("loadPluginManifestRegistry", () => {
       installRecords: {},
       candidates: [
         createPluginCandidate("diagnostics-prometheus", dir, "global", {
-          packageName: "@aurotrone/diagnostics-prometheus",
+          packageName: "@max/diagnostics-prometheus",
         }),
       ],
     });
@@ -819,16 +819,16 @@ describe("loadPluginManifestRegistry", () => {
     [
       "slack",
       "slack",
-      "@aurotrone/slack",
+      "@max/slack",
       "Slack",
       "Slack channel, DM, command, and app event integration.",
       undefined,
       undefined,
     ],
     [
-      "wecom-aurotrone-plugin",
+      "wecom-max-plugin",
       "wecom",
-      "@wecom/wecom-aurotrone-plugin",
+      "@wecom/wecom-max-plugin",
       "WeCom",
       "Enterprise WeChat conversation channel.",
       { type: "object", additionalProperties: false, properties: { corpId: { type: "string" } } },
@@ -903,7 +903,7 @@ describe("loadPluginManifestRegistry", () => {
       expectDiagnosticFields(registry, {
         level: "warn",
         pluginId: "static-provider",
-        source: path.join(dir, "aurotrone.plugin.json"),
+        source: path.join(dir, "max.plugin.json"),
         messageIncludes: "providerCatalogEntry must resolve inside the plugin root",
       });
     },
@@ -964,7 +964,7 @@ describe("loadPluginManifestRegistry", () => {
     expectDiagnosticFields(registry, {
       level: "warn",
       pluginId: "boundary-provider",
-      source: path.join(dir, "aurotrone.plugin.json"),
+      source: path.join(dir, "max.plugin.json"),
       messageIncludes: "providerCatalogEntry must resolve inside the plugin root",
     });
   });
@@ -1062,7 +1062,7 @@ describe("loadPluginManifestRegistry", () => {
   const invalidHostDiagnostic: CompatibilityDiagnostic = {
     level: "error",
     message:
-      'plugin manifest invalid | aurotrone.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"',
+      'plugin manifest invalid | max.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"',
   };
   it.each<[string, CompatibilityCase, CompatibilityDiagnostic?]>([
     [
@@ -1076,7 +1076,7 @@ describe("loadPluginManifestRegistry", () => {
       {
         level: "warn",
         message:
-          "plugin requires Aurotrone >=2026.3.22, but this host version could not be determined; skipping load",
+          "plugin requires Max >=2026.3.22, but this host version could not be determined; skipping load",
       },
     ],
     [
@@ -1084,7 +1084,7 @@ describe("loadPluginManifestRegistry", () => {
       { minHostVersion: ">=2026.5.27", version: "2026.5.26", pluginApi: 20260527 },
       {
         level: "warn",
-        message: "plugin requires Aurotrone >=2026.5.27, but this host is 2026.5.26; skipping load",
+        message: "plugin requires Max >=2026.5.27, but this host is 2026.5.26; skipping load",
       },
     ],
     ["recorded legacy minimum", { idHint: "codex", minHostVersion: "2026.3.22", recorded: true }],
@@ -1109,7 +1109,7 @@ describe("loadPluginManifestRegistry", () => {
         level: "warn",
         configDisposition: "preserve",
         message:
-          'plugin requires plugin API >=2026.5.27, but this host is 2026.5.10-beta.1; skipping load (check "aurotrone --version", AUROTRONE_COMPATIBILITY_HOST_VERSION, or run "aurotrone doctor")',
+          'plugin requires plugin API >=2026.5.27, but this host is 2026.5.10-beta.1; skipping load (check "max --version", MAX_COMPATIBILITY_HOST_VERSION, or run "max doctor")',
       },
     ],
     [
@@ -1118,7 +1118,7 @@ describe("loadPluginManifestRegistry", () => {
       {
         level: "error",
         message:
-          "plugin manifest invalid | package.json aurotrone.compat.pluginApi must be a string",
+          "plugin manifest invalid | package.json max.compat.pluginApi must be a string",
       },
     ],
     ["beta on API floor", { pluginApi: ">=2026.5.27", version: "2026.5.27-beta.1" }],
@@ -1135,7 +1135,7 @@ describe("loadPluginManifestRegistry", () => {
     const registry = loadPluginManifestRegistryCore({
       installRecords: params.recorded ? { [id]: { source: "npm", installPath } } : {},
       candidates: [params.recorded ? recordPluginCandidateInstallOwner(candidate, id) : candidate],
-      env: { AUROTRONE_VERSION: params.version ?? "2026.5.27" },
+      env: { MAX_VERSION: params.version ?? "2026.5.27" },
     });
     if (diagnostic) {
       expect(registry.plugins).toStrictEqual([]);
@@ -1324,14 +1324,14 @@ describe("loadPluginManifestRegistry", () => {
       if (
         !linkFile(
           mode,
-          path.join(outsideDir, "aurotrone.plugin.json"),
-          path.join(rootDir, "aurotrone.plugin.json"),
+          path.join(outsideDir, "max.plugin.json"),
+          path.join(rootDir, "max.plugin.json"),
         )
       ) {
         return;
       }
       const registry = loadPluginManifestRegistryCore({
-        env: hermeticEnv({ AUROTRONE_NIX_MODE: nix }),
+        env: hermeticEnv({ MAX_NIX_MODE: nix }),
         candidates: [createPluginCandidate("linked", rootDir, origin)],
       });
       expect(registry.plugins.map((plugin) => plugin.id)).toEqual(accepted ? ["linked"] : []);
@@ -1352,8 +1352,8 @@ describe("loadPluginManifestRegistry", () => {
         config: { plugins: { load: { paths: ["~/plugins/demo"] } } },
         env: hermeticEnv({
           HOME: home,
-          AUROTRONE_HOME: undefined,
-          AUROTRONE_STATE_DIR: path.join(home, ".state"),
+          MAX_HOME: undefined,
+          MAX_STATE_DIR: path.join(home, ".state"),
         }),
       });
       return { registry, rootDir };
@@ -1375,7 +1375,7 @@ describe("loadPluginManifestRegistry", () => {
     const loadVersion = (version: string) =>
       loadPluginManifestRegistryCore({
         candidates,
-        env: hermeticEnv({ AUROTRONE_VERSION: version }),
+        env: hermeticEnv({ MAX_VERSION: version }),
       });
     const olderHost = loadVersion("2026.3.21");
     const newerHost = loadVersion("2026.3.22");

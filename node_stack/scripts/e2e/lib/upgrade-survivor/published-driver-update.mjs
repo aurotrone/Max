@@ -112,18 +112,18 @@ export async function withPublishedDriverUpdate({
     args: [
       fileURLToPath(new URL("../plugins/npm-registry-server.mjs", import.meta.url)),
       path.join(directory, "port"),
-      "aurotrone",
+      "max",
       toVersion,
       tarball,
     ],
     env: {
       ...env,
-      AUROTRONE_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
-      AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "",
-      AUROTRONE_NPM_REGISTRY_DIST_TAGS: "extended-stable=" + toVersion,
-      AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-      AUROTRONE_NPM_REGISTRY_PORT: "0",
+      MAX_NPM_REGISTRY_UPSTREAM: "https://registry.npmjs.org",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
+      MAX_NPM_REGISTRY_MERGE_UPSTREAM: "",
+      MAX_NPM_REGISTRY_DIST_TAGS: "extended-stable=" + toVersion,
+      MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+      MAX_NPM_REGISTRY_PORT: "0",
     },
     stdio: ["ignore", log, log, "ipc"],
     signal,
@@ -143,7 +143,7 @@ export async function withPublishedDriverUpdate({
     const registryUrl = "http://127.0.0.1:" + port;
     return await run(args, {
       ...env,
-      AUROTRONE_UPDATE_PACKAGE_SPEC: "aurotrone",
+      MAX_UPDATE_PACKAGE_SPEC: "max",
       npm_config_registry: registryUrl,
       NPM_CONFIG_REGISTRY: registryUrl,
     });

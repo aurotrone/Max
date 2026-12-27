@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import {
   enrollBeamMirrorV2,
@@ -17,7 +17,7 @@ const raw = Buffer.from(
     {
       version: 2,
       beamId,
-      source: "aurotrone",
+      source: "max",
       title: "A",
       updatedAt: "2026-01-01T00:00:00Z",
       completed: false,

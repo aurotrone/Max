@@ -1,4 +1,4 @@
-import type { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowHttpError,
   executeProviderOperationWithRetry,
@@ -8,12 +8,12 @@ import {
   type postJsonRequest,
   type ProviderOperationRetryStage,
   type ProviderOperationTimeoutMs,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   asOptionalRecord,
   normalizeOptionalString,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_MINIMAX_MEDIA_BASE_URL = "https://api.minimax.io";
 

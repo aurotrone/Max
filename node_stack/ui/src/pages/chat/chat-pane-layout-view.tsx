@@ -39,7 +39,7 @@ function PaneHeaderContent(props: {
     <>
       <PaneHeaderView {...props.header} />
       {props.notice ? renderChatTopbarNotices(props.notice) : undefined}
-      <aurotrone-plugin-contributions
+      <max-plugin-contributions
         prop:kind="session-header"
         prop:sessionKey={props.sessionKey}
         prop:agentId={props.agentId}

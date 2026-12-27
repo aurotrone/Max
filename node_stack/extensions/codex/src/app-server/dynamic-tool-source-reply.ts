@@ -1,11 +1,11 @@
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
 import {
   captureToolAuthoredSourceReply,
   resolveMessageToolSourceReplyFinal,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexDynamicToolRuntimeResponse } from "./dynamic-tool-response-state.js";
-import { CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
+import { CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
 
 export function applyCurrentMessageProvider(
   toolName: string,
@@ -52,7 +52,7 @@ export function resolveCodexToolResultSourceReply(params: {
   const payload =
     params.canDeliverSourceReply === true &&
     !params.resultIsError &&
-    params.call.namespace === CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE
+    params.call.namespace === CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE
       ? captureToolAuthoredSourceReply({
           result: params.result,
           toolCallId: params.call.callId,

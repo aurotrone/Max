@@ -12,10 +12,10 @@ Operators do not need it to run doctor.
 ## Structured health checks
 
 To inspect registry clone shape, run
-`aurotrone doctor --lint --only core/doctor/project-clone-shape --json`.
+`max doctor --lint --only core/doctor/project-clone-shape --json`.
 This check also runs in ordinary Doctor and `--lint --all`. Unreadable clones
 produce a skipped-inspection warning without aborting the remaining checks.
-`aurotrone doctor --fix` unshallows managed project clones while retaining
+`max doctor --fix` unshallows managed project clones while retaining
 `blob:none` under the project checkout lifecycle lease. It skips busy clones and
 does not repack or remove promisor settings. See
 [project clone repair](/gateway/doctor/gateway-and-services#11e-project-clone-shape).
@@ -47,13 +47,13 @@ A finding includes:
 | `category`        | Optional `fix-now`, `recommended`, or `historical` operator priority, independent of severity. |
 | `docsUrl`         | Documentation explaining the finding and its remedy.                                           |
 
-Core doctor checks that declare structured health checks stay attached to the ordered doctor contribution that owns their human `doctor` / `doctor --fix` behavior. The shared structured health registry is the extension point: bundled and plugin-backed checks run after core doctor checks once their owning package registers them in the active command path. `aurotrone/plugin-sdk/health` exposes the same contract for plugin authors.
+Core doctor checks that declare structured health checks stay attached to the ordered doctor contribution that owns their human `doctor` / `doctor --fix` behavior. The shared structured health registry is the extension point: bundled and plugin-backed checks run after core doctor checks once their owning package registers them in the active command path. `max/plugin-sdk/health` exposes the same contract for plugin authors.
 
 Set `category` at the producing check. Do not classify free-form message text. Absent a category, warning/error findings require attention and info findings are recommendations. Historical findings describe retained evidence, not current readiness. Doctor summarizes remaining findings after repair verification.
 
 ### Model-reference retirement inventory
 
-The internal `aurotrone/plugin-sdk/doctor-repair-runtime` surface exports
+The internal `max/plugin-sdk/doctor-repair-runtime` surface exports
 `inspectDoctorModelReferences({ cfg, env, matches })`
 for provider retirement checks. It resolves configured model aliases and reads
 saved session selectors and the selected cron partition without editing state

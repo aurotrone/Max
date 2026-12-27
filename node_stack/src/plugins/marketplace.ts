@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { tempWorkspace, type TempWorkspace } from "@aurotrone/fs-safe/temp";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { tempWorkspace, type TempWorkspace } from "@max/fs-safe/temp";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveArchiveKind } from "../infra/archive.js";
@@ -17,7 +17,7 @@ import type { TimedInstallModeOptions } from "../infra/install-mode-options.js";
 import { tryReadJson } from "../infra/json-files.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import type { InstallPolicySource } from "../security/install-policy.js";
 import { resolveUserPath } from "../utils.js";
 import { isImmutableGitCommitRef } from "./git-source-spec.js";
@@ -430,7 +430,7 @@ async function cloneMarketplaceRepo(params: {
     return { ok: false, error: `unsupported marketplace source: ${params.source}` };
   }
 
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-marketplace-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-marketplace-"));
   const repoDir = path.join(tmpDir, "repo");
   const cleanup = () => fs.rm(tmpDir, { recursive: true, force: true }).catch(() => undefined);
   params.logger?.info?.(terminalText`Cloning marketplace source ${normalized.label}...`);
@@ -682,8 +682,8 @@ async function downloadUrlToTempFile(
       const finalFileName = resolveSafeMarketplaceDownloadFileName(finalUrl, sourceFileName);
       const fileName = resolveArchiveKind(finalFileName) ? finalFileName : sourceFileName;
       workspace = await tempWorkspace({
-        rootDir: resolvePreferredAurotroneTmpDir(),
-        prefix: "aurotrone-marketplace-download-",
+        rootDir: resolvePreferredMaxTmpDir(),
+        prefix: "max-marketplace-download-",
       });
       const createdWorkspace = workspace;
       const targetPath = workspace.path(fileName);

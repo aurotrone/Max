@@ -1,8 +1,8 @@
 import {
   isRecord,
   normalizeBoundedOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 const MAX_TRANSCRIPT_ITEM_BYTES = 4 * 1024 * 1024;
 const MAX_TRANSCRIPT_TEXT_LENGTH = 1_000_000;

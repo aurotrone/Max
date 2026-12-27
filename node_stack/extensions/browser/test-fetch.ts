@@ -7,7 +7,7 @@ type FetchPreconnectOptions = {
 
 type FetchWithPreconnect = {
   preconnect: (url: string | URL, options?: FetchPreconnectOptions) => void;
-  __aurotroneAcceptsDispatcher: true;
+  __maxAcceptsDispatcher: true;
 };
 
 type FetchFunction = (...args: unknown[]) => unknown;
@@ -35,7 +35,7 @@ export function withBrowserFetchPreconnect<T extends object>(
 export function withBrowserFetchPreconnect(fn: object) {
   const fetchFn = Object.assign(fn as FetchFunction, {
     preconnect: (_url: string | URL, _options?: FetchPreconnectOptions) => {},
-    __aurotroneAcceptsDispatcher: true as const,
+    __maxAcceptsDispatcher: true as const,
   });
   return new Proxy(fetchFn, {
     async apply(target, thisArg, args) {

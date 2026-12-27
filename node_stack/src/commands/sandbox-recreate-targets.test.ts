@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const { spawnCommand } = vi.hoisted(() => ({ spawnCommand: vi.fn() }));
@@ -29,12 +29,12 @@ it.each([
     const { readBrowserRegistry, readRegistryEntry, updateBrowserRegistry, updateRegistry } =
       await import("../agents/sandbox/registry.js");
     const { setRuntimeConfigSnapshot } = await import("../config/config.js");
-    const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
+    const { withMaxTestState } = await import("../test-utils/max-test-state.js");
     const { sandboxListCommand, sandboxRecreateCommand } = await import("./sandbox.js");
     const { createThrowingTestRuntime } = await import("./test-runtime-config-helpers.js");
     const oldUri = "unix:///tmp/old-podman.sock";
     const newUri = "unix:///tmp/new-podman.sock";
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "recreate-targets",
         layout: "state-only",
@@ -45,7 +45,7 @@ it.each([
         },
       },
       async () => {
-        const image = "aurotrone-sandbox:test";
+        const image = "max-sandbox:test";
         const common = { createdAtMs: 1, lastUsedAtMs: 1, image };
         setRuntimeConfigSnapshot({
           agents: {

@@ -1,4 +1,4 @@
-import type { AurotroneConfig, HookConfig } from "../config/config.js";
+import type { MaxConfig, HookConfig } from "../config/config.js";
 import {
   evaluateRuntimeEligibility,
   hasBinary,
@@ -16,7 +16,7 @@ const DEFAULT_CONFIG_VALUES: Record<string, boolean> = {
 export { hasBinary };
 
 export function isHookConfigPathTruthy(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   pathStr: string,
 ): boolean {
   return isConfigPathTruthyWithDefaults(config, pathStr, DEFAULT_CONFIG_VALUES);
@@ -30,7 +30,7 @@ export function isHookEnvSatisfied(envName: string, hookConfig?: HookConfig): bo
 
 export function shouldIncludeHook(params: {
   entry: HookPolicyEntry;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): boolean {
   const { entry, config } = params;
   const hookConfig = resolveHookConfig(config, entry.metadata?.hookKey ?? entry.hook.name);

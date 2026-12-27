@@ -16,30 +16,30 @@ export function resetGatewayState(): void {
 }
 
 export async function prepareRecoveryHome(home: string, token: string, channels = false) {
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   const workspaceDir = path.join(home, "workspace");
   const bundledPluginsDir = path.join(home, "empty-bundled-plugins");
   const directories = [stateDir, bundledPluginsDir, ...(channels ? [workspaceDir] : [])];
   await Promise.all(directories.map((dir) => fs.mkdir(dir, { recursive: true })));
   const env = {
     HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_GATEWAY_TOKEN: token,
-    AUROTRONE_SKIP_CHANNELS: channels ? undefined : "1",
-    AUROTRONE_CONFIG_PATH: undefined,
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "0",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    ...(channels ? { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined } : {}),
+    MAX_STATE_DIR: stateDir,
+    MAX_GATEWAY_TOKEN: token,
+    MAX_SKIP_CHANNELS: channels ? undefined : "1",
+    MAX_CONFIG_PATH: undefined,
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "0",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    ...(channels ? { MAX_TEST_MINIMAL_GATEWAY: undefined } : {}),
   };
   const envSnapshot = captureEnv([
     ...Object.keys(env),
     ...(channels
-      ? ["AUROTRONE_TEST_GATEWAY_OVERRIDE_TOKEN", "AUROTRONE_TEST_RUNTIME_OVERRIDE_TOKEN"]
+      ? ["MAX_TEST_GATEWAY_OVERRIDE_TOKEN", "MAX_TEST_RUNTIME_OVERRIDE_TOKEN"]
       : []),
   ]);
   for (const [key, value] of Object.entries(env)) {
@@ -49,5 +49,5 @@ export async function prepareRecoveryHome(home: string, token: string, channels 
       setTestEnvValue(key, value);
     }
   }
-  return { stateDir, workspaceDir, configPath: path.join(stateDir, "aurotrone.json"), envSnapshot };
+  return { stateDir, workspaceDir, configPath: path.join(stateDir, "max.json"), envSnapshot };
 }

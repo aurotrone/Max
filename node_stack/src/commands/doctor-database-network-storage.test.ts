@@ -16,7 +16,7 @@ it("warns without blocking for confirmed network SQLite storage, not unknown or 
   const note = vi.spyOn(notes, "note").mockImplementation(() => {});
   vi.spyOn(sqliteLibrary, "ensureSqliteLibrarySelected").mockReturnValue({ source: "runtime" });
   const root = syncFs.realpathSync(tempDirs.make("doctor-network-storage-"));
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const file = path.join(root, "state.sqlite");
   const store = createDatabaseStoreDiagnostic({
     family: "state",
@@ -97,10 +97,10 @@ it("warns without blocking for confirmed network SQLite storage, not unknown or 
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
   const nativeRealpath = vi.spyOn(syncFs.realpathSync, "native");
   for (const [target, resolved, warning] of [
-    [String.raw`\\nas\state\aurotrone.sqlite`, undefined, true],
-    [String.raw`Z:\state\aurotrone.sqlite`, String.raw`\\nas\state\aurotrone.sqlite`, true],
-    [String.raw`C:\state\aurotrone.sqlite`, String.raw`C:\state`, false],
-    [String.raw`Z:\denied\aurotrone.sqlite`, undefined, false],
+    [String.raw`\\nas\state\max.sqlite`, undefined, true],
+    [String.raw`Z:\state\max.sqlite`, String.raw`\\nas\state\max.sqlite`, true],
+    [String.raw`C:\state\max.sqlite`, String.raw`C:\state`, false],
+    [String.raw`Z:\denied\max.sqlite`, undefined, false],
   ] as const) {
     inspect.mockResolvedValue({
       observed: {},

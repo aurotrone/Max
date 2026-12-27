@@ -707,7 +707,7 @@ export function DashboardsView(props: {
       <HubPageHeader
         active="dashboards"
         wide
-        docsUrl="https://docs.aurotrone.ai/web/dashboards"
+        docsUrl="https://docs.max.ai/web/dashboards"
         class="dashboards-header"
         actions={
           <Show when={props.data?.result?.sessions.length ? props.data : undefined}>

@@ -9,7 +9,7 @@ import {
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
 import { resolveSessionStorePathCore } from "../config/sessions.js";
 import { listSessionEntriesReadOnly } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import * as localCronService from "../cron/local-service.js";
 import { loadCronStore, resolveCronJobsStorePath, saveCronStore } from "../cron/store.js";
@@ -22,14 +22,14 @@ import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-
 import { recordAgentProvenance } from "../state/agent-provenance.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  registerAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+  listMaxRegisteredAgentDatabases,
+  registerMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import {
   beginAgentDeletionJournal,
@@ -42,7 +42,7 @@ import { createTestConfigSnapshot, createTestRuntime } from "./test-runtime-conf
 
 const configMocks = vi.hoisted(() => ({
   readConfigFileSnapshot: vi.fn(),
-  replaceConfigFile: vi.fn<(params: { sourceConfig: AurotroneConfig }) => Promise<void>>(),
+  replaceConfigFile: vi.fn<(params: { sourceConfig: MaxConfig }) => Promise<void>>(),
 }));
 const moveToTrash = vi.hoisted(() => vi.fn(async (target: string) => `${target}.trashed`));
 const gatewayMocks = vi.hoisted(() => ({ callGateway: vi.fn() }));
@@ -131,15 +131,15 @@ const readJson = () => readAgentDeleteJsonLogs(runtime.log.mock.calls)[0];
 const removeAgent = (options: Partial<Parameters<typeof agentsDeleteCommand>[0]> = {}) =>
   agentsDeleteCommand({ id: "ops", force: true, ...options });
 const registeredAgentIds = () =>
-  listAurotroneRegisteredAgentDatabases().map((entry) => entry.agentId);
+  listMaxRegisteredAgentDatabases().map((entry) => entry.agentId);
 const credentialsError = () =>
   Object.assign(new Error("Gateway credentials required"), {
     name: "GatewayCredentialsRequiredError",
     method: "agents.delete",
-    configPath: "/test/aurotrone.json",
+    configPath: "/test/max.json",
   });
 const session = (sessionId: string, updatedAt = 1) => ({ sessionId, updatedAt });
-const agentConfig = (agents: NonNullable<AurotroneConfig["agents"]>): AurotroneConfig => ({ agents });
+const agentConfig = (agents: NonNullable<MaxConfig["agents"]>): MaxConfig => ({ agents });
 async function seedCron(...jobs: Parameters<typeof makeCronJob>[0][]) {
   const store = resolveCronJobsStorePath();
   await saveCronStore(store, { version: 1, jobs: jobs.map(makeCronJob) });
@@ -160,11 +160,11 @@ function expectSharedWorkspace(workspace: string) {
 }
 function config(
   stateDir: string,
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"] = {
     systemAgent: { agentId: "main" },
     sessionStore: { agentId: "main" },
   },
-): AurotroneConfig {
+): MaxConfig {
   return agentConfig({
     ownership: "explicit",
     defaults,
@@ -180,7 +180,7 @@ function expectNoLocalMutation() {
   expect(workspaceStateMocks.deleteWorkspaceState).not.toHaveBeenCalled();
 }
 function expectSessionStore(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   sessions: Record<string, { sessionId: string; updatedAt: number }>,
 ) {
   const rows = Object.keys(cfg.agents?.entries ?? {}).flatMap((id) =>
@@ -206,7 +206,7 @@ describe("agents delete command", () => {
     vi.spyOn(defaultRuntime, "writeJson").mockImplementation((value) =>
       runtime.log(JSON.stringify(value, null, 2)),
     );
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
     configMocks.readConfigFileSnapshot.mockReset();
     configMocks.replaceConfigFile.mockReset().mockResolvedValue(undefined);
     moveToTrash.mockReset().mockImplementation(async (target) => `${target}.trashed`);
@@ -301,11 +301,11 @@ describe("agents delete command", () => {
 
   it("refuses deleting a shared session database owner before any mutation", async ({ state }) => {
     const storePath = path.join(state.stateDir, "shared.sqlite");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, ops: {} } },
       session: { store: storePath },
     };
-    openAurotroneAgentDatabase({ agentId: "alpha", path: storePath });
+    openMaxAgentDatabase({ agentId: "alpha", path: storePath });
     const sessions = {
       "agent:alpha:main": session("alpha"),
       "agent:ops:main": session("ops", 2),
@@ -417,7 +417,7 @@ describe("agents delete command", () => {
     state,
   }) => {
     const workspace = path.join(state.stateDir, "workspace-shared");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { systemAgent: { agentId: "ops" } },
         entries: { main: { workspace }, ops: { workspace } },
@@ -499,11 +499,11 @@ describe("agents delete command", () => {
     await fs.writeFile(survivingLog, "shared");
     await fs.writeFile(unrelated, "unrelated");
     await Promise.all([...externalFiles, sharedDatabasePath].map((file) => fs.writeFile(file, "")));
-    const mainDatabase = path.join(mainAgentDir, "aurotrone-agent.sqlite");
+    const mainDatabase = path.join(mainAgentDir, "max-agent.sqlite");
     for (const file of [mainDatabase, external, sharedDatabasePath]) {
-      registerAurotroneAgentDatabase({ agentId: "main", path: file });
+      registerMaxAgentDatabase({ agentId: "main", path: file });
     }
-    registerAurotroneAgentDatabase({ agentId: "ops", path: sharedDatabasePath });
+    registerMaxAgentDatabase({ agentId: "ops", path: sharedDatabasePath });
     await recordAgentProvenance("main", { createdVia: "operator" });
     await recordAgentProvenance("child", { createdVia: "agent", creatorAgentId: "main" });
     moveToTrash.mockImplementation(async (target) => {
@@ -537,7 +537,7 @@ describe("agents delete command", () => {
     });
     expect(readJson()).not.toHaveProperty("purgeFailed");
     expect(registeredAgentIds()).not.toContain("main");
-    expect(listAurotroneRegisteredAgentDatabases()).toContainEqual(
+    expect(listMaxRegisteredAgentDatabases()).toContainEqual(
       expect.objectContaining({ agentId: "ops", path: sharedDatabasePath }),
     );
     expect(readAgentProvenance("main")).toBeUndefined();
@@ -548,9 +548,9 @@ describe("agents delete command", () => {
   it("finishes directory cleanup after a state error and resumes deletion", async ({ state }) => {
     await state.setup();
     const agentDir = path.join(state.stateDir, "agents/ops/agent");
-    registerAurotroneAgentDatabase({
+    registerMaxAgentDatabase({
       agentId: "ops",
-      path: path.join(agentDir, "aurotrone-agent.sqlite"),
+      path: path.join(agentDir, "max-agent.sqlite"),
     });
     workspaceStateMocks.deleteWorkspaceState.mockImplementationOnce(() => {
       throw new Error("state database unavailable");
@@ -633,9 +633,9 @@ describe("agents delete command", () => {
       await state.setup();
       const agentDir = path.join(state.stateDir, "agents", "retired", "agent");
       if (shape !== "unknown id") {
-        registerAurotroneAgentDatabase({
+        registerMaxAgentDatabase({
           agentId: "retired",
-          path: path.join(agentDir, "aurotrone-agent.sqlite"),
+          path: path.join(agentDir, "max-agent.sqlite"),
         });
       }
       if (shape === "directory remains") {
@@ -665,14 +665,14 @@ describe("agents delete command", () => {
       if (shape === "files gone") {
         for (let run = 0; run < 2; run += 1) {
           expect(await skipped()).toEqual([
-            expect.stringContaining("run aurotrone agents delete retired"),
+            expect.stringContaining("run max agents delete retired"),
           ]);
         }
       }
       await removeAgent({ id: shape === "unknown id" ? "ghost" : "retired", json: true });
       if (shape === "unknown id") {
         expectJsonFailure(
-          'Agent "ghost" not found. Run aurotrone agents list to see configured agents.',
+          'Agent "ghost" not found. Run max agents list to see configured agents.',
         );
         expectNoLocalMutation();
         return;
@@ -697,9 +697,9 @@ describe("agents delete command", () => {
         shape === "own workspace" ? "custom-retired-workspace" : "workspace-ops",
       );
       await Promise.all([agentDir, workspace].map((dir) => fs.mkdir(dir, { recursive: true })));
-      registerAurotroneAgentDatabase({
+      registerMaxAgentDatabase({
         agentId: "retired",
-        path: path.join(agentDir, "aurotrone-agent.sqlite"),
+        path: path.join(agentDir, "max-agent.sqlite"),
       });
       beginAgentDeletionJournal({
         agentId: "retired",
@@ -709,7 +709,7 @@ describe("agents delete command", () => {
         sessionsDir: path.join(state.stateDir, "agents", "retired", "sessions"),
         deleteFiles: false,
       });
-      runAurotroneStateWriteTransaction((database) =>
+      runMaxStateWriteTransaction((database) =>
         completeAgentDeletionJournalInDatabase(database, "retired", "kept-files"),
       );
       const confirm = vi.fn(async () => true);
@@ -737,16 +737,16 @@ describe("agents delete command", () => {
       "agents",
       "retired",
       "agent",
-      "aurotrone-agent.sqlite",
+      "max-agent.sqlite",
     );
     await fs.mkdir(path.dirname(storePath), { recursive: true });
-    openAurotroneAgentDatabase({ agentId: "retired", path: storePath });
-    openAurotroneStateDatabase().db.exec("DROP TABLE agent_deletion_journal");
-    runAurotroneStateWriteTransaction((database) =>
+    openMaxAgentDatabase({ agentId: "retired", path: storePath });
+    openMaxStateDatabase().db.exec("DROP TABLE agent_deletion_journal");
+    runMaxStateWriteTransaction((database) =>
       reconstructAgentDeletionJournal(database, [{ agentId: "retired", path: storePath }]),
     );
     const restoreFirst = expect.stringMatching(
-      /Doctor holds back a store of agent "retired"[\s\S]*aurotrone agents add '?retired'?[\s\S]*to abort deletion and restore/,
+      /Doctor holds back a store of agent "retired"[\s\S]*max agents add '?retired'?[\s\S]*to abort deletion and restore/,
     );
     const confirm = vi.fn(async () => false);
     wizardMocks.createClackPrompter.mockReturnValue({ confirm });

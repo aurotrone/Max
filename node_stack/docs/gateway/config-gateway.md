@@ -23,7 +23,7 @@ For the full key index and the other top-level config domains, see [Configuratio
     auth: {
       mode: "token", // none | token | password | trusted-proxy
       token: "your-token",
-      // password: "your-password", // or AUROTRONE_GATEWAY_PASSWORD
+      // password: "your-password", // or MAX_GATEWAY_PASSWORD
       // trustedProxy: { userHeader: "x-forwarded-user" }, // for mode=trusted-proxy; see /gateway/trusted-proxy-auth
       allowTailscale: true,
       identityScopes: {
@@ -61,7 +61,7 @@ For the full key index and the other top-level config domains, see [Configuratio
     },
     controlUi: {
       enabled: true,
-      basePath: "/aurotrone",
+      basePath: "/max",
       // environment: { label: "edge", color: "amber" },
       // root: "dist/control-ui",
       // github: { token: { source: "store", provider: "default", id: "CONTROL_UI_GITHUB" } },
@@ -128,7 +128,7 @@ Keys in the tables below are relative to `gateway.` unless a section says otherw
 | Key                                    | Default    | Description                                                                                                                                                                                                                                          |
 | -------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mode`                                 | unset      | `local` runs the Gateway; `remote` connects to one. The Gateway refuses to start unless `local`.                                                                                                                                                     |
-| `port`                                 | `18789`    | WebSocket and HTTP port. Precedence: `--port` > `AUROTRONE_GATEWAY_PORT` > `gateway.port` > named-profile default (`19001` for `dev`) > `18789`. `--profile dev` sets `AUROTRONE_GATEWAY_PORT=19001` when it is unset, which overrides `gateway.port`. |
+| `port`                                 | `18789`    | WebSocket and HTTP port. Precedence: `--port` > `MAX_GATEWAY_PORT` > `gateway.port` > named-profile default (`19001` for `dev`) > `18789`. `--profile dev` sets `MAX_GATEWAY_PORT=19001` when it is unset, which overrides `gateway.port`. |
 | `bind`                                 | `loopback` | `auto`, `loopback`, `lan` (`0.0.0.0`), `tailnet` (Tailscale IPv4, otherwise loopback), or `custom` (one IPv4 address). Host aliases such as `0.0.0.0` or `localhost` are not accepted values.                                                        |
 | `publicOrigin`                         | unset      | Externally reachable HTTPS origin, without a path, query, or credentials. HTTP is accepted only for `localhost`, `127.0.0.1`, or `[::1]`.                                                                                                            |
 | `trustedProxies`                       | unset      | IPs of reverse proxies that terminate TLS or inject forwarded-client headers. List only proxies you control.                                                                                                                                         |
@@ -150,16 +150,16 @@ Auth is required by default, and non-loopback binds always need it: a shared tok
 | Key                           | Default                               | Description                                                                                                                                                                               |
 | ----------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth.mode`                   | inferred                              | `token`, `password`, `trusted-proxy`, or `none`. Set it explicitly when both `auth.token` and `auth.password` are configured; otherwise startup and service install fail.                 |
-| `auth.token`, `auth.password` | unset                                 | Shared secret, or a SecretRef. Env: `AUROTRONE_GATEWAY_PASSWORD` for the password.                                                                                                         |
+| `auth.token`, `auth.password` | unset                                 | Shared secret, or a SecretRef. Env: `MAX_GATEWAY_PASSWORD` for the password.                                                                                                         |
 | `auth.allowTailscale`         | `true` with `tailscale.mode: "serve"` | Tailscale Serve identity headers can satisfy Control UI and WebSocket auth. HTTP API endpoints don't use them. This assumes a trusted Gateway host.                                       |
 | `auth.identityScopes`         | unset                                 | Maps a verified trusted-proxy user or Tailscale login to operator scopes for that connection. Email keys match case-insensitively; others match exactly. Does not change pairing records. |
 | `auth.rateLimit`              | on                                    | Failed-auth limiter per client IP and auth scope: `maxAttempts`, `windowMs`, `lockoutMs`, `exemptLoopback` (default `true`). Blocked attempts return `429` with `Retry-After`.            |
 
 - `mode: "none"` is only for trusted local loopback setups.
 - `mode: "trusted-proxy"` trusts identity headers from `gateway.trustedProxies` and expects a non-loopback proxy. Same-host proxies need `gateway.auth.trustedProxy.allowLoopback = true`. `auth.password` remains available as a local direct fallback; `auth.token` cannot be combined with this mode. See [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
-- For trusted-proxy Control UI connections, `x-aurotrone-scopes` caps the session's scopes.
+- For trusted-proxy Control UI connections, `x-max-scopes` caps the session's scopes.
 - Browser-origin WebSocket attempts are always rate-limited, without the loopback exemption. On loopback, lockouts are separate per `Origin`.
-- `AUROTRONE_HANDSHAKE_TIMEOUT_MS` overrides the pre-auth WebSocket handshake timeout.
+- `MAX_HANDSHAKE_TIMEOUT_MS` overrides the pre-auth WebSocket handshake timeout.
 
 Access denials include an `accessCause` in handshake error details and an `[access-cause=...]` marker in WebSocket 4001 reasons and logs. The Control UI stops reconnecting for inactive records, revoked grants, and invalidated profiles; choose **Connect** after an administrator restores access. It retries `policy-unavailable`, `policy-set-changed`, and `plugin-lifetime-retired` after at least 30 seconds.
 
@@ -179,7 +179,7 @@ Auth mode changes need a Gateway restart. See [Config hot reload](/gateway/confi
 | `definitions.<role>.accessPrograms.cyber`                             | `"daybreak_blue"`, `"daybreak_red"`, both, or `[]` for Standard only. See [Access program grants](/gateway/operator-scopes#access-program-grants).                                               |
 | `definitions.<role>.accessPolicyPlugin`                               | Plugin ID that must authorize the role. Access is denied while that plugin is missing, disabled, or failing.                                                                                     |
 
-`users.setRole` assigns or clears a profile's role and disconnects its clients. Aurotrone ID members use the role on their linked profile, with or without `default`; missing definitions block their connections. See [Member roles](/gateway/operator-scopes#aurotrone-id-member-roles).
+`users.setRole` assigns or clears a profile's role and disconnects its clients. Max ID members use the role on their linked profile, with or without `default`; missing definitions block their connections. See [Member roles](/gateway/operator-scopes#max-id-member-roles).
 
 ### Tailscale
 
@@ -188,11 +188,11 @@ Auth mode changes need a Gateway restart. See [Config hot reload](/gateway/confi
 | `tailscale.mode`           | `off`   | `serve` (tailnet only) or `funnel` (public, requires auth). Both bind to loopback. Startup fails unless the route is active, and the route is released when the Gateway stops. Named Tailscale Services are unsupported. |
 | `tailscale.preserveFunnel` | `false` | Deprecated. With `mode: "serve"`, checks `tailscale funnel status` at startup, leaves an existing external Funnel unchanged, and warns. Startup fails if the status cannot be read.                                      |
 
-To replace `preserveFunnel`, set `gateway.auth.password` (prefer a SecretRef) or `AUROTRONE_GATEWAY_PASSWORD`, set `gateway.auth.mode` to `password`, then run:
+To replace `preserveFunnel`, set `gateway.auth.password` (prefer a SecretRef) or `MAX_GATEWAY_PASSWORD`, set `gateway.auth.mode` to `password`, then run:
 
 ```bash
-aurotrone config set gateway.tailscale.mode funnel
-aurotrone config unset gateway.tailscale.preserveFunnel
+max config set gateway.tailscale.mode funnel
+max config unset gateway.tailscale.preserveFunnel
 ```
 
 ### Control UI
@@ -215,7 +215,7 @@ Keys are under `gateway.controlUi`. Reload open pages after changing display set
 
 - **Favicon and preview privacy:** fetches reveal linked hostnames, previewed page URLs, and the Gateway's network address to those sites. Private and internal destinations are blocked, and no browser cookies are sent.
 - **GitHub credential:** without `github.token`, `GH_TOKEN` then `GITHUB_TOKEN` is used, for `github.com` only. Enterprise access needs `github.host` to match `gateway.github.host`. If a configured credential is unavailable, the request is blocked. It is separate from `tools.github` agent identities. See [Gateway profile and GitHub credit](/concepts/user-model#gateway-profile-and-github-credit).
-- The retired `controlUi.toolTitles` key is removed by `aurotrone doctor --fix`.
+- The retired `controlUi.toolTitles` key is removed by `max doctor --fix`.
 
 ### Terminal and CLI agents
 
@@ -260,10 +260,10 @@ Classified commands need an explicit `commands.allow` entry: `camera.snap`, `cam
 
 | Key                         | Env override                     | Default                           | Description                                                                                                |
 | --------------------------- | -------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `push.apns.relay.baseUrl`   | `AUROTRONE_APNS_RELAY_BASE_URL`   | hosted relay for App Store builds | HTTPS URL of the external APNs relay. A custom URL must match the relay URL in a separately built iOS app. |
-| `push.apns.relay.timeoutMs` | `AUROTRONE_APNS_RELAY_TIMEOUT_MS` | `10000`                           | Gateway-to-relay send timeout.                                                                             |
+| `push.apns.relay.baseUrl`   | `MAX_APNS_RELAY_BASE_URL`   | hosted relay for App Store builds | HTTPS URL of the external APNs relay. A custom URL must match the relay URL in a separately built iOS app. |
+| `push.apns.relay.timeoutMs` | `MAX_APNS_RELAY_TIMEOUT_MS` | `10000`                           | Gateway-to-relay send timeout.                                                                             |
 
-Each registration is bound to one Gateway identity, which the iOS app reads from `gateway.identity.get`; another Gateway cannot reuse it. `AUROTRONE_APNS_RELAY_ALLOW_HTTP=true` permits loopback HTTP relays for development only.
+Each registration is bound to one Gateway identity, which the iOS app reads from `gateway.identity.get`; another Gateway cannot reuse it. `MAX_APNS_RELAY_ALLOW_HTTP=true` permits loopback HTTP relays for development only.
 
 ### Channel health monitor
 
@@ -271,12 +271,12 @@ Set `channels.<provider>.healthMonitor.enabled` to `false` to opt a channel out 
 
 ### HTTP authentication behind a proxy
 
-An HTTPS reverse proxy can require HTTP Basic login while the Gateway separately requires its own credential. Send the proxy credential in `Authorization: Basic …` and the Gateway credential in `X-Aurotrone-Gateway-Authorization: Bearer …`. Ordinary `Authorization: Bearer …` remains supported. Two different Gateway Bearer credentials are rejected.
+An HTTPS reverse proxy can require HTTP Basic login while the Gateway separately requires its own credential. Send the proxy credential in `Authorization: Basic …` and the Gateway credential in `X-Max-Gateway-Authorization: Bearer …`. Ordinary `Authorization: Bearer …` remains supported. Two different Gateway Bearer credentials are rejected.
 
 Configure the proxy as follows:
 
-- Forward `X-Aurotrone-Gateway-Authorization` unchanged on every Gateway route and method, including uploads and APIs outside the Control UI path. Caddy and nginx normally do. Add it to any request-header allowlist before updating the Gateway or clients.
-- Preserve the response headers `X-Aurotrone-Gateway-Authorization-Accepted` and `X-Aurotrone-Gateway-Authorization-Rejected`, both with value `v1`. The Control UI uses them to decide whether a retry is safe.
+- Forward `X-Max-Gateway-Authorization` unchanged on every Gateway route and method, including uploads and APIs outside the Control UI path. Caddy and nginx normally do. Add it to any request-header allowlist before updating the Gateway or clients.
+- Preserve the response headers `X-Max-Gateway-Authorization-Accepted` and `X-Max-Gateway-Authorization-Rejected`, both with value `v1`. The Control UI uses them to decide whether a retry is safe.
 - Use the final Gateway route. Requests that carry the dedicated credential do not follow redirects.
 - During a rolling deployment, keep backend versions, auth configuration, and forwarding rules consistent.
 
@@ -324,12 +324,12 @@ This switch is not a sandbox or data-loss-prevention policy. Shell access, agent
 Run multiple gateways on one host with unique ports and state dirs. Keep base ports at least 120 apart, and check explicit sandbox, browser, and CDP ports separately:
 
 ```bash
-AUROTRONE_CONFIG_PATH=~/.aurotrone/a.json \
-AUROTRONE_STATE_DIR=~/.aurotrone-a \
-aurotrone gateway --port 19001
+MAX_CONFIG_PATH=~/.max/a.json \
+MAX_STATE_DIR=~/.max-a \
+max gateway --port 19001
 ```
 
-Convenience flags: `--dev` (uses `~/.aurotrone-dev` + port `19001`), `--profile <name>` (uses `~/.aurotrone-<name>`).
+Convenience flags: `--dev` (uses `~/.max-dev` + port `19001`), `--profile <name>` (uses `~/.max-<name>`).
 
 See [Multiple Gateways](/gateway/multiple-gateways).
 
@@ -341,9 +341,9 @@ See [Multiple Gateways](/gateway/multiple-gateways).
     tls: {
       enabled: false,
       autoGenerate: false,
-      certPath: "/etc/aurotrone/tls/server.crt",
-      keyPath: "/etc/aurotrone/tls/server.key",
-      caPath: "/etc/aurotrone/tls/ca-bundle.crt",
+      certPath: "/etc/max/tls/server.crt",
+      keyPath: "/etc/max/tls/server.key",
+      caPath: "/etc/max/tls/ca-bundle.crt",
     },
   },
 }
@@ -357,7 +357,7 @@ See [Multiple Gateways](/gateway/multiple-gateways).
 | `keyPath`      | generated path                                        | TLS private key. Keep it permission-restricted.                                                                                                                        |
 | `caPath`       | unset                                                 | CA bundle for client verification or custom trust chains.                                                                                                              |
 
-**Renewal.** With automatic reload enabled, replacing the certificate, key, or CA files renews all HTTPS listeners without disconnecting clients. A missing, unreadable, or mismatched pair keeps the previous certificate and logs the failure. If the new chain is not yet valid, the Gateway switches when it becomes valid; `aurotrone doctor` and `aurotrone health` show that time. `gateway.reload.mode: "off"` pauses renewal. Changing TLS settings or paths needs a restart.
+**Renewal.** With automatic reload enabled, replacing the certificate, key, or CA files renews all HTTPS listeners without disconnecting clients. A missing, unreadable, or mismatched pair keeps the previous certificate and logs the failure. If the new chain is not yet valid, the Gateway switches when it becomes valid; `max doctor` and `max health` show that time. `gateway.reload.mode: "off"` pauses renewal. Changing TLS settings or paths needs a restart.
 
 **Pins.** Update saved remote certificate pins yourself before reconnecting to a renewed certificate. `triage`, `gateway status`, and `gateway probe` read the public certificate for a local pin, and never create or repair TLS files.
 
@@ -376,13 +376,13 @@ See [Multiple Gateways](/gateway/multiple-gateways).
 - `"hybrid"` (default): apply hot-safe changes in-process, then restart when a change requires it.
 - `"off"`: ignore live edits; changes require an explicit restart.
 
-[`aurotrone doctor --fix`](/cli/doctor) maps the retired `"restart"` and `"hot"` values to `"hybrid"` and removes the retired `debounceMs` and `deferralTimeoutMs` keys. See [Config hot reload](/gateway/configuration/hot-reload).
+[`max doctor --fix`](/cli/doctor) maps the retired `"restart"` and `"hot"` values to `"hybrid"` and removes the retired `debounceMs` and `deferralTimeoutMs` keys. See [Config hot reload](/gateway/configuration/hot-reload).
 
 ---
 
-## Aurotrone ID protocol
+## Max ID protocol
 
-`gateway.aurotroneId` configures the experimental [Aurotrone ID remote access](/concepts/experimental-features#aurotrone-id-remote-access). While it is off, nothing connects to Aurotrone ID, Discovery, or relays.
+`gateway.maxId` configures the experimental [Max ID remote access](/concepts/experimental-features#max-id-remote-access). While it is off, nothing connects to Max ID, Discovery, or relays.
 
 | Key                                         | Default | Description                                                                 |
 | ------------------------------------------- | ------- | --------------------------------------------------------------------------- |
@@ -390,7 +390,7 @@ See [Multiple Gateways](/gateway/multiple-gateways).
 | `protocol`                                  | `"v1"`  | `"v1"` or `"v2"`. It does not turn on remote access by itself.              |
 | `issuerUrl`, `discoveryUrl`, `loaderDomain` | unset   | Services required for remote access.                                        |
 | `relayUrl`, `relayUrls`                     | unset   | One iroh relay, or a nonempty list that overrides it.                       |
-| `clientId`                                  | unset   | Public PKCE client that enables Sign in with Aurotrone ID in the Control UI. |
+| `clientId`                                  | unset   | Public PKCE client that enables Sign in with Max ID in the Control UI. |
 | `ownerDeviceInactivityDays`                 | `90`    | Days before an unused owner device is removed.                              |
 | `memberDeviceInactivityDays`                | `30`    | Days before a member's unused browser is removed.                           |
 
@@ -399,16 +399,16 @@ V1 changes apply without a restart. Changing the protocol or a v2 service settin
 ```json5 validate=false
 {
   gateway: {
-    aurotroneId: { enabled: true, protocol: "v2" },
+    maxId: { enabled: true, protocol: "v2" },
   },
 }
 ```
 
-Use a fresh state directory or a complete v2 installation. This setting does not convert a linked v1 auro. Keep the Gateway state, `aurotrone-id/gateway-v2.key` and `aurotrone-id/endpoint.key` together. Keep the owner's recovery kit separate. A missing or mismatched bound key blocks remote access; restore the original files rather than generating replacements.
+Use a fresh state directory or a complete v2 installation. This setting does not convert a linked v1 auro. Keep the Gateway state, `max-id/gateway-v2.key` and `max-id/endpoint.key` together. Keep the owner's recovery kit separate. A missing or mismatched bound key blocks remote access; restore the original files rather than generating replacements.
 
 Configure `issuerUrl`, `discoveryUrl`, `loaderDomain` and `relayUrl` or `relayUrls`. Local sign-in also needs `clientId`. Discovery must support v2 ceremonies and use the origin of `discoveryUrl` as its audience. The loader serves the bound auro hostname under `loaderDomain`.
 
-For first setup, use a v2-capable owner client on the Gateway computer. Sign in, choose the name, save the kit on the owner device and confirm the exact binding. Setup uses the local admin `aurotroneId.authority` actions `setup_key`, `setup_prepare` and `setup_commit` on the same authenticated connection. If first publication is interrupted, sign in again and use `setup_resume` with the same binding digest and a fresh enrollment code. A v1 client cannot perform this ceremony.
+For first setup, use a v2-capable owner client on the Gateway computer. Sign in, choose the name, save the kit on the owner device and confirm the exact binding. Setup uses the local admin `maxId.authority` actions `setup_key`, `setup_prepare` and `setup_commit` on the same authenticated connection. If first publication is interrupted, sign in again and use `setup_resume` with the same binding digest and a fresh enrollment code. A v1 client cannot perform this ceremony.
 
 Only one Gateway can hold the registration. Discovery grants five minutes and the Gateway renews after about 100 seconds. A clean shutdown releases the registration. After a crash, another copy may need to wait up to five minutes.
 
@@ -456,4 +456,4 @@ In `lean`, extra workers start only while they fit a memory budget. Otherwise th
 - The budget does not cover subprocesses, memory growth inside running workers, or workers that plugins create directly.
 - The Gateway warns once if the minimum workers are estimated to exceed the budget, and once if they measurably do.
 
-`aurotrone status` (also `--json` and `--all`) and the `diagnostics.lanes` Gateway RPC report the active profile, why it was selected, the memory limit and its source, CPU count, and live workers with sampled heap use. Unavailable samples are labeled rather than shown as zero. In `lean` they also report `memoryBudget`: the budget, its basis (`cgroup-85`, `host-40`, or `configured`), last measured use, admissions, refusals, and waits.
+`max status` (also `--json` and `--all`) and the `diagnostics.lanes` Gateway RPC report the active profile, why it was selected, the memory limit and its source, CPU count, and live workers with sampled heap use. Unavailable samples are labeled rather than shown as zero. In `lean` they also report `memoryBudget`: the budget, its basis (`cgroup-85`, `host-40`, or `configured`), last measured use, admissions, refusals, and waits.

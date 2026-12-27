@@ -436,7 +436,7 @@ it("keeps restart guidance when legacy status refresh fails", async () => {
   );
   await expectRefresh(
     "gateway-rejected",
-    "Warning: Model auth changes were saved, but the running Gateway could not refresh them. Run `aurotrone gateway restart` to apply the saved changes.",
+    "Warning: Model auth changes were saved, but the running Gateway could not refresh them. Run `max gateway restart` to apply the saved changes.",
   );
   expect(gatewayMocks.callGateway).toHaveBeenCalledTimes(2);
   expect(gatewayMocks.callGateway).toHaveBeenLastCalledWith(

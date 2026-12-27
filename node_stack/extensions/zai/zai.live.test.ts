@@ -1,7 +1,7 @@
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { streamSimple, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import zaiPlugin from "./index.js";
 

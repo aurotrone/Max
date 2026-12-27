@@ -34,9 +34,9 @@ if (
 }
 const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "web-push-measure-"));
 const identity = webPush.generateVAPIDKeys();
-process.env.AUROTRONE_VAPID_PUBLIC_KEY = identity.publicKey;
-process.env.AUROTRONE_VAPID_PRIVATE_KEY = identity.privateKey;
-process.env.AUROTRONE_VAPID_SUBJECT = "mailto:synthetic@example.com";
+process.env.MAX_VAPID_PUBLIC_KEY = identity.publicKey;
+process.env.MAX_VAPID_PRIVATE_KEY = identity.privateKey;
+process.env.MAX_VAPID_SUBJECT = "mailto:synthetic@example.com";
 const originalSend = webPush.sendNotification;
 const originalAgent = https.globalAgent;
 let received = 0;

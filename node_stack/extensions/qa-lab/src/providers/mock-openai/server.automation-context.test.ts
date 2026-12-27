@@ -21,7 +21,7 @@ const markedContext = {
   content: [
     {
       type: "input_text",
-      text: "<external_aurotrone_current_sender>QA</external_aurotrone_current_sender>",
+      text: "<external_max_current_sender>QA</external_max_current_sender>",
     },
   ],
 };

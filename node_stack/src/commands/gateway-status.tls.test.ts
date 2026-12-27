@@ -169,7 +169,7 @@ it.each([
     const logs: string[] = [];
     const before = gateway.paths.length;
     try {
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir, AUROTRONE_GATEWAY_PORT: undefined }, () =>
+      await withEnvAsync({ MAX_STATE_DIR: stateDir, MAX_GATEWAY_PORT: undefined }, () =>
         gatewayStatusCommand(
           {
             json: true,

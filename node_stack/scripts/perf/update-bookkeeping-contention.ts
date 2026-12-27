@@ -36,13 +36,13 @@ const options = {
   path: databasePath,
   env: {
     ...process.env,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   },
 };
 Object.assign(process.env, options.env);
 if (values.arm === "baseline") {
-  const target = new URL("../../src/state/aurotrone-state-db-existing-write.ts", import.meta.url)
+  const target = new URL("../../src/state/max-state-db-existing-write.ts", import.meta.url)
     .href;
   registerHooks({
     load(url, context, next) {
@@ -64,7 +64,7 @@ if (values.mode === "run" || values.mode === "resume") {
   if (values.mode === "run") {
     assert(!existsSync(root), "Use a fresh synthetic directory");
     mkdirSync(root, { recursive: true });
-    writeFileSync(options.env.AUROTRONE_CONFIG_PATH, "{}\n");
+    writeFileSync(options.env.MAX_CONFIG_PATH, "{}\n");
   }
   const child = (mode: string, arm: string, allocation = false) => {
     const result = spawnSync(
@@ -111,9 +111,9 @@ if (values.mode === "run" || values.mode === "resume") {
   writeFileSync(path.join(root, "results.json"), JSON.stringify(output, null, 2));
 } else if (values.mode === "seed") {
   const { createUpdateRun } = await import("../../src/infra/update-run-ledger.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   const run = createUpdateRun({ trigger: "cli" }, options);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   using db = new DatabaseSync(databasePath);
   db.exec("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0");
   const blob = db.prepare(

@@ -79,8 +79,8 @@ function summarizeProfile(profile) {
 }
 
 function ownerCounts() {
-  const lifetimes = globalThis[Symbol.for("aurotrone.preparedPluginLifetimes")];
-  const ephemeral = globalThis[Symbol.for("aurotrone.ephemeralPreparedRegistryResources")];
+  const lifetimes = globalThis[Symbol.for("max.preparedPluginLifetimes")];
+  const ephemeral = globalThis[Symbol.for("max.ephemeralPreparedRegistryResources")];
   const resources = {};
   for (const name of process.getActiveResourcesInfo()) {
     resources[name] = (resources[name] ?? 0) + 1;

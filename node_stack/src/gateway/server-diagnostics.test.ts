@@ -14,8 +14,8 @@ vi.mock("../logging/diagnostic.js", async (importOriginal) => ({
 }));
 
 const qaEnv = {
-  AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1",
-  AUROTRONE_GATEWAY_HOST_LIFELINE: " stdin ",
+  MAX_ENABLE_PRIVATE_QA_CLI: "1",
+  MAX_GATEWAY_HOST_LIFELINE: " stdin ",
   QA_DIAGNOSTIC_STUCK_SESSION_ABORT_MS: "30000",
 };
 
@@ -35,8 +35,8 @@ describe("Gateway diagnostics QA timing overrides", () => {
       env: qaEnv,
       timings: { stuckSessionWarnMs: 15_000, stuckSessionAbortMs: 30_000 },
     },
-    { env: { ...qaEnv, AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined }, timings: undefined },
-    { env: { ...qaEnv, AUROTRONE_GATEWAY_HOST_LIFELINE: undefined }, timings: undefined },
+    { env: { ...qaEnv, MAX_ENABLE_PRIVATE_QA_CLI: undefined }, timings: undefined },
+    { env: { ...qaEnv, MAX_GATEWAY_HOST_LIFELINE: undefined }, timings: undefined },
     { env: { ...qaEnv, QA_DIAGNOSTIC_STUCK_SESSION_ABORT_MS: "29999" }, timings: undefined },
     { env: { ...qaEnv, QA_DIAGNOSTIC_STUCK_SESSION_ABORT_MS: "not-a-number" }, timings: undefined },
   ])("passes only bounded QA child overrides to the heartbeat: $env", ({ env, timings }) => {

@@ -127,7 +127,7 @@ export function createWorkerDesktopTunnels(deps: {
         ssh: request.ssh,
         pinnedHostKey: request.ssh.hostKey,
         resolveIdentity: request.resolveIdentity,
-        temporaryDirectoryPrefix: "/tmp/aurotrone-worker-desktop-",
+        temporaryDirectoryPrefix: "/tmp/max-worker-desktop-",
       });
       assertCurrent();
       const localSocketPath = path.join(path.dirname(prepared.knownHostsPath), "desktop.sock");
@@ -278,7 +278,7 @@ export function createWorkerDesktopTunnels(deps: {
         ssh: request.ssh,
         pinnedHostKey: request.ssh.hostKey,
         resolveIdentity: request.resolveIdentity,
-        temporaryDirectoryPrefix: "aurotrone-worker-desktop-app-",
+        temporaryDirectoryPrefix: "max-worker-desktop-app-",
       });
       try {
         assertCurrent();

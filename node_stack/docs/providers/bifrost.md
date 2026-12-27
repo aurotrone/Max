@@ -1,8 +1,8 @@
 ---
-summary: "Connect Aurotrone to a Bifrost OpenAI-compatible model gateway"
+summary: "Connect Max to a Bifrost OpenAI-compatible model gateway"
 title: "Bifrost"
 read_when:
-  - You want to route Aurotrone through a Bifrost gateway
+  - You want to route Max through a Bifrost gateway
 ---
 
 [Bifrost](https://getbifrost.ai) routes requests to upstream models through an
@@ -23,7 +23,7 @@ setup flow.
 ## Setup
 
 ```bash
-aurotrone onboard --auth-choice bifrost-api-key
+max onboard --auth-choice bifrost-api-key
 ```
 
 Enter the gateway URL, choose whether it needs a virtual key, and pick a model
@@ -34,7 +34,7 @@ is kept.
 Non-interactive, with a Bifrost virtual key:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk \
+max onboard --non-interactive --accept-risk \
   --auth-choice bifrost-api-key \
   --custom-base-url http://localhost:8080/openai/v1 \
   --bifrost-api-key "$BIFROST_VIRTUAL_KEY" \
@@ -59,8 +59,8 @@ Keep Bifrost's provider-qualified IDs, including extra slashes: gateway model
 `ollama/qwen3:4b` becomes `bifrost/ollama/qwen3:4b`.
 
 ```bash
-aurotrone models list --provider bifrost --refresh --json
-aurotrone models set bifrost/ollama/qwen3:4b
+max models list --provider bifrost --refresh --json
+max models set bifrost/ollama/qwen3:4b
 ```
 
 `models.mode: "replace"` keeps the explicitly configured catalog.

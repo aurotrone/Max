@@ -166,7 +166,7 @@ it.for(["accepted", "conflict", "failure"] as const)(
           expect(entries[notice]).toMatchObject({
             details: {
               paths: [conflictPath],
-              stagedResultRef: expect.stringMatching(/^refs\/aurotrone\/worker-results\//),
+              stagedResultRef: expect.stringMatching(/^refs\/max\/worker-results\//),
             },
           });
           expect(placements.get(SESSION_ID)?.workspaceResultConflict?.paths).toEqual([

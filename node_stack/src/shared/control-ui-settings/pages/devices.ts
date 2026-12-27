@@ -4,7 +4,7 @@ export const DEVICES_SETTINGS = defineSettingsPage({
   path: "/settings/devices",
   title: "Devices",
   settings: {
-    "devices.gateway": { label: "Computer running Aurotrone" },
+    "devices.gateway": { label: "Computer running Max" },
     "devices.device.*": { label: "Device" },
     "devices.execApprovals.host": { label: "Device" },
     "devices.execApprovals.defaults": { label: "Defaults" },

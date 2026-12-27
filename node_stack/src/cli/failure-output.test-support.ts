@@ -5,13 +5,13 @@ export async function captureCliUncaughtExceptionListener(start: () => Promise<u
   const before = process.listeners("uncaughtException");
   await start();
   const owner = readGlobalSingleton(
-    Symbol.for("aurotrone.processFailureListener.uncaughtException"),
+    Symbol.for("max.processFailureListener.uncaughtException"),
   ) as { listener: unknown } | undefined;
   const listener = process
     .listeners("uncaughtException")
     .find((entry) => entry === owner?.listener);
   if (!listener) {
-    throw new Error("Aurotrone uncaughtException handler was not registered");
+    throw new Error("Max uncaughtException handler was not registered");
   }
   if (!before.includes(listener)) {
     onTestFinished(() => {

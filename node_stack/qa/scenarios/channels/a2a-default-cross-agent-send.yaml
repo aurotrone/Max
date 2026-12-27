@@ -79,7 +79,7 @@ flow:
             senderId: alice
             senderName: Alice
             text:
-              expr: "`@aurotrone ${config.promptSnippet}. sessionKey=\"${config.targetSessionKey}\". Use sessions_send once with timeoutSeconds=0. The target must reply visibly with exact marker: \\`${config.expectedMarker}\\``"
+              expr: "`@max ${config.promptSnippet}. sessionKey=\"${config.targetSessionKey}\". Use sessions_send once with timeoutSeconds=0. The target must reply visibly with exact marker: \\`${config.expectedMarker}\\``"
         - call: waitForCondition
           saveAs: sourceRequest
           args:

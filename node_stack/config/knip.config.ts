@@ -1,5 +1,5 @@
 /**
- * Knip configuration for Aurotrone root and bundled plugin dependency hygiene.
+ * Knip configuration for Max root and bundled plugin dependency hygiene.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -161,9 +161,9 @@ const repositoryScriptEntries = [
   // Labeler steps import their shared helper through workspace file URLs.
   ".github/workflows/labeler.yml!",
   // Stable closeout imports its recovery verifier from the trusted tooling checkout.
-  ".github/workflows/aurotrone-stable-main-closeout.yml!",
+  ".github/workflows/max-stable-main-closeout.yml!",
   // Prepared publication imports its verifier from the frozen release harness.
-  ".github/workflows/aurotrone-release-publish.yml!",
+  ".github/workflows/max-release-publish.yml!",
   // Release validation imports shared policy from its trusted workflow checkout.
   ".github/workflows/full-release-validation.yml!",
   // setup-node-env invokes this helper from composite-action YAML.
@@ -292,7 +292,7 @@ const repositoryScriptEntries = [
   "scripts/check-plugin-sdk-exports.mts!",
   // Declaration preparation and boundary checks launch this compiler worker by path.
   "scripts/compile-extension-boundary.mts!",
-  // aurotrone-performance.yml invokes the paired benchmark CLI by path.
+  // max-performance.yml invokes the paired benchmark CLI by path.
   "scripts/vitest-pair-benchmark.mts!",
   // Cloudflare deployment template: wrangler bundles the Worker from this entry.
   "scripts/cloudflare/src/index.ts!",
@@ -481,12 +481,12 @@ const repositoryScriptEntries = [
   // The MCP Events live driver and fixture README launch this developer CLI by path.
   "scripts/mcp-events-test-server.mjs",
   // Immutable systemd installations invoke the packaged launcher by path.
-  "scripts/aurotrone-immutable-launcher.mjs!",
+  "scripts/max-immutable-launcher.mjs!",
   // Existing explicit Linux proof driver imports the inactive capsule adapter.
   // Reachability for auditing is not registration or permission to execute it.
-  "scripts/aurotrone-release-aurohub-plan.ts!",
+  "scripts/max-release-aurohub-plan.ts!",
   // Protected preparation/button workflows invoke this coordinator by path.
-  "scripts/aurotrone-release-ready.mjs!",
+  "scripts/max-release-ready.mjs!",
   // Oxlint loads this JS plugin by path from config/oxlint/boundary-guards.json.
   "scripts/oxlint-boundary-guards.mjs!",
   "scripts/plugin-prerelease-liveish-matrix.mts!",
@@ -556,7 +556,7 @@ const repositoryScriptEntries = [
   "test/manual-fast-track-button.checks.ts",
   "test/manual-fast-track-publication.checks.ts",
   "test/manual-fast-track-receipt.checks.ts",
-  "scripts/secrets/aurotrone-bws-resolver.mjs!",
+  "scripts/secrets/max-bws-resolver.mjs!",
   // Security Review stages these entrypoints from isolated checkout attempts.
   "scripts/github/security-review-event.mjs!",
   "scripts/github/security-review.mjs!",
@@ -612,10 +612,10 @@ function listScriptShimEntries(dir = "scripts"): string[] {
 
 function compileWorkflowConsumers(source: string, filePath: string): string {
   const stagedToolingRoot =
-    path.resolve(filePath) === path.resolve(".github/workflows/aurotrone-release-publish.yml")
+    path.resolve(filePath) === path.resolve(".github/workflows/max-release-publish.yml")
       ? ".release-harness"
       : path.resolve(filePath) ===
-          path.resolve(".github/workflows/aurotrone-stable-main-closeout.yml")
+          path.resolve(".github/workflows/max-stable-main-closeout.yml")
         ? ".closeout-tooling"
         : path.resolve(filePath) === path.resolve(".github/workflows/full-release-validation.yml")
           ? "workflow"
@@ -757,7 +757,7 @@ const rootEntries = [
   "tsdown.config.ts!",
   // OpenGrep rule tests read these as static source inputs; they are never executed.
   "security/opengrep/rules/*/*.{js,ts}!",
-  "{aurotrone,docker-entrypoint}.mjs!",
+  "{max,docker-entrypoint}.mjs!",
   // Desktop service integration consumes this API in the staged builder/app cutover.
   // Remove this audit root after those in-tree callers land.
   "cli-invocation.mjs!",
@@ -801,7 +801,7 @@ const rootEntries = [
   "src/config/sessions/disk-budget.worker.ts!",
   "scripts/print-cli-backend-live-metadata.ts!",
   // Workflow/package-script entrypoints are not imported from production modules.
-  "scripts/aurotrone-cross-os-release-checks.ts!",
+  "scripts/max-cross-os-release-checks.ts!",
   "scripts/release-plan-producer-core.mts!",
   "scripts/release-plan-producer.mts!",
   // The producer verifies committed bytes, then launches this module through node -e.
@@ -842,7 +842,7 @@ const rootEntries = [
   "src/plugins/source-display.ts!",
   "src/mcp/codex-supervision-tools-serve.ts!",
   // Spawned by generated system-agent MCP configs; this stdio entry is not statically imported.
-  "src/mcp/aurotrone-tools-serve.ts!",
+  "src/mcp/max-tools-serve.ts!",
   // Spawned by ACPX and QA Lab from a generated plugin-tool MCP command line.
   "src/mcp/plugin-tools-serve.ts!",
   // Spawned by ACP agents without HTTP MCP to reach their turn's loopback server.
@@ -922,7 +922,7 @@ const bundledPluginEntries = [
 const bundledPluginIgnoredRuntimeDependencies = [
   "@agentclientprotocol/claude-agent-acp",
   "@azure/identity",
-  "@aurotrone/lobster",
+  "@max/lobster",
   "@discord/embedded-app-sdk",
   "@discordjs/opus",
   "@homebridge/ciao",
@@ -935,7 +935,7 @@ const bundledPluginIgnoredRuntimeDependencies = [
   "jiti",
   "json5",
   "linkedom",
-  "aurotrone",
+  "max",
   "auropdf",
 ] as const;
 
@@ -974,7 +974,7 @@ const rootToolingAndWorkspaceDependencies = [
   // scripts/ui.mts anchors these lookups at ui/package.json before invoking the UI workspace.
   "@vitest/browser-playwright",
   "dompurify",
-  // Root typecheck/test projects compile @aurotrone/net-policy source directly.
+  // Root typecheck/test projects compile @max/net-policy source directly.
   // Keep its exact dependency available without externalizing it from packaged builds.
   "ipaddr.js",
   "jscpd",
@@ -1362,23 +1362,23 @@ const config = {
     "src/agents/model-auth-runtime.ts": ["nsExports"],
     "src/agents/model-auth-runtime-shared.ts": ["nsExports"],
     "src/agents/prepared-model-runtime.ts": ["nsExports"],
-    // Aurotrone ID focused tests drive retry timers, mailbox handling, tunnel supervision and
+    // Max ID focused tests drive retry timers, mailbox handling, tunnel supervision and
     // browser key seams through these exports; the full-tree scan still audits those tests.
-    "src/gateway/aurotrone-id/mailbox-reader.ts": ["exports"],
-    "src/gateway/aurotrone-id/publication-retry.ts": ["exports"],
-    "src/gateway/aurotrone-id/tunnel-connections.ts": ["exports"],
-    "src/gateway/aurotrone-id/tunnel-principal.ts": ["types"],
-    "src/gateway/aurotrone-id/tunnel-runtime.ts": ["exports"],
-    "src/gateway/aurotrone-id/tunnel-supervisor.ts": ["exports", "types"],
+    "src/gateway/max-id/mailbox-reader.ts": ["exports"],
+    "src/gateway/max-id/publication-retry.ts": ["exports"],
+    "src/gateway/max-id/tunnel-connections.ts": ["exports"],
+    "src/gateway/max-id/tunnel-principal.ts": ["types"],
+    "src/gateway/max-id/tunnel-runtime.ts": ["exports"],
+    "src/gateway/max-id/tunnel-supervisor.ts": ["exports", "types"],
   },
   workspaces: {
     ".": {
       ignoreDependencies: [
-        "@aurotrone/*",
+        "@max/*",
         // Cloudflare template dependency: declared in scripts/cloudflare/package.json
         // (isolated deploy tooling), not in the root manifest.
         "@cloudflare/containers",
-        // Docker packaging stages @aurotrone/ai without nested dependencies after
+        // Docker packaging stages @max/ai without nested dependencies after
         // verifying the root owns its exact runtime dependency versions.
         "@mistralai/mistralai",
         "openai",
@@ -1424,7 +1424,7 @@ const config = {
         "muse",
         "ngrok",
         "open",
-        "aurotrone",
+        "max",
         // The release-update upgrade-survivor scenario mints its registry TLS certificate with it.
         "openssl",
         // Native checkpoint measurements run their synthetic guest through the host engine.

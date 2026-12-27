@@ -8,21 +8,21 @@ read_when:
 
 Checks 8-17 cover gateway service migrations, device pairing, security warnings, workspace status, gateway auth and health, and supervisors.
 
-**App-owned installs.** When a valid `aurotrone-install-owner.json` marker is at the package root, Doctor leaves the package, service, and startup to that app and prints its update hint. Update Aurotrone.app to update its Gateway. When that Gateway is offline, standalone `aurotrone doctor --fix` can still repair the same account's config and state; restart the Gateway through the app.
+**App-owned installs.** When a valid `max-install-owner.json` marker is at the package root, Doctor leaves the package, service, and startup to that app and prints its update hint. Update Max.app to update its Gateway. When that Gateway is offline, standalone `max doctor --fix` can still repair the same account's config and state; restart the Gateway through the app.
 
-**Slow startup after a repair.** If the service is running but not listening yet, Doctor completes with a warning and exit code 0. Check `aurotrone gateway status` in a minute. A stopped or failed service still reports a restoration failure.
+**Slow startup after a repair.** If the service is running but not listening yet, Doctor completes with a warning and exit code 0. Check `max gateway status` in a minute. A stopped or failed service still reports a restoration failure.
 
 ## Checks 8-17
 
 <AccordionGroup>
   <Accordion title="8. Gateway service migrations and cleanup hints">
-    Run `aurotrone doctor` interactively to review legacy and extra gateway services (launchd/systemd/schtasks). Doctor names the services it can stop and remove; press Enter or choose **No** to keep them. `--fix` skips this cleanup. Use `aurotrone gateway install` when the intended service is missing.
+    Run `max doctor` interactively to review legacy and extra gateway services (launchd/systemd/schtasks). Doctor names the services it can stop and remove; press Enter or choose **No** to keep them. `--fix` skips this cleanup. Use `max gateway install` when the intended service is missing.
 
-    - Cleanup covers only your own services and recognized legacy Aurotrone launchers. Profile-named Aurotrone services are not flagged as extra. Review Windows services, unrecognized Linux units, and system-wide services manually.
+    - Cleanup covers only your own services and recognized legacy Max launchers. Profile-named Max services are not flagged as extra. Review Windows services, unrecognized Linux units, and system-wide services manually.
     - If Doctor reports incomplete inspection or skipped cleanup, restore access to the reported path and rerun it. If stopping or disabling a Linux service fails, its unit file is kept.
     - Custom systemd settings and `X-` metadata are reported and left unchanged. Unknown keys, or keys in the wrong section, produce a warning.
     - An older system Gateway under another account blocks schema migration when it uses, or might use, the same database. Restore inspection access or run Doctor as the service account.
-    - On Linux, Doctor does not install a user service when a system-level Aurotrone service exists. Inspect with `aurotrone gateway status --deep` or `aurotrone doctor --deep`, then remove the duplicate, or set `AUROTRONE_SERVICE_REPAIR_POLICY=external` when a system supervisor owns the Gateway.
+    - On Linux, Doctor does not install a user service when a system-level Max service exists. Inspect with `max gateway status --deep` or `max doctor --deep`, then remove the duplicate, or set `MAX_SERVICE_REPAIR_POLICY=external` when a system supervisor owns the Gateway.
 
   </Accordion>
   <Accordion title="8b. Startup Matrix migration">
@@ -33,17 +33,17 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
 
     | Finding | Fix |
     | --- | --- |
-    | Pending first-time pairing, or a role or scope upgrade | `aurotrone devices list`, then `aurotrone devices approve <requestId>` |
-    | Missing active token, token scopes outside the approved pairing, or a stale local cached token | `aurotrone devices rotate --device <deviceId> --role <role>` |
-    | Device identity no longer matches the approved record | `aurotrone devices remove <deviceId>`, then approve again |
-    | Retired `identity/device-auth.json` | Stop the Gateway and run `aurotrone doctor --fix` |
-    | Retired `devices/*.json` and `nodes/*.json` | Stop the Gateway and run `aurotrone doctor --fix`. Existing SQLite records take precedence, and the originals are archived. |
+    | Pending first-time pairing, or a role or scope upgrade | `max devices list`, then `max devices approve <requestId>` |
+    | Missing active token, token scopes outside the approved pairing, or a stale local cached token | `max devices rotate --device <deviceId> --role <role>` |
+    | Device identity no longer matches the approved record | `max devices remove <deviceId>`, then approve again |
+    | Retired `identity/device-auth.json` | Stop the Gateway and run `max doctor --fix` |
+    | Retired `devices/*.json` and `nodes/*.json` | Stop the Gateway and run `max doctor --fix`. Existing SQLite records take precedence, and the originals are archived. |
 
     Node-hosting checks run only when your config requests node execution, a browser node target, node commands, or remote pairing.
 
   </Accordion>
   <Accordion title="9. Security warnings">
-    Doctor prints a Security note only for a problem, such as a provider open to DMs without an allowlist, or a literal credential in config. Use `aurotrone security audit` for the full inventory.
+    Doctor prints a Security note only for a problem, such as a provider open to DMs without an allowlist, or a literal credential in config. Use `max security audit` for the full inventory.
 
     If Doctor reports missing DM routing ownership for multiple agents, configure the reported account binding before expecting that route to work.
 
@@ -58,8 +58,8 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
   <Accordion title="11. Workspace status (skills and plugins)">
     Doctor prints only problems for the default agent:
 
-    - **Skills**: allowed but unusable skills. Run `aurotrone skills check` for requirements and full counts.
-    - **Plugins**: errored plugins, compatibility warnings, and load diagnostics. Run `aurotrone plugins list` for the inventory.
+    - **Skills**: allowed but unusable skills. Run `max skills check` for requirements and full counts.
+    - **Plugins**: errored plugins, compatibility warnings, and load diagnostics. Run `max plugins list` for the inventory.
     - **Claude CLI**: binary, authentication, profile, workspace, or project-directory problems.
 
   </Accordion>
@@ -70,20 +70,20 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
 
   </Accordion>
   <Accordion title="11c. Shell completion">
-    Doctor checks tab completion for the current shell (zsh, bash, fish, or PowerShell). It replaces slow `source <(aurotrone completion ...)` profile lines with a cached file, regenerates a missing cache, and offers to install completion in interactive mode. Run `aurotrone completion --write-state` to regenerate the cache manually.
+    Doctor checks tab completion for the current shell (zsh, bash, fish, or PowerShell). It replaces slow `source <(max completion ...)` profile lines with a cached file, regenerates a missing cache, and offers to install completion in interactive mode. Run `max completion --write-state` to regenerate the cache manually.
   </Accordion>
   <Accordion title="11d. Stale channel plugin cleanup">
-    When `aurotrone doctor --fix` removes a missing channel plugin, it also removes config that references it: `channels.<id>` entries, heartbeat targets that name the channel, and `agents.*.models["<channel>/*"]` overrides.
+    When `max doctor --fix` removes a missing channel plugin, it also removes config that references it: `channels.<id>` entries, heartbeat targets that name the channel, and `agents.*.models["<channel>/*"]` overrides.
   </Accordion>
   <Accordion title="11e. Project clone shape">
-    Doctor checks project clones that Aurotrone created (`source: "cloned"`) for shallow history. Agent workspaces and manually registered checkouts are not checked.
+    Doctor checks project clones that Max created (`source: "cloned"`) for shallow history. Agent workspaces and manually registered checkouts are not checked.
 
     With `--fix` and access to `origin`, Doctor runs `git fetch --unshallow --filter=blob:none origin` with a 30-minute timeout per clone. Busy clones are skipped; retry later. If `origin` is itself shallow, Doctor reports incomplete history. This does not reclaim space; for clones with at least 1,000 packs, Doctor suggests a separate repack.
 
     For a read-only report:
 
     ```bash
-    aurotrone doctor --lint --only core/doctor/project-clone-shape --json
+    max doctor --lint --only core/doctor/project-clone-shape --json
     ```
 
     The check also runs in ordinary Doctor and `--lint --all`, but not in the default lint profile.
@@ -92,7 +92,7 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
   <Accordion title="12. Gateway auth checks (local token)">
     - If token mode has no token, Doctor offers to generate one.
     - If `gateway.auth.token` is an unavailable SecretRef, Doctor warns and does not overwrite it with plaintext.
-    - `aurotrone doctor --generate-gateway-token` reports when a healthy SecretRef makes generation unnecessary.
+    - `max doctor --generate-gateway-token` reports when a healthy SecretRef makes generation unnecessary.
     - If a store-backed token resolves to a redaction placeholder, `--fix` or `--generate-gateway-token` backs up the database and regenerates the entry, then prints restart and re-pair guidance. Replace other external secrets at their source.
 
   </Accordion>
@@ -102,7 +102,7 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
   <Accordion title="13. Gateway health check + restart">
     Guided Doctor checks health and can offer to recover a local Gateway. A failed remote check never triggers local recovery, even when the remote URL is a loopback SSH tunnel; recover the Gateway on its own host.
 
-    Doctor resumes the matching service it stopped. After a successful standalone `aurotrone doctor --fix`, it also starts an already-stopped managed Gateway that targets the current installation. During an update, the updater handles restarts.
+    Doctor resumes the matching service it stopped. After a successful standalone `max doctor --fix`, it also starts an already-stopped managed Gateway that targets the current installation. During an update, the updater handles restarts.
 
   </Accordion>
   <Accordion title="13b. Memory search readiness">
@@ -112,7 +112,7 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
     - **Remote provider** (`openai`, `voyage`, and others): needs an API key in the environment or auth store.
     - **`memorySearch.provider: "auto"`**: treated as OpenAI; `doctor --fix` rewrites it to `provider: "openai"`.
 
-    Doctor does not contact the provider. Run `aurotrone memory status --deep` for a live check. If embeddings are unavailable, the Gateway still starts and the existing semantic index is kept.
+    Doctor does not contact the provider. Run `max memory status --deep` for a live check. If embeddings are unavailable, the Gateway still starts and the existing semantic index is kept.
 
   </Accordion>
   <Accordion title="14. Channel status warnings">
@@ -123,22 +123,22 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
 
     | Command | Effect on the service |
     | --- | --- |
-    | `aurotrone doctor` | Asks before rewriting. Declining maintenance continues with read-only checks and changes nothing. |
-    | `aurotrone doctor --force` | Allows aggressive repair choices, but still asks. |
-    | `aurotrone doctor --yes` | Accepts default non-service repairs and enters maintenance. |
-    | `aurotrone doctor --fix` (alias `--repair`) | Applies recommended repairs without prompts. Stops the matching managed Gateway, repairs, and restarts it once, even when nothing changed. Reconciles [eligible installation drift](/cli/doctor/recovery#gateway-service-recovery). Adding `--force` follows the same rules. |
-    | `aurotrone gateway install --force` | Replaces the launcher and managed environment. Run it from the intended installation. |
+    | `max doctor` | Asks before rewriting. Declining maintenance continues with read-only checks and changes nothing. |
+    | `max doctor --force` | Allows aggressive repair choices, but still asks. |
+    | `max doctor --yes` | Accepts default non-service repairs and enters maintenance. |
+    | `max doctor --fix` (alias `--repair`) | Applies recommended repairs without prompts. Stops the matching managed Gateway, repairs, and restarts it once, even when nothing changed. Reconciles [eligible installation drift](/cli/doctor/recovery#gateway-service-recovery). Adding `--force` follows the same rules. |
+    | `max gateway install --force` | Replaces the launcher and managed environment. Run it from the intended installation. |
 
     **What Doctor never does**
 
     - Rewrite operator-owned systemd drop-ins or unrecognized custom settings.
-    - Repair a service from an older Aurotrone binary when a newer version last wrote the config. See [Gateway troubleshooting](/gateway/troubleshooting#split-brain-installs-and-newer-config-guard).
+    - Repair a service from an older Max binary when a newer version last wrote the config. See [Gateway troubleshooting](/gateway/troubleshooting#split-brain-installs-and-newer-config-guard).
     - Adopt native services for custom state directories, or stop a Gateway that is its own parent process.
     - Write resolved SecretRef tokens into service metadata. It also moves values that older installs embedded inline back to their runtime source.
 
     **Externally managed Gateways**
 
-    `AUROTRONE_SERVICE_REPAIR_POLICY=external` disables all service changes, while health reporting and non-service repairs still run. Have the deployment owner stop the Gateway, run Doctor as the account that owns the state, then restart through that owner. See [Existing system LaunchDaemons](/gateway#existing-system-launchdaemons).
+    `MAX_SERVICE_REPAIR_POLICY=external` disables all service changes, while health reporting and non-service repairs still run. Have the deployment owner stop the Gateway, run Doctor as the account that owns the state, then restart through that owner. See [Existing system LaunchDaemons](/gateway#existing-system-launchdaemons).
 
     **When repair is refused or blocked**
 
@@ -158,7 +158,7 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
 
     - Doctor updates a service command that still pins an old `--port` after `gateway.port` changes.
     - If only the environment or old service holds the token, Doctor asks before saving it as a protected store entry and writing its SecretRef to `gateway.auth.token`. The default is No, and non-interactive runs skip it. If the config write then fails, keep the store entry, fix the failure, and rerun Doctor.
-    - Linux token checks read both `Environment=` and `EnvironmentFile=`. `AUROTRONE_SERVICE_MANAGED_ENV_KEYS` lists values that Aurotrone regenerates; it does not preserve your own values. Reinstall keeps existing safe PATH entries.
+    - Linux token checks read both `Environment=` and `EnvironmentFile=`. `MAX_SERVICE_MANAGED_ENV_KEYS` lists values that Max regenerates; it does not preserve your own values. Reinstall keeps existing safe PATH entries.
     - Before a Linux maintenance stop, Doctor refreshes outdated unit settings so that `TimeoutStopSec` covers shutdown (currently 330 seconds).
 
   </Accordion>
@@ -175,7 +175,7 @@ Checks 8-17 cover gateway service migrations, device pairing, security warnings,
     | Version-managed Node, not pinned | Can offer a supported system Node (Homebrew/apt/choco). |
     | Pinned runtime | Never migrates it, but still checks it. |
 
-    Updates never migrate the runtime. To replace or remove an invalid pin, run `aurotrone gateway install --runtime-path <path> --force` or `aurotrone gateway install --runtime node --force`. Choosing Node explicitly fails if no supported Node is available.
+    Updates never migrate the runtime. To replace or remove an invalid pin, run `max gateway install --runtime-path <path> --force` or `max gateway install --runtime node --force`. Choosing Node explicitly fails if no supported Node is available.
 
     macOS LaunchAgents use a fixed PATH (`/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`) instead of your shell PATH. Linux services keep explicit environment roots (`NVM_DIR`, `FNM_DIR`, `VOLTA_HOME`, `ASDF_DATA_DIR`, `BUN_INSTALL`, `PNPM_HOME`) and stable user-bin directories.
 

@@ -1,1 +1,1 @@
-export { default as ru } from "virtual:aurotrone-control-ui-locale/ru";
+export { default as ru } from "virtual:max-control-ui-locale/ru";

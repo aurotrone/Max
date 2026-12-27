@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -58,7 +58,7 @@ async function expectResult(runtime: ToolSearchRuntime, operation: string, outpu
 }
 
 const annotation = (mapping: Record<string, number>, version = 1) => ({
-  "x-aurotrone-input-discriminator": { version, inputProperty: "operation", mapping },
+  "x-max-input-discriminator": { version, inputProperty: "operation", mapping },
 });
 
 function createFixture(

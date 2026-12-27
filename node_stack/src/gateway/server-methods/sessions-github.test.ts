@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { captureRuntimeConfigAsyncReader, getRuntimeConfig } from "../../config/io.js";
@@ -7,11 +7,11 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { getUserProfileDisplay } from "../../state/user-profile-list.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   GitHubPublicationRequesterUnavailableError,
   rejectGitHubPublicationSelection,
@@ -46,8 +46,8 @@ vi.mock("../session-utils-store-worker.js", async (importOriginal) => ({
   loadGatewaySessionEntryReadOnlyInWorker: mocks.loadSession,
 }));
 
-async function withRealSessions(config: AurotroneConfig, run: () => Promise<void>) {
-  await withAurotroneTestState(
+async function withRealSessions(config: MaxConfig, run: () => Promise<void>) {
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       await state.writeConfig(config);
@@ -176,7 +176,7 @@ describe("sessions.github.publish", () => {
   it.each([
     { agentId: "research" },
     { sessionKey: "agent:research:main" },
-    { repository: "aurotrone/aurotrone", branch: "main", token: "secret" },
+    { repository: "max/Max", branch: "main", token: "secret" },
   ])("rejects caller-supplied authority %j", async (target) => {
     const respond = await invoke({ idempotencyKey: "conflicting-owner", ...target });
 
@@ -216,7 +216,7 @@ describe("sessions.github.publish", () => {
   it.each(["admitted", "unprepared"] as const)(
     "preserves %s operator authority through the registered publication handler",
     async (source) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           roles: {
             definitions: {

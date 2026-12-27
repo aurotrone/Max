@@ -126,7 +126,7 @@ const closures = [
 ];
 const dependencySha256 = "4b955b777dce5967e0564965b8d673cf96f640aace7dc2ca99f14b00c156feb0";
 const dependencyManifestSha256 = "0c154a03725c38851263848b9f133baafd4eec359b0d2d843d7865ef07202b16";
-const registrationKey = Symbol.for("aurotrone.retainedUpdateRuntimes");
+const registrationKey = Symbol.for("max.retainedUpdateRuntimes");
 // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply below supplies the actual native Set receiver.
 const setForEach = Set.prototype.forEach;
 const permissionMode = Object.hasOwn(process, "permission");
@@ -200,7 +200,7 @@ function runtime(root) {
   assert.equal(digest(JSON.stringify(actual)), closureSha256);
   const manifest = read(path.join(root, "package.json"), 1024 * 1024);
   const metadata = JSON.parse(manifest);
-  assert.equal(metadata.name, "aurotrone");
+  assert.equal(metadata.name, "max");
   assert.equal(metadata.type, "module");
   for (const relative of ["dist/package.json", "dist/infra/package.json"]) {
     assert.equal(
@@ -209,7 +209,7 @@ function runtime(root) {
       "Directory watch module scope changed",
     );
   }
-  const resolved = createRequire(path.join(root, host)).resolve("@aurotrone/fs-safe/json");
+  const resolved = createRequire(path.join(root, host)).resolve("@max/fs-safe/json");
   const dependencyRoot = fs.realpathSync(path.resolve(path.dirname(resolved), ".."));
   assert.equal(resolved, path.join(dependencyRoot, "dist/json.js"));
   assert(

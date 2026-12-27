@@ -1,5 +1,5 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,

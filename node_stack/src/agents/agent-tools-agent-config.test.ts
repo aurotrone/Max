@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
-import type { AurotroneConfig } from "../config/config.js";
+import "./test-helpers/fast-max-tools.js";
+import type { MaxConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import { expectOwnerGated } from "./agent-tools.turn-authority.test-support.js";
 import type { SandboxFsBridge } from "./sandbox/fs-bridge.js";
 import { createSandboxTestContext } from "./sandbox/test-fixtures.js";
@@ -44,7 +44,7 @@ describe("Agent-specific tool filtering", () => {
   }
 
   function expectConfiguredTools(
-    config: AurotroneConfig,
+    config: MaxConfig,
     allowed: string[],
     denied: string[],
     options: Parameters<typeof createMainSessionTools>[1] = {},
@@ -64,7 +64,7 @@ describe("Agent-specific tool filtering", () => {
       patch: string;
     }) => Promise<void>,
   ) {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-tools-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-tools-"));
     const workspaceDir = path.join(root, "workspace");
     await fs.mkdir(workspaceDir);
     const escapedPath = path.join(root, "escaped.txt");
@@ -104,10 +104,10 @@ describe("Agent-specific tool filtering", () => {
   }
 
   function createMainSessionTools(
-    cfg: AurotroneConfig,
-    options: Partial<Parameters<typeof createAurotroneCodingTools>[0]> = {},
+    cfg: MaxConfig,
+    options: Partial<Parameters<typeof createMaxCodingTools>[0]> = {},
   ) {
-    return createAurotroneCodingTools({
+    return createMaxCodingTools({
       config: cfg,
       sessionKey: "agent:main:main",
       workspaceDir: "/tmp/test",
@@ -117,17 +117,17 @@ describe("Agent-specific tool filtering", () => {
   }
 
   const agentConfig = (
-    entries: NonNullable<AurotroneConfig["agents"]>["entries"],
-  ): AurotroneConfig => ({ agents: { entries } });
+    entries: NonNullable<MaxConfig["agents"]>["entries"],
+  ): MaxConfig => ({ agents: { entries } });
   const groupConfig = (
-    groups: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>["groups"],
+    groups: NonNullable<NonNullable<MaxConfig["channels"]>["whatsapp"]>["groups"],
     channel = "whatsapp",
-  ): AurotroneConfig => ({ channels: { [channel]: { groups } } });
+  ): MaxConfig => ({ channels: { [channel]: { groups } } });
 
   it("should apply global tool policy when no agent-specific policy exists", () => {
     const tools = createMainSessionTools({
       tools: { allow: ["read", "write"], deny: ["bash"] },
-      agents: { entries: { main: { workspace: "~/aurotrone" } } },
+      agents: { entries: { main: { workspace: "~/max" } } },
     });
 
     const toolNames = tools.map((t) => t.name);
@@ -139,7 +139,7 @@ describe("Agent-specific tool filtering", () => {
       tools: { deny: ["write"] },
       ...agentConfig({
         main: {
-          workspace: "~/aurotrone",
+          workspace: "~/max",
           tools: {
             elevated: { enabled: true, allowFrom: { whatsapp: ["+15555550123"] } },
           },
@@ -198,7 +198,7 @@ describe("Agent-specific tool filtering", () => {
         ...agentConfig({
           main: {},
           restricted: {
-            workspace: "~/aurotrone-restricted",
+            workspace: "~/max-restricted",
             tools: { allow: ["read"], deny: ["exec", "write", "edit"] },
           },
         }),
@@ -233,7 +233,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("should apply provider-specific tool profile overrides", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: { profile: "coding", byProvider: { "google-antigravity": { profile: "minimal" } } },
     };
 
@@ -256,7 +256,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("keeps core tools for owner WebChat while restricting non-owners", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: { toolsBySender: { "*": { deny: ["exec", "process"] } } },
     };
     const createWebChatTools = (senderIsOwner: boolean) =>
@@ -269,7 +269,7 @@ describe("Agent-specific tool filtering", () => {
       "automations",
       "gateway",
       "nodes",
-      "aurotrone",
+      "max",
       "conversations_list",
       "conversations_send",
       "conversations_turn",
@@ -292,7 +292,7 @@ describe("Agent-specific tool filtering", () => {
         tools: { toolsBySender: { "*": { deny: ["exec"] } } },
         ...agentConfig({
           trusted: {
-            workspace: "~/aurotrone-trusted",
+            workspace: "~/max-trusted",
             tools: { toolsBySender: { "id:alice": {} } },
           },
         }),
@@ -308,7 +308,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("should not apply forged caller group tool policy for non-group sessions", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...groupConfig({ "trusted-group": { tools: { allow: ["exec", "read", "write", "edit"] } } }),
       tools: { allow: ["read"] },
     };
@@ -369,7 +369,7 @@ describe("Agent-specific tool filtering", () => {
       {
         tools: { deny: ["browser"] },
         ...agentConfig({
-          work: { workspace: "~/aurotrone-work", tools: { deny: ["exec", "process"] } },
+          work: { workspace: "~/max-work", tools: { deny: ["exec", "process"] } },
         }),
       },
       ["apply_patch"],
@@ -392,7 +392,7 @@ describe("Agent-specific tool filtering", () => {
       },
     });
 
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: cfg,
       sessionKey: "agent:restricted:main",
       workspaceDir: "/tmp/test-restricted",

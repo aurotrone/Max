@@ -20,7 +20,7 @@ describe("irc protocol", () => {
   });
 
   it("validates targets and rejects control characters", () => {
-    expect(sanitizeIrcTarget("#aurotrone")).toBe("#aurotrone");
+    expect(sanitizeIrcTarget("#max")).toBe("#max");
     expect(sanitizeIrcTarget(String.raw`\tom`)).toBe(String.raw`\tom`);
     expect(() => sanitizeIrcTarget("#bad\nPING")).toThrow(/Invalid IRC target/);
     expect(() => sanitizeIrcTarget("#bad\u0002PING")).toThrow(/Invalid IRC target/);

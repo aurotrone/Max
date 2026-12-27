@@ -121,7 +121,7 @@ it.each([
         async () => ({ ...catalog, profiles: [{ ...profile, executionModes }] }),
         undefined,
         undefined,
-        nativeRuntime("aurotrone", "remote-exec"),
+        nativeRuntime("max", "remote-exec"),
       ),
     );
     expect(f.place.cloudProfileId).toBe(profile.id);
@@ -223,7 +223,7 @@ it("uses worker configured defaults instead of a cached external runtime without
   await ready(f);
   expect(f.place.modelControl.modelForSubmission()).toBe("");
   expect(f.place.modelControl.agentRuntime).toBeUndefined();
-  expect(f.place.devicePlacementRuntime()?.id).toBe("aurotrone");
+  expect(f.place.devicePlacementRuntime()?.id).toBe("max");
   expect(f.flow.submitBlock()).toBeUndefined();
   expect(f.gateway.readPreference("main")).toEqual(preference);
   f.place.modelControl.selected = "openai/default";
@@ -396,7 +396,7 @@ describe("worker inference New Session scope", () => {
   });
 
   it.each([
-    ["aurotrone", false],
+    ["max", false],
     ["external-runtime", true],
   ] as const)(
     "checks worker-inference profiles against the %s runtime before creating",
@@ -425,7 +425,7 @@ describe("worker inference New Session scope", () => {
     const { flow, place } = await inferenceFixture();
     place.selectCloudProfile("direct");
     place.modelControl.selected = "openai/gpt-4.1-mini";
-    place.modelControl.agentRuntime = "aurotrone";
+    place.modelControl.agentRuntime = "max";
     expect(flow.submitBlock()?.gate).toBe("model-unavailable");
     expect(place.modelControl.modelForSubmission()).toBe("openai/gpt-4.1-mini");
     place.modelControl.agentRuntime = "unavailable-runtime";

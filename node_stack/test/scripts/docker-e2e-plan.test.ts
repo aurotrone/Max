@@ -105,7 +105,7 @@ function summarizeLane(lane: ReturnType<typeof planFor>["lanes"][number]) {
 function trustedUpgradeSurvivorCommand(envPrefix = "", shellPrelude = ""): string {
   const prefix = envPrefix ? `${envPrefix} ` : "";
   const prelude = shellPrelude ? `${shellPrelude}; ` : "";
-  return `AUROTRONE_DOCKER_E2E_REPO_ROOT="\${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$PWD}" ${prefix}AUROTRONE_SKIP_DOCKER_BUILD=1 bash -c '${prelude}harness="\${AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR:-.}"; AUROTRONE_LIVE_DOCKER_REPO_ROOT="\${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$PWD}" bash "$harness/scripts/e2e/upgrade-survivor-docker.sh"'`;
+  return `MAX_DOCKER_E2E_REPO_ROOT="\${MAX_DOCKER_E2E_REPO_ROOT:-$PWD}" ${prefix}MAX_SKIP_DOCKER_BUILD=1 bash -c '${prelude}harness="\${MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR:-.}"; MAX_LIVE_DOCKER_REPO_ROOT="\${MAX_DOCKER_E2E_REPO_ROOT:-$PWD}" bash "$harness/scripts/e2e/upgrade-survivor-docker.sh"'`;
 }
 
 function publishedUpgradeSurvivorLane(
@@ -114,11 +114,11 @@ function publishedUpgradeSurvivorLane(
   scenario?: string,
 ): ReturnType<typeof summarizeLane> {
   return {
-    command: `AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR="$PWD/.artifacts/upgrade-survivor/${name}" AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC='${baselineSpec}' ${
-      scenario ? `AUROTRONE_UPGRADE_SURVIVOR_SCENARIO='${scenario}' ` : ""
+    command: `MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR="$PWD/.artifacts/upgrade-survivor/${name}" MAX_UPGRADE_SURVIVOR_BASELINE_SPEC='${baselineSpec}' ${
+      scenario ? `MAX_UPGRADE_SURVIVOR_SCENARIO='${scenario}' ` : ""
     }${trustedUpgradeSurvivorCommand(
-      "AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
-      'export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC="${AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC:-aurotrone@latest}"; export AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2280s}"',
+      "MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT=1500s",
+      'export MAX_UPGRADE_SURVIVOR_BASELINE_SPEC="${MAX_UPGRADE_SURVIVOR_BASELINE_SPEC:-max@latest}"; export MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT="${MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT:-2280s}"',
     )}`,
     imageKind: scenario === "cron-requester-admission" ? "functional" : "bare",
     live: false,
@@ -153,7 +153,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   }
 
   it("admits the current frozen catalog for missing-configured-plugin-migration", () => {
-    const root = tempDirs.make("aurotrone-current-inert-catalog-");
+    const root = tempDirs.make("max-current-inert-catalog-");
     copyCurrentScenarioMetadata(root);
     copyFileSync("package.json", join(root, "package.json"));
     const { sha } = commitTarget(root);
@@ -173,7 +173,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   it.each(["committed", "unapproved checkout"])(
     "reads declared JSON capabilities without executing its %s modules",
     (mode) => {
-      const root = tempDirs.make("aurotrone-imported-inert-catalog-");
+      const root = tempDirs.make("max-imported-inert-catalog-");
       const { assertionsFile, policyFile, catalogFile } = copyCurrentScenarioMetadata(root);
       const marker = join(root, "executed");
       const markerCode = `\nimport { writeFileSync as markExecuted } from "node:fs"; markExecuted(${JSON.stringify(marker)}, "executed");\n`;
@@ -205,7 +205,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     ["non-array list", '{"scenarios":["base"],"assertionOnlyScenarios":{}}'],
     ["duplicate entry", '{"scenarios":["base","base"],"assertionOnlyScenarios":[]}'],
   ])("rejects unsupported catalog data: %s", (_shape, content) => {
-    const root = tempDirs.make("aurotrone-unsupported-inert-catalog-");
+    const root = tempDirs.make("max-unsupported-inert-catalog-");
     const { catalogFile } = copyCurrentScenarioMetadata(root);
     writeFileSync(catalogFile, content);
     const { sha } = commitTarget(root);
@@ -221,7 +221,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("keeps admission inert even when frozen omissions authorize executable legacy planning", () => {
-    const root = tempDirs.make("aurotrone-inert-catalog-");
+    const root = tempDirs.make("max-inert-catalog-");
     const marker = join(root, "executed");
     const assertions = writeFrozenScenarioContract(root, ["base"]);
     writeFileSync(
@@ -244,7 +244,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   it.each(["dirty absent owner", "missing blob"])(
     "uses committed selected metadata for %s",
     (shape) => {
-      const root = tempDirs.make("aurotrone-inert-metadata-");
+      const root = tempDirs.make("max-inert-metadata-");
       const relative = "src/cli/update-cli/update-command-plugin-preflight.ts";
       mkdirSync(dirname(join(root, relative)), { recursive: true });
       writeFileSync(join(root, "package.json"), "{}");
@@ -298,7 +298,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
 ];`;
 
   it.each(["current", "historical"])("filters the first-hop inventory for %s catalogs", (shape) => {
-    const targetRoot = tempDirs.make("aurotrone-partial-first-hop-target-");
+    const targetRoot = tempDirs.make("max-partial-first-hop-target-");
     mkdirSync(join(targetRoot, "scripts/lib"), { recursive: true });
     writeFileSync(
       join(targetRoot, "scripts/runtime-postbuild.mts"),
@@ -326,11 +326,11 @@ describe("scripts/lib/docker-e2e-plan", () => {
   it.each(["compact", "current"])(
     "reads shared first-hop metadata once for %s inventory and refreshes the next plan",
     (shape) => {
-      const root = tempDirs.make("aurotrone-first-hop-reads-");
+      const root = tempDirs.make("max-first-hop-reads-");
       mkdirSync(join(root, "scripts/lib"), { recursive: true });
       writeFileSync(
         join(root, "package.json"),
-        JSON.stringify({ aurotrone: { updateAdmissionProtocol: 1 } }),
+        JSON.stringify({ max: { updateAdmissionProtocol: 1 } }),
       );
       for (const file of [
         "scripts/lib/update-compat-inventory.json",
@@ -402,7 +402,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   );
 
   it("does not read postbuild metadata for inventory-excluded source hops", () => {
-    const root = tempDirs.make("aurotrone-excluded-first-hop-");
+    const root = tempDirs.make("max-excluded-first-hop-");
     mkdirSync(join(root, "scripts/lib"), { recursive: true });
     writeFileSync(
       join(root, "scripts/lib/update-compat-inventory.json"),
@@ -435,13 +435,13 @@ describe("scripts/lib/docker-e2e-plan", () => {
   it("keeps source hops and gates post-convergence proof on candidate admission", () => {
     for (const version of firstHopSourceVersions) {
       expect(findLaneByName(updateFirstHopCompatLaneName(version))?.command).toBe(
-        `AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 AUROTRONE_UPDATE_FIRST_HOP_SCENARIO=source AUROTRONE_UPDATE_FIRST_HOP_SOURCE_VERSIONS=${version} AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat`,
+        `MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 MAX_UPDATE_FIRST_HOP_SCENARIO=source MAX_UPDATE_FIRST_HOP_SOURCE_VERSIONS=${version} MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat`,
       );
     }
-    const targetRoot = tempDirs.make("aurotrone-first-hop-admission-target-");
+    const targetRoot = tempDirs.make("max-first-hop-admission-target-");
     writeFileSync(
       join(targetRoot, "package.json"),
-      JSON.stringify({ aurotrone: { updateAdmissionProtocol: 1 } }),
+      JSON.stringify({ max: { updateAdmissionProtocol: 1 } }),
     );
     const plan = planFor({
       selectedLaneNames: [UPDATE_FIRST_HOP_MISSING_LOAD_PATH_LANE],
@@ -450,7 +450,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     expect(plan.lanes.map(summarizeLane)).toEqual([
       {
         command:
-          "AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 AUROTRONE_UPDATE_FIRST_HOP_SCENARIO=missing-load-path AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat",
+          "MAX_QA_ALLOW_UPDATE_FIRST_HOP=1 MAX_UPDATE_FIRST_HOP_SCENARIO=missing-load-path MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:update-first-hop-compat",
         imageKind: "bare",
         live: false,
         name: UPDATE_FIRST_HOP_MISSING_LOAD_PATH_LANE,
@@ -464,7 +464,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
 
     writeFileSync(
       join(targetRoot, "package.json"),
-      JSON.stringify({ aurotrone: { updateAdmissionProtocol: 2 } }),
+      JSON.stringify({ max: { updateAdmissionProtocol: 2 } }),
     );
     const unsupported = planFor({
       selectedLaneNames: [UPDATE_FIRST_HOP_MISSING_LOAD_PATH_LANE],
@@ -481,7 +481,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   ])(
     "does not infer first-hop support from %s with missing or unrelated outputs %s",
     (shape, missing) => {
-      const targetRoot = tempDirs.make("aurotrone-missing-first-hop-target-");
+      const targetRoot = tempDirs.make("max-missing-first-hop-target-");
       mkdirSync(join(targetRoot, "scripts"));
       if (shape !== "absent") {
         const source = literalFirstHopPostbuild;
@@ -502,7 +502,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   );
 
   it("omits corrupt-plugin update admission only for authorized targets without the owner", () => {
-    const targetRoot = tempDirs.make("aurotrone-corrupt-update-target-");
+    const targetRoot = tempDirs.make("max-corrupt-update-target-");
     const unsupported = planFor({
       selectedLaneNames: ["update-corrupt-plugin"],
       upgradeSurvivorTargetRoot: targetRoot,
@@ -536,7 +536,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
       ["root-managed-vps-upgrade", "e2e/upgrade-survivor-docker.sh"],
       ["update-migration", "e2e/upgrade-survivor-docker.sh"],
     ]);
-    const tempRoot = tempDirs.make("aurotrone-release-harness-");
+    const tempRoot = tempDirs.make("max-release-harness-");
     const nestedModule = join(
       tempRoot,
       ".release-harness",
@@ -581,7 +581,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_DOCKER_E2E_REPO_ROOT: tempRoot,
+          MAX_DOCKER_E2E_REPO_ROOT: tempRoot,
         },
       },
     );
@@ -590,7 +590,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     expect(lanes).toHaveLength(trustedScripts.size);
     for (const lane of lanes) {
       expect(lane.command).toContain(
-        'harness="${AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR:-.release-harness}"',
+        'harness="${MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR:-.release-harness}"',
       );
       expect(lane.command).toContain(`bash "$harness/scripts/${trustedScripts.get(lane.name)}"`);
       expect(lane.command).not.toContain(`pnpm test:docker:${lane.name}`);
@@ -602,7 +602,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   ])(
     "passes the $name baseline through the trusted harness wrapper ($baseline)",
     ({ name, baseline, scenario }) => {
-      const root = tempDirs.make("aurotrone-survivor-wrapper-");
+      const root = tempDirs.make("max-survivor-wrapper-");
       const harnessRoot = join(root, ".release-harness");
       const script = join(harnessRoot, "scripts/e2e/upgrade-survivor-docker.sh");
       const output = join(root, "survivor-env.txt");
@@ -611,7 +611,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
         script,
         [
           "#!/usr/bin/env bash",
-          'printf "%s|%s\\n" "$AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC" "$AUROTRONE_UPGRADE_SURVIVOR_SCENARIO" > "$AUROTRONE_TEST_OUTPUT"',
+          'printf "%s|%s\\n" "$MAX_UPGRADE_SURVIVOR_BASELINE_SPEC" "$MAX_UPGRADE_SURVIVOR_SCENARIO" > "$MAX_TEST_OUTPUT"',
         ].join("\n"),
       );
       chmodSync(script, 0o755);
@@ -627,15 +627,15 @@ describe("scripts/lib/docker-e2e-plan", () => {
         cwd: root,
         env: {
           ...process.env,
-          AUROTRONE_DOCKER_E2E_REPO_ROOT: root,
-          AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: harnessRoot,
-          AUROTRONE_TEST_OUTPUT: output,
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "",
-          AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
+          MAX_DOCKER_E2E_REPO_ROOT: root,
+          MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: harnessRoot,
+          MAX_TEST_OUTPUT: output,
+          MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "",
+          MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
         },
       });
 
-      expect(readFileSync(output, "utf8")).toBe(`aurotrone@${baseline ?? "latest"}|${scenario}\n`);
+      expect(readFileSync(output, "utf8")).toBe(`max@${baseline ?? "latest"}|${scenario}\n`);
     },
   );
 
@@ -649,7 +649,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     expect(plan.selectedLanes).toEqual([]);
     expect(codeModeLanes.map(summarizeLane)).toEqual([
       {
-        command: "AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:mcp-code-mode-gateway",
+        command: "MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:mcp-code-mode-gateway",
         imageKind: "functional",
         live: false,
         name: "mcp-code-mode-gateway",
@@ -734,7 +734,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   it("keeps strict released readers in stable recovery coverage after latest advances", () => {
     const plan = planFor({
       selectedLaneNames: ["published-upgrade-survivor"],
-      upgradeSurvivorBaselines: "aurotrone@2026.9.12",
+      upgradeSurvivorBaselines: "max@2026.9.12",
       upgradeSurvivorScenarios: "reported-issues",
       upgradeSurvivorTargetRoot: ".",
     });
@@ -749,8 +749,8 @@ describe("scripts/lib/docker-e2e-plan", () => {
       "published-upgrade-survivor-2026.9.9-package-verification-recovery",
     ]);
     for (const lane of recovery) {
-      expect(lane.command).toContain("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC=");
-      expect(lane.command).toContain("AUROTRONE_UPGRADE_SURVIVOR_SCENARIO=");
+      expect(lane.command).toContain("MAX_UPGRADE_SURVIVOR_BASELINE_SPEC=");
+      expect(lane.command).toContain("MAX_UPGRADE_SURVIVOR_SCENARIO=");
     }
   });
 
@@ -777,7 +777,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
       ].toSorted(),
     );
     for (const lane of plan.lanes.filter((entry) => entry.name.endsWith("-git-release"))) {
-      expect(lane.command).toContain("AUROTRONE_UPGRADE_SURVIVOR_GIT_ROUTE=first-hop");
+      expect(lane.command).toContain("MAX_UPGRADE_SURVIVOR_GIT_ROUTE=first-hop");
     }
   });
 
@@ -819,7 +819,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     expect(() =>
       planFor({
         selectedLaneNames: ["published-upgrade-survivor", "update-migration"],
-        upgradeSurvivorBaselines: "2026.6.1 aurotrone@2026.5.35",
+        upgradeSurvivorBaselines: "2026.6.1 max@2026.5.35",
         upgradeSurvivorTargetRoot: ".",
       }),
     ).toThrow("must be 2026.6.1 or newer");
@@ -838,16 +838,16 @@ describe("scripts/lib/docker-e2e-plan", () => {
     });
 
     expect(explicitPlan.lanes.map(summarizeLane)).toEqual([
-      publishedUpgradeSurvivorLane(laneName, `aurotrone@${baseline}`, scenario),
+      publishedUpgradeSurvivorLane(laneName, `max@${baseline}`, scenario),
     ]);
     if (scenario === "abandoned-update") {
       expect(explicitPlan.requiredPrepublishPluginPackages).toEqual([]);
     }
     if (scenario === "recovery-cleanup") {
       expect(explicitPlan.requiredPrepublishPluginPackages).toEqual([
-        "@aurotrone/codex",
-        "@aurotrone/discord",
-        "@aurotrone/whatsapp",
+        "@max/codex",
+        "@max/discord",
+        "@max/whatsapp",
       ]);
     }
 
@@ -867,7 +867,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     expect(plan.lanes).toHaveLength(1);
     expect(plan.lanes[0]).toMatchObject({
       name: "published-driver-plugin-publication",
-      command: "AUROTRONE_SKIP_DOCKER_BUILD=1 pnpm test:docker:published-driver-plugin-publication",
+      command: "MAX_SKIP_DOCKER_BUILD=1 pnpm test:docker:published-driver-plugin-publication",
       imageKind: "bare",
       live: false,
       resources: ["docker", "npm", "service"],
@@ -906,15 +906,15 @@ describe("scripts/lib/docker-e2e-plan", () => {
     mkdirSync(dirname(script), { recursive: true });
     writeFileSync(
       script,
-      'printf "%s\\n" "$AUROTRONE_UPGRADE_SURVIVOR_SCENARIO" "$AUROTRONE_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT" "$AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE" "$AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC"\n',
+      'printf "%s\\n" "$MAX_UPGRADE_SURVIVOR_SCENARIO" "$MAX_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT" "$MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE" "$MAX_UPGRADE_SURVIVOR_BASELINE_SPEC"\n',
     );
     const result = execFileSync("/bin/bash", ["-c", lane.command], {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture,
-        AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: "1",
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@latest",
+        MAX_DOCKER_E2E_TRUSTED_HARNESS_DIR: fixture,
+        MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: "1",
+        MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@latest",
       },
     });
     expect(result).toBe(`package-installed-recovery\n${cut}\n0\n\n`);
@@ -931,7 +931,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
     });
     const name = `published-upgrade-survivor-${baseline}-${scenario}`;
     expect(plan.lanes.map(summarizeLane)).toEqual([
-      publishedUpgradeSurvivorLane(name, `aurotrone@${baseline}`, scenario),
+      publishedUpgradeSurvivorLane(name, `max@${baseline}`, scenario),
     ]);
     expect(plan.requiredPrepublishPluginPackages).toEqual([]);
     expect(plan.credentials).toEqual([]);
@@ -965,7 +965,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
       const expected = baselines.map((baseline) =>
         publishedUpgradeSurvivorLane(
           `published-upgrade-survivor-${baseline}-${scenario}`,
-          `aurotrone@${baseline}`,
+          `max@${baseline}`,
           scenario,
         ),
       );
@@ -986,7 +986,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   );
 
   it("reads content-addressed scenario catalogs from pre-command frozen targets", () => {
-    const targetRoot = tempDirs.make("aurotrone-legacy-frozen-upgrade-harness-");
+    const targetRoot = tempDirs.make("max-legacy-frozen-upgrade-harness-");
     const assertionsFile = join(targetRoot, "scripts/e2e/lib/upgrade-survivor/assertions.mjs");
     const legacyScenarios = [
       "base",
@@ -1021,7 +1021,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
 
     expect(plan.omittedUnsupportedLanes).toEqual([
       "published-upgrade-survivor-2026.6.11-legacy-operator-state",
-      "published-upgrade-survivor-2026.6.11-acpx-aurotrone-tools-bridge",
+      "published-upgrade-survivor-2026.6.11-acpx-max-tools-bridge",
       "published-upgrade-survivor-2026.6.11-custom-plugin-siblings",
       "published-upgrade-survivor-2026.6.11-meeting-transcripts-sqlite",
       "published-upgrade-survivor-2026.6.11-cron-scheduled-authority",
@@ -1046,12 +1046,12 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("recognizes the frozen combined mobile and watch scenario catalog", () => {
-    const targetRoot = tempDirs.make("aurotrone-platform-survivors-frozen-harness-");
+    const targetRoot = tempDirs.make("max-platform-survivors-frozen-harness-");
     const assertionsFile = join(targetRoot, "scripts/e2e/lib/upgrade-survivor/assertions.mjs");
     const scenarios = [
       "base",
       "mobile-pairing-reconnect",
-      "acpx-aurotrone-tools-bridge",
+      "acpx-max-tools-bridge",
       "feishu-channel",
       "bootstrap-persona",
       "channel-post-core-restore",
@@ -1098,7 +1098,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("keeps mobile pairing when an unapproved target lacks a source-qualified omission", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-mobile-package-target-");
+    const targetRoot = tempDirs.make("max-frozen-mobile-package-target-");
     writeFrozenScenarioContract(targetRoot, ["base"]);
 
     const plan = planFor({
@@ -1116,7 +1116,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("keeps mobile pairing when the selected Gateway admits iPhone watch relay", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-mobile-watch-relay-");
+    const targetRoot = tempDirs.make("max-frozen-mobile-watch-relay-");
     writeFrozenScenarioContract(targetRoot, ["base"]);
     const policy = join(targetRoot, "src/gateway/node-command-policy.ts");
     mkdirSync(dirname(policy), { recursive: true });
@@ -1138,7 +1138,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("reports an explicitly selected expanded survivor lane as unsupported", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-expanded-upgrade-harness-");
+    const targetRoot = tempDirs.make("max-frozen-expanded-upgrade-harness-");
     writeFrozenScenarioContract(targetRoot, ["unrelated"]);
 
     const selectedLane = "published-upgrade-survivor-2026.6.11";
@@ -1153,7 +1153,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("fails closed when an unknown legacy scenario catalog lacks the command", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-failed-scenario-harness-");
+    const targetRoot = tempDirs.make("max-frozen-failed-scenario-harness-");
     const assertionsFile = join(targetRoot, "scripts/e2e/lib/upgrade-survivor/assertions.mjs");
     mkdirSync(dirname(assertionsFile), { recursive: true });
     writeFileSync(
@@ -1174,7 +1174,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("fails closed when a frozen target scenario command returns non-JSON output", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-non-json-scenario-harness-");
+    const targetRoot = tempDirs.make("max-frozen-non-json-scenario-harness-");
     const assertionsFile = join(targetRoot, "scripts/e2e/lib/upgrade-survivor/assertions.mjs");
     mkdirSync(dirname(assertionsFile), { recursive: true });
     writeFileSync(assertionsFile, 'process.stdout.write("base");\n');
@@ -1189,7 +1189,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
   });
 
   it("fails closed when a frozen target scenario command returns an invalid catalog", () => {
-    const targetRoot = tempDirs.make("aurotrone-frozen-invalid-scenario-harness-");
+    const targetRoot = tempDirs.make("max-frozen-invalid-scenario-harness-");
     const assertionsFile = join(targetRoot, "scripts/e2e/lib/upgrade-survivor/assertions.mjs");
     mkdirSync(dirname(assertionsFile), { recursive: true });
     writeFileSync(assertionsFile, 'process.stdout.write("[\\"base\\",\\"base\\"]");\n');
@@ -1247,7 +1247,7 @@ describe("scripts/lib/docker-e2e-plan", () => {
 
   it("rejects unknown selected lanes with the available lane names", () => {
     expect(() => planFor({ selectedLaneNames: ["missing-lane"] })).toThrow(
-      /AUROTRONE_DOCKER_ALL_LANES unknown lane\(s\): missing-lane/u,
+      /MAX_DOCKER_ALL_LANES unknown lane\(s\): missing-lane/u,
     );
   });
 });

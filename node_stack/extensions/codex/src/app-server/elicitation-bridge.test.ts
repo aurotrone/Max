@@ -1,7 +1,7 @@
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildConnectorPluginApprovalElicitation,
@@ -116,7 +116,7 @@ function buildCurrentCodexApprovalElicitation(overrides: JsonObject = {}, meta?:
         tool_title: "Create pull request",
         tool_description: "Creates a pull request in the selected repository.",
         tool_params_display: [
-          { name: "repo", display_name: "Repository", value: "aurotrone/aurotrone" },
+          { name: "repo", display_name: "Repository", value: "max/Max" },
         ],
       },
     ),
@@ -336,7 +336,7 @@ describe("Codex app-server elicitation bridge", () => {
   it.each([
     {
       name: "raw tool identity",
-      display: [{ name: "repo", value: "aurotrone/aurotrone" }],
+      display: [{ name: "repo", value: "max/Max" }],
       grant: true,
     },
     { name: "absent display metadata", display: undefined, grant: true },
@@ -367,7 +367,7 @@ describe("Codex app-server elicitation bridge", () => {
       id: "raw-call",
       server,
       tool: "_create.issue-v2",
-      arguments: { repo: "aurotrone/aurotrone", limit: 3 },
+      arguments: { repo: "max/Max", limit: 3 },
     };
     let activeItem: typeof item | undefined = testCase.missingItem ? undefined : item;
     const result = await handleCodexAppServerElicitationRequest({
@@ -428,7 +428,7 @@ describe("Codex app-server elicitation bridge", () => {
     expect(result).toEqual({ action: "decline", content: null, _meta: null });
     expect(approvalRequest()).toMatchObject({
       description: expect.stringContaining(
-        "aurotrone mcp configure codex_apps__github --approval approve",
+        "max mcp configure codex_apps__github --approval approve",
       ),
     });
     expectApprovalRoundtrip();
@@ -527,7 +527,7 @@ describe("Codex app-server elicitation bridge", () => {
       computerUse: "computer-use\u009b31m",
       title: "Computer Use approval",
       contains: ["MCP server: computer-use"],
-      excludes: ["aurotrone mcp configure", "\u009b"],
+      excludes: ["max mcp configure", "\u009b"],
     },
     {
       name: "strips control and invisible formatting from approval display text",
@@ -547,7 +547,7 @@ describe("Codex app-server elicitation bridge", () => {
             {
               name: "repo",
               display_name: "Repository\u202e",
-              value: "\u001b]8;;https://evil.example\u001b\\aurotrone/aurotrone\u001b]8;;\u001b\\",
+              value: "\u001b]8;;https://evil.example\u001b\\max/Max\u001b]8;;\u001b\\",
             },
           ],
         },
@@ -556,7 +556,7 @@ describe("Codex app-server elicitation bridge", () => {
       contains: [
         "GitHub Injected: approve",
         "Tool: Visible tool",
-        "Repository: aurotrone/aurotrone",
+        "Repository: max/Max",
         "- Approve this tool call: Confirm access",
       ],
       excludes: ["https://evil.example", "\u001b", "\u009b", "\u202e"],
@@ -605,12 +605,12 @@ describe("Codex app-server elicitation bridge", () => {
             {
               name: "repo",
               display_name: "\u202e",
-              value: "aurotrone/aurotrone",
+              value: "max/Max",
             },
           ],
         },
       ),
-      contains: ["- repo: aurotrone/aurotrone", "- approve: Confirm access"],
+      contains: ["- repo: max/Max", "- approve: Confirm access"],
       excludes: ["- field: Confirm access"],
     },
     {

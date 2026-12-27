@@ -359,7 +359,7 @@ it("keeps the original card through a single explicit publication and pending re
   await waitForSolid(() =>
     expect(
       page.getByText(
-        "Aurotrone couldn’t check your submission’s status. It’ll check again while this review is open.",
+        "Max couldn’t check your submission’s status. It’ll check again while this review is open.",
       ),
     ).toBeTruthy(),
   );

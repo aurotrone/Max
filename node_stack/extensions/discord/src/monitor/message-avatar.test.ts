@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Client, User } from "../internal/discord.js";
 
@@ -8,10 +8,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Deferred avatar downloads exclude real network and media-storage effects.
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({ saveRemoteMedia: mocks.saveRemoteMedia }));
+vi.mock("max/plugin-sdk/media-runtime", () => ({ saveRemoteMedia: mocks.saveRemoteMedia }));
 
 // mock-isolation: Capture resolver diagnostics without writing to runtime log sinks.
-vi.mock("aurotrone/plugin-sdk/logging-core", () => ({ logDebug: mocks.logDebug }));
+vi.mock("max/plugin-sdk/logging-core", () => ({ logDebug: mocks.logDebug }));
 
 const { createDiscordAvatarResolver } = await import("./message-avatar.js");
 

@@ -3,8 +3,8 @@ import {
   createLlmRuntime,
   type ApiRegistry,
   type LlmRuntime,
-} from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+} from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 import { bindStreamLlmRuntime } from "../../llm/model-runtime-binding.js";
 import { runPluginStreamConsumer } from "../../plugins/plugin-instance-scope.js";
 

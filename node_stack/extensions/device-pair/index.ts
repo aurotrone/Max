@@ -2,16 +2,16 @@ import { rm } from "node:fs/promises";
 import { isIP } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   definePluginEntry,
-  type AurotronePluginApi,
+  type MaxPluginApi,
   type PluginCommandContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const loadDevicePairApiModule = createLazyRuntimeModule(() => import("./api.js"));
 
@@ -180,7 +180,7 @@ function isFullAccessMobilePairingUrl(url: string): boolean {
   );
 }
 
-async function resolveMobilePairingGatewayUrl(api: AurotronePluginApi) {
+async function resolveMobilePairingGatewayUrl(api: MaxPluginApi) {
   const { resolvePairingGatewayUrl, runPluginCommandWithTimeout } = await loadDevicePairApiModule();
   const pluginCfg = (api.pluginConfig ?? {}) as DevicePairPluginConfig;
   const result = await resolvePairingGatewayUrl(api.config, {
@@ -208,7 +208,7 @@ function encodeSetupCode(payload: SetupPayload): string {
 
 function buildPairingFlowLines(stepTwo: string): string[] {
   return [
-    "1) In the Aurotrone iOS app, open Settings → Gateway and tap Add Gateway or Upgrade access. If the QR scanner is already open, tap Paste setup code instead.",
+    "1) In the Max iOS app, open Settings → Gateway and tap Add Gateway or Upgrade access. If the QR scanner is already open, tap Paste setup code instead.",
     `2) ${stepTwo}`,
     "3) Back here, run /pair approve",
   ];
@@ -367,8 +367,8 @@ async function issueSetupPayload(params: {
 export default definePluginEntry({
   id: "device-pair",
   name: "Device Pair",
-  description: "QR/bootstrap pairing helpers for Aurotrone devices",
-  register(api: AurotronePluginApi) {
+  description: "QR/bootstrap pairing helpers for Max devices",
+  register(api: MaxPluginApi) {
     api.registerService({
       id: "device-pair-notifier",
       apiVersion: 2,
@@ -525,11 +525,11 @@ export default definePluginEntry({
           if (target && QR_SUPPORTED_CHANNELS.has(channel)) {
             let qrFilePath: string | undefined;
             try {
-              const { resolvePreferredAurotroneTmpDir, writeQrPngTempFile } =
+              const { resolvePreferredMaxTmpDir, writeQrPngTempFile } =
                 await loadDevicePairApiModule();
               qrFilePath = (
                 await writeQrPngTempFile(setupCode, {
-                  tmpRoot: resolvePreferredAurotroneTmpDir(),
+                  tmpRoot: resolvePreferredMaxTmpDir(),
                   dirPrefix: "device-pair-qr-",
                   fileName: "pair-qr.png",
                 })
@@ -542,7 +542,7 @@ export default definePluginEntry({
                 await send({
                   cfg: api.config,
                   to: target,
-                  text: ["Scan this QR code with the Aurotrone iOS app:", "", ...infoLines].join(
+                  text: ["Scan this QR code with the Max iOS app:", "", ...infoLines].join(
                     "\n",
                   ),
                   ...(ctx.channel === "whatsapp" ? { verbose: false } : {}),
@@ -587,7 +587,7 @@ export default definePluginEntry({
           if (channel === "webchat") {
             return {
               text: [
-                "Scan this QR code with the Aurotrone iOS app:",
+                "Scan this QR code with the Max iOS app:",
                 "",
                 buildQrInfoLines({
                   payload,
@@ -597,7 +597,7 @@ export default definePluginEntry({
                 }).join("\n"),
               ].join("\n"),
               channelData: {
-                aurotronePairingQr: { setupCode, expiresAtMs: payload.expiresAtMs },
+                maxPairingQr: { setupCode, expiresAtMs: payload.expiresAtMs },
               },
               sensitiveMedia: true,
             };

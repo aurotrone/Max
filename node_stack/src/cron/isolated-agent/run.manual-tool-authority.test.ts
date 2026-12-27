@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyEmbeddedToolGrant } from "../../agents/embedded-agent-runner/run/attempt-tool-grant.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
@@ -90,7 +90,7 @@ it.each(["allowed", "senderless", "read-only", "disable", "remove"] as const)(
           return { payloads: [{ text: "Listed automations" }], meta: { agentMeta: {} } };
         },
         {
-          includeAurotroneTools: true,
+          includeMaxTools: true,
           abortSignal: params.abortSignal,
           ...(senderIsOwner === false
             ? { senderIsOwner, trigger: params.trigger, jobId: params.jobId }

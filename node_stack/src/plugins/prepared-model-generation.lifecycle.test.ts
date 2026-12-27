@@ -5,8 +5,8 @@ import { expect, it } from "vitest";
 import { createContextEngineLogicalTurnLease } from "../agents/harness/context-engine-logical-turn.js";
 import { acquireAgentRunPreparedModelRuntime } from "../agents/prepared-model-runtime.js";
 import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.lifecycle.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withPluginMetadataSnapshotScope } from "./current-plugin-metadata-snapshot.js";
 import { loadAndActivateRootPluginRegistry } from "./loader.js";
 import { resetPluginCache, waitForPluginCacheRetirement } from "./plugin-cache.js";
@@ -21,7 +21,7 @@ import { withPluginRuntimeRegistryScope } from "./runtime/gateway-request-scope.
 it.each(["standalone reset", "shared runtime projection"] as const)(
   "keeps admitted model callbacks and lazy setup facts through %s",
   async (retirement) => {
-    await withAurotroneTestState({ label: "prepared-plugin-lifetime" }, async (state) => {
+    await withMaxTestState({ label: "prepared-plugin-lifetime" }, async (state) => {
       await closePreparedModelRuntimeSnapshots();
       resetPluginCache();
       await waitForPluginCacheRetirement();
@@ -37,9 +37,9 @@ it.each(["standalone reset", "shared runtime projection"] as const)(
         name: id,
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.ts"] },
+        max: { extensions: ["./index.ts"] },
       });
-      writeJson("aurotrone.plugin.json", {
+      writeJson("max.plugin.json", {
         id,
         configSchema: { type: "object", properties: {} },
       });
@@ -69,7 +69,7 @@ it.each(["standalone reset", "shared runtime projection"] as const)(
       );
       const setupEntry = path.join(root, "setup.ts");
       fs.writeFileSync(setupEntry, 'export const read = () => "captured setup";');
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { defaults: { workspace: state.workspaceDir, model: "fixture/local" } },
         models: generationModels("fixture"),
         plugins: {
@@ -97,7 +97,7 @@ it.each(["standalone reset", "shared runtime projection"] as const)(
       }
       const before = process.listenerCount(event);
       let service:
-        | Parameters<import("./types.js").AurotronePluginApi["registerService"]>[0]
+        | Parameters<import("./types.js").MaxPluginApi["registerService"]>[0]
         | undefined;
       try {
         await using lease = await acquire();

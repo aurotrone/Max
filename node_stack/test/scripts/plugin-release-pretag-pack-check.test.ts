@@ -27,8 +27,8 @@ afterEach(() => {
 
 let repoDir: string;
 beforeEach(() => {
-  repoDir = makeTempRepoRoot(tempDirs, "aurotrone-plugin-pretag-pack-");
-  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
+  repoDir = makeTempRepoRoot(tempDirs, "max-plugin-pretag-pack-");
+  writeJsonFile(join(repoDir, "package.json"), { name: "max-test-root", type: "module" });
   writePublishablePluginFixture(repoDir, {
     version: "2026.4.10",
     publishTo: "both",
@@ -40,7 +40,7 @@ it("preserves timeout failure semantics without child details", async () => {
   await expect(checkPack(repoDir)).rejects.toMatchObject({
     code: "ETIMEDOUT",
     message:
-      "npm pack for @aurotrone/demo-plugin timed out after 600000ms: bash scripts/plugin-npm-publish.sh --pack-dry-run extensions/demo-plugin",
+      "npm pack for @max/demo-plugin timed out after 600000ms: bash scripts/plugin-npm-publish.sh --pack-dry-run extensions/demo-plugin",
   });
 });
 

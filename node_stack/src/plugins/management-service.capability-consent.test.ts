@@ -138,9 +138,9 @@ function discoverMetadata(
 
 const discoveryEnv = (rootDir: string) => ({
   HOME: rootDir,
-  AUROTRONE_STATE_DIR: path.join(rootDir, "state"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-  AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+  MAX_STATE_DIR: path.join(rootDir, "state"),
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
 });
 
 function createConsentArtifact(pluginId = "community-plugin", providers: string[] = []): string {
@@ -215,7 +215,7 @@ describe("managed plugin capability consent", () => {
     mocks.replaceConfig.mockImplementation(async (params: ConfigReplaceInput) => {
       const config = params.sourceConfig ?? params.nextConfig;
       return {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         nextConfig: config,
         persistedHash: "committed",
         persistedSourceConfig: config,
@@ -293,7 +293,7 @@ describe("managed plugin capability consent", () => {
     createColdPluginFixture({
       rootDir,
       pluginId: "diffs",
-      packageName: "@aurotrone/diffs",
+      packageName: "@max/diffs",
       manifest: { providers: [], channels: [], channelConfigs: {}, providerAuthChoices: [] },
     });
     return rootDir;
@@ -301,9 +301,9 @@ describe("managed plugin capability consent", () => {
 
   const officialRecord: PluginInstallRecord = {
     source: "npm",
-    spec: "@aurotrone/diffs@1.0.0",
-    resolvedName: "@aurotrone/diffs",
-    resolvedSpec: "@aurotrone/diffs@1.0.0",
+    spec: "@max/diffs@1.0.0",
+    resolvedName: "@max/diffs",
+    resolvedSpec: "@max/diffs@1.0.0",
     integrity: "sha512-official-artifact",
   };
 
@@ -372,7 +372,7 @@ describe("managed plugin capability consent", () => {
         reviewToken: artifactReviewToken(record),
       },
       message: expect.stringContaining(
-        "Rerun the aurotrone plugins install, enable, update, or reload command with --accept-capabilities after reviewing the plugin.",
+        "Rerun the max plugins install, enable, update, or reload command with --accept-capabilities after reviewing the plugin.",
       ),
     });
     expect(mocks.replaceConfig).not.toHaveBeenCalled();
@@ -424,7 +424,7 @@ describe("managed plugin capability consent", () => {
       path.join(rootDir, "package.json"),
       JSON.stringify({
         name: "community-plugin",
-        aurotrone: { extensions: ["./a/first.cjs", "./b/second.cjs"] },
+        max: { extensions: ["./a/first.cjs", "./b/second.cjs"] },
       }),
     );
     const config = {

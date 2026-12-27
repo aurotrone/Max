@@ -1,7 +1,7 @@
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import zlib from "node:zlib";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -21,11 +21,11 @@ import {
   isSilentAssistantTranscriptMessage,
   readTerminalSourceReplyDeliveryMirror,
 } from "../../shared/chat-message-content.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import {
   hashSessionArchiveBytes,
   MAX_MATERIALIZED_ARCHIVE_BATCH_BYTES,
@@ -51,7 +51,7 @@ import { readSessionTranscriptHeaderStartedAt } from "./transcript-header.js";
 type ArchiveDatabase = Pick<DB, "session_transcript_archives">;
 
 function hasTranscriptArchiveInDatabase(
-  database: Pick<AurotroneAgentDatabase, "db" | "agentId">,
+  database: Pick<MaxAgentDatabase, "db" | "agentId">,
   target: Pick<TranscriptArchiveReadPlan, "logicalAgentId" | "sessionId" | "sessionKey">,
 ): boolean {
   return listTranscriptArchivesFromDatabase(
@@ -69,11 +69,11 @@ function hasTranscriptArchiveInDatabase(
 export async function readTranscriptArchivePresenceInWorker(
   request: TranscriptArchivePresenceRead,
 ): Promise<boolean> {
-  const { withAurotroneAgentDatabaseReadOnly } =
-    await import("../../state/aurotrone-agent-db-readonly.js");
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const { withMaxAgentDatabaseReadOnly } =
+    await import("../../state/max-agent-db-readonly.js");
+  const result = withMaxAgentDatabaseReadOnly(
     (database) => {
-      const actual = readAurotroneAgentDatabaseIdentity(database);
+      const actual = readMaxAgentDatabaseIdentity(database);
       if (
         typeof actual.identity !== "string" ||
         `file:${actual.identity}` !== request.expectedIdentity.key ||
@@ -92,7 +92,7 @@ export async function readTranscriptArchiveFinalInWorker(
   plan: TranscriptArchiveReadPlan,
   env: NodeJS.ProcessEnv,
 ): Promise<TranscriptArchiveReadResult> {
-  const opened = openAurotroneAgentDatabaseReadOnly({
+  const opened = openMaxAgentDatabaseReadOnly({
     agentId: plan.agentId,
     path: plan.databasePath,
     env,
@@ -104,7 +104,7 @@ export async function readTranscriptArchiveFinalInWorker(
   let transactionOpen = false;
   try {
     if (plan.expectedIdentity) {
-      const actual = readAurotroneAgentDatabaseIdentity(database);
+      const actual = readMaxAgentDatabaseIdentity(database);
       if (
         typeof actual.identity !== "string" ||
         `file:${actual.identity}` !== plan.expectedIdentity.key ||
@@ -311,7 +311,7 @@ export async function readTranscriptArchivePageInWorker(
   ]);
   const cursor = readArchivePageCursor(plan);
   const expectedBinding = plan.verifyBinding ?? cursor;
-  const opened = openAurotroneAgentDatabaseReadOnly({
+  const opened = openMaxAgentDatabaseReadOnly({
     agentId: plan.agentId,
     path: plan.databasePath,
     env,

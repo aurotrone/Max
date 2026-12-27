@@ -78,7 +78,7 @@ export function createUnresolvedOAuthCredential(provider = "openai"): OAuthCrede
     refresh: "",
     expires: 0,
     oauthRef: {
-      source: "aurotrone-credentials",
+      source: "max-credentials",
       provider: "openai-codex",
       id: "00000000000000000000000000000000",
     },

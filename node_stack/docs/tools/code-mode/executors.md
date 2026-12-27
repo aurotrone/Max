@@ -15,11 +15,11 @@ executor in Labs keeps the activation setting. When writing an object in config,
 include `enabled: "auto"` to keep automatic activation.
 
 An AOT standalone build uses the `embedded-aot`
-[runtime execution profile](https://github.com/aurotrone/aurotrone/blob/main/contributing/concepts/runtime-profiles.md). Its Node executor runs
+[runtime execution profile](https://github.com/max/Max/blob/main/contributing/concepts/runtime-profiles.md). Its Node executor runs
 VM code interpreted and shows a one-time notice recommending a JIT build for
 full speed. Builds that disable runtime code generation, including
 `--disallow-code-generation-from-strings=strict`, report that restriction with
-guidance. Aurotrone does not select QuickJS automatically.
+guidance. Max does not select QuickJS automatically.
 
 ## Choose an executor
 
@@ -42,7 +42,7 @@ stronger host boundary.
 
 QuickJS is a separate WASM guest with no ambient host access. It can still call
 powerful tools if your tool policy grants them. Under either executor, tool
-calls keep Aurotrone's normal policy, approvals, hooks, and session ownership.
+calls keep Max's normal policy, approvals, hooks, and session ownership.
 These checks mediate tool calls; they cannot contain code that escapes a Node
 VM context.
 
@@ -97,7 +97,7 @@ policy; enable exactly one owner for it. The selectable IDs are `node` (core)
 and `quickjs`.
 
 If the selected executor is missing, disabled, denied, or cannot load, the run
-fails with `runtime_unavailable`. Aurotrone never switches to Node or to direct
+fails with `runtime_unavailable`. Max never switches to Node or to direct
 tool exposure. Check plugin policy when QuickJS is unavailable.
 
 Set `agents.entries.<agent>.tools.codeMode.executor` to override the executor
@@ -143,8 +143,8 @@ collections per minute across two consecutive windows of at least 10 seconds
 also retire warm workers, at most once per minute.
 
 Prometheus exports
-`aurotrone_worker_started_total{script="code-mode-node.worker.js"}` and
-`aurotrone_worker_retired_total`. Diagnostic memory samples and stability logs
+`max_worker_started_total{script="code-mode-node.worker.js"}` and
+`max_worker_retired_total`. Diagnostic memory samples and stability logs
 expose the cumulative `workerLifecycle` counters. Retirement reasons:
 
 | Reason            | Meaning                                        |
@@ -175,7 +175,7 @@ explicit denial of `code-mode-quickjs` still prevents execution.
 
 Configs that did not select a runtime use Node. Set `executor: "quickjs"` to
 keep hardened isolation. The retired `runtime` field is not an alias; run
-`aurotrone doctor --fix` for an older configuration.
+`max doctor --fix` for an older configuration.
 
 ## Related
 

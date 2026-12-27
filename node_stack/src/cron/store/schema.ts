@@ -1,11 +1,11 @@
 import type { Insertable, Selectable } from "kysely";
 import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 
-type CronJobsTable = AurotroneStateKyselyDatabase["cron_jobs"];
+type CronJobsTable = MaxStateKyselyDatabase["cron_jobs"];
 type CronStoreDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   | "cron_job_scratch"
   | "cron_jobs"
   | "cron_run_receipts"

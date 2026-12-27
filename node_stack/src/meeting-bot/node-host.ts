@@ -1,8 +1,8 @@
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { copyOwnedBuffer } from "../shared/owned-buffer.js";
 import type { MeetingAudioRuntime } from "./audio-backend.js";
@@ -416,7 +416,7 @@ export function createMeetingNodeHost(options: MeetingNodeHostOptions): {
       if (bridgeCommand) {
         if (mode === options.agentMode) {
           throw new Error(
-            "Chrome agent mode requires audioInputCommand and audioOutputCommand so Aurotrone can run STT and regular TTS directly.",
+            "Chrome agent mode requires audioInputCommand and audioOutputCommand so Max can run STT and regular TTS directly.",
           );
         }
         runCommandWithTimeout(bridgeCommand, timeoutMs, "failed to start Chrome audio bridge");

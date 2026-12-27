@@ -22,7 +22,7 @@ export function prepareMarkdownMedia(
 
 export function prepareMarkdownMediaSource(content: readonly ProjectedMessageContent[]) {
   const text = content.flatMap((item) => (item.type === "text" ? [item.text] : [])).join("\n");
-  let prefix = "AUROTRONEMEDIASLOT";
+  let prefix = "MAXMEDIASLOT";
   while (text.includes(prefix)) {
     prefix += "X";
   }

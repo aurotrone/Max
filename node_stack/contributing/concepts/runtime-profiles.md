@@ -7,7 +7,7 @@ read_when:
   - You are writing a plugin that executes generated code
 ---
 
-Aurotrone distinguishes the code compiled into a host from code supplied after
+Max distinguishes the code compiled into a host from code supplied after
 that host was built. The runtime profile owns that distinction. It is selected
 from the standalone artifact's immutable bootstrap facts, with a manifest
 fallback for hosts without those facts. A user setting, filename suffix,
@@ -33,11 +33,11 @@ and lifecycle ownership still apply in both profiles.
 
 The default Node Code Mode executor runs JavaScript in `node:vm` in a worker
 thread. In an AOT host the VM code runs interpreted and returns its normal
-results, including retained continuations. Aurotrone emits one performance notice
+results, including retained continuations. Max emits one performance notice
 for Node Code Mode per process, rather than warning for every cell. Use a JIT
 build for full speed. The QuickJS executor remains a separate guest runtime;
-Aurotrone does not silently select it instead. See
-[Code Mode executors](https://docs.aurotrone.ai/tools/code-mode/executors).
+Max does not silently select it instead. See
+[Code Mode executors](https://docs.max.ai/tools/code-mode/executors).
 
 QA scenario expressions and lambdas also run interpreted in AOT hosts, with one
 performance notice for the feature. Declarative values and actions keep their
@@ -66,16 +66,16 @@ contract. Successful CJS/TS loading does not qualify arbitrary native ESM,
 workers, child programs, or transitive dependencies.
 
 Plugin authors can call `noteRuntimeDynamicExecution` and
-`annotateRuntimeExecutionError` from `aurotrone/plugin-sdk/runtime-env` for the
+`annotateRuntimeExecutionError` from `max/plugin-sdk/runtime-env` for the
 same diagnostics. Keep fixed programs as normal source functions or build-time
 generated modules. Runtime schemas should use codegen-free validators and
 syntax checks should use parsers. See
-[Plugin runtime utilities](https://docs.aurotrone.ai/plugins/sdk-runtime/config-and-utilities#runtime-execution-profile).
+[Plugin runtime utilities](https://docs.max.ai/plugins/sdk-runtime/config-and-utilities#runtime-execution-profile).
 
 ## String-codegen hardening
 
 AOT compilation alone does not forbid `eval`, `Function`, or VM source. These
-paths use Bun's interpreter. Aurotrone allows them and adds actionable guidance
+paths use Bun's interpreter. Max allows them and adds actionable guidance
 after a real runtime rejection; it does not monkey-patch JavaScript globals or
 reject code merely because the host is AOT.
 
@@ -84,7 +84,7 @@ The experimental compiler's ordinary
 constructors but still permits `node:vm`. Its `=strict` variant also rejects VM
 and disk-loaded code. Those restricted builds cannot run all of these features;
 use a Node/Bun or JIT build without the disabling flag, or rebuild without it.
-Aurotrone does not enable this flag by default. A selected AOT profile is not an
+Max does not enable this flag by default. A selected AOT profile is not an
 interpreter-free claim.
 
 Qualification should compile small probes of the actual execution/loading

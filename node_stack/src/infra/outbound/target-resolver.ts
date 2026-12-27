@@ -1,11 +1,11 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type {
   ChannelDirectoryEntry,
   ChannelDirectoryEntryKind,
   ChannelId,
 } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { defaultRuntime, type RuntimeEnv } from "../../runtime.js";
 import { captureChannelReadAuthority } from "../../shared/channel-read-authority.js";
 import { buildDirectoryCacheKey, DirectoryCache } from "./directory-cache.js";
@@ -40,7 +40,7 @@ const directoryPluginIds = new WeakMap<ChannelPlugin, number>();
 let nextDirectoryPluginId = 1;
 
 export function resetDirectoryCache(params?: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId?: string | null;
 }) {
@@ -155,7 +155,7 @@ function normalizeDirectoryEntryId(
 }
 
 async function getDirectoryEntries(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   accountId?: string | null;
   kind: ChannelDirectoryEntryKind;
@@ -211,7 +211,7 @@ async function getDirectoryEntries(params: {
 }
 
 export async function resolveChannelTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   input: string;
   accountId?: string | null;
@@ -328,7 +328,7 @@ export async function resolveChannelTarget(params: {
 }
 
 export async function lookupDirectoryDisplay(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   targetId: string;
   accountId?: string | null;

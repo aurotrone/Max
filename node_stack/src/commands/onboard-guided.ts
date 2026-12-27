@@ -4,7 +4,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { isUnconfiguredConfigSource } from "../cli/fresh-install-config.js";
 import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-provenance.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatUserCliCommand } from "../daemon/durable-service-entrypoint.js";
 import { withConsoleSubsystemsSuppressed } from "../logging/console.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -36,7 +36,7 @@ import type { OnboardOptions } from "./onboard-types.js";
 export type GuidedOnboardingDeps = GuidedOnboardingHandoffDeps & {
   detect?: typeof import("../system-agent/setup-inference.js").detectSetupInference;
   activate?: typeof import("../system-agent/setup-inference.js").activateSetupInference;
-  persistRiskAcknowledgement?: (config: AurotroneConfig) => Promise<string | void>;
+  persistRiskAcknowledgement?: (config: MaxConfig) => Promise<string | void>;
   persistAccessMode?: (mode: GuidedAccessMode) => Promise<void>;
   handoffMode?: "hatch" | "chat";
   runSetupMemoryImportStep?: typeof import("../wizard/setup.memory-import.js").runSetupMemoryImportStep;
@@ -70,8 +70,8 @@ async function runGuidedOnboardingFlow(
     );
     await prompter.outro(
       t("wizard.guided.invalidConfigRepair", {
-        fixCommand: formatCliCommand("aurotrone doctor --fix"),
-        inspectCommand: formatCliCommand("aurotrone config validate"),
+        fixCommand: formatCliCommand("max doctor --fix"),
+        inspectCommand: formatCliCommand("max config validate"),
       }),
     );
     runtime.exit(1);
@@ -111,7 +111,7 @@ async function runGuidedOnboardingFlow(
   const hasAuthoredRoster = hasResolvedRosterBeforeMigrations(snapshot);
   if (opts.team && hasAuthoredRoster) {
     throw new Error(
-      "An agent roster already exists. Use `aurotrone agents team create` to add a team.",
+      "An agent roster already exists. Use `max agents team create` to add a team.",
     );
   }
   const firstAgent =
@@ -154,7 +154,7 @@ async function runGuidedOnboardingFlow(
       "Another onboarding run owns a different workspace. Retry onboarding with its approved workspace.",
     );
   }
-  const assertLocalSetupOwner = (config: AurotroneConfig) => {
+  const assertLocalSetupOwner = (config: MaxConfig) => {
     if (
       localSetup?.status === "pending" &&
       localOnboarding?.readLocalOnboardingStateForConfig(snapshot.path, config)?.runId !==
@@ -211,7 +211,7 @@ async function runGuidedOnboardingFlow(
       !(await matchesLocalSetupWorkspace(existingConfig, workspace, localSetup.teamCoordinatorId))
     ) {
       throw new Error(
-        "The pending team no longer matches its approved roster and workspace. Inspect `aurotrone agents list` and repair the team before retrying setup.",
+        "The pending team no longer matches its approved roster and workspace. Inspect `max agents list` and repair the team before retrying setup.",
       );
     }
     if (
@@ -228,7 +228,7 @@ async function runGuidedOnboardingFlow(
   const detect =
     deps.detect ?? (await import("../system-agent/setup-inference.js")).detectSetupInference;
   let detection: SetupInferenceDetection | undefined;
-  const claimLocalSetup = (sourceConfig: AurotroneConfig) => {
+  const claimLocalSetup = (sourceConfig: MaxConfig) => {
     if (!localOnboarding) {
       return;
     }
@@ -457,7 +457,7 @@ async function runGuidedOnboardingFlow(
     if (workspaceConflict) {
       await prompter.note(
         t("wizard.guided.workspaceConflictClassic", {
-          command: formatCliCommand("aurotrone onboard --classic"),
+          command: formatCliCommand("max onboard --classic"),
         }),
         t("wizard.setup.workspaceConflictTitle"),
       );
@@ -553,14 +553,14 @@ async function runGuidedOnboardingFlow(
             })
           : await readConfigFileSnapshot();
       if (!appliedSnapshot.valid) {
-        throw new Error("Setup wrote an invalid Aurotrone config.");
+        throw new Error("Setup wrote an invalid Max config.");
       }
       persistedConfig = appliedSnapshot.sourceConfig ?? appliedSnapshot.config;
     } catch (error) {
       applyProgress.stop(failureTitle);
       if (teamCoordinatorId) {
         throw new Error(
-          `Onboarding did not complete: ${error instanceof Error ? error.message : String(error)} Run \`aurotrone agents list\` to inspect the roster, then retry with the same --workspace after resolving the error.`,
+          `Onboarding did not complete: ${error instanceof Error ? error.message : String(error)} Run \`max agents list\` to inspect the roster, then retry with the same --workspace after resolving the error.`,
           { cause: error },
         );
       }
@@ -686,7 +686,7 @@ async function runGuidedOnboardingFlow(
     }
   }
   if (setupOnly) {
-    await prompter.outro("Continuing with the Aurotrone setup assistant.");
+    await prompter.outro("Continuing with the Max setup assistant.");
     return { workspace: hatchWorkspace, next: "chat" };
   }
   await prompter.note(t("wizard.guided.findMeLater"), t("wizard.guided.welcomeTitle"));

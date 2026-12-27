@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
 import type { BackupEngine } from "../infra/database-engine/physical-store.js";
 import type { DatabaseEngineFamily, DatabaseEngineId } from "../infra/database-engine/types.js";
 
 export type DoctorDatabaseEngineInspectionInput = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 };

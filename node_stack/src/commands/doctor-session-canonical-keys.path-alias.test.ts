@@ -7,9 +7,9 @@ import {
   loadExactSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   insertLegacySession,
   repairCanonicalSessionKeys,
@@ -22,8 +22,8 @@ const history = (id: string, content: string) => [
 it.each([false, true])(
   "preserves history through case-variant agent paths (foreign winner: %s)",
   async (foreignWinner) => {
-    await withAurotroneTestState({ prefix: "doctor-agent-path-alias-" }, async (state) => {
-      openAurotroneStateDatabase({ env: state.env });
+    await withMaxTestState({ prefix: "doctor-agent-path-alias-" }, async (state) => {
+      openMaxStateDatabase({ env: state.env });
       const agentPath = (id: string, ...parts: string[]) => state.statePath("agents", id, ...parts);
       const upperDirectory = agentPath("BA-EA");
       const lowerDirectory = agentPath("ba-ea");
@@ -38,7 +38,7 @@ it.each([false, true])(
       });
       const scope = scopeFor("BA-EA");
       const canonicalScope = scopeFor("ba-ea");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { "ba-ea": {}, ...(foreignWinner ? { main: {} } : {}) } },
       };
       setRuntimeConfigSnapshot(cfg);

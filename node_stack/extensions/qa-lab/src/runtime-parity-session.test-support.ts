@@ -1,12 +1,12 @@
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
-import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeQaRuntimeStores } from "max/plugin-sdk/qa-runtime";
+import { resolveStorePath, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import {
   appendSqliteTrajectoryRuntimeEvents,
   formatSqliteSessionFileMarker,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach } from "vitest";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
@@ -27,7 +27,7 @@ export function createParitySessionFixture() {
   }) {
     const { sessionId, sessionKey } = params;
     const tempRoot = params.tempRoot ?? (await tempDirs.makeTempDir("qa-runtime-parity-"));
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(tempRoot, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(tempRoot, "state") };
     const storePath = resolveStorePath(undefined, { agentId: "qa", env });
     const identity = { agentId: "qa", env, storePath, sessionId, sessionKey };
     await upsertSessionEntry({
@@ -50,7 +50,7 @@ export function createParitySessionFixture() {
       appendSqliteTrajectoryRuntimeEvents(
         identity,
         params.trajectoryEvents.map((event, index) => ({
-          traceSchema: "aurotrone-trajectory",
+          traceSchema: "max-trajectory",
           schemaVersion: 1,
           traceId: sessionId,
           source: "runtime",

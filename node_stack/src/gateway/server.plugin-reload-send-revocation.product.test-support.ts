@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID, X509Certificate } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import {
@@ -23,7 +23,7 @@ import {
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolvePluginArtifactDeclaredSurface } from "../plugins/capability-artifact.js";
@@ -37,7 +37,7 @@ import * as steering from "../sessions/session-controller.steer.js";
 import { onSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
@@ -65,7 +65,7 @@ const WAKE =
   "Continue the original task in this conversation. Do not repeat a completed operation.";
 const UNDELIVERED = "could not continue this conversation automatically";
 const CONTINUATION_REVOKED =
-  "Aurotrone did not start this request. The sign-in it was started with is no longer valid. Reconnect to the Gateway, then send your message again.";
+  "Max did not start this request. The sign-in it was started with is no longer valid. Reconnect to the Gateway, then send your message again.";
 const ORIGIN = "https://control.revocation.example.test";
 const ADMIN = "admin@revocation.example.test";
 const ALICE = "alice@revocation.example.test";
@@ -99,14 +99,14 @@ it.for(["allowed", "revoked"] as const)(
   "settles Bob's selected retained send when Bob is %s before replay admission",
   async (scenario, { onTestFinished, signal }) => {
     const revoked = scenario === "revoked";
-    const state = await createAurotroneTestState(
+    const state = await createMaxTestState(
       kernelGatewayTestStateOptions("plugin-reload-send-revocation"),
     );
     onTestFinished(() => state.cleanup());
     onTestFinished(() => {
       vi.restoreAllMocks();
     });
-    const inheritedHandoff = process.env.AUROTRONE_TEST_PRIVATE_HANDOFF_PATH;
+    const inheritedHandoff = process.env.MAX_TEST_PRIVATE_HANDOFF_PATH;
     assert(inheritedHandoff, "Product entry must bind the handoff store before imports");
     const handoffBinding = createManagedHandoffTestBinding(path.dirname(inheritedHandoff));
     const pluginRoot = state.path("external-plugin");
@@ -406,7 +406,7 @@ it.for(["allowed", "revoked"] as const)(
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await state.writeConfig(cfg);
     setUserProfileRole(ensureProfileForEmail(ADMIN).id, "administrator");
     await seedInstalledPluginIndex(

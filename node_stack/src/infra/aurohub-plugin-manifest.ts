@@ -1,6 +1,6 @@
-import { redactSensitiveUrl } from "@aurotrone/net-policy/redact-sensitive-url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { redactSensitiveUrl } from "@max/net-policy/redact-sensitive-url";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   validatePluginUiCapabilities,
   type PluginUiCapability,
@@ -74,7 +74,7 @@ export function parseAuroHubPluginCompatibility(
   }
   const compatibility = readAuroHubNonEmptyStringFields(
     value,
-    ["pluginApiRange", "builtWithAurotroneVersion", "pluginSdkVersion", "minGatewayVersion"],
+    ["pluginApiRange", "builtWithMaxVersion", "pluginSdkVersion", "minGatewayVersion"],
     context,
   );
   return Object.keys(compatibility).length > 0 ? compatibility : undefined;

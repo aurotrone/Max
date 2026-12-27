@@ -1,5 +1,5 @@
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { AUTH_STORE_VERSION, authProfilesLog } from "./constants.js";
 import { observeCanonicalAuthProfileCredentials } from "./credential-observation.js";
@@ -91,7 +91,7 @@ export function createAuthProfileStoreUpdater(
         env: params.stateDir ? undefined : (getScopedAuthProfileEnv() ?? workerWrites?.env),
         assertEnvironment: workerWrites?.assertOwner,
       };
-      if (workerWrites || getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+      if (workerWrites || getMaxDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
         const updateNative = () =>
           runAuthProfileWriteTransaction(
             agentDir,

@@ -42,8 +42,8 @@ import {
 } from "./official-external-install-records.js";
 import { withPluginLifecycleLeaseAsync } from "./plugin-lifecycle-lease.js";
 import {
-  auditDeclaredAurotroneHostDependency,
-  repairInstalledAurotroneHostLinks,
+  auditDeclaredMaxHostDependency,
+  repairInstalledMaxHostLinks,
 } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
@@ -364,7 +364,7 @@ async function runInstalledPluginUpdate(
       continue;
     }
     if (!params.dryRun && record.source === "npm" && currentVersion) {
-      const repaired = await repairInstalledAurotroneHostLinks({
+      const repaired = await repairInstalledMaxHostLinks({
         managedNpmRoots: [],
         installRecords: { [pluginId]: record },
         extensionsDir: resolveDefaultPluginExtensionsDir(),
@@ -402,8 +402,8 @@ async function runInstalledPluginUpdate(
       if (retainOnUnavailable && installedPayloadRunnable) {
         const retainedMessage =
           `Retained "${pluginId}" at ${currentVersion}: target ${effectiveSpec}` +
-          `${params.coreVersion ? ` for Aurotrone ${params.coreVersion}` : ""} is unavailable. ${message} ` +
-          `Retry "${formatCliCommand(`aurotrone plugins update ${pluginId}`)}" after the target is published or registry access recovers.`;
+          `${params.coreVersion ? ` for Max ${params.coreVersion}` : ""} is unavailable. ${message} ` +
+          `Retry "${formatCliCommand(`max plugins update ${pluginId}`)}" after the target is published or registry access recovers.`;
         logger.warn?.(retainedMessage);
         outcomes.push({
           pluginId,
@@ -457,7 +457,7 @@ async function runInstalledPluginUpdate(
           currentVersion &&
           prepared.unchangedEligible &&
           !stableVersion.error(metadataResult.metadata.version) &&
-          !(await auditDeclaredAurotroneHostDependency({
+          !(await auditDeclaredMaxHostDependency({
             packageDir: installPath,
             packageName: pluginId,
           })) &&

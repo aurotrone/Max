@@ -11,7 +11,7 @@ it("advertises pending native commands even when the application modules have no
       page.window.addEventListener("load", () => resolve(), { once: true });
     });
     expect(page.window.document.readyState).toBe("complete");
-    expect(Reflect.get(page.window, "__AUROTRONE_NATIVE_COMMANDS_READY__")).toBe(false);
+    expect(Reflect.get(page.window, "__MAX_NATIVE_COMMANDS_READY__")).toBe(false);
   } finally {
     page.window.close();
   }

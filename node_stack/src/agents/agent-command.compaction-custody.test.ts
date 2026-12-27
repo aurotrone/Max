@@ -63,7 +63,7 @@ it.each([
     const target = { agentId: "main", sessionKey, storePath };
     const context = { channel: "discord", to: "discord:dm:123" };
     const stateDir = path.dirname(storePath);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     await replaceSessionEntry(target, {
       sessionId,
       updatedAt: 1,

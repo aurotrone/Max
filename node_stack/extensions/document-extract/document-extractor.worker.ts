@@ -1,9 +1,9 @@
 import type {
   DocumentExtractionRequest,
   DocumentExtractionResult,
-} from "aurotrone/plugin-sdk/document-extractor";
-import { toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
-import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
+} from "max/plugin-sdk/document-extractor";
+import { toStringifiedError } from "max/plugin-sdk/error-runtime";
+import { serveWorkerTasks } from "max/plugin-sdk/worker-task-server";
 import { extractPdfContent } from "./document-extractor.runtime.js";
 
 export type DocumentExtractorWorkerRequest = Omit<

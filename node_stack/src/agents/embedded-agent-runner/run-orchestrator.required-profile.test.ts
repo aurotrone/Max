@@ -1,18 +1,18 @@
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { installSessionPlacementAdmissionProvider } from "../session-placement-admission.js";
 import { runEmbeddedAgent } from "./run-orchestrator.js";
 
 it("resolves the admitted canonical agent before mandatory placement preparation", async () => {
-  const state = await createAurotroneTestState({ label: "required-worker-canonical-target" });
+  const state = await createMaxTestState({ label: "required-worker-canonical-target" });
   const agentId = "worker-agent";
   const sessionKey = "agent:worker-agent:direct:required";
   const sessionId = "canonical-required-session";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { [agentId]: { workspace: state.workspaceDir } } },
     cloudWorkers: { requiredProfile: "dedicated" },
   };

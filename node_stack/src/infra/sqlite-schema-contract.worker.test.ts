@@ -4,15 +4,15 @@ import { Worker } from "node:worker_threads";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/max-agent-db-schema-compatibility.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("uses fingerprints in a cold worker and loads diagnostics only after schema drift, without comparison DDL", async () => {
   const pathname = path.join(tempDirs.make("schema-contract-worker-"), "agent.sqlite");
   const database = new DatabaseSync(pathname);
-  database.exec(`PRAGMA journal_mode=WAL; ${AUROTRONE_AGENT_SCHEMA_SQL}`);
+  database.exec(`PRAGMA journal_mode=WAL; ${MAX_AGENT_SCHEMA_SQL}`);
   const worker = new Worker(
     `
     const { parentPort, workerData } = require("node:worker_threads");
@@ -55,7 +55,7 @@ it("uses fingerprints in a cold worker and loads diagnostics only after schema d
       execArgv: [],
       workerData: {
         pathname,
-        schemaSql: AUROTRONE_AGENT_SCHEMA_SQL,
+        schemaSql: MAX_AGENT_SCHEMA_SQL,
         compatibility: AGENT_SCHEMA_COMPATIBILITY,
         loader: import.meta.resolve("tsx/esm/api"),
         contracts: new URL("./sqlite-schema-contract.ts", import.meta.url).href,

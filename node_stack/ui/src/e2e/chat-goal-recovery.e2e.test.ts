@@ -66,7 +66,7 @@ suite.define(() => {
         surface: ReturnType<typeof page.locator>,
         content: ReturnType<typeof page.locator>[],
       ) => {
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await captureFrame(suite.artifactDir, name, surface, content);
         }
       };

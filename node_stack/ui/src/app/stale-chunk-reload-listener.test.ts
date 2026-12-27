@@ -30,7 +30,7 @@ describe("installStaleChunkReloadListener", () => {
       "fetch",
       async () =>
         new Response(
-          '<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO={"buildId":"updated"};</script>',
+          '<script>globalThis.MAX_CONTROL_UI_BUILD_INFO={"buildId":"updated"};</script>',
         ),
     );
     const uninstall = installStaleChunkReloadListener();
@@ -55,7 +55,7 @@ describe("installStaleChunkReloadListener", () => {
       vi.fn<typeof fetch>(
         async () =>
           new Response(
-            `<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
+            `<script>globalThis.MAX_CONTROL_UI_BUILD_INFO=${JSON.stringify(CONTROL_UI_BUILD_INFO)};</script>`,
           ),
       ),
     );
@@ -87,7 +87,7 @@ describe("installStaleChunkReloadListener", () => {
           action === "dismiss" ? cancelStaleChunkRecovery() : scheduleStaleChunkReload();
         document.resolve(
           new Response(
-            '<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO={"buildId":"new-build"};</script>',
+            '<script>globalThis.MAX_CONTROL_UI_BUILD_INFO={"buildId":"new-build"};</script>',
           ),
         );
         if (recovery) {
@@ -99,7 +99,7 @@ describe("installStaleChunkReloadListener", () => {
           fetchMock.mockImplementation(
             async () =>
               new Response(
-                '<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO={"buildId":"new-build"};</script>',
+                '<script>globalThis.MAX_CONTROL_UI_BUILD_INFO={"buildId":"new-build"};</script>',
               ),
           );
           dispatchPreloadError(new Error("Importing a module script failed."));
@@ -129,7 +129,7 @@ describe("installStaleChunkReloadListener", () => {
             new Response(
               init?.method === "HEAD"
                 ? null
-                : `<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO=${JSON.stringify({ buildId: changed ? "updated-build" : CONTROL_UI_BUILD_INFO.buildId })};</script>`,
+                : `<script>globalThis.MAX_CONTROL_UI_BUILD_INFO=${JSON.stringify({ buildId: changed ? "updated-build" : CONTROL_UI_BUILD_INFO.buildId })};</script>`,
             ),
         );
       vi.stubGlobal("fetch", fetchMock);

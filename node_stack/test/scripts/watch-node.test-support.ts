@@ -44,7 +44,7 @@ export async function runWatch(params: WatchFixture): Promise<WatchExit> {
   ready = admission.promise;
   try {
     vi.resetModules();
-    const cwd = params.cwd ?? createTempDir("aurotrone-watch-boundary-");
+    const cwd = params.cwd ?? createTempDir("max-watch-boundary-");
     const fakeProcess = Object.assign(params.process, {
       cwd: () => cwd,
       argv: [process.execPath, "watch-fixture", ...(params.args ?? [])],

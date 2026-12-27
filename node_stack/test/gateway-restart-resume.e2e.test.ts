@@ -6,7 +6,7 @@ import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { TRANSCRIPT_CONTINUATION_PROMPT } from "../src/agents/embedded-agent-runner/run/transcript-continuation-prompt.js";
 import { CHECKPOINT_INSTRUCTION_MARKER } from "../src/agents/sessions/compaction/checkpoint.js";
@@ -19,10 +19,10 @@ import { findSubagentSpawnReceipt } from "../src/gateway/server.subagent-stop-se
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { readActiveGatewayLockIdentity } from "../src/infra/gateway-lock.js";
 import { writeGatewayRestartIntentSync } from "../src/infra/restart-intent.js";
-import { closeAurotroneAgentDatabasesAsync } from "../src/state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../src/state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseAsync } from "../src/state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabasesAsync } from "../src/state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../src/state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../src/state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../src/state/max-state-db.paths.js";
 import { setUserProfileRole } from "../src/state/user-profile-writes.worker.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { restartResumeConfig } from "./gateway-restart-resume.test-support.js";
@@ -38,13 +38,13 @@ import {
   writeRestartToolCall,
 } from "./gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { awaitGateBeforeSettlement, createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const RESUME = "The Gateway restarted while you were working.";
 const MISSING_REQUESTER_NOTICE =
-  "Aurotrone did not resume this run after the Gateway restarted. " +
+  "Max did not resume this run after the Gateway restarted. " +
   "The original requester's sign-in was not saved, so its permissions cannot be checked. " +
   "Send a new message to start the task with your current permissions.";
 const SHELL_CHECKPOINT = "no saved terminal result";
@@ -61,7 +61,7 @@ const shellCases = [
 const shellEffectFile = (cycle: number) => `shell-effect-${cycle}.txt`;
 const UNKNOWN_SHELL = "Its effect is unknown. I paused this turn without retrying the command.";
 const RECONCILED_SHELL =
-  "Checked the process list. The command outcome is still unknown; Aurotrone did not retry it.";
+  "Checked the process list. The command outcome is still unknown; Max did not retry it.";
 const INDEPENDENT_FILE = "independent.txt";
 const INDEPENDENT_CONTENT = "INDEPENDENT_WORK_AVAILABLE";
 const CASES = ["stream", "tool", "parent", "background", "idle", "compact"] as const;
@@ -87,7 +87,7 @@ function expectCleanHistory(messages: unknown[]) {
   expect(
     messages
       .filter(isRecord)
-      .some((message) => message.stopReason === "error" || message.aurotroneRunError !== undefined),
+      .some((message) => message.stopReason === "error" || message.maxRunError !== undefined),
   ).toBe(false);
   expect(JSON.stringify(messages)).not.toMatch(
     /interrupted before the agent started|subagent failed|restart recovery blocked|use \/new or \/reset/i,
@@ -573,14 +573,14 @@ it
     const base = restartResumeConfig(
       buildMockOpenAiResponsesProvider(`http://127.0.0.1:${provider.claim.port}/v1`),
     );
-    let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
+    let instance: Awaited<ReturnType<typeof createMaxTestInstance>> | undefined;
     let client: Awaited<ReturnType<typeof connectProxiedRestartOperator>> | undefined;
     onTestFailed(() => {
       process.stderr.write(instance?.logs() ?? "");
     });
     await runQaGatewayFixture(
       async () => {
-        const gateway = (instance = await createAurotroneTestInstance({
+        const gateway = (instance = await createMaxTestInstance({
           name: "requester-settle-restart",
           signal,
           gracefulShutdownTimeoutMs: 60_000,
@@ -671,7 +671,7 @@ it
         restarting = true;
         if (endedAccess) {
           setUserProfileRole(profile.id, "reader", { env: gateway.env });
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         }
         const verify = async () => {
           await gateway.startGateway();
@@ -743,7 +743,7 @@ it.skipIf(process.platform === "win32").for(["SIGKILL", "SIGTERM"] as const)(
   { timeout: 180_000 },
   async (killSignal, { signal, onTestFailed }) => {
     const provider = await providerFixture(signal, true);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-child-crash",
       signal,
       gracefulShutdownTimeoutMs: 60_000,
@@ -756,7 +756,7 @@ it.skipIf(process.platform === "win32").for(["SIGKILL", "SIGTERM"] as const)(
     const sessionKey = key(0, "parent");
     let client: GatewayClient | undefined;
     const storedChild = () => {
-      const db = new DatabaseSync(resolveAurotroneStateSqlitePath(instance.env), { readOnly: true });
+      const db = new DatabaseSync(resolveMaxStateSqlitePath(instance.env), { readOnly: true });
       try {
         const row = db
           .prepare("SELECT run_id, payload_json FROM subagent_runs WHERE requester_session_key = ?")
@@ -857,7 +857,7 @@ it.skipIf(process.platform === "win32")(
     const elapsedMs: Record<string, number> = {};
     const provider = await providerFixture(signal);
     const model = buildMockOpenAiResponsesProvider(provider.baseUrl);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-kill-resume",
       signal,
       config: restartResumeConfig(model),
@@ -926,7 +926,7 @@ it.skipIf(process.platform === "win32")(
       const scope = {
         agentId: "main",
         env: instance.env,
-        storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: instance.env }),
+        storePath: resolveMaxAgentSqlitePath({ agentId: "main", env: instance.env }),
       };
       const before = await readSessionEntrySummariesInWorker(scope);
       const entry = before.find((row) => row.sessionKey === targetKey)?.entry;
@@ -1021,7 +1021,7 @@ it.skipIf(process.platform === "win32")(
         await client.stopAndWait();
         client = undefined;
         {
-          using database = new DatabaseSync(resolveAurotroneStateSqlitePath(instance.env), {
+          using database = new DatabaseSync(resolveMaxStateSqlitePath(instance.env), {
             readOnly: true,
           });
           const boot = database
@@ -1087,11 +1087,11 @@ it.skipIf(process.platform === "win32")(
   async ({ signal, onTestFailed }) => {
     const provider = await providerFixture(signal);
     const model = buildMockOpenAiResponsesProvider(provider.baseUrl);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "restart-automation-owner",
       signal,
       config: { ...restartResumeConfig(model), cron: { enabled: true } },
-      env: { ...restartResumeEnv, AUROTRONE_SKIP_CRON: "0" },
+      env: { ...restartResumeEnv, MAX_SKIP_CRON: "0" },
     });
     let client: Awaited<ReturnType<typeof connectRestartClient>> | undefined;
     onTestFailed(() => {
@@ -1128,7 +1128,7 @@ it.skipIf(process.platform === "win32")(
         const scope = {
           agentId: "other",
           env: instance.env,
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env }),
         };
         const rows = await readSessionEntrySummariesInWorker(scope);
         expect(
@@ -1137,7 +1137,7 @@ it.skipIf(process.platform === "win32")(
         expect(
           rows.find((row) => row.sessionKey === key(1, "stream"))?.entry.resumeAfterRestart,
         ).toBeDefined();
-        await closeAurotroneAgentDatabasesAsync();
+        await closeMaxAgentDatabasesAsync();
         await instance.startGateway();
         client = await connectRestartClient(instance, {}, signal);
         expect(await readActiveGatewayLockIdentity({ env: instance.env })).toMatchObject({
@@ -1189,7 +1189,7 @@ it
     const healthyUser = "healthy@restart.example.test";
     const admin = "admin@restart.example.test";
     const scopes = ["operator.read", "operator.write"];
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "restart-admission-failure",
       signal,
       config: {
@@ -1280,7 +1280,7 @@ it
             admittedSource: original.admittedSource,
           });
           setUserProfileRole(profile.id, "session-writer", { env: instance.env });
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           await instance.startGateway();
           client = await connectAs(admin, ["operator.admin"]);
           await vi.waitFor(
@@ -1289,7 +1289,7 @@ it
                 sessionKey,
               });
               expect(JSON.stringify(history.messages)).toContain(
-                "Aurotrone did not resume this run after the Gateway restarted.",
+                "Max did not resume this run after the Gateway restarted.",
               );
             },
             { timeout: 15_000 },
@@ -1376,7 +1376,7 @@ it
         const scope = {
           agentId: "other",
           env: instance.env,
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env }),
         };
         const rows = await readSessionEntrySummariesInWorker(scope);
         const saved = (cycle: number) =>
@@ -1401,8 +1401,8 @@ it
         }
         assert(deniedProfileId);
         setUserProfileRole(deniedProfileId, "reader", { env: instance.env });
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         const started = performance.now();
         provider.restart();
         await instance.startGateway();
@@ -1430,7 +1430,7 @@ it
               }>("chat.history", { sessionKey: sessionKeyFor(cycle) });
               expect(JSON.stringify(history.messages)).toContain(
                 cycle === 0
-                  ? "Aurotrone did not resume this run after the Gateway restarted."
+                  ? "Max did not resume this run after the Gateway restarted."
                   : `RESUMED_${cycle}_stream`,
               );
               expect(history.sessionInfo.hasActiveRun).toBe(false);
@@ -1440,7 +1440,7 @@ it
         );
         expect(instance.logs()).toContain(sessionKeyFor(0));
         expect(instance.logs()).toContain(
-          "Aurotrone did not run your queued request. Your role on this Gateway does not allow it. Ask a Gateway admin to do it, or to add the permission to your role.",
+          "Max did not run your queued request. Your role on this Gateway does not allow it. Ask a Gateway admin to do it, or to add the permission to your role.",
         );
         const deniedRunId = runIds.get(0);
         assert(deniedRunId);
@@ -1467,7 +1467,7 @@ it.skipIf(process.platform === "win32")(
     const email = "person@restart.example.test";
     const admin = "admin@restart.example.test";
     const scopes = ["operator.read", "operator.write"];
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "restart-untiered-person",
       signal,
       gracefulShutdownTimeoutMs: 60_000,
@@ -1553,7 +1553,7 @@ it.skipIf(process.platform === "win32")(
           await readSessionEntrySummariesInWorker({
             agentId: "other",
             env: instance.env,
-            storePath: resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env }),
+            storePath: resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env }),
           })
         ).find((row) => row.sessionKey === sessionKey)?.entry;
         expect(marked?.resumeAfterRestart).toBeDefined();
@@ -1561,7 +1561,7 @@ it.skipIf(process.platform === "win32")(
         const pending = await readSessionQueuedInputPage({
           agentId: "other",
           env: instance.env,
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env }),
           sessionKey,
           sessionId: marked.sessionId,
         });
@@ -1569,8 +1569,8 @@ it.skipIf(process.platform === "win32")(
           expect.stringContaining(queued(2, 1)),
         ]);
         expect(marked?.operatorSources?.[self.profile.id]?.scopes).toEqual(scopes);
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         mark("relaunch");
         await instance.startGateway();
         mark("reconnect");
@@ -1638,7 +1638,7 @@ it.skipIf(process.platform === "win32").for([
   async ({ delayMs, predecessorEnded }, { signal, onTestFailed }) => {
     const provider = await providerFixture(signal);
     const model = buildMockOpenAiResponsesProvider(provider.baseUrl);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-acked-followup-restart",
       signal,
       gracefulShutdownTimeoutMs: 60_000,
@@ -1694,11 +1694,11 @@ it.skipIf(process.platform === "win32").for([
         await client.stopAndWait();
         client = undefined;
         await instance.stopGateway();
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseAsync();
         const cancelled = () => {
           using database = new DatabaseSync(
-            resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env }),
+            resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env }),
             { readOnly: true },
           );
           return database
@@ -1758,7 +1758,7 @@ it.skipIf(process.platform === "win32")(
     const provider = await providerFixture(signal);
     const config = restartResumeConfig(buildMockOpenAiResponsesProvider(provider.baseUrl));
     config.tools?.allow?.push("read");
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-shell-checkpoint",
       signal,
       gracefulShutdownTimeoutMs: 60_000,
@@ -1910,7 +1910,7 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
     const provider = await providerFixture(signal);
     const model = buildMockOpenAiResponsesProvider(provider.baseUrl);
     model.config.models[0].params = { responsesCompactEndpoint: false };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "gateway-restart-resume",
       signal,
       startTimeoutMs: 120_000,
@@ -1919,13 +1919,13 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
       config: restartResumeConfig(model),
       env: {
         ...restartResumeEnv,
-        AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-        AUROTRONE_GATEWAY_RESTART_TRACE: "1",
+        MAX_GATEWAY_STARTUP_TRACE: "1",
+        MAX_GATEWAY_RESTART_TRACE: "1",
       },
     });
     const sharedStore = suspended ? undefined : path.join(instance.stateDir, "shared.sqlite");
     const sessionStore =
-      sharedStore ?? resolveAurotroneAgentSqlitePath({ agentId: "other", env: instance.env });
+      sharedStore ?? resolveMaxAgentSqlitePath({ agentId: "other", env: instance.env });
     const config = asRecord(JSON.parse(await readFile(instance.configPath, "utf8")));
     const pluginDir = instance.state.path("slow-finalizer");
     await writeRestartPlugin(
@@ -1936,9 +1936,9 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
         configSchema: { type: "object", properties: {} },
       },
       `import { channel } from "node:diagnostics_channel";
-      import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+      import { retryAsync } from "max/plugin-sdk/retry-runtime";
       export default { id: "slow-finalizer", register(api) {
-      channel("aurotrone.agent-database.reservation").subscribe((event) => {
+      channel("max.agent-database.reservation").subscribe((event) => {
         if (event.workerOperations?.includes("session.rowTranscript.backfill"))
           api.logger.info("[close-backfill-proof] " + JSON.stringify(event));
       });
@@ -1985,7 +1985,7 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
     const race = <T>(promise: Promise<T>) =>
       withinTest(Promise.race([promise, provider.failed]), signal);
     const runLeases = () => {
-      using database = new DatabaseSync(resolveAurotroneStateSqlitePath(instance.env), {
+      using database = new DatabaseSync(resolveMaxStateSqlitePath(instance.env), {
         readOnly: true,
       });
       return database
@@ -2197,7 +2197,7 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
               }),
             ).toMatchObject({ ok: true, resumed: true });
           }
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           if (mode === "SIGTERM") {
             expect(runLeases(), instance.logs()).toHaveLength(1);
           }
@@ -2206,7 +2206,7 @@ it.skipIf(process.platform === "win32").for(["suspend-reopened", "SIGTERM", "man
               ? undefined
               : new DatabaseSync(
                   mode === "suspend-reopened"
-                    ? resolveAurotroneStateSqlitePath(instance.env)
+                    ? resolveMaxStateSqlitePath(instance.env)
                     : sharedStore!,
                 );
           try {

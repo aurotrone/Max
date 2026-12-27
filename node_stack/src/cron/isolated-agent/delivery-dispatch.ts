@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { NormalizeReplySkipReason } from "../../auto-reply/reply/normalize-reply-skip-reason.js";
 import {
@@ -141,7 +141,7 @@ export async function dispatchCronDelivery(
   const failTarget = async (error: string) => {
     const detail = params.sourceDeliveryOutcome.unverifiedMessageToolDelivery
       ? error +
-        "; the agent used the message tool, but Aurotrone could not verify that message matched the cron delivery target"
+        "; the agent used the message tool, but Max could not verify that message matched the cron delivery target"
       : error;
     record("not-delivered", detail);
     await logCronDeliveryWarn(`[cron:${params.job.id}] delivery failed: ${detail}`);

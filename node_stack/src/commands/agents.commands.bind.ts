@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { listAgentIds, resolveAgentOperationAgentId } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
@@ -21,13 +21,13 @@ function resolveTargetAgentId(params: {
     params.agentInput === undefined ? null : normalizeAgentIdSelectorStrict(params.agentInput);
   if (normalized && !normalized.ok) {
     throwExpectedCliError(
-      `Agent "${params.agentInput}" not found. Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+      `Agent "${params.agentInput}" not found. Run ${formatCliCommand("max agents list")} to see configured agents.`,
     );
   }
   const agentId = normalized?.value ?? resolveAgentOperationAgentId(params.cfg);
   if (!listAgentIds(params.cfg).includes(agentId)) {
     throwExpectedCliError(
-      `Agent "${agentId}" not found. Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+      `Agent "${agentId}" not found. Run ${formatCliCommand("max agents list")} to see configured agents.`,
     );
   }
   return agentId;

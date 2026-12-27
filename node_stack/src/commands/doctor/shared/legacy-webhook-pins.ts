@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { ChannelDoctorConfigMutation } from "../../../channels/plugins/types.adapters.js";
 import { getConfigValueAtPath, setConfigValueAtPath } from "../../../config/config-paths.js";
 import { resolveConfigPath, resolveIsConfigReadOnly } from "../../../config/paths.js";
 import { cloneConfigWithResolutionFacts } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.max.js";
 import { isTruthyEnvValue } from "../../../infra/env.js";
 import { withStateDatabaseColdAdmission } from "../../../infra/gateway-state-owner.js";
 import {
@@ -21,12 +21,12 @@ import { normalizeOptionalAccountId } from "../../../routing/account-id.js";
 import { readConfigMachineStateAsync } from "../../../state/config-machine-state-async.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../../../state/config-machine-state.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../../state/aurotrone-state-db-contract.js";
-import { isStatePostgres } from "../../../state/aurotrone-state-db-engine.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../../../state/aurotrone-state-db.generated.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../../../state/max-state-db-contract.js";
+import { isStatePostgres } from "../../../state/max-state-db-engine.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../../state/max-state-db-readonly.js";
+import { tableExists } from "../../../state/max-state-db-schema-helpers.js";
+import type { DB } from "../../../state/max-state-db.generated.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 
 export const HISTORICAL_WEBHOOK_CHANNELS = ["telegram", "feishu", "msteams", "nextcloud-talk"];
 
@@ -46,7 +46,7 @@ function mergeWebhookCompletion(
 }
 
 export async function readWebhookCompletion(
-  config: Pick<AurotroneConfig, "meta">,
+  config: Pick<MaxConfig, "meta">,
   env: NodeJS.ProcessEnv,
 ) {
   const configured = config.meta?.migrations?.webhookListeners;
@@ -119,7 +119,7 @@ export function createHistoricalWebhookPinMigration(
 function hasHistoricalInstallation(env: NodeJS.ProcessEnv): boolean {
   const read = () =>
     Boolean(
-      withExistingAurotroneStateDatabaseReadOnly(
+      withExistingMaxStateDatabaseReadOnly(
         ({ db }) => {
           const query = getNodeSqliteKysely<DB>(db);
           let evidence = query
@@ -141,8 +141,8 @@ function hasHistoricalInstallation(env: NodeJS.ProcessEnv): boolean {
   }
   return withStateDatabaseColdAdmission(
     {
-      databasePath: resolveAurotroneStateSqlitePath(env),
-      busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+      databasePath: resolveMaxStateSqlitePath(env),
+      busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
     },
     read,
   );
@@ -190,7 +190,7 @@ function applyHistoricalWebhookPins(
   const existing =
     state.preserveConfiguredListeners ||
     marker !== undefined ||
-    isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS) ||
+    isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS) ||
     (state.existingInstallation ??= hasHistoricalInstallation(env));
   const completed = { ...marker };
   const channelId = declaration?.channelId;

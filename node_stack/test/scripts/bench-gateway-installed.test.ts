@@ -68,15 +68,15 @@ async function fixture(
   mode: "healthy" | "rpc-error" | "established-rpc-error" | "lingering" | "hold-health" = "healthy",
   commit = sourceSha,
 ) {
-  const root = tempDirs.make("aurotrone-installed-benchmark-");
+  const root = tempDirs.make("max-installed-benchmark-");
   const installRoot = path.join(root, "install");
-  const packageRoot = path.join(installRoot, "node_modules", "aurotrone");
+  const packageRoot = path.join(installRoot, "node_modules", "max");
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
-  await writeJson(path.join(packageRoot, "package.json"), { name: "aurotrone", version: "1.0.0" });
+  await writeJson(path.join(packageRoot, "package.json"), { name: "max", version: "1.0.0" });
   await writeJson(path.join(packageRoot, "dist", "build-info.json"), { commit });
   const events = path.join(root, "events.jsonl");
   await fs.writeFile(
-    path.join(packageRoot, "aurotrone.mjs"),
+    path.join(packageRoot, "max.mjs"),
     `
 import { createServer } from "node:http";
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -88,7 +88,7 @@ if (process.argv.includes("--descendant")) {
   record({ type: "descendant", listeners: process.listenerCount("message") });
   process.disconnect();
 } else {
-  const home = process.env.AUROTRONE_HOME;
+  const home = process.env.MAX_HOME;
   const counter = path.join(home, "fixture-counter");
   const index = existsSync(counter) ? Number(readFileSync(counter, "utf8")) : 0;
   writeFileSync(counter, String(index + 1));
@@ -153,8 +153,8 @@ if (process.argv.includes("--descendant")) {
   await writeJson(path.join(installRoot, "package-lock.json"), {
     lockfileVersion: 3,
     packages: {
-      "": { dependencies: { aurotrone: "file:../fixture.tgz" } },
-      "node_modules/aurotrone": {
+      "": { dependencies: { max: "file:../fixture.tgz" } },
+      "node_modules/max": {
         version: "1.0.0",
         resolved: "file:../fixture.tgz",
         integrity: `sha512-${createHash("sha512").update(bytes).digest("base64")}`,
@@ -177,7 +177,7 @@ if (process.argv.includes("--descendant")) {
     installRoot,
     stateRoot,
     candidate: {
-      name: "aurotrone",
+      name: "max",
       packageSourceSha: commit,
       version: "1.0.0",
       sha256: hash(bytes),
@@ -237,7 +237,7 @@ async function runFixture(
 }
 
 it("retains signed profile samples and rejects malformed capture data", async () => {
-  const root = tempDirs.make("aurotrone-installed-profile-");
+  const root = tempDirs.make("max-installed-profile-");
   const capture = await prepareInstalledCpuProfile(path.join(root, "result.json"), "fixture.mjs");
   const phase = (monotonicUs: number, performanceMs: number) => ({
     phase: "fixture",
@@ -382,7 +382,7 @@ it.for(["paired-cpu", "dependency-integrity", "pending-lifecycle"] as const)(
       mode !== "pending-lifecycle",
     );
     if (mode === "pending-lifecycle") {
-      await fs.writeFile(path.join(baseline.packageRoot, ".aurotrone-lifecycle-pending"), "pending");
+      await fs.writeFile(path.join(baseline.packageRoot, ".max-lifecycle-pending"), "pending");
     } else if (mode === "dependency-integrity") {
       const lockPath = path.join(candidate!.packageRoot, "..", "..", "package-lock.json");
       const lock = await readJson(lockPath);

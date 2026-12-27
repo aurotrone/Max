@@ -1,25 +1,25 @@
 import { stripVTControlCharacters } from "node:util";
 import { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { defaultRuntime } from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { defaultRuntime } from "max/plugin-sdk/memory-core-host-runtime-cli";
 import {
   createEmptyPluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   firstWrittenJsonArg,
   spyRuntimeErrors,
   spyRuntimeJson,
   spyRuntimeLogs,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { registerMemoryCli } from "./cli.js";
 
 const getMemorySearchManager = vi.hoisted(() => vi.fn());
 const forgetMemoryEntries = vi.hoisted(() => vi.fn());
-const getRuntimeConfig = vi.hoisted(() => vi.fn((): AurotroneConfig => ({})));
+const getRuntimeConfig = vi.hoisted(() => vi.fn((): MaxConfig => ({})));
 
 vi.mock("./memory/index.js", () => ({ getMemorySearchManager }));
 vi.mock("./memory-forget.js", async (importOriginal) => ({
@@ -27,17 +27,17 @@ vi.mock("./memory-forget.js", async (importOriginal) => ({
   forgetMemoryEntries,
 }));
 const resolveCommandSecretRefsViaGateway = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/memory-core-host-runtime-cli", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-runtime-cli")>()),
+vi.mock("max/plugin-sdk/memory-core-host-runtime-cli", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/memory-core-host-runtime-cli")>()),
   resolveCommandSecretRefsViaGateway,
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => getRuntimeConfig(),
 }));
 
-const knowledgeSlot: AurotroneConfig = { plugins: { slots: { memory: "knowledge" } } };
-const providerConfig = (credential: unknown): AurotroneConfig => ({
+const knowledgeSlot: MaxConfig = { plugins: { slots: { memory: "knowledge" } } };
+const providerConfig = (credential: unknown): MaxConfig => ({
   plugins: {
     ...knowledgeSlot.plugins,
     entries: { knowledge: { enabled: true, config: { credential } } },
@@ -191,7 +191,7 @@ it.each([
   expect(open).not.toHaveBeenCalled();
 });
 
-const diagnosticConfig: AurotroneConfig = {
+const diagnosticConfig: MaxConfig = {
   agents: { entries: { main: {} } },
   memory: {
     search: {

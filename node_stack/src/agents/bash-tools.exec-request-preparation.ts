@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SystemRunExecutionContext } from "../../packages/gateway-protocol/src/system-run-execution-context.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { ExecHost } from "../infra/exec-approvals.js";
@@ -14,8 +14,8 @@ import {
   installationTargetEnv,
   LOCAL_INSTALLATION_TARGET_UNSUPPORTED,
 } from "../infra/installation-target-context.js";
-import { omitGatewayAgentCliPath, omitGatewayIdentityEnv } from "../infra/aurotrone-cli-shim.js";
-import { AUROTRONE_CLI_ENV_VAR, buildExecRoutingEnv } from "../infra/aurotrone-exec-env.js";
+import { omitGatewayAgentCliPath, omitGatewayIdentityEnv } from "../infra/max-cli-shim.js";
+import { MAX_CLI_ENV_VAR, buildExecRoutingEnv } from "../infra/max-exec-env.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../infra/process-env.js";
 import {
   getShellPathFromLoginShell,
@@ -116,7 +116,7 @@ function filterPluginExecEnv(rawEnv: Record<string, string>): Record<string, str
     const upperKey = key.toUpperCase();
     if (
       upperKey === "PATH" ||
-      upperKey === AUROTRONE_CLI_ENV_VAR ||
+      upperKey === MAX_CLI_ENV_VAR ||
       isDangerousHostEnvVarName(upperKey) ||
       isDangerousHostEnvOverrideVarName(upperKey)
     ) {
@@ -431,14 +431,14 @@ export function resolvePreparedExecEnvironment(params: {
         blockPathOverrides: true,
       })
     : undefined;
-  const { [AUROTRONE_CLI_ENV_VAR]: _storeMarker, ...acceptedStoreEnv } = storeEnvResult?.env ?? {};
+  const { [MAX_CLI_ENV_VAR]: _storeMarker, ...acceptedStoreEnv } = storeEnvResult?.env ?? {};
   let storeEnv = Object.keys(acceptedStoreEnv).length > 0 ? acceptedStoreEnv : undefined;
   const rejectedStoreKeys = new Set([
     ...(storeEnvResult?.rejectedOverrideBlockedKeys ?? []),
     ...(storeEnvResult?.rejectedOverrideInvalidKeys ?? []),
   ]);
-  if (params.storeEnv && Object.hasOwn(params.storeEnv, AUROTRONE_CLI_ENV_VAR)) {
-    rejectedStoreKeys.add(AUROTRONE_CLI_ENV_VAR);
+  if (params.storeEnv && Object.hasOwn(params.storeEnv, MAX_CLI_ENV_VAR)) {
+    rejectedStoreKeys.add(MAX_CLI_ENV_VAR);
   }
   if (params.host === "sandbox" && storeEnv) {
     const sandboxStoreEnvResult = sanitizeEnvVars(storeEnv);

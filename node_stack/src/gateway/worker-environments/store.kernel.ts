@@ -5,8 +5,8 @@ import {
   requireWorkerResourceReceipt,
   sameWorkerResourceReceipt,
 } from "../../plugins/worker-resource-receipt.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { ensureWorkerEnvironmentNodeEnrollmentSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { ensureWorkerEnvironmentNodeEnrollmentSchema } from "../../state/max-state-db-schema-additive.js";
 import { decodeQueuedOperatorRecoverySource } from "../operator-run-recovery-source.codec.js";
 import type {
   WorkerEnvironmentIntentInput,
@@ -50,7 +50,7 @@ import type {
 } from "./store.types.js";
 
 export function createWorkerEnvironmentStoreKernel(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   now: () => number,
 ) {
   ensureWorkerEnvironmentStoreSchema(database);
@@ -124,7 +124,7 @@ export function createWorkerEnvironmentStoreKernel(
           ssh_key_ref_json: null,
           desktop_json: null,
           bootstrap_bundle_hash: null,
-          bootstrap_aurotrone_version: null,
+          bootstrap_max_version: null,
           bootstrap_protocol_features_json: null,
           bootstrap_install_kind: null,
           owner_epoch: 0,

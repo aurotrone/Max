@@ -97,7 +97,7 @@ function installedPlugin(id: string, enabled: boolean, metadata: Params) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_AUROHUB_URL", registry);
+  vi.stubEnv("MAX_AUROHUB_URL", registry);
   vi.stubEnv("AUROHUB_TOKEN", "fixture-catalog-token");
   local.plugins.mockReset().mockResolvedValue({
     mutationAllowed: true,

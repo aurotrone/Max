@@ -219,12 +219,12 @@ it("flags duplicate effects and final deliveries and visible errors after recove
           {
             role: "assistant",
             content: [{ type: "text", text: "DONE_original" }],
-            __aurotrone: { id: "final-a", recordTimestampMs: 60 },
+            __max: { id: "final-a", recordTimestampMs: 60 },
           },
           {
             role: "assistant",
             content: [{ type: "text", text: "DONE_original" }],
-            __aurotrone: { id: "final-b", recordTimestampMs: 70 },
+            __max: { id: "final-b", recordTimestampMs: 70 },
           },
           { role: "system", content: "Temporary error while recovering" },
         ],
@@ -268,12 +268,12 @@ it("flags duplicate effects and final deliveries and visible errors after recove
   const durable = {
     role: "assistant",
     content: "DONE_original",
-    __aurotrone: { id: "unique", recordTimestampMs: 60 },
+    __max: { id: "unique", recordTimestampMs: 60 },
   };
   const normalSystem = {
     role: "system",
     content: "Compaction",
-    __aurotrone: { kind: "compaction" },
+    __max: { kind: "compaction" },
   };
   const recovered = summarizeRestartStress({
     ...capture,
@@ -293,7 +293,7 @@ it("flags duplicate effects and final deliveries and visible errors after recove
   expect(recovered.report.invariants.find((item) => item.id === 2)?.status).toBe("pass");
   expect(recovered.report.inputs[0]?.finalMarkers).toBe(1);
   expect(recovered.report.invariants.find((item) => item.id === 4)?.status).toBe("pass");
-  const beforeExit = { ...durable, __aurotrone: { id: "before-exit", recordTimestampMs: 44 } };
+  const beforeExit = { ...durable, __max: { id: "before-exit", recordTimestampMs: 44 } };
   const raced = summarizeRestartStress({
     ...capture,
     restarts: [
@@ -323,12 +323,12 @@ it("detects idle-session activity before reconnect and leaves disconnected silen
   const histories = {
     [input.sessionKey]: {
       messages: [
-        { role: "assistant", content: "DONE_original", __aurotrone: { recordTimestampMs: 60 } },
+        { role: "assistant", content: "DONE_original", __max: { recordTimestampMs: 60 } },
       ],
     },
     idle: {
       messages: [
-        { role: "assistant", content: "Unrequested work", __aurotrone: { recordTimestampMs: 47 } },
+        { role: "assistant", content: "Unrequested work", __max: { recordTimestampMs: 47 } },
       ],
     },
   };

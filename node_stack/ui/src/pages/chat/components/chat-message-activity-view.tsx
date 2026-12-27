@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show } from "solid-js";
 import { unwrapToolCallForDisplay } from "../../../../../src/agents/tool-display-call.js";
@@ -376,12 +376,12 @@ function ActivityGroupBody(props: {
               activityKeys: state().activityKeys,
             }).outcomes.map(({ label }) => label)}
           />{" "}
-          <aurotrone-chat-tool-review-outcome style={{ display: "contents" }}>
+          <max-chat-tool-review-outcome style={{ display: "contents" }}>
             <ToolReviewOutcome
               outcome={state().reviewOutcome}
               reviewer={state().approvalReviews[0]?.label}
             />
-          </aurotrone-chat-tool-review-outcome>
+          </max-chat-tool-review-outcome>
           <span class="chat-tool-row__chevron" aria-hidden="true">
             <Icon name="chevronRight" />
           </span>

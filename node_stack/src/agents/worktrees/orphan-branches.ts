@@ -23,7 +23,7 @@ export async function hasUnregisteredManagedBranches(
   );
   const refs = await requireGit(
     repoRoot,
-    ["for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/"],
+    ["for-each-ref", "--format=%(refname)", "refs/heads/max/"],
     {
       baseEnv: branchCleanupEnvironment(),
       beforeRun,
@@ -71,10 +71,10 @@ async function collectOrphanBranches(
     [
       "for-each-ref",
       "--format=%(refname)%09%(symref)",
-      retiring ? `refs/heads/${retiring.branch}` : "refs/heads/aurotrone/",
-      "refs/aurotrone/snapshots/",
-      "refs/aurotrone/removals/",
-      "refs/aurotrone/restores/",
+      retiring ? `refs/heads/${retiring.branch}` : "refs/heads/max/",
+      "refs/max/snapshots/",
+      "refs/max/removals/",
+      "refs/max/restores/",
     ],
     options,
   );
@@ -87,7 +87,7 @@ async function collectOrphanBranches(
     dryRun: params.dryRun === true,
     branches: [],
   };
-  if (!entries.some(([ref]) => ref!.startsWith("refs/heads/aurotrone/"))) {
+  if (!entries.some(([ref]) => ref!.startsWith("refs/heads/max/"))) {
     return result;
   }
   const [records, pending, worktrees] = await Promise.all([
@@ -105,17 +105,17 @@ async function collectOrphanBranches(
   const recoveryRefs = new Set(
     owners.flatMap((record) => [
       record.snapshotRef,
-      `refs/aurotrone/removals/${record.id}`,
-      `refs/aurotrone/restores/exact-v1/${record.id}`,
+      `refs/max/removals/${record.id}`,
+      `refs/max/restores/exact-v1/${record.id}`,
     ]),
   );
   const unknownRecovery = entries.find(
-    ([ref]) => ref!.startsWith("refs/aurotrone/") && !recoveryRefs.has(ref),
+    ([ref]) => ref!.startsWith("refs/max/") && !recoveryRefs.has(ref),
   )?.[0];
   const attached = new Set(worktrees.map((entry) => entry.branch));
   const candidates: string[] = [];
   for (const [ref, symbolic] of entries) {
-    if (!ref!.startsWith("refs/heads/aurotrone/")) {
+    if (!ref!.startsWith("refs/heads/max/")) {
       continue;
     }
     const branch = ref!.slice("refs/heads/".length);

@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import {
@@ -340,11 +340,11 @@ it("holds a participant's call outside their access for the session creator", as
       expect(requests).toHaveLength(3);
       await fs.access(fileC);
 
-      script = [(response) => writeToolCall(response, "aurotrone", { message: "Restart." })];
+      script = [(response) => writeToolCall(response, "max", { message: "Restart." })];
       await expect(participantTurn("access-not-grantable")).resolves.toMatchObject({
         status: "ok",
       });
-      expect(outputs.at(-1)).toMatch(/^aurotrone is outside the tools this run allows/);
+      expect(outputs.at(-1)).toMatch(/^max is outside the tools this run allows/);
       expect(requests).toHaveLength(3);
 
       script = [
@@ -424,7 +424,7 @@ it("holds a participant's call outside their access for the session creator", as
       maxInvitedAccess: "send",
       invitedTools: ["read"],
       tools: {
-        allow: ["read", "write", "ls", "exec", "aurotrone"],
+        allow: ["read", "write", "ls", "exec", "max"],
         codeMode: { enabled: false },
         toolSearch: false,
       },

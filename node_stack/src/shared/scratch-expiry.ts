@@ -7,7 +7,7 @@ export function isWorkspaceScratchPath(value: string): boolean {
     !parts.includes("..") &&
     parts.some(
       (part, index) =>
-        part === ".aurotrone" && parts[index + 1] === "tmp" && Boolean(parts[index + 2]),
+        part === ".max" && parts[index + 1] === "tmp" && Boolean(parts[index + 2]),
     )
   );
 }

@@ -5,12 +5,12 @@ read_when:
 title: "Image and media support"
 ---
 
-This page covers media handling for `aurotrone message send --media`, agent replies, and inbound media. For inline audio and video in the Control UI and native apps, see
+This page covers media handling for `max message send --media`, agent replies, and inbound media. For inline audio and video in the Control UI and native apps, see
 [Media playback](/nodes/media-playback).
 
 ## CLI Surface
 
-`aurotrone message send --target <dest> --media <path-or-url> [--message <caption>]`
+`max message send --target <dest> --media <path-or-url> [--message <caption>]`
 
 - `--media <path-or-url>` — attach media (image/audio/video/document); accepts local paths or URLs. Optional; caption can be empty for media-only sends.
 - `--gif-playback` — treat video media as GIF playback (WhatsApp only).
@@ -45,19 +45,19 @@ The 16MB audio/video and 100MB document figures above are the shared per-kind me
 
 ## Auto-Reply Pipeline
 
-- Reply payloads can carry `text`, `mediaUrl`, and `mediaUrls`. Media is resolved with the same pipeline as `aurotrone message send`, and multiple entries are sent one at a time.
+- Reply payloads can carry `text`, `mediaUrl`, and `mediaUrls`. Media is resolved with the same pipeline as `max message send`, and multiple entries are sent one at a time.
 - Successful image-generation results are attached to the follow-up agent turn for inspection without being sent to the chat again.
 - When a channel converts Markdown image links into attachments, image syntax inside code or escaped image syntax stays in the text.
 
 ## Inbound Media To Commands
 
-- When inbound web messages include media, Aurotrone downloads it to a temp file and exposes templating variables:
+- When inbound web messages include media, Max downloads it to a temp file and exposes templating variables:
   - `{{AttachmentUrl}}` — original URL or provider reference for the current attachment.
   - `{{AttachmentPath}}` — local temp path written before running the command.
   - `{{AttachmentContentType}}` — MIME content type.
   - `{{AttachmentDir}}` — directory containing the local path.
   - `{{AttachmentIndex}}` — zero-based source fact index.
-- By default, host runs stage local inputs in a separate directory for each turn under the Aurotrone media store. Use the supplied attachment path to read each file. The configured `attachments.ttlHours` sweep skips copies used by an active turn. Once the turn ends, the next sweep can remove them based on their original age. Save files you want to keep elsewhere. Existing workspace copies stay in place.
+- By default, host runs stage local inputs in a separate directory for each turn under the Max media store. Use the supplied attachment path to read each file. The configured `attachments.ttlHours` sweep skips copies used by an active turn. Once the turn ends, the next sweep can remove them based on their original age. Save files you want to keep elsewhere. Existing workspace copies stay in place.
 - When filesystem tools are restricted to the workspace, local inputs still stage there so the tools can read them. Sessions sharing a workspace can find those files. Use separate sandboxes for isolation.
 - If you tighten [session permissions](/gateway/permission-modes) during a turn, the native runtime applies the new boundary to subsequent reads. If the original attachment path is now outside that boundary, reattach the file in the restricted session.
 - When a per-session Docker sandbox is enabled, inbound media is copied into the sandbox workspace and the attachment path/reference is rewritten to a sandbox-relative path like `media/inbound/<filename>`.

@@ -225,7 +225,7 @@ describe("AppSidebar live narration", () => {
     );
     expect(
       questionAttention
-        ?.closest("aurotrone-tooltip")
+        ?.closest("max-tooltip")
         ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
     ).toBe("Continue?");
     expect(row?.querySelector(".sidebar-recent-session__subtitle")).toBeNull();

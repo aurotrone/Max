@@ -367,7 +367,7 @@ export async function loadStandaloneSourceEntries(options) {
   if (path.resolve(process.cwd()) !== sourceRoot) {
     throw new Error("Load standalone source entries from the source-root working directory");
   }
-  if (process.env.AUROTRONE_TSDOWN_CACHE_PENDING) {
+  if (process.env.MAX_TSDOWN_CACHE_PENDING) {
     throw new Error("Disable tsdown output-cache restoration before loading source entries");
   }
   const load = (relative) => import(pathToFileURL(path.join(sourceRoot, relative)).href);

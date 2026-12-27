@@ -5,7 +5,7 @@ import { formatPluginLine } from "../cli/plugins-list-format.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -23,19 +23,19 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 const hostVersion = "2026.11.5";
 
 it.each([
-  ["below-floor official runtime", "@aurotrone/codex", "2026.10.10", true],
-  ["matching below-floor official runtime", "@aurotrone/codex", "2026.11.1", false, "2026.11.1"],
-  ["older below-floor official runtime", "@aurotrone/codex", "2026.10.10", true, "2026.11.1"],
-  ["official runtime at the compatibility floor", "@aurotrone/codex", "2026.11.5-beta.1", false],
-  ["compatible official runtime older than the host", "@aurotrone/codex", "2026.11.5-beta.2", false],
-  ["matching official runtime", "@aurotrone/codex", hostVersion, false],
-  ["newer official runtime", "@aurotrone/codex", "2099.1.1", false],
+  ["below-floor official runtime", "@max/codex", "2026.10.10", true],
+  ["matching below-floor official runtime", "@max/codex", "2026.11.1", false, "2026.11.1"],
+  ["older below-floor official runtime", "@max/codex", "2026.10.10", true, "2026.11.1"],
+  ["official runtime at the compatibility floor", "@max/codex", "2026.11.5-beta.1", false],
+  ["compatible official runtime older than the host", "@max/codex", "2026.11.5-beta.2", false],
+  ["matching official runtime", "@max/codex", hostVersion, false],
+  ["newer official runtime", "@max/codex", "2099.1.1", false],
   ["independent runtime", "@example/codex", "2026.9.5", false],
 ] as const)(
   "admits %s according to its release owner",
   async (_name, packageName, version, incompatible, testHostVersion: string = hostVersion) => {
     useNoBundledPlugins();
-    vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", testHostVersion);
+    vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", testHostVersion);
     const plugin = writePlugin({
       id: "codex",
       filename: "index.cjs",
@@ -43,7 +43,7 @@ it.each([
     });
     fs.writeFileSync(
       path.join(plugin.dir, "runtime.mjs"),
-      `${incompatible ? 'import { HEARTBEAT_RESPONSE_TOOL_NAME } from "aurotrone/plugin-sdk/agent-harness-runtime";' : ""}
+      `${incompatible ? 'import { HEARTBEAT_RESPONSE_TOOL_NAME } from "max/plugin-sdk/agent-harness-runtime";' : ""}
 export const result = { content: [{ type: "text", text: "runtime ready" }] };`,
     );
     writePluginMetadata({
@@ -51,17 +51,17 @@ export const result = { content: [{ type: "text", text: "runtime ready" }] };`,
       packageJson: {
         name: packageName,
         version,
-        aurotrone: { extensions: ["./index.cjs"], compat: { pluginApi: ">=2026.9.5" } },
+        max: { extensions: ["./index.cjs"], compat: { pluginApi: ">=2026.9.5" } },
       },
     });
-    const manifestFile = path.join(plugin.dir, "aurotrone.plugin.json");
+    const manifestFile = path.join(plugin.dir, "max.plugin.json");
     const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
-    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(plugin.dir, "max.plugin.json", {
       ...manifest,
       contracts: { tools: ["runtime_probe"] },
     });
     const config = pluginFixtureConfig({ id: plugin.id, file: plugin.dir });
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       config,
       manifestRegistry: loadPluginManifestRegistryCore({ config, installRecords: {} }),
       installRecords: {},
@@ -76,8 +76,8 @@ export const result = { content: [{ type: "text", text: "runtime ready" }] };`,
       expect(record?.error).toContain(version);
       expect(record?.error).toContain(testHostVersion);
       expect(record?.error).toContain("minimum compatible plugin version is 2026.11.5-beta.1");
-      expect(record?.error).toContain("aurotrone update repair");
-      expect(formatPluginLine(record!)).toContain("aurotrone plugins update codex");
+      expect(record?.error).toContain("max update repair");
+      expect(formatPluginLine(record!)).toContain("max plugins update codex");
       expect(registry.diagnostics).toContainEqual(
         expect.objectContaining({ pluginId: "codex", level: "error", message: record?.error }),
       );

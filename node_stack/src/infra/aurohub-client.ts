@@ -4,9 +4,9 @@ import path from "node:path";
 import {
   parseStrictNonNegativeInteger,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { isStringArray } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { sleepWithAbort } from "./backoff.js";
@@ -81,7 +81,7 @@ export function resolveAuroHubBaseUrl(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
   const envValue =
-    normalizeOptionalString(env.AUROTRONE_AUROHUB_URL) ||
+    normalizeOptionalString(env.MAX_AUROHUB_URL) ||
     normalizeOptionalString(env.AUROHUB_URL) ||
     DEFAULT_AUROHUB_URL;
   const value = (normalizeOptionalString(baseUrl) || envValue).replace(/\/+$/, "");

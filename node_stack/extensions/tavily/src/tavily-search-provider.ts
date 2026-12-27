@@ -1,10 +1,10 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
-import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
+import type { SearchConfigRecord } from "max/plugin-sdk/provider-web-search";
 import {
   createWebSearchProviderContractFields,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/provider-web-search-contract";
 
 const TAVILY_CREDENTIAL_PATH = "plugins.entries.tavily.config.webSearch.apiKey";
 
@@ -34,7 +34,7 @@ export function createTavilyWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["TAVILY_API_KEY"],
     placeholder: "tvly-...",
     signupUrl: "https://tavily.com/",
-    docsUrl: "https://docs.aurotrone.ai/tools/tavily",
+    docsUrl: "https://docs.max.ai/tools/tavily",
     autoDetectOrder: 70,
     credentialPath: TAVILY_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

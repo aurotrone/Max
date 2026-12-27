@@ -1,13 +1,13 @@
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createContractToolTerminalObserver } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createContractToolTerminalObserver } from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   handleDynamicToolCallWithTimeout,
@@ -123,7 +123,7 @@ describe("dynamic tool execution helpers", () => {
     });
     expect(response.success).toBe(true);
     expect(operationSignal?.aborted).toBe(true);
-    expect(String(operationSignal?.reason)).toContain("Aurotrone dynamic tool call finished.");
+    expect(String(operationSignal?.reason)).toContain("Max dynamic tool call finished.");
     expect(remove).toHaveBeenCalledWith("abort", expect.any(Function));
     expect(runController.signal.aborted).toBe(false);
   });
@@ -214,7 +214,7 @@ describe("dynamic tool execution helpers", () => {
       await response,
       onAgentToolResult,
       "message",
-      "Aurotrone dynamic tool call timed out after 1ms while running tool message.",
+      "Max dynamic tool call timed out after 1ms while running tool message.",
       "timed_out",
     );
     expect(await response).toMatchObject({
@@ -226,10 +226,10 @@ describe("dynamic tool execution helpers", () => {
     expect(onTimeout).toHaveBeenCalledOnce();
   });
 
-  it("enforces the resolved aurotrone cap at 930000 ms", async () => {
+  it("enforces the resolved max cap at 930000 ms", async () => {
     const deadlineMs = 930_000;
     vi.useFakeTimers();
-    const call = toolCall("aurotrone", { timeoutSeconds: 1_000 });
+    const call = toolCall("max", { timeoutSeconds: 1_000 });
     expect(resolveDynamicToolServerRequestTimeoutMs(call)).toBeGreaterThan(deadlineMs);
     const onTimeout = vi.fn();
     const response = executeTool({
@@ -313,7 +313,7 @@ describe("dynamic tool execution helpers", () => {
       result,
       onAgentToolResult,
       "memory_search",
-      "Aurotrone dynamic tool call aborted before execution.",
+      "Max dynamic tool call aborted before execution.",
       "cancelled",
     );
     expect(result).toMatchObject({
@@ -637,7 +637,7 @@ describe("dynamic tool execution helpers", () => {
     });
     expect(toCodexDynamicToolProtocolResponse(await response)).toEqual(
       textResponse(
-        "Aurotrone dynamic tool call timed out after 1ms while waiting for process action=poll sessionId=process-session. This is a tool RPC timeout, not a session idle timeout.",
+        "Max dynamic tool call timed out after 1ms while waiting for process action=poll sessionId=process-session. This is a tool RPC timeout, not a session idle timeout.",
         false,
       ),
     );

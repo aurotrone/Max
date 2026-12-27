@@ -1,4 +1,4 @@
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import {
   buildKilocodeModelDefinition,

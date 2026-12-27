@@ -23,7 +23,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 suite.define(() => {
   it("renders a real imported Claude transcript once with its original text", async () => {
-    const homeDir = tempDirs.make("aurotrone-cli-history-redaction-");
+    const homeDir = tempDirs.make("max-cli-history-redaction-");
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
       const cliSessionId = "control-ui-claude-history-redaction";
       const secret = "sk-abcdef1234567890xyz";
@@ -65,13 +65,13 @@ suite.define(() => {
       expect(mergedMessages).toHaveLength(2);
       expect(mergedMessages[0]).toEqual({
         ...localUserMessage,
-        __aurotrone: {
+        __max: {
           cliSessionId,
           externalId: "control-ui-claude-user-copy",
           importedFrom: "claude-cli",
         },
       });
-      expect(requireRecord(requireRecord(mergedMessages[1])["__aurotrone"])).toMatchObject({
+      expect(requireRecord(requireRecord(mergedMessages[1])["__max"])).toMatchObject({
         cliSessionId,
         externalId: "control-ui-claude-imported-assistant",
         importedFrom: "claude-cli",

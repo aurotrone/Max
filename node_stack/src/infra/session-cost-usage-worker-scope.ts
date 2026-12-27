@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type { SessionCostWorkerLane } from "../config/sessions/session-transcript-read-pools.js";
 import {
   acquireHistoryDatabaseResource,
@@ -16,8 +16,8 @@ import {
 } from "../config/sessions/session-transcript-worker-resources.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createPendingPromiseTracker } from "../shared/pending-promises.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { isIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   UsageCostWorkerReplyError,
   type UsageCostWorkerInput,
@@ -31,7 +31,7 @@ import { WorkerTaskError } from "./worker-task-pool.js";
 import type { WorkerTaskResponse } from "./worker-task-pool.types.js";
 
 export async function withSessionCostUsageWorkerDatabases<T>(
-  options: readonly AurotroneAgentDatabaseOptions[],
+  options: readonly MaxAgentDatabaseOptions[],
   operation: (owner: SessionCostUsageWorkerScope) => Promise<T>,
 ): Promise<T> {
   if (options.length === 0) {
@@ -149,7 +149,7 @@ export async function withSessionCostUsageWorkerDatabases<T>(
           [...resources]
             .filter(
               ({ database }) =>
-                !isIncognitoAurotroneAgentSqlitePath(database.path, {
+                !isIncognitoMaxAgentSqlitePath(database.path, {
                   agentId: database.agentId,
                   env: input.location.env,
                 }),

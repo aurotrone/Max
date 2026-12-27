@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { enableExplicitlySelectedPluginInConfig, enablePluginInConfig } from "./enable.js";
 
 const enabledEntry = { enabled: true };
@@ -36,7 +36,7 @@ describe("enablePluginInConfig", () => {
       },
       telegramEnabled,
     ],
-  ] satisfies Array<[string, string, AurotroneConfig, AurotroneConfig]>)(
+  ] satisfies Array<[string, string, MaxConfig, MaxConfig]>)(
     "%s",
     (_name, pluginId, cfg, config) => {
       expect(enablePluginInConfig(cfg, pluginId)).toEqual({
@@ -80,7 +80,7 @@ it.each([
   ["policy", "telegram", { allow: ["memory-core"] }, "allowlist"],
   ["selection", "google", { allow: ["memory-core"] }, "allowlist"],
   ["selection", "clickclack", { allow: ["memory-core"], deny: ["clickclack"] }, "denylist"],
-] satisfies Array<[keyof typeof enablers, string, AurotroneConfig["plugins"], string]>)(
+] satisfies Array<[keyof typeof enablers, string, MaxConfig["plugins"], string]>)(
   "%s keeps %s blocked without changing config",
   (entry, pluginId, plugins, policy) => {
     const config = { plugins };

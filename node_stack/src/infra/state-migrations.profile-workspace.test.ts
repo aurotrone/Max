@@ -3,10 +3,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { snapshotFiles } from "./state-migrations.caller-mode.test-helpers.js";
 import { resolveLegacyProfileMigrationExceptions } from "./state-migrations.profile-scope.js";
 import {
@@ -16,25 +16,25 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
     vi.restoreAllMocks();
   }),
 );
 
 async function makeFixture() {
-  const root = tempDirs.make("aurotrone-profile-workspace-");
+  const root = tempDirs.make("max-profile-workspace-");
   const bundledRoot = path.join(root, "extensions");
   fs.mkdirSync(bundledRoot);
   const fixture = createMigrationFixture(root, { bundledPluginsDir: bundledRoot });
   const { homeDir, configPath, env } = fixture;
-  Object.assign(env, { AUROTRONE_HOME: homeDir, AUROTRONE_PROFILE: "work" });
+  Object.assign(env, { MAX_HOME: homeDir, MAX_PROFILE: "work" });
   return {
     ...fixture,
-    source: path.join(homeDir, ".aurotrone", "workspace-work"),
-    target: path.join(homeDir, ".aurotrone-work", "workspace"),
-    writeConfig: (cfg: AurotroneConfigWithLegacyRoster) =>
+    source: path.join(homeDir, ".max", "workspace-work"),
+    target: path.join(homeDir, ".max-work", "workspace"),
+    writeConfig: (cfg: MaxConfigWithLegacyRoster) =>
       fs.writeFileSync(configPath, JSON.stringify(cfg)),
     plan: async () => {
       const before = snapshotFiles(root);
@@ -56,17 +56,17 @@ describe("configured profile workspace preservation", () => {
     async (selector) => {
       const fixture = await makeFixture();
       if (selector === "state-dir") {
-        delete fixture.env.AUROTRONE_PROFILE;
+        delete fixture.env.MAX_PROFILE;
       }
-      delete fixture.env.AUROTRONE_AGENT_DIR;
-      const defaultState = path.join(fixture.homeDir, ".aurotrone");
+      delete fixture.env.MAX_AGENT_DIR;
+      const defaultState = path.join(fixture.homeDir, ".max");
       const ownWorkspace = path.join(defaultState, "workspace-work");
       for (const directory of ["agent", "workspace-work", "workspace-other"]) {
         seedWorkspace(path.join(defaultState, directory), directory);
       }
       const ownAgent = path.join(fixture.stateDir, "agent");
       writeFixtureFile(path.join(ownAgent, "settings.json"), "own SDK settings");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { defaults: { systemAgent: { agentId: "work" } }, entries: { work: {} } },
         plugins: { enabled: false },
       };
@@ -104,7 +104,7 @@ describe("configured profile workspace preservation", () => {
       expect(fs.readFileSync(path.join(target, "settings.json"), "utf8")).toBe("own SDK settings");
       const workspace =
         selector === "profile"
-          ? path.join(fixture.homeDir, ".aurotrone-work", "workspace")
+          ? path.join(fixture.homeDir, ".max-work", "workspace")
           : ownWorkspace;
       expect(marker(workspace)).toBe("workspace-work");
     },
@@ -132,7 +132,7 @@ describe("configured profile workspace preservation", () => {
       const aliasPath = path.join(fixture.homeDir, "workspace-alias");
       const linkTarget = alias === "ancestor" ? path.dirname(target) : configured;
       const linked = alias !== "none" && alias !== "tilde";
-      let workspace = alias === "tilde" ? "~/.aurotrone/workspace-work" : configured;
+      let workspace = alias === "tilde" ? "~/.max/workspace-work" : configured;
       if (linked) {
         const linkType = process.platform === "win32" ? "junction" : "dir";
         fs.symlinkSync(linkTarget, aliasPath, linkType);
@@ -142,7 +142,7 @@ describe("configured profile workspace preservation", () => {
           fs.symlinkSync(aliasPath, workspace, linkType);
         }
       }
-      const agents: AurotroneConfigWithLegacyRoster["agents"] =
+      const agents: MaxConfigWithLegacyRoster["agents"] =
         roster === "defaults"
           ? { defaults: { workspace } }
           : roster === "entries"
@@ -179,11 +179,11 @@ describe("configured profile workspace preservation", () => {
     const { source, target } = fixture;
     seedWorkspace(source, "workspace marker");
     const caseInsensitive = fs.existsSync(
-      path.join(fixture.homeDir, ".AUROTRONE", "WORKSPACE-WORK"),
+      path.join(fixture.homeDir, ".MAX", "WORKSPACE-WORK"),
     );
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
-        defaults: { workspace: path.join(fixture.homeDir, ".Aurotrone-work", "workspace") },
+        defaults: { workspace: path.join(fixture.homeDir, ".Max-work", "workspace") },
       },
     };
     fixture.writeConfig(cfg);

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { cliNativeReplyKey } from "../agents/cli-runner/assistant-identity.js";
 import type { AgentAssistantSourceReceipt } from "../infra/agent-events.js";
 import { extractAssistantPhaseText } from "../shared/chat-message-content.js";
@@ -24,7 +24,7 @@ export function nativeReplyPrefix(
   const rows = page instanceof SerializedJsonArray ? page.materialize() : page;
   for (const [index, message] of rows.entries()) {
     const row = asOptionalRecord(message);
-    const meta = asOptionalRecord(row?.["__aurotrone"]);
+    const meta = asOptionalRecord(row?.["__max"]);
     if (
       row?.role !== "assistant" ||
       meta?.importedFrom !== "claude-cli" ||

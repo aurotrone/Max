@@ -1,9 +1,9 @@
 import type { CachePointBlock, SystemContentBlock } from "@aws-sdk/client-bedrock-runtime";
-import { sanitizeSurrogates, type CacheRetention } from "aurotrone/plugin-sdk/llm";
+import { sanitizeSurrogates, type CacheRetention } from "max/plugin-sdk/llm";
 import {
   splitSystemPromptCacheBoundary,
   stripSystemPromptCacheBoundary,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 
 export function buildBedrockSystemPrompt(
   systemPrompt: string | undefined,

@@ -1,4 +1,4 @@
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import {
   buildGoogleStaticCatalogProvider,
   buildGoogleVertexStaticCatalogProvider,

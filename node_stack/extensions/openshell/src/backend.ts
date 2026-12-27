@@ -1,19 +1,19 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { GUEST_FILESYSTEM_PYTHON } from "@aurotrone/fs-safe/guest";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { GUEST_FILESYSTEM_PYTHON } from "@max/fs-safe/guest";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
 import type {
   CreateSandboxBackendParams,
-  AurotroneConfig,
+  MaxConfig,
   SandboxBackendCommandParams,
   SandboxBackendCommandResult,
   SandboxBackendFactory,
   SandboxBackendManager,
   SandboxFsBridge,
-} from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/sandbox";
 import {
   buildRemoteCommand,
   buildRemoteWorkdirValidationCommand,
@@ -21,18 +21,18 @@ import {
   createRemoteShellSandboxFsBridge,
   disposeSshSandboxSession,
   prepareSshSandboxExec,
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   runSshSandboxCommand,
   sanitizeEnvVars,
   shellEscape,
   withTempWorkspace,
-} from "aurotrone/plugin-sdk/sandbox";
-import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/sandbox";
+import { canonicalPathFromExistingAncestor } from "max/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import type { OpenShellFsBridgeContext, OpenShellSandboxBackend } from "./backend.types.js";
 import { createOpenShellSshSession, runOpenShellCli, type OpenShellExecContext } from "./cli.js";
 import { resolveOpenShellPluginConfig, type ResolvedOpenShellPluginConfig } from "./config.js";
@@ -61,7 +61,7 @@ import {
 } from "./workspace-roots.js";
 
 type CreateOpenShellSandboxBackendFactoryParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginConfig: ResolvedOpenShellPluginConfig;
 };
 
@@ -224,7 +224,7 @@ class OpenShellSandboxBackendImpl {
 
   constructor(
     private readonly params: {
-      config: AurotroneConfig;
+      config: MaxConfig;
       createParams: CreateSandboxBackendParams;
       execContext: OpenShellExecContext;
       legacyRuntimeAdopted: boolean;
@@ -561,7 +561,7 @@ class OpenShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           params.script,
-          "aurotrone-openshell-fs",
+          "max-openshell-fs",
           ...(params.args ?? []),
         ]),
         stdin: params.stdin,
@@ -596,7 +596,7 @@ class OpenShellSandboxBackendImpl {
       ],
     });
     await withTempWorkspace(
-      { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-upload-" },
+      { rootDir: resolveOpenShellTmpRoot(), prefix: "max-openshell-upload-" },
       async ({ dir }) => {
         const stagedPath = path.join(dir, path.basename(localPath));
         await fs.copyFile(localPath, stagedPath);
@@ -707,9 +707,9 @@ class OpenShellSandboxBackendImpl {
     if (getResult.code === 0) {
       if (!hasTrustedOpenShellCreationSource(getResult.stdout)) {
         const name = shellEscape(this.params.execContext.sandboxName);
-        const command = `aurotrone sandbox recreate --session ${shellEscape(this.params.createParams.scopeKey)}`;
+        const command = `max sandbox recreate --session ${shellEscape(this.params.createParams.scopeKey)}`;
         throw new Error(
-          `OpenShell sandbox ${JSON.stringify(this.params.execContext.sandboxName)} has no verified creation-source provenance. Its files have been preserved. Export any remote work with \`openshell sandbox download ${name} ${shellEscape(this.params.remoteWorkspaceDir)} <backup-directory>\` (and ${shellEscape(this.params.remoteAgentWorkspaceDir)} if needed). Verify the backup, stop the Aurotrone Gateway through its service owner, wait for state ownership to release, then run \`${command}\` while the original OpenShell gateway and workspace are selected. Moving a policy file does not verify an existing sandbox.`,
+          `OpenShell sandbox ${JSON.stringify(this.params.execContext.sandboxName)} has no verified creation-source provenance. Its files have been preserved. Export any remote work with \`openshell sandbox download ${name} ${shellEscape(this.params.remoteWorkspaceDir)} <backup-directory>\` (and ${shellEscape(this.params.remoteAgentWorkspaceDir)} if needed). Verify the backup, stop the Max Gateway through its service owner, wait for state ownership to release, then run \`${command}\` while the original OpenShell gateway and workspace are selected. Moving a policy file does not verify an existing sandbox.`,
         );
       }
       if (this.params.legacyRuntimeAdopted) {
@@ -811,12 +811,12 @@ class OpenShellSandboxBackendImpl {
   }
 
   private buildLegacyRuntimeUnavailableError(detail: string): Error {
-    const recreateCommand = `aurotrone sandbox recreate --session ${shellEscape(this.params.createParams.scopeKey)}`;
+    const recreateCommand = `max sandbox recreate --session ${shellEscape(this.params.createParams.scopeKey)}`;
     return new Error(
       [
         `Registered legacy OpenShell sandbox "${this.params.execContext.sandboxName}" is not usable.`,
         detail,
-        `Aurotrone will not recreate this retired runtime name. Run \`${recreateCommand}\` to migrate this scope to the current naming format.`,
+        `Max will not recreate this retired runtime name. Run \`${recreateCommand}\` to migrate this scope to the current naming format.`,
       ]
         .filter(Boolean)
         .join(" "),
@@ -965,7 +965,7 @@ class OpenShellSandboxBackendImpl {
         continue;
       }
       await withTempWorkspace(
-        { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-sync-" },
+        { rootDir: resolveOpenShellTmpRoot(), prefix: "max-openshell-sync-" },
         async ({ dir: tmpDir }) => {
           await this.runCli(
             ["sandbox", "download", this.params.execContext.sandboxName, root.remote, tmpDir],
@@ -995,7 +995,7 @@ class OpenShellSandboxBackendImpl {
     shadows: readonly string[] = [],
   ): Promise<void> {
     await withTempWorkspace(
-      { rootDir: resolveOpenShellTmpRoot(), prefix: "aurotrone-openshell-upload-" },
+      { rootDir: resolveOpenShellTmpRoot(), prefix: "max-openshell-upload-" },
       async ({ dir: tmpDir }) => {
         const remoteRootName = path.posix.basename(normalizeRemotePath(remotePath));
         const stagedRoot = path.join(tmpDir, remoteRootName);
@@ -1052,7 +1052,7 @@ class OpenShellSandboxBackendImpl {
 }
 
 function resolveOpenShellPluginConfigFromConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   fallback: ResolvedOpenShellPluginConfig,
 ): ResolvedOpenShellPluginConfig {
   const pluginConfig = config.plugins?.entries?.openshell?.config;
@@ -1083,7 +1083,7 @@ function buildLegacyOpenShellSandboxName(scopeKey: string): string {
     (acc, char) => ((acc * 33) ^ char.charCodeAt(0)) >>> 0,
     5381,
   );
-  return `aurotrone-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
+  return `max-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
 }
 
 function resolveOpenShellSandboxName(params: {
@@ -1107,7 +1107,7 @@ function parseOpenShellSandboxPhase(stdout: string): string | undefined {
 }
 
 function resolveOpenShellTmpRoot(): string {
-  return path.resolve(resolvePreferredAurotroneTmpDir());
+  return path.resolve(resolvePreferredMaxTmpDir());
 }
 
 function normalizeRemotePath(remotePath: string): string {

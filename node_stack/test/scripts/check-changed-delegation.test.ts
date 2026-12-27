@@ -34,7 +34,7 @@ describe("changed-check remote execution", () => {
   it("stops local commands after unjoined process cleanup", async () => {
     vi.stubEnv("CI", "");
     vi.stubEnv("GITHUB_ACTIONS", "");
-    vi.stubEnv("AUROTRONE_TESTBOX", "");
+    vi.stubEnv("MAX_TESTBOX", "");
     vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const error = Object.assign(new Error("fixture cleanup failed"), {
       processTreeState: "indeterminate",
@@ -53,8 +53,8 @@ describe("changed-check remote execution", () => {
   ])("preserves remote failure without starting local checks: %s", async (output) => {
     vi.stubEnv("CI", "");
     vi.stubEnv("GITHUB_ACTIONS", "");
-    vi.stubEnv("AUROTRONE_TESTBOX", "1");
-    vi.stubEnv("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD", "");
+    vi.stubEnv("MAX_TESTBOX", "1");
+    vi.stubEnv("MAX_CHECK_CHANGED_REMOTE_CHILD", "");
     vi.spyOn(process.stderr, "write").mockReturnValue(true);
     runManagedCommand.mockImplementationOnce(async (options) => {
       const stdout = new EventEmitter();
@@ -79,8 +79,8 @@ describe("changed-check trivia classification ownership", () => {
       const file = "src/shared/account-enabled.test.ts";
       vi.stubEnv("CI", "");
       vi.stubEnv("GITHUB_ACTIONS", "");
-      vi.stubEnv("AUROTRONE_TESTBOX", route === "local" ? "" : "1");
-      vi.stubEnv("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD", route === "remote-child" ? "1" : "");
+      vi.stubEnv("MAX_TESTBOX", route === "local" ? "" : "1");
+      vi.stubEnv("MAX_CHECK_CHANGED_REMOTE_CHILD", route === "remote-child" ? "1" : "");
       vi.spyOn(process.stderr, "write").mockReturnValue(true);
       listChangedPathsFromGit.mockReturnValue([file]);
       findTypecheckInertPaths.mockReturnValue([file]);

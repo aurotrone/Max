@@ -1,5 +1,5 @@
 import { deserialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { patchSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -9,7 +9,7 @@ import type { SqliteWorkerRequest } from "../../infra/sqlite-worker-contract.js"
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { placements, SESSION_ID, sessionTarget } from "./worker-turn-launcher.test-support.js";
 import { useRepositoryWorkspaceResultFixture } from "./workspace-result-repository.test-support.js";
 

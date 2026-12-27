@@ -8,7 +8,7 @@ import {
 import { readTranscriptContextVersionInTransaction } from "../../config/sessions/session-accessor.sqlite-transcript-state.js";
 import { appendTranscriptMessageSnapshotSync } from "../../config/sessions/session-accessor.sqlite-transcript-write.kernel.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import {
   isCommittedAgentMessage,
@@ -47,7 +47,7 @@ export function applyPreparedTranscriptCommit(
   if (currentEntry.lifecycleRevision !== plan.result.lifecycleRevision) {
     return { ok: false, reason: "invalid-batch" };
   }
-  const database = openAurotroneAgentDatabase(
+  const database = openMaxAgentDatabase(
     toDatabaseOptions(resolveSqliteTranscriptScope(input.scope)),
   );
   const version = readTranscriptContextVersionInTransaction(database, input.scope.sessionId);

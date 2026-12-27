@@ -20,14 +20,14 @@ import { createSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker
 import { resolveBundledDirFromPackageRoot } from "../plugins/bundled-dir.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
+  closeMaxAgentDatabasesAsync,
+  MAX_AGENT_SCHEMA_VERSION,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
 import { getUserPreferences } from "../state/user-preferences.test-support.js";
 import {
   listConfigCorpusFixtureNames,
@@ -61,8 +61,8 @@ const allCases = releases.flatMap((release) =>
 );
 
 function prepareState(home: string, release: string, configName: string) {
-  const stateDir = path.join(home, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(home, ".max");
+  const configPath = path.join(stateDir, "max.json");
   fs.cpSync(path.join(corpusDir, release, "state"), stateDir, { recursive: true });
   const fixture: StateFixture = JSON.parse(
     fs.readFileSync(path.join(corpusDir, release, "manifest.json"), "utf8"),
@@ -70,7 +70,7 @@ function prepareState(home: string, release: string, configName: string) {
   const pluginDir = path.join(home, "external-plugin");
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: "fixture-extension",
       configSchema: {
@@ -97,11 +97,11 @@ function prepareState(home: string, release: string, configName: string) {
     env: {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_TEST_HOME: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_TEST_HOME: home,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
     },
   };
 }
@@ -113,12 +113,12 @@ function throwFailures(errors: unknown[], message: string) {
 }
 
 function assertDatabaseIntegrity(stateDir: string, fixture: StateFixture) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const databases = [
-    { path: resolveAurotroneStateSqlitePath(env), version: AUROTRONE_STATE_SCHEMA_VERSION },
+    { path: resolveMaxStateSqlitePath(env), version: MAX_STATE_SCHEMA_VERSION },
     ...[...new Set(fixture.sessions.map((session) => session.agentId))].map((agentId) => ({
-      path: resolveAurotroneAgentSqlitePath({ agentId, env }),
-      version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      path: resolveMaxAgentSqlitePath({ agentId, env }),
+      version: MAX_AGENT_SCHEMA_VERSION,
     })),
   ];
   for (const target of databases) {
@@ -152,8 +152,8 @@ export function createStateStartupCorpusFixture() {
       }
       return lifetime.run(async () => {
         signal.throwIfAborted();
-        const home = lifetime.createTempDir("aurotrone-state-corpus-");
-        const stateDir = path.join(home, ".aurotrone");
+        const home = lifetime.createTempDir("max-state-corpus-");
+        const stateDir = path.join(home, ".max");
         const scope = createSqliteReadOnlyWorkerScope({ signal, deadlineOwnedByCaller: false });
         const diagnostics = createFixtureDiagnostics("state-startup-corpus");
         const onAbort = () => diagnostics.report("abort");
@@ -195,7 +195,7 @@ export function createStateStartupCorpusFixture() {
                 fixHints: [],
               },
               shouldRepair: true,
-              doctorFixCommand: "aurotrone doctor --fix",
+              doctorFixCommand: "max doctor --fix",
             });
             const normalized = await normalizeCompatibilityConfigValues(migrated.state.candidate, {
               sourceRaw: snapshot.parsed,
@@ -298,8 +298,8 @@ export function createStateStartupCorpusFixture() {
                 throwFailures(leaseErrors, "Model inspection and cleanup failed");
               }
               phase("database-close");
-              await lifetime.verifyCleanup(() => closeAurotroneAgentDatabasesAsync(stateDir));
-              await lifetime.verifyCleanup(() => closeAurotroneStateDatabaseAsync());
+              await lifetime.verifyCleanup(() => closeMaxAgentDatabasesAsync(stateDir));
+              await lifetime.verifyCleanup(() => closeMaxStateDatabaseAsync());
               phase("database-integrity");
               assertDatabaseIntegrity(stateDir, fixture);
             }
@@ -309,8 +309,8 @@ export function createStateStartupCorpusFixture() {
           errors.push(error);
         }
         for (const [stage, close] of [
-          ["agent-database-close", () => closeAurotroneAgentDatabasesAsync(stateDir)],
-          ["state-database-close", () => closeAurotroneStateDatabaseAsync()],
+          ["agent-database-close", () => closeMaxAgentDatabasesAsync(stateDir)],
+          ["state-database-close", () => closeMaxStateDatabaseAsync()],
           ["sqlite-worker-scope-close", () => scope.close()],
         ] as const) {
           diagnostics.stage(stage);

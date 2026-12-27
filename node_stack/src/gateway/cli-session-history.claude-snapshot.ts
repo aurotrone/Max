@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { CliSessionReseedReceipt } from "../config/sessions.js";
 import { normalizeCliSessionReseedReceipt } from "../config/sessions/cli-session-binding.js";
 import {
@@ -49,7 +49,7 @@ function isPostSendAcknowledgement(
   const [call, result] = pair;
   return (
     call?.type === "toolcall" &&
-    call.name === "mcp__aurotrone__message" &&
+    call.name === "mcp__max__message" &&
     call.arguments?.action === "send" &&
     call.arguments.final !== false &&
     result?.type === "tool_result" &&
@@ -85,7 +85,7 @@ function projectOversizedClaudeEntry(entry: ClaudeCliProjectEntry): ClaudeCliPro
           tool_use_id: toolUseId,
           ...(block.is_error === true ? { is_error: true } : {}),
           content: OVERSIZED_HISTORY_PLACEHOLDER,
-          __aurotrone: { truncated: true, reason: "oversized" },
+          __max: { truncated: true, reason: "oversized" },
         });
       }
     }
@@ -195,7 +195,7 @@ export async function visitClaudeCliSessionMessages(
         if (parsedMessage) {
           lastMessageUuid = entry.uuid;
         }
-        const meta = asOptionalRecord(parsedMessage?.["__aurotrone"]);
+        const meta = asOptionalRecord(parsedMessage?.["__max"]);
         if (meta && typeof turnExternalId === "string") {
           meta.turnExternalId = turnExternalId;
         }

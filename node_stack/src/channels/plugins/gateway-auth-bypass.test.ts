@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const { tryLoadActivatedBundledPluginPublicSurfaceModuleMock } = vi.hoisted(() => ({
   tryLoadActivatedBundledPluginPublicSurfaceModuleMock: vi.fn(
     async ({ artifactBasename, dirName }: { artifactBasename: string; dirName: string }) => {
       if (dirName === "mattermost" && artifactBasename === "gateway-auth-api.js") {
         return {
-          resolveGatewayAuthBypassPaths: ({ cfg }: { cfg: AurotroneConfig }) => [
+          resolveGatewayAuthBypassPaths: ({ cfg }: { cfg: MaxConfig }) => [
             cfg.channels?.mattermost?.commands?.callbackPath,
             "",
             null,

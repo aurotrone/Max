@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   readState: vi.fn<() => Promise<GatewayServiceState>>(),
   revalidate: vi.fn<() => Promise<ManagedGatewayUpdateVerdict>>(),
 }));
-const serviceEnv = { AUROTRONE_STATE_DIR: "/managed/state" };
+const serviceEnv = { MAX_STATE_DIR: "/managed/state" };
 const inspectedService = { inspected: true, runtimeInspected: true, serviceEnv };
 
 vi.mock("../../daemon/service.js", async (importOriginal) => ({
@@ -38,7 +38,7 @@ afterEach(() => {
 
 function prepare(
   input: Partial<Parameters<typeof prepareUpdateRestart>[0]>,
-  snapshot = createTestConfigSnapshot({}, {}, "/managed/state/aurotrone.json"),
+  snapshot = createTestConfigSnapshot({}, {}, "/managed/state/max.json"),
 ) {
   return prepareUpdateRestart(
     {
@@ -57,14 +57,14 @@ describe("prepareUpdateRestart", () => {
   it.each(["outside", "inside", "managed handoff", "invalid config"] as const)(
     "selects native Git activation only outside the owned service with signals disabled: %s",
     async (caller) => {
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", caller === "managed handoff" ? "1" : undefined);
+      vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", caller === "managed handoff" ? "1" : undefined);
       const state: GatewayServiceState = {
         installed: true,
         loadState: { status: "loaded" },
         running: true,
         runtime: { status: "running", pid: 1234 },
         env: serviceEnv,
-        command: { programArguments: ["node", "/installed/aurotrone-launcher.mjs"] },
+        command: { programArguments: ["node", "/installed/max-launcher.mjs"] },
       };
       mocks.readState.mockResolvedValue(state);
       mocks.revalidate.mockResolvedValue({
@@ -96,7 +96,7 @@ describe("prepareUpdateRestart", () => {
       const held = scenario.startsWith("masked");
       const refusal = new ServiceStartRefusalError({
         reason: "masked",
-        message: "Run `systemctl --user unmask aurotrone-gateway.service`, then retry.",
+        message: "Run `systemctl --user unmask max-gateway.service`, then retry.",
       });
       mocks.readState.mockRejectedValueOnce(
         held
@@ -120,9 +120,9 @@ describe("prepareUpdateRestart", () => {
       await expect(prepared).resolves.toMatchObject({
         serviceMutationAllowed: false,
         refreshGatewayServiceEnv: false,
-        gatewayServiceEnv: expect.objectContaining({ AUROTRONE_STATE_DIR: "/managed/state" }),
+        gatewayServiceEnv: expect.objectContaining({ MAX_STATE_DIR: "/managed/state" }),
         serviceMutationSkipMessage: expect.stringMatching(
-          /SERVICE-DEFINITION.*unmask.*aurotrone gateway start.*readiness.*unverified/,
+          /SERVICE-DEFINITION.*unmask.*max gateway start.*readiness.*unverified/,
         ),
       });
       expect(mocks.revalidate).not.toHaveBeenCalled();
@@ -140,7 +140,7 @@ describe("prepareUpdateRestart", () => {
   ] as const)(
     "prepares native install environment: mode=%s installed=%s loaded=%s stopped=%s owned=%s prepare=%s captured=%s",
     async (mode, installed, loaded, stopped, owned, shouldPrepare, captured) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", "/caller/state");
+      vi.stubEnv("MAX_STATE_DIR", "/caller/state");
       const verdict: ManagedGatewayUpdateVerdict = owned
         ? { kind: "owned", root: "/installed", fingerprint: "fixture", refreshDefinition: true }
         : { kind: "unresolved", root: "/installed", fingerprint: "fixture" };
@@ -165,12 +165,12 @@ describe("prepareUpdateRestart", () => {
       expect(mocks.readState).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
-          AUROTRONE_STATE_DIR: captured ? "/managed/state" : "/caller/state",
+          MAX_STATE_DIR: captured ? "/managed/state" : "/caller/state",
         }),
         1000,
         expect.objectContaining({ assertCurrent: expect.any(Function) }),
       );
-      expect(result.gatewayServiceInstallEnv?.AUROTRONE_STATE_DIR).toBe(
+      expect(result.gatewayServiceInstallEnv?.MAX_STATE_DIR).toBe(
         shouldPrepare ? "/managed/state" : undefined,
       );
       expect(result.refreshGatewayServiceEnv).toBe(shouldPrepare);

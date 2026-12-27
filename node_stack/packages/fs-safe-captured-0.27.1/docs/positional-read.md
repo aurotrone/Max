@@ -7,8 +7,8 @@ number of bytes read. They never allocate a payload buffer, close the descriptor
 or change its current offset.
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
+import { root } from "@max/fs-safe";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
 
 const workspace = await root("/srv/workspace");
 await using opened = await workspace.open("large.log");

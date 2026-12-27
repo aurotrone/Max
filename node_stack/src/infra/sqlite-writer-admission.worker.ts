@@ -1,6 +1,6 @@
 import { MessagePort, workerData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readAgentDatabaseExecutionAuthority } from "../state/aurotrone-agent-execution-authority.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readAgentDatabaseExecutionAuthority } from "../state/max-agent-execution-authority.js";
 import {
   readProfileAuthority,
   type ProfileAuthorityDescriptor,

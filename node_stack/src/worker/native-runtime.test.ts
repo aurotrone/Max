@@ -9,9 +9,9 @@ import {
   getDefaultAiTransportHost,
   runWithAiTransportHost,
   type Context,
-} from "@aurotrone/ai";
-import { registerSessionResourceCleanup } from "@aurotrone/ai/internal/runtime";
-import { createAnthropicMessagesTransportStreamFn } from "@aurotrone/ai/transports";
+} from "@max/ai";
+import { registerSessionResourceCleanup } from "@max/ai/internal/runtime";
+import { createAnthropicMessagesTransportStreamFn } from "@max/ai/transports";
 import { build } from "esbuild";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { WorkerModelEvent } from "../../packages/gateway-protocol/src/schema/worker-model-observation.js";

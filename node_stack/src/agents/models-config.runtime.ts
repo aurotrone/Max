@@ -1,1 +1,1 @@
-export { ensureAurotroneModelsJson } from "./models-config.js";
+export { ensureMaxModelsJson } from "./models-config.js";

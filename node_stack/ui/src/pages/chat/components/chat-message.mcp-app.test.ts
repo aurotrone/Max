@@ -36,7 +36,7 @@ it("keeps MCP App raw details reachable from its widget menu", async () => {
     view.render(group, {
       showReasoning: true,
       showToolCalls: true,
-      assistantName: "Aurotrone",
+      assistantName: "Max",
       assistantAvatar: null,
       sessionKey: "agent:main:main",
     });

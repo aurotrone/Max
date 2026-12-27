@@ -2,9 +2,9 @@ import type {
   ChannelAccountSnapshot,
   ChannelGatewayContextV2,
   ChannelOutboundContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
-import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/channel-contract";
+import type { ChannelOutboundAdapter } from "max/plugin-sdk/channel-send-result";
+import { runChannelProbe } from "max/plugin-sdk/text-utility-runtime";
 import { monitorTlonProvider } from "./monitor/index.js";
 import { formatTargetHint, normalizeShip, parseTlonTarget } from "./targets.js";
 import { resolveTlonAccount } from "./types.js";

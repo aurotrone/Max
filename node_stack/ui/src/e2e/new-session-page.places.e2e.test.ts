@@ -250,12 +250,12 @@ suite.define(() => {
       ),
     ).toBe(true);
     await page.keyboard.press("Escape");
-    const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
+    const agentPicker = page.locator(".new-session-page__select--agent max-agent-select");
     const projectSelect = page.locator(".oc-popover.new-session-page__project-popover");
     const projectTrigger = page.locator("#new-session-project-trigger");
     const checkoutSelect = page.locator(".oc-popover.new-session-page__checkout-popover");
     const checkoutTrigger = page.locator("#new-session-checkout-trigger");
-    await expectLabel(projectTrigger, "aurotrone");
+    await expectLabel(projectTrigger, "max");
     await expectLabel(checkoutTrigger, "main");
     if (captureUiProofEnabled) {
       await checkoutTrigger.hover();
@@ -444,15 +444,15 @@ suite.define(() => {
           projects: [
             {
               id: "workspace:main",
-              displayName: "aurotrone",
+              displayName: "max",
               repoRoot: WORKSPACE,
               source: "workspace",
               agentId: "main",
             },
             {
-              id: "recorded-aurotrone",
-              displayName: "Recorded Aurotrone",
-              repoRoot: "/recorded/aurotrone",
+              id: "recorded-max",
+              displayName: "Recorded Max",
+              repoRoot: "/recorded/max",
               source: "registered",
             },
           ],
@@ -470,12 +470,12 @@ suite.define(() => {
     expect(await place.locator('[data-value="project:workspace:main"]').getAttribute("title")).toBe(
       WORKSPACE,
     );
-    await button(place, "Recorded Aurotrone", true).click();
-    await expectLabel(trigger, "Recorded Aurotrone");
-    expect(await trigger.getAttribute("data-project-id")).toBe("recorded-aurotrone");
+    await button(place, "Recorded Max", true).click();
+    await expectLabel(trigger, "Recorded Max");
+    expect(await trigger.getAttribute("data-project-id")).toBe("recorded-max");
     await expect
       .poll(async () => (await gateway.getRequests("worktrees.branches")).at(-1)?.params)
-      .toEqual({ repoRoot: "/recorded/aurotrone", includeRepositoryStatus: true });
+      .toEqual({ repoRoot: "/recorded/max", includeRepositoryStatus: true });
     await page.locator("#new-session-checkout-trigger").click();
     await button(
       page.locator(".oc-popover.new-session-page__checkout-popover"),
@@ -489,7 +489,7 @@ suite.define(() => {
     expect(create.params).toMatchObject({
       agentId: "main",
       message: "inspect the project",
-      projectId: "recorded-aurotrone",
+      projectId: "recorded-max",
       worktree: true,
     });
     expect(create.params).not.toHaveProperty("worktreeBaseRef");

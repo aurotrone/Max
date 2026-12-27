@@ -10,14 +10,14 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readSessionMembersInWorker } from "../../config/sessions/session-sharing-store.js";
 import { listSessionSuggestions } from "../../config/sessions/session-suggestion-store.read.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveSessionMutationAuthorization } from "../session-sharing.js";
 import { flushPendingSessionsChangedEvents } from "./session-change-event.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
@@ -75,12 +75,12 @@ function invoke(
 }
 
 async function reserve(
-  options: Parameters<typeof runAurotroneAgentWorkerWrite>[0],
+  options: Parameters<typeof runMaxAgentWorkerWrite>[0],
   beforeRelease: () => void,
 ) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const reservation = runAurotroneAgentWorkerWrite(options, async () => {
+  const reservation = runMaxAgentWorkerWrite(options, async () => {
     entered.resolve();
     await release.promise;
     beforeRelease();
@@ -112,7 +112,7 @@ it.each([
   ["visibility", "session.suggestions.add"],
   ["config", "session.suggestions.add"],
 ] as const)("%s: %s respects writer admission", async (kind, method) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       setRuntimeConfigSnapshot({});
@@ -125,7 +125,7 @@ it.each([
         visibility: "suggest",
         createdActor: { type: "human", source: "profile", id: owner.id },
       });
-      const database = openAurotroneAgentDatabase(scope);
+      const database = openMaxAgentDatabase(scope);
       const options = { ...scope, path: database.path };
       const replacement = { ...scope, storePath: state.path("replacement-store.sqlite") };
       const retired = { ...scope, storePath: state.path("retired-store.sqlite") };
@@ -133,7 +133,7 @@ it.each([
       if (kind === "retired") {
         await backup(requireNativeSqliteDatabase(database.db), replacement.storePath);
       }
-      let cfg: AurotroneConfig =
+      let cfg: MaxConfig =
         kind === "owner"
           ? { agents: { entries: { main: {}, research: {} } } }
           : kind === "retired"
@@ -173,7 +173,7 @@ it.each([
         if (kind === "retired") {
           cfg = { session: { store: replacement.storePath } };
           setRuntimeConfigSnapshot(cfg);
-          expect(await disposeAurotroneAgentDatabaseByPath(options.path, { env: state.env })).toBe(
+          expect(await disposeMaxAgentDatabaseByPath(options.path, { env: state.env })).toBe(
             true,
           );
           renameSync(options.path, retired.storePath);

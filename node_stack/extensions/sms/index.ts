@@ -1,9 +1,9 @@
-import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "max/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelEntry({
   id: "sms",
   name: "SMS",
-  description: "Twilio SMS/MMS channel plugin for Aurotrone messages.",
+  description: "Twilio SMS/MMS channel plugin for Max messages.",
   importMetaUrl: import.meta.url,
   plugin: {
     specifier: "./channel-plugin-api.js",

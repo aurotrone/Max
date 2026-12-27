@@ -1,11 +1,11 @@
 import {
   resolveApiKeyForProvider,
   resolveDefaultAgentDir,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   isAuthErrorMessage,
   isBillingErrorMessage,
@@ -17,8 +17,8 @@ import {
   isTimeoutErrorMessage,
   isTruthyEnvValue,
   readLiveTestConfig,
-} from "aurotrone/plugin-sdk/test-live";
-import { collectProviderApiKeys, getShellEnvAppliedKeys } from "aurotrone/plugin-sdk/test-live-auth";
+} from "max/plugin-sdk/test-live";
+import { collectProviderApiKeys, getShellEnvAppliedKeys } from "max/plugin-sdk/test-live-auth";
 import {
   DEFAULT_LIVE_MUSIC_MODELS,
   parseCsvFilter,
@@ -26,7 +26,7 @@ import {
   redactLiveApiKey,
   resolveConfiguredLiveProviderModels,
   resolveLiveAuthStore,
-} from "aurotrone/plugin-sdk/test-media-generation";
+} from "max/plugin-sdk/test-media-generation";
 import { describe, expect, it, vi } from "vitest";
 import falPlugin from "./fal/index.js";
 import googlePlugin from "./google/index.js";
@@ -40,10 +40,10 @@ import {
 
 const LIVE = isLiveTestEnabled();
 const REQUIRE_PROFILE_KEYS =
-  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS);
+  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.MAX_LIVE_REQUIRE_PROFILE_KEYS);
 const describeLive = LIVE ? describe : describe.skip;
-const providerFilter = parseCsvFilter(process.env.AUROTRONE_LIVE_MUSIC_GENERATION_PROVIDERS);
-const envModelMap = parseProviderModelMap(process.env.AUROTRONE_LIVE_MUSIC_GENERATION_MODELS);
+const providerFilter = parseCsvFilter(process.env.MAX_LIVE_MUSIC_GENERATION_PROVIDERS);
+const envModelMap = parseProviderModelMap(process.env.MAX_LIVE_MUSIC_GENERATION_MODELS);
 
 type LiveProviderCase = {
   plugin: Parameters<typeof registerProviderPlugin>[0]["plugin"];

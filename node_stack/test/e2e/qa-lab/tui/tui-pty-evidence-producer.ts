@@ -3,7 +3,7 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   QA_EVIDENCE_FILENAME,
   readQaScenarioById,
@@ -21,7 +21,7 @@ const PROOF_MATRIX_FILENAME = "proof-matrix.json";
 const REPORT_FRESHNESS_TOLERANCE_MS = 2_000;
 const MAX_PATTERN_LENGTH = 1_024;
 const BUILT_CLI_REQUIREMENT =
-  "cliMode=built requires readable aurotrone.mjs and at least one readable dist/entry.js or dist/entry.mjs";
+  "cliMode=built requires readable max.mjs and at least one readable dist/entry.js or dist/entry.mjs";
 
 export const TUI_PTY_TEST_FILE_ALLOWLIST = [
   "src/tui/tui-pty-harness-assertion-test-support.test.ts",
@@ -265,22 +265,22 @@ async function buildTuiPtyVitestCommand(params: {
   const usesLocalPty = testFiles.includes(LOCAL_PTY_TEST_FILE);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    AUROTRONE_BEHAVIOR_EVIDENCE: "1",
-    AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
-    AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(
+    MAX_BEHAVIOR_EVIDENCE: "1",
+    MAX_VITEST_INCLUDE_FILE: includeFile,
+    MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(
       path.dirname(params.reportPath),
       "vitest-fs-module-cache",
     ),
   };
   if (usesLocalPty) {
-    env.AUROTRONE_TUI_PTY_INCLUDE_LOCAL = "1";
+    env.MAX_TUI_PTY_INCLUDE_LOCAL = "1";
   } else {
-    delete env.AUROTRONE_TUI_PTY_INCLUDE_LOCAL;
+    delete env.MAX_TUI_PTY_INCLUDE_LOCAL;
   }
   if (params.cliMode === "built") {
-    env.AUROTRONE_TUI_PTY_USE_BUILT_CLI = "1";
+    env.MAX_TUI_PTY_USE_BUILT_CLI = "1";
   } else {
-    delete env.AUROTRONE_TUI_PTY_USE_BUILT_CLI;
+    delete env.MAX_TUI_PTY_USE_BUILT_CLI;
   }
   return {
     command: process.execPath,
@@ -414,7 +414,7 @@ async function requireBuiltCliArtifacts(repoRoot: string, cliMode: TuiPtyCliMode
     return;
   }
   const [launcher, ...entries] = await Promise.allSettled(
-    ["aurotrone.mjs", "dist/entry.js", "dist/entry.mjs"].map((file) =>
+    ["max.mjs", "dist/entry.js", "dist/entry.mjs"].map((file) =>
       fs.access(path.join(repoRoot, file), fsConstants.R_OK),
     ),
   );

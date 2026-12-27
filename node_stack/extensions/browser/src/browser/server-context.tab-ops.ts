@@ -1,5 +1,5 @@
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   assertChromeMcpCdpTransportAllowed,
   resolveCdpControlPolicy,

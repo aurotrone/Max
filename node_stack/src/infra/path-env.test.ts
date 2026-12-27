@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareBinaryAvailability } from "../shared/config-eval.js";
-import { ensureAurotroneCliOnPath } from "./path-env.js";
+import { ensureMaxCliOnPath } from "./path-env.js";
 
 const state = vi.hoisted(() => ({
   dirs: new Set<string>(),
@@ -23,11 +23,11 @@ vi.mock("./env.js", () => ({
   isTruthyEnvValue: (value?: string) => value === "1" || value === "true",
 }));
 
-describe("ensureAurotroneCliOnPath", () => {
+describe("ensureMaxCliOnPath", () => {
   const envKeys = [
     "PATH",
-    "AUROTRONE_PATH_BOOTSTRAPPED",
-    "AUROTRONE_ALLOW_PROJECT_LOCAL_BIN",
+    "MAX_PATH_BOOTSTRAPPED",
+    "MAX_ALLOW_PROJECT_LOCAL_BIN",
     "MISE_DATA_DIR",
     "XDG_DATA_HOME",
     "LOCALAPPDATA",
@@ -73,9 +73,9 @@ describe("ensureAurotroneCliOnPath", () => {
   });
 
   function setupAppCliRoot(name: string) {
-    const tmp = abs(`/tmp/aurotrone-path/${name}`);
+    const tmp = abs(`/tmp/max-path/${name}`);
     const appBinDir = path.join(tmp, "AppBin");
-    const appCli = path.join(appBinDir, "aurotrone");
+    const appCli = path.join(appBinDir, "max");
     setDir(tmp);
     setDir(appBinDir);
     setExe(appCli);
@@ -94,14 +94,14 @@ describe("ensureAurotroneCliOnPath", () => {
     }
     vi.spyOn(os, "homedir").mockReturnValue(params.homeDir);
     vi.spyOn(process, "platform", "get").mockReturnValue(params.platform);
-    ensureAurotroneCliOnPath();
+    ensureMaxCliOnPath();
     return (process.env.PATH ?? "").split(path.delimiter);
   }
 
   function resetBootstrapEnv(pathValue = "/usr/bin") {
     process.env.PATH = pathValue;
-    delete process.env.AUROTRONE_PATH_BOOTSTRAPPED;
-    delete process.env.AUROTRONE_ALLOW_PROJECT_LOCAL_BIN;
+    delete process.env.MAX_PATH_BOOTSTRAPPED;
+    delete process.env.MAX_ALLOW_PROJECT_LOCAL_BIN;
     delete process.env.HOMEBREW_PREFIX;
     delete process.env.HOMEBREW_BREW_FILE;
     delete process.env.XDG_BIN_HOME;
@@ -113,10 +113,10 @@ describe("ensureAurotroneCliOnPath", () => {
   }
 
   it("discovers npm skill tools installed after startup and after restart", async () => {
-    const homeDir = tempDirs.make("aurotrone-npm-path-");
+    const homeDir = tempDirs.make("max-npm-path-");
     const execPath = process.execPath;
-    const binDir = path.join(homeDir, ".aurotrone", "tools", "node", "npm", "bin");
-    const bin = "aurotrone-npm-path-probe";
+    const binDir = path.join(homeDir, ".max", "tools", "node", "npm", "bin");
+    const bin = "max-npm-path-probe";
     if (process.getuid) {
       vi.spyOn(process, "getuid").mockReturnValue(501);
     }
@@ -147,7 +147,7 @@ describe("ensureAurotroneCliOnPath", () => {
     }
   }
 
-  it("prepends the bundled app bin dir when a sibling aurotrone exists", () => {
+  it("prepends the bundled app bin dir when a sibling max exists", () => {
     const { tmp, appBinDir } = setupAppCliRoot("case-bundled");
     resetBootstrapEnv();
 
@@ -161,7 +161,7 @@ describe("ensureAurotroneCliOnPath", () => {
   });
 
   it("keeps the current runtime directory ahead of system PATH hardening", () => {
-    const tmp = abs("/tmp/aurotrone-path/case-runtime-dir");
+    const tmp = abs("/tmp/max-path/case-runtime-dir");
     const nodeBinDir = path.join(tmp, "node-bin");
     const nodeExec = path.join(nodeBinDir, "node");
     setDir(tmp);
@@ -182,8 +182,8 @@ describe("ensureAurotroneCliOnPath", () => {
 
   it("is idempotent", () => {
     process.env.PATH = "/bin";
-    process.env.AUROTRONE_PATH_BOOTSTRAPPED = "1";
-    ensureAurotroneCliOnPath();
+    process.env.MAX_PATH_BOOTSTRAPPED = "1";
+    ensureMaxCliOnPath();
     expect(process.env.PATH).toBe("/bin");
   });
 
@@ -275,7 +275,7 @@ describe("ensureAurotroneCliOnPath", () => {
   it("only appends project-local node_modules/.bin when enabled via the environment", () => {
     const { tmp, appCli } = setupAppCliRoot("case-project-local");
     const localBinDir = path.join(tmp, "node_modules", ".bin");
-    const localCli = path.join(localBinDir, "aurotrone");
+    const localCli = path.join(localBinDir, "max");
     setDir(path.join(tmp, "node_modules"));
     setDir(localBinDir);
     setExe(localCli);
@@ -291,7 +291,7 @@ describe("ensureAurotroneCliOnPath", () => {
     expect(withoutOptIn.includes(localBinDir)).toBe(false);
 
     resetBootstrapEnv();
-    process.env.AUROTRONE_ALLOW_PROJECT_LOCAL_BIN = "1";
+    process.env.MAX_ALLOW_PROJECT_LOCAL_BIN = "1";
 
     const withOptIn = bootstrapPath({
       execPath: appCli,
@@ -306,9 +306,9 @@ describe("ensureAurotroneCliOnPath", () => {
     const { tmp, appCli } = setupAppCliRoot("case-deleted-cwd");
     const localBinDir = path.join(tmp, "node_modules", ".bin");
     setDir(localBinDir);
-    setExe(path.join(localBinDir, "aurotrone"));
+    setExe(path.join(localBinDir, "max"));
     resetBootstrapEnv();
-    process.env.AUROTRONE_ALLOW_PROJECT_LOCAL_BIN = "1";
+    process.env.MAX_ALLOW_PROJECT_LOCAL_BIN = "1";
     const cwdSpy = vi.spyOn(process, "cwd").mockImplementation(() => {
       throw new Error("ENOENT: uv_cwd");
     });
@@ -457,10 +457,10 @@ describe("ensureAurotroneCliOnPath", () => {
   it.each([".pnpm", "..cache"])(
     "ignores package-manager env roots derived from the active workspace (%s)",
     (packageManagerDir) => {
-      const homeDir = abs("/tmp/aurotrone-path/home");
+      const homeDir = abs("/tmp/max-path/home");
       const cwd = path.join(homeDir, "workspace");
       const appBinDir = path.join(homeDir, "app-bin");
-      const appCli = path.join(appBinDir, "aurotrone");
+      const appCli = path.join(appBinDir, "max");
       const pnpmHome = path.join(cwd, packageManagerDir);
       const npmPrefix = path.join(cwd, ".npm-prefix");
       const miseDataDir = path.join(cwd, "trojan");
@@ -501,10 +501,10 @@ describe("ensureAurotroneCliOnPath", () => {
   );
 
   it("ignores package-manager env roots whose existing parent resolves into the workspace", () => {
-    const homeDir = abs("/tmp/aurotrone-path/home");
+    const homeDir = abs("/tmp/max-path/home");
     const cwd = path.join(homeDir, "workspace");
     const appBinDir = path.join(homeDir, "app-bin");
-    const appCli = path.join(appBinDir, "aurotrone");
+    const appCli = path.join(appBinDir, "max");
     for (const dir of [homeDir, cwd, appBinDir]) {
       setDir(dir);
     }
@@ -517,7 +517,7 @@ describe("ensureAurotroneCliOnPath", () => {
 
     const realpathNative = vi.spyOn(fs.realpathSync, "native").mockImplementation((candidate) => {
       const value = String(candidate);
-      if (value === "/tmp/workspace-link" || value === path.join(homeDir, ".aurotrone")) {
+      if (value === "/tmp/workspace-link" || value === path.join(homeDir, ".max")) {
         return cwd;
       }
       if (value === cwd || value === homeDir) {
@@ -536,7 +536,7 @@ describe("ensureAurotroneCliOnPath", () => {
 
       expect(updated).not.toContain(process.env.PNPM_HOME);
       expect(updated).not.toContain(path.join(process.env.PNPM_HOME, "bin"));
-      expect(updated).not.toContain(path.join(homeDir, ".aurotrone", "tools", "node", "npm", "bin"));
+      expect(updated).not.toContain(path.join(homeDir, ".max", "tools", "node", "npm", "bin"));
     } finally {
       realpathNative.mockRestore();
     }
@@ -565,7 +565,7 @@ describe("ensureAurotroneCliOnPath", () => {
     {
       name: "appends Linuxbrew dirs after system dirs",
       setup: () => {
-        const tmp = abs("/tmp/aurotrone-path/case-linuxbrew");
+        const tmp = abs("/tmp/max-path/case-linuxbrew");
         const execDir = path.join(tmp, "exec");
         setDir(tmp);
         setDir(execDir);

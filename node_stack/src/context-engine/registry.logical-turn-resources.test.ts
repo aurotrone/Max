@@ -322,7 +322,7 @@ describe("logical-turn native resources", () => {
         expect.soft(foreignDrained).toBe(true);
       }
       vi.useFakeTimers();
-      vi.stubEnv("AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS", "25");
+      vi.stubEnv("MAX_AGENT_CLEANUP_TIMEOUT_MS", "25");
       const cleanup = cleanupScope.run(() => lease.dispose());
       pending.push(cleanup);
       await vi.advanceTimersByTimeAsync(25);

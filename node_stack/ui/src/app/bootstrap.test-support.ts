@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { vi } from "vitest";
 import type { AgentsListResult } from "../api/types.ts";
 import type { BootRecord } from "./boot-record.ts";

@@ -46,7 +46,7 @@ if (mode === "build") {
         ? await prepareWorkerBundle({
             packageRoot,
             cacheDir: temporaryRoot,
-            aurotroneVersion: build.version,
+            maxVersion: build.version,
             protocolFeatures: [],
           })
         : await prepareNodeBootstrapArtifact(

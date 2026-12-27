@@ -3,13 +3,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { claimCronRunReceiptInDatabase } from "../cron/store/run-receipt-store.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { recordAuditEventInDatabase } from "./audit-event-store.js";
 import { recordExecutionDecisionFactInDatabase } from "./execution-decision-facts.js";
 import { receipt, seedExecutionContext } from "./execution-decision-facts.test-support.js";
@@ -37,7 +37,7 @@ const stages = [
   { prefix: "c", owner: "cron_run_receipts" },
 ] as const;
 type Stage = (typeof stages)[number]["prefix"];
-let options: { env: { AUROTRONE_STATE_DIR: string } };
+let options: { env: { MAX_STATE_DIR: string } };
 let db: EngineConnection;
 
 function inspect(decisionCursor: string, executionId = "execution-local") {
@@ -57,8 +57,8 @@ async function expectUnretained(decisionCursor: string, executionId?: string) {
 
 beforeAll(async () => {
   vi.spyOn(Date, "now").mockReturnValue(now);
-  options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("decision-cursors-") } };
-  const database = openAurotroneStateDatabase(options);
+  options = { env: { MAX_STATE_DIR: tempDirs.make("decision-cursors-") } };
+  const database = openMaxStateDatabase(options);
   db = database.db;
   ensureExecutionOwnerLifecycleBindingSchema(db);
   for (const scope of ["local", "foreign", "sibling"]) {
@@ -142,8 +142,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -168,9 +168,9 @@ describe("inspection decision cursor rejection matrix", () => {
   it.each([false, true])(
     "rejects a generic bookmark after restoring a snapshot without its table (cron receipt: %s)",
     async (hasCron) => {
-      const fixture = { env: { AUROTRONE_STATE_DIR: tempDirs.make("decision-restore-") } };
+      const fixture = { env: { MAX_STATE_DIR: tempDirs.make("decision-restore-") } };
       const context = seedExecutionContext(fixture);
-      const database = openAurotroneStateDatabase(fixture);
+      const database = openMaxStateDatabase(fixture);
       if (hasCron) {
         const handle = {
           receiptId: "prior-cron",
@@ -217,9 +217,9 @@ describe("inspection decision cursor rejection matrix", () => {
       expect(cursor).toMatch(/^g:200:[1-9]\d*$/);
       expect((await page(cursor)).decisions.map((row) => row.receiptId)).toEqual(["second"]);
 
-      await closeAurotroneStateDatabaseByPathAsync(database.path);
+      await closeMaxStateDatabaseByPathAsync(database.path);
       renameSync(snapshot, database.path);
-      expect(tableExists(openAurotroneStateDatabase(fixture).db, "execution_decision_facts")).toBe(
+      expect(tableExists(openMaxStateDatabase(fixture).db, "execution_decision_facts")).toBe(
         false,
       );
       const restarted = await page();

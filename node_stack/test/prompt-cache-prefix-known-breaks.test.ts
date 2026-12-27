@@ -56,7 +56,7 @@ describe("prefix changes", () => {
     const system = (listed: boolean, suffix = "unchanged instructions", docsListed = listed) =>
       JSON.stringify([
         {
-          text: `rules\nDeferred tools: read${listed ? ", web_fetch" : ""}, write\nA missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check \`session_status\` with \`capabilities=true\`, then ${docsListed ? "the docs index https://docs.aurotrone.ai/llms.txt" : "the local docs"}.\n${suffix}`,
+          text: `rules\nDeferred tools: read${listed ? ", web_fetch" : ""}, write\nA missing tool is this session's limit, not Max's. Before saying Max cannot do something, check \`session_status\` with \`capabilities=true\`, then ${docsListed ? "the docs index https://docs.max.ai/llms.txt" : "the local docs"}.\n${suffix}`,
         },
       ]);
     const previous = { ...request(["u1", "a1"]), system: system(remove) };
@@ -98,7 +98,7 @@ describe("prefix changes", () => {
 
   it("finds the latest human text before a runtime update without crossing a reply", () => {
     const update =
-      "Aurotrone runtime context:\nSystem prompt update.\nNew skill\nEnd Aurotrone runtime context.";
+      "Max runtime context:\nSystem prompt update.\nNew skill\nEnd Max runtime context.";
     const human = "TARGET after skill 2";
     const coalesced = request([
       JSON.stringify({
@@ -151,7 +151,7 @@ describe("prefix changes", () => {
     expect(isAutomaticFixtureInput(resultOnly, "subagent")).toBe(false);
     expect(isHumanFixtureInput(resultOnly, "child-done")).toBe(false);
     const message = (role: string, content: unknown) => JSON.stringify({ role, content });
-    const continuation = message("user", "Continue the Aurotrone runtime event.");
+    const continuation = message("user", "Continue the Max runtime event.");
     expect(
       isAutomaticFixtureInput(
         request([

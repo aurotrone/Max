@@ -1,8 +1,8 @@
 import { readFileSync, type WriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveQaStagedBundledPluginsRoot } from "./bundled-plugin-staging.js";
 import * as gatewaySetup from "./gateway-child-setup.js";
@@ -27,8 +27,8 @@ const artifactDirs: string[] = [];
 const privateStateDirs: string[] = [];
 beforeEach(() => {
   rpcStop.mockReset().mockResolvedValue(undefined);
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -123,7 +123,7 @@ if (command === "descendant") {
 } else if (command === "models") {
   for await (const ignored of process.stdin) {}
   if (process.env.QA_PRIVATE_STATE === "1") {
-    fs.chmodSync(process.env.AUROTRONE_STATE_DIR, 0);
+    fs.chmodSync(process.env.MAX_STATE_DIR, 0);
   }
   process.exit(0);
 }
@@ -614,7 +614,7 @@ http.createServer((request, response) => {`,
         expectDead(pids());
         expect((await readArtifacts(preserveToDir))[0]).toContain("QA_GATEWAY_ATTEMPT_1");
         await expect(
-          fs.stat(path.join(tempRoot, "state", "state", "aurotrone.sqlite")),
+          fs.stat(path.join(tempRoot, "state", "state", "max.sqlite")),
         ).rejects.toMatchObject({ code: "EACCES" });
         await fs.chmod(path.join(tempRoot, "state"), 0o700);
         await originalRm(tempRoot, { recursive: true, force: true });

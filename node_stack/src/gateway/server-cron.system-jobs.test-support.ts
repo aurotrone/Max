@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CronFixture } from "./server-cron.context.test-support.js";
 
 export function registerGatewayCronSystemJobTests({
@@ -7,12 +7,12 @@ export function registerGatewayCronSystemJobTests({
   withCronService,
   setRuntimeConfig,
 }: {
-  createCronConfig: (name: string) => AurotroneConfig;
+  createCronConfig: (name: string) => MaxConfig;
   withCronService: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     run: (state: CronFixture) => Promise<void>,
   ) => Promise<void>;
-  setRuntimeConfig: (cfg: AurotroneConfig) => void;
+  setRuntimeConfig: (cfg: MaxConfig) => void;
 }) {
   it("never recreates a deleted automation during Gateway startup or config reload", async () => {
     const cfg = createCronConfig("server-cron-no-monitor-reprovision");

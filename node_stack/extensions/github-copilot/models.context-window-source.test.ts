@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { fetchCopilotModelCatalog } from "./models.js";
 
 const fixture = vi.hoisted(() => ({ limits: {} as Record<string, unknown> }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   ssrfPolicyFromHttpBaseUrlAllowedOrigin: () => ({}),
   fetchWithSsrFGuard: async () => ({
     response: Response.json({

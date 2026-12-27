@@ -107,7 +107,7 @@ export async function recoverInterruptedManagedUpdate(params: {
     let warning: string | undefined;
     if (loadPluginCohortRecovery(params.runId, { allowNativeRead: true })) {
       const repaired = await params.finalize().catch((error: unknown) => {
-        warning = `Plugin recovery remains pending (${String(error)}); run aurotrone update repair before the next update.`;
+        warning = `Plugin recovery remains pending (${String(error)}); run max update repair before the next update.`;
         return readManagedHandoffUpdateRun(params.runId);
       });
       assertCurrent();

@@ -143,15 +143,15 @@ it("loads restored generated JSONC on the first writable catalog request", async
     env: fixture.env,
     pluginCatalogWrites: { [encodePluginModelCatalogRelativePath(PLUGIN_ID)]: contents },
   });
-  const stateDir = makeTempDir("aurotrone-restored-catalog-");
+  const stateDir = makeTempDir("max-restored-catalog-");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  const database = "aurotrone-agent.sqlite";
+  const database = "max-agent.sqlite";
   await createVerifiedSqliteSnapshot({
     sourcePath: path.join(fixture.agentDir, database),
     targetPath: path.join(agentDir, database),
   });
-  const env = { ...fixture.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...fixture.env, MAX_STATE_DIR: stateDir };
   const input = catalogInput({ ...fixture, agentDir, env });
   const retirement = new AbortController();
   retireAfterTest(() => retirement.abort());

@@ -1,23 +1,23 @@
-import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
-import { imageResultFromFile } from "aurotrone/plugin-sdk/channel-actions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AgentToolResult } from "max/plugin-sdk/agent-core";
+import { imageResultFromFile } from "max/plugin-sdk/channel-actions";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
-} from "aurotrone/plugin-sdk/param-readers";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/param-readers";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   formatErrorMessage,
   truncateSanitizedExternalContent,
   wrapExternalContent,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import {
   asRecord,
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_MAX_LIVE_TOOL_RESULT_CHARS } from "max/plugin-sdk/text-utility-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { resolveRuntimeImageSanitization } from "./browser-tool.runtime.js";
 import type { BrowserClientTarget } from "./browser/client-request.js";
 import { browserSnapshot } from "./browser/client.js";
@@ -180,7 +180,7 @@ function isAriaRefsUnsupportedError(err: unknown): boolean {
 }
 
 export async function executeSnapshotAction(params: {
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
   input: Record<string, unknown>;
   target: BrowserClientTarget;
   profile?: string;
@@ -383,7 +383,7 @@ export async function executeSnapshotAction(params: {
 }
 
 export async function appendNavigatedPageState(params: {
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
   result: AgentToolResult<unknown>;
   targetId?: string;
   target: BrowserClientTarget;

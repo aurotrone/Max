@@ -5,7 +5,7 @@ Adds the `lobster` agent tool as an **optional** plugin tool.
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/lobster
+max plugins install @max/lobster
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -13,8 +13,8 @@ Restart the Gateway after installing or updating the plugin.
 ## What this is
 
 - Lobster is a standalone workflow shell (typed JSON-first pipelines + approval/input checkpoints).
-- This plugin integrates Lobster with Aurotrone _without core changes_.
-- Input checkpoints return the question and schema; resume with `responseJson` containing the user's answer as JSON. See [structured input](https://docs.aurotrone.ai/tools/lobster#structured-input).
+- This plugin integrates Lobster with Max _without core changes_.
+- Input checkpoints return the question and schema; resume with `responseJson` containing the user's answer as JSON. See [structured input](https://docs.max.ai/tools/lobster#structured-input).
 
 The tool's optional `cwd` is relative to the Gateway working directory. Nonblank
 values preserve leading and trailing whitespace as part of the directory name;
@@ -47,19 +47,19 @@ Enable it in an agent allowlist:
 }
 ```
 
-## Using `aurotrone.invoke` (Lobster → Aurotrone tools)
+## Using `max.invoke` (Lobster → Max tools)
 
-Some Lobster pipelines may include a `aurotrone.invoke` step to call back into Aurotrone tools/plugins (for example: `gog` for Google Workspace, `gh` for GitHub, `message.send`, etc.).
+Some Lobster pipelines may include a `max.invoke` step to call back into Max tools/plugins (for example: `gog` for Google Workspace, `gh` for GitHub, `message.send`, etc.).
 
-For this to work, the Aurotrone Gateway must expose the tool bridge endpoint and the target tool must be allowed by policy:
+For this to work, the Max Gateway must expose the tool bridge endpoint and the target tool must be allowed by policy:
 
-- Aurotrone provides an HTTP endpoint: `POST /tools/invoke`.
+- Max provides an HTTP endpoint: `POST /tools/invoke`.
 - The request is gated by **gateway auth** (e.g. `Authorization: Bearer …` when token auth is enabled).
-- The invoked tool is gated by **tool policy** (global + per-agent + provider + group policy). If the tool is not allowed, Aurotrone returns `404 Tool not available`.
+- The invoked tool is gated by **tool policy** (global + per-agent + provider + group policy). If the tool is not allowed, Max returns `404 Tool not available`.
 
 ### Allowlisting recommended
 
-To avoid letting workflows call arbitrary tools, set a tight allowlist on the agent that will be used by `aurotrone.invoke`.
+To avoid letting workflows call arbitrary tools, set a tight allowlist on the agent that will be used by `max.invoke`.
 
 Example (allow only a small set of tools):
 
@@ -86,17 +86,17 @@ Notes:
 
 ## Security
 
-- Runs Lobster in process via the published `@aurotrone/lobster/core` runtime.
+- Runs Lobster in process via the published `@max/lobster/core` runtime.
 - Does not manage OAuth/tokens.
 - Uses timeouts, stdout caps, and strict JSON envelope parsing.
 
 ## Docs
 
-- https://docs.aurotrone.ai/tools/lobster
+- https://docs.max.ai/tools/lobster
 
 ## Package
 
 - Plugin id: `lobster`
 - Tool: `lobster`
-- Package: `@aurotrone/lobster`
-- Minimum Aurotrone host: `2026.4.25`
+- Package: `@max/lobster`
+- Minimum Max host: `2026.4.25`

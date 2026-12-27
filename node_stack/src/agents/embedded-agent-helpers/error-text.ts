@@ -1,14 +1,14 @@
-import { LOCAL_SERVICE_ERROR_CODE } from "@aurotrone/ai/diagnostics";
+import { LOCAL_SERVICE_ERROR_CODE } from "@max/ai/diagnostics";
 import {
   formatReasoningDisabledError,
   REASONING_DISABLED_ERROR_CODE,
-} from "@aurotrone/llm-core/diagnostics";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/llm-core/diagnostics";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { REPETITIVE_OUTPUT_ERROR_MESSAGE } from "../../../packages/agent-core/src/errors.js";
 import { TOOL_REPEAT_LIMIT_CODE } from "../../../packages/agent-core/src/tool-repeat-guard.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import { REPETITIVE_OUTPUT_ERROR_CODE, type AssistantHistoryMessage } from "../../llm/types.js";
 import { isTerminalAssistantError } from "../../llm/utils/retry.js";
@@ -71,31 +71,31 @@ import { buildAssistantFailoverSignal } from "./assistant-message-failures.js";
 import { classifyProviderRuntimeFailureKind } from "./provider-runtime-failure.js";
 const log = createSubsystemLogger("errors");
 const TOOL_REPEAT_LIMIT_FALLBACK =
-  "Aurotrone stopped this turn: the model repeated the same tool call too many times. Send a new message to continue.";
+  "Max stopped this turn: the model repeated the same tool call too many times. Send a new message to continue.";
 const sandboxToolPolicyAuditMessages = new WeakSet<AssistantHistoryMessage>();
 export const GENERIC_ASSISTANT_ERROR_TEXT = "LLM request failed.";
 export const SYNTHESIZED_TIMEOUT_ERROR_TEXT = "LLM request timed out.";
 const MODEL_NOT_FOUND_USER_TEXT =
-  "This model was not found. Choose another model in the Aurotrone app.";
+  "This model was not found. Choose another model in the Max app.";
 const RUNTIME_FAILURE_COPY: Partial<
   Record<ReturnType<typeof classifyProviderRuntimeFailureKind>, string>
 > = {
   auth_refresh:
-    "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
+    "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.",
   ...TEMPORARY_AUTHORIZATION_COPY,
   refresh_timeout:
-    "Signing in took too long. Try again in a moment. If it keeps happening, sign in again under Models in the Aurotrone app.",
+    "Signing in took too long. Try again in a moment. If it keeps happening, sign in again under Models in the Max app.",
   callback_timeout:
     "Sign-in wasn't completed. Try signing in again. If asked for a link, paste the full link from your browser.",
   auth_scope:
-    "This login doesn't have the access Aurotrone needs. Sign in again under Models in the Aurotrone app.",
+    "This login doesn't have the access Max needs. Sign in again under Models in the Max app.",
   auth_html:
-    "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
+    "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.",
   auth_invalid_token: AUTH_INVALID_TOKEN_USER_TEXT,
   upstream_html:
-    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+    "Couldn't reach the AI service. Try again in a moment. If it continues, open Settings → Logs in the Max app or run `max logs --follow`.",
   proxy:
-    "Couldn't connect to the AI service. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+    "Couldn't connect to the AI service. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
   tls_certificate: TLS_CERTIFICATE_ERROR_USER_TEXT,
   model_not_found: MODEL_NOT_FOUND_USER_TEXT,
 };
@@ -104,7 +104,7 @@ const TOOL_CALL_INPUT_MISSING_RE =
 const TOOL_CALL_INPUT_PATH_RE =
   /messages\.\d+\.content\.\d+\.tool_(?:use|call)\.(?:input|arguments)/i;
 type AssistantErrorTextOptions = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   provider?: string;
@@ -363,7 +363,7 @@ export function formatUserFacingAssistantError(
     return {
       text:
         msg.errorMessage &&
-        /^Aurotrone stopped this turn: the model called (?:[\w.-]{1,64}|a tool) with the same arguments \d+ times in a row\. Send a new message to continue\.$/.test(
+        /^Max stopped this turn: the model called (?:[\w.-]{1,64}|a tool) with the same arguments \d+ times in a row\. Send a new message to continue\.$/.test(
           msg.errorMessage,
         )
           ? msg.errorMessage

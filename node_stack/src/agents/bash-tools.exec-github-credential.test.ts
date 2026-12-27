@@ -4,13 +4,13 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import {
   clearGatewayAgentCliShim,
   prepareGatewayAgentCliShim,
-} from "../infra/aurotrone-cli-shim.js";
+} from "../infra/max-cli-shim.js";
 import { runExec } from "../process/exec.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
@@ -128,7 +128,7 @@ describe.skipIf(process.platform === "win32")("local GitHub credential launch bo
       let release: Awaited<ReturnType<typeof fs.open>> | undefined;
       try {
         await withEnvAsync(
-          { AUROTRONE_STATE_DIR: path.join(root, "state"), SHELL: "/bin/sh" },
+          { MAX_STATE_DIR: path.join(root, "state"), SHELL: "/bin/sh" },
           async () => {
             await prepareGatewayAgentCliShim();
             const bin = path.join(root, "tools");
@@ -309,7 +309,7 @@ printf 'stream input\\n' | gh args 'two words' 'two\nlines'`,
     const prepared = prepareGitHubToolEnvironment({
       config: { tools: { github: { profileId: "ghp_11111111111111111111111111111111" } } },
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: root },
+      env: { MAX_STATE_DIR: root },
     });
     profileDir = expectDefined(prepared.localIdentityEnv.GH_CONFIG_DIR, "managed GitHub profile");
     hostsPath = path.join(profileDir, "hosts.yml");

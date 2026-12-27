@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { isCodexRemoteExecPlacementSandbox } from "./config-parsing.js";
 import type { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import {
@@ -54,7 +54,7 @@ const ALLOWED_CONTROL_PLANE_METHODS = new Set([
 export function resolveCodexAppServerDirectSandboxBypassBlock(params: {
   method: string;
   requestParams?: unknown;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -93,7 +93,7 @@ export function resolveCodexAppServerDirectSandboxBypassBlock(params: {
   });
   return sandboxBlock &&
     params.method === "thread/start" &&
-    hasAurotroneSandboxEnvironmentSelection(params.requestParams)
+    hasMaxSandboxEnvironmentSelection(params.requestParams)
     ? undefined
     : sandboxBlock;
 }
@@ -157,7 +157,7 @@ export function resolveCodexNativeExecutionBlock(
 }
 
 export function resolveCodexNativeSandboxBlock(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -183,7 +183,7 @@ export function resolveCodexNativeSandboxBlock(params: {
     : undefined;
 }
 
-function hasAurotroneSandboxEnvironmentSelection(value: unknown): boolean {
+function hasMaxSandboxEnvironmentSelection(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
   }
@@ -195,7 +195,7 @@ function hasAurotroneSandboxEnvironmentSelection(value: unknown): boolean {
       (environment) =>
         isRecord(environment) &&
         typeof environment.environmentId === "string" &&
-        environment.environmentId.startsWith("aurotrone-sandbox-") &&
+        environment.environmentId.startsWith("max-sandbox-") &&
         typeof environment.cwd === "string" &&
         environment.cwd.trim().length > 0,
     )
@@ -204,14 +204,14 @@ function hasAurotroneSandboxEnvironmentSelection(value: unknown): boolean {
 
 function formatCodexNativeSandboxBlock(params: { surface: string }): string {
   return [
-    `Codex-native ${params.surface} is unavailable because Aurotrone sandboxing is active for this session.`,
-    "This mode cannot route execution through the Aurotrone sandbox backend.",
+    `Codex-native ${params.surface} is unavailable because Max sandboxing is active for this session.`,
+    "This mode cannot route execution through the Max sandbox backend.",
     "Use a normal Codex harness turn, or run an intentionally unsandboxed session.",
   ].join(" ");
 }
 
 function resolveCodexNativeNodeExecBlock(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -231,7 +231,7 @@ function resolveCodexNativeNodeExecBlock(params: {
 }
 
 const NATIVE_CONVERSATION_INTERACTIVE_APPROVALS_UNAVAILABLE =
-  "Aurotrone native Codex conversation binding cannot route interactive approvals yet; use the Codex harness or explicit /acp spawn codex for that workflow.";
+  "Max native Codex conversation binding cannot route interactive approvals yet; use the Codex harness or explicit /acp spawn codex for that workflow.";
 
 export function assertNativeConversationApprovalPolicySupported(
   runtime: Pick<

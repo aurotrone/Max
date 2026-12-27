@@ -15,7 +15,7 @@ function createContext(state: BrowserServerState = {} as BrowserServerState): Br
 }
 
 function cacheScope(documentIdentity: string) {
-  return { profile: "aurotrone", targetId: "tab-1", documentIdentity, family };
+  return { profile: "max", targetId: "tab-1", documentIdentity, family };
 }
 
 describe("snapshot delta cache", () => {

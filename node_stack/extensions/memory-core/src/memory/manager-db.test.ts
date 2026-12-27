@@ -6,7 +6,7 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
 import {
@@ -124,7 +124,7 @@ describe("memory manager database publication", () => {
   afterAll(() => resetMemoryCoreStateForTests());
 
   beforeEach(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-memory-db-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-memory-db-"));
   });
 
   afterEach(async () => {

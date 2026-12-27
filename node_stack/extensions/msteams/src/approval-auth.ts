@@ -1,6 +1,6 @@
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import { normalizeMSTeamsMessagingTarget, normalizeMSTeamsUserInput } from "./resolve-allowlist.js";
 

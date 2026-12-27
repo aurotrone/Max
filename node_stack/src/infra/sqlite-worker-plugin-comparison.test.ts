@@ -1,6 +1,6 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -14,16 +14,16 @@ import {
   upsertPluginStateEntry,
 } from "../plugin-state/plugin-state-store.kernel.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -36,16 +36,16 @@ function fixture(
     overflowPolicy?: "reject-new" | "evict-oldest";
   } = {},
 ) {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("aurotrone-plugin-comparison-") };
+  const env = { MAX_STATE_DIR: dirs.make("max-plugin-comparison-") };
   const params = { namespace, maxEntries: 4, env, ...options };
   return {
     env,
     store: createPluginStateKeyedStore<{ count: number }>("comparison-proof", params),
     legacy: createPluginStateSyncKeyedStore<{ count: number }>("comparison-proof", params),
-    native: () => openAurotroneStateDatabase({ env }),
+    native: () => openMaxStateDatabase({ env }),
     seed(key: string, valueJson: string, createdAt: number, expiresAt: number | null) {
       upsertPluginStateEntry(
-        openAurotroneStateDatabase({ env }).db,
+        openMaxStateDatabase({ env }).db,
         bindPluginStateEntry({
           pluginId: "comparison-proof",
           namespace,
@@ -226,7 +226,7 @@ describe("plugin state data-only comparison", () => {
     await expect(
       f.store.compareAndApply("other", observed.comparison, keep()),
     ).rejects.toMatchObject({ code: "PLUGIN_STATE_INVALID_INPUT" });
-    f.env.AUROTRONE_STATE_DIR = dirs.make("aurotrone-plugin-retarget-");
+    f.env.MAX_STATE_DIR = dirs.make("max-plugin-retarget-");
     await f.store.register("counter", { count: 1 });
     await expect(
       f.store.compareAndApply("counter", observed.comparison, keep()),
@@ -251,8 +251,8 @@ describe("plugin state data-only comparison", () => {
     const f = fixture("keep-ownership");
     await f.store.register("counter", { count: 1 });
     const observed = await f.store.observe("counter");
-    claimAurotroneStateOwnership("comparison-owner", {
-      env: { ...f.env, AUROTRONE_SUPERVISOR_MODE: "external" },
+    claimMaxStateOwnership("comparison-owner", {
+      env: { ...f.env, MAX_SUPERVISOR_MODE: "external" },
     });
     for (const operation of ["update", "delete"] as const) {
       await expect(

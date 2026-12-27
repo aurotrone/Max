@@ -1,8 +1,8 @@
-import { asOptionalRecord as toRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as toRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 
 const AGENT_CONTROL_MARK = "::";
 

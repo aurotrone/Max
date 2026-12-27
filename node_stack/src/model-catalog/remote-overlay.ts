@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { compareAurotroneVersions } from "../config/version.js";
+import type { ModelCatalogProvider } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
+import { compareMaxVersions } from "../config/version.js";
 import { AsyncContext } from "../shared/async-context.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { VERSION } from "../version.js";
 import { bundledCatalogGeneratedAt } from "./bundled-catalog-stamp.js";
 import {
@@ -28,14 +28,14 @@ export type RemoteCatalogPublicationResult = "published" | "unchanged" | "supers
 export type { ActiveRemoteModelCatalog } from "./remote-overlay.types.js";
 
 const remoteCatalogScope = new AsyncContext<{ catalog: ActiveRemoteModelCatalog | null }>(
-  Symbol.for("aurotrone.remoteModelCatalogScope"),
+  Symbol.for("max.remoteModelCatalogScope"),
 );
 
 function isCompatible(bundle: RemoteModelCatalogWireBundle): boolean {
   if (!bundle.minVersion) {
     return true;
   }
-  const comparison = compareAurotroneVersions(VERSION, bundle.minVersion);
+  const comparison = compareMaxVersions(VERSION, bundle.minVersion);
   return comparison !== null && comparison >= 0;
 }
 
@@ -95,7 +95,7 @@ export async function prepareRemoteModelCatalogStartupSnapshot(
   if (bundledGeneratedAt === undefined) {
     return publishRemoteModelCatalogStartupSnapshot(null);
   }
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   let snapshot: ActiveRemoteModelCatalog | null;
   try {
     snapshot = selectCompatibleRemoteModelCatalog(
@@ -126,7 +126,7 @@ export function runOutsideRemoteModelCatalogSnapshot<T>(run: () => T): T {
 }
 
 async function readStoredRemoteModelCatalog(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<{ snapshot: ActiveRemoteModelCatalog; bundledGeneratedAt: number } | undefined> {
   if (!isRemoteModelCatalogRefreshEnabled(config)) {
     return undefined;
@@ -135,7 +135,7 @@ async function readStoredRemoteModelCatalog(
   if (bundledGeneratedAt === undefined) {
     return undefined;
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const snapshot = selectCompatibleRemoteModelCatalog(
     await readRemoteModelCatalogAsync(context),
     bundledGeneratedAt,
@@ -147,7 +147,7 @@ async function readStoredRemoteModelCatalog(
 }
 
 export async function readRemoteModelCatalogUpdate(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<ActiveRemoteModelCatalog | undefined> {
   const stored = await readStoredRemoteModelCatalog(config);
   return stored && stored.snapshot.generatedAt > stored.bundledGeneratedAt
@@ -156,7 +156,7 @@ export async function readRemoteModelCatalogUpdate(
 }
 
 export async function readRemoteModelCatalogProviderRecommendations(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: string,
 ): Promise<readonly string[] | undefined> {
   return (await readStoredRemoteModelCatalog(config))?.snapshot.recommendations[
@@ -176,7 +176,7 @@ export function publishRemoteModelCatalogSnapshot(
 }
 
 export function getActiveRemoteModelCatalog(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ActiveRemoteModelCatalog | undefined {
   if (!isRemoteModelCatalogRefreshEnabled(config)) {
     return undefined;
@@ -188,7 +188,7 @@ export function getActiveRemoteModelCatalog(
 }
 
 export function getRemoteModelCatalogProviderOverlay(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: string,
 ): ModelCatalogProvider | undefined {
   const providerId = normalizeProviderId(provider);
@@ -196,7 +196,7 @@ export function getRemoteModelCatalogProviderOverlay(
 }
 
 export function getRemoteModelCatalogProviderRecommendations(
-  config: AurotroneConfig,
+  config: MaxConfig,
   provider: string,
 ): readonly string[] | undefined {
   const providerId = normalizeProviderId(provider);

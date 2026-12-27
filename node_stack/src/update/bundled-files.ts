@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertNoSymlinkParents } from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
+import { assertNoSymlinkParents } from "@max/fs-safe/advanced";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
 import * as contract from "../../scripts/lib/package-dist-inventory-contract.mts";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { resolveZstdCodec } from "../infra/zstd-codec.js";

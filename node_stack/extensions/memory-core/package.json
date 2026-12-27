@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/memory-core",
+  "name": "@max/memory-core",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone core memory search plugin",
+  "description": "Max core memory search plugin",
   "type": "module",
   "exports": {
     "./api.js": "./api.ts",
@@ -10,7 +10,7 @@
     "./worker-api.js": "./worker-api.ts"
   },
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "@solidjs/web": "2.0.5",
     "solid-js": "2.0.5",
     "json5": "2.2.3",
@@ -19,26 +19,26 @@
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "@solidjs/compiler": "2.0.4",
     "esbuild": "0.28.2",
-    "aurotrone": "workspace:*"
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "controlUi": "./browser/index.tsx",
     "assetScripts": {
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/memory-core",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/memory-core --copy",
       "buildOutputs": [
-        "dist/aurotrone.plugin.json"
+        "dist/max.plugin.json"
       ]
     },
     "build": {

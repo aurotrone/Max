@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.js";
 import type { ModelRef } from "./model-ref-shared.js";
 
 export function resolveConfiguredProviderFallback(params: {
-  cfg: Pick<AurotroneConfig, "models">;
+  cfg: Pick<MaxConfig, "models">;
   excludedModel?: ModelRef;
 }): ModelRef | null {
   const configuredProviders = params.cfg.models?.providers;

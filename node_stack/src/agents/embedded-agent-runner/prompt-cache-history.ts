@@ -1,5 +1,5 @@
 import { hash } from "node:crypto";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import { isOwnedTranscriptPayload } from "../../config/sessions/transcript-json.js";
 import type { Message } from "../../llm/types.js";
@@ -8,7 +8,7 @@ import { isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
 export const MAX_HISTORY_DIFF_FIELDS = 8;
 const MESSAGE_ENVELOPE_OMITTED_FIELDS = new Set([
   "content",
-  "__aurotrone",
+  "__max",
   "display",
   "provenance",
   "idempotencyKey",
@@ -240,7 +240,7 @@ const HISTORY_BLOCK_FIELDS = new Set([
   "textSignature",
   "thinking",
   "thinkingSignature",
-  "aurotroneReasoningReplay",
+  "maxReasoningReplay",
   "id",
   "name",
   "arguments",

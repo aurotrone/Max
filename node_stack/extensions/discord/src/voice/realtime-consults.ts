@@ -1,5 +1,5 @@
-import { formatErrorMessage, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { formatErrorMessage, readErrorName } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   buildRealtimeVoiceAgentErrorProviderResult,
   classifyRealtimeVoiceConsultToolCall,
@@ -15,8 +15,8 @@ import {
   type RealtimeVoiceSessionHarness,
   type RealtimeVoiceToolCallEvent,
   type RealtimeVoiceWakeNamePolicy,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import {
   handleDiscordVoiceAgentControlToolCall,
   logDiscordVoiceAgentControlResult,
@@ -39,7 +39,7 @@ const DISCORD_REALTIME_FORCED_CONSULT_FALLBACK_DELAY_MS = 200;
 
 const CANCELLED_CONSULT_RESULT = {
   status: "cancelled",
-  message: "Aurotrone cancelled this consult before completion. Do not restart it.",
+  message: "Max cancelled this consult before completion. Do not restart it.",
 } satisfies AgentProxyConsultResult;
 
 type AgentProxyConsultResult =
@@ -611,7 +611,7 @@ export class DiscordRealtimeConsults {
         : alreadyDelivered
           ? {
               status: "already_delivered",
-              message: "Aurotrone already delivered this answer to Discord voice. Do not repeat it.",
+              message: "Max already delivered this answer to Discord voice. Do not repeat it.",
             }
           : result;
     if (terminal && session.bridge.supportsToolResultSuppression !== false) {

@@ -4,9 +4,9 @@ import {
   assertDirectoryIdentitySync,
   readDirectoryIdentity,
   type DirectoryIdentity,
-} from "@aurotrone/fs-safe/advanced";
-import { sha256File } from "@aurotrone/fs-safe/durability";
-import { root, type Root } from "@aurotrone/fs-safe/root";
+} from "@max/fs-safe/advanced";
+import { sha256File } from "@max/fs-safe/durability";
+import { root, type Root } from "@max/fs-safe/root";
 import type { SkillLibraryFile } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { removePathWithinRoot } from "../../infra/fs-safe-remove.js";
@@ -16,7 +16,7 @@ import { ensureWritableSkillDirectories } from "./skill-directory-modes.js";
 import { shouldSyncSkillPath } from "./skill-paths.js";
 
 const fsp = fs.promises;
-const MANIFEST = ".aurotrone-sync.json";
+const MANIFEST = ".max-sync.json";
 const GENERATED_IGNORE_MODE_MASK = process.platform === "win32" ? 0o200 : 0o7777;
 export const SKILLS_SYNC_BATCH_CONCURRENCY = 8;
 

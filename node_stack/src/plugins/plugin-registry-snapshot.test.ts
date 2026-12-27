@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import type { PluginCandidate } from "./discovery.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "./installed-plugin-index-records.js";
@@ -26,7 +26,7 @@ import { mockLinuxMountInfo } from "./test-helpers/linux-mountinfo.js";
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 import { writeRegistryPackagePlugin } from "./test-helpers/plugin-registry-snapshot.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-plugin-registry-snapshot", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-plugin-registry-snapshot", () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
 });
@@ -37,9 +37,9 @@ function writeJson(filePath: string, data: unknown) {
 
 function createHermeticEnv(rootDir: string): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(rootDir, "bundled"),
-    AUROTRONE_STATE_DIR: path.join(rootDir, "state"),
-    AUROTRONE_VERSION: "2026.4.26",
+    MAX_BUNDLED_PLUGINS_DIR: path.join(rootDir, "bundled"),
+    MAX_STATE_DIR: path.join(rootDir, "state"),
+    MAX_VERSION: "2026.4.26",
     VITEST: "true",
   };
 }
@@ -49,7 +49,7 @@ function isolatedRegistry() {
   return {
     tempRoot,
     stateDir: path.join(tempRoot, "state"),
-    env: { ...createHermeticEnv(tempRoot), AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { ...createHermeticEnv(tempRoot), MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   };
 }
 
@@ -66,13 +66,13 @@ function configuredRegistry(disabled = false) {
 }
 
 function bundledRegistry(tempRoot = makeTempDir()) {
-  const packageRoot = path.join(tempRoot, "aurotrone");
+  const packageRoot = path.join(tempRoot, "max");
   const bundledRoot = path.join(packageRoot, "dist", "extensions");
   const sourceRoot = path.join(packageRoot, "extensions");
   const stateDir = path.join(tempRoot, "state");
   const env: NodeJS.ProcessEnv = {
     ...createHermeticEnv(tempRoot),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
+    MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
   };
   return { tempRoot, packageRoot, bundledRoot, sourceRoot, stateDir, env };
 }
@@ -82,7 +82,7 @@ function disabledBundledRegistry() {
   const bundledRoot = path.join(tempRoot, "dist", "extensions");
   const pluginRoot = path.join(bundledRoot, "whatsapp");
   const stateDir = path.join(tempRoot, "state");
-  const env = { ...createHermeticEnv(tempRoot), AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot };
+  const env = { ...createHermeticEnv(tempRoot), MAX_BUNDLED_PLUGINS_DIR: bundledRoot };
   const config = { plugins: { entries: { whatsapp: { enabled: false } } } };
   const contractPath = path.join(pluginRoot, "doctor-contract-api.ts");
   writeBundledPlugin(pluginRoot, "whatsapp", "index.js");
@@ -104,14 +104,14 @@ function writeBundledPlugin(
 ) {
   fs.mkdirSync(rootDir, { recursive: true });
   fs.writeFileSync(path.join(rootDir, entryPath), "export default { register() {} };\n", "utf8");
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+  writeJson(path.join(rootDir, "max.plugin.json"), {
     id: pluginId,
     configSchema: { type: "object" },
   });
   writeJson(path.join(rootDir, "package.json"), {
-    name: `@aurotrone/${pluginId}`,
+    name: `@max/${pluginId}`,
     version: "1.0.0",
-    aurotrone: {
+    max: {
       extensions: [`./${entryPath}`],
       ...(build ? { build } : {}),
     },
@@ -121,7 +121,7 @@ function writeBundledPlugin(
 function createCandidate(rootDir: string, pluginId = "demo"): PluginCandidate {
   fs.mkdirSync(rootDir, { recursive: true });
   fs.writeFileSync(path.join(rootDir, "index.ts"), "export default { register() {} };\n", "utf8");
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+  writeJson(path.join(rootDir, "max.plugin.json"), {
     id: pluginId,
     configSchema: { type: "object" },
     providers: [pluginId],
@@ -206,7 +206,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
       const globalPlugin = path.join(stateDir, "extensions", "demo");
       fs.mkdirSync(path.join(packageRoot, "src"), { recursive: true });
       fs.mkdirSync(path.join(packageRoot, "extensions"));
-      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+      fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"max"}');
       fs.writeFileSync(path.join(packageRoot, "pnpm-workspace.yaml"), "packages: []\n");
       writeBundledPlugin(bundledPlugin, "demo", "index.js");
       writeBundledPlugin(globalPlugin, "demo", "index.js");
@@ -219,7 +219,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
         },
       });
       expect(requirePluginRecord(index.plugins, "demo").origin).toBe("global");
-      await writePersistedInstalledPluginIndex(index, { stateDir: env.AUROTRONE_STATE_DIR });
+      await writePersistedInstalledPluginIndex(index, { stateDir: env.MAX_STATE_DIR });
       if (cache === "current") {
         setCurrentPluginMetadataSnapshot(loadPluginMetadataSnapshot({ config, env }), {
           config,
@@ -228,7 +228,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
       }
       const result = loadPluginRegistrySnapshotWithMetadata({
         config: structuredClone(config),
-        env: { ...env, AUROTRONE_DEV_SOURCE_ROOT: packageRoot },
+        env: { ...env, MAX_DEV_SOURCE_ROOT: packageRoot },
       });
       expect(requirePluginRecord(result.snapshot.plugins, "demo")).toMatchObject({
         origin: "bundled",
@@ -280,7 +280,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
     }
   });
 
-  it.each<[string, NonNullable<AurotroneConfig["plugins"]>]>([
+  it.each<[string, NonNullable<MaxConfig["plugins"]>]>([
     ["entry", { entries: { "memory-demo": { enabled: true } } }],
     ["allowlist", { allow: ["memory-demo"] }],
     ["memory slot", { slots: { memory: " memory-demo " } }],
@@ -309,7 +309,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
     const config = {};
     const codexDir = writeManagedNpmPlugin({
       stateDir,
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
       pluginId: "codex",
       version: "2026.6.10-beta.1",
     });
@@ -332,12 +332,12 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
     const { stateDir, env } = isolatedRegistry();
     const codexDir = writeManagedNpmPlugin({
       stateDir,
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
       pluginId: "codex",
       version: "2026.6.10-beta.1",
     });
     fs.writeFileSync(
-      path.join(codexDir, ".aurotrone-retained-npm-install.json"),
+      path.join(codexDir, ".max-retained-npm-install.json"),
       '{"version":1,"pluginId":"codex"}\n',
       "utf8",
     );
@@ -462,7 +462,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
         const artifactPath =
           artifact === "root"
             ? rootDir
-            : path.join(rootDir, artifact === "source" ? "index.ts" : "aurotrone.plugin.json");
+            : path.join(rootDir, artifact === "source" ? "index.ts" : "max.plugin.json");
         fs.rmSync(artifactPath, { recursive: artifact === "root" });
         fs.symlinkSync(path.join(tempRoot, "missing"), artifactPath);
 
@@ -498,7 +498,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
       await writePersistedInstalledPluginIndex(index, { stateDir });
       if (change === "manifest bytes") {
         replaceFilePreservingSizeAndMtime(
-          path.join(rootDir, "aurotrone.plugin.json"),
+          path.join(rootDir, "max.plugin.json"),
           JSON.stringify({
             id: "demo",
             name: "Demo",
@@ -556,11 +556,11 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
     writeCheckout(packageRoot);
     writeBundledPlugin(path.join(bundledRoot, "codex"), "codex", "index.js", {
       bundledDist: true,
-      aurotroneVersion: "2026.4.26",
+      maxVersion: "2026.4.26",
       pluginSdkVersion: "2026.4.26",
     });
     writeBundledPlugin(path.join(sourceRoot, "whatsapp"), "whatsapp", "index.ts", {
-      aurotroneVersion: "2026.4.26",
+      maxVersion: "2026.4.26",
     });
 
     const index = loadInstalledPluginIndex({ config: {}, env, stateDir });
@@ -571,11 +571,11 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
     ]);
     expect(requirePluginRecord(index.plugins, "codex").packageBuild).toEqual({
       bundledDist: true,
-      aurotroneVersion: "2026.4.26",
+      maxVersion: "2026.4.26",
       pluginSdkVersion: "2026.4.26",
     });
     expect(requirePluginRecord(index.plugins, "whatsapp").packageBuild).toEqual({
-      aurotroneVersion: "2026.4.26",
+      maxVersion: "2026.4.26",
     });
     await writePersistedInstalledPluginIndex(index, { stateDir });
 
@@ -660,9 +660,9 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
       await writePersistedInstalledPluginIndex(index, { stateDir });
       if (change === "source opts out") {
         writeJson(path.join(source, "package.json"), {
-          name: "@aurotrone/whatsapp",
+          name: "@max/whatsapp",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.ts"], build: { bundledDist: false } },
+          max: { extensions: ["./index.ts"], build: { bundledDist: false } },
         });
       } else {
         writeBundledPlugin(built, "whatsapp", "index.js");
@@ -690,7 +690,7 @@ describe("loadPluginRegistrySnapshotWithMetadata", () => {
       const sourcePluginDir = path.join(sourceRoot, "demo");
       const workspaceDir = path.join(tempRoot, "workspace");
       if (mount === "disabled") {
-        env.AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS = "1";
+        env.MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS = "1";
       }
       const config = { plugins: { entries: { demo: { enabled: true } } } };
       writeBundledPlugin(builtPluginDir, "demo", "index.js");
@@ -767,15 +767,15 @@ it("checks shared persisted files once per fleet while discovering every workspa
   const shared = createColdPluginFixture({ rootDir: sharedRoot, pluginId: "shared" });
   const workspaces = Array.from({ length: 6 }, (_, index) => path.join(root, `agent-${index}`));
   for (const [index, workspace] of workspaces.entries()) {
-    const localRoot = path.join(workspace, ".aurotrone", "extensions", `local-${index}`);
+    const localRoot = path.join(workspace, ".max", "extensions", `local-${index}`);
     fs.mkdirSync(localRoot, { recursive: true });
     createColdPluginFixture({ rootDir: localRoot, pluginId: `local-${index}` });
   }
   const env = {
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-    AUROTRONE_VERSION: "2026.4.26",
+    MAX_HOME: root,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_VERSION: "2026.4.26",
     VITEST: "true",
   };
   const configFor = (count: number) => ({
@@ -790,7 +790,7 @@ it("checks shared persisted files once per fleet while discovering every workspa
     loadInstalledPluginIndex({ config: configFor(3), env, workspaceDir: workspaces[0] }),
     { env },
   );
-  const manifestPath = path.join(sharedRoot, "aurotrone.plugin.json");
+  const manifestPath = path.join(sharedRoot, "max.plugin.json");
   const readFleet = (count: number) => {
     const inspectPath = vi.spyOn(fs, "lstatSync");
     try {
@@ -807,7 +807,7 @@ it("checks shared persisted files once per fleet while discovering every workspa
         path.join(
           root,
           `agent-${count - 1}`,
-          ".aurotrone",
+          ".max",
           "extensions",
           `local-${count - 1}`,
           "index.cjs",
@@ -853,7 +853,7 @@ it.each([false, true])("retains package source admissions (rebuilt: %s)", async 
   await writePersistedInstalledPluginIndex(index, { stateDir });
 
   if (rebuilt) {
-    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(rootDir, "max.plugin.json");
     writeJson(manifestPath, {
       ...JSON.parse(fs.readFileSync(manifestPath, "utf8")),
       name: "Updated metadata",

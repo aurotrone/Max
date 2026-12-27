@@ -5,15 +5,15 @@ import { expect } from "vitest";
 import { loadSqliteVecExtension } from "../infra/database-engine/sqlite-vec.js";
 import { requireGitCommand } from "../infra/git-exec.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { initializeGitBackupRepository, readGitBackupLog } from "./git-backup.js";
 
@@ -31,7 +31,7 @@ export function gitBackupRepository(root: string, name = "repository") {
     init: (remote?: string) => initializeGitBackupRepository({ ...options, remote }),
     log: (limit = 10) => readGitBackupLog({ repositoryPath, limit }),
     configureIdentity: async () => {
-      await git("config", "user.name", "Aurotrone Backup Test");
+      await git("config", "user.name", "Max Backup Test");
       await git("config", "user.email", "backup@example.invalid");
     },
     write: async (relative: string, contents: string) => {
@@ -57,19 +57,19 @@ export async function withBackupStateEnv<T>(
   run: () => Promise<T>,
 ): Promise<T> {
   return withEnvAsync(values, async () => {
-    await using state = { run, [Symbol.asyncDispose]: closeAurotroneStateDatabaseAsync };
+    await using state = { run, [Symbol.asyncDispose]: closeMaxStateDatabaseAsync };
     return await state.run();
   });
 }
 
 export function createStateDatabaseFixture(root: string) {
   const stateDir = path.join(root, "state");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
-  closeAurotroneStateDatabaseForTest();
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
+  closeMaxStateDatabaseForTest();
   return {
     stateDir,
-    database: { path: resolveAurotroneStateSqlitePath(env), identity: { role: "global" as const } },
+    database: { path: resolveMaxStateSqlitePath(env), identity: { role: "global" as const } },
   };
 }
 
@@ -82,15 +82,15 @@ export async function createFormatFixture(databasePath: string): Promise<void> {
   using database = new DatabaseSync(databasePath, { allowExtension: true });
   await loadSqliteVecExtension({ db: database });
   database.exec(`
-      PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
+      PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
       ${schemaMeta}
       INSERT INTO schema_meta VALUES
-        ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+        ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
       CREATE TABLE device_auth_tokens (token TEXT) STRICT;
       INSERT INTO device_auth_tokens VALUES ('secret-token');
-      ${extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "channel_pairing_requests")}
+      ${extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "channel_pairing_requests")}
       INSERT INTO channel_pairing_requests VALUES ('telegram', 'default', 'r', 'code', 'now', 'now', NULL);
-      ${extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "device_pairing_join_codes")}
+      ${extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "device_pairing_join_codes")}
       INSERT INTO device_pairing_join_codes VALUES ('join-code', '{"bootstrapToken":"secret"}', 1, 2);
       CREATE TABLE content (id INTEGER PRIMARY KEY, body TEXT NOT NULL);
       CREATE VIRTUAL TABLE content_fts USING fts5(body, content='content', content_rowid='id');
@@ -105,7 +105,7 @@ export async function createFormatFixture(databasePath: string): Promise<void> {
 
 export function createCatalogFixture(databasePath: string) {
   const catalogFor = <T>(fixture: T) => ({
-    generatedBy: "aurotrone-plugin-model-catalog-v1",
+    generatedBy: "max-plugin-model-catalog-v1",
     providers: { fixture },
   });
   const catalog = catalogFor({
@@ -133,10 +133,10 @@ export function createCatalogFixture(databasePath: string) {
   const scopes = ["plugin-model-catalog-v1", "plugin-model-catalog-migration-v1"];
   using database = new DatabaseSync(databasePath);
   database.exec(`
-      PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
+      PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
       ${schemaMeta}
       INSERT INTO schema_meta VALUES
-        ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+        ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
       CREATE TABLE cache_entries (scope TEXT, key TEXT, value_json TEXT);
     `);
   const insert = database.prepare("INSERT INTO cache_entries VALUES (?, ?, ?)");

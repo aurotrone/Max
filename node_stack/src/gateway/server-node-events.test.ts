@@ -1,5 +1,5 @@
 import "./server-node-events.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { DurableMessageBatchSendResult } from "../channels/message/runtime.js";
@@ -171,7 +171,7 @@ function presenceConnection(deviceId: string, generation = `${deviceId}-generati
 
 const directRegistration = {
   token: "abcd1234abcd1234abcd1234abcd1234",
-  topic: "ai.aurotrone.ios",
+  topic: "ai.max.ios",
   environment: "sandbox",
 };
 const relayRegistration = {
@@ -179,7 +179,7 @@ const relayRegistration = {
   relayHandle: "relay-handle-123",
   sendGrant: "send-grant-123",
   installationId: "install-123",
-  topic: "ai.aurotrone.ios",
+  topic: "ai.max.ios",
   environment: "sandbox",
   distribution: "official",
   tokenDebugSuffix: "abcd1234",

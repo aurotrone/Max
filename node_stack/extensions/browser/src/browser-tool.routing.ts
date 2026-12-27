@@ -1,12 +1,12 @@
-import { hasGatewayToolRoutingContext, listNodes } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { hasGatewayToolRoutingContext, listNodes } from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import { BROWSER_PROXY_COMMAND } from "./browser-node-commands.js";
 import { resolveBrowserNodeTarget } from "./browser-node-routing.js";
 import { resolveBrowserConfig } from "./browser/config.js";
 
 export async function discoverBrowserNodeRoutes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   allowHostControl?: boolean;
   nodeSelected: boolean;
   signal?: AbortSignal;
@@ -22,7 +22,7 @@ export async function discoverBrowserNodeRoutes(params: {
     nodePolicy?.mode !== "auto" &&
     params.cfg.gateway?.mode !== "remote" &&
     !params.cfg.gateway?.remote?.url?.trim() &&
-    !process.env.AUROTRONE_GATEWAY_URL?.trim()
+    !process.env.MAX_GATEWAY_URL?.trim()
   ) {
     nodeRoutesUnavailable = "Node discovery requires a Gateway-connected run.";
   } else {
@@ -52,7 +52,7 @@ export async function resolveBrowserToolNodeTarget(
     allowHostControl?: boolean;
     signal?: AbortSignal;
   },
-  getConfig: () => AurotroneConfig = getRuntimeConfig,
+  getConfig: () => MaxConfig = getRuntimeConfig,
 ) {
   if (params.allowHostControl === false) {
     if (params.target === "node" || params.requestedNode) {
@@ -84,7 +84,7 @@ export async function resolveBrowserToolNodeTarget(
         !hasGatewayToolRoutingContext() &&
         cfg.gateway?.mode !== "remote" &&
         !cfg.gateway?.remote?.url?.trim() &&
-        !process.env.AUROTRONE_GATEWAY_URL?.trim()))
+        !process.env.MAX_GATEWAY_URL?.trim()))
   ) {
     return null;
   }
@@ -113,7 +113,7 @@ export function resolveBrowserBaseUrl(
     sandboxBridgeUrl?: string;
     allowHostControl?: boolean;
   },
-  getConfig: () => AurotroneConfig = getRuntimeConfig,
+  getConfig: () => MaxConfig = getRuntimeConfig,
 ): string | undefined {
   const cfg = getConfig();
   const resolved = resolveBrowserConfig(cfg.browser, cfg);
@@ -134,7 +134,7 @@ export function resolveBrowserBaseUrl(
   }
   if (!resolved.enabled) {
     throw new Error(
-      "Browser control is disabled. Set browser.enabled=true in ~/.aurotrone/aurotrone.json.",
+      "Browser control is disabled. Set browser.enabled=true in ~/.max/Max.json.",
     );
   }
   return undefined;

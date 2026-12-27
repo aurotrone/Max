@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   ErrorCodes,
   errorShape,
@@ -7,7 +7,7 @@ import {
   validateNodePendingAckParams,
   type ConnectParams,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   captureNodePairingGeneration,
   isNodePairingGenerationCurrent,
@@ -19,7 +19,7 @@ import {
   replacePendingNodeActionsForGeneration,
   type PendingNodeAction,
 } from "../node-runtime-state.js";
-import { isAurotroneIdTunnelPrincipalCurrent } from "../aurotrone-id/tunnel-principal.js";
+import { isMaxIdTunnelPrincipalCurrent } from "../max-id/tunnel-principal.js";
 import { nodeInvokePolicy } from "./nodes-policy.js";
 import { respondPairingChanged } from "./nodes.shared.js";
 import { respondUnavailableOnThrow } from "./response.js";
@@ -30,7 +30,7 @@ function resolveAllowedPendingNodeActions(params: {
   nodeId: string;
   pairingGeneration: string;
   client: { connect?: ConnectParams | null } | null;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): PendingNodeAction[] {
   const pending = listPendingNodeActions({
     nodeId: params.nodeId,
@@ -50,8 +50,8 @@ function resolveAllowedPendingNodeActions(params: {
   });
   const allowed = pending.filter((entry) => {
     if (
-      entry.aurotroneIdPrincipal &&
-      !isAurotroneIdTunnelPrincipalCurrent(entry.aurotroneIdPrincipal)
+      entry.maxIdPrincipal &&
+      !isMaxIdTunnelPrincipalCurrent(entry.maxIdPrincipal)
     ) {
       return false;
     }

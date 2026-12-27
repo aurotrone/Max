@@ -7,7 +7,7 @@ registerGatewayThreadDatabaseProbeTests({
   testName: "records %s inline-key failure without admitting host SQL",
   dirPrefix: "inline-auth-failure-",
   entrypoint: agentProcessTestEntrypoints.inlineAuthFailure,
-  connectionEnv: "AUROTRONE_TEST_AUTH_INLINE_PG_CONNECTION",
+  connectionEnv: "MAX_TEST_AUTH_INLINE_PG_CONNECTION",
   failureReason: "Inline API-key failure bookkeeping failed",
   successPrefix: "Inline auth failure persisted on Gateway thread: ",
 });

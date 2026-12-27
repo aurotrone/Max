@@ -13,7 +13,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        policy_runtime="$(mktemp -d "${RUNNER_TEMP}/aurotrone-security-review.XXXXXX")"
+        policy_runtime="$(mktemp -d "${RUNNER_TEMP}/max-security-review.XXXXXX")"
         cp "$GITHUB_ACTION_PATH/package.json" "$GITHUB_ACTION_PATH/package-lock.json" "$policy_runtime/"
         (
           cd "$policy_runtime"

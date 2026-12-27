@@ -11,7 +11,7 @@ import {
   startCopiedProductionControlUiE2eServer,
 } from "../test-helpers/control-ui-e2e.ts";
 
-const RECORDED_GATEWAY_REQUESTS_KEY = "aurotrone.control-ui-e2e.phone-recovery-requests";
+const RECORDED_GATEWAY_REQUESTS_KEY = "max.control-ui-e2e.phone-recovery-requests";
 
 type ObservedAssetLink = {
   elementId: string | null;
@@ -80,19 +80,19 @@ export function phoneProofIdentity(): Pick<
   PhoneRecoveryObservation,
   "expectedRevisionSha" | "proofRevision"
 > {
-  const configuredRevision = process.env.AUROTRONE_PHONE_PROOF_REVISION?.trim();
+  const configuredRevision = process.env.MAX_PHONE_PROOF_REVISION?.trim();
   if (configuredRevision !== undefined && !isPhoneProofRevision(configuredRevision)) {
-    throw new Error("AUROTRONE_PHONE_PROOF_REVISION must be base, head, or local");
+    throw new Error("MAX_PHONE_PROOF_REVISION must be base, head, or local");
   }
   const proofRevision = configuredRevision ?? "local";
-  const expectedSha = process.env.AUROTRONE_PHONE_PROOF_EXPECTED_SHA?.trim() ?? "";
+  const expectedSha = process.env.MAX_PHONE_PROOF_EXPECTED_SHA?.trim() ?? "";
   if (proofRevision !== "local" && !expectedSha) {
     throw new Error(
-      "AUROTRONE_PHONE_PROOF_EXPECTED_SHA is required for base and head proof revisions",
+      "MAX_PHONE_PROOF_EXPECTED_SHA is required for base and head proof revisions",
     );
   }
   if (expectedSha && !/^[a-f0-9]{40}$/u.test(expectedSha)) {
-    throw new Error("AUROTRONE_PHONE_PROOF_EXPECTED_SHA must be a full lowercase commit SHA");
+    throw new Error("MAX_PHONE_PROOF_EXPECTED_SHA must be a full lowercase commit SHA");
   }
   if (expectedSha) {
     const repoRoot = execFileSync("git", ["rev-parse", "--show-toplevel"], {
@@ -136,7 +136,7 @@ export function phoneProofIdentity(): Pick<
 }
 
 export async function startPhoneProofServer(buildId: string, productionRoot?: string) {
-  const buildDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-login-gate-e2e-"));
+  const buildDir = await mkdtemp(path.join(os.tmpdir(), "max-login-gate-e2e-"));
   try {
     const server = productionRoot
       ? await startCopiedProductionControlUiE2eServer(productionRoot, buildDir, buildId)
@@ -221,10 +221,10 @@ export async function observeInstalledArtifact(page: Page): Promise<InstalledArt
     };
     return {
       bodyDisplay: getComputedStyle(document.body).display,
-      buildId: document.documentElement.getAttribute("data-aurotrone-control-ui-build-id"),
-      font: observeLink('link[id^="aurotrone-typeface-"]'),
+      buildId: document.documentElement.getAttribute("data-max-control-ui-build-id"),
+      font: observeLink('link[id^="max-typeface-"]'),
       icon: observeLink('link[rel="icon"][type="image/svg+xml"]'),
-      theme: observeLink("#aurotrone-theme-palette-absolutely"),
+      theme: observeLink("#max-theme-palette-absolutely"),
     };
   });
 }
@@ -239,7 +239,7 @@ export async function observeGatewayRequests(page: Page): Promise<ObservedGatewa
 export async function resetPhoneRecoveryRequestObserver(page: Page): Promise<void> {
   await page.evaluate((key) => {
     sessionStorage.setItem(key, "[]");
-    sessionStorage.setItem("aurotrone.control-ui-e2e.build-rejection-loads", "0");
+    sessionStorage.setItem("max.control-ui-e2e.build-rejection-loads", "0");
   }, RECORDED_GATEWAY_REQUESTS_KEY);
 }
 
@@ -265,12 +265,12 @@ export async function installPhoneRecoveryRequestObserver(
 ): Promise<void> {
   await page.addInitScript(
     ({ gatewayUrl, requestLedgerKey }) => {
-      const key = "aurotrone.control-ui-e2e.build-rejection-loads";
+      const key = "max.control-ui-e2e.build-rejection-loads";
       const count = Number.parseInt(sessionStorage.getItem(key) ?? "0", 10);
       const documentOrdinal = count + 1;
       sessionStorage.setItem(key, String(documentOrdinal));
       localStorage.setItem(
-        `aurotrone.control.settings.v1:${gatewayUrl}`,
+        `max.control.settings.v1:${gatewayUrl}`,
         JSON.stringify({ gatewayUrl, theme: "absolutely", themeMode: "dark" }),
       );
       const instrumentedPrototypes = new WeakSet<object>();
@@ -356,10 +356,10 @@ export async function renderLoginGate(
 }
 
 async function mountLoginGate(page: Page, lastError: string | null): Promise<void> {
-  await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().booted === true);
+  await page.waitForFunction(() => window.maxControlUi?.snapshot().booted === true);
   await page.evaluate(async (failureMessage) => {
-    await customElements.whenDefined("aurotrone-login-gate");
-    const gate = document.querySelector("aurotrone-login-gate") as
+    await customElements.whenDefined("max-login-gate");
+    const gate = document.querySelector("max-login-gate") as
       | (HTMLElement & { props: Record<string, unknown>; updateComplete: Promise<unknown> })
       | null;
     if (!gate) {

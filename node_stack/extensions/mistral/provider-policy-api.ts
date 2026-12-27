@@ -1,16 +1,16 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import type {
   ModelApi,
   ProviderModelRouteResolution,
   ProviderResolveModelRoutesContext,
-} from "aurotrone/plugin-sdk/provider-model-types";
-import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-types";
+import { resolveEffortThinkingProfile } from "max/plugin-sdk/provider-thinking-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { MISTRAL_API_REASONING_DEFAULT_THINKING_LEVELS } from "./model-profiles/api-reasoning.generated.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const MISTRAL_SMALL_LATEST_ID = "mistral-small-latest";
 export const MISTRAL_SMALL_4_ID = "mistral-small-2603";
@@ -114,7 +114,7 @@ export function resolveMistralReasoningCompat(
 export function resolveThinkingProfile(
   context: ProviderDefaultThinkingPolicyContext,
 ): ProviderThinkingProfile | undefined {
-  if (context.agentRuntime && !["auto", "aurotrone"].includes(context.agentRuntime)) {
+  if (context.agentRuntime && !["auto", "max"].includes(context.agentRuntime)) {
     return undefined;
   }
   const { supportsReasoningEffort, reasoningEffortMap } = resolveMistralReasoningCompat({
@@ -222,7 +222,7 @@ export function resolveModelRoutes(
         baseUrl,
         authRequirement: "api-key",
         requestTransportOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone", "acp-vibe"] },
+        runtimePolicy: { compatibleIds: ["max", "acp-vibe"] },
       },
     ],
   };

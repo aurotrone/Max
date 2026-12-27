@@ -7,7 +7,7 @@ import {
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { getReplyFromConfig as getSdkReply } from "../../plugin-sdk/reply-runtime.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -42,9 +42,9 @@ vi.mock("../../agents/embedded-agent.js", async (importOriginal) => ({
 }));
 
 async function setupReply(mode: "interrupt" | "followup") {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "cancelled-interrupt",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   onTestFinished(async () => {
     preparation.hold = undefined;
@@ -58,7 +58,7 @@ async function setupReply(mode: "interrupt" | "followup") {
         workspace: state.workspaceDir,
         skipBootstrap: true,
         model: { primary: "mock-openai/gpt-4o" },
-        models: { "mock-openai/gpt-4o": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-4o": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: { enabled: false },

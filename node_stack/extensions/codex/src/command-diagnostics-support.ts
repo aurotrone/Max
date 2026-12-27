@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { bindingStoreKey } from "./app-server/session-binding.js";
 import {
   codexDiagnosticsFeedbackState,
@@ -23,7 +23,7 @@ type ParsedDiagnosticsArgs =
   | { action: "cancel"; token: string }
   | { action: "usage" };
 
-const CODEX_DIAGNOSTICS_SOURCE = "aurotrone-diagnostics";
+const CODEX_DIAGNOSTICS_SOURCE = "max-diagnostics";
 const CODEX_DIAGNOSTICS_REASON_MAX_CHARS = 2048;
 const CODEX_DIAGNOSTICS_COOLDOWN_MS = 60_000;
 const CODEX_DIAGNOSTICS_ERROR_MAX_CHARS = 500;
@@ -230,10 +230,10 @@ export function formatCodexDiagnosticsTargetLines(
       lines.push(`Channel: ${formatCodexDisplayText(target.channel)}`);
     }
     if (target.sessionKey) {
-      lines.push(`Aurotrone session key: ${formatCodexCopyableValueForDisplay(target.sessionKey)}`);
+      lines.push(`Max session key: ${formatCodexCopyableValueForDisplay(target.sessionKey)}`);
     }
     if (target.sessionId) {
-      lines.push(`Aurotrone session id: ${formatCodexCopyableValueForDisplay(target.sessionId)}`);
+      lines.push(`Max session id: ${formatCodexCopyableValueForDisplay(target.sessionId)}`);
     }
     lines.push(`Codex thread id: ${formatCodexCopyableValueForDisplay(target.threadId)}`);
     lines.push(`Inspect locally: ${formatCodexResumeCommandForDisplay(target.threadId)}`);
@@ -248,7 +248,7 @@ function formatCodexDiagnosticsTargetLine(target: CodexDiagnosticsTarget): strin
   }
   const sessionLabel = target.sessionId || target.sessionKey;
   if (sessionLabel) {
-    parts.push(`Aurotrone session ${formatCodexDisplayText(sessionLabel)}`);
+    parts.push(`Max session ${formatCodexDisplayText(sessionLabel)}`);
   }
   parts.push(`Codex thread ${formatCodexDisplayText(target.threadId)}`);
   return `- ${parts.join(", ")}`;

@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-types";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-types";
 import { discoverHuggingfaceModels, HUGGINGFACE_BASE_URL } from "./models.js";
 
 export async function buildHuggingfaceProvider(

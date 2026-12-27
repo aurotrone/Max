@@ -1,4 +1,4 @@
-import { asNonArrayRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNonArrayRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { getPolicyPath } from "./policy-value.js";
 
 export function ocPathSegment(value: string): string {
@@ -25,7 +25,7 @@ export function collectPolicyConfiguredAgents(agents: Record<string, unknown>) {
           .toSorted(([a], [b]) => a.localeCompare(b))
           .map(([agentId, value]) => ({
             agentId,
-            sourceBase: `oc://aurotrone.config/agents/entries/${ocPathSegment(agentId)}`,
+            sourceBase: `oc://max.config/agents/entries/${ocPathSegment(agentId)}`,
             value,
           }))
       : [];
@@ -39,7 +39,7 @@ export function collectPolicyConfiguredAgents(agents: Record<string, unknown>) {
                   typeof value.id === "string" && value.id.trim() !== ""
                     ? value.id.trim()
                     : `agent-${index}`,
-                sourceBase: `oc://aurotrone.config/agents/list/#${index}`,
+                sourceBase: `oc://max.config/agents/list/#${index}`,
                 value,
               },
             ]
@@ -75,8 +75,8 @@ export function collectPolicyAgentContexts<Scope extends "defaults" | "global">(
       inheritedSandbox: {},
       tools,
       inheritedTools: {},
-      workspaceSourceBase: "oc://aurotrone.config/agents/defaults",
-      toolsSourceBase: "oc://aurotrone.config/tools",
+      workspaceSourceBase: "oc://max.config/agents/defaults",
+      toolsSourceBase: "oc://max.config/tools",
     },
     ...collectPolicyConfiguredAgents(agents).map(({ agentId, sourceBase, value }) => ({
       id: agentId,

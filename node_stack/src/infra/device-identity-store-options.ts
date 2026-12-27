@@ -20,7 +20,7 @@ export function resolveDeviceIdentityStore(options: DeviceIdentityStoreOptions =
     path.basename(path.dirname(databasePath)) !== "client"
   ) {
     throw new DeviceIdentityStorageError(
-      "Device identity path must be <client-root>/client/credentials.sqlite; pass env.AUROTRONE_STATE_DIR to select the client root.",
+      "Device identity path must be <client-root>/client/credentials.sqlite; pass env.MAX_STATE_DIR to select the client root.",
     );
   }
   return {
@@ -35,6 +35,6 @@ export function resolveDeviceIdentityEnvironment(
   const { databasePath } = resolveDeviceIdentityStore(options);
   return {
     ...(options.env ?? process.env),
-    AUROTRONE_STATE_DIR: path.dirname(path.dirname(databasePath)),
+    MAX_STATE_DIR: path.dirname(path.dirname(databasePath)),
   };
 }

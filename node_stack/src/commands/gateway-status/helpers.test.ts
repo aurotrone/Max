@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import type { GatewayProbeResult } from "../../gateway/probe.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
@@ -20,7 +20,7 @@ function makeTarget(kind: GatewayStatusTarget["kind"], url: string): GatewayStat
   return { id: kind, kind, url, active: true };
 }
 
-function tokenConfig(surface: "auth" | "remote", id: string): AurotroneConfig {
+function tokenConfig(surface: "auth" | "remote", id: string): MaxConfig {
   const token = { source: "env" as const, provider: "default", id };
   return {
     secrets: { providers: { default: { source: "env" } } },
@@ -30,7 +30,7 @@ function tokenConfig(surface: "auth" | "remote", id: string): AurotroneConfig {
 
 function configSummary(config: unknown) {
   return extractConfigSummary({
-    path: "/tmp/aurotrone.json",
+    path: "/tmp/max.json",
     exists: true,
     valid: true,
     issues: [],
@@ -92,8 +92,8 @@ describe("gateway-status helpers", () => {
   it("redacts resolver internals from unresolved SecretRef diagnostics", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
         MISSING_GATEWAY_TOKEN: undefined,
       },
       async () => {
@@ -162,7 +162,7 @@ describe("gateway-status helpers", () => {
   });
 
   it("preserves explicit URL targets when a local port override is also present", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         mode: "remote",
         port: 18789,

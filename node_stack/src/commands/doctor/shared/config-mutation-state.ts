@@ -1,16 +1,16 @@
 import { inheritLegacyDefaultAgentId } from "../../../config/legacy.default-agent-owner.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 export type DoctorConfigMutationState = {
-  cfg: AurotroneConfig;
-  candidate: AurotroneConfig;
+  cfg: MaxConfig;
+  candidate: MaxConfig;
   pendingChanges: boolean;
   fixHints: string[];
 };
 
 export type DoctorConfigMutationResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
 };
 

@@ -11,8 +11,8 @@ const repositorySeeds = useAutoCleanupTempDirTracker(afterAll);
 let seed: ReturnType<typeof buildRepository> | undefined;
 
 function makeRepository(): { root: string; commit: string } {
-  seed ??= buildRepository(repositorySeeds.make("aurotrone-apple-release-source-seed-"));
-  const root = tempDirs.make("aurotrone-apple-release-source-");
+  seed ??= buildRepository(repositorySeeds.make("max-apple-release-source-seed-"));
+  const root = tempDirs.make("max-apple-release-source-");
   cpSync(seed.root, root, { recursive: true, mode: constants.COPYFILE_FICLONE });
   return { ...seed, root };
 }
@@ -28,8 +28,8 @@ function buildRepository(root: string): { root: string; commit: string } {
   git("add", "tracked.txt");
   const config = [
     "commit.gpgsign=false",
-    "user.email=release-test@aurotrone.test",
-    "user.name=Aurotrone Release Test",
+    "user.email=release-test@max.test",
+    "user.name=Max Release Test",
   ].flatMap((value) => ["-c", value]);
   git(...config, "commit", "--quiet", "-m", "initial");
   return { root, commit: git("rev-parse", "HEAD").trim() };

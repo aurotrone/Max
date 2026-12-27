@@ -2,7 +2,7 @@ import {
   canonicalizeBase64,
   createRealtimeVoiceAudioPortSender,
   rawDataToString,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import type { RawData } from "ws";
 import {
   OpenAIQuicksilverAudioAdapter,

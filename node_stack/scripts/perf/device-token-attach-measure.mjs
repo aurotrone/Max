@@ -31,8 +31,8 @@ const output = path.resolve(values.output);
 mkdirSync(output, { mode: 0o700 });
 const stateDir = path.join(output, "state");
 mkdirSync(stateDir, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 const report = [],
   emit = (row) => {
     report.push(row);
@@ -60,13 +60,13 @@ for (const side of values.mode === "compare" ? ["base", "candidate"] : ["base"])
   };
 }
 const store = await import("../../src/infra/device-pairing-store.ts");
-const state = await import("../../src/state/aurotrone-state-db.ts");
+const state = await import("../../src/state/max-state-db.ts");
 const { loadPairedDevicePairingStoreRecordReadOnly } =
   await import("../../src/infra/device-pairing-store-readonly.ts");
 const { withDevicePairingLock } = await import("../../src/infra/device-pairing-lock.ts");
 const { onWorkerRequestMetrics } = await import("../../src/infra/worker-request-diagnostics.ts");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.ts");
-const database = state.openAurotroneStateDatabase();
+const database = state.openMaxStateDatabase();
 const valid = { deviceId: "synthetic-paired", role: "operator", scopes: ["operator.read"] };
 const missing = { ...valid, deviceId: "synthetic-unpaired" };
 const token = {
@@ -253,6 +253,6 @@ try {
   });
 } finally {
   writeFileSync(path.join(output, "report.json"), JSON.stringify(report, null, 2));
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { execLaunchctl } from "./launchd-exec.js";
@@ -16,21 +16,21 @@ vi.mock("./launchd-exec.js", async (original) => ({
 }));
 
 const exec = vi.mocked(execLaunchctl);
-const label = "ai.aurotrone.update-validator.20260727.v2";
+const label = "ai.max.update-validator.20260727.v2";
 const uid = process.getuid?.() ?? 0;
 const domain = `gui/${uid}`;
 const target = `${domain}/${label}`;
-const cli = "/opt/bin/aurotrone";
-const entry = "/opt/aurotrone.mjs";
-const restartCommand = "/usr/local/bin/aurotrone gateway restart";
+const cli = "/opt/bin/max";
+const entry = "/opt/max.mjs";
+const restartCommand = "/usr/local/bin/max gateway restart";
 const shellScript = (...lines: string[]) => `#!/bin/sh\n${lines.join("\n")}\n`;
 const restartScript = shellScript(
-  "aurotrone_bin=/usr/local/bin/aurotrone",
-  '"$aurotrone_bin" gateway restart',
+  "max_bin=/usr/local/bin/max",
+  '"$max_bin" gateway restart',
 );
 const pollingScript = (shebang: string) =>
   restartScript.replace("#!/bin/sh", shebang) +
-  'for attempt in 1 2; do\n  "$aurotrone_bin" gateway status\n  sleep 1\ndone\n';
+  'for attempt in 1 2; do\n  "$max_bin" gateway status\n  sleep 1\ndone\n';
 const ok = (stdout = "") => ({ code: 0, stdout, stderr: "", termination: "exit" as const });
 const missing = { ...ok(), code: 113, stderr: "Could not find service" };
 const temporary = useAutoCleanupTempDirTracker(afterEach);
@@ -94,7 +94,7 @@ beforeEach(() => {
       getuid: { value: () => uid },
     }),
   );
-  dir = temporary.make("aurotrone-foreign-jobs-");
+  dir = temporary.make("max-foreign-jobs-");
   jobs = new Map();
   exec.mockReset();
   exec.mockImplementation(async (args) => {
@@ -123,31 +123,31 @@ describe("foreign launchd command classification", () => {
     ["upgrade-2026-9-1-beta-1", [cli, "update", "--yes"], []],
     ["maintenance", ["/usr/bin/env", "PATH=/bin", cli, "gateway", "stop"], ["stop"]],
     ["profile-watch", ["/bin/node", entry, "--profile", "work", "gateway", "start"], ["start"]],
-    ["echo", ["/bin/echo", "aurotrone", "gateway", "restart"], []],
+    ["echo", ["/bin/echo", "max", "gateway", "restart"], []],
     ["inline-absolute", ["/bin/sh", "-c", restartCommand], ["restart"]],
-    ["shell-syntax-check", ["/bin/sh", "-nc", "aurotrone gateway restart"], []],
+    ["shell-syntax-check", ["/bin/sh", "-nc", "max gateway restart"], []],
     ["node-bare-runtime", ["node", entry, "gateway", "restart"], []],
-    ["bun-relative-entry", ["/opt/bin/bun", "./aurotrone.mjs", "gateway", "restart"], []],
+    ["bun-relative-entry", ["/opt/bin/bun", "./max.mjs", "gateway", "restart"], []],
     ["env-bare-node", ["/usr/bin/env", "node", entry, "gateway", "restart"], []],
     ["help-short", [cli, "gateway", "restart", "-h"], []],
   ])("classifies %s lifecycle arguments", async (suffix, args, actions) => {
-    const name = `ai.aurotrone.${suffix}`;
+    const name = `ai.max.${suffix}`;
     addJob(name, args);
     await expectActions(actions, { label: name, program: args[0], keepAlive: true });
   });
 
   it.each<[string, string[], string[]?]>([
-    [restartScript.replace("/usr/local/bin/aurotrone", "aurotrone"), []],
+    [restartScript.replace("/usr/local/bin/max", "max"), []],
     [restartScript, ["restart"]],
-    [restartScript.replace("aurotrone\n", "aurotrone\u2028\n"), []],
+    [restartScript.replace("max\n", "max\u2028\n"), []],
     [restartScript.replaceAll("\n", "\r\n"), []],
-    [shellScript("/opt/bin/aurotrone gateway stop", "/opt/bin/aurotrone gateway start"), ["stop"]],
-    [shellScript("cat <<EOF", "aurotrone gateway restart", "EOF"), []],
+    [shellScript("/opt/bin/max gateway stop", "/opt/bin/max gateway start"), ["stop"]],
+    [shellScript("cat <<EOF", "max gateway restart", "EOF"), []],
     [pollingScript("#!/usr/bin/env zsh"), ["restart"], ["$SCRIPT"]],
     [pollingScript(""), [], ["$SCRIPT"]],
     [pollingScript("#!/bin/bash -n"), [], ["$SCRIPT"]],
-    [shellScript("sleep 120"), [], ["/bin/sh", "$SCRIPT", "-c", "aurotrone gateway restart"]],
-    [shellScript("sleep 120"), [], ["/bin/sh", "--", "$SCRIPT", "-c", "aurotrone gateway restart"]],
+    [shellScript("sleep 120"), [], ["/bin/sh", "$SCRIPT", "-c", "max gateway restart"]],
+    [shellScript("sleep 120"), [], ["/bin/sh", "--", "$SCRIPT", "-c", "max gateway restart"]],
   ])("classifies script %# without executing it", async (script, actions, argv) => {
     const file = await addScript(script);
     const args = (argv ?? ["/bin/sh", "$SCRIPT"]).map((arg) => (arg === "$SCRIPT" ? file : arg));
@@ -157,13 +157,13 @@ describe("foreign launchd command classification", () => {
 
   it("protects managed, profile, custom, node and unrelated labels", async () => {
     const protectedLabels = [
-      ...["gateway", "work", "custom", "node"].map((name) => `ai.aurotrone.${name}`),
+      ...["gateway", "work", "custom", "node"].map((name) => `ai.max.${name}`),
       "com.example.validator",
     ];
     for (const name of protectedLabels) {
       addJob(name, [cli, "gateway", "restart"]);
     }
-    const env = { AUROTRONE_PROFILE: "work", AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.custom" };
+    const env = { MAX_PROFILE: "work", MAX_LAUNCHD_LABEL: "ai.max.custom" };
     expect(await findForeignLaunchdJobs(env)).toEqual([]);
     for (const name of protectedLabels) {
       expect(
@@ -195,7 +195,7 @@ describe("foreign launchd command classification", () => {
       jobEnvironment({
         PATH: "/usr/bin:/bin",
         HOME: "/home/operator",
-        AUROTRONE_EXAMPLE: "SHELLOPTS=noexec BASH_ENV=ignored",
+        MAX_EXAMPLE: "SHELLOPTS=noexec BASH_ENV=ignored",
       }),
     );
     await expectActions(["restart"]);
@@ -206,7 +206,7 @@ describe("foreign launchd command classification", () => {
     { name: "env", viaEnv: false },
   ])("guards shell scripts named $name (env: $viaEnv)", async ({ name, viaEnv }) => {
     const file = await addScript(`#!/bin/bash\n${restartCommand}\n`, name);
-    const prefix = name === "env" ? [file, "/usr/local/bin/aurotrone"] : [file, entry];
+    const prefix = name === "env" ? [file, "/usr/local/bin/max"] : [file, entry];
     addJob(
       label,
       [...(viaEnv ? ["/usr/bin/env"] : []), ...prefix, "gateway", "restart"],
@@ -218,9 +218,9 @@ describe("foreign launchd command classification", () => {
   it("protects corrupted generated services from other profiles", async () => {
     addJob(label, [
       "/bin/sh",
-      `/home/operator/.aurotrone/service-env/${label}-env-wrapper.sh`,
+      `/home/operator/.max/service-env/${label}-env-wrapper.sh`,
       "env",
-      "aurotrone",
+      "max",
       "gateway",
       "restart",
     ]);
@@ -228,7 +228,7 @@ describe("foreign launchd command classification", () => {
   });
 
   it("leaves oversized and symlinked shell scripts unverified", async () => {
-    const file = await addScript(`aurotrone gateway restart\n${"#".repeat(65536)}`);
+    const file = await addScript(`max gateway restart\n${"#".repeat(65536)}`);
     addJob(label, ["/bin/sh", file]);
     expect((await findForeignLaunchdJobs({}))[0]).toMatchObject({ safeToRemove: false });
     const link = path.join(dir, "link.sh");

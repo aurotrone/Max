@@ -1,9 +1,9 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString as asNonEmptyString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ArtifactSummary } from "../../packages/gateway-protocol/src/index.js";
 import { isScratchFileExpired, resolveScratchFilePath } from "../infra/scratch-expiry.js";
 import { SCRATCH_EXPIRED_MESSAGE } from "../shared/scratch-expiry.js";
@@ -58,7 +58,7 @@ function isSafeDownloadUrl(value: string): boolean {
 }
 
 export function resolveMessageRunId(message: Record<string, unknown>): string | undefined {
-  const meta = asOptionalRecord(message["__aurotrone"]);
+  const meta = asOptionalRecord(message["__max"]);
   return asNonEmptyString(meta?.runId) ?? asNonEmptyString(message.runId);
 }
 

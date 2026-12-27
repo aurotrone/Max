@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { hashWorkerCredential } from "./credential.js";
 import { createEnvironmentStoreFixture } from "./placement-test-fixtures.js";
@@ -12,7 +12,7 @@ const CREDENTIAL = ["worker", "credential", "fixture"].join("-");
 
 describe("worker environment store credential-revocation listeners", () => {
   const tempDirs = useStateDatabaseTempDirs();
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let store: WorkerEnvironmentStore;
   const { seedBootstrapping, readyPatch } = createEnvironmentStoreFixture({
     getStore: () => store,
@@ -21,8 +21,8 @@ describe("worker environment store credential-revocation listeners", () => {
   });
 
   beforeEach(async () => {
-    const root = tempDirs.make("aurotrone-worker-env-");
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("max-worker-env-");
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
   });
 

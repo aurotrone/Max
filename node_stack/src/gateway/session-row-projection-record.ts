@@ -13,12 +13,12 @@ import type {
   InternalSessionEntry as SessionEntry,
   SessionAcpMeta,
 } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveProjectedAgentRunModel } from "../infra/agent-run-registry.js";
 import type { PluginStateReadDependency } from "../plugin-state/plugin-state-publication.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
-import type { AurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
 import type { SessionRepositoryWorkspaceRecord } from "../state/session-repository-workspaces.types.js";
 import type { readSessionRowFacts } from "./server-methods/session-placement-read-projection.js";
 import { compareSessionEntryPairs } from "./session-list-order.js";
@@ -36,9 +36,9 @@ import type { WorkerSessionPlacementStore } from "./worker-environments/placemen
 export type { SelectionRow } from "./session-row-selection-facts.js";
 
 export type ProjectionOptions = {
-  cfg: AurotroneConfig;
-  getConfig?: () => AurotroneConfig;
-  getPolicyConfig?: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getConfig?: () => MaxConfig;
+  getPolicyConfig?: () => MaxConfig;
   modelCatalog?: Inputs["modelCatalog"];
   getModelCatalog?: () => Promise<Inputs["modelCatalog"]>;
   context?: Parameters<typeof readSessionRowFacts>[0]["context"];
@@ -81,7 +81,7 @@ export type SessionRowStore = {
   agentId: string;
   discoveryAgentId: string | null;
   discoveryOrder?: number;
-  identity: AurotroneAgentDatabaseIdentity;
+  identity: MaxAgentDatabaseIdentity;
   birthtime: string | undefined;
   filename: string;
 };

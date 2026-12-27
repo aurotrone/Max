@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { TemplateSetupOpening, TemplateSetupReport } from "./conversation.js";
 
 const PLUGIN_CARD_CALL = '{"action":"send","final":false,"aurohub":{"plugin":"<package name>"}}';

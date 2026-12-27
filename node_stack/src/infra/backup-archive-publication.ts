@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isPathInside } from "@max/fs-safe/path";
 import { resolveCommandProcessSignal } from "../process/exec-spawn.js";
 import {
   removePreparedBackupArchive,
@@ -41,7 +41,7 @@ export function formatBackupOutputFailure(
   }
 
   const outputParent = path.dirname(outputPath);
-  const retry = "run `aurotrone backup create --output <archive>` again.";
+  const retry = "run `max backup create --output <archive>` again.";
   let detail: string;
   switch (filesystemError.code) {
     case "ENOENT":
@@ -148,7 +148,7 @@ export async function createBackupArchivePublication(
     throw new Error(`Refusing to overwrite existing backup archive: ${canonicalOutputPath}`);
   }
   const stagingDir = await fs.mkdtemp(
-    path.join(canonicalParentPath, `.aurotrone-backup-publish-${randomUUID()}-`),
+    path.join(canonicalParentPath, `.max-backup-publish-${randomUUID()}-`),
   );
   let stagingIdentity: BigIntStats | undefined;
   try {

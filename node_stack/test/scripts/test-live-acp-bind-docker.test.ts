@@ -23,7 +23,7 @@ it.each([
 ] as const)(
   "prepares %s version %s with %s auth (%s, install=%s)",
   (existing, installedVersion, mode, key, shouldInstall) => {
-    const home = createTempDir("aurotrone-acp-claude-setup-");
+    const home = createTempDir("max-acp-claude-setup-");
     const bin = path.join(home, "bin");
     const prefix = path.join(home, "npm");
     const installedBin = path.join(prefix, "bin");
@@ -71,13 +71,13 @@ it.each([
         HOME: home,
         PATH: `${bin}:${path.dirname(testNodeExecPath)}:/usr/bin:/bin`,
         NPM_CONFIG_PREFIX: prefix,
-        AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR: path.resolve("scripts"),
-        AUROTRONE_DOCKER_AUTH_PRESTAGED: "1",
-        AUROTRONE_LIVE_ACP_BIND_AGENT: "claude",
-        AUROTRONE_LIVE_ACP_BIND_CLAUDE_AUTH: mode,
-        AUROTRONE_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS: "180",
+        MAX_LIVE_DOCKER_SCRIPTS_DIR: path.resolve("scripts"),
+        MAX_DOCKER_AUTH_PRESTAGED: "1",
+        MAX_LIVE_ACP_BIND_AGENT: "claude",
+        MAX_LIVE_ACP_BIND_CLAUDE_AUTH: mode,
+        MAX_LIVE_ACP_BIND_SETUP_TIMEOUT_SECONDS: "180",
         ANTHROPIC_API_KEY: "ambient-fixture-key",
-        AUROTRONE_LIVE_ACP_BIND_ANTHROPIC_API_KEY: "fixture-key",
+        MAX_LIVE_ACP_BIND_ANTHROPIC_API_KEY: "fixture-key",
         TEST_CALLS: calls,
         TEST_INSTALLS: installs,
         TEST_CLAUDE_FIXTURE: fixture,

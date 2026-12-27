@@ -1,8 +1,8 @@
 import {
   findLlamacppGbnfSchemaViolations,
   normalizeToolParameterSchema,
-} from "@aurotrone/ai/internal/tool-schema";
-import { validateToolArguments } from "@aurotrone/llm-core/validation";
+} from "@max/ai/internal/tool-schema";
+import { validateToolArguments } from "@max/llm-core/validation";
 import { Value } from "typebox/value";
 import { describe, expect, it } from "vitest";
 import { getToolTerminalPresentation } from "../tool-terminal-presentation.js";

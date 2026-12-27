@@ -62,7 +62,7 @@ const {
 );
 const tool: ToolSearchCatalogEntry = {
   id: "synthetic",
-  source: "aurotrone",
+  source: "max",
   name: "synthetic",
   description: "Synthetic tool",
   tool: {

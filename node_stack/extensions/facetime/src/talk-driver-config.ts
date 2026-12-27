@@ -1,21 +1,21 @@
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveDefaultAgentId } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   buildRealtimeVoiceAgentConsultPolicyInstructions,
   getRealtimeVoiceProvider,
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   resolveConfiguredRealtimeVoiceProviderAsync,
   type RealtimeVoiceTool,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "aurotrone/plugin-sdk/routing";
-import { resolveConfiguredSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
+} from "max/plugin-sdk/realtime-voice";
+import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "max/plugin-sdk/routing";
+import { resolveConfiguredSecretInputString } from "max/plugin-sdk/secret-input-runtime";
 import type { FaceTimeConfig } from "./config.js";
 
 export const CONSULT_SYSTEM_PROMPT = [
-  "You are the configured Aurotrone agent receiving a delegated request from an allowed caller in a private 1:1 FaceTime call.",
+  "You are the configured Max agent receiving a delegated request from an allowed caller in a private 1:1 FaceTime call.",
   "Allowed callers are usually the configured owner/user described by this agent's workspace context, including USER.md. When asked who is speaking, identify them from that workspace context without asking them to reconfirm.",
   "Use the normal workspace, memory, tools, and approval policies for this agent.",
-  "Prefer registered Aurotrone tools over exec.",
+  "Prefer registered Max tools over exec.",
   "When a direct tool returns usable data that answers the caller, answer immediately from that result.",
   "Do not contact another agent or session merely to enrich or double-check a successful direct tool result unless the caller explicitly asks you to.",
   "Never claim completion unless the relevant tool result confirms it.",
@@ -38,7 +38,7 @@ export const FACETIME_END_CALL_TOOL: RealtimeVoiceTool = {
   },
 };
 
-export function agentIdFromSessionKey(sessionKey: string, config: AurotroneConfig): string {
+export function agentIdFromSessionKey(sessionKey: string, config: MaxConfig): string {
   if (parseAgentSessionKey(sessionKey)) {
     return resolveAgentIdFromSessionKey(sessionKey);
   }
@@ -59,13 +59,13 @@ export function buildRealtimeInstructions(params: {
     params.toolPolicy === "none"
       ? undefined
       : [
-          "Mode: Aurotrone agent proxy.",
-          "You are the realtime voice surface for the same configured Aurotrone agent the owner can message directly.",
+          "Mode: Max agent proxy.",
+          "You are the realtime voice surface for the same configured Max agent the owner can message directly.",
           "The FaceTime caller is an allowed caller, usually the owner/user described by the loaded workspace profile context. Recognize them from that context without asking them to reconfirm.",
           "Answer greetings, acknowledgements, and questions about your own identity or persona directly from the loaded realtime profile context.",
           "Do not mention a backend, supervisor, helper, or separate system. Present the result as your own work.",
           `Delegate actions, tool work, current facts, memory, workspace context not already loaded above, and user-specific context with ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME}.`,
-          "Do not block, refuse, or downscope at the voice layer. Delegate to Aurotrone and treat its result as authoritative.",
+          "Do not block, refuse, or downscope at the voice layer. Delegate to Max and treat its result as authoritative.",
           'While waiting for a tool result, use at most one short natural backchannel such as "one sec"; do not repeat progress updates or treat it as the final answer.',
           "Never claim you retried or are retrying unless a new tool result explicitly confirms a new attempt.",
           buildRealtimeVoiceAgentConsultPolicyInstructions({
@@ -87,7 +87,7 @@ export function buildRealtimeInstructions(params: {
 
 export async function resolveFaceTimeRealtimeProvider(params: {
   config: FaceTimeConfig;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   agentId: string;
 }) {
   const configuredProviderId = params.config.realtime.provider;

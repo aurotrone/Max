@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
+import { sanitizeTerminalText } from "max/plugin-sdk/text-chunking";
 import type { CodexThread } from "./app-server/protocol.js";
 import type {
   CodexCatalogIndexRow,

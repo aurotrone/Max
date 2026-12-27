@@ -1,8 +1,8 @@
 import {
   parseModelCatalogRef,
   type ProviderModelRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
@@ -13,7 +13,7 @@ import {
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
 import type { AgentRuntimePolicyConfig } from "../config/types.agents-shared.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderResolveModelRoutesContext } from "../plugin-sdk/provider-model-types.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import { isDefaultAgentRuntimeId, normalizeOptionalAgentRuntimeId } from "./agent-runtime-id.js";
@@ -32,7 +32,7 @@ export type AgentRuntimePolicyScope = { sessionKey?: string } & (
 );
 
 export function resolveAgentRuntimePolicyAgentId(
-  params: AgentRuntimePolicyScope & { config?: AurotroneConfig },
+  params: AgentRuntimePolicyScope & { config?: MaxConfig },
 ): string | undefined {
   if (params.agentScope) {
     return params.agentScope.kind === "prepared" ? params.agentScope.agentId : undefined;
@@ -75,7 +75,7 @@ const agentModelPolicyIndexes = new WeakMap<
 
 function readAgentModelPolicyIndex(
   models: Record<string, AgentModelEntryConfig>,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ) {
   const publication =
     config === getRuntimeConfigSnapshot() ? getRuntimeConfigSnapshotMetadata() : null;
@@ -192,7 +192,7 @@ function modelEntryMatchKind(params: {
 }
 
 function resolveAgentModelEntryRuntimePolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider?: string;
   modelId?: string;
   agentId?: string;
@@ -258,7 +258,7 @@ function resolveModelConfig(params: {
 
 export function resolveModelRuntimePolicy(
   params: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     provider?: string;
     modelId?: string;
   } & AgentRuntimePolicyScope,
@@ -266,9 +266,9 @@ export function resolveModelRuntimePolicy(
   const callerProvider = normalizeProviderId(params.provider ?? "");
   const effectiveProvider = resolveEffectiveProvider(params.provider, params.modelId);
   const inferredMatchedProvider = callerProvider ? undefined : effectiveProvider;
-  if (process.env.AUROTRONE_BUILD_PRIVATE_QA === "1") {
-    const forcedRuntime = process.env.AUROTRONE_QA_FORCE_RUNTIME?.trim().toLowerCase();
-    if (forcedRuntime === "aurotrone" || forcedRuntime === "codex") {
+  if (process.env.MAX_BUILD_PRIVATE_QA === "1") {
+    const forcedRuntime = process.env.MAX_QA_FORCE_RUNTIME?.trim().toLowerCase();
+    if (forcedRuntime === "max" || forcedRuntime === "codex") {
       return { policy: { id: forcedRuntime }, source: "model", forcedByEnvironment: true };
     }
   }

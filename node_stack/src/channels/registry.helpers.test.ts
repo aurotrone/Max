@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   getActivePluginChannelRegistryVersion,
@@ -44,7 +44,7 @@ describe("channel registry helpers", () => {
     const line = formatChannelSelectionLine(telegram, formatTestLink);
     expect(line).not.toContain("Docs:");
     expect(line).toContain("/channels/telegram");
-    expect(line).toContain("https://aurotrone.ai");
+    expect(line).toContain("https://max.ai");
   });
 
   it("prefers an exact channel id over an earlier plugin alias", () => {

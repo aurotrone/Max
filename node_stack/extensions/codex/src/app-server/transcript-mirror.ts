@@ -4,17 +4,17 @@ import {
   formatErrorMessage,
   projectAgentHarnessTranscriptMessageForDisplay,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   type ContextHandoffRecord,
   createNativeSessionBindingScope,
   withContextHandoff,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
 import type {
   TranscriptEntryAnchor,
   SessionTranscriptWriteLockParams,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { AttemptSettlementWarning, EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import type { CodexAsyncDeliverySettlement } from "./event-projector-options.js";
@@ -372,9 +372,9 @@ async function deliverAsyncMessageBestEffort(params: {
   }
 
   const replyText = omitted
-    ? "Aurotrone couldn’t deliver a Codex update after a problem saving it to chat history."
+    ? "Max couldn’t deliver a Codex update after a problem saving it to chat history."
     : unreadable
-      ? "Aurotrone couldn’t load a saved Codex update to send it here."
+      ? "Max couldn’t load a saved Codex update to send it here."
       : text;
   const onBlockReply = params.params.onBlockReply;
   if (onBlockReply && replyText !== undefined) {

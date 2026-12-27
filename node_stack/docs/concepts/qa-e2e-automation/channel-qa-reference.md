@@ -29,7 +29,7 @@ accept the same flags:
 | `--provider-mode <mode>`              | `live-frontier` (Buzz: `mock-openai`)                    | `mock-openai`, `aimock`, or `live-frontier`.                                                                                                                                                                                                                                                          |
 | `--model <ref>` / `--alt-model <ref>` | provider default                                         | Primary/alternate model refs.                                                                                                                                                                                                                                                                         |
 | `--fast`                              | off                                                      | Provider fast mode where supported.                                                                                                                                                                                                                                                                   |
-| `--credential-source <source>`        | shared environment (Buzz: `file` with a credential file) | Existing lanes use `env` or `convex`; Buzz uses a local file when `--credential-file` is set, otherwise it delegates to `AUROTRONE_QA_CREDENTIAL_SOURCE` and the shared environment source. See [Convex credential pool](/concepts/qa-e2e-automation/whatsapp-and-credentials#convex-credential-pool). |
+| `--credential-source <source>`        | shared environment (Buzz: `file` with a credential file) | Existing lanes use `env` or `convex`; Buzz uses a local file when `--credential-file` is set, otherwise it delegates to `MAX_QA_CREDENTIAL_SOURCE` and the shared environment source. See [Convex credential pool](/concepts/qa-e2e-automation/whatsapp-and-credentials#convex-credential-pool). |
 | `--credential-role <maintainer\|ci>`  | `ci` in CI, `maintainer` otherwise                       | Role used when `--credential-source convex`.                                                                                                                                                                                                                                                          |
 | `--credential-file <path>`            | -                                                        | Buzz-only JSON credential file for local runs.                                                                                                                                                                                                                                                        |
 | `--allow-failures`                    | off                                                      | Write artifacts without returning a failing exit code when scenarios fail.                                                                                                                                                                                                                            |
@@ -44,13 +44,13 @@ accept `--list-scenarios` to print selected scenario IDs and exit.
 ### Buzz QA
 
 ```bash
-pnpm aurotrone qa buzz \
+pnpm max qa buzz \
   --credential-file /secure/path/buzz-qa-credentials.json
 ```
 
 Targets one real Buzz room with two dedicated Nostr identities. The driver
 publishes inbound room events; the SUT identity is configured in the child
-Aurotrone Gateway and its outbound events are observed from the relay. The
+Max Gateway and its outbound events are observed from the relay. The
 default `mock-openai` provider proves the real Buzz transport without requiring
 a model-provider credential.
 
@@ -78,21 +78,21 @@ the real Buzz relay path but omits credential values.
 ### Telegram QA
 
 ```bash
-pnpm aurotrone qa telegram
+pnpm max qa telegram
 ```
 
 Targets one shared private group on Telegram's Test Server. One Convex lease
 contains the SUT bot plus one independent TDLib authorization for the QA user.
 That user sends test messages and observes SUT messages and edits through one
 long-lived TDLib process. The shared live group requires a mention of the leased
-bot or a reply to that bot; scenarios use `@aurotrone`, which the adapter replaces
+bot or a reply to that bot; scenarios use `@max`, which the adapter replaces
 with the leased bot username. Native commands are addressed to that same bot.
 
 Required env:
 
-- `AUROTRONE_QA_CONVEX_SITE_URL`
-- `AUROTRONE_QA_CONVEX_SECRET_MAINTAINER` for the default local role, or
-  `AUROTRONE_QA_CONVEX_SECRET_CI` with `--credential-role ci`
+- `MAX_QA_CONVEX_SITE_URL`
+- `MAX_QA_CONVEX_SECRET_MAINTAINER` for the default local role, or
+  `MAX_QA_CONVEX_SECRET_CI` with `--credential-role ci`
 
 `--credential-source` defaults to `convex`; `env` is rejected. The lease owns
 the Test Server group, SUT token, and restored TDLib session. The lane does not
@@ -101,7 +101,7 @@ use production Telegram credentials or Bot-to-Bot Communication Mode.
 The `release` profile selects taxonomy-owned Telegram scenarios that declare
 the channel, use the flow execution kind, and match the requested provider and
 model lane. Explicit `--scenario` values narrow that same selection instead of
-bypassing its constraints. Use `pnpm aurotrone qa telegram --list-scenarios
+bypassing its constraints. Use `pnpm max qa telegram --list-scenarios
 --provider-mode mock-openai` to print the current selection with regression
 refs. Supplying `--model` applies the same model constraint to listing and
 execution.
@@ -124,7 +124,7 @@ distribution is folded into `qa-evidence.json` under `result.timing` for the
 selected RTT check.
 
 ```bash
-AUROTRONE_QA_CREDENTIAL_SOURCE=convex \
+MAX_QA_CREDENTIAL_SOURCE=convex \
 pnpm test:docker:npm-telegram-live
 ```
 
@@ -133,18 +133,18 @@ restores its isolated TDLib user session, and routes the SUT bot through the
 Test Bot API proxy. It heartbeats the lease and releases it on shutdown. The
 package wrapper defaults to 20 RTT checks of `channel-canary`, a 30s RTT
 timeout, and Convex role `maintainer` outside CI. Override
-`AUROTRONE_NPM_TELEGRAM_RTT_SAMPLES`, `AUROTRONE_NPM_TELEGRAM_RTT_TIMEOUT_MS`,
-or `AUROTRONE_NPM_TELEGRAM_RTT_MAX_FAILURES` to tune RTT measurement without
+`MAX_NPM_TELEGRAM_RTT_SAMPLES`, `MAX_NPM_TELEGRAM_RTT_TIMEOUT_MS`,
+or `MAX_NPM_TELEGRAM_RTT_MAX_FAILURES` to tune RTT measurement without
 creating a separate RTT command or Telegram-specific summary format.
 
 ### Discord QA
 
 ```bash
-pnpm aurotrone qa discord
+pnpm max qa discord
 ```
 
 Targets one real private Discord guild channel with two bots: a driver bot
-controlled by the harness and a SUT bot started by the child Aurotrone gateway
+controlled by the harness and a SUT bot started by the child Max gateway
 through the bundled Discord plugin. Verifies channel mention handling, that
 the SUT bot has registered the native `/help` command with Discord, and
 opt-in Mantis evidence scenarios.
@@ -155,8 +155,8 @@ through an existing authenticated Convex CLI; no bot tokens or broker secrets
 need to be copied:
 
 ```bash
-pnpm aurotrone qa discord --doctor
-pnpm aurotrone qa discord \
+pnpm max qa discord --doctor
+pnpm max qa discord \
   --scenario-file qa/scenarios/channels/discord-e2e-lifecycle.yaml
 ```
 
@@ -177,16 +177,16 @@ and bot DMs require a manual Discord client; user-account automation is not used
 
 Required env when `--credential-source env`:
 
-- `AUROTRONE_QA_DISCORD_GUILD_ID`
-- `AUROTRONE_QA_DISCORD_CHANNEL_ID`
-- `AUROTRONE_QA_DISCORD_DRIVER_BOT_TOKEN`
-- `AUROTRONE_QA_DISCORD_SUT_BOT_TOKEN`
-- `AUROTRONE_QA_DISCORD_SUT_APPLICATION_ID` - must match the SUT bot user id
+- `MAX_QA_DISCORD_GUILD_ID`
+- `MAX_QA_DISCORD_CHANNEL_ID`
+- `MAX_QA_DISCORD_DRIVER_BOT_TOKEN`
+- `MAX_QA_DISCORD_SUT_BOT_TOKEN`
+- `MAX_QA_DISCORD_SUT_APPLICATION_ID` - must match the SUT bot user id
   returned by Discord (the lane fails fast otherwise).
 
 Voice destination:
 
-- `AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID` selects the voice/stage channel for
+- `MAX_QA_DISCORD_VOICE_CHANNEL_ID` selects the voice/stage channel for
   `discord-voice-autojoin`; without it, the scenario picks the first visible
   voice/stage channel for the SUT bot. It is required for
   `discord-transcripts-voice-authorization` when using env credentials.
@@ -211,7 +211,7 @@ Discord YAML module scenarios (`qa/scenarios/channels/discord-*.yaml`):
   sender is then allowlisted and must start, stop, and leave live capture. The
   scenario writes redacted JSON evidence and deletes its known Discord
   messages during cleanup. It requires an explicit `voiceChannelId` in the
-  leased credential or `AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID`; it never discovers
+  leased credential or `MAX_QA_DISCORD_VOICE_CHANNEL_ID`; it never discovers
   a room automatically. The operator must reserve a dedicated empty QA voice
   channel before running it. An explicit ID does not prove that prerequisite:
   the harness observes the SUT bot's connection, not the room's full membership.
@@ -227,7 +227,7 @@ Discord YAML module scenarios (`qa/scenarios/channels/discord-*.yaml`):
 Run the Discord voice auto-join scenario explicitly:
 
 ```bash
-pnpm aurotrone qa discord \
+pnpm max qa discord \
   --scenario discord-voice-autojoin \
   --provider-mode mock-openai
 ```
@@ -240,7 +240,7 @@ Run the transcript authorization scenario with a Convex lease whose payload
 contains the reserved QA room's `voiceChannelId`:
 
 ```bash
-pnpm aurotrone qa discord \
+pnpm max qa discord \
   --scenario discord-transcripts-voice-authorization \
   --provider-mode live-frontier \
   --credential-source convex \
@@ -250,7 +250,7 @@ pnpm aurotrone qa discord \
 Run the Mantis status-reaction scenario explicitly:
 
 ```bash
-pnpm aurotrone qa discord \
+pnpm max qa discord \
   --scenario discord-status-reactions-tool-only \
   --provider-mode live-frontier \
   --model openai/gpt-5.6-luna \

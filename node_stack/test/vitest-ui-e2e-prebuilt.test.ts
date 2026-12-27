@@ -12,7 +12,7 @@ import * as compat from "./scripts/update-compat-chunks.test-support.js";
 import { assertPrebuiltUiE2eRuntime } from "./vitest/vitest.ui-e2e-prebuilt.global-setup.ts";
 
 let root: string;
-const fixtureBuildEnv = { AUROTRONE_BUILD_TIMESTAMP: "2026-09-23T00:00:00.000Z" };
+const fixtureBuildEnv = { MAX_BUILD_TIMESTAMP: "2026-09-23T00:00:00.000Z" };
 
 function write(relative: string, contents = "fixture\n") {
   const file = path.join(root, relative);
@@ -30,17 +30,17 @@ function stampBuild() {
   const { buildId } = readBuildInfo();
   write(
     "dist/control-ui/index.html",
-    `<html data-aurotrone-control-ui-build-id="${buildId}-${"a".repeat(64)}"><script src="./assets/entry.js"></script></html>`,
+    `<html data-max-control-ui-build-id="${buildId}-${"a".repeat(64)}"><script src="./assets/entry.js"></script></html>`,
   );
   metadata.writeBuildStamp({ cwd: root });
   metadata.writeRuntimePostBuildStamp({ cwd: root });
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prebuilt-ui-")));
-  vi.stubEnv("AUROTRONE_FORCE_BUILD", undefined);
-  vi.stubEnv("AUROTRONE_FORCE_RUNTIME_POSTBUILD", undefined);
-  vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", root);
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-prebuilt-ui-")));
+  vi.stubEnv("MAX_FORCE_BUILD", undefined);
+  vi.stubEnv("MAX_FORCE_RUNTIME_POSTBUILD", undefined);
+  vi.stubEnv("MAX_DEV_SOURCE_ROOT", root);
   write(".gitignore", "dist/\nnode_modules/\n");
   write("package.json", '{"name":"prebuilt-ui-fixture","private":true}\n');
   git("init", "--quiet");
@@ -84,7 +84,7 @@ it("rejects retained UI assets after a same-source runtime rebuild without repai
 
   writeBuildInfo({
     rootDir: root,
-    env: { AUROTRONE_BUILD_TIMESTAMP: "2026-09-23T00:01:00.000Z" },
+    env: { MAX_BUILD_TIMESTAMP: "2026-09-23T00:01:00.000Z" },
   });
   const after = readBuildInfo();
   expect(after.commit).toBe(before.commit);

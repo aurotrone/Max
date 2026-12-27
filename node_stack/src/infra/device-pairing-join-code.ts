@@ -1,12 +1,12 @@
 import { DEVICE_PAIRING_JOIN_CODE_BYTES, isDevicePairingJoinCode } from "../pairing/join-code.js";
 import { decodePairingSetupCode } from "../pairing/setup-code-payload.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { executeDevicePairingMutation } from "./device-pairing-worker.js";
 import { generateSecureToken } from "./secure-random.js";
 
 type PairingSetupPayload = ReturnType<typeof decodePairingSetupCode>;
 type JoinCodeAuthority = {
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   assertCurrent?: () => void;
 };
 

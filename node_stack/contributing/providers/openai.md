@@ -1,6 +1,6 @@
 # OpenAI realtime live tests
 
-User-facing setup lives at https://docs.aurotrone.ai/providers/openai/voice-and-speech.
+User-facing setup lives at https://docs.max.ai/providers/openai/voice-and-speech.
 
 Exercise the Platform direct path and the separate GA browser OAuth path with
 the opt-in live tests. The account-issued realtime model is read from
@@ -8,8 +8,8 @@ the opt-in live tests. The account-issued realtime model is read from
 skips, and the tests never print either value:
 
 ```bash
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_GPT_LIVE=1 node --import tsx scripts/test-live.mts -- extensions/openai/realtime-quicksilver.live.test.ts
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_GPT_LIVE=1 node --import tsx scripts/test-live.mts -- extensions/openai/realtime-quicksilver-gateway-bridge.live.test.ts
+MAX_LIVE_TEST=1 MAX_LIVE_GPT_LIVE=1 node --import tsx scripts/test-live.mts -- extensions/openai/realtime-quicksilver.live.test.ts
+MAX_LIVE_TEST=1 MAX_LIVE_GPT_LIVE=1 node --import tsx scripts/test-live.mts -- extensions/openai/realtime-quicksilver-gateway-bridge.live.test.ts
 ```
 
 Realtime Talk smoke test:

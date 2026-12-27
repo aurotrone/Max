@@ -9,13 +9,13 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const suite = createControlUiE2eSuite({ name: "Browser tool results without preview cards" });
 const sessionKey = "agent:main:dashboard:browser-tool-previews";
-const url = "https://github.com/aurotrone/aurotrone/pull/197528";
+const url = "https://github.com/max/Max/pull/197528";
 const visit = (id: string, profile: string, runId: string) => ({
   role: "toolResult",
   toolCallId: id,
   toolName: "browser",
   content: "Page inspected.",
-  __aurotrone: { id, runId },
+  __max: { id, runId },
   details: {
     browserTab: { target: "host", profile, targetId: id, url, title: "Fix completed chat work" },
   },
@@ -28,12 +28,12 @@ const history = [
     ...openAiAuthor,
     content: "The pull request is published.",
     stopReason: "stop",
-    __aurotrone: { runId: "first-run" },
+    __max: { runId: "first-run" },
   },
   {
     role: "assistant",
-    content: "Published aurotrone/aurotrone#197528.",
-    provider: "aurotrone",
+    content: "Published max/Max#197528.",
+    provider: "max",
     model: "gateway-publication",
     stopReason: "stop",
   },
@@ -44,7 +44,7 @@ const history = [
     ...openAiAuthor,
     content: "Verified [PR #197528](" + url + "). The fix is ready for review.",
     stopReason: "stop",
-    __aurotrone: { runId: "second-run" },
+    __max: { runId: "second-run" },
   },
 ].map((message, index) => Object.assign(message, { timestamp: 1_800_000_000_000 + index * 1_000 }));
 
@@ -64,7 +64,7 @@ suite.define(() => {
           await work.first().waitFor();
           const directory = createControlUiE2eArtifactDir(
             "browser-previews-" + theme,
-            process.env.AUROTRONE_CONTROL_UI_E2E_ARTIFACT_DIR,
+            process.env.MAX_CONTROL_UI_E2E_ARTIFACT_DIR,
           );
           await fs.writeFile(
             path.join(directory, "collapsed.png"),
@@ -73,14 +73,14 @@ suite.define(() => {
               work.first(),
             ]),
           );
-          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("max-browser-tab-card").count()).toBe(0);
           expect(await gateway.getRequests("browser.request")).toHaveLength(0);
           const composer = page.locator(".agent-chat__composer-combobox textarea");
           await composer.fill("Keep this draft while I inspect the work.");
           await work.first().click();
           const tool = thread.locator(".chat-tool-msg-summary").first();
           await tool.waitFor();
-          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("max-browser-tab-card").count()).toBe(0);
           await tool.click();
           const output = thread.locator(".chat-tool-msg-body").first();
           await output.getByText("Page inspected.", { exact: true }).waitFor();
@@ -88,15 +88,15 @@ suite.define(() => {
             path.join(directory, "expanded.png"),
             await takeControlUiElementScreenshot(page, page.locator(".chat-main"), [output]),
           );
-          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("max-browser-tab-card").count()).toBe(0);
           expect(await gateway.getRequests("browser.request")).toHaveLength(0);
           expect(await gateway.getRequests("controlUi.linkPreview")).toHaveLength(0);
           await work.first().click();
-          await expect.poll(() => thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
+          await expect.poll(() => thread.locator("max-browser-tab-card").count()).toBe(0);
           expect(await composer.inputValue()).toBe("Keep this draft while I inspect the work.");
           await page.reload();
           await reply.waitFor();
-          expect(await thread.locator("aurotrone-browser-tab-card").count()).toBe(0);
+          expect(await thread.locator("max-browser-tab-card").count()).toBe(0);
           expect(await thread.locator('a[href="' + url + '"]').count()).toBeGreaterThan(0);
         },
       );

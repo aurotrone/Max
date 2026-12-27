@@ -25,9 +25,9 @@ async function expectReparseArgv(parent: Command, action: Command, args: string,
   const parseAsync = vi.spyOn(root, "parseAsync").mockResolvedValue(root);
   parseAsync.mockImplementationOnce(parse);
 
-  await root.parseAsync(["node", "aurotrone", ...args.split(" ")]);
+  await root.parseAsync(["node", "max", ...args.split(" ")]);
   expect(parseAsync).toHaveBeenCalledTimes(2);
-  expect(parseAsync).toHaveBeenLastCalledWith(["node", "aurotrone", ...expected.split(" ")]);
+  expect(parseAsync).toHaveBeenLastCalledWith(["node", "max", ...expected.split(" ")]);
 }
 
 describe("lazy command action reparsing", () => {
@@ -47,12 +47,12 @@ describe("lazy command action reparsing", () => {
       expect(await registerCommandGroupByName(program, [entry], name)).toBe(true);
       expect(program.commands.map((command) => command.name())).toEqual(["beta", "alpha"]);
     }
-    await program.parseAsync(["node", "aurotrone", "a"]);
+    await program.parseAsync(["node", "max", "a"]);
     expect(action).toHaveBeenCalledOnce();
   });
 
   it("keeps literal flag-looking values through actual lazy reparse", async () => {
-    const program = new Command().name("aurotrone").enablePositionalOptions();
+    const program = new Command().name("max").enablePositionalOptions();
     const received: string[] = [];
     registerLazy(program, "config", () => {
       program
@@ -63,12 +63,12 @@ describe("lazy command action reparsing", () => {
           received.push(value);
         });
     });
-    await program.parseAsync(["node", "aurotrone", "config", "get", "--", "--help"]);
+    await program.parseAsync(["node", "max", "config", "get", "--", "--help"]);
     expect(received).toEqual(["--help"]);
   });
 
   it("uses root raw args and reparses the root for nested lazy commands", async () => {
-    const root = new Command().name("aurotrone");
+    const root = new Command().name("max");
     const audit = root.command("workspaces").command("audit");
     const exportCommand = audit.command("export");
     const auditParseAsync = vi.spyOn(audit, "parseAsync");
@@ -78,7 +78,7 @@ describe("lazy command action reparsing", () => {
   });
 
   it("skips an attached root option value that matches the parent command name", async () => {
-    const root = new Command().name("aurotrone").option("-p, --profile <name>");
+    const root = new Command().name("max").option("-p, --profile <name>");
     const browser = root.command("browser").option("--browser-profile <name>");
     await expectReparseArgv(
       browser,
@@ -95,7 +95,7 @@ describe("lazy command action reparsing", () => {
   ] as const)("preserves child-owned options %s", async (args, options, unknown) => {
     const json = args === "--json";
     const browser = new Command()
-      .name("aurotrone")
+      .name("max")
       .command("browser")
       .option(json ? "--json" : "-p, --browser-profile <name>");
     const extension = browser.command("extension");
@@ -110,11 +110,11 @@ describe("lazy command action reparsing", () => {
   });
 
   it("rejects a missing parent option value before loading the lazy command", async () => {
-    const root = new Command().name("aurotrone").exitOverride();
+    const root = new Command().name("max").exitOverride();
     const browser = root.command("browser").option("--browser-profile <name>");
     const register = vi.fn();
     registerLazy(browser, "tabs", register);
-    const argv = ["node", "aurotrone", "browser", "tabs", "--browser-profile"];
+    const argv = ["node", "max", "browser", "tabs", "--browser-profile"];
     await expect(root.parseAsync(argv)).rejects.toMatchObject({
       code: "commander.optionMissingArgument",
     });

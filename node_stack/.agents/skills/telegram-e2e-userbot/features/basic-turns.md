@@ -23,13 +23,13 @@ Follow [shared readiness and chat selection](../SKILL.md#3-check-readiness-and-r
   node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
     --gateway-port "$TELEGRAM_GATEWAY_PORT" --mock-port "$TELEGRAM_MOCK_PORT" \
     --dm --timeout-ms 25000 \
-    --text 'Please answer with AUROTRONE_E2E_BASIC only.' \
+    --text 'Please answer with MAX_E2E_BASIC only.' \
     --record "$TELEGRAM_E2E_PROOF_DIR/basic-turns/events.ndjson" \
     --output "$TELEGRAM_E2E_PROOF_DIR/basic-turns/summary.json"
   ```
 
   `summary.json` names the sent message, records at least one SUT message, and
-  includes `AUROTRONE_E2E_BASIC` in `sutRevisionTexts`.
+  includes `MAX_E2E_BASIC` in `sutRevisionTexts`.
 
 - **Confirm the boundary.** Require at least one `POST /v1/responses` row in
   `mock-openai-requests.ndjson`. The real Telegram event and provider request
@@ -42,13 +42,13 @@ Follow [shared readiness and chat selection](../SKILL.md#3-check-readiness-and-r
   node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
     --gateway-port "$TELEGRAM_GATEWAY_PORT" --mock-port "$TELEGRAM_MOCK_PORT" \
     --timeout-ms 25000 \
-    --text '@{sut} Please answer with AUROTRONE_E2E_GROUP only.' \
+    --text '@{sut} Please answer with MAX_E2E_GROUP only.' \
     --record "$TELEGRAM_E2E_PROOF_DIR/basic-group/events.ndjson" \
     --output "$TELEGRAM_E2E_PROOF_DIR/basic-group/summary.json"
   ```
 
   Require the sent group message, a SUT reply containing
-  `AUROTRONE_E2E_GROUP`, and one logged model request.
+  `MAX_E2E_GROUP`, and one logged model request.
 
 - **Drive a native command.** Run:
 

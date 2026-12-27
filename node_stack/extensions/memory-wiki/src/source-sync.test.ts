@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 import { resolveMemoryWikiConfig } from "./config.js";
 import { deferred } from "./deferred.test-helpers.js";
 import { withMemoryWikiVaultMutation } from "./mutation-coordinator.js";
@@ -36,7 +36,7 @@ const refreshResult = {
   compile: { updatedFiles: ["index.md", "sources/index.md"] },
 };
 
-const appConfig = { agents: { entries: { main: {} } } } as AurotroneConfig;
+const appConfig = { agents: { entries: { main: {} } } } as MaxConfig;
 let vaultCounter = 0;
 
 function createConfig(

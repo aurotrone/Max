@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   applyAuthProfileConfig,
   coerceSecretRef,
@@ -8,23 +8,23 @@ import {
   readCodexCliCredentialsCached,
   resolveEnvApiKey,
   validateAnthropicSetupToken,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { normalizeStringEntries, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { writeQaAuthProfiles } from "../shared/auth-store.js";
 
-export const QA_LIVE_ANTHROPIC_SETUP_TOKEN_ENV = "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN";
-export const QA_LIVE_SETUP_TOKEN_VALUE_ENV = "AUROTRONE_LIVE_SETUP_TOKEN_VALUE";
-const QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE_ENV = "AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE";
+export const QA_LIVE_ANTHROPIC_SETUP_TOKEN_ENV = "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN";
+export const QA_LIVE_SETUP_TOKEN_VALUE_ENV = "MAX_LIVE_SETUP_TOKEN_VALUE";
+const QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE_ENV = "MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE";
 const QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE_ID = "anthropic:qa-setup-token";
 const QA_LIVE_API_KEY_AGENT_IDS = ["main", "qa"] as const;
 const QA_OPENAI_PROVIDER_ID = "openai";
 const QA_LIVE_API_KEY_ALIASES: Readonly<Record<string, readonly string[]>> = {
-  anthropic: ["AUROTRONE_LIVE_ANTHROPIC_KEY"],
-  gemini: ["AUROTRONE_LIVE_GEMINI_KEY"],
+  anthropic: ["MAX_LIVE_ANTHROPIC_KEY"],
+  gemini: ["MAX_LIVE_GEMINI_KEY"],
   openai: [
     "CODEX_API_KEY",
-    "AUROTRONE_LIVE_CODEX_API_KEY",
-    "AUROTRONE_LIVE_OPENAI_KEY",
+    "MAX_LIVE_CODEX_API_KEY",
+    "MAX_LIVE_OPENAI_KEY",
     "OPENAI_API_KEY",
   ],
 };
@@ -55,7 +55,7 @@ function isQaLiveOfficialOpenAiBaseUrl(baseUrl: unknown): boolean {
 function resolveQaLiveEnvApiKey(params: {
   providerId: string;
   env: NodeJS.ProcessEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }) {
   const resolved = resolveEnvApiKey(params.providerId, params.env, { config: params.cfg });
   if (resolved?.apiKey) {
@@ -73,7 +73,7 @@ function resolveQaLiveEnvApiKey(params: {
 function resolveQaLiveConfiguredApiKey(params: {
   providerId: string;
   env: NodeJS.ProcessEnv;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }) {
   const providerConfig = resolveQaLiveProviderConfig(params);
   const apiKey = providerConfig?.apiKey;
@@ -104,7 +104,7 @@ function resolveQaLiveConfiguredApiKey(params: {
   return { apiKey: normalized, source: "models.json" };
 }
 
-function resolveQaLiveProviderConfig(params: { cfg: AurotroneConfig; providerId: string }) {
+function resolveQaLiveProviderConfig(params: { cfg: MaxConfig; providerId: string }) {
   const providers = params.cfg.models?.providers;
   if (!providers) {
     return undefined;
@@ -116,7 +116,7 @@ function resolveQaLiveProviderConfig(params: { cfg: AurotroneConfig; providerId:
 }
 
 function qaLiveRequiresCodexAuth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerIds: readonly string[];
   env: NodeJS.ProcessEnv;
 }) {
@@ -124,8 +124,8 @@ function qaLiveRequiresCodexAuth(params: {
   if (!providerIds.includes(QA_OPENAI_PROVIDER_ID)) {
     return false;
   }
-  const forcedRuntime = params.env.AUROTRONE_QA_FORCE_RUNTIME?.trim().toLowerCase();
-  if (forcedRuntime === "aurotrone") {
+  const forcedRuntime = params.env.MAX_QA_FORCE_RUNTIME?.trim().toLowerCase();
+  if (forcedRuntime === "max") {
     return false;
   }
   if (forcedRuntime === "codex") {
@@ -156,9 +156,9 @@ function resolveQaLiveAnthropicSetupToken(env: NodeJS.ProcessEnv = process.env) 
 }
 
 export async function stageQaLiveAnthropicSetupToken(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const resolved = resolveQaLiveAnthropicSetupToken();
   if (!resolved) {
     return params.cfg;
@@ -183,12 +183,12 @@ export async function stageQaLiveAnthropicSetupToken(params: {
 }
 
 export async function stageQaLiveApiKeyProfiles(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   providerIds: readonly string[];
   sharedFixture?: boolean;
   env?: NodeJS.ProcessEnv;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const env = params.env ?? process.env;
   const providerIds = normalizeQaLiveProviderIds(params.providerIds);
   const profiles: Record<
@@ -243,7 +243,7 @@ export async function stageQaLiveApiKeyProfiles(params: {
 }
 
 export function assertQaLiveCodexAuthAvailable(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerIds: readonly string[];
   env?: NodeJS.ProcessEnv;
   readCodexCredentials?: typeof readCodexCliCredentialsCached;
@@ -271,8 +271,8 @@ export function assertQaLiveCodexAuthAvailable(params: {
   throw new Error(
     [
       "QA live-frontier cannot run Codex-backed OpenAI models inside an isolated QA agent because no portable Codex auth is available.",
-      "Set OPENAI_API_KEY or AUROTRONE_LIVE_OPENAI_KEY for an API-key fallback, or set CODEX_HOME to a logged-in Codex CLI home.",
-      "Host Aurotrone OAuth refresh profiles are not copied into QA temp stores.",
+      "Set OPENAI_API_KEY or MAX_LIVE_OPENAI_KEY for an API-key fallback, or set CODEX_HOME to a logged-in Codex CLI home.",
+      "Host Max OAuth refresh profiles are not copied into QA temp stores.",
     ].join(" "),
   );
 }

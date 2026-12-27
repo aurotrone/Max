@@ -8,7 +8,7 @@ import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 export const RELEASE = "2026.9.6";
 export const CUT_SHA = "a".repeat(40);
 export const TOOLING_SHA = "b".repeat(40);
-export const REPOSITORY = "aurotrone/aurotrone";
+export const REPOSITORY = "max/Max";
 export const PHASES = [
   "cut",
   "validate",
@@ -92,7 +92,7 @@ export function phaseState(phase: ReleasePhase): ReleaseState {
     tag: `v${RELEASE}`,
     branch: `release/${RELEASE}`,
     repo: REPOSITORY,
-    releasesRepo: "aurotrone/releases",
+    releasesRepo: "max/releases",
     startedAt: date,
     operator: {
       name: "release-test",
@@ -171,8 +171,8 @@ export const githubRelease = (draft: boolean) =>
   });
 
 export const macosWait = (id: number, conclusion = "success", attempt = 1): FakeStep[] => [
-  pendingGates(id, [], "aurotrone/releases"),
-  actionRun("aurotrone/releases", id, conclusion, attempt),
+  pendingGates(id, [], "max/releases"),
+  actionRun("max/releases", id, conclusion, attempt),
 ];
 
 export const closeoutMain = (version = RELEASE, notes = `## ${RELEASE}\n`): FakeStep[] => [
@@ -184,17 +184,17 @@ export const closeoutMain = (version = RELEASE, notes = `## ${RELEASE}\n`): Fake
 ];
 
 export const CANDIDATE_COMMAND =
-  String.raw`gh workflow run aurotrone-release-publish.yml --repo aurotrone/aurotrone --ref release-publish/bbbbbbbbbbbb-123 \
+  String.raw`gh workflow run max-release-publish.yml --repo max/Max --ref release-publish/bbbbbbbbbbbb-123 \
   -f tag=v2026.9.6 \
   -f full_release_validation_run_id=101 \
   -f full_release_validation_run_attempt=3 \
   -f npm_dist_tag=latest \
   -f plugin_publish_scope=all-publishable \
-  -f publish_aurotrone_npm=true \
+  -f publish_max_npm=true \
   -f finalize_release_before_docker=true`.replaceAll("\\`", "`");
 
 export const publishParentRun = () => ({
-  ...workflowRun("aurotrone-release-publish.yml", 301, `Publish v${RELEASE}`),
+  ...workflowRun("max-release-publish.yml", 301, `Publish v${RELEASE}`),
   head_branch: "release-publish/bbbbbbbbbbbb-123",
 });
 
@@ -236,7 +236,7 @@ export const publishPreparation = (createTag = false): FakeStep[] => [
   ...(createTag
     ? [
         step("node", ["scripts/check-release-notes-range.mts", `v${RELEASE}`, CUT_SHA, REPOSITORY]),
-        step("git", ["tag", "-s", `v${RELEASE}`, CUT_SHA, "-m", `Aurotrone ${RELEASE}`]),
+        step("git", ["tag", "-s", `v${RELEASE}`, CUT_SHA, "-m", `Max ${RELEASE}`]),
         step("git", ["push", "origin", `refs/tags/v${RELEASE}`]),
       ]
     : []),
@@ -267,7 +267,7 @@ export const gateApproval = (id: number, environment: number, repo = REPOSITORY)
 export const npmVisibility = (visible = true, shape: "string" | "array" = "string"): FakeStep =>
   step(
     "npm",
-    ["view", `aurotrone@${RELEASE}`, "version", "--json", "--prefer-online"],
+    ["view", `max@${RELEASE}`, "version", "--json", "--prefer-online"],
     visible ? JSON.stringify(shape === "array" ? [RELEASE] : RELEASE) : "",
     visible ? {} : { exit: 1, stderr: "E404 not published yet" },
   );
@@ -370,8 +370,8 @@ process.exit(expected.exit ?? 0);
             FIXTURE_ROOT: root,
             TMPDIR: join(root, "tmp"),
             TSX_DISABLE_CACHE: "1",
-            AUROTRONE_RELEASE_STABLE_POLL_MS: "1",
-            AUROTRONE_RELEASE_STABLE_BACKOFF_MS: "1",
+            MAX_RELEASE_STABLE_POLL_MS: "1",
+            MAX_RELEASE_STABLE_BACKOFF_MS: "1",
             ...env,
           },
         },

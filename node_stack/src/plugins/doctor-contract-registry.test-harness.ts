@@ -91,7 +91,7 @@ export function useDoctorContractRegistryHarness(
   return {
     mocks: getRegistryJitiMocks(),
     warn: state.warn,
-    makeTempDir: () => makeTrackedTempDir("aurotrone-doctor-contract-registry", tempDirs),
+    makeTempDir: () => makeTrackedTempDir("max-doctor-contract-registry", tempDirs),
     get registry() {
       return registry;
     },

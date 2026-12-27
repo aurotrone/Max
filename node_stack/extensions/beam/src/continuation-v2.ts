@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   dispatchGatewayMethod,
   sendToResolvedSession,
-} from "aurotrone/plugin-sdk/gateway-method-runtime";
-import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/gateway-method-runtime";
+import type { GatewayRequestAuthorityV1 } from "max/plugin-sdk/gateway-request-authority";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   BeamSendActor,
   BeamSendOperations,

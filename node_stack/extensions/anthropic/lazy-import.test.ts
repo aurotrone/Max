@@ -1,10 +1,10 @@
 import type {
-  AurotronePluginNodeHostCommand,
+  MaxPluginNodeHostCommand,
   ProviderPlugin,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi, type TestPluginApiInput } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import type { SessionCatalogProvider } from "max/plugin-sdk/session-catalog";
 import { afterEach, expect, it, vi } from "vitest";
 
 async function register(overrides: TestPluginApiInput) {
@@ -30,8 +30,8 @@ function failImport(message: string) {
 afterEach(() => {
   vi.doUnmock("./session-catalog.js");
   vi.doUnmock("./session-catalog-node-commands.js");
-  vi.doUnmock("aurotrone/plugin-sdk/provider-auth");
-  vi.doUnmock("aurotrone/plugin-sdk/provider-stream-shared");
+  vi.doUnmock("max/plugin-sdk/provider-auth");
+  vi.doUnmock("max/plugin-sdk/provider-stream-shared");
   vi.doUnmock("./stream-wrappers.js");
   vi.doUnmock("./live-model-projection.js");
   vi.resetModules();
@@ -52,7 +52,7 @@ it("loads catalog and node handlers only on first use", async () => {
   });
 
   const catalogs: SessionCatalogProvider[] = [];
-  const nodeCommands: AurotronePluginNodeHostCommand[] = [];
+  const nodeCommands: MaxPluginNodeHostCommand[] = [];
   let nodePolicies = 0;
   await register({
     registerSessionCatalog: (provider) => catalogs.push(provider),
@@ -72,9 +72,9 @@ it("loads catalog and node handlers only on first use", async () => {
 
 it("registers callable provider hooks before loading execution runtimes", async () => {
   // mock-isolation: loading any execution module during registration must fail.
-  vi.doMock("aurotrone/plugin-sdk/provider-auth", failImport("auth execution loaded"));
+  vi.doMock("max/plugin-sdk/provider-auth", failImport("auth execution loaded"));
   // mock-isolation: importing the real stream transport would bypass the eager-load tripwire.
-  vi.doMock("aurotrone/plugin-sdk/provider-stream-shared", failImport("stream transport loaded"));
+  vi.doMock("max/plugin-sdk/provider-stream-shared", failImport("stream transport loaded"));
   // mock-isolation: importing real stream wrappers would bypass the eager-load tripwire.
   vi.doMock("./stream-wrappers.js", failImport("stream execution loaded"));
   // mock-isolation: importing the real catalog would bypass the eager-load tripwire.

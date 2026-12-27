@@ -13,7 +13,7 @@ import type { ConfigWriteOptions } from "../../config/io.js";
 import { copyRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
 import { resolveSessionTranscriptsDirForAgent } from "../../config/sessions.js";
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type AgentDeleteMutationResult = {
   workspaceDir: string;
@@ -54,17 +54,17 @@ export function validateAgentModelSelectionUpdate(
     return "Runtime selection requires a model-only update.";
   }
   if (splitTrailingAuthProfile(params.model).profile) {
-    return "Choose a model without an Aurotrone sign-in override for this runtime.";
+    return "Choose a model without an Max sign-in override for this runtime.";
   }
   return undefined;
 }
 
-export function isConfiguredAgent(cfg: AurotroneConfig, agentId: string): boolean {
+export function isConfiguredAgent(cfg: MaxConfig, agentId: string): boolean {
   return findAgentEntryIndex(listAgentEntries(cfg), agentId) >= 0;
 }
 
 export function isImplicitAgentModelUpdate(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: AgentConfigUpdate,
 ): boolean {
   return (
@@ -163,7 +163,7 @@ export async function deleteAgentConfigEntry(params: {
   allowMissing?: boolean;
   writeOptions?: ConfigWriteOptions;
 }): Promise<{
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   result: AgentDeleteMutationResult | undefined;
 }> {
   const committed = await mutateConfigFileWithRetry<AgentDeleteMutationResult | undefined>({

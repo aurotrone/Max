@@ -1,12 +1,12 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import { createRestrictSendersChannelSecurity } from "aurotrone/plugin-sdk/channel-policy";
-import { createChannelPluginBase, getChatChannelMeta } from "aurotrone/plugin-sdk/core";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
-import { normalizeStringifiedEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-config-helpers";
+import { createRestrictSendersChannelSecurity } from "max/plugin-sdk/channel-policy";
+import { createChannelPluginBase, getChatChannelMeta } from "max/plugin-sdk/core";
+import type { ChannelPlugin } from "max/plugin-sdk/core";
+import { normalizeStringifiedEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   listSignalAccountIds,
   resolveDefaultSignalAccountId,

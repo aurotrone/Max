@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { expect, it } from "vitest";
 import { WebSocket } from "ws";
@@ -17,7 +17,7 @@ import {
   acquireGatewayTestWebSocket,
   closeGatewayTestWebSocket,
 } from "../../../helpers/gateway-websocket.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../../helpers/promise.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -105,15 +105,15 @@ it(
     });
     const profile = "p6-provider-wire-proof";
     const password = "synthetic-p6-local-owner";
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
       signal,
       entrypoint: ["dist/index.js", "--profile", profile],
       env: {
-        AUROTRONE_PROFILE: profile,
-        AUROTRONE_NO_AUTO_UPDATE: "1",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_PROFILE: profile,
+        MAX_NO_AUTO_UPDATE: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       config: {
         gateway: {
@@ -183,7 +183,7 @@ it(
     };
     config.logging = { file: instance.state.path("gateway.log") };
     await instance.state.writeConfig(config);
-    instance.env.AUROTRONE_GATEWAY_PORT = String(instance.port);
+    instance.env.MAX_GATEWAY_PORT = String(instance.port);
     const connect = async (email?: string) => {
       const ws = new WebSocket(
         "ws://127.0.0.1:" + instance.port,
@@ -208,7 +208,7 @@ it(
           minProtocol: PROTOCOL_VERSION,
           maxProtocol: PROTOCOL_VERSION,
           client: {
-            id: email ? "aurotrone-control-ui" : "cli",
+            id: email ? "max-control-ui" : "cli",
             version: "1",
             buildId: buildId ?? undefined,
             platform: "test",

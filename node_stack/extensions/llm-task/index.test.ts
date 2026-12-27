@@ -1,7 +1,7 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { getToolPluginMetadata } from "aurotrone/plugin-sdk/tool-plugin";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { getToolPluginMetadata } from "max/plugin-sdk/tool-plugin";
 import { assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -16,8 +16,8 @@ vi.mock("./src/llm-task-tool.js", async (importOriginal) => {
 });
 
 function registerTool(model: string) {
-  const register = vi.fn<AurotronePluginApi["registerTool"]>();
-  const complete = vi.fn<AurotronePluginApi["runtime"]["llm"]["complete"]>(async (params) => {
+  const register = vi.fn<MaxPluginApi["registerTool"]>();
+  const complete = vi.fn<MaxPluginApi["runtime"]["llm"]["complete"]>(async (params) => {
     params.signal?.throwIfAborted();
     return {
       text: '{"ok":true}',
@@ -25,7 +25,7 @@ function registerTool(model: string) {
       model,
       agentId: "main",
       usage: {},
-      execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "aurotrone" } },
+      execution: { mode: "isolated-agent-runtime", owner: { kind: "harness", id: "max" } },
       audit: { caller: { kind: "plugin", id: "llm-task" } },
     };
   });
@@ -35,7 +35,7 @@ function registerTool(model: string) {
     runtime: {
       agent: { defaults: { provider: "example", model } },
       llm: { complete },
-    } as unknown as AurotronePluginApi["runtime"],
+    } as unknown as MaxPluginApi["runtime"],
     registerTool: register,
   });
   plugin.register?.(api);

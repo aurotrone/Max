@@ -11,7 +11,7 @@ export function verifyInstalledPayload(installDir, expectedManifestSha256) {
   const root = path.join(installDir, "desktop-runtime");
   const manifest = fs.readFileSync(path.join(root, "manifest.json"));
   assert.equal(sha256(manifest), expectedManifestSha256.toLowerCase(), "expected build manifest");
-  const desktop = fs.readFileSync(path.join(installDir, "aurotrone-desktop.exe"));
+  const desktop = fs.readFileSync(path.join(installDir, "max-desktop.exe"));
   // The desktop admission code embeds this exact manifest via include_str!.
   assert.ok(desktop.includes(manifest), "desktop must embed the installed runtime manifest");
   const { files, platform, arch, authenticodeSigned, testOnly, commit, revision } = JSON.parse(manifest);
@@ -85,7 +85,7 @@ function qualifyInstaller() {
   powershell(
     `$s = Get-AuthenticodeSignature -LiteralPath $env:INSTALLED_BUN
     if ($s.Status -ne 'Valid' -or -not $s.TimeStamperCertificate -or
-        $s.SignerCertificate.Subject -cne 'CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US') {
+        $s.SignerCertificate.Subject -cne 'CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US') {
       throw "Expected valid, timestamped Foundation signature on installed Bun, got $($s.Status)"
     }`,
     { INSTALLED_BUN: bun },

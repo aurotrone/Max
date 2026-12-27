@@ -3,7 +3,7 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import { requestNativeRuntimeConsent } from "../agents/harness/setup-consent.js";
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { isPlainObject } from "../infra/plain-object.js";
 import { createPluginCache } from "../plugins/plugin-cache.js";
@@ -29,7 +29,7 @@ export async function setupNativeRuntime(params: {
   const snapshot = await readSetupConfigFileSnapshot();
   assertCurrent();
   if (!snapshot.valid) {
-    throw new Error("Config is invalid. Run `aurotrone doctor` before enabling a runtime.");
+    throw new Error("Config is invalid. Run `max doctor` before enabling a runtime.");
   }
   const config = snapshot.exists ? snapshot.sourceConfig : {};
   resolveConfiguredAgentId(config, params.agentId);
@@ -55,7 +55,7 @@ export async function setupNativeRuntime(params: {
       "The runtime configuration is invalid. Review its settings before enabling it.",
     );
   }
-  const staged: AurotroneConfig = {
+  const staged: MaxConfig = {
     ...config,
     plugins: {
       ...config.plugins,

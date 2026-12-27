@@ -8,11 +8,11 @@ title: "Slack access control"
 sidebarTitle: "Access control"
 ---
 
-Who may reach Aurotrone through Slack, and which Slack actions it may take.
+Who may reach Max through Slack, and which Slack actions it may take.
 
 ## Linked requester identity
 
-When a Slack sender is linked to an Aurotrone user profile, the agent sees that profile's ID and
+When a Slack sender is linked to an Max user profile, the agent sees that profile's ID and
 display name. A linked profile with `operator.admin` authority can ask "Assign this session to me",
 and the agent uses the `sessions` tool's `assign_owner` action on sessions that administrator can see.
 
@@ -111,7 +111,7 @@ entries restart the Slack monitor, not the Gateway.
 
 <Tabs>
   <Tab title="DM policy">
-    `channels.slack.dmPolicy` (default `pairing`) and `channels.slack.allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies). Approve pairing codes with `aurotrone pairing approve slack <code>`.
+    `channels.slack.dmPolicy` (default `pairing`) and `channels.slack.allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies). Approve pairing codes with `max pairing approve slack <code>`.
 
     | Key                | Meaning                                                                     |
     | ------------------ | --------------------------------------------------------------------------- |
@@ -127,7 +127,7 @@ entries restart the Slack monitor, not the Gateway.
     - Named accounts inherit `channels.slack.allowFrom` when their own `allowFrom` is unset.
     - `userTokenReadOnly` inherits the channel setting when omitted; its default is `true`.
 
-    Legacy `channels.slack.dm.policy` and `channels.slack.dm.allowFrom` still work. `aurotrone doctor --fix` migrates them when it can do so without changing access.
+    Legacy `channels.slack.dm.policy` and `channels.slack.dm.allowFrom` still work. `max doctor --fix` migrates them when it can do so without changing access.
 
   </Tab>
 
@@ -157,7 +157,7 @@ entries restart the Slack monitor, not the Gateway.
 
     Resolved names bind to channel IDs, so a renamed channel does not inherit another channel's entry. When an ID entry and a name entry resolve to the same channel, the ID entry's fields win. The same rules cover per-channel tool settings and `message` tool channel actions.
 
-    When invited into an allowed channel, Aurotrone posts one short introduction. Set `channels.slack.joinIntro: false`, or `channels.slack.accounts.<accountId>.joinIntro` per account, to disable it.
+    When invited into an allowed channel, Max posts one short introduction. Set `channels.slack.joinIntro: false`, or `channels.slack.accounts.<accountId>.joinIntro` per account, to disable it.
 
     Without a `channels.slack` block, `SLACK_*` environment variables do not start Slack. Passing `--ambient-channels` opts into env-only auto-configuration; it uses `groupPolicy="allowlist"` and logs a warning, even if `channels.defaults.groupPolicy` is set.
 
@@ -221,8 +221,8 @@ entries restart the Slack monitor, not the Gateway.
 ### Group DMs (MPDMs) and bots
 
 Mentioning `@YourBot` in an existing group DM does not add the app or make the conversation visible to
-it. Aurotrone can respond only if the app was included when the group DM was created, so that Slack
-delivers `message.mpim` events. No Aurotrone setting changes this.
+it. Max can respond only if the app was included when the group DM was created, so that Slack
+delivers `message.mpim` events. No Max setting changes this.
 
 To bring the app into a group DM:
 

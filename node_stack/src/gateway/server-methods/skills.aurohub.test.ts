@@ -133,7 +133,7 @@ describe("skills gateway handlers (aurohub)", () => {
     });
     expect(ok).toBe(true);
     expect(response).toEqual({
-      schema: "aurotrone.skills.security-verdicts.v1",
+      schema: "max.skills.security-verdicts.v1",
       items: ["alice", "bob"].map((owner) =>
         expect.objectContaining({
           requestedSlug: "weather",
@@ -152,7 +152,7 @@ describe("skills gateway handlers (aurohub)", () => {
     expect(await callSkillsHandler("skills.securityVerdicts", {})).toEqual({
       ok: true,
       error: undefined,
-      response: { schema: "aurotrone.skills.security-verdicts.v1", items: [] },
+      response: { schema: "max.skills.security-verdicts.v1", items: [] },
     });
     expect(fetchExactAuroHubSkillSecurityVerdictsMock).not.toHaveBeenCalled();
   });
@@ -269,7 +269,7 @@ describe("skills gateway handlers (aurohub)", () => {
       const installing = operation === "install";
       const warning = installing
         ? "BLOCKED - AuroHub flagged this release as malicious"
-        : "Latest skill version is marked malicious; Aurotrone will not download it.";
+        : "Latest skill version is marked malicious; Max will not download it.";
       const blocked = {
         ok: false,
         error: `AuroHub blocked this release; ${operation} was not started.`,

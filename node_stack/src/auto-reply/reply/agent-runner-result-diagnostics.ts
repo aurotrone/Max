@@ -1,10 +1,10 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   asFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   EmbeddedAgentRunMeta,
   EmbeddedAgentRunResult,
@@ -16,7 +16,7 @@ import {
   resolveSessionPluginTraceLines,
   type SessionEntry,
 } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readLatestSessionUsageFromTranscriptAsync } from "../../gateway/session-transcript-usage.js";
 import { formatTokenCount } from "../../utils/token-format.js";
 import { normalizeVerboseLevel, type VerboseLevel } from "../thinking.js";
@@ -48,7 +48,7 @@ export async function buildReplyDiagnosticsPayload(params: {
     contextTokensUsed: number;
     promptTokens?: number;
   };
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   storePath?: string;
   userText?: string;
   resolvedVerboseLevel?: VerboseLevel;

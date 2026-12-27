@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
-import { isSupportedAurotroneNodeVersion } from "../../node-version.mjs";
+import { isSupportedMaxNodeVersion } from "../../node-version.mjs";
 import { readStandaloneInstaller } from "../../scripts/lib/standalone-installers.mjs";
 import { requireNodeTool } from "../helpers/node-toolchain.js";
 import { NODE_RELEASE_VERSION_CASES } from "../helpers/node-version-cases.js";
@@ -84,9 +84,9 @@ describe("install.sh", () => {
     expect(result.status).toBe(2);
     expect(result.stderr).toBe("");
     const output = stripVTControlCharacters(result.stdout);
-    expect(output).toContain("FAQ: https://docs.aurotrone.ai/help/faq");
+    expect(output).toContain("FAQ: https://docs.max.ai/help/faq");
     expect(output).toContain("Missing value for --install-method");
-    expect(output.match(/Support: https:\/\/community\.aurotrone\.ai\//g)).toHaveLength(2);
+    expect(output.match(/Support: https:\/\/community\.max\.ai\//g)).toHaveLength(2);
   });
 
   it("re-execs a streamed installer on Darwin Bash 5.3+ without leaving a temp file", (context) => {
@@ -95,16 +95,16 @@ describe("install.sh", () => {
       context.skip("Requires a Darwin host with Bash 5.3+ installed");
       return;
     }
-    const tmp = tempDirs.make("aurotrone-install-reexec-");
+    const tmp = tempDirs.make("max-install-reexec-");
     const result = runStreamedInstallerHelp(bash, script, tmp);
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(result.stdout).toContain("Aurotrone installer (macOS + Linux)");
+    expect(result.stdout).toContain("Max installer (macOS + Linux)");
     expect(result.stderr).not.toContain("Run this installer with /bin/bash");
     expect(readdirSync(tmp)).toEqual([]);
   });
 
   it("removes a downloaded script temp file when remote execution fails", () => {
-    const tmp = tempDirs.make("aurotrone-install-remote-cleanup-");
+    const tmp = tempDirs.make("max-install-remote-cleanup-");
     const tempFile = join(tmp, "remote-script.sh");
 
     const result = runInstallShell(
@@ -124,7 +124,7 @@ describe("install.sh", () => {
   });
 
   it("rejects malformed managed scripts without rendering their content", () => {
-    const tmp = tempDirs.make("aurotrone-install-script-validation-");
+    const tmp = tempDirs.make("max-install-script-validation-");
     writeFileSync(join(tmp, "empty.sh"), "");
     writeFileSync(join(tmp, "html.sh"), "<html><body>unexpected response</body></html>\n");
     writeFileSync(join(tmp, "nul-prefix.sh"), Buffer.from("\0#!/bin/bash\necho unexpected\n"));
@@ -149,7 +149,7 @@ describe("install.sh", () => {
   });
 
   it("does not execute a shebang-prefixed partial file after download failure", () => {
-    const tmp = tempDirs.make("aurotrone-install-partial-download-");
+    const tmp = tempDirs.make("max-install-partial-download-");
     const marker = join(tmp, "executed");
 
     const result = runSuccessfulInstall(
@@ -171,7 +171,7 @@ describe("install.sh", () => {
   });
 
   it("denies redirects for managed script downloads", () => {
-    const tmp = tempDirs.make("aurotrone-install-managed-download-");
+    const tmp = tempDirs.make("max-install-managed-download-");
 
     const result = runSuccessfulInstall(
       `
@@ -229,7 +229,7 @@ describe("install.sh", () => {
   it.each(["apt-get", "dnf", "yum"])(
     "uses the LTS NodeSource stream and rejects an invalid response before %s setup",
     (packageManager) => {
-      const tmp = tempDirs.make("aurotrone-install-nodesource-validation-");
+      const tmp = tempDirs.make("max-install-nodesource-validation-");
       const marker = join(tmp, "configured");
 
       const result = runInstallShell(
@@ -364,10 +364,10 @@ describe("install.sh", () => {
       printf 'process.exitCode = 19;\\n' > "$repo/scripts/lib/tsdown-memory-admission.mts"
       git -C "$repo" add scripts
       git -C "$repo" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm fixture
-      resolve_git_aurotrone_ref() { git -C "$repo" rev-parse HEAD; }
+      resolve_git_max_ref() { git -C "$repo" rev-parse HEAD; }
       ensure_node() { :; }
       ensure_pnpm() { echo "unexpected pnpm setup"; return 93; }
-      install_aurotrone_from_git "$repo"
+      install_max_from_git "$repo"
     `);
     expect(result.status, result.stderr || result.stdout).toBe(19);
     expect(result.stdout).not.toContain("unexpected pnpm setup");
@@ -396,8 +396,8 @@ NODE
       check_git() { return 0; }
       ensure_pnpm() { :; }
       ensure_node() { :; }
-      resolve_git_aurotrone_ref() { printf 'main\\n'; }
-      checkout_git_aurotrone_ref() {
+      resolve_git_max_ref() { printf 'main\\n'; }
+      checkout_git_max_ref() {
         [[ "$1" == "$repo" && "$2" == "main" ]] || return 1
         GIT_REF_KIND=moving
       }
@@ -410,8 +410,8 @@ NODE
       ui_success() { :; }
       ui_error() { printf 'error:%s\\n' "$*"; }
 
-      install_aurotrone_from_git "$repo"
-      wrapper="$HOME/.local/bin/aurotrone"
+      install_max_from_git "$repo"
+      wrapper="$HOME/.local/bin/max"
       grep -F "$tmp/$node_dir/node" "$wrapper"
       cd /
       PATH="/usr/bin:/bin" "$wrapper" --version
@@ -487,7 +487,7 @@ NODE
       ) +
         `
       set +e
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$CONCURRENT_REPO"
+      clone_git_checkout_transactionally https://example.invalid/max.git "$CONCURRENT_REPO"
       concurrent_status="$?"
       set -e
       [[ "$concurrent_status" -eq 1 ]]
@@ -495,7 +495,7 @@ NODE
       [[ ! -e "$CONCURRENT_REPO/checkout.marker" ]]
 
       cleanup_tmpfiles
-      [[ -z "$(find "$root" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$root" -maxdepth 1 -name '.max-clone.*' -print -quit)" ]]
     `,
     );
   });
@@ -512,13 +512,13 @@ NODE
         printf 'complete\\n' > "$target/checkout.marker"
       }
       fresh="$HOME/no-node/fresh"
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$fresh" --filter=blob:none
+      clone_git_checkout_transactionally https://example.invalid/max.git "$fresh" --filter=blob:none
       [[ -f "$fresh/checkout.marker" && -d "$fresh/.git" && -d "$fresh/src" ]]
       empty="$HOME/no-node/empty"
       mkdir -p "$empty"
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$empty"
+      clone_git_checkout_transactionally https://example.invalid/max.git "$empty"
       [[ -f "$empty/checkout.marker" && -d "$empty/.git" && -d "$empty/src" ]]
-      [[ -z "$(find "$HOME/no-node" "$empty" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$HOME/no-node" "$empty" -maxdepth 1 -name '.max-clone.*' -print -quit)" ]]
     `);
   });
 
@@ -534,8 +534,8 @@ NODE
       ln -s "$target" "$alias_path"
       npm() { [[ "$1" == view ]] || return 1; printf '>=24.16.0 <25 || >=26.1.0\\n'; }
       check_git() { return 0; }
-      resolve_git_aurotrone_ref() { printf 'main\\n'; }
-      checkout_git_aurotrone_ref() {
+      resolve_git_max_ref() { printf 'main\\n'; }
+      checkout_git_max_ref() {
         [[ "$1" == "$target" && "$2" == "main" ]] || return 1
         GIT_REF_KIND=moving
       }
@@ -570,10 +570,10 @@ NODE
         [[ "$1" == "-C" && "$2" == "$target" ]]
       }
 
-      install_aurotrone_from_git "$alias_path"
-      grep -F "$target/dist/entry.js" "$HOME/.local/bin/aurotrone"
+      install_max_from_git "$alias_path"
+      grep -F "$target/dist/entry.js" "$HOME/.local/bin/max"
       [[ -z "$(ls -A "$replacement")" ]]
-      [[ -z "$(find "$target" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$target" -maxdepth 1 -name '.max-clone.*' -print -quit)" ]]
     `);
   });
 
@@ -750,7 +750,7 @@ NODE
   });
 
   it("activates and persists the managed Node runtime installed by install-cli.sh", () => {
-    const tmp = tempDirs.make("aurotrone-install-rpm-node-prefix-");
+    const tmp = tempDirs.make("max-install-rpm-node-prefix-");
     const home = join(tmp, "home");
     const cliInstaller = join(tmp, "install-cli.sh");
     mkdirSync(home, { recursive: true });
@@ -758,7 +758,7 @@ NODE
       cliInstaller,
       [
         "#!/usr/bin/env bash",
-        'PREFIX="${AUROTRONE_PREFIX:?}"',
+        'PREFIX="${MAX_PREFIX:?}"',
         "node_dir() { printf '%s/tools/node-v24.22.1\\n' \"$PREFIX\"; }",
         "os_detect() { printf 'linux\\n'; }",
         "arch_detect() { printf 'x64\\n'; }",
@@ -796,16 +796,16 @@ NODE
         install_node_with_user_prefix
         printf 'node=%s\n' "$(command -v node)"
         printf 'profile=%s\n' "$(sed -n '1p' "$HOME/.bashrc")"
-        resolved_bin="$(cd "$HOME/.aurotrone/tools/node/bin" && pwd -P)"
+        resolved_bin="$(cd "$HOME/.max/tools/node/bin" && pwd -P)"
         warn_shell_path_missing_dir "$resolved_bin" "npm global bin dir"
       `,
       { TERM: "dumb" },
     );
-    expect(result.stdout).toContain(`node=${home}/.aurotrone/tools/node/bin/node`);
-    expect(result.stdout).toContain('profile=export PATH="$HOME/.aurotrone/tools/node/bin:$PATH"');
+    expect(result.stdout).toContain(`node=${home}/.max/tools/node/bin/node`);
+    expect(result.stdout).toContain('profile=export PATH="$HOME/.max/tools/node/bin:$PATH"');
     expect(result.stdout).toContain("PATH missing npm global bin dir");
     expect(result.stdout).not.toContain("PATH updated in");
-    expect(result.stdout).toContain(`export PATH='${home}/.aurotrone/tools/node/bin':"$PATH"`);
+    expect(result.stdout).toContain(`export PATH='${home}/.max/tools/node/bin':"$PATH"`);
   });
 
   it.each([
@@ -853,7 +853,7 @@ NODE
   });
 
   it.each([true, false])("selects Git packages for Alpine=%s", (alpine) => {
-    const tmp = tempDirs.make("aurotrone-install-git-native-");
+    const tmp = tempDirs.make("max-install-git-native-");
     const bin = join(tmp, "bin");
     const apkLog = join(tmp, "apk-args.txt");
     mkdirSync(bin, { recursive: true });
@@ -910,18 +910,18 @@ NODE
     { expected: false, version: "11.15.0" },
     { expected: true, version: "11.16.0" },
   ])("applies canonical npm lifecycle policy for npm $version", ({ expected, version }) => {
-    const tmp = tempDirs.make("aurotrone-install-lifecycle-");
+    const tmp = tempDirs.make("max-install-lifecycle-");
     const npm = join(tmp, "npm");
     const args = join(tmp, "args");
     const npmRoot = join(tmp, "lib", "node_modules");
-    const packageDir = join(npmRoot, "aurotrone");
+    const packageDir = join(npmRoot, "max");
     writeNpmLifecycleFixture(npm);
     runSuccessfulInstall(
       [
         "set -euo pipefail",
         `source ${JSON.stringify(SCRIPT_PATH)}`,
         `npm_command_path() { printf '%s\\n' ${JSON.stringify(npm)}; }`,
-        `run_verified_npm_global_install aurotrone@latest ${JSON.stringify(join(tmp, "log"))}`,
+        `run_verified_npm_global_install max@latest ${JSON.stringify(join(tmp, "log"))}`,
       ].join("\n"),
       {
         NPM_FAKE_ARGS: args,
@@ -930,7 +930,7 @@ NODE
         NPM_FAKE_VERSION: version,
       },
     );
-    expect(readFileSync(args, "utf8").includes("--allow-scripts=aurotrone")).toBe(expected);
+    expect(readFileSync(args, "utf8").includes("--allow-scripts=max")).toBe(expected);
     const tool = runInstallShell(
       [
         `source ${JSON.stringify(SCRIPT_PATH)}`,
@@ -949,28 +949,28 @@ NODE
       source "${SCRIPT_PATH}"
       OS=macos
       export npm_config_offline=true npm_config_cache="$HOME/cache" npm_config_prefix="$HOME/prefix"
-      export LIVE="$npm_config_prefix/lib/node_modules/aurotrone"
+      export LIVE="$npm_config_prefix/lib/node_modules/max"
       mkdir -p "$LIVE" "$HOME/package/dist" "$npm_config_prefix/bin" "$HOME/shims"
       ln -s "$(node -p 'process.execPath')" "$HOME/selected-node"
       printf '#!/bin/sh\\nexec "$HOME/selected-node" "$@"\\n' > "$HOME/shims/node"
       chmod +x "$HOME/shims/node"; export PATH="$HOME/shims:$PATH"
-      foreign="../other/lib/node_modules/aurotrone/aurotrone.mjs"
-      ln -s "$foreign" "$npm_config_prefix/bin/aurotrone"
+      foreign="../other/lib/node_modules/max/Max.mjs"
+      ln -s "$foreign" "$npm_config_prefix/bin/max"
       echo '{"buildId":"candidate-build"}' > "$HOME/package/dist/build-info.json"
-      echo '{"name":"aurotrone","version":"1.0.0"}' > "$LIVE/package.json"
+      echo '{"name":"max","version":"1.0.0"}' > "$LIVE/package.json"
       touch "$LIVE/previous-release" "$HOME/gateway-running"
-      cat > "$LIVE/aurotrone.mjs" <<'CLI'
+      cat > "$LIVE/max.mjs" <<'CLI'
 #!/usr/bin/env node
 import fs from "node:fs";
 const loaded = fs.existsSync(process.env.HOME + "/gateway-running");
 console.log(JSON.stringify({ service: { loaded, runtime: { status: loaded ? "running" : "stopped" }, layout: { packageRootReal: fs.realpathSync(process.env.LIVE) } } }));
 CLI
-      chmod +x "$LIVE/aurotrone.mjs"
+      chmod +x "$LIVE/max.mjs"
       cat > "$HOME/package/package.json" <<'JSON'
-{"name":"aurotrone","version":"2.0.0","bin":{"aurotrone":"aurotrone.mjs"},"scripts":{"postinstall":"node check.cjs"}}
+{"name":"max","version":"2.0.0","bin":{"max":"max.mjs"},"scripts":{"postinstall":"node check.cjs"}}
 JSON
       echo 'require("node:fs").accessSync(process.env.LIVE + "/previous-release")' > "$HOME/package/check.cjs"
-      cat > "$HOME/package/aurotrone.mjs" <<'CLI'
+      cat > "$HOME/package/max.mjs" <<'CLI'
 #!/bin/sh
 case "$1" in
   --version) echo 2.0.0 ;;
@@ -978,33 +978,33 @@ case "$1" in
   gateway) printf '{"rpc":{"ok":true,"server":{"version":"display-override","buildId":"%s"}}}' "$SERVING_BUILD" ;;
 esac
 CLI
-      chmod +x "$HOME/package/aurotrone.mjs"
+      chmod +x "$HOME/package/max.mjs"
       cd "$HOME" && tar -czf broken.tgz package
       if run_verified_npm_global_install "$HOME/broken.tgz" "$HOME/broken.log"; then exit 1; fi
       [[ -f "$LIVE/previous-release" ]] || exit 1
       echo 'require("node:fs").unlinkSync(process.env.HOME + "/gateway-running")' >> package/check.cjs
       echo 'process.stdout.write("CLI help")' > package/dist/entry.js
       tar -czf candidate.tgz package
-      AUROTRONE_VERSION=candidate.tgz
-      install_aurotrone || exit 1
-      AUROTRONE_BIN="$npm_config_prefix/bin/aurotrone"
-      "$AUROTRONE_BIN" --version
+      MAX_VERSION=candidate.tgz
+      install_max || exit 1
+      MAX_BIN="$npm_config_prefix/bin/max"
+      "$MAX_BIN" --version
       export SERVING_BUILD=previous-build
       verify_installation false || exit 1
       if verify_installation true; then exit 1; fi
       SERVING_BUILD=candidate-build verify_installation true || exit 1
-      commit_aurotrone_bin_backup
-      [[ "$(readlink "$npm_config_prefix"/bin/aurotrone.aurotrone-backup.*)" == "$foreign" ]] || exit 1
-      rm "$AUROTRONE_BIN"
-      printf '#!/bin/sh\\nexec "%s" --verbose "$@"\\n' "$LIVE/aurotrone.mjs" > "$AUROTRONE_BIN"
-      cp "$AUROTRONE_BIN" "$HOME/wrapper"
-      ensure_aurotrone_bin_link "$LIVE/aurotrone.mjs" && restore_aurotrone_bin_backup &&
-        cmp "$AUROTRONE_BIN" "$HOME/wrapper"
+      commit_max_bin_backup
+      [[ "$(readlink "$npm_config_prefix"/bin/max.max-backup.*)" == "$foreign" ]] || exit 1
+      rm "$MAX_BIN"
+      printf '#!/bin/sh\\nexec "%s" --verbose "$@"\\n' "$LIVE/max.mjs" > "$MAX_BIN"
+      cp "$MAX_BIN" "$HOME/wrapper"
+      ensure_max_bin_link "$LIVE/max.mjs" && restore_max_bin_backup &&
+        cmp "$MAX_BIN" "$HOME/wrapper"
     `);
       expect(result.status, result.stderr + result.stdout).toBe(0);
       expect(result.stdout).toMatch(/^2\.0\.0$/m);
       expect(result.stdout + result.stderr).toContain(
-        "Could not verify that the Gateway is running the installed Aurotrone release",
+        "Could not verify that the Gateway is running the installed Max release",
       );
     },
   );
@@ -1013,7 +1013,7 @@ CLI
     const result = runInstallShell(
       `
       source "${SCRIPT_PATH}"
-      VERIFY_INSTALL=1; AUROTRONE_BIN=auro
+      VERIFY_INSTALL=1; MAX_BIN=auro
       auro() {
         if [[ "$1" == --version ]]; then echo 1.0.0; return; fi
         echo 'status subprocess warning' >&2
@@ -1025,7 +1025,7 @@ CLI
       }
       NPM_GATEWAY_RELEASE='{"buildId":"installed"}' verify_installation true resume
     `,
-      { AUROTRONE_RUNTIME: runtime, AUROTRONE_BUN_PATH: process.execPath },
+      { MAX_RUNTIME: runtime, MAX_BUN_PATH: process.execPath },
     );
     if (runtime === "bun") {
       expect(result.status).toBe(1);
@@ -1037,7 +1037,7 @@ CLI
   });
 
   it("requires a legacy Gateway listener to belong to the replacement service", () => {
-    const root = tempDirs.make("aurotrone-legacy-listener-");
+    const root = tempDirs.make("max-legacy-listener-");
     const { dev, ino } = statSync(root, { bigint: true });
     const status = (ppid: number) =>
       JSON.stringify({
@@ -1059,7 +1059,7 @@ CLI
     const result = runInstallShell(
       `
       source "${SCRIPT_PATH}"
-      VERIFY_INSTALL=1; AUROTRONE_BIN=auro; NPM_GATEWAY_RELEASE="$EXPECTED"
+      VERIFY_INSTALL=1; MAX_BIN=auro; NPM_GATEWAY_RELEASE="$EXPECTED"
       auro() { if [[ "$1" == --version ]]; then echo 2.0.0; else echo "$ANSWER"; fi; }
       if ANSWER="$FOREIGN" verify_installation true; then exit 9; fi
       ANSWER="$MANAGED" verify_installation true
@@ -1092,7 +1092,7 @@ CLI
   );
 
   it("fails before npm mutation on invalid versions and rejects a remaining guard", () => {
-    const tmp = tempDirs.make("aurotrone-install-lifecycle-fail-");
+    const tmp = tempDirs.make("max-install-lifecycle-fail-");
     const npm = join(tmp, "npm");
     const args = join(tmp, "args");
     const npmRoot = join(tmp, "lib", "node_modules");
@@ -1102,12 +1102,12 @@ CLI
         [
           `source ${JSON.stringify(SCRIPT_PATH)}`,
           `npm_command_path() { printf '%s\\n' ${JSON.stringify(npm)}; }`,
-          `run_verified_npm_global_install aurotrone@latest ${JSON.stringify(join(tmp, "log"))}`,
+          `run_verified_npm_global_install max@latest ${JSON.stringify(join(tmp, "log"))}`,
         ].join("\n"),
         {
           NPM_FAKE_ARGS: args,
           NPM_FAKE_KEEP_GUARD: keepGuard,
-          NPM_FAKE_PACKAGE_DIR: join(npmRoot, "aurotrone"),
+          NPM_FAKE_PACKAGE_DIR: join(npmRoot, "max"),
           NPM_FAKE_ROOT: npmRoot,
           NPM_FAKE_VERSION: version,
           NPM_FAKE_VERSION_STATUS: versionStatus,
@@ -1119,7 +1119,7 @@ CLI
     expect(unreadableVersion.status).toBe(1);
     expect(unreadableVersion.stdout).toBe("");
     expect(unreadableVersion.stderr).toBe(
-      `Unable to determine npm version from ${npm}; no package changes were made.\nSupport: https://community.aurotrone.ai/\n`,
+      `Unable to determine npm version from ${npm}; no package changes were made.\nSupport: https://community.max.ai/\n`,
     );
     expect(existsSync(args)).toBe(false);
     expect(run("12.0.0", "1").status).not.toBe(0);
@@ -1133,7 +1133,7 @@ CLI
   ])(
     "handles comma tarball identity under npm $version before mutation",
     ({ version, advisory }) => {
-      const tmp = tempDirs.make("aurotrone-install-archive-comma,");
+      const tmp = tempDirs.make("max-install-archive-comma,");
       const npm = join(tmp, "npm");
       const args = join(tmp, "args");
       writeNpmLifecycleFixture(npm);
@@ -1148,7 +1148,7 @@ CLI
           NPM_FAKE_VERSION: version,
           NPM_FAKE_ARGS: args,
           NPM_FAKE_ROOT: join(tmp, "lib/node_modules"),
-          NPM_FAKE_PACKAGE_DIR: join(tmp, "lib/node_modules/aurotrone"),
+          NPM_FAKE_PACKAGE_DIR: join(tmp, "lib/node_modules/max"),
         },
       );
       expect(result.status).toBe(advisory ? 0 : 1);
@@ -1172,14 +1172,14 @@ CLI
         repo="$root/repo"
         npm_root="$root/lib/node_modules"
         bin="$HOME/.local/bin"
-        mkdir -p "$repo/dist" "$npm_root/aurotrone/dist" "$bin"
+        mkdir -p "$repo/dist" "$npm_root/max/dist" "$bin"
         printf '%s\n' 'process.stdout.write("git-version\\n")' > "$repo/dist/entry.js"
-        cat > "$bin/aurotrone" <<EOF
+        cat > "$bin/max" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 exec ${nodeExecutable} $repo/dist/entry.js "\\$@"
 EOF
-        chmod +x "$bin/aurotrone"
+        chmod +x "$bin/max"
         fake_npm="$root/npm"
         cat > "$fake_npm" <<'EOF'
 #!/usr/bin/env bash
@@ -1190,13 +1190,13 @@ case "\${1:-}" in
   prefix) printf '%s\n' "$NPM_FAKE_PREFIX"; exit 0 ;;
   config) printf 'null\n'; exit 0 ;;
 esac
-mkdir -p "$NPM_FAKE_ROOT/aurotrone/dist"
-printf '%s\n' '#!/usr/bin/env node' 'process.stdout.write("npm-version\\n")' > "$NPM_FAKE_ROOT/aurotrone/aurotrone.mjs"
-chmod +x "$NPM_FAKE_ROOT/aurotrone/aurotrone.mjs"
+mkdir -p "$NPM_FAKE_ROOT/max/dist"
+printf '%s\n' '#!/usr/bin/env node' 'process.stdout.write("npm-version\\n")' > "$NPM_FAKE_ROOT/max/Max.mjs"
+chmod +x "$NPM_FAKE_ROOT/max/Max.mjs"
 if [[ "$NPM_FAKE_MODE" == guard-failure ]]; then
-  : > "$NPM_FAKE_ROOT/aurotrone/.aurotrone-lifecycle-pending"
+  : > "$NPM_FAKE_ROOT/max/.max-lifecycle-pending"
 else
-  rm -f "$NPM_FAKE_ROOT/aurotrone/.aurotrone-lifecycle-pending"
+  rm -f "$NPM_FAKE_ROOT/max/.max-lifecycle-pending"
 fi
 EOF
         chmod +x "$fake_npm"
@@ -1204,18 +1204,18 @@ EOF
         npm_command_path() { printf '%s\n' "$fake_npm"; }
         npm_global_bin_dir() { printf '%s\n' "$bin"; }
         GIT_DIR="$repo"
-        AUROTRONE_VERSION="$root/candidate.tgz"
+        MAX_VERSION="$root/candidate.tgz"
         export NPM_FAKE_ROOT="$npm_root" NPM_FAKE_PREFIX="$HOME/.local" NPM_FAKE_MODE=${mode}
         prepare_git_wrapper_backup_for_npm "$GIT_DIR"
         set +e
-        install_aurotrone
+        install_max
         status=$?
         set -e
         if (( status == 0 )); then
-          commit_aurotrone_bin_backup
+          commit_max_bin_backup
         fi
         cleanup_tmpfiles
-        printf 'status=%s version=%s link=%s\n' "$status" "$("$bin/aurotrone" --version)" "$([[ -L "$bin/aurotrone" ]] && echo yes || echo no)"
+        printf 'status=%s version=%s link=%s\n' "$status" "$("$bin/max" --version)" "$([[ -L "$bin/max" ]] && echo yes || echo no)"
       `);
       if (mode === "success") {
         expect(result.stdout, result.stderr).toContain("status=0 version=npm-version link=yes");
@@ -1231,16 +1231,16 @@ EOF
       repo="$root/repo"
       npm_root="$root/lib/node_modules"
       bin="$HOME/.local/bin"
-      launcher="$npm_root/aurotrone/aurotrone.mjs"
+      launcher="$npm_root/max/Max.mjs"
       calls="$root/candidate-calls"
-      mkdir -p "$repo/dist" "$npm_root/aurotrone" "$bin"
+      mkdir -p "$repo/dist" "$npm_root/max" "$bin"
       printf '%s\n' 'process.stdout.write("git-version\\n")' > "$repo/dist/entry.js"
-      cat > "$bin/aurotrone" <<EOF
+      cat > "$bin/max" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 exec ${nodeExecutable} $repo/dist/entry.js "\\$@"
 EOF
-      chmod +x "$bin/aurotrone"
+      chmod +x "$bin/max"
       cat > "$launcher" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1267,14 +1267,14 @@ EOF
       chmod +x "$fake_npm"
       npm() { "$fake_npm" "$@"; }
       npm_command_path() { printf '%s\n' "$fake_npm"; }
-      install_aurotrone_npm() { return 0; }
+      install_max_npm() { return 0; }
       bootstrap_gum_temp() { :; }
       print_installer_banner() { :; }
       print_gum_status() { :; }
       detect_os_or_die() { OS=linux; }
-      detect_aurotrone_checkout() { return 1; }
+      detect_max_checkout() { return 1; }
       show_install_plan() { :; }
-      check_existing_aurotrone() { return 0; }
+      check_existing_max() { return 0; }
       configure_install_stage_total() { :; }
       ui_stage() { :; }
       load_nvm_for_node_detection() { :; }
@@ -1288,43 +1288,43 @@ EOF
       ui_error() { :; }
       ui_success() { :; }
       INSTALL_METHOD=npm
-      AUROTRONE_VERSION="$root/candidate.tgz"
+      MAX_VERSION="$root/candidate.tgz"
       export NPM_CANDIDATE_CALLS="$calls" NPM_FAKE_ROOT="$npm_root" NPM_FAKE_PREFIX="$HOME/.local"
       set +e
       (set -e; main)
       status=$?
       set -e
-      version="$("$bin/aurotrone" --version 2>/dev/null || printf unavailable)"
+      version="$("$bin/max" --version 2>/dev/null || printf unavailable)"
       printf 'status=%s version=%s link=%s calls=%s\n' \
-        "$status" "$version" "$([[ -L "$bin/aurotrone" ]] && echo yes || echo no)" "$(cat "$calls")"
+        "$status" "$version" "$([[ -L "$bin/max" ]] && echo yes || echo no)" "$(cat "$calls")"
     `);
     expect(result.stdout, result.stderr).toContain("status=1 version=git-version link=no calls=3");
   });
 
   it("restores an active shim backup when installation is interrupted", () => {
-    const tmp = tempDirs.make("aurotrone-install-shim-signal-");
-    const target = join(tmp, "aurotrone");
+    const tmp = tempDirs.make("max-install-shim-signal-");
+    const target = join(tmp, "max");
     writeFileSync(target, "original-wrapper\n", { mode: 0o755 });
     const result = runInstallShell(
       [
         `source ${JSON.stringify(SCRIPT_PATH)}`,
-        'begin_aurotrone_bin_backup "$BACKUP_TARGET" "$BACKUP_CANDIDATE" 1',
+        'begin_max_bin_backup "$BACKUP_TARGET" "$BACKUP_CANDIDATE" 1',
         'kill -TERM "$$"',
       ].join("\n"),
-      { BACKUP_CANDIDATE: join(tmp, "aurotrone.mjs"), BACKUP_TARGET: target },
+      { BACKUP_CANDIDATE: join(tmp, "max.mjs"), BACKUP_TARGET: target },
     );
     expect(result.status).toBe(143);
     expect(readFileSync(target, "utf8")).toBe("original-wrapper\n");
-    expect(readdirSync(tmp)).toEqual(["aurotrone"]);
+    expect(readdirSync(tmp)).toEqual(["max"]);
   });
 
   it.each(["EEXIST", "ENOTEMPTY"])("recovers from %s with default npm logging", (code) => {
-    const tmp = tempDirs.make("aurotrone-install-npm-recovery-");
+    const tmp = tempDirs.make("max-install-npm-recovery-");
     const bin = join(tmp, "bin");
     const npmRoot = join(tmp, "lib", "node_modules");
-    const packageDir = join(npmRoot, "aurotrone");
+    const packageDir = join(npmRoot, "max");
     const calls = join(tmp, "calls");
-    const conflict = code === "EEXIST" ? join(bin, "aurotrone") : join(npmRoot, ".aurotrone-stale");
+    const conflict = code === "EEXIST" ? join(bin, "max") : join(npmRoot, ".max-stale");
     mkdirSync(bin, { recursive: true });
     mkdirSync(packageDir, { recursive: true });
     writeFileSync(join(packageDir, "retained"), "existing package data");
@@ -1343,8 +1343,8 @@ EOF
       [
         `source ${JSON.stringify(SCRIPT_PATH)}`,
         `PATH=${JSON.stringify(`${bin}:/usr/bin:/bin`)}`,
-        "install_aurotrone_npm aurotrone@latest",
-        "commit_aurotrone_bin_backup",
+        "install_max_npm max@latest",
+        "commit_max_bin_backup",
       ].join("\n"),
       {
         NPM_FAKE_ROOT: npmRoot,
@@ -1357,15 +1357,15 @@ EOF
       },
     );
     expect(readFileSync(calls, "utf8").trim().split("\n")).toEqual([
-      "aurotrone@latest",
-      "aurotrone@latest",
+      "max@latest",
+      "max@latest",
     ]);
     expect(existsSync(conflict)).toBe(false);
     expect(readFileSync(join(packageDir, "retained"), "utf8")).toBe("existing package data");
     if (code === "EEXIST") {
       expect(() => lstatSync(conflict)).toThrow();
       const backups = readdirSync(bin).filter((name) =>
-        name.startsWith("aurotrone.aurotrone-backup."),
+        name.startsWith("max.max-backup."),
       );
       expect(backups).toHaveLength(1);
       expect(lstatSync(join(bin, backups[0]!)).isSymbolicLink()).toBe(true);
@@ -1376,8 +1376,8 @@ EOF
     const result = runSuccessfulInstall(`
       source "${SCRIPT_PATH}"
       root="$(mktemp -d)/node_modules"
-      mkdir -p "$root/aurotrone"
-      printf '{"name":"aurotrone"}\n' > "$root/aurotrone/package.json"
+      mkdir -p "$root/max"
+      printf '{"name":"max"}\n' > "$root/max/package.json"
       fake_npm="$root/npm"
       printf '#!/bin/sh\nif [ "$1" = root ]; then echo "$NPM_ROOT"; exit 0; fi\nexit 9\n' > "$fake_npm"
       chmod +x "$fake_npm"
@@ -1396,12 +1396,12 @@ EOF
 
   defineInstallerNpmConfigContract(installerContract);
 
-  it("uses AUROTRONE_HOME for git defaults", () => {
-    const tmp = tempDirs.make("aurotrone-install-home-");
+  it("uses MAX_HOME for git defaults", () => {
+    const tmp = tempDirs.make("max-install-home-");
     const osHome = join(tmp, "os-home");
-    const aurotroneHome = join(tmp, "aurotrone-home");
+    const maxHome = join(tmp, "max-home");
     mkdirSync(osHome, { recursive: true });
-    mkdirSync(aurotroneHome, { recursive: true });
+    mkdirSync(maxHome, { recursive: true });
 
     const result = runSuccessfulInstall(
       [
@@ -1411,13 +1411,13 @@ EOF
       ].join("\n"),
       {
         HOME: osHome,
-        AUROTRONE_HOME: aurotroneHome,
-        AUROTRONE_GIT_DIR: undefined,
+        MAX_HOME: maxHome,
+        MAX_GIT_DIR: undefined,
         TERM: "dumb",
       },
     );
     const output = result.stdout;
-    expect(output).toContain(`git=${join(aurotroneHome, "aurotrone")}`);
+    expect(output).toContain(`git=${join(maxHome, "max")}`);
   });
 
   it.each([
@@ -1431,11 +1431,11 @@ EOF
       args: "--install-method git",
       envGitDir: "/env-target",
       expected: "/env-target",
-      name: "prefers AUROTRONE_GIT_DIR over the detected checkout",
+      name: "prefers MAX_GIT_DIR over the detected checkout",
     },
     {
-      args: "--install-method git --git-dir /effective-home/aurotrone",
-      expected: "/effective-home/aurotrone",
+      args: "--install-method git --git-dir /effective-home/max",
+      expected: "/effective-home/max",
       name: "honors an explicit target equal to the default",
     },
     {
@@ -1458,23 +1458,23 @@ EOF
         print_installer_banner() { :; }
         print_gum_status() { :; }
         detect_os_or_die() { OS=linux; }
-        detect_aurotrone_checkout() { printf '/detected-checkout\\n'; }
+        detect_max_checkout() { printf '/detected-checkout\\n'; }
         show_install_plan() { :; }
-        check_existing_aurotrone() { return 1; }
+        check_existing_max() { return 1; }
         load_nvm_for_node_detection() { :; }
         check_node() { return 0; }
         promote_supported_node_binary() { :; }
         ensure_default_node_active_shell() { return 0; }
         npm() { return 1; }
-        install_aurotrone_from_git() {
+        install_max_from_git() {
           printf 'target=%s\\n' "$1"
           return 23
         }
         main
       `,
       {
-        AUROTRONE_GIT_DIR: envGitDir,
-        AUROTRONE_HOME: "/effective-home",
+        MAX_GIT_DIR: envGitDir,
+        MAX_HOME: "/effective-home",
         TERM: "dumb",
       },
     );
@@ -1484,15 +1484,15 @@ EOF
   });
 
   it.each([
-    { override: "home", configName: "aurotrone.json", configured: false },
-    { override: "empty-state", configName: "aurotrone.json", configured: false },
-    { override: "state", configName: "aurotrone.json", configured: true },
-    { override: "state", configName: "aurotrone.json", configured: true },
+    { override: "home", configName: "max.json", configured: false },
+    { override: "empty-state", configName: "max.json", configured: false },
+    { override: "state", configName: "max.json", configured: true },
+    { override: "state", configName: "max.json", configured: true },
   ])("detects $configName with $override override", ({ override, configName, configured }) => {
-    const tmp = tempDirs.make("aurotrone-install-config-");
+    const tmp = tempDirs.make("max-install-config-");
     const home = join(tmp, "home");
     const overrideDir = join(tmp, "override");
-    const configDir = override === "state" ? overrideDir : join(home, ".aurotrone");
+    const configDir = override === "state" ? overrideDir : join(home, ".max");
     mkdirSync(configDir, { recursive: true });
     mkdirSync(overrideDir, { recursive: true });
     writeFileSync(join(configDir, configName), "{}\n");
@@ -1500,18 +1500,18 @@ EOF
       [
         `cd ${JSON.stringify(process.cwd())}`,
         `source ${JSON.stringify(SCRIPT_PATH)}`,
-        'resolved_config() { printf "%s\\n" "$RESOLVED_CONFIG_PATH"; }; AUROTRONE_BIN=resolved_config',
-        'if has_aurotrone_config; then printf "configured=1\\n"; else printf "configured=0\\n"; fi',
+        'resolved_config() { printf "%s\\n" "$RESOLVED_CONFIG_PATH"; }; MAX_BIN=resolved_config',
+        'if has_max_config; then printf "configured=1\\n"; else printf "configured=0\\n"; fi',
       ].join("\n"),
       {
         HOME: home,
-        AUROTRONE_HOME: override === "home" ? overrideDir : undefined,
-        AUROTRONE_STATE_DIR: override === "home" ? undefined : overrideDir,
-        AUROTRONE_CONFIG_PATH: undefined,
+        MAX_HOME: override === "home" ? overrideDir : undefined,
+        MAX_STATE_DIR: override === "home" ? undefined : overrideDir,
+        MAX_CONFIG_PATH: undefined,
         RESOLVED_CONFIG_PATH: join(
           overrideDir,
-          override === "home" ? ".aurotrone" : "",
-          "aurotrone.json",
+          override === "home" ? ".max" : "",
+          "max.json",
         ),
         TERM: "dumb",
       },
@@ -1522,18 +1522,18 @@ EOF
 
   it.each([
     {
-      expected: /No TTY; run .*\/\.local\/bin\/aurotrone onboard to finish setup/,
+      expected: /No TTY; run .*\/\.local\/bin\/max onboard to finish setup/,
       name: "rejects failed verification",
       noOnboard: 0,
       verifyExit: 1,
     },
     {
-      expected: /No TTY; run .*\/\.local\/bin\/aurotrone onboard to finish setup/,
+      expected: /No TTY; run .*\/\.local\/bin\/max onboard to finish setup/,
       name: "starts setup",
       noOnboard: 0,
     },
     {
-      expected: /Skipping onboard .*run .*\/\.local\/bin\/aurotrone onboard later/,
+      expected: /Skipping onboard .*run .*\/\.local\/bin\/max onboard later/,
       name: "honors --no-onboard",
       noOnboard: 1,
     },
@@ -1542,7 +1542,7 @@ EOF
     ({ expected, noOnboard, verifyExit = 0 }) => {
       const result = runInstallShell(`${strictInstaller}
       INSTALL_METHOD=git
-      GIT_DIR="$HOME/aurotrone"
+      GIT_DIR="$HOME/max"
       NO_ONBOARD=${noOnboard}
       NO_PROMPT=1
       VERIFY_INSTALL=1
@@ -1552,22 +1552,22 @@ EOF
       print_installer_banner() { :; }
       print_gum_status() { :; }
       detect_os_or_die() { OS=linux; }
-      detect_aurotrone_checkout() { return 1; }
+      detect_max_checkout() { return 1; }
       show_install_plan() { :; }
-      check_existing_aurotrone() { return 0; }
+      check_existing_max() { return 0; }
       load_nvm_for_node_detection() { :; }
       check_node() { return 0; }
       promote_supported_node_binary() { :; }
       ensure_default_node_active_shell() { return 0; }
       npm() { return 1; }
-      install_aurotrone_from_git() {
+      install_max_from_git() {
         mkdir -p "$HOME/.local/bin"
-        printf '#!/bin/sh\\nexit ${verifyExit}\\n' > "$HOME/.local/bin/aurotrone"
-        chmod +x "$HOME/.local/bin/aurotrone"
+        printf '#!/bin/sh\\nexit ${verifyExit}\\n' > "$HOME/.local/bin/max"
+        chmod +x "$HOME/.local/bin/max"
         export PATH="$HOME/.local/bin:$PATH"
       }
-      resolve_aurotrone_bin() { printf '%s\\n' "$HOME/.local/bin/aurotrone"; }
-      warn_duplicate_aurotrone_global_installs() { :; }
+      resolve_max_bin() { printf '%s\\n' "$HOME/.local/bin/max"; }
+      warn_duplicate_max_global_installs() { :; }
       npm_global_bin_dir() { :; }
       warn_shell_path_missing_dir() { :; }
       refresh_gateway_service_if_loaded() { :; }
@@ -1576,7 +1576,7 @@ EOF
         run_doctor() { printf 'doctor-called\\n'; return 0; }
         gateway_service_refresh_plan() { printf 'gateway-probe-called\\n'; return 1; }
       fi
-      resolve_aurotrone_version() { printf 'test-version\\n'; }
+      resolve_max_version() { printf 'test-version\\n'; }
       maybe_open_dashboard() { :; }
       show_footer_links() { :; }
 
@@ -1588,7 +1588,7 @@ EOF
       expect(result.stdout).not.toContain("gateway-refresh-called");
       expect(result.stdout).not.toContain("gateway-probe-called");
       if (verifyExit === 0) {
-        expect(result.stdout).toMatch(/Update command:.*\/\.local\/bin\/aurotrone update/);
+        expect(result.stdout).toMatch(/Update command:.*\/\.local\/bin\/max update/);
       }
       expect(result.stdout).toMatch(expected);
     },
@@ -1601,20 +1601,20 @@ EOF
       source "${SCRIPT_PATH}"
       INSTALL_METHOD=npm; NO_ONBOARD=1; NO_PROMPT=1; OS=linux
       bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-      detect_os_or_die() { OS=linux; }; detect_aurotrone_checkout() { return 1; }; show_install_plan() { :; }
-      check_existing_aurotrone() { return 0; }; load_nvm_for_node_detection() { :; }; check_node() { return 0; }
+      detect_os_or_die() { OS=linux; }; detect_max_checkout() { return 1; }; show_install_plan() { :; }
+      check_existing_max() { return 0; }; load_nvm_for_node_detection() { :; }; check_node() { return 0; }
       promote_supported_node_binary() { :; }; ensure_default_node_active_shell() { return 0; }
       check_git() { return 0; }; fix_npm_permissions() { :; }
       prepare_git_wrapper_backup_for_npm() { :; }
-      install_aurotrone() { mkdir -p "$HOME/.local/bin"; printf '#!/bin/sh\ncase "$*" in "config file") echo "$FIXTURE_CONFIG_PATH";; doctor*) exit 9;; esac\n' > "$HOME/.local/bin/aurotrone"; chmod +x "$HOME/.local/bin/aurotrone"; }
-      resolve_installed_aurotrone_bin() { printf '%s\n' "$HOME/.local/bin/aurotrone"; }
-      warn_duplicate_aurotrone_global_installs() { :; }; npm_global_bin_dir() { :; }; warn_shell_path_missing_dir() { :; }
-      export AUROTRONE_PROFILE="${profile}"; unset AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH
-      export FIXTURE_CONFIG_PATH="$HOME/${profile ? ".aurotrone-work" : "custom"}/aurotrone.json"
-      mkdir -p "$(dirname "$FIXTURE_CONFIG_PATH")" "$HOME/.aurotrone"; echo '{}' > "$FIXTURE_CONFIG_PATH"
-      printf 'AUROTRONE_CONFIG_PATH=%s\n' "$FIXTURE_CONFIG_PATH" > "$HOME/.aurotrone/.env"
+      install_max() { mkdir -p "$HOME/.local/bin"; printf '#!/bin/sh\ncase "$*" in "config file") echo "$FIXTURE_CONFIG_PATH";; doctor*) exit 9;; esac\n' > "$HOME/.local/bin/max"; chmod +x "$HOME/.local/bin/max"; }
+      resolve_installed_max_bin() { printf '%s\n' "$HOME/.local/bin/max"; }
+      warn_duplicate_max_global_installs() { :; }; npm_global_bin_dir() { :; }; warn_shell_path_missing_dir() { :; }
+      export MAX_PROFILE="${profile}"; unset MAX_HOME MAX_STATE_DIR MAX_CONFIG_PATH
+      export FIXTURE_CONFIG_PATH="$HOME/${profile ? ".max-work" : "custom"}/max.json"
+      mkdir -p "$(dirname "$FIXTURE_CONFIG_PATH")" "$HOME/.max"; echo '{}' > "$FIXTURE_CONFIG_PATH"
+      printf 'MAX_CONFIG_PATH=%s\n' "$FIXTURE_CONFIG_PATH" > "$HOME/.max/.env"
       refresh_gateway_service_if_loaded() { :; }
-      resolve_aurotrone_version() { printf 'test-version\n'; }
+      resolve_max_version() { printf 'test-version\n'; }
       retire_git_wrapper_after_npm_install() { :; }; show_footer_links() { :; }; npm() { [[ "$1" == view ]] || return 1; printf '>=24.16.0 <25 || >=26.1.0\\n'; }
       main
     `);
@@ -1635,11 +1635,11 @@ EOF
         `source ${JSON.stringify(SCRIPT_PATH)}`,
         "bootstrap_gum_temp() { printf 'gum-bootstrap\\n'; }",
         "print_gum_status() { printf 'gum-status\\n'; }",
-        "check_existing_aurotrone() { exit 73; }",
+        "check_existing_max() { exit 73; }",
         `parse_args --npm --no-onboard ${args}`,
         "main",
       ].join("\n"),
-      { AUROTRONE_DRY_RUN: dryRunEnv },
+      { MAX_DRY_RUN: dryRunEnv },
     );
     expect(result.status, result.stdout + result.stderr).toBe(dryRun ? 0 : 73);
     expect(result.stdout).toContain("Install plan");
@@ -1706,7 +1706,7 @@ EOF
         `
           date() { printf '2026-08-20\\n'; }
           dirname() { printf 'scripts\\n'; }
-          PATH=/__aurotrone_installer_test_no_external_commands__
+          PATH=/__max_installer_test_no_external_commands__
           source "${SCRIPT_PATH}"
           cleanup_tmpfiles() { :; }
 
@@ -1731,7 +1731,7 @@ EOF
           brew() { forbidden_command brew; }
           git() { forbidden_command git; }
           node() { forbidden_command node; }
-          aurotrone() { forbidden_command aurotrone; }
+          max() { forbidden_command max; }
           run_quiet_step() { forbidden_command run_quiet_step; }
           run_with_safe_stdin() { forbidden_command run_with_safe_stdin; }
           install_homebrew() { forbidden_command install_homebrew; }
@@ -1742,20 +1742,20 @@ EOF
           print_installer_banner() { :; }
           print_gum_status() { :; }
           detect_os_or_die() { OS=linux; }
-          detect_aurotrone_checkout() { return 1; }
+          detect_max_checkout() { return 1; }
           show_install_plan() { :; }
-          check_existing_aurotrone() { [[ "$SCENARIO_UPGRADE" == 1 ]]; }
+          check_existing_max() { [[ "$SCENARIO_UPGRADE" == 1 ]]; }
           load_nvm_for_node_detection() { :; }
           check_node() { return 0; }
           promote_supported_node_binary() { :; }
           ensure_default_node_active_shell() { return 0; }
           npm() { return 1; }
-          install_aurotrone_from_git() { printf 'event:installed\\n'; }
-          resolve_installed_aurotrone_bin() { printf '/nonexistent/mock-aurotrone\\n'; }
-          warn_duplicate_aurotrone_global_installs() { :; }
+          install_max_from_git() { printf 'event:installed\\n'; }
+          resolve_installed_max_bin() { printf '/nonexistent/mock-max\\n'; }
+          warn_duplicate_max_global_installs() { :; }
           npm_global_bin_dir() { :; }
           warn_shell_path_missing_dir() { :; }
-          has_aurotrone_config() { [[ "$SCENARIO_CONFIGURED" == 1 ]]; }
+          has_max_config() { [[ "$SCENARIO_CONFIGURED" == 1 ]]; }
           refresh_gateway_service_if_loaded() { printf 'event:service-refresh-mocked\\n'; }
           has_controlling_tty() { return 1; }
           gateway_service_refresh_plan() { echo unloaded; }
@@ -1767,7 +1767,7 @@ EOF
             printf 'event:doctor\\n'
             return "$SCENARIO_DOCTOR_EXIT"
           }
-          resolve_aurotrone_version() { printf '2026.8.20-test\\n'; }
+          resolve_max_version() { printf '2026.8.20-test\\n'; }
           verify_installation() {
             [[ "$VERIFY_INSTALL" == 1 ]] || return 0
             ui_stage "Verifying installation"
@@ -1784,13 +1784,13 @@ EOF
           main
         `,
         {
-          AUROTRONE_CONFIG_PATH: "",
-          AUROTRONE_HOME: "",
-          AUROTRONE_STATE_DIR: "",
-          AUROTRONE_INSTALL_METHOD: "",
-          AUROTRONE_VERIFY_INSTALL: "0",
-          AUROTRONE_NO_ONBOARD: "0",
-          AUROTRONE_NO_PROMPT: "0",
+          MAX_CONFIG_PATH: "",
+          MAX_HOME: "",
+          MAX_STATE_DIR: "",
+          MAX_INSTALL_METHOD: "",
+          MAX_VERIFY_INSTALL: "0",
+          MAX_NO_ONBOARD: "0",
+          MAX_NO_PROMPT: "0",
           SCENARIO_CONFIGURED: configured ? "1" : "0",
           SCENARIO_UPGRADE: upgrade ? "1" : "0",
           SCENARIO_VERIFY: verify ? "1" : "0",
@@ -1805,7 +1805,7 @@ EOF
       expect(result.stderr).not.toContain("forbidden external command");
 
       const output = result.stdout;
-      const successMatches = output.match(/Aurotrone installed successfully/g) ?? [];
+      const successMatches = output.match(/Max installed successfully/g) ?? [];
       const doctorIndex = output.indexOf("event:doctor");
       const verificationIndex = output.indexOf("event:verification");
       const successIndex = output.indexOf("event:success:");
@@ -1861,14 +1861,14 @@ EOF
   it("keeps the npm owner runnable when a npm-to-git candidate fails", () => {
     const result = runInstallShell(`
       source "${SCRIPT_PATH}"
-      INSTALL_METHOD=git; GIT_DIR="$HOME/aurotrone"; OS=linux
+      INSTALL_METHOD=git; GIT_DIR="$HOME/max"; OS=linux
       mkdir -p "$HOME/npm-owner"; printf 'working\n' > "$HOME/npm-owner/status"
       bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-      detect_os_or_die() { OS=linux; }; detect_aurotrone_checkout() { return 1; }; show_install_plan() { :; }
-      check_existing_aurotrone() { return 0; }; load_nvm_for_node_detection() { :; }; check_node() { return 0; }
+      detect_os_or_die() { OS=linux; }; detect_max_checkout() { return 1; }; show_install_plan() { :; }
+      check_existing_max() { return 0; }; load_nvm_for_node_detection() { :; }; check_node() { return 0; }
       promote_supported_node_binary() { :; }; ensure_default_node_active_shell() { return 0; }
       npm() { if [[ "$1" == list ]]; then return 0; fi; if [[ "$1" == uninstall ]]; then printf 'old-owner-removed\n'; rm -f "$HOME/npm-owner/status"; fi; }
-      install_aurotrone_from_git() { return 7; }
+      install_max_from_git() { return 7; }
       main
     `);
 
@@ -1876,32 +1876,32 @@ EOF
     expect(result.stdout).not.toContain("old-owner-removed");
   });
 
-  it("rejects Aurotrone GitHub source targets for npm installs", () => {
+  it("rejects Max GitHub source targets for npm installs", () => {
     const result = runSuccessfulInstall(`${strictInstaller}
       set +e
-      AUROTRONE_VERSION=main
+      MAX_VERSION=main
       USE_BETA=0
-      install_aurotrone
+      install_max
       status=$?
       printf 'status=%s\\n' "$status"
     `);
     expect(result.stdout).toContain("status=1");
-    expect(result.stdout).toContain("npm installs do not support Aurotrone GitHub source targets");
+    expect(result.stdout).toContain("npm installs do not support Max GitHub source targets");
     expect(result.stdout).toContain("--install-method git --version main");
   });
 
   it.each(["valid", "missing", "invalid"])(
     "validates the %s package launcher before linking",
     (launcher) => {
-      const tmp = tempDirs.make("aurotrone-install-bin-");
+      const tmp = tempDirs.make("max-install-bin-");
       const bin = join(tmp, "bin");
-      const packageDir = join(tmp, "lib", "node_modules", "aurotrone");
+      const packageDir = join(tmp, "lib", "node_modules", "max");
       mkdirSync(join(packageDir, "dist"), { recursive: true });
       mkdirSync(bin, { recursive: true });
       if (launcher === "valid") {
         writeFileSync(
-          join(bin, "aurotrone"),
-          '#!/bin/sh\nexec "$(dirname "$0")/../lib/node_modules/aurotrone/aurotrone.mjs" "$@"\n',
+          join(bin, "max"),
+          '#!/bin/sh\nexec "$(dirname "$0")/../lib/node_modules/max/Max.mjs" "$@"\n',
           { mode: 0o755 },
         );
       }
@@ -1916,9 +1916,9 @@ EOF
       }
       if (launcher !== "missing") {
         writeFileSync(
-          join(packageDir, "aurotrone.mjs"),
+          join(packageDir, "max.mjs"),
           launcher === "valid"
-            ? '#!/usr/bin/env node\nprocess.stdout.write("Aurotrone fixture\\n");\n'
+            ? '#!/usr/bin/env node\nprocess.stdout.write("Max fixture\\n");\n'
             : "#!/bin/sh\nexit 7\n",
           { mode: 0o755 },
         );
@@ -1929,16 +1929,16 @@ EOF
           `source ${JSON.stringify(SCRIPT_PATH)}`,
           `npm() { [[ "$1" == "root" ]] && printf '%s\\n' ${JSON.stringify(join(tmp, "lib", "node_modules"))}; }`,
           `npm_global_bin_dir() { printf '%s\\n' ${JSON.stringify(bin)}; }`,
-          "ensure_aurotrone_bin_link",
-          ...(launcher === "valid" ? [`${JSON.stringify(join(bin, "aurotrone"))} --version`] : []),
+          "ensure_max_bin_link",
+          ...(launcher === "valid" ? [`${JSON.stringify(join(bin, "max"))} --version`] : []),
         ].join("\n"),
       );
       if (launcher === "valid") {
         expect(result.status, result.stderr || result.stdout).toBe(0);
-        expect(result.stdout).toContain("Aurotrone fixture");
+        expect(result.stdout).toContain("Max fixture");
       } else if (launcher === "missing") {
         expect(result.status).toBe(1);
-        expect(existsSync(join(bin, "aurotrone"))).toBe(false);
+        expect(existsSync(join(bin, "max"))).toBe(false);
       } else {
         expect(result.status).not.toBe(0);
       }
@@ -1950,7 +1950,7 @@ EOF
   defineInstallerNpmFreshnessContract(installerContract);
 
   it("only cleans up installer files when the owning shell exits", () => {
-    const root = tempDirs.make("aurotrone-install-cleanup-owner-");
+    const root = tempDirs.make("max-install-cleanup-owner-");
     const result = runSuccessfulInstall(
       `set -e
       source "${SCRIPT_PATH}"
@@ -1967,7 +1967,7 @@ EOF
   });
 
   it.each([0, 17])("joins the finalization watchdog after probe exit %s", (probeExit) => {
-    const root = tempDirs.make("aurotrone-install-watchdog-");
+    const root = tempDirs.make("max-install-watchdog-");
     const sleep = join(root, "sleep");
     writeFileSync(
       sleep,
@@ -2001,7 +2001,7 @@ EOF
         PROBE_EXIT: String(probeExit),
         WATCHDOG_PID: join(root, "sleep.pid"),
         WATCHDOG_READY: join(root, "ready"),
-        AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS: undefined,
+        MAX_INSTALL_PROBE_TIMEOUT_SECONDS: undefined,
       },
     );
     expect(result.stdout).toBe(`probe-output:status=${probeExit}\n`);
@@ -2015,7 +2015,7 @@ EOF
       cd "$HOME"
       mkfifo deadline
       sleep() {
-        if [[ "$1" == "$AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS" ]]; then
+        if [[ "$1" == "$MAX_INSTALL_PROBE_TIMEOUT_SECONDS" ]]; then
           read -r _ < deadline
         else
           command sleep "$@"
@@ -2027,7 +2027,7 @@ EOF
       if kill -0 "$pid" 2>/dev/null; then kill "$pid"; echo "probe survived its deadline"; exit 1; fi
       test "$rc" = 124
     `,
-      { AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS: "9" },
+      { MAX_INSTALL_PROBE_TIMEOUT_SECONDS: "9" },
     );
   });
 
@@ -2037,23 +2037,23 @@ EOF
       executable: "npm",
       timeout: "1",
       fixture:
-        'if [[ "$1 $2" == "prefix -g" ]]; then sleep 3; exit 0; fi\nif [[ "$1 $2 $3" == "config get prefix" ]]; then printf "/tmp/aurotrone-npm\\n"; exit 0; fi\nexit 1',
+        'if [[ "$1 $2" == "prefix -g" ]]; then sleep 3; exit 0; fi\nif [[ "$1 $2 $3" == "config get prefix" ]]; then printf "/tmp/max-npm\\n"; exit 0; fi\nexit 1',
       invoke: "npm_global_bin_dir",
-      expected: "/tmp/aurotrone-npm/bin",
+      expected: "/tmp/max-npm/bin",
     },
     {
-      name: "rebuilt aurotrone daemon status",
+      name: "rebuilt max daemon status",
       executable: "slow-node",
       timeout: "0.05",
       fixture: "exec sleep 2",
-      invoke: `mkdir -p "$HOME/checkout/.git"; touch "$HOME/checkout/.git/aurotrone-launcher"
+      invoke: `mkdir -p "$HOME/checkout/.git"; touch "$HOME/checkout/.git/max-launcher"
         gateway_status_before="$HOME/before"; touch "$gateway_status_before"; gateway_before_install=""
         if prepare_stopped_git_gateway "$FIXTURE_COMMAND" "$HOME/checkout" >/dev/null; then echo passed; else echo refused; fi`,
       expected: "refused",
     },
     {
-      name: "aurotrone daemon status --no-probe --json",
-      executable: "aurotrone",
+      name: "max daemon status --no-probe --json",
+      executable: "max",
       timeout: "0.01",
       fixture: "exec sleep 2",
       invoke: 'gateway_service_refresh_plan "$FIXTURE_COMMAND"',
@@ -2062,12 +2062,12 @@ EOF
   ])(
     "bounds finalization probe $name",
     ({ name, executable, timeout, fixture, invoke, expected }) => {
-      const tmp = tempDirs.make("aurotrone-install-probe-");
+      const tmp = tempDirs.make("max-install-probe-");
       const command = join(tmp, executable);
       writeFileSync(command, `#!/usr/bin/env bash\n${fixture}\n`, { mode: 0o755 });
       const result = runSuccessfulInstall(`source "${SCRIPT_PATH}"\n${invoke}`, {
         FIXTURE_COMMAND: command,
-        AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS: timeout,
+        MAX_INSTALL_PROBE_TIMEOUT_SECONDS: timeout,
         PATH: `${tmp}:${process.env.PATH ?? ""}`,
       });
       expect(result.stdout.trim()).toBe(expected);
@@ -2110,7 +2110,7 @@ EOF
       missingDefault,
       installFails,
     }) => {
-      const home = tempDirs.make("aurotrone-install-nvm-");
+      const home = tempDirs.make("max-install-nvm-");
       const systemBin = join(home, "system-bin");
       const nvmDir = join(home, location === "home" ? ".nvm" : "custom-nvm");
       const nvmBin = join(nvmDir, "versions/node", managed, "bin");
@@ -2178,16 +2178,16 @@ EOF
       print_installer_banner() { :; }; print_gum_status() { :; }
       npm() { [[ "$1" == view ]] || return 1; printf '>=24.16.0 <25 || >=26.1.0\\n'; }
       detect_os_or_die() { :; }
-      detect_aurotrone_checkout() { :; }
+      detect_max_checkout() { :; }
       show_install_plan() { :; }
-      check_existing_aurotrone() { return 1; }
+      check_existing_max() { return 1; }
       # Only the fixture's binaries exist in this simulated runtime inventory.
       node_binary_has_safe_sqlite() { ${unsafeSqlite ? "return 1" : '[[ "$1" == node || "$1" == "$HOME/"* ]]'}; }
       ${answer !== undefined ? `has_controlling_tty() { return 0; }; prompt_choice() { printf '%s' "$1" > "$HOME/prompt"; printf '%s' '${answer}'; }` : ""}
       install_homebrew() { echo unexpected-homebrew; exit 91; }
       install_node() { echo unexpected-system-install; exit 92; }
       ui_stage() {
-        if [[ "$1" == "Installing Aurotrone" ]]; then
+        if [[ "$1" == "Installing Max" ]]; then
           printf 'selected=%s\\n' "$(command -v node)"
           exit 0
         fi
@@ -2199,7 +2199,7 @@ EOF
           NVM_DIR: location === "env" ? nvmDir : "",
           PATH: `${systemBin}:/usr/bin:/bin`,
           SHELL: os === "macos" ? "/bin/zsh" : "/bin/bash",
-          AUROTRONE_NO_PROMPT: answer === undefined ? "1" : "0",
+          MAX_NO_PROMPT: answer === undefined ? "1" : "0",
           TERM: "dumb",
         },
       );
@@ -2283,23 +2283,23 @@ EOF
       const result = runSuccessfulInstall(`
       source "${SCRIPT_PATH}"
       bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-      detect_os_or_die() { OS=linux; }; detect_aurotrone_checkout() { return 1; }
-      show_install_plan() { :; }; check_existing_aurotrone() { return 1; }
+      detect_os_or_die() { OS=linux; }; detect_max_checkout() { return 1; }
+      show_install_plan() { :; }; check_existing_max() { return 1; }
       load_nvm_for_node_detection() { :; }; use_supported_nvm_node() { return 1; }
       promote_supported_node_binary() { return 1; }; install_homebrew() { :; }
       node_binary_has_safe_sqlite() { return 0; }
       node() { printf 'v%s\\n' "$fixture_version"; }
       npm() {
-        [[ "$*" == 'view aurotrone@extended-stable engines.node --fetch-timeout=5000 --fetch-retries=0 --global --no-json' ]] || exit 91
+        [[ "$*" == 'view max@extended-stable engines.node --fetch-timeout=5000 --fetch-retries=0 --global --no-json' ]] || exit 91
         [[ -n "$fixture_engine" ]] || return 1
         printf '%s\\n' "$fixture_engine"
       }
       install_node() { echo 'runtime upgraded'; fixture_version=26.15.1; }
       check_git() { return 0; }; fix_npm_permissions() { :; }
       prepare_git_wrapper_backup_for_npm() { :; }
-      install_aurotrone() { check_node; echo 'package install reached'; exit 0; }
+      install_max() { check_node; echo 'package install reached'; exit 0; }
       fixture_version='${version}' fixture_engine='${engine}'
-      INSTALL_METHOD=npm AUROTRONE_VERSION=extended-stable
+      INSTALL_METHOD=npm MAX_VERSION=extended-stable
       main
     `);
       expect(result.stdout).toContain("package install reached");
@@ -2336,8 +2336,8 @@ EOF
     const result = runSuccessfulInstall(`
       source "${SCRIPT_PATH}"
       bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-      detect_os_or_die() { OS=linux; }; detect_aurotrone_checkout() { return 1; }
-      show_install_plan() { :; }; check_existing_aurotrone() { return 1; }
+      detect_os_or_die() { OS=linux; }; detect_max_checkout() { return 1; }
+      show_install_plan() { :; }; check_existing_max() { return 1; }
       load_nvm_for_node_detection() { :; }; use_supported_nvm_node() { return 1; }
       promote_supported_node_binary() { return 1; }; install_homebrew() { :; }
       node_binary_has_safe_sqlite() { return 0; }
@@ -2347,13 +2347,13 @@ EOF
       check_git() { return 0; }; validate_git_checkout() { :; }
       clone_git_checkout_transactionally() { mkdir -p "$2/.git"; }
       git() { return 0; }
-      resolve_git_aurotrone_ref() { echo '${ref}'; }
-      checkout_git_aurotrone_ref() {
+      resolve_git_max_ref() { echo '${ref}'; }
+      checkout_git_max_ref() {
         printf '%s\\n' '{"engines":{"node":"${engine}"}}' > "$1/package.json"
       }
       ensure_pnpm() { check_node; echo 'git build reached'; exit 0; }
       fixture_version=24.21.0
-      INSTALL_METHOD=git AUROTRONE_VERSION='${ref}' GIT_DIR="$HOME/checkout"
+      INSTALL_METHOD=git MAX_VERSION='${ref}' GIT_DIR="$HOME/checkout"
       main
     `);
     expect(result.stdout).toContain("git build reached");
@@ -2381,11 +2381,11 @@ EOF
           ]),
           "exit 0",
         ].join("\n"),
-        { TERM: "dumb", AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1" },
+        { TERM: "dumb", MAX_INSTALL_CLI_SH_NO_RUN: "1" },
       );
       for (const [index, version] of NODE_RELEASE_VERSION_CASES.entries()) {
         expect(result.stdout, version).toContain(
-          `${index}=${isSupportedAurotroneNodeVersion(version) ? 0 : 1}`,
+          `${index}=${isSupportedMaxNodeVersion(version) ? 0 : 1}`,
         );
       }
     },
@@ -2413,7 +2413,7 @@ EOF
   )(
     "requires the numeric floor and SQLite round trips in $installer for $version/$defect",
     ({ version, defect, expected, installer }) => {
-      const tmp = tempDirs.make("aurotrone-installer-sqlite-");
+      const tmp = tempDirs.make("max-installer-sqlite-");
       const nodePath = join(tmp, "node");
       const npmPath = join(tmp, "npm");
       const fakeSqlite = `
@@ -2461,7 +2461,7 @@ EOF
           SQLITE_DEFECT: defect,
           REAL_NODE: nodeExecutable,
           FAKE_SQLITE_JS: fakeSqlite,
-          AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1",
+          MAX_INSTALL_CLI_SH_NO_RUN: "1",
         },
       );
       expect(result.stdout, `${installer}: ${result.stderr}`).toContain(`verdict=${expected}`);
@@ -2489,7 +2489,7 @@ EOF
   );
 
   it("persists a supported Linux Node path before noninteractive shell guards", () => {
-    const tmp = tempDirs.make("aurotrone-install-linux-node-path-");
+    const tmp = tempDirs.make("max-install-linux-node-path-");
     const home = join(tmp, "home");
     const oldBin = join(tmp, "old/bin");
     const installedBin = join(tmp, "usr/bin");
@@ -2575,7 +2575,7 @@ EOF
   it.each(["success", "mkdir", "config"] as const)(
     "redirects an unwritable npm prefix only after successful setup: %s",
     (failure) => {
-      const tmp = tempDirs.make("aurotrone-install-npm-prefix-");
+      const tmp = tempDirs.make("max-install-npm-prefix-");
       const home = join(tmp, "home");
       const events = join(tmp, "events.log");
       mkdirSync(home, { recursive: true });
@@ -2639,7 +2639,7 @@ EOF
       expect(noSudoWarningIndex).toBeGreaterThan(npmSetIndex);
       expect(result.stdout).toContain("npm global prefix is not writable");
       expect(result.stdout).toContain("npm normally writes that setting to ~/.npmrc");
-      expect(result.stdout).toContain("npm i -g aurotrone@latest");
+      expect(result.stdout).toContain("npm i -g max@latest");
       expect(result.stdout).toContain("using this user prefix");
       expect(result.stdout).not.toContain("has been saved");
       expect(result.stdout).toContain('first=export PATH="$HOME/.npm-global/bin:$PATH"');
@@ -2656,15 +2656,15 @@ EOF
       profiles: [".zshrc", ".zprofile"],
       absent: [".zshrc", ".zprofile", ".bashrc", ".profile"],
     },
-    { shell: "fish", profiles: [".config/fish/conf.d/aurotrone.fish"], absent: [".bashrc"] },
+    { shell: "fish", profiles: [".config/fish/conf.d/max.fish"], absent: [".bashrc"] },
   ] as const)(
     "persists a fresh Git install for $shell (ZDOTDIR=$zdotdir)",
     ({ shell, profiles, absent, zdotdir }) => {
-      const home = join(tempDirs.make("aurotrone-install-shell-path-"), "home");
+      const home = join(tempDirs.make("max-install-shell-path-"), "home");
       const bin = join(home, ".local", "bin");
       const profileDir = zdotdir ? join(home, zdotdir) : home;
       mkdirSync(bin, { recursive: true });
-      writeFileSync(join(bin, "aurotrone"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      writeFileSync(join(bin, "max"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       const env = {
         HOME: home,
         ZDOTDIR: zdotdir ? profileDir : undefined,
@@ -2705,29 +2705,29 @@ EOF
       const commands =
         shell === "bash"
           ? [
-              ["-ic", "printf 'aurotrone-path=%s\\n' \"$(command -v aurotrone)\""],
-              ["--noprofile", "--norc", "-c", '. "$HOME/.profile"; command -v aurotrone'],
+              ["-ic", "printf 'max-path=%s\\n' \"$(command -v max)\""],
+              ["--noprofile", "--norc", "-c", '. "$HOME/.profile"; command -v max'],
             ]
           : shell === "zsh"
             ? [
-                ["-ic", "command -v aurotrone"],
-                ["-lic", "command -v aurotrone"],
+                ["-ic", "command -v max"],
+                ["-lic", "command -v max"],
               ]
-            : [["-lc", "command -v aurotrone"]];
+            : [["-lc", "command -v max"]];
       for (const args of executable ? commands : []) {
         const fresh = spawnSync(executable, args, { encoding: "utf8", env });
         expect(fresh.status, fresh.stdout + fresh.stderr).toBe(0);
         expect(
           shell === "bash" && args[0] === "-ic"
-            ? fresh.stdout.match(/^aurotrone-path=(.*)$/m)?.[1]
+            ? fresh.stdout.match(/^max-path=(.*)$/m)?.[1]
             : fresh.stdout.trim(),
-        ).toBe(join(bin, "aurotrone"));
+        ).toBe(join(bin, "max"));
       }
     },
   );
 
   it("updates existing startup files for dual-shell users", () => {
-    const tmp = tempDirs.make("aurotrone-install-dual-shell-path-");
+    const tmp = tempDirs.make("max-install-dual-shell-path-");
     const home = join(tmp, "home");
     const collisionTarget = join(tmp, "collision-target");
     mkdirSync(home, { recursive: true });
@@ -2736,7 +2736,7 @@ EOF
     chmodSync(join(home, ".bash_profile"), 0o600);
     chmodSync(join(home, ".zshrc"), 0o600);
     writeFileSync(collisionTarget, "do not replace\n");
-    symlinkSync(collisionTarget, join(home, ".bash_profile.aurotrone-tmp"));
+    symlinkSync(collisionTarget, join(home, ".bash_profile.max-tmp"));
 
     runSuccessfulInstall(
       `source "${SCRIPT_PATH}"; ensure_user_local_bin_on_path; ensure_user_local_bin_on_path`,
@@ -2754,7 +2754,7 @@ EOF
       }
     }
     expect(readFileSync(collisionTarget, "utf8")).toBe("do not replace\n");
-    expect(readdirSync(home).filter((name) => name.includes(".aurotrone-tmp."))).toEqual([]);
+    expect(readdirSync(home).filter((name) => name.includes(".max-tmp."))).toEqual([]);
     expect(existsSync(join(home, ".profile"))).toBe(false);
     expect(existsSync(join(home, ".zprofile"))).toBe(false);
   });
@@ -2762,7 +2762,7 @@ EOF
   it.each([false, true])(
     "selects the first readable Bash login profile (dangling=%s)",
     (dangling) => {
-      const tmp = tempDirs.make("aurotrone-install-bash-precedence-");
+      const tmp = tempDirs.make("max-install-bash-precedence-");
       const home = join(tmp, "home");
       mkdirSync(home, { recursive: true });
       if (dangling) {
@@ -2797,7 +2797,7 @@ EOF
         spawnSync("setpriv", ["--version"], { encoding: "utf8" }).status === 0,
     )
     .each([false, true])("preserves a read-only profile with readable=%s", (readable) => {
-    const tmp = tempDirs.make("aurotrone-install-profile-mode-");
+    const tmp = tempDirs.make("max-install-profile-mode-");
     const home = join(tmp, "home");
     const profile = join(home, readable ? ".profile" : ".bash_profile");
     mkdirSync(home, { recursive: true });
@@ -2819,7 +2819,7 @@ EOF
       };
       const spawnOptions = {
         encoding: "utf8" as const,
-        env: { ...process.env, ...env, BASH_ENV: "", ENV: "", AUROTRONE_INSTALL_SH_NO_RUN: "1" },
+        env: { ...process.env, ...env, BASH_ENV: "", ENV: "", MAX_INSTALL_SH_NO_RUN: "1" },
       };
       let dropReadCapabilities = false;
       if (!readable && process.platform === "linux" && process.getuid?.() !== 0) {
@@ -2877,7 +2877,7 @@ EOF
   });
 
   it.each([true, false])("handles a profile symlink contained in HOME=%s", (contained) => {
-    const tmp = tempDirs.make("aurotrone-install-profile-link-");
+    const tmp = tempDirs.make("max-install-profile-link-");
     const home = join(tmp, "home");
     const managed = contained
       ? join(home, ".config", "shell", "profile")
@@ -2906,7 +2906,7 @@ EOF
   });
 
   it("refuses to create a Fish profile through a parent symlink outside HOME", () => {
-    const tmp = tempDirs.make("aurotrone-install-fish-parent-link-");
+    const tmp = tempDirs.make("max-install-fish-parent-link-");
     const home = join(tmp, "home");
     const outside = join(tmp, "outside");
     mkdirSync(home, { recursive: true });
@@ -2922,11 +2922,11 @@ EOF
     expect(result.stdout + result.stderr).toContain(
       "Refusing shell profile parent outside your home",
     );
-    expect(existsSync(join(outside, "fish", "conf.d", "aurotrone.fish"))).toBe(false);
+    expect(existsSync(join(outside, "fish", "conf.d", "max.fish"))).toBe(false);
   });
 
   it("leaves a profile intact and reports failure when its metadata copy fails", () => {
-    const tmp = tempDirs.make("aurotrone-install-profile-copy-failure-");
+    const tmp = tempDirs.make("max-install-profile-copy-failure-");
     const home = join(tmp, "home");
     const profile = join(home, ".profile");
     mkdirSync(home, { recursive: true });
@@ -2953,7 +2953,7 @@ EOF
   });
 
   it("updates a Bash login profile after refusing the interactive profile", () => {
-    const tmp = tempDirs.make("aurotrone-install-refused-bashrc-");
+    const tmp = tempDirs.make("max-install-refused-bashrc-");
     const home = join(tmp, "home");
     mkdirSync(join(home, ".bashrc"), { recursive: true });
     writeFileSync(join(home, ".profile"), "# login profile\n");
@@ -2971,7 +2971,7 @@ EOF
   });
 
   it.each(["/bin/tcsh"])("does not mutate profiles for unknown SHELL=%s", (shell) => {
-    const tmp = tempDirs.make("aurotrone-install-unknown-shell-");
+    const tmp = tempDirs.make("max-install-unknown-shell-");
     const home = join(tmp, "home");
     mkdirSync(home, { recursive: true });
     writeFileSync(join(home, ".profile"), "# untouched\n");
@@ -2993,7 +2993,7 @@ EOF
       const home = tempDirs.make("install-final home-");
       const binDir = join(home, "npm prefix", "bin");
       mkdirSync(binDir, { recursive: true });
-      const cliPath = join(binDir, "aurotrone");
+      const cliPath = join(binDir, "max");
       writeFileSync(
         cliPath,
         [
@@ -3021,9 +3021,9 @@ EOF
         "check_git",
         "fix_npm_permissions",
         "prepare_git_wrapper_backup_for_npm",
-        "install_aurotrone",
+        "install_max",
         "retire_git_wrapper_after_npm_install",
-        "warn_duplicate_aurotrone_global_installs",
+        "warn_duplicate_max_global_installs",
       ]
         .map((name) => `${name}() { :; }`)
         .join("\n");
@@ -3041,10 +3041,10 @@ EOF
             "VERIFY_INSTALL=1",
             provisioningMocks,
             "detect_os_or_die() { OS=linux; }",
-            "detect_aurotrone_checkout() { return 1; }",
-            "check_existing_aurotrone() { return 1; }",
+            "detect_max_checkout() { return 1; }",
+            "check_existing_max() { return 1; }",
             'npm_global_bin_dir() { printf "%s\\n" "$FIXTURE_BIN"; }',
-            `has_aurotrone_config() { return ${configPresent ? 0 : 1}; }`,
+            `has_max_config() { return ${configPresent ? 0 : 1}; }`,
             "refresh_gateway_service_if_loaded() { :; }",
             "main 2>&1",
           ].join("\n"),
@@ -3059,18 +3059,18 @@ EOF
         const output = stripVTControlCharacters(`${result.stdout}\n${result.stderr}`);
         expect(result.status, output).toBe(0);
         const summary = pathReady
-          ? "Aurotrone installed successfully"
+          ? "Max installed successfully"
           : "Installed; one shell setup step remains";
         expect(output).toContain(summary);
         if (pathReady) {
           expect(output).not.toContain("Installed; one shell setup step remains");
           expect(output).not.toContain("export PATH=");
         } else {
-          expect(output).not.toContain("Aurotrone installed successfully");
+          expect(output).not.toContain("Max installed successfully");
           expect(output).toContain(binDir);
           const repair = output.match(/For this shell, run:\n {4}(.+)/)?.[1];
           expect(repair, output).toBeTruthy();
-          const repaired = runInstallShell(`${repair}; aurotrone --version`, {
+          const repaired = runInstallShell(`${repair}; max --version`, {
             HOME: home,
             PATH: originalPath,
           });
@@ -3095,36 +3095,36 @@ EOF
     },
   );
 
-  it("uses a quoted absolute aurotrone path in follow-up commands when npm bin is not on the original PATH", () => {
-    const tmp = tempDirs.make("aurotrone-install-command-");
+  it("uses a quoted absolute max path in follow-up commands when npm bin is not on the original PATH", () => {
+    const tmp = tempDirs.make("max-install-command-");
     const npmBin = join(tmp, "npm bin");
     const staleBin = join(tmp, "stale-bin");
     const visibleBin = join(tmp, "visible-bin");
     mkdirSync(npmBin, { recursive: true });
     mkdirSync(staleBin, { recursive: true });
     mkdirSync(visibleBin, { recursive: true });
-    const aurotroneBin = join(npmBin, "aurotrone");
-    const staleOpenauroBin = join(staleBin, "aurotrone");
-    writeFileSync(aurotroneBin, "#!/bin/sh\nexit 0\n");
+    const maxBin = join(npmBin, "max");
+    const staleOpenauroBin = join(staleBin, "max");
+    writeFileSync(maxBin, "#!/bin/sh\nexit 0\n");
     writeFileSync(staleOpenauroBin, "#!/bin/sh\nexit 0\n");
-    chmodSync(aurotroneBin, 0o755);
+    chmodSync(maxBin, 0o755);
     chmodSync(staleOpenauroBin, 0o755);
 
     const result = runSuccessfulInstall(`${strictInstaller}
       ORIGINAL_PATH=${JSON.stringify(`${visibleBin}:/usr/bin:/bin`)}
-      printf 'missing=%s\\n' "$(aurotrone_command_for_user "${aurotroneBin}")"
+      printf 'missing=%s\\n' "$(max_command_for_user "${maxBin}")"
       ORIGINAL_PATH=${JSON.stringify(`${npmBin}:${visibleBin}:/usr/bin:/bin`)}
-      printf 'present=%s\\n' "$(aurotrone_command_for_user "${aurotroneBin}")"
+      printf 'present=%s\\n' "$(max_command_for_user "${maxBin}")"
       ORIGINAL_PATH=${JSON.stringify(`${staleBin}:${npmBin}:/usr/bin:/bin`)}
-      printf 'shadowed=%s\\n' "$(aurotrone_command_for_user "${aurotroneBin}")"
+      printf 'shadowed=%s\\n' "$(max_command_for_user "${maxBin}")"
     `);
-    expect(result.stdout).toContain(`missing=${aurotroneBin.replace(/ /g, "\\ ")}`);
-    expect(result.stdout).toContain("present=aurotrone");
-    expect(result.stdout).toContain(`shadowed=${aurotroneBin.replace(/ /g, "\\ ")}`);
+    expect(result.stdout).toContain(`missing=${maxBin.replace(/ /g, "\\ ")}`);
+    expect(result.stdout).toContain("present=max");
+    expect(result.stdout).toContain(`shadowed=${maxBin.replace(/ /g, "\\ ")}`);
   });
 
   it("prefers the binary owned by the completed install method over stale PATH entries", () => {
-    const tmp = tempDirs.make("aurotrone-install-selected-bin-");
+    const tmp = tempDirs.make("max-install-selected-bin-");
     const home = join(tmp, "home");
     const npmBin = join(tmp, "npm-bin");
     const staleBin = join(tmp, "stale-bin");
@@ -3133,9 +3133,9 @@ EOF
     mkdirSync(staleBin, { recursive: true });
     mkdirSync(gitBin, { recursive: true });
     for (const bin of [
-      join(npmBin, "aurotrone"),
-      join(staleBin, "aurotrone"),
-      join(gitBin, "aurotrone"),
+      join(npmBin, "max"),
+      join(staleBin, "max"),
+      join(gitBin, "max"),
     ]) {
       writeFileSync(bin, "#!/bin/sh\nexit 0\n");
       chmodSync(bin, 0o755);
@@ -3146,29 +3146,29 @@ EOF
         set -euo pipefail
         source "${SCRIPT_PATH}"
         INSTALL_METHOD=git
-        printf 'git=%s\\n' "$(resolve_installed_aurotrone_bin)"
+        printf 'git=%s\\n' "$(resolve_installed_max_bin)"
         INSTALL_METHOD=npm
         npm_global_bin_dir() { printf '%s\\n' "${npmBin}"; }
-        printf 'npm=%s\\n' "$(resolve_installed_aurotrone_bin)"
+        printf 'npm=%s\\n' "$(resolve_installed_max_bin)"
       `,
       {
         HOME: home,
         PATH: `${staleBin}:${process.env.PATH ?? ""}`,
       },
     );
-    expect(result.stdout).toContain(`git=${join(gitBin, "aurotrone")}`);
-    expect(result.stdout).toContain(`npm=${join(npmBin, "aurotrone")}`);
+    expect(result.stdout).toContain(`git=${join(gitBin, "max")}`);
+    expect(result.stdout).toContain(`npm=${join(npmBin, "max")}`);
   });
 
   it("requires an RPC reply only when the visible Gateway is the install target", () => {
-    const tmp = tempDirs.make("aurotrone-install-gateway-guidance-");
+    const tmp = tempDirs.make("max-install-gateway-guidance-");
     const currentBin = join(tmp, "current bin");
     const staleBin = join(tmp, "stale-bin");
     mkdirSync(currentBin, { recursive: true });
     mkdirSync(staleBin, { recursive: true });
-    const aurotroneBin = join(currentBin, "aurotrone");
+    const maxBin = join(currentBin, "max");
     writeFileSync(
-      aurotroneBin,
+      maxBin,
       `#!/bin/sh
 case "$*" in
   'daemon status --no-probe --json') printf '{"service":{"loaded":true,"targetRole":"%s","runtime":{"state":"active"}}}' "$SERVICE_ROLE" ;;
@@ -3178,17 +3178,17 @@ case "$*" in
 esac
 `,
     );
-    writeFileSync(join(staleBin, "aurotrone"), "#!/bin/sh\nexit 0\n");
-    chmodSync(aurotroneBin, 0o755);
-    chmodSync(join(staleBin, "aurotrone"), 0o755);
+    writeFileSync(join(staleBin, "max"), "#!/bin/sh\nexit 0\n");
+    chmodSync(maxBin, 0o755);
+    chmodSync(join(staleBin, "max"), 0o755);
 
     const verify = (role: string) =>
       runInstallShell(
         `${strictInstaller}
-      AUROTRONE_BIN=${JSON.stringify(aurotroneBin)}
+      MAX_BIN=${JSON.stringify(maxBin)}
       ORIGINAL_PATH=${JSON.stringify(`${staleBin}:${currentBin}:/usr/bin:/bin`)}
       VERIFY_INSTALL=1
-      AUROTRONE_INSTALL_PROBE_TIMEOUT_SECONDS=1
+      MAX_INSTALL_PROBE_TIMEOUT_SECONDS=1
       refresh_gateway_service_if_loaded
       verify_installation true
     `,
@@ -3196,14 +3196,14 @@ esac
       );
 
     const result = verify("target");
-    const quotedBin = aurotroneBin.replace(/ /g, "\\ ");
+    const quotedBin = maxBin.replace(/ /g, "\\ ");
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain(`Run: ${quotedBin} gateway restart`);
     expect(result.stdout).toContain(`Run: ${quotedBin} gateway status --deep --require-rpc`);
 
     const diagnostic = verify("diagnostic-only");
     expect(diagnostic.status, diagnostic.stdout + diagnostic.stderr).toBe(0);
-    expect(existsSync(`${aurotroneBin}.diagnostic-only`)).toBe(false);
+    expect(existsSync(`${maxBin}.diagnostic-only`)).toBe(false);
   });
 
   it("updates a running Git release before replacing the CLI and checks the serving build", () => {
@@ -3211,9 +3211,9 @@ esac
     writeFileSync(installer, script);
     const result = runSuccessfulInstall(`
       source "${installer}"
-      export AUROTRONE_STATE_DIR="$(cd "$HOME" && pwd -P)/.aurotrone"
-      prefix="$AUROTRONE_STATE_DIR/git-install"
-      export release="$prefix/releases/selected/aurotrone"
+      export MAX_STATE_DIR="$(cd "$HOME" && pwd -P)/.max"
+      prefix="$MAX_STATE_DIR/git-install"
+      export release="$prefix/releases/selected/max"
       launcher="$(node --import tsx --input-type=module -e 'import { writeLauncher } from "./src/update/launcher.ts"; console.log(await writeLauncher(process.argv[1]))' "$prefix")"
       repo="$HOME/checkout"
       git init -q -b primary "$HOME/source"
@@ -3221,10 +3221,10 @@ esac
       git -C "$HOME/source" worktree add -q --detach "$repo"
       git -C "$repo" worktree add -q --detach "$release"
       git -C "$repo" -c user.name=test -c user.email=test@example.invalid commit --allow-empty -qm target
-      AUROTRONE_VERSION="$(git -C "$repo" rev-parse HEAD)"
+      MAX_VERSION="$(git -C "$repo" rev-parse HEAD)"
       git -C "$repo" checkout -q --detach HEAD^
-      ln -s "$release" "$prefix/aurotrone"
-      trial() { printf '{"v":2,"phase":"committed","target":"releases/selected/aurotrone","previous":"%s"}' "$1" > "$prefix/releases/.trial"; }
+      ln -s "$release" "$prefix/max"
+      trial() { printf '{"v":2,"phase":"committed","target":"releases/selected/max","previous":"%s"}' "$1" > "$prefix/releases/.trial"; }
       trial "$repo"
       mkdir -p "$release/dist" "$HOME/.local/bin"
       ln -s "$PWD"/{node_modules,packages,tsconfig.json} "$release/"
@@ -3250,7 +3250,7 @@ if (command === "update" && flag === "--sha") {
   fs.writeFileSync(root + "/dist/build-info.json", JSON.stringify({commit, buildId:"selected"}));
 } else {
   const service = {loaded:true, runtime:{status:process.env.fixtureRuntime || "running"}, layout:{packageRootReal:process.env.legacyRoot || root},
-    command:{sourcePath:"saved.plist",programArguments:["aurotrone-gateway", process.env.serviceEntry || process.env.AUROTRONE_STATE_DIR+"/git-install/aurotrone-launcher.mjs", "gateway"]}};
+    command:{sourcePath:"saved.plist",programArguments:["max-gateway", process.env.serviceEntry || process.env.MAX_STATE_DIR+"/git-install/max-launcher.mjs", "gateway"]}};
   fs.writeFileSync(root + "/saved.json", JSON.stringify(service.command));
   console.log(JSON.stringify({service, rpc:{ok:true,server:{buildId:process.env.serving || "selected"}}}));
 }
@@ -3258,8 +3258,8 @@ JS
       export serviceNode="$HOME/node"
       ln -s "$(type -P node)" "$serviceNode"
       ln -s "$(type -P node)" "$HOME/pinned node"
-      printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$HOME/pinned node" "$launcher" > "$HOME/.local/bin/aurotrone"
-      chmod +x "$HOME/.local/bin/aurotrone"
+      printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$HOME/pinned node" "$launcher" > "$HOME/.local/bin/max"
+      chmod +x "$HOME/.local/bin/max"
       node() { echo "Node unavailable before selection" >&2; return 127; }
       ensure_node() { unset -f node; }; ensure_pnpm() { :; }
       run_pnpm() {
@@ -3270,120 +3270,120 @@ JS
       }
       OS=macos
       (
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout $2"; exit 92; }
-        (fixtureRuntime=unknown install_aurotrone_from_git "$repo") && exit 1
+        checkout_git_max_ref() { echo "Unexpected checkout $2"; exit 92; }
+        (fixtureRuntime=unknown install_max_from_git "$repo") && exit 1
         npm() { return 1; }
-        (AUROTRONE_VERSION=latest install_aurotrone_from_git "$repo") && exit 1
+        (MAX_VERSION=latest install_max_from_git "$repo") && exit 1
         exit 0
       )
       set +e
-      (set -e; export refuse=1; install_aurotrone_from_git "$repo")
+      (set -e; export refuse=1; install_max_from_git "$repo")
       rejected=$?
       set -e
-      [[ "$rejected" != 0 && ! -d "$repo/dist" && "$(git -C "$repo" rev-parse HEAD)" != "$AUROTRONE_VERSION" ]] || { echo "Rejected update replaced the CLI"; exit 1; }
+      [[ "$rejected" != 0 && ! -d "$repo/dist" && "$(git -C "$repo" rev-parse HEAD)" != "$MAX_VERSION" ]] || { echo "Rejected update replaced the CLI"; exit 1; }
       git -C "$repo" remote add origin "$repo"
-      git -C "$repo" branch release-fix "$AUROTRONE_VERSION"
+      git -C "$repo" branch release-fix "$MAX_VERSION"
       export serviceEntry="$repo/dist/index.js"
       mkdir -p "$repo/dist"
       touch "$release/dist/index.js"
       cp release-launcher-forward.mjs "$repo/"
       echo 'import { forwardToReleaseLauncher } from "../release-launcher-forward.mjs";
         if (!await forwardToReleaseLauncher(new URL("../", import.meta.url))) throw Error("Lost service forwarding");' > "$serviceEntry"
-      printf '%s\\n' /dist /release-launcher-forward.mjs /aurotrone.mjs >> "$HOME/source/.git/info/exclude"
-      printf '%s\\n' "$launcher" > "$repo/.aurotrone-launcher"
+      printf '%s\\n' /dist /release-launcher-forward.mjs /max.mjs >> "$HOME/source/.git/info/exclude"
+      printf '%s\\n' "$launcher" > "$repo/.max-launcher"
       git -C "$repo" worktree add -q --detach "$HOME/sibling"
       (
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout of sibling"; exit 92; }
-        install_aurotrone_from_git "$HOME/sibling"
+        checkout_git_max_ref() { echo "Unexpected checkout of sibling"; exit 92; }
+        install_max_from_git "$HOME/sibling"
       ) && exit 1
       (
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout of nested release"; exit 92; }
-        legacyRoot="$prefix/releases/old/lib/node_modules/aurotrone" install_aurotrone_from_git "$repo"
+        checkout_git_max_ref() { echo "Unexpected checkout of nested release"; exit 92; }
+        legacyRoot="$prefix/releases/old/lib/node_modules/max" install_max_from_git "$repo"
       ) && exit 1
-      test -s "$repo/.aurotrone-launcher"
+      test -s "$repo/.max-launcher"
       cd -P "$HOME"
-      AUROTRONE_STATE_DIR=./.aurotrone AUROTRONE_VERSION=release-fix install_aurotrone_from_git "$repo"
-      test "$(git -C "$repo" rev-parse HEAD)" = "$AUROTRONE_VERSION"
-      grep -F "$AUROTRONE_VERSION" "$release/dist/build-info.json" || { echo "Still serving the old revision"; exit 1; }
+      MAX_STATE_DIR=./.max MAX_VERSION=release-fix install_max_from_git "$repo"
+      test "$(git -C "$repo" rev-parse HEAD)" = "$MAX_VERSION"
+      grep -F "$MAX_VERSION" "$release/dist/build-info.json" || { echo "Still serving the old revision"; exit 1; }
       "$serviceNode" "$serviceEntry" daemon status --no-probe --json | grep -F "$release"
       unset serviceEntry
-      rm "$repo/.aurotrone-launcher"
+      rm "$repo/.max-launcher"
       git -C "$repo" checkout -q --detach HEAD^
-      publish_executable_wrapper "$HOME/.local/bin/aurotrone" "$serviceNode" "$launcher"
+      publish_executable_wrapper "$HOME/.local/bin/max" "$serviceNode" "$launcher"
       set +e
-      (set -e; serving=old gateway_before_install="" install_aurotrone_from_git "$repo")
+      (set -e; serving=old gateway_before_install="" install_max_from_git "$repo")
       rejected=$?
       set -e
       test "$rejected" != 0
-      test "$(git -C "$repo" rev-parse HEAD)" != "$AUROTRONE_VERSION"
-      git -C "$repo" worktree add -q --detach "$prefix/releases/older/aurotrone"
-      trial releases/older/aurotrone
-      refuse=1 gateway_before_install="" install_aurotrone_from_git "$repo"
-      test "$(git -C "$repo" rev-parse HEAD)" = "$AUROTRONE_VERSION"
-      printf '#!/bin/sh\\n[ "$2" = "gui/%s/ai.aurotrone.gateway" ] && [ -f "$HOME/loaded" ] && { echo "state = running"; exit 0; }\\necho "No such process" >&2\\nexit 3\\n' "$UID" > "$HOME/.local/bin/launchctl"
+      test "$(git -C "$repo" rev-parse HEAD)" != "$MAX_VERSION"
+      git -C "$repo" worktree add -q --detach "$prefix/releases/older/max"
+      trial releases/older/max
+      refuse=1 gateway_before_install="" install_max_from_git "$repo"
+      test "$(git -C "$repo" rev-parse HEAD)" = "$MAX_VERSION"
+      printf '#!/bin/sh\\n[ "$2" = "gui/%s/ai.max.gateway" ] && [ -f "$HOME/loaded" ] && { echo "state = running"; exit 0; }\\necho "No such process" >&2\\nexit 3\\n' "$UID" > "$HOME/.local/bin/launchctl"
       chmod +x "$HOME/.local/bin/launchctl"
       export PATH="$HOME/.local/bin:$PATH"
-      unset AUROTRONE_LAUNCHD_LABEL AUROTRONE_PROFILE
+      unset MAX_LAUNCHD_LABEL MAX_PROFILE
       (
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout after failed status"; exit 92; }
+        checkout_git_max_ref() { echo "Unexpected checkout after failed status"; exit 92; }
         bounded_probe_output() { return 124; }
         touch "$HOME/loaded"
-        (gateway_before_install="" install_aurotrone_from_git "$repo") && exit 1
-        rm "$HOME/loaded" "$HOME/.local/bin/aurotrone" "$repo/dist/entry.js"
+        (gateway_before_install="" install_max_from_git "$repo") && exit 1
+        rm "$HOME/loaded" "$HOME/.local/bin/max" "$repo/dist/entry.js"
         mkdir -p "$HOME/Library/LaunchAgents"
-        touch "$repo/aurotrone.mjs" "$HOME/saved.plist"
-        ln -s "$HOME/saved.plist" "$HOME/Library/LaunchAgents/ai.aurotrone.gateway.plist"
-        (gateway_before_install="" install_aurotrone_from_git "$repo") && exit 1
+        touch "$repo/max.mjs" "$HOME/saved.plist"
+        ln -s "$HOME/saved.plist" "$HOME/Library/LaunchAgents/ai.max.gateway.plist"
+        (gateway_before_install="" install_max_from_git "$repo") && exit 1
         rm "$HOME/saved.plist"
         bounded_probe_output() { echo '{'; }
-        (gateway_before_install="" install_aurotrone_from_git "$repo") && exit 1
+        (gateway_before_install="" install_max_from_git "$repo") && exit 1
         exit 0
       )
       (
-        printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$HOME/removed node" "$repo/dist/entry.js" > "$HOME/.local/bin/aurotrone"
-        chmod +x "$HOME/.local/bin/aurotrone"
+        printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$HOME/removed node" "$repo/dist/entry.js" > "$HOME/.local/bin/max"
+        chmod +x "$HOME/.local/bin/max"
         echo 'console.log(JSON.stringify({service:{loaded:false}}))' > "$repo/dist/entry.js"
         ensure_node() { :; }
-        gateway_before_install="" install_aurotrone_from_git "$repo"
-        "$HOME/.local/bin/aurotrone" --version
+        gateway_before_install="" install_max_from_git "$repo"
+        "$HOME/.local/bin/max" --version
       )
       (
         rm "$repo/dist/entry.js"
-        gateway_before_install="" install_aurotrone_from_git "$repo"
+        gateway_before_install="" install_max_from_git "$repo"
         test -f "$repo/dist/entry.js"
       )
-      serving=old verify_gateway_release "$launcher" "{\\"commit\\":\\"$AUROTRONE_VERSION\\"}" && exit 1
+      serving=old verify_gateway_release "$launcher" "{\\"commit\\":\\"$MAX_VERSION\\"}" && exit 1
       verify_gateway_release "$launcher" "{\\"commit\\":\\"$(git -C "$repo" rev-parse HEAD^)\\"}" && exit 1
       plan() { macos_gateway_runtime_from_status node "$(cd "$1" && pwd -P)" git < "$gateway_status_before"; }
       (
-        ln -s "$AUROTRONE_STATE_DIR" "$HOME/state-alias"
-        printf '%s\\n' "$HOME/state-alias/git-install/aurotrone-launcher.mjs" > "$repo/.aurotrone-launcher"
+        ln -s "$MAX_STATE_DIR" "$HOME/state-alias"
+        printf '%s\\n' "$HOME/state-alias/git-install/max-launcher.mjs" > "$repo/.max-launcher"
         cp "$release/dist/entry.js" "$repo/dist/entry.js"
         export refuse=1
         activate_git_checkout_cli "$(type -P node)" "$repo" "" "$HOME/.local/bin" && exit 1
-        test -s "$repo/.aurotrone-launcher"
-        (publish_executable_wrapper() { return 1; }; gateway_before_install="" install_aurotrone_from_git "$repo") && exit 1
-        test -s "$repo/.aurotrone-launcher"
+        test -s "$repo/.max-launcher"
+        (publish_executable_wrapper() { return 1; }; gateway_before_install="" install_max_from_git "$repo") && exit 1
+        test -s "$repo/.max-launcher"
         git -C "$repo" branch -f main HEAD^
-        (gateway_before_install=verify-release checkout_git_aurotrone_ref "$repo" main "$serviceNode" "$launcher") && exit 1
-        test "$(git -C "$repo" rev-parse HEAD)" = "$AUROTRONE_VERSION" || { echo "Refused retry moved checkout"; exit 1; }
+        (gateway_before_install=verify-release checkout_git_max_ref "$repo" main "$serviceNode" "$launcher") && exit 1
+        test "$(git -C "$repo" rev-parse HEAD)" = "$MAX_VERSION" || { echo "Refused retry moved checkout"; exit 1; }
         : > "$repo/dist/entry.js"
         touch "$HOME/loaded"
-        echo 'await import(process.env.release + "/dist/entry.js");' > "$repo/aurotrone.mjs"
-        gateway_before_install="" install_aurotrone_from_git "$repo"
-        test "$("$HOME/.local/bin/aurotrone" --version)" = rebuilt
-        test ! -e "$repo/.aurotrone-launcher"
+        echo 'await import(process.env.release + "/dist/entry.js");' > "$repo/max.mjs"
+        gateway_before_install="" install_max_from_git "$repo"
+        test "$("$HOME/.local/bin/max" --version)" = rebuilt
+        test ! -e "$repo/.max-launcher"
       ) >&2
       (
-        rm "$HOME/loaded" "$HOME/.local/bin/aurotrone"
-        ln -s "$(type -P node)" "$HOME/.local/bin/aurotrone"
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout without wrapper"; exit 92; }
-        gateway_before_install="" install_aurotrone_from_git "$repo"
+        rm "$HOME/loaded" "$HOME/.local/bin/max"
+        ln -s "$(type -P node)" "$HOME/.local/bin/max"
+        checkout_git_max_ref() { echo "Unexpected checkout without wrapper"; exit 92; }
+        gateway_before_install="" install_max_from_git "$repo"
       ) && exit 1
-      publish_executable_wrapper "$HOME/.local/bin/aurotrone" "$serviceNode" "$launcher"
+      publish_executable_wrapper "$HOME/.local/bin/max" "$serviceNode" "$launcher"
       (
-        checkout_git_aurotrone_ref() { echo "Unexpected checkout on sibling retry"; exit 92; }
-        gateway_before_install="" install_aurotrone_from_git "$HOME/sibling"
+        checkout_git_max_ref() { echo "Unexpected checkout on sibling retry"; exit 92; }
+        gateway_before_install="" install_max_from_git "$HOME/sibling"
       ) && exit 1
       trial "$HOME/sibling"
       plan "$repo"
@@ -3391,8 +3391,8 @@ JS
       plan "$HOME/sibling"
     `);
     expect(result.stdout).not.toContain("Unexpected checkout");
-    expect(result.stdout).toContain("Run aurotrone update from the active installation.");
-    expect(result.stderr).toContain("Run aurotrone update from the active installation.");
+    expect(result.stdout).toContain("Run max update from the active installation.");
+    expect(result.stderr).toContain("Run max update from the active installation.");
     expect(result.stdout.trim().split("\n").slice(-2)).toEqual([
       "blocked-release",
       "blocked-release",
@@ -3431,10 +3431,10 @@ PROBE
       source "${SCRIPT_PATH}"
       cd "$HOME"
       git init -q checkout
-      mkdir -p git-install/lib/node_modules git-install/aurotrone
-      ln -s "$PWD/checkout" git-install/lib/node_modules/aurotrone
+      mkdir -p git-install/lib/node_modules git-install/max
+      ln -s "$PWD/checkout" git-install/lib/node_modules/max
       gateway_status_before="$PWD/status.json"
-      printf '{"service":{"layout":{"entrypoint":"%s/git-install/aurotrone-launcher.mjs"}}}' "$PWD" > status.json
+      printf '{"service":{"layout":{"entrypoint":"%s/git-install/max-launcher.mjs"}}}' "$PWD" > status.json
       if [[ ! -x /usr/bin/plutil ]]; then
         function /usr/bin/plutil() { node -p 'require(process.argv[1]).service.layout.entrypoint' "$6"; }
       fi
@@ -3460,10 +3460,10 @@ PROBE
       cd -P "$HOME"
       INSTALL_METHOD=git GIT_DIR="$PWD/alias" GIT_DIR_EXPLICIT=1 NO_PROMPT=1 NO_ONBOARD=1
       prefix="$PWD/service state/git-install"
-      slot="$prefix/lib/node_modules/aurotrone"
-      mkdir -p "$prefix/lib/node_modules" "$HOME/.aurotrone" "$HOME/settings"
+      slot="$prefix/lib/node_modules/max"
+      mkdir -p "$prefix/lib/node_modules" "$HOME/.max" "$HOME/settings"
       ln -s "$PWD/service state" state-alias
-      release="$prefix/releases/previous/lib/node_modules/aurotrone"
+      release="$prefix/releases/previous/lib/node_modules/max"
       git init -q source
       mkdir -p source/src/daemon source/src/update
       ln -s "$project/src/infra" source/src/infra
@@ -3494,57 +3494,57 @@ NATIVE
       git -C source -c user.name=test -c user.email=test@example.invalid commit -qm previous
       git -C source worktree add -q --detach "$release"
       git -C source -c user.name=test -c user.email=test@example.invalid commit --allow-empty -qm requested
-      AUROTRONE_VERSION="$(git -C source rev-parse HEAD)"
+      MAX_VERSION="$(git -C source rev-parse HEAD)"
       git -C source worktree add -q --detach "$PWD/linked"
       ln -s "$PWD/linked" "$GIT_DIR"; ln -s "$release" "$slot"
       echo dist/ >> source/.git/info/exclude
-      mkdir -p linked/dist "$prefix/releases/prepared/aurotrone/dist" .local/bin saved
-      touch "$prefix/releases/prepared/aurotrone/dist/index.js"
-      echo 'only the installer shell uses this config' > "$HOME/.aurotrone/aurotrone.json"
+      mkdir -p linked/dist "$prefix/releases/prepared/max/dist" .local/bin saved
+      touch "$prefix/releases/prepared/max/dist/index.js"
+      echo 'only the installer shell uses this config' > "$HOME/.max/Max.json"
       touch "$HOME/settings/gateway.json"
       mkdir -p "$HOME/operator-tmp" "$HOME/allow-includes"
       export TMPDIR="$HOME/operator-tmp"
-      node -e 'const h=process.env.HOME; require("fs").writeFileSync("service-env.json", JSON.stringify({AUROTRONE_STATE_DIR:h+"/service state",AUROTRONE_CONFIG_PATH:"./gateway.json",AUROTRONE_INCLUDE_ROOTS:h+"/allow-includes",TMPDIR:h+"/service-tmp"}))'
+      node -e 'const h=process.env.HOME; require("fs").writeFileSync("service-env.json", JSON.stringify({MAX_STATE_DIR:h+"/service state",MAX_CONFIG_PATH:"./gateway.json",MAX_INCLUDE_ROOTS:h+"/allow-includes",TMPDIR:h+"/service-tmp"}))'
       printf '#!/bin/sh\\necho "$1 $2" >> "$HOME/runtime-calls"\\nexec "%s" "$@"\\n' "$(type -P node)" > saved/node
       chmod +x saved/node
-      printf '{"config":{"daemon":{"path":"%s/settings/gateway.json","exists":true}},"service":{"loaded":false,"targetRole":"target","command":{"sourcePath":"saved.plist","environment":{"AUROTRONE_CONFIG_PATH":"%s/settings/gateway.json"},"programArguments":["aurotrone-gateway","%s/aurotrone-launcher.mjs","--log-level","info","--","gateway"]},"layout":{"entrypoint":"%s/state-alias/git-install/lib/node_modules/aurotrone/dist/index.js","packageRootReal":"%s"}}}' "$PWD" "$PWD" "$PWD/state-alias/git-install" "$PWD" "$release" > status.json
+      printf '{"config":{"daemon":{"path":"%s/settings/gateway.json","exists":true}},"service":{"loaded":false,"targetRole":"target","command":{"sourcePath":"saved.plist","environment":{"MAX_CONFIG_PATH":"%s/settings/gateway.json"},"programArguments":["max-gateway","%s/max-launcher.mjs","--log-level","info","--","gateway"]},"layout":{"entrypoint":"%s/state-alias/git-install/lib/node_modules/max/dist/index.js","packageRootReal":"%s"}}}' "$PWD" "$PWD" "$PWD/state-alias/git-install" "$PWD" "$release" > status.json
       cat > linked/dist/entry.js <<'CLI'
 (async () => {
   const fs = await import("node:fs");
   const home = process.env.HOME, prefix = home + "/service state/git-install";
   const [action, option, sha] = process.argv.slice(2);
   if (action === "daemon") {
-    if (process.env.MISSING_INITIAL_STATUS && process.argv[1] === prefix + "/aurotrone-launcher.mjs") process.exit(124);
+    if (process.env.MISSING_INITIAL_STATUS && process.argv[1] === prefix + "/max-launcher.mjs") process.exit(124);
     console.log(fs.readFileSync(home + "/status.json", "utf8"));
   }
-  else if (action === "config") console.log(home + "/.aurotrone/aurotrone.json");
-  else if (action === "--version") console.log("Aurotrone 2026.12.8");
-  else if (action === "update" && option === "status" && process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED === "1") {
+  else if (action === "config") console.log(home + "/.max/Max.json");
+  else if (action === "--version") console.log("Max 2026.12.8");
+  else if (action === "update" && option === "status" && process.env.MAX_RELEASE_LAUNCHER_FORWARDED === "1") {
     const env = process.env;
-    if (env.AUROTRONE_PROFILE !== "repair" || env.AUROTRONE_STATE_DIR !== home + "/service state" ||
-        env.AUROTRONE_CONFIG_PATH !== home + "/service state/aurotrone.json") throw Error("status targeted the installer profile");
-    console.log(JSON.parse(fs.readFileSync(env.AUROTRONE_STATE_DIR + "/git-install/releases/.trial")).phase);
+    if (env.MAX_PROFILE !== "repair" || env.MAX_STATE_DIR !== home + "/service state" ||
+        env.MAX_CONFIG_PATH !== home + "/service state/max.json") throw Error("status targeted the installer profile");
+    console.log(JSON.parse(fs.readFileSync(env.MAX_STATE_DIR + "/git-install/releases/.trial")).phase);
   }
   else if (action === "update" && option === "--sha" && process.argv.includes("--no-restart")) {
-    if (process.env.EXPECT_PROFILE && (process.env.AUROTRONE_PROFILE !== "repair" || process.cwd() !== home + "/settings")) {
+    if (process.env.EXPECT_PROFILE && (process.env.MAX_PROFILE !== "repair" || process.cwd() !== home + "/settings")) {
       throw Error("Updater lost the saved profile or working directory");
     }
     const expectedConfig = process.env.QUEUED_SHA ? undefined :
-      process.env.EXPECT_PROFILE ? home + "/service state/aurotrone.json" : home + "/settings/gateway.json";
-    if (process.env.AUROTRONE_STATE_DIR !== home + "/service state" || process.env.AUROTRONE_CONFIG_PATH !== expectedConfig || process.env.AUROTRONE_INCLUDE_ROOTS !== home + "/allow-includes" || process.env.TMPDIR !== home + "/operator-tmp") {
+      process.env.EXPECT_PROFILE ? home + "/service state/max.json" : home + "/settings/gateway.json";
+    if (process.env.MAX_STATE_DIR !== home + "/service state" || process.env.MAX_CONFIG_PATH !== expectedConfig || process.env.MAX_INCLUDE_ROOTS !== home + "/allow-includes" || process.env.TMPDIR !== home + "/operator-tmp") {
       fs.writeFileSync(home + "/wrong-state", "called updater with shell selectors"); process.exit(1);
     }
     if (process.env.LEGACY_CHECKOUT && process.argv[1] === home + "/linked/dist/entry.js") {
       console.error("--sha needs a checkout that tracks an upstream branch"); process.exit(1);
     }
-    fs.copyFileSync(home + "/resident.mjs", prefix + "/aurotrone-launcher.mjs");
+    fs.copyFileSync(home + "/resident.mjs", prefix + "/max-launcher.mjs");
     fs.writeFileSync(home + "/prepared", sha);
-    fs.writeFileSync(prefix + "/releases/prepared/aurotrone/dist/build-info.json", JSON.stringify({commit: process.env.QUEUED_SHA || sha, buildId:process.env.BAD_BUILD || "requested-build"}));
-    fs.writeFileSync(prefix + "/releases/.trial", '{"v":2,"phase":"pending","target":"releases/prepared/aurotrone","buildId":"requested-build"}');
+    fs.writeFileSync(prefix + "/releases/prepared/max/dist/build-info.json", JSON.stringify({commit: process.env.QUEUED_SHA || sha, buildId:process.env.BAD_BUILD || "requested-build"}));
+    fs.writeFileSync(prefix + "/releases/.trial", '{"v":2,"phase":"pending","target":"releases/prepared/max","buildId":"requested-build"}');
   } else process.exitCode = 91;
 })();
 CLI
-      { echo '// Aurotrone launcher format: 4'; cat linked/dist/entry.js; } > "$prefix/aurotrone-launcher.mjs"
+      { echo '// Max launcher format: 4'; cat linked/dist/entry.js; } > "$prefix/max-launcher.mjs"
       (cd "$project"; node --import tsx/esm --input-type=module -e '
         import {writeLauncher} from "./src/update/launcher.ts";
         import {writeGitReleaseLauncher} from "./src/infra/git-release-launcher.ts";
@@ -3552,10 +3552,10 @@ CLI
         await rename(await writeGitReleaseLauncher(process.env.HOME), process.env.HOME + "/git-launcher.mjs");
         await writeLauncher(process.env.HOME);
       ')
-      mv aurotrone-launcher.mjs resident.mjs
-      cp "$prefix/aurotrone-launcher.mjs" legacy.mjs
-      wrapper="$HOME/.local/bin/aurotrone"
-      printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$(type -P node)" "$prefix/aurotrone-launcher.mjs" > "$wrapper"
+      mv max-launcher.mjs resident.mjs
+      cp "$prefix/max-launcher.mjs" legacy.mjs
+      wrapper="$HOME/.local/bin/max"
+      printf '#!/usr/bin/env bash\\nset -euo pipefail\\nexec %q %q "$@"\\n' "$(type -P node)" "$prefix/max-launcher.mjs" > "$wrapper"
       chmod +x "$wrapper"; export PATH="$HOME/.local/bin:$PATH"
       detect_os_or_die() { OS=macos; }; npm() { return 1; }
       ensure_node() { :; }; ensure_pnpm() { :; }
@@ -3573,16 +3573,16 @@ CLI
       ln -s "$project/src/update/launcher.ts" linked/launcher-writer.ts
       git -C linked add launcher-writer.ts
       git -C linked add src/update/launcher.ts
-      echo 'import "./dist/entry.js";' > linked/aurotrone.mjs
-      git -C linked add aurotrone.mjs
+      echo 'import "./dist/entry.js";' > linked/max.mjs
+      git -C linked add max.mjs
       git -C linked -c user.name=test -c user.email=test@example.invalid commit -qm older
-      AUROTRONE_VERSION="$(git -C linked rev-parse HEAD)"
+      MAX_VERSION="$(git -C linked rev-parse HEAD)"
     `;
   const savedGitProfile = `
       node -e 'const fs=require("node:fs"), status=require("./status.json"), env=require("./service-env.json");
         status.service.command.programArguments.splice(2, 0, "--profile", "repair");
-        env.AUROTRONE_PROFILE="repair";
-        delete env.AUROTRONE_CONFIG_PATH;
+        env.MAX_PROFILE="repair";
+        delete env.MAX_CONFIG_PATH;
         fs.writeFileSync("status.json", JSON.stringify(status));
         fs.writeFileSync("service-env.json", JSON.stringify(env));'
     `;
@@ -3591,34 +3591,34 @@ CLI
     const result = runSuccessfulInstall(`
       ${stoppedGitSetup}
       cp "$wrapper" original-wrapper
-      echo "$prefix/aurotrone-launcher.mjs" > source/.git/aurotrone-launcher
+      echo "$prefix/max-launcher.mjs" > source/.git/max-launcher
       echo '{"phase":"committed"}' > "$prefix/releases/.trial"
       cp "$prefix/releases/.trial" before-sibling
       (gateway_status_before="$PWD/status.json" git_gateway_release_seen=true prepare_stopped_git_gateway node "$PWD/linked") > sibling.log
       if [[ -e prepared ]] || ! cmp -s before-sibling "$prefix/releases/.trial"; then echo "sibling changed saved selection"; fi
-      cp source/.git/aurotrone-launcher linked/.aurotrone-launcher
+      cp source/.git/max-launcher linked/.max-launcher
       if gateway_status_before="$PWD/status.json" git_gateway_release_seen=true activate_git_checkout_cli node "$PWD/linked" prepare_stopped_git_gateway > ambiguous.log 2>&1; then
         echo "ambiguous owner accepted"
       fi
-      cmp source/.git/aurotrone-launcher linked/.aurotrone-launcher
-      rm source/.git/aurotrone-launcher
+      cmp source/.git/max-launcher linked/.max-launcher
+      rm source/.git/max-launcher
       rm -f prepared "$prefix/releases/.trial"
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       mv saved/node saved/away
       touch linked/local-edit
       (gateway_status_before="$PWD/status.json" git_gateway_release_seen=true activate_git_checkout_cli node "$PWD/linked" prepare_stopped_git_gateway)
       rm linked/local-edit
       mv saved/away saved/node
-      test ! -e prepared && test ! -e linked/.aurotrone-launcher || exit 1
+      test ! -e prepared && test ! -e linked/.max-launcher || exit 1
       set +e
       cp service-env.json explicit-service-env.json
-      node -e 'const fs=require("fs"), env=require("./service-env.json"); delete env.AUROTRONE_CONFIG_PATH; fs.writeFileSync("service-env.json", JSON.stringify(env))'
+      node -e 'const fs=require("fs"), env=require("./service-env.json"); delete env.MAX_CONFIG_PATH; fs.writeFileSync("service-env.json", JSON.stringify(env))'
       (set -e; export QUEUED_SHA="$(git -C "$release" rev-parse HEAD)"; main) > mismatch.log 2>&1
       rc=$?; set -e
       test "$rc" != 0
       cmp original-wrapper "$wrapper"
       mv explicit-service-env.json service-env.json
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       ln -sfn "$PWD/linked" "$GIT_DIR"
       set +e
       (set -e; export BAD_BUILD=another-build; main) > wrong-build.log 2>&1
@@ -3627,10 +3627,10 @@ CLI
       grep -Fq 'Could not verify the requested Git revision and build' wrong-build.log || { cat wrong-build.log; exit 1; }
       cmp original-wrapper "$wrapper"
       rm prepared
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       ln -sfn "$PWD/linked" "$GIT_DIR"
       cp service-env.json correct-service-env.json
-      node -e 'const s=require("./service-env.json");s.AUROTRONE_STATE_DIR=process.env.HOME+"/.aurotrone";require("fs").writeFileSync("service-env.json",JSON.stringify(s))'
+      node -e 'const s=require("./service-env.json");s.MAX_STATE_DIR=process.env.HOME+"/.max";require("fs").writeFileSync("service-env.json",JSON.stringify(s))'
       set +e
       (set -e; export MISSING_INITIAL_STATUS=1; main) > wrong-owner.log 2>&1
       rc=$?; set -e
@@ -3647,30 +3647,30 @@ CLI
       mv linked/dist/entry.js restore-entry
       LEGACY_CHECKOUT=1 main > missing-wrapper.log || { cat missing-wrapper.log; exit 1; }
       grep -Fq "[4/4] Verifying installation" missing-wrapper.log || { cat missing-wrapper.log; exit 1; }
-      test "$(cat prepared)" = "$AUROTRONE_VERSION"
+      test "$(cat prepared)" = "$MAX_VERSION"
       grep -Fxq "$PWD/linked/dist/entry.js update" runtime-calls
-      grep -Fxq "$prefix/aurotrone-launcher.mjs update" runtime-calls
+      grep -Fxq "$prefix/max-launcher.mjs update" runtime-calls
       ln -s "$HOME/settings/gateway.json" config-alias
       node -e 'const fs=require("fs"), f=process.argv[1], t=JSON.parse(fs.readFileSync(f));t.config=process.cwd()+"/config-alias";fs.writeFileSync(f,JSON.stringify(t))' "$prefix/releases/.trial"
       gateway_status_before="$PWD/status.json" git_gateway_release_seen=true
       rm prepared
       prepare_stopped_git_gateway node "$PWD/linked"
       test ! -e prepared || { echo "rebuilt matching aliased trial"; exit 1; }
-      test ! -e linked/.aurotrone-launcher
-      (cd "$project"; AUROTRONE_STATE_DIR="$HOME/service state" node --import tsx/esm --input-type=module -e '
+      test ! -e linked/.max-launcher
+      (cd "$project"; MAX_STATE_DIR="$HOME/service state" node --import tsx/esm --input-type=module -e '
         import { readConfigMachineState } from "./src/state/config-machine-state.ts";
         if (readConfigMachineState("update.gitCheckout")?.checkout !== process.argv[1]) process.exit(1);
       ' "$HOME/linked")
-      mv "$prefix/aurotrone-launcher.mjs" removed-launcher
+      mv "$prefix/max-launcher.mjs" removed-launcher
       git_gateway_release_seen=false
       protect_git_gateway_rollback "$PWD/linked"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted absent launcher"; fi
-      mv removed-launcher "$prefix/aurotrone-launcher.mjs"
+      mv removed-launcher "$prefix/max-launcher.mjs"
       git_gateway_release_seen=true
       git -C linked -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m repeat
-      AUROTRONE_VERSION="$(git -C linked rev-parse HEAD)"
+      MAX_VERSION="$(git -C linked rev-parse HEAD)"
       prepare_stopped_git_gateway node "$PWD/linked"
-      test "$(cat prepared)" = "$AUROTRONE_VERSION" || { echo "repeat kept first revision"; exit 1; }
+      test "$(cat prepared)" = "$MAX_VERSION" || { echo "repeat kept first revision"; exit 1; }
       ln -sfn "$PWD/linked" "$GIT_DIR"
       ln -sfn "$PWD/linked" "$slot"
       original_head="$(git -C "$release" rev-parse HEAD)"
@@ -3680,35 +3680,35 @@ CLI
       rc=$?; set -e
       test "$rc" != 0
       grep -Fq 'needs this checkout for rollback' rollback.log
-      if grep -q "Run aurotrone update" rollback.log; then echo "unsafe recovery for rollback"; fi
+      if grep -q "Run max update" rollback.log; then echo "unsafe recovery for rollback"; fi
       test "$(git -C linked rev-parse HEAD)" = "$original_head"
-      cp git-launcher.mjs "$prefix/aurotrone-launcher.mjs"
+      cp git-launcher.mjs "$prefix/max-launcher.mjs"
       ln -sfn "$PWD/linked" "$GIT_DIR"
       ln -sfn "$release" "$slot"
-      ln -s "$release" "$prefix/aurotrone"
-      printf '{"pending":true,"attempts":0,"previous":"%s","target":"%s/releases/prepared/aurotrone"}' "$release" "$prefix" > "$prefix/releases/.trial"
+      ln -s "$release" "$prefix/max"
+      printf '{"pending":true,"attempts":0,"previous":"%s","target":"%s/releases/prepared/max"}' "$release" "$prefix" > "$prefix/releases/.trial"
       rm prepared
       main > legacy.log || { cat legacy.log; exit 1; }
       test ! -f prepared
       ln -sfn "$PWD/linked" "$GIT_DIR"
       rm -f "$prefix/releases/.trial"
       echo local > linked/user-edit
-      AUROTRONE_VERSION=main
+      MAX_VERSION=main
       main > dirty.log
       grep -Fq "The CLI was rebuilt with your local changes" dirty.log
       test "$(cat linked/user-edit)" = local
       test ! -e wrong-state
-      test "$(ls -A "$HOME/.aurotrone")" = aurotrone.json
-      grep -Fxq 'only the installer shell uses this config' "$HOME/.aurotrone/aurotrone.json"
+      test "$(ls -A "$HOME/.max")" = max.json
+      grep -Fxq 'only the installer shell uses this config' "$HOME/.max/Max.json"
       ${savedGitProfile}
       rm linked/user-edit
       ln -sfn "$PWD/linked" "$GIT_DIR"
-      EXPECT_PROFILE=1 AUROTRONE_VERSION="$(git -C linked rev-parse HEAD)" main > profile.log || { cat profile.log; exit 1; }
+      EXPECT_PROFILE=1 MAX_VERSION="$(git -C linked rev-parse HEAD)" main > profile.log || { cat profile.log; exit 1; }
       test -s prepared
       test ! -e wrong-state
       rm prepared "$prefix/releases/.trial"
       cp service-env.json matching-profile.json
-      node -e 'const env=require("./service-env.json"); delete env.AUROTRONE_PROFILE; require("fs").writeFileSync("service-env.json",JSON.stringify(env))'
+      node -e 'const env=require("./service-env.json"); delete env.MAX_PROFILE; require("fs").writeFileSync("service-env.json",JSON.stringify(env))'
       node -e 'const s=require("./status.json");s.service.runtime.status="unknown";s.service.layout={entrypoint:s.service.command.programArguments[1]};require("fs").writeFileSync("unknown.json",JSON.stringify(s))'
       mv status.json stopped.json
       node -e 'const s=require("./unknown.json");delete s.service.layout;require("fs").writeFileSync("absent.json",JSON.stringify(s))'
@@ -3741,11 +3741,11 @@ CLI
       ${stoppedGitSetup}
       ${legacyGitCheckout}
       ${savedGitProfile}
-      (cd "$project"; AUROTRONE_STATE_DIR="$HOME/service state" node --import tsx/esm --input-type=module -e '
+      (cd "$project"; MAX_STATE_DIR="$HOME/service state" node --import tsx/esm --input-type=module -e '
         import { execFileSync } from "node:child_process";
         import { statSync } from "node:fs";
         import { importConfigMachineState } from "./src/state/config-machine-state-write.ts";
-        import { closeAurotroneStateDatabase } from "./src/state/aurotrone-state-db.ts";
+        import { closeMaxStateDatabase } from "./src/state/max-state-db.ts";
         const checkout = process.argv[1];
         const gitDir = execFileSync("git", ["-C", checkout, "rev-parse", "--absolute-git-dir"], {encoding:"utf8"}).trimEnd();
         const id = statSync(gitDir, {bigint:true});
@@ -3753,7 +3753,7 @@ CLI
         try {
           if (!importConfigMachineState([[key, {checkout, inode:String(id.ino), created:String(id.birthtimeNs)}]]).imported.includes(key)) process.exitCode = 1;
         } finally {
-          closeAurotroneStateDatabase();
+          closeMaxStateDatabase();
         }
       ' "$HOME/linked") || exit 1
       rm "$release/src/update/git-reinstall.ts"
@@ -3761,7 +3761,7 @@ CLI
       touch "$release/dist/index.js"
       cp linked/dist/entry.js "$release/dist/entry.js"
       printf '{"commit":"%s"}' "$(git -C "$release" rev-parse HEAD)" > "$release/dist/build-info.json"
-      EXPECT_PROFILE=1 AUROTRONE_VERSION="$(git -C linked rev-parse HEAD)" main > fallback.log || { cat fallback.log; exit 1; }
+      EXPECT_PROFILE=1 MAX_VERSION="$(git -C linked rev-parse HEAD)" main > fallback.log || { cat fallback.log; exit 1; }
       grep -Fxq "$release/dist/entry.js update" runtime-calls || { cat fallback.log; exit 1; }
       test "$(cat prepared)" = "$(git -C linked rev-parse HEAD)"
       grep -Fq "Skipping gateway health check" fallback.log
@@ -3776,10 +3776,10 @@ CLI
       rm "$release/src/update/git-reinstall.ts"
       mkdir -p "$release/dist"
       touch "$release/dist/index.js"
-      ln -s "$release" "$prefix/aurotrone"
-      cp resident.mjs "$prefix/aurotrone-launcher.mjs"
-      echo "$prefix/aurotrone-launcher.mjs" > linked/.aurotrone-launcher
-      printf '{"commit":"%s","buildId":"requested-build"}' "$AUROTRONE_VERSION" > "$prefix/releases/prepared/aurotrone/dist/build-info.json"
+      ln -s "$release" "$prefix/max"
+      cp resident.mjs "$prefix/max-launcher.mjs"
+      echo "$prefix/max-launcher.mjs" > linked/.max-launcher
+      printf '{"commit":"%s","buildId":"requested-build"}' "$MAX_VERSION" > "$prefix/releases/prepared/max/dist/build-info.json"
       printf '{"commit":"%s","buildId":"selected-build"}' "$(git -C linked rev-parse HEAD)" > "$release/dist/build-info.json"
       cat > "$release/dist/entry.js" <<'CLI'
 import fs from "node:fs";
@@ -3788,56 +3788,56 @@ const sha = process.argv[4];
 console.log(JSON.stringify({status:"skipped",reason:"already-current",before:{sha},target:{sha}}));
 CLI
       gateway_status_before="$PWD/status.json" git_gateway_release_seen=true
-      echo '{"phase":"pending","target":"releases/other/aurotrone","buildId":"other"}' > "$prefix/releases/.trial"
+      echo '{"phase":"pending","target":"releases/other/max","buildId":"other"}' > "$prefix/releases/.trial"
       if prepare_stopped_git_gateway node "$PWD/linked"; then exit 1; fi
       mkdir -p other/dist
       cp "$release/dist/build-info.json" other/dist/
       ln -s "$PWD/other" "$prefix/releases/elsewhere"
       echo '{"v":2,"phase":"pending","target":"releases/elsewhere","buildId":"selected-build"}' > "$prefix/releases/.trial"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted foreign release"; exit 1; fi
-      echo '{"v":2,"phase":"pending","target":"releases/prepared/aurotrone","buildId":"requested-build"}' > "$prefix/releases/.trial"
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      echo '{"v":2,"phase":"pending","target":"releases/prepared/max","buildId":"requested-build"}' > "$prefix/releases/.trial"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted incompatible launcher"; exit 1; fi
-      cp resident.mjs "$prefix/aurotrone-launcher.mjs"
+      cp resident.mjs "$prefix/max-launcher.mjs"
       prepare_stopped_git_gateway node "$PWD/linked"
-      ln -sfn "$prefix/releases/prepared/aurotrone" "$prefix/aurotrone"
+      ln -sfn "$prefix/releases/prepared/max" "$prefix/max"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted stale slot"; fi
-      ln -sfn "$release" "$prefix/aurotrone"
+      ln -sfn "$release" "$prefix/max"
       mv "$release/src/update/launcher.ts" saved-launcher.ts
       echo 'export const isManagedReleaseLauncher = () => false;' > "$release/src/update/launcher.ts"
       prepare_stopped_git_gateway node "$PWD/linked" || echo "refused checkout writer"
       ln -s "$project/src/update/launcher.ts" "$release/launcher-writer.ts"
       cp linked/src/update/launcher.ts "$release/src/update/launcher.ts"
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted format header alone"; exit 1; fi
-      cp resident.mjs "$prefix/aurotrone-launcher.mjs"
+      cp resident.mjs "$prefix/max-launcher.mjs"
       prepare_stopped_git_gateway node "$PWD/linked"
-      cp git-launcher.mjs "$prefix/aurotrone-launcher.mjs"
+      cp git-launcher.mjs "$prefix/max-launcher.mjs"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted incompatible pending trial"; fi
       mv saved-launcher.ts "$release/src/update/launcher.ts"
       rm "$release/launcher-writer.ts"
-      cp resident.mjs "$prefix/aurotrone-launcher.mjs"
+      cp resident.mjs "$prefix/max-launcher.mjs"
       echo '{"phase":"committed"}' > "$prefix/releases/.trial"
       mv saved/node saved/away
-      node -e 'const env=require("./service-env.json"); delete env.AUROTRONE_PROFILE; env.EXTRA_SETTING="private-value"; require("fs").writeFileSync("service-env.json",JSON.stringify(env))'
+      node -e 'const env=require("./service-env.json"); delete env.MAX_PROFILE; env.EXTRA_SETTING="private-value"; require("fs").writeFileSync("service-env.json",JSON.stringify(env))'
       rm -f "$wrapper"
       if prepare_stopped_git_gateway node "$PWD/linked" > no-runtime.log 2>&1; then echo "accepted missing runtime"; exit 1; fi
       diagnostic="$(sed -n 's/^Run: //p' no-runtime.log)"
       [[ "$diagnostic" == *" update status"* && "$diagnostic" != *private-value* ]] || exit 1
-      AUROTRONE_PROFILE=other AUROTRONE_STATE_DIR="$HOME/.aurotrone" bash -c "$diagnostic" > recovered
+      MAX_PROFILE=other MAX_STATE_DIR="$HOME/.max" bash -c "$diagnostic" > recovered
       grep -Fxq committed recovered
       mv saved/away saved/node
-      cp legacy.mjs "$prefix/aurotrone-launcher.mjs"
+      cp legacy.mjs "$prefix/max-launcher.mjs"
       if prepare_stopped_git_gateway node "$PWD/linked"; then echo "accepted broken selected launcher"; fi
-      cp resident.mjs "$prefix/aurotrone-launcher.mjs"
+      cp resident.mjs "$prefix/max-launcher.mjs"
       prepare_stopped_git_gateway node "$PWD/linked"
       printf '{"pending":false,"attempts":1,"previous":"%s","target":"%s","buildId":"selected-build"}' "$HOME/former-package" "$release" > "$prefix/releases/.trial"
       cp "$prefix/releases/.trial" saved-trial
       for mode in legacy modern; do
         if [[ "$mode" == modern ]]; then cp "$project/src/update/git-reinstall.ts" "$release/src/update/"; fi
-        rm "$prefix/aurotrone"
+        rm "$prefix/max"
         if prepare_stopped_git_gateway node "$PWD/linked"; then echo "$mode accepted nested-only release"; fi
-        ln -s "$release" "$prefix/aurotrone"
+        ln -s "$release" "$prefix/max"
         mv "$release/dist/index.js" gateway-entry
         if prepare_stopped_git_gateway node "$PWD/linked"; then echo "$mode accepted missing entry"; fi
         mv gateway-entry "$release/dist/index.js"
@@ -3850,39 +3850,39 @@ CLI
       cmp saved-trial "$prefix/releases/.trial"
       sed 's/selected-build/stale-build/' saved-trial > "$prefix/releases/.trial"
       if prepare_stopped_git_gateway node "$PWD/linked"; then exit 1; fi
-      rm "$prefix/aurotrone" "$prefix/releases/.trial"
+      rm "$prefix/max" "$prefix/releases/.trial"
       mv "$release/src/infra" current-infra
       mkdir "$release/src/infra"
-      echo 'export const gitReleaseSlot = prefix => prefix + "/lib/node_modules/aurotrone";' > "$release/src/infra/git-release-paths.ts"
+      echo 'export const gitReleaseSlot = prefix => prefix + "/lib/node_modules/max";' > "$release/src/infra/git-release-paths.ts"
       cat > "$release/src/infra/git-release-launcher.ts" <<'WRITER'
 import fs from "node:fs";
 export function writeGitReleaseLauncher(prefix) {
-  const file = prefix + "/aurotrone-launcher.mjs";
-  fs.writeFileSync(file, 'import "./lib/node_modules/aurotrone/dist/index.js";');
+  const file = prefix + "/max-launcher.mjs";
+  fs.writeFileSync(file, 'import "./lib/node_modules/max/dist/index.js";');
   return file;
 }
 WRITER
       (cd "$project"; node --import tsx/esm --input-type=module -e 'import(process.argv[1]).then(m => m.writeGitReleaseLauncher(process.argv[2]))' "$release/src/infra/git-release-launcher.ts" "$prefix")
-      mkdir "$prefix/aurotrone"
+      mkdir "$prefix/max"
       prepare_stopped_git_gateway node "$PWD/linked" || echo "refused nested selected"
-      printf '{"pending":true,"attempts":0,"previous":"%s","target":"../../releases/prepared/aurotrone","buildId":"requested-build"}' "$release" > "$prefix/releases/.trial"
+      printf '{"pending":true,"attempts":0,"previous":"%s","target":"../../releases/prepared/max","buildId":"requested-build"}' "$release" > "$prefix/releases/.trial"
       printf '{"commit":"%s","buildId":"selected-build"}' "$(git -C "$release" rev-parse HEAD)" > "$release/dist/build-info.json"
       prepare_stopped_git_gateway node "$PWD/linked" || echo "refused nested pending"
-      rmdir "$prefix/aurotrone"
-      ln -s "$release" "$prefix/aurotrone"
+      rmdir "$prefix/max"
+      ln -s "$release" "$prefix/max"
       prepare_stopped_git_gateway node "$PWD/linked" || echo "misread nested target"
       rm -r "$release/src/infra"
       mv current-infra "$release/src/infra"
-      git -C source worktree move "$release" "$prefix/releases/previous/aurotrone"
-      release="$prefix/releases/previous/aurotrone"
-      slot="$prefix/aurotrone"
+      git -C source worktree move "$release" "$prefix/releases/previous/max"
+      release="$prefix/releases/previous/max"
+      slot="$prefix/max"
       ln -sfn "$release" "$slot"
-      node -e 'const s=require("./status.json");s.service.command.workingDirectory=process.argv[1];s.service.command.programArguments[1]="./aurotrone-launcher.mjs";s.service.layout={entrypoint:process.argv[1]+"/aurotrone-launcher.mjs"};require("fs").writeFileSync("status.json",JSON.stringify(s))' "$prefix"
-      printf '{"pending":true,"previous":"%s","target":"%s/releases/prepared/aurotrone","buildId":"requested-build"}' "$release" "$prefix" > "$prefix/releases/.trial"
+      node -e 'const s=require("./status.json");s.service.command.workingDirectory=process.argv[1];s.service.command.programArguments[1]="./max-launcher.mjs";s.service.layout={entrypoint:process.argv[1]+"/max-launcher.mjs"};require("fs").writeFileSync("status.json",JSON.stringify(s))' "$prefix"
+      printf '{"pending":true,"previous":"%s","target":"%s/releases/prepared/max","buildId":"requested-build"}' "$release" "$prefix" > "$prefix/releases/.trial"
       cp status.json relative-status.json
       node -e 'const s=require("./status.json");s.service.layout={packageRootReal:process.argv[1],entrypoint:process.argv[2]+"/dist/index.js"};require("fs").writeFileSync("status.json",JSON.stringify(s))' "$release" "$slot"
       cp "$prefix/releases/.trial" pending-before
-      grep -F "// Aurotrone release launcher, written by aurotrone update." git-launcher.mjs > "$prefix/aurotrone-launcher.mjs"
+      grep -F "// Max release launcher, written by max update." git-launcher.mjs > "$prefix/max-launcher.mjs"
       for mode in legacy modern; do
         if [[ "$mode" == modern ]]; then cp "$project/src/update/git-reinstall.ts" "$release/src/update/"; fi
         if prepare_stopped_git_gateway node "$PWD/linked" > incompatible.log 2>&1; then
@@ -3894,13 +3894,13 @@ WRITER
       done
       rm "$release/src/update/git-reinstall.ts"
       cp relative-status.json status.json
-      cp git-launcher.mjs "$prefix/aurotrone-launcher.mjs"
+      cp git-launcher.mjs "$prefix/max-launcher.mjs"
       prepare_stopped_git_gateway node "$PWD/linked" > queued.log 2>&1 || { cat queued.log; exit 1; }
       grep -Fq 'next time it starts' queued.log || { cat queued.log; exit 1; }
       node -e 'const fs=require("fs"), f=process.argv[1], t=JSON.parse(fs.readFileSync(f));delete t.buildId;fs.writeFileSync(f,JSON.stringify(t))' "$prefix/releases/.trial"
       prepare_stopped_git_gateway node "$PWD/linked"
       node -e 'const s=require("./status.json");s.service.layout={packageRootReal:process.argv[1],entrypoint:process.argv[1]+"/dist/entry.js"};s.service.command.programArguments=["node",s.service.layout.entrypoint,"gateway"];require("fs").writeFileSync("status.json",JSON.stringify(s))' "$release"
-      echo '{"phase":"pending","target":"releases/prepared/aurotrone","buildId":"requested-build"}' > "$prefix/releases/.trial"
+      echo '{"phase":"pending","target":"releases/prepared/max","buildId":"requested-build"}' > "$prefix/releases/.trial"
       verify_mode=""
       prepare_stopped_git_gateway node "$PWD/linked" > pinned.log 2>&1
       grep -Fq 'will keep using it' pinned.log || { cat pinned.log; exit 1; }
@@ -3909,7 +3909,7 @@ WRITER
       test ! -e maintenance
       cp relative-status.json status.json
       cp "$prefix/releases/.trial" before-removal
-      rm linked/.aurotrone-launcher
+      rm linked/.max-launcher
       mv linked/dist source/dist
       git -C source worktree remove "$PWD/linked"
       rm -f prepared
@@ -3935,7 +3935,7 @@ WRITER
       echo 'if (process.argv.slice(2).join(" ") !== "gateway status --deep") process.exit(1)' > "my checkout/dist/entry.js"
       if prepare_stopped_git_gateway "$PWD/my node" "$PWD/my checkout" > failure.log 2>&1; then exit 1; fi
       command="$(sed -n 's/^Run: //p' failure.log)"
-      [[ "$command" == AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1* ]] || { cat failure.log; exit 1; }
+      [[ "$command" == MAX_RELEASE_LAUNCHER_FORWARDED=1* ]] || { cat failure.log; exit 1; }
       bash -c "$command"
     `);
   });
@@ -3951,7 +3951,7 @@ WRITER
       touch checkout/dist/index.js
       git -C checkout add dist/index.js
       git -C checkout -c user.name=test -c user.email=test@example.invalid commit -qm base
-      release="$PWD/git-install/releases/selected/aurotrone"
+      release="$PWD/git-install/releases/selected/max"
       git -C checkout worktree add -q --detach "$release"
       git init -q other
       gateway_install_root="" gateway_before_install="" git_gateway_release_seen=true
@@ -3994,23 +3994,23 @@ WRITER
       const service = {
         loaded,
         targetRole: "target",
-        command: { sourcePath: "/Library/LaunchAgents/ai.aurotrone.work.plist" },
+        command: { sourcePath: "/Library/LaunchAgents/ai.max.work.plist" },
         runtime: { status: "stopped", state: "not running" },
-        layout: { packageRootReal: root, entrypointReal: join(root, "aurotrone.mjs") },
+        layout: { packageRootReal: root, entrypointReal: join(root, "max.mjs") },
       };
       const result = runSuccessfulInstall(`
       source "${SCRIPT_PATH}"
       gateway_before_install="${before}"; gateway_install_root="$PWD"
       cat > "$HOME/launchctl" <<'SH'
 #!/bin/sh
-${policy === "unreadable" ? "exit 1" : `echo '"ai.aurotrone.work" => ${policy}'`}
+${policy === "unreadable" ? "exit 1" : `echo '"ai.max.work" => ${policy}'`}
 SH
       chmod +x "$HOME/launchctl"; export PATH="$HOME:$PATH"
       fixture() { echo '${JSON.stringify({ service, gateway: { portSource: "service args", port: 28789 } })}'; }
       mode="$(gateway_service_refresh_plan fixture)"
       echo "$mode"
       if [[ "$mode" == disabled ]]; then
-        VERIFY_INSTALL=1 AUROTRONE_BIN=fixture NPM_GATEWAY_RELEASE='{"buildId":"new"}' verify_installation true "$mode" >&2
+        VERIFY_INSTALL=1 MAX_BIN=fixture NPM_GATEWAY_RELEASE='{"buildId":"new"}' verify_installation true "$mode" >&2
       fi
     `);
       expect(result.stdout.trim()).toBe(expected);
@@ -4025,7 +4025,7 @@ SH
   ])("verifies the Gateway without activating it: %j", (service) => {
     const result = runInstallShell(`
       source "${SCRIPT_PATH}"
-      VERIFY_INSTALL=1 AUROTRONE_BIN=fixture_auro
+      VERIFY_INSTALL=1 MAX_BIN=fixture_auro
       fixture_auro() {
         case "$*" in
           'daemon status --no-probe --json') echo '${JSON.stringify({ service })}' ;;
@@ -4034,7 +4034,7 @@ SH
         esac
       }
       refresh_gateway_service_if_loaded
-      if [[ -e "$HOME/activated" ]] || [[ "$(gateway_service_refresh_plan "$AUROTRONE_BIN")" == restart ]]; then exit 2; fi
+      if [[ -e "$HOME/activated" ]] || [[ "$(gateway_service_refresh_plan "$MAX_BIN")" == restart ]]; then exit 2; fi
       verify_installation true
     `);
     expect(result.status, result.stderr || result.stdout).toBe(1);
@@ -4046,7 +4046,7 @@ SH
     (canStage) => {
       const result = runSuccessfulInstall(`
       source "${SCRIPT_PATH}"
-      AUROTRONE_BIN=fixture_auro
+      MAX_BIN=fixture_auro
       fixture_auro() {
         case "$*" in
           'daemon status --no-probe --json') echo '{"service":{"loaded":true,"runtime":{"state":"inactive"}},"gateway":{"port":28789,"portSource":"service args"}}' ;;
@@ -4065,11 +4065,11 @@ SH
   it.each(["none", "unsupported", "missing"])(
     "reports a successful runtime replacement (%s) without restarting again",
     (replaced) => {
-      const tmp = tempDirs.make("aurotrone-install-gateway-transition-");
-      const aurotroneBin = join(tmp, "aurotrone");
+      const tmp = tempDirs.make("max-install-gateway-transition-");
+      const maxBin = join(tmp, "max");
       const commandLog = join(tmp, "commands.log");
       writeFileSync(
-        aurotroneBin,
+        maxBin,
         [
           "#!/bin/sh",
           'printf "%s\\n" "$*" >> "$COMMAND_LOG"',
@@ -4081,13 +4081,13 @@ SH
           "fi",
         ].join("\n"),
       );
-      chmodSync(aurotroneBin, 0o755);
+      chmodSync(maxBin, 0o755);
 
       const result = runSuccessfulInstall(
         `
         set -euo pipefail
         source "${SCRIPT_PATH}"
-        AUROTRONE_BIN=${JSON.stringify(aurotroneBin)}
+        MAX_BIN=${JSON.stringify(maxBin)}
         run_quiet_step() {
           local title="$1"
           shift
@@ -4127,12 +4127,12 @@ SH
   ])(
     "handles a traced $error refresh in $stream",
     ({ error, stream, mode = "restart", skipped = false }) => {
-      const root = tempDirs.make("aurotrone-install-definition-");
-      const aurotrone = join(root, "aurotrone");
+      const root = tempDirs.make("max-install-definition-");
+      const max = join(root, "max");
       const secretCanary = "installer-sh-secret-canary-never-render";
       const commandLog = join(root, "commands.log");
       writeFileSync(
-        aurotrone,
+        max,
         [
           "#!/bin/bash",
           'printf "%s\\n" "$*" >> "$COMMAND_LOG"',
@@ -4143,13 +4143,13 @@ SH
           "fi",
         ].join("\n"),
       );
-      chmodSync(aurotrone, 0o755);
+      chmodSync(max, 0o755);
 
       const result = runInstallShell(
         [
           "set -euo pipefail",
           `source ${JSON.stringify(SCRIPT_PATH)}`,
-          `AUROTRONE_BIN=${JSON.stringify(aurotrone)}`,
+          `MAX_BIN=${JSON.stringify(max)}`,
           `gateway_service_refresh_plan() { echo ${mode}; }`,
           "set -x",
           "refresh_gateway_service_if_loaded",
@@ -4240,7 +4240,7 @@ SH
   it.each(pathWarningCases)(
     "gives a working PATH remedy after a writable npm prefix with $name",
     ({ profiles, hint, prefix }) => {
-      const tmp = tempDirs.make("aurotrone-install-path-warning-");
+      const tmp = tempDirs.make("max-install-path-warning-");
       const home = join(tmp, "home space");
       const npmPrefix = join(home, prefix ?? "npm-prefix");
       const bin = join(npmPrefix, "bin");
@@ -4249,10 +4249,10 @@ SH
       mkdirSync(bin, { recursive: true });
       mkdirSync(stubBin);
       writeFileSync(
-        join(bin, "aurotrone"),
-        '#!/bin/sh\n[ "$1" = --version ] && echo fixture-aurotrone\n',
+        join(bin, "max"),
+        '#!/bin/sh\n[ "$1" = --version ] && echo fixture-max\n',
       );
-      chmodSync(join(bin, "aurotrone"), 0o755);
+      chmodSync(join(bin, "max"), 0o755);
       writeFileSync(
         join(stubBin, "npm"),
         [
@@ -4274,7 +4274,7 @@ SH
           `source "${SCRIPT_PATH}"`,
           "OS=linux",
           "fix_npm_permissions",
-          'candidate="$(resolve_installed_aurotrone_bin)"',
+          'candidate="$(resolve_installed_max_bin)"',
           '"$candidate" --version',
           'warn_shell_path_missing_dir "$(npm_global_bin_dir)" "npm global bin dir"',
         ].join("\n"),
@@ -4287,7 +4287,7 @@ SH
           NPM_TEST_PREFIX: npmPrefix,
         },
       );
-      expect(result.stdout).toContain("fixture-aurotrone");
+      expect(result.stdout).toContain("fixture-max");
       expect(result.stdout).toContain("PATH missing npm global bin dir");
       expect(result.stdout).toContain("not on PATH when the installer started");
       expect(result.stdout).not.toContain("PATH updated in");
@@ -4308,21 +4308,21 @@ SH
       const command = result.stdout.match(/For this shell, run:\n {4}(.+)/)?.[1];
       expect(command).toBeTruthy();
       expect(command).toContain("; hash -r");
-      const direct = runInstallShell(`${command}; command -v aurotrone; aurotrone --version`, {
+      const direct = runInstallShell(`${command}; command -v max; max --version`, {
         HOME: home,
         PATH: "/usr/bin:/bin",
         SHELL: "/bin/bash",
       });
       expect(direct.status, direct.stdout + direct.stderr).toBe(0);
-      expect(direct.stdout).toBe(`${join(bin, "aurotrone")}\nfixture-aurotrone\n`);
+      expect(direct.stdout).toBe(`${join(bin, "max")}\nfixture-max\n`);
       if (prefix) {
         const interactive = spawnSync("/bin/bash", ["--noprofile", "--norc", "-i"], {
           encoding: "utf8",
-          input: `history -c\nset -H\n${command}\ncommand -v aurotrone\naurotrone --version\nexit\n`,
+          input: `history -c\nset -H\n${command}\ncommand -v max\nmax --version\nexit\n`,
           env: { HOME: home, PATH: "/usr/bin:/bin", HISTFILE: "", PS1: "", PS2: "" },
         });
         expect(interactive.status, interactive.stdout + interactive.stderr).toBe(0);
-        expect(interactive.stdout).toBe(`${join(bin, "aurotrone")}\nfixture-aurotrone\n`);
+        expect(interactive.stdout).toBe(`${join(bin, "max")}\nfixture-max\n`);
       }
       for (const [name, content] of Object.entries(profiles)) {
         expect(readFileSync(join(home, name), "utf8")).toBe(content);
@@ -4332,12 +4332,12 @@ SH
   );
 
   it.each(["zsh", "fish"])("prints a literal-safe direct PATH remedy for %s", (shell) => {
-    const tmp = tempDirs.make("aurotrone-install-shell-remedy-");
+    const tmp = tempDirs.make("max-install-shell-remedy-");
     const home = join(tmp, "home space 'quote' !event");
     const bin = join(home, ".local", "bin");
     mkdirSync(bin, { recursive: true });
-    writeFileSync(join(bin, "aurotrone"), "#!/bin/sh\necho fixture-aurotrone\n");
-    chmodSync(join(bin, "aurotrone"), 0o755);
+    writeFileSync(join(bin, "max"), "#!/bin/sh\necho fixture-max\n");
+    chmodSync(join(bin, "max"), 0o755);
     const result = runSuccessfulInstall(
       `source "${SCRIPT_PATH}"; warn_shell_path_missing_dir "$HOME/.local/bin" "user-local bin dir"`,
       { HOME: home, PATH: "/usr/bin:/bin", SHELL: `/bin/${shell}`, NVM_DIR: "" },
@@ -4354,12 +4354,12 @@ SH
         [
           shell === "fish" ? "--no-config" : "-f",
           "-c",
-          `${command}; command -v aurotrone; aurotrone`,
+          `${command}; command -v max; max`,
         ],
         { encoding: "utf8", env: { HOME: home, PATH: "/usr/bin:/bin" } },
       );
       expect(direct.status, direct.stdout + direct.stderr).toBe(0);
-      expect(direct.stdout).toBe(`${join(bin, "aurotrone")}\nfixture-aurotrone\n`);
+      expect(direct.stdout).toBe(`${join(bin, "max")}\nfixture-max\n`);
     }
   });
 
@@ -4412,9 +4412,9 @@ SH
       printf 'published=%s\\n' "$(resolve_beta_version)"
       fixture_answer="$FIXTURE_ANSWER"
       if resolve_beta_version; then exit 92; fi
-      AUROTRONE_VERSION=beta
-      printf 'ref=%s\\n' "$(resolve_git_aurotrone_ref)"
-      printf 'explicit=%s\\n' "$(resolve_package_install_spec aurotrone "$FIXTURE_ANSWER")"
+      MAX_VERSION=beta
+      printf 'ref=%s\\n' "$(resolve_git_max_ref)"
+      printf 'explicit=%s\\n' "$(resolve_package_install_spec max "$FIXTURE_ANSWER")"
     `,
       { FIXTURE_ANSWER: answer },
     );
@@ -4428,20 +4428,20 @@ SH
   it("resolves requested git install versions to checkout refs", () => {
     const result = runSuccessfulInstall(`${strictInstaller}
       npm() {
-        if [[ "$1" == "view" && "$2" == "aurotrone" && "$3" == "dist-tags.beta" ]]; then
+        if [[ "$1" == "view" && "$2" == "max" && "$3" == "dist-tags.beta" ]]; then
           printf '2026.5.12-beta.3\\n'
           return 0
         fi
         return 1
       }
-      AUROTRONE_VERSION=v2026.5.12-beta.3
-      printf 'tag=%s\\n' "$(resolve_git_aurotrone_ref)"
-      AUROTRONE_VERSION=2026.5.12-beta.3
-      printf 'semver=%s\\n' "$(resolve_git_aurotrone_ref)"
-      AUROTRONE_VERSION=beta
-      printf 'beta=%s\\n' "$(resolve_git_aurotrone_ref)"
-      AUROTRONE_VERSION=main
-      printf 'main=%s\\n' "$(resolve_git_aurotrone_ref)"
+      MAX_VERSION=v2026.5.12-beta.3
+      printf 'tag=%s\\n' "$(resolve_git_max_ref)"
+      MAX_VERSION=2026.5.12-beta.3
+      printf 'semver=%s\\n' "$(resolve_git_max_ref)"
+      MAX_VERSION=beta
+      printf 'beta=%s\\n' "$(resolve_git_max_ref)"
+      MAX_VERSION=main
+      printf 'main=%s\\n' "$(resolve_git_max_ref)"
     `);
     expect(result.stdout).toContain("tag=v2026.5.12-beta.3");
     expect(result.stdout).toContain("semver=v2026.5.12-beta.3");
@@ -4451,7 +4451,7 @@ SH
 
   it.each(["bundle", "remote"] as const)("pins a full commit from a %s", (source) => {
     const result = runSuccessfulInstall(createInstallGitCommitFixtureScript(source), {
-      AUROTRONE_INSTALLER_SCRIPT: SCRIPT_PATH,
+      MAX_INSTALLER_SCRIPT: SCRIPT_PATH,
     });
     expect(result.stdout).toContain("kind=immutable");
     expect(result.stdout).toContain("rejected=HEAD~1");
@@ -4588,7 +4588,7 @@ describe("install.sh macOS Homebrew Node behavior", () => {
   ])(
     "reruns spinner-wrapped commands after $failure on fd $fd (gum exit $gumStatus, isolate $isolate)",
     ({ failure, fd, gumStatus, isolate, childStatus }) => {
-      const dir = tempDirs.make("aurotrone-install-sh-gum-");
+      const dir = tempDirs.make("max-install-sh-gum-");
       const gumPath = join(dir, "gum");
       const commandPath = join(dir, "command");
       const markerPath = join(dir, "marker");
@@ -4630,7 +4630,7 @@ describe("install.sh macOS Homebrew Node behavior", () => {
   );
 
   it.each([false, true])("gum spin honors stdin isolation=%s", (isolate) => {
-    const dir = tempDirs.make("aurotrone-install-sh-gum-stdin-");
+    const dir = tempDirs.make("max-install-sh-gum-stdin-");
     const gumPath = join(dir, "gum");
     const commandPath = join(dir, "command");
     const stdinLog = join(dir, "stdin-source");
@@ -4677,7 +4677,7 @@ exit 0
   ])(
     "quiet steps never hand terminal stdin to the command (gum=$gum, verbose=$verbose)",
     ({ gum, verbose }) => {
-      const dir = tempDirs.make("aurotrone-install-sh-quiet-stdin-");
+      const dir = tempDirs.make("max-install-sh-quiet-stdin-");
       const gumPath = join(dir, "gum");
       const commandPath = join(dir, "command");
       const stdinLog = join(dir, "stdin-source");
@@ -4714,7 +4714,7 @@ if [[ /dev/fd/0 -ef /dev/null ]]; then echo "devnull" > "${stdinLog}"; else echo
   );
 
   it("keeps the interactive Homebrew bootstrap on the terminal", () => {
-    const dir = tempDirs.make("aurotrone-install-sh-homebrew-stdin-");
+    const dir = tempDirs.make("max-install-sh-homebrew-stdin-");
     const stdinLog = join(dir, "stdin-source");
     const stdinPath = join(dir, "stdin");
     writeFileSync(stdinPath, "terminal input\n");
@@ -4739,7 +4739,7 @@ if [[ /dev/fd/0 -ef /dev/null ]]; then echo "devnull" > "${stdinLog}"; else echo
   });
 });
 
-describe("install.sh duplicate Aurotrone install detection", () => {
+describe("install.sh duplicate Max install detection", () => {
   it.each([
     { noPrompt: 0, visible: "1", expected: "/dev/ttys003" },
     { noPrompt: 0, visible: "0", expected: "/dev/null" },
@@ -4786,7 +4786,7 @@ describe("install.sh duplicate Aurotrone install detection", () => {
   });
 
   it("run_quiet_step blocks cat from reading pipe data", () => {
-    const dir = tempDirs.make("aurotrone-stdin-cat-");
+    const dir = tempDirs.make("max-stdin-cat-");
     const marker = join(dir, "stdin-state");
     const result = spawnSync(
       "/bin/bash",
@@ -4801,7 +4801,7 @@ describe("install.sh duplicate Aurotrone install detection", () => {
           ...process.env,
           HOME: tmpdir(),
           NO_PROMPT: "1",
-          AUROTRONE_INSTALL_SH_NO_RUN: "1",
+          MAX_INSTALL_SH_NO_RUN: "1",
           BASH_ENV: "",
           ENV: "",
         },
@@ -4820,12 +4820,12 @@ describe("install.sh final Gateway readiness", () => {
     (outcome) => {
       const result = runInstallShell(`
         source "${SCRIPT_PATH}"
-        VERIFY_INSTALL=1 AUROTRONE_BIN=fixture_auro GUM=""
+        VERIFY_INSTALL=1 MAX_BIN=fixture_auro GUM=""
         fixture_auro() {
           case "$*" in
             --version) return 0 ;;
             'daemon status --no-probe --json')
-              echo '{"service":{"loaded":true,"runtime":{"state":"activating","subState":"auto-restart","systemd":{"scope":"user","unit":"aurotrone-gateway-work.service"}}},"gateway":{"port":28789}}' ;;
+              echo '{"service":{"loaded":true,"runtime":{"state":"activating","subState":"auto-restart","systemd":{"scope":"user","unit":"max-gateway-work.service"}}},"gateway":{"port":28789}}' ;;
             'gateway status --deep --require-rpc')
               echo 'RPC verification' >&2
               return ${outcome === "timeout" ? 1 : 0} ;;
@@ -4845,9 +4845,9 @@ describe("install.sh final Gateway readiness", () => {
       if (outcome === "timeout") {
         expect(result.stderr).toContain("RPC verification");
         expect(result.stderr).toContain(
-          "unit status: --user status --no-pager --lines=0 -- aurotrone-gateway-work.service",
+          "unit status: --user status --no-pager --lines=0 -- max-gateway-work.service",
         );
-        expect(result.stderr).toContain("journal tail: --user -u aurotrone-gateway-work.service");
+        expect(result.stderr).toContain("journal tail: --user -u max-gateway-work.service");
       } else {
         expect(result.stdout).toContain("Install verify complete");
         expect(result.stderr).not.toContain("journal tail");
@@ -4859,9 +4859,9 @@ describe("install.sh final Gateway readiness", () => {
     const result = runSuccessfulInstall(
       [
         "source " + JSON.stringify(SCRIPT_PATH),
-        'VERIFY_INSTALL=1; AUROTRONE_BIN=aurotrone; GUM=""',
+        'VERIFY_INSTALL=1; MAX_BIN=max; GUM=""',
         'gateway_service_refresh_plan() { printf "%s\\n" "$TEST_MODE"; }',
-        "aurotrone() {",
+        "max() {",
         '  case "$*" in',
         "    --version) return 0 ;;",
         '    "gateway start") touch "$HOME/ready" ;;',
@@ -4885,7 +4885,7 @@ describe("install.sh doctor cancellation and dashboard guard", () => {
     ["dashboard", 'run_with_safe_stdin "$auro" dashboard || true'],
     [
       "plugin update",
-      'AUROTRONE_UPDATE_IN_PROGRESS=1 run_with_safe_stdin "$auro" plugins update --all || true',
+      'MAX_UPDATE_IN_PROGRESS=1 run_with_safe_stdin "$auro" plugins update --all || true',
     ],
   ])("preserves %s stdin for direct interactive installs", (_operation, command) => {
     expect(script).toContain(command);
@@ -4894,9 +4894,9 @@ describe("install.sh doctor cancellation and dashboard guard", () => {
   it("propagates Doctor cancellation through run_quiet_step and aborts installation", () => {
     const result = runInstallShell(`
       source "${SCRIPT_PATH}"
-      AUROTRONE_BIN=aurotrone
+      MAX_BIN=max
       GUM=""
-      aurotrone() { return 130; }
+      max() { return 130; }
       run_doctor
       printf 'installer-continued\\n'
     `);

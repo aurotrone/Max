@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { openAurotroneStateDatabase as openDatabase } from "../state/aurotrone-state-db.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { openMaxStateDatabase as openDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest as closeDatabase } from "../test-utils/database-cleanup.js";
 import { loadGatewayConfigRevisionProjector as loadProjector } from "./config-revision-token.js";
 
@@ -16,7 +16,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 function stateOptions() {
-  return { path: join(tempDirs.make("aurotrone-config-revision-"), "aurotrone.sqlite") };
+  return { path: join(tempDirs.make("max-config-revision-"), "max.sqlite") };
 }
 
 it("lazily persists one opaque domain-separated key without changing schema version", async () => {

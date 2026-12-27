@@ -21,31 +21,31 @@ export function writeFeaturePluginScaffold(params: {
   const files: Record<string, string> = {
     "package.json": JSON.stringify(
       {
-        name: `aurotrone-plugin-${params.id}`,
+        name: `max-plugin-${params.id}`,
         version: "0.1.0",
         type: "module",
         private: true,
         scripts: {
-          build: "tsc -p tsconfig.json && aurotrone plugins build",
-          validate: "aurotrone plugins validate --json",
-          pack: "aurotrone plugins pack --json",
+          build: "tsc -p tsconfig.json && max plugins build",
+          validate: "max plugins validate --json",
+          pack: "max plugins pack --json",
         },
-        files: ["dist", "aurotrone.plugin.json", "README.md"],
-        peerDependencies: { aurotrone: `>=${VERSION}` },
+        files: ["dist", "max.plugin.json", "README.md"],
+        peerDependencies: { max: `>=${VERSION}` },
         dependencies: { typebox: "^1.3.17" },
-        devDependencies: { aurotrone: "latest", esbuild: "0.28.2", typescript: "7.0.2" },
-        aurotrone: {
+        devDependencies: { max: "latest", esbuild: "0.28.2", typescript: "7.0.2" },
+        max: {
           extensions: ["./dist/index.js"],
           controlUi: "./src/control-ui.ts",
           compat: { pluginApi: `>=${VERSION}` },
-          build: { aurotroneVersion: VERSION },
+          build: { maxVersion: VERSION },
         },
       },
       null,
       2,
     ),
     "src/contract.ts": `import { Type } from "typebox";
-import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
+import { defineFeatureContract } from "max/plugin-sdk/feature-contract";
 
 export const contract = defineFeatureContract({
   pluginId: ${literal(params.id)},
@@ -61,7 +61,7 @@ export const contract = defineFeatureContract({
   events: {},
 });
 `,
-    "src/index.ts": `import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
+    "src/index.ts": `import { defineFeaturePlugin } from "max/plugin-sdk/feature-plugin";
 import { contract } from "./contract.js";
 
 export default defineFeaturePlugin({
@@ -79,8 +79,8 @@ export default defineFeaturePlugin({
   },
 });
 `,
-    "src/control-ui.ts": `import { defineControlUiPlugin } from "aurotrone/plugin-sdk/control-ui";
-import { createFeatureClient } from "aurotrone/plugin-sdk/feature-contract";
+    "src/control-ui.ts": `import { defineControlUiPlugin } from "max/plugin-sdk/control-ui";
+import { createFeatureClient } from "max/plugin-sdk/feature-contract";
 import { contract } from "./contract.js";
 import "./control-ui.css";
 
@@ -164,7 +164,7 @@ export default defineControlUiPlugin({
 .feature-draft-page button, .feature-draft-composer button { justify-self: start; padding: 8px 14px; border-radius: 6px; color: var(--accent-foreground, var(--text)); background: var(--accent); border: 0; font: inherit; }
 .feature-draft-page output { white-space: pre-wrap; }
 `,
-    "aurotrone.plugin.json": JSON.stringify(
+    "max.plugin.json": JSON.stringify(
       {
         id: params.id,
         name: params.name,
@@ -180,7 +180,7 @@ export default defineControlUiPlugin({
     ),
     "README.md": `# ${params.name}
 
-This Aurotrone feature plugin includes a typed draft-analysis operation, a model tool, a native page, and a composer replacement. The browser entry owns its DOM and uses the host's standard draft and send operations.
+This Max feature plugin includes a typed draft-analysis operation, a model tool, a native page, and a composer replacement. The browser entry owns its DOM and uses the host's standard draft and send operations.
 
 ${params.reloadGuidance}
 
@@ -190,18 +190,18 @@ ${params.reloadGuidance}
 npm install
 npm run build
 npm run validate
-aurotrone plugins install .
+max plugins install .
 \`\`\`
 
 Installation applies the plugin in the running local Gateway. If the Gateway is stopped, start it to load the saved installation.
 
-Native UI is available by default once the plugin is enabled, with no Labs opt-in. An existing advanced native UI opt-out remains honored; see https://docs.aurotrone.ai/plugins/feature-plugins#enable-custom-plugin-ui.
+Native UI is available by default once the plugin is enabled, with no Labs opt-in. An existing advanced native UI opt-out remains honored; see https://docs.max.ai/plugins/feature-plugins#enable-custom-plugin-ui.
 
 Select ${params.name} in the Control UI sidebar. Open **Plugins > Customize UI** and choose Draft composer to try the replacement; choose Built-in to restore it.
 
 For agent-requested activation, run \`npm run pack\`. The receipt contains the exact archive path and SHA-256 digest for \`plugin_activate_artifact\`. Approval applies to those bundled bytes, including their native UI; existing advanced native UI opt-outs remain honored. The archive has no install scripts or package dependencies; backend activation applies through the running Gateway.
 
-After browser-only changes, run the build again and use **Plugins > Customize UI > Reload plugin UI** as an administrator. After editing installed backend source, run \`aurotrone plugins reload ${params.id}\`. Rebuild compiled code before reloading; for a copied installation, reinstall the rebuilt package. Plugin install and update commands apply changes through the running Gateway. Native plugins run trusted code in the Gateway and browser; install only code you trust.
+After browser-only changes, run the build again and use **Plugins > Customize UI > Reload plugin UI** as an administrator. After editing installed backend source, run \`max plugins reload ${params.id}\`. Rebuild compiled code before reloading; for a copied installation, reinstall the rebuilt package. Plugin install and update commands apply changes through the running Gateway. Native plugins run trusted code in the Gateway and browser; install only code you trust.
 
 Keep browser imports on the browser-safe \`control-ui\` and \`feature-contract\` SDK entrypoints. Bundle framework dependencies with the plugin. Return a dispose handle for DOM, subscriptions, and other resources; check the view's abort signal after asynchronous work.
 `,

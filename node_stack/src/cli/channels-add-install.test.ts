@@ -23,8 +23,8 @@ async function expectInstallFailure(
   cause: string,
   privateText?: string,
 ) {
-  await withTempHome("aurotrone-channels-add-", async (home) => {
-    const configPath = path.join(home, "aurotrone.json");
+  await withTempHome("max-channels-add-", async (home) => {
+    const configPath = path.join(home, "max.json");
     const catalogPath = path.join(home, "catalog.json");
     const workspace = path.join(home, "workspace");
     if (install.localPath) {
@@ -37,16 +37,16 @@ async function expectInstallFailure(
     await fs.writeFile(
       catalogPath,
       JSON.stringify([
-        { aurotrone: { channel: { id: "fixture-chat", label: "Fixture Chat" }, install } },
+        { max: { channel: { id: "fixture-chat", label: "Fixture Chat" }, install } },
       ]),
     );
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-    vi.stubEnv("AUROTRONE_PLUGIN_CATALOG_PATHS", catalogPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_PLUGIN_CATALOG_PATHS", catalogPath);
     vi.stubEnv("AUROHUB_CONFIG_PATH", path.join(home, "aurohub.json"));
     const stderr = vi.spyOn(console, "error").mockImplementation(() => {});
     const argv = [
       "node",
-      "aurotrone",
+      "max",
       "channels",
       "add",
       "--channel",
@@ -54,7 +54,7 @@ async function expectInstallFailure(
       "--name",
       "Example",
     ];
-    const program = new Command().name("aurotrone").enablePositionalOptions().exitOverride();
+    const program = new Command().name("max").enablePositionalOptions().exitOverride();
     await registerChannelsCli(program, argv);
 
     const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
@@ -105,7 +105,7 @@ async function withRegistry(handler: http.RequestListener, run: () => Promise<vo
     createListener: () => http.createServer(handler),
   });
   try {
-    vi.stubEnv("AUROTRONE_AUROHUB_URL", "http://127.0.0.1:" + registry.claim.port);
+    vi.stubEnv("MAX_AUROHUB_URL", "http://127.0.0.1:" + registry.claim.port);
     await run();
   } finally {
     try {

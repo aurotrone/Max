@@ -28,9 +28,9 @@ export function registerFailureSelectorTests(deps: {
       }
       const cwd = process.cwd();
       const selectors = {
-        AUROTRONE_STATE_DIR: path.relative(cwd, deps.profileStateDir()),
-        AUROTRONE_CONFIG_PATH: path.relative(cwd, path.join(deps.profileStateDir(), "custom.json")),
-        AUROTRONE_WORKSPACE_DIR: "relative-workspace",
+        MAX_STATE_DIR: path.relative(cwd, deps.profileStateDir()),
+        MAX_CONFIG_PATH: path.relative(cwd, path.join(deps.profileStateDir(), "custom.json")),
+        MAX_WORKSPACE_DIR: "relative-workspace",
       };
       await withEnvAsync(selectors, async () => {
         const error = await run({ yes: true, json: true }).catch((caught: unknown) => caught);
@@ -62,7 +62,7 @@ export function registerFailureSelectorTests(deps: {
           expect(triageCall?.target.env[key], key).toBe(path.resolve(cwd, value));
           expect(process.env[key]).toBe(value);
         }
-        expect(process.env.AUROTRONE_UPDATE_IN_PROGRESS).toBeUndefined();
+        expect(process.env.MAX_UPDATE_IN_PROGRESS).toBeUndefined();
       });
     },
   );

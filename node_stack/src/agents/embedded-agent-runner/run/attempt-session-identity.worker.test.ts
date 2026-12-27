@@ -7,11 +7,11 @@ import {
 import { formatSqliteSessionFileMarker } from "../../../config/sessions/legacy-sqlite-marker.js";
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { openNodeSqliteDatabase } from "../../../infra/node-sqlite.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { normalizeEmbeddedRunAttempt } from "./attempt-normalization.js";
 import {
   makeAttempt,
@@ -20,9 +20,9 @@ import {
 } from "./attempt-normalization.test-support.js";
 import { loadAttemptSessionEntryAfterQuotaMaintenance } from "./attempt-transcript-helpers.js";
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 beforeAll(async () => {
-  testState = await createAurotroneTestState({ scenario: "minimal" });
+  testState = await createMaxTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await testState.cleanup();
@@ -32,7 +32,7 @@ it("loads attempt entries and adopts successors without SQLite on the calling th
   const storePath = testState.sessionsDir("main") + "/sessions.json";
   const target = { agentId: "main", storePath, sessionKey: "agent:main:identity" };
   replaceSessionEntrySync(target, { sessionId: "session-after", updatedAt: 2 });
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const observer = observeParentSqlite();
   try {
     const calibration = openNodeSqliteDatabase(":memory:");

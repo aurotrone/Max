@@ -1,6 +1,6 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
 import { isLocalProviderBaseUrl } from "../agents/model-provider-local.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
@@ -109,7 +109,7 @@ async function requestVerification(
 
 async function promptBaseUrlAndKey(params: {
   prompter: WizardPrompter;
-  config: AurotroneConfig;
+  config: MaxConfig;
   secretInputMode?: SecretInputMode;
   initialBaseUrl?: string;
 }): Promise<{ baseUrl: string; apiKey?: SecretInput; resolvedApiKey: string; noAuth: boolean }> {
@@ -164,7 +164,7 @@ async function promptBaseUrlAndKey(params: {
 export async function promptCustomApiConfig(params: {
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   target?: OnboardingAgentTarget;
   secretInputMode?: SecretInputMode;
   setAsPrimary?: boolean;

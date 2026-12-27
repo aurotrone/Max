@@ -38,7 +38,7 @@ and [Kimi K2.7 Code](https://platform.kimi.ai/docs/pricing/chat-k27-code)
 before making cost decisions.
 
 Kimi K3 always reasons and accepts `reasoning_effort` values `low`, `high`,
-and `max` (the default). On the direct Moonshot route Aurotrone exposes only
+and `max` (the default). On the direct Moonshot route Max exposes only
 `/think max` and always sends `reasoning_effort: "max"`. It omits the K2-only
 `thinking` field and removes sampling overrides (`temperature`, `top_p`, `n`, `presence_penalty`, and
 `frequency_penalty`) that K3 fixes to provider defaults. Kimi K2.7 Code also
@@ -62,7 +62,7 @@ onboarding.
     <Steps>
       <Step title="Install the plugin">
         ```bash
-        aurotrone plugins install @aurotrone/moonshot-provider
+        max plugins install @max/moonshot-provider
         ```
 
         Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -76,25 +76,25 @@ onboarding.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice moonshot-api-key
+        max onboard --auth-choice moonshot-api-key
         ```
 
         Or for the China endpoint:
 
         ```bash
-        aurotrone onboard --auth-choice moonshot-api-key-cn
+        max onboard --auth-choice moonshot-api-key-cn
         ```
       </Step>
       <Step title="Confirm the Kimi K3 default">
         Fresh onboarding selects Kimi K3. Existing installations can switch explicitly:
 
         ```bash
-        aurotrone models set moonshot/kimi-k3
+        max models set moonshot/kimi-k3
         ```
       </Step>
       <Step title="Verify models are available">
         ```bash
-        aurotrone models list --provider moonshot
+        max models list --provider moonshot
         ```
       </Step>
       <Step title="Run a live smoke test">
@@ -102,9 +102,9 @@ onboarding.
         tracking without touching your normal sessions:
 
         ```bash
-        AUROTRONE_CONFIG_PATH=/tmp/aurotrone-kimi/aurotrone.json \
-        AUROTRONE_STATE_DIR=/tmp/aurotrone-kimi \
-        aurotrone agent --local \
+        MAX_CONFIG_PATH=/tmp/max-kimi/max.json \
+        MAX_STATE_DIR=/tmp/max-kimi \
+        max agent --local \
           --session-id live-kimi-cost \
           --message 'Reply exactly: KIMI_LIVE_OK' \
           --thinking max \
@@ -218,7 +218,7 @@ onboarding.
     <Steps>
       <Step title="Install the plugin">
         ```bash
-        aurotrone plugins install @aurotrone/kimi-provider
+        max plugins install @max/kimi-provider
         ```
 
         Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -226,7 +226,7 @@ onboarding.
       </Step>
       <Step title="Run onboarding">
         ```bash
-        aurotrone onboard --auth-choice kimi-code-api-key
+        max onboard --auth-choice kimi-code-api-key
         ```
       </Step>
       <Step title="Set a default model">
@@ -242,7 +242,7 @@ onboarding.
       </Step>
       <Step title="Verify the model is available">
         ```bash
-        aurotrone models list --provider kimi
+        max models list --provider kimi
         ```
       </Step>
     </Steps>
@@ -250,7 +250,7 @@ onboarding.
     Kimi Coding's default model, `kimi/kimi-for-coding`, and its
     `kimi/kimi-for-coding-highspeed` variant expose only `/think on` (level `low`)
     and default to it. Their K2 backend can put raw reasoning into visible replies
-    when thinking is disabled. Aurotrone keeps thinking enabled with a 1024-token
+    when thinking is disabled. Max keeps thinking enabled with a 1024-token
     budget; stored `off` preferences resolve to `on` without failing the turn.
     These models do not expose K3's effort levels. Explicit model
     `params.thinking` overrides are still honored, including disabling thinking,
@@ -289,7 +289,7 @@ The Moonshot plugin also registers **Kimi** as a `web_search` provider, backed b
 <Steps>
   <Step title="Run interactive web search setup">
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
     Choose **Kimi** in the web-search section to store
@@ -337,14 +337,14 @@ Config lives under `plugins.entries.moonshot.config.webSearch`:
 ## Advanced configuration
 
 Moonshot automatically caches matching prompt prefixes. Kimi K3 uses a five-minute
-cache by default and reports cache writes separately from cache reads. Aurotrone's
+cache by default and reports cache writes separately from cache reads. Max's
 default cost estimate prices those writes at $3 per million tokens and cache reads
 at $0.30 per million tokens. See
 [Kimi context caching](https://platform.kimi.ai/docs/guide/context-caching).
 
 <AccordionGroup>
   <Accordion title="Native thinking mode">
-    Moonshot API Kimi K3, K3.1 Pro and K3.1 Pro Highspeed always reason at maximum effort. Aurotrone exposes only
+    Moonshot API Kimi K3, K3.1 Pro and K3.1 Pro Highspeed always reason at maximum effort. Max exposes only
     `/think max`, sends `reasoning_effort: "max"`, and ignores stale lower or
     `off` settings.
 
@@ -369,14 +369,14 @@ at $0.30 per million tokens. See
     not change the hosted Moonshot API's always-on policy.
 
     Moonshot API K3 supports `auto`, `none`, `required`, and pinned tool choices,
-    so Aurotrone preserves the requested `tool_choice`. For multi-turn tool use,
-    Aurotrone preserves the assistant reasoning content required by Moonshot's
+    so Max preserves the requested `tool_choice`. For multi-turn tool use,
+    Max preserves the assistant reasoning content required by Moonshot's
     replay contract.
 
     Kimi K2.7 Code always uses native thinking. Moonshot requires clients to
-    omit the `thinking` field for this model, so Aurotrone exposes only `on` and
+    omit the `thinking` field for this model, so Max exposes only `on` and
     ignores stale `off` settings. K2.7 also fixes `temperature`, `top_p`, `n`,
-    `presence_penalty`, and `frequency_penalty`; Aurotrone omits configured
+    `presence_penalty`, and `frequency_penalty`; Max omits configured
     overrides for those fields.
 
     Other Moonshot Kimi models support binary native thinking:
@@ -402,7 +402,7 @@ at $0.30 per million tokens. See
     }
     ```
 
-    Aurotrone maps runtime `/think` levels for those models:
+    Max maps runtime `/think` levels for those models:
 
     | `/think` level       | Moonshot behavior          |
     | -------------------- | -------------------------- |
@@ -416,9 +416,9 @@ at $0.30 per million tokens. See
     Kimi K2.6 also accepts an optional `thinking.keep` field that controls
     multi-turn retention of `reasoning_content`. Set it to `"all"` to keep full
     reasoning across turns; omit it (or leave it `null`) to use the server
-    default strategy. Aurotrone only forwards `thinking.keep` for
+    default strategy. Max only forwards `thinking.keep` for
     `moonshot/kimi-k2.6` and strips it from other models. Kimi K2.7 Code
-    preserves full reasoning history by default while Aurotrone omits the entire
+    preserves full reasoning history by default while Max omits the entire
     `thinking` field.
 
     ```json5
@@ -440,7 +440,7 @@ at $0.30 per million tokens. See
   </Accordion>
 
   <Accordion title="Tool schema compatibility">
-    On Moonshot-family OpenAI-compatible routes, Aurotrone adds missing `type`
+    On Moonshot-family OpenAI-compatible routes, Max adds missing `type`
     fields to `anyOf` and `oneOf` tool-schema branches when their literal values
     or constraints identify a single type. This prevents Moonshot from rejecting
     common MCP schemas with untyped branches. Explicit types and ambiguous
@@ -448,13 +448,13 @@ at $0.30 per million tokens. See
   </Accordion>
 
   <Accordion title="Tool call id sanitization">
-    Moonshot Kimi serves native tool_call ids shaped like `functions.<name>:<index>`. Aurotrone preserves the first occurrence of each native Kimi id and rewrites later duplicates to stable OpenAI-style `call_*` ids. Matching tool results are remapped with the same id so replay remains unique without stripping Kimi's first native id. This behavior is wired into the bundled Moonshot provider and is not a user-configurable setting.
+    Moonshot Kimi serves native tool_call ids shaped like `functions.<name>:<index>`. Max preserves the first occurrence of each native Kimi id and rewrites later duplicates to stable OpenAI-style `call_*` ids. Matching tool results are remapped with the same id so replay remains unique without stripping Kimi's first native id. This behavior is wired into the bundled Moonshot provider and is not a user-configurable setting.
   </Accordion>
 
   <Accordion title="Streaming usage compatibility">
     Native Moonshot endpoints (`https://api.moonshot.ai/v1` and
     `https://api.moonshot.cn/v1`) advertise streaming usage compatibility.
-    Aurotrone keys this off the endpoint host, not the provider id, so a custom
+    Max keys this off the endpoint host, not the provider id, so a custom
     provider id pointed at the same native Moonshot host inherits the same
     streaming-usage behavior.
 

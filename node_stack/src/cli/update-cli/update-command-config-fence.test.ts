@@ -22,7 +22,7 @@ import {
 } from "../../infra/deferred-plugin-migrations.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import {
   POST_CORE_UPDATE_INSTALL_RECORDS_PATH_ENV,
   POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV,
@@ -37,12 +37,12 @@ import * as pluginRegistryRefresh from "../../plugins/registry-refresh.js";
 import * as updateCohort from "../../plugins/update-cohort.js";
 import * as commandExec from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
+import type { DB as MaxStateDatabase } from "../../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
   persistRequestedUpdateChannel,
@@ -59,15 +59,15 @@ import { resumePostCoreUpdate } from "./update-command-resume.js";
 const dirs = createTempDirTracker();
 const channelDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   dirs.cleanup();
 });
 
 it("preserves deferred Canvas inputs through update preparation and a channel write", async () => {
   const home = channelDirs.make("update-deferred-canvas-config-");
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   const canvasHost = { root: "/retained/canvas-documents" };
   const authored = { gateway: { mode: "local" }, update: { channel: "stable" }, canvasHost };
   const original = JSON.stringify(authored);
@@ -76,23 +76,23 @@ it("preserves deferred Canvas inputs through update preparation and a channel wr
     {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_STATE_DIR: home,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: undefined,
+      MAX_PROFILE: undefined,
+      MAX_STATE_DIR: home,
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     async () => {
       const pending: DeferredPluginMigration = {
         pluginId: "canvas",
         reason: "Canvas document migration is unfinished.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
         requiresStateMigration: true,
         configPaths: [["canvasHost"]],
         validationExcludedPaths: [["canvasHost"]],
       };
       await recordDeferredPluginMigrations({ pending: [pending] });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
 
       const before = await readUpdateChannelConfig(false);
       expect(before.configSnapshot.valid).toBe(true);
@@ -117,18 +117,18 @@ it("preserves deferred Canvas inputs through update preparation and a channel wr
 it("retains the stored channel during tolerant invalid config reads without rewriting source", async () => {
   const channel = "beta";
   const home = channelDirs.make("update-invalid-channel-read-");
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   const original = `{\n  // Keep the authored channel while another field needs repair.\n  update: { channel: '${channel}' },\n  gateway: { port: 'invalid' },\n}\n`;
   await fs.writeFile(configPath, original);
   await withEnvAsync(
     {
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_STATE_DIR: home,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: undefined,
+      MAX_PROFILE: undefined,
+      MAX_STATE_DIR: home,
+      MAX_CONFIG_PATH: configPath,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     async () => {
       const ordinary = await readUpdateChannelConfig(false);
@@ -139,7 +139,7 @@ it("retains the stored channel during tolerant invalid config reads without rewr
       expect(tolerant.configSnapshot.valid).toBe(false);
       expect(tolerant.storedChannel).toBe(channel);
       expect(await fs.readFile(configPath, "utf8")).toBe(original);
-      expect(await fs.readdir(home)).toEqual(["aurotrone.json"]);
+      expect(await fs.readdir(home)).toEqual(["max.json"]);
     },
   );
 });
@@ -162,28 +162,28 @@ it.each([
     const freshCheckFlow = flow === "fresh-check";
     const home = await fs.realpath(dirs.make("update-config-observation-fence-"));
     const stateDir = path.join(home, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const root = path.join(home, "package");
     const control = path.join(home, "control");
     await fs.mkdir(root);
     await fs.mkdir(control);
-    await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","version":"1.0.0"}\n');
+    await fs.writeFile(path.join(root, "package.json"), '{"name":"max","version":"1.0.0"}\n');
     if (flow === "prepare") {
       await fs.writeFile(path.join(home, "handoff.json"), '{"completionOwner":"parent"}\n');
     }
-    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     await withEnvAsync(
       {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_CONFIG_READONLY: undefined,
-        AUROTRONE_NIX_MODE: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_HOME: undefined,
+        MAX_PROFILE: undefined,
+        MAX_CONFIG_READONLY: undefined,
+        MAX_NIX_MODE: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_COMPATIBILITY_HOST_VERSION: undefined,
         [POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV]: undefined,
         [POST_CORE_UPDATE_STARTED_AT_ENV]: String(Date.now()),
         [POST_CORE_UPDATE_SOURCE_CONFIG_PATH_ENV]: undefined,
@@ -217,11 +217,11 @@ it.each([
         }).readConfigFileSnapshotForWrite();
         expect(prepared.snapshot.valid).toBe(true);
         const observations = () =>
-          withExistingAurotroneStateDatabaseReadOnly(
+          withExistingMaxStateDatabaseReadOnly(
             ({ db }) => {
               const queries =
                 getNodeSqliteKysely<
-                  Pick<AurotroneStateDatabase, "config_health_entries" | "diagnostic_events">
+                  Pick<MaxStateDatabase, "config_health_entries" | "diagnostic_events">
                 >(db);
               return {
                 health: executeSqliteQuerySync(
@@ -522,19 +522,19 @@ it.each([
   async ({ revoked, included, late }) => {
     const home = await fs.realpath(dirs.make("update-config-commit-fence-"));
     const stateDir = path.join(home, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const control = path.join(home, "control");
     await fs.mkdir(control);
-    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     const env = {
       ...process.env,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_HOME: undefined,
+      MAX_PROFILE: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const options = { env };
     const run = createUpdateRun({ trigger: "cli" }, options);

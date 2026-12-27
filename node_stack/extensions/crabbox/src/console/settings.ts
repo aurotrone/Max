@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { isAbsolute, resolve } from "node:path";
-import { executableFileExistsSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { executableFileExistsSync } from "max/plugin-sdk/path-existence-runtime";
 import { resolveCrabboxBinary } from "../crabbox-binary.js";
 import { resolveManagedCrabboxBinaryPath } from "../crabbox-managed-binary.js";
 import { normalizeCoordinatorUrl, validateCoordinatorToken } from "./coordinator-auth.js";
@@ -125,7 +125,7 @@ export function consoleSettings(raw: unknown): ConsoleSettings {
       (name: unknown): name is string =>
         typeof name === "string" &&
         /^[A-Z][A-Z0-9_]{0,95}$/u.test(name) &&
-        !/^(?:AUROTRONE_|NODE_|LD_|DYLD_|BASH_ENV$|ENV$|PYTHONPATH$|SHELLOPTS$)/u.test(name),
+        !/^(?:MAX_|NODE_|LD_|DYLD_|BASH_ENV$|ENV$|PYTHONPATH$|SHELLOPTS$)/u.test(name),
     )
   ) {
     throw new Error("Use approved environment variable names, not values.");

@@ -8,16 +8,16 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { makeTempDir } from "../../test/helpers/temp-dir.js";
 import { SESSION_ARCHIVE_ZSTD_SUFFIX } from "../config/sessions/archive-compression.js";
 import { appendTranscriptMessage } from "../config/sessions/session-accessor.sqlite-transcript-write.js";
-import * as maintenanceLease from "../state/aurotrone-agent-db-maintenance-lease.js";
+import * as maintenanceLease from "../state/max-agent-db-maintenance-lease.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  listAurotroneRegisteredAgentDatabases,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesForTest,
+  listMaxRegisteredAgentDatabases,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as nodeSqlite from "./node-sqlite.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
@@ -43,7 +43,7 @@ const tempDirs: string[] = [];
 
 afterEach(() => cleanupMediaPersistenceFixtures(tempDirs));
 
-const mediaEnv = (prefix: string) => ({ AUROTRONE_STATE_DIR: makeTempDir(tempDirs, prefix) });
+const mediaEnv = (prefix: string) => ({ MAX_STATE_DIR: makeTempDir(tempDirs, prefix) });
 type EventOptions = Parameters<typeof makeEvent>[0];
 function event(message: EventOptions["message"], options: Partial<EventOptions> = {}) {
   return makeEvent({ id: "event-1", parentId: null, timestamp: 1000, message, ...options });
@@ -52,7 +52,7 @@ type Events = Parameters<typeof createLegacyDatabaseFixture>[0]["eventsBySession
 function fixture(eventsBySession: Events = {}, schemaVersion = PREVIOUS_VERSION, update = false) {
   const env = {
     ...mediaEnv("media-persistence-"),
-    ...(update ? { AUROTRONE_UPDATE_IN_PROGRESS: "1" } : {}),
+    ...(update ? { MAX_UPDATE_IN_PROGRESS: "1" } : {}),
   };
   return {
     env,
@@ -104,7 +104,7 @@ function insertTrajectory(
 }
 
 const archiveFile = (env: NodeJS.ProcessEnv, name: string) =>
-  path.join(env.AUROTRONE_STATE_DIR!, "agents", "main", "sessions", name);
+  path.join(env.MAX_STATE_DIR!, "agents", "main", "sessions", name);
 const trajectory = (messagesSnapshot: unknown[], rest = {}, type?: string) =>
   JSON.stringify({ type, data: { messagesSnapshot, ...rest } });
 const trajectoryData = (json: string) =>
@@ -113,7 +113,7 @@ const messagesIn = (snapshot: ReturnType<typeof readDatabaseSnapshot>) =>
   snapshot.rows.map((row) => (JSON.parse(row.event_json) as FixtureEvent).message);
 
 const media = (...entries: Record<string, unknown>[]) => ({
-  __aurotrone: { media: entries.map((entry) => expect.objectContaining(entry)) },
+  __max: { media: entries.map((entry) => expect.objectContaining(entry)) },
 });
 const expectNoMigration = async (env: NodeJS.ProcessEnv) =>
   expect(await migrate({ env })).toEqual({ changes: [], warnings: [] });
@@ -136,13 +136,13 @@ it.each(["quick", "full"] as const)("honors %s during pre-v17 media migration", 
     const result = await migrate({ env, integrityCheck: mode });
     expect(result.warnings).toEqual([]);
     const after = readDatabaseSnapshot(pathname);
-    expect(after.version.user_version).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+    expect(after.version.user_version).toBe(MAX_AGENT_SCHEMA_VERSION);
     expect(after.identities).toEqual(before.identities);
     expect(after.rows).toHaveLength(1);
     const migratedMessage = JSON.parse(after.rows[0]!.event_json).message;
     expect(migratedMessage).toMatchObject({
       content: message.content,
-      __aurotrone: { media: [{ path: message.MediaPath }] },
+      __max: { media: [{ path: message.MediaPath }] },
     });
     const requests = checks.mock.calls.filter(([file]) => file === pathname).map((call) => call[5]);
     expect([...new Set(requests.map((check) => check?.check))]).toEqual([mode]);
@@ -167,7 +167,7 @@ it("renews maintenance while a synchronous transcript scan outlasts its lease", 
         event({ role: "user" }, { id: `event-${index}`, timestamp: index + 1 }),
       ),
     },
-    AUROTRONE_AGENT_SCHEMA_VERSION,
+    MAX_AGENT_SCHEMA_VERSION,
   );
   const originalLease = maintenanceLease.withAgentDatabaseMaintenanceLease;
   using _ = vi
@@ -206,7 +206,7 @@ it("repairs the next agent after another agent loses maintenance ownership", asy
       env,
       agentId,
       eventsBySession,
-      schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+      schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     });
   const first = makeAgent("main");
   const second = makeAgent("small");
@@ -217,7 +217,7 @@ it("repairs the next agent after another agent loses maintenance ownership", asy
     const connection = originalOpen(...args);
     if (connection.location() === first && !args[1]?.readOnly) {
       connection.function("revoke_media_repair_lease", () => {
-        using database = openDatabase(resolveAurotroneStateSqlitePath(env));
+        using database = openDatabase(resolveMaxStateSqlitePath(env));
         database.exec(
           "DELETE FROM state_leases WHERE scope = 'core:agent-database-maintenance' AND lease_key = 'global'",
         );
@@ -264,7 +264,7 @@ it("repairs the next agent after another agent loses maintenance ownership", asy
 });
 
 it("converges pending same-version agent schema during an update", async () => {
-  const { env, databasePath: pathname } = fixture({}, AUROTRONE_AGENT_SCHEMA_VERSION, true);
+  const { env, databasePath: pathname } = fixture({}, MAX_AGENT_SCHEMA_VERSION, true);
   {
     using database = openDatabase(pathname);
     database.exec("DROP TABLE session_reactions;");
@@ -292,7 +292,7 @@ it("reports skipped embedding cache rows as recoverable Doctor warnings after a 
   });
   expect(result.warnings[0]).toContain("7, 8");
   expect(readRows(pathname, "PRAGMA user_version")).toEqual([
-    { user_version: AUROTRONE_AGENT_SCHEMA_VERSION },
+    { user_version: MAX_AGENT_SCHEMA_VERSION },
   ]);
   expect(
     readRows(pathname, "SELECT rowid, typeof(embedding) AS storage FROM memory_embedding_cache"),
@@ -307,9 +307,9 @@ it("retains a completed FULL schema crossing's integrity proof on reopen", async
   expect(result.warnings).toEqual([]);
   expect(checks.mock.calls.filter(([file]) => file === pathname)).toHaveLength(1);
   using sql = vi.spyOn(requireNodeSqlite().DatabaseSync.prototype, "prepare");
-  const reopened = openAurotroneAgentDatabase({ agentId: "main", env });
+  const reopened = openMaxAgentDatabase({ agentId: "main", env });
   expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
-    AUROTRONE_AGENT_SCHEMA_VERSION,
+    MAX_AGENT_SCHEMA_VERSION,
   );
   expect(
     sql.mock.calls.filter(
@@ -352,8 +352,8 @@ it("cancels pending integrity before migrating the agent schema", async () => {
 
 it("preserves the typed maintenance cause when lease acquisition fails", async () => {
   const { env } = fixture();
-  closeAurotroneStateDatabaseForTest();
-  const location = nodeSqlite.resolveExistingSqliteFileUri(resolveAurotroneStateSqlitePath(env));
+  closeMaxStateDatabaseForTest();
+  const location = nodeSqlite.resolveExistingSqliteFileUri(resolveMaxStateSqlitePath(env));
   const originalOpen = nodeSqlite.openNodeSqliteDatabase;
   using _ = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase").mockImplementation((file, options) => {
     if (file === location && !options?.readOnly) {
@@ -386,7 +386,7 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
       role: "user",
       MediaPath: "/legacy.png",
       MediaType: "image/png",
-      __aurotrone: {
+      __max: {
         traceId: "trace-1",
         media: [{ path: "/canonical.jpg", contentType: "image/jpeg" }],
       },
@@ -461,8 +461,8 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
   expect(result.changes).toHaveLength(5);
   expect(result.changes).toEqual(
     expect.arrayContaining([
-      `Upgraded agent database schema in ${databasePath}: v16 -> v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
-      `Migrated media persistence in ${databasePath}: 2 transcript session(s), 2 trajectory row(s), schema v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
+      `Upgraded agent database schema in ${databasePath}: v16 -> v${MAX_AGENT_SCHEMA_VERSION}.`,
+      `Migrated media persistence in ${databasePath}: 2 transcript session(s), 2 trajectory row(s), schema v${MAX_AGENT_SCHEMA_VERSION}.`,
       `Migrated archived transcript media in ${plainArchive}.`,
       `Migrated archived transcript media in ${compressedArchive}.`,
     ]),
@@ -471,7 +471,7 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
   const recoveryDirectories = () =>
     fs
       .readdirSync(path.dirname(databasePath))
-      .filter((name) => name.startsWith("aurotrone-media-persistence-recovery-"));
+      .filter((name) => name.startsWith("max-media-persistence-recovery-"));
   const backups = recoveryDirectories();
   expect(backups).toHaveLength(1);
   const preserved = readDatabaseSnapshot(
@@ -481,7 +481,7 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
 
   const after = readDatabaseSnapshot(databasePath);
   expect(after).toMatchObject({
-    version: { user_version: AUROTRONE_AGENT_SCHEMA_VERSION },
+    version: { user_version: MAX_AGENT_SCHEMA_VERSION },
     trajectoryCount: 4,
   });
   expect([after.identities, after.activeBranch, after.windows]).toEqual([
@@ -517,13 +517,13 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
       ...media({ kind: "audio", transcribed: true }, { contentType: "image/png" }),
     }),
     expect.objectContaining({
-      __aurotrone: {
+      __max: {
         traceId: "trace-1",
         media: [expect.objectContaining({ path: "/canonical.jpg" })],
       },
     }),
     expect.objectContaining({
-      __aurotrone: {
+      __max: {
         media: [expect.any(Object), expect.objectContaining({ path: "/media/c.pdf" })],
       },
     }),
@@ -531,8 +531,8 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
   for (const message of messages) {
     expect(JSON.stringify(message)).not.toMatch(/"Media(?:Path|Paths|Type|Types|Url|Urls)/u);
   }
-  expect(readSessionArchiveText(plainArchive)).toContain('"__aurotrone"');
-  expect(readSessionArchiveText(compressedArchive)).toContain('"__aurotrone"');
+  expect(readSessionArchiveText(plainArchive)).toContain('"__max"');
+  expect(readSessionArchiveText(compressedArchive)).toContain('"__max"');
 
   await appendTranscriptMessage(
     { agentId: "main", env, sessionId: "session-a", sessionKey: "agent:main:session-a" },
@@ -541,7 +541,7 @@ it("rewrites every active shape and trajectory snapshot, migrates mixed archives
       message: { role: "assistant", content: "after repair", MediaPath: "/media/new.png" },
     },
   );
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const { DatabaseSync } = requireNodeSqlite();
   {
     using checks = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
@@ -582,7 +582,7 @@ it("defers current-schema media maintenance during updates and repairs it in exp
         ),
       ],
     },
-    AUROTRONE_AGENT_SCHEMA_VERSION,
+    MAX_AGENT_SCHEMA_VERSION,
   );
 
   const beforeUpdate = readDatabaseSnapshot(databasePath);
@@ -590,7 +590,7 @@ it("defers current-schema media maintenance during updates and repairs it in exp
     using checks = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
     const { result, preparedPaths } = await migratePrepared({
       ...env,
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
     });
     expect(result).toEqual({ changes: [], warnings: [] });
     expect(readDatabaseSnapshot(databasePath)).toEqual(beforeUpdate);
@@ -598,7 +598,7 @@ it("defers current-schema media maintenance during updates and repairs it in exp
     expect(checks.mock.calls.filter(([pathname]) => pathname === databasePath)).toHaveLength(0);
   }
 
-  const scope = createAurotroneDatabaseMaintenanceScope();
+  const scope = createMaxDatabaseMaintenanceScope();
   scope.addAgentSchemaMigrationCheck(() => {
     throw new Error("Same-schema media cleanup must not require versioned backup coverage");
   });
@@ -611,7 +611,7 @@ it("defers current-schema media maintenance during updates and repairs it in exp
   expect(result).toEqual({
     changes: [
       expect.stringMatching(/^Saved pre-repair SQLite backup: /),
-      `Migrated media persistence in ${databasePath}: 1 transcript session(s), 0 trajectory row(s), schema v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
+      `Migrated media persistence in ${databasePath}: 1 transcript session(s), 0 trajectory row(s), schema v${MAX_AGENT_SCHEMA_VERSION}.`,
     ],
     warnings: [],
   });
@@ -628,7 +628,7 @@ it("defers current-schema media maintenance during updates and repairs it in exp
 
 it.each([
   { schemaVersion: PREVIOUS_VERSION, kind: "transcript" },
-  { schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION, kind: "trajectory" },
+  { schemaVersion: MAX_AGENT_SCHEMA_VERSION, kind: "trajectory" },
 ])(
   "rolls back late invalid $kind JSON at schema v$schemaVersion",
   async ({ schemaVersion, kind }) => {
@@ -671,17 +671,17 @@ it.each([
     }
 
     if (schemaVersion === PREVIOUS_VERSION) {
-      expect(() => openAurotroneAgentDatabase({ agentId: "main", env })).toThrow(
-        "run aurotrone doctor --fix to migrate persisted media",
+      expect(() => openMaxAgentDatabase({ agentId: "main", env })).toThrow(
+        "run max doctor --fix to migrate persisted media",
       );
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     }
     const before = readDatabaseSnapshot(databasePath);
     const result = await migrate({ env });
     expect(result.warnings).toHaveLength(1);
     expect(result.changes).toEqual([
       expect.stringContaining(
-        `Saved pre-repair SQLite backup: ${path.join(path.dirname(databasePath), "aurotrone-media-persistence-recovery-")}`,
+        `Saved pre-repair SQLite backup: ${path.join(path.dirname(databasePath), "max-media-persistence-recovery-")}`,
       ),
     ]);
     expect(result.warnings[0]).toContain("Skipped agent database migration:");
@@ -694,7 +694,7 @@ it.each([
         message: result.warnings[0],
       }).message,
     ).toContain(`invalid ${kind} JSON`);
-    expect(result.notices).toContainEqual(expect.stringContaining('rerun "aurotrone doctor --fix"'));
+    expect(result.notices).toContainEqual(expect.stringContaining('rerun "max doctor --fix"'));
     expect(readDatabaseSnapshot(databasePath)).toEqual(before);
     expect(
       readRows(
@@ -702,13 +702,13 @@ it.each([
         "SELECT 1 FROM schema_meta WHERE meta_key = 'media-persistence-rows-v1'",
       ),
     ).toEqual([]);
-    expect(listAurotroneRegisteredAgentDatabases({ env })).toEqual(
+    expect(listMaxRegisteredAgentDatabases({ env })).toEqual(
       schemaVersion === PREVIOUS_VERSION
         ? []
         : [expect.objectContaining({ path: databasePath, schemaVersion })],
     );
     expect(
-      listAurotroneRegisteredAgentDatabases({
+      listMaxRegisteredAgentDatabases({
         env,
         includeIncompatibleSchemaVersions: true,
       }),
@@ -735,9 +735,9 @@ it("preserves an archive replaced before its atomic media repair", async () => {
 });
 function createArchiveFixture(bytes: Uint8Array, compressed = false) {
   const stateDir = fs.realpathSync(makeTempDir(tempDirs, "media-persistence-archive-"));
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneAgentDatabase({ agentId: "main", env });
-  closeAurotroneAgentDatabasesForTest();
+  const env = { MAX_STATE_DIR: stateDir };
+  openMaxAgentDatabase({ agentId: "main", env });
+  closeMaxAgentDatabasesForTest();
   const archivePath =
     archiveFile(env, "fixture.jsonl.deleted.2026-07-24T01-02-03.000Z") +
     (compressed ? SESSION_ARCHIVE_ZSTD_SUFFIX : "");
@@ -823,5 +823,5 @@ it("rejects ambiguous sparse arrays and ignores stale interrupted temp files", a
   expect((await migrate({ env })).changes.join("\n")).toContain(
     "Migrated archived transcript media",
   );
-  expect(readSessionArchiveText(archivePath)).toContain('"__aurotrone"');
+  expect(readSessionArchiveText(archivePath)).toContain('"__max"');
 });

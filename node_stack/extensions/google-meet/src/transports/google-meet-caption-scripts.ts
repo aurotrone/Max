@@ -82,7 +82,7 @@ export function meetTranscriptScript(
   if (!expectedMeetingUrl || currentMeetingUrl !== expectedMeetingUrl) {
     return JSON.stringify({ urlMatched: false });
   }
-  const state = window.__aurotroneMeetCaptions;
+  const state = window.__maxMeetCaptions;
   ${CAPTION_LINE_COMMIT_SOURCE}
   if (state?.sessionId && state.sessionId !== expectedSessionId) {
     return JSON.stringify({ urlMatched: true, sessionMatched: false });

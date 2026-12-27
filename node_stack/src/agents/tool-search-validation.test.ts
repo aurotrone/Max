@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { expect, it, vi } from "vitest";
 import {
@@ -42,7 +42,7 @@ it("offers exact schema recovery when a wide input hint elides nested fields", a
       controls.find((control) => control.name === "dispatch_action"),
       "dispatch_action",
     ).execute("dispatch", { id, args });
-  const id = "aurotrone:core:wide_search";
+  const id = "max:core:wide_search";
   const runtime = new ToolSearchRuntime({ catalogRef }, resolveToolSearchConfig(config), {
     validateInput: true,
   });

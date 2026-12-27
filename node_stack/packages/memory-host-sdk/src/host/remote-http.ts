@@ -1,10 +1,10 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   fetchWithSsrFGuard,
   shouldUseEnvHttpProxyForUrl,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "./aurotrone-runtime-network.js";
-import type { SsrFPolicy } from "./aurotrone-runtime-network.js";
+} from "./max-runtime-network.js";
+import type { SsrFPolicy } from "./max-runtime-network.js";
 
 const MEMORY_REMOTE_TRUSTED_ENV_PROXY_MODE = "trusted_env_proxy";
 

@@ -24,7 +24,7 @@ beforeEach(() => vi.clearAllMocks());
 it("retains native write ownership after an await in JSON mode", async () => {
   reads.readConfigFileSnapshotForWrite.mockResolvedValue(writeSnapshot);
   const result = await withConsoleLogsRoutedToStderrForJson(
-    ["node", "aurotrone", "agents", "add", "--json"],
+    ["node", "max", "agents", "add", "--json"],
     () => requireValidConfigForWrite(runtime),
     { restoreChanges: true },
   );
@@ -43,7 +43,7 @@ it("forwards config read options", async () => {
 });
 
 it.each([
-  [true, "Fix: aurotrone doctor --fix"],
+  [true, "Fix: max doctor --fix"],
   [
     false,
     "Fix: This is a plugin packaging issue, not a local config problem.\nUpdate or reinstall the plugin after the publisher ships compiled JavaScript, or disable/uninstall the plugin until then.",

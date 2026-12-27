@@ -1,10 +1,10 @@
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { listAuditEvents, recordAuditEventInDatabase } from "./audit-event-store.js";
 import type { AuditEventInput, MessageAuditEventInput } from "./audit-event-types.js";
 
@@ -33,7 +33,7 @@ type OutboundMessageAuditTerminal = {
 }[OutboundMessageAuditTerminalInput["status"]];
 
 function createDatabaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "aurotrone-message-audit-") } };
+  return { env: { MAX_STATE_DIR: makeTempDir(tempDirs, "max-message-audit-") } };
 }
 
 type InboundMessageOverrides = Partial<
@@ -148,8 +148,8 @@ function runInput(
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 afterAll(() => {
@@ -168,7 +168,7 @@ describe("message audit persistence", () => {
         messageId: rawIdentity,
         targetId: rawIdentity,
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
 
     expect(first).toMatchObject({
@@ -194,7 +194,7 @@ describe("message audit persistence", () => {
     expect(new Set(refs).size).toBe(refs.length);
     expect(JSON.stringify(first)).not.toContain(rawIdentity);
 
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     const stored = db
       .prepare(
         `SELECT actor_id, account_ref, conversation_ref, message_ref, target_ref,
@@ -213,7 +213,7 @@ describe("message audit persistence", () => {
     expect(keyRow.key_id).toMatch(/^[a-f0-9]{32}$/u);
     expect(keyRow.key.byteLength).toBe(32);
 
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const second = recordAuditEventInDatabase(
       messageInput({
         sourceId: "message-source-2",
@@ -223,7 +223,7 @@ describe("message audit persistence", () => {
         messageId: rawIdentity,
         targetId: rawIdentity,
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     expect(second).toMatchObject({
       actorId: first?.actorId,
@@ -236,7 +236,7 @@ describe("message audit persistence", () => {
 
   it("fails closed instead of replacing corrupt identity key material", () => {
     const database = createDatabaseOptions();
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     db.prepare(
       "INSERT INTO audit_identity_keys (id, key_id, key, created_at) VALUES (?, ?, ?, ?)",
     ).run(1, "a".repeat(32), Buffer.alloc(31), Date.now());
@@ -244,7 +244,7 @@ describe("message audit persistence", () => {
     expect(() =>
       recordAuditEventInDatabase(messageInput(), {
         ...database,
-        database: openAurotroneStateDatabase(database),
+        database: openMaxStateDatabase(database),
       }),
     ).toThrow("audit identity key is corrupt");
     const count = db.prepare("SELECT COUNT(*) AS count FROM audit_events").get() as {
@@ -260,22 +260,22 @@ describe("message audit persistence", () => {
     const database = createDatabaseOptions();
     const first = recordAuditEventInDatabase(messageInput(), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
     expect(first?.messageRef).toMatch(AUDIT_REF_RE);
 
-    closeAurotroneStateDatabaseForTest();
-    const { db } = openAurotroneStateDatabase(database);
+    closeMaxStateDatabaseForTest();
+    const { db } = openMaxStateDatabase(database);
     db.prepare("DELETE FROM audit_identity_keys WHERE id = 1").run();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
 
     expect(() =>
       recordAuditEventInDatabase(messageInput({ sourceId: "message-after-key-loss" }), {
         ...database,
-        database: openAurotroneStateDatabase(database),
+        database: openMaxStateDatabase(database),
       }),
     ).toThrow("audit identity key is missing");
-    const reopened = openAurotroneStateDatabase(database).db;
+    const reopened = openMaxStateDatabase(database).db;
     expect(reopened.prepare("SELECT COUNT(*) AS count FROM audit_identity_keys").get()).toEqual({
       count: 0,
     });
@@ -283,7 +283,7 @@ describe("message audit persistence", () => {
 
   it("forgets a transaction-local identity key after a rolled-back event insert", () => {
     const database = createDatabaseOptions();
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     db.exec(`
       CREATE TABLE audit_rollback_parent (id INTEGER PRIMARY KEY);
       CREATE TABLE audit_rollback_child (
@@ -301,7 +301,7 @@ describe("message audit persistence", () => {
     expect(() =>
       recordAuditEventInDatabase(messageInput(), {
         ...database,
-        database: openAurotroneStateDatabase(database),
+        database: openMaxStateDatabase(database),
       }),
     ).toThrow(/FOREIGN KEY/u);
     expect(
@@ -316,17 +316,17 @@ describe("message audit persistence", () => {
 
     const committed = recordAuditEventInDatabase(
       messageInput({ sourceId: "message-after-rollback", messageId: "stable-message" }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     expect(committed?.messageRef).toMatch(AUDIT_REF_RE);
     expect(db.prepare("SELECT COUNT(*) AS count FROM audit_identity_keys").get()).toEqual({
       count: 1,
     });
 
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const reopened = recordAuditEventInDatabase(
       messageInput({ sourceId: "message-after-reopen", messageId: "stable-message" }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     expect(reopened?.messageRef).toBe(committed?.messageRef);
   });
@@ -339,7 +339,7 @@ describe("message audit persistence", () => {
         conversationId: "conversation-a",
         messageId: "42",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     const otherConversation = recordAuditEventInDatabase(
       messageInput({
@@ -347,7 +347,7 @@ describe("message audit persistence", () => {
         conversationId: "conversation-b",
         messageId: "42",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
     const sameConversation = recordAuditEventInDatabase(
       messageInput({
@@ -355,7 +355,7 @@ describe("message audit persistence", () => {
         conversationId: "conversation-a",
         messageId: "42",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
 
     expect(first?.messageRef).toMatch(AUDIT_REF_RE);
@@ -380,7 +380,7 @@ describe("message audit persistence", () => {
           targetId: "target-conversation",
         },
       ),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
 
     expect(event?.conversationRef).toMatch(AUDIT_REF_RE);
@@ -396,9 +396,9 @@ describe("message audit persistence", () => {
         outcome: "suppressed",
         reasonCode: "no_visible_payload",
       }),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     db.prepare("UPDATE audit_events SET delivery_kind = 'text' WHERE kind = 'message'").run();
 
     await expect(
@@ -410,9 +410,9 @@ describe("message audit persistence", () => {
     const database = createDatabaseOptions();
     recordAuditEventInDatabase(messageInput(), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
-    const { db } = openAurotroneStateDatabase(database);
+    const { db } = openMaxStateDatabase(database);
     db.prepare("UPDATE audit_events SET actor_id = ? WHERE kind = 'message'").run("raw-sender");
 
     await expect(
@@ -425,11 +425,11 @@ describe("message audit persistence", () => {
     const now = Date.now();
     recordAuditEventInDatabase(runInput({ occurredAt: now }), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
     recordAuditEventInDatabase(messageInput({ occurredAt: now + 1 }), {
       ...database,
-      database: openAurotroneStateDatabase(database),
+      database: openMaxStateDatabase(database),
     });
     recordAuditEventInDatabase(
       outboundMessageInput(
@@ -441,7 +441,7 @@ describe("message audit persistence", () => {
           conversationKind: "channel",
         },
       ),
-      { ...database, database: openAurotroneStateDatabase(database) },
+      { ...database, database: openMaxStateDatabase(database) },
     );
 
     expect(

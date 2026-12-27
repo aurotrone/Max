@@ -25,8 +25,8 @@ const SOURCE_PATH = "test/e2e/qa-lab/runtime/gateway-ssh-tunnels.ts";
 const STATUS_TIMEOUT_MS = 8_000;
 const PROCESS_TIMEOUT_MS = 10_000;
 const TEST_TOKEN = "qa-gateway-ssh-token";
-const SSH_NAMESPACE_MARKER = "AUROTRONE_QA_SSH_NAMESPACE";
-export const sshTrustPreparedMarker = "AUROTRONE_QA_SSH_TRUST_PREPARED";
+const SSH_NAMESPACE_MARKER = "MAX_QA_SSH_NAMESPACE";
+export const sshTrustPreparedMarker = "MAX_QA_SSH_TRUST_PREPARED";
 
 type ProducerOptions = {
   artifactBase: string;
@@ -352,9 +352,9 @@ async function runInSshNamespace(options: ProducerOptions): Promise<QaEvidenceSu
     wrapperPath,
     [
       "#!/bin/sh",
-      ': "${AUROTRONE_QA_REAL_SSH:?missing system SSH path}"',
-      ': "${AUROTRONE_QA_SSH_KNOWN_HOSTS:?missing isolated known-hosts path}"',
-      'exec "$AUROTRONE_QA_REAL_SSH" -F /dev/null -o "UserKnownHostsFile=$AUROTRONE_QA_SSH_KNOWN_HOSTS" -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no "$@"',
+      ': "${MAX_QA_REAL_SSH:?missing system SSH path}"',
+      ': "${MAX_QA_SSH_KNOWN_HOSTS:?missing isolated known-hosts path}"',
+      'exec "$MAX_QA_REAL_SSH" -F /dev/null -o "UserKnownHostsFile=$MAX_QA_SSH_KNOWN_HOSTS" -o GlobalKnownHostsFile=/dev/null -o UpdateHostKeys=no "$@"',
       "",
     ].join("\n"),
     { mode: 0o700 },
@@ -362,8 +362,8 @@ async function runInSshNamespace(options: ProducerOptions): Promise<QaEvidenceSu
 
   const childSource = `
 import { pathToFileURL } from "node:url";
-const modulePath = process.env.AUROTRONE_QA_PRODUCER_PATH;
-const rawOptions = process.env.AUROTRONE_QA_PRODUCER_OPTIONS;
+const modulePath = process.env.MAX_QA_PRODUCER_PATH;
+const rawOptions = process.env.MAX_QA_PRODUCER_OPTIONS;
 if (!modulePath || !rawOptions) {
   throw new Error("missing namespaced producer configuration");
 }
@@ -376,10 +376,10 @@ set -eu
 ${mount} --bind "$1" "$2"
 ${mount} --bind "$3" "$1"
 export ${SSH_NAMESPACE_MARKER}=1
-export AUROTRONE_TESTBOX=1
-export AUROTRONE_QA_REAL_SSH="$2"
-export AUROTRONE_QA_PRODUCER_PATH="$4"
-export AUROTRONE_QA_PRODUCER_OPTIONS="$5"
+export MAX_TESTBOX=1
+export MAX_QA_REAL_SSH="$2"
+export MAX_QA_PRODUCER_PATH="$4"
+export MAX_QA_PRODUCER_OPTIONS="$5"
 shift 5
 exec "$@"
 `;
@@ -390,7 +390,7 @@ exec "$@"
     "/bin/sh",
     "-c",
     shellScript,
-    "aurotrone-qa-ssh-namespace",
+    "max-qa-ssh-namespace",
     ssh,
     realSshPath,
     wrapperPath,
@@ -527,9 +527,9 @@ export async function runGatewaySshTunnels(
       codeRefs: [SOURCE_PATH, "src/infra/ssh-tunnel.ts", "src/commands/gateway-status.ts"],
     },
   });
-  if (process.env.AUROTRONE_TESTBOX !== "1") {
+  if (process.env.MAX_TESTBOX !== "1") {
     return await writer.write({
-      details: "Gateway SSH tunnel QA requires AUROTRONE_TESTBOX=1 before privileged setup",
+      details: "Gateway SSH tunnel QA requires MAX_TESTBOX=1 before privileged setup",
       durationMs: 1,
       status: "blocked",
     });
@@ -538,12 +538,12 @@ export async function runGatewaySshTunnels(
     return await runInSshNamespace(options);
   }
   const startedAt = Date.now();
-  // aurotrone-temp-dir: normal runs remove the fixture root; the SIGKILL test tracks its injected root
+  // max-temp-dir: normal runs remove the fixture root; the SIGKILL test tracks its injected root
   const root =
-    options.fixtureRoot ?? (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-ssh-")));
+    options.fixtureRoot ?? (await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-ssh-")));
   const homeDir = path.join(root, "home");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const summaryPath = path.join(options.artifactBase, "gateway-ssh-tunnels-summary.json");
   let sshd: IsolatedSshd | undefined;
   let gateway: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
@@ -587,18 +587,18 @@ export async function runGatewaySshTunnels(
       {
         ...snapshotGatewayStartupEnv(),
         HOME: homeDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_HOME: homeDir,
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_QA_SSH_KNOWN_HOSTS: isolatedSshd.knownHostsPath,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+        MAX_CONFIG_PATH: configPath,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_HOME: homeDir,
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_QA_SSH_KNOWN_HOSTS: isolatedSshd.knownHostsPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_TEST_MINIMAL_GATEWAY: "1",
       },
       async () => {
         clearRuntimeConfigSnapshot();

@@ -13,7 +13,7 @@ import {
 } from "../../../../src/config/runtime-snapshot.js";
 import { GatewayClient } from "../../../../src/gateway/client.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
-import { closeAurotroneStateDatabaseForTest } from "../../../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../../../src/state/max-state-db.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { writeJsonFile } from "../../../helpers/temp-repo.js";
@@ -41,7 +41,7 @@ it(
   { timeout: TEST_TIMEOUT_MS },
   async ({ signal }) => {
     const repoRoot = process.cwd();
-    const root = tempDirs.make("aurotrone-node-exec-routing-");
+    const root = tempDirs.make("max-node-exec-routing-");
     const owner = createQaGatewayChild();
     const children: CapturedChild[] = [];
     const canvasClients: GatewayClient[] = [];
@@ -51,8 +51,8 @@ it(
       [
         'import fs from "node:fs";',
         'import path from "node:path";',
-        "const home = process.env.AUROTRONE_HOME;",
-        'if (!home) throw new Error("Node fixture omitted AUROTRONE_HOME");',
+        "const home = process.env.MAX_HOME;",
+        'if (!home) throw new Error("Node fixture omitted MAX_HOME");',
         "const marker = process.argv[2];",
         'fs.appendFileSync(path.join(home, "exec-proof.txt"), `${marker}\\n`);',
         "console.log(JSON.stringify({ home, marker }));",
@@ -69,7 +69,7 @@ it(
       const home = path.join(nodeRoot, "home");
       const state = path.join(nodeRoot, "state");
       const tmp = path.join(nodeRoot, "tmp");
-      const config = path.join(nodeRoot, "aurotrone.json");
+      const config = path.join(nodeRoot, "max.json");
       await Promise.all([home, state, tmp].map((dir) => fs.mkdir(dir, { recursive: true })));
       writeJsonFile(config, {
         gateway: { mode: "local" },
@@ -80,12 +80,12 @@ it(
         home,
         tempDir: tmp,
         extra: {
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_CONFIG_PATH: config,
-          AUROTRONE_GATEWAY_TOKEN: gateway.token,
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_PROVIDERS: "1",
+          MAX_HOME: home,
+          MAX_STATE_DIR: state,
+          MAX_CONFIG_PATH: config,
+          MAX_GATEWAY_TOKEN: gateway.token,
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_PROVIDERS: "1",
         },
       });
       const port = Number(new URL(gateway.baseUrl).port);
@@ -116,9 +116,9 @@ it(
           transportBaseUrl: "http://127.0.0.1",
           controlUiEnabled: false,
           runtimeEnvPatch: {
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
-            AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_PROVIDERS: "1",
+            MAX_TEST_MINIMAL_GATEWAY: "1",
           },
           mutateConfig: (cfg) => ({
             ...cfg,
@@ -135,16 +135,16 @@ it(
         });
         const callerHome = path.join(root, "caller");
         const callerState = path.join(callerHome, "state");
-        const callerConfig = path.join(callerHome, "aurotrone.json");
+        const callerConfig = path.join(callerHome, "max.json");
         await fs.mkdir(callerState, { recursive: true });
         writeJsonFile(callerConfig, gateway.cfg);
         vi.stubEnv("HOME", callerHome);
-        vi.stubEnv("AUROTRONE_HOME", callerHome);
-        vi.stubEnv("AUROTRONE_STATE_DIR", callerState);
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", callerConfig);
-        vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-        vi.stubEnv("AUROTRONE_GATEWAY_PORT", new URL(gateway.baseUrl).port);
-        vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", gateway.token);
+        vi.stubEnv("MAX_HOME", callerHome);
+        vi.stubEnv("MAX_STATE_DIR", callerState);
+        vi.stubEnv("MAX_CONFIG_PATH", callerConfig);
+        vi.stubEnv("MAX_GATEWAY_URL", undefined);
+        vi.stubEnv("MAX_GATEWAY_PORT", new URL(gateway.baseUrl).port);
+        vi.stubEnv("MAX_GATEWAY_TOKEN", gateway.token);
         setRuntimeConfigSnapshot(gateway.cfg);
         const makeExec = (node?: string) =>
           createExecTool({
@@ -283,7 +283,7 @@ it(
       },
       () => stopQaGatewayFixture(owner),
       () => requests.mockRestore(),
-      () => closeAurotroneStateDatabaseForTest(),
+      () => closeMaxStateDatabaseForTest(),
       () => clearRuntimeConfigSnapshot(),
       () => vi.unstubAllEnvs(),
     );

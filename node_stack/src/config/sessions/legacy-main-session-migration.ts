@@ -1,20 +1,20 @@
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { listAgentIds, tryResolveSoleAgentId } from "../../agents/agent-scope-config.js";
 import { withEngineStoreAdmission } from "../../infra/database-engine/admission-scope.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { groupPluginRecords as groupRecords } from "../../plugins/record-groups.js";
 import { normalizeAgentId, normalizeMainKey } from "../../routing/session-key.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isSameAurotroneAgentDatabasePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+  createMaxAgentDatabasePathMatcher,
+  isSameMaxAgentDatabasePath,
+} from "../../state/max-agent-db.paths.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { resolveStateDir } from "../paths.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import {
   inspectSessionStorePath,
   resolveMissingPhysicalPath,
@@ -54,7 +54,7 @@ const SOURCE_KEY = "legacy-main-session-keys";
 const MIGRATION_KIND = "legacy-main-session-keys-v1";
 const REPORT_VERSION = 1;
 
-type LedgerDatabase = Pick<AurotroneStateKyselyDatabase, "migration_runs" | "migration_sources">;
+type LedgerDatabase = Pick<MaxStateKyselyDatabase, "migration_runs" | "migration_sources">;
 
 type ArmingDecision =
   | { armed: false; reason: "legacy-agent-present" | "owner-unresolved" }
@@ -70,7 +70,7 @@ type LedgerReport = {
   status: "complete";
 };
 
-function resolveArmingDecision(cfg: AurotroneConfig, legacyAgentId: string): ArmingDecision {
+function resolveArmingDecision(cfg: MaxConfig, legacyAgentId: string): ArmingDecision {
   const roster = new Set(listAgentIds(cfg).map(normalizeAgentId));
   if (roster.has(legacyAgentId)) {
     return { armed: false, reason: "legacy-agent-present" };
@@ -97,7 +97,7 @@ type ResolvedPhysicalStores = {
 };
 
 function resolvePhysicalStores(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   legacyAgentId: string;
   mode: LegacyMainSessionMigrationMode;
@@ -125,7 +125,7 @@ function resolvePhysicalStores(params: {
   }
   const defaultAgentId = params.ownerAgentId ?? resolveSessionStoreCompatibilityAgentId(params.cfg);
   const stores = new Map<string, PhysicalStore>();
-  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
+  const isSameDatabasePath = createMaxAgentDatabasePathMatcher();
   const physicalStoreKey = isSameDatabasePath.createIndex();
   const jsonPaths = new Set<string>();
   const unreadable: LegacyMainSessionMigrationOutcome[] = [];
@@ -198,7 +198,7 @@ function resolvePhysicalStores(params: {
 async function readLedger(
   env: NodeJS.ProcessEnv,
 ): Promise<{ report: LedgerReport; status: string } | undefined> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { env },
     { type: "legacySessionMigration.readLedger", input: undefined },
     { current: true },
@@ -265,7 +265,7 @@ function writeLedger(params: {
   const identityHash = sha256Hex(JSON.stringify(params.identity));
   const runId = `${SOURCE_KEY}:${identityHash.slice(0, 24)}`;
   params.beforePersistentApply?.();
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<LedgerDatabase>(db);
       const completion = {
@@ -424,7 +424,7 @@ async function migrateLegacyMainSessionKeysInternal(
       warnings: unresolved
         ? [
             ...base.warnings,
-            `session: legacy ${legacyAgentId} rows have no unambiguous configured owner; preserve them and run aurotrone doctor --fix after assigning agents.defaults.sessionStore.agentId`,
+            `session: legacy ${legacyAgentId} rows have no unambiguous configured owner; preserve them and run max doctor --fix after assigning agents.defaults.sessionStore.agentId`,
           ]
         : base.warnings,
     };
@@ -444,12 +444,12 @@ async function migrateLegacyMainSessionKeysInternal(
   const warnings = [...base.warnings, ...resolved.warnings];
   for (const unreadable of resolved.unreadable) {
     warnings.push(
-      `session: could not inspect ${unreadable.paths?.[0] ?? "session store"}: ${unreadable.detail ?? "unknown error"}; run aurotrone doctor --fix`,
+      `session: could not inspect ${unreadable.paths?.[0] ?? "session store"}: ${unreadable.detail ?? "unknown error"}; run max doctor --fix`,
     );
   }
   for (const pathname of resolved.jsonPaths) {
     warnings.push(
-      `session: deferred legacy-main session migration for JSON store ${pathname}; run aurotrone doctor --fix`,
+      `session: deferred legacy-main session migration for JSON store ${pathname}; run max doctor --fix`,
     );
   }
   const scanParams = {
@@ -465,7 +465,7 @@ async function migrateLegacyMainSessionKeysInternal(
       }
       outcomes.push({ kind: "store-unreadable", detail: String(error), paths: [store.path] });
       warnings.push(
-        `session: could not inspect ${store.path}: ${String(error)}; run aurotrone doctor --fix`,
+        `session: could not inspect ${store.path}: ${String(error)}; run max doctor --fix`,
       );
     },
   };
@@ -501,7 +501,7 @@ async function migrateLegacyMainSessionKeysInternal(
         ownerAgentId,
         outcomes: [{ kind: "store-unreadable", detail: String(error) }],
         warnings: [
-          `session: could not read the legacy-main migration ledger: ${String(error)}; run aurotrone doctor --fix`,
+          `session: could not read the legacy-main migration ledger: ${String(error)}; run max doctor --fix`,
         ],
       };
     }
@@ -517,7 +517,7 @@ async function migrateLegacyMainSessionKeysInternal(
     env,
   });
   const destination: PhysicalStore = resolved.stores.find((store) =>
-    isSameAurotroneAgentDatabasePath(store.path, destinationResolved.path),
+    isSameMaxAgentDatabasePath(store.path, destinationResolved.path),
   ) ?? {
     databaseAgentId: normalizeAgentId(destinationResolved.agentId ?? ownerAgentId),
     ownerStorePath: destinationLogical,
@@ -528,7 +528,7 @@ async function migrateLegacyMainSessionKeysInternal(
     comparisonScan.assertCurrent();
     if (legacy.length > 0) {
       warnings.push(
-        `session: ${legacy.length} retained legacy ${legacyAgentId} session claim(s) require Doctor repair; run aurotrone doctor --fix`,
+        `session: ${legacy.length} retained legacy ${legacyAgentId} session claim(s) require Doctor repair; run max doctor --fix`,
       );
     }
     for (const [canonicalKey, aliases] of groupRecords(legacy, (claim) => claim.canonicalKey)) {
@@ -684,7 +684,7 @@ async function migrateLegacyMainSessionKeysInternal(
 
 export async function migrateLegacyMainSessionKeys(params: {
   beforePersistentApply?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   forceScan?: boolean;
   legacyAgentId?: string;
@@ -711,7 +711,7 @@ export async function migrateLegacyMainSessionKeys(params: {
       outcomes: [{ kind: "store-unreadable", detail: String(error) }],
       ...(arming.armed ? { ownerAgentId: arming.ownerAgentId } : {}),
       warnings: [
-        `session: legacy-main session migration deferred: ${String(error)}; run aurotrone doctor --fix`,
+        `session: legacy-main session migration deferred: ${String(error)}; run max doctor --fix`,
       ],
     };
   }

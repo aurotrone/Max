@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/schema/frames.js";
@@ -13,11 +13,11 @@ import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -51,7 +51,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
       const signal = AbortSignal.any([testSignal, stopping.signal]);
       const receipts = await openFixtureReceiptChannel();
       let barrierReady = false;
-      const acquiringInstance = createAurotroneTestInstance({
+      const acquiringInstance = createMaxTestInstance({
         name: "progress-refresh",
         signal,
         env: {
@@ -61,11 +61,11 @@ describeLive("progress refresh through the live embedded runtime", () => {
           OPENAI_API_KEY: process.env.OPENAI_API_KEY,
           OPENAI_BASE_URL: undefined,
           OPENAI_API_BASE: undefined,
-          AUROTRONE_AGENT_RUNTIME: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_AGENT_RUNTIME: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
         },
       });
       const clients: GatewayClient[] = [];
@@ -160,7 +160,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
         ownBody(async () => {
           signal.throwIfAborted();
           instance.state.applyEnv();
-          const config: AurotroneConfig = {
+          const config: MaxConfig = {
             gateway: {
               mode: "local",
               port: instance.port,
@@ -174,7 +174,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
                 timeoutSeconds: 240,
                 thinkingDefault: "low",
                 model: { primary: MODEL_KEY },
-                models: { [MODEL_KEY]: { agentRuntime: { id: "aurotrone" } } },
+                models: { [MODEL_KEY]: { agentRuntime: { id: "max" } } },
                 sandbox: { mode: "off" },
               },
               entries: { probe: { workspace } },
@@ -398,7 +398,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
             "the active parent must publish the refreshed card revision itself",
           ).toBe(true);
           const beforeIdle = await readHistory();
-          expect(beforeIdle.sessionInfo.agentRuntime?.id).toBe("aurotrone");
+          expect(beforeIdle.sessionInfo.agentRuntime?.id).toBe("max");
           expect(beforeIdle.messages.filter((message) => message.role === "user")).toHaveLength(2);
           expect(JSON.stringify(beforeIdle.messages)).not.toContain(
             "Refresh this session’s progress card now",

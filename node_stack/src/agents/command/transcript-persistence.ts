@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import {
   persistSessionTranscriptTurn,
@@ -6,7 +6,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { StopReason, Usage } from "../../llm/types.js";
 import { normalizeInputProvenance, type InputProvenance } from "../../sessions/input-provenance.js";
 import type {
@@ -47,7 +47,7 @@ type TextTurnTranscriptContext = {
   sessionAgentId: string;
   threadId?: string | number;
   sessionCwd: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runId?: string;
 };
 
@@ -267,7 +267,7 @@ export async function persistAcpTurnTranscript(
     ...(params.userInput ? { userMessage: buildPersistedUserTurnMessage(params.userInput) } : {}),
     assistant: {
       api: "openai-responses",
-      provider: "aurotrone",
+      provider: "max",
       model: "acp-runtime",
       stopReason: outcome === "success" ? "stop" : outcome === "failure" ? "error" : "aborted",
     },

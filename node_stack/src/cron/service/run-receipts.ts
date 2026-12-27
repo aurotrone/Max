@@ -1,8 +1,8 @@
 import { parseExecutionIdentityAdmissionToken } from "../../audit/execution-identity-admission.js";
 import { toAgentStoreSessionKey } from "../../routing/session-key.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { markCronJobActive, type CronActiveJobMarker } from "../active-jobs.js";
 import { resolveCronSessionTargetSessionKey } from "../session-target.js";
 import type { CronRunReceiptHandle, CronRunReceiptStatus } from "../store/run-receipt.types.js";
@@ -13,7 +13,7 @@ import { runsDetachedFromMainSession } from "./timer-execution-timeout.js";
 export function createCronReceiptExecutionIdentity(
   state: CronServiceState,
   receipt: CronRunReceiptHandle,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   preserveBinding = false,
 ): CronExecutionIdentityAdmission {
   const { jobId, receiptId } = receipt;
@@ -34,7 +34,7 @@ export function createCronReceiptExecutionIdentity(
           if (preserveBinding) {
             return;
           }
-          const retained = await runAurotroneStateWorkerOperation(context, (scope) =>
+          const retained = await runMaxStateWorkerOperation(context, (scope) =>
             scope.execute({
               type: "cron.bindReceiptExecution",
               input: {
@@ -62,7 +62,7 @@ export function markServiceCronJobActive(
   job: CronJob,
   runReceipt: CronRunReceiptHandle,
 ): CronActiveJobMarker | undefined {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const sessionKey = resolveCronSessionTargetSessionKey(job.sessionTarget);
   const marker = markCronJobActive(job.id, {
     agentId: runReceipt.agentId,

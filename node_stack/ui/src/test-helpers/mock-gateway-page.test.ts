@@ -10,8 +10,8 @@ it("keeps serialized Gateway globals and storage out of the host realm", ({ gate
   const keys = [
     "WebSocket",
     "JSON5",
-    "__AUROTRONE_CONTROL_UI_BASE_PATH__",
-    "aurotroneControlUiE2eGateway",
+    "__MAX_CONTROL_UI_BASE_PATH__",
+    "maxControlUiE2eGateway",
   ];
   const descriptors = () => keys.map((key) => Object.getOwnPropertyDescriptor(globalThis, key));
   const before = descriptors();
@@ -21,7 +21,7 @@ it("keeps serialized Gateway globals and storage out of the host realm", ({ gate
 
   expect(gatewayPage.window).not.toBe(globalThis.window);
   expect(
-    Object.getOwnPropertyDescriptor(gatewayPage.window, "aurotroneControlUiE2eGateway")?.value,
+    Object.getOwnPropertyDescriptor(gatewayPage.window, "maxControlUiE2eGateway")?.value,
   ).toBeDefined();
   expect(descriptors()).toEqual(before);
   expect(Object.entries(sessionStorage)).toEqual(hostStorage);
@@ -30,7 +30,7 @@ it("keeps serialized Gateway globals and storage out of the host realm", ({ gate
 it("binds standalone mock pages to their serving Gateway", ({ gatewayPage }) => {
   gatewayPage.execute(createControlUiMockSameOriginGatewayScript());
 
-  expect(gatewayPage.window["__AUROTRONE_NATIVE_CONTROL_AUTH__"]).toEqual({
+  expect(gatewayPage.window["__MAX_NATIVE_CONTROL_AUTH__"]).toEqual({
     gatewayUrl: "ws://mock-control-ui",
   });
 });
@@ -70,7 +70,7 @@ it("retires queued Gateway work and listeners when its page closes", async ({ ga
     setTimeout(resolve, 0);
   });
 
-  expect(storage.getItem("aurotrone.control-ui-e2e.configState")).toBeNull();
+  expect(storage.getItem("max.control-ui-e2e.configState")).toBeNull();
   expect(responses).toEqual([]);
   expect(listenerCalls).toBe(0);
 });

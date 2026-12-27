@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { captureUiProof } from "./chat-flow.test-support.ts";
@@ -331,7 +331,7 @@ suite.define(() => {
           await changePicker(settings, "overlay-after-show", () =>
             palette.getByRole("button", { name: "New session settings", exact: true }).click(),
           );
-          const agent = palette.locator("aurotrone-agent-select");
+          const agent = palette.locator("max-agent-select");
           await changePicker(agent.locator(".agent-select__menu"), "overlay-after-show", () =>
             agent.getByRole("button", { name: /^Agent:/ }).click(),
           );
@@ -468,11 +468,11 @@ suite.define(() => {
       await expectForegroundUnchanged(page, composer, url);
       await page.keyboard.press("ControlOrMeta+K");
       await input.waitFor({ state: "visible" });
-      await palette.locator("aurotrone-modal-dialog dialog:modal").waitFor();
+      await palette.locator("max-modal-dialog dialog:modal").waitFor();
       await gateway.resolveDeferred("sessions.create");
       await expect
         .poll(() => palette.locator(".app-toast").textContent())
-        .toContain("Aurotrone created the session but couldn’t finish starting it.");
+        .toContain("Max created the session but couldn’t finish starting it.");
       expect(await input.inputValue()).toBe("");
       expect(await palette.locator('.cmd-palette__creation-error[role="alert"]').count()).toBe(0);
       await input.press("Escape");

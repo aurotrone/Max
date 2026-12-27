@@ -11,7 +11,7 @@ const execDescriptor = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, "
 const prepareDescriptor = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, "prepare");
 assert(execDescriptor && typeof execDescriptor.value === "function");
 assert(prepareDescriptor && typeof prepareDescriptor.value === "function");
-const profileDirectory = process.env.AUROTRONE_COLD_WRITER_PROFILE_DIR;
+const profileDirectory = process.env.MAX_COLD_WRITER_PROFILE_DIR;
 if (profileDirectory) {
   const profiler = new Session();
   profiler.connect();
@@ -101,7 +101,7 @@ DatabaseSync.prototype.exec = function (sql) {
   const current = active.get(this);
   const result = execDescriptor.value.call(this, sql);
   if (
-    this.location() === `${process.env.AUROTRONE_STATE_DIR}/agent.sqlite` &&
+    this.location() === `${process.env.MAX_STATE_DIR}/agent.sqlite` &&
     /^\s*BEGIN\b/i.test(sql)
   ) {
     active.set(this, { start: performance.now(), sql, statementExecutionMs: 0 });
@@ -125,7 +125,7 @@ DatabaseSync.prototype.prepare = function (sql) {
   const result = prepareDescriptor.value.call(this, sql);
   statements.set(result, { connection: this, sql });
   if (
-    this.location() === `${process.env.AUROTRONE_STATE_DIR}/agent.sqlite` &&
+    this.location() === `${process.env.MAX_STATE_DIR}/agent.sqlite` &&
     this.isTransaction &&
     /^insert into "session_transcript_cold_archives"/i.test(sql)
   ) {
@@ -138,7 +138,7 @@ const closeDescriptor = Object.getOwnPropertyDescriptor(DatabaseSync.prototype, 
 assert(closeDescriptor && typeof closeDescriptor.value === "function");
 DatabaseSync.prototype.close = function () {
   const tracked =
-    this.isOpen && this.location() === `${process.env.AUROTRONE_STATE_DIR}/agent.sqlite`;
+    this.isOpen && this.location() === `${process.env.MAX_STATE_DIR}/agent.sqlite`;
   const start = performance.now();
   try {
     return closeDescriptor.value.call(this);

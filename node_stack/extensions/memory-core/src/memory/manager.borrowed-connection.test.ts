@@ -3,26 +3,26 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync, StatementSync, type SQLInputValue } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   listSessionTranscriptCorpusEntriesForAgent,
   sessionPathForFile,
   sessionPathForSessionIdentity,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   encodeMemoryEmbedding,
   ensureMemoryChunkProvenance,
   loadSqliteVecExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { deleteSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { deleteSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import * as sqliteRuntime from "max/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { seedMemoryForgetTombstones } from "../test-helpers.js";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
@@ -124,7 +124,7 @@ describe("memory manager agent database lifecycle", () => {
   });
 
   it("isolates manager readers across settings replacement and keeps the shared writer alive", async () => {
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     const first = await fixture.getFreshManager(createConfig());
     const firstDb = managerDatabase(first);
     expect(firstDb.location()).toBe(shared.path);
@@ -187,12 +187,12 @@ describe("memory manager agent database lifecycle", () => {
   it("replaces a revoked shared handle without an old release closing its replacement", async () => {
     const first = await fixture.getFreshManager(createConfig());
     const originalDb = managerDatabase(first);
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     expect(originalDb.isOpen).toBe(false);
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     const replacement = await fixture.getFreshManager(createConfig());
     expect(replacement === first).toBe(false);
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     expect(managerDatabase(replacement).location()).toBe(shared.path);
     await first.close();
     await replacement.sync({ reason: "test", force: true });
@@ -210,7 +210,7 @@ describe("memory manager agent database lifecycle", () => {
     expect(database.isOpen).toBe(true);
     expect(await fixture.getFreshManager(cfg)).toBe(first);
 
-    await closeAurotroneAgentDatabasesAsync(fixture.paths.stateDir);
+    await closeMaxAgentDatabasesAsync(fixture.paths.stateDir);
     expect(database.isOpen).toBe(false);
 
     const replacement = await fixture.getFreshManager(cfg);
@@ -226,10 +226,10 @@ describe("memory manager agent database lifecycle", () => {
     const source = await fixture.getFreshManager(cfg, "cli");
     const sourcePath = source.status().dbPath;
     const queued = createDeferred<void>();
-    const writer = await reservePublishedWriter(() => closeAurotroneAgentDatabasesForTest());
+    const writer = await reservePublishedWriter(() => closeMaxAgentDatabasesForTest());
     const terminalSignals = new Set<AbortSignal>();
-    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
-    vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
+    const open = sqliteRuntime.openMaxAgentSqliteWorkerStoreV2;
+    vi.spyOn(sqliteRuntime, "openMaxAgentSqliteWorkerStoreV2").mockImplementation(
       async (...args) => {
         const store = await open(...args);
         if (
@@ -283,7 +283,7 @@ describe("memory manager agent database lifecycle", () => {
   it("serves published hits while dirty maintenance setup meets a separate writer lock", async () => {
     const manager = await fixture.getFreshManager(createConfig());
     await manager.sync({ reason: "baseline", force: true });
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     const writer = new DatabaseSync(shared.path);
     writer.exec("BEGIN IMMEDIATE");
     try {
@@ -313,7 +313,7 @@ describe("memory manager agent database lifecycle", () => {
       (entry) => entry.sessionId === sessionId,
     );
     expect(archive?.artifactKind).toBe("archive-artifact");
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     const writer = new DatabaseSync(shared.path);
     const livePath = sessionPathForSessionIdentity("main", sessionId);
     let releaseWriter: NodeJS.Timeout | undefined;
@@ -365,7 +365,7 @@ describe("memory manager agent database lifecycle", () => {
     await writeTranscript("Old violet history.");
     const manager = await fixture.getFreshManager(sessionConfig(), "cli");
     await manager.sync({ reason: "baseline", force: true });
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     const sourcePath = sessionPathForFile(transcript);
     const readSource = shared.db.prepare(
       "SELECT hash FROM memory_index_sources WHERE path = ? AND source = 'sessions'",
@@ -454,7 +454,7 @@ describe("memory manager agent database lifecycle", () => {
       await manager.sync({ reason: "baseline", force: true });
       await fs.writeFile(imagePath, Buffer.from("changed png"));
       Reflect.set(manager, "dirty", true);
-      const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+      const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
       const readSource = shared.db.prepare(
         "SELECT hash FROM memory_index_sources WHERE path = ? AND source = 'memory'",
       );
@@ -527,7 +527,7 @@ describe("memory manager agent database lifecycle", () => {
     await manager.sync({ reason: "baseline", force: true });
     const reader = await fixture.getFreshManager(cfg, "cli");
     await reader.search("Alpha");
-    const shared = sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" });
+    const shared = sqliteRuntime.openMaxAgentDatabase({ agentId: "main" });
     if (scenario === "deleted-memory") {
       await fs.unlink(changedPath);
       const insert = shared.db.prepare(
@@ -642,12 +642,12 @@ describe("memory manager agent database lifecycle", () => {
   it("does not replay a committed prune batch after its native reply fails", async () => {
     const cfg = createConfig({ cacheEnabled: true, sources: ["memory"] });
     const db = requireNativeSqliteDatabase(
-      sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" }).db,
+      sqliteRuntime.openMaxAgentDatabase({ agentId: "main" }).db,
     );
-    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+    const open = sqliteRuntime.openMaxAgentSqliteWorkerStoreV2;
     let closeSettled: boolean;
     const intercept = vi
-      .spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2")
+      .spyOn(sqliteRuntime, "openMaxAgentSqliteWorkerStoreV2")
       .mockImplementation(async (...args) => {
         const [options, source, worker] = args;
         if (

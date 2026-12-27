@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/gateway-client",
+  "name": "@max/gateway-client",
   "version": "2026.12.15",
-  "description": "Reference WebSocket client for the Aurotrone Gateway protocol",
+  "description": "Reference WebSocket client for the Max Gateway protocol",
   "keywords": [
     "client",
     "gateway",
-    "aurotrone",
+    "max",
     "websocket"
   ],
-  "homepage": "https://github.com/aurotrone/aurotrone#readme",
+  "homepage": "https://github.com/max/Max#readme",
   "bugs": {
-    "url": "https://github.com/aurotrone/aurotrone/issues"
+    "url": "https://github.com/max/Max/issues"
   },
   "license": "MIT",
-  "author": "Aurotrone Foundation (https://aurotrone.org)",
+  "author": "Max Foundation (https://max.org)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aurotrone/aurotrone.git",
+    "url": "git+https://github.com/max/Max.git",
     "directory": "packages/gateway-client"
   },
   "files": [
@@ -66,12 +66,12 @@
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",
-    "@aurotrone/gateway-protocol": "workspace:*",
+    "@max/gateway-protocol": "workspace:*",
     "ipaddr.js": "2.5.0",
     "ws": "8.23.0"
   },
   "devDependencies": {
-    "@aurotrone/normalization-core": "workspace:*"
+    "@max/normalization-core": "workspace:*"
   },
   "engines": {
     "node": ">=22.19.0"
@@ -79,7 +79,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "aurotrone": {
+  "max": {
     "release": {
       "publishToNpm": true
     }

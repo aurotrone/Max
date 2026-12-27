@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDaemonStop } from "../cli/daemon-cli/lifecycle.js";
-import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../config/types.max.js";
 import type { GatewayService } from "../daemon/service.js";
 import { mockSystemAccountHome } from "../daemon/service.test-helpers.js";
 import type { GatewayHostLifecycle } from "../gateway/server-public.js";
@@ -35,7 +35,7 @@ vi.mock("../daemon/service.js", async (importOriginal) => ({
 vi.mock("../config/config.js", async () => {
   const { resolveGatewayPort } = await import("../config/paths.js");
   const snapshot: ConfigFileSnapshot = {
-    path: "/test/aurotrone.json",
+    path: "/test/max.json",
     exists: true,
     raw: "{}",
     parsed: {},
@@ -71,11 +71,11 @@ describe("SystemAgent hosted gateway lifecycle", () => {
     service.stop.mockReset().mockResolvedValue(undefined);
     mockSystemAccountHome();
     for (const key of [
-      "AUROTRONE_HOME",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_PROFILE",
-      "AUROTRONE_SUPERVISOR_MODE",
+      "MAX_HOME",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_PROFILE",
+      "MAX_SUPERVISOR_MODE",
     ]) {
       vi.stubEnv(key, undefined);
     }
@@ -136,7 +136,7 @@ describe("SystemAgent hosted gateway lifecycle", () => {
       }),
     ).rejects.toThrow("native service ownership changed");
     expect(appendAudit).not.toHaveBeenCalled();
-    expect(lines.join("\n")).not.toContain("[aurotrone] done:");
+    expect(lines.join("\n")).not.toContain("[max] done:");
     expect(defaultRuntime.exit).not.toHaveBeenCalled();
   });
 
@@ -163,6 +163,6 @@ describe("SystemAgent hosted gateway lifecycle", () => {
     expect(service.start).not.toHaveBeenCalled();
     expect(service.stop).not.toHaveBeenCalled();
     expect(appendAudit).not.toHaveBeenCalled();
-    expect(lines.join("\n")).not.toContain("[aurotrone] done:");
+    expect(lines.join("\n")).not.toContain("[max] done:");
   });
 });

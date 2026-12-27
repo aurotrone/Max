@@ -18,7 +18,7 @@ if [ -n "${NARROW_CHECK_PATHS_JSON:-}" ] &&
   if [ -n "${CI_CORE_TYPE_GRAPHS_JSON:-}" ] && [ "$CI_CORE_TYPE_GRAPHS_JSON" != "[]" ]; then
     core_type_command=(node scripts/run-tsgo-core-test-shards.mjs)
     if [ "$CI_CORE_TYPE_CONCURRENCY" = "2" ]; then
-      core_type_command=(env -u AUROTRONE_LOCAL_CHECK "${core_type_command[@]}")
+      core_type_command=(env -u MAX_LOCAL_CHECK "${core_type_command[@]}")
     fi
     run_static_check "${core_type_command[@]}" \
       --ci-graphs-json "$CI_CORE_TYPE_GRAPHS_JSON" --concurrency "$CI_CORE_TYPE_CONCURRENCY"
@@ -246,13 +246,13 @@ case "$TASK" in
     if [ "$HOSTED_RUNNER_STRIPES" = "true" ] &&
       grep -q -- '--stripe' scripts/run-tsgo-core-test-shards.mts 2>/dev/null; then
       if [ "$FROZEN_TARGET" = "true" ]; then
-        run_check core-test-types env -u AUROTRONE_LOCAL_CHECK node scripts/run-tsgo-core-test-shards.mjs --stripe "5/5" --concurrency 2
+        run_check core-test-types env -u MAX_LOCAL_CHECK node scripts/run-tsgo-core-test-shards.mjs --stripe "5/5" --concurrency 2
       elif grep -q -- '--root-stripe' scripts/run-tsgo-core-test-shards.mts; then
         root_covered=true
       fi
       run_check extension-test-types pnpm tsgo:extensions:test
     elif [ -n "${CHANGED_CORE_TEST_PATHS_JSON:-}" ]; then
-      run_check core-test-types env -u AUROTRONE_LOCAL_CHECK node scripts/run-tsgo-core-test-shards.mjs --changed-paths-json "$CHANGED_CORE_TEST_PATHS_JSON" --concurrency 2
+      run_check core-test-types env -u MAX_LOCAL_CHECK node scripts/run-tsgo-core-test-shards.mjs --changed-paths-json "$CHANGED_CORE_TEST_PATHS_JSON" --concurrency 2
       run_check extension-test-types pnpm tsgo:extensions:test
     else
       run_check test-types pnpm check:test-types

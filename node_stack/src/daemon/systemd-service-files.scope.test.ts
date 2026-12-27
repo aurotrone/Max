@@ -25,13 +25,13 @@ import {
 } from "./systemd-service-files.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-const env = { HOME: "/home/caller", AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway" };
+const env = { HOME: "/home/caller", MAX_SYSTEMD_UNIT: "max-gateway" };
 let target: SystemdServiceReadTarget;
 let ownerReads: number;
 const defaults = {
   serviceUser: "gateway",
   managerUid: 0,
-  assignments: ["AUROTRONE_SERVICE_KIND=gateway"],
+  assignments: ["MAX_SERVICE_KIND=gateway"],
   unset: [] as string[],
   managerChanges: false,
   fileSpecs: [] as [string, boolean][],
@@ -42,8 +42,8 @@ const defaults = {
   canStart: true,
   refuseManualStart: false,
   emptyCommand: false,
-  executable: "/usr/bin/aurotrone",
-  programArguments: ["/usr/bin/aurotrone", "gateway"],
+  executable: "/usr/bin/max",
+  programArguments: ["/usr/bin/max", "gateway"],
   dropInPaths: [] as string[],
 };
 let state = { ...defaults };
@@ -68,11 +68,11 @@ const account = (username: string, uid: number) => ({
 });
 
 beforeEach(async () => {
-  const home = dirs.make("aurotrone-system-scope-");
+  const home = dirs.make("max-system-scope-");
   target = {
     scope: "system",
-    unitName: "aurotrone.service",
-    unitPath: path.join(home, "aurotrone.service"),
+    unitName: "max.service",
+    unitPath: path.join(home, "max.service"),
   };
   await fs.writeFile(target.unitPath, "[Service]\nExecStart=/local/stale gateway\n");
   findScope.mockReset().mockResolvedValue(target);
@@ -95,7 +95,7 @@ beforeEach(async () => {
       if (!state.loaded) {
         return nativeExit("", `Call failed: Unit ${target.unitName} not loaded.`, 1);
       }
-      return reply("o", ["/org/freedesktop/systemd1/unit/aurotrone_2eservice"]);
+      return reply("o", ["/org/freedesktop/systemd1/unit/max_2eservice"]);
     }
     const properties: Record<string, unknown> = {
       FragmentPath: property("s", target.unitPath),
@@ -144,7 +144,7 @@ describe("system-scope effective command", () => {
   it("reads a same-account wrapper ExecStart without interpreting its script", async () => {
     const dropIn = path.join(path.dirname(target.unitPath), "10-wrapper.conf");
     const wrapper = path.join(path.dirname(target.unitPath), "start.sh");
-    await fs.writeFile(wrapper, "#!/bin/bash\nexec /usr/bin/aurotrone gateway run\n");
+    await fs.writeFile(wrapper, "#!/bin/bash\nexec /usr/bin/max gateway run\n");
     await fs.writeFile(dropIn, `[Service]\nExecStart=\nExecStart=/bin/bash ${wrapper}\n`);
     state.dropInPaths = [dropIn];
     state.executable = "/bin/bash";
@@ -152,7 +152,7 @@ describe("system-scope effective command", () => {
     await expect(readLoaded()).resolves.toMatchObject({
       programArguments: ["/bin/bash", wrapper],
       definitionPaths: [target.unitPath, dropIn],
-      environment: { HOME: "/home/gateway", AUROTRONE_SERVICE_KIND: "gateway" },
+      environment: { HOME: "/home/gateway", MAX_SERVICE_KIND: "gateway" },
     });
     expectNoLoad();
   });
@@ -217,7 +217,7 @@ describe("system-scope effective command", () => {
         });
       } else {
         await expect(command).resolves.toMatchObject({
-          programArguments: ["/usr/bin/aurotrone", "gateway"],
+          programArguments: ["/usr/bin/max", "gateway"],
         });
       }
       expectNoLoad();
@@ -243,12 +243,12 @@ describe("system-scope effective command", () => {
   it("lets root inspect an explicitly selected nonroot account with effective environment files", async () => {
     vi.spyOn(process, "geteuid").mockReturnValue(0);
     const environmentFile = path.join(path.dirname(target.unitPath), "gateway.env");
-    await fs.writeFile(environmentFile, "AUROTRONE_STATE_DIR=/var/lib/example\n");
+    await fs.writeFile(environmentFile, "MAX_STATE_DIR=/var/lib/example\n");
     state.fileSpecs = [[environmentFile, false]];
     vi.spyOn(os, "userInfo").mockReturnValue(account("root", 0));
 
     await expect(readSystemdServiceExecStartAsRoot(env, target, "gateway")).resolves.toMatchObject({
-      environment: { AUROTRONE_STATE_DIR: "/var/lib/example", AUROTRONE_SERVICE_KIND: "gateway" },
+      environment: { MAX_STATE_DIR: "/var/lib/example", MAX_SERVICE_KIND: "gateway" },
     });
     expectNoLoad();
     await expect(readSystemdServiceExecStartAsRoot(env, target, "other")).rejects.toMatchObject({
@@ -300,7 +300,7 @@ describe("system-scope effective command", () => {
       await expect(readSystemdServiceCommandLocation(env, target)).resolves.toEqual({
         kind: "command",
         command: {
-          programArguments: ["/usr/bin/aurotrone", "gateway"],
+          programArguments: ["/usr/bin/max", "gateway"],
           workingDirectory: "/home/gateway",
           sourcePath: target.unitPath,
         },
@@ -346,9 +346,9 @@ describe("system-scope effective command", () => {
         ...(discover ? {} : { systemdReadTarget: target }),
       });
       expect(command).toMatchObject({
-        programArguments: ["/usr/bin/aurotrone", "gateway"],
+        programArguments: ["/usr/bin/max", "gateway"],
         sourcePath: target.unitPath,
-        environment: { HOME: "/home/gateway", AUROTRONE_SERVICE_KIND: "gateway" },
+        environment: { HOME: "/home/gateway", MAX_SERVICE_KIND: "gateway" },
       });
       expect(command?.managedDefinition).toBeUndefined();
       expect(userBus).not.toHaveBeenCalled();

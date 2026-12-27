@@ -28,7 +28,7 @@ const {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function makeTempDir(prefix = "aurotrone-install-scan-") {
+function makeTempDir(prefix = "max-install-scan-") {
   return tempDirs.make(prefix);
 }
 
@@ -47,7 +47,7 @@ function scanPackage(
 const approvalGuidance = [
   "This invocation cannot approve install policy warnings.",
   "To continue:",
-  "  • Run the matching direct `aurotrone plugins ...` or `aurotrone skills ...` command interactively.",
+  "  • Run the matching direct `max plugins ...` or `max skills ...` command interactively.",
   "  • For reviewed direct CLI automation, add --acknowledge-install-policy-warning.",
   "  • If no equivalent direct command exists, change security.installPolicy to allow this reviewed request, then retry.",
   "  • --force does not approve install policy warnings.",
@@ -98,7 +98,7 @@ function warningLogger() {
 function scanBundle(sourceDir = makeTempDir()) {
   return scanBundleInstallSourceRuntime({
     logger: {},
-    pluginId: "@aurotrone/matrix",
+    pluginId: "@max/matrix",
     sourceDir,
     source: { kind: "aurohub", authority: "official", mutable: false, network: true },
   });
@@ -110,11 +110,11 @@ function scanSkill(bundled: boolean) {
     installId: "node",
     logger: {},
     skillName,
-    origin: { type: bundled ? "aurotrone-bundled" : "workspace", skillName, installId: "node" },
+    origin: { type: bundled ? "max-bundled" : "workspace", skillName, installId: "node" },
     source: bundled
-      ? { kind: "bundled", authority: "aurotrone", mutable: false, network: false }
+      ? { kind: "bundled", authority: "max", mutable: false, network: false }
       : { kind: "workspace", authority: "user", mutable: true, network: false },
-    sourceDir: bundled ? "/tmp/aurotrone-bundled-skill/peekaboo" : "/tmp/local-skill",
+    sourceDir: bundled ? "/tmp/max-bundled-skill/peekaboo" : "/tmp/local-skill",
   });
 }
 
@@ -132,16 +132,16 @@ async function installedPackageFixture(dependencies?: Record<string, string>) {
 
 async function hostLinkFixture() {
   const request = {
-    ...(await installedPackageFixture({ aurotrone: "2026.7.1" })),
+    ...(await installedPackageFixture({ max: "2026.7.1" })),
     allowManagedNpmRootPackagePeerSymlinks: true,
   };
-  const hostLink = path.join(request.packageDir, "node_modules", "aurotrone");
+  const hostLink = path.join(request.packageDir, "node_modules", "max");
   await fs.mkdir(path.dirname(hostLink), { recursive: true });
   return { hostLink, request };
 }
 
 async function addEscapingDependencyLink(rootDir: string) {
-  const outsideRoot = makeTempDir("aurotrone-install-outside-");
+  const outsideRoot = makeTempDir("max-install-outside-");
   const dependencyLink = path.join(rootDir, "node_modules", "outside-package");
   await fs.mkdir(path.dirname(dependencyLink), { recursive: true });
   await fs.symlink(outsideRoot, dependencyLink, "junction");
@@ -181,10 +181,10 @@ describe("install security scan official bypass", () => {
   const scanOfficialNpm = () =>
     preflightPluginNpmInstallPolicyRuntime({
       logger: {},
-      packageName: "@aurotrone/matrix",
-      requestedSpecifier: "@aurotrone/matrix@latest",
+      packageName: "@max/matrix",
+      requestedSpecifier: "@max/matrix@latest",
       source: officialSource,
-      sourcePath: "/tmp/aurotrone-official-npm",
+      sourcePath: "/tmp/max-official-npm",
     });
   it.each([
     ["bundled skill", () => scanSkill(true), false, true],
@@ -223,7 +223,7 @@ describe("install security scan official bypass", () => {
           : scanPackage({
               packageDir,
               extensions: ["index.js"],
-              pluginId: "@aurotrone/matrix",
+              pluginId: "@max/matrix",
               source: officialSource,
               trustedSourceLinkedOfficialInstall: true,
             });
@@ -242,10 +242,10 @@ describe("installed dependency tree scan", () => {
     expect(runInstallPolicyMock).toHaveBeenCalledTimes(1);
   });
 
-  it("rejects an aurotrone dependency symlink that does not target the trusted host", async () => {
+  it("rejects an max dependency symlink that does not target the trusted host", async () => {
     const { hostLink, request } = await hostLinkFixture();
-    const outsideRoot = makeTempDir("aurotrone-install-outside-");
-    await fs.writeFile(path.join(outsideRoot, "package.json"), '{"name":"aurotrone"}', "utf8");
+    const outsideRoot = makeTempDir("max-install-outside-");
+    await fs.writeFile(path.join(outsideRoot, "package.json"), '{"name":"max"}', "utf8");
     await fs.symlink(outsideRoot, hostLink, "junction");
 
     await expect(scanInstalledPackageDependencyTreeRuntime(request)).rejects.toThrow(
@@ -256,8 +256,8 @@ describe("installed dependency tree scan", () => {
 
 describe("package dependency boundaries", () => {
   it.each([
-    ["AUROTRONE_INSTALL_SCAN_MAX_DEPTH", "1", "one/two", "exceeded max depth (1)"],
-    ["AUROTRONE_INSTALL_SCAN_MAX_DIRECTORIES", "2", "two", "exceeded max directories (2)"],
+    ["MAX_INSTALL_SCAN_MAX_DEPTH", "1", "one/two", "exceeded max depth (1)"],
+    ["MAX_INSTALL_SCAN_MAX_DIRECTORIES", "2", "two", "exceeded max directories (2)"],
   ])(
     "preserves the admission boundary for %s",
     async (variable, value, overflowDirectory, diagnostic) => {
@@ -283,7 +283,7 @@ describe("package dependency boundaries", () => {
     await fs.writeFile(source, "export {};");
     await fs.link(source, path.join(dependency, "linked.js"));
     await fs.symlink(dependency, path.join(packageDir, "node_modules", "alias"), "junction");
-    vi.stubEnv("AUROTRONE_INSTALL_SCAN_MAX_DIRECTORIES", "3");
+    vi.stubEnv("MAX_INSTALL_SCAN_MAX_DIRECTORIES", "3");
     await expect(
       scanPackage({ extensions: ["index.js"], packageDir, pluginId: "in-tree-links" }),
     ).resolves.toBeUndefined();
@@ -475,7 +475,7 @@ describe("plugin install policy warnings", () => {
 
 describe("installed plugin runtime compatibility", () => {
   it("warns for resolved transitive runtime dependencies without blocking trusted installs", async () => {
-    const root = makeTempDir("aurotrone-install-runtime-compatibility-");
+    const root = makeTempDir("max-install-runtime-compatibility-");
     const writePackage = async (
       name: string,
       source: string,

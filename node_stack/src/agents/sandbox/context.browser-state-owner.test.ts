@@ -30,7 +30,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 
 it("rejects hosted custody released during ordinary browser inspection before creation", async () => {
   const root = roots.make("sandbox-browser-owner-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     const owner = custody.acquireOwner(root);
     const entered = createDeferred();
     const resume = createDeferred();

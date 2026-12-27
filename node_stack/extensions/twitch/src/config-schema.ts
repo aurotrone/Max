@@ -1,4 +1,4 @@
-import { MarkdownConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { MarkdownConfigSchema } from "max/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 export const TwitchRoleSchema = z.enum(["moderator", "owner", "vip", "subscriber", "all"]);

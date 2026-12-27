@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { prepareDevicePairingBinding } from "../../infra/device-pairing-binding.js";
 import type {
@@ -157,7 +157,7 @@ export function workerRecord(overrides: Partial<TestWorkerRecord> = {}): TestWor
     sshEndpoint: {
       host: "worker.example.test",
       port: 22,
-      user: "aurotrone",
+      user: "max",
       hostKey: ["ssh-ed25519", "AAAA"].join(" "),
       keyRef: { source: "file", provider: "default", id: "/worker/private-key" },
     },

@@ -17,7 +17,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI continue in terminal mocked Gateway E2E",
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed at ${executablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed at ${executablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 const basePath = new URL("/nested/$&;=()+,![]{}'`/%25PATH%25", "http://localhost").pathname;
@@ -48,14 +48,14 @@ async function openTerminalSession(page: Page) {
   await page.goto(
     controlUiSessionUrl(new URL(`${basePath}/`, suite.server.baseUrl).href, sessionKey),
   );
-  const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+  const activePane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
   await expect
     .poll(() => activePane.evaluate((pane) => (pane as ChatPaneElement).sessionKey))
     .toBe(sessionKey);
   return {
     gateway,
     menuTrigger: activePane.getByRole("button", { name: "Actions for Terminal continuation" }),
-    dropdown: activePane.locator("aurotrone-chat-header-session-menu"),
+    dropdown: activePane.locator("max-chat-header-session-menu"),
   };
 }
 
@@ -89,12 +89,12 @@ suite.define(() => {
         await action.waitFor({ state: "visible" });
         await action.click();
 
-        const dialog = page.locator("aurotrone-modal-dialog.continue-in-terminal-dialog");
+        const dialog = page.locator("max-modal-dialog.continue-in-terminal-dialog");
         await dialog.waitFor({ state: "visible" });
         await action.waitFor({ state: "hidden" });
         const command = (await dialog.locator("code").textContent()) ?? "";
-        expect(command).toMatch(/^aurotrone resume --handoff [A-Za-z0-9_-]+$/u);
-        const encoded = command.slice("aurotrone resume --handoff ".length);
+        expect(command).toMatch(/^max resume --handoff [A-Za-z0-9_-]+$/u);
+        const encoded = command.slice("max resume --handoff ".length);
         expect(decodeResumeHandoff(encoded)).toEqual({
           version: 1,
           sessionKey,
@@ -140,7 +140,7 @@ suite.define(() => {
           .getByRole("menuitem", { name: "Continue in terminal…", exact: true })
           .click();
         await page
-          .locator("aurotrone-modal-dialog.continue-in-terminal-dialog")
+          .locator("max-modal-dialog.continue-in-terminal-dialog")
           .waitFor({ state: "visible" });
       },
     );

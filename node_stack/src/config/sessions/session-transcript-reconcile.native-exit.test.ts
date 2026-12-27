@@ -8,16 +8,16 @@ import {
   withTestTimeout,
 } from "../../../test/helpers/promise.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
+import { assertNoMaxAgentDatabaseLeases } from "../../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { readSessionTranscriptMessageEvents } from "./session-accessor.js";
@@ -121,15 +121,15 @@ const cases = (["plan-start", "active-chunk", "fts-chunk", "plan-finish", "done"
 it.each(cases)(
   "joins queued $stage on native exit (scheduled=$scheduled)",
   async ({ stage, scheduled }) => {
-    const stateDir = tempDirs.make("aurotrone-native-worker-exit-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-native-worker-exit-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot({});
       const fence = createQueuedProjectionFence(stage);
       let outcome: Promise<unknown> | undefined;
       let drain: Promise<void> | undefined;
       try {
         await seedTranscript(scope, "seed", "synthetic seed");
-        const { db } = openAurotroneAgentDatabase(databaseOptions);
+        const { db } = openMaxAgentDatabase(databaseOptions);
         markRebuild(db, scope.sessionId);
         const query = (sql: string) => rows(db, sql, scope.sessionId);
         const sourceRows = () =>
@@ -176,17 +176,17 @@ it.each(cases)(
           { event: { id: "seed" } },
         ]);
         await fence.cleanup();
-        await closeAurotroneAgentDatabasesAsync();
-        closeAurotroneAgentDatabasesForTest();
-        expect(() => assertNoAurotroneAgentDatabaseLeases(databaseOptions.agentId)).not.toThrow();
+        await closeMaxAgentDatabasesAsync();
+        closeMaxAgentDatabasesForTest();
+        expect(() => assertNoMaxAgentDatabaseLeases(databaseOptions.agentId)).not.toThrow();
       } finally {
         await fence.cleanup();
         await outcome;
         await drain;
-        await closeAurotroneAgentDatabasesAsync();
-        closeAurotroneAgentDatabasesForTest();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxAgentDatabasesAsync();
+        closeMaxAgentDatabasesForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         clearRuntimeConfigSnapshot();
       }
     });
@@ -205,7 +205,7 @@ async function seedPendingBacklogs(env: NodeJS.ProcessEnv, backlogs: Record<stri
       );
     }
     await waitForSessionTranscriptIndexReconcile(options);
-    markRebuild(openAurotroneAgentDatabase(options).db);
+    markRebuild(openMaxAgentDatabase(options).db);
   }
   await reconcilePool.closeSessionTranscriptReconcileWorkerPool();
 }
@@ -214,8 +214,8 @@ it("gives another agent a turn at a session boundary without a priority queue", 
   signal,
 }) => {
   setRuntimeConfigSnapshot({});
-  const stateDir = tempDirs.make("aurotrone-reconcile-backlog-order-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-reconcile-backlog-order-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const backlogs = { "large-a": 4, "large-b": 3, small: 1 };
   const paused = createDeferredCore();
   const planStarts: string[] = [];
@@ -315,8 +315,8 @@ it("gives another agent a turn at a session boundary without a priority queue", 
     releaseAcknowledgement?.();
     await Promise.allSettled(operations);
     await reconcilePool.closeSessionTranscriptReconcileWorkerPool();
-    await closeAurotroneAgentDatabasesAsync(stateDir);
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync(stateDir);
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
   }
 });

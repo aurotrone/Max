@@ -5,9 +5,9 @@ import {
   normalizeAgentRunTimeoutPhase,
   normalizeProviderStarted,
   type AgentRunTimeoutPhase,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/agent-run-terminal-outcome";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { STOPPED_RUN_TOOL_RESULT_TEXT } from "../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import { hasLifecycleErrorCode as hasAgentRunAbortCode } from "../infra/agent-lifecycle-error.js";
@@ -25,13 +25,13 @@ export {
   AGENT_RUN_RESTART_ABORT_STOP_REASON,
   AGENT_RUN_SUPERSEDED_STOP_REASON,
   isAbortedAgentStopReason,
-} from "@aurotrone/normalization-core/agent-run-terminal-outcome";
+} from "@max/normalization-core/agent-run-terminal-outcome";
 export const AGENT_RUN_RESTART_ABORT_ERROR = "agent run aborted for restart" as const;
 export const AGENT_RUN_SUPERSEDED_ERROR = "agent run superseded by a newer session writer" as const;
 
-export const AGENT_RUN_RESTART_ABORT_ERROR_CODE = "AUROTRONE_RESTART_ABORT";
+export const AGENT_RUN_RESTART_ABORT_ERROR_CODE = "MAX_RESTART_ABORT";
 const AGENT_RUN_SUPERSEDED_ABORT_ERROR_CODE = "AGENT_RUN_SUPERSEDED_ABORT";
-const AGENT_RUN_DIRECT_ABORT_ERROR_CODE = "AUROTRONE_DIRECT_ABORT";
+const AGENT_RUN_DIRECT_ABORT_ERROR_CODE = "MAX_DIRECT_ABORT";
 
 const CHAT_ABORT_DIAGNOSTIC_REASONS = [
   "user-stop",

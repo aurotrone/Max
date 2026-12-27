@@ -5,7 +5,7 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type * as SessionEntryRuntime from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { encodePngRgba } from "../../media/png-encode.js";
 import type { loadWebMedia } from "../../media/web-media.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
@@ -49,7 +49,7 @@ export function createMediaRequesterReadMock(
   };
 }
 
-function mediaConfig(kind: MediaKind, primary: string, timeoutMs?: number): AurotroneConfig {
+function mediaConfig(kind: MediaKind, primary: string, timeoutMs?: number): MaxConfig {
   return { agents: { defaults: { mediaModels: { [kind]: { primary, timeoutMs } } } } };
 }
 

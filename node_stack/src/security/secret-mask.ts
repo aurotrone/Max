@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 
 export function maskApiKey(value: string): string {
   const trimmed = stripControlCharacters(value).trim();

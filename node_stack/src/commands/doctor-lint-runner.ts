@@ -47,8 +47,8 @@ import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import {
   resolveLegacyHeartbeatAgents,
   tryProjectRetiredHeartbeatConfig,
@@ -316,7 +316,7 @@ async function prepareDoctorLintExecution(
   };
   let snapshotExecution: DoctorLintExecution | undefined;
   try {
-    return await withAurotroneStateDatabaseReadSnapshot(
+    return await withMaxStateDatabaseReadSnapshot(
       async () => (snapshotExecution = await runStateChecks()),
       {
         env: sourceEnv,
@@ -540,7 +540,7 @@ async function executeDoctorLint(
   const warnings = findings.filter(
     (finding) =>
       !healthFindingMeetsSeverity(finding, sevMin) &&
-      (finding.errorCode === "AUROTRONE_STATE_LEASE_ABORTED" ||
+      (finding.errorCode === "MAX_STATE_LEASE_ABORTED" ||
         (isUpdateDoctorLintPass(stateView.sourceEnv) && finding.severity === "warning")),
   );
   const exitCode = exitCodeFromFindings(findings, sevMin);

@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCodexAttemptPreparationTiming } from "./attempt-preparation-timing.js";
 

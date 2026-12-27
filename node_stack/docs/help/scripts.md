@@ -11,17 +11,17 @@ title: "Scripts"
 ## Conventions
 
 - Scripts are **optional** unless referenced in docs or release checklists.
-- Prefer CLI surfaces when they exist (example: `aurotrone models status --check`).
+- Prefer CLI surfaces when they exist (example: `max models status --check`).
 - Assume scripts are host-specific. Read them before running on a new machine.
 
 ## Formatting and linting
 
 `pnpm format` writes formatting, `pnpm format:check` checks it, and `pnpm lint`
-runs the lint pipeline. The [local development tool selector](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/local.md#aurotrone-bun-fork)
-reference explains the pinned Aurotrone Bun fork, installation cache, supported
+runs the lint pipeline. The [local development tool selector](https://github.com/max/Max/blob/main/contributing/reference/test/local.md#max-bun-fork)
+reference explains the pinned Max Bun fork, installation cache, supported
 platforms, overrides, fallbacks, and CI parity. Use
-`AUROTRONE_FORMAT_TOOL=oxfmt pnpm format` to force oxfmt. The
-[formatter caller inventory](https://github.com/aurotrone/aurotrone/blob/main/scripts/README.md#formatting-and-lint-selection)
+`MAX_FORMAT_TOOL=oxfmt pnpm format` to force oxfmt. The
+[formatter caller inventory](https://github.com/max/Max/blob/main/scripts/README.md#formatting-and-lint-selection)
 lists dedicated formatters that retain oxfmt.
 
 ## Auth monitoring scripts
@@ -29,12 +29,12 @@ lists dedicated formatters that retain oxfmt.
 General model auth is covered in [Authentication](/gateway/authentication). The scripts below are a separate, optional system. They monitor a **Claude Code CLI subscription token** on a remote/headless host. They also let you re-authenticate from a phone:
 
 - `scripts/setup-auth-system.sh` - one-time setup: checks current auth, helps generate a long-lived `claude setup-token`, and prints systemd/Termux install steps.
-- `scripts/claude-auth-status.sh [full|json|simple]` - checks Claude Code + Aurotrone auth status.
-- `scripts/auth-monitor.sh` - polls status and sends a notification (via `aurotrone message send`, and/or ntfy.sh) when the token nears expiry, including its final hour while authentication remains usable. Env: `WARN_HOURS` (default `2`), `NOTIFY_PHONE`, `NOTIFY_NTFY`. Run on a schedule via the bundled `scripts/systemd/aurotrone-auth-monitor.{service,timer}` (every 30 minutes).
+- `scripts/claude-auth-status.sh [full|json|simple]` - checks Claude Code + Max auth status.
+- `scripts/auth-monitor.sh` - polls status and sends a notification (via `max message send`, and/or ntfy.sh) when the token nears expiry, including its final hour while authentication remains usable. Env: `WARN_HOURS` (default `2`), `NOTIFY_PHONE`, `NOTIFY_NTFY`. Run on a schedule via the bundled `scripts/systemd/max-auth-monitor.{service,timer}` (every 30 minutes).
 - `scripts/mobile-reauth.sh` - re-runs `claude setup-token` and prints URLs to open on a phone, for use over SSH from Termux.
 - `scripts/termux-quick-auth.sh`, `scripts/termux-auth-widget.sh` - Termux:Widget scripts. They SSH to the host and show a status toast. They open the re-auth console/instructions when auth has expired.
 
-To use a Claude CLI login with Aurotrone, follow [Claude CLI reuse](/gateway/authentication#anthropic-claude-cli-reuse). The Claude process owns its login credentials.
+To use a Claude CLI login with Max, follow [Claude CLI reuse](/gateway/authentication#anthropic-claude-cli-reuse). The Claude process owns its login credentials.
 
 ## GitHub read helper
 
@@ -42,13 +42,13 @@ Use `scripts/gh-read` when you want `gh` to use a GitHub App installation token 
 
 Required env:
 
-- `AUROTRONE_GH_READ_APP_ID`
-- `AUROTRONE_GH_READ_PRIVATE_KEY_FILE`
+- `MAX_GH_READ_APP_ID`
+- `MAX_GH_READ_PRIVATE_KEY_FILE`
 
 Optional env:
 
-- `AUROTRONE_GH_READ_INSTALLATION_ID` when you want to skip repo-based installation lookup
-- `AUROTRONE_GH_READ_PERMISSIONS` as a comma-separated override for the read permission subset to request
+- `MAX_GH_READ_INSTALLATION_ID` when you want to skip repo-based installation lookup
+- `MAX_GH_READ_PERMISSIONS` as a comma-separated override for the read permission subset to request
 
 Repo resolution order:
 
@@ -59,8 +59,8 @@ Repo resolution order:
 Examples:
 
 - `scripts/gh-read pr view 123`
-- `scripts/gh-read run list -R aurotrone/aurotrone`
-- `scripts/gh-read api repos/aurotrone/aurotrone/pulls/123`
+- `scripts/gh-read run list -R max/Max`
+- `scripts/gh-read api repos/max/Max/pulls/123`
 
 ## When adding scripts
 
@@ -69,5 +69,5 @@ Examples:
 
 ## Related
 
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md)
-- [Testing live](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-live.md)
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md)
+- [Testing live](https://github.com/max/Max/blob/main/contributing/help/testing-live.md)

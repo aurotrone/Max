@@ -17,10 +17,10 @@ import {
   testing,
 } from "./code-mode.test-support.js";
 
-const enabled = process.env.AUROTRONE_CODE_MODE_MEASURE === "1";
-const rounds = Number(process.env.AUROTRONE_CODE_MODE_MEASURE_ROUNDS ?? 12);
-const allocationSampling = process.env.AUROTRONE_CODE_MODE_MEASURE_ALLOCATIONS === "1";
-const diagnostics = channel("aurotrone.worker.task");
+const enabled = process.env.MAX_CODE_MODE_MEASURE === "1";
+const rounds = Number(process.env.MAX_CODE_MODE_MEASURE_ROUNDS ?? 12);
+const allocationSampling = process.env.MAX_CODE_MODE_MEASURE_ALLOCATIONS === "1";
+const diagnostics = channel("max.worker.task");
 type TaskTiming = {
   queueMs: number;
   preparationMs: number;

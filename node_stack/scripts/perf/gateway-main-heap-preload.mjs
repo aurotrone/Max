@@ -3,7 +3,7 @@ import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-if (isMainThread && process.argv.includes("gateway") && process.env.AUROTRONE_STATE_DIR) {
+if (isMainThread && process.argv.includes("gateway") && process.env.MAX_STATE_DIR) {
   if (!global.gc) {
     throw new Error("Gateway heap diagnostics require --expose-gc");
   }
@@ -48,7 +48,7 @@ if (isMainThread && process.argv.includes("gateway") && process.env.AUROTRONE_ST
       names.map((name) => [name, [...scripts].filter((url) => url.includes(name))]),
     );
     writeFileSync(
-      path.join(process.env.AUROTRONE_STATE_DIR, "main-heap-startup.json"),
+      path.join(process.env.MAX_STATE_DIR, "main-heap-startup.json"),
       JSON.stringify({
         pid: process.pid,
         elapsedMs,

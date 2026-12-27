@@ -26,7 +26,7 @@ describe("automatic local-model lean migration", () => {
     const entries = structuredClone(raw.agents.entries);
     expect(findLegacyConfigIssues(raw)).toContainEqual({
       path: "wizard.localModelLeanAutoModel",
-      message: expect.stringContaining('Run "aurotrone doctor --fix"'),
+      message: expect.stringContaining('Run "max doctor --fix"'),
     });
 
     const { changes } = applyRetiredMigrations(raw);

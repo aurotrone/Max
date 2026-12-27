@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { MatrixVerificationSummary } from "@aurotrone/matrix/test-api.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MatrixVerificationSummary } from "@max/matrix/test-api.js";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMatrixQaE2eeScenarioClient,

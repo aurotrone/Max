@@ -15,7 +15,7 @@ it("shows pending plugin reloads in the status-all overview", () => {
           "Plugin replacement queued behind 2 retained work item(s) for plugin composio, lobster; new agent runs wait up to the 600s drain budget. Press Ctrl+C to cancel the waiting reload.",
       },
     },
-    configPath: "/fixture/aurotrone.json",
+    configPath: "/fixture/max.json",
     secretDiagnosticsCount: 0,
   });
 
@@ -29,11 +29,11 @@ it("shows plugins that failed to load in the status overview", () => {
   const rows = buildStatusAllOverviewRows({
     ...params,
     summary: { ...params.summary, failedPlugins: ["acme-heartbeat"] },
-    configPath: "/fixture/aurotrone.json",
+    configPath: "/fixture/max.json",
     secretDiagnosticsCount: 0,
   });
 
   expect(rows.find(({ Item }) => Item === "Plugins not loaded")?.Value).toBe(
-    "acme-heartbeat · data kept; retried on next start · run aurotrone doctor",
+    "acme-heartbeat · data kept; retried on next start · run max doctor",
   );
 });

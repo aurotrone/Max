@@ -1,4 +1,4 @@
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import {
   classifyMSTeamsSendError as classify,

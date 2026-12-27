@@ -33,23 +33,23 @@ async function prepareOverride(base: string, canonicalize = false) {
 }
 
 function publicationFaultPreload(root: string, marker: string, scenario: string): string {
-  const nativeUrl = new URL("native.js", import.meta.resolve("@aurotrone/fs-safe/root")).href;
+  const nativeUrl = new URL("native.js", import.meta.resolve("@max/fs-safe/root")).href;
   return `
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import { __setNativeLoaderForTest, __loadBundledNativeForTest } from ${JSON.stringify(nativeUrl)};
-import { __setFsSafeTestHooksForTest } from ${JSON.stringify(import.meta.resolve("@aurotrone/fs-safe/test-hooks"))};
+import { __setFsSafeTestHooksForTest } from ${JSON.stringify(import.meta.resolve("@max/fs-safe/test-hooks"))};
 const root=${JSON.stringify(root)}, marker=${JSON.stringify(marker)}, scenario=${JSON.stringify(scenario)};
 const index=path.join(root,'dist/index.js');
 function inject(source,target) {
-  if (scenario==='publish-race' && path.basename(source).startsWith('.aurotrone-override-next-') && target===index && !fsSync.existsSync(marker)) {
+  if (scenario==='publish-race' && path.basename(source).startsWith('.max-override-next-') && target===index && !fsSync.existsSync(marker)) {
     fsSync.writeFileSync(index,'concurrent destination\\n',{flag:'wx'}); fsSync.writeFileSync(marker,'publication');
   }
   if (scenario==='restore-race') {
-    if(source===index && path.basename(target).startsWith('.aurotrone-override-previous-') && !fsSync.existsSync(marker)) {
+    if(source===index && path.basename(target).startsWith('.max-override-previous-') && !fsSync.existsSync(marker)) {
       fsSync.writeFileSync(index,'concurrent source\\n'); fsSync.writeFileSync(marker,'retained');
-    } else if(path.basename(source).startsWith('.aurotrone-override-previous-') && target===index && fsSync.readFileSync(marker,'utf8')==='retained') {
+    } else if(path.basename(source).startsWith('.max-override-previous-') && target===index && fsSync.readFileSync(marker,'utf8')==='retained') {
       fsSync.writeFileSync(index,'concurrent destination\\n',{flag:'wx'}); fsSync.writeFileSync(marker,'restoration');
     }
   }
@@ -65,7 +65,7 @@ __setNativeLoaderForTest(()=>{
   }};
 });
 __setFsSafeTestHooksForTest({beforePublishDirectorySync:(_method,target)=>{
-  const matches=scenario==='published-sync' ? target===index : scenario==='retained-sync' && path.basename(target).startsWith('.aurotrone-override-previous-');
+  const matches=scenario==='published-sync' ? target===index : scenario==='retained-sync' && path.basename(target).startsWith('.max-override-previous-');
   if(matches&&!fsSync.existsSync(marker)){fsSync.writeFileSync(marker,'sync failure');throw new Error('injected directory sync failure');}
 }});
 `;
@@ -77,7 +77,7 @@ it.each([
   ["retained-sync", "sync failure", "export {};\n"],
   ["published-sync", "sync failure", "export {};\n"],
 ])("preserves newer bytes or restores the original after %s", (scenario, markerText, contents) =>
-  withTestDir({ prefix: "aurotrone-override-publication-" }, async (base) => {
+  withTestDir({ prefix: "max-override-publication-" }, async (base) => {
     const { packageRoot, indexPath, plan } = await prepareOverride(base, true);
     const marker = path.join(base, "injected");
     const preload = `data:text/javascript,${encodeURIComponent(publicationFaultPreload(packageRoot, marker, scenario))}`;
@@ -95,7 +95,7 @@ it.each([
     await expect(fs.readFile(indexPath, "utf8")).resolves.toBe(contents);
     if (scenario === "restore-race") {
       const entries = await fs.readdir(path.dirname(indexPath));
-      const previous = entries.find((entry) => entry.startsWith(".aurotrone-override-previous-"));
+      const previous = entries.find((entry) => entry.startsWith(".max-override-previous-"));
       if (!previous) {
         throw new Error("Concurrent source was not retained for recovery");
       }
@@ -107,7 +107,7 @@ it.each([
 );
 
 it("publishes with the worker and dependencies captured before its runtime tree moves", () =>
-  withTestDir({ prefix: "aurotrone-override-retained-runtime-" }, async (base) => {
+  withTestDir({ prefix: "max-override-retained-runtime-" }, async (base) => {
     const { packageRoot, indexPath, plan } = await prepareOverride(base);
     const requestedRuntimeRoot = path.join(base, "runtime");
     await fs.mkdir(requestedRuntimeRoot);

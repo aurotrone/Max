@@ -12,12 +12,12 @@ Install the plugin, register the bot and Teams app, point Teams at a reachable e
 
 ## Bundled plugin
 
-Microsoft Teams ships as a bundled plugin in current Aurotrone releases; no separate install is required in the normal packaged build.
+Microsoft Teams ships as a bundled plugin in current Max releases; no separate install is required in the normal packaged build.
 
 On an older build or a custom install that excludes bundled Teams, install the npm package directly:
 
 ```bash
-aurotrone plugins install @aurotrone/msteams
+max plugins install @max/msteams
 ```
 
 Use the bare package to follow the current official release tag. Pin an exact version only when you need a reproducible install.
@@ -25,7 +25,7 @@ Use the bare package to follow the current official release tag. Pin an exact ve
 Local checkout (running from a git repo):
 
 ```bash
-aurotrone plugins install ./path/to/local/msteams-plugin
+max plugins install ./path/to/local/msteams-plugin
 ```
 
 Details: [Plugins](/tools/plugin)
@@ -52,11 +52,11 @@ Install and authenticate the devtunnel CLI if needed ([getting started guide](ht
 
 ```bash
 # One-time setup (persistent URL across sessions):
-devtunnel create my-aurotrone-bot --allow-anonymous
-devtunnel port create my-aurotrone-bot -p 18789 --protocol auto
+devtunnel create my-max-bot --allow-anonymous
+devtunnel port create my-max-bot -p 18789 --protocol auto
 
 # Each dev session:
-devtunnel host my-aurotrone-bot
+devtunnel host my-max-bot
 # Your endpoint: https://<tunnel-id>.devtunnels.ms/api/messages
 ```
 
@@ -75,13 +75,13 @@ remove that pin to close the old port.
 
 ```bash
 teams app create \
-  --name "Aurotrone" \
+  --name "Max" \
   --endpoint "https://<your-tunnel-url>/api/messages"
 ```
 
 This creates an Entra ID (Azure AD) application, generates a client secret, builds and uploads a Teams app manifest (with icons), and registers a Teams-managed bot (no Azure subscription needed). The output includes `CLIENT_ID`, `CLIENT_SECRET`, `TENANT_ID`, and a **Teams App ID**; it also offers to install the app in Teams directly.
 
-**4. Configure Aurotrone** using the credentials from the output:
+**4. Configure Max** using the credentials from the output:
 
 ```json5
 {
@@ -131,7 +131,7 @@ Group chats are blocked by default (`channels.msteams.groupPolicy: "allowlist"`)
 
 ## Goals
 
-- Talk to Aurotrone via Teams DMs, group chats, or channels.
+- Talk to Max via Teams DMs, group chats, or channels.
 - Replies always go back to the channel they arrived on.
 - Default to safe channel behavior (mentions required unless configured otherwise).
 
@@ -144,7 +144,7 @@ Group chats are blocked by default (`channels.msteams.groupPolicy: "allowlist"`)
 2. Create an **Azure Bot** (App ID + secret + tenant ID).
 3. Build a **Teams app package** referencing the bot, including the [RSC permissions](/channels/msteams/manifest-and-permissions#current-teams-rsc-permissions-manifest).
 4. Upload/install the Teams app into a team (or personal scope for DMs).
-5. Configure `msteams` in `~/.aurotrone/aurotrone.json` (or env vars) and start the gateway.
+5. Configure `msteams` in `~/.max/Max.json` (or env vars) and start the gateway.
 6. The Gateway serves Bot Framework webhook traffic on `/api/messages` at `gateway.port` (default `18789`), with Teams SDK JWT authentication.
 
 ### Step 1: Create Azure Bot
@@ -154,7 +154,7 @@ Group chats are blocked by default (`channels.msteams.groupPolicy: "allowlist"`)
 
    | Field              | Value                                                    |
    | ------------------ | -------------------------------------------------------- |
-   | **Bot handle**     | Your bot name, e.g., `aurotrone-msteams` (must be unique) |
+   | **Bot handle**     | Your bot name, e.g., `max-msteams` (must be unique) |
    | **Subscription**   | Select your Azure subscription                           |
    | **Resource group** | Create new or use existing                               |
    | **Pricing tier**   | **Free** for dev/testing                                 |
@@ -195,7 +195,7 @@ Creation of new multi-tenant bots was deprecated after 2025-07-31. Use **Single 
 - Create icons: `outline.png` (32x32) and `color.png` (192x192).
 - Zip `manifest.json`, `outline.png`, and `color.png` together.
 
-### Step 6: Configure Aurotrone
+### Step 6: Configure Max
 
 ```json5
 {
@@ -232,11 +232,11 @@ Teams cannot reach `localhost`. Use a persistent dev tunnel so the URL stays sta
 
 ```bash
 # One-time setup:
-devtunnel create my-aurotrone-bot --allow-anonymous
-devtunnel port create my-aurotrone-bot -p 18789 --protocol auto
+devtunnel create my-max-bot --allow-anonymous
+devtunnel port create my-max-bot -p 18789 --protocol auto
 
 # Each dev session:
-devtunnel host my-aurotrone-bot
+devtunnel host my-max-bot
 ```
 
 Alternatives: `ngrok http 18789` or `tailscale funnel 18789` (URLs may change each session). Use your configured Gateway port if it differs. When configuring a reverse proxy, expose only the required webhook path.

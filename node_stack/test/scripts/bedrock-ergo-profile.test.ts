@@ -11,9 +11,9 @@ const provider = "amazon-bedrock";
 const api = "bedrock-converse-stream";
 const modelId = "global.amazon.ergo-1.0";
 const params = { canonicalModelId: "amazon.ergo-1.0" };
-const profileId = "aurotrone/amazon-bedrock-ergo";
+const profileId = "max/amazon-bedrock-ergo";
 const identity = { provider, modelId, wireModelId: modelId };
-const route = { ...identity, runtime: "aurotrone" };
+const route = { ...identity, runtime: "max" };
 const medium = { requestedLevel: "medium", level: "medium", supported: true };
 const high = {
   requestedLevel: "high",
@@ -67,13 +67,13 @@ it("attributes the same medium to cold and registered Ergo routes", () => {
   for (const candidate of [cold, query.preparedModelProfile]) {
     const { resolved } = candidate.modelProfile;
     expect(resolved.profileId).toBe(profileId);
-    expect(resolved.context.classes).toContain("aurotrone:amazon-bedrock-ergo");
+    expect(resolved.context.classes).toContain("max:amazon-bedrock-ergo");
     expect(resolved.selection.source).toBe("class");
-    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
+    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["max/base", profileId]);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "medium" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "aurotrone/built-in",
+      packIdentity: "max/built-in",
       inherited: false,
     });
   }
@@ -168,5 +168,5 @@ it("waits for reasoning support before promoting an opaque backing's effort at s
     policy: plugin,
     previous: preparedModelProfile,
   });
-  expect(stale.modelProfile.resolved.profileId).toBe("aurotrone/base");
+  expect(stale.modelProfile.resolved.profileId).toBe("max/base");
 });

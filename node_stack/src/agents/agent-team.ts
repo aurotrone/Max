@@ -8,7 +8,7 @@ import {
   transformConfigFileWithRetry,
   withConfigMutationExclusive,
 } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { readAgentDeletionJournalForCreation } from "../state/agent-deletion-journal.read.js";
@@ -24,7 +24,7 @@ type TeamResult =
       coordinatorId: string;
       ambientOwnerId: string;
       agents: CreateAgentSuccess[];
-      config: AurotroneConfig;
+      config: MaxConfig;
       configHash?: string;
     }
   | { status: "error"; message: string; retainedAgents?: CreateAgentSuccess[] };
@@ -61,7 +61,7 @@ export async function createAgentTeam(
   return await withConfigMutationExclusive(async (lockedConfig) => {
     const snapshot = await readConfigFileSnapshot();
     if (!snapshot.valid) {
-      return { status: "error", message: "Cannot create a team from an invalid Aurotrone config." };
+      return { status: "error", message: "Cannot create a team from an invalid Max config." };
     }
     if (
       Object.hasOwn(params, "expectedConfigHash") &&

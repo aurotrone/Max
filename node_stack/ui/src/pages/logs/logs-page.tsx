@@ -1,5 +1,5 @@
 import "../../styles/logs.css";
-import type { LogsTailResult } from "@aurotrone/gateway-protocol";
+import type { LogsTailResult } from "@max/gateway-protocol";
 import { createMemo, createSignal, createStore, onSettled } from "solid-js";
 import { fnv1aUtf16 } from "../../../../src/shared/fnv1a.js";
 import { gatewayPresentationScope } from "../../app/gateway-presentation-scope.ts";
@@ -30,7 +30,7 @@ import {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-logs-page": HTMLAttributes<HTMLElement>;
+      "max-logs-page": HTMLAttributes<HTMLElement>;
     }
   }
 }
@@ -338,7 +338,7 @@ function LogsPage() {
   });
 
   return (
-    <aurotrone-logs-page>
+    <max-logs-page>
       <LogsView
         completion={completion()}
         refreshDisabled={!gateway.connected}
@@ -378,9 +378,9 @@ function LogsPage() {
         }}
         onExport={(lines, label) => {
           const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-          downloadTextFile(`aurotrone-logs-${label}-${stamp}.log`, `${lines.join("\n")}\n`);
+          downloadTextFile(`max-logs-${label}-${stamp}.log`, `${lines.join("\n")}\n`);
         }}
       />
-    </aurotrone-logs-page>
+    </max-logs-page>
   );
 }

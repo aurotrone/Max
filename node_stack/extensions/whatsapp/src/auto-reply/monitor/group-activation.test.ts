@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionEntry,
   upsertSessionEntry,
   type SessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/session-store-runtime";
+import { closeMaxAgentDatabasesAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterAll, describe, expect, it } from "vitest";
 import { resolveGroupActivationFor } from "./group-activation.js";
 
@@ -15,11 +15,11 @@ const DEFAULT_GROUP_SESSION_KEY = "agent:main:whatsapp:group:123@g.us";
 const WORK_GROUP_SESSION_KEY = `${DEFAULT_GROUP_SESSION_KEY}:thread:whatsapp-account-work`;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync(sessionRoot);
+    await closeMaxAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
-const sessionRoot = tempDirs.make("aurotrone-group-activation-");
+const sessionRoot = tempDirs.make("max-group-activation-");
 
 async function makeSessionStore(entries: Record<string, SessionEntry>) {
   const storePath = path.join(tempDirs.make("case-", sessionRoot), "sessions.json");
@@ -29,7 +29,7 @@ async function makeSessionStore(entries: Record<string, SessionEntry>) {
   return storePath;
 }
 
-function config(storePath: string, requireMention: boolean): AurotroneConfig {
+function config(storePath: string, requireMention: boolean): MaxConfig {
   return {
     channels: {
       whatsapp: { groups: { "*": { requireMention } }, accounts: { Default: {}, work: {} } },
@@ -48,7 +48,7 @@ function session(sessionId: string, updatedAt: number, groupActivation?: "always
   return { sessionId, updatedAt, ...(groupActivation ? { groupActivation } : {}) };
 }
 
-function resolve(cfg: AurotroneConfig, accountId = "work", sessionKey = WORK_GROUP_SESSION_KEY) {
+function resolve(cfg: MaxConfig, accountId = "work", sessionKey = WORK_GROUP_SESSION_KEY) {
   return resolveGroupActivationFor({
     cfg,
     accountId,

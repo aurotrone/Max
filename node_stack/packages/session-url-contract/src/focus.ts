@@ -1,4 +1,4 @@
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { normalizeControlUiBasePath, trimTrailingChar } from "./grammar.js";
 
 const FOCUS_SEGMENT = "/focus";

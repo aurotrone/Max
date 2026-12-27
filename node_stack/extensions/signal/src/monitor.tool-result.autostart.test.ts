@@ -1,10 +1,10 @@
-import { expectPairingReplyText } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectPairingReplyText } from "max/plugin-sdk/channel-test-helpers";
 import {
   PlatformMessageNotDispatchedError,
   toErrorObject as toLintErrorObject,
-} from "aurotrone/plugin-sdk/error-runtime";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { createNonExitingRuntime, waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/error-runtime";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { createNonExitingRuntime, waitForAbortSignal } from "max/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignalDaemonHandle } from "./daemon.js";
 import {
@@ -73,7 +73,7 @@ describe("monitorSignalProvider autostart", () => {
       transport: {
         kind: "managed-native",
         socketPath: "/private/signal/rpc",
-        configPath: "~/.aurotrone/signal-cli",
+        configPath: "~/.max/signal-cli",
       },
     });
     waitUntilReady.mockImplementationOnce(async ({ check }: { check: () => Promise<unknown> }) => {
@@ -84,7 +84,7 @@ describe("monitorSignalProvider autostart", () => {
     expectOptions(probeEndpoint, { socketPath: "/private/signal/rpc" });
     expectOptions(spawnDaemon, {
       socketPath: "/private/signal/rpc",
-      configPath: "~/.aurotrone/signal-cli",
+      configPath: "~/.max/signal-cli",
     });
     expect(checkSignal).toHaveBeenCalledWith("unix:///private/signal/rpc", expect.any(Number));
     expectOptions(stream, { baseUrl: "unix:///private/signal/rpc" });

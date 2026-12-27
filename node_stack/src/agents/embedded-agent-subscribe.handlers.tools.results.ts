@@ -1,11 +1,11 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord as readRecordField,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { readAutomationDisplayState } from "../infra/agent-run-registry.automation.js";
 import { consumeRootOptionToken } from "../infra/cli-root-options.js";
 import type {
@@ -197,17 +197,17 @@ export function extractLiveExecOutput(result: unknown): string | undefined {
   return output !== undefined ? truncateLiveExecOutput(output) : undefined;
 }
 
-function isAurotroneExecutable(token: string | undefined): boolean {
+function isMaxExecutable(token: string | undefined): boolean {
   const executable = normalizeOptionalLowercaseString(token);
-  return executable?.split(/[\\/]/).at(-1) === "aurotrone";
+  return executable?.split(/[\\/]/).at(-1) === "max";
 }
 
-function isAurotronePackageSpec(token: string | undefined): boolean {
+function isMaxPackageSpec(token: string | undefined): boolean {
   const packageSpec = normalizeOptionalLowercaseString(token);
-  return packageSpec?.startsWith("aurotrone@") === true && packageSpec.length > "aurotrone@".length;
+  return packageSpec?.startsWith("max@") === true && packageSpec.length > "max@".length;
 }
 
-function skipAurotronePackageRunner(
+function skipMaxPackageRunner(
   tokens: string[],
   startIndex: number,
 ): { commandIndex: number; acceptsPackageSpec: boolean } {
@@ -258,7 +258,7 @@ function skipAurotronePackageRunner(
   return { commandIndex, acceptsPackageSpec };
 }
 
-function isAurotroneCronAddShellCommand(args: unknown): boolean {
+function isMaxCronAddShellCommand(args: unknown): boolean {
   const record = asOptionalObjectRecord(args);
   const command = readStringValue(record?.command) ?? readStringValue(record?.cmd);
   if (!command || hasTopLevelShellControlOperator(command)) {
@@ -276,7 +276,7 @@ function isAurotroneCronAddShellCommand(args: unknown): boolean {
   while (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(tokens[commandIndex] ?? "")) {
     commandIndex += 1;
   }
-  const packageRunner = skipAurotronePackageRunner(tokens, commandIndex);
+  const packageRunner = skipMaxPackageRunner(tokens, commandIndex);
   commandIndex = packageRunner.commandIndex;
 
   let cliArgIndex = commandIndex + 1;
@@ -290,8 +290,8 @@ function isAurotroneCronAddShellCommand(args: unknown): boolean {
   const action = normalizeOptionalLowercaseString(tokens[cliArgIndex + 1]);
   const actionArgs = tokens.slice(cliArgIndex + 2);
   return (
-    (isAurotroneExecutable(tokens[commandIndex]) ||
-      (packageRunner.acceptsPackageSpec && isAurotronePackageSpec(tokens[commandIndex]))) &&
+    (isMaxExecutable(tokens[commandIndex]) ||
+      (packageRunner.acceptsPackageSpec && isMaxPackageSpec(tokens[commandIndex]))) &&
     (normalizeOptionalLowercaseString(tokens[cliArgIndex]) === "cron" ||
       normalizeOptionalLowercaseString(tokens[cliArgIndex]) === "automations") &&
     (action === "add" || action === "create") &&
@@ -300,7 +300,7 @@ function isAurotroneCronAddShellCommand(args: unknown): boolean {
 }
 
 export function didShellCronAddSucceed(args: unknown, result: unknown): boolean {
-  if (!isAurotroneCronAddShellCommand(args)) {
+  if (!isMaxCronAddShellCommand(args)) {
     return false;
   }
   const details = readExecToolDetails(result);

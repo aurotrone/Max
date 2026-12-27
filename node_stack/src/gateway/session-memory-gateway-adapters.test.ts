@@ -21,7 +21,7 @@ import {
   captureSessionEntrySourceAssertion,
 } from "../config/sessions/session-entry-source-authority.js";
 import { sessionEntryCommitGuardOptions } from "../config/sessions/session-source-authority.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   assertAssistantMediaPolicyCurrent,
   resolveAssistantMediaPolicy,
@@ -58,7 +58,7 @@ vi.mock("./session-worker-placement-context.js", () => ({
 }));
 
 const cfg = { agents: { entries: { main: {}, work: {} } } };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/incognito-adapters" };
+const env = { MAX_STATE_DIR: "/synthetic/incognito-adapters" };
 const sessionKey = "agent:main:dashboard:incognito-adapter";
 const siblingKey = "agent:main:dashboard:incognito-sibling";
 const otherKey = "agent:work:dashboard:incognito-other";
@@ -91,12 +91,12 @@ afterEach(async () => {
 });
 
 async function fixture(key = sessionKey) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   setRuntimeConfigSnapshot(cfg);
   const agentId = key.split(":")[1]!;
   const owner = memorySessionActorOwners.get({
     agentId,
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId, env }),
   });
   const actor = await owner.acquire(
     { sessionKey: key, database: owner.identity },
@@ -270,7 +270,7 @@ it("projects unbound memory watches from current facts with the existing recipie
       maxProtocol: 1,
       role: "operator",
       scopes: ["operator.admin"],
-      client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
+      client: { id: "max-control-ui", version: "test", platform: "test", mode: "webchat" },
     },
   };
   expect(project(client)).toEqual([
@@ -323,7 +323,7 @@ it("retains the memory transcript source through managed media reads and refuses
     cfg,
     agentId: "main",
     sessionKey,
-    stateDir: env.AUROTRONE_STATE_DIR,
+    stateDir: env.MAX_STATE_DIR,
     assertCurrent() {},
   };
   expect(await withManagedImageSessionRead(params, async () => "unexpected")).toBeNull();
@@ -333,7 +333,7 @@ it("retains the memory transcript source through managed media reads and refuses
     messages: [
       {
         eventId: "media-message",
-        message: { role: "assistant", content: "Media", __aurotrone: { id: "media-message" } },
+        message: { role: "assistant", content: "Media", __max: { id: "media-message" } },
       },
     ],
   });

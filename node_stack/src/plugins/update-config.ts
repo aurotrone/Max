@@ -1,6 +1,6 @@
 import path from "node:path";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveUserPath } from "../utils.js";
 import { normalizePluginsConfig, resolveEffectiveEnableState } from "./config-state.js";
@@ -171,7 +171,7 @@ export function resolveBridgeInstallRecord(params: {
 }
 
 function isBridgeChannelEnabledByConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   bridge: ExternalizedBundledPluginBridge;
 }): boolean {
   const channels = params.config.channels;
@@ -191,7 +191,7 @@ function isBridgeChannelEnabledByConfig(params: {
 }
 
 export function isExternalizedBundledPluginEnabled(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   bridge: ExternalizedBundledPluginBridge;
 }): boolean {
   const normalized = normalizePluginsConfig(params.config.plugins);
@@ -236,10 +236,10 @@ function replacePluginIdInList(
 }
 
 export function migratePluginConfigId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   fromId: string,
   toId: string,
-): AurotroneConfig {
+): MaxConfig {
   const plugins = cfg.plugins;
   if (fromId === toId || !plugins) {
     return cfg;

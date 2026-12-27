@@ -3,8 +3,8 @@ import path from "node:path";
 import type { SQLInputValue } from "node:sqlite";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { ensureAurotroneAgentSchema } from "../state/aurotrone-agent-db-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { ensureMaxAgentSchema } from "../state/max-agent-db-schema.js";
 import { dumpGitBackupDatabase, restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { expectDatabaseRows } from "./git-backup.test-support.js";
 import { createGlobalDatabase } from "./local-repository.schema.test-support.js";
@@ -46,7 +46,7 @@ it("restores only the generic store schema even when table names overlap the age
 it("restores historical agent data without migration and rejects incompatible version manifests", async () => {
   const version = 24;
   withDatabase(sourcePath, (source) => {
-    ensureAurotroneAgentSchema(source, "main", sourcePath, version);
+    ensureMaxAgentSchema(source, "main", sourcePath, version);
     source.exec(`
         DROP INDEX idx_agent_trajectory_runtime_run;
         CREATE INDEX idx_agent_trajectory_runtime_run
@@ -64,7 +64,7 @@ it("restores historical agent data without migration and rejects incompatible ve
     "PRAGMA integrity_check": [{ integrity_check: "ok" }],
   });
 
-  for (const invalidVersion of [AUROTRONE_AGENT_SCHEMA_VERSION, AUROTRONE_AGENT_SCHEMA_VERSION + 1]) {
+  for (const invalidVersion of [MAX_AGENT_SCHEMA_VERSION, MAX_AGENT_SCHEMA_VERSION + 1]) {
     await fs.writeFile(
       path.join(outputPath, "manifest.json"),
       JSON.stringify({ ...manifest, userVersion: invalidVersion }),

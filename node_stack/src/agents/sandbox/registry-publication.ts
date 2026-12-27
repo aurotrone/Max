@@ -1,5 +1,5 @@
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Selectable } from "kysely";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import type { SqliteCommitReceipt } from "../../infra/sqlite-commit-receipt.js";
@@ -10,7 +10,7 @@ import {
   type SqliteWorkerAdmissionFactory,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { observeSqliteWorkerAdmissionFinish } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
   createKeyedStateDomainPublication,
   type StateDomainChange,

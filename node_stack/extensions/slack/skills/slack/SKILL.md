@@ -1,7 +1,7 @@
 ---
 name: slack
-description: "Slack messaging workflows through Aurotrone's message tool."
-metadata: { "aurotrone": { "emoji": "💬", "requires": { "config": ["channels.slack"] } } }
+description: "Slack messaging workflows through Max's message tool."
+metadata: { "max": { "emoji": "💬", "requires": { "config": ["channels.slack"] } } }
 allowed-tools: ["message"]
 ---
 

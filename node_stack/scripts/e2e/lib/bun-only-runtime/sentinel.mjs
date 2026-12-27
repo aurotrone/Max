@@ -31,7 +31,7 @@ function shellQuote(value) {
 export function writeNodeSentinels(binDir, ledgerPath, names = nodeLaunchers) {
   fs.mkdirSync(binDir, { recursive: true });
   const script = `#!/bin/sh
-# Aurotrone Bun-only smoke: stand-in for a Node executable. Records the attempt, then fails.
+# Max Bun-only smoke: stand-in for a Node executable. Records the attempt, then fails.
 ledger=${shellQuote(ledgerPath)}
 b64() { printf '%s' "$1" | /usr/bin/base64 | /usr/bin/tr -d '\\n'; }
 argv=''
@@ -53,7 +53,7 @@ while [ "$depth" -lt 6 ] && [ -n "$pid" ] && [ "$pid" -gt 1 ] 2>/dev/null; do
 done
 line="{\\"v\\":1,\\"name\\":\\"$(b64 "\${0##*/}")\\",\\"exe\\":\\"$(b64 "$0")\\",\\"pid\\":$$,\\"ppid\\":$PPID,\\"cwd\\":\\"$(b64 "$PWD")\\",\\"argv\\":[$argv],\\"ancestors\\":[$ancestors]}"
 printf '%s\\n' "$line" >>"$ledger"
-printf '%s\\n' "aurotrone bun-only smoke: \${0##*/} is not available in a Bun-only install (attempt recorded)" >&2
+printf '%s\\n' "max bun-only smoke: \${0##*/} is not available in a Bun-only install (attempt recorded)" >&2
 exit 127
 `;
   for (const name of names) {

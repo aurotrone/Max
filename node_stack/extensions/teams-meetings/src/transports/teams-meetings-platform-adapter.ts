@@ -1,7 +1,7 @@
 import {
   MeetingPlatformAdapter,
   type MeetingBrowserJoinSession,
-} from "aurotrone/plugin-sdk/meeting-runtime";
+} from "max/plugin-sdk/meeting-runtime";
 import { teamsMeetingPageScripts } from "./teams-meetings-page-scripts.js";
 import {
   isRecoverableTeamsMeetingTab,
@@ -44,7 +44,7 @@ export const TEAMS_MEETINGS_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     participantIdentity: (transport) =>
       transport === "chrome-node"
         ? "Microsoft Teams guest in Chrome on a paired node"
-        : "Microsoft Teams guest in the Aurotrone Chrome profile",
+        : "Microsoft Teams guest in the Max Chrome profile",
   },
   nodeCommandName: "teamsmeetings.chrome",
   nodeConfigPath: "plugins.entries.teams-meetings.config.chromeNode.node",
@@ -64,7 +64,7 @@ export const TEAMS_MEETINGS_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<
     manualActionReasonPrefix: "teams",
     retryCaptions: true,
     unavailableMessage:
-      "Open the Aurotrone browser profile, finish the Teams sign-in, admission, or permission prompt, then retry.",
+      "Open the Max browser profile, finish the Teams sign-in, admission, or permission prompt, then retry.",
     origin: (meetingUrl) => {
       try {
         const origin = new URL(meetingUrl).origin;

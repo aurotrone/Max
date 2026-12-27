@@ -1,6 +1,6 @@
-import { createSessionProjection, reduceSessionProjection } from "@aurotrone/gateway-client/browser";
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { createSessionProjection, reduceSessionProjection } from "@max/gateway-client/browser";
+import type { BoardGetParams } from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   Errored,
   For,
@@ -457,7 +457,7 @@ function PluginSessionSummaryContent(props: PluginSessionSummaryProps) {
 }
 
 export const PluginSessionSummary = defineSolidBridge<PluginSessionSummaryProps>(
-  "aurotrone-plugin-session-summary",
+  "max-plugin-session-summary",
   PluginSessionSummaryContent,
   {
     properties: {
@@ -472,6 +472,6 @@ export const PluginSessionSummary = defineSolidBridge<PluginSessionSummaryProps>
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-plugin-session-summary": SolidBridgeElement<PluginSessionSummaryProps>;
+    "max-plugin-session-summary": SolidBridgeElement<PluginSessionSummaryProps>;
   }
 }

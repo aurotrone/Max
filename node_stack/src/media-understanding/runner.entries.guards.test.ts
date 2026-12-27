@@ -1,4 +1,4 @@
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveProviderRequestHeaders } from "../agents/provider-request-config.js";
@@ -54,7 +54,7 @@ function audioProvider(
 it.each(["provider capture prep", "DNS resolution"] as const)(
   "rechecks request authority after %s before upload",
   async (revokeAt) => {
-    await withAudioFixture("aurotrone-audio-authority", async ({ cache }) => {
+    await withAudioFixture("max-audio-authority", async ({ cache }) => {
       const paused = createDeferred();
       const resume = createDeferred();
       const pauseAt = async (stage: typeof revokeAt) => {
@@ -99,7 +99,7 @@ it.each(["provider capture prep", "DNS resolution"] as const)(
 );
 
 it("rechecks admission after attachment/auth preparation", async () => {
-  await withAudioFixture("aurotrone-admission-provider", async ({ cache }) => {
+  await withAudioFixture("max-admission-provider", async ({ cache }) => {
     const transcribeAudio = vi.fn(async () => ({ text: "must not upload" }));
     const assertCurrent = vi.fn(() => {
       throw new Error("admission expired");
@@ -119,7 +119,7 @@ it("rechecks admission after attachment/auth preparation", async () => {
 
 it("includes the catalog repair hint for a media provider contract", async () => {
   await expect(runAudio({ entry: { provider: "groq" } })).rejects.toThrow(
-    /Media provider not available: groq .*aurotrone plugins install .*@aurotrone\/groq-provider.*aurotrone plugins registry --refresh.*stop and start the gateway service.*aurotrone doctor --fix/,
+    /Media provider not available: groq .*max plugins install .*@max\/groq-provider.*max plugins registry --refresh.*stop and start the gateway service.*max doctor --fix/,
   );
 });
 
@@ -133,7 +133,7 @@ it.each([
     ownerId,
     appendConfigPathSegment("tools.media.audio.request.headers", sharedHeader),
   );
-  await withAudioFixture("aurotrone-media-header-owner", async ({ cache }) => {
+  await withAudioFixture("max-media-header-owner", async ({ cache }) => {
     const transcribeAudioWithContext = vi.fn<
       NonNullable<MediaUnderstandingProvider["transcribeAudioWithContext"]>
     >(async () => ok({ text: "transcribed" }));

@@ -7,22 +7,22 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
 const ENV_KEYS = [
   "HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
 ] as const;
 
 type ChatFinalPayload = {
@@ -36,17 +36,17 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 describe("Gateway allowlist command", () => {
   it("surfaces a pairing-store read failure through chat.send", { timeout: 90_000 }, async () => {
     const envSnapshot = captureEnv([...ENV_KEYS]);
-    const originalRead = stateReads.executeExistingAurotroneStateRead;
-    const read = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
+    const originalRead = stateReads.executeExistingMaxStateRead;
+    const read = vi.spyOn(stateReads, "executeExistingMaxStateRead");
     let faultArmed = false;
     let faultObserved = false;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     let finalTimeout: ReturnType<typeof setTimeout> | undefined;
 
     try {
-      const home = tempDirs.make("aurotrone-allowlist-gateway-");
-      const stateDir = path.join(home, ".aurotrone");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const home = tempDirs.make("max-allowlist-gateway-");
+      const stateDir = path.join(home, ".max");
+      const configPath = path.join(stateDir, "max.json");
       const workspaceDir = path.join(home, "workspace");
       await Promise.all([
         fs.mkdir(stateDir, { recursive: true }),
@@ -54,16 +54,16 @@ describe("Gateway allowlist command", () => {
       ]);
       for (const [key, value] of Object.entries({
         HOME: home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       })) {
         setTestEnvValue(key, value);
       }
@@ -137,7 +137,7 @@ describe("Gateway allowlist command", () => {
 
       expect(faultObserved).toBe(true);
       expect(extractFirstTextBlock(payload.message)).toContain(
-        "Paired allowFrom (store): unavailable (read failed). Retry this command; if it still fails, run aurotrone doctor.",
+        "Paired allowFrom (store): unavailable (read failed). Retry this command; if it still fails, run max doctor.",
       );
     } finally {
       if (finalTimeout) {

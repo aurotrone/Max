@@ -16,9 +16,9 @@ import {
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -33,7 +33,7 @@ declare global {
   }
 }
 
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let viewerId: string;
 let otherOwnerId: string;
 const modelResponses: ServerResponse[] = [];
@@ -70,15 +70,15 @@ const suite = createControlUiE2eSuite({
         () => provider.claim.release(),
       );
     try {
-      const owner = await createAurotroneTestInstance({
+      const owner = await createMaxTestInstance({
         name: "control-ui-session-roster-request-rate",
-        env: { VITEST: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+        env: { VITEST: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
         config: {
           agents: {
             ownership: "explicit",
             defaults: {
               model: "roster-fixture/echo",
-              models: { "roster-fixture/echo": { agentRuntime: { id: "aurotrone" } } },
+              models: { "roster-fixture/echo": { agentRuntime: { id: "max" } } },
               skipBootstrap: true,
               skills: [],
             },
@@ -189,8 +189,8 @@ suite.define(() => {
         url.hash = "token=" + encodeURIComponent(owner.gatewayToken);
         expect((await page.goto(url.toString()))?.status()).toBe(200);
         await waitForControlUiGatewayReady(page);
-        const roster = page.locator("aurotrone-sessions-page");
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const roster = page.locator("max-sessions-page");
+        const sidebar = page.locator("max-app-sidebar");
         const selected = sidebar.locator(`[data-session-key="${key}"]`);
         await roster.getByText("Initial rate proof", { exact: true }).first().waitFor();
         const readStatus = (request: (typeof lists)[number] | undefined) => ({

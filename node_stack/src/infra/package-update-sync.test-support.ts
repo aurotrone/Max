@@ -10,7 +10,7 @@ export function interceptStagedFileSync(parent: string, failure: Error, enabled 
     identity.isFile() &&
     fs
       .readdirSync(parent, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith(".aurotrone-shim-stage-"))
+      .filter((entry) => entry.isDirectory() && entry.name.startsWith(".max-shim-stage-"))
       .some(({ name }) =>
         fs.readdirSync(path.join(parent, name)).some((entry) => {
           const current = fs.lstatSync(path.join(parent, name, entry), { bigint: true });

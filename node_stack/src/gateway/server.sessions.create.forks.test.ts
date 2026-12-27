@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, onTestFinished, test, vi } from "vitest";
 import {
   providerContextTokenCacheKey,
@@ -879,7 +879,7 @@ test("sessions.create preserves write-scoped fresh selection but gates adopted r
     provider: "openai",
     modelId: "gpt-test-a",
     wireModelId: "gpt-test-a",
-    runtime: "aurotrone",
+    runtime: "max",
   });
   const queueSelection = (pathForStore: string) => {
     const queued: InternalFollowupRun = createQueueTestRun(

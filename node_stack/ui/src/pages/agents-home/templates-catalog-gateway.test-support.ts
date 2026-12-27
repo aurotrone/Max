@@ -14,13 +14,13 @@ import {
 } from "../../test-helpers/control-ui-e2e.ts";
 
 export const workflowOperator = {
-  packageName: "@aurotrone/workflow-operator",
+  packageName: "@max/workflow-operator",
   displayName: "Workflow Operator",
   summary: "Runs approved work across your tools.",
   latestVersion: "1.2.0",
   channel: "official",
   official: true,
-  ownerHandle: "aurotrone",
+  ownerHandle: "max",
   downloads: 1200,
   installs: 200,
   updatedAtMs: 1_790_000_000_000,
@@ -41,7 +41,7 @@ export const weeklyAutomations = [
     message: "Remind me of anything due before Friday.",
   },
 ] satisfies AuroHubTemplateCatalogDetail["contents"]["automations"];
-export const auditUrl = "https://aurohub.ai/aurotrone/templates/workflow-operator/security-audit";
+export const auditUrl = "https://aurohub.ai/max/templates/workflow-operator/security-audit";
 export const publishedAtMs = 1_780_000_000_000;
 export const soulExcerpt = "Keep the owner informed about approved workflows. ".repeat(24);
 export const skillExcerpt =
@@ -101,14 +101,14 @@ async function installTemplateCatalogGateway(
         content: [
           {
             type: "text",
-            text: "Try [Workflow Operator](/templates/packages/%40aurotrone%2Fworkflow-operator) or [another reference](/templates/packages/%40aurotrone%2Fworkflow-operator).",
+            text: "Try [Workflow Operator](/templates/packages/%40max%2Fworkflow-operator) or [another reference](/templates/packages/%40max%2Fworkflow-operator).",
           },
         ],
       },
     ],
     heldMethods: loading ? ["templates.catalog.search"] : [],
     featureMethods: [
-      "aurotrone.chat",
+      "max.chat",
       "templates.catalog.search",
       "templates.catalog.detail",
       "templates.catalog.preview",
@@ -163,17 +163,17 @@ async function installTemplateCatalogGateway(
               {
                 name: "Trip research",
                 source: "aurohub",
-                ref: "@aurotrone/trip-research",
+                ref: "@max/trip-research",
                 version: "2.0.0",
                 excerpt: skillExcerpt,
               },
             ],
             integrations: [
               {
-                name: "@aurotrone/workflow-tools",
+                name: "@max/workflow-tools",
                 kind: "plugin",
                 source: "aurohub",
-                ref: "@aurotrone/workflow-tools",
+                ref: "@max/workflow-tools",
                 version: "1.2.0",
               },
             ],
@@ -186,8 +186,8 @@ async function installTemplateCatalogGateway(
           {
             id: "workflow-tools",
             name: "Workflow Tools",
-            packageName: "@aurotrone/workflow-tools",
-            aurohubPackage: "@aurotrone/workflow-tools",
+            packageName: "@max/workflow-tools",
+            aurohubPackage: "@max/workflow-tools",
             version: "1.2.0",
             installed: true,
             enabled: true,

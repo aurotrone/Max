@@ -36,7 +36,7 @@ function snapshot(config: Record<string, unknown>, hash: string) {
     valid: true,
     raw: JSON.stringify(config),
     issues: [],
-    path: "/synthetic/aurotrone.json",
+    path: "/synthetic/max.json",
   };
 }
 

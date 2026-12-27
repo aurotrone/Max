@@ -5,7 +5,7 @@ it("reads persisted media through the browser transcript entry point", () => {
   expect(
     readTranscriptMediaEntries({
       role: "user",
-      __aurotrone: {
+      __max: {
         media: [{ path: "/synthetic/attachment.png", contentType: "image/png" }],
       },
     }),

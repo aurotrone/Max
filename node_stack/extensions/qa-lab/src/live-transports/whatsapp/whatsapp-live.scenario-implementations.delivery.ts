@@ -123,7 +123,7 @@ export const whatsappDeliveryScenarios = {
       return {
         configMode: "allowlist",
         expectReply: false,
-        input: `aurotroneqa blocked group should not reply with ${quietToken}`,
+        input: `maxqa blocked group should not reply with ${quietToken}`,
         matchText: quietToken,
         target: "group",
       };

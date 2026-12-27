@@ -1,6 +1,6 @@
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { resolveDefaultAgentId } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 
 const CODEX_AGENT_RUNTIME_ID = "codex";
 const CODEX_CATALOG_DEFAULT_MODEL_REF = "openai/gpt-6-astra";
@@ -10,7 +10,7 @@ export function resolveCodexCatalogCreateSession(
     PluginRuntime["modelConfig"],
     "resolveAllowedModelRef" | "resolveDefaultModelForAgent"
   >,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   requestedAgentId?: string,
 ): { model: string; agentRuntime: string } | undefined {
   if (!config) {

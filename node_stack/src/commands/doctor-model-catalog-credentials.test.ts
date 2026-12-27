@@ -27,21 +27,21 @@ import {
   PLUGIN_MODEL_CATALOG_GENERATED_BY,
   replacePersistedPluginModelCatalogs,
 } from "../agents/plugin-model-catalog.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   captureSqliteDatabaseAdmissions,
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { maybeMigrateModelCatalogCredentials } from "./doctor-model-catalog-credentials.js";
 import { createDoctorPrompter, type DoctorPrompter } from "./doctor-prompter.js";
 
@@ -51,17 +51,17 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note }));
 const tempDirs: string[] = [];
 
 function createState() {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-catalog-credentials-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-catalog-credentials-"));
   tempDirs.push(stateDir);
-  const env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
+  const env = { ...process.env, HOME: stateDir, MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
   return {
     agentDir,
     stateDir,
     env,
-    migrate: (cfg: AurotroneConfig = {}) =>
+    migrate: (cfg: MaxConfig = {}) =>
       maybeMigrateModelCatalogCredentials(migrationParams({ env }, cfg)),
   };
 }
@@ -75,7 +75,7 @@ function provider(apiKey: string) {
   };
 }
 
-function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: AurotroneConfig) {
+function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: MaxConfig) {
   return {
     cfg,
     env: state.env,
@@ -84,7 +84,7 @@ function migrationParams(state: { env: NodeJS.ProcessEnv }, cfg: AurotroneConfig
   };
 }
 
-const configWithKey = (key: string, name = "custom"): AurotroneConfig => ({
+const configWithKey = (key: string, name = "custom"): MaxConfig => ({
   models: { providers: { [name]: provider(key) } },
 });
 
@@ -139,10 +139,10 @@ function agentConfig(state: ReturnType<typeof createState>, agentId: string, age
 }
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   for (const dir of tempDirs.splice(0)) {
     const root = `${fs.realpathSync(dir)}${path.sep}`;
     closeAuthProfileReadPool({ kind: "root", rootPath: root });
@@ -180,7 +180,7 @@ describe("doctor model catalog credential migration", () => {
 
       const shared = loadPersistedSharedAuthProfileStore(state.env)!;
       expect(resolveSharedAuthStorePath(state.env)).toBe(
-        path.join(state.stateDir, "state", "aurotrone.sqlite"),
+        path.join(state.stateDir, "state", "max.sqlite"),
       );
       const local = loadPersistedAuthProfileStore(agentDir) ?? createAuthProfileStoreFixture({});
       expect(result.migrated).toBe(0);
@@ -215,7 +215,7 @@ describe("doctor model catalog credential migration", () => {
 
       expect(result).toMatchObject({ migrated: 0, removed: 0 });
       expect(result.warnings.join("\n")).toContain(
-        `aurotrone models auth logout 'custom:models-json' --agent '${agentId}' --yes`,
+        `max models auth logout 'custom:models-json' --agent '${agentId}' --yes`,
       );
       expect(loadPersistedAuthProfileStore(agentDir)).toEqual(local);
       expect(loadPersistedSharedAuthProfileStore(state.env)).toEqual(shared);
@@ -301,7 +301,7 @@ describe("doctor model catalog credential migration", () => {
       const state = createState();
       const agentDir = path.join(state.stateDir, "agents", agentId, "agent");
       fs.mkdirSync(agentDir, { recursive: true });
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: agentConfig(state, agentId, agentDir),
         ...configWithKey("${CUSTOM_PROVIDER_KEY}"),
       };

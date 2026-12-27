@@ -1,13 +1,13 @@
 import {
   resolveGatewayPublicOrigin,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
 
 type ViewerBaseUrlFieldName = "baseUrl" | "viewerBaseUrl";
 
 export function buildViewerUrl(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   viewerPath: string;
   baseUrl?: string;
   viewerBaseUrl?: string;
@@ -49,7 +49,7 @@ export function normalizeViewerBaseUrl(
   return parsed.toString().replace(/\/+$/, "");
 }
 
-function resolveGatewayBaseUrl(config: AurotroneConfig): string {
+function resolveGatewayBaseUrl(config: MaxConfig): string {
   const scheme = config.gateway?.tls?.enabled ? "https" : "http";
   const port = resolveGatewayPort(config);
   const customHost = config.gateway?.customBindHost?.trim();

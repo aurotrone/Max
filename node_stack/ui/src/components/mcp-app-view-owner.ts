@@ -1,7 +1,7 @@
 import { PostMessageTransport } from "@modelcontextprotocol/ext-apps/app-bridge";
-import { isMcpAppViewExpiredError } from "@aurotrone/gateway-protocol/gateway-error-details";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { isMcpAppViewExpiredError } from "@max/gateway-protocol/gateway-error-details";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { raceWithTimeout } from "@max/retry";
 import type { ApplicationContext } from "../app/context.ts";
 import { gatewayPresentationScope } from "../app/gateway-presentation-scope.ts";
 import { navigateMcpAppLink } from "../app/mcp-app-routing.ts";
@@ -13,7 +13,7 @@ import { parseMcpAppLink } from "../lib/mcp-app-route.ts";
 import { openExternalUrlSafe } from "../lib/open-external-url.ts";
 import { listen } from "../lib/reactive/listener.ts";
 import { observeResize } from "../lib/reactive/observers.ts";
-import { AurotroneAppBridge, bindMcpAppResourceHandlers } from "./mcp-app-bridge.ts";
+import { MaxAppBridge, bindMcpAppResourceHandlers } from "./mcp-app-bridge.ts";
 import { createMcpAppConfirm } from "./mcp-app-confirm.ts";
 import {
   buildMcpAppFrameHostContext,
@@ -526,9 +526,9 @@ export function createMcpAppView(
             detail: { sessionKey, viewId, state: modelContext },
           }),
         );
-      const bridge = new AurotroneAppBridge(
+      const bridge = new MaxAppBridge(
         null,
-        { name: "Aurotrone", version: "1.0.0" },
+        { name: "Max", version: "1.0.0" },
         buildMcpAppHostCapabilities(
           payload.csp,
           payload.messageSupported === true,

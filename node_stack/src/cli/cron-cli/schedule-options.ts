@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { expectDefined } from "@max/normalization-core/expect";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isValidCronExpression } from "../../cron/expression.js";
 import type { CronSchedule } from "../../cron/types.js";
 import { CronCliError } from "./cron-cli-error.js";
@@ -249,7 +249,7 @@ function resolveDirectSchedule(
     const atIso = parseAt(options.at, options.tz);
     if (!atIso) {
       throw new CronCliError(
-        "Aurotrone couldn’t use that run time. Use a date and time like 2030-01-15T09:00:00Z or a delay like 20m.",
+        "Max couldn’t use that run time. Use a date and time like 2030-01-15T09:00:00Z or a delay like 20m.",
       );
     }
     return { kind: "at", at: atIso };
@@ -258,7 +258,7 @@ function resolveDirectSchedule(
     const everyMs = parsePositiveCronDurationMs(options.every);
     if (!everyMs) {
       throw new CronCliError(
-        'Aurotrone couldn’t use that repeat interval. Use --every 10m or, when creating an automation, "every 10m".',
+        'Max couldn’t use that repeat interval. Use --every 10m or, when creating an automation, "every 10m".',
       );
     }
     return { kind: "every", everyMs };
@@ -267,7 +267,7 @@ function resolveDirectSchedule(
     const tz = parseCronTimezoneOption(options.tz);
     if (!isValidCronExpression(options.cronExpr, tz)) {
       throw new CronCliError(
-        `Aurotrone couldn’t use the cron expression “${options.cronExpr}”. For example, "0 7 * * *" means every day at 7:00 AM. Six-field expressions put seconds first.`,
+        `Max couldn’t use the cron expression “${options.cronExpr}”. For example, "0 7 * * *" means every day at 7:00 AM. Six-field expressions put seconds first.`,
       );
     }
     return {

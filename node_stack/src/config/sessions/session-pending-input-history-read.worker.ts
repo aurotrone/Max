@@ -1,4 +1,4 @@
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import { assertCapturedSessionEntryReadSource } from "./session-entry-read-source.js";
 import { readPendingInputHistoryInDatabase } from "./session-pending-input-history.kernel.js";
 import type {
@@ -9,7 +9,7 @@ import type {
 export function readPendingInputHistoryInWorker(
   request: PendingInputHistoryWorkerInput,
 ): PendingInputHistorySnapshot {
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     (database) => {
       assertCapturedSessionEntryReadSource(request.source, database);
       return readPendingInputHistoryInDatabase(database, request.query);

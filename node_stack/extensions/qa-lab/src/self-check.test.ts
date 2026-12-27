@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { qaChannelPlugin } from "../../qa-channel/api.js";
 import { startQaBusServer } from "./bus-server.js";
@@ -101,7 +101,7 @@ it("runs target-bound roundtrips and writes unique default or explicit reports",
   expect(second.outputPath).not.toBe(first.outputPath);
   expect(explicit.outputPath).toBe(outputPath);
   for (const result of [first, second, explicit]) {
-    expect(result.report).toContain("# Aurotrone QA E2E Self-Check");
+    expect(result.report).toContain("# Max QA E2E Self-Check");
     expect(result.report).toContain("### Synthetic Slack-class roundtrip");
     expect(await readFile(result.outputPath, "utf8")).toBe(result.report);
   }

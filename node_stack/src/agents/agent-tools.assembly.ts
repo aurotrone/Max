@@ -2,7 +2,7 @@ import { messageToolOwnsVisibleReply } from "../auto-reply/source-reply-delivery
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
 import { readScheduledToolTargets } from "../cron/execution-context-registry.js";
 import { resolveEventSessionRoutingPolicy } from "../infra/event-session-routing.js";
-import { mergeGatewayAgentCliPath } from "../infra/aurotrone-cli-shim.js";
+import { mergeGatewayAgentCliPath } from "../infra/max-cli-shim.js";
 import { appendRuntimePluginToolGrant } from "../plugins/tool-grant-allowlist.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { readSessionForkSource } from "../sessions/input-provenance.js";
@@ -59,7 +59,7 @@ import {
 import { isMemoryScribeSelection } from "./knowledge-scribe-scope.js";
 import { resolveExecToolConfig } from "./lazy-exec-tool.js";
 import { resolveLocalModelLeanPreserveToolNames } from "./local-model-lean.js";
-import { gateToolsByClientCaps } from "./aurotrone-tools.client-caps.js";
+import { gateToolsByClientCaps } from "./max-tools.client-caps.js";
 import { holdParticipationTool } from "./participation-access-hold.js";
 import { filterParticipationTools } from "./participation-ceiling.js";
 import { prepareCoreToolPolicy } from "./prepared-tool-surface.js";
@@ -83,7 +83,7 @@ import { AUTOMATIONS_TOOL_NAME } from "./tools/automations-tool-name.js";
 import { replaceWithEffectiveCronCreatorToolAllowlist } from "./tools/cron-tool-creator-cap.js";
 import { prepareSessionPortalToolAccess } from "./tools/session-portal-target.js";
 
-export function* assembleAurotroneCodingTools(
+export function* assembleMaxCodingTools(
   options?: InternalCodingToolsOptions,
   skillReadResources?: SkillReadResources,
   onPolicyFilter?: (event: ToolPolicyFilterEvent) => void,
@@ -180,12 +180,12 @@ export function* assembleAurotroneCodingTools(
     includeBaseCodingTools: includeCoreTools,
     includeShellTools: includeCoreTools,
     includeChannelTools: includeCoreTools,
-    includeAurotroneTools: includeCoreTools,
+    includeMaxTools: includeCoreTools,
     includePluginTools: true,
   };
   const includeBaseCodingTools = includeCoreTools && toolConstructionPlan.includeBaseCodingTools;
   const includeShellTools = includeCoreTools && toolConstructionPlan.includeShellTools;
-  const includeAurotroneTools = includeCoreTools && toolConstructionPlan.includeAurotroneTools;
+  const includeMaxTools = includeCoreTools && toolConstructionPlan.includeMaxTools;
   const includeChannelTools = toolConstructionPlan.includeChannelTools;
   const includePluginTools = toolConstructionPlan.includePluginTools;
   const fsPolicy = {
@@ -387,7 +387,7 @@ export function* assembleAurotroneCodingTools(
     requesterAgentIdOverride: executionAgentId,
   };
   const ringZeroTools =
-    includeAurotroneTools && !isMemoryFlushRun ? getActiveAgentRingZeroTools() : [];
+    includeMaxTools && !isMemoryFlushRun ? getActiveAgentRingZeroTools() : [];
   const toolSearchTools =
     toolSearchControlsEnabled && ringZeroTools.length === 0
       ? createToolSearchTools({
@@ -438,7 +438,7 @@ export function* assembleAurotroneCodingTools(
     ),
   );
   const pluginToolsOnly = gateToolsByClientCaps(
-    skipOrdinaryToolConstruction || includeAurotroneTools || !includePluginTools
+    skipOrdinaryToolConstruction || includeMaxTools || !includePluginTools
       ? []
       : yield {
           pluginTools: {
@@ -467,7 +467,7 @@ export function* assembleAurotroneCodingTools(
   const assembledTools: AnyAgentTool[] = [
     ...scheduledCoreTools,
     ...channelTools,
-    ...(!skipOrdinaryToolConstruction && includeAurotroneTools
+    ...(!skipOrdinaryToolConstruction && includeMaxTools
       ? mergeAgentRingZeroTools(
           ringZeroTools,
           yield {
@@ -547,7 +547,7 @@ export function* assembleAurotroneCodingTools(
       : pluginToolsOnly),
     ...toolSearchTools,
   ];
-  options?.recordToolPrepStage?.("aurotrone-tools");
+  options?.recordToolPrepStage?.("max-tools");
   const tools = preparedTools
     ? [...new Map([...assembledTools, ...preparedTools].map((tool) => [tool.name, tool])).values()]
     : assembledTools;
@@ -673,7 +673,7 @@ export function* assembleAurotroneCodingTools(
     inheritedToolAllowlist,
     delegatedToolDenyFloor,
     inheritedToolDenylist,
-    includeAurotroneTools,
+    includeMaxTools,
     isMemoryFlushRun,
   });
   if (options?.childToolPolicyCapture) {

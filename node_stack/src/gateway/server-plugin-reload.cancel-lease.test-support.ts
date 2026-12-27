@@ -14,7 +14,7 @@ export async function verifyCancelledDrainRollbackLease(
   createRecoveryFixture: RecoveryFixtureFactory,
   stateDir: string,
 ) {
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const cancellation = new AbortController();
   const rollbackGate = createEnteredGate();
   let reloadLease: PluginLifecycleLeaseContext | undefined;
@@ -72,7 +72,7 @@ export async function verifyCancelledDrainRollbackLease(
     expect(instance.run(() => "still serving")).toBe("still serving");
     instance.retainWork()();
     expect(() => cancelledLease.assertOwned()).toThrowError(
-      expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_ABORTED" }),
+      expect.objectContaining({ code: "MAX_STATE_LEASE_ABORTED" }),
     );
     await expect(
       withPluginLifecycleLease({ env, waitMs: 0 }, async (lease) => {

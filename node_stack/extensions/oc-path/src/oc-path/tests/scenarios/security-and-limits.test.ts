@@ -37,7 +37,7 @@ it("strips leading UTF-8 BOM from path string", () => {
   expect(parseOcPath("﻿oc://X/Y").file).toBe("X");
 });
 
-it("negative numeric key on object resolves as literal key (aurotrone#59934)", () => {
+it("negative numeric key on object resolves as literal key (max#59934)", () => {
   const ast = parseJsonc('{"groups":{"-5028303500":{"requireMention":false}}}');
   const m = resolveOcPath(ast, parseOcPath("oc://config/groups.-5028303500.requireMention"));
   expect(m?.kind).toBe("leaf");
@@ -95,7 +95,7 @@ it("jsonl per-line parser flags malformed deeply-nested values", () => {
   expect(parseJsonl(nested + "\n").lines).toEqual([{ kind: "malformed", line: 1, raw: nested }]);
 });
 it("formatOcPath rejects a struct carrying the redaction sentinel", () => {
-  expect(() => formatOcPath({ file: "AGENTS.md", section: "__AUROTRONE_REDACTED__" })).toThrow(
+  expect(() => formatOcPath({ file: "AGENTS.md", section: "__MAX_REDACTED__" })).toThrow(
     /sentinel literal/,
   );
 });

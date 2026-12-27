@@ -1,22 +1,22 @@
 # Plugin runtime helpers for first-party plugins
 
-Contributor notes for SDK runtime helpers that only first-party or official plugins use. The public reference is [Plugin runtime helpers](https://docs.aurotrone.ai/plugins/sdk-runtime).
+Contributor notes for SDK runtime helpers that only first-party or official plugins use. The public reference is [Plugin runtime helpers](https://docs.max.ai/plugins/sdk-runtime).
 
 ## SQLite
 
 - `startSqliteReadOnlyLocationAsync(path, { signal })` from the private `sqlite-runtime` facade imports an external SQLite database. Snapshot preparation, native flushes, and staging retirement run outside the Gateway thread. Await `preparation.result` to read its private `location`, and always await `preparation.startClose().result` in `finally`, including when preparation fails. Keep readers closed before disposal; cleanup failure rejects instead of reporting a successful import.
-- `openAurotroneAgentSqliteWorkerStoreV2` from `sqlite-runtime` admits cold agent storage without a writable native handle. Its required live authority runs inside worker grants and must not read the same database or block. Put same-database predicates in the paired worker transaction. `prepare()` owns creation; `executeExisting` keeps missing storage absent. `terminalSignal` aborts with the terminal failure reason after accepted publications settle; retained consumers must stop reusing the store and reacquire through their admission owner. Idle retirement and `close()` do not abort the signal, and an aborted signal never authorizes replaying an acknowledged or unknown-outcome write.
+- `openMaxAgentSqliteWorkerStoreV2` from `sqlite-runtime` admits cold agent storage without a writable native handle. Its required live authority runs inside worker grants and must not read the same database or block. Put same-database predicates in the paired worker transaction. `prepare()` owns creation; `executeExisting` keeps missing storage absent. `terminalSignal` aborts with the terminal failure reason after accepted publications settle; retained consumers must stop reusing the store and reacquire through their admission owner. Idle retirement and `close()` do not abort the signal, and an aborted signal never authorizes replaying an acknowledged or unknown-outcome write.
 - `readSqliteDatabaseWriteRevision` (from `sqlite-worker-runtime`): PostgreSQL owners that keep a snapshot across their own commit capture the revision under the writer lock and accept only that commit's advance. Read the scope token before the final revision check.
 
 ## Browser meetings
 
-- `registerMeetingPluginRuntime` from `aurotrone/plugin-sdk/meeting-plugin-entry` lets official plugins with a custom meeting entry share one runtime between Gateway handlers and the registered live-caption source; both wait for its initial transcript policy.
-- The production-private `aurotrone/plugin-sdk/meeting-config` subpath exports `resolveMeetingChromeConfig`, `resolveMeetingRealtimeConfig`, and `buildMeetingConfigAudioCommands`. They parse common Chrome, audio, realtime, and provider-map fields from object records without loading meeting engines or transports. The adapter keeps its format aliases, in-call timeout default, realtime instructions, and transcription-provider default.
+- `registerMeetingPluginRuntime` from `max/plugin-sdk/meeting-plugin-entry` lets official plugins with a custom meeting entry share one runtime between Gateway handlers and the registered live-caption source; both wait for its initial transcript policy.
+- The production-private `max/plugin-sdk/meeting-config` subpath exports `resolveMeetingChromeConfig`, `resolveMeetingRealtimeConfig`, and `buildMeetingConfigAudioCommands`. They parse common Chrome, audio, realtime, and provider-map fields from object records without loading meeting engines or transports. The adapter keeps its format aliases, in-call timeout default, realtime instructions, and transcription-provider default.
 
 ## Media worker imports
 
-- Official plugin sources use `resolveFfmpegBin` from the private `aurotrone/plugin-sdk/media-ffmpeg` runtime. It uses the same trusted system paths as the media runtime and keeps media generation and agent runtimes out of source audio worker startup. It has a JavaScript-only host export; its declarations are excluded from the package. The official plugin publication builder emits `media-runtime` for this import, including worker entries, so published plugins work on hosts that predate `media-ffmpeg`.
-- Official audio workers use `createRealtimeVoiceOutputActivityTracker` and `isRealtimeVoiceAudioAudible` from the private `aurotrone/plugin-sdk/realtime-voice-playback` runtime to avoid loading voice session and agent runtimes from source. The publication builder emits the `aurotrone/plugin-sdk/realtime-voice` host import for these helpers, including worker entries. The source facade has a JavaScript-only host export; its declarations are excluded from the package.
+- Official plugin sources use `resolveFfmpegBin` from the private `max/plugin-sdk/media-ffmpeg` runtime. It uses the same trusted system paths as the media runtime and keeps media generation and agent runtimes out of source audio worker startup. It has a JavaScript-only host export; its declarations are excluded from the package. The official plugin publication builder emits `media-runtime` for this import, including worker entries, so published plugins work on hosts that predate `media-ffmpeg`.
+- Official audio workers use `createRealtimeVoiceOutputActivityTracker` and `isRealtimeVoiceAudioAudible` from the private `max/plugin-sdk/realtime-voice-playback` runtime to avoid loading voice session and agent runtimes from source. The publication builder emits the `max/plugin-sdk/realtime-voice` host import for these helpers, including worker entries. The source facade has a JavaScript-only host export; its declarations are excluded from the package.
 
 ## Memory Core storage
 
@@ -78,18 +78,18 @@ retention remain unchanged, so this cutover requires no data migration.
 
 ## Per-agent SQLite writes
 
-Public summary: [State and system](https://docs.aurotrone.ai/plugins/sdk-runtime/state-and-system#per-agent-sqlite-writes).
+Public summary: [State and system](https://docs.max.ai/plugins/sdk-runtime/state-and-system#per-agent-sqlite-writes).
 
 Bundled and official plugins that already use the private `sqlite-runtime`
-facade use `openAurotroneAgentSqliteWorkerStoreV2` with required live authority.
+facade use `openMaxAgentSqliteWorkerStoreV2` with required live authority.
 Send serializable domain commands to its paired backend, explicitly await
 `prepare()` when creation is required, and close the store after accepted work
 settles. `executeExisting` preserves absence. See the
-[native SQLite migration](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
+[native SQLite migration](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#replace-native-sqlite-runtime-writes).
 This remains an internal runtime facade, not a typed public SDK entrypoint for
 third-party plugins.
 
-The deprecated `withAurotroneAgentDatabaseWrite` and raw-handle exports retain
+The deprecated `withMaxAgentDatabaseWrite` and raw-handle exports retain
 their native callback ordering through the announced stable deprecation period. Awaiting their
 admission does not move callbacks off the host. Actual legacy use shares the
 per-plugin capability-family warning budget; explicit read-only inspection,
@@ -106,7 +106,7 @@ operations before using the resulting model or thinking state. Other
 SessionManager transcript writes use their awaited `Async` companions through
 the same shared SQLite worker. They retain the caller's live write authority,
 commit before dependent publication, and preserve the loaded view on failure
-before commit. See the [complete session migration table](https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
+before commit. See the [complete session migration table](https://docs.max.ai/plugins/sdk-migration/how-to-migrate#await-session-transcript-persistence).
 
 Use `await SessionManager.appendMessageToTranscriptAsync(...)` for static appends
 of ordinary, custom, or Bash execution messages. It resolves to the persisted
@@ -161,10 +161,10 @@ reconstruction makes the existing manager refuse further transcript access;
 discard it and reopen through the session owner after resolving the read failure.
 Retrying the append would duplicate a write that already committed.
 
-The signature is `withAurotroneAgentDatabaseWrite(options, operation, expectedDatabase?)`.
+The signature is `withMaxAgentDatabaseWrite(options, operation, expectedDatabase?)`.
 `options` uses the existing agent database options, including the required
 `agentId` and optional concrete `path`. The synchronous `operation` receives the
-`AurotroneAgentDatabase`; the returned promise resolves to its result after the
+`MaxAgentDatabase`; the returned promise resolves to its result after the
 operation settles. Without `expectedDatabase`, the helper also owns asynchronous
 database-open admission. The helper captures the environment, selected state
 directory, and database path before waiting, so changing the working directory does not retarget
@@ -174,7 +174,7 @@ For an already borrowed handle, pass its exact `DatabaseSync` as the third
 argument. After waiting, the helper rejects a closed or replaced handle rather
 than opening a replacement on its behalf. Keep the original borrow alive until
 the operation settles. The caller still owns transactions and authorization.
-For large native publications, `openAurotroneAgentSqliteWorkerStore(options, borrowedDb, { moduleUrl, input })`
+For large native publications, `openMaxAgentSqliteWorkerStore(options, borrowedDb, { moduleUrl, input })`
 retains the original borrowed handle and physical identity. Its
 `run(operation, assertCurrent)` joins the existing agent writer queue and borrows
 the shared agent executor for the complete operation. The module exports
@@ -222,10 +222,10 @@ and synchronous `applyPreparedChanges(db)`:
 ```typescript
 import {
   runSqliteImmediateTransactionSync,
-  withAurotroneAgentDatabaseWrite,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  withMaxAgentDatabaseWrite,
+} from "max/plugin-sdk/sqlite-runtime";
 
-await withAurotroneAgentDatabaseWrite(
+await withMaxAgentDatabaseWrite(
   { agentId, path: databasePath },
   ({ db }) =>
     runSqliteImmediateTransactionSync(db, () => {
@@ -246,14 +246,14 @@ For preparation that can repeat after SQLite lock contention,
 `runSqliteImmediateTransaction(db, prepare, options, admit)` accepts the same
 owner's admission callback. `prepare` runs before admission and returns a
 synchronous transaction callback. Pass `(write) =>
-withAurotroneAgentDatabaseWrite(databaseOptions, write, borrowedDb)` as `admit`;
+withMaxAgentDatabaseWrite(databaseOptions, write, borrowedDb)` as `admit`;
 do not place asynchronous preparation inside the admitted callback. The helper
 rechecks transaction state after waiting and never repeats a callback that
 already entered its transaction.
 
-`withAurotroneAgentDatabaseWrite` does not start a transaction, grant an authority
+`withMaxAgentDatabaseWrite` does not start a transaction, grant an authority
 lease, or coordinate unrelated processes. Raw SQLite calls outside admission bypass it, and existing
 synchronous APIs do not become asynchronous automatically. A rejected stale-owner
 write must return to its lifecycle owner for recovery, not retry with a replacement
 handle. For storage design and migration requirements, see
-[Database schemas](https://docs.aurotrone.ai/reference/database-schemas).
+[Database schemas](https://docs.max.ai/reference/database-schemas).

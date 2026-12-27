@@ -31,10 +31,10 @@ import { ABANDONED_UPDATE_RUN_MS } from "../../infra/update-run-timeouts.js";
 import { ExitError } from "../../runtime.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
   createLegacyLauncherFixture,
@@ -69,9 +69,9 @@ vi.mock("../../config/config.js", () => ({
   assertConfigWriteAllowedInCurrentMode: mocks.configWriteAllowed,
   readConfigFileSnapshot: mocks.readConfig,
 }));
-vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
-  assertAurotroneStateWriteAllowedAtPath: mocks.ownershipAllowed,
+vi.mock("../../state/max-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/max-state-ownership-preflight.js")>()),
+  assertMaxStateWriteAllowedAtPath: mocks.ownershipAllowed,
 }));
 vi.mock("../daemon-cli/restart-health-probe.js", () => ({
   resolveGatewayRestartProbeContext: async () => ({ config: {}, auth: undefined }),
@@ -129,8 +129,8 @@ function seedRun(
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(Date, "now").mockReturnValue(now);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-update-repair-"));
-  const root = tempDirs.make("aurotrone-update-repair-install-");
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-update-repair-"));
+  const root = tempDirs.make("max-update-repair-install-");
   fs.mkdirSync(path.join(root, "dist"));
   writeFixtureJsonSync(path.join(root, "package.json"), { version: "2026.9.3" });
   writeFixtureJsonSync(path.join(root, "dist", "build-info.json"), { buildId: "installed-build" });
@@ -148,8 +148,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
@@ -157,7 +157,7 @@ afterEach(async () => {
 
 describe("update repair ledger recovery", () => {
   it("refreshes the selected legacy launcher only after repair admission", async () => {
-    const fixture = createLegacyLauncherFixture(process.env.AUROTRONE_STATE_DIR!);
+    const fixture = createLegacyLauncherFixture(process.env.MAX_STATE_DIR!);
     mocks.resolveRoot.mockResolvedValue(fixture.root);
     mocks.ownershipAllowed.mockRejectedValueOnce(new Error("read-only fixture"));
     await expect(updateRepairCommand({ json: true })).rejects.toThrow("read-only fixture");
@@ -169,10 +169,10 @@ describe("update repair ledger recovery", () => {
   it("tells operators to stop the live Gateway owner before repair", async () => {
     const run = seedRun();
     mocks.ownershipAllowed.mockRejectedValueOnce(
-      new GatewayStateOwnerContentionError("/fixture/state/aurotrone.sqlite"),
+      new GatewayStateOwnerContentionError("/fixture/state/max.sqlite"),
     );
     await expect(updateRepairCommand({ json: true })).rejects.toThrow(
-      /Stop the Gateway first \(aurotrone gateway stop --force\)/,
+      /Stop the Gateway first \(max gateway stop --force\)/,
     );
     expect(mocks.finalize).not.toHaveBeenCalled();
     expect(getUpdateRun(run.runId)).toEqual(run);
@@ -237,7 +237,7 @@ describe("update repair ledger recovery", () => {
         ? vi.spyOn(updateCheck, "fetchNpmTagVersion").mockResolvedValue({ tag, version: target })
         : undefined;
       const detail =
-        "Update refused: package manager owner is unknown; no changes were made. Run this Aurotrone install through its active npm, pnpm, or Bun global shim, or reinstall it with that package manager, then retry.";
+        "Update refused: package manager owner is unknown; no changes were made. Run this Max install through its active npm, pnpm, or Bun global shim, or reinstall it with that package manager, then retry.";
       const captureSteps: UpdateRunRecord["steps"] = [
         {
           step: "original-state-capture",
@@ -385,7 +385,7 @@ describe("update repair ledger recovery", () => {
           origin: { driver: { ...driver, pid: process.ppid, startIdentity: String(start) } },
         });
       }
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
+      vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
 
       await updateRepairCommand({});
 
@@ -423,7 +423,7 @@ describe("update repair ledger recovery", () => {
         });
       }
       if (owner === "unrelated inherited ID" || owner === "unrecorded adopter") {
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", run.runId);
+        vi.stubEnv("MAX_UPDATE_RUN_ID", run.runId);
       }
       const current = getUpdateRun(run.runId)!;
       const pending = updateRepairCommand({});
@@ -439,7 +439,7 @@ describe("update repair ledger recovery", () => {
           "age 3600s",
           `last activity ${new Date(current.updatedAtMs).toISOString()}`,
           "stop it through its owning host",
-          "aurotrone update repair",
+          "max update repair",
         ]) {
           await expect(pending).rejects.toThrow(detail);
         }
@@ -490,7 +490,7 @@ describe("update repair ledger recovery", () => {
           { warn: (message) => `warning: ${message}`, muted: (message) => `muted: ${message}` },
         ),
       ).toBe(
-        "muted: ℹ️ Aurotrone abandoned update reconciled.\nFor details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.",
+        "muted: ℹ️ Max abandoned update reconciled.\nFor details, open Settings → Updates in the Max app or run `max update status` in your terminal.",
       );
       expect(getUpdateRun(run.runId)).toEqual(repaired);
       await updateRepairCommand({});
@@ -509,7 +509,7 @@ describe("update repair ledger recovery", () => {
       abandonedRun: {
         runId: run.runId,
         rule: "inactive-driver-dead",
-        nextAction: "Run `aurotrone update repair` before retrying the update.",
+        nextAction: "Run `max update repair` before retrying the update.",
       },
     });
     expect(getUpdateRun(run.runId)).toEqual(recorded);
@@ -579,7 +579,7 @@ describe("update repair ledger recovery", () => {
       restart: false,
       reconciledRuns: [run.runId],
       message: expect.stringContaining("Gateway is healthy"),
-      nextAction: expect.stringContaining("aurotrone update repair"),
+      nextAction: expect.stringContaining("max update repair"),
       retainedUpdateCustody: {
         key: root,
         owner: "original-owner",
@@ -663,7 +663,7 @@ describe("update repair ledger recovery", () => {
     "leaves a %s pending --no-restart activation to Gateway start after 30 minutes",
     async (trialOwner) => {
       const run = seedRun({ phase: "activating", ageMs: ABANDONED_UPDATE_RUN_MS * 2 });
-      const releases = path.join(process.env.AUROTRONE_STATE_DIR!, "git-install", "releases");
+      const releases = path.join(process.env.MAX_STATE_DIR!, "git-install", "releases");
       fs.mkdirSync(releases, { recursive: true });
       writeFixtureJsonSync(path.join(releases, ".trial"), {
         v: 2,
@@ -694,7 +694,7 @@ describe("update repair ledger recovery", () => {
     recordUpdateRunPhase(sibling.runId, "validating");
     vi.mocked(Date.now).mockReturnValue(now);
     const run = seedRun({ phase: "activating", ageMs: ABANDONED_UPDATE_RUN_MS * 2 });
-    const releases = path.join(process.env.AUROTRONE_STATE_DIR!, "git-install", "releases");
+    const releases = path.join(process.env.MAX_STATE_DIR!, "git-install", "releases");
     fs.mkdirSync(releases, { recursive: true });
     writeFixtureJsonSync(path.join(releases, ".trial"), {
       v: 2,
@@ -757,7 +757,7 @@ describe("update repair ledger recovery", () => {
       await expect(updateRepairCommand({})).rejects.toThrow(
         change === "driver activity"
           ? "remains recorded as running"
-          : /aurotrone update repair.*aurotrone gateway stop/,
+          : /max update repair.*max gateway stop/,
       );
       if (change === "driver activity") {
         expect(getUpdateRun(run.runId)?.status).toBe("running");
@@ -872,7 +872,7 @@ describe("update repair ledger recovery", () => {
       expect(inspectUpdateRunDriver(driver)).toBe("dead");
       const created = createUpdateRun({ trigger: "control-ui", origin: { driver } });
       const createdAtMs = Date.now() - ABANDONED_UPDATE_RUN_MS * 2;
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare(
           "UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?, steps_json = ? WHERE run_id = ?",
         )
@@ -1010,7 +1010,7 @@ describe("update repair ledger recovery", () => {
       );
       expect(mocks.runtime.log).toHaveBeenCalledWith(
         expect.stringContaining(
-          "Channel health warnings: test. Run aurotrone channels status --probe.",
+          "Channel health warnings: test. Run max channels status --probe.",
         ),
       );
       return;

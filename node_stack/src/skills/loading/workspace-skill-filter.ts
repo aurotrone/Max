@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveEffectiveAgentSkillFilter } from "../discovery/agent-filter.js";
 import { normalizeSkillFilter } from "../discovery/filter.js";
 import { assertUnambiguousManagedSkillNames } from "../library/command-name.js";
@@ -8,7 +8,7 @@ import { isSkillEntrySelected, resolveBundledAllowlist, shouldIncludeSkill } fro
 export function filterSkillEntries(
   entries: SkillEntry[],
   opts?: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     skillFilter?: string[];
     skillOverrides?: Readonly<Record<string, boolean>>;
     eligibility?: SkillEligibilityContext;
@@ -28,7 +28,7 @@ export function filterSkillEntries(
 }
 
 export function resolveEffectiveWorkspaceSkillFilter(opts?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   agentSkillFilter?: "apply" | "ignore";
   skillFilter?: string[];

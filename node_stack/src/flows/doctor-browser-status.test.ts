@@ -17,7 +17,7 @@ const finding: HealthFinding = {
   severity: "info",
   category: "recommended",
   message: "Browser setup advice",
-  ocPath: "oc://aurotrone.json/browser",
+  ocPath: "oc://max.json/browser",
 };
 const context = () => ({
   mode: "fix" as const,
@@ -69,7 +69,7 @@ it("retains an actionable inspection gap when the bundled browser surface cannot
       fixHint: expect.stringContaining("bundled browser plugin"),
     }),
   ]);
-  expect(ctx.healthFindings?.[0]?.fixHint).toContain("rerun aurotrone doctor");
+  expect(ctx.healthFindings?.[0]?.fixHint).toContain("rerun max doctor");
   const run = await runDoctorHealthRepairs(context(), { checks: [check] });
   expect(run.remainingFindings).toEqual(ctx.healthFindings);
   expect(run.warnings.join("\n")).toContain("repair failed:");

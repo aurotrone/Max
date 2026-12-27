@@ -2,19 +2,19 @@ import type { Block, KnownBlock } from "@slack/web-api";
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "aurotrone/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
-import { formatApprovalDecisionLabel } from "aurotrone/plugin-sdk/approval-runtime";
-import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
+} from "max/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import { parseExecApprovalCommandText } from "max/plugin-sdk/approval-reply-runtime";
+import { formatApprovalDecisionLabel } from "max/plugin-sdk/approval-runtime";
+import { resolveCommandAuthorizationAsync } from "max/plugin-sdk/command-auth-native";
 import {
   buildPluginBindingResolvedText,
   parsePluginBindingApprovalCustomId,
   resolvePluginConversationBindingApproval,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { isApprovalNotFoundError } from "aurotrone/plugin-sdk/error-runtime";
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { isApprovalNotFoundError } from "max/plugin-sdk/error-runtime";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   decodeSlackApprovalAction,
   SLACK_APPROVAL_HEADER_BLOCK_ID,
@@ -263,7 +263,7 @@ async function handleSlackApprovalInteraction(
     if (isApprovalNotFoundError(error)) {
       await respondEphemeral(
         params.respond,
-        "Aurotrone couldn't apply this decision. Open the Control UI to see pending approvals.",
+        "Max couldn't apply this decision. Open the Control UI to see pending approvals.",
       );
       return true;
     }

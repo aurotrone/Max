@@ -49,13 +49,13 @@ export function resolveParallelsModelTimeoutSeconds(platform?: Platform): number
   const platformEnvName =
     platform === undefined
       ? undefined
-      : `AUROTRONE_PARALLELS_${platform.toUpperCase()}_MODEL_TIMEOUT_S`;
+      : `MAX_PARALLELS_${platform.toUpperCase()}_MODEL_TIMEOUT_S`;
   const platformEnv = platformEnvName === undefined ? undefined : process.env[platformEnvName];
   const defaultSeconds = platform === "macos" || platform === "windows" ? 1800 : 900;
   if (platformEnvName && platformEnv?.trim()) {
     return parsePositiveInt(platformEnv, platformEnvName);
   }
-  return readPositiveIntEnv("AUROTRONE_PARALLELS_MODEL_TIMEOUT_S", defaultSeconds);
+  return readPositiveIntEnv("MAX_PARALLELS_MODEL_TIMEOUT_S", defaultSeconds);
 }
 
 export function modelProviderConfigBatchJson(
@@ -124,13 +124,13 @@ export function resolveLatestVersion(
   }
   const createTempDir = deps.createTempDir ?? mkdtempSync;
   const runCommand = deps.runCommand ?? run;
-  const userConfigDir = createTempDir(path.join(tmpdir(), "aurotrone-npm-"));
+  const userConfigDir = createTempDir(path.join(tmpdir(), "max-npm-"));
   const userConfigPath = path.join(userConfigDir, "npmrc");
   try {
     writeFileSync(userConfigPath, "", "utf8");
     return runCommand("npm", [
       "view",
-      "aurotrone",
+      "max",
       "version",
       "--userconfig",
       userConfigPath,

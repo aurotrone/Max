@@ -4,7 +4,7 @@ import { readFile, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { firefox, webkit, type Browser, type BrowserContext, type Page } from "playwright";
 import { expect } from "playwright/test";
 import { normalizeControlUiBuildInfo } from "../ui/src/build-info-normalizers.ts";
@@ -86,7 +86,7 @@ const shared = (id: string) => {
 };
 const readBuild = async (directory: string) => {
   const html = await readFile(path.join(directory, "index.html"), "utf8");
-  const raw = html.match(/globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
+  const raw = html.match(/globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{.*?\});<\/script>/su)?.[1];
   if (!raw) {
     throw new Error("Missing bundle identity: " + directory);
   }
@@ -430,7 +430,7 @@ async function sample(arm: Arm, stage: string, index: number, action: (typeof ac
   const requestCount = () =>
     arm.page.evaluate(
       (method) =>
-        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.reduce(
+        (window as MockGatewayWindow).maxControlUiE2eGateway!.requests.reduce(
           (n, r) => n + Number(r.method === method),
           0,
         ),

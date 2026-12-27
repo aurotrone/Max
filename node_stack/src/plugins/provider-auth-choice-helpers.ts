@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord as isPlainRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord as isPlainRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { listAgentEntries, toAgentEntriesRecord } from "../agents/agent-scope-config.js";
 import { normalizeConfiguredProviderCatalogModelId } from "../agents/model-selection-normalize.js";
 import {
@@ -17,7 +17,7 @@ import {
 import { normalizeProviderConfigForConfigDefaults } from "../config/provider-policy.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { mapArrayIfChanged } from "../shared/map-array-if-changed.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
@@ -47,7 +47,7 @@ export async function pickAuthMethod(params: {
   requestedMethod?: string;
   prompter: WizardPrompter;
   tokenOnly?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): Promise<ProviderAuthMethod | null> {
   const { provider } = params;
   const requested = normalizeOptionalLowercaseString(params.requestedMethod);
@@ -276,7 +276,7 @@ function normalizeProviderCatalogModelsForWrite(
   return nextModels === models ? providerConfig : { ...providerConfig, models: nextModels };
 }
 
-function normalizeModelProviderConfigsForWrite(cfg: AurotroneConfig): AurotroneConfig {
+function normalizeModelProviderConfigsForWrite(cfg: MaxConfig): MaxConfig {
   const providers = cfg.models?.providers;
   if (!providers) {
     return cfg;
@@ -333,7 +333,7 @@ function normalizeAgentModelFields<
   return next;
 }
 
-function normalizeConfigModelRefsForWrite(cfg: AurotroneConfig): AurotroneConfig {
+function normalizeConfigModelRefsForWrite(cfg: MaxConfig): MaxConfig {
   const providerNormalized = normalizeModelProviderConfigsForWrite(cfg);
   const defaults = providerNormalized.agents?.defaults;
   const agentsList = listAgentEntries(providerNormalized);
@@ -358,10 +358,10 @@ function normalizeConfigModelRefsForWrite(cfg: AurotroneConfig): AurotroneConfig
 }
 
 export function applyProviderAuthConfigPatchWithNormalization(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   patch: unknown,
   options?: { replaceDefaultModels?: boolean },
-): AurotroneConfig {
+): MaxConfig {
   const merged = normalizeConfigModelRefsForWrite(
     mergeConfigPatch(normalizeProviderAuthRows(cfg), normalizeProviderAuthRows(patch, cfg)),
   );
@@ -382,7 +382,7 @@ export function applyProviderAuthConfigPatchWithNormalization(
       defaults: {
         ...merged.agents?.defaults,
         models: mergeConfigPatch({}, patchModels, false) as NonNullable<
-          NonNullable<AurotroneConfig["agents"]>["defaults"]
+          NonNullable<MaxConfig["agents"]>["defaults"]
         >["models"],
       },
     },
@@ -390,9 +390,9 @@ export function applyProviderAuthConfigPatchWithNormalization(
 }
 
 export function restoreAgentsDefaultsModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   model: AgentModelConfig | undefined,
-): AurotroneConfig {
+): MaxConfig {
   const defaults = { ...cfg.agents?.defaults };
   if (model === undefined) {
     delete defaults.model;
@@ -403,10 +403,10 @@ export function restoreAgentsDefaultsModel(
 }
 
 export function restorePriorAgentsDefaultsModelUnlessOptIn(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   priorAgentsDefaultsModel?: AgentModelConfig;
   setDefault?: boolean;
-}): AurotroneConfig {
+}): MaxConfig {
   if (params.setDefault) {
     return params.cfg;
   }

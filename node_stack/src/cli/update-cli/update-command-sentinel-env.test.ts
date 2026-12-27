@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writePackageRoot } from "../../infra/package-update-steps.test-support.js";
 import { readRestartSentinelReadOnly, writeRestartSentinel } from "../../infra/restart-sentinel.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import { buildUpdateRestartSentinelPayload } from "../../infra/update-restart-sentinel-payload.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
@@ -51,15 +51,15 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-sentinel-env-"));
   const temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "caller-state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "caller-state", "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(temporary);
+  vi.stubEnv("MAX_STATE_DIR", path.join(base, "caller-state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(base, "caller-state", "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "");
   callerEnv = { ...process.env };
   serviceEnv = {
     ...callerEnv,
-    AUROTRONE_STATE_DIR: path.join(base, "service-state"),
-    AUROTRONE_CONFIG_PATH: path.join(base, "service-state", "aurotrone.json"),
+    MAX_STATE_DIR: path.join(base, "service-state"),
+    MAX_CONFIG_PATH: path.join(base, "service-state", "max.json"),
   };
   for (const method of ["writeJson", "log", "error"] as const) {
     vi.spyOn(defaultRuntime, method).mockImplementation(() => undefined);
@@ -99,7 +99,7 @@ it.each(["cli", "api"] as const)(
             },
           ),
         );
-        expect(process.env.AUROTRONE_STATE_DIR).toBe(callerEnv.AUROTRONE_STATE_DIR);
+        expect(process.env.MAX_STATE_DIR).toBe(callerEnv.MAX_STATE_DIR);
         expect(await readRestartSentinelReadOnly(serviceEnv)).toBeNull();
       });
     });
@@ -133,7 +133,7 @@ it("marks only the selected state's matching pending sentinel after restoration"
     ),
   );
   const callerBefore = await readRestartSentinelReadOnly(callerEnv);
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(callerEnv.AUROTRONE_STATE_DIR);
+  expect(process.env.MAX_STATE_DIR).toBe(callerEnv.MAX_STATE_DIR);
 
   await markControlPlaneUpdateRestartSentinelFailureBestEffort({
     meta,

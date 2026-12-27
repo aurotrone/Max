@@ -13,33 +13,33 @@ import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js"
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  withAurotroneStateStartupMigrationCheckpointDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  withMaxStateStartupMigrationCheckpointDatabase,
+} from "../state/max-state-db.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { mockDoctorMaintenancePollClock } from "./doctor-maintenance.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 const FALLBACK_DEADLINE_MS = 1_200_000;
 
 function holdState(role: GatewayLockRole, update: boolean, pid = process.ppid) {
   const stateDir = dirs.make("doctor-contention-wait-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", update ? "1" : "");
-  withAurotroneStateStartupMigrationCheckpointDatabase(() => {});
-  closeAurotroneStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", update ? "1" : "");
+  withMaxStateStartupMigrationCheckpointDatabase(() => {});
+  closeMaxStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const holder = acquireGatewayStateOwner({
     databasePath,
     payload: {
@@ -47,7 +47,7 @@ function holdState(role: GatewayLockRole, update: boolean, pid = process.ppid) {
       processNamespace: readGatewayLockProcessNamespace(),
       role,
       createdAt: new Date().toISOString(),
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
       stateDir,
     },
   });
@@ -88,18 +88,18 @@ function startDoctor(startMs = 0, waitForMaintenance = false, serviceInspectionT
 }
 
 it.each(["update", "startup"] as const)(
-  "waits for a transient Aurotrone command before %s maintenance",
+  "waits for a transient Max command before %s maintenance",
   async (mode) => {
     using state = holdState("agent-embedded", mode === "update");
     const { databasePath, holder, before } = state;
     const doctor = state.startDoctor(0, mode === "startup");
     await doctor.firstWait;
     expect(doctor.log).toHaveBeenCalledWith(
-      `Waiting up to 1200 s for the Aurotrone agent-embedded process ${process.ppid} to release ${databasePath} before Doctor maintenance. Let it finish, or stop it to continue sooner.`,
+      `Waiting up to 1200 s for the Max agent-embedded process ${process.ppid} to release ${databasePath} before Doctor maintenance. Let it finish, or stop it to continue sooner.`,
     );
     await doctor.advanceTo(45_000);
     expect(doctor.log).toHaveBeenCalledWith(
-      `Still waiting for the Aurotrone agent-embedded process ${process.ppid} to release ${databasePath} (45 s of 1200 s).`,
+      `Still waiting for the Max agent-embedded process ${process.ppid} to release ${databasePath} (45 s of 1200 s).`,
     );
     await doctor.advanceTo(FALLBACK_DEADLINE_MS - 1_000);
     expect(doctor.isSettled()).toBe(false);
@@ -130,7 +130,7 @@ it.each([
         startedAtMs: 1_000,
         endedAtMs: 1_000 + rehearsalMs,
       });
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
     const doctor = state.startDoctor(startMs);
     await doctor.firstWait;
@@ -148,10 +148,10 @@ it.each([
     const message = (error as Error).message;
     expect(message).toContain("Doctor could not enter maintenance.");
     expect(message).toContain(
-      `Doctor waited ${seconds} s for the Aurotrone agent-embedded process ${process.ppid} to finish;`,
+      `Doctor waited ${seconds} s for the Max agent-embedded process ${process.ppid} to finish;`,
     );
     expect(message).toContain(`The holder ${process.ppid} is alive on this host, stop it first.`);
-    expect(message).toContain("then run aurotrone doctor --fix from an independent shell.");
+    expect(message).toContain("then run max doctor --fix from an independent shell.");
   },
 );
 
@@ -180,7 +180,7 @@ it.runIf(process.platform === "linux")(
     expect(result).toMatchObject({
       error: {
         message: expect.stringMatching(
-          /keep the Gateway stopped.*retry the same update.*when it succeeds, start the Gateway with aurotrone gateway/i,
+          /keep the Gateway stopped.*retry the same update.*when it succeeds, start the Gateway with max gateway/i,
         ),
       },
     });
@@ -232,7 +232,7 @@ it.each([
     }
     const completed = await doctor.result;
     expect(completed).toMatchObject({
-      error: { message: expect.stringContaining("Aurotrone state database is busy at") },
+      error: { message: expect.stringContaining("Max state database is busy at") },
     });
     expect(doctor.log).not.toHaveBeenCalledWith(expect.stringContaining("Waiting up to"));
   },

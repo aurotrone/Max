@@ -9,17 +9,17 @@ it.each([
   { surface: "root", args: ["--help"] },
   { surface: "dashboard", args: ["dashboard", "--help"] },
 ])("describes the local Control UI in compiled $surface help", async ({ args }) => {
-  const home = tempDirs.make("aurotrone-dashboard-help-");
+  const home = tempDirs.make("max-dashboard-help-");
   const result = await runCliProcessChild({
-    nodeArgs: [path.resolve("aurotrone.mjs"), ...args],
+    nodeArgs: [path.resolve("max.mjs"), ...args],
     cwd: home,
     env: {
       PATH: path.dirname(process.execPath),
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: path.join(home, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
+      MAX_HOME: home,
+      MAX_STATE_DIR: path.join(home, "state"),
+      MAX_CONFIG_PATH: path.join(home, "max.json"),
       NO_COLOR: "1",
     },
   });

@@ -137,7 +137,7 @@ describe("applyFileBackedSessionStoreMaintenance", () => {
 
     await maintain(
       store,
-      "/tmp/aurotrone-sessions/sessions.json",
+      "/tmp/max-sessions/sessions.json",
       { pruneAfterMs: 7 * DAY_MS, resetArchiveRetentionMs: 0 },
       {
         log: { warn, info: () => {} },
@@ -170,7 +170,7 @@ describe("applyFileBackedSessionStoreMaintenance", () => {
         store[`agent:main:explicit:real-${i}`] = makeEntry(now - 3 * DAY_MS);
       }
 
-      await maintain(store, "/tmp/aurotrone-sessions/sessions.json", {
+      await maintain(store, "/tmp/max-sessions/sessions.json", {
         pruneAfterMs: 7 * DAY_MS,
         maxEntries: 50,
         modelRunPruneAfterMs,
@@ -188,7 +188,7 @@ describe("applyFileBackedSessionStoreMaintenance", () => {
 
   it("preserves a cloud-owned session independently of the active writer", async () => {
     const now = Date.now();
-    const storePath = "/tmp/aurotrone-sessions/active-cloud-placement.json";
+    const storePath = "/tmp/max-sessions/active-cloud-placement.json";
     const key = "agent:main:explicit:cloud-owned";
     const store = makeStore([
       [key, makeEntry(now - 2, "cloud-placement-session")],
@@ -218,8 +218,8 @@ describe("applyFileBackedSessionStoreMaintenance", () => {
 
   it("scopes active preservation by store and releases rows back to maintenance", async () => {
     const now = Date.now();
-    const activeStorePath = "/tmp/aurotrone-sessions/active-store.json";
-    const maintainedStorePath = "/tmp/aurotrone-sessions/maintained-store.json";
+    const activeStorePath = "/tmp/max-sessions/active-store.json";
+    const maintainedStorePath = "/tmp/max-sessions/maintained-store.json";
     const activeSessionId = "shared-session-id";
     const makeActiveStore = () =>
       makeStore([
@@ -336,7 +336,7 @@ describe("resolveMaintenanceConfigFromInput", () => {
   );
 
   it("retains session history when a zero maxDiskBytes disables the budget", async () => {
-    await withTestDir({ prefix: "aurotrone-zero-disk-budget-" }, async (dir) => {
+    await withTestDir({ prefix: "max-zero-disk-budget-" }, async (dir) => {
       const storePath = path.join(dir, "sessions.json");
       const transcriptPath = path.join(dir, "old-session.jsonl");
       await fs.writeFile(transcriptPath, JSON.stringify({ role: "user", content: "hello" }));
@@ -457,7 +457,7 @@ describe("recent session preservation", () => {
 
   it("keeps recent and external sessions under disk pressure without invoking plugins", async () => {
     const resolveSessionConversation = installThrowingConversationResolver();
-    await withTestDir({ prefix: "aurotrone-preserve-recent-budget-" }, async (dir) => {
+    await withTestDir({ prefix: "max-preserve-recent-budget-" }, async (dir) => {
       const now = Date.now();
       const externalKey = "agent:main:broken:group:room:thread:reply";
       const store: Record<string, SessionEntry> = {

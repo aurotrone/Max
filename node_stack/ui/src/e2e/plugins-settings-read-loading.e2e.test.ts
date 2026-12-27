@@ -28,7 +28,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const editor = page.locator("aurotrone-plugin-settings-editor");
+        const editor = page.locator("max-plugin-settings-editor");
         const error = editor.getByRole("alert").filter({ hasText: message });
         await error.waitFor();
         await page.evaluate(
@@ -42,7 +42,7 @@ suite.define(() => {
         const retry = error.getByRole("button", { name: "Retry", exact: true });
         expect(await retry.isEnabled()).toBe(true);
         expect(await editor.getByLabel("Workspace label", { exact: true }).count()).toBe(0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, editor, [error, retry], {
             animations: "disabled",
             scrollTo: editor,

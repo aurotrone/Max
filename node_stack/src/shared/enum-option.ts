@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { formatHumanList } from "./human-list.js";
 
 export function createEnumOptionParser(ErrorType: new (message: string) => Error = Error) {

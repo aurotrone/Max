@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { asRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { asRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   fetchQaFixtureJson,
   outputText,
@@ -96,11 +96,11 @@ export function readToolSearchGatewayFetchLimits(
 ): ToolSearchGatewayFetchLimits {
   return {
     bodyMaxBytes: readPositiveIntEnv(
-      "AUROTRONE_TOOL_SEARCH_GATEWAY_E2E_FETCH_BODY_MAX_BYTES",
+      "MAX_TOOL_SEARCH_GATEWAY_E2E_FETCH_BODY_MAX_BYTES",
       1024 * 1024,
       env,
     ),
-    timeoutMs: readPositiveIntEnv("AUROTRONE_TOOL_SEARCH_GATEWAY_E2E_FETCH_TIMEOUT_MS", 5_000, env),
+    timeoutMs: readPositiveIntEnv("MAX_TOOL_SEARCH_GATEWAY_E2E_FETCH_TIMEOUT_MS", 5_000, env),
   };
 }
 
@@ -156,10 +156,10 @@ async function writeFakePlugin(params: {
     path.join(pluginDir, "package.json"),
     `${JSON.stringify(
       {
-        name: "@aurotrone/tool-search-e2e-fixture",
+        name: "@max/tool-search-e2e-fixture",
         version: "0.0.0",
         type: "module",
-        aurotrone: {
+        max: {
           extensions: ["./index.js"],
         },
       },
@@ -169,7 +169,7 @@ async function writeFakePlugin(params: {
     "utf8",
   );
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify(
       {
         id: FAKE_PLUGIN_ID,
@@ -367,7 +367,7 @@ export async function runToolSearchGatewayLane(params: {
   const { targetTool } = fixture;
   const providerBaseUrl = env.mock?.baseUrl;
   assert(providerBaseUrl, "Tool Search gateway fixture requires mock-openai provider mode");
-  const gatewayToken = env.gateway.runtimeEnv.AUROTRONE_GATEWAY_TOKEN;
+  const gatewayToken = env.gateway.runtimeEnv.MAX_GATEWAY_TOKEN;
   assert(gatewayToken, "Tool Search gateway fixture requires QA gateway token");
   await configureLane(params);
   const stateDir = path.join(env.gateway.tempRoot, "state");
@@ -387,12 +387,12 @@ export async function runToolSearchGatewayLane(params: {
       headers: {
         authorization: `Bearer ${gatewayToken}`,
         "content-type": "application/json",
-        "x-aurotrone-scopes": "operator.write",
-        "x-aurotrone-agent": "qa",
-        "x-aurotrone-session-key": sessionKey,
+        "x-max-scopes": "operator.write",
+        "x-max-agent": "qa",
+        "x-max-session-key": sessionKey,
       },
       body: JSON.stringify({
-        model: "aurotrone/qa",
+        model: "max/qa",
         input: [
           {
             type: "message",

@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import pMap from "p-map";
 import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
@@ -13,7 +13,7 @@ import {
 } from "../../../packages/agent-core/src/internal-hooks.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../../config/legacy.default-agent-owner.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -113,13 +113,13 @@ type WaitError = NonNullable<Static<typeof AgentsWaitOutputSchema>["errors"]>[nu
 type CollectorOwnerScope = {
   currentSessionKeys: ReadonlySet<string>;
   currentAgentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
-const NATIVE_COLLECTOR_IDENTITY = Symbol.for("aurotrone.nativeCollectorIdentity");
+const NATIVE_COLLECTOR_IDENTITY = Symbol.for("max.nativeCollectorIdentity");
 type NativeCollectorTool = AnyAgentTool & { [NATIVE_COLLECTOR_IDENTITY]?: symbol };
 const nativeCollectorOwner = resolveGlobalSingleton(
-  Symbol.for("aurotrone.nativeSubagentCollectorOwner"),
+  Symbol.for("max.nativeSubagentCollectorOwner"),
   () =>
     new AsyncLocalStorage<{
       identity: symbol;
@@ -176,7 +176,7 @@ function ownsRun(
   });
 }
 
-function paramsOwner(config: AurotroneConfig | undefined, sessionKey: string): string | undefined {
+function paramsOwner(config: MaxConfig | undefined, sessionKey: string): string | undefined {
   if (!config) {
     return undefined;
   }
@@ -460,7 +460,7 @@ export function createAgentsWaitTool(opts: {
   agentSessionKey?: string;
   runSessionKey?: string;
   agentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): AnyAgentTool {
   const identity = Symbol("nativeCollector");
   const tool = markCollectorReaderTool({

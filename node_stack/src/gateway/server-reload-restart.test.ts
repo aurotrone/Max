@@ -3,7 +3,7 @@ import {
   getRuntimeConfigAppliedHash,
   setRuntimeConfigAppliedHash,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GatewayActiveWorkSnapshot } from "../infra/gateway-active-work.js";
 import { beginLifecycleWriteCustody } from "../infra/lifecycle-write-custody.js";
 import * as restartModule from "../infra/restart.js";
@@ -143,7 +143,7 @@ describe("gateway restart readiness preflight", () => {
         .mockRejectedValueOnce(new Error("state schema is noncanonical"))
         .mockResolvedValue(undefined);
       const prepareRuntimeConfig = vi.fn(() =>
-        pending ? new Promise<AurotroneConfig>(() => {}) : Promise.resolve({}),
+        pending ? new Promise<MaxConfig>(() => {}) : Promise.resolve({}),
       );
       const coordinator = createCoordinator(pending ? {} : { assertRestartReady });
       const { logReload, requestRecoveryRestart } = coordinator;
@@ -188,7 +188,7 @@ describe("gateway restart readiness preflight", () => {
     const prepareRuntimeConfig = vi.fn(async () => {
       holderGate.resolve();
       await lease.promise;
-      return {} as AurotroneConfig;
+      return {} as MaxConfig;
     });
     const coordinator = createCoordinator({ assertRestartReady: vi.fn() });
     const { logReload, requestRecoveryRestart } = coordinator;

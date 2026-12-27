@@ -7,7 +7,7 @@ import { createScriptTestHarness } from "./test-helpers.ts";
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const helperPath = path.join(
   repoRoot,
-  ".agents/skills/aurotrone-pr-maintainer/scripts/github-activity.sh",
+  ".agents/skills/max-pr-maintainer/scripts/github-activity.sh",
 );
 const { createTempDir } = createScriptTestHarness();
 
@@ -78,7 +78,7 @@ printf '%s\\n' "$body" | jq -cr "\${2:-.}"
         PATH: `${dir}:${process.env.PATH ?? ""}`,
         HOME: dir,
         GH_TOKEN: "offline-fixture",
-        AUROTRONE_GH_BIN: bypassPath,
+        MAX_GH_BIN: bypassPath,
         FIXTURE: JSON.stringify(fixture),
         REQUEST_LOG: logPath,
         OUTPUT: outputPath,
@@ -93,7 +93,7 @@ printf '%s\\n' "$body" | jq -cr "\${2:-.}"
   return { status: result.status, stdout: readFileSync(outputPath, "utf8"), requests };
 }
 
-describe("aurotrone-pr-maintainer github activity helper", () => {
+describe("max-pr-maintainer github activity helper", () => {
   it("prints canonical identity before the first activity request returns a timeout", () => {
     const { requests } = runHelper(["alias"], { timeoutActivity: true });
     expect(requests[0]?.args[1]).toBe("users/alias");
@@ -112,7 +112,7 @@ describe("aurotrone-pr-maintainer github activity helper", () => {
       expect(args).toEqual(["api", expect.any(String), "--cache", "1h"]);
       const url = new URL(args[1] ?? "", "https://api.github.test/");
       expect(url.searchParams.get("per_page")).toBe("1");
-      expect(url.searchParams.get("q")).toContain("repo:aurotrone/aurotrone author:Canonical");
+      expect(url.searchParams.get("q")).toContain("repo:max/Max author:Canonical");
       return url;
     });
     expect(searches.map((url) => url.pathname)).toEqual([

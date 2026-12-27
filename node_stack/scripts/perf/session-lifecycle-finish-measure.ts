@@ -13,9 +13,9 @@ import type { ProjectedLifecycleMutation } from "../../src/config/sessions/sessi
 import { bindSqliteWorkerBackend } from "../../src/config/sessions/session-lifecycle-projection.worker.js";
 import { classifyWorkerRequest } from "../../src/infra/sqlite-worker-request-class.js";
 import { runWithSqliteWorkerStateContext } from "../../src/infra/sqlite-worker-state-context.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../src/state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../src/state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../src/state/max-agent-db.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 const { values } = parseArgs({ options: { allocation: { type: "boolean", default: false } } });
 const iterations = 5_000;
@@ -37,8 +37,8 @@ if (values.allocation) {
   inspector.connect();
 }
 try {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env, stateDir }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:synthetic-lifecycle-upsert";
     const removedKey = "agent:main:synthetic-lifecycle-remove";
     const original = {
@@ -59,7 +59,7 @@ try {
       );
     }
     const backend = runWithSqliteWorkerStateContext(
-      { environment: { ...env, AUROTRONE_STATE_DIR: stateDir } },
+      { environment: { ...env, MAX_STATE_DIR: stateDir } },
       () =>
         bindSqliteWorkerBackend(
           { agentId: "main" },
@@ -78,7 +78,7 @@ try {
         selected: selectProjectedLifecycleRemovals(database, store, preparationInput.removals),
         archiveRecovery: {
           pending: false,
-          databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
+          databaseIdentity: readMaxAgentDatabaseIdentity(database).identity,
         },
       };
       assert.deepEqual(backend.execute({ type: "prepare", input: preparationInput }), prepared);

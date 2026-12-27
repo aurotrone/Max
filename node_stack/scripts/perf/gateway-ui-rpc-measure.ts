@@ -191,7 +191,7 @@ const rawFixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(rawFixture) && rawFixture.format === "aurotrone-team-shape-v1",
+  isRecord(rawFixture) && rawFixture.format === "max-team-shape-v1",
   "team-shape fixture required",
 );
 const fixture = rawFixture;
@@ -205,7 +205,7 @@ assert(
 assert(existsSync(entry), `Gateway CLI entry missing: ${entry}`);
 mkdirSync(output, { recursive: false });
 const token = "synthetic-gateway-rpc-benchmark-token";
-const cfg = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+const cfg = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
 const origins = [port, port + 1].map((value) => `http://127.0.0.1:${value}`);
 cfg.gateway = {
   ...cfg.gateway,
@@ -252,7 +252,7 @@ if (providerCount) {
     },
   };
 }
-const configPath = path.join(output, "aurotrone.json");
+const configPath = path.join(output, "max.json");
 writeFileSync(configPath, JSON.stringify(cfg), { mode: 0o600 });
 const timeoutMs = 120000;
 const channelName = "gateway-ui-rpc-measure";
@@ -843,7 +843,7 @@ async function connectPeer(
     "operator.pairing",
   ];
   const client = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "synthetic",
     buildId,
     platform: "web",
@@ -1072,7 +1072,7 @@ async function measure(id: string, method: string, params: unknown, peer: Peer, 
   assert(
     server.events.some(
       (event) =>
-        event.source === "aurotrone.gateway.rpc" &&
+        event.source === "max.gateway.rpc" &&
         event.method === method &&
         event.phase === "response",
     ),
@@ -1220,12 +1220,12 @@ function summaries() {
           responseBytes: rpcMetric("response", "responseBytes"),
           workerTasks: metric(
             (sample) =>
-              sample.server.events.filter((event) => event.source === "aurotrone.worker.task")
+              sample.server.events.filter((event) => event.source === "max.worker.task")
                 .length,
           ),
           workerThreadCpuMs: metric((sample) => {
             const cpu = sample.server.events
-              .filter((event) => event.source === "aurotrone.worker.task")
+              .filter((event) => event.source === "max.worker.task")
               .map((event) => event.threadCpuMs);
             if (!cpu.every((value): value is number => typeof value === "number")) {
               return undefined;
@@ -1236,7 +1236,7 @@ function summaries() {
             sample.server.events.reduce(
               (sum, event) =>
                 sum +
-                (event.source === "aurotrone.worker.task" && typeof event.runMs === "number"
+                (event.source === "max.worker.task" && typeof event.runMs === "number"
                   ? event.runMs
                   : 0),
               0,
@@ -1302,22 +1302,22 @@ try {
         ...(values["picker-fixture"]
           ? {
               PATH: `${path.resolve(values["picker-fixture"], "bin")}${path.delimiter}${process.env.PATH ?? ""}`,
-              AUROTRONE_PATH_BOOTSTRAPPED: "1",
+              MAX_PATH_BOOTSTRAPPED: "1",
             }
           : {}),
-        AUROTRONE_STATE_DIR: root,
+        MAX_STATE_DIR: root,
         TMPDIR: path.join(root, "tmp"),
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_HANDSHAKE_TIMEOUT_MS: String(timeoutMs),
+        MAX_SKIP_CHANNELS: "1",
+        MAX_HANDSHAKE_TIMEOUT_MS: String(timeoutMs),
         NODE_DISABLE_COMPILE_CACHE: "1",
         TSX_TSCONFIG_PATH: path.join(checkout, "tsconfig.json"),
-        AUROTRONE_PROFILE: `rpc-bench-${port}`,
-        AUROTRONE_LAUNCHD_LABEL: resolveGatewayLaunchAgentLabel(`rpc-bench-${port}`),
-        AUROTRONE_SYSTEMD_UNIT: resolveGatewaySystemdServiceName(`rpc-bench-${port}`),
-        AUROTRONE_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(`rpc-bench-${port}`),
-        AUROTRONE_BENCH_RPC_PORT: String(port),
-        AUROTRONE_BENCH_RPC_PARENT: String(process.pid),
-        AUROTRONE_BENCH_RPC_ENTRY: entry,
+        MAX_PROFILE: `rpc-bench-${port}`,
+        MAX_LAUNCHD_LABEL: resolveGatewayLaunchAgentLabel(`rpc-bench-${port}`),
+        MAX_SYSTEMD_UNIT: resolveGatewaySystemdServiceName(`rpc-bench-${port}`),
+        MAX_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(`rpc-bench-${port}`),
+        MAX_BENCH_RPC_PORT: String(port),
+        MAX_BENCH_RPC_PARENT: String(process.pid),
+        MAX_BENCH_RPC_ENTRY: entry,
       },
     }),
   });
@@ -1492,7 +1492,7 @@ try {
     }
   }
   const report = {
-    format: "aurotrone-gateway-ui-rpc-v1",
+    format: "max-gateway-ui-rpc-v1",
     entry,
     checkout,
     cohort: syncRoot ? { nonce: values.cohort, side: values.side, root: syncRoot } : undefined,

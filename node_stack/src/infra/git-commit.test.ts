@@ -11,7 +11,7 @@ const tempDirs = createTrackedTempDirs();
 const SHA = "abcdef0123456789abcdef0123456789abcdef01";
 const OTHER_SHA = "b".repeat(40);
 const MAIN = "refs/heads/main";
-const tempDir = () => tempDirs.make("aurotrone-git-commit-");
+const tempDir = () => tempDirs.make("max-git-commit-");
 
 it("normalizes whitespace and case when matching commit prefixes", () => {
   expect(gitCommitPrefixesMatch("  ABCDEF0  ", SHA)).toBe(true);
@@ -44,9 +44,9 @@ async function makeFakeGitRepo(
   return root;
 }
 
-async function makeFakeAurotronePackage(root: string) {
+async function makeFakeMaxPackage(root: string) {
   await fs.mkdir(path.join(root, "src"), { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
 }
 
 const writeJson = (root: string, name: string, value: object) =>
@@ -89,9 +89,9 @@ describe("git commit resolution", () => {
 
   it("resolves commit metadata from the caller module root instead of the caller cwd", async () => {
     const temp = await tempDir();
-    const repoRoot = path.join(temp, "aurotrone");
+    const repoRoot = path.join(temp, "max");
     await makeFakeGitRepo({}, repoRoot);
-    await makeFakeAurotronePackage(repoRoot);
+    await makeFakeMaxPackage(repoRoot);
 
     const otherRepo = path.join(temp, "other");
     const otherCommit = "1234567890abcdef1234567890abcdef12345678";

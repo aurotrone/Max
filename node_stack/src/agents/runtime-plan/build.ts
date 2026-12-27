@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { TSchema } from "typebox";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
   resolveProviderRuntimePluginHandle,
@@ -39,8 +39,8 @@ import type {
   BuildAgentRuntimePlanParams,
 } from "./types.js";
 
-function asAurotroneConfig(value: unknown): AurotroneConfig | undefined {
-  return asOptionalRecord(value) as AurotroneConfig | undefined;
+function asMaxConfig(value: unknown): MaxConfig | undefined {
+  return asOptionalRecord(value) as MaxConfig | undefined;
 }
 
 function asProviderRuntimeModel(
@@ -79,7 +79,7 @@ export function resolvePreparedProviderRuntimeHandle(
     ...resolveProviderRuntimePluginHandle({
       provider: params.provider,
       modelId: params.modelId,
-      config: asAurotroneConfig(params.config),
+      config: asMaxConfig(params.config),
       workspaceDir: params.workspaceDir,
       env: process.env,
       ...(metadataSnapshot ? { pluginMetadataSnapshot: metadataSnapshot } : {}),
@@ -92,7 +92,7 @@ export function resolvePreparedProviderRuntimeHandle(
 export function buildAgentRuntimeDeliveryPlan(
   params: BuildAgentRuntimeDeliveryPlanParams,
 ): AgentRuntimeDeliveryPlan {
-  const config = asAurotroneConfig(params.config);
+  const config = asMaxConfig(params.config);
   const providerRuntimeHandle = resolvePreparedProviderRuntimeHandle(params);
   return {
     resolveFollowupRoute(routeParams) {
@@ -119,12 +119,12 @@ export function buildAgentRuntimeDeliveryPlan(
 }
 
 export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): AgentRuntimePlan {
-  const config = asAurotroneConfig(params.config);
+  const config = asMaxConfig(params.config);
   const model = asProviderRuntimeModel(params.model);
   const modelApi = params.modelApi ?? params.model?.api ?? undefined;
   const wireModelId = params.model?.id;
   const transport = params.resolvedTransport;
-  const harness = params.harnessRuntime ?? params.harnessId ?? "aurotrone";
+  const harness = params.harnessRuntime ?? params.harnessId ?? "max";
   const toolPlanningMetadataSnapshot = resolvePreparedMetadataSnapshot(params);
   const preparedPlanning = toolPlanningMetadataSnapshot
     ? { metadataSnapshot: toolPlanningMetadataSnapshot }
@@ -226,7 +226,7 @@ export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): Agen
   ) => {
     const extraParams = resolvePreparedExtraParams({
       cfg: config,
-      transportConfig: asAurotroneConfig(params.transportConfig),
+      transportConfig: asMaxConfig(params.transportConfig),
       provider: params.provider,
       modelId: params.modelId,
       agentDir: params.agentDir,
@@ -264,7 +264,7 @@ export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): Agen
       agentId: overrides.agentId ?? params.agentId,
       provider: params.provider,
       modelId: params.modelId,
-      runtimeId: params.harnessRuntime ?? params.harnessId ?? "aurotrone",
+      runtimeId: params.harnessRuntime ?? params.harnessId ?? "max",
       route: auth.modelRoute,
       advertised: params.cyberAccessPrograms,
       permitted: params.permittedCyberAccessPrograms,
@@ -289,7 +289,7 @@ export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): Agen
     config,
     workspaceDir: context.workspaceDir ?? params.workspaceDir,
     runtimeHandle: providerRuntimeHandleForPlugins,
-    context: { ...context, config: asAurotroneConfig(context.config) },
+    context: { ...context, config: asMaxConfig(context.config) },
   });
 
   return {

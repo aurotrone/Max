@@ -9,15 +9,15 @@ import {
   buildAgentRuntimePlan,
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry, SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import type * as ExecApprovalsRuntime from "aurotrone/plugin-sdk/exec-approvals-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry, SessionManager } from "max/plugin-sdk/agent-sessions";
+import type * as ExecApprovalsRuntime from "max/plugin-sdk/exec-approvals-runtime";
 import {
   loadUserTurnTranscriptRecorderFactoryForTest,
   runInHarnessToolAuthorityForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type * as ProviderAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import type * as TranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import type * as ProviderAuthRuntime from "max/plugin-sdk/provider-auth-runtime";
+import type * as TranscriptRuntime from "max/plugin-sdk/session-transcript-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogOriginal from "../../test/fixtures/model-catalog/muse-meta-account.json" with { type: "json" };
 import catalogExpected from "../../test/fixtures/model-catalog/muse-meta-expected.json" with { type: "json" };
@@ -31,20 +31,20 @@ const writes = vi.hoisted(() => ({
   append: vi.fn(async (params: { messages: unknown[] }) => params.messages),
   publish: vi.fn(async () => undefined),
 }));
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof TranscriptRuntime>()),
   appendSessionTranscriptMessagesByIdentity: writes.append,
   publishSessionTranscriptUpdateByIdentity: writes.publish,
 }));
 const auth = vi.hoisted(() => ({ resolve: vi.fn(async () => ({ apiKey: "profile-key" })) }));
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof ProviderAuthRuntime>()),
   resolveApiKeyForProvider: auth.resolve,
 }));
 const approvals = vi.hoisted(() => ({
   load: vi.fn<typeof ExecApprovalsRuntime.loadExecApprovalsReadOnlyAsync>(),
 }));
-vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof ExecApprovalsRuntime>()),
   loadExecApprovalsReadOnlyAsync: approvals.load,
 }));
@@ -52,7 +52,7 @@ const readHistory = vi.spyOn(SessionManager, "openModelContextAsync");
 beforeEach(() => {
   approvals.load.mockResolvedValue({ version: 1, agents: {} });
   readHistory.mockResolvedValue(SessionManager.inMemory());
-  vi.stubEnv("AUROTRONE_STATE_DIR", join(workspace, "state"));
+  vi.stubEnv("MAX_STATE_DIR", join(workspace, "state"));
 });
 
 let workspace: string;
@@ -88,7 +88,7 @@ function createMuseAgentHarness(...args: Parameters<typeof createMuseAgentHarnes
 }
 
 function setup(logRequests = false) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", join(workspace, "state"));
+  vi.stubEnv("MAX_STATE_DIR", join(workspace, "state"));
   const bindings = new Map<string, MuseSessionBinding>();
   const sessionStore = {
     lookup: async (key: string) => bindings.get(key),
@@ -237,7 +237,7 @@ describe("Muse native MSP harness", () => {
     },
   );
 
-  it("reuses a host within one Aurotrone session and starts another for a sibling", async () => {
+  it("reuses a host within one Max session and starts another for a sibling", async () => {
     const { run, log } = setup(true);
     await run();
     await run();
@@ -416,13 +416,13 @@ describe("Muse native MSP harness", () => {
     const retained = SessionManager.inMemory();
     await retained.appendMessageAsync({ role: "user", content: "Remember Cedar.", timestamp: 1 });
     readHistory.mockResolvedValueOnce(retained);
-    expect(terminal(await attempt("aurotrone/gpt-5", "one")).kind).toBe("ok");
+    expect(terminal(await attempt("max/gpt-5", "one")).kind).toBe("ok");
     const first = bindings.get(params.sessionId);
     expect(first?.sessionId).not.toBe(original?.sessionId);
     expect(first?.compatibility).not.toContain("<persona_latch>");
-    expect(terminal(await attempt("aurotrone/gpt-5", "two")).kind).toBe("ok");
+    expect(terminal(await attempt("max/gpt-5", "two")).kind).toBe("ok");
     expect(bindings.get(params.sessionId)).toEqual(first);
-    expect(terminal(await attempt("aurotrone/base", "three")).kind).toBe("ok");
+    expect(terminal(await attempt("max/base", "three")).kind).toBe("ok");
     const reset = bindings.get(params.sessionId);
     expect(terminal(await attempt("auto", "four")).kind).toBe("ok");
     expect(bindings.get(params.sessionId)).toEqual(reset);
@@ -536,7 +536,7 @@ describe("Muse native MSP harness", () => {
     const { params, bindings, run, log } = setup(true);
     readHistory.mockRejectedValueOnce(new Error("Session context limit exceeded"));
 
-    expectFailure(await run(), "could not restore Aurotrone session context");
+    expectFailure(await run(), "could not restore Max session context");
     expect(await readFile(log, "utf8")).not.toContain('"method":"turn/start"');
     expect(bindings.has(params.sessionId)).toBe(false);
   });
@@ -849,7 +849,7 @@ describe("Muse native MSP harness", () => {
       const stateDir = join(workspace, "catalog-state");
       await mkdir(join(stateDir, "muse", "muse"), { recursive: true });
       await writeFile(join(stateDir, "muse", "muse", "auth.json"), "{}");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       vi.stubEnv("PATH", `${workspace}${delimiter}${process.env.PATH ?? ""}`);
 
       vi.stubEnv("MUSE_FIXTURE_CATALOG_SOURCE", "providerCatalog");
@@ -994,7 +994,7 @@ describe("Muse native MSP harness", () => {
     const authDir = join(stateDir, "muse", "muse");
     const authFile = join(authDir, "auth.json");
     const log = join(stateDir, "requests.jsonl");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     vi.stubEnv("META_API_KEY", undefined);
     vi.stubEnv("MUSE_REQUEST_LOG", log);
     const identities: Array<MuseSessionBinding | undefined> = [];

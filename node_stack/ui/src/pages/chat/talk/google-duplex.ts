@@ -1,5 +1,5 @@
 import type { InteractionWebRTCConnection, InteractionWebRTCTransport } from "@google/genai";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { RealtimeVoiceCloseOptions } from "../../../../../src/talk/provider-types.js";
 import { RealtimeTalkMediaStreamMeter } from "./audio.ts";
 import { RealtimeTalkCameraFramePublisher } from "./camera-frames.ts";

@@ -1,10 +1,10 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
 } from "../../../../packages/normalization-core/src/string-coerce.js";
 import { tryResolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { CronQuarantinedJob, QuarantinedCronConfigJob } from "../../../cron/store.js";
 import type { CronStoreFile } from "../../../cron/types.js";
 import { classifyDreamingCronJob } from "../../../memory-host-sdk/retired-dreaming-cron.js";
@@ -47,8 +47,8 @@ export type LegacyCronRepairState = {
 };
 
 export type LegacyCronStoreRepairParams = {
-  cfg: AurotroneConfig;
-  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
+  cfg: MaxConfig;
+  retiredModelRefConfig?: Pick<MaxConfig, "agents" | "models">;
   modelReplacements?: readonly import("../shared/model-replacement.js").DoctorModelReplacement[];
   authProfileIdMap?: ReadonlyMap<string, string>;
   state: LegacyCronRepairState;
@@ -165,7 +165,7 @@ export async function planLegacyCronStoreRepair(params: LegacyCronStoreRepairPar
           : tryResolveAmbientOwnerAgentId(params.cfg));
       if (!agentId && params.repairRetiredModelRefs) {
         warnings.push(
-          `Skipped retired model repair for cron job "${jobId}": select its owning agent, then rerun aurotrone doctor --fix.`,
+          `Skipped retired model repair for cron job "${jobId}": select its owning agent, then rerun max doctor --fix.`,
         );
       }
       const beforeChanges = retirementChanges.length;
@@ -180,7 +180,7 @@ export async function planLegacyCronStoreRepair(params: LegacyCronStoreRepairPar
       if (retirementChanges.length > beforeChanges && asOptionalRecord(job.state)?.autoDisabled) {
         const jobName = normalizeOptionalString(job.name) ?? jobId;
         retirementChanges.push(
-          `Automation "${jobName}" remains auto-disabled. Run aurotrone automations enable ${jobId} to resume it after this repair.`,
+          `Automation "${jobName}" remains auto-disabled. Run max automations enable ${jobId} to resume it after this repair.`,
         );
       }
     }

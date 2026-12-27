@@ -26,7 +26,7 @@ export function useCodexWorkerProvisioningFixture() {
         "] }\n",
       { mode: 0o600 },
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     return readCodexWorkerProvisioningBundle()!;
   };
 }

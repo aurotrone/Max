@@ -68,7 +68,7 @@ const directiveTransition = (
 const proposalTransition = (args: Record<string, unknown>, resultText: string) =>
   resolveSystemAgentProposalTransition({ args, resultText });
 
-describe("aurotrone tool", () => {
+describe("max tool", () => {
   it.each(["template_review", "template_install"])(
     "keeps %s registry-only when the Gateway supports local import",
     async (action) => {
@@ -169,7 +169,7 @@ describe("aurotrone tool", () => {
     const result = await withSystemAgentOverviewSources(snapshot, async () => {
       const out = await tool.execute("t-overview", { action: "overview" });
       const text = toolText(out);
-      expect(text).toContain("Aurotrone online. Little templates, typed tools.");
+      expect(text).toContain("Max online. Little templates, typed tools.");
       expect(text).toContain("Config: valid");
       expect(text).toContain("Default agent: main");
       expect(text).toContain("Default model: openai/gpt-5.2");
@@ -531,7 +531,7 @@ describe("aurotrone tool", () => {
       [
         { action: "open_setup", target: "guided" },
         { kind: "open-setup", target: "guided" },
-        ["cannot run inside Aurotrone", "aurotrone onboard"],
+        ["cannot run inside Max", "max onboard"],
       ],
       [
         { action: "open_setup", target: "gateway" },

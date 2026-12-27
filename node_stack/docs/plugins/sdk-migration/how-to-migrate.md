@@ -48,7 +48,7 @@ V2 request methods require `GitHubPublicationRequesterV2`, and personal methods 
 import {
   prepareGitHubPublicationRequesterV2,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/gateway-runtime";
 
 type Publications = NonNullable<
   GatewayRequestHandlerOptions["context"]["githubPublicationService"]
@@ -77,14 +77,14 @@ For personal publication, call `await preparePersonalGitHubSessionActionV2(optio
 
 ## Replace native SQLite runtime writes
 
-Replace `sqlite-runtime` raw open/borrow helpers, native queries, and transaction callbacks (including `withAurotroneAgentDatabaseAsync`, `withAurotroneAgentDatabaseRuntime`, `withAurotroneAgentDatabaseWrite`, and `runAurotroneAgentWriteAdmission`) with data-only commands:
+Replace `sqlite-runtime` raw open/borrow helpers, native queries, and transaction callbacks (including `withMaxAgentDatabaseAsync`, `withMaxAgentDatabaseRuntime`, `withMaxAgentDatabaseWrite`, and `runMaxAgentWriteAdmission`) with data-only commands:
 
 ```ts
 // Before
-await withAurotroneAgentDatabaseWrite(options, ({ db }) => updateRows(db, input));
+await withMaxAgentDatabaseWrite(options, ({ db }) => updateRows(db, input));
 
 // After: the paired worker backend owns updateRows and its transaction.
-const store = await openAurotroneAgentSqliteWorkerStoreV2(
+const store = await openMaxAgentSqliteWorkerStoreV2(
   options,
   { version: 2, assertCurrent: owner.assertCurrent },
   { moduleUrl: workerUrl, input: backendOptions },
@@ -113,9 +113,9 @@ Use host-bound `api.runtime.gateway.request` for approval requests, reads, histo
 
 | Deprecated                                             | Replacement                                                                                                                                                                                              |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Synchronous keyed stores                               | `api.runtime.state.openKeyedStoreV2<T>(options, assertCurrent?)`, or `createPluginStateKeyedStoreV2(pluginId, options, authority)` from `aurotrone/plugin-sdk/plugin-state-store-runtime` (import lazily) |
+| Synchronous keyed stores                               | `api.runtime.state.openKeyedStoreV2<T>(options, assertCurrent?)`, or `createPluginStateKeyedStoreV2(pluginId, options, authority)` from `max/plugin-sdk/plugin-state-store-runtime` (import lazily) |
 | Opaque `update`/`deleteIf` callbacks                   | `observe` + `compareAndApply`                                                                                                                                                                            |
-| Synchronous account-scoped binding managers            | `createAccountScopedConversationBindingManagerV2` from `aurotrone/plugin-sdk/thread-bindings-runtime`                                                                                                     |
+| Synchronous account-scoped binding managers            | `createAccountScopedConversationBindingManagerV2` from `max/plugin-sdk/thread-bindings-runtime`                                                                                                     |
 | Synchronous adapter registrations                      | `registerSessionBindingAdapterV2`; service methods `listBySessionAsync`, `resolveByConversationAsync`, `touchAsync`                                                                                      |
 | `resolveConversationRouteOwner`                        | `prepareConversationRouteOwnersAsync` (removal: Later)                                                                                                                                                   |
 | `prepareConversationRouteOwners` (unreleased, removed) | `prepareConversationRouteOwnersAsync`                                                                                                                                                                    |
@@ -156,7 +156,7 @@ When state-backed reads feed a channel, move its config and security adapters to
 
 For `loadExecApprovals` in `exec-approvals-runtime`, use `loadExecApprovalsReadOnlyAsync`. Approval factories still return adapters synchronously; the host awaits their eligibility callbacks.
 
-When another awaited check separates a binding read from execution, use `prepareConversationBindingInspections(refs)` from `aurotrone/plugin-sdk/conversation-binding-inspection-runtime`: await it, call `inspect()` synchronously right before the effect, and call `dispose()` in `finally`.
+When another awaited check separates a binding read from execution, use `prepareConversationBindingInspections(refs)` from `max/plugin-sdk/conversation-binding-inspection-runtime`: await it, call `inspect()` synchronously right before the effect, and call `dispose()` in `finally`.
 
 ## Await session-backed approval routing
 
@@ -206,7 +206,7 @@ On `modelAccountConnectService` in the Gateway context, use + `Async` for `listL
 
 ## Await skill-command discovery
 
-| Deprecated                      | Replacement (`aurotrone/plugin-sdk/skill-commands-runtime`)      |
+| Deprecated                      | Replacement (`max/plugin-sdk/skill-commands-runtime`)      |
 | ------------------------------- | --------------------------------------------------------------- |
 | `listSkillCommandsForAgents`    | `prepareSkillCommandsForAgents` (also in `command-auth-native`) |
 | `listSkillCommandsForWorkspace` | `prepareSkillCommandsForWorkspace`                              |
@@ -227,7 +227,7 @@ Removal: Later. Use + `Async` for these methods:
 
 ## Await reply tool authority
 
-`replyOperation` on harness attempt parameters (`aurotrone/plugin-sdk/agent-harness-runtime`):
+`replyOperation` on harness attempt parameters (`max/plugin-sdk/agent-harness-runtime`):
 
 | Deprecated                        | Replacement                            | Resolves to           |
 | --------------------------------- | -------------------------------------- | --------------------- |
@@ -249,11 +249,11 @@ Legacy V1 backends accept only run-owned input; input bound to a caller, operato
 
 ## Prepare harness tool surfaces
 
-Replace `createAgentHarnessToolSurfaceRuntime` with `await createAgentHarnessToolSurfaceRuntimeAsync(params)` from `aurotrone/plugin-sdk/agent-harness-tool-runtime`. The returned `compactTools` and `cleanup` stay synchronous.
+Replace `createAgentHarnessToolSurfaceRuntime` with `await createAgentHarnessToolSurfaceRuntimeAsync(params)` from `max/plugin-sdk/agent-harness-tool-runtime`. The returned `compactTools` and `cleanup` stay synchronous.
 
 ## Prepare session catalog identities
 
-For bundled integrations. External plugins that need raw events await `loadTranscriptEvents` from `aurotrone/plugin-sdk/session-store-runtime`. These helpers are from `aurotrone/plugin-sdk/session-transcript-runtime`:
+For bundled integrations. External plugins that need raw events await `loadTranscriptEvents` from `max/plugin-sdk/session-store-runtime`. These helpers are from `max/plugin-sdk/session-transcript-runtime`:
 
 | Deprecated                                 | Replacement                                                                               |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
@@ -267,7 +267,7 @@ For bundled integrations. External plugins that need raw events await `loadTrans
 
 ## Replace unbound native session deletion callbacks
 
-For harness `withSessionDeletion` and `withSessionContextReset`, pass factory participants from `aurotrone/plugin-sdk/agent-harness-session-runtime` to `run`:
+For harness `withSessionDeletion` and `withSessionContextReset`, pass factory participants from `max/plugin-sdk/agent-harness-session-runtime` to `run`:
 
 | Deprecated callback                                                   | Replacement                                                                                |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -284,17 +284,17 @@ Use `wrapNativeSessionDeletionMutation` to add live-authority or settlement hook
 | `deleteSessionUpstreamLink`                                    | `deleteSessionUpstreamLinkAsync`                                          | `"deleted"`, `"absent"`, `"changed"`, or `undefined` |
 | `initialization.link(input)` (`agent-harness-session-runtime`) | `await initialization.linkAsync(input)` before `initialization.bind(...)` | —                                                    |
 
-Import from `aurotrone/plugin-sdk/session-catalog`. When the write depends on live authority, pass a synchronous `assertCommitAllowed` that does not query the shared-state database. Await rollback cleanup before you release the initializer.
+Import from `max/plugin-sdk/session-catalog`. When the write depends on live authority, pass a synchronous `assertCommitAllowed` that does not query the shared-state database. Await rollback cleanup before you release the initializer.
 
 ## Await session and transcript readers
 
-From `aurotrone/plugin-sdk/session-store-runtime` or the runtime session aliases, use + `Async` for `getSessionEntry`, `getConversationSession`, `listSessionEntries`, `readAmbientTranscriptWatermark`, and `resolveTranscriptSessionKeyBySessionId`. Replace `loadTranscriptEventsSync` with `loadTranscriptEvents`.
+From `max/plugin-sdk/session-store-runtime` or the runtime session aliases, use + `Async` for `getSessionEntry`, `getConversationSession`, `listSessionEntries`, `readAmbientTranscriptWatermark`, and `resolveTranscriptSessionKeyBySessionId`. Replace `loadTranscriptEventsSync` with `loadTranscriptEvents`.
 
 For historical transcripts, use the session-key resolver: a session ID lookup is not equivalent after session replacement. See [awaited transcript and TTS helpers](/plugins/sdk-migration/async-transcript-and-tts).
 
 ## Await debug proxy capture
 
-From `aurotrone/plugin-sdk/proxy-capture`:
+From `max/plugin-sdk/proxy-capture`:
 
 | Deprecated                                                                             | Replacement                                                                                                                        |
 | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -326,7 +326,7 @@ Batch results keep input order and duplicate IDs, return zero counts for missing
 
 ## Prepare session entry changes
 
-Replace `patchSessionEntry` and `updateSessionStoreEntry` with `prepareSessionEntryPatch` or `applySessionEntryPatch` from `aurotrone/plugin-sdk/session-store-runtime`, or `api.runtime.agent.session.prepareSessionEntryPatch`. Replace `updateLastRoute.assertCommitAllowed` with `updateLastRouteWithAuthority`.
+Replace `patchSessionEntry` and `updateSessionStoreEntry` with `prepareSessionEntryPatch` or `applySessionEntryPatch` from `max/plugin-sdk/session-store-runtime`, or `api.runtime.agent.session.prepareSessionEntryPatch`. Replace `updateLastRoute.assertCommitAllowed` with `updateLastRouteWithAuthority`.
 
 ```ts
 // Legacy
@@ -367,7 +367,7 @@ A conflict rejects without replaying `prepare`. Writes drop the type-only `Sessi
 
 These helpers are for bundled integrations; the subpath is private-local. External plugins can post a notice through the host with [background session notices](/plugins/sdk-runtime#background-session-notices).
 
-| Deprecated                                                                        | Replacement (`aurotrone/plugin-sdk/session-transcript-runtime`) |
+| Deprecated                                                                        | Replacement (`max/plugin-sdk/session-transcript-runtime`) |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `withSessionTranscriptWriteLock`                                                  | `withSessionTranscriptWrite`                                   |
 | `prepareMessageAfterIdempotencyCheck`, `prepareMessageAfterIdempotencyCheckAsync` | `preparation.prepareMessage`                                   |
@@ -409,10 +409,10 @@ await withSessionTranscriptWrite(target, async (transcript) => {
 
 ## Await session transcript persistence
 
-Use the awaited `SessionManager` methods from `aurotrone/plugin-sdk/agent-sessions`:
+Use the awaited `SessionManager` methods from `max/plugin-sdk/agent-sessions`:
 
 ```typescript
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 
 const manager = await SessionManager.openAsync(target);
 const entryId = await manager.appendCustomEntryAsync("plugin-checkpoint", {
@@ -441,7 +441,7 @@ Replace `SessionManager.readSessionContext(target, read)` with `await SessionMan
 - **Records:** `session-manager-sync-persistence` (October 1, 2026) and `session-manager-sync-context-read` (October 4, 2026). Both warn with `DEP_SESSION_PERSISTENCE`. Incognito sessions reject the deprecated methods.
 - **Unchanged:** synchronous getters on the prepared view, `inMemory()`, `fromEntries()`, and `resetLeaf()`. `appendModelChange`, `appendThinkingLevelChange`, and `createBranchedSession` already return promises. Use `resetLeafAsync()` to order a reset with queued writes.
 - After `finishPendingInput(disposition)`, await `waitForPendingInputSettlement()` when available before you release session admission.
-- **Codex history** (`aurotrone/plugin-sdk/codex-session-transcript-runtime`): `captureCodexSessionContextReader(target, signal?)` returns a reader for incognito targets and `undefined` for durable targets. To project durable history in your own worker, await `readCodexSessionContextProjection(target, project, signal?)` and return `{ value, version }`.
+- **Codex history** (`max/plugin-sdk/codex-session-transcript-runtime`): `captureCodexSessionContextReader(target, signal?)` returns a reader for incognito targets and `undefined` for durable targets. To project durable history in your own worker, await `readCodexSessionContextProjection(target, project, signal?)` and return `{ value, version }`.
 
 See [session transcript hydration](/plugins/sdk-runtime/agent#session-transcript-hydration) for read limits and cancellation.
 
@@ -464,7 +464,7 @@ Custom extension hosts supply `ExtensionActionsV2` through `ExtensionRunner.bind
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `ProviderPlugin.sanitizeReplayHistory`         | `sanitizeReplayHistoryAsync` with `ProviderSanitizeReplayHistoryContextV2`                                                               |
 | `ProviderReplaySessionState.appendCustomEntry` | `ProviderReplaySessionStateV2.appendCustomEntryAsync(customType, data): Promise<string>`                                                 |
-| `sanitizeGoogleGeminiReplayHistory`            | `sanitizeGoogleGeminiReplayHistoryAsync(ctx)` from `aurotrone/plugin-sdk/provider-model-shared`, or `buildProviderReplayFamilyHooks(...)` |
+| `sanitizeGoogleGeminiReplayHistory`            | `sanitizeGoogleGeminiReplayHistoryAsync(ctx)` from `max/plugin-sdk/provider-model-shared`, or `buildProviderReplayFamilyHooks(...)` |
 
 Record: `provider-replay-sync-persistence`. The host prefers the async hook and does not retry it through the legacy one. The awaited Gemini helper propagates metadata write failures; the legacy adapter is best-effort.
 
@@ -488,7 +488,7 @@ Replace `context.acquireManagedWorkspace(request)` with `await context.acquireMa
 
 Keep legacy file readers in the plugin's `PluginDoctorStateMigration`. Declare source directories and the destination database in `collectBackupResources`. Detection is read-only; runtime consumers use shared SQLite ingress queues.
 
-During repair, trusted channel plugins get `context.channelIngressQueues`. Require `assertCurrent` and `importLegacyEntries` before changing state. Helpers from `aurotrone/plugin-sdk/runtime-doctor-migrations`:
+During repair, trusted channel plugins get `context.channelIngressQueues`. Require `assertCurrent` and `importLegacyEntries` before changing state. Helpers from `max/plugin-sdk/runtime-doctor-migrations`:
 
 | Helper                                                                                    | Use                                                                                                            |
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -498,11 +498,11 @@ During repair, trusted channel plugins get `context.channelIngressQueues`. Requi
 | `importLegacyEntries({ accountId, entries })`                                             | Each item has `entry` and `sources` (`sourcePath`, `sha256`, `size`). Conflicting rows keep their source files |
 | `backup.removeSource(() => { result.markSourcesRemoved([backup.snapshot.sourcePath]); })` | After a successful import or prior receipt. The callback must be synchronous                                   |
 
-Report unresolved conflicts with `aurotrone doctor --fix` guidance. After a confirmed commit, cleanup-only failures may return `warningDisposition: "recoverable"`. Do not implement import as runtime `enqueue` followed by `fail`.
+Report unresolved conflicts with `max doctor --fix` guidance. After a confirmed commit, cleanup-only failures may return `warningDisposition: "recoverable"`. Do not implement import as runtime `enqueue` followed by `fail`.
 
 ## Agent roster config
 
-Author rosters as `agents.entries`, keyed by agent ID, in roster order. Read `cfg.agents.entries`, or use `listAgentIds` and `resolveAgentConfig` from `aurotrone/plugin-sdk/agent-runtime`. Select owners explicitly, such as `agents.defaults.systemAgent.agentId`. Run `aurotrone doctor --fix` to migrate stored configs.
+Author rosters as `agents.entries`, keyed by agent ID, in roster order. Read `cfg.agents.entries`, or use `listAgentIds` and `resolveAgentConfig` from `max/plugin-sdk/agent-runtime`. Select owners explicitly, such as `agents.defaults.systemAgent.agentId`. Run `max doctor --fix` to migrate stored configs.
 
 | Rejected                                                                                 | Use instead                                                            |
 | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -515,9 +515,9 @@ Author rosters as `agents.entries`, keyed by agent ID, in roster order. Read `cf
 | `agents.defaults.promptOverlays`                                                         | `plugins.entries.openai.config.personality`                            |
 | `agents.defaults.agentRuntime`                                                           | `models[ref].agentRuntime`                                             |
 
-Current Doctor refuses a stored `agents.defaults.agentRuntime`; [upgrade through Aurotrone 2026.9.5](/install/updating#upgrading-very-old-versions) first.
+Current Doctor refuses a stored `agents.defaults.agentRuntime`; [upgrade through Max 2026.9.5](/install/updating#upgrading-very-old-versions) first.
 
-Plugins built against SDK releases through 2026.9.x can still read the untyped, non-enumerable runtime `agents.list` projection from [#113146](https://github.com/aurotrone/aurotrone/pull/113146). It is not serialized or copied by `structuredClone`, adds no warnings, and is scheduled for removal after January 2, 2027. Config mutation drafts must use `agents.entries`.
+Plugins built against SDK releases through 2026.9.x can still read the untyped, non-enumerable runtime `agents.list` projection from [#113146](https://github.com/max/Max/pull/113146). It is not serialized or copied by `structuredClone`, adds no warnings, and is scheduled for removal after January 2, 2027. Config mutation drafts must use `agents.entries`.
 
 ## How to migrate
 
@@ -542,22 +542,22 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
 
     Results include a typed `followUp` summary.
 
-    `aurotrone/plugin-sdk/config-runtime` is removed. Use the narrow subpath:
+    `max/plugin-sdk/config-runtime` is removed. Use the narrow subpath:
 
     | Need | Import |
     | --- | --- |
-    | Config types such as `AurotroneConfig` | `aurotrone/plugin-sdk/config-contracts` |
+    | Config types such as `MaxConfig` | `max/plugin-sdk/config-contracts` |
     | Plugin-entry config lookup | `api.pluginConfig` |
     | Config merging | Plugin-local logic at the config boundary |
-    | Current runtime snapshot reads | `aurotrone/plugin-sdk/runtime-config-snapshot` |
-    | Config writes | `aurotrone/plugin-sdk/config-mutation` |
-    | Session store helpers | `aurotrone/plugin-sdk/session-store-runtime` |
+    | Current runtime snapshot reads | `max/plugin-sdk/runtime-config-snapshot` |
+    | Config writes | `max/plugin-sdk/config-mutation` |
+    | Session store helpers | `max/plugin-sdk/session-store-runtime` |
     | Markdown table config | `api.runtime.channel.text.resolveMarkdownTableMode` |
-    | Channel group policy, mention requirements, and sender tool policy | `aurotrone/plugin-sdk/channel-policy` |
-    | Provider-default group-policy fallback helpers | `aurotrone/plugin-sdk/runtime-group-policy` |
-    | Secret input resolution | `aurotrone/plugin-sdk/secret-input-runtime` |
-    | Model/session overrides | `aurotrone/plugin-sdk/model-session-runtime` |
-    | `TtsMode`, `TtsPersonaConfig`, `TtsPersonaFallbackPolicy`, `SessionResetMode` | `aurotrone/plugin-sdk/config-contracts` (unchanged) |
+    | Channel group policy, mention requirements, and sender tool policy | `max/plugin-sdk/channel-policy` |
+    | Provider-default group-policy fallback helpers | `max/plugin-sdk/runtime-group-policy` |
+    | Secret input resolution | `max/plugin-sdk/secret-input-runtime` |
+    | Model/session overrides | `max/plugin-sdk/model-session-runtime` |
+    | `TtsMode`, `TtsPersonaConfig`, `TtsPersonaFallbackPolicy`, `SessionResetMode` | `max/plugin-sdk/config-contracts` (unchanged) |
 
     `api.pluginConfig` is registration-scoped, not a live getter. To replace `resolveLivePluginConfigObject(...)`, read the current config from the runtime boundary. `markdown-table-runtime` is a private, JavaScript-only host export. Talk config, cron-store operations, context-visibility config resolution, and dangerous-name checks have no typed-public mapping: adapt plugin-owned behavior or request a focused public contract.
 
@@ -572,7 +572,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
     api.registerAgentToolResultMiddleware(async (event) => {
       return compactToolResult(event);
     }, {
-      runtimes: ["aurotrone", "codex"],
+      runtimes: ["max", "codex"],
     });
     ```
 
@@ -581,7 +581,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
     ```json
     {
       "contracts": {
-        "agentToolResultMiddleware": ["aurotrone", "codex"]
+        "agentToolResultMiddleware": ["max", "codex"]
       }
     }
     ```
@@ -595,14 +595,14 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
     | --- | --- |
     | `approvalCapability.handler.loadRuntime(...)` | `approvalCapability.nativeRuntime` |
     | `ChannelPlugin.approvals` (removed) and approval hooks on `plugin.auth` | Delivery, native, render, and auth fields on `approvalCapability` |
-    | Channel-owned runtime objects (clients, tokens, Bolt apps) | Register through `aurotrone/plugin-sdk/channel-runtime-context` |
+    | Channel-owned runtime objects (clients, tokens, Bolt apps) | Register through `max/plugin-sdk/channel-runtime-context` |
 
     `plugin.auth` stays for channel login/logout only. Do not send reroute notices from native approval handlers; core sends them. When passing `channelRuntime` into `createChannelManager(...)`, provide a real `createPluginRuntime().channel`; partial stubs are rejected. See [Channel Plugins](/plugins/sdk-channel-plugins).
 
   </Step>
 
   <Step title="Audit Windows wrapper fallback behavior">
-    `aurotrone/plugin-sdk/windows-spawn` rejects unresolved Windows `.cmd`/`.bat` wrappers unless you pass `allowShellFallback: true`:
+    `max/plugin-sdk/windows-spawn` rejects unresolved Windows `.cmd`/`.bat` wrappers unless you pass `allowShellFallback: true`:
 
     ```typescript
     const program = applyWindowsSpawnProgramPolicy({
@@ -624,7 +624,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
     grep -r "plugin-sdk/channel-lifecycle" my-plugin/
     grep -r "plugin-sdk/channel-message" my-plugin/
     grep -r "plugin-sdk/channel-reply-pipeline" my-plugin/
-    grep -r "aurotrone/extension-api" my-plugin/
+    grep -r "max/extension-api" my-plugin/
     ```
   </Step>
 
@@ -636,18 +636,18 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
     import {
       createChannelReplyPipeline,
       createPluginRuntimeStore,
-    } from "aurotrone/plugin-sdk/compat";
+    } from "max/plugin-sdk/compat";
 
     // After
     import {
       createChannelMessageReplyPipeline as createChannelReplyPipeline,
-    } from "aurotrone/plugin-sdk/channel-outbound";
-    import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+    } from "max/plugin-sdk/channel-outbound";
+    import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
     ```
 
     See [Removed channel facade mappings](/plugins/sdk-migration/import-paths#retained-channel-facade-mappings) for the other functions and types.
 
-    `aurotrone/extension-api` helpers move to the injected runtime:
+    `max/extension-api` helpers move to the injected runtime:
 
     | Old import | Modern equivalent |
     | --- | --- |
@@ -663,23 +663,23 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
   </Step>
 
   <Step title="Replace broad infra-runtime imports">
-    `aurotrone/plugin-sdk/infra-runtime` is removed. Mappings are per symbol:
+    `max/plugin-sdk/infra-runtime` is removed. Mappings are per symbol:
 
     | Need | Typed-public import or injected API |
     | --- | --- |
     | Immediate session event producers | `api.runtime.system.captureSessionEventTarget` and `enqueueSessionEvent` |
     | Passive system event producers | `api.runtime.system.enqueueSystemEvent` |
-    | System event snapshot inspection and consumption | `aurotrone/plugin-sdk/system-event-runtime` |
+    | System event snapshot inspection and consumption | `max/plugin-sdk/system-event-runtime` |
     | Periodic monitoring | Ordinary [automation jobs](/automation/cron-jobs) |
     | Channel activity telemetry | `api.runtime.channel.activity.record` and `.get` |
-    | `createDedupeCache`, `resolveGlobalDedupeCache` | `aurotrone/plugin-sdk/dedupe-runtime` |
-    | Safe local-file/media paths, regular-file checks, and symlink-parent checks | `aurotrone/plugin-sdk/security-runtime` (itself a deprecated broad barrel) |
-    | `fetchWithSsrFGuard`, pinned-dispatcher helpers, `LookupFn`, `SsrFPolicy` | `aurotrone/plugin-sdk/ssrf-runtime` |
-    | Approval request/resolution types | `aurotrone/plugin-sdk/approval-runtime` |
-    | Approval reply payload and command helpers | `aurotrone/plugin-sdk/approval-reply-runtime` |
-    | `collectErrorGraphCandidates`, `extractErrorCode`, `formatErrorMessage`, `formatUncaughtError`, `readErrorName`, `toErrorObject` | `aurotrone/plugin-sdk/error-runtime` |
-    | `generateSecureToken`, `generateSecureUuid` | `aurotrone/plugin-sdk/core` |
-    | `parseFiniteNumber`, `parseStrictFiniteNumber`, `parseStrictInteger`, `parseStrictNonNegativeInteger`, `parseStrictPositiveInteger` | `aurotrone/plugin-sdk/string-coerce-runtime` |
+    | `createDedupeCache`, `resolveGlobalDedupeCache` | `max/plugin-sdk/dedupe-runtime` |
+    | Safe local-file/media paths, regular-file checks, and symlink-parent checks | `max/plugin-sdk/security-runtime` (itself a deprecated broad barrel) |
+    | `fetchWithSsrFGuard`, pinned-dispatcher helpers, `LookupFn`, `SsrFPolicy` | `max/plugin-sdk/ssrf-runtime` |
+    | Approval request/resolution types | `max/plugin-sdk/approval-runtime` |
+    | Approval reply payload and command helpers | `max/plugin-sdk/approval-reply-runtime` |
+    | `collectErrorGraphCandidates`, `extractErrorCode`, `formatErrorMessage`, `formatUncaughtError`, `readErrorName`, `toErrorObject` | `max/plugin-sdk/error-runtime` |
+    | `generateSecureToken`, `generateSecureUuid` | `max/plugin-sdk/core` |
+    | `parseFiniteNumber`, `parseStrictFiniteNumber`, `parseStrictInteger`, `parseStrictNonNegativeInteger`, `parseStrictPositiveInteger` | `max/plugin-sdk/string-coerce-runtime` |
     | `consumeSystemEventEntries` | `consumeSelectedSystemEventEntries`; inspect with `peekSystemEventEntries` (`system-event-runtime`) |
     | `commandRequiresSecurityAuditSuppressionApproval` | Removed, no replacement. Suppression follows ordinary exec policy. |
     | `heartbeat-runtime` | Removed. See [executor removal mappings](/plugins/sdk-migration/removed-surfaces#heartbeat-executor-and-wake-helpers). |
@@ -693,7 +693,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
   </Step>
 
   <Step title="Migrate channel route helpers">
-    Use `aurotrone/plugin-sdk/channel-route`. The old names remain as aliases:
+    Use `max/plugin-sdk/channel-route`. The old names remain as aliases:
 
     | Old helper | Modern helper |
     | --- | --- |
@@ -714,7 +714,7 @@ Plugins built against SDK releases through 2026.9.x can still read the untyped, 
 
 ## Read prepared runtime config
 
-From `aurotrone/plugin-sdk/runtime-config-snapshot`:
+From `max/plugin-sdk/runtime-config-snapshot`:
 
 | Use                                                  | API                                                                           |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------- |

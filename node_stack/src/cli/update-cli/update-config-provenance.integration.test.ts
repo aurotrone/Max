@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createAccountListHelpers } from "../../channels/plugins/account-helpers.js";
 import * as legacyBindingRepair from "../../commands/doctor/shared/legacy-config-binding-repair.runtime.js";
 import type { runPostCorePluginConvergence as Converge } from "../../commands/doctor/shared/post-core-plugin-convergence.js";
 import * as configIO from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV } from "../../infra/update-post-core-context.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import type * as DoctorContractRegistry from "../../plugins/doctor-contract-registry.js";
@@ -16,7 +16,7 @@ import { createPluginManifestRecordFixture } from "../../plugins/plugin-metadata
 import * as pluginModuleLoader from "../../plugins/plugin-module-loader-cache.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import * as channelFixtures from "../../test-utils/channel-plugins.js";
 import { pluginSyncResult, postCoreConvergenceResult } from "./update-cli-config.test-support.js";
 import { resultFixture } from "./update-command-fixtures.test-support.js";
@@ -51,7 +51,7 @@ vi.mock("../../plugins/doctor-contract-registry.js", async (importOriginal) => {
 });
 // mock-isolation: Model cohort config mutations without installing plugin packages.
 vi.mock("../../plugins/update-cohort.js", () => ({
-  convergePluginReleaseCohort: async ({ config }: { config: AurotroneConfig }) => {
+  convergePluginReleaseCohort: async ({ config }: { config: MaxConfig }) => {
     vi.stubEnv("UPDATE_PROVENANCE_TOKEN", "synthetic-after");
     return {
       config: { ...config, gateway: { ...config.gateway, port: 19001 } },
@@ -134,7 +134,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setActivePluginRegistry(previousRegistry ?? channelFixtures.createTestRegistry());
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   configIO.resetConfigRuntimeState();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -147,10 +147,10 @@ const narrowerRoute = {
 const accounts = { discord: { accounts: { default: {} } } };
 
 async function prepareConfig(home: string, config: Record<string, unknown>) {
-  const stateDir = path.join(home, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = path.join(home, ".max");
+  const configPath = path.join(stateDir, "max.json");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const original = JSON.stringify(config);
   await fs.mkdir(stateDir, { recursive: true });
   await fs.writeFile(configPath, original);
@@ -204,7 +204,7 @@ it("preserves the historical account owner and narrower route through update cha
       configWriteOptions: writeOptions,
       jsonMode: true,
     });
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
     expect(persisted.bindings).toEqual([
       narrowerRoute,
       { agentId: "ops", match: { channel: "discord", accountId: "default" } },
@@ -297,7 +297,7 @@ it.each([
           deferCompletionCache: true,
         });
       }
-      const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+      const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
       expect(saved.gateway).toMatchObject({
         auth: { token: "${UPDATE_PROVENANCE_TOKEN}" },
         ...(flow === "legacy" ? { bind: "loopback" } : { port: 19001 }),

@@ -16,7 +16,7 @@ import { buildExecApprovalContinuationPrompt } from "../bash-tools.exec-approval
 import { createSubscribedSessionHarness } from "../embedded-agent-subscribe.e2e-harness.js";
 import { createAgentHarnessHostCapabilities } from "../harness/host-capability.js";
 import { hasAgentHarnessThinkingLevel } from "../harness/types.js";
-import { createAurotroneTools } from "../aurotrone-tools.js";
+import { createMaxTools } from "../max-tools.js";
 import {
   createEmbeddedRunReplayState,
   type EmbeddedRunReplayState,
@@ -99,7 +99,7 @@ function makeDispatchInput(
   sessionManager: object = {},
   replayState: EmbeddedRunReplayState = createEmbeddedRunReplayState(),
 ): Parameters<typeof dispatch>[0] {
-  const workspaceDir = tempDirs.make("aurotrone-retry-dispatch-");
+  const workspaceDir = tempDirs.make("max-retry-dispatch-");
   const params = {
     admittedRunContext,
     sessionId: "session-1",
@@ -210,7 +210,7 @@ function capCase(
 
 async function publicationTools(input: Parameters<typeof dispatch>[0]) {
   const { dispatchedAttempt } = await dispatch(input);
-  return createAurotroneTools({
+  return createMaxTools({
     githubPublicationAvailable: dispatchedAttempt.preparedAttempt.githubPublicationAvailable,
   }).map((tool) => tool.name);
 }
@@ -282,7 +282,7 @@ describe("embedded run retry dispatch", () => {
     const afterTurnError = new Error("after-turn cleanup failed");
     const onContextAccountingEvent = vi.fn();
     const input = makeDispatchInput();
-    input.preparedRuntime.snapshot().agentHarness.id = "aurotrone";
+    input.preparedRuntime.snapshot().agentHarness.id = "max";
     input.preparedRuntime.snapshot().pluginHarnessOwnsTransport = false;
     input.runInput.runParams.onContextAccountingEvent = onContextAccountingEvent;
     let subscription: ReturnType<typeof createSubscribedSessionHarness>["subscription"] | undefined;
@@ -450,7 +450,7 @@ describe("embedded run retry dispatch", () => {
       }
       bindGatewayContextResolver(admittedRunContext, () => gateway);
       const input = makeDispatchInput();
-      input.preparedRuntime.snapshot().agentHarness.id = "aurotrone";
+      input.preparedRuntime.snapshot().agentHarness.id = "max";
       input.preparedRuntime.snapshot().pluginHarnessOwnsTransport = false;
       input.sessionPromptState.activePrompt.internal = continuation;
       const names = await publicationTools(input);

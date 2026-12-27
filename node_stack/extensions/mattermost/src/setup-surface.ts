@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
 import {
   applySetupAccountConfigPatch,
   baseUrlTextInput,
@@ -9,7 +9,7 @@ import {
   createSetupTranslator,
   setSetupChannelEnabled,
   type ChannelSetupWizard,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import { inspectMattermostAccount, isMattermostConfigured } from "./mattermost/accounts.js";
 import { normalizeMattermostBaseUrl } from "./mattermost/client.js";
 import { applyMattermostSetupConfigPatch } from "./setup-core.js";

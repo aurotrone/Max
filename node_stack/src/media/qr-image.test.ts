@@ -30,8 +30,8 @@ it.each([
     { margin: 2, scale: 8 },
   ],
 ])("renders PNG with normalized options %j", async (options, expected) => {
-  await expect(qr.renderQrPngBase64("aurotrone", options)).resolves.toBe(png.toString("base64"));
-  expect(toBuffer).toHaveBeenCalledWith("aurotrone", expected);
+  await expect(qr.renderQrPngBase64("max", options)).resolves.toBe(png.toString("base64"));
+  expect(toBuffer).toHaveBeenCalledWith("max", expected);
 });
 
 it.each([
@@ -42,21 +42,21 @@ it.each([
   ["marginModules", 6, 17, "marginModules must be between 0 and 16."],
   ["marginModules", 6, Number.POSITIVE_INFINITY, "marginModules must be a finite number."],
 ])("rejects invalid %s values", async (_name, scale, marginModules, message) => {
-  await expect(qr.renderQrPngBase64("aurotrone", { scale, marginModules })).rejects.toThrow(message);
+  await expect(qr.renderQrPngBase64("max", { scale, marginModules })).rejects.toThrow(message);
   expect(toBuffer).not.toHaveBeenCalled();
 });
 
 it("formats QR PNG data URLs", async () => {
-  await expect(qr.renderQrPngDataUrl("aurotrone")).resolves.toBe(
+  await expect(qr.renderQrPngDataUrl("max")).resolves.toBe(
     `data:image/png;base64,${png.toString("base64")}`,
   );
 });
 
 it("writes QR PNGs to a scoped temp file", async ({ onTestFinished }) => {
   using sync = vi.spyOn(syncFs, "fsyncSync");
-  const tmpRoot = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-qr-image-");
+  const tmpRoot = useAutoCleanupTempDirTracker(onTestFinished).make("max-qr-image-");
 
-  const result = await qr.writeQrPngTempFile("aurotrone", {
+  const result = await qr.writeQrPngTempFile("max", {
     tmpRoot,
     dirPrefix: "pair-",
     fileName: "pair-qr.png",
@@ -74,7 +74,7 @@ it.each([
   ["fileName", { dirPrefix: "pair-", fileName: "../qr.png" }],
 ])("rejects pathful QR temp %s values", async (name, opts) => {
   await expect(
-    qr.writeQrPngTempFile("aurotrone", { tmpRoot: os.tmpdir(), ...opts }),
+    qr.writeQrPngTempFile("max", { tmpRoot: os.tmpdir(), ...opts }),
   ).rejects.toThrow(`${name} must be a non-empty filename segment.`);
   expect(toBuffer).not.toHaveBeenCalled();
 });

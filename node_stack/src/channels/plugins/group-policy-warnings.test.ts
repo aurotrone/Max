@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   collectAllowlistProviderRestrictSendersWarnings,
   composeAccountWarningCollectors,
@@ -22,7 +22,7 @@ const warning = {
 };
 type Account = { groupPolicy?: "open" | "allowlist" | "disabled"; routes?: boolean };
 const policy = {
-  providerConfigPresent: (cfg: AurotroneConfig) => cfg.channels?.example !== undefined,
+  providerConfigPresent: (cfg: MaxConfig) => cfg.channels?.example !== undefined,
   resolveGroupPolicy: (account: Account) => account.groupPolicy,
 };
 const routePolicy = {

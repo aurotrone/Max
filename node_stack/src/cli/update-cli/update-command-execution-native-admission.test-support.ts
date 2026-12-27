@@ -8,7 +8,7 @@ import { ServiceInspectionError } from "../../daemon/service-inspection-error.js
 import type { GatewayServiceState } from "../../daemon/service-types.js";
 import * as services from "../../daemon/service.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
@@ -36,7 +36,7 @@ async function executeOwned(
 ) {
   const control = path.join(dir, "leases");
   await fs.mkdir(control);
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
   params.opts.run = { runId, env };
   return withUpdateCommandExecutor(runId, async (executor) => {
@@ -61,13 +61,13 @@ export function registerNativeAdmissionTests() {
         const candidate = path.join(dir, "candidate");
         await fs.mkdir(path.dirname(anchor), { recursive: true });
         await fs.mkdir(candidate);
-        await fs.writeFile(path.join(candidate, "package.json"), '{"name":"aurotrone"}');
+        await fs.writeFile(path.join(candidate, "package.json"), '{"name":"max"}');
         const runtime = path.join(dir, "entry.js");
         await fs.writeFile(runtime, "original runtime");
         {
           using db = openNodeSqliteDatabase(anchor);
-          db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-          db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, ?, ?)").run(
+          db.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+          db.prepare("INSERT INTO max_engine_anchor VALUES (?, ?, ?)").run(
             "e3b4e990-c0f1-4ec7-a5d1-4e1c6824f80f",
             "postgres",
             "retained_workboard",
@@ -75,7 +75,7 @@ export function registerNativeAdmissionTests() {
         }
         const before = await fs.readFile(anchor);
         const context = schemaContext("default");
-        const env = { AUROTRONE_STATE_DIR: dir };
+        const env = { MAX_STATE_DIR: dir };
         mocks.captureSchemaContext.mockResolvedValue({
           ...context,
           env,
@@ -113,7 +113,7 @@ export function registerNativeAdmissionTests() {
     "refuses an unsupported native receiver before activation: %s",
     async (route) =>
       withTestDir({ prefix: "native-before-activation-" }, async (dir) => {
-        const env = { AUROTRONE_STATE_DIR: dir };
+        const env = { MAX_STATE_DIR: dir };
         const params = executionParams(route === "git" ? "git" : "package");
         params.root = dir;
         params.updateStepTimeoutMs = 600_000;
@@ -194,7 +194,7 @@ export function registerNativeAdmissionTests() {
         for (const location of new Set([root, otherRoot, candidate])) {
           await fs.mkdir(path.join(location, "dist"), { recursive: true });
           await writeFixtureJson(path.join(location, "package.json"), {
-            name: "aurotrone",
+            name: "max",
             version: location === candidate ? "1.0.1" : "1.0.0",
           });
           await fs.writeFile(path.join(location, "dist", "entry.js"), "original runtime");
@@ -205,17 +205,17 @@ export function registerNativeAdmissionTests() {
         }
         const artifact = path.join(root, "dist", "entry.js");
         const selectedEnv = {
-          AUROTRONE_PROFILE: "selected",
-          AUROTRONE_STATE_DIR: path.join(dir, "selected"),
+          MAX_PROFILE: "selected",
+          MAX_STATE_DIR: path.join(dir, "selected"),
         };
         const siblingEnv = {
-          AUROTRONE_PROFILE: scenario.consumer ? "selected" : "sibling",
-          AUROTRONE_STATE_DIR: path.join(dir, "sibling"),
+          MAX_PROFILE: scenario.consumer ? "selected" : "sibling",
+          MAX_STATE_DIR: path.join(dir, "sibling"),
           ...(scenario.consumer === "same-profile-other-service"
             ? {
-                AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.other",
-                AUROTRONE_SYSTEMD_UNIT: "aurotrone-other",
-                AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Other",
+                MAX_LAUNCHD_LABEL: "ai.max.other",
+                MAX_SYSTEMD_UNIT: "max-other",
+                MAX_WINDOWS_TASK_NAME: "Max Other",
               }
             : {}),
         };
@@ -237,7 +237,7 @@ export function registerNativeAdmissionTests() {
           ...(scenario.unreadableFirst
             ? [
                 {
-                  env: { AUROTRONE_PROFILE: "unreadable" },
+                  env: { MAX_PROFILE: "unreadable" },
                   scope: "user" as const,
                 },
               ]
@@ -279,7 +279,7 @@ export function registerNativeAdmissionTests() {
           },
         });
         vi.spyOn(services, "readGatewayServiceState").mockImplementation(async (_service, args) => {
-          if (args?.env?.AUROTRONE_PROFILE === "unreadable") {
+          if (args?.env?.MAX_PROFILE === "unreadable") {
             throw new ServiceInspectionError("windows-task-inspection-failed");
           }
           const isConsumer = args?.env === consumerEnv;
@@ -347,7 +347,7 @@ export function registerNativeAdmissionTests() {
           expect(execution?.result.steps).toContainEqual(
             expect.objectContaining({
               name: "runtime-artifact-publication",
-              stderrTail: expect.stringContaining(consumerEnv.AUROTRONE_PROFILE),
+              stderrTail: expect.stringContaining(consumerEnv.MAX_PROFILE),
             }),
           );
         }

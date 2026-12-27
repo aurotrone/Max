@@ -1,5 +1,5 @@
-import { validateAgentParams, formatValidationErrors } from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { validateAgentParams, formatValidationErrors } from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
@@ -8,7 +8,7 @@ import {
   appendTranscriptMessage,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   captureGatewayDeviceRevocation,
   readGatewayDeviceSourceAuthority,
@@ -44,18 +44,18 @@ import { stripInterSessionPromptPrefixForDisplay } from "../../sessions/input-pr
 import { createReplyTurnParticipants } from "../../sessions/session-controller.tool-authority.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
-import { createAurotroneTools } from "../aurotrone-tools.js";
+import { createMaxTools } from "../max-tools.js";
 import {
   createDurableSessionsSendTestRun,
   setSessionsSendTestActiveRun,
-} from "../aurotrone-tools.sessions-steering.test-support.js";
+} from "../max-tools.sessions-steering.test-support.js";
 import { captureRequesterOrigin } from "../requester-origin.js";
-import "../test-helpers/fast-aurotrone-tools-sessions.js";
+import "../test-helpers/fast-max-tools-sessions.js";
 import {
   readFollowupRequest,
   SessionFollowupCompletion,
@@ -81,7 +81,7 @@ const config = {
   agents: { ownership: "explicit", entries: { main: {} } },
   session: { mainKey: "main", scope: "per-sender" },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 type GatewayRequest = Parameters<AgentToolGatewayRequestCaller>[0];
 function unexpectedRequest(request: GatewayRequest): never {
@@ -202,7 +202,7 @@ async function completeRun(request: GatewayRequest, sessionKey: string, sessionI
     {
       message: {
         role: "assistant",
-        __aurotrone: { runId: request.params.runId },
+        __max: { runId: request.params.runId },
         phase: "final_answer",
         stopReason: "stop",
         content: [{ type: "text", text: "Task complete" }],
@@ -224,10 +224,10 @@ async function trackActualReplyFlow() {
 }
 
 describe("sessions_send dispatch admission", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
     setRuntimeConfigSnapshot(config);
     setActivePluginRegistry(createSessionConversationTestRegistry());
     resetGatewayWorkAdmission();
@@ -350,7 +350,7 @@ describe("sessions_send dispatch admission", () => {
   });
 
   it("allows the global session to notify itself and send without waiting", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...config,
       session: { scope: "global" },
       tools: { sessions: { visibility: "self" } },
@@ -587,7 +587,7 @@ describe("sessions_send dispatch admission", () => {
           ? parent
           : "agent:main:dashboard:other-parent";
       const sessionId = "notify-child-incarnation";
-      const cfg: AurotroneConfig = { ...config, tools: { sessions: { visibility: "tree" } } };
+      const cfg: MaxConfig = { ...config, tools: { sessions: { visibility: "tree" } } };
       setRuntimeConfigSnapshot(cfg);
       await putSession(parent, { sessionId: "notify-parent", updatedAt: Date.now() });
       await putSession(child, {
@@ -666,7 +666,7 @@ describe("sessions_send dispatch admission", () => {
   it.each(["send", "receive"] as const)(
     "rechecks an in-place default %s policy publication at final input admission",
     async (direction) => {
-      const currentConfig: AurotroneConfig = {
+      const currentConfig: MaxConfig = {
         ...config,
         session: { ...config.session, communication: { send: "always", receive: "always" } },
       };
@@ -847,7 +847,7 @@ describe("sessions_send dispatch admission", () => {
     });
     const restoreGateway = interceptGateway(callGateway);
     try {
-      const tool = createAurotroneTools({
+      const tool = createMaxTools({
         agentSessionKey: sourceKey,
         sessionId: sourceId,
         agentChannel: originalRoute.channel,

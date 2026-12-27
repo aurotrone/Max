@@ -1,4 +1,4 @@
-import { normalizeTypeBoxValidationErrors } from "@aurotrone/normalization-core/json-schema";
+import { normalizeTypeBoxValidationErrors } from "@max/normalization-core/json-schema";
 import type { TSchema } from "typebox";
 import { Errors } from "typebox/schema";
 import type { ValidationError } from "./validation-errors.js";

@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import openrouterPlugin from "./index.js";
 
@@ -15,7 +15,7 @@ describe("OpenRouter static catalog preparation", () => {
   let stateDir: string | undefined;
 
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     resetPluginStateStoreForTests();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
@@ -25,8 +25,8 @@ describe("OpenRouter static catalog preparation", () => {
   });
 
   it("loads catalog capabilities only for a static run that selects OpenRouter", async () => {
-    stateDir = mkdtempSync(join(tmpdir(), "aurotrone-openrouter-static-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    stateDir = mkdtempSync(join(tmpdir(), "max-openrouter-static-"));
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     for (const name of ["ALL_PROXY", "HTTP_PROXY", "HTTPS_PROXY"]) {
       vi.stubEnv(name, "");
       vi.stubEnv(name.toLowerCase(), "");

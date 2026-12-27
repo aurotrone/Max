@@ -20,7 +20,7 @@ assert(Number.isSafeInteger(iterations) && iterations >= 30);
 const output = path.resolve(values.output);
 const state = `${output}.state`;
 mkdirSync(state, { recursive: true });
-const config = path.join(state, "aurotrone.json");
+const config = path.join(state, "max.json");
 writeFileSync(config, JSON.stringify({ plugins: { enabled: false } }));
 process.env = createGatewayBenchEnv(state, config, { startupTrace: false });
 const { create } = await import("../../src/gateway/session-row-projection-record.ts");

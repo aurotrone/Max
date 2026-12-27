@@ -1,5 +1,5 @@
-import type { ModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { dedupeByKey, indexFirstByKey } from "../shared/dedupe-by-key.js";
@@ -18,7 +18,7 @@ import type { ModelRegistry } from "./sessions/model-registry.js";
 
 type ConfiguredRuntimeFactsInput = {
   agentFacts: {
-    input: { config: AurotroneConfig; env?: NodeJS.ProcessEnv };
+    input: { config: MaxConfig; env?: NodeJS.ProcessEnv };
     configuredModelRefs: readonly ModelCatalogRef[];
   };
   workspaceFacts: {

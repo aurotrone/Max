@@ -6,11 +6,11 @@ import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resetFileLockStateForTest } from "../../plugin-sdk/file-lock.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import {
   connectUserModelAccount,
   readUserModelAuthProfile,
@@ -68,7 +68,7 @@ function createMainStore(): AuthProfileStore {
 }
 
 describe("inherited auth-profile usage persistence", () => {
-  const env = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_AGENT_DIR"]);
+  const env = captureEnv(["MAX_STATE_DIR", "MAX_AGENT_DIR"]);
   let rootDir: string;
   let mainAgentDir: string;
   let childAgentDir: string;
@@ -80,17 +80,17 @@ describe("inherited auth-profile usage persistence", () => {
     childAgentDir = path.join(rootDir, "agents", "child", "agent");
     fs.mkdirSync(mainAgentDir, { recursive: true });
     fs.mkdirSync(childAgentDir, { recursive: true });
-    setTestEnvValue("AUROTRONE_STATE_DIR", rootDir);
-    setTestEnvValue("AUROTRONE_AGENT_DIR", mainAgentDir);
+    setTestEnvValue("MAX_STATE_DIR", rootDir);
+    setTestEnvValue("MAX_AGENT_DIR", mainAgentDir);
     clearRuntimeAuthProfileStoreSnapshots();
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
     clearRuntimeAuthProfileStoreSnapshots();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     resetFileLockStateForTest();
     env.restore();
   });
@@ -418,7 +418,7 @@ describe("inherited auth-profile usage persistence", () => {
       lastGood: contaminated.lastGood,
       usageStats: contaminated.usageStats,
     });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
 
     const expectSharedOnly = (store: AuthProfileStore | null | undefined) => {
       expect(store?.profiles).toEqual(shared.profiles);
@@ -437,7 +437,7 @@ describe("inherited auth-profile usage persistence", () => {
       preserveOrderProfileIds: [profileId, missingId],
       preserveStateProfileIds: [profileId, missingId],
     });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     expectSharedOnly(loadPersistedAuthProfileStore(mainAgentDir));
     setRuntimeAuthProfileStoreSnapshot(contaminated, mainAgentDir);
     expectSharedOnly(ensureAuthProfileStore(mainAgentDir));

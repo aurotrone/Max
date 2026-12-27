@@ -1,7 +1,7 @@
 ---
-summary: "Which OpenAI capabilities Aurotrone exposes, embeddings, and spend reporting"
+summary: "Which OpenAI capabilities Max exposes, embeddings, and spend reporting"
 read_when:
-  - You want to know which OpenAI capability maps to which Aurotrone surface
+  - You want to know which OpenAI capability maps to which Max surface
   - You are reconciling subscription quota against Platform API billing
   - You are pointing memory_search at OpenAI embeddings
 title: "OpenAI coverage and cost"
@@ -12,14 +12,14 @@ sidebarTitle: "Coverage and cost"
 
 For direct OpenAI Chat Completions, session cost estimates use the service tier OpenAI reports, including Fast mode enabled at the project level. OpenAI-compatible proxies keep their own pricing. For direct GPT-4.1 requests, both Chat Completions and Responses use [OpenAI’s Fast rate](https://openai.com/api-fast-mode/) of 1.75 times Standard.
 
-Aurotrone keeps subscription quota and Platform API billing distinct:
+Max keeps subscription quota and Platform API billing distinct:
 
 - ChatGPT/Codex OAuth shows the subscription plan, quota windows, and credit balance.
 - `OPENAI_ADMIN_KEY` shows 30 days of provider-reported organization cost and completions usage in Control UI **Usage**, including daily spend, request/token totals, top models, and cost categories.
 - `OPENAI_PROJECT_ID` optionally scopes Admin API history to one project.
-- Aurotrone never sends `OPENAI_API_KEY` or an `openai` inference profile to organization APIs; those credentials may belong to custom, Azure, or agent-local endpoints.
+- Max never sends `OPENAI_API_KEY` or an `openai` inference profile to organization APIs; those credentials may belong to custom, Azure, or agent-local endpoints.
 
-An explicit Admin key takes precedence over OAuth. Provider-reported history is not merged with Aurotrone's session-derived estimated cost; it can include API activity from other clients and provider-side billing adjustments.
+An explicit Admin key takes precedence over OAuth. Provider-reported history is not merged with Max's session-derived estimated cost; it can include API activity from other clients and provider-side billing adjustments.
 
 OpenAI's [API Usage Dashboard](https://help.openai.com/en/articles/10478918) documentation describes the organization-owner and explicit Usage Dashboard permission requirements for usage data.
 
@@ -27,9 +27,9 @@ Provider, model, runtime, and channel are separate layers. If those labels are
 getting mixed together, read [Agent runtimes](/concepts/agent-runtimes) before
 changing config.
 
-## Aurotrone feature coverage
+## Max feature coverage
 
-| OpenAI capability         | Aurotrone surface                                                                              | Status                                                             |
+| OpenAI capability         | Max surface                                                                              | Status                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Chat / Responses          | `openai/<model>` model provider                                                               | Yes                                                                |
 | Codex subscription models | `openai/<model>` with OpenAI OAuth                                                            | Yes                                                                |
@@ -44,7 +44,7 @@ changing config.
 | Embeddings                | memory embedding provider                                                                     | Yes                                                                |
 
 <Note>
-Released GPT-Live browser and Gateway-relay WebRTC try an Aurotrone ChatGPT OAuth
+Released GPT-Live browser and Gateway-relay WebRTC try an Max ChatGPT OAuth
 profile first and fall back to Platform API-key auth. Ordinary GA browser
 Realtime tries Platform auth first and falls back to OAuth only when no Platform
 credential source is configured. Direct backend sockets and unlisted or private
@@ -59,20 +59,20 @@ If API-key auth reports missing billing, top up Platform credits at
 [platform.openai.com/account/billing](https://platform.openai.com/account/billing)
 for the organization backing your realtime credentials when using API-key
 auth. Realtime voice accepts the `openai` API-key auth profile created by
-`aurotrone onboard --auth-choice openai-api-key`, a Platform API key set via
+`max onboard --auth-choice openai-api-key`, a Platform API key set via
 `talk.realtime.providers.openai.apiKey` for Control UI Talk, or
 `plugins.entries.voice-call.config.realtime.providers.openai.apiKey` for Voice
 Call, or the `OPENAI_API_KEY` environment variable.
 
 In Control UI Video Talk with Platform auth, OpenAI WebRTC receives camera context on demand:
 when the model calls `describe_view`, the browser sends one bounded JPEG over
-the realtime data channel. Aurotrone does not attach a continuous camera track
+the realtime data channel. Max does not attach a continuous camera track
 to the OpenAI session.
 </Note>
 
 ## Memory embeddings
 
-Aurotrone can use OpenAI, or an OpenAI-compatible embedding endpoint, for
+Max can use OpenAI, or an OpenAI-compatible embedding endpoint, for
 `memory_search` indexing and query embeddings:
 
 ```json5
@@ -87,7 +87,7 @@ Aurotrone can use OpenAI, or an OpenAI-compatible embedding endpoint, for
 ```
 
 For OpenAI-compatible endpoints that require asymmetric embedding labels, set
-`queryInputType` and `documentInputType` under `memory.search`. Aurotrone
+`queryInputType` and `documentInputType` under `memory.search`. Max
 forwards these as provider-specific `input_type` request fields: query
 embeddings use `queryInputType`; indexed memory chunks and batch indexing use
 `documentInputType`. See the

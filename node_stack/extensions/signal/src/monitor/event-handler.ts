@@ -1,4 +1,4 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   createStatusReactionController,
   DEFAULT_EMOJIS,
@@ -6,7 +6,7 @@ import {
   logTypingFailure,
   resolveAckReaction,
   shouldAckReaction,
-} from "aurotrone/plugin-sdk/channel-feedback";
+} from "max/plugin-sdk/channel-feedback";
 import {
   createChannelInboundDebouncer,
   resolveInboundDebounceMs,
@@ -22,38 +22,38 @@ import {
   toHistoryMediaEntries,
   type ChannelInboundMediaInput,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   fanInChannelIngressLifecycles,
   type ChannelIngressContextBinding,
   type ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   createChannelMessageReplyPipeline,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   resolveChannelGroupPolicy,
   resolveChannelGroups,
   resolveChannelGroupsConfigPath,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
+} from "max/plugin-sdk/channel-policy";
+import { isControlCommandMessage } from "max/plugin-sdk/command-detection";
 import {
   createInternalHookEvent,
   fireAndForgetHook,
   toInternalMessageReceivedContext,
   triggerInternalHook,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
-import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import { resolveBatchedReplyThreadingPolicy } from "aurotrone/plugin-sdk/reply-reference";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { enqueueSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { kindFromMime } from "max/plugin-sdk/media-runtime";
+import { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import { resolveBatchedReplyThreadingPolicy } from "max/plugin-sdk/reply-reference";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose } from "max/plugin-sdk/runtime-env";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { enqueueSystemEvent } from "max/plugin-sdk/system-event-runtime";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import { resolveSignalReplyToMode } from "../accounts.js";
 import {
   maybeResolveSignalApprovalReaction,

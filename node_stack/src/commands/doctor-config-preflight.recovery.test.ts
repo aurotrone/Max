@@ -30,7 +30,7 @@ const repairOptions = {
 
 const it = baseIt.extend<{ home: string; configPath: string }>({
   home: ({ task: _task }, use) => withDoctorConfigPreflightHome(use),
-  configPath: ({ home }, use) => use(path.join(home, ".aurotrone", "aurotrone.json")),
+  configPath: ({ home }, use) => use(path.join(home, ".max", "max.json")),
 });
 async function expectFiles(files: Record<string, string>) {
   for (const [filename, content] of Object.entries(files)) {
@@ -49,17 +49,17 @@ async function expectClobbered(configPath: string, original?: string) {
 it.for(["valid-truncation", "invalid-live-config"] as const)(
   "recovers a cold deferred plugin backup after %s",
   async (input, { configPath, home }) => {
-    await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-      const pluginRoot = path.join(home, ".aurotrone", "extensions", "codex");
+    await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+      const pluginRoot = path.join(home, ".max", "extensions", "codex");
       writeArtifacts(pluginRoot, {
         "package.json": {
-          name: "@aurotrone/codex",
+          name: "@max/codex",
           version: "2026.11.12",
           type: "module",
-          aurotrone: { extensions: ["./index.mjs"] },
+          max: { extensions: ["./index.mjs"] },
         },
         "index.mjs": "export default { register() {} };",
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id: "codex",
           configSchema: { type: "object" },
           doctorContract: { configRepair: true },
@@ -104,8 +104,8 @@ it.for(["valid-truncation", "invalid-live-config"] as const)(
       await seedInstalledPluginIndex({
         codex: {
           source: "npm",
-          spec: "@aurotrone/codex@2026.11.12",
-          resolvedName: "@aurotrone/codex",
+          spec: "@max/codex@2026.11.12",
+          resolvedName: "@max/codex",
           resolvedVersion: "2026.11.12",
           installPath: pluginRoot,
         },
@@ -115,7 +115,7 @@ it.for(["valid-truncation", "invalid-live-config"] as const)(
           {
             pluginId: "codex",
             reason: "Retained plugin-owned input awaits migration",
-            command: "aurotrone doctor --fix",
+            command: "max doctor --fix",
             requiresStateMigration: true,
             configPaths: [["plugins", "entries", "codex", "config"]],
           },
@@ -358,7 +358,7 @@ it("preserves an invalid future-writer config instead of restoring an older back
   await fs.writeFile(configPath, original);
 
   const result = await withEnvAsync(
-    { AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined },
+    { MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS: undefined },
     () => runDoctorConfigPreflight(repairOptions),
   );
 
@@ -460,7 +460,7 @@ it("recovers roster ownership and the legacy default after runtime recovery refu
     expect.stringContaining("Config last-known-good recovery skipped"),
   );
   expect(warn).toHaveBeenCalledWith(expect.stringContaining("agents.list"));
-  expect(warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
   await expectClobbered(configPath);
   const snapshot = (await runDoctorConfigPreflight(repairOptions)).snapshot;
   expect(snapshot.valid).toBe(true);
@@ -484,7 +484,7 @@ it("keeps a custom cron locator until state repair can preserve its retired data
   await fs.writeFile(`${configPath}.bak`, backup);
   await fs.writeFile(storePath, retired);
 
-  await expect(runDoctorConfigPreflight(repairOptions)).rejects.toThrow(/aurotrone doctor --fix/);
+  await expect(runDoctorConfigPreflight(repairOptions)).rejects.toThrow(/max doctor --fix/);
 
   await expectFiles({
     [configPath]: original,
@@ -497,24 +497,24 @@ it("keeps a custom cron locator until state repair can preserve its retired data
 it.for([
   "none",
   "both-roots",
-  "AUROTRONE_HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
+  "MAX_HOME",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
 ] as const)(
   "renames legacy config only without a relocation control (%s), then stays unchanged",
   async (selector, { configPath: target, home }) => {
     const stateDir = path.dirname(target);
-    const source = path.join(stateDir, "aurotrone.json");
+    const source = path.join(stateDir, "max.json");
     await fs.writeFile(source, "{}\n");
     const original = await fs.stat(source, { bigint: true });
     if (selector === "both-roots") {
-      await fs.mkdir(path.join(home, ".aurotrone"));
+      await fs.mkdir(path.join(home, ".max"));
     }
     await withEnvAsync(
       {
-        AUROTRONE_HOME: selector === "AUROTRONE_HOME" ? home : undefined,
-        AUROTRONE_STATE_DIR: selector === "AUROTRONE_STATE_DIR" ? stateDir : undefined,
-        AUROTRONE_CONFIG_PATH: selector === "AUROTRONE_CONFIG_PATH" ? target : undefined,
+        MAX_HOME: selector === "MAX_HOME" ? home : undefined,
+        MAX_STATE_DIR: selector === "MAX_STATE_DIR" ? stateDir : undefined,
+        MAX_CONFIG_PATH: selector === "MAX_CONFIG_PATH" ? target : undefined,
       },
       async () => {
         await runDoctorConfigPreflight({ migrateState: false, invalidConfigNote: false });

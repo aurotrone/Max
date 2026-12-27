@@ -4,7 +4,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { afterEach, describe, expect, it } from "vitest";
-import bunPin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
+import bunPin from "../../scripts/lib/max-bun.json" with { type: "json" };
 import {
   buildTestLiveEnv,
   buildTestLiveVitestArgs,
@@ -38,7 +38,7 @@ describe("scripts/test-live", () => {
     "runs the cache package lane with runtime=$runtime CI=$ci cached=$cached and exit $exitCode",
     ({ runtime, ci, cached, exitCode }, { signal }) =>
       fixtureLifetime.run(async () => {
-        const root = fixtureLifetime.createTempDir("aurotrone-cache-runtime-");
+        const root = fixtureLifetime.createTempDir("max-cache-runtime-");
         const home = join(root, "home");
         const tmp = join(root, "tmp");
         for (const dir of [home, tmp]) {
@@ -48,7 +48,7 @@ describe("scripts/test-live", () => {
         const preload = join(root, "cache-preload.mjs");
         const cacheHome = join(root, "cache");
         const target = `${process.platform}-${process.arch}`;
-        const cachedBun = join(cacheHome, "aurotrone/bun", bunPin.tag, target, "bin/bun");
+        const cachedBun = join(cacheHome, "max/bun", bunPin.tag, target, "bin/bun");
         mkdirSync(join(cachedBun, ".."), { recursive: true });
         writeFakeBun(cachedBun);
         const stockRevision = "1.4.3+c6da4a4d3";
@@ -67,16 +67,16 @@ describe("scripts/test-live", () => {
 import path from "node:path";
 const readFileSync = fs.readFileSync;
 fs.readFileSync = (file, ...args) =>
-  file === ${JSON.stringify(join(process.cwd(), "scripts/lib/aurotrone-bun.json"))}
+  file === ${JSON.stringify(join(process.cwd(), "scripts/lib/max-bun.json"))}
     ? ${JSON.stringify(fixturePin)} : readFileSync(file, ...args);
 const bootstrap = path.basename(process.argv[1] ?? "") === "vitest-worker-bootstrap.mts";
 if (bootstrap || ["check-live-cache.ts", "vitest.mjs"].includes(path.basename(process.argv[1] ?? ""))) {
-  fs.writeFileSync(process.env.AUROTRONE_CACHE_RUNTIME_RECEIPT, JSON.stringify({
+  fs.writeFileSync(process.env.MAX_CACHE_RUNTIME_RECEIPT, JSON.stringify({
     runtime: process.versions.bun ? "bun" : "node", args: process.argv.slice(bootstrap ? 4 : 2),
-    live: process.env.AUROTRONE_LIVE_TEST, cache: process.env.AUROTRONE_LIVE_CACHE_TEST,
-    selectedRuntime: process.env.AUROTRONE_VITEST_RUNTIME, ci: process.env.CI,
+    live: process.env.MAX_LIVE_TEST, cache: process.env.MAX_LIVE_CACHE_TEST,
+    selectedRuntime: process.env.MAX_VITEST_RUNTIME, ci: process.env.CI,
   }));
-  process.exit(Number(process.env.AUROTRONE_FAKE_BUN_EXIT));
+  process.exit(Number(process.env.MAX_FAKE_BUN_EXIT));
 }`,
         );
         const script = JSON.parse(readFileSync("package.json", "utf8")).scripts["test:live:cache"];
@@ -95,12 +95,12 @@ if (bootstrap || ["check-live-cache.ts", "vitest.mjs"].includes(path.basename(pr
               TMP: tmp,
               TEMP: tmp,
               NODE_OPTIONS: `--import=${preload}`,
-              AUROTRONE_VITEST_RUNTIME: runtime,
+              MAX_VITEST_RUNTIME: runtime,
               CI: ci,
               XDG_CACHE_HOME: cacheHome,
-              AUROTRONE_BUN_PATH: cached ? undefined : join(root, "bun"),
-              AUROTRONE_CACHE_RUNTIME_RECEIPT: receipt,
-              AUROTRONE_FAKE_BUN_EXIT: String(exitCode),
+              MAX_BUN_PATH: cached ? undefined : join(root, "bun"),
+              MAX_CACHE_RUNTIME_RECEIPT: receipt,
+              MAX_FAKE_BUN_EXIT: String(exitCode),
             },
             15_000,
             { cwd: process.cwd(), signal, requireProcessTreeExit: true, maxBuffer: 128 * 1024 },
@@ -146,9 +146,9 @@ if (bootstrap || ["check-live-cache.ts", "vitest.mjs"].includes(path.basename(pr
   it("builds live env without mutating caller env", () => {
     expect(buildTestLiveEnv(parseTestLiveArgs(["--codex-harness"]), {})).toMatchObject({
       CI: "1",
-      AUROTRONE_LIVE_CODEX_HARNESS: "1",
-      AUROTRONE_LIVE_TEST: "1",
-      AUROTRONE_LIVE_TEST_QUIET: "1",
+      MAX_LIVE_CODEX_HARNESS: "1",
+      MAX_LIVE_TEST: "1",
+      MAX_LIVE_TEST_QUIET: "1",
       PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: "false",
       pnpm_config_verify_deps_before_run: "false",
     });
@@ -195,11 +195,11 @@ if (bootstrap || ["check-live-cache.ts", "vitest.mjs"].includes(path.basename(pr
 
   it("rejects loose heartbeat intervals instead of parsing prefixes", () => {
     expect(resolveTestLiveHeartbeatMs({})).toBe(20_000);
-    expect(resolveTestLiveHeartbeatMs({ AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: "2500" })).toBe(2500);
+    expect(resolveTestLiveHeartbeatMs({ MAX_LIVE_WRAPPER_HEARTBEAT_MS: "2500" })).toBe(2500);
     for (const value of ["1e3", "1000ms", "0"]) {
       expect(() =>
-        resolveTestLiveHeartbeatMs({ AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: value }),
-      ).toThrow(`invalid AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: ${value}`);
+        resolveTestLiveHeartbeatMs({ MAX_LIVE_WRAPPER_HEARTBEAT_MS: value }),
+      ).toThrow(`invalid MAX_LIVE_WRAPPER_HEARTBEAT_MS: ${value}`);
     }
   });
 
@@ -229,7 +229,7 @@ function withLiveFixture(
   }) => Promise<void>,
 ) {
   return fixtureLifetime.run(async () => {
-    const root = fixtureLifetime.createTempDir("aurotrone-test-live-");
+    const root = fixtureLifetime.createTempDir("max-test-live-");
     const fakeBunPath = join(root, "bun");
     writeFakeBun(fakeBunPath);
     const args = watchdog
@@ -246,15 +246,15 @@ main(["--", "fake.live.test.ts"]);`,
     const runner = spawn(process.execPath, ["--import", "tsx", ...args], {
       env: {
         ...process.env,
-        AUROTRONE_VITEST_RUNTIME: "bun",
-        AUROTRONE_BUN_PATH: fakeBunPath,
+        MAX_VITEST_RUNTIME: "bun",
+        MAX_BUN_PATH: fakeBunPath,
         PATH: `${root}:${process.env.PATH ?? ""}`,
         ...(watchdog
           ? {
-              AUROTRONE_LIVE_WRAPPER_HEARTBEAT_MS: "25",
-              AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "100",
+              MAX_LIVE_WRAPPER_HEARTBEAT_MS: "25",
+              MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "100",
             }
-          : { AUROTRONE_FAKE_BUN_SIGNALED_PATH: join(root, "signaled") }),
+          : { MAX_FAKE_BUN_SIGNALED_PATH: join(root, "signaled") }),
       },
       stdio: watchdog ? ["ignore", "pipe", "pipe", "ipc"] : ["ignore", "pipe", "ignore"],
     });
@@ -288,17 +288,17 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const { join } = require("node:path");
 const env = process.env;
-fs.writeFileSync(env.AUROTRONE_CACHE_RUNTIME_RECEIPT ?? join(__dirname, "invocation.json"), JSON.stringify({
-  runtime: "bun", args: process.argv.slice(2), live: env.AUROTRONE_LIVE_TEST,
-  cache: env.AUROTRONE_LIVE_CACHE_TEST, selectedRuntime: env.AUROTRONE_VITEST_RUNTIME, ci: env.CI,
-  quiet: env.AUROTRONE_LIVE_TEST_QUIET, compileCache: env.NODE_DISABLE_COMPILE_CACHE,
+fs.writeFileSync(env.MAX_CACHE_RUNTIME_RECEIPT ?? join(__dirname, "invocation.json"), JSON.stringify({
+  runtime: "bun", args: process.argv.slice(2), live: env.MAX_LIVE_TEST,
+  cache: env.MAX_LIVE_CACHE_TEST, selectedRuntime: env.MAX_VITEST_RUNTIME, ci: env.CI,
+  quiet: env.MAX_LIVE_TEST_QUIET, compileCache: env.NODE_DISABLE_COMPILE_CACHE,
 }));
-if (env.AUROTRONE_FAKE_BUN_EXIT !== undefined) process.exit(Number(env.AUROTRONE_FAKE_BUN_EXIT));
+if (env.MAX_FAKE_BUN_EXIT !== undefined) process.exit(Number(env.MAX_FAKE_BUN_EXIT));
 const tmp = require("node:os").tmpdir();
 fs.writeFileSync(join(__dirname, "namespace"), tmp);
 fs.writeFileSync(join(tmp, "owned-marker"), "owned");
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => {
-  fs.writeFileSync(env.AUROTRONE_FAKE_BUN_SIGNALED_PATH, signal);
+  fs.writeFileSync(env.MAX_FAKE_BUN_SIGNALED_PATH, signal);
   process.exit(0);
 });
 const child = spawn(process.execPath, ["-e",

@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as nextImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { SANDBOX_COMMAND_MAX_BUFFER_BYTES } from "aurotrone/plugin-sdk/sandbox";
-import { useIsolatedStateGuard, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { SANDBOX_COMMAND_MAX_BUFFER_BYTES } from "max/plugin-sdk/sandbox";
+import { useIsolatedStateGuard, withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -22,8 +22,8 @@ vi.mock("node:child_process", async (importOriginal) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     signalProcessTree: (...args: Parameters<typeof actual.signalProcessTree>) => {
@@ -345,19 +345,19 @@ it.skipIf(process.platform === "win32").each([false, true])(
 
 it.each([
   { key: "HOME", via: "path" },
-  { key: "AUROTRONE_STATE_DIR", via: "path" },
-  { key: "AUROTRONE_STATE_DIR", via: "symlink" },
+  { key: "MAX_STATE_DIR", via: "path" },
+  { key: "MAX_STATE_DIR", via: "symlink" },
 ] as const)(
   "refuses host metadata discovery outside the isolated home after $key changes ($via)",
   async ({ key, via }) => {
-    const testHome = process.env.AUROTRONE_TEST_HOME!;
+    const testHome = process.env.MAX_TEST_HOME!;
     let foreignRoot = path.join(testHome, "..", "foreign-state-path");
     let target = foreignRoot;
     const cleanup: string[] = [];
     spawnMock.mockReturnValue(createSandboxChild());
     try {
       if (via === "symlink") {
-        foreignRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-foreign-state-"));
+        foreignRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-foreign-state-"));
         cleanup.push(foreignRoot);
         target = path.join(testHome, "linked-state");
         cleanup.push(target);

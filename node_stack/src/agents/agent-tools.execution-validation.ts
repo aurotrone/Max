@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { validateToolArguments } from "../../packages/agent-core/src/validation.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
@@ -10,7 +10,7 @@ type ScopedToolExecutionValidator = {
 };
 
 const executionValidators = resolveGlobalSingleton(
-  Symbol.for("aurotrone.toolExecutionValidationContext"),
+  Symbol.for("max.toolExecutionValidationContext"),
   () => new AsyncLocalStorage<ScopedToolExecutionValidator>(),
 );
 

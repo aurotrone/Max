@@ -1,10 +1,10 @@
-import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
-import type { ProviderAuthDoctorHintContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { MAX_DATE_TIMESTAMP_MS } from "max/plugin-sdk/number-runtime";
+import type { ProviderAuthDoctorHintContext } from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
 import type {
   OAuthCredentials,
   OAuthLoginCallbacks,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
 import {
   isSupportedGithubCopilotDomain,
   normalizeGithubCopilotDomain,
@@ -13,7 +13,7 @@ import {
 } from "./domain.js";
 import { runGitHubCopilotDeviceFlow } from "./login.js";
 
-const LEGACY_OAUTH_KEY_PREFIX = "aurotrone-github-copilot-oauth:v1:";
+const LEGACY_OAUTH_KEY_PREFIX = "max-github-copilot-oauth:v1:";
 
 function requireSupportedEnterpriseDomain(raw: string): string {
   const domain = raw.trim() ? normalizeGithubCopilotOAuthScope(raw) : undefined;

@@ -3,7 +3,7 @@ import { runBunNativePolicyFixture } from "../../test/helpers/bun-native-policy.
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1")(
   "preserves native canonicalization policy while reusing the sandbox projection worker",
   () => {
     const home = temp.make("sandbox-native-policy-");

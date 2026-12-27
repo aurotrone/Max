@@ -13,7 +13,7 @@ const session = {
   kind: "direct",
   label: "Garden layout",
   updatedAt: 1,
-  worktree: { id: "garden-workspace", branch: "aurotrone/garden", repoRoot: "/synthetic/garden" },
+  worktree: { id: "garden-workspace", branch: "max/garden", repoRoot: "/synthetic/garden" },
 };
 suite.define(() => {
   it("offers explicit restore before unarchiving a removed workspace", () =>
@@ -124,7 +124,7 @@ suite.define(() => {
       await writeFile(path.join(suite.artifactDir, "unavailable.png"), frame.png);
       expect(await warning.getByRole("button").count()).toBe(0);
       expect(await warning.textContent()).toContain(
-        "Aurotrone can’t restore this conversation’s workspace automatically. Ask an administrator to recover the original workspace, or start a new conversation.",
+        "Max can’t restore this conversation’s workspace automatically. Ask an administrator to recover the original workspace, or start a new conversation.",
       );
       expect(await page.locator(".chat-send-btn--send").count()).toBe(0);
       expect(await gateway.getRequests("worktrees.restore")).toHaveLength(0);

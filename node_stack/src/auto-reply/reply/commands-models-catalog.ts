@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { listCliRuntimeModelBackendBindings } from "../../agents/cli-backends.js";
 import { DEFAULT_PROVIDER } from "../../agents/defaults.js";
@@ -39,7 +39,7 @@ import { resolveProviderDisplayName } from "../../agents/provider-display-name.j
 import { resolveDefaultAgentWorkspaceDir } from "../../agents/workspace.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveProviderChannelLoginChoice } from "../../plugins/provider-login-options.js";
 import { resolveModelRuntimeRoute } from "../../shared/model-runtime-route.js";
 import { resolveAgentRuntimeLabel } from "../../status/agent-runtime-label.js";
@@ -107,7 +107,7 @@ export function getModelsRuntimeChoices(
 }
 
 export function buildPreparedModelsProviderData(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
   options: ModelsBrowseOptions = {},
 ): Promise<PreparedModelsProviderData> {
@@ -115,7 +115,7 @@ export function buildPreparedModelsProviderData(
 }
 
 export async function loadModelsProviderData(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string | undefined,
   options: ModelsBrowseOptions,
   agentDir?: string,
@@ -440,8 +440,8 @@ export async function loadModelsProviderData(
           id,
           label,
           description:
-            id === "aurotrone"
-              ? "Use Aurotrone's built-in agent and tools."
+            id === "max"
+              ? "Use Max's built-in agent and tools."
               : `Use ${label} to run this model.`,
         };
       });

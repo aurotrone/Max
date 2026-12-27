@@ -22,9 +22,9 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", undefined);
-  vi.stubEnv("AUROTRONE_TEST_CONSOLE", undefined);
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", undefined);
+  vi.stubEnv("MAX_TEST_FILE_LOG", undefined);
+  vi.stubEnv("MAX_TEST_CONSOLE", undefined);
+  vi.stubEnv("MAX_LOG_LEVEL", undefined);
   readLoggingConfigMock.mockClear();
   logging.resetLogger();
   logging.setLoggerOverride(null);
@@ -40,7 +40,7 @@ afterEach(() => {
 describe("resolved logging settings cache", () => {
   it.each(["file", "console"] as const)("loads %s settings once per logger generation", (kind) => {
     const file = kind === "file";
-    vi.stubEnv(file ? "AUROTRONE_TEST_FILE_LOG" : "AUROTRONE_TEST_CONSOLE", "1");
+    vi.stubEnv(file ? "MAX_TEST_FILE_LOG" : "MAX_TEST_CONSOLE", "1");
     const config = file ? { level: "silent" as const } : { consoleLevel: "silent" as const };
     const settings = file ? logging.getLogger : consoleLogging.getConsoleSettings;
     readLoggingConfigMock.mockReturnValue(config);
@@ -57,7 +57,7 @@ describe("resolved logging settings cache", () => {
   });
 
   it("reuses settings resolved by the file-level admission check when building the logger", () => {
-    process.env.AUROTRONE_TEST_FILE_LOG = "1";
+    process.env.MAX_TEST_FILE_LOG = "1";
     readLoggingConfigMock.mockReturnValue({ level: "silent" });
 
     expect(logging.isFileLogLevelEnabled("info")).toBe(false);

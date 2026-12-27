@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { prepareDevicePairingBinding } from "../../infra/device-pairing-binding.js";
 import { resolveNodePairingState, type PairedDevice } from "../../infra/device-pairing.js";
@@ -345,6 +345,6 @@ it("names the pending capability surface approval when inventory publication lac
   );
 
   expectNodeFailure(respond, {
-    message: expect.stringContaining("aurotrone nodes approve surface-request-1"),
+    message: expect.stringContaining("max nodes approve surface-request-1"),
   });
 });

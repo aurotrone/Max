@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasBundledChannelPackageState } from "./package-state-probes.js";
 
 describe("bundled channel configured-state metadata", () => {
@@ -33,7 +33,7 @@ describe("bundled channel configured-state metadata", () => {
         metadataKey: "configuredState",
         channelId: "irc",
         cfg: {},
-        env: { IRC_HOST: "irc.example.com", IRC_NICK: "aurotrone" },
+        env: { IRC_HOST: "irc.example.com", IRC_NICK: "max" },
       }),
     ).toBe(true);
   });
@@ -72,7 +72,7 @@ describe("bundled channel configured-state metadata", () => {
   ] satisfies Array<{
     name: string;
     channelId: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     env: NodeJS.ProcessEnv;
   }>)("accepts the owner-specific $name contract", ({ channelId, cfg, env }) => {
     expect(

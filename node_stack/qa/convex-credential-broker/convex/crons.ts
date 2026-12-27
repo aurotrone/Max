@@ -1,4 +1,4 @@
-// Crons module supports Aurotrone QA credential workflows.
+// Crons module supports Max QA credential workflows.
 import { cronJobs } from "convex/server";
 import { internal } from "./_generated/api";
 

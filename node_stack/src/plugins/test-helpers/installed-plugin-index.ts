@@ -49,7 +49,7 @@ export function createInstalledPluginIndex(
     plugins: [
       {
         pluginId: "demo",
-        manifestPath: "/plugins/demo/aurotrone.plugin.json",
+        manifestPath: "/plugins/demo/max.plugin.json",
         manifestHash: "manifest-hash",
         rootDir: "/plugins/demo",
         origin: "global",
@@ -75,7 +75,7 @@ export function createInstalledPluginIndexCandidate(
     "utf8",
   );
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({
       id,
       name: id === "demo" ? "Demo" : "Next Demo",

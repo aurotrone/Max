@@ -44,7 +44,7 @@ validate_changelog_entry_for_pr() {
   fi
 
   local pr_pattern
-  pr_pattern="(#$pr|aurotrone#$pr)"
+  pr_pattern="(#$pr|max#$pr)"
 
   local with_pr
   with_pr=$(printf '%s\n' "$added_lines" | grep -Ein "$pr_pattern" || true)

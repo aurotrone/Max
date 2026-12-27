@@ -1,4 +1,4 @@
-import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { completeSimple, type Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { applyExtraParamsToAgent } from "./embedded-agent-runner/extra-params.js";
@@ -254,7 +254,7 @@ describeLive("xai live", () => {
 
       const webSearchTool = requireLiveValue(tool, "grok web search tool");
       const result = await webSearchTool.execute("web-search:grok-live", {
-        query: "Aurotrone GitHub",
+        query: "Max GitHub",
         count: 3,
       });
 

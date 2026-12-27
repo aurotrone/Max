@@ -1,6 +1,6 @@
 import type { Mock } from "vitest";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultRuntime } from "../runtime.js";
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -14,10 +14,10 @@ export const writeConfigFileMock: Mock<(...args: unknown[]) => Promise<unknown>>
   .fn()
   .mockResolvedValue(undefined);
 export const replaceConfigFileMock: Mock<(...args: unknown[]) => Promise<unknown>> = vi.fn(
-  async (params: { sourceConfig: AurotroneConfig }): Promise<ReplaceConfigFileResult> => {
+  async (params: { sourceConfig: MaxConfig }): Promise<ReplaceConfigFileResult> => {
     await writeConfigFileMock(params.sourceConfig);
     return {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       previousHash: null,
       snapshot: {} as never,
       nextConfig: params.sourceConfig,
@@ -38,14 +38,14 @@ vi.mock("./config-validation.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./config-validation.js")>()),
   requireValidConfig: async (_runtime: unknown, opts?: unknown) => {
     const snapshot = (await readConfigFileSnapshotMock(opts)) as
-      | { config?: AurotroneConfig; sourceConfig?: AurotroneConfig }
+      | { config?: MaxConfig; sourceConfig?: MaxConfig }
       | undefined;
     return snapshot?.sourceConfig ?? snapshot?.config ?? null;
   },
   requireValidConfigForWrite: async () => {
     const snapshot = (await readConfigFileSnapshotMock()) as {
-      sourceConfig?: AurotroneConfig;
-      config: AurotroneConfig;
+      sourceConfig?: MaxConfig;
+      config: MaxConfig;
     };
     return {
       snapshot: { ...snapshot, sourceConfig: snapshot.sourceConfig ?? snapshot.config },

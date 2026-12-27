@@ -1,13 +1,13 @@
 import tls from "node:tls";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayService } from "../daemon/service.js";
 import { hasEnvHttpProxyConfigured } from "../infra/net/proxy-env.js";
 import { probeManagedProxyLoopback } from "../infra/net/proxy/proxy-validation.js";
 import { shouldManageGatewayService } from "./doctor-service-repair-policy.js";
 
-const DIRECT_PROBE_HOST = "docs.aurotrone.ai";
+const DIRECT_PROBE_HOST = "docs.max.ai";
 const DIRECT_PROBE_PORT = 443;
 const DIRECT_PROBE_TIMEOUT_MS = 3_000;
 const HTTP_PROXY_ENV_KEYS = ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"] as const;
@@ -20,7 +20,7 @@ type ProxyEnvSource = {
 };
 
 export async function noteWebFetchProxyDiagnostic(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<void> {
   if (params.cfg.gateway?.mode === "remote") {
@@ -32,24 +32,24 @@ export async function noteWebFetchProxyDiagnostic(params: {
     env,
   }).catch(() => false);
   if (loopbackReachable === false) {
-    const loopbackMode = params.cfg.proxy?.loopbackMode ?? env.AUROTRONE_PROXY_LOOPBACK_MODE;
+    const loopbackMode = params.cfg.proxy?.loopbackMode ?? env.MAX_PROXY_LOOPBACK_MODE;
     const repair =
       loopbackMode === "proxy" || loopbackMode === "block"
         ? [
             `- proxy.loopbackMode=${loopbackMode} prevents direct local routing. Restore it with:`,
-            `  ${formatCliCommand("aurotrone config set proxy.loopbackMode gateway-only")}`,
+            `  ${formatCliCommand("max config set proxy.loopbackMode gateway-only")}`,
           ]
         : [
             "- Temporarily disable managed routing to recover local connections:",
-            `  ${formatCliCommand("aurotrone config set proxy.enabled false")}`,
+            `  ${formatCliCommand("max config set proxy.enabled false")}`,
             "- If external traffic requires a proxy, keep HTTP_PROXY/HTTPS_PROXY and set NO_PROXY=127.0.0.1,localhost,::1 in the Gateway service environment.",
           ];
     note(
       [
         "- Managed proxy routing (proxy.enabled) is active, but a request to this process's loopback listener failed. This can cause WebChat/Codex handshake errors or 502 responses.",
-        `- Inspect the proxy configuration: ${formatCliCommand("aurotrone config get proxy")}`,
+        `- Inspect the proxy configuration: ${formatCliCommand("max config get proxy")}`,
         ...repair,
-        `- Apply the change: ${formatCliCommand("aurotrone gateway restart")}`,
+        `- Apply the change: ${formatCliCommand("max gateway restart")}`,
       ].join("\n"),
       "Managed proxy loopback",
     );
@@ -104,8 +104,8 @@ export async function noteWebFetchProxyDiagnostic(params: {
       "- web_fetch still uses direct connections because tools.web.fetch.useTrustedEnvProxy is not enabled.",
       `- Direct TLS connectivity to ${DIRECT_PROBE_HOST}:${DIRECT_PROBE_PORT} ${directConnectivity === "reachable" ? "succeeded" : "failed"}.`,
       "- If direct web_fetch requests time out and the proxy is operator-controlled, enable the explicit opt-in:",
-      `  ${formatCliCommand("aurotrone config set tools.web.fetch.useTrustedEnvProxy true")}`,
-      "- Keep the opt-in disabled for untrusted proxies; enabling it lets the proxy resolve DNS after Aurotrone's hostname checks.",
+      `  ${formatCliCommand("max config set tools.web.fetch.useTrustedEnvProxy true")}`,
+      "- Keep the opt-in disabled for untrusted proxies; enabling it lets the proxy resolve DNS after Max's hostname checks.",
     ].join("\n"),
     "Web fetch proxy",
   );

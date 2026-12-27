@@ -16,22 +16,22 @@ import {
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { chatHistoryHandlers } from "./server-methods/chat-history-handler.js";
 import {
   requestContext,
@@ -107,8 +107,8 @@ function holdStoreRead(afterRead = false) {
 }
 
 it("projects cold rows without scheduling reads for missing parent stores", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const query = { agentId: "main", key: "agent:main:child" };
     seedRow(query, {
@@ -128,8 +128,8 @@ it("projects cold rows without scheduling reads for missing parent stores", () =
 it.for(["publication", "source", "dispose"] as const)(
   "fences cold store admission across a delayed worker reply: %s",
   (change, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = { agents: { entries: { main: {}, late: {} } } };
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = { agents: { entries: { main: {}, late: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const projection = await createSessionRowProjection({ cfg, modelCatalog: [] });
       const { entered, release } = holdStoreRead(true);
@@ -157,7 +157,7 @@ it.for(["publication", "source", "dispose"] as const)(
           { sessionId: "created-during-admission", updatedAt: 2 },
         );
       } else if (change === "source") {
-        const pathname = resolveAurotroneAgentSqlitePath({ ...scope, env: state.env });
+        const pathname = resolveMaxAgentSqlitePath({ ...scope, env: state.env });
         const replacement = `${pathname}.replacement`;
         await copyFile(pathname, replacement);
         await rename(replacement, pathname);
@@ -184,10 +184,10 @@ it.for(["publication", "source", "dispose"] as const)(
 );
 
 it("reconciles a resident reset while a topology store snapshot awaits its worker", ({ signal }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:topology-reset",
@@ -204,7 +204,7 @@ it("reconciles a resident reset while a topology store snapshot awaits its worke
     await projection.ensureMaterialized();
     const publishedEntry = { ...entry, updatedAt: 2, label: "Published metadata" };
     replaceSessionEntrySync(scope, publishedEntry);
-    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+    const identity = readMaxAgentDatabaseIdentity(database).identity;
     const { entered, release } = holdStoreRead();
     sessionChanges.emit({ all: true, scope: "stores" });
     const pending = projection.prepareMembership();
@@ -246,9 +246,9 @@ it("reconciles a resident reset while a topology store snapshot awaits its worke
 function holdTopologyRead() {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const originalRead = stateReads.executeExistingAurotroneStateRead;
+  const originalRead = stateReads.executeExistingMaxStateRead;
   let held = false;
-  vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
+  vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementation(async (...args) => {
     const reply = await originalRead(...args);
     if (args[1].type === "agentDatabaseDeletion.snapshot" && !held) {
       held = true;
@@ -261,8 +261,8 @@ function holdTopologyRead() {
 }
 
 it("publishes topology and membership reads while row publications continue", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     for (let index = 0; index < 30; index++) {
       seedRow(`agent:main:seed-${index}`, { sessionId: `seed-${index}`, updatedAt: 1 });
@@ -356,8 +356,8 @@ it("publishes topology and membership reads while row publications continue", ()
   }));
 
 it("serves sessions.list while every worker read is slower than one row's writes", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async () => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     for (let index = 0; index < 5; index++) {
       seedRow(`agent:main:seed-${index}`, { sessionId: `seed-${index}`, updatedAt: 1 });
@@ -444,8 +444,8 @@ it("serves sessions.list while every worker read is slower than one row's writes
   }));
 
 it("refuses sessions.list retryably when a new store's first read never completes", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    let cfg: MaxConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const projection = await createSessionRowProjection({
       cfg,
@@ -507,8 +507,8 @@ it("refuses sessions.list retryably when a new store's first read never complete
   }));
 
 it("publishes an initially unseen retired-agent event from its default store", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       session: { store: path.join(state.root, "configured", "{agentId}", "sessions.json") },
     };
@@ -549,8 +549,8 @@ it("publishes an initially unseen retired-agent event from its default store", (
 it("admits a committed update without host SQL while a marker awaits prepared membership", ({
   signal,
 }) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {}, late: {} } } };
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = { agents: { entries: { main: {}, late: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const known = { agentId: "main", sessionKey: "agent:main:known" };
     const knownEntry = { sessionId: "known", lifecycleRevision: "known-original", updatedAt: 1 };
@@ -647,8 +647,8 @@ it.for([
 ] as const)(
   "refreshes current facts without retargeting unknown $kind payloads across $change",
   ({ kind, change }, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      let cfg: MaxConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const projection = await createSessionRowProjection({
         cfg,
@@ -680,7 +680,7 @@ it.for([
           process.platform === "win32" ? "junction" : "dir",
         );
         alias = path.join(aliasDirectory, path.basename(target.path));
-        openAurotroneAgentDatabase({ agentId: query.agentId, path: alias });
+        openMaxAgentDatabase({ agentId: query.agentId, path: alias });
       }
       sessionChanges.emit({ all: true, scope: "config" });
       expect(projection.capture(query)).toBeUndefined();
@@ -777,8 +777,8 @@ it.for([
 it.for(["dispose", "source", "owner close"] as const)(
   "does not publish a topology snapshot after its %s changes while reading",
   (change, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = {
         agents: { entries: { main: { identity: { name: "Original" } } } },
       };
       const query = { agentId: "main", key: "agent:main:topology" };
@@ -790,7 +790,7 @@ it.for(["dispose", "source", "owner close"] as const)(
         modelCatalog: [],
       });
       const verifiedDatabase =
-        change === "owner close" ? openAurotroneStateDatabase({ env: state.env }) : undefined;
+        change === "owner close" ? openMaxStateDatabase({ env: state.env }) : undefined;
       const { entered, release } = holdTopologyRead();
       const captured = projection.capture(query);
       sessionChanges.emit({ all: true, scope: "stores" });
@@ -807,15 +807,15 @@ it.for(["dispose", "source", "owner close"] as const)(
       if (change === "dispose") {
         projection.dispose();
       } else if (change === "owner close") {
-        await closeAurotroneStateDatabaseByPathAsync(verifiedDatabase!.path);
+        await closeMaxStateDatabaseByPathAsync(verifiedDatabase!.path);
         expect(verifiedDatabase!.db.isOpen).toBe(false);
       } else {
-        const database = openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseByPathAsync(database.path);
+        const database = openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseByPathAsync(database.path);
         const replacement = `${database.path}.replacement`;
         await copyFile(database.path, replacement);
         await rename(replacement, database.path);
-        openAurotroneStateDatabase({ env: state.env });
+        openMaxStateDatabase({ env: state.env });
       }
       release.resolve();
       if (change === "source" || change === "owner close") {
@@ -850,7 +850,7 @@ it.for(["dispose", "source", "owner close"] as const)(
 it.for(["chat.startup", "sessions.resolve"] as const)(
   "revalidates request authority after %s topology readiness",
   (method, { signal }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       const projection = await createSessionRowProjection({ cfg, modelCatalog: [] });
       const context = bindSessionRowProjection(requestContext(cfg), () => projection);
@@ -899,19 +899,19 @@ it.for(["chat.startup", "sessions.resolve"] as const)(
 );
 
 it("keeps sentinel children in their physical store after a primary update", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {
       agents: { entries: { main: {} } },
       session: { scope: "global" as const },
     };
-    const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const primary = resolveMaxAgentSqlitePath({ agentId: "main" });
     const secondary = state.statePath("secondary.sqlite");
     for (const storePath of [primary, secondary]) {
       replaceSessionEntrySync(
         { agentId: "main", storePath, sessionKey: "global" },
         { sessionId: storePath === primary ? "primary" : "secondary", updatedAt: Date.now() },
       );
-      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
+      registerMaxAgentDatabase({ agentId: "main", path: storePath });
     }
     using projection = await createTestProjection({ cfg });
     const query = { agentId: "main", key: "global" };
@@ -950,7 +950,7 @@ it("reads an agentDir row through another spelling of its database file (#201423
         process.platform === "win32" ? "junction" : "dir",
       );
     }
-    const cfg: AurotroneConfig = { agents: { entries: { main: {}, worker: { agentDir } } } };
+    const cfg: MaxConfig = { agents: { entries: { main: {}, worker: { agentDir } } } };
     setRuntimeConfigSnapshot(cfg);
     const query = {
       agentId: "worker",
@@ -961,9 +961,9 @@ it("reads an agentDir row through another spelling of its database file (#201423
       { agentId: query.agentId, sessionKey: query.key, storePath: query.storePath },
       { sessionId: "child-id", updatedAt: 1 },
     );
-    registerAurotroneAgentDatabase({
+    registerMaxAgentDatabase({
       agentId: "worker",
-      path: path.join(agentDir, "aurotrone-agent.sqlite"),
+      path: path.join(agentDir, "max-agent.sqlite"),
     });
     const projection = await create({ cfg, modelCatalog: [] });
     await projection.ensureMaterialized();

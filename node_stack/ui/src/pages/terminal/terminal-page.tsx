@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { For, Show, createMemo } from "solid-js";
 import { isMobileNavLayout, mobileNavLayoutMediaQuery } from "../../app/mobile-nav-layout.ts";
 import { Icon } from "../../components/solid/icon.tsx";
@@ -48,7 +48,7 @@ export function TerminalPage(props: { location: RouteLocation | null }) {
     return context.theme.resolvedMode;
   };
   return (
-    <aurotrone-terminal-page>
+    <max-terminal-page>
       <For each={route()} keyed={(entry) => entry.key}>
         {(entry) => (
           <>
@@ -88,6 +88,6 @@ export function TerminalPage(props: { location: RouteLocation | null }) {
           </>
         )}
       </For>
-    </aurotrone-terminal-page>
+    </max-terminal-page>
   );
 }

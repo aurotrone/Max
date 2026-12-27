@@ -17,9 +17,9 @@ function nodeOptionsWithoutExperimentalWarnings(): string {
 }
 
 function writeConfig(home: string, channels: Record<string, unknown>): void {
-  const configDir = path.join(home, ".aurotrone");
+  const configDir = path.join(home, ".max");
   fs.mkdirSync(configDir, { recursive: true });
-  fs.writeFileSync(path.join(configDir, "aurotrone.json"), JSON.stringify({ channels }));
+  fs.writeFileSync(path.join(configDir, "max.json"), JSON.stringify({ channels }));
 }
 
 function storeRef(fill: string) {
@@ -27,9 +27,9 @@ function storeRef(fill: string) {
 }
 
 function writeTeamSecrets(home: string, values: Record<string, string>): void {
-  const stateDir = path.join(home, ".aurotrone", "state");
+  const stateDir = path.join(home, ".max", "state");
   fs.mkdirSync(stateDir, { recursive: true });
-  const db = new DatabaseSync(path.join(stateDir, "aurotrone.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "max.sqlite"));
   try {
     db.exec(`
       CREATE TABLE IF NOT EXISTS secret_store_entries (
@@ -53,10 +53,10 @@ function writeTeamSecrets(home: string, values: Record<string, string>): void {
 }
 
 function writeOnboardConfig(home: string): void {
-  const configDir = path.join(home, ".aurotrone");
+  const configDir = path.join(home, ".max");
   fs.mkdirSync(configDir, { recursive: true });
   fs.writeFileSync(
-    path.join(configDir, "aurotrone.json"),
+    path.join(configDir, "max.json"),
     JSON.stringify({
       auth: {
         profiles: {
@@ -68,9 +68,9 @@ function writeOnboardConfig(home: string): void {
 }
 
 function writeSharedAuthProfileStoreSqlite(home: string, store: unknown): void {
-  const stateDir = path.join(home, ".aurotrone", "state");
+  const stateDir = path.join(home, ".max", "state");
   fs.mkdirSync(stateDir, { recursive: true });
-  const db = new DatabaseSync(path.join(stateDir, "aurotrone.sqlite"));
+  const db = new DatabaseSync(path.join(stateDir, "max.sqlite"));
   try {
     db.exec(`
       PRAGMA user_version = 13;
@@ -92,9 +92,9 @@ function writeSharedAuthProfileStoreSqlite(home: string, store: unknown): void {
 }
 
 function writeLegacyPrimaryAuthProfileStoreSqlite(home: string, store: unknown): void {
-  const agentDir = path.join(home, ".aurotrone", "agents", "main", "agent");
+  const agentDir = path.join(home, ".max", "agents", "main", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  const db = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
+  const db = new DatabaseSync(path.join(agentDir, "max-agent.sqlite"));
   try {
     db.exec(`
       CREATE TABLE auth_profile_store (
@@ -153,7 +153,7 @@ function runStatusAssert(
   statusText: string,
   env: NodeJS.ProcessEnv = {},
 ) {
-  return withTempDirSync({ prefix: "aurotrone-status-assertions-" }, (tempDir) => {
+  return withTempDirSync({ prefix: "max-status-assertions-" }, (tempDir) => {
     const channelsStatusPath = path.join(tempDir, "channels-status.json");
     const statusTextPath = path.join(tempDir, "status.txt");
     fs.writeFileSync(channelsStatusPath, JSON.stringify(channelsStatus));
@@ -171,7 +171,7 @@ function runStatusAssert(
 
 describe("npm onboard channel agent assertions", () => {
   it("rejects loose mock OpenAI port args", () => {
-    withTempDirSync({ prefix: "aurotrone-onboard-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-onboard-assertions-" }, (tempDir) => {
       for (const command of ["configure-mock-model", "assert-mock-model-config"]) {
         const result = runMockModelAssert(tempDir, command, "1e3");
 
@@ -183,8 +183,8 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("configures and validates the canonical main agent's mock model", () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-onboard-mock-agent-"));
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-onboard-mock-agent-"));
+    const configPath = path.join(home, ".max", "max.json");
 
     try {
       fs.mkdirSync(path.dirname(configPath), { recursive: true });
@@ -216,7 +216,7 @@ describe("npm onboard channel agent assertions", () => {
       expect(cfg.agents.entries.main).toMatchObject({
         model: { primary: "openai/gpt-5.6-luna" },
         models: {
-          "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } },
+          "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } },
         },
       });
     } finally {
@@ -225,8 +225,8 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("rejects a canonical main agent that does not use the configured mock model", () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-onboard-mock-agent-"));
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-onboard-mock-agent-"));
+    const configPath = path.join(home, ".max", "max.json");
 
     try {
       fs.mkdirSync(path.dirname(configPath), { recursive: true });
@@ -261,8 +261,8 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("validates OpenAI env refs from the shared SQLite auth profile store", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-onboard-assertions-"));
-    const agentDir = path.join(tempDir, ".aurotrone", "agents", "main", "agent");
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-onboard-assertions-"));
+    const agentDir = path.join(tempDir, ".max", "agents", "main", "agent");
 
     try {
       writeOnboardConfig(tempDir);
@@ -288,7 +288,7 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("validates OpenAI env refs from a frozen release's primary agent store", () => {
-    withTempDirSync({ prefix: "aurotrone-onboard-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-onboard-assertions-" }, (tempDir) => {
       writeOnboardConfig(tempDir);
       writeLegacyPrimaryAuthProfileStoreSqlite(tempDir, {
         version: 1,
@@ -320,7 +320,7 @@ describe("npm onboard channel agent assertions", () => {
     ];
 
     for (const store of cases) {
-      withTempDirSync({ prefix: "aurotrone-onboard-assertions-" }, (tempDir) => {
+      withTempDirSync({ prefix: "max-onboard-assertions-" }, (tempDir) => {
         writeOnboardConfig(tempDir);
         writeSharedAuthProfileStoreSqlite(tempDir, store);
 
@@ -333,7 +333,7 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("rejects inline OpenAI keys in the SQLite auth profile store", () => {
-    withTempDirSync({ prefix: "aurotrone-onboard-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-onboard-assertions-" }, (tempDir) => {
       writeOnboardConfig(tempDir);
       writeSharedAuthProfileStoreSqlite(tempDir, {
         version: 1,
@@ -341,7 +341,7 @@ describe("npm onboard channel agent assertions", () => {
           "openai:api-key": {
             type: "api_key",
             provider: "openai",
-            key: "sk-aurotrone-npm-onboard-e2e",
+            key: "sk-max-npm-onboard-e2e",
           },
         },
       });
@@ -354,8 +354,8 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("permits an unrelated main-agent database", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-onboard-assertions-"));
-    const legacyAgentDir = path.join(tempDir, ".aurotrone", "agents", "main", "agent");
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-onboard-assertions-"));
+    const legacyAgentDir = path.join(tempDir, ".max", "agents", "main", "agent");
 
     try {
       writeOnboardConfig(tempDir);
@@ -370,7 +370,7 @@ describe("npm onboard channel agent assertions", () => {
         },
       });
       fs.mkdirSync(legacyAgentDir, { recursive: true });
-      new DatabaseSync(path.join(legacyAgentDir, "aurotrone-agent.sqlite")).close();
+      new DatabaseSync(path.join(legacyAgentDir, "max-agent.sqlite")).close();
 
       const result = runOnboardAssert(tempDir);
 
@@ -382,7 +382,7 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("validates channel tokens in their canonical config fields", () => {
-    withTempDirSync({ prefix: "aurotrone-channel-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-channel-assertions-" }, (tempDir) => {
       writeConfig(tempDir, {
         discord: { enabled: true, token: storeRef("A") },
         slack: { enabled: true, appToken: storeRef("B"), botToken: storeRef("C") },
@@ -408,7 +408,7 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("rejects tokens persisted on the wrong channel config field", () => {
-    withTempDirSync({ prefix: "aurotrone-channel-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-channel-assertions-" }, (tempDir) => {
       writeConfig(tempDir, {
         telegram: { enabled: true, token: storeRef("A") },
       });
@@ -421,7 +421,7 @@ describe("npm onboard channel agent assertions", () => {
   });
 
   it("rejects plaintext channel tokens in config", () => {
-    withTempDirSync({ prefix: "aurotrone-channel-assertions-" }, (tempDir) => {
+    withTempDirSync({ prefix: "max-channel-assertions-" }, (tempDir) => {
       writeConfig(tempDir, {
         telegram: { enabled: true, botToken: "telegram-token" },
       });
@@ -443,7 +443,7 @@ describe("npm onboard channel agent assertions", () => {
       "telegram",
       { configuredChannels: ["telegram"] },
       [
-        "# Aurotrone status",
+        "# Max status",
         "",
         "# Overview",
         "OS macOS",
@@ -465,7 +465,7 @@ describe("npm onboard channel agent assertions", () => {
       "telegram",
       { configuredChannels: ["telegram"] },
       [
-        "# Aurotrone status",
+        "# Max status",
         "",
         "# Overview",
         "OS macOS",
@@ -488,8 +488,8 @@ describe("npm onboard channel agent assertions", () => {
     const result = runStatusAssert(
       "telegram",
       { configuredChannels: ["telegram"] },
-      `# Aurotrone status\n${"x".repeat(128)}`,
-      { AUROTRONE_NPM_ONBOARD_STATUS_TEXT_MAX_BYTES: "64" },
+      `# Max status\n${"x".repeat(128)}`,
+      { MAX_NPM_ONBOARD_STATUS_TEXT_MAX_BYTES: "64" },
     );
 
     expect(result.status).not.toBe(0);
@@ -501,7 +501,7 @@ describe("npm onboard channel agent assertions", () => {
       "telegram",
       { configuredChannels: ["telegram"], filler: "x".repeat(128) },
       "# Channels\ntelegram ok configured",
-      { AUROTRONE_NPM_ONBOARD_JSON_ARTIFACT_MAX_BYTES: "64" },
+      { MAX_NPM_ONBOARD_JSON_ARTIFACT_MAX_BYTES: "64" },
     );
 
     expect(result.status).not.toBe(0);

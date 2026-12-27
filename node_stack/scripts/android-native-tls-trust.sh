@@ -7,7 +7,7 @@ state=${2:?absolute evidence directory}
 [[ "$state" == /* ]]
 serial=emulator-5554
 store=/apex/com.android.conscrypt/cacerts
-remote=/data/local/tmp/aurotrone-native-tls
+remote=/data/local/tmp/max-native-tls
 adb_task() { adb -s "$serial" "$@"; }
 manifest() {
   adb_task shell "$@" sh -c "'cd $store && find . -type f -exec sha256sum {} + | sort'" | tr -d '\r'
@@ -76,7 +76,7 @@ case "$mode" in
     python3 - "$state" <<'PY'
 from pathlib import Path
 import re, sys, textwrap
-source = Path('apps/android/app/src/testShared/java/ai/aurotrone/app/gateway/GatewayTlsTestFixtures.kt').read_text()
+source = Path('apps/android/app/src/testShared/java/ai/max/app/gateway/GatewayTlsTestFixtures.kt').read_text()
 for name in ('NATIVE_TEST_ROOT', 'COMPROMISED_ROOT'):
     match = re.search(r'private val ' + name + r'\s*=\s*"""(.*?)"""', source, re.S)
     assert match, name
@@ -104,11 +104,11 @@ PY
 
     adb_task wait-for-device
 
-    adb_task shell am force-stop ai.aurotrone.app.debug
-    adb_task uninstall ai.aurotrone.app.debug.test > "$state/uninstall-test.txt" 2>&1 || true
-    adb_task uninstall ai.aurotrone.app.debug > "$state/uninstall-app.txt" 2>&1 || true
-    adb_task shell pm list packages ai.aurotrone.app.debug > "$state/packages.after-uninstall.txt"
-    ! grep -Eq '^package:ai\.aurotrone\.app\.debug(\.test)?[[:space:]]*$' "$state/packages.after-uninstall.txt"
+    adb_task shell am force-stop ai.max.app.debug
+    adb_task uninstall ai.max.app.debug.test > "$state/uninstall-test.txt" 2>&1 || true
+    adb_task uninstall ai.max.app.debug > "$state/uninstall-app.txt" 2>&1 || true
+    adb_task shell pm list packages ai.max.app.debug > "$state/packages.after-uninstall.txt"
+    ! grep -Eq '^package:ai\.max\.app\.debug(\.test)?[[:space:]]*$' "$state/packages.after-uninstall.txt"
 
 
     if [[ -f "$state/eligible-zygotes.txt" ]]; then

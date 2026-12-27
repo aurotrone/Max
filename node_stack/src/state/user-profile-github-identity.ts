@@ -13,11 +13,11 @@ import { getAdmittedSqlSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { githubAccountAvatarUrl } from "../shared/github-account-avatar.js";
 import { normalizeGitHubLogin } from "../utils/github-login.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import type { AurotroneStateReadCommand } from "./aurotrone-state-read.types.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { tableExists, tableHasColumn } from "./max-state-db-schema-helpers.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import type { MaxStateReadCommand } from "./max-state-read.types.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import { deleteUserPreference, selectUserPreferenceValues } from "./user-preferences.store.js";
 import {
   enterpriseGitHubAccountPairs,
@@ -33,8 +33,8 @@ import {
 import { readUserProfileGitAttribution } from "./user-profile-git-attribution.read.js";
 import { projectStoredGitHubIdentities } from "./user-profile-github-projection.js";
 import type { UserProfileMutationContext } from "./user-profile-mutation.js";
-import { readAurotroneIdProfileLinksInDatabase } from "./user-profile-aurotrone-id.read.js";
-import { openAuroIdProfileProvider } from "./user-profile-aurotrone-id.types.js";
+import { readMaxIdProfileLinksInDatabase } from "./user-profile-max-id.read.js";
+import { openAuroIdProfileProvider } from "./user-profile-max-id.types.js";
 import {
   selectProfileDisplayEntries,
   selectUserProfileEmailAlias,
@@ -136,13 +136,13 @@ export function selectUserProfileRoleAuthority(
         ]),
   ).rows;
   const profile = rows[0];
-  const aurotroneIdAccountIds = rows.flatMap((row) =>
+  const maxIdAccountIds = rows.flatMap((row) =>
     row.provider === openAuroIdProfileProvider && row.subject ? [row.subject] : [],
   );
   return profile
     ? {
         profileId: profile.profile_id,
-        ...(aurotroneIdAccountIds.length ? { aurotroneIdAccountIds } : {}),
+        ...(maxIdAccountIds.length ? { maxIdAccountIds } : {}),
         role: profile.role ?? null,
         githubLogin:
           projectStoredGitHubIdentities(rows.filter((row) => row.provider === GITHUB_PROVIDER)).get(
@@ -161,14 +161,14 @@ export function selectProfileAccessEntries(
     return rows;
   }
   const identities = selectStoredGitHubIdentities(db, profileIds);
-  const aurotroneIdLinks = new Map<string, string[]>();
-  for (const link of readAurotroneIdProfileLinksInDatabase(
+  const maxIdLinks = new Map<string, string[]>();
+  for (const link of readMaxIdProfileLinksInDatabase(
     db,
-    rows.flatMap(([id, row]) => (row.hasAurotroneIdIdentity ? [id] : [])),
+    rows.flatMap(([id, row]) => (row.hasMaxIdIdentity ? [id] : [])),
   )) {
-    const accounts = aurotroneIdLinks.get(link.profileId) ?? [];
+    const accounts = maxIdLinks.get(link.profileId) ?? [];
     accounts.push(link.accountId);
-    aurotroneIdLinks.set(link.profileId, accounts);
+    maxIdLinks.set(link.profileId, accounts);
   }
   const verified = selectVerifiedEnterpriseGitHubIdentities(db, profileIds);
   const githubIdentities = projectUserProfileGitHubIdentities(
@@ -183,7 +183,7 @@ export function selectProfileAccessEntries(
       id,
       {
         ...row,
-        ...(aurotroneIdLinks.has(id) ? { aurotroneIdAccountIds: aurotroneIdLinks.get(id) } : {}),
+        ...(maxIdLinks.has(id) ? { maxIdAccountIds: maxIdLinks.get(id) } : {}),
         ...(accounts?.length
           ? {
               githubAccountIds: accounts.map(({ accountId }) => accountId),
@@ -290,7 +290,7 @@ function projectGitHubIdentity(primary: StoredGitHubIdentity): UserProfileGitHub
 
 export async function resolveUserProfileGitHubAttribution(
   profileIds: readonly string[],
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     host?: string;
     organizationDefaults?: string;
     githubAvailability?: boolean;
@@ -311,14 +311,14 @@ const preparedGitHubAttributions = new Map<string, PreparedGitHubAttribution>();
 
 export async function prepareUserProfileGitHubAttribution(
   profileIds: readonly string[],
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     host?: string;
     organizationDefaults?: string;
     githubAvailability?: boolean;
   } = {},
 ): Promise<PreparedGitHubAttribution> {
   const selectedProfileIds = [...profileIds];
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const host = options.host ?? "github.com";
   const organizationDefaults = options.organizationDefaults;
   const githubAvailability = options.githubAvailability === true;
@@ -336,7 +336,7 @@ export async function prepareUserProfileGitHubAttribution(
   preparedGitHubAttributions.delete(key);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const authority = await captureUserProfileAuthorityRead(context.admission);
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env: context.environment },
       {
         type: "userProfiles.githubAttribution.resolve",
@@ -372,7 +372,7 @@ export async function prepareUserProfileGitHubAttribution(
 export function readUserProfileGitHubCommand(
   db: EngineConnection,
   command: Extract<
-    AurotroneStateReadCommand,
+    MaxStateReadCommand,
     { type: "userProfiles.githubIdentity.cached" | "userProfiles.githubAttribution.resolve" }
   >,
 ):

@@ -7,8 +7,8 @@ import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared
 import { createAgentRunDirectAbortError } from "../../agents/run-termination.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createFollowupRunner } from "./followup-runner.js";
 import { enqueueFollowupRun } from "./queue.js";
 import { createMockFollowupRun } from "./test-helpers.js";
@@ -19,9 +19,9 @@ vi.mock("../../agents/embedded-agent-runner/run/attempt-session-runtime-prepare.
   prepareEmbeddedAttemptSessionRuntime: startup,
 }));
 
-const state = await createAurotroneTestState({
+const state = await createMaxTestState({
   label: "followup-writer-failure",
-  env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+  env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
 });
 afterAll(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
@@ -34,15 +34,15 @@ it.each(["failure", "cancellation"] as const)(
     startup.mockReset();
     const sessionKey = "agent:main:writer-failure";
     const sessionId = "writer-failure-session";
-    const storePath = path.join(state.sessionsDir(), "aurotrone-agent.sqlite");
+    const storePath = path.join(state.sessionsDir(), "max-agent.sqlite");
     const scope = { agentId: "main", storePath, sessionKey };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: storePath },
       agents: {
         entries: { main: { workspace: state.workspaceDir, agentDir: state.agentDir() } },
         defaults: {
           model: "proof/model",
-          models: { "proof/model": { agentRuntime: { id: "aurotrone" } } },
+          models: { "proof/model": { agentRuntime: { id: "max" } } },
           sandbox: { mode: "off" },
           skipBootstrap: true,
         },

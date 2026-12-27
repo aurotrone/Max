@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { ProviderPresentation } from "../../packages/gateway-protocol/src/schema/model-catalog.js";
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { buildControlUiResourcePath } from "./control-ui-resource-routes.js";
 
@@ -26,7 +26,7 @@ export function readDeclaredProviderNames(
 }
 
 export function resolveProviderPresentation(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   providerId: string,
 ): ProviderPresentation {
   const provider = resolveMergedModelProviderConfig(cfg, providerId);

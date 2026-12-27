@@ -59,7 +59,7 @@ export function registerGatewayRunInstallationReplacement(params: {
       params.logger.warn(fact.message);
       if (!params.supervised) {
         params.logger.error(
-          `The foreground Gateway must stop after its installation was replaced. Restart it with: ${formatCliCommand("aurotrone gateway run")}`,
+          `The foreground Gateway must stop after its installation was replaced. Restart it with: ${formatCliCommand("max gateway run")}`,
         );
       }
       params.accept(fact);

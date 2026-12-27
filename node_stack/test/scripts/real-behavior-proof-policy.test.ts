@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { toErrorObject as toLintErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject as toLintErrorObject } from "@max/normalization-core/error-coercion";
 import { describe, expect, it, vi } from "vitest";
 import {
   NEEDS_PR_CONTEXT_LABEL,
@@ -199,8 +199,8 @@ describe("real-behavior-proof-policy", () => {
           "## Real behavior proof",
           "",
           "- Behavior addressed: The gateway dropped the configured Discord channel during startup.",
-          "- Real environment tested: macOS 15.4, Node 24, local Aurotrone gateway.",
-          "- Exact steps or command run after this patch: pnpm aurotrone gateway restart",
+          "- Real environment tested: macOS 15.4, Node 24, local Max gateway.",
+          "- Exact steps or command run after this patch: pnpm max gateway restart",
           "- Evidence after fix: ![after](https://github.com/user-attachments/assets/gateway-ready)",
           "- Observed result after fix: The gateway stayed connected and Discord reported ready.",
           "- What was not tested: No known gaps.",
@@ -226,7 +226,7 @@ describe("real-behavior-proof-policy", () => {
         "Observed result: not tested",
         "What was not tested: copied template text",
         "not tested",
-        "aurotrone gateway status",
+        "max gateway status",
         "discord ready",
         "```",
       ].join("\n"),
@@ -244,7 +244,7 @@ describe("real-behavior-proof-policy", () => {
       [
         "Terminal transcript:",
         "```text",
-        "$ aurotrone doctor --non-interactive",
+        "$ max doctor --non-interactive",
         "Discord external plugin is installed without explicit trust.",
         "Add plugins.entries.discord.enabled=true to trust it.",
         "```",
@@ -279,17 +279,17 @@ describe("real-behavior-proof-policy", () => {
       "",
       "## Evidence",
       "",
-      "- Real environment tested: Local macOS source checkout, Node v24.8.0, Aurotrone 2026.5.21 (c8a35c4), local `aurotrone` shim pointed at the freshly built checkout. No channel credentials or provider API keys were used.",
+      "- Real environment tested: Local macOS source checkout, Node v24.8.0, Max 2026.5.21 (c8a35c4), local `max` shim pointed at the freshly built checkout. No channel credentials or provider API keys were used.",
       "- Exact steps or command run after this patch:",
       "  1. Built the local checkout with `node --import tsx scripts/build-all.mts`.",
-      "  2. Updated `/Users/example/.local/bin/aurotrone` to run this checkout's `aurotrone.mjs` and verified `/Users/example/.local/bin/aurotrone --version`.",
+      "  2. Updated `/Users/example/.local/bin/max` to run this checkout's `max.mjs` and verified `/Users/example/.local/bin/max --version`.",
       "  3. Ran a redacted behavior probe for the reported cron validation decision with `provider=google`, `model=gemini-3-flash-preview`, `configuredThinkingDefault=low`, and `catalogReasoning=false`.",
       '- Evidence after fix: `.artifacts/behavior-85156/after-installed.json` from the local checkout recorded `lowSupported: true` and `fallbackFromLow: "low"`.',
       "- Observed result after fix:",
       "  - `levels: off, minimal, low, medium, adaptive, high`",
       "  - `lowSupported: true`",
       "  - `fallbackFromLow: low`",
-      "  - `local command version: Aurotrone 2026.5.21 (c8a35c4)`",
+      "  - `local command version: Max 2026.5.21 (c8a35c4)`",
       "",
       "## Out-of-scope Follow-ups",
       "- No live systemd cron schedule is added in this PR.",
@@ -347,14 +347,14 @@ describe("isMaintainerTeamMember", () => {
     const fetch = vi.fn().mockResolvedValue(jsonResponse(200, { state: "active" }));
     const result = await isMaintainerTeamMember({
       token: "tok",
-      org: "aurotrone",
+      org: "max",
       login: "private-maint",
       fetch,
     });
 
     expect(result).toBe(true);
     expect(fetch).toHaveBeenCalledWith(
-      "https://api.github.com/orgs/aurotrone/teams/maintainer/memberships/private-maint",
+      "https://api.github.com/orgs/max/teams/maintainer/memberships/private-maint",
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer tok",

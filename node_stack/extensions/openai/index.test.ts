@@ -1,19 +1,19 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { buildAgentRuntimePlan } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { buildAgentRuntimePlan } from "max/plugin-sdk/agent-harness-runtime";
 import type {
   ProviderRuntimeModel,
   ProviderResolveTransportTurnStateContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   createCapturedPluginRegistration,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import * as providerAuth from "max/plugin-sdk/provider-auth-runtime";
 import {
   GPT5_BEHAVIOR_CONTRACT,
   GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY,
   type ProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import { openAIImageConfig } from "./image-generation-provider.test-support.js";
@@ -27,9 +27,9 @@ const runtimeMocks = vi.hoisted(() => ({
   refreshOpenAICodexToken: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
-    "aurotrone/plugin-sdk/runtime-env",
+vi.mock("max/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/runtime-env")>(
+    "max/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -332,12 +332,12 @@ describe("openai plugin", () => {
   });
 
   it.each([
-    ["aurotrone/gpt-5", "aurotrone/gpt-5"],
-    ["fixture/custom", "aurotrone/gpt-5"],
-    ["aurotrone/gpt-5", "fixture/custom"],
+    ["max/gpt-5", "max/gpt-5"],
+    ["fixture/custom", "max/gpt-5"],
+    ["max/gpt-5", "fixture/custom"],
     ["fixture/null", "fixture/null"],
-    [undefined, "aurotrone/gpt-5"],
-    ["aurotrone/gpt-5", undefined],
+    [undefined, "max/gpt-5"],
+    ["max/gpt-5", undefined],
     [undefined, undefined],
   ] as const)(
     "leaves prepared profile instructions and style to their owners (%s/%s)",
@@ -462,18 +462,18 @@ describe("openai plugin", () => {
       });
       const sessionHeaders = {
         "x-client-request-id": "session-123",
-        "x-aurotrone-session-id": "session-123",
+        "x-max-session-id": "session-123",
       };
       expect(state?.headers).toMatchObject({
         ...sessionHeaders,
-        "x-aurotrone-turn-id": "turn-123",
-        "x-aurotrone-turn-attempt": "2",
+        "x-max-turn-id": "turn-123",
+        "x-max-turn-attempt": "2",
       });
       expect(state?.metadata).toMatchObject({
-        aurotrone_session_id: "session-123",
-        aurotrone_turn_id: "turn-123",
-        aurotrone_turn_attempt: "2",
-        aurotrone_transport: transport,
+        max_session_id: "session-123",
+        max_turn_id: "turn-123",
+        max_turn_attempt: "2",
+        max_transport: transport,
       });
       if (transport === "websocket") {
         expect(state?.websocket).toEqual({ headers: sessionHeaders, degradeCooldownMs: 60_000 });

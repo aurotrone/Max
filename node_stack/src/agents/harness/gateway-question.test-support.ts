@@ -1,5 +1,5 @@
 import { once } from "node:events";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { WebSocket, WebSocketServer } from "ws";
 import type * as Protocol from "../../../packages/gateway-protocol/src/index.js";
 import {
@@ -48,10 +48,10 @@ export async function withQuestionGateway(
 ) {
   await withEnvAsync(
     {
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_PORT: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_PORT: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
     },
     async () => {
       const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });

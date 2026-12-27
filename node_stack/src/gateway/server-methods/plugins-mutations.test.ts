@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   readCapabilityConsentErrorDetails,
@@ -14,7 +14,7 @@ import {
 } from "../../plugins/lifecycle.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
 import type { installManagedPlugin } from "../../plugins/management-mutations.js";
-import { AurotroneStateLeaseAcquisitionError } from "../../state/aurotrone-state-lease-error.js";
+import { MaxStateLeaseAcquisitionError } from "../../state/max-state-lease-error.js";
 import type { GatewayRequestHandler, RespondFn } from "./types.js";
 
 const managementMocks = vi.hoisted(() => ({
@@ -292,7 +292,7 @@ describe("plugin management Gateway mutation handlers", () => {
     { label: "cleanup", error: new Error("file cleanup failed") },
     {
       label: "nested lease",
-      error: new AurotroneStateLeaseAcquisitionError("package cleanup lease", {
+      error: new MaxStateLeaseAcquisitionError("package cleanup lease", {
         kind: "held",
         holder: { owner: "another-package-owner", epoch: 1 },
       }),

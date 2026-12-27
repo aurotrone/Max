@@ -13,9 +13,9 @@ import type {
 import { AGENT_RUN_TERMINAL_RETRY_GRACE_MS } from "../../../src/agents/agent-run-terminal-outcome.ts";
 import { escapeMarkdownText } from "../../../src/shared/text/escape-markdown.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -40,12 +40,12 @@ import {
   type QuietOutcome,
 } from "./quiet-automations.real-gateway.test-support.ts";
 
-const baselineRoot = process.env.AUROTRONE_QUIET_PROOF_BASELINE_ROOT;
-const live = !baselineRoot && process.env.AUROTRONE_QUIET_PROOF_LIVE === "1";
+const baselineRoot = process.env.MAX_QUIET_PROOF_BASELINE_ROOT;
+const live = !baselineRoot && process.env.MAX_QUIET_PROOF_LIVE === "1";
 const captureUiProof =
-  Boolean(baselineRoot) || live || process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+  Boolean(baselineRoot) || live || process.env.MAX_CAPTURE_UI_PROOF === "1";
 const uiRoot = path.resolve(baselineRoot ?? ".", "dist/control-ui");
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 let provider: Awaited<ReturnType<typeof startQuietProvider>>;
 let artifacts: string;
@@ -92,12 +92,12 @@ const suite = createControlUiE2eSuite({
         save,
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "quiet-automations",
         entrypoint: ["dist/index.js"],
         ...(baselineRoot ? { cwd: baselineRoot } : {}),
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
           NO_PROXY: [process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
             .filter(Boolean)
@@ -110,7 +110,7 @@ const suite = createControlUiE2eSuite({
           update: { checkOnStart: false },
           gateway: { controlUi: { enabled: true } },
           logging: {
-            file: "${AUROTRONE_STATE_DIR}/quiet-proof.log",
+            file: "${MAX_STATE_DIR}/quiet-proof.log",
             audit: { executionIdentity: true },
           },
           cron: { enabled: false },
@@ -119,7 +119,7 @@ const suite = createControlUiE2eSuite({
           agents: {
             ownership: "explicit",
             defaults: {
-              workspace: "${AUROTRONE_WORKSPACE_DIR}",
+              workspace: "${MAX_WORKSPACE_DIR}",
               model: "quiet-fixture/agent",
               models: {
                 "quiet-fixture/agent": { params: { transport: "sse", openaiWsWarmup: false } },
@@ -151,7 +151,7 @@ const suite = createControlUiE2eSuite({
           },
         },
       });
-      instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.path("public-workspace");
+      instance.env.MAX_WORKSPACE_DIR = instance.state.path("public-workspace");
       await instance.startGateway();
       proof.pid = instance.child?.pid;
       return { baseUrl: "http://127.0.0.1:" + instance.port + "/", close: cleanup };
@@ -243,7 +243,7 @@ suite.define(() => {
         });
         await context.addInitScript(() =>
           localStorage.setItem(
-            "aurotrone:control-ui:community-invite:v3",
+            "max:control-ui:community-invite:v3",
             JSON.stringify({ dismissedAtMs: 1770000000000 }),
           ),
         );
@@ -258,7 +258,7 @@ suite.define(() => {
         await pairControlUiPage(page, cli);
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, fixture.key));
         await waitForControlUiGatewayReady(page);
-        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
         const composer = pane.getByRole("textbox", { name: "Chat composer", exact: true });
         await composer.fill(
           "Watch release readiness in this conversation and report only meaningful changes.",

@@ -34,8 +34,8 @@ const lintFailure = () => ({
 let stateDir: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-update-triage-");
-  env = { AUROTRONE_STATE_DIR: stateDir };
+  stateDir = tempDirs.make("max-update-triage-");
+  env = { MAX_STATE_DIR: stateDir };
 });
 const readReleased = (file: string) => readReleasedTriageUpdateFailure(file, { env, stateDir });
 const detachedPath = (segments = 1, repeats = 5) =>
@@ -123,7 +123,7 @@ it.each([
   const inventoryPath = released.error
     .split("Complete Doctor lint inventory: ")[1]!
     .split(" Doctor lint receipt: ")[0]!
-    .replace("$AUROTRONE_STATE_DIR", stateDir);
+    .replace("$MAX_STATE_DIR", stateDir);
   const inventoryRaw = await fs.readFile(inventoryPath, "utf8");
   const inventory = JSON.parse(inventoryRaw);
   expect(inventory.result.steps[0].doctorLintFindings).toMatchObject(
@@ -189,7 +189,7 @@ it("keeps bounded diagnostics when the complete inventory locator cannot fit", a
     errors: [{ checkId: "fixture/check", message: "Startup failed" }],
   });
   const inventoryName = (await fs.readdir(path.dirname(outputPath))).find((name) =>
-    name.startsWith("aurotrone-update-lint-"),
+    name.startsWith("max-update-lint-"),
   );
   expect(inventoryName).toBeDefined();
   const inventory = JSON.parse(
@@ -203,7 +203,7 @@ it("keeps the original bounded failure when the complete inventory cannot be wri
   const rename = fs.rename;
   let rejectedInventory = 0;
   using _ = vi.spyOn(fs, "rename").mockImplementation(async (from, to) => {
-    if (path.basename(String(to)).startsWith("aurotrone-update-lint-")) {
+    if (path.basename(String(to)).startsWith("max-update-lint-")) {
       rejectedInventory += 1;
       throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
     }

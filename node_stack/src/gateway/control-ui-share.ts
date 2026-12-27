@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { TLSSocket } from "node:tls";
-import { parseControlUiSessionPath } from "@aurotrone/session-url-contract/parse";
+import { parseControlUiSessionPath } from "@max/session-url-contract/parse";
 import { escapeHtml } from "../shared/html-escape.js";
 import { isReadHttpMethod, respondNotFound } from "./control-ui-http-utils.js";
 import {
@@ -48,14 +48,14 @@ export function serveControlUiShareDocument(
   const canonical = escapeHtml(`${origin}${url.pathname}${suffix}`);
   const image = escapeHtml(`${origin}${basePath}/share/card.png`);
   const video = escapeHtml(`${origin}${basePath}/share/preview-v1.mp4`);
-  const imageAlt = "Aurotrone lobster and creative ideas: Your ideas. In motion.";
-  const title = session.namespace === "dashboard" ? "Aurotrone dashboard" : "Aurotrone session";
-  const description = "Open this shared link in Aurotrone. Access to the session is required.";
+  const imageAlt = "Max lobster and creative ideas: Your ideas. In motion.";
+  const title = session.namespace === "dashboard" ? "Max dashboard" : "Max session";
+  const description = "Open this shared link in Max. Access to the session is required.";
   const body = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title><meta name="robots" content="noindex, nofollow">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Aurotrone">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Max">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${description}">
 <meta property="og:url" content="${canonical}"><meta property="og:image" content="${image}">
 <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -80,7 +80,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:5px}
 <source src="${video}" type="video/mp4">
 Your browser does not support video. The still preview is shown above.
 </video></details>
-<h1>${title}</h1><p>${description}</p><a href="${target}">Open ${title === "Aurotrone dashboard" ? "dashboard" : "session"}</a>
+<h1>${title}</h1><p>${description}</p><a href="${target}">Open ${title === "Max dashboard" ? "dashboard" : "session"}</a>
 </main></body></html>`;
   res.statusCode = 200;
   res.setHeader("Content-Type", "text/html; charset=utf-8");

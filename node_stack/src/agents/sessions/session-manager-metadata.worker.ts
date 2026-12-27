@@ -47,11 +47,11 @@ import {
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
 import {
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
-import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/max-agent-execution-domain.js";
+import { encodeMaxStateWorkerError } from "../../state/max-state-worker-error.js";
 import { sessionMetadataAppendNeedsReload } from "./session-manager-append-codec.js";
 import {
   applySessionDirectMessageInTransaction,
@@ -126,7 +126,7 @@ export function bindSqliteWorkerBackend(
     const resolved = resolveSqliteTranscriptScope(scope);
     const options = toDatabaseOptions(resolved);
     if (
-      readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(options)).canonicalPath !==
+      readDatabasePathIdentitySync(resolveMaxAgentSqlitePath(options)).canonicalPath !==
       context.databasePath
     ) {
       throw new Error("Session metadata target changed its database owner");
@@ -171,7 +171,7 @@ export function bindSqliteWorkerBackend(
     }
     if (command.type === "session.transcript.appendMessage") {
       const result = runWithMetadataMessageAdmission(context, command.input, (admit) =>
-        runAurotroneAgentWriteTransaction<
+        runMaxAgentWriteTransaction<
           SessionMetadataWorkerOperations["session.transcript.appendMessage"]["output"]
         >(
           (database) => {
@@ -203,7 +203,7 @@ export function bindSqliteWorkerBackend(
       context,
       messageControl,
       (admit, beforeFreshMessageCommit) =>
-        runAurotroneAgentWriteTransaction<
+        runMaxAgentWriteTransaction<
           SessionMetadataWorkerOperations[
             | "session.metadata.initialize"
             | "session.metadata.append"]["output"]
@@ -264,7 +264,7 @@ export function bindSqliteWorkerBackend(
       } catch (error) {
         outcome.value.reload = {
           ok: false,
-          error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
+          error: encodeMaxStateWorkerError(error, { includeOrdinary: true }),
         };
       }
     }

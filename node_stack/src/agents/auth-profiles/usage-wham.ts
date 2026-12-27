@@ -1,7 +1,7 @@
 import {
   positiveSecondsToSafeMilliseconds,
   resolveExpiresAtMsFromEpochSeconds,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { z } from "zod";
 import { resolveUsageWindowUntil } from "./usage-failure-state.js";
 import type { WhamCooldownProbeResult } from "./usage-reduction.js";

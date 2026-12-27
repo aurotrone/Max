@@ -46,16 +46,16 @@ it("checks the attached device before a runtime switch and ignores unchanged run
     });
 
   await expect(
-    switchTo("codex", "aurotrone", resolveWorkerPlacementCapabilities("aurotrone").devicePlacement),
-  ).resolves.toContain("Session s can't switch to runtime aurotrone on its current device");
-  await expect(switchTo("aurotrone", "codex", CODEX_REQUIREMENT)).resolves.toContain(
+    switchTo("codex", "max", resolveWorkerPlacementCapabilities("max").devicePlacement),
+  ).resolves.toContain("Session s can't switch to runtime max on its current device");
+  await expect(switchTo("max", "codex", CODEX_REQUIREMENT)).resolves.toContain(
     "can't switch to runtime codex",
   );
   await expect(
     switchTo(
-      "aurotrone",
-      "aurotrone",
-      resolveWorkerPlacementCapabilities("aurotrone").devicePlacement,
+      "max",
+      "max",
+      resolveWorkerPlacementCapabilities("max").devicePlacement,
     ),
   ).resolves.toBeUndefined();
   await expect(
@@ -63,8 +63,8 @@ it("checks the attached device before a runtime switch and ignores unchanged run
       environment: { nodeDeviceId: null },
       environmentService: service,
       previousRuntimeId: "codex",
-      runtimeId: "aurotrone",
-      requirement: resolveWorkerPlacementCapabilities("aurotrone").devicePlacement,
+      runtimeId: "max",
+      requirement: resolveWorkerPlacementCapabilities("max").devicePlacement,
       config,
       sessionLabel: "Session s",
     }),

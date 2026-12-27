@@ -40,7 +40,7 @@ import {
   type GatewayLockHandle,
 } from "../infra/gateway-lock.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -61,7 +61,7 @@ const entrypoint = resolveRuntimeWorkerArgv(
   resolveRuntimeWorkerUrl(localStateOwnerFixtureEntrypoint),
 );
 
-const environment = (root: string) => stateOwnerEnv(root, { AUROTRONE_GATEWAY_TOKEN: token });
+const environment = (root: string) => stateOwnerEnv(root, { MAX_GATEWAY_TOKEN: token });
 
 const readText = (...parts: string[]) => fs.readFile(path.join(...parts), "utf8");
 const readJson = async (...parts: string[]) => JSON.parse(await readText(...parts));
@@ -115,8 +115,8 @@ function stubHome(env: NodeJS.ProcessEnv, root: string, includeState = false) {
     vi.stubEnv(key, root);
   }
   if (includeState) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+    vi.stubEnv("MAX_CONFIG_PATH", env.MAX_CONFIG_PATH);
   }
 }
 
@@ -148,19 +148,19 @@ describe("same-root local mutation routing", () => {
   const worktreePath = () => expect.stringContaining(path.join(root, "gateway-worktrees"));
 
   beforeAll(async () => {
-    root = roots.make("aurotrone-local-owner-online-");
+    root = roots.make("max-local-owner-online-");
     env = environment(root);
     repo = await initializeRepository(root);
     for (const file of ["alpha/a.txt", "beta/b.txt", "excluded/no.txt"]) {
       await writeFixture(repo, file, file);
     }
     for (const profile of ["alpha", "beta"]) {
-      await writeFixture(repo, `.aurotrone/worktree-profiles/${profile}`, `${profile}\n`);
+      await writeFixture(repo, `.max/worktree-profiles/${profile}`, `${profile}\n`);
     }
     if (process.platform !== "win32") {
       await writeFixture(
         repo,
-        ".aurotrone/worktree-setup.sh",
+        ".max/worktree-setup.sh",
         "#!/bin/sh\nprintf 'owner setup complete\\n' > setup-proof.txt\n",
         true,
       );
@@ -180,7 +180,7 @@ describe("same-root local mutation routing", () => {
       repoSelector = `${path.join(entry, "link")}/../repo`;
     }
     claim = await acquireTestPortBlock({ offsets: [0] });
-    await writeJson(env.AUROTRONE_CONFIG_PATH!, {
+    await writeJson(env.MAX_CONFIG_PATH!, {
       gateway: { mode: "local", port: claim.port, auth: { mode: "token", token } },
     });
     stubHome(env, root, true);
@@ -219,8 +219,8 @@ describe("same-root local mutation routing", () => {
                 methods: Object.keys(worktreesHandlers),
                 auth: { role: "operator", scopes: ["operator.admin"] },
                 snapshot: {
-                  stateDir: env.AUROTRONE_STATE_DIR,
-                  configPath: env.AUROTRONE_CONFIG_PATH,
+                  stateDir: env.MAX_STATE_DIR,
+                  configPath: env.MAX_CONFIG_PATH,
                 },
               });
               sendMinimalGatewayResponse(ws, frame.id, {
@@ -284,7 +284,7 @@ describe("same-root local mutation routing", () => {
     await closeMinimalGatewayServer(server);
     await rpcLifetime.cleanup();
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await owner?.release();
     await claim.release();
     vi.unstubAllEnvs();
@@ -294,7 +294,7 @@ describe("same-root local mutation routing", () => {
   const create = (name: string, extra: string[] = [], selector = repo) =>
     runCliProcessChild({
       nodeArgs: [...entrypoint, ...createArgs(selector, name), ...extra],
-      env: { ...env, AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:1" },
+      env: { ...env, MAX_GATEWAY_URL: "ws://127.0.0.1:1" },
     });
 
   registerWorktreeListingOwnerTests(
@@ -327,9 +327,9 @@ describe("same-root local mutation routing", () => {
       path: worktreePath(),
       ownerKind: "manual",
     });
-    expect(await git(repo, "branch", "--list", "aurotrone/routed")).toBe("+ aurotrone/routed");
+    expect(await git(repo, "branch", "--list", "max/routed")).toBe("+ max/routed");
     if (decoyRepo) {
-      expect(await git(decoyRepo, "branch", "--list", "aurotrone/routed")).toBe("");
+      expect(await git(decoyRepo, "branch", "--list", "max/routed")).toBe("");
     }
     if (process.platform !== "win32") {
       expect(await readText(record.path, "setup-proof.txt")).toBe("owner setup complete\n");
@@ -370,8 +370,8 @@ describe("same-root local mutation routing", () => {
       if (records[0]) {
         expect(records[0].path).toEqual(worktreePath());
       }
-      expect(await git(repo, "branch", "--list", `aurotrone/${scenario}`)).toBe(
-        scenario === "lost-reply" ? "+ aurotrone/lost-reply" : "",
+      expect(await git(repo, "branch", "--list", `max/${scenario}`)).toBe(
+        scenario === "lost-reply" ? "+ max/lost-reply" : "",
       );
       if (scenario === "lost-reply") {
         expect(result.stderr + result.stdout).not.toMatch(/fixture-(?:user|pass|secret)/u);
@@ -415,7 +415,7 @@ describe("same-root local mutation routing", () => {
       const debug = cliPayload(
         await runCliProcessChild({
           nodeArgs: [...entrypoint, ...args],
-          env: { ...env, AUROTRONE_DEBUG: "1" },
+          env: { ...env, MAX_DEBUG: "1" },
         }),
         1,
       );
@@ -438,7 +438,7 @@ describe("same-root local mutation routing", () => {
     const name = `mutation-${++sequence}`;
     const record = await materializeManagedWorktreeFixture({
       env,
-      stateDir: env.AUROTRONE_STATE_DIR!,
+      stateDir: env.MAX_STATE_DIR!,
       repoRoot: repo,
       repoFingerprint,
       name,
@@ -528,7 +528,7 @@ describe("same-root local mutation routing", () => {
       const prepared = await prepareOperation(kind);
       const before = methods.length;
       if (scenario === "offline") {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         await owner?.release();
         owner = null;
       }
@@ -597,12 +597,12 @@ describe("same-root local mutation routing", () => {
     "exec-policy preset deny-all",
   ])("refuses live %s before changing local state or dispatching to the owner", async (command) => {
     const before = methods.length;
-    const configBefore = await readText(env.AUROTRONE_CONFIG_PATH!);
+    const configBefore = await readText(env.MAX_CONFIG_PATH!);
     const result = await run(command.split(" "));
     expect(result.code, result.stderr).toBe(1);
     expect(result.stderr).toContain("exclusive offline state ownership");
     expect(methods).toHaveLength(before);
-    expect(await readText(env.AUROTRONE_CONFIG_PATH!)).toBe(configBefore);
+    expect(await readText(env.MAX_CONFIG_PATH!)).toBe(configBefore);
     expect((await observation()).worktreeSql).toBe(0);
   });
 });
@@ -611,11 +611,11 @@ describe("offline local mutation custody", () => {
   const initializeRepository = useManagedWorktreeTestRepository();
   afterEach(() => vi.unstubAllEnvs());
   async function fixture(prefix: string) {
-    const root = roots.make(`aurotrone-local-owner-${prefix}-`);
+    const root = roots.make(`max-local-owner-${prefix}-`);
     const env = environment(root);
     stubHome(env, root);
     const repo = await initializeRepository(root);
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, "{}\n");
+    await fs.writeFile(env.MAX_CONFIG_PATH!, "{}\n");
     return { root, env, repo };
   }
 
@@ -635,7 +635,7 @@ describe("offline local mutation custody", () => {
       });
       await writeFixture(
         repo,
-        ".aurotrone/worktree-setup.sh",
+        ".max/worktree-setup.sh",
         `#!/usr/bin/env node
 const socket = require("node:net").connect(${reservation.claim.port}, "127.0.0.1", () => socket.write("ready"));
 socket.on("data", () => {
@@ -662,7 +662,7 @@ socket.on("data", () => {
         });
         const record: ManagedWorktreeRecord = cliPayload(result);
         expect(await readText(record.path, "setup-proof.txt")).toBe("local setup complete\n");
-        expect(record.path).toContain(path.join(env.AUROTRONE_STATE_DIR!, "worktrees"));
+        expect(record.path).toContain(path.join(env.MAX_STATE_DIR!, "worktrees"));
         await expectSuccessor(env);
       } finally {
         setupSocket?.destroy();
@@ -711,7 +711,7 @@ socket.on("data", () => {
       });
       expect(result.code, result.stderr).toBe(interrupt ? 143 : 0);
       expect(await readJson(root, "settlement.json")).toEqual({ databaseOpen: false });
-      expect(await git(repo, "branch", "--list", "aurotrone/settled")).toBe("+ aurotrone/settled");
+      expect(await git(repo, "branch", "--list", "max/settled")).toBe("+ max/settled");
       await expectSuccessor(env, 18789);
     },
   );

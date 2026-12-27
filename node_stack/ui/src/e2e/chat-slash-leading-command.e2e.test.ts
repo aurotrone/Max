@@ -54,7 +54,7 @@ async function openComposer(page: Page) {
 }
 
 suite.define(() => {
-  const artifactDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim()
+  const artifactDir = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim()
     ? createControlUiE2eArtifactDir("chat-slash-leading-command")
     : undefined;
   const screenshot = async (page: Page, name: string, target: Locator) => {

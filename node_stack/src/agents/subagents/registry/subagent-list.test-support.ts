@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   buildSubagentList,
   captureSubagentListReadContext,
@@ -11,7 +11,7 @@ import { withSubagentRunReadSnapshot } from "./subagent-registry-state.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
 export async function buildSubagentListForTests(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runs: SubagentRunRecord[];
   recentMinutes: number;
   taskMaxChars?: number;

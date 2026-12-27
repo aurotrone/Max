@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => {
   };
   return {
     runtime,
-    serveAurotroneChannelMcp: vi.fn(),
+    serveMaxChannelMcp: vi.fn(),
     clearMcpOAuthCredentials: vi.fn(),
     clearMcpOAuthRequesters: vi.fn(),
     clearMcpOAuthServer: vi.fn(),
@@ -37,7 +37,7 @@ const mocks = vi.hoisted(() => {
 export const mockLog = mocks.runtime.log;
 export const mockError = mocks.runtime.error;
 export const mcpCliMocks = mocks;
-export const serveAurotroneChannelMcp = mocks.serveAurotroneChannelMcp;
+export const serveMaxChannelMcp = mocks.serveMaxChannelMcp;
 export const clearMcpOAuthCredentials = mocks.clearMcpOAuthCredentials;
 export const completeMcpOAuthAuthorization = mocks.completeMcpOAuthAuthorization;
 export const readMcpOAuthCredentialsStatus = mocks.readMcpOAuthCredentialsStatus;
@@ -49,7 +49,7 @@ vi.mock("../runtime.js", async (importOriginal) => ({
 }));
 
 vi.mock("../mcp/channel-server.js", () => ({
-  serveAurotroneChannelMcp: mocks.serveAurotroneChannelMcp,
+  serveMaxChannelMcp: mocks.serveMaxChannelMcp,
 }));
 
 vi.mock("../agents/mcp-oauth.js", () => ({
@@ -75,7 +75,7 @@ const tempDirs: string[] = [];
 let sharedProgram: Command;
 let previousExitCode: typeof process.exitCode;
 
-export async function createWorkspace(prefix = "aurotrone-cli-mcp-"): Promise<string> {
+export async function createWorkspace(prefix = "max-cli-mcp-"): Promise<string> {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   tempDirs.push(dir);
   return dir;

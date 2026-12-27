@@ -5,8 +5,8 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { SessionRowChange } from "../../src/sessions/session-row-changes.js";
 import { modelCatalogEventInvalidation } from "../../ui/src/lib/model-catalog-cache.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -49,21 +49,21 @@ const replaced = [
   ),
 );
 const { isConversationConfigChange } = await import("../../src/config/read-dependencies.js");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: true,
   caseEnv: {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
+    MAX_STATE_DIR: root,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_PROVIDERS: "1",
     TMPDIR: path.join(root, "tmp"),
   },
 });
 const port = await getFreePort();
 const token = "synthetic-config-reload-proof";
-const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+const config: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
 const logPath = path.join(root, "reload-scope-gateway.log");
 config.logging = { ...config.logging, file: logPath, level: "info" };
 config.ui = { ...config.ui, prefs: { ...config.ui?.prefs, chatShowToolCalls: true } };
@@ -212,7 +212,7 @@ try {
       url: `ws://127.0.0.1:${port}`,
       token,
       origin: `http://127.0.0.1:${port}`,
-      clientName: "aurotrone-control-ui",
+      clientName: "max-control-ui",
       mode: "webchat",
       platform: "web",
       scopes: ["operator.admin"],

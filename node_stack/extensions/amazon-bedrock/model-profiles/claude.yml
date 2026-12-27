@@ -1,17 +1,17 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: amazon-bedrock-claude-cache
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/amazon-bedrock/bedrock-options.ts#L13-L27
+    - uri: https://github.com/max/Max/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/extensions/amazon-bedrock/bedrock-options.ts#L13-L27
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [amazon-bedrock]
   runtimes: [embedded]
   tasks: [chat]
-  classes: ["aurotrone:amazon-bedrock-claude-cache"]
+  classes: ["max:amazon-bedrock-claude-cache"]
 spec:
   common:
     behavior:

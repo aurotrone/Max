@@ -10,7 +10,7 @@ it.each([
   ["--verify", "custom.json5"],
   ["--dry-run", "included.json5"],
 ])("local backup %s names the malformed file %s to copy", async (mode, filename) => {
-  const home = tempDirs.make("aurotrone-backup-config-recovery-");
+  const home = tempDirs.make("max-backup-config-recovery-");
   const config = path.join(home, "custom.json5");
   const broken = path.join(home, filename);
   const archive = path.join(home, "backup.tar.gz");
@@ -19,7 +19,7 @@ it.each([
 
   const { code, stdout, stderr } = await runCliProcessChild({
     nodeArgs: [
-      path.resolve("aurotrone.mjs"),
+      path.resolve("max.mjs"),
       "backup",
       "create",
       "--only-config",
@@ -33,9 +33,9 @@ it.each([
       PATH: path.dirname(process.execPath),
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_CONFIG_PATH: config,
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_HOME: home,
+      MAX_CONFIG_PATH: config,
+      MAX_NO_RESPAWN: "1",
       NO_COLOR: "1",
     },
   });
@@ -43,7 +43,7 @@ it.each([
   expect(code, stderr).toBe(1);
   for (const diagnostic of [JSON.parse(stdout).error.message, stderr]) {
     expect(diagnostic).toContain(`Copy \`${broken}\` to a private location`);
-    expect(diagnostic).toContain("aurotrone config validate");
+    expect(diagnostic).toContain("max config validate");
   }
   expect(await fs.readFile(broken, "utf8")).toBe("{");
   await expect(fs.stat(archive)).rejects.toMatchObject({ code: "ENOENT" });

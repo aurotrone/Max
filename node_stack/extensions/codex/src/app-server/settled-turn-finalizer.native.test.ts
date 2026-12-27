@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   appendSessionTranscriptMessageByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 import {
   HOST_KEY,
@@ -626,7 +626,7 @@ async function runSummary(
     expect(overloaded.replayMetadata).toEqual({ hadPotentialSideEffects: false, replaySafe: true });
     expect(fixture.requests).toHaveLength(1);
     expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
-      __aurotrone: { mirrorIdentity: expect.stringMatching(/:prompt$/) },
+      __max: { mirrorIdentity: expect.stringMatching(/:prompt$/) },
     });
     fixture.setPhase("action");
     params.suppressNextUserMessagePersistence = true;
@@ -670,7 +670,7 @@ async function runSummary(
     );
     expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
       ...(hidden ? { display: false } : {}),
-      __aurotrone: { mirrorIdentity: expect.any(String) },
+      __max: { mirrorIdentity: expect.any(String) },
     });
   }
   if (promptSuppressed) {
@@ -701,7 +701,7 @@ async function runSummary(
         message: {
           display: false,
           idempotencyKey: "announce:completed-action:user",
-          __aurotrone: { mirrorIdentity: expect.any(String), runId: params.runId },
+          __max: { mirrorIdentity: expect.any(String), runId: params.runId },
         },
       },
     ]);

@@ -1,16 +1,16 @@
 import { sql } from "kysely";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
-import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/max-state-db-doctor-schema.js";
+import { stateEngineInput } from "../state/max-state-db-engine-input.js";
 import {
   assertStateFileSnapshotAllowed,
   stateEngineSchema,
-} from "../state/aurotrone-state-db-engine.js";
-import { openTrackedStateDatabase } from "../state/aurotrone-state-db-handle.js";
-import { openAurotroneStateReadConnection } from "../state/aurotrone-state-db-read-connection.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateReadRequest } from "../state/aurotrone-state-read.types.js";
+} from "../state/max-state-db-engine.js";
+import { openTrackedStateDatabase } from "../state/max-state-db-handle.js";
+import { openMaxStateReadConnection } from "../state/max-state-db-read-connection.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/max-state-db.generated.js";
+import type { MaxStateReadRequest } from "../state/max-state-read.types.js";
 import { databaseEngineAdapters } from "./database-engine/adapters.js";
 import { readEngineAnchor } from "./database-engine/open.js";
 import {
@@ -31,7 +31,7 @@ import { runWithSqliteCleanup, throwSqliteLifecycleErrors } from "./sqlite-lifec
 import { quoteSqliteIdentifier } from "./sqlite-schema-sql.js";
 
 type LeaseReadSource = Pick<
-  AurotroneStateReadRequest,
+  MaxStateReadRequest,
   "databasePath" | "location" | "expectedIdentity" | "snapshotRoot"
 >;
 
@@ -52,7 +52,7 @@ function inspectPostgresGatewayOwnerLease(
     {
       release: () =>
         throwSqliteLifecycleErrors(
-          openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle({
+          openAuroStateDatabaseCache.closeUnpublishedMaxStateDatabaseHandle({
             db: db ?? anchor,
             path: source.databasePath,
           }),
@@ -86,7 +86,7 @@ function inspectPostgresGatewayOwnerLease(
         () => {
           const metadata = connection
             .prepare(
-              `SELECT version, store_id FROM ${quoteSqliteIdentifier(namespace)}.aurotrone_schema_meta WHERE store = 'state' LIMIT 2`,
+              `SELECT version, store_id FROM ${quoteSqliteIdentifier(namespace)}.max_schema_meta WHERE store = 'state' LIMIT 2`,
             )
             .all();
           if (
@@ -122,7 +122,7 @@ export function inspectGatewayOwnerLease(
   if (postgres) {
     return inspectPostgresGatewayOwnerLease(source, postgres, onAdmitted);
   }
-  const connection = openAurotroneStateReadConnection(
+  const connection = openMaxStateReadConnection(
     source.databasePath,
     source.location,
     source.expectedIdentity,
@@ -186,7 +186,7 @@ function readGatewayOwnerLeaseRows(
   const { rows } = executeSqliteQuerySync(db, query);
   if (rows.length > 1) {
     throw new Error(
-      "Gateway owner lease identity is ambiguous during maintenance; stop Aurotrone processes and restore a verified state backup before retrying",
+      "Gateway owner lease identity is ambiguous during maintenance; stop Max processes and restore a verified state backup before retrying",
     );
   }
   return decodeGatewayOwnerLease(rows[0]);

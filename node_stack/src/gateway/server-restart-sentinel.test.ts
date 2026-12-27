@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import {
@@ -13,17 +13,17 @@ import {
   recordUpdateRunStep,
 } from "../infra/update-run-ledger.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import {
@@ -189,7 +189,7 @@ const mocks = vi.hoisted(() => {
     loadPendingSessionDelivery: vi.fn(),
     recoverPendingSessionDeliveries: vi.fn<RecoverPendingSessionDeliveriesMock>(),
     resolveAgentConfig: vi.fn(() => undefined),
-    resolveAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-test-workspace"),
+    resolveAgentWorkspaceDir: vi.fn(() => "/tmp/max-test-workspace"),
     resolveDefaultAgentId: vi.fn(() => "main"),
     logDebug: vi.fn(),
     logInfo: vi.fn(),
@@ -482,8 +482,8 @@ function deliverGeneratedMedia(overrides: Parameters<typeof createGeneratedMedia
 
 let clock: ReturnType<typeof createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof createTestGatewayScheduler>;
-let testState: AurotroneTestState;
-let queueContext: AurotroneStateWorkerContext;
+let testState: MaxTestState;
+let queueContext: MaxStateWorkerContext;
 let sessionDeliveryPublications: string[];
 
 function wakeRestartSentinel() {
@@ -499,7 +499,7 @@ function setNoticeOwner(owner: string) {
 describe("scheduleRestartSentinelWake", () => {
   afterEach(async () => {
     await scheduler.stop();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     resetGatewayWorkAdmission();
     vi.useRealTimers();
@@ -511,12 +511,12 @@ describe("scheduleRestartSentinelWake", () => {
     sessionDeliveryPublications = await queueFixtures.observeSessionDeliveryPublications();
     clock = createGatewaySchedulerClock();
     scheduler = createTestGatewayScheduler(clock.clock);
-    testState = await createAurotroneTestState({
+    testState = await createMaxTestState({
       label: "gateway-restart-sentinel",
       layout: "state-only",
     });
     resetGatewayWorkAdmission();
-    queueContext = captureAurotroneStateWorkerContext();
+    queueContext = captureMaxStateWorkerContext();
     vi.useRealTimers();
     mocks.setInitialOutboundDelivery(null);
     mocks.readRestartSentinel.mockReset();
@@ -703,7 +703,7 @@ describe("scheduleRestartSentinelWake", () => {
           ts: 123,
           sessionKey: "agent:main:main",
           stats: { runId: record.runId },
-          doctorHint: "Run aurotrone --profile work doctor --non-interactive.",
+          doctorHint: "Run max --profile work doctor --non-interactive.",
         }),
       );
 
@@ -719,7 +719,7 @@ describe("scheduleRestartSentinelWake", () => {
               serviceRunning: true,
               runningVersion: resolveRuntimeServiceVersion(),
               noticeDelivered: true,
-              doctorHint: "Run aurotrone --profile work doctor --non-interactive.",
+              doctorHint: "Run max --profile work doctor --non-interactive.",
             },
       );
       if (terminal) {
@@ -730,8 +730,8 @@ describe("scheduleRestartSentinelWake", () => {
         expect(result.finishedAtMs).toBe(existing.finishedAtMs);
       }
       const message = terminal
-        ? `Aurotrone couldn’t finish the update.${channel === "webchat" ? "\n\n[Check Settings → Updates in the Control UI](/settings/updates)" : " Check Settings → Updates in the Aurotrone app."}`
-        : `Aurotrone updated to ${resolveRuntimeServiceVersion()}.`;
+        ? `Max couldn’t finish the update.${channel === "webchat" ? "\n\n[Check Settings → Updates in the Control UI](/settings/updates)" : " Check Settings → Updates in the Max app."}`
+        : `Max updated to ${resolveRuntimeServiceVersion()}.`;
       if (channel === "webchat") {
         expect(mocks.appendAssistantMessageToSessionTranscript).toHaveBeenCalledWith(
           expect.objectContaining({ text: message }),
@@ -850,7 +850,7 @@ describe("scheduleRestartSentinelWake", () => {
       await Promise.all(publications);
       expect(publicationErrors).toEqual([]);
       const finishedRun = getUpdateRun(updateRun.runId)!;
-      const report = "Aurotrone updated.";
+      const report = "Max updated.";
       expect.soft(finishedRun?.verification.noticeDelivered).toBe(true);
       expect.soft(sessionDeliveryPublications).toEqual([]);
       expect.soft(mocks.enqueueSessionEvent).not.toHaveBeenCalled();
@@ -1199,7 +1199,7 @@ describe("scheduleRestartSentinelWake", () => {
       expect(mocks.loadSessionEntryAsync).toHaveBeenCalledWith(
         sessionKey,
         expect.objectContaining({
-          env: expect.objectContaining({ AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR }),
+          env: expect.objectContaining({ MAX_STATE_DIR: process.env.MAX_STATE_DIR }),
         }),
       );
       expect(mocks.resolveSystemMainSessionTarget).not.toHaveBeenCalled();

@@ -1,6 +1,6 @@
 ---
 name: discord-e2e
-description: "Test Discord with Convex-leased QA bots: check credentials without a Gateway, exercise owned messages, or prove Aurotrone replies, files, threads, reactions, streaming, and typing. Distinguish API and Gateway evidence from manual user interactions."
+description: "Test Discord with Convex-leased QA bots: check credentials without a Gateway, exercise owned messages, or prove Max replies, files, threads, reactions, streaming, and typing. Distinguish API and Gateway evidence from manual user interactions."
 ---
 
 # Discord E2E
@@ -9,7 +9,7 @@ description: "Test Discord with Convex-leased QA bots: check credentials without
 | ------------------------------------- | -------------------------------- | ------------------------------------------------------------------------- |
 | Check the shared bot pair and channel | Read-only command below          | Bot identities, pinned SUT, guild text channel, and history access        |
 | Exercise bot-authored mutations       | Existing `channelE2e` lifecycle  | Owned messages, reactions, files, threads, and cleanup                    |
-| Prove Aurotrone behavior               | Existing QA Lab flow             | Real Discord events, an isolated SUT Gateway, and the selected model lane |
+| Prove Max behavior               | Existing QA Lab flow             | Real Discord events, an isolated SUT Gateway, and the selected model lane |
 | Prove human interactions or rendering | Authorized manual Discord client | Actual user action or inspected client capture                            |
 
 QA Lab owns product E2E, including lease, temporary Gateway, provider, cancellation and cleanup. Neither route changes app permissions or provisions credentials.
@@ -29,7 +29,7 @@ Slack's user OAuth route has no equivalent here.
 
 ## 2. Prepare and check the current lease
 
-Use the dependency-ready Aurotrone checkout under test. The setup prerequisite is
+Use the dependency-ready Max checkout under test. The setup prerequisite is
 an existing authenticated Convex CLI with access to the published QA broker.
 The existing shared lease helper discovers the repository's broker binding and
 CI credential in memory; you do not need to copy bot tokens, guild IDs, or broker secrets. If authentication
@@ -47,8 +47,8 @@ node .agents/skills/discord-e2e/scripts/bot-readiness.mjs
 The probe only reads Discord but acquires, renews and releases a Convex lease. Read [bot API readiness](bot-api.md) for requirements and recovery. For Gateway or fixture proof, continue with QA Lab:
 
 ```bash
-pnpm aurotrone qa discord --list-scenarios
-pnpm aurotrone qa discord --doctor \
+pnpm max qa discord --list-scenarios
+pnpm max qa discord --doctor \
   --output-dir .artifacts/qa-e2e/discord-doctor
 ```
 
@@ -67,7 +67,7 @@ variables are an alternative to discovery, not a prerequisite.
 For a native lifecycle plus real Gateway reply:
 
 ```bash
-pnpm aurotrone qa discord \
+pnpm max qa discord \
   --scenario-file qa/scenarios/channels/discord-e2e-lifecycle.yaml \
   --output-dir .artifacts/qa-e2e/discord-lifecycle
 ```

@@ -14,14 +14,14 @@ describe("skill payload normalization", () => {
     const heads = [
       ["/skill demo_skill ", "/skill demo_skill "],
       ["/demo_skill ", "/demo_skill "],
-      ["/SKILL@aurotrone: demo_skill ", "/skill demo_skill "],
-      ["/demo_skill@aurotrone: ", "/demo_skill "],
+      ["/SKILL@max: demo_skill ", "/skill demo_skill "],
+      ["/demo_skill@max: ", "/demo_skill "],
       ["/skill\t \tdemo_skill\t \t", "/skill demo_skill\t \t"],
       ["/demo_skill\t \t", "/demo_skill\t \t"],
     ] as const;
     for (const [head, normalizedHead] of heads) {
       for (const payload of payloads) {
-        const normalized = normalizeCommandBody(`${head}${payload}`, { botUsername: "aurotrone" });
+        const normalized = normalizeCommandBody(`${head}${payload}`, { botUsername: "max" });
         expect(normalized).toBe(`${normalizedHead}${payload}`);
         expect(
           resolveSkillCommandInvocation({ commandBodyNormalized: normalized, skillCommands })?.args,
@@ -50,10 +50,10 @@ describe("skill payload normalization", () => {
       ["/skill\n\n    demo_skill first", "/skill\ndemo_skill first"],
       ["/skill demo_skill\n\n    first", "/skill demo_skill\nfirst"],
       ["/demo_skill\n\n    first", "/demo_skill\nfirst"],
-      ["/skill@aurotrone: demo_skill\n\n    first", "/skill demo_skill\nfirst"],
+      ["/skill@max: demo_skill\n\n    first", "/skill demo_skill\nfirst"],
     ] as const;
     for (const [raw, expected] of cases) {
-      const normalized = normalizeCommandBody(raw, { botUsername: "aurotrone" });
+      const normalized = normalizeCommandBody(raw, { botUsername: "max" });
       expect(normalized).toBe(expected);
       expect(
         resolveSkillCommandInvocation({ commandBodyNormalized: normalized, skillCommands })?.args,

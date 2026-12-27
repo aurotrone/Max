@@ -8,30 +8,30 @@ import { formatDocsHelp, formatHelpExamples } from "./help-format.js";
 
 const SANDBOX_EXAMPLES = {
   main: [
-    ["aurotrone sandbox list", "List all sandbox containers."],
-    ["aurotrone sandbox list --browser", "List only browser containers."],
-    ["aurotrone sandbox recreate --all", "Recreate all containers."],
-    ["aurotrone sandbox recreate --session main", "Recreate a specific session."],
-    ["aurotrone sandbox recreate --agent mybot", "Recreate agent containers."],
-    ["aurotrone sandbox explain", "Explain effective sandbox config."],
+    ["max sandbox list", "List all sandbox containers."],
+    ["max sandbox list --browser", "List only browser containers."],
+    ["max sandbox recreate --all", "Recreate all containers."],
+    ["max sandbox recreate --session main", "Recreate a specific session."],
+    ["max sandbox recreate --agent mybot", "Recreate agent containers."],
+    ["max sandbox explain", "Explain effective sandbox config."],
   ],
   list: [
-    ["aurotrone sandbox list", "List all sandbox containers."],
-    ["aurotrone sandbox list --browser", "List only browser containers."],
-    ["aurotrone sandbox list --json", "JSON output."],
+    ["max sandbox list", "List all sandbox containers."],
+    ["max sandbox list --browser", "List only browser containers."],
+    ["max sandbox list --json", "JSON output."],
   ],
   recreate: [
-    ["aurotrone sandbox recreate --all", "Recreate all containers."],
-    ["aurotrone sandbox recreate --session main", "Recreate a specific session."],
-    ["aurotrone sandbox recreate --agent mybot", "Recreate a specific agent (includes sub-agents)."],
-    ["aurotrone sandbox recreate --browser --all", "Recreate only browser containers."],
-    ["aurotrone sandbox recreate --all --force", "Skip confirmation."],
+    ["max sandbox recreate --all", "Recreate all containers."],
+    ["max sandbox recreate --session main", "Recreate a specific session."],
+    ["max sandbox recreate --agent mybot", "Recreate a specific agent (includes sub-agents)."],
+    ["max sandbox recreate --browser --all", "Recreate only browser containers."],
+    ["max sandbox recreate --all --force", "Skip confirmation."],
   ],
   explain: [
-    ["aurotrone sandbox explain", "Show effective sandbox config."],
-    ["aurotrone sandbox explain --session agent:main:main", "Explain a specific session."],
-    ["aurotrone sandbox explain --agent work", "Explain an agent sandbox."],
-    ["aurotrone sandbox explain --json", "JSON output."],
+    ["max sandbox explain", "Show effective sandbox config."],
+    ["max sandbox explain --session agent:main:main", "Explain a specific session."],
+    ["max sandbox explain --agent work", "Explain an agent sandbox."],
+    ["max sandbox explain --json", "JSON output."],
   ],
 } as const;
 

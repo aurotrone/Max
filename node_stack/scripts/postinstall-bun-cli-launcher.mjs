@@ -15,7 +15,7 @@ import {
  */
 export function installPackageBunCliLauncher(params) {
   const env = params.env ?? process.env;
-  const bunPath = env.AUROTRONE_PACKAGE_BUN_LAUNCHER?.trim();
+  const bunPath = env.MAX_PACKAGE_BUN_LAUNCHER?.trim();
   if (
     process.platform === "win32" ||
     !(params.bunVersion ?? process.versions.bun) ||
@@ -35,7 +35,7 @@ export function installPackageBunCliLauncher(params) {
     return;
   }
   if (
-    getBunCliLauncherPathIssue({ bunPath, entryPath: join(params.packageRoot, "aurotrone.mjs") })
+    getBunCliLauncherPathIssue({ bunPath, entryPath: join(params.packageRoot, "max.mjs") })
   ) {
     return;
   }

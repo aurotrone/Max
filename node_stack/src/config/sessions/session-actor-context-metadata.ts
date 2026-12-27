@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import type { SessionActorTranscriptRow } from "./session-actor-bounded-history.js";
 import type { SessionActorStoredState } from "./session-actor-hydration.types.js";
 import { readSessionActorTransactionState } from "./session-actor-transaction.js";
@@ -10,7 +10,7 @@ import { transcriptSerializedBytes } from "./transcript-payload.js";
 const MAX_CONTEXT_METADATA_ROWS = 4096;
 
 export function rewriteSessionActorContextStats(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   scope: { sessionId: string },
   rows: readonly { seq: number; eventJson: string; expectedEventJson: string }[],
   projectionUnchanged: boolean,

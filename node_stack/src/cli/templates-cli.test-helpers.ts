@@ -18,7 +18,7 @@ export async function writeManifestFile(
   tempDirs: { make(prefix: string): string },
   value: unknown = minimalManifest,
 ): Promise<string> {
-  const dir = tempDirs.make("aurotrone-templates-cli-");
+  const dir = tempDirs.make("max-templates-cli-");
   const path = join(dir, "AURO.md");
   await writeFile(path, `---\n${JSON.stringify(value)}\n---\n`);
   return path;
@@ -27,13 +27,13 @@ export async function writeManifestFile(
 export async function writePackageFixture(tempDirs: {
   make(prefix: string): string;
 }): Promise<{ root: string; workspace: string }> {
-  const root = tempDirs.make("aurotrone-templates-cli-package-");
+  const root = tempDirs.make("max-templates-cli-package-");
   await mkdir(join(root, "workspace"));
   await writeFile(join(root, "workspace", "AGENTS.md"), "# Demo\n", "utf8");
   await writeFixtureJson(join(root, "package.json"), {
     name: "@acme/demo-agent",
     version: "1.2.3",
-    aurotrone: { template: "AURO.md" },
+    max: { template: "AURO.md" },
   });
   await writeFile(
     join(root, "AURO.md"),
@@ -55,7 +55,7 @@ export async function mockRegistryPackage(
   root: string,
   failure?: "family" | "name" | "digest" | "version" | "trust",
 ) {
-  const archive = join(tempDirs.make("aurotrone-registry-archive-"), "package.tgz");
+  const archive = join(tempDirs.make("max-registry-archive-"), "package.tgz");
   await createTar({ gzip: true, file: archive, cwd: dirname(root) }, [root.split("/").at(-1)!]);
   const bytes = await readFile(archive);
   const sha256 = createHash("sha256").update(bytes).digest("hex");

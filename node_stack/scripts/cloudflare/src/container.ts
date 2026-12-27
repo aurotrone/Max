@@ -1,6 +1,6 @@
 import { Container } from "@cloudflare/containers";
 
-interface AurotroneContainerEnv {
+interface MaxContainerEnv {
   ANTHROPIC_API_KEY?: string;
   DISCORD_BOT_TOKEN?: string;
   LITESTREAM_ACCESS_KEY_ID: string;
@@ -9,8 +9,8 @@ interface AurotroneContainerEnv {
   LITESTREAM_REGION: string;
   LITESTREAM_SECRET_ACCESS_KEY: string;
   OPENAI_API_KEY?: string;
-  AUROTRONE_GATEWAY_TOKEN: string;
-  AUROTRONE_WEBHOOK_ONLY: string;
+  MAX_GATEWAY_TOKEN: string;
+  MAX_WEBHOOK_ONLY: string;
   SLACK_APP_TOKEN?: string;
   SLACK_BOT_TOKEN?: string;
   TELEGRAM_BOT_TOKEN?: string;
@@ -25,14 +25,14 @@ const OPTIONAL_SECRET_NAMES = [
   "TELEGRAM_BOT_TOKEN",
 ] as const;
 
-function buildContainerEnv(env: AurotroneContainerEnv): Record<string, string> {
+function buildContainerEnv(env: MaxContainerEnv): Record<string, string> {
   const containerEnv: Record<string, string> = {
     LITESTREAM_ACCESS_KEY_ID: env.LITESTREAM_ACCESS_KEY_ID,
     LITESTREAM_BUCKET: env.LITESTREAM_BUCKET,
     LITESTREAM_ENDPOINT: env.LITESTREAM_ENDPOINT,
     LITESTREAM_REGION: env.LITESTREAM_REGION,
     LITESTREAM_SECRET_ACCESS_KEY: env.LITESTREAM_SECRET_ACCESS_KEY,
-    AUROTRONE_GATEWAY_TOKEN: env.AUROTRONE_GATEWAY_TOKEN,
+    MAX_GATEWAY_TOKEN: env.MAX_GATEWAY_TOKEN,
   };
 
   for (const [name, value] of Object.entries(containerEnv)) {
@@ -51,17 +51,17 @@ function buildContainerEnv(env: AurotroneContainerEnv): Record<string, string> {
   return containerEnv;
 }
 
-export class AurotroneContainer extends Container<AurotroneContainerEnv> {
+export class MaxContainer extends Container<MaxContainerEnv> {
   override defaultPort = 8080;
   override pingEndpoint = "localhost/healthz";
   override sleepAfter = "10m";
 
   private readonly webhookOnly: boolean;
 
-  constructor(ctx: unknown, env: AurotroneContainerEnv) {
+  constructor(ctx: unknown, env: MaxContainerEnv) {
     super(ctx, env);
     this.envVars = buildContainerEnv(env);
-    this.webhookOnly = env.AUROTRONE_WEBHOOK_ONLY === "true";
+    this.webhookOnly = env.MAX_WEBHOOK_ONLY === "true";
   }
 
   override async onActivityExpired(): Promise<void> {

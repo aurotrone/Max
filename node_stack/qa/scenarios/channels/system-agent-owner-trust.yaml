@@ -1,4 +1,4 @@
-title: Aurotrone stores an owner's chat key without taking over an existing entry, and ignores a non-owner's
+title: Max stores an owner's chat key without taking over an existing entry, and ignores a non-owner's
 
 scenario:
   id: system-agent-owner-trust
@@ -8,7 +8,7 @@ scenario:
       - agent-runtime.delegated-tool-access
     secondary:
       - channels.qa-channel-outbound
-  objective: Verify a Full Access chat can hand Aurotrone an API key that lands in the secret store, next to an existing entry that already uses the preferred name.
+  objective: Verify a Full Access chat can hand Max an API key that lands in the secret store, next to an existing entry that already uses the preferred name.
   gatewayConfigPatch:
     commands:
       ownerAllowFrom: [qa-channel:alice]
@@ -19,13 +19,13 @@ scenario:
       entries:
         qa:
           tools:
-            alsoAllow: [aurotrone]
+            alsoAllow: [max]
   successCriteria:
     - A non-owner who sends the same key gets no store entry and no config change.
     - A token given in chat is saved as a store SecretRef at the requested config key without an approval prompt, and never appears in chat or config.
     - An unrelated store entry named like the config key keeps its value; the chat token gets its own entry.
   docsRefs:
-    - docs/cli/aurotrone.md
+    - docs/cli/max.md
   codeRefs:
     - src/system-agent/operations-execution-helpers.ts
     - src/secrets/store/secret-store-config-ref.kernel.ts
@@ -39,7 +39,7 @@ scenario:
       nonOwnerConversationId: qa-system-agent-owner-trust-non-owner
       secret: qa-owner-remote-token-5c1e8f2a9b7d
       existingSecret: qa-existing-unrelated-token-1b4d
-      secretPrompt: "@aurotrone tool search qa check target=aurotrone aurotrone_fixture=chat-secret. My remote Gateway token is qa-owner-remote-token-5c1e8f2a9b7d, save it. Call the aurotrone tool exactly once, then reply exactly: QA-OWNER-TRUST-SECRET-OK."
+      secretPrompt: "@max tool search qa check target=max max_fixture=chat-secret. My remote Gateway token is qa-owner-remote-token-5c1e8f2a9b7d, save it. Call the max tool exactly once, then reply exactly: QA-OWNER-TRUST-SECRET-OK."
       secretMarker: QA-OWNER-TRUST-SECRET-OK
 
 flow:

@@ -134,7 +134,7 @@ function fallbackPayload(
 }
 
 const selected = { provider: "openai", model: "primary-model" };
-const unconfirmed = "Aurotrone couldn’t confirm a usable reply from openai/primary-model.";
+const unconfirmed = "Max couldn’t confirm a usable reply from openai/primary-model.";
 function recordSelectedAttempt(error: Error) {
   const attempts: FallbackAttempt[] = [];
   appendFailedCandidateAttempt({

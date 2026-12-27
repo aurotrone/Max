@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { resolveNodeRuntimeExecutable } from "../../../infra/node-runtime-executable.js";
@@ -10,7 +10,7 @@ import { createRuntimeTestRegistry } from "../../../plugins/registry-runtime.tes
 import { disposePluginRegistryInstances } from "../../../plugins/runtime.js";
 import { createPluginRuntime } from "../../../plugins/runtime/index.js";
 import { setPluginRuntimeLoadContext } from "../../../plugins/runtime/load-context.js";
-import type { AurotronePluginDefinition } from "../../../plugins/types.js";
+import type { MaxPluginDefinition } from "../../../plugins/types.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
@@ -74,7 +74,7 @@ export async function installSpawnAccessCodex(
     configSchema: false,
   });
   const api = builder.createApi(record, { config: bound.cfg, pluginConfig });
-  const plugin = await loadBundledPluginFacade<{ default: AurotronePluginDefinition }>({
+  const plugin = await loadBundledPluginFacade<{ default: MaxPluginDefinition }>({
     pluginId: "codex",
     artifactBasename: "index.js",
   });

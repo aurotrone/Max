@@ -1,6 +1,6 @@
-import * as normalization from "@aurotrone/normalization-core";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import * as normalization from "@max/normalization-core";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import { markModelPayloadObserver } from "../transports/model-request-body.js";
 import { buildOpenAIResponsesParams } from "../transports/openai-responses-params-internal.js";

@@ -57,12 +57,12 @@ type PageObserver = {
 
 declare global {
   interface Window {
-    aurotronePageBenchmarkObserver?: PageObserver;
+    maxPageBenchmarkObserver?: PageObserver;
   }
 }
 
 function installPageObserverInBrowser() {
-  if (window.aurotronePageBenchmarkObserver) {
+  if (window.maxPageBenchmarkObserver) {
     return;
   }
   type Shift = PerformanceEntry & {
@@ -125,7 +125,7 @@ function installPageObserverInBrowser() {
   let startedAt = 0;
   let endedAt: number | undefined;
   let elementsBefore = 0;
-  window.aurotronePageBenchmarkObserver = {
+  window.maxPageBenchmarkObserver = {
     reset() {
       taskObserver?.takeRecords();
       shiftObserver?.takeRecords();
@@ -244,19 +244,19 @@ export async function installControlUiPageObserver(page: Page) {
 
 export async function resetControlUiPageObserver(page: Page) {
   return page.evaluate(() => {
-    if (!window.aurotronePageBenchmarkObserver) {
+    if (!window.maxPageBenchmarkObserver) {
       throw new Error("Control UI page observer was not installed");
     }
-    return window.aurotronePageBenchmarkObserver.reset();
+    return window.maxPageBenchmarkObserver.reset();
   });
 }
 
 export async function finishControlUiPageObserver(page: Page) {
   return page.evaluate(() => {
-    if (!window.aurotronePageBenchmarkObserver) {
+    if (!window.maxPageBenchmarkObserver) {
       throw new Error("Control UI page observer was not installed");
     }
-    return window.aurotronePageBenchmarkObserver.finish();
+    return window.maxPageBenchmarkObserver.finish();
   });
 }
 
@@ -268,10 +268,10 @@ export async function readControlUiPageObserver(
 ): Promise<ControlUiPageObservation> {
   return page.evaluate(
     ({ start, ready, assetStart }) => {
-      if (!window.aurotronePageBenchmarkObserver) {
+      if (!window.maxPageBenchmarkObserver) {
         throw new Error("Control UI page observer was not installed");
       }
-      return window.aurotronePageBenchmarkObserver.read(start, ready, assetStart);
+      return window.maxPageBenchmarkObserver.read(start, ready, assetStart);
     },
     { start: actionStartedAt, ready: readyAt, assetStart: assetStartedAt },
   );

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import {
   ErrorCodes,
   errorShape,
@@ -10,7 +10,7 @@ import type { SessionEntry } from "../../config/sessions.js";
 import { prepareSessionEntryMutationDatabases } from "../../config/sessions/session-accessor.entry-mutation.js";
 import { isArchivedOccurrenceRestore } from "../../config/sessions/session-archive-undo.js";
 import { sessionToolOverridesEqual } from "../../config/sessions/session-tool-overrides.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import type { UserModelAccountSelection } from "../model-account-authority.js";
@@ -102,8 +102,8 @@ export function resolveSessionPatchTargetError(
 }
 
 export async function prepareSessionPatchTargets(params: {
-  cfg: AurotroneConfig;
-  getCurrentConfig: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getCurrentConfig: () => MaxConfig;
   prepared: readonly PreparedPatchTarget[];
   targets: readonly MutationTarget[];
   placementChecks: ReadonlyMap<number, { validate: () => string | undefined }>;

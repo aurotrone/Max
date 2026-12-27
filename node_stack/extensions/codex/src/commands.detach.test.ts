@@ -1,9 +1,9 @@
 import path from "node:path";
-import * as conversationBindingInspection from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import * as conversationBindingInspection from "max/plugin-sdk/conversation-binding-inspection-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {
@@ -661,7 +661,7 @@ describe("Codex diagnostics confirmation", () => {
                 classification: "bug",
                 threadId: "thread-prepared-diagnostics",
                 includeLogs: true,
-                tags: { source: "aurotrone-diagnostics", channel: "test" },
+                tags: { source: "max-diagnostics", channel: "test" },
                 reason: "prepared note",
               },
             },
@@ -824,7 +824,7 @@ describe("Codex diagnostics confirmation", () => {
       [
         "Codex runtime thread detected.",
         "Approving diagnostics will also send this thread's feedback bundle to OpenAI servers.",
-        "The completed diagnostics reply will list the Aurotrone session ids and Codex thread ids that were sent.",
+        "The completed diagnostics reply will list the Max session ids and Codex thread ids that were sent.",
         "Note: flaky tool call",
         "Included: Codex logs and spawned Codex subthreads when available.",
       ].join("\n"),
@@ -887,8 +887,8 @@ describe("Codex diagnostics confirmation", () => {
     );
     for (const target of targets) {
       for (const [label, value] of [
-        ["Aurotrone session key", target.sessionKey],
-        ["Aurotrone session id", target.sessionId],
+        ["Max session key", target.sessionKey],
+        ["Max session id", target.sessionId],
         ["Codex thread id", target.threadId],
       ]) {
         expect(request.text).toContain(`${label}: \`${value}\``);
@@ -933,7 +933,7 @@ describe("Codex diagnostics confirmation", () => {
           threadId: target.threadId,
           includeLogs: true,
           reason,
-          tags: { source: "aurotrone-diagnostics", channel: "whatsapp" },
+          tags: { source: "max-diagnostics", channel: "whatsapp" },
         },
         {
           config: {},

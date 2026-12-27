@@ -1,13 +1,13 @@
 import { createServer, request as requestHttp } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
 
-const port = Number(process.env.AUROTRONE_ONBOARD_FIXTURE_PORT);
-const backendPort = Number(process.env.AUROTRONE_ONBOARD_BACKEND_PORT);
+const port = Number(process.env.MAX_ONBOARD_FIXTURE_PORT);
+const backendPort = Number(process.env.MAX_ONBOARD_BACKEND_PORT);
 if (!Number.isInteger(port) || port < 0 || port > 65535) {
-  throw new Error("AUROTRONE_ONBOARD_FIXTURE_PORT must be a valid TCP port");
+  throw new Error("MAX_ONBOARD_FIXTURE_PORT must be a valid TCP port");
 }
 if (!Number.isInteger(backendPort) || backendPort < 1 || backendPort > 65535) {
-  throw new Error("AUROTRONE_ONBOARD_BACKEND_PORT must be a valid TCP port");
+  throw new Error("MAX_ONBOARD_BACKEND_PORT must be a valid TCP port");
 }
 
 const server = createServer((front, reply) => {

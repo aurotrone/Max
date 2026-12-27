@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveIMessageChatDbLookupPath } from "../cli-path.js";
 import { getCachedIMessageRemoteHost, resolveIMessageRemoteHost } from "../remote-host.js";
@@ -32,7 +32,7 @@ async function runUserPathProbe(cliPath: string, cwd: string) {
 
 describe("detectRemoteHostFromCliPath", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  const tempDir = () => tempDirs.make("aurotrone-imessage-");
+  const tempDir = () => tempDirs.make("max-imessage-");
   async function wrapper(content: string, dir?: string, basename = "imsg-remote") {
     const wrapperDir = dir ?? tempDir();
     await fs.mkdir(wrapperDir, { recursive: true });
@@ -50,8 +50,8 @@ describe("detectRemoteHostFromCliPath", () => {
     const home = tempDir();
     vi.stubEnv("HOME", "");
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
-    await wrapper(sshWrapper("user@example.test"), path.join(home, ".aurotrone"));
-    await expect(remoteHost("~/.aurotrone/imsg-remote")).resolves.toBe("user@example.test");
+    await wrapper(sshWrapper("user@example.test"), path.join(home, ".max"));
+    await expect(remoteHost("~/.max/imsg-remote")).resolves.toBe("user@example.test");
   });
 
   it("never selects a working-directory tilde shadow when HOME is blank", async () => {
@@ -59,13 +59,13 @@ describe("detectRemoteHostFromCliPath", () => {
     const basename = `imsg-${randomUUID()}`;
     await wrapper(
       "#!/bin/sh\nexec ssh rogue@example.test imsg\n",
-      path.join(cwd, "~", ".aurotrone"),
+      path.join(cwd, "~", ".max"),
       basename,
     );
 
-    const result = await runUserPathProbe(`~/.aurotrone/${basename}`, cwd);
+    const result = await runUserPathProbe(`~/.max/${basename}`, cwd);
 
-    expect(result.expanded).toBe(path.join(result.accountHome, ".aurotrone", basename));
+    expect(result.expanded).toBe(path.join(result.accountHome, ".max", basename));
     expect(result.content).toBeNull();
   });
 
@@ -99,7 +99,7 @@ describe("detectRemoteHostFromCliPath", () => {
   });
 
   it("returns undefined when the wrapper does not exist", async () => {
-    const missingWrapper = path.join(os.tmpdir(), `aurotrone-imessage-missing-${randomUUID()}`);
+    const missingWrapper = path.join(os.tmpdir(), `max-imessage-missing-${randomUUID()}`);
 
     await expect(remoteHost(missingWrapper)).resolves.toBeUndefined();
   });
@@ -112,11 +112,11 @@ describe("detectRemoteHostFromCliPath", () => {
     async (_, content, expected) => {
       const home = tempDir();
       vi.stubEnv("HOME", home);
-      const wrapperPath = await wrapper(content, path.join(home, ".aurotrone"));
+      const wrapperPath = await wrapper(content, path.join(home, ".max"));
       const readFile = vi.spyOn(fs, "readFile");
 
       await expect(
-        Promise.all([remoteHost("~/.aurotrone/imsg-remote"), remoteHost(wrapperPath)]),
+        Promise.all([remoteHost("~/.max/imsg-remote"), remoteHost(wrapperPath)]),
       ).resolves.toEqual([expected, expected]);
       expect(readFile).toHaveBeenCalledOnce();
       expect(getCachedIMessageRemoteHost({ cliPath: wrapperPath })).toBe(expected);

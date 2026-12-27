@@ -1,18 +1,18 @@
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   hasConfiguredAccountValue,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/account-resolution";
-import { resolveDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/account-resolution";
+import { resolveDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { SynologyChatChannelConfig, ResolvedSynologyChatAccount } from "./types.js";
 
-function getChannelConfig(cfg: AurotroneConfig): SynologyChatChannelConfig | undefined {
+function getChannelConfig(cfg: MaxConfig): SynologyChatChannelConfig | undefined {
   return cfg?.channels?.["synology-chat"] as SynologyChatChannelConfig | undefined;
 }
 
@@ -53,7 +53,7 @@ function normalizeRateLimitPerMinuteValue(raw: unknown): number | undefined {
 }
 
 export function resolveAccount(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string | null,
 ): ResolvedSynologyChatAccount {
   const channelCfg = getChannelConfig(cfg) ?? {};
@@ -67,7 +67,7 @@ export function resolveAccount(
   const envNasHost = normalizeOptionalString(process.env.SYNOLOGY_NAS_HOST) ?? "localhost";
   const envAllowedUserIds = normalizeOptionalString(process.env.SYNOLOGY_ALLOWED_USER_IDS) ?? "";
   const envRateLimitValue = normalizeRateLimitPerMinuteValue(process.env.SYNOLOGY_RATE_LIMIT) ?? 30;
-  const envBotName = normalizeOptionalString(process.env.AUROTRONE_BOT_NAME) ?? "Aurotrone";
+  const envBotName = normalizeOptionalString(process.env.MAX_BOT_NAME) ?? "Max";
   const webhookPathSource = hasExplicitWebhookPath(rawAccount)
     ? "explicit"
     : id !== DEFAULT_ACCOUNT_ID && hasExplicitWebhookPath(channelCfg)

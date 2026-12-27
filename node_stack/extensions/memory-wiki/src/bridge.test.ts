@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import {
   clearMemoryPluginState,
   type MemoryPluginPublicArtifact,
   registerMemoryCapability,
-} from "aurotrone/plugin-sdk/memory-host-core";
+} from "max/plugin-sdk/memory-host-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 import { syncMemoryWikiBridgeSources } from "./bridge.js";
 import type { MemoryWikiPluginConfig } from "./config.js";
 import {
@@ -60,7 +60,7 @@ describe("syncMemoryWikiBridgeSources", () => {
     };
   }
 
-  const appFor = (workspaceDir: string): AurotroneConfig => ({
+  const appFor = (workspaceDir: string): MaxConfig => ({
     agents: { entries: { main: { workspace: workspaceDir } } },
   });
 
@@ -198,8 +198,8 @@ describe("syncMemoryWikiBridgeSources", () => {
       await fs.writeFile(
         pagePath,
         previous.replace(
-          "<!-- aurotrone:human:start -->",
-          "<!-- aurotrone:human:start -->\nRetain my note",
+          "<!-- max:human:start -->",
+          "<!-- max:human:start -->\nRetain my note",
         ),
       );
       const outsideDir = await createBridgeWorkspace("outside");
@@ -283,8 +283,8 @@ describe("syncMemoryWikiBridgeSources", () => {
     await fs.writeFile(
       path.join(vaultDir, previousPage),
       (await readPage(previousPage)).replace(
-        "<!-- aurotrone:human:start -->",
-        "<!-- aurotrone:human:start -->\nKeep this annotation",
+        "<!-- max:human:start -->",
+        "<!-- max:human:start -->\nKeep this annotation",
       ),
     );
     const otherWorkspace = await createBridgeWorkspace("legacy-rightful-owner");
@@ -365,7 +365,7 @@ describe("syncMemoryWikiBridgeSources", () => {
       await fs.writeFile(entry.absolutePath, `# ${entry.relativePath}\n`, "utf8");
     }
     registerBridgeArtifacts(artifacts.slice(0, 1));
-    const appConfig: AurotroneConfig = {};
+    const appConfig: MaxConfig = {};
     const first = await syncMemoryWikiBridgeSources({ config, appConfig });
     const previousPage = path.join(vaultDir, first.pagePaths[0] ?? "");
     const previousContent = await fs.readFile(previousPage, "utf8");

@@ -19,7 +19,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerAgentRunCapacityWait } from "../infra/agent-run-capacity-wait.js";
 import {
   clearAgentRunContext,
@@ -33,10 +33,10 @@ import {
 } from "../infra/sqlite-worker-contract.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import * as agentWorkers from "../state/aurotrone-agent-worker-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
+import * as agentWorkers from "../state/max-agent-worker-store.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { setDisplayName } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { restoreTimersAndMocks } from "../test-utils/mock-cleanup.js";
@@ -196,7 +196,7 @@ it("refuses held row facts after configured-alias close", async ({ signal }) => 
       query.agentId,
       storePath,
     );
-    const databasePath = resolveAurotroneStateSqlitePath(state.env);
+    const databasePath = resolveMaxStateSqlitePath(state.env);
     seedCanonicalAcpSessionMeta({
       databasePath,
       env: state.env,
@@ -204,7 +204,7 @@ it("refuses held row facts after configured-alias close", async ({ signal }) => 
       lifecycleRevision: "first",
       meta: acpProjectionMeta("original", "shared-source"),
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const projection = await create({
       cfg: { agents: { entries: { main: {} } }, session: { store: storePath } },
     });
@@ -215,13 +215,13 @@ it("refuses held row facts after configured-alias close", async ({ signal }) => 
       await projection.ensureMaterialized();
       expect(projection.snapshot(query).row?.agentRuntime).toMatchObject({ id: "original" });
       const materialized = projection.materializedCount;
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, query.agentId);
-      await closeAurotroneAgentDatabaseByPathAsync(fs.realpathSync(storePath), query.agentId);
+      await closeMaxAgentDatabaseByPathAsync(storePath, query.agentId);
+      await closeMaxAgentDatabaseByPathAsync(fs.realpathSync(storePath), query.agentId);
       gate = holdRowFacts(true);
       sessionChanges.emit({ agentId: query.agentId, sessionKey: query.key });
       reading = projection.ensureMaterialized();
       await waitForGate(gate.entered.promise, reading, "Expected the held row read", signal);
-      closing = closeAurotroneAgentDatabaseByPathAsync(storePath, query.agentId);
+      closing = closeMaxAgentDatabaseByPathAsync(storePath, query.agentId);
       await withinTest(closing, signal);
       const refused = expect(reading).rejects.toThrow("Session history database read was revoked");
       gate.release.resolve();
@@ -289,7 +289,7 @@ it.each([false, true])(
   "keeps an unrelated exact read while publishing a committed category after reply loss (structural pending: %s)",
   async (structuralPending) => {
     await withSessionRowProjectionState(async (create) => {
-      const cfg = { agents: { entries: { main: {} } } } satisfies AurotroneConfig;
+      const cfg = { agents: { entries: { main: {} } } } satisfies MaxConfig;
       const owner = ensureProfileForEmail("category-owner@example.test");
       const a = { agentId: "main", key: "agent:main:category-unrelated" };
       const b = { agentId: "main", key: "agent:main:category-changed" };
@@ -375,9 +375,9 @@ it.each([false, true])(
           "category reply lost after commit",
           "outcome-unknown",
         );
-        const original = agentWorkers.openAurotroneAgentSqliteWorkerStore;
+        const original = agentWorkers.openMaxAgentSqliteWorkerStore;
         let applies = 0;
-        vi.spyOn(agentWorkers, "openAurotroneAgentSqliteWorkerStore").mockImplementation(
+        vi.spyOn(agentWorkers, "openMaxAgentSqliteWorkerStore").mockImplementation(
           async <Operations extends SqliteWorkerOperations>(
             ...args: Parameters<typeof original>
           ) => {
@@ -668,7 +668,7 @@ it("keeps the stored main address and ACP runtime after mainKey changes", async 
     const cfgBefore = {
       agents: { ownership: "explicit", entries: { main: {} } },
       session: { mainKey: "main" },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const target = { agentId: "main", sessionKey: "agent:main:main" };
     const entry = {
       sessionId: "stored-main",

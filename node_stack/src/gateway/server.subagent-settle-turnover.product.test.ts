@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
@@ -23,7 +23,7 @@ import {
   getAttachedBackend,
   getSessionControllerOperation,
 } from "../sessions/session-controller.state.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   createSubagentModelConfig,
@@ -294,7 +294,7 @@ it.for<Revocation>(["none", "requester reset", "explicit stop", "model error"])(
   (revocation, { signal }) =>
     fixture.run(async () => {
       const within = <T>(work: Promise<T>) => withinTest(work, signal);
-      const state = await createAurotroneTestState({ label: "subagent-settle-turnover" });
+      const state = await createMaxTestState({ label: "subagent-settle-turnover" });
       const markerPath = path.join(state.workspaceDir, "settle-effect.txt");
       const model = await startModel(markerPath, revocation);
       const base = createSubagentModelConfig(state.workspaceDir, {

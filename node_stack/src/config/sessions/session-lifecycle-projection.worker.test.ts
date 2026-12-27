@@ -12,9 +12,9 @@ import {
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { SessionEntryLifecycleUpsert } from "./session-accessor.lifecycle-types.js";
 import {
   commitReplySessionInitialization,
@@ -50,13 +50,13 @@ const delivery = vi.hoisted(() => ({
   afterReply: undefined as ((type: string, result: unknown) => void) | undefined,
   requestBytes: [] as Array<{ type: string; bytes: number }>,
 }));
-vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-execution.js")>();
+vi.mock("../../state/max-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/max-agent-execution.js")>();
   const { decorateSessionExecutionCaptures } =
     await import("./session-execution-delivery.test-support.js");
   return {
     ...actual,
-    captureAurotroneAgentDatabaseExecution: decorateSessionExecutionCaptures(actual, (worker) => ({
+    captureMaxAgentDatabaseExecution: decorateSessionExecutionCaptures(actual, (worker) => ({
       execute: async (command, commandOptions) => {
         delivery.requestBytes.push({
           type: command.type,
@@ -75,7 +75,7 @@ vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => {
           delivery.currentCommand = "";
         }
       },
-    })).captureAurotroneAgentDatabaseExecution,
+    })).captureMaxAgentDatabaseExecution,
   };
 });
 
@@ -84,7 +84,7 @@ const it = base.extend<{
   maintenance: ReturnType<typeof maintenanceFixture>;
 }>({
   f: async ({ task: _task }, use) =>
-    withAurotroneTestState({ scenario: "minimal" }, () => use(fixture())),
+    withMaxTestState({ scenario: "minimal" }, () => use(fixture())),
   maintenance: async ({ f }, use) => use(maintenanceFixture(f)),
 });
 
@@ -98,7 +98,7 @@ afterEach(() => {
 });
 
 function fixture() {
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const scope = {
     agentId: "main",
     storePath: database.path,
@@ -132,7 +132,7 @@ function fixture() {
 it("preserves snapshot authority during lifecycle metadata publication and revokes changed snapshots", async ({
   f,
 }) => {
-  const identity = readAurotroneAgentDatabaseIdentity(f.database).identity;
+  const identity = readMaxAgentDatabaseIdentity(f.database).identity;
   const predicate = retainPreparedSessionEntryPredicate({
     databaseIdentity: `file:${identity}`,
     sessionKey: f.scope.sessionKey,

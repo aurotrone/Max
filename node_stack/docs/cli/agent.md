@@ -1,16 +1,16 @@
 ---
-summary: "CLI reference for Gateway-backed `aurotrone agent` turns and isolated `agent exec` runs"
+summary: "CLI reference for Gateway-backed `max agent` turns and isolated `agent exec` runs"
 read_when:
   - You want to run one agent turn from scripts (optionally deliver reply)
   - You want a strict, ephemeral one-shot agent run for CI
 title: "Agent"
 ---
 
-# `aurotrone agent`
+# `max agent`
 
 Run one agent turn through the Gateway. The explicit `--local` flag and `agent exec` are the embedded execution paths.
 
-When a `--local` error points you to logs, the terminal names the local log file or says file logging is off or unavailable. `aurotrone logs --follow` follows the Gateway instead.
+When a `--local` error points you to logs, the terminal names the local log file or says file logging is off or unavailable. `max logs --follow` follows the Gateway instead.
 
 Pass at least one session selector: `--to`, `--session-key`, `--session-id`, or `--agent`. Blank or whitespace-only selector values are rejected, even when another selector is valid. Omit an unused selector instead of passing an empty value.
 
@@ -21,7 +21,7 @@ Pass at least one session selector: `--to`, `--session-key`, `--session-id`, or 
 - Configured idle and daily resets append a reset boundary and keep the transcript ID. Earlier messages stay available for transcript recall and session-memory indexing. `--local --session-id` resume bypasses automatic expiry; the Gateway still applies its reset policy.
 - For Gateway-backed turns, the Gateway resolves `--session-id`. If the ID does not exist, the Gateway creates a resumable session under the selected agent. This requires a Gateway that advertises named-session creation; update and restart an older Gateway first.
 
-A session created this way has no chat type, so it gets no [memory audience](/plugins/sdk-overview/memory-and-context#memory-audience) for owner-private or conversation memory. For new work on the same Gateway, create a standalone session with `aurotrone gateway call sessions.create --params '{"agentId":"<agent-id>"}'` and pass the returned `key` to `aurotrone agent --session-key`. `aurotrone agent exec` instead starts a separate local session with temporary state by default.
+A session created this way has no chat type, so it gets no [memory audience](/plugins/sdk-overview/memory-and-context#memory-audience) for owner-private or conversation memory. For new work on the same Gateway, create a standalone session with `max gateway call sessions.create --params '{"agentId":"<agent-id>"}'` and pass the returned `key` to `max agent --session-key`. `max agent exec` instead starts a separate local session with temporary state by default.
 
 ### ACP agents
 
@@ -42,26 +42,26 @@ Related: [Agent send tool](/tools/agent-send)
 
 ## `agent exec`
 
-`aurotrone agent exec` runs one embedded agent turn without a Gateway. It is the recommended headless entry point for CI and coding automation: it owns setup, cleanup, output, and process status.
+`max agent exec` runs one embedded agent turn without a Gateway. It is the recommended headless entry point for CI and coding automation: it owns setup, cleanup, output, and process status.
 
 ```bash
-aurotrone agent exec "Run the focused tests and fix failures"
-aurotrone agent exec --message-file task.md --cwd ./repo
-cat task.md | aurotrone agent exec --message-file - --json
+max agent exec "Run the focused tests and fix failures"
+max agent exec --message-file task.md --cwd ./repo
+cat task.md | max agent exec --message-file - --json
 ```
 
-By default the command creates a temporary state directory and removes it after cleanup. It uses your ordinary Aurotrone config, so configured providers, credentials, and `agentRuntime` harness selection apply. `--cwd` defaults to the process working directory and sets both the agent workspace and the tool working directory.
+By default the command creates a temporary state directory and removes it after cleanup. It uses your ordinary Max config, so configured providers, credentials, and `agentRuntime` harness selection apply. `--cwd` defaults to the process working directory and sets both the agent workspace and the tool working directory.
 
 Exec builds the run config in memory and never writes it to disk. Its defaults apply only where your config leaves a setting unset: sandbox off, `coding` tool profile, filesystem tools restricted to `--cwd`, and full execution policy for headless exec. A configured sandbox, shell env, or tool profile is never downgraded. The run is always scoped to `--cwd` and sets `skipBootstrap: true`, so no workspace bootstrap files are created.
 
-- With the Codex runtime, `agent exec` uses Aurotrone's shell and filesystem tools instead of Codex-native execution. Gateway-backed Codex turns keep their native tools.
+- With the Codex runtime, `agent exec` uses Max's shell and filesystem tools instead of Codex-native execution. Gateway-backed Codex turns keep their native tools.
 - Existing workspace files such as `AGENTS.md` are still injected. To omit them, set `agents.defaults.contextInjection: "never"` in the pinned config (or per agent). This controls injection, not tool access; see [Workspace and bootstrap](/gateway/config-agents/workspace-and-bootstrap#agents.defaults.contextinjection).
 - When your tool policy enables `browser`, local browser control works without a Gateway. Gateway or node routing and sandbox restrictions still apply; see [Node browser proxy](/tools/browser/remote#node-browser-proxy-zero-config-default).
 - Installed plugins resolve from your ordinary plugin roots, and plugins such as llama.cpp keep shared model caches and managed binaries there. `--state-dir` controls run state only.
 
 ### State
 
-Use `--state-dir <dir>` to retain sessions and other run state. The directory must already exist; the command never creates or deletes it. Exec refuses to start while a Gateway or another embedded writer uses that directory. Omit `--state-dir` for temporary state, or stop the Gateway first with `aurotrone gateway stop`.
+Use `--state-dir <dir>` to retain sessions and other run state. The directory must already exist; the command never creates or deletes it. Exec refuses to start while a Gateway or another embedded writer uses that directory. Omit `--state-dir` for temporary state, or stop the Gateway first with `max gateway stop`.
 
 Temporary and `--isolated` runs always use SQLite, even when config selects PostgreSQL. Retained runs use the effective [database engine configuration](/gateway/postgresql).
 
@@ -75,7 +75,7 @@ For reproducible runs, pin the config instead of inheriting it:
 Use `--config-override '<JSON object>'` to change selected settings for one run:
 
 ```bash
-aurotrone agent exec "Inspect this repository" \
+max agent exec "Inspect this repository" \
   --config-override '{"tools":{"deny":["exec"]}}'
 ```
 
@@ -83,16 +83,16 @@ Overrides apply after the ordinary, `--config`, or `--isolated` base, in flag or
 
 ### Credentials
 
-Stored credentials are used by default. `--auth-env-only` restricts the run to provider keys in the process environment: it loads no config, skips Aurotrone auth profiles and external Codex, Claude, or other CLI credential stores, and rejects `--config` and `--config-override`. Provider auth variables stay available to model authentication but are omitted from agent-launched host commands.
+Stored credentials are used by default. `--auth-env-only` restricts the run to provider keys in the process environment: it loads no config, skips Max auth profiles and external Codex, Claude, or other CLI credential stores, and rejects `--config` and `--config-override`. Provider auth variables stay available to model authentication but are omitted from agent-launched host commands.
 
-Without the Codex plugin, OpenAI API-key runs use the built-in Aurotrone runtime, so `--auth-env-only` does not need a native harness. An explicitly configured Codex runtime or an existing Codex session pin still needs it.
+Without the Codex plugin, OpenAI API-key runs use the built-in Max runtime, so `--auth-env-only` does not need a native harness. An explicitly configured Codex runtime or an existing Codex session pin still needs it.
 
 ### Models and tools
 
 Select a primary and ordered fallback chain with repeatable flags:
 
 ```bash
-aurotrone agent exec "Implement the change" \
+max agent exec "Implement the change" \
   --model openai/gpt-6-astra \
   --fallback anthropic/claude-sonnet-4-6 \
   --fallback google/gemini-3.1-pro-preview
@@ -101,7 +101,7 @@ aurotrone agent exec "Implement the change" \
 For this command only, `--fallback` values stay active with an explicit `--model`. Other entry points disable configured fallbacks when the user selects a model.
 
 ```bash
-aurotrone agent exec "Inspect this repository" \
+max agent exec "Inspect this repository" \
   --model ollama/qwen3.5:9b \
   --code-mode code \
   --local-model-lean \
@@ -159,7 +159,7 @@ Run-stat fields are optional:
 | `bridgeCalls`     | Tool Search/Code Mode bridge counts (`search`/`describe`/`call`). Not provider requests; can overlap `toolSummary`, so do not add them.                                                                                                                                 |
 | `toolSummary`     | Observed tool-terminal count, tool names, failures, and reported tool time, including nested tools and retries within the selected model attempt.                                                                                                                       |
 
-`aurotrone agent --json` reports the same run stats on `agentMeta` (`result.meta.agentMeta` for Gateway runs, `meta.agentMeta` for `--local`), with `toolSummary` beside it in `meta`. That response is not the `agent exec` envelope. `agentMeta.sessionFile` is an opaque identifier, not a file path; to export a session, use [`aurotrone sessions export-trajectory --session-key <key> --json`](/cli/sessions#export-a-trajectory-bundle).
+`max agent --json` reports the same run stats on `agentMeta` (`result.meta.agentMeta` for Gateway runs, `meta.agentMeta` for `--local`), with `toolSummary` beside it in `meta`. That response is not the `agent exec` envelope. `agentMeta.sessionFile` is an opaque identifier, not a file path; to export a session, use [`max sessions export-trajectory --session-key <key> --json`](/cli/sessions#export-a-trajectory-bundle).
 
 ### `agent exec` options
 
@@ -202,30 +202,30 @@ Run-stat fields are optional:
 
 Model switches keep the session's requested thinking level. If the model cannot support it, the run uses a supported level and prints a clamp notice. JSON output includes the effective level in `result.meta.requestShaping.thinking` and the notice in `thinkingClamp` (`meta` at the top level for `--local`). The saved preference returns when you switch back to a supporting model.
 
-Gateway turns on Aurotrone's managed agent loop return their reply before optional memory flushing and compaction, which then use the command's remaining time. A new turn in the same session cancels that work first. One-shot `--local` commands skip optional post-turn work; required checkpointing and compaction still run before inference. Generic CLI backends compact before the command returns; native backends keep their own compaction policy.
+Gateway turns on Max's managed agent loop return their reply before optional memory flushing and compaction, which then use the command's remaining time. A new turn in the same session cancels that work first. One-shot `--local` commands skip optional post-turn work; required checkpointing and compaction still run before inference. Generic CLI backends compact before the command returns; native backends keep their own compaction policy.
 
 ## Examples
 
 ```bash
-aurotrone agent --to +15555550123 --message "status update" --deliver
-aurotrone agent --agent ops --message "Summarize logs"
-aurotrone agent --agent ops --message-file ./task.md
-cat task.md | aurotrone agent --agent ops --message-file -
-aurotrone agent --agent ops --model openai/gpt-5.4 --message "Summarize logs"
-aurotrone agent --session-key agent:ops:incident-42 --message "Summarize status"
-aurotrone agent --agent ops --session-key incident-42 --message "Summarize status"
-aurotrone agent --session-id 1234 --message "Summarize inbox" --thinking medium
-aurotrone agent --to +15555550123 --message "Trace logs" --verbose on --json
-aurotrone agent --agent ops --message "Generate report" --deliver --reply-channel slack --reply-to "#reports"
-aurotrone agent --agent ops --message "Run locally" --local
+max agent --to +15555550123 --message "status update" --deliver
+max agent --agent ops --message "Summarize logs"
+max agent --agent ops --message-file ./task.md
+cat task.md | max agent --agent ops --message-file -
+max agent --agent ops --model openai/gpt-5.4 --message "Summarize logs"
+max agent --session-key agent:ops:incident-42 --message "Summarize status"
+max agent --agent ops --session-key incident-42 --message "Summarize status"
+max agent --session-id 1234 --message "Summarize inbox" --thinking medium
+max agent --to +15555550123 --message "Trace logs" --verbose on --json
+max agent --agent ops --message "Generate report" --deliver --reply-channel slack --reply-to "#reports"
+max agent --agent ops --message "Run locally" --local
 ```
 
 ## Notes
 
 - Pass exactly one of `--message` or `--message-file`. With `--message-file`, exact `-` reads stdin; use `./-` or an absolute path for a file named `-`. Both strip a leading UTF-8 BOM, keep multiline content, and reject invalid UTF-8, empty prompts, or input over 4 MiB. Other file paths are used exactly as supplied, including leading or trailing spaces.
-- `--message` does not run the channel slash-command dispatcher. Recognized `$skill-name` references and a leading `/skill-name [input]` expand into instructions to read the skill first. Other slash-prefixed messages are normal turns; `/compact` is rejected with a pointer to `aurotrone sessions compact <key>`.
-- `--local` runs are one-shot: provider connections, bundled MCP loopback resources, and Claude stdio sessions opened for the run close after the reply. With the built-in runtime, if the model answers while a background command it started is still running, the run waits for it and gives its exit status and output tail to the model (`process log` has the rest while the record is retained). If the attempt budget expires first, Aurotrone stops the command and exits with a timeout. Explicit independent services can outlive the run.
-- `--local` refuses to start while a Gateway or another `agent --local` run uses the configured state directory. Run without `--local` to use the active Gateway, or stop it first with `aurotrone gateway stop`.
+- `--message` does not run the channel slash-command dispatcher. Recognized `$skill-name` references and a leading `/skill-name [input]` expand into instructions to read the skill first. Other slash-prefixed messages are normal turns; `/compact` is rejected with a pointer to `max sessions compact <key>`.
+- `--local` runs are one-shot: provider connections, bundled MCP loopback resources, and Claude stdio sessions opened for the run close after the reply. With the built-in runtime, if the model answers while a background command it started is still running, the run waits for it and gives its exit status and output tail to the model (`process log` has the rest while the record is retained). If the attempt budget expires first, Max stops the command and exits with a timeout. Explicit independent services can outlive the run.
+- `--local` refuses to start while a Gateway or another `agent --local` run uses the configured state directory. Run without `--local` to use the active Gateway, or stop it first with `max gateway stop`.
 - With `--agent`, `--channel`, and `--to` together, session routing follows the channel's resolved recipient and `session.dmScope`. Channels with a stable outbound-only recipient use a session isolated from the agent's main session. `--reply-channel` and `--reply-account` affect delivery only.
 - Agent-prefixed `--session-key` values use `agent:<agent-id>:<session-key>`, and `--agent` must match when both are given. Bare keys scope to `--agent`, or to the default agent; for example `--agent ops --session-key incident-42` routes to `agent:ops:incident-42`. The literal keys `global` and `unknown` stay unscoped only without `--agent`.
 - `--json` reserves stdout for the JSON response; Gateway, plugin, and `--local` diagnostics go to stderr.
@@ -248,14 +248,14 @@ When the agent hands work to subagents and yields (`sessions_yield`), the comman
 
 - If a queued input reaches `--timeout` before its turn starts, the Gateway withdraws it and the command returns `reason: "input_withdrawn_before_turn"` and `pendingInputId` with a nonzero exit status. The input was not delivered; raise `--timeout` and retry.
 - While the Gateway restarts, a refused connection or `503` WebSocket upgrade is retried after 1 s, 2 s, 5 s, and 10 s (covering a typical update restart), then fails with the connection error after about 18 seconds. Refusals after the turn was sent are not retried.
-- A Gateway timeout or closed connection after handshake retries fails the command; the CLI never reruns the turn embedded. The Gateway may still finish the turn, so check `aurotrone gateway status` and the session transcript before retrying or using `--local`. If the Gateway accepted the run, the hint names its run ID and `--json` failures include `runId` and `origin: "gateway"`.
+- A Gateway timeout or closed connection after handshake retries fails the command; the CLI never reruns the turn embedded. The Gateway may still finish the turn, so check `max gateway status` and the session transcript before retrying or using `--local`. If the Gateway accepted the run, the hint names its run ID and `--json` failures include `runId` and `origin: "gateway"`.
 - `SIGTERM`/`SIGINT` interrupt a waiting Gateway request and send `chat.abort` for an accepted run. `--local` runs receive the signal but do not send `chat.abort`. On Unix, shells report `SIGINT` and `SIGTERM` as 130 and 143, and a `SIGKILL` after shutdown escalation is preserved. Explicit numeric returns stay numeric, including a handled shutdown returning `0`. Windows keeps its numeric termination behavior.
 - If the session already has an active run for the same request, the response reports `status: "in_flight"` and the non-JSON CLI prints a stderr diagnostic.
-- For cron or systemd wrappers, keep a hard-kill backstop such as `timeout -k 60 600 aurotrone agent ...`.
+- For cron or systemd wrappers, keep a hard-kill backstop such as `timeout -k 60 600 max agent ...`.
 
 ## JSON follow-up payloads
 
-When the agent yields to subagents, `aurotrone agent --json` adds a top-level `followUpPayloads` field: the final payloads of the follow-up turn, in the same shape as `result.payloads`, on both the Gateway route and `--local`. Every other field still describes the yielding turn.
+When the agent yields to subagents, `max agent --json` adds a top-level `followUpPayloads` field: the final payloads of the follow-up turn, in the same shape as `result.payloads`, on both the Gateway route and `--local`. Every other field still describes the yielding turn.
 
 - A turn that does not yield has no `followUpPayloads`, except a `--local` turn that answers while its subagents still run.
 - `followUpPayloads` is absent when the follow-up fails, is aborted, or times out: the command prints the [failure envelope](#json-failures) and exits `1`.

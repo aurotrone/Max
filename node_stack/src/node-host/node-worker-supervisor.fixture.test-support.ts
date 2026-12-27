@@ -6,7 +6,7 @@ import { expect, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as serviceChildControl from "../process/supervisor/service-child-control-reader.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { workerBackgroundExecEntrypoints } from "../worker/worker-runtime-background-exec-entrypoints.test-support.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
 import { NodeWorkerLaunchStore, type NodeWorkerLaunchClaim } from "./node-worker-launch-store.js";
@@ -46,7 +46,7 @@ function writeSupervisorOwnerScript(root: string, waitForCompletedTurn: boolean)
       const [bundleRoot, stateDir, inputPath] = process.argv.slice(2);
       const supervisor = createNodeWorkerSupervisor({
         bundleRoot,
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       const shutdown = async () => {
         await supervisor.close();
@@ -67,7 +67,7 @@ function writeSupervisorOwnerScript(root: string, waitForCompletedTurn: boolean)
           return finishing;
         };
       }
-      const receipt = await supervisor.launch(input, ${JSON.stringify({ kind: "unix", socketPath: "/tmp/aurotrone-worker/gateway.sock" })});
+      const receipt = await supervisor.launch(input, ${JSON.stringify({ kind: "unix", socketPath: "/tmp/max-worker/gateway.sock" })});
       if (${waitForCompletedTurn}) await completed.promise;
       process.stdout.write(JSON.stringify(receipt) + "\\n");
       setInterval(() => {}, 1000);
@@ -99,7 +99,7 @@ export function spawnPendingSupervisorOwner({
         import { NodeWorkerTurnStore } from ${JSON.stringify(turnsUrl.href)};
         import { requireNodeWorkerProcessIdentity } from ${JSON.stringify(identityUrl.href)};
         const [stateDir, claimPath] = process.argv.slice(2);
-        const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+        const env = { ...process.env, MAX_STATE_DIR: stateDir };
         const journal = new NodeWorkerJournalWorker({ env });
         const store = new NodeWorkerLaunchStore(journal);
         const claim = JSON.parse(fs.readFileSync(claimPath, "utf8"));
@@ -112,7 +112,7 @@ export function spawnPendingSupervisorOwner({
         setInterval(() => {}, 1000);
       `,
   );
-  return spawnOwner(storeUrl, scriptPath, [env.AUROTRONE_STATE_DIR!, claimPath]);
+  return spawnOwner(storeUrl, scriptPath, [env.MAX_STATE_DIR!, claimPath]);
 }
 
 export function spawnSupervisorOwner(params: {
@@ -127,7 +127,7 @@ export function spawnSupervisorOwner(params: {
   return spawnOwner(
     supervisorUrl,
     writeSupervisorOwnerScript(params.root, params.waitForCompletedTurn ?? false),
-    [params.bundleRoot, params.env.AUROTRONE_STATE_DIR!, inputPath],
+    [params.bundleRoot, params.env.MAX_STATE_DIR!, inputPath],
     params.env,
   );
 }
@@ -299,7 +299,7 @@ export async function insertNodeWorkerRecoveryLaunch(params: {
   worker?: NodeWorkerProcessIdentity;
   turn?: true;
 }) {
-  const database = openAurotroneStateDatabase({ env: params.env }).db;
+  const database = openMaxStateDatabase({ env: params.env }).db;
   const identity = testNodeWorkerLaunchIdentity(params.input);
   const state = params.turn ? "pending" : params.state;
   database

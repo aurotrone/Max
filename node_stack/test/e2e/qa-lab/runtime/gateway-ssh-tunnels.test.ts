@@ -18,24 +18,24 @@ import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { runGatewaySshTunnels, sshTrustPreparedMarker } from "./gateway-ssh-tunnels.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const describeOnTestbox = process.env.AUROTRONE_TESTBOX === "1" ? describe : describe.skip;
+const describeOnTestbox = process.env.MAX_TESTBOX === "1" ? describe : describe.skip;
 const activeChildren = new Set<ChildProcessWithoutNullStreams>();
 const producerPath = path.resolve(process.cwd(), "test/e2e/qa-lab/runtime/gateway-ssh-tunnels.ts");
 const accountKnownHostsPath = path.join(os.userInfo().homedir, ".ssh", "known_hosts");
-const producerReadyMarker = "AUROTRONE_QA_PRODUCER_READY";
+const producerReadyMarker = "MAX_QA_PRODUCER_READY";
 const execFile = promisify(execFileCallback);
 const producerChildSource = `
 import { runGatewaySshTunnels } from ${JSON.stringify(pathToFileURL(producerPath).href)};
 const startSignal = new Promise((resolve) => process.stdin.once("data", resolve));
 process.stdout.write("${producerReadyMarker}\\n");
 await startSignal;
-const evidence = await runGatewaySshTunnels(JSON.parse(process.env.AUROTRONE_QA_PRODUCER_OPTIONS));
+const evidence = await runGatewaySshTunnels(JSON.parse(process.env.MAX_QA_PRODUCER_OPTIONS));
 process.exitCode = evidence.entries[0]?.result.status === "pass" ? 0 : 1;
 `;
 
 it("records blocked evidence outside Testbox without privileged setup", async () => {
-  const artifactBase = tempDirs.make("aurotrone-gateway-ssh-guard-");
-  const evidence = await withEnvAsync({ AUROTRONE_TESTBOX: undefined }, async () =>
+  const artifactBase = tempDirs.make("max-gateway-ssh-guard-");
+  const evidence = await withEnvAsync({ MAX_TESTBOX: undefined }, async () =>
     runGatewaySshTunnels({ artifactBase, repoRoot: process.cwd() }),
   );
 
@@ -69,7 +69,7 @@ function startProducer(
       cwd: process.cwd(),
       env: {
         ...process.env,
-        AUROTRONE_QA_PRODUCER_OPTIONS: JSON.stringify({
+        MAX_QA_PRODUCER_OPTIONS: JSON.stringify({
           artifactBase,
           repoRoot: process.cwd(),
           fixtureProcessPath: fixture?.processPath,
@@ -128,9 +128,9 @@ function startProducer(
 }
 
 function producerFixture(name: string, failReadiness = false) {
-  const artifactBase = tempDirs.make(`aurotrone-gateway-ssh-${name}-`);
+  const artifactBase = tempDirs.make(`max-gateway-ssh-${name}-`);
   const fixture = {
-    root: tempDirs.make(`aurotrone-gateway-ssh-${name}-root-`),
+    root: tempDirs.make(`max-gateway-ssh-${name}-root-`),
     processPath: path.join(artifactBase, "namespace-pid"),
     readyPath: failReadiness ? artifactBase : path.join(artifactBase, "trust-prepared"),
   };
@@ -174,7 +174,7 @@ describeOnTestbox("Gateway SSH tunnel QA producer", () => {
     const gatewayStartupEnv = snapshotGatewayStartupEnv();
     const accountKnownHostsBefore = await readOptionalFile(accountKnownHostsPath);
     const artifacts = ["first", "second"].map((id) =>
-      tempDirs.make(`aurotrone-gateway-ssh-overlap-${id}-`),
+      tempDirs.make(`max-gateway-ssh-overlap-${id}-`),
     );
     const producer = startProducer(artifacts[1]!);
     await producer.ready;

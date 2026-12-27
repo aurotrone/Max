@@ -1,10 +1,10 @@
 import { createReadStream, existsSync } from "node:fs";
 import path from "node:path";
 import { TextDecoder } from "node:util";
-import { readByteStreamWithLimit } from "@aurotrone/media-core/read-byte-stream-with-limit";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { readByteStreamWithLimit } from "@max/media-core/read-byte-stream-with-limit";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { mergeDeep } from "../infra/deep-merge.js";
 import { isPlainObject } from "../infra/plain-object.js";
 
@@ -75,7 +75,7 @@ export async function resolveAgentExecPrompt(
   return positionalMessage;
 }
 
-function buildExecConfigDefaults(): AurotroneConfig {
+function buildExecConfigDefaults(): MaxConfig {
   return {
     env: { shellEnv: { enabled: false } },
     agents: { defaults: { sandbox: { mode: "off" } } },
@@ -89,7 +89,7 @@ function buildExecConfigDefaults(): AurotroneConfig {
 
 export async function resolveExecBaseConfig(
   opts: Pick<AgentExecCliOptions, "authEnvOnly" | "config" | "configOverride" | "isolated">,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   if (opts.configOverride?.length && opts.authEnvOnly === true) {
     throw new Error("--config-override cannot be combined with --auth-env-only.");
   }
@@ -130,9 +130,9 @@ export async function resolveExecBaseConfig(
 }
 
 export async function applyExecConfigOverrides(
-  base: AurotroneConfig,
+  base: MaxConfig,
   overrides: string[] = [],
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   if (overrides.length === 0) {
     return base;
   }
@@ -169,17 +169,17 @@ export async function applyExecConfigOverrides(
 }
 
 export function buildExecRunConfig(params: {
-  base: AurotroneConfig;
+  base: MaxConfig;
   cwd: string;
   opts?: Pick<AgentExecCliOptions, "localModelLean">;
-}): AurotroneConfig {
+}): MaxConfig {
   const opts = params.opts ?? {};
   const { base: inheritedBase, cwd } = params;
   const { session, ...root } = inheritedBase;
   const { store: _store, ...sessionWithoutStore } = session ?? {};
   const withoutSessionStore = session ? { ...root, session: sessionWithoutStore } : inheritedBase;
   const entries = withoutSessionStore.agents?.entries;
-  const base: AurotroneConfig = entries
+  const base: MaxConfig = entries
     ? {
         ...withoutSessionStore,
         agents: {
@@ -206,5 +206,5 @@ export function buildExecRunConfig(params: {
       },
     },
     skills: { load: { watch: false } },
-  }) as AurotroneConfig; // SAFETY: Merging three typed configs preserves the AurotroneConfig shape.
+  }) as MaxConfig; // SAFETY: Merging three typed configs preserves the MaxConfig shape.
 }

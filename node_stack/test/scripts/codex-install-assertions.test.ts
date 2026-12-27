@@ -20,18 +20,18 @@ const DISABLE_EXPERIMENTAL_WARNING = "--disable-warning=ExperimentalWarning";
 const CODEX_VERSION = "0.152.1";
 const tempDirs: string[] = [];
 const tmpFixtureFiles = [
-  "/tmp/aurotrone-candidate-codex-package.json",
-  "/tmp/aurotrone-codex-agent.err",
-  "/tmp/aurotrone-codex-agent.json",
-  "/tmp/aurotrone-codex-agent-after-uninstall.err",
-  "/tmp/aurotrone-codex-agent-after-uninstall.json",
-  "/tmp/aurotrone-codex-followthrough.err",
-  "/tmp/aurotrone-codex-followthrough.json",
-  "/tmp/aurotrone-codex-inspect.json",
-  "/tmp/aurotrone-codex-plugin-inspect.json",
-  "/tmp/aurotrone-codex-plugins-list.json",
-  "/tmp/aurotrone-onboard.json",
-  "/tmp/aurotrone-plugins-list.json",
+  "/tmp/max-candidate-codex-package.json",
+  "/tmp/max-codex-agent.err",
+  "/tmp/max-codex-agent.json",
+  "/tmp/max-codex-agent-after-uninstall.err",
+  "/tmp/max-codex-agent-after-uninstall.json",
+  "/tmp/max-codex-followthrough.err",
+  "/tmp/max-codex-followthrough.json",
+  "/tmp/max-codex-inspect.json",
+  "/tmp/max-codex-plugin-inspect.json",
+  "/tmp/max-codex-plugins-list.json",
+  "/tmp/max-onboard.json",
+  "/tmp/max-plugins-list.json",
 ];
 
 afterEach(() => {
@@ -58,7 +58,7 @@ function patchJson(filePath: string, fields: Record<string, unknown>) {
 }
 
 function writeAuthProfileStoreSqlite(stateDir: string) {
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   mkdirSync(path.dirname(databasePath), { recursive: true });
   const db = new DatabaseSync(databasePath);
   try {
@@ -108,7 +108,7 @@ function runAssertions(root: string, args: string[], env: NodeJS.ProcessEnv = {}
       ...process.env,
       HOME: path.join(root, "home"),
       NODE_OPTIONS: nodeOptionsWithoutExperimentalWarnings(),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
       ...env,
     },
   });
@@ -120,14 +120,14 @@ function runCodexInstallAssertions(root: string, command?: string, ...args: stri
     command
       ? [CODEX_NPM_PLUGIN_LIVE_ASSERTIONS_SCRIPT, command, ...args]
       : [CODEX_ON_DEMAND_ASSERTIONS_SCRIPT],
-    { AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json") },
+    { MAX_CONFIG_PATH: path.join(root, "state", "max.json") },
   );
 }
 
 function runLiveAssertions(params: LiveAssertionOptions, args: string[]) {
   return runAssertions(params.root, [CODEX_NPM_PLUGIN_LIVE_ASSERTIONS_SCRIPT, ...args], {
-    AUROTRONE_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT: params.bindingStoreContract ?? "plugin-kv",
-    AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT: params.sessionStoreContract ?? "sqlite",
+    MAX_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT: params.bindingStoreContract ?? "plugin-kv",
+    MAX_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT: params.sessionStoreContract ?? "sqlite",
     ...params.assertionEnv,
   });
 }
@@ -171,7 +171,7 @@ function writeCodexBindingStateSqlite(params: {
   storedSessionId?: string;
   threadId: string;
 }) {
-  const dbPath = path.join(params.stateDir, "state", "aurotrone.sqlite");
+  const dbPath = path.join(params.stateDir, "state", "max.sqlite");
   mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
   try {
@@ -221,7 +221,7 @@ function writeSessionStoreSqlite(params: {
   sessionId: string;
   sessionKey: string;
 }) {
-  const dbPath = path.join(params.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const dbPath = path.join(params.stateDir, "agents", "main", "agent", "max-agent.sqlite");
   mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
   try {
@@ -279,7 +279,7 @@ function replaceSessionTranscriptMessages(params: {
   sessionId: string;
   messages: unknown[];
 }) {
-  const dbPath = path.join(params.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const dbPath = path.join(params.stateDir, "agents", "main", "agent", "max-agent.sqlite");
   const db = new DatabaseSync(dbPath);
   try {
     const now = Date.now();
@@ -323,10 +323,10 @@ function createCodexNpmPluginLiveFixture(root: string, storedSessionId?: string)
   const stateDir = path.join(root, "state");
   const sessionKey = "agent:main:codex-npm-plugin-live";
   const sessionId = "codex-npm-plugin-live";
-  const marker = "AUROTRONE-CODEX-NPM-PLUGIN-LIVE-OK";
+  const marker = "MAX-CODEX-NPM-PLUGIN-LIVE-OK";
   const threadId = "thread-codex-npm-live";
   const modelRef = "openai/gpt-5.4";
-  writeJson("/tmp/aurotrone-codex-agent.json", {
+  writeJson("/tmp/max-codex-agent.json", {
     payloads: [{ text: marker }],
     meta: { executionTrace: { winnerProvider: "openai" } },
   });
@@ -376,7 +376,7 @@ function createCodexNpmPluginLiveFollowthroughFixture(params: {
   const artifactPath = path.join(workspaceDir, "codex-progress-followthrough.txt");
   writeFileSync(artifactPath, params.artifactText ?? "hidden-1\nhidden-2\nhidden-3\n", "utf8");
   const replyTexts = params.replyTexts ?? [progressMarker, completeMarker];
-  writeJson("/tmp/aurotrone-codex-followthrough.json", {
+  writeJson("/tmp/max-codex-followthrough.json", {
     payloads: replyTexts.map((text) => ({ text })),
     meta: { executionTrace: { winnerProvider: "openai" } },
   });
@@ -458,7 +458,7 @@ function convertCodexNpmPluginLiveFixtureToLegacy<
   bindingStoreContract: "legacy-sidecar" | "plugin-kv" = "legacy-sidecar",
 ) {
   const stateDir = path.join(fixture.root, "state");
-  rmSync(path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"));
+  rmSync(path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"));
   const sessionFile = path.join(stateDir, "agents", "main", "sessions", "session.jsonl");
   mkdirSync(path.dirname(sessionFile), { recursive: true });
   writeFileSync(
@@ -467,7 +467,7 @@ function convertCodexNpmPluginLiveFixtureToLegacy<
     "utf8",
   );
   if (bindingStoreContract === "legacy-sidecar") {
-    rmSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+    rmSync(path.join(stateDir, "state", "max.sqlite"));
     writeJson(`${sessionFile}.codex-app-server.json`, {
       schemaVersion: 2,
       threadId: "thread-codex-npm-live",
@@ -511,19 +511,19 @@ function currentCodexPlatformTarget() {
 }
 
 function createCodexInstallFixture(root: string) {
-  writeJson("/tmp/aurotrone-candidate-codex-package.json", {
+  writeJson("/tmp/max-candidate-codex-package.json", {
     dependencies: { "@openai/codex": CODEX_VERSION },
   });
   const stateDir = path.join(root, "state");
   const npmRoot = path.join(stateDir, "npm");
-  const installPath = path.join(npmRoot, "projects", "codex", "node_modules", "@aurotrone", "codex");
-  const projectRoot = npmProjectRootForInstalledPackage(installPath, "@aurotrone/codex");
+  const installPath = path.join(npmRoot, "projects", "codex", "node_modules", "@max", "codex");
+  const projectRoot = npmProjectRootForInstalledPackage(installPath, "@max/codex");
   const target = currentCodexPlatformTarget();
   const pluginPackageJson = path.join(installPath, "package.json");
   writeJson(pluginPackageJson, {
-    name: "@aurotrone/codex",
+    name: "@max/codex",
     dependencies: { "@openai/codex": CODEX_VERSION },
-    aurotrone: { install: { requiredPlatformPackages: [target.alias] } },
+    max: { install: { requiredPlatformPackages: [target.alias] } },
   });
   const openAiCodexRoot = path.join(projectRoot, "node_modules", "@openai", "codex");
   const openAiCodexPackageJson = path.join(openAiCodexRoot, "package.json");
@@ -553,7 +553,7 @@ function createCodexInstallFixture(root: string) {
     os: [target.os],
     cpu: [target.cpu],
   });
-  writeJson(path.join(stateDir, "aurotrone.json"), {
+  writeJson(path.join(stateDir, "max.json"), {
     agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } },
     models: { providers: { openai: { agentRuntime: { id: "codex" } } } },
   });
@@ -563,21 +563,21 @@ function createCodexInstallFixture(root: string) {
         codex: {
           installPath,
           source: "npm",
-          spec: "npm:@aurotrone/codex",
+          spec: "npm:@max/codex",
         },
       },
     },
     { stateDir },
   );
-  writeJson("/tmp/aurotrone-onboard.json", {
+  writeJson("/tmp/max-onboard.json", {
     ok: true,
     mode: "local",
     authChoice: "openai-api-key",
   });
-  writeJson("/tmp/aurotrone-codex-inspect.json", {
+  writeJson("/tmp/max-codex-inspect.json", {
     plugin: { id: "codex", status: "loaded", agentHarnessIds: ["codex"] },
   });
-  writeJson("/tmp/aurotrone-plugins-list.json", {
+  writeJson("/tmp/max-plugins-list.json", {
     plugins: [{ id: "codex", enabled: true, status: "loaded" }],
   });
   writeAuthProfileStoreSqlite(stateDir);
@@ -595,7 +595,7 @@ describe("Codex install helpers", () => {
   const missingRegistration =
     'Agent harness runtime "codex" is unavailable because its plugin registration is missing from this prepared run. Enable or reinstall the plugin that provides this runtime, restart the Gateway, then retry.';
   const inactiveOwner =
-    'Agent harness runtime "codex" is unavailable. (reason=owner-plugin-not-activatable, ownerPluginId=codex). Run "aurotrone doctor --fix". Owner plugin "codex" is not activatable (disabled in config). Repair the plugin or select a model that does not require this runtime, restart the Gateway, then retry.';
+    'Agent harness runtime "codex" is unavailable. (reason=owner-plugin-not-activatable, ownerPluginId=codex). Run "max doctor --fix". Owner plugin "codex" is not activatable (disabled in config). Repair the plugin or select a model that does not require this runtime, restart the Gateway, then retry.';
   it.each([
     ["missing registration", 1, missingRegistration, true],
     ["inactive owner", 1, inactiveOwner, true],
@@ -618,13 +618,13 @@ describe("Codex install helpers", () => {
   ] as const)(
     "validates the post-uninstall agent failure: %s",
     (_label, status, message, accepted) => {
-      writeJson("/tmp/aurotrone-codex-agent-after-uninstall.json", {
+      writeJson("/tmp/max-codex-agent-after-uninstall.json", {
         ok: false,
         error: { type: "cli_error", message },
       });
       writeFileSync(
-        "/tmp/aurotrone-codex-agent-after-uninstall.err",
-        "[aurotrone] The CLI command failed.\n[aurotrone] For help, run `aurotrone doctor`.\n",
+        "/tmp/max-codex-agent-after-uninstall.err",
+        "[max] The CLI command failed.\n[max] For help, run `max doctor`.\n",
       );
 
       const result = spawnSync(
@@ -638,13 +638,13 @@ describe("Codex install helpers", () => {
   );
 
   it("configures the canonical OpenAI model for the Codex runtime by default", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-configure-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-configure-");
 
     const result = runCodexInstallAssertions(root, "configure");
 
     expect(result.status, result.stderr).toBe(0);
     expect(result.stderr).toBe("");
-    const config = JSON.parse(readFileSync(path.join(root, "state", "aurotrone.json"), "utf8")) as {
+    const config = JSON.parse(readFileSync(path.join(root, "state", "max.json"), "utf8")) as {
       agents: {
         defaults: {
           model: { primary: string; fallbacks: string[] };
@@ -664,7 +664,7 @@ describe("Codex install helpers", () => {
   });
 
   it("accepts the canonical harness-only Codex plugin registration", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-harness-registration-");
+    const root = makeTempDir(tempDirs, "max-codex-harness-registration-");
     const { installPath } = createCodexInstallFixture(root);
     writePluginInstallIndexForE2E(
       {
@@ -672,19 +672,19 @@ describe("Codex install helpers", () => {
           codex: {
             installPath,
             source: "npm",
-            spec: "@aurotrone/codex",
+            spec: "@max/codex",
             resolvedVersion: "2026.7.2",
-            resolvedSpec: "@aurotrone/codex@2026.7.2",
+            resolvedSpec: "@max/codex@2026.7.2",
           },
         },
       },
       { stateDir: path.join(root, "state") },
     );
-    writeJson("/tmp/aurotrone-codex-plugins-list.json", {
+    writeJson("/tmp/max-codex-plugins-list.json", {
       plugins: [{ id: "codex", enabled: true, status: "loaded" }],
       diagnostics: [],
     });
-    writeJson("/tmp/aurotrone-codex-plugin-inspect.json", {
+    writeJson("/tmp/max-codex-plugin-inspect.json", {
       plugin: {
         id: "codex",
         status: "loaded",
@@ -695,14 +695,14 @@ describe("Codex install helpers", () => {
       diagnostics: [],
     });
 
-    const result = runCodexInstallAssertions(root, "assert-plugin", "npm:@aurotrone/codex");
+    const result = runCodexInstallAssertions(root, "assert-plugin", "npm:@max/codex");
 
     expect(result.status, result.stderr).toBe(0);
     expect(result.stderr).toBe("");
   });
 
   it("resolves package roots and package manifests inside managed npm installs", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-install-utils-");
+    const root = makeTempDir(tempDirs, "max-codex-install-utils-");
     const packageRoot = path.join(
       root,
       "state",
@@ -710,10 +710,10 @@ describe("Codex install helpers", () => {
       "projects",
       "codex",
       "node_modules",
-      "@aurotrone",
+      "@max",
       "codex",
     );
-    const projectRoot = npmProjectRootForInstalledPackage(packageRoot, "@aurotrone/codex");
+    const projectRoot = npmProjectRootForInstalledPackage(packageRoot, "@max/codex");
     const dependencyPackage = path.join(
       projectRoot,
       "node_modules",
@@ -734,7 +734,7 @@ describe("Codex install helpers", () => {
   });
 
   it("accepts a complete on-demand Codex npm install fixture", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-");
     createCodexInstallFixture(root);
     const agentDatabasePath = path.join(
       root,
@@ -742,7 +742,7 @@ describe("Codex install helpers", () => {
       "agents",
       "main",
       "agent",
-      "aurotrone-agent.sqlite",
+      "max-agent.sqlite",
     );
     mkdirSync(path.dirname(agentDatabasePath), { recursive: true });
     const agentDatabase = new DatabaseSync(agentDatabasePath);
@@ -769,7 +769,7 @@ describe("Codex install helpers", () => {
   });
 
   it("records the same exact Codex release package evidence for the npm-live install", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-deps-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-deps-");
     createCodexInstallFixture(root);
 
     const result = runCodexInstallAssertions(root, "assert-npm-deps");
@@ -787,9 +787,9 @@ describe("Codex install helpers", () => {
     [undefined, undefined],
     ["^0.152.1", "^0.152.1"],
   ])("rejects candidate pin %s paired with plugin pin %s", (candidatePin, pluginPin) => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-candidate-pin-");
+    const root = makeTempDir(tempDirs, "max-codex-candidate-pin-");
     const fixture = createCodexInstallFixture(root);
-    writeJson("/tmp/aurotrone-candidate-codex-package.json", {
+    writeJson("/tmp/max-candidate-codex-package.json", {
       dependencies: { "@openai/codex": candidatePin },
     });
     patchJson(fixture.pluginPackageJson, { dependencies: { "@openai/codex": pluginPin } });
@@ -798,12 +798,12 @@ describe("Codex install helpers", () => {
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(
-      `@aurotrone/codex must depend on @openai/codex ${String(candidatePin)}; found ${String(pluginPin)}`,
+      `@max/codex must depend on @openai/codex ${String(candidatePin)}; found ${String(pluginPin)}`,
     );
   });
 
   it("rejects an installed @openai/codex package outside the exact release version", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-package-version-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-package-version-");
     const fixture = createCodexInstallFixture(root);
     patchJson(fixture.openAiCodexPackageJson, { version: "0.148.0" });
 
@@ -816,7 +816,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects a managed Codex CLI outside the exact release version", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-cli-version-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-cli-version-");
     const fixture = createCodexInstallFixture(root);
     writeFileSync(fixture.codexBin, '#!/usr/bin/env node\nconsole.log("codex-cli 0.148.0");\n', {
       mode: 0o755,
@@ -831,7 +831,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects a missing current-platform Codex alias", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-platform-missing-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-platform-missing-");
     const fixture = createCodexInstallFixture(root);
     rmSync(path.dirname(fixture.platformPackageJson), { force: true, recursive: true });
 
@@ -842,7 +842,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects the wrong current-platform Codex alias version", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-platform-version-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-platform-version-");
     const fixture = createCodexInstallFixture(root);
     patchJson(fixture.platformPackageJson, {
       version: `0.148.0-${process.platform}-${process.arch}`,
@@ -859,7 +859,7 @@ describe("Codex install helpers", () => {
   it.each(["os", "cpu"] as const)(
     "rejects current-platform Codex alias %s metadata drift",
     (field) => {
-      const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-platform-manifest-");
+      const root = makeTempDir(tempDirs, "max-codex-on-demand-platform-manifest-");
       const fixture = createCodexInstallFixture(root);
       patchJson(fixture.platformPackageJson, { [field]: [`unsupported-${field}`] });
 
@@ -872,9 +872,9 @@ describe("Codex install helpers", () => {
   );
 
   it("rejects on-demand fixtures without the canonical SQLite install record", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-no-index-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-no-index-");
     createCodexInstallFixture(root);
-    rmSync(path.join(root, "state", "state", "aurotrone.sqlite"), { force: true });
+    rmSync(path.join(root, "state", "state", "max.sqlite"), { force: true });
 
     const result = runCodexInstallAssertions(root);
 
@@ -883,10 +883,10 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects duplicate onboarding terminal JSON documents", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-duplicate-terminal-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-duplicate-terminal-");
     createCodexInstallFixture(root);
     writeFileSync(
-      "/tmp/aurotrone-onboard.json",
+      "/tmp/max-onboard.json",
       `${JSON.stringify({ ok: true })}\n${JSON.stringify({ ok: true })}\n`,
       "utf8",
     );
@@ -901,14 +901,14 @@ describe("Codex install helpers", () => {
     ["SQLite-backed session and binding state", createCodexNpmPluginLiveFixture],
     ["frozen-target JSON session and sidecar binding", createLegacyCodexNpmPluginLiveFixture],
   ] as const)("accepts %s in the npm live assertion", (_label, createFixture) => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-live-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-live-");
     const result = runCodexNpmPluginLiveAssertions(createFixture(root));
     expect(result.status).toBe(0);
     expect(result.stderr).toBe("");
   });
 
   it("reports bounded message route shape without private transcript content", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-route-diagnostic-");
+    const root = makeTempDir(tempDirs, "max-codex-route-diagnostic-");
     const fixture = createCodexNpmPluginLiveFixture(root);
     const privateValue = "private-message-target-and-credential";
     const messages = Array.from({ length: 17 }, (_, index) => [
@@ -953,7 +953,7 @@ describe("Codex install helpers", () => {
   it.each(["sqlite", "legacy-json"] as const)(
     "accepts progress, artifact work, and completion with the %s session contract",
     (sessionStoreContract) => {
-      const root = makeTempDir(tempDirs, "aurotrone-codex-npm-followthrough-");
+      const root = makeTempDir(tempDirs, "max-codex-npm-followthrough-");
       const fixture = createCodexNpmPluginLiveFollowthroughFixture({ root, sessionStoreContract });
 
       const result = runCodexNpmPluginLiveFollowthroughAssertions(fixture);
@@ -972,8 +972,8 @@ describe("Codex install helpers", () => {
       name: "rejects an extra failed-mutation warning even after both replies and a valid artifact",
       options: {
         replyTexts: [
-          "AUROTRONE-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-PROGRESS",
-          "AUROTRONE-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-COMPLETE",
+          "MAX-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-PROGRESS",
+          "MAX-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-COMPLETE",
           "⚠️ 🛠️ Bash failed: `run python inline script (heredoc)` (agent)",
         ],
       },
@@ -985,7 +985,7 @@ describe("Codex install helpers", () => {
     },
     {
       name: "rejects a Codex live turn that stops after its progress message",
-      options: { replyTexts: ["AUROTRONE-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-PROGRESS"] },
+      options: { replyTexts: ["MAX-CODEX-NPM-PLUGIN-LIVE-OK-FOLLOWTHROUGH-PROGRESS"] },
       error: "expected exact progress and completion replies",
     },
     {
@@ -1017,7 +1017,7 @@ describe("Codex install helpers", () => {
       options: { messageFinals: [false, true] },
     },
   ])("$name", ({ options, error }) => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-followthrough-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-followthrough-");
     const fixture = createCodexNpmPluginLiveFollowthroughFixture({ root, ...options });
     const result = runCodexNpmPluginLiveFollowthroughAssertions(fixture);
     if (error) {
@@ -1036,14 +1036,14 @@ describe("Codex install helpers", () => {
           [
             sessionStoreContract,
             "event count",
-            "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES",
+            "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES",
             "2",
             "exceeded 2 events",
           ],
           [
             sessionStoreContract,
             "aggregate bytes",
-            "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES",
+            "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES",
             "128",
             "exceeded 128 bytes",
           ],
@@ -1052,7 +1052,7 @@ describe("Codex install helpers", () => {
   )(
     "rejects an oversized %s transcript by %s before assertions",
     (sessionStoreContract, _label, envName, limit, errorText) => {
-      const root = makeTempDir(tempDirs, "aurotrone-codex-npm-followthrough-bounded-");
+      const root = makeTempDir(tempDirs, "max-codex-npm-followthrough-bounded-");
       const fixture = createCodexNpmPluginLiveFollowthroughFixture({
         root,
         sessionStoreContract,
@@ -1069,7 +1069,7 @@ describe("Codex install helpers", () => {
   );
 
   it("rejects a malformed legacy follow-through transcript", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-followthrough-legacy-malformed-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-followthrough-legacy-malformed-");
     const fixture = createCodexNpmPluginLiveFollowthroughFixture({
       root,
       sessionStoreContract: "legacy-json",
@@ -1080,14 +1080,14 @@ describe("Codex install helpers", () => {
     const result = runCodexNpmPluginLiveFollowthroughAssertions(fixture);
 
     expect(result.status).not.toBe(0);
-    expect(result.stderr).toContain("invalid Aurotrone legacy transcript event");
+    expect(result.stderr).toContain("invalid Max legacy transcript event");
   });
 
   it.each([
     ["terminal progress", [true, true]],
     ["nonfinal completion", [undefined, false]],
   ] as const)("rejects %s Codex message final controls", (_label, messageFinals) => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-followthrough-final-controls-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-followthrough-final-controls-");
     const fixture = createCodexNpmPluginLiveFollowthroughFixture({
       root,
       messageFinals: [...messageFinals],
@@ -1102,7 +1102,7 @@ describe("Codex install helpers", () => {
   });
 
   it("keeps current targets fail-closed when the SQLite session database is missing", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-live-no-sqlite-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-live-no-sqlite-");
     const fixture = createLegacyCodexNpmPluginLiveFixture(root);
 
     const result = runCodexNpmPluginLiveAssertions({
@@ -1115,7 +1115,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects a Codex binding owned by a stale physical session generation", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-npm-live-stale-");
+    const root = makeTempDir(tempDirs, "max-codex-npm-live-stale-");
     const fixture = createCodexNpmPluginLiveFixture(root, "previous-session");
 
     const result = runCodexNpmPluginLiveAssertions(fixture);
@@ -1127,7 +1127,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects on-demand fixtures missing the managed @openai/codex dependency", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-missing-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-missing-");
     createCodexInstallFixture(root);
     rmSync(path.join(root, "state", "npm", "projects", "codex", "node_modules", "@openai"), {
       force: true,
@@ -1141,7 +1141,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects on-demand fixtures missing the managed Codex executable", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-missing-bin-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-missing-bin-");
     const { codexBin } = createCodexInstallFixture(root);
     rmSync(path.dirname(codexBin), { force: true, recursive: true });
 
@@ -1152,7 +1152,7 @@ describe("Codex install helpers", () => {
   });
 
   it("rejects a present managed Codex wrapper when its native executable is unavailable", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-codex-on-demand-broken-native-");
+    const root = makeTempDir(tempDirs, "max-codex-on-demand-broken-native-");
     const { codexBin } = createCodexInstallFixture(root);
     writeFileSync(
       codexBin,

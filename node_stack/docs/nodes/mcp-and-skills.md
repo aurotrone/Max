@@ -10,7 +10,7 @@ sidebarTitle: "MCP and skills"
 
 ## Node-hosted MCP servers
 
-Configure MCP servers in `aurotrone.json` on the node machine, not on the
+Configure MCP servers in `max.json` on the node machine, not on the
 Gateway:
 
 ```json5
@@ -46,7 +46,7 @@ call admitted tools directly.
 
 For a remote server protected by OAuth, supply an externally obtained bearer
 token through the `Authorization` header, as in `internalApi`. The node host
-skips server entries that request an Aurotrone-managed OAuth flow by setting
+skips server entries that request an Max-managed OAuth flow by setting
 `auth: "oauth"` or an `oauth` block.
 
 A node-hosted tool can ask the user a question during a call. Enable
@@ -57,7 +57,7 @@ for the Gateway listener and reverse proxy settings.
 
 Node hosts declare `mcp.tools.call.v1` at pairing even when no MCP server is
 configured, so adding, removing, or filtering servers needs no re-pairing.
-Restart `aurotrone node run` or `aurotrone node restart` to apply node MCP config
+Restart `max node run` or `max node restart` to apply node MCP config
 changes; the node host does not watch this config.
 
 The node publishes model-visible tools. A server can reserve a tool for its app
@@ -82,17 +82,17 @@ including node-hosted MCP tools, with
 
 ## Node-hosted skills
 
-Install skills under the node machine's active Aurotrone skills directory,
-`~/.aurotrone/skills` by default. `AUROTRONE_HOME`, `AUROTRONE_STATE_DIR`, and
-`AUROTRONE_CONFIG_PATH` move that active profile. `AUROTRONE_STATE_DIR` takes
+Install skills under the node machine's active Max skills directory,
+`~/.max/skills` by default. `MAX_HOME`, `MAX_STATE_DIR`, and
+`MAX_CONFIG_PATH` move that active profile. `MAX_STATE_DIR` takes
 precedence for skills; otherwise, `skills/` is beside the path printed by
-`aurotrone config file`. The node host publishes valid `SKILL.md` files after it
+`max config file`. The node host publishes valid `SKILL.md` files after it
 connects, and agents see them only while that node stays connected. Each skill
 directory name must match the `name` frontmatter field.
 
 The initial node pairing approves skill publication; changing skills needs no
-re-pairing or Gateway config change. Restart `aurotrone node run` or
-`aurotrone node restart` after changing node skill files; the node host does not
+re-pairing or Gateway config change. Restart `max node run` or
+`max node restart` after changing node skill files; the node host does not
 watch the skills directory.
 
 Skill files and referenced binaries stay on the node. The agent reads the

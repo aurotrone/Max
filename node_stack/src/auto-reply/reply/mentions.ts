@@ -2,13 +2,13 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
 import { resolveMentionPatternPolicy } from "../../channels/mention-pattern-policy.js";
 import type { ChannelId } from "../../channels/plugins/channel-id.types.js";
 import { getLoadedChannelPluginById } from "../../channels/plugins/registry-loaded.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { compileConfigRegexes, type ConfigRegexRejectReason } from "../../security/config-regex.js";
 import { escapeRegExp } from "../../utils.js";
@@ -253,7 +253,7 @@ function compileMentionPatternsCached(params: {
   return [...compiled.regexes];
 }
 
-function resolveMentionPatterns(cfg: AurotroneConfig | undefined, agentId?: string) {
+function resolveMentionPatterns(cfg: MaxConfig | undefined, agentId?: string) {
   if (!cfg) {
     return { patterns: [], unicode: false };
   }
@@ -268,7 +268,7 @@ function resolveMentionPatterns(cfg: AurotroneConfig | undefined, agentId?: stri
 }
 
 export function buildMentionRegexes(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId?: string,
   options?: BuildMentionRegexesOptions,
 ): RegExp[] {
@@ -334,7 +334,7 @@ export function stripStructuralPrefixes(text: string): string {
 export function stripMentions(
   text: string,
   ctx: MsgContext,
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId?: string,
 ): string {
   let result = text;

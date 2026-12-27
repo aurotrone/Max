@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import { WebSocket } from "ws";
 import {
-  closeAurotroneStateDatabaseForTest,
-  isAurotroneStateDatabaseOpen,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  isMaxStateDatabaseOpen,
+} from "../state/max-state-db.js";
 import {
   createOperatorIdentityFixture,
   REMOTE_BOOTSTRAP_HEADERS,
@@ -43,8 +43,8 @@ export function registerControlUiMobileReconnectSuite(): void {
   test("reconnects persisted mobile role tokens through shared and explicit fields after restart", async () => {
     type GatewayServer = Awaited<ReturnType<typeof startTestGatewayServer>>;
     const previousAuth = testState.gatewayAuth;
-    const previousToken = process.env.AUROTRONE_GATEWAY_TOKEN;
-    const previousPassword = process.env.AUROTRONE_GATEWAY_PASSWORD;
+    const previousToken = process.env.MAX_GATEWAY_TOKEN;
+    const previousPassword = process.env.MAX_GATEWAY_PASSWORD;
     let bootstrapServer: GatewayServer | undefined;
     let restartedServer: GatewayServer | undefined;
     let bootstrapWs: WebSocket | undefined;
@@ -52,7 +52,7 @@ export function registerControlUiMobileReconnectSuite(): void {
 
     try {
       testState.gatewayAuth = { mode: "password", password: "secret" };
-      delete process.env.AUROTRONE_GATEWAY_TOKEN;
+      delete process.env.MAX_GATEWAY_TOKEN;
 
       const started = await startProxiedControlUiServer();
       bootstrapServer = started.server;
@@ -62,10 +62,10 @@ export function registerControlUiMobileReconnectSuite(): void {
         await import("../shared/device-bootstrap-profile.js");
       const { getPairedDevice, listDevicePairing } = await import("../infra/device-pairing.js");
       const { identityPath, identity } = await createOperatorIdentityFixture(
-        "aurotrone-mobile-reconnect-",
+        "max-mobile-reconnect-",
       );
       const nodeClient = {
-        id: "aurotrone-ios",
+        id: "max-ios",
         version: "2026.8.10",
         platform: "iOS 26.6.1",
         mode: "node" as const,
@@ -115,8 +115,8 @@ export function registerControlUiMobileReconnectSuite(): void {
       bootstrapWs = undefined;
       await bootstrapServer.close();
       bootstrapServer = undefined;
-      closeAurotroneStateDatabaseForTest();
-      expect(isAurotroneStateDatabaseOpen()).toBe(false);
+      closeMaxStateDatabaseForTest();
+      expect(isMaxStateDatabaseOpen()).toBe(false);
 
       restartedServer = await startTestGatewayServer(port, { controlUiEnabled: true });
 
@@ -205,13 +205,13 @@ export function registerControlUiMobileReconnectSuite(): void {
       bootstrapWs?.close();
       await restartedServer?.close();
       await bootstrapServer?.close();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       testState.gatewayAuth = previousAuth;
       restoreGatewayToken(previousToken);
       if (previousPassword === undefined) {
-        delete process.env.AUROTRONE_GATEWAY_PASSWORD;
+        delete process.env.MAX_GATEWAY_PASSWORD;
       } else {
-        process.env.AUROTRONE_GATEWAY_PASSWORD = previousPassword;
+        process.env.MAX_GATEWAY_PASSWORD = previousPassword;
       }
     }
   });

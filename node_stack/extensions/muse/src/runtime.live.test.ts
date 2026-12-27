@@ -1,16 +1,16 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { MusePool, openMuseSession } from "./runtime.js";
 
-const describeHost = isLiveTestEnabled(["AUROTRONE_MUSE_LIVE_HOST"]) ? describe : describe.skip;
+const describeHost = isLiveTestEnabled(["MAX_MUSE_LIVE_HOST"]) ? describe : describe.skip;
 
 describeHost("real Muse MSP host", () => {
   it("negotiates, starts, resumes, reports invalid-key auth, interrupts and disposes", async () => {
-    const workspace = await mkdtemp(join(tmpdir(), "aurotrone-muse-live-"));
-    const pool = new MusePool(process.env.AUROTRONE_MUSE_BIN ?? "muse");
+    const workspace = await mkdtemp(join(tmpdir(), "max-muse-live-"));
+    const pool = new MusePool(process.env.MAX_MUSE_BIN ?? "muse");
     const lease = await pool.acquire(workspace, "dummy-not-a-secret", true);
     const { runtime } = lease;
     try {

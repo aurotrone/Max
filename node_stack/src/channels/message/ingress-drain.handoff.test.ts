@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { createChannelIngressDrain } from "./ingress-drain.js";
 import {
   createTestIngressQueue,
@@ -14,7 +14,7 @@ describe("durable ingress downstream handoff", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
   it.each(["pending", "queue-cap-old", "queue-cap-new"] as const)(
     "preserves the durable disposition for %s across repeated drains",

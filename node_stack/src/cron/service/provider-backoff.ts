@@ -18,7 +18,7 @@ const log = createSubsystemLogger("cron");
 type Reduction = { slots: number; atMs: number };
 
 const backoff = resolveGlobalSingleton(
-  Symbol.for("aurotrone.cronProviderBackoff"),
+  Symbol.for("max.cronProviderBackoff"),
   () => ({
     reductions: new Map<string, Reduction>(),
     charges: new Map<string, string | undefined>(),

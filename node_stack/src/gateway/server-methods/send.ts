@@ -2,8 +2,8 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeArrayBackedTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeArrayBackedTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   ErrorCodes,
   errorShape,

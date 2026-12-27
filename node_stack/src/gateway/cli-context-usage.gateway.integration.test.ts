@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { testing as cliBackends } from "../agents/cli-backends.test-support.js";
@@ -10,7 +10,7 @@ import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import type { CliBackendExecute, CliBackendExecuteV2 } from "../plugins/cli-backend.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import type { SessionsListResult } from "./session-utils.types.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -25,14 +25,14 @@ it(
   "publishes measured CLI context to subscribers before the result arrives",
   { timeout: 120_000 },
   async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "cli-context", env: createAuthorityGatewayTestEnv() },
       async (state) => {
         const key = "agent:main:cli-context";
         const model = "anthropic/claude-sonnet-4-6";
         const token = "synthetic-cli-context-token";
         let publishedTokens: number | undefined;
-        const storePath = state.path("agent", "aurotrone-agent.sqlite");
+        const storePath = state.path("agent", "max-agent.sqlite");
         const gateway = await startGatewayWithClient({
           onEvent: ({ event, payload }) => {
             const session = asNullableRecord(asNullableRecord(payload)?.session);
@@ -96,14 +96,14 @@ it(
             type: "result",
             subtype: "success",
             result: "Delivered",
-            aurotrone_source_reply: true,
+            max_source_reply: true,
           };
           const terminal = (usage: Record<string, number>, interim = false) => ({
             type: "result",
             subtype: "success",
             result: "Done",
             usage,
-            aurotrone_interim_result: interim,
+            max_interim_result: interim,
           });
           const extraReports = {
             "cache-only zero": [
@@ -343,13 +343,13 @@ it(
   "settles Gemini CLI reports through the real Gateway without leaking budget windows",
   { timeout: 120_000 },
   async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "gemini-goal", env: createAuthorityGatewayTestEnv() },
       async (state) => {
         const key = "agent:main:gemini-goal";
         const model = "google/gemini-2.5-pro";
         const token = "synthetic-gemini-goal-token";
-        const storePath = state.path("agent", "aurotrone-agent.sqlite");
+        const storePath = state.path("agent", "max-agent.sqlite");
         let stats: Record<string, number> = { total_tokens: 0 };
         let perCall: Record<string, number> | undefined;
         const execute: CliBackendExecute = async function* () {
@@ -500,13 +500,13 @@ it.each(["gemini-json", "codex-jsonl", "codex-plugin"] as const)(
   "settles %s through the actual CLI transport and Gateway",
   { timeout: 120_000 },
   async (wire) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: wire, env: createAuthorityGatewayTestEnv() },
       async (state) => {
         const key = "agent:main:vendor-stdout";
         const model = "google/gemini-2.5-pro";
         const token = "synthetic-vendor-stdout-token";
-        const storePath = state.path("agent", "aurotrone-agent.sqlite");
+        const storePath = state.path("agent", "max-agent.sqlite");
         const script = state.path("vendor-stdout.cjs");
         const payload = state.path("vendor-stdout.txt");
         await fs.writeFile(
@@ -665,13 +665,13 @@ it.for([
   "settles rejected CLI chat work without metering preflight: %s",
   { timeout: 120_000 },
   async (failure, { signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "rejected-cli-" + failure, env: createAuthorityGatewayTestEnv() },
       async (state) => {
         const key = "agent:main:rejected-cli";
         const model = "google/gemini-2.5-pro";
         const token = "synthetic-rejected-cli-token";
-        const storePath = state.path("agent", "aurotrone-agent.sqlite");
+        const storePath = state.path("agent", "max-agent.sqlite");
         const script = state.path("rejected-cli.cjs");
         const marker = state.path("provider-started");
         let firstTurn = true;

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { t } from "../../i18n/index.ts";
@@ -159,7 +159,7 @@ it("keeps recovery discovery, errors and receipt retirement live while its rows 
     const expired = createHost(`recovery-expired-${reason}`);
     seedRecovery(expired.host, "Retain this receipt", true);
     expired.host.chatMessages = [
-      { role: "user", __aurotrone: { id: "delivered", idempotencyKey: "pending-delivery" } },
+      { role: "user", __max: { id: "delivered", idempotencyKey: "pending-delivery" } },
     ];
     const expiredView = mountRecovery(expired.host);
     views.push(expiredView);
@@ -200,7 +200,7 @@ it("keeps recovery discovery, errors and receipt retirement live while its rows 
   );
   expect(readChatOutboxRecovery(delivered.host).entries).toHaveLength(1);
   delivered.host.chatMessages = [
-    { role: "user", __aurotrone: { id: "delivered", idempotencyKey: "pending-delivery" } },
+    { role: "user", __max: { id: "delivered", idempotencyKey: "pending-delivery" } },
   ];
   chatRunPresentation(delivered.host).publish();
   await waitForSolid(() => expect(readChatOutboxRecovery(delivered.host).entries).toEqual([]));

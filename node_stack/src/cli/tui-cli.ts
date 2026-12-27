@@ -27,7 +27,7 @@ export async function runTuiCliAction(
   const isLocal = Boolean(opts.local) || invokedAsLocalAlias;
   if (target && isLocal) {
     throw new Error(
-      "a session target cannot be combined with --local, aurotrone chat, or aurotrone terminal",
+      "a session target cannot be combined with --local, max chat, or max terminal",
     );
   }
   if (isLocal && (opts.url || opts.token || opts.password || opts.tlsFingerprint)) {

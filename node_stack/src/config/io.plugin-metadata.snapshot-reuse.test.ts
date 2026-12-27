@@ -3,24 +3,24 @@ import { it, expect, vi } from "vitest";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+} from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { readBestEffortConfig } from "./io.js";
 
 it("reads CLI routing metadata without synchronous SQLite work", async () => {
-  await withAurotroneTestState({}, async (state) => {
+  await withMaxTestState({}, async (state) => {
     await state.writeConfig({ mcp: { servers: {} } });
-    const opened = openAurotroneStateDatabase();
+    const opened = openMaxStateDatabase();
     const pathname = opened.path;
     const payload = JSON.stringify("x".repeat(1024 * 1024));
     opened.db
       .prepare("INSERT INTO config_machine_state(state_key,value_json,updated_at_ms) VALUES(?,?,1)")
       .run("synthetic.padding", payload);
     opened.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const writer = new DatabaseSync(pathname);
     writer.exec(
       "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; INSERT INTO config_machine_state VALUES ('synthetic.wal','true',2)",

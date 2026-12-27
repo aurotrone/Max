@@ -1,8 +1,8 @@
 import {
   DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS,
   isGatewayProtocolResponseError,
-} from "@aurotrone/gateway-client/browser";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+} from "@max/gateway-client/browser";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import type { ChannelsStatusResult } from "../../../../packages/gateway-protocol/src/schema/channels.ts";
 import type {
   NotificationSessionScope,

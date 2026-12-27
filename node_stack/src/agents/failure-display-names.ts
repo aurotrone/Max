@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   findConfiguredProviderModel,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   findSnapshotModelDisplayNameRuntime,
   getCurrentPluginMetadataSnapshotRuntime,
@@ -12,7 +12,7 @@ import {
 import { resolveAuthoredProviderDisplayName } from "./provider-display-name.js";
 
 export function resolveFailureDisplayNames(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider?: string;
   model?: string;
 }): { provider?: string; model?: string } {

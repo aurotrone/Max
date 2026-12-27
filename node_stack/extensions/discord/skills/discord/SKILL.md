@@ -1,7 +1,7 @@
 ---
 name: discord
-description: "Discord messaging workflows through Aurotrone's message tool."
-metadata: { "aurotrone": { "emoji": "🎮", "requires": { "config": ["channels.discord"] } } }
+description: "Discord messaging workflows through Max's message tool."
+metadata: { "max": { "emoji": "🎮", "requires": { "config": ["channels.discord"] } } }
 allowed-tools: ["message"]
 ---
 

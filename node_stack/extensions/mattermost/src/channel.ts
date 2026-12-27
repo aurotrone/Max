@@ -1,48 +1,48 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   jsonResult,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
   withNormalizedTimestamp,
-} from "aurotrone/plugin-sdk/channel-actions";
+} from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelOutboundContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin, type ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { identityEntryAuthenticationClassifier } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   createAccountStatusSink,
   createChannelMessageAdapterFromOutbound,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createLoggedPairingApprovalNotifier } from "aurotrone/plugin-sdk/channel-pairing";
-import { createRestrictSendersChannelSecurity } from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-outbound";
+import { createLoggedPairingApprovalNotifier } from "max/plugin-sdk/channel-pairing";
+import { createRestrictSendersChannelSecurity } from "max/plugin-sdk/channel-policy";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
   type ChannelOutboundAdapter,
-} from "aurotrone/plugin-sdk/channel-send-result";
-import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
-import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-send-result";
+import { createChannelDirectoryAdapter } from "max/plugin-sdk/directory-runtime";
+import { buildPassiveProbedChannelStatusSummary } from "max/plugin-sdk/extension-shared";
 import {
   type MessagePresentation,
   resolveMessagePresentationButtonAction,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { chunkMarkdownTextWithMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { resolvePayloadMediaUrls, sendTextMediaPayload } from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/interactive-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { chunkMarkdownTextWithMode } from "max/plugin-sdk/reply-chunking";
+import { resolvePayloadMediaUrls, sendTextMediaPayload } from "max/plugin-sdk/reply-payload";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { mattermostApprovalAuth } from "./approval-auth.js";
 import { normalizeMattermostAllowEntry as normalizeAllowEntry } from "./channel-config-shared.js";
 import {
@@ -664,7 +664,7 @@ export const mattermostPlugin: ChannelPlugin<ResolvedMattermostAccount> = create
   pairing: {
     text: {
       idLabel: "mattermostUserId",
-      message: "Aurotrone: your access has been approved.",
+      message: "Max: your access has been approved.",
       normalizeAllowEntry,
       notify: createLoggedPairingApprovalNotifier(
         ({ id }) => `[mattermost] User ${id} approved for pairing`,

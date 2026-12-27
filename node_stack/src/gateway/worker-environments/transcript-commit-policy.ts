@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AgentMessage } from "../../../packages/agent-core/src/types.js";
 import type { SessionEntry as TranscriptEntry } from "../../agents/sessions/session-manager-types.js";
 import type { SessionTranscriptContextVersion } from "../../config/sessions/session-accessor.sqlite-contract.js";
@@ -12,7 +12,7 @@ import type { SessionTranscriptReadSnapshot } from "../../config/sessions/sessio
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { MIN_READABLE_SESSION_VERSION } from "../../config/sessions/version.js";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import type {
   AppliedTranscriptMessage,
@@ -70,8 +70,8 @@ export function isCommittedAgentMessage(message: unknown): message is CommittedA
       role === "assistant" ||
       role === "toolResult" ||
       (role === "custom" &&
-        (message.customType === "aurotrone.runtime-context" ||
-          message.customType === "aurotrone.system-update"))) &&
+        (message.customType === "max.runtime-context" ||
+          message.customType === "max.system-update"))) &&
     readTranscriptMessageIdempotencyKey(message) !== undefined
   );
 }
@@ -85,7 +85,7 @@ function isSameRunDeliveryMirror(
     runId &&
     baseRunId === runId &&
     entry.type === "message" &&
-    isAurotroneDeliveryMirrorAssistantMessage(entry.message) &&
+    isMaxDeliveryMirrorAssistantMessage(entry.message) &&
     readSessionTranscriptRunId(entry.message) === runId,
   );
 }

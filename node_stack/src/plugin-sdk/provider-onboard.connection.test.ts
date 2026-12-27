@@ -6,7 +6,7 @@ import {
   createModelCatalogPresetAppliers as catalogPreset,
   createProviderConnectionPresetAppliers as connectionPreset,
   type ModelDefinitionConfig as Model,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./provider-onboard.js";
 
 function model(id: string): Model {
@@ -33,7 +33,7 @@ function preset(...ids: string[]) {
   };
 }
 
-function configured(models: Model[], mode: "merge" | "replace" = "replace"): AurotroneConfig {
+function configured(models: Model[], mode: "merge" | "replace" = "replace"): MaxConfig {
   return {
     models: { mode, providers: { fixture: { baseUrl: "https://fixture.invalid/v1", models } } },
   };
@@ -45,7 +45,7 @@ it.each([
 ] as const)("connection-only %s preserves authored configuration", (_name, create) => {
   const authoredDefault = { ...model("default"), name: "Authored", contextWindow: 32768 };
   const authoredUnique = model("private-choice");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...configured([authoredDefault, authoredUnique], "merge"),
     agents: {
       defaults: {
@@ -70,7 +70,7 @@ it("keeps provider-only setup from changing the primary", () => {
 });
 
 it("preserves a resolver's intentional no-op", () => {
-  const config: AurotroneConfig = { agents: { defaults: { model: { fallbacks: [] } } } };
+  const config: MaxConfig = { agents: { defaults: { model: { fallbacks: [] } } } };
   const result = defaultConnectionPreset({
     primaryModelRef: "fixture/default",
     resolveParams: () => null,

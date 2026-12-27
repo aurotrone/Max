@@ -1,13 +1,13 @@
 import fsSync from "node:fs";
 import path from "node:path";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { upsertSessionEntryCore } from "../../../../src/config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../../src/test-utils/max-test-state.js";
 import {
   extractAgentIdFromSessionsDir,
   resolveSessionTranscriptsDirForAgent,
-} from "./aurotrone-runtime-session.js";
+} from "./max-runtime-session.js";
 import {
   listSessionTranscriptCorpusEntriesForAgent,
   parseCanonicalSessionSyncTargetFromPath,
@@ -50,7 +50,7 @@ describe("memory session directory ownership", () => {
   });
 
   it("preserves canonical SQLite session identity on Windows", async () => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       const platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       try {
         await captureRuntimeConfigAsyncReader()();

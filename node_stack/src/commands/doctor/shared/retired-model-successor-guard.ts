@@ -5,23 +5,23 @@ import {
   projectProviderModelRouteConfig,
 } from "../../../agents/provider-model-route.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { buildManifestBuiltInModelSuppressionResolver } from "../../../plugins/manifest-model-suppression.js";
 import type { ModelRefRepair, ModelRetirementScope } from "./retired-model-ref-repair.types.js";
 
 type SuccessorGuardOwner = {
   suppression(
-    config?: AurotroneConfig,
+    config?: MaxConfig,
   ): ReturnType<typeof buildManifestBuiltInModelSuppressionResolver>;
   auth(
     profileId: string | undefined,
-    config?: AurotroneConfig,
+    config?: MaxConfig,
   ): ReturnType<typeof createModelAuthAvailabilityResolver>;
   successorConfig(change: {
     sourceModelRef: string;
     successorModelRef: string;
     retirementScope: ModelRetirementScope;
-  }): AurotroneConfig;
+  }): MaxConfig;
 };
 
 export function resolveSuccessorModelRepair(params: {
@@ -34,7 +34,7 @@ export function resolveSuccessorModelRepair(params: {
   authProfileSource?: SessionEntry["authProfileOverrideSource"];
   retirement: { replacedBy?: string };
   retirementScope: ModelRetirementScope;
-  suppressionConfig?: AurotroneConfig;
+  suppressionConfig?: MaxConfig;
   suppressionBaseUrl?: string;
   preserved: ModelRefRepair;
   validatePolicy: (repair: ModelRefRepair) => ModelRefRepair;
@@ -75,7 +75,7 @@ export function resolveSuccessorModelRepair(params: {
       (support.availabilityAuthoritative && support.unavailableReason !== "cooldown"))
   ) {
     params.warn(
-      `Retained ${canonical} for agent "${agentId}": successor "${provider}/${successor}" is not supported by this agent's authentication route. Choose a supported model explicitly and rerun aurotrone doctor --fix.`,
+      `Retained ${canonical} for agent "${agentId}": successor "${provider}/${successor}" is not supported by this agent's authentication route. Choose a supported model explicitly and rerun max doctor --fix.`,
     );
     return params.validatePolicy(params.preserved);
   }
@@ -95,7 +95,7 @@ export function resolveSuccessorModelRepair(params: {
     : owner.suppression()({ provider, id: successorId, unconditionalOnly: true });
   if (successorRule?.retirement) {
     params.warn(
-      `Retained ${canonical} for agent "${agentId}": successor "${provider}/${successor}" is retired. Choose a supported model explicitly and rerun aurotrone doctor --fix.`,
+      `Retained ${canonical} for agent "${agentId}": successor "${provider}/${successor}" is retired. Choose a supported model explicitly and rerun max doctor --fix.`,
     );
     return params.validatePolicy(params.preserved);
   }

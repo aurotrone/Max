@@ -1,35 +1,35 @@
 ---
-summary: "Connect Aurotrone to Radius with browser sign-in or an organization API key"
+summary: "Connect Max to Radius with browser sign-in or an organization API key"
 read_when:
-  - You want to use Radius models in Aurotrone
+  - You want to use Radius models in Max
   - You need Radius authentication or model discovery help
 title: "Radius"
 ---
 
 [Radius](https://radius.earendil.com) is Earendil's model gateway for Pi-compatible
-clients. The `radius` plugin connects Aurotrone's agent loop to Radius, including
+clients. The `radius` plugin connects Max's agent loop to Radius, including
 streamed responses, reasoning, images on supported models, and tool calls.
 Radius owns upstream routing, model policies, rewrites, and billing.
 
 ## Sign in
 
 Create a Radius account on the [Radius website](https://radius.earendil.com), then
-sign in from Aurotrone:
+sign in from Max:
 
 ```bash
-aurotrone models auth login --provider radius --method oauth --set-default
+max models auth login --provider radius --method oauth --set-default
 ```
 
-Aurotrone displays a pairing code and opens the Radius verification page. Enter
+Max displays a pairing code and opens the Radius verification page. Enter
 the code, choose your organization, and authorize access. This device flow also
 works on a remote Gateway: open the displayed URL in your local browser.
-Aurotrone stores the OAuth credentials in its auth profiles and refreshes them
-automatically. Signing in to Pi separately does not sign Aurotrone in.
+Max stores the OAuth credentials in its auth profiles and refreshes them
+automatically. Signing in to Pi separately does not sign Max in.
 
 You can also select Radius during onboarding:
 
 ```bash
-aurotrone onboard --auth-choice radius
+max onboard --auth-choice radius
 ```
 
 ### Organization API key
@@ -38,14 +38,14 @@ Create an API key from your organization's **API keys** page in Radius, then use
 the interactive prompt:
 
 ```bash
-aurotrone models auth login --provider radius --method api-key --set-default
+max models auth login --provider radius --method api-key --set-default
 ```
 
 For unattended setup, supply `RADIUS_API_KEY` through your environment or secret
 manager and run:
 
 ```bash
-aurotrone onboard --auth-choice radius-api-key
+max onboard --auth-choice radius-api-key
 ```
 
 Both authentication methods use the selected organization's credits, budgets,
@@ -55,11 +55,11 @@ does not extend an API key's lifetime.
 ## Choose a model
 
 ```bash
-aurotrone models list --provider radius --refresh
-aurotrone models set radius/balanced
+max models list --provider radius --refresh
+max models set radius/balanced
 ```
 
-Aurotrone discovers the catalog from Radius using your credential. This includes
+Max discovers the catalog from Radius using your credential. This includes
 organization models, reasoning capabilities, context limits, and pricing tiers.
 Sign-in recommends `radius/balanced` when available, otherwise the first model
 in your organization's catalog. Use a model ID shown by `models list`; available

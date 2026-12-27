@@ -4,7 +4,7 @@ import {
   listAgentIds,
   resolveEffectiveAgentDir,
 } from "../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import {
   captureSqliteDatabaseAdmissions,
   getOrLoadSqliteDatabaseAdmissionForPath,
@@ -24,12 +24,12 @@ function unknownStore(
   const result = createDatabaseStoreDiagnostic({ family, path: null, configured });
   result.issues.push("Status reports admitted facts; unobserved facts remain unknown.");
   result.nextSteps.push(
-    "Run aurotrone doctor on the Gateway host for physical connectivity, schema migrations, and ownership diagnostics.",
+    "Run max doctor on the Gateway host for physical connectivity, schema migrations, and ownership diagnostics.",
   );
   return result;
 }
 
-export function describeAdmittedDatabaseStores(config: AurotroneConfig): DatabaseStoreDiagnostic[] {
+export function describeAdmittedDatabaseStores(config: MaxConfig): DatabaseStoreDiagnostic[] {
   const selections = describeDatabaseEngineSelection(config);
   const observed = new Map<string, DatabaseStoreDiagnostic[]>();
   for (const admission of captureSqliteDatabaseAdmissions()) {
@@ -73,7 +73,7 @@ export function describeAdmittedDatabaseStores(config: AurotroneConfig): Databas
     if (row.mismatch) {
       row.issues.push(`Configured ${row.configured.effective}, observed ${row.observed}.`);
       row.nextSteps.unshift(
-        `Stop the Gateway and run aurotrone database port --family ${row.family}, or restore the matching engine configuration.`,
+        `Stop the Gateway and run max database port --family ${row.family}, or restore the matching engine configuration.`,
       );
     }
     const entries = observed.get(selection.id) ?? [];
@@ -92,7 +92,7 @@ export function describeAdmittedDatabaseStores(config: AurotroneConfig): Databas
       for (const agentId of listAgentIds(config)) {
         const pathname = path.join(
           resolveEffectiveAgentDir(config, agentId),
-          "aurotrone-agent.sqlite",
+          "max-agent.sqlite",
         );
         if (!entries.some((entry) => entry.path === pathname)) {
           const row = unknownStore(selection.id, configured);

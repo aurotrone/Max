@@ -1,20 +1,20 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+import { createSubsystemLogger } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { hashText } from "max/plugin-sdk/memory-core-host-engine-indexing";
 import {
   sessionPathForSessionIdentity,
   streamSessionEntries,
   streamSessionEntry,
   type SessionEntrySummary,
   type SessionTranscriptCorpusEntry,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   runWithConcurrency,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   listHistoricalMemoryArtifactWrites,
   normalizeMemoryArtifactRelativePath,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+} from "max/plugin-sdk/memory-core-host-runtime-core";
 import { withMemoryWorkspaceLock } from "../memory-workspace-lock.js";
 import { MemoryIndexRevisionConflictError } from "./manager-db-kernel.js";
 import type { MemoryIndexEntry } from "./manager-index-preparation.js";

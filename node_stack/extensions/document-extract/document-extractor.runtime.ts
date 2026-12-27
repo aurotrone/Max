@@ -3,10 +3,10 @@ import type {
   DocumentExtractedImage,
   DocumentExtractionRequest,
   DocumentExtractionResult,
-} from "aurotrone/plugin-sdk/document-extractor";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { WorkerTaskControl } from "aurotrone/plugin-sdk/worker-task-server";
+} from "max/plugin-sdk/document-extractor";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/string-coerce-runtime";
+import type { WorkerTaskControl } from "max/plugin-sdk/worker-task-server";
 
 const MAX_EXTRACTED_TEXT_CHARS = 200_000;
 const MAX_RENDER_DIMENSION = 10_000;

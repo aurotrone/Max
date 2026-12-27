@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   resolveEffectiveToolPolicy,
   resolveGroupToolPolicy,
@@ -14,7 +14,7 @@ import { isToolAllowedByPolicies } from "../../agents/tool-policy-match.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../../agents/tool-policy.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
   deliveryContextFromSession,
@@ -29,7 +29,7 @@ import { resolveOriginMessageProvider } from "./origin-routing.js";
 import { resolveSourceReplyDeliveryMode } from "./source-reply-delivery-mode.js";
 
 export async function resolveSessionStableReplyMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedMsgContext;
   sessionEntry?: SessionEntry;
   sessionAgentId: string;
@@ -77,7 +77,7 @@ export async function resolveSessionStableReplyMode(params: {
 }
 
 export function resolveStableMessageToolAvailability(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedMsgContext;
   sessionEntry?: SessionEntry;
   sessionAgentId: string;
@@ -109,7 +109,7 @@ export function resolveStableMessageToolAvailability(params: {
 }
 
 export function resolveReplyMessageToolAvailability(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionAgentId: string;
   sessionKey?: string;
   groupPolicy: ReturnType<typeof resolveGroupToolPolicy>;

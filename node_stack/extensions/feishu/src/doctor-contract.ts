@@ -1,8 +1,8 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   createLegacyWebhookListenerDoctorContract,
@@ -11,7 +11,7 @@ import {
   defineStrayPluginEntryConfigMigration,
   hasLegacyAccountStreamingAliases,
   normalizeChannelConfigEntries,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import { listFeishuAccountIds, mergeFeishuAccountConfig } from "./accounts.js";
 import { FeishuConfigSchema } from "./config-validator.js";
 import { DEFAULT_FEISHU_WEBHOOK_PATH, normalizeFeishuWebhookPath } from "./webhook-path.js";
@@ -44,9 +44,9 @@ function hasLegacyWebhookPath(value: unknown): boolean {
 }
 
 function normalizeFeishuLegacyConfigEntries(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   changes: string[],
-): AurotroneConfig {
+): MaxConfig {
   return normalizeChannelConfigEntries({
     cfg,
     channelId: "feishu",
@@ -122,7 +122,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "feishu"],
     message:
-      'channels.feishu[.accounts.<id>].webhookPath must be a normalized HTTP request path; run "aurotrone doctor --fix".',
+      'channels.feishu[.accounts.<id>].webhookPath must be a normalized HTTP request path; run "max doctor --fix".',
     match: (value) => {
       const entry = asObjectRecord(value);
       return (
@@ -134,7 +134,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "feishu"],
     message:
-      'channels.feishu[.accounts.<id>].tools.base is legacy; use tools.bitable. Run "aurotrone doctor --fix".',
+      'channels.feishu[.accounts.<id>].tools.base is legacy; use tools.bitable. Run "max doctor --fix".',
     match: (value) => {
       const entry = asObjectRecord(value);
       return (
@@ -145,7 +145,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   },
 ];
 
-function resolveHistoricalWebhookAccountIds(cfg: AurotroneConfig): string[] {
+function resolveHistoricalWebhookAccountIds(cfg: MaxConfig): string[] {
   return cfg.channels?.feishu?.enabled === false
     ? []
     : listFeishuAccountIds(cfg).filter((accountId) => {
@@ -157,7 +157,7 @@ function resolveHistoricalWebhookAccountIds(cfg: AurotroneConfig): string[] {
 export function normalizeHistoricalWebhookConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const listener = webhookListenerMigration.normalizeCompatibilityConfig({ cfg });
   return {
@@ -169,7 +169,7 @@ export function normalizeHistoricalWebhookConfig({
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const aliases = streamingAliasMigration.normalizeChannelConfig({ cfg });
   const listener = webhookListenerMigration.normalizeCompatibilityConfig({ cfg: aliases.config });

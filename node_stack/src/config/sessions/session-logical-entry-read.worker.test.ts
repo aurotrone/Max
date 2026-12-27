@@ -10,22 +10,22 @@ import {
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db-registry.js";
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import * as executionOwner from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import * as executionOwner from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { loadSessionEntryForAdmission } from "./session-accessor.sqlite-entry-admission.js";
 import {
   loadSessionEntry,
@@ -41,9 +41,9 @@ import {
   withSessionEntriesFromStoresInWorker,
 } from "./session-entry-read-runtime.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeAll(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -53,26 +53,26 @@ function storedScope(storePath: string, scope: Partial<SessionAccessScope> = {})
   return { agentId: "ops", env: state.env, storePath, sessionKey: "global", ...scope };
 }
 
-function holdExecution(shouldHold: (execution: AurotroneAgentDatabaseExecution) => boolean) {
+function holdExecution(shouldHold: (execution: MaxAgentDatabaseExecution) => boolean) {
   const gate = {
     entered: createDeferredCore(),
     release: createDeferredCore(),
     armed: true,
     restore: () => intercept.mockRestore(),
   };
-  const hold = async (execution: AurotroneAgentDatabaseExecution) => {
+  const hold = async (execution: MaxAgentDatabaseExecution) => {
     if (gate.armed && shouldHold(execution)) {
       gate.armed = false;
       gate.entered.resolve();
       await gate.release.promise;
     }
   };
-  const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
+  const capture = executionOwner.captureMaxAgentDatabaseExecutionAsync;
   const intercept = vi
-    .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
+    .spyOn(executionOwner, "captureMaxAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const execution = await capture(...args);
-      const prepare: AurotroneAgentDatabaseExecution["prepare"] = async (source) => {
+      const prepare: MaxAgentDatabaseExecution["prepare"] = async (source) => {
         await hold(execution);
         await execution.prepare(source);
       };
@@ -134,7 +134,7 @@ it("preserves legacy entry metadata and SQLite creation without materializing th
       agentId,
       sessionKey: `agent:${agentId}:main`,
     });
-    const databasePath = resolveAurotroneAgentSqlitePath(scope);
+    const databasePath = resolveMaxAgentSqlitePath(scope);
     expect(fs.existsSync(databasePath)).toBe(false);
     if (reader === "native") {
       expect(loadSessionEntry(scope)).toBeUndefined();
@@ -164,7 +164,7 @@ it.each(["read", "admission"] as const)(
   async (kind) => {
     const agentId = `first-${kind}`;
     const scope = { agentId, env: state.env, sessionKey: `agent:${agentId}:missing` };
-    const databasePath = resolveAurotroneAgentSqlitePath(scope);
+    const databasePath = resolveMaxAgentSqlitePath(scope);
     expect(fs.existsSync(databasePath)).toBe(false);
     const results = await Promise.allSettled(
       Array.from({ length: 15 }, () => readFirstSession(kind, scope)),
@@ -213,12 +213,12 @@ it("preserves logical and physical owners without parent SQLite calls", async ()
       },
     );
   }
-  unregisterAurotroneAgentDatabase({
+  unregisterMaxAgentDatabase({
     agentId: "ops",
-    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(unregistered))),
+    path: resolveMaxAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(unregistered))),
     env: state.env,
   });
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const observer = observeParentSqlite();
   try {
     const calibration = openNodeSqliteDatabase(":memory:");
@@ -248,12 +248,12 @@ it.each(["before-consume", "after-consume"])(
   async (stage) => {
     const scope = storedScope(state.statePath("consumed-read", stage, "sessions.json"));
     replaceSessionEntrySync(scope, { sessionId: "consumed-session", updatedAt: 1 });
-    const unrelatedPath = openAurotroneAgentDatabase({ agentId: "unrelated", env: state.env }).path;
-    await closeAurotroneAgentDatabasesAsync();
+    const unrelatedPath = openMaxAgentDatabase({ agentId: "unrelated", env: state.env }).path;
+    await closeMaxAgentDatabasesAsync();
     let registryChange: Promise<void> | undefined;
     let consumed = 0;
     const changeRegistry = () =>
-      unregisterAurotroneAgentDatabase({
+      unregisterMaxAgentDatabase({
         agentId: "unrelated",
         path: unrelatedPath,
         env: state.env,
@@ -296,7 +296,7 @@ it("retains the captured relative locator and environment across worker preparat
     storePath: path.relative(originalCwd, scope.storePath),
   });
   try {
-    scope.env.AUROTRONE_STATE_DIR = state.statePath("later-environment");
+    scope.env.MAX_STATE_DIR = state.statePath("later-environment");
     process.chdir(state.stateDir);
     await expect(reading).resolves.toMatchObject({ sessionId: "captured-location" });
   } finally {
@@ -307,9 +307,9 @@ it("retains the captured relative locator and environment across worker preparat
 
 it("keeps writable schema-repair admission for a logical read", async () => {
   const scope = { agentId: "creating", env: state.env, sessionKey: "global" };
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   database.db.exec("DROP INDEX idx_agent_session_nodes_label");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await expect(readSessionEntryInWorker(scope)).resolves.toBeUndefined();
   const inspect = openNodeSqliteDatabase(database.path, { readOnly: true });
   try {
@@ -334,18 +334,18 @@ it.for([
     replaceSessionEntrySync(scope, { sessionId: "selected-row", updatedAt: 1 });
     const target = toDatabaseOptions(resolveSqliteScope(scope));
     if (change === "file") {
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
     }
     const writerEntered = createDeferredCore();
     const releaseWriter = createDeferredCore();
     let priorWriter: Promise<void> | undefined;
-    const capture = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
+    const capture = executionOwner.captureMaxAgentDatabaseExecutionAsync;
     const intercept = vi
-      .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
+      .spyOn(executionOwner, "captureMaxAgentDatabaseExecutionAsync")
       .mockImplementationOnce(async (...args) => {
         intercept.mockRestore();
         const execution = await capture(...args);
-        priorWriter = runAurotroneAgentWorkerWrite(target, async () => {
+        priorWriter = runMaxAgentWorkerWrite(target, async () => {
           writerEntered.resolve();
           await releaseWriter.promise;
         });
@@ -370,7 +370,7 @@ it.for([
         ),
         signal,
       );
-      const databasePath = resolveAurotroneAgentSqlitePath(target);
+      const databasePath = resolveMaxAgentSqlitePath(target);
       if (change === "file") {
         fs.renameSync(databasePath, `${databasePath}.original`);
         fs.copyFileSync(`${databasePath}.original`, databasePath);
@@ -378,7 +378,7 @@ it.for([
         callerCurrent = false;
       }
       if (registration === "changed") {
-        registerAurotroneAgentDatabase({
+        registerMaxAgentDatabase({
           agentId: "ops",
           path: databasePath,
           env: state.env,
@@ -404,7 +404,7 @@ it.each([
   "preserves a populated incognito owner for an explicit locator ($agentId, $keyKind)",
   async ({ agentId, keyKind }) => {
     const owner = { agentId: `ops-memory-${agentId ?? "missing"}-${keyKind}`, env: state.env };
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath(owner);
+    const storePath = resolveIncognitoMaxAgentSqlitePath(owner);
     const canonicalKey = `agent:${owner.agentId}:dashboard:incognito-topic`;
     const sessionKey = keyKind === "qualified" ? canonicalKey : "dashboard:incognito-topic";
     const ownedScope = { ...owner, storePath, sessionKey: canonicalKey };
@@ -437,7 +437,7 @@ it.each([
 
 it("leaves absent storage absent when a read-only phase has no admitted cohort", async () => {
   const scope = { agentId: "readonly-absent-cohort", env: state.env, sessionKey: "global" };
-  const databasePath = resolveAurotroneAgentSqlitePath(scope);
+  const databasePath = resolveMaxAgentSqlitePath(scope);
   expect(fs.existsSync(databasePath)).toBe(false);
   await expect(readSessionEntryReadOnlyInWorker(scope)).resolves.toBeUndefined();
   expect(fs.existsSync(databasePath)).toBe(false);

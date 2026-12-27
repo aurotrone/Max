@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import type { SkillsLibraryListResult } from "@aurotrone/gateway-protocol";
-import { createRouter } from "@aurotrone/uirouter";
+import type { SkillsLibraryListResult } from "@max/gateway-protocol";
+import { createRouter } from "@max/uirouter";
 import { createComponent, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../test/helpers/promise.js";
@@ -111,7 +111,7 @@ function agentContext(client: GatewayBrowserClient) {
 
 function securityVerdicts() {
   return {
-    schema: "aurotrone.skills.security-verdicts.v1",
+    schema: "max.skills.security-verdicts.v1",
     items: [
       {
         registry: "https://aurohub.ai",
@@ -250,7 +250,7 @@ function mountSkillsPage(
     { wrapper: provider.wrapper },
   );
   let currentContext = context;
-  const page = () => mounted.container.querySelector("aurotrone-skills-page")!;
+  const page = () => mounted.container.querySelector("max-skills-page")!;
   flush();
   return {
     find: (selector: string) => page().querySelector<HTMLElement>(selector),

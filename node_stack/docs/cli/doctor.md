@@ -1,22 +1,22 @@
 ---
-summary: "CLI reference for `aurotrone doctor` (health checks + guided repairs)"
+summary: "CLI reference for `max doctor` (health checks + guided repairs)"
 read_when:
   - You have connectivity/auth issues and want guided fixes
   - You updated and want a sanity check
 title: "Doctor CLI"
 ---
 
-# `aurotrone doctor`
+# `max doctor`
 
 Health checks and quick fixes for the gateway, channels, plugins, skills, model routing, local state, and config migrations. Use it whenever something is not behaving as expected and you want one command to explain what is wrong.
 
 During a chat-requested update, removing or replacing the requesting owner stops further repair steps.
 
-When run for a managed Gateway, Doctor compares active official plugins with the Aurotrone package referenced by the installed service, even when the Gateway is stopped. A still-running older Gateway's version is reported separately. If the service package cannot be identified, restart readiness is reported as unknown.
+When run for a managed Gateway, Doctor compares active official plugins with the Max package referenced by the installed service, even when the Gateway is stopped. A still-running older Gateway's version is reported separately. If the service package cannot be identified, restart readiness is reported as unknown.
 
-When Gateway status reports degraded SecretRef owners, doctor prints a **Secret runtime degradation** warning with every cold or stale owner, affected config path, redacted reason, and the `aurotrone secrets reload` retry command.
+When Gateway status reports degraded SecretRef owners, doctor prints a **Secret runtime degradation** warning with every cold or stale owner, affected config path, redacted reason, and the `max secrets reload` retry command.
 
-When channel ingress events are dead-lettered, doctor names each affected channel account and points to [`aurotrone channels dead-letters list`](/cli/channels#inbound-dead-letters) for inspection and recovery.
+When channel ingress events are dead-lettered, doctor names each affected channel account and points to [`max channels dead-letters list`](/cli/channels#inbound-dead-letters) for inspection and recovery.
 
 Doctor warns when a registry-owned project clone has shallow history. With
 `--fix`, it fetches full history while keeping `blob:none`; busy clones are
@@ -39,7 +39,7 @@ Related:
 
 ## Doctor pages
 
-This page is an index. `aurotrone doctor` is documented on seven pages, one per
+This page is an index. `max doctor` is documented on seven pages, one per
 reader job. Open the page that matches your task.
 
 | Page                                                                       | Read it when                                                                            |
@@ -81,8 +81,8 @@ Each entry points at the page that now holds the content.
 
 - [CLI reference](/cli)
 - [Gateway doctor](/gateway/doctor)
-- [`aurotrone policy`](/cli/policy) — the policy rules `doctor --lint` reports on
-- [`aurotrone status`](/cli/status) — channel and session diagnostics, checks, and usage snapshots
+- [`max policy`](/cli/policy) — the policy rules `doctor --lint` reports on
+- [`max status`](/cli/status) — channel and session diagnostics, checks, and usage snapshots
 
 Read-only Doctor also reports local recovery-copy logical bytes and counts by
 kind and eligibility. A bounded scan can be labeled incomplete; this is advisory,

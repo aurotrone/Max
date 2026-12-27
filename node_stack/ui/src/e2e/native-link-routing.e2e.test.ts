@@ -21,14 +21,14 @@ async function newBrowserContext() {
 }
 
 type LinkTestWindow = Window & {
-  aurotroneNativeLinkMessages?: unknown[];
-  aurotroneNativeBrowserMessages?: NativeBrowserMessage[];
-  aurotroneModifiedLinkClick?: { defaultPrevented: boolean; metaKey: boolean };
+  maxNativeLinkMessages?: unknown[];
+  maxNativeBrowserMessages?: NativeBrowserMessage[];
+  maxModifiedLinkClick?: { defaultPrevented: boolean; metaKey: boolean };
 };
 const linkMessages = (page: Page) =>
-  page.evaluate(() => (window as LinkTestWindow).aurotroneNativeLinkMessages);
+  page.evaluate(() => (window as LinkTestWindow).maxNativeLinkMessages);
 const nativeBrowserMessages = (page: Page) =>
-  page.evaluate(() => (window as LinkTestWindow).aurotroneNativeBrowserMessages);
+  page.evaluate(() => (window as LinkTestWindow).maxNativeBrowserMessages);
 
 async function openChat(
   context: BrowserContext,
@@ -62,12 +62,12 @@ suite.define(() => {
       const messages: unknown[] = [];
       const browserMessages: NativeBrowserMessage[] = [];
       Object.assign(window, {
-        aurotroneNativeLinkMessages: messages,
-        aurotroneNativeBrowserMessages: browserMessages,
+        maxNativeLinkMessages: messages,
+        maxNativeBrowserMessages: browserMessages,
         webkit: {
           messageHandlers: {
-            aurotroneLink: { postMessage: (message: unknown) => messages.push(message) },
-            aurotroneBrowser: {
+            maxLink: { postMessage: (message: unknown) => messages.push(message) },
+            maxBrowser: {
               postMessage: async (message: NativeBrowserMessage): Promise<NativeBrowserReply> => {
                 browserMessages.push(message);
                 return message.type === "open" ? { ok: true, tabId: message.tabId } : { ok: true };
@@ -122,7 +122,7 @@ suite.define(() => {
 
     await link.click({ button: "right" });
     const menu = page.getByRole("menu", { name: "Link actions" });
-    const menuHost = page.locator("aurotrone-native-link-menu");
+    const menuHost = page.locator("max-native-link-menu");
     await expect.poll(() => menu.isVisible()).toBe(true);
     await expect.poll(() => replyMenu.count()).toBe(0);
     await menuHost.getByRole("menuitem", { name: "Open in Default Browser" }).click();
@@ -144,7 +144,7 @@ suite.define(() => {
       document.addEventListener(
         "click",
         (event) => {
-          host.aurotroneModifiedLinkClick = {
+          host.maxModifiedLinkClick = {
             defaultPrevented: event.defaultPrevented,
             metaKey: event.metaKey,
           };
@@ -153,7 +153,7 @@ suite.define(() => {
       );
     });
     await link.click({ modifiers: ["Meta"] });
-    expect(await page.evaluate(() => (window as LinkTestWindow).aurotroneModifiedLinkClick)).toEqual(
+    expect(await page.evaluate(() => (window as LinkTestWindow).maxModifiedLinkClick)).toEqual(
       { defaultPrevented: false, metaKey: true },
     );
     expect(await linkMessages(page)).toHaveLength(2);
@@ -192,7 +192,7 @@ suite.define(() => {
       .getByRole("paragraph")
       .getByRole("link", { name: "Usage" })
       .click({ button: "right" });
-    expect(await page.locator("aurotrone-native-link-menu").count()).toBe(0);
+    expect(await page.locator("max-native-link-menu").count()).toBe(0);
     const messageMenu = page.getByRole("menu", { name: "Message actions" });
     await expect.poll(() => messageMenu.isVisible()).toBe(false);
     await page.evaluate(() => new Promise(requestAnimationFrame));
@@ -201,7 +201,7 @@ suite.define(() => {
     await page.locator('a.markdown-file-link[data-file-path="README.md"]').click({
       button: "right",
     });
-    expect(await page.locator("aurotrone-native-link-menu").count()).toBe(0);
+    expect(await page.locator("max-native-link-menu").count()).toBe(0);
   });
 
   it("keeps ordinary browser navigation when the native bridge is absent", async () => {
@@ -212,7 +212,7 @@ suite.define(() => {
     );
 
     await link.click({ button: "right" });
-    expect(await page.locator("aurotrone-native-link-menu").count()).toBe(0);
+    expect(await page.locator("max-native-link-menu").count()).toBe(0);
     const popupPromise = page.waitForEvent("popup");
     await link.click();
     const popup = await popupPromise;
@@ -227,10 +227,10 @@ suite.define(() => {
       let resumeShow: (() => void) | undefined;
       window.addEventListener("test:release-native-show", () => resumeShow?.());
       Object.assign(window, {
-        aurotroneNativeBrowserMessages: browserMessages,
+        maxNativeBrowserMessages: browserMessages,
         webkit: {
           messageHandlers: {
-            aurotroneBrowser: {
+            maxBrowser: {
               postMessage: async (message: NativeBrowserMessage): Promise<NativeBrowserReply> => {
                 browserMessages.push(message);
                 if (message.type === "open") {
@@ -249,9 +249,9 @@ suite.define(() => {
                       },
                     ],
                   };
-                  Object.assign(window, { __AUROTRONE_NATIVE_BROWSER__: state });
+                  Object.assign(window, { __MAX_NATIVE_BROWSER__: state });
                   window.dispatchEvent(
-                    new CustomEvent("aurotrone:native-browser-state", { detail: state }),
+                    new CustomEvent("max:native-browser-state", { detail: state }),
                   );
                   return { ok: true, tabId: message.tabId };
                 }

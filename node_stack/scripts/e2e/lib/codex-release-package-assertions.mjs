@@ -24,22 +24,22 @@ export function assertCodexReleasePackageContract(params) {
     throw new Error(`unsupported Codex release platform: ${platform}/${arch}`);
   }
 
-  const candidate = readJson("/tmp/aurotrone-candidate-codex-package.json");
+  const candidate = readJson("/tmp/max-candidate-codex-package.json");
   const expectedVersion = candidate.dependencies?.["@openai/codex"];
   const pluginPackage = readJson(params.pluginPackageJson);
   const dependency = pluginPackage.dependencies?.["@openai/codex"];
   if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/u.test(expectedVersion) || dependency !== expectedVersion) {
     throw new Error(
-      `@aurotrone/codex must depend on @openai/codex ${expectedVersion}; found ${String(dependency)}`,
+      `@max/codex must depend on @openai/codex ${expectedVersion}; found ${String(dependency)}`,
     );
   }
-  const requiredPlatformPackages = pluginPackage.aurotrone?.install?.requiredPlatformPackages;
+  const requiredPlatformPackages = pluginPackage.max?.install?.requiredPlatformPackages;
   if (
     !Array.isArray(requiredPlatformPackages) ||
     !requiredPlatformPackages.includes(target.alias)
   ) {
     throw new Error(
-      `@aurotrone/codex manifest does not require current platform alias ${target.alias}`,
+      `@max/codex manifest does not require current platform alias ${target.alias}`,
     );
   }
 

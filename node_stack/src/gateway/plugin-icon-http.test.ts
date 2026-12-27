@@ -3,7 +3,7 @@ import fs, { mkdirSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenLoopback } from "../../test/helpers/gateway-integration-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -82,7 +82,7 @@ const PNG_BYTES = Buffer.from(
 const NORMALIZED_PNG_BYTES = Buffer.from("normalized-png");
 const fixtureDirs = useAutoCleanupTempDirTracker(afterAll);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const iconFixtureDir = fixtureDirs.make("aurotrone-plugin-icon-");
+const iconFixtureDir = fixtureDirs.make("max-plugin-icon-");
 const localIconPath = path.join(iconFixtureDir, "icon.png");
 writeFileSync(localIconPath, PNG_BYTES);
 const ACTIVITY_SVG =
@@ -90,31 +90,31 @@ const ACTIVITY_SVG =
 const activityIconPath = path.join(iconFixtureDir, "activity.svg");
 const ACTIVITY_ROUTE = {
   label: "activity",
-  pathname: "/__aurotrone__/plugin-activity-icon/firecrawl",
+  pathname: "/__max__/plugin-activity-icon/firecrawl",
 };
 const ICO_BYTES = Buffer.from([
   0, 0, 1, 0, 1, 0, 16, 16, 0, 0, 1, 0, 32, 0, 0, 0, 0, 0, 22, 0, 0, 0,
 ]);
 const CATALOG_ICON_URL = "https://cdn.example.test/setup-tool.svg";
 const ICON_ROUTES = [
-  { label: "plugin", pathname: "/__aurotrone__/plugin-icon/firecrawl" },
+  { label: "plugin", pathname: "/__max__/plugin-icon/firecrawl" },
   {
     label: "catalog",
-    pathname: `/__aurotrone__/catalog-icon/${encodeURIComponent(CATALOG_ICON_URL)}`,
+    pathname: `/__max__/catalog-icon/${encodeURIComponent(CATALOG_ICON_URL)}`,
   },
 ] as const;
 const ALL_ICON_ROUTES = [
   ...ICON_ROUTES,
-  { label: "favicon", pathname: "/__aurotrone__/link-favicon/example.com" },
+  { label: "favicon", pathname: "/__max__/link-favicon/example.com" },
 ];
 const INVALID_ICON_ROUTES = [
-  { label: "blank plugin id", pathname: "/__aurotrone__/plugin-icon/" },
-  { label: "invalid plugin id", pathname: "/__aurotrone__/plugin-icon/%20" },
-  { label: "malformed plugin id", pathname: "/__aurotrone__/plugin-icon/%zz" },
-  { label: "nested plugin id", pathname: "/__aurotrone__/plugin-icon/one/two" },
+  { label: "blank plugin id", pathname: "/__max__/plugin-icon/" },
+  { label: "invalid plugin id", pathname: "/__max__/plugin-icon/%20" },
+  { label: "malformed plugin id", pathname: "/__max__/plugin-icon/%zz" },
+  { label: "nested plugin id", pathname: "/__max__/plugin-icon/one/two" },
   ...["", "%20", "%zz", "one/two"].map((value) => ({
     label: `invalid activity plugin ${value}`,
-    pathname: `/__aurotrone__/plugin-activity-icon/${value}`,
+    pathname: `/__max__/plugin-activity-icon/${value}`,
   })),
   ...["tool=", "tool=../secret", "tool=a&tool=b", "tool=a%2Fb", `tool=${"a".repeat(129)}`].map(
     (query) => ({
@@ -122,9 +122,9 @@ const INVALID_ICON_ROUTES = [
       pathname: `${ACTIVITY_ROUTE.pathname}?${query}`,
     }),
   ),
-  { label: "blank catalog URL", pathname: "/__aurotrone__/catalog-icon/" },
-  { label: "malformed catalog URL", pathname: "/__aurotrone__/catalog-icon/%zz" },
-  { label: "nested catalog URL", pathname: "/__aurotrone__/catalog-icon/one/two" },
+  { label: "blank catalog URL", pathname: "/__max__/catalog-icon/" },
+  { label: "malformed catalog URL", pathname: "/__max__/catalog-icon/%zz" },
+  { label: "nested catalog URL", pathname: "/__max__/catalog-icon/one/two" },
 ] as const;
 
 let port = 0;
@@ -211,7 +211,7 @@ describe("Control UI plugin and catalog icon routes", () => {
     configForRequest = () => ({
       gateway: { controlUi: { automaticallyFetchFavicons: false } },
     });
-    const response = await request("/__aurotrone__/link-favicon/example.com");
+    const response = await request("/__max__/link-favicon/example.com");
 
     expect(response.status).toBe(404);
     expect(mocks.authorize).toHaveBeenCalledOnce();
@@ -232,14 +232,14 @@ describe("Control UI plugin and catalog icon routes", () => {
       gateway: { controlUi: { automaticallyFetchFavicons: true } },
     });
 
-    const response = await request(`/__aurotrone__/link-favicon/${encodeURIComponent(hostname)}`);
+    const response = await request(`/__max__/link-favicon/${encodeURIComponent(hostname)}`);
 
     expect(response.status).toBe(404);
     expect(mocks.readRemoteMediaBuffer).not.toHaveBeenCalled();
   });
 
   it("fetches by default only through the fixed HTTPS path and strict media guard", async () => {
-    const response = await request("/__aurotrone__/link-favicon/Example.COM");
+    const response = await request("/__max__/link-favicon/Example.COM");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-disposition")).toBe('attachment; filename="link-favicon"');
@@ -278,7 +278,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       run: async (gateway) => {
         const started = process.hrtime.bigint();
         const favicon = sendRequest(gateway, {
-          path: "/__aurotrone__/link-favicon/example.com",
+          path: "/__max__/link-favicon/example.com",
         });
         await validationStarted.promise;
         const health = sendRequest(gateway, { path: "/healthz" });
@@ -301,7 +301,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       contentType: "image/vnd.microsoft.icon",
     });
 
-    const response = await request("/__aurotrone__/link-favicon/github.com");
+    const response = await request("/__max__/link-favicon/github.com");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/x-icon");
@@ -342,7 +342,7 @@ describe("Control UI plugin and catalog icon routes", () => {
     { contentType: "image/png", iconPath: "/assets/favicon.png", buffer: PNG_BYTES },
     {
       contentType: "image/svg+xml",
-      iconPath: "/assets/aurotrone.svg",
+      iconPath: "/assets/max.svg",
       buffer: Buffer.from(ACTIVITY_SVG),
     },
   ])(
@@ -366,7 +366,7 @@ describe("Control UI plugin and catalog icon routes", () => {
         };
       });
 
-      const response = await request("/__aurotrone__/link-favicon/docs.example");
+      const response = await request("/__max__/link-favicon/docs.example");
 
       expect(response.status).toBe(200);
       expect(Buffer.from(await response.arrayBuffer())).toEqual(
@@ -396,8 +396,8 @@ describe("Control UI plugin and catalog icon routes", () => {
     });
     mocks.readRemoteMediaBuffer.mockRejectedValueOnce(new Error("upstream failed"));
 
-    const first = await request("/__aurotrone__/link-favicon/missing.example");
-    const second = await request("/__aurotrone__/link-favicon/missing.example");
+    const first = await request("/__max__/link-favicon/missing.example");
+    const second = await request("/__max__/link-favicon/missing.example");
 
     expect(first.status).toBe(404);
     expect(second.status).toBe(404);
@@ -405,9 +405,9 @@ describe("Control UI plugin and catalog icon routes", () => {
   });
 
   it("bounds favicon work without blocking cached icons or caching capacity rejection", async () => {
-    const cachedPath = "/__aurotrone__/link-favicon/cached.example";
-    const overflowPath = "/__aurotrone__/link-favicon/overflow.example";
-    const heldPrefix = "/__aurotrone__/link-favicon/held-";
+    const cachedPath = "/__max__/link-favicon/cached.example";
+    const overflowPath = "/__max__/link-favicon/overflow.example";
+    const heldPrefix = "/__max__/link-favicon/held-";
     const releaseFetches = createDeferredCore();
     const heldReceived = createDeferredCore();
     const cachedReceived = createDeferredCore<ServerResponse>();
@@ -457,7 +457,7 @@ describe("Control UI plugin and catalog icon routes", () => {
         cachedReceived.promise,
         overflowReceived.promise,
       ]);
-      expect(await requestIcon("/__aurotrone__/link-favicon/localhost")).toBe(404);
+      expect(await requestIcon("/__max__/link-favicon/localhost")).toBe(404);
 
       expect(activeFetches).toBe(4);
       expect(mocks.readRemoteMediaBuffer).toHaveBeenCalledTimes(5);
@@ -594,7 +594,7 @@ describe("Control UI plugin and catalog icon routes", () => {
   it("does not use arbitrary remote URL parameters when no package icon exists", async () => {
     mocks.resolveIconSource.mockResolvedValueOnce([]);
     const response = await request(
-      "/__aurotrone__/plugin-icon/firecrawl?url=http%3A%2F%2F127.0.0.1%2Fsecret",
+      "/__max__/plugin-icon/firecrawl?url=http%3A%2F%2F127.0.0.1%2Fsecret",
     );
 
     expect(response.status).toBe(404);
@@ -615,7 +615,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       },
     ]);
 
-    const response = await request("/__aurotrone__/plugin-icon/local-plugin");
+    const response = await request("/__max__/plugin-icon/local-plugin");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
@@ -651,7 +651,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       }
     });
     try {
-      const response = await request("/__aurotrone__/plugin-icon/empty-package");
+      const response = await request("/__max__/plugin-icon/empty-package");
       expect(response.status).toBe(404);
       expect(tracked?.closed).toBe(true);
     } finally {
@@ -667,7 +667,7 @@ describe("Control UI plugin and catalog icon routes", () => {
   });
 
   it("rejects a package icon redirected outside its package after discovery", async () => {
-    const fixtureRoot = tempDirs.make("aurotrone-plugin-icon-swap-");
+    const fixtureRoot = tempDirs.make("max-plugin-icon-swap-");
     const packageRoot = path.join(fixtureRoot, "package");
     const assetsPath = path.join(packageRoot, "assets");
     const displacedAssetsPath = path.join(packageRoot, "assets-original");
@@ -687,7 +687,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       },
     ]);
 
-    const response = await request("/__aurotrone__/plugin-icon/swapped-package");
+    const response = await request("/__max__/plugin-icon/swapped-package");
 
     expect(response.status).toBe(404);
     expect(mocks.encodeImage).not.toHaveBeenCalled();
@@ -696,7 +696,7 @@ describe("Control UI plugin and catalog icon routes", () => {
   it.skipIf(process.platform === "win32")(
     "rejects a substituted package icon FIFO without waiting for a writer",
     async () => {
-      const fixtureRoot = tempDirs.make("aurotrone-plugin-icon-fifo-");
+      const fixtureRoot = tempDirs.make("max-plugin-icon-fifo-");
       const iconPath = path.join(fixtureRoot, "icon.png");
       execFileSync("mkfifo", [iconPath]);
       mocks.resolveIconSource.mockResolvedValueOnce([
@@ -710,7 +710,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       const startedAt = performance.now();
 
       try {
-        const response = await request("/__aurotrone__/plugin-icon/fifo-package");
+        const response = await request("/__max__/plugin-icon/fifo-package");
 
         expect(response.status).toBe(404);
         expect(performance.now() - startedAt).toBeLessThan(200);
@@ -723,7 +723,7 @@ describe("Control UI plugin and catalog icon routes", () => {
 
   it("resolves encoded catalog URLs through the server-owned allowlist", async () => {
     const iconUrl = CATALOG_ICON_URL;
-    const response = await request(`/__aurotrone__/catalog-icon/${encodeURIComponent(iconUrl)}`);
+    const response = await request(`/__max__/catalog-icon/${encodeURIComponent(iconUrl)}`);
 
     expect(response.status).toBe(200);
     expect(mocks.resolveCatalogIconUrl).toHaveBeenCalledWith({
@@ -738,7 +738,7 @@ describe("Control UI plugin and catalog icon routes", () => {
   it("does not fetch catalog URLs rejected by the server-owned allowlist", async () => {
     mocks.resolveCatalogIconUrl.mockReturnValueOnce(undefined);
     const response = await request(
-      `/__aurotrone__/catalog-icon/${encodeURIComponent("https://untrusted.example/icon.png")}`,
+      `/__max__/catalog-icon/${encodeURIComponent("https://untrusted.example/icon.png")}`,
     );
 
     expect(response.status).toBe(404);
@@ -797,13 +797,13 @@ describe("Control UI plugin and catalog icon routes", () => {
 
   it("accepts one canonical scoped plugin id encoded as a single path segment", async () => {
     const response = await request(
-      `/__aurotrone__/plugin-icon/${encodeURIComponent("@expediagroup/expedia-aurotrone")}`,
+      `/__max__/plugin-icon/${encodeURIComponent("@expediagroup/expedia-max")}`,
     );
 
     expect(response.status).toBe(200);
     expect(mocks.resolveIconSource).toHaveBeenCalledWith({
       config: testConfig,
-      pluginId: "@expediagroup/expedia-aurotrone",
+      pluginId: "@expediagroup/expedia-max",
     });
   });
 
@@ -811,11 +811,11 @@ describe("Control UI plugin and catalog icon routes", () => {
     const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
     try {
       mocks.encodeImage.mockResolvedValueOnce({ data: PNG_BYTES });
-      const first = await request("/__aurotrone__/plugin-icon/firecrawl");
+      const first = await request("/__max__/plugin-icon/firecrawl");
       const etag = first.headers.get("etag");
-      const cached = await request("/__aurotrone__/plugin-icon/firecrawl");
+      const cached = await request("/__max__/plugin-icon/firecrawl");
       now.mockReturnValue(1_000 + PLUGIN_ICON_CACHE_TTL_MS + 1);
-      const refreshed = await request("/__aurotrone__/plugin-icon/firecrawl", {
+      const refreshed = await request("/__max__/plugin-icon/firecrawl", {
         headers: { "If-None-Match": etag ?? "" },
       });
 
@@ -834,7 +834,7 @@ describe("Control UI plugin and catalog icon routes", () => {
 
   it("returns not found when plugin metadata is absent or catalog image validation fails", async () => {
     mocks.resolveIconSource.mockResolvedValueOnce([]);
-    const missing = await request("/__aurotrone__/plugin-icon/missing");
+    const missing = await request("/__max__/plugin-icon/missing");
     expect(missing.status).toBe(404);
 
     mocks.readRemoteMediaBuffer.mockResolvedValueOnce({
@@ -842,7 +842,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       contentType: "text/html",
     });
     const invalid = await request(
-      `/__aurotrone__/catalog-icon/${encodeURIComponent("https://cdn.example.test/not-an-image")}`,
+      `/__max__/catalog-icon/${encodeURIComponent("https://cdn.example.test/not-an-image")}`,
     );
     expect(invalid.status).toBe(404);
 
@@ -851,7 +851,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       contentType: "image/png",
     });
     const mislabeled = await request(
-      `/__aurotrone__/catalog-icon/${encodeURIComponent("https://cdn.example.test/mislabeled")}`,
+      `/__max__/catalog-icon/${encodeURIComponent("https://cdn.example.test/mislabeled")}`,
     );
     expect(mislabeled.status).toBe(404);
 
@@ -861,13 +861,13 @@ describe("Control UI plugin and catalog icon routes", () => {
       contentType: "image/png",
     });
     const oversized = await request(
-      `/__aurotrone__/catalog-icon/${encodeURIComponent("https://cdn.example.test/oversized")}`,
+      `/__max__/catalog-icon/${encodeURIComponent("https://cdn.example.test/oversized")}`,
     );
     expect(oversized.status).toBe(404);
 
     mocks.readRemoteMediaBuffer.mockRejectedValueOnce(new Error("upstream failed"));
     const failed = await request(
-      `/__aurotrone__/catalog-icon/${encodeURIComponent("https://cdn.example.test/broken")}`,
+      `/__max__/catalog-icon/${encodeURIComponent("https://cdn.example.test/broken")}`,
     );
     expect(failed.status).toBe(404);
   });
@@ -890,7 +890,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       void handlePluginIconHttpRequest(req, res, {
         auth: { mode: "token", token: "test-token", allowTailscale: false },
         config: {},
-        basePath: "/aurotrone",
+        basePath: "/max",
       }).then((handled) => {
         if (!handled) {
           res.statusCode = 404;
@@ -906,7 +906,7 @@ describe("Control UI plugin and catalog icon routes", () => {
       const handledPort = (handledServer.address() as AddressInfo).port;
       for (const { pathname } of [...ICON_ROUTES, ACTIVITY_ROUTE]) {
         for (const method of ["GET", "HEAD"]) {
-          const response = await fetch(`http://127.0.0.1:${handledPort}/aurotrone${pathname}`, {
+          const response = await fetch(`http://127.0.0.1:${handledPort}/max${pathname}`, {
             headers: { Authorization: "Bearer test-token" },
             method,
           });
@@ -936,7 +936,7 @@ describe("compact plugin activity icons", () => {
     }));
     const fallback = await request(ACTIVITY_ROUTE.pathname);
     const override = await request(`${ACTIVITY_ROUTE.pathname}?tool=functions.search`);
-    const branding = await request("/__aurotrone__/plugin-icon/firecrawl");
+    const branding = await request("/__max__/plugin-icon/firecrawl");
     expect(await fallback.text()).toBe(ACTIVITY_SVG);
     expect(await override.text()).toBe(overrideSvg);
     expect(fallback.headers.get("etag")).not.toBe(override.headers.get("etag"));
@@ -1032,7 +1032,7 @@ describe("hard-linked bundled plugin icons", () => {
       { kind: "file", path: linked, rootPath: iconFixtureDir, rejectHardlinks: false },
     ]);
 
-    const response = await request("/__aurotrone__/plugin-icon/local-plugin");
+    const response = await request("/__max__/plugin-icon/local-plugin");
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
@@ -1046,7 +1046,7 @@ describe("hard-linked bundled plugin icons", () => {
       { kind: "file", path: linked, rootPath: iconFixtureDir, rejectHardlinks: true },
     ]);
 
-    expect((await request("/__aurotrone__/plugin-icon/local-plugin")).status).toBe(404);
+    expect((await request("/__max__/plugin-icon/local-plugin")).status).toBe(404);
   });
 
   it("keeps rejecting hard links when the source omits the policy flag", async () => {
@@ -1055,7 +1055,7 @@ describe("hard-linked bundled plugin icons", () => {
       { kind: "file", path: linked, rootPath: iconFixtureDir },
     ]);
 
-    expect((await request("/__aurotrone__/plugin-icon/local-plugin")).status).toBe(404);
+    expect((await request("/__max__/plugin-icon/local-plugin")).status).toBe(404);
   });
 
   it("serves a hard-linked bundled activity icon", async () => {

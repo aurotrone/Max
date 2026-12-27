@@ -4,12 +4,12 @@ import path from "node:path";
 import { vi } from "vitest";
 import acpx from "../../extensions/acpx/index.js";
 import anthropic from "../../extensions/anthropic/index.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { createPluginRecord } from "../../src/plugins/loader-records.js";
 import { createRuntimeTestRegistry } from "../../src/plugins/registry-runtime.test-helpers.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
 
-export function createNativeCatalogTestRegistry(config: AurotroneConfig) {
+export function createNativeCatalogTestRegistry(config: MaxConfig) {
   const builder = createRuntimeTestRegistry(createPluginRuntime());
   for (const plugin of [anthropic, acpx]) {
     const record = createPluginRecord({
@@ -34,8 +34,8 @@ export async function createNativeExportFixture(
   const piDir = path.join(root, ".pi", "agent", "sessions", "project");
   vi.stubEnv("HOME", root);
   vi.stubEnv("USERPROFILE", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, ".aurotrone"));
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, ".max"));
   vi.stubEnv("CLAUDE_CONFIG_DIR", claudeDir);
   vi.stubEnv("PI_CODING_AGENT_DIR", path.join(root, ".pi", "agent"));
   vi.stubEnv("PI_CODING_AGENT_SESSION_DIR", piDir);

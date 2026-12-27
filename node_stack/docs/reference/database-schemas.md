@@ -1,15 +1,15 @@
 ---
-summary: "Aurotrone database locations, schema versions, integrity checks, and downgrade recovery"
+summary: "Max database locations, schema versions, integrity checks, and downgrade recovery"
 read_when:
   - Diagnosing a newer database schema error
   - Checking database compatibility before an update or downgrade
   - Proposing a SQLite or persistent-store change
   - Preparing storage operations for another database backend
-  - Recovering a database for an older Aurotrone release
+  - Recovering a database for an older Max release
 title: "Database schemas"
 ---
 
-Aurotrone stores control-plane state in one shared state database and agent data in one database per agent. SQLite is the default; shared state and agent stores also support the [PostgreSQL engine](/gateway/postgresql) (PostgreSQL 16 or newer). Client private identities and token caches stay in a separate local SQLite file, even with a PostgreSQL or remote Gateway: see [local client credentials](/reference/database-schemas/versioning#local-client-credentials).
+Max stores control-plane state in one shared state database and agent data in one database per agent. SQLite is the default; shared state and agent stores also support the [PostgreSQL engine](/gateway/postgresql) (PostgreSQL 16 or newer). Client private identities and token caches stay in a separate local SQLite file, even with a PostgreSQL or remote Gateway: see [local client credentials](/reference/database-schemas/versioning#local-client-credentials).
 
 Open the page that matches your task:
 
@@ -19,10 +19,10 @@ Open the page that matches your task:
 | [Database layout](/reference/database-schemas/layout)                                                                                              | The two database roles, their on-disk paths, and the tables behind individual features.                  |
 | [Versioning contract](/reference/database-schemas/versioning)                                                                                      | How schema versions are recorded, when a bump is required, and how updaters cross one.                   |
 | [Per-person and companion storage](/reference/database-schemas/personal-data)                                                                      | Personal GitHub connections, personal model accounts, and Apple companion delivery journals.             |
-| [Storage changes and release preflight](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md) | Preparing for another backend, the material-change review checkpoint, and `aurotrone database preflight`. |
-| [Database access in workers](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/worker-access.md)              | Moving runtime reads and writes off the Gateway main thread while preserving their owners.               |
-| [Database code change rules](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/code-change-rules.md)          | Changing SQL, database workers, transactions, integrity checks, or DB-backed caches.                     |
-| [Worker migration inventory](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/worker-access-inventory.md)    | Reproducing the synchronous-access inventory and choosing the next migration.                            |
+| [Storage changes and release preflight](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md) | Preparing for another backend, the material-change review checkpoint, and `max database preflight`. |
+| [Database access in workers](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/worker-access.md)              | Moving runtime reads and writes off the Gateway main thread while preserving their owners.               |
+| [Database code change rules](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/code-change-rules.md)          | Changing SQL, database workers, transactions, integrity checks, or DB-backed caches.                     |
+| [Worker migration inventory](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/worker-access-inventory.md)    | Reproducing the synchronous-access inventory and choosing the next migration.                            |
 | [Agent schema history](/reference/database-schemas/agent-schema-history)                                                                           | Per-agent database schema versions, their changes, and their first releases.                             |
 | [State schema history](/reference/database-schemas/state-schema-history)                                                                           | Shared state database schema versions, their changes, and their first releases.                          |
 | [Integrity, troubleshooting, and recovery](/reference/database-schemas/integrity-and-recovery)                                                     | Integrity checks, common database errors, and the supported downgrade recovery path.                     |
@@ -31,15 +31,15 @@ If an error names a newer schema version, go to [troubleshooting](/reference/dat
 
 ## What to expect
 
-- **Migrations run forward only.** Gateway startup migrates older SQLite and PostgreSQL stores in place, usually without a backup. `aurotrone doctor --fix` runs the same migrations offline and backs up first. See [migration backups](/reference/database-schemas/versioning#declared-migration-backup-scopes). Older builds refuse databases they cannot read safely.
+- **Migrations run forward only.** Gateway startup migrates older SQLite and PostgreSQL stores in place, usually without a backup. `max doctor --fix` runs the same migrations offline and backs up first. See [migration backups](/reference/database-schemas/versioning#declared-migration-backup-scopes). Older builds refuse databases they cannot read safely.
 - **The Gateway owns its databases.** CLI, Doctor, cron, and plugin processes must send writes through the Gateway or hold exclusive ownership while it is stopped. Do not edit a database with external SQL while the Gateway runs.
-- **Startup checks schemas, not integrity.** A Gateway start never runs or schedules a full-database scan. An explicit `aurotrone doctor` run does a quick integrity check plus full checks of affected tables; startup and update migrations run targeted checks only. Run `aurotrone doctor --full-integrity-check` for a full scan. See [integrity checks](/reference/database-schemas/integrity-and-recovery#integrity-checks).
-- **One bad agent store does not stop the others.** An incompatible secondary agent database refuses that agent's sessions with `aurotrone doctor --fix` guidance. Shared-state and required system-agent checks remain strict. Stores of agents you no longer configure are left for Doctor to inspect.
+- **Startup checks schemas, not integrity.** A Gateway start never runs or schedules a full-database scan. An explicit `max doctor` run does a quick integrity check plus full checks of affected tables; startup and update migrations run targeted checks only. Run `max doctor --full-integrity-check` for a full scan. See [integrity checks](/reference/database-schemas/integrity-and-recovery#integrity-checks).
+- **One bad agent store does not stop the others.** An incompatible secondary agent database refuses that agent's sessions with `max doctor --fix` guidance. Shared-state and required system-agent checks remain strict. Stores of agents you no longer configure are left for Doctor to inspect.
 - **File permissions are set on open.** Agent databases get private file and directory modes when opened. If permissions drift, the next open or explicit maintenance repairs them.
 - **Old `<database>.seal` files are ignored.** They come from an earlier release.
-- **File imports leave receipts.** [`aurotrone doctor --fix`](/cli/doctor) owns file-to-SQLite migrations and records each one in the shared `migration_runs` and `migration_sources` tables. A step blocked by an earlier refusal includes `originatingRefusal` with `stepId`, `code`, and `message` naming the first failure. See [legacy state migration](/cli/doctor/state-migrations).
+- **File imports leave receipts.** [`max doctor --fix`](/cli/doctor) owns file-to-SQLite migrations and records each one in the shared `migration_runs` and `migration_sources` tables. A step blocked by an earlier refusal includes `originatingRefusal` with `stepId`, `code`, and `message` naming the first failure. See [legacy state migration](/cli/doctor/state-migrations).
 
-If a channel-identity write keeps timing out, its error names the failed operation. Run `aurotrone gateway status --deep` before retrying.
+If a channel-identity write keeps timing out, its error names the failed operation. Run `max gateway status --deep` before retrying.
 
 ### Heavy read warnings on Linux
 
@@ -60,7 +60,7 @@ The warning also carries the agent ID for transcript workers and the last transa
 Use this command to repair an existing session's selected skill revision and repository checkpoint without restoring the full database. Stop the Gateway first; the command refuses a serving owner.
 
 ```bash
-aurotrone database restore-session-dependencies --input <directory> --sha256 <request-sha256>
+max database restore-session-dependencies --input <directory> --sha256 <request-sha256>
 ```
 
 The private input directory contains:
@@ -68,7 +68,7 @@ The private input directory contains:
 - `request.json`: version 1, `sourceSha256`, current canonical `profileId`, `agentId`, `sessionKey`, exact `sessionId`, `skillId`, `skillRevision`, and `workspaceId`.
 - `shared.sqlite`: a closed single-file current-schema capture, with no WAL, SHM, or journal companions.
 - `skill-revision/`: the selected immutable library tree, including `SKILL.md`.
-- `workspace.git/`: the selected checkpoint store with its original `refs/aurotrone/worker-results/...` ref.
+- `workspace.git/`: the selected checkpoint store with its original `refs/max/worker-results/...` ref.
 
 `--sha256` is the checksum of the request; `sourceSha256` is the checksum of the database capture. The command refuses the repair when:
 
@@ -92,14 +92,14 @@ For a retained repository, add `retained: { "expectedSha256": "<sha256>" }` to t
 
 ## Changing a schema
 
-This section is for contributors. Before you change a schema, durability, retention, or permissions, record maintainer acceptance at the [review checkpoint](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#review-checkpoint-for-material-changes). Every version bump needs it, and keeping the version unchanged is not an exemption. Then follow the [database code change rules](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/code-change-rules.md).
+This section is for contributors. Before you change a schema, durability, retention, or permissions, record maintainer acceptance at the [review checkpoint](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#review-checkpoint-for-material-changes). Every version bump needs it, and keeping the version unchanged is not an exemption. Then follow the [database code change rules](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/code-change-rules.md).
 
 ## Related
 
 - [Backups](/install/backups): archives, per-database snapshots, scheduling, and offsite copies
 - [Updating](/install/updating): the verified backup to take before a schema bump, and rollback
 - [Doctor](/gateway/doctor): repairs, migrations, and health checks
-- [`aurotrone doctor`](/cli/doctor) and [`aurotrone update`](/cli/update): CLI reference
+- [`max doctor`](/cli/doctor) and [`max update`](/cli/update): CLI reference
 
 ## Where each section moved
 
@@ -121,13 +121,13 @@ Links to the previous single-page version still resolve here. Each entry points 
 - <a id="personal-github-connections-and-publication" />[Personal GitHub connections and publication](/reference/database-schemas/personal-data#personal-github-connections-and-publication)
 - <a id="personal-model-accounts" />[Personal model accounts](/reference/database-schemas/personal-data#personal-model-accounts)
 - <a id="apple-companion-delivery-journals" />[Apple companion delivery journals](/reference/database-schemas/personal-data#apple-companion-delivery-journals)
-- <a id="preparing-for-another-database-backend" />[Preparing for another database backend](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#preparing-for-another-database-backend)
-- <a id="keep-operations-at-the-owning-store" />[Keep operations at the owning store](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#keep-operations-at-the-owning-store)
-- <a id="preserve-the-data-and-concurrency-contracts" />[Preserve the data and concurrency contracts](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#preserve-the-data-and-concurrency-contracts)
-- <a id="keep-engine-specific-capabilities-owned" />[Keep engine-specific capabilities owned](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#keep-engine-specific-capabilities-owned)
-- <a id="review-checkpoint-for-material-changes" />[Review checkpoint for material changes](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#review-checkpoint-for-material-changes)
-- <a id="preflight-a-target-release" />[Preflight a target release](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#preflight-a-target-release)
-  - <a id="preflight-an-explicit-agent-copy" />[Preflight an explicit agent copy](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#preflight-an-explicit-agent-copy)
+- <a id="preparing-for-another-database-backend" />[Preparing for another database backend](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#preparing-for-another-database-backend)
+- <a id="keep-operations-at-the-owning-store" />[Keep operations at the owning store](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#keep-operations-at-the-owning-store)
+- <a id="preserve-the-data-and-concurrency-contracts" />[Preserve the data and concurrency contracts](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#preserve-the-data-and-concurrency-contracts)
+- <a id="keep-engine-specific-capabilities-owned" />[Keep engine-specific capabilities owned](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#keep-engine-specific-capabilities-owned)
+- <a id="review-checkpoint-for-material-changes" />[Review checkpoint for material changes](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#review-checkpoint-for-material-changes)
+- <a id="preflight-a-target-release" />[Preflight a target release](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#preflight-a-target-release)
+  - <a id="preflight-an-explicit-agent-copy" />[Preflight an explicit agent copy](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#preflight-an-explicit-agent-copy)
 - <a id="agent-schema-history" />[Agent schema history](/reference/database-schemas/agent-schema-history#agent-schema-history)
 - <a id="creator-namespace-migration" />[Creator namespace migration](/reference/database-schemas/agent-schema-history#creator-namespace-migration)
 - <a id="participant-identity-migration" />[Participant identity migration](/reference/database-schemas/agent-schema-history#participant-identity-migration)

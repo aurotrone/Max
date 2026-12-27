@@ -13,8 +13,8 @@ it.runIf(process.platform !== "win32")(
       kind: "system",
       system: {
         scope: "system",
-        unitName: "aurotrone-production.service",
-        unitPath: "/etc/systemd/system/aurotrone-production.service",
+        unitName: "max-production.service",
+        unitPath: "/etc/systemd/system/max-production.service",
       },
     });
     const result = await runManagedServiceManagerBoundary("systemd", {
@@ -28,7 +28,7 @@ it.runIf(process.platform !== "win32")(
     expect(result.run?.steps).toContainEqual(
       expect.objectContaining({
         step: "warning:managed-service-reconciliation",
-        detail: expect.stringContaining("sudo systemctl restart aurotrone-production.service"),
+        detail: expect.stringContaining("sudo systemctl restart max-production.service"),
       }),
     );
     expect(result.commands).toEqual([]);

@@ -356,7 +356,7 @@ function draftAuthority(
     ) {
       throw new TemplateProjectError(
         "human_required",
-        "Create, review, and publish Templates from the Aurotrone app while connected as an administrator.",
+        "Create, review, and publish Templates from the Max app while connected as an administrator.",
       );
     }
     options.sessionMutationCommitGuard?.();
@@ -536,7 +536,7 @@ export const templatesDraftsHandlers: GatewayRequestHandlers = {
             if (!hasCurrentPersonalGatewaySource(options.client, context)) {
               throw new TemplateProjectError(
                 "human_required",
-                "Create, review, and publish Templates from the Aurotrone app while connected as an administrator.",
+                "Create, review, and publish Templates from the Max app while connected as an administrator.",
               );
             }
             options.sessionMutationCommitGuard?.();

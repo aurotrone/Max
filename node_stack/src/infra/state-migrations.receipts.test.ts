@@ -3,10 +3,10 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   markLegacyMigrationSourceRemoved,
   readLegacyMigrationReceipt,
@@ -18,7 +18,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
@@ -37,9 +37,9 @@ it("preserves persisted source-key hashing with optional ownership scope", () =>
 });
 
 it("records, rejects duplicates, removes, and resumes a receipt without replacing its report", () => {
-  const stateDir = tempDirs.make("aurotrone-migration-receipts-");
+  const stateDir = tempDirs.make("max-migration-receipts-");
   const sourcePath = path.join(stateDir, "legacy.json");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const receipt = {
     sourceKey: resolveLegacyMigrationSourceKey("test-json", sourcePath),
     migrationKind: "legacy-test-json",
@@ -52,9 +52,9 @@ it("records, rejects duplicates, removes, and resumes a receipt without replacin
     now: 123,
     reportJson: '{"preserved":true}',
   };
-  const { db: database } = openAurotroneStateDatabase({ env });
+  const { db: database } = openMaxStateDatabase({ env });
   const write = (run: (connection: typeof database) => void) =>
-    runAurotroneStateWriteTransaction(({ db: connection }) => run(connection), { env });
+    runMaxStateWriteTransaction(({ db: connection }) => run(connection), { env });
   write((connection) => recordLegacyMigrationReceipt(connection, receipt));
   const source = () =>
     database.prepare("SELECT * FROM migration_sources WHERE source_key = ?").get(receipt.sourceKey);

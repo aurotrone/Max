@@ -24,7 +24,7 @@ import {
 import { linkPnpmBootstrapShellTools } from "./test-helpers.js";
 
 export function runInstallerFixtureShell(script: string, env: NodeJS.ProcessEnv = {}) {
-  const root = mkdtempSync(join(tmpdir(), "aurotrone-install-home-"));
+  const root = mkdtempSync(join(tmpdir(), "max-install-home-"));
   try {
     const home = env.HOME ?? root;
     return spawnSync("/bin/bash", ["--noprofile", "--norc", "-c", script], {
@@ -32,11 +32,11 @@ export function runInstallerFixtureShell(script: string, env: NodeJS.ProcessEnv 
       env: {
         ...process.env,
         ZDOTDIR: undefined,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_PREFIX: undefined,
-        AUROTRONE_PROFILE: undefined,
+        MAX_HOME: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_PREFIX: undefined,
+        MAX_PROFILE: undefined,
         NPM_CONFIG_PREFIX: undefined,
         npm_config_prefix: join(home, "npm-prefix"),
         NPM_CONFIG_USERCONFIG: undefined,
@@ -47,8 +47,8 @@ export function runInstallerFixtureShell(script: string, env: NodeJS.ProcessEnv 
         HOME: home,
         BASH_ENV: "",
         ENV: "",
-        AUROTRONE_INSTALL_SH_NO_RUN: "1",
-        AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1",
+        MAX_INSTALL_SH_NO_RUN: "1",
+        MAX_INSTALL_CLI_SH_NO_RUN: "1",
       },
     });
   } finally {
@@ -70,10 +70,10 @@ export function defineInstallerShellIsolationContract({
 }: InstallerContract) {
   it("pins source-only guards and a disposable global npm prefix", () => {
     const result = runShell(
-      `[[ "$AUROTRONE_INSTALL_SH_NO_RUN" == 1 && "$AUROTRONE_INSTALL_CLI_SH_NO_RUN" == 1 ]] || exit 91
+      `[[ "$MAX_INSTALL_SH_NO_RUN" == 1 && "$MAX_INSTALL_CLI_SH_NO_RUN" == 1 ]] || exit 91
        [[ "$npm_config_prefix" == "$HOME/npm-prefix" && -z "$NPM_CONFIG_PREFIX" ]] || exit 92
        printf '%s' "$HOME"`,
-      { AUROTRONE_INSTALL_SH_NO_RUN: "0", AUROTRONE_INSTALL_CLI_SH_NO_RUN: "0" },
+      { MAX_INSTALL_SH_NO_RUN: "0", MAX_INSTALL_CLI_SH_NO_RUN: "0" },
     );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).not.toBe(process.env.HOME);
@@ -83,7 +83,7 @@ export function defineInstallerShellIsolationContract({
   it.each(["0", "1"])(
     "isolates installer shell startup and logout files at SHLVL=%s",
     (shellLevel) => {
-      const root = createTempDir("aurotrone-install-shell-env-");
+      const root = createTempDir("max-install-shell-env-");
       const home = join(root, "fixture home");
       const calls = join(root, "startup-calls");
       mkdirSync(home);
@@ -179,7 +179,7 @@ export function defineInstallerPnpmContract({
   ])(
     "keeps selected pnpm through install and nested build (%s, %s, failure=%s)",
     (mode, version, failure) => {
-      const tmp = createTempDir("aurotrone-install-pnpm-boundary-");
+      const tmp = createTempDir("max-install-pnpm-boundary-");
       const bin = join(tmp, "bin");
       const repo = join(tmp, "repo");
       const outer = join(tmp, "outer");
@@ -322,7 +322,7 @@ export function defineInstallerNpmConfigContract({
     },
   ];
   const runCase = ({ source }: (typeof cases)[number]) => {
-    const root = createTempDir("aurotrone-install-npmrc-");
+    const root = createTempDir("max-install-npmrc-");
     const bin = join(root, "bin");
     const home = join(root, "home");
     const configPrefix = join(root, "prefix");
@@ -363,11 +363,11 @@ export function defineInstallerNpmConfigContract({
               "log() { :; }",
               `PREFIX=${JSON.stringify(join(root, "install-prefix"))}`,
               "SET_NPM_PREFIX=0",
-              "AUROTRONE_VERSION=1.2.3",
-              "install_aurotrone",
+              "MAX_VERSION=1.2.3",
+              "install_max",
             ]
           : [
-              `run_npm_global_install aurotrone@latest ${JSON.stringify(join(root, "install.log"))}`,
+              `run_npm_global_install max@latest ${JSON.stringify(join(root, "install.log"))}`,
               'printf "cmd=%s\\n" "$LAST_NPM_INSTALL_CMD"',
             ]),
       ].join("\n"),
@@ -411,7 +411,7 @@ export function defineInstallerNpmConfigContract({
 function writeInstalledEntry(nodeDir: string, nodeExecutable: string) {
   mkdirSync(join(nodeDir, "bin"), { recursive: true });
   symlinkSync(nodeExecutable, join(nodeDir, "bin", "node"));
-  const entry = join(nodeDir, "lib", "node_modules", "aurotrone", "dist", "entry.js");
+  const entry = join(nodeDir, "lib", "node_modules", "max", "dist", "entry.js");
   mkdirSync(join(entry, ".."), { recursive: true });
   writeFileSync(entry, "");
 }
@@ -420,7 +420,7 @@ function npmRetryFixture(
   { scriptPath, runShell, nodeExecutable, prefix, createTempDir }: InstallerContract,
   callerUmask?: string,
 ) {
-  const root = createTempDir("aurotrone-install-npm-retry-");
+  const root = createTempDir("max-install-npm-retry-");
   const bin = join(root, "bin");
   const calls = join(root, "calls");
   const nodeDir = join(root, "node");
@@ -428,14 +428,14 @@ function npmRetryFixture(
   const npmRoot = join(prefix ? nodeDir : root, "lib", "node_modules");
   const nodeBin = prefix ? join(nodeDir, "bin") : bin;
   const npm = prefix ? join(root, "npm") : join(bin, "npm");
-  const packageDir = join(npmRoot, "aurotrone");
+  const packageDir = join(npmRoot, "max");
   mkdirSync(nodeBin, { recursive: true });
   symlinkSync(nodeExecutable, join(nodeBin, "node"));
   writeNpmInstallRetryFixture(npm);
   return {
     calls,
     packageDir,
-    wrapper: join(installPrefix, "bin", "aurotrone"),
+    wrapper: join(installPrefix, "bin", "max"),
     run(requested: string, outcome: string, error: string, packageProduced = true) {
       return runShell(
         [
@@ -456,10 +456,10 @@ function npmRetryFixture(
                 "NPM_LOGLEVEL=error",
                 `npm_global_bin_dir() { printf '%s\\n' ${JSON.stringify(bin)}; }`,
               ]),
-          `AUROTRONE_VERSION=${requested}`,
+          `MAX_VERSION=${requested}`,
           ...(packageProduced
-            ? ["set +e", "install_aurotrone", "status=$?", 'exit "$status"']
-            : ["install_aurotrone"]),
+            ? ["set +e", "install_max", "status=$?", 'exit "$status"']
+            : ["install_max"]),
         ].join("\n"),
         {
           NPM_FAKE_CALLS: calls,
@@ -512,13 +512,13 @@ export function defineInstallerNpmRetryContract(installer: InstallerContract) {
       status: 1,
     },
   ])(
-    "keeps aurotrone@$requested immutable across $outcome npm installs",
+    "keeps max@$requested immutable across $outcome npm installs",
     ({ requested, outcome, error, calls, status }) => {
       const fixture = npmRetryFixture(installer);
       const result = fixture.run(requested, outcome, error);
       expect(result.status).toBe(status);
       expect(readFileSync(fixture.calls, "utf8").trim().split("\n")).toEqual(
-        Array.from({ length: calls }, () => `aurotrone@${requested}`),
+        Array.from({ length: calls }, () => `max@${requested}`),
       );
       const output = `${result.stdout}\n${result.stderr}`;
       if (installer.prefix) {
@@ -538,7 +538,7 @@ export function defineInstallerNpmRetryContract(installer: InstallerContract) {
         }
       }
       if (requested !== "next") {
-        expect(output).not.toContain("aurotrone@next");
+        expect(output).not.toContain("max@next");
       }
     },
   );
@@ -547,23 +547,23 @@ export function defineInstallerNpmRetryContract(installer: InstallerContract) {
     const fixture = npmRetryFixture(installer, "0002");
     const result = fixture.run("latest", "success", "");
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    const paths = ["", "dist", "dist/entry.js", "aurotrone.mjs"].map((entry) =>
+    const paths = ["", "dist", "dist/entry.js", "max.mjs"].map((entry) =>
       join(fixture.packageDir, entry),
     );
     expect(paths.filter((path) => (lstatSync(path).mode & 0o022) !== 0)).toEqual([]);
   });
 
-  it("fails after retrying the exact npm spec when npm exits zero without installing Aurotrone", () => {
+  it("fails after retrying the exact npm spec when npm exits zero without installing Max", () => {
     const fixture = npmRetryFixture(installer);
     const result = fixture.run("latest", "success", "", false);
     expect(result.status).toBe(1);
     expect(readFileSync(fixture.calls, "utf8").trim().split("\n")).toEqual([
-      "aurotrone@latest",
-      "aurotrone@latest",
+      "max@latest",
+      "max@latest",
     ]);
     const output = installer.prefix ? result.stdout : `${result.stdout}\n${result.stderr}`;
-    expect(output).toContain("npm install did not produce a usable Aurotrone package");
-    expect(output).not.toContain("aurotrone@next");
+    expect(output).toContain("npm install did not produce a usable Max package");
+    expect(output).not.toContain("max@next");
     if (installer.prefix) {
       expect(result.stdout).not.toContain('"status":"ok"');
       expect(existsSync(fixture.wrapper)).toBe(false);
@@ -589,7 +589,7 @@ export function defineInstallerNpmFreshnessContract({
     },
   ]) {
     it(name, () => {
-      const root = createTempDir("aurotrone-install-freshness-");
+      const root = createTempDir("max-install-freshness-");
       const installPrefix = join(root, "prefix");
       const home = join(root, "home");
       const project = join(root, "project");
@@ -622,18 +622,18 @@ export function defineInstallerNpmFreshnessContract({
           ...(prefix
             ? [
                 `HOME=${JSON.stringify(home)}`,
-                `AUROTRONE_PREFIX=${JSON.stringify(installPrefix)}`,
-                "AUROTRONE_VERSION=2026.5.19",
+                `MAX_PREFIX=${JSON.stringify(installPrefix)}`,
+                "MAX_VERSION=2026.5.19",
               ]
             : []),
           `source ${JSON.stringify(projectConfig ? resolve(scriptPath) : scriptPath)}`,
           ...(prefix
-            ? ["ensure_git() { return 0; }", "install_aurotrone"]
+            ? ["ensure_git() { return 0; }", "install_max"]
             : [
                 `HOME=${JSON.stringify(home)}`,
                 `PATH=${JSON.stringify(`${bin}:/usr/bin:/bin`)}`,
                 "NPM_LOGLEVEL=error",
-                `run_npm_global_install aurotrone@latest ${JSON.stringify(join(root, "install.log"))}`,
+                `run_npm_global_install max@latest ${JSON.stringify(join(root, "install.log"))}`,
               ]),
         ].join("\n"),
       );
@@ -674,7 +674,7 @@ export function defineInstallerNpmArchiveIdentityContract(installer: InstallerCo
   it.each(["absolute", "relative", "file:absolute", "file:relative"])(
     "uses the absolute npm tarball identity for %s input",
     (form) => {
-      const fixture = npmIdentityFixture(installer, "aurotrone-install-archive-identity-");
+      const fixture = npmIdentityFixture(installer, "max-install-archive-identity-");
       const candidate = join(fixture.root, "candidate.tgz");
       const protocol = form.startsWith("file:") ? "file:" : "";
       const spec = `${protocol}${form.endsWith("relative") ? "../candidate.tgz" : candidate}`;
@@ -687,7 +687,7 @@ export function defineInstallerNpmArchiveIdentityContract(installer: InstallerCo
 
 export function defineInstallerNpmDirectoryIdentityContract(installer: InstallerContract) {
   it("retains relative directory identities under comma ancestors", () => {
-    const fixture = npmIdentityFixture(installer, "aurotrone-install-identity-comma,");
+    const fixture = npmIdentityFixture(installer, "max-install-identity-comma,");
     const result = fixture.run(join(fixture.root, "candidate"));
     expect(result.status).toBe(0);
     expect(result.stdout.trim()).toBe("--allow-scripts=../candidate");

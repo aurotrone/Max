@@ -290,7 +290,7 @@ export class TooltipElement extends HTMLElement implements TooltipPolicyProps {
       .catch((error: unknown) => {
         this.#wanted = false;
         this.#owner.acceptedOpen(false);
-        console.warn("Aurotrone tooltip could not load.", error);
+        console.warn("Max tooltip could not load.", error);
         return false;
       })
       .finally(() => {
@@ -304,7 +304,7 @@ export function focusWithoutTooltip(
   target: HTMLElement | null | undefined,
   options?: FocusOptions,
 ) {
-  const tooltip = target?.closest<TooltipElement>("aurotrone-tooltip");
+  const tooltip = target?.closest<TooltipElement>("max-tooltip");
   if (tooltip && target) {
     tooltip.focusTriggerWithoutOpening(target, options);
   } else {
@@ -312,16 +312,16 @@ export function focusWithoutTooltip(
   }
 }
 
-if (!customElements.get("aurotrone-tooltip")) {
-  customElements.define("aurotrone-tooltip", TooltipElement);
+if (!customElements.get("max-tooltip")) {
+  customElements.define("max-tooltip", TooltipElement);
 }
-if (!customElements.get("aurotrone-tooltip-provider")) {
-  customElements.define("aurotrone-tooltip-provider", TooltipProvider);
+if (!customElements.get("max-tooltip-provider")) {
+  customElements.define("max-tooltip-provider", TooltipProvider);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-tooltip-provider": TooltipProvider;
-    "aurotrone-tooltip": TooltipElement;
+    "max-tooltip-provider": TooltipProvider;
+    "max-tooltip": TooltipElement;
   }
 }

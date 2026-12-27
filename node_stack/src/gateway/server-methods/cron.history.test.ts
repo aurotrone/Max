@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { CronHistoryResult } from "../../../packages/gateway-protocol/src/index.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
@@ -13,7 +13,7 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createCronSessionRowWriter } from "../../cron/isolated-agent/run-prepare-runtime.js";
 import { createPersistCronSessionEntry } from "../../cron/isolated-agent/run-session-state.js";
 import { prepareCronSession } from "../../cron/isolated-agent/session.js";
@@ -35,14 +35,14 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
   forbidMainThreadSql,
   observeMainThreadSql,
 } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { operatorSessionCap } from "../operator-role-policy.js";
 import * as sharingFactsRead from "../session-sharing-facts-read.js";
@@ -62,7 +62,7 @@ import type { GatewayRequestHandlerOptions } from "./types.js";
 
 type ReaderOptions = Pick<GatewayRequestHandlerOptions, "client">;
 
-const limitedConfig = (): AurotroneConfig => ({
+const limitedConfig = (): MaxConfig => ({
   gateway: {
     roles: {
       default: "limited",
@@ -118,7 +118,7 @@ async function withCronTranscript(
 ) {
   let registry: ReturnType<typeof captureActivePluginRegistrySnapshot> | undefined;
   try {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       registry = captureActivePluginRegistrySnapshot();
       setActivePluginRegistry(createEmptyPluginRegistry());
@@ -175,7 +175,7 @@ async function setup() {
     message: { role: "assistant", content: "Latest run only" },
   });
   const storePath = path.join(
-    expectDefined(process.env.AUROTRONE_STATE_DIR, "isolated state"),
+    expectDefined(process.env.MAX_STATE_DIR, "isolated state"),
     "cron",
     "jobs.json",
   );
@@ -260,7 +260,7 @@ it("pages the exact archived Cron generation for a limited caller without main-t
           ),
         ),
       );
-      const stored = runAurotroneStateWriteTransaction(
+      const stored = runMaxStateWriteTransaction(
         ({ db }) => readCronRunRecordsInDatabase(db, job.id, record.runId)[0],
       );
       const expectedBinding = createHash("sha256")
@@ -474,7 +474,7 @@ it.each(["sharing", "binding", "retention", "transcript owner"] as const)(
             persistHistory([withDetail({ sessionId: latest.sessionId })]);
           } else if (change === "retention") {
             storageChanged =
-              runAurotroneStateWriteTransaction(({ db }) => {
+              runMaxStateWriteTransaction(({ db }) => {
                 const now = record.endedAt + 7 * 24 * 60 * 60_000;
                 const plan = planCronRunHistoryMaintenance(
                   readCronRunRecordsInDatabase(db),
@@ -489,7 +489,7 @@ it.each(["sharing", "binding", "retention", "transcript owner"] as const)(
               }) === 1;
           } else if (change === "transcript owner") {
             storageChanged =
-              runAurotroneAgentWriteTransaction(
+              runMaxAgentWriteTransaction(
                 ({ db }) =>
                   db
                     .prepare("UPDATE session_windows SET session_key = ? WHERE session_id = ?")

@@ -9,20 +9,20 @@ import type { FinishUpdateParams } from "./update-command-finish-types.js";
 
 export function createPostUpdateRepairFixture(home: string, profile?: string): FinishUpdateParams {
   for (const key of [
-    "AUROTRONE_HOME",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_HOME",
+    "MAX_SUPERVISOR_MODE",
     ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
   ]) {
     vi.stubEnv(key, undefined);
   }
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
-  vi.stubEnv("AUROTRONE_PROFILE", profile);
+  vi.stubEnv("MAX_PROFILE", profile);
   vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
   const stateDir = resolveProfileStateDir(profile ?? "default", process.env, () => home);
-  const configPath = path.join(stateDir, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  const configPath = path.join(stateDir, "max.json");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   const env = { ...process.env };
   const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
   return {

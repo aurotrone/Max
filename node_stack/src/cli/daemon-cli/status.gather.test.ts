@@ -28,11 +28,11 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as snapshots from "../../infra/sqlite-snapshot-source.js";
 import { resetSecretRedactionRegistryForTest } from "../../logging/secret-redaction-registry.test-support.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AurotroneDatabaseSchemaPreflightError } from "../../state/aurotrone-database-preflight.messages.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MaxDatabaseSchemaPreflightError } from "../../state/max-database-preflight.messages.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { VERSION } from "../../version.js";
 import { registerGatewayCli } from "../gateway-cli/register.js";
@@ -48,7 +48,7 @@ import {
   capturePrintedDaemonStatus,
   findExtraGatewayServices,
   findForeignLaunchdJobs,
-  findStaleAurotroneUpdateLaunchdJobs,
+  findStaleMaxUpdateLaunchdJobs,
   formatPortDiagnostics,
   freePort,
   inspectGatewayTlsCertificate,
@@ -77,8 +77,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let readFileSpy: ReturnType<typeof vi.spyOn>;
 const serviceFixture = vi.hoisted(() => ({ label: "LaunchAgent", useSystemdCommand: false }));
 
-const preflightAurotroneDatabaseSchemas = vi.fn<
-  typeof import("../../state/aurotrone-database-preflight.js").preflightAurotroneDatabaseSchemas
+const preflightMaxDatabaseSchemas = vi.fn<
+  typeof import("../../state/max-database-preflight.js").preflightMaxDatabaseSchemas
 >(async () => ({ incompatible: [], indeterminate: [] }));
 
 const isDefaultInstallIdentity = vi.fn((_env?: NodeJS.ProcessEnv) => true);
@@ -125,20 +125,20 @@ const inspectGatewayRestart = vi.fn<(opts?: unknown) => Promise<GatewayRestartSn
   }),
 );
 const daemonEnvironment = {
-  AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
-  AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-daemon/aurotrone.json",
+  MAX_STATE_DIR: "/tmp/max-daemon",
+  MAX_CONFIG_PATH: "/tmp/max-daemon/max.json",
 };
 function officialPlugin(pluginId = "whatsapp", resolvedVersion = "2026.5.4") {
   return {
-    [pluginId]: { source: "npm", resolvedName: `@aurotrone/${pluginId}`, resolvedVersion },
+    [pluginId]: { source: "npm", resolvedName: `@max/${pluginId}`, resolvedVersion },
   };
 }
 
 async function useRealSchemaPreflight(env: Record<string, string>) {
-  const actual = await vi.importActual<typeof import("../../state/aurotrone-database-preflight.js")>(
-    "../../state/aurotrone-database-preflight.js",
+  const actual = await vi.importActual<typeof import("../../state/max-database-preflight.js")>(
+    "../../state/max-database-preflight.js",
   );
-  preflightAurotroneDatabaseSchemas.mockImplementation(actual.preflightAurotroneDatabaseSchemas);
+  preflightMaxDatabaseSchemas.mockImplementation(actual.preflightMaxDatabaseSchemas);
   serviceReadCommand.mockResolvedValueOnce(serviceCommand(env));
 }
 function serviceCommand(environment: Record<string, string> = daemonEnvironment) {
@@ -163,10 +163,10 @@ const resolveAdvertisedControlUiLinks = vi.fn(async (_opts?: unknown) => ({
 const pickPrimaryTailnetIPv4 = vi.fn(() => "100.64.0.9");
 const resolveGatewayPort = vi.fn((_cfg?: unknown, _env?: unknown) => 18789);
 const resolveStateDir = vi.fn(
-  (env: NodeJS.ProcessEnv) => env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-cli",
+  (env: NodeJS.ProcessEnv) => env.MAX_STATE_DIR ?? "/tmp/max-cli",
 );
 const resolveConfigPath = vi.fn((env: NodeJS.ProcessEnv, stateDir: string) => {
-  return env.AUROTRONE_CONFIG_PATH ?? `${stateDir}/aurotrone.json`;
+  return env.MAX_CONFIG_PATH ?? `${stateDir}/max.json`;
 });
 const createConfigIOCalls = vi.fn(
   (configPath: string, pluginValidation?: "full" | "skip", observe?: boolean) => ({
@@ -211,7 +211,7 @@ vi.mock("../../config/io.runtime.js", () => ({
     observe?: boolean;
     pluginValidation?: "full" | "skip";
   }) => {
-    const isDaemon = configPath.includes("/aurotrone-daemon/");
+    const isDaemon = configPath.includes("/max-daemon/");
     const runtimeConfig = isDaemon ? daemonLoadedConfig : cliLoadedConfig;
     const warnings = isDaemon ? daemonConfigWarnings : cliConfigWarnings;
     createConfigIOCalls(configPath, pluginValidation, observe);
@@ -249,12 +249,12 @@ vi.mock("../../daemon/inspect.js", async (importOriginal) => ({
   findExtraGatewayServices: (env: unknown, opts?: unknown) => findExtraGatewayServices(env, opts),
 }));
 
-vi.mock("../../state/aurotrone-database-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/aurotrone-database-preflight.js")>()),
-  AurotroneDatabaseSchemaPreflightError,
-  preflightAurotroneDatabaseSchemas: (
-    options: Parameters<typeof preflightAurotroneDatabaseSchemas>[0],
-  ) => preflightAurotroneDatabaseSchemas(options),
+vi.mock("../../state/max-database-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/max-database-preflight.js")>()),
+  MaxDatabaseSchemaPreflightError,
+  preflightMaxDatabaseSchemas: (
+    options: Parameters<typeof preflightMaxDatabaseSchemas>[0],
+  ) => preflightMaxDatabaseSchemas(options),
 }));
 
 vi.mock("../../daemon/systemd-scope.js", async (importOriginal) => ({
@@ -264,8 +264,8 @@ vi.mock("../../daemon/systemd-scope.js", async (importOriginal) => ({
 
 vi.mock("../../daemon/launchd.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../daemon/launchd.js")>()),
-  findStaleAurotroneUpdateLaunchdJobs: (env?: NodeJS.ProcessEnv) =>
-    findStaleAurotroneUpdateLaunchdJobs(env),
+  findStaleMaxUpdateLaunchdJobs: (env?: NodeJS.ProcessEnv) =>
+    findStaleMaxUpdateLaunchdJobs(env),
 }));
 
 vi.mock("../../daemon/launchd-foreign-jobs.js", async (importOriginal) => ({
@@ -392,20 +392,20 @@ async function withStatusConfig<T>(
   run: (configPath: string) => Promise<T>,
   includeServiceEnv = false,
 ): Promise<T> {
-  const tmp = tempDirs.make("aurotrone-status-config-");
-  const configPath = path.join(tmp, "aurotrone.json");
+  const tmp = tempDirs.make("max-status-config-");
+  const configPath = path.join(tmp, "max.json");
   if (rawConfig !== undefined) {
     await fs.writeFile(configPath, rawConfig);
   }
-  setTestEnvValue("AUROTRONE_STATE_DIR", tmp);
-  setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+  setTestEnvValue("MAX_STATE_DIR", tmp);
+  setTestEnvValue("MAX_CONFIG_PATH", configPath);
   serviceReadCommand.mockResolvedValueOnce({
     programArguments: ["/bin/node", "cli", "gateway", "--port", "19001"],
     ...(includeServiceEnv
       ? {
           environment: {
-            AUROTRONE_STATE_DIR: tmp,
-            AUROTRONE_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: tmp,
+            MAX_CONFIG_PATH: configPath,
           },
         }
       : {}),
@@ -428,28 +428,28 @@ describe("gatherDaemonStatus", () => {
     serviceFixture.useSystemdCommand = false;
     readFileSpy = vi.spyOn(fs, "readFile").mockImplementation(async (filePath, options) => {
       if (
-        filePath === "/tmp/aurotrone-cli/aurotrone.json" ||
-        filePath === "/tmp/aurotrone-daemon/aurotrone.json"
+        filePath === "/tmp/max-cli/max.json" ||
+        filePath === "/tmp/max-daemon/max.json"
       ) {
         throw Object.assign(new Error("test config requires full IO"), { code: "EACCES" });
       }
       return await readFile(filePath, options);
     });
     envSnapshot = captureEnv([
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_GATEWAY_PORT",
-      "AUROTRONE_GATEWAY_URL",
-      "AUROTRONE_GATEWAY_TOKEN",
-      "AUROTRONE_GATEWAY_PASSWORD",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_GATEWAY_PORT",
+      "MAX_GATEWAY_URL",
+      "MAX_GATEWAY_TOKEN",
+      "MAX_GATEWAY_PASSWORD",
       "DAEMON_GATEWAY_TOKEN",
       "DAEMON_GATEWAY_PASSWORD",
     ]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", "/tmp/aurotrone-cli");
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", "/tmp/aurotrone-cli/aurotrone.json");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_URL");
+    setTestEnvValue("MAX_STATE_DIR", "/tmp/max-cli");
+    setTestEnvValue("MAX_CONFIG_PATH", "/tmp/max-cli/max.json");
+    deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+    deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
+    deleteTestEnvValue("MAX_GATEWAY_URL");
     deleteTestEnvValue("DAEMON_GATEWAY_TOKEN");
     deleteTestEnvValue("DAEMON_GATEWAY_PASSWORD");
     daemonConfigWarnings = [];
@@ -480,33 +480,33 @@ describe("gatherDaemonStatus", () => {
     serviceFixture.label = "systemd";
     const userService: ExtraGatewayService = {
       platform: "linux",
-      label: "aurotrone.service",
+      label: "max.service",
       scope: "user",
-      detail: "unit: /home/test/.config/systemd/user/aurotrone.service",
+      detail: "unit: /home/test/.config/systemd/user/max.service",
     };
     const systemService: ExtraGatewayService = {
       platform: "linux",
-      label: "aurotrone.service",
+      label: "max.service",
       scope: "system",
-      detail: "unit: /etc/systemd/system/aurotrone.service",
+      detail: "unit: /etc/systemd/system/max.service",
     };
     const otherService: ExtraGatewayService = {
       ...systemService,
-      label: "aurotrone-rescue.service",
-      detail: "unit: /etc/systemd/system/aurotrone-rescue.service",
+      label: "max-rescue.service",
+      detail: "unit: /etc/systemd/system/max-rescue.service",
     };
     findExtraGatewayServices.mockResolvedValueOnce({
       services: [userService, systemService, otherService],
       errors: [
         {
-          source: "/etc/systemd/system/aurotrone-unreadable.service",
+          source: "/etc/systemd/system/max-unreadable.service",
           message: "Service path could not be inspected.",
         },
       ],
     });
     serviceReadRuntime.mockResolvedValueOnce({
       status: "running",
-      systemd: { unit: "aurotrone.service", scope: "system" },
+      systemd: { unit: "max.service", scope: "system" },
     });
 
     try {
@@ -555,11 +555,11 @@ describe("gatherDaemonStatus", () => {
       serviceReadCommand.mockResolvedValueOnce(
         serviceCommand({
           ...daemonEnvironment,
-          AUROTRONE_GATEWAY_TOKEN: "service-env-token",
+          MAX_GATEWAY_TOKEN: "service-env-token",
         }),
       );
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", "ambient-token");
-      setTestEnvValue("AUROTRONE_GATEWAY_URL", "wss://ambient.example:19444");
+      setTestEnvValue("MAX_GATEWAY_TOKEN", "ambient-token");
+      setTestEnvValue("MAX_GATEWAY_URL", "wss://ambient.example:19444");
 
       const status = await gatherStatus({ requireRpc, allowExecSecretRefs: false });
       const input = probeInput();
@@ -617,7 +617,7 @@ describe("gatherDaemonStatus", () => {
         providers: { vault: { source: "exec", command: "/bin/false" } },
       };
       const originalConfig = structuredClone(daemonLoadedConfig);
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", "ambient-token");
+      setTestEnvValue("MAX_GATEWAY_TOKEN", "ambient-token");
       const status = await gatherStatus({
         rpc: { url: "wss://explicit.example:19445", ...auth },
         allowExecSecretRefs: false,
@@ -812,7 +812,7 @@ describe("gatherDaemonStatus", () => {
             tls: undefined,
           },
         },
-        configPath: "/tmp/aurotrone-cli/aurotrone.json",
+        configPath: "/tmp/max-cli/max.json",
       }),
     );
     expect(writeJson).toHaveBeenCalledWith(
@@ -912,7 +912,7 @@ describe("gatherDaemonStatus", () => {
     expect(status.rpc?.server).toBeUndefined();
     const output = capturePrintedDaemonStatus(status, { json: false });
     expect(output.logs).toContain("Gateway version: 2026.5.7");
-    expect(output.errors).toContain(`this Aurotrone command is version ${VERSION}`);
+    expect(output.errors).toContain(`this Max command is version ${VERSION}`);
   });
 
   it.each([
@@ -946,10 +946,10 @@ describe("gatherDaemonStatus", () => {
     "probes the dashboard port $port with installed args $args ($role)",
     async ({ args, port, role }) => {
       daemonLoadedConfig = { gateway: { port: 19001, auth: { token: "daemon-token" } } };
-      setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(port));
+      setTestEnvValue("MAX_GATEWAY_PORT", String(port));
       resolveGatewayPort.mockImplementationOnce((cfg, env) => {
         const configPort = (cfg as { gateway?: { port?: number } }).gateway?.port;
-        const envPort = (env as NodeJS.ProcessEnv).AUROTRONE_GATEWAY_PORT;
+        const envPort = (env as NodeJS.ProcessEnv).MAX_GATEWAY_PORT;
         return envPort ? Number(envPort) : (configPort ?? 18789);
       });
       serviceReadCommand.mockResolvedValueOnce({
@@ -1001,19 +1001,19 @@ describe("gatherDaemonStatus", () => {
   it.each([["external supervisor", true, true]])(
     "uses the active %s context instead of an unrelated native service",
     async (_, isDefault, external) => {
-      setTestEnvValue("AUROTRONE_GATEWAY_PORT", "18900");
+      setTestEnvValue("MAX_GATEWAY_PORT", "18900");
       isDefaultInstallIdentity.mockReturnValue(isDefault);
       isGatewayExternallySupervised.mockReturnValue(external);
       serviceReadCommand.mockResolvedValueOnce({
         programArguments: ["/bin/node", "cli", "gateway", "--port", "18789"],
         environment: {
-          AUROTRONE_GATEWAY_PORT: "18789",
-          AUROTRONE_CONFIG_PATH: "/tmp/legacy-aurotrone/aurotrone.json",
-          AUROTRONE_STATE_DIR: "/tmp/legacy-aurotrone",
+          MAX_GATEWAY_PORT: "18789",
+          MAX_CONFIG_PATH: "/tmp/legacy-max/Max.json",
+          MAX_STATE_DIR: "/tmp/legacy-max",
         },
       });
       resolveGatewayPort.mockImplementation((_cfg?: unknown, env?: unknown) =>
-        Number((env as NodeJS.ProcessEnv | undefined)?.AUROTRONE_GATEWAY_PORT ?? 18789),
+        Number((env as NodeJS.ProcessEnv | undefined)?.MAX_GATEWAY_PORT ?? 18789),
       );
       callGatewayStatusProbe.mockResolvedValueOnce({
         ok: false,
@@ -1041,13 +1041,13 @@ describe("gatherDaemonStatus", () => {
           tls: undefined,
         },
       });
-      expect(input.configPath).toBe("/tmp/aurotrone-cli/aurotrone.json");
+      expect(input.configPath).toBe("/tmp/max-cli/max.json");
       const authInput = callArg(resolveGatewayProbeAuthSafeWithSecretInputsCalls) as {
         cfg?: unknown;
         env?: NodeJS.ProcessEnv;
       };
       expect(authInput.cfg).toBe(cliLoadedConfig);
-      expect(authInput.env?.AUROTRONE_GATEWAY_PORT).toBe("18900");
+      expect(authInput.env?.MAX_GATEWAY_PORT).toBe("18900");
       expect(status.service.targetRole).toBe("diagnostic-only");
       expect(status.pluginVersionRestartReadiness).toBeUndefined();
       expect(inspectGatewayRestart).not.toHaveBeenCalled();
@@ -1099,8 +1099,8 @@ describe("gatherDaemonStatus", () => {
     const status = await gatherStatus({ probe: false, deep: true });
 
     const handoffInput = callArg(readGatewayRestartHandoffSync) as NodeJS.ProcessEnv;
-    expect(handoffInput.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-daemon");
-    expect(handoffInput.AUROTRONE_CONFIG_PATH).toBe("/tmp/aurotrone-daemon/aurotrone.json");
+    expect(handoffInput.MAX_STATE_DIR).toBe("/tmp/max-daemon");
+    expect(handoffInput.MAX_CONFIG_PATH).toBe("/tmp/max-daemon/max.json");
     expect(status.service.restartHandoff?.reason).toBe("plugin source changed");
     expect(status.service.restartHandoff?.restartKind).toBe("full-process");
     expect(status.service.restartHandoff?.supervisorMode).toBe("launchd");
@@ -1110,14 +1110,14 @@ describe("gatherDaemonStatus", () => {
   });
 
   it("refuses a newer schema committed only in the live WAL without copying shared state", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("status-live-wal-") };
-    const file = resolveAurotroneStateSqlitePath(env);
+    const env = { MAX_STATE_DIR: tempDirs.make("status-live-wal-") };
+    const file = resolveMaxStateSqlitePath(env);
     await fs.mkdir(path.dirname(file), { recursive: true });
     const { DatabaseSync } = requireNodeSqlite();
     const writer = new DatabaseSync(file);
     const snapshot = vi.spyOn(snapshots, "prepareSqliteReadOnlyLocation");
     try {
-      const foundVersion = AUROTRONE_STATE_SCHEMA_VERSION + 1;
+      const foundVersion = MAX_STATE_SCHEMA_VERSION + 1;
       writer.exec(`
         PRAGMA journal_mode = WAL;
         PRAGMA wal_autocheckpoint = 0;
@@ -1140,15 +1140,15 @@ describe("gatherDaemonStatus", () => {
   });
 
   it("prints the newer database refusal before loading deep status config", async () => {
-    const stateDir = tempDirs.make("aurotrone-status-newer-schema-");
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const stateDir = tempDirs.make("max-status-newer-schema-");
+    const env = { MAX_STATE_DIR: stateDir };
+    const databasePath = resolveMaxStateSqlitePath(env);
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const { DatabaseSync } = requireNodeSqlite();
     const database = new DatabaseSync(databasePath);
     try {
       database.exec(`
-          PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};
+          PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1};
           CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, app_version TEXT);
           INSERT INTO schema_meta VALUES ('primary', '9999.1.1');
         `);
@@ -1174,10 +1174,10 @@ describe("gatherDaemonStatus", () => {
     const output = error.mock.calls.flat().join("\n");
     expect(snapshot).not.toHaveBeenCalled();
     expect(output).toContain("Gateway refused startup");
-    expect(output).toContain(`schema ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
-    expect(output).toContain(`this build supports ${AUROTRONE_STATE_SCHEMA_VERSION}`);
-    expect(output).toContain("was written by Aurotrone 9999.1.1");
-    expect(output).toContain(`Refused by Aurotrone ${VERSION}`);
+    expect(output).toContain(`schema ${MAX_STATE_SCHEMA_VERSION + 1}`);
+    expect(output).toContain(`this build supports ${MAX_STATE_SCHEMA_VERSION}`);
+    expect(output).toContain("was written by Max 9999.1.1");
+    expect(output).toContain(`Refused by Max ${VERSION}`);
     expect(output).toContain("pre-upgrade backup");
     expect(exit).toHaveBeenCalledWith(1);
     expect(createConfigIOCalls).not.toHaveBeenCalled();
@@ -1186,9 +1186,9 @@ describe("gatherDaemonStatus", () => {
   });
 
   it("reports corrupt state recovery instead of a config read failure", async () => {
-    const stateDir = tempDirs.make("aurotrone-status-unreadable-state-");
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const stateDir = tempDirs.make("max-status-unreadable-state-");
+    const env = { MAX_STATE_DIR: stateDir };
+    const databasePath = resolveMaxStateSqlitePath(env);
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     await fs.writeFile(databasePath, "not a sqlite database ".repeat(256));
     const before = await fs.readFile(databasePath);
@@ -1209,29 +1209,29 @@ describe("gatherDaemonStatus", () => {
   });
 
   it("keeps readable shutdown history when a registered agent database has a newer schema", async () => {
-    const stateDir = tempDirs.make("aurotrone-status-readable-schema-");
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const databasePath = resolveAurotroneStateSqlitePath(env);
+    const stateDir = tempDirs.make("max-status-readable-schema-");
+    const env = { MAX_STATE_DIR: stateDir };
+    const databasePath = resolveMaxStateSqlitePath(env);
     const agentPath = path.join(stateDir, "agent.sqlite");
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const { DatabaseSync } = requireNodeSqlite();
     const database = new DatabaseSync(databasePath);
     try {
-      database.exec(`BEGIN; ${AUROTRONE_STATE_SCHEMA_SQL}
-        PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
+      database.exec(`BEGIN; ${MAX_STATE_SCHEMA_SQL}
+        PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
         INSERT INTO gateway_boot_lifecycle VALUES
           ('prior-boot', 1, 1000, 2000, 'clean_stop', NULL, 'stop (SIGTERM)');
       `);
       database
         .prepare("INSERT INTO agent_databases VALUES ('optional', ?, ?, 1, NULL)")
-        .run(agentPath, AUROTRONE_AGENT_SCHEMA_VERSION + 1);
+        .run(agentPath, MAX_AGENT_SCHEMA_VERSION + 1);
       database.exec("COMMIT");
     } finally {
       database.close();
     }
     const agent = new DatabaseSync(agentPath);
     try {
-      agent.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`);
+      agent.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION + 1}`);
     } finally {
       agent.close();
     }
@@ -1256,13 +1256,13 @@ describe("gatherDaemonStatus", () => {
       kind: "dueling",
       user: {
         scope: "user",
-        unitName: "aurotrone-gateway.service",
-        unitPath: "/home/test/.config/systemd/user/aurotrone-gateway.service",
+        unitName: "max-gateway.service",
+        unitPath: "/home/test/.config/systemd/user/max-gateway.service",
       },
       system: {
         scope: "system",
-        unitName: "aurotrone-gateway.service",
-        unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+        unitName: "max-gateway.service",
+        unitPath: "/etc/systemd/system/max-gateway.service",
       },
     });
     try {
@@ -1271,7 +1271,7 @@ describe("gatherDaemonStatus", () => {
       const output = `${printed.logs}\n${printed.errors}`;
       expect(output.match(/they will SIGTERM each other/g)).toHaveLength(1);
       expect(output).toContain(status.gateway?.duelingScopesWarning);
-      expect(output).toContain("Run `aurotrone doctor` interactively");
+      expect(output).toContain("Run `max doctor` interactively");
     } finally {
       Object.defineProperty(process, "platform", platform);
     }
@@ -1284,16 +1284,16 @@ describe("gatherDaemonStatus", () => {
         programArguments: ["/bin/node", "cli", "gateway", "--port", "19001"],
         environment: {
           ...daemonEnvironment,
-          AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
+          MAX_LAUNCHD_LABEL: "ai.max.manual-update.gateway",
         },
       }),
     setStaleScan: (scanFails, jobs) =>
-      findStaleAurotroneUpdateLaunchdJobs.mockImplementationOnce(() =>
+      findStaleMaxUpdateLaunchdJobs.mockImplementationOnce(() =>
         scanFails
           ? Promise.reject(new Error("launchctl list failed (exit 1): Operation not permitted"))
           : Promise.resolve(structuredClone(jobs)),
       ),
-    staleScanEnv: () => findStaleAurotroneUpdateLaunchdJobs.mock.calls[0]?.[0],
+    staleScanEnv: () => findStaleMaxUpdateLaunchdJobs.mock.calls[0]?.[0],
   });
 
   it("surfaces foreign launchd jobs and restart correlation without --deep", async () => {
@@ -1301,8 +1301,8 @@ describe("gatherDaemonStatus", () => {
     Object.defineProperty(process, "platform", { configurable: true, value: "darwin" });
     try {
       const job: ForeignLaunchdJob = {
-        label: "ai.aurotrone.test.w15.restart",
-        program: "/tmp/aurotrone-test/restart.sh",
+        label: "ai.max.test.w15.restart",
+        program: "/tmp/max-test/restart.sh",
         keepAlive: true,
         gatewayActions: ["restart"],
         safeToRemove: true,
@@ -1318,11 +1318,11 @@ describe("gatherDaemonStatus", () => {
       expect(output).toContain("keepalive=true");
       expect(output).toContain("Gateway lifecycle=restart");
       expect(output).toContain("3 external forced Gateway restart(s)");
-      expect(output).toContain("aurotrone doctor --fix");
+      expect(output).toContain("max doctor --fix");
       expect(status.service.foreignLaunchdJobs).toEqual([job]);
       expect(status.service.forcedRestartSummary).toEqual({ count: 3, windowMs: 600_000 });
-      expect(findForeignLaunchdJobs.mock.calls[0]?.[0]?.AUROTRONE_STATE_DIR).toBe(
-        "/tmp/aurotrone-daemon",
+      expect(findForeignLaunchdJobs.mock.calls[0]?.[0]?.MAX_STATE_DIR).toBe(
+        "/tmp/max-daemon",
       );
     } finally {
       Object.defineProperty(process, "platform", platform);
@@ -1334,7 +1334,7 @@ describe("gatherDaemonStatus", () => {
       pid: 4242,
       ppid: 1,
       command: "node",
-      commandLine: "node /tmp/newer-aurotrone/dist/index.js logs --follow",
+      commandLine: "node /tmp/newer-max/dist/index.js logs --follow",
       address: "TCP 127.0.0.1:50123->127.0.0.1:19001 (ESTABLISHED)",
       direction: "client" as const,
     };
@@ -1350,7 +1350,7 @@ describe("gatherDaemonStatus", () => {
     const output = capturePrintedDaemonStatus(status, { json: false }).logs;
     expect(output).toContain("Established clients: 1");
     expect(output).toContain("pid=4242");
-    expect(output).toContain("newer-aurotrone");
+    expect(output).toContain("newer-max");
     expect(output).toContain("client");
     expect(output).toContain("protocol mismatch after rollback");
   });
@@ -1372,7 +1372,7 @@ describe("gatherDaemonStatus", () => {
     await withStatusConfig("{}", async (callerConfigPath) => {
       const status = await gatherStatus({ probe: false, deep: true });
       expect(status.config?.cli.path).toBe(callerConfigPath);
-      expect(status.config?.daemon?.path).toBe("/tmp/aurotrone-cli/aurotrone.json");
+      expect(status.config?.daemon?.path).toBe("/tmp/max-cli/max.json");
       expect(status.config?.mismatch).toBe(true);
     });
   });
@@ -1414,7 +1414,7 @@ describe("gatherDaemonStatus", () => {
 
   it("keeps the redacted optional proxy password warning after a successful probe", async () => {
     daemonLoadedConfig = { gateway: { auth: { mode: "trusted-proxy" } } };
-    setTestEnvValue("AUROTRONE_GATEWAY_PASSWORD", REDACTED_SENTINEL);
+    setTestEnvValue("MAX_GATEWAY_PASSWORD", REDACTED_SENTINEL);
 
     const status = await gatherStatus({ deep: true });
 
@@ -1471,7 +1471,7 @@ describe("gatherDaemonStatus", () => {
       portUsage: {
         port: 19001,
         status: "busy",
-        listeners: [{ pid: 9000, ppid: 8999, commandLine: "aurotrone-gateway" }],
+        listeners: [{ pid: 9000, ppid: 8999, commandLine: "max-gateway" }],
         hints: [],
       },
       healthy: false,
@@ -1487,7 +1487,7 @@ describe("gatherDaemonStatus", () => {
     });
     const output = capturePrintedDaemonStatus(status, { json: false });
     expect(output.errors).toContain("Gateway runtime PID does not own the listening port");
-    expect(output.errors).toContain("aurotrone gateway restart");
+    expect(output.errors).toContain("max gateway restart");
     expect(output.logs).toContain("Readiness is not confirmed");
     expect(output.logs).not.toContain("Warm-up:");
     expect(output.logs).not.toContain("Gateway process is running and owns the gateway port");
@@ -1504,7 +1504,7 @@ describe("gatherDaemonStatus", () => {
       const portUsage: PortUsageTestSummary = {
         ...freePort(19001),
         status: running ? "busy" : "free",
-        listeners: running ? [{ pid: 8000, ppid: 1, commandLine: "aurotrone gateway" }] : [],
+        listeners: running ? [{ pid: 8000, ppid: 1, commandLine: "max gateway" }] : [],
       };
       inspectPortUsages.mockResolvedValueOnce(new Map([[portUsage.port, portUsage]]));
       callGatewayStatusProbe.mockResolvedValueOnce({
@@ -1546,11 +1546,11 @@ describe("gatherDaemonStatus", () => {
   ])(
     "compares Doctor plugin readiness with the installed service when the Gateway is $name",
     async ({ runtime, probeVersion }) => {
-      const packageRoot = await fs.realpath(tempDirs.make("aurotrone-restart-readiness-"));
+      const packageRoot = await fs.realpath(tempDirs.make("max-restart-readiness-"));
       await fs.mkdir(path.join(packageRoot, "dist"));
       await fs.writeFile(
         path.join(packageRoot, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.6.1" }),
+        JSON.stringify({ name: "max", version: "2026.6.1" }),
       );
       const entrypoint = path.join(packageRoot, "dist", "index.js");
       await fs.writeFile(entrypoint, "gateway");
@@ -1576,7 +1576,7 @@ describe("gatherDaemonStatus", () => {
       expect(drift).toContain(`CLI ${VERSION} at `);
       expect(drift).toContain(`Gateway service's 2026.6.1 at ${packageRoot}`);
       expect(capturePrintedDaemonStatus(status, { json: false }).errors).toContain(
-        "aurotrone update",
+        "max update",
       );
       expect(status.pluginVersionRestartReadiness).toEqual({
         status: "resolved",

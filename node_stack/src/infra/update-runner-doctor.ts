@@ -24,19 +24,19 @@ export function buildUpdateDoctorEnv(params: {
   compatibilityHostVersion?: string | null;
 }): NodeJS.ProcessEnv {
   return {
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_IN_PROGRESS: "1",
     ...(params.deferConfiguredPluginInstallRepair
-      ? { AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1" }
+      ? { MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1" }
       : {}),
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-    AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: params.allowGatewayServiceRepair
+    MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+    MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART: "1",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: params.allowGatewayServiceRepair
       ? "1"
       : "0",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: params.allowGatewayActivation ? "1" : "0",
-    AUROTRONE_SERVICE_REPAIR_POLICY: params.serviceRepairPolicy,
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: params.allowGatewayActivation ? "1" : "0",
+    MAX_SERVICE_REPAIR_POLICY: params.serviceRepairPolicy,
     ...(params.compatibilityHostVersion
-      ? { AUROTRONE_COMPATIBILITY_HOST_VERSION: params.compatibilityHostVersion }
+      ? { MAX_COMPATIBILITY_HOST_VERSION: params.compatibilityHostVersion }
       : {}),
   };
 }

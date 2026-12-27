@@ -1,13 +1,13 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   normalizeTranscriptForMatch,
   runRealtimeSttLiveTest,
   synthesizeElevenLabsLiveSpeech,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/provider-test-contracts";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -28,7 +28,7 @@ describeLive("elevenlabs plugin live", () => {
     const provider = requireRegisteredProvider(speechProviders, "elevenlabs");
 
     const audioFile = await provider.synthesize({
-      text: "Aurotrone ElevenLabs eleven v three text to speech integration test OK.",
+      text: "Max ElevenLabs eleven v three text to speech integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: ELEVENLABS_KEY, modelId: "eleven_v3" },
       target: "audio-file",
@@ -43,7 +43,7 @@ describeLive("elevenlabs plugin live", () => {
   it("transcribes synthesized speech through the media provider", async () => {
     const { mediaProviders } = await registerElevenLabsPlugin();
     const provider = requireRegisteredProvider(mediaProviders, "elevenlabs");
-    const phrase = "Testing Aurotrone ElevenLabs speech to text integration OK.";
+    const phrase = "Testing Max ElevenLabs speech to text integration OK.";
     const audio = await synthesizeElevenLabsLiveSpeech({
       text: phrase,
       apiKey: ELEVENLABS_KEY,
@@ -60,14 +60,14 @@ describeLive("elevenlabs plugin live", () => {
     });
 
     const normalized = normalizeTranscriptForMatch(transcript?.text ?? "");
-    expect(normalized).toContain("aurotrone");
+    expect(normalized).toContain("max");
     expect(normalized).toMatch(/(?:elevenlabs|11labs)/);
   }, 90_000);
 
   it("streams realtime STT through the registered transcription provider", async () => {
     const { realtimeTranscriptionProviders } = await registerElevenLabsPlugin();
     const provider = requireRegisteredProvider(realtimeTranscriptionProviders, "elevenlabs");
-    const phrase = "Testing Aurotrone ElevenLabs realtime transcription integration OK.";
+    const phrase = "Testing Max ElevenLabs realtime transcription integration OK.";
     const speech = await synthesizeElevenLabsLiveSpeech({
       text: phrase,
       apiKey: ELEVENLABS_KEY,

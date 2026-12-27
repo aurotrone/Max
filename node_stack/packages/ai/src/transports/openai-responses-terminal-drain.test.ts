@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import OpenAI from "openai";
 import { Stream } from "openai/core/streaming";
 import { afterEach, describe, expect, it, vi } from "vitest";

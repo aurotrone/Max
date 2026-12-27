@@ -7,16 +7,16 @@ import {
   resetAgentEventsForTest,
   runBeforeToolCallHook,
   type EmbeddedRunAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
-import { setHostToolFactoryForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { resetDiagnosticEventsForTest } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import type { ExecApprovalsFile } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { clearInternalHooks, resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { clearMemoryPluginState } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import * as nodeSelectionRuntime from "aurotrone/plugin-sdk/node-selection-runtime";
-import { clearPluginCommands } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { clearRuntimeAuthProfileStoreSnapshots } from "max/plugin-sdk/agent-runtime";
+import { setHostToolFactoryForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { resetDiagnosticEventsForTest } from "max/plugin-sdk/diagnostic-runtime";
+import type { ExecApprovalsFile } from "max/plugin-sdk/exec-approvals-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { clearInternalHooks, resetGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { clearMemoryPluginState } from "max/plugin-sdk/memory-core-host-runtime-core";
+import * as nodeSelectionRuntime from "max/plugin-sdk/node-selection-runtime";
+import { clearPluginCommands } from "max/plugin-sdk/plugin-runtime";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createEmptyPluginRegistry,
@@ -24,13 +24,13 @@ import {
   getActivePluginRegistry,
   runInHarnessToolAuthorityForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { drainSessionDiskBudgetWorkers } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { drainSessionDiskBudgetWorkers } from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "./app-inventory-cache.js";
 import type { CodexRunAttemptParams as EmbeddedRunAttemptParams } from "./attempt-params.js";
@@ -118,9 +118,9 @@ function createHarnessHostCapabilities(
   });
 }
 
-vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/exec-approvals-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/exec-approvals-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/exec-approvals-runtime")>();
   return {
     ...actual,
     loadExecApprovalsReadOnlyAsync: execApprovalsRuntimeMocks.loadExecApprovalsReadOnlyAsync,
@@ -442,7 +442,7 @@ export function createAgentLifecycleHarness(
 }
 
 export function threadStartResult(threadId = "thread-1", options: { cwd?: string } = {}) {
-  return createThreadStartResult(threadId, options.cwd ?? tempDir ?? "/tmp/aurotrone-codex-test");
+  return createThreadStartResult(threadId, options.cwd ?? tempDir ?? "/tmp/max-codex-test");
 }
 
 export function createAppServerHarness(
@@ -678,11 +678,11 @@ export function setupRunAttemptTestHooks(
     clearMemoryPluginState();
     resetAgentEventsForTest();
     resetDiagnosticEventsForTest();
-    vi.stubEnv("AUROTRONE_TRAJECTORY", "0");
+    vi.stubEnv("MAX_TRAJECTORY", "0");
     vi.stubEnv("CODEX_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     stubCodexInferenceTransportEnv();
-    tempDir = tempDirs.make("aurotrone-codex-run-", resolvePreferredAurotroneTmpDir());
+    tempDir = tempDirs.make("max-codex-run-", resolvePreferredMaxTmpDir());
     if (options.isolateNativeSkillHome) {
       nativeSkillTestHome ??= tempDir;
       vi.stubEnv("HOME", nativeSkillTestHome);

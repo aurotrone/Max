@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshotRefreshHandler,
 } from "../../config/runtime-snapshot.js";
 import type { patchSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { createProviderLoginFlowRegistry } from "../../plugin-sdk/provider-auth-login-flow-runtime.js";
 import type { HandleCommandsParams } from "./commands-types.js";
 import { buildCommandTestParams } from "./commands.test-harness.js";
@@ -64,7 +64,7 @@ export function buildLoginParams(
       commands: { text: true, ownerAllowFrom: ["owner"] },
       channels: { slack: { allowFrom: ["owner"] } },
       session: { mainKey: "main" },
-    } as AurotroneConfig,
+    } as MaxConfig,
     {
       Provider: "slack",
       Surface: "slack",
@@ -75,7 +75,7 @@ export function buildLoginParams(
       MessageThreadId: "thread-1",
       ...overrides.ctx,
     },
-    { workspaceDir: "/tmp/aurotrone-login-test" },
+    { workspaceDir: "/tmp/max-login-test" },
   );
   params.sessionKey = overrides.sessionKey ?? "agent:main:slack:channel:C123";
   params.provider = overrides.provider ?? "openai";

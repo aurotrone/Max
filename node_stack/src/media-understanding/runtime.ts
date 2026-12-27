@@ -1,7 +1,7 @@
 import path from "node:path";
-import { kindFromMime, mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
+import { kindFromMime, mimeTypeFromFilePath } from "@max/media-core/mime";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
 import {
   findDecisionReason,
   normalizeDecisionReason,
@@ -9,7 +9,7 @@ import {
 import type { RunMediaUnderstandingFileResult } from "../../packages/media-understanding-common/src/types.js";
 import { resolveAgentDir, resolveDefaultAgentDir } from "../agents/agent-scope.js";
 import { resolveImageCompressionModelPolicy } from "../agents/image-compression-policy.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { getActivePluginRegistryVersion } from "../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -243,7 +243,7 @@ export async function describeImageFile(
 }
 
 function resolvePinnedImageEntry(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   modelOverride: ProviderModelRef,
   providerRegistry = buildProviderRegistry(undefined, cfg),
 ) {
@@ -425,7 +425,7 @@ export async function describeVideoFile(
 }
 
 function selectAudioInputBudget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): { enabled: false } | { enabled: true; maxBytes: number } {
   const config = cfg.tools?.media?.audio;
   if (config?.enabled === false) {
@@ -447,7 +447,7 @@ function selectAudioInputBudget(
   };
 }
 
-export async function resolveAudioInputBudget(params: { cfg: AurotroneConfig }) {
+export async function resolveAudioInputBudget(params: { cfg: MaxConfig }) {
   return selectAudioInputBudget(params.cfg);
 }
 
@@ -455,7 +455,7 @@ function audioBudgetRegistryOwner() {
   return getPluginRuntimeGatewayRequestScope()?.pluginRegistry ?? getActivePluginRegistryVersion();
 }
 
-export function createAudioInputBudgetReader(readConfig: () => AurotroneConfig) {
+export function createAudioInputBudgetReader(readConfig: () => MaxConfig) {
   let cfg = readConfig();
   let budget = selectAudioInputBudget(cfg);
   let registry = audioBudgetRegistryOwner();

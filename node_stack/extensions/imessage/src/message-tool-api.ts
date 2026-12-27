@@ -1,9 +1,9 @@
-import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
+import { createActionGate } from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelMessageToolSchemaContribution,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import { Type } from "typebox";
 import { resolveIMessageAccount } from "./accounts.js";
 import { IMESSAGE_ACTION_NAMES, IMESSAGE_ACTIONS } from "./actions-contract.js";

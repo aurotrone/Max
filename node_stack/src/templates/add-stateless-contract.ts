@@ -1,5 +1,5 @@
 import type { ConfigWriteOptions } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallBatchReload } from "../plugins/install-runtime-batch.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TemplateInstallEvent } from "../shared/template-install-notice.js";
@@ -19,11 +19,11 @@ import type { TEMPLATE_OUTPUT_STABILITY, TemplateAddPlan } from "./types.js";
 import type { PersistedTemplateWorkspaceFile } from "./workspace-state.js";
 
 export type ConfigCommit = (
-  transform: (config: AurotroneConfig, runtimeConfig?: AurotroneConfig) => AurotroneConfig,
+  transform: (config: MaxConfig, runtimeConfig?: MaxConfig) => MaxConfig,
 ) => Promise<void>;
 
 export type TemplateConfiguredAgentCheckpoint = {
-  config: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
+  config: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string];
   workspaceIdentity: string;
   planDigest: string;
   sourceIntegrity: string;
@@ -31,7 +31,7 @@ export type TemplateConfiguredAgentCheckpoint = {
 
 export type StatelessTemplateAddOptions = TemplateMutationStateOptions & {
   admittedAgent?: {
-    config: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
+    config: NonNullable<NonNullable<MaxConfig["agents"]>["entries"]>[string];
     workspaceIdentity: string;
     phase?: "admitted" | "configured";
     preparing?: TemplateInitializationIntent;
@@ -42,9 +42,9 @@ export type StatelessTemplateAddOptions = TemplateMutationStateOptions & {
     discardOnFailure?: true;
   };
   assertForwardCurrent?: () => void;
-  assertReviewedConfig?: (config: AurotroneConfig, phase?: "after-agent-commit") => void;
-  getCurrentConfig?: () => AurotroneConfig;
-  config?: AurotroneConfig;
+  assertReviewedConfig?: (config: MaxConfig, phase?: "after-agent-commit") => void;
+  getCurrentConfig?: () => MaxConfig;
+  config?: MaxConfig;
   runtime?: RuntimeEnv;
   consentPlanIntegrity?: string;
   pluginConsent?: TemplatePluginInstallConsent;
@@ -54,7 +54,7 @@ export type StatelessTemplateAddOptions = TemplateMutationStateOptions & {
   cronGateway?: Pick<TemplateCronGateway, "add" | "writeScratch" | "enable"> &
     Partial<Pick<TemplateCronGateway, "get" | "remove">>;
   commitConfig?: ConfigCommit;
-  prepareAgentSession?: (config: AurotroneConfig) => Promise<() => Promise<void>>;
+  prepareAgentSession?: (config: MaxConfig) => Promise<() => Promise<void>>;
   onAgentConfiguring?: (intent: TemplateInitializationIntent) => Promise<void>;
   onAgentConfigured?: (checkpoint: TemplateConfiguredAgentCheckpoint) => Promise<void>;
   waitForAgentRuntime?: (retainedAgent?: {

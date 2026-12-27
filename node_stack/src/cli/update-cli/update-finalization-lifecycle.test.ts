@@ -19,8 +19,8 @@ import { getLogger, resetLogger, setLoggerOverride } from "../../logging/logger.
 import { defaultRuntime } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import * as cliExit from "../one-shot-exit.js";
 import { withCliCommandCleanup, withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { closeCliResources } from "../runtime-cleanup.js";
@@ -175,7 +175,7 @@ it.each([
       if (status === "failed") {
         lifecycle.fail();
       } else {
-        lifecycle.complete(0, status === "skipped" ? "Run aurotrone update repair." : undefined);
+        lifecycle.complete(0, status === "skipped" ? "Run max update repair." : undefined);
       }
       expect.soft(isUpdateRepairRun(getUpdateRun(runId)!)).toBe(true);
     }
@@ -239,7 +239,7 @@ it("summarizes parent-held plugin deferrals once while preserving actionable war
       `Plugin "${pluginId}" data/settings upgrade is unfinished: Package convergence must wait until the updating parent releases its install records. Your existing data and settings have been kept. Let the current update or repair finish.`,
   );
   const security =
-    "core/doctor/security: WARNING: aurotrone.json contains plaintext secret-bearing config fields.";
+    "core/doctor/security: WARNING: max.json contains plaintext secret-bearing config fields.";
   const unresolved =
     'Plugin "gamma" data/settings upgrade is unfinished: The configured plugin package is missing or has not converged.';
   const warnings = [...deferred, security, unresolved];
@@ -278,7 +278,7 @@ it("preserves Doctor duration and section diagnostics in run history", () => {
   const message = "Moved legacy heartbeat settings to Automations.";
   lifecycle.recordDoctorStep({
     name,
-    command: "aurotrone doctor --repair",
+    command: "max doctor --repair",
     cwd: "/fixture",
     durationMs: 3_400,
     exitCode: 0,
@@ -323,7 +323,7 @@ it("records a nested Doctor refusal before reporting standalone finalization", a
   ).rejects.toThrow("Doctor result recording failed");
   lifecycle.fail();
   expect(stderrWrite.mock.calls.flat().join("\n")).not.toContain(privatePath);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   const run = read();
   expect(run).toMatchObject({
     status: "failed",
@@ -556,7 +556,7 @@ it.each(["failed", "completed"] as const)(
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", dirs.make("aurotrone-finalize-heartbeat-"));
+  vi.stubEnv("MAX_STATE_DIR", dirs.make("max-finalize-heartbeat-"));
   vi.stubEnv(UPDATE_RUN_ID_ENV, undefined);
   vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
   stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -568,7 +568,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetLogger();
   setLoggerOverride(null);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   dirs.cleanup();
 });
@@ -645,7 +645,7 @@ it("uses generous state and plugin budgets while preserving explicit operator bu
 
 it("allows plugins to finish beyond their former aggregate deadline", async () => {
   const phase = "plugins";
-  const databasePath = resolveAurotroneStateSqlitePath(process.env);
+  const databasePath = resolveMaxStateSqlitePath(process.env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   for (const file of [databasePath, `${databasePath}-wal`]) {
     fs.writeFileSync(file, "");

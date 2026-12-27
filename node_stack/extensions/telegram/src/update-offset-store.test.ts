@@ -107,8 +107,8 @@ describe("deleteTelegramUpdateOffset", () => {
       ...(version === 2 ? { botId: "111111" } : {}),
     };
     await fixture.store.register("default", original);
-    await expect(readOffset()).rejects.toThrow("aurotrone doctor --fix");
-    await expect(prepare()).rejects.toThrow("aurotrone doctor --fix");
+    await expect(readOffset()).rejects.toThrow("max doctor --fix");
+    await expect(prepare()).rejects.toThrow("max doctor --fix");
     expect(await fixture.store.lookup("default")).toEqual(original);
   });
 

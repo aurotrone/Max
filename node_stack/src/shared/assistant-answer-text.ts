@@ -1,5 +1,5 @@
-import { OPENAI_RESPONSES_APIS } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { OPENAI_RESPONSES_APIS } from "@max/ai/internal/openai-responses-payload-policy";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeAssistantPhase,
   parseAssistantTextSignature,

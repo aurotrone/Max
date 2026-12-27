@@ -15,17 +15,17 @@ import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
   ensureCanonicalUserProfileForEmail,
   linkCanonicalUserProfileEmail,
 } from "../../state/user-profile-writes.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveGatewayOperatorAccessAuthority } from "../operator-access-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { createGatewayBroadcaster } from "../server-broadcast.js";
@@ -57,7 +57,7 @@ function invalidateQuestionReadFacts() {
   sessionChanges.invalidate({
     agentId: "main",
     sessionKey: requestParams.sessionKey,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
     factsInvalidated: true,
   });
 }
@@ -124,7 +124,7 @@ function observeAnswerWait() {
   return { entered: entered.promise, spy };
 }
 
-async function fixture(state: AurotroneTestState) {
+async function fixture(state: MaxTestState) {
   const owner = roleClient("view", "question-owner");
   const viewer = roleClient("write", "question-viewer");
   const cfg = rolePolicyConfig(["guest"]);
@@ -188,9 +188,9 @@ async function fixture(state: AurotroneTestState) {
 }
 
 function withQuestionFixture(
-  run: (f: Awaited<ReturnType<typeof fixture>>, state: AurotroneTestState) => Promise<void>,
+  run: (f: Awaited<ReturnType<typeof fixture>>, state: MaxTestState) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     await run(await fixture(state), state);
   });
 }
@@ -360,7 +360,7 @@ it.each(["narrow", "broad"] as const)(
 it.each(["narrow", "broad"] as const)(
   "refuses a %s answer from a connection the profile writer closed with 4001",
   (path) =>
-    withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
+    withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (state) => {
       const f = await fixture(state);
       expect((await f.request())[0]).toBe(true);
       const answerer = path === "narrow" ? f.owner : broadQuestionClient(f.owner);
@@ -691,8 +691,8 @@ it.each([
           await f.write({ lifecycleRevision: "replacement" });
         }
         if (change === "database close") {
-          await closeAurotroneAgentDatabaseByPathAsync(
-            resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+          await closeMaxAgentDatabaseByPathAsync(
+            resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
           );
         }
         if (change === "database replacement") {
@@ -701,8 +701,8 @@ it.each([
             { agentId: "main", storePath: replacement, sessionKey: requestParams.sessionKey },
             f.entry,
           );
-          await closeAurotroneAgentDatabaseByPathAsync(replacement);
-          const original = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+          await closeMaxAgentDatabaseByPathAsync(replacement);
+          const original = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
           fs.renameSync(original, state.statePath("original.sqlite"));
           fs.copyFileSync(replacement, original);
         }

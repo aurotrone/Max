@@ -12,7 +12,7 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
   parseOperatorApprovalKind,
   OPERATOR_APPROVAL_TERMINAL_RETENTION_MS,
@@ -119,7 +119,7 @@ function operatorApprovalRemediation(
     case "storage-corrupt":
       return {
         code: "inspect_state_integrity",
-        text: "Run aurotrone doctor and inspect the shared state database before requesting the action again.",
+        text: "Run max doctor and inspect the shared state database before requesting the action again.",
       };
     default:
       return {
@@ -232,7 +232,7 @@ function projectCorruptOperatorApprovalReceipt(
     remediation: [
       {
         code: "inspect_state_integrity",
-        text: "Run aurotrone doctor and inspect the shared state database before trusting this approval.",
+        text: "Run max doctor and inspect the shared state database before trusting this approval.",
       },
     ],
   };

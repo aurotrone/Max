@@ -15,7 +15,7 @@ function descriptorNames(descriptors: ReadonlyArray<{ name: string }>): string[]
 }
 
 describe("sub-cli descriptors", () => {
-  const originalEnv = captureEnv(["AUROTRONE_ENABLE_PRIVATE_QA_CLI"]);
+  const originalEnv = captureEnv(["MAX_ENABLE_PRIVATE_QA_CLI"]);
 
   afterEach(() => {
     originalEnv.restore();
@@ -39,7 +39,7 @@ describe("sub-cli descriptors", () => {
   });
 
   it("keeps parsing metadata and registrations aligned when private QA is disabled (#83927)", async () => {
-    delete process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI;
+    delete process.env.MAX_ENABLE_PRIVATE_QA_CLI;
 
     const { getSubCliEntriesCore } = await importSubCliDescriptors();
     const { SUB_CLI_COMMAND_METADATA } = await import("./subcli-command-metadata.js");
@@ -50,7 +50,7 @@ describe("sub-cli descriptors", () => {
   });
 
   it("includes qa in parsing metadata and registrations when private QA is enabled", async () => {
-    process.env.AUROTRONE_ENABLE_PRIVATE_QA_CLI = "1";
+    process.env.MAX_ENABLE_PRIVATE_QA_CLI = "1";
 
     const { getSubCliEntriesCore } = await importSubCliDescriptors();
     const { SUB_CLI_COMMAND_METADATA } = await import("./subcli-command-metadata.js");

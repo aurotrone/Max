@@ -10,9 +10,9 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { createLegacyAuditLedger } from "../infra/state-migrations.legacy-audit.test-support.js";
 import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as storeFiles from "../test-utils/store-snapshot.test-support.js";
 import type { DoctorMaintenancePendingCheck } from "./doctor-maintenance-pending.js";
 
@@ -30,8 +30,8 @@ vi.mock("./doctor-maintenance-pending.js", async (importOriginal) => {
       if (!check || !root) {
         return actual.traceDoctorMaintenancePending(step, check);
       }
-      await closeAurotroneAgentDatabasesAsync();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxAgentDatabasesAsync();
+      await closeMaxStateDatabaseAsync();
       storeFiles.removeEmptySqliteSidecars(root);
       const sidecarsBefore = storeFiles.listSqliteSidecars(root);
       const before = storeFiles.snapshotStoreFiles(root);
@@ -74,14 +74,14 @@ async function prepareInactiveSystemdGateway(
   `);
   legacy.close();
   const removed = scenario === "removed-system-unit";
-  const sourcePath = state.path(".config", "systemd", "user", "aurotrone-gateway.service");
+  const sourcePath = state.path(".config", "systemd", "user", "max-gateway.service");
   const command = {
-    programArguments: [process.execPath, path.join(process.cwd(), "aurotrone.mjs"), "gateway"],
+    programArguments: [process.execPath, path.join(process.cwd(), "max.mjs"), "gateway"],
     environment: {
       HOME: state.home,
       PATH: "/usr/bin:/bin",
-      AUROTRONE_SERVICE_MARKER: "aurotrone",
-      AUROTRONE_SERVICE_KIND: "gateway",
+      MAX_SERVICE_MARKER: "max",
+      MAX_SERVICE_KIND: "gateway",
     },
     sourcePath,
     definitionPaths: [sourcePath],
@@ -130,7 +130,7 @@ async function prepareInactiveSystemdGateway(
 it.each(["current-policy", "short-timeout", "removed-system-unit"] as const)(
   "migrates legacy audit state with an inactive Gateway: %s",
   async (scenario) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const { DatabaseSync } = requireNodeSqlite();
       const { databasePath, removed, service } = await prepareInactiveSystemdGateway(
         state,
@@ -178,7 +178,7 @@ it.each(["current-policy", "short-timeout", "removed-system-unit"] as const)(
 );
 
 it("leaves state and the stopped Gateway alone while an update run is active", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { DatabaseSync } = requireNodeSqlite();
     const { databasePath, service } = await prepareInactiveSystemdGateway(state, "current-policy");
     const active = createUpdateRun({ trigger: "cli", origin: { driver: readUpdateRunDriver() } });
@@ -205,7 +205,7 @@ it("leaves state and the stopped Gateway alone while an update run is active", a
 });
 
 it("repairs state beside the stopped Gateway when the recorded update driver is dead", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { DatabaseSync } = requireNodeSqlite();
     const { databasePath } = await prepareInactiveSystemdGateway(state, "current-policy");
     const live = readUpdateRunDriver();
@@ -227,10 +227,10 @@ it("repairs state beside the stopped Gateway when the recorded update driver is 
 });
 
 it("decides every step's pending check without creating or changing a file", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     await prepareInactiveSystemdGateway(state, "current-policy");
     pending.root = state.stateDir;
-    vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
     vi.spyOn(process.stderr, "write").mockImplementation(() => true);
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
     try {

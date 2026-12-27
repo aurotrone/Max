@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import process from "node:process";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { throwCollectedErrors } from "../infra/error-graph-internal.js";
@@ -44,8 +44,8 @@ export async function runDebugProxyStartCommand(opts: { host?: string; port?: nu
           id: settings.sessionId,
           startedAt: Date.now(),
           mode: "proxy-start",
-          sourceScope: "aurotrone",
-          sourceProcess: "aurotrone",
+          sourceScope: "max",
+          sourceProcess: "max",
           proxyUrl: settings.proxyUrl,
         });
         const ca = await ensureDebugProxyCa(settings.certDir);
@@ -112,8 +112,8 @@ export async function runDebugProxyRunCommand(opts: {
           id: sessionId,
           startedAt: Date.now(),
           mode: "proxy-run",
-          sourceScope: "aurotrone",
-          sourceProcess: "aurotrone",
+          sourceScope: "max",
+          sourceProcess: "max",
           proxyUrl: undefined,
         });
         signal.throwIfAborted();
@@ -259,7 +259,7 @@ export async function runProxyValidateCommand(opts: {
           "Confirm proxy.tls.caFile or --proxy-ca-file points to a readable PEM CA file for the HTTPS proxy endpoint.";
       } else if (result.config.errors.length > 0) {
         nextStep =
-          "Fix proxy.proxyUrl, AUROTRONE_PROXY_URL, or --proxy-url so it uses a reachable http:// or https:// proxy.";
+          "Fix proxy.proxyUrl, MAX_PROXY_URL, or --proxy-url so it uses a reachable http:// or https:// proxy.";
       } else if (result.checks.some((check) => !check.ok && check.kind === "allowed")) {
         nextStep =
           "Confirm the proxy is reachable from this deployment context and permits the allowed destinations.";

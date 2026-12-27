@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { createAiTransportHost, getAiTransportHost } from "@max/ai";
 import { afterEach, expect, type Mock, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
@@ -42,11 +42,11 @@ export function useProfileCatalog(
 
   function installColdManifest() {
     clearPluginMetadataLifecycleCaches();
-    const root = tempDirs.make(`aurotrone-${provider}-profile-`);
+    const root = tempDirs.make(`max-${provider}-profile-`);
     const bundledRoot = path.join(root, "bundled");
     const pluginRoot = path.join(bundledRoot, provider);
     fs.mkdirSync(pluginRoot, { recursive: true });
-    for (const file of ["aurotrone.plugin.json", "package.json"]) {
+    for (const file of ["max.plugin.json", "package.json"]) {
       fs.copyFileSync(path.join(pluginDir, file), path.join(pluginRoot, file));
     }
     for (const file of runtimeFiles) {
@@ -56,12 +56,12 @@ export function useProfileCatalog(
       );
     }
     vi.stubEnv("HOME", root);
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
-    vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
+    vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS", "1");
     vi.stubEnv("VITEST", "true");
     expect(getGatewayPluginMetadataSnapshot()).toBeUndefined();
     return bundledRoot;

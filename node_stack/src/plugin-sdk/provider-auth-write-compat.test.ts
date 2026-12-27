@@ -16,9 +16,9 @@ import {
 import { saveAuthProfileStore as saveStore } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
   upsertAuthProfileWithLock as upsertApiKey,
   upsertAuthProfileWithLockOrThrow as upsertOrThrow,
@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
 function makeAgentDir(profiles?: AuthProfileStore["profiles"]) {
@@ -167,7 +167,7 @@ it.each([
 
 it("preserves nullable failures on both shipped Plugin SDK subpaths", async () => {
   const agentDir = makeAgentDir({ "openai:existing": apiKey("sk-existing", "openai") });
-  openAurotroneAgentDatabase({
+  openMaxAgentDatabase({
     agentId: "work",
     path: resolveAuthProfileDatabasePath(agentDir),
   }).db.exec("ALTER TABLE auth_profile_store DROP COLUMN updated_at");

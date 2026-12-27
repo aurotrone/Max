@@ -2,8 +2,8 @@ import type { CodingToolAssembly } from "./agent-tools.preparation.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { listChannelAgentTools } from "./channel-tools.js";
 import { createCoreCodingTools } from "./core-coding-tools.js";
-import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
-import { createAurotroneTools } from "./aurotrone-tools.js";
+import { resolveMaxPluginToolsForOptions } from "./max-plugin-tools.js";
+import { createMaxTools } from "./max-tools.js";
 
 export function prepareCodingToolAssembly(assembly: CodingToolAssembly): AnyAgentTool[] {
   let step = assembly.next();
@@ -23,8 +23,8 @@ export function prepareCodingToolAssembly(assembly: CodingToolAssembly): AnyAgen
     }
     step = assembly.next(
       "pluginTools" in step.value
-        ? resolveAurotronePluginToolsForOptions(step.value.pluginTools)
-        : createAurotroneTools(step.value, "prepared"),
+        ? resolveMaxPluginToolsForOptions(step.value.pluginTools)
+        : createMaxTools(step.value, "prepared"),
     );
   }
   return step.value;

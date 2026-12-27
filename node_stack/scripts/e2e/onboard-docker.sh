@@ -6,20 +6,20 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-source "$ROOT_DIR/scripts/lib/aurotrone-e2e-instance.sh"
+source "$ROOT_DIR/scripts/lib/max-e2e-instance.sh"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-onboard-e2e" AUROTRONE_ONBOARD_E2E_IMAGE)"
-AUROTRONE_TEST_STATE_FUNCTION_B64="$(docker_e2e_test_state_function_b64)"
-MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_ONBOARD_MAX_MEMORY_MIB 2048)"
-MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_ONBOARD_MAX_CPU_PERCENT 1200)"
-DOCKER_RUN_TIMEOUT="${AUROTRONE_ONBOARD_DOCKER_RUN_TIMEOUT:-1200s}"
-COMMAND_TIMEOUT="${AUROTRONE_ONBOARD_COMMAND_TIMEOUT:-${AUROTRONE_E2E_COMMAND_TIMEOUT:-300s}}"
-GATEWAY_WAIT_ATTEMPTS="$(aurotrone_e2e_read_positive_int_env AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS 20)"
-GATEWAY_WAIT_INTERVAL_S="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_ONBOARD_GATEWAY_WAIT_INTERVAL_S 1)"
-ONBOARD_CASES="${AUROTRONE_ONBOARD_E2E_CASES:-}"
-CONTAINER_NAME="aurotrone-onboard-e2e-$$"
-RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-onboard.XXXXXX")"
-STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-onboard-stats.XXXXXX")"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-onboard-e2e" MAX_ONBOARD_E2E_IMAGE)"
+MAX_TEST_STATE_FUNCTION_B64="$(docker_e2e_test_state_function_b64)"
+MAX_MEMORY_MIB="$(docker_e2e_read_nonnegative_decimal_env MAX_ONBOARD_MAX_MEMORY_MIB 2048)"
+MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env MAX_ONBOARD_MAX_CPU_PERCENT 1200)"
+DOCKER_RUN_TIMEOUT="${MAX_ONBOARD_DOCKER_RUN_TIMEOUT:-1200s}"
+COMMAND_TIMEOUT="${MAX_ONBOARD_COMMAND_TIMEOUT:-${MAX_E2E_COMMAND_TIMEOUT:-300s}}"
+GATEWAY_WAIT_ATTEMPTS="$(max_e2e_read_positive_int_env MAX_ONBOARD_GATEWAY_WAIT_ATTEMPTS 20)"
+GATEWAY_WAIT_INTERVAL_S="$(docker_e2e_read_nonnegative_decimal_env MAX_ONBOARD_GATEWAY_WAIT_INTERVAL_S 1)"
+ONBOARD_CASES="${MAX_ONBOARD_E2E_CASES:-}"
+CONTAINER_NAME="max-onboard-e2e-$$"
+RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/max-onboard.XXXXXX")"
+STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/max-onboard-stats.XXXXXX")"
 
 cleanup() {
   docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
@@ -34,13 +34,13 @@ docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
 docker_e2e_harness_mount_args
 ONBOARD_CASE_ENV_ARGS=()
 if [ -n "$ONBOARD_CASES" ]; then
-  ONBOARD_CASE_ENV_ARGS+=(-e "AUROTRONE_ONBOARD_E2E_CASES=$ONBOARD_CASES")
+  ONBOARD_CASE_ENV_ARGS+=(-e "MAX_ONBOARD_E2E_CASES=$ONBOARD_CASES")
 fi
 DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run --name "$CONTAINER_NAME" "${DOCKER_E2E_HARNESS_ARGS[@]}" -t \
-  -e "AUROTRONE_TEST_STATE_FUNCTION_B64=$AUROTRONE_TEST_STATE_FUNCTION_B64" \
-  -e "AUROTRONE_E2E_COMMAND_TIMEOUT=$COMMAND_TIMEOUT" \
-  -e "AUROTRONE_ONBOARD_GATEWAY_WAIT_ATTEMPTS=$GATEWAY_WAIT_ATTEMPTS" \
-  -e "AUROTRONE_ONBOARD_GATEWAY_WAIT_INTERVAL_S=$GATEWAY_WAIT_INTERVAL_S" \
+  -e "MAX_TEST_STATE_FUNCTION_B64=$MAX_TEST_STATE_FUNCTION_B64" \
+  -e "MAX_E2E_COMMAND_TIMEOUT=$COMMAND_TIMEOUT" \
+  -e "MAX_ONBOARD_GATEWAY_WAIT_ATTEMPTS=$GATEWAY_WAIT_ATTEMPTS" \
+  -e "MAX_ONBOARD_GATEWAY_WAIT_INTERVAL_S=$GATEWAY_WAIT_INTERVAL_S" \
   ${ONBOARD_CASE_ENV_ARGS[@]+"${ONBOARD_CASE_ENV_ARGS[@]}"} \
   "$IMAGE_NAME" bash scripts/e2e/lib/onboard/scenario.sh >"$RUN_LOG" 2>&1 &
 docker_pid="$!"
@@ -51,7 +51,7 @@ docker_e2e_sample_stats_until_exit \
   "$STATS_LOG" \
   "$RUN_LOG" \
   "Onboarding Docker E2E" \
-  "${AUROTRONE_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
+  "${MAX_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
 
 set +e
 wait "$docker_pid"

@@ -7,7 +7,7 @@ import {
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../../infra/sqlite-schema-ensure.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
 import {
   receiptFromRow,
   receiptHandle,
@@ -27,9 +27,9 @@ const CRON_RUN_RECEIPT_TERMINAL_RETENTION = 64;
 const CRON_RUN_RECEIPT_DELETE_BATCH_SIZE = 500;
 const ensureNativeCronRunReceiptSchema = createSqliteSchemaEnsurer(
   () =>
-    getAurotroneStateFeatureSchemaSql("cron_run_receipts", {
+    getMaxStateFeatureSchemaSql("cron_run_receipts", {
       endMarker: "ON cron_run_receipts(store_key, job_id, started_at_ms DESC, receipt_id DESC);",
-      errorMessage: "Aurotrone cron run receipt schema marker is missing.",
+      errorMessage: "Max cron run receipt schema marker is missing.",
     }),
   {
     tables: ["cron_run_receipts"],

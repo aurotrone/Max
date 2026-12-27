@@ -1,12 +1,12 @@
 import path from "node:path";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { resolveChannelAccount } from "../channels/account-resolution.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/read-only.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { inspectReadOnlyChannelAccount } from "../channels/read-only-account-inspect.js";
 import { resolveNativeSkillsEnabled } from "../config/commands.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import type { InstallRecordBase } from "../config/zod-schema.installs.js";
 import { readHookInstalls } from "../hooks/installs.js";
@@ -23,8 +23,8 @@ import {
 import type { SecurityAuditFinding } from "./audit.types.js";
 import { listInstalledPluginDirs } from "./installed-plugin-dirs.js";
 
-function readChannelCommandSetting(cfg: AurotroneConfig, channelId: string): unknown {
-  const channelCfg = cfg.channels?.[channelId as keyof NonNullable<AurotroneConfig["channels"]>];
+function readChannelCommandSetting(cfg: MaxConfig, channelId: string): unknown {
+  const channelCfg = cfg.channels?.[channelId as keyof NonNullable<MaxConfig["channels"]>];
   if (!channelCfg || typeof channelCfg !== "object" || Array.isArray(channelCfg)) {
     return undefined;
   }
@@ -36,7 +36,7 @@ function readChannelCommandSetting(cfg: AurotroneConfig, channelId: string): unk
 }
 
 async function isChannelPluginConfigured(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   plugin: ChannelPlugin,
 ): Promise<boolean> {
   const accountIds = plugin.config.listAccountIds(cfg);
@@ -99,7 +99,7 @@ async function isChannelPluginConfigured(
 }
 
 function resolveEnabledExtensionPluginIds(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   pluginDirs: string[];
 }): string[] {
   const normalized = normalizePluginsConfig(params.cfg.plugins);
@@ -191,13 +191,13 @@ async function collectNpmInstallFindings(
       ? "Plugin index records drift from installed package versions"
       : "Hook install records drift from installed package versions",
     detail: `Detected ${plugins ? "plugin" : "hook"} install metadata drift`,
-    remediation: `Run \`aurotrone ${owner} update --all\` (or reinstall affected ${owner}) to refresh install metadata.`,
+    remediation: `Run \`max ${owner} update --all\` (or reinstall affected ${owner}) to refresh install metadata.`,
   });
   return findings;
 }
 
 export async function collectPluginsTrustFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
 }): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];
@@ -283,7 +283,7 @@ export async function collectPluginsTrustFindings(params: {
             ? "\nNative skill commands are enabled on at least one configured chat surface; treat unpinned/unallowlisted extensions as high risk."
             : ""),
         remediation:
-          "Set plugins.allow to an explicit list of plugin ids you trust. A non-empty plugins.allow also restricts bundled plugins; run 'aurotrone plugins list --enabled --verbose' first and include the bundled plugin ids you want to keep enabled.",
+          "Set plugins.allow to an explicit list of plugin ids you trust. A non-empty plugins.allow also restricts bundled plugins; run 'max plugins list --enabled --verbose' first and include the bundled plugin ids you want to keep enabled.",
       });
     }
 
@@ -312,7 +312,7 @@ export async function collectPluginsTrustFindings(params: {
       const pluginGroups = buildPluginToolGroups({
         tools: enabledExtensionPluginIds.flatMap((id) => {
           const pluginId = normalizePluginId(id).toLowerCase();
-          return (declaredTools.get(pluginId) ?? [`__aurotrone_plugin_probe_${pluginId}__`]).map(
+          return (declaredTools.get(pluginId) ?? [`__max_plugin_probe_${pluginId}__`]).map(
             (name) => ({ name, pluginId }),
           );
         }),
@@ -374,7 +374,7 @@ export async function collectPluginsTrustFindings(params: {
   );
 
   const hookInstalls = readHookInstalls({
-    env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir },
+    env: { ...process.env, MAX_STATE_DIR: params.stateDir },
   });
   const npmHookInstalls = Object.entries(hookInstalls).filter(
     ([, record]) => record?.source === "npm",

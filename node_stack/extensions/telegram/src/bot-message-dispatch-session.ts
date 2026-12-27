@@ -1,13 +1,13 @@
 import path from "node:path";
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import {
   appendAssistantMirrorMessageByIdentity,
   readLatestAssistantTextByIdentity,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
 import type {
   CurrentTurnTranscriptFinal,
   FreshTelegramSessionEntryLoader,
@@ -17,7 +17,7 @@ import type {
 } from "./bot-message-dispatch.types.js";
 
 export function createFreshTelegramSessionEntryLoader(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): FreshTelegramSessionEntryLoader {
   const entriesByPathAndKey = new Map<string, ReturnType<typeof getSessionEntryAsync>>();
   const load = async (agentId: string, sessionKey: string) => {
@@ -39,7 +39,7 @@ export function createFreshTelegramSessionEntryLoader(params: {
 }
 
 export async function resolveTelegramReasoningLevel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey?: string;
   agentId: string;
   loadFreshSessionEntry: FreshTelegramSessionEntryLoader;
@@ -140,7 +140,7 @@ export function createCurrentTurnTranscriptFinalResolver(params: {
       return {
         ...(latest.id ? { messageId: latest.id } : {}),
         text: latest.text,
-        ...(latest.aurotroneDelivery ? { aurotroneDelivery: latest.aurotroneDelivery } : {}),
+        ...(latest.maxDelivery ? { maxDelivery: latest.maxDelivery } : {}),
       };
     } catch (err) {
       logVerbose(`telegram transcript final candidate lookup failed: ${formatErrorMessage(err)}`);

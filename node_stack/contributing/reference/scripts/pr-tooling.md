@@ -69,10 +69,10 @@ promisor blobs even when only a few wrapper files were requested.
 
 - Supervised PR operations disable automatic Git maintenance through inherited process configuration, preserving repository settings. Explicit maintenance must still join before completion. PR source fetches also disable automatic maintenance: fetching one PR does not authorize repository-wide pruning of unrelated worktree metadata.
 
-- `scripts/pr` serializes review, prepare, and merge operations per PR across linked worktrees; `scripts/pr gc` skips active or indeterminate locks. Its subcommand classification table is the canonical wrapper trust boundary: a mismatched local wrapper may run only a classified `advisory` subcommand with `--dev-wrapper` or `AUROTRONE_PR_DEV_WRAPPER=1`; classified `landing` subcommands always require canonical/origin-main wrapper code. A worktree whose wrapper differs from origin/main (stale base or wrapper-editing branch) loudly substitutes the canonical checkout's wrapper when that checkout is clean and byte-identical to fetched `refs/remotes/origin/main`; it refuses only when no anchor-matching wrapper is available. A successful command return is the trusted synchronous-completion contract: every PR-state-mutating child must be joined before returning, and such work must never daemonize or explicitly escape both the operation group and lock-notification FD. Release on clean exit requires the leader's completion marker; an escaped descendant that merely holds the notify pipe then produces a loud warned release instead of retention. A failed command auto-releases while its explicit pre-side-effect validation marker remains active, or after side effects when it exits on its own (status 1-127, no signal) and the full drain observes its group dead and every notification-pipe holder gone; that leaves only the fd-closing escapee residual a clean exit already accepts. Interruptions, lingering group work, a still-open pipe, and controller loss stay locked because detached children cannot be disproved. After verifying no child tools remain, use the reported exact-OID `scripts/pr lock-recover` command. Never bypass or delete these refs manually.
+- `scripts/pr` serializes review, prepare, and merge operations per PR across linked worktrees; `scripts/pr gc` skips active or indeterminate locks. Its subcommand classification table is the canonical wrapper trust boundary: a mismatched local wrapper may run only a classified `advisory` subcommand with `--dev-wrapper` or `MAX_PR_DEV_WRAPPER=1`; classified `landing` subcommands always require canonical/origin-main wrapper code. A worktree whose wrapper differs from origin/main (stale base or wrapper-editing branch) loudly substitutes the canonical checkout's wrapper when that checkout is clean and byte-identical to fetched `refs/remotes/origin/main`; it refuses only when no anchor-matching wrapper is available. A successful command return is the trusted synchronous-completion contract: every PR-state-mutating child must be joined before returning, and such work must never daemonize or explicitly escape both the operation group and lock-notification FD. Release on clean exit requires the leader's completion marker; an escaped descendant that merely holds the notify pipe then produces a loud warned release instead of retention. A failed command auto-releases while its explicit pre-side-effect validation marker remains active, or after side effects when it exits on its own (status 1-127, no signal) and the full drain observes its group dead and every notification-pipe holder gone; that leaves only the fd-closing escapee residual a clean exit already accepts. Interruptions, lingering group work, a still-open pipe, and controller loss stay locked because detached children cannot be disproved. After verifying no child tools remain, use the reported exact-OID `scripts/pr lock-recover` command. Never bypass or delete these refs manually.
 - Materialized wrappers pin selective third-party dependencies to their installed real package directories before handoff, not mutable top-level `node_modules` aliases. The anchored `pr-lib/materialize-dependencies.mjs` owns that set; the child completes it on handoff too, because an older parent may pin fewer packages. Reentry preserves already pinned installations. For anchors predating that helper, the parent performs the same setup against the extracted manifest; older anchors without a manifest retain their original four tooling dependencies. When installed packages are missing or differ from the anchored manifest, the current wrapper prepares the anchor’s own frozen installation before lock acquisition. It never installs into the canonical checkout, a selected tooling checkout, or another anchor’s installation; only selective third-party package directories are pinned. Keep the resolved package installation intact until the supervised command finishes; pinning paths does not copy or freeze package contents. `test/scripts/eager-import-closure.test.ts` checks archived eager imports against copied sources and pinned package exports; keep `pr-lib/wrapper-components.txt` current when that source closure changes. Run `pnpm test test/scripts/eager-import-closure.test.ts -t "PR wrapper inventory"` for the source-side inventory check before exercising extraction. It names missing eager runtime imports, forked children named through `resolveRuntimeProcessEntrypointUrl`, and stale deleted paths; existing shell-launched helpers, workers, and data assets remain explicit inventory roots.
 
-Materialized anchors use `aurotrone-pr-anchor-v3.<creator-pid>.<suffix>` directories.
+Materialized anchors use `max-pr-anchor-v3.<creator-pid>.<suffix>` directories.
 The creator owns retirement across its exec chain through the directory identity
 held on FD 9; an inherited path or a descendant does not grant deletion authority.
 New materializations also inherit FD 7, holding a shared `flock` on a private
@@ -112,8 +112,8 @@ remains available and also respects new shared locks.
 A retained PR operation lock requires its separate `lock-recover` procedure after
 verifying that no child tools remain.
 
-`AUROTRONE_PR_TOOLING_ROOT` selects a full checkout of the same repository for
-materialized wrappers' third-party dependencies; otherwise `aurotrone.pr.toolingRoot` in the
+`MAX_PR_TOOLING_ROOT` selects a full checkout of the same repository for
+materialized wrappers' third-party dependencies; otherwise `max.pr.toolingRoot` in the
 canonical checkout's Git config applies, then the canonical checkout itself.
 The standalone CI watcher and Crabbox entrypoint resolve missing third-party
 packages from the same tooling root when their checkout has no `node_modules`,
@@ -126,10 +126,10 @@ checkout), so switching back to a known set reuses its installation. Each one is
 dependency tree and is never removed automatically. A stale installation (lost
 `node_modules` or installed lockfile) is left in place and a verified replacement is published
 to the next free numbered slot (`<path>-1`, `<path>-2`, ...), which later launches reuse. The
-`.aurotrone-shared-tooling` marker's modification time records when an installation was last
+`.max-shared-tooling` marker's modification time records when an installation was last
 selected, not whether a command still uses it: a running watcher keeps the installation it
 started with after the selection moves. Never remove the installation named by
-`aurotrone.pr.toolingRoot` or `AUROTRONE_PR_TOOLING_ROOT`; retire others with
+`max.pr.toolingRoot` or `MAX_PR_TOOLING_ROOT`; retire others with
 `git worktree remove --force <path>` only after confirming no running consumer uses them, for
 example in a quiet maintenance window. Environment overrides are replaced for that launch
 only; changed lockfiles still need an independent install.
@@ -140,7 +140,7 @@ staging directory and runs `pnpm install --frozen-lockfile --prefer-offline`, wi
 normal workspace and lifecycle policy. It verifies the extracted source against
 Git before installation, then asks the anchor's own materializer to recheck exact
 versions. A successful installation is published atomically under
-`~/.cache/aurotrone/pr-dependencies/v3/`; concurrent creators keep the first complete
+`~/.cache/max/pr-dependencies/v3/`; concurrent creators keep the first complete
 entry and discard their staging copies. This namespace contains `lifetime.sqlite`,
 the authoritative owner of installation identities, anchor holds, settlement,
 and reuse ordering. Versioned cache and anchor names keep older PID-based
@@ -206,14 +206,14 @@ managed installation intact until its consumers finish.
 
 ### Defer shared cache collection
 
-For one command, `AUROTRONE_PR_DEFER_CACHE_COLLECTION=1` skips opportunistic shared
+For one command, `MAX_PR_DEFER_CACHE_COLLECTION=1` skips opportunistic shared
 cache discovery, candidate enumeration, process inspection, and collection. It
 also covers retained workflows that call the exported collector directly. Unset
 the variable to keep normal collection; any other value, including an empty
 string, is rejected.
 
 ```bash
-AUROTRONE_PR_DEFER_CACHE_COLLECTION=1 scripts/pr review-guard <PR>
+MAX_PR_DEFER_CACHE_COLLECTION=1 scripts/pr review-guard <PR>
 ```
 
 Deferral changes no authentication, workflow binding, dependency qualification,
@@ -242,7 +242,7 @@ of sandbox permission or landing readiness.
 Confirm that the file tools used to read and edit review artifacts can access
 these physical paths. Shell access alone is not sufficient. A linked task
 worktree does not move PR artifacts into the task directory: the canonical
-repository still owns `.worktrees/pr-<PR>/.local`. `AUROTRONE_PR_TOOLING_ROOT`
+repository still owns `.worktrees/pr-<PR>/.local`. `MAX_PR_TOOLING_ROOT`
 changes third-party dependency sourcing only, never this location or the shared
 lock, workflow-binding, and merge-outcome owners.
 
@@ -259,7 +259,7 @@ repeat this preflight:
 
 ```bash
 git clone --filter=blob:none --single-branch --branch main \
-  https://github.com/aurotrone/aurotrone.git /allowed/workspace/aurotrone
+  https://github.com/max/Max.git /allowed/workspace/max
 ```
 
 Keep full commit history (no `--depth`) and a full working tree (no `--sparse`);
@@ -278,7 +278,7 @@ A clone made for each PR has no source template, so it writes the full tree agai
 Never use `fetch --depth`, `pull --depth`, `--shallow-since`, or
 `--shallow-exclude` in a managed base or its linked worktrees: their shallow
 boundary is shared. Fetch the required ref without a depth limit. If a managed
-base is already shallow, use `aurotrone doctor --fix`; keep `blob:none`.
+base is already shallow, use `max doctor --fix`; keep `blob:none`.
 
 Start in the assigned managed/task worktree. `scripts/pr review-init <PR>`
 provisions `.worktrees/pr-<PR>` through the worktree owner; it shares the canonical
@@ -298,7 +298,7 @@ Never clone the base's local path for landing or recovery: Git's default local
 clone hardlinks its packs, so a forgotten clone pins packs retired by base
 maintenance. Do not copy or relink packs into existing task scratch. Use the
 shared worktree owner above; its cleanup owns the checkout when the task ends.
-Disposable legacy clones under `.aurotrone/tmp/` expire through scratch maintenance,
+Disposable legacy clones under `.max/tmp/` expire through scratch maintenance,
 including their dependency symlinks and hardlinked objects. Keep unfinished
 durable work outside scratch.
 
@@ -324,11 +324,11 @@ git --no-lazy-fetch merge-base --all "$main_sha" "$head_sha"
 ```
 
 Use the exact main and PR head SHAs from the current PR observation. For a
-registry-owned managed base, the existing migration is `aurotrone doctor --fix`:
+registry-owned managed base, the existing migration is `max doctor --fix`:
 it fetches full commit history with `blob:none` under the project checkout
 lifecycle lease, skipping busy clones. The operator must own that repair; do not
 manually deepen a live managed base or run a broad Doctor repair outside task
-authority. See [project clone repair](https://docs.aurotrone.ai/gateway/doctor/gateway-and-services#11e-project-clone-shape).
+authority. See [project clone repair](https://docs.max.ai/gateway/doctor/gateway-and-services#11e-project-clone-shape).
 
 For a task-owned ordinary shallow clone, acquire only the required range before
 workflow admission (or after the failed command has exited and its native lock
@@ -358,7 +358,7 @@ older ancestry; qualify any older refs required by release or recovery separatel
 ## Keep the admitted workflow across commands
 
 The first locked operation for a PR retains its authenticated workflow source in
-`refs/aurotrone/pr-workflow-bindings/<pr>`. Later operations use that source and
+`refs/max/pr-workflow-bindings/<pr>`. Later operations use that source and
 its dependency manifest, even when main advances. The binding belongs to the
 canonical repository and PR; a caller cannot select an arbitrary revision or
 replace it with an environment variable. Malformed, foreign, or changed bindings
@@ -618,7 +618,7 @@ It reevaluates current CI and security requirements; it does not rerun CI, appro
 changes, alter a workflow binding, or waive a failed check. Keep refresh and
 approval commands in separate comments; a mixed comment grants no approval.
 
-If CI completed but its combined `aurotrone/ci-gate` commit status remains pending,
+If CI completed but its combined `max/ci-gate` commit status remains pending,
 maintainers can replay Security Review for that exact CI run:
 
 ```bash
@@ -654,7 +654,7 @@ scripts/pr dependency-cache-recover <plan.json> \
 ```
 
 This shared-cache operation uses the existing metadata mutex, not a PR lock or
-workflow binding. It requires the official Aurotrone origin and authenticates the
+workflow binding. It requires the official Max origin and authenticates the
 complete official-main wrapper before opening the ledger, using only Git and
 Node built-ins for authentication. The metadata lock uses Python's standard
 library. Origin admission runs before wrapper substitution or bootstrap.
@@ -783,7 +783,7 @@ entries by hand.
 ## Recover a retained dependency projection
 
 When a retained anchor's pinned package directory disappears, changing
-`AUROTRONE_PR_TOOLING_ROOT` alone does not replace that pin. The current trusted
+`MAX_PR_TOOLING_ROOT` alone does not replace that pin. The current trusted
 wrapper can recover the complete projection without changing frozen wrapper code:
 
 ```bash
@@ -892,7 +892,7 @@ invoke Git, including after a read hash of identical bytes.
 
 `pnpm test:ci-failed <pr-number|run-id|run-or-pr-url>` reads failed CI jobs using
 the authenticated `gh` CLI and prints focused local proof. `--repo` defaults to
-`aurotrone/aurotrone`. A PR target selects the latest `ci.yml` run for its current
+`max/Max`. A PR target selects the latest `ci.yml` run for its current
 head SHA, including queued runs; a run target selects that exact run. An unfinished
 run without selected failures is reported with its current status.
 
@@ -917,12 +917,12 @@ arguments remain unquoted. Non-Vitest failures show their failed step names and
 test command with the local runner's default worker behavior. `--json` emits
 `{ run, failures: [{ job, class, files: [{ file, tests }], failedSteps, url, reason }], command }`.
 
-`--run` sets `AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE=1` so ordinary test failures do not hide later selected files; use the same opt-in with manual `pnpm test` commands, while infrastructure failures still stop scheduling.
+`--run` sets `MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE=1` so ordinary test failures do not hide later selected files; use the same opt-in with manual `pnpm test` commands, while infrastructure failures still stop scheduling.
 
 After PR CI fails, run `pnpm test:ci-failed <pr>`, fix new failures and investigate
 unknown ones, then run `pnpm test:ci-failed <pr> --run` until those pass locally
 and push once. PR CI supplies broad proof for the repaired head. Never run the
 full local suite or use `gh run rerun` to chase green. Pre-existing failures
 follow the
-[failure-table landing rule](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/landing.md#red-main-and-inherited-failures);
+[failure-table landing rule](https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/landing.md#red-main-and-inherited-failures);
 the table supplies evidence, not an automatic gate waiver.

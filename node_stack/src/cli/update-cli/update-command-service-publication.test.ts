@@ -23,14 +23,14 @@ import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.j
 import { retainCommandProcessCleanup } from "../../process/exec-spawn.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
-  runOutsideAurotroneDatabaseMaintenanceScope,
-} from "../../state/aurotrone-state-db-async-lifecycle.js";
+  getMaxDatabaseMaintenanceScope,
+  runOutsideMaxDatabaseMaintenanceScope,
+} from "../../state/max-state-db-async-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import { createUpdateCommandFailureResult } from "./update-command-result.js";
 import { completeSourceUpdateRuntime } from "./update-command-runtime.js";
@@ -53,7 +53,7 @@ afterEach(() => vi.restoreAllMocks());
 
 async function writeRuntimeRoot(root: string) {
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
   await fs.writeFile(path.join(root, "dist", "entry.js"), "export {};\n");
 }
 
@@ -112,7 +112,7 @@ async function withRuntimePublicationFixture(
       root,
       env,
       service,
-      databasePath: resolveAurotroneStateSqlitePath(env),
+      databasePath: resolveMaxStateSqlitePath(env),
       publish: createPublication(root, env),
     });
     for (const mutation of [service.stop, service.start, service.restart, service.install]) {
@@ -150,7 +150,7 @@ it("preserves the serving installation and the profiled doctor command", () =>
     const installedProfile = "serving-profile";
     vi.mocked(service.readCommand).mockResolvedValue({
       programArguments: serviceCommand(root),
-      environment: { AUROTRONE_PROFILE: installedProfile },
+      environment: { MAX_PROFILE: installedProfile },
     });
     vi.mocked(service.readRuntime).mockResolvedValue({
       status: "running",
@@ -165,17 +165,17 @@ it("preserves the serving installation and the profiled doctor command", () =>
     const attempt = runNodeMain({
       cwd: root,
       args: ["--profile", profile, "doctor"],
-      env: { ...env, AUROTRONE_RUNNER_LOG: "0" },
+      env: { ...env, MAX_RUNNER_LOG: "0" },
       spawn,
     });
     await expect(attempt).rejects.toThrow(/affected Gateway.*running/);
-    await expect(attempt).rejects.toThrow(`aurotrone --profile ${profile} gateway stop`);
+    await expect(attempt).rejects.toThrow(`max --profile ${profile} gateway stop`);
     await expect(attempt).rejects.toThrow("retry the original command");
     expect(spawn).not.toHaveBeenCalled();
     expect(
       vi
         .mocked(service.readRuntime)
-        .mock.calls.some(([observedEnv]) => observedEnv?.AUROTRONE_PROFILE === installedProfile),
+        .mock.calls.some(([observedEnv]) => observedEnv?.MAX_PROFILE === installedProfile),
     ).toBe(true);
     expect(await fs.readFile(entry, "utf8")).toBe(before);
   }));
@@ -202,7 +202,7 @@ it("holds Gateway startup custody until the automatic source build exits", () =>
       await runNodeMain({
         cwd: root,
         args: ["doctor"],
-        env: { ...env, AUROTRONE_RUNNER_LOG: "0" },
+        env: { ...env, MAX_RUNNER_LOG: "0" },
         spawn,
       }),
     ).toBe(0);
@@ -248,7 +248,7 @@ export function prepareBundledPluginRuntime() {
         lock.mockResolvedValue(undefined);
       });
       const readExpiry = () => {
-        const value = openAurotroneStateDatabase({ env })
+        const value = openMaxStateDatabase({ env })
           .db.prepare(
             "SELECT expires_at FROM state_leases WHERE scope = 'core:plugin-lifecycle' AND lease_key = 'global'",
           )
@@ -274,11 +274,11 @@ export function prepareBundledPluginRuntime() {
             const writeFile = fs.writeFile;
             vi.spyOn(fs, "writeFile").mockImplementation(async (...args) => {
               if (args[0] === artifact && args[1] === "candidate") {
-                const maintenance = getAurotroneDatabaseMaintenanceScope();
+                const maintenance = getMaxDatabaseMaintenanceScope();
                 expect(maintenance).toBeDefined();
                 maintenance?.assertDatabaseAccess(lease.databasePath);
-                runOutsideAurotroneDatabaseMaintenanceScope(() => {
-                  expect(() => openAurotroneStateDatabase({ env })).toThrow(
+                runOutsideMaxDatabaseMaintenanceScope(() => {
+                  expect(() => openMaxStateDatabase({ env })).toThrow(
                     "without an active schema lease or maintenance scope",
                   );
                 });
@@ -292,7 +292,7 @@ export function prepareBundledPluginRuntime() {
               timeoutMs: 1_000,
               beforePublication: park,
             });
-            expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
+            expect(getMaxDatabaseMaintenanceScope()).toBeUndefined();
             assertRenewedWhileBlocked();
             return result;
           }),
@@ -307,7 +307,7 @@ export function prepareBundledPluginRuntime() {
           expect(lock).not.toHaveBeenCalled();
         }
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
     }),
 );
@@ -341,12 +341,12 @@ it("holds the source-completion lease until accepted command cleanup settles", (
       );
       await expect(
         withPluginLifecycleLease({ env, waitMs: 0 }, async () => "acquired"),
-      ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_HELD" });
+      ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_HELD" });
       expect(settled).toBe(false);
     } finally {
       releaseCleanup.resolve();
       await completion;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
     await expect(
       withPluginLifecycleLease({ env, waitMs: 0 }, async () => "acquired"),
@@ -390,7 +390,7 @@ it.each([
     }
     const effect = vi.fn(async () => "published");
     await expect(publish(effect)).rejects.toThrow(
-      /must be republished \(this update changed them or they were already stale\), but the affected Gateway.*aurotrone gateway status --deep.*aurotrone gateway stop.*retry the original command/,
+      /must be republished \(this update changed them or they were already stale\), but the affected Gateway.*max gateway status --deep.*max gateway stop.*retry the original command/,
     );
     expect(effect).not.toHaveBeenCalled();
   }),
@@ -507,7 +507,7 @@ it.each(["shared SDK alias", "nested shared output"])(
       if (scenario === "nested shared output") {
         await fs.mkdir(aliasTarget, { recursive: true });
       }
-      await fs.symlink(aliasTarget, path.join(aliasParent, "aurotrone"), "junction");
+      await fs.symlink(aliasTarget, path.join(aliasParent, "max"), "junction");
       vi.mocked(service.readCommand).mockResolvedValue({
         programArguments: serviceCommand(current),
         managedDefinition: { programArguments: serviceCommand(root) },
@@ -547,20 +547,20 @@ it.each([
     vi.spyOn(serviceFiles, "scanSystemdDir").mockImplementation((params) =>
       params.dir === directory ? scan(params) : Promise.resolve([]),
     );
-    const unit = "aurotrone-gateway-sibling.service";
+    const unit = "max-gateway-sibling.service";
     const discoverSibling = () =>
       fs.writeFile(
         path.join(directory, unit),
-        `[Service]\nEnvironment="AUROTRONE_PROFILE=sibling" "AUROTRONE_SERVICE_MARKER=aurotrone" "AUROTRONE_SERVICE_KIND=gateway"\nExecStart=${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(sibling, "dist", "entry.js"))} gateway\n`,
+        `[Service]\nEnvironment="MAX_PROFILE=sibling" "MAX_SERVICE_MARKER=max" "MAX_SERVICE_KIND=gateway"\nExecStart=${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(sibling, "dist", "entry.js"))} gateway\n`,
       );
     if (!late) {
       await discoverSibling();
     }
     vi.mocked(service.readCommand).mockImplementation(async (serviceEnv) => ({
-      programArguments: serviceCommand(serviceEnv?.AUROTRONE_SYSTEMD_UNIT === unit ? sibling : root),
+      programArguments: serviceCommand(serviceEnv?.MAX_SYSTEMD_UNIT === unit ? sibling : root),
     }));
     vi.mocked(service.readRuntime).mockImplementation(async (serviceEnv) => ({
-      status: serviceEnv?.AUROTRONE_SYSTEMD_UNIT === unit ? "running" : "stopped",
+      status: serviceEnv?.MAX_SYSTEMD_UNIT === unit ? "running" : "stopped",
       systemd: { managerUid: 2001 },
     }));
     const artifact = path.join(root, output, "published.txt");
@@ -674,7 +674,7 @@ it("permits an absent Gateway's output-root replacement and new alias descendant
     service.isAbsent = vi.fn(async () => true);
     const runtime = path.join(root, "dist-runtime");
     const previous = path.join(root, "previous-runtime");
-    const alias = path.join(root, "dist", "extensions", "node_modules", "aurotrone");
+    const alias = path.join(root, "dist", "extensions", "node_modules", "max");
     await publish(async (assertCurrent) => {
       await Promise.resolve();
       await assertCurrent();
@@ -722,7 +722,7 @@ it("holds native and Gateway exclusion through publication rollback and closes i
 
 it("settles cleanup writes and releases publication custody after disposal fails", () =>
   withRuntimePublicationFixture(async ({ env, databasePath, publish }) => {
-    openAurotroneStateDatabase({ env });
+    openMaxStateDatabase({ env });
     const entered = createDeferredCore();
     const resume = createDeferredCore();
     const cleanupFailure = new Error("publication resource disposal failed");
@@ -730,7 +730,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
     let settled = false;
     let observedError: unknown;
     const publication = publish(async () => {
-      const maintenance = getAurotroneDatabaseMaintenanceScope();
+      const maintenance = getMaxDatabaseMaintenanceScope();
       if (!maintenance) {
         throw new Error("Expected publication maintenance authority");
       }
@@ -738,7 +738,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
         accepted = maintenance.run(async () => {
           entered.resolve();
           await resume.promise;
-          openAurotroneStateDatabase({ env })
+          openMaxStateDatabase({ env })
             .db.prepare(
               "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('publication-cleanup-proof', 'true', 1)",
             )
@@ -771,7 +771,7 @@ it("settles cleanup writes and releases publication custody after disposal fails
       expect(next).not.toBeNull();
       next?.release();
       expect(
-        openAurotroneStateDatabase({ env })
+        openMaxStateDatabase({ env })
           .db.prepare(
             "SELECT value_json FROM config_machine_state WHERE state_key = 'publication-cleanup-proof'",
           )
@@ -780,6 +780,6 @@ it("settles cleanup writes and releases publication custody after disposal fails
     } finally {
       resume.resolve();
       await publication;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   }));

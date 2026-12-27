@@ -10,7 +10,7 @@ import { deviceAuthTokenForWire } from "../../../src/infra/device-pairing-token-
 import { ensureDeviceToken, revokeDeviceToken } from "../../../src/infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../../../src/infra/device-pairing.js";
 import { ensureCanonicalUserProfileForEmail } from "../../../src/state/user-profile-writes.js";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.js";
 import { getFreePort } from "../../../src/test-utils/ports.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 
@@ -28,17 +28,17 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   setupTimeoutMs: 180_000,
   async startServer() {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "personal-plugin-cookie",
       layout: "home",
       env: {
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
         VITEST: "1",
       },
     });
@@ -62,11 +62,11 @@ const suite = createControlUiE2eSuite({
           name: pluginId,
           version: "1.0.0",
           type: "module",
-          aurotrone: { extensions: ["./index.ts"] },
+          max: { extensions: ["./index.ts"] },
         }),
       );
       await writeFile(
-        path.join(root, "aurotrone.plugin.json"),
+        path.join(root, "max.plugin.json"),
         JSON.stringify({
           id: pluginId,
           name: "Personal cookie proof",
@@ -120,7 +120,7 @@ const suite = createControlUiE2eSuite({
         publicKey: "synthetic-cookie-browser-key",
         role: "operator",
         scopes,
-        clientId: "aurotrone-control-ui",
+        clientId: "max-control-ui",
         clientMode: "webchat",
       });
       const approved = await approveDevicePairing(requested.request.requestId, {
@@ -217,7 +217,7 @@ suite.define(() => {
         "x-forwarded-for": "192.0.2.10",
         "x-forwarded-proto": "http",
         "x-forwarded-user": user,
-        "x-aurotrone-scopes": "",
+        "x-max-scopes": "",
       });
       await page.setExtraHTTPHeaders(proxyHeaders(users[1]!));
       const switched = await uncachedAsset();

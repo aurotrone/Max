@@ -9,7 +9,7 @@ import * as runtimeProcess from "../infra/runtime-process-url.js";
 import * as commandIdentity from "../process/command-process-identity.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { executeSystemAgentOperation as execute } from "./operations-execute.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -123,13 +123,13 @@ it.each([
 ])(
   "reports $finding without opening or repairing an unreadable state database",
   ({ gateway, finding }) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         label: "hosted-doctor-readonly",
         layout: "split",
         env: {
-          AUROTRONE_TEST_RUNTIME_LOG: "1",
-          AUROTRONE_TEST_CONSOLE: "1",
+          MAX_TEST_RUNTIME_LOG: "1",
+          MAX_TEST_CONSOLE: "1",
           NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${pathToFileURL(path.resolve("scripts/tsx.mjs")).href}`,
         },
       },
@@ -140,7 +140,7 @@ it.each([
           plugins: { enabled: false },
           memory: { search: { enabled: false } },
         });
-        const database = state.statePath("state", "aurotrone.sqlite");
+        const database = state.statePath("state", "max.sqlite");
         fs.mkdirSync(path.dirname(database), { recursive: true });
         fs.writeFileSync(database, "unreadable SQLite state");
         const snapshot = () =>

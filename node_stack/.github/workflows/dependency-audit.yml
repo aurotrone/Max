@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   audit:
-    if: github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone'
+    if: github.event_name != 'schedule' || github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -26,9 +26,9 @@ jobs:
       - name: Setup Node.js
         run: |
           source .github/actions/setup-pnpm-store-cache/ensure-node.sh
-          aurotrone_ensure_node "24.24.0"
+          max_ensure_node "24.24.0"
 
       - name: Audit production dependencies
         run: |
-          echo 'Triage owner: @aurotrone. Investigate failures and rerun this strict audit to confirm recovery.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Triage owner: @max. Investigate failures and rerun this strict audit to confirm recovery.' >> "$GITHUB_STEP_SUMMARY"
           node scripts/pre-commit/pnpm-audit-prod.mjs --audit-level=high

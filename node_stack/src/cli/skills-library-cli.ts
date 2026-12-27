@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import * as fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
+import { readRegularFile } from "@max/fs-safe/advanced";
 import { Option, type Command } from "commander";
 import {
   SKILL_LIBRARY_MAX_BUNDLE_BYTES,
@@ -57,7 +57,7 @@ export function registerSkillsLibraryCli(skills: Command): void {
     .option("--json", "Output as JSON", false)
     .addHelpText(
       "after",
-      "\nCreate: aurotrone skills library create ./my-skill --slug my-skill\nRead:   aurotrone skills library read <skill-id> --json\nUpdate: aurotrone skills library update <skill-id> ./SKILL.md --expected-revision <hash>\nPersonal libraries require a signed-in Gateway profile. Workspace installs remain under skills install.\n",
+      "\nCreate: max skills library create ./my-skill --slug my-skill\nRead:   max skills library read <skill-id> --json\nUpdate: max skills library update <skill-id> ./SKILL.md --expected-revision <hash>\nPersonal libraries require a signed-in Gateway profile. Workspace installs remain under skills install.\n",
     );
   const leaf = (name: string, description: string) =>
     addGatewayClientOptions(library.command(name).description(description)).option(

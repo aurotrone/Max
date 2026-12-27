@@ -35,7 +35,7 @@ It exercises automatic compaction through the managed runner with a smaller
 configured context budget, then replays the persisted checkpoint:
 
 ```bash
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_OPENAI_COMPACTION=1 \
+MAX_LIVE_TEST=1 MAX_LIVE_OPENAI_COMPACTION=1 \
   node scripts/run-vitest.mjs --config test/vitest/vitest.live.config.ts \
   src/agents/sessions/agent-session.openai-compaction.live.test.ts \
   -t 'automatically compacts tool history and resumes from its SQLite checkpoint'
@@ -51,22 +51,22 @@ mode only with explicit spend approval.
 Fresh OpenAI API-key default:
 
 ```bash
-AUROTRONE_LIVE_GATEWAY_OPENAI_API_DEFAULT=1 \
-  AUROTRONE_LIVE_GATEWAY_PROVIDERS=openai \
-  AUROTRONE_LIVE_GATEWAY_THINKING=off \
+MAX_LIVE_GATEWAY_OPENAI_API_DEFAULT=1 \
+  MAX_LIVE_GATEWAY_PROVIDERS=openai \
+  MAX_LIVE_GATEWAY_THINKING=off \
   pnpm test:live -- src/gateway/gateway-models.profiles.live.test.ts
 ```
 
-This proof leaves `AUROTRONE_LIVE_GATEWAY_MODELS` unset, resolves the model through
+This proof leaves `MAX_LIVE_GATEWAY_MODELS` unset, resolves the model through
 the fresh onboarding inference-selection path, asserts `openai/gpt-6-astra`, and then
 runs a real gateway turn with that resolved model.
 
-GPT-5.6 embedded Aurotrone matrix:
+GPT-5.6 embedded Max matrix:
 
 ```bash
-AUROTRONE_LIVE_GATEWAY_THINKING=ultra \
-  AUROTRONE_LIVE_GATEWAY_PROVIDERS=openai \
-  AUROTRONE_LIVE_GATEWAY_MODELS='openai/gpt-5.6-terra,openai/gpt-5.6-luna' \
+MAX_LIVE_GATEWAY_THINKING=ultra \
+  MAX_LIVE_GATEWAY_PROVIDERS=openai \
+  MAX_LIVE_GATEWAY_MODELS='openai/gpt-5.6-terra,openai/gpt-5.6-luna' \
   pnpm test:live -- src/gateway/gateway-models.profiles.live.test.ts
 ```
 
@@ -77,11 +77,11 @@ Docker notes:
   `@openai/codex` into a writable mounted npm
   prefix, stages the source tree, then runs only the Codex-harness live test.
 - Docker enables the image, MCP/tool, and Guardian checks by default. Set
-  `AUROTRONE_LIVE_CODEX_HARNESS_IMAGE_PROBE=0` or
-  `AUROTRONE_LIVE_CODEX_HARNESS_MCP_PROBE=0` or
-  `AUROTRONE_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0` when you need a narrower debug
+  `MAX_LIVE_CODEX_HARNESS_IMAGE_PROBE=0` or
+  `MAX_LIVE_CODEX_HARNESS_MCP_PROBE=0` or
+  `MAX_LIVE_CODEX_HARNESS_GUARDIAN_PROBE=0` when you need a narrower debug
   run.
-- Docker uses the same explicit Codex runtime config, so legacy aliases or Aurotrone
+- Docker uses the same explicit Codex runtime config, so legacy aliases or Max
   fallback cannot hide a Codex harness regression.
 - Matrix targets run sequentially in one container. The Docker script scales its
   default 35-minute timeout by target count; any outer shell or CI timeout must
@@ -92,32 +92,32 @@ Docker notes:
 Narrow, explicit allowlists are fastest and least flaky:
 
 - Single model, direct (no gateway):
-  - `AUROTRONE_LIVE_MODELS="openai/gpt-5.6-luna" pnpm test:live src/agents/models.profiles.live.test.ts`
+  - `MAX_LIVE_MODELS="openai/gpt-5.6-luna" pnpm test:live src/agents/models.profiles.live.test.ts`
 
 - Small-model direct profile:
-  - `AUROTRONE_LIVE_MODELS=small pnpm test:live src/agents/models.profiles.live.test.ts`
+  - `MAX_LIVE_MODELS=small pnpm test:live src/agents/models.profiles.live.test.ts`
 
 - Small-model gateway profile:
-  - `AUROTRONE_LIVE_GATEWAY_MODELS=small pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
+  - `MAX_LIVE_GATEWAY_MODELS=small pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
 
 - Ollama Cloud API smoke:
-  - `AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_OLLAMA=1 AUROTRONE_LIVE_OLLAMA_BASE_URL=https://ollama.com AUROTRONE_LIVE_OLLAMA_MODEL=glm-5.2:cloud AUROTRONE_LIVE_OLLAMA_WEB_SEARCH=0 pnpm test:live -- extensions/ollama/ollama.live.test.ts`
+  - `MAX_LIVE_TEST=1 MAX_LIVE_OLLAMA=1 MAX_LIVE_OLLAMA_BASE_URL=https://ollama.com MAX_LIVE_OLLAMA_MODEL=glm-5.2:cloud MAX_LIVE_OLLAMA_WEB_SEARCH=0 pnpm test:live -- extensions/ollama/ollama.live.test.ts`
 
 - Single model, gateway smoke:
-  - `AUROTRONE_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
+  - `MAX_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
 
 - Tool calling across several providers:
-  - `AUROTRONE_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,google/gemini-3.5-flash,deepseek/deepseek-v4-flash,zai/glm-5.1,minimax/MiniMax-M3" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
+  - `MAX_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,google/gemini-3.5-flash,deepseek/deepseek-v4-flash,zai/glm-5.1,minimax/MiniMax-M3" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
 
 - Z.AI Coding Plan GLM-5.4 direct smoke:
   - `ZAI_CODING_LIVE_TEST=1 pnpm test:live src/agents/zai.live.test.ts`
 
 - Google focus:
-  - Gemini (API key): `AUROTRONE_LIVE_GATEWAY_MODELS="google/gemini-3.5-flash" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
+  - Gemini (API key): `MAX_LIVE_GATEWAY_MODELS="google/gemini-3.5-flash" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts`
 
-- Google adaptive thinking smoke (`qa manual` from the private QA CLI - requires `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1` and a source checkout; see [QA overview](https://docs.aurotrone.ai/concepts/qa-e2e-automation)):
-  - Gemini 3 dynamic default: `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 pnpm aurotrone qa manual --provider-mode live-frontier --model google/gemini-3.1-pro-preview --alt-model google/gemini-3.1-pro-preview --message '/think adaptive Reply exactly: GEMINI_ADAPTIVE_OK' --timeout-ms 180000`
-  - Gemini 2.5 dynamic budget: `AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 pnpm aurotrone qa manual --provider-mode live-frontier --model google/gemini-2.5-flash --alt-model google/gemini-2.5-flash --message '/think adaptive Reply exactly: GEMINI25_ADAPTIVE_OK' --timeout-ms 180000`
+- Google adaptive thinking smoke (`qa manual` from the private QA CLI - requires `MAX_ENABLE_PRIVATE_QA_CLI=1` and a source checkout; see [QA overview](https://docs.max.ai/concepts/qa-e2e-automation)):
+  - Gemini 3 dynamic default: `MAX_ENABLE_PRIVATE_QA_CLI=1 pnpm max qa manual --provider-mode live-frontier --model google/gemini-3.1-pro-preview --alt-model google/gemini-3.1-pro-preview --message '/think adaptive Reply exactly: GEMINI_ADAPTIVE_OK' --timeout-ms 180000`
+  - Gemini 2.5 dynamic budget: `MAX_ENABLE_PRIVATE_QA_CLI=1 pnpm max qa manual --provider-mode live-frontier --model google/gemini-2.5-flash --alt-model google/gemini-2.5-flash --message '/think adaptive Reply exactly: GEMINI25_ADAPTIVE_OK' --timeout-ms 180000`
 
 Notes:
 
@@ -125,12 +125,12 @@ Notes:
 - `google-gemini-cli/...` uses the local Gemini CLI on your machine (separate auth + tooling quirks).
 - `google-antigravity/...` is not a registered provider or supported setup path. Do not add it to live-test allowlists.
 - Gemini API vs Gemini CLI:
-  - API: Aurotrone calls Google's hosted Gemini API over HTTP (API key / profile auth); this is what most users mean by "Gemini".
-  - CLI: Aurotrone shells out to a local `gemini` binary; it has its own auth and can behave differently (streaming/tool support/version skew).
+  - API: Max calls Google's hosted Gemini API over HTTP (API key / profile auth); this is what most users mean by "Gemini".
+  - CLI: Max shells out to a local `gemini` binary; it has its own auth and can behave differently (streaming/tool support/version skew).
 
 ## Live: model matrix (what we cover)
 
-Live is opt-in, so there is no fixed "CI model list." `AUROTRONE_LIVE_MODELS=modern` / `AUROTRONE_LIVE_GATEWAY_MODELS=modern` (and their `all` alias) run the curated priority list from `HIGH_SIGNAL_LIVE_MODEL_PRIORITY` in `src/agents/test-helpers/live-model-dynamic-candidates.ts`, in this priority order:
+Live is opt-in, so there is no fixed "CI model list." `MAX_LIVE_MODELS=modern` / `MAX_LIVE_GATEWAY_MODELS=modern` (and their `all` alias) run the curated priority list from `HIGH_SIGNAL_LIVE_MODEL_PRIORITY` in `src/agents/test-helpers/live-model-dynamic-candidates.ts`, in this priority order:
 
 | Provider/model                                      | Notes      |
 | --------------------------------------------------- | ---------- |
@@ -160,7 +160,7 @@ Live is opt-in, so there is no fixed "CI model list." `AUROTRONE_LIVE_MODELS=mod
 | `fireworks/accounts/fireworks/routers/glm-5p3-fast` |            |
 | `minimax-portal/minimax-m3`                         |            |
 
-The curated **small-model** list (`AUROTRONE_LIVE_MODELS=small` / `AUROTRONE_LIVE_GATEWAY_MODELS=small`), from `SMALL_LIVE_MODEL_PRIORITY`:
+The curated **small-model** list (`MAX_LIVE_MODELS=small` / `MAX_LIVE_GATEWAY_MODELS=small`), from `SMALL_LIVE_MODEL_PRIORITY`:
 
 | Provider/model               |
 | ---------------------------- |
@@ -177,12 +177,12 @@ Notes on the modern list:
 
 - `codex` and `codex-cli` providers are excluded from the default modern sweep (they cover CLI-backend/ACP behavior, tested separately on [CLI backend and APNs lanes](cli-backends.md) and [ACP bind and Codex app-server lanes](acp-and-codex.md)). `openai/gpt-5.6` itself routes through the Codex app-server harness by default; see [Live: Codex app-server harness smoke](acp-and-codex.md#live-codex-app-server-harness-smoke).
 - `fireworks`, `google`, `openrouter`, and `xai` only run their explicitly curated model ids in the modern sweep (no automatic "every model from this provider" expansion).
-- Include at least one image-capable model (Claude/Gemini/OpenAI-family vision variants, etc.) in `AUROTRONE_LIVE_GATEWAY_MODELS` to exercise the image check.
+- Include at least one image-capable model (Claude/Gemini/OpenAI-family vision variants, etc.) in `MAX_LIVE_GATEWAY_MODELS` to exercise the image check.
 
 Run gateway smoke with tools + image across a hand-picked cross-provider set:
 
 ```bash
-AUROTRONE_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,google/gemini-3.1-pro-preview,google/gemini-3.5-flash,deepseek/deepseek-v4-flash,zai/glm-5.1,minimax/MiniMax-M3" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts
+MAX_LIVE_GATEWAY_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,google/gemini-3.1-pro-preview,google/gemini-3.5-flash,deepseek/deepseek-v4-flash,zai/glm-5.1,minimax/MiniMax-M3" pnpm test:live src/gateway/gateway-models.profiles.live.test.ts
 ```
 
 Optional additional coverage outside the curated lists (nice to have, pick a "tools"-capable model you have enabled):
@@ -195,7 +195,7 @@ Optional additional coverage outside the curated lists (nice to have, pick a "to
 
 If you have keys enabled, you can also test via:
 
-- OpenRouter: `openrouter/...` (hundreds of models; use `aurotrone models scan` to find tool+image capable candidates)
+- OpenRouter: `openrouter/...` (hundreds of models; use `max models scan` to find tool+image capable candidates)
 - OpenCode: `opencode/...` for Zen and `opencode-go/...` for Go (auth via `OPENCODE_API_KEY` / `OPENCODE_ZEN_API_KEY`)
 
 More providers you can include in the live matrix (if you have creds/config):

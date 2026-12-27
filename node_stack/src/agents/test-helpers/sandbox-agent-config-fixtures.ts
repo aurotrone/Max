@@ -1,5 +1,5 @@
 import type { AgentConfig } from "../../config/types.agents.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type AgentToolsConfig = AgentConfig["tools"];
 type SandboxToolsConfig = {
@@ -11,7 +11,7 @@ export function createRestrictedAgentSandboxConfig(params: {
   agentTools?: AgentToolsConfig;
   globalSandboxTools?: SandboxToolsConfig;
   workspace?: string;
-}): AurotroneConfig {
+}): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -22,7 +22,7 @@ export function createRestrictedAgentSandboxConfig(params: {
       },
       entries: {
         restricted: {
-          workspace: params.workspace ?? "~/aurotrone-restricted",
+          workspace: params.workspace ?? "~/max-restricted",
           sandbox: {
             mode: "all",
             scope: "agent",
@@ -40,5 +40,5 @@ export function createRestrictedAgentSandboxConfig(params: {
           },
         }
       : {}),
-  } as AurotroneConfig;
+  } as MaxConfig;
 }

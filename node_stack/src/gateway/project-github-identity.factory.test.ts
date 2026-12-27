@@ -2,7 +2,7 @@ import { generateKeyPairSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveGitHubToolIdentityStatus } from "../agents/github-tool-identity.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createFactoryGitHubReadClaim } from "./factory-github-proof.test-support.js";
 import { prepareGatewayProjectGitHubIdentity } from "./project-github-identity.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
@@ -40,7 +40,7 @@ function client(): GatewayClient {
   };
 }
 
-let config: AurotroneConfig;
+let config: MaxConfig;
 let active: boolean;
 let deny: boolean;
 let receiptPatch: Record<string, unknown>;
@@ -131,7 +131,7 @@ beforeEach(() => {
   };
   setRuntimeConfigSnapshot(config);
   vi.stubEnv("FACTORY_AUTH_MODE", "github");
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "synthetic-broker-password");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "synthetic-broker-password");
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
     const path = url.startsWith(apiBaseUrl) ? url.slice(apiBaseUrl.length) : new URL(url).pathname;
     requests.push(`${init.method} ${path}`);

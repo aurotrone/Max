@@ -1,13 +1,13 @@
-# @aurotrone/logbook
+# @max/logbook
 
-An automatic work journal for Aurotrone. Logbook captures periodic screen
+An automatic work journal for Max. Logbook captures periodic screen
 snapshots from a paired node, builds a timeline of your day, and produces
 standup summaries and answers grounded in that timeline.
 
-The standalone package requires Aurotrone 2026.9.5 or newer. Logbook is also
-included in Aurotrone and disabled by default. Enable it only
+The standalone package requires Max 2026.9.5 or newer. Logbook is also
+included in Max and disabled by default. Enable it only
 after reviewing the capture and model setup in the
-[Logbook guide](https://docs.aurotrone.ai/plugins/logbook).
+[Logbook guide](https://docs.max.ai/plugins/logbook).
 
 You need a connected screen-capture node, a compatible structured vision route,
 and a working default agent model. The guide covers node permissions, model
@@ -19,6 +19,6 @@ the configured observation model, and derived activity text goes to the default
 agent model. Storage remains on the Gateway. Frame retention defaults to
 14 days; timeline cards and observations are retained.
 
-Use `aurotrone plugins inspect logbook --runtime --json` to inspect registration
+Use `max plugins inspect logbook --runtime --json` to inspect registration
 and the dashboard status to check capture and analysis outcomes. Installation
 alone does not establish node permissions or model authentication.

@@ -1,13 +1,13 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { readAdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
-import { createAurotroneCodingToolsAsync } from "../../agents/agent-tools.js";
+import { createMaxCodingToolsAsync } from "../../agents/agent-tools.js";
 import { withPreparedEmbeddedGatewayTools } from "../../agents/embedded-agent-runner/run/attempt-gateway-tools.js";
 import { applyEmbeddedToolGrant } from "../../agents/embedded-agent-runner/run/attempt-tool-grant.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
 import { createAgentRunRestartAbortError } from "../../agents/run-termination.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../../agents/test-helpers/tool-construction-plan.js";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import { getGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
@@ -41,7 +41,7 @@ import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { toolGrantNames } from "../../shared/tool-grant.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -246,7 +246,7 @@ it.each([
     agentId: "main",
     sessionKey: SESSION,
     sessionId: SESSION_ID,
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
   } as const;
   const creatorReady = createDeferredCore();
   const updateCreator = createDeferredCore();
@@ -552,9 +552,9 @@ it.each([
       async () => {
         expectDefined(getGatewayToolCallerIdentity(), "scheduled caller");
         const tools = applyEmbeddedToolGrant(
-          await createAurotroneCodingToolsAsync({
+          await createMaxCodingToolsAsync({
             ...toolDefaults,
-            toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+            toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
             config: params.config,
             sessionKey: targetKey,
             sessionId: params.sessionId,
@@ -661,7 +661,7 @@ it.each([
         executionRevision: resolveCronRequesterExecutionRevision(stored),
       };
       await saveCronStore(schedulerState.deps.storePath, { version: 1, jobs: [stored] });
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         updateCronRuntimeRow(
           db,
           cronStoreKey(schedulerState.deps.storePath),
@@ -807,10 +807,10 @@ it.each([
                     await withPreparedEmbeddedGatewayTools(
                       { ...gatewayToolDefaults, ...foreignSession, admittedRunContext: admitted },
                       async () => {
-                        const tools = await createAurotroneCodingToolsAsync({
+                        const tools = await createMaxCodingToolsAsync({
                           ...toolDefaults,
                           ...foreignSession,
-                          toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+                          toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
                           runId: "owner-inspects-foreign-pr",
                           operationalRunInstance: admitted.operationalRunInstance,
                           senderIsOwner: true,

@@ -9,10 +9,10 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { assertSqliteJsonlReadBudget } from "../infra/sqlite-jsonl-budget.js";
 import { readSqliteTextEncoding } from "../infra/sqlite-schema-admission.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB } from "../state/max-agent-db.generated.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { TRAJECTORY_RUNTIME_FILE_MAX_BYTES } from "./paths.js";
 import { readTrajectoryArchiveStatusInDatabase } from "./runtime-archive.sqlite.js";
 import { scanTrajectoryLogs, trajectoryLogRuns } from "./runtime-log-store.js";
@@ -125,7 +125,7 @@ function readDescriptor(
 }
 
 export async function listTrajectoryArchiveRuns(
-  input: AurotroneAgentDatabaseOptions & { after?: number; limit?: number },
+  input: MaxAgentDatabaseOptions & { after?: number; limit?: number },
 ) {
   const after = input.after ?? 0;
   const limit = input.limit ?? 32;
@@ -140,7 +140,7 @@ export async function listTrajectoryArchiveRuns(
       "Invalid trajectory archive page; use a nonnegative cursor and a page limit from 1 to 128.",
     );
   }
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     ({ db, path, agentId }) =>
       runSqliteReadSnapshotSync(
         db,
@@ -180,14 +180,14 @@ export async function listTrajectoryArchiveRuns(
   if (!status.backfillComplete || lower >= status.registeredThrough) {
     return status;
   }
-  const logged = await scanTrajectoryLogs(resolveAurotroneAgentSqlitePath(input), encoding, {
+  const logged = await scanTrajectoryLogs(resolveMaxAgentSqlitePath(input), encoding, {
     after: lower,
     through: status.registeredThrough,
   });
   if (!logged.length) {
     return status;
   }
-  const owners = withAurotroneAgentDatabaseReadOnly(
+  const owners = withMaxAgentDatabaseReadOnly(
     ({ db }) =>
       new Map(
         executeSqliteQuerySync(
@@ -234,7 +234,7 @@ export async function listTrajectoryArchiveRuns(
 }
 
 export async function readTrajectoryArchiveRun(
-  input: AurotroneAgentDatabaseOptions & {
+  input: MaxAgentDatabaseOptions & {
     cursor: number;
     sessionId?: string;
     runId?: string;
@@ -256,7 +256,7 @@ export async function readTrajectoryArchiveRun(
   const log =
     candidate &&
     (await visitTrajectoryLog(
-      trajectoryLogPath(resolveAurotroneAgentSqlitePath(input), candidate.sessionId),
+      trajectoryLogPath(resolveMaxAgentSqlitePath(input), candidate.sessionId),
       (_, record) => {
         if (selected.has(record.runId)) {
           bytes += record.bytes;
@@ -268,7 +268,7 @@ export async function readTrajectoryArchiveRun(
       },
       candidate.logRange,
     ));
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     ({ db, path, agentId }) =>
       runSqliteReadSnapshotSync(
         db,

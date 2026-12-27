@@ -3,10 +3,10 @@ import {
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import type {
   SqliteTrajectoryRuntimeAppend,
   SqliteTrajectoryRuntimeScope,
@@ -28,8 +28,8 @@ export function appendSqliteTrajectoryRuntimeEvents(
     return;
   }
   const options = toDatabaseOptions(resolveSqliteReadScope(scope));
-  const write = <T>(label: string, operation: (database: AurotroneAgentDatabase) => T): T =>
-    runAurotroneAgentWriteTransaction(
+  const write = <T>(label: string, operation: (database: MaxAgentDatabase) => T): T =>
+    runMaxAgentWriteTransaction(
       (database) => {
         scope.assertCommitAllowed?.();
         const result = operation(database);
@@ -40,7 +40,7 @@ export function appendSqliteTrajectoryRuntimeEvents(
       { operationLabel: label },
     );
   const input = { ...scope, events: serialized };
-  appendWithWriter(input, openAurotroneAgentDatabase(options), write);
+  appendWithWriter(input, openMaxAgentDatabase(options), write);
 }
 
 export const trajectoryEventBytes = (events: readonly TrajectoryEvent[], initial = 0) =>
@@ -56,7 +56,7 @@ export function createTrajectoryEvent(options: {
 }): TrajectoryEvent {
   const sessionId = options.sessionId ?? "session-1";
   return {
-    traceSchema: "aurotrone-trajectory",
+    traceSchema: "max-trajectory",
     schemaVersion: 1,
     traceId: sessionId,
     source: "runtime",

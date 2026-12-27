@@ -4,12 +4,12 @@ import type {
   ReactionTypeCustomEmoji,
   ReactionTypeEmoji,
 } from "grammy/types";
-import { resolveChannelConfigWrites } from "aurotrone/plugin-sdk/channel-config-helpers";
-import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
-import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { danger, logVerbose, warn } from "aurotrone/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
+import { resolveChannelConfigWrites } from "max/plugin-sdk/channel-config-helpers";
+import { reportChannelRoomJoin } from "max/plugin-sdk/channel-join-intro-runtime";
+import { mutateConfigFile } from "max/plugin-sdk/config-mutation";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { danger, logVerbose, warn } from "max/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "max/plugin-sdk/system-event-runtime";
 import { resolveTelegramAccount } from "./accounts.js";
 import { normalizeAllowFrom } from "./bot-access.js";
 import type { TelegramHandlerAuthorization } from "./bot-handlers.inbound-authorization.js";

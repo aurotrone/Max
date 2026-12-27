@@ -91,7 +91,7 @@ export function registerMaintenanceCommands(
     )
     .option(
       "--github-issue",
-      "With --session-sqlite recover: prepare and optionally create an aurotrone/aurotrone issue",
+      "With --session-sqlite recover: prepare and optionally create an max/Max issue",
       false,
     )
     .option("--json", "Emit JSON; bare --json runs advisory read-only health checks", false)
@@ -156,7 +156,7 @@ export function registerMaintenanceCommands(
           typeof opts.sessionSqliteStore === "string")
       ) {
         return exitDoctorError(
-          "doctor session SQLite options require --session-sqlite. Use `aurotrone doctor --session-sqlite dry-run ...`.",
+          "doctor session SQLite options require --session-sqlite. Use `max doctor --session-sqlite dry-run ...`.",
           opts.json === true || (opts.lint === true && !process.stdout.isTTY),
         );
       }
@@ -220,7 +220,7 @@ export function registerMaintenanceCommands(
           (Array.isArray(opts.only) && opts.only.length > 0))
       ) {
         return exitDoctorError(
-          "doctor lint options require --lint. Use `aurotrone doctor --lint ...`.",
+          "doctor lint options require --lint. Use `max doctor --lint ...`.",
           opts.json === true,
         );
       }
@@ -238,7 +238,7 @@ export function registerMaintenanceCommands(
           : [];
         if (
           (opts.fix || opts.repair) &&
-          isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)
+          isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS)
         ) {
           const { waitForServiceRepairState } =
             await import("../daemon-cli/service-start-maintenance.js");
@@ -290,7 +290,7 @@ export function registerMaintenanceCommands(
               allowExec: Boolean(opts.allowExec),
               deep: Boolean(opts.deep),
               // An update's post-install Doctor child is automatic: it never scans live state.
-              ...(process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH?.trim()
+              ...(process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH?.trim()
                 ? {}
                 : { integrityCheck: opts.fullIntegrityCheck ? "full" : "quick" }),
               postUpgrade: Boolean(opts.postUpgrade),

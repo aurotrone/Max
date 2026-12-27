@@ -17,12 +17,12 @@ afterEach(() => vi.restoreAllMocks());
 
 const notes = (version: string, body: string) => `## ${version}\n${body}\n`;
 const current = notes("2026.5.28", "- Current fix.\n- Complete editorial release notes.");
-const cumulativeChangelog = `# Changelog\nDocs: https://docs.aurotrone.ai\n${notes("Unreleased", "- Pending note.")}${current}${notes("2026.5.27", "- Older highlight.")}`;
+const cumulativeChangelog = `# Changelog\nDocs: https://docs.max.ai\n${notes("Unreleased", "- Pending note.")}${current}${notes("2026.5.27", "- Older highlight.")}`;
 const largeRecord = `### Complete contribution record\n\n${"- **PR #123** Thanks @contributor.\n".repeat(20_000)}`;
 const oversizedChangelog = cumulativeChangelog.replace(current, `${current}${largeRecord}\n`);
 
 function makeChangelog(source = oversizedChangelog, version = "2026.5.28-beta.1") {
-  const root = tempDirs.make("aurotrone-package-changelog-");
+  const root = tempDirs.make("max-package-changelog-");
   const { write } = fixtureFiles(root);
   const read = (file = "CHANGELOG.md") => readFileSync(path.join(root, file), "utf8");
   write("package.json", `${JSON.stringify({ version })}\n`);
@@ -58,12 +58,12 @@ describe("package-changelog", () => {
       expect(packaged).toBe(`# Changelog\n\n${mirror.trimEnd()}\n`);
     } else {
       expect(Buffer.byteLength(mirror)).toBeGreaterThan(500 * 1024);
-      expect(packaged).toContain(`https://github.com/aurotrone/aurotrone/blob/main/${entryPath}`);
+      expect(packaged).toContain(`https://github.com/max/Max/blob/main/${entryPath}`);
       expect(packaged).toContain(
-        `https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${entryPath}`,
+        `https://github.com/max/Max/raw/refs/heads/main/${entryPath}`,
       );
-      expect(packaged).toContain(`https://github.com/aurotrone/aurotrone/blob/main/${recordPath}`);
-      expect(packaged).toContain(`https://docs.aurotrone.ai/releases/${version}`);
+      expect(packaged).toContain(`https://github.com/max/Max/blob/main/${recordPath}`);
+      expect(packaged).toContain(`https://docs.max.ai/releases/${version}`);
       expect(packaged).not.toContain(`/v${version}/`);
     }
     expect(Buffer.byteLength(packaged)).toBeLessThanOrEqual(500 * 1024);
@@ -171,7 +171,7 @@ describe("package-changelog", () => {
     expect(packaged).not.toContain("## 2026.5.27");
     expect(packaged).toContain("## 2026.5.28");
     expect(packaged).toContain(
-      "https://github.com/aurotrone/aurotrone/blob/v2026.5.28-beta.1/CHANGELOG.md#complete-contribution-record",
+      "https://github.com/max/Max/blob/v2026.5.28-beta.1/CHANGELOG.md#complete-contribution-record",
     );
 
     if (edited) {

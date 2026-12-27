@@ -1,28 +1,28 @@
 import { createHash } from "node:crypto";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
-import { assertNoWindowsNetworkPath, safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { maxBytesForKind, type MediaKind } from "@aurotrone/media-core/constants";
-import { basenameFromAnyPath, extnameFromAnyPath } from "@aurotrone/media-core/file-name";
+import { assertNoWindowsNetworkPath, safeFileURLToPath } from "@max/fs-safe/advanced";
+import { maxBytesForKind, type MediaKind } from "@max/media-core/constants";
+import { basenameFromAnyPath, extnameFromAnyPath } from "@max/media-core/file-name";
 import {
   detectMime,
   extensionForMime,
   kindFromMime,
   mimeTypeFromFilePath,
   normalizeMimeType,
-} from "@aurotrone/media-core/mime";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/media-core/mime";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
 import { resolveCanvasHttpPathToLocalPath } from "../canvas/documents.js";
 import { logVerbose } from "../globals.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import type { PinnedDispatcherPolicy, SsrFPolicy } from "../infra/net/ssrf.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { resolveUserPath } from "../utils.js";
 import { readOutboundMediaFile } from "./bounded-read-file.js";
 import { readRemoteMediaBuffer } from "./fetch.js";
@@ -161,7 +161,7 @@ function resolveLocalMediaFileName(filePath: string): string | undefined {
 
 async function getTrustedGeneratedHtmlMarker(
   resolvedFilePath: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<{ sha256: string; size: number } | undefined> {
   try {
     const reply = await readGeneratedHtmlProvenance(context, {
@@ -183,9 +183,9 @@ async function resolveTrustedGeneratedHostReadHtml(
   if (!filePath) {
     return undefined;
   }
-  let context: AurotroneStateWorkerContext | undefined;
+  let context: MaxStateWorkerContext | undefined;
   try {
-    context = captureAurotroneStateWorkerContext();
+    context = captureMaxStateWorkerContext();
   } catch (error) {
     logVerbose(`trusted-html admission failed: ${formatErrorMessage(error)}`);
   }
@@ -196,7 +196,7 @@ async function resolveTrustedGeneratedHostReadHtml(
   }
   const [resolvedFilePath, tmpRoot, outboundRoot] = await Promise.all([
     realpath(filePath).catch(() => undefined),
-    realpath(resolvePreferredAurotroneTmpDir()).catch(() => undefined),
+    realpath(resolvePreferredMaxTmpDir()).catch(() => undefined),
     realpath(outboundPath).catch(() => undefined),
   ]);
   if (!resolvedFilePath) {
@@ -217,7 +217,7 @@ export async function markTrustedGeneratedHtmlPath(
   filePath: string,
   contents: Buffer,
 ): Promise<void> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const outboundPath = path.join(getMediaDir(), "outbound");
   const sha256 = createHash("sha256").update(contents).digest("hex");
   const sizeBytes = contents.length;
@@ -242,7 +242,7 @@ export async function markTrustedGeneratedHtmlPath(
 }
 
 export async function pruneStaleTrustedGeneratedHtmlMarkers(): Promise<void> {
-  await pruneGeneratedHtmlProvenance(captureAurotroneStateWorkerContext());
+  await pruneGeneratedHtmlProvenance(captureMaxStateWorkerContext());
 }
 
 function formatCapLimit(label: string, cap: number, size: number): string {

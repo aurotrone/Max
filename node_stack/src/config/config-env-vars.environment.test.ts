@@ -21,7 +21,7 @@ it("preserves read ownership, snapshots and rollback across a SHARE_ENV worker",
           prepareConfigRuntimeEnv, getPublishedConfigRuntimeEnvState,
           withConfigReadEnvChanges, captureConfigReadEnvMutation } =
           await import(${JSON.stringify(owner.href)});
-        const key = 'AUROTRONE_TEST_ENV_OWNERSHIP';
+        const key = 'MAX_TEST_ENV_OWNERSHIP';
         delete process.env[key];
         const cfg = { env: { vars: { [key]: 'owned' } } };
         const before = snapshotEnv(process.env);

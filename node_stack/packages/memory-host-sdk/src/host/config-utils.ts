@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
 import {
   listAgentEntries,
   resolveDefaultAgentWorkspaceDir,
@@ -7,7 +7,7 @@ import {
   resolveUserPath,
   tryResolveLegacyDataOwner,
   tryResolveRawLegacyDefaultAgentId,
-} from "./aurotrone-runtime-paths.js";
+} from "./max-runtime-paths.js";
 import type { MemoryExtraPath } from "./types.js";
 export { normalizeAgentId };
 
@@ -69,7 +69,7 @@ type AgentConfig = {
   contextLimits?: AgentContextLimitsConfig;
 };
 
-export type AurotroneConfig = {
+export type MaxConfig = {
   agents?: {
     ownership?: "explicit";
     defaults?: {
@@ -95,7 +95,7 @@ export type AurotroneConfig = {
   };
 };
 
-export function resolveRememberAcrossConversations(cfg: AurotroneConfig, agentId: string): boolean {
+export function resolveRememberAcrossConversations(cfg: MaxConfig, agentId: string): boolean {
   const defaults = cfg.memory?.search;
   const overrides = resolveAgentConfig(cfg, agentId)?.memory?.search;
   const explicit = overrides?.rememberAcrossConversations ?? defaults?.rememberAcrossConversations;
@@ -122,13 +122,13 @@ export const MEMORY_HOST_ROOT_FILENAME = "MEMORY.md";
 
 const DEFAULT_AGENT_ID = "main";
 
-function resolveDefaultAgentId(cfg: AurotroneConfig): string {
+function resolveDefaultAgentId(cfg: MaxConfig): string {
   return normalizeAgentId(
     tryResolveRawLegacyDefaultAgentId(cfg) ?? listAgentEntries(cfg)[0]?.id ?? DEFAULT_AGENT_ID,
   );
 }
 
-function resolveAgentConfig(cfg: AurotroneConfig, agentId: string): AgentConfig | undefined {
+function resolveAgentConfig(cfg: MaxConfig, agentId: string): AgentConfig | undefined {
   const id = normalizeAgentId(agentId);
   return listAgentEntries(cfg).find((entry) => normalizeAgentId(entry.id) === id);
 }
@@ -138,7 +138,7 @@ function stripNullBytes(value: string): string {
 }
 
 export function resolveMemoryHostAgentWorkspaceDir(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
@@ -164,7 +164,7 @@ export function resolveMemoryHostAgentWorkspaceDir(
 }
 
 export function resolveMemoryHostAgentContextLimits(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId?: string | null,
 ): AgentContextLimitsConfig | undefined {
   const defaults = cfg?.agents?.defaults?.contextLimits;
@@ -176,7 +176,7 @@ export function resolveMemoryHostAgentContextLimits(
 }
 
 export function resolveMemoryHostSearchPathConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): {
   enabled: boolean;

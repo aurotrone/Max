@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { withStateDirEnv } from "max/plugin-sdk/test-env";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
-import type { AurotronePluginApi } from "./api.js";
+import type { MaxPluginApi } from "./api.js";
 import plugin from "./index.js";
 import { registerWorkboardGatewayMethods } from "./runtime-api.js";
 import { WorkboardStore } from "./src/store.js";
@@ -40,12 +40,12 @@ function openStore() {
 }
 
 function registerGeneration(
-  register: (api: AurotronePluginApi) => void = plugin.register,
-  registrationMode: AurotronePluginApi["registrationMode"] = "full",
+  register: (api: MaxPluginApi) => void = plugin.register,
+  registrationMode: MaxPluginApi["registrationMode"] = "full",
 ) {
   const captured = createCapturedPluginRegistration({ ...plugin, registrationMode });
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
   const { registerGatewayMethod, invoke: rpc } = createGatewayMethodCapture();
   let gatewayStart: Parameters<typeof captured.api.on<"gateway_start">>[1] = () => {};
   let agentEnd: Parameters<typeof captured.api.on<"agent_end">>[1] = () => {};
@@ -69,7 +69,7 @@ function registerGeneration(
   const mocks = { warn: vi.fn(), emit: vi.fn() };
   const serviceContext = {
     config: {},
-    stateDir: process.env.AUROTRONE_STATE_DIR!,
+    stateDir: process.env.MAX_STATE_DIR!,
     logger: { ...captured.api.logger, warn: mocks.warn },
     gatewayEvents: { emit: mocks.emit, onSessionsChanged: () => () => {} },
   };

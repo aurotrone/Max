@@ -1,6 +1,6 @@
 import type { MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { MatrixRawEvent } from "./types.js";
 
 type MatrixEventContentMode = "current" | "original";

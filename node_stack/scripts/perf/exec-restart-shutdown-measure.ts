@@ -29,10 +29,10 @@ const root = path.resolve(values["state-dir"]);
 await mkdir(root);
 const home = path.join(root, "home");
 await mkdir(home);
-process.env.AUROTRONE_HOME = home;
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_EXEC_SHELL_SNAPSHOT = "0";
+process.env.MAX_HOME = home;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_EXEC_SHELL_SNAPSHOT = "0";
 const sourceRoot = fileURLToPath(new URL("../../", import.meta.url));
 const ownerUrl = new URL("../../src/infra/exec-request-context.ts", import.meta.url).href;
 let sourceLoaded = false;
@@ -90,18 +90,18 @@ const { createAgentRunDirectAbortError, createAgentRunRestartAbortError } =
 const { runExecProcess } = await import("../../src/agents/bash-tools.exec-runtime.js");
 const { shutdownProcessSupervisor } = await import("../../src/process/supervisor/index.js");
 const {
-  borrowAurotroneAgentDatabase,
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  borrowMaxAgentDatabase,
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 assert(!values.source || sourceLoaded, "Requested baseline owner was not loaded");
 const options = { agentId: "synthetic", env: process.env };
-const database = openAurotroneAgentDatabase(options);
-const borrowed = borrowAurotroneAgentDatabase(options);
+const database = openMaxAgentDatabase(options);
+const borrowed = borrowMaxAgentDatabase(options);
 const childFile = path.join(root, "command.cjs");
 const readyFile = path.join(root, "ready");
 const termFile = path.join(root, "term");
@@ -145,7 +145,7 @@ process.stdout.write('durable-command-output\\n');
       onSettledBeforeNotify(outcome) {
         assert(borrowed.db.isOpen, "Accepted finalizer lost its native database");
         assert(outcome.aggregated.includes("durable-command-output"));
-        runAurotroneAgentWriteTransaction((opened) => {
+        runMaxAgentWriteTransaction((opened) => {
           writeSessionEntry(opened, "agent:synthetic:finalizer", {
             sessionId: "finalizer-write",
             updatedAt: Date.now(),
@@ -188,7 +188,7 @@ process.stdout.write('durable-command-output\\n');
   const supervisorEndMs = performance.now() - start;
   await active.promise;
   assert.equal(database.db.prepare("SELECT count(*) AS n FROM session_nodes").get()?.n, 1);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   const sealMs = performance.now() - start;
   const used = process.cpuUsage(cpu);
   const after = process.memoryUsage();
@@ -236,10 +236,10 @@ process.stdout.write('durable-command-output\\n');
   await Promise.allSettled([execution?.promise]);
   borrowed.release();
   try {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
   } finally {
     try {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } finally {
       inspector.disconnect();
       hooks.deregister();

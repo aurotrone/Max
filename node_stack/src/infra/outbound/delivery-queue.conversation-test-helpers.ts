@@ -18,7 +18,7 @@ export async function createConversationRecoveryFixture({
   const scope = {
     agentId: "main",
     storePath,
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   };
   const conversationRef = buildConversationRef({
     channel: "reef",

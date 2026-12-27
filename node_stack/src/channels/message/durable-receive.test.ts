@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { createDurableInboundReceiveJournalFromQueue } from "./durable-receive.js";
 import { createChannelIngressQueue } from "./ingress-queue.js";
 
@@ -11,11 +11,11 @@ type TestMetadata = { source: string };
 type TestCompletedMetadata = { delivered: boolean };
 
 async function withTempState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-durable-receive-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-durable-receive-"));
   try {
     return await fn(stateDir);
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }

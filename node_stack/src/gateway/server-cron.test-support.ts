@@ -1,10 +1,10 @@
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { CliDeps } from "../cli/deps.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resetActiveCronTaskRunsForTests } from "../cron/service/active-run-cancellation.test-support.js";
 import { resolveCronJobsStorePath, resolveDefaultCronStorePath } from "../cron/store/paths.js";
 import type { CronJobCreate } from "../cron/types.js";
@@ -156,25 +156,25 @@ vi.mock("../cron/trigger-script.js", () => ({
 import { buildGatewayCronService as buildGatewayCronServiceRuntime } from "./server-cron.js";
 import { runExit } from "./server-cron.process.test-support.js";
 
-export function createCronConfig(name: string): AurotroneConfig {
+export function createCronConfig(name: string): MaxConfig {
   const tmpDir = path.join(os.tmpdir(), `${name}-${Date.now()}`);
   return {
     session: { mainKey: "main" },
     cron: { store: path.join(tmpDir, "cron.json") },
     // SAFETY: the adapter above consumes legacy cron.store before runtime config is used.
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 type CronServiceOverrides = Partial<
   Omit<Parameters<typeof buildGatewayCronServiceRuntime>[0], "cfg" | "deps" | "storePath">
 >;
 
-export function loadCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
+export function loadCronService(cfg: MaxConfig, overrides: CronServiceOverrides = {}) {
   loadConfigMock.mockReturnValue(cfg);
   const legacyStore = (cfg.cron as { store?: unknown } | undefined)?.store;
   const env =
     typeof legacyStore === "string"
-      ? { ...process.env, AUROTRONE_SKIP_CRON: "0", AUROTRONE_STATE_DIR: path.dirname(legacyStore) }
+      ? { ...process.env, MAX_SKIP_CRON: "0", MAX_STATE_DIR: path.dirname(legacyStore) }
       : (overrides.env ?? process.env);
   return buildGatewayCronServiceRuntime({
     cfg,

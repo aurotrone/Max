@@ -30,7 +30,7 @@ describe("registerMessageCommands", () => {
 
       const output = writeOut.mock.calls.flat().join("");
       expect(output).toContain("Supported actions vary by channel.");
-      expect(output).toContain("aurotrone channels capabilities");
+      expect(output).toContain("max channels capabilities");
       expect(runMessageAction).not.toHaveBeenCalled();
     },
   );

@@ -1,19 +1,19 @@
 import { expect, it } from "vitest";
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { acpSessionActorKey, resolveAcpSessionTarget } from "./manager.utils.js";
 
 it.each([
   ["agent:main:signal:group:", ""],
   ["agent:main:matrix:channel:!", ":example.org"],
 ])("preserves opaque peer case and structural aliases for %s", async (prefix, suffix) => {
-  await withAurotroneTestState({ label: "acp-case-sensitive-peers" }, async (state) => {
+  await withMaxTestState({ label: "acp-case-sensitive-peers" }, async (state) => {
     const storePath = state.statePath("sessions.sqlite");
     const cfg = {
       agents: { defaults: {} },
       session: { store: storePath },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const peers = Array.from(
       { length: 8 },
       (_, mask) =>

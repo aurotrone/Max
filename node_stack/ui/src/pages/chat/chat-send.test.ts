@@ -1,6 +1,6 @@
-import { reduceSessionProjection } from "@aurotrone/gateway-client/browser";
+import { reduceSessionProjection } from "@max/gateway-client/browser";
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
@@ -2426,7 +2426,7 @@ describe("handleSendChat", () => {
     ).toEqual(["user", "assistant"]);
     expect(
       inactiveCached.filter((message) => {
-        const marker = requireRecord(message, "cached terminal transcript")["__aurotrone"];
+        const marker = requireRecord(message, "cached terminal transcript")["__max"];
         return (
           marker &&
           typeof marker === "object" &&
@@ -3341,7 +3341,7 @@ describe("handleSendChat", () => {
         "chat.history": () => idleChatHistory(),
         "chat.send": (params: unknown) => sendAck(params, "reordered attachment send", "ok", 1),
       });
-      sessionStorage.setItem("aurotrone.control.outboxTab.v1", "test-outbox-tab");
+      sessionStorage.setItem("max.control.outboxTab.v1", "test-outbox-tab");
       const host = makeChatHost({
         client: clientWithRequest(request),
         connected: false,
@@ -3678,7 +3678,7 @@ describe("handleSendChat", () => {
         expect(host.chatAttachments).toStrictEqual(attachments);
         expect(host.lastError).toBe(
           kind === "cold file"
-            ? "Browser attachment storage is unavailable. Allow browser storage and close older Aurotrone tabs before reconnecting and retrying. No new message was sent."
+            ? "Browser attachment storage is unavailable. Allow browser storage and close older Max tabs before reconnecting and retrying. No new message was sent."
             : storageError,
         );
       }
@@ -5496,7 +5496,7 @@ describe("handleSendChat", () => {
   );
 
   it("surfaces a failed local command globally after a route switch", async () => {
-    const toastHost = document.createElement("aurotrone-toast-host");
+    const toastHost = document.createElement("max-toast-host");
     document.body.append(toastHost);
     const item = createQueuedLocalCommand("route-switched-command", "/think", {
       sessionKey: "agent:main:first",
@@ -5528,7 +5528,7 @@ describe("handleSendChat", () => {
   });
 
   it("names the failed agent's global session in the toast, not another agent's row", async () => {
-    const toastHost = document.createElement("aurotrone-toast-host");
+    const toastHost = document.createElement("max-toast-host");
     document.body.append(toastHost);
     const host = makeChatHost({
       requestHandlers: {

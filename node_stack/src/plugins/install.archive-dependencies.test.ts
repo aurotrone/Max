@@ -14,7 +14,7 @@ afterEach(() => {
 });
 
 it("installs runnable native archive dependencies with a companion bundle", async () => {
-  const rootDir = tempDirs.make("aurotrone-archive-dependencies-");
+  const rootDir = tempDirs.make("max-archive-dependencies-");
   const packageDir = path.join(rootDir, "package");
   const stateDir = path.join(rootDir, "state");
   const npmConfig = { userconfig: "user.npmrc", globalconfig: "global.npmrc" };
@@ -31,8 +31,8 @@ it("installs runnable native archive dependencies with a companion bundle", asyn
     vi.stubEnv(`npm_config_${key}`, value);
     vi.stubEnv(`NPM_CONFIG_${key.toUpperCase()}`, value);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   await fs.mkdir(path.join(packageDir, "dist"), { recursive: true });
   await fs.mkdir(path.join(packageDir, "dependency"));
   await fs.writeFile(
@@ -48,12 +48,12 @@ it("installs runnable native archive dependencies with a companion bundle", asyn
     JSON.stringify({
       name: "native-archive",
       version: "1.0.0",
-      aurotrone: { extensions: ["./dist/index.cjs"] },
+      max: { extensions: ["./dist/index.cjs"] },
       dependencies: { "archive-dependency": "file:./dependency" },
     }),
   );
   await fs.writeFile(
-    path.join(packageDir, "aurotrone.plugin.json"),
+    path.join(packageDir, "max.plugin.json"),
     JSON.stringify({ id: "native-archive", configSchema: { type: "object", properties: {} } }),
   );
   await fs.writeFile(
@@ -82,7 +82,7 @@ it("installs runnable native archive dependencies with a companion bundle", asyn
     return;
   }
   expect(result.pluginId).toBe("native-archive");
-  expect(result.artifactInspection?.format).toBe("aurotrone");
+  expect(result.artifactInspection?.format).toBe("max");
   const entryPath = path.join(result.targetDir, "dist/index.cjs");
   const require = createRequire(entryPath);
   try {

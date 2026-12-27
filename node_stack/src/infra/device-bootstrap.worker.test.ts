@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import * as bootstrap from "./device-bootstrap.js";
 import {
   loadDeviceBootstrapTokenRecords,
@@ -19,7 +19,7 @@ import type { PairedDevice } from "./device-pairing.types.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.useRealTimers();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -38,7 +38,7 @@ it.each(["replaced identity", "retired authority", "expired credential"] as cons
     if (expired) {
       vi.useFakeTimers({ now: new Date("2026-03-14T12:00:00Z") });
     }
-    const baseDir = tempDirs.make("aurotrone-device-bootstrap-worker-");
+    const baseDir = tempDirs.make("max-device-bootstrap-worker-");
     const issued = await bootstrap.issueDevicePairSetupBootstrapToken({
       baseDir,
       profile: NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
@@ -110,7 +110,7 @@ it.each([
   "removing a paired device",
   "removing the final role",
 ] as const)("%s revokes only bootstrap tokens bound to its exact identity", async (mutation) => {
-  const baseDir = tempDirs.make("aurotrone-device-bootstrap-reject-");
+  const baseDir = tempDirs.make("max-device-bootstrap-reject-");
   const issued = await bootstrap.issueDeviceBootstrapToken({ baseDir });
   const device = {
     deviceId: "bootstrap-reject-device",
@@ -159,7 +159,7 @@ it.each([
       "paired",
     );
     if (mutation === "removing the final role") {
-      vi.stubEnv("AUROTRONE_STATE_DIR", baseDir);
+      vi.stubEnv("MAX_STATE_DIR", baseDir);
       try {
         await expect(removePairedDeviceRole({ deviceId: device.deviceId })).resolves.toEqual({
           deviceId: device.deviceId,

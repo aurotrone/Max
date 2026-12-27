@@ -15,7 +15,7 @@ const enSessionProgress = {
       label: "Refresh task progress",
       retry: "Retry progress refresh",
       pending: "Refreshing task progress…",
-      failed: "Aurotrone couldn’t confirm a progress update.",
+      failed: "Max couldn’t confirm a progress update.",
       timeout: "No new update yet. The agent may still be working.",
       updated: "Task progress updated",
     },

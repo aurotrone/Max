@@ -5,13 +5,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import type { QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { waitForHotReloadFact } from "./gateway-config-hot-reload-fixtures.js";
 
-type Snapshot = { hash: string; config: AurotroneConfig };
+type Snapshot = { hash: string; config: MaxConfig };
 type AdmissionCase = {
   family: string;
-  change: AurotroneConfig;
+  change: MaxConfig;
   restore: unknown;
   replacePaths: string[];
   readConsumer?: () => Promise<unknown>;
@@ -171,7 +171,7 @@ process.stdout.write(JSON.stringify({ protocolVersion: 1, decision, reason: 'Syn
                 },
               },
             },
-          } satisfies AurotroneConfig,
+          } satisfies MaxConfig,
           [
             "security.installPolicy.targets",
             "security.installPolicy.exec.args",
@@ -215,13 +215,13 @@ process.stdout.write(JSON.stringify({ protocolVersion: 1, decision, reason: 'Syn
   };
   const probeDiagnostics = async () => {
     for (const key of [
-      "AUROTRONE_DIAGNOSTICS",
-      "AUROTRONE_CACHE_TRACE",
-      "AUROTRONE_CACHE_TRACE_FILE",
+      "MAX_DIAGNOSTICS",
+      "MAX_CACHE_TRACE",
+      "MAX_CACHE_TRACE_FILE",
     ]) {
       assert(!gateway.runtimeEnv[key], `${key} would override the config proof`);
     }
-    const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+    const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
     assert(stateDir);
     const tracePath = path.join(stateDir, "logs", "cache-trace.jsonl");
     const traceRows = async () => {

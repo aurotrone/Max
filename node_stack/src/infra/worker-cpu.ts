@@ -1,9 +1,9 @@
 import "../../worker-heap-flag.mjs";
 import { channel } from "node:diagnostics_channel";
 import { isMainThread, MessagePort, receiveMessageOnPort, Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { WorkerRetirementReason } from "@aurotrone/worker-runtime";
-import { createRetainedOperation } from "@aurotrone/worker-runtime/lifecycle";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { WorkerRetirementReason } from "@max/worker-runtime";
+import { createRetainedOperation } from "@max/worker-runtime/lifecycle";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { DiagnosticMemoryUsage, WorkerMemorySample } from "./diagnostic-process-types.js";
 import { freezeOwnedDiagnosticSnapshot } from "./diagnostic-value-snapshot.js";
@@ -32,7 +32,7 @@ import {
   type PostgresBridgeCounter,
 } from "./worker-postgres-bridge-census.js";
 
-const gcStorm = channel("aurotrone.code-mode.gc-storm");
+const gcStorm = channel("max.code-mode.gc-storm");
 
 type WorkerSource = {
   script: string;
@@ -60,9 +60,9 @@ type WorkerSource = {
   memoryFlush?: ReturnType<typeof createRetainedOperation<void>>;
 };
 
-export type { WorkerRetirementReason } from "@aurotrone/worker-runtime";
+export type { WorkerRetirementReason } from "@max/worker-runtime";
 
-const trackedWorkers = resolveGlobalSingleton(Symbol.for("aurotrone.workerCpuSources"), () => {
+const trackedWorkers = resolveGlobalSingleton(Symbol.for("max.workerCpuSources"), () => {
   process.on("worker", trackWorker);
   return {
     // SAFETY: The optional callback starts unset and only receives the typed observer below.
@@ -131,7 +131,7 @@ export function trackNativeWorkerForCpu(
     }
   }
   source.lifecycleMessages =
-    source.script === "aurotrone-state-lease-heartbeat.worker.js" ||
+    source.script === "max-state-lease-heartbeat.worker.js" ||
     source.script === "gateway-state-owner-heartbeat.worker.js";
 }
 

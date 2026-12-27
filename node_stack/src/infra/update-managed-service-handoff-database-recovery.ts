@@ -23,7 +23,7 @@ export async function recoverManagedUpdateLeaseJournal(params: {
   serviceManagerEnv: NodeJS.ProcessEnv;
 }): Promise<void> {
   const { existingIdentity, installKey } = params;
-  if (path.resolve(installKey) !== installKey || installKey.includes("/.aurotrone-update-child-")) {
+  if (path.resolve(installKey) !== installKey || installKey.includes("/.max-update-child-")) {
     throw new Error("Managed update journal recovery requires its original installation key.");
   }
   assertManagedUpdateLeaseDatabaseIdentity(existingIdentity);

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 
 export const BASE_TWITCH_TEST_ACCOUNT = {
   username: "testbot",
@@ -11,10 +11,10 @@ export function makeTwitchChannelTestConfig<T>(twitch: T) {
   return { channels: { twitch } };
 }
 
-export function makeTwitchTestConfig(account: Record<string, unknown>): AurotroneConfig {
+export function makeTwitchTestConfig(account: Record<string, unknown>): MaxConfig {
   return makeTwitchChannelTestConfig({
     accounts: { default: account },
-  }) as unknown as AurotroneConfig;
+  }) as unknown as MaxConfig;
 }
 
 export function installTwitchTestHooks() {

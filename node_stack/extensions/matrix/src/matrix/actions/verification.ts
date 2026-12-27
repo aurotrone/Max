@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { formatMatrixEncryptionUnavailableError } from "../encryption-guidance.js";
 import type { MatrixDeviceVerificationStatus, MatrixOwnDeviceVerificationStatus } from "../sdk.js";
 import type { MatrixVerificationSummary } from "../sdk/verification-manager.js";
@@ -202,7 +202,7 @@ async function cancelMatrixSelfVerificationOnFailure(params: {
   }
   await params.crypto
     .cancelVerification(params.request.id, {
-      reason: "Aurotrone self-verification did not complete",
+      reason: "Max self-verification did not complete",
       code: "m.user",
     })
     .catch(() => undefined);

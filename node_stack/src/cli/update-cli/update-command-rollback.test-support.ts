@@ -7,7 +7,7 @@ import {
   transformConfigFile,
   writeConfigFile,
 } from "../../config/config.js";
-import type { AgentDefaultsConfig, AurotroneConfig } from "../../config/types.js";
+import type { AgentDefaultsConfig, MaxConfig } from "../../config/types.js";
 import { readUpdateStateSchemaVersionsInProcess } from "../../infra/update-candidate-state.js";
 import {
   captureUpdateDoctorConfigWrites,
@@ -16,7 +16,7 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { printResult } from "./progress.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
 import { rollbackFailedUpdate } from "./update-command-rollback.js";
@@ -26,18 +26,18 @@ type SchemaInput = Parameters<typeof readUpdateStateSchemaVersionsInProcess>[0];
 const doctorMetadata = {
   meta: { migrations: { modelPolicyAllowlist: true }, lastTouchedVersion: "2026.9.3" },
   wizard: { lastRunVersion: "2026.9.3", lastRunCommand: "doctor" },
-} satisfies Pick<AurotroneConfig, "meta" | "wizard">;
+} satisfies Pick<MaxConfig, "meta" | "wizard">;
 
 export async function readRollbackFixtureSchemaVersions(
   input: Pick<SchemaInput, "stateDir" | "config" | "env">,
 ) {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   return readUpdateStateSchemaVersionsInProcess({ ...input, env: input.env ?? process.env });
 }
 
 export async function readRollbackFixtureState(
   stateDir: string,
-  env: NodeJS.ProcessEnv = { AUROTRONE_STATE_DIR: stateDir },
+  env: NodeJS.ProcessEnv = { MAX_STATE_DIR: stateDir },
 ) {
   const io = createConfigIO({ env, pluginValidation: "skip" });
   const configSnapshot = await io.readConfigFileSnapshot();
@@ -50,7 +50,7 @@ export async function readRollbackFixtureState(
 }
 
 export function writeDoctorRollbackConfig(stateDir: string, change: string) {
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   const includePath = path.join(stateDir, "logging.json");
   const includeTarget = path.join(stateDir, "logging-original.json");
   const authored = {
@@ -97,7 +97,7 @@ export async function writeDoctorRollbackReceipt(params: {
       });
       expect(fs.readFileSync(configPath, "utf8")).toBe(originalRaw);
     } else if (change !== "doctor-unchanged") {
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...(input.sourceConfigBeforeMigrations ?? input.sourceConfig),
         ...doctorMetadata,
         agents: {
@@ -168,7 +168,7 @@ export async function expectActiveRollbackIdentity(params: {
   const { failure, candidateRoot, previousRoot, stateDir, restart } = params;
   const rollbackSucceeded = failure !== "partial-restore";
   const activePackageRoot = rollbackSucceeded ? previousRoot : null;
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const { configSnapshot, schemaVersions } = await readRollbackFixtureState(stateDir, env);
   const result = resultFixture(candidateRoot, {
     status: "error",
@@ -250,7 +250,7 @@ export function registerRollbackReportTests(
     "reports retained rollback %s through JSON, history, and human output",
     async (outcome) => {
       const { candidateRoot, previousRoot, stateDir } = getFixture();
-      const env = { AUROTRONE_STATE_DIR: stateDir };
+      const env = { MAX_STATE_DIR: stateDir };
       const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
       const { configSnapshot, schemaVersions } = await readRollbackFixtureState(stateDir, env);
       const message =

@@ -3,10 +3,10 @@ import type { AddressInfo } from "node:net";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
-import { runHttpConnectionRequest } from "aurotrone/plugin-sdk/webhook-request-guards";
-import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-targets";
+} from "max/plugin-sdk/channel-test-helpers";
+import { acquireTestPortBlock } from "max/plugin-sdk/test-env";
+import { runHttpConnectionRequest } from "max/plugin-sdk/webhook-request-guards";
+import { canonicalizeWebhookRouteKey } from "max/plugin-sdk/webhook-targets";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { registerNextcloudTalkWebhook } from "./monitor.js";
 import type { NextcloudTalkWebhookTarget } from "./types.js";

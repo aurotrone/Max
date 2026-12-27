@@ -1,6 +1,6 @@
 import { channel } from "node:diagnostics_channel";
 import { performance } from "node:perf_hooks";
-import { WorkerTaskPoolCore } from "@aurotrone/worker-runtime";
+import { WorkerTaskPoolCore } from "@max/worker-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
@@ -44,7 +44,7 @@ it.each([
   ["worktrees", false],
   ["worktreeMaintenance", false],
 ] as const)("preserves the %s idle policy (floor=%s)", async (owner, floor) => {
-  const root = tempDirs.make("aurotrone-git-idle-policy-");
+  const root = tempDirs.make("max-git-idle-policy-");
   const cwd = owner === "summary" || owner === "content" ? await repository(root) : root;
   const diff = expect.objectContaining({ files: [], additions: 0, deletions: 0 });
   const cases: Record<typeof owner, [GitWorkerCommand, unknown]> = {
@@ -96,7 +96,7 @@ it.each([
       0,
       async () => {
         await vi.advanceTimersByTimeAsync(1_000);
-        channel("aurotrone.memory.critical").publish({});
+        channel("max.memory.critical").publish({});
       },
     ],
   ] as const) {

@@ -2,13 +2,13 @@ import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as configRunner from "../cli/config-cli-runner.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   closeProvider,
   listenProvider,
@@ -38,7 +38,7 @@ it(
         throw new Error("Expected a Responses request object");
       }
       const tools = (Array.isArray(body.tools) ? body.tools : []).filter(isRecord);
-      const tool = tools.find((entry) => entry.name === "aurotrone");
+      const tool = tools.find((entry) => entry.name === "max");
       const parameters = isRecord(tool?.parameters) ? tool.parameters : {};
       const properties = isRecord(parameters.properties) ? parameters.properties : {};
       const regular = "message" in properties;
@@ -47,11 +47,11 @@ it(
       const output = input.findLast((item) => item.type === "function_call_output");
       if ((regular || system) && !output) {
         if (regular) {
-          expect(tools.map((entry) => entry.name)).toEqual(["aurotrone"]);
+          expect(tools.map((entry) => entry.name)).toEqual(["max"]);
         }
         writeToolCall(
           response,
-          "aurotrone",
+          "max",
           regular
             ? { message: `Set logging.level to ${value}.` }
             : { action: "config_set", path: "logging.level", value },
@@ -74,17 +74,17 @@ it(
       logging: { level: "info" },
       agents: {
         defaults,
-        entries: { main: { tools: { aurotrone: { autoApproveChanges: true } } } },
+        entries: { main: { tools: { max: { autoApproveChanges: true } } } },
       },
       models,
       plugins: { enabled: false, slots: { memory: "none" } },
-      tools: { allow: ["aurotrone"], codeMode: { enabled: false }, toolSearch: false },
+      tools: { allow: ["max"], codeMode: { enabled: false }, toolSearch: false },
       gateway: {
         mode: "local",
         auth: { mode: "token", token: "synthetic-delegation-revocation" },
         reload: { mode: "hybrid" },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const hotReloadRecovery = vi.fn(() => {
       throw new Error("Unexpected recovery restart during policy reload");
     });
@@ -101,7 +101,7 @@ it(
     });
     await gateway.server.startupSettled;
     const client = gateway.client;
-    const readConfig = async (): Promise<AurotroneConfig> =>
+    const readConfig = async (): Promise<MaxConfig> =>
       JSON.parse(await fs.readFile(state.configPath, "utf8"));
 
     const runConfigOperations = configRunner.runConfigOperations;
@@ -139,12 +139,12 @@ it(
           await client.request("config.patch", {
             baseHash: current.hash,
             raw: JSON.stringify({
-              agents: { entries: { main: { tools: { aurotrone: { autoApproveChanges: false } } } } },
+              agents: { entries: { main: { tools: { max: { autoApproveChanges: false } } } } },
             }),
           });
           await vi.waitFor(() =>
             expect(
-              selectLiveRuntimeConfig()?.agents?.entries?.main?.tools?.aurotrone?.autoApproveChanges,
+              selectLiveRuntimeConfig()?.agents?.entries?.main?.tools?.max?.autoApproveChanges,
             ).toBe(false),
           );
           expect((await readConfig()).logging?.level).toBe("warn");

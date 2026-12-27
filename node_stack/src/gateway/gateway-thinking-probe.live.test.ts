@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { describe, it } from "vitest";
 import { MODEL_DATA_THINKING_LEVELS } from "../../packages/llm-core/src/model-data.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { AurotroneConfig } from "../config/config.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/config.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { GatewayClient } from "./client.js";
 import {
@@ -19,8 +19,8 @@ import {
   type ThinkingProbeTurn,
 } from "./thinking-probe.test-helpers.js";
 
-const MODEL = process.env.AUROTRONE_LIVE_THINKING_PROBE_MODEL?.trim();
-const ROUTES = (process.env.AUROTRONE_LIVE_THINKING_PROBE_ROUTES ?? "")
+const MODEL = process.env.MAX_LIVE_THINKING_PROBE_MODEL?.trim();
+const ROUTES = (process.env.MAX_LIVE_THINKING_PROBE_ROUTES ?? "")
   .split(",")
   .map((route) => route.trim())
   .filter(Boolean);
@@ -118,25 +118,25 @@ describeLive("live thinking probe", () => {
 
       const port = await getFreePort();
       const token = randomUUID();
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         label: "thinking-probe",
         applyEnv: true,
         env: {
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_DISABLE_BONJOUR: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_GATEWAY_PASSWORD: undefined,
-          AUROTRONE_GATEWAY_TOKEN: token,
-          AUROTRONE_GATEWAY_PORT: String(port),
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_DISABLE_BONJOUR: "1",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_GATEWAY_PASSWORD: undefined,
+          MAX_GATEWAY_TOKEN: token,
+          MAX_GATEWAY_PORT: String(port),
         },
       });
       await import("../agents/ai-transport-runtime-host.js");
       const capture = startThinkingProbeWireCapture();
       const agentId = "probe";
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           mode: "local",
           port,
@@ -150,7 +150,7 @@ describeLive("live thinking probe", () => {
             skipBootstrap: true,
             model: { primary: routes[0]?.modelRef, fallbacks: [] },
             models: Object.fromEntries(
-              routes.map((route) => [route.modelRef, { agentRuntime: { id: "aurotrone" } }]),
+              routes.map((route) => [route.modelRef, { agentRuntime: { id: "max" } }]),
             ),
           },
           entries: { [agentId]: { workspace: state.workspaceDir } },

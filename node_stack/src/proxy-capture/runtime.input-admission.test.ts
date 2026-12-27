@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { SqliteWorkerRequest } from "../infra/sqlite-worker-contract.js";
 import { reserveSqliteWorkerInputPreparation as reserveInput } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { captureWsEventAsync, finalizeDebugProxyCaptureAsync } from "./runtime.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
@@ -57,7 +57,7 @@ function holdCaptureReply(boundary: "cold" | "write") {
 }
 
 it.each(["cold", "write"] as const)("reserves bytes during %s admission", async (boundary) =>
-  withAurotroneTestState(
+  withMaxTestState(
     { scenario: "external-service", label: "capture-input-admission" },
     async (state) => {
       const settings = resolveDebugProxySettings(state.env);

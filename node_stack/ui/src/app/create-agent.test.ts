@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { createRouter, definePage, type RouterHistory } from "@aurotrone/uirouter";
+import { createRouter, definePage, type RouterHistory } from "@max/uirouter";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
@@ -36,7 +36,7 @@ async function fixture(
     onboardingError?: string;
   } = {},
 ) {
-  const toast = document.createElement("aurotrone-toast-host");
+  const toast = document.createElement("max-toast-host");
   document.body.append(toast);
   await toast.updateComplete;
   onTestFinished(() => toast.remove());

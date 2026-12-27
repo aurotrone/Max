@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -570,17 +570,17 @@ it("copies a linked workspace dependency without reading or changing Git update 
   let abandoned = "";
   let rollback = "";
   const sdkLink = "../../../../packages/plugin-sdk";
-  const required = "store.aurotrone-update-00000000-0000-4000-8000-000000000011.tmp";
+  const required = "store.max-update-00000000-0000-4000-8000-000000000011.tmp";
   const f = await fixture(false, async (source) => {
     const workspace = path.join(path.dirname(source), "workspace");
     dependency = path.join(workspace, "extensions", "a2a");
     const sdk = path.join(workspace, "packages", "plugin-sdk");
-    await fs.mkdir(path.join(dependency, "node_modules", "@aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(dependency, "node_modules", "@max"), { recursive: true });
     await fs.mkdir(sdk, { recursive: true });
-    await fs.writeFile(path.join(sdk, "package.json"), '{"name":"@aurotrone/plugin-sdk"}');
+    await fs.writeFile(path.join(sdk, "package.json"), '{"name":"@max/plugin-sdk"}');
     await fs.writeFile(path.join(dependency, "package.json"), '{"name":"workspace-dependency"}');
     await fs.writeFile(path.join(dependency, "data.txt"), "live dependency");
-    await fs.symlink(sdkLink, path.join(dependency, "node_modules", "@aurotrone", "plugin-sdk"));
+    await fs.symlink(sdkLink, path.join(dependency, "node_modules", "@max", "plugin-sdk"));
     await fs.mkdir(path.join(source, "node_modules"));
     await fs.symlink(
       dependency,
@@ -590,14 +590,14 @@ it("copies a linked workspace dependency without reading or changing Git update 
 
     abandoned = path.join(
       dependency,
-      "node_modules.aurotrone-update-00000000-0000-4000-8000-000000000009.tmp",
+      "node_modules.max-update-00000000-0000-4000-8000-000000000009.tmp",
     );
-    const stagedSdk = path.join(abandoned, "candidate", "@aurotrone", "plugin-sdk");
+    const stagedSdk = path.join(abandoned, "candidate", "@max", "plugin-sdk");
     await fs.mkdir(path.dirname(stagedSdk), { recursive: true });
     await fs.symlink(sdkLink, stagedSdk);
     rollback = path.join(
       dependency,
-      "dist.aurotrone-update-00000000-0000-4000-8000-000000000010.tmp",
+      "dist.max-update-00000000-0000-4000-8000-000000000010.tmp",
     );
     await fs.mkdir(path.join(rollback, "previous"), { recursive: true });
     await fs.writeFile(path.join(rollback, "previous", "keep.txt"), "rollback bytes");
@@ -618,7 +618,7 @@ it("copies a linked workspace dependency without reading or changing Git update 
   );
   expect(await fs.readdir(copied)).not.toContain(path.basename(abandoned));
   expect(await fs.readdir(copied)).not.toContain(path.basename(rollback));
-  expect(await fs.readlink(path.join(abandoned, "candidate", "@aurotrone", "plugin-sdk"))).toBe(
+  expect(await fs.readlink(path.join(abandoned, "candidate", "@max", "plugin-sdk"))).toBe(
     sdkLink,
   );
   expect(await fs.readFile(path.join(rollback, "previous", "keep.txt"), "utf8")).toBe(
@@ -628,7 +628,7 @@ it("copies a linked workspace dependency without reading or changing Git update 
   expect(await fs.readFile(path.join(dependency, "data.txt"), "utf8")).toBe("live dependency");
 });
 
-it.each(["node_modules.aurotrone-update-operator.tmp"])(
+it.each(["node_modules.max-update-operator.tmp"])(
   "still rejects a missing dependency beneath %s",
   async (directory) => {
     await expect(

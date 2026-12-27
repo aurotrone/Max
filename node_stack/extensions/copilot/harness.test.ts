@@ -2,14 +2,14 @@ import type { CopilotClient, CreateSessionOptions } from "@microsoft/copilot-sdk
 import {
   attachModelProviderRequestTransport,
   type AgentHarness,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CopilotSessionBinding } from "./harness.js";
 import {
@@ -235,7 +235,7 @@ describe("Copilot harness", () => {
       content: [{ type: "text" as const, text: "final answer" }],
       stopReason: "stop" as const,
     };
-    const marked = { ...assistant, __aurotrone: { turnTainted: true } };
+    const marked = { ...assistant, __max: { turnTainted: true } };
     const reply = { assistantTexts: ["final answer"], currentAttemptCompletedAssistant: assistant };
     nextSession("sdk");
     mocks.attempt.mockResolvedValueOnce(asCompleteAttemptResult(reply));
@@ -272,7 +272,7 @@ describe("Copilot harness", () => {
     "uses the Fusion %s tier for isolated completions",
     async (fusionTier) => {
       const f = isolated({ content: "Four.", messageId: "fusion-answer" });
-      const result = await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () =>
+      const result = await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () =>
         f.complete({
           modelId: "fusion",
           authorization: {
@@ -537,18 +537,18 @@ describe("Copilot harness", () => {
       { type: "text", text: "Done." },
     ]);
     expect(f.createSession.mock.calls[0]?.[0]).toMatchObject({
-      model: "aurotrone/prepared-model",
+      model: "max/prepared-model",
       github: { capi: { enabled: false } },
       inference: {
         providers: [
           {
-            name: "aurotrone",
+            name: "max",
             apiKey: "prepared-byok-key",
             baseUrl: "https://inference.example/v1",
             headers: { "x-tenant": "tenant-a" },
           },
         ],
-        models: [{ provider: "aurotrone", id: "prepared-model", maxOutputTokens: 321 }],
+        models: [{ provider: "max", id: "prepared-model", maxOutputTokens: 321 }],
       },
     });
     expect(f.session.sendAndWait).toHaveBeenCalledWith(
@@ -605,7 +605,7 @@ describe("Copilot harness", () => {
     });
   });
 
-  it("does not delete a different Aurotrone session", async () => {
+  it("does not delete a different Max session", async () => {
     const f = fixture(),
       remove = vi.fn().mockResolvedValue(undefined);
     nextSession("sdk", { client: client({ deleteSession: remove }) });
@@ -739,14 +739,14 @@ describe("Copilot harness", () => {
 
   it("persists validated bindings across restart and resets despite SDK deletion failure", async () => {
     const { createPluginStateKeyedStoreForTests: open, resetPluginStateStoreForTests: clear } =
-      await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
-    const { closeAurotroneStateDatabaseAsync: close } =
-      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
+      await import("max/plugin-sdk/plugin-state-test-runtime");
+    const { closeMaxStateDatabaseAsync: close } =
+      await import("max/plugin-sdk/sqlite-runtime-testing");
     const options = {
       namespace: "sdk-sessions",
       maxEntries: 5000,
       defaultTtlMs: 90 * 86400_000,
-      env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("copilot-binding-") },
+      env: { ...process.env, MAX_STATE_DIR: tempDirs.make("copilot-binding-") },
     };
     const firstStore = open<CopilotSessionBinding>("copilot", options);
     let currentStore = firstStore;
@@ -1014,7 +1014,7 @@ describe("Copilot harness", () => {
       type: "openai" as const,
       wireApi: "responses" as const,
       baseUrl: MODEL.baseUrl,
-      name: "aurotrone",
+      name: "max",
     };
     const model = { id: MODEL.id, provider: provider.name, wireModel: MODEL.id, modelId: MODEL.id };
     const close = vi.fn(async () => undefined);
@@ -1028,7 +1028,7 @@ describe("Copilot harness", () => {
     f.establish("sdk", {
       config: {
         ...CONFIG,
-        model: "aurotrone/" + model.id,
+        model: "max/" + model.id,
         inference: { providers: [provider], models: [model] },
       },
     });

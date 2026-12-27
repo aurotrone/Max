@@ -40,7 +40,7 @@ export async function instanceWait(check: () => boolean, message: string) {
   }
 }
 export function instanceGateway(): ControlUiMockGateway {
-  const gateway: unknown = Reflect.get(window, "aurotroneControlUiE2eGateway");
+  const gateway: unknown = Reflect.get(window, "maxControlUiE2eGateway");
   instanceAssert(gateway, "The native resource fixture requires the existing synthetic Gateway");
   return gateway as ControlUiMockGateway;
 }
@@ -50,7 +50,7 @@ function createInstanceContext(family: InstanceResourceFamily, instrumented: boo
     "Use the isolated benchmark document; the normal shell would pre-own shared observers",
   );
   instanceAssert(
-    !document.querySelector("aurotrone-app"),
+    !document.querySelector("max-app"),
     "The native resource fixture cannot share the shell document",
   );
   const theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

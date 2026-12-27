@@ -1,14 +1,14 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isJobEnabled } from "../../../cron/service/jobs-scheduling.js";
 import { resolveCronJobsStorePath } from "../../../cron/store.js";
 import type { HealthFinding } from "../../../flows/health-checks.js";
 import { formatErrorMessage as errorMessage } from "../../../infra/errors.js";
-import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { executeExistingMaxStateRead } from "../../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { shortenHomePath } from "../../../utils.js";
 import type { DoctorPrompter, DoctorOptions } from "../../doctor-prompter.js";
 import { countLabel as pluralize } from "../../doctor-state-integrity-format.js";
@@ -133,7 +133,7 @@ function dockerStreamInventory(state: LegacyCronRepairState): HealthFinding[] {
     );
   }
 
-  const source = { checkId: LEGACY_CRON_STORE_CHECK_ID, path: resolveAurotroneStateSqlitePath() };
+  const source = { checkId: LEGACY_CRON_STORE_CHECK_ID, path: resolveMaxStateSqlitePath() };
   return Array.from(inventory, ([id, status]) => ({
     ...source,
     severity: "info",
@@ -147,10 +147,10 @@ async function dockerStreamCleanupFindings(selectedStoreKey?: string): Promise<H
   const source = {
     checkId: LEGACY_CRON_STORE_CHECK_ID,
     severity: "warning" as const,
-    path: resolveAurotroneStateSqlitePath(),
+    path: resolveMaxStateSqlitePath(),
   };
   try {
-    const custody = await executeExistingAurotroneStateRead(
+    const custody = await executeExistingMaxStateRead(
       {},
       { type: "sandboxPersistentExec.uncertainOwnerKeys", input: undefined },
     );
@@ -181,7 +181,7 @@ async function dockerStreamCleanupFindings(selectedStoreKey?: string): Promise<H
         ...source,
         requirement: "cron-sandbox-stream-cleanup-readable",
         message: `Doctor could not read the Docker stream cleanup records. ${errorMessage(err)}`,
-        fixHint: `Check read access to the Gateway state database and rerun ${formatCliCommand("aurotrone doctor --lint --only core/doctor/legacy-cron-store")}. If the read still fails, report the error.`,
+        fixHint: `Check read access to the Gateway state database and rerun ${formatCliCommand("max doctor --lint --only core/doctor/legacy-cron-store")}. If the read still fails, report the error.`,
       },
     ];
   }
@@ -203,12 +203,12 @@ function legacyCronStoreFinding(params: {
     ...(params.details && { details: params.details }),
     fixHint:
       params.fixHint ??
-      `Run ${formatCliCommand("aurotrone doctor --fix")} to normalize legacy cron storage.`,
+      `Run ${formatCliCommand("max doctor --fix")} to normalize legacy cron storage.`,
   };
 }
 
 export async function collectLegacyCronStoreHealthFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<readonly HealthFinding[]> {
   let state: LegacyCronRepairState | null;
   let cleanup: HealthFinding[] = [];
@@ -225,7 +225,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
           path: selection.storePath,
           requirement: "cron-default-partition-selected",
           fixHint:
-            "Run aurotrone doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition.",
+            "Run max doctor --fix in an interactive terminal and complete Select the default cron partition. --yes does not choose a partition.",
         }),
       ];
     }
@@ -243,7 +243,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
         path: storePath,
         requirement: "cron-store-readable",
         fixHint: [
-          `Fix the file's permissions or contents and re-run ${formatCliCommand("aurotrone doctor")}.`,
+          `Fix the file's permissions or contents and re-run ${formatCliCommand("max doctor")}.`,
           "Later health checks will continue.",
           `Details: ${errorMessage(err)}`,
         ].join(" "),
@@ -252,7 +252,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
   }
   const findings = [...dockerStreamInventory(state), ...cleanup];
   const { legacyQuarantine, rawJobs } = state;
-  const sqliteStorePath = resolveAurotroneStateSqlitePath();
+  const sqliteStorePath = resolveMaxStateSqlitePath();
   const recordFinding = (
     finding: Omit<Parameters<typeof legacyCronStoreFinding>[0], "path">,
     path = sqliteStorePath,
@@ -325,7 +325,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
 }
 
 export async function maybeRepairLegacyCronStore(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   options: DoctorOptions;
   prompter: Pick<DoctorPrompter, "confirm"> & Partial<Pick<DoctorPrompter, "selectRuntimeRepair">>;
 }) {
@@ -355,7 +355,7 @@ export async function maybeRepairLegacyCronStore(params: {
       [
         `Unable to read cron job store at ${shortenHomePath(storePath)}.`,
         `- ${reason}`,
-        `Fix the file's permissions or contents and re-run ${formatCliCommand("aurotrone doctor")}; later health checks will continue.`,
+        `Fix the file's permissions or contents and re-run ${formatCliCommand("max doctor")}; later health checks will continue.`,
       ].join("\n"),
       "Cron",
     );
@@ -383,7 +383,7 @@ export async function maybeRepairLegacyCronStore(params: {
   const revalidatableQuarantineCount = persistedQuarantine.filter(
     (entry) => entry.reason === "invalid-schedule" && entry.job,
   ).length;
-  const sqliteStorePath = resolveAurotroneStateSqlitePath();
+  const sqliteStorePath = resolveMaxStateSqlitePath();
   if (persistedQuarantine.length > 0) {
     note(
       [
@@ -419,7 +419,7 @@ export async function maybeRepairLegacyCronStore(params: {
       [
         noteHeading,
         ...storagePreviewLines,
-        `Repair with ${formatCliCommand("aurotrone doctor --fix")} to finish the migration.`,
+        `Repair with ${formatCliCommand("max doctor --fix")} to finish the migration.`,
       ].join("\n"),
       "Cron",
     );
@@ -436,7 +436,7 @@ export async function maybeRepairLegacyCronStore(params: {
       [
         `${pluralize(inFlightCount, "automation")} ${inFlightCount === 1 ? "is" : "are"} still marked in-flight (\`state.runningAtMs\` is set).`,
         `- If no gateway is currently executing ${subject}, the marker is left over from an interrupted run; the gateway marks such runs interrupted the next time it starts.`,
-        `- Review with ${formatCliCommand("aurotrone automations list --all")} or ${formatCliCommand("aurotrone automations show <id>")}.`,
+        `- Review with ${formatCliCommand("max automations list --all")} or ${formatCliCommand("max automations show <id>")}.`,
       ].join("\n"),
       "Cron",
     );
@@ -447,7 +447,7 @@ export async function maybeRepairLegacyCronStore(params: {
       [
         `${pluralize(chronicFailureCount, "automation")} ${chronicFailureCount === 1 ? "has" : "have"} failed ${CHRONIC_FAILURE_MIN_CONSECUTIVE_ERRORS}+ runs in a row (\`state.consecutiveErrors\`), so the scheduler only re-fires ${chronicFailureCount === 1 ? "it" : "them"} on error backoff.`,
         `- The count resets on the next successful run and also counts runs interrupted by a gateway restart, so a lasting streak means repeated task failures, repeatedly interrupted runs, or a mix. Failure alerts are opt-in, so this may be the only notice.`,
-        `- Review with ${formatCliCommand("aurotrone automations list")} or ${formatCliCommand("aurotrone automations show <id>")}.`,
+        `- Review with ${formatCliCommand("max automations list")} or ${formatCliCommand("max automations show <id>")}.`,
       ].join("\n"),
       "Cron",
     );
@@ -459,7 +459,7 @@ export async function maybeRepairLegacyCronStore(params: {
         `${pluralize(autoDisabledJobs.length, "automation")} ${autoDisabledJobs.length === 1 ? "is" : "are"} auto-disabled after repeated failures.`,
         ...autoDisabledJobs.map(
           (job) =>
-            `- ${job.name} (${job.id}): recorded reason \`${job.reason}\` after ${job.consecutiveErrors} consecutive errors. Fix the cause, then re-enable with ${formatCliCommand(`aurotrone automations enable ${job.id}`)}.`,
+            `- ${job.name} (${job.id}): recorded reason \`${job.reason}\` after ${job.consecutiveErrors} consecutive errors. Fix the cause, then re-enable with ${formatCliCommand(`max automations enable ${job.id}`)}.`,
         ),
       ].join("\n"),
       "Cron",
@@ -511,13 +511,13 @@ export async function maybeRepairLegacyCronStore(params: {
     return;
   }
 
-  const noteHeading = `Cron store issues detected at ${shortenHomePath(resolveAurotroneStateSqlitePath())}.`;
+  const noteHeading = `Cron store issues detected at ${shortenHomePath(resolveMaxStateSqlitePath())}.`;
 
   note(
     [
       noteHeading,
       ...previewLines,
-      `Repair with ${formatCliCommand("aurotrone doctor --fix")} to normalize the store before the next scheduler run.`,
+      `Repair with ${formatCliCommand("max doctor --fix")} to normalize the store before the next scheduler run.`,
     ].join("\n"),
     "Cron",
   );

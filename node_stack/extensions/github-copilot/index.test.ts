@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   ensureAuthProfileStore,
   saveAuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/agent-runtime";
+import { MAX_DATE_TIMESTAMP_MS } from "max/plugin-sdk/number-runtime";
 import type {
-  AurotroneConfig,
-  AurotronePluginApi,
+  MaxConfig,
+  MaxPluginApi,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import type { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { markdownToIR } from "max/plugin-sdk/text-chunking";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runGitHubCopilotDeviceFlow } from "./login.js";
 import { CopilotRuntimeAuthError } from "./runtime-auth-error.js";
@@ -25,8 +25,8 @@ const mocks = vi.hoisted(() => ({
   resolveCopilotRuntimeAuth: vi.fn(),
   resolveCopilotStarterModel: vi.fn(async () => "github-copilot/claude-sonnet-5"),
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
 vi.mock("./register.runtime.js", () => ({
@@ -82,7 +82,7 @@ const oauthProfile = (enterpriseUrl?: string) => ({
   ...(enterpriseUrl ? { enterpriseUrl } : {}),
 });
 const copilotConfig = <T>(settings: T) => ({ models: { providers: { [ID]: settings } } });
-const domainOf = (config?: Partial<AurotroneConfig> | ProviderAuthResult["configPatch"] | null) =>
+const domainOf = (config?: Partial<MaxConfig> | ProviderAuthResult["configPatch"] | null) =>
   config?.models?.providers?.[ID]?.params?.githubDomain;
 const storedToken = (token: string) => ({
   profileId: PROFILE,
@@ -95,7 +95,7 @@ function noCalls(...functions: unknown[]) {
   }
 }
 async function createAgentDir() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-github-copilot-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-github-copilot-test-"));
   tempDirs.push(dir);
   return dir;
 }
@@ -230,7 +230,7 @@ function deviceFetch(domain: string, accessToken: string) {
 
 describe("github-copilot plugin", () => {
   it("registers embedding provider", () => {
-    const register = vi.fn<AurotronePluginApi["registerEmbeddingProvider"]>();
+    const register = vi.fn<MaxPluginApi["registerEmbeddingProvider"]>();
     plugin.register(createTestPluginApi({ registerEmbeddingProvider: register }));
     expect(register).toHaveBeenCalledOnce();
     expect(register.mock.calls[0]?.[0].id).toBe(ID);
@@ -418,7 +418,7 @@ describe("github-copilot plugin", () => {
   });
   it("rejects unavailable direct SecretRefs without ambient fallback", async () => {
     const config = copilotConfig({
-      apiKey: { source: "env", provider: "default", id: "AUROTRONE_MISSING_COPILOT_CATALOG_TOKEN" },
+      apiKey: { source: "env", provider: "default", id: "MAX_MISSING_COPILOT_CATALOG_TOKEN" },
     });
     await expect(
       catalog(await createAgentDir(), config, { COPILOT_GITHUB_TOKEN: "ambient-token" }),

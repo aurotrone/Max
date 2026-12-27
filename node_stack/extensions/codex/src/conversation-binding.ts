@@ -1,6 +1,6 @@
-import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { PluginHookInboundClaimEvent } from "aurotrone/plugin-sdk/plugin-entry";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { embeddedAgentLog, formatErrorMessage } from "max/plugin-sdk/agent-harness-runtime";
+import type { PluginHookInboundClaimEvent } from "max/plugin-sdk/plugin-entry";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
   closeCodexStartupClientBestEffort,

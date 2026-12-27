@@ -2,10 +2,10 @@ export const TUI_PTY_SESSION_SUBSCRIPTION_FIXTURE_SCRIPT = `
   private sessionSubscriptionAttempts = 0;
 
   reconnectSessionSubscription() {
-    if (process.env.AUROTRONE_TUI_PTY_SUBSCRIBE_RECONNECT !== "1") {
+    if (process.env.MAX_TUI_PTY_SUBSCRIBE_RECONNECT !== "1") {
       return;
     }
-    process.env.AUROTRONE_TUI_PTY_SUBSCRIBE_RECONNECT = "0";
+    process.env.MAX_TUI_PTY_SUBSCRIBE_RECONNECT = "0";
     record("subscriptionReconnect");
     this.onDisconnected?.("fixture subscription reconnect");
     queueMicrotask(() => this.onConnected?.());
@@ -13,7 +13,7 @@ export const TUI_PTY_SESSION_SUBSCRIPTION_FIXTURE_SCRIPT = `
 
   async subscribeSessionEvents() {
     record("subscribeSessionEvents");
-    const configuredFailures = Number(process.env.AUROTRONE_TUI_PTY_SUBSCRIBE_FAILURES ?? 0);
+    const configuredFailures = Number(process.env.MAX_TUI_PTY_SUBSCRIBE_FAILURES ?? 0);
     if (this.sessionSubscriptionAttempts++ < configuredFailures) {
       record("subscribeSessionFailure");
       throw new Error("fixture session subscription unavailable");

@@ -1,16 +1,16 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import {
   capturePluginRegistration,
   registerSingleProviderPlugin,
   runProviderCatalog,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const PLUS = "command-a-plus-05-2026";
 const REASONING = "command-a-reasoning-08-2025";

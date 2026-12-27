@@ -1,24 +1,24 @@
 import type { ServerResponse } from "node:http";
 import path from "node:path";
 import type { Message } from "grammy/types";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { closeMaxStateDatabaseForTest } from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearPluginInteractiveHandlers,
   registerPluginInteractiveHandler,
-} from "aurotrone/plugin-sdk/plugin-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/plugin-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import type { MsgContext } from "max/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { captureEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { captureEnv } from "max/plugin-sdk/test-env";
 import { afterAll, expect, it, vi } from "vitest";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
 import { createTelegramBot } from "./bot.js";
@@ -55,13 +55,13 @@ vi.mock("./bot-native-command-menu.js", async (importOriginal) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: vi.fn(async () => []),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     runChannelInboundEvent: (params: Parameters<typeof actual.runChannelInboundEvent>[0]) =>
@@ -121,8 +121,8 @@ it.each(
   async ({ operation, rejectSend, rejectCode, text, expectedChunks, empty, inPlace }) => {
     downstream.mockClear();
     const stateDir = sessionDirs.make();
-    const env = captureEnv(["AUROTRONE_STATE_DIR"]);
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    const env = captureEnv(["MAX_STATE_DIR"]);
+    process.env.MAX_STATE_DIR = stateDir;
     resetPluginStateStoreForTests({ closeDatabase: false });
     resetTelegramAccountThrottlersForTest();
     installTelegramIngressQueueRuntime(() => stateDir);
@@ -183,7 +183,7 @@ it.each(
     let monitor: ReturnType<typeof createTelegramTransportIngressMonitor> | undefined;
     const runtimeErrors: unknown[] = [];
     try {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         commands: { native: false, nativeSkills: false },
         channels: {
           telegram: {
@@ -279,8 +279,8 @@ it.each(
           expect(fixture.requests.some(({ method }) => method === "editMessageText")).toBe(false);
         }
         await monitor.stop();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         monitor = makeMonitor();
         monitor.start();
         expect(await monitor.admit(callback)).toMatchObject({
@@ -355,8 +355,8 @@ it.each(["none", "middleware", "handler"] as const)(
   async (recovery) => {
     downstream.mockClear();
     const stateDir = sessionDirs.make();
-    const env = captureEnv(["AUROTRONE_STATE_DIR"]);
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    const env = captureEnv(["MAX_STATE_DIR"]);
+    process.env.MAX_STATE_DIR = stateDir;
     resetPluginStateStoreForTests({ closeDatabase: false });
     resetTelegramAccountThrottlersForTest();
     installTelegramIngressQueueRuntime(() => stateDir);
@@ -423,7 +423,7 @@ it.each(["none", "middleware", "handler"] as const)(
         return answer;
       });
     try {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         commands: { native: true, nativeSkills: false },
         channels: { telegram: { apiRoot, dmPolicy: "open", allowFrom: ["*"] } },
         session: { store: path.join(stateDir, "sessions.json") },

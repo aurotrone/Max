@@ -1,9 +1,9 @@
-import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { encodeMemoryEmbedding } from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   openNodeSqliteDatabase,
   readSqliteDatabaseScopedWriteTokenForPath,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
 import { expect, it } from "vitest";
 import {
   createPublication,

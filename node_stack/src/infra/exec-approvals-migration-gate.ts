@@ -8,12 +8,12 @@ const DOCTOR_CLAIM_SUFFIX = ".doctor-importing";
 const legacyAbsenceCache = new Set<string>();
 
 function doctorFixInstruction(filePath: string, env: NodeJS.ProcessEnv): string {
-  const command = "Run `aurotrone doctor --fix`";
+  const command = "Run `max doctor --fix`";
   if (filePath.endsWith("#exec_approvals_config")) {
-    return `${command} with AUROTRONE_STATE_DIR set to ${path.dirname(path.dirname(filePath))}`;
+    return `${command} with MAX_STATE_DIR set to ${path.dirname(path.dirname(filePath))}`;
   }
-  return env.AUROTRONE_STATE_DIR?.trim() || normalizeProfileName(env.AUROTRONE_PROFILE)
-    ? `${command} with AUROTRONE_STATE_DIR set to ${path.dirname(filePath)}`
+  return env.MAX_STATE_DIR?.trim() || normalizeProfileName(env.MAX_PROFILE)
+    ? `${command} with MAX_STATE_DIR set to ${path.dirname(filePath)}`
     : command;
 }
 

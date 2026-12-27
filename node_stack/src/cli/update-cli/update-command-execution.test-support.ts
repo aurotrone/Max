@@ -167,7 +167,7 @@ vi.mock("./update-command-service.js", async () => {
   };
 });
 
-export const successfulUpdate: UpdateRunResult = resultFixture("/opt/aurotrone", {
+export const successfulUpdate: UpdateRunResult = resultFixture("/opt/max", {
   before: { version: "1.0.0" },
   after: { version: "1.0.1" },
   durationMs: 1,
@@ -175,7 +175,7 @@ export const successfulUpdate: UpdateRunResult = resultFixture("/opt/aurotrone",
 
 export function executionParams(updateInstallKind: "git" | "package"): UnguardedExecutionParams {
   const params = {
-    root: "/opt/aurotrone",
+    root: "/opt/max",
     installKind: updateInstallKind,
     switchToGit: false,
     timeoutMs: 30_000,
@@ -187,7 +187,7 @@ export function executionParams(updateInstallKind: "git" | "package"): Unguarded
     tag: "1.0.1",
     opts: { json: true },
     shouldRestart: true,
-    packageInstallSpec: "aurotrone@1.0.1",
+    packageInstallSpec: "max@1.0.1",
     packageTargetVersion: "1.0.1",
     managedServiceRootRedirect: null,
     invocationCwd: "/work",
@@ -214,12 +214,12 @@ export async function bindExecutionGuards(
 export function schemaContext(
   profile: string,
 ): Awaited<ReturnType<typeof schema.captureTargetDatabaseSchemaContext>> {
-  const env = { AUROTRONE_PROFILE: profile };
+  const env = { MAX_PROFILE: profile };
   return {
     env,
     readEnv: { ...env },
     config: {},
-    configSnapshot: createTestConfigSnapshot({}, {}, `/fixture/${profile}/aurotrone.json`),
+    configSnapshot: createTestConfigSnapshot({}, {}, `/fixture/${profile}/max.json`),
   };
 }
 
@@ -235,10 +235,10 @@ export function inspectOrStopService(
     inspected: true,
     runtimeInspected: true,
     running,
-    serviceEnv: { AUROTRONE_PROFILE: "default" },
+    serviceEnv: { MAX_PROFILE: "default" },
     serviceUpdateVerdict: {
       kind: "owned",
-      root: "/opt/aurotrone",
+      root: "/opt/max",
       fingerprint: "service-fingerprint",
       refreshDefinition: false,
     },

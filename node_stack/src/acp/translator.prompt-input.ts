@@ -1,7 +1,7 @@
 import os from "node:os";
 import type { PromptRequest } from "@agentclientprotocol/sdk";
-import type { AcpServerOptions, AcpSession } from "@aurotrone/acp-core/types";
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+import type { AcpServerOptions, AcpSession } from "@max/acp-core/types";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 import type { CommandsListResult } from "../../packages/gateway-protocol/src/index.js";
 import {
   matchesNormalizedTextAlias,
@@ -61,13 +61,13 @@ export function prepareAcpPromptInput(
             kind: "external_user" as const,
             originSessionId: params.sessionId,
             sourceChannel: "acp",
-            sourceTool: "aurotrone_acp",
+            sourceTool: "max_acp",
           };
     const systemProvenanceReceipt =
       provenanceMode === "meta+receipt"
         ? [
             "[Source Receipt]",
-            "bridge=aurotrone-acp",
+            "bridge=max-acp",
             `originHost=${os.hostname()}`,
             `originCwd=${displayCwd}`,
             `acpSessionId=${params.sessionId}`,

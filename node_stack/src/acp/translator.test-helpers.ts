@@ -3,8 +3,8 @@ import type {
   RequestPermissionRequest,
   SessionNotification,
 } from "@agentclientprotocol/sdk";
-import type { AcpSessionStore } from "@aurotrone/acp-core/session";
-import type { AcpServerOptions } from "@aurotrone/acp-core/types";
+import type { AcpSessionStore } from "@max/acp-core/session";
+import type { AcpServerOptions } from "@max/acp-core/types";
 import { vi, type Mock } from "vitest";
 import type { GatewayClient } from "../gateway/client.js";
 import type { AcpEventLedger } from "./event-ledger.js";

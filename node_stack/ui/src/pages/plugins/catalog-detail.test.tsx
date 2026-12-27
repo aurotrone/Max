@@ -46,12 +46,12 @@ it.each([false, true])(
     expect(query(".plugin-capabilities")).toBeNull();
     const actions = query(".plugin-catalog-detail__actions")!;
     const primaryButton = actions.querySelector<HTMLButtonElement>("button.primary")!;
-    expect(primaryButton.textContent?.trim()).toBe(installed ? "Ask Aurotrone" : "Install");
+    expect(primaryButton.textContent?.trim()).toBe(installed ? "Ask Max" : "Install");
     expect(actions.querySelectorAll("button.primary")).toHaveLength(1);
     primaryButton.click();
     expect(onInstall).not.toHaveBeenCalled();
     const ask = [...actions.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => button.textContent?.trim() === "Ask Aurotrone",
+      (button) => button.textContent?.trim() === "Ask Max",
     )!;
     ask.click();
     expect(onAskPlugin).toHaveBeenCalledTimes(installed ? 2 : 1);
@@ -170,9 +170,9 @@ function render(content: () => JSX.Element, container = document.createElement("
 const notice = {
   code: "deprecated-sdk-api" as const,
   severity: "info" as const,
-  message: "Uses older Aurotrone APIs. Migration date: Dec 31, 2026. Check for a plugin update.",
+  message: "Uses older Max APIs. Migration date: Dec 31, 2026. Check for a plugin update.",
   removalDate: "2026-12-31",
-  migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration",
+  migrationGuideUrl: "https://docs.max.ai/plugins/sdk-migration",
   apis: [],
 };
 function renderNotice(overrides: Partial<typeof notice> = {}) {
@@ -185,7 +185,7 @@ it("localizes a mounted compatibility notice from its structured removal date", 
   const translation = vi.spyOn(i18n, "t").mockImplementation((key, params) => {
     if (i18n.getLocale() === "de") {
       if (key === "pluginsPage.compatibilityDeprecatedDated") {
-        return `Verwendet ältere Aurotrone-APIs. Migrationsdatum: ${params?.date}.`;
+        return `Verwendet ältere Max-APIs. Migrationsdatum: ${params?.date}.`;
       }
       if (key === "pluginsPage.compatibilityDetails") {
         return "Mehr erfahren";
@@ -197,12 +197,12 @@ it("localizes a mounted compatibility notice from its structured removal date", 
   await i18n.setLocale("en");
   const { container } = renderNotice({ message: "Server-only English fallback" });
   expect(container.textContent).toBe(
-    "Uses older Aurotrone APIs. Migration date: Dec 31, 2026. Check for a plugin update. Details",
+    "Uses older Max APIs. Migration date: Dec 31, 2026. Check for a plugin update. Details",
   );
   await i18n.setLocale("de");
   flush();
   expect(container.textContent).toBe(
-    "Verwendet ältere Aurotrone-APIs. Migrationsdatum: 31. Dez. 2026. Mehr erfahren",
+    "Verwendet ältere Max-APIs. Migrationsdatum: 31. Dez. 2026. Mehr erfahren",
   );
 });
 
@@ -212,7 +212,7 @@ it("uses catalog copy when a compatibility notice has no removal date", () => {
     removalDate: undefined,
   });
   expect(container.textContent).toBe(
-    "Uses older Aurotrone APIs. Check for a plugin update. Details",
+    "Uses older Max APIs. Check for a plugin update. Details",
   );
 });
 

@@ -115,11 +115,11 @@ export async function modelsAliasesRemoveCommand(aliasRaw: string, runtime: Runt
         normalizedModels[builtinTarget]?.alias === undefined
       ) {
         throw new Error(
-          `Cannot remove "${alias}": it is a built-in alias for "${builtinTarget}" provided automatically by Aurotrone and is not stored in your config file. To shadow it with a different target, run ${formatCliCommand(`aurotrone models aliases add ${alias} <model>`)}.`,
+          `Cannot remove "${alias}": it is a built-in alias for "${builtinTarget}" provided automatically by Max and is not stored in your config file. To shadow it with a different target, run ${formatCliCommand(`max models aliases add ${alias} <model>`)}.`,
         );
       }
       throw new Error(
-        `Alias not found: ${alias}. Run ${formatCliCommand("aurotrone models aliases list")} to see configured aliases.`,
+        `Alias not found: ${alias}. Run ${formatCliCommand("max models aliases list")} to see configured aliases.`,
       );
     }
     cfg.agents ??= {};

@@ -1,6 +1,6 @@
 import { afterEach, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MSTeamsConfig } from "../../config/types.msteams.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import {
@@ -37,7 +37,7 @@ it("prepares, validates, applies, and reports lifecycle changes in order", async
     return result;
   }
   const beforePersistentEffect = async () => record("authority", undefined);
-  const cfg = { channels: { "test-chat": { token: "old-token" } } } satisfies AurotroneConfig;
+  const cfg = { channels: { "test-chat": { token: "old-token" } } } satisfies MaxConfig;
   const plugin = {
     ...createChannelTestPluginBase({ id: "test-chat" }),
     setup: {
@@ -152,17 +152,17 @@ describe("MSTeams account configuration", () => {
     webhook: { path: webhookPath },
   });
   const storedAuth = { ...credentials("stored"), tenantId: "stored-tenant" };
-  function teamsConfig(section: MSTeamsConfig): AurotroneConfig {
+  function teamsConfig(section: MSTeamsConfig): MaxConfig {
     return { channels: { msteams: section } };
   }
-  function account(cfg: AurotroneConfig, id = "default") {
+  function account(cfg: MaxConfig, id = "default") {
     return msteamsSetupPlugin.config.resolveAccount(cfg, id);
   }
-  function expectAvailable(cfg: AurotroneConfig, config: object, id = "default") {
+  function expectAvailable(cfg: MaxConfig, config: object, id = "default") {
     expect(account(cfg, id)).toMatchObject({ configured: true, tokenStatus: "available", config });
   }
 
-  async function configure(cfg: AurotroneConfig, accountId: string, input: unknown) {
+  async function configure(cfg: MaxConfig, accountId: string, input: unknown) {
     const prepared = await prepare(msteamsSetupPlugin, input, {
       cfg,
       runtime: teamsRuntime,

@@ -12,13 +12,13 @@ import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   await state?.cleanup();
   clearRuntimeConfigSnapshot();
@@ -27,9 +27,9 @@ afterEach(async () => {
 });
 
 async function createExplicitOwnerConfig() {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "explicit-reply",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   const cfg = withFullRuntimeReplyConfig({
     agents: {

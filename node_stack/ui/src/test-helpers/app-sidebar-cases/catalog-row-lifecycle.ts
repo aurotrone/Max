@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionCatalogSession } from "../../../../packages/gateway-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -128,14 +128,14 @@ describe("AppSidebar catalog row lifecycle", () => {
         trigger.click();
       }
       await sidebar.updateComplete;
-      expect(query("aurotrone-catalog-session-menu") !== null).toBe(menuState === "open");
+      expect(query("max-catalog-session-menu") !== null).toBe(menuState === "open");
       await update({ sessionKey: key });
       await Promise.resolve();
       await sidebar.updateComplete;
       const adoptedMenu = query<HTMLAnchorElement>(
         `[data-session-key="${key}"] .sidebar-recent-session__link`,
       );
-      expect(query("aurotrone-catalog-session-menu")).toBeNull();
+      expect(query("max-catalog-session-menu")).toBeNull();
       expect(document.activeElement).toBe(adoptedMenu);
 
       if (menuState === "open") {
@@ -149,7 +149,7 @@ describe("AppSidebar catalog row lifecycle", () => {
         );
         await sidebar.updateComplete;
       }
-      expect(query("aurotrone-session-menu") !== null).toBe(menuState === "open");
+      expect(query("max-session-menu") !== null).toBe(menuState === "open");
       await update({ sessionKey: undefined });
       await Promise.resolve();
       await sidebar.updateComplete;
@@ -157,8 +157,8 @@ describe("AppSidebar catalog row lifecycle", () => {
         "[data-catalog-session-key] .sidebar-recent-session__link",
       );
       expect(releasedLink).not.toBe(adoptedMenu);
-      expect(query("aurotrone-session-menu")).toBeNull();
-      expect(query("aurotrone-catalog-session-menu")).toBeNull();
+      expect(query("max-session-menu")).toBeNull();
+      expect(query("max-catalog-session-menu")).toBeNull();
       expect(document.activeElement).toBe(releasedLink);
     },
   );
@@ -185,14 +185,14 @@ describe("AppSidebar catalog row lifecycle", () => {
       ]) {
         row!.dispatchEvent(event);
         await sidebar.updateComplete;
-        const menu = query("aurotrone-session-menu");
+        const menu = query("max-session-menu");
         expect(menu).not.toBeNull();
         expect(menu?.querySelector('[data-value="rename"]')).not.toBeNull();
         expect(menu?.querySelector('[data-value="toggle-archived"]')).not.toBeNull();
-        expect(query("aurotrone-catalog-session-menu")).toBeNull();
+        expect(query("max-catalog-session-menu")).toBeNull();
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
         await sidebar.updateComplete;
-        expect(query("aurotrone-session-menu")).toBeNull();
+        expect(query("max-session-menu")).toBeNull();
       }
     },
   );

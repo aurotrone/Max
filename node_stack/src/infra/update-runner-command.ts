@@ -187,7 +187,7 @@ export function normalizeFallbackFailureReason(
     case "package-swap":
     case "package-update":
       return "global-install-failed";
-    case "aurotrone doctor":
+    case "max doctor":
       return "doctor-failed";
     case "post-install-verify":
       return "runtime-verification-failed";

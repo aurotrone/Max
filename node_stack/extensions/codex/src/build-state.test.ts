@@ -3,7 +3,7 @@ import codexPluginPackage from "../package.json" with { type: "json" };
 import { defineCodexBuildState } from "./build-state.js";
 
 const globalState = globalThis as Record<symbol, unknown>;
-const stateName = "aurotrone.codexBuildStateTest";
+const stateName = "max.codexBuildStateTest";
 const currentKey = Symbol.for(`${stateName}@${codexPluginPackage.version}`);
 const olderKey = Symbol.for(`${stateName}@2026.7.1`);
 
@@ -41,9 +41,9 @@ describe("defineCodexBuildState", () => {
   });
 
   it("never hands this build a record from another key scheme, even with matching field names", () => {
-    globalState[Symbol.for("aurotrone.codexBuildStateTest")] = { items: ["stale"] };
+    globalState[Symbol.for("max.codexBuildStateTest")] = { items: ["stale"] };
 
-    const getState = defineCodexBuildState("aurotrone.codexBuildStateTest", () => ({
+    const getState = defineCodexBuildState("max.codexBuildStateTest", () => ({
       items: new Set<string>(),
     }));
 

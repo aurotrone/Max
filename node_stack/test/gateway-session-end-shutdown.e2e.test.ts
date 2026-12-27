@@ -18,7 +18,7 @@ const WAIT_OPTIONS = { timeout: 10_000, interval: 25 } as const;
 const fixtureDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("finishes a real reset-started session_end hook after an operating-system SIGTERM", async () => {
-  const fixtureDir = fixtureDirs.make("aurotrone-session-end-shutdown-");
+  const fixtureDir = fixtureDirs.make("max-session-end-shutdown-");
   const pluginDir = path.join(fixtureDir, "plugin");
   const tracePath = path.join(fixtureDir, "session-end.trace");
   const releasePath = path.join(fixtureDir, "release-hook");
@@ -62,7 +62,7 @@ export default {
           slots: { memory: "none" },
         },
       },
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined },
       stopTimeoutMs: 10_000,
       gracefulShutdownTimeoutMs: GATEWAY_RESTART_TEST_KILL_MS,
     },

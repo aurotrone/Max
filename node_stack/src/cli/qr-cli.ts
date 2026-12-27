@@ -5,7 +5,7 @@ import type { DevicePairSetupCodeResult } from "../../packages/gateway-protocol/
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { resolveGatewayPort } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "../gateway/credentials-secret-inputs.js";
 import { trimToUndefined } from "../gateway/credentials.js";
@@ -48,10 +48,10 @@ const LIMITED_TRANSPORT_WARNING =
   "This Gateway URL uses plaintext ws://, so the setup code was limited for safety. Use wss:// or Tailscale Serve, then generate a new code for full access.";
 
 function shouldResolveLocalGatewayPasswordSecret(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
-  if (trimToUndefined(env.AUROTRONE_GATEWAY_PASSWORD)) {
+  if (trimToUndefined(env.MAX_GATEWAY_PASSWORD)) {
     return false;
   }
   const authMode = cfg.gateway?.auth?.mode;
@@ -61,7 +61,7 @@ function shouldResolveLocalGatewayPasswordSecret(
   if (authMode === "token" || authMode === "none" || authMode === "trusted-proxy") {
     return false;
   }
-  const envToken = trimToUndefined(env.AUROTRONE_GATEWAY_TOKEN);
+  const envToken = trimToUndefined(env.MAX_GATEWAY_TOKEN);
   const configTokenConfigured = hasConfiguredSecretInput(
     cfg.gateway?.auth?.token,
     cfg.secrets?.defaults,
@@ -70,7 +70,7 @@ function shouldResolveLocalGatewayPasswordSecret(
 }
 
 async function resolveRemoteQrSetup(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   publicUrl: string | undefined,
   opts: QrCliOptions,
 ) {
@@ -157,7 +157,7 @@ async function printQrSetup(
 
   const lines: string[] = [
     theme.heading("Pairing QR"),
-    "Scan this with the Aurotrone mobile app (Onboarding -> Scan QR).",
+    "Scan this with the Max mobile app (Onboarding -> Scan QR).",
     "",
   ];
 
@@ -176,8 +176,8 @@ async function printQrSetup(
     `${theme.muted("Source:")} ${resolved.urlSource}`,
     "",
     "Approve after scan with:",
-    `  ${theme.command(formatCliCommand("aurotrone devices list"))}`,
-    `  ${theme.command(formatCliCommand("aurotrone devices approve <requestId>"))}`,
+    `  ${theme.command(formatCliCommand("max devices list"))}`,
+    `  ${theme.command(formatCliCommand("max devices approve <requestId>"))}`,
   );
 
   defaultRuntime.writeStdout(lines.join("\n"));

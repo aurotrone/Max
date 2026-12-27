@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildAgentHookContextIdentityFields } from "../../plugins/hook-agent-context.js";
 import type { PluginHookAgentContext } from "../../plugins/hook-types.js";
 import {
@@ -15,7 +15,7 @@ export type AgentHarnessHookContext = Omit<
   | "hookInvocation"
   | "assertMemoryAudienceCurrent"
 > & {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 export function buildAgentHookMemoryAudienceFields(

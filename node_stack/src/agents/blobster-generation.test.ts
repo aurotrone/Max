@@ -43,7 +43,7 @@ const generate = () => generateBlobsterForAgent(input);
 beforeEach(() => {
   prepare.mockReset().mockResolvedValue({ config: cfg, ...selection });
   provider.mockReset().mockReturnValue({ provider: "ollama" });
-  route.mockReset().mockResolvedValue({ selection: { selectedHarnessId: "aurotrone" } });
+  route.mockReset().mockResolvedValue({ selection: { selectedHarnessId: "max" } });
   complete.mockReset().mockResolvedValue({ text: JSON.stringify(design) });
 });
 
@@ -55,7 +55,7 @@ it("uses the agent's selected text model without tools or AuroHub", async () => 
       ...selection,
       prompt: "A patient gardener",
       operatorAuthority,
-      agentHarnessRuntimeOverride: "aurotrone",
+      agentHarnessRuntimeOverride: "max",
     }),
   );
   expect(result.name).toBe("Garden Keeper");
@@ -120,7 +120,7 @@ describe("Blobster renderer", () => {
         layers: { ...plain.layers, ...fixtureDesign.layers },
       });
       expect(svg).toContain('width="256" height="256"');
-      expect(svg).toContain("Copyright (c) 2026 Aurotrone Foundation");
+      expect(svg).toContain("Copyright (c) 2026 Max Foundation");
     });
   }
 

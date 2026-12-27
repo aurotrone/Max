@@ -14,8 +14,8 @@ const text = (message) =>
         .filter((p) => p.type === "text")
         .map((p) => p.text)
         .join("\n");
-const runId = (message) => message?.["__aurotrone"]?.runId ?? message?.runId;
-const config = JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+const runId = (message) => message?.["__max"]?.runId ?? message?.runId;
+const config = JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
 const port = config.gateway?.port;
 const facts = { complete: false, checks: {} };
 const require = (condition, code) => {
@@ -133,7 +133,7 @@ try {
     childRun: hash(accepted.runId),
     spawnCall: hash(spawn.id.split("|")[0]),
     yieldCall: hash(yieldCalls[0].id.split("|")[0]),
-    childFinal: hash(finals[0]["__aurotrone"]?.id),
+    childFinal: hash(finals[0]["__max"]?.id),
     settleRuns: [...new Set(settlement.map((m) => hash(runId(m))))],
   };
   facts.complete = true;

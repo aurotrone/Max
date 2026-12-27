@@ -61,11 +61,11 @@ describe("standalone shell installers", () => {
     const run = () =>
       bash(root, [path.resolve("scripts/test-install-sh-docker.sh")], {
         TMPDIR: root,
-        AUROTRONE_INSTALL_SMOKE_SOURCE_DIR: candidate,
-        AUROTRONE_INSTALL_SMOKE_GROUP: "update",
-        AUROTRONE_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1",
-        AUROTRONE_INSTALL_SMOKE_SKIP_UPDATE: "1",
-        AUROTRONE_INSTALL_SMOKE_SKIP_FRESHNESS: "1",
+        MAX_INSTALL_SMOKE_SOURCE_DIR: candidate,
+        MAX_INSTALL_SMOKE_GROUP: "update",
+        MAX_INSTALL_SMOKE_SKIP_IMAGE_BUILD: "1",
+        MAX_INSTALL_SMOKE_SKIP_UPDATE: "1",
+        MAX_INSTALL_SMOKE_SKIP_FRESHNESS: "1",
       });
     const missing = run();
     expect(missing.status).not.toBe(0);
@@ -86,7 +86,7 @@ describe("standalone shell installers", () => {
       const script = path.join(root, name);
       const env = {
         TERM: "dumb",
-        AUROTRONE_TAGLINE_INDEX: "0",
+        MAX_TAGLINE_INDEX: "0",
       };
       for (const args of [
         [script, "--help"],
@@ -95,8 +95,8 @@ describe("standalone shell installers", () => {
         const result = bash(root, args, env, readFileSync(script));
         expect(result.status, result.stdout + result.stderr).toBe(0);
         expect(result.stdout).toContain("--install-method");
-        expect(result.stdout).toContain("Support: https://community.aurotrone.ai/");
-        expect(result.stdout).toContain("FAQ: https://docs.aurotrone.ai/help/faq");
+        expect(result.stdout).toContain("Support: https://community.max.ai/");
+        expect(result.stdout).toContain("FAQ: https://docs.max.ai/help/faq");
       }
       write(root, ".npmrc", "min-release-age=7\n");
       const policy = bash(
@@ -107,7 +107,7 @@ describe("standalone shell installers", () => {
           "probe",
           script,
         ],
-        { ...env, AUROTRONE_INSTALL_SH_NO_RUN: "1", AUROTRONE_INSTALL_CLI_SH_NO_RUN: "1" },
+        { ...env, MAX_INSTALL_SH_NO_RUN: "1", MAX_INSTALL_CLI_SH_NO_RUN: "1" },
       );
       expect(policy.status, policy.stdout + policy.stderr).toBe(0);
       expect(policy.stdout).toBe("--no-frozen-lockfile\n");

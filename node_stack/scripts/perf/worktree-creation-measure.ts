@@ -11,7 +11,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { SandboxContext } from "../../src/agents/sandbox/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 
 const { values } = parseArgs({
   options: {
@@ -53,7 +53,7 @@ const startupRefresh = values["startup-refresh"];
 assert(!startupRefresh || ["managed", "sandbox"].includes(startupRefresh));
 assert(!startupRefresh || values["first-send-layout"]);
 const output = path.resolve(values.output);
-if (process.env.AUROTRONE_BENCH_BASELINE_DIR) {
+if (process.env.MAX_BENCH_BASELINE_DIR) {
   await import("./worker-retained-heap-preload.js");
 }
 const samples = Number(values.samples);
@@ -66,8 +66,8 @@ for (const key of Object.keys(process.env)) {
   }
 }
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
-  AUROTRONE_HOME: output,
+  MAX_STATE_DIR: path.join(output, "state"),
+  MAX_HOME: output,
   TMPDIR: path.join(output, "tmp"),
   XDG_CONFIG_HOME: path.join(output, "config"),
   GIT_CONFIG_GLOBAL: process.platform === "win32" ? "NUL" : "/dev/null",
@@ -99,8 +99,8 @@ if (values.fixture) {
   }
   await fs.writeFile(path.join(values.repo, ".gitignore"), "node_modules/\n");
   if (values["setup-hook"]) {
-    await fs.mkdir(path.join(values.repo, ".aurotrone"));
-    await fs.writeFile(path.join(values.repo, ".aurotrone/worktree-setup.sh"), setupHook, {
+    await fs.mkdir(path.join(values.repo, ".max"));
+    await fs.writeFile(path.join(values.repo, ".max/worktree-setup.sh"), setupHook, {
       mode: 0o755,
     });
   }
@@ -120,14 +120,14 @@ if (values.fixture) {
 }
 const repo = await fs.realpath(values.repo);
 if (values["setup-hook"]) {
-  const hook = path.join(repo, ".aurotrone/worktree-setup.sh");
+  const hook = path.join(repo, ".max/worktree-setup.sh");
   const stat = await fs.stat(hook).catch(() => undefined);
   assert(
     stat?.isFile() && (stat.mode & 0o111) !== 0 && (await fs.readFile(hook, "utf8")) === setupHook,
     "--setup-hook needs a repository created with --fixture --setup-hook",
   );
 }
-const key = Symbol.for("aurotrone.perf.worktree-creation");
+const key = Symbol.for("max.perf.worktree-creation");
 let gitTimings: Record<string, { count: number; elapsedMs: number }> = {};
 let workerTimings: Record<string, { count: number; elapsedMs: number }> = {};
 const record = (target: typeof gitTimings, name: string, elapsedMs: number) => {
@@ -151,7 +151,7 @@ let snapshotEntered: (() => void) | undefined;
 let allocationWaitMs = 0;
 const evictionDelayMs = Number(values["eviction-delay-ms"] ?? 0);
 assert(Number.isFinite(evictionDelayMs) && evictionDelayMs >= 0);
-const contentionKey = Symbol.for("aurotrone.perf.worktree-contention");
+const contentionKey = Symbol.for("max.perf.worktree-contention");
 Reflect.set(globalThis, contentionKey, {
   async snapshot() {
     if (snapshotEntered) {
@@ -218,7 +218,7 @@ const hooks = registerHooks({
       assert(source.includes(declaration));
       source = source.replace(declaration, "async function captureMeasuredSnapshot(");
       source += `\nexport async function captureManagedWorktreeSnapshot(...args: Parameters<typeof captureMeasuredSnapshot>) {
-        await globalThis[Symbol.for("aurotrone.perf.worktree-contention")].snapshot();
+        await globalThis[Symbol.for("max.perf.worktree-contention")].snapshot();
         return await captureMeasuredSnapshot(...args);
       }`;
       return { format: "module-typescript", shortCircuit: true, source };
@@ -230,7 +230,7 @@ const hooks = registerHooks({
       source = source.replace(declaration, "function startMeasuredPhase(");
       source += `\nexport function startWorktreePreparationPhase(...args: Parameters<typeof startMeasuredPhase>) {
         const finish = startMeasuredPhase(...args);
-        const measure = globalThis[Symbol.for("aurotrone.perf.worktree-contention")].phase(preparation.getStore() ? args[0] : undefined);
+        const measure = globalThis[Symbol.for("max.perf.worktree-contention")].phase(preparation.getStore() ? args[0] : undefined);
         return () => { measure(); finish(); };
       }`;
       return { format: "module-typescript", shortCircuit: true, source };
@@ -248,21 +248,21 @@ const hooks = registerHooks({
       assert(source.includes(declaration));
       source = source.replace(declaration, `async function ${name}Measured(`);
       source += `\nexport async function ${name}(...args: Parameters<typeof ${name}Measured>) {
-        const finish = globalThis[Symbol.for("aurotrone.perf.worktree-creation")](args[1]);
+        const finish = globalThis[Symbol.for("max.perf.worktree-creation")](args[1]);
         try { return await ${name}Measured(...args); } finally { finish(); }
       }\n`;
     }
     return { format: "module-typescript", shortCircuit: true, source };
   },
 });
-const diagnostics = channel("aurotrone.git.operation");
+const diagnostics = channel("max.git.operation");
 const observe = (message: unknown) => {
   const event = message as { operation: string; elapsedMs: number };
   record(workerTimings, event.operation, event.elapsedMs);
 };
 diagnostics.subscribe(observe);
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   ...(values["first-send-image"]
     ? {
         agents: {
@@ -287,8 +287,8 @@ const config: AurotroneConfig = {
 setRuntimeConfigSnapshot(config, config);
 if (values["agent-db-fixture"]) {
   const destination = path.join(
-    process.env.AUROTRONE_STATE_DIR!,
-    "agents/main/agent/aurotrone-agent.sqlite",
+    process.env.MAX_STATE_DIR!,
+    "agents/main/agent/max-agent.sqlite",
   );
   await fs.mkdir(path.dirname(destination), { recursive: true });
   if (process.platform === "darwin") {
@@ -338,9 +338,9 @@ const projectSelection = values["project-routing"]
         await import("../../src/projects/project-registration.js");
       const { withProjectCheckoutLifecycle } =
         await import("../../src/projects/project-checkout.js");
-      const { captureAurotroneStateWorkerContext } =
-        await import("../../src/state/aurotrone-state-worker-context.js");
-      const context = captureAurotroneStateWorkerContext({ env: process.env });
+      const { captureMaxStateWorkerContext } =
+        await import("../../src/state/max-state-worker-context.js");
+      const context = captureMaxStateWorkerContext({ env: process.env });
       const prepared = await prepareProjectRegistration({
         path: repo,
         source: "cloned",
@@ -797,7 +797,7 @@ try {
         async function inventory(root: string, relative = ""): Promise<string[]> {
           const entries: string[] = [];
           for (const name of (await fs.readdir(path.join(root, relative))).toSorted()) {
-            if (!relative && name === ".aurotrone-sync.json") {
+            if (!relative && name === ".max-sync.json") {
               continue;
             }
             const child = path.join(relative, name);
@@ -1006,13 +1006,13 @@ try {
       assert.equal(await requireGit(current.path, ["status", "--porcelain"]), "");
     }
     if (projectSelection) {
-      const scratch = path.join(created.path, ".aurotrone/tmp/placement-measure");
+      const scratch = path.join(created.path, ".max/tmp/placement-measure");
       await fs.mkdir(scratch, { recursive: true });
       const bytes = 16 * 1024 * 1024;
       const file = path.join(scratch, "synthetic-build.bin");
       await fs.writeFile(file, Buffer.alloc(bytes, 0x61));
       row.baseScratchBytes =
-        statSync(path.join(repo, ".aurotrone/tmp/placement-measure/synthetic-build.bin"), {
+        statSync(path.join(repo, ".max/tmp/placement-measure/synthetic-build.bin"), {
           throwIfNoEntry: false,
         })?.size ?? 0;
       row.managedScratchBytes = created.path === repo ? 0 : statSync(file).size;

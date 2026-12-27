@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { isMainThread } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { loadDotEnv, loadDotEnvAsync } from "../infra/dotenv.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { recordUpdateDoctorConfigWrite } from "../infra/update-doctor-config-capture.js";
@@ -30,13 +30,13 @@ import {
   type RuntimeConfigWritePreparedCandidate,
 } from "./runtime-snapshot.js";
 import { publishRuntimeConfigWrite } from "./runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 export async function finalizeCommittedConfigWrite(params: {
   io: ReturnType<typeof createConfigIO>;
   ioOptions: ConfigIoFactoryOptions;
   options: ConfigWriteOptions;
-  nextCfg: AurotroneConfig;
+  nextCfg: MaxConfig;
   writeResult: Awaited<ReturnType<ReturnType<typeof createConfigIO>["writeConfigFile"]>>;
   baseSnapshot: ConfigFileSnapshot;
   hadBothSnapshots: boolean;

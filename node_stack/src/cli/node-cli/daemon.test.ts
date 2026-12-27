@@ -161,8 +161,8 @@ describe("runNodeDaemonInstall", () => {
   });
   beforeEach(() => {
     pinMigrationMock.mockResolvedValue(undefined);
-    vi.stubEnv("AUROTRONE_NIX_MODE", undefined);
-    vi.stubEnv("AUROTRONE_WRAPPER", undefined);
+    vi.stubEnv("MAX_NIX_MODE", undefined);
+    vi.stubEnv("MAX_WRAPPER", undefined);
     mocks.runExec.mockImplementation(async (executable: string) =>
       runtimeProbe(/(?:^|[/\\])bun(?:\.exe)?$/i.test(executable) ? "1.4.4" : null),
     );
@@ -172,7 +172,7 @@ describe("runNodeDaemonInstall", () => {
       async () => mocks.service.install.mock.calls.length > 0,
     );
     mocks.emitNodeRuntimeWarning.mockResolvedValue(undefined);
-    process.argv = [process.execPath, "/opt/aurotrone/dist/index.js"];
+    process.argv = [process.execPath, "/opt/max/dist/index.js"];
     mocks.loadNodeHostConfig.mockResolvedValue({
       gateway: {
         host: "saved-gateway.local",
@@ -256,14 +256,14 @@ describe("runNodeDaemonInstall", () => {
     ["/invoked/wrapper", "/managed/wrapper"],
     [undefined, undefined],
   ])("selects wrapper %s with managed wrapper %s", async (wrapper, managed) => {
-    vi.stubEnv("AUROTRONE_WRAPPER", wrapper);
+    vi.stubEnv("MAX_WRAPPER", wrapper);
     mocks.service.isLoaded.mockResolvedValue(true);
     mocks.service.readCommand.mockResolvedValue({
       programArguments: ["/override/wrapper", "node", "run"],
-      environment: { AUROTRONE_WRAPPER: "/override/wrapper" },
+      environment: { MAX_WRAPPER: "/override/wrapper" },
       managedDefinition: {
         programArguments: [managed ?? "node", "node", "run"],
-        environment: managed ? { AUROTRONE_WRAPPER: managed } : {},
+        environment: managed ? { MAX_WRAPPER: managed } : {},
       },
     });
     if (managed) {
@@ -278,17 +278,17 @@ describe("runNodeDaemonInstall", () => {
         selected === "" ? NODE_RUNTIME_PATH : path.resolve(selected),
       );
     }
-    expect(installedPlan().env.AUROTRONE_WRAPPER).toBe(selected);
+    expect(installedPlan().env.MAX_WRAPPER).toBe(selected);
   });
 
   it.each([undefined, "fixture-secret"])(
-    "installed Aurotrone ID service ignores Cloudflare env (secret=%s)",
+    "installed Max ID service ignores Cloudflare env (secret=%s)",
     async (secret) => {
       vi.stubEnv("CF_ACCESS_CLIENT_ID", "fixture-client");
       vi.stubEnv("CF_ACCESS_CLIENT_SECRET", secret);
-      vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "fixture-token");
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "fixture-password");
-      const target = { kind: "aurotrone-id" as const };
+      vi.stubEnv("MAX_GATEWAY_TOKEN", "fixture-token");
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", "fixture-password");
+      const target = { kind: "max-id" as const };
       const config = { version: 1 as const, nodeId: "node-test", gateway: target };
       mocks.loadNodeHostConfig.mockResolvedValue(config);
       await runNodeDaemonInstall({ force: true });
@@ -309,8 +309,8 @@ describe("runNodeDaemonInstall", () => {
       for (const key of [
         "CF_ACCESS_CLIENT_ID",
         "CF_ACCESS_CLIENT_SECRET",
-        "AUROTRONE_GATEWAY_TOKEN",
-        "AUROTRONE_GATEWAY_PASSWORD",
+        "MAX_GATEWAY_TOKEN",
+        "MAX_GATEWAY_PASSWORD",
       ]) {
         expect(installedPlan().environment?.[key]).toBeUndefined();
       }
@@ -345,15 +345,15 @@ describe("runNodeDaemonInstall", () => {
 
   it("installs unpaired Gateway credentials with their file-backed source metadata", async () => {
     await withEnvAsync(
-      { AUROTRONE_GATEWAY_TOKEN: "node-token", AUROTRONE_GATEWAY_PASSWORD: "node-password" },
+      { MAX_GATEWAY_TOKEN: "node-token", MAX_GATEWAY_PASSWORD: "node-password" },
       () => runNodeDaemonInstall({ force: true }),
     );
     const plan = installedPlan();
-    expect(plan.environment?.AUROTRONE_GATEWAY_TOKEN).toBe("node-token");
-    expect(plan.environment?.AUROTRONE_GATEWAY_PASSWORD).toBe("node-password");
+    expect(plan.environment?.MAX_GATEWAY_TOKEN).toBe("node-token");
+    expect(plan.environment?.MAX_GATEWAY_PASSWORD).toBe("node-password");
     expect(plan.environmentValueSources).toEqual({
-      AUROTRONE_GATEWAY_TOKEN: "file",
-      AUROTRONE_GATEWAY_PASSWORD: "file", // pragma: allowlist secret
+      MAX_GATEWAY_TOKEN: "file",
+      MAX_GATEWAY_PASSWORD: "file", // pragma: allowlist secret
       CF_ACCESS_CLIENT_ID: "file",
       CF_ACCESS_CLIENT_SECRET: "file", // pragma: allowlist secret
     });
@@ -369,7 +369,7 @@ describe("runNodeDaemonInstall", () => {
   ] as const)("rejects installation: %j / %s", async (opts, error) => {
     if (error === "Runtime pin inspection failed") {
       pinMigrationMock.mockRejectedValueOnce(
-        new Error("Runtime pin migration pending; run aurotrone doctor."),
+        new Error("Runtime pin migration pending; run max doctor."),
       );
     }
     if (error === "Cloudflare Access credentials require --tls") {
@@ -390,10 +390,10 @@ describe("runNodeDaemonInstall", () => {
   });
 
   it.each([
-    [{ AUROTRONE_NIX_MODE: "1" }, false, false],
-    [{ AUROTRONE_NIX_MODE: "1" }, true, false],
-    [{ AUROTRONE_SUPERVISOR_MODE: "external" }, true, true],
-    [{ AUROTRONE_STATE_DIR: "/tmp/aurotrone-node-custom-state" }, true, true],
+    [{ MAX_NIX_MODE: "1" }, false, false],
+    [{ MAX_NIX_MODE: "1" }, true, false],
+    [{ MAX_SUPERVISOR_MODE: "external" }, true, true],
+    [{ MAX_STATE_DIR: "/tmp/max-node-custom-state" }, true, true],
   ] as const)("applies Node install policy for %j (json=%s)", async (env, json, allowed) => {
     await withEnvAsync(env, () => runNodeDaemonInstall({ json }));
     expect(mocks.service.install).toHaveBeenCalledTimes(allowed ? 1 : 0);
@@ -468,7 +468,7 @@ describe("runNodeDaemonInstall", () => {
     } else {
       const lines = force
         ? ["plan warning", message, "native warning", warning]
-        : [warning, message, "Reinstall with: aurotrone node install --force"];
+        : [warning, message, "Reinstall with: max node install --force"];
       expect(mocks.runtime.log.mock.calls).toEqual(lines.map((line) => [line]));
     }
     expect(mocks.service.install).toHaveBeenCalledTimes(force ? 1 : 0);
@@ -542,7 +542,7 @@ describe("runNodeDaemonStatus", () => {
       );
       expect(mocks.runtime.exit).toHaveBeenCalledWith(1);
       expect(output("log")).not.toContain("not loaded");
-      expect(output("log")).not.toContain("aurotrone node install");
+      expect(output("log")).not.toContain("max node install");
     }
     expect(mocks.runtime.writeJson).not.toHaveBeenCalled();
   });
@@ -565,22 +565,22 @@ describe("runNodeDaemonStatus", () => {
     const command: GatewayServiceCommandConfig = {
       programArguments: ["node", "node-host"],
       environment: {
-        AUROTRONE_PROFILE: "work",
-        AUROTRONE_GATEWAY_TOKEN: "gateway-token",
-        AUROTRONE_GATEWAY_PASSWORD: "gateway-password",
+        MAX_PROFILE: "work",
+        MAX_GATEWAY_TOKEN: "gateway-token",
+        MAX_GATEWAY_PASSWORD: "gateway-password",
       },
       managedDefinition: {
         programArguments: ["node", "node-host"],
-        environment: { AUROTRONE_GATEWAY_TOKEN: "managed-base-token" },
+        environment: { MAX_GATEWAY_TOKEN: "managed-base-token" },
       },
-      managedOverrides: { launcher: "command", environment: { keys: ["AUROTRONE_GATEWAY_TOKEN"] } },
+      managedOverrides: { launcher: "command", environment: { keys: ["MAX_GATEWAY_TOKEN"] } },
     };
     mocks.service.readCommand.mockResolvedValue(command);
     await runNodeDaemonStatus({ json: true });
     expect(mocks.runtime.writeJson).toHaveBeenCalledWith({
       service: expect.objectContaining({
         command: expect.objectContaining({
-          environment: { AUROTRONE_PROFILE: "work" },
+          environment: { MAX_PROFILE: "work" },
         }),
       }),
     });

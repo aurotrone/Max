@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readUsageOverviewBatch } from "../../infra/session-cost-usage-overview-batch.js";
 import type {
   UsageOverviewSqlCreator,
@@ -72,7 +72,7 @@ export async function loadUsageOverviewSqlAgents({
   ...params
 }: {
   beginStoreRead?: () => void;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   startMs: number;
   endMs: number;
@@ -197,7 +197,7 @@ function projectSqlCreator(
   agentId: string,
   creatorKeys: Map<string, SessionUsageCreator>,
   profiles: Map<string, SessionActorProfileIdentity | undefined>,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): SessionUsageCreator {
   const id = JSON.stringify([group.actor, group.channel, group.accountId]);
   let creator = creatorKeys.get(id);
@@ -234,7 +234,7 @@ function projectSqlCreator(
 
 export function summarizeUsageOverviewSql(params: {
   agents: readonly AgentOverview[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   page: UsageOverviewSqlPageOrder & { offset: number; limit: number };
 }): UsageOverviewSqlSummary {
   const profiles = new Map<string, SessionActorProfileIdentity | undefined>();

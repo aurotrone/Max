@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import chromeExtensionManifest from "../../../chrome-extension/manifest.json" with { type: "json" };
 import { useAutoCleanupTempDirTracker } from "../../../test-support.js";
@@ -119,7 +119,7 @@ function trackLaunch(
   state: ReturnType<typeof makeState>,
   mode: { headless?: boolean; headlessSource?: string } = {},
 ) {
-  state.profiles.set("aurotrone", {
+  state.profiles.set("max", {
     running: {
       pid: 222,
       exe: { kind: "chromium" },
@@ -266,14 +266,14 @@ describe("basic browser routes", () => {
 
   it("reports request-local headless source for tracked local launches", async () => {
     const state = makeState({
-      cdpUrl: "http://aurotrone:relay-token@127.0.0.1:18800",
+      cdpUrl: "http://max:relay-token@127.0.0.1:18800",
     });
     trackLaunch(state, { headless: true, headlessSource: "request" });
 
     const response = await callRoute({ state });
 
     expect(response).toMatchObject({
-      profile: "aurotrone",
+      profile: "max",
       pid: 222,
       chosenBrowser: "chromium",
       cdpUrl: "http://127.0.0.1:18800",
@@ -321,7 +321,7 @@ describe("basic browser routes", () => {
     [
       "true",
       { name: "chrome-live", driver: "existing-session", attachOnly: true },
-      'Headless start override is only supported for locally launched aurotrone profiles. Profile "chrome-live" is attach-only, remote, or existing-session.',
+      'Headless start override is only supported for locally launched max profiles. Profile "chrome-live" is attach-only, remote, or existing-session.',
     ],
   ] as const)("validates start headless=%s for %j", async (headless, profile, error) => {
     const ensureBrowserAvailable = vi.fn(async () => {});
@@ -337,7 +337,7 @@ describe("basic browser routes", () => {
       expect(body.error).toBe(error);
       expect(ensureBrowserAvailable).not.toHaveBeenCalled();
     } else {
-      expect(body).toEqual({ ok: true, profile: "aurotrone" });
+      expect(body).toEqual({ ok: true, profile: "max" });
       expect(ensureBrowserAvailable).toHaveBeenCalledWith({ headless: true });
     }
   });

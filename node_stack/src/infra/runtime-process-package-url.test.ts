@@ -11,7 +11,7 @@ import { resolveRuntimeWorkerArgv } from "./runtime-worker-url.js";
 afterEach(() => vi.unstubAllGlobals());
 
 it("runs a selected package's built entry before its source fallback", async () => {
-  await withTempDir("aurotrone-mcp-entry-", async (root) => {
+  await withTempDir("max-mcp-entry-", async (root) => {
     const source = path.join(root, "src/mcp/plugin-tools-serve.ts");
     const built = path.join(root, "dist/mcp/plugin-tools-serve.js");
     await fs.mkdir(path.dirname(source), { recursive: true });
@@ -33,23 +33,23 @@ it("runs a selected package's built entry before its source fallback", async () 
 });
 
 it("rejects a selected package with no declared entry output or source", async () => {
-  await withTempDir("aurotrone-mcp-missing-entry-", async (root) => {
-    expect(() => resolvePackageRuntimeProcessEntrypointUrl("aurotroneToolsServe", root)).toThrow(
-      `Runtime process entry aurotroneToolsServe is missing under ${root}`,
+  await withTempDir("max-mcp-missing-entry-", async (root) => {
+    expect(() => resolvePackageRuntimeProcessEntrypointUrl("maxToolsServe", root)).toThrow(
+      `Runtime process entry maxToolsServe is missing under ${root}`,
     );
   });
 });
 
 it("keeps an embedded entry launchable after its disk source is pruned", async () => {
-  await withTempDir("aurotrone-mcp-embedded-entry-", async (root) => {
-    const built = path.join(root, "dist/mcp/aurotrone-tools-serve.js");
-    vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", (filename: string) => filename === built);
-    const selected = resolvePackageRuntimeProcessEntrypointUrl("aurotroneToolsServe", root);
+  await withTempDir("max-mcp-embedded-entry-", async (root) => {
+    const built = path.join(root, "dist/mcp/max-tools-serve.js");
+    vi.stubGlobal("__maxStandaloneIsEmbeddedModule", (filename: string) => filename === built);
+    const selected = resolvePackageRuntimeProcessEntrypointUrl("maxToolsServe", root);
     expect(selected).toEqual(pathToFileURL(built));
     await expect(fs.stat(fileURLToPath(selected))).rejects.toMatchObject({ code: "ENOENT" });
     const differentRoot = path.join(root, "different-package");
     expect(() =>
-      resolvePackageRuntimeProcessEntrypointUrl("aurotroneToolsServe", differentRoot),
+      resolvePackageRuntimeProcessEntrypointUrl("maxToolsServe", differentRoot),
     ).toThrow("is missing");
   });
 });

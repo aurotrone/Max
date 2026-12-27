@@ -1,5 +1,5 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import type { ConfigValidationIssue } from "../config/types.aurotrone.js";
+import type { ConfigValidationIssue } from "../config/types.max.js";
 import { createUpdateFailureFact } from "../infra/update-failure-facts.js";
 import { isConfiguredPluginPathDiagnosticCode } from "../plugins/discovery-availability.js";
 import { PLUGIN_AVAILABILITY_POLICY } from "../plugins/runtime-degraded-state.js";
@@ -21,7 +21,7 @@ export function configValidationIssuesToHealthFindings(
     requirement: "valid-config",
     fixHint:
       issue.fixHint ??
-      `Run \`${formatCliCommand("aurotrone doctor --fix")}\` to migrate or remove retired keys. If no migration applies, find the active config with \`${formatCliCommand("aurotrone config file")}\`, correct or remove the reported setting manually, and rerun Doctor.`,
+      `Run \`${formatCliCommand("max doctor --fix")}\` to migrate or remove retired keys. If no migration applies, find the active config with \`${formatCliCommand("max config file")}\`, correct or remove the reported setting manually, and rerun Doctor.`,
   }));
 }
 
@@ -88,7 +88,7 @@ export async function runFinalConfigValidationHealth(ctx: DoctorHealthFlowContex
           (receipt.refusal?.message ?? receipt.warnings.join("\n")) ||
           `Required migration ${receipt.id} was deferred.`,
         fixHint:
-          "Resolve the reported blocker, then rerun `aurotrone doctor --fix` before restarting the Gateway.",
+          "Resolve the reported blocker, then rerun `max doctor --fix` before restarting the Gateway.",
       })),
   ];
   if (findings.length > 0) {

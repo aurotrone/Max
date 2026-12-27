@@ -1,12 +1,12 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { resolveProviderContext, streamSimple } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { resolveProviderContext, streamSimple } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import {
   createMoonshotThinkingWrapper,
   resolveMoonshotThinkingKeep,
   resolveMoonshotThinkingType,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   isMoonshotAlwaysThinkingModelId,
   isMoonshotK3NativeVideoRoute,

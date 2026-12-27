@@ -57,7 +57,7 @@ registerHooks({
 const directory = path.resolve(".local/skill-resource-admission");
 fs.mkdirSync(directory, { recursive: true });
 const workspaceDir = fs.mkdtempSync(path.join(directory, "synthetic-"));
-process.env.AUROTRONE_STATE_DIR = path.join(workspaceDir, "state");
+process.env.MAX_STATE_DIR = path.join(workspaceDir, "state");
 const { createSyntheticSourceInfo } = await import("../../src/skills/loading/skill-contract.ts");
 const { prepareInstalledSkillCatalog: baseline } =
   await import("../../src/agents/installed-skill-runtime.ts?resourceMeasure=baseline");

@@ -22,7 +22,7 @@ function createChildEnv(root: string): NodeJS.ProcessEnv {
   for (const dir of [home, state, temporary]) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   fs.writeFileSync(configPath, "{}\n");
   return {
     PATH: process.env.PATH,
@@ -30,9 +30,9 @@ function createChildEnv(root: string): NodeJS.ProcessEnv {
     WINDIR: process.env.WINDIR,
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: home,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: configPath,
     TMPDIR: temporary,
     TMP: temporary,
     TEMP: temporary,
@@ -47,7 +47,7 @@ describe("MCP profile auth through real credential owners", () => {
   ])(
     "%s: %s",
     async (scenario) => {
-      const root = tempDirs.make("aurotrone-mcp-auth-demand-");
+      const root = tempDirs.make("max-mcp-auth-demand-");
       const { stdout } = await execFileAsync(
         nodeExecutable,
         [...resolveRuntimeWorkerArgv(fixtureUrl, nodeExecutable), scenario, root],

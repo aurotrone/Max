@@ -1,17 +1,17 @@
 import {
   MAX_DATE_TIMESTAMP_MS,
   resolveExpiresAtMsFromEpochSeconds,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import {
   clampPercent,
   PROVIDER_LABELS,
   type ProviderUsageSnapshot,
   type UsageWindow,
-} from "aurotrone/plugin-sdk/provider-usage";
+} from "max/plugin-sdk/provider-usage";
 import {
   normalizeOptionalString,
   parseStrictFiniteNumber,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { isJsonObject, type JsonObject, type JsonValue } from "./protocol.js";
 import {
@@ -147,7 +147,7 @@ export function formatCodexUsageLimitErrorMessage(params: {
       if (usageSummary?.blockingPeriod && usageSummary.blockingReason) {
         parts.push(`Your ${usageSummary.blockingReason}.`);
       }
-      parts.push("Aurotrone could not determine a reset time from Codex.");
+      parts.push("Max could not determine a reset time from Codex.");
     }
   }
   parts.push(

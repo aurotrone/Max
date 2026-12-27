@@ -1,13 +1,13 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@max/net-policy/ip";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   createConfiguredProviderModelResolver,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import {
   resolveProviderModelCatalogId,
@@ -47,7 +47,7 @@ type ModelCatalogLogicalOverrides = Partial<
 >;
 
 export function createConfiguredModelCatalogOverridesResolver(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): (
   entry: Pick<ModelCatalogEntry, "provider" | "id">,
 ) => ModelCatalogLogicalOverrides | undefined {

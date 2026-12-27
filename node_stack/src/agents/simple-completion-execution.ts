@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { reasoningTagTextPolicy } from "@aurotrone/ai/internal/openai";
-import { defaultApiRegistry } from "@aurotrone/ai/internal/runtime";
+import { reasoningTagTextPolicy } from "@max/ai/internal/openai";
+import { defaultApiRegistry } from "@max/ai/internal/runtime";
 import {
   prepareHeadersForSimpleCompletion,
   prepareModelForSimpleCompletion,
-} from "@aurotrone/ai/transports";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/ai/transports";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveProviderThinkingLevel, type ThinkLevel } from "../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasInternalDiagnosticEventListeners } from "../infra/diagnostic-event-listener-presence.js";
 import { areDiagnosticsEnabledForProcess } from "../infra/diagnostic-events.js";
 import {
@@ -63,7 +63,7 @@ type PreparedCompletionParams = {
   model: Model;
   auth: ResolvedProviderAuth;
   context: Parameters<typeof completeSimple>[1];
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   options?: SimpleCompletionModelOptions;
 };
 
@@ -112,7 +112,7 @@ async function completePreparedModel(params: PreparedCompletionParams): Promise<
     provider: params.model.provider,
     model: params.model.id,
     catalog: [params.model],
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     level: rawReasoning,
   });
   const reasoning = providerReasoning === "adaptive" ? "medium" : providerReasoning;

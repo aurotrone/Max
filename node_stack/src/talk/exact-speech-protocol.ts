@@ -14,9 +14,9 @@ export function buildRealtimeVoiceSpeakExactMessage(params: {
   surfaceLabel: string;
 }): string {
   return [
-    "Internal Aurotrone voice playback result.",
-    "Do not call aurotrone_agent_consult or any other tool for this message.",
-    `Speak this exact Aurotrone answer to ${params.surfaceLabel}, without adding, removing, or rephrasing words.`,
+    "Internal Max voice playback result.",
+    "Do not call max_agent_consult or any other tool for this message.",
+    `Speak this exact Max answer to ${params.surfaceLabel}, without adding, removing, or rephrasing words.`,
     `Answer: ${JSON.stringify(params.text)}`,
   ].join("\n");
 }
@@ -43,7 +43,7 @@ export function classifyRealtimeVoiceConsultToolCall(
   options: { retainedExactSpeechTexts: readonly string[] },
 ): RealtimeVoiceConsultToolCallOutcome {
   const message = collectRealtimeConsultArgStrings(args).join("\n");
-  if (message.includes("Speak this exact Aurotrone answer")) {
+  if (message.includes("Speak this exact Max answer")) {
     const text = readJsonStringAfterLabel(message, "Answer:");
     if (text !== undefined && options.retainedExactSpeechTexts.includes(text)) {
       return { kind: "exact-speech-echo", text };

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import type {
   MaterializedSessionStateDeletePlan,
   SessionStateDeletePlan,
@@ -13,7 +13,7 @@ import type {
 import type { SessionNativeBindingParticipants } from "./session-native-binding.types.js";
 
 export type SessionAgentPurgeSelection = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   storeAgentId: string;
   archiveDirectory: string;

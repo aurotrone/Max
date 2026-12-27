@@ -1,5 +1,5 @@
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type {
   ContextEnginePromptCacheInfo,
   ContextEngineRuntimeContext,
@@ -45,7 +45,7 @@ type PromptBuildHookRunner = Pick<HookRunner, "runBeforePromptBuild"> &
   };
 
 export async function resolvePromptBuildHookResult(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   prompt: string;
   messages: unknown[];
   hookCtx: PluginHookAgentContext;
@@ -323,7 +323,7 @@ export function mergeOrphanedTrailingUserPrompt(params: {
 }
 
 export function resolveAttemptFsWorkspaceOnly(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionAgentId?: string;
   requireWorkspaceOnly?: boolean;
   thinkLevel?: EmbeddedRunAttemptParams["thinkLevel"];

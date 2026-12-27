@@ -1,14 +1,14 @@
 import { isAbsolute } from "node:path";
-import type { AcpRuntimeConfigOptionResult } from "@aurotrone/acp-core/runtime/types";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import type { AcpRuntimeConfigOptionResult } from "@max/acp-core/runtime/types";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString as normalizeText,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { AcpSessionRuntimeOptions, SessionAcpMeta } from "../../config/sessions/types.js";
 import { AcpRuntimeError } from "../runtime/errors.js";
 
-export { normalizeOptionalString as normalizeText } from "@aurotrone/normalization-core/string-coerce";
+export { normalizeOptionalString as normalizeText } from "@max/normalization-core/string-coerce";
 
 const MAX_RUNTIME_MODE_LENGTH = 64;
 const MAX_MODEL_LENGTH = 200;

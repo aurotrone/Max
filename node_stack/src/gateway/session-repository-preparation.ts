@@ -1,11 +1,11 @@
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import type { SessionsCreateParams } from "../../packages/gateway-protocol/src/index.js";
 import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import type {
   PrepareGatewaySessionLifecycle,
@@ -24,7 +24,7 @@ export function prepareSessionRepositoryWorkspace(
   const { assertCurrent } = options;
   return async (target) => {
     const store = getSessionRepositoryWorkspaceStore();
-    const source = captureAurotroneStateWorkerContext({ path: store.path });
+    const source = captureMaxStateWorkerContext({ path: store.path });
     const assertSourceCurrent = composeSessionSourceAssertion([assertCurrent], (assertSources) => {
       source.admission.assertCurrent();
       assertSources();
@@ -54,7 +54,7 @@ export function prepareSessionRepositoryWorkspace(
       assertCurrent: assertSourceCurrent,
     });
     const withCommit: NonNullable<PreparedGatewaySessionLifecycle["withCommit"]> = (run) =>
-      runAurotroneStateWorkerOperation(source, () => run(assertSourceCurrent), {
+      runMaxStateWorkerOperation(source, () => run(assertSourceCurrent), {
         assertCurrent: assertSourceCurrent,
       });
     return ok({

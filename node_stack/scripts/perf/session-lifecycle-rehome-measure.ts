@@ -16,11 +16,11 @@ import {
   withSqliteWorkerOperationAdmission,
 } from "../../src/infra/sqlite-worker-operation-admission.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  closeAurotroneAgentDatabasesAsync,
-} from "../../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  closeMaxAgentDatabasesAsync,
+} from "../../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -63,13 +63,13 @@ registerHooks({
 const baseline: typeof import("../../src/config/sessions/session-entry-deletion.worker.js") =
   await import(baselineUrl);
 const candidate = await import("../../src/config/sessions/session-entry-deletion.worker.js");
-process.env.AUROTRONE_STATE_DIR = output;
+process.env.MAX_STATE_DIR = output;
 const options = {
   agentId: "main",
   path: path.join(output, "agent.sqlite"),
-  env: { ...process.env, AUROTRONE_STATE_DIR: output },
+  env: { ...process.env, MAX_STATE_DIR: output },
 };
-const database = openAurotroneAgentDatabase(options);
+const database = openMaxAgentDatabase(options);
 const { db } = database;
 const key = (i: number) => `agent:main:survivor-${String(i).padStart(5, "0")}`;
 const targetKey = "agent:main:delete-target";
@@ -78,7 +78,7 @@ const target = { canonicalKey: targetKey, storeKeys: [targetKey] };
 const insert = db.prepare(
   "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid,has_optional_references,parent_session_key) VALUES(?,?,?,1,1,?,?)",
 );
-runAurotroneAgentWriteTransaction(() => {
+runMaxAgentWriteTransaction(() => {
   for (let i = 0; i < 10_000; i++) {
     const sessionId = i === 1416 ? entry.sessionId : `survivor-${i}`;
     insert.run(
@@ -184,7 +184,7 @@ async function run(arm: "base" | "candidate", restore = true) {
           open: () => database,
           admit() {},
           writeTransaction(label, _owner, write) {
-            return runAurotroneAgentWriteTransaction(
+            return runMaxAgentWriteTransaction(
               (current) => {
                 const stopHeld = startSqliteStatementTiming();
                 try {
@@ -326,6 +326,6 @@ try {
   });
 } finally {
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

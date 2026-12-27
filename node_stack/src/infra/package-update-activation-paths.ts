@@ -14,7 +14,7 @@ import {
 import { packageUpdateRefusal } from "./package-update-refusal.js";
 import type { ImmutableInstallDescriptor } from "./update-immutable-install-schema.js";
 
-const PACKAGE_ACTIVATION_PREFIX = ".aurotrone.package-activation-";
+const PACKAGE_ACTIVATION_PREFIX = ".max.package-activation-";
 export const LEGACY_PACKAGE_RECOVERY_HELPER =
   "e08dfc1fb3ba7962f9e01d7a6770117c6cd77406b3fa4f7ba94788a670030ba0";
 
@@ -81,7 +81,7 @@ export function packageActivationIdentity(
           : null;
   if (reason) {
     throw new Error(
-      `Package publication object ${JSON.stringify(file)} has an unsafe identity (${reason}; mode=${(stat.mode & 0o7777n).toString(8).padStart(4, "0")} nlink=${stat.nlink}; owner UID ${stat.uid}, expected UID ${expectedUid ?? "unavailable"}). Verify this object's ownership and type before retrying aurotrone update.`,
+      `Package publication object ${JSON.stringify(file)} has an unsafe identity (${reason}; mode=${(stat.mode & 0o7777n).toString(8).padStart(4, "0")} nlink=${stat.nlink}; owner UID ${stat.uid}, expected UID ${expectedUid ?? "unavailable"}). Verify this object's ownership and type before retrying max update.`,
     );
   }
   return `${stat.dev}:${stat.ino}`;
@@ -102,11 +102,11 @@ export function privatePackageActivationIdentity(
       `Package recovery ${role} ${JSON.stringify(file)} unsafe: mode=${mode} nlink=${stat.nlink} uid=${stat.uid}; ${detail}`,
     );
   if (!directory && stat.nlink !== 1n) {
-    throw refusal("expected nlink=1. Run aurotrone doctor --fix.");
+    throw refusal("expected nlink=1. Run max doctor --fix.");
   }
   if ((stat.mode & 0o077n) !== 0n) {
     if (!repairPermissions) {
-      throw refusal("expected owner-only permissions. Run aurotrone doctor --fix.");
+      throw refusal("expected owner-only permissions. Run max doctor --fix.");
     }
     const acl =
       process.platform === "linux"
@@ -126,7 +126,7 @@ export function privatePackageActivationIdentity(
     }
     process.emitWarning(
       `Repaired package recovery ${role} ${JSON.stringify(file)}: mode=${mode} nlink=${stat.nlink} -> mode=${directory ? "0700" : "0600"}.${aclPresent ? " POSIX ACL entries were present; their access mask was neutralized." : " POSIX ACL access masks, if present, were neutralized."}`,
-      { code: "AUROTRONE_PACKAGE_PERMISSIONS_REPAIRED" },
+      { code: "MAX_PACKAGE_PERMISSIONS_REPAIRED" },
     );
   }
   return value;

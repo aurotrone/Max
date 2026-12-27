@@ -1,14 +1,14 @@
 import fs from "node:fs";
-import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isObjectRecord } from "@max/normalization-core/record-coerce";
 import { resolveConfigEnvVars } from "../config/env-substitution.js";
 import { resolveConfigIncludes, resolveConfigIncludesForTopLevelKey } from "../config/includes.js";
 import { resolveConfigPath, resolveIncludeRoots } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 import { APPLIED_LOGGING_CONFIG_UNOWNED, loggingState } from "./state.js";
 
-type LoggingConfig = NonNullable<AurotroneConfig["logging"]>;
+type LoggingConfig = NonNullable<MaxConfig["logging"]>;
 
 let cachedLoggingConfig:
   | {
@@ -24,17 +24,17 @@ export function invalidateLoggingConfigCache(): void {
 function resolveLoggingConfigSelector(): string {
   const env = process.env;
   return [
-    env.AUROTRONE_CONFIG_PATH,
-    env.AUROTRONE_STATE_DIR,
-    env.AUROTRONE_HOME,
-    env.AUROTRONE_PROFILE,
+    env.MAX_CONFIG_PATH,
+    env.MAX_STATE_DIR,
+    env.MAX_HOME,
+    env.MAX_PROFILE,
     env.HOME,
     env.USERPROFILE,
     env.HOMEDRIVE,
     env.HOMEPATH,
     env.PREFIX,
     env.ANDROID_DATA,
-    env.AUROTRONE_TEST_FAST,
+    env.MAX_TEST_FAST,
     tryProcessCwd() ?? "",
   ]
     .map((value) => value ?? "")

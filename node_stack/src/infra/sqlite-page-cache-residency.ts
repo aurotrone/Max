@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { samplePageCacheResidency } from "@aurotrone/proc-safe/diagnostics";
+import { samplePageCacheResidency } from "@max/proc-safe/diagnostics";
 
 export type SqlitePageCacheResidency = {
   scope: "file-sample";

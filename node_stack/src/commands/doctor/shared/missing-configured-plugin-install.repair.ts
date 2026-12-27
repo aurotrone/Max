@@ -1,12 +1,12 @@
 import { lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
-import { assertDirectoryIdentitySync } from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { assertDirectoryIdentitySync } from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import { stripAnsi } from "../../../../packages/terminal-core/src/ansi.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   capturePathRemovalGuard,
@@ -93,7 +93,7 @@ type RepairMissingPluginInstallsResult = {
 };
 
 type PluginInstallRepairOptions = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   timeoutMs?: number;
   workTimeoutMs?: number | null;
@@ -197,7 +197,7 @@ async function planMissingPluginInstallNoOp(
 }
 
 export async function isMissingPluginInstallRepairNoOpForIds(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   pluginIds: Iterable<string>;
   channelIds?: Iterable<string>;
@@ -363,7 +363,7 @@ async function repairMissingPluginInstallsWithLease(
   const { pluginIds: deferredPluginIds, repairPluginIds } =
     installContext.collectDeferredRepairs(nextRecords);
   for (const pluginId of repairPluginIds) {
-    const detail = `Skipped package-manager repair for configured plugin "${pluginId}" during package update; rerun "aurotrone doctor --fix" after the update completes.`;
+    const detail = `Skipped package-manager repair for configured plugin "${pluginId}" during package update; rerun "max doctor --fix" after the update completes.`;
     changes.push(detail);
     deferredRepairDetails.push(detail);
   }
@@ -621,7 +621,7 @@ async function repairMissingPluginInstallsWithLease(
         installed.failedPluginId,
         [
           ...installed.warnings,
-          `Plugin "${candidate.pluginId}" still uses the Aurotrone source-checkout copy at ${sourceCheckoutDir}. Run ${formatCliCommand(`aurotrone plugins install ${candidate.npmSpec ?? candidate.aurohubSpec} --force`, env)} to replace it.`,
+          `Plugin "${candidate.pluginId}" still uses the Max source-checkout copy at ${sourceCheckoutDir}. Run ${formatCliCommand(`max plugins install ${candidate.npmSpec ?? candidate.aurohubSpec} --force`, env)} to replace it.`,
         ],
         installed.code,
       );
@@ -658,7 +658,7 @@ async function repairMissingPluginInstallsWithLease(
   const pluginInventoryChanged = nextRecords !== persistedRecords || repairedPluginIds.size > 0;
   if ([...driftedPluginIds].some((pluginId) => repairedPluginIds.has(pluginId))) {
     changes.push(
-      `If the Gateway is not restarted by Doctor, run ${formatCliCommand("aurotrone gateway restart", env)} to load the updated plugins.`,
+      `If the Gateway is not restarted by Doctor, run ${formatCliCommand("max gateway restart", env)} to load the updated plugins.`,
     );
   }
   const outcomes = [

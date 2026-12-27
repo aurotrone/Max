@@ -2,7 +2,7 @@
 
 ## Shape
 
-- A component is `function X(props)` that renders its existing `aurotrone-*` host tag as a plain element in **light DOM**. CSS and E2E select those tags, so never rename a tag or a class.
+- A component is `function X(props)` that renders its existing `max-*` host tag as a plain element in **light DOM**. CSS and E2E select those tags, so never rename a tag or a class.
 - Scope component styles to its host tag and follow the stylesheet policy in `ui/AGENTS.md`.
 - Keep components small: props in, projections and `useApplication()` for state, JSX out. Extract domain logic to its owner.
 
@@ -22,11 +22,11 @@ export function AgentCount(props: { compact?: boolean }) {
   // Never destructure props: reads must stay reactive.
   const count = createMemo(() => agents.read().agentsList?.agents.length ?? 0);
   return (
-    <aurotrone-agent-count class={["agent-count", { "agent-count--compact": props.compact }]}>
+    <max-agent-count class={["agent-count", { "agent-count--compact": props.compact }]}>
       <Show when={count() > 0} fallback={<span class="muted">—</span>}>
         <span>{count()}</span>
       </Show>
-    </aurotrone-agent-count>
+    </max-agent-count>
   );
 }
 ```

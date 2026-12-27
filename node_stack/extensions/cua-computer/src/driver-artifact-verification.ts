@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sha256FileSync } from "@aurotrone/fs-safe/durability";
-import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sha256FileSync } from "@max/fs-safe/durability";
+import { asOptionalRecord, readStringField } from "max/plugin-sdk/string-coerce-runtime";
 
 const DRIVER_PACKAGE = "@trycua/cua-driver";
 
@@ -128,7 +128,7 @@ export function inspectCuaDriverArtifacts(options: {
     accepted = undefined;
   }
   if (!accepted) {
-    const fixHint = "Reinstall Aurotrone from a complete official package.";
+    const fixHint = "Reinstall Max from a complete official package.";
     return failure(
       "COMPUTER_DRIVER_MANIFEST_INVALID",
       `the cua-computer artifact record for ${selected.key} is missing or invalid.`,
@@ -141,7 +141,7 @@ export function inspectCuaDriverArtifacts(options: {
   const platformManifestPath = options.resolvePackageJson(platformPackage);
   if (!sdkManifestPath || !platformManifestPath) {
     const missing = sdkManifestPath ? platformPackage : DRIVER_PACKAGE;
-    const fixHint = `Reinstall Aurotrone on this node host so ${DRIVER_PACKAGE} ${accepted.version} and its native platform package are installed together.`;
+    const fixHint = `Reinstall Max on this node host so ${DRIVER_PACKAGE} ${accepted.version} and its native platform package are installed together.`;
     return failure(
       "COMPUTER_DRIVER_PACKAGE_MISSING",
       `${missing} ${accepted.version} is not installed.`,
@@ -156,7 +156,7 @@ export function inspectCuaDriverArtifacts(options: {
     platformIdentity = readPackageIdentity(platformManifestPath);
   } catch {
     const fixHint =
-      "Reinstall Aurotrone on this node host; do not repair native package files by hand.";
+      "Reinstall Max on this node host; do not repair native package files by hand.";
     return failure(
       "COMPUTER_DRIVER_PACKAGE_MISSING",
       "the resolved CUA Driver package metadata cannot be read.",
@@ -170,7 +170,7 @@ export function inspectCuaDriverArtifacts(options: {
     platformIdentity.version !== accepted.version
   ) {
     const observed = `${sdkIdentity.name ?? "unknown"}@${sdkIdentity.version ?? "unknown"} + ${platformIdentity.name ?? "unknown"}@${platformIdentity.version ?? "unknown"}`;
-    const fixHint = `Reinstall or update Aurotrone on this node host so both CUA Driver packages resolve to ${accepted.version}.`;
+    const fixHint = `Reinstall or update Max on this node host so both CUA Driver packages resolve to ${accepted.version}.`;
     return failure(
       "COMPUTER_DRIVER_VERSION_MISMATCH",
       `expected ${DRIVER_PACKAGE} and ${platformPackage} ${accepted.version}, resolved ${observed}.`,
@@ -187,7 +187,7 @@ export function inspectCuaDriverArtifacts(options: {
     try {
       stat = fs.lstatSync(pathname);
     } catch {
-      const fixHint = `Reinstall Aurotrone on this node host to restore ${platformPackage} ${accepted.version}.`;
+      const fixHint = `Reinstall Max on this node host to restore ${platformPackage} ${accepted.version}.`;
       return failure(
         "COMPUTER_DRIVER_PACKAGE_MISSING",
         `${platformPackage} is missing ${filename}.`,
@@ -195,7 +195,7 @@ export function inspectCuaDriverArtifacts(options: {
       );
     }
     if (!stat.isFile()) {
-      const fixHint = "Reinstall Aurotrone; the native driver files must be regular package files.";
+      const fixHint = "Reinstall Max; the native driver files must be regular package files.";
       return failure(
         "COMPUTER_DRIVER_DIGEST_MISMATCH",
         `${platformPackage}/${filename} is not a regular file.`,
@@ -206,7 +206,7 @@ export function inspectCuaDriverArtifacts(options: {
     try {
       actualDigest = sha256FileSync(pathname).digest;
     } catch {
-      const fixHint = `Reinstall Aurotrone on this node host to restore ${platformPackage} ${accepted.version}.`;
+      const fixHint = `Reinstall Max on this node host to restore ${platformPackage} ${accepted.version}.`;
       return failure(
         "COMPUTER_DRIVER_PACKAGE_MISSING",
         `${platformPackage}/${filename} cannot be read.`,
@@ -215,7 +215,7 @@ export function inspectCuaDriverArtifacts(options: {
     }
     if (actualDigest !== expectedDigest) {
       const fixHint =
-        "Reinstall Aurotrone; do not run or replace the mismatched native package files.";
+        "Reinstall Max; do not run or replace the mismatched native package files.";
       return failure(
         "COMPUTER_DRIVER_DIGEST_MISMATCH",
         `${platformPackage}/${filename} does not match the accepted ${accepted.version} digest.`,

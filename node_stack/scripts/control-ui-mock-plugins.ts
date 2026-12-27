@@ -57,10 +57,10 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
   return {
     items: [
       entry({
-        packageName: "@aurotrone/whatsapp",
+        packageName: "@max/whatsapp",
         name: "WhatsApp",
-        summary: "Aurotrone WhatsApp channel plugin for WhatsApp Web chats.",
-        author: "aurotrone",
+        summary: "Max WhatsApp channel plugin for WhatsApp Web chats.",
+        author: "max",
         official: true,
         downloads: 176_431,
         pluginId: "whatsapp",
@@ -68,29 +68,29 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
         icon: "message-circle",
       }),
       entry({
-        packageName: "@aurotrone/matrix",
+        packageName: "@max/matrix",
         name: "Matrix",
-        summary: "Aurotrone Matrix channel plugin for rooms and direct messages.",
-        author: "aurotrone",
+        summary: "Max Matrix channel plugin for rooms and direct messages.",
+        author: "max",
         official: true,
         downloads: 52_201,
         categories: ["channels"],
         icon: "message-square",
       }),
       entry({
-        packageName: "@aurotrone/codex",
+        packageName: "@max/codex",
         name: "Codex",
-        summary: "Aurotrone Codex app-server harness and native session supervision plugin.",
-        author: "aurotrone",
+        summary: "Max Codex app-server harness and native session supervision plugin.",
+        author: "max",
         official: true,
         downloads: 36_956,
         categories: ["context"],
         icon: "book-open",
       }),
       entry({
-        packageName: "@gendigital/sage-aurotrone",
+        packageName: "@gendigital/sage-max",
         name: "Gen Sage",
-        summary: "Safety for Agents — ADR layer for Aurotrone.",
+        summary: "Safety for Agents — ADR layer for Max.",
         author: "gendigital",
         official: false,
         downloads: 19_609,
@@ -98,10 +98,10 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
         icon: "shield",
       }),
       entry({
-        packageName: "@aurotrone/discord",
+        packageName: "@max/discord",
         name: "Discord",
-        summary: "Aurotrone Discord channel plugin for channels, DMs, commands, and app events.",
-        author: "aurotrone",
+        summary: "Max Discord channel plugin for channels, DMs, commands, and app events.",
+        author: "max",
         official: true,
         downloads: 13_253,
         pluginId: "discord",
@@ -110,10 +110,10 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
         icon: "message-circle",
       }),
       entry({
-        packageName: "@aurotrone/telegram",
+        packageName: "@max/telegram",
         name: "Telegram",
-        summary: "Aurotrone Telegram channel plugin for groups and direct messages.",
-        author: "aurotrone",
+        summary: "Max Telegram channel plugin for groups and direct messages.",
+        author: "max",
         official: true,
         downloads: 12_847,
         pluginId: "telegram",
@@ -122,10 +122,10 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
         icon: "message-circle",
       }),
       entry({
-        packageName: "@aurotrone/deepseek-provider",
-        name: "Aurotrone DeepSeek Provider",
-        summary: "Aurotrone DeepSeek provider plugin.",
-        author: "aurotrone",
+        packageName: "@max/deepseek-provider",
+        name: "Max DeepSeek Provider",
+        summary: "Max DeepSeek provider plugin.",
+        author: "max",
         official: true,
         downloads: 10_742,
         categories: ["models"],
@@ -233,7 +233,7 @@ export function buildPluginCatalogMock(options: PluginCatalogMockOptions = {}) {
     ...(params.packageName
       ? { packageName: params.packageName }
       : params.origin === "bundled"
-        ? { packageName: `@aurotrone/${params.id}` }
+        ? { packageName: `@max/${params.id}` }
         : {}),
     description: params.description,
     version: "1.4.0",
@@ -261,16 +261,16 @@ export function buildPluginCatalogMock(options: PluginCatalogMockOptions = {}) {
     bundledChannel(
       "whatsapp",
       "WhatsApp",
-      "Aurotrone WhatsApp channel plugin for WhatsApp Web chats.",
+      "Max WhatsApp channel plugin for WhatsApp Web chats.",
     ),
-    bundledChannel("telegram", "Telegram", "Aurotrone Telegram channel plugin."),
+    bundledChannel("telegram", "Telegram", "Max Telegram channel plugin."),
     entry({
       id: "discord",
       name: "Discord",
       description: "Bridge agents into Discord servers and DMs.",
       category: "channel",
       origin: "global",
-      packageName: "@aurotrone/discord",
+      packageName: "@max/discord",
       installed: true,
       enabled: false,
       hasIcon: true,
@@ -278,23 +278,23 @@ export function buildPluginCatalogMock(options: PluginCatalogMockOptions = {}) {
     bundledChannel(
       "googlechat",
       "Google Chat",
-      "Aurotrone Google Chat channel plugin for spaces and direct messages.",
+      "Max Google Chat channel plugin for spaces and direct messages.",
     ),
     bundledChannel(
       "slack",
       "Slack",
-      "Aurotrone Slack channel plugin for channels, DMs, commands, and app events.",
+      "Max Slack channel plugin for channels, DMs, commands, and app events.",
     ),
-    bundledChannel("signal", "Signal", "Aurotrone Signal channel plugin."),
+    bundledChannel("signal", "Signal", "Max Signal channel plugin."),
     bundledChannel(
       "imessage",
       "iMessage",
-      "Aurotrone iMessage channel plugin using imsg on a signed-in Mac.",
+      "Max iMessage channel plugin using imsg on a signed-in Mac.",
     ),
     bundledChannel(
       "nostr",
       "Nostr",
-      "Aurotrone Nostr channel plugin for NIP-04 encrypted direct messages.",
+      "Max Nostr channel plugin for NIP-04 encrypted direct messages.",
     ),
     entry({
       id: "memory-wiki",
@@ -380,8 +380,8 @@ export function buildPluginInspectMock(options: PluginCatalogMockOptions = {}) {
       {
         source: {
           kind: "npm",
-          spec: "@aurotrone/discord@1.4.0",
-          packageName: "@aurotrone/discord",
+          spec: "@max/discord@1.4.0",
+          packageName: "@max/discord",
           integrity: "sha512-Zt8FjB1uT0mMyF5b0z0aH4dKq7wVn0m8rW3o5cQx1JYb1sB4kQ2u5w9c1p6nEo3q",
           integrityKind: "ssri",
         },
@@ -404,8 +404,8 @@ export function buildPluginInspectMock(options: PluginCatalogMockOptions = {}) {
       {
         source: {
           kind: "official-catalog",
-          spec: "aurohub:aurotrone/browser@1.4.0",
-          packageName: "aurotrone/browser",
+          spec: "aurohub:max/browser@1.4.0",
+          packageName: "max/browser",
           integrity: "2f7c1a9be03d5c44a8a14a4e9d0d5375f4f3f0f5f7f1b9f2c3d4e5f60718293a",
           integrityKind: "sha256",
         },
@@ -420,7 +420,7 @@ export function buildPluginInspectMock(options: PluginCatalogMockOptions = {}) {
     [
       "canvas",
       {
-        source: { kind: "official-catalog", packageName: "aurotrone/canvas" },
+        source: { kind: "official-catalog", packageName: "max/canvas" },
         declared: { tools: ["canvas_render"] },
       },
     ],
@@ -472,8 +472,8 @@ function installPluginLifecycleMock(
   catalog: ReturnType<typeof buildPluginCatalogMock>,
   inspections: ReturnType<typeof buildPluginInspectMock>,
 ): void {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     return;
   }
@@ -488,7 +488,7 @@ function installPluginLifecycleMock(
         .map((plugin) => ({
           score: 1,
           package: {
-            name: `aurotrone/${plugin.id}`,
+            name: `max/${plugin.id}`,
             displayName: plugin.name,
             family: "code-plugin",
             channel: "official",
@@ -519,7 +519,7 @@ function installPluginLifecycleMock(
       const plugin =
         params.source === "aurohub"
           ? [...plugins.values()].find(
-              (entry) => entry.install && `aurotrone/${entry.id}` === params.packageName,
+              (entry) => entry.install && `max/${entry.id}` === params.packageName,
             )
           : params.pluginId
             ? plugins.get(params.pluginId)

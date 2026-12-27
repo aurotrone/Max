@@ -41,10 +41,10 @@ const gatewayArgs = (nodeRunner: string, root: string, ...args: string[]) => [
 async function expectPackageVersion(root: string, version: string) {
   expect(await readText(path.join(root, "package.json"))).toContain(version);
 }
-const packageRoot = (owner: string) => path.join(owner, "node_modules", "aurotrone");
+const packageRoot = (owner: string) => path.join(owner, "node_modules", "max");
 async function writePackageOwner(owner: string, version: string) {
   await writePackageRoot(packageRoot(owner), version);
-  await writeFixtureJson(path.join(owner, "package.json"), { dependencies: { aurotrone: version } });
+  await writeFixtureJson(path.join(owner, "package.json"), { dependencies: { max: version } });
 }
 
 export function registerPackageRootRollbackTests(
@@ -85,9 +85,9 @@ export function registerPackageRootRollbackTests(
     if (installationDrift) {
       await writePackageRoot(serviceRoot, VERSION);
     }
-    await fs.symlink("previous", path.join(globalRoot, "active-aurotrone"));
+    await fs.symlink("previous", path.join(globalRoot, "active-max"));
     await fs.mkdir(binDir);
-    await fs.writeFile(path.join(binDir, "aurotrone"), "previous launcher\n");
+    await fs.writeFile(path.join(binDir, "max"), "previous launcher\n");
     const definitionPath = systemdFiles.resolveSystemdUnitPath(run.env);
     const readDefinition = () => readText(definitionPath);
     const command = {
@@ -132,8 +132,8 @@ export function registerPackageRootRollbackTests(
     };
     const native = await prepareNativePackageStage({
       installTarget,
-      packageName: "aurotrone",
-      installSpec: "aurotrone@9999.1.1",
+      packageName: "max",
+      installSpec: "max@9999.1.1",
       globalBinDir: binDir,
       env: {},
     });
@@ -143,12 +143,12 @@ export function registerPackageRootRollbackTests(
     const stagedOwner = path.join(native.globalRoot, "candidate");
     const stagedRoot = packageRoot(stagedOwner);
     await writePackageOwner(stagedOwner, "9999.1.1");
-    await fs.unlink(path.join(native.globalRoot, "active-aurotrone"));
-    await fs.symlink("candidate", path.join(native.globalRoot, "active-aurotrone"));
+    await fs.unlink(path.join(native.globalRoot, "active-max"));
+    await fs.symlink("candidate", path.join(native.globalRoot, "active-max"));
     await fs.rm(path.join(native.globalRoot, "previous"), { recursive: true });
     await fs.symlink(
       path.relative(native.binDir, path.join(stagedRoot, "dist", "index.js")),
-      path.join(native.binDir, "aurotrone"),
+      path.join(native.binDir, "max"),
     );
     let before: PreManagedServiceStop | undefined;
     let transaction: PackageUpdateTransaction | undefined;
@@ -165,7 +165,7 @@ export function registerPackageRootRollbackTests(
         native,
       },
       installTarget,
-      packageName: "aurotrone",
+      packageName: "max",
       beforeActivate: async () => {
         before = await maybeStopManagedServiceBeforeMutableUpdate({
           ...maintenanceDefaults,
@@ -290,7 +290,7 @@ export function registerPackageRootRollbackTests(
         before: { version: previousPackageVersion },
         after: { version: "9999.1.1" },
         steps: [
-          updateStep("aurotrone doctor", {
+          updateStep("max doctor", {
             command: "doctor",
             cwd: candidateRoot,
             exitCode: 73,
@@ -350,7 +350,7 @@ export function registerPackageRootRollbackTests(
       expect(await readDefinition()).toBe(previousDefinition);
     }
     if (succeeded || changesAfterRestore) {
-      expect(await readText(path.join(binDir, "aurotrone"))).toBe("previous launcher\n");
+      expect(await readText(path.join(binDir, "max"))).toBe("previous launcher\n");
     }
     if (scenario === "backup restore failed") {
       expect(result).toMatchObject({

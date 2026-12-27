@@ -1,5 +1,5 @@
-import { estimateStringChars } from "@aurotrone/normalization-core/cjk-chars";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { estimateStringChars } from "@max/normalization-core/cjk-chars";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import {

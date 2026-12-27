@@ -174,7 +174,7 @@ flow:
             message:
               expr: "`exhausted finalization fabricated an assistant answer: ${JSON.stringify(childTranscript)}`"
         - assert:
-            expr: "emptyOutboundHistory.every((message) => !String(message.text ?? '').includes(config.metadataSentinel) && !String(message.text ?? '').includes('BEGIN_AUROTRONE_INTERNAL_CONTEXT') && String(message.text ?? '').trim() !== 'NO_REPLY' && config.forbiddenReplies.every((reply) => !String(message.text ?? '').includes(reply)))"
+            expr: "emptyOutboundHistory.every((message) => !String(message.text ?? '').includes(config.metadataSentinel) && !String(message.text ?? '').includes('BEGIN_MAX_INTERNAL_CONTEXT') && String(message.text ?? '').trim() !== 'NO_REPLY' && config.forbiddenReplies.every((reply) => !String(message.text ?? '').includes(reply)))"
             message:
               expr: "`empty completion leaked silence or internal metadata; outbound=${recentOutboundSummary(state)}`"
         - set: readParentHistory
@@ -250,7 +250,7 @@ flow:
             message:
               expr: "`exhausted completion lost its failed terminal state after restart: ${JSON.stringify({ expectedRunId: emptyRun.runId, runId: restoredRun?.runId, status: restoredRun?.execution.status, terminalOutcome: restoredRun?.execution.outcome?.status, deliveryStatus: restoredRun?.delivery?.status })}`"
         - assert:
-            expr: "postRestartCompletionRequests.length === 0 && postRestartOutbound.every((message) => !message.text.includes(config.metadataSentinel) && !message.text.includes('BEGIN_AUROTRONE_INTERNAL_CONTEXT') && message.text.trim() !== 'NO_REPLY' && config.forbiddenReplies.every((reply) => !message.text.includes(reply)))"
+            expr: "postRestartCompletionRequests.length === 0 && postRestartOutbound.every((message) => !message.text.includes(config.metadataSentinel) && !message.text.includes('BEGIN_MAX_INTERNAL_CONTEXT') && message.text.trim() !== 'NO_REPLY' && config.forbiddenReplies.every((reply) => !message.text.includes(reply)))"
             message:
               expr: "`Gateway restart replayed the completion: requests=${JSON.stringify(postRestartRequests)} outbound=${JSON.stringify(postRestartOutbound)}`"
         - set: restoredParentHistory

@@ -5,14 +5,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { Command } from "commander";
-import { loadSqliteVecExtension } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { loadSqliteVecExtension } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, type TestContext, vi } from "vitest";
 import {
   embeddingEndpoint,
@@ -26,9 +26,9 @@ import {
   respondJson,
 } from "../test/helpers/gateway-integration-fixtures.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../test/helpers/max-test-instance.js";
 import { runQaGatewayTestFixture } from "../test/helpers/qa-gateway-test-lifetime.js";
 import { createTempDirTracker } from "../test/helpers/temp-dir.js";
 import { withConsoleLogsRoutedToStderrForJson } from "./cli/json-output-mode.js";
@@ -37,7 +37,7 @@ import {
   createBuiltRuntime,
   ISOLATED_RUNTIME_NODE_ARGS,
 } from "./commands/doctor-config-preflight.process.test-support.js";
-import type { AurotroneConfig } from "./config/types.js";
+import type { MaxConfig } from "./config/types.js";
 import { runMainOrRootHelp } from "./entry.js";
 import { openNodeSqliteDatabase } from "./infra/node-sqlite.js";
 import { resetLogger, setLoggerOverride } from "./logging/logger.js";
@@ -54,7 +54,7 @@ type MemoryRootFixture = {
   invoke: (args: string[]) => Promise<void>;
 };
 
-function memoryConfig(workspace: string, baseUrl?: string): AurotroneConfig {
+function memoryConfig(workspace: string, baseUrl?: string): MaxConfig {
   return {
     cron: baseUrl ? { enabled: false } : undefined,
     agents: {
@@ -96,7 +96,7 @@ function expectJsonFailure({ stdout, stderr }: MemoryRootFixture, message: strin
 
 async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>) {
   const tempDirs = createTempDirTracker();
-  const root = tempDirs.make("aurotrone-entry-memory-json-");
+  const root = tempDirs.make("max-entry-memory-json-");
   const workspaceDir = path.join(root, "workspace");
   const previousExitCode = process.exitCode;
   const output = { stdout: "", stderr: "" };
@@ -104,10 +104,10 @@ async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>
   try {
     await fs.mkdir(workspaceDir, { recursive: true });
     for (const [name, value] of Object.entries({
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_DEBUG: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../extensions", import.meta.url)),
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_DEBUG: "0",
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../extensions", import.meta.url)),
     })) {
       vi.stubEnv(name, value);
     }
@@ -120,18 +120,18 @@ async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>
     }
     setLoggerOverride({ level: "silent", consoleLevel: "error" });
     await fs.writeFile(
-      path.join(root, "aurotrone.json"),
+      path.join(root, "max.json"),
       JSON.stringify(memoryConfig(workspaceDir)),
     );
     const fixtureEnv = { ...process.env };
     const invoke = async (args: string[]) => {
-      const argv = ["node", "aurotrone", "memory", ...args];
+      const argv = ["node", "max", "memory", ...args];
       output.stdout = output.stderr = "";
       process.exitCode = 0;
       // mock-isolation: Run the real memory command, retaining runCli's root JSON routing.
       vi.doMock("./cli/run-main.js", async () => ({
         runCli: async (commandArgv: string[]) => {
-          const program = new Command().name("aurotrone").exitOverride();
+          const program = new Command().name("max").exitOverride();
           const resources = new CliPluginInvocationResources();
           const session = createPluginCliLoadSession(cache, { resources });
           try {
@@ -164,9 +164,9 @@ async function withMemoryRoot(run: (fixture: MemoryRootFixture) => Promise<void>
       try {
         expect((await retirePluginCache(cache)).failures).toEqual([]);
       } finally {
-        await closeAurotroneAgentDatabasesAsync();
-        closeAurotroneAgentDatabasesForTest();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxAgentDatabasesAsync();
+        closeMaxAgentDatabasesForTest();
+        await closeMaxStateDatabaseAsync();
         resetPluginStateStoreForTests();
       }
     } finally {
@@ -222,7 +222,7 @@ it(
       documents.map(([, text, angle]) => [text, vector(angle)]),
     );
     const providerErrors: unknown[] = [];
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     const provider = createServer((request, response) => {
       void (async () => {
         const body: { input: string[] } = JSON.parse(await readRequestText(request));
@@ -244,30 +244,30 @@ it(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup, createTempDir }) => {
-        const workspace = createTempDir("aurotrone-memory-query-plan-");
+        const workspace = createTempDir("max-memory-query-plan-");
         await fs.mkdir(path.join(workspace, "memory"));
         for (const [name, text] of documents) {
           await fs.writeFile(path.join(workspace, "memory", `${name}.md`), `${text}\n`);
         }
         const providerUrl = await listenLoopback(provider);
-        instance = await createAurotroneTestInstance({
+        instance = await createMaxTestInstance({
           name: "memory-query-plan",
-          entrypoint: [path.resolve("aurotrone.mjs")],
+          entrypoint: [path.resolve("max.mjs")],
           signal,
           verifyCleanup,
           config: memoryConfig(workspace, `${providerUrl}/v1`),
           env: {
             VITEST: undefined,
             NODE_ENV: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-            AUROTRONE_NO_RESPAWN: "1",
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_NO_RESPAWN: "1",
           },
         });
         const indexed = await instance.cli(["memory", "index", "--agent", "main", "--force"]);
         expect(indexed.code, indexed.stderr).toBe(0);
-        const databasePath = path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite");
+        const databasePath = path.join(instance.state.agentDir("main"), "max-agent.sqlite");
         const db = openNodeSqliteDatabase(databasePath, { allowExtension: true });
         try {
           const loaded = await loadSqliteVecExtension({ db });
@@ -382,7 +382,7 @@ async function prepareReleasedIndex(
   const fixture = new URL("../test/fixtures/llama-cpp-upgrade/", import.meta.url);
   const dirs = createTempDirTracker();
   onTestFinished(() => dirs.cleanup());
-  const runtime = createBuiltRuntime(dirs.make("aurotrone-llama-upgrade-"), undefined, {
+  const runtime = createBuiltRuntime(dirs.make("max-llama-upgrade-"), undefined, {
     copyDirectories: true,
   });
   const node = resolveTestNodeExecPath();
@@ -392,7 +392,7 @@ async function prepareReleasedIndex(
     process.platform === "win32" ? "junction" : "dir",
   );
   const modelBytes = "GGUFsynthetic";
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "doctor-llama-cpp-upgrade",
     cwd: runtime,
     entrypoint: [...ISOLATED_RUNTIME_NODE_ARGS, path.join(runtime, "dist", "entry.js")],
@@ -400,13 +400,13 @@ async function prepareReleasedIndex(
     env: {
       VITEST: undefined,
       NODE_ENV: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_NO_RESPAWN: "1",
+      MAX_SERVICE_REPAIR_POLICY: "external",
       NODE_OPTIONS: `--import=${new URL("offline.mjs", fixture).href}`,
-      AUROTRONE_TEST_RELEASED_MODEL: JSON.stringify({
+      MAX_TEST_RELEASED_MODEL: JSON.stringify({
         dist: path.join(runtime, "dist"),
         source: legacy,
         contents: modelBytes,
@@ -428,7 +428,7 @@ async function prepareReleasedIndex(
   const cacheDir = path.join(stateDir, "models", "llama.cpp");
   const modelPath = path.join(cacheDir, "hf_ggml-org_embeddinggemma-300m-qat-Q8_0.gguf");
   const wireLog = state.path("wire.jsonl");
-  const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+  const dbPath = path.join(state.agentDir("main"), "max-agent.sqlite");
   const notePath = path.join(state.workspaceDir, note);
   for (const dir of [path.dirname(old), cacheDir, path.dirname(notePath), path.dirname(dbPath)]) {
     await fs.mkdir(dir, { recursive: true });
@@ -527,7 +527,7 @@ async function prepareReleasedIndex(
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const cli = async (...argv: string[]) => {
     const result = await instance.cli(argv, { execPath: node, timeoutMs: 90_000 });
     expect(
@@ -566,7 +566,7 @@ it(
     const eg2 = "hf:ggml-org/embeddinggemma-2-GGUF/embeddinggemma-2-Q8_0.gguf";
     const query = "savannasignal";
     const saved = await fs.readFile(instance.configPath, "utf8");
-    const repaired: AurotroneConfig = JSON.parse(saved);
+    const repaired: MaxConfig = JSON.parse(saved);
     expect(repaired).toMatchObject({
       memory: { search: { local: { modelPath: legacy } } },
       agents: { entries: { main: { memory: { search: { local: { modelPath } } } } } },
@@ -589,7 +589,7 @@ it(
       throw new Error("Expected both the explicit cache alias and the Doctor-pinned default");
     }
     delete alias.modelPath;
-    instance.env.AUROTRONE_CONFIG_PATH = await state.writeJson("status-control.json", repaired);
+    instance.env.MAX_CONFIG_PATH = await state.writeJson("status-control.json", repaired);
     const status = async () =>
       JSON.parse((await cli("memory", "status", "--agent", "main", "--json")).stdout);
     expect(await status()).toMatchObject([
@@ -706,7 +706,7 @@ it(
               : {}),
           },
         },
-      } satisfies AurotroneConfig);
+      } satisfies MaxConfig);
       const run = async (operation: "search" | "status", term: string) => {
         const phase = `${variant} ${operation} ${term}`;
         const probe = operation === "status";

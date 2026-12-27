@@ -1,22 +1,22 @@
-aurotrone-chat-details,
-aurotrone-chat-details-session,
-aurotrone-chat-details-progress {
+max-chat-details,
+max-chat-details-session,
+max-chat-details-progress {
   display: block;
   min-width: 0;
 }
 
-aurotrone-chat-details[mobile] {
+max-chat-details[mobile] {
   display: contents;
 }
 
-aurotrone-chat-details[hidden],
+max-chat-details[hidden],
 .chat-details-toggle[hidden],
 .chat-gutter-header[hidden],
 .chat-details[hidden] {
   display: none;
 }
 
-.chat-pane__header-trailing > aurotrone-chat-details {
+.chat-pane__header-trailing > max-chat-details {
   flex: none;
   order: 1;
 }
@@ -104,7 +104,7 @@ aurotrone-chat-details[hidden],
   }
 
   &[data-open] {
-    anchor-name: --chat-pr-details, --aurotrone-chat-details;
+    anchor-name: --chat-pr-details, --max-chat-details;
     transform: translateX(0);
   }
 }
@@ -564,7 +564,7 @@ button.chat-details__process:is(:hover, :focus-visible) {
 }
 .chat-details .chat-pr__actions,
 .chat-details__badge,
-.chat-details__row > aurotrone-tooltip {
+.chat-details__row > max-tooltip {
   flex: none;
   margin-inline-start: auto;
 }

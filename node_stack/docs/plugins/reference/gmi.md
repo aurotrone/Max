@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone GMI Cloud provider plugin."
+summary: "Max GMI Cloud provider plugin."
 read_when:
   - You are installing, configuring, or auditing the gmi plugin
 title: "Gmi plugin reference"
@@ -7,15 +7,15 @@ title: "Gmi plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone GMI Cloud provider plugin.
+Max GMI Cloud provider plugin.
 
 ## Distribution
 
-- Package: `@aurotrone/gmi-provider`
-- Install route: npm or AuroHub: `@aurotrone/gmi-provider`
+- Package: `@max/gmi-provider`
+- Install route: npm or AuroHub: `@max/gmi-provider`
 
 ## Surface
 

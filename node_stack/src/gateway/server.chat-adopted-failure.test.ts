@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   afterAll,
   afterEach,
@@ -42,7 +42,7 @@ import {
 } from "./test-helpers.js";
 
 installGatewayTestHooks({ scope: "suite" });
-const temporaryDirectories = useSessionStoreTempDirs(afterAll, "aurotrone-adopted-failure-");
+const temporaryDirectories = useSessionStoreTempDirs(afterAll, "max-adopted-failure-");
 let gateway: Awaited<ReturnType<typeof createGatewaySuiteHarness>>;
 
 beforeAll(async () => {

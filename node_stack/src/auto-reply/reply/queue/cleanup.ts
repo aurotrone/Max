@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ChatAbortDiagnosticReason } from "../../../agents/run-termination.js";
 import type { SessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import {

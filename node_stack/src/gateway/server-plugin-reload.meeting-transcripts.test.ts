@@ -20,14 +20,14 @@ import {
   bindGatewayContextResolver,
   withPluginRuntimeGatewayRequestScope,
 } from "../plugins/runtime/gateway-request-scope.js";
-import type { AurotronePluginApi } from "../plugins/types.js";
+import type { MaxPluginApi } from "../plugins/types.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { clearTranscriptCapturesForTest } from "../transcripts/capture.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 import {
@@ -42,14 +42,14 @@ import {
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
 const cleanups: Array<() => Promise<void>> = [];
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 const realTimers = { setInterval: globalThis.setInterval, setTimeout: globalThis.setTimeout };
 
 beforeEach(async () => {
   vi.clearAllMocks();
   resetPluginRuntimeStateForTest();
   resetGatewayWorkAdmission();
-  state = await createAurotroneTestState({ scenario: "minimal", label: "meeting-reload" });
+  state = await createMaxTestState({ scenario: "minimal", label: "meeting-reload" });
 });
 
 afterEach(async () => {
@@ -62,8 +62,8 @@ afterEach(async () => {
     await clearActivePluginRegistry();
   } finally {
     await clearTranscriptCapturesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -80,7 +80,7 @@ const session: MeetingSessionRecord<"chrome", "agent"> = {
   state: "active",
   createdAt: "2026-07-23T12:00:00.000Z",
   updatedAt: "2026-07-23T12:00:00.000Z",
-  participantIdentity: "Aurotrone browser guest",
+  participantIdentity: "Max browser guest",
   realtime: { enabled: true, toolPolicy: "safe-read-only" },
   notes: [],
 };
@@ -143,7 +143,7 @@ async function createMeetingReloadFixture() {
   cleanups.push(() => sdkResources.close());
   const debug = vi.fn((_message: string) => notify());
   const generations: Array<{
-    api: AurotronePluginApi;
+    api: MaxPluginApi;
     bridge: MeetingDurableTranscriptBridge;
     callBrowser?: MeetingBrowserRequestCaller;
   }> = [];

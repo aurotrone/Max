@@ -7,7 +7,7 @@ Ontology taxonomy and composition semantics adapted from gbrain
 Bundled workflow skills and shared conventions are also adapted from that commit:
 `skills/{query,capture,ingest,meeting-ingestion,resolve-before-asking,enrich,brain-link-discipline}/SKILL.md`,
 `skills/_brain-filing-rules.md`, and `skills/conventions/{quality,untrusted-content}.md`.
-See https://docs.aurotrone.invalid/plugins/knowledge/ingestion for the workflows and
+See https://docs.max.invalid/plugins/knowledge/ingestion for the workflows and
 their rules.
 
 `knowledge_remember` subject inference (`src/subject-infer.ts`,
@@ -18,7 +18,7 @@ pass of `src/core/context/entity-salience.ts`.
 
 Claim relink (`src/relink.ts`) adapts the `page` and `mention` tiers of gbrain
 commit e45f13f052c06e6f92b4e31204e34edc0634b9da: `src/core/facts/relink.ts`.
-See https://docs.aurotrone.invalid/plugins/knowledge/maintenance for departures.
+See https://docs.max.invalid/plugins/knowledge/maintenance for departures.
 
 MIT License
 
@@ -42,13 +42,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Aurotrone Control UI glyphs
+## Max Control UI glyphs
 
 The static SVG glyph subset in `src/ui-icons.ts` is copied from the supplied
-Aurotrone design kit (`assets/icons/icons.json`), derived from Aurotrone
+Max design kit (`assets/icons/icons.json`), derived from Max
 `ui/src/components/icons.ts` and `icons-tools.ts`.
 
-Copyright (c) 2026 Aurotrone Foundation. Used under the MIT License reproduced above.
+Copyright (c) 2026 Max Foundation. Used under the MIT License reproduced above.
 
 ## Markdown rendering
 

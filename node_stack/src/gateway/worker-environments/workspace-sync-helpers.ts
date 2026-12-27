@@ -2,9 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { root as fsSafeRoot } from "@aurotrone/fs-safe/root";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { root as fsSafeRoot } from "@max/fs-safe/root";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { ignoreMissingPath, isMissingPathError } from "../../infra/errno.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import type { CommandOptions, SpawnResult } from "../../process/exec.js";
@@ -33,7 +33,7 @@ import {
 const MANIFEST_REF_PATTERN = /^sha256:[a-f0-9]{64}$/u;
 const INBOUND_QUOTA_INITIAL_POLL_MS = 25;
 const INBOUND_QUOTA_MAX_POLL_MS = 250;
-export const WORKER_WORKSPACE_RSYNC_DESTINATION = "aurotrone-rsync-destination";
+export const WORKER_WORKSPACE_RSYNC_DESTINATION = "max-rsync-destination";
 
 export type WorkerWorkspaceActionsOptions = {
   environmentId: string;
@@ -126,7 +126,7 @@ export function workerAcceptedWorkspaceRsyncReceiverPath(params: {
   remoteWorkspaceDir: string;
   nonce: string;
 }): string {
-  const workspaceRootMarker = "/.aurotrone-worker/workspaces/";
+  const workspaceRootMarker = "/.max-worker/workspaces/";
   const markerIndex = params.remoteWorkspaceDir.lastIndexOf(workspaceRootMarker);
   if (markerIndex < 1) {
     throw new Error("Accepted workspace path is outside the managed workspace root");
@@ -147,7 +147,7 @@ export function workerWorkspaceRsyncReceiverEntryPath(bundleHash: string): strin
   if (!/^[a-f0-9]{64}$/u.test(bundleHash)) {
     throw new Error("Worker workspace rsync receiver bundle hash is invalid");
   }
-  return `.aurotrone-worker/${bundleHash}/${WORKER_BUNDLE_RSYNC_RECEIVER_PATH}`;
+  return `.max-worker/${bundleHash}/${WORKER_BUNDLE_RSYNC_RECEIVER_PATH}`;
 }
 
 export async function resolveRemoteWorkspaceManifest(
@@ -314,7 +314,7 @@ export function parseRemoteWorkspaceSetup(
   const canonicalHome = record?.canonicalHome;
   const remoteWorkspaceDir = record?.canonicalWorkspace;
   if (
-    record?.tag !== "aurotrone-workspace-setup-v1" ||
+    record?.tag !== "max-workspace-setup-v1" ||
     typeof canonicalHome !== "string" ||
     !path.posix.isAbsolute(canonicalHome) ||
     path.posix.normalize(canonicalHome) !== canonicalHome ||

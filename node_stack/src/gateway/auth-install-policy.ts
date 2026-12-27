@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { collectDurableServiceEnvVars } from "../config/state-dir-dotenv.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 
 export function shouldRequireGatewayTokenForInstall(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
   switch (cfg.gateway?.auth?.mode) {
@@ -23,5 +23,5 @@ export function shouldRequireGatewayTokenForInstall(
   }
 
   const durableServiceEnv = collectDurableServiceEnvVars({ env, config: cfg });
-  return !normalizeOptionalString(durableServiceEnv.AUROTRONE_GATEWAY_PASSWORD);
+  return !normalizeOptionalString(durableServiceEnv.MAX_GATEWAY_PASSWORD);
 }

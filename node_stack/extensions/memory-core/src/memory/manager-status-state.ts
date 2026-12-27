@@ -1,15 +1,15 @@
 import fs from "node:fs";
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   isPostgresSqlConnection,
   type MemoryProviderStatus,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   tableExists,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { readMemoryEmbeddingRefusal } from "./manager-index-metadata.js";
 import { buildMemorySourceFilter } from "./source-filter.js";
 

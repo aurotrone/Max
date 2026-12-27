@@ -22,7 +22,7 @@ import { createInfraVitestConfig } from "./vitest/vitest.infra.config.ts";
 const patternFiles = createPatternFileHelper("gateway-watch-ownership-");
 afterEach(() => patternFiles.cleanup());
 const includeEnv = (files: string[]) => ({
-  AUROTRONE_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", files),
+  MAX_VITEST_INCLUDE_FILE: patternFiles.writePatternFile("include.json", files),
 });
 
 function discover(config: {

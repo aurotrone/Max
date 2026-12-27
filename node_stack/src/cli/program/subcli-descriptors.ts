@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Command } from "commander";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { isCronMachineOutput } from "../cron-cli/output-mode.js";
 import { isDevicesMachineOutput } from "../devices-output-mode.js";
 import { isGatewayMachineOutput } from "../gateway-cli/output-mode.js";
@@ -32,7 +32,7 @@ function resolvePrivateQaSourceModuleSpecifier(): string | null {
   if (!isPrivateQaCliEnabled()) {
     return null;
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url,
@@ -57,7 +57,7 @@ function resolvePrivateQaSourceModuleSpecifier(): string | null {
 function loadPrivateQaCliModule(): Promise<Record<string, unknown>> {
   const specifier = resolvePrivateQaSourceModuleSpecifier();
   if (!specifier) {
-    throw new Error("Private QA CLI is only available from an Aurotrone source checkout.");
+    throw new Error("Private QA CLI is only available from an Max source checkout.");
   }
   return import(specifier);
 }

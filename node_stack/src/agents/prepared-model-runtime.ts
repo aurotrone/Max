@@ -1,5 +1,5 @@
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import type { MaxConfig } from "../config/types.max.js";
 import { materializeErrorStack, throwSettledAggregate } from "../infra/error-graph-internal.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { enqueueKeyedTask } from "../plugin-sdk/keyed-async-queue.js";
@@ -484,7 +484,7 @@ export const { applyRemoteModelCatalogUpdate, advancePreparedModelRuntimeConfig 
   remoteCatalogPublication;
 
 export function refreshPreparedModelRuntimeSnapshots(
-  config: AurotroneConfig | (() => AurotroneConfig | Promise<AurotroneConfig>),
+  config: MaxConfig | (() => MaxConfig | Promise<MaxConfig>),
   options: PreparedModelRuntimeRefreshOptions = {},
 ): Promise<void> {
   if (options.isPublicationCurrent?.() === false) {
@@ -728,7 +728,7 @@ async function resetPreparedModelRuntimeSnapshotsForTest(): Promise<void> {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.preparedModelRuntimeTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.preparedModelRuntimeTestApi")] =
     {
       resetPreparedModelRuntimeSnapshotsForTest,
       getPreparedModelRuntimeOwnerCountForTest: () => owners.size,

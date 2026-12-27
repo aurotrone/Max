@@ -1,5 +1,5 @@
 import { symlinkSync } from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
@@ -10,10 +10,10 @@ import * as readiness from "../config/sessions/session-canonical-validation-read
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { dispatchAuthorizationRequest } from "./server-methods.authorization.test-support.js";
 import { createRequestGatewayMethodRegistry } from "./server-methods.js";
 import { authorizeGatewayRequestPreDispatch } from "./server-methods/request-authorization.js";
@@ -38,16 +38,16 @@ function seed(sessionId: string, visibility?: "shared") {
   return sessionKey;
 }
 
-function setParent(database: ReturnType<typeof openAurotroneAgentDatabase>, parent: string | null) {
+function setParent(database: ReturnType<typeof openMaxAgentDatabase>, parent: string | null) {
   database.db
     .prepare("UPDATE session_nodes SET parent_session_key = ? WHERE session_key = ?")
     .run(parent, dirtyKey);
 }
 
 it("keeps prepared authorization bound through a configured database alias", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const key = seed("alias");
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const alias = state.statePath("session-alias.sqlite");
     symlinkSync(database.path, alias);
     const cfg = { session: { store: alias } };
@@ -79,10 +79,10 @@ it("keeps prepared authorization bound through a configured database alias", asy
 it.each(["sessions.patch", "talk.session.create"])(
   "authorizes %s without admitting an invalid unrelated row",
   async (method) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const sessionKey = seed("canonical-readiness", "shared");
       seed("unrelated-invalid");
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       database.db
         .prepare("UPDATE session_nodes SET entry_json = entry_json || ' ' WHERE session_key = ?")
         .run(sessionKey);
@@ -92,7 +92,7 @@ it.each(["sessions.patch", "talk.session.create"])(
       database.db.exec(
         "UPDATE session_nodes SET parent_session_key = 'agent:main:mismatch' WHERE session_key = 'agent:main:unrelated-invalid'",
       );
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       const handler = vi.fn<GatewayRequestHandler>(({ respond }) =>
         respond(true, { allowed: true }),
       );
@@ -116,9 +116,9 @@ it.each(["sessions.patch", "talk.session.create"])(
 );
 
 it("authorizes exact rows independently of bulk validation and fences corrupt subscriptions", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const insert = database.db.prepare(`INSERT INTO session_nodes
       (session_key, current_session_id, entry_json, entry_valid, updated_at)
       VALUES (?, ?, ?, 1, 1)`);
@@ -147,7 +147,7 @@ it("authorizes exact rows independently of bulk validation and fences corrupt su
       database.db.exec(`UPDATE session_nodes SET entry_json = entry_json || ' '
         WHERE session_key != 'agent:main:clean'; UPDATE session_nodes SET entry_valid = 1`);
       markCanonicalSessionValidationPending(database, dirtyKeys);
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
       sessionChanges.emitBatch(
         dirtyKeys.map((sessionKey) => ({
           sessionKey,
@@ -263,7 +263,7 @@ it("authorizes exact rows independently of bulk validation and fences corrupt su
       expect(await unavailable).toMatchObject({ error: { code: "UNAVAILABLE" } });
       expect(resumeBulk).toBeDefined();
 
-      const current = openAurotroneAgentDatabase({ agentId: "main" });
+      const current = openMaxAgentDatabase({ agentId: "main" });
       setParent(current, "agent:main:mismatch");
       sessionChanges.emit({
         sessionKey: dirtyKey,
@@ -284,7 +284,7 @@ it("authorizes exact rows independently of bulk validation and fences corrupt su
       expect(subscribeSessionMessageEvents).not.toHaveBeenCalled();
     } finally {
       rowGate.release();
-      const current = openAurotroneAgentDatabase({ agentId: "main" });
+      const current = openMaxAgentDatabase({ agentId: "main" });
       setParent(current, null);
       resumeBulk?.();
       await Promise.allSettled(work);

@@ -38,7 +38,7 @@ it.each([
       source: {
         kind: "local" as const,
         path: localPath,
-        stagedResult: { ref: "refs/aurotrone/worker-results/test", record: () => {} },
+        stagedResult: { ref: "refs/max/worker-results/test", record: () => {} },
         journal: memoryWorkspaceJournal(),
       },
       remoteWorkspaceDir: remotePath,

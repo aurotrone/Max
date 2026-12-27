@@ -25,7 +25,7 @@ import { copyToolTerminalPresentation } from "./tool-terminal-presentation.js";
 
 export type AgentToolActionDescriptor = Readonly<{
   family: "data" | "tool";
-  operation: "filesystem" | "memory" | "aurotrone" | "process";
+  operation: "filesystem" | "memory" | "max" | "process";
 }>;
 
 export type AgentToolExecutionLocation =
@@ -88,9 +88,9 @@ const memoryAction: AgentToolActionDescriptor = Object.freeze({
   family: "data",
   operation: "memory",
 });
-const aurotroneAction: AgentToolActionDescriptor = Object.freeze({
+const maxAction: AgentToolActionDescriptor = Object.freeze({
   family: "tool",
-  operation: "aurotrone",
+  operation: "max",
 });
 
 export function bindAgentToolExecutionLocation(
@@ -155,7 +155,7 @@ export function bindAssembledAgentToolActionDescriptor(tool: AnyAgentTool): void
   }
   const kind = getPluginToolMeta(tool)?.kind;
   const memory = kind === "memory" || (Array.isArray(kind) && kind.includes("memory"));
-  bindAgentToolActionDescriptor(tool, memory ? memoryAction : aurotroneAction);
+  bindAgentToolActionDescriptor(tool, memory ? memoryAction : maxAction);
 }
 
 export function copyAgentToolMetadata<T extends AnyAgentTool>(

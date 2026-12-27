@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import {
   createOperationalRunInstanceRef,
@@ -232,7 +232,7 @@ it.each(
           restored.release();
         }
       },
-      producer === "native cron" ? { clientInfo: { id: "aurotrone-macos", mode: "ui" } } : {},
+      producer === "native cron" ? { clientInfo: { id: "max-macos", mode: "ui" } } : {},
     ),
 );
 
@@ -288,5 +288,5 @@ it("keeps a started cron turn running when its job is edited", () =>
         getJob.mockRestore();
       }
     },
-    { clientInfo: { id: "aurotrone-macos", mode: "ui" } },
+    { clientInfo: { id: "max-macos", mode: "ui" } },
   ));

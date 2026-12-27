@@ -36,7 +36,7 @@ export function createNodeWorkerBundleTransferService() {
           ...(params.prefetch ? { prefetch: params.prefetch } : {}),
           build: {
             bundleHash: params.artifact.bundleHash,
-            aurotroneVersion: params.artifact.aurotroneVersion,
+            maxVersion: params.artifact.maxVersion,
             protocolFeatures: [...params.artifact.protocolFeatures],
           },
           archive: {

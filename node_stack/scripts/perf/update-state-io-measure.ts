@@ -25,14 +25,14 @@ assert.ok(
 const phases = values.phase ? [values.phase] : ["snapshot", "retention", "doctor"];
 assert.ok(phases.every((phase) => ["snapshot", "retention", "doctor"].includes(phase)));
 const repo = fileURLToPath(new URL("../../", import.meta.url));
-const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "aurotrone-update-io-")));
+const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "max-update-io-")));
 fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
 for (const name of ["home", "state", "cache"]) {
   fs.mkdirSync(path.join(root, name));
 }
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   XDG_CACHE_HOME: path.join(root, "cache"),
 });
 
@@ -47,27 +47,27 @@ try {
 }
 
 async function measure() {
-  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.js");
-  const template = openAurotroneStateDatabase();
+  const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.js");
+  const template = openMaxStateDatabase();
   const templatePath = template.path;
-  const { borrowAurotroneAgentDatabase } = await import("../../src/state/aurotrone-agent-db.js");
-  const { closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db-lifecycle.js");
+  const { borrowMaxAgentDatabase } = await import("../../src/state/max-agent-db.js");
+  const { closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db-lifecycle.js");
   for (const agentId of ["bench-a", "bench-b"]) {
-    const borrowed = borrowAurotroneAgentDatabase({ agentId });
+    const borrowed = borrowMaxAgentDatabase({ agentId });
     borrowed.release();
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   const { buildUpdateRehearsalPathEnv } = await import("../../src/infra/update-rehearsal-paths.js");
   const env = {
     ...process.env,
     ...buildUpdateRehearsalPathEnv(root),
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-    AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+    MAX_UPDATE_IN_PROGRESS: "1",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+    MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
   };
   Object.assign(process.env, env);
   const listener = net.createServer();
@@ -81,7 +81,7 @@ async function measure() {
     listener.close((error) => (error ? reject(error) : resolve()));
   });
   fs.writeFileSync(
-    path.join(root, "aurotrone.json"),
+    path.join(root, "max.json"),
     JSON.stringify({
       gateway: { mode: "local", port },
       plugins: { enabled: false },
@@ -97,7 +97,7 @@ async function measure() {
             "agents",
             index === 1 ? "bench-a" : "bench-b",
             "agent",
-            "aurotrone-agent.sqlite",
+            "max-agent.sqlite",
           );
     using database = new DatabaseSync(file);
     database.exec("PRAGMA journal_mode=DELETE; CREATE TABLE synthetic_payload(value BLOB); BEGIN");
@@ -114,7 +114,7 @@ async function measure() {
   fs.mkdirSync(path.join(runtime, "extensions", "synthetic"), { recursive: true });
   fs.writeFileSync(path.join(runtime, "package.json"), '{"name":"synthetic-runtime"}');
   fs.writeFileSync(
-    path.join(runtime, "extensions", "synthetic", "aurotrone.plugin.json"),
+    path.join(runtime, "extensions", "synthetic", "max.plugin.json"),
     '{"id":"synthetic","configSchema":{"type":"object","properties":{}}}',
   );
   const payload = Buffer.alloc(1024 * 1024, 42);

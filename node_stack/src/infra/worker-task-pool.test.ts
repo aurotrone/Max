@@ -486,7 +486,7 @@ it("keeps import-only dependency exports when a source worker requires compiled 
 
 it("keeps SQLite worker diagnostics off the parent JSON stdout", async () => {
   const home = directories.make("worker-json-logging-");
-  const configPath = path.join(home, "aurotrone.json");
+  const configPath = path.join(home, "max.json");
   writeJson(configPath, { logging: { file: path.join(home, "worker.log") } });
   const { stdout, stderr } = await exec(
     process.execPath,
@@ -498,9 +498,9 @@ it("keeps SQLite worker diagnostics off the parent JSON stdout", async () => {
         HOME: home,
         USERPROFILE: home,
         TMPDIR: home,
-        AUROTRONE_STATE_DIR: home,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_LOG_LEVEL: "debug",
+        MAX_STATE_DIR: home,
+        MAX_CONFIG_PATH: configPath,
+        MAX_LOG_LEVEL: "debug",
         TSX_DISABLE_CACHE: "1",
         NO_COLOR: "1",
       },

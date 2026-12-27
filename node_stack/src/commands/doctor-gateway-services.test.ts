@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ServiceConfigAudit } from "../daemon/service-audit.js";
 import { captureEnv, withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
@@ -33,16 +33,16 @@ await vi.hoisted(() => import("./doctor-gateway-services.native.test-support.js"
 const originalStdinIsTTY = process.stdin.isTTY;
 const originalPlatform = process.platform;
 const savedEnv = captureEnv([
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_UPDATE_IN_PROGRESS",
-  "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
-  "AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART",
-  "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
-  "AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_UPDATE_IN_PROGRESS",
+  "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
+  "MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART",
+  "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR",
+  "MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION",
 ]);
 
 async function runRepair(
-  cfg: AurotroneConfig = { gateway: {} },
+  cfg: MaxConfig = { gateway: {} },
   options: { allowExecSecretRefs?: boolean } = {},
   prompter = makeDoctorPrompts(),
 ) {
@@ -73,7 +73,7 @@ function createGatewayInstallPlanFixture(): Awaited<
   };
 }
 
-function createGatewayCommand(entrypoint = "/usr/local/bin/aurotrone", runtime = "/usr/bin/node") {
+function createGatewayCommand(entrypoint = "/usr/local/bin/max", runtime = "/usr/bin/node") {
   return {
     programArguments: [runtime, entrypoint, "gateway", "--port", "18789"],
     environment: {},
@@ -91,13 +91,13 @@ function configNote(message: string) {
 }
 
 async function withSourceCheckout(run: (entrypoint: string) => Promise<void>) {
-  await withTempDir("aurotrone-doctor-service-layout-", async (root) => {
+  await withTempDir("max-doctor-service-layout-", async (root) => {
     for (const directory of [".git", "src", "extensions", "dist"]) {
       await fs.mkdir(path.join(root, directory), { recursive: true });
     }
     await fs.writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "0.0.0-test" }),
+      JSON.stringify({ name: "max", version: "0.0.0-test" }),
       "utf8",
     );
     const entrypoint = path.join(root, "dist", "index.js");
@@ -119,12 +119,12 @@ function setupGatewayEntrypointRepairScenario(current: string, installed: string
 function setupGatewayTokenRepairScenario() {
   mocks.readCommand.mockResolvedValue({
     programArguments: gatewayProgramArguments,
-    environment: { AUROTRONE_GATEWAY_TOKEN: "stale-token" },
+    environment: { MAX_GATEWAY_TOKEN: "stale-token" },
   });
   mocks.auditGatewayServiceConfig.mockResolvedValue(
     createRecommendedServiceAudit(
       "gateway-token-mismatch",
-      "Gateway service AUROTRONE_GATEWAY_TOKEN does not match gateway.auth.token",
+      "Gateway service MAX_GATEWAY_TOKEN does not match gateway.auth.token",
     ),
   );
   mocks.buildGatewayInstallPlan.mockResolvedValue(createGatewayInstallPlanFixture());
@@ -136,7 +136,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
     pinSnapshotMock.mockReset().mockReturnValue({ revision: "empty", stored: false });
     vi.clearAllMocks();
     mocks.writeConfig.mockReset().mockImplementation(async (nextConfig) => nextConfig);
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_TOKEN;
     fsMocks.realpath.mockImplementation(async (value: string) => value);
     mocks.resolveGatewayPort.mockReturnValue(18789);
     mocks.isDefaultInstallIdentity.mockReturnValue(true);
@@ -146,10 +146,10 @@ describe("maybeRepairGatewayServiceConfig", () => {
     mocks.resolveSystemNodeInfo.mockResolvedValue(null);
     mocks.resolveNodeRuntimeInfo.mockResolvedValue({ status: "supported" });
     mocks.isSystemdUnitActive.mockResolvedValue(ok(false));
-    mocks.resolveGatewayAuthTokenForService.mockImplementation(async (cfg: AurotroneConfig, env) => {
+    mocks.resolveGatewayAuthTokenForService.mockImplementation(async (cfg: MaxConfig, env) => {
       const configToken =
         typeof cfg.gateway?.auth?.token === "string" ? cfg.gateway.auth.token.trim() : undefined;
-      const envToken = env.AUROTRONE_GATEWAY_TOKEN?.trim() || undefined;
+      const envToken = env.MAX_GATEWAY_TOKEN?.trim() || undefined;
       return { token: configToken || envToken };
     });
   });
@@ -230,7 +230,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
   });
 
   it("reports a host-only timeout without offering service repair", async () => {
-    const command = createGatewayCommand("/opt/aurotrone/dist/index.js");
+    const command = createGatewayCommand("/opt/max/dist/index.js");
     mocks.readCommand.mockResolvedValue(command);
     mocks.buildGatewayInstallPlan.mockResolvedValue(command);
     mocks.auditGatewayServiceConfig.mockResolvedValue(
@@ -248,7 +248,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
   });
   it("does not offer to rewrite a legacy unit for controllers its user manager lacks", async () => {
     await withTempDir("doctor-legacy-unit-", async (root) => {
-      await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+      await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
       const command = createGatewayCommand(path.join(root, "dist/index.js"));
       mocks.readCommand.mockResolvedValue(command);
       mocks.readRuntime.mockResolvedValue({ status: "running" });
@@ -276,13 +276,13 @@ describe("maybeRepairGatewayServiceConfig", () => {
   });
 
   it("reports pending runtime pin migration without rewriting the service", async () => {
-    const command = createGatewayCommand("/opt/aurotrone/dist/index.js");
+    const command = createGatewayCommand("/opt/max/dist/index.js");
     mocks.readCommand.mockResolvedValue(command);
     mocks.buildGatewayInstallPlan.mockResolvedValue(command);
     mocks.auditGatewayServiceConfig.mockResolvedValue({
       ok: true,
       issues: [],
-      runtimeNote: "Runtime pin migration pending; run aurotrone doctor.",
+      runtimeNote: "Runtime pin migration pending; run max doctor.",
     });
     await runRepair();
     expectNoteContaining("Runtime pin migration pending", "Gateway runtime");
@@ -308,7 +308,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
       createRecommendedServiceAudit(
         "systemd-unit-backup-unsafe",
         "Systemd service backup exposes gateway credentials.",
-        { detail: "/home/test/.config/systemd/user/aurotrone-gateway.service.bak" },
+        { detail: "/home/test/.config/systemd/user/max-gateway.service.bak" },
       ),
     );
     await runRepair();
@@ -321,7 +321,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
 
   it("passes exec SecretRef policy into service token resolution", async () => {
     setupGatewayTokenRepairScenario();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
           mode: "token",
@@ -390,7 +390,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
     );
     expect(mocks.install).toHaveBeenCalledWith(
       expect.objectContaining({
-        programArguments: [systemNodePath, "/usr/local/bin/aurotrone", "gateway", "--port", "18789"],
+        programArguments: [systemNodePath, "/usr/local/bin/max", "gateway", "--port", "18789"],
       }),
     );
   });
@@ -408,13 +408,13 @@ describe("maybeRepairGatewayServiceConfig", () => {
   it.each([
     [
       "an operator-owned managed key with a different embedded managed key",
-      "/usr/local/bin/aurotrone",
+      "/usr/local/bin/max",
       { environment: { keys: ["MANAGED_A"] } },
       "gateway-managed-env-embedded",
     ],
     [
       "a file reset with an inline PATH issue",
-      "/usr/local/bin/aurotrone",
+      "/usr/local/bin/max",
       { environment: { resetFiles: true } },
       "gateway-path-missing",
     ],
@@ -450,11 +450,11 @@ describe("maybeRepairGatewayServiceConfig", () => {
       mocks.buildGatewayInstallPlan.mockResolvedValue({
         ...createGatewayCommand(entrypoint),
         ...(embeddedManagedIssue
-          ? { environment: { AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "MANAGED_A,MANAGED_B" } }
+          ? { environment: { MAX_SERVICE_MANAGED_ENV_KEYS: "MANAGED_A,MANAGED_B" } }
           : {}),
         environmentValueSources: {
           PATH: "inline",
-          AUROTRONE_GATEWAY_TOKEN: "inline",
+          MAX_GATEWAY_TOKEN: "inline",
         },
       });
       await runRepair({ gateway: { auth: { token: "configured-token" } } });
@@ -466,13 +466,13 @@ describe("maybeRepairGatewayServiceConfig", () => {
   it("skips entrypoint rewrites for an active systemd unit", async () => {
     mockProcessPlatform("linux");
     mocks.readCommand.mockResolvedValue({
-      ...createGatewayCommand("/opt/old-aurotrone/dist/index.js"),
+      ...createGatewayCommand("/opt/old-max/dist/index.js"),
       sourcePath: "/etc/systemd/system/custom-gateway.service",
-      managedDefinition: createGatewayCommand("/opt/new-aurotrone/dist/index.js"),
+      managedDefinition: createGatewayCommand("/opt/new-max/dist/index.js"),
     });
     mocks.auditGatewayServiceConfig.mockResolvedValue({ ok: true, issues: [] });
     mocks.buildGatewayInstallPlan.mockResolvedValue({
-      ...createGatewayCommand("/opt/new-aurotrone/dist/index.js"),
+      ...createGatewayCommand("/opt/new-max/dist/index.js"),
       workingDirectory: "/tmp",
     });
     mocks.isSystemdUnitActive.mockResolvedValue(ok(true));
@@ -489,16 +489,16 @@ describe("maybeRepairGatewayServiceConfig", () => {
   it("keeps a running service's retained Node split visible without promising doctor will move it", async () => {
     mockProcessPlatform("linux");
     const entrypoint =
-      "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/aurotrone/dist/index.js";
+      "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/max/dist/index.js";
     const nodePath = "/home/example/.nvm/versions/node/v24.22.1/bin/node";
     mocks.readCommand.mockResolvedValue({
       ...createGatewayCommand(entrypoint, nodePath),
-      sourcePath: "/home/example/.config/systemd/user/aurotrone-gateway.service",
+      sourcePath: "/home/example/.config/systemd/user/max-gateway.service",
     });
     mocks.auditGatewayServiceConfig.mockResolvedValue(
       createRecommendedServiceAudit(
         "gateway-node-prefix-skew",
-        "Gateway Node v24.22.1 (/home/example/.nvm/versions/node/v24.22.1) does not own this install (v24.16.0 at /home/example/.nvm/versions/node/v24.16.0). Removing the install's Node version stops the gateway before Aurotrone can start.",
+        "Gateway Node v24.22.1 (/home/example/.nvm/versions/node/v24.22.1) does not own this install (v24.16.0 at /home/example/.nvm/versions/node/v24.16.0). Removing the install's Node version stops the gateway before Max can start.",
       ),
     );
     mocks.buildGatewayInstallPlan.mockResolvedValue({
@@ -510,7 +510,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
     configNote("does not own this install");
     configNote("Doctor keeps this supported Node");
     configNote(
-      "aurotrone gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
+      "max gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
     );
     expectNoNoteContaining("doctor --fix` to point", "Gateway service config");
     expectNoServiceWrite("install", "stage");
@@ -522,15 +522,15 @@ describe("maybeRepairGatewayServiceConfig", () => {
       mockProcessPlatform("linux");
       const actualFs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
       fsMocks.realpath.mockImplementation(actualFs.realpath);
-      await withTempDir("aurotrone-doctor-node-symlink-", async (root) => {
+      await withTempDir("max-doctor-node-symlink-", async (root) => {
         const nodePath = path.join(root, ".nvm/versions/node/v24.22.1/bin/node");
         const linkedEntry = path.join(
           root,
-          ".nvm/versions/node/v24.22.1/lib/node_modules/aurotrone/dist/index.js",
+          ".nvm/versions/node/v24.22.1/lib/node_modules/max/dist/index.js",
         );
         const realEntry = path.join(
           root,
-          ".nvm/versions/node/v24.16.0/lib/node_modules/aurotrone/dist/index.js",
+          ".nvm/versions/node/v24.16.0/lib/node_modules/max/dist/index.js",
         );
         for (const file of [nodePath, realEntry]) {
           await fs.mkdir(path.dirname(file), { recursive: true });
@@ -540,7 +540,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
         await fs.symlink(realEntry, linkedEntry);
         const command = {
           ...createGatewayCommand(linkedEntry, nodePath),
-          sourcePath: path.join(root, ".config/systemd/user/aurotrone-gateway.service"),
+          sourcePath: path.join(root, ".config/systemd/user/max-gateway.service"),
         };
         mocks.readCommand.mockResolvedValue(command);
         mocks.buildGatewayInstallPlan.mockResolvedValue(command);
@@ -565,12 +565,12 @@ describe("maybeRepairGatewayServiceConfig", () => {
   it("points a running service at doctor when the plan selects the install Node", async () => {
     mockProcessPlatform("linux");
     const entrypoint =
-      "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/aurotrone/dist/index.js";
+      "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/max/dist/index.js";
     const serviceNode = "/home/example/.nvm/versions/node/v24.22.1/bin/node";
     const installNode = "/home/example/.nvm/versions/node/v24.16.0/bin/node";
     mocks.readCommand.mockResolvedValue({
       ...createGatewayCommand(entrypoint, serviceNode),
-      sourcePath: "/home/example/.config/systemd/user/aurotrone-gateway.service",
+      sourcePath: "/home/example/.config/systemd/user/max-gateway.service",
     });
     mocks.auditGatewayServiceConfig.mockResolvedValue(
       createRecommendedServiceAudit(
@@ -584,7 +584,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
     });
     mocks.isSystemdUnitActive.mockResolvedValue(ok(true));
     await runRepair();
-    configNote("aurotrone doctor --fix");
+    configNote("max doctor --fix");
     configNote(installNode);
     expectNoNoteContaining("reinstalls that Node", "Gateway service config");
     expectNoServiceWrite("install", "stage");
@@ -608,7 +608,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
     async ({ pin, nodePath, remains }) => {
       mockProcessPlatform("linux");
       const entrypoint =
-        "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/aurotrone/dist/index.js";
+        "/home/example/.nvm/versions/node/v24.16.0/lib/node_modules/max/dist/index.js";
       if (pin) {
         pinSnapshotMock.mockReturnValue({
           revision: "prior",
@@ -618,7 +618,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
       }
       const command = {
         ...createGatewayCommand(entrypoint, nodePath),
-        sourcePath: "/home/example/.config/systemd/user/aurotrone-gateway.service",
+        sourcePath: "/home/example/.config/systemd/user/max-gateway.service",
       };
       mocks.readCommand.mockResolvedValue(command);
       mocks.auditGatewayServiceConfig.mockResolvedValue(
@@ -635,7 +635,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
       await runRepair();
       expectNoteContaining(remains, "Gateway service repair preview");
       expectNoteContaining(
-        "aurotrone gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
+        "max gateway install --runtime-path /home/example/.nvm/versions/node/v24.16.0/bin/node --force",
         "Gateway service repair preview",
       );
       expect(mocks.install).toHaveBeenCalledWith(
@@ -659,7 +659,7 @@ describe("maybeRepairGatewayServiceConfig", () => {
       mockProcessPlatform("linux");
       const fileReset = "environment" in overrides && "resetFiles" in overrides.environment;
       const managedDefinition = {
-        ...createGatewayCommand("/usr/local/bin/aurotrone"),
+        ...createGatewayCommand("/usr/local/bin/max"),
         environment: { TAVILY_API_KEY: "same-value", https_proxy: "http://proxy.local" },
       };
       mocks.readCommand.mockResolvedValue({
@@ -678,12 +678,12 @@ describe("maybeRepairGatewayServiceConfig", () => {
         ...managedDefinition,
         environment: {
           PATH: "/usr/bin",
-          AUROTRONE_GATEWAY_TOKEN: "future-managed-token",
-          AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
+          MAX_GATEWAY_TOKEN: "future-managed-token",
+          MAX_SERVICE_MANAGED_ENV_KEYS: "TAVILY_API_KEY",
         },
         environmentValueSources: {
           PATH: "inline",
-          AUROTRONE_GATEWAY_TOKEN: fileReset ? "file" : "inline",
+          MAX_GATEWAY_TOKEN: fileReset ? "file" : "inline",
           tavily_api_key: fileReset ? "file" : "inline",
         },
       });
@@ -697,9 +697,9 @@ describe("maybeRepairGatewayServiceConfig", () => {
   it("leaves service metadata unchanged when the activity query fails alongside command drift", async () => {
     mockProcessPlatform("linux");
     mocks.readCommand.mockResolvedValue({
-      programArguments: ["/usr/bin/aurotrone", "run"],
+      programArguments: ["/usr/bin/max", "run"],
       environment: {},
-      sourcePath: "/home/test/.config/systemd/user/aurotrone-gateway.service",
+      sourcePath: "/home/test/.config/systemd/user/max-gateway.service",
     });
     mocks.auditGatewayServiceConfig.mockResolvedValue({
       ok: false,
@@ -724,19 +724,19 @@ describe("maybeRepairGatewayServiceConfig", () => {
     configNote("supervisor metadata unchanged");
     configNote("Service command does not include");
     configNote("Failed to connect to bus: Permission denied");
-    configNote("systemctl --user status aurotrone-gateway.service");
+    configNote("systemctl --user status max-gateway.service");
     expectNoNoteContaining("is running;", "Gateway service config");
     expectNoServiceWrite("writeConfig", "install", "stage");
   });
 
   it("skips entrypoint rewrite in non-interactive fix mode", async () => {
     setupGatewayEntrypointRepairScenario(
-      "/Users/test/Library/npm/node_modules/aurotrone/dist/entry.js",
-      "/Users/test/Library/npm/node_modules/aurotrone/dist/index.js",
+      "/Users/test/Library/npm/node_modules/max/dist/entry.js",
+      "/Users/test/Library/npm/node_modules/max/dist/index.js",
     );
 
     Object.defineProperty(process.stdin, "isTTY", { value: false, configurable: true });
-    delete process.env.AUROTRONE_UPDATE_IN_PROGRESS;
+    delete process.env.MAX_UPDATE_IN_PROGRESS;
     await maybeRepairGatewayServiceConfig(
       { gateway: {} },
       "local",
@@ -748,20 +748,20 @@ describe("maybeRepairGatewayServiceConfig", () => {
       { writeConfig: mocks.writeConfig },
     );
     configNote("Gateway service entrypoint does not match the current install.");
-    configNote("aurotrone gateway install --force");
+    configNote("max gateway install --force");
     expectNoServiceWrite("stage", "install");
   });
 
   it("does not persist EnvironmentFile-backed service tokens into config", async () => {
     mocks.readCommand.mockResolvedValue({
       programArguments: gatewayProgramArguments,
-      environment: { AUROTRONE_GATEWAY_TOKEN: "env-file-token" },
-      environmentValueSources: { AUROTRONE_GATEWAY_TOKEN: "file" },
+      environment: { MAX_GATEWAY_TOKEN: "env-file-token" },
+      environmentValueSources: { MAX_GATEWAY_TOKEN: "file" },
     });
     mocks.auditGatewayServiceConfig.mockResolvedValue({ ok: false, issues: [] });
     mocks.buildGatewayInstallPlan.mockResolvedValue(createGatewayInstallPlanFixture());
     mocks.install.mockResolvedValue(undefined);
-    const cfg: AurotroneConfig = { gateway: {} };
+    const cfg: MaxConfig = { gateway: {} };
     await runRepair(cfg);
     expectNoServiceWrite("writeConfig", "stage");
     expect(mocks.buildGatewayInstallPlan).toHaveBeenNthCalledWith(
@@ -771,10 +771,10 @@ describe("maybeRepairGatewayServiceConfig", () => {
   });
 
   it("reports service config drift but skips repair when externally managed", async () => {
-    await withEnvAsync({ AUROTRONE_SERVICE_REPAIR_POLICY: "external" }, async () => {
+    await withEnvAsync({ MAX_SERVICE_REPAIR_POLICY: "external" }, async () => {
       setupGatewayEntrypointRepairScenario(
-        "/Users/test/Library/npm/node_modules/aurotrone/dist/entry.js",
-        "/Users/test/Library/npm/node_modules/aurotrone/dist/index.js",
+        "/Users/test/Library/npm/node_modules/max/dist/entry.js",
+        "/Users/test/Library/npm/node_modules/max/dist/index.js",
       );
       const prompter = makeDoctorPrompts();
       await runRepair(undefined, {}, prompter);
@@ -798,9 +798,9 @@ describe("maybeRepairGatewayServiceConfig", () => {
       await runRepair();
       configNote("resolves to a source checkout");
       configNote(
-        "Run `aurotrone gateway install --force` from the intended package install to replace the gateway service definition.",
+        "Run `max gateway install --force` from the intended package install to replace the gateway service definition.",
       );
-      expectNoNoteContaining("aurotrone doctor --fix", "Gateway service config");
+      expectNoNoteContaining("max doctor --fix", "Gateway service config");
       expect(mocks.install).not.toHaveBeenCalled();
     });
   });
@@ -811,13 +811,13 @@ describe("maybeResolveDuelingSystemdGatewayScopes", () => {
     kind: "dueling" as const,
     user: {
       scope: "user" as const,
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/home/test/.config/systemd/user/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/home/test/.config/systemd/user/max-gateway.service",
     },
     system: {
       scope: "system" as const,
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/etc/systemd/system/max-gateway.service",
     },
   };
 
@@ -829,20 +829,20 @@ describe("maybeResolveDuelingSystemdGatewayScopes", () => {
     mocks.findSystemdGatewayInstallation.mockResolvedValue(duelingInstallation);
     mocks.isSystemUnitActiveAndEnabled.mockResolvedValue(true);
     mocks.renderGatewayServiceCleanupHints.mockReturnValue([]);
-    delete process.env.AUROTRONE_SERVICE_REPAIR_POLICY;
+    delete process.env.MAX_SERVICE_REPAIR_POLICY;
   });
 
   afterEach(() => {
     mockProcessPlatform(originalPlatform);
-    delete process.env.AUROTRONE_SERVICE_REPAIR_POLICY;
+    delete process.env.MAX_SERVICE_REPAIR_POLICY;
   });
 
   it.each([
-    [true, "Cleanup of aurotrone-gateway.service completed."],
-    [false, "systemctl --user disable --now aurotrone-gateway.service"],
+    [true, "Cleanup of max-gateway.service completed."],
+    [false, "systemctl --user disable --now max-gateway.service"],
   ] as const)("reports user-unit removal with disabled=%s", async (disabled, message) => {
     mocks.uninstallUserSystemdGatewayUnit.mockResolvedValue({
-      unitName: "aurotrone-gateway.service",
+      unitName: "max-gateway.service",
       unitPath: duelingInstallation.user.unitPath,
       removed: true,
       disabled,
@@ -859,8 +859,8 @@ describe("maybeResolveDuelingSystemdGatewayScopes", () => {
 
   it("emits cleanup hints and does not remove anything when declined", async () => {
     mocks.renderGatewayServiceCleanupHints.mockReturnValue([
-      "systemctl --user disable --now aurotrone-gateway.service",
-      "rm ~/.config/systemd/user/aurotrone-gateway.service",
+      "systemctl --user disable --now max-gateway.service",
+      "rm ~/.config/systemd/user/max-gateway.service",
     ]);
     const prompter = makeDoctorPrompts();
     prompter.confirmRuntimeRepair = vi.fn().mockResolvedValue(false);
@@ -871,7 +871,7 @@ describe("maybeResolveDuelingSystemdGatewayScopes", () => {
 
   it("skips removal and repair confirmation when externally supervised", async () => {
     const prompter = makeDoctorPrompts();
-    await withEnvAsync({ AUROTRONE_SUPERVISOR_MODE: "external" }, async () => {
+    await withEnvAsync({ MAX_SUPERVISOR_MODE: "external" }, async () => {
       await maybeResolveDuelingSystemdGatewayScopes(makeDoctorIo(), prompter);
     });
     expect(prompter.confirmRuntimeRepair).not.toHaveBeenCalled();

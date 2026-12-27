@@ -12,7 +12,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -33,13 +33,13 @@ const suite = createControlUiE2eSuite({
 suite.define(() => {
   it("keeps guest owner filters and Person grouping within readable sessions", async () => {
     const port = await getFreePort();
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "guest-owner-filter",
       layout: "home",
       env: {
         ...deviceGatewayEnv,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
       },
     });
     let gateway: GatewayServer | undefined;
@@ -113,7 +113,7 @@ suite.define(() => {
       });
       const route = gatewayProxyRoute(port, viewerEmail);
       proxy = await createGatewayProxy(state.workspaceDir, {
-        "/": { ...route, headers: { ...route.headers, "x-aurotrone-scopes": scopes.join(",") } },
+        "/": { ...route, headers: { ...route.headers, "x-max-scopes": scopes.join(",") } },
       });
       await proxy.listen();
       const gatewayUrl = new URL(proxy.resolvedUrls!.local[0]!);
@@ -130,7 +130,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("aurotrone-gateway-url-confirmation")
+            .locator("max-gateway-url-confirmation")
             .getByRole("button", { name: "Switch to " + gatewayUrl.host, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);
@@ -150,10 +150,10 @@ suite.define(() => {
           const option = (value: string) =>
             page.locator('.picker-select__option[data-value="' + value + '"]');
           await option("all").waitFor();
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const dir = createControlUiE2eArtifactDir(
               "guest-owner-filter",
-              process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR,
+              process.env.MAX_UI_E2E_ARTIFACT_DIR,
             );
             const frame = await takeControlUiScreenshotFrame(
               page,
@@ -241,7 +241,7 @@ suite.define(() => {
           ).toEqual([ids[1]]);
           const available: number[] = [];
           const proofDir =
-            process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+            process.env.MAX_CAPTURE_UI_PROOF === "1"
               ? createControlUiE2eArtifactDir("guest-person-grouping")
               : undefined;
           for (const viewport of [

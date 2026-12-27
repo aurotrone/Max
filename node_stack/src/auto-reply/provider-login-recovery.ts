@@ -35,9 +35,9 @@ export function formatProviderLoginCompletion(
 }
 
 export const PROVIDER_LOGIN_NEEDS_APP =
-  "This provider needs input that chat cannot collect. Open Models in the Aurotrone app and choose Sign in.";
+  "This provider needs input that chat cannot collect. Open Models in the Max app and choose Sign in.";
 
-const OPEN_APP = "Open Models in the Aurotrone app and choose Sign in.";
+const OPEN_APP = "Open Models in the Max app and choose Sign in.";
 
 export function formatProviderLoginFailure(
   choice: ProviderChannelLoginChoice,
@@ -103,7 +103,7 @@ export function buildProviderLoginRecovery(
   }
   const command = buildOAuthRefreshFailureLoginCommand(evidence.provider, { surface: "chat" });
   return {
-    hint: `Your model provider needs a new login. Send ${command} from a private chat or the Aurotrone app.`,
+    hint: `Your model provider needs a new login. Send ${command} from a private chat or the Max app.`,
     presentation: {
       blocks: [
         {

@@ -1,7 +1,7 @@
 import { expect, it, onTestFinished, vi } from "vitest";
 import { resolveAgentHarnessSelectionDecision } from "../../agents/harness/selection-decision.js";
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createTestPluginApi } from "../../plugin-sdk/plugin-test-api.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
@@ -9,7 +9,7 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import type { AurotronePluginDefinition } from "../../plugins/types.js";
+import type { MaxPluginDefinition } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import {
@@ -19,7 +19,7 @@ import {
 } from "./models-list-result.openai-routes.test-support.js";
 
 const { default: plugin } = await loadBundledPluginFacade<{
-  default: AurotronePluginDefinition;
+  default: MaxPluginDefinition;
 }>({ pluginId: "agentsapi", artifactBasename: "index.js" });
 const modelId = "fixture-hosted-model";
 const route = {
@@ -29,13 +29,13 @@ const route = {
   api: "openai-responses" as const,
   baseUrl: "https://api.openai.com/v1",
 };
-function configuration(): AurotroneConfig {
+function configuration(): MaxConfig {
   const model = modelDefinition(route.id, { api: route.api, compat: {} });
   const defaults = {
     model: "openai/" + modelId,
     models: {
       ["openai/" + modelId]: {
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         pickerRuntimes: ["agentsapi"],
         params: {
           fastMode: true,
@@ -50,7 +50,7 @@ function configuration(): AurotroneConfig {
   };
 }
 
-it("accepts shared host tuning without changing normal Aurotrone selection", async () => {
+it("accepts shared host tuning without changing normal Max selection", async () => {
   const previous = captureActivePluginRegistrySnapshot();
   onTestFinished(() => restoreActivePluginRegistrySnapshot(previous));
   await withModelsListState(
@@ -97,9 +97,9 @@ it("accepts shared host tuning without changing normal Aurotrone selection", asy
           modelId,
           agentHarnessRuntimeOverride,
         }).selectedHarnessId;
-      expect([select(), select("agentsapi")]).toEqual(["aurotrone", "agentsapi"]);
+      expect([select(), select("agentsapi")]).toEqual(["max", "agentsapi"]);
       const selectPrepared = (
-        config: AurotroneConfig,
+        config: MaxConfig,
         requestTransportOverrides: "none" | "present" = "none",
       ) =>
         resolveAgentHarnessSelectionDecision({
@@ -112,13 +112,13 @@ it("accepts shared host tuning without changing normal Aurotrone selection", asy
             api: "openai-responses",
             baseUrl: "https://api.openai.com/v1",
             requestTransportOverrides,
-            runtimePolicy: { compatibleIds: ["aurotrone", "agentsapi"] },
+            runtimePolicy: { compatibleIds: ["max", "agentsapi"] },
             preparedAuth: { source: "profile", mode: "api-key", requirement: "api-key" },
           },
         });
       expect(selectPrepared(cfg).selectedHarnessId).toBe("agentsapi");
       expect(() => selectPrepared(cfg, "present")).toThrow();
-      const rejectsChange = (change: (config: AurotroneConfig) => void) => {
+      const rejectsChange = (change: (config: MaxConfig) => void) => {
         const restricted = structuredClone(cfg);
         change(restricted);
         expect(() => selectPrepared(restricted)).toThrow();

@@ -6,9 +6,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore as deferred } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { withExecutor } from "./config-executor.test-support.js";
 import { createConfigIO, writeConfigFile } from "./io.js";
 import {
@@ -23,8 +23,8 @@ import { withConfigWriteLock } from "./write-lock.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
@@ -41,8 +41,8 @@ async function fixture(
   name: string,
   { include = false, missing = false, raw = rootRaw, backup = false } = {},
 ) {
-  const stateDir = tempDirs.make(`aurotrone-config-${name}-`);
-  const configPath = path.join(stateDir, missing ? "source/aurotrone.json" : "aurotrone.json");
+  const stateDir = tempDirs.make(`max-config-${name}-`);
+  const configPath = path.join(stateDir, missing ? "source/max.json" : "max.json");
   const includePath = path.join(stateDir, "gateway.json5");
   const writtenPath = include ? includePath : configPath;
   if (!missing) {
@@ -54,8 +54,8 @@ async function fixture(
       await fs.writeFile(`${writtenPath}.bak`, "retained backup\n");
     }
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   const env = { ...process.env };
   const io = createConfigIO({ env, observe: false, pluginValidation: "skip" });
   return { stateDir, configPath, includePath, writtenPath, env, io };
@@ -136,7 +136,7 @@ it.each(["snapshot", "retry"] as const)(
   async (flow) => {
     const { stateDir, configPath, env, io } = await fixture("revoked-admission", { missing: true });
     const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();
-    env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "replacement.json");
+    env.MAX_CONFIG_PATH = path.join(stateDir, "replacement.json");
     const options = { ...writeOptions, ...quietWrite };
     const nextConfig = gateway(19001);
     const mutation =

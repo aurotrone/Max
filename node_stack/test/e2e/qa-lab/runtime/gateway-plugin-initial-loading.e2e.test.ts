@@ -44,13 +44,13 @@ it(
   "loads an initial plugin dependency graph while foreground work continues, then runs its tool",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const home = tempDirs.make("aurotrone-initial-plugin-");
-    const stateDir = path.join(home, ".aurotrone");
+    const home = tempDirs.make("max-initial-plugin-");
+    const stateDir = path.join(home, ".max");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = path.join(home, "empty-bundled");
     const pluginRoot = path.join(home, "initial-probe");
     const dependency = path.join(pluginRoot, "node_modules", "initial-dependency");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     await Promise.all(
       [stateDir, workspaceDir, bundledPluginsDir, dependency].map((dir) =>
         fs.mkdir(dir, { recursive: true, mode: 0o700 }),
@@ -63,11 +63,11 @@ it(
           name: "initial-probe",
           version: "1.0.0",
           dependencies: { "initial-dependency": "1.0.0" },
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         }),
       ),
       fs.writeFile(
-        path.join(pluginRoot, "aurotrone.plugin.json"),
+        path.join(pluginRoot, "max.plugin.json"),
         JSON.stringify({
           id: "initial-probe",
           contracts: { tools: ["initial_probe"] },
@@ -125,12 +125,12 @@ it(
         {
           ...isolatedGatewayEnv,
           HOME: home,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: undefined,
-          AUROTRONE_GATEWAY_URL: undefined,
-          AUROTRONE_GATEWAY_TOKEN: token,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: undefined,
+          MAX_GATEWAY_URL: undefined,
+          MAX_GATEWAY_TOKEN: token,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: bundledPluginsDir,
           ALL_PROXY: undefined,
           HTTP_PROXY: undefined,
           HTTPS_PROXY: undefined,
@@ -231,7 +231,7 @@ it(
             cfg.agents!.defaults!.workspace = workspaceDir;
             cfg.agents!.defaults!.models = {
               "mock-openai/qa-initial-plugin": {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             };

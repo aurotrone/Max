@@ -1,4 +1,4 @@
-import type { ClosedPermanentPortal, PortalSummary } from "@aurotrone/gateway-protocol";
+import type { ClosedPermanentPortal, PortalSummary } from "@max/gateway-protocol";
 import type { JSX } from "@solidjs/web";
 import {
   Errored,
@@ -693,7 +693,7 @@ function PortalContent(props: { model: PortalsModel; mobile?: boolean }) {
                   wide={Boolean(headerPortal())}
                   title={headerPortal()?.title}
                   subtitle={headerSubtitle()}
-                  docsUrl={headerPortal() ? undefined : "https://docs.aurotrone.ai/gateway/portals"}
+                  docsUrl={headerPortal() ? undefined : "https://docs.max.ai/gateway/portals"}
                 />
               </Show>
               <PortalReadiness model={props.model} readReady={readReady}>
@@ -855,7 +855,7 @@ function PortalContent(props: { model: PortalsModel; mobile?: boolean }) {
 }
 
 export const PortalsPage = defineSolidBridge<PortalsPageProps, PortalsPageMethods>(
-  "aurotrone-portals-page",
+  "max-portals-page",
   PortalsPageContent,
   {
     properties: {
@@ -906,6 +906,6 @@ export function PortalsRoutePage(props: { routeData: string | undefined }) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-portals-page": PortalsPageElement;
+    "max-portals-page": PortalsPageElement;
   }
 }

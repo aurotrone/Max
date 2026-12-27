@@ -1,5 +1,5 @@
 import { randomUUID, X509Certificate } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import "../agents/prepared-model-runtime.js";
 import "./server-start.js";
 import { expect, it, vi } from "vitest";
@@ -8,13 +8,13 @@ import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixt
 import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { getSessionControllerOperation } from "../sessions/session-controller.state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -40,13 +40,13 @@ it(
   "enforces causal creator final effects and revocation with default configuration",
   { timeout: 90_000 },
   async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "delegated-creator-product",
       env: {
         ...KERNEL_TEST_ENV,
         VITEST: process.env.VITEST,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         NO_PROXY: "127.0.0.1,localhost,::1",
         no_proxy: "127.0.0.1,localhost,::1",
       },
@@ -140,14 +140,14 @@ it(
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const headers = (name: string) => ({
       "x-forwarded-user": name + "@creator.example.test",
       "x-forwarded-proto": "https",
       "x-forwarded-for": "203.0.113.50",
     });
     const connection = {
-      clientName: "aurotrone-control-ui" as const,
+      clientName: "max-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

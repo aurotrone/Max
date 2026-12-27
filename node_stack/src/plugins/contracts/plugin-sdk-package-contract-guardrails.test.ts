@@ -35,7 +35,7 @@ const TYPED_PUBLIC_CONTRACT_REFERENCE_FILES = [
   "docs/plugins/sdk-entrypoints/define-setup-plugin-entry.md",
   "docs/plugins/sdk-entrypoints/registration-mode.md",
 ] as const;
-const PLUGIN_SDK_SUBPATH_PATTERN = /aurotrone\/plugin-sdk\/([a-z0-9][a-z0-9-]*)\b/g;
+const PLUGIN_SDK_SUBPATH_PATTERN = /max\/plugin-sdk\/([a-z0-9][a-z0-9-]*)\b/g;
 const BUNDLED_PLUGIN_FACADE_LOADER_PATTERN =
   /\bload(?:Activated)?BundledPluginPublicSurfaceModuleSync\b/;
 const PRIVATE_BUNDLED_SDK_SURFACE_PATTERN =
@@ -44,13 +44,13 @@ const GENERIC_CORE_HELPER_FILES = ["src/polls.ts", "src/poll-params.ts"] as cons
 const GENERIC_CORE_PLUGIN_OWNER_NAME_PATTERN =
   /\b(?:imessage|discord|feishu|googlechat|matrix|mattermost|msteams|slack|telegram|whatsapp|zalo|zalouser)\b/gi;
 const DEPRECATED_EXTENSION_SDK_SPECIFIERS = new Set([
-  "aurotrone/plugin-sdk",
-  "aurotrone/plugin-sdk/channel-config-primitives",
-  "aurotrone/plugin-sdk/channel-config-schema-legacy",
-  "aurotrone/plugin-sdk/compat",
-  "aurotrone/plugin-sdk/test-utils",
+  "max/plugin-sdk",
+  "max/plugin-sdk/channel-config-primitives",
+  "max/plugin-sdk/channel-config-schema-legacy",
+  "max/plugin-sdk/compat",
+  "max/plugin-sdk/test-utils",
 ]);
-const DEPRECATED_TEST_ALIAS_SPECIFIERS = new Set(["aurotrone/plugin-sdk/test-utils"]);
+const DEPRECATED_TEST_ALIAS_SPECIFIERS = new Set(["max/plugin-sdk/test-utils"]);
 const DEPRECATED_TEST_ALIAS_ALLOWED_REFERENCE_FILES = new Set([
   "src/plugins/compat/registry.ts",
   "src/plugins/contracts/plugin-sdk-package-contract-guardrails.test.ts",
@@ -398,9 +398,9 @@ function collectExtensionTestHelperImportLeaks(): Array<{ file: string; specifie
 function collectDeprecatedExtensionSdkImports(): Array<{ file: string; specifier: string }> {
   const leaks: Array<{ file: string; specifier: string }> = [];
   const importPatterns = [
-    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["'](aurotrone\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']/g,
-    /\bimport\s*\(\s*["'](aurotrone\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']\s*\)/g,
-    /\bvi\.(?:mock|doMock)\s*\(\s*["'](aurotrone\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']/g,
+    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["'](max\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']/g,
+    /\bimport\s*\(\s*["'](max\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']\s*\)/g,
+    /\bvi\.(?:mock|doMock)\s*\(\s*["'](max\/plugin-sdk(?:\/[a-z0-9][a-z0-9-]*)?)["']/g,
   ];
   for (const file of collectExtensionFiles(resolve(REPO_ROOT, "extensions"))) {
     const repoRelativePath = toRepoRelativePath(file);
@@ -448,9 +448,9 @@ function collectCodeFiles(dir: string): string[] {
 function collectDeprecatedTestAliasImports(): string[] {
   const leaks: Array<{ file: string; specifier: string }> = [];
   const importPatterns = [
-    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["'](aurotrone\/plugin-sdk\/test-utils)["']/g,
-    /\bimport\s*\(\s*["'](aurotrone\/plugin-sdk\/test-utils)["']\s*\)/g,
-    /\bvi\.(?:mock|doMock)\s*\(\s*["'](aurotrone\/plugin-sdk\/test-utils)["']/g,
+    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["'](max\/plugin-sdk\/test-utils)["']/g,
+    /\bimport\s*\(\s*["'](max\/plugin-sdk\/test-utils)["']\s*\)/g,
+    /\bvi\.(?:mock|doMock)\s*\(\s*["'](max\/plugin-sdk\/test-utils)["']/g,
   ];
   for (const root of ["src", "test", "extensions", "packages"]) {
     for (const file of collectCodeFiles(resolve(REPO_ROOT, root))) {
@@ -479,9 +479,9 @@ function collectDeprecatedTestAliasImports(): string[] {
 function collectExtensionProductionSdkSubpathImports(subpaths: ReadonlySet<string>): string[] {
   const imports = new Set<string>();
   const importPatterns = [
-    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["']aurotrone\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']/g,
-    /\bimport\s*\(\s*["']aurotrone\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']\s*\)/g,
-    /\bvi\.(?:mock|doMock)\s*\(\s*["']aurotrone\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']/g,
+    /\b(?:import|export)\b[\s\S]*?\bfrom\s*["']max\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']/g,
+    /\bimport\s*\(\s*["']max\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']\s*\)/g,
+    /\bvi\.(?:mock|doMock)\s*\(\s*["']max\/plugin-sdk\/([a-z0-9][a-z0-9-]*)["']/g,
   ];
 
   for (const file of collectExtensionFiles(resolve(REPO_ROOT, "extensions"))) {
@@ -494,7 +494,7 @@ function collectExtensionProductionSdkSubpathImports(subpaths: ReadonlySet<strin
       for (const match of source.matchAll(importPattern)) {
         const subpath = match[1];
         if (subpath && subpaths.has(subpath)) {
-          imports.add(`${repoRelativePath}: aurotrone/plugin-sdk/${subpath}`);
+          imports.add(`${repoRelativePath}: max/plugin-sdk/${subpath}`);
         }
       }
     }
@@ -617,7 +617,7 @@ describe("plugin-sdk package contract guardrails", () => {
         continue;
       }
       failures.push(
-        `${reference.file} references aurotrone/plugin-sdk/${reference.subpath}, but ${reference.subpath} is missing from ${missingFrom.join(" and ")}`,
+        `${reference.file} references max/plugin-sdk/${reference.subpath}, but ${reference.subpath} is missing from ${missingFrom.join(" and ")}`,
       );
     }
 
@@ -637,7 +637,7 @@ describe("plugin-sdk package contract guardrails", () => {
       )
       .map(
         ({ file, subpath }) =>
-          `${file} references aurotrone/plugin-sdk/${subpath}, but its declaration is not included in the typed public package`,
+          `${file} references max/plugin-sdk/${subpath}, but its declaration is not included in the typed public package`,
       );
 
     expect(failures).toStrictEqual([]);
@@ -670,7 +670,7 @@ describe("plugin-sdk package contract guardrails", () => {
       expect(matrixRuntimeDeps.get(dep)).not.toBe("");
       expect(rootRuntimeDeps.has(dep)).toBe(false);
     }
-    expect(rootRuntimeDeps.has("@aurotrone/plugin-package-contract")).toBe(false);
+    expect(rootRuntimeDeps.has("@max/plugin-package-contract")).toBe(false);
   });
 
   it("keeps extension sources on public sdk or local package seams", () => {

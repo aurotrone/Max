@@ -1,15 +1,15 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createSubsystemLogger,
   resolveAgentDir,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import type { SessionTranscriptCorpusEntry } from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import type { SessionTranscriptCorpusEntry } from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   formatMemoryIndexRebuildGuidance,
   type MemorySyncParams,
   type MemorySyncProgressUpdate,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 import { resolveActiveMemoryRecallSources } from "./active-memory-session-sources.js";
 import { createEmbeddingProvider, type EmbeddingProviderResult } from "./embeddings.js";
 import { isMemoryEmbeddingOperationError } from "./manager-embedding-errors.js";
@@ -275,7 +275,7 @@ export abstract class MemoryManagerSyncOps extends MemoryManagerReindexOps {
       }
       if (
         indexIdentity.status === "mismatched" &&
-        indexIdentity.owner === "aurotrone" &&
+        indexIdentity.owner === "max" &&
         indexIdentity.versionOrder === "newer" &&
         params?.reason !== "cli"
       ) {
@@ -301,7 +301,7 @@ export abstract class MemoryManagerSyncOps extends MemoryManagerReindexOps {
         params?.reason === "cli" && indexIdentity.status !== "valid" && !hasTargetArchiveFiles;
       const needsRuntimeVersionReindex =
         indexIdentity.status === "mismatched" &&
-        indexIdentity.owner === "aurotrone" &&
+        indexIdentity.owner === "max" &&
         !hasTargetArchiveFiles;
       const needsConfigurationReindex =
         !hasTargetArchiveFiles && canRepairIndexConfiguration(indexIdentity, meta);

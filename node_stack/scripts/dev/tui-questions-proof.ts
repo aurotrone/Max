@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import type { QuestionWaitAnswerResult } from "../../packages/gateway-protocol/src/schema/questions.js";
 import { iterateAnsiSegments } from "../../packages/terminal-core/src/ansi-sequences.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   PtyTestScreen,
   startPty,
@@ -31,7 +31,7 @@ async function childMain(mode: string, args: string[]) {
     const { registerTuiCli } = await import("../../src/cli/tui-cli.js");
     const program = new Command();
     registerTuiCli(program);
-    await program.parseAsync([process.execPath, "aurotrone", "tui", ...args]);
+    await program.parseAsync([process.execPath, "max", "tui", ...args]);
     return;
   }
   if (mode === "--gateway-child") {
@@ -57,12 +57,12 @@ async function childMain(mode: string, args: string[]) {
   }
   if (mode === "--rpc-child") {
     const { callGateway } = await import("../../src/gateway/call.js");
-    const config: AurotroneConfig = JSON.parse(
-      await readFile(process.env.AUROTRONE_CONFIG_PATH!, "utf8"),
+    const config: MaxConfig = JSON.parse(
+      await readFile(process.env.MAX_CONFIG_PATH!, "utf8"),
     );
     const result = await callGateway({
       url: `ws://127.0.0.1:${config.gateway?.port}`,
-      token: process.env.AUROTRONE_GATEWAY_TOKEN,
+      token: process.env.MAX_GATEWAY_TOKEN,
       config,
       method: args[0]!,
       params: JSON.parse(args[1] ?? "{}"),
@@ -207,7 +207,7 @@ function modelQuestionEvents(callId: string, question = questionText) {
 }
 
 async function runProof(outputDir: string) {
-  const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-question-proof-state-"));
+  const scratch = await mkdtemp(path.join(tmpdir(), "max-question-proof-state-"));
   const requestLog = path.join(scratch, "model-requests.jsonl");
   const token = randomUUID();
   const redact = (value: string) => value.replaceAll(token, "[isolated Gateway token]");
@@ -224,15 +224,15 @@ async function runProof(outputDir: string) {
     PATH: process.env.PATH,
     LANG: "en_US.UTF-8",
     TERM: "xterm-256color",
-    AUROTRONE_THEME: "dark",
-    AUROTRONE_CODEX_DISCOVERY_LIVE: "0",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_TUI_PTY_COLS: "100",
-    AUROTRONE_TUI_PTY_ROWS: "32",
+    MAX_THEME: "dark",
+    MAX_CODEX_DISCOVERY_LIVE: "0",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_TUI_PTY_COLS: "100",
+    MAX_TUI_PTY_ROWS: "32",
   });
   const launch = (args: string[], env: NodeJS.ProcessEnv) => {
     const child = startChild(args, env);
@@ -313,7 +313,7 @@ async function runProof(outputDir: string) {
       const modeDir = path.join(scratch, mode);
       await mkdir(path.join(modeDir, "workspace"), { recursive: true });
       await mkdir(path.join(modeDir, "home"), { recursive: true });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: { mode: "local", port: gatewayPort, auth: { mode: "token", token } },
         discovery: { mdns: { mode: "off" } },
         plugins: { enabled: false, slots: { memory: "none" } },
@@ -325,7 +325,7 @@ async function runProof(outputDir: string) {
             model: { primary: "question-proof/gpt-5.6-luna" },
             models: {
               "question-proof/gpt-5.6-luna": {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             },
@@ -356,15 +356,15 @@ async function runProof(outputDir: string) {
           },
         },
       };
-      const configPath = path.join(modeDir, "aurotrone.json");
+      const configPath = path.join(modeDir, "max.json");
       await writeFile(configPath, JSON.stringify(config));
       return {
         ...cleanEnv,
         HOME: path.join(modeDir, "home"),
-        AUROTRONE_HOME: path.join(modeDir, "home"),
-        AUROTRONE_STATE_DIR: path.join(modeDir, "state"),
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_GATEWAY_TOKEN: token,
+        MAX_HOME: path.join(modeDir, "home"),
+        MAX_STATE_DIR: path.join(modeDir, "state"),
+        MAX_CONFIG_PATH: configPath,
+        MAX_GATEWAY_TOKEN: token,
         XDG_CONFIG_HOME: path.join(modeDir, "xdg-config"),
         XDG_CACHE_HOME: path.join(modeDir, "xdg-cache"),
         XDG_DATA_HOME: path.join(modeDir, "xdg-data"),
@@ -559,6 +559,6 @@ if (args[0]?.endsWith("-child")) {
   );
   const output = args[1]
     ? path.resolve(args[1])
-    : await mkdtemp(path.join(tmpdir(), "aurotrone-question-proof-evidence-"));
+    : await mkdtemp(path.join(tmpdir(), "max-question-proof-evidence-"));
   await runProof(output);
 }

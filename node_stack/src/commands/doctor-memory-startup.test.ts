@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, assert, beforeEach, describe, expect, it } from "vitest";
 import { resolveApiKeyForProfile } from "../agents/auth-profiles/oauth.js";
 import { loadAuthProfileStoreForSecretsRuntime } from "../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
@@ -23,7 +23,7 @@ import {
 import { resolveNativePluginModelAuth } from "../plugins/loader-runtime-load.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
-import type { AurotronePluginDefinition } from "../plugins/types.js";
+import type { MaxPluginDefinition } from "../plugins/types.js";
 import {
   activateSecretsRuntimeSnapshot,
   clearSecretsRuntimeSnapshot,
@@ -31,12 +31,12 @@ import {
 } from "../secrets/runtime.js";
 import { writeSecretStoreEntry } from "../secrets/store/secret-store.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 beforeEach(async () => {
   setActivePluginRegistry(createEmptyPluginRegistry());
   const { default: openaiPlugin } = await loadBundledPluginFacade<{
-    default: AurotronePluginDefinition;
+    default: MaxPluginDefinition;
   }>({ pluginId: "openai", artifactBasename: "index.js" });
   assert(openaiPlugin.register);
   openaiPlugin.register(
@@ -57,12 +57,12 @@ describe("Memory Core cold startup migrations", () => {
   it.each(["stored", "missing"] as const)(
     "preserves semantic data and reaches auth activation with a %s store SecretRef",
     async (entryState) => {
-      await withAurotroneTestState({ label: "memory-startup" }, async (state) => {
+      await withMaxTestState({ label: "memory-startup" }, async (state) => {
         clearSecretsRuntimeSnapshot();
         const profileId = "openai:memory-startup";
         const ref = { source: "store", provider: "default", id: "MEMORY_STARTUP_KEY" } as const;
         const value = "synthetic-memory-bootstrap-key";
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           agents: { entries: { main: { workspace: state.workspaceDir } } },
           auth: { profiles: { [profileId]: { provider: "openai", mode: "api_key" } } },
           memory: { search: { provider: "openai", fallback: "none" } },

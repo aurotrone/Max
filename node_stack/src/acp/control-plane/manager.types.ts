@@ -8,14 +8,14 @@ import type {
   AcpRuntimeSessionMode,
   AcpRuntimeStatus,
   AcpRuntimeTurnAttachment,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import type {
   SessionAcpIdentity,
   AcpSessionRuntimeOptions,
   SessionAcpMeta,
   SessionEntry,
 } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AcpRuntimeError } from "../runtime/errors.js";
 import {
   getAcpRuntimeBackend,
@@ -62,7 +62,7 @@ export type AcpSessionResolution =
 
 export type AcpInitializeSessionInput = {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   agent: string;
@@ -80,7 +80,7 @@ export type AcpTurnAttachment = AcpRuntimeTurnAttachment;
 
 export type AcpRunTurnInput = {
   admittedRunContext: import("../../agents/admitted-run-context.js").AdmittedRunContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   provenance: "human" | "agent" | "system";
@@ -104,7 +104,7 @@ type AcpTurnLifecycleEvent = {
 
 export type AcpCancelSessionInput = {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   reason?: string;
@@ -116,7 +116,7 @@ export type AcpCancelSessionInput = {
 export type AcpCloseSessionInput = {
   expectedControlBinding?: AcpSessionControlBinding;
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   reason: string;
@@ -205,7 +205,7 @@ export type WriteManagerSessionMeta = (params: {
   acpControl?: AcpSessionControlConstraint;
   expectedControlBinding?: AcpSessionControlBinding;
   assertCommitAllowed?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   mutate: (
@@ -219,7 +219,7 @@ export type WriteManagerSessionMeta = (params: {
 }) => Promise<SessionEntry | null>;
 
 export type ResolveManagerSessionAsync = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   assertCurrent?: () => void;
@@ -230,7 +230,7 @@ export type EnsureManagerRuntimeHandle = (params: {
   readAcpControl?: () => AcpSessionControlConstraint | undefined;
   assertActive?: () => void;
   expectedControlBinding?: AcpSessionControlBinding;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   meta: SessionAcpMeta;
@@ -250,7 +250,7 @@ export type RevalidateManagerSessionControl = (
 ) => void | AcpSessionControlConstraint | Promise<void | AcpSessionControlConstraint>;
 
 export type ReconcileManagerRuntimeSessionIdentifiers = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   runtime: AcpRuntime;
@@ -268,7 +268,7 @@ export type ReconcileManagerRuntimeSessionIdentifiers = (params: {
 }>;
 
 export type SetManagerSessionState = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   state: SessionAcpMeta["state"];

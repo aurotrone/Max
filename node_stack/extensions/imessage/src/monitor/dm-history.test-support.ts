@@ -1,5 +1,5 @@
-import { resolveEnvelopeFormatOptions } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveEnvelopeFormatOptions } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { IMessageRpcClient } from "../client.js";
 import { resolveIMessageDmHistoryContext, resolveIMessageDmHistoryLimit } from "./dm-history.js";
@@ -50,7 +50,7 @@ describe("resolveIMessageDmHistoryContext", () => {
       message: { ...historyRow(10, "current", "current", "02"), sender },
       senderNormalized: sender,
       limit: 2,
-      envelopeOptions: resolveEnvelopeFormatOptions({} as AurotroneConfig),
+      envelopeOptions: resolveEnvelopeFormatOptions({} as MaxConfig),
     });
 
     expect(request).toHaveBeenCalledWith(

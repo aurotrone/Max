@@ -23,18 +23,18 @@ Most `/acp` actions accept an optional session target (`session-key`,
 
 Current-conversation bindings and thread bindings both participate in step 2.
 
-If no target resolves, Aurotrone returns a clear error
+If no target resolves, Max returns a clear error
 (`Unable to resolve session target: ...`).
 
 ### Session owner and harness
 
-The Aurotrone agent that owns a session is separate from the external harness
+The Max agent that owns a session is separate from the external harness
 selected by ACP. For example, a session owned by `work` can run the `claude`
 harness. Owner-aware manager calls carry `agentId`; `agent` remains the harness
-name. Configured bindings use their Aurotrone agent owner and their configured
+name. Configured bindings use their Max agent owner and their configured
 ACP harness independently. `sessions_spawn` uses the requester as owner for raw
 harnesses and the configured agent as owner for ACP aliases. `/acp spawn`
-also keeps raw harness sessions under the requesting Aurotrone agent; a harness
+also keeps raw harness sessions under the requesting Max agent; a harness
 that is itself a configured agent keeps its configured namespace. The session
 key, participant history, and transcripts use that owner while ACP metadata
 records the selected harness. Existing harness-namespaced sessions and bindings
@@ -78,10 +78,10 @@ lists only the current bound or requester session; owner identity and
 
 `/acp cancel` stops the target session's current turn, cancels its waiting
 messages, stops its sub-agents, and fires the `command:stop` hook once, like a
-Gateway client abort. When the session has no Aurotrone turn, it still sends
+Gateway client abort. When the session has no Max turn, it still sends
 cancel to the ACP backend in case a persistent backend is still working. A
 turn that is already finishing reports that instead of being cancelled.
-Channel `/stop` stops Aurotrone turns only; it does not cancel an idle backend.
+Channel `/stop` stops Max turns only; it does not cancel an idle backend.
 A typed `/acp cancel` runs at once, even while that turn is running, as do
 `/acp sessions` and `/acp help`. Other `/acp` actions wait for the running turn.
 
@@ -104,22 +104,22 @@ does not accept a target token.
 
 | Command                      | Maps to                             | Notes                                                                                                                                                                                                      |
 | ---------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/acp model <id>`            | runtime config key `model`          | For Codex ACP, Aurotrone normalizes `openai/<model>` to the adapter model id and maps slash reasoning suffixes such as `openai/gpt-5.4/high` to `reasoning_effort`.                                         |
-| `/acp set thinking <level>`  | Aurotrone option `thinking`          | Aurotrone sends the backend-advertised equivalent when present, preferring `thinking`, then `effort`, `reasoning_effort`, or `thought_level`. For Codex ACP, the adapter maps values to `reasoning_effort`. |
-| `/acp permissions <profile>` | Aurotrone option `permissionProfile` | Aurotrone sends the backend-advertised equivalent when present, such as `approval_policy`, `permission_profile`, `permissions`, or `permission_mode`.                                                       |
-| `/acp timeout <seconds>`     | Aurotrone option `timeoutSeconds`    | Aurotrone sends the backend-advertised equivalent when present, such as `timeout` or `timeout_seconds`.                                                                                                     |
+| `/acp model <id>`            | runtime config key `model`          | For Codex ACP, Max normalizes `openai/<model>` to the adapter model id and maps slash reasoning suffixes such as `openai/gpt-5.4/high` to `reasoning_effort`.                                         |
+| `/acp set thinking <level>`  | Max option `thinking`          | Max sends the backend-advertised equivalent when present, preferring `thinking`, then `effort`, `reasoning_effort`, or `thought_level`. For Codex ACP, the adapter maps values to `reasoning_effort`. |
+| `/acp permissions <profile>` | Max option `permissionProfile` | Max sends the backend-advertised equivalent when present, such as `approval_policy`, `permission_profile`, `permissions`, or `permission_mode`.                                                       |
+| `/acp timeout <seconds>`     | Max option `timeoutSeconds`    | Max sends the backend-advertised equivalent when present, such as `timeout` or `timeout_seconds`.                                                                                                     |
 | `/acp cwd <path>`            | runtime cwd override                | Applied on the next runtime operation, which closes the previous handle before replacing it.                                                                                                               |
 | `/acp set <key> <value>`     | generic                             | `key=cwd` uses the cwd override path.                                                                                                                                                                      |
 | `/acp reset-options`         | clears all runtime overrides        | Closes a retained runtime without starting a new backend.                                                                                                                                                  |
 
-When a backend returns its accepted controls, Aurotrone keeps an already-selected
+When a backend returns its accepted controls, Max keeps an already-selected
 thinking level in sync with that response. A model switch may lower the level or
 remove thinking support; subsequent turns and reconnects use the accepted
 selection instead of replaying the old level. Backend defaults do not become new
-session overrides, and the model reference keeps its Aurotrone provider prefix.
+session overrides, and the model reference keeps its Max provider prefix.
 
 With Cursor, model requests can use exact advertised IDs, selectors with one
-advertised variant, or Aurotrone `provider/model` references to either. Unknown or
+advertised variant, or Max `provider/model` references to either. Unknown or
 ambiguous requests fail visibly. An exact advertised ID that contains `/` takes
 precedence over interpreting it as a provider-qualified reference.
 

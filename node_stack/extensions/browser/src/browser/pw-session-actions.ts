@@ -1,7 +1,7 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import type { Browser, Page, Response } from "playwright-core";
 import { resolveBrowserNavigationTimeoutMs } from "./act-policy.js";
 import { readCdpCurrentHistoryUrl } from "./cdp-page-session.js";

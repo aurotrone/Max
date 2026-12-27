@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { runCliProcessChild } from "../../src/cli/cli-process-child.test-helpers.js";
 import { resourceWorkspaceKey } from "../../src/memory/memory-artifact-identity.js";
 import { createCorePluginStateKeyedStore } from "../../src/plugin-state/plugin-state-store.js";
-import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../src/state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../src/test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -18,13 +18,13 @@ describe("Doctor JSON runtime failures", () => {
   it("reports retired quarantine without changing mapped or uninitialized history", async ({
     onTestFinished,
   }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         scenario: "minimal",
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
-          AUROTRONE_NO_RESPAWN: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "0",
+          MAX_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
+          MAX_NO_RESPAWN: "1",
         },
       },
       async (state) => {
@@ -47,7 +47,7 @@ describe("Doctor JSON runtime failures", () => {
             entries: { "memory-core": { enabled: true } },
           },
         });
-        openAurotroneStateDatabase({ env: state.env });
+        openMaxStateDatabase({ env: state.env });
         const archive = (namespace: string) =>
           createCorePluginStateKeyedStore<unknown>({
             ownerId: "core:memory-artifact-provenance",
@@ -99,7 +99,7 @@ describe("Doctor JSON runtime failures", () => {
   });
 
   it("owns JSON runtime failures before findings at the built CLI entrypoint", async () => {
-    const root = tempDirs.make("aurotrone-doctor-json-error-");
+    const root = tempDirs.make("max-doctor-json-error-");
     const entry = pathToFileURL(path.resolve("dist/entry.js"));
     const health = new URL("./plugin-sdk/health.js", entry);
     const token = "fixture-secret-1234567890";
@@ -125,10 +125,10 @@ describe("Doctor JSON runtime failures", () => {
         PATH: path.dirname(process.execPath),
         HOME: root,
         USERPROFILE: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-        AUROTRONE_NO_RESPAWN: "1",
+        MAX_HOME: root,
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
+        MAX_NO_RESPAWN: "1",
         NODE_DISABLE_COMPILE_CACHE: "1",
         NO_COLOR: "1",
       },
@@ -149,7 +149,7 @@ describe("Doctor JSON runtime failures", () => {
           severity: "error",
           source: "doctor",
           message,
-          fixHint: "Resolve this inspection error, then rerun `aurotrone doctor --lint`.",
+          fixHint: "Resolve this inspection error, then rerun `max doctor --lint`.",
         },
       ],
       error: {

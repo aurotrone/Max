@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 const READ_ONLY_GATEWAY_CLI_METHODS: Readonly<Record<string, true>> = {
   health: true,
@@ -36,7 +36,7 @@ const READ_ONLY_GATEWAY_CLI_METHODS: Readonly<Record<string, true>> = {
   "exec.approval.list": true,
   "exec.approval.grants.list": true,
   "plugin.approval.list": true,
-  "aurotrone.approval.list": true,
+  "max.approval.list": true,
   "approval.get": true,
   "cron.status": true,
   "cron.list": true,

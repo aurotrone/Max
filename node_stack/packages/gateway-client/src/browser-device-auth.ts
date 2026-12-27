@@ -1,4 +1,4 @@
-import type { ConnectParams, HelloOk } from "@aurotrone/gateway-protocol";
+import type { ConnectParams, HelloOk } from "@max/gateway-protocol";
 import {
   buildGatewayConnectAuth,
   resolveGatewayConnectScopes,

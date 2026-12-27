@@ -1,4 +1,4 @@
-import type { AssistantMessage, Message, ThinkingContent } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage, Message, ThinkingContent } from "max/plugin-sdk/llm";
 import {
   describeUnsupportedToolResultMedia,
   extractToolResultText,
@@ -6,8 +6,8 @@ import {
   isImageWithMediaPayload,
   splitSystemPromptRelocatableBoundary,
   stripSystemPromptCacheBoundary,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeOllamaToolCallName } from "./tool-name-aliases.js";
 
 export interface OllamaChatMessage {

@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { sleepWithAbort } from "@max/retry";
 import { isGatewayProtocolResponseError } from "../../packages/gateway-client/src/protocol-request.js";
 import { monotonicNow } from "./monotonic-time.js";
 

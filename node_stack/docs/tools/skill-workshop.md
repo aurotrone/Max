@@ -102,8 +102,8 @@ You can also undo one skill from its **History** tab in the Control UI or from
 the CLI:
 
 ```bash
-aurotrone skills workshop restore deploy-staging
-aurotrone skills workshop restore deploy-staging --version <version-id>
+max skills workshop restore deploy-staging
+max skills workshop restore deploy-staging --version <version-id>
 ```
 
 Restore saves the current copy before replacing it, so an undo can itself be
@@ -140,7 +140,7 @@ Unused-skill cleanup and the skill diet run only in `auto` mode.
 
 ## Unused-skill cleanup
 
-When learning is on, Aurotrone archives a learned skill with no activity for 30
+When learning is on, Max archives a learned skill with no activity for 30
 days, with the reason `unused for 30 days` and actor `curator` in the change
 feed. Activity is the latest of: a recorded read of its `SKILL.md`, a
 foreground `skill_workshop` `view`, and its last change (create, patch,
@@ -148,8 +148,8 @@ restore). A skill younger than 30 days is never archived. The check runs at
 most once a day per agent, after a finished turn. Restore an archived skill any
 time.
 
-Cleanup runs only for agents on the embedded Aurotrone harness. Codex app-server
-agents read skills through their native shell, which Aurotrone cannot track, so
+Cleanup runs only for agents on the embedded Max harness. Codex app-server
+agents read skills through their native shell, which Max cannot track, so
 cleanup is off for them.
 
 ## Skill diet
@@ -177,7 +177,7 @@ cleanup also diets one oversized learned skill per agent:
    the skill changed while the diet ran, nothing is written.
 
 To undo a diet, restore the previous version from the skill's history in the
-Control UI or with `aurotrone skills workshop restore <name>`. Restoring also
+Control UI or with `max skills workshop restore <name>`. Restoring also
 removes the reference files the diet added. A skill that cannot be dieted, for
 example one long procedure section or a Markdown file outside `assets/`,
 `examples/`, `references/`, `scripts/`, and `templates/`, is left unchanged and
@@ -292,9 +292,9 @@ one and should be merged.
 | `plugins.entries.skill-workshop.config.maxSkillBytes`             | `40000`  | Maximum `SKILL.md` size in bytes (1024-200000).                                                                                                                                   |
 
 ```bash
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode off
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode propose
-aurotrone config set plugins.entries.skill-workshop.config.autonomous.mode auto
+max config set plugins.entries.skill-workshop.config.autonomous.mode off
+max config set plugins.entries.skill-workshop.config.autonomous.mode propose
+max config set plugins.entries.skill-workshop.config.autonomous.mode auto
 ```
 
 With `off` or `propose`, the agent can still create and update learned skills when you ask,
@@ -315,8 +315,8 @@ through `/learn`, or in a **Learn from past conversations** session. See
 ```
 
 `<agentDir>` defaults to `<state-dir>/agents/<agentId>/agent`, or
-`agents.entries.<id>.agentDir` when set. `<state-dir>` is `~/.aurotrone` unless
-`AUROTRONE_STATE_DIR` overrides it.
+`agents.entries.<id>.agentDir` when set. `<state-dir>` is `~/.max` unless
+`MAX_STATE_DIR` overrides it.
 
 A version is saved before every change, including archive and restore. The
 newest 10 versions per skill are kept. An archived skill has no live directory;
@@ -335,7 +335,7 @@ and why) lives in the state database and keeps the newest 500 entries per agent.
   **Drafts** list appears in `propose` mode or while drafts wait; see
   [Drafts](#drafts). The page header holds the learning mode switch and
   **Learn from history**.
-- **CLI:** `aurotrone skills workshop list | changes | show | archive | restore`.
+- **CLI:** `max skills workshop list | changes | show | archive | restore`.
   See [Skills CLI](/cli/skills#skill-workshop).
 - **Plugins:** the [`skill_changed`](/plugins/hooks/reference#skill-lifecycle)
   hook observes each committed Workshop change.
@@ -360,7 +360,7 @@ recorded as `user` changes.
 
 ## Upgrading from earlier releases
 
-Earlier releases staged learned skills as proposals for review. `aurotrone doctor
+Earlier releases staged learned skills as proposals for review. `max doctor
 --fix` exports any pending proposals to the [drafts](#drafts) directory and
 removes the old settings; see [State migrations](/cli/doctor/state-migrations)
 and [Skills config](/tools/skills-config#workshop-settings). Review them
@@ -370,7 +370,7 @@ with `/learn drafts`. Proposals that an earlier Doctor exported to
 The `skills.proposals.*` and `skills.curator.*` Gateway methods return an error
 that points to the methods above. For removed plugin hooks, see
 [Removed surfaces](/plugins/sdk-migration/removed-surfaces#skill-workshop-proposal-hooks).
-Aurotrone does not read or restore backups under
+Max does not read or restore backups under
 `<agentDir>/skill-workshop/collection-backups/`; copy any files you need by hand.
 
 ## Troubleshooting
@@ -380,14 +380,14 @@ Aurotrone does not read or restore backups under
 | Nothing is ever learned            | `plugins.entries.skill-workshop.config.autonomous.mode` is `auto` (or `propose`, then check `/learn drafts`), the conversation is eligible, and tool policy allows `skill_workshop`. See [Self-learning](/tools/self-learning#troubleshooting). |
 | Agent cannot call `skill_workshop` | Sandboxed runs do not get the tool. Use a non-sandboxed session or the CLI. Otherwise add the tool to `tools.allow` or `tools.alsoAllow`.                                                                                                       |
 | A write is refused                 | The error names the fix: rename the skill, correct the frontmatter, shorten the description or `SKILL.md`, or remove the flagged line.                                                                                                          |
-| An unwanted change was made        | Press **Undo** on the notice, say "undo", send `/learn undo <id>`, or run `aurotrone skills workshop restore <name>`.                                                                                                                            |
-| A skill was archived unexpectedly  | Unused-skill cleanup archives skills with no activity for 30 days. Run `aurotrone skills workshop restore <name>`.                                                                                                                               |
-| A skill was split into references  | The daily [skill diet](#skill-diet) shrank it. Run `aurotrone skills workshop restore <name>` to undo.                                                                                                                                           |
+| An unwanted change was made        | Press **Undo** on the notice, say "undo", send `/learn undo <id>`, or run `max skills workshop restore <name>`.                                                                                                                            |
+| A skill was archived unexpectedly  | Unused-skill cleanup archives skills with no activity for 30 days. Run `max skills workshop restore <name>`.                                                                                                                               |
+| A skill was split into references  | The daily [skill diet](#skill-diet) shrank it. Run `max skills workshop restore <name>` to undo.                                                                                                                                           |
 
-In `auto` and `propose` modes, `aurotrone doctor` runs the `skill-workshop/tool-policy`
+In `auto` and `propose` modes, `max doctor` runs the `skill-workshop/tool-policy`
 check for each agent and warns if a tool profile or allowlist blocks the review.
 A sandbox default alone is informational (run
-`aurotrone doctor --lint --severity-min info` to see it). An explicit deny opts
+`max doctor --lint --severity-min info` to see it). An explicit deny opts
 the agent out. Allowing the tool does not make it available inside the sandbox.
 
 ## Related
@@ -396,4 +396,4 @@ the agent out. Allowing the tool does not make it available inside the sandbox.
 - [Skills](/tools/skills) for load order and visibility
 - [Creating skills](/tools/skills#create-a-skill) for hand-written `SKILL.md`
 - [Skills config](/tools/skills-config#workshop-settings) for the Workshop settings schema
-- [Skills CLI](/cli/skills#skill-workshop) for `aurotrone skills workshop`
+- [Skills CLI](/cli/skills#skill-workshop) for `max skills workshop`

@@ -1,5 +1,5 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { isAurotroneAutomationResultMessage } from "../../../../src/shared/transcript-only-aurotrone-assistant.js";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { isMaxAutomationResultMessage } from "../../../../src/shared/transcript-only-max-assistant.js";
 import type { ChatItem, MessageGroup, NormalizedMessage } from "../../lib/chat/chat-types.ts";
 import {
   normalizeMessage,
@@ -48,7 +48,7 @@ function assistantGroupIsForwardedBoundary(group: MessageGroup): boolean {
 
 export function assistantMessageIsAutomationResult(message: unknown): boolean {
   const record = asRecord(message);
-  const automation = asRecord(record?.aurotroneAutomation);
+  const automation = asRecord(record?.maxAutomation);
   return (
     record?.role === "assistant" &&
     automation?.kind === "cron" &&
@@ -60,10 +60,10 @@ export function assistantMessageIsAutomationResult(message: unknown): boolean {
 }
 
 export function assistantMessageIsDeliveredSend(message: unknown): boolean {
-  if (!isAurotroneAutomationResultMessage(message)) {
+  if (!isMaxAutomationResultMessage(message)) {
     return false;
   }
-  const automation = asRecord(asRecord(message)?.aurotroneAutomation);
+  const automation = asRecord(asRecord(message)?.maxAutomation);
   return !automation || automation.kind === "session";
 }
 
@@ -110,13 +110,13 @@ export function projectedContinuationBoundary(key: string, timestamp: number): C
 export function readProjectedContinuation(
   message: unknown,
 ): ProjectedContinuationSource | undefined {
-  const source = asRecord(asRecord(asRecord(message)?.["__aurotrone"])?.continuation)?.source;
+  const source = asRecord(asRecord(asRecord(message)?.["__max"])?.continuation)?.source;
   return source === "exec" || source === "restart" || source === "subagent" ? source : undefined;
 }
 
 export function messageStartsProjectedTurnBoundary(message: unknown): boolean {
   return (
-    asRecord(asRecord(message)?.["__aurotrone"])?.turnBoundary === true &&
+    asRecord(asRecord(message)?.["__max"])?.turnBoundary === true &&
     !readProjectedContinuation(message)
   );
 }

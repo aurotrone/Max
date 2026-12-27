@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveEnvelopeFormatOptions } from "aurotrone/plugin-sdk/channel-inbound";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveEnvelopeFormatOptions } from "max/plugin-sdk/channel-inbound";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { vi } from "vitest";
 import type { MockBaileysSocket } from "../../../test/mocks/baileys.js";
 import { createMockBaileys } from "../../../test/mocks/baileys.js";
 
-const CONFIG_KEY = Symbol.for("aurotrone:testConfigMock");
+const CONFIG_KEY = Symbol.for("max:testConfigMock");
 const DEFAULT_CONFIG = {
   channels: { whatsapp: { allowFrom: ["*"] } },
   messages: { messagePrefix: undefined, responsePrefix: undefined },
@@ -26,7 +26,7 @@ export function resetLoadConfigMock() {
 function resolveStorePathFallback(store?: string, opts?: { agentId?: string }) {
   if (!store) {
     const agentId = normalizeLowercaseStringOrEmpty(opts?.agentId?.trim() || "main");
-    const root = path.join(process.env.HOME ?? "/tmp", ".aurotrone", "agents");
+    const root = path.join(process.env.HOME ?? "/tmp", ".max", "agents");
     return path.join(root, agentId, "sessions", "sessions.json");
   }
   return path.resolve(store.replaceAll("{agentId}", opts?.agentId?.trim() || "main"));
@@ -157,13 +157,13 @@ vi.mock("./auto-reply/monitor/runtime-api.js", async (importOriginal) => ({
 }));
 
 vi.mock("./auth-store.runtime.js", () => ({
-  resolveOAuthDir: () => "/tmp/aurotrone-oauth",
+  resolveOAuthDir: () => "/tmp/max-oauth",
 }));
 
 // mock-isolation: synthetic Baileys sockets keep tests off real WhatsApp sessions and credentials.
 vi.mock("./session.runtime.js", () => {
   const created = createMockBaileys();
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone:lastSocket")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max:lastSocket")] =
     created.lastSocket;
   return { ...created.mod };
 });
@@ -186,7 +186,7 @@ function resetMockExport<T extends (...args: never[]) => unknown>(current: T, im
 
 export function resetBaileysMocks() {
   const recreated = createMockBaileys();
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone:lastSocket")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max:lastSocket")] =
     recreated.lastSocket;
 
   resetMockExport(baileys.makeWASocket, recreated.mod.makeWASocket);
@@ -197,7 +197,7 @@ export function resetBaileysMocks() {
 }
 
 export function getLastSocket(): MockBaileysSocket {
-  const getter = (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone:lastSocket")];
+  const getter = (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max:lastSocket")];
   if (typeof getter === "function") {
     return (getter as () => MockBaileysSocket)();
   }

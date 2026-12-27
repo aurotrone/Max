@@ -965,7 +965,7 @@ describe("chat pane retained presentation lifecycle", () => {
   });
 
   it("ignores an open shortcut menu in an inactive retained pane", () => {
-    const app = document.body.appendChild(document.createElement("aurotrone-app"));
+    const app = document.body.appendChild(document.createElement("max-app"));
     const activePane = app.appendChild(document.createElement("section"));
     const composer = document.createElement("div");
     composer.className = "agent-chat__composer-combobox";
@@ -1006,7 +1006,7 @@ describe("chat pane retained presentation lifecycle", () => {
       const fixture = createMountedPanes([{ key, kind: "direct", updatedAt: 1 }]);
       // SAFETY: The test host forwards the runtime properties consumed by this fixture.
       const pane = createPaneTestHost(
-        "aurotrone-chat-runtime-test",
+        "max-chat-runtime-test",
         ChatPaneRuntime,
       ) as unknown as TestChatPane & {
         boardProvider: ReturnType<typeof createMockBoardProvider>;
@@ -1042,12 +1042,12 @@ describe("chat pane retained presentation lifecycle", () => {
           pending = pane.confirmConversationReset();
         }
         await pane.updateComplete;
-        const lightbox = pane.querySelector("aurotrone-image-lightbox");
+        const lightbox = pane.querySelector("max-image-lightbox");
         await vi.dynamicImportSettled();
         await lightbox?.updateComplete;
         const modal =
-          lightbox?.shadowRoot?.querySelector("aurotrone-modal-dialog") ??
-          pane.querySelector("aurotrone-modal-dialog");
+          lightbox?.shadowRoot?.querySelector("max-modal-dialog") ??
+          pane.querySelector("max-modal-dialog");
         expect(modal).not.toBeNull();
         await modal!.updateComplete;
         expect(document.openAuroModalLayers?.has(modal!)).toBe(true);
@@ -1078,7 +1078,7 @@ describe("chat pane retained presentation lifecycle", () => {
         }
         pane.presented = true;
         await completion;
-        expect(pane.querySelector("aurotrone-image-lightbox, aurotrone-modal-dialog")).toBeNull();
+        expect(pane.querySelector("max-image-lightbox, max-modal-dialog")).toBeNull();
       } finally {
         provider.remove();
         await vi.dynamicImportSettled();

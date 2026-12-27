@@ -29,10 +29,10 @@ suite.define(() => {
         await page.locator(".new-session-page__message").waitFor();
         await page.waitForLoadState("networkidle");
         expect(
-          await page.evaluate(() => customElements.get("aurotrone-terminal-panel") === undefined),
+          await page.evaluate(() => customElements.get("max-terminal-panel") === undefined),
         ).toBe(true);
         await page.keyboard.press("Control+Backquote");
-        const root = page.locator("aurotrone-terminal-panel");
+        const root = page.locator("max-terminal-panel");
         const content = root.locator(".tp-header");
         await content.waitFor();
         await root.locator(".tabstrip-tab.is-live").waitFor();

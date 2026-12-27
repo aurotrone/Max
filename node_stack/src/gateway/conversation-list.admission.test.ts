@@ -11,17 +11,17 @@ import {
   resolveSqliteReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as channelResolution from "../infra/outbound/channel-resolution.js";
 import * as outboundSession from "../infra/outbound/outbound-session.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { runGatewayConversationList } from "./conversation-list.js";
 import * as routeOwnership from "./conversation-route-ownership.js";
@@ -29,9 +29,9 @@ import * as routeOwnership from "./conversation-route-ownership.js";
 const tempDirs = createTempDirTracker();
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -43,10 +43,10 @@ async function createDirectory(params: {
 }) {
   const agentId = params.agentId ?? "main";
   const stateDir = tempDirs.make("conversation-directory-admission-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const storePath = path.join(stateDir, "directory.sqlite");
-  openAurotroneAgentDatabase({ agentId: params.physicalAgentId ?? agentId, path: storePath });
-  const config: AurotroneConfig = {
+  openMaxAgentDatabase({ agentId: params.physicalAgentId ?? agentId, path: storePath });
+  const config: MaxConfig = {
     agents: { entries: { [agentId]: {} } },
     session: { store: storePath },
   };
@@ -90,7 +90,7 @@ describe("conversation directory write admission", () => {
       const fixture = await createDirectory({ peerIds });
       let currentConfig = fixture.config;
       const release = createDeferredCore();
-      const blocker = runAurotroneAgentWriteAdmission(
+      const blocker = runMaxAgentWriteAdmission(
         toDatabaseOptions(resolveSqliteReadScope(fixture.scope)),
         () => release.promise,
       );
@@ -173,7 +173,7 @@ describe("conversation directory write admission", () => {
         await fixture.routed.promise;
         const otherDirectory = tempDirs.make("conversation-directory-moved-");
         if (changed === "environment") {
-          vi.stubEnv("AUROTRONE_STATE_DIR", otherDirectory);
+          vi.stubEnv("MAX_STATE_DIR", otherDirectory);
         } else {
           vi.spyOn(process, "cwd").mockReturnValue(otherDirectory);
         }

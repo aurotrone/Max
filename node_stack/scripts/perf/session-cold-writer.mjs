@@ -31,16 +31,16 @@ const { values } = parseArgs({
 assert(values["state-dir"], "--state-dir is required");
 const root = path.resolve(values["state-dir"]);
 const source = path.resolve(values["source-root"]);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = path.join(root, "home");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = path.join(root, "home");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 const load = (relative) => import(pathToFileURL(path.join(source, relative)).href);
 const snapshotProfile = values["snapshot-profile"]
   ? (await import("./session-cold-snapshot-profile.mjs")).installSnapshotProfile()
   : undefined;
-const agent = await load("src/state/aurotrone-agent-db.ts");
-const state = await load("src/state/aurotrone-state-db.ts");
+const agent = await load("src/state/max-agent-db.ts");
+const state = await load("src/state/max-state-db.ts");
 const entry = await load("src/config/sessions/session-accessor.sqlite-entry.ts");
 const { writeSessionColdRecordsInTransaction } = await load(
   "src/config/sessions/session-cold-storage-records.ts",
@@ -69,7 +69,7 @@ async function prepare() {
   fs.mkdirSync(root, { recursive: true });
   assert(!fs.existsSync(options.path), "Prepare requires a new database");
   fs.writeFileSync(
-    process.env.AUROTRONE_CONFIG_PATH,
+    process.env.MAX_CONFIG_PATH,
     JSON.stringify({ agents: { entries: { main: { workspace: path.join(root, "workspace") } } } }),
   );
   const count = Number(values.events),
@@ -117,7 +117,7 @@ async function prepare() {
         });
         fts.push({ kind: "fts", row: { message_id: `event-${seq}`, text, role, timestamp: 1 } });
       }
-      agent.runAurotroneAgentWriteTransaction(
+      agent.runMaxAgentWriteTransaction(
         (database) =>
           writeSessionColdRecordsInTransaction(
             database,
@@ -128,7 +128,7 @@ async function prepare() {
         options,
       );
     }
-    agent.runAurotroneAgentWriteTransaction(({ db }) => {
+    agent.runMaxAgentWriteTransaction(({ db }) => {
       // sqlite-allow-raw -- Synthetic fixture metadata, outside measurement.
       db.prepare(
         "INSERT INTO transcript_rewrite_watermarks(session_id,generation,updated_at) VALUES(?,?,1) ON CONFLICT(session_id) DO UPDATE SET generation=excluded.generation",
@@ -182,7 +182,7 @@ function digest(database, navigationOnly = false) {
 
 async function measureOwners() {
   const fixture = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  const database = agent.openAurotroneAgentDatabase(options);
+  const database = agent.openMaxAgentDatabase(options);
   const before = digest(database.db),
     navigation = digest(database.db, true);
   const transactions = [],
@@ -451,14 +451,14 @@ async function measureFlow() {
   );
   const { acquireGatewayStateOwner } = await load("src/infra/gateway-state-owner.ts");
   const { readGatewayLockProcessNamespace } = await load("src/infra/gateway-lock-payload.ts");
-  const { resolveAurotroneStateSqlitePath } = await load("src/state/aurotrone-state-db.paths.ts");
+  const { resolveMaxStateSqlitePath } = await load("src/state/max-state-db.paths.ts");
   const lease = acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(process.env),
+    databasePath: resolveMaxStateSqlitePath(process.env),
     payload: {
       pid: process.pid,
       role: "gateway",
       createdAt: new Date().toISOString(),
-      configPath: process.env.AUROTRONE_CONFIG_PATH,
+      configPath: process.env.MAX_CONFIG_PATH,
       processNamespace: readGatewayLockProcessNamespace(),
     },
   });
@@ -474,12 +474,12 @@ async function measureFlow() {
   };
   const channel = new BroadcastChannel("cold-writer-proof");
   const reservations = [];
-  const reservationChannel = diagnosticChannel("aurotrone.agent-database.reservation");
+  const reservationChannel = diagnosticChannel("max.agent-database.reservation");
   const appendContext = new AsyncLocalStorage();
   const observeReservation = (record) =>
     reservations.push({ ...record, appendIndex: appendContext.getStore() });
   reservationChannel.subscribe(observeReservation);
-  const sessionWriteChannel = diagnosticChannel("aurotrone.session.write");
+  const sessionWriteChannel = diagnosticChannel("max.session.write");
   sessionWriteChannel.subscribe(observeReservation);
   try {
     await entry.replaceSessionEntry(scope, { sessionId: interactiveId, updatedAt: Date.now() });
@@ -562,7 +562,7 @@ async function measureFlow() {
     await Promise.all(appends);
     const cpu = process.cpuUsage(cpuStart);
     const heapAfter = process.memoryUsage();
-    const profileDirectory = process.env.AUROTRONE_COLD_WRITER_PROFILE_DIR;
+    const profileDirectory = process.env.MAX_COLD_WRITER_PROFILE_DIR;
     const profileThreads = [...new Set([0, ...transactions.map((record) => record.threadId)])];
     if (profileDirectory) {
       await new Promise((resolve) => {
@@ -637,7 +637,7 @@ async function measureFlow() {
     reservationChannel.unsubscribe(observeReservation);
     sessionWriteChannel.unsubscribe(observeReservation);
     channel.close();
-    await agent.closeAurotroneAgentDatabasesAsync();
+    await agent.closeMaxAgentDatabasesAsync();
     lease.release();
   }
 }
@@ -650,6 +650,6 @@ try {
     await measureOwners();
   }
 } finally {
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
 }

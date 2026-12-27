@@ -8,7 +8,7 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolvePluginSourceCaptureFallbackPrefix } from "../plugins/plugin-source-capture-path.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   inspectDoctorDatabaseEngines,
   type DoctorDatabaseEngineInspection,
@@ -24,10 +24,10 @@ beforeAll(async () => {
   for (const engine of ["sqlite", "postgres"] as const) {
     const directory = path.join(root, ...(engine === "postgres" ? ["voice-calls"] : []), "state");
     fs.mkdirSync(directory, { recursive: true });
-    using db = openNodeSqliteDatabase(path.join(directory, "aurotrone.sqlite"));
+    using db = openNodeSqliteDatabase(path.join(directory, "max.sqlite"));
     if (engine === "postgres") {
       db.exec(
-        "CREATE TABLE aurotrone_engine_anchor(store_id TEXT, engine TEXT, schema TEXT); INSERT INTO aurotrone_engine_anchor VALUES ('fixture-store', 'postgres', 'fixture_namespace')",
+        "CREATE TABLE max_engine_anchor(store_id TEXT, engine TEXT, schema TEXT); INSERT INTO max_engine_anchor VALUES ('fixture-store', 'postgres', 'fixture_namespace')",
       );
     } else {
       db.exec("CREATE TABLE fixture(value TEXT)");
@@ -36,22 +36,22 @@ beforeAll(async () => {
   inspection = await inspectDoctorDatabaseEngines({
     config,
     stateDir: root,
-    env: { AUROTRONE_STATE_DIR: root },
+    env: { MAX_STATE_DIR: root },
   });
 });
 
 describe("Doctor physical engine inspection", () => {
   it("does not require optional plugin port descriptors when their stores are absent", async () => {
     const stateDir = tempDirs.make("doctor-engine-absent-stores-");
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     try {
       const absent = await inspectDoctorDatabaseEngines({
         config: {},
         stateDir,
         env: {
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
           HOME: stateDir,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       });
       expect(absent.discoveryFailed).toBe(false);
@@ -73,13 +73,13 @@ describe("Doctor physical engine inspection", () => {
       "postgres",
     ]);
     expect(inspection.discoveryFailed).toBe(true);
-    expect(fs.readdirSync(path.join(root, "state"))).toEqual(["aurotrone.sqlite"]);
-    expect(fs.readdirSync(path.join(root, "voice-calls", "state"))).toEqual(["aurotrone.sqlite"]);
+    expect(fs.readdirSync(path.join(root, "state"))).toEqual(["max.sqlite"]);
+    expect(fs.readdirSync(path.join(root, "voice-calls", "state"))).toEqual(["max.sqlite"]);
   });
 
   it("removes an installed plugin's Doctor contract capture when inspection ends", () =>
-    withAurotroneTestState(
-      { label: "doctor-engine-contract-capture", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    withMaxTestState(
+      { label: "doctor-engine-contract-capture", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const pluginId = "inactive-memory";
         const packageDir = writeManagedNpmPlugin({
@@ -88,7 +88,7 @@ describe("Doctor physical engine inspection", () => {
           pluginId,
           version: "1.0.0",
         });
-        writeFixtureJsonSync(path.join(packageDir, "aurotrone.plugin.json"), {
+        writeFixtureJsonSync(path.join(packageDir, "max.plugin.json"), {
           id: pluginId,
           kind: "memory",
           doctorContract: { stateMigrations: [{ id: "inactive-memory-rows" }] },

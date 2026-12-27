@@ -48,7 +48,7 @@ function uiRootCandidate(runnerPrelude: boolean, fault = "") {
     if: fault === "changed test condition" ? "always()" : "matrix.run_tests",
     env: {
       FROZEN_TARGET: "${{ needs.preflight.outputs.frozen_target }}",
-      AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64:
+      MAX_NODE_TEST_GROUPS_GZIP_BASE64:
         fault === "unbound test selection" ? "" : "${{ matrix.test_groups_gzip_base64 }}",
     },
     "continue-on-error": fault === "ignored test failure",
@@ -71,7 +71,7 @@ function uiRootCandidate(runnerPrelude: boolean, fault = "") {
       {
         name: buildName,
         run: "pnpm build",
-        env: { AUROTRONE_BUILD_PRIVATE_QA: fault === "wrong build mode" ? "0" : "1" },
+        env: { MAX_BUILD_PRIVATE_QA: fault === "wrong build mode" ? "0" : "1" },
       },
       { name: "Prove desktop resize over node and SSH" },
       source,

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveInlineCommandMatch } from "../infra/shell-inline-command.js";
 import { POSIX_SHELL_WRAPPERS } from "../infra/shell-wrapper-resolution.js";
 import { detectRespawnSupervisor } from "../infra/supervisor-markers.js";
@@ -179,7 +179,7 @@ function auditGatewayToken(
   }
   issues.push({
     code: SERVICE_AUDIT_CODES.gatewayTokenEmbedded,
-    message: "Gateway service embeds AUROTRONE_GATEWAY_TOKEN and should be reinstalled.",
+    message: "Gateway service embeds MAX_GATEWAY_TOKEN and should be reinstalled.",
     level: "recommended",
   });
   const expectedToken = normalizeOptionalString(expectedGatewayToken);
@@ -189,7 +189,7 @@ function auditGatewayToken(
   issues.push({
     code: SERVICE_AUDIT_CODES.gatewayTokenMismatch,
     message:
-      "Gateway service AUROTRONE_GATEWAY_TOKEN does not match gateway.auth.token in aurotrone.json",
+      "Gateway service MAX_GATEWAY_TOKEN does not match gateway.auth.token in max.json",
     detail: "service token is stale",
     level: "recommended",
   });
@@ -197,14 +197,14 @@ function auditGatewayToken(
 
 function auditGatewayPassword(command: GatewayServiceCommand, issues: ServiceConfigIssue[]) {
   if (
-    !command?.environment?.AUROTRONE_GATEWAY_PASSWORD?.trim() ||
-    isEnvironmentFileOnlySource(command.environmentValueSources?.AUROTRONE_GATEWAY_PASSWORD)
+    !command?.environment?.MAX_GATEWAY_PASSWORD?.trim() ||
+    isEnvironmentFileOnlySource(command.environmentValueSources?.MAX_GATEWAY_PASSWORD)
   ) {
     return;
   }
   issues.push({
     code: SERVICE_AUDIT_CODES.gatewayPasswordEmbedded,
-    message: "Gateway service embeds AUROTRONE_GATEWAY_PASSWORD and should be reinstalled.",
+    message: "Gateway service embeds MAX_GATEWAY_PASSWORD and should be reinstalled.",
     detail: "Rotate the password after reinstalling because the service definition exposed it.",
     level: "recommended",
   });
@@ -255,10 +255,10 @@ export function readEmbeddedGatewayToken(command: GatewayServiceCommand): string
   if (!command) {
     return undefined;
   }
-  if (isEnvironmentFileOnlySource(command.environmentValueSources?.AUROTRONE_GATEWAY_TOKEN)) {
+  if (isEnvironmentFileOnlySource(command.environmentValueSources?.MAX_GATEWAY_TOKEN)) {
     return undefined;
   }
-  return normalizeOptionalString(command.environment?.AUROTRONE_GATEWAY_TOKEN);
+  return normalizeOptionalString(command.environment?.MAX_GATEWAY_TOKEN);
 }
 
 function auditGatewayServicePath(
@@ -386,9 +386,9 @@ export function checkManagedServiceEnvDrift(params: {
   const installed = normalizeEnvironment(command.environment);
   const durable = normalizeEnvironment(durableEnvironment);
   const excluded = new Set([
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_SERVICE_VERSION",
-    "AUROTRONE_SERVICE_MANAGED_ENV_KEYS",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_SERVICE_VERSION",
+    "MAX_SERVICE_MANAGED_ENV_KEYS",
   ]);
   const secretRefs = normalizeServiceEnvKeys(params.secretRefKeys ?? []);
   const driftedKeys = [...readManagedServiceEnvKeysFromEnvironment(command.environment)]

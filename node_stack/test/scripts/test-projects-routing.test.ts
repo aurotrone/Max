@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { globSync } from "tinyglobby";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseCLI } from "vitest/node";
@@ -218,10 +218,10 @@ describe("test-projects args", () => {
   ])(
     "sets native run/watch mode from the invocation environment (watch=$watch, maglev=$maglev)",
     ({ watch, maglev }) => {
-      vi.stubEnv("AUROTRONE_VITEST_ENABLE_MAGLEV", maglev === "0" ? "1" : "0");
+      vi.stubEnv("MAX_VITEST_ENABLE_MAGLEV", maglev === "0" ? "1" : "0");
       const spec = expectDefined(
         runSpecs(watch ? ["--watch", "--", "src/foo.test.ts"] : ["src/foo.test.ts"], {
-          baseEnv: { ...process.env, AUROTRONE_VITEST_ENABLE_MAGLEV: maglev },
+          baseEnv: { ...process.env, MAX_VITEST_ENABLE_MAGLEV: maglev },
         })[0],
         "run spec",
       );
@@ -315,7 +315,7 @@ describe("test-projects args", () => {
     ["list", "--json"],
     ["list", "update-command-lease", "--filesOnly"],
   ])("keeps native full-suite list operands unchanged: %j", (...args) => {
-    vi.stubEnv("AUROTRONE_TEST_PROJECTS_LEAF_SHARDS", "1");
+    vi.stubEnv("MAX_TEST_PROJECTS_LEAF_SHARDS", "1");
     const plans = buildFullSuiteVitestRunPlans(args);
     expect(plans.length).toBeGreaterThan(0);
     for (const plan of plans) {
@@ -572,7 +572,7 @@ describe("test-projects args", () => {
   );
 
   it.each([
-    ["src/infra/aurotrone-root.test.ts", "boundary"],
+    ["src/infra/max-root.test.ts", "boundary"],
     ["src/plugins/loader.test.ts", "bundled"],
     ["test/plugins/codex-model-catalog.gateway.test.ts", "gateway-database-workers"],
     ["test/e2e/qa-lab/runtime/gateway-loopback-lan-access.test.ts", "infra"],
@@ -643,7 +643,7 @@ describe("test-projects args", () => {
     ]);
   });
 
-  it.each(["AUROTRONE_VITEST_MAX_WORKERS", "AUROTRONE_TEST_WORKERS"])(
+  it.each(["MAX_VITEST_MAX_WORKERS", "MAX_TEST_WORKERS"])(
     "caps project-level parallelism for conservative %s",
     (key) => expect(resolveParallelFullSuiteConcurrency(58, { [key]: "1" })).toBe(1),
   );
@@ -657,7 +657,7 @@ describe("test-projects args", () => {
       totalMemoryBytes: 128 * 1024 ** 3,
       freeMemoryBytes: 32 * 1024 ** 3,
     };
-    for (const key of ["AUROTRONE_VITEST_MAX_WORKERS", "AUROTRONE_TEST_WORKERS"]) {
+    for (const key of ["MAX_VITEST_MAX_WORKERS", "MAX_TEST_WORKERS"]) {
       const env = { [key]: value };
       const worker = () => resolveLocalVitestScheduling(env, host).maxWorkers;
       const projects = () => resolveParallelFullSuiteConcurrency(58, env, host);
@@ -676,8 +676,8 @@ describe("test-projects args", () => {
     expect(
       resolveParallelFullSuiteConcurrency(58, {
         GITHUB_ACTIONS: "true",
-        AUROTRONE_TEST_PROJECTS_PARALLEL: "3",
-        AUROTRONE_VITEST_MAX_WORKERS: "1",
+        MAX_TEST_PROJECTS_PARALLEL: "3",
+        MAX_VITEST_MAX_WORKERS: "1",
       }),
     ).toBe(3);
   });
@@ -687,7 +687,7 @@ describe("test-projects args", () => {
       resolveParallelFullSuiteConcurrency(
         58,
         {
-          AUROTRONE_TEST_PROJECTS_LEAF_SHARDS: "1",
+          MAX_TEST_PROJECTS_LEAF_SHARDS: "1",
         },
         {
           cpuCount: 8,
@@ -718,7 +718,7 @@ describe("test-projects args", () => {
 
     const firstEnv = specs[0]?.env;
     expect(firstEnv?.KEEP_ME).toBe("1");
-    const paths = specs.map((spec) => spec.env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH);
+    const paths = specs.map((spec) => spec.env.MAX_VITEST_FS_MODULE_CACHE_PATH);
     expect(new Set(paths).size).toBe(2);
     for (const cachePath of paths) {
       expect(cachePath?.replaceAll("\\", "/")).toMatch(
@@ -728,7 +728,7 @@ describe("test-projects args", () => {
   });
 
   it("routes non-test helper file targets to importing tests inside the routed suites", () => {
-    const tempDir = tempDirs.make("aurotrone-helper-routing-");
+    const tempDir = tempDirs.make("max-helper-routing-");
     const helper = "src/gateway/gateway-connection.test-mocks.ts";
     fs.mkdirSync(path.join(tempDir, "src/gateway"), { recursive: true });
     fs.mkdirSync(path.join(tempDir, "src/tui"), { recursive: true });
@@ -860,7 +860,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it.each([
-    "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
+    "test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts",
     "packages/sdk/src/app-sdk-external-boundary.e2e.test.ts",
   ])("routes %s without private-QA E2E setup", (target) => {
     expect(planRuns([target])).toEqual([expectedPlan("package-contract", null, [target])]);
@@ -925,7 +925,7 @@ console.log(JSON.stringify(directImporterTests));`,
       const config = "test/vitest/vitest.package-contract.config.ts";
       const packages = [
         "packages/sdk/src/app-sdk-external-boundary.e2e.test.ts",
-        "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
+        "test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts",
       ];
       const ordinary = "src/commands/models.set.e2e.test.ts";
       expect(planRuns(packageFirst ? [config, ordinary] : [ordinary, config])).toEqual([
@@ -938,7 +938,7 @@ console.log(JSON.stringify(directImporterTests));`,
     { name: "ordinary E2E path", tail: ["src/commands/models.set.e2e.test.ts"], runtime: true },
     {
       name: "Docker package with ordinary E2E path",
-      target: "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts",
+      target: "test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts",
       tail: ["src/commands/models.set.e2e.test.ts"],
       runtime: true,
     },
@@ -966,7 +966,7 @@ console.log(JSON.stringify(directImporterTests));`,
   it.each([
     [],
     ["packages/sdk/src/app-sdk-external-boundary.e2e.test.ts"],
-    ["test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts"],
+    ["test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts"],
   ])("keeps an explicit package config bounded under a native substring filter: %j", (...files) => {
     const config = "test/vitest/vitest.package-contract.config.ts";
     expect(planRuns([config, ...files, "--", "models.set"])).toEqual([
@@ -993,10 +993,10 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("routes bundled plugin manifest changes through the docs config audit", () => {
-    expect(changedPlan(["extensions/voice-call/aurotrone.plugin.json"])).toEqual({
+    expect(changedPlan(["extensions/voice-call/max.plugin.json"])).toEqual({
       mode: "targets",
       targets: [
-        "extensions/voice-call/aurotrone.plugin.json",
+        "extensions/voice-call/max.plugin.json",
         "src/config/docs-config-examples.test.ts",
       ],
     });
@@ -1069,7 +1069,7 @@ console.log(JSON.stringify(directImporterTests));`,
     expect(targetArgs).toEqual(["src/plugin-sdk/core.test.ts"]);
     expect(
       changedArgs(["--changed=origin/main"], process.cwd(), () => changedPaths, {
-        env: { AUROTRONE_TEST_CHANGED_BROAD: "1" },
+        env: { MAX_TEST_CHANGED_BROAD: "1" },
       }),
     ).toEqual(["src/plugin-sdk/core.test.ts", "extensions"]);
     expect(plans[0]).toEqual(expectedPlan("plugin-sdk", ["src/plugin-sdk/core.test.ts"]));
@@ -1125,19 +1125,19 @@ console.log(JSON.stringify(directImporterTests));`,
     expect(spec?.includePatterns).toEqual([
       "extensions/discord/src/monitor/message-handler.preflight.test.ts",
     ]);
-    expect(spec?.includeFilePath).toContain("aurotrone-vitest-include-");
-    expect(spec?.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(spec?.includeFilePath);
+    expect(spec?.includeFilePath).toContain("max-vitest-include-");
+    expect(spec?.env.MAX_VITEST_INCLUDE_FILE).toBe(spec?.includeFilePath);
   });
 
   it.each([
-    ["src/not-a-real-aurotrone-test.test.ts", "path-does-not-exist"],
-    ["src/**/not-a-real-aurotrone-test.test.ts", "glob-matched-no-files"],
+    ["src/not-a-real-max-test.test.ts", "path-does-not-exist"],
+    ["src/**/not-a-real-max-test.test.ts", "glob-matched-no-files"],
   ])("rejects unmatched target %s", (target, reason) => {
     expect(unmatchedTargets([target])).toEqual([{ target, reason }]);
   });
 
   it("rejects explicit non-test file targets with no sibling tests", () => {
-    const tempDir = tempDirs.make("aurotrone-test-targets-");
+    const tempDir = tempDirs.make("max-test-targets-");
     fs.mkdirSync(path.join(tempDir, "src", "lonely"), { recursive: true });
     fs.writeFileSync(path.join(tempDir, "src", "lonely", "runtime.ts"), "export {};\n");
 
@@ -1151,7 +1151,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("accepts explicit untracked test files that exist on disk", () => {
-    const tempDir = tempDirs.make("aurotrone-test-targets-");
+    const tempDir = tempDirs.make("max-test-targets-");
     fs.mkdirSync(path.join(tempDir, "src"), { recursive: true });
     fs.writeFileSync(path.join(tempDir, "src", "new.test.ts"), "test('new', () => {});\n");
 
@@ -1169,7 +1169,7 @@ console.log(JSON.stringify(directImporterTests));`,
   });
 
   it("skips channel contract configs with no matching external include patterns", () => {
-    const tempDir = tempDirs.make("aurotrone-contract-include-");
+    const tempDir = tempDirs.make("max-contract-include-");
     const includeFile = path.join(tempDir, "include.json");
     fs.writeFileSync(
       includeFile,
@@ -1187,7 +1187,7 @@ console.log(JSON.stringify(directImporterTests));`,
         "test/vitest/vitest.contracts-channel-session.config.ts",
       ],
       {
-        baseEnv: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+        baseEnv: { MAX_VITEST_INCLUDE_FILE: includeFile },
       },
     );
 

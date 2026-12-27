@@ -20,7 +20,7 @@ function buildTuiCliScript(
     `const program = new Command();`,
     `program.exitOverride();`,
     `registerTuiCli(program);`,
-    `program.parseAsync([process.execPath, "aurotrone", ...${JSON.stringify(args)}], { from: "node" })${nativeProcessOwner === undefined ? "" : ".finally(releaseNativeOwner)"}.catch((error) => {`,
+    `program.parseAsync([process.execPath, "max", ...${JSON.stringify(args)}], { from: "node" })${nativeProcessOwner === undefined ? "" : ".finally(releaseNativeOwner)"}.catch((error) => {`,
     `  console.error(error);`,
     `  process.exit(1);`,
     `});`,
@@ -32,10 +32,10 @@ export async function buildTuiProcessArgs(
   options: { nativeProcessOwner?: string } = {},
 ) {
   if (
-    process.env.AUROTRONE_TUI_PTY_USE_BUILT_CLI === "1" &&
+    process.env.MAX_TUI_PTY_USE_BUILT_CLI === "1" &&
     options.nativeProcessOwner === undefined
   ) {
-    return [path.join(process.cwd(), "aurotrone.mjs"), ...args];
+    return [path.join(process.cwd(), "max.mjs"), ...args];
   }
   const { tuiPtyRuntimeEntrypoints } = await import("./tui-pty-runtime-test-support.js");
   const tuiUrl = resolveRuntimeWorkerUrl(tuiPtyRuntimeEntrypoints.cli);

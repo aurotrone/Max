@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { loadEnabledBundleMcpConfig } from "../plugins/bundle-mcp.js";
 import type {
@@ -20,7 +20,7 @@ type MergedBundleMcpConfig = {
   prepareDataDirsByServer: Record<string, BundleMcpDataDirOwnership>;
 };
 
-const AUROTRONE_TRANSPORT_TO_CLI_BUNDLE_TYPE: Record<string, string> = {
+const MAX_TRANSPORT_TO_CLI_BUNDLE_TYPE: Record<string, string> = {
   "streamable-http": "http",
   http: "http",
   sse: "sse",
@@ -74,7 +74,7 @@ export function toCliBundleMcpServerConfig(server: BundleMcpServerConfig): Bundl
   const rawTransport = next.transport;
   delete next.transport;
   if (typeof rawTransport === "string") {
-    const mapped = AUROTRONE_TRANSPORT_TO_CLI_BUNDLE_TYPE[rawTransport];
+    const mapped = MAX_TRANSPORT_TO_CLI_BUNDLE_TYPE[rawTransport];
     if (mapped) {
       next.type = mapped;
     }
@@ -84,7 +84,7 @@ export function toCliBundleMcpServerConfig(server: BundleMcpServerConfig): Bundl
 
 export function loadMergedBundleMcpConfig(params: {
   workspaceDir: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   toolOverrides?: Pick<SessionToolOverrides, "mcpServers">;
 }): MergedBundleMcpConfig {
@@ -99,7 +99,7 @@ export function loadMergedBundleMcpConfig(params: {
 export function mergeConfiguredBundleMcpServers(
   bundleMcp: EnabledBundleMcpConfigResult,
   params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     toolOverrides?: Pick<SessionToolOverrides, "mcpServers">;
   },
 ): MergedBundleMcpConfig {

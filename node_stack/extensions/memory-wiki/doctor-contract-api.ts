@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { FsSafeError, root as fsRoot } from "max/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { walkMemoryWikiDirectory } from "./src/bounded-walk.js";
 import {
   resolveMemoryWikiAgentConfig,
@@ -26,10 +26,10 @@ const RETIRED_SETTINGS = [
 
 export const legacyConfigRules = RETIRED_SETTINGS.map(([section, key, behavior]) => ({
   path: ["plugins", "entries", "memory-wiki", "config", section, key],
-  message: `Memory Wiki ${section}.${key} had no effect. ${behavior} Run "aurotrone doctor --fix".`,
+  message: `Memory Wiki ${section}.${key} had no effect. ${behavior} Run "max doctor --fix".`,
 }));
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }) {
   const entry = cfg.plugins?.entries?.["memory-wiki"];
   const config = { ...entry?.config };
   const changes: string[] = [];
@@ -57,8 +57,8 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) 
 }
 
 const LEGACY_MEMORY_WIKI_COMPILED_CACHE_PATHS = [
-  ".aurotrone-wiki/cache/agent-digest.json",
-  ".aurotrone-wiki/cache/claims.jsonl",
+  ".max-wiki/cache/agent-digest.json",
+  ".max-wiki/cache/claims.jsonl",
 ] as const;
 
 function resolveHomeDir(env: NodeJS.ProcessEnv): string | undefined {
@@ -98,7 +98,7 @@ async function openExistingVaultRoot(vaultRoot: string) {
   }
 }
 
-function readConfiguredPluginConfig(config: AurotroneConfig): MemoryWikiPluginConfig | undefined {
+function readConfiguredPluginConfig(config: MaxConfig): MemoryWikiPluginConfig | undefined {
   const entries = config.plugins?.entries;
   const pluginEntry = isRecord(entries) ? entries["memory-wiki"] : undefined;
   if (!isRecord(pluginEntry) || !isRecord(pluginEntry.config)) {
@@ -108,7 +108,7 @@ function readConfiguredPluginConfig(config: AurotroneConfig): MemoryWikiPluginCo
 }
 
 function resolveConfiguredVaultRoots(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): string[] {
   const homeDir = resolveHomeDir(params.env);
@@ -132,14 +132,14 @@ function resolveConfiguredVaultRoots(params: {
 type WikiStateMigrationParams = Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0];
 
 function unsupportedJsonWarning(filePath: string, emptySourceSync = false): string {
-  return `Memory Wiki: upgrades from pre-July-2026 JSON state are no longer migrated (${filePath}). ${emptySourceSync ? "No current SQLite source-sync state was found; an empty store cannot be distinguished from unmigrated state. " : "No current SQLite import-run record was found. "}Restore a backup produced by a July 2026 or newer release, or back up and move this retired file aside after verifying the SQLite state, then rerun aurotrone doctor --fix. The file was left unchanged.`;
+  return `Memory Wiki: upgrades from pre-July-2026 JSON state are no longer migrated (${filePath}). ${emptySourceSync ? "No current SQLite source-sync state was found; an empty store cannot be distinguished from unmigrated state. " : "No current SQLite import-run record was found. "}Restore a backup produced by a July 2026 or newer release, or back up and move this retired file aside after verifying the SQLite state, then rerun max doctor --fix. The file was left unchanged.`;
 }
 
 async function unsupportedSourceSyncFiles(params: WikiStateMigrationParams): Promise<string[]> {
   const warnings: string[] = [];
   const store = createMemoryWikiSourceSyncStateStore(params.context.openPluginStateKeyedStore);
   for (const vaultRoot of resolveConfiguredVaultRoots(params)) {
-    const filePath = path.join(vaultRoot, ".aurotrone-wiki", "source-sync.json");
+    const filePath = path.join(vaultRoot, ".max-wiki", "source-sync.json");
     try {
       await fs.lstat(filePath);
     } catch (error) {
@@ -240,7 +240,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
           } catch (error) {
             if (!isMissingPathError(error)) {
               warnings.push(
-                `Skipped rebuildable Memory Wiki compiled cache cleanup. Run aurotrone doctor --fix to retry. ${filePath}: ${String(error)}`,
+                `Skipped rebuildable Memory Wiki compiled cache cleanup. Run max doctor --fix to retry. ${filePath}: ${String(error)}`,
               );
             }
           }

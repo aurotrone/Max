@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createRequire, registerHooks, syncBuiltinESMExports } from "node:module";
 import { isMainThread, threadId } from "node:worker_threads";
 
-const log = process.env.AUROTRONE_TEST_LATE_IMPORT_LOG;
+const log = process.env.MAX_TEST_LATE_IMPORT_LOG;
 if (log) {
   const marker = `${log}.sigterm`;
   const seen = new Set();

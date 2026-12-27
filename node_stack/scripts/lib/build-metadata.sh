@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 
-aurotrone_trim_build_metadata_value() {
+max_trim_build_metadata_value() {
   local value="${1:-}"
   value="${value#"${value%%[![:space:]]*}"}"
   value="${value%"${value##*[![:space:]]}"}"
   printf '%s' "${value}"
 }
 
-aurotrone_is_full_git_commit() {
+max_is_full_git_commit() {
   [[ "${1:-}" =~ ^[0-9a-fA-F]{40}$ ]]
 }
 
-aurotrone_normalize_utc_build_timestamp() {
+max_normalize_utc_build_timestamp() {
   local value="${1:-}"
   local LC_ALL=C
   [[ "${value}" =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})([.][0-9]{1,3})?Z$ ]] || return 1
@@ -55,16 +55,16 @@ aurotrone_normalize_utc_build_timestamp() {
     "${year}" "${month}" "${day}" "${hour}" "${minute}" "${second}" "${fraction}"
 }
 
-aurotrone_resolve_git_commit() {
+max_resolve_git_commit() {
   local root_dir="$1"
   local candidate
   local source_name
   for source_name in GIT_COMMIT GIT_SHA; do
-    candidate="$(aurotrone_trim_build_metadata_value "${!source_name:-}")"
+    candidate="$(max_trim_build_metadata_value "${!source_name:-}")"
     [[ -n "${candidate}" ]] && break
   done
   if [[ -n "${candidate}" ]]; then
-    if ! aurotrone_is_full_git_commit "${candidate}"; then
+    if ! max_is_full_git_commit "${candidate}"; then
       echo "ERROR: ${source_name} must be a full 40-character hexadecimal commit." >&2
       return 1
     fi
@@ -73,20 +73,20 @@ aurotrone_resolve_git_commit() {
   fi
 
   candidate="$( (cd "${root_dir}" && git rev-parse HEAD) 2>/dev/null || true)"
-  if [[ -n "${candidate}" ]] && ! aurotrone_is_full_git_commit "${candidate}"; then
+  if [[ -n "${candidate}" ]] && ! max_is_full_git_commit "${candidate}"; then
     echo "ERROR: git rev-parse HEAD must return a full 40-character hexadecimal commit." >&2
     return 1
   fi
 
   if [[ -z "${candidate}" ]]; then
-    candidate="$(aurotrone_trim_build_metadata_value "${GITHUB_SHA:-}")"
-    if [[ -n "${candidate}" ]] && ! aurotrone_is_full_git_commit "${candidate}"; then
+    candidate="$(max_trim_build_metadata_value "${GITHUB_SHA:-}")"
+    if [[ -n "${candidate}" ]] && ! max_is_full_git_commit "${candidate}"; then
       echo "ERROR: GITHUB_SHA must be a full 40-character hexadecimal commit." >&2
       return 1
     fi
   fi
   if [[ -z "${candidate}" ]]; then
-    if [[ "${AUROTRONE_REQUIRE_BUILD_METADATA:-0}" == "1" ]]; then
+    if [[ "${MAX_REQUIRE_BUILD_METADATA:-0}" == "1" ]]; then
       echo "ERROR: Unable to resolve a full Git commit for the release build." >&2
       return 1
     fi
@@ -96,17 +96,17 @@ aurotrone_resolve_git_commit() {
   printf '%s' "${candidate}" | tr '[:upper:]' '[:lower:]'
 }
 
-aurotrone_resolve_build_timestamp() {
+max_resolve_build_timestamp() {
   local candidate
-  candidate="$(aurotrone_trim_build_metadata_value "${AUROTRONE_BUILD_TIMESTAMP:-}")"
+  candidate="$(max_trim_build_metadata_value "${MAX_BUILD_TIMESTAMP:-}")"
   if [[ -n "${candidate}" ]]; then
-    if ! candidate="$(aurotrone_normalize_utc_build_timestamp "${candidate}")"; then
-      echo "ERROR: AUROTRONE_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp." >&2
+    if ! candidate="$(max_normalize_utc_build_timestamp "${candidate}")"; then
+      echo "ERROR: MAX_BUILD_TIMESTAMP must be an ISO-8601 UTC timestamp." >&2
       return 1
     fi
   else
     candidate="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-    if ! candidate="$(aurotrone_normalize_utc_build_timestamp "${candidate}")"; then
+    if ! candidate="$(max_normalize_utc_build_timestamp "${candidate}")"; then
       echo "ERROR: Unable to resolve an ISO-8601 UTC timestamp for the build." >&2
       return 1
     fi

@@ -1,4 +1,4 @@
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
 import { describe, expect, it, vi } from "vitest";
 
 const runtime = vi.hoisted(() => ({ loaded: false, run: vi.fn() }));

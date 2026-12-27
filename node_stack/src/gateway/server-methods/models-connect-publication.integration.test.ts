@@ -66,7 +66,7 @@ it("connect negotiates snapshots and preserves draft and saved-session catalog s
   void startupPublicationSpy;
   signal.addEventListener("abort", () => releaseInitialModels.resolve(), { once: true });
   await using state = await createModelsTestState("models-connect-publication", {
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: process.env.MAX_DISABLE_BUNDLED_PLUGINS },
   });
   const token = "synthetic-catalog-gateway-token";
   await state.writeAuthProfiles(

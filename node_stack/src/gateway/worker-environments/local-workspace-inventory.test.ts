@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 it.each([
   ".cache/\ndist/\n",
-  "dist\n.cache/aurotrone-bun/\n",
+  "dist\n.cache/max-bun/\n",
   "dist/a/x\n",
   "*.js\n!dist/keep.js\n",
 ])("answers build-output exclusions like a full ignored listing (%j)", async (ignore) => {
@@ -29,7 +29,7 @@ it.each([
     "dist/keep.js",
     "dist/b.js",
     "dist-runtime/y",
-    ".cache/aurotrone-bun/bin/bun",
+    ".cache/max-bun/bin/bun",
     ".cache/other/f",
     "src/main.js",
     "nested/dist/z",

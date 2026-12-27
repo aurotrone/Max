@@ -1,6 +1,6 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useSqliteWorkerFault } from "../../test/helpers/sqlite-worker-fault.js";
@@ -8,15 +8,15 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import type { SqliteWorkerRequest } from "../infra/sqlite-worker-contract.js";
 import { withSqliteWorkerReservationObservation } from "../infra/worker-request-diagnostics.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../state/max-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { progressInput } from "./audit-event-retention.test-support.js";
@@ -60,13 +60,13 @@ const pruneFault = useSqliteWorkerFault([
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function databaseFixture() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-audit-writer-") } };
+  return { env: { MAX_STATE_DIR: tempDirs.make("max-audit-writer-") } };
 }
 
 function identityFixture() {
@@ -85,7 +85,7 @@ function messageRecorder(writer: AuditEventWriter) {
 }
 
 function writerFixture(
-  stateDir = tempDirs.make("aurotrone-audit-writer-"),
+  stateDir = tempDirs.make("max-audit-writer-"),
   onError?: (count: number) => void,
 ) {
   const errors = vi.fn<(error: string) => void>(() => onError?.(errors.mock.calls.length));
@@ -94,10 +94,10 @@ function writerFixture(
     stateDir,
     onError: errors,
   });
-  return { writer, errors, database: { env: { AUROTRONE_STATE_DIR: stateDir } } };
+  return { writer, errors, database: { env: { MAX_STATE_DIR: stateDir } } };
 }
 
-function rowCounts(db: AurotroneStateDatabase["db"], tables: string[]) {
+function rowCounts(db: MaxStateDatabase["db"], tables: string[]) {
   return tables.map((table) => db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get()?.count);
 }
 
@@ -152,7 +152,7 @@ describe("audit writer shared worker", () => {
     "commits %i items with statement isolation (%s)",
     async (size, failure?: "ABORT" | "ROLLBACK" | "message") => {
       const database = databaseFixture();
-      const opened = openAurotroneStateDatabase(database);
+      const opened = openMaxStateDatabase(database);
       const message = failure === "message";
       recordAuditEventInDatabase(input(), { ...database, database: opened }, "seed");
       if (failure && !message) {
@@ -171,7 +171,7 @@ describe("audit writer shared worker", () => {
       const ctx = { open: () => opened, stateOptions: () => ({ ...database, path: opened.path }) };
       const execute = () =>
         message
-          ? executeAurotroneStateWorker(captureAurotroneStateWorkerContext(database), {
+          ? executeMaxStateWorker(captureMaxStateWorkerContext(database), {
               type: "audit.writer.process",
               input: requests,
             })
@@ -203,7 +203,7 @@ describe("audit writer shared worker", () => {
 
   it("retries a failed batch commit on the same handle without retaining rolled-back facts", () => {
     const database = databaseFixture();
-    const opened = openAurotroneStateDatabase(database);
+    const opened = openMaxStateDatabase(database);
     const { receipt, token, options } = identityFixture();
     const envelope = captureExecutionIdentityAdmissionEnvelope(
       admissionFacts(receipt.runId),
@@ -284,7 +284,7 @@ describe("audit writer shared worker", () => {
     const { contextId, executionId, runId, ...receipt } = fullReceipt;
     const nativeOpens = vi.spyOn(requireNodeSqlite(), "DatabaseSync");
     const counters = observeMainThreadSql({ includeClose: true });
-    const { writer, errors } = writerFixture(database.env.AUROTRONE_STATE_DIR);
+    const { writer, errors } = writerFixture(database.env.MAX_STATE_DIR);
     const recorder = messageRecorder(writer);
     const clearSink = configureExecutionIdentityAdmissionSink(writer.recordExecutionIdentity);
     let restoreLostReply: (() => Promise<void>) | undefined;
@@ -337,7 +337,7 @@ describe("audit writer shared worker", () => {
       counters.expectIdle();
     }
 
-    const owner = openAurotroneStateDatabase(database).db;
+    const owner = openMaxStateDatabase(database).db;
     expect(
       rowCounts(owner, [
         "audit_events",
@@ -385,7 +385,7 @@ describe("audit writer shared worker", () => {
       await newerQueued.promise;
       await recorder.stop();
 
-      const owner = openAurotroneStateDatabase(database).db;
+      const owner = openMaxStateDatabase(database).db;
       expect(rowCounts(owner, ["audit_events", "outbound_message_progress"])).toEqual([0, 1]);
       expect(errors).toHaveBeenCalledTimes(3);
     } finally {
@@ -395,7 +395,7 @@ describe("audit writer shared worker", () => {
 
   it("keeps earlier family commits and later cleanup when one prune transaction fails", async () => {
     const database = databaseFixture();
-    const options = { ...database, database: openAurotroneStateDatabase(database) };
+    const options = { ...database, database: openMaxStateDatabase(database) };
     const clock = vi.spyOn(Date, "now").mockReturnValue(0);
     const receipt = decisionReceipt();
     recordAuditEventInDatabase(input(), options);
@@ -407,11 +407,11 @@ describe("audit writer shared worker", () => {
     recordExecutionDecisionFactInDatabase(receipt, { ...options, now: 0 });
     recordOutboundMessageProgressInDatabase(progressInput(), options);
     clock.mockRestore();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
 
     pruneFault.enable();
     expect(
-      await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(database), {
+      await executeMaxStateWorker(captureMaxStateWorkerContext(database), {
         type: "audit.writer.prune",
         input: undefined,
       }),
@@ -422,9 +422,9 @@ describe("audit writer shared worker", () => {
       { status: "settled", deleted: 1 },
     ]);
     pruneFault.disable();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(
-      rowCounts(openAurotroneStateDatabase(database).db, [
+      rowCounts(openMaxStateDatabase(database).db, [
         "audit_events",
         "execution_identity_contexts",
         "execution_decision_facts",
@@ -435,7 +435,7 @@ describe("audit writer shared worker", () => {
 
   it("prunes execution decision facts once per batch and preserves unrelated writes if deferred prune fails", () => {
     const database = databaseFixture();
-    const opened = openAurotroneStateDatabase(database);
+    const opened = openMaxStateDatabase(database);
     const receipt = decisionReceipt();
     prepareExecutionIdentityContextAtAdmission(admissionFacts(receipt.runId), {
       ...database,

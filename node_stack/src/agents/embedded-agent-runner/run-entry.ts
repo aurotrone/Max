@@ -1,4 +1,4 @@
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import { formatThinkingLevelClampNotice } from "../../auto-reply/thinking.shared.js";
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
@@ -209,7 +209,7 @@ async function runEmbeddedAgentEntryInternal<T extends EmbeddedAgentRunResult>(
       policy.runtimeSource === "implicit" &&
       !policy.forcedByEnvironment
     ) {
-      return "aurotrone";
+      return "max";
     }
     return requestedRuntime || !placementRuntime
       ? requestedRuntime
@@ -359,7 +359,7 @@ async function runEmbeddedAgentEntryInternal<T extends EmbeddedAgentRunResult>(
       } = {},
     ) => {
       const resolveCandidateRuntime = runOptions.forceFallbackRetry
-        ? () => "aurotrone"
+        ? () => "max"
         : resolveRuntimeOverride;
       let previousModel: string | undefined;
       let transition = 0;

@@ -72,7 +72,7 @@ function createFixtureGit(root: string) {
     return result.stdout.trim();
   }
   function configureRepository(cwd: string, perWorktreeConfig: boolean) {
-    git(cwd, "config", "user.name", "Aurotrone Test");
+    git(cwd, "config", "user.name", "Max Test");
     git(cwd, "config", "user.email", "test@example.invalid");
     git(cwd, "config", "core.hooksPath", "/dev/null");
     if (perWorktreeConfig) {
@@ -91,8 +91,8 @@ function createMainRefreshTemplate(directory: string, perWorktreeConfig: boolean
   git(root, "init", "-b", "main", canonical);
   configureRepository(canonical, perWorktreeConfig);
   copyPrWrapperSources(canonical);
-  const provisionSource = process.env.AUROTRONE_PR_BOOTSTRAP_PROVISION_SOURCE;
-  if (process.env.AUROTRONE_PR_BOOTSTRAP_MEASURE && provisionSource) {
+  const provisionSource = process.env.MAX_PR_BOOTSTRAP_PROVISION_SOURCE;
+  if (process.env.MAX_PR_BOOTSTRAP_MEASURE && provisionSource) {
     cpSync(provisionSource, join(canonical, "scripts/pr-lib"), { recursive: true });
   }
   cpSync(join(process.cwd(), ".github", "workflows"), join(canonical, ".github", "workflows"), {
@@ -144,7 +144,7 @@ export function createMainRefreshFixture(
   let template = fixtureTemplates.get(perWorktreeConfig);
   if (!template) {
     template = createMainRefreshTemplate(
-      templateDirs.make("aurotrone-pr-main-refresh-template-"),
+      templateDirs.make("max-pr-main-refresh-template-"),
       perWorktreeConfig,
     );
     fixtureTemplates.set(perWorktreeConfig, template);
@@ -485,10 +485,10 @@ if (args[0] === 'pr' && args[1] === 'view') {
     console.error('GitHub API unavailable');
     process.exit(1);
   }
-  value = [{ name: 'aurotrone/ci-gate', bucket: 'pass', state: 'SUCCESS' }];
+  value = [{ name: 'max/ci-gate', bucket: 'pass', state: 'SUCCESS' }];
   if (control.requiredChecks === 'missing-gate') value = [];
   if (control.requiredChecks === 'pending') {
-    value[0] = { name: 'aurotrone/ci-gate', bucket: 'pending', state: 'IN_PROGRESS' };
+    value[0] = { name: 'max/ci-gate', bucket: 'pending', state: 'IN_PROGRESS' };
     process.exitCode = 8;
   }
   if (control.requiredChecks === 'fail') value.push({
@@ -639,7 +639,7 @@ if (args[0] === 'pr' && args[1] === 'view') {
       name, run_id: 1, run_attempt: 1, status: 'queued', conclusion: null,
       runner_id: null, steps: [],
     })) };
-  } else if (['repos/fixture/repo/actions/runs/1', 'repos/aurotrone/aurotrone/actions/runs/1'].includes(endpoint)) {
+  } else if (['repos/fixture/repo/actions/runs/1', 'repos/max/Max/actions/runs/1'].includes(endpoint)) {
     if (control.moveAtCi) {
       runGit(['-C', origin, 'update-ref', 'refs/heads/main', movedMain]);
     }
@@ -649,7 +649,7 @@ if (args[0] === 'pr' && args[1] === 'view') {
       status: control.hostedCi === 'scheduled' ? 'completed' : 'in_progress',
       conclusion: control.hostedCi === 'scheduled' ? 'success' : null,
     };
-  } else if (/^repos\\/(fixture\\/repo|aurotrone\\/aurotrone)\\/actions\\/runs\\?/.test(endpoint)) {
+  } else if (/^repos\\/(fixture\\/repo|max\\/max)\\/actions\\/runs\\?/.test(endpoint)) {
     if (control.remoteOnlyBase && !control.remoteOnlyBaseMoved) {
       runGit(['-C', origin, 'update-ref', 'refs/heads/main', control.remoteOnlyBase]);
       const localObject = spawnSync(git, ['-C', canonical, 'cat-file', '-e', control.remoteOnlyBase]);
@@ -724,9 +724,9 @@ exec grep "$@"
     chmodSync(join(bin, command), 0o755);
   }
   env.PATH = `${bin}${delimiter}${env.PATH ?? ""}`;
-  env.AUROTRONE_GH_BIN = join(bin, "gh");
+  env.MAX_GH_BIN = join(bin, "gh");
   env.GH_REPO = "fixture/repo";
-  env.AUROTRONE_TESTBOX = "1";
+  env.MAX_TESTBOX = "1";
   const clock = join(root, "watch-clock.mjs");
   writeFileSync(
     clock,
@@ -802,16 +802,16 @@ console.log(args.slice(2).join('\\n'));
     },
     run(command: string | string[], bash = "bash", from = canonical) {
       const args = typeof command === "string" ? [command, "42"] : command;
-      const measure = process.env.AUROTRONE_PR_BOOTSTRAP_MEASURE;
+      const measure = process.env.MAX_PR_BOOTSTRAP_MEASURE;
       const trace =
-        measure && process.env.AUROTRONE_PR_BOOTSTRAP_TRACE === "1"
+        measure && process.env.MAX_PR_BOOTSTRAP_TRACE === "1"
           ? `${measure}.git.jsonl`
           : undefined;
       if (trace) {
         writeFileSync(trace, "");
       }
       const started = performance.now();
-      const profile = measure && process.env.AUROTRONE_PR_BOOTSTRAP_PROFILE;
+      const profile = measure && process.env.MAX_PR_BOOTSTRAP_PROFILE;
       const result = spawnSync(bash, [join(from, "scripts", "pr"), ...args], {
         cwd: from,
         env:

@@ -2,15 +2,15 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
 import { resolvePluginCapabilityConsent } from "./capability-consent.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
@@ -22,7 +22,7 @@ import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index.
 import { withPluginLifecycleLease } from "./plugin-lifecycle-lease.js";
 import { pluginProcessRuntimeEntrypoints } from "./process-runtime.test-support.js";
 
-afterEach(closeAurotroneStateDatabaseForTest);
+afterEach(closeMaxStateDatabaseForTest);
 
 function pathRecord(id: string) {
   const sourcePath = `/tmp/${id}`;
@@ -81,7 +81,7 @@ describe("plugin install record commit rollback", () => {
   ])(
     "preserves consent at config commit (pending: $pendingRecords, legacy: $legacy)",
     async ({ pendingRecords, legacy }) => {
-      await withAurotroneTestState({ label: "plugin-consent-commit" }, async (state) => {
+      await withMaxTestState({ label: "plugin-consent-commit" }, async (state) => {
         const pluginId = "consent-commit";
         const installPath = state.statePath("extensions", pluginId);
         const writeJson = (name: string, value: unknown) =>
@@ -89,7 +89,7 @@ describe("plugin install record commit rollback", () => {
         await fs.promises.mkdir(installPath, { recursive: true });
         await writeJson("package.json", {
           name: "@example/consent-commit",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
         await fs.promises.writeFile(path.join(installPath, "index.cjs"), "module.exports = {};");
         const manifest = {
@@ -97,7 +97,7 @@ describe("plugin install record commit rollback", () => {
           configSchema: { type: "object" },
           contracts: { tools: ["read"] },
         };
-        await writeJson("aurotrone.plugin.json", manifest);
+        await writeJson("max.plugin.json", manifest);
         const config = { plugins: { entries: { [pluginId]: { enabled: legacy } } } };
         await state.writeConfig(config);
         await withEnvAsync(state.env, async () => {
@@ -107,7 +107,7 @@ describe("plugin install record commit rollback", () => {
             oldRecord.acceptedSurface = acceptedSurface;
             oldRecord.acceptedSurfaceHash = computeDeclaredSurfaceHash(acceptedSurface);
           }
-          const withRecord = (source: AurotroneConfig, record: PluginInstallRecord = oldRecord) => ({
+          const withRecord = (source: MaxConfig, record: PluginInstallRecord = oldRecord) => ({
             ...source,
             plugins: { ...source.plugins, installs: { [pluginId]: record } },
           });
@@ -120,7 +120,7 @@ describe("plugin install record commit rollback", () => {
           const enabled = await enablePluginWithCapabilityConsent(config, pluginId);
           expect(enabled.enabled).toBe(true);
           const beforeCommit = vi.fn();
-          const commit = (sourceConfig: AurotroneConfig) =>
+          const commit = (sourceConfig: MaxConfig) =>
             commitConfigWithPendingPluginInstalls({ sourceConfig, writeOptions: { beforeCommit } });
           if (legacy) {
             await commit(
@@ -133,7 +133,7 @@ describe("plugin install record commit rollback", () => {
             return;
           }
           await withPluginLifecycleLease({}, async (lease) => {
-            await writeJson("aurotrone.plugin.json", {
+            await writeJson("max.plugin.json", {
               ...manifest,
               contracts: { tools: ["read", "write"] },
             });
@@ -170,7 +170,7 @@ describe("plugin install record commit rollback", () => {
     signal,
     onTestFinished,
   }) => {
-    const run = withAurotroneTestState({ label: "plugin-record-failing-commits" }, async (state) => {
+    const run = withMaxTestState({ label: "plugin-record-failing-commits" }, async (state) => {
       const commitModuleUrl = resolveRuntimeWorkerUrl(
         pluginProcessRuntimeEntrypoints.installRecordCommit,
       ).href;
@@ -182,7 +182,7 @@ describe("plugin install record commit rollback", () => {
           import { commitConfigWithPendingPluginInstalls } from ${JSON.stringify(commitModuleUrl)};
           const [stateDir, pluginId, enteredPath, releasePath] = process.argv.slice(2);
           const record = { source: "path", spec: pluginId, sourcePath: "/tmp/" + pluginId, installPath: "/tmp/" + pluginId };
-          process.env.AUROTRONE_STATE_DIR = stateDir;
+          process.env.MAX_STATE_DIR = stateDir;
           process.send?.("ready");
           try {
             await commitConfigWithPendingPluginInstalls({
@@ -257,9 +257,9 @@ describe("plugin install record commit rollback", () => {
 it.each([false, true])(
   "returns committed source separately from authored configuration (pending records: %s)",
   async (pending) => {
-    await withAurotroneTestState({ label: "committed-plugin-config" }, async (state) => {
+    await withMaxTestState({ label: "committed-plugin-config" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" } });
-      const nextConfig: AurotroneConfig = { gateway: { mode: "local" } };
+      const nextConfig: MaxConfig = { gateway: { mode: "local" } };
       if (pending) {
         nextConfig.plugins = { installs: { fixture: { source: "npm", spec: "fixture@1.0.0" } } };
       }

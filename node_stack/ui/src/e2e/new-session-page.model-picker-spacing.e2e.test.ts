@@ -35,7 +35,7 @@ suite.define(() => {
             await page.keyboard.press("Escape");
           }
           await page.locator(".chat-controls__model-menu").waitFor({ state: "hidden" });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(page, composer, [trigger, label], {
               animations: "disabled",
               elements: [composer],
@@ -102,7 +102,7 @@ suite.define(() => {
               await page.locator(".chat-controls__model-menu").waitFor({ state: "hidden" });
             }
             await trigger.waitFor();
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               const frame = await takeControlUiScreenshotFrame(
                 page,
                 composer,
@@ -127,7 +127,7 @@ suite.define(() => {
             expect(microphoneBox).not.toBeNull();
             measurements.push({ state, gap: microphoneBox!.x - modelBox!.x - modelBox!.width });
           }
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await writeFile(
               path.join(suite.artifactDir, `${width}-${catalog}-measurements.json`),
               JSON.stringify(measurements),

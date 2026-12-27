@@ -35,8 +35,8 @@ const fixtureRoot = path.resolve(values.fixture);
 const stateDir = path.join(fixtureRoot, `state-${values.label}`);
 fs.mkdirSync(fixtureRoot, { recursive: true });
 assert(!fs.existsSync(stateDir), "Each process requires a fresh task-owned state directory");
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "absent-config.json");
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "absent-config.json");
 assert(![...process.execArgv, process.env.NODE_OPTIONS ?? ""].some((arg) => arg.includes("tsx")));
 const dist = path.join(repo, "dist");
 const builtModules = {};
@@ -189,8 +189,8 @@ const observeChild = ({ process: child }) => {
   });
 };
 async function measureRecovery() {
-  const { loadAurotronePluginsAsync } = await built("loader-runtime-load", [
-    "loadAurotronePluginsAsync",
+  const { loadMaxPluginsAsync } = await built("loader-runtime-load", [
+    "loadMaxPluginsAsync",
   ]);
   const { capturePluginRuntimeRecovery } = await built("plugin-runtime-artifact-binding", [
     "capturePluginRuntimeRecovery",
@@ -224,7 +224,7 @@ export default { id: 'fixture', register(api) {
   const expectedEntry = fs.readFileSync(path.join(plugin, "index.js"));
   const emptyBundled = path.join(stateDir, "empty-bundled");
   fs.mkdirSync(emptyBundled);
-  process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = emptyBundled;
+  process.env.MAX_BUNDLED_PLUGINS_DIR = emptyBundled;
   const captureParent = path.join(stateDir, "tmp", "plugin-captures");
   const captures = () =>
     fs
@@ -235,7 +235,7 @@ export default { id: 'fixture', register(api) {
         return fs.existsSync(directory)
           ? fs
               .readdirSync(directory)
-              .filter((name) => name.startsWith("aurotrone-plugin-build-"))
+              .filter((name) => name.startsWith("max-plugin-build-"))
               .map((name) => path.join(directory, name))
           : [];
       })
@@ -250,7 +250,7 @@ export default { id: 'fixture', register(api) {
   let recovery;
   try {
     const serving = await scoped(() =>
-      loadAurotronePluginsAsync({
+      loadMaxPluginsAsync({
         activate: false,
         config: {
           plugins: { allow: ["fixture"], load: { paths: [plugin] }, slots: { memory: "none" } },

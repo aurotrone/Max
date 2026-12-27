@@ -2,7 +2,7 @@ import type { ExecutionIdentityAdmissionFacts } from "../audit/execution-identit
 import { executionIdentitySpawnAdmission } from "../audit/execution-identity-spawn-admission.js";
 import { withPostAdmissionExecutionOwnerBinding } from "../audit/execution-owner-binding.js";
 import type { InternalSessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { drainAgentRunTerminalWrites } from "../infra/agent-run-terminal-writes.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
 import {
@@ -45,7 +45,7 @@ function systemIngress(boundary: string): AgentCommandAdmissionIngress {
 function prepareAgentCommandRunAdmission(
   params: {
     agentId: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     ingress: AgentCommandAdmissionIngress;
     operationalRunInstance: OperationalRunInstanceRef;
     runId: string;
@@ -90,7 +90,7 @@ function prepareAgentCommandRunAdmission(
 export function prepareAgentCommandExecutionIdentity(params: {
   opts: AgentCommandOpts;
   prepared: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     runId: string;
     sessionAgentId: string;
     sessionId: string;

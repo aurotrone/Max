@@ -59,9 +59,9 @@ await mkdir(stateDir, { mode: 0o700 });
 const syntheticEnv = {
   PATH: process.env.PATH,
   HOME: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_HOME: stateDir,
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   TMPDIR: stateDir,
 };
 for (const key of Object.keys(process.env)) {
@@ -69,7 +69,7 @@ for (const key of Object.keys(process.env)) {
 }
 Object.assign(process.env, syntheticEnv);
 
-const state = await import("../../src/state/aurotrone-state-db.js");
+const state = await import("../../src/state/max-state-db.js");
 const inspector = new Session();
 let stopRuntime: (() => Promise<void>) | undefined;
 try {
@@ -81,7 +81,7 @@ try {
     await import("../../src/gateway/worker-environments/service.js");
   const { createWorkerEnvironmentStore } =
     await import("../../src/gateway/worker-environments/store.js");
-  const { borrowAurotroneAgentDatabase } = await import("../../src/state/aurotrone-agent-db.js");
+  const { borrowMaxAgentDatabase } = await import("../../src/state/max-agent-db.js");
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
   const { createGatewaySchedulerClock, createTestGatewayScheduler } =
     await import("../../src/test-utils/gateway-scheduler-clock.js");
@@ -96,13 +96,13 @@ try {
   const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
   const { WORKER_PROTOCOL_FEATURES } =
     await import("../../packages/gateway-protocol/src/schema/worker-admission.js");
-  const database = state.openAurotroneStateDatabase();
+  const database = state.openMaxStateDatabase();
   const identity = (index: number) => ({
     sessionId: `synthetic-${index}`,
     sessionKey: `agent:main:synthetic-${index}`,
     agentId: "main",
   });
-  state.runAurotroneStateWriteTransaction(
+  state.runMaxStateWriteTransaction(
     ({ db }) => {
       ensureLocal(db, identity(0), 1000);
       const seed = executeSqliteQuerySync(
@@ -140,7 +140,7 @@ try {
       desktop: null,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        aurotroneVersion: "2026.10.25",
+        maxVersion: "2026.10.25",
         protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
       },
       ownerEpoch: 7,
@@ -165,7 +165,7 @@ try {
       { environmentId, seedEnvironment: false },
     );
   }
-  state.runAurotroneStateWriteTransaction(
+  state.runMaxStateWriteTransaction(
     ({ db }) => {
       const seed = executeSqliteQuerySync(
         db,
@@ -211,7 +211,7 @@ try {
     projectionReads++;
     return readProjection(...args);
   };
-  const agent = borrowAurotroneAgentDatabase({ agentId: "main" });
+  const agent = borrowMaxAgentDatabase({ agentId: "main" });
   try {
     agent.db.exec("BEGIN");
     const session = agent.db.prepare(
@@ -516,9 +516,9 @@ try {
 } finally {
   inspector.disconnect();
   await stopRuntime?.();
-  const { closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db-lifecycle.js");
-  await closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  const { closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db-lifecycle.js");
+  await closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true });
 }

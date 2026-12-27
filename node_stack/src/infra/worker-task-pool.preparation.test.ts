@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as nativeSections from "../../packages/worker-runtime/src/worker-task-native-sections.js";
 import { resolveSessionHistoryUnavailableMessage } from "../gateway/session-history-error.js";
@@ -339,7 +339,7 @@ it.each([true, false])("attributes private worker requests (owned=%s)", async (o
   );
   const pool = owned
     ? createOwnedWorkerTaskPool<string, string>({
-        workerUrl: new URL("file:///fixture/aurotrone-state-read.worker.js"),
+        workerUrl: new URL("file:///fixture/max-state-read.worker.js"),
         maxWorkers: 1,
         idleTimeoutMs: 0,
       })

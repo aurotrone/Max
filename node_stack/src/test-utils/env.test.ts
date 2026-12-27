@@ -34,7 +34,7 @@ describe("env test utils", () => {
   });
 
   it("withEnv restores values when callback throws", () => {
-    const key = "AUROTRONE_ENV_TEST_SYNC_THROW";
+    const key = "MAX_ENV_TEST_SYNC_THROW";
     const prev = process.env[key];
     expect(() =>
       withEnv({ [key]: "inside" }, () => {
@@ -46,14 +46,14 @@ describe("env test utils", () => {
   });
 
   it("withEnv can delete a key only inside callback", () => {
-    const key = "AUROTRONE_ENV_TEST_SYNC_DELETE";
+    const key = "MAX_ENV_TEST_SYNC_DELETE";
     setTestEnvValue(key, "outer");
     expect(withEnv({ [key]: undefined }, () => process.env[key])).toBeUndefined();
     expect(process.env[key]).toBe("outer");
   });
 
   it("withEnvAsync restores values when callback throws", async () => {
-    const key = "AUROTRONE_ENV_TEST_ASYNC";
+    const key = "MAX_ENV_TEST_ASYNC";
     const prev = process.env[key];
     await expect(
       withEnvAsync({ [key]: "inside" }, async () => {
@@ -65,22 +65,22 @@ describe("env test utils", () => {
   });
 
   it("withPathResolutionEnv clears leaked overrides and scopes explicit paths to the callback", () => {
-    const homeDir = path.join(path.sep, "tmp", "aurotrone-home");
+    const homeDir = path.join(path.sep, "tmp", "max-home");
     const inherited = {
-      AUROTRONE_HOME: "/srv/aurotrone-home",
-      AUROTRONE_STATE_DIR: "/srv/aurotrone-state",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: "/srv/aurotrone-bundled",
+      MAX_HOME: "/srv/max-home",
+      MAX_STATE_DIR: "/srv/max-state",
+      MAX_BUNDLED_PLUGINS_DIR: "/srv/max-bundled",
     };
     for (const [key, value] of Object.entries(inherited)) {
       setTestEnvValue(key, value);
     }
 
-    withPathResolutionEnv(homeDir, { AUROTRONE_STATE_DIR: "~/state" }, (env) => {
+    withPathResolutionEnv(homeDir, { MAX_STATE_DIR: "~/state" }, (env) => {
       for (const scope of [process.env, env]) {
         expect(scope.HOME).toBe(path.resolve(homeDir));
-        expect(scope.AUROTRONE_HOME).toBeUndefined();
-        expect(scope.AUROTRONE_BUNDLED_PLUGINS_DIR).toBeUndefined();
-        expect(scope.AUROTRONE_STATE_DIR).toBe("~/state");
+        expect(scope.MAX_HOME).toBeUndefined();
+        expect(scope.MAX_BUNDLED_PLUGINS_DIR).toBeUndefined();
+        expect(scope.MAX_STATE_DIR).toBe("~/state");
       }
     });
 

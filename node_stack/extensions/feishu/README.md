@@ -1,11 +1,11 @@
-# Aurotrone Feishu/Lark
+# Max Feishu/Lark
 
-Official Aurotrone channel plugin for Feishu and Lark workplace chats. Community maintained by @m1heng.
+Official Max channel plugin for Feishu and Lark workplace chats. Community maintained by @m1heng.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/feishu
+max plugins install @max/feishu
 ```
 
-Configure the Feishu/Lark app credentials in Aurotrone, then connect the plugin to the chats where agents should receive and send messages.
+Configure the Feishu/Lark app credentials in Max, then connect the plugin to the chats where agents should receive and send messages.

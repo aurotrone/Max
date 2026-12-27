@@ -8,7 +8,7 @@ import { setImmediate } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { deserialize, serialize } from "node:v8";
 import { MessageChannel, receiveMessageOnPort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ExecApprovalsFile } from "../../src/infra/exec-approvals-core.js";
 import { captureSqliteWorkerCommitReceipt } from "../../src/infra/sqlite-worker-operation-settlement.js";
 import type { WorkerWriteOperationContext } from "../../src/state/worker-operation-registry.js";
@@ -34,8 +34,8 @@ const iterations = parseStrictIntegerOption({
 });
 mkdirSync(".local", { recursive: true });
 const root = mkdtempSync(path.resolve(".local/exec-receipts-"));
-process.env.AUROTRONE_STATE_DIR = root;
-const state = await import("../../src/state/aurotrone-state-db.js");
+process.env.MAX_STATE_DIR = root;
+const state = await import("../../src/state/max-state-db.js");
 const admission = await import("../../src/infra/sqlite-worker-operation-admission.js");
 const { execPolicyMutationOperations } =
   await import("../../src/infra/exec-approvals-mutation.worker.js");
@@ -44,11 +44,11 @@ const { commitExecAuthorizationsInWorker } =
   await import("../../src/infra/exec-approvals-authorization.worker.js");
 const { writeExecApprovalsConfigRow, snapshotFromExecApprovalsDatabase } =
   await import("../../src/infra/exec-approvals-sqlite.js");
-const options = { path: path.join(root, "aurotrone.sqlite"), env: { AUROTRONE_STATE_DIR: root } };
+const options = { path: path.join(root, "max.sqlite"), env: { MAX_STATE_DIR: root } };
 let facts: unknown;
 let ordinaryReply: unknown;
 try {
-  const database = state.openAurotroneStateDatabase(options);
+  const database = state.openMaxStateDatabase(options);
   const owner = admission.createSqliteWorkerOperationAdmission((_request, grant) => {
     assert(grant());
   });
@@ -62,7 +62,7 @@ try {
       throw new Error("Fixture mutation owns its admission");
     },
     write: (operation, transaction) =>
-      state.runAurotroneStateWriteTransaction(operation, { ...options, database }, transaction),
+      state.runMaxStateWriteTransaction(operation, { ...options, database }, transaction),
   };
   const file: ExecApprovalsFile = {
     version: 1,
@@ -137,7 +137,7 @@ try {
     await owner.finish();
   }
 } finally {
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   rmSync(root, { recursive: true });
 }
 assert(isRecord(facts));

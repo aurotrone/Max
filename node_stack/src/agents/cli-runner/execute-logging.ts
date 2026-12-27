@@ -1,4 +1,4 @@
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import type { PreparedCliRunContext } from "./types.js";
 export const CLAUDE_SELECTED_AUTH_ENV_KEYS = new Set([
   "ANTHROPIC_API_KEY",
@@ -29,7 +29,7 @@ export function resolveNodeClaudeAuthEnv(context: PreparedCliRunContext): Record
     data.fill(0);
   }
 }
-export const CLI_BACKEND_PRESERVE_ENV = "AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV";
+export const CLI_BACKEND_PRESERVE_ENV = "MAX_LIVE_CLI_BACKEND_PRESERVE_ENV";
 export function parseCliBackendPreserveEnv(raw: string | undefined): Set<string> {
   const trimmed = raw?.trim();
   if (!trimmed) {

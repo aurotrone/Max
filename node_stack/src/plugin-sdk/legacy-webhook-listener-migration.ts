@@ -1,6 +1,6 @@
-import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
 import { normalizeChannelConfigEntries } from "../config/channel-config-normalization.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginDoctorHistoricalWebhookListener } from "../plugins/doctor-contract-module.js";
 import type {
   ChannelDoctorConfigMutation,
@@ -18,7 +18,7 @@ export function createLegacyWebhookListenerDoctorContract(params: {
 }): {
   historicalWebhookListener: PluginDoctorHistoricalWebhookListener;
   legacyConfigRules: ChannelDoctorLegacyConfigRule[];
-  normalizeCompatibilityConfig: (params: { cfg: AurotroneConfig }) => ChannelDoctorConfigMutation;
+  normalizeCompatibilityConfig: (params: { cfg: MaxConfig }) => ChannelDoctorConfigMutation;
 } {
   const portKey = params.portKey ?? "webhookPort";
   const hostKey = params.hostKey === undefined ? "webhookHost" : params.hostKey;
@@ -43,7 +43,7 @@ export function createLegacyWebhookListenerDoctorContract(params: {
     legacyConfigRules: [
       {
         path: ["channels", params.channelKey],
-        message: `${prefix} webhook listeners moved to Gateway routes. Run "aurotrone doctor --fix" to preserve explicitly configured listener settings as legacyWebhook.`,
+        message: `${prefix} webhook listeners moved to Gateway routes. Run "max doctor --fix" to preserve explicitly configured listener settings as legacyWebhook.`,
         match: (value) => {
           const accounts = asObjectRecord(asObjectRecord(value)?.accounts);
           return hasLegacy(value) || Object.values(accounts ?? {}).some(hasLegacy);

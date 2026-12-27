@@ -1,6 +1,6 @@
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
-import { isCronRunSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
+import { isCronRunSessionKey } from "max/plugin-sdk/session-key-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { Page } from "./page-context.js";
 import {
   checkRunMessage,
@@ -184,7 +184,7 @@ function parseScribeResult(
       continue;
     }
     const result = statusFromText(messageText(message));
-    const source = message.aurotroneAutomation;
+    const source = message.maxAutomation;
     if (run?.sharedJobId) {
       if (
         !isRecord(source) ||
@@ -471,7 +471,7 @@ function selectMemoryReport(
     if (!isRecord(message)) {
       return undefined;
     }
-    const meta = message["__aurotrone"];
+    const meta = message["__max"];
     const id = isRecord(meta)
       ? (meta.runId ?? meta.idempotencyKey ?? message.idempotencyKey)
       : message.idempotencyKey;
@@ -517,7 +517,7 @@ function selectMemoryReport(
   };
   const latest = messages.findLastIndex((message) => isUser(message) && isPrompt(message));
   const setup = messages[latest];
-  const metadata = isRecord(setup) ? setup["__aurotrone"] : undefined;
+  const metadata = isRecord(setup) ? setup["__max"] : undefined;
   const answer = {
     memorySources: previousMemorySources(
       isRecord(metadata) ? metadata.knowledgeMemorySources : undefined,

@@ -270,7 +270,7 @@ export async function runPluginsInspectCommand(
         lines.push(`${theme.muted("Failed at:")} ${inspect.plugin.failedAt.toISOString()}`);
       }
       lines.push(
-        `${theme.muted("Format:")} ${terminalText`${inspect.plugin.format ?? "aurotrone"}`}`,
+        `${theme.muted("Format:")} ${terminalText`${inspect.plugin.format ?? "max"}`}`,
       );
       if (inspect.plugin.bundleFormat) {
         lines.push(
@@ -423,7 +423,7 @@ export async function runPluginsInspectCommand(
   process.stderr.write(globalDiagnostics);
   if (output === undefined) {
     failPluginInspect(
-      formatMissingPluginMessage({ id, listCommand: "aurotrone plugins list --json" }),
+      formatMissingPluginMessage({ id, listCommand: "max plugins list --json" }),
       opts.json,
     );
   } else if (opts.json) {

@@ -1,4 +1,4 @@
-import { isSenderIdAllowed } from "aurotrone/plugin-sdk/allow-from";
+import { isSenderIdAllowed } from "max/plugin-sdk/allow-from";
 import {
   projectChannelCommandText,
   type BuildChannelInboundEventContextAsyncParams,
@@ -8,13 +8,13 @@ import {
   formatInboundMediaUnavailableText,
   resolveEnvelopeFormatOptions,
   toLocationContext,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
-import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
-import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { evaluateSupplementalContextVisibility } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { normalizeCommandBody } from "max/plugin-sdk/command-surface";
+import { resolveChannelContextVisibilityMode } from "max/plugin-sdk/context-visibility-runtime";
+import { timestampMsToIsoString } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { evaluateSupplementalContextVisibility } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeAllowFrom } from "./bot-access.js";
 import type { BuildTelegramInboundContextPayloadParams } from "./bot-message-context.session.types.js";
 import type {
@@ -578,7 +578,7 @@ export async function buildTelegramInboundContextPayload(
       historyLimit: isGroup ? historyLimit : dmHistoryLimit,
       beforeTimestampMs: options?.receivedAtMs ?? messageTimestamp,
       minTimestampMs: options?.promptContextMinTimestampMs,
-      senderLabels: { assistant: "Aurotrone", user: "User" },
+      senderLabels: { assistant: "Max", user: "User" },
     },
     access: {
       commands: { authorized: commandAuthorized },

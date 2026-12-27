@@ -35,7 +35,7 @@ export type {
   MSTeamsConfig,
   MSTeamsReplyStyle,
   MSTeamsTeamConfig,
-  AurotroneConfig,
+  MaxConfig,
   ReplyToMode,
   ResolvedTtsPersona,
   SignalReactionNotificationMode,

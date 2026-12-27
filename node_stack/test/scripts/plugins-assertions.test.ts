@@ -43,8 +43,8 @@ const npmArtifact = {
   npmTarballName: "package.tgz",
 };
 const ASSERTIONS_SCRIPT = "scripts/e2e/lib/plugins/assertions.mjs";
-const AUROHUB_ID = "aurotrone-kitchen-sink-fixture";
-const AUROHUB_SPEC = "aurohub:@aurotrone/kitchen-sink";
+const AUROHUB_ID = "max-kitchen-sink-fixture";
+const AUROHUB_SPEC = "aurohub:@max/kitchen-sink";
 const fixtures = createFixtureLifetime();
 const autoCleanupTempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
@@ -67,7 +67,7 @@ function runAssertion(command: string, env: NodeJS.ProcessEnv) {
 function pluginHome(prefix: string) {
   const root = autoCleanupTempDirs.make(prefix);
   const home = path.join(root, "home");
-  const state = path.join(home, ".aurotrone");
+  const state = path.join(home, ".max");
   const scratch = path.join(root, "scratch");
   return {
     root,
@@ -75,9 +75,9 @@ function pluginHome(prefix: string) {
     scratch,
     env: {
       HOME: home,
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-      AUROTRONE_PLUGINS_TMP_DIR: scratch,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: path.join(state, "max.json"),
+      MAX_PLUGINS_TMP_DIR: scratch,
     },
   };
 }
@@ -94,7 +94,7 @@ async function aurohubPreflight(
       ...process.env,
       AUROHUB_PLUGIN_ID: AUROHUB_ID,
       AUROHUB_PLUGIN_SPEC: AUROHUB_SPEC,
-      AUROTRONE_AUROHUB_URL: origin,
+      MAX_AUROHUB_URL: origin,
       ...env,
     },
     undefined,
@@ -116,7 +116,7 @@ function writeFixtureServerShims(
     path.join(binDir, "node"),
     [
       "#!/bin/bash",
-      'printf "%s\\n" "$$" >"$AUROTRONE_TEST_FIXTURE_SERVER_PID"',
+      'printf "%s\\n" "$$" >"$MAX_TEST_FIXTURE_SERVER_PID"',
       `trap '${termAction}' TERM`,
       "while true; do /bin/sleep 1; done",
       "",
@@ -176,7 +176,7 @@ async function useRegistry(
 ) {
   const root = options.portFile
     ? path.dirname(options.portFile)
-    : autoCleanupTempDirs.make("aurotrone-plugin-registry-");
+    : autoCleanupTempDirs.make("max-plugin-registry-");
   const portFile = options.portFile ?? path.join(root, "port");
   const tarballPath =
     options.tarballPath ?? path.join(root, options.tarballName ?? "demo-plugin.tgz");
@@ -195,7 +195,7 @@ async function useRegistry(
         ...(preload ? ["--import", pathToFileURL(preload).href] : []),
         path.resolve("scripts/e2e/lib/plugins/npm-registry-server.mjs"),
         portFile,
-        options.packageName ?? "@aurotrone/demo-plugin-npm",
+        options.packageName ?? "@max/demo-plugin-npm",
         options.version ?? "1.0.0",
         tarballPath,
       ],
@@ -203,7 +203,7 @@ async function useRegistry(
         cwd: options.cwd ?? process.cwd(),
         env: {
           ...process.env,
-          ...(upstream ? { AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream.origin } : {}),
+          ...(upstream ? { MAX_NPM_REGISTRY_UPSTREAM: upstream.origin } : {}),
           ...options.env,
         },
         stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -254,7 +254,7 @@ async function assertRegistryRecovers(
   const response = await requestFixtureRegistry(registry.port, requestPath);
   expect(response.statusCode, registry.diagnostic.text()).toBe(statusCode);
   expect(response.body).toContain(body);
-  const local = await requestFixtureRegistry(registry.port, "/@aurotrone%2Fdemo-plugin-npm");
+  const local = await requestFixtureRegistry(registry.port, "/@max%2Fdemo-plugin-npm");
   expect(local.statusCode, registry.diagnostic.text()).toBe(200);
   expect(registry.child.exitCode, registry.diagnostic.text()).toBeNull();
   return local;
@@ -274,17 +274,17 @@ async function useUpstream(listener: RequestListener) {
 
 describe("plugins Docker assertions", () => {
   it("preserves caller-provided plugin sweep scratch roots", () => {
-    const root = autoCleanupTempDirs.make("aurotrone-plugin-sweep-caller-");
+    const root = autoCleanupTempDirs.make("max-plugin-sweep-caller-");
     const scratchRoot = path.join(root, "scratch");
     const result = runPluginsSweepShell(
       `
 set -euo pipefail
-export AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY=1
-export AUROTRONE_PLUGINS_TMP_DIR="$SCRATCH_ROOT"
+export MAX_PLUGINS_SWEEP_SOURCE_ONLY=1
+export MAX_PLUGINS_TMP_DIR="$SCRATCH_ROOT"
 source scripts/e2e/lib/plugins/sweep.sh
-test -d "$AUROTRONE_PLUGINS_TMP_DIR"
-cleanup_aurotrone_plugins_sweep
-test -d "$AUROTRONE_PLUGINS_TMP_DIR"
+test -d "$MAX_PLUGINS_TMP_DIR"
+cleanup_max_plugins_sweep
+test -d "$MAX_PLUGINS_TMP_DIR"
 `,
       { SCRATCH_ROOT: scratchRoot },
     );
@@ -300,7 +300,7 @@ test -d "$AUROTRONE_PLUGINS_TMP_DIR"
   ])(
     "bounds $mode diagnostics (exit $status, trace $traceValue, changed: $changeAfterSource)",
     (testCase) => {
-      const root = autoCleanupTempDirs.make("aurotrone-plugin-sweep-diagnostics-");
+      const root = autoCleanupTempDirs.make("max-plugin-sweep-diagnostics-");
       const outputFile = path.join(root, "plugins-git-inspect.json");
       const capturedOutput = `DO_NOT_DUMP_CAPTURED_PLUGIN_OUTPUT\n${"x".repeat(32 * 1024)}\nCAPTURED_PLUGIN_OUTPUT_TAIL`;
       const fixtureApiKey = ["sk", "proj", "plugin", "fixture", "secret"].join("-");
@@ -311,27 +311,27 @@ test -d "$AUROTRONE_PLUGINS_TMP_DIR"
       const capturedError = `DO_NOT_DUMP_PLUGIN_STDERR_PREFIX\n${"y".repeat(32 * 1024)}\n${startOfLineApiKey}\nPLUGIN_STDERR_TAIL_MARKER task-runner Authorization: Bearer plugin-fixture-bearer OPENAI_API_KEY=${fixtureApiKey} [${punctuationApiKey}]\n${boundaryApiKey}`;
       const command =
         testCase.mode === "capture"
-          ? 'run_plugins_aurotrone_capture "$OUTPUT_FILE" plugins inspect demo-plugin --runtime --json'
-          : 'run_plugins_aurotrone_logged install-git plugins install "git:file:///tmp/fixture@revision" --force';
+          ? 'run_plugins_max_capture "$OUTPUT_FILE" plugins inspect demo-plugin --runtime --json'
+          : 'run_plugins_max_logged install-git plugins install "git:file:///tmp/fixture@revision" --force';
 
       const result = runPluginsSweepShell(
         `
 set -euo pipefail
-export AUROTRONE_PLUGINS_SWEEP_SOURCE_ONLY=1
-export AUROTRONE_PLUGINS_TMP_DIR="$SCRATCH_ROOT"
-export AUROTRONE_PLUGINS_CLI_TIMEOUT=1s
-export AUROTRONE_ENTRY=fixture-entry
+export MAX_PLUGINS_SWEEP_SOURCE_ONLY=1
+export MAX_PLUGINS_TMP_DIR="$SCRATCH_ROOT"
+export MAX_PLUGINS_CLI_TIMEOUT=1s
+export MAX_ENTRY=fixture-entry
 source scripts/e2e/lib/plugins/sweep.sh
 ${
   testCase.changeAfterSource
-    ? `export AUROTRONE_PLUGIN_LIFECYCLE_TRACE=${shellQuote(testCase.traceValue)}`
+    ? `export MAX_PLUGIN_LIFECYCLE_TRACE=${shellQuote(testCase.traceValue)}`
     : ""
 }
 umask 000
-aurotrone_e2e_maybe_timeout() {
+max_e2e_maybe_timeout() {
   local raw_stderr_file
   local raw_stderr_mode
-  for raw_stderr_file in "$SCRATCH_ROOT"/aurotrone-plugin-stderr.*; do
+  for raw_stderr_file in "$SCRATCH_ROOT"/max-plugin-stderr.*; do
     [[ -f "$raw_stderr_file" ]] || return 86
     if raw_stderr_mode="$(stat -f '%Lp' "$raw_stderr_file" 2>/dev/null)"; then
       :
@@ -344,7 +344,7 @@ aurotrone_e2e_maybe_timeout() {
   done
   printf '%s\\n' "$CAPTURED_OUTPUT"
   printf '%s\\n' "$CAPTURED_STDERR" >&2
-  if [[ "\${AUROTRONE_PLUGIN_LIFECYCLE_TRACE:-}" == "1" ]]; then
+  if [[ "\${MAX_PLUGIN_LIFECYCLE_TRACE:-}" == "1" ]]; then
     printf '%s\\n' '[plugins:lifecycle] shim' >&2
   fi
   return "$CAPTURE_STATUS"
@@ -355,8 +355,8 @@ ${command}
           CAPTURED_OUTPUT: capturedOutput,
           CAPTURED_STDERR: capturedError,
           CAPTURE_STATUS: String(testCase.status),
-          AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES: "192",
-          AUROTRONE_PLUGIN_LIFECYCLE_TRACE: testCase.changeAfterSource ? "0" : testCase.traceValue,
+          MAX_DOCKER_E2E_LOG_PRINT_BYTES: "192",
+          MAX_PLUGIN_LIFECYCLE_TRACE: testCase.changeAfterSource ? "0" : testCase.traceValue,
           OUTPUT_FILE: outputFile,
           SCRATCH_ROOT: root,
         },
@@ -382,7 +382,7 @@ ${command}
       }
       expect(
         readdirSync(root).filter(
-          (name) => name.startsWith("aurotrone-plugin-") || name.endsWith(".stderr.log"),
+          (name) => name.startsWith("max-plugin-") || name.endsWith(".stderr.log"),
         ),
       ).toEqual([]);
 
@@ -406,7 +406,7 @@ ${command}
   );
 
   it("replaces both npm registry environment spellings", () => {
-    const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-routing-");
+    const root = autoCleanupTempDirs.make("max-plugin-npm-fixture-routing-");
     writeFileSync(path.join(root, "fixture.tgz"), "fixture package archive");
     const result = runPluginsSweepShell(
       `
@@ -436,7 +436,7 @@ done
   });
 
   it.each([false, true])("cleans timed-out npm fixture children (stubborn=%s)", (stubborn) => {
-    const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-cleanup-");
+    const root = autoCleanupTempDirs.make("max-plugin-npm-fixture-cleanup-");
     const binDir = path.join(root, "bin");
     const fixtureDir = path.join(root, "fixture");
     const cleanupPath = path.join(root, "caller-cleanup");
@@ -460,11 +460,11 @@ done
       {
         ...(stubborn
           ? {
-              AUROTRONE_PLUGINS_FIXTURE_STOP_ATTEMPTS: "2",
-              AUROTRONE_PLUGINS_FIXTURE_STOP_INTERVAL_SECONDS: "0.05",
+              MAX_PLUGINS_FIXTURE_STOP_ATTEMPTS: "2",
+              MAX_PLUGINS_FIXTURE_STOP_INTERVAL_SECONDS: "0.05",
             }
           : {}),
-        AUROTRONE_TEST_FIXTURE_SERVER_PID: pidPath,
+        MAX_TEST_FIXTURE_SERVER_PID: pidPath,
         PATH: `${binDir}${path.delimiter}/usr/bin${path.delimiter}/bin`,
       },
     );
@@ -485,7 +485,7 @@ done
     { initial: "12345", fault: "rename", label: "failed replacement" },
   ])("publishes complete registry port bytes: $label", ({ initial, fault }, { signal }) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("aurotrone-plugin-npm-publication-");
+      const root = fixtures.createTempDir("max-plugin-npm-publication-");
       const registryScript = "scripts/e2e/lib/plugins/npm-registry-server.mjs";
       for (const file of [registryScript, "scripts/lib/bounded-response.mjs"]) {
         mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
@@ -554,12 +554,12 @@ fs.renameSync = (source, destination) => {
           cwd: root,
           env: {
             ...process.env,
-            AUROTRONE_NPM_REGISTRY_PORT: "0",
-            AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-            AUROTRONE_NPM_REGISTRY_UPSTREAM: "",
-            AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
-            AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "",
-            AUROTRONE_NPM_REGISTRY_DIST_TAGS: "",
+            MAX_NPM_REGISTRY_PORT: "0",
+            MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+            MAX_NPM_REGISTRY_UPSTREAM: "",
+            MAX_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
+            MAX_NPM_REGISTRY_MERGE_UPSTREAM: "",
+            MAX_NPM_REGISTRY_DIST_TAGS: "",
           },
           signal,
           killSignal: "SIGKILL",
@@ -630,7 +630,7 @@ fs.renameSync = (source, destination) => {
       const registry = await useRegistry(signal);
       const valid = await assertRegistryRecovers(registry, "/%", 404, "not found");
       expect(JSON.parse(valid.body)).toMatchObject({
-        name: "@aurotrone/demo-plugin-npm",
+        name: "@max/demo-plugin-npm",
         "dist-tags": { latest: "1.0.0" },
       });
     }));
@@ -640,14 +640,14 @@ fs.renameSync = (source, destination) => {
       const archive = "scoped candidate package archive";
       const { port, diagnostic: stderr } = await useRegistry(signal, {
         archive,
-        tarballName: "aurotrone-ai-2026.7.34.tgz",
-        packageName: "@aurotrone/ai",
+        tarballName: "max-ai-2026.7.34.tgz",
+        packageName: "@max/ai",
         version: "2026.7.34",
       });
       for (const pathname of [
-        "/@aurotrone/ai/-/ai-2026.7.34.tgz",
-        "/@aurotrone%2Fai/-/ai-2026.7.34.tgz",
-        "/@aurotrone%2Fai/-/aurotrone-ai-2026.7.34.tgz",
+        "/@max/ai/-/ai-2026.7.34.tgz",
+        "/@max%2Fai/-/ai-2026.7.34.tgz",
+        "/@max%2Fai/-/max-ai-2026.7.34.tgz",
       ]) {
         const response = await requestFixtureRegistry(port, pathname);
         expect(response.statusCode, `${pathname}: ${stderr.text()}`).toBe(200);
@@ -658,22 +658,22 @@ fs.renameSync = (source, destination) => {
 
   it("uses request origins for drive-qualified tarballs", ({ signal }) =>
     fixtures.run(async () => {
-      const root = autoCleanupTempDirs.make("aurotrone-plugin-npm-fixture-package-");
+      const root = autoCleanupTempDirs.make("max-plugin-npm-fixture-package-");
       const packageDir = path.join(root, "package");
       const portFile = path.join(root, "port");
       const archiveDir = process.platform === "win32" ? root : "D:/packages";
-      const tarballPath = path.join(archiveDir, "aurotrone.tgz");
+      const tarballPath = path.join(archiveDir, "max.tgz");
       mkdirSync(path.resolve(root, archiveDir), { recursive: true });
       mkdirSync(packageDir);
-      const dependencies = { "@aurotrone/ai": "2026.7.1-beta.3", zod: "4.3.6" };
+      const dependencies = { "@max/ai": "2026.7.1-beta.3", zod: "4.3.6" };
       const optionalDependencies = { "sqlite-vec": "0.1.7-alpha.2" };
       writeJson(path.join(packageDir, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.7.1-beta.3",
         dependencies,
         optionalDependencies,
       });
-      const packed = spawnSync("tar", ["-czf", "aurotrone.tgz", "-C", root, "package"], {
+      const packed = spawnSync("tar", ["-czf", "max.tgz", "-C", root, "package"], {
         cwd: path.resolve(root, archiveDir),
         encoding: "utf8",
       });
@@ -683,15 +683,15 @@ fs.renameSync = (source, destination) => {
         portFile,
         tarballPath,
         cwd: root,
-        packageName: "aurotrone",
+        packageName: "max",
         version: "2026.7.1-beta.3",
         env: {
-          AUROTRONE_NPM_REGISTRY_DIST_TAGS: "latest=0.0.0,beta=2026.7.1-beta.3",
+          MAX_NPM_REGISTRY_DIST_TAGS: "latest=0.0.0,beta=2026.7.1-beta.3",
           TAR_OPTIONS: "--rsh-command=false",
         },
       });
 
-      const response = await requestFixtureRegistry(port, "/aurotrone", {
+      const response = await requestFixtureRegistry(port, "/max", {
         host: `192.0.2.2:${port}`,
       });
       const metadata = JSON.parse(response.body);
@@ -706,7 +706,7 @@ fs.renameSync = (source, destination) => {
       }).toEqual({
         dependencies,
         optionalDependencies,
-        tarball: `http://192.0.2.2:${port}/aurotrone/-/aurotrone.tgz`,
+        tarball: `http://192.0.2.2:${port}/max/-/max.tgz`,
       });
     }));
 
@@ -714,7 +714,7 @@ fs.renameSync = (source, destination) => {
     "projects upstream tarballs per request origin (merged=%s)",
     (merged, { signal }) =>
       fixtures.run(async () => {
-        const packageName = merged ? "@aurotrone/demo-plugin-npm" : "upstream-package";
+        const packageName = merged ? "@max/demo-plugin-npm" : "upstream-package";
         const externalTarball = "https://external.invalid/upstream-package.tgz";
         let upstreamRequests = 0;
         const { port } = await useRegistry(signal, {
@@ -735,7 +735,7 @@ fs.renameSync = (source, destination) => {
             });
             response.end(compressedBody);
           },
-          env: { AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: merged ? "1" : "" },
+          env: { MAX_NPM_REGISTRY_MERGE_UPSTREAM: merged ? "1" : "" },
         });
 
         for (const host of [`192.0.2.2:${port}`, `192.0.2.3:${port}`]) {
@@ -882,21 +882,21 @@ fs.renameSync = (source, destination) => {
     }));
 
   it("gates pre-marker uninstall on the resolved legacy profile", () => {
-    const { state, scratch, env } = pluginHome("aurotrone-plugins-assertions-");
+    const { state, scratch, env } = pluginHome("max-plugins-assertions-");
     writeJson(path.join(scratch, "plugins2-uninstalled.json"), { plugins: [] });
     writeFileSync(
       path.join(scratch, "plugins2-install-path.txt"),
       path.join(state, "extensions", "demo-plugin-tgz"),
     );
     writeJson(path.join(state, "plugins", "installs.json"), { installRecords: {} });
-    for (const overrides of [{}, { AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1" }]) {
+    for (const overrides of [{}, { MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1" }]) {
       const current = runAssertion("plugin-tgz-removed", { ...env, ...overrides });
       expect(current.status).not.toBe(0);
       expect(current.stderr).toContain("exact disabled uninstall marker missing");
     }
     const legacy = runAssertion("plugin-tgz-removed", {
       ...env,
-      AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: "legacy",
+      MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE: "legacy",
     });
 
     expect(legacy.status).toBe(0);
@@ -915,7 +915,7 @@ fs.renameSync = (source, destination) => {
     ({ boundary, standaloneHost }) => {
       const escaped = boundary === "managed root";
       const wrongPeerTarget = boundary === "peer host";
-      const { root, state, scratch, env } = pluginHome("aurotrone-plugins-aurohub-path-");
+      const { root, state, scratch, env } = pluginHome("max-plugins-aurohub-path-");
       const extensionsRoot = path.join(state, "extensions");
       const installPath = escaped
         ? `${extensionsRoot}${path.sep}..${path.sep}escaped-aurohub`
@@ -930,7 +930,7 @@ fs.renameSync = (source, destination) => {
         artifactFormat: "zip",
         artifactKind: "legacy-zip",
         aurohubFamily: "code-plugin",
-        aurohubPackage: "@aurotrone/kitchen-sink",
+        aurohubPackage: "@max/kitchen-sink",
         installPath,
         source: "aurohub",
         spec: AUROHUB_SPEC,
@@ -942,7 +942,7 @@ fs.renameSync = (source, destination) => {
         if (wrongPeerTarget) {
           mkdirSync(peerTarget);
         }
-        const peerPath = path.join(installPath, "node_modules", "aurotrone");
+        const peerPath = path.join(installPath, "node_modules", "max");
         if (boundary === "peer symlink") {
           mkdirSync(peerPath);
         } else {
@@ -972,7 +972,7 @@ fs.renameSync = (source, destination) => {
         ...env,
         AUROHUB_PLUGIN_ID: AUROHUB_ID,
         AUROHUB_PLUGIN_SPEC: AUROHUB_SPEC,
-        AUROTRONE_E2E_HOST_ROOT: standaloneHost ? expectedHostRoot : "",
+        MAX_E2E_HOST_ROOT: standaloneHost ? expectedHostRoot : "",
       });
 
       if (boundary === "valid peer") {
@@ -985,9 +985,9 @@ fs.renameSync = (source, destination) => {
       } else {
         const expectedError =
           boundary === "peer symlink"
-            ? `AuroHub aurotrone peer is not a symlink: ${path.join(installPath, "node_modules", "aurotrone")}`
+            ? `AuroHub max peer is not a symlink: ${path.join(installPath, "node_modules", "max")}`
             : wrongPeerTarget
-              ? `expected AuroHub aurotrone peer ${realpathSync(path.join(root, "other-host"))} to target ${realpathSync(expectedHostRoot)}`
+              ? `expected AuroHub max peer ${realpathSync(path.join(root, "other-host"))} to target ${realpathSync(expectedHostRoot)}`
               : `AuroHub isolated dependency resolved outside ${installPath}: ${realpathSync(path.join(root, "other-dependency", "package.json"))}`;
         expect(result.stderr.match(/^(?:Error|error): (.*)$/m)?.[1]).toBe(expectedError);
       }
@@ -1005,11 +1005,11 @@ fs.renameSync = (source, destination) => {
             requests += 1;
             response.end("{}");
           },
-          { AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: timeoutMs },
+          { MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: timeoutMs },
         );
         expect(result.status).not.toBe(0);
         expect(result.stderr).toContain(
-          `invalid AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: ${timeoutMs}`,
+          `invalid MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: ${timeoutMs}`,
         );
         expect(result.stderr).not.toContain("TimeoutOverflowWarning");
         expect(requests).toBe(0);
@@ -1029,11 +1029,11 @@ fs.renameSync = (source, destination) => {
             });
           });
         },
-        { AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: "2147483647" },
+        { MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: "2147483647" },
       );
       expect(result.status).toBe(0);
       expect(result.stdout).toContain(
-        "Using AuroHub package @aurotrone/kitchen-sink (code-plugin).",
+        "Using AuroHub package @max/kitchen-sink (code-plugin).",
       );
       expect(result.stderr).not.toContain("TimeoutOverflowWarning");
     }));
@@ -1060,16 +1060,16 @@ fs.renameSync = (source, destination) => {
           {
             NODE_OPTIONS: bodyTimeout
               ? `--import=data:text/javascript,${encodeURIComponent(
-                  "const response = await fetch(process.env.AUROTRONE_AUROHUB_URL); globalThis.fetch = async () => response;",
+                  "const response = await fetch(process.env.MAX_AUROHUB_URL); globalThis.fetch = async () => response;",
                 )}`
               : process.env.NODE_OPTIONS,
-            ...(bodyLimit ? { AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_BODY_MAX_BYTES: "16" } : {}),
-            AUROTRONE_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: timeout,
+            ...(bodyLimit ? { MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_BODY_MAX_BYTES: "16" } : {}),
+            MAX_PLUGINS_E2E_AUROHUB_PREFLIGHT_TIMEOUT_MS: timeout,
           },
         );
 
         expect(result.status).not.toBe(0);
-        const label = `AuroHub package preflight${bodyTimeout || bodyLimit ? " response" : ""} for @aurotrone/kitchen-sink`;
+        const label = `AuroHub package preflight${bodyTimeout || bodyLimit ? " response" : ""} for @max/kitchen-sink`;
         expect(result.stderr).toContain(
           `${label} ${bodyLimit ? "response body exceeded 16 bytes" : `timed out after ${timeout}ms`}`,
         );

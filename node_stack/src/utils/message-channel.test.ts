@@ -34,13 +34,13 @@ describe("message-channel", () => {
   });
 
   it("classifies the browser copilot as a dedicated browser operator UI", () => {
-    const client = { id: "aurotrone-browser-copilot", mode: "ui" };
+    const client = { id: "max-browser-copilot", mode: "ui" };
     expect(channels.isBrowserCopilotClient(client)).toBe(true);
     expect(channels.isBrowserOperatorUiClient(client)).toBe(true);
     expect(channels.isOperatorUiClient(client)).toBe(true);
     expect(channels.isBrowserCopilotClient({ id: "webchat", mode: "webchat" })).toBe(false);
     expect(
-      channels.isBrowserCopilotClient({ id: "aurotrone-browser-copilot", mode: "webchat" }),
+      channels.isBrowserCopilotClient({ id: "max-browser-copilot", mode: "webchat" }),
     ).toBe(true);
   });
 
@@ -61,7 +61,7 @@ describe("message-channel", () => {
   });
 
   it("reads Matrix markdown capability from bundled channel catalog metadata", async () => {
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
     vi.resetModules();
     try {
       const module = await import("./message-channel.js");

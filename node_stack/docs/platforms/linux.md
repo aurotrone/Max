@@ -14,27 +14,27 @@ opt-in. Use `pnpm` rather than Bun to install dependencies.
 
 ## Desktop companion
 
-The Aurotrone Linux companion is a Tauri desktop app for local and remote
-Gateways. It can set up a local Gateway on the bundled Aurotrone Bun fork, find
+The Max Linux companion is a Tauri desktop app for local and remote
+Gateways. It can set up a local Gateway on the bundled Max Bun fork, find
 nearby Gateways, and open each Control UI in its own window. It installs the
-Aurotrone CLI for new terminals and stays in the system tray when its window is
+Max CLI for new terminals and stays in the system tray when its window is
 closed. Importing Claude Code, Codex, or Hermes memories is offered during
 onboarding and under **Settings → Import Memory**.
 
 On Windows, use [Windows Hub](/platforms/windows#recommended-windows-hub); stable
 downloads of the [Windows Tauri app](/platforms/windows#backup-tauri-desktop-app)
 are paused. The macOS Tauri build is an opt-in test bundle named
-**Aurotrone-Tauri**, separate from the [native macOS app](/platforms/macos).
+**Max-Tauri**, separate from the [native macOS app](/platforms/macos).
 
 ### Download
 
-Stable releases attach `Aurotrone-<version>-amd64.deb`,
-`Aurotrone-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
-[GitHub release](https://github.com/aurotrone/aurotrone/releases). Linux files can
+Stable releases attach `Max-<version>-amd64.deb`,
+`Max-<version>-amd64.AppImage`, and `SHA256SUMS.linux-app.txt` to the
+[GitHub release](https://github.com/max/Max/releases). Linux files can
 appear after the Gateway release; download only from a release that lists them.
 
 ```bash
-sudo apt install ./Aurotrone-<version>-amd64.deb
+sudo apt install ./Max-<version>-amd64.deb
 ```
 
 Or mark the AppImage executable and run it. AppImages need FUSE 2
@@ -62,11 +62,11 @@ Gateway service.
 
 An experimental AOT runtime is available from source for glibc Linux x64/arm64
 and the Apple silicon macOS Tauri build (macOS 26.2+), not Windows. Set
-`AUROTRONE_DESKTOP_RUNTIME=aot` and `AUROTRONE_DESKTOP_AOT_ARTIFACT` to a prebuilt
+`MAX_DESKTOP_RUNTIME=aot` and `MAX_DESKTOP_AOT_ARTIFACT` to a prebuilt
 [standalone artifact](/install/standalone#desktop-app-artifacts), keeping its
-`manifest.json` and runtime files together. `AUROTRONE_DESKTOP_RUNTIME=jit`
+`manifest.json` and runtime files together. `MAX_DESKTOP_RUNTIME=jit`
 switches back; release builds use JIT. See the
-[Linux app README](https://github.com/aurotrone/aurotrone/blob/main/apps/linux/README.md#select-jit-or-experimental-aot)
+[Linux app README](https://github.com/max/Max/blob/main/apps/linux/README.md#select-jit-or-experimental-aot)
 and [Bun compatibility](/install/bun-compatibility).
 
 ### First-run setup
@@ -130,11 +130,11 @@ runtime.
 To return to a [supported Node version](/install/node-compatibility), run:
 
 ```sh
-aurotrone gateway install --force --runtime node
+max gateway install --force --runtime node
 ```
 
 For a specific executable, use
-`aurotrone gateway install --force --runtime-path /absolute/path/to/node-or-bun`.
+`max gateway install --force --runtime-path /absolute/path/to/node-or-bun`.
 
 ### Chrome extension setup
 
@@ -148,7 +148,7 @@ this installer. See [Chrome extension](/tools/chrome-extension).
 
 Toggle **Settings → This computer → Capabilities → Desktop sharing** (**This
 Mac** on macOS). It is on by default unless you set `desktop.host.enabled: false`.
-It requires a local Aurotrone CLI, even with a remote Gateway, and an
+It requires a local Max CLI, even with a remote Gateway, and an
 authenticated local VNC server (on macOS, enable **Screen Sharing**). Approve the
 desktop capability on the Primary Gateway, then open it from **Systems**. Closing
 the window to the tray does not stop sharing; quitting does. See
@@ -168,7 +168,7 @@ host sleeps and resumes it after wake.
 
 H.264/MP4, AAC, and MP3 need GStreamer `libav` and/or `plugins-bad`; other common
 formats need `plugins-good`. The `.deb` and AppImage include all three. To
-[build from source](https://github.com/aurotrone/aurotrone/blob/main/apps/linux/README.md#packaging),
+[build from source](https://github.com/max/Max/blob/main/apps/linux/README.md#packaging),
 install:
 
 ```bash
@@ -182,11 +182,11 @@ For a blank or frozen window on a Pi with Mesa (source-built ARM64), quit fully
 and launch with:
 
 ```bash
-WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 aurotrone-desktop
+WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 max-desktop
 ```
 
-For memory pressure, try `JSC_useJIT=false aurotrone-desktop`, which trades
-JavaScript speed for memory. For an AppImage, replace `aurotrone-desktop` with its
+For memory pressure, try `JSC_useJIT=false max-desktop`, which trades
+JavaScript speed for memory. For an AppImage, replace `max-desktop` with its
 path. For headless hosts, see [Raspberry Pi swap setup](/install/raspberry-pi#setup).
 
 ### Quick Chat
@@ -227,8 +227,8 @@ The CLI is the simplest option for a headless server or VPS:
 1. Install [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a
    WAL-reset-safe linked SQLite library. Node 26 is recommended. For security,
    Node 24.24.0+ on 24.x or Node 26.15.1+ is strongly recommended.
-2. On npm 12 or npm 11.16+, run `npm i -g aurotrone@latest --allow-scripts=aurotrone`. On npm 11.15 and earlier, omit `--allow-scripts=aurotrone`.
-3. `aurotrone onboard --install-daemon`
+2. On npm 12 or npm 11.16+, run `npm i -g max@latest --allow-scripts=max`. On npm 11.15 and earlier, omit `--allow-scripts=max`.
+3. `max onboard --install-daemon`
 4. From your laptop: `ssh -N -L 18789:127.0.0.1:18789 <user>@<host>`
 5. Open `http://127.0.0.1:18789/` and authenticate with the configured shared
    secret (token by default; password if `gateway.auth.mode` is `"password"`).
@@ -237,7 +237,7 @@ Full guides: [Linux Server](/vps) and the [exe.dev](/install/exe-dev) example.
 
 ## Node capabilities
 
-The bundled Linux Node plugin gives the CLI `aurotrone node` service device capabilities without the desktop app:
+The bundled Linux Node plugin gives the CLI `max node` service device capabilities without the desktop app:
 
 | Capability                              | Default | Requirement                                                           |
 | --------------------------------------- | ------- | --------------------------------------------------------------------- |
@@ -264,8 +264,8 @@ The bundled Linux Node plugin gives the CLI `aurotrone node` service device capa
 Restart the node service after changing these settings, then approve the node's command surface on the Gateway (separate from device pairing):
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <requestId>
+max nodes pending
+max nodes approve <requestId>
 ```
 
 The service user needs camera access (commonly the `video` group) and a GeoClue policy that permits location. `camera.snap` and `camera.clip` must also be listed in `gateway.nodes.commands.allow`. See [Camera capture](/nodes/camera) and [Location command](/nodes/location-command).
@@ -278,30 +278,30 @@ The service user needs camera access (commonly the `video` group) and a GeoClue 
 
 ## Gateway service (systemd)
 
-`aurotrone gateway install` (or `aurotrone onboard --install-daemon`, or
-`aurotrone configure` with "Gateway service") installs a systemd **user** unit.
-Repair or migrate it with `aurotrone doctor`. For a **system**-level unit on shared
+`max gateway install` (or `max onboard --install-daemon`, or
+`max configure` with "Gateway service") installs a systemd **user** unit.
+Repair or migrate it with `max doctor`. For a **system**-level unit on shared
 or always-on hosts, see the
 [Gateway runbook](/gateway#supervision-and-service-lifecycle).
 
 On hosts without systemd, run the Gateway in the foreground or under your own
-supervisor, such as rc.d. `aurotrone gateway status --deep` then reports
+supervisor, such as rc.d. `max gateway status --deep` then reports
 **no supported service manager detected**. Restart the Gateway yourself after
 updates.
 
 Write a unit by hand only for a custom setup. Minimal user-unit example
-(`~/.config/systemd/user/aurotrone-gateway[-<profile>].service`):
+(`~/.config/systemd/user/max-gateway[-<profile>].service`):
 
 ```ini
 [Unit]
-Description=Aurotrone Gateway (profile: <profile>)
+Description=Max Gateway (profile: <profile>)
 After=network-online.target
 Wants=network-online.target
 StartLimitBurst=10
 StartLimitIntervalSec=300
 
 [Service]
-ExecStart=/usr/local/bin/aurotrone gateway --port 18789
+ExecStart=/usr/local/bin/max gateway --port 18789
 Restart=always
 RestartSec=5
 RestartPreventExitStatus=78
@@ -320,7 +320,7 @@ WantedBy=default.target
 Enable it:
 
 ```bash
-systemctl --user enable --now aurotrone-gateway[-<profile>].service
+systemctl --user enable --now max-gateway[-<profile>].service
 ```
 
 In custom units:
@@ -336,7 +336,7 @@ Host shutdown can cut the Gateway's five-minute drain short, because it also sto
 `user@<uid>.service` (Ubuntu 24.04 allows it five seconds). Doctor and Gateway
 status warn when that timeout is below 90 seconds. Check it with
 `systemctl show user@$(id -u).service -p TimeoutStopUSec`, and raise it in
-`/etc/systemd/system/user@<uid>.service.d/zz-aurotrone-stop-timeout.conf`:
+`/etc/systemd/system/user@<uid>.service.d/zz-max-stop-timeout.conf`:
 
 ```ini
 [Service]
@@ -352,7 +352,7 @@ Use `330` for the full drain at the cost of slower shutdowns. Then run
 
 On systemd 254+ with cgroup v2, managed units run agent commands in an
 `agent-exec` cgroup, separate from the Gateway. No setting is needed. Without
-writable delegation, Aurotrone runs without isolation and logs the reason at
+writable delegation, Max runs without isolation and logs the reason at
 startup.
 
 | Limit         | `agent-exec` value                                                                                     |
@@ -365,8 +365,8 @@ If the state directory's filesystem has no block device (for example ZFS, tmpfs,
 overlayfs, or NFS, including default Proxmox LXC containers), agent disk IO is
 not capped and the Gateway logs an `IO ceiling skipped` warning.
 
-To enable isolation on an older managed unit, run `aurotrone doctor --fix` or
-`aurotrone gateway install --force`. For a custom unit, add the two `Delegate`
+To enable isolation on an older managed unit, run `max doctor --fix` or
+`max gateway install --force`. For a custom unit, add the two `Delegate`
 lines above. On Bun, isolating terminal (PTY) commands also requires `node` on
 `PATH`.
 
@@ -386,14 +386,14 @@ missing, reboot or check enclosing slices for settings such as
 
 ### Child-first OOM policy
 
-When memory runs out, Aurotrone makes its child processes the kernel's preferred
+When memory runs out, Max makes its child processes the kernel's preferred
 victims so the Gateway survives. Commands, PTY shells, MCP stdio servers, local
-model and embedding services, Aurotrone-launched browsers, and file and SQLite
+model and embedding services, Max-launched browsers, and file and SQLite
 helpers get `oom_score_adj` `1000`. Sandbox backends keep their own policy.
 
 To check a child, run `cat /proc/<child-pid>/oom_score_adj`. The adjustment is
 skipped when `/bin/sh` is unavailable, `/proc` is not writable, or the child
-environment sets `AUROTRONE_CHILD_OOM_SCORE_ADJ` to `0`, `false`, `no`, or `off`.
+environment sets `MAX_CHILD_OOM_SCORE_ADJ` to `0`, `false`, `no`, or `off`.
 Use that opt-out only for diagnosis; it makes the Gateway more likely to be
 killed. Local model and embedding services also skip it when their environment
 defines `SHELLOPTS`, `BASHOPTS`, or a `BASH_FUNC_*` key.

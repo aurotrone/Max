@@ -22,7 +22,7 @@ export type { BlockedLegacyOpenAICodexProviderPlan } from "./legacy-config-migra
 export const UTILITY_MODEL_SEPARATION_LEGACY_ISSUE = {
   path: "agents",
   message:
-    'Legacy implicit primary model selection needs preservation before separating utility models. Run "aurotrone doctor --fix"; dynamic catalog IDs need an explicit primary model.',
+    'Legacy implicit primary model selection needs preservation before separating utility models. Run "max doctor --fix"; dynamic catalog IDs need an explicit primary model.',
 };
 
 export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS: LegacyConfigMigrationSpec[] = [
@@ -31,7 +31,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS: LegacyConfigMigrationSpec[
     legacyRules: [
       {
         path: ["defaultModel"],
-        message: 'defaultModel moved to agents.defaults.model. Run "aurotrone doctor --fix".',
+        message: 'defaultModel moved to agents.defaults.model. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -81,7 +81,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS: LegacyConfigMigrationSpec[
       {
         path: ["models", "pricing"],
         message:
-          'models.pricing is retired because pricing ships with the hosted catalog; run "aurotrone doctor --fix" to remove it.',
+          'models.pricing is retired because pricing ships with the hosted catalog; run "max doctor --fix" to remove it.',
       },
     ],
     apply: (raw, changes) => {
@@ -101,7 +101,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS: LegacyConfigMigrationSpec[
       {
         path: ["models", "providers"],
         message:
-          'models.providers.codex and models.providers.openai-codex are legacy; run "aurotrone doctor --fix" to move them to models.providers.openai.',
+          'models.providers.codex and models.providers.openai-codex are legacy; run "max doctor --fix" to move them to models.providers.openai.',
         match: (value, root) => codex.hasAutoFixableLegacyOpenAICodexProvider(value, root),
       },
     ],
@@ -130,7 +130,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_MODELS: LegacyConfigMigrationSpec[
       {
         path: ["agents", "defaults", "models"],
         message:
-          'Legacy agents.defaults.models restricts model overrides; run "aurotrone doctor --fix" to migrate valid refs to agents.defaults.modelPolicy.allow.',
+          'Legacy agents.defaults.models restricts model overrides; run "max doctor --fix" to migrate valid refs to agents.defaults.modelPolicy.allow.',
         match: (_value, root) => collectLegacyDefaultModelAllowRefs(root) !== null,
       },
       {

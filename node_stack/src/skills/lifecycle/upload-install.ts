@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ArchiveLogger } from "../../infra/archive.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { installSkillArchiveFromPath } from "./archive-install.js";
@@ -12,7 +12,7 @@ import {
 export const UPLOADED_SKILL_ARCHIVES_DISABLED_MESSAGE =
   "Uploaded skill archive installs are disabled by skills.install.allowUploadedArchives";
 
-export function areUploadedSkillArchivesEnabled(config: AurotroneConfig): boolean {
+export function areUploadedSkillArchivesEnabled(config: MaxConfig): boolean {
   return config.skills?.install?.allowUploadedArchives === true;
 }
 
@@ -23,7 +23,7 @@ export async function installUploadedSkillArchive(params: {
   sha256?: string;
   timeoutMs?: number;
   workspaceDir: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   log?: ArchiveLogger;
   beforePersistentApply?: () => void;
 }) {

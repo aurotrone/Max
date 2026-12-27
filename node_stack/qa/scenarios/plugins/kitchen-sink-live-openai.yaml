@@ -30,12 +30,12 @@ scenario:
     kind: flow
     suiteIsolation: isolated
     isolationReason: Mutates gateway plugin/channel/tool config across gateway restarts.
-    summary: Install @aurotrone/kitchen-sink, restart the gateway, exercise command inventory/tool/channel/OpenAI-or-block paths, and record CPU/RSS/log evidence.
+    summary: Install @max/kitchen-sink, restart the gateway, exercise command inventory/tool/channel/OpenAI-or-block paths, and record CPU/RSS/log evidence.
     config:
       requiredProviderMode: live-frontier
       requiredProvider: openai
-      pluginSpec: npm:@aurotrone/kitchen-sink@0.4.2
-      pluginId: aurotrone-kitchen-sink-fixture
+      pluginSpec: npm:@max/kitchen-sink@0.4.2
+      pluginId: max-kitchen-sink-fixture
       pluginPersonality: conformance
       adversarialPersonality: adversarial
       channelId: kitchen-sink-channel
@@ -84,7 +84,7 @@ scenario:
       agentTurnTimeoutMs: 120000
       outboundTimeoutMs: 60000
       livePrompt: "Kitchen Sink OpenAI marker. Reply exactly: KITCHEN-SINK-OPENAI-OK"
-      blockedReplyNeedle: "blocked by aurotrone-kitchen-sink-fixture"
+      blockedReplyNeedle: "blocked by max-kitchen-sink-fixture"
       allowedAdversarialDiagnostics:
         - agent event subscription registration requires id and handle
         - agent tool result middleware must be a function

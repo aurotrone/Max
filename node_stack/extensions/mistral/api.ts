@@ -1,6 +1,6 @@
-import { clampThinkingLevel, type Model, type ModelThinkingLevel } from "aurotrone/plugin-sdk/llm";
-import { MISTRAL_MODEL_TRANSPORT_PATCH } from "aurotrone/plugin-sdk/provider-model-shared";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { clampThinkingLevel, type Model, type ModelThinkingLevel } from "max/plugin-sdk/llm";
+import { MISTRAL_MODEL_TRANSPORT_PATCH } from "max/plugin-sdk/provider-model-shared";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { MISTRAL_BASE_URL } from "./model-definitions.js";
 import {
   ENABLED_THINKING_LEVELS,

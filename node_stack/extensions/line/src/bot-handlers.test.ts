@@ -1,7 +1,7 @@
 import type { webhook } from "@line/bot-sdk";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { MediaFetchError } from "max/plugin-sdk/media-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLineRuntime } from "./runtime.js";
 import type { LineAccountConfig } from "./types.js";
@@ -23,10 +23,10 @@ const pairingDeliveryMocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  implicitMentionKindWhen: (await import("aurotrone/plugin-sdk/channel-mention-gating"))
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  implicitMentionKindWhen: (await import("max/plugin-sdk/channel-mention-gating"))
     .implicitMentionKindWhen,
-  logInboundDrop: (await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>())
+  logInboundDrop: (await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>())
     .logInboundDrop,
   buildMentionRegexes: () => [],
   isChannelPartialDeliveryError: (error: unknown) =>
@@ -38,9 +38,9 @@ vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
   matchesMentionPatterns: () => false,
 }));
 const { buildChannelInboundEventContext } = await vi.importActual<
-  typeof import("aurotrone/plugin-sdk/channel-inbound")
->("aurotrone/plugin-sdk/channel-inbound");
-vi.mock("aurotrone/plugin-sdk/channel-pairing", () => ({
+  typeof import("max/plugin-sdk/channel-inbound")
+>("max/plugin-sdk/channel-inbound");
+vi.mock("max/plugin-sdk/channel-pairing", () => ({
   createChannelPairingChallengeIssuer:
     ({ upsertPairingRequest }: { upsertPairingRequest: (args: unknown) => Promise<unknown> }) =>
     async ({
@@ -59,7 +59,7 @@ vi.mock("aurotrone/plugin-sdk/channel-pairing", () => ({
       }
     },
 }));
-vi.mock("aurotrone/plugin-sdk/command-auth-native", () => ({
+vi.mock("max/plugin-sdk/command-auth-native", () => ({
   hasControlCommand: (text: string) => {
     const body = text.trim().toLowerCase();
     return body === "/status" || body.startsWith("/status ");
@@ -75,7 +75,7 @@ vi.mock("aurotrone/plugin-sdk/command-auth-native", () => ({
       hasControlCommand && authorizers.some((entry) => entry.allowed || !entry.configured),
   }),
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-group-policy", () => ({
+vi.mock("max/plugin-sdk/runtime-group-policy", () => ({
   resolveAllowlistProviderRuntimeGroupPolicy: ({
     groupPolicy,
     defaultGroupPolicy,
@@ -91,8 +91,8 @@ vi.mock("aurotrone/plugin-sdk/runtime-group-policy", () => ({
   warnMissingProviderGroupPolicyFallbackOnce: () => {},
 }));
 const logVerboseMock = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   danger: (text: string) => text,
   logVerbose: logVerboseMock,
 }));
@@ -103,7 +103,7 @@ const { readAllowFromStoreMock, upsertPairingRequestMock } = vi.hoisted(() => ({
 const downloadLineMediaMock = vi.hoisted(() => vi.fn());
 const getUserDisplayNameMock = vi.hoisted(() => vi.fn(async (userId: string) => userId));
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", () => ({
+vi.mock("max/plugin-sdk/conversation-runtime", () => ({
   resolvePairingIdLabel: () => "lineUserId",
   readChannelAllowFromStore: readAllowFromStoreMock,
   upsertChannelPairingRequest: upsertPairingRequestMock,
@@ -357,12 +357,12 @@ function createHistoryHarness(groupId: string, process?: LineWebhookContext["pro
 
 describe("handleLineWebhookEvents", () => {
   afterAll(() => {
-    vi.doUnmock("aurotrone/plugin-sdk/channel-inbound");
-    vi.doUnmock("aurotrone/plugin-sdk/channel-pairing");
-    vi.doUnmock("aurotrone/plugin-sdk/command-auth-native");
-    vi.doUnmock("aurotrone/plugin-sdk/runtime-group-policy");
-    vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
-    vi.doUnmock("aurotrone/plugin-sdk/conversation-runtime");
+    vi.doUnmock("max/plugin-sdk/channel-inbound");
+    vi.doUnmock("max/plugin-sdk/channel-pairing");
+    vi.doUnmock("max/plugin-sdk/command-auth-native");
+    vi.doUnmock("max/plugin-sdk/runtime-group-policy");
+    vi.doUnmock("max/plugin-sdk/runtime-env");
+    vi.doUnmock("max/plugin-sdk/conversation-runtime");
     vi.doUnmock("./download.js");
     vi.doUnmock("./send.js");
     vi.doUnmock("./bot-message-context.js");

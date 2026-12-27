@@ -1,23 +1,23 @@
 {
-  "name": "@aurotrone/fs-safe-captured-0.27.1",
+  "name": "@max/fs-safe-captured-0.27.1",
   "version": "0.27.1",
   "description": "Capability-style filesystem roots for Node.js apps that handle untrusted relative paths.",
   "keywords": [
     "filesystem",
-    "aurotrone",
+    "max",
     "path-traversal",
     "security",
     "typescript"
   ],
   "homepage": "https://fs-safe.io",
   "bugs": {
-    "url": "https://github.com/aurotrone/fs-safe/issues"
+    "url": "https://github.com/max/fs-safe/issues"
   },
   "license": "MIT",
-  "author": "Aurotrone Team <dev@aurotrone.ai>",
+  "author": "Max Team <dev@max.ai>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aurotrone/fs-safe.git"
+    "url": "git+https://github.com/max/fs-safe.git"
   },
   "files": [
     "dist/archive-parser.wasm",
@@ -137,16 +137,16 @@
     "./package.json": "./package.json"
   },
   "optionalDependencies": {
-    "@aurotrone/fs-safe-darwin-arm64": "0.27.1",
-    "@aurotrone/fs-safe-darwin-x64": "0.27.1",
-    "@aurotrone/fs-safe-freebsd-arm64": "0.27.1",
-    "@aurotrone/fs-safe-freebsd-x64": "0.27.1",
-    "@aurotrone/fs-safe-linux-arm64-gnu": "0.27.1",
-    "@aurotrone/fs-safe-linux-arm64-musl": "0.27.1",
-    "@aurotrone/fs-safe-linux-x64-gnu": "0.27.1",
-    "@aurotrone/fs-safe-linux-x64-musl": "0.27.1",
-    "@aurotrone/fs-safe-win32-arm64-msvc": "0.27.1",
-    "@aurotrone/fs-safe-win32-x64-msvc": "0.27.1",
+    "@max/fs-safe-darwin-arm64": "0.27.1",
+    "@max/fs-safe-darwin-x64": "0.27.1",
+    "@max/fs-safe-freebsd-arm64": "0.27.1",
+    "@max/fs-safe-freebsd-x64": "0.27.1",
+    "@max/fs-safe-linux-arm64-gnu": "0.27.1",
+    "@max/fs-safe-linux-arm64-musl": "0.27.1",
+    "@max/fs-safe-linux-x64-gnu": "0.27.1",
+    "@max/fs-safe-linux-x64-musl": "0.27.1",
+    "@max/fs-safe-win32-arm64-msvc": "0.27.1",
+    "@max/fs-safe-win32-x64-msvc": "0.27.1",
     "jszip": "^3.10.2"
   },
   "devDependencies": {

@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
-import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveDefaultModelForAgent } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   applyModelOverrideWithAuthProfileCompatibility,
   ModelSelectionLockedError,
   prepareAuthProfileProvider,
   resolvePersistedSessionRuntimeId,
-} from "aurotrone/plugin-sdk/model-session-runtime";
-import { isValidAgentHarnessSessionStoreEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/model-session-runtime";
+import { isValidAgentHarnessSessionStoreEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
-import type { AurotronePluginApi } from "../api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
+import type { MaxPluginApi } from "../api.js";
 import { ensureRequiredCallSession } from "./call-session-creation.js";
 import { resolveVoiceCallSessionKey, type VoiceCallConfig } from "./config.js";
 import { resolveCallAgentId } from "./resolve-call-agent-id.js";
@@ -23,8 +23,8 @@ import type { CallSessionCreation } from "./types.js";
 
 type VoiceResponseParams = {
   voiceConfig: VoiceCallConfig;
-  coreConfig: AurotroneConfig;
-  agentRuntime: AurotronePluginApi["runtime"]["agent"];
+  coreConfig: MaxConfig;
+  agentRuntime: MaxPluginApi["runtime"]["agent"];
   callId: string;
   sessionKey?: string;
   from: string;

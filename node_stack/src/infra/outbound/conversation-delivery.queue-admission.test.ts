@@ -14,7 +14,7 @@ import {
   prepareConversationRegistryScope,
 } from "../../config/sessions/conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "../../config/sessions/conversation-route-fingerprint.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   conversation,
   createClickClackConversationConfig,
@@ -30,8 +30,8 @@ import { addTestHook } from "../../plugins/hooks.test-helpers.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { PluginHookHandlerMap } from "../../plugins/types.js";
 import { buildConversationRef } from "../../routing/conversation-ref.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { getDeliveryQueueEntryOwnersInDatabase } from "../delivery-queue-sqlite.kernel.js";
@@ -65,7 +65,7 @@ const { clickClackPlugin } = await loadBundledPluginFacade<{ clickClackPlugin: C
 describe("conversation completion through the real delivery queue", () => {
   const fixtures = installDeliveryQueueTmpDirHooks();
   const send = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     operationId: string,
     message: string,
     destination = conversation,
@@ -80,11 +80,11 @@ describe("conversation completion through the real delivery queue", () => {
       message,
     });
 
-  async function openScope(config: AurotroneConfig, stateDir: string, destination = conversation) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  async function openScope(config: MaxConfig, stateDir: string, destination = conversation) {
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const scope = await prepareConversationRegistryScope({ agentId: "main", config });
     onTestFinished(async () => {
-      await closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
+      await closeMaxAgentDatabaseByPathAsync(scope.storePath);
     });
     await registerConversationAddresses(scope, [
       { ...destination, deliveryTarget: destination.target },
@@ -124,7 +124,7 @@ describe("conversation completion through the real delivery queue", () => {
   async function createOperation(
     operationId: string,
     message: string,
-    config: AurotroneConfig = {},
+    config: MaxConfig = {},
     destination = conversation,
   ) {
     const stateDir = fixtures.tmpDir();
@@ -286,7 +286,7 @@ describe("conversation completion through the real delivery queue", () => {
       const registry = installSender(sendText);
       const readState = () => {
         const owner = getDeliveryQueueEntryOwnersInDatabase(
-          openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }),
+          openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } }),
           [OUTBOUND_DELIVERY_QUEUE_NAME],
           queueId,
         ).get(OUTBOUND_DELIVERY_QUEUE_NAME);
@@ -453,11 +453,11 @@ describe("conversation completion through the real delivery queue", () => {
     const scope = await openScope({}, originalRoot);
     const replacementScope = {
       agentId: "main",
-      storePath: path.join(replacementRoot, "agents", "main", "agent", "aurotrone-agent.sqlite"),
-      env: { ...scope.env, AUROTRONE_STATE_DIR: replacementRoot },
+      storePath: path.join(replacementRoot, "agents", "main", "agent", "max-agent.sqlite"),
+      env: { ...scope.env, MAX_STATE_DIR: replacementRoot },
     };
     onTestFinished(async () => {
-      await closeAurotroneAgentDatabaseByPathAsync(replacementScope.storePath);
+      await closeMaxAgentDatabaseByPathAsync(replacementScope.storePath);
     });
     const config = { agents: { entries: { main: {} } }, session: { store: scope.storePath } };
     const operationId = "real-queue-admission";
@@ -497,7 +497,7 @@ describe("conversation completion through the real delivery queue", () => {
         if (cleanupStarted) {
           await writer.release();
         }
-        vi.stubEnv("AUROTRONE_STATE_DIR", replacementRoot);
+        vi.stubEnv("MAX_STATE_DIR", replacementRoot);
         return await runMessageAction(input);
       });
     onTestFinished(() => action.mockRestore());

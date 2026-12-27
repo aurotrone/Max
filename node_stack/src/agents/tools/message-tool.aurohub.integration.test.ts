@@ -29,7 +29,7 @@ vi.mock("../../skills/discovery/status.js", () => ({
 }));
 
 const remotePlugin = {
-  packageName: "@aurotrone/whatsapp",
+  packageName: "@max/whatsapp",
   displayName: "WhatsApp",
   family: "code-plugin",
   isOfficial: true,
@@ -75,9 +75,9 @@ afterEach(clearRuntimeConfigSnapshot);
 afterEach(() => vi.restoreAllMocks());
 
 const upsy = {
-  name: "@upstash/aurotrone-upsy",
+  name: "@upstash/max-upsy",
   displayName: "Upsy",
-  summary: "Give Aurotrone your Gmail, Calendar, Drive, Slack, Notion and more through Upsy.",
+  summary: "Give Max your Gmail, Calendar, Drive, Slack, Notion and more through Upsy.",
   family: "code-plugin",
   isOfficial: true,
 };
@@ -147,11 +147,11 @@ it("shows no card for a description-only hit, even when the registry names a con
 
 it("matches titles against the app name the registry resolves for an alias", async () => {
   await serveAppRegistry(
-    [upsy, { ...upsy, name: "drive", displayName: "Google Drive for Aurotrone" }],
+    [upsy, { ...upsy, name: "drive", displayName: "Google Drive for Max" }],
     { connections: [{ app: { name: "Google Drive", slug: "googledrive" }, connectors: [] }] },
   );
   const { recommendations } = await search({ query: "gdrive", kind: "app" });
-  expect(recommendations.map(({ name }) => name)).toEqual(["Google Drive for Aurotrone"]);
+  expect(recommendations.map(({ name }) => name)).toEqual(["Google Drive for Max"]);
   expect(registry.detail).not.toHaveBeenCalled();
 });
 
@@ -175,7 +175,7 @@ it("does not declare the official catalog exhausted when the search is bounded",
 
 it("excludes unverified publishers and replaces a blank reply with the no-match outcome", async () => {
   registry.plugins.mockResolvedValue({ items: [{ ...remotePlugin, isOfficial: false }] });
-  registry.skills.mockResolvedValue([skill("WhatsApp", "aurotrone")]);
+  registry.skills.mockResolvedValue([skill("WhatsApp", "max")]);
   const { result, reply, recommendations } = await search({ query: "whatsapp" }, " \t\n");
   expect(recommendations).toEqual([]);
   expect(reply?.text).toContain("No official AuroHub plugin or skill match");
@@ -227,7 +227,7 @@ it("preserves a media caption alongside intentional recommendation cards", async
 it("keeps a caption-free verified card and omits a conflicting padded location", async () => {
   registry.detail.mockResolvedValue(remotePlugin);
   const { result, reply, recommendations } = await search(
-    { plugin: "@aurotrone/whatsapp" },
+    { plugin: "@max/whatsapp" },
     undefined,
     undefined,
     { location: { latitude: 0, longitude: 0 } },
@@ -247,11 +247,11 @@ it("rejects model-supplied installation and official claims", async () => {
 });
 it.each([
   {
-    packageName: "@expediagroup/expedia-aurotrone",
+    packageName: "@expediagroup/expedia-max",
     displayName: "Expedia Travel",
     isOfficial: true,
   },
-  { packageName: "aurotrone-travel-themes", displayName: "Travel Themes", isOfficial: false },
+  { packageName: "max-travel-themes", displayName: "Travel Themes", isOfficial: false },
 ])(
   "shows only the exactly named plugin $packageName without searching",
   async ({ packageName, displayName, isOfficial }) => {
@@ -279,11 +279,11 @@ it.each([
 it("shows an uninstalled community card without redundant status text", async () => {
   registry.detail.mockResolvedValue({
     ...remotePlugin,
-    packageName: "aurotrone-travel-themes",
+    packageName: "max-travel-themes",
     displayName: "Travel Themes",
     isOfficial: false,
   });
-  const { result, reply, recommendations } = await search({ plugin: "aurotrone-travel-themes" });
+  const { result, reply, recommendations } = await search({ plugin: "max-travel-themes" });
   expect(reply?.text).toBeUndefined();
   expect(recommendations).toMatchObject([
     { name: "Travel Themes", installed: false, official: false },
@@ -294,16 +294,16 @@ it.each([
   [
     "a package that is missing or not a plugin",
     new AuroHubRequestError({ path: "/detail", status: 404, body: "Package not found" }),
-    "No AuroHub plugin named “aurotrone-music-manager” was found, so no card is shown. Check the exact package name, or search by capability instead.",
+    "No AuroHub plugin named “max-music-manager” was found, so no card is shown. Check the exact package name, or search by capability instead.",
   ],
   [
     "a registry failure",
     new Error("fetch failed"),
-    "AuroHub recommendations are unavailable. Aurotrone couldn’t verify any matches or their installation status. Try again.",
+    "AuroHub recommendations are unavailable. Max couldn’t verify any matches or their installation status. Try again.",
   ],
 ])("shows no card for %s in an exact plugin request", async (_case, error, text) => {
   registry.detail.mockRejectedValue(error);
-  const { result, reply, recommendations } = await search({ plugin: "aurotrone-music-manager" });
+  const { result, reply, recommendations } = await search({ plugin: "max-music-manager" });
   expect(recommendations).toEqual([]);
   expect(reply?.text).toBe(text);
   expectNotice(result, text);
@@ -311,10 +311,10 @@ it.each([
   expect(registry.skills).not.toHaveBeenCalled();
 });
 it("rejects an exact plugin name combined with search fields", async () => {
-  await expect(search({ plugin: "@aurotrone/whatsapp", query: "whatsapp" })).rejects.toThrow(
+  await expect(search({ plugin: "@max/whatsapp", query: "whatsapp" })).rejects.toThrow(
     "either query",
   );
-  await expect(search({ plugin: "@aurotrone/whatsapp", kind: "plugin" })).rejects.toThrow();
+  await expect(search({ plugin: "@max/whatsapp", kind: "plugin" })).rejects.toThrow();
   expect(registry.detail).not.toHaveBeenCalled();
   expect(registry.plugins).not.toHaveBeenCalled();
 });

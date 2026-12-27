@@ -11,7 +11,7 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
 import * as transcriptFts from "./session-transcript-fts.js";
 import {
   createSessionTranscriptFtsInserter as createFtsInserter,
@@ -125,7 +125,7 @@ it("preserves exact 64-bit identities, duplicates and cold rows through deletion
 function projectionFixture(seed = true) {
   const db = openNodeSqliteDatabase(":memory:");
   projectionDatabases.push(db);
-  db.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+  db.exec(MAX_AGENT_SCHEMA_SQL);
   admitSqliteSchema(db);
   db.exec("BEGIN");
   for (const id of ["target", "sibling"]) {

@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { MatrixClient } from "../extensions/matrix/test-api.js";
 import { withChannelReadAuthority } from "../src/shared/channel-read-authority.js";
@@ -46,7 +46,7 @@ it.each([true, false])("guards SDK callback scope: closed=%s", async (closeB) =>
     return dnsResult.promise;
   });
   const runtimeFetch = vi.fn<typeof fetch>(async () => Response.json(PROFILE));
-  vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+  vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
     Agent: function MockAgent() {},
     EnvHttpProxyAgent: function MockEnvHttpProxyAgent() {},
     ProxyAgent: function MockProxyAgent() {},

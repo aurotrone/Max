@@ -52,11 +52,11 @@ afterEach(() => {
 });
 
 it("isolates benchmarks from ambient discovery", () => {
-  const root = tempDirs.make("aurotrone-bench-discovery-");
+  const root = tempDirs.make("max-bench-discovery-");
   const configPath = bench.writeGatewayBenchConfig(root, bench.BASE_GATEWAY_BENCH_CONFIG, {});
-  vi.stubEnv("AUROTRONE_WIDE_AREA_DOMAIN", "inherited.example.test");
+  vi.stubEnv("MAX_WIDE_AREA_DOMAIN", "inherited.example.test");
   expect(JSON.parse(readFileSync(configPath, "utf8")).discovery).toEqual({ mdns: { mode: "off" } });
   expect(
-    bench.createGatewayBenchEnv(root, configPath, {}).AUROTRONE_WIDE_AREA_DOMAIN,
+    bench.createGatewayBenchEnv(root, configPath, {}).MAX_WIDE_AREA_DOMAIN,
   ).toBeUndefined();
 });

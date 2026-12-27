@@ -109,10 +109,10 @@ describe("triage --run", () => {
     vi.clearAllMocks();
     runtime = createTriageRuntime();
     mocks.confirm.mockResolvedValue(true);
-    stateDir = tempDirs.make("aurotrone-triage-run-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-    vi.stubEnv("AUROTRONE_WORKSPACE_DIR", undefined);
+    stateDir = tempDirs.make("max-triage-run-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", undefined);
+    vi.stubEnv("MAX_WORKSPACE_DIR", undefined);
     mocks.collectDoctorFindings.mockResolvedValue([]);
     mocks.resolveGatewayInstallEntrypoint.mockImplementation(async (root) =>
       path.join(root, "dist/index.js"),
@@ -148,7 +148,7 @@ describe("triage --run", () => {
         );
       } else {
         expectLog(/Embedded repair unrepaired: .*Cannot establish the update target\./);
-        expectLog("aurotrone update repair");
+        expectLog("max update repair");
         expect(mocks.runUpdateRepairTurn).not.toHaveBeenCalled();
       }
       expect(await readRestartSentinelReadOnly()).toEqual(saved);
@@ -177,7 +177,7 @@ describe("triage --run", () => {
       await useRealRepairLoop();
       await expect(runEmbedded()).rejects.toMatchObject({ code: 1 });
       expect(output()).toContain("Embedded repair unrepaired:");
-      expect(output()).toContain("aurotrone update repair");
+      expect(output()).toContain("max update repair");
       expect(output()).not.toContain("already resolved");
       expect(getUpdateRun(run.runId)?.status).toBe("failed");
       expect(await readRestartSentinelReadOnly()).toBeNull();
@@ -193,7 +193,7 @@ describe("triage --run", () => {
     await useRealRepairLoop();
     await expect(runEmbedded()).rejects.toMatchObject({ code: 1 });
     expectLog(/Embedded repair unrepaired: .*Update history is unavailable/);
-    expectLog("aurotrone update repair");
+    expectLog("max update repair");
     expect(mocks.runUpdateRepairTurn).not.toHaveBeenCalled();
   });
 
@@ -409,7 +409,7 @@ describe("triage --run", () => {
   );
 
   it("keeps an older owned update continuation diagnostics-only even on a terminal", async () => {
-    await writeFixtureJson(path.join(stateDir, "aurotrone.json"), {
+    await writeFixtureJson(path.join(stateDir, "max.json"), {
       agents: { defaults: { model: "openai/gpt-5.6-luna" } },
     });
     mocks.confirm.mockResolvedValue(false);
@@ -427,7 +427,7 @@ describe("triage --run", () => {
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(mocks.prepareUpdateRepairInference).not.toHaveBeenCalled();
     expect(mocks.runUpdateRepairTurn).not.toHaveBeenCalled();
-    expect(output()).not.toContain("the embedded Aurotrone agent using your configured model");
+    expect(output()).not.toContain("the embedded Max agent using your configured model");
     expect(output()).not.toContain("gpt-5.6-luna");
     expectExactLog("No repair agent was started.");
   });
@@ -458,7 +458,7 @@ describe("triage --run", () => {
       expect.objectContaining({
         target: {
           stateDir,
-          configPath: path.join(stateDir, "aurotrone.json"),
+          configPath: path.join(stateDir, "max.json"),
           workspaceDir: path.join(stateDir, "workspace"),
           installRoot,
         },
@@ -484,9 +484,9 @@ describe("triage --run", () => {
         cwd: installRoot,
         baseEnv: {},
         env: expect.objectContaining({
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-          AUROTRONE_WORKSPACE_DIR: path.join(stateDir, "workspace"),
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+          MAX_WORKSPACE_DIR: path.join(stateDir, "workspace"),
         }),
         signal,
         input: "",
@@ -567,12 +567,12 @@ describe("triage --run", () => {
     [
       "unavailable",
       "The configured model is unavailable",
-      "Run `aurotrone onboard` or use a suggested handoff command.",
+      "Run `max onboard` or use a suggested handoff command.",
     ],
     [
       "unavailable",
       "exec-denied-by-policy",
-      "The operator's policy denies unattended repair (exec-denied-by-policy). Use `aurotrone triage` for an external handoff.",
+      "The operator's policy denies unattended repair (exec-denied-by-policy). Use `max triage` for an external handoff.",
     ],
     ["aborted", "cancelled", 1],
     ["unrepaired", "per-turn-budget", 2],

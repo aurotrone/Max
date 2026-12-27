@@ -78,7 +78,7 @@ describeControlUiE2e("catalog-backed plugin removal", () => {
     );
     await page.emulateMedia({ colorScheme: "dark" });
     const evidence =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("treg-uninstall")
         : undefined;
     const capture = async (name: string, surface: Locator, target: Locator) => {
@@ -148,7 +148,7 @@ describeControlUiE2e("catalog-backed plugin removal", () => {
     await gateway.deferNext("plugins.uninstall");
     await uninstall.click();
     await page
-      .locator("aurotrone-modal-dialog")
+      .locator("max-modal-dialog")
       .getByRole("button", { name: "Remove", exact: true })
       .click();
     expect((await gateway.waitForRequest("plugins.uninstall")).params).toEqual({

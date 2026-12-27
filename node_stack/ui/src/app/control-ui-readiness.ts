@@ -1,4 +1,4 @@
-import type { RouteLocation, RouterState } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterState } from "@max/uirouter";
 import type { AgentsListResult, SessionsListResult } from "../api/types.ts";
 import type { RouteId } from "../app-route-paths.ts";
 import type { AgentSelectionCapability } from "./agent-selection.ts";
@@ -129,7 +129,7 @@ export class ControlUiReadiness {
     ];
     const window = this.root.ownerDocument.defaultView;
     if (window) {
-      Object.defineProperty(window, "aurotroneControlUi", {
+      Object.defineProperty(window, "maxControlUi", {
         configurable: true,
         writable: true,
         value: this.hook,
@@ -143,8 +143,8 @@ export class ControlUiReadiness {
       cleanup();
     }
     const window = this.root.ownerDocument.defaultView;
-    if (window?.aurotroneControlUi === this.hook) {
-      delete window.aurotroneControlUi;
+    if (window?.maxControlUi === this.hook) {
+      delete window.maxControlUi;
     }
     this.runtime = undefined;
     this.settlement = undefined;
@@ -167,7 +167,7 @@ export class ControlUiReadiness {
   invalidate(): void {
     this.generation += 1;
     this.settlementError = null;
-    this.root.removeAttribute("data-aurotrone-ready");
+    this.root.removeAttribute("data-max-ready");
     if (!this.settlement && this.runtime) {
       void this.settle();
     }
@@ -202,7 +202,7 @@ export class ControlUiReadiness {
         this.presentation = presentation;
         this.committedGeneration = generation;
         if (this.snapshot.ready) {
-          this.root.setAttribute("data-aurotrone-ready", String(generation));
+          this.root.setAttribute("data-max-ready", String(generation));
         }
         break;
       }
@@ -271,6 +271,6 @@ export class ControlUiReadiness {
 
 declare global {
   interface Window {
-    aurotroneControlUi?: ControlUiReadiness["hook"];
+    maxControlUi?: ControlUiReadiness["hook"];
   }
 }

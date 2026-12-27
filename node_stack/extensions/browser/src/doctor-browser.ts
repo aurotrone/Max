@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { HealthFinding } from "max/plugin-sdk/health";
 import {
   asNullableRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { CONFIG_DIR } from "max/plugin-sdk/text-utility-runtime";
 import { parseBrowserMajorVersion, readBrowserVersion } from "./browser/chrome.executable-probe.js";
 import {
   assertBrowserExecutableSupportsLaunch,
@@ -31,7 +31,7 @@ const REMOTE_DEBUGGING_PAGES = [
   "edge://inspect/#remote-debugging",
 ].join(", ");
 
-function collectBrowserDoctorProfiles(cfg: AurotroneConfig, resolved: ResolvedBrowserConfig) {
+function collectBrowserDoctorProfiles(cfg: MaxConfig, resolved: ResolvedBrowserConfig) {
   const browser = asNullableRecord(cfg.browser);
   const names = new Set(Object.keys(asNullableRecord(browser?.profiles) ?? {}));
   const defaultProfile = normalizeOptionalString(browser?.defaultProfile);
@@ -53,14 +53,14 @@ function collectBrowserDoctorProfiles(cfg: AurotroneConfig, resolved: ResolvedBr
 }
 
 export async function collectBrowserReadinessFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<readonly HealthFinding[]> {
   const findings: HealthFinding[] = [];
   const report = (
     message: string,
     category: NonNullable<HealthFinding["category"]>,
     fixHint: string,
-    docsUrl = "https://docs.aurotrone.ai/tools/browser/troubleshooting",
+    docsUrl = "https://docs.max.ai/tools/browser/troubleshooting",
     severity: HealthFinding["severity"] = "warning",
   ) => {
     findings.push({
@@ -84,15 +84,15 @@ export async function collectBrowserReadinessFindings(
       "Legacy Browser Relay Authentication is enabled (browser.extensionRelay.allowLegacyAuth=true).",
       "recommended",
       "Update paired extensions and external CDP clients to Browser Relay Authentication v2, then set browser.extensionRelay.allowLegacyAuth=false.",
-      "https://docs.aurotrone.ai/tools/browser/setup",
+      "https://docs.max.ai/tools/browser/setup",
     );
   }
   if (fs.existsSync(path.join(CONFIG_DIR, "browser", "chrome-extension"))) {
     report(
       "Chrome extension native bootstrap was not inspected; registration status is unavailable in Doctor.",
       "recommended",
-      `If extension attach does not work, run ${formatCliCommand("aurotrone browser extension status --json")}; this may request browser profile access. Run ${formatCliCommand("aurotrone browser extension install")} if repair is needed. No action needed if attach works.`,
-      "https://docs.aurotrone.ai/tools/browser/setup",
+      `If extension attach does not work, run ${formatCliCommand("max browser extension status --json")}; this may request browser profile access. Run ${formatCliCommand("max browser extension install")} if repair is needed. No action needed if attach works.`,
+      "https://docs.max.ai/tools/browser/setup",
       "info",
     );
   }
@@ -152,10 +152,10 @@ export async function collectBrowserReadinessFindings(
     });
     report(
       [
-        `Aurotrone-managed browser profile(s) are configured: ${missingExecutableProfiles.map((profile) => profile.name).join(", ")}.`,
+        `Max-managed browser profile(s) are configured: ${missingExecutableProfiles.map((profile) => profile.name).join(", ")}.`,
         missingExecutableProfiles.some((profile) => profile.executablePath)
-          ? "A configured browser executable could not be used for Aurotrone-managed launch."
-          : "No Chromium-based browser executable was found on this host for Aurotrone-managed launch.",
+          ? "A configured browser executable could not be used for Max-managed launch."
+          : "No Chromium-based browser executable was found on this host for Max-managed launch.",
         ...executableErrors.values(),
       ].join("\n"),
       "fix-now",
@@ -164,7 +164,7 @@ export async function collectBrowserReadinessFindings(
   }
 
   if (missingDisplay.length > 0 || shouldWarnRootNoSandbox) {
-    const lines = [`Aurotrone-managed browser profile(s) are configured: ${managedProfileLabel}.`];
+    const lines = [`Max-managed browser profile(s) are configured: ${managedProfileLabel}.`];
     if (missingDisplay.length > 0) {
       lines.push(
         ...(missingDisplay.every((error) => error.headlessSource === "config")
@@ -183,7 +183,7 @@ export async function collectBrowserReadinessFindings(
       lines.join("\n"),
       "fix-now",
       "Run the Gateway as a non-root user where possible. Provide a desktop session or set browser.headless=true for managed launch; in a trusted root container, explicitly configure browser.noSandbox=true if required.",
-      "https://docs.aurotrone.ai/tools/browser/troubleshooting#linux",
+      "https://docs.max.ai/tools/browser/troubleshooting#linux",
     );
   }
 
@@ -210,7 +210,7 @@ export async function collectBrowserReadinessFindings(
     severity = "warning";
     const autoProfileLabel = autoConnectProfiles.map((profile) => profile.name).join(", ");
     lines.push(
-      `Google Chrome was not found on this host for auto-connect profile(s): ${autoProfileLabel}. Aurotrone does not bundle Chrome.`,
+      `Google Chrome was not found on this host for auto-connect profile(s): ${autoProfileLabel}. Max does not bundle Chrome.`,
       `Install Google Chrome ${CHROME_MCP_MIN_MAJOR}+ on the same host as the Gateway or node, or set browser.profiles.<name>.userDataDir for a different Chromium-based browser.`,
     );
   } else {
@@ -236,7 +236,7 @@ export async function collectBrowserReadinessFindings(
 
   lines.push(
     `Enable remote debugging in ${autoConnect ? "the browser inspect page" : "that browser's inspect page"} (${REMOTE_DEBUGGING_PAGES}).`,
-    "Keep the browser running and accept the attach consent prompt the first time Aurotrone connects.",
+    "Keep the browser running and accept the attach consent prompt the first time Max connects.",
   );
   if (autoConnect && !chrome) {
     lines.push(
@@ -255,7 +255,7 @@ export async function collectBrowserReadinessFindings(
     lines.join("\n"),
     category,
     `Use Chromium ${CHROME_MCP_MIN_MAJOR}+ on the Gateway or node host, enable remote debugging (${REMOTE_DEBUGGING_PAGES}), and accept the first attach consent.${category === "recommended" ? " No action needed if existing-session attach already works." : ""}`,
-    "https://docs.aurotrone.ai/tools/browser/existing-session",
+    "https://docs.max.ai/tools/browser/existing-session",
     severity,
   );
   return findings;
@@ -272,7 +272,7 @@ export async function maybeRepairOwnedChromeExtensionNativeHosts(): Promise<{
     reason: "Doctor does not inspect personal browser profiles",
     changes: [],
     warnings: [
-      `Chrome extension native-host repair skipped: Doctor does not inspect personal browser profiles. Run ${formatCliCommand("aurotrone browser extension install")} to repair explicitly.`,
+      `Chrome extension native-host repair skipped: Doctor does not inspect personal browser profiles. Run ${formatCliCommand("max browser extension install")} to repair explicitly.`,
     ],
   };
 }

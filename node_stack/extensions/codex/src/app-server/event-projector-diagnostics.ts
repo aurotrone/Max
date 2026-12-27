@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { sanitizeTerminalText } from "max/plugin-sdk/text-chunking";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import { unknownItemStatus } from "./event-projector-items.js";
 import {
@@ -21,7 +21,7 @@ export function redactCodexEventKind(method: string): string {
 
 export class CodexProjectionDiagnostics {
   private readonly warningKeys = new Set<string>();
-  private readonly liveCapture = process.env.AUROTRONE_LIVE_TEST === "1";
+  private readonly liveCapture = process.env.MAX_LIVE_TEST === "1";
   private notificationCount = 0;
 
   constructor(

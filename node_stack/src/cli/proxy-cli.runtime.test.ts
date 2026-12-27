@@ -50,31 +50,31 @@ vi.mock("../../packages/terminal-core/src/theme.js", async (importOriginal) => {
 
 import { acquireDebugProxyCaptureStoreAsync } from "../proxy-capture/store.async.js";
 import type { CaptureEventKind } from "../proxy-capture/types.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { registerProxyCli } from "./proxy-cli.js";
 import * as proxyCliRuntime from "./proxy-cli.runtime.js";
 
 describe("proxy cli runtime", () => {
   const envKeys = [
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_DEBUG_PROXY_CERT_DIR",
-    "AUROTRONE_DEBUG_PROXY_SESSION_ID",
-    "AUROTRONE_DEBUG_PROXY_ENABLED",
+    "MAX_STATE_DIR",
+    "MAX_DEBUG_PROXY_CERT_DIR",
+    "MAX_DEBUG_PROXY_SESSION_ID",
+    "MAX_DEBUG_PROXY_ENABLED",
     "FORCE_COLOR",
     "NO_COLOR",
   ] as const;
   const savedEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
   const tempDirs = new Set<string>();
-  const tempDir = makeTempDir(tempDirs, "aurotrone-proxy-cli-runtime-");
+  const tempDir = makeTempDir(tempDirs, "max-proxy-cli-runtime-");
   const stdoutWrite = vi.fn<typeof process.stdout.write>(() => true);
 
   beforeEach(() => {
     mkdirSync(tempDir, { recursive: true });
     tempDirs.add(tempDir);
-    process.env.AUROTRONE_STATE_DIR = tempDir;
-    process.env.AUROTRONE_DEBUG_PROXY_CERT_DIR = path.join(tempDir, "certs");
-    delete process.env.AUROTRONE_DEBUG_PROXY_ENABLED;
-    delete process.env.AUROTRONE_DEBUG_PROXY_SESSION_ID;
+    process.env.MAX_STATE_DIR = tempDir;
+    process.env.MAX_DEBUG_PROXY_CERT_DIR = path.join(tempDir, "certs");
+    delete process.env.MAX_DEBUG_PROXY_ENABLED;
+    delete process.env.MAX_DEBUG_PROXY_SESSION_ID;
     delete process.env.FORCE_COLOR;
     process.env.NO_COLOR = "1";
     resetProxyValidationMocks(getRuntimeConfigMock, runProxyValidationMock);
@@ -86,7 +86,7 @@ describe("proxy cli runtime", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     process.exitCode = undefined;
     for (const key of envKeys) {
@@ -108,14 +108,14 @@ describe("proxy cli runtime", () => {
           id: sessionId,
           startedAt: 1,
           mode: "test",
-          sourceScope: "aurotrone",
+          sourceScope: "max",
           sourceProcess: "test",
         });
         for (const ts of [1, 2]) {
           await lease.store.recordEvent({
             sessionId,
             ts,
-            sourceScope: "aurotrone",
+            sourceScope: "max",
             sourceProcess: "test",
             protocol: kind === "ws-frame" ? "wss" : "https",
             direction: "outbound",
@@ -277,7 +277,7 @@ describe("proxy cli runtime", () => {
         enabled: false,
         source: "disabled",
         errors: [
-          "proxy validation requires proxy.enabled=true with proxy.proxyUrl or AUROTRONE_PROXY_URL, or --proxy-url",
+          "proxy validation requires proxy.enabled=true with proxy.proxyUrl or MAX_PROXY_URL, or --proxy-url",
         ],
       },
       checks: [],
@@ -290,9 +290,9 @@ describe("proxy cli runtime", () => {
         "  Source: disabled\n" +
         "  URL:    not configured\n\n" +
         "Problems\n" +
-        "  - proxy validation requires proxy.enabled=true with proxy.proxyUrl or AUROTRONE_PROXY_URL, or --proxy-url\n\n" +
+        "  - proxy validation requires proxy.enabled=true with proxy.proxyUrl or MAX_PROXY_URL, or --proxy-url\n\n" +
         "Next steps\n" +
-        "  Fix proxy.proxyUrl, AUROTRONE_PROXY_URL, or --proxy-url so it uses a reachable http:// or https:// proxy.\n",
+        "  Fix proxy.proxyUrl, MAX_PROXY_URL, or --proxy-url so it uses a reachable http:// or https:// proxy.\n",
     );
     expect(process.exitCode).toBe(1);
   });

@@ -5,7 +5,7 @@ import {
   readProviderReviewAcknowledgment,
   retireProviderReviewAcknowledgment,
 } from "../../sessions/provider-review.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { buildGatewaySessionRow } from "../session-utils-row.js";
 import type { handleProviderReviewContinuationChat as ReviewHandoff } from "./chat-send-handler.js";
@@ -106,13 +106,13 @@ afterEach(() => {
 });
 
 it.each([
-  "aurotrone-control-ui",
-  "aurotrone-macos",
-  "aurotrone-linux",
-  "aurotrone-ios",
-  "aurotrone-android",
+  "max-control-ui",
+  "max-macos",
+  "max-linux",
+  "max-ios",
+  "max-android",
 ] as const)("hands literal input and host capability to chat admission from %s", async (id) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const options = request();
     options.client!.connect.client.id = id;
     await coreGatewayHandlers["sessions.providerReview.continue"]!(options);
@@ -168,7 +168,7 @@ it.each(["client-supplied authority", "synthetic UI", "ordinary API"])(
     if (source === "synthetic UI") {
       options.client!.internal = { syntheticClient: true };
     } else if (source === "ordinary API") {
-      Object.assign(entry.providerReview!, { runtimeId: "aurotrone", api: "openai-responses" });
+      Object.assign(entry.providerReview!, { runtimeId: "max", api: "openai-responses" });
       expect(
         buildGatewaySessionRow({
           cfg: {},

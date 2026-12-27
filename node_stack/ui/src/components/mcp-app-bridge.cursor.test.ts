@@ -2,14 +2,14 @@ import { InMemoryTransport } from "@modelcontextprotocol/client";
 import { App } from "@modelcontextprotocol/ext-apps";
 import { expect, it, vi } from "vitest";
 import { z } from "zod";
-import { bindMcpAppResourceHandlers, AurotroneAppBridge } from "./mcp-app-bridge.ts";
+import { bindMcpAppResourceHandlers, MaxAppBridge } from "./mcp-app-bridge.ts";
 import { buildMcpAppHostCapabilities } from "./mcp-app-security.ts";
 
 it("round-trips opaque list cursors through the installed AppBridge transport", async () => {
   const [hostTransport, appTransport] = InMemoryTransport.createLinkedPair();
-  const bridge = new AurotroneAppBridge(
+  const bridge = new MaxAppBridge(
     null,
-    { name: "Aurotrone", version: "test" },
+    { name: "Max", version: "test" },
     buildMcpAppHostCapabilities(undefined, true, false),
   );
   const app = new App({ name: "cursor-proof", version: "1" }, {}, { autoResize: false });

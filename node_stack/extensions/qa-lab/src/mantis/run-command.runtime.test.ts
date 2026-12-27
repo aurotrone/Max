@@ -11,7 +11,7 @@ const { runCommandWithTimeout } = vi.hoisted(() => ({
     cleanup: "normal",
   }),
 }));
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runCommandWithTimeout }));
+vi.mock("max/plugin-sdk/process-runtime", () => ({ runCommandWithTimeout }));
 import {
   defaultMantisCommandRunner,
   MantisCommandCleanupError,

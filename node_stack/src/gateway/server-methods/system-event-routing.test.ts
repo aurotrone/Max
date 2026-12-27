@@ -1,6 +1,6 @@
 import "../../test-utils/prepare-compiled-subprocesses.js";
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   SYSTEM_PRESENCE_CLEAR_LAST_INPUT_TAG,
@@ -13,7 +13,7 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { acquireSessionActorStorage } from "../../config/sessions/session-actor-storage-acquisition.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   enqueueSystemEventWithReceipt,
   peekSystemEventEntries,
@@ -23,11 +23,11 @@ import {
 } from "../../infra/system-events.js";
 import { listSystemPresence } from "../../infra/system-presence.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
@@ -45,8 +45,8 @@ vi.mock("../../auto-reply/reply/session-event-handoff.js", () => ({
 import { systemHandlers } from "./system.js";
 
 const systemEvent = expectDefined(systemHandlers["system-event"], "system-event handler");
-let state: AurotroneTestState;
-let mainConfig: AurotroneConfig;
+let state: MaxTestState;
+let mainConfig: MaxConfig;
 
 function createRequest(params: Record<string, unknown>, cfg = mainConfig) {
   const respond = vi.fn();
@@ -61,7 +61,7 @@ function createRequest(params: Record<string, unknown>, cfg = mainConfig) {
 }
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ label: "system-event-routing", layout: "state-only" });
+  state = await createMaxTestState({ label: "system-event-routing", layout: "state-only" });
   mainConfig = { agents: { entries: { main: {} } } };
   setRuntimeConfigSnapshot(mainConfig);
   await replaceSessionEntry(
@@ -151,8 +151,8 @@ describe("system-event routing", () => {
   });
 
   it("wakes an unbound memory session and observes its next committed archive", async () => {
-    const env = { AUROTRONE_STATE_DIR: "/synthetic/system-event-memory" };
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    const env = { MAX_STATE_DIR: "/synthetic/system-event-memory" };
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
     const sessionKey = "agent:main:dashboard:incognito-wake";
     const authority = { assertCurrent() {}, authorize() {} };
     const binding = await acquireSessionActorStorage(
@@ -160,7 +160,7 @@ describe("system-event routing", () => {
         agentId: "main",
         sessionKey,
         env,
-        storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+        storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
       },
       { authority, lifetime: { assertCurrent() {}, assertReadable() {} }, create: true },
     );
@@ -216,7 +216,7 @@ describe("system-event routing", () => {
 
   it("admits one ordinary occurrence for a live requested session without duplicating its queue", async () => {
     const sessionKey = "agent:main:main";
-    const text = "Aurotrone updated. Welcome the user back.";
+    const text = "Max updated. Welcome the user back.";
     const request = createRequest({ text, sessionKey, wake: true });
 
     await systemEvent(request.options);
@@ -365,18 +365,18 @@ describe("system-event routing", () => {
   });
 
   it.each([
-    { kind: "macOS beacon", clientId: "aurotrone-macos", text: "Node: Operator Mac", own: true },
+    { kind: "macOS beacon", clientId: "max-macos", text: "Node: Operator Mac", own: true },
     {
       kind: "explicit device",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       text: "Node: Other Mac",
       explicit: true,
     },
-    { kind: "ordinary event", clientId: "aurotrone-macos", text: "Update complete" },
+    { kind: "ordinary event", clientId: "max-macos", text: "Update complete" },
     { kind: "other client", clientId: "cli", text: "Node: Other Mac" },
     {
       kind: "device-less client",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       text: "Node: Operator Mac",
       noDevice: true,
     },

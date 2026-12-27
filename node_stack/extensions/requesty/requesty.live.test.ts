@@ -1,7 +1,7 @@
-import { completeSimple, streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { completeSimple, streamSimple, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import {
   createLiveValueTool,

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { DatabaseSync, StatementSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   appendSqliteTranscriptSnapshotDigestRow,
   createEmptySqliteTranscriptSnapshotDigest,
@@ -13,7 +13,7 @@ import {
   transcriptEventJsonSql,
 } from "../config/sessions/transcript-payload.js";
 import { iterateSqliteQuerySync } from "../infra/kysely-sync.js";
-import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists, tableHasColumn } from "../state/max-state-db-schema-helpers.js";
 
 type TranscriptSnapshotDigest = SqliteTranscriptSnapshotDigest;
 

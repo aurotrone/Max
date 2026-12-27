@@ -8,12 +8,12 @@ title: "Author a policy file"
 sidebarTitle: "Authoring"
 ---
 
-Enabling the plugin and writing the policy artifact. Part of the [`aurotrone policy`](/cli/policy) reference.
+Enabling the plugin and writing the policy artifact. Part of the [`max policy`](/cli/policy) reference.
 
 ## Quick start
 
 ```bash
-aurotrone plugins enable policy
+max plugins enable policy
 ```
 
 The plugin stays enabled even when `policy.jsonc` is missing, so doctor can
@@ -179,13 +179,13 @@ Cross-cutting notes not obvious from the [rule tables](/cli/policy/rules):
   unobservable evidence, not a synthetic pass.
 - Secret and auth-profile evidence records provider/source posture and
   SecretRef metadata only, never raw values. Policy does not read or attest
-  per-agent credential stores such as `aurotrone-agent.sqlite`.
+  per-agent credential stores such as `max-agent.sqlite`.
 - Data-handling evidence is config-level posture (telemetry capture toggle,
   session maintenance mode, transcript-indexing setting) plus the always-on log
   redaction invariant. It does not inspect logs, telemetry exports,
   transcripts, or memory files, and a clean result does not prove that no
   personal data or secrets exist in them.
-- Routing checks reuse Aurotrone's runtime binding resolver. Routing evidence
+- Routing checks reuse Max's runtime binding resolver. Routing evidence
   records only the check id, resolved agent, match kind, and redacted binding
   metadata. It never records peer, account, guild, team, or role identifiers.
   Adding a routing section intentionally changes the policy and attestation

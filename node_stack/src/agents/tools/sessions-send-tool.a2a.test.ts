@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { CallGatewayOptions } from "../../gateway/call.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { chatRef } from "../../sessions/chat-ref.js";
@@ -12,7 +12,7 @@ import { runSessionsSendA2AFlow } from "./sessions-send-tool.a2a.js";
 
 const callGatewayMock = vi.hoisted(() => vi.fn());
 const agentWaitMock = vi.hoisted(() => vi.fn());
-const runtimeConfig = vi.hoisted(() => ({ current: {} as AurotroneConfig }));
+const runtimeConfig = vi.hoisted(() => ({ current: {} as MaxConfig }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const requesterDeliveryGeneration = chatRef({
   agentId: "main",
@@ -182,13 +182,13 @@ describe("runSessionsSendA2AFlow reply delivery", () => {
     "reads same-session reply media under the requester's room policy: $name",
     async ({ deny }) => {
       const workspace = tempDirs.make("a2a-reply-media-workspace-");
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("a2a-reply-media-state-"));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make("a2a-reply-media-state-"));
       await fs.writeFile(path.join(workspace, "plans.txt"), "room plans");
       runtimeConfig.current = {
         tools: { allow: ["read"] },
         agents: { entries: { main: { workspace } } },
         channels: { requestchat: { groups: { ops: { tools: { deny } } } } },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const sessionKey = "agent:main:discord:channel:target-room";
 
       await runFlow({

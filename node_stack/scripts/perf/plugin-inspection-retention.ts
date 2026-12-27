@@ -19,12 +19,12 @@ assert(Number.isSafeInteger(pluginCount) && pluginCount > 0);
 const port = Number(values.port);
 assert(Number.isSafeInteger(port) && port >= 40000 && port <= 65535);
 assert(global.gc, "Run with --expose-gc");
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-assert(stateDir && process.env.HOME, "Set isolated HOME and AUROTRONE_STATE_DIR");
-process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+const stateDir = process.env.MAX_STATE_DIR;
+assert(stateDir && process.env.HOME, "Set isolated HOME and MAX_STATE_DIR");
+process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
 const root = await fs.mkdtemp(path.join(stateDir, "inspection-retention-"));
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const key = Symbol.for("aurotrone.perf.inspectionRetention");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+const key = Symbol.for("max.perf.inspectionRetention");
 const { acquirePluginRegistryForInspection } = await import("../../src/plugins/loader.js");
 const { getPluginCache } = await import("../../src/plugins/plugin-cache.js");
 const { getPluginRegistryInspectionResources } =
@@ -62,13 +62,13 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.mkdir(pluginRoot);
   const entry = path.join(pluginRoot, "index.cjs");
   await fs.writeFile(
-    path.join(pluginRoot, "aurotrone.plugin.json"),
+    path.join(pluginRoot, "max.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object", additionalProperties: false } }),
   );
   await fs.writeFile(
     entry,
     `module.exports = { id: ${JSON.stringify(id)}, register(api) {
-      const probe = globalThis[Symbol.for("aurotrone.perf.inspectionRetention")];
+      const probe = globalThis[Symbol.for("max.perf.inspectionRetention")];
       probe.register(${index});
       api.registerRuntimeLifecycle({ id: "retention", dispose: () => probe.dispose(${index}) });
     } };`,
@@ -100,7 +100,7 @@ try {
   if (values.gateway) {
     const { BASE_GATEWAY_BENCH_CONFIG } = await import("../lib/gateway-bench-runtime.js");
     await fs.writeFile(
-      process.env.AUROTRONE_CONFIG_PATH,
+      process.env.MAX_CONFIG_PATH,
       JSON.stringify({
         ...BASE_GATEWAY_BENCH_CONFIG,
         ...config,

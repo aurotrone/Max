@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import type { ModelProviderConfig } from "../../../config/types.models.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import * as pluginEnable from "../../../plugins/enable.js";
@@ -11,10 +11,10 @@ import { createTestModelDefinition } from "../../test-runtime-config-helpers.js"
 import { applyNonInteractivePluginProviderChoice } from "./auth-choice.plugin-providers.js";
 
 type ModelSelectionRuntimePluginsResult =
-  | { ok: true; cfg: AurotroneConfig; codexInstalled: boolean }
+  | { ok: true; cfg: MaxConfig; codexInstalled: boolean }
   | { ok: false; message: string };
 const ensureModelSelectionRuntimePlugins = vi.hoisted(() =>
-  vi.fn(async ({ cfg }: { cfg: AurotroneConfig }): Promise<ModelSelectionRuntimePluginsResult> => ({
+  vi.fn(async ({ cfg }: { cfg: MaxConfig }): Promise<ModelSelectionRuntimePluginsResult> => ({
     ok: true,
     cfg,
     codexInstalled: false,
@@ -134,10 +134,10 @@ describe("applyNonInteractivePluginProviderChoice", () => {
     "keeps utility onboarding separate from the previous implicit primary (legacy: %s)",
     async (legacy) => {
       const localProvider = utilityFixtureProvider();
-      let baseConfig: AurotroneConfig = legacy
+      let baseConfig: MaxConfig = legacy
         ? { models: { providers: { "local-fixture": localProvider } } }
         : {};
-      const runNonInteractive = vi.fn(async ({ config }: { config: AurotroneConfig }) => ({
+      const runNonInteractive = vi.fn(async ({ config }: { config: MaxConfig }) => ({
         ...config,
         models: { providers: { "utility-fixture": localProvider, ...config.models?.providers } },
         agents: {
@@ -159,7 +159,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
       if (legacy) {
         const original = structuredClone(baseConfig);
         expect(await apply()).toBeNull();
-        expectRuntimeErrorIncludes("aurotrone doctor --fix");
+        expectRuntimeErrorIncludes("max doctor --fix");
         expect(runNonInteractive).not.toHaveBeenCalled();
         expect(ensureModelSelectionRuntimePlugins).not.toHaveBeenCalled();
         expect(baseConfig).toEqual(original);
@@ -189,7 +189,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
   it.each(["${LOCAL_MODEL}", "small@experimental"])(
     "rejects utility preparation before an unsafe legacy catalog %s can be reordered",
     async (id) => {
-      const baseConfig: AurotroneConfig = {
+      const baseConfig: MaxConfig = {
         models: { providers: { "local-fixture": utilityFixtureProvider(id) } },
       };
       const original = structuredClone(baseConfig);
@@ -210,7 +210,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
   );
 
   it("requires capability consent before loading a disabled provider in noninteractive setup", async () => {
-    const config: AurotroneConfig = { plugins: { entries: { example: { enabled: false } } } };
+    const config: MaxConfig = { plugins: { entries: { example: { enabled: false } } } };
     resolveManifestProviderAuthChoice.mockReturnValue({ pluginId: "example" } as never);
     const enable = vi
       .spyOn(pluginEnable, "enablePluginWithCapabilityConsent")
@@ -236,7 +236,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
   });
 
   it("projects preferred-provider selection onto the explicit-fleet agent", async () => {
-    const nextConfig: AurotroneConfig = {
+    const nextConfig: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: {
@@ -269,7 +269,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
   });
 
   it("installs an official catalog provider for a cold auth choice with whitespace", async () => {
-    const runNonInteractive = vi.fn(async ({ config }: { config: AurotroneConfig }) => ({
+    const runNonInteractive = vi.fn(async ({ config }: { config: MaxConfig }) => ({
       ...config,
       agents: { defaults: { model: { primary: "groq/openai/gpt-oss-120b" } } },
     }));
@@ -283,7 +283,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
         choiceLabel: "Groq API key",
         label: "Groq",
         origin: "bundled",
-        install: { npmSpec: "@aurotrone/groq-provider", defaultChoice: "npm" },
+        install: { npmSpec: "@max/groq-provider", defaultChoice: "npm" },
       },
     ]);
     ensureOnboardingPluginInstalled.mockResolvedValue({
@@ -327,7 +327,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
       choiceLabel: "Qwen API key",
       label: "Qwen",
       origin: "bundled" as const,
-      install: { npmSpec: "@aurotrone/qwen-provider" },
+      install: { npmSpec: "@max/qwen-provider" },
     };
     resolveProviderInstallCatalogEntries.mockReturnValue([
       { ...choice, choiceId: "modelstudio-api-key" },
@@ -429,7 +429,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
     async (codexInstalled) => {
       const model = "openai/gpt-5.5";
       const authChoice = "openai-api-key";
-      const selectedConfig: AurotroneConfig = {
+      const selectedConfig: MaxConfig = {
         agents: { defaults: { model: { primary: model } } },
       };
       const installedConfig = {
@@ -466,7 +466,7 @@ describe("applyNonInteractivePluginProviderChoice", () => {
   it("rejects an unavailable required runtime before later setup effects", async () => {
     const selectedConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const runNonInteractive = vi.fn(async () => selectedConfig);
     const message =
       "Codex runtime is required but unavailable (status: failed). Retry setup after checking npm and the configured registry.";

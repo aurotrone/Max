@@ -1,8 +1,8 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import { parseAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
+import { normalizeAccountId } from "max/plugin-sdk/account-resolution";
+import { parseAllowFromEntries } from "max/plugin-sdk/allow-from";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import { patchTopLevelChannelConfigSection } from "max/plugin-sdk/setup";
 import {
   createCliPathTextInput,
   createDelegatedSetupWizardProxy,
@@ -16,15 +16,15 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type ChannelSetupWizardTextInput,
-  type AurotroneConfig,
+  type MaxConfig,
   createSetupTranslator,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+} from "max/plugin-sdk/setup-runtime";
+import { formatCliCommand, formatDocsLink } from "max/plugin-sdk/setup-tools";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import { resolveSignalAccountEntry, resolveSignalAccountKey } from "./account-selection.js";
 import type { SignalTransportConfig } from "./account-types.js";
 import { resolveDefaultSignalAccountId, resolveSignalAccount } from "./accounts.js";
@@ -119,7 +119,7 @@ function managedTransportOverridesFromSetupInput(
 }
 
 function resolveSignalSetupAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
 }): string | undefined {
   const accountId = normalizeAccountId(
@@ -223,7 +223,7 @@ export const signalCompletionNote = {
   lines: [
     t("wizard.signal.nextLinkDevice"),
     t("wizard.signal.nextScanQr"),
-    `Then run: ${formatCliCommand("aurotrone gateway call channels.status --params '{\"probe\":true}'")}`,
+    `Then run: ${formatCliCommand("max gateway call channels.status --params '{\"probe\":true}'")}`,
     `Docs: ${formatDocsLink("/channels/signal", "signal")}`,
   ],
 };
@@ -294,7 +294,7 @@ const signalSetupAdapterBase = createPatchedAccountSetupAdapter<SignalSetupInput
   },
 });
 
-function restorePromotedSignalDefaultAccount(cfg: AurotroneConfig): AurotroneConfig {
+function restorePromotedSignalDefaultAccount(cfg: MaxConfig): MaxConfig {
   const signal = cfg.channels?.signal;
   const promotedKey = resolveSignalAccountKey(signal?.accounts, DEFAULT_ACCOUNT_ID);
   const promoted = promotedKey === undefined ? undefined : signal?.accounts?.[promotedKey];
@@ -409,6 +409,6 @@ export function createSignalSetupWizardProxy(loadWizard: () => Promise<ChannelSe
     ],
     completionNote: signalCompletionNote,
     dmPolicy: signalDmPolicy,
-    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: MaxConfig) => setSetupChannelEnabled(cfg, channel, false),
   });
 }

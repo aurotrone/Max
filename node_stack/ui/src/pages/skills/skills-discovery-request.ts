@@ -1,4 +1,4 @@
-import type { SkillsSearchParams } from "@aurotrone/gateway-protocol";
+import type { SkillsSearchParams } from "@max/gateway-protocol";
 import { createMemo, createSignal } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import {

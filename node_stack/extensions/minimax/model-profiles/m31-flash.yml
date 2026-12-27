@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: minimax-m31-flash
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/2034b5a73662345075173074e903f806ce011080/extensions/minimax/thinking.ts
+    - uri: https://github.com/max/Max/blob/2034b5a73662345075173074e903f806ce011080/extensions/minimax/thinking.ts
       revision: 2034b5a73662345075173074e903f806ce011080
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [minimax]
   runtimes: [embedded]

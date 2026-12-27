@@ -78,7 +78,7 @@ export function useSubagentRegistryFixture(options: { reuseDatabaseWorkers?: boo
     await activateSubagentRegistry(gatewayContext.resolveGatewayContext);
   };
 
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
   let tempStateDir: string | null = null;
   let sharedStateDir: string | undefined;
   let settleRootWork: ReturnType<typeof observeRootWork>;
@@ -116,7 +116,7 @@ export function useSubagentRegistryFixture(options: { reuseDatabaseWorkers?: boo
     if (!stateDir || tempStateDir !== null) {
       return;
     }
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot({ session: { store: undefined } } as never);
       try {
         await cleanupSessionStateForTest({ stateDir });
@@ -132,11 +132,11 @@ export function useSubagentRegistryFixture(options: { reuseDatabaseWorkers?: boo
       throw new Error("Previous registry fixture cleanup is incomplete");
     }
     tempStateDir =
-      sharedStateDir ?? (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-registry-integ-")));
+      sharedStateDir ?? (await fs.mkdtemp(path.join(os.tmpdir(), "max-registry-integ-")));
     if (options.reuseDatabaseWorkers) {
       sharedStateDir = tempStateDir;
     }
-    process.env.AUROTRONE_STATE_DIR = tempStateDir;
+    process.env.MAX_STATE_DIR = tempStateDir;
     setRuntimeConfigSnapshot({ session: { store: undefined } } as never);
     vi.mocked(runSubagentAnnounceFlow).mockReset();
     vi.mocked(cleanupBrowserSessionsForLifecycleEnd).mockReset();

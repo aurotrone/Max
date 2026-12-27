@@ -1,8 +1,8 @@
-import { clampThinkingLevel } from "aurotrone/plugin-sdk/llm";
+import { clampThinkingLevel } from "max/plugin-sdk/llm";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCatalogWithFetchGuard } from "./test-support/live-catalog.test-support.js";
 
@@ -45,8 +45,8 @@ describe("OpenAI discovered subscription models", () => {
     ["10000.1.1", "99.0.0"],
     ["2026.11", "99.0.0"],
     ["2026.11.5garbage", "2026.11.5"],
-  ])("lists with Aurotrone version %s or its safe fallback", async (version, expected) => {
-    vi.stubEnv("AUROTRONE_VERSION", version);
+  ])("lists with Max version %s or its safe fallback", async (version, expected) => {
+    vi.stubEnv("MAX_VERSION", version);
     const { fetch, provider } = await discoverCodexModels([
       { slug: "gpt-launch-day", visibility: "list" },
     ]);

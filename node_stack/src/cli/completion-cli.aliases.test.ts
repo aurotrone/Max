@@ -15,8 +15,8 @@ afterAll(() => powerShellCompletion.close());
 
 describe("completion-cli command aliases", () => {
   itWithFish.each([
-    ["aurotrone --profile capability cap", expect.arrayContaining(["capability"])],
-    ["aurotrone cron create -", ["--at"]],
+    ["max --profile capability cap", expect.arrayContaining(["capability"])],
+    ["max cron create -", ["--at"]],
   ] as const)("completes real Fish aliases: %s", (line, expected) => {
     expect(runGeneratedFishCompletion(createAliasedCompletionProgram(), line)).toEqual(expected);
   });
@@ -32,7 +32,7 @@ describe("completion-cli command aliases", () => {
     expect(
       runGeneratedBashCompletion(
         createAliasedCompletionProgram(),
-        "aurotrone --profile work cron create --a".split(" "),
+        "max --profile work cron create --a".split(" "),
       ),
     ).toEqual(["--at"]);
   });
@@ -41,22 +41,22 @@ describe("completion-cli command aliases", () => {
     const script = getCompletionScript("fish", createAliasedCompletionProgram());
 
     expect(script).toContain(
-      'complete -c aurotrone -n "__aurotrone_command_path_matches" -a "capability" -d \'Run inference\'',
+      'complete -c max -n "__max_command_path_matches" -a "capability" -d \'Run inference\'',
     );
     expect(script).toContain(
-      'complete -c aurotrone -n "__aurotrone_command_path_matches capability" -a "embed" -d \'Embed text\'',
+      'complete -c max -n "__max_command_path_matches capability" -a "embed" -d \'Embed text\'',
     );
     expect(script).toContain(
-      'complete -c aurotrone -n "__aurotrone_command_path_matches cron" -a "create" -d \'Add a job\'',
+      'complete -c max -n "__max_command_path_matches cron" -a "create" -d \'Add a job\'',
     );
     expect(script).toContain(
-      "complete -c aurotrone -n \"__aurotrone_command_path_matches cron create\" -l at -r -d 'Schedule time'",
+      "complete -c max -n \"__max_command_path_matches cron create\" -l at -r -d 'Schedule time'",
     );
   });
 
   itWithPowerShell.each([
-    ["a global option", "aurotrone --profile work cron create --a"],
-    ["the canonical nested command", "aurotrone --profile work cron add --a"],
+    ["a global option", "max --profile work cron create --a"],
+    ["the canonical nested command", "max --profile work cron add --a"],
   ])("completes real PowerShell nested aliases after %s", async (_name, commandLine) => {
     expect(
       await powerShellCompletion.complete(createAliasedCompletionProgram(), commandLine),

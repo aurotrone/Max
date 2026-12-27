@@ -142,12 +142,12 @@ vi.mock("../infra/executable-path.js", () => ({
 }));
 
 // mock-isolation: Keep host PATH mutation outside the isolated runner fixture.
-vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureMaxCliOnPath: vi.fn() }));
 
 // mock-isolation: runner suites drive config through fixtures; SQLite persistence has its own suite.
 vi.mock("./config.js", () => ({
   configureNodeHost: mocks.configureNodeHost,
-  refreshNodeHostAurotroneIdTarget: vi.fn(),
+  refreshNodeHostMaxIdTarget: vi.fn(),
   loadNodeHostConfig: mocks.loadNodeHostConfig,
 }));
 

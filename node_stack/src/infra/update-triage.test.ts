@@ -11,7 +11,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as exec from "../process/exec.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { UPDATE_RUN_ID_ENV } from "./update-control-plane-sentinel.js";
 import { prepareUpdateFailureTriage, runUpdateFailureTriage } from "./update-triage.js";
 
@@ -24,7 +24,7 @@ beforeAll(async () => {
 afterAll(() => receipts?.close());
 
 async function createInstalledTriage(params: { hang?: boolean; promptPath?: string } = {}) {
-  const root = await fs.realpath(tempDirs.make("aurotrone-triage-child-"));
+  const root = await fs.realpath(tempDirs.make("max-triage-child-"));
   const receiptPath = path.join(root, "receipt.json");
   const promptPath = params.promptPath ?? path.join(root, "triage-prompt.md");
   await fs.mkdir(path.join(root, "dist"));
@@ -44,7 +44,7 @@ async function createInstalledTriage(params: { hang?: boolean; promptPath?: stri
   const target = {
     root,
     nodeRunner: process.execPath,
-    env: { HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: path.join(root, "state") },
+    env: { HOME: root, USERPROFILE: root, MAX_STATE_DIR: path.join(root, "state") },
   };
   const runtime = { log: vi.fn(), error: vi.fn() };
   const run = (overrides: Partial<Parameters<typeof runUpdateFailureTriage>[0]> = {}) =>
@@ -62,7 +62,7 @@ describe("update triage child lifecycle", () => {
   it.each(["abort", "owner closure"] as const)(
     "does not start prepared interactive triage after %s during cwd validation",
     async (closure) => {
-      await withAurotroneTestState({ layout: "split" }, async (state) => {
+      await withMaxTestState({ layout: "split" }, async (state) => {
         const triage = await import("../commands/triage.js");
         const handoff = vi.spyOn(triage, "triageCommand").mockResolvedValue();
         const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
@@ -158,7 +158,7 @@ describe("update triage child lifecycle", () => {
       expect(isPidAlive(pid)).toBe(false);
       expect(runtime.log).toHaveBeenCalledWith("Preparing triage diagnostics...");
       expect(runtime.log).toHaveBeenCalledWith(
-        expect.stringContaining("aurotrone triage --run --update-result"),
+        expect.stringContaining("max triage --run --update-result"),
       );
       expect(runtime.log).not.toHaveBeenCalledWith(
         "Triage diagnostics saved; no repair agent was started.",
@@ -184,20 +184,20 @@ describe("update triage child lifecycle", () => {
     }
     expect(await run()).toMatchObject({
       status: "failed",
-      hint: expect.stringContaining(timeout ? "Triage stopped (timeout)" : "aurotrone triage"),
+      hint: expect.stringContaining(timeout ? "Triage stopped (timeout)" : "max triage"),
     });
   });
 
   it("redacts and bounds diagnostic failures while preserving an executable Windows host command", async () => {
     const { target, runtime, run } = await createInstalledTriage();
     vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-    target.env.AUROTRONE_STATE_DIR = path.join(target.root, "state directory's");
+    target.env.MAX_STATE_DIR = path.join(target.root, "state directory's");
     const configPath = path.join(target.root, "custom config.json");
     const workspaceDir = path.join(target.root, "custom workspace");
     const targetEnv = {
       ...target.env,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_WORKSPACE_DIR: workspaceDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_WORKSPACE_DIR: workspaceDir,
     };
     const credential = "synthetic-triage-bearer-value";
     const runCommand = vi
@@ -216,9 +216,9 @@ describe("update triage child lifecycle", () => {
       expect(args.slice(-3)).toEqual(["--update-result", expect.any(String), "--json"]);
       const contextPath = args.at(-2)!;
       expect(guidance).toContain(
-        `& aurotrone triage --update-result '${contextPath.replaceAll("'", "''")}'`,
+        `& max triage --update-result '${contextPath.replaceAll("'", "''")}'`,
       );
-      for (const selector of [targetEnv.AUROTRONE_STATE_DIR, configPath, workspaceDir]) {
+      for (const selector of [targetEnv.MAX_STATE_DIR, configPath, workspaceDir]) {
         expect(guidance).toContain(`'${selector.replaceAll("'", "''")}'`);
       }
       await expect(fs.stat(contextPath)).resolves.toMatchObject({ size: expect.any(Number) });

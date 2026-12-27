@@ -41,10 +41,10 @@ export async function withQaSourceGateway<T>(
           transportBaseUrl: "http://127.0.0.1:1",
           controlUiEnabled: false,
           runtimeEnvPatch: {
-            AUROTRONE_QA_SOURCE_RUNTIME_ID: runtimeId,
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_TEST_FAST: undefined,
+            MAX_QA_SOURCE_RUNTIME_ID: runtimeId,
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_TEST_FAST: undefined,
           },
           mutateConfig: (cfg) => ({
             ...cfg,

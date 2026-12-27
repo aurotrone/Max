@@ -41,7 +41,7 @@ as step details. Use `discordScenarioContext.sutAccountId` when targeting the
 leased account; never insert a personal bot/account identity.
 
 For custom runtime/provider experiments, use the existing `--provider-mode` and
-model flags shown by `pnpm aurotrone qa discord --help`. Keep the model reference
+model flags shown by `pnpm max qa discord --help`. Keep the model reference
 operator-supplied. A mock provider proves deterministic request/response plumbing,
 not model competence. A native command can legitimately produce no provider
 request; a claimed model/tool turn cannot.

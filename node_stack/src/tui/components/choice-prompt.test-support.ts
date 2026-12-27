@@ -1,5 +1,5 @@
 import type { Component, SelectItem } from "@earendil-works/pi-tui";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 
 export type TestChoiceSelector = Component & {

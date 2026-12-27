@@ -20,7 +20,7 @@ import {
   type ResolvedGlobalInstallTarget,
 } from "./update-global.js";
 
-const TEMPORARY_LINK_PREFIX = ".aurotrone.release-link-";
+const TEMPORARY_LINK_PREFIX = ".max.release-link-";
 
 export type PackageReleaseIdentity = {
   path: string;
@@ -299,7 +299,7 @@ export async function findPackageReleaseLauncherDifference(
   return null;
 }
 
-export function isAurotroneOwnedPackagePrefix(prefix: string, stateDir: string): boolean {
+export function isMaxOwnedPackagePrefix(prefix: string, stateDir: string): boolean {
   if (process.platform === "win32") {
     return false;
   }
@@ -342,7 +342,7 @@ export function resolvePackageReleaseTarget(
       return null;
     }
     const prefix = path.dirname(lib);
-    return isAurotroneOwnedPackagePrefix(prefix, resolveStateDir(env)) ? { slot, prefix } : null;
+    return isMaxOwnedPackagePrefix(prefix, resolveStateDir(env)) ? { slot, prefix } : null;
   } catch {
     return null;
   }

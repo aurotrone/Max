@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { recordExecutionDecisionWork } from "../../audit/execution-decision-work.js";
 import { SESSION_LIFECYCLE_CHANGED_ERROR_REASON } from "../../config/sessions/lifecycle.js";
 import { resolveCanonicalMainSessionKey } from "../../config/sessions/main-session-key.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isGatewayClientRequestError } from "../../gateway/call.js";
 import {
   createSessionVisibilityDecisionChecker,
@@ -220,7 +220,7 @@ type SessionToolAccessParams = {
   visibility: SessionToolsVisibility;
   a2aPolicy: AgentToAgentPolicy;
   creatorReads?: SessionCreatorReads;
-  readConfig?: () => AurotroneConfig;
+  readConfig?: () => MaxConfig;
   sandboxed?: boolean;
   callGateway?: AgentToolGatewayRequestCaller;
 };
@@ -439,7 +439,7 @@ async function resolveSessionAccess(
 }
 
 export function resolveSandboxedSessionToolContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentSessionKey?: string;
   requesterAgentId?: string;
   sandboxed?: boolean;

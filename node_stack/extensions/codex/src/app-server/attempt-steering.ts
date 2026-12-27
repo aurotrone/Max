@@ -4,11 +4,11 @@ import {
   cancelPendingAgentQuestionForSession,
   claimPendingAgentQuestionAnswer,
   type setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { NativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { hasPromptImageInput } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { NativeSessionBindingAuthority } from "max/plugin-sdk/agent-harness-session-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { hasPromptImageInput } from "max/plugin-sdk/session-transcript-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   isCodexAppServerIndeterminateRequestCancellationError,
   isCodexAppServerIndeterminateTransportError,
@@ -358,7 +358,7 @@ export function createCodexSteeringQueue(params: {
                 ),
               )
           : params.withCurrent;
-      clientUserMessageId = `aurotrone:${params.turnId}:steer:${++batchSequence}`;
+      clientUserMessageId = `max:${params.turnId}:steer:${++batchSequence}`;
       if (!withCurrent) {
         dispatchedBatches.set(clientUserMessageId, liveItems);
       }

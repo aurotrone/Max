@@ -4,13 +4,13 @@ import { expect, it, vi } from "vitest";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import {
   prepareForeignLiveSessionPendingInputEntries,
@@ -32,7 +32,7 @@ import {
 } from "./transcript-write-context.js";
 
 it("carries admitted transcript identity into watermark reads without synchronous path lookup", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       env: state.env,
@@ -46,7 +46,7 @@ it("carries admitted transcript identity into watermark reads without synchronou
     ]);
     const replacement = { ...scope, storePath: state.statePath("replacement.sqlite") };
     await upsertSessionEntryCore(replacement, { sessionId: scope.sessionId, updatedAt: 2 });
-    await closeAurotroneAgentDatabaseByPathAsync(replacement.storePath);
+    await closeMaxAgentDatabaseByPathAsync(replacement.storePath);
     const { databaseClaim } = await loadSessionEntryForAdmission(scope);
     if (!("kind" in databaseClaim) || databaseClaim.kind !== "worker" || !databaseClaim.reader) {
       throw new Error("Expected admitted durable session reader");
@@ -94,9 +94,9 @@ it("carries admitted transcript identity into watermark reads without synchronou
   }));
 
 it("settles detached watermark and stats reads without synchronous filesystem work", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const gateway = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(state.env),
+      databasePath: resolveMaxStateSqlitePath(state.env),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -111,7 +111,7 @@ it("settles detached watermark and stats reads without synchronous filesystem wo
         env: state.env,
         sessionKey: "agent:main:detached-watermark",
         sessionId: "detached-watermark",
-        storePath: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+        storePath: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
       };
       await replaceTranscriptEvents(scope, [
         {
@@ -146,7 +146,7 @@ it("settles detached watermark and stats reads without synchronous filesystem wo
       expect(stats).toMatchObject({ eventCount: 1, maxSeq: 0 });
       expect(calls.stacks()).toEqual([]);
     } finally {
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       gateway.release();
     }
   }));
@@ -154,7 +154,7 @@ it("settles detached watermark and stats reads without synchronous filesystem wo
 it.each(["first creation", "unlisted file", "retargeted alias"] as const)(
   "keeps detached transcript custody through %s after preparation",
   (change) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const scope = {
         agentId: change === "unlisted file" ? "worker" : "main",
         env: state.env,
@@ -163,7 +163,7 @@ it.each(["first creation", "unlisted file", "retargeted alias"] as const)(
         storePath:
           change === "unlisted file"
             ? state.path("shared.json")
-            : state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+            : state.statePath("agents", "main", "agent", "max-agent.sqlite"),
       };
       const events: TranscriptEvent[] = [
         { type: "message", id: "question", message: { role: "user", content: "synthetic" } },
@@ -198,8 +198,8 @@ it.each(["first creation", "unlisted file", "retargeted alias"] as const)(
             await fs.promises.symlink(replacementPath, scope.storePath);
           } else if (change === "unlisted file") {
             const databasePath = state.path("shared.worker.sqlite");
-            openAurotroneAgentDatabase({ agentId: "worker", path: databasePath, env: state.env });
-            await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+            openMaxAgentDatabase({ agentId: "worker", path: databasePath, env: state.env });
+            await closeMaxAgentDatabaseByPathAsync(databasePath);
           } else {
             await replaceTranscriptEvents(scope, events);
           }

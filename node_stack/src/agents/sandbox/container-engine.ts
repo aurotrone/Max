@@ -68,7 +68,7 @@ export function buildSandboxContainerEngineArgv(engine: SandboxContainerEngine, 
     "--quiet",
     "--collect",
     "--expand-environment=no",
-    "--description=Aurotrone-sandbox-runtime",
+    "--description=Max-sandbox-runtime",
     "--",
     ...argv,
   ];

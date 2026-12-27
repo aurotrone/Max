@@ -12,7 +12,7 @@ export function collectDeepProbeFindings(params: {
       severity: "warn",
       title: "Gateway check failed (deep)",
       detail: params.deep.gateway.error ?? "gateway unreachable",
-      remediation: `Run "${formatCliCommand("aurotrone status --all")}" to debug connectivity/auth, then re-run "${formatCliCommand("aurotrone security audit --deep")}".`,
+      remediation: `Run "${formatCliCommand("max status --all")}" to debug connectivity/auth, then re-run "${formatCliCommand("max security audit --deep")}".`,
     });
   }
   if (params.authWarning) {
@@ -21,7 +21,7 @@ export function collectDeepProbeFindings(params: {
       severity: "warn",
       title: "Gateway check auth SecretRef is unavailable",
       detail: params.authWarning,
-      remediation: `Set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD in this shell or resolve the external secret provider, then re-run "${formatCliCommand("aurotrone security audit --deep")}".`,
+      remediation: `Set MAX_GATEWAY_TOKEN/MAX_GATEWAY_PASSWORD in this shell or resolve the external secret provider, then re-run "${formatCliCommand("max security audit --deep")}".`,
     });
   }
   return findings;

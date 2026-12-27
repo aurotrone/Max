@@ -34,7 +34,7 @@ type AgentSelectProps = {
 };
 export type AgentSelectElement = SolidBridgeElement<AgentSelectProps>;
 defineSolidBridge<AgentSelectProps>(
-  "aurotrone-agent-select",
+  "max-agent-select",
   (props, host) => {
     const selected = createMemo(() => props.options.find((option) => option.value === props.value));
     const fallbackOption = createMemo<AgentSelectOption | undefined>(() =>

@@ -1,9 +1,9 @@
-import { resolveChannelImplicitMentions } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { resolveChannelImplicitMentions } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   type InboundImplicitMentionKind,
   resolveBotThreadMentionPolicy,
-} from "aurotrone/plugin-sdk/channel-mention-gating";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-mention-gating";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { hasSlackThreadParticipationWithPersistence } from "../../sent-thread-cache.js";
 import type { SlackMessageEvent } from "../../types.js";

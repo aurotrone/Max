@@ -175,7 +175,7 @@ export async function scanStatusJsonGateway(
                 {
                   fields: ["channelSummary"],
                   reason:
-                    "Online status skips channel summaries; an empty channelSummary was not collected. Use aurotrone channels status, or aurotrone channels status --probe for live account checks.",
+                    "Online status skips channel summaries; an empty channelSummary was not collected. Use max channels status, or max channels status --probe for live account checks.",
                 },
               ]
             : []),

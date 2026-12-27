@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { AgentSelectionRequiredError, resolveAgentConfig } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { AgentRouteBinding } from "../config/types.agents.js";
 import {
   listExactDirectMessageBindingPeerIds,
@@ -12,7 +12,7 @@ type CompatRoutePeerKind =
   | NonNullable<Parameters<typeof resolveAgentRoute>[0]["peer"]>["kind"]
   | "dm";
 
-function routeFor(cfg: AurotroneConfig, channel = "discord") {
+function routeFor(cfg: MaxConfig, channel = "discord") {
   return (
     peer: Parameters<typeof resolveAgentRoute>[0]["peer"],
     overrides: Partial<Omit<Parameters<typeof resolveAgentRoute>[0], "cfg" | "peer">> = {},
@@ -23,7 +23,7 @@ function binding(agentId: string, match: AgentRouteBinding["match"]): AgentRoute
   return { agentId, match };
 }
 
-function boundRoute(channel: string, bindings: AgentRouteBinding[], cfg: AurotroneConfig = {}) {
+function boundRoute(channel: string, bindings: AgentRouteBinding[], cfg: MaxConfig = {}) {
   return routeFor({ ...cfg, bindings }, channel);
 }
 
@@ -42,8 +42,8 @@ function createCompatPeer(kind: CompatRoutePeerKind, id: string) {
 }
 
 function mainBindingConfig(
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
-): AurotroneConfig {
+  entries: NonNullable<MaxConfig["agents"]>["entries"],
+): MaxConfig {
   return {
     agents: { entries },
     bindings: [{ ...binding("main", { channel: "discord", accountId: "default" }), type: "route" }],
@@ -51,7 +51,7 @@ function mainBindingConfig(
 }
 
 describe("resolveAgentRoute", () => {
-  const directRoute = (cfg: AurotroneConfig, channel: string, id: string) =>
+  const directRoute = (cfg: MaxConfig, channel: string, id: string) =>
     resolveAgentRoute({ cfg, channel, accountId: null, peer: { kind: "direct", id } });
 
   test("preserves explicit main bindings when agents.entries has other agents", () => {
@@ -280,7 +280,7 @@ describe("unknown direct-message route decisions", () => {
         peerBinding("room", "work", "group"),
         peerBinding("other", "other"),
       ],
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(
       listExactDirectMessageBindingPeerIds({ cfg, channel: " telegram ", accountId: " work " }),

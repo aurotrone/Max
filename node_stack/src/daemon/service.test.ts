@@ -6,7 +6,7 @@ import { admitUpdateCommandRun } from "../cli/update-cli/update-command-run.js";
 import * as containerEnvironment from "../infra/container-environment.js";
 import { getUpdateRun } from "../infra/update-run-ledger.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { captureEnv } from "../test-utils/env.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
@@ -41,7 +41,7 @@ afterEach(() => {
 
 const createService = createMockGatewayService;
 const startArgs = { env: {}, stdout: process.stdout };
-const gatewayCommand = { programArguments: ["aurotrone", "gateway", "run"] };
+const gatewayCommand = { programArguments: ["max", "gateway", "run"] };
 function startableService(overrides: Partial<GatewayService>) {
   return createService({
     readCommand: vi.fn(async () => gatewayCommand),
@@ -83,16 +83,16 @@ describe("resolveGatewayService", () => {
     expect(service.unsupportedReason).toBe(runtime.detail);
     if (kind === "node") {
       expect(runtime.detail).toContain("Node service management is not supported");
-      expect(runtime.detail).toContain("`aurotrone node run`");
-      expect(runtime.detail).not.toContain("service aurotrone");
-      expect(runtime.detail).not.toContain("aurotrone gateway run");
+      expect(runtime.detail).toContain("`max node run`");
+      expect(runtime.detail).not.toContain("service max");
+      expect(runtime.detail).not.toContain("max gateway run");
     } else {
       for (const hint of [
         "not supported by this CLI on FreeBSD",
-        "aurotrone_user to your onboarding account",
-        'aurotrone_enable="YES" in /etc/rc.conf',
-        "`service aurotrone start` (or stop/restart/status) as root",
-        "`aurotrone gateway run` as your onboarding account",
+        "max_user to your onboarding account",
+        'max_enable="YES" in /etc/rc.conf',
+        "`service max start` (or stop/restart/status) as root",
+        "`max gateway run` as your onboarding account",
       ]) {
         expect(runtime.detail).toContain(hint);
       }
@@ -111,7 +111,7 @@ describe("resolveGatewayService", () => {
     const args = {
       env: process.env,
       stdout: process.stdout,
-      programArguments: ["aurotrone", kind, "run"],
+      programArguments: ["max", kind, "run"],
     };
     for (const action of ["stage", "install", "uninstall", "start", "stop", "restart"] as const) {
       await expect(service[action](args)).rejects.toThrow(runtime.detail);
@@ -130,11 +130,11 @@ describe("resolveGatewayService", () => {
   it("guards every native service mutation when an external supervisor owns lifecycle", async () => {
     mockProcessPlatform("darwin");
     const service = resolveGatewayService();
-    const env = { AUROTRONE_SUPERVISOR_MODE: "external" };
+    const env = { MAX_SUPERVISOR_MODE: "external" };
     const installArgs = {
       env,
       stdout: process.stdout,
-      programArguments: ["aurotrone", "gateway", "run"],
+      programArguments: ["max", "gateway", "run"],
     };
     for (const action of ["stage", "install", "uninstall", "start", "stop", "restart"] as const) {
       await expect(service[action](installArgs)).rejects.toThrow(
@@ -155,19 +155,19 @@ describe("readGatewayServiceState", () => {
     const registered = "C:\\registered\\gateway.cmd";
     const service = createService({
       readCommand: vi.fn(async () => ({
-        programArguments: ["node", "aurotrone", "gateway", "run"],
+        programArguments: ["node", "max", "gateway", "run"],
         sourcePath: registered,
       })),
       isLoaded: vi.fn<GatewayService["isLoaded"]>(
-        async (options = {}) => options.env?.AUROTRONE_TASK_SCRIPT === registered,
+        async (options = {}) => options.env?.MAX_TASK_SCRIPT === registered,
       ),
       readRuntime: vi.fn<GatewayService["readRuntime"]>(async (env) => ({
-        status: env?.AUROTRONE_TASK_SCRIPT === registered ? "running" : "unknown",
+        status: env?.MAX_TASK_SCRIPT === registered ? "running" : "unknown",
       })),
     });
 
     const state = await readGatewayServiceState(service, {
-      env: { AUROTRONE_TASK_SCRIPT: configured },
+      env: { MAX_TASK_SCRIPT: configured },
       requireEffective: true,
       requireLoadedCommand: true,
     });
@@ -175,7 +175,7 @@ describe("readGatewayServiceState", () => {
     expect(state).toMatchObject({
       loadState: { status: "loaded" },
       running: true,
-      env: { AUROTRONE_TASK_SCRIPT: registered },
+      env: { MAX_TASK_SCRIPT: registered },
     });
   });
 
@@ -190,11 +190,11 @@ describe("readGatewayServiceState", () => {
     async ({ updateInstallKind, shouldRestart, condition, portUsage }) => {
       const { maybeStopManagedServiceBeforeMutableUpdate } =
         await import("../cli/update-cli/update-command-service-maintenance.js");
-      const home = await makeTempWorkspace("aurotrone-managerless-preflight-");
+      const home = await makeTempWorkspace("max-managerless-preflight-");
       const keys = (
-        "HOME PATH AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH AUROTRONE_PROFILE " +
-        "AUROTRONE_GATEWAY_PORT AUROTRONE_SUPERVISOR_MODE AUROTRONE_SERVICE_MARKER " +
-        "AUROTRONE_SERVICE_KIND AUROTRONE_SYSTEMD_UNIT DBUS_SESSION_BUS_ADDRESS " +
+        "HOME PATH MAX_HOME MAX_STATE_DIR MAX_CONFIG_PATH MAX_PROFILE " +
+        "MAX_GATEWAY_PORT MAX_SUPERVISOR_MODE MAX_SERVICE_MARKER " +
+        "MAX_SERVICE_KIND MAX_SYSTEMD_UNIT DBUS_SESSION_BUS_ADDRESS " +
         "DBUS_SYSTEM_BUS_ADDRESS XDG_RUNTIME_DIR XDG_CONFIG_HOME XDG_CONFIG_DIRS " +
         "XDG_DATA_HOME XDG_DATA_DIRS SYSTEMD_UNIT_PATH SUDO_USER"
       ).split(" ");
@@ -208,18 +208,18 @@ describe("readGatewayServiceState", () => {
         process.env.PATH = home;
         process.env.XDG_RUNTIME_DIR = path.join(home, "runtime");
         const expectedPort = 19901;
-        process.env.AUROTRONE_GATEWAY_PORT = String(expectedPort);
+        process.env.MAX_GATEWAY_PORT = String(expectedPort);
         if (portUsage) {
           probePortUsage.mockResolvedValue(portUsage);
         }
         const node = condition.startsWith("node ");
         const unit = path.join(
           home,
-          `.config/systemd/user/aurotrone-${node ? "node" : "gateway"}.service`,
+          `.config/systemd/user/max-${node ? "node" : "gateway"}.service`,
         );
         if (condition === "node installed") {
           await fs.mkdir(path.dirname(unit), { recursive: true });
-          await fs.writeFile(unit, "[Service]\nExecStart=/missing/aurotrone node run\n");
+          await fs.writeFile(unit, "[Service]\nExecStart=/missing/max node run\n");
         }
         const native = await import("./systemd-peer-native.js");
         for (const method of ["openSystemdBroker", "openSystemdPrivatePeer"] as const) {
@@ -324,7 +324,7 @@ describe("readGatewayServiceState", () => {
           expect(probePortUsage).not.toHaveBeenCalled();
         }
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
         snapshot.restore();
         await fs.rm(home, { recursive: true, force: true });
       }
@@ -343,14 +343,14 @@ describe("readGatewayServiceState", () => {
       readDefinitionMutationCapability,
       isLoaded: vi.fn(async () => true),
       readCommand: vi.fn(async () => ({
-        programArguments: ["aurotrone", "gateway", "run"],
-        environment: { AUROTRONE_GATEWAY_PORT: "18789" },
+        programArguments: ["max", "gateway", "run"],
+        environment: { MAX_GATEWAY_PORT: "18789" },
       })),
       readRuntime: vi.fn(async () => ({ status: "running" })),
     });
 
     const state = await readGatewayServiceState(service, {
-      env: { AUROTRONE_GATEWAY_PORT: "1" },
+      env: { MAX_GATEWAY_PORT: "1" },
       requireEffective: true,
       timeoutMs: 100,
     });
@@ -358,7 +358,7 @@ describe("readGatewayServiceState", () => {
     expect(state.installed).toBe(true);
     expect(state.loadState).toEqual({ status: "loaded" });
     expect(state.running).toBe(true);
-    expect(state.env.AUROTRONE_GATEWAY_PORT).toBe("18789");
+    expect(state.env.MAX_GATEWAY_PORT).toBe("18789");
     expect(hasInstalledDefinition).not.toHaveBeenCalled();
     expect(state.definitionMutationCapability).toEqual({
       kind: "unknown",
@@ -371,7 +371,7 @@ describe("readGatewayServiceState", () => {
       throw new Error("service definition inspection failed");
     });
     const service = createService({ hasInstalledDefinition });
-    const env = { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" };
+    const env = { MAX_SYSTEMD_UNIT: "max-gateway.service" };
 
     const state = await readGatewayServiceState(service, { env, timeoutMs: 100 });
 
@@ -404,8 +404,8 @@ describe("readGatewayServiceState", () => {
       isLoaded,
       readDefinitionMutationCapability,
       readCommand: vi.fn(async () => ({
-        programArguments: ["aurotrone", "gateway", "run"],
-        environment: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
+        programArguments: ["max", "gateway", "run"],
+        environment: { MAX_SYSTEMD_UNIT: "max-gateway.service" },
       })),
       readRuntime,
     });
@@ -415,10 +415,10 @@ describe("readGatewayServiceState", () => {
         env: {},
         requireEffective: true,
         validateEnvBeforeStatusRead: (env) => {
-          throw new Error(`refused ${env.AUROTRONE_SYSTEMD_UNIT}`);
+          throw new Error(`refused ${env.MAX_SYSTEMD_UNIT}`);
         },
       }),
-    ).rejects.toThrow("refused aurotrone-gateway.service");
+    ).rejects.toThrow("refused max-gateway.service");
 
     expect(isLoaded).not.toHaveBeenCalled();
     expect(readRuntime).not.toHaveBeenCalled();
@@ -479,7 +479,7 @@ describe("startGatewayService", () => {
     const service = startableService({
       readCommand: vi.fn(async () => ({
         ...gatewayCommand,
-        environment: { AUROTRONE_SERVICE_VERSION: "2026.4.24" },
+        environment: { MAX_SERVICE_VERSION: "2026.4.24" },
       })),
       readRuntime: vi.fn(async () => ({ status: "running", pid: 4242 })),
     });
@@ -496,8 +496,8 @@ describe("startGatewayService", () => {
   it("requests repair before start when the managed port differs from config", async () => {
     const service = startableService({
       readCommand: vi.fn(async () => ({
-        programArguments: ["aurotrone", "gateway", "--port", "18789"],
-        environment: { AUROTRONE_GATEWAY_PORT: "19001" },
+        programArguments: ["max", "gateway", "--port", "18789"],
+        environment: { MAX_GATEWAY_PORT: "19001" },
       })),
       readRuntime: vi.fn(async () => ({ status: "stopped" })),
     });
@@ -513,9 +513,9 @@ describe("startGatewayService", () => {
   });
 
   describe("service program paths", () => {
-    const entrypoint = path.resolve("aurotrone.mjs");
+    const entrypoint = path.resolve("max.mjs");
     const missing = path.resolve("missing-gateway-entrypoint.cjs");
-    const temporary = path.join(os.tmpdir(), "aurotrone-service-layout", "index.js");
+    const temporary = path.join(os.tmpdir(), "max-service-layout", "index.js");
     const heapFlag = "--max-old-space-size=16384";
 
     it.each([
@@ -581,7 +581,7 @@ describe("startGatewayService", () => {
       const readCommand = vi
         .fn<GatewayService["readCommand"]>()
         .mockResolvedValueOnce({
-          programArguments: ["aurotrone", "gateway", "run"],
+          programArguments: ["max", "gateway", "run"],
         })
         .mockResolvedValueOnce(null);
       const service = createService({

@@ -34,7 +34,7 @@ type EnglishCatalog = TranslationMap & {
     Record<"installed" | "official" | "install" | "needsAttention", string>;
   mcpApp: TranslationMap;
   linkReader: TranslationMap;
-  aurotroneId: TranslationMap;
+  maxId: TranslationMap;
   accessPage: TranslationMap;
   agentTools: TranslationMap;
   githubPublication: TranslationMap & Record<"newAction" | "capacity", string>;
@@ -336,7 +336,7 @@ type EnglishCatalog = TranslationMap & {
 const startupEnglish = {
   runtimeErrors: {
     socketInsecure:
-      "Browser refused the Gateway WebSocket for security reasons. Use wss:// when Aurotrone is served over HTTPS/Tailscale Serve, or open it on loopback at http://127.0.0.1:18789.",
+      "Browser refused the Gateway WebSocket for security reasons. Use wss:// when Max is served over HTTPS/Tailscale Serve, or open it on loopback at http://127.0.0.1:18789.",
     socketRefused:
       "Browser refused the Gateway WebSocket for security reasons. Check the Gateway WebSocket URL and browser security policy.",
     socketCreateFailed:
@@ -583,7 +583,7 @@ const startupEnglish = {
     channel: {},
     installKind: {},
     page: {},
-    error: "Couldn’t update Aurotrone. {error}",
+    error: "Couldn’t update Max. {error}",
     checkError: "Couldn’t check for updates. {error}",
     runStatusReadError: "Couldn’t check the update status. {error}",
     skippedGuidance: "Update skipped. {guidance}",
@@ -591,7 +591,7 @@ const startupEnglish = {
       "Couldn’t confirm the update outcome. Check the update status when connected, or ask whoever runs the Gateway to check it.",
     triage: {
       hostHint:
-        "If Ask Aurotrone is unavailable, run `aurotrone triage` on the computer running Aurotrone to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.",
+        "If Ask Max is unavailable, run `max triage` on the computer running Max to open a local coding agent for diagnosis and repair. Diagnose the cause before retrying.",
     },
     report: {},
     failureReasons: {},
@@ -719,7 +719,7 @@ const startupEnglish = {
     restoreSession: "Restore session",
     deleteSessionStale: {},
     deleteSessionIdentityMissing:
-      "Aurotrone couldn’t identify “{session}”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
+      "Max couldn’t identify “{session}”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
     deleteSessionsStale: {},
     groupMenu: "Group options for {group}",
     groupOptions: "Group options",
@@ -795,7 +795,7 @@ const startupEnglish = {
     recoveryNotRestored:
       "Settings weren’t restored. Any unsaved edits are still here. Ask the person who manages this Gateway to check {path} on the Gateway host.",
     recoveryUnknown:
-      "Aurotrone can’t confirm whether settings were restored. Any unsaved edits are still here. Ask the person who manages this Gateway to check {path} on the Gateway host.",
+      "Max can’t confirm whether settings were restored. Any unsaved edits are still here. Ask the person who manages this Gateway to check {path} on the Gateway host.",
     recoveryBackup: "Inspect the recovery backup at {path}.",
     discardUnconfirmed:
       "The last save could not be confirmed. Your draft is kept. Reload configuration before discarding this setting.",
@@ -840,7 +840,7 @@ const startupEnglish = {
     back: "Back",
     forward: "Forward",
     settings: "Settings",
-    askAurotrone: "Ask Aurotrone",
+    askMax: "Ask Max",
     askBrand: "Ask {brand}",
     settingsGroupPreferences: "Preferences",
     settingsGroupDevice: "This Mac",
@@ -956,7 +956,7 @@ const startupEnglish = {
     cloudWorkers: "Cloud environments",
     chat: "Chat",
     dashboards: "Dashboards",
-    custodian: "Aurotrone",
+    custodian: "Max",
     profile: "Profile",
     communications: "Communications",
     appearance: "Appearance",
@@ -1085,7 +1085,7 @@ const startupEnglish = {
     usageRankedToolIndex: {},
 
     hostDesktop: {},
-    aurotroneId: {},
+    maxId: {},
     workerDesktop: {},
   },
   aboutPage: {
@@ -1243,19 +1243,19 @@ const startupEnglish = {
     suspended: "Suspended",
     retryNow: "Retry now",
     workspace: {
-      header: "Aurotrone",
+      header: "Max",
       tryAgain: "Try again",
       reloadAction: "Reload",
       connecting: {
-        title: "Connecting to Aurotrone",
+        title: "Connecting to Max",
         description: "Your workspace opens as soon as the Gateway answers.",
       },
       starting: {
-        title: "Aurotrone is starting",
+        title: "Max is starting",
         description: "Hang on while the Gateway gets ready.",
       },
       restarting: {
-        title: "Aurotrone is restarting",
+        title: "Max is restarting",
         description: "Back in a moment. Your drafts are safe.",
       },
       reconnecting: {
@@ -1263,11 +1263,11 @@ const startupEnglish = {
         description: "The Gateway hasn’t answered yet. Retrying automatically.",
       },
       pausing: {
-        title: "Aurotrone is pausing",
+        title: "Max is pausing",
         description: "Finishing what it was doing first.",
       },
       paused: {
-        title: "Aurotrone is paused",
+        title: "Max is paused",
         description: "Your workspace opens when it resumes.",
       },
       restoring: {
@@ -1279,12 +1279,12 @@ const startupEnglish = {
         description: "Check that it’s running, then try again.",
       },
       reload: {
-        title: "Aurotrone was updated",
+        title: "Max was updated",
         description: "Reload to get the latest version.",
       },
     },
     queued: "{count} queued",
-    offlineChangesDiscarded: "Aurotrone discarded unsent changes ({count}).",
+    offlineChangesDiscarded: "Max discarded unsent changes ({count}).",
     offlineChangesReloadBlocked:
       "Reload blocked to keep your unsent changes. Wait for them to be sent, then reload.",
     sessionMoveRefreshFailed:
@@ -1413,7 +1413,7 @@ const startupEnglish = {
     agentDatabaseWarming: "This agent is still starting. Retry in a moment.",
     historyRequestTimedOut: "The request didn’t finish in time. Try again.",
     historySessionChanged:
-      "The session changed while Aurotrone was connecting to live updates. Try again.",
+      "The session changed while Max was connecting to live updates. Try again.",
     aurohub: {},
     modelAccounts: {
       section: "Account",
@@ -1440,7 +1440,7 @@ const startupEnglish = {
       tryAgain: "Try again",
       startNewSession: "Start a new session",
       harnessUpdatePrompt:
-        "My last message in another session failed with this error:\n\n{summary}\n\nDo the update it asks for on this machine, confirm the installed version, and tell me if I still need to restart the Aurotrone Gateway.",
+        "My last message in another session failed with this error:\n\n{summary}\n\nDo the update it asks for on this machine, confirm the installed version, and tell me if I still need to restart the Max Gateway.",
     },
     errorStartSummary: "Session setup needs attention.",
     checkStatus: "Check status",
@@ -1513,7 +1513,7 @@ const startupEnglish = {
     subagentsPanel: {},
     parentSession: "the parent session",
     openParentSession: "Open parent session",
-    parentSessionUnavailable: "Aurotrone doesn’t have a link to the parent session.",
+    parentSessionUnavailable: "Max doesn’t have a link to the parent session.",
     sessionRoute: {},
     commandResults: {
       emptyExport: "No messages to export yet.",
@@ -1686,7 +1686,7 @@ const startupEnglish = {
       catalogDiscoveryHelp:
         "{error}. Configure automatic session discovery in Settings > Appearance > Session sources.",
       catalogPaginationFailed:
-        "Aurotrone couldn’t continue loading sessions because the source repeated its position in the list",
+        "Max couldn’t continue loading sessions because the source repeated its position in the list",
       catalogPageMissingHost:
         "Couldn’t load more sessions. The session source didn’t include the requested computer",
     },
@@ -1758,7 +1758,7 @@ const startupEnglish = {
       savingDefault: "Saving default…",
       defaultSaved: "Dashboard default saved for future opens.",
       defaultSaveFailed: "Couldn’t save the dashboard default. Check the connection and try again.",
-      defaultSaveError: "Aurotrone couldn’t confirm the dashboard default was saved.",
+      defaultSaveError: "Max couldn’t confirm the dashboard default was saved.",
       swap: "Swap {main} and {side}",
       panelPosition: "Panel position",
       dockLeft: "Move side panel left",
@@ -1865,7 +1865,7 @@ const startupEnglish = {
     urlPlaceholder: "Supported link URL",
   },
 
-  aurotroneId: {},
+  maxId: {},
 
   accessPage: {},
 } satisfies TranslationMap;

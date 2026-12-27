@@ -32,13 +32,13 @@ vi.mock("./config-preflight-snapshot.js", async (importOriginal) => ({
 vi.mock("../infra/sqlite-readonly-worker.js", () => ({
   withSqliteReadOnlyWorkerScope: (run: () => unknown) => run(),
 }));
-vi.mock("../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db-readonly.js")>()),
+vi.mock("../state/max-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db-readonly.js")>()),
   isArtifactPreservingStateRead: () => mocks.preserving,
 }));
-vi.mock("../state/aurotrone-state-db.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-db.js")>()),
-  initializeNativeAurotroneStateDatabase: vi.fn(),
+vi.mock("../state/max-state-db.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-db.js")>()),
+  initializeNativeMaxStateDatabase: vi.fn(),
 }));
 vi.mock("./doctor-sqlite-maintenance-lock.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./doctor-sqlite-maintenance-lock.js")>()),
@@ -64,7 +64,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   mocks.preserving = false;
   stateDir = temp.make("startup-capture-cleanup-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   await fs.mkdir(path.join(stateDir, "tmp", "plugin-captures"), { recursive: true });
   mocks.read.mockResolvedValue({
     snapshot: createSnapshot({
@@ -131,7 +131,7 @@ it.each(["maintenance", "permission", "cleanup", "contention"])(
             kind === "contention" ? "failed to acquire gateway state ownership" : reason,
             kind === "contention"
               ? new GatewayStateOwnerContentionError(
-                  path.join(stateDir, "state", "aurotrone.sqlite"),
+                  path.join(stateDir, "state", "max.sqlite"),
                 )
               : Object.assign(new Error(reason), { code: "EACCES" }),
           ),
@@ -168,7 +168,7 @@ it.each(["selected", "other", "absent"])(
         path.join(systemTmp, `${resolvePluginSourceCaptureFallbackPrefix(owner)}fixture`),
       );
     }
-    await cleanupStartupPluginSourceCaptures({ AUROTRONE_STATE_DIR: selected });
+    await cleanupStartupPluginSourceCaptures({ MAX_STATE_DIR: selected });
     if (profile === "absent") {
       await expect(fs.stat(selected)).rejects.toMatchObject({ code: "ENOENT" });
     }

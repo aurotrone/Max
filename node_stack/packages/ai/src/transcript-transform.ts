@@ -9,7 +9,7 @@ import {
   RUNTIME_CONTEXT_HEADER,
   RUNTIME_CONTEXT_FOOTER,
   setRuntimeContextDataRanges,
-} from "@aurotrone/llm-core/types";
+} from "@max/llm-core/types";
 import type { AiTransportHost } from "./host.js";
 import { isImageWithMediaPayload } from "./media-payload.js";
 import { prepareModelBoundThinkingReplay } from "./providers/anthropic-model-contract.js";
@@ -302,7 +302,7 @@ export function transformMessages<TApi extends Api>(
           toolCallId: call.id,
           toolName: call.name,
           content: [{ type: "text", text: missingResultText }],
-          details: { aurotroneSyntheticMissingToolResult: true },
+          details: { maxSyntheticMissingToolResult: true },
           isError: true,
           timestamp,
         });

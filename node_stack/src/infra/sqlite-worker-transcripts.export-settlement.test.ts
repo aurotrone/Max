@@ -3,8 +3,8 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { readAurotroneStateLease } from "../state/aurotrone-state-lease-store.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { readMaxStateLease } from "../state/max-state-lease-store.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { readTranscriptExportOwnership } from "../transcripts/store-sqlite-read.js";
 import { transcriptSessionExportKey, TranscriptsStore } from "../transcripts/store.js";
@@ -17,7 +17,7 @@ const dirs = useStateDatabaseTempDirs();
 
 it("retains the export lease while accepted bookkeeping has an unknown settlement", async () => {
   const stateDir = dirs.make("transcript-export-settlement-");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const store = new TranscriptsStore(path.join(stateDir, "transcripts"), { env });
   const session: TranscriptSessionDescriptor = {
     sessionId: "retained-export",
@@ -61,7 +61,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
     });
   const result = store.materializeSessionArtifacts(session, "metadata");
   const observed = observeSettlement(result);
-  const database = openAurotroneStateDatabase({ env });
+  const database = openMaxStateDatabase({ env });
   const identity = { scope: "meeting-transcript.export", key: transcriptSessionExportKey(session) };
   try {
     await Promise.race([
@@ -72,7 +72,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
     ]);
     await setImmediate();
     expect(observed.settled).toBe(false);
-    const lease = readAurotroneStateLease(database.db, identity);
+    const lease = readMaxStateLease(database.db, identity);
     expect(lease).toBeDefined();
     expect(readTranscriptExportOwnership(database.db, session)?.export_pending_json).toBe(
       '["metadata.json"]',
@@ -84,7 +84,7 @@ it("retains the export lease while accepted bookkeeping has an unknown settlemen
       error: new Error("Export bookkeeping settlement is unknown"),
     });
     await expect(result).rejects.toMatchObject({ code: "outcome-unknown" });
-    expect(readAurotroneStateLease(database.db, identity)).toEqual(lease);
+    expect(readMaxStateLease(database.db, identity)).toEqual(lease);
     expect(existsSync(store.sessionDir(session))).toBe(false);
   } finally {
     settlement.resolve({ kind: "completed" });

@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { AgentMessage } from "../../src/agents/runtime/index.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayRequestContext } from "../../src/gateway/server-methods/shared-types.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -45,10 +45,10 @@ await mkdir(".local", { recursive: true });
 const root = await mkdtemp(path.resolve(".local/session-sharing-context-"));
 const workspaceDir = path.join(root, "workspace");
 await mkdir(workspaceDir);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const config: AurotroneConfig = {
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+const config: MaxConfig = {
   plugins: { enabled: false },
   agents: { entries: { main: { workspace: workspaceDir } } },
   gateway: {
@@ -69,7 +69,7 @@ const config: AurotroneConfig = {
     },
   },
 };
-await writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+await writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 const { bindHarnessMedia } = await import("../../src/agents/harness/host-media.js");
 const { makeProviderModelFixture } =
@@ -78,10 +78,10 @@ const { prepareSessionPrincipalRunAuthority } =
   await import("../../src/gateway/session-sharing-authorization-async.js");
 const { ensureProfileForEmail } = await import("../../src/state/user-profiles.js");
 const { setUserProfileRole } = await import("../../src/state/user-profile-writes.worker.js");
-const { runAurotroneStateWriteTransaction } = await import("../../src/state/aurotrone-state-db.js");
-const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
-const { resolveAurotroneAgentSqlitePath } =
-  await import("../../src/state/aurotrone-agent-db.paths.js");
+const { runMaxStateWriteTransaction } = await import("../../src/state/max-state-db.js");
+const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
+const { resolveMaxAgentSqlitePath } =
+  await import("../../src/state/max-agent-db.paths.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { captureSessionEntryCurrentCheckAsyncInternal } =
@@ -133,13 +133,13 @@ function allocationSummary(head: HeapProfiler.SamplingHeapProfileNode) {
 }
 try {
   setRuntimeConfigSnapshot(config);
-  const profiles = runAurotroneStateWriteTransaction(() =>
+  const profiles = runMaxStateWriteTransaction(() =>
     Array.from({ length: profileCount }, (_, index) =>
       ensureProfileForEmail(`context-${index}@example.test`),
     ),
   );
   const person = profiles[0]!;
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     for (let index = 0; index < sessionCount; index++) {
       writeSessionEntry(database, index === 0 ? scope.sessionKey : `agent:main:other-${index}`, {
         sessionId: index === 0 ? sessionId : `synthetic-session-${index}`,
@@ -159,7 +159,7 @@ try {
       role: "user" as const,
       timestamp: index,
       content: `Read synthetic document ${index}`,
-      __aurotrone: { media: [{ path: file, contentType: "text/plain" }] },
+      __max: { media: [{ path: file, contentType: "text/plain" }] },
     };
     messages.push(message);
   }
@@ -178,7 +178,7 @@ try {
     getRuntimeConfig: () => config,
     getCommittedRuntimeConfig: () => config,
   } as GatewayRequestContext;
-  const storePath = resolveAurotroneAgentSqlitePath(scope);
+  const storePath = resolveMaxAgentSqlitePath(scope);
   sessionSource = await captureSessionEntryCurrentCheckAsyncInternal({ ...scope, storePath });
   admitted = await prepareSessionPrincipalRunAuthority({
     ...scope,

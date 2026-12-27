@@ -1,11 +1,11 @@
 import os from "node:os";
-import type { AurotronePluginServiceContextV2 } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginServiceContextV2 } from "max/plugin-sdk/plugin-entry";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import { vi } from "vitest";
-import type { AurotronePluginApi } from "./api.js";
+import type { MaxPluginApi } from "./api.js";
 import plugin from "./index.js";
 import { createMockSessionRuntime } from "./src/runtime.fast-context.test-support.js";
 
@@ -23,8 +23,8 @@ export type VoiceCallTestTool = {
 type ToolFactory = (context: Record<string, unknown>) => VoiceCallTestTool;
 
 export function createVoiceCallServiceContext(
-  overrides: Partial<AurotronePluginServiceContextV2> = {},
-): AurotronePluginServiceContextV2 {
+  overrides: Partial<MaxPluginServiceContextV2> = {},
+): MaxPluginServiceContextV2 {
   return {
     config: {},
     stateDir: os.tmpdir(),
@@ -46,16 +46,16 @@ export function createVoiceCallLogger(onError?: (message: string) => void) {
 export function registerVoiceCall(
   params: {
     config?: Record<string, unknown>;
-    logger?: AurotronePluginApi["logger"];
-    registrationMode?: AurotronePluginApi["registrationMode"];
-    startOnRegistration?: AurotronePluginServiceContextV2;
+    logger?: MaxPluginApi["logger"];
+    registrationMode?: MaxPluginApi["registrationMode"];
+    startOnRegistration?: MaxPluginServiceContextV2;
     sessionStore?: Record<string, unknown>;
   } = {},
 ) {
-  let service: Parameters<AurotronePluginApi["registerService"]>[0] | undefined;
+  let service: Parameters<MaxPluginApi["registerService"]>[0] | undefined;
   let toolFactory: ToolFactory | undefined;
-  let cli: Parameters<AurotronePluginApi["registerCli"]>[0] | undefined;
-  const methods = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
+  let cli: Parameters<MaxPluginApi["registerCli"]>[0] | undefined;
+  const methods = new Map<string, Parameters<MaxPluginApi["registerGatewayMethod"]>[1]>();
   const methodScopes = new Map<string, string | undefined>();
   plugin.register(
     createTestPluginApi({
@@ -69,7 +69,7 @@ export function registerVoiceCall(
         tts: { textToSpeechTelephony: vi.fn() },
         config: { current: () => ({}) },
         agent: { session: createMockSessionRuntime(params.sessionStore ?? {}) },
-      } as unknown as AurotronePluginApi["runtime"],
+      } as unknown as MaxPluginApi["runtime"],
       logger: params.logger ?? createVoiceCallLogger(),
       registerGatewayMethod: (method, handler, options) => {
         methods.set(method, handler);

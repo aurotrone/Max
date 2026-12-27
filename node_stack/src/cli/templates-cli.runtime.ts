@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { filterStringEntries } from "@aurotrone/normalization-core";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { filterStringEntries } from "@max/normalization-core";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { seedDeferredWorkspaceDefaults } from "../agents/workspace-preparation.js";
@@ -9,17 +9,17 @@ import { readCurrentConfigForPolicyCheck } from "../config/io.js";
 import { listConfiguredMcpServers } from "../config/mcp-config.js";
 import { resolveConfigPath } from "../config/paths.js";
 import { redactSensitiveArgv } from "../config/redact-argv.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { assertCliInspectionSnapshotSize } from "../infra/sqlite-snapshot-policy.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { defaultRuntime as runtime, writeRuntimeJson } from "../runtime.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxStateLease } from "../state/max-state-lease.js";
 import { applyTemplateAddPlanStateless } from "../templates/add-stateless.js";
 import { TEMPLATE_ADD_RESULT_SCHEMA_VERSION, TemplateAddMutationError } from "../templates/add.js";
 import {
@@ -254,9 +254,9 @@ export async function runTemplatesAddCommand(
     if (!isStatePostgres()) {
       try {
         assertCliInspectionSnapshotSize(
-          resolveAurotroneStateSqlitePath(),
+          resolveMaxStateSqlitePath(),
           "Template preview",
-          "Preview the template in an isolated Aurotrone profile with comparable configuration.",
+          "Preview the template in an isolated Max profile with comparable configuration.",
         );
       } catch (error) {
         const message = sanitizeTerminalText(
@@ -272,7 +272,7 @@ export async function runTemplatesAddCommand(
       }
     }
     return await withArtifactPreservingStateReads(() =>
-      withAurotroneStateDatabaseReadSnapshot(() => run({ mode: "preview" })),
+      withMaxStateDatabaseReadSnapshot(() => run({ mode: "preview" })),
     );
   }
   return await runWithLocalStateOwner({
@@ -290,7 +290,7 @@ export async function runTemplatesAddCommand(
 async function runTemplatesAddFromSource(
   result: TemplateReadResult,
   opts: TemplatesAddOptions,
-  config: AurotroneConfig,
+  config: MaxConfig,
   request: TemplateAddLocalRequest,
   trust?: AuroHubTemplateTrust,
   persistSource?: () => Promise<TemplateReadResult>,
@@ -465,7 +465,7 @@ async function runTemplatesAddFromSource(
     const assertCurrentAvailability = () =>
       assertTemplatesEnabled(readCurrentConfigForPolicyCheck({ configPath, env: configEnv }));
     assertCurrentAvailability();
-    addResult = await withAurotroneStateLease(
+    addResult = await withMaxStateLease(
       {
         scope: "core:agent-deletion",
         key: plan.agent.finalId,

@@ -1,14 +1,14 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveDefaultAgentDir } from "../src/agents/agent-scope.js";
 import { isBillingErrorMessage } from "../src/agents/failover/classify.js";
 import { collectProviderApiKeys } from "../src/agents/live-auth-keys.js";
 import { isLiveProfileKeyModeEnabled, isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import { resolveApiKeyForProviderCore } from "../src/agents/model-auth.js";
-import { loadConfig, type AurotroneConfig } from "../src/config/config.js";
+import { loadConfig, type MaxConfig } from "../src/config/config.js";
 import { DEFAULT_LIVE_IMAGE_MODELS } from "../src/image-generation/live-test-helpers.js";
 import { resolveImageGenerationModelCapabilities } from "../src/image-generation/runtime.js";
 import { isTruthyEnvValue } from "../src/infra/env.js";
@@ -25,16 +25,16 @@ import { loadBundledProviderPlugin as loadBundledProviderPluginFromTestHelper } 
 
 const LIVE = isLiveTestEnabled();
 const REQUIRE_PROFILE_KEYS =
-  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS);
+  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.MAX_LIVE_REQUIRE_PROFILE_KEYS);
 const describeLive = LIVE ? describe : describe.skip;
-const providerFilter = parseLiveCsvFilter(process.env.AUROTRONE_LIVE_IMAGE_GENERATION_PROVIDERS, {
+const providerFilter = parseLiveCsvFilter(process.env.MAX_LIVE_IMAGE_GENERATION_PROVIDERS, {
   lowercase: false,
 });
-const caseFilter = parseLiveCsvFilter(process.env.AUROTRONE_LIVE_IMAGE_GENERATION_CASES);
-const envModelMap = parseProviderModelMap(process.env.AUROTRONE_LIVE_IMAGE_GENERATION_MODELS);
+const caseFilter = parseLiveCsvFilter(process.env.MAX_LIVE_IMAGE_GENERATION_CASES);
+const envModelMap = parseProviderModelMap(process.env.MAX_LIVE_IMAGE_GENERATION_MODELS);
 const DEFAULT_LIVE_IMAGE_GENERATION_TIMEOUT_MS = 120_000;
 const LIVE_IMAGE_GENERATION_TIMEOUT_MS = resolvePositiveIntegerEnv(
-  process.env.AUROTRONE_LIVE_IMAGE_GENERATION_TIMEOUT_MS,
+  process.env.MAX_LIVE_IMAGE_GENERATION_TIMEOUT_MS,
   DEFAULT_LIVE_IMAGE_GENERATION_TIMEOUT_MS,
 );
 
@@ -146,7 +146,7 @@ function createEditReferencePng(): Buffer {
   return encodePngRgba(buf, width, height);
 }
 
-function withPluginsEnabled(cfg: AurotroneConfig): AurotroneConfig {
+function withPluginsEnabled(cfg: MaxConfig): MaxConfig {
   return {
     ...cfg,
     plugins: {

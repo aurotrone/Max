@@ -246,7 +246,7 @@ async function runBrowserLiveProbe(profileCtx: ProfileContext, signal: AbortSign
       label: "Live snapshot",
       status: "fail" as const,
       summary: String(err),
-      fixHint: "Run aurotrone browser start, then retry with aurotrone browser doctor --deep.",
+      fixHint: "Run max browser start, then retry with max browser doctor --deep.",
     };
   }
 }
@@ -342,14 +342,14 @@ export function registerBrowserBasicRoutes(app: BrowserRouteRegistrar, ctx: Brow
 
       const capabilities = getBrowserProfileCapabilities(profileCtx.profile);
       if (
-        profileCtx.profile.driver !== "aurotrone" ||
+        profileCtx.profile.driver !== "max" ||
         profileCtx.profile.attachOnly ||
         capabilities.isRemote
       ) {
         jsonError(
           res,
           400,
-          `Headless start override is only supported for locally launched aurotrone profiles. Profile "${profileCtx.profile.name}" is attach-only, remote, or existing-session.`,
+          `Headless start override is only supported for locally launched max profiles. Profile "${profileCtx.profile.name}" is attach-only, remote, or existing-session.`,
         );
         return;
       }
@@ -387,11 +387,11 @@ export function registerBrowserBasicRoutes(app: BrowserRouteRegistrar, ctx: Brow
     if (!name) {
       return jsonError(res, 400, "name is required");
     }
-    if (driver && driver !== "aurotrone" && driver !== "existing-session") {
+    if (driver && driver !== "max" && driver !== "existing-session") {
       return jsonError(
         res,
         400,
-        `unsupported profile driver "${driver}"; use "aurotrone" or "existing-session"`,
+        `unsupported profile driver "${driver}"; use "max" or "existing-session"`,
       );
     }
 
@@ -408,8 +408,8 @@ export function registerBrowserBasicRoutes(app: BrowserRouteRegistrar, ctx: Brow
           driver:
             driver === "existing-session"
               ? "existing-session"
-              : driver === "aurotrone"
-                ? "aurotrone"
+              : driver === "max"
+                ? "max"
                 : undefined,
         }),
     });

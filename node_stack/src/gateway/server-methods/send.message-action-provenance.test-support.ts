@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, type Mock } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { dispatchChannelMessageAction } from "../../channels/plugins/message-action-dispatch.js";
@@ -94,7 +94,7 @@ export function registerMessageActionProvenanceTests({
     registerMessageActionPlugin({ id: channel });
     mocks.dispatchChannelMessageAction.mockResolvedValueOnce(
       Object.assign(jsonResult({ ok: true }), {
-        [Symbol.for("aurotrone.messageAction.appliedMutation")]: mutation,
+        [Symbol.for("max.messageAction.appliedMutation")]: mutation,
       }),
     );
     const { respond } = await runMessageActionRequest(

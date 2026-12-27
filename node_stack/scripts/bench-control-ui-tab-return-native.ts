@@ -4,7 +4,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CDPSession, Page } from "playwright";
 import { CONTROL_UI_BUILD_ID_ATTRIBUTE } from "../src/gateway/control-ui-root-assets.js";
 
@@ -38,7 +38,7 @@ if (values.help) {
 const output = path.resolve(values.output);
 const bundleDir = path.resolve(values["bundle-dir"]);
 const html = await readFile(path.join(bundleDir, "index.html"), "utf8");
-const metadataText = /globalThis\.AUROTRONE_CONTROL_UI_BUILD_INFO=(\{[^<]*\});<\/script>/u.exec(
+const metadataText = /globalThis\.MAX_CONTROL_UI_BUILD_INFO=(\{[^<]*\});<\/script>/u.exec(
   html,
 )?.[1];
 const metadata: unknown = metadataText ? JSON.parse(metadataText) : null;
@@ -66,14 +66,14 @@ process.env = Object.fromEntries(
   ),
 );
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: stateRoot,
-  AUROTRONE_HOME: path.join(stateRoot, "home"),
-  AUROTRONE_CONFIG_PATH: path.join(stateRoot, "aurotrone.json"),
+  MAX_STATE_DIR: stateRoot,
+  MAX_HOME: path.join(stateRoot, "home"),
+  MAX_CONFIG_PATH: path.join(stateRoot, "max.json"),
   HOME: path.join(stateRoot, "home"),
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_CRON: "1",
-  AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-  AUROTRONE_NO_RESPAWN: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_CRON: "1",
+  MAX_SKIP_GMAIL_WATCHER: "1",
+  MAX_NO_RESPAWN: "1",
   NODE_DISABLE_COMPILE_CACHE: "1",
   TSX_TSCONFIG_PATH: path.join(root, "tsconfig.json"),
 });
@@ -131,7 +131,7 @@ try {
     plugins: { enabled: false },
     logging: { file: path.join(output, "gateway.log") },
   };
-  await writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+  await writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
   const { ensureCanonicalGatewayOwnerProfile, setCanonicalUserProfileAvatar } =
     await import("../src/state/user-profile-writes.js");
   const owner = await ensureCanonicalGatewayOwnerProfile("Synthetic tab return viewer", {
@@ -254,7 +254,7 @@ try {
       CONTROL_UI_TOKEN_SESSION_KEY_PREFIX + gatewayOriginScope(`ws://127.0.0.1:${gatewayPort}`);
     await browser.context.addInitScript(
       ({ identity: deviceIdentity, tokenKey: storageKey, token: gatewayToken }) => {
-        localStorage.setItem("aurotrone-device-identity-v1", JSON.stringify(deviceIdentity));
+        localStorage.setItem("max-device-identity-v1", JSON.stringify(deviceIdentity));
         sessionStorage.setItem(storageKey, gatewayToken);
       },
       { identity, tokenKey, token },
@@ -335,7 +335,7 @@ try {
         await page.setViewportSize({ width: 1440, height: 1000 });
         await page.goto(controlUiSessionUrl(`http://127.0.0.1:${gatewayPort}`, sessionKey));
         await page.waitForFunction(
-          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.maxControlUi?.snapshot().gatewayPhase === "connected",
           undefined,
           { timeout: 60000 },
         );

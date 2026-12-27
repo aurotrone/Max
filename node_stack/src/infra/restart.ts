@@ -194,7 +194,7 @@ function emitGatewayRestart(reasonOverride?: string, intent?: GatewayRestartInte
     if (process.listenerCount("SIGUSR2") > 0) {
       process.emit("SIGUSR2");
     } else if (process.platform === "win32") {
-      const result = triggerAurotroneRestart();
+      const result = triggerMaxRestart();
       if (!result.ok) {
         restartLog.warn("Windows scheduled task restart failed, token rolled back");
         return rollBackGatewayRestartEmission();
@@ -791,7 +791,7 @@ export function deferGatewayRestartUntilIdle(
   };
 }
 
-export function triggerAurotroneRestart(): RestartAttempt {
+export function triggerMaxRestart(): RestartAttempt {
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
     return { ok: true, method: "supervisor", detail: "test mode" };
   }

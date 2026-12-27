@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { AgentDeletionCommitUncertainError } from "../../agents/agent-lifecycle-registry.js";
-import { sameScheduleLineage } from "../../gateway/aurotrone-id/schedule-lineage.js";
-import { scheduleLineageSchema } from "../../gateway/aurotrone-id/tunnel-principal-schema.js";
+import { sameScheduleLineage } from "../../gateway/max-id/schedule-lineage.js";
+import { scheduleLineageSchema } from "../../gateway/max-id/tunnel-principal-schema.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import {
   type CronActiveJobMarker,
@@ -42,7 +42,7 @@ import {
   registerPendingCronSessionCleanup,
 } from "./locked.js";
 import { normalizeOptionalAgentId } from "./normalize.js";
-import type { AurotroneIdScheduleLineage } from "./aurotrone-id-impact.js";
+import type { MaxIdScheduleLineage } from "./max-id-impact.js";
 import { resolveCurrentDefaultAgentId } from "./ops-shared.js";
 import { refreshCronScheduler } from "./scheduler-actor.js";
 import { captureCronSchedulerSnapshot } from "./scheduler-config.js";
@@ -67,9 +67,9 @@ import {
 
 const RETRY_ADD_AFTER_SESSION_CLEANUP = new Error("retry add after session cleanup");
 
-export async function suspendAurotroneIdJobs(
+export async function suspendMaxIdJobs(
   state: CronServiceState,
-  input: AurotroneIdScheduleLineage,
+  input: MaxIdScheduleLineage,
   assertCurrent: () => void,
 ) {
   const lineage = scheduleLineageSchema.parse(input);
@@ -96,7 +96,7 @@ export async function suspendAurotroneIdJobs(
       source,
       method: "cron.update",
       assertCurrent: check,
-      jobMutation: { kind: "suspend-aurotrone-id", lineage },
+      jobMutation: { kind: "suspend-max-id", lineage },
       jobMutationSnapshot: {
         nowMs: state.deps.nowMs(),
         scheduler: await captureCronSchedulerSnapshot(state),
@@ -114,7 +114,7 @@ export async function suspendAurotroneIdJobs(
           stateIdentityKey: source.context.admission.identity.key,
           storeKey: source.storeKey,
           scheduledJobs: affected,
-          reason: "Aurotrone ID reset.",
+          reason: "Max ID reset.",
         }).stopRequested;
       },
       afterPublish() {
@@ -385,7 +385,7 @@ async function updateLoadedJob(params: {
       offerOwnerProfileId: opts?.offerOwnerProfileId,
       expectedOfferedOwner: opts?.expectedOfferedOwner,
       requireOwnerReauthorization: opts?.requireOwnerReauthorization,
-      reauthorizeAurotroneId: opts?.reauthorizeAurotroneId,
+      reauthorizeMaxId: opts?.reauthorizeMaxId,
       operatorSourceCaptured: opts?.operatorSourceCaptured,
       adoptPersonalOwner: opts?.adoptPersonalOwner,
       captured: false,
@@ -598,7 +598,7 @@ export async function remove(state: CronServiceState, id: string, opts?: CronRem
       }
       return undefined;
     } catch (error) {
-      const message = `Cron job ${id} was removed, but session cleanup failed: ${String(error)}. Use aurotrone sessions list --json, then aurotrone sessions delete to retry.`;
+      const message = `Cron job ${id} was removed, but session cleanup failed: ${String(error)}. Use max sessions list --json, then max sessions delete to retry.`;
       state.deps.log.warn({ jobId: id, err: message }, "cron: session cleanup failed");
       return message;
     } finally {

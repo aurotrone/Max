@@ -1,8 +1,8 @@
 import "./missing-configured-plugin-install.suite.test-support.js";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { channelPluginEntry } from "./missing-configured-plugin-install.test-helpers.js";
 
 const { mocks, testEnv, tempDirs, setupPluginInstallSuite } =
@@ -13,7 +13,7 @@ const {
   detectConfiguredPluginInstallHealthIssues,
 } = await import("./missing-configured-plugin-install.js");
 
-async function detect(cfg: AurotroneConfig, env = testEnv) {
+async function detect(cfg: MaxConfig, env = testEnv) {
   const issues = await detectConfiguredPluginInstallHealthIssues({ cfg, env });
   for (const mock of [
     mocks.installPluginFromAuroHub,
@@ -33,7 +33,7 @@ describe("configured plugin install health findings", () => {
     "reports install health without mutation (deferred=%s)",
     async (deferred) => {
       const pluginId = deferred ? "discord" : "matrix";
-      const npmSpec = deferred ? "@aurotrone/discord" : "@aurotrone/plugin-matrix";
+      const npmSpec = deferred ? "@max/discord" : "@max/plugin-matrix";
       const installPath = path.resolve("/missing/discord");
       if (deferred) {
         mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({
@@ -51,7 +51,7 @@ describe("configured plugin install health findings", () => {
               trustedSourceLinkedOfficialInstall: true,
             },
       ]);
-      const cfg: AurotroneConfig = deferred
+      const cfg: MaxConfig = deferred
         ? {
             plugins: { entries: { [pluginId]: { enabled: true } } },
             channels: { discord: { enabled: true } },
@@ -63,8 +63,8 @@ describe("configured plugin install health findings", () => {
       const env = deferred
         ? {
             ...testEnv,
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
           }
         : testEnv;
 
@@ -80,7 +80,7 @@ describe("configured plugin install health findings", () => {
         target: pluginId,
         ...(deferred
           ? { path: installPath }
-          : { fixHint: "Run `aurotrone doctor --fix` to install @aurotrone/plugin-matrix." }),
+          : { fixHint: "Run `max doctor --fix` to install @max/plugin-matrix." }),
       });
       expect(configuredPluginInstallIssueToRepairEffect(issue)).toEqual({
         kind: "package",
@@ -102,7 +102,7 @@ describe("configured plugin install health findings", () => {
   ] as const)(
     "preserves empty-project identity: %s %s",
     async (source, spec, resolvedSpec, installSpec, command) => {
-      const installPath = tempDirs.make("aurotrone-doctor-empty-plugin-");
+      const installPath = tempDirs.make("max-doctor-empty-plugin-");
       mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({
         demo: {
           source,
@@ -125,8 +125,8 @@ describe("configured plugin install health findings", () => {
         target: "demo",
         source,
         fixHint: command
-          ? `Run \`aurotrone plugins install ${command} --force\` to reinstall the configured plugin package.`
-          : "Run `aurotrone doctor --fix` to repair the configured plugin install. An exact reinstall command is unavailable because the install record has no package spec.",
+          ? `Run \`max plugins install ${command} --force\` to reinstall the configured plugin package.`
+          : "Run `max doctor --fix` to repair the configured plugin install. An exact reinstall command is unavailable because the install record has no package spec.",
       });
       expect(issues).toEqual([
         {
@@ -141,15 +141,15 @@ describe("configured plugin install health findings", () => {
   );
 
   it.each([undefined, "1"])(
-    "reports install candidates only outside Nix mode (AUROTRONE_NIX_MODE=%s)",
+    "reports install candidates only outside Nix mode (MAX_NIX_MODE=%s)",
     async (nixMode) => {
       const installPath = path.resolve("/missing/discord");
       mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({
-        discord: { source: "npm", spec: "@aurotrone/discord", installPath },
+        discord: { source: "npm", spec: "@max/discord", installPath },
       });
       mocks.listChannelPluginCatalogEntries.mockReturnValue([
-        channelPluginEntry({ id: "discord", label: "Discord", npmSpec: "@aurotrone/discord" }),
-        channelPluginEntry({ id: "matrix", label: "Matrix", npmSpec: "@aurotrone/plugin-matrix" }),
+        channelPluginEntry({ id: "discord", label: "Discord", npmSpec: "@max/discord" }),
+        channelPluginEntry({ id: "matrix", label: "Matrix", npmSpec: "@max/plugin-matrix" }),
       ]);
 
       const issues = await detect(
@@ -160,7 +160,7 @@ describe("configured plugin install health findings", () => {
             matrix: { enabled: true, homeserver: "https://matrix.example.org" },
           },
         },
-        { ...testEnv, AUROTRONE_NIX_MODE: nixMode },
+        { ...testEnv, MAX_NIX_MODE: nixMode },
       );
 
       expect(issues).toEqual([
@@ -168,7 +168,7 @@ describe("configured plugin install health findings", () => {
           kind: "missing-installed-payload",
           pluginId: "discord",
           installPath,
-          installSpec: "@aurotrone/discord",
+          installSpec: "@max/discord",
           installSource: "npm",
         },
         ...(nixMode
@@ -177,7 +177,7 @@ describe("configured plugin install health findings", () => {
               {
                 kind: "missing-install-record",
                 pluginId: "matrix",
-                installSpec: "@aurotrone/plugin-matrix",
+                installSpec: "@max/plugin-matrix",
               },
             ]),
       ]);

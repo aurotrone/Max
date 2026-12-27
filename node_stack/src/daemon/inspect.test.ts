@@ -8,7 +8,7 @@ import { detectGatewayLauncherMarker } from "./inspect-markers.js";
 import {
   findExtraGatewayServices,
   findSystemGatewayServices,
-  listManagedAurotroneGatewayServices,
+  listManagedMaxGatewayServices,
   renderGatewayServiceCleanupHints,
 } from "./inspect.js";
 import * as launchdRuntime from "./launchd-runtime.js";
@@ -43,14 +43,14 @@ vi.mock("../process/exec.js", async (importOriginal) => {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const AUROTRONE_GATEWAY_CONTENTS =
-  "[Service]\nExecStart=/usr/bin/node /opt/aurotrone/dist/entry.js gateway --port 18789\n";
-const CUSTOM_AUROTRONE_GATEWAY_CONTENTS =
-  "[Service]\nExecStart=/usr/bin/node /opt/aurotrone/dist/entry.js gateway --port 18888\n";
+const MAX_GATEWAY_CONTENTS =
+  "[Service]\nExecStart=/usr/bin/node /opt/max/dist/entry.js gateway --port 18789\n";
+const CUSTOM_MAX_GATEWAY_CONTENTS =
+  "[Service]\nExecStart=/usr/bin/node /opt/max/dist/entry.js gateway --port 18888\n";
 
 function plist(
   label: string,
-  args = ["/usr/bin/aurotrone", "gateway"],
+  args = ["/usr/bin/max", "gateway"],
   program = "",
   metadata = "",
 ) {
@@ -64,26 +64,26 @@ const scopedLabels = (system: string, user: string) => [
 ];
 
 const serviceMetadata = (kind: string) =>
-  `<key>EnvironmentVariables</key><dict><key>AUROTRONE_SERVICE_MARKER</key><string>aurotrone</string><key>AUROTRONE_SERVICE_KIND</key><string>${kind}</string></dict>`;
+  `<key>EnvironmentVariables</key><dict><key>MAX_SERVICE_MARKER</key><string>max</string><key>MAX_SERVICE_KIND</key><string>${kind}</string></dict>`;
 
 it.skipIf(process.platform !== "linux")("reports an orphaned legacy systemd backup", async () => {
-  const tmpHome = tempDirs.make("aurotrone-test-", os.tmpdir());
+  const tmpHome = tempDirs.make("max-test-", os.tmpdir());
   const systemdDir = path.join(tmpHome, ".config", "systemd", "user");
-  const unitPath = path.join(systemdDir, "aurotrone-gateway.service");
+  const unitPath = path.join(systemdDir, "max-gateway.service");
   const backupPath = `${unitPath}.bak`;
   await fs.mkdir(systemdDir, { recursive: true });
-  await fs.writeFile(backupPath, AUROTRONE_GATEWAY_CONTENTS);
+  await fs.writeFile(backupPath, MAX_GATEWAY_CONTENTS);
 
   const result = await findExtraGatewayServices({ HOME: tmpHome });
 
   expect(result.services).toEqual([
     {
       platform: "linux",
-      label: "aurotrone-gateway.service",
+      label: "max-gateway.service",
       detail: `unit backup: ${backupPath}`,
       sourcePath: backupPath,
       scope: "user",
-      marker: "aurotrone",
+      marker: "max",
       legacy: true,
     },
   ]);
@@ -149,7 +149,7 @@ function isolateNativeRoots(home: string) {
   };
 }
 
-function nativeFixture(platform: "linux" | "darwin", prefix = "aurotrone-inventory-") {
+function nativeFixture(platform: "linux" | "darwin", prefix = "max-inventory-") {
   Object.defineProperty(process, "platform", { configurable: true, value: platform });
   const home = tempDirs.make(prefix, os.tmpdir());
   return {
@@ -178,7 +178,7 @@ async function expectProjections(
     inventory.services
       .map(({ scope, label }) => (expected.scoped ? `${scope}:${label}` : label))
       .toSorted();
-  const managed = await listManagedAurotroneGatewayServices({ HOME: home });
+  const managed = await listManagedMaxGatewayServices({ HOME: home });
   const extras = await findExtraGatewayServices({ HOME: home }, { deep: true });
   expect(labels(managed)).toEqual(expected.managed);
   expect(labels(extras)).toEqual(expected.extras);
@@ -189,7 +189,7 @@ async function expectProjections(
       selected === expected.omitted ? `${expected.scoped ? "user:" : ""}${selected}` : undefined;
     expect(labels(selectedExtras)).toEqual(expected.extras.filter((label) => label !== omitted));
     expect(selectedExtras.errors).toEqual(extras.errors);
-    expect(await listManagedAurotroneGatewayServices(env)).toEqual(managed);
+    expect(await listManagedMaxGatewayServices(env)).toEqual(managed);
   }
   expect(extras.errors).toEqual([
     { source: expected.errorSource, message: expect.stringContaining("could not be inspected") },
@@ -207,8 +207,8 @@ it.skipIf(originalPlatform === "win32").each(["", ".bak"])(
   async (suffix) => {
     const { home, write } = nativeFixture("linux");
     const configHome = path.join(home, ".xdg-config");
-    const unitPath = path.join(configHome, `systemd/user/aurotrone-gateway.service${suffix}`);
-    await write(unitPath, AUROTRONE_GATEWAY_CONTENTS);
+    const unitPath = path.join(configHome, `systemd/user/max-gateway.service${suffix}`);
+    await write(unitPath, MAX_GATEWAY_CONTENTS);
 
     const result = await findExtraGatewayServices(
       { HOME: home, XDG_CONFIG_HOME: configHome },
@@ -218,7 +218,7 @@ it.skipIf(originalPlatform === "win32").each(["", ".bak"])(
     expect(result.errors).toEqual([]);
     expect(result.services).toMatchObject([
       {
-        label: "aurotrone-gateway.service",
+        label: "max-gateway.service",
         detail: `${suffix ? "unit backup" : "unit"}: ${unitPath}`,
         scope: "user",
         legacy: true,
@@ -238,13 +238,13 @@ it("resets inline metadata for an unbranded systemd command", async () => {
       [
         "[Service]",
         "ExecStart = /usr/bin/node /srv/worker/dist/entry.js gateway run",
-        "Environment=AUROTRONE_SERVICE_MARKER=aurotrone AUROTRONE_SERVICE_KIND=gateway",
+        "Environment=MAX_SERVICE_MARKER=max MAX_SERVICE_KIND=gateway",
         "Environment = ",
         "",
       ].join("\n"),
     );
   }
-  expect(await listManagedAurotroneGatewayServices({ HOME: home })).toEqual({
+  expect(await listManagedMaxGatewayServices({ HOME: home })).toEqual({
     services: [],
     errors: [],
   });
@@ -260,11 +260,11 @@ it.skipIf(originalPlatform === "win32")(
   async () => {
     const { home, write } = nativeFixture("linux");
     const dir = "/etc/systemd/system";
-    const alias = `${dir}/aurotrone@gateway.service`;
-    const other = `${dir}/aurotrone@other.service`;
+    const alias = `${dir}/max@gateway.service`;
+    const other = `${dir}/max@other.service`;
     const vendor = `${dir}/vendor.service`;
-    await write(other, CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
-    await write(vendor, CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
+    await write(other, CUSTOM_MAX_GATEWAY_CONTENTS);
+    await write(vendor, CUSTOM_MAX_GATEWAY_CONTENTS);
     await fs.symlink("vendor.service", path.join(home, "native", alias));
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: home });
     vi.spyOn(fs, "access").mockRejectedValue(
@@ -276,11 +276,11 @@ it.skipIf(originalPlatform === "win32")(
       reads.mock.calls
         .map(([file]) => file)
         .filter((file) => typeof file === "string" && file.endsWith(".service"));
-    const expected = { scope: "system", unitPath: alias, unitName: "aurotrone@gateway.service" };
+    const expected = { scope: "system", unitPath: alias, unitName: "max@gateway.service" };
     await expect(
       findInstalledSystemdGatewayScope({
         HOME: home,
-        AUROTRONE_STATE_DIR: path.join(home, "alternate-state"),
+        MAX_STATE_DIR: path.join(home, "alternate-state"),
       }),
     ).resolves.toEqual(expected);
     expect([...new Set(unitReads())]).toEqual([alias]);
@@ -296,14 +296,14 @@ it("includes current, sibling, custom, and template systemd Gateways while prese
   const writeCommand = (name: string, command: string) =>
     write(path.join(userDir, `${name}.service`), `[Service]\nExecStart=${command}\n`);
 
-  for (const name of ["aurotrone-gateway", "aurotrone-gateway-dev", "rescue"]) {
-    await write(path.join(userDir, `${name}.service`), CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
+  for (const name of ["max-gateway", "max-gateway-dev", "rescue"]) {
+    await write(path.join(userDir, `${name}.service`), CUSTOM_MAX_GATEWAY_CONTENTS);
   }
-  await write("/etc/systemd/system/aurotrone@.service", CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
-  await write("/usr/lib/systemd/system/vendor-gateway.service", CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
+  await write("/etc/systemd/system/max@.service", CUSTOM_MAX_GATEWAY_CONTENTS);
+  await write("/usr/lib/systemd/system/vendor-gateway.service", CUSTOM_MAX_GATEWAY_CONTENTS);
   await write(
-    path.join(userDir, "aurotrone-node.service"),
-    '[Service]\nExecStart=/usr/bin/aurotrone node run\nEnvironment="AUROTRONE_SERVICE_MARKER=aurotrone" "AUROTRONE_SERVICE_KIND=node"\n',
+    path.join(userDir, "max-node.service"),
+    '[Service]\nExecStart=/usr/bin/max node run\nEnvironment="MAX_SERVICE_MARKER=max" "MAX_SERVICE_KIND=node"\n',
   );
   for (const [name, args] of [
     ["named-node", 'node run --display-name "Home Gateway"'],
@@ -313,48 +313,48 @@ it("includes current, sibling, custom, and template systemd Gateways while prese
     ["profile-install", "--profile rescue gateway --profile rescue install"],
     ["status", "gateway status --json"],
   ] as const) {
-    await writeCommand(name, `/usr/bin/node /opt/aurotrone/aurotrone.mjs ${args}`);
+    await writeCommand(name, `/usr/bin/node /opt/max/Max.mjs ${args}`);
   }
   await writeCommand(
     "runtime-options",
-    "/usr/bin/node -C development --import /opt/bootstrap.mjs /opt/aurotrone/dist/entry.js --profile rescue gateway run",
+    "/usr/bin/node -C development --import /opt/bootstrap.mjs /opt/max/dist/entry.js --profile rescue gateway run",
   );
-  await write(path.join(userDir, "aurotrone-gateway.service"), AUROTRONE_GATEWAY_CONTENTS);
-  await write(path.join(userDir, "aurotrone-upgraded.service"), CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
+  await write(path.join(userDir, "max-gateway.service"), MAX_GATEWAY_CONTENTS);
+  await write(path.join(userDir, "max-upgraded.service"), CUSTOM_MAX_GATEWAY_CONTENTS);
   await writeCommand(
     "shell",
-    "/bin/sh -c 'NODE_ENV=production exec /usr/bin/aurotrone --profile rescue gateway run'",
+    "/bin/sh -c 'NODE_ENV=production exec /usr/bin/max --profile rescue gateway run'",
   );
   await writeCommand(
     "shell-node",
-    `/bin/sh -c 'exec /usr/bin/aurotrone node run --display-name "Home Gateway"'`,
+    `/bin/sh -c 'exec /usr/bin/max node run --display-name "Home Gateway"'`,
   );
   await writeCommand(
     "env",
-    "/usr/bin/env NODE_ENV=production node /opt/aurotrone/dist/entry.js gateway run",
+    "/usr/bin/env NODE_ENV=production node /opt/max/dist/entry.js gateway run",
   );
   await write("/lib/systemd/system", "unreadable service directory");
 
   const managed = await expectProjections(home, {
     managed: unitLabels(
-      "aurotrone-upgraded aurotrone-gateway-dev aurotrone-gateway aurotrone@ rescue shell vendor-gateway",
+      "max-upgraded max-gateway-dev max-gateway max@ rescue shell vendor-gateway",
     ),
     extras: unitLabels(
-      "aurotrone-gateway aurotrone-upgraded env aurotrone@ rescue runtime-options shell vendor-gateway",
+      "max-gateway max-upgraded env max@ rescue runtime-options shell vendor-gateway",
     ),
-    selected: unitLabels("rescue aurotrone-gateway aurotrone-upgraded vendor-gateway"),
-    selector: "AUROTRONE_SYSTEMD_UNIT",
+    selected: unitLabels("rescue max-gateway max-upgraded vendor-gateway"),
+    selector: "MAX_SYSTEMD_UNIT",
     omitted: "rescue.service",
     errorSource: "/lib/systemd/system",
   });
-  const sourcePath = path.join("/etc/systemd/system", "aurotrone@.service");
+  const sourcePath = path.join("/etc/systemd/system", "max@.service");
   expect(managed.services).toContainEqual({
     platform: "linux",
-    label: "aurotrone@.service",
+    label: "max@.service",
     scope: "system",
     detail: `unit: ${sourcePath}`,
     sourcePath,
-    marker: "aurotrone",
+    marker: "max",
     legacy: false,
   });
 });
@@ -375,28 +375,28 @@ it.each([
   commandCase("gateway --port 18888"),
   commandCase("gateway --token install"),
   commandCase("gateway --unknown install"),
-  commandCase("gateway install", { executable: "/opt/aurotrone/bin/custom-service" }),
-  commandCase("/opt/aurotrone/custom-service.js gateway install", { executable: "/usr/bin/node" }),
-  commandCase("gateway install", { executable: "/usr/bin/aurotrone-gateway" }),
-  commandCase("--eval import('/opt/aurotrone/dist/entry.js') gateway", {
+  commandCase("gateway install", { executable: "/opt/max/bin/custom-service" }),
+  commandCase("/opt/max/custom-service.js gateway install", { executable: "/usr/bin/node" }),
+  commandCase("gateway install", { executable: "/usr/bin/max-gateway" }),
+  commandCase("--eval import('/opt/max/dist/entry.js') gateway", {
     executable: "/usr/bin/node",
   }),
   commandCase("gateway install", {
-    additionalCommands: [["/usr/bin/aurotrone", "gateway", "run"]],
+    additionalCommands: [["/usr/bin/max", "gateway", "run"]],
   }),
   commandCase("gateway install", { additionalCommands: [["/opt/custom-service"]] }),
   commandCase("gateway install", {
-    additionalCommands: [["/usr/bin/aurotrone", "gateway", "status"]],
+    additionalCommands: [["/usr/bin/max", "gateway", "status"]],
     gateway: false,
   }),
-  commandCase("gateway install", { name: "aurotrone-gateway.service" }),
+  commandCase("gateway install", { name: "max-gateway.service" }),
   commandCase("gateway install", { executionPath: "/opt/custom-service" }),
 ])(
   "uses captured arguments to classify loaded services: $args",
   async ({
     args,
     gateway,
-    executable = "/usr/bin/aurotrone",
+    executable = "/usr/bin/max",
     executionPath = executable,
     additionalCommands = [],
     name = "custom-maintenance.service",
@@ -417,7 +417,7 @@ it.each([
           ]
         : [],
     );
-    const result = await listManagedAurotroneGatewayServices({ HOME: home });
+    const result = await listManagedMaxGatewayServices({ HOME: home });
     expect(result.errors).toEqual([]);
     expect(result.services.map((service) => service.label)).toEqual(gateway ? [name] : []);
   },
@@ -438,10 +438,10 @@ it("keeps discovered native selectors independent of display details", async () 
     "/run/systemd/generator/system-generated-gateway.service",
   ];
   for (const unitPath of unitPaths) {
-    await write(unitPath, CUSTOM_AUROTRONE_GATEWAY_CONTENTS);
+    await write(unitPath, CUSTOM_MAX_GATEWAY_CONTENTS);
   }
 
-  const result = await listManagedAurotroneGatewayServices({
+  const result = await listManagedMaxGatewayServices({
     HOME: home,
     XDG_CONFIG_HOME: configHome,
     XDG_DATA_HOME: dataHome,
@@ -458,7 +458,7 @@ it("keeps discovered native selectors independent of display details", async () 
   for (const service of result.services) {
     service.detail = "Discovered Gateway";
   }
-  vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue(result);
+  vi.spyOn(inventory, "listManagedMaxGatewayServices").mockResolvedValue(result);
   const { discoverManagedGatewayBindings } = await import("./managed-gateway-bindings.js");
   const bindings = await discoverManagedGatewayBindings({ HOME: home });
   expect(bindings).toHaveLength(7);
@@ -469,18 +469,18 @@ it("keeps discovered native selectors independent of display details", async () 
 
 it.each([
   {
-    label: "ai.aurotrone.rescue",
-    env: { AUROTRONE_PROFILE: "rescue" },
+    label: "ai.max.rescue",
+    env: { MAX_PROFILE: "rescue" },
   },
   {
     label: "org.example.rescue",
-    env: { AUROTRONE_LAUNCHD_LABEL: "org.example.rescue" },
+    env: { MAX_LAUNCHD_LABEL: "org.example.rescue" },
     executable: "/usr/bin/worker",
     metadata: serviceMetadata("gateway"),
   },
 ])(
   "reports global copies of the $label user LaunchAgent",
-  async ({ label, env, executable = "/usr/bin/aurotrone", metadata = "" }) => {
+  async ({ label, env, executable = "/usr/bin/max", metadata = "" }) => {
     const { home, write } = nativeFixture("darwin", "launchd-global-copies-");
     const contents = plist(label, [executable, "gateway"], "", metadata);
     const globalPaths = [
@@ -503,7 +503,7 @@ it.each([
         detail: `plist: ${file}`,
         sourcePath: file,
         scope: "system",
-        marker: "aurotrone",
+        marker: "max",
         legacy: false,
       })),
       errors: [],
@@ -513,97 +513,97 @@ it.each([
 
 it("does not resolve a wrapped relative launcher against the unit directory", async () => {
   const { home, write } = nativeFixture("linux", "legacy-cwd-");
-  await write(path.join(home, "package.json"), '{"name":"aurotrone"}');
+  await write(path.join(home, "package.json"), '{"name":"max"}');
   await write(path.join(home, "dist/entry.js"), "");
   const args = ["node", "dist/entry.js", "gateway"];
-  expect(await detectGatewayLauncherMarker("linux", args, home)).toBe("aurotrone");
+  expect(await detectGatewayLauncherMarker("linux", args, home)).toBe("max");
   const worker = path.join(home, "worker");
   await write(path.join(worker, "package.json"), '{"name":"worker"}');
   await write(path.join(worker, "dist/entry.js"), "");
   const bun = ["bun", "--cwd", worker, "./dist/entry.js", "gateway"];
-  expect(await detectGatewayLauncherMarker("linux", bun, home)).not.toBe("aurotrone");
+  expect(await detectGatewayLauncherMarker("linux", bun, home)).not.toBe("max");
   expect(
     await detectGatewayLauncherMarker("linux", ["bun", `--cwd=${home}`, ...args.slice(1)], worker),
-  ).toBe("aurotrone");
-  const wrapped = ["/usr/bin/env", "--chdir=/opt/aurotrone-tools", ...args];
-  expect(await detectGatewayLauncherMarker("linux", wrapped, home)).not.toBe("aurotrone");
+  ).toBe("max");
+  const wrapped = ["/usr/bin/env", "--chdir=/opt/max-tools", ...args];
+  expect(await detectGatewayLauncherMarker("linux", wrapped, home)).not.toBe("max");
 });
 
 it("identifies old LaunchAgents by the Gateway they run, not the label or filename", async () => {
   const { home, write, userDir } = nativeFixture("darwin", "launcher-identity-");
-  const backup = "com.example.aurotrone.backup";
+  const backup = "com.example.max.backup";
   await write(
     path.join(userDir, `${backup}.plist`),
     `<plist><dict><key>Label</key><string>${backup}</string><key>Program</key><string>/usr/bin/true</string></dict></plist>`,
   );
-  await write(path.join(userDir, "aurotrone.plist"), plist("org.example.aurotrone.current"));
-  const checkout = path.join(home, "aurotrone", "aurotrone");
+  await write(path.join(userDir, "max.plist"), plist("org.example.max.current"));
+  const checkout = path.join(home, "max", "max");
   const entry = path.join(checkout, "dist", "index.js");
-  await write(path.join(checkout, "package.json"), '{"name":"aurotrone"}');
+  await write(path.join(checkout, "package.json"), '{"name":"max"}');
   await write(entry, "");
-  const label = "ai.aurotrone.gateway.dev";
+  const label = "ai.max.gateway.dev";
   await write(path.join(userDir, `${label}.plist`), plist(label, ["node", entry, "gateway"]));
-  await write(path.join(checkout, "aurotrone.mjs"), "");
+  await write(path.join(checkout, "max.mjs"), "");
   await write(
     path.join(userDir, "current.plist"),
-    plist("ai.aurotrone.current", ["node", path.join(checkout, "aurotrone.mjs"), "gateway"]),
+    plist("ai.max.current", ["node", path.join(checkout, "max.mjs"), "gateway"]),
   );
-  await write(path.join(home, "aurotrone.mjs"), "");
-  await fs.symlink("aurotrone.mjs", path.join(home, "aurotrone.mjs"));
+  await write(path.join(home, "max.mjs"), "");
+  await fs.symlink("max.mjs", path.join(home, "max.mjs"));
   const cwd = `<key>WorkingDirectory</key><string>${home}</string>`;
   await write(
     path.join(userDir, "alias.plist"),
-    plist("ai.aurotrone.alias", ["node", "./aurotrone.mjs", "gateway"], "", cwd),
+    plist("ai.max.alias", ["node", "./max.mjs", "gateway"], "", cwd),
   );
-  await write(path.join(home, "aurotrone"), '#!/bin/sh\nexec /usr/bin/aurotrone "$@"\n');
-  const alias = path.join(home, "bin", "aurotrone");
+  await write(path.join(home, "max"), '#!/bin/sh\nexec /usr/bin/max "$@"\n');
+  const alias = path.join(home, "bin", "max");
   await fs.mkdir(path.dirname(alias));
-  await fs.symlink("../aurotrone", alias);
+  await fs.symlink("../max", alias);
   await write(
     path.join(userDir, "wrapper.plist"),
-    plist("ai.aurotrone.wrapper", [alias, "gateway"]),
+    plist("ai.max.wrapper", [alias, "gateway"]),
   );
-  await write(path.join(userDir, "bare.plist"), plist("bare", ["aurotrone", "gateway"], "", cwd));
+  await write(path.join(userDir, "bare.plist"), plist("bare", ["max", "gateway"], "", cwd));
   await write(
     path.join(userDir, "missing.plist"),
-    plist("missing", ["node", "/opt/aurotrone/dist/entry.js", "gateway"]),
+    plist("missing", ["node", "/opt/max/dist/entry.js", "gateway"]),
   );
-  const other = path.join(home, "aurotrone", "other");
+  const other = path.join(home, "max", "other");
   await write(path.join(other, "package.json"), '{"name":"other"}');
   await write(path.join(other, "dist", "entry.js"), "");
   const tool = path.join(home, "tool");
   await fs.symlink(path.join(other, "dist", "entry.js"), tool);
   await write(path.join(userDir, "tool.plist"), plist("tool", ["node", tool, "gateway"]));
-  const managed = await listManagedAurotroneGatewayServices({ HOME: home });
+  const managed = await listManagedMaxGatewayServices({ HOME: home });
   expect(managed.services).toMatchObject([
     { label, legacy: false },
-    { label: "ai.aurotrone.alias", legacy: false },
-    { label: "org.example.aurotrone.current", legacy: false },
-    { label: "ai.aurotrone.current", legacy: false },
-    { label: "ai.aurotrone.wrapper", legacy: false },
+    { label: "ai.max.alias", legacy: false },
+    { label: "org.example.max.current", legacy: false },
+    { label: "ai.max.current", legacy: false },
+    { label: "ai.max.wrapper", legacy: false },
   ]);
-  const legacy = "/Users/aurotrone/lib/node_modules/aurotrone/dist/entry.js";
-  const args = ["/usr/bin/other", "gateway", "run", "--config", "/Users/test/.aurotrone/other.json"];
+  const legacy = "/Users/max/lib/node_modules/max/dist/entry.js";
+  const args = ["/usr/bin/other", "gateway", "run", "--config", "/Users/test/.max/other.json"];
   await write(path.join(userDir, "other.plist"), plist("other", args));
   const plistPath = path.join(userDir, "agent.plist");
   const programArguments = ["/usr/bin/node", legacy, "gateway"];
-  await write(plistPath, plist("ai.aurotrone.gateway", programArguments));
+  await write(plistPath, plist("ai.max.gateway", programArguments));
   const { services } = await findExtraGatewayServices({ HOME: home });
   expect(services).toMatchObject([
-    { label: "ai.aurotrone.gateway", sourcePath: plistPath, legacy: true },
+    { label: "ai.max.gateway", sourcePath: plistPath, legacy: true },
     { label: "bare", legacy: false },
-    { label: "org.example.aurotrone.current", legacy: false },
+    { label: "org.example.max.current", legacy: false },
     { label: backup, legacy: false },
     { label: "missing", legacy: false },
   ]);
   const loaded = {
-    target: `${launchdRuntime.resolveLaunchAgentGuiDomain()}/ai.aurotrone.gateway`,
+    target: `${launchdRuntime.resolveLaunchAgentGuiDomain()}/ai.max.gateway`,
     sourcePath: plistPath,
     program: "/usr/bin/node",
     programArguments,
     environment: {},
   };
-  const env = { HOME: home, AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway" };
+  const env = { HOME: home, MAX_LAUNCHD_LABEL: "ai.max.gateway" };
   await expect(
     launchdRuntime.readCorrespondingLaunchAgentCommand(env, loaded, 5000, plistPath),
   ).resolves.toMatchObject({ sourcePath: plistPath, programArguments });
@@ -616,27 +616,27 @@ it("includes user and global launchd Gateways without admitting Node or legacy j
   const { home, write, userDir } = nativeFixture("darwin", "managed-launchd-");
   const writePlist = (label: string, args?: string[], program?: string) =>
     write(path.join(userDir, `${label}.plist`), plist(label, args, program));
-  for (const label of ["ai.aurotrone.gateway", "ai.aurotrone.gateway.dev", "org.example.rescue"]) {
+  for (const label of ["ai.max.gateway", "ai.max.gateway.dev", "org.example.rescue"]) {
     await writePlist(label);
   }
   await write("/Library/LaunchAgents/org.example.global.plist", plist("org.example.global"));
-  await write("/Library/LaunchDaemons/ai.aurotrone.gateway.plist", plist("ai.aurotrone.gateway"));
+  await write("/Library/LaunchDaemons/ai.max.gateway.plist", plist("ai.max.gateway"));
   const wrapper = ["/opt/service-env/rescue-env-wrapper.sh", "/opt/service-env/rescue.env"];
-  const node = ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs"];
+  const node = ["/usr/bin/node", "/opt/max/Max.mjs"];
   const wrapped = (...args: string[]) => [...wrapper, ...args];
-  const cli = "/usr/bin/aurotrone";
+  const cli = "/usr/bin/max";
   for (const [label, args] of [
     [
       "org.example.shell",
-      ["/bin/sh", "-c", "NODE_ENV=production exec /usr/bin/aurotrone --profile rescue gateway run"],
+      ["/bin/sh", "-c", "NODE_ENV=production exec /usr/bin/max --profile rescue gateway run"],
     ],
     [
       "org.example.env",
-      ["/usr/bin/env", "NODE_ENV=production", "node", "/opt/aurotrone/aurotrone.mjs", "gateway"],
+      ["/usr/bin/env", "NODE_ENV=production", "node", "/opt/max/Max.mjs", "gateway"],
     ],
     [
       "org.example.shell-node",
-      ["/bin/sh", "-c", 'exec /usr/bin/aurotrone node run --display-name "Home Gateway"'],
+      ["/bin/sh", "-c", 'exec /usr/bin/max node run --display-name "Home Gateway"'],
     ],
     ["org.example.named-node", [...node, "node", "run", "--display-name", "Home Gateway"]],
     [
@@ -647,7 +647,7 @@ it("includes user and global launchd Gateways without admitting Node or legacy j
         "/usr/bin/node",
         "--import",
         "/opt/bootstrap.mjs",
-        "/opt/aurotrone/aurotrone.mjs",
+        "/opt/max/Max.mjs",
         "--profile",
         "rescue",
         "gateway",
@@ -662,36 +662,36 @@ it("includes user and global launchd Gateways without admitting Node or legacy j
   ] as const) {
     await writePlist(label, [...args]);
   }
-  await writePlist("org.example.program", ["/usr/bin/alias", "gateway"], "/usr/bin/aurotrone");
-  const launcher = path.join(home, "aurotrone-launcher.mjs");
+  await writePlist("org.example.program", ["/usr/bin/alias", "gateway"], "/usr/bin/max");
+  const launcher = path.join(home, "max-launcher.mjs");
   await write(path.join(home, "launcher.mjs"), "");
   await fs.symlink("launcher.mjs", launcher);
-  await writePlist("ai.aurotrone.release", ["node", launcher, "gateway"]);
+  await writePlist("ai.max.release", ["node", launcher, "gateway"]);
   await writePlist("org.example.argv-alias", undefined, "/usr/bin/node");
   await write(
-    "/Library/LaunchDaemons/ai.aurotrone.node.plist",
-    plist("ai.aurotrone.node", ["/usr/bin/aurotrone", "node"], "", serviceMetadata("node")),
+    "/Library/LaunchDaemons/ai.max.node.plist",
+    plist("ai.max.node", ["/usr/bin/max", "node"], "", serviceMetadata("node")),
   );
-  await writePlist("com.aurotrone.gateway", ["/usr/bin/aurotrone", "gateway"]);
-  const unreadable = path.join(userDir, "ai.aurotrone.broken.plist");
+  await writePlist("com.max.gateway", ["/usr/bin/max", "gateway"]);
+  const unreadable = path.join(userDir, "ai.max.broken.plist");
   await write(unreadable, "malformed plist");
 
   await expectProjections(home, {
     managed: scopedLabels(
-      "ai.aurotrone.gateway org.example.global",
-      "ai.aurotrone.gateway ai.aurotrone.gateway.dev ai.aurotrone.release org.example.direct-wrapper org.example.env org.example.program org.example.rescue org.example.shell org.example.wrapped",
+      "ai.max.gateway org.example.global",
+      "ai.max.gateway ai.max.gateway.dev ai.max.release org.example.direct-wrapper org.example.env org.example.program org.example.rescue org.example.shell org.example.wrapped",
     ),
     extras: scopedLabels(
-      "ai.aurotrone.gateway org.example.global",
-      "com.aurotrone.gateway org.example.direct-wrapper org.example.env org.example.program org.example.rescue org.example.shell org.example.wrapped",
+      "ai.max.gateway org.example.global",
+      "com.max.gateway org.example.direct-wrapper org.example.env org.example.program org.example.rescue org.example.shell org.example.wrapped",
     ),
     selected: [
       "org.example.rescue",
-      "com.aurotrone.gateway",
+      "com.max.gateway",
       "org.example.global",
-      "ai.aurotrone.gateway",
+      "ai.max.gateway",
     ],
-    selector: "AUROTRONE_LAUNCHD_LABEL",
+    selector: "MAX_LAUNCHD_LABEL",
     omitted: "org.example.rescue",
     errorSource: unreadable,
     scoped: true,
@@ -710,13 +710,13 @@ function isolateDirectoryReads(home: string) {
 
 it.each([
   ["linux", ".config/systemd/user/custom-worker.service", false],
-  ["linux", ".config/systemd/user/aurotrone-gateway.service", true],
-  ["linux", ".config/systemd/user/aurotrone-gateway.service.bak", true],
+  ["linux", ".config/systemd/user/max-gateway.service", true],
+  ["linux", ".config/systemd/user/max-gateway.service.bak", true],
 ] as const)(
   "handles unreadable paths in complete %s inventories: %s",
   async (platform, relative, required) => {
     Object.defineProperty(process, "platform", { configurable: true, value: platform });
-    const home = tempDirs.make("aurotrone-incomplete-inventory-");
+    const home = tempDirs.make("max-incomplete-inventory-");
     isolateDirectoryReads(home);
     const unreadable = path.join(home, relative);
     await fs.mkdir(unreadable, { recursive: true });
@@ -726,26 +726,26 @@ it.each([
         ? [{ source: unreadable, message: "Service path could not be inspected." }]
         : [],
     };
-    await expect(listManagedAurotroneGatewayServices({ HOME: home })).resolves.toEqual(expected);
+    await expect(listManagedMaxGatewayServices({ HOME: home })).resolves.toEqual(expected);
   },
 );
 
 it("admits an unrelated unreadable launchd plist and still fences a live Gateway", async () => {
   Object.defineProperty(process, "platform", { configurable: true, value: "darwin" });
-  const home = tempDirs.make("aurotrone-launchd-fence-");
+  const home = tempDirs.make("max-launchd-fence-");
   isolateDirectoryReads(home);
-  const checkout = path.join(home, "aurotrone-dev");
+  const checkout = path.join(home, "max-dev");
   await fs.mkdir(path.join(checkout, "dist"), { recursive: true });
-  await fs.writeFile(path.join(checkout, "package.json"), '{"name":"aurotrone"}\n');
+  await fs.writeFile(path.join(checkout, "package.json"), '{"name":"max"}\n');
   await fs.writeFile(path.join(checkout, "dist", "index.js"), "gateway\n");
   const agents = path.join(home, "Library", "LaunchAgents");
   await fs.mkdir(path.join(agents, "org.example.custom-worker.plist"), { recursive: true });
-  const label = "ai.aurotrone.gateway.dev";
+  const label = "ai.max.gateway.dev";
   const target = `gui/501/${label}`;
   const sourcePath = path.join(agents, `${label}.plist`);
   const programArguments = [process.execPath, path.join(checkout, "dist", "index.js"), "gateway"];
   vi.spyOn(launchdRuntime, "readLoadedLaunchAgentState").mockImplementation(async (env) => {
-    const live = env.AUROTRONE_LAUNCHD_LABEL === label;
+    const live = env.MAX_LAUNCHD_LABEL === label;
     return {
       installed: live,
       loadState: { status: live ? "loaded" : "not-loaded" },

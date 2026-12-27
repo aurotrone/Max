@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline/promises";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { createSecretFileAtomic } from "@aurotrone/fs-safe/secret";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { createSecretFileAtomic } from "@max/fs-safe/secret";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginIntegrationSecretProviderConfig } from "../config/types.secrets.js";
 import {
   assertValidPluginModelProviderId,
@@ -136,8 +136,8 @@ function renderSecretRefApplyCommands(
   const render = (shell: CommandShell, indent = "") => {
     const quotedPlanPath = quoteSecretRefCliArg(planPath, shell);
     return [
-      `${indent}aurotrone secrets apply --from ${quotedPlanPath} --dry-run --allow-exec`,
-      `${indent}aurotrone secrets apply --from ${quotedPlanPath} --allow-exec`,
+      `${indent}max secrets apply --from ${quotedPlanPath} --dry-run --allow-exec`,
+      `${indent}max secrets apply --from ${quotedPlanPath} --allow-exec`,
     ];
   };
   if (platform !== "win32") {
@@ -154,7 +154,7 @@ function renderSecretRefApplyCommands(
 }
 
 function readSecretRefProviderStatus(
-  config: AurotroneConfig,
+  config: MaxConfig,
   providerAlias: string,
 ): SecretRefProviderStatus {
   const provider = config.secrets?.providers?.[providerAlias];
@@ -192,7 +192,7 @@ export function createPluginSecretRefSetupCli(params: PluginSecretRefSetupCliPar
     value.pluginIntegration.pluginId === params.pluginIntegration.pluginId &&
     value.pluginIntegration.integrationId === params.pluginIntegration.integrationId;
 
-  const inspectProvider = (config: AurotroneConfig, requestedAlias?: string) => {
+  const inspectProvider = (config: MaxConfig, requestedAlias?: string) => {
     const explicitAlias = normalizeOptionalString(requestedAlias);
     let providerAlias: string;
     if (explicitAlias) {
@@ -241,7 +241,7 @@ export function createPluginSecretRefSetupCli(params: PluginSecretRefSetupCliPar
     values: string[] | undefined,
   ): SecretRefConfigTargetMapping[] =>
     (values ?? []).map((value) => {
-      const [targetPath, valueId] = parseMapping(value, "--target", "aurotrone-config-path");
+      const [targetPath, valueId] = parseMapping(value, "--target", "max-config-path");
       const target = parsePluginSecretTargetSpecifier(params.productName, targetPath);
       const secretId = params.normalizeSecretId(`--target ${target.path}`, valueId);
       return Object.assign(
@@ -336,8 +336,8 @@ export function createPluginSecretRefSetupCli(params: PluginSecretRefSetupCliPar
     for (const command of applyCommands) {
       writeSecretRefCliLine(`  ${command}`);
     }
-    writeSecretRefCliLine("  aurotrone secrets audit --check --allow-exec");
-    writeSecretRefCliLine("  aurotrone secrets reload");
+    writeSecretRefCliLine("  max secrets audit --check --allow-exec");
+    writeSecretRefCliLine("  max secrets reload");
   };
 
   const registerSetupCommand = (command: SecretRefSetupCommand): void => {

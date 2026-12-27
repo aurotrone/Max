@@ -50,9 +50,9 @@ vi.mock("../infra/postgres-sync/pool.js", async (original) => ({
     throw new Error("root reached state setup");
   },
 }));
-vi.mock("../infra/aurotrone-root.js", async (original) => ({
-  ...(await original<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => native.root,
+vi.mock("../infra/max-root.js", async (original) => ({
+  ...(await original<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => native.root,
 }));
 vi.mock("../daemon/systemd-scope.js", async (original) => ({
   ...(await original<typeof import("../daemon/systemd-scope.js")>()),
@@ -125,11 +125,11 @@ let gatewayPort: number;
 const serviceNode = "/usr/bin/node";
 const unit = {
   scope: "system",
-  unitName: "aurotrone-gateway.service",
-  unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+  unitName: "max-gateway.service",
+  unitPath: "/etc/systemd/system/max-gateway.service",
 };
 
-function serviceAccountMismatch(account = "aurotrone") {
+function serviceAccountMismatch(account = "max") {
   return new SystemdServiceAccountRefusalError({
     ...unit,
     serviceUser: account,
@@ -141,19 +141,19 @@ function serviceAccountMismatch(account = "aurotrone") {
 beforeEach(async () => {
   vi.clearAllMocks();
   home = await createTempHomeEnv("root-package-only-");
-  callerState = path.join(home.home, ".aurotrone");
+  callerState = path.join(home.home, ".max");
   await fs.rmdir(callerState);
   serviceState = path.join(home.home, "service-state");
-  native.root = path.join(home.home, "prefix", "lib", "node_modules", "aurotrone");
+  native.root = path.join(home.home, "prefix", "lib", "node_modules", "max");
   await fs.mkdir(path.join(native.root, "dist"), { recursive: true });
   await fs.writeFile(path.join(native.root, "dist", "index.js"), "");
   await fs.writeFile(
     path.join(native.root, "package.json"),
-    '{"name":"aurotrone","version":"2026.11.28"}',
+    '{"name":"max","version":"2026.11.28"}',
   );
   await fs.mkdir(serviceState);
   await fs.writeFile(
-    path.join(serviceState, "aurotrone.json"),
+    path.join(serviceState, "max.json"),
     "not valid JSON; root must not read it",
   );
   vi.spyOn(process, "geteuid").mockReturnValue(0);
@@ -163,7 +163,7 @@ beforeEach(async () => {
   native.lookup.mockResolvedValue({
     code: 0,
     termination: "exit",
-    stdout: "aurotrone:x:1001:1001::/var/lib/aurotrone:/bin/sh\n",
+    stdout: "max:x:1001:1001::/var/lib/max:/bin/sh\n",
     stderr: "",
   });
   native.scope.mockResolvedValue(unit);
@@ -171,7 +171,7 @@ beforeEach(async () => {
   native.engine = ">=24.0.0";
   native.target.mockImplementation(async () => ({
     kind: "package",
-    spec: "aurotrone@2026.11.29",
+    spec: "max@2026.11.29",
     version: "2026.11.29",
     engines: { node: native.engine },
   }));
@@ -181,7 +181,7 @@ beforeEach(async () => {
     async ({ postVerifyStep }: { postVerifyStep?: PackagePostInstallVerifier }) => {
       const manifest = path.join(native.root, "package.json");
       const previous = await fs.readFile(manifest, "utf8");
-      await fs.writeFile(manifest, '{"name":"aurotrone","version":"2026.11.29"}');
+      await fs.writeFile(manifest, '{"name":"max","version":"2026.11.29"}');
       const started = await postVerifyStep?.(native.root, []);
       if (started?.exitCode) {
         await fs.writeFile(manifest, previous);
@@ -259,15 +259,15 @@ afterEach(async () => {
 });
 
 it.each([
-  [false, "aurotrone"],
-  [true, "aurotrone"],
+  [false, "max"],
+  [true, "max"],
   [false, "1001"],
 ] as const)(
   "sudo updates a User= unit without state writes (explicit service state=%s, account=%s)",
   async (explicitState, account) => {
     native.command.mockRejectedValue(serviceAccountMismatch(account));
     if (explicitState) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", serviceState);
+      vi.stubEnv("MAX_STATE_DIR", serviceState);
     }
     await updateCommand({ yes: true, json: true });
     expect(
@@ -275,7 +275,7 @@ it.each([
     ).toBe("2026.11.29");
     expect(native.restart).toHaveBeenCalledOnce();
     expect(native.probe).toHaveBeenCalledWith(
-      ["/usr/sbin/runuser", "-u", "aurotrone", "--", serviceNode, "--version"],
+      ["/usr/sbin/runuser", "-u", "max", "--", serviceNode, "--version"],
       expect.objectContaining({
         baseEnv: {},
         env: { PATH: "/usr/sbin:/usr/bin:/sbin:/bin" },
@@ -285,13 +285,13 @@ it.each([
     expect(defaultRuntime.writeJson).toHaveBeenCalledWith(
       expect.objectContaining({
         message: expect.stringContaining(
-          `aurotrone-gateway.service serves a started Gateway on port ${gatewayPort}.`,
+          `max-gateway.service serves a started Gateway on port ${gatewayPort}.`,
         ),
       }),
     );
     expect(process.exitCode).toBe(0);
-    expect(await fs.readdir(serviceState)).toEqual(["aurotrone.json"]);
-    expect(await fs.readFile(path.join(serviceState, "aurotrone.json"), "utf8")).toBe(
+    expect(await fs.readdir(serviceState)).toEqual(["max.json"]);
+    expect(await fs.readFile(path.join(serviceState, "max.json"), "utf8")).toBe(
       "not valid JSON; root must not read it",
     );
     expect(await fs.stat(callerState).catch(() => null)).toBeNull();
@@ -356,7 +356,7 @@ it("refuses a root update before state work for an unrecognized other-account la
     .spyOn(oneShotExit, "runCliWithExitFinalization")
     .mockResolvedValue(undefined);
   vi.stubEnv("NODE_DISABLE_COMPILE_CACHE", "1");
-  vi.stubEnv("AUROTRONE_RELEASE_LAUNCHER_FORWARDED", "1");
+  vi.stubEnv("MAX_RELEASE_LAUNCHER_FORWARDED", "1");
   const argv = process.argv;
   process.argv = [
     process.execPath,
@@ -374,7 +374,7 @@ it("refuses a root update before state work for an unrecognized other-account la
     expect(refusal).toHaveProperty(
       "message",
       expect.stringContaining(
-        `sudo systemctl stop ${mismatch.mismatch.unitName} && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home.home, "prefix")} aurotrone@2026.12.1-beta.2 --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed ${mismatch.mismatch.unitName} || true) && sudo systemctl start ${mismatch.mismatch.unitName}`,
+        `sudo systemctl stop ${mismatch.mismatch.unitName} && sudo npm i -g --allow-scripts=max --prefix ${path.join(home.home, "prefix")} max@2026.12.1-beta.2 --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed ${mismatch.mismatch.unitName} || true) && sudo systemctl start ${mismatch.mismatch.unitName}`,
       ),
     );
     await captureCliUncaughtExceptionListener(() => import("../index.js"));
@@ -394,7 +394,7 @@ it("refuses a root update before state work for an unrecognized other-account la
     const program = new Command();
     registerUpdateCli(program);
     await expect(
-      program.parseAsync(["node", "aurotrone", "update", "--yes", "--tag", "2026.12.1-beta.2"]),
+      program.parseAsync(["node", "max", "update", "--yes", "--tag", "2026.12.1-beta.2"]),
     ).rejects.toMatchObject({ name: "ExpectedCliError", message });
     await flushLogger();
     expect(stderr.join("")).toBe(`${message}\n${message}\n`);
@@ -410,7 +410,7 @@ it("refuses a root update before state work for an unrecognized other-account la
   expect(native.install).not.toHaveBeenCalled();
   expect(native.restart).not.toHaveBeenCalled();
   expect(await fs.readFile(path.join(native.root, "package.json"), "utf8")).toBe(before);
-  expect(await fs.readFile(path.join(serviceState, "aurotrone.json"), "utf8")).toBe(
+  expect(await fs.readFile(path.join(serviceState, "max.json"), "utf8")).toBe(
     "not valid JSON; root must not read it",
   );
   expect(await fs.stat(callerState).catch(() => null)).toBeNull();
@@ -425,7 +425,7 @@ it.each(["inactive", "restart-failed"])(
       native.restart.mockRejectedValue(new Error("systemctl restart failed"));
     }
     await expect(updateCommand({ yes: true })).rejects.toThrow(
-      "journalctl -u aurotrone-gateway.service",
+      "journalctl -u max-gateway.service",
     );
   },
 );
@@ -435,7 +435,7 @@ it("honors --no-restart without claiming the package is serving", async () => {
   expect(native.install).toHaveBeenCalledOnce();
   expect(native.restart).not.toHaveBeenCalled();
   expect(defaultRuntime.log).toHaveBeenCalledWith(
-    expect.stringContaining("Restart with: systemctl restart aurotrone-gateway.service"),
+    expect.stringContaining("Restart with: systemctl restart max-gateway.service"),
   );
 });
 
@@ -483,9 +483,9 @@ it("restores the previous package when the new build does not stay up", async ()
     return { code: 0, stdout: "", stderr: "" };
   });
   const updating = updateCommand({ yes: true });
-  await expect(updating).rejects.toThrow("aurotrone 2026.11.29 did not start");
+  await expect(updating).rejects.toThrow("max 2026.11.29 did not start");
   await expect(updating).rejects.toThrow(
-    `aurotrone-gateway.service serves a started Gateway on port ${gatewayPort} again.`,
+    `max-gateway.service serves a started Gateway on port ${gatewayPort} again.`,
   );
   expect(
     JSON.parse(await fs.readFile(path.join(native.root, "package.json"), "utf8")).version,
@@ -533,7 +533,7 @@ it.each([">=26.0.0", null])(
   async (nodeEngine) => {
     native.target.mockResolvedValue({
       kind: "package",
-      spec: "aurotrone@2026.11.29",
+      spec: "max@2026.11.29",
       version: "2026.11.29",
       ...(nodeEngine ? { engines: { node: nodeEngine } } : {}),
     });
@@ -557,9 +557,9 @@ it("accepts a package-qualified --tag without treating it as an artifact", async
   vi.spyOn(installSource, "packNpmSpecToArchive").mockRejectedValue(
     new Error("A registry tag must not be packed as an artifact"),
   );
-  await updateCommand({ yes: true, tag: "aurotrone@latest" });
+  await updateCommand({ yes: true, tag: "max@latest" });
   expect(native.install).toHaveBeenCalledWith(
-    expect.objectContaining({ installSpec: "aurotrone@2026.11.29" }),
+    expect.objectContaining({ installSpec: "max@2026.11.29" }),
   );
 });
 

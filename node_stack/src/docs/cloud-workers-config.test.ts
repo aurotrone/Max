@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import JSON5 from "json5";
 import { describe, expect, it } from "vitest";
-import { AurotroneSchema } from "../config/zod-schema.js";
+import { MaxSchema } from "../config/zod-schema.js";
 
 function cloudWorkerConfigExamples(filePath: string): unknown[] {
   const markdown = fs.readFileSync(path.join(process.cwd(), filePath), "utf8");
@@ -25,7 +25,7 @@ describe("Cloud Workers documentation contract", () => {
     const examples = cloudWorkerConfigExamples("docs/gateway/config-cloud-workers.md");
     expect(examples.length).toBeGreaterThan(0);
     for (const example of examples) {
-      expect(AurotroneSchema.safeParse(example).success).toBe(true);
+      expect(MaxSchema.safeParse(example).success).toBe(true);
     }
   });
 });

@@ -5,8 +5,8 @@ import { createStartupTestState } from "./server-startup.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
 const pluginId = "feature-events-proof";
-const source = `import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
-import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
+const source = `import { defineFeatureContract } from "max/plugin-sdk/feature-contract";
+import { defineFeaturePlugin } from "max/plugin-sdk/feature-plugin";
 const schema = { type: "object", properties: { value: { type: "integer" } }, required: ["value"], additionalProperties: false };
 const events = Object.fromEntries(Array.from({ length: 80 }, (_, i) => ["event-" + i, schema]));
 const contract = defineFeatureContract({
@@ -26,8 +26,8 @@ export default defineFeaturePlugin({
 
 it("delivers more than 64 declared feature event types through the Gateway", async ({ signal }) => {
   await using state = await createStartupTestState("feature-events", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   const received: Array<{ event: string; payload: unknown }> = [];
@@ -37,9 +37,9 @@ it("delivers more than 64 declared feature event types through the Gateway", asy
       await state.writeJson("plugin/package.json", {
         name: pluginId,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.ts"] },
+        max: { extensions: ["./index.ts"] },
       });
-      await state.writeJson("plugin/aurotrone.plugin.json", {
+      await state.writeJson("plugin/max.plugin.json", {
         id: pluginId,
         activation: { onStartup: true },
         configSchema: { type: "object" },

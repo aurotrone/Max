@@ -85,7 +85,7 @@ const errors = collectPackageDistImportErrors({
 });
 
 if (errors.length > 0) {
-  fail(`Aurotrone package dist import closure failed:\n${errors.join("\n")}`);
+  fail(`Max package dist import closure failed:\n${errors.join("\n")}`);
 }
 
-console.log("Aurotrone package dist import closure passed.");
+console.log("Max package dist import closure passed.");

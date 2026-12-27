@@ -3,12 +3,12 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import type http from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
-import * as temporaryState from "../../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../../infra/tmp-max-dir.js";
 import { withPluginInstallRoots } from "../../../plugins/install-root-context.js";
 import { installPluginFromNpmSpec } from "../../../plugins/install.js";
 import { loadInstalledPluginIndexInstallRecords } from "../../../plugins/installed-plugin-index-records.js";
@@ -26,7 +26,7 @@ import {
 } from "../../../plugins/test-helpers/npm-registry-fixtures.js";
 import * as processExecution from "../../../process/exec.js";
 import { npmCommandArgs } from "../../../test-utils/npm-command.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { writePluginJson as writeJson } from "./missing-configured-plugin-install.fixtures.test-support.js";
 import {
   configuredPluginInstallIssueToRepairEffect as repairEffect,
@@ -66,15 +66,15 @@ describe("Doctor same-version required dependency repair", () => {
     "%s preserves the recorded generation and configuration through the real updater",
     { timeout: 180_000 },
     (scenario) =>
-      withAurotroneTestState(
+      withMaxTestState(
         {
           label: `doctor-dependencies-${scenario}`,
-          env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+          env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
         },
         async (state) => {
           const control = state.path("control");
           await fsp.mkdir(control, { mode: 0o700 });
-          vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+          vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
           const packageName = `doctor-dependency-${crypto.randomUUID()}`;
           const dependency = "doctor-required-runtime";
           const packages = await registryPackages(state.path("packages"), [
@@ -110,7 +110,7 @@ describe("Doctor same-version required dependency repair", () => {
               const packageInfo = managedPackage(installed.targetDir)!;
               const dependencyDir = path.join(packageInfo.projectRoot, "node_modules", dependency);
               await fsp.rm(dependencyDir, { recursive: true });
-              const cfg: AurotroneConfig = {
+              const cfg: MaxConfig = {
                 plugins: { allow: [packageName], entries: { [packageName]: { enabled: true } } },
               };
               const records: Record<string, PluginInstallRecord> = {
@@ -128,7 +128,7 @@ describe("Doctor same-version required dependency repair", () => {
               await state.writeConfig(cfg);
               await seedInstalledPluginIndex(records, { config: cfg, env: process.env });
               const projectInputs = ["package.json", "package-lock.json"];
-              const payloadPaths = ["package.json", "aurotrone.plugin.json", "dist/index.js"];
+              const payloadPaths = ["package.json", "max.plugin.json", "dist/index.js"];
               const immutableSnapshot = async () => ({
                 config: await fsp.readFile(state.configPath, "utf8"),
                 project: await readFiles(packageInfo.projectRoot, projectInputs),
@@ -279,12 +279,12 @@ describe("configured plugin install health for explicit load paths", () => {
     id: "kilocode" | "opencode-go" | "gmail",
     { malformed = false, packaged = false } = {},
   ) {
-    const rootDir = tempDirs.make("aurotrone-load-path-");
+    const rootDir = tempDirs.make("max-load-path-");
     const bundled = id === "opencode-go";
     const bundledDir = path.join(rootDir, "dist/extensions");
     const pluginDir = path.join(bundled ? bundledDir : rootDir, id);
     const stateDir = path.join(rootDir, "state");
-    const cfg: AurotroneConfig = packaged
+    const cfg: MaxConfig = packaged
       ? { auth: { profiles: { "opencode-go:default": { provider: id, mode: "api_key" } } } }
       : {
           plugins: {
@@ -293,15 +293,15 @@ describe("configured plugin install health for explicit load paths", () => {
           },
         };
     const env: NodeJS.ProcessEnv = {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+      MAX_STATE_DIR: stateDir,
       VITEST: "true",
       ...(bundled
         ? {
-            AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           }
-        : { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }),
+        : { MAX_DISABLE_BUNDLED_PLUGINS: "1" }),
       ...(id === "kilocode" ? { KILOCODE_API_KEY: "test-key" } : {}),
     };
     const seedPath = (installPath = pluginDir) =>
@@ -325,16 +325,16 @@ describe("configured plugin install health for explicit load paths", () => {
       const entry = bundled ? "index.js" : "dist/index.js";
       fs.writeFileSync(path.join(pluginDir, entry), "export default {};\n", "utf8");
       writeJson(pluginDir, "package.json", {
-        name: `@aurotrone/${id}-provider`,
+        name: `@max/${id}-provider`,
         version: bundled ? "2026.8.1" : "2026.7.1",
-        aurotrone: bundled
+        max: bundled
           ? {
               extensions: ["./index.js"],
-              build: { aurotroneVersion: "2026.8.1" },
+              build: { maxVersion: "2026.8.1" },
             }
           : { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
       });
-      writeJson(pluginDir, "aurotrone.plugin.json", {
+      writeJson(pluginDir, "max.plugin.json", {
         id,
         enabledByDefault: true,
         providers: [id],
@@ -346,12 +346,12 @@ describe("configured plugin install health for explicit load paths", () => {
       const home = path.join(rootDir, "home");
       fs.mkdirSync(home, { recursive: true });
       fs.mkdirSync(stateDir, { recursive: true });
-      writeJson(stateDir, "aurotrone.json", cfg);
+      writeJson(stateDir, "max.json", cfg);
       Object.assign(env, {
         HOME: home,
         USERPROFILE: home,
-        AUROTRONE_HOME: home,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_HOME: home,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
         NPM_CONFIG_REGISTRY: "http://127.0.0.1:9",
         npm_config_registry: "http://127.0.0.1:9",
         XDG_CONFIG_HOME: path.join(rootDir, "xdg-config"),
@@ -380,7 +380,7 @@ describe("configured plugin install health for explicit load paths", () => {
       const records: Record<string, PluginInstallRecord> = {
         kilocode: {
           source: "npm",
-          spec: "@aurotrone/kilocode-provider",
+          spec: "@max/kilocode-provider",
           installPath: path.join(rootDir, "missing-npm-package"),
         },
       };

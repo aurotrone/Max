@@ -6,7 +6,7 @@ import {
   type ResetImpact,
   type ResetReplies,
   type ResetStatus,
-} from "../shared/aurotrone-id-reset.js";
+} from "../shared/max-id-reset.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCliWithTransport, type GatewayRpcOpts } from "./gateway-rpc.js";
 import { promptText } from "./prompt.js";
@@ -16,7 +16,7 @@ type ResetOpts = GatewayRpcOpts & { yes?: boolean; cancel?: boolean; status?: bo
 function describeImpact(impact: ResetImpact) {
   return [
     `Reset remote access for ${sanitizeTerminalText(impact.hostname ?? "unknown")}?`,
-    "All Aurotrone ID devices, including yours, lose access. Memberships, recovery kits, invites, pending approvals, nodes and ID sessions become invalid.",
+    "All Max ID devices, including yours, lose access. Memberships, recovery kits, invites, pending approvals, nodes and ID sessions become invalid.",
     "Scheduled work that relies on these permissions stops. The auro keeps its address, data and local access.",
     `Members: ${impact.members ?? "unknown"} · Owner devices: ${impact.ownerDevices ?? "unknown"} · Member devices: ${impact.memberDevices ?? "unknown"}`,
     `Nodes: ${impact.nodes ?? "unknown"} · Open invites: ${impact.openInvites ?? "unknown"} · Pending approvals: ${impact.pendingApprovals ?? "unknown"}`,
@@ -43,7 +43,7 @@ function describeStatus(status: ResetStatus) {
   const lines = [messages[status.state]];
   if (status.state === "waiting_keys" && status.approveUrl && status.code) {
     lines.push(
-      "On another device, sign in with the owner’s Aurotrone ID. Open this address, enter the code, save the new recovery kit and approve the reset:",
+      "On another device, sign in with the owner’s Max ID. Open this address, enter the code, save the new recovery kit and approve the reset:",
       sanitizeTerminalText(status.approveUrl),
       `Code: ${sanitizeTerminalText(status.code)}`,
     );
@@ -61,7 +61,7 @@ export async function runReset(opts: ResetOpts) {
   const signal = getAsyncWorkSignal();
   const request = <A extends keyof ResetReplies>(action: A) =>
     callGatewayFromCliWithTransport<ResetReplies[A]>(
-      "aurotroneId.reset",
+      "maxId.reset",
       opts,
       { action },
       { scopes: ["operator.admin"], progress: false, signal },
@@ -74,7 +74,7 @@ export async function runReset(opts: ResetOpts) {
       result,
       result.cancelled
         ? messages.cancelled
-        : "Nothing cancelled. Check aurotrone id reset --status.",
+        : "Nothing cancelled. Check max id reset --status.",
     );
     process.exitCode = result.cancelled ? 2 : 1;
     return;
@@ -105,7 +105,7 @@ export async function runReset(opts: ResetOpts) {
     const next = await request("status");
     if (next.state === "idle") {
       throwExpectedCliError(
-        "The reset outcome is unknown. Check aurotrone id reset --status before retrying.",
+        "The reset outcome is unknown. Check max id reset --status before retrying.",
       );
     }
     if (

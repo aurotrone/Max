@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -209,13 +209,13 @@ function reuseCreatedBrowser() {
     "browser registry entry",
   );
   dockerMocks.dockerContainerState.mockResolvedValue({ exists: true, running: true });
-  const token = envValue("AUROTRONE_BROWSER_CDP_AUTH_TOKEN");
+  const token = envValue("MAX_BROWSER_CDP_AUTH_TOKEN");
   dockerMocks.readDockerContainerEnvVar.mockResolvedValue(token);
   dockerMocks.readDockerContainerLabel.mockResolvedValue(entry.configHash);
   registryMocks.readBrowserRegistry.mockResolvedValue({ entries: [entry] });
 }
 
-const browserName = "aurotrone-sbx-browser-session-test-0661d10a";
+const browserName = "max-sbx-browser-session-test-0661d10a";
 function seedExistingBrowser(
   hash: string | null = null,
   token: string | null = null,
@@ -259,7 +259,7 @@ function latestBridgeResolved(): Record<string, unknown> {
 }
 
 beforeEach(() => {
-  testWorkspaceDir = tempDirs.make("aurotrone-browser-workspace-");
+  testWorkspaceDir = tempDirs.make("max-browser-workspace-");
   vi.restoreAllMocks();
   BROWSER_BRIDGES.clear();
   namespaceMocks.resolveDockerSourceNamespace.mockResolvedValue(undefined);
@@ -329,7 +329,7 @@ describe("sandbox browser lifecycle", () => {
       stdout: "<no value>\n",
       stderr: "",
       code: 0,
-      error: "Sandbox browser image aurotrone-sandbox-browser:trixie-slim is stale or incompatible",
+      error: "Sandbox browser image max-sandbox-browser:trixie-slim is stale or incompatible",
     },
     {
       stdout: "",
@@ -352,7 +352,7 @@ describe("sandbox browser lifecycle", () => {
       "utf8",
     );
     const label = dockerfile.match(
-      /^LABEL org\.aurotrone\.sandbox-browser\.contract="([^"]+)"$/m,
+      /^LABEL org\.max\.sandbox-browser\.contract="([^"]+)"$/m,
     )?.[1];
 
     expect(label).toBe(SANDBOX_BROWSER_IMAGE_CONTRACT_EPOCH);
@@ -369,7 +369,7 @@ describe("sandbox browser lifecycle", () => {
 
       const createArgs = requireDockerCreateArgs();
       expect(createArgs.filter((arg) => arg === "--init")).toHaveLength(1);
-      expect(createArgs).toContain(`aurotrone.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
+      expect(createArgs).toContain(`max.createArgsEpoch=${SANDBOX_DOCKER_CREATE_ARGS_EPOCH}`);
 
       expect(createArgs.some((arg) => arg.includes(configuredSentinel))).toBe(false);
       expect(createArgs).toContain("127.0.0.1::6080");
@@ -378,19 +378,19 @@ describe("sandbox browser lifecycle", () => {
       expect(createArgs).not.toContain("--env");
       const envEntries = requireDockerCreateEnvEntries();
       expect(envEntries).toContain(`BROWSER_TRANSPORT_SENTINEL=${configuredSentinel}`);
-      expect(envEntries).toContain("AUROTRONE_BROWSER_NO_SANDBOX=1");
-      const noVncPassword = envValue("AUROTRONE_BROWSER_NOVNC_PASSWORD");
-      const cdpAuthToken = envValue("AUROTRONE_BROWSER_CDP_AUTH_TOKEN");
+      expect(envEntries).toContain("MAX_BROWSER_NO_SANDBOX=1");
+      const noVncPassword = envValue("MAX_BROWSER_NOVNC_PASSWORD");
+      const cdpAuthToken = envValue("MAX_BROWSER_CDP_AUTH_TOKEN");
       expect(noVncPassword).toMatch(/^[A-Za-z0-9]{8}$/);
       expect(cdpAuthToken).toMatch(/^[0-9a-f]{48}$/);
       expect(createArgs.some((arg) => arg.includes(noVncPassword))).toBe(false);
       expect(createArgs.some((arg) => arg.includes(cdpAuthToken))).toBe(false);
-      expect(envEntries).not.toContain("AUROTRONE_BROWSER_CDP_SOURCE_RANGE=172.21.0.1/32");
+      expect(envEntries).not.toContain("MAX_BROWSER_CDP_SOURCE_RANGE=172.21.0.1/32");
       if (cdpSourceRange) {
-        expect(envEntries).toContain(`AUROTRONE_BROWSER_CDP_SOURCE_RANGE=${cdpSourceRange}`);
+        expect(envEntries).toContain(`MAX_BROWSER_CDP_SOURCE_RANGE=${cdpSourceRange}`);
       }
       expect(latestBridgeResolved().profiles).toMatchObject({
-        aurotrone: { cdpPort: 49100, cdpUrl: `http://aurotrone:${cdpAuthToken}@127.0.0.1:49100` },
+        max: { cdpPort: 49100, cdpUrl: `http://max:${cdpAuthToken}@127.0.0.1:49100` },
       });
       expect(result?.noVncUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/sandbox\/novnc\?token=/);
       expect(result?.noVncUrl).not.toContain("password=");
@@ -406,7 +406,7 @@ describe("sandbox browser lifecycle", () => {
       running: created,
     }));
     dockerMocks.readDockerContainerEnvVar.mockImplementation(async (_containerName, key) =>
-      key === "AUROTRONE_BROWSER_CDP_AUTH_TOKEN" ? (cdpAuthToken ?? null) : null,
+      key === "MAX_BROWSER_CDP_AUTH_TOKEN" ? (cdpAuthToken ?? null) : null,
     );
     dockerMocks.readDockerContainerLabel.mockImplementation(async () => configHash ?? null);
     dockerMocks.execDocker.mockImplementation(async (args: string[]) => {
@@ -422,8 +422,8 @@ describe("sandbox browser lifecycle", () => {
           snapshotDockerCreateEnvEntries(args),
           "docker create environment file",
         );
-        cdpAuthToken = envValue("AUROTRONE_BROWSER_CDP_AUTH_TOKEN", envEntries);
-        configHash = envValue("aurotrone.configHash", collectDockerFlagValues(args, "--label"));
+        cdpAuthToken = envValue("MAX_BROWSER_CDP_AUTH_TOKEN", envEntries);
+        configHash = envValue("max.configHash", collectDockerFlagValues(args, "--label"));
       }
       return { stdout: "", stderr: "", code: 0 };
     });
@@ -459,7 +459,7 @@ describe("sandbox browser lifecycle", () => {
       expect(dockerArgs("create")).toBeUndefined();
       expect(runtimeMocks.log).toHaveBeenCalledWith(
         expect.stringContaining(
-          "Recreate to apply: aurotrone sandbox recreate --browser --session session:test",
+          "Recreate to apply: max sandbox recreate --browser --session session:test",
         ),
       );
       expect(registryMocks.updateBrowserRegistry.mock.calls.at(-1)?.[0]?.configHash).toBe(oldHash);
@@ -471,7 +471,7 @@ describe("sandbox browser lifecycle", () => {
       expect(requireDockerCreateArgs()).toContain("--init");
       expect(
         requireDockerCreateEnvEntries().filter((entry) =>
-          entry.startsWith("AUROTRONE_BROWSER_NOVNC_PASSWORD="),
+          entry.startsWith("MAX_BROWSER_NOVNC_PASSWORD="),
         ),
       ).toStrictEqual([]);
       expect(result?.noVncUrl).toBeUndefined();
@@ -590,7 +590,7 @@ describe("sandbox browser lifecycle", () => {
             `within ${cfg.browser.autoStartTimeoutMs}ms. The hung container has been forcefully removed.`,
           );
           expect(dockerMocks.execDocker).toHaveBeenCalledWith(
-            ["rm", "-f", "aurotrone-sbx-browser-session-test-0661d10a"],
+            ["rm", "-f", "max-sbx-browser-session-test-0661d10a"],
             { allowFailure: true },
           );
           await withinTest(responseClosed.promise, signal);
@@ -653,7 +653,7 @@ describe("sandbox browser lifecycle", () => {
     const cfg = buildConfig(false);
     cfg.docker.tmpfs = [];
     await expect(ensureTestSandboxBrowser({ cfg })).rejects.toThrow(
-      "aurotrone sandbox recreate --browser --session session:test",
+      "max sandbox recreate --browser --session session:test",
     );
     expect(dockerArgs("rm")).toBeUndefined();
     expect(dockerArgs("create")).toBeUndefined();
@@ -662,7 +662,7 @@ describe("sandbox browser lifecycle", () => {
   });
 
   it("restarts a stopped browser only while its bind sources pass the creation check", async () => {
-    const outside = tempDirs.make("aurotrone-browser-outside-");
+    const outside = tempDirs.make("max-browser-outside-");
     const source = path.join(testWorkspaceDir, "cache");
     mkdirSync(source);
     const cfg = buildConfig(false);
@@ -683,8 +683,8 @@ describe("sandbox browser lifecycle", () => {
   });
 
   it("skips browser user binds that conflict with protected skill overlay container paths", async () => {
-    const workspaceDir = tempDirs.make("aurotrone-browser-mounts-");
-    const customRoot = tempDirs.make("aurotrone-browser-mounts-");
+    const workspaceDir = tempDirs.make("max-browser-mounts-");
+    const customRoot = tempDirs.make("max-browser-mounts-");
     mkdirSync(path.join(workspaceDir, "skills", "demo"), { recursive: true });
     const cfg = buildConfig(false);
     cfg.workspaceAccess = "rw";
@@ -714,7 +714,7 @@ describe("sandbox browser lifecycle", () => {
     "quota start",
     "quota attach",
   ])("rejects lost custody or failed publication at %s", async (phase) => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: testWorkspaceDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: testWorkspaceDir }, async () => {
       using owner = acquireSandboxGatewayOwner(testWorkspaceDir);
       const entered = createDeferredCore();
       const resume = createDeferredCore();

@@ -5,13 +5,13 @@ import { pathToFileURL } from "node:url";
 import { expect, it, vi } from "vitest";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createManagedUpdateRequesterAuthority } from "../../infra/update-requester-authority.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as processRunner from "../../process/exec.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -38,16 +38,16 @@ it.each([
       const root = await fs.realpath(dir);
       const control = path.join(root, "leases");
       await fs.mkdir(control);
-      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+      vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
       const env = {
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
       };
-      await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
+      await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
       const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
       await fs.mkdir(path.join(root, "dist", "infra"), { recursive: true });
       await writeFixtureJson(path.join(root, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         type: "module",
         version: "2026.9.4",
       });
@@ -68,7 +68,7 @@ it.each([
       const input=JSON.parse(raw);
       await withDelegatedUpdateCommandExecutor(input.executor,input.runId,input.root,async fence=>{
         fence.assertCurrent();
-        ${fault === "migrated" ? `const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(${JSON.stringify(resolveAurotroneStateSqlitePath(env))});db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary'; INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION + 1}', 1); COMMIT;`)});db.close();` : ""}
+        ${fault === "migrated" ? `const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(${JSON.stringify(resolveMaxStateSqlitePath(env))});db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary'; INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('state.schema.contentVersion', '${MAX_STATE_SCHEMA_VERSION + 1}', 1); COMMIT;`)});db.close();` : ""}
         fs.writeFileSync(${JSON.stringify(marker)},"owned");
       });
     `,
@@ -84,7 +84,7 @@ it.each([
         senderId: "100000000000000001",
       };
       linkUserChannelIdentity(ada.id, identity, identityOptions);
-      await writeFixtureJson(env.AUROTRONE_CONFIG_PATH, {
+      await writeFixtureJson(env.MAX_CONFIG_PATH, {
         plugins: { enabled: false },
         gateway: {
           auth: {
@@ -181,13 +181,13 @@ it.each([
       } else {
         expect((await update)?.result).toMatchObject({
           status: "ok",
-          steps: [{ name: "aurotrone doctor", exitCode: 0 }],
+          steps: [{ name: "max doctor", exitCode: 0 }],
         });
         expect(await fs.readFile(marker, "utf8")).toBe("owned");
         expect(JSON.parse(await fs.readFile(received, "utf8"))).toMatchObject({
           fullIntegrityCheck: true,
         });
-        const readerUrl = pathToFileURL(path.resolve("src/state/aurotrone-state-db.ts"));
+        const readerUrl = pathToFileURL(path.resolve("src/state/max-state-db.ts"));
         const admission = await runChild(
           [
             process.execPath,
@@ -195,7 +195,7 @@ it.each([
             pathToFileURL(path.resolve("scripts/tsx.mjs")).href,
             "--input-type=module",
             "-e",
-            `const {openAurotroneStateDatabase}=await import(${JSON.stringify(readerUrl.href)});openAurotroneStateDatabase({env:${JSON.stringify(env)}});`,
+            `const {openMaxStateDatabase}=await import(${JSON.stringify(readerUrl.href)});openMaxStateDatabase({env:${JSON.stringify(env)}});`,
           ],
           { timeoutMs: 20_000, killProcessTree: true },
         );

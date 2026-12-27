@@ -1,8 +1,8 @@
-import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { asPositiveSafeInteger, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { parseStrictFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { asPositiveSafeInteger, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const REQUESTY_PROVIDER_ID = "requesty";
 

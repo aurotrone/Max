@@ -4,7 +4,7 @@ import { doctorCommand } from "../commands/doctor.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import * as pluginSourceFiles from "../plugins/plugin-source-file.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 const { mocks, createDoctorRuntime, stubDoctorEnv } =
   await import("./doctor-health.test-support.js");
@@ -21,14 +21,14 @@ afterEach(() => {
 it.each([false, true])(
   "reports plugin ENOSPC with its corresponding outcome (update: %s)",
   async (updating) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const resultPath = state.path("doctor-result.json");
       stubDoctorEnv({
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_UPDATE_IN_PROGRESS: updating ? "1" : undefined,
-        AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: updating ? "1" : undefined,
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-        AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: updating ? resultPath : undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_UPDATE_IN_PROGRESS: updating ? "1" : undefined,
+        MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: updating ? "1" : undefined,
+        MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+        MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: updating ? resultPath : undefined,
       });
       mocks.packageRoot.mockReturnValue(undefined);
       mocks.outro.mockClear();
@@ -39,7 +39,7 @@ it.each([false, true])(
         "plugin/index.cjs",
         `module.exports = { id: "${id}", register() {} };`,
       );
-      await state.writeJson("plugin/aurotrone.plugin.json", {
+      await state.writeJson("plugin/max.plugin.json", {
         id,
         configSchema: { type: "object", properties: {} },
       });
@@ -90,8 +90,8 @@ it.each([false, true])(
 );
 
 it("keeps an advisory plugin warning nonfatal", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    stubDoctorEnv({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" });
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    stubDoctorEnv({ MAX_DISABLE_BUNDLED_PLUGINS: "1" });
     mocks.packageRoot.mockReturnValue(undefined);
     mocks.outro.mockClear();
     const id = "doctor-warning-fixture";
@@ -108,7 +108,7 @@ it("keeps an advisory plugin warning nonfatal", async () => {
         });
       } };`,
     );
-    await state.writeJson("plugin/aurotrone.plugin.json", {
+    await state.writeJson("plugin/max.plugin.json", {
       id,
       configSchema: { type: "object", properties: {} },
       contracts: { tools: ["metadata"] },

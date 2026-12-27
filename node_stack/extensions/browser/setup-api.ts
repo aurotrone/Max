@@ -1,10 +1,10 @@
-import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { listAgentIds, resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 function listContainsBrowser(value: unknown): boolean {
   return (
@@ -19,7 +19,7 @@ function toolPolicyReferencesBrowser(value: unknown): boolean {
   );
 }
 
-function hasBrowserToolReference(config: AurotroneConfig): boolean {
+function hasBrowserToolReference(config: MaxConfig): boolean {
   if (toolPolicyReferencesBrowser(config.tools)) {
     return true;
   }

@@ -1,38 +1,38 @@
 import fs from "node:fs";
 import nodePath from "node:path";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as agent } from "./aurotrone-agent-db-contract.js";
-import * as agentDb from "./aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION as agent } from "./max-agent-db-contract.js";
+import * as agentDb from "./max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "./max-agent-db.paths.js";
 import {
-  assertAurotroneDatabasesReady as assertReady,
-  preflightAurotroneDatabaseSchemas as inspectSchemas,
-} from "./aurotrone-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as state } from "./aurotrone-state-db-contract.js";
-import * as stateDb from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  assertMaxDatabasesReady as assertReady,
+  preflightMaxDatabaseSchemas as inspectSchemas,
+} from "./max-database-preflight.js";
+import { MAX_STATE_SCHEMA_VERSION as state } from "./max-state-db-contract.js";
+import * as stateDb from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 type ReadinessOptions = Parameters<typeof assertReady>[0];
 type InspectionOptions = Parameters<typeof inspectSchemas>;
 
 export function databaseFixture(dir: string, extraEnv?: NodeJS.ProcessEnv) {
-  const env = { ...extraEnv, AUROTRONE_STATE_DIR: dir };
+  const env = { ...extraEnv, MAX_STATE_DIR: dir };
   return {
     dir,
     env,
-    statePath: resolveAurotroneStateSqlitePath(env),
-    agentPath: (agentId = "main") => resolveAurotroneAgentSqlitePath({ agentId, env }),
-    state: () => stateDb.openAurotroneStateDatabase({ env }),
+    statePath: resolveMaxStateSqlitePath(env),
+    agentPath: (agentId = "main") => resolveMaxAgentSqlitePath({ agentId, env }),
+    state: () => stateDb.openMaxStateDatabase({ env }),
     agent: (agentId = "main", pathname?: string) =>
-      agentDb.openAurotroneAgentDatabase({ agentId, path: pathname, env }),
+      agentDb.openMaxAgentDatabase({ agentId, path: pathname, env }),
     close: closeDatabases,
-    doctor: (targets: readonly { agentId: string; path: string }[] = [], config?: AurotroneConfig) =>
+    doctor: (targets: readonly { agentId: string; path: string }[] = [], config?: MaxConfig) =>
       assertReady({ env, config, operation: "doctor", configuredAgentDatabaseTargets: targets }),
     ready: (
-      config?: AurotroneConfig,
+      config?: MaxConfig,
       operation: "gateway-startup" | "gateway-restart" = "gateway-startup",
       callbacks: Pick<ReadinessOptions, "onAgentInspection" | "onRegisteredAgentDatabases"> = {},
     ) =>
@@ -63,7 +63,7 @@ export function failureRow(kind: "state" | "agent", path: string, reason: unknow
   return { kind, path, reason };
 }
 
-export const agentConfig = (ids: string[], systemAgent: string): AurotroneConfig => ({
+export const agentConfig = (ids: string[], systemAgent: string): MaxConfig => ({
   agents: {
     entries: Object.fromEntries(ids.map((id) => [id, {}])),
     defaults: { systemAgent: { agentId: systemAgent } },
@@ -74,8 +74,8 @@ export const expectFiles = (paths: string[], exists: boolean) =>
   expect(paths.map((pathname) => fs.existsSync(pathname))).toEqual(paths.map(() => exists));
 
 export function closeDatabases() {
-  agentDb.closeAurotroneAgentDatabasesForTest();
-  stateDb.closeAurotroneStateDatabaseForTest();
+  agentDb.closeMaxAgentDatabasesForTest();
+  stateDb.closeMaxStateDatabaseForTest();
 }
 
 export const openRawDatabase = (pathname: string, options: { readOnly?: boolean } = {}) =>

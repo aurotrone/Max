@@ -1,6 +1,6 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import { patchScopedAccountConfig } from "aurotrone/plugin-sdk/setup";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import { patchScopedAccountConfig } from "max/plugin-sdk/setup";
 import {
   listQaChannelAccountIds,
   resolveDefaultQaChannelAccountId,
@@ -17,7 +17,7 @@ export const qaChannelRuntimeMeta = {
   label: "QA Channel",
   selectionLabel: "QA Channel",
   docsPath: "/channels/qa-channel",
-  blurb: "Synthetic QA channel for Aurotrone QA runs.",
+  blurb: "Synthetic QA channel for Max QA runs.",
 };
 
 type QaChannelPluginBase = Pick<

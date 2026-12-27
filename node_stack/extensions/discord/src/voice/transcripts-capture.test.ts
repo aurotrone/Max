@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { setDiscordTranscriptsVoiceManager } from "./transcripts-source.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -430,7 +430,7 @@ defineDiscordVoiceTests(
       beginSpeakerTurn(entry);
       await emitFinalRealtimeUserTranscript(
         lastRealtimeBridgeParams(),
-        "Aurotrone, are you still listening?",
+        "Max, are you still listening?",
       );
       expect(agentCommandMock).toHaveBeenCalledOnce();
       expect(connection.destroy).not.toHaveBeenCalled();

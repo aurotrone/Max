@@ -7,18 +7,18 @@ import {
 } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readAgentDeletionRecoveryHoldsInWorker } from "../state/agent-deletion-journal.read.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 
 export function formatHeldAgentStoreGuidance(
   target: { agentId: string; path: string },
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): string {
   if (isReservedSystemAgentId(target.agentId)) {
     return sanitizeForLog(
-      `${target.path}: ${target.agentId} is a reserved system agent and cannot be added or deleted. Run ${formatCliCommand("aurotrone doctor --fix", env)} to restore its canonical store after ownership, integrity, and backup verification; unverified stores remain untouched.`,
+      `${target.path}: ${target.agentId} is a reserved system agent and cannot be added or deleted. Run ${formatCliCommand("max doctor --fix", env)} to restore its canonical store after ownership, integrity, and backup verification; unverified stores remain untouched.`,
     );
   }
   const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
@@ -27,16 +27,16 @@ export function formatHeldAgentStoreGuidance(
     ? resolveAgentDir(cfg, target.agentId, env)
     : path.dirname(target.path);
   const restore = formatCliCommand(
-    `aurotrone agents add ${quote(target.agentId)} --workspace ${quote(workspace)} --agent-dir ${quote(agentDir)} --non-interactive`,
+    `max agents add ${quote(target.agentId)} --workspace ${quote(workspace)} --agent-dir ${quote(agentDir)} --non-interactive`,
     env,
   );
   return sanitizeForLog(
-    `${target.path}: ${path.basename(target.path) === "aurotrone-agent.sqlite" ? "verify the workspace" : "restore the original session.store configuration for this database and verify the workspace"}, then run ${restore} to abort deletion and restore; after restoration, run ${formatCliCommand(`aurotrone agents delete ${quote(target.agentId)} --force`, env)} to confirm deletion instead.`,
+    `${target.path}: ${path.basename(target.path) === "max-agent.sqlite" ? "verify the workspace" : "restore the original session.store configuration for this database and verify the workspace"}, then run ${restore} to abort deletion and restore; after restoration, run ${formatCliCommand(`max agents delete ${quote(target.agentId)} --force`, env)} to confirm deletion instead.`,
   );
 }
 
 export async function describeHeldAgentStores(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   env: NodeJS.ProcessEnv,
 ): Promise<string[]> {

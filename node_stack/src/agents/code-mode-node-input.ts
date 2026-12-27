@@ -11,10 +11,10 @@ type Catalog = Pick<
 export function prepareCodeModeNodeCatalog(input: Catalog) {
   const { catalog, namespaces, apiFiles, swarmEnabled } = input;
   const json = JSON.stringify({
-    __aurotroneCatalog: catalog,
-    __aurotroneNamespaces: namespaces,
-    __aurotroneApiFiles: apiFiles ?? [],
-    __aurotroneSwarmEnabled: swarmEnabled === true,
+    __maxCatalog: catalog,
+    __maxNamespaces: namespaces,
+    __maxApiFiles: apiFiles ?? [],
+    __maxSwarmEnabled: swarmEnabled === true,
   });
   const buffer = new SharedArrayBuffer(Buffer.byteLength(json));
   new TextEncoder().encodeInto(json, new Uint8Array(buffer));

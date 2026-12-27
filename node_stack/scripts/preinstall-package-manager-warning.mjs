@@ -299,7 +299,7 @@ export function probePackageCliNodeRuntime(options = {}) {
     return runtime;
   }
 
-  const launcher = normalizeEnvValue(env.AUROTRONE_PACKAGE_BUN_LAUNCHER);
+  const launcher = normalizeEnvValue(env.MAX_PACKAGE_BUN_LAUNCHER);
   if (!isStableAbsolutePath(launcher, pathApi, platform)) {
     return null;
   }
@@ -340,7 +340,7 @@ export function enforceSupportedNodeRuntime(
       return true;
     }
     reportError(
-      `[aurotrone] error: Bun launcher ${detectedRuntime.execPath ?? execPath} requires Bun 1.4.4+ (detected ${detectedRuntime.bunVersion}).`,
+      `[max] error: Bun launcher ${detectedRuntime.execPath ?? execPath} requires Bun 1.4.4+ (detected ${detectedRuntime.bunVersion}).`,
     );
     return false;
   }
@@ -349,14 +349,14 @@ export function enforceSupportedNodeRuntime(
   }
 
   const requirement = engine
-    ? `this Aurotrone release requires Node ${engine}.`
-    : "could not read this Aurotrone release's Node requirement.";
+    ? `this Max release requires Node ${engine}.`
+    : "could not read this Max release's Node requirement.";
   reportError(
     [
-      `[aurotrone] error: ${requirement}`,
-      `[aurotrone] detected Node ${detectedRuntime?.version ?? "missing"} (exec: ${detectedRuntime?.execPath || "unknown"}).`,
-      "[aurotrone] install Node: https://nodejs.org/en/download",
-      "[aurotrone] upgrade Node, then retry the Aurotrone update.",
+      `[max] error: ${requirement}`,
+      `[max] detected Node ${detectedRuntime?.version ?? "missing"} (exec: ${detectedRuntime?.execPath || "unknown"}).`,
+      "[max] install Node: https://nodejs.org/en/download",
+      "[max] upgrade Node, then retry the Max update.",
     ].join("\n"),
   );
   return false;
@@ -383,7 +383,7 @@ export function removeLegacyPackageInstallGuard(
     return true;
   } catch (error) {
     reportError(
-      `[aurotrone] error: could not remove the legacy package install guard: ${
+      `[max] error: could not remove the legacy package install guard: ${
         error instanceof Error ? error.message : String(error)
       }`,
     );
@@ -447,9 +447,9 @@ export function warnIfNonPnpmLifecycle(env = process.env, warn = console.warn) {
   }
   warn(
     [
-      `[aurotrone] warning: detected ${packageManager} for install lifecycle.`,
-      "[aurotrone] this repo works best with pnpm; npm-compatible installs are slower and much larger here.",
-      "[aurotrone] prefer: corepack pnpm install",
+      `[max] warning: detected ${packageManager} for install lifecycle.`,
+      "[max] this repo works best with pnpm; npm-compatible installs are slower and much larger here.",
+      "[max] prefer: corepack pnpm install",
     ].join("\n"),
   );
   return true;

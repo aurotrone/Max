@@ -1,8 +1,8 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   getEmbeddedStandaloneRuntimeRoot,
   isStandaloneRuntimeExecutable,
@@ -120,7 +120,7 @@ const RUNTIME_PROBE_ENV_KEYS = [
   "TMP",
   "TMPDIR",
   "HOMEBREW_PREFIX",
-  "AUROTRONE_SQLITE_LIBRARY",
+  "MAX_SQLITE_LIBRARY",
 ] as const;
 
 export function buildRuntimeProbeEnv(env: Record<string, string | undefined>): NodeJS.ProcessEnv {
@@ -155,7 +155,7 @@ async function resolveRuntimeInfo(
   env: Record<string, string | undefined>,
   timeoutMs = RUNTIME_PROBE_TIMEOUT_MS,
 ): Promise<RuntimeInfo> {
-  const label = runtime === "node" ? "Node" : runtime === "bun" ? "Bun" : "Standalone Aurotrone";
+  const label = runtime === "node" ? "Node" : runtime === "bun" ? "Bun" : "Standalone Max";
   const probeRuntime = runtime === "standalone" ? "bun" : runtime;
   let cwd: string | undefined;
   try {

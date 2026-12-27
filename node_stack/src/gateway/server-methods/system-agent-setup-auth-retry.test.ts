@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import type { SystemAgentSetupAuthStartParams } from "../../../packages/gateway-protocol/src/index.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
@@ -43,7 +43,7 @@ function authFixture() {
     const respond = vi.fn<RespondFn>();
     const pending = Promise.resolve(
       expectDefined(
-        systemAgentHandlers["aurotrone.setup.auth.start"],
+        systemAgentHandlers["max.setup.auth.start"],
         "auth.start",
       )({
         params: { ...authParams, ...overrides, sessionId },
@@ -102,7 +102,7 @@ async function expectPrompt(context: GatewayRequestContext, sessionId: string, m
   expect((await callWizardNext(context, { sessionId })).step?.message).toBe(message);
 }
 
-describe("aurotrone.setup auth retries", () => {
+describe("max.setup auth retries", () => {
   afterEach(() => {
     vi.resetAllMocks();
     resetCommandQueueStateForTest();
@@ -237,7 +237,7 @@ describe("aurotrone.setup auth retries", () => {
         false,
         undefined,
         expect.objectContaining({
-          message: "Aurotrone setup is already in progress; try again when it finishes.",
+          message: "Max setup is already in progress; try again when it finishes.",
         }),
       );
       expect(session.signal.aborted).toBe(false);

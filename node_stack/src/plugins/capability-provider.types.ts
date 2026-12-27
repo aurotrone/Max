@@ -129,7 +129,7 @@ type WorkerNodeBootstrapAccess = {
     token: string;
     sha256: string;
     bytes: number;
-    aurotroneVersion: string;
+    maxVersion: string;
     install?: "bundle" | "npm";
     buildId?: string;
     manifestSha256?: string;
@@ -159,7 +159,7 @@ export type WorkerNodeRuntimePreparation = WorkerNodeBootstrapAccess & {
 };
 
 export type WorkerNodeEnrollment = WorkerNodeBootstrapAccess & {
-  aurotroneVersion: string;
+  maxVersion: string;
   displayName: string;
   waitForDeviceId: () => Promise<string>;
   workerCodex?: {
@@ -421,7 +421,7 @@ export type WorkerProvider = {
     profile: WorkerProfile;
     deviceId: string;
     nodeBootstrapSha256: string;
-    aurotroneVersion: string;
+    maxVersion: string;
     platform: string;
     signal: AbortSignal;
     assertCurrent: () => void;

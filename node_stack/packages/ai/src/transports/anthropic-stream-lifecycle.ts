@@ -1,11 +1,11 @@
 import type { MessageCreateParams } from "@anthropic-ai/sdk/resources/messages.js";
-import type { AssistantMessageEvent, Context, MaybePromise, Model } from "@aurotrone/llm-core";
-import { appendAssistantThinking } from "@aurotrone/llm-core/event-stream";
+import type { AssistantMessageEvent, Context, MaybePromise, Model } from "@max/llm-core";
+import { appendAssistantThinking } from "@max/llm-core/event-stream";
 import {
   asRecord,
   asOptionalObjectRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import { calculateCost } from "../model-utils.js";
 import type { AnthropicOptions } from "../provider-options.js";
 import {

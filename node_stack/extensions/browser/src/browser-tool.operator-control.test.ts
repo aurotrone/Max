@@ -31,13 +31,13 @@ async function hostBrowser() {
   const state: BrowserServerState = {
     port: 0,
     resolved: config.resolveBrowserConfig({
-      defaultProfile: "aurotrone",
-      profiles: { aurotrone: { cdpUrl: "http://127.0.0.1:18792", color: "#FF4500" } },
+      defaultProfile: "max",
+      profiles: { max: { cdpUrl: "http://127.0.0.1:18792", color: "#FF4500" } },
     }),
     profiles: new Map(),
   };
   browserState = state;
-  return { state, profile: config.resolveProfile(state.resolved, "aurotrone")! };
+  return { state, profile: config.resolveProfile(state.resolved, "max")! };
 }
 
 it.each([

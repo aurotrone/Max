@@ -1,4 +1,4 @@
-export const PRESENTATION_CHANGED_EVENT = "aurotrone:presentation-changed";
+export const PRESENTATION_CHANGED_EVENT = "max:presentation-changed";
 
 export type PresentationBinding = {
   owner: EventTarget;

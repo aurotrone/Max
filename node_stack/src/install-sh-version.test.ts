@@ -9,7 +9,7 @@ const installerPath = path.join(process.cwd(), "scripts", "install.sh");
 const installerBash = process.platform === "darwin" ? "/bin/bash" : "bash";
 const installerSource = fs.readFileSync(installerPath, "utf-8");
 const versionHelperSource = installerSource.match(
-  /^load_install_version_helpers\(\) \{.*?^resolve_aurotrone_version\(\) \{.*?^\}$/ms,
+  /^load_install_version_helpers\(\) \{.*?^resolve_max_version\(\) \{.*?^\}$/ms,
 )?.[0];
 
 if (!versionHelperSource) {
@@ -22,20 +22,20 @@ function resolveInstallerVersionCases(params: { stdinCwd: string }): string[] {
     [
       "-c",
       `${versionHelperSource}
-fake_aurotrone_decorated() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
-fake_aurotrone_raw() { printf '%s\\n' "Aurotrone dev's build"; }
-AUROTRONE_BIN=fake_aurotrone_decorated resolve_aurotrone_version
-AUROTRONE_BIN=fake_aurotrone_raw resolve_aurotrone_version
+fake_max_decorated() { printf '%s\\n' 'Max 2026.3.10 (abcdef0)'; }
+fake_max_raw() { printf '%s\\n' "Max dev's build"; }
+MAX_BIN=fake_max_decorated resolve_max_version
+MAX_BIN=fake_max_raw resolve_max_version
 (
   cd "$1"
-  source /dev/stdin <<'AUROTRONE_STDIN_INSTALLER'
+  source /dev/stdin <<'MAX_STDIN_INSTALLER'
 ${versionHelperSource}
-fake_aurotrone_stdin() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
-AUROTRONE_BIN=fake_aurotrone_stdin
-resolve_aurotrone_version
-AUROTRONE_STDIN_INSTALLER
+fake_max_stdin() { printf '%s\\n' 'Max 2026.3.10 (abcdef0)'; }
+MAX_BIN=fake_max_stdin
+resolve_max_version
+MAX_STDIN_INSTALLER
 )`,
-      "aurotrone-version-test",
+      "max-version-test",
       params.stdinCwd,
     ],
     {
@@ -43,7 +43,7 @@ AUROTRONE_STDIN_INSTALLER
       encoding: "utf-8",
       env: {
         ...process.env,
-        AUROTRONE_INSTALL_SH_NO_RUN: "1",
+        MAX_INSTALL_SH_NO_RUN: "1",
       },
     },
   );
@@ -58,7 +58,7 @@ describe("install.sh version resolution", () => {
   it.runIf(process.platform !== "win32")(
     "parses CLI versions and keeps stdin helpers isolated from cwd",
     () => {
-      const hostileCwd = makeTempDir(tempRoots, "aurotrone-install-stdin-");
+      const hostileCwd = makeTempDir(tempRoots, "max-install-stdin-");
       const hostileHelper = path.join(
         hostileCwd,
         "docker",
@@ -69,7 +69,7 @@ describe("install.sh version resolution", () => {
       fs.writeFileSync(
         hostileHelper,
         `#!/usr/bin/env bash
-extract_aurotrone_semver() {
+extract_max_semver() {
   printf '%s' 'poisoned'
 }
 `,
@@ -80,7 +80,7 @@ extract_aurotrone_semver() {
         resolveInstallerVersionCases({
           stdinCwd: hostileCwd,
         }),
-      ).toEqual(["2026.3.10", "Aurotrone dev's build", "2026.3.10"]);
+      ).toEqual(["2026.3.10", "Max dev's build", "2026.3.10"]);
     },
   );
 });

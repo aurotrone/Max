@@ -1,10 +1,10 @@
 import os from "node:os";
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isPathInside } from "@max/fs-safe/path";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { Logger as TsLogger } from "tslog";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { hasInternalDiagnosticEventInterest } from "../infra/diagnostic-event-listener-presence.js";
 import {
   areDiagnosticsEnabledForProcess,
@@ -19,7 +19,7 @@ import {
 import { expandHomePrefix } from "../infra/home-dir.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
-import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-aurotrone-dir.js";
+import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-max-dir.js";
 import { readParsedField } from "../utils/string-readers.js";
 import { invalidateLoggingConfigCache, readLoggingConfig } from "./config.js";
 import { resolveEnvLogLevelOverride } from "./env-log-level.js";
@@ -39,7 +39,7 @@ import type { LoggerSettings } from "./types.js";
 export type { LoggerSettings } from "./types.js";
 
 const DEFAULT_LOG_DIR = DEFAULT_POSIX_TMP_ROOT;
-const DEFAULT_LOG_FILE = `${DEFAULT_LOG_DIR}/aurotrone.log`;
+const DEFAULT_LOG_FILE = `${DEFAULT_LOG_DIR}/max.log`;
 
 const DEFAULT_MAX_LOG_FILE_BYTES = 100 * 1024 * 1024;
 let cachedHostname: string | null = null;
@@ -69,7 +69,7 @@ function invalidateLoggerSettings(): void {
   loggingState.cachedConsoleSettings = null;
 }
 
-export function applyLoggingConfig(config: AurotroneConfig["logging"] | undefined): void {
+export function applyLoggingConfig(config: MaxConfig["logging"] | undefined): void {
   initializeLoggerSourceMapPolicy();
   loggingState.appliedConfig = config;
   invalidateLoggingConfigCache();
@@ -392,14 +392,14 @@ function attachDiagnosticEventTransport(logger: TsLogger<LogObj>): void {
 function canUseSilentVitestFileLogFastPath(envLevel: LogLevel | undefined): boolean {
   return (
     process.env.VITEST === "true" &&
-    process.env.AUROTRONE_TEST_FILE_LOG !== "1" &&
+    process.env.MAX_TEST_FILE_LOG !== "1" &&
     !envLevel &&
     !loggingState.overrideSettings
   );
 }
 
 function resolveDefaultActiveLogFile(): string {
-  if (process.env.VITEST === "true" && process.env.AUROTRONE_TEST_FILE_LOG === "1") {
+  if (process.env.VITEST === "true" && process.env.MAX_TEST_FILE_LOG === "1") {
     return path.join(
       process.cwd(),
       ".artifacts",
@@ -431,17 +431,17 @@ function resolveSettings(): ResolvedRuntimeSettings {
     };
   }
 
-  const cfg: AurotroneConfig["logging"] | LoggerSettings | undefined =
+  const cfg: MaxConfig["logging"] | LoggerSettings | undefined =
     (loggingState.overrideSettings as LoggerSettings | null) ?? readLoggingConfig();
   const defaultLevel =
-    process.env.VITEST === "true" && process.env.AUROTRONE_TEST_FILE_LOG !== "1" ? "silent" : "info";
+    process.env.VITEST === "true" && process.env.MAX_TEST_FILE_LOG !== "1" ? "silent" : "info";
   const fromConfig = normalizeLogLevel(cfg?.level, defaultLevel);
   const level = envLevel ?? fromConfig;
   const rolling = cfg?.file ? isLegacyRollingLogFilePath(cfg.file) : true;
   const file = resolveActiveLogFileWithMode(cfg?.file ?? resolveDefaultActiveLogFile(), rolling);
   const maxFileBytes = resolveMaxLogFileBytes(cfg?.maxFileBytes);
   const defaultRoot =
-    !cfg?.file && !(process.env.VITEST === "true" && process.env.AUROTRONE_TEST_FILE_LOG === "1");
+    !cfg?.file && !(process.env.VITEST === "true" && process.env.MAX_TEST_FILE_LOG === "1");
   return { level, file, maxFileBytes, rolling, defaultRoot };
 }
 
@@ -516,7 +516,7 @@ function initializeLoggerSourceMapPolicy(): void {
 function buildLogger(): TsLogger<LogObj> {
   initializeLoggerSourceMapPolicy();
   const logger = new RuntimeLogger({
-    name: "aurotrone",
+    name: "max",
     mask: { keys: [] },
     meta: { property: "_meta" },
     minLevel: levelToMinLevel("fatal"),

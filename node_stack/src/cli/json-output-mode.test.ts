@@ -9,7 +9,7 @@ import {
   withConsoleLogsRoutedToStderrForJson as withJson,
 } from "./json-output-mode.js";
 
-const argv = (...args: string[]) => ["node", "aurotrone", ...args];
+const argv = (...args: string[]) => ["node", "max", ...args];
 const configArgs = argv("config", "set", "x", "1", "--json");
 function capture(stream: NodeJS.WriteStream) {
   const spy = vi.spyOn(stream, "write").mockImplementation(() => true);
@@ -21,7 +21,7 @@ const originalRouting = {
   earlyConsoleRoutingRestore: loggingState.earlyConsoleRoutingRestore,
 };
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_SUPPRESS_NOTES", "");
+  vi.stubEnv("MAX_SUPPRESS_NOTES", "");
   Object.assign(loggingState, { forceConsoleToStderr: false, earlyConsoleRoutingRestore: null });
 });
 afterEach(() => {

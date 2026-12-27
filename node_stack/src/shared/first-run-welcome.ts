@@ -19,9 +19,9 @@ type FirstRunWelcomeCopy = {
 
 const welcomeCopy = {
   en: {
-    title: "Welcome to Aurotrone",
+    title: "Welcome to Max",
     intro:
-      "Hey, I’m {name}, your Aurotrone agent. I can help directly or create other agents for you.",
+      "Hey, I’m {name}, your Max agent. I can help directly or create other agents for you.",
     fallback:
       "You can connect apps like Notion, Granola, and Dropbox through AuroHub. Whatever you need, just ask me to install the plugin.",
     question: "What would you like help with?",
@@ -31,8 +31,8 @@ const welcomeCopy = {
     invitation: "If you’d rather skip installation, what would you like help with?",
   },
   "zh-CN": {
-    title: "欢迎使用 Aurotrone",
-    intro: "你好，我是 {name}，你的 Aurotrone 智能体。我可以直接帮你，也可以为你创建其他智能体。",
+    title: "欢迎使用 Max",
+    intro: "你好，我是 {name}，你的 Max 智能体。我可以直接帮你，也可以为你创建其他智能体。",
     fallback:
       "你可以通过 AuroHub 连接 Notion、Granola 和 Dropbox 等应用。你想用哪个应用，告诉我一声，我来安装对应的插件。",
     question: "你想让我帮你做什么？",
@@ -41,9 +41,9 @@ const welcomeCopy = {
     invitation: "如果你想先跳过安装，那你想让我帮你做什么？",
   },
   "zh-TW": {
-    title: "歡迎使用 Aurotrone",
+    title: "歡迎使用 Max",
     intro:
-      "你好，我是 {name}，你的 Aurotrone 代理程式。我可以直接幫你，也可以為你建立其他代理程式。",
+      "你好，我是 {name}，你的 Max 代理程式。我可以直接幫你，也可以為你建立其他代理程式。",
     fallback:
       "你可以透過 AuroHub 連接 Notion、Granola 和 Dropbox 等 App。想用哪個 App，告訴我一聲，我就能幫你安裝對應的外掛程式。",
     question: "你想讓我幫忙做什麼？",
@@ -52,9 +52,9 @@ const welcomeCopy = {
     invitation: "如果你想先略過安裝，那你想讓我幫忙做什麼？",
   },
   "pt-BR": {
-    title: "Boas-vindas ao Aurotrone",
+    title: "Boas-vindas ao Max",
     intro:
-      "Oi, sou {name}, seu agente do Aurotrone. Posso ajudar diretamente ou criar outros agentes para você.",
+      "Oi, sou {name}, seu agente do Max. Posso ajudar diretamente ou criar outros agentes para você.",
     fallback:
       "Você pode conectar aplicativos como Notion, Granola e Dropbox pelo AuroHub. É só me dizer de qual aplicativo você precisa e pedir que eu instale o plugin.",
     question: "Em que posso ajudar?",
@@ -64,9 +64,9 @@ const welcomeCopy = {
     invitation: "Se preferir pular a instalação, em que posso ajudar?",
   },
   de: {
-    title: "Willkommen bei Aurotrone",
+    title: "Willkommen bei Max",
     intro:
-      "Hallo, ich bin {name}, dein Aurotrone-Agent. Ich kann dir direkt helfen oder weitere Agenten für dich erstellen.",
+      "Hallo, ich bin {name}, dein Max-Agent. Ich kann dir direkt helfen oder weitere Agenten für dich erstellen.",
     fallback:
       "Über AuroHub kannst du Apps wie Notion, Granola und Dropbox verbinden. Sag mir einfach, welches Plugin du brauchst, dann installiere ich es für dich.",
     question: "Wobei kann ich dir helfen?",
@@ -76,9 +76,9 @@ const welcomeCopy = {
     invitation: "Wenn du die Installation lieber überspringen möchtest: Wobei kann ich dir helfen?",
   },
   es: {
-    title: "Te damos la bienvenida a Aurotrone",
+    title: "Te damos la bienvenida a Max",
     intro:
-      "Hola, soy {name}, tu agente de Aurotrone. Puedo ayudarte directamente o crear otros agentes para ti.",
+      "Hola, soy {name}, tu agente de Max. Puedo ayudarte directamente o crear otros agentes para ti.",
     fallback:
       "Puedes conectar aplicaciones como Notion, Granola y Dropbox a través de AuroHub. Solo tienes que pedirme que instale el plugin que necesites.",
     question: "¿En qué te gustaría que te ayudara?",
@@ -88,9 +88,9 @@ const welcomeCopy = {
     invitation: "Si prefieres omitir la instalación, ¿en qué te gustaría que te ayudara?",
   },
   "ja-JP": {
-    title: "Aurotrone へようこそ",
+    title: "Max へようこそ",
     intro:
-      "こんにちは、Aurotrone エージェントの {name} です。私が直接お手伝いすることも、あなたのために別のエージェントを作ることもできます。",
+      "こんにちは、Max エージェントの {name} です。私が直接お手伝いすることも、あなたのために別のエージェントを作ることもできます。",
     fallback:
       "AuroHub を使えば、Notion、Granola、Dropbox などのアプリと連携できます。使いたいアプリがあれば、プラグインのインストールを頼んでください。",
     question: "どんなことをお手伝いしましょうか？",
@@ -100,9 +100,9 @@ const welcomeCopy = {
     invitation: "インストールせずに進める場合は、どんなことをお手伝いしましょうか？",
   },
   ko: {
-    title: "Aurotrone에 오신 것을 환영합니다",
+    title: "Max에 오신 것을 환영합니다",
     intro:
-      "안녕하세요, Aurotrone 에이전트 {name}예요. 제가 직접 도와드리거나 다른 에이전트를 만들어 드릴 수 있어요.",
+      "안녕하세요, Max 에이전트 {name}예요. 제가 직접 도와드리거나 다른 에이전트를 만들어 드릴 수 있어요.",
     fallback:
       "AuroHub를 통해 Notion, Granola, Dropbox 같은 앱을 연결할 수 있어요. 어떤 앱이든 필요한 플러그인을 설치해 달라고 말씀해 주세요.",
     question: "무엇을 도와드릴까요?",
@@ -111,9 +111,9 @@ const welcomeCopy = {
     invitation: "설치를 건너뛰고 싶다면, 무엇을 도와드릴까요?",
   },
   fr: {
-    title: "Bienvenue sur Aurotrone",
+    title: "Bienvenue sur Max",
     intro:
-      "Bonjour, je m’appelle {name}, votre agent Aurotrone. Je peux vous aider directement ou créer d’autres agents pour vous.",
+      "Bonjour, je m’appelle {name}, votre agent Max. Je peux vous aider directement ou créer d’autres agents pour vous.",
     fallback:
       "Vous pouvez connecter des applications comme Notion, Granola et Dropbox via AuroHub. Il suffit de me demander d’installer le plugin dont vous avez besoin.",
     question: "Comment puis-je vous aider ?",
@@ -123,9 +123,9 @@ const welcomeCopy = {
     invitation: "Si vous préférez ignorer l’installation, comment puis-je vous aider ?",
   },
   hi: {
-    title: "Aurotrone में आपका स्वागत है",
+    title: "Max में आपका स्वागत है",
     intro:
-      "नमस्ते, मेरा नाम {name} है। मैं आपका Aurotrone एजेंट हूँ। मैं सीधे आपकी मदद कर सकता हूँ या आपके लिए दूसरे एजेंट बना सकता हूँ।",
+      "नमस्ते, मेरा नाम {name} है। मैं आपका Max एजेंट हूँ। मैं सीधे आपकी मदद कर सकता हूँ या आपके लिए दूसरे एजेंट बना सकता हूँ।",
     fallback:
       "आप AuroHub के ज़रिए Notion, Granola और Dropbox जैसे ऐप कनेक्ट कर सकते हैं। आपको जिस भी प्लगइन की ज़रूरत हो, बस मुझसे उसे इंस्टॉल करने के लिए कहें।",
     question: "आपको किस काम में मदद चाहिए?",
@@ -134,8 +134,8 @@ const welcomeCopy = {
     invitation: "अगर आप इंस्टॉल नहीं करना चाहते, तो बताएँ कि आपको किस काम में मदद चाहिए?",
   },
   ar: {
-    title: "مرحبًا بك في Aurotrone",
-    intro: "مرحبًا، أنا {name}، وكيلك في Aurotrone. يمكنني مساعدتك مباشرةً أو إنشاء وكلاء آخرين لك.",
+    title: "مرحبًا بك في Max",
+    intro: "مرحبًا، أنا {name}، وكيلك في Max. يمكنني مساعدتك مباشرةً أو إنشاء وكلاء آخرين لك.",
     fallback:
       "يمكنك ربط تطبيقات مثل Notion وGranola وDropbox عبر AuroHub. ما عليك سوى أن تطلب مني تثبيت الإضافة التي تحتاج إليها.",
     question: "ما الذي تود أن أساعدك فيه؟",
@@ -144,9 +144,9 @@ const welcomeCopy = {
     invitation: "إذا كنت تفضّل تخطي التثبيت، فما الذي تود أن أساعدك فيه؟",
   },
   it: {
-    title: "Ti diamo il benvenuto su Aurotrone",
+    title: "Ti diamo il benvenuto su Max",
     intro:
-      "Ciao, sono {name}, il tuo agente Aurotrone. Posso aiutarti direttamente o creare altri agenti per te.",
+      "Ciao, sono {name}, il tuo agente Max. Posso aiutarti direttamente o creare altri agenti per te.",
     fallback:
       "Puoi collegare app come Notion, Granola e Dropbox tramite AuroHub. Chiedimi pure di installare il plugin che ti serve.",
     question: "In cosa posso aiutarti?",
@@ -156,9 +156,9 @@ const welcomeCopy = {
     invitation: "Se preferisci saltare l’installazione, in cosa posso aiutarti?",
   },
   tr: {
-    title: "Aurotrone’a hoş geldin",
+    title: "Max’a hoş geldin",
     intro:
-      "Merhaba, ben {name}, Aurotrone ajanınım. Sana doğrudan yardımcı olabilir veya senin için başka ajanlar oluşturabilirim.",
+      "Merhaba, ben {name}, Max ajanınım. Sana doğrudan yardımcı olabilir veya senin için başka ajanlar oluşturabilirim.",
     fallback:
       "AuroHub üzerinden Notion, Granola ve Dropbox gibi uygulamaları bağlayabilirsin. Hangi eklentiye ihtiyacın varsa onu yüklememi istemen yeterli.",
     question: "Hangi konuda yardım istersin?",
@@ -168,9 +168,9 @@ const welcomeCopy = {
     invitation: "Kurulumu atlamak istersen, hangi konuda yardım istersin?",
   },
   uk: {
-    title: "Вітаю в Aurotrone",
+    title: "Вітаю в Max",
     intro:
-      "Привіт, я {name}, твій агент в Aurotrone. Можу допомогти тобі безпосередньо або створити для тебе інших агентів.",
+      "Привіт, я {name}, твій агент в Max. Можу допомогти тобі безпосередньо або створити для тебе інших агентів.",
     fallback:
       "Через AuroHub можна підключити такі програми, як Notion, Granola та Dropbox. Просто попроси мене встановити потрібний плагін.",
     question: "Із чим тобі допомогти?",
@@ -180,9 +180,9 @@ const welcomeCopy = {
     invitation: "Якщо хочеш пропустити встановлення, із чим тобі допомогти?",
   },
   id: {
-    title: "Selamat datang di Aurotrone",
+    title: "Selamat datang di Max",
     intro:
-      "Halo, saya {name}, agen Aurotrone Anda. Saya bisa membantu secara langsung atau membuat agen lain untuk Anda.",
+      "Halo, saya {name}, agen Max Anda. Saya bisa membantu secara langsung atau membuat agen lain untuk Anda.",
     fallback:
       "Anda bisa menghubungkan aplikasi seperti Notion, Granola, dan Dropbox melalui AuroHub. Apa pun yang Anda butuhkan, cukup minta saya memasang pluginnya.",
     question: "Apa yang bisa saya bantu?",
@@ -192,9 +192,9 @@ const welcomeCopy = {
     invitation: "Jika Anda ingin melewati penginstalan, apa yang bisa saya bantu?",
   },
   pl: {
-    title: "Witaj w Aurotrone",
+    title: "Witaj w Max",
     intro:
-      "Cześć, mam na imię {name}. Jestem twoim agentem Aurotrone. Mogę ci pomóc bezpośrednio lub utworzyć dla ciebie innych agentów.",
+      "Cześć, mam na imię {name}. Jestem twoim agentem Max. Mogę ci pomóc bezpośrednio lub utworzyć dla ciebie innych agentów.",
     fallback:
       "Przez AuroHub możesz połączyć aplikacje takie jak Notion, Granola i Dropbox. Po prostu poproś mnie o zainstalowanie potrzebnej wtyczki.",
     question: "W czym mogę ci pomóc?",
@@ -204,8 +204,8 @@ const welcomeCopy = {
     invitation: "Jeśli wolisz pominąć instalację, w czym mogę ci pomóc?",
   },
   th: {
-    title: "ยินดีต้อนรับสู่ Aurotrone",
-    intro: "สวัสดี ฉันชื่อ {name} เป็นเอเจนต์ Aurotrone ของคุณ ฉันช่วยคุณได้โดยตรงหรือจะสร้างเอเจนต์อื่นให้คุณก็ได้",
+    title: "ยินดีต้อนรับสู่ Max",
+    intro: "สวัสดี ฉันชื่อ {name} เป็นเอเจนต์ Max ของคุณ ฉันช่วยคุณได้โดยตรงหรือจะสร้างเอเจนต์อื่นให้คุณก็ได้",
     fallback:
       "คุณเชื่อมต่อแอปอย่าง Notion, Granola และ Dropbox ผ่าน AuroHub ได้ อยากใช้แอปไหนก็บอกให้ฉันติดตั้งปลั๊กอินที่ต้องการได้เลย",
     question: "อยากให้ฉันช่วยเรื่องอะไรบ้าง",
@@ -214,9 +214,9 @@ const welcomeCopy = {
     invitation: "ถ้าอยากข้ามการติดตั้งไปก่อน อยากให้ฉันช่วยเรื่องอะไรบ้าง",
   },
   vi: {
-    title: "Chào mừng bạn đến với Aurotrone",
+    title: "Chào mừng bạn đến với Max",
     intro:
-      "Chào bạn, mình là {name}, tác nhân Aurotrone của bạn. Mình có thể giúp bạn trực tiếp hoặc tạo các tác nhân khác cho bạn.",
+      "Chào bạn, mình là {name}, tác nhân Max của bạn. Mình có thể giúp bạn trực tiếp hoặc tạo các tác nhân khác cho bạn.",
     fallback:
       "Bạn có thể kết nối các ứng dụng như Notion, Granola và Dropbox qua AuroHub. Bạn cần plugin nào thì cứ bảo mình cài nhé.",
     question: "Bạn muốn mình giúp việc gì?",
@@ -226,9 +226,9 @@ const welcomeCopy = {
     invitation: "Nếu bạn muốn bỏ qua việc cài đặt, bạn muốn mình giúp việc gì?",
   },
   nl: {
-    title: "Welkom bij Aurotrone",
+    title: "Welkom bij Max",
     intro:
-      "Hoi, ik ben {name}, je Aurotrone-agent. Ik kan je direct helpen of andere agents voor je maken.",
+      "Hoi, ik ben {name}, je Max-agent. Ik kan je direct helpen of andere agents voor je maken.",
     fallback:
       "Via AuroHub kun je apps zoals Notion, Granola en Dropbox koppelen. Vraag me gewoon om de plugin te installeren die je nodig hebt.",
     question: "Waar wil je hulp bij?",
@@ -237,9 +237,9 @@ const welcomeCopy = {
     invitation: "Sla je de installatie liever over, waar wil je dan hulp bij?",
   },
   fa: {
-    title: "به Aurotrone خوش آمدید",
+    title: "به Max خوش آمدید",
     intro:
-      "سلام، من {name} هستم، عامل Aurotrone شما. می‌توانم مستقیماً کمکتان کنم یا برایتان عامل‌های دیگری بسازم.",
+      "سلام، من {name} هستم، عامل Max شما. می‌توانم مستقیماً کمکتان کنم یا برایتان عامل‌های دیگری بسازم.",
     fallback:
       "از طریق AuroHub می‌توانید برنامه‌هایی مثل Notion، Granola و Dropbox را متصل کنید. هر افزونه‌ای که لازم دارید، کافی است از من بخواهید آن را نصب کنم.",
     question: "دوست دارید در چه کاری کمکتان کنم؟",
@@ -249,9 +249,9 @@ const welcomeCopy = {
     invitation: "اگر ترجیح می‌دهید نصب را رد کنید، دوست دارید در چه کاری کمکتان کنم؟",
   },
   ru: {
-    title: "Добро пожаловать в Aurotrone",
+    title: "Добро пожаловать в Max",
     intro:
-      "Здравствуйте, я {name}, ваш агент в Aurotrone. Я могу помочь вам напрямую или создать для вас других агентов.",
+      "Здравствуйте, я {name}, ваш агент в Max. Я могу помочь вам напрямую или создать для вас других агентов.",
     fallback:
       "Через AuroHub можно подключить такие приложения, как Notion, Granola и Dropbox. Просто попросите меня установить нужный плагин.",
     question: "С чем вам помочь?",
@@ -261,9 +261,9 @@ const welcomeCopy = {
     invitation: "Если хотите пропустить установку, с чем вам помочь?",
   },
   sv: {
-    title: "Välkommen till Aurotrone",
+    title: "Välkommen till Max",
     intro:
-      "Hej, jag heter {name} och är din Aurotrone-agent. Jag kan hjälpa dig direkt eller skapa andra agenter åt dig.",
+      "Hej, jag heter {name} och är din Max-agent. Jag kan hjälpa dig direkt eller skapa andra agenter åt dig.",
     fallback:
       "Via AuroHub kan du ansluta appar som Notion, Granola och Dropbox. Be mig bara installera det insticksprogram du behöver.",
     question: "Vad vill du ha hjälp med?",
@@ -273,9 +273,9 @@ const welcomeCopy = {
     invitation: "Om du hellre hoppar över installationen, vad vill du ha hjälp med?",
   },
   ca: {
-    title: "Et donem la benvinguda a Aurotrone",
+    title: "Et donem la benvinguda a Max",
     intro:
-      "Hola, soc {name}, el teu agent d’Aurotrone. Puc ajudar-te directament o crear altres agents per a tu.",
+      "Hola, soc {name}, el teu agent d’Max. Puc ajudar-te directament o crear altres agents per a tu.",
     fallback:
       "Pots connectar aplicacions com Notion, Granola i Dropbox a través de AuroHub. Només cal que em demanis que instal·li el connector que necessitis.",
     question: "En què t’agradaria que t’ajudés?",

@@ -41,9 +41,9 @@ export function withWorkspaceRecoveryHint(
   if (!isSandboxRootEscapeError(error)) {
     return error;
   }
-  const message = error.message.includes(".aurotrone/tmp/")
+  const message = error.message.includes(".max/tmp/")
     ? error.message
-    : `${error.message}. Use a relative path under \`.aurotrone/tmp/\` inside the workspace for output files that file tools need to read or write later.`;
+    : `${error.message}. Use a relative path under \`.max/tmp/\` inside the workspace for output files that file tools need to read or write later.`;
   const bindingHint =
     hostWorkspace && isHostRootEscapeError(error) ? ` ${workspaceBindingHint(source)}` : "";
   return new Error(`${message}${bindingHint}`, { cause: error });

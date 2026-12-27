@@ -40,9 +40,9 @@ const setUi = (content = "") => setFile(uiIndex(root), content);
 const ensure = (options: Parameters<typeof ensureControlUiAssetsBuilt>[1] = {}) =>
   ensureControlUiAssetsBuilt(undefined, { root, ...options });
 
-vi.mock("./aurotrone-root.js", () => ({
-  resolveAurotronePackageRoot: vi.fn(async () => null),
-  resolveAurotronePackageRootSync: vi.fn(() => null),
+vi.mock("./max-root.js", () => ({
+  resolveMaxPackageRoot: vi.fn(async () => null),
+  resolveMaxPackageRootSync: vi.fn(() => null),
 }));
 // mock-isolation: Build outcomes are supplied without starting package-manager processes.
 vi.mock("../process/exec.js", () => ({ runCommandWithTimeout: state.runCommandWithTimeout }));
@@ -58,7 +58,7 @@ const {
   resolveControlUiRootOverrideSync,
   resolveControlUiRootSync,
 } = await import("./control-ui-assets.js");
-const aurotroneRoot = await import("./aurotrone-root.js");
+const maxRoot = await import("./max-root.js");
 
 const expectBuildFailure = (message: string) =>
   expect(ensure()).resolves.toEqual(buildFailure(message));
@@ -69,10 +69,10 @@ const expectHealth = (
 
 describe("control UI assets helpers", () => {
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-control-ui-assets-");
+    root = tempDirs.make("max-control-ui-assets-");
     state.runCommandWithTimeout.mockReset();
     vi.clearAllMocks();
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockReset().mockReturnValue(null);
+    vi.mocked(maxRoot.resolveMaxPackageRootSync).mockReset().mockReturnValue(null);
   });
 
   it("distinguishes missing, incomplete, and ready startup bundles", async () => {
@@ -96,7 +96,7 @@ describe("control UI assets helpers", () => {
   ])(
     "checks the runtime identity independently of its public digest: $marker",
     async ({ marker, kind }) => {
-      setUi(`<html data-aurotrone-control-ui-build-id="${marker}"></html>`);
+      setUi(`<html data-max-control-ui-build-id="${marker}"></html>`);
       expect(inspectControlUiRootAssets(path.dirname(uiIndex(root)), "runtime-b").kind).toBe(kind);
       await expect(
         resolveControlUiAssetHealth({ root, expectedBuildId: "runtime-b" }),
@@ -109,7 +109,7 @@ describe("control UI assets helpers", () => {
     const indexPath = path.join(root, "index.html");
     const reference = '<link rel="modulepreload" href="./assets/startup.js">';
     const route = (name: string, count: number) =>
-      `<template data-aurotrone-route-preloads="${name}">${reference.repeat(count)}</template>`;
+      `<template data-max-route-preloads="${name}">${reference.repeat(count)}</template>`;
     setFile(path.join(root, "assets", "startup.js"));
     setFile(indexPath, reference + route("chat", 90) + route("new", 90));
     expect(inspectControlUiRootAssets(root).kind).toBe("ready");
@@ -125,7 +125,7 @@ describe("control UI assets helpers", () => {
     const indexPath = path.join(root, "index.html");
     setFile(path.join(root, "assets", "startup.js"));
     for (const route of ["chat", "new"]) {
-      const prefix = '<template data-aurotrone-route-preloads="' + route + '">';
+      const prefix = '<template data-max-route-preloads="' + route + '">';
       setFile(
         indexPath,
         '<script src="./assets/startup.js"></script>' +
@@ -203,7 +203,7 @@ process.exitCode = 1;
 
   it("tells packaged installs to reinstall when their bundled assets are missing", async () => {
     await expectBuildFailure(
-      `Missing Control UI assets at ${uiIndex(root)}. Reinstall Aurotrone to restore bundled Control UI assets.`,
+      `Missing Control UI assets at ${uiIndex(root)}. Reinstall Max to restore bundled Control UI assets.`,
     );
   });
 
@@ -274,7 +274,7 @@ process.exitCode = 1;
     const packagedRoot = abs("fixtures/package-owner");
     const checkoutRoot = sourceCheckout("fixtures/checkout-owner");
     const indexPath = uiIndex(checkoutRoot);
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockImplementation((options) =>
+    vi.mocked(maxRoot.resolveMaxPackageRootSync).mockImplementation((options) =>
       options.moduleUrl ? packagedRoot : checkoutRoot,
     );
     state.runCommandWithTimeout.mockImplementationOnce(async () => {
@@ -349,8 +349,8 @@ process.exitCode = 1;
   });
 
   it("resolves control-ui root for dist bundle argv1 and moduleUrl candidates", () => {
-    const pkgRoot = abs("fixtures/aurotrone-bundle");
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockReturnValueOnce(pkgRoot);
+    const pkgRoot = abs("fixtures/max-bundle");
+    vi.mocked(maxRoot.resolveMaxPackageRootSync).mockReturnValueOnce(pkgRoot);
 
     const uiDir = path.join(pkgRoot, "dist", "control-ui");
     setFile(path.join(uiDir, "index.html"), "<html></html>\n");
@@ -364,8 +364,8 @@ process.exitCode = 1;
   });
 
   it("preserves symlinked launcher discovery precedence with wrapper assets", async () => {
-    const pkgRoot = abs("fixtures/bun-global/aurotrone");
-    const wrapperArgv1 = abs("fixtures/bin/aurotrone");
+    const pkgRoot = abs("fixtures/bun-global/max");
+    const wrapperArgv1 = abs("fixtures/bin/max");
     const realEntrypoint = path.join(pkgRoot, "dist", "index.js");
     const targetUi = path.join(pkgRoot, "dist", "control-ui");
     const wrapperUi = path.join(path.dirname(wrapperArgv1), "control-ui");
@@ -389,10 +389,10 @@ process.exitCode = 1;
   });
 
   it("does not treat fallback roots as package-proven", () => {
-    const pkgRoot = abs("fixtures/aurotrone-package-root");
+    const pkgRoot = abs("fixtures/max-package-root");
     const fallbackRoot = abs("fixtures/fallback-root/dist/control-ui");
     setFile(path.join(fallbackRoot, "index.html"), "<html></html>\n");
-    vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockReturnValueOnce(pkgRoot);
+    vi.mocked(maxRoot.resolveMaxPackageRootSync).mockReturnValueOnce(pkgRoot);
 
     expect(
       isPackageProvenControlUiRootSync(fallbackRoot, { cwd: abs("fixtures/fallback-root") }),

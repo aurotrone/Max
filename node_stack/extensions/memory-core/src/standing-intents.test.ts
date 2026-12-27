@@ -3,16 +3,16 @@ import os from "node:os";
 import path from "node:path";
 import {
   openNodeSqliteDatabase,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "aurotrone/plugin-sdk/sqlite-runtime";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "max/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareStandingIntentMatch } from "./standing-intents-model.js";
 import { createStandingIntentExecutor } from "./standing-intents-tool.js";
@@ -50,10 +50,10 @@ const matchIntent = (params: Omit<Parameters<typeof matchStandingIntents>[0], "a
 const matchIds = async (params: Parameters<typeof matchIntent>[0]) =>
   (await matchIntent(params)).map((intent) => intent.id);
 const database = () =>
-  requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+  requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
 async function closeAgents() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 }
 function executor(options: Partial<Parameters<typeof createStandingIntentExecutor>[0]> = {}) {
   return createStandingIntentExecutor({
@@ -122,18 +122,18 @@ describe("standing intents", () => {
 
   beforeEach(async () => {
     stateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-standing-intents-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-standing-intents-")),
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    await fs.mkdir(path.dirname(resolveAurotroneAgentSqlitePath({ agentId: "main" })), {
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    await fs.mkdir(path.dirname(resolveMaxAgentSqlitePath({ agentId: "main" })), {
       recursive: true,
     });
   });
 
   afterEach(async () => {
     await closeAgents();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
@@ -219,7 +219,7 @@ describe("standing intents", () => {
   });
 
   it("retains first-use schema after a failed create and retries without duplicate intents", async () => {
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
     const db = database();
     db.exec("DROP TABLE standing_intents; DROP TABLE standing_intents_fts");
     expect(

@@ -16,10 +16,10 @@ import {
 import type { AuthProfileStore } from "../../../agents/auth-profiles/types.js";
 import { resolveProviderIdForAuth } from "../../../agents/provider-auth-aliases.js";
 import { resolveStateDir } from "../../../config/paths.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
-import { inspectFreshAgentDatabaseOwner } from "../../../state/aurotrone-agent-db-owner-read.js";
-import { listAurotroneRegisteredAgentDatabases } from "../../../state/aurotrone-agent-db.js";
+import { inspectFreshAgentDatabaseOwner } from "../../../state/max-agent-db-owner-read.js";
+import { listMaxRegisteredAgentDatabases } from "../../../state/max-agent-db.js";
 import { isRecord, resolveUserPath } from "../../../utils.js";
 import {
   inspectAuthDatabaseFiles,
@@ -51,7 +51,7 @@ const AUTH_PROFILE_MODES = new Set(["api_key", "aws-sdk", "oauth", "token"]);
 const INVALID_STORE_WARNING =
   "- Skipped auth.order repair because an auth profile store is unreadable, unavailable, belongs to another agent, or contains invalid credentials. Check the database connection and agent owner, repair or re-import invalid credentials, then rerun doctor.";
 
-function readValidConfiguredAuthOrder(cfg: AurotroneConfig): Record<string, string[]> | undefined {
+function readValidConfiguredAuthOrder(cfg: MaxConfig): Record<string, string[]> | undefined {
   const order: unknown = cfg.auth?.order;
   if (!isRecord(order)) {
     return undefined;
@@ -66,7 +66,7 @@ function readValidConfiguredAuthOrder(cfg: AurotroneConfig): Record<string, stri
   return result;
 }
 
-function hasValidConfiguredAuthProfiles(cfg: AurotroneConfig): boolean {
+function hasValidConfiguredAuthProfiles(cfg: MaxConfig): boolean {
   const profiles: unknown = cfg.auth?.profiles;
   if (profiles === undefined) {
     return true;
@@ -83,7 +83,7 @@ function hasValidConfiguredAuthProfiles(cfg: AurotroneConfig): boolean {
   );
 }
 
-function hasNonemptyConfiguredAuthOrder(cfg: AurotroneConfig): boolean {
+function hasNonemptyConfiguredAuthOrder(cfg: MaxConfig): boolean {
   const order = readValidConfiguredAuthOrder(cfg);
   return Boolean(order && Object.values(order).some((profileIds) => profileIds.length > 0));
 }
@@ -130,7 +130,7 @@ function listRetainedStateAgentDirs(env: NodeJS.ProcessEnv): string[] | null {
 }
 
 async function loadConfiguredAgentAuthStores(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<LoadedAuthStores | undefined> {
   const order = readValidConfiguredAuthOrder(cfg);
@@ -155,7 +155,7 @@ async function loadConfiguredAgentAuthStores(
     addExpectedAgentDir(agentDir, agentId);
   }
   const envAgentDir =
-    env.AUROTRONE_AGENT_DIR?.trim() || env.PI_CODING_AGENT_DIR?.trim() || undefined;
+    env.MAX_AGENT_DIR?.trim() || env.PI_CODING_AGENT_DIR?.trim() || undefined;
   if (envAgentDir) {
     const agentDir = path.resolve(resolveUserPath(envAgentDir, env));
     activeAgentDirs.add(agentDir);
@@ -170,7 +170,7 @@ async function loadConfiguredAgentAuthStores(
   const registeredOwnersByDir = new Map<string, Set<string>>();
   try {
     const basename = path.basename(resolveAuthProfileDatabasePath(mainAgentDir));
-    for (const entry of listAurotroneRegisteredAgentDatabases({ env })) {
+    for (const entry of listMaxRegisteredAgentDatabases({ env })) {
       if (!entry.path.trim() || !path.isAbsolute(entry.path)) {
         return undefined;
       }
@@ -300,7 +300,7 @@ async function loadConfiguredAgentAuthStores(
   return { status: "ready", stores, activeStores, runtimeProfileIds };
 }
 
-function removeAuthOrderKeys(cfg: AurotroneConfig, providers: ReadonlySet<string>): AurotroneConfig {
+function removeAuthOrderKeys(cfg: MaxConfig, providers: ReadonlySet<string>): MaxConfig {
   const order = Object.fromEntries(
     Object.entries(readValidConfiguredAuthOrder(cfg) ?? {}).filter(
       ([provider]) => !providers.has(provider),
@@ -316,7 +316,7 @@ function removeAuthOrderKeys(cfg: AurotroneConfig, providers: ReadonlySet<string
 }
 
 function scanUndeclaredConfiguredAuthOrders(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   loaded?: Extract<LoadedAuthStores, { status: "ready" }>,
 ): UndeclaredConfiguredAuthOrder[] {
   const order = readValidConfiguredAuthOrder(cfg);
@@ -354,10 +354,10 @@ function formatAmbiguousAuthOrderWarning(hit: UndeclaredConfiguredAuthOrder): st
 }
 
 function repairUndeclaredConfiguredAuthOrders(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   loaded?: Extract<LoadedAuthStores, { status: "ready" }>,
 ): {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
 } {
   const hits = scanUndeclaredConfiguredAuthOrders(cfg, loaded);
@@ -399,7 +399,7 @@ function repairUndeclaredConfiguredAuthOrders(
 }
 
 function scanStaleConfiguredAuthOrders(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stores: readonly AuthProfileStore[];
   activeStores?: readonly AuthProfileStore[];
   runtimeProfileIds?: ReadonlySet<string>;
@@ -455,7 +455,7 @@ function scanStaleConfiguredAuthOrders(params: {
 
 function repairStaleConfiguredAuthOrders(
   params: Parameters<typeof scanStaleConfiguredAuthOrders>[0],
-): { config: AurotroneConfig; changes: string[] } {
+): { config: MaxConfig; changes: string[] } {
   const hits = scanStaleConfiguredAuthOrders(params);
   if (hits.length === 0) {
     return { config: params.cfg, changes: [] };
@@ -470,9 +470,9 @@ function repairStaleConfiguredAuthOrders(
 }
 
 export async function maybeRepairStaleConfiguredAuthOrders(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
-}): Promise<{ config: AurotroneConfig; changes: string[]; warnings?: string[] }> {
+}): Promise<{ config: MaxConfig; changes: string[]; warnings?: string[] }> {
   if (!hasNonemptyConfiguredAuthOrder(params.cfg)) {
     return { config: params.cfg, changes: [] };
   }
@@ -502,7 +502,7 @@ export async function maybeRepairStaleConfiguredAuthOrders(params: {
 }
 
 export async function collectStaleConfiguredAuthOrderWarnings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
 }): Promise<string[]> {

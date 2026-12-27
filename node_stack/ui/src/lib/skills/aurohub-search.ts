@@ -2,7 +2,7 @@ import type {
   SkillsCategoriesResult,
   SkillsSearchParams,
   SkillsSearchResult,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { formatUiError } from "../format-error.ts";
 

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveStateDir } from "../config/paths.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/aurotrone-state-db-contract.js";
-import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  MAX_SQLITE_BUSY_TIMEOUT_MS,
+  MAX_STATE_SCHEMA_VERSION,
+} from "../state/max-state-db-contract.js";
+import { readStateSchemaContentVersion } from "../state/max-state-db-schema-version.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { resolveUserPath } from "./home-dir.js";
 import {
@@ -18,8 +18,8 @@ import {
 import { readSqliteUserVersion } from "./sqlite-user-version.js";
 import { collectRegisteredPaths } from "./update-candidate-state.shared.js";
 
-const EARLY_RELEASE_LINK = ["git-install", "lib", "node_modules", "aurotrone"];
-const STATE_DIR_WORD = "${AUROTRONE_STATE_DIR}";
+const EARLY_RELEASE_LINK = ["git-install", "lib", "node_modules", "max"];
+const STATE_DIR_WORD = "${MAX_STATE_DIR}";
 
 export function shellStatePath(
   stateDir: string,
@@ -37,21 +37,21 @@ export function shellStatePath(
   }
   return {
     path: `"${STATE_DIR_WORD}/${tail}"`,
-    guard: ': "${AUROTRONE_STATE_DIR:?set it to the Aurotrone state directory}"',
+    guard: ': "${MAX_STATE_DIR:?set it to the Max state directory}"',
   };
 }
 
 function formatRebuild(platform: NodeJS.Platform, stateDir: string, env: NodeJS.ProcessEnv) {
   const build = [
     "git pull --ff-only",
-    "aurotrone gateway stop --force",
+    "max gateway stop --force",
     "pnpm install --frozen-lockfile",
     "pnpm build",
   ];
-  const install = "aurotrone gateway install --force";
+  const install = "max gateway install --force";
   if (platform === "win32") {
     return [
-      `Rebuild the checkout once from its directory, running these in order and stopping at the first failure (if one fails, run \`aurotrone gateway start\`), then remove the link ${EARLY_RELEASE_LINK.join("\\")} in the Aurotrone state directory and run \`${install}\`; later updates then run normally:`,
+      `Rebuild the checkout once from its directory, running these in order and stopping at the first failure (if one fails, run \`max gateway start\`), then remove the link ${EARLY_RELEASE_LINK.join("\\")} in the Max state directory and run \`${install}\`; later updates then run normally:`,
       ...build,
     ];
   }
@@ -68,7 +68,7 @@ function formatRebuild(platform: NodeJS.Platform, stateDir: string, env: NodeJS.
   const restore = `[ -z "$${saved}" ] || [ -L ${link} ] || ln -s "$${saved}" ${link}`;
   return [
     "Rebuild the checkout once from its directory. It also removes this updater's release link, so the reinstalled Gateway runs the rebuilt checkout; later updates then run normally:",
-    `${steps.join(" && ")} || { ${restore}; aurotrone gateway start; false; }`,
+    `${steps.join(" && ")} || { ${restore}; max gateway start; false; }`,
   ];
 }
 
@@ -87,15 +87,15 @@ export type SchemaVersions = { state: number; agents: Record<string, number> };
 export function readSchemaVersions(env: NodeJS.ProcessEnv = process.env): SchemaVersions | null {
   const stateDir = resolveStateDir(env);
   try {
-    const shared = resolveAurotroneStateSqlitePath(env);
+    const shared = resolveMaxStateSqlitePath(env);
     const agentPaths = new Set<string>(
-      [env.AUROTRONE_AGENT_DIR, env.PI_CODING_AGENT_DIR].flatMap((dir) =>
-        dir?.trim() ? [path.join(resolveUserPath(dir, env), "aurotrone-agent.sqlite")] : [],
+      [env.MAX_AGENT_DIR, env.PI_CODING_AGENT_DIR].flatMap((dir) =>
+        dir?.trim() ? [path.join(resolveUserPath(dir, env), "max-agent.sqlite")] : [],
       ),
     );
     const agentsDir = path.join(stateDir, "agents");
     for (const id of fs.existsSync(agentsDir) ? fs.readdirSync(agentsDir) : []) {
-      agentPaths.add(path.join(agentsDir, id, "agent", "aurotrone-agent.sqlite"));
+      agentPaths.add(path.join(agentsDir, id, "agent", "max-agent.sqlite"));
     }
     const open = (file: string) => {
       if (fs.existsSync(`${file}-wal`)) {
@@ -106,7 +106,7 @@ export function readSchemaVersions(env: NodeJS.ProcessEnv = process.env): Schema
       }
       return openNodeSqliteDatabase(file, {
         readOnly: true,
-        timeout: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+        timeout: MAX_SQLITE_BUSY_TIMEOUT_MS,
       });
     };
     let state: number;
@@ -150,7 +150,7 @@ function isEarlyGitReleaseLayout(root: string, env: NodeJS.ProcessEnv): boolean 
       path.basename(real) === "build" &&
       path.basename(releases) === "releases" &&
       path.dirname(releases) === prefix &&
-      fs.lstatSync(path.join(prefix, "lib", "node_modules", "aurotrone")).isSymbolicLink()
+      fs.lstatSync(path.join(prefix, "lib", "node_modules", "max")).isSymbolicLink()
     );
   } catch {
     return false;
@@ -178,8 +178,8 @@ export function inspectEarlyGitReleaseSchemaChange(
   const agent = agents.length > 0 ? Math.min(...agents) : null;
   const pending =
     versions &&
-    (versions.state < AUROTRONE_STATE_SCHEMA_VERSION ||
-      (agent !== null && agent < AUROTRONE_AGENT_SCHEMA_VERSION))
+    (versions.state < MAX_STATE_SCHEMA_VERSION ||
+      (agent !== null && agent < MAX_AGENT_SCHEMA_VERSION))
       ? { state: versions.state, agent }
       : null;
   return pending || fs.existsSync(path.join(prefix, "recovery"))
@@ -202,18 +202,18 @@ export function formatEarlyGitReleaseRefusal(
   const { pending } = change;
   const changes = pending
     ? [
-        ...(pending.state < AUROTRONE_STATE_SCHEMA_VERSION
-          ? [`state schema ${pending.state} to ${AUROTRONE_STATE_SCHEMA_VERSION}`]
+        ...(pending.state < MAX_STATE_SCHEMA_VERSION
+          ? [`state schema ${pending.state} to ${MAX_STATE_SCHEMA_VERSION}`]
           : []),
-        ...(pending.agent !== null && pending.agent < AUROTRONE_AGENT_SCHEMA_VERSION
-          ? [`agent schema ${pending.agent} to ${AUROTRONE_AGENT_SCHEMA_VERSION}`]
+        ...(pending.agent !== null && pending.agent < MAX_AGENT_SCHEMA_VERSION
+          ? [`agent schema ${pending.agent} to ${MAX_AGENT_SCHEMA_VERSION}`]
           : []),
       ]
     : [];
   const lines = pending
     ? [
-        `Aurotrone ${VERSION} migrates your databases (${changes.join(", ")}).`,
-        "The updater in this checkout (a main build from 2026-11-17 to 2026-11-19) cannot finish that: after the migration, neither it nor the checkout's `aurotrone` command can open the migrated data.",
+        `Max ${VERSION} migrates your databases (${changes.join(", ")}).`,
+        "The updater in this checkout (a main build from 2026-11-17 to 2026-11-19) cannot finish that: after the migration, neither it nor the checkout's `max` command can open the migrated data.",
       ]
     : [
         "An automatic recovery that an earlier update started has migrated your databases; the updater in this checkout cannot run another update.",
@@ -223,15 +223,15 @@ export function formatEarlyGitReleaseRefusal(
     return [
       ...lines,
       recovery.started
-        ? `So it stops here and reports this update as failed, and the new release finishes the update in the background. In about 5 to 10 minutes it moves the checkout to ${recovery.target.slice(0, 11)}, restarts the Gateway on the new release (which migrates your databases at startup), rebuilds the checkout while that release serves, and restarts the Gateway on the rebuilt checkout. The first restart lasts as long as the migration; the second takes a few seconds. If the new release does not start before migrating, the previous build is put back. If the recovery cannot finish, the Gateway keeps serving and its log says why and names the one command that finishes the update; \`aurotrone update status\` shows the outcome.`
+        ? `So it stops here and reports this update as failed, and the new release finishes the update in the background. In about 5 to 10 minutes it moves the checkout to ${recovery.target.slice(0, 11)}, restarts the Gateway on the new release (which migrates your databases at startup), rebuilds the checkout while that release serves, and restarts the Gateway on the rebuilt checkout. The first restart lasts as long as the migration; the second takes a few seconds. If the new release does not start before migrating, the previous build is put back. If the recovery cannot finish, the Gateway keeps serving and its log says why and names the one command that finishes the update; \`max update status\` shows the outcome.`
         : "So it stops here. That recovery is still running and finishes the update; nothing else was changed.",
-      "Until the rebuild finishes, the checkout's `aurotrone` command may fail or refuse the migrated data; that is expected.",
+      "Until the rebuild finishes, the checkout's `max` command may fail or refuse the migrated data; that is expected.",
       `Follow progress: ${job.status} (log: ${job.log})`,
     ].join("\n");
   }
   return [
     ...lines,
-    "The update stopped before switching releases; the Gateway was not touched. Running `aurotrone update` again stops here the same way.",
+    "The update stopped before switching releases; the Gateway was not touched. Running `max update` again stops here the same way.",
     ...(!recovery.started && recovery.reason
       ? [`Automatic recovery did not start: ${recovery.reason}.`]
       : []),

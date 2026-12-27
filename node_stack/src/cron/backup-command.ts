@@ -7,13 +7,13 @@ import {
 import type { CronJob, CronJobCreate } from "./types.js";
 
 const BACKUP_SCHEDULE_DECLARATION_KEYS = {
-  git: "aurotrone-backup-scheduled",
-  offsite: "aurotrone-backup-offsite-scheduled",
+  git: "max-backup-scheduled",
+  offsite: "max-backup-offsite-scheduled",
 } as const;
 
 const BACKUP_COMMANDS = {
-  git: ["aurotrone", "backup", "git", "create"],
-  offsite: ["aurotrone", "backup", "create"],
+  git: ["max", "backup", "git", "create"],
+  offsite: ["max", "backup", "create"],
 } as const;
 
 export type BackupScheduleSpec = { everyMs: number } & (

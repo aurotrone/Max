@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   createSqliteWorkerOperationAdmission,
   observeSqliteWorkerCommittedFacts,
@@ -6,20 +6,20 @@ import {
 import { normalizeAgentId } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { withAgentDeletionJournalPublication } from "../state/agent-deletion-journal-publication.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db-contract.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 
 export function claimCompletedAgentDeletion(
   agentId: string,
   operationId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<boolean> {
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({

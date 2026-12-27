@@ -2,11 +2,11 @@ import type { Selectable } from "kysely";
 import { WORKER_PROTOCOL_MAX_IDENTIFIER_LENGTH } from "../../../packages/gateway-protocol/src/schema/worker-protocol-primitives.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import type {
   DB as StateDatabase,
   WorkerSessionPlacementMoves,
-} from "../../state/aurotrone-state-db.generated.js";
+} from "../../state/max-state-db.generated.js";
 import type {
   WorkerPlacementMoveIntent,
   WorkerPlacementMoveSource,

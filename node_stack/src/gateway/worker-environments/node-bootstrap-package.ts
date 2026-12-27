@@ -24,7 +24,7 @@ export type NodePackageManifest = DistributionPackageManifest & {
   devDependencies?: Record<string, string>;
   os?: string[];
   cpu?: string[];
-  aurotrone?: { extensions?: string[]; runtimeExtensions?: string[] };
+  max?: { extensions?: string[]; runtimeExtensions?: string[] };
 };
 
 export function bootstrapPath(value: string): string {
@@ -122,12 +122,12 @@ export async function resolvePlugins(options: NodeBootstrapArtifactOptions, pack
         );
       }
       const manifest = JSON.parse(
-        await fs.readFile(path.join(builtRoot, "aurotrone.plugin.json"), "utf8"),
+        await fs.readFile(path.join(builtRoot, "max.plugin.json"), "utf8"),
       ) as { id?: unknown }; // SAFETY: the unknown id is checked against the trusted registry below.
       if (manifest.id !== id) {
         throw new Error(`Node bootstrap plugin identity does not match ${id}`);
       }
-      const entries = packageJson.aurotrone?.runtimeExtensions ?? packageJson.aurotrone?.extensions;
+      const entries = packageJson.max?.runtimeExtensions ?? packageJson.max?.extensions;
       if (!entries?.length) {
         throw new Error(`Node bootstrap plugin ${id} has no runtime entry`);
       }

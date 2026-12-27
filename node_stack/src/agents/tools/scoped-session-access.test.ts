@@ -1,14 +1,14 @@
 import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { runWithScopedSessionAccess } from "./scoped-session-access.js";
 
 it("checks scoped incarnations in the reader worker before allowing effects", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:scoped-worker-read";
     writeSessionEntry(database, sessionKey, { sessionId: "original", updatedAt: 1 });
     const run = vi.fn(async () => "effect");

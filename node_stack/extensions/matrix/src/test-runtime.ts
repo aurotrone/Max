@@ -3,14 +3,14 @@ import path from "node:path";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "aurotrone/plugin-sdk/channel-mention-gating";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/channel-mention-gating";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenBlobStoreOptions,
   OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
@@ -18,18 +18,18 @@ import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { afterAll, vi } from "vitest";
 import { setMatrixRuntime } from "./runtime.js";
 
 const defaultStateDir = fs.realpathSync(
-  fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-matrix-test-state-")),
+  fs.mkdtempSync(path.join(resolvePreferredMaxTmpDir(), "max-matrix-test-state-")),
 );
 
 export async function resetMatrixTestStores(): Promise<void> {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginBlobStoreForTests({ closeDatabase: false });
   resetPluginStateStoreForTests();
 }
@@ -118,8 +118,8 @@ export function installMatrixTestRuntime(options: MatrixTestRuntimeOptions = {})
     storeOptions: Pick<OpenKeyedStoreOptions, "env">,
   ): NodeJS.ProcessEnv => ({
     ...(storeOptions.env ?? process.env),
-    AUROTRONE_STATE_DIR:
-      storeOptions.env?.AUROTRONE_STATE_DIR?.trim() || defaultStateDirResolver(storeOptions.env),
+    MAX_STATE_DIR:
+      storeOptions.env?.MAX_STATE_DIR?.trim() || defaultStateDirResolver(storeOptions.env),
   });
   const getRuntimeConfig = () => options.cfg ?? {};
   const logging: PluginRuntime["logging"] | undefined = options.logging
@@ -147,7 +147,7 @@ export function installMatrixTestRuntime(options: MatrixTestRuntimeOptions = {})
       openBlobStore: (<T>(storeOptions: OpenBlobStoreOptions) =>
         createPluginBlobStoreForTests<T>("matrix", storeOptions, {
           ...process.env,
-          AUROTRONE_STATE_DIR: defaultStateDirResolver(process.env),
+          MAX_STATE_DIR: defaultStateDirResolver(process.env),
         })) as PluginRuntime["state"]["openBlobStore"],
       openKeyedStore: <T>(storeOptions: OpenAsyncKeyedStoreOptions) =>
         createPluginStateKeyedStoreForTests<T>("matrix", {

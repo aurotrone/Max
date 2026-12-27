@@ -2,11 +2,11 @@ import { appendFileSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
 
-if (isMainThread && process.ppid === Number(process.env.AUROTRONE_BENCH_PARENT_PID)) {
-  writeFileSync(`${process.env.AUROTRONE_BENCH_CGROUP}/cgroup.procs`, String(process.pid));
+if (isMainThread && process.ppid === Number(process.env.MAX_BENCH_PARENT_PID)) {
+  writeFileSync(`${process.env.MAX_BENCH_CGROUP}/cgroup.procs`, String(process.pid));
   const record = (data) =>
     appendFileSync(
-      process.env.AUROTRONE_BENCH_WORKERS,
+      process.env.MAX_BENCH_WORKERS,
       `${JSON.stringify({ atNs: String(process.hrtime.bigint()), epochMs: performance.timeOrigin + performance.now(), pid: process.pid, ...data })}\n`,
     );
   record({ event: "runtime", execPath: process.execPath, versions: process.versions });

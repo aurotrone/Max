@@ -1,5 +1,5 @@
 import type { Selectable } from "kysely";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 
 export const sessionEntryWindowColumns = [
   "session_id",
@@ -31,7 +31,7 @@ export const sessionEntryWindowColumns = [
 ] as const;
 
 export type SessionEntryWindowRow = Pick<
-  Selectable<AurotroneAgentKyselyDatabase["session_windows"]>,
+  Selectable<MaxAgentKyselyDatabase["session_windows"]>,
   (typeof sessionEntryWindowColumns)[number]
 >;
 

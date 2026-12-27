@@ -34,8 +34,8 @@ function createExecutorHarness(prepareArguments: NonNullable<AnyAgentTool["prepa
       executor({
         tool,
         toolName: "memory_search",
-        toolId: "aurotrone:memory-core:memory_search",
-        source: "aurotrone",
+        toolId: "max:memory-core:memory_search",
+        source: "max",
         sourceName: "memory-core",
         toolCallId: "call",
         input,

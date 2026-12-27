@@ -3,15 +3,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CopilotClient } from "@microsoft/copilot-sdk";
 import type { CreateSessionOptions } from "@microsoft/copilot-sdk";
-import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { createMaxCodingTools } from "max/plugin-sdk/agent-harness";
 import type {
   AgentMessage,
   AgentHarnessAttemptParamsV2 as AgentHarnessAttemptParams,
   AgentHarnessV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { runInHarnessToolAuthorityForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { runInHarnessToolAuthorityForTest } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createCopilotAgentHarness } from "../harness.js";
 import { createCopilotTestHostCapabilities } from "./host-capability.test-support.js";
@@ -64,12 +64,12 @@ type LiveAttemptFacts =
       resolvedApiKey: string;
     };
 
-vi.mock("aurotrone/plugin-sdk/agent-harness", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness")>();
+vi.mock("max/plugin-sdk/agent-harness", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/agent-harness")>();
 
   return {
     ...actual,
-    createAurotroneCodingTools: vi.fn(() => [
+    createMaxCodingTools: vi.fn(() => [
       {
         name: liveToolState.toolName,
         label: liveToolState.toolName,
@@ -105,7 +105,7 @@ vi.mock("aurotrone/plugin-sdk/agent-harness", async (importOriginal) => {
       {
         name: liveToolState.spawnToolName,
         label: liveToolState.spawnToolName,
-        description: "Spawn an Aurotrone session for delegated work.",
+        description: "Spawn an Max session for delegated work.",
         parameters: {
           type: "object",
           additionalProperties: false,
@@ -147,7 +147,7 @@ vi.mock("aurotrone/plugin-sdk/agent-harness", async (importOriginal) => {
   };
 });
 
-const LIVE = isLiveTestEnabled(["AUROTRONE_COPILOT_AGENT_LIVE_TEST"]);
+const LIVE = isLiveTestEnabled(["MAX_COPILOT_AGENT_LIVE_TEST"]);
 const AUTH_MODE = resolveLiveAuthMode();
 const describeLive = LIVE && AUTH_MODE ? describe : describe.skip;
 let liveAttemptFacts: LiveAttemptFacts;
@@ -158,7 +158,7 @@ function readNonEmptyEnv(name: string): string | undefined {
 }
 
 function resolveLiveAuthMode(): LiveAuthMode | undefined {
-  const explicitCopilotToken = readNonEmptyEnv("AUROTRONE_COPILOT_AGENT_LIVE_TOKEN");
+  const explicitCopilotToken = readNonEmptyEnv("MAX_COPILOT_AGENT_LIVE_TOKEN");
   if (explicitCopilotToken) {
     return { kind: "github-copilot", gitHubToken: explicitCopilotToken };
   }
@@ -167,7 +167,7 @@ function resolveLiveAuthMode(): LiveAuthMode | undefined {
     return {
       apiKey,
       kind: "openai-byok",
-      modelId: readNonEmptyEnv("AUROTRONE_COPILOT_AGENT_LIVE_MODEL") ?? OPENAI_DEFAULT_MODEL,
+      modelId: readNonEmptyEnv("MAX_COPILOT_AGENT_LIVE_MODEL") ?? OPENAI_DEFAULT_MODEL,
     };
   }
   const fallbackCopilotToken = readNonEmptyEnv("GITHUB_TOKEN") ?? readNonEmptyEnv("GH_TOKEN");
@@ -275,7 +275,7 @@ async function resolveLiveAttemptFacts(
     await client.start();
     const catalog = await client.rpc.models.list({});
     const available = catalog.models.filter((model) => model.policy?.state !== "disabled");
-    const requestedModel = readNonEmptyEnv("AUROTRONE_COPILOT_AGENT_LIVE_MODEL");
+    const requestedModel = readNonEmptyEnv("MAX_COPILOT_AGENT_LIVE_MODEL");
     if (requestedModel) {
       const availableRequestedModel =
         requestedModel === "fusion"
@@ -353,7 +353,7 @@ async function createAttemptParams(params: {
   const now = Date.now();
   const sessionId = `copilot-live-smoke-session-${now}`;
   const sessionKey = "agent:copilot-live-smoke:main";
-  const storePath = join(params.copilotHome, "aurotrone-agent.sqlite");
+  const storePath = join(params.copilotHome, "max-agent.sqlite");
   const userMessage = { content: params.prompt, role: "user", timestamp: now } as const;
   await upsertSessionEntry({
     agentId: "copilot-live-smoke",
@@ -371,7 +371,7 @@ async function createAttemptParams(params: {
     authProfileId: params.facts.authProfileId,
     copilotHome: params.copilotHome,
     cwd: process.cwd(),
-    hostCapabilities: createCopilotTestHostCapabilities(createAurotroneCodingTools),
+    hostCapabilities: createCopilotTestHostCapabilities(createMaxCodingTools),
     messages: [userMessage],
     model: params.facts.model,
     modelId: params.facts.model.id,
@@ -382,7 +382,7 @@ async function createAttemptParams(params: {
             "github-copilot/fusion": {
               params: {
                 fusionTier:
-                  readNonEmptyEnv("AUROTRONE_COPILOT_AGENT_LIVE_FUSION_TIER") ?? "standard",
+                  readNonEmptyEnv("MAX_COPILOT_AGENT_LIVE_FUSION_TIER") ?? "standard",
               },
             },
           },
@@ -426,7 +426,7 @@ describeLive("copilot agent runtime live smoke", () => {
     if (!AUTH_MODE) {
       throw new Error("Copilot live smoke requires a Copilot token or OPENAI_API_KEY");
     }
-    const modelHome = await createTempDir("aurotrone-copilot-live-model-");
+    const modelHome = await createTempDir("max-copilot-live-model-");
     try {
       liveAttemptFacts = await resolveLiveAttemptFacts(AUTH_MODE, modelHome);
     } finally {
@@ -441,7 +441,7 @@ describeLive("copilot agent runtime live smoke", () => {
     const streamedTexts: string[] = [];
     const finalEventTypes: string[] = [];
     const prompt = `Use the ${liveToolState.toolName} tool exactly once with text '${liveToolState.expectedText}', then reply with one short sentence.`;
-    const copilotHome = await createTempDir("aurotrone-copilot-live-");
+    const copilotHome = await createTempDir("max-copilot-live-");
     const facts = liveAttemptFacts;
     const modelId = facts.model.id;
     const pool = createLivePool();
@@ -565,10 +565,10 @@ describeLive("copilot agent runtime live smoke", () => {
     }
   }, 180_000);
 
-  it("delegates user-followed deliverable work through a visible Aurotrone session", async () => {
+  it("delegates user-followed deliverable work through a visible Max session", async () => {
     liveToolState.spawnCalls.length = 0;
     const streamedTexts: string[] = [];
-    const copilotHome = await createTempDir("aurotrone-copilot-live-delegation-");
+    const copilotHome = await createTempDir("max-copilot-live-delegation-");
     const facts = liveAttemptFacts;
     const modelId = facts.model.id;
     const pool = createLivePool();

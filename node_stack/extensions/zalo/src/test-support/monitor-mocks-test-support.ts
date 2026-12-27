@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createEmptyPluginRegistry,
   createRuntimeEnv,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { vi } from "vitest";
 import type { ResolvedZaloAccount } from "../types.js";
 
@@ -56,9 +56,9 @@ export const {
 } = apiMocks;
 
 function installLifecycleModuleMocks() {
-  vi.doMock("aurotrone/plugin-sdk/channel-outbound", async () => {
-    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-outbound")>(
-      "aurotrone/plugin-sdk/channel-outbound",
+  vi.doMock("max/plugin-sdk/channel-outbound", async () => {
+    const actual = await vi.importActual<typeof import("max/plugin-sdk/channel-outbound")>(
+      "max/plugin-sdk/channel-outbound",
     );
     return {
       ...actual,
@@ -86,10 +86,10 @@ const importCachedWebhookModule = createLazyRuntimeModule(
 
 export async function resetLifecycleTestState() {
   waitForLifecycleIngressIdle = undefined;
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   if (lifecycleStateDir) {
     await fs.rm(lifecycleStateDir, {
       recursive: true,
@@ -100,9 +100,9 @@ export async function resetLifecycleTestState() {
     lifecycleStateDir = undefined;
   }
   if (previousLifecycleStateDir === undefined) {
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
   } else {
-    process.env.AUROTRONE_STATE_DIR = previousLifecycleStateDir;
+    process.env.MAX_STATE_DIR = previousLifecycleStateDir;
     previousLifecycleStateDir = undefined;
   }
   vi.clearAllMocks();
@@ -128,11 +128,11 @@ export async function loadCachedLifecycleMonitorModule(key: string): Promise<Mon
 export async function prepareLifecycleIngress() {
   const core = getZaloRuntimeMock() as PluginRuntime;
   if (!lifecycleStateDir) {
-    previousLifecycleStateDir = process.env.AUROTRONE_STATE_DIR;
+    previousLifecycleStateDir = process.env.MAX_STATE_DIR;
     lifecycleStateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-zalo-lifecycle-")),
+      await fs.mkdtemp(path.join(resolvePreferredMaxTmpDir(), "max-zalo-lifecycle-")),
     );
-    process.env.AUROTRONE_STATE_DIR = lifecycleStateDir;
+    process.env.MAX_STATE_DIR = lifecycleStateDir;
   }
   const stateDir = lifecycleStateDir;
   core.state.openChannelIngressQueue = (<T>(options: { accountId?: string }) =>
@@ -152,7 +152,7 @@ export async function waitForLifecycleIngress() {
 
 export async function startWebhookLifecycleMonitor(params: {
   account: ResolvedZaloAccount;
-  config: AurotroneConfig;
+  config: MaxConfig;
   cacheKey: string;
 }) {
   const { account, config, cacheKey } = params;
@@ -161,7 +161,7 @@ export async function startWebhookLifecycleMonitor(params: {
   setActivePluginRegistry(registry);
   const abort = new AbortController();
   const runtime = createRuntimeEnv();
-  const { normalizeSecretInputString } = await import("aurotrone/plugin-sdk/secret-input");
+  const { normalizeSecretInputString } = await import("max/plugin-sdk/secret-input");
   const { monitorZaloProvider } = await loadCachedLifecycleMonitorModule(cacheKey);
   const run = monitorZaloProvider({
     token: "zalo-token",

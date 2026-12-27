@@ -282,7 +282,7 @@ export function respondControlUiAssetsUnavailable(res: ServerResponse, root?: Co
     root?.kind === "preparing"
       ? "Web app assets are being prepared. Try again shortly."
       : root?.kind === "failed"
-        ? "Web app assets could not be prepared. Check the Gateway logs or run `aurotrone doctor --fix`."
+        ? "Web app assets could not be prepared. Check the Gateway logs or run `max doctor --fix`."
         : root?.kind === "invalid" && root.path
           ? `Web app assets not found at ${root.path}. Build them with \`pnpm ui:build\` (auto-installs UI deps), or update gateway.controlUi.root.`
           : CONTROL_UI_ASSETS_MISSING_MESSAGE;
@@ -321,7 +321,7 @@ export async function sendControlUiHtmlBody(
     res.removeHeader("Content-Encoding");
     res.setHeader("Cache-Control", "no-store");
     res.removeHeader("Content-Security-Policy");
-    res.removeHeader("X-Aurotrone-Session-Entry");
+    res.removeHeader("X-Max-Session-Entry");
     respondPlainText(res, 403, "Session access changed. Reload the conversation or log in again.");
     return;
   }

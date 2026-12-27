@@ -9,7 +9,7 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
 import {
   assertSessionTranscriptHot,
   readHotSessionTranscriptSnapshot,
@@ -29,7 +29,7 @@ function fixture() {
   const db = openNodeSqliteDatabase(filename);
   databases.push(db);
   db.exec(`PRAGMA journal_mode = WAL;
-    ${AUROTRONE_AGENT_SCHEMA_SQL}
+    ${MAX_AGENT_SCHEMA_SQL}
     INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at)
     VALUES ('agent:main:cold-facts', 'cold-facts', '{}', 1);
     INSERT INTO session_windows (session_id, session_key, created_at, updated_at)

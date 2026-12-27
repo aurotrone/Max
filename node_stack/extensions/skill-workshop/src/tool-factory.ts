@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
 import { buildSkillWorkshopPromptSection, SKILL_WORKSHOP_TOOL_NAME } from "./prompt.js";
 import { readWorkshopRuntimeConfig } from "./runtime.js";
 import { resolveSkillWorkshopToolConstructionBlock } from "./tool-availability.js";
@@ -10,7 +10,7 @@ import { createSkillWorkshopTool } from "./tool.js";
 
 const WORKSHOP_PLUGIN_ID = "skill-workshop";
 
-function createConfiguredSkillWorkshopTool(ctx: AurotronePluginToolContext<2>) {
+function createConfiguredSkillWorkshopTool(ctx: MaxPluginToolContext<2>) {
   if (resolveSkillWorkshopToolConstructionBlock({ sandboxed: ctx.sandboxed })) {
     return null;
   }
@@ -18,7 +18,7 @@ function createConfiguredSkillWorkshopTool(ctx: AurotronePluginToolContext<2>) {
     ctx.backgroundRun?.ownerPluginId === WORKSHOP_PLUGIN_ID
       ? ctx.backgroundRun.sourceSessionKey
       : undefined;
-  const config: AurotroneConfig =
+  const config: MaxConfig =
     ctx.config ?? ctx.getRuntimeConfig?.() ?? ctx.runtimeConfig ?? readWorkshopRuntimeConfig();
   const sessionKey = ctx.sessionKey?.trim();
   const runId = ctx.runId?.trim();
@@ -33,7 +33,7 @@ function createConfiguredSkillWorkshopTool(ctx: AurotronePluginToolContext<2>) {
   });
 }
 
-export function registerSkillWorkshopTool(api: AurotronePluginApi): void {
+export function registerSkillWorkshopTool(api: MaxPluginApi): void {
   api.registerTool(
     { contextVersion: 2, create: (ctx) => createConfiguredSkillWorkshopTool(ctx) },
     {

@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
 import { formatCliCommand } from "../cli/command-format.js";
 import { renderGatewayServiceStartHints } from "../cli/daemon-cli/shared.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
 import { resolveLaunchAgentLabel } from "../daemon/launchd-label.js";
 import { executeGitCommand } from "../infra/git-exec.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { resolveDiagnosticProcessEnv } from "../infra/process-env.js";
 import { resolveUpdateInstallKind } from "../infra/update-check.js";
 import { readWindowsProcessStartTimeSync } from "../infra/windows-process-start.js";
@@ -16,11 +16,11 @@ import type { RuntimeEnv } from "../runtime.js";
 export async function formatUpdateDoctorServiceStopRefusal(
   env: NodeJS.ProcessEnv,
 ): Promise<string> {
-  const stop = formatCliCommand("aurotrone gateway stop", env);
+  const stop = formatCliCommand("max gateway stop", env);
   const lines = [
     "The update parent must stop the managed Gateway before Doctor maintenance; Doctor left the service unchanged.",
     "The managed Gateway is still loaded or running. If the stop command already returned successfully, its managed-service shutdown did not complete.",
-    `After the current update exits, run ${stop} from an independent shell, then retry ${formatCliCommand("aurotrone update repair", env)}.`,
+    `After the current update exits, run ${stop} from an independent shell, then retry ${formatCliCommand("max update repair", env)}.`,
   ];
   if (process.platform === "darwin") {
     const { resolveLaunchAgentGuiDomain } = await import("../daemon/launchd-runtime.js");
@@ -153,15 +153,15 @@ export async function resolveUpdateDoctorGitRecovery(
   } = {},
 ): Promise<{ message: string; commands: string[] } | undefined> {
   if (
-    process.env.AUROTRONE_UPDATE_IN_PROGRESS !== "1" ||
-    process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE !== "1" ||
-    process.env.AUROTRONE_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART !== "1"
+    process.env.MAX_UPDATE_IN_PROGRESS !== "1" ||
+    process.env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE !== "1" ||
+    process.env.MAX_UPDATE_PARENT_SUPPORTS_GATEWAY_RESTART !== "1"
   ) {
     return undefined;
   }
   const root =
     params.root === undefined
-      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
+      ? await resolveMaxPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
       : params.root;
   if (!root || (await resolveUpdateInstallKind(root).catch(() => "unknown")) !== "git") {
     return undefined;
@@ -196,7 +196,7 @@ export async function resolveUpdateDoctorGitRecovery(
       "After the updater exits, run each command from an independent shell only after the previous one succeeds:",
       shellCommand,
       `Service hints (choose the appropriate one): ${renderGatewayServiceStartHints().join("; ")}`,
-      "Fix the refusal cause, then rerun aurotrone update. Once the upgrade succeeds, subsequent updates validate before activation.",
+      "Fix the refusal cause, then rerun max update. Once the upgrade succeeds, subsequent updates validate before activation.",
     ].join("\n"),
   };
 }
@@ -205,7 +205,7 @@ export async function recordDeferredUpdateDoctorWarning(
   message: string,
   runtime: Pick<RuntimeEnv, "error">,
 ): Promise<void> {
-  const runId = process.env.AUROTRONE_UPDATE_RUN_ID?.trim();
+  const runId = process.env.MAX_UPDATE_RUN_ID?.trim();
   if (!runId) {
     return;
   }

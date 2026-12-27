@@ -53,7 +53,7 @@ describe("runCronIsolatedAgentTurn — payload.fallbacks", () => {
   });
 
   it.each([
-    { name: "a different embedded runtime", runtime: "aurotrone", cli: false },
+    { name: "a different embedded runtime", runtime: "max", cli: false },
     { name: "a CLI execution path", runtime: "codex", cli: true },
   ])("fails closed before executing stored Codex authority on $name", async ({ runtime, cli }) => {
     harness.mockRunCronFallbackPassthrough();
@@ -70,7 +70,7 @@ describe("runCronIsolatedAgentTurn — payload.fallbacks", () => {
 
   it("does not persist an authority-incompatible fallback on the run continuation", async () => {
     harness.resolveEffectiveAgentRuntimeMock.mockImplementation(
-      ({ provider }: { provider: string }) => (provider === "openai" ? "codex" : "aurotrone"),
+      ({ provider }: { provider: string }) => (provider === "openai" ? "codex" : "max"),
     );
     harness.runEmbeddedAgentMock.mockRejectedValueOnce(new Error("primary failed"));
     harness.runWithModelFallbackMock.mockImplementation(

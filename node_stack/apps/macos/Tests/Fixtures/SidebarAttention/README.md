@@ -12,7 +12,7 @@ Build after the repository's native resources have been generated:
 
 ```sh
 swift build --package-path apps/macos/Tests/Fixtures/SidebarAttention \
-  --scratch-path /tmp/aurotrone-sidebar-attention-fixture
+  --scratch-path /tmp/max-sidebar-attention-fixture
 ```
 
 For before screenshots, copy this fixture directory into the baseline checkout

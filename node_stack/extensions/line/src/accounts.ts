@@ -1,15 +1,15 @@
-import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "max/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "aurotrone/plugin-sdk/account-id";
+} from "max/plugin-sdk/account-id";
 import {
   resolveAccountEntry,
   resolveListedDefaultAccountId,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/account-resolution";
-import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/account-resolution";
+import { tryReadSecretFileSync } from "max/plugin-sdk/secret-file-runtime";
 import type {
   LineAccountConfig,
   LineConfig,
@@ -77,7 +77,7 @@ function resolveLineCredential(params: {
 }
 
 export function resolveLineAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
 }): ResolvedLineAccount {
   const cfg = params.cfg;
@@ -137,7 +137,7 @@ export function resolveLineAccount(params: {
   };
 }
 
-export function listLineAccountIds(cfg: AurotroneConfig): string[] {
+export function listLineAccountIds(cfg: MaxConfig): string[] {
   const lineConfig = cfg.channels?.line as LineConfig | undefined;
   const accounts = lineConfig?.accounts;
   const ids = new Set<string>();
@@ -159,7 +159,7 @@ export function listLineAccountIds(cfg: AurotroneConfig): string[] {
   return Array.from(ids);
 }
 
-export function resolveDefaultLineAccountId(cfg: AurotroneConfig): string {
+export function resolveDefaultLineAccountId(cfg: MaxConfig): string {
   return resolveListedDefaultAccountId({
     accountIds: listLineAccountIds(cfg),
     configuredDefaultAccountId: normalizeOptionalAccountId(

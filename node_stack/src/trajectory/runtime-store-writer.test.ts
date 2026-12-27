@@ -21,15 +21,15 @@ import { createDiagnosticEmbeddedRunOwner } from "../logging/diagnostic-run-acti
 import { fileLogTransport } from "../logging/logger-file-transport.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { appendTrajectoryLog } from "./runtime-log-store.js";
 import * as logs from "./runtime-log.js";
 import { createSqliteTrajectoryRuntimeSink } from "./runtime-store-writer.js";
@@ -68,15 +68,15 @@ type Target = { agentId: string; sessionId: string; sessionKey: string; storePat
 
 function withTrajectoryState(
   sessionId: string,
-  run: (fixture: { state: AurotroneTestState; target: Target }) => Promise<void>,
+  run: (fixture: { state: MaxTestState; target: Target }) => Promise<void>,
   initial: { activeWriterRunId?: string } = {},
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId,
       sessionKey: `agent:main:${sessionId}`,
-      storePath: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+      storePath: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
     };
     await replaceSessionEntry(target, { sessionId, updatedAt: 1, ...initial });
     return run({ state, target });
@@ -101,7 +101,7 @@ async function createRecorder(
 }
 
 async function createSink(
-  state: AurotroneTestState,
+  state: MaxTestState,
   target: Target,
   maxRuntimeFileBytes = 1024 * 1024,
 ) {
@@ -128,7 +128,7 @@ it("preserves legacy text and compressed events across two recorders and retires
       text: Array.from({ length: 900 }, (_, i) => hash("sha256", String(i))).join("🦞"),
     };
     appendSqliteTrajectoryRuntimeEvents(target, events);
-    const database = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    const database = openMaxAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const stored = database.db
       .prepare("SELECT sum(length(event_payload)) AS bytes FROM trajectory_runtime_events")
       .get()?.bytes;
@@ -178,7 +178,7 @@ it("preserves legacy text and compressed events across two recorders and retires
 
 it("applies the global budget even when migration takes multiple batches", async () => {
   await withTrajectoryState("active", async ({ target }) => {
-    const db = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath }).db;
+    const db = openMaxAgentDatabase({ agentId: target.agentId, path: target.storePath }).db;
     db.exec(`
       WITH RECURSIVE ids(id) AS (VALUES (1) UNION ALL SELECT id+1 FROM ids WHERE id<129)
       INSERT INTO session_windows(session_id,session_key,created_at,updated_at)
@@ -199,7 +199,7 @@ it("applies the global budget even when migration takes multiple batches", async
 });
 
 it("keeps the native global budget when migrating a UTF-16 session", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("utf16.sqlite");
     {
       using seed = new DatabaseSync(storePath);
@@ -421,7 +421,7 @@ it("trims only acknowledged log runs on the next write", async () => {
     setRuntimeConfigSnapshot(config);
     const now = Date.parse("2026-12-01T00:00:00Z");
     vi.spyOn(Date, "now").mockReturnValue(now);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: target.agentId,
       path: target.storePath,
       env: state.env,
@@ -471,8 +471,8 @@ it("trims only acknowledged log runs on the next write", async () => {
 it("persists repeated events and retains the worker owner without a main-thread database", async () => {
   await withTrajectoryState("trajectory-duplicates", async ({ target, state }) => {
     const databaseOptions = { agentId: target.agentId, path: target.storePath, env: state.env };
-    expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    expect(getMaxAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+    await closeMaxAgentDatabasesAsync(state.stateDir);
     const scans = vi.spyOn(logs, "trajectoryLogFiles");
     const publications = vi.spyOn(logs, "publishTrajectoryLog");
     const sink = await createSink(state, target);
@@ -515,7 +515,7 @@ it("persists repeated events and retains the worker owner without a main-thread 
     expect(syncCalls).toBe(0);
     expect(sink.describeFlushState()).toBeUndefined();
     expect(await loadSqliteTrajectoryRuntimeEvents(target)).toEqual([event, event]);
-    expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
     const write = fileLogTransport.writeBatch;
     vi.spyOn(fileLogTransport, "writeBatch").mockImplementationOnce(async (batch) => {
       await write(batch);
@@ -526,7 +526,7 @@ it("persists repeated events and retains the worker owner without a main-thread 
     await retention.accepted;
     expect(await loadSqliteTrajectoryRuntimeEvents(target)).toEqual([event, event, event]);
     expect([scans.mock.calls.length, publications.mock.calls.length]).toEqual([1, 1]);
-    expect(getAurotroneAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(databaseOptions)).toBeUndefined();
   });
 });
 
@@ -545,7 +545,7 @@ it("keeps a large eight-event turn in one append across writer yields", async ()
     for (const [index, event] of events.entries()) {
       sink.write(event, lines[index]!);
       if (index === 5) {
-        await runAurotroneAgentWriteAdmission(
+        await runMaxAgentWriteAdmission(
           { agentId: target.agentId, path: target.storePath, env: state.env },
           () => {},
         );
@@ -771,7 +771,7 @@ it("protects old runs from rolling and global trim after enabling the guard on a
     });
     const cap = trajectoryEventBytes([old]) + 16;
     const recorder = await createRecorder(target, { maxRuntimeFileBytes: cap, runId: "new-run" });
-    const database = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    const database = openMaxAgentDatabase({ agentId: target.agentId, path: target.storePath });
     database.db
       .prepare(
         "INSERT INTO trajectory_runtime_events(session_id, seq, run_id, event_json, created_at) VALUES (?, 0, ?, ?, ?)",

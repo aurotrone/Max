@@ -1,7 +1,7 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiView } from "aurotrone/plugin-sdk/control-ui";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiView } from "max/plugin-sdk/control-ui";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createSignal, Match, Show, Switch } from "solid-js";
 import { workboardReadAccess, type WorkboardReadAccess } from "../../api/gateway.ts";
 import type { GatewaySessionRow } from "../../api/types.ts";

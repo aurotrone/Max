@@ -4,8 +4,8 @@ FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b
 
 # Smoke images are pinned and short-lived, so skip distro upgrades here and
 # spend the time budget on installer coverage instead.
-RUN --mount=type=cache,id=aurotrone-install-sh-smoke-apt-cache,target=/var/cache/apt,sharing=locked \
-  --mount=type=cache,id=aurotrone-install-sh-smoke-apt-lists,target=/var/lib/apt,sharing=locked \
+RUN --mount=type=cache,id=max-install-sh-smoke-apt-cache,target=/var/cache/apt,sharing=locked \
+  --mount=type=cache,id=max-install-sh-smoke-apt-lists,target=/var/lib/apt,sharing=locked \
   set -eux; \
   for attempt in 1 2 3; do \
     if apt-get update -o Acquire::Retries=3 -o APT::Update::Error-Mode=any; then break; fi; \
@@ -25,6 +25,6 @@ RUN --mount=type=cache,id=aurotrone-install-sh-smoke-apt-cache,target=/var/cache
 
 COPY install-sh-common/cli-verify.sh /usr/local/install-sh-common/cli-verify.sh
 COPY install-sh-common/version-parse.sh /usr/local/install-sh-common/version-parse.sh
-COPY --chmod=755 install-sh-smoke/run.sh /usr/local/bin/aurotrone-install-smoke
+COPY --chmod=755 install-sh-smoke/run.sh /usr/local/bin/max-install-smoke
 
-ENTRYPOINT ["/usr/local/bin/aurotrone-install-smoke"]
+ENTRYPOINT ["/usr/local/bin/max-install-smoke"]

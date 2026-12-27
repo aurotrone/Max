@@ -2,9 +2,9 @@ import {
   createStreamingDirectiveAccumulator,
   prepareAgentRunTerminalReply,
   type StreamingDirectiveAccumulator,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
+import { readStringField as readString } from "max/plugin-sdk/string-coerce-runtime";
 import { readCodexAsyncQuestions, type CodexAsyncQuestion } from "./async-questions.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {

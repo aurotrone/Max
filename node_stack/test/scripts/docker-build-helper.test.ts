@@ -120,7 +120,7 @@ function fixtureEventBeforeSettlement(
 const PACKAGE_BUILDER_NODE_SCRIPT = `node() {
   local script="$1"
   shift
-  if [[ "$script" != "$DOCKER_E2E_PACKAGE_LIB_DIR/../package-aurotrone-for-docker.mjs" ]]; then
+  if [[ "$script" != "$DOCKER_E2E_PACKAGE_LIB_DIR/../package-max-for-docker.mjs" ]]; then
     command node "$script" "$@"
     return
   fi
@@ -154,14 +154,14 @@ const PACKAGE_BUILD_CONTEXT_PROBE_SCRIPT = `docker_build_run() {
   local arg
   for arg in "$@"; do
     case "$arg" in
-      aurotrone_package=*)
-        build_context="\${arg#aurotrone_package=}"
+      max_package=*)
+        build_context="\${arg#max_package=}"
         ;;
     esac
   done
 
   test -n "$build_context"
-  test -f "$build_context/aurotrone-current.tgz"
+  test -f "$build_context/max-current.tgz"
   printf "%s\\n" "$build_context" >"$TMPDIR/build-context-seen"
 }`;
 
@@ -170,8 +170,8 @@ trap '' TERM
 trap - HUP
 original_traps="$(trap -p INT TERM HUP)"`;
 
-const RESET_RESOURCE_LIMITS = `unset AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS
-unset AUROTRONE_DOCKER_E2E_MEMORY AUROTRONE_DOCKER_E2E_CPUS AUROTRONE_DOCKER_E2E_PIDS_LIMIT`;
+const RESET_RESOURCE_LIMITS = `unset MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS
+unset MAX_DOCKER_E2E_MEMORY MAX_DOCKER_E2E_CPUS MAX_DOCKER_E2E_PIDS_LIMIT`;
 
 function strictTimeoutScript(logAs?: "timeout" | "gtimeout"): string {
   const logPrefix = logAs === "gtimeout" ? "gtimeout:" : "";
@@ -223,12 +223,12 @@ const DOCKER_CIDFILE_PROBE = `local cidfile=""
 const HELPER_PATH = "scripts/lib/docker-build.sh";
 const DOCKER_E2E_PACKAGE_HELPER_PATH = "scripts/lib/docker-e2e-package.sh";
 const DOCKER_E2E_IMAGE_HELPER_PATH = "scripts/lib/docker-e2e-image.sh";
-const AUROTRONE_E2E_INSTANCE_HELPER_PATH = "scripts/lib/aurotrone-e2e-instance.sh";
+const MAX_E2E_INSTANCE_HELPER_PATH = "scripts/lib/max-e2e-instance.sh";
 const DOCKER_PACKAGE_INSTALL_E2E_PATH = "scripts/e2e/docker-package-install.sh";
 const SURVIVOR_SERVICE_SHOW_ARGS = [
   "--user",
   "show",
-  "aurotrone-gateway.service",
+  "max-gateway.service",
   "--property",
   "Id,ActiveState,SubState,Result,NRestarts,StartLimitBurst,MainPID,ExecMainStatus,ExecMainCode,KillMode,TasksCurrent,MemoryCurrent",
 ];
@@ -260,10 +260,10 @@ const SANDBOX_BROWSER_SIDECAR_DOCKER_E2E_PATH = "scripts/e2e/sandbox-browser-sid
 const SANDBOX_BROWSER_SIDECAR_SCENARIO_PATH =
   "scripts/e2e/lib/sandbox-browser-sidecar/scenario.mjs";
 
-const CURRENT_INSTALL_PROBE_SETUP = `source "$ROOT_DIR/${AUROTRONE_E2E_INSTANCE_HELPER_PATH}"
+const CURRENT_INSTALL_PROBE_SETUP = `source "$ROOT_DIR/${MAX_E2E_INSTANCE_HELPER_PATH}"
 source "$ROOT_DIR/${UPGRADE_SURVIVOR_UPDATE_RESTART_AUTH_PATH}"
 install_update_restart_systemctl_shim() { :; }
-aurotrone_e2e_maybe_timeout() {
+max_e2e_maybe_timeout() {
   shift
   "$@"
 }`;
@@ -282,7 +282,7 @@ function extractUpgradeSurvivorPayload(script: string) {
 type ContainerCleanupEvent = { command: string; args: string[]; content?: string };
 
 function containerCleanupFixture(scenario: string) {
-  const root = realpathSync(tempDirs.make("aurotrone-container-cleanup-"));
+  const root = realpathSync(tempDirs.make("max-container-cleanup-"));
   writeFileSync(join(root, "package.json"), JSON.stringify({ type: "commonjs" }));
   const temp = join(root, "temp with spaces");
   const bin = join(root, "bin");
@@ -306,7 +306,7 @@ const record = (command, args, extra = {}) => fs.appendFileSync(
     timeout: PASSTHROUGH_TIMEOUT_SCRIPT,
     node: `#!/bin/bash
 case "$1" in
-  */aurotrone-test-state.mts | */aurotrone-test-state.mjs) printf 'export AUROTRONE_TEST_FAST=1\\n' ;;
+  */max-test-state.mts | */max-test-state.mjs) printf 'export MAX_TEST_FAST=1\\n' ;;
   *) exec ${shellQuote(process.execPath)} "$@" ;;
 esac
 `,
@@ -362,12 +362,12 @@ if (scenario === "signal") {
     PATH: `${bin}:/usr/bin:/bin`,
     HOME: root,
     TMPDIR: temp,
-    AUROTRONE_STATE_DIR: join(root, "state"),
-    AUROTRONE_CONFIG_PATH: join(root, "absent-config"),
-    AUROTRONE_SKIP_DOCKER_BUILD: "1",
-    AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-    AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS: "2",
-    AUROTRONE_DOCKER_E2E_CONTAINER_TERM_GRACE_SECONDS: "1",
+    MAX_STATE_DIR: join(root, "state"),
+    MAX_CONFIG_PATH: join(root, "absent-config"),
+    MAX_SKIP_DOCKER_BUILD: "1",
+    MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+    MAX_DOCKER_E2E_AVAILABLE_CPUS: "2",
+    MAX_DOCKER_E2E_CONTAINER_TERM_GRACE_SECONDS: "1",
     FIXTURE_EVENTS: eventsPath,
     FIXTURE_RUN_LOG: log,
     FIXTURE_SCENARIO: scenario,
@@ -410,7 +410,7 @@ function expectContainerCleanup(
   expect(readFileSync(join(fixture.root, "retained-evidence"), "utf8")).toBe("keep evidence");
   expect(readFileSync(join(fixture.temp, "unrelated-sentinel"), "utf8")).toBe("keep sentinel");
   expect(
-    readdirSync(fixture.temp).filter((name) => name.startsWith("aurotrone-docker-e2e-container.")),
+    readdirSync(fixture.temp).filter((name) => name.startsWith("max-docker-e2e-container.")),
   ).toEqual([]);
 }
 
@@ -453,9 +453,9 @@ function captureSurvivorDiagnostics(artifacts: string, env: NodeJS.ProcessEnv) {
 }
 
 function survivorPostCoreFixture() {
-  const workDir = realpathSync(tempDirs.make("aurotrone-survivor-post-core-"));
+  const workDir = realpathSync(tempDirs.make("max-survivor-post-core-"));
   const artifacts = join(workDir, "artifacts");
-  const resultDir = join(workDir, "aurotrone-update-post-core-fixture");
+  const resultDir = join(workDir, "max-update-post-core-fixture");
   mkdirSync(artifacts);
   mkdirSync(resultDir);
   const resultPath = join(resultDir, "plugins.json");
@@ -469,11 +469,11 @@ function survivorPostCoreFixture() {
       ...process.env,
       HOME: workDir,
       TMPDIR: workDir,
-      AUROTRONE_STATE_DIR: workDir,
-      AUROTRONE_CONFIG_PATH: join(workDir, "absent"),
-      AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-      AUROTRONE_UPDATE_POST_CORE: "1",
-      AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: resultPath,
+      MAX_STATE_DIR: workDir,
+      MAX_CONFIG_PATH: join(workDir, "absent"),
+      MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+      MAX_UPDATE_POST_CORE: "1",
+      MAX_UPDATE_POST_CORE_RESULT_PATH: resultPath,
       NODE_OPTIONS: "--no-warnings",
     },
   };
@@ -591,7 +591,7 @@ function doctorSwitchFixture(prefix: string, name?: string, selector = name) {
   const unitPath = join(home, ".config/systemd/user", serviceName);
   writeExecutables(binDir, {
     busctl: readFileSync(DOCTOR_SWITCH_BUSCTL_SHIM_PATH, "utf8").replace(
-      "process.env.AUROTRONE_SYSTEMD_UNIT",
+      "process.env.MAX_SYSTEMD_UNIT",
       JSON.stringify(serviceName),
     ),
     "systemd-exec-start.mjs": readFileSync(DOCTOR_SWITCH_SYSTEMD_EXEC_START_PATH, "utf8"),
@@ -599,7 +599,7 @@ function doctorSwitchFixture(prefix: string, name?: string, selector = name) {
   const env = {
     HOME: home,
     PATH: `${binDir}:${process.env.PATH}`,
-    AUROTRONE_SYSTEMD_UNIT: selector ?? serviceName,
+    MAX_SYSTEMD_UNIT: selector ?? serviceName,
     XDG_RUNTIME_DIR: join(home, "runtime"),
     DBUS_SESSION_BUS_ADDRESS: `unix:path=${join(home, "runtime", "bus")}`,
   };
@@ -658,9 +658,9 @@ process.stdout.write(${JSON.stringify(JSON.stringify({ stopTimeoutMs, killMode: 
   return spawn(process.execPath, [supervisorPath], {
     env: {
       ...process.env,
-      AUROTRONE_SYSTEMCTL_SHIM_MANAGER_ENV: "{}",
-      AUROTRONE_SYSTEMCTL_SHIM_MANAGER_SCRIPT: policyPath,
-      AUROTRONE_SYSTEMCTL_SHIM_EXEC_START: command,
+      MAX_SYSTEMCTL_SHIM_MANAGER_ENV: "{}",
+      MAX_SYSTEMCTL_SHIM_MANAGER_SCRIPT: policyPath,
+      MAX_SYSTEMCTL_SHIM_EXEC_START: command,
       ...env,
     },
     stdio: "ignore",
@@ -751,7 +751,7 @@ setInterval(() => {}, 1_000);
 }
 
 function survivorProcessGroupFixture(source: string, fastRestart = false) {
-  const root = tempDirs.make("aurotrone-supervisor-group-");
+  const root = tempDirs.make("max-supervisor-group-");
   const pidPath = join(root, "descendant.pid");
   const gatewayPath = join(root, "gateway.mjs");
   const statePath = join(root, "state");
@@ -769,7 +769,7 @@ ${source}`,
     {
       DESCENDANT_PID_FILE: pidPath,
       DESCENDANT_SCRIPT: writeTermIgnoringDescendant(root),
-      AUROTRONE_SYSTEMCTL_SHIM_DAEMON_LOG: join(root, "daemon.log"),
+      MAX_SYSTEMCTL_SHIM_DAEMON_LOG: join(root, "daemon.log"),
       STATE_FILE: statePath,
       STARTS_FILE: startsPath,
       REPLACEMENT_FILE: replacementPath,
@@ -788,7 +788,7 @@ ${source}`,
 }
 
 async function expectSystemctlSettlement(signal: AbortSignal, zombie: boolean): Promise<void> {
-  const workDir = tempDirs.make("aurotrone-systemctl-shim-");
+  const workDir = tempDirs.make("max-systemctl-shim-");
   const binDir = join(workDir, "bin");
   const pidPath = join(workDir, "gateway.pid");
   const childPidPath = join(workDir, "child.pid");
@@ -810,14 +810,14 @@ async function expectSystemctlSettlement(signal: AbortSignal, zombie: boolean): 
     const daemonLog = join(workDir, "gateway.log");
     const fixtureEnv = {
       HOME: workDir,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(workDir, "systemctl.log"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: pidPath,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: daemonLog,
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(workDir, "systemctl.log"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: pidPath,
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: daemonLog,
     };
     const unitDir = join(workDir, ".config/systemd/user");
     mkdirSync(unitDir, { recursive: true });
     writeFileSync(
-      join(unitDir, "aurotrone-gateway.service"),
+      join(unitDir, "max-gateway.service"),
       buildSystemdUnit({
         programArguments: [process.execPath, "gateway"],
       }),
@@ -827,7 +827,7 @@ async function expectSystemctlSettlement(signal: AbortSignal, zombie: boolean): 
       cat: `#!/usr/bin/env bash
 case "\${1:-}" in
   /proc/*/stat)
-    printf 'proc-stat-read\\n' >>"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG"
+    printf 'proc-stat-read\\n' >>"$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG"
     [ "$FAKE_PROC_STAT_MODE" != "unreadable" ] || exit 1
     printf '%s\\n' "$FAKE_PROC_STAT"
     ;;
@@ -835,7 +835,7 @@ case "\${1:-}" in
 esac
 `,
       sleep: `#!/usr/bin/env bash
-printf 'wait\\n' >>"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG"
+printf 'wait\\n' >>"$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG"
 exit 97
 `,
     });
@@ -848,8 +848,8 @@ exit 97
           groupPid: 0,
         }),
       );
-      writeFileSync(fixtureEnv.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "");
-      return spawnSync("bash", [shimPath, "--user", "stop", "aurotrone-gateway.service"], {
+      writeFileSync(fixtureEnv.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "");
+      return spawnSync("bash", [shimPath, "--user", "stop", "max-gateway.service"], {
         encoding: "utf8",
         env: {
           ...process.env,
@@ -867,11 +867,11 @@ exit 97
     for (const procStat of stats) {
       expect(run(procStat, zombie), procStat ?? "unreadable").toBe(zombie ? 0 : 97);
       expect(
-        readFileSync(fixtureEnv.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "utf8")
+        readFileSync(fixtureEnv.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "utf8")
           .trim()
           .split("\n"),
       ).toEqual([
-        "--user stop aurotrone-gateway.service",
+        "--user stop max-gateway.service",
         "proc-stat-read",
         zombie ? "proc-stat-read" : "wait",
       ]);
@@ -940,7 +940,7 @@ function invalidDockerCases(
 
 describe("docker build helper", () => {
   it.each(["0", "1"])("isolates helper snippets from shell hooks at SHLVL=%s", (shellLevel) => {
-    const home = tempDirs.make("aurotrone-docker-shell-hooks-");
+    const home = tempDirs.make("max-docker-shell-hooks-");
     const marker = join(home, "hook-ran");
     const hook = `printf 'unrequested hook\\n' >>${shellQuote(marker)}\nfalse\n`;
     const hookNames = [
@@ -1012,7 +1012,7 @@ exit 0
       exhausted: false,
     },
   ])("classifies $failure build failures", ({ log, transient, exhausted }) => {
-    const logPath = join(tempDirs.make("aurotrone-docker-build-failure-"), "docker-build.log");
+    const logPath = join(tempDirs.make("max-docker-build-failure-"), "docker-build.log");
     writeFileSync(logPath, log);
     const script = repoRootShell`
 LOG_PATH=${shellQuote(logPath)}
@@ -1030,14 +1030,14 @@ ${exhausted ? "" : "! "}docker_build_resource_exhausted_failure "$LOG_PATH" || e
   });
 
   it("cleans all sidecar modes without touching another run on the same Gateway workspace", () => {
-    const workDir = realpathSync(tempDirs.make("aurotrone-sidecar-cleanup-"));
+    const workDir = realpathSync(tempDirs.make("max-sidecar-cleanup-"));
     const binDir = join(workDir, "bin");
     const scenarioRoot = join(workDir, "scenario");
     const buildRoot = join(workDir, "build");
     const containersPath = join(workDir, "containers.json");
     const sessionKey = "agent:main:sandbox-browser-sidecar";
     const workspaceHash = createHash("sha256")
-      .update("/home/appuser/.aurotrone-e2e/workspace")
+      .update("/home/appuser/.max-e2e/workspace")
       .digest("hex")
       .slice(0, 32);
     const unrelated = [
@@ -1082,7 +1082,7 @@ if (args[0] === "ps") {
   const filterIndex = args.indexOf("--filter");
   const filter = filterIndex < 0 ? undefined : args[filterIndex + 1];
   for (const container of containers) {
-    if (!filter || filter === "label=aurotrone.sessionKey=" + container.scopeKey) console.log(container.name);
+    if (!filter || filter === "label=max.sessionKey=" + container.scopeKey) console.log(container.name);
   }
 } else if (args[0] === "rm") {
   fs.writeFileSync(file, JSON.stringify(containers.filter((container) => !args.slice(1).includes(container.name))));
@@ -1097,7 +1097,7 @@ if (args[0] === "ps") {
         env: {
           ...process.env,
           PATH: `${binDir}:${process.env.PATH ?? ""}`,
-          AUROTRONE_DOCKER_SOCKET: join(workDir, "missing.sock"),
+          MAX_DOCKER_SOCKET: join(workDir, "missing.sock"),
         },
       },
       ["sidecar-cleanup", seedContainers, SANDBOX_BROWSER_SIDECAR_DOCKER_E2E_PATH],
@@ -1114,13 +1114,13 @@ if (args[0] === "ps") {
     ["64kb", "cleanup output\n", 2],
     ["0008", "old-cleanup-output-recent\n", 0],
   ] as const)("validates cleanup-smoke log byte limit %s", (limit, log, status) => {
-    const workDir = tempDirs.make("aurotrone-cleanup-smoke-log-tail-");
+    const workDir = tempDirs.make("max-cleanup-smoke-log-tail-");
     const logPath = join(workDir, "cleanup.log");
     writeFileSync(logPath, log);
     const script = `
 set -euo pipefail
 LOG_PATH=${shellQuote(logPath)}
-export AUROTRONE_CLEANUP_SMOKE_LOG_PRINT_BYTES=${limit}
+export MAX_CLEANUP_SMOKE_LOG_PRINT_BYTES=${limit}
 
 ${cleanupSmokeLogTailHelpers()}
 
@@ -1131,7 +1131,7 @@ print_log_tail "$LOG_PATH"
 
     expect(result.status).toBe(status);
     if (status === 2) {
-      expect(result.stderr).toContain("invalid AUROTRONE_CLEANUP_SMOKE_LOG_PRINT_BYTES: 64kb");
+      expect(result.stderr).toContain("invalid MAX_CLEANUP_SMOKE_LOG_PRINT_BYTES: 64kb");
       expect(result.stdout).toBe("");
     } else {
       expect(result.stdout).toContain("truncated: showing last 8");
@@ -1146,7 +1146,7 @@ print_log_tail "$LOG_PATH"
     expect(runCleanupDefaultPlatform({ GITHUB_ACTIONS: "true" }, "x86_64")).toBe("linux/amd64");
     expect(runCleanupDefaultPlatform({}, "arm64")).toBe("linux/arm64");
     expect(
-      runCleanupDefaultPlatform({ AUROTRONE_CLEANUP_SMOKE_PLATFORM: "linux/s390x" }, "x86_64"),
+      runCleanupDefaultPlatform({ MAX_CLEANUP_SMOKE_PLATFORM: "linux/s390x" }, "x86_64"),
     ).toBe("linux/s390x");
   });
 
@@ -1170,17 +1170,17 @@ print_log_tail "$LOG_PATH"
     const sourceResult = resolveEntrypoint(process.cwd());
     expect(sourceResult.status, sourceResult.stderr).toBe(0);
     expect(sourceResult.stdout.trim()).toBe(
-      join(process.cwd(), "scripts/lib/aurotrone-test-state.mts"),
+      join(process.cwd(), "scripts/lib/max-test-state.mts"),
     );
 
-    const compiledRoot = tempDirs.make("aurotrone-compiled-test-state-");
+    const compiledRoot = tempDirs.make("max-compiled-test-state-");
     const missingResult = resolveEntrypoint(compiledRoot);
     expect(missingResult.status).toBe(1);
-    expect(missingResult.stderr).toContain("Aurotrone test-state entrypoint not found");
+    expect(missingResult.stderr).toContain("Max test-state entrypoint not found");
 
     const compiledDir = join(compiledRoot, "scripts/lib");
     mkdirSync(compiledDir, { recursive: true });
-    const compiledEntrypoint = join(compiledDir, "aurotrone-test-state.mjs");
+    const compiledEntrypoint = join(compiledDir, "max-test-state.mjs");
     writeFileSync(compiledEntrypoint, "", "utf8");
     const compiledResult = resolveEntrypoint(compiledRoot);
     expect(compiledResult.status, compiledResult.stderr).toBe(0);
@@ -1188,11 +1188,11 @@ print_log_tail "$LOG_PATH"
   });
 
   it("runs current TypeScript and frozen JavaScript Docker harness entrypoints", () => {
-    const fixtureRoot = tempDirs.make("aurotrone-docker-script-entrypoint-");
+    const fixtureRoot = tempDirs.make("max-docker-script-entrypoint-");
     const scriptStem = join(fixtureRoot, "fixture");
     const runFixture = (value: string) =>
       spawnDockerSnippet(
-        `source "${AUROTRONE_E2E_INSTANCE_HELPER_PATH}"; aurotrone_e2e_run_script_entrypoint "$1" "$2"`,
+        `source "${MAX_E2E_INSTANCE_HELPER_PATH}"; max_e2e_run_script_entrypoint "$1" "$2"`,
         {
           cwd: process.cwd(),
           encoding: "utf8",
@@ -1201,7 +1201,7 @@ print_log_tail "$LOG_PATH"
             PATH: `${join(process.cwd(), "node_modules/.bin")}:${process.env.PATH ?? ""}`,
           },
         },
-        ["aurotrone-docker-script-entrypoint", scriptStem, value],
+        ["max-docker-script-entrypoint", scriptStem, value],
       );
 
     writeFileSync(
@@ -1231,27 +1231,27 @@ print_log_tail "$LOG_PATH"
 
   it("rejects malformed Docker E2E resource limits before a suite starts", () => {
     const script = `source scripts/lib/docker-e2e-image.sh
-docker_e2e_read_nonnegative_decimal_env AUROTRONE_SAMPLE_RESOURCE_LIMIT 2048`;
+docker_e2e_read_nonnegative_decimal_env MAX_SAMPLE_RESOURCE_LIMIT 2048`;
     const runProbe = (value: string) =>
       spawnDockerSnippet(script, {
         cwd: process.cwd(),
         encoding: "utf8",
-        env: { ...process.env, AUROTRONE_SAMPLE_RESOURCE_LIMIT: value },
+        env: { ...process.env, MAX_SAMPLE_RESOURCE_LIMIT: value },
       });
 
     const invalid = runProbe("12mb");
     const overlarge = runProbe("9999999999");
     const decimal = runProbe("12.5");
     expect(invalid.status).toBe(2);
-    expect(invalid.stderr).toContain("invalid AUROTRONE_SAMPLE_RESOURCE_LIMIT: 12mb");
+    expect(invalid.stderr).toContain("invalid MAX_SAMPLE_RESOURCE_LIMIT: 12mb");
     expect(overlarge.status).toBe(2);
-    expect(overlarge.stderr).toContain("invalid AUROTRONE_SAMPLE_RESOURCE_LIMIT: 9999999999");
+    expect(overlarge.stderr).toContain("invalid MAX_SAMPLE_RESOURCE_LIMIT: 9999999999");
     expect(decimal.status).toBe(0);
     expect(decimal.stdout.trimEnd()).toBe("12.5");
   });
 
   it("wraps centralized Docker builds with the timeout helper", () => {
-    const workDir = tempDirs.make("aurotrone-docker-build-timeout-");
+    const workDir = tempDirs.make("max-docker-build-timeout-");
     writeExecutables(join(workDir, "bin"), {
       timeout: strictTimeoutScript("timeout"),
       docker: `#!/bin/sh
@@ -1261,7 +1261,7 @@ printf "%s\\n" "$*" >>"$TMPDIR/docker-seen"
 
     const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
-export AUROTRONE_DOCKER_BUILD_TIMEOUT=17s
+export MAX_DOCKER_BUILD_TIMEOUT=17s
 
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 
@@ -1277,7 +1277,7 @@ grep -q '^build --progress=plain --build-arg GITHUB_ACTIONS -t demo-image .$' "$
   });
 
   it("stops the tracked build command without retrying when interrupted", async ({ signal }) => {
-    const workDir = tempDirs.make("aurotrone-docker-build-signal-");
+    const workDir = tempDirs.make("max-docker-build-signal-");
     writeExecutables(join(workDir, "bin"), {
       docker: `#!/bin/bash
 set -euo pipefail
@@ -1305,7 +1305,7 @@ ROOT_DIR=${shellQuote(process.cwd())}
 TMPDIR=${shellQuote(workDir)}
 export ROOT_DIR TMPDIR
 export PATH="$TMPDIR/bin:$PATH"
-export AUROTRONE_DOCKER_BUILD_RETRIES=3
+export MAX_DOCKER_BUILD_RETRIES=3
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 docker_build_run e2e-build -t demo-image .
 `,
@@ -1359,12 +1359,12 @@ docker_build_run e2e-build -t demo-image .
   });
 
   it.each([
-    ["retry count", "AUROTRONE_DOCKER_BUILD_RETRIES", "2x"],
-    ["heartbeat interval", "AUROTRONE_DOCKER_BUILD_HEARTBEAT_SECONDS", "soon"],
+    ["retry count", "MAX_DOCKER_BUILD_RETRIES", "2x"],
+    ["heartbeat interval", "MAX_DOCKER_BUILD_HEARTBEAT_SECONDS", "soon"],
   ])(
     "rejects invalid centralized Docker build %s before invoking docker",
     (_label, envName, value) => {
-      const workDir = tempDirs.make("aurotrone-docker-build-config-");
+      const workDir = tempDirs.make("max-docker-build-config-");
       const markerPath = join(workDir, "docker-invoked");
 
       writeExecutables(join(workDir, "bin"), {
@@ -1394,12 +1394,12 @@ docker_build_run e2e-build -t demo-image .
   );
 
   it.each([
-    { mode: "build", timeout: "19s", envName: "AUROTRONE_DOCKER_BUILD_TIMEOUT", status: 1 },
+    { mode: "build", timeout: "19s", envName: "MAX_DOCKER_BUILD_TIMEOUT", status: 1 },
     { mode: "command", timeout: "7s", envName: "DOCKER_COMMAND_TIMEOUT", status: 127 },
   ])(
     "fails Docker $mode fast when timeout is unavailable",
     ({ mode, timeout, envName, status }) => {
-      const workDir = tempDirs.make("aurotrone-docker-timeout-required-");
+      const workDir = tempDirs.make("max-docker-timeout-required-");
       mkdirSync(join(workDir, "bin"));
       const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin"
@@ -1442,10 +1442,10 @@ diagnostic="$(<"$TMPDIR/${mode === "build" ? "stdout" : "stderr"}")"
   it.for([
     {
       title: "keeps reused Docker image probes behind the timeout-aware helper",
-      tempPrefix: "aurotrone-docker-image-reuse-timeout-",
+      tempPrefix: "max-docker-image-reuse-timeout-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 export DOCKER_COMMAND_TIMEOUT=3s
-export AUROTRONE_SKIP_DOCKER_BUILD=1
+export MAX_SKIP_DOCKER_BUILD=1
 
 ${timeoutSetup(`${TIMEOUT_PROBE}
   --kill-after=30s)
@@ -1465,7 +1465,7 @@ docker() {
     "image inspect")
       return 1
       ;;
-    "pull aurotrone-reuse-image")
+    "pull max-reuse-image")
       return 0
       ;;
     *)
@@ -1478,22 +1478,22 @@ export -f docker
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 docker_e2e_build_or_reuse \\
-  aurotrone-reuse-image \\
+  max-reuse-image \\
   reuse-timeout-proof \\
   "$ROOT_DIR/scripts/e2e/Dockerfile" \\
   "$ROOT_DIR" \\
   functional
 
 test "$(grep -c '^--kill-after=30s 3s|' "$TMPDIR/timeout-seen")" = "2"
-grep -q '^image inspect aurotrone-reuse-image$' "$TMPDIR/docker-seen"
-grep -q '^pull aurotrone-reuse-image$' "$TMPDIR/docker-seen"
+grep -q '^image inspect max-reuse-image$' "$TMPDIR/docker-seen"
+grep -q '^pull max-reuse-image$' "$TMPDIR/docker-seen"
 `,
     },
     {
       title: "explains how to opt out when Docker rejects default resource limits",
-      tempPrefix: "aurotrone-docker-resource-diagnostic-",
+      tempPrefix: "max-docker-resource-diagnostic-",
       scriptSource: (workDir: string) => repoShell(workDir)`
-export AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=8
+export MAX_DOCKER_E2E_AVAILABLE_CPUS=8
 ${RESET_RESOURCE_LIMITS}
 
 docker() {
@@ -1533,7 +1533,7 @@ stderr="$(<"$TMPDIR/stderr")"
 [[ "$stderr" = before\\ Docker* ]] || exit 1
 [[ "$stderr" = *"NanoCPUs can not be set"* ]] || exit 1
 [[ "$stderr" = *"Docker E2E resource limits are incompatible with this Docker runtime"* ]] || exit 1
-[[ "$stderr" = *"AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1"* ]] || exit 1
+[[ "$stderr" = *"MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1"* ]] || exit 1
 [[ "$(grep -c '^run ' "$TMPDIR/docker-seen")" = "1" ]] || exit 1
 test "$(<"$TMPDIR/tail-seen")" = "-c 65536"
 [[ "$(<"$TMPDIR/mktemp-seen")" = -d* ]] || exit 1
@@ -1542,7 +1542,7 @@ test "$(<"$TMPDIR/tail-seen")" = "-c 65536"
     },
     {
       title: "rejects invalid Docker run pids limits before invoking docker",
-      tempPrefix: "aurotrone-docker-resource-pids-",
+      tempPrefix: "max-docker-resource-pids-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 
 docker() {
@@ -1553,12 +1553,12 @@ export -f docker
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 
 set +e
-AUROTRONE_DOCKER_E2E_PIDS_LIMIT=many docker_e2e_docker_cmd run demo 2>"$TMPDIR/stderr"
+MAX_DOCKER_E2E_PIDS_LIMIT=many docker_e2e_docker_cmd run demo 2>"$TMPDIR/stderr"
 status="$?"
 set -e
 
 [[ "$status" = "2" ]] || exit 1
-[[ "$(<"$TMPDIR/stderr")" = *"invalid AUROTRONE_DOCKER_E2E_PIDS_LIMIT: many"* ]] || exit 1
+[[ "$(<"$TMPDIR/stderr")" = *"invalid MAX_DOCKER_E2E_PIDS_LIMIT: many"* ]] || exit 1
 [[ ! -e "$TMPDIR/docker-seen" ]] || exit 1
 `,
     },
@@ -1566,24 +1566,24 @@ set -e
       title: provided
         ? "keeps caller-provided functional Docker build packages"
         : "removes generated functional Docker build inputs",
-      tempPrefix: "aurotrone-docker-build-cleanup-",
+      tempPrefix: "max-docker-build-cleanup-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 ${
   provided
     ? `
 external_dir="$TMPDIR/external-package"
 mkdir -p "$external_dir"
-printf fixture >"$external_dir/aurotrone-current.tgz"
-export AUROTRONE_CURRENT_PACKAGE_TGZ="$external_dir/aurotrone-current.tgz"
+printf fixture >"$external_dir/max-current.tgz"
+export MAX_CURRENT_PACKAGE_TGZ="$external_dir/max-current.tgz"
 `
     : PACKAGE_BUILDER_NODE_SCRIPT
 }
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 ${PACKAGE_BUILD_CONTEXT_PROBE_SCRIPT}
-docker_e2e_build_or_reuse aurotrone-test-image cleanup-proof "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" functional
+docker_e2e_build_or_reuse max-test-image cleanup-proof "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" functional
 test -f "$TMPDIR/build-context-seen"
-${provided ? 'test -f "$AUROTRONE_CURRENT_PACKAGE_TGZ"' : ""}
-leftovers="$(find "$TMPDIR" -maxdepth 1 \\( -name 'aurotrone-docker-e2e-pack.*' -o -name 'aurotrone-docker-e2e-package-context.*' \\) -print)"
+${provided ? 'test -f "$MAX_CURRENT_PACKAGE_TGZ"' : ""}
+leftovers="$(find "$TMPDIR" -maxdepth 1 \\( -name 'max-docker-e2e-pack.*' -o -name 'max-docker-e2e-package-context.*' \\) -print)"
 if [[ -n "$leftovers" ]]; then
   printf 'leftover functional build inputs:\\n%s\\n' "$leftovers" >&2
   exit 1
@@ -1592,7 +1592,7 @@ fi
     })),
     {
       title: "cleans generated package mounts after harness Docker runs",
-      tempPrefix: "aurotrone-docker-package-mount-cleanup-",
+      tempPrefix: "max-docker-package-mount-cleanup-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 export DOCKER_COMMAND_TIMEOUT=3s
 
@@ -1702,12 +1702,12 @@ grep -q '^OOMKilled=true$' "$TMPDIR/failure-stderr"
 test "$(wc -c <"$TMPDIR/failure-stderr")" -lt 5000
 test -f "$TMPDIR/package-mount-seen"
 test ! -e "$pack_dir"
-test -z "$(find "$TMPDIR" -maxdepth 1 -name 'aurotrone-docker-e2e-container.*' -print)"
+test -z "$(find "$TMPDIR" -maxdepth 1 -name 'max-docker-e2e-container.*' -print)"
 
 external_dir="$TMPDIR/external-package"
 mkdir -p "$external_dir"
-printf fixture >"$external_dir/aurotrone-current.tgz"
-docker_e2e_package_mount_args "$external_dir/aurotrone-current.tgz"
+printf fixture >"$external_dir/max-current.tgz"
+docker_e2e_package_mount_args "$external_dir/max-current.tgz"
 export DOCKER_STUB_STATUS=23
 export DOCKER_STUB_INSPECT_STATUS=9
 export DOCKER_STUB_INSPECT_ERROR="daemon unavailable"
@@ -1728,33 +1728,33 @@ test "$(cat "$TMPDIR/docker-timeout-seen")" = "--kill-after=30s 3600s"
 grep -qx "container-0" "$TMPDIR/docker-rm-seen"
 test "$(tail -n 2 "$TMPDIR/docker-lifecycle")" = $'run container-0\\nrm container-0'
 test ! -s "$TMPDIR/success-stderr"
-test -f "$external_dir/aurotrone-current.tgz"
+test -f "$external_dir/max-current.tgz"
 `,
     },
     {
       title: "propagates shared E2E command timeouts into package-backed containers",
-      tempPrefix: "aurotrone-docker-package-timeout-env-",
+      tempPrefix: "max-docker-package-timeout-env-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 source "$ROOT_DIR/scripts/lib/docker-e2e-package.sh"
 
-package="$TMPDIR/aurotrone-current.tgz"
+package="$TMPDIR/max-current.tgz"
 printf fixture >"$package"
-export AUROTRONE_E2E_NPM_INSTALL_TIMEOUT=42s
-export AUROTRONE_E2E_COMMAND_TIMEOUT=23s
+export MAX_E2E_NPM_INSTALL_TIMEOUT=42s
+export MAX_E2E_COMMAND_TIMEOUT=23s
 docker_e2e_package_mount_args "$package"
 printf "%s\\n" "\${DOCKER_E2E_PACKAGE_ARGS[@]}" >"$TMPDIR/package-args"
 
 grep -qx -- "-e" "$TMPDIR/package-args"
-grep -qx -- "AUROTRONE_CURRENT_PACKAGE_TGZ=/tmp/aurotrone-current.tgz" "$TMPDIR/package-args"
-grep -qx -- "AUROTRONE_E2E_NPM_INSTALL_TIMEOUT=42s" "$TMPDIR/package-args"
-grep -qx -- "AUROTRONE_E2E_COMMAND_TIMEOUT=23s" "$TMPDIR/package-args"
+grep -qx -- "MAX_CURRENT_PACKAGE_TGZ=/tmp/max-current.tgz" "$TMPDIR/package-args"
+grep -qx -- "MAX_E2E_NPM_INSTALL_TIMEOUT=42s" "$TMPDIR/package-args"
+grep -qx -- "MAX_E2E_COMMAND_TIMEOUT=23s" "$TMPDIR/package-args"
 `,
     },
     {
       title: "cleans the heartbeat command when the wrapper is terminated",
-      tempPrefix: "aurotrone-docker-e2e-log-term-cleanup-",
+      tempPrefix: "max-docker-e2e-log-term-cleanup-",
       scriptSource: (workDir: string) => repoShell(workDir)`
-export AUROTRONE_DOCKER_E2E_HEARTBEAT_TERM_GRACE_SECONDS=1
+export MAX_DOCKER_E2E_HEARTBEAT_TERM_GRACE_SECONDS=1
 
 source "$ROOT_DIR/scripts/lib/docker-e2e-logs.sh"
 
@@ -1781,7 +1781,7 @@ fi
     },
     {
       title: "cleans harness containers when heartbeat-wrapped Docker runs are terminated",
-      tempPrefix: "aurotrone-docker-e2e-harness-term-cleanup-",
+      tempPrefix: "max-docker-e2e-harness-term-cleanup-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 
 ${timeoutSetup(PASSTHROUGH_TIMEOUT_SCRIPT)}
@@ -1819,12 +1819,12 @@ kill -TERM "$wrapper_pid" 2>/dev/null || true
 wait "$wrapper_pid" 2>/dev/null || true
 # The joined harness removes its container before the heartbeat wrapper returns.
 grep -qx "container-term" "$TMPDIR/docker-rm-seen"
-test -z "$(find "$TMPDIR" -maxdepth 1 -name 'aurotrone-docker-e2e-container.*' -print)"
+test -z "$(find "$TMPDIR" -maxdepth 1 -name 'max-docker-e2e-container.*' -print)"
 `,
     },
     {
       title: "normalizes zero-padded Docker E2E stats heartbeat intervals",
-      tempPrefix: "aurotrone-docker-e2e-stats-zero-heartbeat-",
+      tempPrefix: "max-docker-e2e-stats-zero-heartbeat-",
       scriptSource: (workDir: string) => repoShell(workDir)`
 
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
@@ -1972,7 +1972,7 @@ esac
                 : "";
           const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
-export AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1
+export MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 ${setup}
 on_exit() {
@@ -2085,7 +2085,7 @@ docker_e2e_run_with_harness image true
   );
 
   it("uses a Node watchdog for Docker commands when timeout is unavailable", () => {
-    const workDir = tempDirs.make("aurotrone-docker-node-timeout-");
+    const workDir = tempDirs.make("max-docker-node-timeout-");
     writeExecutables(join(workDir, "bin"), {
       node: `#!/bin/bash\nexec ${shellQuote(process.execPath)} "$@"\n`,
       docker: `#!/bin/bash\nif [[ "$1" == info ]]; then echo 32; exit 0; fi\ninput="$(/bin/cat)"\nprintf "%s|%s\\n" "$*" "$input" >"$TMPDIR/docker-seen"\nexit 13\n`,
@@ -2106,14 +2106,14 @@ set -e
 stderr="$(<"$TMPDIR/stderr")"
 [[ "$status" = "13" ]]
 [[ "$stderr" = *"timeout command not found; using Node watchdog for Docker command timeout 7s"* ]]
-[[ "$(<"$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 8g --cpus 16 --pids-limit 2048 -i demo|payload" ]]
+[[ "$(<"$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 8g --cpus 16 --pids-limit 2048 -i demo|payload" ]]
 `;
 
     execDockerSnippet(script);
   });
 
   it("adds default Docker run resource limits without overriding explicit limits", () => {
-    const workDir = tempDirs.make("aurotrone-docker-resource-limits-");
+    const workDir = tempDirs.make("max-docker-resource-limits-");
     writeExecutables(join(workDir, "bin"), {
       timeout: strictTimeoutScript(),
     });
@@ -2121,7 +2121,7 @@ stderr="$(<"$TMPDIR/stderr")"
     const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
 ${RESET_RESOURCE_LIMITS}
-export AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=32
+export MAX_DOCKER_E2E_AVAILABLE_CPUS=32
 
 docker() {
   if [[ "$*" = "info --format {{.NCPU}}" ]]; then
@@ -2139,20 +2139,20 @@ export -f docker
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 
 docker_e2e_docker_cmd run demo
-AUROTRONE_DOCKER_E2E_MEMORY=12g AUROTRONE_DOCKER_E2E_CPUS=4 AUROTRONE_DOCKER_E2E_PIDS_LIMIT=512 docker_e2e_docker_cmd run demo
-AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=8 AUROTRONE_DOCKER_E2E_MEMORY=12g AUROTRONE_DOCKER_E2E_CPUS=16 AUROTRONE_DOCKER_E2E_PIDS_LIMIT=512 docker_e2e_docker_cmd run demo
+MAX_DOCKER_E2E_MEMORY=12g MAX_DOCKER_E2E_CPUS=4 MAX_DOCKER_E2E_PIDS_LIMIT=512 docker_e2e_docker_cmd run demo
+MAX_DOCKER_E2E_AVAILABLE_CPUS=8 MAX_DOCKER_E2E_MEMORY=12g MAX_DOCKER_E2E_CPUS=16 MAX_DOCKER_E2E_PIDS_LIMIT=512 docker_e2e_docker_cmd run demo
 docker_e2e_docker_cmd run --memory 2g --cpus 3 --pids-limit 99 demo
-AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1 docker_e2e_docker_cmd run demo
-unset AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS
+MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS=1 docker_e2e_docker_cmd run demo
+unset MAX_DOCKER_E2E_AVAILABLE_CPUS
 nproc() { echo 32; }
 docker_e2e_docker_cmd run demo
 
-[[ "$(sed -n '1p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 8g --cpus 16 --pids-limit 2048 demo" ]]
-[[ "$(sed -n '2p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 12g --cpus 4 --pids-limit 512 demo" ]]
-[[ "$(sed -n '3p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 12g --cpus 8 --pids-limit 512 demo" ]]
-[[ "$(sed -n '4p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 2g --cpus 3 --pids-limit 99 demo" ]]
-[[ "$(sed -n '5p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 demo" ]]
-[[ "$(sed -n '6p' "$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 8g --cpus 2 --pids-limit 2048 demo" ]]
+[[ "$(sed -n '1p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 8g --cpus 16 --pids-limit 2048 demo" ]]
+[[ "$(sed -n '2p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 12g --cpus 4 --pids-limit 512 demo" ]]
+[[ "$(sed -n '3p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 12g --cpus 8 --pids-limit 512 demo" ]]
+[[ "$(sed -n '4p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 2g --cpus 3 --pids-limit 99 demo" ]]
+[[ "$(sed -n '5p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 demo" ]]
+[[ "$(sed -n '6p' "$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 8g --cpus 2 --pids-limit 2048 demo" ]]
 
 CPU_PROBE_FAIL=1 docker_e2e_docker_cmd run demo 2>"$TMPDIR/probe-error"
 [[ "$(tail -n 1 "$TMPDIR/docker-seen")" = *"--cpus 1 "* ]]
@@ -2166,9 +2166,9 @@ for result in 0 invalid; do
   [[ "$(tail -n 1 "$TMPDIR/docker-seen")" = *"--cpus 1 "* ]]
   [[ "$(cat "$TMPDIR/probe-error")" = *"discovery failed"* ]]
 done
-AUROTRONE_DOCKER_E2E_CPUS=2.5 docker_e2e_docker_cmd run demo
+MAX_DOCKER_E2E_CPUS=2.5 docker_e2e_docker_cmd run demo
 [[ "$(tail -n 1 "$TMPDIR/docker-seen")" = *"--cpus 2 "* ]]
-CPU_PROBE_FAIL=1 AUROTRONE_DOCKER_E2E_CPUS=0.5 docker_e2e_docker_cmd run demo 2>"$TMPDIR/probe-error"
+CPU_PROBE_FAIL=1 MAX_DOCKER_E2E_CPUS=0.5 docker_e2e_docker_cmd run demo 2>"$TMPDIR/probe-error"
 [[ "$(tail -n 1 "$TMPDIR/docker-seen")" = *"--cpus 0.5 "* ]]
 `;
 
@@ -2182,7 +2182,7 @@ CPU_PROBE_FAIL=1 AUROTRONE_DOCKER_E2E_CPUS=0.5 docker_e2e_docker_cmd run demo 2>
     it(`escalates Docker watchdog children that ignore parent SIG${shellSignal}`, async ({
       signal,
     }) => {
-      const workDir = tempDirs.make("aurotrone-docker-node-signal-");
+      const workDir = tempDirs.make("max-docker-node-signal-");
       const reporter = writeFixtureReceiptReporter(workDir);
       const readyPath = join(workDir, "ready");
       writeExecutables(join(workDir, "bin"), {
@@ -2200,7 +2200,7 @@ while true; do /bin/sleep 1; done
       const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin"
 export DOCKER_COMMAND_TIMEOUT=30s
-export AUROTRONE_DOCKER_TIMEOUT_KILL_GRACE_MS=100
+export MAX_DOCKER_TIMEOUT_KILL_GRACE_MS=100
 
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 
@@ -2246,15 +2246,15 @@ docker_e2e_docker_cmd run demo
   }
 
   it("uses gtimeout when timeout is unavailable", () => {
-    const workDir = tempDirs.make("aurotrone-docker-gtimeout-");
+    const workDir = tempDirs.make("max-docker-gtimeout-");
     writeExecutables(join(workDir, "bin"), {
       gtimeout: strictTimeoutScript("gtimeout"),
     });
 
     const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin"
-export AUROTRONE_DOCKER_E2E_RUN_TIMEOUT=13s
-export AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=8
+export MAX_DOCKER_E2E_RUN_TIMEOUT=13s
+export MAX_DOCKER_E2E_AVAILABLE_CPUS=8
 ${RESET_RESOURCE_LIMITS}
 
 docker() {
@@ -2266,8 +2266,8 @@ source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 
 docker_e2e_docker_run_cmd run demo
 
-[[ "$(<"$TMPDIR/timeout-seen")" = "gtimeout:--kill-after=30s 13s|docker run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 8g --cpus 8 --pids-limit 2048 demo" ]]
-[[ "$(<"$TMPDIR/docker-seen")" = "run -e AUROTRONE_NO_AUTO_UPDATE=1 --memory 8g --cpus 8 --pids-limit 2048 demo" ]]
+[[ "$(<"$TMPDIR/timeout-seen")" = "gtimeout:--kill-after=30s 13s|docker run -e MAX_NO_AUTO_UPDATE=1 --memory 8g --cpus 8 --pids-limit 2048 demo" ]]
+[[ "$(<"$TMPDIR/docker-seen")" = "run -e MAX_NO_AUTO_UPDATE=1 --memory 8g --cpus 8 --pids-limit 2048 demo" ]]
 `;
 
     execDockerSnippet(script);
@@ -2276,25 +2276,25 @@ docker_e2e_docker_run_cmd run demo
   it.each([
     ...invalidDockerCases(
       BROWSER_CDP_SNAPSHOT_DOCKER_E2E_PATH,
-      { AUROTRONE_SKIP_DOCKER_BUILD: "1" },
-      { AUROTRONE_BROWSER_CDP_SNAPSHOT_MAX_BYTES: "64kb" },
+      { MAX_SKIP_DOCKER_BUILD: "1" },
+      { MAX_BROWSER_CDP_SNAPSHOT_MAX_BYTES: "64kb" },
     ),
     ...invalidDockerCases(
       PLUGIN_LIFECYCLE_MATRIX_DOCKER_E2E_PATH,
-      { AUROTRONE_CURRENT_PACKAGE_TGZ: "/tmp/aurotrone-missing-package.tgz" },
+      { MAX_CURRENT_PACKAGE_TGZ: "/tmp/max-missing-package.tgz" },
       {
-        AUROTRONE_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "150ms",
-        AUROTRONE_PLUGIN_LIFECYCLE_MAX_CPU_CORE_RATIO: "0",
+        MAX_PLUGIN_LIFECYCLE_PHASE_TIMEOUT_MS: "150ms",
+        MAX_PLUGIN_LIFECYCLE_MAX_CPU_CORE_RATIO: "0",
       },
-      "Aurotrone package tarball does not exist",
+      "Max package tarball does not exist",
     ),
     ...invalidDockerCases(
       UPGRADE_SURVIVOR_DOCKER_E2E_PATH,
-      { AUROTRONE_UPGRADE_SURVIVOR_E2E_SKIP_BUILD: "1" },
+      { MAX_UPGRADE_SURVIVOR_E2E_SKIP_BUILD: "1" },
       {
-        AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS: "90s",
-        AUROTRONE_UPGRADE_SURVIVOR_PROBE_TIMEOUT_MS: "soon",
-        AUROTRONE_UPGRADE_SURVIVOR_PROBE_ATTEMPT_TIMEOUT_MS: "0",
+        MAX_UPGRADE_SURVIVOR_START_BUDGET_SECONDS: "90s",
+        MAX_UPGRADE_SURVIVOR_PROBE_TIMEOUT_MS: "soon",
+        MAX_UPGRADE_SURVIVOR_PROBE_ATTEMPT_TIMEOUT_MS: "0",
       },
       "Docker image not found",
     ),
@@ -2337,7 +2337,7 @@ outer
   it("keeps credentials out of typed-onboarding diagnostics", () => {
     const source = readFileSync("scripts/e2e/lib/release-typed-onboarding/scenario.sh", "utf8");
     expect(source).toContain("--suppress-gateway-token-output");
-    expect(source).not.toContain('"$HOME/.aurotrone/agents/main/agent/auth-profiles.json"');
+    expect(source).not.toContain('"$HOME/.max/agents/main/agent/auth-profiles.json"');
   });
 
   it("propagates HTTP probe failures through command substitution", () => {
@@ -2376,7 +2376,7 @@ printf '%s\\n' "$seconds"
   });
 
   it("records an interrupted upgrade survivor phase as failed", async ({ signal }) => {
-    const workDir = tempDirs.make("aurotrone-upgrade-survivor-signal-");
+    const workDir = tempDirs.make("max-upgrade-survivor-signal-");
     const binDir = join(workDir, "bin");
     const markerPath = join(workDir, "npm-started");
     const reporter = writeFixtureReceiptReporter(workDir);
@@ -2398,14 +2398,14 @@ exec "$@"
       env: {
         ...process.env,
         FAKE_NPM_MARKER: markerPath,
-        AUROTRONE_TEST_STATE_FUNCTION_B64: Buffer.from(
-          "aurotrone_test_state_create() { :; }",
+        MAX_TEST_STATE_FUNCTION_B64: Buffer.from(
+          "max_test_state_create() { :; }",
         ).toString("base64"),
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.7.1-2",
-        AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(workDir, "unused.tgz"),
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(workDir, "runtime"),
-        AUROTRONE_UPGRADE_SURVIVOR_STATE_HOME_ROOT: join(workDir, "state-home"),
-        AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: summaryPath,
+        MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.7.1-2",
+        MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(workDir, "unused.tgz"),
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(workDir, "runtime"),
+        MAX_UPGRADE_SURVIVOR_STATE_HOME_ROOT: join(workDir, "state-home"),
+        MAX_UPGRADE_SURVIVOR_SUMMARY_JSON: summaryPath,
         PATH: `${binDir}:${process.env.PATH ?? ""}`,
       },
       stdio: "ignore",
@@ -2469,7 +2469,7 @@ exec "$@"
       const stateDir = join(workDir, "state");
       mkdirSync(artifacts);
       mkdirSync(stateDir);
-      const configPath = join(stateDir, "aurotrone.json");
+      const configPath = join(stateDir, "max.json");
       const authored = '{"gateway":{"mode":"local","port":18789},"channels":{"whatsapp":{}}}\n';
       writeFileSync(configPath, authored);
       const childPath = join(workDir, "listener.mjs");
@@ -2482,7 +2482,7 @@ exec "$@"
         `${fixtureReceiptClientSource(receipts.endpoint)}
 import fs from "node:fs";
 import http from "node:http";
-const identity = { pid: process.pid, managed: process.env.AUROTRONE_SYSTEMD_UNIT === "aurotrone-gateway.service" };
+const identity = { pid: process.pid, managed: process.env.MAX_SYSTEMD_UNIT === "max-gateway.service" };
 const server = http.createServer((_req, res) => res.end(JSON.stringify({ ready: true, ...identity })));
 const firstStart = !fs.existsSync(process.env.PORT_FILE);
 const port = fs.existsSync(process.env.PORT_FILE) ? Number(fs.readFileSync(process.env.PORT_FILE, "utf8")) : 0;
@@ -2495,24 +2495,24 @@ server.listen(port, "127.0.0.1", () => {
 });
 `,
       );
-      const executable = join(workDir, "bin", "aurotrone");
+      const executable = join(workDir, "bin", "max");
       const stagedUnit = join(workDir, "staged.service");
       writeFileSync(
         stagedUnit,
         buildSystemdUnit({
           programArguments: [process.execPath, executable, "gateway"],
-          environment: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
+          environment: { MAX_SYSTEMD_UNIT: "max-gateway.service" },
         }),
       );
       writeExecutables(join(workDir, "bin"), {
-        aurotrone: `#!${process.execPath}
+        max: `#!${process.execPath}
 const fs = require("node:fs"), path = require("node:path"), { spawn, spawnSync } = require("node:child_process");
 if (process.argv[2] === "doctor") process.exit(0);
 if (process.argv[3] === "install") {
-  const unit = path.join(process.env.HOME, ".config/systemd/user/aurotrone-gateway.service");
+  const unit = path.join(process.env.HOME, ".config/systemd/user/max-gateway.service");
   fs.mkdirSync(path.dirname(unit), { recursive: true });
   fs.copyFileSync(process.env.STAGED_UNIT, unit);
-  for (const args of [["daemon-reload"], ["enable", "aurotrone-gateway.service"], ["restart", "aurotrone-gateway.service"]]) {
+  for (const args of [["daemon-reload"], ["enable", "max-gateway.service"], ["restart", "max-gateway.service"]]) {
     const result = spawnSync("systemctl", ["--user", ...args], { stdio: "inherit" });
     if (result.status !== 0) process.exit(result.status ?? 1);
   }
@@ -2522,7 +2522,7 @@ const child = spawn(process.execPath, [process.env.LISTENER_SCRIPT], { stdio: "i
 child.once("exit", () => process.exit(0));
 // A wrapper exit must not strand the listening child outside its service owner.
 process.on("SIGTERM", () => {
-  if (!process.env.AUROTRONE_SYSTEMD_UNIT) process.exit(0);
+  if (!process.env.MAX_SYSTEMD_UNIT) process.exit(0);
 });
 `,
       });
@@ -2531,20 +2531,20 @@ process.on("SIGTERM", () => {
         HOME: workDir,
         PATH: `${join(workDir, "bin")}:${process.env.PATH}`,
         npm_config_prefix: workDir,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.3.13",
-        AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.3.13",
+        MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
         ...paths.env,
-        AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(artifacts, "systemctl-shim.pid"),
-        AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(artifacts, "systemctl-shim.log"),
-        AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: join(
+        MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(artifacts, "systemctl-shim.pid"),
+        MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(artifacts, "systemctl-shim.log"),
+        MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: join(
           artifacts,
           "systemctl-shim-gateway.log",
         ),
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON: join(artifacts, "install.json"),
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR: join(artifacts, "install.err"),
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: join(workDir, "registry"),
+        MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON: join(artifacts, "install.json"),
+        MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR: join(artifacts, "install.err"),
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: join(workDir, "registry"),
         GATEWAY_AUTH_TOKEN_REF: "survivor-fixture-token",
         STAGED_UNIT: stagedUnit,
         LISTENER_SCRIPT: childPath,
@@ -2556,10 +2556,10 @@ process.on("SIGTERM", () => {
       const setup =
         lane === "published"
           ? source.slice(0, source.indexOf("phase storage-preflight"))
-          : `source ${shellQuote(AUROTRONE_E2E_INSTANCE_HELPER_PATH)}\nsource ${shellQuote(UPGRADE_SURVIVOR_UPDATE_RESTART_AUTH_PATH)}`;
+          : `source ${shellQuote(MAX_E2E_INSTANCE_HELPER_PATH)}\nsource ${shellQuote(UPGRADE_SURVIVOR_UPDATE_RESTART_AUTH_PATH)}`;
       const tcpProbeAdapter = `
-eval "$(declare -f aurotrone_e2e_probe_tcp | sed '1s/aurotrone_e2e_probe_tcp/fixture_probe_tcp/')"
-aurotrone_e2e_probe_tcp() {
+eval "$(declare -f max_e2e_probe_tcp | sed '1s/max_e2e_probe_tcp/fixture_probe_tcp/')"
+max_e2e_probe_tcp() {
   local port="$2"
   [ "$port" != 18789 ] || port="$(cat "$PORT_FILE")"
   fixture_probe_tcp "$1" "$port" "\${3:-400}"
@@ -2572,12 +2572,12 @@ assert_baseline_state() { :; }
 check_gateway_status() { :; }
 ${tcpProbeAdapter}
 # This fixture chooses an ephemeral port; retain the actual readiness implementation.
-eval "$(declare -f aurotrone_e2e_wait_gateway_ready | sed '1s/aurotrone_e2e_wait_gateway_ready/fixture_wait_gateway_ready/')"
-aurotrone_e2e_wait_gateway_ready() {
+eval "$(declare -f max_e2e_wait_gateway_ready | sed '1s/max_e2e_wait_gateway_ready/fixture_wait_gateway_ready/')"
+max_e2e_wait_gateway_ready() {
   IFS= read -r ready <"$READY_PIPE"
   fixture_wait_gateway_ready "$1" "$2" 20 "$(cat "$PORT_FILE")" "\${5:-strict}"
 }
-${lane === "published" ? "prepare_update_restart_probe" : 'prepare_update_restart_probe_current_install 18789 "$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"'}
+${lane === "published" ? "prepare_update_restart_probe" : 'prepare_update_restart_probe_current_install 18789 "$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG"'}
 `;
       const bin = lane === "published" ? paths.binDir : join(workDir, "bin");
       const systemctlPath = join(bin, "systemctl");
@@ -2589,9 +2589,9 @@ ${lane === "published" ? "prepare_update_restart_probe" : 'prepare_update_restar
         });
       const probeListener = () =>
         spawnDockerSnippet(
-          `source ${shellQuote(AUROTRONE_E2E_INSTANCE_HELPER_PATH)}
+          `source ${shellQuote(MAX_E2E_INSTANCE_HELPER_PATH)}
 ${tcpProbeAdapter}
-aurotrone_e2e_probe_tcp 127.0.0.1 18789 400`,
+max_e2e_probe_tcp 127.0.0.1 18789 400`,
           { env, encoding: "utf8", timeout: 5_000 },
         );
       const records = (): Array<{ pid: number; managed: boolean }> =>
@@ -2612,11 +2612,11 @@ aurotrone_e2e_probe_tcp 127.0.0.1 18789 400`,
         expect(readFileSync(configPath, "utf8")).toBe(authored);
         const url = `http://127.0.0.1:${readFileSync(portPath, "utf8")}/readyz`;
         if (lane === "published") {
-          expect(systemctl("is-active", "aurotrone-gateway.service").status).toBe(3);
+          expect(systemctl("is-active", "max-gateway.service").status).toBe(3);
           expect(records()).toHaveLength(1);
           expect(isPidAlive(records()[0]!.pid)).toBe(false);
           await expect(fetch(url, { signal: AbortSignal.timeout(1_000) })).rejects.toThrow();
-          expect(systemctl("start", "aurotrone-gateway.service").status).toBe(0);
+          expect(systemctl("start", "max-gateway.service").status).toBe(0);
           await withinTest(receipts.waitFor(startsPath, "ready", 2), signal);
           expect(records()).toHaveLength(2);
         }
@@ -2625,11 +2625,11 @@ aurotrone_e2e_probe_tcp 127.0.0.1 18789 400`,
         ).json()) as { pid: number; managed: boolean };
         expect(initial.managed).toBe(true);
         expect(probeListener().status).toBe(0);
-        expect(systemctl("stop", "aurotrone-gateway.service").status).toBe(0);
+        expect(systemctl("stop", "max-gateway.service").status).toBe(0);
         expect(probeListener().status).toBe(1);
         await expect(fetch(url, { signal: AbortSignal.timeout(1_000) })).rejects.toThrow();
       } finally {
-        systemctl("stop", "aurotrone-gateway.service");
+        systemctl("stop", "max-gateway.service");
         for (const { pid } of records()) {
           try {
             process.kill(pid, "SIGKILL");
@@ -2641,7 +2641,7 @@ aurotrone_e2e_probe_tcp 127.0.0.1 18789 400`,
 
   it("returns the gateway readiness failure when startup is called conditionally", () => {
     const workDir = tempDirs.make("survivor-start-failure-");
-    writeExecutables(join(workDir, "bin"), { aurotrone: "#!/bin/sh\nexit 17\n" });
+    writeExecutables(join(workDir, "bin"), { max: "#!/bin/sh\nexit 17\n" });
     const source = readFileSync(UPGRADE_SURVIVOR_RUN_SCRIPT, "utf8");
     const start = source.slice(
       source.indexOf("start_gateway() {"),
@@ -2650,9 +2650,9 @@ aurotrone_e2e_probe_tcp 127.0.0.1 18789 400`,
     const result = spawnDockerSnippet(
       repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
-source "$ROOT_DIR/${AUROTRONE_E2E_INSTANCE_HELPER_PATH}"
+source "$ROOT_DIR/${MAX_E2E_INSTANCE_HELPER_PATH}"
 # An unrelated Gateway may be listening on the runner's fixed port.
-aurotrone_e2e_probe_http() { return 1; }
+max_e2e_probe_http() { return 1; }
 GATEWAY_LOG="$TMPDIR/gateway.log"
 UPDATE_RESTART_MODE=manual
 ${start}
@@ -2676,16 +2676,16 @@ exit "$start_status"
   ] as const)(
     "restores authored config and scopes Doctor state after %s failure",
     (_label, failureStage, expectedStatus, config) => {
-      const workDir = tempDirs.make(`aurotrone-upgrade-survivor-${failureStage}-failure-`);
+      const workDir = tempDirs.make(`max-upgrade-survivor-${failureStage}-failure-`);
       const captureMarkers = `
-  printf 'AUROTRONE_UPDATE_IN_PROGRESS=%s\\n' "\${AUROTRONE_UPDATE_IN_PROGRESS-unset}"
-  printf 'AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR=%s\\n' "\${AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR-unset}"
-  printf 'AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=%s\\n' "\${AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE-unset}"
+  printf 'MAX_UPDATE_IN_PROGRESS=%s\\n' "\${MAX_UPDATE_IN_PROGRESS-unset}"
+  printf 'MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR=%s\\n' "\${MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR-unset}"
+  printf 'MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=%s\\n' "\${MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE-unset}"
 `;
       writeExecutables(join(workDir, "bin"), {
-        aurotrone: `#!/usr/bin/env bash
+        max: `#!/usr/bin/env bash
 set -euo pipefail
-printf '%s %s\n' "$AUROTRONE_CONFIG_PATH" "$*" >>"$CAPTURE_DIR/aurotrone-calls"
+printf '%s %s\n' "$MAX_CONFIG_PATH" "$*" >>"$CAPTURE_DIR/max-calls"
 if [ "\${1:-}" = doctor ]; then
   printf '%s\\n' "$@" >"$CAPTURE_DIR/doctor-argv"
   {
@@ -2697,7 +2697,7 @@ fi
 if [ "\${1:-}" = gateway ] && [ "\${2:-}" = install ]; then
   [ "$FAILURE_STAGE" != install ] || exit 44
   sleep 30 >/dev/null 2>&1 &
-  printf '%s\\n' "$!" >"$AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE"
+  printf '%s\\n' "$!" >"$MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE"
   exit 0
 fi
 exec sleep 30
@@ -2708,20 +2708,20 @@ exec sleep 30
 export PATH="$TMPDIR/bin:$PATH"
 export CAPTURE_DIR="$TMPDIR"
 export FAILURE_STAGE="${failureStage}" DOCTOR_STATUS="${expectedStatus}"
-unset AUROTRONE_UPDATE_IN_PROGRESS AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE
-export AUROTRONE_STATE_DIR="$TMPDIR/state"
-export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-export AUROTRONE_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER="$ROOT_DIR/${UPGRADE_SURVIVOR_CONFIG_PARKING_PATH}"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$TMPDIR/gateway.pid"
-export AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$TMPDIR/service.log"
-export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON="$TMPDIR/install.json"
-export AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR="$TMPDIR/install.err"
+unset MAX_UPDATE_IN_PROGRESS MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE
+export MAX_STATE_DIR="$TMPDIR/state"
+export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+export MAX_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER="$ROOT_DIR/${UPGRADE_SURVIVOR_CONFIG_PARKING_PATH}"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE="$TMPDIR/gateway.pid"
+export MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG="$TMPDIR/service.log"
+export MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_JSON="$TMPDIR/install.json"
+export MAX_UPGRADE_SURVIVOR_BASELINE_SERVICE_INSTALL_ERR="$TMPDIR/install.err"
 export GATEWAY_AUTH_TOKEN_REF=upgrade-survivor-token
-mkdir -p "$AUROTRONE_STATE_DIR"
+mkdir -p "$MAX_STATE_DIR"
 authored_config=${shellQuote(config ?? '{"channels":{"discord":{"dm":{"policy":"allowlist","allowFrom":["123"]}}}}')}
-printf '%s\n' "$authored_config" >"$AUROTRONE_CONFIG_PATH"
+printf '%s\n' "$authored_config" >"$MAX_CONFIG_PATH"
 ${CURRENT_INSTALL_PROBE_SETUP}
-aurotrone_e2e_wait_gateway_ready() {
+max_e2e_wait_gateway_ready() {
   [ "$FAILURE_STAGE" != readiness ] || return 42
 }
 write_update_restart_service_auth_env() {
@@ -2733,7 +2733,7 @@ printf '%s\n' "$status" >"$CAPTURE_DIR/status"
 {
 ${captureMarkers}
 } >"$CAPTURE_DIR/parent-env"
-cmp -s "$AUROTRONE_CONFIG_PATH" <(printf '%s\n' "$authored_config")
+cmp -s "$MAX_CONFIG_PATH" <(printf '%s\n' "$authored_config")
 [ ! -e "$TMPDIR/gateway.log.authored-config" ]
 if [ -n "\${gateway_pid:-}" ]; then
   kill "$gateway_pid" >/dev/null 2>&1 || true
@@ -2745,9 +2745,9 @@ fi
 
       expect(result.status, result.stderr).toBe(0);
       expect(readFileSync(join(workDir, "status"), "utf8")).toBe(`${expectedStatus}\n`);
-      const calls = readFileSync(join(workDir, "aurotrone-calls"), "utf8");
-      expect(calls).toContain(join(workDir, "state", "aurotrone.json"));
-      expect(calls).not.toContain("AUROTRONE_CONFIG_PATH=");
+      const calls = readFileSync(join(workDir, "max-calls"), "utf8");
+      expect(calls).toContain(join(workDir, "state", "max.json"));
+      expect(calls).not.toContain("MAX_CONFIG_PATH=");
       expect(result.stderr).toBe("");
       for (const file of [
         "identity/device.json",
@@ -2767,18 +2767,18 @@ fi
         ["parent-env", "unset"],
       ] as const) {
         expect(readFileSync(join(workDir, file), "utf8")).toBe(
-          `AUROTRONE_UPDATE_IN_PROGRESS=${value}\n` +
-            `AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR=${value}\n` +
-            `AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=${value}\n`,
+          `MAX_UPDATE_IN_PROGRESS=${value}\n` +
+            `MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR=${value}\n` +
+            `MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE=${value}\n`,
         );
       }
     },
   );
 
   it("prefers restore failure and retains the authored config snapshot", () => {
-    const workDir = tempDirs.make("aurotrone-upgrade-survivor-restore-failure-");
+    const workDir = tempDirs.make("max-upgrade-survivor-restore-failure-");
     writeExecutables(join(workDir, "bin"), {
-      aurotrone: `#!/usr/bin/env bash
+      max: `#!/usr/bin/env bash
 set -euo pipefail
 exit 41
 `,
@@ -2799,12 +2799,12 @@ process.exit(result.status ?? 1);
 
     const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
-export AUROTRONE_STATE_DIR="$TMPDIR/state"
-export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
+export MAX_STATE_DIR="$TMPDIR/state"
+export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
 export REAL_CONFIG_PARKING_HELPER="$ROOT_DIR/${UPGRADE_SURVIVOR_CONFIG_PARKING_PATH}"
-export AUROTRONE_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER="$TMPDIR/bin/config-parking-wrapper.mjs"
-mkdir -p "$AUROTRONE_STATE_DIR"
-printf '%s\n' '{"channels":{"discord":{"dm":{"policy":"allowlist"}}}}' >"$AUROTRONE_CONFIG_PATH"
+export MAX_UPGRADE_SURVIVOR_CONFIG_PARKING_HELPER="$TMPDIR/bin/config-parking-wrapper.mjs"
+mkdir -p "$MAX_STATE_DIR"
+printf '%s\n' '{"channels":{"discord":{"dm":{"policy":"allowlist"}}}}' >"$MAX_CONFIG_PATH"
 ${CURRENT_INSTALL_PROBE_SETUP}
 status=0
 prepare_update_restart_probe_current_install 18789 "$TMPDIR/gateway.log" >/dev/null 2>&1 || status=$?
@@ -2816,7 +2816,7 @@ printf '%s\n' "$status" >"$TMPDIR/status"
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(workDir, "status"), "utf8")).toBe("57\n");
     expect(existsSync(join(workDir, "gateway.log.authored-config"))).toBe(true);
-    expect(JSON.parse(readFileSync(join(workDir, "state", "aurotrone.json"), "utf8"))).toEqual({
+    expect(JSON.parse(readFileSync(join(workDir, "state", "max.json"), "utf8"))).toEqual({
       channels: { discord: { dm: { policy: "allowlist" } } },
       plugins: { enabled: false },
       gateway: expect.objectContaining({ reload: { mode: "off" } }),
@@ -2844,7 +2844,7 @@ printf '%s\n' "$status" >"$TMPDIR/status"
   }
 
   it("records delegated post-core systemd callers only with the environment marker", () => {
-    const workDir = tempDirs.make("aurotrone-survivor-systemd-caller-");
+    const workDir = tempDirs.make("max-survivor-systemd-caller-");
     const preload = join(workDir, "proc-fixture.mjs");
     const output = join(workDir, "callers.jsonl");
     writeFileSync(
@@ -2858,7 +2858,7 @@ fs.readFileSync = (file, ...args) => {
     return process.env.CALLER_ENV;
   }
   if (file === "/proc/123/stat") return "123 (fixture) S 124";
-  if (file === "/proc/124/cmdline") return "aurotrone-doctor\\0";
+  if (file === "/proc/124/cmdline") return "max-doctor\\0";
   if (file === "/proc/124/stat") return "124 (fixture) S 1";
   return readFileSync(file, ...args);
 };
@@ -2870,8 +2870,8 @@ fs.readFileSync = (file, ...args) => {
       "--post-core",
     ];
     for (const [argv, marker, expected] of [
-      [["aurotrone-update"], "", ["update", "doctor"]],
-      [delegatedArgv, "AUROTRONE_UPDATE_POST_CORE=1", ["update", "doctor"]],
+      [["max-update"], "", ["update", "doctor"]],
+      [delegatedArgv, "MAX_UPDATE_POST_CORE=1", ["update", "doctor"]],
       [delegatedArgv, "", ["doctor"]],
       [delegatedArgv, "EACCES", ["doctor"]],
     ] as const) {
@@ -2927,7 +2927,7 @@ fs.readFileSync = (file, ...args) => {
         credentials: "PRIVATE_RESULT_EXTRA",
       };
       writeDiagnosticJson(join(workDir, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         version: "2026.9.7",
         type: "module",
       });
@@ -2938,7 +2938,7 @@ fs.readFileSync = (file, ...args) => {
       writeFileSync(
         childPath,
         `import fs from "node:fs";
-fs.writeFileSync(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(result))});
+fs.writeFileSync(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(result))});
 process.stdout.write("original stdout\\n");
 process.exit(${code});
 `,
@@ -2996,10 +2996,10 @@ process.exit(${code});
         scenario === "oversize" ? complete + " ".repeat(256 * 1024) : complete,
       );
       if (scenario === "missing-context" || scenario === "delegated-missing-context") {
-        env.AUROTRONE_UPDATE_POST_CORE = "";
+        env.MAX_UPDATE_POST_CORE = "";
       }
       if (scenario === "wrong-file") {
-        env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH = join(dirname(resultPath), "source-config.json");
+        env.MAX_UPDATE_POST_CORE_RESULT_PATH = join(dirname(resultPath), "source-config.json");
       }
       if (scenario === "outside-tmp") {
         env.TMPDIR = artifacts;
@@ -3069,27 +3069,27 @@ process.exit(78);
       const artifactSetup = published
         ? `source ${shellQuote(UPGRADE_SURVIVOR_PATHS_HELPER)}
 resolve_upgrade_survivor_paths`
-        : 'ARTIFACT_ROOT="$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT"';
+        : 'ARTIFACT_ROOT="$MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT"';
       const update = published
         ? source.slice(
             source.indexOf("update_candidate() {"),
             source.indexOf("\nassert_root_managed_vps_cli_usable()"),
-          ) + '\nupdate_candidate 0 "$AUROTRONE_CURRENT_PACKAGE_TGZ"\nlane_exit=$?'
+          ) + '\nupdate_candidate 0 "$MAX_CURRENT_PACKAGE_TGZ"\nlane_exit=$?'
         : extractUpgradeSurvivorPayload(source)
             .split('echo "Running package update against the mounted tarball..."')[1]!
             .split('if [ "$update_status" -ne 0 ]; then')[0]! + "\nlane_exit=$update_status";
       const bin = join(workDir, "bin");
       writeExecutables(bin, {
-        aurotrone: `#!${testNodeExecPath}
+        max: `#!${testNodeExecPath}
 const fs = require("node:fs"), path = require("node:path"), { spawnSync } = require("node:child_process");
-fs.appendFileSync(path.join(process.env.TMPDIR,"invocations.jsonl"), JSON.stringify({argv:process.argv.slice(2), options:process.env.NODE_OPTIONS, artifactRoot:process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT})+"\\n");
-if (process.env.AUROTRONE_UPDATE_POST_CORE === "1") {
-  fs.writeFileSync(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, JSON.stringify({status:"error",changed:false,sync:{changed:false,switchedToBundled:[],switchedToNpm:[],warnings:[],errors:[]},npm:{changed:false,outcomes:[]},integrityDrifts:[]}));
+fs.appendFileSync(path.join(process.env.TMPDIR,"invocations.jsonl"), JSON.stringify({argv:process.argv.slice(2), options:process.env.NODE_OPTIONS, artifactRoot:process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT})+"\\n");
+if (process.env.MAX_UPDATE_POST_CORE === "1") {
+  fs.writeFileSync(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH, JSON.stringify({status:"error",changed:false,sync:{changed:false,switchedToBundled:[],switchedToNpm:[],warnings:[],errors:[]},npm:{changed:false,outcomes:[]},integrityDrifts:[]}));
   process.exit(0);
 }
 if (process.argv[2] !== "update") process.exit(0);
-const resultDir = fs.mkdtempSync(path.join(process.env.TMPDIR,"aurotrone-update-post-core-"));
-const child = spawnSync(${JSON.stringify(testNodeExecPath)}, [__filename,"update","--json"], {env:{...process.env, AUROTRONE_UPDATE_POST_CORE:"1",AUROTRONE_UPDATE_POST_CORE_RESULT_PATH:path.join(resultDir,"plugins.json")}});
+const resultDir = fs.mkdtempSync(path.join(process.env.TMPDIR,"max-update-post-core-"));
+const child = spawnSync(${JSON.stringify(testNodeExecPath)}, [__filename,"update","--json"], {env:{...process.env, MAX_UPDATE_POST_CORE:"1",MAX_UPDATE_POST_CORE_RESULT_PATH:path.join(resultDir,"plugins.json")}});
 if (child.status !== 0) process.exit(90);
 fs.rmSync(resultDir,{recursive:true});
 process.exit(78);
@@ -3098,13 +3098,13 @@ process.exit(78);
       const result = spawnDockerSnippet(
         `
 ${artifactSetup}
-aurotrone_e2e_maybe_timeout() { shift; "$@"; }
-aurotrone_e2e_print_log() { :; }
+max_e2e_maybe_timeout() { shift; "$@"; }
+max_e2e_print_log() { :; }
 COMMAND_TIMEOUT=900s
 command_timeout=900s
 ROOT_MANAGED_VPS=0
 UPDATE_RESTART_MODE=auto-auth
-baseline_spec=aurotrone@2026.7.1-2
+baseline_spec=max@2026.7.1-2
 candidate_version=2026.8.1
 CANDIDATE_KIND=tarball
 UPDATE_JSON="$ARTIFACT_ROOT/update.json"
@@ -3119,11 +3119,11 @@ exit "$lane_exit"
           encoding: "utf8",
           env: {
             ...env,
-            AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: published ? undefined : artifacts,
-            AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: join(artifacts, "summary.json"),
+            MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: published ? undefined : artifacts,
+            MAX_UPGRADE_SURVIVOR_SUMMARY_JSON: join(artifacts, "summary.json"),
             PATH: `${bin}:${process.env.PATH}`,
-            AUROTRONE_UPDATE_POST_CORE: "",
-            AUROTRONE_CURRENT_PACKAGE_TGZ: candidate,
+            MAX_UPDATE_POST_CORE: "",
+            MAX_CURRENT_PACKAGE_TGZ: candidate,
           },
         },
       );
@@ -3163,7 +3163,7 @@ exit "$lane_exit"
   it.each(["pid-only", "request-only", "replaced"])(
     "requires an update-owned service replacement after consent recovery (%s)",
     async (mode) => {
-      const workDir = tempDirs.make("aurotrone-survivor-recovery-restart-");
+      const workDir = tempDirs.make("max-survivor-recovery-restart-");
       const build = { version: "2026.8.1", buildId: "replacement-build" };
       const candidate = await packUpgradeCandidate(workDir, "candidate.tgz", build);
       const artifacts = join(workDir, "artifacts");
@@ -3173,16 +3173,16 @@ exit "$lane_exit"
       const logFile = join(artifacts, "systemctl.log");
       const invocation = join(artifacts, "update-invoked");
       writeFileSync(pidFile, "12345\n");
-      writeFileSync(logFile, "--user restart aurotrone-gateway.service\n");
+      writeFileSync(logFile, "--user restart max-gateway.service\n");
       writeExecutables(bin, {
         systemctl: "#!/usr/bin/env bash\nexit 0\n",
-        aurotrone: `#!${process.execPath}
+        max: `#!${process.execPath}
 const fs = require("node:fs");
 if (process.argv[2] === "gateway" && process.argv[3] === "status") { console.log(JSON.stringify({rpc:{ok:true,server:${JSON.stringify(build)}}}));process.exit(0); }
 if (process.argv[2] !== "update") throw new Error("expected updater invocation");
 fs.writeFileSync(${JSON.stringify(invocation)}, "update\\n");
-if (["pid-only", "replaced"].includes(process.env.RESTART_TEST_MODE)) fs.writeFileSync(process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "23456\\n");
-if (["request-only", "replaced"].includes(process.env.RESTART_TEST_MODE)) fs.appendFileSync(process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "--user restart aurotrone-gateway.service\\n");
+if (["pid-only", "replaced"].includes(process.env.RESTART_TEST_MODE)) fs.writeFileSync(process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "23456\\n");
+if (["request-only", "replaced"].includes(process.env.RESTART_TEST_MODE)) fs.appendFileSync(process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG, "--user restart max-gateway.service\\n");
 console.log(JSON.stringify({status:"ok",after:{version:"2026.8.1"},steps:[{name:"global update",exitCode:0}]}));
 `,
       });
@@ -3193,11 +3193,11 @@ console.log(JSON.stringify({status:"ok",after:{version:"2026.8.1"},steps:[{name:
       );
       const result = spawnDockerSnippet(
         `set -eu
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source ${shellQuote(UPGRADE_SURVIVOR_UPDATE_RESTART_AUTH_PATH)}
 ${source.slice(source.indexOf("check_gateway_status() {"), source.indexOf("run_live_models() {"))}
 GATEWAY_AUTH_TOKEN_REF=fixture-token
-aurotrone_e2e_maybe_timeout() { shift; "$@"; }
+max_e2e_maybe_timeout() { shift; "$@"; }
 read_installed_version() { printf '%s' 2026.8.1; }
 ARTIFACT_ROOT=${shellQuote(artifacts)}
 SYSTEMCTL_SHIM_PID_FILE=${shellQuote(pidFile)}
@@ -3209,7 +3209,7 @@ ROOT_MANAGED_VPS=0
 UPDATE_RESTART_MODE=auto-auth
 SCENARIO=base
 update_repair_required=1
-baseline_spec=aurotrone@2026.4.15
+baseline_spec=max@2026.4.15
 candidate_version=2026.8.1
 CANDIDATE_KIND=tarball
 ${update}
@@ -3221,8 +3221,8 @@ update_candidate 1 ${shellQuote(`file:${candidate}`)}
             ...process.env,
             PATH: `${bin}:${process.env.PATH ?? ""}`,
             RESTART_TEST_MODE: mode,
-            AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: pidFile,
-            AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: logFile,
+            MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: pidFile,
+            MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: logFile,
           },
         },
       );
@@ -3247,12 +3247,12 @@ update_candidate 1 ${shellQuote(`file:${candidate}`)}
         version: "1.0.0",
         credentials: "PRIVATE_PACKAGE_FIELD",
       });
-      writeDiagnosticJson(join(root, "aurotrone.plugin.json"), {
+      writeDiagnosticJson(join(root, "max.plugin.json"), {
         id: "example",
         version: "1.0.0",
         configSchema: { secret: "PRIVATE_MANIFEST_FIELD" },
       });
-      writeDiagnosticJson(join(state, "aurotrone.json"), {
+      writeDiagnosticJson(join(state, "max.json"), {
         credentials: "PRIVATE_CONFIG_FIELD",
         plugins: { installs: { secret: "PRIVATE_CONFIG_RECORD" } },
       });
@@ -3281,7 +3281,7 @@ update_candidate 1 ${shellQuote(`file:${candidate}`)}
         credentials: "PRIVATE_INDEX_TOP_LEVEL",
       };
       if (storage !== "historical") {
-        const dbPath = join(state, "state", "aurotrone.sqlite");
+        const dbPath = join(state, "state", "max.sqlite");
         mkdirSync(dirname(dbPath), { recursive: true });
         const writer = spawnSync(
           process.execPath,
@@ -3321,8 +3321,8 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
         {
           env: {
             ...env,
-            AUROTRONE_STATE_DIR: state,
-            AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
+            MAX_STATE_DIR: state,
+            MAX_CONFIG_PATH: join(state, "max.json"),
           },
           encoding: "utf8",
           cwd: workDir,
@@ -3407,7 +3407,7 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
     }
     captureSurvivorDiagnostics(artifacts, {
       ...env,
-      AUROTRONE_STATE_DIR: state,
+      MAX_STATE_DIR: state,
     });
     const { text, report } = publishSurvivorDiagnostics(workDir, artifacts);
     expect(text).not.toContain("PRIVATE_");
@@ -3423,9 +3423,9 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
   it("retains a failed service child and sanitizes diagnostics without executing the candidate", async ({
     signal,
   }) => {
-    const workDir = tempDirs.make("aurotrone-survivor-diagnostics-");
+    const workDir = tempDirs.make("max-survivor-diagnostics-");
     const artifacts = join(workDir, "artifacts");
-    const state = join(workDir, "home", ".aurotrone");
+    const state = join(workDir, "home", ".max");
     const unitDir = join(workDir, "home", ".config", "systemd", "user");
     mkdirSync(artifacts);
     mkdirSync(join(state, "logs"), { recursive: true });
@@ -3433,14 +3433,14 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
     mkdirSync(join(artifacts, "npm-prefix"));
     const secret = "sk-survivor-secret-should-never-be-uploaded";
     const privateSentinel = "PRIVATE_CONFIG_AND_NPM_PREFIX_SENTINEL";
-    writeDiagnosticJson(join(state, "aurotrone.json"), { privateSentinel });
+    writeDiagnosticJson(join(state, "max.json"), { privateSentinel });
     writeFileSync(join(state, "auth-profiles.json"), privateSentinel);
     writeFileSync(join(artifacts, "npm-prefix", "credential"), privateSentinel);
     writeFileSync(join(artifacts, "config-recipe.json"), privateSentinel);
     writeFileSync(join(state, "gateway.systemd.env"), `API_KEY=${secret}\n`);
     writeFileSync(join(state, "logs", "gateway-restart.log"), `restart: token=${secret}\n`);
     writeFileSync(
-      join(unitDir, "aurotrone-gateway.service"),
+      join(unitDir, "max-gateway.service"),
       `[Service]\nExecStart=${testNodeExecPath} gateway --token ${secret}\nWorkingDirectory=/safe/service\nEnvironment="API_KEY=${secret}"\n`,
     );
     writeFileSync(join(artifacts, "doctor.log"), `doctor: token=${secret}\n`);
@@ -3455,16 +3455,16 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
     const supervisor = startUpgradeSurvivorSupervisor(
       workDir,
       `${shellQuote(process.execPath)} ${shellQuote(childPath)}`,
-      { AUROTRONE_SYSTEMCTL_SHIM_DAEMON_LOG: logPath },
+      { MAX_SYSTEMCTL_SHIM_DAEMON_LOG: logPath },
     );
     await expectSupervisorExit(supervisor, signal);
     const observation = readDiagnosticJson(`${logPath}.exit.json`);
     expect(observation.last).toMatchObject({ code: 78, signal: null });
     const managerEnv = {
       HOME: join(workDir, "home"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(artifacts, "systemctl-shim.log"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(workDir, "missing.pid"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(artifacts, "systemctl-shim.log"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(workDir, "missing.pid"),
     };
     const shimPath = installUpgradeSurvivorSystemctlShim(workDir, managerEnv);
     const shown = spawnSync("bash", [shimPath, ...SURVIVOR_SERVICE_SHOW_ARGS], {
@@ -3478,11 +3478,11 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
     expect(shown.stdout).toContain("ExecMainStatus=78");
     const fixtureEnv = {
       HOME: join(workDir, "home"),
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: join(state, "max.json"),
       npm_config_prefix: join(artifacts, "npm-prefix"),
     };
-    const candidate = join(artifacts, "npm-prefix", "lib", "node_modules", "aurotrone");
+    const candidate = join(artifacts, "npm-prefix", "lib", "node_modules", "max");
     mkdirSync(join(candidate, "dist", "plugin-sdk"), { recursive: true });
     writeFileSync(join(candidate, "package.json"), '{"type":"module"}');
     writeFileSync(
@@ -3529,11 +3529,11 @@ writePluginInstallIndexForE2E(${JSON.stringify(index)}, { stateDir: ${JSON.strin
   });
 
   it("retains supervisor bootstrap stderr without inventing a child exit", async ({ signal }) => {
-    const workDir = tempDirs.make("aurotrone-survivor-bootstrap-");
+    const workDir = tempDirs.make("max-survivor-bootstrap-");
     const unitDir = join(workDir, ".config", "systemd", "user");
     mkdirSync(unitDir, { recursive: true });
     writeFileSync(
-      join(unitDir, "aurotrone-gateway.service"),
+      join(unitDir, "max-gateway.service"),
       `[Service]\nExecStart="${process.execPath}" unused\n`,
     );
     const binDir = join(workDir, "bin");
@@ -3551,12 +3551,12 @@ exec ${shellQuote(process.execPath)} "$@"
     const fixtureEnv = {
       ...process.env,
       HOME: workDir,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(workDir, "systemctl.log"),
-      AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(workDir, "supervisor.pid"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: join(workDir, "systemctl.log"),
+      MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: join(workDir, "supervisor.pid"),
     };
     const shimPath = installUpgradeSurvivorSystemctlShim(workDir, fixtureEnv);
-    const started = spawnSync("bash", [shimPath, "--user", "start", "aurotrone-gateway.service"], {
+    const started = spawnSync("bash", [shimPath, "--user", "start", "max-gateway.service"], {
       encoding: "utf8",
       env: { ...fixtureEnv, PATH: `${binDir}:${process.env.PATH ?? ""}` },
     });
@@ -3581,7 +3581,7 @@ exec ${shellQuote(process.execPath)} "$@"
         scriptPath === UPGRADE_SURVIVOR_RUN_SCRIPT
           ? source.split("\nphase storage-preflight storage_preflight")[0]
           : extractUpgradeSurvivorPayload(source).split(
-              "\naurotrone_e2e_eval_test_state_from_b64",
+              "\nmax_e2e_eval_test_state_from_b64",
             )[0];
       for (const [exitCode, blocked, completed] of [
         [78, false, true],
@@ -3589,7 +3589,7 @@ exec ${shellQuote(process.execPath)} "$@"
         [0, true, true],
         [0, false, false],
       ] as const) {
-        const workDir = tempDirs.make("aurotrone-survivor-exit-diagnostics-");
+        const workDir = tempDirs.make("max-survivor-exit-diagnostics-");
         const paths = readUpgradeSurvivorPaths(workDir);
         const artifacts = paths.artifactRoot;
         mkdirSync(artifacts);
@@ -3626,11 +3626,11 @@ exit ${exitCode}
             env: {
               ...process.env,
               HOME: workDir,
-              AUROTRONE_STATE_DIR: workDir,
-              AUROTRONE_CONFIG_PATH: join(workDir, "absent"),
-              AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.7.1-2",
+              MAX_STATE_DIR: workDir,
+              MAX_CONFIG_PATH: join(workDir, "absent"),
+              MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.7.1-2",
               ...paths.env,
-              AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: paths.artifactRoot,
+              MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: paths.artifactRoot,
             },
           },
         );
@@ -3661,7 +3661,7 @@ exit ${exitCode}
   );
 
   it("publishes a successful restart receipt without duplicating the private inventory", () => {
-    const workDir = tempDirs.make("aurotrone-survivor-large-restart-inventory-");
+    const workDir = tempDirs.make("max-survivor-large-restart-inventory-");
     const paths = readUpgradeSurvivorPaths(workDir);
     mkdirSync(paths.artifactRoot);
     const fixturePath = join(paths.artifactRoot, "restart-fixture.json");
@@ -3672,7 +3672,7 @@ exit ${exitCode}
     )[0];
     const result = spawnDockerSnippet(
       `${setup}
-baseline_spec=aurotrone@2026.10.35
+baseline_spec=max@2026.10.35
 baseline_version=2026.10.35
 candidate_version=2026.12.3
 installed_version=2026.12.3
@@ -3687,13 +3687,13 @@ exit 0
         env: {
           ...process.env,
           HOME: workDir,
-          AUROTRONE_STATE_DIR: workDir,
-          AUROTRONE_CONFIG_PATH: join(workDir, "absent"),
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.10.35",
-          AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_KIND: "tarball",
-          AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
+          MAX_STATE_DIR: workDir,
+          MAX_CONFIG_PATH: join(workDir, "absent"),
+          MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.10.35",
+          MAX_UPGRADE_SURVIVOR_CANDIDATE_KIND: "tarball",
+          MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
           ...paths.env,
-          AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: paths.artifactRoot,
+          MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: paths.artifactRoot,
         },
       },
     );
@@ -3741,7 +3741,7 @@ exit 0
         if (!publishedBaseline && summaryStatus === "failed") {
           continue;
         }
-        const workDir = tempDirs.make("aurotrone-survivor-host-publication-");
+        const workDir = tempDirs.make("max-survivor-host-publication-");
         const artifacts = join(workDir, "private");
         const registry = join(workDir, "registry");
         const publicRoot = join(workDir, "public");
@@ -3811,21 +3811,21 @@ if [ "$1" = run ]; then
   if [ ! -e "$TMPDIR/skip-optional-logs" ]; then
     test ! -e "$TMPDIR/public"
   fi
-  test ! -e "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/diagnostics/raw.json"
-  test ! -e "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/diagnostics/post-core.json"
-  test ! -e "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/summary.json"
+  test ! -e "$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/diagnostics/raw.json"
+  test ! -e "$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/diagnostics/post-core.json"
+  test ! -e "$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/summary.json"
   if [ "${capturePresent}" = true ]; then
-    printf "startup failure token=HOST_PUBLICATION_SECRET\\n" >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.err"
-    ${shellQuote(process.execPath)} ${shellQuote(join(process.cwd(), UPGRADE_SURVIVOR_DIAGNOSTICS_PATH))} capture "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR" update-candidate ${exitCode}
+    printf "startup failure token=HOST_PUBLICATION_SECRET\\n" >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.err"
+    ${shellQuote(process.execPath)} ${shellQuote(join(process.cwd(), UPGRADE_SURVIVOR_DIAGNOSTICS_PATH))} capture "$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR" update-candidate ${exitCode}
   fi
   if [ "${publishedBaseline}" = true ] && [ "${exitCode}" = 0 ]; then
-    cp "$TMPDIR/completed-summary.json" "$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/summary.json"
+    cp "$TMPDIR/completed-summary.json" "$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/summary.json"
     if [ -e "$TMPDIR/skip-optional-logs" ]; then
-      printf '{"status":"ok","marker":"CURRENT_HOP","token":"HOST_PUBLICATION_SECRET"}\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.json"
+      printf '{"status":"ok","marker":"CURRENT_HOP","token":"HOST_PUBLICATION_SECRET"}\\n' >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.json"
     else
-      printf 'historical preamble\\n{"status":"ok","marker":"FIRST_HOP"}\\n{"status":"warning","token":"HOST_PUBLICATION_SECRET"}\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.json"
-      printf '{"status":"ok","marker":"REPAIR"}\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/repair.json"
-      printf '{"status":"ok","marker":"RECOVERY"}\\n' >"$AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR/recovery-update.json"
+      printf 'historical preamble\\n{"status":"ok","marker":"FIRST_HOP"}\\n{"status":"warning","token":"HOST_PUBLICATION_SECRET"}\\n' >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/update.json"
+      printf '{"status":"ok","marker":"REPAIR"}\\n' >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/repair.json"
+      printf '{"status":"ok","marker":"RECOVERY"}\\n' >"$MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR/recovery-update.json"
     fi
   fi
   exit ${exitCode}
@@ -3842,35 +3842,35 @@ exit 0
               HOME: workDir,
               TMPDIR: workDir,
               PATH: `${binDir}:${process.env.PATH ?? ""}`,
-              AUROTRONE_CONFIG_PATH: join(workDir, "absent"),
-              AUROTRONE_STATE_DIR: workDir,
-              AUROTRONE_SKIP_DOCKER_BUILD: "1",
-              AUROTRONE_CURRENT_PACKAGE_TGZ: join(workDir, "candidate.tgz"),
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
-              AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR: artifacts,
-              AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: publishedBaseline ? "1" : "0",
-              AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
-              AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT: timeout,
-              AUROTRONE_E2E_COMMAND_TIMEOUT: "23s",
-              AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.7.1-2",
-              AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "manual",
-              AUROTRONE_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS: "0",
-              AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS: "",
-              AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI: "0",
-              AUROTRONE_DOCKER_ALL_LOG_DIR: "public",
+              MAX_CONFIG_PATH: join(workDir, "absent"),
+              MAX_STATE_DIR: workDir,
+              MAX_SKIP_DOCKER_BUILD: "1",
+              MAX_CURRENT_PACKAGE_TGZ: join(workDir, "candidate.tgz"),
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
+              MAX_UPGRADE_SURVIVOR_ARTIFACT_DIR: artifacts,
+              MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: publishedBaseline ? "1" : "0",
+              MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
+              MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT: timeout,
+              MAX_E2E_COMMAND_TIMEOUT: "23s",
+              MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.7.1-2",
+              MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "manual",
+              MAX_UPGRADE_SURVIVOR_ROOT_MANAGED_VPS: "0",
+              MAX_UPGRADE_SURVIVOR_LIVE_MODELS: "",
+              MAX_UPGRADE_SURVIVOR_LIVE_OPENAI: "0",
+              MAX_DOCKER_ALL_LOG_DIR: "public",
             },
           });
         const result = runWrapper();
         expect(result.status, result.stdout + result.stderr).toBe(exitCode);
         const dockerArgs = readFileSync(join(workDir, "docker-args"), "utf8");
-        const budgetEnv = "AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT";
+        const budgetEnv = "MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT";
         const effectiveBudget = dockerArgs
           .split("\n")
           .findLast((arg) => arg.startsWith(`${budgetEnv}=`));
         expect(effectiveBudget).toBe(`${budgetEnv}=${timeout || "900s"}`);
-        expect(dockerArgs).toContain(`${artifacts}:/tmp/aurotrone-upgrade-survivor-artifacts`);
+        expect(dockerArgs).toContain(`${artifacts}:/tmp/max-upgrade-survivor-artifacts`);
         expect(dockerArgs).not.toContain(publicRoot);
-        expect(dockerArgs).not.toContain(":/tmp/aurotrone-upgrade-survivor-artifacts/diagnostics");
+        expect(dockerArgs).not.toContain(":/tmp/max-upgrade-survivor-artifacts/diagnostics");
         expect(statSync(artifacts).mode & 0o7777).toBe(0o777);
         if (capturePresent) {
           const { text } = publishedDiagnostic(publicRoot, "failure.json");
@@ -3937,7 +3937,7 @@ exit 0
   );
 
   it("stops supervised gateway restarts after the systemd burst limit", async ({ signal }) => {
-    const workDir = tempDirs.make("aurotrone-update-restart-supervisor-");
+    const workDir = tempDirs.make("max-update-restart-supervisor-");
     const countPath = join(workDir, "starts");
     const logPath = join(workDir, "daemon.log");
     const command =
@@ -3947,7 +3947,7 @@ exit 0
       command,
       {
         COUNT_FILE: countPath,
-        AUROTRONE_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
+        MAX_SYSTEMCTL_SHIM_DAEMON_LOG: logPath,
       },
       { fastRestart: true, restartWindowMs: 5_000 },
     );
@@ -4044,17 +4044,17 @@ if (starts === 1) {
   it("leaves capability consent and service restart to the updater", () => {
     const source = readFileSync(UPGRADE_SURVIVOR_RUN_SCRIPT, "utf8");
     expect(source).not.toContain("update_args+=(--accept-capabilities)");
-    expect(source).not.toContain("systemctl --user restart aurotrone-gateway.service");
+    expect(source).not.toContain("systemctl --user restart max-gateway.service");
     for (const path of [UPGRADE_SURVIVOR_DOCKER_E2E_PATH, UPGRADE_SURVIVOR_RUN_SCRIPT]) {
       expect(readFileSync(path, "utf8")).not.toContain(
-        'aurotrone_e2e_print_log "$SYSTEMCTL_SHIM_LOG"',
+        'max_e2e_print_log "$SYSTEMCTL_SHIM_LOG"',
       );
     }
-    expect(source).not.toContain('aurotrone_e2e_print_log "$SYSTEMCTL_SHIM_DAEMON_LOG"');
+    expect(source).not.toContain('max_e2e_print_log "$SYSTEMCTL_SHIM_DAEMON_LOG"');
   });
 
   it("preserves caller-owned file descriptors around harness runs", () => {
-    const workDir = tempDirs.make("aurotrone-docker-harness-fd-");
+    const workDir = tempDirs.make("max-docker-harness-fd-");
     const script = repoShell(workDir)`
 
 ${timeoutSetup(PASSTHROUGH_TIMEOUT_SCRIPT)}
@@ -4085,7 +4085,7 @@ grep -Fxq preserved "$TMPDIR/caller-fd"
     { label: "release-user-journey", scenario: "provided-run-failure" },
     { label: "release-media-memory", scenario: "marked-other-name" },
   ])("cleans release package runner $label on $scenario", ({ label, scenario }) => {
-    const workDir = join(realpathSync(tempDirs.make("aurotrone-release-cleanup-")), "with spaces");
+    const workDir = join(realpathSync(tempDirs.make("max-release-cleanup-")), "with spaces");
     const binDir = join(workDir, "bin");
     const evidenceDir = join(workDir, "retained evidence");
     const packageRecord = join(workDir, "package-path");
@@ -4099,14 +4099,14 @@ grep -Fxq preserved "$TMPDIR/caller-fd"
     const providedDir = join(workDir, "provided package");
     const providedPackage = join(
       providedDir,
-      scenario === "marked-other-name" ? "other.tgz" : "aurotrone-current.tgz",
+      scenario === "marked-other-name" ? "other.tgz" : "max-current.tgz",
     );
     if (provided) {
       mkdirSync(providedDir);
       writeFileSync(providedPackage, "fixture package");
       writeFileSync(packageRecord, providedPackage);
       if (scenario === "marked-other-name") {
-        writeFileSync(join(providedDir, ".aurotrone-docker-e2e-generated-package"), "");
+        writeFileSync(join(providedDir, ".max-docker-e2e-generated-package"), "");
       }
     }
 
@@ -4120,7 +4120,7 @@ const scenario = ${JSON.stringify(scenario)};
 const packageRecord = ${JSON.stringify(packageRecord)};
 const record = (...event) => fs.appendFileSync(${JSON.stringify(eventsPath)}, JSON.stringify(event) + "\\n");
 if (command === "node") {
-  if (args[0].endsWith("/package-aurotrone-for-docker.mjs")) {
+  if (args[0].endsWith("/package-max-for-docker.mjs")) {
     const output = path.join(args[args.indexOf("--output-dir") + 1], args[args.indexOf("--output-name") + 1]);
     fs.writeFileSync(output, "fixture package");
     fs.writeFileSync(packageRecord, output);
@@ -4128,8 +4128,8 @@ if (command === "node") {
     console.log(output);
     process.exit(0);
   }
-  if (/\\/aurotrone-test-state\\.(mts|mjs)$/.test(args[0])) {
-    console.log("export AUROTRONE_STATE_DIR=/tmp/release-cleanup-fixture");
+  if (/\\/max-test-state\\.(mts|mjs)$/.test(args[0])) {
+    console.log("export MAX_STATE_DIR=/tmp/release-cleanup-fixture");
     process.exit(0);
   }
 }
@@ -4148,7 +4148,7 @@ if (command === "docker") {
   }
   if (args[0] === "run") {
     const packagePath = fs.readFileSync(packageRecord, "utf8");
-    if (!args.includes(packagePath + ":/tmp/aurotrone-current.tgz:ro")) throw new Error("package mount missing");
+    if (!args.includes(packagePath + ":/tmp/max-current.tgz:ro")) throw new Error("package mount missing");
     if (fs.readFileSync(packagePath, "utf8") !== "fixture package") throw new Error("package unavailable during run");
     fs.writeFileSync(args[args.indexOf("--cidfile") + 1], "fixture-container\\n");
     const evidenceMount = args.find(arg => arg.endsWith(":/tmp/release-upgrade-evidence"));
@@ -4173,11 +4173,11 @@ throw new Error("unexpected fixture command: " + command + " " + JSON.stringify(
         PATH: `${binDir}:/usr/bin:/bin`,
         HOME: workDir,
         TMPDIR: workDir,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: provided ? providedPackage : "",
-        AUROTRONE_SKIP_DOCKER_BUILD: "1",
-        AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-        AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS: "2",
-        AUROTRONE_RELEASE_UPGRADE_ARTIFACT_DIR: evidenceDir,
+        MAX_CURRENT_PACKAGE_TGZ: provided ? providedPackage : "",
+        MAX_SKIP_DOCKER_BUILD: "1",
+        MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+        MAX_DOCKER_E2E_AVAILABLE_CPUS: "2",
+        MAX_RELEASE_UPGRADE_ARTIFACT_DIR: evidenceDir,
       },
     });
     const expectedStatus = scenario === "provided-run-failure" ? 1 : 0;
@@ -4191,7 +4191,7 @@ throw new Error("unexpected fixture command: " + command + " " + JSON.stringify(
       .split("\n")
       .map((line) => JSON.parse(line));
     const packageRemovals = events.filter((event) => event[0] === "rm" && event.includes(packDir));
-    const logPrefix = join(workDir, `aurotrone-${label}.`);
+    const logPrefix = join(workDir, `max-${label}.`);
     const logRemoval = events.find(
       (event) => event[0] === "rm" && event.some((arg) => arg.startsWith(logPrefix)),
     );
@@ -4205,7 +4205,7 @@ throw new Error("unexpected fixture command: " + command + " " + JSON.stringify(
       expect(packageRemovals).toEqual([["rm", "-rf", packDir]]);
     }
     const run = events.find((event) => event[0] === "docker" && event[1] === "run");
-    expect(run).toContain(packagePath + ":/tmp/aurotrone-current.tgz:ro");
+    expect(run).toContain(packagePath + ":/tmp/max-current.tgz:ro");
     expect(logRemoval).toEqual(["rm", "-f", expect.stringMatching(/^.+$/)]);
     if (packageRemovals.length > 0) {
       expect(events.indexOf(packageRemovals[0]!)).toBeLessThan(events.indexOf(logRemoval!));
@@ -4225,14 +4225,14 @@ throw new Error("unexpected fixture command: " + command + " " + JSON.stringify(
       );
     }
     expect(
-      readdirSync(workDir).some((name) => name.startsWith("aurotrone-docker-e2e-container.")),
+      readdirSync(workDir).some((name) => name.startsWith("max-docker-e2e-container.")),
     ).toBe(false);
     expect(readFileSync(join(evidenceDir, "sentinel"), "utf8")).toBe("keep evidence");
     expect(readFileSync(join(workDir, "sentinel"), "utf8")).toBe("keep unrelated file");
   });
 
   it("preserves failing heredoc output and status through Docker E2E heartbeat logging", () => {
-    const workDir = tempDirs.make("aurotrone-docker-e2e-log-failing-stdin-");
+    const workDir = tempDirs.make("max-docker-e2e-log-failing-stdin-");
     const script = repoShell(workDir)`
 
 source "$ROOT_DIR/scripts/lib/docker-e2e-logs.sh"
@@ -4251,23 +4251,23 @@ SH
   });
 
   it("verifies fs-safe through a pnpm-style linked package root", () => {
-    const root = realpathSync(tempDirs.make("aurotrone-linked-package-proof-"));
+    const root = realpathSync(tempDirs.make("max-linked-package-proof-"));
     const modules = join(root, "node_modules");
-    const virtualModules = join(modules, ".pnpm/aurotrone@fixture/node_modules");
-    const physicalRoot = join(virtualModules, "aurotrone");
-    const logicalRoot = join(modules, "aurotrone");
-    const fsSafe = join(virtualModules, "@aurotrone/fs-safe");
+    const virtualModules = join(modules, ".pnpm/max@fixture/node_modules");
+    const physicalRoot = join(virtualModules, "max");
+    const logicalRoot = join(modules, "max");
+    const fsSafe = join(virtualModules, "@max/fs-safe");
     mkdirSync(physicalRoot, { recursive: true });
     mkdirSync(fsSafe, { recursive: true });
-    writeFileSync(join(physicalRoot, "package.json"), '{"name":"aurotrone"}');
+    writeFileSync(join(physicalRoot, "package.json"), '{"name":"max"}');
     writeFileSync(
       join(physicalRoot, "cli.cjs"),
-      'process.stdout.write(require.resolve("@aurotrone/fs-safe"));',
+      'process.stdout.write(require.resolve("@max/fs-safe"));',
     );
     writeFileSync(
       join(fsSafe, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/fs-safe",
+        name: "@max/fs-safe",
         type: "module",
         exports: {
           ".": "./dist/index.js",
@@ -4313,7 +4313,7 @@ export async function sha256File(file) {
   });
 
   it("builds and cleans package-lane images without touching shared image tags", () => {
-    const root = realpathSync(tempDirs.make("aurotrone-package-image-owner-"));
+    const root = realpathSync(tempDirs.make("max-package-image-owner-"));
     for (const file of [
       DOCKER_PACKAGE_INSTALL_E2E_PATH,
       DOCKER_E2E_IMAGE_HELPER_PATH,
@@ -4369,11 +4369,11 @@ process.exit(73);
       env: {
         PATH: `${bin}:${dirname(testNodeExecPath)}:/usr/bin:/bin`,
         TMPDIR: root,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: tarball,
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
-        AUROTRONE_DOCKER_E2E_IMAGE: "shared-bare:fixture",
-        AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
-        AUROTRONE_DOCKER_BUILD_ON_MISSING: "0",
+        MAX_CURRENT_PACKAGE_TGZ: tarball,
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
+        MAX_DOCKER_E2E_IMAGE: "shared-bare:fixture",
+        MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+        MAX_DOCKER_BUILD_ON_MISSING: "0",
       },
     });
     expect(result.status, result.stdout + result.stderr).toBe(73);
@@ -4395,10 +4395,10 @@ process.exit(73);
     const runs = calls.filter((args) => args[0] === "run");
     expect(runs).toHaveLength(4);
     for (const args of runs) {
-      expect(args).toContain(`${tarball}:/tmp/aurotrone-current.tgz:ro`);
-      expect(args).toContain(`${registry}:/tmp/aurotrone-prepublish-plugin-registry:ro`);
+      expect(args).toContain(`${tarball}:/tmp/max-current.tgz:ro`);
+      expect(args).toContain(`${registry}:/tmp/max-prepublish-plugin-registry:ro`);
       expect(args[args.indexOf("--entrypoint") + 1]).toBe(
-        "/opt/aurotrone-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh",
+        "/opt/max-e2e/scripts/e2e/lib/prepublish-plugin-registry.sh",
       );
     }
   });
@@ -4412,7 +4412,7 @@ process.exit(73);
     });
     expect(result.status, result.stdout + result.stderr).toBe(1);
     expect(result.stderr).toContain("expected focused Vitest summary for exactly 3 passed tests");
-    expectContainerCleanup(fixture, "aurotrone-plugin-binding-command-escape-e2e-");
+    expectContainerCleanup(fixture, "max-plugin-binding-command-escape-e2e-");
   });
 
   it.for([
@@ -4440,7 +4440,7 @@ process.exit(73);
         );
         runner.kill(childSignal);
         expect(await withinTest(exited, signal)).toBe(status);
-        expectContainerCleanup(fixture, "aurotrone-cron-cli-e2e-");
+        expectContainerCleanup(fixture, "max-cron-cli-e2e-");
         expect(isPidAlive(Number(readFileSync(fixture.pidPath, "utf8")))).toBe(false);
       } finally {
         if (runner.exitCode === null && runner.signalCode === null) {
@@ -4525,7 +4525,7 @@ process.exit(73);
     expect(stageStart).toBeGreaterThanOrEqual(0);
     const installIndex = dockerfile.indexOf("pnpm install --frozen-lockfile", stageStart);
     expect(installIndex).toBeGreaterThan(stageStart);
-    const root = tempDirs.make("aurotrone-docker-lifecycle-");
+    const root = tempDirs.make("max-docker-lifecycle-");
     const copies = dockerfile.slice(stageStart, installIndex).matchAll(/^COPY (.+)$/gm);
     for (const [, instruction] of copies) {
       const paths = instruction!.trim().split(/\s+/);
@@ -4584,7 +4584,7 @@ done
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
     const probe = runner.slice(start + startMarker.length, end);
-    const workDir = tempDirs.make("aurotrone-multi-node-health-timeout-");
+    const workDir = tempDirs.make("max-multi-node-health-timeout-");
     const preloadPath = join(workDir, "stalling-fetch.mjs");
 
     writeFileSync(
@@ -4628,33 +4628,33 @@ done
   });
 
   it("reports the installed doctor switch unit through the systemd manager", async () => {
-    const { unitPath, inspect, runtime } = doctorSwitchFixture("aurotrone-doctor-busctl-shim-");
+    const { unitPath, inspect, runtime } = doctorSwitchFixture("max-doctor-busctl-shim-");
     mkdirSync(dirname(unitPath), { recursive: true });
     writeFileSync(
       unitPath,
       [
         "[Service]",
-        'ExecStart=/usr/bin/node "/opt/aurotrone git/dist/index.js" gateway --port 18789',
-        'WorkingDirectory="/opt/aurotrone git"',
-        'Environment="GREETING=hello world" AUROTRONE_PROFILE=fixture',
-        "EnvironmentFile=-%h/.aurotrone/gateway.systemd.env",
+        'ExecStart=/usr/bin/node "/opt/max git/dist/index.js" gateway --port 18789',
+        'WorkingDirectory="/opt/max git"',
+        'Environment="GREETING=hello world" MAX_PROFILE=fixture',
+        "EnvironmentFile=-%h/.max/gateway.systemd.env",
         "UnsetEnvironment=STALE_FLAG",
       ].join("\n"),
     );
 
     const programArguments = [
       "/usr/bin/node",
-      "/opt/aurotrone git/dist/index.js",
+      "/opt/max git/dist/index.js",
       "gateway",
       "--port",
       "18789",
     ];
     expect(await inspect()).toMatchObject({
       programArguments,
-      workingDirectory: "/opt/aurotrone git",
+      workingDirectory: "/opt/max git",
       sourcePath: unitPath,
       definitionPaths: [unitPath],
-      environment: { GREETING: "hello world", AUROTRONE_PROFILE: "fixture" },
+      environment: { GREETING: "hello world", MAX_PROFILE: "fixture" },
     });
 
     const definition = readFileSync(unitPath, "utf8");
@@ -4670,11 +4670,11 @@ done
   });
 
   it("distinguishes a missing named doctor switch unit from failed or unsupported inspection", async () => {
-    const serviceName = "aurotrone-gateway-fixture.service";
+    const serviceName = "max-gateway-fixture.service";
     const { unitPath, invoke, inspect } = doctorSwitchFixture(
-      "aurotrone-doctor-busctl-absence-",
+      "max-doctor-busctl-absence-",
       serviceName,
-      "aurotrone-gateway-fixture",
+      "max-gateway-fixture",
     );
     expect(await inspect()).toBeNull();
     const loadArgs = [
@@ -4704,7 +4704,7 @@ done
     mkdirSync(dirname(unitPath), { recursive: true });
     writeFileSync(
       unitPath,
-      "[Service]\nExecStart=/usr/bin/node /opt/profile/aurotrone.mjs gateway\nEnvironment=OLD=stale\nEnvironment=\nEnvironment=KEEP=current REMOVE=value\nUnsetEnvironment=KEEP\nUnsetEnvironment=\nUnsetEnvironment=REMOVE\nEnvironmentFile=/missing/required.env\nEnvironmentFile=\n",
+      "[Service]\nExecStart=/usr/bin/node /opt/profile/max.mjs gateway\nEnvironment=OLD=stale\nEnvironment=\nEnvironment=KEEP=current REMOVE=value\nUnsetEnvironment=KEEP\nUnsetEnvironment=\nUnsetEnvironment=REMOVE\nEnvironmentFile=/missing/required.env\nEnvironmentFile=\n",
     );
     const command = await inspect();
     expect([command?.sourcePath, command?.environment]).toEqual([unitPath, { KEEP: "current" }]);
@@ -4718,7 +4718,7 @@ done
       "--json=short",
       "get-property",
       "org.freedesktop.systemd1",
-      "/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2dfixture_2eservice",
+      "/org/freedesktop/systemd1/unit/max_2dgateway_2dfixture_2eservice",
       "org.freedesktop.systemd1.Unit",
       "FragmentPath",
       "DropInPaths",
@@ -4730,7 +4730,7 @@ done
   });
 
   it("mounts the selected Doctor contract and canonical-path shims from the same checkout", () => {
-    const workDir = tempDirs.make("aurotrone-doctor-contract-mounts-");
+    const workDir = tempDirs.make("max-doctor-contract-mounts-");
     const targetRoot = join(workDir, "selected target");
     const contractPath = "scripts/e2e/lib/doctor-install-switch";
     const shimNames = ["systemctl", "loginctl", "busctl", "systemd-exec-start.mjs"];
@@ -4740,7 +4740,7 @@ done
     for (const name of shimNames) {
       copyFileSync(join(contractPath, "shims", name), join(targetContract, "shims", name));
     }
-    writeFileSync(join(workDir, "aurotrone-current.tgz"), "unused package transport fixture");
+    writeFileSync(join(workDir, "max-current.tgz"), "unused package transport fixture");
     writeExecutables(join(workDir, "bin"), {
       timeout: PASSTHROUGH_TIMEOUT_SCRIPT,
       docker: `#!/bin/bash
@@ -4754,11 +4754,11 @@ esac
     });
     const script = repoShell(workDir)`
 export PATH="$TMPDIR/bin:$PATH"
-export AUROTRONE_SKIP_DOCKER_BUILD=1
-export AUROTRONE_DOCKER_E2E_IMAGE=doctor-contract-fixture
-export AUROTRONE_CURRENT_PACKAGE_TGZ="$TMPDIR/aurotrone-current.tgz"
-unset DOCKER_E2E_HARNESS_ROOT_DIR AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR AUROTRONE_DOCKER_E2E_REPO_ROOT
-export AUROTRONE_DOCKER_E2E_REPO_ROOT=${shellQuote(targetRoot)}
+export MAX_SKIP_DOCKER_BUILD=1
+export MAX_DOCKER_E2E_IMAGE=doctor-contract-fixture
+export MAX_CURRENT_PACKAGE_TGZ="$TMPDIR/max-current.tgz"
+unset DOCKER_E2E_HARNESS_ROOT_DIR MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR MAX_DOCKER_E2E_REPO_ROOT
+export MAX_DOCKER_E2E_REPO_ROOT=${shellQuote(targetRoot)}
 bash "$ROOT_DIR/scripts/e2e/doctor-install-switch-docker.sh"
 `;
     const result = spawnDockerSnippet(script, {

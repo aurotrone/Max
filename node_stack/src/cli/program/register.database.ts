@@ -3,8 +3,8 @@ import path from "node:path";
 import { type Command, Option } from "commander";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { defaultRuntime, writeRuntimeJson, writeRuntimeStdout } from "../../runtime.js";
-import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_DATABASE_SCHEMA_DOCS_URL } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { formatCliJsonFailure } from "../failure-output.js";
 import { applyParentDefaultHelpAction } from "./parent-default-help.js";
 
@@ -26,18 +26,18 @@ async function runDatabasePreflight(
   const result =
     options.agentId === undefined
       ? await (
-          await import("../../state/aurotrone-database-preflight.js")
-        ).preflightAurotroneStateDatabasePath(databasePath)
+          await import("../../state/max-database-preflight.js")
+        ).preflightMaxStateDatabasePath(databasePath)
       : await (
-          await import("../../state/aurotrone-agent-schema-inspection.js")
-        ).preflightAurotroneAgentDatabasePath(databasePath, options.agentId);
+          await import("../../state/max-agent-schema-inspection.js")
+        ).preflightMaxAgentDatabasePath(databasePath, options.agentId);
   if (options.json) {
     writeRuntimeJson(defaultRuntime, result);
   } else {
     const detail = result.reason ?? result.issues[0]?.message;
     writeRuntimeStdout(
       defaultRuntime,
-      `Database preflight: ${result.status} (found ${result.foundVersion ?? "unknown"}, target ${result.targetVersion}).${detail ? `\n${detail}` : ""}\nSee ${AUROTRONE_DATABASE_SCHEMA_DOCS_URL}.\n`,
+      `Database preflight: ${result.status} (found ${result.foundVersion ?? "unknown"}, target ${result.targetVersion}).${detail ? `\n${detail}` : ""}\nSee ${MAX_DATABASE_SCHEMA_DOCS_URL}.\n`,
     );
   }
   if (result.status === "incompatible" || result.status === "indeterminate") {
@@ -78,40 +78,40 @@ async function inspectDatabaseOwnership(databasePath: string) {
     const [
       { resolveDatabaseEngineSelection },
       { withDatabaseEngineSelection },
-      { executeExistingAurotroneStateRead },
+      { executeExistingMaxStateRead },
     ] = await Promise.all([
       import("../../infra/database-engine/config.js"),
       import("../../infra/database-engine/context.js"),
-      import("../../state/aurotrone-state-db-readonly.js"),
+      import("../../state/max-state-db-readonly.js"),
     ]);
     const selection = await resolveDatabaseEngineSelection(snapshot.config);
-    const postgresPath = path.resolve(resolveAurotroneStateSqlitePath(process.env));
+    const postgresPath = path.resolve(resolveMaxStateSqlitePath(process.env));
     const read = await withDatabaseEngineSelection(selection, () =>
-      executeExistingAurotroneStateRead(
+      executeExistingMaxStateRead(
         { path: postgresPath },
         { type: "stateBootstrap.ownership", input: { pathname: postgresPath } },
       ),
     );
     return { databasePath: postgresPath, ownership: read?.ownership ?? null };
   }
-  const [{ assertCliInspectionSnapshotSize }, { inspectAurotroneStateOwnershipAtPath }] =
+  const [{ assertCliInspectionSnapshotSize }, { inspectMaxStateOwnershipAtPath }] =
     await Promise.all([
       import("../../infra/sqlite-snapshot-policy.js"),
-      import("../../state/aurotrone-state-ownership.js"),
+      import("../../state/max-state-ownership.js"),
     ]);
   assertCliInspectionSnapshotSize(
     databasePath,
     "Database ownership status",
-    "Inspect an existing consolidated backup with aurotrone database preflight <path> instead.",
+    "Inspect an existing consolidated backup with max database preflight <path> instead.",
   );
-  return { databasePath, ownership: inspectAurotroneStateOwnershipAtPath(databasePath) };
+  return { databasePath, ownership: inspectMaxStateOwnershipAtPath(databasePath) };
 }
 
 async function runDatabaseOwnership(
   options: DatabaseOutputOptions & { manager?: string },
 ): Promise<void> {
   try {
-    const initialPath = path.resolve(resolveAurotroneStateSqlitePath(process.env));
+    const initialPath = path.resolve(resolveMaxStateSqlitePath(process.env));
     const managerId = options.manager;
     const { databasePath, ownership } =
       managerId === undefined
@@ -130,10 +130,10 @@ async function runDatabaseOwnership(
                 );
               },
               runLocal: async ({ env, assertCurrent }) => {
-                const { claimAurotroneStateOwnership } =
-                  await import("../../state/aurotrone-state-ownership-operations.js");
+                const { claimMaxStateOwnership } =
+                  await import("../../state/max-state-ownership-operations.js");
                 assertCurrent();
-                return claimAurotroneStateOwnership(managerId, { path: initialPath, env });
+                return claimMaxStateOwnership(managerId, { path: initialPath, env });
               },
             }),
           };
@@ -148,7 +148,7 @@ async function runDatabaseOwnership(
       status.status === "external"
         ? `Shared state is externally owned by ${status.ownership.managerId}.`
         : "Shared state is not externally owned.";
-    writeRuntimeStdout(defaultRuntime, `${message}\nSee ${AUROTRONE_DATABASE_SCHEMA_DOCS_URL}.\n`);
+    writeRuntimeStdout(defaultRuntime, `${message}\nSee ${MAX_DATABASE_SCHEMA_DOCS_URL}.\n`);
   } catch (error) {
     writeDatabaseError(error, options.json === true);
   }
@@ -158,7 +158,7 @@ export function registerDatabaseCommand(program: Command): void {
   const database = program
     .command("database")
     .description("Inspect database compatibility, manage ownership, and port database stores")
-    .addHelpText("after", `\nDocs: ${AUROTRONE_DATABASE_SCHEMA_DOCS_URL}\n`);
+    .addHelpText("after", `\nDocs: ${MAX_DATABASE_SCHEMA_DOCS_URL}\n`);
 
   database
     .command("prepare-state")
@@ -191,7 +191,7 @@ export function registerDatabaseCommand(program: Command): void {
     .option("--json", "emit machine-readable JSON", false)
     .action(() =>
       writeRuntimeJson(defaultRuntime, {
-        schema: "aurotrone.database-migration-capture.capabilities.v1",
+        schema: "max.database-migration-capture.capabilities.v1",
         protocol: 1,
         sourceEngine: "sqlite",
         profile: "exact-sqlite-migration",

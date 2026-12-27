@@ -5,17 +5,17 @@ const enLogin = {
   connection: {
     help: {
       title: "How to connect",
-      step1: "On the computer where Aurotrone is installed, start the Gateway:",
+      step1: "On the computer where Max is installed, start the Gateway:",
       step2: "Get a one-time sign-in link:",
       step3:
-        "Enter the Gateway URL and secret above, or open the link. Example for the work profile: aurotrone --profile work dashboard.",
+        "Enter the Gateway URL and secret above, or open the link. Example for the work profile: max --profile work dashboard.",
       docsLink: "Read the docs →",
     },
   },
   login: {
     unsupportedBrowser: {
-      title: "Update your browser to use Aurotrone",
-      description: "This browser is missing features Aurotrone needs to display menus and dialogs.",
+      title: "Update your browser to use Max",
+      description: "This browser is missing features Max needs to display menus and dialogs.",
       apple: "Use macOS 26.2 or iOS 26.2 or later, with Safari 26.2 or later.",
       browsers: "You can also use Chrome or Firefox released within the last six months.",
       native: "On an older Mac, open this page in an up-to-date browser instead.",
@@ -23,23 +23,23 @@ const enLogin = {
       opened: "Opened in your default browser.",
       failed: "Couldn’t open your browser. Copy this page’s address into an up-to-date browser.",
     },
-    heading: "Connect to Aurotrone",
-    lede: "Enter the Gateway URL and secret, or open the one-time link from aurotrone dashboard on the computer running Aurotrone.",
+    heading: "Connect to Max",
+    lede: "Enter the Gateway URL and secret, or open the one-time link from max dashboard on the computer running Max.",
     gatewayUrl: "Gateway URL",
     gatewaySettings: "Gateway settings",
     noAccess: "Your account can’t view anything on this Gateway. Ask an admin for access.",
     secret: "Gateway secret",
     setupCodeHint:
-      "This is a device setup code for the Aurotrone mobile app, not the Gateway secret. Paste it in the app's Gateway settings instead; the Gateway secret comes from aurotrone gateway auth-token --show on the Gateway host.",
+      "This is a device setup code for the Max mobile app, not the Gateway secret. Paste it in the app's Gateway settings instead; the Gateway secret comes from max gateway auth-token --show on the Gateway host.",
     secretPlaceholder: "Paste the token or type the password",
-    runOnHost: "Run on the computer running Aurotrone",
+    runOnHost: "Run on the computer running Max",
     browserPair: {
       action: "Pair this browser",
       open: "Pair with a code instead",
       back: "Back to sign-in",
       intro:
-        "Run the command yourself on the computer running Aurotrone, or sign in instead. Never share the code: approving it gives this browser administrator access.",
-      runOnGatewayHost: "Run on the computer running Aurotrone",
+        "Run the command yourself on the computer running Max, or sign in instead. Never share the code: approving it gives this browser administrator access.",
+      runOnGatewayHost: "Run on the computer running Max",
       reconnecting: "Couldn’t check for approval. Retrying with the same code.",
       cancelling: "Withdrawing the request on the Gateway…",
       cancelled: "Pairing request withdrawn.",
@@ -57,7 +57,7 @@ const enLogin = {
         identityRequired:
           "This Gateway requires a sign-in that verifies who you are. Ask an admin how to sign in.",
         declined:
-          "An Aurotrone administrator declined this pairing request. Check with them before choosing Retry.",
+          "An Max administrator declined this pairing request. Check with them before choosing Retry.",
         expired: "This pairing code no longer works. Choose Retry to request another one.",
         busy: "Too many pairing requests right now. Wait before choosing Retry.",
         unavailable:
@@ -83,7 +83,7 @@ const enLogin = {
       },
       profileUnavailable: {
         title: "Couldn’t verify your account",
-        summary: "Aurotrone can’t connect this browser until it verifies your account.",
+        summary: "Max can’t connect this browser until it verifies your account.",
         stepRetry: "Wait a moment, then choose Connect.",
         stepAdmin:
           "If you still can’t connect, ask a Gateway admin to check what’s blocking account verification.",
@@ -93,7 +93,7 @@ const enLogin = {
         summary:
           "This Gateway requires a verified sign-in for this connection. Device and setup tokens don’t identify a person.",
         stepIdentity:
-          "Open Aurotrone through your sign-in proxy or Tailscale Serve, if your Gateway is set up for it.",
+          "Open Max through your sign-in proxy or Tailscale Serve, if your Gateway is set up for it.",
         stepSharedSecret:
           "If you’re authorized to administer this Gateway and it accepts a shared token or password, open Change, enter it in Gateway secret, and choose Connect.",
       },
@@ -102,7 +102,7 @@ const enLogin = {
         summary: "Couldn’t connect because your account doesn’t have access to this Gateway.",
         stepAdmin: "Ask an admin to grant or restore your access.",
         stepFindProfile:
-          "Admins can find your profile with aurotrone users list --json, then assign a role with users.setRole.",
+          "Admins can find your profile with max users list --json, then assign a role with users.setRole.",
         stepReconnect:
           "Sign in with a different account, or choose Connect after an admin grants access.",
       },
@@ -111,12 +111,12 @@ const enLogin = {
         passwordTitle: "This Gateway expects its password",
         summary: "Couldn’t connect to {host}. Enter its token or password to continue.",
         stepPaste:
-          "If you manage this Gateway and it uses a token, run aurotrone gateway auth-token --show in an interactive terminal on its computer. Paste the token into Gateway secret.",
+          "If you manage this Gateway and it uses a token, run max gateway auth-token --show in an interactive terminal on its computer. Paste the token into Gateway secret.",
         stepProfile:
-          "Example for the work profile: aurotrone --profile work gateway auth-token --show",
+          "Example for the work profile: max --profile work gateway auth-token --show",
         stepPassword: "Type the configured Gateway password into Gateway secret.",
         stepGenerate:
-          "If you manage this Gateway, generate a token only after confirming it uses token mode and has no token configured. Run aurotrone doctor --generate-gateway-token on its computer. If Doctor configures a token, restart the Gateway and run the token lookup again.",
+          "If you manage this Gateway, generate a token only after confirming it uses token mode and has no token configured. Run max doctor --generate-gateway-token on its computer. If Doctor configures a token, restart the Gateway and run the token lookup again.",
         stepConnect: "Click Connect again after updating the Gateway secret.",
       },
       deviceTokenRepair: {
@@ -129,7 +129,7 @@ const enLogin = {
         summary:
           "Couldn’t connect with this token or password. Check that it belongs to this Gateway and try again.",
         stepDashboard:
-          "If you manage this Gateway, run aurotrone dashboard --no-open on its computer. Aurotrone tries to copy a one-time pairing link. If this Gateway uses a token, you can instead run aurotrone gateway auth-token --show there in an interactive terminal.",
+          "If you manage this Gateway, run max dashboard --no-open on its computer. Max tries to copy a one-time pairing link. If this Gateway uses a token, you can instead run max gateway auth-token --show there in an interactive terminal.",
         stepReplace: "Replace the Gateway secret with the token for this Gateway URL.",
       },
       bootstrapInvalid: {
@@ -139,13 +139,13 @@ const enLogin = {
         stepOpen:
           "Open the new link in this browser. Pairing links work once and expire after ten minutes.",
         stepJson:
-          "If the browser or clipboard is unavailable, run aurotrone dashboard --json --browser-only on the computer running Aurotrone and open its browserUrl in this browser.",
+          "If the browser or clipboard is unavailable, run max dashboard --json --browser-only on the computer running Max and open its browserUrl in this browser.",
       },
       trustedProxy: {
         title: "Proxy sign-in failed",
         summary:
           "The Gateway didn’t accept this connection. If you’re already using the sign-in proxy or need its address, ask an admin for help.",
-        stepSignIn: "Open Aurotrone through the sign-in proxy, not the Gateway directly.",
+        stepSignIn: "Open Max through the sign-in proxy, not the Gateway directly.",
         stepHeaders:
           "Ask an admin to check your account access and whether the Gateway trusts the proxy. The proxy must forward the identity header and any other required headers on WebSocket upgrade requests.",
         stepNoToken: "A Gateway token cannot replace proxy authentication.",
@@ -166,19 +166,19 @@ const enLogin = {
         metadataTitle: "Re-approve this browser",
         restoreTitle: "Approve this browser again",
         restoreSummary:
-          "This browser’s {role} access to {host} isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Aurotrone.",
+          "This browser’s {role} access to {host} isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Max.",
         roleSummary:
-          "Couldn’t connect to {host} because this browser is asking for the {role} role, which it doesn’t have yet. Approve the request on the computer running Aurotrone.",
+          "Couldn’t connect to {host} because this browser is asking for the {role} role, which it doesn’t have yet. Approve the request on the computer running Max.",
         scopeSummary:
-          "Couldn’t connect to {host} because this browser is asking for more access: {scopes}. Approve the request on the computer running Aurotrone.",
+          "Couldn’t connect to {host} because this browser is asking for more access: {scopes}. Approve the request on the computer running Max.",
         summary:
-          "Couldn’t connect to {host} until this browser is approved. Approve it on the computer running Aurotrone.",
+          "Couldn’t connect to {host} until this browser is approved. Approve it on the computer running Max.",
         upgradeSummary:
-          "Couldn’t connect to {host} with the requested access. Approve the new request on the computer running Aurotrone.",
+          "Couldn’t connect to {host} with the requested access. Approve the new request on the computer running Max.",
         stepDashboard:
-          "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running Aurotrone. Open the one-time link in this browser.",
+          "If you manage this Gateway and intend to give this browser admin access, run max dashboard on the computer running Max. Open the one-time link in this browser.",
         stepProfile:
-          "If the Gateway uses a named profile, use that profile. For example: aurotrone --profile work {approve}",
+          "If the Gateway uses a named profile, use that profile. For example: max --profile work {approve}",
         stepLatest:
           "This previews the newest request. Run the printed approval command only if the device matches this browser.",
         stepReconnect: "Once approved, choose Connect.",
@@ -202,14 +202,14 @@ const enLogin = {
         pluginTitle: "This plugin needs a secure page",
         summary: "Couldn’t connect because the Gateway requires this browser to identify itself.",
         stepHttps:
-          "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Aurotrone, this Gateway’s loopback address (localhost).",
+          "If this page isn’t secure, use the Control UI’s HTTPS address (for example, through Tailscale Serve) or, on the computer running Max, this Gateway’s loopback address (localhost).",
         stepAvoidDisable:
           "Changing the Gateway secret won’t help this browser identify itself. Use HTTPS instead of a remote HTTP address.",
       },
       remotePluginFrame: {
         title: "Not available over remote access",
         summary:
-          "This plugin page opens in an isolated frame that Aurotrone ID remote access can’t carry. Open it from the Gateway’s own address instead.",
+          "This plugin page opens in an isolated frame that Max ID remote access can’t carry. Open it from the Gateway’s own address instead.",
       },
       origin: {
         title: "Page address not allowed",
@@ -224,24 +224,24 @@ const enLogin = {
       protocol: {
         title: "Incompatible versions",
         summary:
-          "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen Aurotrone.",
+          "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen Max.",
         refresh: "Refresh page",
         stepDashboard:
-          "If you manage this Gateway, run aurotrone dashboard on the computer running Aurotrone to reopen its Control UI.",
+          "If you manage this Gateway, run max dashboard on the computer running Max to reopen its Control UI.",
         stepDevUi:
           "If you use pnpm ui:dev, restart it from a checkout that matches the Gateway’s version, then reload the page.",
         stepRestart:
-          "If you manage the Gateway and haven’t restarted it since updating Aurotrone, restart it now.",
+          "If you manage the Gateway and haven’t restarted it since updating Max, restart it now.",
       },
       network: {
         title: "Gateway connection failed",
         summary: "Couldn’t connect to {host}. Check the Gateway URL and your network connection.",
         stepGateway:
-          "If you manage the Gateway, run aurotrone status on the computer running Aurotrone. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
+          "If you manage the Gateway, run max status on the computer running Max. If you normally run the Gateway in a terminal and it’s stopped, start it with max gateway run.",
         stepUrl:
           "If you reach this Gateway over HTTPS, including through Tailscale Serve, use its wss:// address in Gateway URL.",
         stepDashboard:
-          "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running Aurotrone. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
+          "If you manage the Gateway, run max dashboard --no-open on the computer running Max. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
       },
     },
   },

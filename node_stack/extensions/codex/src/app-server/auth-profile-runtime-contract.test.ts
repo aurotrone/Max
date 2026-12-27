@@ -1,10 +1,10 @@
 import path from "node:path";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
-import { AUTH_PROFILE_RUNTIME_CONTRACT as contract } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness";
+import { AUTH_PROFILE_RUNTIME_CONTRACT as contract } from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { seedRunSessionOwnerForTest } from "./run-attempt-session-owners.test-support.js";
 import {
@@ -194,7 +194,7 @@ it("rejects a missing bound auth profile before app-server startup", async () =>
   expect(rejection).toMatchObject({
     code: "selected_auth_profile_unavailable",
     message: expect.stringContaining(
-      'auth profile "openai:missing" was not found in the Aurotrone credential store.',
+      'auth profile "openai:missing" was not found in the Max credential store.',
     ),
   });
   expect(rejection).not.toHaveProperty("status");

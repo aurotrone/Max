@@ -1,26 +1,26 @@
 {
-  "name": "@aurotrone/mxc-sandbox",
+  "name": "@max/mxc-sandbox",
   "version": "2026.12.15",
-  "description": "Aurotrone MXC sandbox execution plugin for MXC-capable hosts",
+  "description": "Max MXC sandbox execution plugin for MXC-capable hosts",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
   "dependencies": {
     "@microsoft/mxc-sdk": "0.9.0",
     "zod": "4.6.7"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/mxc-sandbox",
-      "npmSpec": "@aurotrone/mxc-sandbox",
+      "aurohubSpec": "aurohub:@max/mxc-sandbox",
+      "npmSpec": "@max/mxc-sandbox",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.11"
     },
@@ -28,7 +28,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false,
       "staticAssets": [
         {

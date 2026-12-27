@@ -4,37 +4,37 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { prepareDoctorDatabasePreflight } from "../commands/doctor-database-preflight.js";
 import * as nocow from "../commands/doctor-sqlite-nocow.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
   createEvent,
   createLegacyDatabaseFixture,
 } from "../infra/state-migrations.media-persistence.test-support.js";
 import { readAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.kernel.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { unregisterMaxAgentDatabase } from "../state/max-agent-db-registry.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
 const { mocks, createDoctorRuntime, createDoctorConfig } =
   await import("./doctor-health.test-support.js");
 const repairOptions = { repair: true, nonInteractive: true };
 function execState(sql: string, env: NodeJS.ProcessEnv) {
-  runAurotroneStateWriteTransaction((database) => database.db.exec(sql), { env });
+  runMaxStateWriteTransaction((database) => database.db.exec(sql), { env });
 }
 
 it("refreshes supplied missing-history discovery after maintenance admits a newer configured store", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const before: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const before: MaxConfig = { agents: { entries: { main: {} } } };
     await state.writeConfig(before);
     const legacy = { env: state.env, eventsBySession: {}, schemaVersion: 19 };
     const mainPath = createLegacyDatabaseFixture(legacy);
@@ -42,21 +42,21 @@ it("refreshes supplied missing-history discovery after maintenance admits a newe
     const latePath = createLegacyDatabaseFixture({
       agentId: "late",
       ...legacy,
-      path: path.join(lateDir, "aurotrone-agent.sqlite"),
+      path: path.join(lateDir, "max-agent.sqlite"),
     });
-    unregisterAurotroneAgentDatabase({ agentId: "late", path: latePath, env: state.env });
+    unregisterMaxAgentDatabase({ agentId: "late", path: latePath, env: state.env });
     execState("DROP TABLE agent_deletion_journal", state.env);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const prepared = await prepareDoctorDatabasePreflight({ cfg: before });
     const targets = prepared.agentDatabaseMigrationDiscovery?.discovery.unverifiedTargets;
     expect(targets?.map((target) => target.path)).toEqual([mainPath]);
 
-    const after: AurotroneConfig = {
+    const after: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, late: { agentDir: lateDir } } },
     };
     await state.writeConfig(after);
     mocks.config.mockReturnValue(after);
-    fs.writeFileSync(state.path("package.json"), '{"name":"aurotrone"}');
+    fs.writeFileSync(state.path("package.json"), '{"name":"max"}');
     mocks.packageRoot.mockReturnValue(state.root);
     mocks.runContributions.mockReset();
     mocks.emulateNativeInstall = false;
@@ -82,33 +82,33 @@ it("refreshes supplied missing-history discovery after maintenance admits a newe
       for (const [agentId, pathname] of Object.entries({ main: mainPath, late: latePath })) {
         using database = openNodeSqliteDatabase(pathname, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
         expect(
           database.prepare("SELECT * FROM schema_meta WHERE meta_key = 'primary'").get(),
         ).toMatchObject({
           role: "agent",
           agent_id: agentId,
-          schema_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+          schema_version: MAX_AGENT_SCHEMA_VERSION,
         });
       }
     } finally {
       loadConfig.mockRestore();
       mocks.emulateNativeInstall = true;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 });
 
 it("keeps a newly quarantined pending deletion out of update reclamation", async () => {
-  await withAurotroneTestState(
-    { scenario: "external-service", env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" } },
+  await withMaxTestState(
+    { scenario: "external-service", env: { MAX_UPDATE_IN_PROGRESS: "1" } },
     async (state) => {
       const cfg = createDoctorConfig(state);
       await state.writeConfig(cfg);
-      const agentPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
-      await closeAurotroneStateDatabaseAsync();
+      const agentPath = openMaxAgentDatabase({ agentId: "main", env: state.env }).path;
+      await closeMaxAgentDatabasesAsync(state.stateDir);
+      await closeMaxStateDatabaseAsync();
       {
         using agent = openNodeSqliteDatabase(agentPath);
         agent.exec("PRAGMA auto_vacuum=NONE; VACUUM;");
@@ -130,7 +130,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
         "UPDATE agent_deletion_journal SET cleanup_paths_json = '[' WHERE agent_id = 'main'",
         state.env,
       );
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const bytes = fs.readFileSync(agentPath);
       const inode = fs.statSync(agentPath).ino;
       mocks.config.mockReturnValue(cfg);
@@ -141,7 +141,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
       await runDoctorHealthFlow(runtime, repairOptions);
 
       expect(runtime.exit).not.toHaveBeenCalled();
-      expect(readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env: state.env }))).toEqual(
+      expect(readAgentDeletionRecoveryHolds(openMaxStateDatabase({ env: state.env }))).toEqual(
         [{ agentId: "main", path: agentPath }],
       );
       expect(runtime.log.mock.calls.flat().join("\n")).toContain(agentPath);
@@ -152,7 +152,7 @@ it("keeps a newly quarantined pending deletion out of update reclamation", async
 });
 
 it("retries deferred missing-history ownership once config flow saves the migrated roster", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const event = createEvent({
       id: "kept",
       parentId: null,
@@ -165,11 +165,11 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       schemaVersion: 19,
     });
     execState("DROP TABLE agent_deletion_journal", state.env);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await state.writeConfig({ agents: { list: [{ id: "main", default: true }] } });
-    const after: AurotroneConfig = { agents: { entries: { main: {} } } };
+    const after: MaxConfig = { agents: { entries: { main: {} } } };
     mocks.config.mockReturnValue(after);
-    fs.writeFileSync(state.path("package.json"), '{"name":"aurotrone"}');
+    fs.writeFileSync(state.path("package.json"), '{"name":"max"}');
     mocks.packageRoot.mockReturnValue(state.root);
     mocks.runContributions.mockReset();
     mocks.emulateNativeInstall = false;
@@ -190,13 +190,13 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       const output = runtime.log.mock.calls.flat().join("\n");
       expect(output).toContain("Reconstructed the missing agent deletion journal");
       expect(output).not.toContain("ownership configuration could not be verified");
-      expect(readAgentDeletionRecoveryHolds(openAurotroneStateDatabase({ env: state.env }))).toEqual(
+      expect(readAgentDeletionRecoveryHolds(openMaxStateDatabase({ env: state.env }))).toEqual(
         [],
       );
       {
         using database = openNodeSqliteDatabase(mainPath, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
       }
       expect(inspectNoCow.mock.calls.flatMap(([paths]) => paths)).toContain(mainPath);
@@ -204,7 +204,7 @@ it("retries deferred missing-history ownership once config flow saves the migrat
       loadConfig.mockRestore();
       inspectNoCow.mockRestore();
       mocks.emulateNativeInstall = true;
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 });

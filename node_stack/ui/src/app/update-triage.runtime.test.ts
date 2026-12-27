@@ -43,7 +43,7 @@ function stubStorage() {
 
 function mountSurface(context: ApplicationContext) {
   const provider = createApplicationContextProvider(context);
-  const surface = document.createElement("aurotrone-custodian-surface");
+  const surface = document.createElement("max-custodian-surface");
   surface.store = new CustodianSessionStore();
   provider.append(surface);
   document.body.append(provider);
@@ -53,7 +53,7 @@ function mountSurface(context: ApplicationContext) {
 const ACCESS_QUESTION = {
   id: "access",
   header: "Access",
-  question: "How should Aurotrone work?",
+  question: "How should Max work?",
   options: [{ label: "Full access" }, { label: "Ask first" }],
 };
 
@@ -142,7 +142,7 @@ describe("update triage presentation", () => {
       }
       expect(custodianAlertStore.alert?.question).toContain("Do not retry the update");
       expect(surface.textContent).toContain("build-failed");
-      expect(surface.textContent).toContain("aurotrone triage");
+      expect(surface.textContent).toContain("max triage");
       if (outcome === "session invalidation") {
         const recovery = request.mock.calls.at(-1)?.[1];
         expect(recovery?.sessionId).not.toBe(questions()[0]?.sessionId);
@@ -210,7 +210,7 @@ describe("update triage presentation", () => {
         if (method === "update.status") {
           return { activeRun: run.status === "running" ? run : null, lastRun: run };
         }
-        return method === "aurotrone.chat"
+        return method === "max.chat"
           ? {
               sessionId: params?.sessionId,
               reply: "Review the current access policy.",
@@ -228,7 +228,7 @@ describe("update triage presentation", () => {
     const surface = mountSurface(context);
     const diagnosticMessages = () =>
       request.mock.calls.flatMap(([method, params]) =>
-        method === "aurotrone.chat" && params?.message ? [params.message] : [],
+        method === "max.chat" && params?.message ? [params.message] : [],
       );
     try {
       await vi.waitFor(() =>
@@ -327,7 +327,7 @@ describe("update triage presentation", () => {
       const request = vi.fn();
       const { context, setGatewaySnapshot } = createContext(
         request,
-        boundary === "missing capability" ? [] : ["aurotrone.chat"],
+        boundary === "missing capability" ? [] : ["max.chat"],
       );
       if (boundary === "offline") {
         setGatewaySnapshot({ phase: "reconnecting" });
@@ -369,7 +369,7 @@ describe("update triage presentation", () => {
           },
         };
       }
-      return method === "aurotrone.chat"
+      return method === "max.chat"
         ? { sessionId: params?.sessionId, reply: "Ready to inspect the installation." }
         : {};
     });
@@ -404,7 +404,7 @@ describe("update triage presentation", () => {
 
       expect(
         request.mock.calls.filter(
-          ([method, params]) => method === "aurotrone.chat" && params && "message" in params,
+          ([method, params]) => method === "max.chat" && params && "message" in params,
         ),
       ).toHaveLength(0);
       expect(custodianAlertStore.alert).toBeNull();
@@ -424,7 +424,7 @@ describe("update triage presentation", () => {
 
   it("shows bounded, redacted diagnostic facts without a configured model", async () => {
     const request = vi.fn();
-    const { context } = createContext(request, ["aurotrone.chat"], {
+    const { context } = createContext(request, ["max.chat"], {
       agentsList: { defaultId: "main", mainKey: "main", scope: "global", agents: [{ id: "main" }] },
     });
     const surface = mountSurface(context);
@@ -457,7 +457,7 @@ describe("update triage presentation", () => {
       "Reason code: build-failed",
       `Before update: ${"1".repeat(40)}`,
       "Build failed",
-      "aurotrone triage",
+      "max triage",
     ]) {
       expect(surface.textContent).toContain(text);
     }

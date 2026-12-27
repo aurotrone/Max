@@ -1,8 +1,8 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { isVitestRuntimeEnv } from "../../infra/env.js";
 
 const DEFAULT_MAX_PREAUTH_CONNECTIONS_PER_IP = 128;
-const UNKNOWN_CLIENT_IP_BUDGET_KEY = "__aurotrone_unknown_client_ip__";
+const UNKNOWN_CLIENT_IP_BUDGET_KEY = "__max_unknown_client_ip__";
 
 export type PreauthConnectionBudget = {
   acquire(clientIp: string | undefined): boolean;
@@ -11,8 +11,8 @@ export type PreauthConnectionBudget = {
 
 export function createPreauthConnectionBudget(): PreauthConnectionBudget {
   const configured =
-    process.env.AUROTRONE_MAX_PREAUTH_CONNECTIONS_PER_IP ||
-    (isVitestRuntimeEnv() ? process.env.AUROTRONE_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP : undefined);
+    process.env.MAX_MAX_PREAUTH_CONNECTIONS_PER_IP ||
+    (isVitestRuntimeEnv() ? process.env.MAX_TEST_MAX_PREAUTH_CONNECTIONS_PER_IP : undefined);
   const maxConnectionsPerIp =
     parseStrictPositiveInteger(configured) ?? DEFAULT_MAX_PREAUTH_CONNECTIONS_PER_IP;
   const counts = new Map<string, number>();

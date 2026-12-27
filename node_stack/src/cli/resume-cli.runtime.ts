@@ -17,7 +17,7 @@ import { registerSignalExitGate } from "./signal-exit-barrier.js";
 import { isTerminalInteractive } from "./terminal-interactivity.js";
 
 const RESUME_INTERACTIVE_TERMINAL_GUIDANCE =
-  "Attaching to a session requires an interactive terminal. Re-run `aurotrone resume [query]` from an interactive terminal.";
+  "Attaching to a session requires an interactive terminal. Re-run `max resume [query]` from an interactive terminal.";
 const RESUME_HANDOFF_UNRESOLVED =
   "Could not resolve the session handoff. Copy a fresh command from the Control UI.";
 
@@ -191,7 +191,7 @@ export async function runResumeCommand(query: string | undefined, opts: ResumeCl
         } else {
           defaultRuntime.error(`No recent session matched ${JSON.stringify(resolvedQuery)}.`);
           defaultRuntime.error(
-            "Run `aurotrone resume` to choose from recent sessions or `aurotrone sessions` to inspect all sessions.",
+            "Run `max resume` to choose from recent sessions or `max sessions` to inspect all sessions.",
           );
         }
         defaultRuntime.exit(1);
@@ -202,7 +202,7 @@ export async function runResumeCommand(query: string | undefined, opts: ResumeCl
       const choices = buildSessionChoices(sessions);
       if (choices.length === 0) {
         throw new Error(
-          "No recent sessions found. Run `aurotrone sessions` to inspect sessions or `aurotrone tui` to start one.",
+          "No recent sessions found. Run `max sessions` to inspect sessions or `max tui` to start one.",
         );
       }
       const selected = await selectStyled({

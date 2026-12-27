@@ -1,12 +1,12 @@
 # Third-party notices
 
 This file records third-party notices for code or substantial implementation
-portions incorporated into Aurotrone source, beyond normal package-manager
+portions incorporated into Max source, beyond normal package-manager
 dependency metadata.
 
 ## Node tar archive runtime
 
-Aurotrone bundles `tar/raw` and its dependencies for backup and package operations.
+Max bundles `tar/raw` and its dependencies for backup and package operations.
 `tar`, `chownr`, `minipass` and `yallist` are licensed under the
 [Blue Oak Model License 1.0.0](https://blueoakcouncil.org/license/1.0.0).
 
@@ -57,7 +57,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## HTML entity decoding
 
-Aurotrone bundles the BSD-2-Clause `entities` decoder.
+Max bundles the BSD-2-Clause `entities` decoder.
 
 Copyright (c) Felix Böhm
 All rights reserved.
@@ -73,7 +73,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## QR code rendering
 
-Aurotrone bundles the MIT-licensed `qrcode`, `dijkstrajs`, and `pngjs` libraries for terminal and PNG output.
+Max bundles the MIT-licensed `qrcode`, `dijkstrajs`, and `pngjs` libraries for terminal and PNG output.
 
 - `qrcode`: Copyright (c) 2011–2012 Ryan Day; Copyright (c) 2009 Kazuhiko Arase.
 - `dijkstrajs`: Copyright (C) 2008 Wyatt Baldwin. All rights reserved.
@@ -110,7 +110,7 @@ to use, copy, modify, or distribute it.
 
 ## Pi / pi-mono
 
-Portions of Aurotrone were adapted from Pi / pi-mono, and Aurotrone also depends
+Portions of Max were adapted from Pi / pi-mono, and Max also depends
 on `@earendil-works/pi-tui` for terminal UI rendering.
 
 - Upstream: https://github.com/earendil-works/pi-mono
@@ -223,12 +223,12 @@ SOFTWARE.
 
 ## Hermes Agent
 
-Aurotrone's live repetition guard adapts the bounded streaming checks, repeated
+Max's live repetition guard adapts the bounded streaming checks, repeated
 text detection, and sampled exact-period expansion from Hermes Agent.
 
 - Upstream: https://github.com/NousResearch/hermes-agent
 - Source: https://github.com/NousResearch/hermes-agent/blob/acc3cada0da86c81efc8aa6c5a291989549ca900/agent/repetition_guard.py
-- Aurotrone source: `packages/agent-core/src/repetition-guard.ts`
+- Max source: `packages/agent-core/src/repetition-guard.ts`
 - License: MIT
 - Copyright: Copyright (c) 2025 Nous Research
 
@@ -260,11 +260,11 @@ The bundled plugin includes Beam’s native cleaner. The following notices accom
 
 ```text
 Beam
-https://github.com/aurotrone/beam/blob/main/LICENSE
+https://github.com/max/beam/blob/main/LICENSE
 
 MIT License
 
-Copyright (c) 2026 aurotrone
+Copyright (c) 2026 max
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

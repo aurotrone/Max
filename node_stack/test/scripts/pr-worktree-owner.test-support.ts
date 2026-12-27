@@ -33,9 +33,9 @@ export function createProvisionOwnerFixture(
     GIT_CONFIG_PARAMETERS: "'maintenance.auto=false' 'gc.auto=0'",
     GIT_ALLOW_PROTOCOL: "file",
     GIT_TERMINAL_PROMPT: "0",
-    AUROTRONE_CONFIG_PATH: join(root, "config.json"),
+    MAX_CONFIG_PATH: join(root, "config.json"),
   };
-  writeFileSync(env.AUROTRONE_CONFIG_PATH!, '{"worktreeAcceleration":false}\n');
+  writeFileSync(env.MAX_CONFIG_PATH!, '{"worktreeAcceleration":false}\n');
   const gh = join(bin, "gh");
   writeFileSync(
     gh,
@@ -46,7 +46,7 @@ printf 'HTTP/2.0 200 OK\\r\\n\\r\\n{"login":"fixture"}\\n'
 `,
   );
   chmodSync(gh, 0o755);
-  env.AUROTRONE_GH_BIN = gh;
+  env.MAX_GH_BIN = gh;
   function git(cwd: string, ...args: string[]) {
     const result = spawnSync("git", args, { cwd, env, encoding: "utf8" });
     if (result.status !== 0) {
@@ -137,7 +137,7 @@ export function expectProvisionSeed(f: ProvisionCheckout, pr = 42) {
 
 export function expectProvisionLeaseReleased(f: ReturnType<typeof createProvisionOwnerFixture>) {
   using database = new DatabaseSync(
-    join(f.canonical, ".local", "pr-state", "state", "aurotrone.sqlite"),
+    join(f.canonical, ".local", "pr-state", "state", "max.sqlite"),
     { readOnly: true },
   );
   expect(database.prepare("SELECT count(*) AS leases FROM state_leases").get()).toEqual({
@@ -148,6 +148,6 @@ export function expectProvisionLeaseReleased(f: ReturnType<typeof createProvisio
 export function expectProvisionComplete(f: ReturnType<typeof createProvisionOwnerFixture>) {
   expectProvisionSeed(f);
   expectProvisionLeaseReleased(f);
-  expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
-  expect(existsSync(join(f.home, ".aurotrone"))).toBe(false);
+  expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
+  expect(existsSync(join(f.home, ".max"))).toBe(false);
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { err as resultError, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err as resultError, ok, type Result } from "@max/normalization-core/result";
 import type {
   GatewaySuspendHandoffResult,
   GatewaySuspendPrepareParams,
@@ -71,7 +71,7 @@ type GatewaySuspendCoordinatorState = {
 };
 
 const COORDINATOR_STATE = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewaySuspendCoordinatorState"),
+  Symbol.for("max.gatewaySuspendCoordinatorState"),
   (): GatewaySuspendCoordinatorState => ({
     current: null,
     retiredForLifecycleReset: null,

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi, type Mock } from "vitest";
 import { createStreamingDirectiveSnapshotAccumulator } from "../auto-reply/reply/streaming-directives.js";
 import { EmbeddedBlockChunker } from "./embedded-agent-block-chunker.js";

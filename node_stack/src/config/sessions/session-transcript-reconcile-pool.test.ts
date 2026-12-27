@@ -1,7 +1,7 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import type { Worker } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
@@ -11,15 +11,15 @@ import * as admissionTurn from "../../infra/sqlite-database-admission-turn.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase as openDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync as closeDatabase,
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase as openDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.js";
 import {
@@ -67,14 +67,14 @@ function requiredLease(leases: ReadonlyMap<string, string>, pathname: string) {
 }
 
 function fixture(name: string) {
-  const stateDir = tempDirs.make(`aurotrone-reconcile-${name}-`);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make(`max-reconcile-${name}-`);
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   setRuntimeConfigSnapshot({});
   return { stateDir, env, options: { agentId: "main", env } };
 }
 
 async function openDirtyDatabase(options: DatabaseOptions & { env: NodeJS.ProcessEnv }) {
-  await closeDatabase(resolveAurotroneAgentSqlitePath(options));
+  await closeDatabase(resolveMaxAgentSqlitePath(options));
   const database = openDatabase(options);
   const nativeLeases = readAgentDatabaseLeaseIds(database.path, options.env);
   expect(nativeLeases).toHaveLength(1);
@@ -155,8 +155,8 @@ async function seed(
 
 async function cleanup(stateDir: string) {
   await closePool();
-  await closeAurotroneAgentDatabasesAsync(stateDir);
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync(stateDir);
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 }
 
@@ -221,12 +221,12 @@ it("reconciles a dirty projection while the parent retains serving Gateway owner
     await seed(options, "parent-owner", "synthetic ownership");
     const { database } = await openDirtyDatabase(options);
     owner = acquireGatewayStateOwner({
-      databasePath: openAurotroneStateDatabase({ env }).path,
+      databasePath: openMaxStateDatabase({ env }).path,
       payload: {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),
         createdAt: new Date().toISOString(),
-        configPath: path.join(stateDir, "aurotrone.json"),
+        configPath: path.join(stateDir, "max.json"),
         stateDir,
         role: "gateway",
       },
@@ -336,7 +336,7 @@ it.each(["complete", "native-exit", "pool-timeout", "task-timeout", "stalled-ret
         await seed(options, orphanSessionId, "orphan", "orphan-message");
       }
       await closePool();
-      await closeDatabase(resolveAurotroneAgentSqlitePath(options));
+      await closeDatabase(resolveMaxAgentSqlitePath(options));
       const database = openDatabase(options);
       const nativeLeases = readAgentDatabaseLeaseIds(database.path, env);
       expect(nativeLeases).toHaveLength(1);

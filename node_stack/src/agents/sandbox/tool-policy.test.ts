@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { ToolAllowDenyPolicyConfig } from "../../config/types.tools.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
@@ -17,12 +17,12 @@ import {
   resolveSandboxToolPolicyForAgent as resolveSandboxToolPolicyForAgentBase,
 } from "./tool-policy.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-required-sandbox-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-required-sandbox-");
 
 function policyConfig(
   tools?: ToolAllowDenyPolicyConfig,
   agentTools?: ToolAllowDenyPolicyConfig,
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       defaults: { sandbox: { mode: "all", scope: "agent" } },
@@ -34,11 +34,11 @@ function policyConfig(
   };
 }
 
-function loadedConfig(config: AurotroneConfig | undefined): AurotroneConfig {
+function loadedConfig(config: MaxConfig | undefined): MaxConfig {
   return createCanonicalAgentConfigFixture(config).config;
 }
 
-function resolveSandboxToolPolicyForAgent(config: AurotroneConfig, agentId: string) {
+function resolveSandboxToolPolicyForAgent(config: MaxConfig, agentId: string) {
   return resolveSandboxToolPolicyForAgentBase(loadedConfig(config), agentId);
 }
 
@@ -171,7 +171,7 @@ describe("sandbox/tool-policy", () => {
       createdActor: { type: "human" as const, source: "unknown" as const, id: "guest-principal" },
     };
     await replaceSessionEntry({ sessionKey, storePath }, entry);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: storePath },
       agents: {
         defaults: { sandbox: { mode: "off", scope: "session", workspaceAccess: "rw" } },
@@ -215,7 +215,7 @@ describe("sandbox/tool-policy", () => {
             },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const runtime = resolveSandboxRuntimeStatus({
         cfg,
         sessionKey: "agent:main:main",
@@ -245,7 +245,7 @@ describe("sandbox/tool-policy", () => {
           ownership: "explicit",
           entries: { main: {}, worker: {} },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
 
       expect(() =>
         resolveSandboxRuntimeStatus({
@@ -272,7 +272,7 @@ describe("sandbox/tool-policy", () => {
             work: { sandbox: { mode: "all", scope: "agent" } },
           },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
 
       const runtime = resolveSandboxRuntimeStatus({
         cfg,
@@ -306,7 +306,7 @@ describe("sandbox/tool-policy", () => {
         entries: { main: {}, work: { sandbox: { mode: "non-main" } } },
       },
       session: { scope: "global", store: path.join(sessionDirs.make(), "sessions.json") },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const params = { cfg, agentId: "work", sessionKey: "global", preparedSessionEntry: {} };
     expect(isOwnedSessionSandboxed(params)).toBe(false);
     expect(isOwnedSessionSandboxed({ ...params, sessionKey: "unknown" })).toBe(true);
@@ -399,7 +399,7 @@ describe("sandbox/tool-policy", () => {
       "Fix:",
       ...testCase.fixes,
       `- ${testCase.modeKey}=off (disable sandbox)`,
-      `- See: aurotrone sandbox explain --session '${testCase.sessionKey}' --agent ${runtime.agentId}`,
+      `- See: max sandbox explain --session '${testCase.sessionKey}' --agent ${runtime.agentId}`,
     ]);
   });
 
@@ -418,7 +418,7 @@ describe("sandbox/tool-policy", () => {
     expect(message).not.toContain(`Session: ${sessionKey}`);
     expect(message).toContain("Session: agent:… -rf /");
     expect(message).toContain(
-      "aurotrone sandbox explain --session 'agent:main:weird session;rm -rf /'",
+      "max sandbox explain --session 'agent:main:weird session;rm -rf /'",
     );
   });
 
@@ -452,7 +452,7 @@ describe("sandbox/tool-policy", () => {
       const sessionLine = message?.split("\n").find((line) => line.startsWith("Session: "));
       const sessionLabel = sessionLine?.slice("Session: ".length);
       expect(sessionLabel).toBe(expectedLabel);
-      expect(message).toContain(`aurotrone sandbox explain --session '${sessionKey}'`);
+      expect(message).toContain(`max sandbox explain --session '${sessionKey}'`);
     },
   );
 
@@ -470,7 +470,7 @@ describe("sandbox/tool-policy", () => {
     expect(sessionLine).toBe("Session: agent:…\\n12345");
     expect(sessionLine).not.toContain(sessionKey);
     expect(sessionLine).toContain("\\n");
-    expect(message).toContain("aurotrone sandbox explain --agent main");
+    expect(message).toContain("max sandbox explain --agent main");
     expect(message).not.toContain("--session");
   });
 });

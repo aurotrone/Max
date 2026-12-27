@@ -33,7 +33,7 @@ import {
 import { sessionList } from "./new-session-shard.test-support.ts";
 
 const suite = createNewSessionPageE2eSuite();
-const captureCliAgentsProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureCliAgentsProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 function mainAndResearchAgents(mainWorkspace: string, researchWorkspace: string) {
   return {
@@ -224,7 +224,7 @@ suite.define(() => {
       await mkdir(path.join(suite.artifactDir, "cli-agents-picker"), { recursive: true });
     }
     const page = await openPage(recordingOptions("cli-agents-picker"));
-    const worktreePath = "/home/peter/.aurotrone/worktrees/terminal-e2e";
+    const worktreePath = "/home/peter/.max/worktrees/terminal-e2e";
     const config = { tools: { web: { search: { provider: "brave" } } } };
     const gateway = await installMockGateway(page, {
       cliAgentsEnabled: true,
@@ -250,7 +250,7 @@ suite.define(() => {
           repoFingerprint: "0123456789abcdef",
           repoRoot: WORKSPACE,
           path: worktreePath,
-          branch: "aurotrone/terminal-task",
+          branch: "max/terminal-task",
           baseRef: "origin/main",
           ownerKind: "manual",
           createdAt: 1,
@@ -303,7 +303,7 @@ suite.define(() => {
       methods.indexOf("sessions.catalog.startTerminal"),
     );
     await page.waitForURL(`${suite.server.baseUrl}terminal/terminal-cli-1`);
-    const panel = page.locator("aurotrone-terminal-page aurotrone-terminal-panel");
+    const panel = page.locator("max-terminal-page max-terminal-panel");
     await panel.locator(".tabstrip-tab.is-live").waitFor();
     await panel.locator(".tp-host canvas").waitFor({ state: "visible" });
     expect(await page.locator(".new-session-page__message").count()).toBe(0);
@@ -425,7 +425,7 @@ suite.define(() => {
       await gateway.resolveDeferred("sessions.catalog.startTerminal");
       await page.waitForURL(`${suite.server.baseUrl}terminal/native-cli`);
       await expect.poll(() => message.count()).toBe(0);
-      await page.locator("aurotrone-terminal-page .tabstrip-tab.is-live").waitFor();
+      await page.locator("max-terminal-page .tabstrip-tab.is-live").waitFor();
       expect(await gateway.getRequests("sessions.title.prepare")).toHaveLength(1);
       expect(await gateway.getRequests("sessions.create")).toHaveLength(0);
     },
@@ -547,7 +547,7 @@ suite.define(() => {
     await page.getByRole("heading", { name: "Main" }).waitFor();
     await expectValue(message, "");
     await gateway.waitForRequest("worktrees.branches");
-    const agentPicker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
+    const agentPicker = page.locator(".new-session-page__select--agent max-agent-select");
     await agentPicker.locator(".agent-select__trigger").click();
     await agentPicker
       .locator(".agent-select__option[data-agent-option]")

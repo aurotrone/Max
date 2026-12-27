@@ -25,7 +25,7 @@ Disconnect removes usable local credentials and retains a secret-free disconnect
 
 Personal publication receipts remain for the logical session's lifetime. Archive/reset preserves receipts and invalidates incompatible unfinished work. An already-dispatched GitHub operation can still record its observed result, without gaining authority for another operation. Permanent session deletion fences execution and removes its personal receipts and lifecycle bindings. There is no time-based expiry for duplicate prevention, and deleting local state does not undo an already-created GitHub commit or pull request.
 
-See the accepted [personal GitHub ownership and publication design](https://github.com/aurotrone/aurotrone/issues/133590) and the operator-facing [GitHub connections guide](/concepts/user-model#github-connections).
+See the accepted [personal GitHub ownership and publication design](https://github.com/max/Max/issues/133590) and the operator-facing [GitHub connections guide](/concepts/user-model#github-connections).
 
 ## Personal model accounts
 
@@ -42,7 +42,7 @@ See [Per-person model accounts](/concepts/multi-user#per-person-model-accounts) 
 ## Apple companion delivery journals
 
 Companion Watch chat has separate app-local storage. It does not change the
-Gateway control-plane or per-agent database schema, and `aurotrone doctor`
+Gateway control-plane or per-agent database schema, and `max doctor`
 does not migrate it. Open the updated iPhone and Watch apps to use the new
 delivery protocol. See [Watch voice and chat](/platforms/ios#apple-watch-voice-and-chat)
 for delivery statuses and recovery.
@@ -128,7 +128,7 @@ offer the new receipt protocol. Do not remove migration markers or reset
 `client-state.sqlite` to downgrade: that file also contains other user-owned
 client state.
 
-The [accepted design](https://github.com/aurotrone/aurotrone/issues/136617) records
+The [accepted design](https://github.com/max/Max/issues/136617) records
 the schema, migration, ownership, retention and validation boundaries.
 
 ## Native chat composer drafts
@@ -171,14 +171,14 @@ app build runs Forget, since that build does not know these tables. Older
 builds otherwise ignore the tables. The Share extension and the Watch do not
 use composer drafts.
 
-## Apple Aurotrone ID node enrollment
+## Apple Max ID node enrollment
 
 The shared Apple node adapter owns an app-private database at
-`URL.applicationSupportDirectory/Aurotrone/node-enrollment.sqlite`. On macOS this
+`URL.applicationSupportDirectory/Max/node-enrollment.sqlite`. On macOS this
 is the app's Application Support directory (normally
-`~/Library/Application Support/Aurotrone/node-enrollment.sqlite`); on iOS it is
+`~/Library/Application Support/Max/node-enrollment.sqlite`); on iOS it is
 inside the app's sandbox. Tests supply an isolated URL. This file uses
-`AurotroneNativeStateSQLite`, not the TypeScript-owned Gateway database or the
+`MaxNativeStateSQLite`, not the TypeScript-owned Gateway database or the
 separate client-credential format: node enrollment has its own app lifecycle and
 contains no client/operator credentials.
 
@@ -188,7 +188,7 @@ upgrades in one transaction, preserving existing pins and enrollments. Its bindi
 Gateway key is recovered from the snapshot key only when both binding sequences
 match; otherwise it remains unknown until a binding is verified. An unrecognized
 database, a different version, or an incompatible schema is refused unchanged.
-The shared `aurotrone_id_node_targets` table has these columns:
+The shared `max_id_node_targets` table has these columns:
 
 - `hostname TEXT NOT NULL PRIMARY KEY`
 - `auro_id TEXT NOT NULL`, `root_fingerprint TEXT NOT NULL`
@@ -196,7 +196,7 @@ The shared `aurotrone_id_node_targets` table has these columns:
 - `snapshot_sequence INTEGER NOT NULL`, `snapshot_issued_at INTEGER NOT NULL`
 - `snapshot_binding_sequence INTEGER NOT NULL`, nullable `snapshot_gateway_key TEXT`
 
-The `aurotrone_id_node_enrollments` table contains non-null `TEXT` columns:
+The `max_id_node_enrollments` table contains non-null `TEXT` columns:
 `hostname`, `enrollment_id`, `discovery_origin`, `relay_url`, `server_key`,
 `peer_key`, and `evidence_json`. Its primary key is `(hostname, enrollment_id)`.
 Restart reads use the adapter's enrollment identity, so another enrollment on the
@@ -215,13 +215,13 @@ old access without adopting the new root. Only explicit enrollment, anchored by
 a new kit, handoff, or invitation and the verified signed succession from the
 current pin, replaces that hostname’s trust and retires its old restart rows.
 
-`enrollment_id` selects a dedicated `ai.aurotrone.node-enrollment` Keychain item.
+`enrollment_id` selects a dedicated `ai.max.node-enrollment` Keychain item.
 The node key W is generated separately per enrollment identity, including on iOS;
 it is never the phone's client/operator key. It stays in a non-synchronizing,
 `AfterFirstUnlockThisDeviceOnly` Keychain item, never in SQLite or config.
 
 Reopen restores refresh inputs, not dialing authority. With the retained W,
-`AurotroneIDNodeEnrollmentClient.refresh` sends a signed descriptor GET without a
+`MaxIDNodeEnrollmentClient.refresh` sends a signed descriptor GET without a
 new invite or redemption POST. The shared verifier checks fresh signed descriptor
 and membership evidence against the retained pins/high-water marks and persists
 stronger evidence before returning a target. Saved evidence and routes cannot

@@ -1,14 +1,14 @@
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import type { RealtimeVoiceProviderPlugin } from "max/plugin-sdk/realtime-voice";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import type { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createVoiceCallServiceContext, registerVoiceCall } from "../index.test-harness.js";
 import { normalizeVoiceCallConfig, type VoiceCallConfig } from "./config.js";
@@ -61,7 +61,7 @@ function registerSteeringTool(runtime: VoiceCallRuntime, requesterSessionKey: st
   onTestFinished(async () => {
     await service?.stop?.(serviceContext);
     delete (globalThis as Record<PropertyKey, unknown>)[
-      Symbol.for("aurotrone.voice-call.runtimeCoordinator")
+      Symbol.for("max.voice-call.runtimeCoordinator")
     ];
   });
   return toolFactory({ sessionKey: requesterSessionKey });
@@ -145,7 +145,7 @@ async function createDelayedStore(
     await manager.stop();
     await Promise.allSettled(writes);
     persistence.mockRestore();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
   });
   const initialize = () => manager.initialize(provider, "https://fixture.invalid/voice/webhook");

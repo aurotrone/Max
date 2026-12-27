@@ -46,7 +46,7 @@ export function hostedCatalogFeed(params: {
   const pluginId = params.pluginName.replace(/^@[^/]+\//u, "");
   return {
     schemaVersion: 1,
-    id: "aurotrone-official-external-plugins",
+    id: "max-official-external-plugins",
     generatedAt: `2026-06-22T00:00:${String(params.sequence).padStart(2, "0")}.000Z`,
     expiresAt: params.expiresAt ?? "2099-01-01T00:00:00.000Z",
     sequence: params.sequence,
@@ -54,7 +54,7 @@ export function hostedCatalogFeed(params: {
       {
         name: params.pluginName,
         kind: "plugin",
-        aurotrone: {
+        max: {
           plugin: { id: pluginId },
           install: { sourceRef: "acme-npm", npmSpec: params.pluginName },
         },

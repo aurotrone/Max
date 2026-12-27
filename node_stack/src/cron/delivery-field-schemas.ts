@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { z, type ZodType } from "zod";
 
 const trimStringPreprocess = (value: unknown) => (typeof value === "string" ? value.trim() : value);

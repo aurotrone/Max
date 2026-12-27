@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { RunEntryThinkingInput } from "../../agents/embedded-agent-runner/run-entry-runtime.js";
 import { resolveFastModeState } from "../../agents/fast-mode.js";
 import {
@@ -24,7 +24,7 @@ import {
   getScopedChannelsCommandSecretTargets,
 } from "../../cli/command-secret-targets.js";
 import { resolveMessageSecretScope } from "../../cli/message-secret-scope.js";
-import { selectLiveRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
+import { selectLiveRuntimeConfig, type MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import {
   isTrustedMessageActionTurnIngress,
@@ -67,14 +67,14 @@ type EmbeddedReplyRoute = Pick<
 >;
 
 export async function resolveQueuedReplyExecutionConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   params?: {
     originatingChannel?: string;
     messageProvider?: string;
     originatingAccountId?: string;
     agentAccountId?: string;
   },
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const runtimeConfig = selectLiveRuntimeConfig(config);
   const { resolvedConfig } = await resolveCommandSecretRefsViaGateway({
     config: runtimeConfig,
@@ -114,7 +114,7 @@ export async function resolveQueuedReplyExecutionConfig(
 
 export function buildThreadingToolContext(params: {
   sessionCtx: TemplateContext;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   hasRepliedRef: { value: boolean } | undefined;
 }): InternalChannelThreadingToolContext {
   const { sessionCtx, config, hasRepliedRef } = params;
@@ -208,7 +208,7 @@ export function buildRunEntryThinking(
 
 export function resolveRunFastModeForFallbackCandidate(params: {
   run: FollowupRun["run"];
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   model: string;
   sessionEntry?: Pick<SessionEntry, "fastMode">;

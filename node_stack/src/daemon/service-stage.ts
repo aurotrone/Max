@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readRegularFile, sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { readRegularFile, sameFileIdentity } from "@max/fs-safe/advanced";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { z } from "zod";
 import { ignoreMissingPath } from "../infra/errno.js";
 import type { SystemdUserUnitIdentity } from "../infra/gateway-supervision.js";
@@ -103,7 +103,7 @@ export async function publishServiceFile(params: {
     content: params.contents,
     mode: params.mode,
     dirMode,
-    tempPrefix: `.${path.basename(params.filePath)}.aurotrone`,
+    tempPrefix: `.${path.basename(params.filePath)}.max`,
     syncTempFile: true,
     syncParentDir: true,
     copyFallbackOnPermissionError: false,

@@ -11,7 +11,7 @@ import {
   resetGatewayWorkAdmission,
   tryBeginGatewaySuspendAdmission,
 } from "../../process/gateway-work-admission.js";
-import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import { requireMaxStateDatabaseIdentity } from "../../state/max-state-db-cache.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -645,7 +645,7 @@ describe("worker environment service", () => {
       expectedBuild: support.BOOTSTRAP_RECEIPT,
     });
     const projection = workerEnvironmentProjections.get(
-      requireAurotroneStateDatabaseIdentity(support.testState.stateDb),
+      requireMaxStateDatabaseIdentity(support.testState.stateDb),
     );
     if (!projection) {
       throw new Error("Worker store projection is missing");

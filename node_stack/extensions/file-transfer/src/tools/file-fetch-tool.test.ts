@@ -8,14 +8,14 @@ import {
   callGatewayTool,
   listNodes,
   resolveNodeIdFromList,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import * as archive from "aurotrone/plugin-sdk/archive";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/agent-harness-runtime";
+import * as archive from "max/plugin-sdk/archive";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
+import type { AnyAgentTool } from "max/plugin-sdk/plugin-entry";
+import { withTempHome } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import * as tar from "tar/raw";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { handleDirList } from "../node-host/dir-list.js";
@@ -26,13 +26,13 @@ import { createDirFetchTool } from "./dir-fetch-tool.js";
 import { createDirListTool } from "./dir-list-tool.js";
 import { createFileFetchTool } from "./file-fetch-tool.js";
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => ({
+vi.mock("max/plugin-sdk/agent-harness-runtime", () => ({
   callGatewayTool: vi.fn(),
   listNodes: vi.fn(),
   resolveNodeIdFromList: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-store", () => ({
+vi.mock("max/plugin-sdk/media-store", () => ({
   saveMediaBuffer: vi.fn(),
 }));
 
@@ -130,7 +130,7 @@ afterEach(async () => {
 });
 
 it.each([
-  ["config.yaml", "application/yaml", "service: aurotrone\n", true],
+  ["config.yaml", "application/yaml", "service: max\n", true],
   ["config.json", "application/json", '{"enabled":true}\n', true],
   ["vector.svg", "image/svg+xml", '<svg xmlns="http://www.w3.org/2000/svg"/>', false],
 ] as const)("renders actual node %s by MIME", async (fileName, mimeType, contents, inline) => {
@@ -153,7 +153,7 @@ it.each([
 
 it("rejects tampered YAML before staging or exposing its contents", async () => {
   await expect(
-    fetchFile("config.yaml", "service: aurotrone\n", { tamperSha256: true }),
+    fetchFile("config.yaml", "service: max\n", { tamperSha256: true }),
   ).rejects.toThrow("file.fetch sha256 mismatch (integrity failure)");
   expect(saveMediaBuffer).not.toHaveBeenCalled();
 });
@@ -168,8 +168,8 @@ it.each([
 ])("stages and forwards the canonical basename: %s", (fileName, expectedName, requestedPath) =>
   withTempHome(async () => {
     const { saveMediaBuffer: stage } = await vi.importActual<
-      typeof import("aurotrone/plugin-sdk/media-store")
-    >("aurotrone/plugin-sdk/media-store");
+      typeof import("max/plugin-sdk/media-store")
+    >("max/plugin-sdk/media-store");
     const contents = Buffer.from("\uFEFFreport\nembedded: \uFEFFkeep\n");
     const fetch = (alias?: string) =>
       fetchFile(fileName, contents, {

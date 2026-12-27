@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "max/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
 import type {
@@ -159,7 +159,7 @@ describe.skipIf(process.platform === "win32")("Codex stdio crash recovery", () =
         ...fixtureEnv(native?.env),
         PATH: process.platform === "linux" ? unavailablePs : process.env.PATH,
         ...inspection,
-        AUROTRONE_STATE_DIR: directory,
+        MAX_STATE_DIR: directory,
         NODE_ENV: "test",
       },
     };
@@ -175,7 +175,7 @@ describe.skipIf(process.platform === "win32")("Codex stdio crash recovery", () =
   }
 
   beforeAll(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-orphan-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-orphan-"));
     stateDir = path.join(root, "state");
     const fakeBin = path.join(root, "bin");
     await fs.mkdir(fakeBin);

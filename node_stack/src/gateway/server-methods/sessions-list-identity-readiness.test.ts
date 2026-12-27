@@ -3,7 +3,7 @@ import * as identityFiles from "../../agents/identity-file.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./sessions-read-cache.test-support.js";
 
 it("searches configured assistant names without waiting for workspace presentation", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: { identity: { name: "Research" } } } } };
     setRuntimeConfigSnapshot(cfg);
     const key = "agent:main:topic";

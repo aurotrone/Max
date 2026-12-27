@@ -21,7 +21,7 @@ export async function runSshMachineCommand(params: {
 }) {
   const command = resolveSshClient();
   if (!command) {
-    throw new Error("Aurotrone couldn’t find the SSH client on this computer.");
+    throw new Error("Max couldn’t find the SSH client on this computer.");
   }
   const timeout = params.timeoutMs > 0 ? AbortSignal.timeout(params.timeoutMs) : undefined;
   const { user, host, port } = params.machine.settings;

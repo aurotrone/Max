@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import { jsonPathValue, jsonType } from "../../infra/database-engine/json-values.js";
 import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
@@ -7,7 +7,7 @@ import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-n
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { SessionTranscriptWriteScope } from "./session-accessor.sqlite-contract.js";
 import {
   readExactSessionEntryRow,
@@ -75,7 +75,7 @@ export type SessionTranscriptAnchorSelection = {
 type AnchorMessageReader = (projection: CurrentTranscriptProjection, entryId: string) => unknown;
 
 export function readSessionEntryTranscriptFacts(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db" | "path">,
   request: {
     transcript?: Omit<SessionTranscriptAnchorSelection, "afterSeq" | "includeMessagesForRunId"> & {
       sessionKey: string;
@@ -136,7 +136,7 @@ export async function prepareSessionTranscriptAnchorMessageReader(
 }
 
 export function readSessionTranscriptAnchorFactsInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db" | "path">,
   resolved: ResolvedTranscriptScope,
   selection: SessionTranscriptAnchorSelection,
   readMessage?: AnchorMessageReader,
@@ -360,7 +360,7 @@ export function readSessionTranscriptAnchorFactsInDatabase(
                   "seq",
                   eventField("$.id").as("entry_id"),
                   eventField("$.message.role").as("role"),
-                  eventField("$.message.__aurotrone.runId").as("run_id"),
+                  eventField("$.message.__max.runId").as("run_id"),
                 ])
                 .where("session_id", "=", resolved.sessionId)
                 .where("seq", ">", selection.afterSeq!)
@@ -377,7 +377,7 @@ export function readSessionTranscriptAnchorFactsInDatabase(
                   transcriptEventFieldsSql(connection, "transcript_events", [
                     { name: "entryId", path: "$.id" },
                     { name: "role", path: "$.message.role" },
-                    { name: "runId", path: "$.message.__aurotrone.runId" },
+                    { name: "runId", path: "$.message.__max.runId" },
                   ]).as("payload_fields"),
                 ])
                 .where("session_id", "=", resolved.sessionId)
@@ -423,7 +423,7 @@ export function readSessionTranscriptAnchorFactsInDatabase(
           continue;
         }
         const runId = readSessionTranscriptRunId({
-          __aurotrone: { runId: row.run_id },
+          __max: { runId: row.run_id },
         });
         const includeMessage =
           currentProjection !== undefined &&

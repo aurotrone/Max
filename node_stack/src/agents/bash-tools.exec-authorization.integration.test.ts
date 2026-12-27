@@ -9,7 +9,7 @@ import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
 import type { ProcessSupervisor } from "../process/supervisor/types.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
 import { callGatewayTool } from "./tools/gateway.js";
@@ -48,13 +48,13 @@ describe.skipIf(process.platform === "win32")("gateway execution authorization b
   let supervisor: ReturnType<typeof createProcessSupervisor> | undefined;
   beforeEach(() => {
     root = fs.realpathSync(tempDirs.make("exec-authorization-boundary-"));
-    for (const key of ["HOME", "USERPROFILE", "AUROTRONE_HOME", "ZDOTDIR"]) {
+    for (const key of ["HOME", "USERPROFILE", "MAX_HOME", "ZDOTDIR"]) {
       vi.stubEnv(key, root);
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("PATH", "/usr/bin:/bin");
     vi.stubEnv("SHELL", "/bin/bash");
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "1");
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "1");
     saveExecApprovals({
       version: 1,
       defaults: { security: "allowlist", ask: "on-miss", askFallback: "deny" },
@@ -71,7 +71,7 @@ describe.skipIf(process.platform === "win32")("gateway execution authorization b
     await supervisor?.shutdown();
     supervisor = undefined;
     resetProcessRegistryForTests();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });

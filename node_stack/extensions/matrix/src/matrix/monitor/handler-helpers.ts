@@ -1,6 +1,6 @@
-import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { getSessionEntryAsync } from "max/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { CoreConfig } from "../../types.js";
 import { formatMatrixMessageText } from "../media-text.js";
 import { formatPollAsText, isPollStartType, parsePollStart } from "../poll-types.js";

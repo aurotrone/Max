@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
 import { writeJsonTarget } from "../infra/json-file.js";
@@ -41,7 +41,7 @@ import { resolveInstalledManifestRegistryIndexFingerprint } from "../plugins/man
 import { isExternallyDistributedPlugin } from "../plugins/official-external-plugin-catalog.js";
 import { createPluginCache, withPluginCache, retirePluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import type { AurotronePeerLinkAuditIssue } from "../plugins/plugin-peer-link.js";
+import type { MaxPeerLinkAuditIssue } from "../plugins/plugin-peer-link.js";
 import { refreshPluginRegistry } from "../plugins/plugin-registry-refresh.js";
 import { resolveControlPlaneRegistryParams } from "../plugins/plugin-registry-snapshot.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
@@ -54,8 +54,8 @@ import { shortenHomePath } from "../utils.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import {
   resolveDoctorPluginNpmRoots,
-  listPluginAurotroneHostLinkIssues,
-  maybeRepairPluginAurotroneHostLinks,
+  listPluginMaxHostLinkIssues,
+  maybeRepairPluginMaxHostLinks,
 } from "./doctor-plugin-host-links.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 import {
@@ -136,7 +136,7 @@ async function maybeRepairStaleManagedNpmInstallGenerations(
       [
         "Managed npm plugin installs have stale non-authoritative generations:",
         ...stale.map(formatGeneration),
-        `Repair with ${formatCliCommand("aurotrone doctor --fix")} to retire stale generations after the gateway restarts.`,
+        `Repair with ${formatCliCommand("max doctor --fix")} to retire stale generations after the gateway restarts.`,
       ].join("\n"),
       "Plugin registry",
     );
@@ -170,12 +170,12 @@ async function maybeRepairStaleManagedNpmInstallGenerations(
 
 type PluginRegistryDoctorRepairParams = Omit<LoadInstalledPluginIndexParams, "config"> &
   InstalledPluginIndexStoreOptions & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     prompter: Pick<DoctorPrompter, "shouldRepair">;
   };
 
 type PluginRegistryDoctorRepairResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginInventoryChanged?: true;
 };
 
@@ -199,8 +199,8 @@ type PluginRegistryHealthIssue =
       stalePath: string;
     }
   | ({
-      kind: "managed-npm-aurotrone-peer-link" | "registered-npm-aurotrone-host-link";
-    } & AurotronePeerLinkAuditIssue)
+      kind: "managed-npm-max-peer-link" | "registered-npm-max-host-link";
+    } & MaxPeerLinkAuditIssue)
   | {
       kind: "managed-npm-package-unreadable" | "registered-npm-package-unreadable";
       packageDir: string;
@@ -240,7 +240,7 @@ function listStaleManagedNpmBundledPlugins(
     for (const packageName of Object.keys(dependencies).toSorted((left, right) =>
       left.localeCompare(right),
     )) {
-      if (!packageName.startsWith("@aurotrone/")) {
+      if (!packageName.startsWith("@max/")) {
         continue;
       }
       const bundled = bundledByPackage.get(packageName);
@@ -252,7 +252,7 @@ function listStaleManagedNpmBundledPlugins(
         continue;
       }
       const pluginId = normalizeOptionalString(
-        readJsonObject(path.join(packageDir, "aurotrone.plugin.json"))?.id,
+        readJsonObject(path.join(packageDir, "max.plugin.json"))?.id,
       );
       if (!pluginId || pluginId !== bundled.pluginId) {
         continue;
@@ -389,7 +389,7 @@ export function maybeRepairStaleManagedNpmBundledPlugins(
       [
         "Managed npm plugin packages shadow bundled plugins:",
         ...packageLines,
-        `Repair with ${formatCliCommand("aurotrone doctor --fix")} to remove stale managed npm packages and rebuild the plugin registry.`,
+        `Repair with ${formatCliCommand("max doctor --fix")} to remove stale managed npm packages and rebuild the plugin registry.`,
       ].join("\n"),
       "Plugin registry",
     );
@@ -433,7 +433,7 @@ async function maybeRepairStaleLocalBundledPluginInstallRecords(
       ...stale.map((record) => `- ${record.pluginId}: ${shortenHomePath(record.stalePath)}`),
       ...(!shouldRepair
         ? [
-            `Repair with ${formatCliCommand("aurotrone doctor --fix")} to remove stale local install records and rebuild the plugin registry.`,
+            `Repair with ${formatCliCommand("max doctor --fix")} to remove stale local install records and rebuild the plugin registry.`,
           ]
         : []),
     ].join("\n"),
@@ -476,15 +476,15 @@ export async function detectPluginRegistryHealthIssues(
     });
   }
   issues.push(...(await listStaleManagedNpmInstallGenerations(params)));
-  const hostLinkAudit = await listPluginAurotroneHostLinkIssues(params);
+  const hostLinkAudit = await listPluginMaxHostLinkIssues(params);
   for (const issue of hostLinkAudit.peerLinkIssues) {
-    issues.push({ kind: "managed-npm-aurotrone-peer-link", ...issue });
+    issues.push({ kind: "managed-npm-max-peer-link", ...issue });
   }
   for (const failure of hostLinkAudit.packageReadFailures) {
     issues.push({ kind: "managed-npm-package-unreadable", ...failure });
   }
   for (const issue of hostLinkAudit.registeredPeerLinkIssues) {
-    issues.push({ kind: "registered-npm-aurotrone-host-link", ...issue });
+    issues.push({ kind: "registered-npm-max-host-link", ...issue });
   }
   for (const failure of hostLinkAudit.registeredPackageReadFailures) {
     issues.push({ kind: "registered-npm-package-unreadable", ...failure });
@@ -513,7 +513,7 @@ export function pluginRegistryIssueToHealthFinding(
       return finding(
         "Persisted plugin registry is missing or stale.",
         issue.path,
-        "Run `aurotrone doctor --fix` to rebuild the plugin registry from enabled plugins.",
+        "Run `max doctor --fix` to rebuild the plugin registry from enabled plugins.",
       );
     case "stale-managed-npm-bundled-plugin":
       return finding(
@@ -521,28 +521,28 @@ export function pluginRegistryIssueToHealthFinding(
           issue.version ? `@${issue.version}` : ""
         } shadows bundled plugin ${issue.pluginId}.`,
         issue.packageDir,
-        "Run `aurotrone doctor --fix` to remove stale managed npm packages and rebuild the plugin registry.",
+        "Run `max doctor --fix` to remove stale managed npm packages and rebuild the plugin registry.",
         issue.pluginId,
       );
     case "stale-local-bundled-plugin-install-record":
       return finding(
         `Local install record for bundled plugin ${issue.pluginId} points at a stale path.`,
         issue.stalePath,
-        "Run `aurotrone doctor --fix` to remove stale local install records and rebuild the plugin registry.",
+        "Run `max doctor --fix` to remove stale local install records and rebuild the plugin registry.",
         issue.pluginId,
       );
-    case "managed-npm-aurotrone-peer-link":
+    case "managed-npm-max-peer-link":
       return finding(
-        `Managed npm package ${issue.packageName} has a broken Aurotrone peer link: ${issue.reason}.`,
+        `Managed npm package ${issue.packageName} has a broken Max peer link: ${issue.reason}.`,
         issue.packageDir,
-        "Run `aurotrone doctor --fix` to relink managed npm plugin packages.",
+        "Run `max doctor --fix` to relink managed npm plugin packages.",
         issue.packageName,
       );
-    case "registered-npm-aurotrone-host-link":
+    case "registered-npm-max-host-link":
       return finding(
-        `Registered plugin ${issue.packageName} has a broken Aurotrone host link: ${issue.reason}.`,
+        `Registered plugin ${issue.packageName} has a broken Max host link: ${issue.reason}.`,
         issue.packageDir,
-        "Run `aurotrone doctor --fix` to relink the installed plugin package.",
+        "Run `max doctor --fix` to relink the installed plugin package.",
         issue.packageName,
       );
     case "managed-npm-package-unreadable":
@@ -550,19 +550,19 @@ export function pluginRegistryIssueToHealthFinding(
       return finding(
         `${issue.kind === "managed-npm-package-unreadable" ? "Managed npm" : "Registered plugin"} package could not be inspected: ${issue.reason}.`,
         issue.packageDir,
-        "Restore access to the package files, then run `aurotrone doctor` again.",
+        "Restore access to the package files, then run `max doctor` again.",
       );
     default:
       return {
         checkId: PLUGIN_REGISTRY_CHECK_ID,
         severity: "warning",
         category: "recommended",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
+        docsUrl: "https://docs.max.ai/cli/doctor/checks",
         message: `Managed npm plugin ${issue.pluginId}${issue.version ? `@${issue.version}` : ""} is a stale non-authoritative generation.`,
         path: issue.packageDir,
         target: issue.pluginId,
         fixHint:
-          "Run `aurotrone doctor --fix` to retire the stale generation for pruning after the gateway restarts.",
+          "Run `max doctor --fix` to retire the stale generation for pruning after the gateway restarts.",
       };
   }
 }
@@ -586,10 +586,10 @@ export function pluginRegistryIssueToRepairEffect(
         "would-remove-stale-local-bundled-plugin-install-record",
         issue.pluginId,
       );
-    case "managed-npm-aurotrone-peer-link":
-      return effect("package", "would-relink-managed-npm-aurotrone-peer", issue.packageDir);
-    case "registered-npm-aurotrone-host-link":
-      return effect("package", "would-relink-registered-npm-aurotrone-host", issue.packageDir);
+    case "managed-npm-max-peer-link":
+      return effect("package", "would-relink-managed-npm-max-peer", issue.packageDir);
+    case "registered-npm-max-host-link":
+      return effect("package", "would-relink-registered-npm-max-host", issue.packageDir);
     case "managed-npm-package-unreadable":
       return effect("package", "requires-managed-npm-package-readability-repair", issue.packageDir);
     case "registered-npm-package-unreadable":
@@ -677,7 +677,7 @@ async function inspectOrRepairPluginRegistryState(
   const removedStaleLocalBundledPluginIds =
     await maybeRepairStaleLocalBundledPluginInstallRecords(params);
   await maybeRepairStaleManagedNpmInstallGenerations(params);
-  const repairedPluginAurotroneHostLinks = await maybeRepairPluginAurotroneHostLinks(params);
+  const repairedPluginMaxHostLinks = await maybeRepairPluginMaxHostLinks(params);
   const stalePluginIdsToRemove = [
     ...new Set([
       ...(staleManagedNpmBundledPluginRepair?.removedPluginIds ?? []),
@@ -689,7 +689,7 @@ async function inspectOrRepairPluginRegistryState(
       note(
         [
           "Persisted plugin registry is missing or stale.",
-          `Repair with ${formatCliCommand("aurotrone doctor --fix")} to rebuild ${shortenHomePath(preflight.filePath)} from enabled plugins.`,
+          `Repair with ${formatCliCommand("max doctor --fix")} to rebuild ${shortenHomePath(preflight.filePath)} from enabled plugins.`,
         ].join("\n"),
         "Plugin registry",
       );
@@ -727,7 +727,7 @@ async function inspectOrRepairPluginRegistryState(
     preflight.action !== "skip-existing" ||
     resolveInstalledManifestRegistryIndexFingerprint(preflight.current) !==
       resolveInstalledManifestRegistryIndexFingerprint(index) ||
-    repairedPluginAurotroneHostLinks;
+    repairedPluginMaxHostLinks;
   return {
     config: params.config,
     ...(inventoryChanged ? { pluginInventoryChanged: true as const } : {}),

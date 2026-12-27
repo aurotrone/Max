@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { coerceErrorMessage as formatLiveError } from "@aurotrone/normalization-core";
+import { coerceErrorMessage as formatLiveError } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ModelApi } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resizeToJpeg } from "../../media/media-services.js";
 import {
   describeImageWithModel,
@@ -29,13 +29,13 @@ const describeLiveImageWithModel = describeImageWithModel;
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim() ?? "";
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY?.trim() ?? "";
-const LIVE_IMAGE_TOOL_ENABLED = isLiveTestEnabled(["AUROTRONE_LIVE_IMAGE_TOOL_TEST"]);
+const LIVE_IMAGE_TOOL_ENABLED = isLiveTestEnabled(["MAX_LIVE_IMAGE_TOOL_TEST"]);
 const LIVE_OPENAI_MODEL =
-  process.env.AUROTRONE_LIVE_IMAGE_TOOL_OPENAI_MODEL?.trim() ||
-  process.env.AUROTRONE_LIVE_IMAGE_TOOL_MODEL?.trim() ||
+  process.env.MAX_LIVE_IMAGE_TOOL_OPENAI_MODEL?.trim() ||
+  process.env.MAX_LIVE_IMAGE_TOOL_MODEL?.trim() ||
   "gpt-4.1-mini";
 const LIVE_ANTHROPIC_MODEL =
-  process.env.AUROTRONE_LIVE_IMAGE_TOOL_ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-6";
+  process.env.MAX_LIVE_IMAGE_TOOL_ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-6";
 const MODEL_SIDE_LIMIT = 512;
 
 type LiveProviderCase = {
@@ -85,7 +85,7 @@ function isSkippableLiveError(error: unknown): boolean {
   );
 }
 
-function createLiveConfig(testCase: LiveProviderCase): AurotroneConfig {
+function createLiveConfig(testCase: LiveProviderCase): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -137,7 +137,7 @@ function createLiveConfig(testCase: LiveProviderCase): AurotroneConfig {
 async function withLiveWorkspace<T>(
   run: (ctx: { agentDir: string; workspaceDir: string; imagePath: string }) => Promise<T>,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-image-tool-live-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-image-tool-live-"));
   try {
     const agentDir = path.join(root, "agent");
     const workspaceDir = path.join(root, "workspace");

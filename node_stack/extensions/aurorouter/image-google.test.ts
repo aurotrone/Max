@@ -1,11 +1,11 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import type { ServerResponse } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { useIsolatedStateGuard, withServer } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { generateImage } from "max/plugin-sdk/image-generation-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { useIsolatedStateGuard, withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -26,7 +26,7 @@ const payload = () => ({
 
 async function fixture(
   run: (f: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     catalog: ReturnType<typeof imageCatalog>;
     listCatalog: () => Promise<unknown>;
     calls: Array<{
@@ -74,7 +74,7 @@ async function fixture(
       );
     },
     async (baseUrl) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         models: {
           providers: {
             aurorouter: {

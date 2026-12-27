@@ -7,8 +7,8 @@ import { runEmbeddedAgent } from "../../agents/embedded-agent.js";
 import { buildSystemPromptReport } from "../../agents/system-prompt-report.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
   captureSessionEventTargetForHost,
@@ -29,13 +29,13 @@ await Promise.all([
 it("carries host-only notification silence through admission to the CLI runner", async ({
   signal,
 }) => {
-  await withAurotroneTestState(
-    { label: "notification-silence", env: { AUROTRONE_TEST_FAST: "0" } },
+  await withMaxTestState(
+    { label: "notification-silence", env: { MAX_TEST_FAST: "0" } },
     async (state) => {
       const config = completionConfig(state.workspaceDir);
       setRuntimeConfigSnapshot(config);
       await state.writeConfig(config);
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
       const scope = { agentId: "main", sessionKey: "agent:main:notification-silence" };
       await replaceSessionEntry(scope, {
         sessionId: randomUUID(),

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { hasNodeErrorCode } from "@max/fs-safe/path";
+import { walkDirectory } from "@max/fs-safe/walk";
 import { resolveMatrixStateLayoutChildDepth } from "../storage-paths.js";
 
 export async function walkMatrixStateFiles(

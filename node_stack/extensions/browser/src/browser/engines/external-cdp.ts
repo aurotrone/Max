@@ -1,7 +1,7 @@
-import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { BrowserProfileConfig } from "max/plugin-sdk/config-contracts";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import { BROWSER_ACT_KIND_FACTS, isActKind } from "../act-kinds.js";
-import { DEFAULT_AUROTRONE_BROWSER_COLOR } from "../constants.js";
+import { DEFAULT_MAX_BROWSER_COLOR } from "../constants.js";
 import type { ResolvedBrowserProfile } from "../profile.types.js";
 import type { BrowserEngineAdapter, BrowserEngineDescriptor, BrowserEngineId } from "./types.js";
 
@@ -117,7 +117,7 @@ function resolveExternalCdpProfile(
   if (profile.attachOnly !== true) {
     throw new Error(`browser.profiles.${profileName} requires attachOnly: true for ${label}.`);
   }
-  if (profile.driver !== undefined && profile.driver !== "aurotrone") {
+  if (profile.driver !== undefined && profile.driver !== "max") {
     throw new Error(
       `browser.profiles.${profileName} requires the default CDP driver for ${label}.`,
     );
@@ -141,8 +141,8 @@ function resolveExternalCdpProfile(
     cdpHost: endpoint.hostname,
     cdpPort: Number(endpoint.port || (endpoint.protocol === "wss:" ? 443 : 80)),
     cdpIsLoopback: isLoopbackHost(endpoint.hostname),
-    color: DEFAULT_AUROTRONE_BROWSER_COLOR,
-    driver: "aurotrone",
+    color: DEFAULT_MAX_BROWSER_COLOR,
+    driver: "max",
     headless: true,
     headlessSource: "default",
     attachOnly: true,

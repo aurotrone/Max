@@ -1,4 +1,4 @@
-import { parseStrictInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictInteger } from "@max/normalization-core/number-coercion";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import type { completeSimple } from "../llm/stream.js";
@@ -17,7 +17,7 @@ import { normalizeProviderId, parseModelRef } from "./model-selection.js";
 import { buildAssistantMessage, buildUsageWithNoCost } from "./stream-message-shared.js";
 
 export const LIVE_CACHE_TEST_ENABLED =
-  isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_CACHE_TEST);
+  isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_CACHE_TEST);
 
 const DEFAULT_HEARTBEAT_MS = 20_000;
 const DEFAULT_TIMEOUT_MS = 90_000;
@@ -74,7 +74,7 @@ export async function withLiveCacheHeartbeat<T>(
 ): Promise<T> {
   const heartbeatMs = Math.max(
     1_000,
-    toInt(process.env.AUROTRONE_LIVE_HEARTBEAT_MS, DEFAULT_HEARTBEAT_MS),
+    toInt(process.env.MAX_LIVE_HEARTBEAT_MS, DEFAULT_HEARTBEAT_MS),
   );
   const startedAt = Date.now();
   let heartbeatCount = 0;
@@ -104,7 +104,7 @@ export async function completeSimpleWithLiveTimeout<TApi extends Api>(
   progressContext: string,
   timeoutMs = Math.max(
     1_000,
-    toInt(process.env.AUROTRONE_LIVE_MODEL_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
+    toInt(process.env.MAX_LIVE_MODEL_TIMEOUT_MS, DEFAULT_TIMEOUT_MS),
   ),
 ): Promise<AssistantMessage> {
   return withLiveCacheHeartbeat(
@@ -266,13 +266,13 @@ export function resolveLiveCacheModel(
       ? {
           provider: "openai",
           api: "openai-responses",
-          envVar: "AUROTRONE_LIVE_OPENAI_CACHE_MODEL",
+          envVar: "MAX_LIVE_OPENAI_CACHE_MODEL",
           preferredModelIds: ["gpt-5.6-luna", "gpt-5.5", "gpt-5.4-mini", "gpt-5.4"],
         }
       : {
           provider: "anthropic",
           api: "anthropic-messages",
-          envVar: "AUROTRONE_LIVE_ANTHROPIC_CACHE_MODEL",
+          envVar: "MAX_LIVE_ANTHROPIC_CACHE_MODEL",
           preferredModelIds: ["claude-sonnet-5", "claude-haiku-4-5"],
         },
   );

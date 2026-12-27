@@ -8,20 +8,20 @@ import {
 } from "../agents/prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { requireKnownModelProvider } from "../commands/models/shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   writePlugin,
 } from "../plugins/loader.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { writeFixtureJsonSync } from "./cli-fixtures.test-support.js";
 import { checkTouchedTextModelRefs } from "./config-model-validation.js";
 
@@ -30,7 +30,7 @@ const fallback = "pin-beta/exact-supported";
 const providerIds = ["pin-alpha", "pin-beta", "pin-unrelated"];
 
 function writeProvider(
-  state: AurotroneTestState,
+  state: MaxTestState,
   id: string,
   modelContexts: Record<string, number>,
   options: {
@@ -76,7 +76,7 @@ module.exports = {
   },
 };`,
   });
-  writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
+  writeFixtureJsonSync(path.join(plugin.dir, "max.plugin.json"), {
     id,
     configSchema: { type: "object", additionalProperties: false, properties: {} },
     providers: [id],
@@ -99,8 +99,8 @@ async function clearRuntimeState() {
 
 async function withProviderFixtures(
   run: (fixture: {
-    config: AurotroneConfig;
-    state: AurotroneTestState;
+    config: MaxConfig;
+    state: MaxTestState;
     imported: (provider: string) => boolean;
     resolved: (provider: string) => unknown;
   }) => Promise<void>,
@@ -110,12 +110,12 @@ async function withProviderFixtures(
     provider?: string;
   } = {},
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "config-model-runtime",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
       },
     },
     async (state) => {
@@ -145,7 +145,7 @@ async function withProviderFixtures(
             : { "exact-supported": 32000 };
         return writeProvider(state, id, modelContexts, id === normalizationProvider ? options : {});
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           defaults: { workspace: state.workspaceDir, model: { primary } },
           entries: { main: {} },
@@ -223,7 +223,7 @@ describe("config model validation with provider runtime", () => {
           if (ambient === "foreign") {
             ambientConfig.plugins!.entries!["pin-alpha"] = { enabled: false };
           }
-          loadAurotronePlugins({
+          loadMaxPlugins({
             config: ambientConfig,
             workspaceDir: state.workspaceDir,
             onlyPluginIds: [ambient === "matching" ? "pin-alpha" : "pin-beta"],
@@ -349,7 +349,7 @@ describe("config model validation with provider runtime", () => {
           body: `require("node:fs").writeFileSync(${JSON.stringify(state.path("acp-fixture.imported"))}, "loaded");
 module.exports = { id: "harness-fixture", register() {} };`,
         });
-        writeFixtureJsonSync(path.join(harness.dir, "aurotrone.plugin.json"), {
+        writeFixtureJsonSync(path.join(harness.dir, "max.plugin.json"), {
           id: "harness-fixture",
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           activation: { onAgentHarnesses: ["acp-fixture"] },
@@ -368,7 +368,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
           });
 
         await withEnvAsync(
-          { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined },
+          { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_DISABLE_BUNDLED_PLUGINS: undefined },
           async () => {
             clearPluginMetadataLifecycleCaches();
             expect((await check("acp-fixture/any-model")).errors).toHaveLength(enabled ? 0 : 1);
@@ -432,7 +432,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
     },
     {
       modelId: "native-only",
-      runtime: "aurotrone",
+      runtime: "max",
       declinesRoute: false,
       errors: ["Unknown model: pin-alpha/native-only"],
     },
@@ -453,7 +453,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
       authBootstrap: "harness",
       supports: () => (${JSON.stringify(
         declinesRoute
-          ? { supported: false, reason: "fixture route", fallbackRuntime: "aurotrone" }
+          ? { supported: false, reason: "fixture route", fallbackRuntime: "max" }
           : { supported: true },
       )}),
       runAttempt: async () => ({ ok: false, error: "unused" }),
@@ -465,7 +465,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
   },
 };`,
         });
-        writeFixtureJsonSync(path.join(plugin.dir, "aurotrone.plugin.json"), {
+        writeFixtureJsonSync(path.join(plugin.dir, "max.plugin.json"), {
           id,
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           activation: { onAgentHarnesses: [id] },
@@ -498,7 +498,7 @@ module.exports = { id: "harness-fixture", register() {} };`,
     "rejects a %s provider even when an ambient registry has its hook",
     async (policy) => {
       await withProviderFixtures(async ({ config, state, imported }) => {
-        const ambient = loadAurotronePlugins({
+        const ambient = loadMaxPlugins({
           config,
           workspaceDir: state.workspaceDir,
           onlyPluginIds: ["pin-alpha"],

@@ -25,7 +25,7 @@ const annotations = (count: number): ChatAttachment[] =>
   }));
 
 function capture(modelContext = "Page context") {
-  return new CustomEvent<BrowserAnnotationDraft>("aurotrone:browser-annotation", {
+  return new CustomEvent<BrowserAnnotationDraft>("max:browser-annotation", {
     cancelable: true,
     detail: {
       modelContext,

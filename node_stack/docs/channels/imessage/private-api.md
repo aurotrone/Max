@@ -12,21 +12,21 @@ Private API mode unlocks the native iMessage actions. It needs SIP off, library 
 
 ## Enabling the imsg private API
 
-`imsg` ships in two operational modes. For Aurotrone, Private API mode is the recommended setup because it gives the channel the native iMessage actions users expect. Basic mode remains useful for low-risk installs, initial verification, or hosts where SIP cannot be disabled.
+`imsg` ships in two operational modes. For Max, Private API mode is the recommended setup because it gives the channel the native iMessage actions users expect. Basic mode remains useful for low-risk installs, initial verification, or hosts where SIP cannot be disabled.
 
-- **Basic mode** (default, no SIP changes needed): outbound text and media via `send`, inbound watch/history, chat list. This is what you get out of the box from a fresh `brew install aurotrone/tap/imsg` plus the standard [macOS permissions](/channels/imessage/setup#requirements-and-permissions-macos).
+- **Basic mode** (default, no SIP changes needed): outbound text and media via `send`, inbound watch/history, chat list. This is what you get out of the box from a fresh `brew install max/tap/imsg` plus the standard [macOS permissions](/channels/imessage/setup#requirements-and-permissions-macos).
 - **Private API mode**: `imsg` injects a helper dylib into `Messages.app` to call internal `IMCore` functions. This unlocks `react`, `edit`, `unsend`, `reply` (threaded), `sendWithEffect`, `poll` and `poll-vote` (native Messages polls), `renameGroup`, `setGroupIcon`, `addParticipant`, `removeParticipant`, `leaveGroup`, plus typing indicators and read receipts.
 
 The recommended action surface on this page requires Private API mode. The `imsg` README is explicit about the requirement:
 
 > Advanced features such as `read`, `typing`, `launch`, bridge-backed rich send, message mutation, and chat management are opt-in. They require SIP to be disabled and a helper dylib to be injected into `Messages.app`. `imsg launch` refuses to inject when SIP is enabled.
 
-The helper-injection technique uses `imsg`'s own dylib to reach Messages private APIs. There is no third-party server or BlueBubbles runtime in the Aurotrone iMessage path.
+The helper-injection technique uses `imsg`'s own dylib to reach Messages private APIs. There is no third-party server or BlueBubbles runtime in the Max iMessage path.
 
 <Warning>
 **Disabling SIP is a real security tradeoff.** SIP is one of macOS's core protections against running modified system code; turning it off system-wide creates more ways to attack the system and has other side effects. Notably, **disabling SIP on Apple Silicon Macs also disables the ability to install and run iOS apps on your Mac**.
 
-Treat this as a deliberate operational choice, especially on a primary personal Mac. For production-quality Aurotrone iMessage, prefer a dedicated Mac or bot macOS user where you are comfortable enabling the bridge. If your threat model cannot tolerate SIP being off anywhere, the iMessage plugin is limited to basic mode — text and media send/receive only, no reactions / edit / unsend / effects / group ops.
+Treat this as a deliberate operational choice, especially on a primary personal Mac. For production-quality Max iMessage, prefer a dedicated Mac or bot macOS user where you are comfortable enabling the bridge. If your threat model cannot tolerate SIP being off anywhere, the iMessage plugin is limited to basic mode — text and media send/receive only, no reactions / edit / unsend / effects / group ops.
 </Warning>
 
 ### Setup
@@ -34,7 +34,7 @@ Treat this as a deliberate operational choice, especially on a primary personal 
 1. **Install (or upgrade) `imsg`** on the Mac that runs Messages.app:
 
    ```bash
-   brew install aurotrone/tap/imsg
+   brew install max/tap/imsg
    brew update && brew upgrade imsg
    imsg --version
    imsg status --json
@@ -67,22 +67,22 @@ Treat this as a deliberate operational choice, especially on a primary personal 
 
    `imsg launch` refuses to inject when SIP is still enabled, so this also doubles as a confirmation that step 2 took.
 
-4. **Verify the bridge from Aurotrone:**
+4. **Verify the bridge from Max:**
 
    ```bash
-   aurotrone channels status --probe
+   max channels status --probe
    ```
 
-   The iMessage entry should report `works`, and `imsg status --json | jq '{rpc_methods, selectors}'` should show the capabilities exposed by your macOS build. Poll creation requires `selectors.pollPayloadMessage`; voting requires both `selectors.pollVoteMessage` and the `poll.vote` RPC method. The Aurotrone plugin advertises only actions supported by the cached check, while an empty cache stays optimistic and checks on first dispatch.
+   The iMessage entry should report `works`, and `imsg status --json | jq '{rpc_methods, selectors}'` should show the capabilities exposed by your macOS build. Poll creation requires `selectors.pollPayloadMessage`; voting requires both `selectors.pollVoteMessage` and the `poll.vote` RPC method. The Max plugin advertises only actions supported by the cached check, while an empty cache stays optimistic and checks on first dispatch.
 
-If `aurotrone channels status --probe` reports the channel as `works` but specific actions throw "iMessage `<action>` requires the imsg private API bridge" at dispatch time, run `imsg launch` again — the helper can fall out (Messages.app restart, OS update, etc.) and the cached `available: true` status will keep advertising actions until the next check refreshes.
+If `max channels status --probe` reports the channel as `works` but specific actions throw "iMessage `<action>` requires the imsg private API bridge" at dispatch time, run `imsg launch` again — the helper can fall out (Messages.app restart, OS update, etc.) and the cached `available: true` status will keep advertising actions until the next check refreshes.
 
-Each of those `imsg` calls is bounded by `channels.imessage.probeTimeoutMs` (milliseconds, default `10000`): the monitor's startup readiness probe, the cached private-API check that gates actions, and the `watch.subscribe` request that starts inbound watching. Raise it when the Gateway reaches the Messages Mac through an SSH-wrapped `cliPath`, where a slow round trip can time out an otherwise healthy bridge. Set it under `channels.imessage`, or per account under `channels.imessage.accounts.<id>`. The status check above is not one of them: `aurotrone channels status --probe` always supplies its own budget through `--timeout <ms>` (default `60000`), which takes precedence over this key, so raise `--timeout` when only that command is slow.
+Each of those `imsg` calls is bounded by `channels.imessage.probeTimeoutMs` (milliseconds, default `10000`): the monitor's startup readiness probe, the cached private-API check that gates actions, and the `watch.subscribe` request that starts inbound watching. Raise it when the Gateway reaches the Messages Mac through an SSH-wrapped `cliPath`, where a slow round trip can time out an otherwise healthy bridge. Set it under `channels.imessage`, or per account under `channels.imessage.accounts.<id>`. The status check above is not one of them: `max channels status --probe` always supplies its own budget through `--timeout <ms>` (default `60000`), which takes precedence over this key, so raise `--timeout` when only that command is slow.
 
 ### When SIP stays enabled
 
 If disabling SIP is not acceptable for your threat model:
 
 - `imsg` falls back to basic mode — text + media + receive only.
-- The Aurotrone plugin still advertises text/media send and inbound monitoring; it hides `react`, `edit`, `unsend`, `reply`, `sendWithEffect`, and group ops from the action surface (per the per-method capability gate).
+- The Max plugin still advertises text/media send and inbound monitoring; it hides `react`, `edit`, `unsend`, `reply`, `sendWithEffect`, and group ops from the action surface (per the per-method capability gate).
 - You can run a separate non-Apple-Silicon Mac (or a dedicated bot Mac) with SIP off for the iMessage workload, while keeping SIP enabled on your primary devices. See [Dedicated bot macOS user (separate iMessage identity)](/channels/imessage/deployment#deployment-patterns).

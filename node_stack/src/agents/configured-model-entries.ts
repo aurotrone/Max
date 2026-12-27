@@ -1,15 +1,15 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
 import {
   buildModelCatalogRef,
   parseModelCatalogRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
 import { parseModelPolicyWildcardRef } from "../config/model-policy-ref.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listAgentEntriesWithSource, resolveAgentConfig } from "./agent-scope-config.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
@@ -31,7 +31,7 @@ type ConfiguredModelEntry = {
   pickerRuntimes?: string[];
 };
 
-export function collectConfiguredCatalogModels(cfg: AurotroneConfig) {
+export function collectConfiguredCatalogModels(cfg: MaxConfig) {
   const models = new Map<string, { provider: string; modelId: string; baseUrl?: string }>();
   for (const [providerId, providerConfig] of Object.entries(cfg.models?.providers ?? {})) {
     const provider = normalizeProviderId(providerId);
@@ -94,7 +94,7 @@ export function collectConfiguredCatalogModels(cfg: AurotroneConfig) {
 
 export function resolveConfiguredModelEntries(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId?: string;
     defaultProvider?: string;
     defaultModel?: string;

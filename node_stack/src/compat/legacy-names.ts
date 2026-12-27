@@ -1,1 +1,1 @@
-export const MANIFEST_KEY = "aurotrone" as const;
+export const MANIFEST_KEY = "max" as const;

@@ -7,9 +7,9 @@ import { getUpdateRun, createUpdateRun } from "../infra/update-run-ledger.js";
 import * as recoveryStore from "../infra/update-run-recovery-store.js";
 import { updateRunWarningMessages } from "../infra/update-run-step.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
 import { normalizeInstallRecordMap } from "./installed-plugin-index-install-records.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
@@ -27,7 +27,7 @@ import { config, fence, generation, packageName } from "./update-cohort-recovery
 afterEach(() => vi.restoreAllMocks());
 
 function beginOwnerCohortRecovery(
-  state: AurotroneTestState,
+  state: MaxTestState,
   original: ReturnType<typeof generation>,
   latest: ReturnType<typeof generation>,
   sourceSnapshots: PluginSourceSnapshotIndexChange[],
@@ -96,8 +96,8 @@ function beginOwnerCohortRecovery(
 it.each(["install record", "source snapshot"] as const)(
   "keeps a later installation %s together with its plugin's other state",
   async (laterChange) => {
-    await withAurotroneTestState(
-      { label: "cohort-owner-key", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "cohort-owner-key", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig(config);
         const original = generation(state, "1.0.0", "demo");
@@ -195,8 +195,8 @@ it.each(["install record", "source snapshot"] as const)(
 );
 
 it("keeps every plugin snapshot of an installation when one of them changed later", async () => {
-  await withAurotroneTestState(
-    { label: "cohort-owner-pack", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "cohort-owner-pack", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       await state.writeConfig(config);
       const plugins = ["pack/a", "pack/b"];
@@ -205,7 +205,7 @@ it("keeps every plugin snapshot of an installation when one of them changed late
         const installed = generation(state, version, "pack");
         const manifest = path.join(installed.packageDir, "package.json");
         const pkg = JSON.parse(fs.readFileSync(manifest, "utf8"));
-        pkg.aurotrone.extensions = ["./dist/a.js", "./dist/b.js"];
+        pkg.max.extensions = ["./dist/a.js", "./dist/b.js"];
         fs.writeFileSync(manifest, JSON.stringify(pkg));
         for (const entry of ["a", "b"]) {
           fs.writeFileSync(path.join(installed.packageDir, "dist", `${entry}.js`), "export {};\n");

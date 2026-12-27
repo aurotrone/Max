@@ -1,5 +1,5 @@
-import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString as readNonEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { DiscordAccountConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString as readNonEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 export function resolveDiscordActivitiesConfig(
   account: DiscordAccountConfig,

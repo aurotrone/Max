@@ -4,7 +4,7 @@ import { theme } from "../../packages/terminal-core/src/theme.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { ensurePluginAllowlisted } from "../config/plugins-allowlist.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { readDeferredPluginMigrationsAsync } from "../infra/deferred-plugin-migrations.js";
@@ -17,7 +17,7 @@ import {
   resolvePluginCandidateInstallOwner,
 } from "./candidate-install-owner.js";
 import { normalizePluginId, normalizePluginsConfig } from "./config-state.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { enablePluginInConfig, prepareConfigForDisabledInstall } from "./enable.js";
 import type { ConfigSnapshotForInstallPersist } from "./install-config-mutation.js";
 import {
@@ -67,7 +67,7 @@ import {
   type PluginUninstallDirectoryRemoval,
 } from "./uninstall.js";
 
-function removeInstalledPluginFromDenylist(cfg: AurotroneConfig, pluginId: string): AurotroneConfig {
+function removeInstalledPluginFromDenylist(cfg: MaxConfig, pluginId: string): MaxConfig {
   const deny = cfg.plugins?.deny;
   const policyId = normalizePluginId(pluginId);
   if (!Array.isArray(deny) || !deny.some((id) => normalizePluginId(id) === policyId)) {
@@ -88,7 +88,7 @@ function removeInstalledPluginFromDenylist(cfg: AurotroneConfig, pluginId: strin
 }
 
 async function logShadowedNpmInstallWarning(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   install: Omit<PluginInstallUpdate, "pluginId">;
   warn: (message: string, managementMessage: string) => void;
@@ -119,9 +119,9 @@ async function logShadowedNpmInstallWarning(params: {
       `Warning: installed plugin "${params.pluginId}" is not the active source because a config-selected plugin with the same id is currently selected:`,
       `  active config source: ${shortenHomePath(active.source)}`,
       `  installed npm source: ${shortenHomePath(installedSource)}`,
-      "Run `aurotrone plugins doctor` for repair options.",
+      "Run `max plugins doctor` for repair options.",
     ].join("\n"),
-    `Installed plugin "${params.pluginId}" is shadowed by a configured plugin source. Run \`aurotrone plugins doctor\`.`,
+    `Installed plugin "${params.pluginId}" is shadowed by a configured plugin source. Run \`max plugins doctor\`.`,
   );
 }
 
@@ -173,7 +173,7 @@ function resolveReplacedManagedInstallRemoval(params: {
               [params.pluginId]: params.previousInstall,
             },
           },
-        } as AurotroneConfig,
+        } as MaxConfig,
         pluginId: params.pluginId,
         deleteFiles: true,
       },
@@ -215,7 +215,7 @@ type PluginInstallPersistenceParams = {
 
 export async function persistPluginInstall(
   params: PluginInstallPersistenceParams,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   return await withPluginLifecycleLeaseAsync({ env: params.env }, async (lease) =>
     persistPluginInstallOwned(
       {
@@ -237,7 +237,7 @@ export async function persistPluginInstall(
 async function persistPluginInstallOwned(
   params: PluginInstallPersistenceParams,
   lease: PluginMetadataLeaseContext,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   let committed = false;
   let retainPublishedPayload = false;
   let sourceSnapshotCandidates: Omit<PluginSourceSnapshotDescriptor, "installedRevision">[] = [];
@@ -268,7 +268,7 @@ async function persistPluginInstallOwned(
         previousInstall,
         nextInstall: params.install,
       });
-      const installedDiscovery = discoverAurotronePlugins({
+      const installedDiscovery = discoverMaxPlugins({
         extraPaths: reconciledConfig.plugins?.load?.paths,
         installRecords: nextInstallRecords,
       });
@@ -311,7 +311,7 @@ async function persistPluginInstallOwned(
       );
       if (manifests.length === 0) {
         throw new Error(
-          `Plugin package "${params.pluginId}" has no authoritative runtime child list. Refresh the plugin registry, then reinstall the package or run aurotrone doctor before retrying.`,
+          `Plugin package "${params.pluginId}" has no authoritative runtime child list. Refresh the plugin registry, then reinstall the package or run max doctor before retrying.`,
         );
       }
       const contextEngineIdsByPlugin = Object.fromEntries(
@@ -423,7 +423,7 @@ async function persistPluginInstallOwned(
           })
         : undefined;
       const ownershipDiscovery = slotMetadata
-        ? discoverAurotronePlugins({
+        ? discoverMaxPlugins({
             extraPaths: next.plugins?.load?.paths,
             installRecords: nextInstallRecords,
           })
@@ -603,7 +603,7 @@ async function persistPluginInstallOwned(
           reportWarning = (message: string) =>
             warn(
               message,
-              "A previous plugin installation could not be fully cleaned up. Run `aurotrone plugins doctor`.",
+              "A previous plugin installation could not be fully cleaned up. Run `max plugins doctor`.",
             ),
         ) => {
           const removalResult = await tracePluginLifecyclePhaseAsync(
@@ -656,14 +656,14 @@ async function persistPluginInstallOwned(
       const configWarning =
         params.enable !== false && configurationRequiredPluginIds.length > 0
           ? configurationRequiredPluginIds.length === 1
-            ? `Installed plugin "${configurationRequiredPluginIds[0]}" without enabling it because it requires configuration first. Configure it, then run \`aurotrone plugins enable ${configurationRequiredPluginIds[0]}\`.`
-            : `Installed plugin entries ${configurationRequiredPluginIds.join(", ")} without enabling them because they require configuration first. Configure each entry, then run \`aurotrone plugins enable <plugin-id>\`.`
+            ? `Installed plugin "${configurationRequiredPluginIds[0]}" without enabling it because it requires configuration first. Configure it, then run \`max plugins enable ${configurationRequiredPluginIds[0]}\`.`
+            : `Installed plugin entries ${configurationRequiredPluginIds.join(", ")} without enabling them because they require configuration first. Configure each entry, then run \`max plugins enable <plugin-id>\`.`
           : undefined;
       const warningMessage = [params.warningMessage, configWarning].filter(Boolean).join("\n");
       if (warningMessage) {
         warn(
           warningMessage,
-          configWarning ?? "Plugin installation reported a warning. Run `aurotrone plugins doctor`.",
+          configWarning ?? "Plugin installation reported a warning. Run `max plugins doctor`.",
         );
       }
       runtime.log(

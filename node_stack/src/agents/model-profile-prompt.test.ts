@@ -11,7 +11,7 @@ import {
   GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY,
 } from "./gpt5-prompt-overlay.js";
 import { prepareModelProfilePrompt, resolveModelProfilePrompt } from "./model-profile-prompt.js";
-import { prepareAurotroneModelProfiles } from "./model-profile.js";
+import { prepareMaxModelProfiles } from "./model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { resolveBuiltInModelProfile } from "./model-profiles/built-in.js";
 import { GPT5_MODEL_PROFILE } from "./model-profiles/gpt-5.generated.js";
@@ -30,7 +30,7 @@ const context = {
 const offConfig = { plugins: { entries: { openai: { config: { personality: "off" } } } } };
 
 function resolveAuthoredPrompt(prompt: Record<string, unknown>) {
-  return prepareAurotroneModelProfiles(
+  return prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [
@@ -40,13 +40,13 @@ function resolveAuthoredPrompt(prompt: Record<string, unknown>) {
           apiVersion: "agentprofiles.io/v2",
           kind: "AgentProfile",
           metadata: { namespace: "test", name: "authored" },
-          extends: "aurotrone/gpt-5",
+          extends: "max/gpt-5",
           spec: { common: { behavior: { chat: { prompt } } } },
         },
       ],
       bindings: [],
     },
-    { fallbackProfileId: "aurotrone/base" },
+    { fallbackProfileId: "max/base" },
   )(context, { agent: "test/authored" });
 }
 
@@ -83,7 +83,7 @@ describe("model profile prompt projection", () => {
     }
   });
 
-  it("resolves the authored GPT prompt in a foreign harness without an Aurotrone owner adapter", () => {
+  it("resolves the authored GPT prompt in a foreign harness without an Max owner adapter", () => {
     const profiles = ["base", "gpt-5"].map((name) =>
       parseAgentProfileV2Yaml(
         readFileSync(new URL(`./model-profiles/${name}.yml`, import.meta.url), "utf8"),
@@ -94,24 +94,24 @@ describe("model profile prompt projection", () => {
       prepareAgentProfileRegistryV2({ schemaVersion: 2, profiles, bindings: [] }),
       { ...context, runtime: "foreign" },
       {
-        fallbackProfileId: "aurotrone/base",
-        explicit: { profileId: "aurotrone/gpt-5", source: "agent-explicit" },
+        fallbackProfileId: "max/base",
+        explicit: { profileId: "max/gpt-5", source: "agent-explicit" },
       },
     );
     expect(resolved.ancestry.map(({ profileId }) => profileId)).toEqual([
-      "aurotrone/base",
-      "aurotrone/gpt-5",
+      "max/base",
+      "max/gpt-5",
     ]);
     expect(resolved.requiredOwners).toEqual([]);
     expect(resolved.ownerSections).toMatchObject([
-      { profileId: "aurotrone/base", namespace: "aurotrone.ai", origin: { kind: "base" } },
+      { profileId: "max/base", namespace: "max.ai", origin: { kind: "base" } },
     ]);
     expect(resolved.common?.behavior?.chat?.prompt).toEqual({
       instructions: { text: GPT5_BEHAVIOR_CONTRACT },
       sectionReplacements: { interaction_style: { text: GPT5_FRIENDLY_CHAT_PROMPT_OVERLAY } },
     });
     expect(resolved.origins["/behavior/chat/prompt/instructions"]).toMatchObject({
-      profileId: "aurotrone/gpt-5",
+      profileId: "max/gpt-5",
       inherited: false,
     });
     expect(profiles).toEqual(original);
@@ -137,7 +137,7 @@ describe("model profile prompt projection", () => {
         canonicalModelId,
         runtime,
       });
-      expect(profile.resolved.profileId).toBe(matches ? "aurotrone/gpt-5" : "aurotrone/base");
+      expect(profile.resolved.profileId).toBe(matches ? "max/gpt-5" : "max/base");
       expect(prepareModelProfilePrompt(profile.resolved).contribution?.stablePrefix).toBe(
         matches ? GPT5_BEHAVIOR_CONTRACT : undefined,
       );
@@ -154,8 +154,8 @@ describe("model profile prompt projection", () => {
       maxSearchLimit: 20,
     });
     expect(prompt.origins).toEqual({
-      instructions: "aurotrone/gpt-5",
-      sectionReplacements: { interaction_style: "aurotrone/gpt-5" },
+      instructions: "max/gpt-5",
+      sectionReplacements: { interaction_style: "max/gpt-5" },
     });
     const rendered = buildAgentHarnessBasePrompt({
       toolNames: [],
@@ -182,7 +182,7 @@ describe("model profile prompt projection", () => {
     expect(resolveModelProfilePrompt(authored, offConfig, "openai")?.sectionOverrides).toEqual({
       interaction_style: "Authored style.",
     });
-    expect(authored.origins.instructions).toBe("aurotrone/gpt-5");
+    expect(authored.origins.instructions).toBe("max/gpt-5");
     expect(authored.origins.sectionReplacements?.interaction_style).toBe("test/authored");
   });
 

@@ -1,27 +1,27 @@
 import { channel } from "node:diagnostics_channel";
 import { once } from "node:events";
 import { MessagePort, parentPort, workerData } from "node:worker_threads";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { legacySessionMigrationReadOperations } from "../../config/sessions/legacy-main-session-ledger.read.worker.js";
 import {
   ensureStatePostgresFragment,
   openExistingStatePostgresConnection,
-} from "../../state/aurotrone-state-db-engine.js";
-import { openExistingAurotroneStateWriter } from "../../state/aurotrone-state-db-existing-write.js";
-import { withAurotroneStateReadOnlyLocation } from "../../state/aurotrone-state-db-read-connection.js";
+} from "../../state/max-state-db-engine.js";
+import { openExistingMaxStateWriter } from "../../state/max-state-db-existing-write.js";
+import { withMaxStateReadOnlyLocation } from "../../state/max-state-db-read-connection.js";
 import {
   tableExists,
   readTableColumns,
   tablePrimaryKeyColumns,
-} from "../../state/aurotrone-state-db-schema-helpers.js";
-import { PostgresSchemaAdmissionUnavailableError } from "../../state/aurotrone-state-db-schema-version.js";
+} from "../../state/max-state-db-schema-helpers.js";
+import { PostgresSchemaAdmissionUnavailableError } from "../../state/max-state-db-schema-version.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
-import { postgresStateReadSnapshot } from "../../state/aurotrone-state-postgres-snapshot-context.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
+import { postgresStateReadSnapshot } from "../../state/max-state-postgres-snapshot-context.js";
 import { ensureUserBackgroundSchema } from "../../state/user-background.store.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withSqliteDatabaseAdmissionExchange } from "../sqlite-database-admission-context.js";
@@ -41,7 +41,7 @@ import { installDatabaseEngineSelection, type DatabaseEngineSelection } from "./
 
 const input = workerData as {
   path: string;
-  environment: NodeJS.ProcessEnv & { AUROTRONE_STATE_DIR: string };
+  environment: NodeJS.ProcessEnv & { MAX_STATE_DIR: string };
   selection: DatabaseEngineSelection;
   admissions: SqliteDatabaseAdmissions;
   gate: SharedArrayBuffer;
@@ -62,7 +62,7 @@ const admissionPort = (initial as { admissionPort?: unknown })?.admissionPort;
 if (!(admissionPort instanceof MessagePort)) {
   throw new Error("State admission fixture requires its owner's relay");
 }
-const statements = channel("aurotrone.database.statement");
+const statements = channel("max.database.statement");
 let callbackCalls = 0;
 let transactions = 0;
 let paused = false;
@@ -171,7 +171,7 @@ try {
                   }
                 }
                 if (input.operation) {
-                  const database = openAurotroneStateDatabase({ env: input.environment });
+                  const database = openMaxStateDatabase({ env: input.environment });
                   statements.subscribe(listener);
                   if (input.operation === "ensure") {
                     ensureUserBackgroundSchema({ env: input.environment });
@@ -180,10 +180,10 @@ try {
                       .get();
                   }
                   if (input.operation === "existing-write") {
-                    const writer = openExistingAurotroneStateWriter(
+                    const writer = openExistingMaxStateWriter(
                       { path: input.path, env: input.environment },
                       {
-                        schemaSql: getAurotroneStateFeatureSchemaSql("config_machine_state"),
+                        schemaSql: getMaxStateFeatureSchemaSql("config_machine_state"),
                         operationLabel: "fixture.existing-write",
                       },
                     );
@@ -200,7 +200,7 @@ try {
                     }
                   }
                   if (input.operation === "write") {
-                    return runAurotroneStateWriteTransaction(
+                    return runMaxStateWriteTransaction(
                       ({ db }) => {
                         callbackCalls++;
                         return { present: tableExists(db, "config_machine_state") };
@@ -208,7 +208,7 @@ try {
                       { database, env: input.environment },
                     );
                   }
-                  return runAurotroneStateWriteTransaction(
+                  return runMaxStateWriteTransaction(
                     ({ db }) => {
                       callbackCalls++;
                       db.prepare("SELECT 1 AS fixture_checkpoint").get();
@@ -228,7 +228,7 @@ try {
                   );
                 }
                 statements.subscribe(listener);
-                return withAurotroneStateReadOnlyLocation(
+                return withMaxStateReadOnlyLocation(
                   ({ db }) => {
                     callbackCalls++;
                     if (input.throwFromCallback) {
@@ -280,7 +280,7 @@ try {
   });
 } finally {
   statements.unsubscribe(listener);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   admissionPort.close();
   port.close();
 }

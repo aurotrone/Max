@@ -1,9 +1,9 @@
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { estimateWorkerInputBytes } from "../../infra/worker-input-bytes.js";
 import type { WorkerTaskResponse } from "../../infra/worker-task-pool.types.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import type { CombinedSessionStoreTopologyRequest } from "./combined-store.types.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import { decodeSessionTranscriptWorkerReadError } from "./session-history-worker-errors.js";
@@ -554,7 +554,7 @@ const readers: Readers & ThisType<ReaderContext> = {
   ),
 };
 
-function sessionDiscoveryConfig({ agents, acp, session }: AurotroneConfig) {
+function sessionDiscoveryConfig({ agents, acp, session }: MaxConfig) {
   return { agents, acp, session };
 }
 
@@ -570,7 +570,7 @@ export function prepareSessionStoreTargetDiscovery(request: SessionStoreTargetPr
           ...prepared.observePaths,
           inventory: {
             ...inventory,
-            env: { AUROTRONE_STATE_DIR: inventory.env.AUROTRONE_STATE_DIR },
+            env: { MAX_STATE_DIR: inventory.env.MAX_STATE_DIR },
           },
         },
       },

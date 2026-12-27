@@ -1,9 +1,9 @@
-import { isRecord as hasRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord as hasRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
 import { normalizeChatChannelId } from "../channels/ids.js";
 import { listRouteBindings } from "../config/bindings.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentRoute } from "./resolve-route.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId, normalizeAgentId } from "./session-key.js";
 
@@ -18,7 +18,7 @@ function normalizeConfiguredChannelKey(raw?: string | null): string {
   return normalizeChatChannelId(raw) ?? normalizeLowercaseStringOrEmpty(raw);
 }
 
-function listConfiguredChannelIds(cfg: AurotroneConfig): string[] {
+function listConfiguredChannelIds(cfg: MaxConfig): string[] {
   if (!hasRecord(cfg.channels)) {
     return [];
   }
@@ -34,7 +34,7 @@ function listConfiguredChannelIds(cfg: AurotroneConfig): string[] {
     .toSorted();
 }
 
-function listConfiguredChannelAccountIds(cfg: AurotroneConfig, channelId: string): string[] {
+function listConfiguredChannelAccountIds(cfg: MaxConfig, channelId: string): string[] {
   if (!hasRecord(cfg.channels)) {
     return [];
   }
@@ -61,7 +61,7 @@ function addTarget(byAgent: Map<string, Set<string>>, agentId: string, channel: 
   byAgent.set(normalizedAgentId, channels);
 }
 
-export function collectChannelRouteTargets(cfg: AurotroneConfig): ChannelRouteTarget[] {
+export function collectChannelRouteTargets(cfg: MaxConfig): ChannelRouteTarget[] {
   const byAgent = new Map<string, Set<string>>();
 
   for (const binding of listRouteBindings(cfg)) {

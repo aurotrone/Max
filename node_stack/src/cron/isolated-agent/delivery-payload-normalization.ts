@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { copyReplyPayloadMetadata, type ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { NormalizeReplyOutcome } from "../../auto-reply/reply/normalize-reply.js";
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasReplyPayloadContent } from "../../interactive/payload.js";
 import { findCodeRegions, isInsideCode } from "../../shared/text/code-ranges.js";
 import { matchDeliveryAudioDirectiveEnd } from "../../utils/directive-tags.js";
@@ -112,7 +112,7 @@ export function normalizeDirectCronDeliveryPayloads(params: {
 export function labelCronDeliveryPayloads(
   payloads: ReplyPayload[],
   job: { id: string; name?: string },
-  cfg: Pick<AurotroneConfig, "cron"> | undefined,
+  cfg: Pick<MaxConfig, "cron"> | undefined,
 ): ReplyPayload[] {
   if (cfg?.cron?.labelResults !== true) {
     return payloads;

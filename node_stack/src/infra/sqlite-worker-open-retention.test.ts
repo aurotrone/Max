@@ -37,7 +37,7 @@ it.skipIf(!explicitSqliteCloseReleasesNativeResources)(
           existingOnly: true,
           input: { type: "retirement" },
         },
-        { environment: { AUROTRONE_STATE_DIR: root } },
+        { environment: { MAX_STATE_DIR: root } },
         () => {
           openingChecks++;
           expect(payload.marker).toBe("synthetic opening authority");

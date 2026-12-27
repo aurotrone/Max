@@ -10,9 +10,9 @@ import {
   testing,
   readAcpSessionEntry,
   readAcpSessionEntryAsync,
-} from "aurotrone/plugin-sdk/acp-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/acp-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "max/plugin-sdk/plugin-test-runtime";
+import type { MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeAll, expect, it, vi, type TestContext } from "vitest";
 import {
   mcpServers,
@@ -59,7 +59,7 @@ function withOwner(
       restart: () => Promise<Manager>;
     },
   ) => Promise<void>,
-  options: (state: AurotroneTestState) => Promise<OwnerRuntimeOptions> = async () => ({}),
+  options: (state: MaxTestState) => Promise<OwnerRuntimeOptions> = async () => ({}),
   cfg = ownerConfig(),
 ) {
   const runPromise = withProcessRuntime(
@@ -230,7 +230,7 @@ it.for(["global", "shared-project"])(
             );
             const first = await turn(handle, `${agentId}-first`);
             expect(first).toMatchObject({ history: [`${agentId}-first`] });
-            // Classic sessions get Aurotrone tool servers only from a turn's own grant.
+            // Classic sessions get Max tool servers only from a turn's own grant.
             expect(first.mcpServers).toEqual(
               mcpServers(agentId, expectedSessionKey).filter(({ name }) => name === "user-server"),
             );
@@ -294,13 +294,13 @@ it.for(["global", "shared-project"])(
         const sessions = path.join(root, "sessions");
         await fs.mkdir(sessions, { recursive: true });
         return {
-          aurotroneLegacyBareSessionKeys: new Set(
+          maxLegacyBareSessionKeys: new Set(
             (await fs.readdir(sessions))
               .filter((name) => name.endsWith(".json"))
               .map((name) => decodeURIComponent(name.slice(0, -5))),
           ),
           pluginToolsMcpBridgeEnabled: true,
-          aurotroneToolsMcpBridgeEnabled: true,
+          maxToolsMcpBridgeEnabled: true,
           mcpServers: mcpServers(),
         };
       },
@@ -313,9 +313,9 @@ it.for(["global", "shared-project"])(
 // prefix existed; the restarted runtime adds it and must still continue that conversation.
 function npxLaunchedOwner() {
   let launches = 0;
-  return async (state: AurotroneTestState) => {
+  return async (state: MaxTestState) => {
     const options = await npxOwnerOptions(state);
-    return launches++ === 0 ? { ...options, aurotroneWrapperRoot: undefined } : options;
+    return launches++ === 0 ? { ...options, maxWrapperRoot: undefined } : options;
   };
 }
 
@@ -323,7 +323,7 @@ function npxLaunchedOwner() {
 // restarted runtime finds it installed and must still continue that conversation.
 function opencodeInstalledOwner() {
   let launches = 0;
-  return async (state: AurotroneTestState): Promise<OwnerRuntimeOptions> => {
+  return async (state: MaxTestState): Promise<OwnerRuntimeOptions> => {
     const bin = path.join(state.root, "bin");
     const wrapperRoot = path.join(state.root, "acpx");
     const agent = [process.execPath, ownerAgentScript, path.join(state.root, "peer")];
@@ -336,7 +336,7 @@ function opencodeInstalledOwner() {
     );
     vi.stubEnv("PATH", bin);
     return {
-      aurotroneWrapperRoot: wrapperRoot,
+      maxWrapperRoot: wrapperRoot,
       agentRegistry: createAgentRegistry({
         overrides: { [harness]: [...(AGENT_ARGV_REGISTRY.opencode ?? [])] },
       }),
@@ -344,7 +344,7 @@ function opencodeInstalledOwner() {
   };
 }
 
-async function npxOwnerOptions(state: AurotroneTestState): Promise<OwnerRuntimeOptions> {
+async function npxOwnerOptions(state: MaxTestState): Promise<OwnerRuntimeOptions> {
   const pkg = path.join(state.root, "npx-fixture");
   const wrapperRoot = path.join(state.root, "acpx");
   await fs.mkdir(pkg, { recursive: true });
@@ -363,7 +363,7 @@ async function npxOwnerOptions(state: AurotroneTestState): Promise<OwnerRuntimeO
     { mode: 0o755 },
   );
   return {
-    aurotroneWrapperRoot: wrapperRoot,
+    maxWrapperRoot: wrapperRoot,
     agentRegistry: createAgentRegistry({
       overrides: {
         [harness]: [

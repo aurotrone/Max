@@ -4,8 +4,8 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { runWithAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-lease.js";
-import { ensureSessionTranscriptArchiveSchema } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { runWithAgentDatabaseMaintenanceAuthority } from "../state/max-agent-db-lease.js";
+import { ensureSessionTranscriptArchiveSchema } from "../state/max-agent-session-transcript-archive-schema.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "./kysely-sync.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { withSqliteReadOnlyWorkerScope } from "./sqlite-readonly-worker.js";
@@ -171,10 +171,10 @@ describe("canonical archive migration progress", () => {
     const f = fixture();
     f.database.exec(`CREATE TRIGGER reject_archive BEFORE UPDATE OF archive_blob
       ON session_transcript_archives WHEN OLD.session_id = '040'
-      BEGIN SELECT RAISE(ABORT, 'Aurotrone state database read admission is closed'); END`);
+      BEGIN SELECT RAISE(ABORT, 'Max state database read admission is closed'); END`);
     const failure = await f.migrate().catch((error: unknown) => error);
     expect(String(failure)).toMatch(
-      /040:retained.*Aurotrone state database read admission is closed/,
+      /040:retained.*Max state database read admission is closed/,
     );
     f.expectProgress(batchSize, {
       sessionId: "031",

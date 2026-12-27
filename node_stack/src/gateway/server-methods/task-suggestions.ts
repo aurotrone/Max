@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   GatewayErrorDetailCodes,
@@ -13,7 +13,7 @@ import {
   validateTaskSuggestionsListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveSessionWorkStartError } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveProjectCheckout } from "../../projects/project-checkout.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -79,7 +79,7 @@ type SuggestedTaskContext = {
 const activeAcceptances = new Map<string, Promise<TaskSuggestionAcceptanceResult>>();
 
 async function authorizeSuggestedTaskSource(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   taskId: string;
 }): Promise<{ ok: true; agentId: string } | { ok: false; error: ErrorShape }> {

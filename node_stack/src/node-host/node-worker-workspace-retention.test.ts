@@ -15,9 +15,9 @@ import {
 } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { NODE_WORKSPACE_DRAIN_COMMAND } from "../worker/node-workspace-protocol.js";
 import type { NodeWorkerWorkspaceRetainInput } from "../worker/node-workspace-retain-protocol.js";
 import { createNodeWorkerSupervisor } from "./node-worker-supervisor.js";
@@ -32,8 +32,8 @@ import { NodeWorkerWorkspaceRuntime } from "./node-worker-workspace.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -61,7 +61,7 @@ function workspaceFiles(bundleRoot: string, input: Launch) {
     return directory(generation);
   };
   const manifest = (digest: string) => {
-    const file = path.join(session, ".aurotrone-worker", "manifests", `${digest}.json`);
+    const file = path.join(session, ".max-worker", "manifests", `${digest}.json`);
     write(file, "{}\n");
     return file;
   };
@@ -176,7 +176,7 @@ it("preserves legacy synchronous plugin acquisition for the exact canonical plac
 it("collects runtime-private HOME state only after its workspace lease retires", async () => {
   const f = managedFixture("native-state-retention");
   const lease = await f.workspace.acquireManagedWorkspaceAsync(f.request);
-  const nativeState = path.join(f.session, ".aurotrone-worker", "codex", "session", "config.toml");
+  const nativeState = path.join(f.session, ".max-worker", "codex", "session", "config.toml");
   try {
     expect(lease.homeDir).toBe(f.session);
     fs.mkdirSync(path.dirname(nativeState), { recursive: true });
@@ -226,7 +226,7 @@ it.each(["manifest", "metadata"] as const)(
     const retained = kind === "metadata" ? undefined : seed(2);
     const retainedEntries = retained ? [{ ...entry, generation: 2 }] : [];
     const target =
-      kind === "manifest" ? manifest("b".repeat(64)) : path.join(session, ".aurotrone-worker");
+      kind === "manifest" ? manifest("b".repeat(64)) : path.join(session, ".max-worker");
     if (kind === "metadata") {
       fs.mkdirSync(target, { recursive: true });
       fs.writeFileSync(path.join(target, "sentinel.txt"), "preserve until resumed");
@@ -507,7 +507,7 @@ for (const cancelled of [false, true]) {
     const publication = f.workspace.exec(
       {
         ...identity,
-        argv: ["aurotrone-internal-workspace-transfer"],
+        argv: ["max-internal-workspace-transfer"],
         transfer: {
           direction: "publication",
           token: "synthetic-upload",

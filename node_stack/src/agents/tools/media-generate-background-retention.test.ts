@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
@@ -12,16 +12,16 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import * as entryReader from "../../config/sessions/session-entry-read-runtime.js";
 import * as transcript from "../../config/sessions/transcript.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import * as sessionDelivery from "../../infra/session-delivery-queue-storage.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
@@ -53,13 +53,13 @@ afterEach(() => {
   resetGeneratedMediaTaskActivityForTests();
 });
 
-async function configure(state: AurotroneTestState, config: AurotroneConfig) {
+async function configure(state: MaxTestState, config: MaxConfig) {
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
 }
 
 async function requester(
-  state: AurotroneTestState,
+  state: MaxTestState,
   key = sessionKey,
   id = sessionId,
   revision: string | null = "original",
@@ -70,7 +70,7 @@ async function requester(
     storePath: state.statePath("agents", "main", "sessions", "sessions.json"),
   };
   const entry = { sessionId: id, lifecycleRevision: revision ?? undefined, updatedAt: 1 };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
   };
   await configure(state, config);
@@ -137,7 +137,7 @@ it.each([
   "retired-during-append",
   "retired-at-commit",
 ] as const)("retains references in the live requester: %s", async (requesterState) => {
-  await withAurotroneTestState({ prefix: "media-retention-" }, async (state) => {
+  await withMaxTestState({ prefix: "media-retention-" }, async (state) => {
     const { scope } = await requester(state);
     vi.useFakeTimers({ toFake: ["Date"] });
     const realPerformanceNow = performance.now.bind(performance);
@@ -248,7 +248,7 @@ it.each([
   });
 });
 it("preserves peer ownership through the durable transcript", async () => {
-  await withAurotroneTestState({ prefix: "media-shared-main-" }, async (state) => {
+  await withMaxTestState({ prefix: "media-shared-main-" }, async (state) => {
     const runKey = "agent:main:main";
     const firstKey = "agent:main:discord:default:direct:peer-a";
     const secondKey = "agent:main:discord:default:direct:peer-b";
@@ -314,8 +314,8 @@ it("preserves peer ownership through the durable transcript", async () => {
 });
 
 it("tracks a missing requester inline", async () => {
-  await withAurotroneTestState({ prefix: "media-missing-requester-" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  await withMaxTestState({ prefix: "media-missing-requester-" }, async (state) => {
+    const cfg: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
     await configure(state, cfg);
     const schedule = vi.fn();
     const run = vi.fn(async (handle) => {
@@ -337,7 +337,7 @@ it("tracks a missing requester inline", async () => {
 it.each(["cancellation", "generation"] as const)(
   "refuses provider work after lookup %s revocation",
   async (revocation) => {
-    await withAurotroneTestState({ prefix: "media-admission-" }, async (state) => {
+    await withMaxTestState({ prefix: "media-admission-" }, async (state) => {
       await requester(state, sessionKey, sessionId, null);
       const lookup = createEnteredGate();
       const read = entryReader.withSessionEntryReadOnlyInWorker;
@@ -399,7 +399,7 @@ it.each([
 ] as const)(
   "binds detached staging to the admitted session: %s",
   async (transition, writes, staged) => {
-    await withAurotroneTestState({ prefix: "media-staging-" }, async (state) => {
+    await withMaxTestState({ prefix: "media-staging-" }, async (state) => {
       const workspace = state.workspaceDir;
       await fs.mkdir(workspace, { recursive: true });
       const outputBytes = Buffer.from("synthetic generated media");

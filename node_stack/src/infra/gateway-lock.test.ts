@@ -16,16 +16,16 @@ import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
 import { runWithProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { borrowAurotroneStateDatabaseForAsyncRead } from "../state/aurotrone-state-db-cache.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { borrowMaxStateDatabaseForAsyncRead } from "../state/max-state-db-cache.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+} from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import * as gatewayLockProcessModule from "./gateway-lock-process.js";
@@ -50,7 +50,7 @@ import {
 type GatewayLock = NonNullable<Awaited<ReturnType<typeof acquireGatewayLock>>>;
 type GatewayLockOptions = NonNullable<Parameters<typeof acquireGatewayLock>[0]>;
 
-const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-gateway-lock-" });
+const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "max-gateway-lock-" });
 const realNow = Date.now.bind(Date);
 const lifecycleChildren = new Map<ChildProcess, Promise<unknown[]>>();
 const lifecycleDatabases = new Set<string>();
@@ -61,12 +61,12 @@ function resolveTestLockDir(env: NodeJS.ProcessEnv) {
 
 async function makeEnv() {
   const dir = await fixtureRootTracker.make("case");
-  const configPath = path.join(dir, "aurotrone.json");
+  const configPath = path.join(dir, "max.json");
   await fs.writeFile(configPath, "{}", "utf8");
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: dir,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: dir,
+    MAX_CONFIG_PATH: configPath,
   };
 }
 
@@ -157,8 +157,8 @@ function mockProcessIdentity(cmdline: string[] | null, startTime: number | null 
 
 async function holdLifecycleCoordinator(signal: AbortSignal) {
   const stateDir = await fixtureRootTracker.make("lifecycle-handoff");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const env = { MAX_STATE_DIR: stateDir };
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const coordinator = acquireGatewayStateOwner({ databasePath });
   lifecycleDatabases.add(databasePath);
   coordinator.release();
@@ -167,7 +167,7 @@ async function holdLifecycleCoordinator(signal: AbortSignal) {
     [
       "--input-type=module",
       "--eval",
-      `import { acquireFileLockSync } from "@aurotrone/fs-safe/file-lock";
+      `import { acquireFileLockSync } from "@max/fs-safe/file-lock";
        const pathname = process.argv[1];
        const lock = acquireFileLockSync(pathname, {
          lockPath: pathname, retry: { retries: 0 },
@@ -219,7 +219,7 @@ it.each([false, true])(
     const lock = expectGatewayLock(
       await acquireForTest(env, { listenerMode: "foreground", port: 43823 }),
     );
-    const database = lock.run(() => openAurotroneStateDatabase({ env }));
+    const database = lock.run(() => openMaxStateDatabase({ env }));
     try {
       const descriptorFor = (location: string) => {
         const admissions = captureSqliteDatabaseAdmissions(undefined, { location });
@@ -236,14 +236,14 @@ it.each([false, true])(
       if (!control) {
         throw new Error("Runtime pin store was not created.");
       }
-      const agent = lock.run(() => openAurotroneAgentDatabase({ env, agentId: "custody" }));
+      const agent = lock.run(() => openMaxAgentDatabase({ env, agentId: "custody" }));
       const descriptors = [
         [database.path, descriptorFor(database.path)],
         [controlPath, control.descriptor],
         [agent.path, descriptorFor(agent.path)],
       ] as const;
-      await closeAurotroneAgentDatabaseByPathAsync(agent.path);
-      await executeExistingAurotroneStateRead({ env }, { type: "backup.runs" });
+      await closeMaxAgentDatabaseByPathAsync(agent.path);
+      await executeExistingMaxStateRead({ env }, { type: "backup.runs" });
       expect(database.db.isOpen).toBe(true);
       expect(control.db.isOpen).toBe(false);
       expect(agent.db.isOpen).toBe(false);
@@ -252,7 +252,7 @@ it.each([false, true])(
         expect(fsSync.fstatSync(descriptor).isFile()).toBe(true);
       }
       if (borrowed) {
-        const read = borrowAurotroneStateDatabaseForAsyncRead(database.path);
+        const read = borrowMaxStateDatabaseForAsyncRead(database.path);
         if (!read) {
           throw new Error("Expected a borrowed canonical native read.");
         }
@@ -306,7 +306,7 @@ it.each([false, true])(
       const successor = expectGatewayLock(await acquireForTest(env, { databaseAccess: "none" }));
       await successor.release();
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await lock.release();
     }
   },
@@ -332,7 +332,7 @@ it.each(["root", "projection"])(
   "refuses corrupt foreign %s payloads and detects changes to held custody",
   async (kind) => {
     const env = await makeEnv();
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+    const databasePath = path.join(env.MAX_STATE_DIR, "state", "max.sqlite");
     const seed = expectGatewayLock(await acquireForTest(env));
     const pathname = kind === "root" ? seed.lockPath : seed.stateLockPath;
     const record = JSON.parse(await fs.readFile(pathname, "utf8"));
@@ -370,15 +370,15 @@ it.skipIf(process.platform === "win32")(
     await fs.writeFile(configA, "{}", "utf8");
     await fs.writeFile(configB, "{}", "utf8");
     await fs.symlink(stateDir, stateAlias);
-    const envA = { ...process.env, AUROTRONE_CONFIG_PATH: configA, AUROTRONE_STATE_DIR: stateDir };
+    const envA = { ...process.env, MAX_CONFIG_PATH: configA, MAX_STATE_DIR: stateDir };
     const envB = {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: configB,
-      AUROTRONE_STATE_DIR: stateAlias,
+      MAX_CONFIG_PATH: configB,
+      MAX_STATE_DIR: stateAlias,
     };
     await withLock(envA, { platform: "darwin" }, async () => {
       vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-        "aurotrone-gateway",
+        "max-gateway",
       ]);
       await expectContention(envB, { platform: "darwin", timeoutMs: 15 });
     });
@@ -388,7 +388,7 @@ it.skipIf(process.platform === "win32")(
 it("reacquires with a new identity and matching discovery projections", async () => {
   const env = await makeEnv();
   vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-    "aurotrone-gateway",
+    "max-gateway",
   ]);
   const options = observation(env);
   const firstLock = expectGatewayLock(await acquireForTest(env, { ...options, port: 48789 }));
@@ -442,7 +442,7 @@ it.each([
         return readFile(filePath, options);
       });
     }
-    mockProcessIdentity(state === "unknown owner" ? null : ["aurotrone-gateway"]);
+    mockProcessIdentity(state === "unknown owner" ? null : ["max-gateway"]);
     const options = observation(env, "linux");
     await expect(readActiveGatewayLockPort(options)).resolves.toBeUndefined();
     await expect(
@@ -466,7 +466,7 @@ it("reports the recorded folder for a live Gateway lock without an explicit role
   const { lockPath, configPath, stateDir } = resolveLockPath(env);
   const owner = createLockPayload({ configPath, startTime: 111, port: 48789 });
   await fs.writeFile(lockPath, JSON.stringify({ ...owner, stateDir }));
-  mockProcessIdentity(["aurotrone-gateway"], 111);
+  mockProcessIdentity(["max-gateway"], 111);
   expect((await readActiveGatewayLockIdentity(observation(env)))?.stateDir).toBe(stateDir);
 });
 
@@ -518,11 +518,11 @@ it("preserves a fresh gateway lock that replaces the stale reclaim candidate", a
 it.each([
   {
     label: "doctor",
-    cmdline: ["node", "/srv/aurotrone/aurotrone.mjs", "doctor", "--state-sqlite", "compact"],
+    cmdline: ["node", "/srv/max/Max.mjs", "doctor", "--state-sqlite", "compact"],
   },
   {
     label: "sessions",
-    cmdline: ["node", "/srv/aurotrone/aurotrone.mjs", "sessions", "cleanup", "--enforce"],
+    cmdline: ["node", "/srv/max/Max.mjs", "sessions", "cleanup", "--enforce"],
   },
   { label: "unreadable", cmdline: null },
 ])("keeps an old maintenance owner with $label identity", async ({ cmdline }) => {
@@ -556,7 +556,7 @@ it("bounds oversized lock polling intervals by the acquire timeout", async () =>
   const sleepDelays: number[] = [];
   let now = 0;
 
-  mockProcessIdentity(["/usr/local/bin/aurotrone", "gateway", "run"], 111);
+  mockProcessIdentity(["/usr/local/bin/max", "gateway", "run"], 111);
   await expect(
     acquireForTest(env, {
       timeoutMs: 5,
@@ -579,7 +579,7 @@ it("keeps state ownership when the config singleton override is enabled", async 
   const lock = expectGatewayLock(
     await acquireGatewayLock({
       allowInTests: true,
-      env: { ...env, AUROTRONE_ALLOW_MULTI_GATEWAY: "1", VITEST: "" },
+      env: { ...env, MAX_ALLOW_MULTI_GATEWAY: "1", VITEST: "" },
       lockDir: resolveTestLockDir(env),
     }),
   );
@@ -590,7 +590,7 @@ it("keeps state ownership when the config singleton override is enabled", async 
     await fs.access(stateLockPath);
     await expect(fs.access(lockPath)).rejects.toMatchObject({ code: "ENOENT" });
     vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-      "aurotrone-gateway",
+      "max-gateway",
     ]);
     await expect(
       acquireGatewayLock({
@@ -621,7 +621,7 @@ it.each([
     const env = await makeEnv();
     let observedCmdline = cmdline;
     if (platform === "darwin") {
-      const script = path.join(env.AUROTRONE_STATE_DIR, "worker.js");
+      const script = path.join(env.MAX_STATE_DIR, "worker.js");
       await fs.writeFile(script, "");
       observedCmdline = ["node", script];
     }
@@ -678,7 +678,7 @@ it.each(["agent-embedded", "sqlite-maintenance"] as const)(
   "tells restart health that the state owner is %s",
   async (role) => {
     const env = await makeEnv();
-    mockProcessIdentity(["aurotrone", "gateway"]);
+    mockProcessIdentity(["max", "gateway"]);
     await withLock(env, { platform: "darwin", role, timeoutMs: 30 }, async () => {
       const options = {
         ...observation(env),
@@ -700,7 +700,7 @@ it("observes embedded custody only when requested", async () => {
   const env = await makeEnv();
   const options = observation(env);
   const port = 28789;
-  mockProcessIdentity(["aurotrone", "agent", "--local", "--message", "hello"]);
+  mockProcessIdentity(["max", "agent", "--local", "--message", "hello"]);
   await withLock(
     env,
     {
@@ -735,7 +735,7 @@ it("keeps startup excluded while concurrent releases join resource drainage", as
     const drainageGate = createEnteredGate();
     const close = vi.fn(drainageGate.wait);
     lock.run(() => {
-      const scope = getAurotroneDatabaseMaintenanceScope();
+      const scope = getMaxDatabaseMaintenanceScope();
       expect(scope?.ownsSchemaMaintenance).toBe(true);
       scope?.own({}, "shared-resources", close);
     });
@@ -764,7 +764,7 @@ it("retains the process owner after failed drainage and retries only unsettled r
     const closeAgent = vi.fn();
     const closeShared = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue(undefined);
     lock.run(() => {
-      const scope = getAurotroneDatabaseMaintenanceScope();
+      const scope = getMaxDatabaseMaintenanceScope();
       scope?.own({}, "agent-resources", closeAgent);
       scope?.own({}, "shared-resources", closeShared);
     });

@@ -1,6 +1,6 @@
 import type { ContentBlock } from "@modelcontextprotocol/client";
 import type { AppBridge } from "@modelcontextprotocol/ext-apps/app-bridge";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { pruneMapToMaxSize } from "../../../src/infra/map-size.ts";
 import { registerMcpAppEnglish } from "../i18n/locales/en-mcp-app.ts";
 import { mcpAppMessageText } from "../lib/mcp-app-message-content.ts";
@@ -27,7 +27,7 @@ export type McpAppHostSandboxCsp = NonNullable<
   NonNullable<McpAppHostCapabilities["sandbox"]>["csp"]
 >;
 
-export const MCP_APP_VIEW_EXPIRED_EVENT = "aurotrone-mcp-app-view-expired";
+export const MCP_APP_VIEW_EXPIRED_EVENT = "max-mcp-app-view-expired";
 
 const WIDGET_PROMPT_MAX_CHARS = 4_000;
 const WIDGET_PROMPT_RATE_WINDOW_MS = 60_000;

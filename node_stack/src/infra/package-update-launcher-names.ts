@@ -4,7 +4,7 @@ export function resolvePackageUpdateLauncherNames(
   packageName: string,
   entries?: readonly string[],
 ) {
-  const names = new Set([packageName, "aurotrone"]);
+  const names = new Set([packageName, "max"]);
   return (
     entries?.filter((entry) => names.has(entry) || names.has(path.parse(entry).name)) ?? [...names]
   ).toSorted();

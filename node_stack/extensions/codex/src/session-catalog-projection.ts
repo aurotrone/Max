@@ -7,7 +7,7 @@ import type {
 } from "./session-catalog-index-row.js";
 import { CODEX_CATALOG_MAX_ROWS } from "./session-catalog-limits.js";
 import { readControlCursor, toCatalogSession } from "./session-catalog-parsing.js";
-import { isAurotroneManagedCodexThread } from "./session-catalog-provenance.js";
+import { isMaxManagedCodexThread } from "./session-catalog-provenance.js";
 import { codexCatalogRolloutLogicalPath } from "./session-catalog-rollouts.js";
 import {
   copyCodexCatalogSource,
@@ -64,7 +64,7 @@ export async function projectCodexCatalogPage(
       }
       const page: CodexSessionCatalogPage = { sessions: [] };
       if (
-        await isAurotroneManagedCodexThread(
+        await isMaxManagedCodexThread(
           thread,
           params.localSessionsRoot,
           diagnostics ?? undefined,

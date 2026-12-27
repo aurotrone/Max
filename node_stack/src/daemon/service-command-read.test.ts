@@ -51,9 +51,9 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawnSync: native.scheduler,
 }));
 
-const label = "ai.aurotrone.gateway";
+const label = "ai.max.gateway";
 const programArguments = ["node", "gateway.js"];
-const environment = { HOME: "/service-home", AUROTRONE_STATE_DIR: "/service-state" };
+const environment = { HOME: "/service-home", MAX_STATE_DIR: "/service-state" };
 const launchResult = (stdout = "", code = 0, termination = "exit", stderr = "") => ({
   code,
   termination,
@@ -91,8 +91,8 @@ describe("native service command inspection", () => {
   let env: GatewayServiceEnv;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-service-command-"));
-    env = { HOME: root, USERPROFILE: root, AUROTRONE_LAUNCHD_LABEL: label };
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "max-service-command-"));
+    env = { HOME: root, USERPROFILE: root, MAX_LAUNCHD_LABEL: label };
     native.launchctl.mockReset().mockResolvedValue(missingJob);
     native.scheduler.mockReset().mockReturnValue({ status: 1, stdout: "-2147024894" });
     native.plists.clear();
@@ -223,8 +223,8 @@ describe("native service command inspection", () => {
       mockProcessPlatform("win32");
       const windowsEnv = {
         ...env,
-        APPDATA: `C:\\aurotrone-test\\${path.basename(root)}\\AppData`,
-        AUROTRONE_TASK_SCRIPT: `C:\\aurotrone-test\\${path.basename(root)}\\gateway.cmd`,
+        APPDATA: `C:\\max-test\\${path.basename(root)}\\AppData`,
+        MAX_TASK_SCRIPT: `C:\\max-test\\${path.basename(root)}\\gateway.cmd`,
       };
       const scriptPath = resolveTaskScriptPath(windowsEnv);
       const backingScriptPath = path.join(root, "gateway.cmd");
@@ -254,7 +254,7 @@ describe("native service command inspection", () => {
     const registeredTask = (scriptPath: string, state: number) => ({
       status: 0,
       stdout: JSON.stringify({
-        taskPath: "\\Aurotrone Gateway",
+        taskPath: "\\Max Gateway",
         state,
         enabled: true,
         actions: [{ type: 0, path: scriptPath, arguments: "", workingDirectory: "" }],
@@ -422,7 +422,7 @@ describe("native service command inspection", () => {
       vi.spyOn(performance, "now").mockReturnValue(0);
       native.scheduler.mockReturnValue(response);
       const inspectionEnv = missingStartupHome
-        ? { AUROTRONE_TASK_SCRIPT: resolveTaskScriptPath(env) }
+        ? { MAX_TASK_SCRIPT: resolveTaskScriptPath(env) }
         : env;
       const error = await readScheduledTaskCommand(inspectionEnv, {
         requireEffective: true,
@@ -431,7 +431,7 @@ describe("native service command inspection", () => {
       expect(error).toBeInstanceOf(ServiceInspectionError);
       expect(error).toMatchObject({ reason: "windows-task-inspection-failed" });
       const sanitized = sanitizeServiceInspectionError(error);
-      expect(sanitized.message).toContain("aurotrone gateway status --deep");
+      expect(sanitized.message).toContain("max gateway status --deep");
       expect(sanitized.message).toContain(reported);
       expect(sanitized.cause).toEqual(diagnostic);
       expect(inspect(sanitized)).not.toContain("native-secret-canary");
@@ -441,10 +441,10 @@ describe("native service command inspection", () => {
   const assignments: Array<[string[], Record<string, string>?]> = [
     ...[
       "set MALFORMED",
-      'set "AUROTRONE_STATE_DIR=%USERPROFILE%\\.aurotrone"',
-      'set "AUROTRONE_STATE_DIR=!USERPROFILE!\\.aurotrone"',
-      'set "AUROTRONE_STATE_DIR=C:\\literal^^caret"',
-      "set AUROTRONE_STATE_DIR=C:\\first & echo second",
+      'set "MAX_STATE_DIR=%USERPROFILE%\\.max"',
+      'set "MAX_STATE_DIR=!USERPROFILE!\\.max"',
+      'set "MAX_STATE_DIR=C:\\literal^^caret"',
+      "set MAX_STATE_DIR=C:\\first & echo second",
       "set /a HOME=1",
     ].map((line): [string[]] => [["@echo off", "set HOME=/partial-home", line, "node gateway.js"]]),
     [
@@ -452,7 +452,7 @@ describe("native service command inspection", () => {
         "@echo off",
         "set HOME=/literal-home",
         "set home=/effective-home",
-        'set "AUROTRONE_STATE_DIR=C:\\literal%%USERPROFILE%% & (state)"',
+        'set "MAX_STATE_DIR=C:\\literal%%USERPROFILE%% & (state)"',
         'set "NODE_OPTIONS="',
         'set "QUOTED=  literal spaces  "',
         "set UNQUOTED=  literal spaces  ",
@@ -461,7 +461,7 @@ describe("native service command inspection", () => {
       ],
       {
         HOME: "/effective-home",
-        AUROTRONE_STATE_DIR: "C:\\literal%USERPROFILE% & (state)",
+        MAX_STATE_DIR: "C:\\literal%USERPROFILE% & (state)",
         NODE_OPTIONS: "",
         QUOTED: "  literal spaces  ",
         UNQUOTED: "  literal spaces  ",
@@ -523,8 +523,8 @@ describe("native service command inspection", () => {
     "unreadable",
     "literal",
     "echo unsupported-command",
-    "export AUROTRONE_STATE_DIR='unterminated",
-    "export AUROTRONE_STATE_DIR=$(printf unsupported)",
+    "export MAX_STATE_DIR='unterminated",
+    "export MAX_STATE_DIR=$(printf unsupported)",
   ])("inspects generated environment: %s", async (scenario) => {
     const recovering = scenario === "missing" || scenario === "unreadable";
     const expectedEnvFile = resolveLaunchAgentEnvironmentReadOptions(
@@ -540,9 +540,9 @@ describe("native service command inspection", () => {
     await writeFile(
       expectedEnvFile,
       recovering
-        ? "export AUROTRONE_STATE_DIR='/recovered-state'\n"
+        ? "export MAX_STATE_DIR='/recovered-state'\n"
         : scenario === "literal"
-          ? `export AUROTRONE_STATE_DIR='/recorded-state'\nexport NODE_OPTIONS=''\nexport QUOTE=${quoteLaunchAgentEnvironmentValue(literal)}\n`
+          ? `export MAX_STATE_DIR='/recorded-state'\nexport NODE_OPTIONS=''\nexport QUOTE=${quoteLaunchAgentEnvironmentValue(literal)}\n`
           : `export HOME='/partial-home'\n${scenario}\n`,
     );
     if (scenario === "unreadable") {
@@ -557,8 +557,8 @@ describe("native service command inspection", () => {
     if (recovering || scenario === "literal") {
       await expect(command).resolves.toMatchObject({
         environment: recovering
-          ? { AUROTRONE_STATE_DIR: "/recovered-state" }
-          : { AUROTRONE_STATE_DIR: "/recorded-state", NODE_OPTIONS: "", QUOTE: literal },
+          ? { MAX_STATE_DIR: "/recovered-state" }
+          : { MAX_STATE_DIR: "/recorded-state", NODE_OPTIONS: "", QUOTE: literal },
       });
     }
     if (scenario !== "literal") {

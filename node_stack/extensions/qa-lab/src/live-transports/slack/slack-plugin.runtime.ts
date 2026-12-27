@@ -1,6 +1,6 @@
-import { loadQaRunnerBundledPluginTestApi } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { loadQaRunnerBundledPluginTestApi } from "max/plugin-sdk/qa-runner-runtime";
 
-type SlackQaRuntime = typeof import("@aurotrone/slack/test-api.js");
+type SlackQaRuntime = typeof import("@max/slack/test-api.js");
 
 let cachedSlackQaRuntime: SlackQaRuntime | undefined;
 

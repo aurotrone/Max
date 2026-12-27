@@ -76,7 +76,7 @@ it("removes hook registrations while retaining canonical discovery", () => {
   const canonical = {
     enabled: true,
     entries: { canonical: { enabled: true } },
-    load: { extraDirs: ["/opt/aurotrone/hooks"] },
+    load: { extraDirs: ["/opt/max/hooks"] },
     sibling: "preserved",
   };
   const raw = configWithPath("hooks.internal", {
@@ -341,7 +341,7 @@ it.each<[string, Record<string, unknown>, Record<string, unknown>, string?]>([
     { truncateAfterCompaction: false, maxActiveTranscriptBytes: "20mb" },
     {},
   ],
-  ["", { ui: { assistant: { name: "Aurotrone", avatar: "🦞" } } }, {}],
+  ["", { ui: { assistant: { name: "Max", avatar: "🦞" } } }, {}],
   [
     "agents.defaults.compaction",
     {

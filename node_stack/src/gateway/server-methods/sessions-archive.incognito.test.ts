@@ -16,9 +16,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { readAgentDeletionJournalStatusInWorker } from "../../state/agent-deletion-journal.read.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import type { SessionWorkerPlacementContext } from "../worker-environments/session-placement-lifecycle.js";
 import {
@@ -28,20 +28,20 @@ import {
 import type { MutationOutcome, PreparedPatchTarget } from "./sessions-patch-types.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterAll);
-const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+const cfg: MaxConfig = { agents: { entries: { main: {} } } };
 type PlacementContext = Pick<SessionWorkerPlacementContext, "workerSessionPlacementService">;
 let storePath: string;
 let env: NodeJS.ProcessEnv;
 
 beforeAll(async () => {
-  env = { AUROTRONE_STATE_DIR: dirs.make("archive-incognito-") };
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  env = { MAX_STATE_DIR: dirs.make("archive-incognito-") };
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   setRuntimeConfigSnapshot(cfg);
-  storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+  storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
   await readAgentDeletionJournalStatusInWorker("main");
 });
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
 });
 afterAll(() => {
   memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath });

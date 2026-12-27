@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { SessionMaintenanceConfig } from "../../src/config/types.base.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
@@ -25,12 +25,12 @@ assert(gc, "use --expose-gc");
 assert(values["state-dir"], "Supply a canonical synthetic --state-dir");
 const root = path.resolve(values["state-dir"]);
 const summary = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(summary.format, "aurotrone-team-shape-v1");
+assert.equal(summary.format, "max-team-shape-v1");
 assert(summary.sessionCount >= 2, "Use at least two sessions for a nonarchived target");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
 process.env = env;
@@ -41,13 +41,13 @@ const { loadSessionEntry, patchSessionEntryCore } =
   await import("../../src/config/sessions/session-accessor.js");
 const { composeSessionSourceAssertion } =
   await import("../../src/config/sessions/session-source-authority.js");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
 const { readSessionEntryCount } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-inventory.js");
 const { resolveSessionStorePathCore } = await import("../../src/config/sessions/paths.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const fixtureConfig: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const fixtureConfig: MaxConfig = JSON.parse(readFileSync(configPath, "utf8"));
 const maintenance = {
   ...fixtureConfig.session?.maintenance,
   mode: "enforce",
@@ -62,7 +62,7 @@ setRuntimeConfigSnapshot({
 });
 try {
   const writer = "synthetic-context-writer";
-  const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  const database = openMaxAgentDatabase({ agentId: "main", env });
   const sessionsBefore = readSessionEntryCount(database);
   assert.equal(sessionsBefore, summary.sessionCount);
   const source = {
@@ -111,7 +111,7 @@ try {
           operations[event.operation] = (operations[event.operation] ?? 0) + 1;
         }
       };
-      const reservations = channel("aurotrone.session.write");
+      const reservations = channel("max.session.write");
       reservations.subscribe(observe);
       const processCpu = process.cpuUsage();
       const threadCpu = process.threadCpuUsage();
@@ -161,6 +161,6 @@ try {
   assert.equal(sessionsAfter, sessionsBefore);
   console.log(JSON.stringify({ sessionsBefore, sessionsAfter, maintenance }));
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
+import type { MaxConfig } from "../../src/config/types.max.ts";
 import type { SessionsUsageResult } from "../../src/shared/usage-types.ts";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { evictLinuxFilePageCache } from "../lib/linux-page-cache.ts";
@@ -57,17 +57,17 @@ const usageMethod = values.method;
 assert(!values.cold || process.platform === "linux", "--cold requires Linux file eviction");
 const fixture: { format: string; sessionCount: number; agentDatabaseBytes: number; now: number } =
   JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
+assert.equal(fixture.format, "max-team-shape-v1");
 const temporaryRoot = mkdtempSync(path.join(tmpdir(), "usage-measure-"));
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
   TMPDIR: temporaryRoot,
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_SKIP_CHANNELS: "1",
 });
-const config: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const config: MaxConfig = JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH!, "utf8"));
 config.gateway = {
   ...config.gateway,
   controlUi: { enabled: false, allowedOrigins: [`http://127.0.0.1:${port}`] },
@@ -80,11 +80,11 @@ config.session = {
   ...config.session,
   maintenance: { ...config.session?.maintenance, mode: "warn", coldStorage: { enabled: false } },
 };
-writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
 if (values["stale-cache-stats"]) {
-  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db.js");
-  const { db } = openAurotroneAgentDatabase({ agentId: "main" });
+  const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db.js");
+  const { db } = openMaxAgentDatabase({ agentId: "main" });
   db.exec("ANALYZE cache_entries");
   for (const row of db
     .prepare("SELECT idx, stat FROM sqlite_stat1 WHERE tbl = 'cache_entries'")
@@ -97,20 +97,20 @@ if (values["stale-cache-stats"]) {
       String(row.idx),
     );
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   rmSync(temporaryRoot, { recursive: true });
   console.log("Seeded sparse usage-cache statistics");
   process.exit(0);
 }
 if (values["reset-usage"]) {
   assert(!values["seed-usage"], "choose one offline fixture operation");
-  const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db.js");
+  const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db.js");
   const { readSessionCostUsageRollupRowsInDatabase } =
     await import("../../src/infra/session-cost-usage-cache.kernel.js");
   const { prepareSessionCostUsageRefreshLock } =
     await import("../../src/infra/session-cost-usage-cache.sqlite.js");
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const lock = await prepareSessionCostUsageRefreshLock("main", database.path);
   let removed = 0;
   try {
@@ -120,7 +120,7 @@ if (values["reset-usage"]) {
     removed = rows.length;
   } finally {
     await lock.release();
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     rmSync(temporaryRoot, { recursive: true });
   }
   console.log(`Reset ${removed} synthetic usage projections`);
@@ -132,16 +132,16 @@ if (values["seed-usage"]) {
   const marker = path.join(root, "usage-measure-seeded.json");
   assert(!existsSync(marker), "fixture usage is already seeded");
   const {
-    openAurotroneAgentDatabase,
-    runAurotroneAgentWriteTransaction,
-    closeAurotroneAgentDatabasesAsync,
-  } = await import("../../src/state/aurotrone-agent-db.js");
+    openMaxAgentDatabase,
+    runMaxAgentWriteTransaction,
+    closeMaxAgentDatabasesAsync,
+  } = await import("../../src/state/max-agent-db.js");
   const { getSessionKysely } =
     await import("../../src/config/sessions/session-accessor.sqlite-scope.js");
   const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
   const { appendTranscriptEventsInTransaction } =
     await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const windows = executeSqliteQuerySync(
     database.db,
     getSessionKysely(database.db)
@@ -150,7 +150,7 @@ if (values["seed-usage"]) {
   ).rows;
   assert.equal(windows.length, fixture.sessionCount);
   for (let offset = 0; offset < windows.length; offset += 100) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (opened) => {
         for (const row of windows.slice(offset, offset + 100)) {
           appendTranscriptEventsInTransaction(
@@ -197,7 +197,7 @@ if (values["seed-usage"]) {
     );
   }
   database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   writeFileSync(
     marker,
     JSON.stringify({
@@ -337,7 +337,7 @@ try {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const client = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",
@@ -407,7 +407,7 @@ try {
   };
   for (let round = 0; round < rounds; round++) {
     if (values.cold) {
-      evictLinuxFilePageCache(path.join(root, "agents/main/agent/aurotrone-agent.sqlite"));
+      evictLinuxFilePageCache(path.join(root, "agents/main/agent/max-agent.sqlite"));
     }
     if (values["sample-allocations"]) {
       await startConnectedHeapSampling(inspector, 32768);

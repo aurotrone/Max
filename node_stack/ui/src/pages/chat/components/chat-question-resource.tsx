@@ -1,4 +1,4 @@
-import type { Question } from "@aurotrone/gateway-protocol";
+import type { Question } from "@max/gateway-protocol";
 import {
   action,
   createMemo,
@@ -234,7 +234,7 @@ export function ChatQuestionResource(props: ResourceProps) {
 
   const dispatchSelection = (values: string[]) => props.onSelection?.(values);
   return (
-    <aurotrone-chat-question-resource
+    <max-chat-question-resource
       ref={(element) => {
         host = element;
       }}
@@ -354,14 +354,14 @@ export function ChatQuestionResource(props: ResourceProps) {
           </Show>
         </div>
       )}
-    </aurotrone-chat-question-resource>
+    </max-chat-question-resource>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-question-resource": HTMLAttributes<HTMLElement>;
+      "max-chat-question-resource": HTMLAttributes<HTMLElement>;
     }
   }
 }

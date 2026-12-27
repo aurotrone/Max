@@ -15,9 +15,9 @@ import {
 import { updateExecutorNativeEntrypoints } from "../cli/update-cli/update-command-executor-native-runtime.test-support.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { nativeBoundaryTestEntrypoints } from "./native-boundary-runtime.test-support.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { activeManagedServiceUpdateHandoffs } from "./update-managed-service-handoff-current.js";
@@ -32,7 +32,7 @@ import { startManagedServiceUpdateHandoff } from "./update-managed-service-hando
 const databaseUrl = resolveRuntimeWorkerUrl(nativeBoundaryTestEntrypoints.handoffDatabase);
 const leaseUrl = resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.handoffLease);
 const runtimeRoot = fileURLToPath(new URL("../", leaseUrl));
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   for (const owner of activeManagedServiceUpdateHandoffs.values()) {
     await owner.closed;
@@ -47,9 +47,9 @@ afterEach(async () => {
 it.each([false, true])(
   "reports the actual lease instead of claiming an update is running (cancelled=%s)",
   async (cancelled) => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "handoff-busy",
-      env: { AUROTRONE_PROFILE: "custody-fixture" },
+      env: { MAX_PROFILE: "custody-fixture" },
     });
     const install = state.workspaceDir;
     const temporary = state.path("tmp");
@@ -97,7 +97,7 @@ it.each([false, true])(
         root: install,
         restartDrainTimeoutMs: 1000,
         execPath: resolveTestNodeExecPath(),
-        argv1: path.join(install, "aurotrone.mjs"),
+        argv1: path.join(install, "max.mjs"),
         env: process.env,
         meta: {},
       });
@@ -114,8 +114,8 @@ it.each([false, true])(
         `executor PID ${holderPid} (${cancelled ? "dead" : "live"})`,
       );
       expect(result.message).toContain(cancelled ? "cancelled update custody" : "update lease");
-      expect(result.message).toContain("aurotrone --profile custody-fixture update repair");
-      expect(result.message).toContain("aurotrone --profile custody-fixture update status");
+      expect(result.message).toContain("max --profile custody-fixture update repair");
+      expect(result.message).toContain("max --profile custody-fixture update status");
       expect(result.message).not.toContain("already running");
     }
     expect(store.read(install)).toEqual(before);
@@ -123,9 +123,9 @@ it.each([false, true])(
 );
 
 it("refuses a Gateway update while an earlier Gateway's store still holds the installation", async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "handoff-earlier-gateway",
-    env: { AUROTRONE_PROFILE: "custody-fixture" },
+    env: { MAX_PROFILE: "custody-fixture" },
   });
   const install = state.workspaceDir;
   const temporary = state.path("tmp");
@@ -152,7 +152,7 @@ it("refuses a Gateway update while an earlier Gateway's store still holds the in
       root: install,
       restartDrainTimeoutMs: 1000,
       execPath: resolveTestNodeExecPath(),
-      argv1: path.join(install, "aurotrone.mjs"),
+      argv1: path.join(install, "max.mjs"),
       env: process.env,
       meta: {},
     }),

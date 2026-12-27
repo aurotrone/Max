@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { deriveDefaultBrowserCdpPortRange } from "../../config/port-defaults.js";
 import { withContainerEnvFile } from "../../infra/container-env-file.js";
 import { isSameSsrFPolicy, type SsrFPolicy } from "../../infra/net/ssrf.js";
@@ -12,8 +12,8 @@ import {
 } from "../../plugin-sdk/browser-bridge.js";
 import {
   DEFAULT_BROWSER_ACTION_TIMEOUT_MS,
-  DEFAULT_AUROTRONE_BROWSER_COLOR,
-  DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
+  DEFAULT_MAX_BROWSER_COLOR,
+  DEFAULT_MAX_BROWSER_PROFILE_NAME,
   resolveProfile,
   type ResolvedBrowserConfig,
 } from "../../plugin-sdk/browser-profiles.js";
@@ -66,19 +66,19 @@ import {
 import { SANDBOX_MOUNT_FORMAT_VERSION } from "./workspace-mounts.js";
 
 const HOT_BROWSER_WINDOW_MS = 5 * 60 * 1000;
-const CDP_SOURCE_RANGE_ENV_KEY = "AUROTRONE_BROWSER_CDP_SOURCE_RANGE";
-const CDP_AUTH_TOKEN_ENV_KEY = "AUROTRONE_BROWSER_CDP_AUTH_TOKEN";
-const SANDBOX_BROWSER_IMAGE_CONTRACT_LABEL = "org.aurotrone.sandbox-browser.contract";
+const CDP_SOURCE_RANGE_ENV_KEY = "MAX_BROWSER_CDP_SOURCE_RANGE";
+const CDP_AUTH_TOKEN_ENV_KEY = "MAX_BROWSER_CDP_AUTH_TOKEN";
+const SANDBOX_BROWSER_IMAGE_CONTRACT_LABEL = "org.max.sandbox-browser.contract";
 const browserContainerLifecycleQueue = new KeyedAsyncQueue();
 const browserNetworkLifecycleQueue = new KeyedAsyncQueue();
 
 function buildSandboxCdpAuthHeader(token: string): string {
-  return `Basic ${Buffer.from(`aurotrone:${token}`).toString("base64")}`;
+  return `Basic ${Buffer.from(`max:${token}`).toString("base64")}`;
 }
 
 function buildSandboxCdpUrl(params: { cdpPort: number; authToken: string }): string {
   const url = new URL(`http://127.0.0.1:${params.cdpPort}`);
-  url.username = "aurotrone";
+  url.username = "max";
   url.password = params.authToken;
   return url.toString().replace(/\/$/, "");
 }
@@ -321,7 +321,7 @@ async function ensureSandboxBrowserContainer(
     const registry = await readBrowserRegistry();
     params.assertCurrent?.();
     const registryEntry = registry.entries.find((entry) => entry.containerName === containerName);
-    currentHash = await readDockerContainerLabel(containerName, "aurotrone.configHash");
+    currentHash = await readDockerContainerLabel(containerName, "max.configHash");
     params.assertCurrent?.();
     if (!currentHash) {
       currentHash = registryEntry?.configHash ?? null;
@@ -386,8 +386,8 @@ async function ensureSandboxBrowserContainer(
       cfg: browserDockerCfg,
       scopeKey: params.scopeKey,
       labels: {
-        "aurotrone.sandboxBrowser": "1",
-        "aurotrone.browserConfigEpoch": SANDBOX_BROWSER_SECURITY_HASH_EPOCH,
+        "max.sandboxBrowser": "1",
+        "max.browserConfigEpoch": SANDBOX_BROWSER_SECURITY_HASH_EPOCH,
       },
       configHash: expectedHash,
       bindSourceRoots: [params.workspaceDir, params.agentWorkspaceDir],
@@ -405,14 +405,14 @@ async function ensureSandboxBrowserContainer(
       args.push("-p", `127.0.0.1::${params.cfg.browser.noVncPort}`);
     }
     Object.assign(env, {
-      AUROTRONE_BROWSER_HEADLESS: params.cfg.browser.headless ? "1" : "0",
-      AUROTRONE_BROWSER_ENABLE_NOVNC: params.cfg.browser.noVncEnabled ? "1" : "0",
-      AUROTRONE_BROWSER_CDP_PORT: String(params.cfg.browser.cdpPort),
+      MAX_BROWSER_HEADLESS: params.cfg.browser.headless ? "1" : "0",
+      MAX_BROWSER_ENABLE_NOVNC: params.cfg.browser.noVncEnabled ? "1" : "0",
+      MAX_BROWSER_CDP_PORT: String(params.cfg.browser.cdpPort),
       [CDP_AUTH_TOKEN_ENV_KEY]: cdpAuthToken,
-      AUROTRONE_BROWSER_AUTO_START_TIMEOUT_MS: String(params.cfg.browser.autoStartTimeoutMs),
-      AUROTRONE_BROWSER_VNC_PORT: String(params.cfg.browser.vncPort),
-      AUROTRONE_BROWSER_NOVNC_PORT: String(params.cfg.browser.noVncPort),
-      AUROTRONE_BROWSER_NO_SANDBOX: "1",
+      MAX_BROWSER_AUTO_START_TIMEOUT_MS: String(params.cfg.browser.autoStartTimeoutMs),
+      MAX_BROWSER_VNC_PORT: String(params.cfg.browser.vncPort),
+      MAX_BROWSER_NOVNC_PORT: String(params.cfg.browser.noVncPort),
+      MAX_BROWSER_NO_SANDBOX: "1",
     });
     if (cdpSourceRange) {
       env[CDP_SOURCE_RANGE_ENV_KEY] = cdpSourceRange;
@@ -460,7 +460,7 @@ async function ensureSandboxBrowserContainer(
   }
 
   const existingProfile = existing
-    ? resolveProfile(existing.bridge.state.resolved, DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME)
+    ? resolveProfile(existing.bridge.state.resolved, DEFAULT_MAX_BROWSER_PROFILE_NAME)
     : null;
 
   let desiredAuthToken = normalizeOptionalString(params.bridgeAuth?.token);
@@ -540,12 +540,12 @@ async function ensureSandboxBrowserContainer(
         localLaunchTimeoutMs: 15_000,
         localCdpReadyTimeoutMs: 8_000,
         actionTimeoutMs: DEFAULT_BROWSER_ACTION_TIMEOUT_MS,
-        color: DEFAULT_AUROTRONE_BROWSER_COLOR,
+        color: DEFAULT_MAX_BROWSER_COLOR,
         executablePath: undefined,
         headless,
         noSandbox: false,
         attachOnly: true,
-        defaultProfile: DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME,
+        defaultProfile: DEFAULT_MAX_BROWSER_PROFILE_NAME,
         extraArgs: [],
         tabCleanup: {
           enabled: true,
@@ -554,13 +554,13 @@ async function ensureSandboxBrowserContainer(
           sweepMinutes: 5,
         },
         profiles: {
-          [DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME]: {
+          [DEFAULT_MAX_BROWSER_PROFILE_NAME]: {
             cdpPort: mappedCdp,
             cdpUrl: buildSandboxCdpUrl({
               cdpPort: mappedCdp,
               authToken: cdpAuthToken,
             }),
-            color: DEFAULT_AUROTRONE_BROWSER_COLOR,
+            color: DEFAULT_MAX_BROWSER_COLOR,
           },
         },
         ssrfPolicy,

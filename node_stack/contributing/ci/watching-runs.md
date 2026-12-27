@@ -60,7 +60,7 @@ Maintainer GitHub helpers use the external `gh` on the caller's unchanged
 `PATH`, so that route owns credentials, filtering, and any native delegation.
 “Plain” means normalized terminal output: helpers do not discover native
 installations, extract default-route tokens, or retry a refusal through another
-binary. `AUROTRONE_GH_BIN` is an explicit operator-owned override for supporting
+binary. `MAX_GH_BIN` is an explicit operator-owned override for supporting
 callers; choose it only when its authentication and protections are appropriate.
 PATH-based read helpers, including this watcher, ignore that override.
 Authoritative REST reads request revalidation with `Cache-Control: max-age=0`
@@ -185,7 +185,7 @@ waits only for that attached workflow. Callers must separately verify required
 checks; CI success does not override another required check.
 
 The native `scripts/pr` merge flow reloads the saved prepare gate mode. Hosted
-mode (`AUROTRONE_TESTBOX=1` during prepare) revalidates the prepared head through
+mode (`MAX_TESTBOX=1` during prepare) revalidates the prepared head through
 the same hosted verifier used by prepare, including its 24-hour freshness,
 workflow identity, attempt binding, and existing patch-identical reuse rules.
 Accepted hosted proof proceeds directly
@@ -237,10 +237,10 @@ logs for parsing when the installed GitHub CLI supports that option.
 
 Do not run the full local suite or use `gh run rerun` to chase green. Pre-existing
 failures follow the
-[failure-table landing rule](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/landing.md#red-main-and-inherited-failures):
+[failure-table landing rule](https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/landing.md#red-main-and-inherited-failures):
 matching signatures provide attribution; a job-name-only match still requires
 comparing the failed tests with the main run. The table does not waive a gate.
-See [failed CI test selection](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/scripts/pr-tooling.md#rerun-failed-ci-tests)
+See [failed CI test selection](https://github.com/max/Max/blob/main/contributing/reference/scripts/pr-tooling.md#rerun-failed-ci-tests)
 for run targets, non-Vitest jobs, and options.
 
 ### Recover an existing PR run first
@@ -251,7 +251,7 @@ over a new full-CI dispatch. This is infrastructure recovery after identifying
 the cause, not a retry of failed tests to obtain green:
 
 ```bash
-gh run rerun <original-run-id> --failed --repo aurotrone/aurotrone
+gh run rerun <original-run-id> --failed --repo max/Max
 ```
 
 Before cancelling a run stuck solely on unassigned jobs, verify that it is the
@@ -302,5 +302,5 @@ from resource-reporter logs without changing which tests CI runs.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

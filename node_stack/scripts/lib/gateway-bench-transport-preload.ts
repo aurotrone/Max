@@ -4,7 +4,7 @@ import { isMainThread } from "node:worker_threads";
 import { GATEWAY_PROFILE_CHANNEL, type GatewayBenchCommand } from "./gateway-bench-profile.ts";
 
 type WorkCount = { calls: number; bytes: number };
-const output = process.env.AUROTRONE_BENCH_TRANSPORT_COUNTS_PATH;
+const output = process.env.MAX_BENCH_TRANSPORT_COUNTS_PATH;
 
 if (isMainThread && output) {
   if (!process.send) {

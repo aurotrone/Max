@@ -16,7 +16,7 @@ import { resolveConfiguredModulesDir } from "./local-check-runtime.mts";
 
 const sharedPrefix = "shared-pr-tooling-";
 // Present only in installs this resolver published; its mtime records the last use.
-const sharedMarker = ".aurotrone-shared-tooling";
+const sharedMarker = ".max-shared-tooling";
 
 function isWithin(root, target) {
   const rel = relative(root, target);
@@ -106,7 +106,7 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
       delete gitEnv[key];
     }
     const git = (cwd, args, timeout = 10_000) =>
-      spawnSync(process.env.AUROTRONE_PR_GIT || "git", ["-C", cwd, ...args], {
+      spawnSync(process.env.MAX_PR_GIT || "git", ["-C", cwd, ...args], {
         env: gitEnv,
         encoding: "utf8",
         maxBuffer: 16 * 1024 * 1024,
@@ -119,11 +119,11 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
     }
     const canonical = realpathSync(dirname(common.stdout.trim()));
     const commonDir = realpathSync(common.stdout.trim());
-    let requested = process.env.AUROTRONE_PR_TOOLING_ROOT;
+    let requested = process.env.MAX_PR_TOOLING_ROOT;
     if (!requested) {
-      const config = git(canonical, ["config", "--path", "--get", "aurotrone.pr.toolingRoot"]);
+      const config = git(canonical, ["config", "--path", "--get", "max.pr.toolingRoot"]);
       if (config.status !== 0 && config.status !== 1) {
-        throw new Error("Cannot read aurotrone.pr.toolingRoot.");
+        throw new Error("Cannot read max.pr.toolingRoot.");
       }
       requested = config.stdout.trim();
     }
@@ -345,8 +345,8 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
           }
         }
         root = chosen;
-        if (requested && !process.env.AUROTRONE_PR_TOOLING_ROOT) {
-          const selected = git(canonical, ["config", "aurotrone.pr.toolingRoot", root]);
+        if (requested && !process.env.MAX_PR_TOOLING_ROOT) {
+          const selected = git(canonical, ["config", "max.pr.toolingRoot", root]);
           if (selected.status !== 0) {
             console.error(
               `Warning: matching tooling is ready, but its selection was not saved: ${selected.stderr}`,
@@ -365,7 +365,7 @@ export function toolingDependencyOptions(checkout, consumer, { tsx = false } = {
     }
   } catch (error) {
     throw new Error(
-      `Cannot resolve tooling dependencies at ${root}. ${error.message} Install dependencies in this checkout or set AUROTRONE_PR_TOOLING_ROOT to an installed checkout of this repository.`,
+      `Cannot resolve tooling dependencies at ${root}. ${error.message} Install dependencies in this checkout or set MAX_PR_TOOLING_ROOT to an installed checkout of this repository.`,
       { cause: error },
     );
   }

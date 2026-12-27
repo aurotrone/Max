@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "./agent-scope-config.js";
@@ -7,7 +7,7 @@ import { parseMcpDockerCommand } from "./mcp-docker-command.js";
 import { resolveStdioMcpServerLaunchConfig } from "./mcp-stdio.js";
 
 export async function recoverConfiguredMcpDockerServers(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">,
 ): Promise<void> {
   const servers: Record<string, unknown>[] = [];

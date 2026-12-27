@@ -1,14 +1,14 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
 import {
   createApprovalReactionTargetStore,
   listApprovalReactionBindings,
-} from "aurotrone/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isApprovalNotFoundError } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
-import { asDateTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "max/plugin-sdk/approval-reply-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isApprovalNotFoundError } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeSurface } from "max/plugin-sdk/lazy-runtime";
+import { asDateTimestampMs } from "max/plugin-sdk/number-runtime";
+import { createPluginStateErrorReporter } from "max/plugin-sdk/plugin-state-runtime";
 import { getIMessageApprovalApprovers, imessageApprovalAuth } from "./approval-auth.js";
 import type { IMessageApprovalGatewayRuntime } from "./approval-gateway-types.js";
 import {
@@ -44,7 +44,7 @@ type IMessageApprovalPollTarget = {
 type IMessageApprovalPollTombstone = { approvalId: string };
 
 const loadResolveApprovalOverGateway = createLazyRuntimeSurface(
-  () => import("aurotrone/plugin-sdk/approval-gateway-runtime"),
+  () => import("max/plugin-sdk/approval-gateway-runtime"),
   (runtime) => runtime.resolveApprovalOverGateway,
 );
 
@@ -358,7 +358,7 @@ function logPollVote(
 }
 
 export async function maybeResolveIMessageApprovalPollVote(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   message: IMessagePayload;
   gatewayRuntime?: IMessageApprovalGatewayRuntime;

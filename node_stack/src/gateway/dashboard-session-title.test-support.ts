@@ -1,9 +1,9 @@
 import { text as readText } from "node:stream/consumers";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 export const provider = "title-proof";
 export const model = "title-model";
@@ -18,7 +18,7 @@ type TitleRequest = {
 export async function withTitleProvider(
   raw: string | (() => string),
   run: (fixture: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentDir: string;
     storePath: string;
     workspaceDir: string;
@@ -33,7 +33,7 @@ export async function withTitleProvider(
   const fixtureProvider = ollama ? "ollama" : provider;
   const fixtureModel = ollama ? "qwen3.6:35b" : model;
   const fixtureModelRef = `${fixtureProvider}/${fixtureModel}`;
-  await withAurotroneTestState({ label: "title-transport" }, async (state) => {
+  await withMaxTestState({ label: "title-transport" }, async (state) => {
     const storePath = state.statePath("sessions.json");
     const requests: TitleRequest[] = [];
     await withServer(
@@ -65,7 +65,7 @@ export async function withTitleProvider(
         });
       },
       async (baseUrl) => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           session: { store: storePath },
           plugins: ollama ? { allow: ["ollama"] } : { enabled: false },
           agents: {
@@ -85,7 +85,7 @@ export async function withTitleProvider(
                 baseUrl: ollama ? baseUrl : baseUrl + "/v1",
                 apiKey: "test-key",
                 api,
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 request: { allowPrivateNetwork: true },
                 models: [primaryModel, fixtureModel].map((id) =>
                   modelDefinition(id, { api, reasoning: false, contextWindow: 16_000 }),

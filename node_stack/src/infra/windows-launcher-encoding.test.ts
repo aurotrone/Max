@@ -17,14 +17,14 @@ vi.mock("./windows-encoding.js", async (importOriginal) => ({
 }));
 
 const cmd = (name: string) =>
-  `@echo off\r\ncd /d "C:\\Users\\${name}\\.aurotrone"\r\nnode gateway.js\r\n`;
+  `@echo off\r\ncd /d "C:\\Users\\${name}\\.max"\r\nnode gateway.js\r\n`;
 const encodeCmd = (content: string) => encodeWindowsLauncherScript({ format: "cmd", content });
 const decode = (buffer: Buffer) => decodeWindowsLauncherScript({ buffer });
 function roundTrip(name: string, label: string, page: number) {
   encoding.mockReturnValue(label);
   const content = cmd(name);
   const encoded = encodeCmd(content);
-  const marker = `@chcp ${page} >nul\r\n@rem aurotrone-launcher-encoding=${label}\r\n`;
+  const marker = `@chcp ${page} >nul\r\n@rem max-launcher-encoding=${label}\r\n`;
   expect(encoded).toEqual(iconv.encode(marker + content, label));
   expect(decode(encoded)).toBe(content);
 }
@@ -62,7 +62,7 @@ it("allows only Windows-1258 content that round-trips exactly", () => {
 
 it("strips the UTF-16 LE BOM and decodes vbs scripts", () => {
   const content =
-    'CreateObject("WScript.Shell").Run """C:\\Users\\苗振\\.aurotrone\\gateway.cmd""", 0, False\r\n';
+    'CreateObject("WScript.Shell").Run """C:\\Users\\苗振\\.max\\gateway.cmd""", 0, False\r\n';
   const buffer = encodeWindowsLauncherScript({ format: "vbs", content });
 
   expect(buffer.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xfe]));
@@ -71,6 +71,6 @@ it("strips the UTF-16 LE BOM and decodes vbs scripts", () => {
 });
 
 it("falls back to UTF-8 for marker labels iconv cannot decode", () => {
-  const content = "@rem aurotrone-launcher-encoding=bogus\r\nnode gateway.js\r\n";
+  const content = "@rem max-launcher-encoding=bogus\r\nnode gateway.js\r\n";
   expect(decode(Buffer.from(content, "utf8"))).toBe(content);
 });

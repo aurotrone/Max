@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
 import type { CliBackendPlugin } from "../plugins/cli-backend.types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 
 const unsupportedBackend = {
@@ -21,7 +21,7 @@ const unsupportedBackend = {
 afterEach(() => cliBackendsTesting.resetDepsForTest());
 
 function validate(
-  config: AurotroneConfig,
+  config: MaxConfig,
   backends: readonly CliBackendPlugin[] = [unsupportedBackend],
   pluginMetadataSnapshot = createPluginMetadataSnapshotFixture(),
 ) {
@@ -40,8 +40,8 @@ function validate(
 }
 
 const withDefaults = (
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] | false = { worker: {} },
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>,
+  entries: NonNullable<MaxConfig["agents"]>["entries"] | false = { worker: {} },
 ) => ({ agents: { defaults, ...(entries ? { entries } : {}) } });
 const metadata = (
   plugin: NonNullable<Parameters<typeof createPluginMetadataSnapshotFixture>[0]>["plugins"][number],
@@ -93,7 +93,7 @@ it("resolves manifest model aliases before checking the canonical runtime pin", 
 
 it.each([
   { runtime: undefined, warnings: 1 },
-  { runtime: "aurotrone", warnings: 0 },
+  { runtime: "max", warnings: 0 },
 ])("checks explicit CLI auth profiles with runtime $runtime", ({ runtime, warnings }) => {
   const utilityModel = "local/small@fixture-cli-profile";
   const result = validate(

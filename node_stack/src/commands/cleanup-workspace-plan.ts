@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   listAgentEntries,
   listAgentIds,
@@ -18,7 +18,7 @@ import {
 } from "../config/sessions/paths.js";
 import { listSqliteTargetCandidatePathsForSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets-configured-agents.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigValidationIssue, MaxConfig } from "../config/types.max.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import {
   resolveClientCredentialStorePath,
@@ -33,9 +33,9 @@ import { resolveRetainedPluginResources } from "../plugins/manifest-backup-resou
 import { listSecretsDotEnvPaths } from "../secrets/storage-paths.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { resolveSkillLibraryRoot } from "../skills/library/paths.js";
-import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxAgentDatabaseDiscoveryPaths } from "../state/max-agent-db-discovery-paths.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { shortenHomeInString } from "../utils.js";
 import {
   admitRetainedConfigPaths,
@@ -57,9 +57,9 @@ export type RetainedWorkspaceState = {
   configPath: string;
   includedPaths?: readonly string[];
   configIssues?: readonly ConfigValidationIssue[];
-  authoredConfig?: AurotroneConfig;
+  authoredConfig?: MaxConfig;
   oauthDir: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 };
 
 async function resolvePath(target: string): Promise<string> {
@@ -202,7 +202,7 @@ async function retainedPaths(
     agentDir: resolveEffectiveAgentDir(cfg, agentId, { env }),
   }));
   const agentDirs = agents.map(({ agentDir }) => agentDir);
-  const registered = await inspectAurotroneRegisteredAgentDatabases({
+  const registered = await inspectMaxRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });
@@ -242,10 +242,10 @@ async function retainedPaths(
     ...registered.map((entry) => entry.path),
     ...sessionDatabases,
     // The state owner also recognizes existing recovery stores without registry rows.
-    ...agents.flatMap((agent) => resolveAurotroneAgentDatabaseDiscoveryPaths({ ...agent, env })),
+    ...agents.flatMap((agent) => resolveMaxAgentDatabaseDiscoveryPaths({ ...agent, env })),
   ]);
   const databases = [
-    resolveAurotroneStateSqlitePath(env),
+    resolveMaxStateSqlitePath(env),
     resolveClientCredentialStorePath(env),
     resolveDaemonRuntimePinStorePath(env),
     ...coldStorageDatabases,
@@ -288,7 +288,7 @@ async function retainedPaths(
       ),
       ...[
         state.oauthDir,
-        path.dirname(resolveAurotroneStateSqlitePath(env)),
+        path.dirname(resolveMaxStateSqlitePath(env)),
         path.join(state.stateDir, "agents"),
         ...agentDirs,
         resolveSkillLibraryRoot(env),
@@ -339,8 +339,8 @@ export async function prepareWorkspaceRemoval(
   const unlistedLinks: CleanupUnlistedLink[] = [];
   // Pin this operation's paths without losing Windows case-insensitive lookups.
   const env = cloneEnvWithPlatformSemantics(retainedState.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = retainedState.stateDir;
-  env.AUROTRONE_CONFIG_PATH = retainedState.configPath;
+  env.MAX_STATE_DIR = retainedState.stateDir;
+  env.MAX_CONFIG_PATH = retainedState.configPath;
   const workspaces = await Promise.all(
     workspaceDirs.map(async (dir) => {
       const workspace = await captureCleanupPath(dir);
@@ -449,7 +449,7 @@ export async function prepareWorkspaceRemoval(
     );
     if (containsRetained || removesRetainedSubtree || mayRemoveUnlistedLink) {
       throw new Error(
-        `Cannot remove workspace ${shortenHomeInString(workspace.requested)} because it contains retained Aurotrone state or is part of retained agent data. Move the workspace outside the retained data before retrying.`,
+        `Cannot remove workspace ${shortenHomeInString(workspace.requested)} because it contains retained Max state or is part of retained agent data. Move the workspace outside the retained data before retrying.`,
       );
     }
   }

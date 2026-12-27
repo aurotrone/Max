@@ -14,7 +14,7 @@ and config; Baseten-specific values are below.
 | Property        | Value                                                                     |
 | --------------- | ------------------------------------------------------------------------- |
 | Provider id     | `baseten`                                                                 |
-| Package         | `@aurotrone/baseten-provider`                                              |
+| Package         | `@max/baseten-provider`                                              |
 | Auth env var    | `BASETEN_API_KEY` ([get a key](https://app.baseten.co/settings/api_keys)) |
 | Onboarding flag | `--auth-choice baseten-api-key`                                           |
 | Direct CLI flag | `--baseten-api-key <key>`                                                 |
@@ -55,7 +55,7 @@ rows do not delete rows you wrote in config.
   tokens, text and image input, tools): levels `off`, `low`, `high`, `max`,
   native default `high`. `off` sends `reasoning_effort: "none"`. Switch a
   session with `/model baseten/deepseek-ai/DeepSeek-V4.1-Flash -s`.
-- Other models with native `reasoning_effort` get mapped Aurotrone levels.
+- Other models with native `reasoning_effort` get mapped Max levels.
 - GLM and Nemotron default to thinking off and use
   `chat_template_args.enable_thinking`. Nemotron is binary off/on; the bundled
   GLM 5.2 rows expose `off`, `high`, and `max`. GLM scalar effort and image
@@ -108,10 +108,10 @@ is unchanged:
   instructions, criteria, and formatting. Oversized requests are rejected, not
   truncated. Dedicated deployments can differ.
 - The [joey-1 model card](https://huggingface.co/baselabs/joey-1) lists $0.01
-  per million input tokens. Aurotrone records reported usage and does not
+  per million input tokens. Max records reported usage and does not
   estimate cost. Check
   [current pricing](https://www.baseten.co/pricing); prices and `latest`
-  aliases change independently of Aurotrone.
+  aliases change independently of Max.
 - Selecting a decision model lets supported evaluation consumers send their
   evidence to Baseten; it starts no background work. Requires a host and plugin
   release with the Decision V2 interface.
@@ -120,7 +120,7 @@ See [Decision models](/concepts/decision-models).
 
 ## Prompt caching
 
-On `https://inference.baseten.co/v1`, Aurotrone sends a stable
+On `https://inference.baseten.co/v1`, Max sends a stable
 `x-session-affinity` header (the request cache key, else the session ID) to
 improve prefix cache reuse. A configured affinity header wins.
 `cacheRetention: "none"` suppresses the generated header but does not disable

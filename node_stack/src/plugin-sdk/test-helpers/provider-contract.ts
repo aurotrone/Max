@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { describe, expect, it } from "vitest";
 import { resolveProviderContractEntriesForPluginId } from "../../plugins/contracts/registry.js";
 import type { ProviderPlugin } from "../provider-model-shared.js";

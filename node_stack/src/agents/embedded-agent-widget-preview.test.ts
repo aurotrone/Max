@@ -20,8 +20,8 @@ function subscriber(options: { caps?: string[]; core?: string[] } = {}) {
       callCount: 0,
       entries: [
         {
-          id: "aurotrone:core:show_widget",
-          source: "aurotrone",
+          id: "max:core:show_widget",
+          source: "max",
           sourceName: "core",
           name: "show_widget",
           description: "Render widget",
@@ -59,7 +59,7 @@ it.each(["show_widget", "dispatch_action"])(
     const html = `<section><h2>Café 雪 🦀</h2><p>${"Survey ".repeat(100)}</p><p>Drive C:\nNext line D:\tTabbed</p><p>quote: " and slash: \\</p></section>`;
     const input = { title: "Survey", widget_code: html };
     const json = JSON.stringify(
-      name === "dispatch_action" ? { id: "aurotrone:core:show_widget", args: input } : input,
+      name === "dispatch_action" ? { id: "max:core:show_widget", args: input } : input,
     )
       .replace("雪", "\\u96ea")
       .replace("🦀", "\\ud83e\\udd80");
@@ -120,7 +120,7 @@ it.each(["show_widget", "dispatch_action"])(
     const html = "<style>b{color:blue}</style><b>27%</b>";
     const input = { title: "Meter", widget_code: html };
     const json = JSON.stringify(
-      name === "dispatch_action" ? { args: input, id: "aurotrone:core:show_widget" } : input,
+      name === "dispatch_action" ? { args: input, id: "max:core:show_widget" } : input,
     );
     const fragments = [
       json.slice(0, json.indexOf("blue}") + 5),

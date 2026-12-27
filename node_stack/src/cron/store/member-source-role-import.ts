@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import {
   importLegacyMemberSnapshot,
-  type LegacyAurotroneIdMemberRoleImport,
-} from "../../gateway/aurotrone-id/member-source-role-import.js";
+  type LegacyMaxIdMemberRoleImport,
+} from "../../gateway/max-id/member-source-role-import.js";
 import {
   decodeGatewayOperatorRecoverySource,
   normalizeGatewayOperatorRecoverySnapshot,
@@ -13,7 +13,7 @@ import type { CronStoredJob } from "../types.js";
 
 export function importLegacyCronMemberSources(
   job: CronStoredJob,
-  input: LegacyAurotroneIdMemberRoleImport,
+  input: LegacyMaxIdMemberRoleImport,
 ): CronStoredJob {
   let next = job;
   if (job.operatorSource) {

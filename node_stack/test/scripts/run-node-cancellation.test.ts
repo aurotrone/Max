@@ -30,7 +30,7 @@ it.for([
       process: fakeProcess,
       spawn: cli,
       spawnSync,
-      env: { AUROTRONE_FORCE_RUNTIME_POSTBUILD: "1" },
+      env: { MAX_FORCE_RUNTIME_POSTBUILD: "1" },
       runRuntimePostBuild: async () => {
         started.resolve();
         await resume.promise;

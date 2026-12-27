@@ -1,7 +1,7 @@
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   createUsageAccumulator,
   mergeUsageIntoAccumulator,

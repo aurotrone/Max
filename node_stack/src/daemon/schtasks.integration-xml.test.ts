@@ -46,8 +46,8 @@ describe("Scheduled Task enable policy canonicalization", () => {
 });
 
 describe("schtasks Windows integration principal assertion", () => {
-  const scriptPath = "C:\\Aurotrone\\gateway.cmd";
-  const taskXml = `<Task><Principals><Principal><LogonType>S4U</LogonType></Principal></Principals><Triggers><BootTrigger/><LogonTrigger/></Triggers><Actions><Exec><Command>${escapeXml(getWindowsCmdExePath())}</Command><Arguments>/d /s /c &quot;&quot;C:\\Aurotrone\\gateway.cmd&quot;&quot;</Arguments><WorkingDirectory>C:\\Aurotrone</WorkingDirectory></Exec></Actions></Task>`;
+  const scriptPath = "C:\\Max\\gateway.cmd";
+  const taskXml = `<Task><Principals><Principal><LogonType>S4U</LogonType></Principal></Principals><Triggers><BootTrigger/><LogonTrigger/></Triggers><Actions><Exec><Command>${escapeXml(getWindowsCmdExePath())}</Command><Arguments>/d /s /c &quot;&quot;C:\\Max\\gateway.cmd&quot;&quot;</Arguments><WorkingDirectory>C:\\Max</WorkingDirectory></Exec></Actions></Task>`;
   it("accepts omitted default run level when COM reports least privilege", () => {
     expect(() =>
       assertUnattendedLeastPrivilegeTask({

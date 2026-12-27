@@ -7,7 +7,7 @@ import type { GatewayOwnerLeaseIdentity } from "../infra/gateway-owner-lease.typ
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import * as bootReader from "../infra/update-managed-service-handoff-boot.js";
 import * as pidAlive from "../shared/pid-alive.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveTaskScriptPath } from "./schtasks-layout.js";
 import "./test-helpers/schtasks-base-mocks.js";
 import {
@@ -58,7 +58,7 @@ vi.mock("../utils.js", async (original) => ({
 }));
 const { terminateScheduledTaskGatewayListeners } = await import("./schtasks-process.js");
 const INSTALLED_GATEWAY_COMMAND_LINE =
-  '"C:\\node\\node.exe" "C:\\aurotrone\\dist\\index.js" gateway --port 18789';
+  '"C:\\node\\node.exe" "C:\\max\\dist\\index.js" gateway --port 18789';
 const GATEWAY_OWNER: GatewayOwnerLeaseIdentity = {
   owner: "published-owner",
   pid: 4242,
@@ -74,7 +74,7 @@ const GATEWAY_OWNER: GatewayOwnerLeaseIdentity = {
 async function withPreparedGatewayTask(
   run: (params: { env: Record<string, string> }) => Promise<void>,
 ) {
-  await withWindowsEnv("aurotrone-owner-publication-", async ({ env }) => {
+  await withWindowsEnv("max-owner-publication-", async ({ env }) => {
     const scriptPath = resolveTaskScriptPath(env);
     await fs.mkdir(path.dirname(scriptPath), { recursive: true });
     await fs.writeFile(scriptPath, `@echo off\r\n${INSTALLED_GATEWAY_COMMAND_LINE}\r\n`, "utf8");
@@ -118,7 +118,7 @@ it.each(["snapshot", "port-only"])(
     await withPreparedGatewayTask(async ({ env }) => {
       spawnSync.mockReturnValue(nativeResult());
       const foreground = acquireGatewayStateOwner({
-        databasePath: resolveAurotroneStateSqlitePath(env),
+        databasePath: resolveMaxStateSqlitePath(env),
       });
       try {
         const foregroundCommand = INSTALLED_GATEWAY_COMMAND_LINE.replace(
@@ -154,7 +154,7 @@ it.each(["snapshot", "per-pid", "overdue"])(
   async (discovery) => {
     await withPreparedGatewayTask(async ({ env }) => {
       spawnSync.mockReturnValue(nativeResult());
-      const databasePath = resolveAurotroneStateSqlitePath(env);
+      const databasePath = resolveMaxStateSqlitePath(env);
       const overdue = discovery === "overdue";
       let forced = false;
       if (overdue) {

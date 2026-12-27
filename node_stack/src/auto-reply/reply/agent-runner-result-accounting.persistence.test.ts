@@ -16,12 +16,12 @@ import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { createReplyOperation, type ReplyOperation } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { getReplyPayloadMetadata, isReplyPayloadTerminalContent } from "../reply-payload.js";
 import { recordTurnCompaction } from "./agent-runner-compaction-accounting.js";
 import { useReplyAccountingDatabase } from "./agent-runner-delivery-suite.test-support.js";
@@ -55,7 +55,7 @@ async function createFixture(
 ) {
   return createAgentAccountingPersistenceFixture({
     storePath: database.storePath,
-    root: options.root ?? tempDirs.make("aurotrone-context-pressure-"),
+    root: options.root ?? tempDirs.make("max-context-pressure-"),
     fixtureId: ++fixtureSequence,
     registerOperation: (operation) => operations.push(operation),
     ...options,
@@ -98,12 +98,12 @@ it("charges a budgeted Goal once per settled turn even when context stays flat",
   });
   const continuation = { goalId: goal.id, sessionId: fixture.sessionId };
   fixture.setMeta({
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     usage: { input: 40_000, output: 5_000 },
     lastCallUsage: { input: 15_000, output: 5_000 },
   });
   observeCandidateGoalUsage(context.execution, {
-    runtime: "aurotrone",
+    runtime: "max",
     cli: false,
     meta: context.execution.result.meta,
   });
@@ -164,9 +164,9 @@ it.each([
     tokenBudget: 100_000,
   });
   context.admittedGoalBudget = captureSessionGoalBudget(goal);
-  fixture.setMeta({ agentHarnessId: "aurotrone", usage, lastCallUsage: { input: 20_000 } });
+  fixture.setMeta({ agentHarnessId: "max", usage, lastCallUsage: { input: 20_000 } });
   observeCandidateGoalUsage(context.execution, {
-    runtime: "aurotrone",
+    runtime: "max",
     cli: false,
     meta: context.execution.result.meta,
   });
@@ -193,11 +193,11 @@ it.each([true, false])(
       tokenBudget: 100_000,
     });
     context.admittedGoalBudget = captureSessionGoalBudget(goal);
-    fixture.setMeta({ agentHarnessId: "aurotrone", usage: undefined });
+    fixture.setMeta({ agentHarnessId: "max", usage: undefined });
     context.execution = { ...context.execution, status: "failed" };
     context.execution.result.meta.providerStarted = providerStarted;
     observeCandidateGoalUsage(context.execution, {
-      runtime: "aurotrone",
+      runtime: "max",
       cli: false,
       meta: context.execution.result.meta,
     });
@@ -223,7 +223,7 @@ it("records why a budgeted Goal stops after an unmetered CLI fallback", async ()
   context.execution.result.meta.executionTrace = { runner: "cli", fallbackUsed: true };
   context.execution.result.meta.stopReason = "end_turn";
   observeCandidateGoalUsage(context.execution, {
-    runtime: "aurotrone",
+    runtime: "max",
     cli: true,
     meta: context.execution.result.meta,
   });
@@ -266,7 +266,7 @@ it("meters a budgeted Goal from usage a CLI backend reports", async () => {
   });
   context.execution.result.meta.executionTrace = { runner: "cli", fallbackUsed: false };
   observeCandidateGoalUsage(context.execution, {
-    runtime: "aurotrone",
+    runtime: "max",
     cli: true,
     meta: context.execution.result.meta,
   });
@@ -335,7 +335,7 @@ it.each([
   context.execution.result.meta.executionTrace = { runner: "cli", fallbackUsed: false };
   context.execution.result.meta.providerStarted = true;
   observeCandidateGoalUsage(context.execution, {
-    runtime: "aurotrone",
+    runtime: "max",
     cli: true,
     meta: context.execution.result.meta,
   });
@@ -508,7 +508,7 @@ it("retains a prior unmetered attempt even when a fallback returns complete usag
   });
   context.admittedGoalBudget = captureSessionGoalBudget(goal);
   context.execution.goalUsageUnavailable = true;
-  fixture.setMeta({ agentHarnessId: "aurotrone", usage: { input: 10, output: 2 } });
+  fixture.setMeta({ agentHarnessId: "max", usage: { input: 10, output: 2 } });
   await withAccountingProvider(() => finalizeReplyAgentRun(context));
   expect(fixture.read()?.goal).toMatchObject({
     id: goal.id,
@@ -589,9 +589,9 @@ it.each([
 );
 
 it("keeps incognito accounting and final custody on the retained memory owner", async () => {
-  const root = tempDirs.make("aurotrone-native-completion-");
-  const env = { AUROTRONE_STATE_DIR: root };
-  const nativePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+  const root = tempDirs.make("max-native-completion-");
+  const env = { MAX_STATE_DIR: root };
+  const nativePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
   const options = { agentId: "main", env, path: nativePath };
   try {
     const fixture = await createFixture({
@@ -620,7 +620,7 @@ it("keeps incognito accounting and final custody on the retained memory owner", 
       },
     });
     expect(memorySessionActorOwners.read(options)).toBe(owner);
-    expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(options)).toBeUndefined();
     expect(fs.existsSync(nativePath)).toBe(false);
   } finally {
     memorySessionActorOwners.closeDatabase(options);
@@ -701,8 +701,8 @@ it.each(["success", "publication-failure", "rollback"] as const)(
       if (outcome === "success") {
         context.replyOperation.complete();
         const { storePath } = database;
-        await disposeAurotroneAgentDatabaseByPath(storePath);
-        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+        await disposeMaxAgentDatabaseByPath(storePath);
+        openMaxAgentDatabase({ agentId: "main", path: storePath });
         expect(fixture.read()).toMatchObject(expected);
       }
     } finally {

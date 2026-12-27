@@ -7,7 +7,7 @@ import {
   RewindButton,
 } from "./chat-message-confirmation-view.tsx";
 
-beforeEach(() => localStorage.removeItem("aurotrone:skip-rewind-confirm"));
+beforeEach(() => localStorage.removeItem("max:skip-rewind-confirm"));
 afterEach(() => {
   dismissConfirmedActionPopovers(document.body);
   cleanupSolid();

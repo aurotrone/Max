@@ -68,7 +68,7 @@ flow:
             senderId: qa-driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Cron blocked outcome owner ready. Reply exactly \\`${config.ownerMarker}\\`.`"
+              expr: "`@max Cron blocked outcome owner ready. Reply exactly \\`${config.ownerMarker}\\`.`"
           saveAs: ownerInbound
         - call: waitForCompletedQaReply
           saveAs: ownerReply

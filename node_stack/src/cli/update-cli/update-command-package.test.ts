@@ -11,7 +11,7 @@ import {
   writePackageRoot,
 } from "../../infra/package-update-steps.test-support.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import {
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
   writeUpdatePostInstallDoctorResult,
@@ -32,7 +32,7 @@ import {
 import * as processRunner from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
@@ -91,13 +91,13 @@ const readManifest = async (root: string) =>
 const stepsNamed = (result: UpdateRunResult, name: string) =>
   result.steps.filter((step) => step.name === name);
 const packageEnv = (directory: string) => ({
-  AUROTRONE_STATE_DIR: path.join(directory, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(directory, "aurotrone.json"),
+  MAX_STATE_DIR: path.join(directory, "state"),
+  MAX_CONFIG_PATH: path.join(directory, "max.json"),
 });
 async function doctorEnvironment() {
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(base);
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(base);
   const env = packageEnv(base);
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}\n");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}\n");
   return { installEnv: env, managedServiceEnv: env };
 }
 const outcome = (promise: Promise<unknown>) =>
@@ -138,7 +138,7 @@ async function packageFixture(
 ) {
   const globalRoot = path.join(directory, "prefix", "lib", "node_modules");
   const target = createNpmTarget(globalRoot);
-  const root = path.join(globalRoot, "aurotrone");
+  const root = path.join(globalRoot, "max");
   const writeInstall = async (packageRoot: string, version: string) => {
     await writePackageRoot(packageRoot, version);
     if (buildId) {
@@ -147,7 +147,7 @@ async function packageFixture(
     }
   };
   await writeInstall(root, installedVersion);
-  const launcher = path.join(directory, "prefix", "bin", "aurotrone");
+  const launcher = path.join(directory, "prefix", "bin", "max");
   await fs.mkdir(path.dirname(launcher), { recursive: true });
   await fs.writeFile(launcher, "previous launcher\n");
   const installedPrefixes: string[] = [];
@@ -162,9 +162,9 @@ async function packageFixture(
     const prefix = argv[argv.indexOf("--prefix") + 1];
     assert(prefix, "Missing actual staged prefix");
     installedPrefixes.push(prefix);
-    await writeInstall(path.join(prefix, "lib", "node_modules", "aurotrone"), candidateVersion);
+    await writeInstall(path.join(prefix, "lib", "node_modules", "max"), candidateVersion);
     await fs.mkdir(path.join(prefix, "bin"), { recursive: true });
-    await fs.writeFile(path.join(prefix, "bin", "aurotrone"), "candidate launcher\n");
+    await fs.writeFile(path.join(prefix, "bin", "max"), "candidate launcher\n");
     return createCommandResult();
   });
   const expectOriginal = async () => {
@@ -316,7 +316,7 @@ it.each(["guidance", "staging"])(
           expect(serialized).not.toContain("stepResult");
         }
       } finally {
-        closeAurotroneStateDatabaseForTest();
+        closeMaxStateDatabaseForTest();
       }
     } else {
       const result = await runPackageInstallUpdate({
@@ -327,7 +327,7 @@ it.each(["guidance", "staging"])(
       });
       const nextAction = resolveUpdateResultNextAction({ result, env });
       expect(nextAction).toContain(globalRoot);
-      expect(nextAction).toContain("rerun `aurotrone update`");
+      expect(nextAction).toContain("rerun `max update`");
       expect(nextAction).not.toContain("Initial dependency resolution failed");
       expect(result).toMatchObject({
         reason: "global-install-permission-denied",
@@ -339,12 +339,12 @@ it.each(["guidance", "staging"])(
     for (const [argv, options] of vi.mocked(processRunner.runCommandWithTimeout).mock.calls) {
       expect(options, argv.join(" ")).toMatchObject({ timeoutMs: undefined });
     }
-    expect(await fs.readdir(globalRoot)).toEqual(["aurotrone"]);
+    expect(await fs.readdir(globalRoot)).toEqual(["max"]);
     await expectOriginal();
   },
 );
 
-it.each(["https://example.invalid/candidate.tgz", "aurotrone@file:../candidate"])(
+it.each(["https://example.invalid/candidate.tgz", "max@file:../candidate"])(
   "honors artifact %s without skipping candidate validation",
   async (tag) => {
     vi.spyOn(Date, "now").mockReturnValue(Date.now());
@@ -356,14 +356,14 @@ it.each(["https://example.invalid/candidate.tgz", "aurotrone@file:../candidate"]
     });
     const update = runPackageInstallUpdate({
       ...params,
-      tag: tag.startsWith("aurotrone@") ? "latest" : tag,
-      installEnv: tag.startsWith("aurotrone@") ? { AUROTRONE_UPDATE_PACKAGE_SPEC: tag } : {},
+      tag: tag.startsWith("max@") ? "latest" : tag,
+      installEnv: tag.startsWith("max@") ? { MAX_UPDATE_PACKAGE_SPEC: tag } : {},
       invocationCwd: base,
       ...gate,
     });
     await expect(update).rejects.toBe(gate.stopped);
     gate.expectCalls(1, 1);
-    if (tag === "aurotrone@file:../candidate") {
+    if (tag === "max@file:../candidate") {
       const install = vi
         .mocked(processRunner.runCommandWithTimeout)
         .mock.calls.find(([argv]) => argv.includes(tag));
@@ -595,8 +595,8 @@ it.each([
       expect(options).toMatchObject({
         cwd: root,
         env: {
-          AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-          AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.5.14",
+          MAX_SERVICE_REPAIR_POLICY: "external",
+          MAX_COMPATIBILITY_HOST_VERSION: "2026.5.14",
         },
       });
       expect(await readManifest(root)).toMatchObject({ version: "2026.5.14" });
@@ -604,7 +604,7 @@ it.each([
     });
     const result = await runPackageInstallUpdate({
       ...params,
-      installSpec: "aurotrone@2026.5.14",
+      installSpec: "max@2026.5.14",
       managedServiceEnv: packageEnv(base),
       workTimeoutMs,
     });
@@ -630,7 +630,7 @@ it.each(["settlement", "database writes", "reporting failure"] as const)(
     const migration = receiptKind !== "settlement";
     const warning = migration
       ? "Automatic database restoration unavailable: databases changed after snapshot capture; the writer is unknown."
-      : "Doctor timed out, but every tracked process group stopped. Run `aurotrone update repair`.";
+      : "Doctor timed out, but every tracked process group stopped. Run `max update repair`.";
     const settlement: UpdateStepResult = {
       name: "doctor process settlement",
       command: "settle doctor process groups",
@@ -711,10 +711,10 @@ it.each(["settlement", "database writes", "reporting failure"] as const)(
       expect(result.status).toBe(receiptKind === "reporting failure" ? "error" : "ok");
       if (receiptKind === "reporting failure") {
         expect(result.failedStep).toMatchObject({
-          name: "aurotrone doctor",
+          name: "max doctor",
           failureFacts: expect.arrayContaining([
             expect.objectContaining({
-              check: "aurotrone doctor",
+              check: "max doctor",
               message: expect.stringContaining("Doctor progress could not be recorded."),
             }),
           ]),
@@ -777,13 +777,13 @@ it.each([{ reason: "requester-revoked" }] as const)(
       status: "error",
       reason,
       failedStep: {
-        name: "aurotrone doctor",
+        name: "max doctor",
         exitCode: 1,
         ...receiptDetails,
         failureFacts: expect.arrayContaining([
           ...receiptDetails.failureFacts,
           expect.objectContaining({
-            check: "aurotrone doctor",
+            check: "max doctor",
             code: "Error",
             message: "Doctor transport failed after the child settled.",
           }),
@@ -794,7 +794,7 @@ it.each([{ reason: "requester-revoked" }] as const)(
     expect(
       result.failedStep?.stderrTail?.match(/Doctor transport failed after the child settled\./gu),
     ).toHaveLength(1);
-    expect(stepsNamed(result, "aurotrone doctor")).toEqual([result.failedStep]);
+    expect(stepsNamed(result, "max doctor")).toEqual([result.failedStep]);
     assert(resultPath, "Doctor must write its receipt through the production callback");
     await expect(fs.access(resultPath)).rejects.toMatchObject({ code: "ENOENT" });
     await restoreTransactions();

@@ -25,7 +25,7 @@ function renderIssue(
         raw,
         parsed,
         sourceConfig: (options.effective ?? parsed) as ConfigFileSnapshot["sourceConfig"],
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
       },
       "",
     )[0] ?? ""
@@ -53,7 +53,7 @@ it.each<[string, PathSegment[], number | undefined]>([
   ["", ["a"], undefined],
   ["  ", ["a"], undefined],
 ])("locates %j at %j", (raw, segments, expected) => {
-  const match = renderIssue(segments, { raw }).match(/^aurotrone\.json:(\d+) — /);
+  const match = renderIssue(segments, { raw }).match(/^max\.json:(\d+) — /);
   expect(match?.[1] ? Number(match[1]) : undefined).toBe(expected);
 });
 
@@ -81,7 +81,7 @@ it.each([
 ] as const)("locates the value after skipping %s with mixed nesting", (_name, ignored) => {
   const raw = `{\n${ignored}\n target: "bad",\n}`;
   expect(renderIssue(["target"], { raw })).toBe(
-    'aurotrone.json:6 — target: Invalid input, got: "bad"',
+    'max.json:6 — target: Invalid input, got: "bad"',
   );
 });
 
@@ -99,13 +99,13 @@ it.each([
     path: ["gateway", "bind"],
     raw: '{ gateway: { bind: "${BIND}" } }',
     effective: { gateway: { bind: "lan" } },
-    expected: "aurotrone.json:1 — gateway.bind: Invalid input",
+    expected: "max.json:1 — gateway.bind: Invalid input",
   },
   {
     name: "plugin-owned values",
     path: ["plugins", "entries", "vendor.plugin", "config", "accessCode"],
     raw: '{ plugins: { entries: { "vendor.plugin": { config: { accessCode: "private" } } } } }',
-    expected: 'aurotrone.json:1 — plugins.entries["vendor.plugin"].config.accessCode: Invalid input',
+    expected: 'max.json:1 — plugins.entries["vendor.plugin"].config.accessCode: Invalid input',
   },
 ])("omits received values for $name", ({ path, expected, raw, ...options }) => {
   expect(renderIssue(path, { ...options, raw })).toBe(expected);

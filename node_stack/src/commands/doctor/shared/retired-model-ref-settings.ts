@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { resolveMutableAgentEntry } from "../../../agents/agent-scope-config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { mergeAgentModelEntryForConfig } from "../../../config/model-input.js";
 import type { AgentModelEntryConfig } from "../../../config/types.agent-defaults.js";
 import type { ModelRetirementScope } from "./retired-model-ref-repair.types.js";
@@ -40,13 +40,13 @@ export function mergeRetiredModelSettings(params: RetiredModelSettings<unknown>)
 }
 
 export function projectRetiredModelSuccessorConfig(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   agentId: string;
   sourceModelRef: string;
   successorModelRef: string;
   retirementScope: ModelRetirementScope;
   resolveModelRef: (modelRef: string) => string | undefined;
-}): AurotroneConfigWithLegacyRoster {
+}): MaxConfigWithLegacyRoster {
   const { cfg, agentId, sourceModelRef, successorModelRef } = params;
   const entry = resolveMutableAgentEntry(cfg, agentId);
   const inheritedModels = cfg.agents?.defaults?.models;

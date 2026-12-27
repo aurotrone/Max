@@ -7,7 +7,7 @@ import {
 } from "./update-candidate-paths.js";
 
 const stateDir = path.resolve("prepared-update-state");
-const input = { stateDir, config: {}, env: { AUROTRONE_STATE_DIR: stateDir } };
+const input = { stateDir, config: {}, env: { MAX_STATE_DIR: stateDir } };
 beforeEach(() => {
   vi.resetModules();
   // mock-isolation: Fail at the unused import before loading either broad graph.

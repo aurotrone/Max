@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { AssistantMessageEventStreamContract, Context, Model } from "@aurotrone/llm-core";
+import type { AssistantMessageEventStreamContract, Context, Model } from "@max/llm-core";
 import OpenAI from "openai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -92,7 +92,7 @@ function model(params: { provider: string; baseUrl: string }): Model<"openai-res
       contextWindow: 200_000,
       compat: { supportsResponsesContinuation: true },
     }),
-    [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+    [Symbol.for("max.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
   };
 }
 

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   bindGitHubPublicationSource,
   type GitHubPublicationSourceCapability,
@@ -20,9 +20,9 @@ import type {
   PublicationReadOperations,
 } from "./github-publication-worker.types.js";
 import type { PublicationWorkerOperations } from "./github-publication.worker-contract.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import type { MaxStateWorkerContext } from "./max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 
 type MutationCommand = SqliteWorkerCommand<
   Pick<
@@ -39,10 +39,10 @@ type MutationCommand = SqliteWorkerCommand<
 export async function readGitHubPublicationInWorker(
   command: SqliteWorkerCommand<PublicationReadOperations>,
 ) {
-  return await executeExistingAurotroneStateRead({}, command, { current: true });
+  return await executeExistingMaxStateRead({}, command, { current: true });
 }
 
-export function createGitHubPublicationWorkerScope(context: AurotroneStateWorkerContext) {
+export function createGitHubPublicationWorkerScope(context: MaxStateWorkerContext) {
   const work = new AsyncWorkScope();
   let tail: Promise<void> = Promise.resolve();
   let closed = false;
@@ -180,7 +180,7 @@ export function createGitHubPublicationWorkerScope(context: AurotroneStateWorker
               assertCurrent();
             }
           };
-          return await runAurotroneStateWorkerOperation(
+          return await runMaxStateWorkerOperation(
             operationContext,
             async (scope) => {
               const outcome = await scope.execute(captured).then(

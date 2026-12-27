@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   ensureProviderRuntimePluginHandle,
   resolveProviderPluginsForHooks,
@@ -13,7 +13,7 @@ import {
 import type { ProviderNormalizeResolvedModelContext, ProviderPlugin } from "./types.js";
 
 function createProviderModelNormalizationContext(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }) {

@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   buildDefaultControlUiAllowedOrigins,
   hasConfiguredControlUiAllowedOrigins,
@@ -36,7 +36,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "controlUi", "experimental", "auros"],
         message:
-          'gateway.controlUi.experimental.auros moved to gateway.controlUi.experimental.templates. Run "aurotrone doctor --fix".',
+          'gateway.controlUi.experimental.auros moved to gateway.controlUi.experimental.templates. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -63,7 +63,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "controlUi", "toolTitles"],
         message:
-          'gateway.controlUi.toolTitles is retired. Tool activity uses agent-provided descriptions automatically, without utility-model calls. Run "aurotrone doctor --fix" to remove it.',
+          'gateway.controlUi.toolTitles is retired. Tool activity uses agent-provided descriptions automatically, without utility-model calls. Run "max doctor --fix" to remove it.',
       },
     ],
     apply: (raw, changes) => {
@@ -80,7 +80,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "tailscale", "serviceName"],
         message:
-          'gateway.tailscale.serviceName is retired because named Services require persistent background routes that cannot follow the Gateway lifecycle. Run "aurotrone doctor --fix".',
+          'gateway.tailscale.serviceName is retired because named Services require persistent background routes that cannot follow the Gateway lifecycle. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -108,7 +108,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "tailscale", "resetOnExit"],
         message:
-          'gateway.tailscale.resetOnExit is retired because managed routes now follow the Gateway lifecycle automatically. Run "aurotrone doctor --fix".',
+          'gateway.tailscale.resetOnExit is retired because managed routes now follow the Gateway lifecycle automatically. Run "max doctor --fix".',
         match: (value) => typeof value === "boolean",
       },
     ],
@@ -133,7 +133,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "controlUi", "dangerouslyDisableDeviceAuth"],
         message:
-          'gateway.controlUi.dangerouslyDisableDeviceAuth is retired and ignored. Control UI browsers pair through the normal device flow; run "aurotrone doctor --fix" to remove the legacy key.',
+          'gateway.controlUi.dangerouslyDisableDeviceAuth is retired and ignored. Control UI browsers pair through the normal device flow; run "max doctor --fix" to remove the legacy key.',
         match: (value) => typeof value === "boolean",
       },
     ],
@@ -150,7 +150,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "port"],
         message:
-          'gateway.port is outside the valid TCP range (1–65535) and will be removed to avoid startup failure. Run "aurotrone doctor --fix".',
+          'gateway.port is outside the valid TCP range (1–65535) and will be removed to avoid startup failure. Run "max doctor --fix".',
         match: (value) => typeof value === "number" && (value < 1 || value > 65_535),
       },
     ],
@@ -215,7 +215,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_GATEWAY: LegacyConfigMigrationSpec
       {
         path: ["gateway", "bind"],
         message:
-          'gateway.bind host aliases (for example 0.0.0.0/localhost) are legacy; use bind modes (lan/loopback/custom/tailnet/auto) instead. Run "aurotrone doctor --fix".',
+          'gateway.bind host aliases (for example 0.0.0.0/localhost) are legacy; use bind modes (lan/loopback/custom/tailnet/auto) instead. Run "max doctor --fix".',
         match: (value) => normalizeLegacyGatewayBindHostAlias(value) !== null,
         requireSourceLiteral: true,
       },

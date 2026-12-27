@@ -2,7 +2,7 @@
 summary: "Arcee AI setup (auth + model selection)"
 title: "Arcee AI"
 read_when:
-  - You want to use Arcee AI with Aurotrone
+  - You want to use Arcee AI with Max
   - You need the API key env var or CLI auth choice
 ---
 
@@ -15,7 +15,7 @@ and config; Arcee-specific values are below.
 | Property      | Direct                                                  | Via OpenRouter                     |
 | ------------- | ------------------------------------------------------- | ---------------------------------- |
 | Provider id   | `arcee`                                                 | `arcee`                            |
-| Package       | `@aurotrone/arcee-provider`                              | `@aurotrone/arcee-provider`         |
+| Package       | `@max/arcee-provider`                              | `@max/arcee-provider`         |
 | Auth env var  | `ARCEEAI_API_KEY` ([get a key](https://chat.arcee.ai/)) | `OPENROUTER_API_KEY`               |
 | Auth choice   | `--auth-choice arceeai-api-key`                         | `--auth-choice arceeai-openrouter` |
 | Direct flag   | `--arceeai-api-key <key>`                               | `--openrouter-api-key <key>`       |
@@ -41,7 +41,7 @@ All models take text input and support streaming and structured output (JSON
 mode and JSON schema). Tools are disabled on Trinity Large Thinking.
 
 The OpenRouter route exposes `arcee/trinity-large-preview` and
-`arcee/trinity-large-thinking` with the same model refs. Aurotrone sends
+`arcee/trinity-large-thinking` with the same model refs. Max sends
 OpenRouter's `arcee-ai/*` runtime ids (for example
 `arcee-ai/trinity-large-thinking`). OpenRouter does not serve Trinity Mini; use
 the direct API for it.

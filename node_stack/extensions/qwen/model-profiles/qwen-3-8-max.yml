@@ -1,12 +1,12 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: qwen-3-8-max
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/248c4d358f66a1534061eb02a454274282d5ce69/extensions/qwen/index.ts
+    - uri: https://github.com/max/Max/blob/248c4d358f66a1534061eb02a454274282d5ce69/extensions/qwen/index.ts
       revision: 248c4d358f66a1534061eb02a454274282d5ce69
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [qwen]
   runtimes: [embedded]

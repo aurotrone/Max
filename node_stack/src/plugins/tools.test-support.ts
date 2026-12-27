@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureEnvironmentKey } from "../shared/environment-key.js";
 import type { PluginRuntimeLoadContext } from "./runtime/load-context.js";
 
 export function createToolLoadContext(
-  config: AurotroneConfig,
+  config: MaxConfig,
   workspaceDir: string,
   overrides: Partial<PluginRuntimeLoadContext> = {},
 ): PluginRuntimeLoadContext {

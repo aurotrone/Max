@@ -9,34 +9,34 @@ import {
   resolveEnvelopeFormatOptions,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundEventRunnerParams,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
 import {
   bindIngressLifecycleToReplyOptions,
   resolveAgentOutboundIdentity,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConfiguredBindingRoute,
   resolveRuntimeConversationBindingRouteAsync,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
 import {
   resolvePromptHistoryLimit,
   parseStrictNonNegativeInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { createChannelHistoryWindow, type HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/number-runtime";
+import { createChannelHistoryWindow, type HistoryEntry } from "max/plugin-sdk/reply-history";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-group-policy";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeAgentId, resolveChannelContextVisibilityMode } from "../runtime-api.js";
-import type { AurotroneConfig, RuntimeEnv } from "../runtime-api.js";
+import type { MaxConfig, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { buildFeishuAgentBody } from "./bot-agent-body.js";
 import {
@@ -99,7 +99,7 @@ function isFeishuTopicSessionScope(
 }
 
 export async function handleFeishuMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   event: FeishuMessageEvent;
   preparedContent?: string;
   preparedCommandSource?: ChannelCommandSource;
@@ -127,8 +127,8 @@ export async function handleFeishuMessage(params: {
     turnAdoptionLifecycle,
   } = params;
 
-  // SAFETY: config.current() returns the canonical host-validated AurotroneConfig.
-  let cfg = getFeishuRuntime().config.current() as AurotroneConfig;
+  // SAFETY: config.current() returns the canonical host-validated MaxConfig.
+  let cfg = getFeishuRuntime().config.current() as MaxConfig;
   let account = resolveFeishuRuntimeAccount({ cfg, accountId });
   let feishuCfg = account.config;
 
@@ -482,7 +482,7 @@ export async function handleFeishuMessage(params: {
       directPreDispatchTarget ??
       (ctx.suppressReplyTarget || ctx.replyTargetMessageId ? feishuReplyTarget : chatTarget);
     const resolveDirectAuthorization = async (
-      candidateCfg: AurotroneConfig,
+      candidateCfg: MaxConfig,
       mayPair: boolean,
       shouldComputeCommand = core.channel.commands.shouldComputeCommandAuthorized(
         commandProbeBody,
@@ -560,7 +560,7 @@ export async function handleFeishuMessage(params: {
     let effectiveAuthorization = directAuthorization;
     let effectiveCfg = cfg;
     if (isDirect) {
-      const currentCfg = getFeishuRuntime().config.current() as AurotroneConfig;
+      const currentCfg = getFeishuRuntime().config.current() as MaxConfig;
       if (currentCfg !== effectiveCfg) {
         const currentAuthorization = await resolveDirectAuthorization(currentCfg, true);
         if (currentAuthorization.ingress.ingress.admission !== "dispatch") {
@@ -783,7 +783,7 @@ export async function handleFeishuMessage(params: {
           audioTranscript = ctx.content;
         } else {
           try {
-            const { transcribeFirstAudio } = await import("aurotrone/plugin-sdk/media-runtime");
+            const { transcribeFirstAudio } = await import("max/plugin-sdk/media-runtime");
             audioTranscript = await transcribeFirstAudio({
               ctx: {
                 media: audioMedia,

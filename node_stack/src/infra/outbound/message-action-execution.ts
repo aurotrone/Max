@@ -1,5 +1,5 @@
-import { asOptionalRecord as asResultRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord as asResultRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { GatewayErrorDetailCodes } from "../../../packages/gateway-protocol/src/gateway-error-details.js";
 import { stripPlainTextToolCallBlocks } from "../../../packages/tool-call-repair/src/index.js";
 import type { AgentToolResult } from "../../agents/runtime/index.js";
@@ -22,7 +22,7 @@ import {
   runWithSessionSourceScope,
   type SessionSourceAssertion,
 } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeMessagePresentation } from "../../interactive/payload.js";
 import { readBooleanParam } from "../../plugin-sdk/boolean-param.js";
 import { extractToolPayload } from "../../plugin-sdk/tool-payload.js";
@@ -120,7 +120,7 @@ export function projectGatewayQueuedDeliveryResult(error: unknown) {
 }
 
 export async function applyMessageCrossContextMarker(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: ChannelId;
   action: ChannelMessageActionName;
   target: string;

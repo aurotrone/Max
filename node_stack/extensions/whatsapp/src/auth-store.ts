@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { formatCliCommand } from "max/plugin-sdk/cli-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   assertNoSymlinkParents,
   isPathStrictlyInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/file-access-runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
 import {
   info,
   success,
   getChildLogger,
   defaultRuntime,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/runtime-env";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import { resolveOAuthDir } from "./auth-store.runtime.js";
 import {
   assertWebCredsPathRegularFileOrMissing,
@@ -442,7 +442,7 @@ export async function pickWebChannel(
   }
   if (!auth.exists) {
     throw new Error(
-      `No WhatsApp Web session found. Run \`${formatCliCommand("aurotrone channels login --channel whatsapp --verbose")}\` to link.`,
+      `No WhatsApp Web session found. Run \`${formatCliCommand("max channels login --channel whatsapp --verbose")}\` to link.`,
     );
   }
   return choice;

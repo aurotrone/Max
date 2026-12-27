@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { preparePluginAutoEnableSetup } from "../config/plugin-auto-enable.shared.js";
 import {
   resolveBundledCompatActivationInputs,
@@ -57,14 +57,14 @@ import {
 import type { ProviderPlugin } from "./types.js";
 
 export function createProviderRegistryResolver(dependencies: {
-  loadAurotronePlugins: (options: PluginLoadOptions) => PluginRegistry;
+  loadMaxPlugins: (options: PluginLoadOptions) => PluginRegistry;
   acquirePluginRegistryForInspection: (
     options: PluginLoadOptions,
   ) => Promise<{ registry: PluginRegistry; release: () => Promise<void> }>;
   resolveRuntimePluginRegistry: (options?: PluginLoadOptions) => PluginRegistry | undefined;
   isPluginRegistryLoadInFlight: (options?: PluginLoadOptions) => boolean;
 }) {
-  const { loadAurotronePlugins, resolveRuntimePluginRegistry, isPluginRegistryLoadInFlight } =
+  const { loadMaxPlugins, resolveRuntimePluginRegistry, isPluginRegistryLoadInFlight } =
     dependencies;
   type ProviderResolutionInputs = Parameters<typeof resolvePluginProviderRegistryCore>[0] & {
     env: NodeJS.ProcessEnv;
@@ -587,7 +587,7 @@ export function createProviderRegistryResolver(dependencies: {
     }
     const registry =
       params.mode === "setup" || params.registryScope === "exact"
-        ? loadAurotronePlugins(loadOptions)
+        ? loadMaxPlugins(loadOptions)
         : resolveRuntimePluginRegistry(loadOptions);
     if (!registry) {
       return undefined;

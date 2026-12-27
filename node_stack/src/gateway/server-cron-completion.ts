@@ -1,7 +1,7 @@
 import type { NormalizeReplySkipReason } from "../auto-reply/reply/normalize-reply-skip-reason.js";
 import type { CliDeps } from "../cli/deps.types.js";
 import { resolveControlUiAutomationRunUrl } from "../config/control-ui-link-base.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { commitCronConversationResult } from "../cron/conversation-result.js";
 import type { CronCompletionDeliveryFence } from "../cron/delivery-attempt-fence.js";
@@ -57,12 +57,12 @@ export async function finalizeCronCompletionAnnouncement(params: {
   runStartedAtMs?: number;
   abortSignal?: AbortSignal;
   deps: CliDeps;
-  resolveCronAgent: (requested?: string | null) => { agentId: string; cfg: AurotroneConfig };
+  resolveCronAgent: (requested?: string | null) => { agentId: string; cfg: MaxConfig };
   logger: ReturnType<typeof getChildLogger>;
   label: string;
   traceResolvedFailure?: boolean;
 }) {
-  let agent: { agentId: string; cfg: AurotroneConfig } | undefined;
+  let agent: { agentId: string; cfg: MaxConfig } | undefined;
   const resolveAgent = () =>
     (agent ??= params.resolveCronAgent(tryResolveCronJobEffectiveAgentId(params.job)));
   const owner = cronDeliveryUsesDefaultDestination(params.job, resolveCronDeliveryMode(params.job))

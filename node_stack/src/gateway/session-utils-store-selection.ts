@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isInternalSessionEffectsKey } from "../config/sessions/internal-session-key.js";
 import { canonicalSessionKeyMigrationRequiredError } from "../config/sessions/session-canonical-key.js";
 import type {

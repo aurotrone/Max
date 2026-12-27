@@ -3,8 +3,8 @@ import {
   isSessionProjectionErrorMessage,
   readSessionMessageIdentity,
   reduceSessionProjectionRunEvent,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { projectAssistantDisplayContent } from "../../../../src/shared/assistant-display-content.js";
 import { resolveAssistantMessagePhase } from "../../../../src/shared/chat-message-content.js";
 import { t } from "../../i18n/index.ts";
@@ -160,7 +160,7 @@ export function handleChatGatewayEvent(
     injectedMessageId && incomingFinalMessage
       ? {
           ...incomingFinalMessage,
-          __aurotrone: { ...asRecord(incomingFinalMessage["__aurotrone"]), id: injectedMessageId },
+          __max: { ...asRecord(incomingFinalMessage["__max"]), id: injectedMessageId },
         }
       : incomingFinalMessage;
   const hasPrivateDisplay = hasPrivateChatDisplay(normalizedFinalMessage);

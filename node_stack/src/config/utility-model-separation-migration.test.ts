@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfigWithLegacyRoster } from "./legacy.roster.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfigWithLegacyRoster } from "./legacy.roster.js";
+import type { MaxConfig } from "./types.max.js";
 import {
   hasUtilityModelSeparationMigrationMarker,
   LEGACY_IMPLICIT_PRIMARY_MODEL_REF,
@@ -10,7 +10,7 @@ import {
 } from "./utility-model-separation-migration.js";
 import { localProvider } from "./utility-model-separation.test-support.js";
 
-function legacyConfig(): AurotroneConfig {
+function legacyConfig(): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -40,13 +40,13 @@ describe("utility model separation migration", () => {
       kind === "builtin-object"
         ? { primary: "remote/utility", fallbacks: ["remote/backup"] }
         : "remote/utility";
-    const previous: AurotroneConfig = builtin
+    const previous: MaxConfig = builtin
       ? { agents: { defaults: { utilityModel }, entries: { worker: {} } } }
       : legacyConfig();
     if (kind.startsWith("small@")) {
       expectDefined(previous.models?.providers?.["local-fixture"]?.models[0], "model").id = kind;
     }
-    expect(resolveUtilityModelSeparationError(previous)).toContain("aurotrone doctor --fix");
+    expect(resolveUtilityModelSeparationError(previous)).toContain("max doctor --fix");
     const original = structuredClone(previous);
     const next = { ...previous };
     if (kind === "added-provider") {
@@ -110,7 +110,7 @@ describe("utility model separation migration", () => {
       worker: { utilityModel: "remote/utility", model: { fallbacks: ["backup/model"] } },
       disabled: { utilityModel: "" },
     };
-    const config: AurotroneConfigWithLegacyRoster = {
+    const config: MaxConfigWithLegacyRoster = {
       agents:
         kind === "entries"
           ? { entries }
@@ -135,7 +135,7 @@ describe("utility model separation migration", () => {
     "respects primary intent from %s",
     (scope) => {
       const fresh = scope === "empty-source" || scope === "converted";
-      let previous: AurotroneConfig = scope === "empty-source" ? {} : legacyConfig();
+      let previous: MaxConfig = scope === "empty-source" ? {} : legacyConfig();
       if (scope === "converted") {
         previous = materializeUtilityModelSeparation(previous).config;
       } else if (scope === "explicit") {

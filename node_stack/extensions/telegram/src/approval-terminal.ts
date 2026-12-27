@@ -1,13 +1,13 @@
-import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ApprovalResolveResult } from "max/plugin-sdk/approval-gateway-runtime";
 import type {
   ExpiredApprovalView,
   ResolvedApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
 import {
   buildSystemAgentApprovalResolvedText,
   formatApprovalDecisionLabel,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/approval-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
 
 const TELEGRAM_APPROVAL_DETAIL_MAX_CHARS = 2_800;
 const TELEGRAM_APPROVAL_ID_MAX_CHARS = 512;
@@ -67,13 +67,13 @@ export function buildTelegramCanonicalApprovalTerminalText(params: {
   const approval = params.result.approval;
   if (approval.presentation?.kind === "system-agent" && params.result.applied) {
     if (approval.status === "allowed") {
-      return `✅ Aurotrone change approved. Applying: ${truncateDetail(approval.presentation.description)}`;
+      return `✅ Max change approved. Applying: ${truncateDetail(approval.presentation.description)}`;
     }
     return {
       cancelled:
-        "⚠️ Aurotrone change was cancelled because its run ended. No change was made. Retry.",
-      denied: "❌ Aurotrone change denied. No change was made.",
-      expired: "⏱️ Aurotrone change expired. No change was made.",
+        "⚠️ Max change was cancelled because its run ended. No change was made. Retry.",
+      denied: "❌ Max change denied. No change was made.",
+      expired: "⏱️ Max change expired. No change was made.",
     }[approval.status];
   }
   const approvalId = approval.id || params.fallbackApprovalId;
@@ -139,7 +139,7 @@ export function buildTelegramNativeResolvedApprovalText(view: ResolvedApprovalVi
 
 export function buildTelegramNativeExpiredApprovalText(view: ExpiredApprovalView): string {
   if (view.approvalKind === "system-agent") {
-    return "⏱️ Aurotrone change expired. No change was made.";
+    return "⏱️ Max change expired. No change was made.";
   }
   const label = view.approvalKind === "exec" ? "Exec" : "Plugin";
   const lines = [`⏱️ ${label} approval expired`, "Recorded result: Expired"];

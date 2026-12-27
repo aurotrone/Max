@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveUserFilesystemPath } from "../infra/home-dir.js";
 
 const GIT_SPEC_PREFIX = "git:";

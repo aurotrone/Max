@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
@@ -8,7 +8,7 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { GATEWAY_SERVER_CAPS } from "../../packages/gateway-protocol/src/server-capabilities.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { GatewayRequestFunction } from "../gateway/call.js";
 import { MODEL_RUN_OUTPUT } from "../gateway/events.js";
 import type { OperatorScope } from "../gateway/operator-scopes.js";
@@ -36,14 +36,14 @@ export function holdsOfflineLocalState(methods: readonly string[]): boolean {
   const selected = resolveStateDir(process.env);
   const root = resolveIdentityPathViaExistingAncestorSync(selected);
   return scope.holdsOfflineTarget(
-    path.join(root, "state", "aurotrone.sqlite"),
+    path.join(root, "state", "max.sqlite"),
     resolveConfigPath(process.env, selected),
   );
 }
 
 type LocalMutationScope = {
   env: NodeJS.ProcessEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   signal: AbortSignal;
   assertCurrent: () => void;
   localGatewayAbsent?: true;
@@ -114,8 +114,8 @@ export async function runWithLocalStateOwner<T>(params: {
   const stateDir = resolveIdentityPathViaExistingAncestorSync(selectedStateDir);
   const env = {
     ...selectedEnv,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: resolveConfigPath(selectedEnv, selectedStateDir),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: resolveConfigPath(selectedEnv, selectedStateDir),
   };
   const { params: input, timeoutMs = 600_000 } = params;
   const scopes: OperatorScope[] = [...(params.scopes ?? ["operator.admin"])];
@@ -132,16 +132,16 @@ export async function runWithLocalStateOwner<T>(params: {
         resolveGatewayLockPaths,
       },
       { captureGatewayStateOwner, tryBorrowGatewayStateOwner },
-      { createAurotroneDatabaseMaintenanceScope },
+      { createMaxDatabaseMaintenanceScope },
       { getScopedDatabaseEngineSelection, withDatabaseEngineSelection },
     ] = await Promise.all([
       import("../infra/gateway-lock.js"),
       import("../infra/gateway-state-owner.js"),
-      import("../state/aurotrone-state-db-async-lifecycle.js"),
+      import("../state/max-state-db-async-lifecycle.js"),
       import("../infra/database-engine/context.js"),
     ]);
     const paths = resolveGatewayLockPaths(env);
-    const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(paths.stateDir, "state", "max.sqlite");
     const assertTargetCurrent = () => {
       controller.signal.throwIfAborted();
       params.assertTargetCurrent?.();
@@ -151,13 +151,13 @@ export async function runWithLocalStateOwner<T>(params: {
         ? `This command is offline-only. ${params.onlineAlternative ? `${params.onlineAlternative} ` : ""}`
         : "Update the Gateway or fix authentication and retry. " +
           (params.requireLocalBackendSharedAuth
-            ? "Provide the Gateway's shared secret through AUROTRONE_GATEWAY_TOKEN or AUROTRONE_GATEWAY_PASSWORD in this CLI process; device pairing is not a substitute. "
+            ? "Provide the Gateway's shared secret through MAX_GATEWAY_TOKEN or MAX_GATEWAY_PASSWORD in this CLI process; device pairing is not a substitute. "
             : "")) +
       "To run offline, stop the Gateway through its service owner, wait for ownership to release, then rerun this exact command.";
     const refuse = (cause: unknown): never => {
       throw new LocalStateOwnerError(
         "OWNER_UNAVAILABLE",
-        `Cannot admit ${params.method} for ${params.target} in state root ${paths.stateDir}: ${redactSensitiveUrlLikeString(formatErrorMessage(cause))}. No local mutation was attempted. Inspect aurotrone gateway status. ${guidance}`,
+        `Cannot admit ${params.method} for ${params.target} in state root ${paths.stateDir}: ${redactSensitiveUrlLikeString(formatErrorMessage(cause))}. No local mutation was attempted. Inspect max gateway status. ${guidance}`,
         cause,
       );
     };
@@ -184,7 +184,7 @@ export async function runWithLocalStateOwner<T>(params: {
       assertCurrent();
       const { loadConfig } = await import("../config/config.js");
       assertCurrent();
-      let config: AurotroneConfig | undefined;
+      let config: MaxConfig | undefined;
       let active = true;
       const holdsOfflineTarget = acquiredOffline
         ? (selectedDatabasePath: string, selectedConfigPath: string) => {
@@ -340,7 +340,7 @@ export async function runWithLocalStateOwner<T>(params: {
         if (owner.role === "agent-embedded") {
           throw new LocalStateOwnerError(
             "OWNER_UNAVAILABLE",
-            `Another local Aurotrone command (PID ${owner.pid}) is using your data. Wait for it to finish, then try again.`,
+            `Another local Max command (PID ${owner.pid}) is using your data. Wait for it to finish, then try again.`,
           );
         }
         return refuse(new Error("This operation requires exclusive offline state ownership"));
@@ -412,7 +412,7 @@ export async function runWithLocalStateOwner<T>(params: {
         assertTargetCurrent();
         const snapshot = await createConfigIO({
           env,
-          configPath: env.AUROTRONE_CONFIG_PATH,
+          configPath: env.MAX_CONFIG_PATH,
           observe: false,
           pluginValidation: "core-only",
         }).readConfigFileSnapshot();
@@ -448,7 +448,7 @@ export async function runWithLocalStateOwner<T>(params: {
       const resources =
         params.databasePortMaintenance || params.databaseAccess === "none"
           ? undefined
-          : createAurotroneDatabaseMaintenanceScope({
+          : createMaxDatabaseMaintenanceScope({
               assertOwnerCurrent: () => lock.assertCurrent(),
               assertDatabaseAccess: lock.assertDatabaseAccess,
             });

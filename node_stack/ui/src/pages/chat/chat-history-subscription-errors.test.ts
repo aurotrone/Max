@@ -205,7 +205,7 @@ it.each(["dispose", "selection", "capability", "deadline"] as const)(
       expect(subscribeMessages.mock.calls.length).toBeLessThan(20);
       expect(historyLoad(state)).toMatchObject({
         phase: "failed",
-        message: "The session changed while Aurotrone was connecting to live updates. Try again.",
+        message: "The session changed while Max was connecting to live updates. Try again.",
         retryable: true,
       });
       expect(state.sessionsError).toBeNull();

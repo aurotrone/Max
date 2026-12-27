@@ -1,18 +1,18 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { AgentDeletionCleanupWorkerAuthority } from "./agent-deletion-cleanup.types.js";
 import type { AgentDeletionWorkerGuard } from "./agent-deletion-worker-contract.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "./aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
-import type { WorkerLeaseScope } from "./aurotrone-state-lease-worker-owner.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "./max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "./max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
+import type { WorkerLeaseScope } from "./max-state-lease-worker-owner.js";
 
 type AgentDeletionCleanupRow = {
   agentId: string;
@@ -37,15 +37,15 @@ type AgentDeletionDatabaseCleanupScope = {
 };
 
 const databaseCleanup = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDeletionDatabaseCleanup"),
+  Symbol.for("max.agentDeletionDatabaseCleanup"),
   () => new AsyncLocalStorage<AgentDeletionDatabaseCleanupScope>(),
 );
 const cleanupHandles = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDeletionDatabaseCleanupHandles"),
-  () => new Map<AurotroneAgentDatabase, AgentDeletionDatabaseCleanupScope>(),
+  Symbol.for("max.agentDeletionDatabaseCleanupHandles"),
+  () => new Map<MaxAgentDatabase, AgentDeletionDatabaseCleanupScope>(),
 );
 const cleanupExecutions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDeletionDatabaseCleanupExecutions"),
+  Symbol.for("max.agentDeletionDatabaseCleanupExecutions"),
   () => new Map<object, AgentDeletionDatabaseCleanupScope>(),
 );
 
@@ -238,20 +238,20 @@ export function withAgentDeletionWorkerDatabaseCleanup<T>(
 }
 
 export function getAgentDeletionDatabaseCleanup(
-  params: AurotroneAgentDatabaseOptions & { statePath?: string },
+  params: MaxAgentDatabaseOptions & { statePath?: string },
 ): AgentDeletionDatabaseCleanupScope | undefined {
   const scope = databaseCleanup.getStore();
   if (!scope) {
     return undefined;
   }
-  const pathname = resolveAurotroneAgentSqlitePath(params);
+  const pathname = resolveMaxAgentSqlitePath(params);
   if (
     scope.agentId !== normalizeAgentId(params.agentId) ||
     (scope.path !== pathname && scope.canonicalPath !== pathname)
   ) {
     return undefined;
   }
-  const statePath = params.statePath ?? resolveAurotroneStateSqlitePath(params.env ?? process.env);
+  const statePath = params.statePath ?? resolveMaxStateSqlitePath(params.env ?? process.env);
   if (scope.statePath !== path.resolve(statePath)) {
     throw new Error("Agent deletion database cleanup belongs to another state database.");
   }
@@ -274,8 +274,8 @@ export function captureAgentDeletionResourceOwner(
 }
 
 export function assertAgentDeletionDatabaseCleanupAccess(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
 ): void {
   const scope = getAgentDeletionDatabaseCleanup(options);
   const owner = cleanupHandles.get(database);
@@ -286,10 +286,10 @@ export function assertAgentDeletionDatabaseCleanupAccess(
 }
 
 export function assertAgentDeletionCleanupAliases(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   isSamePath: (left: string, right: string) => boolean,
 ): void {
-  const pathname = resolveAurotroneAgentSqlitePath(options);
+  const pathname = resolveMaxAgentSqlitePath(options);
   for (const owned of cleanupHandles.keys()) {
     if (isSamePath(owned.path, pathname)) {
       assertAgentDeletionDatabaseCleanupAccess(owned, options);
@@ -304,7 +304,7 @@ export function assertAgentDeletionCleanupAliases(
 
 export function assertAgentDeletionExecutionCleanupAccess(
   execution: object,
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
 ): void {
   const owner = cleanupExecutions.get(execution);
   const scope = getAgentDeletionDatabaseCleanup(options);
@@ -316,7 +316,7 @@ export function assertAgentDeletionExecutionCleanupAccess(
 
 export function registerAgentDeletionExecutionCleanup(
   execution: object,
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   close: () => Promise<void>,
 ): void {
   const scope = getAgentDeletionDatabaseCleanup(options);
@@ -335,8 +335,8 @@ export function registerAgentDeletionExecutionCleanup(
 }
 
 export function registerAgentDeletionDatabaseCleanup(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
 ): AgentDeletionDatabaseCleanupScope | undefined {
   const scope = getAgentDeletionDatabaseCleanup(options);
   scope?.assertCurrent();
@@ -347,6 +347,6 @@ export function registerAgentDeletionDatabaseCleanup(
   return scope;
 }
 
-export function releaseAgentDeletionDatabaseCleanup(database: AurotroneAgentDatabase): void {
+export function releaseAgentDeletionDatabaseCleanup(database: MaxAgentDatabase): void {
   cleanupHandles.delete(database);
 }

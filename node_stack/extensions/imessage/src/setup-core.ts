@@ -2,13 +2,13 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveAccountKey,
-} from "aurotrone/plugin-sdk/account-resolution";
-import { parseAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+} from "max/plugin-sdk/account-resolution";
+import { parseAllowFromEntries } from "max/plugin-sdk/allow-from";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   defineChannelSetupContract,
   type ChannelSetupInput,
-} from "aurotrone/plugin-sdk/channel-setup";
+} from "max/plugin-sdk/channel-setup";
 import {
   createCliPathTextInput,
   createDelegatedSetupWizardProxy,
@@ -21,10 +21,10 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type ChannelSetupWizardTextInput,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultIMessageAccountId, resolveIMessageAccount } from "./accounts.js";
 import { IMESSAGE_CHAT_TARGET_PREFIX_RE } from "./normalize.js";
 import { normalizeIMessageHandle } from "./targets.js";
@@ -33,7 +33,7 @@ const t = createSetupTranslator();
 
 const channel = "imessage" as const;
 
-export const IMESSAGE_INSTALL_COMMAND = "brew install aurotrone/tap/imsg";
+export const IMESSAGE_INSTALL_COMMAND = "brew install max/tap/imsg";
 export const IMESSAGE_UPDATE_COMMAND = "brew update && brew upgrade imsg";
 
 const HOMEBREW_IMSG_PATHS = new Set([
@@ -144,13 +144,13 @@ export function createIMessageCliPathTextInput(
 export const imessageCompletionNote = {
   title: "iMessage next steps",
   lines: [
-    "For the usual setup, run Aurotrone on the Mac signed into Messages.",
+    "For the usual setup, run Max on the Mac signed into Messages.",
     "If the Gateway runs elsewhere, set cliPath to a transparent SSH wrapper that runs imsg on the Messages Mac.",
     `Install imsg on the Messages Mac: ${IMESSAGE_INSTALL_COMMAND}`,
     `Update imsg after imsg fixes or missing-capability errors: ${IMESSAGE_UPDATE_COMMAND}`,
     "Private API mode is strongly encouraged for replies, tapbacks, effects, polls, attachments, and group actions.",
-    "After Private API setup, run `imsg launch`, then `aurotrone channels status --probe`.",
-    "Give Aurotrone Full Disk Access to the Messages database.",
+    "After Private API setup, run `imsg launch`, then `max channels status --probe`.",
+    "Give Max Full Disk Access to the Messages database.",
     "Grant Automation permission for Messages when prompted.",
     "List chats with: imsg chats --limit 20",
     `Docs: ${formatDocsLink("/channels/imessage", "imessage")}`,
@@ -224,7 +224,7 @@ const imessageSetupStatusLabels = {
 
 export const imessageSetupStatusBase = {
   ...imessageSetupStatusLabels,
-  resolveConfigured: ({ cfg, accountId }: { cfg: AurotroneConfig; accountId?: string }) =>
+  resolveConfigured: ({ cfg, accountId }: { cfg: MaxConfig; accountId?: string }) =>
     resolveIMessageAccount({ cfg, accountId }).configured,
 };
 
@@ -245,6 +245,6 @@ export function createIMessageSetupWizardProxy(loadWizard: () => Promise<Channel
     ],
     completionNote: imessageCompletionNote,
     dmPolicy: imessageDmPolicy,
-    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: MaxConfig) => setSetupChannelEnabled(cfg, channel, false),
   });
 }

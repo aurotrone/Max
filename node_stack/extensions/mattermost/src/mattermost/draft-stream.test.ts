@@ -1,10 +1,10 @@
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createChannelProgressDraftCompositor,
   createLivePreviewLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { MattermostClient } from "./client.js";
 import { createMattermostDraftStream } from "./draft-stream.js";

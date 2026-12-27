@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { assert, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow, SessionMembersListEvidenceResult } from "../../api/types.ts";
@@ -360,7 +360,7 @@ it("renders enabled Archive and Delete in the reconnecting header menu", async (
   const h = await setup();
   h.disconnect();
   h.draw();
-  const menu = h.header.querySelector("aurotrone-chat-header-session-menu");
+  const menu = h.header.querySelector("max-chat-header-session-menu");
   assert(menu);
   await openNativeMenu(menu, "toggle-archived");
   expect(menu.querySelector<HTMLButtonElement>('[data-value="toggle-archived"]')?.disabled).toBe(
@@ -379,7 +379,7 @@ it.each(["toggle-archived", "delete"] as const)(
     h.pane.onSessionDeleted = vi.fn();
     h.disconnect();
     h.draw();
-    const menu = h.header.querySelector("aurotrone-chat-header-session-menu");
+    const menu = h.header.querySelector("max-chat-header-session-menu");
     assert(menu);
     if (action === "delete") {
       await selectNativeMenu(menu, "submenu:advanced");

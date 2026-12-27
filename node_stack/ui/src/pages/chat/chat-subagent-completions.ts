@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   unwrapToolCallForDisplay,
   unwrapToolResultTextForDisplay,
@@ -43,7 +43,7 @@ function rebuildProjectedCompletion(source: unknown, completions: readonly Subag
   return continuation
     ? {
         ...receipt,
-        __aurotrone: { ...receipt["__aurotrone"], continuation: { source: continuation } },
+        __max: { ...receipt["__max"], continuation: { source: continuation } },
       }
     : receipt;
 }
@@ -64,7 +64,7 @@ export function omitRepeatedSubagentStops(items: ChatItem[]): ChatItem[] {
   const suppressed = new Set<ToolCard>();
   for (const [index, item] of items.entries()) {
     const message = item.kind === "message" ? asOptionalRecord(item.message) : undefined;
-    if (!message || asOptionalRecord(message["__aurotrone"])?.catalogSource === true) {
+    if (!message || asOptionalRecord(message["__max"])?.catalogSource === true) {
       continue;
     }
     for (const card of extractToolCardsCached(message)) {
@@ -146,10 +146,10 @@ function insertCollectedSubagentCompletions(
       continue;
     }
     const raw = asOptionalRecord(item.message);
-    if (asOptionalRecord(raw?.["__aurotrone"])?.catalogSource === true) {
+    if (asOptionalRecord(raw?.["__max"])?.catalogSource === true) {
       continue;
     }
-    if (raw?.["__aurotroneToolStreamLive"] && raw["__aurotroneToolStreamResultReceived"] !== true) {
+    if (raw?.["__maxToolStreamLive"] && raw["__maxToolStreamResultReceived"] !== true) {
       continue;
     }
     if (!raw) {
@@ -198,7 +198,7 @@ function insertCollectedSubagentCompletions(
           timestamp,
           derived: true,
         });
-        message["__aurotrone"] = { ...message["__aurotrone"], id: key };
+        message["__max"] = { ...message["__max"], id: key };
         completed.push({ key, message });
       }
       return completed;
@@ -312,8 +312,8 @@ export function projectSubagentCompletions(
           ...item,
           message: {
             ...message,
-            __aurotrone: {
-              ...asOptionalRecord(message?.["__aurotrone"]),
+            __max: {
+              ...asOptionalRecord(message?.["__max"]),
               continuation: { source: continuation.source },
             },
           },

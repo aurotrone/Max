@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginLogger } from "./logger-types.js";
 import type { PluginRuntime } from "./runtime/types.js";
 
-export type PluginConfigMigration = (config: AurotroneConfig) =>
+export type PluginConfigMigration = (config: MaxConfig) =>
   | {
-      config: AurotroneConfig;
+      config: MaxConfig;
       changes: string[];
     }
   | null
@@ -89,7 +89,7 @@ export type MigrationConfigRuntime = Pick<
 >;
 
 export type MigrationProviderContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime?: PluginRuntime;
   configRuntime?: MigrationConfigRuntime;
   logger: PluginLogger;
@@ -123,6 +123,6 @@ export type MigrationProviderPlugin = {
 };
 
 export type PluginSetupAutoEnableProbe = (ctx: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }) => string | string[] | null | undefined;

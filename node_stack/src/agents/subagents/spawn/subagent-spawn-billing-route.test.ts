@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
@@ -135,7 +135,7 @@ describe("resolveSpawnBillingRoute credential projection", () => {
         provider: "anthropic",
         model: "claude-opus-4-6",
       }),
-    ).resolves.toEqual({ resolvedRuntime: "aurotrone", ...expected });
+    ).resolves.toEqual({ resolvedRuntime: "max", ...expected });
   });
 
   it("keeps a CLI backend's own login native, like session_status", async () => {
@@ -178,7 +178,7 @@ describe("resolveSpawnBillingRoute", () => {
           provider: "anthropic",
           model: "claude-opus-4-6",
         }),
-      ).resolves.toEqual({ resolvedRuntime: "aurotrone", resolvedAuth: "unknown" });
+      ).resolves.toEqual({ resolvedRuntime: "max", resolvedAuth: "unknown" });
     } finally {
       storeMocks.fail = false;
     }
@@ -186,7 +186,7 @@ describe("resolveSpawnBillingRoute", () => {
 });
 
 function preparedOwner(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   entries: ModelCatalogEntry[];
   authModes: Record<string, unknown>;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -216,7 +216,7 @@ function restoreRegistry() {
 }
 
 describe("resolveSpawnBillingRoute with a prepared Codex login", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { codex: { enabled: true } } },
     agents: { defaults: { models: { "openai/gpt-5.4": { agentRuntime: { id: "codex" } } } } },
   };
@@ -258,7 +258,7 @@ describe("resolveSpawnBillingRoute with a prepared Codex login", () => {
 });
 
 describe("resolveSpawnBillingRoute with a prepared Claude CLI login", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: {
         models: { "anthropic/claude-haiku-4-5": { agentRuntime: { id: "claude-cli" } } },
@@ -333,7 +333,7 @@ describe("resolveSpawnBillingRoute with transport-dependent harness selection", 
     const spawn = () =>
       resolveSpawnBillingRoute({ cfg: {}, agentId: "main", provider: "fixture", model: "fx" });
     storeMocks.owner = preparedOwner({ config: {}, entries: [], authModes: {} });
-    await expect(spawn()).resolves.toMatchObject({ resolvedRuntime: "aurotrone" });
+    await expect(spawn()).resolves.toMatchObject({ resolvedRuntime: "max" });
     storeMocks.owner = preparedOwner({
       config: {},
       entries: [

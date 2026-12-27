@@ -1,8 +1,8 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/provider-web-search-contract";
 import { PARALLEL_FREE_SESSION_ID_MAX_LENGTH } from "./parallel-free-web-search-provider.shared.js";
 import { ParallelSearchSchema } from "./parallel-web-search-provider.js";
 
@@ -32,7 +32,7 @@ export function createParallelFreeWebSearchProvider(): WebSearchProviderPlugin {
     envVars: [],
     placeholder: "(no key needed)",
     signupUrl: "https://parallel.ai",
-    docsUrl: "https://docs.aurotrone.ai/tools/parallel-search",
+    docsUrl: "https://docs.max.ai/tools/parallel-search",
     credentialPath: "",
     ...createWebSearchProviderContractFields({
       credentialPath: "",

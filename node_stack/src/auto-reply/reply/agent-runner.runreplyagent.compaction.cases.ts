@@ -39,7 +39,7 @@ export function registerReplyCompactionCases({ createMinimalRun, state }: Compac
       if (!payload) {
         throw new Error("expected payload");
       }
-      expect(payload.text).toContain("Aurotrone couldn’t shorten this chat enough to continue");
+      expect(payload.text).toContain("Max couldn’t shorten this chat enough to continue");
       expect(payload.text).toContain("Switch to a model that can handle more chat history");
       expect(payload.text).not.toMatch(/\/(?:compact|new)/);
     });
@@ -62,7 +62,7 @@ export function registerReplyCompactionCases({ createMinimalRun, state }: Compac
       if (!payload) {
         throw new Error("expected payload");
       }
-      expect(payload.text).toContain("Aurotrone couldn’t shorten this chat enough to continue");
+      expect(payload.text).toContain("Max couldn’t shorten this chat enough to continue");
       expect(payload.text).toContain("Switch to a model that can handle more chat history");
       expect(payload.text).not.toMatch(/\/(?:compact|new)/);
     });

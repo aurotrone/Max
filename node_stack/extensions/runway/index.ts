@@ -1,12 +1,12 @@
-import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "max/plugin-sdk/blob-runtime";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { extensionForMime, getFileExtension } from "aurotrone/plugin-sdk/media-mime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
+} from "max/plugin-sdk/media-generation-runtime";
+import { extensionForMime, getFileExtension } from "max/plugin-sdk/media-mime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-entry";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -14,21 +14,21 @@ import {
   postJsonResponse,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type GeneratedVideoAsset,
   type VideoGenerationRequest,
   type VideoGenerationResult,
   type VideoGenerationSourceAsset,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 
 const DEFAULT_RUNWAY_BASE_URL = "https://api.dev.runwayml.com";
 const DEFAULT_RUNWAY_MODEL = "gen4.5";

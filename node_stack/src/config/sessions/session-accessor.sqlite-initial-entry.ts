@@ -1,8 +1,8 @@
 import {
-  deferAurotroneAgentPostCommitPublication,
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import type {
   SessionAccessScope,
   SessionTranscriptWriteScope,
@@ -22,7 +22,7 @@ import {
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function ensureSessionEntryInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ReturnType<typeof resolveSqliteScope>,
   scope: Pick<SessionTranscriptWriteScope, "expectedWriterRunId" | "expectedOwner">,
   entry: SessionEntry,
@@ -80,7 +80,7 @@ export function ensureSessionEntrySync(
   const resolved = resolveSqliteScope(fencedScope);
   assertCanonicalSessionKeyWrite(resolved.sessionKey, resolved.agentId);
   let owned = false;
-  const publishCommitted = runAurotroneAgentWriteTransaction(
+  const publishCommitted = runMaxAgentWriteTransaction(
     (database) => {
       assertOwnedTranscriptWriteCommit({ ...fencedScope, sessionId: entry.sessionId });
       const committed = ensureSessionEntryInTransaction(
@@ -103,7 +103,7 @@ export function ensureSessionEntrySync(
       if (initializing && committed.fence) {
         const fence = committed.fence;
         if (
-          !deferAurotroneAgentPostCommitPublication(database, () => {
+          !deferMaxAgentPostCommitPublication(database, () => {
             try {
               initialWriter.recordCommitted(fence);
             } finally {

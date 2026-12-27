@@ -13,7 +13,7 @@ vi.mock("../config/config.js", () => ({
   readConfigFileSnapshotForWrite: vi.fn(),
 }));
 
-const configPath = "/synthetic/aurotrone.json";
+const configPath = "/synthetic/max.json";
 const invalidSnapshot = {
   ...baseConfigSnapshot,
   path: configPath,
@@ -31,7 +31,7 @@ const runtime = () => ({
 });
 async function withJsonOutput<T>(run: () => Promise<T>) {
   return withConsoleLogsRoutedToStderrForJson(
-    ["node", "aurotrone", "agents", "list", "--json"],
+    ["node", "max", "agents", "list", "--json"],
     async () => {
       applyResolvedCommandOutputMode(true);
       return await run();
@@ -41,8 +41,8 @@ async function withJsonOutput<T>(run: () => Promise<T>) {
 }
 const expectedFailure = {
   ok: false,
-  error: { type: "cli_error", message: `Aurotrone config is invalid: ${configPath}` },
-  repairHint: "Run `aurotrone doctor --fix` to repair, then retry.",
+  error: { type: "cli_error", message: `Max config is invalid: ${configPath}` },
+  repairHint: "Run `max doctor --fix` to repair, then retry.",
   issues: [
     { path: "<root>", message: "Invalid root" },
     { path: "mode", message: "Choose", allowedValues: ["local"], allowedValuesHiddenCount: 2 },

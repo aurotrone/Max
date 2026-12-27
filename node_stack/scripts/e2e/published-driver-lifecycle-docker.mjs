@@ -10,10 +10,10 @@ import { hasUnjoinedWork, runManagedCommand } from "../lib/managed-child-process
 
 assert.equal(process.platform, "linux", "Run the Docker lifecycle regression on a Linux host");
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-driver-lifecycle-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-published-driver-lifecycle-"));
 const id = randomUUID();
-const image = `aurotrone-driver-lifecycle-${id}`;
-const base = process.env.AUROTRONE_DOCKER_E2E_IMAGE || `${image}-base`;
+const image = `max-driver-lifecycle-${id}`;
+const base = process.env.MAX_DOCKER_E2E_IMAGE || `${image}-base`;
 const env = { ...process.env, TMPDIR: path.join(root, "tmp") };
 fs.mkdirSync(env.TMPDIR);
 fs.chmodSync(root, 0o755);
@@ -120,9 +120,9 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           env: {
             ...env,
             CELL_DEADLINE_EPOCH_SECONDS: String(Math.floor(Date.now() / 1000) + seconds),
-            AUROTRONE_DOCKER_E2E_IMAGE: image,
-            AUROTRONE_SKIP_DOCKER_BUILD: "1",
-            AUROTRONE_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
+            MAX_DOCKER_E2E_IMAGE: image,
+            MAX_SKIP_DOCKER_BUILD: "1",
+            MAX_DOCKER_E2E_REQUIRE_LOCAL_IMAGE: "1",
           },
         },
       );
@@ -192,7 +192,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
   }
   if (!failures.some(hasUnjoinedWork)) {
     try {
-      const images = process.env.AUROTRONE_DOCKER_E2E_IMAGE ? [image] : [image, base];
+      const images = process.env.MAX_DOCKER_E2E_IMAGE ? [image] : [image, base];
       assert.equal(
         await run("remove-images", "docker", ["image", "rm", ...images]),
         0,

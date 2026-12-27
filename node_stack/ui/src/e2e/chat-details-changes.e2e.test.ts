@@ -18,7 +18,7 @@ import {
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Details Environment changes" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it.each([
@@ -254,7 +254,7 @@ suite.define(() => {
           };
           const gateway = await installMockGateway(page, {
             featureMethods: [...publicationMethods, "sessions.diff"],
-            workspace: "/workspace/aurotrone",
+            workspace: "/workspace/max",
             workspaceGit: true,
             historyMessages: [
               {
@@ -358,7 +358,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page, {
         featureMethods: ["chat.metadata", "chat.startup", "sessions.diff"],
         operatorScopes: ["operator.read"],
-        workspace: "/workspace/aurotrone",
+        workspace: "/workspace/max",
         workspaceGit: true,
         sessions: [
           createControlUiSessionRow("agent:main:main", "Workspace", 1, {

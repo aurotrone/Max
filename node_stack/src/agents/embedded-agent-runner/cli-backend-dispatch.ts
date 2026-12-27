@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   getCliSessionBinding,
   resolveCliTranscriptEndCheckpoint,
@@ -15,7 +15,7 @@ import {
   resolveCliRuntimeCanonicalProvider,
 } from "../cli-backends.js";
 import { claudeCliSessionTranscriptHasContent } from "../command/attempt-execution.helpers.js";
-import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
+import { stripMaxMcpToolPrefix } from "../tool-display-call.js";
 import { createRuntimeToolMatcher } from "../tool-policy-match.js";
 import { normalizeToolPolicyName } from "../tool-policy.js";
 import { isToolResultError } from "../tool-result-error.js";
@@ -180,7 +180,7 @@ export async function runEmbeddedAgentViaCliBackendIfEligible(
     if (!rawName) {
       return;
     }
-    const toolName = normalizeToolPolicyName(stripAurotroneMcpToolPrefix(rawName));
+    const toolName = normalizeToolPolicyName(stripMaxMcpToolPrefix(rawName));
     const toolCallId = typeof evt.data.toolCallId === "string" ? evt.data.toolCallId : undefined;
     if (phase === "start") {
       transcript?.noteToolEvent({

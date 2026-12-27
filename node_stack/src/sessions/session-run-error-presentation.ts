@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { SELECTED_AUTH_PROFILE_UNAVAILABLE_PRESENTATION } from "../agents/failover/selected-auth-profile-copy.js";
 import { readTemporaryAuthorizationPresentation } from "../agents/failover/temporary-authorization-copy.js";
 import { isSqliteLockError } from "../infra/sqlite-error-diagnostics.js";
@@ -21,7 +21,7 @@ import { SKILL_READ_RECOVERY_COPY } from "../skills/skill-read-error.js";
 
 const managedWorktreeRecovery = {
   bindingChanged: {
-    title: "Aurotrone could not start this run because the managed worktree binding changed.",
+    title: "Max could not start this run because the managed worktree binding changed.",
     description: "Check the session's worktree before retrying.",
   },
   removed: {
@@ -37,7 +37,7 @@ const managedWorktreeRecovery = {
     description: "Wait for its current run or publication to finish, then try again.",
   },
   lockFailed: {
-    title: "Aurotrone could not lock the managed worktree.",
+    title: "Max could not lock the managed worktree.",
     description: "Repair its Git metadata or create a new worktree before retrying.",
   },
 } satisfies Record<string, RunFailurePresentation>;

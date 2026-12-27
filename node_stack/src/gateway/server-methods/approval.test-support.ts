@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi, type TestContext } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -6,10 +6,10 @@ import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
 import type { ExecApprovalRecord } from "../exec-approval-manager.js";
 import type { ExpectedProfileBinding } from "../expected-profile.js";
@@ -29,7 +29,7 @@ export async function createApprovalSessionFixture(
   sessionKey = "agent:main:approval-fixture",
   creatorProfileId = "session-creator",
 ) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "approval-session",
     prepareProfileCatalog: true,
   });
@@ -54,10 +54,10 @@ export function getOperatorApproval(
 }
 
 export function deleteDurableApproval(
-  databaseOptions: AurotroneStateDatabaseOptions,
+  databaseOptions: MaxStateDatabaseOptions,
   id: string,
 ): void {
-  const { db } = openAurotroneStateDatabase(databaseOptions);
+  const { db } = openMaxStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(db);
   executeSqliteQuerySync(
     db,
@@ -66,10 +66,10 @@ export function deleteDurableApproval(
 }
 
 export function corruptDurableApprovalPresentation(
-  databaseOptions: AurotroneStateDatabaseOptions,
+  databaseOptions: MaxStateDatabaseOptions,
   id: string,
 ): void {
-  const { db } = openAurotroneStateDatabase(databaseOptions);
+  const { db } = openMaxStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<OperatorApprovalDatabase>(db);
   executeSqliteQuerySync(
     db,

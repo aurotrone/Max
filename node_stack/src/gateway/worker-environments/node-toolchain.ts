@@ -7,14 +7,14 @@ const DEFAULT_NODE_SHA256 = {
 };
 
 export const NODE_TOOLCHAIN_INSTALL_SH = `set -eu
-aurotrone_install_node() (
+max_install_node() (
   umask 077
   version="$1"; digest="$2"
   case "$(uname -m)" in x86_64) arch=x64;; aarch64|arm64) arch=arm64;; *) echo 'Cloud worker Node toolchain: unsupported Linux architecture; supply Node in the image or profile setup' >&2; exit 1;; esac
   case "$version" in *[!0-9.]*|'') echo 'Cloud worker Node toolchain: invalid release; fix the repository Node declaration' >&2; exit 1;; esac
   case "$digest" in *[!a-f0-9]*|'') exit 1;; esac
   [ "$(printf '%s' "$digest" | wc -c | tr -d ' ')" = 64 ] || exit 1
-  root="$HOME/.aurotrone-worker/toolchains/node"
+  root="$HOME/.max-worker/toolchains/node"
   mkdir -p "$root"
   destination="$root/$version-linux-$arch-$digest"
   if [ -s "$destination/.files.sha256" ] && (cd "$destination" && sha256sum --status -c .files.sha256) && [ "$("$destination/bin/node" --version)" = "v$version" ]; then
@@ -56,7 +56,7 @@ if [ "$(uname -s)" = Linux ]; then
       aarch64|arm64) node_digest=${DEFAULT_NODE_SHA256.arm64};;
       *) echo 'Cloud worker Node toolchain: unsupported Linux architecture; supply Node in the image or profile setup' >&2; exit 1;;
     esac
-    node_bin="$(aurotrone_install_node ${DEFAULT_NODE_VERSION} "$node_digest")"
+    node_bin="$(max_install_node ${DEFAULT_NODE_VERSION} "$node_digest")"
     PATH="$node_bin:$PATH"
     export PATH
   fi

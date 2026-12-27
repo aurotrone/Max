@@ -210,11 +210,11 @@ describe("device pairing dialog", () => {
   it.each([
     {
       access: "full" as const,
-      href: "https://docs.aurotrone.ai/channels/pairing#pair-from-the-control-ui-recommended",
+      href: "https://docs.max.ai/channels/pairing#pair-from-the-control-ui-recommended",
     },
     {
       access: "node" as const,
-      href: "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing",
+      href: "https://docs.max.ai/gateway/pairing#one-paste-node-pairing",
     },
   ])("links $access setup help to the matching workflow", ({ access, href }) => {
     const { container } = mountSolid(() => <Pairing lifecycle={{ phase: "selection", access }} />);
@@ -290,13 +290,13 @@ describe("device pairing dialog", () => {
     const { container } = view;
     expect(container.querySelectorAll('input[name="device-pair-access"]')).toHaveLength(0);
     expect(container.querySelector(".device-pair-setup__command code")?.textContent).toBe(
-      'aurotrone node run --pair "oc-pair://AbC_123"',
+      'max node run --pair "oc-pair://AbC_123"',
     );
     expect(container.querySelector('[role="timer"]')?.textContent?.trim()).toBe(
       "This setup link expires in 1:00.",
     );
     expect(container.querySelector<HTMLAnchorElement>(".device-pair-setup__help")?.href).toBe(
-      "https://docs.aurotrone.ai/gateway/pairing#one-paste-node-pairing",
+      "https://docs.max.ai/gateway/pairing#one-paste-node-pairing",
     );
     const waiting = "Run the command on the device, then review its pairing request here.";
     const status = view.getByRole("status");

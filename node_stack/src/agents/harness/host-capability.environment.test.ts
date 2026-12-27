@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { setActiveNodeContexts } from "../../infra/active-node-context.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import { withInstallationTarget } from "../../infra/installation-target-context.js";
-import * as gatewayCliShim from "../../infra/aurotrone-cli-shim.js";
+import * as gatewayCliShim from "../../infra/max-cli-shim.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { createAdmittedHostCapabilityTestFixture } from "./host-capability.test-support.js";
 
@@ -42,9 +42,9 @@ describe("prepared harness tool environment", () => {
         managedLocalIdentity: true,
         hostExecutionRequired: true,
         localProcessEnv: {
-          AUROTRONE_STATE_DIR: "/state",
-          AUROTRONE_CONFIG_PATH: "/config",
-          AUROTRONE_WORKSPACE_DIR: "/workspace",
+          MAX_STATE_DIR: "/state",
+          MAX_CONFIG_PATH: "/config",
+          MAX_WORKSPACE_DIR: "/workspace",
         },
       });
       expect(Object.isFrozen(host.hostCapabilities.preparedEnvironment?.().localProcessEnv)).toBe(

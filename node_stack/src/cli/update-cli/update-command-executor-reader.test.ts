@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
 import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
@@ -35,8 +35,8 @@ beforeEach(() => {
   directory = path.join(root, "private-tmp");
   fs.mkdirSync(directory, { mode: 0o700 });
   databasePath = path.join(directory, "managed-update-handoffs.sqlite");
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(directory);
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(databasePath);
   opened = [];
   leasePreparations = [];
@@ -256,7 +256,7 @@ describe("invocation-scoped update ownership reader", () => {
             {
               input: JSON.stringify({ grant, databasePath, root, rejects }),
               beforeInput,
-              env: { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") },
+              env: { HOME: root, MAX_STATE_DIR: path.join(root, "state") },
               timeoutMs: 15000,
               killProcessTree: true,
               requireProcessTreeExtinction: true,

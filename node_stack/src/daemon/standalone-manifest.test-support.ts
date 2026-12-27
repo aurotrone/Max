@@ -9,7 +9,7 @@ export function standaloneManifestFixture(
     mode,
     executable: { path: executable },
     runtime: { path: "runtime" },
-    aurotrone: { version },
+    max: { version },
     bun: { version: bunVersion },
   };
 }

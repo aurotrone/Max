@@ -20,7 +20,7 @@ function resolveManagedProxyUrl(env: NodeJS.ProcessEnv = process.env): string | 
   if (activeProxyUrl) {
     return activeProxyUrl.href;
   }
-  if (env.AUROTRONE_PROXY_ACTIVE !== "1") {
+  if (env.MAX_PROXY_ACTIVE !== "1") {
     return undefined;
   }
   return normalizeProxyUrl(resolveEnvHttpProxyUrl("https", env));
@@ -43,7 +43,7 @@ export function resolveActiveManagedProxyTlsOptions(
   }
   const proxyCaFile = resolveManagedProxyCaFileForUrl({
     proxyUrl: managedProxyUrl,
-    caFileOverride: env.AUROTRONE_PROXY_CA_FILE,
+    caFileOverride: env.MAX_PROXY_CA_FILE,
   });
   try {
     return loadManagedProxyTlsOptionsSync(proxyCaFile);

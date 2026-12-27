@@ -2,7 +2,7 @@ import fsNode from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { assertUpdateDoctorConfigInputHash } from "../infra/update-doctor-config-capture.js";
@@ -93,7 +93,7 @@ import {
   copyRuntimeConfigWriteApplication,
   publishRuntimeConfigWrite,
 } from "./runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 import { createConfigWriteAuthorityGuard, mergeConfigWriteOptions } from "./write-authority.js";
 import {
@@ -111,9 +111,9 @@ export type ConfigReplaceResult = {
   path: string;
   previousHash: string | null;
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   persistedHash: string | null;
-  persistedSourceConfig?: AurotroneConfig;
+  persistedSourceConfig?: MaxConfig;
   afterWrite: ConfigWriteAfterWrite;
   followUp: ConfigWriteFollowUp;
   billingRouteWarnings?: string[];
@@ -130,12 +130,12 @@ export type ConfigMutationContext = {
 };
 
 export type ConfigTransformResult<T> = {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   result?: T;
 };
 
 export type ConfigMutationCommitParams = {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   snapshot: ConfigFileSnapshot;
   baseHash?: string;
   writeOptions?: ConfigWriteOptions;
@@ -144,9 +144,9 @@ export type ConfigMutationCommitParams = {
 };
 
 export type ConfigMutationCommitResult = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   persistedHash: string | null;
-  persistedSourceConfig?: AurotroneConfig;
+  persistedSourceConfig?: MaxConfig;
   afterWrite?: ConfigWriteAfterWrite;
 };
 
@@ -162,7 +162,7 @@ export type TransformConfigFileParams<T> = {
   io?: ConfigMutationIO;
   commit?: ConfigMutationCommit;
   transform: (
-    currentConfig: AurotroneConfig,
+    currentConfig: MaxConfig,
     context: ConfigMutationContext,
     preservation: Pick<ConfigWriteOptions, "envSnapshotForRestore">,
   ) => Promise<ConfigTransformResult<T>> | ConfigTransformResult<T>;
@@ -251,7 +251,7 @@ async function withConfigMutationSnapshotLock<T>(
 }
 
 export async function withConfigMutationExclusive<T>(
-  fn: (config: AurotroneConfig) => Promise<T>,
+  fn: (config: MaxConfig) => Promise<T>,
 ): Promise<T> {
   return await withConfigMutationSnapshotLock(undefined, (prepared) =>
     fn(prepared.snapshot.sourceConfig),
@@ -260,10 +260,10 @@ export async function withConfigMutationExclusive<T>(
 
 function resolveIncludeOwnedWriteCandidate(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   writeOptions?: ConfigWriteOptions;
   io?: ConfigMutationIO;
-}): (IncludeWriteBoundary & { nextConfig: AurotroneConfig }) | null {
+}): (IncludeWriteBoundary & { nextConfig: MaxConfig }) | null {
   if (
     params.writeOptions?.persistCanonicalAgentRoster === true ||
     hasWebhookMigrationProgress(params.snapshot.sourceConfig, params.nextConfig)
@@ -290,7 +290,7 @@ function resolveIncludeOwnedWriteCandidate(params: {
       ...projection,
       valueSource: projection.explicitSetValueSource,
       persistedCandidate: projectConfigWriteSource(projection),
-    }) as AurotroneConfig, // SAFETY: Projection and path edits preserve the config object.
+    }) as MaxConfig, // SAFETY: Projection and path edits preserve the config object.
     projection.unsetPaths,
   );
   const values = prepareConfigWriteValues({
@@ -334,7 +334,7 @@ function resolveIncludeOwnedWriteCandidate(params: {
 
 export function resolveConfigIncludeWriteBoundary(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   persistCanonicalAgentRoster?: boolean;
   explicitSetPaths?: ConfigWriteOptions["explicitSetPaths"];
 }): IncludeWriteBoundary | null {
@@ -372,7 +372,7 @@ export function configRepairMountRefusal(
       return target === rootTarget || target === includeTarget;
     });
   return mounted
-    ? "Changed config is a single-file mount and cannot be safely restored. Run aurotrone doctor --fix before retrying the update. Nothing live was changed."
+    ? "Changed config is a single-file mount and cannot be safely restored. Run max doctor --fix before retrying the update. Nothing live was changed."
     : undefined;
 }
 
@@ -389,7 +389,7 @@ function snapshotProvesBrokenInclude(snapshot: ConfigFileSnapshot, includePath: 
 
 async function tryWriteIncludeOwnedConfigMutation(params: {
   snapshot: ConfigFileSnapshot;
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   deferredPluginMigrations?: readonly DeferredPluginMigration[];
   afterWrite?: ConfigWriteOptions["afterWrite"];
   writeOptions?: ConfigWriteOptions;
@@ -514,7 +514,7 @@ async function tryWriteIncludeOwnedConfigMutation(params: {
           applyConfigEnvVars(nextConfig, runtimeCandidateEnv);
           const runtimeConfigToWrite = resolveConfigEnvVars(nextConfig, runtimeCandidateEnv, {
             onMissing: () => {},
-          }) as AurotroneConfig;
+          }) as MaxConfig;
           const validated = validateConfigObjectWithPlugins(runtimeConfigToWrite, {
             ...(params.writeOptions?.skipPluginValidation
               ? { pluginValidation: "skip" as const }
@@ -721,8 +721,8 @@ async function tryWriteIncludeOwnedConfigMutation(params: {
 }
 
 export type ConfigReplaceInput =
-  | { sourceConfig: AurotroneConfig; nextConfig?: never }
-  | { nextConfig: AurotroneConfig; sourceConfig?: never };
+  | { sourceConfig: MaxConfig; nextConfig?: never }
+  | { nextConfig: MaxConfig; sourceConfig?: never };
 
 type ConfigReplaceParams = ConfigReplaceInput & {
   baseHash?: string;
@@ -1011,7 +1011,7 @@ export async function transformConfigFileWithRetry<T = void>(
 }
 
 type MutateConfigFileParams<T> = Omit<TransformConfigFileParams<T>, "transform" | "commit"> & {
-  mutate: (draft: AurotroneConfig, context: ConfigMutationContext) => Promise<T | void> | T | void;
+  mutate: (draft: MaxConfig, context: ConfigMutationContext) => Promise<T | void> | T | void;
 };
 
 function configMutationTransform<T>(

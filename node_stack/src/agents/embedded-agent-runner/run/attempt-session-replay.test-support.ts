@@ -13,11 +13,11 @@ import { createNestedToolActivity } from "../../../sessions/nested-tool-activity
 import type { UserTurnInput } from "../../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../../state/max-agent-db.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createAgentRunRestartAbortError } from "../../run-termination.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
@@ -87,7 +87,7 @@ async function appendCompletedToolWork(
     isError: false,
     timestamp: 4,
   });
-  await original.appendCustomEntryAsync("aurotrone.cache-ttl", { timestamp: 4 });
+  await original.appendCustomEntryAsync("max.cache-ttl", { timestamp: 4 });
 }
 
 async function appendOversizedCacheSnapshot(manager: SessionManager) {
@@ -130,7 +130,7 @@ export async function withInterruptedTurn(
     provenance?: UserTurnInput["provenance"];
   } = {},
 ) {
-  await withAurotroneTestState({ label: "interrupted-keyed-replay" }, async (state) => {
+  await withMaxTestState({ label: "interrupted-keyed-replay" }, async (state) => {
     const sessionId = "interrupted-keyed-replay";
     const runId = options.runId ?? sessionId;
     const agentId = options.sharedStore ? "ops" : "main";
@@ -140,10 +140,10 @@ export async function withInterruptedTurn(
       sessionKey: `agent:${agentId}:${sessionId}`,
       storePath: options.sharedStore
         ? state.statePath("shared.sqlite")
-        : path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+        : path.join(state.agentDir("main"), "max-agent.sqlite"),
     };
     if (options.sharedStore) {
-      openAurotroneAgentDatabase({ agentId: "main", path: target.storePath, env: state.env });
+      openMaxAgentDatabase({ agentId: "main", path: target.storePath, env: state.env });
     }
     await upsertSessionEntryCore(target, {
       sessionId: target.sessionId,
@@ -208,7 +208,7 @@ export async function withInterruptedTurn(
       await appendOversizedCacheSnapshot(original);
     }
     if (options.compactedInput) {
-      const firstKeptEntryId = await original.appendCustomEntryAsync("aurotrone.cache-ttl", {
+      const firstKeptEntryId = await original.appendCustomEntryAsync("max.cache-ttl", {
         timestamp: 2,
       });
       await original.appendCompactionAsync(
@@ -239,7 +239,7 @@ export async function withInterruptedTurn(
         ...(options.partialText
           ? {
               content: [{ type: "text" as const, text: options.partialText }],
-              errorCode: "AUROTRONE_RESTART_ABORT",
+              errorCode: "MAX_RESTART_ABORT",
             }
           : {}),
       });
@@ -260,8 +260,8 @@ export async function withInterruptedTurn(
     }
     previous.releasePendingInput!();
     rotateAgentEventLifecycleGeneration();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     const recorder = makeRecorder(true);
     await recorder.stageApproved!({ runId, assertCurrent: () => {} });
     if (options.admittedReceipt) {

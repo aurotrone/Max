@@ -19,7 +19,7 @@ const saveResponseMediaMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => ({
+vi.mock("max/plugin-sdk/media-runtime", async () => ({
   saveResponseMedia: saveResponseMediaMock,
 }));
 

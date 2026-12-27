@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import {
   clearBootRecords,
   retirePendingBootRecord,

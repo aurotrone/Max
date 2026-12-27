@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { parseEnterpriseGitHubPrincipal } from "../shared/enterprise-github-principal.js";
 import { normalizeVerifiedEmail } from "../shared/verified-email.js";
 import { normalizeGitHubLogin } from "../utils/github-login.js";
-import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { tableHasColumn } from "./max-state-db-schema-helpers.js";
 import { userProfilesDb } from "./user-profiles-internal.js";
 import type { EnterpriseGitHubIdentity } from "./user-profiles.types.js";
 

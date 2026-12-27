@@ -3,14 +3,14 @@ import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.j
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { withSessionUpstreamPublication } from "./session-upstream-links-publication.js";
 import {
   emptyWatchedSessionUpstreamLinksAdmission,
@@ -28,7 +28,7 @@ const log = createSubsystemLogger("sessions/upstream-links");
 /** @deprecated Await upsertSessionUpstreamLinkAsync. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function upsertSessionUpstreamLink(
   input: SessionUpstreamLinkInput,
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     now?: number;
     ifAbsent?: true;
     assertCommitAllowed?: () => void;
@@ -42,7 +42,7 @@ export function upsertSessionUpstreamLink(
   });
   const now = options.now ?? Date.now();
   try {
-    return runAurotroneStateWriteTransaction(({ db }) => {
+    return runMaxStateWriteTransaction(({ db }) => {
       options.assertCommitAllowed?.();
       return upsertSessionUpstreamLinkInDatabase(db, input, now, options.ifAbsent);
     }, options);
@@ -59,7 +59,7 @@ export function upsertSessionUpstreamLink(
 export function deleteSessionUpstreamLink(
   sessionKey: string,
   agentId: string,
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     expected?: SessionUpstreamLink;
     assertCommitAllowed?: () => void;
   } = {},
@@ -71,7 +71,7 @@ export function deleteSessionUpstreamLink(
     code: "DEP_SESSION_PERSISTENCE",
   });
   try {
-    return runAurotroneStateWriteTransaction(({ db }) => {
+    return runMaxStateWriteTransaction(({ db }) => {
       options.assertCommitAllowed?.();
       return deleteSessionUpstreamLinkInDatabase(db, sessionKey, agentId, options.expected);
     }, options);
@@ -85,7 +85,7 @@ export function deleteSessionUpstreamLink(
 }
 
 type UpstreamWriteOptions = Pick<
-  AurotroneStateDatabaseOptions,
+  MaxStateDatabaseOptions,
   "env" | "path" | "initializationAgentPaths"
 >;
 
@@ -106,7 +106,7 @@ export async function upsertSessionUpstreamLinkWithCurrentSource(
   source?: SessionUpstreamLinkCurrentCheck,
 ): Promise<boolean> {
   try {
-    const context = source?.context ?? captureAurotroneStateWorkerContext(options);
+    const context = source?.context ?? captureMaxStateWorkerContext(options);
     const command = {
       type: "sessionUpstream.upsert" as const,
       input: structuredClone({
@@ -124,7 +124,7 @@ export async function upsertSessionUpstreamLinkWithCurrentSource(
         options.assertCommitAllowed?.();
       }
     };
-    return await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(command), {
+    return await runMaxStateWorkerOperation(context, (scope) => scope.execute(command), {
       assertCurrent,
       createAdmission: withSessionUpstreamPublication(
         createSqliteWorkerWriteAdmission(assertCurrent, [context.admission.databasePath]),
@@ -149,13 +149,13 @@ export async function deleteSessionUpstreamLinkAsync(
   } = {},
 ): Promise<ReturnType<typeof deleteSessionUpstreamLink>> {
   try {
-    const context = captureAurotroneStateWorkerContext(options);
+    const context = captureMaxStateWorkerContext(options);
     const input = structuredClone({ sessionKey, agentId, expected: options.expected });
     const assertCurrent = () => {
       context.admission.assertCurrent();
       options.assertCommitAllowed?.();
     };
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "sessionUpstream.delete", input }),
       {
@@ -176,11 +176,11 @@ export async function deleteSessionUpstreamLinkAsync(
 }
 
 export async function listWatchedSessionUpstreamLinks(
-  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<MaxStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<Map<string, SessionUpstreamLink[]>> {
   const grouped = new Map<string, SessionUpstreamLink[]>();
   try {
-    const context = captureAurotroneStateWorkerContext(options);
+    const context = captureMaxStateWorkerContext(options);
     if (
       getOrLoadSqliteDatabaseAdmissionForPath(
         context.admission.databasePath,
@@ -190,7 +190,7 @@ export async function listWatchedSessionUpstreamLinks(
     ) {
       return grouped;
     }
-    const links = await executeAurotroneStateWorker(context, {
+    const links = await executeMaxStateWorker(context, {
       type: "sessionUpstream.listWatched",
       input: undefined,
     });

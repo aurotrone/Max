@@ -1,4 +1,4 @@
-import type { HealthFinding, AurotroneConfig } from "aurotrone/plugin-sdk/health";
+import type { HealthFinding, MaxConfig } from "max/plugin-sdk/health";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { evaluatePolicy } from "./evaluation.js";
 import {
@@ -12,9 +12,9 @@ import {
 const atConfigPath = (path: string) => ({
   severity: "error" as const,
   source: "policy",
-  path: "aurotrone config",
-  ocPath: `oc://aurotrone.config/${path}`,
-  target: `oc://aurotrone.config/${path}`,
+  path: "max config",
+  ocPath: `oc://max.config/${path}`,
+  target: `oc://max.config/${path}`,
 });
 
 const mcp = {
@@ -83,7 +83,7 @@ it.each<[string, unknown, HealthFinding[]]>([
     models: { providers: { " OTHER ": {}, approved: {}, " BLOCKED ": {} } },
     agents: { defaults: { model } },
     browser: { ssrfPolicy: { dangerouslyAllowPrivateNetwork: true } },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
   const original = structuredClone(cfg);
   const evaluation = await evaluatePolicy(ctx(await writePolicyFixture(policy), cfg));
 

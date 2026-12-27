@@ -24,13 +24,13 @@ const suite = createControlUiE2eSuite({
     if (productionRoot) {
       currentUiRoot = productionRoot;
     } else {
-      await mkdir(path.resolve(".aurotrone/tmp"), { recursive: true });
-      currentUiRoot = await mkdtemp(path.resolve(".aurotrone/tmp/fallback-current-ui-"));
+      await mkdir(path.resolve(".max/tmp"), { recursive: true });
+      currentUiRoot = await mkdtemp(path.resolve(".max/tmp/fallback-current-ui-"));
       await buildProductionControlUiE2e(currentUiRoot, "fallback-current-source");
     }
-    const { createAurotroneTestState } =
-      await import("../../../src/test-utils/aurotrone-test-state.ts");
-    const state = await createAurotroneTestState({
+    const { createMaxTestState } =
+      await import("../../../src/test-utils/max-test-state.ts");
+    const state = await createMaxTestState({
       prefix: "fresh-browser-maintenance-",
       scenario: "minimal",
       applyEnv: true,
@@ -110,7 +110,7 @@ suite.define(() => {
         await page.goto(new URL("/healthz", target).href, { waitUntil: "domcontentloaded" });
         await page.goBack({ waitUntil: "commit" });
         expect(page.url()).toBe(target);
-        await page.getByRole("heading", { name: "Aurotrone is starting", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Max is starting", exact: true }).waitFor();
         expect(await page.getByRole("button").count()).toBe(0);
         const before = requests;
         await expect.poll(() => requests).toBeGreaterThan(before);
@@ -131,12 +131,12 @@ suite.define(() => {
           .catch(() => null);
         try {
           await expect.poll(() => requests).toBeGreaterThan(0);
-          const title = page.getByRole("heading", { name: "Aurotrone is starting", exact: true });
+          const title = page.getByRole("heading", { name: "Max is starting", exact: true });
           const visible = await title.waitFor({ state: "visible", timeout: 3_000 }).then(
             () => true,
             () => false,
           );
-          if (visible && process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (visible && process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             const frame = await takeControlUiScreenshotFrame(page, page.locator("main"), [title], {
               animations: "disabled",
             });
@@ -164,7 +164,7 @@ suite.define(() => {
           starting = false;
           runtime.resolve();
           await expect
-            .poll(() => page.locator("#aurotrone-maintenance").count(), { timeout: 20_000 })
+            .poll(() => page.locator("#max-maintenance").count(), { timeout: 20_000 })
             .toBe(0);
           expect(page.url()).toBe(target);
         } finally {
@@ -187,7 +187,7 @@ suite.define(() => {
         const baseUrl = suite.server.baseUrl;
         await page.addInitScript(() => {
           addEventListener(
-            "aurotrone-control-ui-rendered",
+            "max-control-ui-rendered",
             () => {
               document.documentElement.dataset.proofRendered = "yes";
             },
@@ -204,12 +204,12 @@ suite.define(() => {
           await (failAssets && (asset || retry) ? route.abort("failed") : route.continue());
         });
         await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-        const title = page.getByRole("heading", { name: "Aurotrone didn’t start", exact: true });
+        const title = page.getByRole("heading", { name: "Max didn’t start", exact: true });
         await expect.poll(() => title.isVisible(), { timeout: 15_000 }).toBe(true);
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           const frame = await takeControlUiScreenshotFrame(
             page,
-            page.locator("#aurotrone-mount-fallback"),
+            page.locator("#max-mount-fallback"),
             [title],
             { animations: "disabled" },
           );
@@ -218,13 +218,13 @@ suite.define(() => {
             frame.png,
           );
         }
-        expect(await page.locator("#aurotrone-mount-fallback-summary").textContent()).not.toMatch(
+        expect(await page.locator("#max-mount-fallback-summary").textContent()).not.toMatch(
           /restart|updat/i,
         );
         expect(await page.getByRole("button").count()).toBe(0);
         failAssets = false;
         await expect
-          .poll(() => page.locator("#aurotrone-mount-fallback").isVisible(), { timeout: 30_000 })
+          .poll(() => page.locator("#max-mount-fallback").isVisible(), { timeout: 30_000 })
           .toBe(false);
         await expect
           .poll(() => page.locator("html").getAttribute("data-proof-rendered"), { timeout: 30_000 })

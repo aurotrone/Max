@@ -10,15 +10,15 @@ import { withDatabaseEngineSelection } from "../infra/database-engine/context.js
 import { withPostgresConnection } from "../infra/database-engine/postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { dropPostgresTestSchemas } from "../infra/postgres-sync/schema-cleanup.test-support.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   readPluginStateMigrationReadiness,
   readPluginStateMigrationReadinessAsync,
 } from "./plugin-state-migration-readiness.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection)(
@@ -41,9 +41,9 @@ it.skipIf(!connection)(
             postgres: config.database.postgres,
           },
           () =>
-            withAurotroneTestState({ label: "plugin-readiness-postgres" }, async (state) => {
+            withMaxTestState({ label: "plugin-readiness-postgres" }, async (state) => {
               await state.writeConfig(config);
-              withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
+              withEngineStoreAdmission(() => openMaxStateDatabase({ env: state.env }));
               expect(await readPluginStateMigrationReadinessAsync({ env: state.env })).toEqual([]);
               expect(readPluginStateMigrationReadiness({ env: state.env })).toEqual([]);
             }),

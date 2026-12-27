@@ -1,9 +1,9 @@
-import { stringEnum } from "aurotrone/plugin-sdk/channel-actions";
+import { stringEnum } from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageToolDiscovery,
   ChannelMessageToolSchemaContribution,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import { Type, type TSchema } from "typebox";
 import { SLACK_CONVERSATION_LIST_TYPES } from "./cursor-pages.js";
 import { listSlackMessageActions } from "./message-actions.js";

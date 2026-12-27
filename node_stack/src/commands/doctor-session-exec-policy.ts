@@ -3,7 +3,7 @@ import { resolveAgentConfig, resolveSessionAgentId } from "../agents/agent-scope
 import { resolveExecTarget } from "../agents/bash-tools.exec-target.js";
 import { SESSION_PERMISSION_BY_EXEC_MODE } from "../agents/session-permission-exec-mode.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   normalizeExecAsk,
   normalizeExecSecurity,
@@ -18,7 +18,7 @@ type LegacySessionEntry = SessionEntry & { execSecurity?: unknown; execAsk?: unk
 
 export async function repairLegacySessionExecPolicy(params: {
   apply: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   integrityCheck?: "quick" | "full";
@@ -80,7 +80,7 @@ export async function repairLegacySessionExecPolicy(params: {
   });
   if (messages.length > 0) {
     if (!params.apply) {
-      messages.push('- Run "aurotrone doctor --fix" to migrate legacy session exec policy.');
+      messages.push('- Run "max doctor --fix" to migrate legacy session exec policy.');
     }
     note(messages.join("\n"), "Session exec policy");
   }

@@ -1,4 +1,4 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { html } from "parse5";
 import {
   SESSIONS_FILES_ASSETS_MAX_REFS,

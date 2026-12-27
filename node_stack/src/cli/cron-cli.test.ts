@@ -277,8 +277,8 @@ it("bounds oversized poll intervals by the wait timeout", async () => {
   await vi.advanceTimersByTimeAsync(10);
   const error = await run;
   expect(formatCliFailureLines({ title: "CLI failure", error }).map(stripAnsi)).toEqual([
-    "Aurotrone stopped waiting, but didn’t cancel the automation run.",
-    "To check the result on the same Gateway, use `aurotrone automations runs` with the automation ID and `--run-id manual:job-1:123:0`.",
+    "Max stopped waiting, but didn’t cancel the automation run.",
+    "To check the result on the same Gateway, use `max automations runs` with the automation ID and `--run-id manual:job-1:123:0`.",
   ]);
   expect(formatCliJsonFailure(error)).toEqual({
     ok: false,
@@ -335,7 +335,7 @@ it.each([
   });
   expect(callGatewayFromCli.mock.calls[0]?.[0]).toBe(method);
   expectRuntimeErrorContaining(
-    "Aurotrone couldn’t find the automation “missing”. Run `aurotrone cron list --all` to see IDs for enabled and disabled automations.",
+    "Max couldn’t find the automation “missing”. Run `max cron list --all` to see IDs for enabled and disabled automations.",
   );
 });
 
@@ -527,7 +527,7 @@ it("creates a one-shot webhook system event with an explicit keep policy", async
     {
       "--at": "+30m",
       "--system-event": "hi",
-      "--webhook": " https://example.invalid/aurotrone ",
+      "--webhook": " https://example.invalid/max ",
       "--keep-after-run": true,
     },
     "Reminder",
@@ -541,7 +541,7 @@ it("creates a one-shot webhook system event with an explicit keep policy", async
   });
   expect(params.delivery).toEqual({
     mode: "webhook",
-    to: "https://example.invalid/aurotrone",
+    to: "https://example.invalid/max",
     channel: undefined,
     threadId: undefined,
     accountId: undefined,
@@ -899,7 +899,7 @@ it.each([
         "--message": "hello",
       }),
     ],
-    "Aurotrone couldn’t use that run time.",
+    "Max couldn’t use that run time.",
   ],
   [
     [...EDIT, "--webhook", "https://example.invalid/cron", "--announce"],

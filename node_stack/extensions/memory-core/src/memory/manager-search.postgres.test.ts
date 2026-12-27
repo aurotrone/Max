@@ -8,17 +8,17 @@ import {
   openEngineStore,
   withEngineStoreAdmission,
   type EngineConnection,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   MEMORY_PATH_POSTGRES_INDEXES,
   MEMORY_PATH_POSTGRES_INDEX_SQL,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+} from "max/plugin-sdk/memory-core-host-engine-schema";
 import {
   DatabaseSearchCapabilityUnavailableError,
   isPostgresSqlConnection,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { openNodeSqliteDatabase } from "max/plugin-sdk/sqlite-worker-runtime";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { mergeHybridResults } from "./hybrid.js";
 import { memoryPublicationInline } from "./manager-publication-transfer.js";
@@ -30,7 +30,7 @@ import { executeMemorySearchWorkerQuery } from "./manager-search.worker.js";
 import type { MemorySourceIndexReplacement } from "./manager-source-index-kernel.js";
 import { collectMemoryStatusSnapshot } from "./manager-status-state.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured: unknown = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schema = `
 CREATE TABLE memory_index_sources (
@@ -669,7 +669,7 @@ describe.skipIf(!connection)("PostgreSQL memory search worker", () => {
           .pg()
           .exec(
             branch === "body"
-              ? "ALTER TABLE memory_index_chunks RENAME COLUMN aurotrone_search TO damaged_search"
+              ? "ALTER TABLE memory_index_chunks RENAME COLUMN max_search TO damaged_search"
               : "ALTER TABLE memory_index_sources RENAME TO damaged_sources",
           );
       });

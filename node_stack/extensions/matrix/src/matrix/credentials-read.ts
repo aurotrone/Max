@@ -1,9 +1,9 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   createPluginStateKeyedStore,
   createPluginStateSyncKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-store-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/plugin-state-store-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import { getOptionalMatrixRuntime } from "../runtime.js";
 import {
   MATRIX_CREDENTIALS_MAX_ENTRIES,
@@ -19,9 +19,9 @@ export { resolveMatrixCredentialsDir, resolveMatrixCredentialsPath } from "../st
 function matrixCredentialsStoreOptions(env: NodeJS.ProcessEnv) {
   const runtime = getOptionalMatrixRuntime();
   const resolvedEnv =
-    env.AUROTRONE_STATE_DIR?.trim() || !runtime
+    env.MAX_STATE_DIR?.trim() || !runtime
       ? env
-      : { ...env, AUROTRONE_STATE_DIR: runtime.state.resolveStateDir(env) };
+      : { ...env, MAX_STATE_DIR: runtime.state.resolveStateDir(env) };
   return {
     namespace: MATRIX_CREDENTIALS_NAMESPACE,
     maxEntries: MATRIX_CREDENTIALS_MAX_ENTRIES,
@@ -52,9 +52,9 @@ export function openMatrixCredentialsAsyncStore(env: NodeJS.ProcessEnv = process
 export function captureMatrixCredentialsEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return {
     ...env,
-    AUROTRONE_STATE_DIR:
+    MAX_STATE_DIR:
       getOptionalMatrixRuntime()?.state.resolveStateDir(env) ?? resolveStateDir(env),
-    AUROTRONE_SUPERVISOR_MODE: env.AUROTRONE_SUPERVISOR_MODE,
+    MAX_SUPERVISOR_MODE: env.MAX_SUPERVISOR_MODE,
   };
 }
 

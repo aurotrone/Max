@@ -12,12 +12,12 @@ descriptions, and source metadata. No chat model is used to synthesize an answer
 
 ## Setup
 
-The `moonshot` plugin does not ship with Aurotrone; install it first.
+The `moonshot` plugin does not ship with Max; install it first.
 
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/moonshot-provider
+    max plugins install @max/moonshot-provider
     ```
 
     Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -29,16 +29,16 @@ The `moonshot` plugin does not ship with Aurotrone; install it first.
   </Step>
   <Step title="Store the key">
     Set `KIMI_API_KEY` or `MOONSHOT_API_KEY` in the Gateway environment (for a
-    gateway install, add it to `~/.aurotrone/.env`), or configure via:
+    gateway install, add it to `~/.max/.env`), or configure via:
 
     ```bash
-    aurotrone configure --section web
+    max configure --section web
     ```
 
   </Step>
 </Steps>
 
-Choosing **Kimi** during `aurotrone onboard` or `aurotrone configure --section web`
+Choosing **Kimi** during `max onboard` or `max configure --section web`
 also prompts for the Moonshot API region: `https://api.moonshot.ai/v1` or
 `https://api.moonshot.cn/v1`.
 
@@ -79,7 +79,7 @@ The `baseUrl` defaults to `https://api.moonshot.ai/v1` when omitted.
 `plugins.entries.moonshot.config.webSearch.model` is deprecated and ignored.
 Existing configurations containing it remain valid; you can remove the key
 manually. Doctor does not remove it automatically. The older
-`tools.web.search.kimi` block is already legacy config: `aurotrone doctor --fix`
+`tools.web.search.kimi` block is already legacy config: `max doctor --fix`
 moves it into the plugin config, where its `model` key is likewise ignored.
 
 If chat traffic uses the China host (`models.providers.moonshot.baseUrl`:
@@ -92,7 +92,7 @@ Kimi `baseUrl` to override this inheritance.
 
 ## Search results
 
-Aurotrone sends `{ "text_query": "your query", "limit": 5 }` to
+Max sends `{ "text_query": "your query", "limit": 5 }` to
 `<baseUrl>/tools/search`. The requested `count` becomes `limit`. Results expose
 `title`, `url`, `description` (from the search snippet), `siteName`, and
 `published` when available. Titles and descriptions are wrapped as untrusted

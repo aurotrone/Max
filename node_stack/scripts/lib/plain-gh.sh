@@ -14,12 +14,12 @@ plain_gh_env() {
 }
 
 resolve_plain_gh_bin() {
-  if [ -n "${AUROTRONE_GH_BIN:-}" ]; then
-    if [ -x "$AUROTRONE_GH_BIN" ]; then
-      printf '%s\n' "$AUROTRONE_GH_BIN"
+  if [ -n "${MAX_GH_BIN:-}" ]; then
+    if [ -x "$MAX_GH_BIN" ]; then
+      printf '%s\n' "$MAX_GH_BIN"
       return 0
     fi
-    printf 'AUROTRONE_GH_BIN is not executable: %s\n' "$AUROTRONE_GH_BIN" >&2
+    printf 'MAX_GH_BIN is not executable: %s\n' "$MAX_GH_BIN" >&2
     return 1
   fi
 
@@ -28,7 +28,7 @@ resolve_plain_gh_bin() {
 }
 
 plain_gh_auth_token() {
-  if [ -z "${AUROTRONE_GH_BIN:-}" ] ||
+  if [ -z "${MAX_GH_BIN:-}" ] ||
     [ -n "${GH_TOKEN:-}" ] ||
     [ -n "${GITHUB_TOKEN:-}" ] ||
     [ -n "${GH_ENTERPRISE_TOKEN:-}" ] ||
@@ -42,7 +42,7 @@ plain_gh_auth_token() {
   if [ -n "${GH_HOST:-}" ]; then
     args+=(--hostname "$GH_HOST")
   fi
-  AUROTRONE_GH_BIN= plain_gh_env "$path_gh" "${args[@]}"
+  MAX_GH_BIN= plain_gh_env "$path_gh" "${args[@]}"
 }
 
 gh_plain() {

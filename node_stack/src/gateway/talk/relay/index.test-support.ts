@@ -1,13 +1,13 @@
 import { vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type { RealtimeVoiceProviderPlugin } from "../../../plugins/types.js";
 import * as clientVoiceSession from "../../../talk/client-voice-session.js";
 import type { RealtimeVoiceBridge } from "../../../talk/provider-types.js";
 import { stopTalkRealtimeRelaySession } from "./operations.js";
 import { drainingRelaySessions, relaySessions } from "./state.js";
 
-export function createRelayAgentConfig(agentId: "main" | "ops"): AurotroneConfig {
+export function createRelayAgentConfig(agentId: "main" | "ops"): MaxConfig {
   return {
     agents: { entries: { main: {}, ops: {} } },
     talk: { agentId },

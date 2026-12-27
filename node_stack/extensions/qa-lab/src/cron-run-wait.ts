@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
 
 type QaCronRunLogEntry = {
   ts?: number;

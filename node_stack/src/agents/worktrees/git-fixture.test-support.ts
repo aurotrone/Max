@@ -6,9 +6,9 @@ import { promisify } from "node:util";
 const exec = promisify(execFile);
 export const gitIdentity = [
   "-c",
-  "user.name=Aurotrone Test",
+  "user.name=Max Test",
   "-c",
-  "user.email=aurotrone-test@example.invalid",
+  "user.email=max-test@example.invalid",
 ];
 export async function git(cwd: string, ...args: string[]) {
   return (await exec("git", ["-C", cwd, ...args])).stdout.trim();
@@ -17,8 +17,8 @@ export async function git(cwd: string, ...args: string[]) {
 export async function initializeGitFixture(root: string, name: string, file: string, text: string) {
   const repo = path.join(root, name);
   await git(root, "init", "--template=", "-b", "main", repo);
-  await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(repo, "config", "user.name", "Max Test");
+  await git(repo, "config", "user.email", "max-test@example.invalid");
   await git(repo, "config", "commit.gpgSign", "false");
   await fs.writeFile(path.join(repo, file), text);
   await git(repo, "add", file);
@@ -32,8 +32,8 @@ export async function createWorktreeBranchGitFixture(root: string) {
   await fs.mkdir(path.join(template, "hooks"), { recursive: true });
   await fs.mkdir(repo);
   await git(repo, "init", "-b", "main", `--template=${template}`);
-  await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
+  await git(repo, "config", "user.name", "Max Test");
+  await git(repo, "config", "user.email", "max-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await git(repo, "add", "README.md");
   await git(repo, "commit", "-m", "initial");

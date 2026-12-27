@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { projectAssistantDisplayContent } from "../../shared/assistant-display-content.js";
 import type { SessionTranscriptActiveFacts } from "./session-transcript-active-facts.js";
 import type { PreparedTranscriptPayload, TranscriptPayloadRecord } from "./transcript-payload.js";

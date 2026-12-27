@@ -3,7 +3,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BUILD_ALL_STEPS,
@@ -173,7 +173,7 @@ function runPipeline(
 }
 
 function buildCacheFixture(cache: Partial<BuildCache> = {}, label = "cached") {
-  const rootDir = tempDirs.make("aurotrone-build-cache-");
+  const rootDir = tempDirs.make("max-build-cache-");
   const file = (name: string) => path.join(rootDir, name);
   const write = (name: string, contents: string) => writeFixture(rootDir, name, contents);
   const read = (name: string) => readText(file(name));
@@ -225,10 +225,10 @@ describe("resolveBuildAllStep", () => {
     expect(uiInvocation.options.env).toMatchObject({
       FOO: "bar",
       GIT_COMMIT: commit,
-      AUROTRONE_BUILD_TIMESTAMP: "2026-07-10T12:34:56.789Z",
+      MAX_BUILD_TIMESTAMP: "2026-07-10T12:34:56.789Z",
     });
-    expect(buildInfoInvocation.options.env.AUROTRONE_BUILD_TIMESTAMP).toBe(
-      uiInvocation.options.env.AUROTRONE_BUILD_TIMESTAMP,
+    expect(buildInfoInvocation.options.env.MAX_BUILD_TIMESTAMP).toBe(
+      uiInvocation.options.env.MAX_BUILD_TIMESTAMP,
     );
   });
 
@@ -258,14 +258,14 @@ describe("resolveBuildAllStep", () => {
       const result = expectWindowsStep(
         getBuildAllStep("plugins:assets:build"),
         {
-          env: { AUROTRONE_BUILD_ALL_NO_PNPM: "1" },
+          env: { MAX_BUILD_ALL_NO_PNPM: "1" },
           deferIsolatedAssets,
         },
         args,
       );
       expect(result.options).toEqual({
         stdio: "inherit",
-        env: { AUROTRONE_BUILD_ALL_NO_PNPM: "1" },
+        env: { MAX_BUILD_ALL_NO_PNPM: "1" },
         shell: false,
       });
     },
@@ -274,7 +274,7 @@ describe("resolveBuildAllStep", () => {
 
 describe("resolveBuildAllSteps", () => {
   it("keeps generated plugin artifacts from invalidating declaration inputs", async () => {
-    const cwd = tempDirs.make("aurotrone-build-declaration-inputs-");
+    const cwd = tempDirs.make("max-build-declaration-inputs-");
     writeFixture(cwd, "tsconfig.json", '{"compilerOptions":{"types":[]},"include":["src"]}');
     writeFixture(cwd, "src/index.ts", "export const value = 1;\n");
     const signatures: string[] = [];
@@ -308,7 +308,7 @@ describe("resolveBuildAllSteps", () => {
   it("plans protocol validators and native models before compilation", () => {
     for (const profile of ["full", "package", "ciArtifacts"]) {
       for (const skipDts of ["0", "1"]) {
-        const steps = resolveBuildAllSteps(profile, { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: skipDts });
+        const steps = resolveBuildAllSteps(profile, { MAX_RUN_NODE_SKIP_DTS_BUILD: skipDts });
         const index = (script: string) => steps.findIndex(({ args }) => args.includes(script));
         const generation = index("scripts/prepare-native-protocol.mjs");
         const validators = index("scripts/prepare-protocol-validators.mjs");
@@ -323,14 +323,14 @@ describe("resolveBuildAllSteps", () => {
   it("keeps the worker deploy bundle in full, package and CI artifact builds", () => {
     const workerFlag = (profile: string, env: NodeJS.ProcessEnv) =>
       resolveBuildAllSteps(profile, env).find(({ label }) => label === "tsdown")?.env
-        ?.AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE;
-    const optOut = { AUROTRONE_BUILD_WORKER_DEPLOY_BUNDLE: "0" };
+        ?.MAX_BUILD_WORKER_DEPLOY_BUNDLE;
+    const optOut = { MAX_BUILD_WORKER_DEPLOY_BUNDLE: "0" };
     for (const profile of ["full", "package", "ciArtifacts"]) {
       expect(workerFlag(profile, optOut), profile).toBe("1");
     }
-    expect(workerFlag("package", { ...optOut, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" })).toBe("1");
+    expect(workerFlag("package", { ...optOut, MAX_RUN_NODE_SKIP_DTS_BUILD: "1" })).toBe("1");
     expect(
-      workerFlag("full", { ...optOut, AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" }),
+      workerFlag("full", { ...optOut, MAX_RUN_NODE_SKIP_DTS_BUILD: "1" }),
     ).toBeUndefined();
     expect(workerFlag("runtime", optOut)).toBeUndefined();
   });
@@ -384,7 +384,7 @@ describe("resolveBuildAllSteps", () => {
   });
 
   it("returns admissionRefused when the live Gateway fence refuses before any step", async () => {
-    const message = "[aurotrone] Refusing to rebuild dist while a managed Gateway is still running.";
+    const message = "[max] Refusing to rebuild dist while a managed Gateway is still running.";
     vi.spyOn(liveGatewayDistFence, "resolveLiveManagedGatewayDistFence").mockResolvedValue({
       refuse: true,
       message,
@@ -402,7 +402,7 @@ describe("resolveBuildAllSteps", () => {
 
   it("records runtime phase completeness", async () => {
     const profile = "gatewayWatch";
-    const cwd = tempDirs.make("aurotrone-phase-stamp-");
+    const cwd = tempDirs.make("max-phase-stamp-");
     const steps = resolveBuildAllSteps(profile, {})
       .filter((step) => [STEP.postbuild, "runtime-postbuild-stamp"].includes(step.label))
       .map((step) =>
@@ -422,7 +422,7 @@ describe("resolveBuildAllSteps", () => {
   });
 
   it("invalidates old runtime stamps before a failed declaration-cache restoration", async () => {
-    const cwd = tempDirs.make("aurotrone-restore-stamps-");
+    const cwd = tempDirs.make("max-restore-stamps-");
     const stamps = [".buildstamp", ".runtime-postbuildstamp"].map((name) =>
       writeFixture(cwd, `dist/${name}`, "previous valid generation"),
     );
@@ -477,7 +477,7 @@ describe("resolveBuildAllSteps", () => {
     expect(result.exitCode).toBe(0);
     expect(tsdownInvocations).toHaveLength(4);
     expectChildEnv(tsdownInvocations, {
-      AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4352",
+      MAX_TSDOWN_MAX_OLD_SPACE_MB: "4352",
       NODE_OPTIONS: "--max-old-space-size=4352",
     });
     expect(restoreCache).toHaveBeenCalledOnce();
@@ -488,7 +488,7 @@ describe("resolveBuildAllSteps", () => {
     [
       {
         NODE_OPTIONS: "--trace-warnings --max-old-space-size=8192",
-        AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: "4096",
+        MAX_TSDOWN_MAX_OLD_SPACE_MB: "4096",
       },
       4,
       4096,
@@ -513,7 +513,7 @@ describe("resolveBuildAllSteps", () => {
         ),
         "SDK declaration writer invocation",
       );
-      expect(writer.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe("0");
+      expect(writer.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe("0");
 
       const probeArgs = ["-p", 'require("node:v8").getHeapStatistics().heap_size_limit'];
       const probeOptions = {
@@ -533,7 +533,7 @@ describe("resolveBuildAllSteps", () => {
       expect(Number(actual.stdout)).toBe(Number(expected.stdout));
       expectChildEnv(invocations, {
         NODE_OPTIONS: nodeOptions,
-        AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: String(heapMb),
+        MAX_TSDOWN_MAX_OLD_SPACE_MB: String(heapMb),
       });
       expect(logger.warn).toHaveBeenCalledTimes(warns ? 1 : 0);
     },
@@ -630,13 +630,13 @@ describe("resolveBuildAllSteps", () => {
       expect(writer.options.env).toMatchObject({
         GOMAXPROCS: "2",
         GOMEMLIMIT: "3GiB",
-        AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: heap,
+        MAX_TSDOWN_MAX_OLD_SPACE_MB: heap,
       });
     },
   );
 
   it("checks package declaration programs in ciArtifacts despite an ambient skip", async () => {
-    const env = { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" };
+    const env = { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" };
     const compilerConfig = (invocation: ReturnType<typeof resolveBuildAllStep>) =>
       invocation.args.includes("scripts/tsdown-build.mts")
         ? invocation.args.includes("--config")
@@ -649,7 +649,7 @@ describe("resolveBuildAllSteps", () => {
     expect(
       compilers.map((invocation) => [
         compilerConfig(invocation),
-        invocation.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD,
+        invocation.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD,
       ]),
     ).toEqual([
       ["tsdown.ai.config.ts", "0"],
@@ -771,12 +771,12 @@ describe("resolveBuildAllSteps", () => {
   it.each([undefined, "0"])(
     "preserves source-run declaration choice %s through the canonical runtime build",
     async (skipDts) => {
-      const cwd = fs.realpathSync(tempDirs.make("aurotrone-source-rebuild-"));
-      fs.writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ name: "aurotrone" }));
+      const cwd = fs.realpathSync(tempDirs.make("max-source-rebuild-"));
+      fs.writeFileSync(path.join(cwd, "package.json"), JSON.stringify({ name: "max" }));
       fs.writeFileSync(path.join(cwd, "pnpm-workspace.yaml"), "packages: []\n");
       const childEnv = {
-        AUROTRONE_BUILD_PRIVATE_QA: "1",
-        AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: skipDts,
+        MAX_BUILD_PRIVATE_QA: "1",
+        MAX_RUN_NODE_SKIP_DTS_BUILD: skipDts,
       };
       const spawn = vi.fn((_command: string, _args: string[], _options: SpawnOptions) => {
         const child = new EventEmitter();
@@ -802,8 +802,8 @@ describe("resolveBuildAllSteps", () => {
       const invocations = runner.calls();
       expect(result.exitCode).toBe(0);
       const compiler = invocations.find((call) => call.args.includes("scripts/tsdown-build.mts"))!;
-      expect(compiler.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe(skipDts ?? "1");
-      expect(invocations.every((call) => call.options.env.AUROTRONE_BUILD_PRIVATE_QA === "1")).toBe(
+      expect(compiler.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe(skipDts ?? "1");
+      expect(invocations.every((call) => call.options.env.MAX_BUILD_PRIVATE_QA === "1")).toBe(
         true,
       );
       expect(postbuild).not.toHaveBeenCalled();
@@ -834,15 +834,15 @@ describe("resolveBuildAllSteps", () => {
     [
       "explicit runtime build overrides ambient declarations",
       "runtime",
-      { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+      { MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
       true,
       "1",
     ],
-    ["runtime override", "package", { AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1" }, true, "1"],
+    ["runtime override", "package", { MAX_RUN_NODE_SKIP_DTS_BUILD: "1" }, true, "1"],
     [
       "explicit declarations during update",
       "package",
-      { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "0" },
+      { MAX_UPDATE_IN_PROGRESS: "1", MAX_RUN_NODE_SKIP_DTS_BUILD: "0" },
       false,
       "0",
     ],
@@ -850,7 +850,7 @@ describe("resolveBuildAllSteps", () => {
     "honors %s in selected steps and compiler children",
     async (_name, profile, overrides, runtimeOnly, skipDts) => {
       const env: NodeJS.ProcessEnv = {
-        AUROTRONE_DEV_SOURCE_ROOT: "/serving-checkout",
+        MAX_DEV_SOURCE_ROOT: "/serving-checkout",
         ...overrides,
       };
       const originalEnv = { ...env };
@@ -873,19 +873,19 @@ describe("resolveBuildAllSteps", () => {
       const runtimeCompiler = compilers.at(-1)!;
       expect(runtimeCompiler.args).not.toContain("--config");
       for (const compiler of compilers) {
-        expect(compiler.options.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD).toBe(
+        expect(compiler.options.env.MAX_RUN_NODE_SKIP_DTS_BUILD).toBe(
           compiler === runtimeCompiler ? "1" : skipDts,
         );
       }
       expectChildEnv(invocations, {
-        AUROTRONE_DEV_SOURCE_ROOT:
-          env.AUROTRONE_UPDATE_IN_PROGRESS === "1" ? process.cwd() : "/serving-checkout",
+        MAX_DEV_SOURCE_ROOT:
+          env.MAX_UPDATE_IN_PROGRESS === "1" ? process.cwd() : "/serving-checkout",
       });
       const exportCheck = invocations.find((call) =>
         call.args.includes("scripts/check-plugin-sdk-exports.mts"),
       );
-      expect(exportCheck?.options.env.AUROTRONE_UPDATE_IN_PROGRESS).toBe(
-        env.AUROTRONE_UPDATE_IN_PROGRESS,
+      expect(exportCheck?.options.env.MAX_UPDATE_IN_PROGRESS).toBe(
+        env.MAX_UPDATE_IN_PROGRESS,
       );
       expect(env).toEqual(originalEnv);
     },
@@ -1035,7 +1035,7 @@ describe("resolveBuildStepCacheState", () => {
   it("restores validated bytes into private staging without per-file publication", () => {
     const f = buildCacheFixture({ restore: "always" });
     f.publish();
-    const staging = tempDirs.make("aurotrone-cache-private-stage-");
+    const staging = tempDirs.make("max-cache-private-stage-");
     const rename = vi.spyOn(fs, "renameSync");
     expect(restoreOutputs(f.lookup(), { ...f.params, artifactRoot: staging, staging: true })).toBe(
       true,
@@ -1053,7 +1053,7 @@ describe("resolveBuildStepCacheState", () => {
     const f = buildCacheFixture({ restore: "always" });
     f.write("dist/second.js", "second");
     f.publish();
-    const staging = tempDirs.make("aurotrone-cache-failed-stage-");
+    const staging = tempDirs.make("max-cache-failed-stage-");
     const copy = fs.copyFileSync.bind(fs);
     vi.spyOn(fs, "copyFileSync").mockImplementation((source, target, mode) => {
       if (String(target).startsWith(staging) && String(target).includes("second.js")) {
@@ -1070,7 +1070,7 @@ describe("resolveBuildStepCacheState", () => {
   });
 
   it("restores exact declaration snapshots across checkout roots", () => {
-    const cacheRoot = tempDirs.make("aurotrone-shared-build-cache-");
+    const cacheRoot = tempDirs.make("max-shared-build-cache-");
     const source = buildCacheFixture(
       {
         outputs: [{ path: "dist", extensions: [".d.ts", ".d.mts", ".d.cts"] }],
@@ -1113,7 +1113,7 @@ describe("resolveBuildStepCacheState", () => {
   });
 
   it("keys workspace declarations by their producer closure and package sources", () => {
-    const rootDir = tempDirs.make("aurotrone-tsdown-group-cache-");
+    const rootDir = tempDirs.make("max-tsdown-group-cache-");
     createFixture(TSDOWN_UNIFIED_DTS_CONFIG_GROUPS, rootDir, ["tsdown.ai.config.ts"]);
     const steps = [getBuildAllStep("tsdown-ai"), getBuildAllStep("tsdown-packages")];
     for (const [file, contents] of [
@@ -1126,28 +1126,28 @@ describe("resolveBuildStepCacheState", () => {
       writeFixture(rootDir, file, contents);
     }
     for (const id of ["plain", "acpx", "external"]) {
-      writeFixture(rootDir, `extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
+      writeFixture(rootDir, `extensions/${id}/max.plugin.json`, JSON.stringify({ id }));
       writeFixture(rootDir, `extensions/${id}/index.ts`, "export {};\n");
       writeFixture(
         rootDir,
         `extensions/${id}/package.json`,
         JSON.stringify({
-          name: `@aurotrone/${id}`,
-          aurotrone: { build: { bundledDist: id !== "external" } },
+          name: `@max/${id}`,
+          max: { build: { bundledDist: id !== "external" } },
         }),
       );
     }
     const variants: { name: string; before: NodeJS.ProcessEnv; after: NodeJS.ProcessEnv }[] = [
       {
         name: "bounded plugins",
-        before: { AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "plain" },
+        before: { MAX_BUNDLED_PLUGIN_BUILD_IDS: "plain" },
         after: {},
       },
-      { name: "optional plugins", before: { AUROTRONE_INCLUDE_OPTIONAL_BUNDLED: "0" }, after: {} },
+      { name: "optional plugins", before: { MAX_INCLUDE_OPTIONAL_BUNDLED: "0" }, after: {} },
       {
         name: "Docker plugins",
         before: {},
-        after: { AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external" },
+        after: { MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external" },
       },
     ];
     for (const { name, before, after } of variants) {
@@ -1273,8 +1273,8 @@ describe("resolveBuildStepCacheState", () => {
   });
 
   it("separates cache generations by output-affecting environment", () => {
-    const f = buildCacheFixture({ env: ["AUROTRONE_BUILD_PRIVATE_QA"], restore: "always" });
-    const params = { ...f.params, env: { AUROTRONE_BUILD_PRIVATE_QA: "1" } };
+    const f = buildCacheFixture({ env: ["MAX_BUILD_PRIVATE_QA"], restore: "always" });
+    const params = { ...f.params, env: { MAX_BUILD_PRIVATE_QA: "1" } };
     const state = cacheState(f.step, params);
     stampCache(f.step, state, params);
     const stale = cacheState(f.step, { ...f.params, env: {} });

@@ -62,7 +62,7 @@ const intervalMs = integer(values["interval-ms"], "--interval-ms", 100);
 const root = path.resolve(values["state-dir"]);
 mkdirSync(root);
 mkdirSync(path.join(root, "tmp"));
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const config = {
   ...BASE_GATEWAY_BENCH_CONFIG,
   gateway: {
@@ -92,9 +92,9 @@ if (modelTurns) {
 }
 writeFileSync(configPath, JSON.stringify(config));
 Object.assign(process.env, {
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: configPath,
+  MAX_HOME: root,
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: configPath,
   TMPDIR: path.join(root, "tmp"),
 });
 const { startGatewayServer } = await import("../../src/gateway/server.js");
@@ -244,7 +244,7 @@ try {
   );
   const deviceId = createHash("sha256").update(Buffer.from(publicKey, "base64url")).digest("hex");
   const identity = {
-    id: "aurotrone-control-ui",
+    id: "max-control-ui",
     version: "dev",
     platform: "web",
     mode: "webchat",

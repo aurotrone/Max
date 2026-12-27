@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -18,7 +18,7 @@ import {
   applyLegacyCronStoreRepair,
   loadLegacyCronRepairState,
 } from "../../commands/doctor/cron/legacy-repair.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   bindCronJobAdmittedRun,
   clearCronJobActive,
@@ -42,7 +42,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
   createCronCreatorAuthorityRunScope,
@@ -83,7 +83,7 @@ const cronLogger = createNoopLogger();
 const { makeStorePath } = createCronStoreHarness({ prefix: "cron-gateway-validation-" });
 
 const getRuntimeConfig = vi.hoisted(() =>
-  vi.fn<() => AurotroneConfig>(() => ({}) as AurotroneConfig),
+  vi.fn<() => MaxConfig>(() => ({}) as MaxConfig),
 );
 const cronRunRecordsOverride = vi.hoisted(() =>
   vi.fn<
@@ -175,7 +175,7 @@ async function invokeWake(params: Record<string, unknown>, client?: GatewayClien
   return await invokeCron("wake", params, { client });
 }
 
-function setRuntimeConfig(config: AurotroneConfig): void {
+function setRuntimeConfig(config: MaxConfig): void {
   getRuntimeConfig.mockReturnValue(config);
 }
 
@@ -200,7 +200,7 @@ describe("cron method validation", () => {
     const context = createDirectChatContext({ cron, cronStorePath: storePath, getRuntimeConfig });
     const readRow = () =>
       expectDefined(
-        loadCronRows(openAurotroneStateDatabase().db, cronStoreKey(storePath))[0],
+        loadCronRows(openMaxStateDatabase().db, cronStoreKey(storePath))[0],
         "persisted cron request",
       );
     const createDelivery = Object.freeze({
@@ -368,7 +368,7 @@ describe("cron method validation", () => {
     },
   );
   beforeEach(() => {
-    getRuntimeConfig.mockReset().mockReturnValue({} as AurotroneConfig);
+    getRuntimeConfig.mockReset().mockReturnValue({} as MaxConfig);
     cronRunRecordsOverride.mockReset();
     cronRunDetailsOverride.mockReset();
     resolveCronDeliveryPreview
@@ -396,7 +396,7 @@ describe("cron method validation", () => {
     async (operation) => {
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
+        paths: ["/synthetic/cleaner/max-agent.sqlite"],
         embeddedOwnerId: "main",
         code: "agent-database-ownership-mismatch" as const,
         reason: "Refused agent cleaner: its database belongs to main.",
@@ -443,7 +443,7 @@ describe("cron method validation", () => {
       const preparation = createDeferred();
       const refusal = {
         agentId: "cleaner",
-        paths: ["/synthetic/cleaner/aurotrone-agent.sqlite"],
+        paths: ["/synthetic/cleaner/max-agent.sqlite"],
         code: "agent-database-inspection-pending" as const,
         reason: "Agent cleaner is still preparing.",
         repairHint: "Retry after preparation finishes.",
@@ -1667,7 +1667,7 @@ describe("cron method validation", () => {
       payload: { kind: "agentTurn", message: "legacy" },
     });
     await saveCronStore(storePath, { version: 1, jobs: [legacy] });
-    const cfg: AurotroneConfig = { agents: { entries: { ops: {} } } };
+    const cfg: MaxConfig = { agents: { entries: { ops: {} } } };
     const state = expectDefined(
       await loadLegacyCronRepairState({ cfg, storePath }),
       "legacy cron repair state",
@@ -1905,7 +1905,7 @@ describe("cron method validation", () => {
           msteams: { accounts: { work: { botToken: "teams-token-work", enabled: false } } },
         },
         plugins: pluginEntries("msteams"),
-      } as AurotroneConfig,
+      } as MaxConfig,
       delivery: {
         mode: "announce",
         channel: "teams",
@@ -1956,9 +1956,9 @@ describe("cron method validation", () => {
   });
 
   function globalFailureAlertConfig(
-    config: AurotroneConfig,
-    failureAlert: NonNullable<AurotroneConfig["cron"]>["failureAlert"],
-  ): AurotroneConfig {
+    config: MaxConfig,
+    failureAlert: NonNullable<MaxConfig["cron"]>["failureAlert"],
+  ): MaxConfig {
     return { ...config, cron: { failureAlert } };
   }
 
@@ -1974,7 +1974,7 @@ describe("cron method validation", () => {
     title: string,
     patch: Record<string, unknown>,
     currentJob: CronJob = createCronJob(),
-    config: AurotroneConfig = telegramSlackConfig(),
+    config: MaxConfig = telegramSlackConfig(),
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -1988,7 +1988,7 @@ describe("cron method validation", () => {
     title: string,
     patch: Record<string, unknown>,
     currentJob: CronJob = createCronJob(),
-    config: AurotroneConfig = telegramSlackConfig(),
+    config: MaxConfig = telegramSlackConfig(),
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -2001,7 +2001,7 @@ describe("cron method validation", () => {
   function failureAlertAddRejected(
     title: string,
     params: Record<string, unknown>,
-    config: AurotroneConfig,
+    config: MaxConfig,
   ): void {
     it(title, async () => {
       setRuntimeConfig(config);
@@ -2088,7 +2088,7 @@ describe("cron method validation", () => {
 
   const cliBackedModelRef = "anthropic/claude-sonnet-4-6";
   const embeddedModelRef = "anthropic/claude-opus-4-6";
-  function cliBackedModelConfig(runtime = "claude-cli"): AurotroneConfig {
+  function cliBackedModelConfig(runtime = "claude-cli"): MaxConfig {
     return {
       agents: {
         ownership: "explicit",
@@ -2097,7 +2097,7 @@ describe("cron method validation", () => {
           model: { primary: cliBackedModelRef, fallbacks: [] },
           models: {
             [cliBackedModelRef]: { agentRuntime: { id: runtime } },
-            [embeddedModelRef]: { agentRuntime: { id: "aurotrone" } },
+            [embeddedModelRef]: { agentRuntime: { id: "max" } },
           },
         },
       },
@@ -2117,7 +2117,7 @@ describe("cron method validation", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
   }
   const cliModelPatch = (model: string) => ({
     payload: { kind: "agentTurn", message: "updated", model },
@@ -2226,7 +2226,7 @@ describe("cron method validation", () => {
     },
   ] satisfies Array<{
     name: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     current: CronDelivery;
     patch: Record<string, unknown>;
     messageIncludes?: string;

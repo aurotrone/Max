@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-export function fixedStoreOwnershipConfig(storePath: string, owned = true): AurotroneConfig {
+export function fixedStoreOwnershipConfig(storePath: string, owned = true): MaxConfig {
   return {
     session: { scope: "global", store: storePath },
     agents: {

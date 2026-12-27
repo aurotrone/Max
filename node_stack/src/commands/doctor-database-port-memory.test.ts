@@ -7,9 +7,9 @@ import { getScopedDatabaseEngineSelection } from "../infra/database-engine/conte
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import type { getActiveMemorySearchManagerCore } from "../plugins/memory-runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { rebuildPortedAgentMemory } from "./doctor-database-port-memory.js";
 
 const plugin = vi.hoisted(() => ({
@@ -31,9 +31,9 @@ vi.mock("./doctor-database-port-memory-concurrency.js", async (importOriginal) =
   };
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal", prefix: "port-memory-" });
+  state = await createMaxTestState({ scenario: "minimal", prefix: "port-memory-" });
 });
 afterEach(async () => {
   plugin.open.mockReset();
@@ -59,7 +59,7 @@ function manager(overrides: Partial<MemorySearchManager> = {}): MemorySearchMana
 }
 
 async function agentStores(agents: string[]) {
-  const stores = agents.map((id) => path.join(state.agentDir(id), "aurotrone-agent.sqlite"));
+  const stores = agents.map((id) => path.join(state.agentDir(id), "max-agent.sqlite"));
   await Promise.all(stores.map((store) => fs.mkdir(path.dirname(store), { recursive: true })));
   return stores;
 }
@@ -96,7 +96,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
     onForeignOwner: "refuse",
     runLocal: async ({ config }) => {
       expect(config.agents?.entries?.main?.workspace).toBe(originalWorkspace);
-      previousOwner = captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"));
+      previousOwner = captureGatewayStateOwner(state.statePath("state", "max.sqlite"));
       expect(previousOwner?.role).toBe("sqlite-maintenance");
       await state.writeConfig({
         agents: { entries: { main: { workspace: publishedWorkspace } } },
@@ -108,7 +108,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
   let memoryOwner: ReturnType<typeof captureGatewayStateOwner>;
   const selected = manager({
     sync: async () => {
-      memoryOwner = captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"));
+      memoryOwner = captureGatewayStateOwner(state.statePath("state", "max.sqlite"));
       expect(memoryOwner?.role).toBe("agent-embedded");
       expect(memoryOwner?.ownerId).not.toBe(previousOwner?.ownerId);
       expect(getScopedDatabaseEngineSelection()?.effectiveEngines.agent).toBe("sqlite");
@@ -136,7 +136,7 @@ it("rebuilds under fresh configured custody and keeps that custody through plugi
   ]);
   expect(plugin.open).toHaveBeenCalledTimes(1);
   expect(() => memoryOwner?.assertCurrent()).toThrow();
-  expect(captureGatewayStateOwner(state.statePath("state", "aurotrone.sqlite"))).toBeUndefined();
+  expect(captureGatewayStateOwner(state.statePath("state", "max.sqlite"))).toBeUndefined();
 });
 
 it("reports one result per agent and continues after sync, dirty-state, and close failures", async () => {
@@ -176,18 +176,18 @@ it("reports one result per agent and continues after sync, dirty-state, and clos
     expect(close, agentId).toHaveBeenCalledTimes(1);
   }
   for (const result of results.filter((candidate) => candidate.status === "failed")) {
-    expect(result.warning).toContain(`aurotrone memory index --agent ${result.agentId}`);
+    expect(result.warning).toContain(`max memory index --agent ${result.agentId}`);
   }
   expect(JSON.stringify(results)).not.toContain("private provider response");
   expect(JSON.stringify(results)).not.toContain("private close response");
 });
 
 it("does not open unrelated, unconfigured, or retained custom-path memory stores", async () => {
-  const current = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
-  const retained = path.join(state.agentDir("retired"), "aurotrone-agent.sqlite");
+  const current = path.join(state.agentDir("main"), "max-agent.sqlite");
+  const retained = path.join(state.agentDir("retired"), "max-agent.sqlite");
   const customDir = state.path("custom-agent");
-  const custom = path.join(customDir, "aurotrone-agent.sqlite");
-  const unrelated = path.join(state.agentDir("unrelated"), "aurotrone-agent.sqlite");
+  const custom = path.join(customDir, "max-agent.sqlite");
+  const unrelated = path.join(state.agentDir("unrelated"), "max-agent.sqlite");
   await Promise.all(
     [current, retained, custom, unrelated].map((store) =>
       fs.mkdir(path.dirname(store), { recursive: true }),
@@ -215,13 +215,13 @@ it("does not open unrelated, unconfigured, or retained custom-path memory stores
   expect(sync).toHaveBeenCalledWith({ reason: "cli", force: true });
   expect(close).toHaveBeenCalledTimes(1);
   await expect(
-    fs.stat(path.join(state.agentDir("custom"), "aurotrone-agent.sqlite")),
+    fs.stat(path.join(state.agentDir("custom"), "max-agent.sqlite")),
   ).rejects.toMatchObject({ code: "ENOENT" });
 });
 
 it("resolves each agent's embedding SecretRef without a peer's missing key blocking it", async () => {
-  vi.stubEnv("AUROTRONE_TEST_PORT_MEMORY_READY", "synthetic-memory-value");
-  vi.stubEnv("AUROTRONE_TEST_PORT_MEMORY_MISSING", undefined);
+  vi.stubEnv("MAX_TEST_PORT_MEMORY_READY", "synthetic-memory-value");
+  vi.stubEnv("MAX_TEST_PORT_MEMORY_MISSING", undefined);
   const agents = ["missing", "ready"];
   await state.writeConfig({
     memory: { search: { provider: "openai" } },
@@ -230,7 +230,7 @@ it("resolves each agent's embedding SecretRef without a peer's missing key block
       entries: Object.fromEntries(
         agents.map((agentId) => [
           agentId,
-          memoryAgent(`AUROTRONE_TEST_PORT_MEMORY_${agentId.toUpperCase()}`),
+          memoryAgent(`MAX_TEST_PORT_MEMORY_${agentId.toUpperCase()}`),
         ]),
       ),
     },
@@ -298,7 +298,7 @@ it("overlaps agent rebuilds up to the host limit and isolates one agent's failur
     delta: "rebuilt",
   });
   expect(results.find(({ agentId }) => agentId === "broken")?.warning).toContain(
-    "aurotrone memory index --agent broken",
+    "max memory index --agent broken",
   );
   expect(JSON.stringify(results)).not.toContain("private provider response");
 });

@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
 import {
   filterStringEntries,
   normalizeUniqueStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { formatDurationCompact } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { formatDurationCompact } from "max/plugin-sdk/time-runtime";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import { isQaFastModeModelRef } from "./model-selection.js";
 import {
@@ -384,7 +384,7 @@ ${run.transcript}
           })
           .join("\n\n");
 
-        const judgePrompt = `You are grading Aurotrone natural character conversation transcripts for naturalness, vibes, and funniness.
+        const judgePrompt = `You are grading Max natural character conversation transcripts for naturalness, vibes, and funniness.
 
 Scenario id: ${scenarioId}
 
@@ -463,7 +463,7 @@ ${runBlocks}`;
 
   const finishedAt = new Date();
   const lines = [
-    "# Aurotrone Character Eval Report",
+    "# Max Character Eval Report",
     "",
     `- Started: ${startedAt.toISOString()}`,
     `- Finished: ${finishedAt.toISOString()}`,

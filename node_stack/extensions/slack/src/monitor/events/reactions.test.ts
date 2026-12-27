@@ -9,16 +9,16 @@ import {
 
 const reactionQueueMock = vi.hoisted(() => vi.fn());
 const reportJoinMock = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/channel-join-intro-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-join-intro-runtime")>()),
+vi.mock("max/plugin-sdk/channel-join-intro-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-join-intro-runtime")>()),
   reportChannelRoomJoin: reportJoinMock,
 }));
 type JoinRequest = Parameters<
-  typeof import("aurotrone/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin
+  typeof import("max/plugin-sdk/channel-join-intro-runtime").reportChannelRoomJoin
 >[0];
 const joinRequest = () => reportJoinMock.mock.calls[0]?.[0] as JoinRequest;
 
-vi.mock("aurotrone/plugin-sdk/system-event-runtime", () => ({
+vi.mock("max/plugin-sdk/system-event-runtime", () => ({
   enqueueRoutedSystemEvent: (
     text: unknown,
     route: { sessionKey: unknown },

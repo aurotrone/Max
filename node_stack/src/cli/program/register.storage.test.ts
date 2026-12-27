@@ -3,14 +3,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { StorageLocationConfig } from "../../config/types.storage.js";
 import type { StorageProvider } from "../../storage/types.js";
-import { AurotroneCommand } from "./aurotrone-command.js";
+import { MaxCommand } from "./max-command.js";
 import { registerStorageCommand } from "./register.storage.js";
 
 const fixture = vi.hoisted(() => {
-  const config: AurotroneConfig = {};
+  const config: MaxConfig = {};
   return {
     config,
     runtime: { log: vi.fn(), error: vi.fn(), exit: vi.fn() },
@@ -44,12 +44,12 @@ let root: string;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  root = tempDirs.make("aurotrone-storage-cli-");
+  root = tempDirs.make("max-storage-cli-");
   configureLocation("archive", "filesystem", { path: root });
 });
 
 async function runStorageCli(args: string) {
-  const program = new AurotroneCommand().enablePositionalOptions();
+  const program = new MaxCommand().enablePositionalOptions();
   registerStorageCommand(program);
   await program.parseAsync(["storage", ...args.split(" ")], { from: "user" });
 }
@@ -93,7 +93,7 @@ describe("storage CLI with filesystem transport", () => {
         locations: [{ displayTarget: target, state: "ok" }],
       });
       await expectJson("test archive --json", { displayTarget: target, sizeBytes: 256 });
-      expect(await fs.readdir(target)).toEqual(["aurotrone-storage.json"]);
+      expect(await fs.readdir(target)).toEqual(["max-storage.json"]);
     },
   );
 
@@ -101,7 +101,7 @@ describe("storage CLI with filesystem transport", () => {
     await expectJson("--json init archive", { state: "ok", encrypted: false });
 
     await expectJson("test archive --json", { name: "archive", state: "ok", sizeBytes: 256 });
-    expect(await fs.readdir(root)).toEqual(["aurotrone-storage.json"]);
+    expect(await fs.readdir(root)).toEqual(["max-storage.json"]);
 
     await expectJson("list --json", { locations: [{ name: "archive", state: "ok" }] });
     expect(runtime.exit).not.toHaveBeenCalled();

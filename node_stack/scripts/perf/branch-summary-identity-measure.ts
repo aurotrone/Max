@@ -20,7 +20,7 @@ const { values } = parseArgs({
 assert(values.root, "--root must name an offline synthetic team-shape fixture");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "aurotrone-team-shape-v1");
+assert.equal(fixture.format, "max-team-shape-v1");
 assert(Number.isSafeInteger(fixture.sessionCount) && fixture.sessionCount >= 10000);
 assert.equal(fixture.participantCount, fixture.sessionCount * 3);
 const iterations = parseStrictIntegerOption({
@@ -29,9 +29,9 @@ const iterations = parseStrictIntegerOption({
   min: 1,
   label: "iterations",
 });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = path.join(root, "home");
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = path.join(root, "home");
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const ownerUrl = new URL(
   "../../src/config/sessions/session-accessor.sqlite-branches.worker.ts",
   import.meta.url,
@@ -39,13 +39,13 @@ const ownerUrl = new URL(
 const wasOwnerReplaced = registerPerfOwnerReplacement(ownerUrl, values.owner);
 const { readSessionBranchSnapshot } =
   await import("../../src/config/sessions/session-accessor.sqlite-branches.worker.js");
-const { openAurotroneAgentDatabaseReadOnly } =
-  await import("../../src/state/aurotrone-agent-db-readonly-open.js");
+const { openMaxAgentDatabaseReadOnly } =
+  await import("../../src/state/max-agent-db-readonly-open.js");
 const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
 const { getSessionKysely } =
   await import("../../src/config/sessions/session-accessor.sqlite-scope-helpers.js");
 assert(!values.owner || wasOwnerReplaced(), "Requested baseline source was not loaded");
-const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", env: process.env });
+const opened = openMaxAgentDatabaseReadOnly({ agentId: "main", env: process.env });
 assert(opened.found, "Synthetic agent database is missing");
 const database = opened.database;
 const requests = executeSqliteQuerySync(

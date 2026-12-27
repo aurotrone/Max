@@ -16,7 +16,7 @@ export {
 } from "./launchd-runtime.js";
 export { parkCurrentLaunchAgentForMaintenance, stopLaunchAgent } from "./launchd-stop.js";
 export {
-  disableCurrentAurotroneUpdateLaunchdJob,
-  findStaleAurotroneUpdateLaunchdJobs,
-  type StaleAurotroneUpdateLaunchdJob,
+  disableCurrentMaxUpdateLaunchdJob,
+  findStaleMaxUpdateLaunchdJobs,
+  type StaleMaxUpdateLaunchdJob,
 } from "./launchd-update-jobs.js";

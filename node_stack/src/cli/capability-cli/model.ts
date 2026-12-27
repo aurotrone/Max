@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { detectMime, normalizeMimeType } from "@aurotrone/media-core/mime";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { detectMime, normalizeMimeType } from "@max/media-core/mime";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -18,7 +18,7 @@ import { DEFAULT_PROVIDER } from "../../agents/defaults.js";
 import type { EmbeddedAgentRunResult } from "../../agents/embedded-agent-runner/types.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
 import { normalizeThinkLevel, THINKING_LEVELS_HELP } from "../../auto-reply/thinking.shared.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { MODEL_RUN_OUTPUT } from "../../gateway/events.js";
 import { ADMIN_SCOPE } from "../../gateway/operator-scopes.js";
 import { resolveFilesystemPath } from "../../infra/home-dir.js";
@@ -36,7 +36,7 @@ import { formatEnvelopeForText, providerSummaryText } from "./output.js";
 import { registerLocalProvidersCommand, runCapabilityCommand } from "./providers-command.js";
 import type { CapabilityEnvelope } from "./result-types.js";
 
-const LOCAL_MODEL_RUN_SYSTEM_PROMPT = "You are a personal assistant running inside Aurotrone.";
+const LOCAL_MODEL_RUN_SYSTEM_PROMPT = "You are a personal assistant running inside Max.";
 const HEIC_MODEL_RUN_MIMES = new Set([
   "image/heic",
   "image/heic-sequence",
@@ -44,7 +44,7 @@ const HEIC_MODEL_RUN_MIMES = new Set([
   "image/heif-sequence",
 ]);
 
-async function loadModelCatalogForInspection(cfg: AurotroneConfig, rawAgentId?: string) {
+async function loadModelCatalogForInspection(cfg: MaxConfig, rawAgentId?: string) {
   const { resolveCapabilityProviderAgentId } = await import("./shared.js");
   const { readPreparedModelCatalog } = await import("../../agents/prepared-model-catalog.js");
   const agentId =
@@ -55,7 +55,7 @@ async function loadModelCatalogForInspection(cfg: AurotroneConfig, rawAgentId?: 
   );
 }
 
-async function buildModelProviders(cfg: AurotroneConfig, agentId: string) {
+async function buildModelProviders(cfg: MaxConfig, agentId: string) {
   const { providerHasGenericConfig } = await import("./shared.js");
   const { resolveModelRefOverride } = await import("../../shared/model-ref-override.js");
   const { resolveAgentEffectiveModelPrimary } = await import("../../agents/agent-scope.js");
@@ -141,7 +141,7 @@ export function registerModelCapabilityCommands(capability: Command): void {
         }
         if (opts.promptStdin) {
           const { readByteStreamWithLimit } =
-            await import("@aurotrone/media-core/read-byte-stream-with-limit");
+            await import("@max/media-core/read-byte-stream-with-limit");
           prompt = decodeUtf8Input(
             await readByteStreamWithLimit(process.stdin, { maxBytes: 1_048_576 }),
             "--prompt-stdin",
@@ -275,7 +275,7 @@ export function registerModelCapabilityCommands(capability: Command): void {
                     }
                     if (imageFiles.length > 0 && !prepared.model.input.includes("image")) {
                       throw new Error(
-                        `Model "${prepared.selection.provider}/${prepared.selection.modelId}" does not accept image input, so --file cannot be sent to it. Use an image-capable model, run aurotrone infer image describe, or add --gateway to describe images for text-only models.`,
+                        `Model "${prepared.selection.provider}/${prepared.selection.modelId}" does not accept image input, so --file cannot be sent to it. Use an image-capable model, run max infer image describe, or add --gateway to describe images for text-only models.`,
                       );
                     }
                     const localModelRunSystemPrompt =
@@ -333,7 +333,7 @@ export function registerModelCapabilityCommands(capability: Command): void {
                       const {
                         hasOnlyAssistantReasoningContent,
                         isReasoningOnlyLengthAssistantTurn,
-                      } = await import("@aurotrone/ai/internal/shared");
+                      } = await import("@max/ai/internal/shared");
                       const completedWithoutError =
                         (result.stopReason === "stop" || result.stopReason === "length") && !detail;
                       if (completedWithoutError && hasOnlyAssistantReasoningContent(result)) {

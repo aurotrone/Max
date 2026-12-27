@@ -1,12 +1,12 @@
 import { createReadStream } from "node:fs";
-import { createStatusReactionController } from "aurotrone/plugin-sdk/channel-feedback";
+import { createStatusReactionController } from "max/plugin-sdk/channel-feedback";
 import {
   buildChannelInboundEventContext,
   createChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { saveMediaStream } from "aurotrone/plugin-sdk/media-store";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
-import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/channel-inbound";
+import { saveMediaStream } from "max/plugin-sdk/media-store";
+import { withTempHome } from "max/plugin-sdk/test-env";
+import { loadWebMedia } from "max/plugin-sdk/web-media";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "../../inbound/send-result.test-helper.js";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
@@ -23,8 +23,8 @@ const { readAgentRunTerminalOutcome, verboseLog } = vi.hoisted(() => ({
   readAgentRunTerminalOutcome: vi.fn(),
   verboseLog: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   readAgentRunTerminalOutcome,
 }));
 vi.mock("./runtime-api.js", async (importOriginal) => ({
@@ -33,8 +33,8 @@ vi.mock("./runtime-api.js", async (importOriginal) => ({
   logVerbose: verboseLog,
   shouldLogVerbose: () => true,
 }));
-vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
+vi.mock("max/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/web-media")>()),
   loadWebMedia: vi.fn(),
 }));
 

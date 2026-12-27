@@ -7,13 +7,13 @@ import {
   readRegularFileSync,
   resolvePathPrefixSync,
   sameFileIdentity,
-} from "@aurotrone/fs-safe/advanced";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+} from "@max/fs-safe/advanced";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { isPathInside } from "@max/fs-safe/path";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { hasTerminalControl, terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveStateDir } from "../config/paths.js";
 import { isErrno } from "../infra/errors.js";
@@ -29,7 +29,7 @@ import { quotePowerShellArg } from "./quote-cli-arg.js";
 
 export const COMPLETION_SHELLS = ["zsh", "bash", "powershell", "fish"] as const;
 export type CompletionShell = (typeof COMPLETION_SHELLS)[number];
-export const COMPLETION_SKIP_PLUGIN_COMMANDS_ENV = "AUROTRONE_COMPLETION_SKIP_PLUGIN_COMMANDS";
+export const COMPLETION_SKIP_PLUGIN_COMMANDS_ENV = "MAX_COMPLETION_SKIP_PLUGIN_COMMANDS";
 
 type CompletionProfileEncoding = "utf8" | "utf8bom" | "utf16le" | "utf16be";
 
@@ -127,7 +127,7 @@ export function resolveCompletionCachePath(
   binName: string,
   stateDir = resolveStateDir(process.env, os.homedir),
 ): string {
-  const basename = (binName.trim() || "aurotrone").replace(/[^a-zA-Z0-9._-]/g, "-");
+  const basename = (binName.trim() || "max").replace(/[^a-zA-Z0-9._-]/g, "-");
   return path.join(
     stateDir,
     "completions",
@@ -137,7 +137,7 @@ export function resolveCompletionCachePath(
 
 export async function completionCacheExists(
   shell: CompletionShell,
-  binName = "aurotrone",
+  binName = "max",
 ): Promise<boolean> {
   const cachePath = resolveCompletionCachePath(shell, binName);
   return pathExists(cachePath);
@@ -411,7 +411,7 @@ export async function removeCompletionRegistrations(
   const env = opts.env ?? process.env;
   const home = env.HOME || os.homedir();
   const cachePaths = COMPLETION_SHELLS.flatMap((shell) =>
-    opts.stateDirs.map((stateDir) => resolveCompletionCachePath(shell, "aurotrone", stateDir)),
+    opts.stateDirs.map((stateDir) => resolveCompletionCachePath(shell, "max", stateDir)),
   ).filter((cachePath) => !opts.preservePaths.some((kept) => isPathInside(kept, cachePath)));
   const sources = [...new Set(cachePaths.flatMap(cachedCompletionSourceLines))];
   if (sources.length === 0) {
@@ -454,7 +454,7 @@ export async function removeCompletionRegistrations(
         .join("|");
       const start = utf16 ? "^" : "(?:^|(?<=^\\xEF\\xBB\\xBF))";
       const registration = new RegExp(
-        `${start}(?:[\\t ]*# Aurotrone Completion[\\t ]*\\r?\\n)?[\\t ]*(?:${pattern})[\\t ]*(?:\\r?\\n|$)`,
+        `${start}(?:[\\t ]*# Max Completion[\\t ]*\\r?\\n)?[\\t ]*(?:${pattern})[\\t ]*(?:\\r?\\n|$)`,
         "gm",
       );
       const next = content.replace(registration, "");
@@ -476,7 +476,7 @@ export async function removeCompletionRegistrations(
             : Buffer.from(next, "latin1"),
           mode: profile.mode,
           dirMode: directory.mode & 0o7777,
-          tempPrefix: ".aurotrone-completion-profile",
+          tempPrefix: ".max-completion-profile",
           syncTempFile: true,
           syncParentDir: true,
           assertBeforeMutation: () => {
@@ -519,7 +519,7 @@ export function resolveCompletionProfileHint(shell: CompletionShell): string {
 
 export async function isCompletionInstalled(
   shell: CompletionShell,
-  binName = "aurotrone",
+  binName = "max",
 ): Promise<boolean> {
   const profilePath = resolveCompletionProfilePath(shell);
 
@@ -539,7 +539,7 @@ export async function isCompletionInstalled(
 
 export async function usesSlowDynamicCompletion(
   shell: CompletionShell,
-  binName = "aurotrone",
+  binName = "max",
 ): Promise<boolean> {
   const profilePath = resolveCompletionProfilePath(shell);
 
@@ -595,7 +595,7 @@ export function findOptionalCompletionInstallFailure(
   return undefined;
 }
 
-export async function installCompletion(shell: string, yes: boolean, binName = "aurotrone") {
+export async function installCompletion(shell: string, yes: boolean, binName = "max") {
   if (!isCompletionShell(shell)) {
     throw new Error(`Automated installation not supported for ${shell} yet.`);
   }
@@ -615,7 +615,7 @@ export async function installCompletion(shell: string, yes: boolean, binName = "
       decodeUtf8Input(buffer, `Completion cache ${cachePath}`);
       await publishOutputFileAtomically({
         filePath: cachePath,
-        tempPrefix: ".aurotrone-completion-cache",
+        tempPrefix: ".max-completion-cache",
         writeTemp: async (tempPath) => {
           await fs.writeFile(tempPath, Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), buffer]), {
             flag: "wx",
@@ -657,7 +657,7 @@ export async function installCompletion(shell: string, yes: boolean, binName = "
 
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i] ?? "";
-      if (line.trim() === "# Aurotrone Completion") {
+      if (line.trim() === "# Max Completion") {
         const following = lines[i + 1] ?? "";
         if (isPortableCompletionSourceLine(following, shell, cachePath, homeDir)) {
           filtered.push(line);
@@ -688,7 +688,7 @@ export async function installCompletion(shell: string, yes: boolean, binName = "
       next = filtered.join("\n");
     } else {
       const trimmed = filtered.join("\n").replace(/(?<!\n)\n+$/u, "");
-      const block = `# Aurotrone Completion\n${formatCompletionSourceLine(shell, cachePath)}`;
+      const block = `# Max Completion\n${formatCompletionSourceLine(shell, cachePath)}`;
       next = trimmed ? `${trimmed}\n\n${block}\n` : `${block}\n`;
     }
     const writeEncoding =
@@ -712,7 +712,7 @@ export async function installCompletion(shell: string, yes: boolean, binName = "
 
     await publishOutputFileAtomically({
       filePath: await resolveCompletionProfileWritePath(profilePath),
-      tempPrefix: ".aurotrone-completion-profile",
+      tempPrefix: ".max-completion-profile",
       durable: true,
       writeTemp: async (tempPath) => {
         await fs.writeFile(tempPath, encodeCompletionProfile(next, writeEncoding), {

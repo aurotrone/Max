@@ -5,7 +5,7 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { AgentSelectionRequiredError } from "../agents/agent-scope.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import type { SessionOperatorScope } from "../shared/session-method-scopes-base.js";
@@ -47,7 +47,7 @@ export function isSameSessionSharingTarget(
 }
 
 export function prepareSessionSharingRead(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   preserveQualifiedAddress?: boolean;
@@ -57,7 +57,7 @@ export function prepareSessionSharingRead(params: {
 
 export const readProjectedSessionMutationTarget = (
   targetRef: SessionMutationTarget,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   projection: Pick<SessionRowProjection, "sharingTargetState" | "readSource">,
   admission: "read" | "write" = "write",
 ): { status: "ready"; target: SessionSharingTarget } | { status: "pending" | "unavailable" } => {
@@ -88,7 +88,7 @@ export const readProjectedSessionMutationTarget = (
 };
 
 export function readSessionMutationTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: GatewayRequestContext;
   expectedTarget?: { storePath: string };
   method: string;

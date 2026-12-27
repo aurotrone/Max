@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   clearAgentRunContext,
   getAgentRunContext,
@@ -15,7 +15,7 @@ import * as harness from "./run.test-harness.js";
 const { resolveCronDeliveryPlan } =
   await vi.importActual<typeof import("../delivery-plan.js")>("../delivery-plan.js");
 const runCronIsolatedAgentTurn = await harness.loadRunCronIsolatedAgentTurn();
-const runTurn = (job: Record<string, unknown>, cfg: AurotroneConfig = {}) =>
+const runTurn = (job: Record<string, unknown>, cfg: MaxConfig = {}) =>
   runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({ cfg, job: makeIsolatedAgentJobFixture(job) }),
   );
@@ -102,8 +102,8 @@ describe("cron source delivery policy", () => {
   });
 
   it.each([
-    ["codex", "aurotrone", "aurotrone"],
-    ["acp-antigravity", "aurotrone", "aurotrone"],
+    ["codex", "max", "max"],
+    ["acp-antigravity", "max", "max"],
     ["acp-antigravity", "acp-antigravity", undefined],
   ] as const)("routes %s on OpenAI with override %s", async (pin, override, expected) => {
     harness.resolveConfiguredModelRefMock.mockReturnValue({

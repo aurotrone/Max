@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   createInitialDeliveryProducerClaim,
   dispatchDeliveryQueueEntryPlatformSendInDatabase,
@@ -32,7 +32,7 @@ describe("delivery queue SQLite dispatch ownership", () => {
   const { tmpDir } = installDeliveryQueueTmpDirHooks();
   const queueName = "test-dispatch-owner";
   const openTestDatabase = (stateDir: string) =>
-    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } });
   type DispatchParams = Parameters<typeof dispatchDeliveryQueueEntryPlatformSendInDatabase>[1] & {
     stateDir: string;
   };
@@ -43,9 +43,9 @@ describe("delivery queue SQLite dispatch ownership", () => {
   const reserveAttempt = (
     params: Parameters<typeof reserveDeliveryQueueEntryAttemptInDatabase>[1] & { stateDir: string },
   ) =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => reserveDeliveryQueueEntryAttemptInDatabase(database, params),
-      { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
+      { env: { ...process.env, MAX_STATE_DIR: params.stateDir } },
     );
 
   it.each([false, true])(
@@ -74,7 +74,7 @@ describe("delivery queue SQLite dispatch ownership", () => {
         expect(settle()).toBe(true);
       }
 
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       expect(getDeliveryQueueEntryStatus(queueName, entry.id, stateDir)).toBe(
         rollback ? "pending" : "completed",
       );

@@ -2,9 +2,9 @@ import { ROOT_CONTEXT, SpanKind, SpanStatusCode } from "@opentelemetry/api";
 import {
   normalizeDiagnosticValue,
   normalizeDiagnosticLane,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticEventPayload } from "max/plugin-sdk/diagnostic-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import { assignOptionalNumberAttrs } from "./service-attributes.js";
 import {
   assignOtelContentAttr,
@@ -25,12 +25,12 @@ export function createOperationsRecorders(
 ) {
   const rowSelections = runtime.sessionRowSelectionBaseline;
   const sessionRecoveryAttrs = (evt: SessionRecoveryDiagnosticEvent) => {
-    const attrs: Record<string, string> = { "aurotrone.state": evt.state };
+    const attrs: Record<string, string> = { "max.state": evt.state };
     if (evt.reason) {
-      attrs["aurotrone.reason"] = redactSensitiveText(evt.reason);
+      attrs["max.reason"] = redactSensitiveText(evt.reason);
     }
     if (evt.activeWorkKind) {
-      attrs["aurotrone.active_work_kind"] = evt.activeWorkKind;
+      attrs["max.active_work_kind"] = evt.activeWorkKind;
     }
     return attrs;
   };
@@ -59,7 +59,7 @@ export function createOperationsRecorders(
       if (!metadata.trusted) {
         return;
       }
-      const attrs = { "aurotrone.gateway.ws.event": evt.event };
+      const attrs = { "max.gateway.ws.event": evt.event };
       runtime.gatewayWsEventsCounter.add(evt.count, attrs);
       runtime.gatewayWsEventBytesCounter.add(evt.bytes, attrs);
       if (evt.wireBytes !== undefined) {
@@ -69,15 +69,15 @@ export function createOperationsRecorders(
         runtime.gatewayWsEventFrameBytesCounter.add(count, { ...attrs, le });
       }
       if (evt.presenceMode) {
-        const presenceAttrs = { "aurotrone.gateway.ws.mode": evt.presenceMode };
+        const presenceAttrs = { "max.gateway.ws.mode": evt.presenceMode };
         runtime.gatewayWsPresenceFramesCounter.add(evt.count, presenceAttrs);
         runtime.gatewayWsPresenceBytesCounter.add(evt.bytes, presenceAttrs);
       }
       if (evt.sessionEvent) {
         const sessionAttrs = {
           ...attrs,
-          "aurotrone.gateway.ws.reason": evt.sessionEvent.reason,
-          "aurotrone.gateway.ws.delivery": evt.sessionEvent.delivery,
+          "max.gateway.ws.reason": evt.sessionEvent.reason,
+          "max.gateway.ws.delivery": evt.sessionEvent.delivery,
         };
         runtime.gatewayWsSessionEventFramesCounter.add(evt.count, sessionAttrs);
         runtime.gatewayWsSessionEventBytesCounter.add(evt.bytes, sessionAttrs);
@@ -136,8 +136,8 @@ export function createOperationsRecorders(
       }
       const attrs: Record<string, string | number> = {
         "db.system.name": "sqlite",
-        "aurotrone.sqlite.kind": evt.kind === "sqlite_writer" ? "writer" : "read",
-        "aurotrone.sqlite.request_class": evt.requestClass,
+        "max.sqlite.kind": evt.kind === "sqlite_writer" ? "writer" : "read",
+        "max.sqlite.request_class": evt.requestClass,
       };
       const timing = evt.timing;
       if (timing) {
@@ -145,7 +145,7 @@ export function createOperationsRecorders(
           start === undefined || end === undefined
             ? undefined
             : Math.round(Math.max(0, end - start) * 10) / 10;
-        assignOptionalNumberAttrs(attrs, "aurotrone.sqlite.", {
+        assignOptionalNumberAttrs(attrs, "max.sqlite.", {
           queue_wait_ms: between(timing.enqueued, timing.dispatched),
           delivery_ms: between(timing.posted, timing.received),
           admission_wait_ms: timing.admissionWaitMs,
@@ -158,12 +158,12 @@ export function createOperationsRecorders(
         });
       }
       if (evt.lockHolderOperation) {
-        attrs["aurotrone.sqlite.lock_holder_operation"] = normalizeDiagnosticValue(
+        attrs["max.sqlite.lock_holder_operation"] = normalizeDiagnosticValue(
           evt.lockHolderOperation,
         );
       }
       runtime
-        .spanWithDuration("aurotrone.sqlite.request", attrs, evt.durationMs, {
+        .spanWithDuration("max.sqlite.request", attrs, evt.durationMs, {
           endTimeMs: evt.ts,
           parentContext,
           kind: SpanKind.CLIENT,
@@ -174,7 +174,7 @@ export function createOperationsRecorders(
       if (!metadata.trusted || (evt.phase === "response" && evt.firstResponse === false)) {
         return;
       }
-      const attrs = { "aurotrone.gateway.rpc.method": evt.method };
+      const attrs = { "max.gateway.rpc.method": evt.method };
       // Relayed browser telemetry keeps its metrics but adds no Gateway spans for exported batches.
       const traced = runtime.tracesEnabled && evt.method !== CONTROL_UI_TELEMETRY_EXPORT_METHOD;
       if (evt.phase === "received") {
@@ -183,7 +183,7 @@ export function createOperationsRecorders(
         if (traced && traceContext?.spanId && !dispatchSpans.has(traceContext)) {
           dispatchSpans.start(
             traceContext,
-            runtime.spanWithDuration("aurotrone.gateway.rpc.dispatch", attrs, undefined, {
+            runtime.spanWithDuration("max.gateway.rpc.dispatch", attrs, undefined, {
               startTimeMs: evt.ts,
               parentContext:
                 runtime.internalOrTrustedExplicitParentContext(evt, metadata) ?? ROOT_CONTEXT,
@@ -194,8 +194,8 @@ export function createOperationsRecorders(
         return;
       }
       const outcomeAttrs = {
-        "aurotrone.gateway.rpc.phase": evt.phase,
-        "aurotrone.gateway.rpc.outcome": evt.outcome,
+        "max.gateway.rpc.phase": evt.phase,
+        "max.gateway.rpc.outcome": evt.outcome,
       };
       runtime.gatewayRpcOutcomesCounter.add(1, outcomeAttrs);
       switch (evt.phase) {
@@ -226,9 +226,9 @@ export function createOperationsRecorders(
         ...attrs,
         ...outcomeAttrs,
         ...(evt.phase === "handler"
-          ? { "aurotrone.gateway.rpc.admission_ms": evt.admissionMs }
+          ? { "max.gateway.rpc.admission_ms": evt.admissionMs }
           : {}),
-        ...(evt.phase === "dispatch" ? { "aurotrone.gateway.rpc.response": evt.response } : {}),
+        ...(evt.phase === "dispatch" ? { "max.gateway.rpc.response": evt.response } : {}),
       };
       const liveDispatch =
         evt.phase === "dispatch"
@@ -239,7 +239,7 @@ export function createOperationsRecorders(
       }
       const span =
         liveDispatch?.span ??
-        runtime.spanWithDuration(`aurotrone.gateway.rpc.${evt.phase}`, spanAttrs, evt.durationMs, {
+        runtime.spanWithDuration(`max.gateway.rpc.${evt.phase}`, spanAttrs, evt.durationMs, {
           endTimeMs: evt.ts,
           parentContext:
             runtime.internalOrTrustedExplicitParentContext(evt, metadata) ?? ROOT_CONTEXT,
@@ -250,12 +250,12 @@ export function createOperationsRecorders(
       span.end(liveDispatch ? liveDispatch.startedAt + evt.durationMs : evt.ts);
     },
     "queue.lane.enqueue"(evt) {
-      const attrs = { "aurotrone.lane": normalizeDiagnosticLane(evt.lane) };
+      const attrs = { "max.lane": normalizeDiagnosticLane(evt.lane) };
       runtime.laneEnqueueCounter.add(1, attrs);
       runtime.queueDepthHistogram.record(evt.queueSize, attrs);
     },
     "queue.lane.dequeue"(evt) {
-      const attrs = { "aurotrone.lane": normalizeDiagnosticLane(evt.lane) };
+      const attrs = { "max.lane": normalizeDiagnosticLane(evt.lane) };
       runtime.laneDequeueCounter.add(1, attrs);
       runtime.queueDepthHistogram.record(evt.queueSize, attrs);
       if (typeof evt.waitMs === "number") {
@@ -263,21 +263,21 @@ export function createOperationsRecorders(
       }
     },
     "session.state"(evt) {
-      const attrs: Record<string, string> = { "aurotrone.state": evt.state };
+      const attrs: Record<string, string> = { "max.state": evt.state };
       if (evt.reason) {
-        attrs["aurotrone.reason"] = redactSensitiveText(evt.reason);
+        attrs["max.reason"] = redactSensitiveText(evt.reason);
       }
       runtime.sessionStateCounter.add(1, attrs);
     },
     "session.turn.created"(evt) {
       runtime.sessionTurnCreatedCounter.add(1, {
-        "aurotrone.agent": normalizeDiagnosticValue(evt.agentId, "unknown"),
-        "aurotrone.channel": normalizeDiagnosticValue(evt.channel, "unknown"),
-        "aurotrone.trigger": evt.trigger,
+        "max.agent": normalizeDiagnosticValue(evt.agentId, "unknown"),
+        "max.channel": normalizeDiagnosticValue(evt.channel, "unknown"),
+        "max.trigger": evt.trigger,
       });
     },
     "session.stuck"(evt) {
-      const attrs: Record<string, string> = { "aurotrone.state": evt.state };
+      const attrs: Record<string, string> = { "max.state": evt.state };
       runtime.sessionStuckCounter.add(1, attrs);
       if (typeof evt.ageMs === "number") {
         runtime.sessionStuckAgeHistogram.record(evt.ageMs, attrs);
@@ -286,24 +286,24 @@ export function createOperationsRecorders(
         return;
       }
       const spanAttrs: Record<string, string | number> = { ...attrs };
-      spanAttrs["aurotrone.queueDepth"] = evt.queueDepth ?? 0;
-      spanAttrs["aurotrone.ageMs"] = evt.ageMs;
-      const span = runtime.tracer.startSpan("aurotrone.session.stuck", { attributes: spanAttrs });
+      spanAttrs["max.queueDepth"] = evt.queueDepth ?? 0;
+      spanAttrs["max.ageMs"] = evt.ageMs;
+      const span = runtime.tracer.startSpan("max.session.stuck", { attributes: spanAttrs });
       span.setStatus({ code: SpanStatusCode.ERROR, message: "session stuck" });
       span.end();
     },
     "session.recovery.requested"(evt) {
       const attrs = sessionRecoveryAttrs(evt);
-      attrs["aurotrone.action"] = evt.allowActiveAbort ? "abort" : "recover";
+      attrs["max.action"] = evt.allowActiveAbort ? "abort" : "recover";
       runtime.sessionRecoveryRequestedCounter.add(1, attrs);
       runtime.sessionRecoveryAgeHistogram.record(evt.ageMs, attrs);
     },
     "session.recovery.completed"(evt) {
       const attrs = sessionRecoveryAttrs(evt);
-      attrs["aurotrone.status"] = evt.status;
-      attrs["aurotrone.action"] = normalizeDiagnosticValue(evt.action, "unknown");
+      attrs["max.status"] = evt.status;
+      attrs["max.action"] = normalizeDiagnosticValue(evt.action, "unknown");
       if (evt.outcomeReason) {
-        attrs["aurotrone.reason"] = redactSensitiveText(evt.outcomeReason);
+        attrs["max.reason"] = redactSensitiveText(evt.outcomeReason);
       }
       runtime.sessionRecoveryCompletedCounter.add(1, attrs);
       runtime.sessionRecoveryAgeHistogram.record(evt.ageMs, attrs);
@@ -313,11 +313,11 @@ export function createOperationsRecorders(
         return;
       }
       const attrs = {
-        "aurotrone.talk.brain": normalizeDiagnosticValue(evt.brain),
-        "aurotrone.talk.event_type": normalizeDiagnosticValue(evt.talkEventType),
-        "aurotrone.talk.mode": normalizeDiagnosticValue(evt.mode),
-        "aurotrone.talk.provider": normalizeDiagnosticValue(evt.provider),
-        "aurotrone.talk.transport": normalizeDiagnosticValue(evt.transport),
+        "max.talk.brain": normalizeDiagnosticValue(evt.brain),
+        "max.talk.event_type": normalizeDiagnosticValue(evt.talkEventType),
+        "max.talk.mode": normalizeDiagnosticValue(evt.mode),
+        "max.talk.provider": normalizeDiagnosticValue(evt.provider),
+        "max.talk.transport": normalizeDiagnosticValue(evt.transport),
       };
       runtime.talkEventCounter.add(1, attrs);
       if (typeof evt.durationMs === "number") {
@@ -328,17 +328,17 @@ export function createOperationsRecorders(
       }
     },
     "run.attempt"(evt) {
-      runtime.runAttemptCounter.add(1, { "aurotrone.attempt": evt.attempt });
+      runtime.runAttemptCounter.add(1, { "max.attempt": evt.attempt });
     },
     "tool.loop"(evt) {
       const attrs = {
-        "aurotrone.toolName": normalizeDiagnosticValue(evt.toolName, "tool"),
-        "aurotrone.loop.level": evt.level,
-        "aurotrone.loop.action": evt.action,
-        "aurotrone.loop.detector": evt.detector,
-        "aurotrone.loop.count": evt.count,
+        "max.toolName": normalizeDiagnosticValue(evt.toolName, "tool"),
+        "max.loop.level": evt.level,
+        "max.loop.action": evt.action,
+        "max.loop.detector": evt.detector,
+        "max.loop.count": evt.count,
         ...(evt.pairedToolName
-          ? { "aurotrone.loop.paired_tool": normalizeDiagnosticValue(evt.pairedToolName, "tool") }
+          ? { "max.loop.paired_tool": normalizeDiagnosticValue(evt.pairedToolName, "tool") }
           : {}),
       };
       runtime.toolLoopCounter.add(1, attrs);
@@ -347,7 +347,7 @@ export function createOperationsRecorders(
       }
       const spanAttrs: Record<string, string | number | boolean> = { ...attrs };
       runtime.addRunAttrs(spanAttrs, evt);
-      const span = runtime.spanWithDuration("aurotrone.tool.loop", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("max.tool.loop", spanAttrs, 0, {
         endTimeMs: evt.ts,
       });
       if (evt.level === "critical" || evt.action === "block") {
@@ -377,8 +377,8 @@ export function createOperationsRecorders(
     },
     "diagnostic.memory.pressure"(evt) {
       const attrs = {
-        "aurotrone.memory.level": evt.level,
-        "aurotrone.memory.reason": evt.reason,
+        "max.memory.level": evt.level,
+        "max.memory.reason": evt.reason,
       };
       runtime.memoryPressureCounter.add(1, attrs);
       recordMemoryUsageMetrics(evt, attrs);
@@ -387,18 +387,18 @@ export function createOperationsRecorders(
       }
       const spanAttrs: Record<string, string | number | boolean> = {
         ...attrs,
-        "aurotrone.memory.rss_bytes": evt.memory.rssBytes,
-        "aurotrone.memory.heap_used_bytes": evt.memory.heapUsedBytes,
-        "aurotrone.memory.heap_total_bytes": evt.memory.heapTotalBytes,
-        "aurotrone.memory.external_bytes": evt.memory.externalBytes,
-        "aurotrone.memory.array_buffers_bytes": evt.memory.arrayBuffersBytes,
+        "max.memory.rss_bytes": evt.memory.rssBytes,
+        "max.memory.heap_used_bytes": evt.memory.heapUsedBytes,
+        "max.memory.heap_total_bytes": evt.memory.heapTotalBytes,
+        "max.memory.external_bytes": evt.memory.externalBytes,
+        "max.memory.array_buffers_bytes": evt.memory.arrayBuffersBytes,
       };
-      assignOptionalNumberAttrs(spanAttrs, "aurotrone.memory.", {
+      assignOptionalNumberAttrs(spanAttrs, "max.memory.", {
         threshold_bytes: evt.thresholdBytes,
         rss_growth_bytes: evt.rssGrowthBytes,
         window_ms: evt.windowMs,
       });
-      const span = runtime.spanWithDuration("aurotrone.memory.pressure", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("max.memory.pressure", spanAttrs, 0, {
         endTimeMs: evt.ts,
       });
       if (evt.level === "critical") {
@@ -411,7 +411,7 @@ export function createOperationsRecorders(
     },
     "diagnostic.async_queue.dropped"(evt) {
       runtime.asyncQueueDroppedCounter.add(evt.droppedEvents, {
-        "aurotrone.diagnostic.async_queue.drop_class": "total",
+        "max.diagnostic.async_queue.drop_class": "total",
       });
       for (const [dropClass, field] of [
         ["trusted", "droppedTrustedEvents"],
@@ -420,40 +420,40 @@ export function createOperationsRecorders(
       ] as const) {
         if (evt[field] !== undefined) {
           runtime.asyncQueueDroppedCounter.add(evt[field], {
-            "aurotrone.diagnostic.async_queue.drop_class": dropClass,
+            "max.diagnostic.async_queue.drop_class": dropClass,
           });
         }
       }
     },
     "run.completed"(evt, metadata, privateData) {
       const attrs: Record<string, string | number> = {
-        "aurotrone.outcome": evt.outcome,
-        "aurotrone.provider": evt.provider ?? "unknown",
-        "aurotrone.model": evt.model ?? "unknown",
+        "max.outcome": evt.outcome,
+        "max.provider": evt.provider ?? "unknown",
+        "max.model": evt.model ?? "unknown",
       };
       if (evt.channel) {
-        attrs["aurotrone.channel"] = evt.channel;
+        attrs["max.channel"] = evt.channel;
       }
       if (evt.blockedBy) {
-        attrs["aurotrone.blocked_by"] = normalizeDiagnosticValue(evt.blockedBy, "unknown");
+        attrs["max.blocked_by"] = normalizeDiagnosticValue(evt.blockedBy, "unknown");
       }
       runtime.durationHistogram.record(evt.durationMs, attrs);
       if (!runtime.tracesEnabled) {
         return;
       }
       const spanAttrs: Record<string, string | number | boolean> = {
-        "aurotrone.outcome": evt.outcome,
+        "max.outcome": evt.outcome,
       };
       runtime.addRunAttrs(spanAttrs, evt);
       if (evt.blockedBy) {
-        spanAttrs["aurotrone.blocked_by"] = normalizeDiagnosticValue(evt.blockedBy, "unknown");
+        spanAttrs["max.blocked_by"] = normalizeDiagnosticValue(evt.blockedBy, "unknown");
       }
       if (evt.errorCategory) {
-        spanAttrs["aurotrone.errorCategory"] = normalizeDiagnosticValue(evt.errorCategory, "other");
+        spanAttrs["max.errorCategory"] = normalizeDiagnosticValue(evt.errorCategory, "other");
       }
       const redactedError = normalizeOtelErrorMessage(privateData.errorMessage);
       if (redactedError) {
-        spanAttrs["aurotrone.error"] = redactedError;
+        spanAttrs["max.error"] = redactedError;
       }
       if (runtime.captureContent) {
         assignOtelContentAttr(spanAttrs, "input.value", privateData.messageContent?.userPrompt);
@@ -465,7 +465,7 @@ export function createOperationsRecorders(
         : undefined;
       const span =
         trackedSpan ??
-        runtime.spanWithDuration("aurotrone.run", spanAttrs, evt.durationMs, {
+        runtime.spanWithDuration("max.run", spanAttrs, evt.durationMs, {
           parentContext: runtime.activeTrustedParentContext(evt, metadata),
           endTimeMs: evt.ts,
         });

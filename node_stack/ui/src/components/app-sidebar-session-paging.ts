@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { sleepWithAbort } from "@max/retry";
 import { isCronSessionDisplayKey } from "../../../src/shared/session-list-visibility.ts";
 import type { GatewaySessionRow, SessionsListResult } from "../api/types.ts";
 import { resolveGatewayReadRetryDelayMs } from "../lib/gateway-availability.ts";

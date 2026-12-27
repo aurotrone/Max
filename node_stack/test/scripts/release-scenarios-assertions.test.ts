@@ -10,7 +10,7 @@ import { writeJsonFile as writeJson } from "../helpers/temp-repo.js";
 const ASSERTIONS_SCRIPT = "scripts/e2e/lib/release-scenarios/assertions.mjs";
 const DISABLE_EXPERIMENTAL_WARNING = "--disable-warning=ExperimentalWarning";
 const directories = useAutoCleanupTempDirTracker(afterEach);
-const fixture = () => directories.make("aurotrone-release-scenarios-");
+const fixture = () => directories.make("max-release-scenarios-");
 const envRef = {
   type: "api_key",
   provider: "openai",
@@ -33,13 +33,13 @@ function runAssertion(args: string[], env?: NodeJS.ProcessEnv, script = ASSERTIO
 
 function authAssertion(profile: unknown, config: Record<string, unknown> = {}) {
   const home = path.join(fixture(), "home");
-  const stateDir = path.join(home, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(home, ".max");
+  const configPath = path.join(stateDir, "max.json");
   writeJson(configPath, {
     auth: { profiles: { "openai:api-key": { provider: "openai", mode: "api_key" } } },
     ...config,
   });
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   mkdirSync(path.dirname(databasePath), { recursive: true });
   const db = new DatabaseSync(databasePath);
   try {
@@ -58,8 +58,8 @@ function authAssertion(profile: unknown, config: Record<string, unknown> = {}) {
   }
   const result = runAssertion(["assert-openai-env-ref", "sk-test-raw-key"], {
     HOME: home,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
   });
   return { result, stateDir };
 }
@@ -77,7 +77,7 @@ function imageAssertion(kind: "describe" | "generate") {
     ok: true,
     outputs:
       kind === "describe"
-        ? [{ provider: "openai", text: "AUROTRONE_E2E_OK describe" }]
+        ? [{ provider: "openai", text: "MAX_E2E_OK describe" }]
         : [{ mimeType: "image/png", path: imagePath }],
     ...(kind === "generate" ? { provider: "openai" } : {}),
   });
@@ -92,24 +92,24 @@ function imageAssertion(kind: "describe" | "generate") {
 }
 
 function packageAssertion(version: string) {
-  const packageRoot = path.join(fixture(), "aurotrone");
-  writeJson(path.join(packageRoot, "package.json"), { name: "aurotrone", version });
+  const packageRoot = path.join(fixture(), "max");
+  writeJson(path.join(packageRoot, "package.json"), { name: "max", version });
   return runAssertion(["assert-package-version", packageRoot, "2026.5.26", "candidate"]);
 }
 
 describe("release scenario assertions", () => {
   it("reports bounded onboarding hook diagnostics without leaking unrelated config", () => {
-    const configPath = path.join(fixture(), "aurotrone.json");
+    const configPath = path.join(fixture(), "max.json");
     const secretSentinel = "release-diagnostic-secret-sentinel";
     writeJson(configPath, {
       wizard: { lastRunCommand: "onboard", lastRunMode: "local", lastRunVersion: secretSentinel },
       hooks: {
         internal: { enabled: true, entries: { "unrelated-hook": { token: secretSentinel } } },
       },
-      env: { vars: { AUROTRONE_TEST_SECRET: secretSentinel } },
+      env: { vars: { MAX_TEST_SECRET: secretSentinel } },
     });
     const result = runAssertion(["assert-session-memory-hook-enabled"], {
-      AUROTRONE_CONFIG_PATH: configPath,
+      MAX_CONFIG_PATH: configPath,
     });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(
@@ -127,7 +127,7 @@ describe("release scenario assertions", () => {
     const { result, stateDir } = authAssertion(envRef);
     expect(result).toMatchObject({ status: 0, stderr: "" });
     expect(
-      existsSync(path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite")),
+      existsSync(path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite")),
     ).toBe(false);
   });
 
@@ -172,10 +172,10 @@ describe("marketplace lifecycle assertions", () => {
   const pluginId = "release-marketplace-plugin";
 
   beforeEach(() => {
-    home = directories.make("aurotrone-marketplace-lifecycle-");
+    home = directories.make("max-marketplace-lifecycle-");
     installPathFile = path.join(home, "install-path.txt");
-    stateDir = path.join(home, ".aurotrone");
-    configPath = path.join(stateDir, "aurotrone.json");
+    stateDir = path.join(home, ".max");
+    configPath = path.join(stateDir, "max.json");
   });
 
   function writeIndex(record: Record<string, unknown> | null, packageVersion = "") {
@@ -191,7 +191,7 @@ describe("marketplace lifecycle assertions", () => {
   function runHelper(args: string[]) {
     return runAssertion(
       args,
-      { HOME: home, AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_STATE_DIR: stateDir },
+      { HOME: home, MAX_CONFIG_PATH: configPath, MAX_STATE_DIR: stateDir },
       "scripts/e2e/lib/release-plugin-marketplace/lifecycle-assertions.mjs",
     );
   }
@@ -199,7 +199,7 @@ describe("marketplace lifecycle assertions", () => {
   function writeMarketplaceState(version: string) {
     const installPath = path.join(stateDir, "extensions", pluginId);
     mkdirSync(installPath, { recursive: true });
-    writeJson(path.join(installPath, "package.json"), { name: `@aurotrone/${pluginId}`, version });
+    writeJson(path.join(installPath, "package.json"), { name: `@max/${pluginId}`, version });
     writeJson(configPath, {
       plugins: { entries: { [pluginId]: { enabled: true } } },
     });

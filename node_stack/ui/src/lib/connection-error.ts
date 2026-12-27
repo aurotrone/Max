@@ -1,8 +1,8 @@
 import {
   GatewayProtocolRequestError,
   readMissingScopeError,
-} from "@aurotrone/gateway-client/browser";
-import { asNullableRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-client/browser";
+import { asNullableRecord, readStringField } from "@max/normalization-core/record-coerce";
 import { redactToolDetail } from "./browser-redact.ts";
 
 export class UserFacingError extends Error {}

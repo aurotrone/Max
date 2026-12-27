@@ -11,14 +11,14 @@ export type NativeSetupCapability = {
 
 declare global {
   interface Window {
-    __AUROTRONE_NATIVE_SETUP__?: NativeSetupCapability;
+    __MAX_NATIVE_SETUP__?: NativeSetupCapability;
   }
 }
 
 export function nativeSetupCapability(
   context: Pick<ApplicationContext, "nativeDeviceSettings" | "navigate">,
 ): NativeSetupCapability | null {
-  const supplied = typeof window === "undefined" ? undefined : window["__AUROTRONE_NATIVE_SETUP__"];
+  const supplied = typeof window === "undefined" ? undefined : window["__MAX_NATIVE_SETUP__"];
   if (supplied) {
     return supplied;
   }

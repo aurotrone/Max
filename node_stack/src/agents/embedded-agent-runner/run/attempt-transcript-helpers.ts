@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import {
   hasSessionTranscriptMessage,
@@ -12,7 +12,7 @@ import {
 } from "../../../config/sessions/session-source-authority.js";
 import { resolveQuotaSuspensionEntryMaintenance } from "../../../config/sessions/store-maintenance.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { sanitizeCompactionReplayMessages } from "../../compaction-replay.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
@@ -27,7 +27,7 @@ type AttemptSessionManager = ReturnType<typeof guardSessionManager>;
 
 export async function resolveAttemptDispatchSessionTarget(params: {
   agentId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey: string;
   promptState: Pick<
     PreparedEmbeddedAttemptDispatchInput["sessionPromptState"],
@@ -142,7 +142,7 @@ export async function loadAttemptSessionEntryAfterQuotaMaintenance(
 
 export async function resolveAttemptTrajectorySessionFile(params: {
   agentId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionFile: string;
   sessionId: string;
   sessionKey?: string;
@@ -166,7 +166,7 @@ export async function resolveAttemptTrajectorySessionFile(params: {
 
 export async function resolveExistingAttemptTranscriptState(params: {
   agentId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionFile: string;
   sessionManager?: EmbeddedRunAttemptParams["sessionManager"];
   sessionId: string;

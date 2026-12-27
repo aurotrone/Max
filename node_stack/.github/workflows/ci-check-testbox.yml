@@ -170,11 +170,11 @@ jobs:
           MOONSHOT_API_KEY: ${{ secrets.MOONSHOT_API_KEY }}
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           OPENCODE_ZEN_API_KEY: ${{ secrets.OPENCODE_ZEN_API_KEY }}
-          AUROTRONE_LIVE_BROWSER_CDP_URL: ${{ secrets.AUROTRONE_LIVE_BROWSER_CDP_URL }}
-          AUROTRONE_LIVE_SETUP_TOKEN: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN }}
-          AUROTRONE_LIVE_SETUP_TOKEN_MODEL: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_MODEL }}
-          AUROTRONE_LIVE_SETUP_TOKEN_PROFILE: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_PROFILE }}
-          AUROTRONE_LIVE_SETUP_TOKEN_VALUE: ${{ secrets.AUROTRONE_LIVE_SETUP_TOKEN_VALUE }}
+          MAX_LIVE_BROWSER_CDP_URL: ${{ secrets.MAX_LIVE_BROWSER_CDP_URL }}
+          MAX_LIVE_SETUP_TOKEN: ${{ secrets.MAX_LIVE_SETUP_TOKEN }}
+          MAX_LIVE_SETUP_TOKEN_MODEL: ${{ secrets.MAX_LIVE_SETUP_TOKEN_MODEL }}
+          MAX_LIVE_SETUP_TOKEN_PROFILE: ${{ secrets.MAX_LIVE_SETUP_TOKEN_PROFILE }}
+          MAX_LIVE_SETUP_TOKEN_VALUE: ${{ secrets.MAX_LIVE_SETUP_TOKEN_VALUE }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -190,19 +190,19 @@ jobs:
           BYTEPLUS_ACCESS_KEY_ID: ${{ secrets.BYTEPLUS_ACCESS_KEY_ID }}
           BYTEPLUS_SECRET_ACCESS_KEY: ${{ secrets.BYTEPLUS_SECRET_ACCESS_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          AUROTRONE_CODEX_AUTH_JSON: ${{ secrets.AUROTRONE_CODEX_AUTH_JSON }}
-          AUROTRONE_CODEX_CONFIG_TOML: ${{ secrets.AUROTRONE_CODEX_CONFIG_TOML }}
-          AUROTRONE_CLAUDE_JSON: ${{ secrets.AUROTRONE_CLAUDE_JSON }}
-          AUROTRONE_CLAUDE_CREDENTIALS_JSON: ${{ secrets.AUROTRONE_CLAUDE_CREDENTIALS_JSON }}
-          AUROTRONE_CLAUDE_SETTINGS_JSON: ${{ secrets.AUROTRONE_CLAUDE_SETTINGS_JSON }}
-          AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON: ${{ secrets.AUROTRONE_CLAUDE_SETTINGS_LOCAL_JSON }}
-          AUROTRONE_GEMINI_SETTINGS_JSON: ${{ secrets.AUROTRONE_GEMINI_SETTINGS_JSON }}
+          MAX_CODEX_AUTH_JSON: ${{ secrets.MAX_CODEX_AUTH_JSON }}
+          MAX_CODEX_CONFIG_TOML: ${{ secrets.MAX_CODEX_CONFIG_TOML }}
+          MAX_CLAUDE_JSON: ${{ secrets.MAX_CLAUDE_JSON }}
+          MAX_CLAUDE_CREDENTIALS_JSON: ${{ secrets.MAX_CLAUDE_CREDENTIALS_JSON }}
+          MAX_CLAUDE_SETTINGS_JSON: ${{ secrets.MAX_CLAUDE_SETTINGS_JSON }}
+          MAX_CLAUDE_SETTINGS_LOCAL_JSON: ${{ secrets.MAX_CLAUDE_SETTINGS_LOCAL_JSON }}
+          MAX_GEMINI_SETTINGS_JSON: ${{ secrets.MAX_GEMINI_SETTINGS_JSON }}
         run: bash scripts/ci-hydrate-testbox-env.sh
 
       - name: Run Testbox
         # Temporary local-listener fix: https://github.com/useblacksmith/run-testbox/pull/15
         # Return to useblacksmith/run-testbox after the fix lands upstream.
-        uses: aurotrone/run-testbox@2b6b1be536ec7f3c73757fedf5460a27ab4856b4
+        uses: max/run-testbox@2b6b1be536ec7f3c73757fedf5460a27ab4856b4
         if: github.event_name == 'workflow_dispatch' && always()
         env:
           FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"

@@ -49,7 +49,7 @@ describe("gateway shutdown diagnostics", () => {
   beforeEach(() => {
     clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
-    vi.stubEnv("AUROTRONE_GATEWAY_RESTART_TRACE", "0");
+    vi.stubEnv("MAX_GATEWAY_RESTART_TRACE", "0");
   });
   afterEach(async () => {
     for (const pending of waits) {
@@ -64,7 +64,7 @@ describe("gateway shutdown diagnostics", () => {
   });
 
   it.each([false, true])("reports slow close steps once (trace=%s)", async (trace) => {
-    vi.stubEnv("AUROTRONE_GATEWAY_RESTART_TRACE", trace ? "1" : "0");
+    vi.stubEnv("MAX_GATEWAY_RESTART_TRACE", trace ? "1" : "0");
     startGatewayRestartTrace("restart.signal.received");
     await measureGatewayCloseStep("restart.close.fast", () => {
       clock += 999;
@@ -202,7 +202,7 @@ describe("gateway shutdown diagnostics", () => {
   });
 
   it("traces maintenance settlement when draining starts before the restart trace", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_RESTART_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_RESTART_TRACE", "1");
     const coldStorage = wait(
       "restart.close.periodic-maintenance.session-cold-storage",
       undefined,
@@ -291,7 +291,7 @@ describe("gateway shutdown diagnostics", () => {
   });
 
   it("keeps the parent ready duration when recording child spans", () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_RESTART_TRACE", "1");
+    vi.stubEnv("MAX_GATEWAY_RESTART_TRACE", "1");
     startGatewayRestartTrace("restart.signal.received");
     clock = 20;
     recordGatewayRestartTraceSpan("restart.ready.runtime.post-attach", 12, 40, [
@@ -328,8 +328,8 @@ describe("gateway restart trace handoff", () => {
     const lastAt = startedAt + 300_000;
 
     expect(createGatewayRestartTraceHandoffEnv({ startedAt, lastAt })).toStrictEqual({
-      AUROTRONE_GATEWAY_RESTART_TRACE_STARTED_AT_MS: String(startedAt),
-      AUROTRONE_GATEWAY_RESTART_TRACE_LAST_AT_MS: String(lastAt),
+      MAX_GATEWAY_RESTART_TRACE_STARTED_AT_MS: String(startedAt),
+      MAX_GATEWAY_RESTART_TRACE_LAST_AT_MS: String(lastAt),
     });
   });
 

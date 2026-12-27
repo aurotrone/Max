@@ -51,7 +51,7 @@ it("retains a partial Store refusal as owned registration, never all-or-nothing 
   const f = setup();
   f.manage.mockResolvedValue({ ...f.response, ok: false, code: "browser_control_disabled" });
   const result = await host.installWindowsNativeHost({
-    pluginRoot: "C:\\Aurotrone",
+    pluginRoot: "C:\\Max",
     extensionIds: [],
     deps: f.deps,
     requestStoreInstall: true,
@@ -110,7 +110,7 @@ it.each<[string, (f: ReturnType<typeof setup>) => unknown]>([
   [
     "state-root",
     (f) => {
-      f.installation.manifestPath = `${f.context.stateDir}\\browser\\native-messaging\\windows\\${f.installation.generation}\\ai.aurotrone.browser_bootstrap.json`;
+      f.installation.manifestPath = `${f.context.stateDir}\\browser\\native-messaging\\windows\\${f.installation.generation}\\ai.max.browser_bootstrap.json`;
     },
   ],
 ])("rejects %s before credential work", async (_kind, corrupt) => {

@@ -29,11 +29,11 @@ export function assertStartupCorpusCommand(
     "#!/bin/sh",
     `if [ "$1" = "-p" ]; then echo ${scenario.cpus}; exit 0; fi`,
     'test -f dist/.buildstamp || { echo "runtime not prepared" >&2; exit 1; }',
-    'label="${AUROTRONE_TEST_STARTUP_CORPUS_SHARD:-config}"',
+    'label="${MAX_TEST_STARTUP_CORPUS_SHARD:-config}"',
     'case "$label" in */*) label="${label%/*}-${label#*/}" ;; esac',
     'printf "%s\\n" "$@" > "$STARTUP_CORPUS_ARGS.$label"',
     '[ -f "$STARTUP_CORPUS_ARGS.release" ] || read -r release <&3',
-    '[ "${AUROTRONE_TEST_STARTUP_CORPUS_SHARD:-config}" != "$STARTUP_CORPUS_FAIL" ]',
+    '[ "${MAX_TEST_STARTUP_CORPUS_SHARD:-config}" != "$STARTUP_CORPUS_FAIL" ]',
   ]);
   const result = runWorkflowShellScript(
     `

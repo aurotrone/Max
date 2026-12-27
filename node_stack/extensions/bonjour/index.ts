@@ -1,9 +1,9 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "bonjour",
   name: "Bonjour Gateway Discovery",
-  description: "Advertise the local Aurotrone gateway over Bonjour/mDNS.",
+  description: "Advertise the local Max gateway over Bonjour/mDNS.",
   register(api) {
     api.registerGatewayDiscoveryService({
       id: "bonjour",
@@ -13,10 +13,10 @@ export default definePluginEntry({
         return startGatewayBonjourAdvertiser(
           {
             instanceName: !displayName
-              ? "Aurotrone"
-              : /aurotrone/i.test(displayName)
+              ? "Max"
+              : /max/i.test(displayName)
                 ? displayName
-                : `${displayName} (Aurotrone)`,
+                : `${displayName} (Max)`,
             gatewayPort: ctx.gatewayPort,
             gatewayTlsEnabled: ctx.gatewayTlsEnabled,
             gatewayTlsFingerprintSha256: ctx.gatewayTlsFingerprintSha256,

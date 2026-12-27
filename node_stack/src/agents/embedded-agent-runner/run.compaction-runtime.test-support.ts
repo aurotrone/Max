@@ -1,13 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { PreparedAgentRunAdmission } from "../admitted-run-context.js";
 import { serializeAgentEventCallback } from "../embedded-agent-subscribe.callback.js";
 import type { EmbeddedRunCompactionRecoveryInput } from "./run/compaction-runtime.js";
@@ -27,14 +27,14 @@ type FixtureOptions = {
 };
 export type RecoveryFixture = Awaited<ReturnType<typeof createRecoveryFixture>>;
 
-async function createRecoveryFixture(state: AurotroneTestState, options: FixtureOptions) {
+async function createRecoveryFixture(state: MaxTestState, options: FixtureOptions) {
   const { workspaceDir } = state;
   const { appendTranscriptMessage, loadTranscriptEvents, loadSessionEntry, replaceSessionEntry } =
     await import("../../config/sessions/session-accessor.js");
   const { waitForSessionTranscriptIndexReconcile } =
     await import("../../config/sessions/session-transcript-reconcile.js");
-  const { closeAurotroneAgentDatabaseByPathAsync } =
-    await import("../../state/aurotrone-agent-db.js");
+  const { closeMaxAgentDatabaseByPathAsync } =
+    await import("../../state/max-agent-db.js");
   const { SessionManager } = await import("../sessions/session-manager.js");
   const { makeAgentAssistantMessage, makeAgentUserMessage } =
     await import("../test-helpers/agent-message-fixtures.js");
@@ -54,7 +54,7 @@ async function createRecoveryFixture(state: AurotroneTestState, options: Fixture
   const { createHookRunnerWithRegistry } = await import("../../plugins/hooks.test-fixtures.js");
   const { buildContextEngineRuntimeSettings } =
     await import("../../context-engine/runtime-settings.js");
-  const { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } =
+  const { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } =
     await import("../../context-engine/host-compat.js");
 
   const { admitReplyTurn } = await import("../../auto-reply/reply/reply-turn-admission.js");
@@ -71,7 +71,7 @@ async function createRecoveryFixture(state: AurotroneTestState, options: Fixture
   };
   const target = {
     ...identity,
-    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "max-agent.sqlite"),
   };
   const toolResult = makeTextToolResult(
     "fixture-call",
@@ -164,7 +164,7 @@ async function createRecoveryFixture(state: AurotroneTestState, options: Fixture
       unsubscribe();
       forgetActiveSessionForShutdown(target.sessionId);
       forgetCommittedSuccessor();
-      await closeAurotroneAgentDatabaseByPathAsync(target.storePath, target.agentId);
+      await closeMaxAgentDatabaseByPathAsync(target.storePath, target.agentId);
     }
   };
   try {
@@ -310,12 +310,12 @@ async function createRecoveryFixture(state: AurotroneTestState, options: Fixture
           model: "fixture-model",
           authProfileIdSource: "auto",
         },
-        harnessRuntime: "aurotrone",
+        harnessRuntime: "max",
         thinkLevel: "off",
         resolveContextEnginePluginId: () => undefined,
         buildRuntimeSettings: ({ tokenBudget, degradedReason }) =>
           buildContextEngineRuntimeSettings({
-            contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+            contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
             promptTokenBudget: tokenBudget,
             degradedReason,
           }),
@@ -339,7 +339,7 @@ async function createRecoveryFixture(state: AurotroneTestState, options: Fixture
     };
     const snapshot = async () => {
       await drain();
-      await closeAurotroneAgentDatabaseByPathAsync(target.storePath, target.agentId);
+      await closeMaxAgentDatabaseByPathAsync(target.storePath, target.agentId);
       const manager = memoryManager ?? (await SessionManager.openAsync(target, workspaceDir));
       const events = memoryManager
         ? memoryManager.getEntries()
@@ -462,7 +462,7 @@ export async function withRecoveryFixture(
   options: FixtureOptions,
   body: (fixture: RecoveryFixture) => Promise<void>,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "compaction-recovery", scenario: "minimal" },
     async (state) => {
       const fixture = await createRecoveryFixture(state, options);

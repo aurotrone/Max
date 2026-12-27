@@ -1,9 +1,9 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
-import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { timestampMsToIsoString } from "max/plugin-sdk/number-runtime";
+import { canAccess } from "max/plugin-sdk/path-existence-runtime";
+import { FsSafeError, root as fsRoot } from "max/plugin-sdk/security-runtime";
 import {
   decodeWikiPageUtf8,
   preserveHumanNotesBlock,
@@ -41,8 +41,8 @@ export function renderImportedSourcePage(params: {
       renderMarkdownFence(params.content, params.language),
       "",
       "## Notes",
-      "<!-- aurotrone:human:start -->",
-      "<!-- aurotrone:human:end -->",
+      "<!-- max:human:start -->",
+      "<!-- max:human:end -->",
       "",
     ].join("\n"),
   });

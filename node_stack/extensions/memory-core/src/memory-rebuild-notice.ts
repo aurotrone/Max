@@ -1,5 +1,5 @@
-import type { MemoryProviderStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MemoryProviderStatus } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export function captureMemoryRebuildNotice(status: MemoryProviderStatus): () => string | undefined {
   const notice = asNullableRecord(status.custom?.automaticRebuildNotice);

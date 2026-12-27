@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
@@ -19,7 +19,7 @@ import {
   hasCommandProcessCleanupError,
 } from "../process/exec-result.js";
 import { readBackupRuns } from "../state/backup-run-records.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { buildBackupArchiveRoot, resolveBackupPlanFromDisk } from "./backup-shared.js";
@@ -81,7 +81,7 @@ describe("backup commands", () => {
   );
 
   async function writeWorkspaceBackupConfig(workspaceDir: string) {
-    await writeFixtureJson(path.join(stateDir, "aurotrone.json"), {
+    await writeFixtureJson(path.join(stateDir, "max.json"), {
       agents: { ownership: "explicit", entries: { main: { workspace: workspaceDir } } },
     });
   }
@@ -97,10 +97,10 @@ describe("backup commands", () => {
     return isolatedBackupCase({
       layout: "home",
       scenario: "empty",
-      prefix: "aurotrone-backup-test-",
-      env: { AUROTRONE_CONFIG_PATH: undefined },
+      prefix: "max-backup-test-",
+      env: { MAX_CONFIG_PATH: undefined },
     })(async (state, ...args: Args) => {
-      state.envVars.AUROTRONE_HOME = undefined;
+      state.envVars.MAX_HOME = undefined;
       state.applyEnv();
       home = state.home;
       stateDir = state.stateDir;
@@ -173,7 +173,7 @@ describe("backup commands", () => {
   it(
     "retains a committed archive and records its verified outcome before signal exit",
     backupCase(async () => {
-      openAurotroneStateDatabase();
+      openMaxStateDatabase();
       await closeStateDatabaseForTest();
       await mockStateOnlyBackupPlan(stateDir);
       backupWalkMock.mockImplementationOnce(walkBackupTar);
@@ -233,8 +233,8 @@ describe("backup commands", () => {
   );
 
   it.each([
-    ["Asia/Shanghai", "2026-03-14T09-02-03.456+08-00-aurotrone-backup"],
-    ["America/New_York", "2026-03-13T21-02-03.456-04-00-aurotrone-backup"],
+    ["Asia/Shanghai", "2026-03-14T09-02-03.456+08-00-max-backup"],
+    ["America/New_York", "2026-03-13T21-02-03.456-04-00-max-backup"],
   ])(
     "formats backup archive timestamps in %s local time",
     backupCase(async (timezone, expected) => {
@@ -344,9 +344,9 @@ describe("backup commands", () => {
         code === "EACCES"
           ? "Check the path and directory permissions, then run"
           : "Choose a directory path and run";
-      const operatorMessage = `Backup archive creation failed: ${outputPath}. Backup output ${detail}: ${outputParent}. ${recovery} \`aurotrone backup create --output <archive>\` again.`;
+      const operatorMessage = `Backup archive creation failed: ${outputPath}. Backup output ${detail}: ${outputParent}. ${recovery} \`max backup create --output <archive>\` again.`;
       expect(formatCliOperatorError(error, { argv: [], env: {} })).toBe(operatorMessage);
-      const debug = formatCliOperatorError(error, { argv: [], env: { AUROTRONE_DEBUG: "1" } });
+      const debug = formatCliOperatorError(error, { argv: [], env: { MAX_DEBUG: "1" } });
       if (code === "EACCES") {
         expect(debug).toBe(
           `${operatorMessage} | EACCES: filesystem error, mkdir '${outputParent}' | EACCES`,
@@ -367,7 +367,7 @@ describe("backup commands", () => {
       const symlinkDir = path.join(fixtureRoot, "linked-state");
       await fs.mkdir(symlinkDir);
       const symlinkPath = path.join(symlinkDir, "linked-state");
-      await writeFixtureJson(path.join(stateDir, "aurotrone.json"), {});
+      await writeFixtureJson(path.join(stateDir, "max.json"), {});
       await fs.symlink(stateDir, symlinkPath);
 
       const runtime = createTestRuntime();
@@ -418,9 +418,9 @@ describe("backup commands", () => {
     "handles invalid syntax according to backup scope",
     backupCase(async () => {
       const configPath = path.join(home, "custom-config.json");
-      await fs.writeFile(path.join(stateDir, "aurotrone.json"), "{}", "utf8");
+      await fs.writeFile(path.join(stateDir, "max.json"), "{}", "utf8");
       await fs.writeFile(configPath, '{"agents": { defaults: { workspace: ', "utf8");
-      await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath }, async () => {
+      await withEnvAsync({ MAX_CONFIG_PATH: configPath }, async () => {
         const runtime = createTestRuntime();
         await expect(create({ dryRun: true }, runtime)).rejects.toThrow(
           /ownership could not be resolved/i,
@@ -446,7 +446,7 @@ describe("backup commands", () => {
   it(
     "discovers workspaces through the stable upgrade compatibility view",
     backupCase(async () => {
-      const configPath = path.join(home, "stable-aurotrone.json");
+      const configPath = path.join(home, "stable-max.json");
       const workspaceDir = path.join(home, "stable-workspace");
       const stableConfig = {
         meta: {
@@ -465,7 +465,7 @@ describe("backup commands", () => {
       await fs.mkdir(workspaceDir, { recursive: true });
       await fs.writeFile(configPath, originalRaw, "utf8");
       const canonicalWorkspaceDir = await fs.realpath(workspaceDir);
-      await withEnvAsync({ AUROTRONE_CONFIG_PATH: configPath }, async () => {
+      await withEnvAsync({ MAX_CONFIG_PATH: configPath }, async () => {
         const plan = await resolveBackupPlanFromDisk({ nowMs: 123 });
 
         expect(plan.included).toContainEqual(

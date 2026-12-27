@@ -6,7 +6,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listLoadedRuntimePluginIds } from "../plugins/active-runtime-registry.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
 import { setTestEnvValue } from "../test-utils/env.js";
@@ -67,7 +67,7 @@ function writeWebSearchCall(
     id: `fc_web_search_${index}`,
     call_id: `call_web_search_${index}`,
     name: "web_search",
-    arguments: JSON.stringify({ query: "aurotrone" }),
+    arguments: JSON.stringify({ query: "max" }),
     status: "completed",
   };
   writeOpenAiResponsesSse(response, [
@@ -96,14 +96,14 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "aurotrone-gw-web-search-reload-",
+      prefix: "max-gw-web-search-reload-",
     });
     const token = nextGatewayId("web-search-reload-token");
     for (const id of [PINNED, SWITCHED]) {
-      const dir = path.join(workspaceDir, ".aurotrone", "extensions", id);
+      const dir = path.join(workspaceDir, ".max", "extensions", id);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(
-        path.join(dir, "aurotrone.plugin.json"),
+        path.join(dir, "max.plugin.json"),
         JSON.stringify({
           id,
           activation: { onStartup: false },
@@ -143,7 +143,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,
@@ -161,7 +161,7 @@ it(
         gateway: { auth: { mode: "token", token } },
       };
       await fs.writeFile(configPath, JSON.stringify(cfg, null, 2) + "\n");
-      setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+      setTestEnvValue("MAX_CONFIG_PATH", configPath);
       clearRuntimeConfigSnapshot();
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
       const { port } = portClaim;

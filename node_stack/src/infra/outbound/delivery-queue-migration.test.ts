@@ -5,7 +5,7 @@ import { createMessageReceiptFromOutboundResults } from "../../channels/message/
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   getDeliveryQueueEntryStatus,
   loadDeliveryQueueEntry,
@@ -94,8 +94,8 @@ function legacyEntry(id: string, text: string) {
 }
 
 function readQueueEntryJson(queueName: string, id: string, stateDir: string): string | undefined {
-  const { db } = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+  const { db } = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   return (
     db

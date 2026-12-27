@@ -29,7 +29,7 @@ const INGRESS_CLAIM_PROCESS_START_TIME = readProcessStartTime(process.pid);
 export const INGRESS_CLAIM_PROCESS_ID = createIngressDrainOwnerId();
 
 const { liveIngressDrainInstanceIds, retiredClaims } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.ingressClaimCustody"),
+  Symbol.for("max.ingressClaimCustody"),
   () => ({ liveIngressDrainInstanceIds: new Set<string>(), retiredClaims: new Set<string>() }),
 );
 

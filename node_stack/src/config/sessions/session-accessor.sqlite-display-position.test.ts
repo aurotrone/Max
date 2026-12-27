@@ -50,7 +50,7 @@ it.each(["copied", "copied\0id"])("bounds PostgreSQL header candidates for %j", 
       agentId: "main",
       sessionId: "session",
       sessionKey: "agent:main:session",
-      env: { AUROTRONE_STATE_DIR: "/synthetic" },
+      env: { MAX_STATE_DIR: "/synthetic" },
     }),
     state: {
       indexedSeq: 10,

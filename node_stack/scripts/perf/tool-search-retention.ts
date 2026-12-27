@@ -12,7 +12,7 @@ import type { AnyAgentTool } from "../../src/agents/tools/common.js";
 assert(global.gc);
 const probeArm = process.argv[2] ?? "probe";
 const snapshots = process.argv.includes("--snapshots");
-assert(process.env.AUROTRONE_STATE_DIR, "Set AUROTRONE_STATE_DIR to isolated synthetic state");
+assert(process.env.MAX_STATE_DIR, "Set MAX_STATE_DIR to isolated synthetic state");
 const baseFile = process.argv.find((arg) => arg.endsWith("-base.ts"));
 if (baseFile) {
   const source = readFileSync(baseFile, "utf8");

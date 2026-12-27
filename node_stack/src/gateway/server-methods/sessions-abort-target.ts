@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import {
   getRpcSourceIdentity,
@@ -30,7 +30,7 @@ export function resolveAbortSessionKey(params: {
 
 export function resolveSessionKeyAgentId(
   sessionKey: string | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): string | undefined {
   const key = normalizeOptionalString(sessionKey);
   if (!key) {
@@ -46,13 +46,13 @@ export function resolveSessionKeyAgentId(
 export function sessionKeyBelongsToAgent(
   sessionKey: string | undefined,
   agentId: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): boolean {
   return resolveSessionKeyAgentId(sessionKey, cfg) === normalizeAgentId(agentId);
 }
 
 export function resolveScopedAbortKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string | undefined;
   agentId: string | undefined;
 }): string | undefined {

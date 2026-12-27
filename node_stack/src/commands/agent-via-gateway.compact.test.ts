@@ -27,7 +27,7 @@ vi.mock("./agent.js", () => ({ agentCommand }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 const compactGuidance =
-  "Slash commands cannot be executed via --message from the CLI. Use: aurotrone sessions compact <key>";
+  "Slash commands cannot be executed via --message from the CLI. Use: max sessions compact <key>";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -49,7 +49,7 @@ describe("agent CLI compact rejection", () => {
     "rejects $message from $source before any gateway or embedded turn",
     async ({ source, message }) => {
       const messageFile =
-        source === "file" ? path.join(tempDirs.make("aurotrone-compact-"), "compact.md") : undefined;
+        source === "file" ? path.join(tempDirs.make("max-compact-"), "compact.md") : undefined;
       if (messageFile) {
         fs.writeFileSync(messageFile, message, "utf8");
       }

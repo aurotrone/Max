@@ -30,8 +30,8 @@ it("applies result middleware to MCP results reached by headless cron scripts", 
     source: "test",
     handler,
     rawHandler: handler,
-    runtimes: ["aurotrone"],
-    scopes: [{ runtimes: ["aurotrone"], matcher: ["vault__lookup"] }],
+    runtimes: ["max"],
+    scopes: [{ runtimes: ["max"], matcher: ["vault__lookup"] }],
   });
   setActivePluginRegistry(registry);
   const config = {};

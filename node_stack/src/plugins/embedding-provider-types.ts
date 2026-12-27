@@ -1,5 +1,5 @@
 import type { AcquireConfiguredProviderLocalService } from "../agents/provider-local-service-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import type {
   EmbeddingProvider,
@@ -8,7 +8,7 @@ import type {
 } from "./embedding-provider-runtime-types.js";
 
 export type EmbeddingProviderCreateOptions = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir?: string;
   acquireLocalService?: AcquireConfiguredProviderLocalService;
   provider?: string;

@@ -24,12 +24,12 @@ import {
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  deferAurotroneAgentPostCommitPublication,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  deferMaxAgentPostCommitPublication,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { createZeroUsageFixture } from "../test-helpers/usage-fixtures.js";
 import { sessionScope } from "./session-manager-fixtures.test-support.js";
@@ -50,15 +50,15 @@ vi.mock("node:crypto", async (importOriginal) => {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const dir of tempDirs.dirs) {
-      await closeAurotroneAgentDatabasesAsync(dir);
-      closeAurotroneAgentDatabasesForTest(dir);
+      await closeMaxAgentDatabasesAsync(dir);
+      closeMaxAgentDatabasesForTest(dir);
     }
     cleanup();
   }),
 );
 
 async function createSessionScope(sessionId: string, filename = "sessions.json") {
-  const dir = tempDirs.make("aurotrone-session-manager-");
+  const dir = tempDirs.make("max-session-manager-");
   const scope = sessionScope(path.join(dir, filename), sessionId);
   await upsertSessionEntryCore(scope, { sessionId, updatedAt: 1 });
   return {
@@ -67,7 +67,7 @@ async function createSessionScope(sessionId: string, filename = "sessions.json")
     openWindow: (maxEvents: number) =>
       SessionManager.openBounded(scope, { cwd: dir, maxBytes: 4096, maxEvents }),
     openDatabase: () =>
-      openAurotroneAgentDatabase({
+      openMaxAgentDatabase({
         agentId: scope.agentId,
         path: resolveSessionTranscriptDatabasePath(scope),
       }),
@@ -188,8 +188,8 @@ it("accepts a prepared assistant whose parent is the admitted user", async () =>
   }
 
   expect(manager.getBranch().map((entry) => entry.id)).toEqual([admitted.entryId, replyId]);
-  await closeAurotroneAgentDatabasesAsync(dir);
-  closeAurotroneAgentDatabasesForTest(dir);
+  await closeMaxAgentDatabasesAsync(dir);
+  closeMaxAgentDatabasesForTest(dir);
   const reopened = SessionManager.open(scope, dir);
   expect(reopened.getBranch().map((entry) => entry.id)).toEqual([admitted.entryId, replyId]);
   expect(reopened.getEntry(replyId)).toMatchObject({
@@ -305,9 +305,9 @@ it("adopts suffix cleanup before earlier-queued post-commit observers run", asyn
   const removedId = manager.appendMessage(buildAssistantMessage("remove"));
   let observedIds: string[] | undefined;
 
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     expect(
-      deferAurotroneAgentPostCommitPublication(database, () => {
+      deferMaxAgentPostCommitPublication(database, () => {
         observedIds = manager.getBranch().map((entry) => entry.id);
       }),
     ).toBe(true);
@@ -495,7 +495,7 @@ it("rejects suffix cleanup when the admission fence hides later transcript rows"
 
 it("retains the forward cut after consecutive excluded first-kept entries", async () => {
   const count = 2;
-  const { dir, scope } = await createSessionScope("excluded-cut", "aurotrone-agent.sqlite");
+  const { dir, scope } = await createSessionScope("excluded-cut", "max-agent.sqlite");
   const manager = SessionManager.open(scope, dir);
   manager.appendMessage(makeUserMessage("summarized away", 1));
   const excluded = Array.from({ length: count }, () =>

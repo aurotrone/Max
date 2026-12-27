@@ -1,5 +1,5 @@
-import { createAgentHarnessAssistantMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createAgentHarnessAssistantMessage } from "max/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentHarnessV2 } from "max/plugin-sdk/agent-harness-runtime";
 import { AgentsApiClient, type AgentsApiItem } from "./agentsapi-client.js";
 import { resolveAgentsApiReasoningEffort } from "./agentsapi-reasoning.js";
 import { createAgentsApiSession } from "./agentsapi-session.js";

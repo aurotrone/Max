@@ -1,6 +1,6 @@
-import { normalizeModelPricingCatalog } from "aurotrone/plugin-sdk/model-catalog-pricing";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { asFiniteNumberInRange, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeModelPricingCatalog } from "max/plugin-sdk/model-catalog-pricing";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { asFiniteNumberInRange, asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function readVeniceRates(value: unknown): ModelDefinitionConfig["cost"] | undefined {
   const row = asOptionalRecord(value);

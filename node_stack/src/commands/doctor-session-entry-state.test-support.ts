@@ -1,5 +1,5 @@
 import type { SqlConnection } from "../infra/sql-connection.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
   type DoctorSqliteMaintenanceAuthority,
   withDoctorSqliteMaintenanceLock,
@@ -25,7 +25,7 @@ export function seedSessionEntry(
     ...fields,
   };
   const raw = JSON.stringify(entry);
-  const agentDatabase = () => openAurotroneAgentDatabase({ agentId: "main", env });
+  const agentDatabase = () => openMaxAgentDatabase({ agentId: "main", env });
   const database = agentDatabase();
   database.db
     .prepare(

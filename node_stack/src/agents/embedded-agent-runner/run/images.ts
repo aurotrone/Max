@@ -1,13 +1,13 @@
 import path from "node:path";
-import { assertNoWindowsNetworkPath, safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
+import { assertNoWindowsNetworkPath, safeFileURLToPath } from "@max/fs-safe/advanced";
 import {
   MAX_AUDIO_BYTES,
   MAX_VIDEO_BYTES,
   isNativeAudioMime,
-} from "@aurotrone/media-core/constants";
-import { normalizeMimeType } from "@aurotrone/media-core/mime";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/media-core/constants";
+import { normalizeMimeType } from "@max/media-core/mime";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type {
   ModelInputContent,
   ProviderContext,
@@ -54,7 +54,7 @@ import { getAgentWorkspaceAccess } from "../../workspace-access.js";
 import { log } from "../logger.js";
 import {
   mediaFactToImageRef,
-  isAurotroneCliImageCachePath,
+  isMaxCliImageCachePath,
   resolveMediaFactLocalRef,
   type MediaFileRef,
   type MediaImageRef,
@@ -133,7 +133,7 @@ export function detectImageReferences(prompt: string): MediaFileRef[] {
       resolved = resolveUserPath(trimmed);
     }
     const dedupeKey = normalizeRefForDedupe(resolved);
-    if (seen.has(dedupeKey) || isAurotroneCliImageCachePath(resolved)) {
+    if (seen.has(dedupeKey) || isMaxCliImageCachePath(resolved)) {
       return;
     }
     seen.add(dedupeKey);
@@ -692,7 +692,7 @@ async function materializePromptMediaMessages(
       continue;
     }
     const runtimeMedia = readRuntimePromptMediaFacts(message);
-    const meta = Reflect.get(message, "__aurotrone");
+    const meta = Reflect.get(message, "__max");
     const resolvedMedia = runtimeMedia ?? readPersistedMediaFacts(message) ?? [];
     const mediaImageLayout = readPersistedMediaImageLayout(message);
     if (!resolvedMedia.length) {
@@ -817,9 +817,9 @@ async function materializePromptMediaMessages(
       content: projectedContent,
     } as AgentMessage;
     if (Object.keys(nextMeta).length > 0) {
-      Reflect.set(hydratedMessage, "__aurotrone", nextMeta);
+      Reflect.set(hydratedMessage, "__max", nextMeta);
     } else {
-      Reflect.deleteProperty(hydratedMessage, "__aurotrone");
+      Reflect.deleteProperty(hydratedMessage, "__max");
     }
     hydrated[index] = hydratedMessage;
   }

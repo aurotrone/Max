@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
-DEFAULT_PACKAGE="aurotrone"
-PACKAGE_NAME="${AUROTRONE_INSTALL_PACKAGE:-$DEFAULT_PACKAGE}"
+INSTALL_URL="${MAX_INSTALL_URL:-https://max.bot/install.sh}"
+DEFAULT_PACKAGE="max"
+PACKAGE_NAME="${MAX_INSTALL_PACKAGE:-$DEFAULT_PACKAGE}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # shellcheck source=../install-sh-common/cli-verify.sh
@@ -74,7 +74,7 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 echo "==> Verify git installed"
 command -v git >/dev/null
 
-EXPECTED_VERSION="${AUROTRONE_INSTALL_EXPECT_VERSION:-}"
+EXPECTED_VERSION="${MAX_INSTALL_EXPECT_VERSION:-}"
 if [[ -n "$EXPECTED_VERSION" ]]; then
   LATEST_VERSION="$EXPECTED_VERSION"
 else

@@ -1,4 +1,4 @@
-import type { HelloOk } from "@aurotrone/gateway-protocol";
+import type { HelloOk } from "@max/gateway-protocol";
 
 export type ControlUiMockAuth = {
   deviceToken?: string | null;

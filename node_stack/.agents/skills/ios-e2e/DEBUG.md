@@ -16,7 +16,7 @@ UI automation is blocked while LLDB holds the app paused; continue first.
 
 ## Profile with xctrace
 
-1. PID: `pgrep -f "CoreSimulator/Devices/$sim/.*/Aurotrone.app/Aurotrone"`; attaching by process name fails.
+1. PID: `pgrep -f "CoreSimulator/Devices/$sim/.*/Max.app/Max"`; attaching by process name fails.
 2. Record in the background while driving the UI: `xcrun xctrace record --template 'Time Profiler' --device "$sim" --attach <pid> --time-limit 10s --output /tmp/<name>.trace`.
 3. Export: `xcrun xctrace export --input /tmp/<name>.trace --xpath '/trace-toc/run[@number="1"]/data/table[@schema="time-profile"]'`. An idle app records zero rows.
 

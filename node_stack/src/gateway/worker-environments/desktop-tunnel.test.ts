@@ -101,7 +101,7 @@ function launchApp(
     ssh,
     app: {
       id: "browser",
-      executablePath: "/usr/local/bin/aurotrone-worker-browser",
+      executablePath: "/usr/local/bin/max-worker-browser",
       ...(args ? { args } : {}),
       cdpPort: 9222,
     },
@@ -205,11 +205,11 @@ describe("worker desktop tunnels", () => {
         "-N",
         "-n",
         "PermitLocalCommand=yes",
-        "LocalCommand=printf 'AUROTRONE_WORKER_TUNNEL_READY\\n'",
+        "LocalCommand=printf 'MAX_WORKER_TUNNEL_READY\\n'",
       ]),
     );
     expect(start.argv[start.argv.indexOf("-L") + 1]).toMatch(
-      /aurotrone-worker-desktop-.+\/desktop\.sock:127\.0\.0\.1:5900$/u,
+      /max-worker-desktop-.+\/desktop\.sock:127\.0\.0\.1:5900$/u,
     );
     expect(start.argv.at(-1)).toBe("worker@worker.example.test");
     expect(start.options.input).toBeUndefined();
@@ -561,7 +561,7 @@ describe("worker desktop tunnels", () => {
       await vi.waitFor(() => expect(fake.runs).toHaveLength(1), { interval: 1 });
       const run = fake.runs[0]!;
       expect(run.argv.at(-1)).toBe(
-        "'/usr/local/bin/aurotrone-worker-browser'" +
+        "'/usr/local/bin/max-worker-browser'" +
           (args ? " 'arg with spaces' 'literal;$(text)'" : ""),
       );
       expect(run.options.timeoutMs).toBeGreaterThan(0);

@@ -2,19 +2,19 @@ import path from "node:path";
 import {
   createChannelApprovalHandlerFromCapability,
   type PendingApprovalView,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { SystemAgentApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/approval-handler-runtime";
+import type { SystemAgentApprovalRequest } from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   getSessionEntryAsync,
   loadTranscriptEvents,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { telegramApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import { telegramApprovalCapability } from "./approval-native.js";
@@ -37,10 +37,10 @@ vi.mock("./send.js", async (importOriginal) => ({
   sendTypingTelegram: sendTyping,
   editMessageReplyMarkupTelegram: vi.fn(),
 }));
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
   vi.resetAllMocks();
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "telegram-approvals-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "telegram-approvals-" });
   setActivePluginRegistry(
     createTestRegistry([{ pluginId: "telegram", source: "test", plugin: telegramPlugin }]),
   );
@@ -66,7 +66,7 @@ function systemRequest(
     createdAtMs: 0,
     expiresAtMs,
     request: {
-      title: "Aurotrone change",
+      title: "Max change",
       description: "restart the Gateway",
       command: "restart the Gateway",
       proposalHash: "a".repeat(64),
@@ -77,7 +77,7 @@ function systemRequest(
   };
 }
 
-function pendingSystem(gateway: AurotroneConfig["gateway"]) {
+function pendingSystem(gateway: MaxConfig["gateway"]) {
   const id = "system-agent:change-1",
     summary = "set config gateway.port to 19001";
   return presentation.buildPendingPayload({
@@ -94,7 +94,7 @@ function pendingSystem(gateway: AurotroneConfig["gateway"]) {
       approvalKind: "system-agent",
       approvalId: id,
       phase: "pending",
-      title: "Aurotrone change requires approval",
+      title: "Max change requires approval",
       description: summary,
       metadata: [{ label: "Agent", value: "main" }],
       agentId: "main",
@@ -188,7 +188,7 @@ it("renders a cancelled system-agent result as lifecycle cancellation", () => {
           resolvedAtMs: 1_000,
           presentation: {
             kind: "system-agent",
-            title: "Aurotrone change",
+            title: "Max change",
             description: "Restart the Gateway",
             proposalHash: "a".repeat(64),
             allowedDecisions: ["allow-once", "deny"],
@@ -197,7 +197,7 @@ it("renders a cancelled system-agent result as lifecycle cancellation", () => {
       },
       fallbackApprovalId: "system-agent:cancelled",
     }),
-  ).toBe("⚠️ Aurotrone change was cancelled because its run ended. No change was made. Retry.");
+  ).toBe("⚠️ Max change was cancelled because its run ended. No change was made. Retry.");
 });
 
 it.each([
@@ -216,7 +216,7 @@ it.each([
       approvalKind: "system-agent",
       approvalId: "system-agent:literal",
       phase: "pending",
-      title: "Aurotrone change requires approval",
+      title: "Max change requires approval",
       metadata: [],
       commandText: summary,
       operationSummary: summary,
@@ -231,10 +231,10 @@ it.each([
 it("builds the Control UI link with its configured base path and encoded approval ID", async () => {
   const payload = await pendingSystem({
     publicOrigin: "https://control.example.com",
-    controlUi: { basePath: "/aurotrone/" },
+    controlUi: { basePath: "/max/" },
   });
   expect(payload.buttons?.flat().find((button) => button.url)?.url).toBe(
-    "https://control.example.com/aurotrone/approve/system-agent%3Achange-1",
+    "https://control.example.com/max/approve/system-agent%3Achange-1",
   );
 });
 
@@ -312,7 +312,7 @@ it("renders an applied system-agent receipt with a bounded UTF-16 summary", asyn
         approvalKind: "system-agent",
         approvalId: request.id,
         phase: "resolved",
-        title: "Aurotrone change",
+        title: "Max change",
         metadata: [],
         commandText: summary,
         operationSummary: summary,
@@ -324,7 +324,7 @@ it("renders an applied system-agent receipt with a bounded UTF-16 summary", asyn
   ).resolves.toEqual({
     kind: "update",
     payload: {
-      text: `✅ Aurotrone change approved and applied: ${"x".repeat(2798)}…`,
+      text: `✅ Max change approved and applied: ${"x".repeat(2798)}…`,
     },
   });
 });
@@ -363,13 +363,13 @@ it("sends one terminal origin result and releases its dedupe entry after finaliz
 
   const terminal = terminalEntry(
     request,
-    "✅ Aurotrone change approved. Applying: restart the Gateway",
+    "✅ Max change approved. Applying: restart the Gateway",
   );
   await transport.updateEntry?.({ ...terminal, entry: { chatId: "5678", messageId: "m1" } });
 
   expect(sendMessage).toHaveBeenCalledWith(
     "1234",
-    "✅ Aurotrone change approved. Applying: restart the Gateway",
+    "✅ Max change approved. Applying: restart the Gateway",
     {
       cfg: {},
       token: "tg-token",
@@ -476,31 +476,31 @@ it.each([
     "allow-once",
     undefined,
     undefined,
-    "✅ Aurotrone change approved. Applying: restart the Gateway",
+    "✅ Max change approved. Applying: restart the Gateway",
   ],
   [
     "applied",
     "allow-once",
     "applied",
     undefined,
-    "✅ Aurotrone change approved and applied: restart the Gateway",
+    "✅ Max change approved and applied: restart the Gateway",
   ],
   [
     "not applied",
     "allow-once",
     "not-applied",
     undefined,
-    "⚠️ Aurotrone change approved, but completion could not be confirmed. Check the current settings before retrying.",
+    "⚠️ Max change approved, but completion could not be confirmed. Check the current settings before retrying.",
   ],
-  ["denied", "deny", undefined, undefined, "❌ Aurotrone change denied. No change was made."],
+  ["denied", "deny", undefined, undefined, "❌ Max change denied. No change was made."],
   [
     "cancelled",
     "deny",
     undefined,
     "cancelled",
-    "⚠️ Aurotrone change was cancelled because its run ended. No change was made. Retry.",
+    "⚠️ Max change was cancelled because its run ended. No change was made. Retry.",
   ],
-  ["expired", null, undefined, undefined, "⏱️ Aurotrone change expired. No change was made."],
+  ["expired", null, undefined, undefined, "⏱️ Max change expired. No change was made."],
 ] as const)(
   "keeps the %s terminal result on the originating private topic",
   async (name, decision, applicationStatus, terminalStatus, text) => {
@@ -674,13 +674,13 @@ it("sends the origin result when the same-topic approver card edit fails", async
       entry,
       request,
       approvalKind: "system-agent",
-      payload: { text: "⚠️ Aurotrone change approved, but it was not applied." },
+      payload: { text: "⚠️ Max change approved, but it was not applied." },
       phase: "resolved",
     }),
   ).rejects.toThrow("message was deleted");
   expect(sendMessage).toHaveBeenCalledWith(
     "1234",
-    "⚠️ Aurotrone change approved, but it was not applied.",
+    "⚠️ Max change approved, but it was not applied.",
     { cfg: {}, token: "tg-token", accountId: "default", textMode: "html", messageThreadId: 42 },
   );
 });
@@ -694,7 +694,7 @@ it("sends origin notices only through the originating Telegram account", async (
     turnSourceAccountId: "origin",
   });
   const terminal = {
-    ...terminalEntry(request, "✅ Aurotrone change approved and applied."),
+    ...terminalEntry(request, "✅ Max change approved and applied."),
     entry: { chatId: "5678", messageId: "m1" },
   };
 
@@ -817,7 +817,7 @@ it.each([
   sendTyping.mockResolvedValue(undefined);
   sendMessage.mockImplementation(async (to: string) => ({ chatId: sentChat(to), messageId: "m1" }));
   const storePath = path.join(state.stateDir, "agents", "main", "sessions", "sessions.json");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     session: { store: storePath },
     channels: { telegram: { botToken: "tg-token" } },
   };

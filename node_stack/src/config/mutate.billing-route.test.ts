@@ -9,14 +9,14 @@ import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { saveModelProviderApiKey } from "../commands/models/auth-api-key.js";
 import { updateAgentConfigEntry } from "../gateway/server-methods/agents-config-mutations.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import type { MaxConfig } from "./types.max.js";
 
 const billingLog = vi.hoisted(() => ({ warn: vi.fn() }));
 const comparisons = vi.hoisted(() => vi.fn());
@@ -52,36 +52,36 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 
 const tempDirs = createTempDirTracker();
 let stateDir: string;
-const writeConfig = (config: AurotroneConfig) =>
-  fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
+const writeConfig = (config: MaxConfig) =>
+  fs.writeFileSync(path.join(stateDir, "max.json"), JSON.stringify(config));
 const billingWarnings = () =>
   billingLog.warn.mock.calls
     .map(([message]) => String(message))
     .filter((message) => message.startsWith("Billing route changed"));
 
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-billing-route-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
-  vi.stubEnv("AUROTRONE_OAUTH_DIR", undefined);
+  stateDir = tempDirs.make("max-billing-route-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_AGENT_DIR", undefined);
+  vi.stubEnv("MAX_OAUTH_DIR", undefined);
   billingLog.warn.mockReset();
   comparisons.mockReset();
 });
 afterEach(async () => {
   try {
     clearRuntimeAuthProfileStoreSnapshots();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.unstubAllEnvs();
   }
 });
 
-const planAndKeyConfig = (model: string): AurotroneConfig => ({
+const planAndKeyConfig = (model: string): MaxConfig => ({
   plugins: { allow: [] },
   auth: {
     profiles: {
@@ -177,7 +177,7 @@ it.each([false, true])(
     expect(saved.billingRouteWarnings).toEqual(keyFirstRouteWarnings);
     expect(saved.warning ?? "").not.toContain("Billing route");
     expect(billingWarnings()).toEqual(keyFirstRouteWarnings);
-    const persisted = JSON.parse(fs.readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+    const persisted = JSON.parse(fs.readFileSync(path.join(stateDir, "max.json"), "utf8"));
     expect(persisted.auth.order.plan).toEqual(order);
 
     billingLog.warn.mockClear();

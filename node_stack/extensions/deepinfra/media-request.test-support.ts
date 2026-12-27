@@ -1,4 +1,4 @@
-import { requireFirstPostJsonRecordRequest } from "aurotrone/plugin-sdk/test-fixtures";
+import { requireFirstPostJsonRecordRequest } from "max/plugin-sdk/test-fixtures";
 import { expect } from "vitest";
 
 type RequestMock = Parameters<typeof requireFirstPostJsonRecordRequest>[0];

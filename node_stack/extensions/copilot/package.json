@@ -1,25 +1,25 @@
 {
-  "name": "@aurotrone/copilot",
+  "name": "@max/copilot",
   "version": "2026.12.15",
-  "description": "Aurotrone GitHub Copilot agent runtime plugin (registers a `github-copilot` AgentHarness backed by @microsoft/copilot-sdk over JSON-RPC to the GitHub Copilot CLI)",
+  "description": "Max GitHub Copilot agent runtime plugin (registers a `github-copilot` AgentHarness backed by @microsoft/copilot-sdk over JSON-RPC to the GitHub Copilot CLI)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "@microsoft/copilot-sdk": "2.0.10"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/copilot",
-      "npmSpec": "@aurotrone/copilot",
+      "aurohubSpec": "aurohub:@max/copilot",
+      "npmSpec": "@max/copilot",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.5.28"
     },
@@ -27,7 +27,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

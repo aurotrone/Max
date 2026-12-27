@@ -33,9 +33,9 @@ it.each([false, true])(
   "reports installation facts with usable guidance (launcher override: %s)",
   async (launcherOverride) => {
     const serviceVersion = "2026.9.4";
-    const root = await fs.realpath(tempDirs.make("aurotrone-status-prefix-drift-"));
-    const serviceRoot = path.join(root, "prefix-a", "lib", "node_modules", "aurotrone");
-    const activeRoot = path.join(root, "prefix-b", "lib", "node_modules", "aurotrone");
+    const root = await fs.realpath(tempDirs.make("max-status-prefix-drift-"));
+    const serviceRoot = path.join(root, "prefix-a", "lib", "node_modules", "max");
+    const activeRoot = path.join(root, "prefix-b", "lib", "node_modules", "max");
     for (const [fixturePackageRoot, version] of [
       [serviceRoot, serviceVersion],
       [activeRoot, "2026.9.17"],
@@ -43,7 +43,7 @@ it.each([false, true])(
       await fs.mkdir(path.join(fixturePackageRoot, "dist"), { recursive: true });
       await fs.writeFile(
         path.join(fixturePackageRoot, "package.json"),
-        JSON.stringify({ name: "aurotrone", version }),
+        JSON.stringify({ name: "max", version }),
       );
       await fs.writeFile(path.join(fixturePackageRoot, "dist", "index.js"), "export {};\n");
     }
@@ -68,16 +68,16 @@ it.each([false, true])(
       {
         HOME: accountHome,
         USERPROFILE: accountHome,
-        AUROTRONE_HOME: undefined,
-        AUROTRONE_STATE_DIR: undefined,
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_PROFILE: undefined,
-        AUROTRONE_CONTAINER_HINT: undefined,
-        AUROTRONE_NIX_MODE: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
-        AUROTRONE_LAUNCHD_LABEL: undefined,
-        AUROTRONE_SYSTEMD_UNIT: undefined,
-        AUROTRONE_WINDOWS_TASK_NAME: undefined,
+        MAX_HOME: undefined,
+        MAX_STATE_DIR: undefined,
+        MAX_CONFIG_PATH: undefined,
+        MAX_PROFILE: undefined,
+        MAX_CONTAINER_HINT: undefined,
+        MAX_NIX_MODE: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
+        MAX_LAUNCHD_LABEL: undefined,
+        MAX_SYSTEMD_UNIT: undefined,
+        MAX_WINDOWS_TASK_NAME: undefined,
       },
       () => readService(service, activeRoot),
     );
@@ -92,11 +92,11 @@ it.each([false, true])(
     if (launcherOverride) {
       expect(output).toContain("operator-owned");
       expect(output).toContain("update or remove");
-      expect(output).not.toContain("Run `aurotrone update`");
-      expect(output).not.toContain("Run `aurotrone doctor --fix`");
+      expect(output).not.toContain("Run `max update`");
+      expect(output).not.toContain("Run `max doctor --fix`");
     } else {
-      expect(output).toContain("aurotrone doctor --fix");
-      expect(output).toContain("aurotrone gateway install --force");
+      expect(output).toContain("max doctor --fix");
+      expect(output).toContain("max gateway install --force");
     }
 
     const alias = path.join(root, "active-package");
@@ -116,7 +116,7 @@ it.each([
     });
     expect(summary).toMatchObject({
       installed,
-      managedByAurotrone: false,
+      managedByMax: false,
       externallyManaged: installed,
       loadedText,
     });
@@ -151,16 +151,16 @@ it("preserves running service state when optional layout diagnostics fail", asyn
 
   const summary = await readService({
     isLoaded: vi.fn(async () => true),
-    readCommand: vi.fn(async () => ({ programArguments: ["aurotrone", "gateway", "run"] })),
+    readCommand: vi.fn(async () => ({ programArguments: ["max", "gateway", "run"] })),
     readRuntime: vi.fn(async () => ({ status: "running", pid: 1234 })),
   });
 
-  expect(layoutSpy).toHaveBeenCalledWith({ programArguments: ["aurotrone", "gateway", "run"] });
+  expect(layoutSpy).toHaveBeenCalledWith({ programArguments: ["max", "gateway", "run"] });
   expect(summary).toMatchObject({
     label: "systemd",
     installed: true,
     loadState: { status: "loaded" },
-    managedByAurotrone: true,
+    managedByMax: true,
     externallyManaged: false,
     loadedText: "enabled",
     runtime: { status: "running", pid: 1234 },
@@ -170,23 +170,23 @@ it("preserves running service state when optional layout diagnostics fail", asyn
 
 it("passes command environment to runtime and loaded checks", async () => {
   const isLoaded = vi.fn(async ({ env }: GatewayServiceEnvArgs) => {
-    return env?.AUROTRONE_GATEWAY_PORT === "18789";
+    return env?.MAX_GATEWAY_PORT === "18789";
   });
   const readRuntime = vi.fn(async (env?: NodeJS.ProcessEnv) => ({
-    status: env?.AUROTRONE_GATEWAY_PORT === "18789" ? ("running" as const) : ("unknown" as const),
+    status: env?.MAX_GATEWAY_PORT === "18789" ? ("running" as const) : ("unknown" as const),
   }));
 
   const summary = await readService({
     isLoaded,
     readCommand: vi.fn(async () => ({
-      programArguments: ["aurotrone", "gateway", "run", "--port", "18789"],
-      environment: { AUROTRONE_GATEWAY_PORT: "18789" },
+      programArguments: ["max", "gateway", "run", "--port", "18789"],
+      environment: { MAX_GATEWAY_PORT: "18789" },
     })),
     readRuntime,
   });
 
-  expect(isLoaded.mock.calls[0]?.[0]?.env?.AUROTRONE_GATEWAY_PORT).toBe("18789");
-  expect(readRuntime.mock.calls[0]?.[0]?.AUROTRONE_GATEWAY_PORT).toBe("18789");
+  expect(isLoaded.mock.calls[0]?.[0]?.env?.MAX_GATEWAY_PORT).toBe("18789");
+  expect(readRuntime.mock.calls[0]?.[0]?.MAX_GATEWAY_PORT).toBe("18789");
   expect(summary.installed).toBe(true);
   expect(summary.loadState).toEqual({ status: "loaded" });
   expect(summary.runtime?.status).toBe("running");
@@ -194,7 +194,7 @@ it("passes command environment to runtime and loaded checks", async () => {
 
 it("includes suspicious systemd cgroup hygiene in the service runtime summary", async () => {
   const systemd = {
-    unit: "aurotrone-gateway.service",
+    unit: "max-gateway.service",
     killMode: "process",
     tasksCurrent: 807,
     memoryCurrent: 11_918_534_246,
@@ -231,7 +231,7 @@ it.each(["stopped", "running"] as const)(
   "shows a masked Gateway's recovery hint while %s",
   async (status) => {
     const message =
-      "Service is masked. Run systemctl --user unmask aurotrone-gateway.service, then retry.";
+      "Service is masked. Run systemctl --user unmask max-gateway.service, then retry.";
     const summary = await readService({
       readRuntime: async () => ({
         status,
@@ -251,8 +251,8 @@ it("renders root-status recovery guidance for a rejected node runtime", async ()
     createService({}),
   );
   vi.spyOn(
-    await import("../infra/aurotrone-root.js"),
-    "resolveAurotronePackageRoot",
+    await import("../infra/max-root.js"),
+    "resolveMaxPackageRoot",
   ).mockResolvedValue(null);
   vi.spyOn(await import("../daemon/node-service.js"), "resolveNodeService").mockReturnValue(
     createService({
@@ -265,13 +265,13 @@ it("renders root-status recovery guidance for a rejected node runtime", async ()
   const [, summary] = await resolveStatusServiceSummaries();
   expect(summary.runtime).toEqual({
     status: "unknown",
-    detail: "service runtime inspection failed; retry with aurotrone status --deep",
+    detail: "service runtime inspection failed; retry with max status --deep",
     inspectionFailure: {
       code: "service-runtime-inspection-failed",
       detail: "node service manager unavailable",
     },
   });
   expect(getStatusOverviewRowValue("Node service", { nodeService: summary })).toBe(
-    "systemd user disabled (inspection failed: service runtime inspection failed; retry with aurotrone status --deep) · unknown",
+    "systemd user disabled (inspection failed: service runtime inspection failed; retry with max status --deep) · unknown",
   );
 });

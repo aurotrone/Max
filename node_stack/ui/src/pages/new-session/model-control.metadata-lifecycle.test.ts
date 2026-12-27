@@ -1,4 +1,4 @@
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
 import type { GatewayAgentRow, ModelCatalogEntry, ModelCatalogResult } from "../../api/types.ts";
@@ -606,14 +606,14 @@ describe("model selection policy", () => {
     async ({ identified }) => {
       const saved = {
         model: "fixture/excluded",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         thinkingLevel: "high",
         fastMode: true,
       };
       const { model, ...savedControls } = saved;
       const savedModel = testModel("fixture", "excluded", {
         available: true,
-        agentRuntime: { id: "aurotrone", source: "model" },
+        agentRuntime: { id: "max", source: "model" },
         reasoning: true,
         thinkingLevels: thinkingLevels(["high"], true),
         supportsFastMode: true,

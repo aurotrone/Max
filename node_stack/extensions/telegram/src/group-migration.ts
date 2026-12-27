@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import { resolveTelegramAccountConfig } from "./account-config.js";
 
 export function migrateTelegramGroupConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   oldChatId: string;
   newChatId: string;

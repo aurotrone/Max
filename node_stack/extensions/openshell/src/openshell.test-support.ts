@@ -1,14 +1,14 @@
-import type { CreateSandboxBackendParams } from "aurotrone/plugin-sdk/sandbox";
+import type { CreateSandboxBackendParams } from "max/plugin-sdk/sandbox";
 import {
   createSandboxBrowserConfig,
   createSandboxPruneConfig,
   createSandboxSshConfig,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 
 export function trustedOpenShellRuntimeOutput(phase = "Ready"): string {
   return JSON.stringify({
     phase,
-    annotations: { "aurotrone.ai/creation-source": `v1:${"1".repeat(64)}` },
+    annotations: { "max.ai/creation-source": `v1:${"1".repeat(64)}` },
   });
 }
 
@@ -18,11 +18,11 @@ export function createOpenShellBackendSandboxConfig(): CreateSandboxBackendParam
     backend: "openshell",
     scope: "session",
     workspaceAccess: "rw",
-    workspaceRoot: "/tmp/aurotrone-sandboxes",
+    workspaceRoot: "/tmp/max-sandboxes",
     dockerTmpfsSource: "configured",
     docker: {
-      image: "aurotrone-sandbox:bookworm-slim",
-      containerPrefix: "aurotrone-sbx-",
+      image: "max-sandbox:bookworm-slim",
+      containerPrefix: "max-sbx-",
       workdir: "/workspace",
       readOnlyRoot: false,
       tmpfs: [],
@@ -31,14 +31,14 @@ export function createOpenShellBackendSandboxConfig(): CreateSandboxBackendParam
       binds: [],
       env: {},
     },
-    ssh: createSandboxSshConfig("/tmp/aurotrone-sandboxes"),
+    ssh: createSandboxSshConfig("/tmp/max-sandboxes"),
     browser: createSandboxBrowserConfig(),
     tools: { allow: ["*"], deny: [] },
     prune: createSandboxPruneConfig(),
   };
 }
 
-export function createOpenShellRuntimeEntryFixture(runtimeId: string, configLabel = "aurotrone") {
+export function createOpenShellRuntimeEntryFixture(runtimeId: string, configLabel = "max") {
   return {
     containerName: runtimeId,
     backendId: "openshell",

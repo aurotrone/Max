@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import { createServer } from "node:http";
 import { getEnvironmentData } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { Client } from "pg";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { rawDataToString } from "../../../packages/gateway-client/src/websocket-data.js";
@@ -27,7 +27,7 @@ import {
 import { resetPreparedModelCatalogStateForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../../config/io.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
 import {
   catalogReply,
@@ -47,11 +47,11 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../../state/max-database-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { acquireStateDatabaseSchemaLease } from "../gateway-state-owner.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -60,7 +60,7 @@ import { sqliteWorkerPreloadEnv } from "../sqlite-worker-preload.test-support.js
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const localProvider = "inheritauth-local";
 const inheritedProvider = "inheritauth-owner";
@@ -83,8 +83,8 @@ function currentAgentSnapshot(agentId = "main") {
 }
 
 async function closeDatabases() {
-  admit(() => closeAurotroneAgentDatabasesForTest());
-  await closeAurotroneAgentDatabasesAsync();
+  admit(() => closeMaxAgentDatabasesForTest());
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 }
 
@@ -97,9 +97,9 @@ describe.skipIf(!connection)("PostgreSQL inherited auth startup", () => {
     await database.connect();
     const state = await createModelsTestState("postgres-inherited-auth", {
       env: {
-        AUROTRONE_TEST_INHERITED_AUTH_DSN: connection,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_PROVIDERS: "1",
+        MAX_TEST_INHERITED_AUTH_DSN: connection,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: "1",
       },
     });
     const inspectionEntered = state.path("owner-inspection-entered");
@@ -177,14 +177,14 @@ process.emit = function(event, ...args) {
         ...createCatalogModel("fixture", "Inherited auth fixture"),
         maxTokens: 1_024,
       };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         database: {
           engine: "postgres",
           postgres: {
             connection: {
               source: "env",
               provider: "default",
-              id: "AUROTRONE_TEST_INHERITED_AUTH_DSN",
+              id: "MAX_TEST_INHERITED_AUTH_DSN",
             },
             schemaPrefix: prefix,
           },
@@ -214,7 +214,7 @@ process.emit = function(event, ...args) {
               {
                 baseUrl,
                 api: "openai-completions" as const,
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 request: { allowPrivateNetwork: true },
                 models: [model],
               },
@@ -231,7 +231,7 @@ process.emit = function(event, ...args) {
       setRuntimeConfigSnapshot(cfg);
       await installGatewayDatabaseEngine();
       admit(() => {
-        const lease = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath(state.env));
+        const lease = acquireStateDatabaseSchemaLease(resolveMaxStateSqlitePath(state.env));
         try {
           lease.run(() => {
             for (const [agentId, profileId, provider, key] of [
@@ -261,7 +261,7 @@ process.emit = function(event, ...args) {
       await resetPreparedModelCatalogStateForTest();
 
       await withAgentDatabaseStartupAdmission(async (admission) => {
-        await assertAurotroneDatabasesReady({
+        await assertMaxDatabasesReady({
           env: state.env,
           operation: "gateway-startup",
           config: cfg,

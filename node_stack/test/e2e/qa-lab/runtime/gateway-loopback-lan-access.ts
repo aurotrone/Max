@@ -5,7 +5,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { WebSocket, type RawData } from "ws";
 import { PROTOCOL_VERSION } from "../../../../packages/gateway-protocol/src/index.js";
 import { clearRuntimeConfigSnapshot } from "../../../../src/config/config.js";
@@ -28,19 +28,19 @@ const PROBE_TIMEOUT_MS = 10_000;
 const ENV_KEYS = [
   "HOME",
   ...GATEWAY_STARTUP_MUTATED_ENV_KEYS,
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_SKIP_CHANNELS",
-  "AUROTRONE_SKIP_GMAIL_WATCHER",
-  "AUROTRONE_SKIP_CRON",
-  "AUROTRONE_SKIP_CANVAS_HOST",
-  "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-  "AUROTRONE_SKIP_PROVIDERS",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_TEST_MINIMAL_GATEWAY",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_SKIP_CHANNELS",
+  "MAX_SKIP_GMAIL_WATCHER",
+  "MAX_SKIP_CRON",
+  "MAX_SKIP_CANVAS_HOST",
+  "MAX_SKIP_BROWSER_CONTROL_SERVER",
+  "MAX_SKIP_PROVIDERS",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_TEST_MINIMAL_GATEWAY",
 ] as const;
 
 type ProducerOptions = {
@@ -339,10 +339,10 @@ export async function runGatewayLoopbackLanProof(): Promise<GatewayLoopbackLanPr
   }
 
   const env = captureEnv([...ENV_KEYS]);
-  // aurotrone-temp-dir: standalone producer removes this state root in finally
-  const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-network-"));
-  const stateDir = path.join(tempHome, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  // max-temp-dir: standalone producer removes this state root in finally
+  const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-network-"));
+  const stateDir = path.join(tempHome, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const emptyPluginsDir = path.join(tempHome, "empty-bundled-plugins");
   const token = `gateway-network-${randomUUID()}`;
   let server: GatewayServer | undefined;
@@ -352,18 +352,18 @@ export async function runGatewayLoopbackLanProof(): Promise<GatewayLoopbackLanPr
       deleteTestEnvValue(key);
     }
     setTestEnvValue("HOME", tempHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-    setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
-    setTestEnvValue("AUROTRONE_SKIP_CHANNELS", "1");
-    setTestEnvValue("AUROTRONE_SKIP_GMAIL_WATCHER", "1");
-    setTestEnvValue("AUROTRONE_SKIP_CRON", "1");
-    setTestEnvValue("AUROTRONE_SKIP_CANVAS_HOST", "1");
-    setTestEnvValue("AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "1");
-    setTestEnvValue("AUROTRONE_SKIP_PROVIDERS", "1");
-    setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", emptyPluginsDir);
-    setTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-    setTestEnvValue("AUROTRONE_TEST_MINIMAL_GATEWAY", "1");
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_GATEWAY_TOKEN", token);
+    setTestEnvValue("MAX_SKIP_CHANNELS", "1");
+    setTestEnvValue("MAX_SKIP_GMAIL_WATCHER", "1");
+    setTestEnvValue("MAX_SKIP_CRON", "1");
+    setTestEnvValue("MAX_SKIP_CANVAS_HOST", "1");
+    setTestEnvValue("MAX_SKIP_BROWSER_CONTROL_SERVER", "1");
+    setTestEnvValue("MAX_SKIP_PROVIDERS", "1");
+    setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", emptyPluginsDir);
+    setTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+    setTestEnvValue("MAX_TEST_MINIMAL_GATEWAY", "1");
     await fs.mkdir(emptyPluginsDir, { recursive: true });
     await fs.mkdir(stateDir, { recursive: true });
     await fs.writeFile(

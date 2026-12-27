@@ -1,6 +1,6 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import { expect, it, vi } from "vitest";
 import { setWorkboardCards } from "../../lib/workboard/card-state.ts";
 import * as derived from "../../lib/workboard/derived.ts";

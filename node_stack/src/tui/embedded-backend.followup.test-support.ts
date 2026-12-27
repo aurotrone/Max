@@ -153,7 +153,7 @@ export function registerEmbeddedFollowupTests({
   );
 
   it("keeps an explicit followup behind queued work after the active run has finished", async () => {
-    await withEnvAsync({ AUROTRONE_TEST_FAST: "0" }, async () => {
+    await withEnvAsync({ MAX_TEST_FAST: "0" }, async () => {
       const first = deferred<EmbeddedAgentResult>();
       const second = deferred<EmbeddedAgentResult>();
       agentCommandFromIngressMock

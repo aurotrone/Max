@@ -2,10 +2,10 @@ import { afterEach, expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { readSessionIdentityEvidenceBatch, replaceSessionEntrySync } from "./session-accessor.js";
 import { recordSessionParticipant } from "./session-accessor.sqlite-participants.native.js";
@@ -13,15 +13,15 @@ import { recordSessionParticipant } from "./session-accessor.sqlite-participants
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it("reads recorded identities without entry payloads or participant projections", () => {
   const count = 32;
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-identity-batch-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("max-session-identity-batch-") };
   const scope = { agentId: "worker-1", env };
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const probes = Array.from({ length: count }, (_, index) => ({
     ...scope,
     sessionId: `session-${index}`,

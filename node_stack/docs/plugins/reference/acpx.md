@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone ACP runtime backend with plugin-owned session and transport management."
+summary: "Max ACP runtime backend with plugin-owned session and transport management."
 read_when:
   - You are installing, configuring, or auditing the acpx plugin
 title: "ACPx plugin reference"
@@ -7,21 +7,21 @@ title: "ACPx plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone ACP runtime backend with plugin-owned session and transport management.
+Max ACP runtime backend with plugin-owned session and transport management.
 
 ## Distribution
 
-- Package: `@aurotrone/acpx`
-- Install route: npm or AuroHub: `@aurotrone/acpx`
+- Package: `@max/acpx`
+- Install route: npm or AuroHub: `@max/acpx`
 
 ## Surface
 
 - Skills
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## Configuration
 
@@ -48,16 +48,16 @@ an unknown key is rejected.
 requests are approved and what happens when no reviewer is available;
 `timeoutSeconds` is the runtime-operation timeout. The
 [acpx setup guide](/tools/acp-agents-setup#permission-configuration) explains
-these behaviors and shows `aurotrone config set` examples.
+these behaviors and shows `max config set` examples.
 
 ## Pi native sessions
 
 The bundled runtime auto-detects Pi's session store on the Gateway and paired
 nodes. Stored sessions appear in the **Pi** sessions-sidebar group, with
 transcript browsing from Pi's documented JSONL session format. Local rows also
-offer **Continue**, which creates an Aurotrone session whose first turn resumes
+offer **Continue**, which creates an Max session whose first turn resumes
 the native Pi session through ACP. Pi retains the full model context from its
-session file, and Aurotrone imports the recent native history into the adopted
+session file, and Max imports the recent native history into the adopted
 session transcript. Very long transcripts import only their most recent 200
 items using a 512 KiB serialized-item budget. Paired-node rows remain view-only.
 Custom session
@@ -71,7 +71,7 @@ from the directory containing their `settings.json` file.
 Turn **Pi Session Catalog** off under **Config > Plugins > ACPX Runtime** to
 disable discovery. It is enabled by default.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->
 
 ## Related docs
 

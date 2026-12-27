@@ -1,7 +1,7 @@
 import "./dynamic-tool-build.test-support.js";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectDefined } from "@max/normalization-core";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { shouldEnableCodexAppServerNativeToolSurface } from "./dynamic-tool-build.js";
 import { createBridge, callTool } from "./dynamic-tools.test-support.js";
@@ -157,7 +157,7 @@ it.each(["auto", "bound auto", "gateway"])(
     });
     expect(nodeList).toMatchObject({
       success: false,
-      contentItems: [{ type: "inputText", text: "Unknown Aurotrone tool: node_process" }],
+      contentItems: [{ type: "inputText", text: "Unknown Max tool: node_process" }],
     });
   },
 );

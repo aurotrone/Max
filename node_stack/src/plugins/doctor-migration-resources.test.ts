@@ -48,10 +48,10 @@ let stateDir: string;
 let input: PluginDoctorMigrationResourceCollectionParams;
 let fixtureMigration: PluginDoctorStateMigration;
 beforeEach(() => {
-  stateDir = makeTrackedTempDir("aurotrone-migration-resource-warning", tempDirs);
+  stateDir = makeTrackedTempDir("max-migration-resource-warning", tempDirs);
   input = {
     config: {},
-    env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_HOME: stateDir },
+    env: { MAX_STATE_DIR: stateDir, MAX_HOME: stateDir },
     stateDir,
     requireLocalResources: true,
     warnings: [],
@@ -130,14 +130,14 @@ it.each(["absent", "default", "configured"] as const)(
   "declares Codex sidecars and Voice Call SQLite recovery resources for %s state",
   async (layout) => {
     const store = path.join(stateDir, layout === "configured" ? "custom-calls" : "voice-calls");
-    const database = path.join(store, "state", "aurotrone.sqlite");
+    const database = path.join(store, "state", "max.sqlite");
     const sessions = path.join(stateDir, "agents", "main", "sessions");
     const sidecar = path.join(sessions, "session.jsonl.codex-app-server.json");
     const sharedSidecar = path.join(stateDir, "sessions", "old.jsonl.codex-app-server.json");
     const sources = [database, sidecar, sharedSidecar];
     if (layout === "configured") {
       input.config = {
-        plugins: { entries: { "@aurotrone/voice-call": { config: { store } } } },
+        plugins: { entries: { "@max/voice-call": { config: { store } } } },
       };
     }
     if (layout !== "absent") {
@@ -147,7 +147,7 @@ it.each(["absent", "default", "configured"] as const)(
       }
     }
     const expected = [
-      { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
+      { path: path.join(stateDir, "state", "max.sqlite"), kind: "sqlite" },
       ...(layout === "absent"
         ? []
         : [
@@ -187,7 +187,7 @@ it("warns once per undeclared owner without running its migration", async () => 
   ]);
   for (const { message } of input.warnings) {
     expect(message).toMatch(
-      /migration recovery coverage is unknown.*Update the plugin to a version with migration backup support\..*keep a separate backup of its configured data.*ask its maintainer to add backup support.*https:\/\/docs\.aurotrone\.ai\/cli\/doctor\/state-migrations#plugin-migration-recovery-coverage/,
+      /migration recovery coverage is unknown.*Update the plugin to a version with migration backup support\..*keep a separate backup of its configured data.*ask its maintainer to add backup support.*https:\/\/docs\.max\.ai\/cli\/doctor\/state-migrations#plugin-migration-recovery-coverage/,
     );
   }
   expect(fixtureMigration.detectLegacyState).not.toHaveBeenCalled();
@@ -257,7 +257,7 @@ it.each(["undeclared", "declared", "malformed"] as const)(
     const pluginRoot = path.join(stateDir, "plugin");
     const resourcePath = path.join(stateDir, "private.sqlite");
     writeDoctorFiles(pluginRoot, {
-      "aurotrone.plugin.json": {
+      "max.plugin.json": {
         id: pluginId,
         configSchema: {},
         doctorContract: { stateMigrations: true },
@@ -291,7 +291,7 @@ it.each(["undeclared", "declared", "malformed"] as const)(
             entries: { [pluginId]: { enabled: true } },
           },
         },
-        env: { ...input.env, HOME: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        env: { ...input.env, HOME: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" },
         assertCurrent() {
           if (!current) {
             throw new Error("Caller authority expired");

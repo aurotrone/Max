@@ -1,4 +1,4 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   getApiProvider,
   getEnvApiKey,
@@ -7,16 +7,16 @@ import {
   type Model,
   type ModelRequestHeaders,
   type ProviderContext,
-} from "aurotrone/plugin-sdk/llm";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { executeWithApiKeyRotation } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/llm";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { executeWithApiKeyRotation } from "max/plugin-sdk/provider-auth-runtime";
 import {
   createProviderHttpError,
   providerOperationRetryConfig,
   resolveGoogleVertexOrigin,
   resolveProviderRequestHeaders,
-} from "aurotrone/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
+} from "max/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
 import {
   buildAssistantMessage,
   buildGoogleGenerationConfig,
@@ -40,12 +40,12 @@ import {
   notifyProviderHttpResponse,
   prepareSystemPrompt,
   transformTransportMessages,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { parseGeminiAuth } from "./gemini-auth.js";
 import { stripGoogleProviderPrefix } from "./model-id.js";
 import { readGooglePlanAuthError } from "./plan-errors.js";
@@ -95,7 +95,7 @@ const GOOGLE_NATIVE_VIDEO_MIME: ReadonlySet<string> = new Set([
 const GOOGLE_VIDEO_MIME_OMISSION = "(video omitted: unsupported Google video MIME type)";
 
 const GOOGLE_GEMINI3_FIRST_RESPONSE_RETRY_DEFAULT_MS = 45_000;
-const GOOGLE_GEMINI3_FIRST_RESPONSE_RETRY_ENV = "AUROTRONE_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS";
+const GOOGLE_GEMINI3_FIRST_RESPONSE_RETRY_ENV = "MAX_GOOGLE_GEMINI_FIRST_RESPONSE_RETRY_MS";
 const GOOGLE_VERTEX_MODEL_RESOURCE_PREFIX =
   /^(?:projects\/[^/]+\/locations\/[^/]+\/)?publishers\/google\/models\//u;
 
@@ -108,7 +108,7 @@ function normalizeGoogleTransportRouteApi(
 ): CanonicalGoogleTransportApi | undefined {
   switch (api) {
     case "google-generative-ai":
-    case "aurotrone-google-generative-ai-transport":
+    case "max-google-generative-ai-transport":
       return "google-generative-ai";
     case "google-vertex":
       return "google-vertex";

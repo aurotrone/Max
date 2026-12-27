@@ -1,6 +1,6 @@
 export { clearPluginCommands, executePluginCommand, matchPluginCommand } from "./commands.js";
 export { getPluginCommandSpecs } from "./command-specs.js";
-export { loadAurotronePlugins, loadPluginRegistryHandle } from "./loader.js";
+export { loadMaxPlugins, loadPluginRegistryHandle } from "./loader.js";
 export { getPluginModuleLoaderStats } from "./plugin-module-loader-cache.js";
 export { withPluginRuntimeGenerationScope } from "./runtime/generation-scope.js";
 export {

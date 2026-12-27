@@ -1,14 +1,14 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { expectDefined } from "@max/normalization-core/expect";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { unstubGlobalsAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createFixture, sessionKey } from "../control-ui-session-pr-access.test-support.js";
 import {
   redeemFactoryGitHubProof,
@@ -80,9 +80,9 @@ it.each([
 ] as const)(
   "reads Enterprise previews only through the current session and selected App (%s)",
   async (scenario) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
+    await withMaxTestState({ scenario: "minimal" }, async ({ workspaceDir }) => {
       vi.stubEnv("FACTORY_AUTH_MODE", "github");
-      vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "synthetic-broker-password");
+      vi.stubEnv("MAX_GATEWAY_PASSWORD", "synthetic-broker-password");
       const f = await createFixture(
         "operator.read",
         true,

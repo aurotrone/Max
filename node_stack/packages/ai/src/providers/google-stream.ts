@@ -1,6 +1,6 @@
 import type { FinishReason } from "@google/genai";
-import { appendAssistantThinking } from "@aurotrone/llm-core/event-stream";
-import { asNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { appendAssistantThinking } from "@max/llm-core/event-stream";
+import { asNonNegativeInteger } from "@max/normalization-core/number-coercion";
 import { calculateCost } from "../model-utils.js";
 import {
   createEmptyTransportUsage,

@@ -1,8 +1,8 @@
 import { getPublicKey, nip19 } from "nostr-tools";
-import { assertSecretOwnerAvailable } from "aurotrone/plugin-sdk/channel-secret-owner-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { assertSecretOwnerAvailable } from "max/plugin-sdk/channel-secret-owner-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveSecretInputString } from "max/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import type { BuzzConfig } from "./config-schema.js";
 
@@ -36,7 +36,7 @@ export function resolveBuzzPublicKey(privateKey: string): string {
 }
 
 export function resolveBuzzAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedBuzzAccount {
   const { accountId, config, configPath, allowEnv } = resolveBuzzAccountConfig(params);
@@ -68,7 +68,7 @@ export function resolveBuzzAccount(params: {
   }
   return {
     accountId,
-    name: normalizeOptionalString(config.name) ?? "Aurotrone",
+    name: normalizeOptionalString(config.name) ?? "Max",
     enabled: config.enabled !== false,
     configured: Boolean(relayUrl && (privateKey || privateKeyResolution.ref)),
     relayUrl,

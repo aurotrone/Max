@@ -15,10 +15,10 @@ import { GatewayTransportError } from "../gateway/transport-error.js";
 import { ExitError } from "../runtime.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import type { SkillStatusEntry, SkillStatusReport } from "../skills/discovery/status.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-schema-versions.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-schema-versions.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { registerSkillsCli } from "./skills-cli.js";
 import { createCliTtyMock } from "./test-runtime-capture.js";
 
@@ -65,7 +65,7 @@ vi.mock("../gateway/call.js", async (importOriginal) => ({
 }));
 vi.mock("../utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils.js")>()),
-  CONFIG_DIR: "/tmp/aurotrone-config",
+  CONFIG_DIR: "/tmp/max-config",
 }));
 // mock-isolation: Skill command fixtures own workspace selection and config without host state.
 vi.mock("../config/config.js", async () => {
@@ -187,9 +187,9 @@ describe("skills cli commands", () => {
       });
       mocks.explicitAgent.mockReturnValue("reader");
       const bundled = path.join(otherCheckout, "skills");
-      vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundled);
+      vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundled);
       await fs.mkdir(path.join(bundled, "foreign"), { recursive: true });
-      await fs.writeFile(path.join(otherCheckout, "package.json"), '{"name":"aurotrone"}');
+      await fs.writeFile(path.join(otherCheckout, "package.json"), '{"name":"max"}');
       await fs.mkdir(path.join(otherCheckout, "src"));
       await fs.writeFile(path.join(otherCheckout, "src", "foreign.ts"), "");
       await fs.writeFile(
@@ -288,8 +288,8 @@ describe("skills cli commands", () => {
       }
     }
     Object.values(runtime).forEach((mock) => mock.mockClear());
-    vi.stubEnv("AUROTRONE_PROFILE", "");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+    vi.stubEnv("MAX_PROFILE", "");
+    vi.stubEnv("MAX_CONTAINER_HINT", "");
     mocks.gateway.mockRejectedValue(transportError());
     mocks.install.mockResolvedValue({ ok: false, error: "install disabled in test" });
     mocks.sourceInstall.mockRejectedValue(new Error("source install disabled in test"));
@@ -306,10 +306,10 @@ describe("skills cli commands", () => {
   it("installs a versioned AuroHub skill globally with interactive confirmation", async () => {
     setTty(true);
     mocks.gateway.mockResolvedValue(mocks.report);
-    mocks.install.mockResolvedValue(installedCalendar("/tmp/aurotrone-config/skills/calendar"));
+    mocks.install.mockResolvedValue(installedCalendar("/tmp/max-config/skills/calendar"));
     await run("install calendar --version 1.2.3 --global --force-install");
     expectOptions(mocks.install, {
-      workspaceDir: "/tmp/aurotrone-config",
+      workspaceDir: "/tmp/max-config",
       slug: "calendar",
       version: "1.2.3",
       force: false,
@@ -319,7 +319,7 @@ describe("skills cli commands", () => {
     });
     expect(mocks.workspace).not.toHaveBeenCalled();
     expect(runtime.log).toHaveBeenCalledWith(
-      "Installed calendar@1.2.3 -> /tmp/aurotrone-config/skills/calendar",
+      "Installed calendar@1.2.3 -> /tmp/max-config/skills/calendar",
     );
     expectOptions(mocks.gateway, {
       method: "skills.status",
@@ -328,7 +328,7 @@ describe("skills cli commands", () => {
   });
   it.each([
     [
-      "skills-sh:aurotrone/skills/weather --version 1.2.3",
+      "skills-sh:max/skills/weather --version 1.2.3",
       "--version is not supported for skills-sh references.",
     ],
     ["git:owner/tools --version 1.2.3", "--version is only supported for AuroHub skill installs."],
@@ -481,7 +481,7 @@ describe("skills cli commands", () => {
     expect(stdout).toEqual([
       json
         ? JSON.stringify({ ok: false, error, skill: "missing-skill" }, null, 2)
-        : 'Skill "missing-skill" not found. Run `aurotrone skills list` to see available skills.\n\nTip: use `aurotrone skills search`, `aurotrone skills install`, and `aurotrone skills update` for AuroHub-backed skills.',
+        : 'Skill "missing-skill" not found. Run `max skills list` to see available skills.\n\nTip: use `max skills search`, `max skills install`, and `max skills update` for AuroHub-backed skills.',
     ]);
     expect(errors).toEqual([]);
     expect(runtime.exit).toHaveBeenCalledExactlyOnceWith(1);
@@ -516,7 +516,7 @@ describe("skills cli commands", () => {
     });
     await run("info calendar");
     expect(stdout).toHaveLength(1);
-    expect(stdout[0]).toContain(`Save via CLI: aurotrone config set ${configPath} YOUR_KEY`);
+    expect(stdout[0]).toContain(`Save via CLI: max config set ${configPath} YOUR_KEY`);
   });
   it("renders one status per alternative group", async () => {
     const report = setUnreadySkill({
@@ -600,7 +600,7 @@ describe("skills cli commands", () => {
     expect(JSON.parse(stdout.at(-1) ?? "{}").workspaceDir).toBe("/gateway/research");
   });
   it("lists Gateway skills without reading newer local plugin metadata", async () => {
-    await withAurotroneTestState({ label: "skills-gateway-newer-schema" }, async (state) => {
+    await withMaxTestState({ label: "skills-gateway-newer-schema" }, async (state) => {
       await state.writeConfig({
         gateway: { mode: "local", auth: { mode: "token", token: "test-token" } },
         agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
@@ -610,11 +610,11 @@ describe("skills cli commands", () => {
           },
         },
       });
-      const databasePath = resolveAurotroneStateSqlitePath(state.env);
+      const databasePath = resolveMaxStateSqlitePath(state.env);
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       {
         using database = new DatabaseSync(databasePath);
-        database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+        database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
       }
       const before = await fs.readFile(databasePath);
       const { readBestEffortConfig } =
@@ -671,7 +671,7 @@ describe("skills cli commands", () => {
     );
     await expectFailure("list --agent nope-agent");
     expect(errors).toEqual([
-      'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+      'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
     ]);
     expect(mocks.workspace).not.toHaveBeenCalled();
   });

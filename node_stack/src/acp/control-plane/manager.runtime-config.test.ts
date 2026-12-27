@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it } from "vitest";
 import { createRuntimeConfigFixture as fixture } from "./manager.ownership.test-support.js";
 import {

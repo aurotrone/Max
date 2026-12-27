@@ -5,8 +5,8 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { NODE_RUNNER_UPDATE_REQUIRED_ISSUE } from "../../infra/node-runner-inventory.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { VERSION } from "../../version.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
@@ -39,7 +39,7 @@ vi.mock("../../config/config.js", async (importOriginal) => {
 
 const tempDirs = useStateDatabaseTempDirs();
 const CODEX_COMMAND = "codex.exec-server.stdio.v1";
-const AUROTRONE_DEVICE_REQUIREMENT = {
+const MAX_DEVICE_REQUIREMENT = {
   requiredNodeCommands: [],
   consumesWorkerSlot: false,
   sandboxExec: true,
@@ -48,10 +48,10 @@ const CODEX_DEVICE_REQUIREMENT = {
   requiredNodeCommands: [CODEX_COMMAND],
   consumesWorkerSlot: false,
 };
-const AUROTRONE_REQUEST = {
+const MAX_REQUEST = {
   ...REQUEST,
   executionMode: "remote-exec" as const,
-  devicePlacement: AUROTRONE_DEVICE_REQUIREMENT,
+  devicePlacement: MAX_DEVICE_REQUIREMENT,
 };
 
 function deviceProof(
@@ -116,14 +116,14 @@ function prepareCloudNodeDispatch(
 
 describe("device worker placement dispatch", () => {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let placementStore: PlacementStore;
 
   beforeEach(() => {
     runtimeNodeCommandPolicy.commands = { allow: [CODEX_COMMAND] };
     setRuntimeConfigSnapshot({});
-    root = tempDirs.make("aurotrone-device-dispatch-");
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("max-device-dispatch-");
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 
@@ -171,7 +171,7 @@ describe("device worker placement dispatch", () => {
         new Error("allocation boundary reached"),
       );
       await expect(
-        harness.service.dispatch({ ...AUROTRONE_REQUEST, profileId: "dedicated-native" }),
+        harness.service.dispatch({ ...MAX_REQUEST, profileId: "dedicated-native" }),
       ).rejects.toThrow(paired ? "allocation boundary reached" : "not a paired node host");
       if (paired) {
         expect(harness.environments.createWithRequest).toHaveBeenCalledWith(
@@ -216,7 +216,7 @@ describe("device worker placement dispatch", () => {
         node: deviceProof(),
       }));
       await expect(
-        harness.service.dispatch({ ...AUROTRONE_REQUEST, profileId: "dedicated-native" }),
+        harness.service.dispatch({ ...MAX_REQUEST, profileId: "dedicated-native" }),
       ).rejects.toMatchObject({
         code: change === "removed" ? "profile_not_found" : "invalid_profile",
       });
@@ -233,7 +233,7 @@ describe("device worker placement dispatch", () => {
     }));
     const states: string[] = [];
     const request = {
-      ...AUROTRONE_REQUEST,
+      ...MAX_REQUEST,
       profileId: "device:offline-device",
       deviceId: "offline-device",
       inheritedProfile: {
@@ -248,7 +248,7 @@ describe("device worker placement dispatch", () => {
     await expect(
       harness.service.dispatch(request, (placement) => states.push(placement.state)),
     ).rejects.toThrow(
-      "device worker node offline-device requires an update before it can host sessions; run aurotrone update, then reconnect it (for a headless node, run aurotrone node restart)",
+      "device worker node offline-device requires an update before it can host sessions; run max update, then reconnect it (for a headless node, run max node restart)",
     );
 
     expect(states).toEqual(["requested", "failed"]);
@@ -258,13 +258,13 @@ describe("device worker placement dispatch", () => {
     ).toMatchObject({
       state: "failed",
       environmentId: null,
-      recoveryError: expect.stringContaining("run aurotrone update"),
-      terminalReason: expect.stringContaining("run aurotrone node restart"),
+      recoveryError: expect.stringContaining("run max update"),
+      terminalReason: expect.stringContaining("run max node restart"),
       terminalAtMs: 1_000,
     });
   });
 
-  it("syncs paired-device remote-exec without launching an Aurotrone worker child", async () => {
+  it("syncs paired-device remote-exec without launching an Max worker child", async () => {
     const harness = await createHarness(database, placementStore);
     const node = deviceProof(0);
     delete node.workerHost.capturedExecPolicy;
@@ -482,7 +482,7 @@ describe("device worker placement dispatch", () => {
     expect(harness.placements.current()).toMatchObject({ state: "failed" });
   });
 
-  it("finishes admitted Aurotrone workspace preparation when another turn fills the node's slots", async () => {
+  it("finishes admitted Max workspace preparation when another turn fills the node's slots", async () => {
     let available = 1;
     const harness = await createHarness(database, placementStore, {
       isCurrentNodePlacement: (_node, requirement) =>
@@ -492,7 +492,7 @@ describe("device worker placement dispatch", () => {
       available: true,
       node: deviceProof(available),
     }));
-    const request = prepareCloudNodeDispatch(harness, AUROTRONE_DEVICE_REQUIREMENT);
+    const request = prepareCloudNodeDispatch(harness, MAX_DEVICE_REQUIREMENT);
 
     await expect(
       harness.service.dispatch(request, (placement) => {
@@ -618,7 +618,7 @@ describe("device worker placement dispatch", () => {
     const result = await resolveDevicePlacementEligibility({
       environmentService: service,
       deviceId: "device-1",
-      requirement: AUROTRONE_DEVICE_REQUIREMENT,
+      requirement: MAX_DEVICE_REQUIREMENT,
       config: {},
       currentNode: current && { nodeId: "device-1", ...current },
     });
@@ -627,13 +627,13 @@ describe("device worker placement dispatch", () => {
   });
 
   it.each([
-    ["a node without sandbox exec", {}, "run aurotrone update, then reconnect"],
+    ["a node without sandbox exec", {}, "run max update, then reconnect"],
     [
       "a container-isolated node",
       { sandboxExecIsolation: "container" as const },
       'nodeHost.workerRuns.isolation="container"',
     ],
-  ])("refuses Aurotrone placement on %s without a runtime id", async (_name, sandbox, error) => {
+  ])("refuses Max placement on %s without a runtime id", async (_name, sandbox, error) => {
     const service = {};
     bindDeviceWorkerAvailability(service, async () => ({
       available: true,
@@ -644,7 +644,7 @@ describe("device worker placement dispatch", () => {
       resolveDevicePlacementEligibility({
         environmentService: service,
         deviceId: "device-1",
-        requirement: AUROTRONE_DEVICE_REQUIREMENT,
+        requirement: MAX_DEVICE_REQUIREMENT,
         config: {},
       }),
     ).resolves.toMatchObject({ ok: false, error: expect.stringContaining(error) });
@@ -673,7 +673,7 @@ describe("device worker placement dispatch", () => {
       sshEndpoint: null,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        aurotroneVersion: VERSION,
+        maxVersion: VERSION,
         protocolFeatures: [WORKER_EXECUTION_CONTEXT_PROTOCOL_FEATURE],
         installKind: "local",
       },
@@ -681,7 +681,7 @@ describe("device worker placement dispatch", () => {
       tunnelStatus: "stopped",
     });
     const request = {
-      ...AUROTRONE_REQUEST,
+      ...MAX_REQUEST,
       profileId: "device:device-1",
       deviceId: "device-1",
       inheritedProfile: {

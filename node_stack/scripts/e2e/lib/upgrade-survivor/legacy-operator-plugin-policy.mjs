@@ -6,26 +6,26 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
-const artifact = (name) => path.join(process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT, name);
+const artifact = (name) => path.join(process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT, name);
 const writeJson = (file, value) =>
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 function installedVersion() {
-  const root = path.join(process.env.npm_config_prefix, "lib/node_modules/aurotrone");
-  const entry = fs.realpathSync(path.join(process.env.npm_config_prefix, "bin/aurotrone"));
+  const root = path.join(process.env.npm_config_prefix, "lib/node_modules/max");
+  const entry = fs.realpathSync(path.join(process.env.npm_config_prefix, "bin/max"));
   const relative = path.relative(fs.realpathSync(root), entry);
   assert(
     relative && !relative.startsWith("..") && !path.isAbsolute(relative),
     "policy CLI escaped its isolated installation",
   );
   const manifest = readJson(path.join(root, "package.json"));
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   return manifest.version;
 }
 
 function cli(args, label) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 8 * 1024 * 1024,
@@ -67,7 +67,7 @@ function seedSolePluginPolicy(sourceArtifacts, baselineVersion) {
     models: { providers: { survivor: specimen.provider } },
     agents: {
       defaults: {
-        workspace: path.join(process.env.AUROTRONE_STATE_DIR, "workspace"),
+        workspace: path.join(process.env.MAX_STATE_DIR, "workspace"),
         model: { primary: specimen.model },
       },
     },
@@ -83,7 +83,7 @@ function seedSolePluginPolicy(sourceArtifacts, baselineVersion) {
   for (const [key, value] of Object.entries(expected)) {
     cli(["config", "set", key, JSON.stringify(value), "--strict-json"], `baseline-${key}`);
   }
-  const authored = readJson(process.env.AUROTRONE_CONFIG_PATH);
+  const authored = readJson(process.env.MAX_CONFIG_PATH);
   assert.deepEqual(
     authored.plugins,
     expected.plugins,
@@ -209,7 +209,7 @@ async function run(mode, expectedVersion) {
     expectedVersion,
     "isolated update installed a different candidate",
   );
-  const config = readJson(process.env.AUROTRONE_CONFIG_PATH);
+  const config = readJson(process.env.MAX_CONFIG_PATH);
   if (mode === "baseline") {
     assert.equal(expectedVersion, specimen.baselineVersion);
     assert.deepEqual(

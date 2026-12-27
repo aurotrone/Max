@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   finalizeManagedChild,
   loadManagedChildSpawner,
@@ -125,7 +125,7 @@ export async function withCodexNativeThreadReader(
   try {
     const initialized = asOptionalRecord(
       await request("initialize", {
-        clientInfo: { name: "aurotrone-native-history-probe", version: "1" },
+        clientInfo: { name: "max-native-history-probe", version: "1" },
         capabilities: { experimentalApi: true },
       }),
     );

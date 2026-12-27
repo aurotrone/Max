@@ -68,7 +68,7 @@ export async function refreshRepositoryRefs(params: {
         await sleepWithAbort(250, signal);
         assertCurrent();
         result = await owned.runWorkspaceCommand({
-          argv: ["aurotrone-internal-workspace-process"],
+          argv: ["max-internal-workspace-process"],
           process: { action: "status", processId },
           transportRetry: "never",
           assertCurrent,
@@ -81,7 +81,7 @@ export async function refreshRepositoryRefs(params: {
   } finally {
     await tunnel
       ?.runWorkspaceCommand({
-        argv: ["aurotrone-internal-workspace-process"],
+        argv: ["max-internal-workspace-process"],
         process: { action: "stop", processId },
         transportRetry: "never",
       })

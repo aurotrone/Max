@@ -40,7 +40,7 @@ describe("runCli exit behavior", () => {
     const failure = new Error("runtime preflight failed");
     assertRuntimeMock.mockRejectedValueOnce(failure);
     hasMemoryRuntimeMock.mockReturnValue(true);
-    await expect(runCli(["node", "aurotrone", "status"])).rejects.toBe(failure);
+    await expect(runCli(["node", "max", "status"])).rejects.toBe(failure);
     expect(closeActiveMemorySearchManagersMock).toHaveBeenCalledOnce();
   });
 
@@ -168,9 +168,9 @@ describe("runCli exit behavior", () => {
         expect(process.exitCode).toBe(1);
         expect(exitSpy).not.toHaveBeenCalled();
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          "[aurotrone] Aurotrone hit an unexpected runtime error.",
+          "[max] Max hit an unexpected runtime error.",
         );
-        expect(consoleErrorSpy).toHaveBeenCalledWith("[aurotrone] For help, run `aurotrone doctor`.");
+        expect(consoleErrorSpy).toHaveBeenCalledWith("[max] For help, run `max doctor`.");
         expect(restoreRuntimeTerminalStateMock).toHaveBeenCalledWith("uncaught exception");
         const owner = vi.fn();
         const releaseOwner = registerSignalExitOwner(owner);
@@ -209,7 +209,7 @@ describe("runCli exit behavior", () => {
       });
       expect(handler(hostUnreachable, "uncaughtException")).toBeUndefined();
       expect(consoleWarnSpy.mock.calls).toEqual([
-        ["[aurotrone] Non-fatal uncaught exception (continuing):", hostUnreachable.stack],
+        ["[max] Non-fatal uncaught exception (continuing):", hostUnreachable.stack],
       ]);
       expect(restoreRuntimeTerminalStateMock).not.toHaveBeenCalled();
       expect(exitSpy).not.toHaveBeenCalled();

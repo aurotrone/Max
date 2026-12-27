@@ -1,21 +1,21 @@
 import path from "node:path";
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { readProviderJsonResponse } from "../agents/provider-http-errors.js";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
 import { isBuiltInModelProviderOverlayId } from "../config/model-provider-overlay-ids.js";
 import { resolveIsNixMode } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveOfficialExternalProviderPluginIds } from "../plugins/official-external-plugin-catalog.js";
 import { isPubliclyKnownPluginId } from "../plugins/plugin-public-identity.js";
 import { listEnabledPluginRecords } from "../plugins/plugin-runtime-inventory.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import { VERSION } from "../version.js";
 import { isTruthyEnvValue } from "./env.js";
 import { pruneMapToMaxSize } from "./map-size.js";
@@ -27,7 +27,7 @@ import {
 import type { TelemetryWorkerOperations } from "./telemetry-store.worker.js";
 import type { SuccessfulTelemetryState, TelemetryState } from "./telemetry-worker-contract.js";
 
-const DEFAULT_TELEMETRY_ENDPOINT = "https://telemetry.aurotrone.ai/api/latest-version";
+const DEFAULT_TELEMETRY_ENDPOINT = "https://telemetry.max.ai/api/latest-version";
 const TELEMETRY_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const TELEMETRY_FAILURE_BACKOFF_MS = 60 * 1000;
 const TELEMETRY_TIMEOUT_MS = 3000;
@@ -80,12 +80,12 @@ function telemetryRequestSignal(signal?: AbortSignal): AbortSignal {
 }
 const pendingSuccesses = new Map<string, SuccessfulTelemetryState>();
 
-type TelemetryStorage = { databasePath: string; worker?: AurotroneStateWorkerContext };
+type TelemetryStorage = { databasePath: string; worker?: MaxStateWorkerContext };
 
 function captureTelemetryStorage(): TelemetryStorage {
-  const databasePath = path.resolve(resolveAurotroneStateSqlitePath());
+  const databasePath = path.resolve(resolveMaxStateSqlitePath());
   try {
-    return { databasePath, worker: captureAurotroneStateWorkerContext({ path: databasePath }) };
+    return { databasePath, worker: captureMaxStateWorkerContext({ path: databasePath }) };
   } catch {
     return { databasePath };
   }
@@ -105,18 +105,18 @@ function isAutomatedEnvironment(endpoint = resolveTelemetryEndpoint()): boolean 
 }
 
 function isUpdateCheckDisabled(
-  config: AurotroneConfig,
+  config: MaxConfig,
   endpoint = resolveTelemetryEndpoint(),
 ): boolean {
   return (
     config.update?.checkOnStart === false ||
-    isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE) ||
+    isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE) ||
     isAutomatedEnvironment(endpoint) ||
     resolveIsNixMode()
   );
 }
 
-function isInstallationCountEnabled(config: AurotroneConfig): boolean {
+function isInstallationCountEnabled(config: MaxConfig): boolean {
   return (
     !isDoNotTrackEnabled() &&
     (config.telemetry?.enabled === true ||
@@ -128,7 +128,7 @@ async function reportInstallationCount(
   context: TelemetryStorage,
   endpoint: string,
   day: number,
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -141,7 +141,7 @@ async function reportInstallationCount(
     ) {
       return;
     }
-    const count = await runAurotroneStateWorkerOperation(context.worker, (scope) =>
+    const count = await runMaxStateWorkerOperation(context.worker, (scope) =>
       scope.execute({ type: "telemetry.claimInstallationCount", input: { endpoint, day } }),
     );
     const currentConfig = getConfig();
@@ -178,7 +178,7 @@ async function readTelemetry<Type extends "telemetry.readState" | "telemetry.cou
   }
   try {
     return (
-      (await runAurotroneStateWorkerOperation(
+      (await runMaxStateWorkerOperation(
         context.worker,
         (scope) => scope.execute({ type, input }),
         { existingOnly: true },
@@ -190,11 +190,11 @@ async function readTelemetry<Type extends "telemetry.readState" | "telemetry.cou
 }
 
 function resolveTelemetryEndpoint(): string {
-  return process.env.AUROTRONE_TELEMETRY_ENDPOINT?.trim() || DEFAULT_TELEMETRY_ENDPOINT;
+  return process.env.MAX_TELEMETRY_ENDPOINT?.trim() || DEFAULT_TELEMETRY_ENDPOINT;
 }
 
 export function buildTelemetryUserAgent(): string {
-  return `aurotrone/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`;
+  return `max/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`;
 }
 
 function readTelemetryState(context: TelemetryStorage): Promise<TelemetryState> {
@@ -209,7 +209,7 @@ async function persistTelemetrySuccess(
   const updatedAtMs = Date.now();
   if (context.worker) {
     try {
-      return await runAurotroneStateWorkerOperation(context.worker, async (scope) => {
+      return await runMaxStateWorkerOperation(context.worker, async (scope) => {
         const persisted = await scope.execute({
           type: "telemetry.persistSuccess",
           input: { state, updatedAtMs },
@@ -225,7 +225,7 @@ async function persistTelemetrySuccess(
   return state;
 }
 
-export async function resolveTelemetryStatus(config: AurotroneConfig): Promise<{
+export async function resolveTelemetryStatus(config: MaxConfig): Promise<{
   enabled: boolean;
   reason: TelemetryStatusReason;
   endpoint: string;
@@ -260,14 +260,14 @@ export async function resolveTelemetryStatus(config: AurotroneConfig): Promise<{
 }
 
 export async function buildTelemetryPayload(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { surface: TelemetrySurface },
 ): Promise<TelemetryPayload> {
   return await prepareTelemetryPayload(config, options, captureTelemetryStorage());
 }
 
 async function prepareTelemetryPayload(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { surface: TelemetrySurface },
   context: TelemetryStorage,
 ): Promise<TelemetryPayload> {
@@ -330,7 +330,7 @@ async function prepareTelemetryPayload(
 }
 
 export async function checkTelemetryUpdate(
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
   signal?: AbortSignal,
 ): Promise<TelemetryUpdate | null> {
   const config = getConfig();
@@ -354,7 +354,7 @@ export async function checkTelemetryUpdate(
     return inFlight;
   }
   const nowMs = Date.now();
-  const stateDirectory = process.env.AUROTRONE_STATE_DIR;
+  const stateDirectory = process.env.MAX_STATE_DIR;
   const check = async (): Promise<TelemetryUpdate | null> => {
     let state = await readTelemetryState(context);
     const pending = pendingSuccesses.get(pendingKey);

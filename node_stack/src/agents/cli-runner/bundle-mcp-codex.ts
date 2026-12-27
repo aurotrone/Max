@@ -1,5 +1,5 @@
 import type { SessionToolOverrides } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { loadMcpToolGrants } from "../../infra/exec-approvals-mcp.js";
 import type { BundleMcpConfig } from "../../plugins/bundle-mcp.types.js";
 import { acquireSessionMcpRuntime } from "../agent-bundle-mcp-manager-api.js";
@@ -48,7 +48,7 @@ type CodexUserMcpServersProjectionOptions = {
 };
 
 export function resolveCodexMcpToolOverridesForAgent(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   options: Pick<CodexUserMcpServersProjectionOptions, "agentId" | "toolOverrides">,
 ): Pick<SessionToolOverrides, "mcpServers" | "mcpToolsDeny"> | undefined {
   const deniedServerNames = Object.entries(cfg?.mcp?.servers ?? {})
@@ -73,7 +73,7 @@ function readSessionMcpServerOverride(
 }
 
 function selectCodexProjectableMcpServers(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   options: CodexUserMcpServersProjectionOptions | undefined,
 ): BundleMcpConfig["mcpServers"] {
   const userServers = cfg?.mcp?.servers ?? {};
@@ -111,7 +111,7 @@ export function injectCodexMcpConfigArgs(
 }
 
 export async function buildCodexUserMcpServersThreadConfigPatchForRuntime(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   options?: CodexUserMcpServersProjectionOptions,
 ): Promise<{ mcp_servers: CodexThreadConfigObject } | undefined> {
   let allowedServers = selectCodexProjectableMcpServers(cfg, options);
@@ -234,7 +234,7 @@ export async function buildCodexUserMcpServersThreadConfigPatchForRun(params: {
   ) {
     return undefined;
   }
-  const projectionConfig: AurotroneConfig = {
+  const projectionConfig: MaxConfig = {
     ...run.config,
     mcp: { ...run.config?.mcp, servers: configuredMcpServers },
   };

@@ -107,7 +107,7 @@ pnpm check:timed                              # same gate with per-stage timings
 pnpm build:strict-smoke
 pnpm check:architecture
 pnpm test:gateway:watch-regression
-AUROTRONE_TUI_PTY_INCLUDE_LOCAL=1 node scripts/run-vitest.mjs run --config test/vitest/vitest.tui-pty.config.ts
+MAX_TUI_PTY_INCLUDE_LOCAL=1 node scripts/run-vitest.mjs run --config test/vitest/vitest.tui-pty.config.ts
 pnpm test                                     # vitest tests
 pnpm test:changed                             # cheap smart changed Vitest targets
 pnpm test:ui                                  # Control UI unit/browser suite
@@ -130,7 +130,7 @@ node scripts/ci-run-timings.mjs --trend-hours 72 --compare-hours 12 --detail-run
 pnpm test:perf:groups --full-suite --allow-failures --output .artifacts/test-perf/baseline-before.json
 pnpm test:perf:groups:compare .artifacts/test-perf/baseline-before.json .artifacts/test-perf/after-agent.json
 pnpm test:startup:memory
-pnpm test:extensions:memory -- --json .artifacts/aurotrone-performance/source/mock-provider/extension-memory.json
+pnpm test:extensions:memory -- --json .artifacts/max-performance/source/mock-provider/extension-memory.json
 pnpm perf:qa --target-root . --output-dir .artifacts/qa-performance/local
 ```
 
@@ -189,9 +189,9 @@ compiler jobs is not successful changed-file proof. The default CLI is unchanged
 Keep `pnpm check:timed` (or `check:changed --timed`) for stage timings and
 `pnpm tsgo:profile <graph> --deep` for deliberate multi-pass graph/pprof analysis.
 For evidence from the compiler invocation you are already running, set
-`AUROTRONE_TSGO_METRICS_DIR=.artifacts/tsgo-metrics`. Each `run-tsgo` invocation
+`MAX_TSGO_METRICS_DIR=.artifacts/tsgo-metrics`. Each `run-tsgo` invocation
 writes a separate JSON artifact on ordinary local developer machines; neither
-metrics nor `AUROTRONE_TSGO_PPROF_DIR` requires `AUROTRONE_LOCAL_CHECK_MODE=throttled`,
+metrics nor `MAX_TSGO_PPROF_DIR` requires `MAX_LOCAL_CHECK_MODE=throttled`,
 CI, or a server-specific setup. Unset or blank metrics means no metrics imports, checks,
 files, or additional output on the normal path. This also works for test shards
 and compiler stages reached through the timed check wrappers. It does not add a
@@ -232,9 +232,9 @@ benchmark_dir=$(mktemp -d .artifacts/tsgo-benchmark.XXXXXX)
 for repeat in 1 2 3; do
   pair="$benchmark_dir/$repeat"
   mkdir -p "$pair"
-  AUROTRONE_TSGO_METRICS_DIR="$pair/cold" node scripts/run-tsgo.mjs \
+  MAX_TSGO_METRICS_DIR="$pair/cold" node scripts/run-tsgo.mjs \
     -p tsconfig.ui.json --incremental --tsBuildInfoFile "$pair/cache.tsbuildinfo" || break
-  AUROTRONE_TSGO_METRICS_DIR="$pair/warm" node scripts/run-tsgo.mjs \
+  MAX_TSGO_METRICS_DIR="$pair/warm" node scripts/run-tsgo.mjs \
     -p tsconfig.ui.json --incremental --tsBuildInfoFile "$pair/cache.tsbuildinfo" || break
 done
 ```
@@ -249,9 +249,9 @@ lockfile/toolchain digests beside the results. Do not delete shared caches, drop
 caches, or relax resource caps to manufacture a favorable comparison. The recipe
 creates only a new benchmark directory and leaves normal caches untouched.
 
-For CPU/heap investigation, reuse `AUROTRONE_TSGO_PPROF_DIR` with a distinct directory
+For CPU/heap investigation, reuse `MAX_TSGO_PPROF_DIR` with a distinct directory
 per measured invocation, or use `tsgo:profile --deep`. Go profiling requests select
-tsgo even when tsrs is the default checker. An explicit `AUROTRONE_TYPECHECKER=tsrs`
+tsgo even when tsrs is the default checker. An explicit `MAX_TYPECHECKER=tsrs`
 combined with `--pprofDir` fails rather than silently omitting profiles. Keep Go-only
 profiling outside tsrs-versus-tsgo timing pairs.
 The evidence records the effective `--pprofDir`; it does not manage or delete those
@@ -357,7 +357,7 @@ and release verification still reject that mismatch.
 Missing inputs, invalid budgets, config hash drift, SQL portability errors
 and scanner failures still fail the job.
 
-The environment-variable budget counts distinct `AUROTRONE_*` names in authored
+The environment-variable budget counts distinct `MAX_*` names in authored
 production source under `src/`, `packages/`, and `extensions/`, excluding tests
 and QA Lab. Compare the count with `config/env-var-count-budget.txt`. Review
 any increase with a repository maintainer before changing the budget.
@@ -458,18 +458,18 @@ unchanged files.
 
 Schema dependency selection reuses the local relative-import graph, including re-exports and deleted leaf paths still referenced by surviving source. Shared SDK channel UI-hint and secret-input schema owners, plus the workspace sensitive-URL hint owner, are explicit roots across alias boundaries. Edits to their SDK facades are also selected without traversing unrelated facade runtime dependencies. This is not universal alias or computed-import resolution.
 
-Local changed-test routing lives in `scripts/test-projects.test-support.mts` and is intentionally cheaper than `check:changed`: direct test edits run themselves, source edits prefer explicit mappings, then sibling tests and import-graph dependents. Shared group-room delivery config is one of the explicit mappings: changes to the group visible-reply config, source reply delivery mode, or the message-tool system prompt route through the core reply tests plus Discord and Slack delivery regressions so a shared default change fails before the first PR push. The shared Markdown render-aware chunker and its IR and render modules in `packages/markdown-core` map the same way to the Google Chat, Signal, Slack, SMS, Telegram, and WhatsApp format, send, and delivery suites: channels reach the chunker through the Plugin SDK `text-chunking` facade, deeper than the import walks follow. PR CI receives these as explicit owners beside its import consumers. Use `AUROTRONE_TEST_CHANGED_BROAD=1 pnpm test:changed` only when the change is harness-wide enough that the cheap mapped set is not a trustworthy proxy.
+Local changed-test routing lives in `scripts/test-projects.test-support.mts` and is intentionally cheaper than `check:changed`: direct test edits run themselves, source edits prefer explicit mappings, then sibling tests and import-graph dependents. Shared group-room delivery config is one of the explicit mappings: changes to the group visible-reply config, source reply delivery mode, or the message-tool system prompt route through the core reply tests plus Discord and Slack delivery regressions so a shared default change fails before the first PR push. The shared Markdown render-aware chunker and its IR and render modules in `packages/markdown-core` map the same way to the Google Chat, Signal, Slack, SMS, Telegram, and WhatsApp format, send, and delivery suites: channels reach the chunker through the Plugin SDK `text-chunking` facade, deeper than the import walks follow. PR CI receives these as explicit owners beside its import consumers. Use `MAX_TEST_CHANGED_BROAD=1 pnpm test:changed` only when the change is harness-wide enough that the cheap mapped set is not a trustworthy proxy.
 
 ## Testbox validation
 
 Follow the canonical
-[proof policy](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-testing/SKILL.md#proof-policy).
+[proof policy](https://github.com/max/Max/blob/main/.agents/skills/max-testing/SKILL.md#proof-policy).
 For its remote exceptions, `.crabbox.yaml` defaults to `boat` and local Actions
-hydration. The Aurotrone wrapper selects `class: fast` (8 vCPU / 16 GB) for new
+hydration. The Max wrapper selects `class: fast` (8 vCPU / 16 GB) for new
 Boat leases unless sizing or an alternate `CRABBOX_CONFIG` is explicit. The
 repository keeps `class: standard`: native Crabbox uses 4 vCPU / 8 GB on Boat,
 and other providers retain their existing sizing. New AWS Linux builds require
-16 GiB by default ([remote proof](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/remote-proof.md)). Boat account environment secrets
+16 GiB by default ([remote proof](https://github.com/max/Max/blob/main/contributing/reference/test/remote-proof.md)). Boat account environment secrets
 are disabled with `asciiBox.noEnv`; `asciiBox.noSnapshots` disables snapshots and
 `asciiBox.visibility: private` keeps new VMs private. The configured Crabbox
 environment allowlist still applies. Explicit Blacksmith Testbox workflows
@@ -487,7 +487,7 @@ binary's runtime pack before allocating a lease. Use a complete matching Crabbox
 distribution, or set `CRABBOX_RUNTIME_ARTIFACTS` to a verified manifest. The
 companions must come from the same frozen source, and the manifest must bind the
 exact controller binary. Follow Crabbox's
-[runtime artifact instructions](https://github.com/aurotrone/crabbox/blob/main/scripts/runtime-artifacts/README.md)
+[runtime artifact instructions](https://github.com/max/crabbox/blob/main/scripts/runtime-artifacts/README.md)
 for preparation and verification. A development CLI without a runtime pack uses
 legacy SSH supervision; its version string alone does not establish native
 supervision. Keep CLI-only results separate from native lifecycle and
@@ -502,7 +502,7 @@ Standard dispatched check leases request `blacksmith-4vcpu-ubuntu-2404` through
 hydration. The explicit `ci-check-high-memory-testbox.yml` workflow requests
 `blacksmith-8vcpu-ubuntu-2404` and retains 240 minutes for memory-heavy full-suite
 gates. Select it only for a justified memory need, not merely for more time; see
-[Testbox runner sizing](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/remote-proof.md#testbox-runner-sizing).
+[Testbox runner sizing](https://github.com/max/Max/blob/main/contributing/reference/test/remote-proof.md#testbox-runner-sizing).
 Workloads still admit work from observed resources; the runner label is not a
 capacity guarantee. PR hydration checks remain on `ubuntu-24.04`.
 
@@ -516,8 +516,8 @@ within its total-job budget rather than treating TTL or a larger runner as a
 deadline override.
 Sanitized AWS runs set `CRABBOX_ENV_ALLOW=CI`, pass
 `--no-hydrate`, and use a fresh temporary remote `HOME`; this prevents the repo
-`AUROTRONE_*` allowlist and existing auth profiles from reaching untrusted code.
-Follow the [untrusted AWS build warmup](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/remote-proof.md#untrusted-aws-builds)
+`MAX_*` allowlist and existing auth profiles from reaching untrusted code.
+Follow the [untrusted AWS build warmup](https://github.com/max/Max/blob/main/contributing/reference/test/remote-proof.md#untrusted-aws-builds)
 for a lease dedicated to that source, never a trusted or previously hydrated lease.
 Run the installed trusted Crabbox binary from clean `main` to fetch the remote PR with
 `--fresh-pr`; never execute the untrusted checkout's wrapper or config locally.
@@ -565,7 +565,7 @@ Select owned capacity only for its required environment or an explicit operator
 request, under the proof policy above.
 
 For an explicitly authorized admin-only PR landing fallback, set
-`AUROTRONE_PR_GATES_REMOTE=crabbox-aws` before `scripts/pr prepare-gates`.
+`MAX_PR_GATES_REMOTE=crabbox-aws` before `scripts/pr prepare-gates`.
 The mode does not replace the default hosted aggregate gate. After the exact
 prep head is pushed, the wrapper synchronously dispatches the protected-main
 publisher. That trusted workflow checksum-installs Crabbox v0.79.2, resolves its
@@ -587,7 +587,7 @@ GitHub App token with `Members(read)` (the repository-scoped workflow token is
 not treated as org authority), validates its newly created authenticated broker
 run under the same service token, ordered complete events, independently rebuilt
 prepared command and launcher upload hash, and
-publishes the distinct `aurotrone/crabbox-gate` only for the exact proven
+publishes the distinct `max/crabbox-gate` only for the exact proven
 base/head/plan binding. The publisher also proves that the PR base is the merge
 base of its immutable protected-main workflow SHA and adds that workflow SHA to
 the strict check summary. Before and after the remote run, it proves that a
@@ -601,7 +601,7 @@ run. The publisher accepts `released` or `cleanup` as historical run phases only
 wrapper derive `.local/gates.env` provider/run/lease/URL recovery metadata from
 the trusted summary; those fields are not publication authority.
 
-The fallback never replaces or republishes `aurotrone/ci-gate`. Native merge
+The fallback never replaces or republishes `max/ci-gate`. Native merge
 verification still rejects draft PRs and permits the server ruleset bypass only
 when the Crabbox check is
 completed successfully by GitHub Actions on the prepared SHA, its bound workflow
@@ -661,7 +661,7 @@ so the explicit flags below are optional. Explicit clean-machine changed-gate pa
 
 ```bash
 pnpm crabbox:run -- --provider blacksmith-testbox \
-  --blacksmith-org aurotrone \
+  --blacksmith-org max \
   --blacksmith-workflow .github/workflows/ci-check-testbox.yml \
   --blacksmith-job check \
   --blacksmith-ref main \
@@ -723,7 +723,7 @@ node scripts/crabbox-wrapper.mjs stop --provider blacksmith-testbox <tbx_id>
 The wrapper records allocation provenance under `.crabbox/testbox-leases`.
 Reuse requires the same physical checkout, HEAD, merge base, dependency inputs,
 preparation inputs, caller session, and label. Stop older or unrecorded leases
-and allocate through the wrapper. `AUROTRONE_TESTBOX_ALLOW_STALE` no longer bypasses these checks.
+and allocate through the wrapper. `MAX_TESTBOX_ALLOW_STALE` no longer bypasses these checks.
 Codex and Claude Code sessions provide session identity automatically.
 GitHub Actions identity includes the workflow attempt and job.
 These identities identify sessions, not individual requests. Use distinct labels
@@ -752,7 +752,7 @@ mismatched tree, or silently switch providers.
 Untrusted contributor/fork code must use
 `CRABBOX_ENV_ALLOW=CI`, `--provider aws --no-hydrate`, and a fresh
 temporary remote `HOME` for every command; install dependencies inside that
-sanitized command before testing. Follow the [AWS build warmup](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/remote-proof.md#untrusted-aws-builds);
+sanitized command before testing. Follow the [AWS build warmup](https://github.com/max/Max/blob/main/contributing/reference/test/remote-proof.md#untrusted-aws-builds);
 reuse only its dedicated lease for the same untrusted source. Never
 execute the untrusted checkout's wrapper or config locally: launch the installed
 trusted Crabbox binary from clean trusted `main` and pass `--fresh-pr` on every
@@ -769,7 +769,7 @@ Crabbox path before treating a direct Blacksmith run as maintainer proof.
 
 For admission/queue handling, follow the canonical proof policy above.
 For explicitly selected AWS capacity, use the
-[direct-provider commands](https://github.com/aurotrone/agent-skills/blob/main/skills/crabbox/references/providers-and-desktop.md#direct-aws).
+[direct-provider commands](https://github.com/max/agent-skills/blob/main/skills/crabbox/references/providers-and-desktop.md#direct-aws).
 
 Under AWS pressure, avoid `class=beast` unless the task really needs 48xlarge-class CPU. A `beast` request starts at 192 vCPUs and is the easiest way to trip regional EC2 Spot or On-Demand Standard quota. The repo-owned `.crabbox.yaml` keeps `class: standard` for explicit AWS proof; on-demand market and `capacity.hints: true` retain AWS capacity diagnostics. Use `fast` for heavier broad checks, `large` only after standard/fast are not enough, and `beast` only for exceptional CPU-bound lanes such as full-suite or all-plugin Docker matrices, explicit release/blocker validation, or high-core performance profiling. Do not use `beast` for `pnpm check:changed`, focused tests, docs-only work, ordinary lint/typecheck, small E2E repros, or Blacksmith outage triage. Use `--market on-demand` for capacity diagnosis so Spot market churn is not mixed into the signal.
 
@@ -783,12 +783,12 @@ Linux hydration keeps physical workspace `node_modules` directories and pnpm's
 default `.pnpm` virtual store. Providers with cache-volume support can persist the
 package-content store at `/var/cache/crabbox/pnpm/store`; Boat uses lease-local
 disk, not the optional 80/40-GB volumes. The fallback store lives at
-`.cache/aurotrone-pnpm-store` beside the workspace dependencies. Ordinary POSIX
+`.cache/max-pnpm-store` beside the workspace dependencies. Ordinary POSIX
 sync preserves these ignored directories, so frozen reinstalls and later build
 commands use the same owned install. Hydration checks the tooling loader before
 marking the lease ready. When rehydrating an older lease, the workflow retires
-only its former root links to `/var/tmp/aurotrone-pnpm/node_modules` or
-`${XDG_CACHE_HOME:-$RUNNER_TEMP/cache}/aurotrone/pnpm/install/node_modules` before
+only its former root links to `/var/tmp/max-pnpm/node_modules` or
+`${XDG_CACHE_HOME:-$RUNNER_TEMP/cache}/max/pnpm/install/node_modules` before
 installing physical workspace dependencies, including links whose runner cache
 was already cleared. It preserves external package caches and unrelated
 dependency links.
@@ -806,5 +806,5 @@ that preserves generated dependency directories.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

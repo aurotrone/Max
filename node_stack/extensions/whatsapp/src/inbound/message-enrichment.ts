@@ -2,8 +2,8 @@ import type { proto, WAMessage, WASocket } from "baileys";
 import {
   formatInboundMediaUnavailableText,
   formatLocationText,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+} from "max/plugin-sdk/channel-inbound";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
 import { resolveWhatsAppMediaMaxBytes } from "../accounts.js";
 import { getStatusCode } from "../session-errors.js";
 import {

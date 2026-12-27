@@ -10,14 +10,14 @@ const home = String.raw`C:\Users\Administrator`;
 const programFiles = String.raw`C:\Program Files`;
 const node = path.win32.join(programFiles, "nodejs", "node.exe");
 const leaseId = "cbx_windows_replay_fixture";
-const defaultStateDir = path.win32.join(home, ".aurotrone", "cloud-workers", leaseId);
+const defaultStateDir = path.win32.join(home, ".max", "cloud-workers", leaseId);
 const defaultRuntimeDir = path.win32.join(
   home,
-  ".aurotrone-worker",
+  ".max-worker",
   "node-runtimes",
   "a".repeat(64),
 );
-const defaultCli = path.win32.join(defaultRuntimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
+const defaultCli = path.win32.join(defaultRuntimeDir, "node_modules", "max", "max.mjs");
 const launcher = path.win32.join(programFiles, "Crabbox/bin/Start-CrabboxDetachedProcess.ps1");
 const startTime = "2026-09-09T12:00:00.1234567Z";
 const session = { sessionId: 2, userSid: "S-1-5-21-1001" };
@@ -45,12 +45,12 @@ async function replay(options: ReplayOptions = {}) {
   const workerLeaseId = options.leaseId ?? leaseId;
   const runtimeDir = path.win32.join(
     workerHome,
-    ".aurotrone-worker",
+    ".max-worker",
     "node-runtimes",
     "a".repeat(64),
   );
-  const cli = path.win32.join(runtimeDir, "node_modules", "aurotrone", "aurotrone.mjs");
-  const legacyStateDir = path.win32.join(workerHome, ".aurotrone", "cloud-workers", workerLeaseId);
+  const cli = path.win32.join(runtimeDir, "node_modules", "max", "max.mjs");
+  const legacyStateDir = path.win32.join(workerHome, ".max", "cloud-workers", workerLeaseId);
   let stateDir = legacyStateDir;
   const stateFile = (name: string) => path.win32.join(stateDir, name);
   const interruptedPath = options.interrupted
@@ -68,7 +68,7 @@ async function replay(options: ReplayOptions = {}) {
       mode: "connect",
       setupCode: "synthetic-windows-code",
       setupId: "synthetic-windows-setup",
-      aurotroneVersion: "2026.8.1",
+      maxVersion: "2026.8.1",
       nodeBootstrap: createNodeBootstrapFixture(),
       displayName: "Windows replay fixture",
       waitForDeviceId: async () => "synthetic-device",
@@ -113,8 +113,8 @@ async function replay(options: ReplayOptions = {}) {
       throw Object.assign(new Error("Missing runtime pointer"), { code: "ENOENT" });
     },
     readFileSync: (file: string) => {
-      if (file === path.win32.join(runtimeDir, "node_modules", "aurotrone", "package.json")) {
-        return JSON.stringify({ name: "aurotrone", version: "2026.8.1" });
+      if (file === path.win32.join(runtimeDir, "node_modules", "max", "package.json")) {
+        return JSON.stringify({ name: "max", version: "2026.8.1" });
       }
       if (file === stateFile("node.pid")) {
         return "123\n";
@@ -134,7 +134,7 @@ async function replay(options: ReplayOptions = {}) {
   });
   const spawnSync = vi.fn((binary: string, args: string[], opts: { env: NodeJS.ProcessEnv }) => {
     if (binary === node && args[0] === cli) {
-      return { status: 0, stdout: args[1] === "--version" ? "Aurotrone 2026.8.1" : "" };
+      return { status: 0, stdout: args[1] === "--version" ? "Max 2026.8.1" : "" };
     }
     if (options.shortState && args.at(-1)?.includes("icacls.exe")) {
       expect(args.at(-1)).toContain(stateDir);
@@ -157,7 +157,7 @@ async function replay(options: ReplayOptions = {}) {
     expect(args.at(-1)).toContain("ProcessId=123");
     expect(opts.env).not.toHaveProperty("CRABBOX_WORKER_BOOTSTRAP_TOKEN");
     expect(opts.env).not.toHaveProperty("CRABBOX_WORKER_SETUP_CODE");
-    expect(opts.env.AUROTRONE_STATE_DIR).toBe(stateDir);
+    expect(opts.env.MAX_STATE_DIR).toBe(stateDir);
     return {
       status: options.probeFailure ? 1 : 0,
       stdout:
@@ -236,7 +236,7 @@ describe("native Windows node enrollment replay", () => {
     expect(result).toMatchObject({
       code: 0,
       output:
-        "CRABBOX_PHASE:aurotrone-bootstrap-preparation\nCRABBOX_TIMING:aurotrone-bootstrap-preparation:0\nCRABBOX_PHASE:aurotrone-bootstrap-complete",
+        "CRABBOX_PHASE:max-bootstrap-preparation\nCRABBOX_TIMING:max-bootstrap-preparation:0\nCRABBOX_PHASE:max-bootstrap-complete",
     });
     expect(result.spawnSync).toHaveBeenCalledOnce();
     expect(result.fs.mkdirSync).toHaveBeenCalledWith(defaultStateDir, { recursive: true });
@@ -253,7 +253,7 @@ describe("native Windows node enrollment replay", () => {
     ["missing creation time", { processEntry: { startTime: "" } }],
     ["wrong executable", { processEntry: { executablePath: launcher } }],
     ["missing executable", { processEntry: { executablePath: null } }],
-    ["title without invocation", { processEntry: { commandLine: "aurotrone-connect" } }],
+    ["title without invocation", { processEntry: { commandLine: "max-connect" } }],
     [
       "CLI path in a later argument",
       { processEntry: { commandLine: `"${node}" other-script.cjs "${defaultCli}"` } },

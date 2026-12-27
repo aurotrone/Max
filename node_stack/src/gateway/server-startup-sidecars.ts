@@ -1,5 +1,5 @@
 import type { CliDeps } from "../cli/deps.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { type InternalHookSelection, resolveInternalHookSelection } from "../hooks/configured.js";
 import {
   captureDeliveryQueueStateContext,
@@ -45,7 +45,7 @@ async function hasGatewayStartupInternalHookListeners(): Promise<boolean> {
 
 export async function startGatewaySidecars(params: {
   scheduler: GatewayScheduler;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   pluginRegistry: PluginRegistry;
   defaultWorkspaceDir: string;
   getCronService?: () => PluginServiceCronHost | null | undefined;
@@ -55,7 +55,7 @@ export async function startGatewaySidecars(params: {
   startupTrace?: GatewayStartupTrace;
   log: { warn: (message: string) => void };
   restartSentinelContext?: DeliveryQueueStateContext;
-  getModelRuntimeConfig?: () => AurotroneConfig;
+  getModelRuntimeConfig?: () => MaxConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   deps: CliDeps;
   startChannels: () => Promise<void>;
@@ -183,7 +183,7 @@ export async function startGatewaySidecars(params: {
         const channelStart = skipChannels
           ? measureStartup(params.startupTrace, "sidecars.channel-skip", () =>
               params.logChannels.info(
-                "skipping channel start (AUROTRONE_SKIP_CHANNELS=1 or AUROTRONE_SKIP_PROVIDERS=1)",
+                "skipping channel start (MAX_SKIP_CHANNELS=1 or MAX_SKIP_PROVIDERS=1)",
               ),
             )
           : shouldStartChannels
@@ -266,7 +266,7 @@ export async function startGatewaySidecars(params: {
         const [{ getAcpSessionManager }, { ACP_SESSION_IDENTITY_RENDERER_VERSION }] =
           await Promise.all([
             import("../acp/control-plane/manager.js"),
-            import("@aurotrone/acp-core/runtime/session-identifiers"),
+            import("@max/acp-core/runtime/session-identifiers"),
           ]);
         if (params.shouldCreatePostReadySidecars?.() === false) {
           return;

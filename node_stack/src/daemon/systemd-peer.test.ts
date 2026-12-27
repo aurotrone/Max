@@ -19,7 +19,7 @@ vi.mock("../shared/pid-alive.js", () => ({
   isPidAlive: () => true,
 }));
 vi.mock("./systemd-service-files.js", () => ({
-  resolveSystemdServiceName: () => "aurotrone-gateway-test",
+  resolveSystemdServiceName: () => "max-gateway-test",
 }));
 vi.mock("./systemd-peer-native.js", () => ({
   openSystemdBroker: vi.fn(),
@@ -112,7 +112,7 @@ it("preserves unsettled transport probe cleanup instead of admitting a fallback"
 });
 
 it("replaces stale shell addresses with the runtime bus", async () => {
-  const runtime = dirs.make("aurotrone-broker-route-,");
+  const runtime = dirs.make("max-broker-route-,");
   await fs.writeFile(path.join(runtime, "bus"), "");
   const binding = await admit({
     ...env,
@@ -125,7 +125,7 @@ it("replaces stale shell addresses with the runtime bus", async () => {
 });
 
 it("preserves a working custom broker when an unrelated runtime socket exists", async () => {
-  const runtime = dirs.make("aurotrone-custom-broker-");
+  const runtime = dirs.make("max-custom-broker-");
   await fs.writeFile(path.join(runtime, "bus"), "");
   const binding = await admitSystemdServiceReadBinding(
     { ...env, XDG_RUNTIME_DIR: runtime },
@@ -200,7 +200,7 @@ it("preserves a custom abstract local Unix route", async () => {
 });
 
 it("admits the selected runtime bus after a stale nonlocal address", async () => {
-  const runtime = dirs.make("aurotrone-nonlocal-fallback-");
+  const runtime = dirs.make("max-nonlocal-fallback-");
   await fs.writeFile(path.join(runtime, "bus"), "");
   vi.mocked(execFileUtf8).mockResolvedValueOnce(
     nativeExit("", "Failed to connect to bus: Connection refused", 1),

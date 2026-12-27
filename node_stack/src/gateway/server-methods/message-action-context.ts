@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -10,7 +10,7 @@ import {
 } from "../../channels/plugins/message-action-dispatch.js";
 import { scheduledDiscordReadAccount } from "../../channels/scheduled-discord-read.js";
 import type { InternalChannelThreadingToolContext } from "../../channels/threading-tool-context-internal.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import {
   normalizeSessionKeyPreservingOpaquePeerIds,
@@ -44,7 +44,7 @@ export function resolveAgentRuntimeMessageActionAuthorization(
 
 export function resolveAgentRuntimeMessageActionConfig(
   client: GatewayClient | null,
-): AurotroneConfig | undefined {
+): MaxConfig | undefined {
   const token = client?.internal?.agentRuntimeIdentity?.messageActionContext?.turnCapability;
   return resolveAgentRuntimeMessageActionAuthorization(client)?.scheduled
     ? readMessageActionInvocationConfig(token)
@@ -154,7 +154,7 @@ export function resolveTrustedMessageActionToolContext(params: {
       sourceReplyToolCallId: string | undefined;
       runtimeAgentId: string | undefined;
       messageActionAuthorization?: MessageActionAuthorization;
-      messageActionConfig?: AurotroneConfig;
+      messageActionConfig?: MaxConfig;
     } & ReturnType<typeof selectMessageActionRequesterIdentity>)
   | { ok: false; error: ReturnType<typeof errorShape> } {
   const identity = params.client?.internal?.agentRuntimeIdentity;

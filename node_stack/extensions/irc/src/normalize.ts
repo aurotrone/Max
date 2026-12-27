@@ -1,6 +1,6 @@
-import { buildChannelOutboundSessionRoute } from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildChannelOutboundSessionRoute } from "max/plugin-sdk/channel-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { hasIrcControlChars } from "./control-chars.js";
 
 const IRC_TARGET_PATTERN = /^[^\s:]+$/u;
@@ -35,7 +35,7 @@ export function normalizeIrcMessagingTarget(raw: string): string | undefined {
 }
 
 export function resolveIrcOutboundSessionRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   accountId?: string | null;
   target: string;

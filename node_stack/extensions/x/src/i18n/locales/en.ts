@@ -17,11 +17,11 @@ export default {
     errors: {
       request: "Couldn’t manage X replies.",
       list: "Couldn’t load X replies. Select Refresh to try again.",
-      add: "Couldn’t confirm that Aurotrone added the X account. Select Refresh to check.",
-      remove: "Couldn’t confirm that Aurotrone removed the stored entry. Select Refresh to check.",
-      guests: "Couldn’t confirm that Aurotrone changed guest mode. Select Refresh to check.",
+      add: "Couldn’t confirm that Max added the X account. Select Refresh to check.",
+      remove: "Couldn’t confirm that Max removed the stored entry. Select Refresh to check.",
+      guests: "Couldn’t confirm that Max changed guest mode. Select Refresh to check.",
       handleRequired:
-        "Aurotrone didn’t add the account. Enter an X handle with up to 15 letters, numbers, or underscores.",
+        "Max didn’t add the account. Enter an X handle with up to 15 letters, numbers, or underscores.",
       budget:
         "This lookup would exceed the X API budget. Select Refresh after {time} to check the budget.",
     },
@@ -36,7 +36,7 @@ export default {
     },
     guests: {
       title: "Guest mode",
-      subtitle: "Let anyone ask questions about the Aurotrone repository.",
+      subtitle: "Let anyone ask questions about the Max repository.",
       on: "On",
       off: "Off",
       perGuestLimit: "Mentions per guest, per UTC day",

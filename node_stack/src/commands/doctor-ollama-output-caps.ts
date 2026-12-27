@@ -1,14 +1,14 @@
-import { isCloudModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { isCloudModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import type { ModelCatalogProvider } from "@max/model-catalog-core/model-catalog-types";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveDefaultModelMaxTokens } from "../agents/defaults.js";
 import { applyUnsetPathsForWrite } from "../config/config-path-mutation.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
 export async function offerOllamaCloudOutputCapRepair(params: {
-  config: AurotroneConfig;
-  authored: AurotroneConfig;
+  config: MaxConfig;
+  authored: MaxConfig;
   cloudCatalog?: ModelCatalogProvider;
   prompter?: DoctorPrompter;
 }) {

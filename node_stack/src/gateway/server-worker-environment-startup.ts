@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
@@ -8,7 +8,7 @@ import { getPairedDevice } from "../infra/device-pairing.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { gatewaySubsystems } from "../infra/gateway-subsystems.js";
 import { isMemoryPressureHigh } from "../infra/host-memory.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import type { WorkerExecutionMode, WorkerProfile } from "../plugins/types.js";
@@ -329,14 +329,14 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
       return;
     }
     signal?.throwIfAborted();
-    const packageRoot = resolveAurotronePackageRootSync({
+    const packageRoot = resolveMaxPackageRootSync({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
     });
     if (!packageRoot) {
       throw new Error(
-        "Cloud node bootstrap requires the running build and plugin inventory; build Aurotrone and restart the Gateway",
+        "Cloud node bootstrap requires the running build and plugin inventory; build Max and restart the Gateway",
       );
     }
     const [{ collectNodeBootstrapDependencyTargets }, { readPackageManifest }] = await Promise.all([
@@ -386,7 +386,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
         (mode === "remote-exec" &&
           (generation.registry !== registry || generation.metadata !== metadata))
       ) {
-        const packageRoot = resolveAurotronePackageRootSync({
+        const packageRoot = resolveMaxPackageRootSync({
           moduleUrl: import.meta.url,
           argv1: process.argv[1],
           cwd: process.cwd(),
@@ -394,7 +394,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
         const runningBuildId = resolveRuntimeServiceBuildId();
         if (!metadata || !packageRoot || !runningBuildId) {
           throw new Error(
-            "Cloud node bootstrap requires the running build and plugin inventory; build Aurotrone and restart the Gateway",
+            "Cloud node bootstrap requires the running build and plugin inventory; build Max and restart the Gateway",
           );
         }
         const producer = createNodeBootstrapArtifactProvider({
@@ -572,7 +572,7 @@ export async function createGatewayWorkerEnvironmentRuntime(params: {
           enabledPluginIds: [...bootstrap.enabledPluginIds],
           workerBundleHash: bundle.bundleHash,
           workerArchiveSha256: bundle.tarballSha256,
-          aurotroneVersion: bundle.aurotroneVersion,
+          maxVersion: bundle.maxVersion,
           protocolFeatures: [...bundle.protocolFeatures],
         },
       };

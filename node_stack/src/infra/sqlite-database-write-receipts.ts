@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { toUSVString } from "node:util";
 import { threadId } from "node:worker_threads";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
 import {
   sqliteWatchedRowScope,
-  type AurotroneStateWatchedRow,
-} from "../state/aurotrone-state-row-watch.js";
+  type MaxStateWatchedRow,
+} from "../state/max-state-row-watch.js";
 import { sqlPublicationAnchor, type EngineConnection } from "./sql-connection.js";
 import {
   isSqliteDatabaseAdmissionRetired as isRetired,
@@ -24,7 +24,7 @@ import { isPreparingSqliteNativeMutation } from "./sqlite-native-observer.js";
 import { hasSqlitePostCommitScope, stageSqliteTransactionState } from "./sqlite-post-commit.js";
 import type { DatabasePathIdentity } from "./sqlite-worker-identity.js";
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteDatabaseWriteScopes"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.sqliteDatabaseWriteScopes"), () => ({
   writeScopes: new WeakMap<DatabaseSync, readonly string[]>(),
   pendingWriteScopes: new WeakMap<DatabaseSync, Set<string> | null>(),
   localScopeRevisions: new WeakMap<DatabaseSync, Map<string, ScopedWriteRevision>>(),
@@ -530,7 +530,7 @@ export function createSqliteDatabaseWriteReceipts(owner: {
 
   function readSqliteDatabaseRowTokenForPath(
     location: string,
-    rows: readonly AurotroneStateWatchedRow[],
+    rows: readonly MaxStateWatchedRow[],
   ): string | undefined {
     const record = owner.pathAdmission(location);
     if (!record || isRetired(record)) {

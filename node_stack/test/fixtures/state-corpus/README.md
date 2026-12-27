@@ -16,13 +16,13 @@ metadata; it does not authenticate an external CLI.
 
 `generate.mjs` calls each old checkout's maintained storage writers. Build and
 run it on an isolated Linux host as the synthetic `fixture` user, with
-`HOME=/home/fixture`, `AUROTRONE_STATE_DIR=/home/fixture/.aurotrone`, and
-`AUROTRONE_CONFIG_PATH=/home/fixture/.aurotrone/aurotrone.json`:
+`HOME=/home/fixture`, `MAX_STATE_DIR=/home/fixture/.max`, and
+`MAX_CONFIG_PATH=/home/fixture/.max/Max.json`:
 
 ```sh
 pnpm install
 node --import ./scripts/tsx.mjs scripts/build-all.mts qaRuntime
-node aurotrone.mjs setup --baseline --workspace /home/fixture/workspace --json
+node max.mjs setup --baseline --workspace /home/fixture/workspace --json
 node --import ./scripts/tsx.mjs /path/to/generate.mjs "$PWD" <fixture-name> <output-dir>
 ```
 
@@ -49,7 +49,7 @@ it with the config corpus. It runs explicit Doctor repair, startup admission,
 session maintenance, credential loading, and static catalog preparation. It
 checks record preservation and SQLite integrity twice to cover repeat repair.
 
-The `2026.9.3-95f3ed9` snapshot omits active `aurotrone.json`: the startup
+The `2026.9.3-95f3ed9` snapshot omits active `max.json`: the startup
 matrix writes its selected config before reading it. `2026.9.2` retains its
 active config for the container-image upgrade proof. Both snapshots keep their
 setup backups for config recovery.

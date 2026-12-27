@@ -5,12 +5,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import type { createQaGatewayChild, QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { NodePluginToolDescriptor } from "../../../../packages/gateway-protocol/src/schema/nodes.js";
 import type { McpServerConfig } from "../../../../src/config/types.mcp.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import {
   ensureSqliteLibrarySelected,
   withSelectedSqliteLibraryEnv,
@@ -20,7 +20,7 @@ import { createDeferred, withinTest } from "../../../helpers/promise.js";
 
 export const TEST_TIMEOUT_MS = 180_000;
 const WAIT_TIMEOUT_MS = 30_000;
-const FIXTURE_READY_TYPE = "aurotrone-mcp-parity-ready";
+const FIXTURE_READY_TYPE = "max-mcp-parity-ready";
 const NODE_DISPLAY_NAME = "QA MCP parity node";
 export const NODE_MCP_COMMAND = "mcp.tools.call.v1";
 export const WAIT_OPTIONS = { timeout: WAIT_TIMEOUT_MS, interval: 100 };
@@ -57,7 +57,7 @@ export async function createMcpPlacement(root: string, placement: "node" | "sess
     tempDir = at("tmp");
   const stateDir = at("state"),
     workspaceDir = at("workspace");
-  const configPath = at("aurotrone.json");
+  const configPath = at("max.json");
   await Promise.all(
     [home, tempDir, placement === "node" ? stateDir : workspaceDir].map((dir) =>
       fs.mkdir(dir, { recursive: true }),
@@ -81,20 +81,20 @@ export async function createMcpPlacement(root: string, placement: "node" | "sess
       }),
     hostEnv: (token: string) =>
       env({
-        AUROTRONE_HOME: home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_GATEWAY_TOKEN: token,
-        AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
+        MAX_HOME: home,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_GATEWAY_TOKEN: token,
+        MAX_ALLOW_INSECURE_PRIVATE_WS: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_PROVIDERS: "1",
       }),
   };
 }
 
 export function startMcpGateway(
   owner: ReturnType<typeof createQaGatewayChild>,
-  configure: (cfg: AurotroneConfig) => AurotroneConfig = (cfg) => cfg,
+  configure: (cfg: MaxConfig) => MaxConfig = (cfg) => cfg,
 ): Promise<GatewayHandle> {
   const repoRoot = process.cwd();
   return owner.start({
@@ -108,9 +108,9 @@ export function startMcpGateway(
     transportBaseUrl: "http://127.0.0.1",
     controlUiEnabled: false,
     runtimeEnvPatch: {
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "1",
     },
     mutateConfig: (cfg) =>
       configure({
@@ -302,7 +302,7 @@ export async function startNodeProcess(
       "--display-name",
       NODE_DISPLAY_NAME,
     ],
-    withSelectedSqliteLibraryEnv({ ...nodeEnv, AUROTRONE_LOG_LEVEL: "info" }),
+    withSelectedSqliteLibraryEnv({ ...nodeEnv, MAX_LOG_LEVEL: "info" }),
   );
   const ready = createDeferred();
   const onOutput = () => {

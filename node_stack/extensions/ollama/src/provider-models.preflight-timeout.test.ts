@@ -5,8 +5,8 @@ const { lookupMock, fetchMock } = vi.hoisted(() => ({
   lookupMock: vi.fn(),
   fetchMock: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) =>
@@ -29,7 +29,7 @@ describe("fetchOllamaModels preflight timeout", () => {
     { opts: { timeoutMs: 150 }, budget: 150 },
   ])("aborts stalled preflight lookup at the $budget ms deadline", async ({ opts, budget }) => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "0");
     const lookupStarted = Promise.withResolvers<void>();
     lookupMock.mockImplementation(() => {
       lookupStarted.resolve();

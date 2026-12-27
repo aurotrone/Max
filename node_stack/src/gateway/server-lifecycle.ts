@@ -216,7 +216,7 @@ export async function prepareGatewayLifecycle(params: {
   const terminalSessions = createGatewayTerminalSessions(
     {
       disableGatewayLocalTerminals: isTruthyEnvValue(
-        process.env.AUROTRONE_DISABLE_GATEWAY_LOCAL_TERMINALS,
+        process.env.MAX_DISABLE_GATEWAY_LOCAL_TERMINALS,
       ),
       withOpenAdmission: withAgentTerminalOpenAdmission,
       emit: (connId: string, event: string, payload: unknown) =>

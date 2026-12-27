@@ -50,7 +50,7 @@ export function createActiveTranscriptReloadFixture(prefix: unknown[] = [], appe
     role,
     content,
     timestamp: Date.UTC(2026, 9, 9, 12, 0, offset),
-    __aurotrone: { id, seq: prefix.length + offset + 1, ...(runId ? { runId } : {}) },
+    __max: { id, seq: prefix.length + offset + 1, ...(runId ? { runId } : {}) },
   });
   const fullReply = message(
     "assistant",
@@ -369,7 +369,7 @@ export function createTeamScaleHistoryFixture(options: {
         "Content-Disposition": 'attachment; filename="synthetic-ticketed-thumbnail.png"',
       },
     });
-    options.assets.set("/__aurotrone__/assistant-media", {
+    options.assets.set("/__max__/assistant-media", {
       contentType: "image/png",
       body: createTranscriptThumbnail(246),
       headers: { "Cache-Control": "private, no-cache" },
@@ -397,7 +397,7 @@ export function createTeamScaleHistoryFixture(options: {
       const hasToolCall = !first && !last && !tool && index + 1 < messageIds.length - 1;
       return {
         role: first ? "user" : tool ? "toolResult" : "assistant",
-        __aurotrone: {
+        __max: {
           id,
           seq: index + 1,
           ...(first ? { idempotencyKey: `${singleRunId}:user` } : { runId: singleRunId }),
@@ -464,7 +464,7 @@ export function createTeamScaleHistoryFixture(options: {
         : index % 2
           ? "assistant"
           : "user",
-    __aurotrone: {
+    __max: {
       id,
       seq: index + 1,
       ...(options.sender &&
@@ -485,7 +485,7 @@ export function createTeamScaleHistoryFixture(options: {
       ? {
           idempotencyKey: `synthetic-message-${index}`,
           ...(index % 4 === 2 ? { toolCallId: `synthetic-tool-${index}`, toolName: "read" } : {}),
-          aurotroneResponsesInputReplay: { text: "Synthetic replay metadata. ".repeat(10) },
+          maxResponsesInputReplay: { text: "Synthetic replay metadata. ".repeat(10) },
           usage: { input: 1200, output: 400, totalTokens: 1600 },
         }
       : {}),
@@ -567,7 +567,7 @@ export function createTeamScaleHistoryFixture(options: {
   if (options.rowFacts) {
     const tail = historyMessages.slice(-3);
     for (const message of tail) {
-      const { __aurotrone: identity } = message;
+      const { __max: identity } = message;
       Object.assign(message, { runId });
       Object.assign(identity, { runId });
     }
@@ -600,8 +600,8 @@ export function createTeamScaleHistoryFixture(options: {
         role: "custom",
         customType: "run-failed-before-reply",
         content: [{ type: "text", text: summary }],
-        aurotroneRunError: { runId, summary },
-        __aurotrone: { id, seq: options.messageCount + 1, runId },
+        maxRunError: { runId, summary },
+        __max: { id, seq: options.messageCount + 1, runId },
         timestamp: options.now + 1,
       }),
     );
@@ -617,7 +617,7 @@ export function createTeamScaleHistoryFixture(options: {
             content: [
               { type: "text" as const, text: `Synthetic verification receipt ${index + 1}.` },
             ],
-            __aurotrone: { id, seq: historyMessages.length + 1, turnBoundary: true },
+            __max: { id, seq: historyMessages.length + 1, turnBoundary: true },
             timestamp: options.now + 2 + index,
           },
           {

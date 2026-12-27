@@ -10,11 +10,11 @@ import {
   resolveManagedGitHubProfileDir,
   writeManagedGitHubProfileFiles,
 } from "../agents/github-tool-identity.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { resolveRequestUrl } from "../plugin-sdk/request-url.js";
 import { createDeferredCore as deferred } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import * as userGitHubConnections from "../state/user-github-connections.js";
 import { updateUserGitHubConnection } from "../state/user-github-connections.test-support.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
@@ -49,7 +49,7 @@ describe("GitHub OAuth maintenance inventory", () => {
         return Reflect.get(target, key, receiver);
       },
     });
-    const config: AurotroneConfig = { agents: { entries: observed } };
+    const config: MaxConfig = { agents: { entries: observed } };
     expect(configuredOAuthIdentities(config)).toEqual([]);
     expect(reads).toBeLessThanOrEqual(count * 4);
 
@@ -106,14 +106,14 @@ describe("GitHub OAuth real refresh boundary", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   const lifecycles: Array<{ stop(): Promise<void> }> = [];
   beforeEach(() => {
-    closeAurotroneStateDatabaseForTest();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("github-refresh-boundary-"));
+    closeMaxStateDatabaseForTest();
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("github-refresh-boundary-"));
     clearGitHubCredentialVerificationCache();
   });
   afterEach(async () => {
     await Promise.all(lifecycles.splice(0).map((lifecycle) => lifecycle.stop()));
     clearGitHubCredentialVerificationCache();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();

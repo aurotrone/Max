@@ -1,24 +1,24 @@
-import { createAgentHarnessAttemptCancellation } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { createAgentHarnessAttemptCancellation } from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   isActiveHarnessContextEngine,
   resolveSandboxContext,
   resolveUserPath,
   type FastModeAutoProgressState,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   retainNativeSessionGenerationAuthority,
   type RetainedNativeSessionGenerationAuthority,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { prepareAgentWorkspaceAttachments } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
+import { resolveAgentDir } from "max/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { prepareAgentWorkspaceAttachments } from "max/plugin-sdk/agent-workspace-runtime";
 import {
   createDiagnosticTraceContextFromActiveScope,
   freezeDiagnosticTraceContext,
   resolveDiagnosticModelContentCapturePolicy,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import { createStageTimingTracker } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { loadExecApprovalsReadOnlyAsync } from "max/plugin-sdk/exec-approvals-runtime";
+import { createStageTimingTracker } from "max/plugin-sdk/time-runtime";
 import { resolveCodexAppServerForModelProvider } from "./app-server-policy.js";
 import { resolveCodexAppServerPreparedAuthHandoff } from "./auth-bridge.js";
 import { resolveCodexAppServerAuthProfileIdForAgent } from "./auth-profile.js";
@@ -36,7 +36,7 @@ import {
   resolveCodexAppServerHomeScope,
   resolveCodexComputerUseConfig,
   resolveCodexModelBackedReviewerPolicyContext,
-  resolveAurotroneExecPolicyForCodexAppServer,
+  resolveMaxExecPolicyForCodexAppServer,
   type CodexAppServerRuntimeOptions,
 } from "./config.js";
 import { isCodexAppServerProxyLaunch } from "./launch-args.js";
@@ -138,7 +138,7 @@ export async function prepareCodexAttemptConnection({ params, options }: CodexRu
         ? createIsolatedCodexAppServerClient
         : getLeasedSharedCodexAppServerClient);
   preDynamicStartupStages.mark("sandbox");
-  const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
+  const execPolicy = resolveMaxExecPolicyForCodexAppServer({
     permissionMode: params.permissionMode,
     execOverrides: params.execOverrides,
     approvals:
@@ -302,7 +302,7 @@ export async function prepareCodexAttemptConnection({ params, options }: CodexRu
   }
   if (usesSupervisionConnection && isCodexResponsesOAuthRun(params)) {
     throw new Error(
-      "ChatGPT subscription sharing requires an Aurotrone-owned Codex session; detach from native supervision first.",
+      "ChatGPT subscription sharing requires an Max-owned Codex session; detach from native supervision first.",
     );
   }
   if (usesSupervisionConnection) {
@@ -337,7 +337,7 @@ export async function prepareCodexAttemptConnection({ params, options }: CodexRu
   const appServerHomeScope = resolveCodexAppServerHomeScope({ appServer: pluginConfig.appServer });
   const nativeCommandAuth = params.runtimePlan?.auth.selectedAuthMode === "native-command";
   if (nativeCommandAuth && usesSupervisionConnection) {
-    throw new Error("Native command auth requires an Aurotrone-owned Codex session.");
+    throw new Error("Native command auth requires an Max-owned Codex session.");
   }
   const preparedAuthRoute = usesSupervisionConnection
     ? undefined

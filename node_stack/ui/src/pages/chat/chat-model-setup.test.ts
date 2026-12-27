@@ -113,7 +113,7 @@ it("reads credential readiness from the session's selected runtime route", () =>
           id: "claude-opus-5-5",
           name: "Claude Opus 5.5",
           provider: "anthropic",
-          ...route("aurotrone", base),
+          ...route("max", base),
           runtimeChoices: [route("claude-cli", choice)],
         },
       ],
@@ -181,7 +181,7 @@ it.each(["auth-failed", "cooldown"] as const)(
       {
         ...model,
         unavailableReason: "missing-auth" as const,
-        runtimeChoices: [{ ...route, agentRuntime: { id: "aurotrone", source: "model" as const } }],
+        runtimeChoices: [{ ...route, agentRuntime: { id: "max", source: "model" as const } }],
       },
     ]) {
       expect(
@@ -240,7 +240,7 @@ it.each([
           name: "Model",
           provider: "example",
           available: false,
-          runtimeChoices: [{ available: true, agentRuntime: { id: "aurotrone", source: "model" } }],
+          runtimeChoices: [{ available: true, agentRuntime: { id: "max", source: "model" } }],
         },
       ],
     },

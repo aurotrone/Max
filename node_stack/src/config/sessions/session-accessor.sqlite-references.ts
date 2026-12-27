@@ -1,5 +1,5 @@
 import { toUSVString } from "node:util";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { sql } from "kysely";
 import {
   executeSqliteQuerySync,
@@ -9,8 +9,8 @@ import {
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { isCronRunSessionKey, isCronSessionKey } from "../../sessions/session-key-utils.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { readLegacyCompactionHistory } from "./legacy-compaction-history.js";
 import {
   sessionReferenceAtomPath,
@@ -45,7 +45,7 @@ export function collectSessionStateIdsForEntry(entry: SessionEntry): string[] {
 }
 
 function addRetainedWindowSessionReferences(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionIds: Set<string>,
   excludedSessionKeys: ReadonlySet<string>,
   candidateSessionIds?: readonly string[],
@@ -95,12 +95,12 @@ function addRetainedWindowSessionReferences(
 }
 
 type SessionNodesRowidDatabase = {
-  session_nodes: AurotroneAgentKyselyDatabase["session_nodes"] & { rowid: number };
-  session_windows: AurotroneAgentKyselyDatabase["session_windows"];
+  session_nodes: MaxAgentKyselyDatabase["session_nodes"] & { rowid: number };
+  session_windows: MaxAgentKyselyDatabase["session_windows"];
 };
 
 function* readSessionNodeReferences(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   excludedSessionKeys: ReadonlySet<string>,
   candidateSessionIds?: readonly string[],
   mode: "ordered" | "nodes" | "with-retained-windows" = "nodes",
@@ -271,7 +271,7 @@ function* readSessionNodeReferences(
 }
 
 export function readSessionReferenceOwners(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   excludedSessionKeys: ReadonlySet<string>,
   candidateSessionIds: readonly string[],
 ): Map<string, string> {
@@ -297,7 +297,7 @@ export function readSessionReferenceOwners(
 }
 
 export function readReferencedSessionIds(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   excludedSessionKeys: ReadonlySet<string> = new Set(),
   candidateSessionIds?: readonly string[],
   diskBudget?: { preserveRecentMs?: number | null },
@@ -373,7 +373,7 @@ export function readReferencedSessionIds(
 }
 
 export function readReferencedSessionIdsAfterTargetMutation(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   target: { canonicalKey: string; storeKeys: string[] },
   candidateSessionIds: readonly string[],
 ): Set<string> {
@@ -384,7 +384,7 @@ export function readReferencedSessionIdsAfterTargetMutation(
 }
 
 export function readSessionGenerationIdsForKeys(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   keys: Iterable<string>,
   options: { exactStoredKeys?: boolean } = {},
 ): string[] {
@@ -403,7 +403,7 @@ export function readSessionGenerationIdsForKeys(
 }
 
 export function collectProjectedReferencedSessionIds(params: {
-  database: Pick<AurotroneAgentDatabase, "db">;
+  database: Pick<MaxAgentDatabase, "db">;
   excludedSessionKeys: Iterable<string>;
   projectedStore: Record<string, SessionEntry>;
   candidateSessionIds?: readonly string[];

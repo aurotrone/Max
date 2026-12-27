@@ -61,7 +61,7 @@ Model selection, tools, `selection` receipts, and the parent's session list stil
 
 `blind` requires `context: "isolated"`; `context: "fork"` is refused. `sessions_spawn` also refuses it with `runtime: "acp"` or `visible: true`. A tool hook cannot remove it.
 
-Blinding covers only prompts Aurotrone renders, not a CLI's own instructions or a plugin harness that writes its own. A child can still learn its model from tools such as `session_status`, and provider-specific guidance or tool schemas can hint at a model family.
+Blinding covers only prompts Max renders, not a CLI's own instructions or a plugin harness that writes its own. A child can still learn its model from tools such as `session_status`, and provider-specific guidance or tool schemas can hint at a model family.
 
 ```typescript
 if (!api.runtime.capabilities?.includes("native-subagent-blind-v1")) {
@@ -298,7 +298,7 @@ A schedule resumes only if the loaded plugin has the same ID, source, root,
 version, and code, and still registers the target command. Otherwise it retires
 without spending an attempt, and restoring the plugin does not revive it. An
 occurrence that may have started before the restart is not replayed. For bundled
-plugins, upgrading, downgrading, or rebuilding Aurotrone ends schedules. A Gateway
+plugins, upgrading, downgrading, or rebuilding Max ends schedules. A Gateway
 run from source, or a bundled plugin loaded from a source checkout or override
 directory, reports `survivesRestart: false`.
 
@@ -463,7 +463,7 @@ throws. Native request retries, delays, and timeouts stay with the harness.
 
 ## Native harness completion delivery
 
-Bundled harnesses use `aurotrone/plugin-sdk/agent-harness-completion` to deliver
+Bundled harnesses use `max/plugin-sdk/agent-harness-completion` to deliver
 native child results to the requester:
 
 1. Before publishing the parent registration or starting child work, await

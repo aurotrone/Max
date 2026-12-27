@@ -95,7 +95,7 @@ const resettableMocks = {
   >(() => ({ mode: "disabled" })),
   respawnGatewayProcessForUpdate: vi.fn<
     (_opts?: { env?: NodeJS.ProcessEnv }) => UpdateRespawnResultFixture
-  >(() => ({ mode: "disabled", detail: "AUROTRONE_NO_RESPAWN" })),
+  >(() => ({ mode: "disabled", detail: "MAX_NO_RESPAWN" })),
   waitForGatewayHttpReadiness: vi.fn<typeof waitForGatewayHttpReadiness>(),
   hasManagedProviderLocalServices: vi.fn(() => false),
   stopManagedProviderLocalServices: vi.fn(async () => {}),
@@ -365,7 +365,7 @@ beforeEach(async () => {
     assertCurrent();
     return { execute: m.hostedStopExecute, dispose: m.hostedStopDispose };
   });
-  const supervisorEnv = [...SUPERVISOR_HINT_ENV_VARS, "AUROTRONE_NO_RESPAWN"];
+  const supervisorEnv = [...SUPERVISOR_HINT_ENV_VARS, "MAX_NO_RESPAWN"];
   supervisorEnvSnapshot = captureEnv(supervisorEnv);
   supervisorEnv.forEach(deleteTestEnvValue);
   m.consumeGatewaySuspendHandoff.mockReturnValue({ ok: true, value: false });

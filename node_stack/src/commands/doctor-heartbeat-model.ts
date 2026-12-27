@@ -3,10 +3,10 @@ import { DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { resolveAllowedModelRefCore } from "../agents/model-selection-resolve.js";
 import { resolveConfiguredModelRef } from "../agents/model-selection-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveLegacyHeartbeatConfig } from "./doctor-heartbeat-legacy.js";
 
-export function resolveHeartbeatAutomationModel(cfg: AurotroneConfig, agentId: string) {
+export function resolveHeartbeatAutomationModel(cfg: MaxConfig, agentId: string) {
   const model = resolveLegacyHeartbeatConfig(cfg, agentId)?.model;
   if (!model) {
     return {};

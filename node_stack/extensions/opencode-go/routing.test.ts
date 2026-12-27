@@ -3,12 +3,12 @@ import {
   createApiRegistry,
   createNodeLlmRuntime,
   runWithAiTransportHost,
-} from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
-import { createBoundaryAwareStreamFnForModel } from "@aurotrone/ai/transports";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
+import { createBoundaryAwareStreamFnForModel } from "@max/ai/transports";
+import type { Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import {

@@ -53,8 +53,8 @@ export function restoreNativeRuntime(root, directory, revision) {
   const bin = path.join(directory, "bin");
   fs.mkdirSync(bin, { recursive: true, mode: 0o700 });
   fs.writeFileSync(
-    path.join(bin, "aurotrone"),
-    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(root, "aurotrone.mjs"))} "$@"\n`,
+    path.join(bin, "max"),
+    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(root, "max.mjs"))} "$@"\n`,
     { mode: 0o700 },
   );
   return bin;

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { expectDefined } from "@max/normalization-core/expect";
+import type { Result } from "@max/normalization-core/result";
 import {
   ErrorCodes,
   errorShape,
@@ -17,7 +17,7 @@ import {
 } from "../config/sessions/session-source-authority.js";
 import { sessionWorktreeSetupConsent } from "../config/sessions/session-worktree-intent.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import {
   captureSessionTarget,
@@ -42,14 +42,14 @@ import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 import { prepareSessionWorktree } from "./session-worktree-preparation.js";
 
 type PreparedLifecycleTarget = {
-  matchesCurrent(currentConfig: AurotroneConfig): boolean;
+  matchesCurrent(currentConfig: MaxConfig): boolean;
   bindCreation: Awaited<ReturnType<typeof prepareSessionMutationFacts>>["bindCreation"];
   release(): void | Promise<void>;
 };
 
 export function prepareGatewaySessionLifecycleTargets(params: {
-  cfg: AurotroneConfig;
-  getCurrentConfig?: () => AurotroneConfig;
+  cfg: MaxConfig;
+  getCurrentConfig?: () => MaxConfig;
   creation?: {
     ready: Promise<void>;
     assertCurrent: () => void;
@@ -173,7 +173,7 @@ export function prepareGatewaySessionLifecycleTargets(params: {
         }
       }
       return {
-        matchesCurrent(currentConfig: AurotroneConfig) {
+        matchesCurrent(currentConfig: MaxConfig) {
           preparedStorage?.assertCurrent();
           const current = facts.readCurrent(currentConfig).target;
           return (
@@ -510,7 +510,7 @@ export async function commitPreparedSessionWorkspace(params: {
 }
 
 export async function ensureSessionWorkspaceForPlacement(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: { agentId: string; canonicalKey: string; storePath: string; storeKeys: string[] };
   entry: SessionEntry;
   assertCurrent: SessionSourceAssertion;

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { captureStalledGatewayStartup } from "../infra/gateway-startup-owner.js";
 import {
   assertGatewayServiceMutationAllowed,
@@ -197,14 +197,14 @@ function describeUnsupportedGatewayService(kind: ServiceKind): string {
     if (kind === "node") {
       return (
         "Node service management is not supported by this CLI on FreeBSD. " +
-        "Run `aurotrone node run` for a foreground node host connected to your Gateway."
+        "Run `max node run` for a foreground node host connected to your Gateway."
       );
     }
     return (
       "Gateway service management is not supported by this CLI on FreeBSD. " +
-      'For a pkg install, set aurotrone_user to your onboarding account and aurotrone_enable="YES" in /etc/rc.conf, ' +
-      "then use `service aurotrone start` (or stop/restart/status) as root. " +
-      "For a foreground Gateway, run `aurotrone gateway run` as your onboarding account."
+      'For a pkg install, set max_user to your onboarding account and max_enable="YES" in /etc/rc.conf, ' +
+      "then use `service max start` (or stop/restart/status) as root. " +
+      "For a foreground Gateway, run `max gateway run` as your onboarding account."
     );
   }
   return `Gateway service install not supported on ${process.platform}`;

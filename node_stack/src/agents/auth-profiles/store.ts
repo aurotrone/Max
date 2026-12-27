@@ -2,7 +2,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { projectModelProviderConfig } from "../../config/model-provider-config.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { AuthProfileCredentialPublicationPendingError } from "../../state/user-model-account-authority.js";
@@ -156,8 +156,8 @@ export async function withAuthProfileStoreAgentDir<T>(
   sharedStateDir: string,
   run: () => T | Promise<T>,
 ): Promise<T> {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: sharedStateDir };
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  const env = { ...process.env, MAX_STATE_DIR: sharedStateDir };
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const resolvedAgentDir = resolveUserPath(agentDir, env);
   const { sharedStore, assertCurrent } = await prepareScopedSharedAuthProfileStore(env);
   assertCurrent();
@@ -399,7 +399,7 @@ function assertAuthProfilePersistenceOwner(
 ): void {
   if (
     stateDir &&
-    path.resolve(resolveStateDir({ ...owner.env, AUROTRONE_STATE_DIR: stateDir })) !==
+    path.resolve(resolveStateDir({ ...owner.env, MAX_STATE_DIR: stateDir })) !==
       path.resolve(resolveStateDir(owner.env))
   ) {
     throw new Error("explicit auth state directory does not match the captured owner");
@@ -769,7 +769,7 @@ export function createAuthProfileStoreRuntime(
     if (
       params.options?.readOnly === true ||
       params.options?.syncExternalCli === false ||
-      process.env.AUROTRONE_AUTH_STORE_READONLY === "1"
+      process.env.MAX_AUTH_STORE_READONLY === "1"
     ) {
       return params.store;
     }
@@ -1213,7 +1213,7 @@ export function createAuthProfileStoreRuntime(
     withPreparedExternalAuthProfiles,
   });
 
-  function captureAuthProfileStoreReadScope(agentDir: string, config: AurotroneConfig | undefined) {
+  function captureAuthProfileStoreReadScope(agentDir: string, config: MaxConfig | undefined) {
     let mode = authProfileRuntimeMode.getStore();
     const env = { ...(mode?.kind === "agent-dir" ? mode.env : process.env) };
     const effectiveAgentDir = mode?.kind === "agent-dir" ? mode.agentDir : agentDir;
@@ -1304,21 +1304,21 @@ export function createAuthProfileStoreRuntime(
     };
   }
 
-  function createAuthProfileStoreReadScope(agentDir: string, config: AurotroneConfig | undefined) {
+  function createAuthProfileStoreReadScope(agentDir: string, config: MaxConfig | undefined) {
     const scope = captureAuthProfileStoreReadScope(agentDir, config);
     return { ...scope, store: scope.read() };
   }
 
   async function createAuthProfileStoreReadScopeAsync(
     agentDir: string,
-    config: AurotroneConfig | undefined,
+    config: MaxConfig | undefined,
   ) {
     const scope = captureAuthProfileStoreReadScope(agentDir, config);
     return { ...scope, store: await scope.readAsync() };
   }
 
   /**
-   * @deprecated Await loadAuthProfileStoreForRuntimeAsync from aurotrone/plugin-sdk/agent-runtime
+   * @deprecated Await loadAuthProfileStoreForRuntimeAsync from max/plugin-sdk/agent-runtime
    * with readOnly: true and allowKeychainPrompt: false. Supported through 2026-12-31. Removal in the first January 2027 stable release.
    */
   function loadAuthProfileStoreForSecretsRuntime(
@@ -1337,7 +1337,7 @@ export function createAuthProfileStoreRuntime(
       family: "auth-profiles",
       method: "loadAuthProfileStoreForSecretsRuntime",
       replacement:
-        "loadAuthProfileStoreForRuntimeAsync from aurotrone/plugin-sdk/agent-runtime with readOnly: true and allowKeychainPrompt: false",
+        "loadAuthProfileStoreForRuntimeAsync from max/plugin-sdk/agent-runtime with readOnly: true and allowKeychainPrompt: false",
     });
     return loadAuthProfileStoreForRuntime(agentDir, {
       ...options,
@@ -1521,7 +1521,7 @@ export function createAuthProfileStoreRuntime(
   }
 
   /**
-   * @deprecated Use updateAuthProfileStoreWithLock from aurotrone/plugin-sdk/provider-auth.
+   * @deprecated Use updateAuthProfileStoreWithLock from max/plugin-sdk/provider-auth.
    * Supported through 2026-12-31. Removal in the first January 2027 stable release.
    */
   function saveAuthProfileStore(
@@ -1533,7 +1533,7 @@ export function createAuthProfileStoreRuntime(
     warnPluginSdkDeprecation({
       family: "auth-profiles",
       method: "saveAuthProfileStore",
-      replacement: "updateAuthProfileStoreWithLock from aurotrone/plugin-sdk/provider-auth",
+      replacement: "updateAuthProfileStoreWithLock from max/plugin-sdk/provider-auth",
     });
     for (const credential of Object.values(store.profiles)) {
       normalizeAuthProfileSecretRefs(credential);

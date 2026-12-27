@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
 import {
   createRemoteShellSandboxBackend,
   createRemoteShellSandboxSession,
@@ -8,8 +8,8 @@ import {
   type CreateSandboxBackendParams,
   type ReservedSandboxBackendFactoryV1,
   type SandboxBackendManager,
-} from "aurotrone/plugin-sdk/sandbox";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/sandbox";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCrabboxBinary } from "./crabbox-binary.js";
 import { ensureManagedCrabboxBinary } from "./crabbox-managed-binary.js";
 import { runCrabboxProcess } from "./crabbox-process.js";
@@ -19,11 +19,11 @@ import { isUnrecognizedLease } from "./crabbox-worker-command.js";
 import { CRABBOX_LIFECYCLE_TIMEOUT_MS } from "./crabbox-worker-timeouts.js";
 
 export const CRABBOX_SANDBOX_BACKEND_ID = "crabbox";
-const CRABBOX_SANDBOX_SLUG = "aurotrone-sandbox";
+const CRABBOX_SANDBOX_SLUG = "max-sandbox";
 const READY_STATES = new Set(["started", "running", "ready"]);
 
 type CrabboxSandboxBackendDependencies = {
-  aurotroneRoot: string;
+  maxRoot: string;
   pluginConfig: ResolvedCrabboxSandboxConfig;
 };
 
@@ -42,7 +42,7 @@ function createClient(dependencies: CrabboxSandboxBackendDependencies): CrabboxS
   return {
     binary: resolveCrabboxBinary({
       explicit: dependencies.pluginConfig.binary,
-      aurotroneRoot: dependencies.aurotroneRoot,
+      maxRoot: dependencies.maxRoot,
     }),
     pluginConfig: dependencies.pluginConfig,
   };

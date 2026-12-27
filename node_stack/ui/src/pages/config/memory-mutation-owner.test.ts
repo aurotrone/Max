@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { createComponent } from "solid-js";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -242,7 +242,7 @@ it("leaves Memory through RouterOutlet while an add-on mutation is pending", asy
         page.container.textContent ?? "",
       ).not.toBeNull(),
     );
-    const oldHost = page.container.querySelector("aurotrone-config-page")!;
+    const oldHost = page.container.querySelector("max-config-page")!;
     toggleAddon(page.container, "Active memory", false);
     await waitForSolid(() => expect(runExternalMutation).toHaveBeenCalledOnce());
     await waitForSolid(() => expect(setPluginEnabled).toHaveBeenCalledOnce());
@@ -250,7 +250,7 @@ it("leaves Memory through RouterOutlet while an add-on mutation is pending", asy
     await waitForSolid(() => {
       expect(page.container.textContent).toContain("Memory destination: /usage");
       expect(oldHost.isConnected).toBe(false);
-      expect(page.container.querySelector("aurotrone-config-page")).toBeNull();
+      expect(page.container.querySelector("max-config-page")).toBeNull();
       expect(addonSwitch(page.container, "Active memory")).toBeNull();
     });
     await navigation;
@@ -258,7 +258,7 @@ it("leaves Memory through RouterOutlet while an add-on mutation is pending", asy
     await Promise.allSettled(runExternalMutation.mock.results.map(({ value }) => value));
     await waitForSolid(() => {
       expect(page.container.textContent).toContain("Memory destination: /usage");
-      expect(page.container.querySelector("aurotrone-config-page")).toBeNull();
+      expect(page.container.querySelector("max-config-page")).toBeNull();
       expect(page.container.querySelector('[role="alert"]')).toBeNull();
       expect(page.container.textContent).not.toContain("Late Memory failure");
     });

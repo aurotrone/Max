@@ -11,7 +11,7 @@ export function reportRetainedUpdateCustody(
   env: NodeJS.ProcessEnv = process.env,
 ): RetainedUpdateCustodyReport {
   return {
-    nextAction: `Cancelled update custody still blocks the next update. Resolve its reported reason, then rerun ${formatCliCommand("aurotrone update repair", env)}.`,
+    nextAction: `Cancelled update custody still blocks the next update. Resolve its reported reason, then rerun ${formatCliCommand("max update repair", env)}.`,
     retainedUpdateCustody: custody,
   };
 }

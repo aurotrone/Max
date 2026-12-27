@@ -10,7 +10,7 @@ import { getSessionMcpRuntimeTestManager } from "../agents/agent-bundle-mcp-mana
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { model as createModelFixture } from "../agents/model-catalog-fixtures.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   applyGatewayLaneConcurrency,
   resolveGatewayLaneConcurrency,
@@ -21,7 +21,7 @@ import {
 } from "../infra/outbound/deliver-types.js";
 import { resetCommandQueueStateForTest } from "../process/command-queue.test-support.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { dispatchInboundMessageWithBufferedDispatcher } from "./dispatch.js";
 
 const finalText = "```ts\n" + "const answer = 42;\n".repeat(20) + "```";
@@ -131,9 +131,9 @@ it.for([
       : scenario === "timeout-media" || uncertainMedia
         ? `${finalText}\nMEDIA:${finalMediaUrl}`
         : finalText;
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "block-streaming-recovery",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     });
     const scheduler = createTestGatewayScheduler();
     let requestCount = 0;
@@ -205,7 +205,7 @@ it.for([
       await setSessionMcpRuntimeScheduler(scheduler);
       const toolPluginPath = state.statePath("media-plugin", "index.cjs");
       if (directMedia) {
-        await state.writeJson("media-plugin/aurotrone.plugin.json", {
+        await state.writeJson("media-plugin/max.plugin.json", {
           id: "fixture-media",
           configSchema: { type: "object", additionalProperties: false, properties: {} },
           contracts: { tools: ["fixture_media"] },
@@ -248,7 +248,7 @@ it.for([
             models: Object.fromEntries(
               configuredModels.map(([provider, id]) => [
                 `${provider}/${id}`,
-                { agentRuntime: { id: "aurotrone" as const } },
+                { agentRuntime: { id: "max" as const } },
               ]),
             ),
             blockStreamingDefault: streaming ? "on" : "off",
@@ -275,7 +275,7 @@ it.for([
           profile: "minimal",
           ...(directMedia ? { toolSearch: false, alsoAllow: ["fixture_media"] } : {}),
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       applyGatewayLaneConcurrency(resolveGatewayLaneConcurrency(cfg));

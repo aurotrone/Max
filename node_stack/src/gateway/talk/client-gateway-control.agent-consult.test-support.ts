@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
 
 export type ConsultParams = Parameters<
@@ -26,7 +26,7 @@ export const mocks = {
   controlTalkAgentRun: vi.fn(),
 };
 
-export const config = {} as AurotroneConfig;
+export const config = {} as MaxConfig;
 
 export const coreParams = {
   config,

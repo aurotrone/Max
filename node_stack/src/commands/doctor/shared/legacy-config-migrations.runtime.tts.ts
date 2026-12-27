@@ -60,7 +60,7 @@ function layeredGlobalSpeakers(raw: Record<string, unknown>) {
   const layered = new Set<string>();
   const providerKey = (key: string) =>
     isLegacyEdgeProviderId(key) ? "microsoft" : key.trim().toLowerCase();
-  for (const id of ["voice-call", "@aurotrone/voice-call"]) {
+  for (const id of ["voice-call", "@max/voice-call"]) {
     const config = getRecord(getRecord(entries[id])?.config);
     for (const scope of [config, ...Object.values(getRecord(config?.numbers) ?? {})]) {
       const local = getRecord(getRecord(scope)?.tts);
@@ -263,7 +263,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TTS: LegacyConfigMigrationSpec[] =
     legacyRules: [
       {
         path: ["messages", "tts"],
-        message: 'messages.tts moved to top-level tts. Run "aurotrone doctor --fix".',
+        message: 'messages.tts moved to top-level tts. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -302,9 +302,9 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TTS: LegacyConfigMigrationSpec[] =
   {
     id: "tts.providers-generic-shape",
     legacyRules: ttsLocationRules(hasLegacyTtsProviderKeys, {
-      tts: 'tts legacy provider aliases/keys are legacy; use provider: "microsoft" and tts.providers.<provider>. Run "aurotrone doctor --fix".',
+      tts: 'tts legacy provider aliases/keys are legacy; use provider: "microsoft" and tts.providers.<provider>. Run "max doctor --fix".',
       plugins:
-        'plugins.entries.voice-call.config.tts legacy provider aliases/keys are legacy; use provider: "microsoft" and plugins.entries.voice-call.config.tts.providers.<provider>. Run "aurotrone doctor --fix".',
+        'plugins.entries.voice-call.config.tts legacy provider aliases/keys are legacy; use provider: "microsoft" and plugins.entries.voice-call.config.tts.providers.<provider>. Run "max doctor --fix".',
     }),
     apply: (raw, changes) => {
       for (const [tts, pathLabel] of visitKnownTtsConfigLocations({
@@ -322,7 +322,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TTS: LegacyConfigMigrationSpec[] =
         path: ["tts"],
         match: (value, raw) => hasLegacyTtsSpeakerSelection(value, layeredGlobalSpeakers(raw)),
         message:
-          'tts speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "aurotrone doctor --fix".',
+          'tts speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "max doctor --fix".',
       },
       {
         path: ["tts"],
@@ -333,9 +333,9 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TTS: LegacyConfigMigrationSpec[] =
       },
       ...ttsLocationRules(hasLegacyTtsSpeakerSelection, {
         agents:
-          'agents.entries.*.tts speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "aurotrone doctor --fix".',
+          'agents.entries.*.tts speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "max doctor --fix".',
         channels:
-          'supported channel TTS speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "aurotrone doctor --fix".',
+          'supported channel TTS speaker selection fields voice/voiceName/voiceId are legacy; use speakerVoice or speakerVoiceId. Run "max doctor --fix".',
       }),
     ],
     apply: (raw, changes) => {
@@ -363,13 +363,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_TTS: LegacyConfigMigrationSpec[] =
   {
     id: "tts.enabled-auto-mode",
     legacyRules: ttsLocationRules(hasLegacyTtsEnabled, {
-      tts: 'tts.enabled is legacy; use tts.auto. Run "aurotrone doctor --fix".',
+      tts: 'tts.enabled is legacy; use tts.auto. Run "max doctor --fix".',
       agents:
-        'agents.entries.*.tts.enabled is legacy; use agents.entries.*.tts.auto. Run "aurotrone doctor --fix".',
+        'agents.entries.*.tts.enabled is legacy; use agents.entries.*.tts.auto. Run "max doctor --fix".',
       channels:
-        'supported channel TTS enabled fields are legacy; use the same TTS block auto field. Run "aurotrone doctor --fix".',
+        'supported channel TTS enabled fields are legacy; use the same TTS block auto field. Run "max doctor --fix".',
       plugins:
-        'plugins.entries.voice-call.config.tts.enabled is legacy; use plugins.entries.voice-call.config.tts.auto. Run "aurotrone doctor --fix".',
+        'plugins.entries.voice-call.config.tts.enabled is legacy; use plugins.entries.voice-call.config.tts.auto. Run "max doctor --fix".',
     }),
     apply: (raw, changes) => {
       for (const [tts, pathLabel] of visitKnownTtsConfigLocations(raw)) {

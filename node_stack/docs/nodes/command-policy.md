@@ -17,7 +17,7 @@ can be invoked:
 2. The command must be in the node's approved command surface on its paired-device record.
 3. The Gateway's platform-and-approval-derived allowlist must include the declared command.
 
-Use `aurotrone nodes pending` and `aurotrone nodes approve <nodeRequestId>` to
+Use `max nodes pending` and `max nodes approve <nodeRequestId>` to
 approve a pending surface (this ID differs from the device request ID). An
 unapproved surface has no effective commands; during a pending expansion, only
 previously approved commands that remain declared and allowed stay effective.
@@ -55,11 +55,11 @@ Dangerous or privacy-heavy commands require a one-time persistent opt-in with `g
 Plugin-owned node commands can add their own Gateway policy check, which applies equally to raw `node.invoke`, CLI helpers, and agent tools. Dangerous plugin node commands still require `gateway.nodes.commands.allow`.
 
 After a node expands its declared commands, capabilities, or permissions,
-reconnect it, inspect `aurotrone nodes pending`, and approve the widened surface
-with `aurotrone nodes approve <nodeRequestId>`. Removing declarations needs no
+reconnect it, inspect `max nodes pending`, and approve the widened surface
+with `max nodes approve <nodeRequestId>`. Removing declarations needs no
 approval.
 
-## Config (`aurotrone.json`)
+## Config (`max.json`)
 
 Node-related settings live under `gateway.nodes` and `tools.exec`:
 
@@ -70,7 +70,7 @@ Node-related settings live under `gateway.nodes` and `tools.exec`:
       // Auto-approve first-time node pairing from trusted networks (CIDR list).
       // Disabled when unset. Only first-time role:node requests with no
       // requested scopes; never upgrades. Approves the device only: the
-      // command surface still needs `aurotrone nodes approve <requestId>`.
+      // command surface still needs `max nodes approve <requestId>`.
       // Silent same-host pairing behaves the same way. SSH-verified pairing
       // and node-profile setup codes also approve the initial surface.
       pairing: {

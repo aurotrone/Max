@@ -14,8 +14,8 @@ import * as nodeSqlite from "../../infra/node-sqlite.js";
 import * as updateLedger from "../../infra/update-run-ledger.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { runUtf8CommandBuffersWithTimeout } from "../../process/exec-runner.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
@@ -111,13 +111,13 @@ it.each([
       HOME: home,
       USERPROFILE: home,
       APPDATA: path.join(home, "AppData"),
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: undefined,
-      AUROTRONE_CONFIG_PATH: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_SUPERVISOR_MODE: undefined,
-      AUROTRONE_SERVICE_MARKER: undefined,
-      AUROTRONE_SERVICE_KIND: undefined,
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: undefined,
+      MAX_CONFIG_PATH: undefined,
+      MAX_PROFILE: undefined,
+      MAX_SUPERVISOR_MODE: undefined,
+      MAX_SERVICE_MARKER: undefined,
+      MAX_SERVICE_KIND: undefined,
     },
     async () => {
       const databases: ReturnType<typeof nodeSqlite.openNodeSqliteDatabase>[] = [];
@@ -134,7 +134,7 @@ it.each([
       const run = { runId, env: { ...process.env }, activationTimeoutMs };
       const { recordPhase } = createUpdateCommandExecutionGuards({ run }, root);
       let running = true;
-      let programArguments = [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"];
+      let programArguments = [process.execPath, path.join(root, "max.mjs"), "gateway"];
       mocks.service.mockReturnValue(
         createMockGatewayService({
           label: "Scheduled Task",
@@ -168,8 +168,8 @@ it.each([
       recovery?.beginMutation();
       expect({ running, enabled: mocks.enabled }).toEqual({ running: false, enabled: false });
       await closeStateDatabaseForTest();
-      const database = new DatabaseSync(resolveAurotroneStateSqlitePath());
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      const database = new DatabaseSync(resolveMaxStateSqlitePath());
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
       database.close();
       expect(() => getUpdateRun(runId)).toThrow(/newer schema version/);
       let enabledAtWorkerStart: boolean | undefined;
@@ -178,7 +178,7 @@ it.each([
       let terminalFromCandidate: unknown;
       let databaseCountAtTerminal = 0;
       const inspectTerminal = () =>
-        readMigratedUpdateRunRow(resolveAurotroneStateSqlitePath(), runId);
+        readMigratedUpdateRunRow(resolveMaxStateSqlitePath(), runId);
       vi.mocked(runUtf8CommandBuffersWithTimeout).mockImplementationOnce(async (_argv, options) => {
         assert(typeof options === "object");
         expect(options.timeoutMs).toBe(activationTimeoutMs);
@@ -192,7 +192,7 @@ it.each([
           mocks.enabled = true;
           programArguments =
             outcome === "replaced task"
-              ? [process.execPath, path.join(home, "other-install", "aurotrone.mjs"), "gateway"]
+              ? [process.execPath, path.join(home, "other-install", "max.mjs"), "gateway"]
               : [...programArguments, "--port", "20000"];
           throw new Error("candidate finalizer disappeared");
         }
@@ -218,10 +218,10 @@ it.each([
           mocks.enabled = true;
           programArguments = [
             process.execPath,
-            path.join(home, "other-install", "aurotrone.mjs"),
+            path.join(home, "other-install", "max.mjs"),
             "gateway",
           ];
-          const candidateDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
+          const candidateDatabase = new DatabaseSync(resolveMaxStateSqlitePath());
           try {
             candidateDatabase
               .prepare(
@@ -248,7 +248,7 @@ it.each([
             result: updateResult({ root, runId, durationMs: 0 }),
             configSnapshot: {
               ...createUpdateCliBaseSnapshot({}),
-              path: path.join(home, "aurotrone.json"),
+              path: path.join(home, "max.json"),
               exists: false,
               raw: null,
             },

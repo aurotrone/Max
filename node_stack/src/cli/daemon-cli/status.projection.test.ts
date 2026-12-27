@@ -20,10 +20,10 @@ vi.mock("./status.runtime-intent.js", () => {
 it("keeps fast status lazy and preserves the deep runtime projections", async () => {
   const env = {
     HOME: "/fixture",
-    AUROTRONE_PROFILE: "caller",
-    AUROTRONE_HOME: "/caller-home",
-    AUROTRONE_STATE_DIR: "/caller-state",
-    AUROTRONE_CONFIG_PATH: "/caller-config.json",
+    MAX_PROFILE: "caller",
+    MAX_HOME: "/caller-home",
+    MAX_STATE_DIR: "/caller-state",
+    MAX_CONFIG_PATH: "/caller-config.json",
   };
   const argv = ["/fixture/node", " /fixture/entry.js "];
   vi.stubGlobal("process", { ...process, env, argv });
@@ -32,7 +32,7 @@ it("keeps fast status lazy and preserves the deep runtime projections", async ()
     state: {
       command: {
         programArguments: ["/fixture/node", "/fixture/entry.js"],
-        environment: { HOME: "/fixture", AUROTRONE_PROFILE: "work" },
+        environment: { HOME: "/fixture", MAX_PROFILE: "work" },
       },
       loadState: { status: "not-loaded" as const },
     },
@@ -54,7 +54,7 @@ it("keeps fast status lazy and preserves the deep runtime projections", async ()
     service: params.service,
     command: params.state.command,
     env,
-    serviceEnv: { HOME: "/fixture", AUROTRONE_PROFILE: "work" },
+    serviceEnv: { HOME: "/fixture", MAX_PROFILE: "work" },
     inspectionKnown: true,
   });
   expect(inspection.cli).toHaveBeenCalledOnce();

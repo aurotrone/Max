@@ -97,7 +97,7 @@ function consentRequest(
   cancel = false,
 ) {
   handleRequests(request, {
-    "aurotrone.setup.runtime.start": () => ({ done: false, status: "running" }),
+    "max.setup.runtime.start": () => ({ done: false, status: "running" }),
     "wizard.next": (params) =>
       params?.answer
         ? answer(params.answer.value)
@@ -179,7 +179,7 @@ it("enables for the selected agent through the shared consent wizard", async () 
     expect(toggle(page).disabled).toBe(true);
     expect(agentText(page)).toContain("Saving");
     expect(request).toHaveBeenCalledWith(
-      "aurotrone.setup.runtime.start",
+      "max.setup.runtime.start",
       {
         sessionId: expect.any(String),
         agentId: "writer",
@@ -252,7 +252,7 @@ it.each(["agent", "selection revision", "connection"] as const)(
       expect(page.renderRoot.textContent).not.toContain("OpenCode is enabled.");
       expect(runtimeConfig.refresh).toHaveBeenCalledTimes(refreshes);
       expect(runtimeConfig.patch).not.toHaveBeenCalled();
-      expect(requestCount(request, "aurotrone.setup.runtime.start")).toBe(1);
+      expect(requestCount(request, "max.setup.runtime.start")).toBe(1);
       expect(requestCount(request, "wizard.cancel")).toBe(1);
     } finally {
       answer.resolve({ done: true, status: "cancelled" });
@@ -273,7 +273,7 @@ it("offers setup instructions until a supported coding app is detected", async (
   const guide = () => page.querySelector<HTMLAnchorElement>(`${section} a`);
   await waitForSolid(() =>
     expect(guide()?.href).toBe(
-      "https://docs.aurotrone.ai/tools/acp-agents-setup#set-up-a-coding-app",
+      "https://docs.max.ai/tools/acp-agents-setup#set-up-a-coding-app",
     ),
   );
 
@@ -386,7 +386,7 @@ it("names the app's own sign-in command when its catalog needs sign-in", async (
   await waitForSolid(() => {
     expect(agentRow(page, "antigravity")?.textContent).toMatch(/sign-in required/i);
     expect(agentRow(page, "antigravity")?.textContent).toContain(
-      "Run /opt/agy/agy acp --login in a terminal on the computer running Aurotrone",
+      "Run /opt/agy/agy acp --login in a terminal on the computer running Max",
     );
     expect(agentRow(page, "qwen")?.textContent).toContain("Open Qwen Code");
   });
@@ -410,7 +410,7 @@ it("signs an app's own CLI in from its row through the setup dialog", async () =
         { provider: "acp-qwen", status: "auth-rejected" },
       ],
     }),
-    "aurotrone.setup.runtime.start": () => ({ done: false, status: "running" }),
+    "max.setup.runtime.start": () => ({ done: false, status: "running" }),
     "wizard.next": (params) => {
       if (params?.answer) {
         signedIn = params.answer.value === "pasted-code";
@@ -444,7 +444,7 @@ it("signs an app's own CLI in from its row through the setup dialog", async () =
       expect(wizard(page)?.querySelector(`a[href="${signInUrl}"]`)).not.toBeNull(),
     );
     expect(request).toHaveBeenCalledWith(
-      "aurotrone.setup.runtime.start",
+      "max.setup.runtime.start",
       expect.objectContaining({
         runtimeId: "acp-antigravity",
         configPatch: {
@@ -500,7 +500,7 @@ it("offers an optional app update and a separate refresh when models are unavail
   await waitForProviders(page);
   await waitForSolid(() => {
     expect(agentRow(page, "antigravity")?.textContent).toContain(
-      "Aurotrone couldn’t list models for Google Antigravity. Use the refresh button beside Installed agents to check again. Optional app update: run /opt/agy/agy update in a terminal on the computer running Aurotrone.",
+      "Max couldn’t list models for Google Antigravity. Use the refresh button beside Installed agents to check again. Optional app update: run /opt/agy/agy update in a terminal on the computer running Max.",
     );
     expect(agentRow(page, "antigravity")?.textContent).not.toMatch(/sign.in/i);
   });
@@ -582,7 +582,7 @@ it("disables at the config acknowledgement without erasing remembered consent", 
       expect(toggle(page).checked).toBe(false);
     });
     expect(currentConfigObject(runtimeConfig.state)).toEqual(config(false));
-    expect(requestCount(request, "aurotrone.setup.runtime.start")).toBe(0);
+    expect(requestCount(request, "max.setup.runtime.start")).toBe(0);
     expect(request).toHaveBeenCalledWith(
       "config.patch",
       expect.objectContaining({

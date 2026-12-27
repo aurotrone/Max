@@ -15,7 +15,7 @@ import {
 import { mountSolid } from "../../test-helpers/mount-solid.ts";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 
-type AurotroneBoardView = HTMLElementTagNameMap["aurotrone-board-view"];
+type MaxBoardView = HTMLElementTagNameMap["max-board-view"];
 
 export const testId = (root: ParentNode, id: string) =>
   root.querySelector<HTMLElement>(`[data-test-id="${id}"]`);
@@ -67,10 +67,10 @@ export function gatewayContext(client: { request: GatewayRequestHandler } | null
   return { basePath, gateway } as unknown as ApplicationContext;
 }
 
-export async function settleCells(view: AurotroneBoardView) {
+export async function settleCells(view: MaxBoardView) {
   flush();
   await view.updateComplete;
-  const cells = [...view.querySelectorAll("aurotrone-board-widget-cell")];
+  const cells = [...view.querySelectorAll("max-board-widget-cell")];
   await Promise.all(cells.map((cell) => cell.updateComplete));
   flush();
   await view.updateComplete;
@@ -80,12 +80,12 @@ export async function settleCells(view: AurotroneBoardView) {
 export async function mount(
   options: Partial<
     Pick<
-      AurotroneBoardView,
+      MaxBoardView,
       "snapshot" | "activeTabId" | "callbacks" | "widgetFrameUrl" | "canMutate" | "canGrant"
     >
   > & { context?: ApplicationContext } = {},
-): Promise<AurotroneBoardView> {
-  const view = document.createElement("aurotrone-board-view");
+): Promise<MaxBoardView> {
+  const view = document.createElement("max-board-view");
   view.snapshot = options.snapshot ?? snapshot();
   view.activeTabId = options.activeTabId ?? "main";
   view.widgetFrameUrl = options.widgetFrameUrl ?? (() => "about:blank");

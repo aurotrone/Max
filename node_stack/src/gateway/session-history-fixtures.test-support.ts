@@ -8,7 +8,7 @@ export const assistantTextMessage = (text: string, seq: number) =>
 export const userTextMessage = (text: string, seq: number) => sequencedText("user", text, seq);
 
 function sequencedText<Role extends "assistant" | "user">(role: Role, text: string, seq: number) {
-  return { role, content: textContent(text), __aurotrone: { seq } };
+  return { role, content: textContent(text), __max: { seq } };
 }
 
 export function messageToolCall(id: string, message: string, args: Record<string, unknown> = {}) {
@@ -68,7 +68,7 @@ export const createGatewayHistoryMessageToolResult = (
 
 export const createGatewayHistoryDeliveryMirror = (text: unknown, timestamp: number) => ({
   role: "assistant",
-  provider: "aurotrone",
+  provider: "max",
   model: "delivery-mirror",
   content: [{ type: "text", text }],
   timestamp,
@@ -78,7 +78,7 @@ export const hasGatewayHistoryMessageToolMirror = (message: unknown) =>
   Boolean(
     message &&
     typeof message === "object" &&
-    (message as { aurotroneMessageToolMirror?: unknown }).aurotroneMessageToolMirror,
+    (message as { maxMessageToolMirror?: unknown }).maxMessageToolMirror,
   );
 
 export function collectHistoryTextValues(historyMessages: unknown[]) {

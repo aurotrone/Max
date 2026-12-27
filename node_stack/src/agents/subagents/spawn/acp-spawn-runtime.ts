@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import {
   resolveAcpSessionCwd,
   resolveAcpThreadSessionDetailLines,
-} from "@aurotrone/acp-core/runtime/session-identifiers";
-import type { AcpRuntimeSessionMode } from "@aurotrone/acp-core/runtime/types";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/acp-core/runtime/session-identifiers";
+import type { AcpRuntimeSessionMode } from "@max/acp-core/runtime/types";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getAcpSessionManager } from "../../../acp/control-plane/manager.js";
 import type { AcpInitializeSessionInput } from "../../../acp/control-plane/manager.types.js";
 import { formatThinkingLevels } from "../../../auto-reply/thinking.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isMissingPathError } from "../../../infra/errors.js";
 import {
   getSessionBindingService,
@@ -66,7 +66,7 @@ type AcpSpawnRuntimeOptions = {
 };
 
 export function resolveAcpSpawnRuntimeOptions(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   targetAgentId: string;
   configAgentId?: string;
   model?: string;
@@ -94,7 +94,7 @@ export function resolveAcpSpawnRuntimeOptions(params: {
     return {
       ok: false,
       error:
-        "ACP model overrides cannot select Aurotrone auth profiles; configure credentials in the ACP runtime instead.",
+        "ACP model overrides cannot select Max auth profiles; configure credentials in the ACP runtime instead.",
     };
   }
   const model = modelSelection.model || undefined;
@@ -142,7 +142,7 @@ export function resolveAcpSpawnRuntimeOptions(params: {
 
 export async function initializeAcpSpawnRuntime(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   ownerAgentId: string;
   runtimeAgentId: string;
@@ -180,7 +180,7 @@ export async function initializeAcpSpawnRuntime(params: {
 
 export async function bindPreparedAcpThread(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   targetAgentId: string;
   label?: string;

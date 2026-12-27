@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "max/plugin-sdk/concurrency-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as chromeMcpConnect from "./chrome-mcp-connect.js";
 import type {
@@ -127,7 +127,7 @@ export function createFakeSession(): ChromeMcpSession {
       const pageLines = [
         "## Pages",
         `1: ${currentUrl} [selected]`,
-        "2: https://github.com/aurotrone/aurotrone/pull/45318",
+        "2: https://github.com/max/Max/pull/45318",
       ];
       return textResult(pageLines.join("\n"));
     }

@@ -10,7 +10,7 @@ import { processPollLivenessEntrypoint } from "./bash-tools.process-liveness-run
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 test("waiting process poll keeps a one-shot runtime alive through background completion", () => {
-  const workspace = tempDirs.make("aurotrone-process-poll-liveness-");
+  const workspace = tempDirs.make("max-process-poll-liveness-");
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const resultPath = path.join(workspace, "result.txt");
   const child = spawnSync(
@@ -24,8 +24,8 @@ test("waiting process poll keeps a one-shot runtime alive through background com
       env: {
         HOME: workspace,
         USERPROFILE: workspace,
-        AUROTRONE_STATE_DIR: workspace,
-        AUROTRONE_CONFIG_PATH: path.join(workspace, "aurotrone.json"),
+        MAX_STATE_DIR: workspace,
+        MAX_CONFIG_PATH: path.join(workspace, "max.json"),
         NODE_ENV: "test",
       },
       stdio: ["ignore", "pipe", "pipe"],

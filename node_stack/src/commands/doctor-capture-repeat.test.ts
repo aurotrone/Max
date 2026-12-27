@@ -4,22 +4,22 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { appendTranscriptEventsInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
-import * as packageRoot from "../infra/aurotrone-root.js";
+import * as packageRoot from "../infra/max-root.js";
 import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
 import { resolveUpdateCaptureRoot } from "../infra/update-capture-paths.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
 import { doctorCommand } from "./doctor.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -32,32 +32,32 @@ async function healthyDoctorInstall() {
   const temporary = path.join(root, "tmp");
   await fs.mkdir(state);
   await fs.mkdir(temporary);
-  const config = path.join(state, "aurotrone.json");
+  const config = path.join(state, "max.json");
   for (const [key, value] of Object.entries({
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: config,
+    MAX_HOME: root,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: config,
     TMPDIR: temporary,
     TMP: temporary,
     TEMP: temporary,
     XDG_CACHE_HOME: path.join(root, "cache"),
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_AGENT_DIR: undefined,
+    MAX_PROFILE: undefined,
+    MAX_AGENT_DIR: undefined,
     PI_CODING_AGENT_DIR: undefined,
-    AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-    AUROTRONE_UPDATE_RUN_ID: undefined,
-    AUROTRONE_GATEWAY_STARTUP_TRACE: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+    MAX_UPDATE_IN_PROGRESS: undefined,
+    MAX_UPDATE_RUN_ID: undefined,
+    MAX_GATEWAY_STARTUP_TRACE: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_SERVICE_REPAIR_POLICY: "external",
   })) {
     vi.stubEnv(key, value);
   }
   expect(resolveManagedUpdateLeaseDatabasePath().startsWith(`${temporary}${path.sep}`)).toBe(true);
-  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveMaxPackageRoot").mockResolvedValue(root);
   await writeFixtureJson(path.join(root, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version: "2026.10.22",
   });
   await fs.mkdir(path.join(root, "workspace"));
@@ -69,14 +69,14 @@ async function healthyDoctorInstall() {
   });
   const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
   const repair = async () => {
-    // `aurotrone doctor --fix` always requests a check (quick by default).
+    // `max doctor --fix` always requests a check (quick by default).
     await doctorCommand(runtime, {
       repair: true,
       nonInteractive: true,
       json: true,
       integrityCheck: "quick",
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(
       runtime.exit.mock.calls.every(([code]) => code === 0),
       runtime.log.mock.calls.flat().join("\n"),
@@ -93,7 +93,7 @@ it("reuses one original across repeated healthy Doctor repairs and keeps only th
   await fs.rm(captureRoot, { recursive: true, force: true });
   const captures = async () =>
     (await fs.readdir(captureRoot)).filter((name) => name.startsWith("doctor-"));
-  const databasePath = path.join(state, "state", "aurotrone.sqlite");
+  const databasePath = path.join(state, "state", "max.sqlite");
   const healthyDatabase = await fs.readFile(databasePath);
   for (let run = 1; run <= 2; run++) {
     await repair();
@@ -119,16 +119,16 @@ it("reads a healthy agent database once per repair unless the startup trace asks
   const { repair } = await healthyDoctorInstall();
   await repair();
   const options = { agentId: "main" };
-  const agentDatabase = openAurotroneAgentDatabase(options).path;
-  runAurotroneAgentWriteTransaction((writer) => {
+  const agentDatabase = openMaxAgentDatabase(options).path;
+  runMaxAgentWriteTransaction((writer) => {
     appendTranscriptEventsInTransaction(
       writer,
       { ...options, sessionId: "kept-session", sessionKey: "agent:main:kept-session" },
       [{ type: "session", version: 3, id: "kept-session", timestamp: "2026-04-25T00:00:00Z" }],
     );
   }, options);
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await repair();
   await repair();
   const checks = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
@@ -141,7 +141,7 @@ it("reads a healthy agent database once per repair unless the startup trace asks
   expect(reads()).toEqual([1, 1]);
   checks.mockClear();
   scans.mockClear();
-  vi.stubEnv("AUROTRONE_GATEWAY_STARTUP_TRACE", "1");
+  vi.stubEnv("MAX_GATEWAY_STARTUP_TRACE", "1");
   const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
   await repair();
   const traced = stderr.mock.calls.map(([chunk]) => String(chunk));

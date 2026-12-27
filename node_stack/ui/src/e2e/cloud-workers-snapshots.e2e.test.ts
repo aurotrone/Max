@@ -245,10 +245,10 @@ suite.define(() => {
           );
           await expect.poll(() => save.isDisabled()).toBe(true);
           await change(2, advertised);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("aurotrone-cloud-workers-page"),
+              page.locator("max-cloud-workers-page"),
               [save, pool],
               {
                 elements: [save],

@@ -3,7 +3,7 @@ import type {
   DecisionOutcomeV2,
   DecisionQuestionV2,
   DecisionRuntimeV2,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 import { Type, type Static } from "typebox";
 
 export const RecallGateConfig = Type.Object(

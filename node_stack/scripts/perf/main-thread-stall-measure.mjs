@@ -220,7 +220,7 @@ if (mode === "flight") {
     assert.equal(warnings.length, 0);
     assert.ok(report?.includes("self="));
     assert.ok(report.includes("pbkdf2Sync@node:internal/crypto/pbkdf2"));
-    assert.ok(report.includes("aurotrone:src/infra/main-thread-stall.ts"));
+    assert.ok(report.includes("max:src/infra/main-thread-stall.ts"));
     assert.ok(!report.includes("scryptSync"));
     assert.ok(Buffer.byteLength(report) <= 2_048);
     console.log(

@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
-const LEGACY_OAUTH_REF_SOURCE = "aurotrone-credentials";
+const LEGACY_OAUTH_REF_SOURCE = "max-credentials";
 export const LEGACY_OAUTH_REF_PROVIDER = "openai-codex";
 
 export type LegacyOAuthRef = {

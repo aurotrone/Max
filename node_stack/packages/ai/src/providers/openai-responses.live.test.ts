@@ -5,11 +5,11 @@ import { isContextOverflow } from "../utils/overflow.js";
 import { streamOpenAIResponses } from "./openai-responses.js";
 import { makeProviderModel } from "./provider-model.test-support.js";
 
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE = process.env.MAX_LIVE_TEST === "1";
 const OPENAI_KEY = process.env.OPENAI_API_KEY ?? "";
 const describeLive = LIVE && OPENAI_KEY ? describe : describe.skip;
 
-const LIVE_MODEL_ID = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+const LIVE_MODEL_ID = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
 const LIVE_TIMEOUT_MS = 120_000;
 const OVERFLOW_MODEL_ID = "gpt-4o-mini";
 const OVERFLOW_CONTEXT_WINDOW = 128_000;

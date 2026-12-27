@@ -5,11 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import type { ModelAuthStatusResult } from "../api/types.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
@@ -17,7 +17,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js"
 import { expandProvider } from "./model-providers.test-support.ts";
 
 const profileId = "acme:user@example.com";
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let revokeServer: Server;
 let revokeStatus = 503;
 const revokeRequests: Array<{
@@ -52,12 +52,12 @@ const suite = createControlUiE2eSuite({
     if (!address || typeof address === "string") {
       throw new Error("Revoke fixture did not bind TCP");
     }
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "model-provider-disconnect",
       reserveIdlePort: false,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
         VITEST: undefined,
         NODE_ENV: undefined,
       },
@@ -68,7 +68,7 @@ const suite = createControlUiE2eSuite({
       pluginDir,
       { recursive: true },
     );
-    const base: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+    const base: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
     await instance.state.writeConfig({
       ...base,
       gateway: { ...base.gateway, controlUi: { enabled: true } },

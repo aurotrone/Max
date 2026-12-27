@@ -14,7 +14,7 @@ scenario:
   successCriteria:
     - Default guided onboarding runs under a real PTY, accepts the current model or selects the detected provider, verifies the configured model, reaches completion, and performs no UI or terminal handoff.
     - Classic guided onboarding reports a healthy reachable Gateway without performing a UI or terminal handoff.
-    - A reachable Gateway health failure completes classic onboarding with health documentation and the aurotrone health recovery command instead of plain success.
+    - A reachable Gateway health failure completes classic onboarding with health documentation and the max health recovery command instead of plain success.
     - Gateway auth proves token SecretRef storage and password storage through executable non-interactive setup.
     - Remote onboarding persists the requested remote URL and token, and reset removes stale remote configuration.
     - Section-scoped skills configuration records configure metadata without selecting a Gateway run mode.

@@ -8,7 +8,7 @@ try {
     ...toolingDependencyOptions(fileURLToPath(new URL("..", import.meta.url)), "watch-pr-ci"),
     implementation: "./watch-pr-ci.mts",
     stdio:
-      process.env.AUROTRONE_PR_LOCK_NOTIFY_FD === "3"
+      process.env.MAX_PR_LOCK_NOTIFY_FD === "3"
         ? ["inherit", "inherit", "inherit", 3]
         : "inherit",
   });

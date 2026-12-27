@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AUROTRONE_CRABLINE_DEFAULT_CHANNEL } from "@aurotrone/crabline";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { parseBooleanValue, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { MAX_CRABLINE_DEFAULT_CHANNEL } from "@max/crabline";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { parseBooleanValue, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveQaParityPackScenarioIds } from "./agentic-parity.js";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import { runQaCharacterEval, type QaCharacterModelOptions } from "./character-eval.js";
@@ -94,7 +94,7 @@ import {
 } from "./suite-summary.js";
 export { runQaLabUiCommand, runQaProviderServerCommand } from "./cli-server.runtime.js";
 
-const QA_CREDENTIAL_PAYLOAD_MAX_BYTES_ENV = "AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_BYTES";
+const QA_CREDENTIAL_PAYLOAD_MAX_BYTES_ENV = "MAX_QA_CREDENTIAL_PAYLOAD_MAX_BYTES";
 const DEFAULT_QA_CREDENTIAL_PAYLOAD_MAX_BYTES = 64 * 1024 * 1024;
 const QA_HARNESS_ROOT_MAX_PARENT_HOPS = 8;
 
@@ -222,8 +222,8 @@ function parseQaPositiveIntegerOption(label: string, value: number | undefined) 
 }
 
 function normalizeQaRuntimeId(value: string): RuntimeId | undefined {
-  if (value === "aurotrone" || value === "pi") {
-    return "aurotrone";
+  if (value === "max" || value === "pi") {
+    return "max";
   }
   if (value === "codex") {
     return "codex";
@@ -237,11 +237,11 @@ function parseQaRuntimePair(value: string | undefined): [RuntimeId, RuntimeId] |
   }
   const runtimeNames = value.split(",");
   if (runtimeNames.length !== 2) {
-    throw new Error('--runtime-pair must use exactly two runtimes, e.g. "aurotrone,codex".');
+    throw new Error('--runtime-pair must use exactly two runtimes, e.g. "max,codex".');
   }
   const [left, right] = runtimeNames.map((part) => normalizeQaRuntimeId(part.trim().toLowerCase()));
   if (!left || !right) {
-    throw new Error('--runtime-pair only supports "aurotrone" and "codex".');
+    throw new Error('--runtime-pair only supports "max" and "codex".');
   }
   if (left === right) {
     throw new Error("--runtime-pair must compare two different runtimes.");
@@ -305,7 +305,7 @@ export async function resolveQaHarnessRepoRoot(moduleUrl = import.meta.url): Pro
         packageJson !== null &&
         typeof packageJson === "object" &&
         "name" in packageJson &&
-        packageJson.name === "aurotrone"
+        packageJson.name === "max"
       ) {
         return candidateDir;
       }
@@ -325,7 +325,7 @@ export async function resolveQaHarnessRepoRoot(moduleUrl = import.meta.url): Pro
     candidateDir = parentDir;
   }
   throw new Error(
-    `Unable to resolve QA harness repository root from ${modulePath}: no ancestor package.json named "aurotrone" within ${QA_HARNESS_ROOT_MAX_PARENT_HOPS} parent directories.`,
+    `Unable to resolve QA harness repository root from ${modulePath}: no ancestor package.json named "max" within ${QA_HARNESS_ROOT_MAX_PARENT_HOPS} parent directories.`,
   );
 }
 
@@ -693,15 +693,15 @@ function formatQaRunProfileFilterList(
 }
 
 async function withTemporaryQaProfileEnv<T>(profile: string, run: () => Promise<T>): Promise<T> {
-  const previousProfile = process.env.AUROTRONE_QA_PROFILE;
-  process.env.AUROTRONE_QA_PROFILE = profile;
+  const previousProfile = process.env.MAX_QA_PROFILE;
+  process.env.MAX_QA_PROFILE = profile;
   try {
     return await run();
   } finally {
     if (previousProfile === undefined) {
-      delete process.env.AUROTRONE_QA_PROFILE;
+      delete process.env.MAX_QA_PROFILE;
     } else {
-      process.env.AUROTRONE_QA_PROFILE = previousProfile;
+      process.env.MAX_QA_PROFILE = previousProfile;
     }
   }
 }
@@ -718,7 +718,7 @@ async function setQaSuiteCommandExitCode(
   const plannedShard =
     process.env.GITHUB_ACTIONS === "true" &&
     profile &&
-    profile === process.env.AUROTRONE_QA_PROFILE &&
+    profile === process.env.MAX_QA_PROFILE &&
     shardId &&
     matchesQaProfileEvidenceShard(profile, shardId, scenarioIds);
   const blockingScenarioCount = await readQaSuiteFailedOrSkippedScenarioCountFromFile(summaryPath, {
@@ -741,7 +741,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
     throw new Error("--token-efficiency requires a suite run, not a bootstrap preflight.");
   }
   const runtimePair = parseQaRuntimePair(
-    opts.runtimePair?.trim() || (opts.tokenEfficiency ? "aurotrone,codex" : undefined),
+    opts.runtimePair?.trim() || (opts.tokenEfficiency ? "max,codex" : undefined),
   );
   const providerMode = normalizeQaProviderMode(opts.providerMode);
   const claudeCliAuthMode = parseQaCliBackendAuthMode(opts.cliAuthMode);
@@ -812,14 +812,14 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
   const channelDriverChannels =
     channelDriver === "crabline"
       ? resolveQaSuiteScenarioChannels({
-          defaultChannel: AUROTRONE_CRABLINE_DEFAULT_CHANNEL,
+          defaultChannel: MAX_CRABLINE_DEFAULT_CHANNEL,
           explicitChannel: opts.channel,
           scenarios: channelDriverScenarios,
         })
       : [];
   if (runner === "multipass" && channelDriverChannels.length > 1) {
     resolveQaSuiteScenarioChannel({
-      defaultChannel: AUROTRONE_CRABLINE_DEFAULT_CHANNEL,
+      defaultChannel: MAX_CRABLINE_DEFAULT_CHANNEL,
       explicitChannel: opts.channel,
       scenarios: channelDriverScenarios,
     });
@@ -893,7 +893,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
     await setQaSuiteCommandExitCode(result.summaryPath, scenarioIds, opts);
     return result;
   }
-  const sutAurotroneCommand =
+  const sutMaxCommand =
     opts.repoRoot === undefined ? undefined : await resolveExternalQaCandidateCommand(repoRoot);
   if (opts.preflight === true) {
     const outputDir = path.join(
@@ -913,7 +913,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
         alternateModel,
         scenarioIds: ["approval-turn-tool-followthrough"],
         concurrency: 1,
-        ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
+        ...(sutMaxCommand ? { sutMaxCommand } : {}),
       }),
     );
     process.stdout.write(`QA parity preflight watch: ${result.watchUrl}\n`);
@@ -984,7 +984,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
         : {}),
     ...(runtimePair ? { runtimePair } : {}),
     ...(opts.tokenEfficiency ? { runtimeSelection: "configured" } : {}),
-    ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
+    ...(sutMaxCommand ? { sutMaxCommand } : {}),
   });
   const result = runtimeResult.result;
   if (runtimeResult.executionKind === "flow") {
@@ -1050,9 +1050,9 @@ export async function runQaJsonlReplayCommand(opts: {
   providerMode?: QaProviderModeInput;
 }) {
   const repoRoot = path.resolve(opts.repoRoot ?? process.cwd());
-  const runtimePair = parseQaRuntimePair(opts.runtimePair) ?? ["aurotrone", "codex"];
-  if (runtimePair[0] !== "aurotrone" || runtimePair[1] !== "codex") {
-    throw new Error('--runtime-pair for jsonl-replay must be "aurotrone,codex".');
+  const runtimePair = parseQaRuntimePair(opts.runtimePair) ?? ["max", "codex"];
+  if (runtimePair[0] !== "max" || runtimePair[1] !== "codex") {
+    throw new Error('--runtime-pair for jsonl-replay must be "max,codex".');
   }
   const providerMode = normalizeQaProviderMode(opts.providerMode ?? "mock-openai");
   if (providerMode !== "mock-openai") {

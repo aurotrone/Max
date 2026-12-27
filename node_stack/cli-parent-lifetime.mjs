@@ -1,7 +1,7 @@
 import { GATEWAY_SHUTDOWN_RESERVE_MS } from "./gateway-shutdown-budget.mjs";
 
-const parentKey = Symbol.for("aurotrone.cliRespawnParent");
-export const CLI_RESPAWN_PARENT_ENV = "AUROTRONE_CLI_RESPAWN_PARENT";
+const parentKey = Symbol.for("max.cliRespawnParent");
+export const CLI_RESPAWN_PARENT_ENV = "MAX_CLI_RESPAWN_PARENT";
 // Compiled executables cannot run a preload. Consume its one-child equivalent
 // before any detached worker can inherit it, and reject a different parent.
 const inheritedParent = process.env[CLI_RESPAWN_PARENT_ENV];
@@ -11,7 +11,7 @@ if (inheritedParent === String(process.ppid)) {
 }
 // Consume the private preload so later detached workers cannot inherit this contract.
 export const CLI_PARENT_BOUND_PRELOAD = `data:text/javascript,${encodeURIComponent(`
-  globalThis[Symbol.for("aurotrone.cliRespawnParent")] = { pid: process.ppid };
+  globalThis[Symbol.for("max.cliRespawnParent")] = { pid: process.ppid };
   process.execArgv = process.execArgv.filter((arg, index, args) =>
     arg !== import.meta.url && !(arg === "--import" && args[index + 1] === import.meta.url));
 `)}`;

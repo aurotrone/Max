@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ContextEngineRuntimeContext } from "../../context-engine/types.js";
 import { resolveBoundAgentIdForSession } from "../session-agent-binding.js";
 
 export function resolveContextEngineCapabilities(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   explicitAgentId?: string;
   authProfileId?: string;

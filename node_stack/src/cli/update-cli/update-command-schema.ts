@@ -2,7 +2,7 @@ import path from "node:path";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
 import type { LegacyConfigUpdatePlan } from "../../commands/doctor/legacy-config-repair.js";
 import { isNamedProfile, resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/types.max.js";
 import { NODE_SERVICE_KIND } from "../../daemon/constants.js";
 import { resolveNodeService } from "../../daemon/node-service.js";
 import { mergeGatewayServiceEnv } from "../../daemon/service-env-merge.js";
@@ -37,13 +37,13 @@ import { prepareGitCandidateNodeRuntime } from "../../infra/update-runner-git-no
 import { defaultRuntime } from "../../runtime.js";
 import type { UpdateRecoveryStep } from "../../shared/update-outcome.js";
 import { UPDATE_GLOBAL_PERMISSION_REASON } from "../../shared/update-outcome.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../../state/aurotrone-database-preflight.js";
+import type { MaxDatabaseSchemaPreflight } from "../../state/max-database-preflight.js";
 import {
-  parsePackageAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../../state/aurotrone-schema-versions.js";
-import { isArtifactPreservingStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  parsePackageMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../../state/max-schema-versions.js";
+import { isArtifactPreservingStateRead } from "../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   gitPinDowngradeRisk,
   isNodeOnlyUpdateInstallation,
@@ -164,7 +164,7 @@ export async function previewUpdateCommand(params: {
     if (pin) {
       reportRefusal(pin);
     } else if (!target.packageAlreadyCurrent && owned) {
-      await assertNoLiveSlotSibling(path.join(resolvePrefix(env), "aurotrone"), env).catch(
+      await assertNoLiveSlotSibling(path.join(resolvePrefix(env), "max"), env).catch(
         (error: unknown) => {
           if (!(error instanceof UpdatePreMutationError)) {
             throw error;
@@ -218,7 +218,7 @@ export async function previewUpdateCommand(params: {
       );
       if (!owned) {
         actions.push(
-          "Make the aurotrone command and Gateway forward to the managed release launcher",
+          "Make the max command and Gateway forward to the managed release launcher",
         );
       }
     } else if (currentRelease) {
@@ -232,8 +232,8 @@ export async function previewUpdateCommand(params: {
       if (firstRelease) {
         actions.push(
           process.platform === "linux" && isNamedProfile(env)
-            ? "Leave the global aurotrone command unchanged if this profile’s service uses its own launcher"
-            : "Make the global aurotrone command forward to the managed release launcher",
+            ? "Leave the global max command unchanged if this profile’s service uses its own launcher"
+            : "Make the global max command forward to the managed release launcher",
         );
       }
     } else if (target.packageAlreadyCurrent) {
@@ -408,7 +408,7 @@ export async function preflightUpdateCommandSchemas(params: {
   channel: UpdateChannel;
   requestedChannel?: UpdateChannel | null;
   devTarget?: DevUpdateTarget;
-  packageTargetSchemaVersions?: AurotroneSchemaVersions;
+  packageTargetSchemaVersions?: MaxSchemaVersions;
   packageTargetVersion?: string;
   packageInstallSpec?: string | null;
   packageRuntimeTarget?: Parameters<typeof resolvePackageRuntimePreflight>[0]["target"];
@@ -424,7 +424,7 @@ export async function preflightUpdateCommandSchemas(params: {
   refuseUpdate: RefuseUpdate;
 }): Promise<
   | {
-      packageSchemaPreflight: AurotroneDatabaseSchemaPreflight;
+      packageSchemaPreflight: MaxDatabaseSchemaPreflight;
       preflightNotes: string[];
       preflightFailures: UpdateDryRunFailure[];
       gitPin?: string;
@@ -465,7 +465,7 @@ export async function preflightUpdateCommandSchemas(params: {
   if (run) {
     recordUpdateRunPhase(run.runId, "validating", undefined, run);
   }
-  let packageSchemaPreflight: AurotroneDatabaseSchemaPreflight = {
+  let packageSchemaPreflight: MaxDatabaseSchemaPreflight = {
     incompatible: [],
     indeterminate: [],
   };
@@ -509,7 +509,7 @@ export async function preflightUpdateCommandSchemas(params: {
           inspectedService.serviceUpdateVerdict.requiresInstallRootRefresh
         ) {
           preflightNotes.push(
-            `Gateway service targets ${inspectedService.serviceUpdateVerdict.root}; ${shouldRestart ? "would reconcile it with" : `restart is disabled; run ${formatCliCommand("aurotrone doctor --fix", inspectedService.serviceEnv)} to reconcile it with`} the active installation ${root}.`,
+            `Gateway service targets ${inspectedService.serviceUpdateVerdict.root}; ${shouldRestart ? "would reconcile it with" : `restart is disabled; run ${formatCliCommand("max doctor --fix", inspectedService.serviceEnv)} to reconcile it with`} the active installation ${root}.`,
           );
         }
       }
@@ -612,7 +612,7 @@ export async function preflightUpdateCommandSchemas(params: {
           });
         } else if (runtime.value.replacedNodeRunner) {
           preflightNotes.push(
-            `Would replace managed gateway service Node (${runtime.value.replacedNodeRunner}) with current Node (${runtime.value.nodeRunner}) for aurotrone@${runtime.value.targetVersion}.`,
+            `Would replace managed gateway service Node (${runtime.value.replacedNodeRunner}) with current Node (${runtime.value.nodeRunner}) for max@${runtime.value.targetVersion}.`,
           );
         }
         if (runtime.ok && runtime.value.nodeSecurityWarning) {
@@ -690,13 +690,13 @@ export async function preflightUpdateCommandSchemas(params: {
 export async function captureUpdateActivationSchemas(params: {
   root: string;
   env: NodeJS.ProcessEnv;
-  config: AurotroneConfig;
+  config: MaxConfig;
   run: UpdateCommandOptions["run"];
-  candidateSchemaVersions: AurotroneSchemaVersions | undefined;
+  candidateSchemaVersions: MaxSchemaVersions | undefined;
   gatewayRestartCompletion: boolean;
   timeoutMs: number;
 }) {
-  const previousSchemaVersions = parsePackageAurotroneSchemaVersions(
+  const previousSchemaVersions = parsePackageMaxSchemaVersions(
     await tryReadJson<unknown>(path.join(params.root, "package.json")),
   );
   const agentPaths = new Set(resolveAgentDirOverrideDatabasePaths(params.env));
@@ -717,7 +717,7 @@ export async function captureUpdateActivationSchemas(params: {
   const pendingMigrations =
     schemaVersions && candidateSchemaVersions
       ? listIncompleteUpdateMigrations(schemaVersions, {
-          sharedPath: resolveAurotroneStateSqlitePath(params.env),
+          sharedPath: resolveMaxStateSqlitePath(params.env),
           agentPaths,
           candidateSchemaVersions,
         }).filter(({ found }) => found !== null)
@@ -727,7 +727,7 @@ export async function captureUpdateActivationSchemas(params: {
     !gatewayRestartCompletion &&
     candidateSchemaVersions
   ) {
-    const sharedPath = resolveAurotroneStateSqlitePath(run.env);
+    const sharedPath = resolveMaxStateSqlitePath(run.env);
     if (
       schemaVersions?.some((entry) => {
         const version = resolveUpdateStateContentVersion(entry);
@@ -768,7 +768,7 @@ export async function assertPendingMigrationsAdmitted(params: {
     .join(", ");
   throw new UpdatePreMutationError(
     "database-migration-owner-live",
-    `A Gateway (PID ${owner.pid}) owns the state and this update does not stop it. Stop it via its service manager or Ctrl+C, then rerun ${formatCliCommand("aurotrone update", params.env)}. Database: ${stores}`,
+    `A Gateway (PID ${owner.pid}) owns the state and this update does not stop it. Stop it via its service manager or Ctrl+C, then rerun ${formatCliCommand("max update", params.env)}. Database: ${stores}`,
   );
 }
 
@@ -786,7 +786,7 @@ export async function assertNodeServiceReleasesUpdateState(params: {
   if (
     !command ||
     runtime?.status !== "running" ||
-    serviceEnv.AUROTRONE_SERVICE_KIND !== NODE_SERVICE_KIND ||
+    serviceEnv.MAX_SERVICE_KIND !== NODE_SERVICE_KIND ||
     resolveUpdateSqlitePath(resolveStateDir(serviceEnv)) !==
       resolveUpdateSqlitePath(resolveStateDir(params.env))
   ) {
@@ -795,6 +795,6 @@ export async function assertNodeServiceReleasesUpdateState(params: {
   const pid = runtime.pid ? ` (PID ${runtime.pid})` : "";
   throw new UpdatePreMutationError(
     "database-migration-owner-live",
-    `Node host${pid} keeps the state open and does not stop for updates. Run ${formatCliCommand("aurotrone node stop", params.env)}, ${formatCliCommand("aurotrone update", params.env)}, then ${formatCliCommand("aurotrone node start", params.env)}. Database: ${resolveAurotroneStateSqlitePath(params.env)}`,
+    `Node host${pid} keeps the state open and does not stop for updates. Run ${formatCliCommand("max node stop", params.env)}, ${formatCliCommand("max update", params.env)}, then ${formatCliCommand("max node start", params.env)}. Database: ${resolveMaxStateSqlitePath(params.env)}`,
   );
 }

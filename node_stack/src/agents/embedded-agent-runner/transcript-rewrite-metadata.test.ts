@@ -90,11 +90,11 @@ it("remaps both placement references while retaining the original marker bytes",
   const pending = {
     ...createExactAssistantMessage({
       text: "background",
-      provider: "aurotrone",
+      provider: "max",
       model: "automation-result",
     }),
     excludeFromContext: true,
-    aurotroneModelPlacement: "pending",
+    maxModelPlacement: "pending",
   };
   const result = await manager.appendMessageAsync(pending);
   const preceding = await manager.appendMessageAsync(

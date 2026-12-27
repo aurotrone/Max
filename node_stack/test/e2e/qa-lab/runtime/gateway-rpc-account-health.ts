@@ -6,7 +6,7 @@ import {
   createQaGatewayChild,
   type QaGatewayChild,
 } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 import { parseQaArtifactBase } from "./script-options.js";
@@ -40,7 +40,7 @@ function sleep(ms: number) {
   });
 }
 
-export function withSiblingAccount(config: AurotroneConfig, baseUrl?: string): AurotroneConfig {
+export function withSiblingAccount(config: MaxConfig, baseUrl?: string): MaxConfig {
   const channel = config.channels?.[CHANNEL_ID] as Record<string, unknown> | undefined;
   return {
     ...config,
@@ -51,8 +51,8 @@ export function withSiblingAccount(config: AurotroneConfig, baseUrl?: string): A
         ...(baseUrl && {
           enabled: true,
           baseUrl,
-          botUserId: "aurotrone",
-          botDisplayName: "Aurotrone QA",
+          botUserId: "max",
+          botDisplayName: "Max QA",
           allowFrom: ["*"],
           pollTimeoutMs: 250,
         }),

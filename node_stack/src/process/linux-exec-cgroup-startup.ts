@@ -147,6 +147,6 @@ export async function initializeGatewayExecCgroup(stateDir: string): Promise<str
     // The IO ceiling depends on a state block device; CPU weight and memory.high do not.
     return `${initializeDelegatedExecIo(root, limits, ioFailure)}${throttleFailure}`;
   } catch (error) {
-    return `Agent exec isolation unavailable: ${String(error)}. Continuing with shared sampled memory protection. Check Gateway service delegation with aurotrone doctor.${throttleFailure}`;
+    return `Agent exec isolation unavailable: ${String(error)}. Continuing with shared sampled memory protection. Check Gateway service delegation with max doctor.${throttleFailure}`;
   }
 }

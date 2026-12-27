@@ -14,7 +14,7 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) =>
     `Playwright Chromium is not installed or cannot start at ${executablePath}.`,
 });
-const artifactRoot = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+const artifactRoot = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
 let proofDir: string | undefined;
 beforeEach(() => {
   proofDir = artifactRoot
@@ -79,7 +79,7 @@ async function openInbox(page: Page, mobile = false) {
 async function waitForPendingUpgradeItem(item: Locator) {
   await item
     .getByText(
-      /Ask an admin to approve this browser in Devices or run aurotrone devices approve upgrade-1 on the Gateway/u,
+      /Ask an admin to approve this browser in Devices or run max devices approve upgrade-1 on the Gateway/u,
     )
     .waitFor();
   await item.getByRole("button", { name: "Retry", exact: true }).waitFor();

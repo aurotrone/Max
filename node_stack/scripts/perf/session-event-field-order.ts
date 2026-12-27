@@ -8,8 +8,8 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { setImmediate as yieldToLoop } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { SerializedGatewayFrame } from "../../src/gateway/serialized-json.js";
 import type { GatewayWsClient } from "../../src/gateway/server/ws-types.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -193,12 +193,12 @@ const { createSessionRowProjection } = await import("../../src/gateway/session-r
 const { replaceSessionEntrySync } = await import("../../src/config/sessions/session-accessor.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
 const { ensureProfileForEmail } = await import("../../src/state/user-profiles.js");
 const { setUserProfileRole } = await import("../../src/state/user-profile-writes.worker.js");
 const { createTestGatewayScheduler } =
   await import("../../src/test-utils/gateway-scheduler-clock.js");
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { buildGatewaySessionSnapshot } = await import("../../src/gateway/session-event-payload.js");
 
 const { withPreparedEventRow } = await import("../../src/gateway/session-event-prepared-row.js");
@@ -224,8 +224,8 @@ if (corpusPath) {
   writeFileSync(corpusPath, "");
 }
 try {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: MaxConfig = {
       agents: { entries: { main: {} } },
       gateway: {
         roles: {
@@ -291,7 +291,7 @@ try {
     );
     const childCount = Math.min(64, sessionCount - ancestorDepth - 1);
     if (values.sessions) {
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => {
           for (let index = 0; index < sessionCount - ancestorDepth - 1; index++) {
             writeSessionEntry(database, `agent:main:subagent:field-order-${index}`, {
@@ -427,7 +427,7 @@ try {
               minProtocol: 1,
               maxProtocol: 1,
               client: {
-                id: "aurotrone-control-ui",
+                id: "max-control-ui",
                 version: "benchmark",
                 platform: "benchmark",
                 mode: "webchat",

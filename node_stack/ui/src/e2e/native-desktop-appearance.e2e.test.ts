@@ -268,7 +268,7 @@ suite.define(() => {
   it("keeps remote setup drafts and authentication usable across appearance changes", async () => {
     await withNative("light", [560, 900], async (page, native, form) => {
       await page.goto(`${suite.server.baseUrl}companion/index.html`);
-      await page.getByRole("heading", { name: "Welcome to Aurotrone" }).waitFor();
+      await page.getByRole("heading", { name: "Welcome to Max" }).waitFor();
       await expectAppearance(page, "light");
       await page.getByRole("button", { name: "Get started" }).click();
       await page.getByRole("button", { name: /On another computer/ }).click();
@@ -361,15 +361,15 @@ suite.define(() => {
     async (colorScheme) => {
       await withNative(colorScheme, [400, 900], async (page, native, form) => {
         await page.goto(`${suite.server.baseUrl}companion/index.html?mode=missingCli`);
-        await page.getByRole("heading", { name: "Aurotrone needs the CLI" }).waitFor();
+        await page.getByRole("heading", { name: "Max needs the CLI" }).waitFor();
         await form.field("Release channel").selectOption("beta");
         await expectAppearance(page, colorScheme);
         await expectControlsFit(page);
-        await form.button("Install Aurotrone").click();
-        await page.getByRole("heading", { name: "Aurotrone needs attention" }).waitFor();
+        await form.button("Install Max").click();
+        await page.getByRole("heading", { name: "Max needs attention" }).waitFor();
         await expectRequest(native, "install_cli", { channel: "beta" });
         expect(await form.field("Release channel").inputValue()).toBe("beta");
-        expect(await form.button("Install Aurotrone").isEnabled()).toBe(true);
+        expect(await form.button("Install Max").isEnabled()).toBe(true);
         await expectAppearance(page, colorScheme);
         await page.goto(`${suite.server.baseUrl}companion/index.html?mode=stopped`);
         await form.button("Start Gateway").waitFor();

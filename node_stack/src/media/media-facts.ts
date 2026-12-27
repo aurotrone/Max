@@ -1,16 +1,16 @@
-import type { MediaKind } from "@aurotrone/media-core/constants";
+import type { MediaKind } from "@max/media-core/constants";
 import {
   getFileExtension,
   kindFromMime,
   mimeTypeFromFilePath,
   normalizeMimeType,
-} from "@aurotrone/media-core/mime";
+} from "@max/media-core/mime";
 import {
   asFiniteNumberInRange,
   asPositiveSafeInteger as normalizePositiveInteger,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { cloneTranscriptEnvelope } from "../shared/transcript-payload-ownership.js";
 import type { PromptImageOrderEntry } from "./prompt-image-order.js";
 
@@ -40,7 +40,7 @@ export type MediaFactInput = {
   [Key in keyof MediaFact]?: MediaFact[Key] | null;
 };
 
-const RUNTIME_PROMPT_MEDIA_FACTS = Symbol.for("aurotrone.runtimePromptMediaFacts");
+const RUNTIME_PROMPT_MEDIA_FACTS = Symbol.for("max.runtimePromptMediaFacts");
 
 export function attachRuntimePromptMediaFacts<T extends object>(
   message: T,
@@ -91,7 +91,7 @@ export function readPersistedMediaFacts(message: object): MediaFact[] | undefine
 }
 
 function readPersistedMediaFactInputs(message: object): Array<MediaFactInput | null> | undefined {
-  const metadata = asNonArrayRecord(asNonArrayRecord(message)["__aurotrone"]);
+  const metadata = asNonArrayRecord(asNonArrayRecord(message)["__max"]);
   return Array.isArray(metadata.media)
     ? (metadata.media as Array<MediaFactInput | null>)
     : undefined;
@@ -254,14 +254,14 @@ export function canonicalizePersistedUserMessageMedia<T extends object>(
   for (const key of PERSISTED_LEGACY_MEDIA_KEYS) {
     delete next[key];
   }
-  const aurotrone = { ...asNonArrayRecord(record["__aurotrone"]) };
+  const max = { ...asNonArrayRecord(record["__max"]) };
   if (media.length > 0 || canonical !== undefined || topLevelMedia !== undefined) {
-    aurotrone.media = media;
+    max.media = media;
   }
-  if (Object.keys(aurotrone).length > 0) {
-    next["__aurotrone"] = aurotrone;
+  if (Object.keys(max).length > 0) {
+    next["__max"] = max;
   } else {
-    delete next["__aurotrone"];
+    delete next["__max"];
   }
   return {
     changed: JSON.stringify(next) !== JSON.stringify(record),

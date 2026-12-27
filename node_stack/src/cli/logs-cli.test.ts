@@ -26,7 +26,7 @@ function journalPage(line: string, cursor: string) {
   return { stdout: `${line}\n-- cursor: s=${cursor}`, code: 0, truncated: false };
 }
 
-const logFile = "/tmp/aurotrone.log";
+const logFile = "/tmp/max.log";
 function logPage(lines: string[], cursor?: number, extra = {}) {
   return { file: logFile, lines, ...(cursor === undefined ? {} : { cursor }), ...extra };
 }
@@ -137,7 +137,7 @@ it.each([
   await withEnvAsync({ TZ: "America/New_York" }, async () => {
     await withTty(process.stdout, async () => {
       callGatewayFromCli.mockResolvedValueOnce({
-        file: "/tmp/aurotrone.log",
+        file: "/tmp/max.log",
         lines: ["2025-01-01T12:00:00.000Z", undefined, "", "invalid-date"].map((timestamp) =>
           JSON.stringify({
             time: timestamp,
@@ -148,7 +148,7 @@ it.each([
       });
       const { stdout } = await run(["--no-color", ...args]);
       expect(stdout.trim().split("\n")).toEqual([
-        "Log file: /tmp/aurotrone.log",
+        "Log file: /tmp/max.log",
         `${time} info gateway message`,
         "info gateway message",
         "info gateway message",
@@ -168,20 +168,20 @@ it.each([
       const singleObject = JSON.stringify({
         event: "example-event",
         time: "2025-01-01T12:00:00.000Z",
-        _meta: { logLevelName: "WARN", name: "aurotrone" },
+        _meta: { logLevelName: "WARN", name: "max" },
       });
       const emptyError = JSON.stringify({
         name: "Error",
         message: "",
         stack: [{ fileNameWithLine: "example.js:1", method: "exampleMethod" }],
         time: "2025-01-01T12:00:00.000Z",
-        _meta: { logLevelName: "ERROR", name: "aurotrone" },
+        _meta: { logLevelName: "ERROR", name: "max" },
       });
       const positionalMessage = JSON.stringify({
         0: "example",
         message: "",
         time: "2025-01-01T12:00:00.000Z",
-        _meta: { logLevelName: "INFO", name: "aurotrone" },
+        _meta: { logLevelName: "INFO", name: "max" },
       });
       callGatewayFromCli.mockResolvedValueOnce(
         logPage([
@@ -191,8 +191,8 @@ it.each([
               runtime: "node",
               hostname: "example-host",
               logLevelName: "INFO",
-              name: "aurotrone",
-              path: { fullFilePath: "file:///home/example-user/.aurotrone/entry.js" },
+              name: "max",
+              path: { fullFilePath: "file:///home/example-user/.max/entry.js" },
             },
             time: "2025-01-01T12:00:00.000Z",
             hostname: "example-host",
@@ -205,7 +205,7 @@ it.each([
       );
       const { stdout } = await run(["--no-color", ...args]);
       expect(stdout.trim().split("\n")).toEqual([
-        "Log file: /tmp/aurotrone.log",
+        "Log file: /tmp/max.log",
         `${time} info`,
         '{"unrecognized":true}',
         `${time} warn ${singleObject}`,
@@ -230,12 +230,12 @@ it.each([
         0: `⇄ res ✗ connect id=${esc}[2K${esc}[1A${esc}]0;owned\u0007ok`,
       });
       callGatewayFromCli.mockResolvedValueOnce({
-        file: `/tmp/${esc}[2Jaurotrone.log`,
+        file: `/tmp/${esc}[2Jmax.log`,
         lines: [parsed, `${esc}[2Kraw${esc}]52;c;QQ==\u0007 line\u0085`],
       });
       const { stdout } = await run(args);
       expect(hasTerminalControl(stdout.replaceAll("\n", ""))).toBe(false);
-      expectText(stdout, ["Log file: /tmp/aurotrone.log", "ok", "raw line"], [esc]);
+      expectText(stdout, ["Log file: /tmp/max.log", "ok", "raw line"], [esc]);
     });
   },
 );
@@ -260,7 +260,7 @@ it.each([
         ]),
       );
       const { stdout } = await run(args);
-      expect(stdout.trim().split("\n")).toEqual(["Log file: /tmp/aurotrone.log", line]);
+      expect(stdout.trim().split("\n")).toEqual(["Log file: /tmp/max.log", line]);
     });
   },
 );
@@ -271,12 +271,12 @@ it("renders terminal control bytes in journal fallback source metadata inertly",
     sourceKind: "journal",
     localFallback: true,
     source: `journal${esc}]0;owned\u0007`,
-    service: { pid: 7, unit: `aurotrone${esc}[2J.service` },
+    service: { pid: 7, unit: `max${esc}[2J.service` },
     lines: [`${esc}[2Kline`],
   });
   const { stdout } = await run(["--plain", "--no-color"]);
   expect(hasTerminalControl(stdout.replaceAll("\n", ""))).toBe(false);
-  expectText(stdout, ["Log source: journal", "Service Unit: aurotrone.service", "line"]);
+  expectText(stdout, ["Log source: journal", "Service Unit: max.service", "line"]);
 });
 
 it("rejects combining --local-time with --utc", async () => {
@@ -286,7 +286,7 @@ it("rejects combining --local-time with --utc", async () => {
     formatCliFailureLines({
       title: "The CLI command failed.",
       error: failure,
-      argv: ["node", "aurotrone", "logs", ...flags],
+      argv: ["node", "max", "logs", ...flags],
       env: {},
     }),
   ).toContain("Pass only one of --local-time or --utc.");
@@ -326,7 +326,7 @@ it("reads local logs and warns when broken config prevents Gateway target resolu
   readConfiguredLogTail.mockResolvedValueOnce(logPage(["Gateway startup failed"], 5));
   const { stdout, stderr } = await run(["--json"]);
   expect(stdout).toContain("Gateway startup failed");
-  expectText(stderr, ["Configuration could not be read", "aurotrone doctor --fix"]);
+  expectText(stderr, ["Configuration could not be read", "max doctor --fix"]);
   expect(callGatewayFromCli).not.toHaveBeenCalled();
 });
 
@@ -351,7 +351,7 @@ it("switches back to Gateway logs.tail after temporary journal fallback", async 
   expectText(stdout, [
     "journal bridge line",
     "journal while probing",
-    "Log file: /tmp/aurotrone.log",
+    "Log file: /tmp/max.log",
     "rpc recovered line",
   ]);
 });
@@ -418,9 +418,9 @@ it("prints source changes when Gateway RPC falls back to journal and recovers", 
   expectJournalArgs(2, ["--since=2026-06-01 00:00:03.000 UTC"]);
   const secondJournalArgs = execFileUtf8Tail.mock.calls[1]?.[1] as string[];
   expect(secondJournalArgs).not.toContain("--after-cursor=s=abc");
-  expect(stdout.match(/Log file: \/tmp\/aurotrone\.log/g)).toHaveLength(2);
+  expect(stdout.match(/Log file: \/tmp\/max\.log/g)).toHaveLength(2);
   expectText(stdout, [
-    "Log source: journalctl --user --boot --user-unit=aurotrone-gateway.service _PID=2557",
+    "Log source: journalctl --user --boot --user-unit=max-gateway.service _PID=2557",
     "initial rpc line",
   ]);
   expect(stdout.match(/overlap line/g)).toHaveLength(2);
@@ -450,7 +450,7 @@ it("keeps journal cursor across repeated fallback before Gateway recovery", asyn
   expectJournalArgs(1, [
     "--user",
     "--boot",
-    "--user-unit=aurotrone-gateway.service",
+    "--user-unit=max-gateway.service",
     "_PID=2557",
     "--output=cat",
     "--show-cursor",
@@ -466,9 +466,9 @@ it("keeps journal cursor across repeated fallback before Gateway recovery", asyn
       "first journal bridge line",
       "second journal bridge line",
       "rpc recovered line",
-      "Log source: journalctl --user --boot --user-unit=aurotrone-gateway.service _PID=2557",
+      "Log source: journalctl --user --boot --user-unit=max-gateway.service _PID=2557",
       "Service PID: 2557",
-      "Service Unit: aurotrone-gateway.service",
+      "Service Unit: max-gateway.service",
       "Authorization: Bearer",
     ],
     ["sk-abcdefghijklmnopqrstuvwxyz"],

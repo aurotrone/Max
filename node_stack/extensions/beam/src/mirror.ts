@@ -1,22 +1,22 @@
 import { createHash, createHmac } from "node:crypto";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { PluginStateActionAuthority } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import type { PluginStateActionAuthority } from "max/plugin-sdk/plugin-state-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import type {
   CatalogExportItem,
   PluginServiceCatalogExports,
   PluginServiceExportCatalog,
-} from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
 import {
   fetchWithSsrFGuard,
   GuardedFetchRedirectError,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { cleanBeamCandidate, type BeamCleanCandidate } from "./cleaner.js";
 import {
   beamMirrorId,
@@ -44,7 +44,7 @@ const MIRROR_WARN_INTERVAL_MS = 5 * 60_000;
 const MIRROR_UPLOAD_TIMEOUT_MS = 15_000;
 
 function resolveMirrorAgentId(config: ReturnType<PluginRuntime["config"]["current"]>): string {
-  return resolveSessionAgentIdsStrict({ config: config as AurotroneConfig }).defaultAgentId;
+  return resolveSessionAgentIdsStrict({ config: config as MaxConfig }).defaultAgentId;
 }
 
 type Acknowledgment = {
@@ -242,7 +242,7 @@ export function createBeamMirrorRunner(params: {
     return JSON.stringify({
       source: candidate.catalogId,
       origin: {
-        adapter: "aurotrone-mirror",
+        adapter: "max-mirror",
         sourceHome: sourceSalt,
         nativeSession: candidate.threadId,
       },
@@ -397,7 +397,7 @@ export function createBeamMirrorRunner(params: {
       }
       if (mirror.token === null) {
         warnThrottled(
-          `beam mirror paused: ${MIRROR_TOKEN_PATH} credential unavailable; restore it and run aurotrone secrets reload`,
+          `beam mirror paused: ${MIRROR_TOKEN_PATH} credential unavailable; restore it and run max secrets reload`,
         );
         return;
       }

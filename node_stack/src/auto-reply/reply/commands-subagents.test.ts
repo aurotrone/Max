@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -21,7 +21,7 @@ import {
   resetSubagentRegistryForTests,
 } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -30,7 +30,7 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { expectText } from "../../test-utils/text-assertions.js";
 import { buildSubagentsStatusLine } from "./commands-status-subagents.js";
 import { handleSubagentsCommand } from "./commands-subagents.js";
@@ -306,7 +306,7 @@ describe("subagents global-session inspection", () => {
       ],
     },
   ];
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...baseCommandTestConfig,
     agents: { ownership: "explicit", entries: { research: {}, ops: {} } },
     session: { scope: "global" },
@@ -371,11 +371,11 @@ describe("subagents global-session inspection", () => {
 });
 
 describe("subagents info", () => {
-  const infoConfig: AurotroneConfig = {
+  const infoConfig: MaxConfig = {
     ...baseCommandTestConfig,
     session: {
       ...baseCommandTestConfig.session,
-      store: path.join(os.tmpdir(), `aurotrone-commands-subagents-info-${process.pid}.json`),
+      store: path.join(os.tmpdir(), `max-commands-subagents-info-${process.pid}.json`),
     },
   };
 
@@ -399,7 +399,7 @@ describe("subagents info", () => {
     };
   }
 
-  async function inspectRun(run: SubagentRunRecord, cfg?: AurotroneConfig, target = "1") {
+  async function inspectRun(run: SubagentRunRecord, cfg?: MaxConfig, target = "1") {
     seedSubagentRunForReadTest(run);
     const result = await handleSubagentsInfoAction(buildInfoContext([run], [target], cfg));
     expect(result.shouldContinue).toBe(false);
@@ -409,7 +409,7 @@ describe("subagents info", () => {
   beforeEach(() => setRuntimeConfigSnapshot(infoConfig));
 
   it("reads a raw child's session id from its recorded agent", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.statePath("agents/{agentId}/sessions/sessions.json") },
       };
@@ -540,7 +540,7 @@ describe("subagents info", () => {
       outcome: {
         status: "error",
         error: [
-          "Aurotrone runtime context (internal):",
+          "Max runtime context (internal):",
           "This context is runtime-generated, not user-authored. Keep internal details private.",
           "",
           "[Internal task completion event]",
@@ -552,7 +552,7 @@ describe("subagents info", () => {
     expectText(
       text,
       ["Subagent info", "Outcome: error", "Task summary: Needs manual follow-up."],
-      ["Aurotrone runtime context (internal):", "Internal task completion event"],
+      ["Max runtime context (internal):", "Internal task completion event"],
     );
   });
 });

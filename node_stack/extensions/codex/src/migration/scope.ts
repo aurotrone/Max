@@ -1,4 +1,4 @@
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 
 export function isOnlyMigrationKind(
   { itemKinds }: MigrationProviderContext,

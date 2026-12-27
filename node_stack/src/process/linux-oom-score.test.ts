@@ -69,13 +69,13 @@ it("adjusts a distinct child argv0 without a shell", () => {
 });
 
 it("inherits the parent opt-out through sanitized child environments unless explicitly overridden", () => {
-  vi.stubEnv("AUROTRONE_CHILD_OOM_SCORE_ADJ", "0");
+  vi.stubEnv("MAX_CHILD_OOM_SCORE_ADJ", "0");
   const options = { ...linux, argv0: "/opt/shims/claude" };
   expect(prepareSpawn("/usr/bin/node", [], options)).not.toHaveProperty("afterSpawn");
   expect(
     prepareSpawn("/usr/bin/node", [], {
       ...options,
-      env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+      env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
     }),
   ).toHaveProperty("afterSpawn");
 });
@@ -123,7 +123,7 @@ it.runIf(process.platform === "linux" && !process.versions.bun)(
       channel.unsubscribe(observe);
     });
     const child = spawnWithInheritedOomScore("/bin/true", [], {
-      env: { AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" },
+      env: { MAX_CHILD_OOM_SCORE_ADJ: "1" },
     });
     await once(child, "close");
     expect(score()).toBe(original);
@@ -132,7 +132,7 @@ it.runIf(process.platform === "linux" && !process.versions.bun)(
 );
 
 it("preserves native ENOENT for missing plugin commands", async () => {
-  const child = spawnOomScoreAdjusted("/aurotrone-nonexistent-oom-test-command", [], {
+  const child = spawnOomScoreAdjusted("/max-nonexistent-oom-test-command", [], {
     stdio: "ignore",
   });
   await expect(once(child, "spawn")).rejects.toMatchObject({ code: "ENOENT" });
@@ -148,7 +148,7 @@ it.runIf(process.platform === "linux").each([undefined, "/opt/shims/claude"])(
         "-e",
         'process.stdin.once("data", () => process.stdout.end(JSON.stringify({ argv0: process.argv0, score: require("node:fs").readFileSync("/proc/self/oom_score_adj", "utf8").trim() })))',
       ],
-      { argv0, env: { ...process.env, AUROTRONE_CHILD_OOM_SCORE_ADJ: "1" }, stdio: "pipe" },
+      { argv0, env: { ...process.env, MAX_CHILD_OOM_SCORE_ADJ: "1" }, stdio: "pipe" },
     );
     const closed = once(child, "close");
     try {
@@ -180,7 +180,7 @@ it("falls back to direct spawn on a defined carrier collision", () => {
 });
 
 it.runIf(process.platform !== "win32")("restores exact env only for the final executable", () => {
-  const tempDir = tempDirs.make("aurotrone-oom-");
+  const tempDir = tempDirs.make("max-oom-");
   const startupMarkerPath = path.join(tempDir, "wrapper-startup-marker");
   const bashEnvPath = path.join(tempDir, "bash-env.sh");
   fs.writeFileSync(bashEnvPath, `printf touched > "${startupMarkerPath}"\n`);
@@ -235,7 +235,7 @@ for (const attack of ["xtrace startup", "imported functions"]) {
   it
     .runIf(bashAvailable && (attack === "xtrace startup" || process.platform === "linux"))
     .each(policies)(`protects Bash-as-sh ${attack} with %s`, (prepare) => {
-    const markerPath = path.join(tempDirs.make("aurotrone-oom-"), "shell-marker");
+    const markerPath = path.join(tempDirs.make("max-oom-"), "shell-marker");
     const env = {
       PATH: process.env.PATH,
       ...(attack === "xtrace startup"

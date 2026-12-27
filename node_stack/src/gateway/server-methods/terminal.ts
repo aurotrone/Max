@@ -1,5 +1,5 @@
-import { safeParseJson } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,

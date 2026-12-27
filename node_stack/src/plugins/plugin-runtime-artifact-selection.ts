@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isPathInside } from "../infra/path-guards.js";
-import type { AurotronePackageManifest } from "./manifest.js";
+import type { MaxPackageManifest } from "./manifest.js";
 import {
   isTypeScriptPackageEntry,
   listBuiltRuntimeEntryCandidates,
@@ -23,7 +23,7 @@ export type PluginRuntimeArtifactSelectionParams = PluginRuntimeArtifact & {
   origin: PluginOrigin;
   preferBuiltPluginArtifacts: boolean;
   sourcePreferred?: boolean;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
 };
 
 export function resolveCanonicalDistRuntimeSource(source: string): string {
@@ -160,7 +160,7 @@ function resolvePackageLocalDistRuntimeArtifact(
 function resolvePreferredBundledRootArtifactFromCanonicalPaths(params: {
   source: string;
   rootDir: string;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
 }): PluginRuntimeArtifact {
   const { rootDir, source } = params;
   const sourceExternal = params.packageManifest?.build?.bundledDist === false;
@@ -201,7 +201,7 @@ function resolvePreferredBundledRootArtifactFromCanonicalPaths(params: {
 export function resolvePreferredBundledRootArtifact(params: {
   source: string;
   rootDir: string;
-  packageManifest?: AurotronePackageManifest;
+  packageManifest?: MaxPackageManifest;
 }): PluginRuntimeArtifact {
   const artifacts = getPluginCacheRoot(params.rootDir).runtimeArtifacts;
   const key = JSON.stringify([

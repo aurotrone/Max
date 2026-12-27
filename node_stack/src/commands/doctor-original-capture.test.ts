@@ -11,7 +11,7 @@ import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import * as preparation from "../plugins/doctor-contract-preparation.js";
 import { restoreTimersAndMocks } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { preserveDoctorOriginalState } from "./doctor-original-capture.js";
 
 afterEach(restoreTimersAndMocks);
@@ -33,7 +33,7 @@ const captureDefaults = () => ({
 });
 
 it("removes its failed unsealed capture after the backup work settles", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const originalConfig = fs.readFileSync(state.configPath);
     vi.spyOn(preparation, "preparePluginDoctorMigrationBackupResources").mockResolvedValue({
       resources: [],
@@ -62,7 +62,7 @@ it("removes its failed unsealed capture after the backup work settles", async ()
 });
 
 it("retains an original capture that completes after the former ten-minute deadline", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     let elapsed = 0;
     vi.spyOn(performance, "now").mockImplementation(() => elapsed);
@@ -88,7 +88,7 @@ it("retains an original capture that completes after the former ten-minute deadl
 it.each(["admission", "worker"] as const)(
   "bounds %s capture work and reports recovery advice",
   async (work) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       let elapsed = 0;
       vi.spyOn(performance, "now").mockImplementation(() => elapsed);
@@ -107,7 +107,7 @@ it.each(["admission", "worker"] as const)(
       const result = await preserveDoctorOriginalState({ ...captureDefaults(), env: state.env });
       expect(result.warnings.join("\n")).toContain("timed out after 1200 s");
       expect(result.warnings.join("\n")).toContain("verified backup");
-      expect(result.warnings.join("\n")).toContain("aurotrone doctor --fix");
+      expect(result.warnings.join("\n")).toContain("max doctor --fix");
     });
   },
 );
@@ -115,7 +115,7 @@ it.each(["admission", "worker"] as const)(
 it.each(["ancestry-unverified", "missing-capture"] as const)(
   "preserves the original capture refusal classification for %s",
   async (failure) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const driver = readUpdateRunDriver();
       expect(driver).toBeDefined();
       const run = createUpdateRun({ trigger: "cli", origin: { driver } });
@@ -149,7 +149,7 @@ it.each(["ancestry-unverified", "missing-capture"] as const)(
             : { kind: "data-at-risk", reason: "unreadable-state" },
         message: expect.stringContaining(
           failure === "ancestry-unverified"
-            ? "aurotrone update repair"
+            ? "max update repair"
             : "The admitted original update capture is unavailable",
         ),
       });
@@ -158,7 +158,7 @@ it.each(["ancestry-unverified", "missing-capture"] as const)(
 );
 
 it("keeps failed unsealed update evidence without warning or taking another capture", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const driver = readUpdateRunDriver();
     expect(driver).toBeDefined();
     const run = createUpdateRun({ trigger: "cli", origin: { driver } });
@@ -171,13 +171,13 @@ it("keeps failed unsealed update evidence without warning or taking another capt
       run.runId,
     );
     fs.mkdirSync(path.join(directory, "payload"), { recursive: true });
-    fs.writeFileSync(path.join(directory, ".aurotrone-private-update-capture"), "failed capture");
+    fs.writeFileSync(path.join(directory, ".max-private-update-capture"), "failed capture");
     fs.writeFileSync(path.join(directory, "payload", "0"), "original bytes");
     const capture = vi.spyOn(baselineCapture, "captureUpdateRecoveryBaseline");
 
     const result = await preserveDoctorOriginalState({
       ...captureDefaults(),
-      env: { ...state.env, AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+      env: { ...state.env, MAX_UPDATE_IN_PROGRESS: "1" },
       writeAuthority: {
         inputHash: "0".repeat(64),
         assertCurrent() {},

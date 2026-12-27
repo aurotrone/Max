@@ -1,14 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import { kindFromMime } from "@aurotrone/media-core/mime";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { kindFromMime } from "@max/media-core/mime";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { extractCanvasShortcodes } from "../chat/canvas-render.js";
 import { isPendingInputVisibleToProfile } from "../config/sessions/session-pending-input-audience.js";
 import { readSessionPendingInput } from "../config/sessions/session-pending-input-history.js";
 import { readSessionTranscriptAnchorsAsync } from "../config/sessions/session-transcript-anchor-read.js";
 import { sameTranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { FsSafeError, openLocalFileSafely } from "../infra/fs-safe.js";
 import { createHttpRequestAbortSignal } from "../infra/http-request-lifecycle.js";
 import { buildInboundMediaUriFromPath } from "../media/inbound-media-path.js";
@@ -244,7 +244,7 @@ export async function handleControlUiAssistantMediaRequest(
   res: ServerResponse,
   opts?: Partial<GatewayHttpRequestAuthOptions> & {
     basePath?: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     getGatewayRequestContext?: () =>
       | Pick<

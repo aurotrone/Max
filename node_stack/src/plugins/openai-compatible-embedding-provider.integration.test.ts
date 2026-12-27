@@ -20,8 +20,8 @@ import {
 import type { AuthProfileCredential, AuthProfileStore } from "../agents/auth-profiles/types.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { UnresolvedSecretInputError } from "../config/types.secrets.js";
-import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabases } from "../state/max-agent-db-lifecycle.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { getEmbeddingProvider } from "./embedding-provider-runtime.js";
 import type { EmbeddingProviderCreateOptions } from "./embedding-provider-types.js";
 import { openAICompatibleEmbeddingProviderAdapter } from "./openai-compatible-embedding-provider.js";
@@ -36,11 +36,11 @@ let fixtureAgentDir: string;
 let requests: Array<{ url?: string; headers: IncomingHttpHeaders }>;
 
 beforeEach(async () => {
-  fixtureAgentDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-embedding-"));
+  fixtureAgentDir = await mkdtemp(path.join(os.tmpdir(), "max-embedding-"));
   vi.stubEnv("NO_PROXY", "127.0.0.1");
   vi.stubEnv("no_proxy", "127.0.0.1");
-  vi.stubEnv("AUROTRONE_TEST_EMBEDDING_LITERAL_KEY", "ambient-key-bait");
-  vi.stubEnv("AUROTRONE_TEST_EMBEDDING_LITERAL_HEADER", "ambient-header-bait");
+  vi.stubEnv("MAX_TEST_EMBEDDING_LITERAL_KEY", "ambient-key-bait");
+  vi.stubEnv("MAX_TEST_EMBEDDING_LITERAL_HEADER", "ambient-header-bait");
   requests = [];
   server = createServer((request, response) => {
     request.resume();
@@ -54,7 +54,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   closeAuthProfileReadPool({ kind: "root", rootPath: fixtureAgentDir });
-  closeAurotroneAgentDatabases(fixtureAgentDir);
+  closeMaxAgentDatabases(fixtureAgentDir);
   await rm(fixtureAgentDir, { force: true, recursive: true });
   vi.unstubAllEnvs();
   await closeHttpServer(server);
@@ -174,11 +174,11 @@ it.each([
   httpCase(
     "template-looking credentials reach HTTP literally",
     {
-      apiKey: "${AUROTRONE_TEST_EMBEDDING_LITERAL_KEY}",
-      headers: { "X-Literal": "$AUROTRONE_TEST_EMBEDDING_LITERAL_HEADER" },
+      apiKey: "${MAX_TEST_EMBEDDING_LITERAL_KEY}",
+      headers: { "X-Literal": "$MAX_TEST_EMBEDDING_LITERAL_HEADER" },
     },
-    "Bearer ${AUROTRONE_TEST_EMBEDDING_LITERAL_KEY}",
-    { "x-literal": "$AUROTRONE_TEST_EMBEDDING_LITERAL_HEADER" },
+    "Bearer ${MAX_TEST_EMBEDDING_LITERAL_KEY}",
+    { "x-literal": "$MAX_TEST_EMBEDDING_LITERAL_HEADER" },
   ),
 ])(
   "isolates HTTP credentials: $name",
@@ -253,7 +253,7 @@ it.each([
 ])(
   "honors recreated legacy auth with $cache cache and populated SQLite = $populated",
   async ({ cache, populated }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "state-only", label: "embedding-auth-migration" },
       async (state) => {
         const agentDir = state.agentDir("worker");
@@ -285,14 +285,14 @@ it.each([
           } else {
             await expect.soft(embed(options)).rejects.toMatchObject({
               code: "AUTH_PROFILE_MIGRATION_REQUIRED",
-              action: "aurotrone doctor --fix",
+              action: "max doctor --fix",
             });
             expect(requests).toEqual([]);
           }
         } finally {
           clearAuthProfileMigrationDiagnostics();
           clearRuntimeAuthProfileStoreSnapshots();
-          closeAurotroneAgentDatabases(agentDir);
+          closeMaxAgentDatabases(agentDir);
         }
       },
     );
@@ -381,8 +381,8 @@ it.each([
 it.each(["apiKey", "header", "providerApiKey"])(
   "rejects an unresolved %s before egress",
   async (field) => {
-    vi.stubEnv("AUROTRONE_TEST_EMBEDDING_UNRESOLVED_SECRET", "ambient-secret-bait");
-    const ref = envSecret("AUROTRONE_TEST_EMBEDDING_UNRESOLVED_SECRET");
+    vi.stubEnv("MAX_TEST_EMBEDDING_UNRESOLVED_SECRET", "ambient-secret-bait");
+    const ref = envSecret("MAX_TEST_EMBEDDING_UNRESOLVED_SECRET");
     const remote: Remote =
       field === "apiKey"
         ? { apiKey: ref }

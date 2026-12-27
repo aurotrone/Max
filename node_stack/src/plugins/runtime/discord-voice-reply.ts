@@ -3,14 +3,14 @@ import {
   copyReplyPayloadMetadata,
   getReplyPayloadMetadata,
 } from "../../auto-reply/reply-payload.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../../routing/account-lookup.js";
 import { resolveModelOverridePolicy } from "../../tts/tts-settings.js";
 
 export function resolveDiscordVoiceReply(
   result: AgentCommandDeliveryResult,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string | undefined,
 ): AgentCommandDeliveryResult {
   const channel = cfg.channels?.discord;

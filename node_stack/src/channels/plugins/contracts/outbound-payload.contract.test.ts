@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   createDirectTextMediaOutbound,
   createScopedChannelMediaMaxBytesResolver,
@@ -38,7 +38,7 @@ describe("outbound payload contracts: direct text/media", () => {
   });
 });
 
-const scopedMediaConfig: AurotroneConfig = {
+const scopedMediaConfig: MaxConfig = {
   agents: { defaults: { mediaMaxMb: 4 } },
   channels: {
     "media-limit-fixture": {
@@ -54,16 +54,16 @@ const scopedMediaConfig: AurotroneConfig = {
   },
 };
 
-const agentLimit = (mediaMaxMb: number): AurotroneConfig => ({
+const agentLimit = (mediaMaxMb: number): MaxConfig => ({
   agents: { defaults: { mediaMaxMb } },
 });
-const channelLimit = (mediaMaxMb: number | string, withDefault = true): AurotroneConfig => ({
+const channelLimit = (mediaMaxMb: number | string, withDefault = true): MaxConfig => ({
   ...(withDefault ? agentLimit(4) : {}),
   channels: { "media-limit-fixture": { mediaMaxMb } },
 });
 
 const mediaLimitCases: Array<
-  [string, AurotroneConfig, string | null | undefined, number | undefined]
+  [string, MaxConfig, string | null | undefined, number | undefined]
 > = [
   ["no configured limit", {}, undefined, undefined],
   ["agent default only", agentLimit(4), undefined, 4194304],

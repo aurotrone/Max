@@ -1,6 +1,6 @@
 import os from "node:os";
 import { performance } from "node:perf_hooks";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { expectCollected } from "../../test-utils/retention.js";
@@ -637,7 +637,7 @@ describe("process supervisor", () => {
     const stdout = vi.fn();
     const stderr = vi.fn();
     const marker = (stream: string) =>
-      `[aurotrone: captured ${stream} truncated to last 256 chars]\n`;
+      `[max: captured ${stream} truncated to last 256 chars]\n`;
     const retained = 256 - marker("stdout").length - 1;
     const stdoutChunk = `${"a".repeat(marker("stdout").length)}😀${"s".repeat(retained)}`;
     const stderrChunk = `${"b".repeat(marker("stderr").length)}😀${"e".repeat(retained)}`;

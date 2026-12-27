@@ -1,9 +1,9 @@
-import { ok, type Result } from "@aurotrone/normalization-core/result";
+import { ok, type Result } from "@max/normalization-core/result";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import {
   ensureUserPreferencesSchema,
   readUserPreferences,
@@ -15,19 +15,19 @@ import { prepareUserPreferenceUpdate } from "./user-preferences.validation.js";
 export function getUserPreferences(
   profileId: string,
   keys?: readonly string[],
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Record<string, unknown> {
   if (keys?.length === 0) {
     return {};
   }
   ensureUserPreferencesSchema(options);
-  return readUserPreferences(openAurotroneStateDatabase(options).db, profileId, keys);
+  return readUserPreferences(openMaxStateDatabase(options).db, profileId, keys);
 }
 
 export function setUserPreferences(
   profileId: string,
   entries: Record<string, unknown>,
-  options: AurotroneStateDatabaseOptions & {
+  options: MaxStateDatabaseOptions & {
     expectedEntries?: Record<string, unknown>;
     trustedProxyGitCoauthor?: true;
   } = {},
@@ -44,7 +44,7 @@ export function setUserPreferences(
     return ok(undefined);
   }
   ensureUserPreferencesSchema(options);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => writeUserPreferences(db, profileId, prepared.value),
     options,
     { operationLabel: "users.preferences.set" },

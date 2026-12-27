@@ -289,7 +289,7 @@ export function createGatewayRunSignals(params: {
             gatewayLog.warn("SIGUSR2 restart ignored (not authorized; commands.restart=false).");
             gatewayLog.warn(
               "An unauthorized SIGUSR2 restart signal was received and ignored. " +
-                "If a pending gateway restart needs to be applied, run `aurotrone gateway restart` " +
+                "If a pending gateway restart needs to be applied, run `max gateway restart` " +
                 "or restart the gateway through your service manager.",
             );
             return;

@@ -8,7 +8,7 @@ import { text as readRequestBody } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import packageJson from "../package.json" with { type: "json" };
 
 const resolverPath = fileURLToPath(new URL("../vault-secret-ref-resolver.js", import.meta.url));
@@ -22,12 +22,12 @@ const emptyVaultEnv = {
   VAULT_TOKEN: "",
   VAULT_TOKEN_FILE: "",
   VAULT_NAMESPACE: "",
-  AUROTRONE_VAULT_AUTH_METHOD: "",
-  AUROTRONE_VAULT_AUTH_MOUNT: "",
-  AUROTRONE_VAULT_AUTH_ROLE: "",
-  AUROTRONE_VAULT_JWT_FILE: "",
-  AUROTRONE_VAULT_KV_MOUNT: "",
-  AUROTRONE_VAULT_KV_VERSION: "",
+  MAX_VAULT_AUTH_METHOD: "",
+  MAX_VAULT_AUTH_MOUNT: "",
+  MAX_VAULT_AUTH_ROLE: "",
+  MAX_VAULT_JWT_FILE: "",
+  MAX_VAULT_KV_MOUNT: "",
+  MAX_VAULT_KV_VERSION: "",
 };
 
 type ResolverOptions = {
@@ -122,7 +122,7 @@ afterEach(async () => {
 });
 
 async function writeTempFile(value: string): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-vault-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "max-vault-test-"));
   tempDirs.push(dir);
   const filePath = path.join(dir, "credential");
   await writeFile(filePath, value, "utf8");
@@ -135,10 +135,10 @@ async function authEnv(method: string, value: string): Promise<Record<string, st
       ? "VAULT_TOKEN"
       : method === "token_file"
         ? "VAULT_TOKEN_FILE"
-        : "AUROTRONE_VAULT_JWT_FILE";
+        : "MAX_VAULT_JWT_FILE";
   return {
-    AUROTRONE_VAULT_AUTH_METHOD: method === "token" ? "" : method,
-    AUROTRONE_VAULT_AUTH_ROLE: "aurotrone",
+    MAX_VAULT_AUTH_METHOD: method === "token" ? "" : method,
+    MAX_VAULT_AUTH_ROLE: "max",
     [key]: method === "token" ? value : await writeTempFile(value),
   };
 }
@@ -223,10 +223,10 @@ it("declares the Vault resolver as a managed Node SecretRef preset", () => {
   expect(childTimeoutMs).toBeGreaterThan(0);
   expect(preset?.timeoutMs).toBeGreaterThan(childTimeoutMs * 2);
   expect(preset?.noOutputTimeoutMs).toBeGreaterThan(childTimeoutMs * 2);
-  expect(preset?.passEnv).not.toContain("AUROTRONE_VAULT_VALUES_JSON");
+  expect(preset?.passEnv).not.toContain("MAX_VAULT_VALUES_JSON");
   expect(preset?.allowInsecurePath).toBeUndefined();
   for (const output of ["vault-secret-ref-resolver.js", "vault-secret-id.js"]) {
-    expect(packageJson.aurotrone.build.staticAssets).toContainEqual({
+    expect(packageJson.max.build.staticAssets).toContainEqual({
       source: `./${output}`,
       output,
     });
@@ -248,7 +248,7 @@ it("requires Vault auth instead of accepting plaintext inline values", async () 
   const result = await runResolver(
     {
       VAULT_ADDR: "https://vault.example.test",
-      AUROTRONE_VAULT_VALUES_JSON: JSON.stringify(
+      MAX_VAULT_VALUES_JSON: JSON.stringify(
         Object.fromEntries(batchIds.map((id) => [id, "not-a-real-value"])),
       ),
     },
@@ -270,14 +270,14 @@ it.each([
   const result = await runResolver({
     VAULT_ADDR: fixture.vaultAddr,
     ...(await authEnv(method, `${loginPath ? jwt : token}\n`)),
-    AUROTRONE_VAULT_AUTH_MOUNT: mount,
+    MAX_VAULT_AUTH_MOUNT: mount,
     VAULT_NAMESPACE: namespace,
   });
 
   expectResponse(result, {}, 0, resolvedValues);
   const ns = namespace || undefined;
   const read: VaultRequest = ["/v1/secret/data/providers/openai", "GET", token, ns, undefined];
-  const login: VaultRequest = [loginPath, "POST", undefined, ns, { role: "aurotrone", jwt }];
+  const login: VaultRequest = [loginPath, "POST", undefined, ns, { role: "max", jwt }];
   expect(fixture.requests).toEqual(loginPath ? [login, read] : [read]);
 });
 

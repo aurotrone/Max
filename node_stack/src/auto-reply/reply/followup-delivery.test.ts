@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { createRunEntryCandidatePlanner } from "../../agents/embedded-agent-runner/run-entry-runtime.js";
 import { createChatSendLateFollowupDisposition } from "../../gateway/server-methods/chat-send-late-followup.js";
@@ -947,7 +947,7 @@ describe("deliverFollowupDecision", () => {
           requested: { provider, model },
           sessionKey,
           thinking,
-        })(provider, model, "aurotrone");
+        })(provider, model, "max");
       let retry: FollowupRun | undefined;
       try {
         const previous = expectDefined(
@@ -993,7 +993,7 @@ describe("deliverFollowupDecision", () => {
         const refreshed = catalog(backing);
         refreshQueuedFollowupSession({
           target: expectDefined(owner.target, "source mailbox target"),
-          nextThinking: { catalog: refreshed, agentRuntime: "aurotrone" },
+          nextThinking: { catalog: refreshed, agentRuntime: "max" },
         });
         operation.complete();
         await vi.advanceTimersByTimeAsync(0);

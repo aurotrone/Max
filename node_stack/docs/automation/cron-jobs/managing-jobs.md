@@ -15,8 +15,8 @@ Day-to-day operation of stored jobs: copy-ready CLI examples, the management com
 
 In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **History**, and **Needs attention**; **Not delivered** marks a finished run whose result failed to send. **Start now** starts an automation immediately, **Activity history** shows its runs, and **Delete** removes it permanently. Editing needs automation access as the owner, or admin access.
 
-- **Owner left.** A deleted owner stops the job's next run or watcher launch. An administrator opens the job on **Automations**, selects an existing **Owner**, and saves. The job keeps running for its current owner until the recipient selects **Accept and use my account**; the handoff keeps the job ID and next run, and stops an in-flight run from using the former owner's access. Paused jobs transfer paused. A personal model pin does not transfer. Verify with `aurotrone automations run <jobId> --wait`.
-- **Upgrading.** Before upgrading, run `aurotrone cron list --all --json` and note the `id` of each job whose owner has left (`aurotrone users list` resolves `ownerProfileId`). After upgrading, run `aurotrone doctor --fix` to record the creator profile on older jobs; Doctor backs up the store and keeps existing transfers and tool restrictions.
+- **Owner left.** A deleted owner stops the job's next run or watcher launch. An administrator opens the job on **Automations**, selects an existing **Owner**, and saves. The job keeps running for its current owner until the recipient selects **Accept and use my account**; the handoff keeps the job ID and next run, and stops an in-flight run from using the former owner's access. Paused jobs transfer paused. A personal model pin does not transfer. Verify with `max automations run <jobId> --wait`.
+- **Upgrading.** Before upgrading, run `max cron list --all --json` and note the `id` of each job whose owner has left (`max users list` resolves `ownerProfileId`). After upgrading, run `max doctor --fix` to record the creator profile on older jobs; Doctor backs up the store and keeps existing transfers and tool restrictions.
 - **Chat cards.** When an agent or Template creates an automation in chat, a card appears once the save is confirmed. It shows **Created** until settings load, then a link and on/off switch you can use if you may edit the job. If the job is removed or you lose access, the card keeps its name with no actions.
 - **Deleted conversations.** Deleting a conversation does not remove its automations; command automations keep running. Disable or remove them separately.
 - **Copied chat text.** When an agent creates a reminder with `contextMessages`, it can copy recent chat excerpts into the reminder text. Deleting the conversation or running `memory forget` does not remove those excerpts. Disabling the reminder stops future runs but keeps its text. In **Automations**, edit the reminder to remove the excerpts or delete the reminder. Neither action erases earlier deliveries.
@@ -27,7 +27,7 @@ In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **H
 <Tabs>
   <Tab title="One-shot reminder">
     ```bash
-    aurotrone automations add \
+    max automations add \
       --name "Calendar check" \
       --at "20m" \
       --session main \
@@ -36,7 +36,7 @@ In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **H
   </Tab>
   <Tab title="Recurring isolated job">
     ```bash
-    aurotrone automations create "0 7 * * *" \
+    max automations create "0 7 * * *" \
       "Summarize overnight updates." \
       --name "Morning brief" \
       --tz "America/Los_Angeles" \
@@ -48,7 +48,7 @@ In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **H
   </Tab>
   <Tab title="Model and thinking override">
     ```bash
-    aurotrone automations add \
+    max automations add \
       --name "Deep analysis" \
       --cron "0 6 * * 1" \
       --tz "America/Los_Angeles" \
@@ -61,15 +61,15 @@ In the Control UI, **Automations** groups jobs under **Active**, **Paused**, **H
   </Tab>
   <Tab title="Webhook output">
     ```bash
-    aurotrone automations create "0 18 * * 1-5" \
+    max automations create "0 18 * * 1-5" \
       "Summarize today's deploys as JSON." \
       --name "Deploy digest" \
-      --webhook "https://example.invalid/aurotrone/cron"
+      --webhook "https://example.invalid/max/cron"
     ```
   </Tab>
   <Tab title="Command output">
     ```bash
-    aurotrone automations create "*/15 * * * *" \
+    max automations create "*/15 * * * *" \
       --name "Queue depth check" \
       --command "scripts/check-queue.sh" \
       --command-cwd "/srv/app" \
@@ -98,7 +98,7 @@ Management access is granted when the turn is admitted and applies only to that 
 
 ### CLI management
 
-For older automations missing creator account metadata, run `aurotrone doctor --fix`. Doctor reconciles the account only when the stored creator identity proves it; otherwise an authenticated administrator must recover the job. Existing tool permissions and attribution stay intact.
+For older automations missing creator account metadata, run `max doctor --fix`. Doctor reconciles the account only when the stored creator identity proves it; otherwise an authenticated administrator must recover the job. Existing tool permissions and attribution stay intact.
 
 Automations without a recorded owner can be edited through chat by an authenticated administrator or configured channel owner, including prompt, model, and tool cap. Caller-scoped turns cannot edit them.
 
@@ -106,48 +106,48 @@ An operator-created automation with an owner conversation can be listed, enabled
 
 ```bash
 # List enabled jobs
-aurotrone automations list
+max automations list
 
 # Include disabled jobs
-aurotrone automations list --all
+max automations list --all
 
 # Get one stored job as JSON
-aurotrone automations get <jobId>
+max automations get <jobId>
 
 # Show one job, including resolved delivery route
-aurotrone automations show <jobId>
+max automations show <jobId>
 
 # Enable/disable without deleting
-aurotrone automations enable <jobId>
-aurotrone automations disable <jobId>
+max automations enable <jobId>
+max automations disable <jobId>
 
 # Edit a job
-aurotrone automations edit <jobId> --message "Updated prompt" --model "opus"
+max automations edit <jobId> --message "Updated prompt" --model "opus"
 
 # Force run a job now
-aurotrone automations run <jobId>
+max automations run <jobId>
 
 # Force run a job now and wait for its terminal status
-aurotrone automations run <jobId> --wait --wait-timeout 10m --poll-interval 2s
+max automations run <jobId> --wait --wait-timeout 10m --poll-interval 2s
 
 # Run only if due
-aurotrone automations run <jobId> --due
+max automations run <jobId> --due
 
 # View run history
-aurotrone automations runs <jobId> --limit 50
+max automations runs <jobId> --limit 50
 
 # View one exact run
-aurotrone automations runs <jobId> --run-id <runId>
+max automations runs <jobId> --run-id <runId>
 
 # Delete a job
-aurotrone automations remove <jobId>
+max automations remove <jobId>
 
 # Agent selection (multi-agent setups)
-aurotrone automations create "0 6 * * *" "Check ops queue" --name "Ops sweep" --session isolated --agent ops
-aurotrone automations edit <jobId> --clear-agent
+max automations create "0 6 * * *" "Check ops queue" --name "Ops sweep" --session isolated --agent ops
+max automations edit <jobId> --clear-agent
 ```
 
-- `aurotrone automations create` is an alias for `add`. Pass a positional schedule (`"0 9 * * 1"`, `"every 1h"`, `"20m"`, or an ISO timestamp) and then a positional agent prompt.
+- `max automations create` is an alias for `add`. Pass a positional schedule (`"0 9 * * 1"`, `"every 1h"`, `"20m"`, or an ISO timestamp) and then a positional agent prompt.
 - `--webhook <url>` on `add|create|edit` POSTs the finished run payload. It cannot combine with `--announce`, `--channel`, `--to`, `--thread-id`, or `--account`. The URL follows the [strict outbound policy](/automation/cron-jobs/delivery#delivery-and-output); configure `cron.webhookSsrfPolicy` for a private receiver.
 - On `edit`, `--clear-channel`, `--clear-to`, `--clear-thread-id`, and `--clear-account` unset one routing field each (not alongside the matching set flag). `--no-deliver` only disables runner fallback delivery.
 - `automations run <jobId>` returns after enqueueing. `--wait` polls the `runId` (default timeout `10m`, poll interval `2s`) and exits `0` only for `completionStatus: "succeeded"`.
@@ -157,15 +157,15 @@ aurotrone automations edit <jobId> --clear-agent
 
 With `session.scope: "global"`, jobs targeting `session:global` or the agent's main-session alias belong to its `global` conversation; agent-qualified named targets stay separate.
 
-An automation created from a conversation cannot run in another conversation's workspace or worktree. If its named destination gains one, switch the destination back to the creating conversation or to **Its own session** (`aurotrone automations edit <jobId> --session isolated`). To use the other workspace, create the automation there.
+An automation created from a conversation cannot run in another conversation's workspace or worktree. If its named destination gains one, switch the destination back to the creating conversation or to **Its own session** (`max automations edit <jobId> --session isolated`). To use the other workspace, create the automation there.
 
-Archiving a session (Control UI, or `sessions.patch { key, archived: true, expectedSessionId }` with the ID from `sessions.list`) disables every enabled job bound to it: its `cron:<jobId>` session, a `session:<key>` target, or a delivery/wake `sessionKey` lane. Restoring does not re-enable them; use `aurotrone automations enable <jobId>`. Sessions with a bound job show a clock badge. An agent's main session, including `global`, cannot be archived. Before archiving or deleting such a session, the Control UI names the linked jobs and offers **Archive anyway** or **Delete anyway**, even with delete confirmations off; the browser console logs `[session-automation-confirm] <archive|delete> shown`, then `confirmed` or `cancelled`.
+Archiving a session (Control UI, or `sessions.patch { key, archived: true, expectedSessionId }` with the ID from `sessions.list`) disables every enabled job bound to it: its `cron:<jobId>` session, a `session:<key>` target, or a delivery/wake `sessionKey` lane. Restoring does not re-enable them; use `max automations enable <jobId>`. Sessions with a bound job show a clock badge. An agent's main session, including `global`, cannot be archived. Before archiving or deleting such a session, the Control UI names the linked jobs and offers **Archive anyway** or **Delete anyway**, even with delete confirmations off; the browser console logs `[session-automation-confirm] <archive|delete> shown`, then `confirmed` or `cancelled`.
 
 ### Run timing and one-shots
 
 - Run-now delivery measures lateness from when the request was accepted. Automatic and `--due` runs measure from the scheduled time or retry deadline, including restart recovery; a one-shot held by active hours measures from its first permitted start. Quiet hours do not count toward the three-hour late-start limit.
 - A manual run preserves the job's recurring cadence or future one-shot occurrence. Running a paused future one-shot leaves it paused.
-- After a timed one-shot fails with no retries left, fix the cause and run `aurotrone automations enable <jobId>` for one fresh attempt. If only required delivery failed, enabling reruns the payload. Enabling a completed one-shot does not rerun it. A one-shot disabled during its run is not replayed on enable; use **Run now** or set a new time.
+- After a timed one-shot fails with no retries left, fix the cause and run `max automations enable <jobId>` for one fresh attempt. If only required delivery failed, enabling reruns the payload. Enabling a completed one-shot does not rerun it. A one-shot disabled during its run is not replayed on enable; use **Run now** or set a new time.
 - Re-enabling an auto-disabled job or an exhausted stream resets its failure counters. API clients reconciling a `declarationKey` can do the same with explicit `enabled: true`; declarations that omit it keep stopped jobs stopped.
 - A successful one-shot's finished event omits `nextRunAtMs`.
 
@@ -186,8 +186,8 @@ The agent `automations` tool's `list` returns compact summaries (`id`, `name`, `
 <Note>
 Model overrides:
 
-- `aurotrone automations add|edit --model ...` sets the job's model. An allowed model reaches the run as-is; a disallowed or unresolvable one fails the run with a validation error.
-- `aurotrone automations edit <job-id> --clear-model` (or `model: null` in `cron.update`) clears it; it cannot combine with `--model`.
+- `max automations add|edit --model ...` sets the job's model. An allowed model reaches the run as-is; a disallowed or unresolvable one fails the run with a validation error.
+- `max automations edit <job-id> --clear-model` (or `model: null` in `cron.update`) clears it; it cannot combine with `--model`.
 - Configured fallback chains still apply, because `--model` sets the job primary, not a session `/model` override. Without a fallback list, the run does not silently retry on the agent primary.
 - `--fallbacks ...` replaces fallbacks for the job; `--fallbacks ""` makes the run strict. `--clear-fallbacks` removes the override.
 
@@ -195,7 +195,7 @@ Model overrides:
 
 ### Automation reviews
 
-Once a day per agent, Aurotrone reviews one recurring agent-turn automation in the background and may offer a better version of it. The review starts right after a successful run of an automation that:
+Once a day per agent, Max reviews one recurring agent-turn automation in the background and may offer a better version of it. The review starts right after a successful run of an automation that:
 
 - is enabled and runs on an `every` or `cron` schedule
 - has at least five runs since its last review (or ever, if it was never reviewed)
@@ -233,7 +233,7 @@ Any change to the automation's definition, including pausing it, drops a pending
 
 | Key                      | Type              | Default | Description                                                                                                              |
 | ------------------------ | ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `cron.enabled`           | boolean           | `true`  | `false` disables automatic runs; manual runs still work. `AUROTRONE_SKIP_CRON=1` does the same.                           |
+| `cron.enabled`           | boolean           | `true`  | `false` disables automatic runs; manual runs still work. `MAX_SKIP_CRON=1` does the same.                           |
 | `cron.triggers.enabled`  | boolean           | `true`  | `false` disables condition triggers, script payloads, stream schedules, and event-source admission                       |
 | `cron.webhookToken`      | string            | unset   | Sent as `Authorization: Bearer <token>` on automation webhook POSTs. Webhook URLs must not embed credentials.            |
 | `cron.webhookSsrfPolicy` | object            | strict  | Outbound policy for every automation webhook. Prefer `allowedHostnames` over `dangerouslyAllowPrivateNetwork`.           |
@@ -247,9 +247,9 @@ Jobs, run history, and quarantined malformed jobs live in the shared SQLite stat
 
 `cron.defaultTools` example: `["read"]` turns `["execute_code"]` into `["execute_code", "read"]` before creator-policy checks and approval. It grants no unavailable tools and changes no approval enforcement. Pass request-level `toolsAllowMode: "exact"` beside `action` and `job` to keep a list as given. `payload.toolsAllow: []` stays tool-less, and existing jobs change only when their tool selection is revised. CLI and direct Gateway writes keep explicit selections. Hosts building approval proposals use the [shared SDK helper](/plugins/sdk-subpaths) and replay approved shapes unchanged.
 
-A caller who can define a host-executed automation can make the Gateway start a process with its host privileges, including access to credentials and config files the Gateway can read or write. Direct file writes bypass Gateway API restrictions such as `AUROTRONE_CONFIG_READONLY`.
+A caller who can define a host-executed automation can make the Gateway start a process with its host privileges, including access to credentials and config files the Gateway can read or write. Direct file writes bypass Gateway API restrictions such as `MAX_CONFIG_READONLY`.
 
-To block this, start the Gateway with `AUROTRONE_DISABLE_CRON_HOST_EXECUTION=1`. It refuses command and script payloads, condition triggers, `on-exit` schedules, and Gateway-hosted `stream` sources, including stored and manually requested jobs. Agent turns and authorized sandbox-backed stream sources still run, and blocked jobs can still be disabled or removed. Only the launch environment controls this; restart the Gateway after changing it. It does not restrict agent-turn tools or isolate the filesystem.
+To block this, start the Gateway with `MAX_DISABLE_CRON_HOST_EXECUTION=1`. It refuses command and script payloads, condition triggers, `on-exit` schedules, and Gateway-hosted `stream` sources, including stored and manually requested jobs. Agent turns and authorized sandbox-backed stream sources still run, and blocked jobs can still be disabled or removed. Only the launch environment controls this; restart the Gateway after changing it. It does not restrict agent-turn tools or isolate the filesystem.
 
 <AccordionGroup>
   <Accordion title="Retry behavior">
@@ -267,6 +267,6 @@ To block this, start the Gateway with `AUROTRONE_DISABLE_CRON_HOST_EXECUTION=1`.
 
   </Accordion>
   <Accordion title="Legacy store migration">
-    `aurotrone doctor --fix` imports supported `jobs-quarantine.json` sidecars into SQLite and archives the originals with a `.migrated` suffix. Retired `jobs.json`, `jobs-state.json`, and `runs/*.jsonl` inputs remain unchanged: install Aurotrone `2026.9.7`, run its Doctor, then upgrade to the latest version. See the [retention policy](/gateway/doctor/config-migrations#retention-policy). Malformed SQLite job rows remain recoverable in quarantine while valid jobs keep running.
+    `max doctor --fix` imports supported `jobs-quarantine.json` sidecars into SQLite and archives the originals with a `.migrated` suffix. Retired `jobs.json`, `jobs-state.json`, and `runs/*.jsonl` inputs remain unchanged: install Max `2026.9.7`, run its Doctor, then upgrade to the latest version. See the [retention policy](/gateway/doctor/config-migrations#retention-policy). Malformed SQLite job rows remain recoverable in quarantine while valid jobs keep running.
   </Accordion>
 </AccordionGroup>

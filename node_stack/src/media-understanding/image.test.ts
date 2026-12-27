@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { attachModelProviderRequestTransport } from "../agents/provider-request-config.js";
@@ -354,7 +354,7 @@ describe("describeImageWithModelCore", () => {
       mockUnknownMinimax();
       const alias = mode === "secret-ref";
       const provider = alias ? "minimax-cn" : "minimax";
-      const workspaceDir = mode === "canonical" ? "/tmp/aurotrone-workspace" : undefined;
+      const workspaceDir = mode === "canonical" ? "/tmp/max-workspace" : undefined;
       const apiKey: Providers[string]["apiKey"] = alias
         ? { source: "file", provider: "default", id: "/providers/minimax-cn/apiKey" }
         : mode === "canonical"
@@ -377,7 +377,7 @@ describe("describeImageWithModelCore", () => {
         expect(resolveApiKeyForProviderCoreMock).toHaveBeenCalledWith(
           expect.objectContaining({
             provider,
-            ...(workspaceDir ? { agentDir: "/tmp/aurotrone-agent", workspaceDir } : {}),
+            ...(workspaceDir ? { agentDir: "/tmp/max-agent", workspaceDir } : {}),
           }),
         );
       }

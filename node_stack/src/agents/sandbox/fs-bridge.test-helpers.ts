@@ -88,7 +88,7 @@ export function createSandboxFsBridge(
     signal,
   }: SandboxBackendCommandParams) =>
     hoisted.execDockerRaw(
-      ["exec", "-i", containerName, "sh", "-c", script, "aurotrone-sandbox-fs", ...args],
+      ["exec", "-i", containerName, "sh", "-c", script, "max-sandbox-fs", ...args],
       { input: stdin, allowFailure, signal },
     );
   return createSandboxFsBridgeImpl({
@@ -132,7 +132,7 @@ export function dockerExecResult(stdout: string) {
 export function createSandbox(overrides?: Partial<SandboxContext>): SandboxContext {
   return createSandboxTestContext({
     overrides,
-    dockerOverrides: { image: "aurotrone-sandbox:trixie-slim", containerPrefix: "aurotrone-sbx-" },
+    dockerOverrides: { image: "max-sandbox:trixie-slim", containerPrefix: "max-sbx-" },
   });
 }
 
@@ -155,7 +155,7 @@ function installDockerReadMock() {
       ['readlink -n -f -- "$cursor"', `${getDockerArg(args, 1)}\n`],
       ['stat -c "%F|%s|%y"', "regular file|1|2"],
       ['cat -- "$1"', "content"],
-      ["mktemp", "/workspace/.aurotrone-write-b.txt.ABC123\n"],
+      ["mktemp", "/workspace/.max-write-b.txt.ABC123\n"],
     ];
     return dockerExecResult(responses.find(([token]) => script.includes(token))?.[1] ?? "");
   });
@@ -174,7 +174,7 @@ export async function createHostEscapeFixture(stateDir: string) {
 export async function expectMkdirpAllowsExistingDirectory(params?: {
   forceBoundaryIoFallback?: boolean;
 }) {
-  await withTempDir("aurotrone-fs-bridge-mkdirp-", async (stateDir) => {
+  await withTempDir("max-fs-bridge-mkdirp-", async (stateDir) => {
     const workspaceDir = path.join(stateDir, "workspace");
     await fs.mkdir(path.join(workspaceDir, "memory/kemik"), { recursive: true });
 

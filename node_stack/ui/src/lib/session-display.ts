@@ -1,8 +1,8 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { isCronSessionDisplayKey } from "../../../src/shared/session-list-visibility.ts";
 import type { GatewaySessionRow } from "../api/types.ts";
 import { t } from "../i18n/index.ts";
@@ -33,7 +33,7 @@ export function shortenOpaqueIdRuns(text: string): string {
   return text.replace(OPAQUE_ID_RUN_RE, (match) => `…${match.slice(-4)}`);
 }
 
-const WORKTREE_BRANCH_PREFIX = "aurotrone/";
+const WORKTREE_BRANCH_PREFIX = "max/";
 
 const CHANNEL_SESSION_KEY_RE =
   /^agent:[^:]+:([^:]+)(?:(?::[^:]+)?:(?:direct|dm)|:(?:group|channel)):/;

@@ -5,18 +5,18 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { createDoctorPrompterFixture as makePrompter } from "../flows/doctor-health-context.test-support.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 const profileId = "openai-codex:legacy";
 const ref = {
-  source: "aurotrone-credentials",
+  source: "max-credentials",
   provider: "openai-codex",
   id: "0123456789abcdef0123456789abcdef",
 };
@@ -25,10 +25,10 @@ const accountId = "synthetic-account";
 const oauthProfile = { type: "oauth", provider: ref.provider, oauthRef: ref };
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "home",
-    prefix: "aurotrone-doctor-retired-oauth-",
-    env: { AUROTRONE_AGENT_DIR: undefined },
+    prefix: "max-doctor-retired-oauth-",
+    env: { MAX_AGENT_DIR: undefined },
   });
 });
 
@@ -67,8 +67,8 @@ const readProfiles = () => loadPersistedAuthProfileStore(state.agentDir())?.prof
 
 afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await state.cleanup();
 });
 
@@ -78,9 +78,9 @@ it("retains auth sources with stale OAuth locators and recovers after the locato
   const original = fs.readFileSync(authPath);
   const result = await migrateAuthProfiles({
     ...state.env,
-    AUROTRONE_OAUTH_DIR: path.join(state.home, "old-oauth-dir"),
+    MAX_OAUTH_DIR: path.join(state.home, "old-oauth-dir"),
   });
-  expect(result.warnings.join("\n")).toContain("correct AUROTRONE_OAUTH_DIR");
+  expect(result.warnings.join("\n")).toContain("correct MAX_OAUTH_DIR");
   expect(fs.readFileSync(authPath)).toEqual(original);
   expect(readProfiles()?.["openai:legacy"]).toBeUndefined();
 
@@ -133,10 +133,10 @@ it.each([
     const primaryKeyPath = path.join(
       state.home,
       process.platform === "darwin"
-        ? "Library/Application Support/Aurotrone"
+        ? "Library/Application Support/Max"
         : process.platform === "win32"
-          ? "AppData/Roaming/Aurotrone"
-          : ".config/aurotrone",
+          ? "AppData/Roaming/Max"
+          : ".config/max",
       "auth-profile-secret-key",
     );
     if (format !== "plaintext" && format !== "missing-key") {
@@ -151,13 +151,13 @@ it.each([
       );
     }
     if (format === "fallback-key") {
-      const fallback = path.join(state.home, ".aurotrone-auth-profile-secrets");
+      const fallback = path.join(state.home, ".max-auth-profile-secrets");
       fs.mkdirSync(fallback, { recursive: true });
       fs.writeFileSync(path.join(fallback, "auth-profile-secret-key"), seed);
     }
     const cipher = createCipheriv(
       "aes-256-gcm",
-      createHash("sha256").update(`aurotrone:auth-profile-oauth:${seed}`).digest(),
+      createHash("sha256").update(`max:auth-profile-oauth:${seed}`).digest(),
       Buffer.alloc(12, 7),
     );
     cipher.setAAD(Buffer.from(`${ref.id}\0${profileId}\0${ref.provider}`));
@@ -200,7 +200,7 @@ it.each([
     expect(imported).toMatchObject({ type: "oauth", provider: "openai", accountId });
     if (format === "missing-key") {
       expect(imported).not.toHaveProperty("access");
-      expect(result.warnings.join("\n")).toContain("aurotrone models auth login --provider openai");
+      expect(result.warnings.join("\n")).toContain("max models auth login --provider openai");
       expect(result.warnings.join("\n")).toContain("auth-profile-secret-key");
     } else {
       expect(imported).toMatchObject(material);

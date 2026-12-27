@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { MessageActionResult } from "../infra/outbound/message-action-contracts.js";
 import { conversation } from "./conversation-delivery.test-support.js";
 
@@ -27,7 +27,7 @@ export const sentTurnResult = (messageId?: string) => ({
   deliveredText: "hello auro",
 });
 
-export function reassignedConfig(config: AurotroneConfig): AurotroneConfig {
+export function reassignedConfig(config: MaxConfig): MaxConfig {
   return {
     ...config,
     agents: { entries: { main: {}, finance: {} } },

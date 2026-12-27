@@ -1,5 +1,5 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { SessionContextBudgetStatus, SessionEntry } from "./types.js";
 
 type SessionContextTokenOwner = Pick<

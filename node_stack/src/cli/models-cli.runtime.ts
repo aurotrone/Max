@@ -32,6 +32,6 @@ export function rejectAgentScopedModelCommand(
     return;
   }
   throw new Error(
-    `aurotrone models ${commandName} does not support --agent; it is global and never agent-scoped. Remove --agent, or run ${formatCliCommand("aurotrone agents list")} and set the per-agent model in agent config.`,
+    `max models ${commandName} does not support --agent; it is global and never agent-scoped. Remove --agent, or run ${formatCliCommand("max agents list")} and set the per-agent model in agent config.`,
   );
 }

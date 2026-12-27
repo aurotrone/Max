@@ -2,7 +2,7 @@ import {
   AgentHarnessSessionSupersededError,
   embeddedAgentLog,
   type AgentHarnessSessionDeletionMutation,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   createNativeSessionBindingLifecycleV2,
   reclaimNativeSessionGenerationWithAuthority,
@@ -13,8 +13,8 @@ import {
   type PreparedNativeSessionGenerationOperations,
   type RetainedNativeSessionGenerationAuthority,
   type NativeSessionGenerationReclaimPlan,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/agent-harness-session-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { CodexManagedThreadStore } from "./managed-thread-store.js";
 import type { CodexNativeSubagentHistoryOwner } from "./native-subagent-history-owner.js";
 import type { CodexNativeSubagentPendingAssignment } from "./native-subagent-pending-assignments.js";
@@ -71,7 +71,7 @@ export {
   type StoredCodexAppServerBinding,
 } from "./session-binding-record.js";
 
-export { combinePreparedNativeSessionBindingAuthority as combineCodexBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+export { combinePreparedNativeSessionBindingAuthority as combineCodexBindingAuthority } from "max/plugin-sdk/agent-harness-session-runtime";
 export {
   createStoredCodexAppServerBinding,
   hashCodexAppServerBindingFingerprint,
@@ -217,7 +217,7 @@ export type CodexAppServerBindingStore = {
 
 type CodexSessionGenerationReclaimParams = {
   identity: Extract<CodexAppServerBindingIdentity, { kind: "session" }>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   assertCurrent?: () => void;
   bindingStore: CodexAppServerBindingStore;
 };
@@ -244,7 +244,7 @@ export async function reclaimCurrentCodexSessionGeneration(
 export async function resolveCodexSessionBinding(params: {
   bindingStore: CodexAppServerBindingStore;
   identity: CodexAppServerBindingIdentity;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   storePath?: string;
   reclaimStale?: boolean;
   signal?: AbortSignal;

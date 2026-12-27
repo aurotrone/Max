@@ -1,11 +1,11 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { Type } from "typebox";
 import { findCapabilityProviderById } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { normalizeMediaProviderId } from "../../../packages/media-understanding-common/src/provider-id.js";
 import { resolveAgentModelPrimaryValue } from "../../config/model-input.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureAmbientGatewayOperatorAuthority } from "../../gateway/operator-invocation-authority.js";
 import {
   resolveAutoMediaKeyProviders,
@@ -107,7 +107,7 @@ function isExecutionAliasCandidateForProvider(
 }
 
 function resolveImageModelConfigForTool(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
   preparedModelRuntime?: PreparedModelRuntimeSnapshot;
@@ -255,7 +255,7 @@ function resolveImageModelConfigForTool(params: {
 }
 
 export function createImageTool(options?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   agentDir?: string;
   authProfileStore?: AuthProfileStore;

@@ -13,7 +13,7 @@ import type { BrowserPanelHost } from "./browser-panel-owner.ts";
 setupBrowserPanelTestCleanup();
 const dashboardTarget = { sessionKey: "agent:main:dashboard", name: "status", instanceId: "i" };
 const id = "kept-tab";
-const fixedTab = { target: "host" as const, profile: "aurotrone", targetId: id };
+const fixedTab = { target: "host" as const, profile: "max", targetId: id };
 const handle = vi.fn<Parameters<typeof createBrowserClient>[0]>();
 let host: TestBrowserPanelHost & { fixedTab: BrowserPanelHost["fixedTab"] };
 let panel: ReturnType<TestBrowserPanelHost["createPanel"]>;

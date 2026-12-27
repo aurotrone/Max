@@ -10,7 +10,7 @@ const makeResponsesInput = (text: string) => ({
   content: [{ type: "input_text" as const, text }],
 });
 const context = (text: string, separator = "\n") =>
-  ["<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>", text, "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>"].join(
+  ["<<<BEGIN_MAX_INTERNAL_CONTEXT>>>", text, "<<<END_MAX_INTERNAL_CONTEXT>>>"].join(
     separator,
   );
 const echo = { name: "echo", arguments: "{}" };

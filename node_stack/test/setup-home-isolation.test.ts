@@ -6,13 +6,13 @@ import { sendUpdateResultTelemetry } from "../src/infra/update-result-telemetry.
 
 describe("shared test setup home isolation", () => {
   it("routes default config IO through the per-worker temp home", () => {
-    const testHome = process.env.AUROTRONE_TEST_HOME;
+    const testHome = process.env.MAX_TEST_HOME;
     if (!testHome) {
-      throw new Error("AUROTRONE_TEST_HOME must be set by the test setup");
+      throw new Error("MAX_TEST_HOME must be set by the test setup");
     }
     expect(process.env.HOME).toBe(testHome);
     expect(process.env.USERPROFILE).toBe(testHome);
-    expect(createConfigIO().configPath).toBe(path.join(testHome, ".aurotrone", "aurotrone.json"));
+    expect(createConfigIO().configPath).toBe(path.join(testHome, ".max", "max.json"));
   });
 
   it("keeps update reports off the production receiver when a case emulates production", async () => {

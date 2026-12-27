@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { create as createArchive } from "tar/raw";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { FsSafeError, root, type Root } from "../infra/fs-safe.js";
@@ -57,8 +57,8 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
   }
   const source = await root(rootDir, { symlinks: "reject", hardlinks: "reject" });
   const packageManifest = await source.readJson("package.json");
-  if (!isRecord(packageManifest) || !isRecord(packageManifest.aurotrone)) {
-    throwExpectedCliError("Plugin package metadata is missing. Run aurotrone plugins build.");
+  if (!isRecord(packageManifest) || !isRecord(packageManifest.max)) {
+    throwExpectedCliError("Plugin package metadata is missing. Run max plugins build.");
   }
   const extensions = resolvePackageExtensionEntries(packageManifest);
   if (extensions.status !== "ok" || extensions.entries.length !== 1) {
@@ -101,7 +101,7 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
   if (!/\.(?:tgz|tar\.gz)$/u.test(outputPath)) {
     throwExpectedCliError("Plugin artifact output must end in .tgz or .tar.gz.");
   }
-  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-pack-"));
+  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "max-plugin-pack-"));
   try {
     await fs.mkdir(path.join(staging, "package"));
     const destination = await root(path.join(staging, "package"), {
@@ -114,8 +114,8 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
       controlUi: _source,
       runtimeExtensions: _runtime,
       runtimeSetupEntry: _runtimeSetup,
-      ...aurotrone
-    } = packageManifest.aurotrone;
+      ...max
+    } = packageManifest.max;
     const packedPackage = {
       name: packageManifest.name,
       version: packageManifest.version,
@@ -125,19 +125,19 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
         : {}),
       ...(typeof packageManifest.license === "string" ? { license: packageManifest.license } : {}),
       ...(isRecord(packageManifest.peerDependencies) &&
-      typeof packageManifest.peerDependencies.aurotrone === "string"
-        ? { peerDependencies: { aurotrone: packageManifest.peerDependencies.aurotrone } }
+      typeof packageManifest.peerDependencies.max === "string"
+        ? { peerDependencies: { max: packageManifest.peerDependencies.max } }
         : {}),
-      aurotrone: {
-        ...aurotrone,
+      max: {
+        ...max,
         extensions: ["./dist/index.js"],
         ...(setupEntry ? { setupEntry: "./dist/setup.js" } : {}),
       },
     };
     await destination.create("package.json", `${JSON.stringify(packedPackage, null, 2)}\n`);
     await destination.create(
-      "aurotrone.plugin.json",
-      await source.readBytes("aurotrone.plugin.json"),
+      "max.plugin.json",
+      await source.readBytes("max.plugin.json"),
     );
     const files = await buildPluginBundle({
       absWorkingDir: rootDir,
@@ -146,7 +146,7 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
       splitting: true,
       platform: "node",
       target: "node22",
-      external: ["aurotrone", "aurotrone/*"],
+      external: ["max", "max/*"],
     });
     for (const file of files) {
       const relativePath = path.relative(rootDir, file.path);

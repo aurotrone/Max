@@ -6,7 +6,7 @@ import { Client } from "pg";
 import { afterEach, expect, it } from "vitest";
 import "./database-suite-workers.test-support.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { connection, seedPortSqlite } from "./port-command.integration.test-support.js";
 import { runDatabasePortTask, type DatabasePortTask } from "./port-command.worker.js";
 import metadata from "./workboard-port.generated.json" with { type: "json" };
@@ -41,7 +41,7 @@ it.skipIf(!connection)(
     const restricted = new URL(connection!);
     restricted.username = role;
     restricted.password = "synthetic-port-fixture";
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       database: { engine: "postgres", postgres: { connection: restricted.toString() } },
     };
     const identity = { storeId, namespace, config };

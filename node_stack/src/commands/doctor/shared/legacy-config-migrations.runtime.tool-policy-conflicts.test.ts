@@ -3,7 +3,7 @@ import {
   isToolAllowed,
   resolveSandboxToolPolicyForAgent,
 } from "../../../agents/sandbox/tool-policy.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { LEGACY_CONFIG_MIGRATIONS } from "./legacy-config-migrations.js";
 
@@ -68,7 +68,7 @@ describe("tool policy allow/alsoAllow conflict repair", () => {
     ["global with an empty agent extras override", globalConflict, { alsoAllow: [] }],
   ];
   it.each(sandboxCases)("preserves sandbox grants at %s", (_scope, global, agent) => {
-    const raw: AurotroneConfig = {
+    const raw: MaxConfig = {
       tools: { sandbox: { tools: global } },
       agents: {
         ownership: "explicit",
@@ -80,7 +80,7 @@ describe("tool policy allow/alsoAllow conflict repair", () => {
     expect(isToolAllowed(before, "exec")).toBe(false);
 
     const res = runRegisteredMigrations(raw);
-    const after = resolveSandboxToolPolicyForAgent(res.config as AurotroneConfig, "restricted");
+    const after = resolveSandboxToolPolicyForAgent(res.config as MaxConfig, "restricted");
 
     expect(isToolAllowed(after, "exec")).toBe(false);
     expect(after).toStrictEqual(before);

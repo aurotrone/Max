@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import { describe, expect, it } from "vitest";
 import { makeProviderModel } from "../providers/provider-model.test-support.js";
 import {

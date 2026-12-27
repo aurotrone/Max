@@ -141,7 +141,7 @@ describe("method scope resolution and authorization", () => {
     ["users.background.get", undefined, READ],
     ["users.background.upload", undefined, WRITE, READ],
     ["users.background.remove", undefined, WRITE, READ],
-    ["environments.list", { runtimeId: "aurotrone" }, WRITE, READ],
+    ["environments.list", { runtimeId: "max" }, WRITE, READ],
     ["talk.config", {}, READ],
     ["talk.config", { includeSecrets: true }, [READ, SECRETS], READ],
     ["channels.pairing.approve", {}, PAIRING],
@@ -167,7 +167,7 @@ describe("method scope resolution and authorization", () => {
       WRITE,
       OWN_WRITE,
     ],
-    ["projects.searchRemote", { query: "aurotrone" }, WRITE, READ],
+    ["projects.searchRemote", { query: "max" }, WRITE, READ],
     ["worktrees.list", {}, WRITE, READ],
     ["sessions.create", { agentId: "main", incognito: true }, ADMIN, WRITE],
     ["sessions.create", { key: incognitoKey }, ADMIN, WRITE],
@@ -333,7 +333,7 @@ describe("session-scoped method admission", () => {
 
   it.each([
     ["sessions.diff", ownSession, true],
-    ["aurotroneId.status", {}, true],
+    ["maxId.status", {}, true],
     ["controlUi.sessionPullRequests.subscribe", { sessionKeys: [ownKey.key] }, true],
     ["controlUi.sessionPullRequests.checks", ownSession, true],
     ["sessions.files.assets", { ...ownSession, path: "index.html", refs: ["a.png"] }, true],
@@ -364,7 +364,7 @@ describe("session-scoped method admission", () => {
 
   it.each([
     ["chat.send", { ...ownSession, message: "hello" }, WRITE],
-    ["sessions.create", { projectGitUrl: "https://github.com/aurotrone/aurotroneorg.git" }, WRITE],
+    ["sessions.create", { projectGitUrl: "https://github.com/max/Maxorg.git" }, WRITE],
     ["question.resolve", {}, QUESTIONS],
   ] as const)("requires the narrow write grant for %s", (method, params, broad) => {
     admission(method, [OWN_WRITE], params).toEqual({ allowed: true, sessionScope: OWN_WRITE });
@@ -388,8 +388,8 @@ describe("session-scoped method admission", () => {
     ["sessions.delete", { ...ownKey, archivedOnly: true }],
     ["agent", { message: "/reset" }],
     ["tools.invoke", {}],
-    ["aurotroneId.people", {}],
-    ["aurotroneId.authority", {}],
+    ["maxId.people", {}],
+    ["maxId.authority", {}],
     ["plugins.sessionAction", { pluginId: "custom", actionId: "protected" }],
   ] as const)("does not turn the session grant into broader authority for %s", (method, params) => {
     admission(method, [OWN_WRITE], params).toMatchObject({ allowed: false });

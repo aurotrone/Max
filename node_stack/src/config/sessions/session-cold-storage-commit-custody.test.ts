@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
@@ -20,7 +20,7 @@ import { withSessionTranscriptDeltaReader } from "./session-transcript-delta-rea
 it.each(["restore alias", "delta alias", "maintenance replacement"] as const)(
   "refuses %s at the commit grant without further writes and preserves recoverable archive bytes",
   async (operation) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const originalPath = state.statePath("stores", "original.sqlite");
       const replacementPath = state.statePath("stores", "replacement.sqlite");
       const alias = state.statePath("stores", "requested.sqlite");
@@ -51,7 +51,7 @@ it.each(["restore alias", "delta alias", "maintenance replacement"] as const)(
           bytes: fs.readFileSync(path.join(directory, name)),
         }));
       expect(files.length).toBeGreaterThan(0);
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const replacementBytes = fs.readFileSync(replacementPath);
       if (operation !== "maintenance replacement") {
         fs.symlinkSync(originalPath, alias);

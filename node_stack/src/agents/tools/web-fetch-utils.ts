@@ -1,5 +1,5 @@
-import { stripInlineLinks } from "@aurotrone/normalization-core/markdown-plain-text";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { stripInlineLinks } from "@max/normalization-core/markdown-plain-text";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   RAW_TEXT_TAGS,
   readRawTextOpenTagName,
@@ -145,7 +145,7 @@ function formatPreformattedBlock(value: string, extractMode?: ExtractMode): stri
 }
 
 function restorePreformattedBlocks(value: string, state: RenderState): string {
-  return value.replace(/\0(?:\0|aurotrone-pre-(\d+)\0)/g, (_match, index: string | undefined) =>
+  return value.replace(/\0(?:\0|max-pre-(\d+)\0)/g, (_match, index: string | undefined) =>
     index === undefined
       ? "\0"
       : formatPreformattedBlock(state.preBlocks[Number(index)]!, state.extractMode),
@@ -157,7 +157,7 @@ function closeContext(context: RenderContext, parent: RenderContext, state: Rend
     const code = context.parts.join("");
     if (code.trim()) {
       const index = state.preBlocks.push(code) - 1;
-      parent.parts.push(`\n\n\0aurotrone-pre-${index}\0\n\n`);
+      parent.parts.push(`\n\n\0max-pre-${index}\0\n\n`);
     } else {
       parent.parts.push("\n");
     }

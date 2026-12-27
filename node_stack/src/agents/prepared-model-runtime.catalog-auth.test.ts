@@ -22,7 +22,7 @@ const account = {
 const route = {
   identityKey: account.selectedCredential.identityKey,
   modelId: "fixture-model",
-  runtimeId: "aurotrone",
+  runtimeId: "max",
   api: "openai-responses",
   baseUrl: "https://api.openai.com/v1",
 };

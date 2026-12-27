@@ -131,7 +131,7 @@ function dependencyIdentityFixture() {
 
 function fixture(initialize = true, creatorPid = process.pid) {
   const home = realpathSync(tempDirs.make("pr-dependency-cache-"));
-  const cache = join(home, ".cache/aurotrone/pr-dependencies/v3");
+  const cache = join(home, ".cache/max/pr-dependencies/v3");
   if (initialize) {
     withDependencyCacheLock(cache, () => {});
   }
@@ -247,7 +247,7 @@ function recoveryFixture(
       const options = {
         stdio,
         encoding: "utf8" as const,
-        env: { ...env, AUROTRONE_PR_LIFETIME_FILE: created.stdout },
+        env: { ...env, MAX_PR_LIFETIME_FILE: created.stdout },
       };
       const registered = spawnSync(
         requireNodeTool("node"),
@@ -943,7 +943,7 @@ describePosix("frozen PR dependency identity", () => {
         "--input-type=module",
         "-e",
         `process.argv = [process.execPath, 'projection-import', '--recover'];
-process.env.AUROTRONE_PR_DEFER_CACHE_COLLECTION = 'invalid-for-lifetime-import';
+process.env.MAX_PR_DEFER_CACHE_COLLECTION = 'invalid-for-lifetime-import';
 const { projectDependencyInputs } = await import(${JSON.stringify(moduleUrl)});
 console.log(JSON.stringify(projectDependencyInputs([
   '100644 blob fixture\\tpnpm-lock.yaml',

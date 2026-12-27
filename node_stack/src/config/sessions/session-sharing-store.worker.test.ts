@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   observeHostDataSql,
@@ -25,21 +25,21 @@ import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabaseByPathAsync,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import * as agentWorkers from "../../state/aurotrone-agent-worker-store.js";
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabaseByPathAsync,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import * as agentWorkers from "../../state/max-agent-worker-store.js";
 import { emitUserProfilesChanged } from "../../state/user-profile-events.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import {
   loadSessionEntry,
@@ -72,8 +72,8 @@ function memberRow(identityId: string, addedAt: number, addedBy = "owner") {
   return { identityId, addedBy, addedAt };
 }
 
-const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal" }, run);
+const withState = (run: (state: MaxTestState) => Promise<void>) =>
+  withMaxTestState({ scenario: "minimal" }, run);
 const mainScope = (name: string, storePath?: string) => ({
   agentId: "main",
   sessionKey: `agent:main:${name}`,
@@ -111,7 +111,7 @@ it.each(["session.members.list", "session.members.listEvidence"] as const)(
         : [alice, zoe];
       const requestContext = await readContext();
       await getSessionRowProjection(requestContext)!.ensureMaterialized();
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const historyEntered = createDeferredCore();
       const historyContended = createDeferredCore();
       const releaseHistory = createDeferredCore();
@@ -161,14 +161,14 @@ it.each(["session.members.list", "session.members.listEvidence"] as const)(
       expect(await readMembers(scope)).toEqual([alice, memberRow("bob", 4), zoe]);
       const missing = { agentId: "missing", sessionKey: "agent:missing:main" };
       expect(await readMembers(missing)).toEqual([]);
-      expect(fs.existsSync(resolveAurotroneAgentSqlitePath({ agentId: "missing" }))).toBe(false);
+      expect(fs.existsSync(resolveMaxAgentSqlitePath({ agentId: "missing" }))).toBe(false);
     });
   },
 );
 
 it("retains the physical owner and logical partition of a shared member store", async () => {
   await withState(async (state) => {
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: "main",
       path: state.statePath("shared-members.sqlite"),
     });
@@ -264,7 +264,7 @@ it("owns membership snapshot preconditions without a separate transcript pin", a
 
 it("commits aliased worker membership and participant facts before publishing, and rejects stale authority", async () => {
   await withState(async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const alias = state.path("member-alias");
     fs.symlinkSync(path.dirname(database.path), alias, "junction");
     const scope = mainScope("worker-writes", path.join(alias, path.basename(database.path)));
@@ -274,7 +274,7 @@ it("commits aliased worker membership and participant facts before publishing, a
       createdActor: { type: "human" as const, source: "profile" as const, id: "owner" },
     };
     replaceSessionEntrySync(scope, entry);
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const identity = readMaxAgentDatabaseIdentity(database);
     if (typeof identity.identity !== "string") {
       throw new Error("Participant publication proof requires a physical database");
     }
@@ -308,7 +308,7 @@ it("commits aliased worker membership and participant facts before publishing, a
         participantLifecycle(event);
       }
     });
-    await closeAurotroneAgentDatabaseByPathAsync(database.path);
+    await closeMaxAgentDatabaseByPathAsync(database.path);
     const sql = observeHostDataSql();
     try {
       expect(
@@ -367,7 +367,7 @@ it("commits aliased worker membership and participant facts before publishing, a
       expect(actor.snapshot(authority)).toBeUndefined();
       expect((await actor.read(authority)).participants).toEqual(after?.participants);
       expect(sql.queries).toEqual([]);
-      expect(getAurotroneAgentDatabaseIfOpen({ agentId: "main" })).toBeUndefined();
+      expect(getMaxAgentDatabaseIfOpen({ agentId: "main" })).toBeUndefined();
     } finally {
       await actor?.release();
       stop();
@@ -380,7 +380,7 @@ it("commits aliased worker membership and participant facts before publishing, a
 
 it("prepares admitted category keys in one statement and observes committed replacements", async () => {
   await withState(async () => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     setCanonicalSqliteSessionMainKey(database, "main");
     const scope = mainScope("category-preparation", database.path);
     const entry = { sessionId: "category-preparation", updatedAt: 1, category: "Work" };
@@ -416,7 +416,7 @@ it("prepares admitted category keys in one statement and observes committed repl
 
 it("preserves entry changes and skips reassigned categories after preparation", async () => {
   await withState(async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const alias = state.path("category-alias");
     fs.symlinkSync(path.dirname(database.path), alias, "junction");
     const scope = mainScope("category-current", path.join(alias, path.basename(database.path)));
@@ -483,7 +483,7 @@ it.each([
         await addSessionMember(scope, memberRow("guest", 2));
       }
       const initialMembers = mutation === "invitation" ? [] : ["guest"];
-      const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+      const database = openMaxAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
       const aliasedScope = {
         agentId: "other",
         storePath: database.path,
@@ -502,7 +502,7 @@ it.each([
         {
           agentId: scope.agentId,
           storePath: database.path,
-          ...readAurotroneAgentDatabaseIdentity(database),
+          ...readMaxAgentDatabaseIdentity(database),
         },
       ]);
       const changes: SessionRowChange[] = [];
@@ -563,9 +563,9 @@ it.each([
           }),
         );
       let mutations = 0;
-      const original = agentWorkers.openAurotroneAgentSqliteWorkerStore;
+      const original = agentWorkers.openMaxAgentSqliteWorkerStore;
       const open = vi
-        .spyOn(agentWorkers, "openAurotroneAgentSqliteWorkerStore")
+        .spyOn(agentWorkers, "openMaxAgentSqliteWorkerStore")
         .mockImplementation(
           async <Operations extends SqliteWorkerOperations>(
             ...args: Parameters<typeof original>
@@ -597,7 +597,7 @@ it.each([
               mutations++;
               await run();
               if (closeBeforeFailure) {
-                expect(closeAurotroneAgentDatabaseByPath(database.path, database.agentId)).toBe(
+                expect(closeMaxAgentDatabaseByPath(database.path, database.agentId)).toBe(
                   true,
                 );
                 expect(database.db.isOpen).toBe(false);
@@ -666,7 +666,7 @@ it.each([
           expect(projection.membership(database.path, scope.sessionKey)).toEqual([]);
           expect(projection.needsPreparation).toBe(true);
           if (closeBeforeFailure) {
-            await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
+            await closeMaxAgentDatabaseByPathAsync(database.path, database.agentId);
           }
           expect((await readMembers(scope)).map((member) => member.identityId)).toEqual(
             mutation === "invitation" ? ["guest"] : [],
@@ -761,7 +761,7 @@ it.each(["agent", "profile"] as const)(
   "publishes a committed owner assignment through an unrelated %s invalidation",
   async (notice) => {
     await withState(async () => {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const scope = mainScope("scoped-owner-receipt", database.path);
       const entry = {
         sessionId: "scoped-owner-receipt",
@@ -777,7 +777,7 @@ it.each(["agent", "profile"] as const)(
       });
       const previousOwner = ownerRecord("previous-owner", 1);
       assignSessionOwner(scope, { owner: previousOwner.actor, assignedBy, assignedAt: 1 });
-      const source = readAurotroneAgentDatabaseIdentity(database);
+      const source = readMaxAgentDatabaseIdentity(database);
       if (typeof source.identity !== "string") {
         throw new Error("Expected durable owner fixture");
       }

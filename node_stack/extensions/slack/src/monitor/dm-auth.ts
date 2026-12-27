@@ -1,7 +1,7 @@
-import { formatAllowlistMatchMeta } from "aurotrone/plugin-sdk/allow-from";
-import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
-import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatAllowlistMatchMeta } from "max/plugin-sdk/allow-from";
+import { createChannelPairingChallengeIssuer } from "max/plugin-sdk/channel-pairing";
+import { upsertChannelPairingRequest } from "max/plugin-sdk/conversation-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import { formatSlackTarget } from "../target-parsing.js";
 import { resolveSlackAllowListMatch } from "./allow-list.js";
 import type { SlackMonitorContext } from "./context.js";

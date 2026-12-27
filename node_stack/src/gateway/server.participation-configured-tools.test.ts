@@ -4,7 +4,7 @@ import * as admittedContext from "../agents/admitted-run-context.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { withInvitedGuestGateway } from "./guest-session-access.test-support.js";
 
-it("adds a configured plugin to participant defaults and denies aurotrone exact-id dispatch", async ({
+it("adds a configured plugin to participant defaults and denies max exact-id dispatch", async ({
   signal,
 }) => {
   const authorityReads = vi.spyOn(admittedContext, "readAdmittedRunOperatorAuthority");
@@ -56,10 +56,10 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
             outputs.push(output);
           }
           const action = [
-            ["tool_describe", { id: "aurotrone:participant-proof:participant_probe" }],
-            ["dispatch_action", { id: "aurotrone:participant-proof:participant_probe", args: {} }],
-            ["dispatch_action", { id: "aurotrone:core:aurotrone", args: {} }],
-            ["aurotrone", { message: "Restart the Gateway." }],
+            ["tool_describe", { id: "max:participant-proof:participant_probe" }],
+            ["dispatch_action", { id: "max:participant-proof:participant_probe", args: {} }],
+            ["dispatch_action", { id: "max:core:max", args: {} }],
+            ["max", { message: "Restart the Gateway." }],
           ] as const;
           const next = action[step++];
           if (next) {
@@ -110,10 +110,10 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
       expect(JSON.parse(outputs[1]!)).toMatchObject({ owner: false });
       expect(outputs[2]).toMatch(/not found|unknown|unavailable/i);
       expect(outputs[3]).toBe(
-        "aurotrone is outside the tools this run allows. Do not retry aurotrone.",
+        "max is outside the tools this run allows. Do not retry max.",
       );
       expect(listings[0]).toContain("read");
-      expect(listings.every((tools) => tools.includes("aurotrone"))).toBe(true);
+      expect(listings.every((tools) => tools.includes("max"))).toBe(true);
       console.info(
         "native-exact-id-proof",
         JSON.stringify({
@@ -127,7 +127,7 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
     },
     {
       maxInvitedAccess: "send",
-      invitedAlsoAllow: ["participant-proof", "aurotrone"],
+      invitedAlsoAllow: ["participant-proof", "max"],
       tools: {
         allow: [
           "read",
@@ -135,7 +135,7 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
           "tool_search",
           "tool_describe",
           "dispatch_action",
-          "aurotrone",
+          "max",
         ],
         toolSearch: { enabled: true },
       },
@@ -143,9 +143,9 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
         await state.writeJson("participant-plugin/package.json", {
           name: "participant-proof",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson("participant-plugin/aurotrone.plugin.json", {
+        await state.writeJson("participant-plugin/max.plugin.json", {
           id: "participant-proof",
           activation: { onStartup: true },
           contracts: { tools: ["participant_probe"] },

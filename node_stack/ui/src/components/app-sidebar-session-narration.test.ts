@@ -435,8 +435,8 @@ describe("createSidebarNarration", () => {
     advance?: true,
   ];
   const scenario = (name: string, ...steps: Step[]): [string, Step[]] => [name, steps];
-  const internal = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>";
-  const internalEnd = "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+  const internal = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>";
+  const internalEnd = "<<<END_MAX_INTERNAL_CONTEXT>>>";
   const preamble = `Preamble ${"x".repeat(20_000)}`;
   const privateBlock = `${internal}\nprivate runtime text`;
   const longBlock = `Visible setup.\n${internal}\n${"private runtime detail ".repeat(1_000)}`;
@@ -490,7 +490,7 @@ describe("createSidebarNarration", () => {
     ),
     scenario(
       "partial internal delimiter",
-      [chatDelta("Visible setup.\n<<<BEGIN_AUROTRONE_INTERNAL_CONT"), "Visible setup."],
+      [chatDelta("Visible setup.\n<<<BEGIN_MAX_INTERNAL_CONT"), "Visible setup."],
       [chatDelta(undefined, "EXT>>>\nprivate runtime detail"), "Visible setup."],
     ),
     scenario(

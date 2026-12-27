@@ -21,7 +21,7 @@ export function collectGatewayServiceStartRepairIssues(
   const issues: GatewayServiceStartRepairIssue[] = [];
   const servicePort =
     parseTcpPortFromArgs(command.programArguments) ??
-    parseTcpPort(command.environment?.AUROTRONE_GATEWAY_PORT ?? "");
+    parseTcpPort(command.environment?.MAX_GATEWAY_PORT ?? "");
   if (expectedPort !== undefined && servicePort !== null && servicePort !== expectedPort) {
     issues.push({
       message: `service port ${servicePort} does not match current gateway config port ${expectedPort}`,

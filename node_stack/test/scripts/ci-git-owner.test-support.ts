@@ -24,7 +24,7 @@ import {
 import {
   preparePerformanceFixture,
   type PerformanceFixtureOptions,
-} from "./aurotrone-performance-workflow.test-support.js";
+} from "./max-performance-workflow.test-support.js";
 
 type Step = {
   name?: string;
@@ -52,7 +52,7 @@ const ownerSource = read(".github/actions/git-owner/owner.py");
 const basePolicySource = read(".github/actions/ensure-base-commit/policy.py");
 const publisherPolicySource = read(".github/actions/publish-generated-pr/policy.py");
 const fixtureLifetimeFds =
-  '((7,) if os.environ.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(item["fd"] for item in json.loads(os.environ.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))';
+  '((7,) if os.environ.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(item["fd"] for item in json.loads(os.environ.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))';
 
 function readActionSteps(action: string) {
   const input =
@@ -292,8 +292,8 @@ export async function runCiGitStep(options: {
       }
       if (docsPublish) {
         env.GITHUB_SHA = candidate;
-        env.AUROTRONE_DOCS_SYNC_TOKEN = "fixture-docs-token";
-        env.AUROTRONE_DOCS_MDX_CACHE = path.join(root, "docs-mdx-cache.json");
+        env.MAX_DOCS_SYNC_TOKEN = "fixture-docs-token";
+        env.MAX_DOCS_MDX_CACHE = path.join(root, "docs-mdx-cache.json");
         mkdirSync(path.join(workspace, "aurohub-source/.git"), { recursive: true });
         const publish = path.join(workspace, "publish");
         if (options.publishPath === "file") {

@@ -53,7 +53,7 @@ describe("Swarm pipeline backpressure", () => {
         : { status: outcome.status, error: outcome.reason.message });
     `;
       let result: CodeModeWorkerResult = await executor.exec(source, [
-        { callableName: "progress", name: "progress", source: "aurotrone" },
+        { callableName: "progress", name: "progress", source: "max" },
       ]);
       const collectors = new Map<string, string>();
       const progressItems: unknown[] = [];

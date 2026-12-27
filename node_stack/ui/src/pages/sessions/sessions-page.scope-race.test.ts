@@ -385,7 +385,7 @@ describe("sessions page lifecycle", () => {
     });
     const page = await createRenderedPage(context, initial, "all");
     const next = sessionsResult([{ ...target, label: "After edit" }], 2);
-    onTestFinished(() => localStorage.removeItem("aurotrone:sessions:group-by"));
+    onTestFinished(() => localStorage.removeItem("max:sessions:group-by"));
     try {
       page.onGroupByChange("category");
       await page.updateComplete;

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { FsSafeError, type FsSafeErrorCode } from "@aurotrone/fs-safe";
+import { FsSafeError, type FsSafeErrorCode } from "@max/fs-safe";
 import {
   createSecretFileAtomic as createSecretFileAtomicImpl,
   PRIVATE_SECRET_DIR_MODE,
@@ -7,7 +7,7 @@ import {
   tryReadSecretFileSync as tryReadSecretFileSyncImpl,
   writeSecretFileAtomic as writeSecretFileAtomicImpl,
   type SecretFileReadOptions as FsSafeSecretFileReadOptions,
-} from "@aurotrone/fs-safe/secret";
+} from "@max/fs-safe/secret";
 import { resolveUserPath } from "../utils.js";
 import { tightenPrivateDirChain } from "./private-dir-mode.js";
 
@@ -17,7 +17,7 @@ export {
   PRIVATE_SECRET_FILE_MODE,
   readSecretFileSync,
   type SecretFileReadOptions,
-} from "@aurotrone/fs-safe/secret";
+} from "@max/fs-safe/secret";
 
 export async function readSecretFile(
   filePath: string,

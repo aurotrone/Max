@@ -9,15 +9,15 @@ import {
   type AgentHarnessSessionDeletionMutation,
   type AgentHarnessSessionDeletionParams,
   type AgentHarnessV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   combinePreparedNativeSessionBindingAuthority,
   createNativeSessionBindingScope,
   retainNativeSessionGenerationAuthority,
   wrapNativeSessionDeletionMutation,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import { runAgentsApiAttempt, type AgentsApiPromptHistories } from "./agentsapi-attempt.js";
 import { migrateAgentsApiBinding } from "./agentsapi-binding-migration.js";
 import type { AgentsApiCleanupBinding } from "./agentsapi-binding-record.js";
@@ -105,7 +105,7 @@ export function createAgentsApiHarness(runtime: PluginRuntime): AgentHarnessV2 {
     conversationToolPolicySafeDenyTools: [
       "gateway",
       "agents_list",
-      "aurotrone",
+      "max",
       "session_status",
       "progress_card",
       "automations",

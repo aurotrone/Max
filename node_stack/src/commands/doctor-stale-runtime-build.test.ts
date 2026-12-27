@@ -14,7 +14,7 @@ async function makeCheckout(options: {
   head: string;
   immutableBuild?: unknown;
 }): Promise<string> {
-  const root = tempDirs.make("aurotrone-stale-build-");
+  const root = tempDirs.make("max-stale-build-");
   if (options.built) {
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
@@ -30,7 +30,7 @@ async function makeCheckout(options: {
 it("does not recommend rebuilding a host-owned payload with checkout metadata", async () => {
   const root = await makeCheckout({ built: BUILT, head: HEAD });
   await fs.writeFile(
-    path.join(root, "aurotrone-install-owner.json"),
+    path.join(root, "max-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
 
@@ -51,7 +51,7 @@ it("warns when the built commit differs from the checkout commit", async () => {
 });
 
 it.each([
-  ["during an update", { built: BUILT, head: HEAD }, { AUROTRONE_UPDATE_IN_PROGRESS: "1" }],
+  ["during an update", { built: BUILT, head: HEAD }, { MAX_UPDATE_IN_PROGRESS: "1" }],
   ["without build provenance", { head: HEAD }, {}],
   ["when build and checkout match", { built: BUILT, head: BUILT }, {}],
 ])("stays silent %s", async (_label, checkout, env) => {
@@ -71,7 +71,7 @@ it.each([
     severity: "warning",
     message: expect.stringContaining("without an isolated build account"),
     details: immutableBuild,
-    fixHint: expect.stringContaining("https://docs.aurotrone.ai/cli/update"),
+    fixHint: expect.stringContaining("https://docs.max.ai/cli/update"),
   });
   expect(findings).toEqual(warns ? [warning] : []);
 });

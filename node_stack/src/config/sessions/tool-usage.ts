@@ -1,5 +1,5 @@
-import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { normalizeAgentId } from "@max/normalization-core/agent-id";
+import { err, ok } from "@max/normalization-core/result";
 import {
   TOOL_USAGE_RETENTION_MS,
   type ToolUsageCatalogEntry,
@@ -7,15 +7,15 @@ import {
 } from "../../agents/tool-usage.js";
 import { createRetainedAgentDatabaseMatcherFromSnapshot } from "../../state/agent-deletion-discovery.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AgentDatabaseOperations } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { AgentDatabaseOperations } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { prepareSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { resolveSessionStorePathForScope } from "./session-store-path.js";
 import { sessionStoreLane } from "./session-transcript-worker-resources.js";
@@ -25,7 +25,7 @@ import type { AgentToolUsageImportResult, AgentToolUsageStatus } from "./tool-us
 
 export type AgentToolUsageOptions = {
   agentId: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   now?: number;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;
@@ -40,28 +40,28 @@ type UsageOperation = Extract<keyof AgentDatabaseOperations, `toolUsage.${string
 
 function withDatabase<T>(
   input: AgentToolUsageOptions,
-  operation: (options: AurotroneAgentDatabaseOptions, assertCurrent: () => void) => Promise<T>,
+  operation: (options: MaxAgentDatabaseOptions, assertCurrent: () => void) => Promise<T>,
 ): Promise<T> {
   const env = cloneEnvWithPlatformSemantics(input.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const agentId = normalizeAgentId(input.agentId);
   input.assertCurrent?.();
   const options = { agentId, env };
   return operation(
-    { ...options, path: resolveAurotroneAgentSqlitePath(options) },
+    { ...options, path: resolveMaxAgentSqlitePath(options) },
     input.assertCurrent ?? (() => {}),
   );
 }
 
 async function runUsageOperation<Key extends UsageOperation>(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   assertCurrent: () => void,
   type: Key,
   input: AgentDatabaseOperations[Key]["input"],
   create: boolean,
 ): Promise<{ value: AgentDatabaseOperations[Key]["output"] } | undefined> {
   assertCurrent();
-  const captured = captureAurotroneAgentDatabaseExecutionAsync(
+  const captured = captureMaxAgentDatabaseExecutionAsync(
     options,
     {},
     create ? "inherit" : undefined,
@@ -71,7 +71,7 @@ async function runUsageOperation<Key extends UsageOperation>(
   );
   const source = createSessionWorkerExecutionSource(assertCurrent, "Tool usage database changed");
   try {
-    return await runAurotroneAgentWorkerWrite(options, async () => {
+    return await runMaxAgentWorkerWrite(options, async () => {
       const acquired = await captured;
       if (!acquired.ok) {
         throw acquired.error;
@@ -93,7 +93,7 @@ async function runUsageOperation<Key extends UsageOperation>(
 }
 
 async function write<Key extends UsageOperation>(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   assertCurrent: () => void,
   type: Key,
   input: AgentDatabaseOperations[Key]["input"],
@@ -243,7 +243,7 @@ export async function pruneRegisteredAgentToolUsage(input: {
   assertCurrent: () => void;
 }) {
   const env = cloneEnvWithPlatformSemantics(input.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const { snapshot } = await prepareAgentDatabaseDeletionSnapshotRead(
     { env },
     "runtime-discovery",
@@ -259,7 +259,7 @@ export async function pruneRegisteredAgentToolUsage(input: {
   for (const entry of entries) {
     input.assertCurrent();
     if (
-      entry.schemaVersion !== AUROTRONE_AGENT_SCHEMA_VERSION ||
+      entry.schemaVersion !== MAX_AGENT_SCHEMA_VERSION ||
       retained(entry.path, entry.agentId)
     ) {
       continue;

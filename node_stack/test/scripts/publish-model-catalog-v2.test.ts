@@ -5,7 +5,7 @@ import {
   parseRemoteModelCatalogBundle,
   parseRemoteModelCatalogBundleV2,
   type RemoteModelCatalogBundle,
-} from "@aurotrone/model-catalog-core";
+} from "@max/model-catalog-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assembleVersionedModelCatalogBundle,
@@ -25,13 +25,13 @@ afterEach(() => {
 });
 
 function fixtureRoot(videoOnlySeeds = 0) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-catalog-v2-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-catalog-v2-"));
   roots.push(root);
   const dir = path.join(root, "extensions", "fixture");
   fs.mkdirSync(dir, { recursive: true });
   const seeds = Array.from({ length: 100 }, (_, index) => ({ id: `seed-${index}` }));
   fs.writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       providers: [
         "anthropic",

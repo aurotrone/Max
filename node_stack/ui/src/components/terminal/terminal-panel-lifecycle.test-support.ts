@@ -12,7 +12,7 @@ import {
   defineTestTerminalPanelElement,
   type CreateGhosttyTerminalMock,
 } from "./terminal-panel.test-support.ts";
-import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
+import type { MaxTerminalPanel } from "./terminal-panel.ts";
 
 export function panelFixture() {
   const create: CreateGhosttyTerminalMock = vi.fn();
@@ -30,14 +30,14 @@ export function panelFixture() {
   return {
     create,
     terminals,
-    mount: (props: Partial<AurotroneTerminalPanel>, open = true) =>
+    mount: (props: Partial<MaxTerminalPanel>, open = true) =>
       mountPanel(tag, { available: true, ...props }, open),
   };
 }
 
 export function queueCatalog(catalog: CatalogSessionKey, agentId = "ops") {
   sessionStorage.setItem(
-    "aurotrone.terminal.actions.v1",
+    "max.terminal.actions.v1",
     JSON.stringify([{ kind: "catalog", agentId, catalog }]),
   );
 }
@@ -48,7 +48,7 @@ export function panelTestStorage(
   afterUnmount: () => void | Promise<void> = () => {},
   beforeUnmount = () => {},
 ) {
-  beforeAll(async () => void (await import("@aurotrone/libterminal/browser")));
+  beforeAll(async () => void (await import("@max/libterminal/browser")));
   beforeEach(async () => {
     preserveDocumentStyle();
     if (timers) {
@@ -77,11 +77,11 @@ export const panelButton = (panel: HTMLElement, selector = ".tabstrip-new") =>
 export const waitForPanelReady = (panel: HTMLElement) =>
   waitForFast(() => expect(panelButton(panel)?.disabled).toBe(false));
 
-export function togglePanel(panel: AurotroneTerminalPanel, detail: TerminalPanelToggleDetail) {
-  panel.handleToggleRequest(new CustomEvent("aurotrone:terminal-toggle", { detail }));
+export function togglePanel(panel: MaxTerminalPanel, detail: TerminalPanelToggleDetail) {
+  panel.handleToggleRequest(new CustomEvent("max:terminal-toggle", { detail }));
 }
 
-export function mountPanel(tag: string, props: Partial<AurotroneTerminalPanel>, open = true) {
+export function mountPanel(tag: string, props: Partial<MaxTerminalPanel>, open = true) {
   const panel = Object.assign(createTestTerminalPanel(tag), props);
   document.body.append(panel);
   if (open && !panel.terminalPanelOpen) {

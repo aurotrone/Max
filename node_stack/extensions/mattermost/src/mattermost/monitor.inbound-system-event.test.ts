@@ -6,20 +6,20 @@ import path from "node:path";
 import {
   buildChannelInboundEventContext,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+} from "max/plugin-sdk/channel-inbound-debounce";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
 import {
   createPluginRuntimeMock,
   createTestInboundDebounceFlush,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createRuntimeEnv as testRuntime } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { createRuntimeEnv as testRuntime } from "max/plugin-sdk/plugin-test-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
+import { WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { useIngressFixtureCleanup } from "../../../test-support/ingress-fixture-cleanup.test-support.js";
@@ -30,7 +30,7 @@ import { registerMattermostIngressDebounceTests } from "./monitor.ingress-deboun
 import { monitorMattermostProvider } from "./monitor.js";
 import { registerMattermostPreviewDeliveryTests } from "./monitor.preview-delivery.test-support.js";
 import { registerMattermostPreviewPolicyTests } from "./monitor.preview-policy.test-support.js";
-import type { HistoryEntry, AurotroneConfig, ReplyPayload } from "./runtime-api.js";
+import type { HistoryEntry, MaxConfig, ReplyPayload } from "./runtime-api.js";
 
 const mockState = vi.hoisted(() => ({
   abortController: undefined as AbortController | undefined,
@@ -57,8 +57,8 @@ const mockState = vi.hoisted(() => ({
   updateMattermostPost: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>();
   return {
     ...actual,
     WebSocket: Object.assign(
@@ -70,13 +70,13 @@ vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>()),
   getGlobalHookRunner: mockState.getGlobalHookRunner,
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return {
     ...actual,
     createChannelProgressDraftCompositor: (
@@ -174,7 +174,7 @@ vi.mock("./runtime-api.js", async (importOriginal) => ({
     readStoreForDmPolicy: vi.fn(async () => []),
     upsertPairingRequest: vi.fn(async () => ({ code: "123456", created: true })),
   })),
-  createChannelMessageReplyPipeline: vi.fn((params: { cfg: AurotroneConfig }) => ({
+  createChannelMessageReplyPipeline: vi.fn((params: { cfg: MaxConfig }) => ({
     onModelSelected: vi.fn(),
     typingCallbacks: {},
     resolveResponsePrefix: () => params.cfg.channels?.mattermost?.responsePrefix,
@@ -190,7 +190,7 @@ vi.mock("./send.js", async (importOriginal) => ({
 }));
 
 function installRuntime(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   routeOverride?: {
     accountId?: string;
     agentId?: string;
@@ -246,7 +246,7 @@ function installRuntime(
       );
       mockState.deliveryPlanObserver(turn.delivery.observeMessageSent);
       await recordInboundSession({
-        storePath: "/tmp/aurotrone-test-sessions.json",
+        storePath: "/tmp/max-test-sessions.json",
         sessionKey: turn.ctxPayload.SessionKey ?? turn.route.sessionKey,
         ctx: turn.ctxPayload,
         groupResolution: turn.record?.groupResolution,
@@ -332,7 +332,7 @@ function installRuntime(
         }),
       },
       session: {
-        resolveStorePath: () => "/tmp/aurotrone-test-sessions.json",
+        resolveStorePath: () => "/tmp/max-test-sessions.json",
         recordInboundSession,
       },
       inbound: {
@@ -352,7 +352,7 @@ function installRuntime(
   });
 }
 
-const testConfig: AurotroneConfig = {
+const testConfig: MaxConfig = {
   channels: {
     mattermost: {
       enabled: true,
@@ -364,7 +364,7 @@ const testConfig: AurotroneConfig = {
     },
   },
 };
-const botUser = { id: "bot-user", username: "aurotrone", update_at: 1 };
+const botUser = { id: "bot-user", username: "max", update_at: 1 };
 const publicChannel = {
   id: "chan-1",
   name: "town-square",
@@ -374,9 +374,9 @@ const publicChannel = {
 };
 
 function mattermostConfig(
-  mattermost: Partial<NonNullable<NonNullable<AurotroneConfig["channels"]>["mattermost"]>>,
-  config: AurotroneConfig = {},
-): AurotroneConfig {
+  mattermost: Partial<NonNullable<NonNullable<MaxConfig["channels"]>["mattermost"]>>,
+  config: MaxConfig = {},
+): MaxConfig {
   return {
     ...config,
     channels: {
@@ -391,7 +391,7 @@ vi.mock("../runtime.js", () => ({
   getOptionalMattermostRuntime: () => mockState.runtimeCore,
 }));
 
-function startTestMonitor(config: AurotroneConfig = testConfig) {
+function startTestMonitor(config: MaxConfig = testConfig) {
   const socket = new FakeWebSocket();
   const abortController = new AbortController();
   mockState.createWebSocket.mockReturnValue(socket);
@@ -427,7 +427,7 @@ async function withIngressQueue(
   }) => Promise<void>,
 ) {
   const stateDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mattermost-abandon-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-mattermost-abandon-")),
   );
   const activeProviders: Array<ReturnType<typeof startTestMonitor>> = [];
   const errors: unknown[] = [];
@@ -466,8 +466,8 @@ async function withIngressQueue(
   mockState.ingressQueue = undefined;
   try {
     // Provider shutdown does not join the database resources that own this directory.
-    await sqliteRuntimeTesting.closeAurotroneStateDatabaseByPathAsync(
-      path.join(stateDir, "state", "aurotrone.sqlite"),
+    await sqliteRuntimeTesting.closeMaxStateDatabaseByPathAsync(
+      path.join(stateDir, "state", "max.sqlite"),
     );
     await fs.rm(stateDir, { recursive: true, force: true });
   } catch (error) {
@@ -483,7 +483,7 @@ async function withIngressQueue(
   }
 }
 
-async function openMonitor(config: AurotroneConfig = testConfig) {
+async function openMonitor(config: MaxConfig = testConfig) {
   const provider = startTestMonitor(config);
   await vi.waitFor(() => expect(provider.socket.listenerCount("open")).toBeGreaterThan(0));
   provider.socket.emit("open");
@@ -500,7 +500,7 @@ async function emitMattermostChannelPost(
 
 async function receivePost(
   post: Parameters<typeof emitMattermostChannelPost>[1],
-  config: AurotroneConfig = testConfig,
+  config: MaxConfig = testConfig,
 ): Promise<ChannelInboundTurnPlan["ctxPayload"] | undefined> {
   const { socket, abortController, stop } = await openMonitor(config);
   mockState.abortController = abortController;
@@ -881,10 +881,10 @@ describe("mattermost inbound user posts", () => {
   );
 
   it("dispatches a bare bot mention as a wake event", async () => {
-    const ctx = await receivePost({ id: "post-bare-mention", message: "@aurotrone" });
+    const ctx = await receivePost({ id: "post-bare-mention", message: "@max" });
     expect(mockState.dispatchInboundMessage).toHaveBeenCalledTimes(1);
     expect(ctx).toMatchObject({
-      BodyForAgent: "@aurotrone",
+      BodyForAgent: "@max",
       MessageSid: "post-bare-mention",
       OriginatingChannel: "mattermost",
       Provider: "mattermost",
@@ -904,7 +904,7 @@ describe("mattermost inbound user posts", () => {
       shouldHandleTextCommands: () => true,
     });
     const ctx = await receivePost(
-      { id: "post-mention-command", message: "@aurotrone /reset" },
+      { id: "post-mention-command", message: "@max /reset" },
       config,
     );
     expect(mockState.dispatchInboundMessage).toHaveBeenCalledTimes(1);
@@ -1031,7 +1031,7 @@ describe("mattermost inbound user posts", () => {
       expect(runtimeCore.channel.session.recordInboundSession).toHaveBeenCalledTimes(1);
       const [record] = runtimeCore.channel.session.recordInboundSession.mock.calls.at(0) ?? [];
       expect(record).toMatchObject({
-        storePath: "/tmp/aurotrone-test-sessions.json",
+        storePath: "/tmp/max-test-sessions.json",
         sessionKey,
         updateLastRoute: {
           sessionKey,
@@ -1074,7 +1074,7 @@ describe("mattermost inbound user posts", () => {
       await emitMattermostChannelPost(provider.socket, {
         id: "question",
         senderId: "user-2",
-        message: "@aurotrone Which day?",
+        message: "@max Which day?",
       });
       const { ctx, replyOptions } = mockState.dispatchInboundMessage.mock.calls[0]![0];
       const rows: HistoryEntry[] = ctx.InboundHistory ?? [];
@@ -1101,11 +1101,11 @@ describe("mattermost inbound user posts", () => {
       id: "waiting-dm",
       channel_id: "chan-1",
       user_id: "user-1",
-      message: "@aurotrone\n  OLD",
+      message: "@max\n  OLD",
     };
     const request = vi.fn(async (): Promise<MattermostPost> => ({
       ...original,
-      message: "@aurotrone\n  NEW  ",
+      message: "@max\n  NEW  ",
     }));
     mockState.createMattermostClient.mockReturnValue({ request });
     mockState.resolveChannelInfo.mockResolvedValue({ ...publicChannel, type: "D" });

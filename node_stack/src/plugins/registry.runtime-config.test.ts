@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { queryObjects } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listRegisteredAgentHarnesses,
@@ -17,9 +17,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { resolveUserPath } from "../utils.js";
 import {
@@ -177,7 +177,7 @@ describe("plugin registration runtime admission", () => {
         expect(await inspector.listClaims()).toEqual(claims);
       } finally {
         await owner.dispose();
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
       }
     });
   });
@@ -474,19 +474,19 @@ describe("plugin registry runtime config scope", () => {
     const fixture = registered("untrusted-plugin");
     const { api } = fixture;
 
-    api.registerAgentHarness(createHarness("aurotrone"));
+    api.registerAgentHarness(createHarness("max"));
 
     expectRejectedHarness(
       fixture,
-      'agent harness id "aurotrone" is reserved for the built-in runtime',
+      'agent harness id "max" is reserved for the built-in runtime',
     );
   });
 
   it("binds native compaction to the official global Codex harness", async () => {
     const { builder, api, owner } = registered("codex", {
-      source: "/plugins/node_modules/@aurotrone/codex/index.js",
+      source: "/plugins/node_modules/@max/codex/index.js",
       origin: "global",
-      packageName: "@aurotrone/codex",
+      packageName: "@max/codex",
     });
     const nativeCompaction = vi.fn(async () => ({ ok: true, compacted: true }));
     const options = { nativeCompaction };
@@ -527,7 +527,7 @@ describe("plugin registry runtime config scope", () => {
   );
 
   it("resolves plugin API paths against the plugin root", () => {
-    const pluginRoot = path.join(os.tmpdir(), "aurotrone-plugins", "demo");
+    const pluginRoot = path.join(os.tmpdir(), "max-plugins", "demo");
     const { api } = registered("path-plugin", {
       name: "Path Plugin",
       source: path.join(pluginRoot, "index.js"),
@@ -538,14 +538,14 @@ describe("plugin registry runtime config scope", () => {
     expect(api.resolvePath("data/cache.json")).toBe(path.join(pluginRoot, "data", "cache.json"));
     expect(api.resolvePath("./data/cache.json")).toBe(path.join(pluginRoot, "data", "cache.json"));
     expect(api.resolvePath(absolute)).toBe(absolute);
-    expect(api.resolvePath("~/aurotrone/plugin.txt")).toBe(resolveUserPath("~/aurotrone/plugin.txt"));
+    expect(api.resolvePath("~/max/plugin.txt")).toBe(resolveUserPath("~/max/plugin.txt"));
   });
 
   it("adds plugin context to lazy runtime resolution failures", () => {
     vi.spyOn(sdkAlias, "resolvePluginRuntimeModulePathWithDiagnostics").mockReturnValue({
-      modulePath: "/tmp/aurotrone-loader.js",
-      packageRoot: "/tmp/aurotrone-package",
-      candidates: ["/tmp/aurotrone-runtime.js"],
+      modulePath: "/tmp/max-loader.js",
+      packageRoot: "/tmp/max-package",
+      candidates: ["/tmp/max-runtime.js"],
       resolvedPath: null,
       error: "fixture runtime is missing",
     });
@@ -558,18 +558,18 @@ describe("plugin registry runtime config scope", () => {
       /(?=.*Unable to resolve plugin runtime module)(?=.*pluginRuntimeContext=pluginId:diagnostic-plugin)(?=.*property:channel)(?=.*source:\/plugins\/diagnostic-plugin\/index.js)/s,
     );
     expect(read).toThrow(
-      "loader=/tmp/aurotrone-loader.js; packageRoot=/tmp/aurotrone-package; pluginSdkResolution=src; candidates=/tmp/aurotrone-runtime.js; resolverError=fixture runtime is missing",
+      "loader=/tmp/max-loader.js; packageRoot=/tmp/max-package; pluginSdkResolution=src; candidates=/tmp/max-runtime.js; resolverError=fixture runtime is missing",
     );
   });
 
   it("runs config helpers with the owning plugin scope", async () => {
     const scope = scopeCapture("legacy-plugin");
-    const config = {} as AurotroneConfig;
+    const config = {} as MaxConfig;
     const replaceResult = {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       previousHash: null,
       persistedHash: "persisted-hash",
-      snapshot: { path: "/tmp/aurotrone.json" },
+      snapshot: { path: "/tmp/max.json" },
       nextConfig: config,
       afterWrite: { mode: "auto" },
       followUp: { mode: "auto", requiresRestart: false },

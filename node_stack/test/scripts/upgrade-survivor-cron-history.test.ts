@@ -10,7 +10,7 @@ import {
 } from "../../scripts/e2e/lib/upgrade-survivor/legacy-operator-cron-history.mjs";
 import { migrateLegacyCronRunLogsToTaskRuns } from "../../src/infra/state-migrations.cron-run-logs.js";
 import { packToArchive } from "../../src/plugins/test-helpers/archive-fixtures.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../src/state/max-state-schema.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
   readJson,
@@ -39,16 +39,16 @@ async function prepare(version = "2026.9.4") {
   ] as const) {
     mkdirSync(path.join(directory, "dist"), { recursive: true });
     writeJson(path.join(directory, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: packageVersion,
       type: "module",
-      aurotrone: { schemaVersions: { state: stateSchema } },
+      max: { schemaVersions: { state: stateSchema } },
     });
     writeJson(path.join(directory, "dist/build-info.json"), { fixture: directory });
   }
-  const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state/max.sqlite");
   const db = new DatabaseSync(databasePath);
-  db.exec(AUROTRONE_STATE_SCHEMA_SQL);
+  db.exec(MAX_STATE_SCHEMA_SQL);
   db.exec(`PRAGMA user_version = ${schema}`);
   db.close();
   writeJson(path.join(artifacts, "legacy-operator-baseline.json"), {
@@ -57,8 +57,8 @@ async function prepare(version = "2026.9.4") {
   const tarball = path.join(root, "candidate.tgz");
   await packToArchive({ pkgDir: candidate, outDir: root, outName: "candidate.tgz" });
   seedCronHistory(stateDir, artifacts, baseline, tarball);
-  const entry = path.join(candidate, "aurotrone.mjs");
-  const updater = path.join(baseline, "aurotrone.mjs");
+  const entry = path.join(candidate, "max.mjs");
+  const updater = path.join(baseline, "max.mjs");
   const preloads = [path.resolve("scripts/tsx.mjs"), diagnostics, helper].flatMap((file) => [
     "--import",
     file,
@@ -81,7 +81,7 @@ async function prepare(version = "2026.9.4") {
     db.close();
     if (updating) {
       execFileSync(process.execPath, ${JSON.stringify([...preloads, entry, "doctor", "--fix", "--non-interactive"])}, {
-        env: { ...process.env, FIXTURE_IMPORT: '0', AUROTRONE_UPDATE_IN_PROGRESS: '1' },
+        env: { ...process.env, FIXTURE_IMPORT: '0', MAX_UPDATE_IN_PROGRESS: '1' },
         stdio: 'inherit',
       });
     }
@@ -105,10 +105,10 @@ async function prepare(version = "2026.9.4") {
       ],
       {
         ...process.env,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: observations,
-        AUROTRONE_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE: path.join(
+        MAX_STATE_DIR: stateDir,
+        MAX_UPDATE_IN_PROGRESS: "1",
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: observations,
+        MAX_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE: path.join(
           artifacts,
           "legacy-operator-cron-history.json",
         ),
@@ -208,7 +208,7 @@ it("rejects parent-side import even when canonical task rows and Doctor exit are
   const captured = runProcess(
     process.execPath,
     [diagnostics, "capture", fixture.artifacts, "assert-retained-cron-doctor", "1"],
-    { ...process.env, AUROTRONE_STATE_DIR: fixture.stateDir },
+    { ...process.env, MAX_STATE_DIR: fixture.stateDir },
   );
   expect(captured.status, captured.stderr).toBe(0);
   const published = path.join(fixture.artifacts, "published");

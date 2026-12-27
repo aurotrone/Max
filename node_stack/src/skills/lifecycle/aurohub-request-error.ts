@@ -16,7 +16,7 @@ export function formatAuroHubSkillRequestError(
       error.requestPath.endsWith(`${skillPath}/install`) ||
       error.requestPath.endsWith(`${skillPath}/verify`))
   ) {
-    return `Skill "${params.slug}" not found on AuroHub. Run \`${formatCliCommand(`aurotrone skills search ${params.slug}`)}\` to find the right skill reference.`;
+    return `Skill "${params.slug}" not found on AuroHub. Run \`${formatCliCommand(`max skills search ${params.slug}`)}\` to find the right skill reference.`;
   }
   const action = params.operation === "install" ? "installing" : "verifying";
   if (error.status === 401) {

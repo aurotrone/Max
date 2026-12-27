@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { TOOL_REPEAT_LIMIT_CODE } from "../../../../packages/agent-core/src/tool-repeat-guard.js";
 import type { SourceReplyDeliveryMode } from "../../../auto-reply/get-reply-options.types.js";
 import { buildProviderLoginRecovery } from "../../../auto-reply/provider-login-recovery.js";
@@ -14,7 +14,7 @@ import {
 import { parseReplyDirectives } from "../../../auto-reply/reply/reply-directives.js";
 import type { ReasoningLevel, ThinkLevel, VerboseLevel } from "../../../auto-reply/thinking.js";
 import { applyAssistantDeliveryDirectives } from "../../../config/sessions/transcript-assistant-delivery.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readAgentAssistantSource } from "../../../infra/agent-events.js";
 import { hasReplyPayloadContent } from "../../../interactive/payload.js";
 import type { AssistantHistoryMessage } from "../../../llm/types.js";
@@ -118,7 +118,7 @@ export function buildEmbeddedRunPayloads(params: {
   currentAssistant?: AssistantHistoryMessage | null;
   agentTerminal?: EmbeddedRunAttemptResult["agentTerminal"];
   lastToolError?: ToolErrorSummary;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sandboxRuntime?: EmbeddedRunAttemptResult["sandboxRuntime"];
   isCronTrigger?: boolean;
   sessionKey: string;
@@ -226,7 +226,7 @@ export function buildEmbeddedRunPayloads(params: {
       currentAssistant ?? (nonEmptyAssistantTexts.length === 1 ? undefined : lastAssistant);
     const assistantForPayload = keptAnswer?.assistant ?? terminalAssistant;
     const assistantMessageIndex = keptAnswer?.messageIndex ?? terminalMessageIndex;
-    const storedDelivery = assistantForPayload?.aurotroneDelivery;
+    const storedDelivery = assistantForPayload?.maxDelivery;
     const lastAssistantStopReason = assistantForPayload?.stopReason;
     const lastAssistantErrored = lastAssistantStopReason === "error";
     const lastAssistantAborted = lastAssistantStopReason === "aborted";

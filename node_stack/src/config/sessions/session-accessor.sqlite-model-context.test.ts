@@ -7,11 +7,11 @@ import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-messa
 import { enableNodeSqliteKyselyStatementCache } from "../../infra/kysely-sync-cache-state.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   appendTranscriptEvent,
   appendTranscriptMessage,
@@ -44,7 +44,7 @@ async function seedScope(state: { statePath(name: string): string }, sessionId: 
 }
 
 it("streams long full-fidelity contexts and closes early readers", () =>
-  withAurotroneTestState({ label: "context-payload-cursors" }, async (state) => {
+  withMaxTestState({ label: "context-payload-cursors" }, async (state) => {
     const scope = await seedScope(state, "cursors");
     const messages = Array.from({ length: 820 }, (_, index) => ({
       role: "user" as const,
@@ -82,11 +82,11 @@ it("streams long full-fidelity contexts and closes early readers", () =>
   }));
 
 it("retains accepted background artifacts across bounded placement and compaction without rewriting legacy history", () =>
-  withAurotroneTestState({ label: "background-result-placement" }, async (state) => {
+  withMaxTestState({ label: "background-result-placement" }, async (state) => {
     const scope = await seedScope(state, "placement");
     const manager = await SessionManager.openAsync(scope);
     const legacy = makeAgentAssistantMessage({
-      provider: "aurotrone",
+      provider: "max",
       model: "automation-result",
       content: [{ type: "text", text: "Legacy result" }],
     });
@@ -95,7 +95,7 @@ it("retains accepted background artifacts across bounded placement and compactio
       ...legacy,
       content: [{ type: "text" as const, text: "Deferred result" }],
       excludeFromContext: true,
-      aurotroneModelPlacement: "pending",
+      maxModelPlacement: "pending",
     };
     const resultId = await manager.appendMessageAsync(pending);
     assert(resultId);
@@ -173,19 +173,19 @@ it("retains accepted background artifacts across bounded placement and compactio
 it.each(["missing", "unknown"] as const)(
   "honors resets with %s identity facts when bounding background results",
   (identity) =>
-    withAurotroneTestState({ label: `background-reset-${identity}` }, async (state) => {
+    withMaxTestState({ label: `background-reset-${identity}` }, async (state) => {
       const scope = await seedScope(state, "placement");
       await SessionManager.openAsync(scope);
       await appendTranscriptMessage(scope, {
         eventId: "pending",
         message: {
           ...makeAgentAssistantMessage({
-            provider: "aurotrone",
+            provider: "max",
             model: "automation-result",
             content: [{ type: "text", text: "Result before reset" }],
           }),
           excludeFromContext: true,
-          aurotroneModelPlacement: "pending",
+          maxModelPlacement: "pending",
         },
       });
       await appendTranscriptEvent(scope, {
@@ -199,7 +199,7 @@ it.each(["missing", "unknown"] as const)(
       });
       await waitForSessionTranscriptProjection(scope);
       if (identity === "unknown") {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           ({ db }) => {
             const changed = db
               .prepare(
@@ -221,7 +221,7 @@ it.each(["missing", "unknown"] as const)(
 );
 
 it("keeps stored and subsequent model contexts detached from caller mutations", () =>
-  withAurotroneTestState({ label: "model-context-payload-ownership" }, async (state) => {
+  withMaxTestState({ label: "model-context-payload-ownership" }, async (state) => {
     const scope = await seedScope(state, "payload-ownership");
     const manager = await SessionManager.openAsync(scope);
     const retainedId = await manager.appendMessageAsync({
@@ -270,7 +270,7 @@ it("keeps stored and subsequent model contexts detached from caller mutations", 
   }));
 
 it("reuses only unchanged model context without page receipts", () =>
-  withAurotroneTestState({ label: "context-without-receipts" }, async (state) => {
+  withMaxTestState({ label: "context-without-receipts" }, async (state) => {
     const scope = await seedScope(state, "receipts");
     await appendTranscriptMessage(scope, {
       message: { role: "user", content: "hello", timestamp: 1 },
@@ -284,7 +284,7 @@ it("reuses only unchanged model context without page receipts", () =>
     try {
       expect(read()).toEqual(first);
       expect(sql.queries.some((query) => query.includes("model_bytes"))).toBe(false);
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         (database) => touchTranscriptMutationInTransaction(database, scope.sessionId),
         toDatabaseOptions(resolveSqliteTranscriptScope(scope)),
       );
@@ -296,7 +296,7 @@ it("reuses only unchanged model context without page receipts", () =>
   }));
 
 it("retains model context navigation snapshots across interleaved sessions on one connection", () =>
-  withAurotroneTestState({ label: "interleaved-navigation-lru" }, async (state) => {
+  withMaxTestState({ label: "interleaved-navigation-lru" }, async (state) => {
     const scopeA = await seedScope(state, "interleaved-a");
     const scopeB = await seedScope(state, "interleaved-b");
     await appendTranscriptMessage(scopeA, {
@@ -322,7 +322,7 @@ it("retains model context navigation snapshots across interleaved sessions on on
   }));
 
 it("reuses fixed prepared SQL across varying model-context batch sizes and tool-result omissions", () =>
-  withAurotroneTestState({ label: "fixed-model-context-sql" }, async (state) => {
+  withMaxTestState({ label: "fixed-model-context-sql" }, async (state) => {
     const seedTurns = async (sessionId: string, turns: number) => {
       const scope = await seedScope(state, sessionId);
       const events: Record<string, unknown>[] = [{ type: "session", id: sessionId, version: 3 }];
@@ -378,7 +378,7 @@ it("reuses fixed prepared SQL across varying model-context batch sizes and tool-
     const small = await seedTurns("fixed-sql-small", 3);
     const medium = await seedTurns("fixed-sql-medium", 4);
     const large = await seedTurns("fixed-sql-large", 6);
-    const db = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptScope(small))).db;
+    const db = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteTranscriptScope(small))).db;
     enableNodeSqliteKyselyStatementCache(requireNativeSqliteDatabase(db));
 
     const extractToolTexts = (events: unknown[]) =>
@@ -460,7 +460,7 @@ it("reuses fixed prepared SQL across varying model-context batch sizes and tool-
   }));
 
 it("validates linear active suffix appends without scanning the full transcript history", () =>
-  withAurotroneTestState({ label: "fast-prefix-context-validation" }, async (state) => {
+  withMaxTestState({ label: "fast-prefix-context-validation" }, async (state) => {
     const scope = await seedScope(state, "fast-prefix-session");
     await replaceTranscriptEvents(scope, [
       { type: "session", id: scope.sessionId, version: 3 },

@@ -3,12 +3,12 @@ import { jsonScannedValue } from "../../infra/database-engine/json-values.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { scanJsonObjectFields } from "../../state/json-predicate-fields.js";
-import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/aurotrone-agent-db-additive-columns.js";
+import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/max-agent-db-additive-columns.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { ensureColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { ensureColumn } from "../../state/max-state-db-schema-helpers.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   publishSessionEntryCacheInvalidation,
@@ -39,7 +39,7 @@ function metadataAuthorityEntry(entry: SessionMetadataExpectedEntry): SessionMet
 }
 
 export function sessionMetadataExpectedEntryMatches(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   expectedEntry: SessionMetadataExpectedEntry,
 ): boolean {
@@ -51,7 +51,7 @@ export function sessionMetadataExpectedEntryMatches(
 }
 
 export function replaceSessionOwnerInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   owner: SessionOwnerAssignment | undefined,
   postimages?: SessionEntryWritePostimages,
@@ -131,7 +131,7 @@ export function assignSessionOwner(
     assignedBy: params.assignedBy,
     assignedAt: params.assignedAt ?? Date.now(),
   };
-  const updated = runAurotroneAgentWriteTransaction(
+  const updated = runMaxAgentWriteTransaction(
     (database) => {
       params.assertCurrent?.();
       if (

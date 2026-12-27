@@ -15,18 +15,18 @@ afterEach(() => {
 async function withState(
   run: (params: { agentDir: string; configPath: string }) => Promise<void>,
 ): Promise<void> {
-  await withTestDir({ prefix: "aurotrone-lifecycle-action-preflight-" }, async (root) => {
+  await withTestDir({ prefix: "max-lifecycle-action-preflight-" }, async (root) => {
     const stateDir = path.join(root, "state");
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     const agentDir = path.join(stateDir, "agents", "main", "agent");
     await fs.mkdir(agentDir, { recursive: true });
     await fs.writeFile(configPath, "{}\n");
     vi.stubEnv("HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     resetConfigRuntimeState();
     await run({ agentDir, configPath });
-    await expect(fs.access(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+    await expect(fs.access(path.join(stateDir, "state", "max.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
@@ -69,7 +69,7 @@ it("validates plugins only for actions that start the service", async () => {
     const pluginRoot = path.join(path.dirname(configPath), "migration-fixture");
     await fs.mkdir(pluginRoot);
     await fs.writeFile(path.join(pluginRoot, "index.js"), "export default {};\n");
-    await writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
+    await writeJson(path.join(pluginRoot, "max.plugin.json"), {
       id: "migration-fixture",
       configSchema: {
         type: "object",
@@ -93,7 +93,7 @@ it("validates plugins only for actions that start the service", async () => {
 
     await writeJson(configPath, { ...config, meta: { lastTouchedVersion: "9999.1.1" } });
     expect((await preflight("stop"))?.message).toContain(
-      "Config was last written by Aurotrone 9999.1.1",
+      "Config was last written by Max 9999.1.1",
     );
   });
 });
@@ -111,10 +111,10 @@ it.each(["start", "stop", "uninstall"] as const)(
       const failure = await preflight(action);
 
       expect(failure?.message).toContain(
-        'aurotrone.json:3 — gateway.mode: Invalid input (allowed: "local", "remote"), got: "nope"',
+        'max.json:3 — gateway.mode: Invalid input (allowed: "local", "remote"), got: "nope"',
       );
       expect(failure?.message).toContain(
-        "Config was last written by Aurotrone 9999.1.1, but you are running",
+        "Config was last written by Max 9999.1.1, but you are running",
       );
     });
   },

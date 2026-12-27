@@ -3,7 +3,7 @@ import { createRequire, syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 
 const invocationId = process.env.INVOCATION_ID;
-const timeoutMs = Number(process.env.AUROTRONE_TEST_SUPERVISOR_STOP_MS);
+const timeoutMs = Number(process.env.MAX_TEST_SUPERVISOR_STOP_MS);
 if (!/^[a-f0-9]{32}$/.test(invocationId ?? "") || timeoutMs !== 46_000) {
   throw new Error("Restart supervisor fixture requires its explicit identity and stop budget");
 }

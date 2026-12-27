@@ -48,11 +48,11 @@ function mockCliRuntime(version: string, text = true) {
 }
 
 function useInvalidConfig() {
-  const stateDir = tempDirs.make("aurotrone-doctor-node-note-");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = tempDirs.make("max-doctor-node-note-");
+  const configPath = path.join(stateDir, "max.json");
   fs.writeFileSync(configPath, JSON.stringify({ gateway: { mode: 42 } }));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
 }
 
 beforeEach(() => {

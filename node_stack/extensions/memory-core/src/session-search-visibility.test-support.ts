@@ -1,5 +1,5 @@
-import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
-import type { normalizeSessionDeliveryState } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { MemorySearchResult } from "max/plugin-sdk/memory-core-host-runtime-files";
+import type { normalizeSessionDeliveryState } from "max/plugin-sdk/session-store-runtime";
 
 export type TestSessionEntry = {
   sessionId: string;

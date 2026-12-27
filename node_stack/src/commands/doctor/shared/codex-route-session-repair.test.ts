@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { contextBudgetStatusFixture } from "../../../config/sessions/context-budget.test-support.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";

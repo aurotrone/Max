@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { SUPPORTED_NODE_VERSIONS } from "../../node-version.mjs";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatGatewayServiceInstallationDrift } from "../cli/daemon-cli/shared.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { isDefaultInstallIdentity, resolveGatewayPort, resolveIsNixMode } from "../config/paths.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
@@ -19,7 +19,7 @@ import {
 } from "../daemon/inspect.js";
 import { execLaunchctl, isLaunchctlNotLoaded } from "../daemon/launchd-exec.js";
 import { removeBootedOutLaunchAgentPlist } from "../daemon/launchd-service-files.js";
-import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { renderSystemNodeWarning, resolveSystemNodeInfo } from "../daemon/runtime-paths.js";
 import {
   readDaemonRuntimePin,
@@ -51,7 +51,7 @@ import { isSystemdUnitActive } from "../daemon/systemd.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON } from "../infra/gateway-supervision.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { parseTcpPortFromArgs } from "../infra/tcp-port.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { sleep } from "../utils/sleep.js";
@@ -93,7 +93,7 @@ export { maybeResolveDuelingSystemdGatewayScopes } from "./doctor-gateway-duelin
 type GatewayServiceConfigRepairOptions = {
   onFinding?: (finding: HealthFinding) => void;
   allowExecSecretRefs?: boolean;
-  writeConfig: (nextConfig: AurotroneConfig) => Promise<AurotroneConfig>;
+  writeConfig: (nextConfig: MaxConfig) => Promise<MaxConfig>;
   serviceMaintenance?: DoctorGatewayInstallationMaintenance;
 };
 
@@ -131,7 +131,7 @@ async function filterInactiveExtraGatewayServices(
       activeOrLegacy.push(svc);
       continue;
     }
-    if (svc.marker === "aurotrone") {
+    if (svc.marker === "max") {
       const candidate: DoctorGatewayService = { ...svc, legacy: true };
       const { linuxUserServices } = await classifyLegacyServices([candidate]);
       if (linuxUserServices[0]?.action === "service") {
@@ -194,12 +194,12 @@ async function cleanupLegacyLaunchdService(params: {
 }
 
 export async function maybeRepairGatewayServiceConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   mode: "local" | "remote",
   runtime: RuntimeEnv,
   prompter: DoctorPrompter,
   options: GatewayServiceConfigRepairOptions,
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   if (!isDefaultInstallIdentity(process.env)) {
     note(NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON, "Gateway");
     return cfg;
@@ -214,7 +214,7 @@ export async function maybeRepairGatewayServiceConfig(
     return cfg;
   }
 
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -269,21 +269,21 @@ export async function maybeRepairGatewayServiceConfig(
     return cfg;
   }
   const managedDefinition = resolveManagedGatewayServiceCommand(command) ?? command;
-  const managedWrapperPath = managedDefinition.environment?.[AUROTRONE_WRAPPER_ENV_KEY]?.trim();
+  const managedWrapperPath = managedDefinition.environment?.[MAX_WRAPPER_ENV_KEY]?.trim();
   const pinSnapshot = await withDaemonRuntimePinMigration(process.env, () =>
     readDaemonRuntimePin({ kind: "gateway", env: process.env }, command),
   );
   const serviceInstallEnv: NodeJS.ProcessEnv = {
     ...process.env,
-    ...(managedWrapperPath && !Object.hasOwn(process.env, AUROTRONE_WRAPPER_ENV_KEY)
-      ? { [AUROTRONE_WRAPPER_ENV_KEY]: managedWrapperPath }
+    ...(managedWrapperPath && !Object.hasOwn(process.env, MAX_WRAPPER_ENV_KEY)
+      ? { [MAX_WRAPPER_ENV_KEY]: managedWrapperPath }
       : {}),
   };
   const serviceWrapperPath = normalizeOptionalString(
-    command.environment?.[AUROTRONE_WRAPPER_ENV_KEY],
+    command.environment?.[MAX_WRAPPER_ENV_KEY],
   );
   if (serviceWrapperPath) {
-    note(`Gateway service invokes ${AUROTRONE_WRAPPER_ENV_KEY}: ${serviceWrapperPath}`, "Gateway");
+    note(`Gateway service invokes ${MAX_WRAPPER_ENV_KEY}: ${serviceWrapperPath}`, "Gateway");
   }
   const serviceLayout = await summarizeGatewayServiceLayout(command);
   const serviceOwner = await readInstallOwner(
@@ -311,7 +311,7 @@ export async function maybeRepairGatewayServiceConfig(
   }
   const expectedGatewayToken = tokenRefConfigured ? undefined : gatewayTokenResolution.token;
   const port = resolveGatewayPort(cfg, process.env);
-  const hasInstallWrapper = Boolean(serviceInstallEnv[AUROTRONE_WRAPPER_ENV_KEY]?.trim());
+  const hasInstallWrapper = Boolean(serviceInstallEnv[MAX_WRAPPER_ENV_KEY]?.trim());
   const runtimeChoice = hasInstallWrapper
     ? "node"
     : (pinSnapshot.pin?.runtime ?? resolveGatewayDaemonRuntime(managedDefinition.programArguments));
@@ -336,7 +336,7 @@ export async function maybeRepairGatewayServiceConfig(
   const repairPort =
     installationDrift &&
     cfg.gateway?.port === undefined &&
-    !process.env.AUROTRONE_GATEWAY_PORT?.trim()
+    !process.env.MAX_GATEWAY_PORT?.trim()
       ? (parseTcpPortFromArgs(command.programArguments) ?? port)
       : port;
   const audit = await auditGatewayServiceConfig({
@@ -362,7 +362,7 @@ export async function maybeRepairGatewayServiceConfig(
     audit.issues.push({
       code: SERVICE_AUDIT_CODES.gatewayTokenMismatch,
       message:
-        "Gateway service AUROTRONE_GATEWAY_TOKEN should be unset when gateway.auth.token is SecretRef-managed",
+        "Gateway service MAX_GATEWAY_TOKEN should be unset when gateway.auth.token is SecretRef-managed",
       detail: "service token is stale",
       level: "recommended",
     });

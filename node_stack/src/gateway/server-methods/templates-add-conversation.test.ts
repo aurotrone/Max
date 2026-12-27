@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
@@ -6,9 +6,9 @@ import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { TemplateInstallOutcome } from "../../shared/template-install-notice.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { completeAgentOnboarding } from "./agents-onboarding.js";
 import { readChatHistoryPage } from "./chat-history-pages.js";
 import { publishTemplateInstallEvent } from "./templates-add-conversation.js";
@@ -53,8 +53,8 @@ const outcomes: TemplateInstallOutcome[] = [
   { kind: "automation-failed", declarationId: "morning", name: "Morning review" },
 ];
 it.each(outcomes)("publishes only one installer-authored outcome: $kind", async (outcome) => {
-  await withAurotroneTestState({ label: "template-result-notice" }, async () => {
-    const config: AurotroneConfig = { agents: { entries: { main: {}, scout: {} } } };
+  await withMaxTestState({ label: "template-result-notice" }, async () => {
+    const config: MaxConfig = { agents: { entries: { main: {}, scout: {} } } };
     setRuntimeConfigSnapshot(config);
     const broadcast = vi.fn();
     const context = { getRuntimeConfig: () => config, broadcast, nodeSendToSession: vi.fn() };
@@ -91,7 +91,7 @@ it.each(outcomes)("publishes only one installer-authored outcome: $kind", async 
       expect(messages[0]).toMatchObject({
         role: "assistant",
         content: [],
-        aurotroneDisplayContent: [outcome.plugin],
+        maxDisplayContent: [outcome.plugin],
       });
       expect(broadcast.mock.calls[0]?.[1]).toMatchObject({
         message: { content: [outcome.plugin] },
@@ -115,14 +115,14 @@ it.each(outcomes)("publishes only one installer-authored outcome: $kind", async 
             };
       const projected = {
         role: "assistant",
-        provider: "aurotrone",
+        provider: "max",
         model: "gateway-injected",
         content: [block],
       };
       expect(messages[0]).toMatchObject({
         ...projected,
         content: [],
-        aurotroneDisplayContent: [block],
+        maxDisplayContent: [block],
       });
       expect(broadcast.mock.calls[0]?.[1]).toMatchObject({ message: projected });
       const history = await readChatHistoryPage({

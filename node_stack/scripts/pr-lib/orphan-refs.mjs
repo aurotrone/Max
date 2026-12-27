@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const [root, pr, outcome, dryRun, lockRef, lockOid, ...selected] = process.argv.slice(2);
-const gitBin = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const gitBin = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const env = { ...process.env, GIT_NO_LAZY_FETCH: "1" };
 const helperDirectory = dirname(fileURLToPath(import.meta.url));
 function run(command, args) {
@@ -106,9 +106,9 @@ function inspect() {
       throw new Error(`retained ref changed: ${ref}`);
     }
   };
-  directRef(`refs/aurotrone/pr-merge-outcomes/${pr}`, outcome);
+  directRef(`refs/max/pr-merge-outcomes/${pr}`, outcome);
   if (dryRun === "true") {
-    if (readDirectRef(`refs/aurotrone/pr-operation-locks/${pr}`, "%(refname)")) {
+    if (readDirectRef(`refs/max/pr-operation-locks/${pr}`, "%(refname)")) {
       throw new Error("native PR operation requires recovery or release");
     }
   } else {

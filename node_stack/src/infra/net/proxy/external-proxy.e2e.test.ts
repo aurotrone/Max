@@ -13,7 +13,7 @@ import { withTestDir } from "../../../test-helpers/temp-dir.js";
 import { createNodeEvalArgs } from "../../../test-utils/node-process.js";
 import { resolveSystemBin } from "../../resolve-system-bin.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../../runtime-worker-url.js";
-import { resolvePreferredAurotroneTmpDir } from "../../tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../tmp-max-dir.js";
 import { externalProxyTestEntrypoints } from "./external-proxy-runtime.test-support.js";
 
 const CHILD_PROCESS_TIMEOUT_MS = process.env.CI ? 45_000 : 15_000;
@@ -212,7 +212,7 @@ describe("SSRF external proxy routing", () => {
             websocketProbe("wss://gateway.example.com/socket", true),
           );
       `,
-      { AUROTRONE_PROXY_URL: `http://127.0.0.1:${proxyPort}` },
+      { MAX_PROXY_URL: `http://127.0.0.1:${proxyPort}` },
       `import { fetch as undiciFetch } from "undici";
         import { WebSocket } from ${JSON.stringify(websocketUrl.href)};
         import { registerManagedProxyGatewayLoopbackBypass } from ${JSON.stringify(lifecycleUrl.href)};`,
@@ -230,7 +230,7 @@ describe("SSRF external proxy routing", () => {
 
   it("preserves the target TLS hostname for Node HTTPS requests through the managed proxy", async () => {
     await withTestDir(
-      { prefix: "aurotrone-discord-tls-", parentDir: resolvePreferredAurotroneTmpDir() },
+      { prefix: "max-discord-tls-", parentDir: resolvePreferredMaxTmpDir() },
       async (dir) => {
         const tlsFixture = createDiscordTlsFixture(dir);
         const tlsTargetPort = await listen(
@@ -245,7 +245,7 @@ describe("SSRF external proxy routing", () => {
       `,
           {
             NODE_EXTRA_CA_CERTS: tlsFixture.caPath,
-            AUROTRONE_PROXY_URL: `http://127.0.0.1:${proxyPort}`,
+            MAX_PROXY_URL: `http://127.0.0.1:${proxyPort}`,
           },
         );
 

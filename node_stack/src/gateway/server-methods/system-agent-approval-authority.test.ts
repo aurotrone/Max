@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -140,14 +140,14 @@ function pausedApply() {
 }
 
 describe("prepareDelegatedSystemAgentApproval", () => {
-  const grantChanges: [SystemAgentOperation, AurotroneConfig | undefined, string[]][] = [
+  const grantChanges: [SystemAgentOperation, MaxConfig | undefined, string[]][] = [
     [
       {
         kind: "config-set",
-        path: "agents.entries.research.tools.aurotrone.autoApproveChanges",
+        path: "agents.entries.research.tools.max.autoApproveChanges",
         value: "true",
       },
-      { agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: false } } } } } },
+      { agents: { entries: { research: { tools: { max: { autoApproveChanges: false } } } } } },
       [
         "from false to true",
         "Approving saves standing authorization",
@@ -158,51 +158,51 @@ describe("prepareDelegatedSystemAgentApproval", () => {
     [
       {
         kind: "config-set",
-        path: "agents.list.0.tools.aurotrone.autoApproveChanges",
+        path: "agents.list.0.tools.max.autoApproveChanges",
         value: "true",
       },
-      { agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: false } } } } } },
+      { agents: { entries: { research: { tools: { max: { autoApproveChanges: false } } } } } },
       ["Exact approval is required", "future approval behavior"],
     ],
     [
-      { kind: "config-unset", path: "agents.list[0].tools.aurotrone.autoApproveChanges" },
-      { tools: { aurotrone: { autoApproveChanges: true } } },
+      { kind: "config-unset", path: "agents.list[0].tools.max.autoApproveChanges" },
+      { tools: { max: { autoApproveChanges: true } } },
       ["Exact approval is required"],
     ],
     [
       { kind: "config-set", path: "agents.list", value: '[{"id":"research"}]' },
       undefined,
-      ["may change tools.aurotrone.autoApproveChanges or its per-agent overrides"],
+      ["may change tools.max.autoApproveChanges or its per-agent overrides"],
     ],
-    ...[true, false].map((global): [SystemAgentOperation, AurotroneConfig, string[]] => [
-      { kind: "config-unset", path: "agents.entries.research.tools.aurotrone.autoApproveChanges" },
+    ...[true, false].map((global): [SystemAgentOperation, MaxConfig, string[]] => [
+      { kind: "config-unset", path: "agents.entries.research.tools.max.autoApproveChanges" },
       {
-        tools: { aurotrone: { autoApproveChanges: global } },
-        agents: { entries: { research: { tools: { aurotrone: { autoApproveChanges: !global } } } } },
+        tools: { max: { autoApproveChanges: global } },
+        agents: { entries: { research: { tools: { max: { autoApproveChanges: !global } } } } },
       },
       [
-        `inherit tools.aurotrone.autoApproveChanges: ${global}`,
+        `inherit tools.max.autoApproveChanges: ${global}`,
         global ? "standing authorization" : "individual approval",
       ],
     ]),
     [
-      { kind: "config-unset", path: "tools.aurotrone.autoApproveChanges" },
-      { tools: { aurotrone: { autoApproveChanges: false } } },
-      ["removes tools.aurotrone.autoApproveChanges", "Full Access", "per-agent overrides"],
+      { kind: "config-unset", path: "tools.max.autoApproveChanges" },
+      { tools: { max: { autoApproveChanges: false } } },
+      ["removes tools.max.autoApproveChanges", "Full Access", "per-agent overrides"],
     ],
     [
       { kind: "config-set", path: "agents.entries.research.tools", value: "{}" },
       undefined,
       [
-        "may change tools.aurotrone.autoApproveChanges or its per-agent overrides",
+        "may change tools.max.autoApproveChanges or its per-agent overrides",
         "future approval behavior",
         "Review",
       ],
     ],
     [
-      { kind: "config-set", path: "tools.aurotrone.autoApproveChanges", value: "true" },
+      { kind: "config-set", path: "tools.max.autoApproveChanges", value: "true" },
       undefined,
-      ["sets tools.aurotrone.autoApproveChanges to true", "Approving saves standing authorization"],
+      ["sets tools.max.autoApproveChanges to true", "Approving saves standing authorization"],
     ],
   ];
   it.for(grantChanges)(

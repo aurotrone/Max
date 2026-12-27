@@ -1,4 +1,4 @@
-import { createDeepSeekTextFilter } from "@aurotrone/ai/transports";
+import { createDeepSeekTextFilter } from "@max/ai/transports";
 import { describe, expect, it } from "vitest";
 
 function filteredText(chunks: readonly string[]) {

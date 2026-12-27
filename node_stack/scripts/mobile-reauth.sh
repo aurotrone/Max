@@ -24,7 +24,7 @@ case "$AUTH_STATUS" in
         "$SCRIPT_DIR/claude-auth-status.sh" full
         exit 0
         ;;
-    CLAUDE_EXPIRING|AUROTRONE_EXPIRING)
+    CLAUDE_EXPIRING|MAX_EXPIRING)
         echo -e "${YELLOW}Auth is expiring soon.${NC}"
         echo ""
         ;;
@@ -60,10 +60,10 @@ if claude setup-token; then
     echo ""
     "$SCRIPT_DIR/claude-auth-status.sh" full
 
-    if systemctl --user is-active aurotrone >/dev/null 2>&1; then
+    if systemctl --user is-active max >/dev/null 2>&1; then
         echo ""
-        echo "Restarting aurotrone service..."
-        systemctl --user restart aurotrone
+        echo "Restarting max service..."
+        systemctl --user restart max
         echo -e "${GREEN}Service restarted.${NC}"
     fi
 else

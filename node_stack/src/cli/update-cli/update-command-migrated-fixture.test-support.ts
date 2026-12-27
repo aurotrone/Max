@@ -2,7 +2,7 @@ import { fixtureReceiptClientSource } from "../../../test/helpers/fixture-receip
 import { MIGRATED_FIXTURE_NO_SERVICE } from "./update-command-migrated-fixture-entrypoint.test-support.js";
 import { registerUpdateFixtureModuleOverrides } from "./update-module-overrides.test-support.js";
 
-const scratch = process.env.AUROTRONE_STATE_DIR;
+const scratch = process.env.MAX_STATE_DIR;
 const runtimeEntry = process.argv.splice(2, 1)[0];
 if (!scratch || !runtimeEntry) {
   throw new Error(
@@ -83,7 +83,7 @@ replace(
   "./update-command-service-plan.ts",
   `${serviceImports}
      export async function readManagedGatewayServiceForUpdate(env) {
-       if (env.AUROTRONE_STATE_DIR !== ${JSON.stringify(scratch)}) throw new Error("Non-fixture service environment");
+       if (env.MAX_STATE_DIR !== ${JSON.stringify(scratch)}) throw new Error("Non-fixture service environment");
        ${serviceAction}
        ${input.serviceAbsent ? "return null;" : `throw new Error(${JSON.stringify(MIGRATED_FIXTURE_NO_SERVICE)});`}
      }`,

@@ -6,10 +6,10 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
-import { ensureMcpOAuthPendingSchema } from "../state/aurotrone-state-db-schema-additive.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import { ensureMcpOAuthPendingSchema } from "../state/max-state-db-schema-additive.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { assertMaxStateLeaseWorkerOwnedInTransaction } from "../state/max-state-lease-worker.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -28,7 +28,7 @@ import {
 import { applyMcpOAuthMutation } from "./mcp-oauth-store.mutations.js";
 import type { McpOAuthMutation } from "./mcp-oauth-store.types.js";
 
-type McpOAuthOwnedStore = { storeKey: string; identity: AurotroneStateLeaseIdentity };
+type McpOAuthOwnedStore = { storeKey: string; identity: MaxStateLeaseIdentity };
 
 function assertStoreLease(
   database: EngineConnection,
@@ -38,7 +38,7 @@ function assertStoreLease(
   if (input.identity.scope !== "core:mcp-oauth" || input.identity.key !== input.storeKey) {
     throw new Error("MCP OAuth mutation requires its exact store lease");
   }
-  assertAurotroneStateLeaseWorkerOwnedInTransaction(database, input.identity, "write", stage);
+  assertMaxStateLeaseWorkerOwnedInTransaction(database, input.identity, "write", stage);
 }
 
 const pendingSchemaDatabases = new WeakSet<EngineConnection>();
@@ -57,7 +57,7 @@ function ownedWrite<Input extends McpOAuthOwnedStore, Result>(
 ) {
   return (input: Input, { open }: WorkerOperationContext): Result => {
     const database = open();
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const assertOwned = () => assertStoreLease(db, input);
         if (pending) {
@@ -163,7 +163,7 @@ export const mcpOAuthOperations = {
   }, true),
   "mcpOAuth.clearPendingPrefix": (input: string, { open }): void => {
     const database = open();
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
         ensurePendingSchema(db);

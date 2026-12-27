@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { ViteDevServer } from "vite";
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../../src/config/config.ts";
@@ -20,7 +20,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -41,13 +41,13 @@ const source =
 suite.define(() => {
   it("renders linked people and bot fallbacks through a real Gateway without rewriting code", async () => {
     const port = await getFreePort();
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "slack-inline-identity",
       env: {
         ...deviceGatewayEnv,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("dist/extensions"),
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
       },
     });
     let gateway: GatewayServer | undefined;
@@ -102,7 +102,7 @@ suite.define(() => {
             role: "user",
             content: [{ type: "text", text: source }],
             timestamp: Date.now(),
-            __aurotrone: {
+            __max: {
               senderIdentity: { type: "profile", id: sender.id },
               senderName: "Patrick Erichsen",
               requesterOrigin: {
@@ -133,7 +133,7 @@ suite.define(() => {
         const historyClient = await connectGatewayClient({
           url: gatewayUrl.href,
           origin: new URL(suite.server.baseUrl).origin,
-          clientName: "aurotrone-control-ui",
+          clientName: "max-control-ui",
           mode: "ui",
           scopes: ["operator.read"],
         });
@@ -149,7 +149,7 @@ suite.define(() => {
             url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
             await page.goto(url.href);
             await page
-              .locator("aurotrone-gateway-url-confirmation")
+              .locator("max-gateway-url-confirmation")
               .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
               .click();
             await waitForControlUiGatewayReady(page);
@@ -157,7 +157,7 @@ suite.define(() => {
             await expect
               .poll(() => transcript.textContent(), { timeout: 30_000 })
               .toContain("open a PR");
-            const capture = process.env.AUROTRONE_SLACK_IDENTITY_CAPTURE;
+            const capture = process.env.MAX_SLACK_IDENTITY_CAPTURE;
             if (capture) {
               await mkdir(path.dirname(capture), { recursive: true });
               await transcript.screenshot({ path: capture });
@@ -172,7 +172,7 @@ suite.define(() => {
                   role: "user",
                   content: [{ type: "text", text: "Live: " + source }],
                   timestamp: Date.now(),
-                  __aurotrone: {
+                  __max: {
                     senderIdentity: { type: "profile", id: sender.id },
                     senderName: "Patrick Erichsen",
                     requesterOrigin: {

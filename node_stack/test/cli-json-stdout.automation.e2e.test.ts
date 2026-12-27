@@ -60,7 +60,7 @@ describe("cli json stdout contract", () => {
     }),
   ])("renders cron edit failures through the shared owner for $name", async (testCase) => {
     await withCliHome(async (tempHome) => {
-      const configPath = path.join(tempHome, "missing-aurotrone.json");
+      const configPath = path.join(tempHome, "missing-max.json");
       const stateDir = path.join(tempHome, "isolated-state");
       const gatewayError = "AUTOQA_INJECTED_GATEWAY_FAILURE";
       const result = runIsolatedCli(tempHome, testCase.args, {
@@ -70,7 +70,7 @@ describe("cli json stdout contract", () => {
           'import net from "node:net";',
           `net.Socket.prototype.connect = function () { throw new Error(${JSON.stringify(gatewayError)}); };`,
         ],
-        env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+        env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
       });
       const message =
         "gatewayRequest" in testCase
@@ -82,7 +82,7 @@ describe("cli json stdout contract", () => {
       expect(result.status, result.stderr).toBe(1);
       if ("human" in testCase) {
         if ("tty" in testCase) {
-          expect(result.stdout).toContain("Aurotrone");
+          expect(result.stdout).toContain("Max");
         } else {
           expect(result.stdout).toBe("");
         }
@@ -91,7 +91,7 @@ describe("cli json stdout contract", () => {
         expectCliError(result.stdout, message);
       }
       if ("gatewayRequest" in testCase) {
-        expect(result.stderr).toContain("[aurotrone] The CLI command failed.");
+        expect(result.stderr).toContain("[max] The CLI command failed.");
         expect(result.stderr).not.toContain(message);
         expect(result.stderr).not.toContain(gatewayError);
       } else {

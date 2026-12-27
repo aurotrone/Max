@@ -4,11 +4,11 @@ import {
   readLiveModelCatalogPositiveSafeIntegerField,
   readLiveModelCatalogStringField,
   type LiveModelCatalogFetchGuard,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   buildXaiCatalogModels,
   resolveXaiCatalogEntry,

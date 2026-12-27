@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { JsdomResourceTracking } from "../../../test/jsdom-resources.ts";
 
-const resourceKey = Symbol.for("aurotrone.nonIsolatedDomResourceTracking");
+const resourceKey = Symbol.for("max.nonIsolatedDomResourceTracking");
 
 function resources(): JsdomResourceTracking | undefined {
   return (globalThis as typeof globalThis & { [resourceKey]?: JsdomResourceTracking })[resourceKey];

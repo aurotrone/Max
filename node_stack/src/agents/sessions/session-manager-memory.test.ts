@@ -5,7 +5,7 @@ import { memorySessionActorOwners } from "../../config/sessions/session-actor-me
 import { createMemorySessionActorOwner } from "../../config/sessions/session-actor-memory.js";
 import { runWithSessionActorStorage } from "../../config/sessions/session-actor-storage-binding.js";
 import type { InitialSessionTranscriptWriter } from "../../config/sessions/session-transcript-writer.types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { assistantText, expectCancelledReads } from "./session-manager-fixtures.test-support.js";
 import { readSessionManagerModelContextAsync } from "./session-manager-incognito.js";
@@ -199,10 +199,10 @@ it("drains accepted manager work on release while preserving manager-local order
 it.each(["agent:main:dashboard:incognito-unbound", "agent:main:dashboard:ordinary-unbound"])(
   "opens and reopens unbound %s at an explicit memory path without SQLite",
   async (sessionKey) => {
-    const env = { AUROTRONE_STATE_DIR: "/synthetic/session-manager-unbound" };
+    const env = { MAX_STATE_DIR: "/synthetic/session-manager-unbound" };
     const options = {
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
     };
     registryOwners.push(options);
     const target = {

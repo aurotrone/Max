@@ -2,21 +2,21 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "max/plugin-sdk/llm";
 import type {
-  AurotronePluginApi,
+  MaxPluginApi,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   buildOpenAICompletionsParams as buildParams,
   failTransportStream,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { useAutoCleanupTempDirTracker, withServer } from "max/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -40,8 +40,8 @@ vi.mock("./src/llama-server-install.js", async (importOriginal) => ({
   ensureLlamaServerInstalled: mocks.ensureRuntime,
   sha256File: async () => "a".repeat(64),
 }));
-vi.mock("aurotrone/plugin-sdk/embedding-providers", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/embedding-providers")>()),
+vi.mock("max/plugin-sdk/embedding-providers", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/embedding-providers")>()),
   getEmbeddingProvider: () => ({ create: mocks.genericCreate }),
 }));
 vi.mock("./src/managed-server.js", async (importOriginal) => ({
@@ -73,7 +73,7 @@ import { llamaCppEmbeddingProviderAdapter } from "./src/embedding-provider.js";
 import * as assets from "./src/llama-server-assets.js";
 import * as modelCatalog from "./src/model-catalog.js";
 
-const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("aurotrone.localEmbeddingRuntimeFacts");
+const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("max.localEmbeddingRuntimeFacts");
 const runtimeFacts = {
   buildInfo: "b10357 (689e227db)",
   endpoints: { health: "ready", metrics: "ready" },
@@ -104,7 +104,7 @@ function registerTextProvider() {
 
 it.each([
   "Model is not cached at /models/chat.gguf.",
-  "HTTP 500: Model is not cached at /models/chat.gguf. Run aurotrone models auth login --provider llama-cpp --method local to download and verify the model.",
+  "HTTP 500: Model is not cached at /models/chat.gguf. Run max models auth login --provider llama-cpp --method local to download and verify the model.",
   "Connection refused",
 ])("leaves unrecognized errors to the host: %s", (errorMessage) => {
   const provider = registerTextProvider();
@@ -413,7 +413,7 @@ describe("llama.cpp provider plugin", () => {
       sequence,
     );
     const forwarded = mocks.genericCreate.mock.calls[0]?.[0] as Pick<
-      AurotronePluginApi["runtime"]["llm"],
+      MaxPluginApi["runtime"]["llm"],
       "acquireLocalService"
     >;
     const target = { providerId: PROVIDER_ID, baseUrl: "http://127.0.0.1:19432/v1" };
@@ -461,7 +461,7 @@ describe("llama.cpp provider plugin", () => {
       await fs.writeFile(companion, "GGUF");
       await fs.writeFile(
         preset,
-        `version = 1\n[${model.id}]\nmodel = ${target}\n; Aurotrone managed draft companion: ${companion}\nspec-type = draft-dflash2\nspec-draft-model = ${companion}\nn-gpu-layers = all\n`,
+        `version = 1\n[${model.id}]\nmodel = ${target}\n; Max managed draft companion: ${companion}\nspec-type = draft-dflash2\nspec-draft-model = ${companion}\nn-gpu-layers = all\n`,
       );
       model.params = { modelPath: target, contextSize: 4096 };
       providerConfig.params = { modelCacheDir: root };

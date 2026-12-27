@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { resolveChannelAccount } from "../channels/account-resolution.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
@@ -12,7 +12,7 @@ import { resolveInstallableChannelPlugin } from "../commands/channel-setup/chann
 import { parseAccountSelector } from "../commands/channels/account-selector.js";
 import { parseChannelSelector } from "../commands/channels/channel-selector.js";
 import { requireValidConfigForWrite } from "../commands/config-validation.js";
-import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type MaxConfig } from "../config/config.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { callGateway } from "../gateway/call.js";
 import type { ChannelAccountStartOutcome } from "../gateway/server-channel-runtime.types.js";
@@ -40,7 +40,7 @@ function unsupportedChannelAuth(channel: string, action: ChannelAuthMode): Error
     formatUnsupportedChannelActionMessage({
       channel,
       action,
-      inspectCommand: "aurotrone channels status --channel " + channel,
+      inspectCommand: "max channels status --channel " + channel,
     }),
   );
 }
@@ -51,7 +51,7 @@ function supportsChannelAuthMode(plugin: ChannelPlugin, mode: ChannelAuthMode): 
 
 async function isConfiguredAuthPlugin(
   plugin: ChannelPlugin,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<boolean> {
   const key = plugin.id;
   if (isBlockedObjectKey(key)) {
@@ -103,7 +103,7 @@ async function resolveConfiguredAuthChannelInput(mode: ChannelAuthMode): Promise
   }
   if (configured.length === 0) {
     throw new Error(
-      `No configured channel supports ${mode}. Run ${formatCliCommand("aurotrone channels status")} to inspect channels or ${formatCliCommand("aurotrone channels add --channel <channel>")} to add one.`,
+      `No configured channel supports ${mode}. Run ${formatCliCommand("max channels status")} to inspect channels or ${formatCliCommand("max channels add --channel <channel>")} to add one.`,
     );
   }
   const safeIds = configured.map(sanitizeForLog);
@@ -140,7 +140,7 @@ async function resolveChannelPluginForMode(
   const channelId = resolved.channelId ?? normalizedChannelId;
   if (!channelId) {
     throw new Error(
-      `Unsupported channel "${channelInput}". Run ${formatCliCommand("aurotrone channels list")} to see available channels.`,
+      `Unsupported channel "${channelInput}". Run ${formatCliCommand("max channels list")} to see available channels.`,
     );
   }
   const plugin = resolved.plugin;
@@ -219,7 +219,7 @@ export async function runChannelLogin(
     });
     if (result.outcome && result.outcome.status !== "handed-off") {
       runtime.log(
-        `Local login saved auth for ${channelId}/${accountId}. Gateway start: ${result.outcome.reason}. Check ${formatCliCommand(`aurotrone channels status --channel ${channelId} --probe`)}.`,
+        `Local login saved auth for ${channelId}/${accountId}. Gateway start: ${result.outcome.reason}. Check ${formatCliCommand(`max channels status --channel ${channelId} --probe`)}.`,
       );
     }
   } catch (error) {

@@ -13,7 +13,7 @@ describe("docs component literal attributes", () => {
       "First recall returns `status=timeout`",
       "first-recall-returns-status-timeout",
     ],
-    ["Step", "stepOpen", "Run `aurotrone status`", "run-%60aurotrone-status%60"],
+    ["Step", "stepOpen", "Run `max status`", "run-%60max-status%60"],
     ["Tab", "tabOpen", "Use `default`", "use-%60default%60"],
     ["Tooltip", "tooltipOpen", "The `config` value", undefined],
   ])("preserves inline code in %s attributes before publishing", (name, kind, title, id) => {
@@ -50,22 +50,22 @@ describe("docs component literal attributes", () => {
     const source = [
       "```md",
       '<Accordion title="Do not render `this`" id="example">',
-      "AUROTRONEVERBATIM0END $&",
+      "MAXVERBATIM0END $&",
       "{/* retain this comment */}",
       "</Accordion>",
       "```",
       "",
       '`<Badge id="inline-example" />`',
       "",
-      '<Accordion title="Keep `AUROTRONEVERBATIM0END $&` and `status=timeout`">',
+      '<Accordion title="Keep `MAXVERBATIM0END $&` and `status=timeout`">',
       "Visible body.",
       "</Accordion>",
     ].join("\n");
     const document = parseDocsDocument(source);
     expect(document.tokens.find((token) => token.type === "fence")?.content).toBe(
-      '<Accordion title="Do not render `this`" id="example">\nAUROTRONEVERBATIM0END $&\n{/* retain this comment */}\n</Accordion>\n',
+      '<Accordion title="Do not render `this`" id="example">\nMAXVERBATIM0END $&\n{/* retain this comment */}\n</Accordion>\n',
     );
-    expect(document.ids).toEqual(["keep-aurotroneverbatim0end-and-and-status-timeout"]);
+    expect(document.ids).toEqual(["keep-maxverbatim0end-and-and-status-timeout"]);
     expect(
       document.tokens
         .flatMap((token) => token.children ?? [])

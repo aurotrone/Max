@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { upsertAuthProfileAsync } from "../../dist/plugin-sdk/provider-auth.js";
-import { applyDockerOpenAiProviderConfig, type AurotroneConfig } from "./docker-openai-seed.ts";
+import { applyDockerOpenAiProviderConfig, type MaxConfig } from "./docker-openai-seed.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -23,7 +23,7 @@ import fsp from "node:fs/promises";
 import { McpServer } from ${JSON.stringify(sdkMcpServerPath)};
 import { StdioServerTransport } from ${JSON.stringify(sdkStdioServerPath)};
 
-process.title = "aurotrone-cron-mcp-cleanup-probe";
+process.title = "max-cron-mcp-cleanup-probe";
 await fsp.mkdir(${JSON.stringify(path.dirname(params.pidPath))}, { recursive: true });
 await fsp.appendFile(${JSON.stringify(params.pidsPath)}, String(process.pid) + "\\n", "utf8");
 process.once("exit", () => {
@@ -52,9 +52,9 @@ await server.connect(new StdioServerTransport());
 }
 
 async function main() {
-  const stateDir = process.env.AUROTRONE_STATE_DIR?.trim() || path.join(os.homedir(), ".aurotrone");
+  const stateDir = process.env.MAX_STATE_DIR?.trim() || path.join(os.homedir(), ".max");
   const configPath =
-    process.env.AUROTRONE_CONFIG_PATH?.trim() || path.join(stateDir, "aurotrone.json");
+    process.env.MAX_CONFIG_PATH?.trim() || path.join(stateDir, "max.json");
   const probeDir = path.join(stateDir, "cron-mcp-cleanup");
   const serverPath = path.join(probeDir, "probe-server.mjs");
   const pidPath = path.join(probeDir, "probe.pid");
@@ -114,7 +114,7 @@ async function main() {
           },
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     "sk-docker-cron-mcp-cleanup-test",
   );
 

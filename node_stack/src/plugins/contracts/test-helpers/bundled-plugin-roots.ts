@@ -7,8 +7,8 @@ const bundledPluginRoots = new Map(
     config: {},
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: sourceExtensionsDir,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: sourceExtensionsDir,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     },
   })
     .plugins.filter((plugin) => plugin.origin === "bundled")

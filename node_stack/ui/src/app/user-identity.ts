@@ -1,11 +1,11 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { isRenderableControlUiAvatarUrl, resolveChatAvatarRenderUrl } from "../lib/avatar.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const LOCAL_USER_IDENTITY_KEY = "aurotrone.control.user.v1";
+const LOCAL_USER_IDENTITY_KEY = "max.control.user.v1";
 const MAX_LOCAL_USER_NAME = 50;
 const MAX_LOCAL_USER_TEXT_AVATAR = 16;
 const MAX_LOCAL_USER_IMAGE_AVATAR = 2_000_000;

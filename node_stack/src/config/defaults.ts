@@ -1,15 +1,15 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   collectManifestModelIdNormalizationPolicies,
   normalizeConfiguredProviderCatalogModelId,
   stripSelfProviderModelPrefix,
-} from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+} from "@max/model-catalog-core/provider-model-id-normalization";
 import {
   asFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { DEFAULT_CONTEXT_TOKENS, resolveDefaultModelMaxTokens } from "../agents/defaults.js";
 import {
   mergeConfiguredRequestThinking,
@@ -44,7 +44,7 @@ import {
   normalizeProviderConfigForConfigDefaults,
 } from "./provider-policy.js";
 import type { ModelDefinitionConfig } from "./types.models.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 type ProviderPolicyDefaultsOptions = {
   env?: NodeJS.ProcessEnv;
@@ -124,7 +124,7 @@ export function resolveNormalizedProviderModelMaxTokens(params: {
     : Math.min(MISTRAL_UNKNOWN_MODEL_SAFE_MAX_TOKENS, params.contextWindow);
 }
 
-export function applyMessageDefaults(cfg: AurotroneConfig): AurotroneConfig {
+export function applyMessageDefaults(cfg: MaxConfig): MaxConfig {
   const messages = cfg.messages;
   if (
     messages?.ackReactionScope !== undefined &&
@@ -146,7 +146,7 @@ export function applyMessageDefaults(cfg: AurotroneConfig): AurotroneConfig {
   };
 }
 
-export function applySessionDefaults(cfg: AurotroneConfig): AurotroneConfig {
+export function applySessionDefaults(cfg: MaxConfig): MaxConfig {
   const session = cfg.session;
   if (!session || session.mainKey === undefined) {
     return cfg;
@@ -154,7 +154,7 @@ export function applySessionDefaults(cfg: AurotroneConfig): AurotroneConfig {
 
   const trimmed = session.mainKey.trim();
 
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...cfg,
     session: { ...session, mainKey: "main" },
   };
@@ -230,9 +230,9 @@ function buildManifestCatalogModelLookup(
 }
 
 export function applyModelDefaults(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: ProviderPolicyDefaultsOptions = {},
-): AurotroneConfig {
+): MaxConfig {
   const providerConfig = cfg.models?.providers;
   const nextProviders = { ...providerConfig };
   if (providerConfig) {
@@ -480,7 +480,7 @@ export function applyModelDefaults(
   };
 }
 
-export function applyAgentDefaults(cfg: AurotroneConfig): AurotroneConfig {
+export function applyAgentDefaults(cfg: MaxConfig): MaxConfig {
   const defaults = cfg.agents?.defaults;
   return {
     ...cfg,
@@ -502,7 +502,7 @@ export function applyAgentDefaults(cfg: AurotroneConfig): AurotroneConfig {
   };
 }
 
-export function hasAnthropicDefaultSignal(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
+export function hasAnthropicDefaultSignal(cfg: MaxConfig, env: NodeJS.ProcessEnv): boolean {
   if (env.ANTHROPIC_API_KEY?.trim() || env.ANTHROPIC_OAUTH_TOKEN?.trim()) {
     return true;
   }
@@ -524,9 +524,9 @@ export function hasAnthropicDefaultSignal(cfg: AurotroneConfig, env: NodeJS.Proc
 }
 
 export function applyContextPruningDefaults(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: ProviderPolicyDefaultsOptions = {},
-): AurotroneConfig {
+): MaxConfig {
   if (!cfg.agents?.defaults) {
     return cfg;
   }

@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { SQLInputValue } from "node:sqlite";
 import { setTimeout as delay, setImmediate as yieldImmediate } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import type { TranscriptEvent } from "../config/sessions/session-accessor.sqlite-contract.js";
@@ -15,7 +15,7 @@ import {
   planSessionMessageCut,
 } from "../config/sessions/session-message-cut-plan.js";
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { liveForkHeadersQuery } from "./session-cost-usage-fork-recount.worker.js";
 import { selectBilledTranscriptEvents } from "./session-cost-usage-inherited.js";
@@ -336,7 +336,7 @@ it("ignores unknown usage across incremental refreshes", async () => {
 it("seeks the sequence-zero header during both full and resumed fork recounts", () => {
   const db = new (requireNodeSqlite().DatabaseSync)(":memory:");
   try {
-    db.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+    db.exec(MAX_AGENT_SCHEMA_SQL);
     const headers = liveForkHeadersQuery(db);
     for (const query of [headers, headers.where("window.session_id", "in", ["a", "b"])]) {
       const { sql, parameters } = query.compile();

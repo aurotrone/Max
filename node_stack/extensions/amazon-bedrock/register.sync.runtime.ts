@@ -1,12 +1,12 @@
 import type { BedrockClient } from "@aws-sdk/client-bedrock";
 import type { CachePointBlock } from "@aws-sdk/client-bedrock-runtime";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { hasRuntimeContextMarker, type Context, type Model } from "aurotrone/plugin-sdk/llm";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveAwsSdkEnvVarName } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { hasRuntimeContextMarker, type Context, type Model } from "max/plugin-sdk/llm";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { resolveAwsSdkEnvVarName } from "max/plugin-sdk/provider-auth-runtime";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   buildProviderReplayFamilyHooks,
   normalizeProviderId,
@@ -18,10 +18,10 @@ import {
   resolveClaudeSonnet5ModelIdentity,
   requiresClaudeDefaultSampling,
   type BedrockDiscoveryConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { splitSystemPromptCacheBoundary } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-shared";
+import { createPayloadPatchStreamWrapper } from "max/plugin-sdk/provider-stream-shared";
+import { splitSystemPromptCacheBoundary } from "max/plugin-sdk/provider-transport-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveBedrockPromptCachePolicy,
   resolveBedrockCachePoint,
@@ -207,7 +207,7 @@ function injectBedrockCachePoints(
   }
 }
 
-export function registerAmazonBedrockPlugin(api: AurotronePluginApi): void {
+export function registerAmazonBedrockPlugin(api: MaxPluginApi): void {
   const providerId = "amazon-bedrock";
   const bedrockRegionRe = /bedrock-runtime\.([a-z0-9-]+)\.amazonaws\./;
   const bedrockContextOverflowPatterns = [
@@ -223,7 +223,7 @@ export function registerAmazonBedrockPlugin(api: AurotronePluginApi): void {
   const startupPluginConfig = (api.pluginConfig ?? {}) as AmazonBedrockPluginConfig;
 
   function resolveCurrentPluginConfig(
-    config: AurotroneConfig | undefined,
+    config: MaxConfig | undefined,
   ): AmazonBedrockPluginConfig | undefined {
     const runtimePluginConfig = resolvePluginConfigObject(config, providerId);
     return (

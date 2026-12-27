@@ -1,6 +1,6 @@
 // oxfmt-ignore
 import { createFixture } from "./service.pr-automation.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { prepareGatewayOperatorRunAuthority } from "../gateway/operator-run-authority.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";

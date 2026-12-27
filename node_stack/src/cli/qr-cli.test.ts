@@ -213,8 +213,8 @@ describe("registerQrCli", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetRuntimeCapture();
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", "");
     runtimeExit.mockImplementation(() => {
       throw new Error("exit");
     });
@@ -227,7 +227,7 @@ describe("registerQrCli", () => {
   it("advertises the running Gateway port in a bind-derived pairing URL", async () => {
     const { gateway } = createTokenGatewayConfig("192.168.1.10");
     loadConfig.mockReturnValue({ gateway: { ...gateway, port: 18789 } });
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", "");
+    vi.stubEnv("MAX_GATEWAY_PORT", "");
     const gatewayLock = await import("../infra/gateway-lock.js");
     using _ = vi.spyOn(gatewayLock, "readActiveGatewayLockPort").mockResolvedValue(19001);
 
@@ -237,7 +237,7 @@ describe("registerQrCli", () => {
   });
 
   it("does not issue a setup code pinned to a certificate the listener does not serve", async () => {
-    await withTestDir({ prefix: "aurotrone-qr-tls-" }, async (dir) => {
+    await withTestDir({ prefix: "max-qr-tls-" }, async (dir) => {
       const server = createServer({ cert: TEST_TLS_CERT_PEM, key: TEST_TLS_KEY_PEM }, (_, res) =>
         res.end(),
       );
@@ -249,7 +249,7 @@ describe("registerQrCli", () => {
         loadConfig.mockReturnValue({
           gateway: { ...gateway, port, tls: { enabled: true, certPath } },
         });
-        vi.stubEnv("AUROTRONE_GATEWAY_PORT", String(port));
+        vi.stubEnv("MAX_GATEWAY_PORT", String(port));
         const gatewayLock = await import("../infra/gateway-lock.js");
         using _ = vi.spyOn(gatewayLock, "readActiveGatewayLockPort").mockResolvedValue(port);
         await expect(runQr(["--setup-code-only"])).rejects.toThrow(/certificate/i);
@@ -262,12 +262,12 @@ describe("registerQrCli", () => {
   });
 
   it.each([
-    { profile: "", container: "", command: "aurotrone" },
-    { profile: "work", container: "", command: "aurotrone --profile work" },
-    { profile: "work", container: "demo", command: "aurotrone --container demo" },
+    { profile: "", container: "", command: "max" },
+    { profile: "work", container: "", command: "max --profile work" },
+    { profile: "work", container: "demo", command: "max --container demo" },
   ])("prints approval hints for $command", async ({ profile, container, command }) => {
-    vi.stubEnv("AUROTRONE_PROFILE", profile);
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", container);
+    vi.stubEnv("MAX_PROFILE", profile);
+    vi.stubEnv("MAX_CONTAINER_HINT", container);
     loadConfig.mockReturnValue(createTokenGatewayConfig());
 
     await runQr(["--no-ascii"]);
@@ -396,8 +396,8 @@ describe("registerQrCli", () => {
     expect(resolveCommandSecretRefsViaGateway).not.toHaveBeenCalled();
   });
 
-  it("does not let AUROTRONE_GATEWAY_PASSWORD mask a local password SecretRef", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "password-from-env");
+  it("does not let MAX_GATEWAY_PASSWORD mask a local password SecretRef", async () => {
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", "password-from-env");
     loadConfig.mockReturnValue(
       createLocalGatewayConfigWithAuth(
         createLocalGatewayPasswordRefAuth("MISSING_LOCAL_GATEWAY_PASSWORD"),
@@ -515,7 +515,7 @@ describe("registerQrCli", () => {
 
   it("uses the configured issuer's credential and SSH port independently of the advertised URL", async () => {
     vi.stubEnv("QR_ISSUER_TOKEN", "issuer-token");
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://other.example.test");
+    vi.stubEnv("MAX_GATEWAY_URL", "wss://other.example.test");
     const url = "wss://127.0.0.1:443";
     const pin = "ab".repeat(32);
     loadConfig.mockReturnValue({

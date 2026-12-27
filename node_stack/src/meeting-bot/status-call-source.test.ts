@@ -87,7 +87,7 @@ function routingFixture(afterAudioRoutingSource = "") {
       autoJoin: false,
       captureCaptions: false,
       expectedIdentity: "test:meeting",
-      guestName: "Aurotrone",
+      guestName: "Max",
       meetingSessionId: "session-1",
       pageIdentitySource: 'const meetingIdentity = () => "test:meeting";',
       selectors: "{}",

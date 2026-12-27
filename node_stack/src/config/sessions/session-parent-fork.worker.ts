@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
   assertModelSelectionUnlocked,
   MODEL_SELECTION_LOCKED_PARENT_FORK_MESSAGE,
 } from "../../sessions/model-overrides.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
 import { forkCliHistoryBoundary } from "./cli-history-boundary.js";
 import { forkCliSessionBindings } from "./cli-session-binding.js";
 import type {
@@ -115,7 +115,7 @@ export function commitParentFork(input: ParentForkCommit, context: AgentWorkerOp
 }
 
 function commitParentForkInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: ParentForkCommit,
   options: AgentWorkerOperationContext["options"],
 ): ParentForkCandidate["result"] {
@@ -139,7 +139,7 @@ function commitParentForkInTransaction(
 }
 
 function commitEntry(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: Extract<ParentForkCommit, { kind: "entry" }>,
   context: Pick<AgentWorkerOperationContext, "options">,
 ): Extract<
@@ -206,7 +206,7 @@ function commitEntry(
 }
 
 function forkSessionEntryInTransaction(
-  writeDatabase: AurotroneAgentDatabase,
+  writeDatabase: MaxAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: ParentForkEntryParams,
   prepared: { parentEntry: SessionEntry; base: SessionEntry },
@@ -289,7 +289,7 @@ function forkSessionEntryInTransaction(
 }
 
 function forkSqliteParentTranscriptInTransaction(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: {
     enforceTokenLimit?: boolean;

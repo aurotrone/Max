@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { EnvironmentSummary } from "@aurotrone/gateway-protocol";
+import type { EnvironmentSummary } from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";

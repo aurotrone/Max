@@ -364,7 +364,7 @@ suite.define(() => {
           },
           platform: "macOS 27.0.0",
           deviceFamily: "Mac",
-          clientId: "aurotrone-macos",
+          clientId: "max-macos",
           mode: "ui",
           onlineSince: Date.now() - 720_000,
           watchedSessions: [selected],
@@ -521,10 +521,10 @@ suite.define(() => {
         await page.keyboard.press("Escape");
         await pollCount(card).toBe(0);
         expect(await focused(person)).toBe(true);
-        await page.locator("aurotrone-activity-page .page-title").click();
+        await page.locator("max-activity-page .page-title").click();
         await person.hover();
         await card.waitFor({ state: "visible" });
-        await page.locator("aurotrone-activity-page .page-title").click();
+        await page.locator("max-activity-page .page-title").click();
         await pollCount(card).toBe(0);
         await person.hover();
         await card.waitFor({ state: "visible" });

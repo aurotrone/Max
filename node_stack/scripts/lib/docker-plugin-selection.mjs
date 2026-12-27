@@ -6,7 +6,7 @@ import { collectRootPackageExcludedExtensionDirs } from "./root-package-bundled-
 const PLUGIN_ID_RE = /^[a-z0-9][a-z0-9-]*$/u;
 
 function readManifest(pluginDir) {
-  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
+  const manifestPath = path.join(pluginDir, "max.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     return null;
   }
@@ -55,17 +55,17 @@ export function resolveDockerPluginSelection(params) {
 
   for (const selectedId of selectedIds) {
     if (!PLUGIN_ID_RE.test(selectedId)) {
-      throw new Error(`invalid AUROTRONE_EXTENSIONS plugin id: ${selectedId}`);
+      throw new Error(`invalid MAX_EXTENSIONS plugin id: ${selectedId}`);
     }
     const matches = plugins.filter(
       (plugin) => plugin.dirName === selectedId || plugin.manifestId === selectedId,
     );
     if (matches.length === 0) {
-      throw new Error(`unknown AUROTRONE_EXTENSIONS plugin id: ${selectedId}`);
+      throw new Error(`unknown MAX_EXTENSIONS plugin id: ${selectedId}`);
     }
     if (matches.length > 1) {
       throw new Error(
-        `ambiguous AUROTRONE_EXTENSIONS plugin id: ${selectedId} (${matches
+        `ambiguous MAX_EXTENSIONS plugin id: ${selectedId} (${matches
           .map((plugin) => plugin.dirName)
           .join(", ")})`,
       );
@@ -109,8 +109,8 @@ function collectBuildPluginDirs(params, selected) {
       if (
         typeof pkg?.name === "string" &&
         pkg.name.trim() &&
-        pkg.aurotrone?.build?.bundledDist === false &&
-        pkg.aurotrone.assetScripts === undefined &&
+        pkg.max?.build?.bundledDist === false &&
+        pkg.max.assetScripts === undefined &&
         pkg.scripts === undefined
       ) {
         continue;
@@ -165,7 +165,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
               return [];
             }
             const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
-            return packageJson.aurotrone?.install?.requiredPlatformPackages ?? [];
+            return packageJson.max?.install?.requiredPlatformPackages ?? [];
           }),
         ),
       ].toSorted((left, right) => left.localeCompare(right));

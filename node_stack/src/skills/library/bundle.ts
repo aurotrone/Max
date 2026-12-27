@@ -1,8 +1,8 @@
 import { isAscii } from "node:buffer";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import {
@@ -122,7 +122,7 @@ export function validateSkillLibraryPath(filePath: string): void {
   if (
     filePath
       .split("/")
-      .some((part) => [".git", "node_modules", ".aurotrone"].includes(part.toLowerCase()))
+      .some((part) => [".git", "node_modules", ".max"].includes(part.toLowerCase()))
   ) {
     throw new SkillLibraryError("INVALID_BUNDLE", `Non-portable skill file path: ${filePath}`);
   }
@@ -219,7 +219,7 @@ export function prepareSkillBundle(files: readonly SkillLibraryFile[]) {
   }
   const manifest = prepared.map(({ bytes: _bytes, ...file }) => file);
   return {
-    revision: sha256Hex(JSON.stringify(["aurotrone.skill-library.tree.v1", manifest])),
+    revision: sha256Hex(JSON.stringify(["max.skill-library.tree.v1", manifest])),
     files: prepared,
   };
 }

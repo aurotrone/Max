@@ -3,19 +3,19 @@ import fs from "node:fs/promises";
 import { userInfo } from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { getAgentDir } from "../agents/config.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { writeFixtureTree as writeFiles } from "./fixture-tree.test-support.js";
 import { resolveSqliteDatabaseFilePaths } from "./sqlite-files.js";
 import {
@@ -41,11 +41,11 @@ const receiptName = ".legacy-agent-dir-migration.json";
 const agentConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
 
 const withAgentState = (
-  run: (state: AurotroneTestState) => Promise<void>,
+  run: (state: MaxTestState) => Promise<void>,
   layout?: "home" | "split",
-) => withAurotroneTestState({ label: "legacy-agent", agentEnv: "clear", layout }, run);
+) => withMaxTestState({ label: "legacy-agent", agentEnv: "clear", layout }, run);
 
-async function standaloneAgent(state: AurotroneTestState) {
+async function standaloneAgent(state: MaxTestState) {
   const legacyDir = state.statePath("agent");
   const canonicalDir = state.agentDir();
   await state.writeText("agent/bin/fd", "legacy binary");
@@ -127,7 +127,7 @@ afterEach(() => {
 it.each([false, true])(
   "keeps Discord cache cleanup advisory with retired state=%s",
   (retiredState) =>
-    withAurotroneTestState({ label: "discord-cache-cleanup" }, async ({ stateDir, env }) => {
+    withMaxTestState({ label: "discord-cache-cleanup" }, async ({ stateDir, env }) => {
       const discordDir = path.join(stateDir, "discord");
       const sourcePath = path.join(discordDir, "command-deploy-cache.json");
       const retiredPath = path.join(discordDir, "thread-bindings.json");
@@ -167,12 +167,12 @@ it.each([false, true])(
           "Doctor stopped because a state migration refused",
         );
         expect(warnings).toContain(
-          `Discord retired model preferences and thread bindings uses a retired pre-July 2026 format: ${retiredPath}. Install Aurotrone 2026.9.5. Run aurotrone doctor --fix before upgrading to latest. Retired files were left untouched.`,
+          `Discord retired model preferences and thread bindings uses a retired pre-July 2026 format: ${retiredPath}. Install Max 2026.9.5. Run max doctor --fix before upgrading to latest. Retired files were left untouched.`,
         );
         await expectFile(retiredPath, "{}");
       } else {
         expect(() => throwIfDoctorStateMigrationRefused(receipts)).not.toThrow();
-        expect(warnings).toContain("aurotrone doctor --fix");
+        expect(warnings).toContain("max doctor --fix");
       }
       vi.restoreAllMocks();
       if (!retiredState) {
@@ -183,7 +183,7 @@ it.each([false, true])(
 );
 
 it("keeps a shared source blocked when another cleanup owner does not opt in", () =>
-  withAurotroneTestState({ label: "shared-cleanup-policy" }, async ({ stateDir }) => {
+  withMaxTestState({ label: "shared-cleanup-policy" }, async ({ stateDir }) => {
     const sourcePath = path.join(stateDir, "shared-cache.json");
     await fs.writeFile(sourcePath, "retained source");
     failUnlink(sourcePath, "synthetic shared cleanup failure");
@@ -218,17 +218,17 @@ it.each<{
   orphanSource?: boolean;
   copyFailure?: boolean;
 }>([
-  { relativeDatabase: "aurotrone-agent.sqlite", destination: "database" },
-  { relativeDatabase: "state/aurotrone.sqlite", destination: "database" },
+  { relativeDatabase: "max-agent.sqlite", destination: "database" },
+  { relativeDatabase: "state/max.sqlite", destination: "database" },
   { relativeDatabase: "cache.db", destination: "empty" },
   { relativeDatabase: "custom-store", destination: "wal" },
   { relativeDatabase: "sessions/transcripts.sqlite", destination: "empty", orphanSource: true },
-  { relativeDatabase: "aurotrone-agent.sqlite", destination: "empty", copyFailure: true },
+  { relativeDatabase: "max-agent.sqlite", destination: "empty", copyFailure: true },
 ])(
   "preserves SQLite families ($relativeDatabase, destination: $destination, copy failure: $copyFailure)",
   ({ relativeDatabase, destination, orphanSource, copyFailure }) =>
     withAgentState(async (state) => {
-      const legacyDir = path.join(state.home, ".aurotrone", "agent");
+      const legacyDir = path.join(state.home, ".max", "agent");
       const targetDir = state.agentDir("main");
       const sourceDatabase = path.join(legacyDir, relativeDatabase);
       const otherDatabase = path.join(legacyDir, "a-other.sqlite");
@@ -242,7 +242,7 @@ it.each<{
       if (copyFailure) {
         await fs.writeFile(failedBinary, "retained binary");
       }
-      const seed = openAurotroneAgentDatabase({
+      const seed = openMaxAgentDatabase({
         agentId: "main",
         env: state.env,
         path: state.statePath("seed.sqlite"),
@@ -265,7 +265,7 @@ it.each<{
           }
         }
       } finally {
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
       }
       const destinationFiles = () =>
         resolveSqliteDatabaseFilePaths(targetDatabase).map((file) =>
@@ -355,7 +355,7 @@ it.each<{
 
 it("does not open unrelated SDK home payload in a copied snapshot", () =>
   withAgentState(async (state) => {
-    const legacyDir = path.join(state.home, ".aurotrone", "agent");
+    const legacyDir = path.join(state.home, ".max", "agent");
     await writeFiles(legacyDir, { "bin/fd": "uncopied SDK binary" });
     await state.writeConfig(agentConfig);
     const readDirectory = vi.spyOn(fsSync, "readdirSync");
@@ -379,22 +379,22 @@ it("does not open unrelated SDK home payload in a copied snapshot", () =>
     await expectFile(path.join(legacyDir, "bin/fd"), "uncopied SDK binary");
   }, "split"));
 
-it.each(["AUROTRONE_STATE_DIR", "AUROTRONE_HOME"])(
+it.each(["MAX_STATE_DIR", "MAX_HOME"])(
   "preserves unrelated SDK state with %s while migrating state-root files",
   (override) =>
     withAgentState(async (state) => {
       const overrideHome = path.join(state.root, "override-home");
       const stateDir =
-        override === "AUROTRONE_HOME" ? path.join(overrideHome, ".aurotrone") : state.stateDir;
+        override === "MAX_HOME" ? path.join(overrideHome, ".max") : state.stateDir;
       const env = {
         ...state.env,
-        AUROTRONE_STATE_DIR: override === "AUROTRONE_STATE_DIR" ? stateDir : "",
-        AUROTRONE_HOME: override === "AUROTRONE_HOME" ? overrideHome : "",
+        MAX_STATE_DIR: override === "MAX_STATE_DIR" ? stateDir : "",
+        MAX_HOME: override === "MAX_HOME" ? overrideHome : "",
       };
-      vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-      vi.stubEnv("AUROTRONE_HOME", env.AUROTRONE_HOME);
+      vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+      vi.stubEnv("MAX_HOME", env.MAX_HOME);
       try {
-        const legacyDir = path.join(state.home, ".aurotrone", "agent");
+        const legacyDir = path.join(state.home, ".max", "agent");
         const stateLegacyDir = path.join(stateDir, "agent");
         const canonicalDir = path.join(stateDir, "agents", "main", "agent");
         await writeFiles(legacyDir, { "bin/fd": "SDK binary" });
@@ -527,7 +527,7 @@ it.each([false, true])(
 );
 
 it("keeps conflict quarantines confined to state for an ancestor-symlink agent directory", () =>
-  withAurotroneTestState({ label: "agent-quarantine-boundary" }, async (state) => {
+  withMaxTestState({ label: "agent-quarantine-boundary" }, async (state) => {
     const outside = path.join(state.root, "external");
     const physicalTarget = path.join(outside, "agent");
     await writeFiles(physicalTarget, { "bin/rg": "current binary" });
@@ -554,7 +554,7 @@ it("keeps conflict quarantines confined to state for an ancestor-symlink agent d
   }));
 
 it("merges nested binaries, keeps destination bytes, and quarantines only conflicts once", () =>
-  withAurotroneTestState({ label: "legacy-agent-merge" }, async (state) => {
+  withMaxTestState({ label: "legacy-agent-merge" }, async (state) => {
     const binaries = { "bin/rg": "legacy", "bin/fd": "same", "bin/nested/tool": "missing" };
     await writeFiles(state.statePath("agent"), binaries);
     const expected = { ...binaries, "bin/rg": "current" };
@@ -583,7 +583,7 @@ it("merges nested binaries, keeps destination bytes, and quarantines only confli
   }));
 
 it("reports old quarantine artifacts without requiring a new legacy payload or deleting data", () =>
-  withAurotroneTestState({ label: "legacy-agent-quarantine" }, async (state) => {
+  withMaxTestState({ label: "legacy-agent-quarantine" }, async (state) => {
     const files = {
       "agent.legacy-1234/bin/rg": "preserved binary",
       "agents/main/agent.legacy-1234/bin/rg": "older layout binary",

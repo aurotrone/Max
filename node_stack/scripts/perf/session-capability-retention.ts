@@ -16,8 +16,8 @@ import { PluginInstance } from "../../src/plugins/plugin-instance.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../src/plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../src/plugins/status.test-helpers.js";
-import { runAurotroneAgentWriteTransaction } from "../../src/state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { runMaxAgentWriteTransaction } from "../../src/state/max-agent-db.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { collectForRetentionCheck, expectCollected } from "../../src/test-utils/retention.js";
 
 const {
@@ -41,10 +41,10 @@ class RunState {
 const sampledBytes = (node: HeapProfiler.SamplingHeapProfileNode): number =>
   node.selfSize + node.children.reduce((sum, child) => sum + sampledBytes(child), 0);
 
-await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+await withMaxTestState({ scenario: "minimal" }, async (state) => {
   const storePath = state.statePath("capability-retention.sqlite");
   const key = (index: number) => `agent:main:subagent:retention-${index}`;
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < 5_000; index++) {
         writeSessionEntry(database, key(index), {

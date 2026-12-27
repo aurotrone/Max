@@ -8,7 +8,7 @@ describe("independent policy defaults", () => {
     const source = { agents: { entries: { main: {} } } };
     await withTempHomeConfig(source, async ({ configPath }) => {
       const io = createConfigIO({
-        env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath },
+        env: { ...process.env, MAX_CONFIG_PATH: configPath },
         observe: false,
         pluginValidation: "core-only",
       });

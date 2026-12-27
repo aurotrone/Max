@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { SQLInputValue } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, aroundEach, beforeEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ActiveSessionSqliteMigrationRun } from "../infra/session-sqlite-migration-manifest.js";
@@ -9,11 +9,11 @@ import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-reade
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
 import { ExitError } from "../runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { captureEnv } from "../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -23,11 +23,11 @@ import { doctorCommand } from "./doctor.js";
 export type SessionSqliteMigrationManifest = ActiveSessionSqliteMigrationRun["manifest"];
 
 export function stateRows(env: NodeJS.ProcessEnv, query: string) {
-  return withExistingAurotroneStateDatabaseReadOnly(({ db }) => db.prepare(query).all(), { env });
+  return withExistingMaxStateDatabaseReadOnly(({ db }) => db.prepare(query).all(), { env });
 }
 
 export function writeState(env: NodeJS.ProcessEnv, ...statements: [string, ...SQLInputValue[]][]) {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       for (const [query, ...values] of statements) {
         db.prepare(query).run(...values);
@@ -153,8 +153,8 @@ function writePrivate(file: string, contents: string) {
 }
 
 export function useDoctorSessionSqliteTestFixture() {
-  const previousEnv = captureEnv(["AUROTRONE_CONFIG_PATH", "AUROTRONE_STATE_DIR"]);
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-doctor-session-sqlite-");
+  const previousEnv = captureEnv(["MAX_CONFIG_PATH", "MAX_STATE_DIR"]);
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-doctor-session-sqlite-");
   const explicitRoots = new Set<string>();
   const explicitTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
@@ -162,7 +162,7 @@ export function useDoctorSessionSqliteTestFixture() {
         return;
       }
       for (const root of explicitRoots) {
-        await closeAurotroneAgentDatabasesAsync(root);
+        await closeMaxAgentDatabasesAsync(root);
       }
       await closeStateDatabaseForTest();
       cleanup();
@@ -180,15 +180,15 @@ export function useDoctorSessionSqliteTestFixture() {
   };
   aroundEach((runTest) => withSqliteReadOnlyWorkerScope(runTest));
   beforeEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await closeStateDatabaseForTest();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
   });
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await closeStateDatabaseForTest();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     previousEnv.restore();
   });
 
@@ -201,9 +201,9 @@ export function useDoctorSessionSqliteTestFixture() {
       transcriptLines?: readonly string[];
     } = {},
   ): TestStore {
-    const tempDir = autoCleanupTempDirs.make("aurotrone-doctor-session-sqlite-", params.tempRoot);
+    const tempDir = autoCleanupTempDirs.make("max-doctor-session-sqlite-", params.tempRoot);
     const stateDir = path.join(tempDir, "state");
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     const sessionDir = params.customStore
       ? path.join(tempDir, "legacy-session-store")
       : path.join(stateDir, "agents", params.agentDirName ?? "main", "sessions");
@@ -223,11 +223,11 @@ export function useDoctorSessionSqliteTestFixture() {
     writePrivate(unreferencedJsonlPath, '{"type":"event"}\n');
     const env = {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
     };
-    process.env.AUROTRONE_CONFIG_PATH = configPath;
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    process.env.MAX_CONFIG_PATH = configPath;
+    process.env.MAX_STATE_DIR = stateDir;
     return {
       configPath,
       env,
@@ -248,7 +248,7 @@ export function useDoctorSessionSqliteTestFixture() {
     const store = createLegacyStore({ agentDirName: shared ? "alpha" : undefined });
     const report = await importLegacyStore(store);
     let sqlitePath = expectDefined(report.targets[0]?.sqlitePath, "imported agent SQLite path");
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     if (shared) {
       const sharedPath = path.join(store.stateDir, "shared.sqlite");
       fs.renameSync(sqlitePath, sharedPath);
@@ -313,7 +313,7 @@ export function useDoctorSessionSqliteTestFixture() {
     const archivePath = target.completedMoves.find(
       (move) => move.kind === "transcript",
     )!.archivePath;
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     return { store, imported, archivePath, manifestPath, manifest, target };
   }
 

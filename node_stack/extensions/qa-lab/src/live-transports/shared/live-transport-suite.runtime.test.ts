@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const runQaSuiteCommand = vi.hoisted(() => vi.fn());
@@ -38,7 +38,7 @@ function parseQa(channel: "discord" | "matrix", ...args: string[]) {
   const qa = new Command().exitOverride().configureOutput({ writeErr: () => {} });
   const registration = channel === "matrix" ? matrixQaCliRegistration : discordQaCliRegistration;
   registration.register(qa);
-  return qa.parseAsync(["node", "aurotrone", channel, ...args]);
+  return qa.parseAsync(["node", "max", channel, ...args]);
 }
 
 function expectDispatch(fields: Record<string, unknown>) {
@@ -113,8 +113,8 @@ describe("live transport suite runtime", () => {
     previousExitCode = process.exitCode;
     process.exitCode = undefined;
     stderrWrite = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
-    vi.stubEnv("AUROTRONE_QA_CREDENTIAL_SOURCE", "");
-    vi.stubEnv("AUROTRONE_QA_CREDENTIAL_ROLE", "");
+    vi.stubEnv("MAX_QA_CREDENTIAL_SOURCE", "");
+    vi.stubEnv("MAX_QA_CREDENTIAL_ROLE", "");
     vi.clearAllMocks();
     runQaSuiteCommand.mockReset();
     loadMatrixQaE2eeRuntime.mockReset();
@@ -308,7 +308,7 @@ describe("live transport suite runtime", () => {
   });
 
   it("normalizes the shared credential source environment override", async () => {
-    vi.stubEnv("AUROTRONE_QA_CREDENTIAL_SOURCE", " convex ");
+    vi.stubEnv("MAX_QA_CREDENTIAL_SOURCE", " convex ");
 
     await runLiveCommand({});
     expectDispatch({ credentialSource: "convex" });

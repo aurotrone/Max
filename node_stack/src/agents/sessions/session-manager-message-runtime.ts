@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -27,15 +27,15 @@ import {
   getOwnedSessionTranscriptActor,
   SessionTranscriptWriterClaimReboundError,
 } from "../../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import { isSqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import type { Message } from "../../llm/types.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
 import { recordModelFallbackStop } from "../model-fallback-stop.js";
 import type { BashExecutionMessage, CustomMessage } from "./messages.js";
 import { appendSessionManagerActor } from "./session-manager-actor-append.js";
@@ -50,7 +50,7 @@ type TranscriptAppendInput<TMessage> = {
   target: SessionTranscriptTargetBinding & SessionTranscriptWriteScope;
   candidate?: SessionStoreReadCandidate;
   message: TMessage;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   cwd: string;
   assertCurrent: () => void;
 };
@@ -203,7 +203,7 @@ async function appendUnboundSdkTranscriptMessage(
 ): Promise<SessionTranscriptAppendResult<TranscriptAppendMessage>> {
   const resolved = await prepareSqliteTranscriptReadScope(input.target);
   const options = toDatabaseOptions(resolved);
-  const databasePath = resolveAurotroneAgentSqlitePath(options);
+  const databasePath = resolveMaxAgentSqlitePath(options);
   const assertCurrent = () => {
     input.assertCurrent();
     assertSessionStoreReadCandidate(databasePath, [input.candidate]);
@@ -214,7 +214,7 @@ async function appendUnboundSdkTranscriptMessage(
     undefined,
     prepared.persistedMessage,
   );
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+  const execution = await captureMaxAgentDatabaseExecutionAsync(options);
   const publication = createSessionManagerPublicationHooks({
     agentId: input.target.agentId,
     storePath: execution.path,
@@ -223,13 +223,13 @@ async function appendUnboundSdkTranscriptMessage(
   const { env: _env, ...writeTarget } = input.target;
   let worker:
     | Awaited<
-        ReturnType<typeof openAurotroneAgentSqliteWorkerStore<SessionMetadataWorkerOperations>>
+        ReturnType<typeof openMaxAgentSqliteWorkerStore<SessionMetadataWorkerOperations>>
       >
     | undefined;
   let committed: CommittedTranscriptMessage | undefined;
   const failures: unknown[] = [];
   try {
-    worker = await openAurotroneAgentSqliteWorkerStore<SessionMetadataWorkerOperations>(
+    worker = await openMaxAgentSqliteWorkerStore<SessionMetadataWorkerOperations>(
       options,
       { execution },
       {

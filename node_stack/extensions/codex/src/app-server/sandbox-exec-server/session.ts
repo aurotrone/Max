@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { posix as pathPosix } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SandboxFsStat } from "aurotrone/plugin-sdk/sandbox";
+import type { SandboxFsStat } from "max/plugin-sdk/sandbox";
 import type { CodexNativeProcessClient } from "../native-process-authority.js";
 import type { JsonValue, JsonObject } from "../protocol.js";
 import { sandboxExecServerRegistry } from "../sandbox-exec-server-registry.js";
@@ -37,7 +37,7 @@ import type {
   CodexSandboxExecSessionNotifications,
   JsonRpcRequest,
   ManagedProcess,
-  AurotroneExecServer,
+  MaxExecServer,
   DirectoryEntry,
   ResolvedFsSandboxPolicy,
 } from "./types.js";
@@ -80,7 +80,7 @@ function decodeFileData(value: unknown): Buffer {
 }
 
 async function authorizePhysicalReadPath(
-  fsBridge: AurotroneExecServer["fsBridge"],
+  fsBridge: MaxExecServer["fsBridge"],
   policy: ResolvedFsSandboxPolicy | undefined,
   filePath: string,
   signal?: AbortSignal,
@@ -110,7 +110,7 @@ export class CodexSandboxExecSession {
   private cleanup?: Promise<void>;
 
   constructor(
-    private readonly execServer: AurotroneExecServer,
+    private readonly execServer: MaxExecServer,
     private readonly transport: CodexSandboxExecMessageTransport,
     private readonly processAuthority?: CodexNativeProcessClient,
   ) {
@@ -224,7 +224,7 @@ export class CodexSandboxExecSession {
       default:
         throw new JsonRpcProtocolError(
           JSON_RPC_METHOD_NOT_FOUND,
-          `Unsupported Aurotrone sandbox exec-server method: ${method}`,
+          `Unsupported Max sandbox exec-server method: ${method}`,
         );
     }
   }

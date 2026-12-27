@@ -14,8 +14,8 @@ import type {
   SqliteWorkerStore,
 } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../../infra/sqlite-worker-database-context.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../../state/max-state-db-contract.js";
 import {
   publishUnchangedSessionTranscriptAuthority,
   readStagedSessionTranscriptAuthority,
@@ -188,7 +188,7 @@ export function bindSqliteWorkerBackend(_input: undefined, context: SqliteWorker
         },
         {
           operationLabel: `sessions.transcript-index.${command.type}`,
-          busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+          busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
           databaseLabel: context.databasePath,
         },
       ),

@@ -48,7 +48,7 @@ function mountFrame(
 function sandboxMessages(frame: HTMLIFrameElement, onHost?: (nonce: string) => void) {
   const resourceReady = createDeferred<{ renderId: string }>();
   vi.spyOn(frame.contentWindow!, "postMessage").mockImplementation((message) => {
-    if (message.type === "aurotrone:widget-board-host") {
+    if (message.type === "max:widget-board-host") {
       onHost?.(message.nonce);
     } else if (message.method === "ui/notifications/sandbox-resource-ready") {
       resourceReady.resolve(message.params);
@@ -60,7 +60,7 @@ function sandboxMessages(frame: HTMLIFrameElement, onHost?: (nonce: string) => v
 }
 
 function scrollMessage(frame: HTMLIFrameElement, nonce: string, deltaY: number) {
-  dispatchFrameMessage(frame, { data: { type: "aurotrone:widget-scroll", deltaY, nonce } });
+  dispatchFrameMessage(frame, { data: { type: "max:widget-scroll", deltaY, nonce } });
 }
 
 function createTicketRefreshLifecycle(
@@ -148,19 +148,19 @@ describe("board widget frame", () => {
     const first = mountActiveFrame("first", firstHeight);
     const second = mountActiveFrame("second", secondHeight);
     expect(add.mock.calls.filter(([type]) => type === "message")).toHaveLength(1);
-    dispatchFrameMessage(first.frame, { data: { type: "aurotrone:widget-size", height: 360 } });
+    dispatchFrameMessage(first.frame, { data: { type: "max:widget-size", height: 360 } });
     expect(firstHeight).toHaveBeenCalledExactlyOnceWith("first", 360);
     expect(secondHeight).not.toHaveBeenCalled();
     firstActive = false;
     first.owner.activityChanged();
-    dispatchFrameMessage(first.frame, { data: { type: "aurotrone:widget-size", height: 480 } });
+    dispatchFrameMessage(first.frame, { data: { type: "max:widget-size", height: 480 } });
     expect(firstHeight).toHaveBeenCalledOnce();
     expect(remove.mock.calls.filter(([type]) => type === "message")).toHaveLength(0);
     firstActive = true;
     first.owner.activityChanged();
     first.owner.disconnect();
-    dispatchFrameMessage(first.frame, { data: { type: "aurotrone:widget-size", height: 640 } });
-    dispatchFrameMessage(second.frame, { data: { type: "aurotrone:widget-size", height: 720 } });
+    dispatchFrameMessage(first.frame, { data: { type: "max:widget-size", height: 640 } });
+    dispatchFrameMessage(second.frame, { data: { type: "max:widget-size", height: 720 } });
     expect(firstHeight).toHaveBeenCalledOnce();
     expect(secondHeight).toHaveBeenCalledExactlyOnceWith("second", 720);
     expect(remove.mock.calls.filter(([type]) => type === "message")).toHaveLength(0);
@@ -194,11 +194,11 @@ describe("board widget frame", () => {
     window.dispatchEvent(
       new MessageEvent("message", {
         source: retiredSource,
-        data: { type: "aurotrone:widget-size", height: 360 },
+        data: { type: "max:widget-size", height: 360 },
       }),
     );
     expect(reportContentHeight).not.toHaveBeenCalled();
-    dispatchFrameMessage(current, { data: { type: "aurotrone:widget-size", height: 480 } });
+    dispatchFrameMessage(current, { data: { type: "max:widget-size", height: 480 } });
     expect(reportContentHeight).toHaveBeenCalledExactlyOnceWith(widget.name, 480);
   });
   function terminalFailureError(origin: string, overrides: Partial<BoardWidget> = {}): string {
@@ -225,7 +225,7 @@ describe("board widget frame", () => {
   it("points at mcp.apps.sandboxOrigin when a derived remote sandbox origin fails", () => {
     const message = terminalFailureError("https://team.example.com:18790");
     expect(message).toBe(
-      "The widget still couldn’t load after Aurotrone tried to renew access. If a proxy or tunnel doesn’t forward sandbox requests, a Gateway admin can route a separate public address to the sandbox port and set mcp.apps.sandboxOrigin to that address.",
+      "The widget still couldn’t load after Max tried to renew access. If a proxy or tunnel doesn’t forward sandbox requests, a Gateway admin can route a separate public address to the sandbox port and set mcp.apps.sandboxOrigin to that address.",
     );
   });
 
@@ -233,7 +233,7 @@ describe("board widget frame", () => {
     const message = terminalFailureError("https://widgets.example.com", {
       sandboxOrigin: "https://widgets.example.com",
     });
-    expect(message).toBe("The widget still couldn’t load after Aurotrone tried to renew access.");
+    expect(message).toBe("The widget still couldn’t load after Max tried to renew access.");
   });
 
   it("keeps the generic load message for loopback sandbox hosts", () => {
@@ -244,7 +244,7 @@ describe("board widget frame", () => {
       "http://[::1]:18790",
     ]) {
       const message = terminalFailureError(origin);
-      expect(message).toBe("The widget still couldn’t load after Aurotrone tried to renew access.");
+      expect(message).toBe("The widget still couldn’t load after Max tried to renew access.");
     }
   });
   it.each(["light", "dark"] as const)(
@@ -270,7 +270,7 @@ describe("board widget frame", () => {
       update();
       expect(frame.style.colorScheme).toBe(next);
       expect(post).toHaveBeenCalledWith(
-        expect.objectContaining({ type: "aurotrone:widget-theme", mode: next }),
+        expect.objectContaining({ type: "max:widget-theme", mode: next }),
         "https://sandbox.example",
       );
       expect(frame.src).toBe(source);
@@ -299,7 +299,7 @@ describe("board widget frame", () => {
     document.documentElement.dataset.themeMode = "light";
     await Promise.resolve();
     expect(post).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "aurotrone:widget-theme", mode: "light" }),
+      expect.objectContaining({ type: "max:widget-theme", mode: "light" }),
       "*",
     );
 
@@ -324,7 +324,7 @@ describe("board widget frame", () => {
           connected: () => true,
           context: () => context,
           scrollBy,
-          resolveFrameUrl: () => () => "/__aurotrone__/board/long-dashboard?bt=ticket",
+          resolveFrameUrl: () => () => "/__max__/board/long-dashboard?bt=ticket",
         },
         true,
       );
@@ -355,9 +355,9 @@ describe("board widget frame", () => {
           active = true;
           lifecycle.activityChanged();
         }
-        receive({ type: "aurotrone:widget-scroll", deltaY: 96, nonce: initialNonce });
+        receive({ type: "max:widget-scroll", deltaY: 96, nonce: initialNonce });
         expect(scrollBy).not.toHaveBeenCalled();
-        receive({ type: "aurotrone:widget-scroll", deltaY: 48, nonce: hostNonces.at(-1) });
+        receive({ type: "max:widget-scroll", deltaY: 48, nonce: hostNonces.at(-1) });
         expect(scrollBy).toHaveBeenCalledExactlyOnceWith(48);
       } finally {
         lifecycle.disconnect();
@@ -377,7 +377,7 @@ describe("board widget frame", () => {
     const frame = root.querySelector("iframe")!;
     const post = vi.spyOn(frame.contentWindow!, "postMessage");
     frame.dispatchEvent(new Event("load"));
-    const nonce = post.mock.calls.find(([data]) => data.type === "aurotrone:widget-board-host")![0]
+    const nonce = post.mock.calls.find(([data]) => data.type === "max:widget-board-host")![0]
       .nonce;
     lifecycle.connect();
 
@@ -385,7 +385,7 @@ describe("board widget frame", () => {
     window.dispatchEvent(
       new MessageEvent("message", {
         source: window,
-        data: { type: "aurotrone:widget-scroll", deltaY: 96, nonce },
+        data: { type: "max:widget-scroll", deltaY: 96, nonce },
       }),
     );
     scrollMessage(frame, nonce, Number.POSITIVE_INFINITY);
@@ -397,7 +397,7 @@ describe("board widget frame", () => {
     window.dispatchEvent(
       new MessageEvent("message", {
         source,
-        data: { type: "aurotrone:widget-scroll", deltaY: 96, nonce },
+        data: { type: "max:widget-scroll", deltaY: 96, nonce },
       }),
     );
     expect(scrollBy).toHaveBeenCalledOnce();
@@ -423,7 +423,7 @@ describe("board widget frame", () => {
       {
         active: () => active,
         context: () => context,
-        resolveFrameUrl: () => () => "/__aurotrone__/board/confirm-parts?bt=ticket",
+        resolveFrameUrl: () => () => "/__max__/board/confirm-parts?bt=ticket",
       },
       true,
     );
@@ -437,14 +437,14 @@ describe("board widget frame", () => {
     const send = (id: string, text: string) => {
       const response = createDeferred<Record<string, unknown>>();
       const receive = (event: MessageEvent) => {
-        if (event.data.type === "aurotrone:widget-bridge-response" && event.data.id === id) {
+        if (event.data.type === "max:widget-bridge-response" && event.data.id === id) {
           channel.port2.removeEventListener("message", receive);
           response.resolve(event.data as Record<string, unknown>);
         }
       };
       channel.port2.addEventListener("message", receive);
       channel.port2.postMessage({
-        type: "aurotrone:widget-bridge-request",
+        type: "max:widget-bridge-request",
         id,
         method: "prompt.send",
         params: { text },
@@ -470,7 +470,7 @@ describe("board widget frame", () => {
       const { renderId } = await resourceReady.promise;
       notify({ method: "ui/notifications/sandbox-resource-loaded", params: { renderId } });
       await vi.advanceTimersByTimeAsync(32);
-      notify({ type: "aurotrone:widget-bridge-port-offer" }, [channel.port1]);
+      notify({ type: "max:widget-bridge-port-offer" }, [channel.port1]);
       await initialized.promise;
       frame.focus();
       const literal = "Compare\\u200B these parts";
@@ -521,7 +521,7 @@ describe("board widget frame", () => {
       throw new Error("blocked");
     });
     const context = gatewayContext({ request: vi.fn() });
-    const toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+    const toastHost = document.body.appendChild(document.createElement("max-toast-host"));
     const { root, owner, frame } = mountFrame(
       sandboxWidget(),
       {
@@ -540,19 +540,19 @@ describe("board widget frame", () => {
     const initialized = createDeferred();
     acknowledgeWidgetHostInit(channel.port2, initialized);
     channel.port2.start();
-    notify({ type: "aurotrone:widget-bridge-port-offer" }, [channel.port1]);
+    notify({ type: "max:widget-bridge-port-offer" }, [channel.port1]);
     await initialized.promise;
     const send = async (id: string) => {
       const response = createDeferred();
       const receive = (event: MessageEvent) => {
-        if (event.data.type === "aurotrone:widget-bridge-response" && event.data.id === id) {
+        if (event.data.type === "max:widget-bridge-response" && event.data.id === id) {
           channel.port2.removeEventListener("message", receive);
           response.resolve();
         }
       };
       channel.port2.addEventListener("message", receive);
       channel.port2.postMessage({
-        type: "aurotrone:widget-bridge-request",
+        type: "max:widget-bridge-request",
         id,
         method: "host.open",
         params: { url: "https://example.com" },
@@ -636,7 +636,7 @@ describe("board widget frame", () => {
     const reportHeight = () =>
       dispatchFrameMessage(frame, {
         origin: "https://sandbox.example",
-        data: { type: "aurotrone:widget-size", height: 720 },
+        data: { type: "max:widget-size", height: 720 },
       });
     active = false;
     owner.activityChanged();

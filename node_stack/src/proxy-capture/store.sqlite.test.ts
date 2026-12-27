@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
-import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { MaxStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
   acquireDebugProxyCaptureStore,
@@ -26,7 +26,7 @@ afterEach(() => {
     cleanups.pop()!();
   }
   closeDebugProxyCaptureStore();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.useRealTimers();
   vi.restoreAllMocks();
   cleanupTempDirs(cleanupDirs);
@@ -37,12 +37,12 @@ function makeStore(kind: "shared" | "path" = "shared", env = makeStateEnv()) {
 }
 
 function makeStateEnv(): NodeJS.ProcessEnv {
-  return { AUROTRONE_STATE_DIR: makeTempDir(cleanupDirs, "proxy-capture-") };
+  return { MAX_STATE_DIR: makeTempDir(cleanupDirs, "proxy-capture-") };
 }
 
 function makeLease(kind: "shared" | "path", env = makeStateEnv()) {
-  const dbPath = path.join(env.AUROTRONE_STATE_DIR!, "capture.sqlite");
-  const blobDir = path.join(env.AUROTRONE_STATE_DIR!, "blobs");
+  const dbPath = path.join(env.MAX_STATE_DIR!, "capture.sqlite");
+  const blobDir = path.join(env.MAX_STATE_DIR!, "blobs");
   const lease =
     kind === "path"
       ? acquireDebugProxyCaptureStore(dbPath, blobDir)
@@ -66,8 +66,8 @@ function upsertSession(store: DebugProxyCaptureStore, overrides: Partial<Capture
     id: "session-1",
     startedAt: 1,
     mode: "proxy-run",
-    sourceScope: "aurotrone",
-    sourceProcess: "aurotrone",
+    sourceScope: "max",
+    sourceProcess: "max",
     ...overrides,
   });
 }
@@ -76,8 +76,8 @@ function makeEvent(overrides: Partial<CaptureEventRecord>): CaptureEventRecord {
   return {
     sessionId: "session-1",
     ts: 1,
-    sourceScope: "aurotrone",
-    sourceProcess: "aurotrone",
+    sourceScope: "max",
+    sourceProcess: "max",
     protocol: "https",
     direction: "outbound",
     kind: "request",
@@ -222,7 +222,7 @@ describe("DebugProxyCaptureStore", () => {
     const stale = getDebugProxyCaptureStore(options);
     upsertSession(stale, { id: "exit-session", sourceProcess: "cli" });
 
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     expect(stale.isClosed).toBe(true);
 
     const rebound = getDebugProxyCaptureStore(options);
@@ -233,12 +233,12 @@ describe("DebugProxyCaptureStore", () => {
   it("fences a shared store that was opened before external ownership was claimed", () => {
     const env = makeStateEnv();
     const store = new DebugProxyCaptureStore({ env });
-    env.AUROTRONE_SUPERVISOR_MODE = "external";
-    claimAurotroneStateOwnership("gateway-supervisor", { env });
-    delete env.AUROTRONE_SUPERVISOR_MODE;
+    env.MAX_SUPERVISOR_MODE = "external";
+    claimMaxStateOwnership("gateway-supervisor", { env });
+    delete env.MAX_SUPERVISOR_MODE;
 
     expect(() => upsertSession(store, { id: "preclaim-session", sourceProcess: "cli" })).toThrow(
-      AurotroneStateOwnershipError,
+      MaxStateOwnershipError,
     );
   });
 
@@ -413,7 +413,7 @@ describe("DebugProxyCaptureStore", () => {
     "stores capture blobs in the private shared state database",
     () => {
       const env = makeStateEnv();
-      const root = env.AUROTRONE_STATE_DIR!;
+      const root = env.MAX_STATE_DIR!;
       const store = makeStore("shared", env);
       const blob = store.persistPayload(Buffer.from("authorization: Bearer secret"));
       const row = queryRow(
@@ -424,7 +424,7 @@ describe("DebugProxyCaptureStore", () => {
         blob.blobId,
       ) as { data: Uint8Array; encoding: string; sha256: string; sizeBytes: number } | undefined;
 
-      expect(store.dbPath).toBe(path.join(root, "state", "aurotrone.sqlite"));
+      expect(store.dbPath).toBe(path.join(root, "state", "max.sqlite"));
       expect(fs.existsSync(path.join(root, "debug-proxy", "capture.sqlite"))).toBe(false);
       expect(fs.existsSync(path.join(root, "debug-proxy", "blobs"))).toBe(false);
       expect(row).toMatchObject({
@@ -581,7 +581,7 @@ describe("DebugProxyCaptureStore", () => {
 
   it.each(["shared", "path"] as const)("preserves %s blob custody and cleanup counts", (kind) => {
     const env = makeStateEnv();
-    const blobDir = path.join(env.AUROTRONE_STATE_DIR!, "blobs");
+    const blobDir = path.join(env.MAX_STATE_DIR!, "blobs");
     const store = makeStore(kind, env);
     const data = `${"x".repeat(8191)}étail`;
     const sharedPayload = persistEventPayload(store, { data, contentType: "text/plain" });

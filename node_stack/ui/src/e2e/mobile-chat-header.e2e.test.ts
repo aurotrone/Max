@@ -30,7 +30,7 @@ async function installFixture(page: Page, defaultWorkspace = false) {
           key: sessionKey,
           kind: "direct",
           label: title,
-          spawnedCwd: defaultWorkspace ? "/local/workspace-main" : "/repo/aurotrone",
+          spawnedCwd: defaultWorkspace ? "/local/workspace-main" : "/repo/max",
           updatedAt: 1,
           owner: {
             actor: {
@@ -44,8 +44,8 @@ async function installFixture(page: Page, defaultWorkspace = false) {
       ]),
       "sessions.files.list": {
         sessionKey,
-        root: "/repo/aurotrone",
-        files: [{ kind: "modified", name: "README.md", path: "/repo/aurotrone/README.md" }],
+        root: "/repo/max",
+        files: [{ kind: "modified", name: "README.md", path: "/repo/max/README.md" }],
         browser: { path: "", entries: [{ kind: "file", name: "README.md", path: "README.md" }] },
       },
     },
@@ -159,7 +159,7 @@ suite.define(() => {
             expect(button.height).toBeGreaterThanOrEqual(40);
           }
 
-          const project = header.locator(".chat-pane__workspace-chip", { hasText: "aurotrone" });
+          const project = header.locator(".chat-pane__workspace-chip", { hasText: "max" });
           await project.waitFor();
           const titleBox = (await header.locator(".mobile-header__title-text").boundingBox())!;
           const projectBox = (await project.boundingBox())!;

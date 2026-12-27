@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { ok } from "@aurotrone/normalization-core/result";
+import { expectDefined } from "@max/normalization-core";
+import { ok } from "@max/normalization-core/result";
 import { readSessionRowTranscriptFieldsInDatabase } from "../../gateway/session-row-transcript-backfill.worker.js";
 import {
   EMPTY_SESSION_ROW_TRANSCRIPT_PROJECTION,
@@ -20,13 +20,13 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  isAurotroneAgentDatabasePathCurrent,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+  isMaxAgentDatabasePathCurrent,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { readSessionActivitySummary } from "./activity-summary.js";
@@ -135,7 +135,7 @@ export async function readExactSessionEntriesWithLifecycleAsync(
       assertOriginal();
       snapshot.assertCurrent?.();
       const read = withArtifactPreservingStateReads(() =>
-        withFreshAurotroneAgentDatabaseReadOnly(
+        withFreshMaxAgentDatabaseReadOnly(
           (database) => {
             assertCanonicalSqliteSessionKeysCurrent(database);
             return readExactSessionEntriesWithLifecycle(
@@ -179,7 +179,7 @@ export async function readExactSessionEntriesWithLifecycleAsync(
 
 export function readExactSessionEntriesWithLifecycle(
   request: SessionExactEntriesWorkerInput,
-  capturedDatabase?: AurotroneAgentReadOnlyDatabase,
+  capturedDatabase?: MaxAgentReadOnlyDatabase,
 ): SessionExactEntriesWorkerResult {
   if (request.preserveSourceArtifacts) {
     throw new Error("Artifact-preserving session inspection requires async preparation");
@@ -227,7 +227,7 @@ export function readExactSessionEntriesWithLifecycle(
       (database) => {
         const read = () => {
           const source = captureSessionEntryReadSource(database, request.expectedIdentity);
-          const identity = readAurotroneAgentDatabaseIdentity(database);
+          const identity = readMaxAgentDatabaseIdentity(database);
           const facts = readExactSessionEntryFactsInDatabase(
             database,
             request.sessionKeys,
@@ -367,7 +367,7 @@ export function readExactSessionEntriesWithLifecycle(
                 };
               }
               if (request.projection === "creation") {
-                const { identity, canonicalPath } = readAurotroneAgentDatabaseIdentity(database);
+                const { identity, canonicalPath } = readMaxAgentDatabaseIdentity(database);
                 const sessionKey = request.sessionKeys[0];
                 if (
                   typeof identity !== "string" ||
@@ -394,7 +394,7 @@ export function readExactSessionEntriesWithLifecycle(
                 };
               }
               if (request.projection === "replacement") {
-                const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+                const identity = readMaxAgentDatabaseIdentity(database).identity;
                 if (typeof identity !== "string" || !request.replacementSelection) {
                   throw new Error(
                     "Session replacement snapshot requires its durable owner and selection",
@@ -460,9 +460,9 @@ export function readExactSessionEntriesWithLifecycle(
                 }
               }
               if (request.projection === "sharing") {
-                const source = readAurotroneAgentDatabaseIdentity(database);
+                const source = readMaxAgentDatabaseIdentity(database);
                 const { identity } = source;
-                if (typeof identity !== "string" || !isAurotroneAgentDatabasePathCurrent(database)) {
+                if (typeof identity !== "string" || !isMaxAgentDatabasePathCurrent(database)) {
                   throw new Error("Private session facts require their process-held owner");
                 }
                 const presentKeys = new Set(selected.value.map(({ sessionKey }) => sessionKey));
@@ -472,7 +472,7 @@ export function readExactSessionEntriesWithLifecycle(
                 const placeholders = missingKeys.length
                   ? executeSqliteQuerySync(
                       database.db,
-                      getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database.db)
+                      getNodeSqliteKysely<MaxAgentKyselyDatabase>(database.db)
                         .selectFrom("session_nodes as node")
                         .leftJoin("session_windows as window", (join) =>
                           join
@@ -524,12 +524,12 @@ export function readExactSessionEntriesWithLifecycle(
                 ({ sessionKey }) => sessionKey === request.lifecycleSessionKey,
               )?.entry;
               const identity = request.includeAuthorization
-                ? readAurotroneAgentDatabaseIdentity(database)
+                ? readMaxAgentDatabaseIdentity(database)
                 : undefined;
               if (
                 identity &&
                 (typeof identity.identity !== "string" ||
-                  !isAurotroneAgentDatabasePathCurrent(database))
+                  !isMaxAgentDatabasePathCurrent(database))
               ) {
                 throw new Error("Session database physical identity changed");
               }
@@ -604,7 +604,7 @@ export function readSessionRowDatabaseFacts(
   }
   const env = cloneEnvWithPlatformSemantics(request.env);
   const transcriptScope = { agentId: request.database.agentId, storePath: request.database.path };
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, request.continuation, () => {
         const read = () => {

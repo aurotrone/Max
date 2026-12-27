@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { createEffect, createMemo, Errored, For, latest, Loading, Show } from "solid-js";
 import type { ThemeBranding } from "../../../packages/gateway-protocol/src/theme.ts";
 import type { GatewayControlUiPluginTab } from "../api/gateway.ts";
@@ -294,7 +294,7 @@ function SettingsAgentSelector(props: SettingsSidebarProps & { inHeader?: boolea
   const options = createMemo(() => buildAgentRosterOptions(agents()));
   return (
     <div class={["settings-sidebar__agent", { "settings-sidebar__agent--header": props.inHeader }]}>
-      <aurotrone-agent-select
+      <max-agent-select
         class="agent-select--workspace-target"
         prop:options={options()}
         prop:triggerAttrs={triggerAttrs}

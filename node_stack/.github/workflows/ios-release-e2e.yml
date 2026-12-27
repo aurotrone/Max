@@ -121,7 +121,7 @@ jobs:
           [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || exit 1
           test -f scripts/ios-release-e2e.ts
           test -f scripts/lib/ios-release-e2e-native.ts
-          test -f test/helpers/aurotrone-test-instance.ts
+          test -f test/helpers/max-test-instance.ts
 
       - name: Prepare capability Node environment
         timeout-minutes: ${{ inputs.capability_fidelity && 15 || 240 }}
@@ -164,7 +164,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.target_sha }}
-          path: .aurotrone/tmp/candidate-gateway
+          path: .max/tmp/candidate-gateway
           persist-credentials: false
 
       - name: Checkout frozen stable client source
@@ -173,18 +173,18 @@ jobs:
         with:
           ref: refs/tags/${{ inputs.client_release_tag }}
           fetch-tags: false
-          path: .aurotrone/tmp/stable-client
+          path: .max/tmp/stable-client
           persist-credentials: false
 
       - name: Verify checked-out stable client
         if: inputs.client_sha != ''
-        run: test "$(git -C .aurotrone/tmp/stable-client rev-parse HEAD)" = "$CLIENT_SHA"
+        run: test "$(git -C .max/tmp/stable-client rev-parse HEAD)" = "$CLIENT_SHA"
 
       - name: Build qualification harness and prepare stable client dependencies
         if: inputs.client_sha != ''
         run: |
           pnpm build:runtime
-          pnpm --dir .aurotrone/tmp/stable-client install --frozen-lockfile
+          pnpm --dir .max/tmp/stable-client install --frozen-lockfile
 
       - name: Prepare stable Gateway selection
         if: inputs.client_sha == '' && inputs.capability_fidelity != true
@@ -231,8 +231,8 @@ jobs:
           echo "$swift_tools_dir" >> "$GITHUB_PATH"
           export PATH="$HOME/.cargo/bin:$PATH"
           client_root="${GITHUB_WORKSPACE}"
-          if [[ -n "$CLIENT_SHA" ]]; then client_root="$GITHUB_WORKSPACE/.aurotrone/tmp/stable-client"; fi
-          watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' "$client_root/apps/shared/AurotroneWatchRTC/rust-toolchain.toml")"
+          if [[ -n "$CLIENT_SHA" ]]; then client_root="$GITHUB_WORKSPACE/.max/tmp/stable-client"; fi
+          watch_toolchain="$(awk -F '"' '/^channel =/ { print $2; exit }' "$client_root/apps/shared/MaxWatchRTC/rust-toolchain.toml")"
           test -n "$watch_toolchain"
           rustup toolchain install "$watch_toolchain" --profile minimal --component rust-src
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
@@ -255,8 +255,8 @@ jobs:
 
       - name: Run native qualification
         env:
-          AUROTRONE_CI_SIMSLIM_BINARY: ${{ steps.simslim.outputs.binary }}
-          AUROTRONE_IOS_RESOURCE_DIAGNOSTICS: ${{ inputs.resource_diagnostics && '1' || '0' }}
+          MAX_CI_SIMSLIM_BINARY: ${{ steps.simslim.outputs.binary }}
+          MAX_IOS_RESOURCE_DIAGNOSTICS: ${{ inputs.resource_diagnostics && '1' || '0' }}
           CAPABILITY_DEADLINE_MS: ${{ steps.start.outputs.capability-deadline-ms }}
         run: |
           if [[ "$CAPABILITY_FIDELITY" == 1 ]]; then
@@ -266,10 +266,10 @@ jobs:
           fi
           client_args=()
           if [[ -n "$CLIENT_SHA" ]]; then
-            client_args=(--client-root "$GITHUB_WORKSPACE/.aurotrone/tmp/stable-client" --client-sha "$CLIENT_SHA" --client-release-tag "$CLIENT_RELEASE_TAG")
+            client_args=(--client-root "$GITHUB_WORKSPACE/.max/tmp/stable-client" --client-sha "$CLIENT_SHA" --client-release-tag "$CLIENT_RELEASE_TAG")
             client_args+=(--harness-sha "$GITHUB_SHA")
             if [[ "$TARGET_SHA" != "$GITHUB_SHA" ]]; then
-              client_args+=(--candidate-root "$GITHUB_WORKSPACE/.aurotrone/tmp/candidate-gateway")
+              client_args+=(--candidate-root "$GITHUB_WORKSPACE/.max/tmp/candidate-gateway")
             fi
           fi
           node scripts/ios-resource-timeline.mjs --output "$RUNNER_TEMP/ios-resource-timeline.jsonl" -- \

@@ -21,8 +21,8 @@ const fixture = {
 } satisfies Parameters<typeof runCiManifestFixture>[0];
 
 const mainScope = {
-  AUROTRONE_CI_VALIDATION_TIER: "main",
-  AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+  MAX_CI_VALIDATION_TIER: "main",
+  MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
 };
 function manifest(options: Omit<Parameters<typeof runCiManifestFixture>[0], "bundledPlanner">) {
   const result = runCiManifestFixture({ ...fixture, ...options });
@@ -35,7 +35,7 @@ function nodeRows(outputs: Record<string, string>) {
 }
 
 it("defaults main dispatch to Bun despite the ambient runtime policy", () => {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "node");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "node");
   const outputs = manifest({ eventName: "workflow_dispatch", scopeEnv: mainScope });
   expect(nodeRows(outputs)).toEqual([
     expect.objectContaining({ test_runtime_policy: "bun-all", requires_bun: true }),
@@ -49,7 +49,7 @@ it.each(["node", "bun-all", "dual-all"])(
   (policy) => {
     const outputs = manifest({
       eventName: "workflow_dispatch",
-      scopeEnv: { ...mainScope, AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+      scopeEnv: { ...mainScope, MAX_CI_TEST_RUNTIME_POLICY: policy },
     });
     const rows = nodeRows(outputs);
     expect(rows).toHaveLength(1);
@@ -68,7 +68,7 @@ it("doubles explicit row deadlines only for dual-all", () => {
         { ...fixture.nodeTestShards[0], timeoutMinutes: 90 },
         { ...fixture.nodeTestShards[0], timeoutMinutes: 120 },
       ],
-      scopeEnv: { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+      scopeEnv: { MAX_CI_TEST_RUNTIME_POLICY: policy },
     });
     expect(
       nodeRows(outputs).map((row: { timeout_minutes: number }) => row.timeout_minutes),
@@ -82,7 +82,7 @@ it("doubles explicit row deadlines only for dual-all", () => {
 it("ignores trial environment on automatic events", () => {
   const outputs = manifest({
     eventName: "pull_request",
-    scopeEnv: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all" },
+    scopeEnv: { MAX_CI_TEST_RUNTIME_POLICY: "dual-all" },
   });
   expect(nodeRows(outputs)[0].test_runtime_policy).toBe("bun-all");
   expect(outputs.ui_test_runtime_policy).toBe("bun-all");
@@ -98,7 +98,7 @@ it.each([
       ...fixture,
       eventName: "workflow_dispatch",
       bunTestRuntime: capability,
-      scopeEnv: { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy },
+      scopeEnv: { MAX_CI_TEST_RUNTIME_POLICY: policy },
     });
     expect(result.status).not.toBe(0);
     expect(result.output).toContain(error);

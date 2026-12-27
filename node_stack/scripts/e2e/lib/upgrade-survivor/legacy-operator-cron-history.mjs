@@ -21,11 +21,11 @@ const writeJson = (file, value) =>
 
 function identity(manifestBytes, buildBytes) {
   const manifest = JSON.parse(manifestBytes.toString());
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   JSON.parse(buildBytes.toString());
   return {
     version: manifest.version,
-    stateSchemaVersion: manifest.aurotrone.schemaVersions.state,
+    stateSchemaVersion: manifest.max.schemaVersions.state,
     manifestSha256: hash(manifestBytes),
     buildInfoSha256: hash(buildBytes),
   };
@@ -86,7 +86,7 @@ export function seedCronHistory(stateDir, artifactRoot, baselineRoot, candidateT
   const fixture = {
     baseline,
     candidate,
-    databasePath: path.join(stateDir, "state/aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state/max.sqlite"),
     storeKey: path.resolve(stateDir, "cron/jobs.json"),
     entries: jobs.map((job, index) => ({
       jobId: job.id,
@@ -176,8 +176,8 @@ function assertImported(fixture, state) {
 }
 
 function observeUpdateProcess() {
-  const fixturePath = process.env.AUROTRONE_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE;
-  const observations = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const fixturePath = process.env.MAX_UPGRADE_SURVIVOR_CRON_HISTORY_FIXTURE;
+  const observations = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
   const command = process.argv[2];
   if (!isMainThread || !fixturePath || !observations || !["doctor", "update"].includes(command)) {
     return;
@@ -193,13 +193,13 @@ function observeUpdateProcess() {
     fixture = readJson(fixturePath);
     assert.equal(
       fixture.databasePath,
-      path.join(process.env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite"),
+      path.join(process.env.MAX_STATE_DIR, "state/max.sqlite"),
     );
     const root = findInstalledPackageRoot(path.dirname(fs.realpathSync(process.argv[1])), 3);
     if (root) {
       receipt.identity = installedIdentity(root);
     }
-    receipt.updateInProgress = process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1";
+    receipt.updateInProgress = process.env.MAX_UPDATE_IN_PROGRESS === "1";
     receipt.before = snapshot(fixture);
   } catch (error) {
     receipt.observationError = String(error);
@@ -347,12 +347,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const [command, ...args] = process.argv.slice(2);
   if (command === "seed") {
     seedCronHistory(
-      process.env.AUROTRONE_STATE_DIR,
-      process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
+      process.env.MAX_STATE_DIR,
+      process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT,
       ...args,
     );
   } else {
     assert.equal(command, "assert");
-    assertCronHistory(process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT, args[0]);
+    assertCronHistory(process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT, args[0]);
   }
 }

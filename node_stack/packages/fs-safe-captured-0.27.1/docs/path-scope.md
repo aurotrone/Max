@@ -7,7 +7,7 @@ the user's home directory.
 `pathScope()` prepares absolute paths and returns plain `{ ok, path }` results. `resolve()` and `resolveAll()` check lexical containment without touching the filesystem; `existing()`, `files()`, and `writable()` add the filesystem checks described below. Use it to prepare paths before handing them to another library, whose file-opening and mutation behavior still applies.
 
 ```ts
-import { pathScope } from "@aurotrone/fs-safe/advanced";
+import { pathScope } from "@max/fs-safe/advanced";
 
 const uploads = pathScope("/srv/uploads", { label: "uploads directory" });
 
@@ -28,7 +28,7 @@ await sharp(photo.path).resize(800).toFile(/* … */);
 ## Signature
 
 ```ts
-import type { FsSafeError } from "@aurotrone/fs-safe/errors";
+import type { FsSafeError } from "@max/fs-safe/errors";
 
 function pathScope(rootDir: string, options: PathScopeOptions): PathScope;
 

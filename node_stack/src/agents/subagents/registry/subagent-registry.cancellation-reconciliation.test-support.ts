@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
@@ -293,7 +293,7 @@ export function registerCancellationReconciliationTests({
       };
       if (source === "new completion") {
         attachmentsRootDir = await fs.mkdtemp(
-          path.join(os.tmpdir(), "aurotrone-old-tombstone-attachments-"),
+          path.join(os.tmpdir(), "max-old-tombstone-attachments-"),
         );
         attachmentsDir = path.join(attachmentsRootDir, "child");
         await fs.mkdir(attachmentsDir, { recursive: true });

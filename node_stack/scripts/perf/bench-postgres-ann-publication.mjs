@@ -253,7 +253,7 @@ const statementObserver = (event) => {
     active.errors++;
   }
 };
-channel("aurotrone.database.statement").subscribe(statementObserver);
+channel("max.database.statement").subscribe(statementObserver);
 async function measure(arm, name, run) {
   const sample = {
     name,
@@ -800,5 +800,5 @@ try {
   save();
   throw error;
 } finally {
-  channel("aurotrone.database.statement").unsubscribe(statementObserver);
+  channel("max.database.statement").unsubscribe(statementObserver);
 }

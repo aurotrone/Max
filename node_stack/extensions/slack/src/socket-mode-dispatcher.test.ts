@@ -12,7 +12,7 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { resolveSlackMonitorDispatchers } from "./client-options.js";
@@ -26,14 +26,14 @@ const PROXY_KEYS = [
   "http_proxy",
   "NO_PROXY",
   "no_proxy",
-  "AUROTRONE_PROXY_ACTIVE",
-  "AUROTRONE_PROXY_CA_FILE",
+  "MAX_PROXY_ACTIVE",
+  "MAX_PROXY_CA_FILE",
 ] as const;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const closers: Array<() => Promise<void> | void> = [];
 const execFileAsync = promisify(execFile);
 function writeCa() {
-  const file = path.join(tempDirs.make("aurotrone-slack-ca-"), "ca.pem");
+  const file = path.join(tempDirs.make("max-slack-ca-"), "ca.pem");
   writeFileSync(file, PROXY_FIXTURE_CERTIFICATE);
   return file;
 }
@@ -260,8 +260,8 @@ describe("slack socket mode dispatcher", () => {
       expect(proxy.secureConnections()).toBe(0);
     });
 
-    process.env.AUROTRONE_PROXY_ACTIVE = "1";
-    process.env.AUROTRONE_PROXY_CA_FILE = writeCa();
+    process.env.MAX_PROXY_ACTIVE = "1";
+    process.env.MAX_PROXY_CA_FILE = writeCa();
     await withDispatchers(async ({ socketMode }) => {
       await expectEcho(target, socketMode);
       expect(proxy.secureConnections()).toBe(1);

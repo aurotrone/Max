@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { PluginBlobEntry, PluginBlobStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import type { PluginBlobEntry, PluginBlobStore } from "max/plugin-sdk/plugin-state-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { afterEach, vi } from "vitest";
-import type { AurotronePluginApi } from "../api.js";
+import type { MaxPluginApi } from "../api.js";
 import {
   configureMemoryWikiCompiledCacheStore,
   createMemoryWikiCompiledCacheStore,
@@ -261,12 +261,12 @@ export function createMemoryWikiTestHarness() {
     await Promise.all(tempWorkspaces.splice(0).map((workspace) => workspace.cleanup()));
   });
 
-  // aurotrone-temp-dir: allow this shared harness couples workspace cleanup to cache and vault lifecycle.
+  // max-temp-dir: allow this shared harness couples workspace cleanup to cache and vault lifecycle.
   async function createTempDir(prefix: string): Promise<string> {
     configureCompiledCacheStore();
     configureStateStores();
     const workspace = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
+      rootDir: resolvePreferredMaxTmpDir(),
       prefix,
     });
     tempWorkspaces.push(workspace);
@@ -332,7 +332,7 @@ export function createMemoryWikiTestHarness() {
           openKeyedStore: vi.fn(<T>() => createMemoryKeyedStore<T>()),
           openBlobStore: vi.fn(<T>() => createMemoryBlobStore<T>()),
         },
-      } as unknown as AurotronePluginApi["runtime"],
+      } as unknown as MaxPluginApi["runtime"],
       ...registrations,
     });
 

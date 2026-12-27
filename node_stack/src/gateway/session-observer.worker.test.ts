@@ -7,22 +7,22 @@ import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-en
 import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import * as entryFacts from "../config/sessions/session-entry-read-facts.js";
 import * as historyReaders from "../config/sessions/session-transcript-worker-readers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../state/aurotrone-agent-write-admission.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../state/max-agent-write-admission.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createSessionMessageSubscriberRegistry } from "./server-chat-state.js";
 import type { SessionObserverDeps } from "./session-observer-model.js";
 import * as observerWork from "./session-observer-work.js";
@@ -43,7 +43,7 @@ const lifecycleUpdate =
   "UPDATE session_nodes SET entry_json = json_set(entry_json, '$.lifecycleRevision', 'life-b') WHERE session_key = ?";
 const preambleEvent = (progressText: string) =>
   event({ stream: "item", data: { kind: "preamble", progressText } });
-const observerConfig = (store: string | undefined, utilityModel = ""): AurotroneConfig => ({
+const observerConfig = (store: string | undefined, utilityModel = ""): MaxConfig => ({
   session: { store },
   gateway: { controlUi: { sessionObserver: true } },
   agents: { defaults: { utilityModel } },
@@ -97,11 +97,11 @@ function interceptNextEntryRead(storePath: string, afterRead: () => void | Promi
 }
 
 function observerFixture(
-  { env, path }: AurotroneTestState,
+  { env, path }: MaxTestState,
   persistDigests = false,
   useDefaultStore = false,
 ) {
-  const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  const database = openMaxAgentDatabase({ agentId: "main", env });
   writeSessionEntry(database, key, initialEntry);
   const peer = new DatabaseSync(database.path);
   const subscribers = createSessionMessageSubscriberRegistry();
@@ -139,7 +139,7 @@ function observerFixture(
         { agentId: "main", sessionKey: key, storePath: database.path, env },
         successorEntry,
       ),
-    closeDatabase: () => closeAurotroneAgentDatabaseByPathAsync(database.path),
+    closeDatabase: () => closeMaxAgentDatabaseByPathAsync(database.path),
     advanceClock: () => {
       now += 2_000;
     },
@@ -163,7 +163,7 @@ async function withObserver(
   persistDigests = false,
   useDefaultStore = false,
 ) {
-  await withAurotroneTestState({ label: "observer-worker" }, async (state) => {
+  await withMaxTestState({ label: "observer-worker" }, async (state) => {
     const fixture = observerFixture(state, persistDigests, useDefaultStore);
     try {
       await run(fixture);
@@ -246,7 +246,7 @@ it.for(["rewrite", "native rewrite", "close"] as const)(
         closeDatabase,
       }) => {
         await sendPreamble(observer, "Previous lifecycle");
-        let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
+        let closing: ReturnType<typeof closeMaxAgentDatabaseByPathAsync> | undefined;
         const runExternalClose = AsyncLocalStorage.snapshot();
         const intercepted = interceptNextEntryRead(storePath, () => {
           if (change === "rewrite") {
@@ -402,14 +402,14 @@ it("joins the worker-backed persistence of a legacy event adapter", async () => 
 it("lets the publisher finish its nested write before persisting the background digest", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const options = { agentId: "main", path: state.path("sessions.sqlite"), env: state.env };
     const entered = createDeferred();
     const release = createDeferred();
     const order: string[] = [];
     let digestEntered = false;
     const persistDigest = vi.fn(() =>
-      runAurotroneAgentWorkerWrite(options, async () => {
+      runMaxAgentWorkerWrite(options, async () => {
         digestEntered = true;
         entered.resolve();
         await release.promise;
@@ -421,17 +421,17 @@ it("lets the publisher finish its nested write before persisting the background 
     let successor: Promise<void> | undefined;
     let disposal: Promise<void> | undefined;
     try {
-      await runAurotroneAgentWriteAdmission(options, async () => {
+      await runMaxAgentWriteAdmission(options, async () => {
         await harness.observer.handleEventAsync(preambleEvent("Reviewing"));
         expect(persistDigest).toHaveBeenCalledOnce();
         expect(digestEntered).toBe(false);
-        await runAurotroneAgentWorkerWrite(options, async () => {
+        await runMaxAgentWorkerWrite(options, async () => {
           order.push("publisher");
         });
       });
       await withinTest(entered.promise, signal);
-      successor = runAurotroneAgentWriteAdmission(options, () =>
-        runAurotroneAgentWorkerWrite(options, async () => {
+      successor = runMaxAgentWriteAdmission(options, () =>
+        runMaxAgentWorkerWrite(options, async () => {
           order.push("successor");
         }),
       );
@@ -454,7 +454,7 @@ it("lets the publisher finish its nested write before persisting the background 
 it.for(["model", "failed model", "synthesized terminal"] as const)(
   "rechecks physical source authority before consuming a %s digest",
   async (kind, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = observerConfig(
         state.path("original.sqlite"),
         kind === "synthesized terminal" ? "" : "openai/gpt-test",

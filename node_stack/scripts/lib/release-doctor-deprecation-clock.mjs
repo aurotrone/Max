@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const AS_OF_ENV = "AUROTRONE_RELEASE_DOCTOR_DEPRECATION_AS_OF";
+const AS_OF_ENV = "MAX_RELEASE_DOCTOR_DEPRECATION_AS_OF";
 const REGISTRY_SCRIPT = path.join("scripts", "check-doctor-deprecation-registry.ts");
 
 export function pinDoctorDeprecationClock(

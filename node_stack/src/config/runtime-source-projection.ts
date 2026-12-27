@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import { getConfigResolutionFacts } from "./resolution-facts.js";
 import {
@@ -11,11 +11,11 @@ import {
   projectRuntimeChangesOntoSource,
   projectSetupConfigChanges,
 } from "./source-value-projection.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
-const immutableCaptures = new WeakMap<AurotroneConfig, AurotroneConfig>();
+const immutableCaptures = new WeakMap<MaxConfig, MaxConfig>();
 
-export function captureRuntimeConfig(config: AurotroneConfig): AurotroneConfig {
+export function captureRuntimeConfig(config: MaxConfig): MaxConfig {
   if (config === getRuntimeConfigSnapshot()) {
     return getRuntimeConfigSnapshot({ capture: true })!;
   }
@@ -35,7 +35,7 @@ export function captureRuntimeConfig(config: AurotroneConfig): AurotroneConfig {
   return captured;
 }
 
-export function projectConfigOntoRuntimeSourceSnapshot(config: AurotroneConfig): AurotroneConfig {
+export function projectConfigOntoRuntimeSourceSnapshot(config: MaxConfig): MaxConfig {
   const captured = getRuntimeConfigCapture(config);
   if (captured) {
     return captured.source;
@@ -72,10 +72,10 @@ export function projectConfigOntoRuntimeSourceSnapshot(config: AurotroneConfig):
 }
 
 export function projectLegacyRuntimeConfigWrite(
-  config: AurotroneConfig,
+  config: MaxConfig,
   runtimeSnapshot = getRuntimeConfigSnapshot(),
   sourceSnapshot = getRuntimeConfigSourceSnapshot(),
-): AurotroneConfig {
+): MaxConfig {
   if (!runtimeSnapshot || !sourceSnapshot) {
     return config;
   }
@@ -83,5 +83,5 @@ export function projectLegacyRuntimeConfigWrite(
     projectRuntimeChangesOntoSource(sourceSnapshot, runtimeSnapshot, config, {
       pruneUnauthoredDeletions: true,
     }),
-  ) ?? {}) as AurotroneConfig;
+  ) ?? {}) as MaxConfig;
 }

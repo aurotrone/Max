@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 async function makeRepo(remote: string): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-project-scope-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-project-scope-"));
   cleanup.push(root);
   await git(root, "init");
   await git(root, "remote", "add", "origin", remote);
@@ -30,8 +30,8 @@ async function makeRepo(remote: string): Promise<string> {
 
 describe("project memory scope", () => {
   it.each([
-    ["https://GitHub.COM/Aurotrone/Aurotrone.git", "github.com/Aurotrone/Aurotrone"],
-    ["git@GITHUB.com:Aurotrone/Aurotrone.git", "github.com/Aurotrone/Aurotrone"],
+    ["https://GitHub.COM/Max/Max.git", "github.com/Max/Max"],
+    ["git@GITHUB.com:Max/Max.git", "github.com/Max/Max"],
   ])("normalizes origin %s", async (remote, expected) => {
     await expect(resolveProjectKey(await makeRepo(remote))).resolves.toBe(expected);
   });
@@ -46,7 +46,7 @@ describe("project memory scope", () => {
   });
 
   it("escapes the list delimiter in local repository paths", async () => {
-    const parent = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-project-delimiter-"));
+    const parent = await fs.mkdtemp(path.join(os.tmpdir(), "max-project-delimiter-"));
     cleanup.push(parent);
     const repo = path.join(parent, "acme;prod<blue>");
     await fs.mkdir(repo);
@@ -63,7 +63,7 @@ describe("project memory scope", () => {
   it.runIf(process.platform !== "win32")(
     "falls back to the path key when the git lookup hangs",
     async () => {
-      const parent = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-project-hang-"));
+      const parent = await fs.mkdtemp(path.join(os.tmpdir(), "max-project-hang-"));
       cleanup.push(parent);
       const fakeBinDir = path.join(parent, "fake-bin");
       await fs.mkdir(fakeBinDir);
@@ -77,7 +77,7 @@ describe("project memory scope", () => {
       const repo = path.join(parent, "repo");
       await fs.mkdir(repo);
       await git(repo, "init");
-      await git(repo, "remote", "add", "origin", "https://github.com/Aurotrone/Aurotrone.git");
+      await git(repo, "remote", "add", "origin", "https://github.com/Max/Max.git");
 
       const started = Date.now();
       const key = await withEnvAsync(

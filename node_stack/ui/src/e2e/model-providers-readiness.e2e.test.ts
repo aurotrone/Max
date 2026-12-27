@@ -34,7 +34,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "settings/model-providers");
         await gateway.waitForRequest("models.authStatus");
-        const surface = page.locator("aurotrone-model-providers-page");
+        const surface = page.locator("max-model-providers-page");
         const empty = surface.getByText("No model providers configured", { exact: true });
         expect(await empty.count()).toBe(0);
         await gateway.rejectDeferred("models.authStatus", {
@@ -46,7 +46,7 @@ suite.define(() => {
           .filter({ hasText: "Synthetic provider inventory unavailable" });
         await error.waitFor();
         const falseEmpty = await empty.count();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const section = surface.locator(".model-providers__provider-list");
           const frame = await takeControlUiScreenshotFrame(page, section, [error], {
             animations: "disabled",

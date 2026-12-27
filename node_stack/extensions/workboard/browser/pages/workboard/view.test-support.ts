@@ -1,10 +1,10 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent, render } from "@solidjs/web";
 import type {
   ControlUiAgentPickerProps,
   ControlUiComponents,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { createEffect, createMemo, createSignal, flush } from "solid-js";
 import { afterEach, vi } from "vitest";
 import type { GatewaySessionRow } from "../../api/types.ts";

@@ -1,5 +1,5 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   extractStoredAssistantText,
   stripToolMessages,

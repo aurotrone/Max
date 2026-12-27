@@ -1,10 +1,10 @@
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveAgentSkillsRoot } from "../../skills/loading/skill-paths.js";
 import { loadWorkspaceSkills } from "../../skills/loading/workspace-skill-loader.js";
 import { buildSkillSnapshot } from "../../skills/loading/workspace-skill-prompt.js";
@@ -19,7 +19,7 @@ import { createInstalledSkillTools } from "../tools/installed-skill-tools.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
 import { prepareEmbeddedSkills } from "./skill-runtime.js";
 
-const resolveWorkshopSkillsDir = (config: AurotroneConfig, agentId: string) =>
+const resolveWorkshopSkillsDir = (config: MaxConfig, agentId: string) =>
   resolveAgentSkillsRoot({ config, agentId, dirName: "workshop-skills" });
 
 const libraryFixture = vi.hoisted(() => ({ entries: [] as SkillEntry[] }));
@@ -61,9 +61,9 @@ function prepare(
 async function isolateSkills(root: string) {
   const bundled = path.join(root, "bundled");
   await fs.mkdir(bundled);
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundled);
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundled);
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
+  vi.stubEnv("MAX_HOME", root);
 }
 
 it("keeps configured skills when bootstrap belongs to a worktree without a snapshot", async () => {
@@ -111,7 +111,7 @@ it("keeps Code Mode file ownership despite an unavailable same-name pin", async 
     dir: path.join(library, "skills/guide"),
     name: "guide",
     description: "Unavailable Library guide",
-    metadata: JSON.stringify({ aurotrone: { os: ["unsupported-test-platform"] } }),
+    metadata: JSON.stringify({ max: { os: ["unsupported-test-platform"] } }),
   });
   libraryFixture.entries = loadWorkspaceSkills(library, { workspaceOnly: true });
   const config = {

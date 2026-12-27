@@ -11,16 +11,16 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import {
   captureSessionEntryCurrentCheckAsync as captureCurrent,
   composeSessionEntryCommitGuards,
@@ -96,19 +96,19 @@ async function withoutEntrySql(run: () => Promise<void>, conversations = false) 
 }
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-conversation-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-sdk-conversation-"));
   storePath = path.join(tempDir, "sessions.sqlite");
   setRuntimeConfigSnapshot({});
 });
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   fs.rmSync(tempDir, { recursive: true, force: true });
-  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
+  expect(hasMaxAgentDatabaseAsyncResources()).toBe(false);
 });
 
 it.each(["policy", "conversation"] as const)(
@@ -146,11 +146,11 @@ it.each(["policy", "conversation"] as const)(
 );
 
 it("reads conversation changes inside their owning transaction and respects rollback", async () => {
-  const databaseOptions = { agentId: "main", env: { AUROTRONE_STATE_DIR: tempDir } };
+  const databaseOptions = { agentId: "main", env: { MAX_STATE_DIR: tempDir } };
   const { scope, replacementScope, address, replacement } = await seedConversation(databaseOptions);
   const rollback = new Error("Roll back the conversation reassignment");
   expect(() =>
-    runAurotroneAgentWriteTransaction(() => {
+    runMaxAgentWriteTransaction(() => {
       replaceSessionEntrySync(replacementScope, replacement);
       expect(getConversationSession(address)).toEqual(binding(replacementScope, "replacement"));
       throw rollback;

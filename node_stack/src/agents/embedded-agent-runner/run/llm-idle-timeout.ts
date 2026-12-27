@@ -2,17 +2,17 @@ import {
   getEventStreamCompletion,
   getFirstStreamEventTimeoutMs,
   onLlmRequestActivity,
-} from "@aurotrone/ai/internal/runtime";
-import { withProviderAcceptanceObserver } from "@aurotrone/ai/transports";
-import { isCloudModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/ai/internal/runtime";
+import { withProviderAcceptanceObserver } from "@max/ai/transports";
+import { isCloudModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
 import {
   asPositiveFiniteNumber,
   finiteSecondsToTimerSafeMilliseconds,
   clampTimerTimeoutMs,
   MAX_TIMER_TIMEOUT_MS,
-} from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+} from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { areDiagnosticsEnabledForProcess } from "../../../infra/diagnostic-events.js";
 import { toErrorObject } from "../../../infra/errors.js";
 import type { AssistantMessageEvent } from "../../../llm/types.js";
@@ -43,7 +43,7 @@ const LOCAL_LLM_FIRST_EVENT_TIMEOUT_MS = 300_000;
 const CRON_LLM_IDLE_TIMEOUT_MS = 60_000;
 
 function findConfiguredProviderConfig(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string | undefined,
 ) {
   const normalizedProvider = provider?.trim().toLowerCase();
@@ -57,7 +57,7 @@ function findConfiguredProviderConfig(
 }
 
 type LlmTimeoutParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   runTimeoutMs?: number;
   modelRequestTimeoutMs?: number;
   model?: { baseUrl?: string; id?: string; provider?: string };

@@ -1,7 +1,7 @@
 import type {
   RealtimeVoiceAudioOutputPort,
   RealtimeVoiceBridgeCreateRequest,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import type { ClientOptions, RawData } from "ws";
 
 export const QUICKSILVER_SOCKET_CONTROL_LIMIT = 128;

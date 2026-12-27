@@ -2,9 +2,9 @@ import {
   normalizeTranscriptForMatch,
   runRealtimeSttLiveTest,
   synthesizeElevenLabsLiveSpeech,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
-import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/provider-test-contracts";
+import { createRealtimeTranscriptionWebSocketSession } from "max/plugin-sdk/realtime-transcription-session";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { mistralMediaUnderstandingProvider } from "./media-understanding-provider.js";
 import { buildMistralRealtimeTranscriptionProvider } from "./realtime-transcription-provider-factory.js";
@@ -16,7 +16,7 @@ const describeLive = LIVE && MISTRAL_KEY && ELEVENLABS_KEY ? describe : describe
 
 describeLive("mistral plugin live", () => {
   it("transcribes synthesized speech through the media provider", async () => {
-    const phrase = "Testing Aurotrone Mistral speech to text integration OK.";
+    const phrase = "Testing Max Mistral speech to text integration OK.";
     const audio = await synthesizeElevenLabsLiveSpeech({
       text: phrase,
       apiKey: ELEVENLABS_KEY,
@@ -33,7 +33,7 @@ describeLive("mistral plugin live", () => {
     });
 
     const normalized = normalizeTranscriptForMatch(transcript?.text ?? "");
-    expect(normalized).toContain("aurotrone");
+    expect(normalized).toContain("max");
     expect(normalized).toContain("mistral");
   }, 90_000);
 
@@ -43,7 +43,7 @@ describeLive("mistral plugin live", () => {
       isProviderAuthProfileConfiguredAsync: async () => false,
       resolveProviderAuthProfileApiKey: async () => undefined,
     });
-    const phrase = "Testing Aurotrone Mistral realtime transcription integration OK.";
+    const phrase = "Testing Max Mistral realtime transcription integration OK.";
     const speech = await synthesizeElevenLabsLiveSpeech({
       text: phrase,
       apiKey: ELEVENLABS_KEY,

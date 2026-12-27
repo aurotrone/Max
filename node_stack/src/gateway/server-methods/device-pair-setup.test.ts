@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DevicePairErrorDetailCodes } from "../../../packages/gateway-protocol/src/index.js";
@@ -239,9 +239,9 @@ describe("device.pair.setupCode", () => {
     const resolution = {
       ...okResolution,
       payload: {
-        url: "ws://192.168.1.20:18789/aurotrone-gw",
+        url: "ws://192.168.1.20:18789/max-gw",
         urls: [
-          "ws://192.168.1.20:18789/aurotrone-gw",
+          "ws://192.168.1.20:18789/max-gw",
           "wss://gateway.tailnet.example/public-gateway",
         ],
         bootstrapToken: "boot-123",
@@ -349,9 +349,9 @@ describe("device.pair.setupCode", () => {
     const joinUrl = `https://pair.example${basePath}/j/${"a".repeat(22)}`;
     expect(writeJson).toHaveBeenCalledWith({
       joinUrl,
-      command: `npx -y aurotrone connect ${joinUrl} --service --session-host`,
-      serviceCommand: `npx -y aurotrone connect ${joinUrl} --service`,
-      installedCommand: `aurotrone connect ${joinUrl} --service --session-host`,
+      command: `npx -y max connect ${joinUrl} --service --session-host`,
+      serviceCommand: `npx -y max connect ${joinUrl} --service`,
+      installedCommand: `max connect ${joinUrl} --service --session-host`,
       versionNote: expect.stringContaining("matching Gateway build"),
     });
   });
@@ -363,7 +363,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: true,
       tag: false,
-      spec: "aurotrone@2026.9.9",
+      spec: "max@2026.9.9",
     },
     {
       name: "unpublished beta",
@@ -371,7 +371,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9-beta.1",
       exact: false,
       tag: true,
-      spec: "aurotrone@beta",
+      spec: "max@beta",
     },
     {
       name: "unpublished release",
@@ -379,7 +379,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: false,
       tag: true,
-      spec: "aurotrone@latest",
+      spec: "max@latest",
     },
     {
       name: "source checkout",
@@ -387,7 +387,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: false,
       tag: true,
-      spec: "aurotrone@dev",
+      spec: "max@dev",
     },
     {
       name: "offline registry",
@@ -395,7 +395,7 @@ describe("device.pair.setupCode", () => {
       version: "2026.9.9",
       exact: false,
       tag: false,
-      spec: "aurotrone",
+      spec: "max",
     },
   ])("mints Gateway-owned join commands for $name", async ({ kind, version, exact, tag, spec }) => {
     mocks.version = version;
@@ -407,13 +407,13 @@ describe("device.pair.setupCode", () => {
     );
     if (kind === "package") {
       mockHttp.intercept({
-        url: `https://registry.npmjs.org/aurotrone/${version}`,
+        url: `https://registry.npmjs.org/max/${version}`,
         reply: exact ? { json: { version } } : { status: 404, json: {} },
       });
     }
     if (!exact) {
       mockHttp.intercept({
-        url: `https://registry.npmjs.org/aurotrone/${kind === "git" ? "dev" : version.includes("beta") ? "beta" : "latest"}`,
+        url: `https://registry.npmjs.org/max/${kind === "git" ? "dev" : version.includes("beta") ? "beta" : "latest"}`,
         reply: tag ? { json: { version: "2026.9.9" } } : { status: 404, json: {} },
       });
     }
@@ -422,7 +422,7 @@ describe("device.pair.setupCode", () => {
     expect(respond.mock.calls[0]?.[1]).toMatchObject({
       command: `npx -y ${spec} connect ${joinUrl} --service --session-host`,
       serviceCommand: `npx -y ${spec} connect ${joinUrl} --service`,
-      installedCommand: `aurotrone connect ${joinUrl} --service --session-host`,
+      installedCommand: `max connect ${joinUrl} --service --session-host`,
       ...(exact ? {} : { versionNote: expect.stringContaining("matching Gateway build") }),
     });
     if (exact) {

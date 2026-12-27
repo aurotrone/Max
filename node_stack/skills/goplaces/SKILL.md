@@ -1,10 +1,10 @@
 ---
 name: goplaces
 description: "Query Google Places for text search, place details, resolve, reviews, or scriptable JSON via goplaces."
-homepage: https://github.com/aurotrone/goplaces
+homepage: https://github.com/max/goplaces
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📍",
         "requires": { "bins": ["goplaces"], "env": ["GOOGLE_PLACES_API_KEY"] },
@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/goplaces",
+              "formula": "max/tap/goplaces",
               "bins": ["goplaces"],
               "label": "Install goplaces (brew)",
             },
@@ -29,7 +29,7 @@ Modern Google Places API (New) CLI. Human output by default, `--json` for script
 
 Install
 
-- Homebrew: `brew install aurotrone/tap/goplaces`
+- Homebrew: `brew install max/tap/goplaces`
 
 Config
 

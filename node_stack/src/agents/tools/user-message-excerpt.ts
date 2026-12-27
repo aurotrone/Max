@@ -20,7 +20,7 @@ export function captureUserMessageExcerptResolver(messages: readonly UserExcerpt
       return [];
     }
     const user: PersistedUserTurnMessage = message;
-    const metadata = user["__aurotrone"];
+    const metadata = user["__max"];
     if (
       metadata?.widgetPrompt ||
       (metadata?.mirrorOrigin &&

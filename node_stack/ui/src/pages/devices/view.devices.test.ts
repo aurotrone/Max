@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDesktopFocus } from "../../components/desktop/desktop-focus-window.ts";
 import type { InventoryRemovalRequest } from "../../lib/nodes/page-operations.ts";
@@ -728,7 +728,7 @@ describe("devices inventory rendering", () => {
     expect(revocations).toEqual([{ deviceId: "device-1", name: "Device One", role: "operator" }]);
   });
 
-  it("points an Aurotrone ID browser to the Access page instead of offering removal", () => {
+  it("points an Max ID browser to the Access page instead of offering removal", () => {
     const container = renderDevicesContainer({
       devicesList: {
         pending: [],
@@ -737,7 +737,7 @@ describe("devices inventory rendering", () => {
             deviceId: "ocid-browser",
             displayName: "Remote browser",
             roles: ["operator"],
-            managedBy: "aurotrone-id",
+            managedBy: "max-id",
             tokens: [{ role: "operator", scopes: ["operator.read"], createdAtMs: Date.now() }],
           },
         ],
@@ -860,20 +860,20 @@ it("shows command stop recovery only in the expanded row, with steps for the rep
     {
       name: "CLI device",
       clientId: "node-host",
-      instructions: /aurotrone update.*aurotrone node restart.*aurotrone node run/u,
-      docs: "https://docs.aurotrone.ai/install/updating/automatic-updates#headless-node-updates",
+      instructions: /max update.*max node restart.*max node run/u,
+      docs: "https://docs.max.ai/install/updating/automatic-updates#headless-node-updates",
     },
     {
       name: "Mac app device",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       instructions: /Check for Updates.*Reopen/u,
-      docs: "https://docs.aurotrone.ai/platforms/macos#updates",
+      docs: "https://docs.max.ai/platforms/macos#updates",
     },
     {
       name: "Unknown device",
       clientId: undefined,
-      instructions: /Update Aurotrone on this device, then reconnect it/u,
-      docs: "https://docs.aurotrone.ai/install/updating",
+      instructions: /Update Max on this device, then reconnect it/u,
+      docs: "https://docs.max.ai/install/updating",
     },
   ];
   const container = renderDevicesContainer(

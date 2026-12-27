@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   createAssistantMessageEventStream,
   type AssistantMessageEvent,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
@@ -34,9 +34,9 @@ import { createReplyOperation } from "../../../sessions/session-controller.js";
 import { testing as replyRecoveryTesting } from "../../../sessions/session-controller.test-support.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../../state/max-agent-db.js";
 import {
   prepareAgentRunAdmission,
   createOperationalRunInstanceRef,
@@ -82,8 +82,8 @@ registerAgentSessionLoopTestLifecycle();
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 });
 
 const nextTurn = () =>
@@ -96,7 +96,7 @@ function createFixture(
   options: Parameters<typeof createStreamCustodyFixture>[2] = {},
 ) {
   return createStreamCustodyFixture(
-    () => realpathSync(tempDirs.make("aurotrone-stream-custody-")),
+    () => realpathSync(tempDirs.make("max-stream-custody-")),
     provider,
     options,
   );

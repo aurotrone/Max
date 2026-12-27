@@ -29,12 +29,12 @@ const enSystems = {
     screenSharingNeeded: "Turn on Screen Sharing",
     desktopServerNeeded: "Set up a desktop server",
     desktopSetupAttention: "Screen sharing needs attention",
-    desktopSetupEnableHint: "Enable desktop access to view and control this device in Aurotrone.",
+    desktopSetupEnableHint: "Enable desktop access to view and control this device in Max.",
     screenSharingSetupHint:
       "On this Mac, open System Settings → General → Sharing. Turn on Screen Sharing, or allow this account to Observe and Control in Remote Management, then check again.",
     desktopServerSetupHint:
       "Set up a password-protected VNC server on this device, or configure a managed desktop on Linux, then check again.",
-    enableDesktopAccess: "Enable desktop access in Aurotrone",
+    enableDesktopAccess: "Enable desktop access in Max",
     desktopSetupEnabling: "Enabling desktop access…",
     desktopSetupEnabled: "Desktop access is enabled",
     desktopSetupConnecting: "Waiting for desktop access to become available.",
@@ -42,7 +42,7 @@ const enSystems = {
     desktopSetupAdminHint: "A Gateway administrator must enable desktop access.",
     desktopSetupCheckAgain: "Check again",
     desktopSetupFailed:
-      "Couldn’t confirm desktop access was enabled. If Aurotrone is updating, wait for it to finish. If the Enable desktop access in Aurotrone button is still available, select it to try again.",
+      "Couldn’t confirm desktop access was enabled. If Max is updating, wait for it to finish. If the Enable desktop access in Max button is still available, select it to try again.",
     accessHint: "The Gateway isn’t offering desktop access to this device.",
     missingTitle: "This device is no longer listed",
     missingHint:
@@ -141,7 +141,7 @@ const enSystems = {
     showAllSessions: "Show all {count}",
     showFewerSessions: "Show fewer",
     connection: "Connection",
-    version: "Aurotrone",
+    version: "Max",
     gatewayUptime: "Gateway uptime",
     connected: "Connected",
     lastConnected: "Last connected",

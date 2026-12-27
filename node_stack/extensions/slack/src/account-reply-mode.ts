@@ -1,5 +1,5 @@
-import { normalizeChatType } from "aurotrone/plugin-sdk/account-core";
-import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeChatType } from "max/plugin-sdk/account-core";
+import type { SlackAccountConfig } from "max/plugin-sdk/config-contracts";
 
 export function resolveSlackReplyToMode(
   account: Pick<SlackAccountConfig, "replyToMode" | "replyToModeByChatType">,

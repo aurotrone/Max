@@ -39,7 +39,7 @@ suite.define(() => {
         message: input.validationMessage,
       }));
       const storedAfterTypo = await storedWidth();
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         await page.screenshot({ path: path.join(suite.artifactDir, "settings-typo.png") });
       }
       await page.reload();
@@ -52,7 +52,7 @@ suite.define(() => {
         maxWidth: getComputedStyle(element).maxWidth,
         width: element.getBoundingClientRect().width,
       }));
-      if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+      if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
         await page.screenshot({ path: path.join(suite.artifactDir, "chat-after-typo.png") });
         writeFileSync(
           path.join(suite.artifactDir, "width-outcome.json"),

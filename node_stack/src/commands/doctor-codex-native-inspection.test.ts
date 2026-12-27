@@ -5,10 +5,10 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareSqliteReadOnlyLocationSyncInProcess } from "../infra/sqlite-readonly-location.js";
 import { createPluginDoctorStateMigrationContext } from "../infra/state-migrations.plugin-doctor-context.js";
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { admitMaxMaintenanceLiveAuthorityReads } from "../state/max-state-maintenance-context.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 
 const inspection = vi.hoisted(() => ({ stagingRoot: "", onRead: () => {} }));
@@ -19,9 +19,9 @@ vi.mock("../infra/sqlite-snapshot-source.js", async (importOriginal) => ({
   prepareSqliteReadOnlyLocation: async (pathname: string) =>
     prepareSqliteReadOnlyLocationSyncInProcess(pathname, inspection.stagingRoot),
 }));
-vi.mock("../state/aurotrone-state-db-schema-helpers.js", async (importOriginal) => {
+vi.mock("../state/max-state-db-schema-helpers.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../state/aurotrone-state-db-schema-helpers.js")>();
+    await importOriginal<typeof import("../state/max-state-db-schema-helpers.js")>();
   return {
     ...actual,
     tableExists: (...args: Parameters<typeof actual.tableExists>) => {
@@ -42,16 +42,16 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     inspection.onRead = () => {};
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 async function fixture() {
-  const stateDir = tempDirs.make("aurotrone-doctor-native-inspection-");
-  inspection.stagingRoot = tempDirs.make("aurotrone-doctor-native-snapshots-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const opened = openAurotroneStateDatabase({ env });
+  const stateDir = tempDirs.make("max-doctor-native-inspection-");
+  inspection.stagingRoot = tempDirs.make("max-doctor-native-snapshots-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  const opened = openMaxStateDatabase({ env });
   const { db } = opened;
   db.exec(`
     INSERT INTO task_runs (
@@ -97,14 +97,14 @@ async function fixture() {
 
 it("detects native assignments while Doctor commits state writes and sees later settlement", async () => {
   const { opened, migration, params, writes } = await fixture();
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => {},
     assertDatabaseAccess: (pathname) => expect(pathname).toBe(opened.path),
   });
   try {
     await maintenance.run(async () => {
-      admitAurotroneMaintenanceLiveAuthorityReads(opened.path);
+      admitMaxMaintenanceLiveAuthorityReads(opened.path);
       await expect(migration.detectLegacyState(params)).resolves.toEqual({
         preview: ["- Preserve native Codex child recovery before retiring Tasks"],
       });

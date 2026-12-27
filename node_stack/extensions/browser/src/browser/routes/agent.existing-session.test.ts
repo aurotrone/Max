@@ -1,8 +1,8 @@
 import "./agent.snapshot-mocks.test-support.js";
 import { setTimeout as sleep } from "node:timers/promises";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { saveMediaBuffer } from "max/plugin-sdk/media-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChromeMcpOperationOptions } from "../chrome-mcp.js";
 import { buildChromeMcpRouteSnapshot } from "../chrome-mcp.snapshot-result.js";
@@ -110,9 +110,9 @@ vi.mock("../local-dispatch.runtime.js", () => ({
   dispatchBrowserControlRequest: transportMocks.dispatch,
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>();
+    await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>();
   const syntheticConfig = {
     browser: {
       defaultProfile: "chrome-live",

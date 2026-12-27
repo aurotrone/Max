@@ -8,8 +8,8 @@ import {
 } from "./crabbox-gate-contract.mjs";
 
 const CHECK_APP_ID = 15368;
-const CRABBOX_CHECK_NAME = "aurotrone/crabbox-gate";
-const CI_CHECK_NAME = "aurotrone/ci-gate";
+const CRABBOX_CHECK_NAME = "max/crabbox-gate";
+const CI_CHECK_NAME = "max/ci-gate";
 const BYPASSABLE_JOB_CONCLUSIONS = new Set(["failure", "timed_out"]);
 
 function record(value, label) {
@@ -61,11 +61,11 @@ function validateCheckIdentity(check, { conclusion, headSha, name }) {
 }
 
 function parseCiDetailsUrl(value) {
-  const match = requiredString(value, "aurotrone/ci-gate details URL").match(
-    /^https:\/\/github\.com\/aurotrone\/aurotrone\/actions\/runs\/(\d+)\/job\/(\d+)$/u,
+  const match = requiredString(value, "max/ci-gate details URL").match(
+    /^https:\/\/github\.com\/max\/max\/actions\/runs\/(\d+)\/job\/(\d+)$/u,
   );
   if (!match) {
-    throw new Error("aurotrone/ci-gate details URL is not an exact Actions run/job URL");
+    throw new Error("max/ci-gate details URL is not an exact Actions run/job URL");
   }
   return {
     jobId: Number(match[2]),
@@ -74,11 +74,11 @@ function parseCiDetailsUrl(value) {
 }
 
 function parsePublisherDetailsUrl(value) {
-  const match = requiredString(value, "aurotrone/crabbox-gate details URL").match(
-    /^https:\/\/github\.com\/aurotrone\/aurotrone\/actions\/runs\/(\d+)$/u,
+  const match = requiredString(value, "max/crabbox-gate details URL").match(
+    /^https:\/\/github\.com\/max\/max\/actions\/runs\/(\d+)$/u,
   );
   if (!match) {
-    throw new Error("aurotrone/crabbox-gate details URL is not an exact Actions run URL");
+    throw new Error("max/crabbox-gate details URL is not an exact Actions run URL");
   }
   return Number(match[1]);
 }
@@ -159,7 +159,7 @@ export function validateCrabboxMergeBypass({
     membershipRecord.role !== "admin" ||
     record(membershipRecord.user, "organization membership user").login !== actorLogin
   ) {
-    throw new Error(`${actorLogin} is not an active aurotrone organization admin`);
+    throw new Error(`${actorLogin} is not an active max organization admin`);
   }
   validateRequiredChecks(requiredChecks);
 
@@ -174,7 +174,7 @@ export function validateCrabboxMergeBypass({
     name: CRABBOX_CHECK_NAME,
   });
   const binding = parseCrabboxGateCheckSummary(
-    record(crabboxCheck.output, "aurotrone/crabbox-gate output").summary,
+    record(crabboxCheck.output, "max/crabbox-gate output").summary,
   );
   const pull = record(pullRequest, "pull request");
   if (
@@ -187,12 +187,12 @@ export function validateCrabboxMergeBypass({
     pull.draft !== false ||
     record(pull.head, "pull request head").sha !== headSha ||
     record(record(pull.head, "pull request head").repo, "pull request head repo").full_name !==
-      "aurotrone/aurotrone" ||
+      "max/Max" ||
     record(record(pull.base, "pull request base").repo, "pull request base repo").full_name !==
-      "aurotrone/aurotrone" ||
+      "max/Max" ||
     record(pull.base, "pull request base").ref !== "main"
   ) {
-    throw new Error("aurotrone/crabbox-gate does not bind the expected broker proof");
+    throw new Error("max/crabbox-gate does not bind the expected broker proof");
   }
   const publisherRunId = parsePublisherDetailsUrl(crabboxCheck.details_url);
   const publisher = record(publisherRun, "Crabbox publisher workflow run");
@@ -348,11 +348,11 @@ export function validateCrabboxMergeBypass({
 
   return {
     actor: actorLogin,
-    crabboxCheckId: requiredPositiveInteger(crabboxCheck.id, "aurotrone/crabbox-gate check id"),
-    crabboxCheckUrl: requiredString(crabboxCheck.details_url, "aurotrone/crabbox-gate URL"),
+    crabboxCheckId: requiredPositiveInteger(crabboxCheck.id, "max/crabbox-gate check id"),
+    crabboxCheckUrl: requiredString(crabboxCheck.details_url, "max/crabbox-gate URL"),
     crabboxPublisherRunId: publisherRunId,
-    ciGateCheckId: requiredPositiveInteger(ciCheck.id, "aurotrone/ci-gate check id"),
-    ciGateUrl: requiredString(ciCheck.details_url, "aurotrone/ci-gate URL"),
+    ciGateCheckId: requiredPositiveInteger(ciCheck.id, "max/ci-gate check id"),
+    ciGateUrl: requiredString(ciCheck.details_url, "max/ci-gate URL"),
     ciRunId,
     finalMainSha,
     infrastructureJobs,
@@ -418,7 +418,7 @@ function main() {
     pullRequest: readJson(args["pull-request"], "pull request"),
     publisherRun: readJson(args["publisher-run"], "Crabbox publisher workflow run"),
     requiredChecks: readJson(args["required-checks"], "required checks"),
-    strictDrift: process.env.AUROTRONE_PR_STRICT_DRIFT === "1",
+    strictDrift: process.env.MAX_PR_STRICT_DRIFT === "1",
     workflowRun: readJson(args["workflow-run"], "workflow run"),
   });
   process.stdout.write(`${JSON.stringify(proof)}\n`);

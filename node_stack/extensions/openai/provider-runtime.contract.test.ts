@@ -1,5 +1,5 @@
-import { describeOpenAIProviderRuntimeContract } from "aurotrone/plugin-sdk/provider-test-contracts";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { describeOpenAIProviderRuntimeContract } from "max/plugin-sdk/provider-test-contracts";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 describeOpenAIProviderRuntimeContract(
   () => import("./index.js"),

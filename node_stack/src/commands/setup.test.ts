@@ -1,17 +1,17 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import { replaceConfigFile } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { setupCommand } from "./setup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 function setupFixture(home: string) {
-  const configDir = path.join(home, ".aurotrone");
-  const configPath = path.join(configDir, "aurotrone.json");
+  const configDir = path.join(home, ".max");
+  const configPath = path.join(configDir, "max.json");
   const write = async (file: string, value: unknown) => {
     const raw = JSON.stringify(value);
     await fs.mkdir(configDir, { recursive: true });
@@ -36,7 +36,7 @@ function withSetupHome(
   run: (home: string, fixture: ReturnType<typeof setupFixture>) => Promise<void>,
 ) {
   return withTempHome((home) => run(home, setupFixture(home)), {
-    env: { AUROTRONE_CONFIG_PATH: (home) => path.join(home, ".aurotrone", "aurotrone.json") },
+    env: { MAX_CONFIG_PATH: (home) => path.join(home, ".max", "max.json") },
   });
 }
 
@@ -63,7 +63,7 @@ function expectNoSetupEffects(
   expect(effects.resolveSessionTranscriptsDir).not.toHaveBeenCalled();
   expect(
     effects.mkdir.mock.calls.filter(
-      ([dir]) => dir === path.join(home, ".aurotrone", "agents", "main", "sessions"),
+      ([dir]) => dir === path.join(home, ".max", "agents", "main", "sessions"),
     ),
   ).toEqual([]);
 }
@@ -81,10 +81,10 @@ describe("setupCommand", () => {
     "initializes local setup (json: $json, skipBootstrap: $skipBootstrap)",
     async ({ json, skipBootstrap }) => {
       await withSetupHome(async (home, { runtime, configPath }) => {
-        const workspace = path.join(home, ".aurotrone", "workspace");
+        const workspace = path.join(home, ".max", "workspace");
 
         await setupCommand({ workspace, json, skipBootstrap }, runtime);
-        const raw = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
+        const raw = JSON.parse(await fs.readFile(configPath, "utf-8")) as MaxConfig;
 
         expect(raw).toMatchObject({
           agents: { defaults: { workspace }, entries: { main: {} } },
@@ -106,7 +106,7 @@ describe("setupCommand", () => {
             configPath,
             configStatus: "created",
             workspaceDir: workspace,
-            sessionsDir: path.join(home, ".aurotrone", "agents", "main", "sessions"),
+            sessionsDir: path.join(home, ".max", "agents", "main", "sessions"),
             starterFiles: skipBootstrap ? "skipped" : "first-conversation",
           });
         }
@@ -234,7 +234,7 @@ describe("setupCommand", () => {
         } else {
           expect(runtime.exit).toHaveBeenCalledWith(1);
           expect(runtime.error).toHaveBeenCalledWith(
-            expect.stringContaining("aurotrone doctor --fix"),
+            expect.stringContaining("max doctor --fix"),
           );
           expect(await readConfig()).toBe(rootRaw);
           await expect(fs.stat(workspace)).rejects.toMatchObject({ code: "ENOENT" });
@@ -251,7 +251,7 @@ describe("setupCommand", () => {
 
       await setupCommand(undefined, runtime);
 
-      const config = JSON.parse(await readConfig()) as AurotroneConfig;
+      const config = JSON.parse(await readConfig()) as MaxConfig;
       expect(config.agents?.entries).toEqual({ main: {} });
     });
   });
@@ -268,7 +268,7 @@ describe("setupCommand", () => {
         if (!fresh) {
           await writeFixtureJson(configPath, { agents: { defaults: { workspace } } });
         }
-        const sessionsDir = path.join(home, ".aurotrone", "agents", "main", "sessions");
+        const sessionsDir = path.join(home, ".max", "agents", "main", "sessions");
         const sessionMkdirCalls = () =>
           effects.mkdir.mock.calls.filter(([dir]) => dir === sessionsDir).length;
         const beforeFinalWrite = { workspace: 0, sessions: 0, mkdir: 0 };
@@ -306,14 +306,14 @@ describe("setupCommand", () => {
       await setupCommand(json ? { json: true } : undefined, runtime);
 
       expect(runtime.exit).toHaveBeenCalledWith(1);
-      expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+      expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
       if (json) {
         expect(runtime.log).toHaveBeenCalledOnce();
         expect(JSON.parse(String(runtime.log.mock.calls[0]?.[0]))).toEqual({
           ok: false,
           error: {
             type: "cli_error",
-            message: "Aurotrone config is invalid: ~/.aurotrone/aurotrone.json",
+            message: "Max config is invalid: ~/.max/Max.json",
           },
           issues: expect.arrayContaining([
             expect.objectContaining({ path: "<root>", message: expect.any(String) }),
@@ -328,7 +328,7 @@ describe("setupCommand", () => {
   it("gives an actionable error when baseline setup has no ambient owner", async () => {
     await withSetupHome(async (_home, { runtime, writeConfig }) => {
       const effects = await observeSetupOwners();
-      const preexisting: AurotroneConfig = {
+      const preexisting: MaxConfig = {
         agents: {
           ownership: "explicit",
           entries: { "agent-a": {}, "agent-b": {} },

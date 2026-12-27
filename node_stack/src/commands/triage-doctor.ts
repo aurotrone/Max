@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { resolveGatewayInstallEntrypoint } from "../daemon/gateway-entrypoint.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import type { UpdateRepairValidation } from "../infra/update-repair-protocol.js";
@@ -26,9 +26,9 @@ export async function validateTriageDoctor(params: {
   const entrypoint = await resolveGatewayInstallEntrypoint(installRoot);
   signal.throwIfAborted();
   if (!entrypoint) {
-    throw new Error("The installed Aurotrone entrypoint is unavailable.");
+    throw new Error("The installed Max entrypoint is unavailable.");
   }
-  const invocation = resolveAurotroneCliInvocation({
+  const invocation = resolveMaxCliInvocation({
     execPath: isNodeRuntime(process.execPath) ? process.execPath : "node",
     entryPath: entrypoint,
     execArgv: [],

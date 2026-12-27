@@ -17,24 +17,24 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { worktreesHandlers } from "./worktrees.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
 });
 
 it("checks the target Git lock without resolving paths for 800 unrelated run leases", async () => {
   setRuntimeConfigSnapshot({});
-  const root = await fs.realpath(tempDirs.make("aurotrone-worktrees-gateway-lock-scale-"));
+  const root = await fs.realpath(tempDirs.make("max-worktrees-gateway-lock-scale-"));
   const repoRoot = await initializeManagedWorktreeTestRepository(root);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({ env });
   vi.spyOn(managedWorktrees, "remove").mockImplementation(service.remove.bind(service));
   const target = await service.create({ repoRoot, name: "target", ownerKind: "manual" });
@@ -45,7 +45,7 @@ it("checks the target Git lock without resolving paths for 800 unrelated run lea
       path: path.join(root, "peers", `peer-${index}`),
     }),
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       for (const record of peers) {
         insertRegistryWorktreeInDatabase(db, { record });
@@ -61,7 +61,7 @@ it("checks the target Git lock without resolving paths for 800 unrelated run lea
     { env },
   );
   vi.spyOn(worktreeGit, "listGitWorktrees").mockResolvedValue([
-    ...peers.map((peer) => ({ path: peer.path, lockedReason: `aurotrone pid=${process.pid}` })),
+    ...peers.map((peer) => ({ path: peer.path, lockedReason: `max pid=${process.pid}` })),
     ...registrations,
   ]);
   const candidates = new Set([target.path, ...peers.map((peer) => peer.path)]);
@@ -94,9 +94,9 @@ async function call(method: keyof typeof worktreesHandlers, params: Record<strin
 
 it("reports a recorded removal when the branch cannot be deleted", async () => {
   setRuntimeConfigSnapshot({});
-  const root = tempDirs.make("aurotrone-worktrees-removal-finalization-");
+  const root = tempDirs.make("max-worktrees-removal-finalization-");
   const repoRoot = await initializeManagedWorktreeTestRepository(root);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({ env });
   vi.spyOn(managedWorktrees, "remove").mockImplementation(service.remove.bind(service));
   const target = await service.create({ repoRoot, name: "locked-branch", ownerKind: "manual" });
@@ -134,10 +134,10 @@ it("reports a recorded removal when the branch cannot be deleted", async () => {
 describe("worktrees.remove/restore padded ids on live registry", () => {
   it("removes and restores through real Git + registry when ids are padded", async () => {
     setRuntimeConfigSnapshot({});
-    const root = tempDirs.make("aurotrone-worktrees-gateway-trim-");
+    const root = tempDirs.make("max-worktrees-gateway-trim-");
     const repoRoot = await initializeManagedWorktreeTestRepository(root);
     const stateDir = path.join(root, "state");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const service = new ManagedWorktreeService({ env });
     vi.spyOn(managedWorktrees, "remove").mockImplementation(service.remove.bind(service));
     vi.spyOn(managedWorktrees, "restore").mockImplementation(service.restore.bind(service));

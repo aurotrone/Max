@@ -9,15 +9,15 @@ import { flushMockTimers, mockGatewayTest as it } from "./mock-gateway-page.test
 it.for([
   { kind: "exec", resolve: "exec.approval.resolve" },
   { kind: "plugin", resolve: "plugin.approval.resolve" },
-  { kind: "aurotrone", resolve: "approval.resolve" },
+  { kind: "max", resolve: "approval.resolve" },
   { kind: "plugin", resolve: "approval.resolve" },
 ])(
   "keeps $kind approval events and pending snapshots coherent through $resolve",
   async ({ kind, resolve }, { gatewayPage }) => {
     const { window, execute } = gatewayPage;
     execute(createControlUiMockGatewayInitScript());
-    const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-      .aurotroneControlUiE2eGateway;
+    const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+      .maxControlUiE2eGateway;
     if (!gateway) {
       throw new Error("Mock Gateway was not installed");
     }
@@ -47,7 +47,7 @@ it.for([
       id: approval.id,
       decision: "deny",
       ...(resolve === "approval.resolve"
-        ? { kind: kind === "aurotrone" ? "system-agent" : kind }
+        ? { kind: kind === "max" ? "system-agent" : kind }
         : {}),
     };
 

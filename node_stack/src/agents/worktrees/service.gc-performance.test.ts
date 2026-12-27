@@ -26,8 +26,8 @@ import * as gitExec from "../../infra/git-exec.js";
 import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-capture.js";
 import { withProjectCheckoutLifecycle } from "../../projects/project-checkout.js";
 import { writeConfigMachineStateAsync } from "../../state/config-machine-state-async.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import * as stateDatabase from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -135,14 +135,14 @@ function trackRetirement(repo: string) {
 describe("worktree Git maintenance", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await stateDatabase.closeAurotroneStateDatabaseAsync();
-      stateDatabase.closeAurotroneStateDatabaseForTest();
+      await stateDatabase.closeMaxStateDatabaseAsync();
+      stateDatabase.closeMaxStateDatabaseForTest();
       cleanup();
     }),
   );
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: tempDirs.make("worktree-gc-maintenance-state-"),
+    MAX_STATE_DIR: tempDirs.make("worktree-gc-maintenance-state-"),
   };
 
   const initRepo = useManagedWorktreeTestRepository();
@@ -307,7 +307,7 @@ describe("worktree Git maintenance", () => {
     const first = await maintenancePass(createWorktreeGitMaintenance(env), { retryDeferred: true });
     expect(first.outcome).toBe("partial");
     expect((await runGit(repo, ["cat-file", "-e", missing], offlineGit)).code).not.toBe(0);
-    await stateDatabase.closeAurotroneStateDatabaseAsync();
+    await stateDatabase.closeMaxStateDatabaseAsync();
     await createWorktreeGitMaintenance(env)({ retryDeferred: true });
     expect(await requireGit(repo, ["cat-file", "blob", missing], offlineGit)).toBe(input.trim());
     expect(await fs.readFile(indexPath)).toEqual(index);
@@ -359,11 +359,11 @@ describe("worktree Git maintenance", () => {
       await fs.mkdir(worktreePath);
       await register(repoRoot, name, {
         path: worktreePath,
-        branch: `aurotrone/${name}`,
+        branch: `max/${name}`,
       });
     }
     const records = await registryReads.readRegistryWorktrees(env);
-    await stateDatabase.closeAurotroneStateDatabaseAsync();
+    await stateDatabase.closeMaxStateDatabaseAsync();
     vi.spyOn(registryReads, "readRegistryWorktrees").mockResolvedValue(records);
     let now = Date.now() - 3 * WORKTREE_GC_INTERVAL_MS;
     vi.spyOn(Date, "now").mockImplementation(() => now);
@@ -495,7 +495,7 @@ describe("worktree Git maintenance", () => {
     const commands = vi
       .spyOn(gitExec, "executeGitCommand")
       .mockImplementation(async (cwd, args, options) => {
-        if (args.includes("aurotrone-consolidate")) {
+        if (args.includes("max-consolidate")) {
           throw new Error("pack publication failed");
         }
         return execute(cwd, args, options);
@@ -586,7 +586,7 @@ describe("worktree Git maintenance", () => {
     const maintain = createWorktreeGitMaintenance(env);
     await withProjectCheckoutLifecycle(
       repo,
-      { context: captureAurotroneStateWorkerContext({ env }) },
+      { context: captureMaxStateWorkerContext({ env }) },
       async () => {
         const progress = await maintenancePass(maintain);
         expect(await packNames(repo)).toHaveLength(3);
@@ -611,7 +611,7 @@ describe("worktree Git maintenance", () => {
     let stalled = false;
     vi.spyOn(gitExec, "executeGitCommand").mockImplementation(async (cwd, args, options) => {
       const result = await execute(cwd, args, options);
-      if (args.includes("aurotrone-consolidate") && !stalled) {
+      if (args.includes("max-consolidate") && !stalled) {
         stalled = true;
         now = real + 60_000;
       }
@@ -636,14 +636,14 @@ describe("worktree Git maintenance", () => {
     const execute = gitExec.executeGitCommand;
     vi.spyOn(gitExec, "executeGitCommand").mockImplementation(async (cwd, args, options) => {
       const signal = AbortSignal.timeout(5_000);
-      if (args.includes("aurotrone-consolidate")) {
+      if (args.includes("max-consolidate")) {
         const peer = await maintenancePass(createWorktreeGitMaintenance(env));
         expect(peer.issues).toEqual([
           expect.objectContaining({ stage: "git-maintenance", outcome: "deferred" }),
         ]);
         await withProjectCheckoutLifecycle(
           repo,
-          { context: captureAurotroneStateWorkerContext({ env }), signal, waitMs: 0 },
+          { context: captureMaxStateWorkerContext({ env }), signal, waitMs: 0 },
           async (lease) => {
             await requireGit(
               repo,
@@ -680,10 +680,10 @@ describe("worktree Git maintenance", () => {
       .spyOn(gitExec, "executeGitCommand")
       .mockImplementation(async (cwd, args, options) => {
         const result = await execute(cwd, args, options);
-        if (args.includes("aurotrone-consolidate")) {
+        if (args.includes("max-consolidate")) {
           foreground = withProjectCheckoutLifecycle(
             repo,
-            { context: captureAurotroneStateWorkerContext({ env }), waitMs: 0 },
+            { context: captureMaxStateWorkerContext({ env }), waitMs: 0 },
             async () => {
               entered.resolve();
               await release.promise;
@@ -805,7 +805,7 @@ describe("worktree Git maintenance", () => {
       ["tmp", 2],
       ["tmp-user", 1],
     ] as const) {
-      const repo = await initRepo(path.join(parent, ".aurotrone", name, "clone"));
+      const repo = await initRepo(path.join(parent, ".max", name, "clone"));
       await packBlobs(repo, ["scratch-a", "scratch-b"]);
       await git(repo, "prune-packed");
       await register(repo, `scratch-pack-${name}`);
@@ -829,8 +829,8 @@ describe("worktree Git maintenance", () => {
       const original = await packNames(repo);
       const commands = vi.spyOn(gitExec, "executeGitCommand");
       const writes = () =>
-        commands.mock.calls.filter(([, args]) => args.includes("aurotrone-consolidate")).length;
-      vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+        commands.mock.calls.filter(([, args]) => args.includes("max-consolidate")).length;
+      vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
       const now = Date.now() - WORKTREE_GC_INTERVAL_MS;
       const clock = vi.spyOn(Date, "now").mockReturnValue(now);
       const timer = createGatewaySchedulerClock();
@@ -845,7 +845,7 @@ describe("worktree Git maintenance", () => {
           return cancel;
         },
       });
-      const config = { agents: { defaults: { workspace: env.AUROTRONE_STATE_DIR } } };
+      const config = { agents: { defaults: { workspace: env.MAX_STATE_DIR } } };
       const getRuntimeConfig = () => config;
       const onError = vi.fn();
       const onComplete = vi.fn();
@@ -900,9 +900,9 @@ describe("worktree Git maintenance", () => {
 
   it.each([
     { command: "verify-pack", count: 4 },
-    { command: "aurotrone-consolidate", count: 4 },
+    { command: "max-consolidate", count: 4 },
     { command: "verify-pack", count: 2 },
-    { command: "aurotrone-consolidate", count: 2 },
+    { command: "max-consolidate", count: 2 },
   ])(
     "backs off after a Git resource failure and retries only smaller folds ($command, $count packs)",
     async ({ command, count }) => {
@@ -916,7 +916,7 @@ describe("worktree Git maintenance", () => {
       let attempts = 0;
       vi.spyOn(gitExec, "executeGitCommand").mockImplementation(async (cwd, args, options) => {
         if (args.includes(command) && ++attempts === 1) {
-          if (command === "aurotrone-consolidate") {
+          if (command === "max-consolidate") {
             return {
               ...createCommandResult({ code: 139 }),
               timeoutMs: options?.timeoutMs ?? 120_000,
@@ -1079,7 +1079,7 @@ describe("worktree Git maintenance", () => {
     const execute = gitExec.executeGitCommand;
     vi.spyOn(gitExec, "executeGitCommand").mockImplementation(async (cwd, args, options) => {
       const result = await execute(cwd, args, options);
-      if (args.includes("aurotrone-consolidate")) {
+      if (args.includes("max-consolidate")) {
         expect(result.stdout.trim()).toBe(`pack\t${union.slice(5)}`);
         await fs.writeFile(
           path.join(directory, `${inputs[0]}.keep`),

@@ -328,7 +328,7 @@ export function PersonalInstructions(props: { hidden?: boolean }) {
   }
 
   return (
-    <aurotrone-personal-instructions hidden={props.hidden}>
+    <max-personal-instructions hidden={props.hidden}>
       <Show when={view().multipleProfiles}>
         <div id={PROFILE_SETTINGS_TARGET_IDS.personalInstructions}>
           <SettingsSection
@@ -368,6 +368,6 @@ export function PersonalInstructions(props: { hidden?: boolean }) {
           </SettingsSection>
         </div>
       </Show>
-    </aurotrone-personal-instructions>
+    </max-personal-instructions>
   );
 }

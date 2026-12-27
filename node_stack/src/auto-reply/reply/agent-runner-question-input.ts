@@ -123,7 +123,7 @@ export async function runReplyQuestionInput(
         return {
           handled: true,
           payload: markReplyPayloadForSourceSuppressionDelivery({
-            text: `The answer was not sent: ${error.message}. Use the question controls in the Aurotrone app, or check the active run and your permissions before retrying.`,
+            text: `The answer was not sent: ${error.message}. Use the question controls in the Max app, or check the active run and your permissions before retrying.`,
             isError: true,
           }),
         };

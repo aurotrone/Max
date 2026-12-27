@@ -8,7 +8,7 @@ import {
   FILE_LOCK_TIMEOUT_ERROR_CODE,
   resetFileLockStateForTest,
 } from "../../plugin-sdk/file-lock.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { makeProviderModelFixture } from "../test-helpers/provider-model-fixture.js";
@@ -79,7 +79,7 @@ afterAll(() => {
 });
 
 describe("resolveApiKeyForProfile fallback to main agent", () => {
-  const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_AGENT_DIR", "OPENAI_API_KEY"]);
+  const envSnapshot = captureEnv(["MAX_STATE_DIR", "MAX_AGENT_DIR", "OPENAI_API_KEY"]);
   let tmpDir: string;
   let mainAgentDir: string;
 
@@ -93,8 +93,8 @@ describe("resolveApiKeyForProfile fallback to main agent", () => {
     mainAgentDir = path.join(tmpDir, "agents", "main", "agent");
     await fs.mkdir(mainAgentDir, { recursive: true });
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", tmpDir);
-    setTestEnvValue("AUROTRONE_AGENT_DIR", mainAgentDir);
+    setTestEnvValue("MAX_STATE_DIR", tmpDir);
+    setTestEnvValue("MAX_AGENT_DIR", mainAgentDir);
     deleteTestEnvValue("OPENAI_API_KEY");
     clearRuntimeAuthProfileStoreSnapshots();
     setRuntimeConfigSnapshot({});
@@ -125,7 +125,7 @@ describe("resolveApiKeyForProfile fallback to main agent", () => {
     resetFileLockStateForTest();
     clearRuntimeAuthProfileStoreSnapshots();
     await cleanupSessionStateForTest({ stateDir: tmpDir });
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     vi.unstubAllGlobals();
 
     envSnapshot.restore();

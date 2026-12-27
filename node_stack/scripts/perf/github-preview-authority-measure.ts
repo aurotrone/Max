@@ -17,7 +17,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 
 const iterations = Number(process.argv[2] ?? 3000);
@@ -242,7 +242,7 @@ if (
             `synthetic-value-${index}-${"x".repeat(64)}`,
           ]),
         ),
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
       });
       setRuntimeConfigSnapshot({});
       globalThis.fetch = async (input) => {
@@ -262,7 +262,7 @@ if (
         );
       };
       const profileId = `ghp_${"1".repeat(32)}`;
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: { github: { profileId, kind: "oauth" } },
         agents: {
           entries: Object.fromEntries(
@@ -271,10 +271,10 @@ if (
         },
       };
       if (sharedOptions) {
-        const state = await import("../../src/state/aurotrone-state-db.js");
+        const state = await import("../../src/state/max-state-db.js");
         const records = await import("../../src/agents/github-oauth-records.js");
-        state.openAurotroneStateDatabase();
-        closeState = state.closeAurotroneStateDatabaseAsync;
+        state.openMaxStateDatabase();
+        closeState = state.closeMaxStateDatabaseAsync;
         const now = Date.now();
         await records.writeGitHubOAuthRecord({
           version: 1,
@@ -526,13 +526,13 @@ if (
   const stateDir = await fs.mkdtemp(path.resolve(".local/github-preview-measure-"));
   let stateDirReads = 0;
   const env = {
-    get AUROTRONE_STATE_DIR() {
+    get MAX_STATE_DIR() {
       stateDirReads++;
       return stateDir;
     },
   };
   const profileId = `ghp_${"1".repeat(32)}`;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     tools: { github: { profileId } },
     agents: {
       entries: Object.fromEntries(

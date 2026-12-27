@@ -98,11 +98,11 @@ describe("iMessage sent-message echo cache", () => {
   });
 
   it("matches persisted echoes written before the monitor cache is created", async () => {
-    await rememberEcho({ scope, text: "Aurotrone imsg live test", messageId: "guid-1" });
+    await rememberEcho({ scope, text: "Max imsg live test", messageId: "guid-1" });
     const cache = createSentMessageCache();
 
-    expect(await cache.has(scope, { text: "Aurotrone imsg live test" })).toBe(true);
-    expect(await cache.has("acct:imessage:+1666", { text: "Aurotrone imsg live test" })).toBe(false);
+    expect(await cache.has(scope, { text: "Max imsg live test" })).toBe(true);
+    expect(await cache.has("acct:imessage:+1666", { text: "Max imsg live test" })).toBe(false);
     expect(await cache.has(scope, { messageId: "guid-1" })).toBe(true);
   });
 

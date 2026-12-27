@@ -7,7 +7,7 @@ import {
 
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRemoteCatalogUrl } from "../model-catalog/remote-config.js";
 import { withRemoteModelCatalogSnapshot } from "../model-catalog/remote-overlay.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.types.js";
@@ -104,7 +104,7 @@ describe("prepared catalog owner lifecycle", () => {
         },
       ],
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { pro: {} }, defaults: { model: `ollama/${before}` } },
     };
     const options = { gatewayLifecycle: true, catalogMode: "static" as const };
@@ -116,7 +116,7 @@ describe("prepared catalog owner lifecycle", () => {
     expect(missing(initial)).toEqual(before === "qwen3:8bb" ? [before] : []);
     worker.mockClear();
 
-    const changed: AurotroneConfig = {
+    const changed: MaxConfig = {
       ...config,
       agents: { ...config.agents, defaults: { model: `ollama/${after}` } },
     };
@@ -220,7 +220,7 @@ describe("prepared catalog owner lifecycle", () => {
         },
       })({
         modelId: "fixture-model",
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         api: "openai-responses",
         baseUrl: "https://api.openai.com/v1",
         requestedTier: "ultrafast",
@@ -258,7 +258,7 @@ describe("prepared catalog owner lifecycle", () => {
     expect(() => resolvePublishedModelCatalogOwner(refreshed)).toThrow(
       "did not identify one configured agent",
     );
-    expect(mocks.ensureAurotroneModelsJson).not.toHaveBeenCalled();
+    expect(mocks.ensureMaxModelsJson).not.toHaveBeenCalled();
   });
 });
 
@@ -282,7 +282,7 @@ describe("prepared build candidate lifetime", () => {
       if (admission) {
         mocks.resolveAmbientCredentials.mockImplementationOnce(pausedBuild);
       } else {
-        mocks.ensureAurotroneModelsJson.mockImplementationOnce(pausedBuild);
+        mocks.ensureMaxModelsJson.mockImplementationOnce(pausedBuild);
       }
       using builds = vi.spyOn(runtimeBuild, "startSerializedSnapshotBuildBatch");
       const first = admission
@@ -310,14 +310,14 @@ describe("prepared build candidate lifetime", () => {
         } else {
           await expect(prepareModelRuntimeSnapshot(input)).rejects.toThrow(message);
           await expect(publishPreparedModelRuntimeSnapshot(input)).rejects.toThrow(message);
-          expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
+          expect(mocks.ensureMaxModelsJson).toHaveBeenCalledOnce();
           finish.resolve();
           await builds.mock.results[0]!.value.completion;
           expect(mocks.discoverModels).toHaveBeenCalledOnce();
           await expect(publishPreparedModelRuntimeSnapshot(input)).resolves.toMatchObject({
             agentDir: input.agentDir,
           });
-          expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(2);
+          expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(2);
         }
       } finally {
         finish.resolve();
@@ -348,14 +348,14 @@ describe("prepared build candidate lifetime", () => {
         : activateStandalonePreparedModelRuntime;
       const first = write.track(publish(firstInput));
       await write.started;
-      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
+      expect(mocks.ensureMaxModelsJson).toHaveBeenCalledOnce();
       const reader = workspace ? write.track(prepareModelRuntimeSnapshot(firstInput)) : undefined;
       const replacement = write.track(publish(nextInput));
       await Promise.resolve();
-      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
+      expect(mocks.ensureMaxModelsJson).toHaveBeenCalledOnce();
       write.release();
       const [initial, next] = await Promise.all([first, replacement]);
-      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(2);
+      expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(2);
       if (workspace) {
         expect(await reader).toBe(initial);
         expect(next?.workspaceDir).toBe("/tmp/workspace-new");
@@ -503,7 +503,7 @@ describe("legacy provider catalog retention", () => {
         });
         return registry;
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { pro: { model: "custom/configured" } } },
         models: {
           providers: {
@@ -655,7 +655,7 @@ describe("legacy provider catalog retention", () => {
       return discovered;
     });
     mocks.configuredAgentIds = ["pro"];
-    const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
+    const config: MaxConfig = { agents: { entries: { pro: {} } } };
     const anthropic = { baseUrl: "https://api.anthropic.com", api: "anthropic-messages" } as const;
     const plugins: PluginManifestRecord[] = mocks.pluginMetadataSnapshot.plugins;
     plugins.push(
@@ -731,14 +731,14 @@ describe("legacy provider catalog retention", () => {
       return discovered;
     });
     mocks.configuredAgentIds = ["pro"];
-    const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
+    const config: MaxConfig = { agents: { entries: { pro: {} } } };
     const options = { gatewayLifecycle: true, catalogMode: "static" as const };
     await refreshPreparedModelRuntimeSnapshots(config, options);
     const original = await prepareModelRuntimeSnapshot(fixture.agentInput("pro", config));
     const initial = await original.loadFullModelCatalog!({ refresh: true, wait: true });
     expect(initial.entries).toContainEqual(expect.objectContaining(nativeCli));
 
-    const toggled: AurotroneConfig = {
+    const toggled: MaxConfig = {
       ...config,
       plugins: { entries: { unrelated: { config: { flag: true } } } },
     };
@@ -852,7 +852,7 @@ describe("captured startup inventory refresh", () => {
       baseUrl: "https://custom.example.test/v1",
     };
     mocks.modelRegistry.getAll.mockReturnValue([captured]);
-    const config: AurotroneConfig = { models: { mode: "merge" }, agents: { entries: { pro: {} } } };
+    const config: MaxConfig = { models: { mode: "merge" }, agents: { entries: { pro: {} } } };
     mocks.configuredAgentIds = ["pro"];
     mocks.runPreparedModelCatalogWorker.mockResolvedValue(
       makeCatalog([], { providerOutcomes: [{ provider: "custom", status: "ready" }] }),
@@ -879,7 +879,7 @@ describe("captured startup inventory refresh", () => {
 
 it("does not publish a static catalog generation superseded while its hook is running", async () => {
   mocks.configuredAgentIds = ["default"];
-  const refreshStatic = (config: AurotroneConfig) =>
+  const refreshStatic = (config: MaxConfig) =>
     refreshPreparedModelRuntimeSnapshots(config, { gatewayLifecycle: true, catalogMode: "static" });
   const staleConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
   const latestConfig = { agents: { defaults: { model: "openai/gpt-5.6" } } };

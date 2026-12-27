@@ -18,7 +18,7 @@ export function scopeUpgradeText(state: Exclude<ScopeUpgradeState, { phase: "hid
       return t("connection.scopeUpgrade.requesting");
     case "pending":
       return t("connection.scopeUpgrade.pending", {
-        command: `aurotrone devices approve ${state.requestId}`,
+        command: `max devices approve ${state.requestId}`,
       });
     case "rejected":
       return t(

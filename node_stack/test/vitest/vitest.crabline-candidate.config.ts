@@ -48,7 +48,7 @@ const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as
   name?: string;
   exports?: { "."?: { import?: string; types?: string } };
 };
-if (pkg.name !== "@aurotrone/crabline") {
+if (pkg.name !== "@max/crabline") {
   throw new Error("Wrong candidate package");
 }
 const entry = pkg.exports?.["."]?.import;
@@ -71,7 +71,7 @@ export default defineConfig({
   ...e2eConfig,
   resolve: {
     ...e2eConfig.resolve,
-    alias: [{ find: /^@aurotrone\/crabline$/u, replacement: path.resolve(root, entry) }, ...aliases],
+    alias: [{ find: /^@max\/crabline$/u, replacement: path.resolve(root, entry) }, ...aliases],
   },
   test: {
     ...e2eConfig.test,

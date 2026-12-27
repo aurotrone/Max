@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { MemoryOriginClass } from "./types.js";
 
 export function classifySessionMessageOrigin(
@@ -9,7 +9,7 @@ export function classifySessionMessageOrigin(
   turnOrigin: MemoryOriginClass,
 ): MemoryOriginClass {
   if (message.role === "assistant") {
-    const openAuroMetadata = asOptionalRecord(message["__aurotrone"]);
+    const openAuroMetadata = asOptionalRecord(message["__max"]);
     if (openAuroMetadata?.turnTainted === true) {
       return "untrusted";
     }
@@ -19,6 +19,6 @@ export function classifySessionMessageOrigin(
   if (provenance?.kind === "internal_system") {
     return "system";
   }
-  const metadata = asOptionalRecord(message["__aurotrone"]);
+  const metadata = asOptionalRecord(message["__max"]);
   return metadata?.senderIsOwner === true ? "owner" : "untrusted";
 }

@@ -120,7 +120,7 @@ child.on('close', code => { process.exitCode = interrupt ? 1 : code; });
         [
           "git",
           "-c",
-          `url.file://${remote}.insteadOf=https://github.com/aurotrone/aurotrone.git`,
+          `url.file://${remote}.insteadOf=https://github.com/max/Max.git`,
           ...args,
         ],
         { ...options, env: { ...env, GIT_TRACE_PACKFILE: trace } },

@@ -14,9 +14,9 @@ import {
   type NestedToolActivity,
 } from "../../../sessions/nested-tool-activity.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../../../state/aurotrone-agent-write-admission.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../../../state/max-agent-write-admission.js";
 import { withStateDirEnv } from "../../../test-helpers/state-dir-env.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { installSessionToolResultGuard } from "../../session-tool-result-guard.js";
@@ -79,7 +79,7 @@ describe("nested tool activity ownership", () => {
   it.each(["current", "aborted", "replacement", "cancelled", "committed-abort"] as const)(
     "admits nested tool transcript writes only for the current attempt (%s)",
     async (owner) => {
-      await withStateDirEnv("aurotrone-nested-tool-admission-", async () => {
+      await withStateDirEnv("max-nested-tool-admission-", async () => {
         const target = {
           agentId: "main",
           sessionId: "session-output-schema",
@@ -121,7 +121,7 @@ describe("nested tool activity ownership", () => {
         });
         const gate = createEnteredGate();
         const databaseOptions = toDatabaseOptions(resolveSqliteReadScope(target));
-        const held = runAurotroneAgentWorkerWrite(databaseOptions, gate.wait);
+        const held = runMaxAgentWorkerWrite(databaseOptions, gate.wait);
         let execution: Promise<unknown> | undefined;
         try {
           await gate.entered;
@@ -134,8 +134,8 @@ describe("nested tool activity ownership", () => {
                   execute: async () => ({ content: [{ type: "text", text: "synthetic result" }] }),
                 } as never,
                 toolName: "lookup",
-                toolId: "aurotrone:core:lookup",
-                source: "aurotrone",
+                toolId: "max:core:lookup",
+                source: "max",
                 toolCallId: "nested-admission",
                 parentToolCallId: "outer-exec",
                 input: {},
@@ -178,7 +178,7 @@ describe("nested tool activity ownership", () => {
         } finally {
           gate.release();
           await Promise.allSettled([held, execution]);
-          await runAurotroneAgentWriteAdmission(databaseOptions, () => undefined);
+          await runMaxAgentWriteAdmission(databaseOptions, () => undefined);
           await parent.release();
           prepared.subscription.unsubscribe();
         }
@@ -189,7 +189,7 @@ describe("nested tool activity ownership", () => {
   it.each(["none", "content", "role"] as const)(
     "reads complete canonical hook evidence across compaction (malformed=%s)",
     async (malformed) => {
-      await withStateDirEnv("aurotrone-nested-hook-evidence-", async () => {
+      await withStateDirEnv("max-nested-hook-evidence-", async () => {
         const target = {
           agentId: "main",
           sessionId: "session-output-schema",
@@ -256,8 +256,8 @@ describe("nested tool activity ownership", () => {
               execute: async () => ({ content: [{ type: "text", text: "original tool output" }] }),
             } as never,
             toolName: "lookup",
-            toolId: "aurotrone:core:lookup",
-            source: "aurotrone",
+            toolId: "max:core:lookup",
+            source: "max",
             toolCallId,
             input: {},
             acceptResultBeforeProjection: async (result) => result,
@@ -356,8 +356,8 @@ describe("nested tool activity ownership", () => {
           },
         } as never,
         toolName,
-        toolId: `${kind === "canonical failure" || kind === "thrown" ? "mcp" : "aurotrone"}:core:${toolName}`,
-        source: kind === "canonical failure" || kind === "thrown" ? "mcp" : "aurotrone",
+        toolId: `${kind === "canonical failure" || kind === "thrown" ? "mcp" : "max"}:core:${toolName}`,
+        source: kind === "canonical failure" || kind === "thrown" ? "mcp" : "max",
         toolCallId: "nested-lookup",
         parentToolCallId: "outer-exec",
         input,

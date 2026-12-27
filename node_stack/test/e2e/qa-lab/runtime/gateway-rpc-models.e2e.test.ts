@@ -10,7 +10,7 @@ it(
   async () => {
     const modelRef = "fixture/catalog-model";
     await withRpcGateway(
-      tempDirs.make("aurotrone-rpc-models-"),
+      tempDirs.make("max-rpc-models-"),
       {
         name: "rpc-models",
         config: (workspace) => ({
@@ -48,7 +48,7 @@ it(
         );
         expect(payload.models).toEqual([
           expect.objectContaining({
-            agentRuntime: expect.objectContaining({ id: "aurotrone", source: "implicit" }),
+            agentRuntime: expect.objectContaining({ id: "max", source: "implicit" }),
             alias: "Catalog Alias",
             contextWindow: 8192,
             id: "catalog-model",

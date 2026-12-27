@@ -8,21 +8,21 @@ import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { retainSessionEntryWorkerPublication } from "../../config/sessions/session-accessor.sqlite-entry-worker-publication.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import { storageProcessTestEntrypoints } from "../../infra/storage-process-runtime.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareAcpSessionControlRead } from "./session-meta-control.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { buildAcpDatabaseSessionKey, selectAcpSessionRow } from "./session-meta-keys.js";
@@ -36,7 +36,7 @@ const controlEntry = {
   updatedAt: 100,
   spawnedBy: "agent:main:parent",
 };
-const controlConfig: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+const controlConfig: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
 
 async function seedControl() {
   const cfg = controlConfig;
@@ -54,14 +54,14 @@ async function seedControl() {
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps the physical shared-store owner through logical-owner updates and clear", () =>
-  withAurotroneTestState({ label: "acp-control-fresh" }, async (state) => {
+  withMaxTestState({ label: "acp-control-fresh" }, async (state) => {
     const storePath = state.statePath("shared.sqlite");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { main: {}, worker: {} } },
       session: { store: storePath },
     };
     setRuntimeConfigSnapshot(cfg);
-    openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+    openMaxAgentDatabase({ agentId: "main", path: storePath });
     const scope = {
       cfg,
       storePath,
@@ -105,7 +105,7 @@ it("keeps the physical shared-store owner through logical-owner updates and clea
 it.each(["run-ownership", "control-owner", "membership"] as const)(
   "keeps ACP control scoped while a %s publication is pending",
   (change) =>
-    withAurotroneTestState({ label: "acp-control-pending-publication" }, async () => {
+    withMaxTestState({ label: "acp-control-pending-publication" }, async () => {
       const scope = await seedControl();
       const prepared = await prepareAcpSessionControlRead(scope);
       let publication: ReturnType<typeof retainSessionEntryWorkerPublication> | undefined;
@@ -115,8 +115,8 @@ it.each(["run-ownership", "control-owner", "membership"] as const)(
           throw new Error("Expected a durable ACP control source");
         }
         const { source } = constraint;
-        const { identity } = readAurotroneAgentDatabaseIdentity(
-          openAurotroneAgentDatabase({ agentId: source.agentId, path: source.path }),
+        const { identity } = readMaxAgentDatabaseIdentity(
+          openMaxAgentDatabase({ agentId: source.agentId, path: source.path }),
         );
         if (typeof identity !== "string") {
           throw new Error("Expected a durable ACP source identity");
@@ -161,14 +161,14 @@ it.each(["run-ownership", "control-owner", "membership"] as const)(
 it.each(["owner", "lifecycle", "shared-source"] as const)(
   "refuses retained control after same-ID %s replacement",
   (replacement) =>
-    withAurotroneTestState({ label: "acp-control-replacement" }, async (state) => {
+    withMaxTestState({ label: "acp-control-replacement" }, async (state) => {
       const scope = await seedControl();
       const { cfg } = scope;
       const prepared = await prepareAcpSessionControlRead(scope);
       try {
         if (replacement === "shared-source") {
-          const databasePath = resolveAurotroneStateSqlitePath(state.env);
-          await closeAurotroneStateDatabaseAsync();
+          const databasePath = resolveMaxStateSqlitePath(state.env);
+          await closeMaxStateDatabaseAsync();
           renameSync(databasePath, `${databasePath}.retired`);
           seedCanonicalAcpSessionMeta({
             sessionKey: buildAcpDatabaseSessionKey(scope.sessionKey, scope.agentId),
@@ -207,9 +207,9 @@ it.each([
 ] as const)(
   "rechecks global metadata at controlled commit after an independent %s write",
   (change, expected) =>
-    withAurotroneTestState({ label: `acp-control-commit-${change}` }, async (state) => {
+    withMaxTestState({ label: `acp-control-commit-${change}` }, async (state) => {
       const storePath = state.statePath("shared-agent.sqlite");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },
@@ -297,8 +297,8 @@ it.each([
             cwd: process.cwd(),
             env: {
               PATH: process.env.PATH,
-              AUROTRONE_STATE_DIR: state.env.AUROTRONE_STATE_DIR,
-              AUROTRONE_CONFIG_PATH: state.env.AUROTRONE_CONFIG_PATH,
+              MAX_STATE_DIR: state.env.MAX_STATE_DIR,
+              MAX_CONFIG_PATH: state.env.MAX_CONFIG_PATH,
               NODE_ENV: "test",
             },
             timeout: 60_000,
@@ -319,7 +319,7 @@ it.each([
         intercepted.mockRestore();
         prepared.release();
       }
-      const { db } = openAurotroneStateDatabase();
+      const { db } = openMaxStateDatabase();
       const canonical = selectAcpSessionRow(db, buildAcpDatabaseSessionKey("global", "main"));
       if (expected) {
         expect(canonical).toMatchObject(expected);

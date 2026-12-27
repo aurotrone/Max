@@ -10,17 +10,17 @@ import {
 import { listWorkspaceStateDirs } from "../agents/workspace-state-dirs.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  getActiveMaxStateDatabaseReadSnapshotAsync,
   isArtifactPreservingStateRead,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import { shortenHomePath } from "../utils.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
-async function configuredWorkspaceDirs(cfg: AurotroneConfig): Promise<string[]> {
+async function configuredWorkspaceDirs(cfg: MaxConfig): Promise<string[]> {
   return listWorkspaceStateDirs({
     cfg,
     env: process.env,
@@ -44,7 +44,7 @@ export type WorkspaceAliasFinding = {
 
 const WORKSPACE_ALIAS_CHECK_ID = "core/doctor/workspace-alias";
 const REPAIR_HINT =
-  "If the same workspace moved, run `aurotrone doctor --fix` and confirm the move, or use `aurotrone doctor --fix --force`. Otherwise restore the original link or configure the intended workspace directly.";
+  "If the same workspace moved, run `max doctor --fix` and confirm the move, or use `max doctor --fix --force`. Otherwise restore the original link or configure the intended workspace directly.";
 const REBIND_MESSAGES: Record<
   Exclude<Awaited<ReturnType<typeof rebindRepointedWorkspaceAlias>>, "rebound">,
   string
@@ -63,7 +63,7 @@ const REBIND_MESSAGES: Record<
 };
 
 export async function collectRepointedWorkspaceAliasFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): Promise<WorkspaceAliasFinding[]> {
   const workspaceDirs = await configuredWorkspaceDirs(cfg);
   const collect = () => {
@@ -83,7 +83,7 @@ export async function collectRepointedWorkspaceAliasFindings(
         checkId: WORKSPACE_ALIAS_CHECK_ID,
         severity: "warning",
         category: "fix-now",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/state-migrations",
+        docsUrl: "https://docs.max.ai/cli/doctor/state-migrations",
         message,
         fixHint: REPAIR_HINT,
       });
@@ -93,14 +93,14 @@ export async function collectRepointedWorkspaceAliasFindings(
   if (!isArtifactPreservingStateRead()) {
     return collect();
   }
-  return withAurotroneStateDatabaseReadSnapshot(async () => {
-    await getActiveAurotroneStateDatabaseReadSnapshotAsync();
+  return withMaxStateDatabaseReadSnapshot(async () => {
+    await getActiveMaxStateDatabaseReadSnapshotAsync();
     return collect();
   });
 }
 
 async function maybeRepairRepointedWorkspaceAliases(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: DoctorPrompter;
 }): Promise<void> {
   if (!params.prompter.shouldRepair) {
@@ -166,7 +166,7 @@ async function maybeRepairRepointedWorkspaceAliases(params: {
 
 export function createWorkspaceAliasMigrationRepair(
   prompter: DoctorPrompter | undefined,
-): ((cfg: AurotroneConfig) => Promise<void>) | undefined {
+): ((cfg: MaxConfig) => Promise<void>) | undefined {
   if (!prompter?.shouldRepair) {
     return undefined;
   }

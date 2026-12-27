@@ -12,7 +12,7 @@ import type {
 } from "../../infra/package-update-integrity.js";
 import type { UpdateFailureFact } from "../../infra/update-failure-facts.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type { PluginUpdateWarning } from "./update-command-plugins-internals.js";
 import type { WindowsTaskAutoStartRecovery } from "./update-command-windows-task.js";
@@ -85,7 +85,7 @@ export type OriginalManagedServiceRuntime = {
   nodeRunner: string;
   version: string | null;
   buildId?: string;
-  schemaVersions?: AurotroneSchemaVersions;
+  schemaVersions?: MaxSchemaVersions;
   verified: boolean;
   definition: {
     command: GatewayServiceCommandConfig;

@@ -8,11 +8,11 @@ title: "Microsoft Teams cards and actions"
 sidebarTitle: "Cards and actions"
 ---
 
-The Adaptive Card surfaces Aurotrone sends to Teams, the Graph-backed roster lookup, and the target formats that address them.
+The Adaptive Card surfaces Max sends to Teams, the Graph-backed roster lookup, and the target formats that address them.
 
 ## Member info action
 
-Aurotrone exposes a Graph-backed `member-info` action for Microsoft Teams so agents and automations can resolve verified roster details for a configured conversation.
+Max exposes a Graph-backed `member-info` action for Microsoft Teams so agents and automations can resolve verified roster details for a configured conversation.
 
 Requirements:
 
@@ -45,7 +45,7 @@ satisfy the configured access policy and the action's membership requirements.
 
 ## Native approval cards
 
-Microsoft Teams can deliver exec and plugin approval requests as Adaptive Cards in the originating conversation. Each card describes the requested command or plugin action and provides only the decisions allowed for that request, such as **Approve once**, **Always allow**, and **Deny**. After a decision or expiration, Aurotrone updates the original card with its final status.
+Microsoft Teams can deliver exec and plugin approval requests as Adaptive Cards in the originating conversation. Each card describes the requested command or plugin action and provides only the decisions allowed for that request, such as **Approve once**, **Always allow**, and **Deny**. After a decision or expiration, Max updates the original card with its final status.
 
 Enable the existing top-level approval forwarding settings for each approval type you want to receive:
 
@@ -63,17 +63,17 @@ Enable the existing top-level approval forwarding settings for each approval typ
 }
 ```
 
-`approvals.exec` and `approvals.plugin` are independent; enabling one does not enable the other. Native card delivery also requires a configured Teams bot and at least one approver resolved from the originating account's effective `allowFrom` or `defaultTo`. Approvers must be stable AAD object IDs; display names, email addresses, group entries, and conversation IDs do not grant approval access. Aurotrone checks both the originating account and the clicking user's AAD object ID before resolving the request, so a sibling bot cannot settle that account's approval.
+`approvals.exec` and `approvals.plugin` are independent; enabling one does not enable the other. Native card delivery also requires a configured Teams bot and at least one approver resolved from the originating account's effective `allowFrom` or `defaultTo`. Approvers must be stable AAD object IDs; display names, email addresses, group entries, and conversation IDs do not grant approval access. Max checks both the originating account and the clicking user's AAD object ID before resolving the request, so a sibling bot cannot settle that account's approval.
 
 No Teams-specific approval configuration is required. The existing `/approve <id> <decision>` command remains available as a text fallback when native delivery is unavailable. For forwarding modes and supported decisions, see [Approval forwarding to chat channels](/tools/exec-approvals#approval-forwarding-to-chat-channels).
 
 ## Polls (Adaptive Cards)
 
-Aurotrone sends Teams polls as Adaptive Cards (there is no native Teams poll API).
+Max sends Teams polls as Adaptive Cards (there is no native Teams poll API).
 
-- CLI: `aurotrone message poll --channel msteams --target conversation:<id> --poll-question "..." --poll-option "..." --poll-option "..."`.
-- Votes are recorded by the gateway in Aurotrone plugin-state SQLite under `state/aurotrone.sqlite`.
-- For existing `msteams-polls.json` files, run `aurotrone doctor --fix` on 2026.9.5 before upgrading to latest. See [Upgrading very old versions](/install/updating#upgrading-very-old-versions).
+- CLI: `max message poll --channel msteams --target conversation:<id> --poll-question "..." --poll-option "..." --poll-option "..."`.
+- Votes are recorded by the gateway in Max plugin-state SQLite under `state/max.sqlite`.
+- For existing `msteams-polls.json` files, run `max doctor --fix` on 2026.9.5 before upgrading to latest. See [Upgrading very old versions](/install/updating#upgrading-very-old-versions).
 - The gateway must stay online to record votes.
 - Polls do not auto-post result summaries, and there is no poll-results CLI.
 
@@ -82,9 +82,9 @@ A poll already submitted to Teams retains its accepted ID and normal vote tracki
 
 ## Presentation cards
 
-Send semantic presentation payloads to Teams users or conversations using the `message` tool, CLI, or normal reply delivery. Aurotrone renders them as Teams Adaptive Cards from the generic presentation contract.
+Send semantic presentation payloads to Teams users or conversations using the `message` tool, CLI, or normal reply delivery. Max renders them as Teams Adaptive Cards from the generic presentation contract.
 
-The `presentation` parameter accepts semantic blocks. When `presentation` is provided, the message text is optional. Buttons render as Adaptive Card submit or URL actions. Select menus are not native in the Teams renderer, so Aurotrone downgrades them to readable text before delivery.
+The `presentation` parameter accepts semantic blocks. When `presentation` is provided, the message text is optional. Buttons render as Adaptive Card submit or URL actions. Select menus are not native in the Teams renderer, so Max downgrades them to readable text before delivery.
 
 Pie and bar charts render natively in Teams Adaptive Cards. Bar charts with multiple series use grouped bars. Line and area charts render as readable text with the chart labels and values.
 
@@ -105,7 +105,7 @@ Pie and bar charts render natively in Teams Adaptive Cards. Bar charts with mult
 **CLI:**
 
 ```bash
-aurotrone message send --channel msteams \
+max message send --channel msteams \
   --target "conversation:19:abc...@thread.tacv2" \
   --presentation '{"title":"Hello","blocks":[{"type":"text","text":"Hello!"}]}'
 ```
@@ -127,16 +127,16 @@ MSTeams targets use prefixes to distinguish between users and conversations:
 
 ```bash
 # Send to a user by ID
-aurotrone message send --channel msteams --target "user:40a1a0ed-..." --message "Hello"
+max message send --channel msteams --target "user:40a1a0ed-..." --message "Hello"
 
 # Send to a user by display name (triggers Graph API lookup)
-aurotrone message send --channel msteams --target "user:John Smith" --message "Hello"
+max message send --channel msteams --target "user:John Smith" --message "Hello"
 
 # Send to a group chat or channel
-aurotrone message send --channel msteams --target "conversation:19:abc...@thread.tacv2" --message "Hello"
+max message send --channel msteams --target "conversation:19:abc...@thread.tacv2" --message "Hello"
 
 # Send a presentation card to a conversation
-aurotrone message send --channel msteams --target "conversation:19:abc...@thread.tacv2" \
+max message send --channel msteams --target "conversation:19:abc...@thread.tacv2" \
   --presentation '{"title":"Hello","blocks":[{"type":"text","text":"Hello"}]}'
 ```
 
@@ -169,6 +169,6 @@ Without the `user:` prefix, names default to group or team resolution. Always us
 
 ## Proactive messaging
 
-- Channel and group chat sends need a stored conversation reference, which Aurotrone saves when the bot receives a message there.
-- A DM to `user:<aad-object-id>` works once the user has the app installed: Aurotrone opens the personal chat on first send and stores it. Installing the app in personal scope also stores the reference.
+- Channel and group chat sends need a stored conversation reference, which Max saves when the bot receives a message there.
+- A DM to `user:<aad-object-id>` works once the user has the app installed: Max opens the personal chat on first send and stores it. Installing the app in personal scope also stores the reference.
 - See [/gateway/configuration](/gateway/configuration) for `dmPolicy` and allowlist gating.

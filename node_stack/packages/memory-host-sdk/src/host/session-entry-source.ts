@@ -1,4 +1,4 @@
-import { parseSqliteSessionFileMarker } from "./aurotrone-runtime-session.js";
+import { parseSqliteSessionFileMarker } from "./max-runtime-session.js";
 
 export function resolveBuildSessionSqliteIdentity(
   absPath: string,

@@ -31,7 +31,7 @@ import * as watcherModule from "../gateway/update-run-watcher.js";
 import * as windowsBoot from "../gateway/windows-boot-plugin-command.js";
 import * as resourceProfile from "../infra/gateway-resource-profile.js";
 import * as hostMemory from "../infra/host-memory.js";
-import * as rootModule from "../infra/aurotrone-root.js";
+import * as rootModule from "../infra/max-root.js";
 import { PACKAGE_RELEASE_MIN_AGE_MS } from "../infra/package-release-retention.js";
 import { createGatewayUpdateLifecycle } from "../infra/update-check-lifecycle.js";
 import type * as UpdateInstallStatus from "../infra/update-install-status.js";
@@ -56,10 +56,10 @@ import { tryBeginGatewayRootWorkAdmission } from "../process/gateway-work-admiss
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -164,7 +164,7 @@ let mockWatcherLifecycle: ReturnType<typeof createGatewayUpdateLifecycle> | unde
 async function useState(prefix: string) {
   const state = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   directories.push(state);
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
+  vi.stubEnv("MAX_STATE_DIR", state);
   return state;
 }
 
@@ -173,8 +173,8 @@ function trialFor(runId: string, phase: Trial["phase"]): Trial {
     v: 2,
     runId,
     phase,
-    target: "releases/new/aurotrone",
-    previous: "releases/old/aurotrone",
+    target: "releases/new/max",
+    previous: "releases/old/max",
     version: VERSION,
     attempts: 1,
     createdAt: Date.now(),
@@ -195,7 +195,7 @@ async function seedDeadPreparationLock(runId: string) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
+  vi.stubEnv("MAX_LAUNCHER_IPC", "");
 });
 afterEach(async () => {
   try {
@@ -208,8 +208,8 @@ afterEach(async () => {
       await lifecycle.scheduler.stop();
     }
   }
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   notices.length = 0;
   vi.restoreAllMocks();
@@ -230,11 +230,11 @@ async function bootReady(): Promise<void> {
 it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
   "attaches a stuck installer Git wrapper at committed readiness from a %s, outside the service PATH",
   async (previous) => {
-    const state = await fs.realpath(await useState("aurotrone-wrapper-readiness-"));
+    const state = await fs.realpath(await useState("max-wrapper-readiness-"));
     const home = path.join(state, "home");
     const checkout = path.join(home, "checkout");
     const bin = path.join(home, ".local", "bin");
-    const wrapper = path.join(bin, "aurotrone");
+    const wrapper = path.join(bin, "max");
     await fs.mkdir(bin, { recursive: true });
     const original = `#!/usr/bin/env bash\nset -euo pipefail\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(checkout, "dist", "entry.js"))} "$@"\n`;
     await fs.writeFile(wrapper, original, { mode: 0o755 });
@@ -270,9 +270,9 @@ it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
     const run = await writes.createUpdateRunAsync({ trigger: "cli" });
     const prefix = resolvePrefix();
     // Committed readiness writes the real launcher, which runs the selected release's entry.
-    await fs.mkdir(path.join(prefix, "aurotrone", "dist"), { recursive: true });
+    await fs.mkdir(path.join(prefix, "max", "dist"), { recursive: true });
     await fs.writeFile(
-      path.join(prefix, "aurotrone", "dist", "entry.js"),
+      path.join(prefix, "max", "dist", "entry.js"),
       'console.log("selected release", ...process.argv.slice(2));\n',
     );
     await writeTrial({
@@ -284,7 +284,7 @@ it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
     await announceReady(null);
 
     const contents = await fs.readFile(wrapper, "utf8");
-    expect(contents).toContain(path.join(prefix, "aurotrone-launcher.mjs"));
+    expect(contents).toContain(path.join(prefix, "max-launcher.mjs"));
     const child = spawn("/bin/bash", [wrapper, "--version"], {
       env: { ...process.env, PATH: servicePath },
       stdio: ["ignore", "pipe", "pipe"],
@@ -301,7 +301,7 @@ it.skipIf(process.platform === "win32").each(["checkout", "release"] as const)(
 it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
   "converges plugins on a ready boot without update history, deferring active trials (%s)",
   async (phase) => {
-    await useState("aurotrone-boot-plugins-");
+    await useState("max-boot-plugins-");
     if (phase === "offline") {
       vi.mocked(runCommandWithTimeout).mockResolvedValueOnce({
         stdout: "",
@@ -316,8 +316,8 @@ it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
         v: 2,
         runId: "pending-update",
         phase,
-        target: "releases/new/aurotrone",
-        previous: "releases/old/aurotrone",
+        target: "releases/new/max",
+        previous: "releases/old/max",
         version: VERSION,
         attempts: 0,
         createdAt: Date.now(),
@@ -349,7 +349,7 @@ it.each([undefined, "offline", "pending", "trial", "restoring"] as const)(
 it.each(["timestamps", "gitCommit", "npmSelector", "aurohubSelector"] as const)(
   "reloads a boot-maintained plugin only when its artifact changes (%s)",
   async (change) => {
-    const state = await useState("aurotrone-boot-plugin-identity-");
+    const state = await useState("max-boot-plugin-identity-");
     const source =
       change === "npmSelector"
         ? {
@@ -425,7 +425,7 @@ it.each(["timestamps", "gitCommit", "npmSelector", "aurohubSelector"] as const)(
 it.each(["queued", "uncertain", "partial"] as const)(
   "settles plugin activation without reinstalling (%s)",
   async (outcome) => {
-    await useState("aurotrone-boot-plugin-retry-");
+    await useState("max-boot-plugin-retry-");
     const prior = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writes.finishUpdateRunAsync(prior.runId, { status: "succeeded" });
     await writes.recordUpdateRunStepAsync(prior.runId, { step: "plugins", status: "failed" });
@@ -494,8 +494,8 @@ it.each(["queued", "uncertain", "partial"] as const)(
 it.each([false, true])(
   "reports plugin repair advisories when history is absent or settled (settled=%s)",
   async (settled) => {
-    await useState("aurotrone-boot-plugin-advice-");
-    openAurotroneStateDatabase({ env: process.env });
+    await useState("max-boot-plugin-advice-");
+    openMaxStateDatabase({ env: process.env });
     let before: UpdateRunRecord | undefined;
     if (settled) {
       const run = await writes.createUpdateRunAsync({ trigger: "cli" });
@@ -510,7 +510,7 @@ it.each([false, true])(
       });
     }
     const message =
-      "Plugin finalization deferred because config changed. Run `aurotrone plugins doctor` or `aurotrone doctor --fix` to finish plugin repair.";
+      "Plugin finalization deferred because config changed. Run `max plugins doctor` or `max doctor --fix` to finish plugin repair.";
     vi.mocked(runCommandWithTimeout).mockResolvedValueOnce({
       stdout: JSON.stringify(
         createPostCorePluginUpdateResult({
@@ -519,7 +519,7 @@ it.each([false, true])(
             {
               reason: "plugin-config-conflict",
               message,
-              guidance: ["aurotrone plugins doctor", "aurotrone doctor --fix"],
+              guidance: ["max plugins doctor", "max doctor --fix"],
             },
           ],
         }),
@@ -541,7 +541,7 @@ it.each([false, true])(
 );
 
 it("logs consent advice when boot maintenance has no update history", async () => {
-  await useState("aurotrone-boot-plugin-consent-");
+  await useState("max-boot-plugin-consent-");
   vi.mocked(runCommandWithTimeout).mockResolvedValueOnce({
     stdout: JSON.stringify(
       createPostCorePluginUpdateResult({
@@ -570,7 +570,7 @@ it("logs consent advice when boot maintenance has no update history", async () =
   await Promise.all(backgroundWork);
 
   expect(maintenanceWarning).toHaveBeenCalledExactlyOnceWith(
-    "linear wants new permissions: run `aurotrone plugins update linear` to review and approve.",
+    "linear wants new permissions: run `max plugins update linear` to review and approve.",
   );
 });
 
@@ -591,10 +591,10 @@ it("lets a launcher child exit naturally while its IPC peer remains connected", 
     {
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("MAX_")),
         ),
         NODE_OPTIONS: "",
-        AUROTRONE_LAUNCHER_IPC: "1",
+        MAX_LAUNCHER_IPC: "1",
       },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
     },
@@ -625,9 +625,9 @@ it.each([
 ] as const)(
   "settles a %s activation run at readiness (already settled: %s)",
   async (status, reported) => {
-    await useState("aurotrone-trial-");
+    await useState("max-trial-");
     const options = { env: process.env };
-    openAurotroneStateDatabase(options);
+    openMaxStateDatabase(options);
     const releaseAdmission: NonNullable<UpdateRunRecord["origin"]["releaseAdmission"]> = {
       owner: "candidate",
       candidateVersion: VERSION,
@@ -715,9 +715,9 @@ it.each([
 );
 
 it("keeps the launcher's restart window when an earlier trial settles hours later", async () => {
-  await useState("aurotrone-trial-");
+  await useState("max-trial-");
   const options = { env: process.env };
-  openAurotroneStateDatabase(options);
+  openMaxStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   const at = Date.now() - 2 * 60 * 60 * 1000;
   const settled = await settleTrialHistory({
@@ -732,9 +732,9 @@ it("keeps the launcher's restart window when an earlier trial settles hours late
 });
 
 it("leaves an unmeasured restart start unknown", async () => {
-  await useState("aurotrone-trial-");
+  await useState("max-trial-");
   const options = { env: process.env };
-  openAurotroneStateDatabase(options);
+  openMaxStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   await writes.recordUpdateRunPhaseAsync(run.runId, "activating", undefined, options);
   const at = Date.now() - 60_000;
@@ -748,9 +748,9 @@ it("leaves an unmeasured restart start unknown", async () => {
 });
 
 it("measures restart downtime from the Gateway fence when the launcher reports none", async () => {
-  await useState("aurotrone-trial-");
+  await useState("max-trial-");
   const options = { env: process.env };
-  openAurotroneStateDatabase(options);
+  openMaxStateDatabase(options);
   const run = await writes.createUpdateRunAsync({ trigger: "cli" }, options);
   const at = Date.now();
   await recordUpdateRestartFence(run.runId, at - 40_000);
@@ -768,14 +768,14 @@ it("measures restart downtime from the Gateway fence when the launcher reports n
 it.each(["acknowledgement", "disconnect"] as const)(
   "sends core readiness before startup finish, then settles after delayed launcher %s",
   async (event) => {
-    await useState("aurotrone-trial-ipc-");
-    vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "1");
-    openAurotroneStateDatabase({ env: process.env });
+    await useState("max-trial-ipc-");
+    vi.stubEnv("MAX_LAUNCHER_IPC", "1");
+    openMaxStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "cli" });
     const trial = await createTrialPending({
       runId: run.runId,
-      target: "releases/new/aurotrone",
-      previous: "releases/old/aurotrone",
+      target: "releases/new/max",
+      previous: "releases/old/max",
       version: VERSION,
     });
     await writeTrial({ ...trial, phase: "trial" });
@@ -794,7 +794,7 @@ it.each(["acknowledgement", "disconnect"] as const)(
     Object.defineProperty(process, "send", {
       configurable: true,
       value: vi.fn((message: { type: string }) => {
-        if (message.type === "aurotrone.ready") {
+        if (message.type === "max.ready") {
           sent.resolve();
         }
         return true;
@@ -824,7 +824,7 @@ it.each(["acknowledgement", "disconnect"] as const)(
       };
       await writeTrial(committed);
       if (event === "acknowledgement") {
-        process.emit("message", { type: "aurotrone.trial", trial: committed });
+        process.emit("message", { type: "max.trial", trial: committed });
       } else {
         process.emit("disconnect");
       }
@@ -865,8 +865,8 @@ it.each(["acknowledgement", "disconnect"] as const)(
 it.each(["pending", "trial", "restoring"] as const)(
   "leaves a %s trial running after its preparer exits",
   async (phase) => {
-    await useState("aurotrone-trial-");
-    openAurotroneStateDatabase({ env: process.env });
+    await useState("max-trial-");
+    openMaxStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writeTrial(trialFor(run.runId, phase));
     await seedDeadPreparationLock(run.runId);
@@ -880,8 +880,8 @@ it.each(["pending", "trial", "restoring"] as const)(
 it.for([{ overlap: true }, { overlap: false }])(
   "runs boot plugin maintenance across a readiness retry (overlap: $overlap)",
   async ({ overlap }, { signal }) => {
-    await useState("aurotrone-trial-notice-");
-    openAurotroneStateDatabase({ env: process.env });
+    await useState("max-trial-notice-");
+    openMaxStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
     await writes.recordUpdateRunStepAsync(run.runId, {
       step: "notice:ack",
@@ -935,9 +935,9 @@ it.for([{ overlap: true }, { overlap: false }])(
 it.each([true, false])(
   "sends the outcome to a requester that received the start notice (acknowledged=%s)",
   async (acknowledged) => {
-    await useState("aurotrone-trial-");
+    await useState("max-trial-");
     const options = { env: process.env };
-    openAurotroneStateDatabase(options);
+    openMaxStateDatabase(options);
     const run = await writes.createUpdateRunAsync(
       { trigger: "chat", origin: { sessionKey: "agent:main:telegram:dm:1" } },
       options,
@@ -953,8 +953,8 @@ it.each([true, false])(
       v: 2,
       runId: run.runId,
       phase: "rolled-back",
-      target: "releases/new/aurotrone",
-      previous: "releases/old/aurotrone",
+      target: "releases/new/max",
+      previous: "releases/old/max",
       version: VERSION,
       attempts: 2,
       createdAt: Date.now(),
@@ -970,9 +970,9 @@ it.each([true, false])(
 it.each(["dead", "reused-pid", "same-pid", "own-live", "live"] as const)(
   "settles interrupted preparation at Gateway start without taking a live lock (%s)",
   async (ownerState) => {
-    await useState("aurotrone-trial-");
+    await useState("max-trial-");
     const options = { env: process.env };
-    openAurotroneStateDatabase(options);
+    openMaxStateDatabase(options);
     const run = await writes.createUpdateRunAsync(
       { trigger: ownerState === "live" ? "cli" : "control-ui" },
       options,
@@ -1029,8 +1029,8 @@ it.each(["dead", "reused-pid", "same-pid", "own-live", "live"] as const)(
 );
 
 it("preserves a new preparer while settling a previously observed dead run", async () => {
-  await useState("aurotrone-trial-");
-  openAurotroneStateDatabase({ env: process.env });
+  await useState("max-trial-");
+  openMaxStateDatabase({ env: process.env });
   const stale = await writes.createUpdateRunAsync({ trigger: "cli" });
   const successor = await writes.createUpdateRunAsync({ trigger: "cli" });
   await seedDeadPreparationLock(stale.runId);
@@ -1058,9 +1058,9 @@ it("preserves a new preparer while settling a previously observed dead run", asy
 it.each([undefined, true, false])(
   "settles at ready and reports boot plugin maintenance without inherited consent (%s)",
   async (acceptCapabilities) => {
-    await useState("aurotrone-trial-plugins-");
+    await useState("max-trial-plugins-");
     const options = { env: process.env };
-    openAurotroneStateDatabase(options);
+    openMaxStateDatabase(options);
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" }, options);
     await writes.recordUpdateRunStepAsync(run.runId, {
       step: "notice:ack",
@@ -1080,7 +1080,7 @@ it.each([undefined, true, false])(
       warnings: ["Plugin replacement waited for retained work to finish."],
     }));
     vi.mocked(resolvePluginBatchReload).mockResolvedValueOnce(reload);
-    const spoofedAdvice = "Run `aurotrone plugins update --all` to retry.";
+    const spoofedAdvice = "Run `max plugins update --all` to retry.";
     const longDiagnostic = `\n${spoofedAdvice}\n${"x".repeat(2_000)}`;
     if (acceptCapabilities === false) {
       reload.mockRejectedValueOnce(
@@ -1096,8 +1096,8 @@ it.each([undefined, true, false])(
       runId: run.runId,
       phase: "committed",
       reported: acceptCapabilities === undefined,
-      target: "releases/new/aurotrone",
-      previous: "releases/old/aurotrone",
+      target: "releases/new/max",
+      previous: "releases/old/max",
       version: VERSION,
       attempts: 1,
       createdAt: Date.now(),
@@ -1126,7 +1126,7 @@ it.each([undefined, true, false])(
                 {
                   pluginId: "broken",
                   status: "error",
-                  message: `Plugin "broken" requires capability consent. Re-run the same "aurotrone plugins update" command with --accept-capabilities.${longDiagnostic}`,
+                  message: `Plugin "broken" requires capability consent. Re-run the same "max plugins update" command with --accept-capabilities.${longDiagnostic}`,
                 },
               ]
             : []),
@@ -1160,7 +1160,7 @@ it.each([undefined, true, false])(
       expect(commandOptions).toMatchObject({ timeoutMs: 10 * 60_000, killProcessTree: true });
       await createTrialPending({
         runId: "next-run",
-        target: "releases/next/aurotrone",
+        target: "releases/next/max",
         previous: trial.target,
         version: VERSION,
       });
@@ -1197,11 +1197,11 @@ it.each([undefined, true, false])(
       expect(pluginStep?.detail).toContain('Plugin "broken" requires capability consent.');
       expect(pluginStep?.detail).toContain("command with --accept-capabilities");
       expect(summary).toContain("Plugin maintenance didn't finish.");
-      expect(summary).toContain("Run `aurotrone plugins update broken` to retry.");
+      expect(summary).toContain("Run `max plugins update broken` to retry.");
     } else if (acceptCapabilities === false) {
       expect(pluginStep?.detail).toContain("changed after the installation batch");
       expect(summary).toContain(
-        "Run `aurotrone plugins reload updated restored` to retry activation.",
+        "Run `max plugins reload updated restored` to retry activation.",
       );
     } else {
       expect(summary).not.toContain("Failed step:");
@@ -1209,7 +1209,7 @@ it.each([undefined, true, false])(
         "Plugin replacement waited for retained work to finish.",
       );
       expect(maintained?.origin.nextAction).toBeUndefined();
-      expect(summary).not.toContain("aurotrone plugins reload");
+      expect(summary).not.toContain("max plugins reload");
     }
     if (acceptCapabilities !== undefined) {
       expect(pluginStep?.detail?.length).toBe(UPDATE_RUN_TEXT_LIMIT);
@@ -1226,7 +1226,7 @@ it.each([undefined, true, false])(
 );
 
 it("settles a lean boot trial while a turn defers plugin maintenance", async ({ signal }) => {
-  await useState("aurotrone-lean-boot-");
+  await useState("max-lean-boot-");
   vi.spyOn(resourceProfile, "getResourceProfile").mockReturnValue("lean");
   vi.spyOn(hostMemory, "isMemoryPressureHigh").mockReturnValue(false);
   const actualWatcher = await vi.importActual<typeof watcherModule>(
@@ -1251,7 +1251,7 @@ it("settles a lean boot trial while a turn defers plugin maintenance", async ({ 
   const turn = tryBeginGatewayRootWorkAdmission("test:first-turn");
   try {
     expect(turn).not.toBeNull();
-    openAurotroneStateDatabase({ env: process.env });
+    openMaxStateDatabase({ env: process.env });
     const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
     await writeTrial({
       ...trialFor(run.runId, "committed"),
@@ -1281,14 +1281,14 @@ it("settles a lean boot trial while a turn defers plugin maintenance", async ({ 
 });
 
 it("finishes a ready update before plugin work can be aborted", async ({ signal }) => {
-  const state = await useState("aurotrone-trial-stop-");
+  const state = await useState("max-trial-stop-");
   const release = path.join(state, "release");
   await fs.mkdir(release);
   const installer = `if (process.platform === "win32") process.stdin.destroy();
 require("node:fs").writeFileSync("maintenance-ready", "ready");
 setInterval(() => {}, 60_000);`;
   await fs.writeFile(
-    path.join(release, "aurotrone.mjs"),
+    path.join(release, "max.mjs"),
     `import { spawn } from "node:child_process";
 if (process.platform === "win32") process.stdin.resume();
 spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit" });`,
@@ -1297,7 +1297,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
   const actualWatcher = await vi.importActual<typeof watcherModule>(
     "../gateway/update-run-watcher.js",
   );
-  vi.spyOn(rootModule, "resolveAurotronePackageRoot").mockResolvedValue(release);
+  vi.spyOn(rootModule, "resolveMaxPackageRoot").mockResolvedValue(release);
   vi.spyOn(watcherModule, "wakeUpdateRunWatcher").mockImplementation(
     actualWatcher.wakeUpdateRunWatcher,
   );
@@ -1314,7 +1314,7 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
     broadcast: vi.fn(),
     log: { warn: vi.fn() },
   });
-  openAurotroneStateDatabase({ env: process.env });
+  openMaxStateDatabase({ env: process.env });
   const run = await writes.createUpdateRunAsync({ trigger: "control-ui" });
   const ready = fs.watch(release, { signal })[Symbol.asyncIterator]();
   const entered = ready.next();
@@ -1351,18 +1351,18 @@ spawn(process.execPath, ["-e", ${JSON.stringify(installer)}], { stdio: "inherit"
 
 it("collects obsolete paths after ready but keeps same-version selected and trial paths", async () => {
   const state = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ready-retention-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-ready-retention-")),
   );
   directories.push(state);
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
+  vi.stubEnv("MAX_STATE_DIR", state);
   const prefix = resolvePrefix();
-  const manifest = JSON.stringify({ name: "aurotrone", version: VERSION });
+  const manifest = JSON.stringify({ name: "max", version: VERSION });
   const publish = async (id: string) => {
     const staging = await allocateStaging({ id }, prefix);
     await fs.mkdir(path.join(staging.releaseRoot, "dist"), { recursive: true });
     await fs.writeFile(path.join(staging.releaseRoot, "package.json"), manifest);
     await fs.writeFile(
-      path.join(staging.releaseRoot, "aurotrone.mjs"),
+      path.join(staging.releaseRoot, "max.mjs"),
       `export const version = ${JSON.stringify(VERSION)};\n`,
     );
     await fs.writeFile(
@@ -1377,7 +1377,7 @@ it("collects obsolete paths after ready but keeps same-version selected and tria
   const previous = await publish("previous");
   const selected = await publish("selected");
   await switchLink(path.relative(prefix, previous), prefix);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const run = await writes.createUpdateRunAsync({ trigger: "cli" });
   const pending = await createTrialPending(
     {
@@ -1414,7 +1414,7 @@ it("collects obsolete paths after ready but keeps same-version selected and tria
       ]),
     { timeout: 10_000 },
   );
-  expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(selected);
+  expect(await fs.realpath(path.join(prefix, "max"))).toBe(selected);
   await vi.waitFor(() =>
     expect(maintenanceWarning).toHaveBeenCalledWith(
       expect.stringContaining(`Could not remove release ${path.dirname(blocked)}`),
@@ -1432,11 +1432,11 @@ it.each([
 ])(
   "checks the owed service definition at readiness with $service (run already finished: $finished)",
   async ({ finished, owed }) => {
-    const state = await fs.realpath(await useState("aurotrone-owed-service-"));
+    const state = await fs.realpath(await useState("max-owed-service-"));
     vi.spyOn(os, "userInfo").mockReturnValue({ ...os.userInfo(), homedir: state });
     for (const key of [
-      "AUROTRONE_HOME",
-      "AUROTRONE_SUPERVISOR_MODE",
+      "MAX_HOME",
+      "MAX_SUPERVISOR_MODE",
       ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
     ]) {
       vi.stubEnv(key, undefined);
@@ -1444,17 +1444,17 @@ it.each([
     vi.stubEnv("HOME", state);
     vi.stubEnv("USERPROFILE", state);
     const prefix = resolvePrefix();
-    const release = path.join(prefix, "releases", "new", "aurotrone");
-    const other = path.join(state, "npm", "aurotrone");
+    const release = path.join(prefix, "releases", "new", "max");
+    const other = path.join(state, "npm", "max");
     for (const root of [release, other]) {
       await fs.mkdir(path.join(root, "dist"), { recursive: true });
-      await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
+      await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "max" }));
       await fs.writeFile(path.join(root, "dist", "index.js"), "");
     }
     await switchLink(path.relative(prefix, release), prefix);
     const entry = owed
       ? path.join(other, "dist", "index.js")
-      : path.join(prefix, "aurotrone-launcher.mjs");
+      : path.join(prefix, "max-launcher.mjs");
     const command = { programArguments: [process.execPath, entry, "gateway", "run"] };
     vi.spyOn(daemonService, "resolveGatewayService").mockReturnValue(
       createMockGatewayService({
@@ -1467,7 +1467,7 @@ it.each([
         readRuntime: vi.fn(async () => ({ status: "running" as const, pid: process.pid })),
       }),
     );
-    vi.spyOn(rootModule, "resolveAurotronePackageRoot").mockResolvedValue(release);
+    vi.spyOn(rootModule, "resolveMaxPackageRoot").mockResolvedValue(release);
     const earlier = await writes.createUpdateRunAsync({ trigger: "cli" });
     await writes.finishUpdateRunAsync(earlier.runId, { status: "succeeded" });
     const denied = "Scheduled Task definition upgrade failed: ERROR: Access is denied.";

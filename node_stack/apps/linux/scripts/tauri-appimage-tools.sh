@@ -159,9 +159,9 @@ update_information_range() {
 }
 
 # appimagetool embeds the runtime prefix verbatim and rewrites .upd_info only
-# when it is handed update information, which Aurotrone never does: the value
+# when it is handed update information, which Max never does: the value
 # baked into the pinned packaging dependency would otherwise be published as
-# Aurotrone's own. appimaged rejects that inherited, non-zsync value and warns on
+# Max's own. appimaged rejects that inherited, non-zsync value and warns on
 # every launch, so clear it here and let the signed in-app updater own updates.
 clear_update_information() {
   local file=$1

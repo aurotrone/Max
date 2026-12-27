@@ -10,7 +10,7 @@ import { getFreePort } from "./test-port.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const readStorage = () => ({ cookie: document.cookie, identity: localStorage.getItem("identity") });
 
-it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
+it.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1")(
   "isolates profile/sibling credentials and owns popup cleanup",
   async () => {
     const receivedCookies: string[] = [];
@@ -26,7 +26,7 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
     const cdpUrl = `http://127.0.0.1:${port}`;
     const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
     const admin = await getPlaywrightCore().chromium.launchPersistentContext(
-      tempDirs.make("aurotrone-isolated-context-"),
+      tempDirs.make("max-isolated-context-"),
       { headless: true, executablePath, args: [`--remote-debugging-port=${port}`] },
     );
     const owned: Array<Awaited<ReturnType<typeof session.createPageViaPlaywright>>> = [];

@@ -21,7 +21,7 @@ function credentialRemovedMessage(profileId?: string): string {
       ? "Selected personal account"
       : `Saved account "${profileId}"`
     : "The selected account";
-  return `${account} was removed. Select a connected account or sign in again under Models, then retry. Aurotrone did not submit this turn.`;
+  return `${account} was removed. Select a connected account or sign in again under Models, then retry. Max did not submit this turn.`;
 }
 
 export class CliCredentialRemovedError extends Error {
@@ -47,7 +47,7 @@ export function createCliProfileResolutionError(
         ? `selected auth profile "${profileId}" resolved as "${resolvedProfileId}"`
         : `could not materialize selected auth profile "${profileId}"`;
     return new CliAuthProfilePreparationError({
-      message: `CLI backend "${backendId}" ${reason}. Re-authenticate with: ${loginCommand}. Aurotrone did not start the run.`,
+      message: `CLI backend "${backendId}" ${reason}. Re-authenticate with: ${loginCommand}. Max did not start the run.`,
       profileId,
       provider,
       agentDir,

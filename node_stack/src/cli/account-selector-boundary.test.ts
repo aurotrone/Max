@@ -25,7 +25,7 @@ async function createProgram(args: string[]) {
   if (args[0] === "message") {
     registerMessageCommands(program, context);
   } else {
-    await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+    await registerChannelsCli(program, ["node", "max", ...args]);
   }
   const startup = vi.fn((_root: Command, _action: Command) => {
     throw new Error("command startup reached");

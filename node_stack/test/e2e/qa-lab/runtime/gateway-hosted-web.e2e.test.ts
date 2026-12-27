@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { afterEach, expect, it, vi } from "vitest";
 import adminHttpRpcPlugin from "../../../../extensions/admin-http-rpc/index.js";
 import canvasPlugin from "../../../../extensions/canvas/index.js";
 import { createCanvasDocument } from "../../../../src/canvas/documents.js";
 import { clearRuntimeConfigSnapshot } from "../../../../src/config/config.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
   connectGatewayClient,
@@ -21,7 +21,7 @@ import {
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
 } from "../../../../src/plugins/runtime.js";
-import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../../src/test-utils/max-test-state.js";
 
 const TOKEN = "qa-hosted-web-token";
 const OPERATOR_SCOPES = ["operator.read", "operator.write", "operator.admin"];
@@ -36,17 +36,17 @@ it(
   "serves the Control UI, admin RPC, and capability-scoped Canvas documents",
   { timeout: 90_000 },
   async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "qa-hosted-web",
         env: {
           ...snapshotGatewayStartupEnv(),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-          AUROTRONE_SKIP_PROVIDERS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_SKIP_GMAIL_WATCHER: "1",
+          MAX_SKIP_PROVIDERS: "1",
         },
       },
       async (state) => {
@@ -64,7 +64,7 @@ it(
           html: canvasHtml,
         });
 
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: {
             mode: "local",
             bind: "loopback",
@@ -170,7 +170,7 @@ it(
               helloCanvasUrl = hello.pluginSurfaceUrls?.canvas;
             },
           });
-          expect(helloCanvasUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/__aurotrone__\/cap\/[^/]+$/u);
+          expect(helloCanvasUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/__max__\/cap\/[^/]+$/u);
           vi.useRealTimers();
           const scopedCanvasUrl = helloCanvasUrl ?? "";
           const wrongCapabilityUrl = scopedCanvasUrl.replace(

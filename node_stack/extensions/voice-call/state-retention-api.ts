@@ -1,8 +1,8 @@
 import path from "node:path";
-import { defineRetiredPluginStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { defineRetiredPluginStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 import { resolveVoiceCallStorePath } from "./src/store-path.js";
 
-export const packageName = "@aurotrone/voice-call";
+export const packageName = "@max/voice-call";
 export const stateMigrations = [
   defineRetiredPluginStateMigration({
     id: "voice-call-calls-jsonl-to-plugin-state",

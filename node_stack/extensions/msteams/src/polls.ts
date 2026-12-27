@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import {
   parseStrictNonNegativeInteger,
   parseDateStringTimestampMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginStateEntry } from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/number-runtime";
+import type { PluginStateEntry } from "max/plugin-sdk/plugin-state-runtime";
 import {
   isRecord,
   normalizeOptionalString,
   normalizeStringEntries,
   uniqueStrings,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getMSTeamsRuntime } from "./runtime.js";
 import {
   resolveMSTeamsAccountStateNamespace,
@@ -111,14 +111,14 @@ export function extractMSTeamsPollVote(
     return null;
   }
   const pollId =
-    readNestedString(value, ["aurotronePollId"]) ??
+    readNestedString(value, ["maxPollId"]) ??
     readNestedString(value, ["pollId"]) ??
-    readNestedString(value, ["aurotrone", "pollId"]) ??
-    readNestedString(value, ["aurotrone", "poll", "id"]) ??
-    readNestedString(value, ["data", "aurotronePollId"]) ??
+    readNestedString(value, ["max", "pollId"]) ??
+    readNestedString(value, ["max", "poll", "id"]) ??
+    readNestedString(value, ["data", "maxPollId"]) ??
     readNestedString(value, ["data", "pollId"]) ??
-    readNestedString(value, ["data", "aurotrone", "pollId"]) ??
-    readNestedString(value, ["action", "data", "aurotronePollId"]) ??
+    readNestedString(value, ["data", "max", "pollId"]) ??
+    readNestedString(value, ["action", "data", "maxPollId"]) ??
     readNestedString(value, ["action", "data", "pollId"]);
   if (!pollId) {
     return null;
@@ -191,9 +191,9 @@ export function buildMSTeamsPollCard(params: {
       {
         type: "Action.Execute",
         title: "Vote",
-        verb: "aurotrone.poll.vote",
+        verb: "max.poll.vote",
         data: {
-          aurotronePollId: pollId,
+          maxPollId: pollId,
           pollId,
         },
       },

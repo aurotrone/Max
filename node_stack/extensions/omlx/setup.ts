@@ -1,23 +1,23 @@
-import type { ProviderAppGuidedSetupContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderAppGuidedSetupContext } from "max/plugin-sdk/plugin-entry";
 import {
   applyProviderAuthConfigPatch,
   buildApiKeyCredential,
   ensureApiKeyFromEnvOrPrompt,
   normalizeOptionalSecretInput,
-  type AurotroneConfig,
+  type MaxConfig,
   type SecretInput,
   type SecretInputMode,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   buildOpenAICompatibleLiveModels,
   LiveModelCatalogHttpError,
   runLiveProviderCatalog,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   selectPreferredLocalModelId,
   type ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { applyProviderConnectionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/provider-model-shared";
+import { applyProviderConnectionConfig } from "max/plugin-sdk/provider-onboard";
 import {
   configureOpenAICompatibleSelfHostedProviderNonInteractive,
   discoverOpenAICompatibleLocalModels,
@@ -25,7 +25,7 @@ import {
   type ProviderAuthMethodNonInteractiveContext,
   type ProviderAuthResult,
   type ProviderCatalogContext,
-} from "aurotrone/plugin-sdk/provider-setup";
+} from "max/plugin-sdk/provider-setup";
 import { resolveOmlxHeaders, resolveOmlxSecret, withoutOmlxAuthentication } from "./connection.js";
 import {
   OMLX_API_KEY_ENV_VAR,
@@ -60,7 +60,7 @@ function headerPatch(
 function setupResult(
   listing: Listing,
   modelId: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ProviderAuthResult {
   const { provider } = listing;
   const configured = config.models?.providers?.omlx;
@@ -126,7 +126,7 @@ async function listOmlxSetupModels(
   const listing = await listOmlxModels(params);
   switch (listing.kind) {
     case "unreachable":
-      return "Aurotrone could not reach oMLX. Start oMLX and check the base URL.";
+      return "Max could not reach oMLX. Start oMLX and check the base URL.";
     case "http-error":
       return listing.status === 401 || listing.status === 403
         ? `Access to the oMLX model list was denied (HTTP ${listing.status}). Check or supply the oMLX API key.`
@@ -134,7 +134,7 @@ async function listOmlxSetupModels(
     case "invalid-response":
       return "oMLX returned an invalid model list. Check that the base URL ends in /v1 and GET /v1/models returns a model list.";
     case "setup-error":
-      return "Aurotrone could not read the oMLX model list. Check the provider configuration and credentials.";
+      return "Max could not read the oMLX model list. Check the provider configuration and credentials.";
     case "success":
       break;
   }
@@ -289,7 +289,7 @@ export async function validateOmlxNonInteractive(ctx: NonInteractiveContext): Pr
 
 export async function configureOmlxNonInteractive(
   ctx: ProviderAuthMethodNonInteractiveContext,
-): Promise<AurotroneConfig | null> {
+): Promise<MaxConfig | null> {
   const prepared = await prepareNonInteractive(ctx);
   if (!prepared) {
     ctx.runtime.exit(1);
@@ -354,7 +354,7 @@ export async function configureOmlxNonInteractive(
 }
 
 async function listOmlxModels(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   baseUrl?: string;
   apiKey?: string;
@@ -393,7 +393,7 @@ async function listOmlxModels(params: {
       (configuredKey !== OMLX_API_KEY_ENV_VAR || !params.env[OMLX_API_KEY_ENV_VAR])
         ? (
             await (
-              await import("aurotrone/plugin-sdk/provider-auth-runtime")
+              await import("max/plugin-sdk/provider-auth-runtime")
             ).resolveApiKeyForProvider({
               provider: OMLX_PROVIDER_ID,
               cfg: {

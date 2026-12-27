@@ -288,7 +288,7 @@ if (values.execute) {
         validateInput: true,
       },
     );
-    const invoke = () => runtime.callExactValue("aurotrone:core:fixture_1", { query: "synthetic" });
+    const invoke = () => runtime.callExactValue("max:core:fixture_1", { query: "synthetic" });
     for (let i = 0; i < 5_000; i++) {
       assert.equal(await invoke(), "run-0");
     }

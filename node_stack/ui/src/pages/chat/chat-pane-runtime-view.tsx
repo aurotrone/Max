@@ -211,7 +211,7 @@ export function createChatPaneView(runtime: ChatPaneRuntime) {
     );
     const splitColdBoot =
       !initialCachedSession &&
-      !document.documentElement.hasAttribute("data-aurotrone-warm-frame") &&
+      !document.documentElement.hasAttribute("data-max-warm-frame") &&
       bootComposerElement() &&
       splitChatConstruction;
     if (runtime.ownsRouteComposer && !initialCachedSession) {
@@ -471,7 +471,7 @@ export function createChatPaneView(runtime: ChatPaneRuntime) {
           },
         );
         return (
-          <aurotrone-link-reader-hovercard-provider
+          <max-link-reader-hovercard-provider
             data-cached-session={initialCachedSession ? "true" : "false"}
             prop:client={
               gateway.read().snapshot.phase === "connected" ? gateway.read().snapshot.client : null
@@ -514,7 +514,7 @@ export function createChatPaneView(runtime: ChatPaneRuntime) {
                 </ChatLazyBoundary>
               )}
             </Show>
-          </aurotrone-link-reader-hovercard-provider>
+          </max-link-reader-hovercard-provider>
         );
       }
     }

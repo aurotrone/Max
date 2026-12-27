@@ -1,10 +1,10 @@
 import {
   type ChannelIngressContextBinding,
   defineStableChannelIngressIdentity,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
-import type { DmPolicy, GroupPolicy, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingChallengeIssuer } from "max/plugin-sdk/channel-pairing";
+import type { DmPolicy, GroupPolicy, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { upsertChannelPairingRequest } from "max/plugin-sdk/conversation-runtime";
 import {
   formatSignalSenderId,
   looksLikeUuid,
@@ -106,7 +106,7 @@ export async function resolveSignalAccessState(params: {
   sender: SignalSender;
   groupId?: string;
   isGroup?: boolean;
-  cfg?: Pick<AurotroneConfig, "accessGroups" | "commands">;
+  cfg?: Pick<MaxConfig, "accessGroups" | "commands">;
   hasControlCommand?: boolean;
   readStoreAllowFrom?: () => Promise<string[]>;
   contextBinding?: ChannelIngressContextBinding;

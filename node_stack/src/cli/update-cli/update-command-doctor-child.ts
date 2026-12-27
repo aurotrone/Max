@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { hasErrnoCode } from "../../infra/errors.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import {
@@ -21,9 +21,9 @@ import {
   type CommandOptions,
   type SpawnResult,
 } from "../../process/exec.js";
-import { parseAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { parseMaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { suspendUpdateProgressForDoctor } from "./progress.js";
 import { withUpdateCommandExecutorChild } from "./update-command-executor.js";
 import type { UpdateDoctorInput } from "./update-command-migrated-types.js";
@@ -73,7 +73,7 @@ export async function inspectUpdateDoctorChildSupport(
     result.outputLimitExceeded ||
     result.outputErrorStream ||
     !contract ||
-    !parseAurotroneSchemaVersions(contract)
+    !parseMaxSchemaVersions(contract)
   ) {
     throw new UpdateCommandRecoveryPendingError("Target Doctor capability could not be inspected.");
   }
@@ -110,7 +110,7 @@ export async function runUpdateDoctorProcess(
       "Doctor process custody requires its result channel.",
     );
   }
-  const statePath = resolveAurotroneStateSqlitePath(resolveCommandEnv({ argv, ...options }));
+  const statePath = resolveMaxStateSqlitePath(resolveCommandEnv({ argv, ...options }));
   const custody = await createUpdateDoctorProcessCustody(
     context.runId,
     context.root,
@@ -121,7 +121,7 @@ export async function runUpdateDoctorProcess(
   let resumeProgress = () => {};
   try {
     resumeProgress = await suspendUpdateProgressForDoctor(context.runId);
-    await closeAurotroneStateDatabaseByPathAsync(statePath);
+    await closeMaxStateDatabaseByPathAsync(statePath);
     let outcome: { result: SpawnResult } | { error: unknown };
     try {
       outcome = {
@@ -165,7 +165,7 @@ export async function runUpdateDoctorProcess(
     return outcome.result;
   } finally {
     try {
-      await closeAurotroneStateDatabaseByPathAsync(statePath);
+      await closeMaxStateDatabaseByPathAsync(statePath);
     } finally {
       try {
         revokeSqliteDatabaseAdmissionsForPath(statePath);

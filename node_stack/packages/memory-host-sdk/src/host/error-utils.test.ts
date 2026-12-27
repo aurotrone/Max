@@ -13,9 +13,9 @@ const TOKEN_CASES = [
 ] as const;
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-memory-redact-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-memory-redact-config-"));
   onTestFinished(() => fs.rmSync(dir, { force: true, recursive: true }));
-  const configPath = path.join(dir, "aurotrone.json");
+  const configPath = path.join(dir, "max.json");
   fs.writeFileSync(configPath, source);
   return configPath;
 }
@@ -79,7 +79,7 @@ describe("formatErrorMessage", () => {
     const providerToken = `ghp_${"a".repeat(20)}`;
     const customSecret = "internal-ticket-12345";
 
-    const output = withEnv({ AUROTRONE_CONFIG_PATH: configPath }, () =>
+    const output = withEnv({ MAX_CONFIG_PATH: configPath }, () =>
       formatErrorMessage(`memory failed: ${providerToken} ${customSecret}`),
     );
 

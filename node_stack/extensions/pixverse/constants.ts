@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const PIXVERSE_PROVIDER_ID = "pixverse";
 

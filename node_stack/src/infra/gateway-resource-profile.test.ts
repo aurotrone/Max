@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.gatewayResourceProfile"));
+  await resetGlobalSingletonLifecycleState(Symbol.for("max.gatewayResourceProfile"));
 });
 
 it("publishes the owner's profile through the SDK and releases listeners", async () => {
@@ -59,7 +59,7 @@ it("publishes the owner's profile through the SDK and releases listeners", async
   expect(observed).toEqual(["lean", "standard"]);
   const disposed = vi.fn();
   onResourceProfileChange(disposed);
-  await resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.gatewayResourceProfile"));
+  await resetGlobalSingletonLifecycleState(Symbol.for("max.gatewayResourceProfile"));
   expect(getResourceProfile()).toBe("standard");
   initializeGatewayResourceProfile({ profile: "lean" });
   expect(disposed).not.toHaveBeenCalled();
@@ -155,7 +155,7 @@ it("explicit profiles win and readers retain the startup decision until restart"
     profile: "lean",
     reason: "explicit",
   });
-  await resetGlobalSingletonLifecycleState(Symbol.for("aurotrone.gatewayResourceProfile"));
+  await resetGlobalSingletonLifecycleState(Symbol.for("max.gatewayResourceProfile"));
   expect(getGatewayResourceProfile()).toBeUndefined();
 });
 

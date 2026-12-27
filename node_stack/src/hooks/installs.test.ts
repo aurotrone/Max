@@ -39,8 +39,8 @@ type InstallOptions = {
 };
 
 it("reads newly recorded packs after a worker read", async () => {
-  const stateDir = tempDirs.make("aurotrone-hook-installs-");
-  const options = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  const stateDir = tempDirs.make("max-hook-installs-");
+  const options = { env: { ...process.env, MAX_STATE_DIR: stateDir } };
   recordHookInstall({ hookId: "alpha", source: "npm" }, options);
   expect(await readHookInstallsAsync(options)).toMatchObject({ alpha: { source: "npm" } });
 
@@ -60,9 +60,9 @@ async function withHookInstallFixture(
     persist: (overrides: InstallOptions) => Promise<void>;
   }) => Promise<void>,
 ) {
-  const root = tempDirs.make("aurotrone-hook-commit-");
+  const root = tempDirs.make("max-hook-commit-");
   const stateDir = join(root, "state");
-  const configPath = join(stateDir, "aurotrone.json");
+  const configPath = join(stateDir, "max.json");
   const sourceDir = join(root, "source");
   const targetDir = mode === "link" ? sourceDir : join(stateDir, "hooks", "alpha");
   fs.mkdirSync(sourceDir, { recursive: true });
@@ -70,7 +70,7 @@ async function withHookInstallFixture(
   fs.writeFileSync(join(sourceDir, "payload.txt"), "candidate");
   fs.writeFileSync(
     join(sourceDir, "package.json"),
-    JSON.stringify({ name: "alpha", version: "2.0.0", aurotrone: { hooks: ["./command-audit"] } }),
+    JSON.stringify({ name: "alpha", version: "2.0.0", max: { hooks: ["./command-audit"] } }),
   );
   writeHookFixture(
     join(sourceDir, "command-audit"),
@@ -80,7 +80,7 @@ async function withHookInstallFixture(
   );
   fs.writeFileSync(configPath, "{}\n");
   await withEnvAsync(
-    { AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath },
+    { MAX_HOME: root, MAX_STATE_DIR: stateDir, MAX_CONFIG_PATH: configPath },
     async () =>
       runWithLocalPluginState("hook install fixture", () =>
         withPluginLifecycleLease({}, async () => {
@@ -194,10 +194,10 @@ it.each(
 );
 
 it("refuses compensation after its lifecycle lease has been replaced", async () => {
-  const root = tempDirs.make("aurotrone-hook-lease-");
+  const root = tempDirs.make("max-hook-lease-");
   const payload = join(root, "payload.txt");
   fs.writeFileSync(payload, "successor payload");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: join(root, "state") }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: join(root, "state") }, async () => {
     const transaction = await withPluginLifecycleLease({}, async (lease) => {
       return await stageHookInstall({
         update: { hookId: "alpha", source: "path", installPath: root },

@@ -17,9 +17,9 @@ import {
   type PendingBridgeRequest,
   type SettledBridgeRequest,
   type SourceLocation,
-} from "aurotrone/plugin-sdk/code-mode-executor-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { serveWorkerTasks, type WorkerTaskChannel } from "aurotrone/plugin-sdk/worker-task-server";
+} from "max/plugin-sdk/code-mode-executor-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { serveWorkerTasks, type WorkerTaskChannel } from "max/plugin-sdk/worker-task-server";
 import {
   EvalFlags,
   JSException,
@@ -149,7 +149,7 @@ function trackPromiseRejection(
 ): void {
   const vm = promise.vm;
   vm.global
-    .getProp("__aurotroneTrackRejection")
+    .getProp("__maxTrackRejection")
     .consume((track) =>
       vm.callFunction(track, vm.undefined, promise, reason, handled ? vm.true : vm.false).dispose(),
     );
@@ -262,10 +262,10 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
       input.continuation.memory = new Uint8Array();
     }
     const callbacks = [
-      ["__aurotroneHostRequest", createHostRequestHandler({ vm, bridge, config: input.config })],
-      ["__aurotroneHostCancelRequest", createHostCancelRequestHandler({ vm, bridge })],
+      ["__maxHostRequest", createHostRequestHandler({ vm, bridge, config: input.config })],
+      ["__maxHostCancelRequest", createHostCancelRequestHandler({ vm, bridge })],
       [
-        "__aurotroneHostTakeBridgeReply",
+        "__maxHostTakeBridgeReply",
         () => {
           const request = bridge.replies?.[bridge.replyIndex];
           if (!request) {
@@ -289,7 +289,7 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
         },
       ],
       [
-        "__aurotroneHostObserveNetworkContent",
+        "__maxHostObserveNetworkContent",
         () => {
           bridge.networkContentObserved = true;
           return vm.undefined;
@@ -305,18 +305,18 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
     }
     if (input.kind === "exec") {
       for (const [name, value] of [
-        ["__aurotroneCatalog", input.catalog],
-        ["__aurotroneNamespaces", input.namespaces],
-        ["__aurotroneApiFiles", input.apiFiles ?? []],
-        ["__aurotroneSwarmEnabled", input.swarmEnabled === true],
-        ["__aurotroneMaxPendingToolCalls", input.config.maxPendingToolCalls],
-        ["__aurotroneMaxOutputBytes", input.config.maxOutputBytes],
+        ["__maxCatalog", input.catalog],
+        ["__maxNamespaces", input.namespaces],
+        ["__maxApiFiles", input.apiFiles ?? []],
+        ["__maxSwarmEnabled", input.swarmEnabled === true],
+        ["__maxMaxPendingToolCalls", input.config.maxPendingToolCalls],
+        ["__maxMaxOutputBytes", input.config.maxOutputBytes],
       ] as const) {
         vm.hostToHandle(value).consume((handle) => vm.global.setProp(name, handle));
       }
       controllerBytecode ??= vm.compile(
         CODE_MODE_CONTROLLER_SOURCE,
-        "aurotrone-code-mode:controller.js",
+        "max-code-mode:controller.js",
       );
       vm.evalBytecode(controllerBytecode).dispose();
     }
@@ -342,7 +342,7 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
 }
 
 function takeOutput(vm: QuickJS): unknown[] {
-  return vm.global.getProp("__aurotroneTakeOutputJson").consume((take) =>
+  return vm.global.getProp("__maxTakeOutputJson").consume((take) =>
     vm.callFunction(take, vm.undefined).consume((output) => {
       const parsed: unknown = JSON.parse(output.toString());
       return Array.isArray(parsed) ? parsed : [];
@@ -419,7 +419,7 @@ async function readCompletedResult(vm: QuickJS, resultHandle: JSValueHandle): Pr
     return settled.error.consume((error) => {
       const isError = error.isError;
       const json = vm.global
-        .getProp("__aurotroneEncodeError")
+        .getProp("__maxEncodeError")
         .consume((encode) =>
           vm.callFunction(encode, vm.undefined, error).consume((value) => value.toString()),
         );
@@ -506,7 +506,7 @@ async function run(
           throw bridge.admissionFailure;
         }
         const admissionError = vm.global
-          .getProp("__aurotroneAdmissionError")
+          .getProp("__maxAdmissionError")
           .consume((read) =>
             vm
               .callFunction(read, vm.undefined)
@@ -516,10 +516,10 @@ async function run(
           throw new CodeModeWorkerFailure("invalid_input", admissionError, "input");
         }
         vm.global
-          .getProp("__aurotroneDrainQueuedRequests")
+          .getProp("__maxDrainQueuedRequests")
           .consume((drain) => vm.callFunction(drain, vm.undefined).dispose());
         output = takeOutput(vm);
-        const resultHandle = vm.global.getProp("__aurotroneResult");
+        const resultHandle = vm.global.getProp("__maxResult");
         try {
           const promisePending = resultHandle.isPromise && resultHandle.promiseState === 0;
           if (promisePending && bridge.pendingRequests.length === 0) {
@@ -588,7 +588,7 @@ async function run(
           }
           const value = await readCompletedResult(vm, resultHandle);
           using rejection = vm.global
-            .getProp("__aurotroneUnhandledRejection")
+            .getProp("__maxUnhandledRejection")
             .consume((read) => vm.callFunction(read, vm.undefined));
           if (rejection.isPromise) {
             await readCompletedResult(vm, rejection);
@@ -620,7 +620,7 @@ function settleRequests(vm: QuickJS, bridge: BridgeState, requests: SettledBridg
   bridge.replyIndex = 0;
   try {
     vm.global
-      .getProp("__aurotroneSettleBridge")
+      .getProp("__maxSettleBridge")
       .consume((settle) => vm.callFunction(settle, vm.undefined).dispose());
   } finally {
     bridge.replies = undefined;

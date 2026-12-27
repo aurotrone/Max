@@ -5,7 +5,7 @@ import { getSessionActorStorageBinding } from "../config/sessions/session-actor-
 import type { SessionActorStorageAuthority } from "../config/sessions/session-actor-storage-contract.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import * as schedulerTest from "../test-utils/gateway-scheduler-clock.js";
 import { attachInitialGatewayLifetimeSidecars } from "./server-lifetime-sidecars.js";
 import * as deletion from "./server-methods/sessions-delete.js";
@@ -25,20 +25,20 @@ vi.mock("./github-oauth-lifecycle.js", () => ({
   installActiveGitHubOAuthLifecycle: () => () => {},
 }));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/incognito-lifetime" };
+const env = { MAX_STATE_DIR: "/synthetic/incognito-lifetime" };
 const authority: SessionActorStorageAuthority = { assertCurrent() {}, authorize() {} };
 const context = {} as GatewayRequestContext;
 const actors: SessionActor[] = [];
 const sessionKey = "agent:main:dashboard:incognito-expiry";
 const day = 24 * 60 * 60_000;
-const memoryPath = (agentId = "main") => resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+const memoryPath = (agentId = "main") => resolveIncognitoMaxAgentSqlitePath({ agentId, env });
 let time: ReturnType<typeof schedulerTest.createGatewaySchedulerClock>;
 let scheduler: ReturnType<typeof schedulerTest.createTestGatewayScheduler>;
 let sidecar: { stop(): Promise<void> | void } | undefined;
 let logWarning: ReturnType<typeof vi.fn<(message: string) => void>>;
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   time = schedulerTest.createGatewaySchedulerClock(1_000);
   scheduler = schedulerTest.createTestGatewayScheduler(time.clock);
   logWarning = vi.fn();
@@ -140,7 +140,7 @@ it("keeps the creation deadline after activity and joins accepted expiry before 
   }
 });
 
-it.each([sessionKey, "agent:aurotrone:internal-session-effects:incognito-worker"])(
+it.each([sessionKey, "agent:max:internal-session-effects:incognito-worker"])(
   "retries failed cleanup of %s without extending the original lifetime",
   async (key) => {
     const { owner } = await createSession(time.clock.now(), key);

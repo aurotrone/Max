@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { stageLauncherFixture } from "../../test/helpers/aurotrone-launcher-fixture.js";
+import { stageLauncherFixture } from "../../test/helpers/max-launcher-fixture.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -15,7 +15,7 @@ const parent = resolveRuntimeWorkerUrl(workerTaskPoolEntrypoints.compileCachePar
 it.each(["owned", "absent", "foreign", "disabled-empty", "disabled-zero", "cache-empty"])(
   "hands the foreground launcher cache to ordinary and retained task workers: %s",
   async (mode) => {
-    const root = tempDirs.make("aurotrone-worker-cache-");
+    const root = tempDirs.make("max-worker-cache-");
     await stageLauncherFixture(root);
     await fs.writeFile(path.join(root, "package.json"), '{"type":"module","version":"2026.9.6"}');
     await fs.writeFile(
@@ -23,7 +23,7 @@ it.each(["owned", "absent", "foreign", "disabled-empty", "disabled-zero", "cache
       "await import(" + JSON.stringify(parent.href) + ");",
     );
     const args = [
-      path.join(root, "aurotrone.mjs"),
+      path.join(root, "max.mjs"),
       ...(mode === "absent" || mode === "foreign" ? ["status"] : ["gateway", "run"]),
     ];
     if (mode === "foreign") {
@@ -44,20 +44,20 @@ it.each(["owned", "absent", "foreign", "disabled-empty", "disabled-zero", "cache
       TMP: root,
       TEMP: root,
       TMPDIR: root,
-      AUROTRONE_CACHE_FIXTURE_MODE: mode,
+      MAX_CACHE_FIXTURE_MODE: mode,
     };
     for (const key of [
       "NODE_OPTIONS",
       "NODE_COMPILE_CACHE",
       "NODE_DISABLE_COMPILE_CACHE",
-      "AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED",
-      "AUROTRONE_COMPILE_CACHE_DISABLED_RESPAWNED",
-      "AUROTRONE_CACHE_FIXTURE_SHARED",
+      "MAX_PACKAGED_COMPILE_CACHE_RESPAWNED",
+      "MAX_COMPILE_CACHE_DISABLED_RESPAWNED",
+      "MAX_CACHE_FIXTURE_SHARED",
     ]) {
       delete env[key];
     }
     if (mode === "foreign") {
-      env.AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED = "1";
+      env.MAX_PACKAGED_COMPILE_CACHE_RESPAWNED = "1";
     }
     if (mode === "disabled-empty") {
       env.NODE_DISABLE_COMPILE_CACHE = "";

@@ -1,10 +1,10 @@
 import type { SQLInputValue } from "node:sqlite";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { RawBuilder } from "kysely";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { bindSessionUsageSourceFacts } from "../config/sessions/session-accessor.sqlite-session-row.js";
@@ -13,13 +13,13 @@ import { readTranscriptPayload } from "../config/sessions/transcript-payload-rea
 import { isCanonicalSessionTranscriptEntry } from "../config/sessions/transcript-tree.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
   hasSessionUsageTables,
   type SessionUsageSourceFacts,
   type UsageTablesDatabase,
-} from "../state/aurotrone-agent-session-usage-schema.js";
-import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+} from "../state/max-agent-session-usage-schema.js";
+import { tableHasColumn } from "../state/max-state-db-schema-helpers.js";
 import { engineGreatest, engineLeast } from "./database-engine/scalar.js";
 import {
   createSqliteQueryCache,

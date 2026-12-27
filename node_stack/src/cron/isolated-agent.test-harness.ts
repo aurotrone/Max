@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTempHome as withTempHomeBase } from "../plugin-sdk/test-env.js";
 import type { CronJob } from "./types.js";
 
 export async function withTempCronHome<T>(fn: (home: string) => Promise<T>): Promise<T> {
   return withTempHomeBase(fn, {
-    prefix: "aurotrone-cron-",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    prefix: "max-cron-",
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
 }
 
@@ -30,7 +30,7 @@ export async function writeSessionStoreEntries(
   home: string,
   entries: Record<string, SessionEntry>,
 ): Promise<string> {
-  const dir = path.join(home, ".aurotrone", "sessions");
+  const dir = path.join(home, ".max", "sessions");
   await fs.mkdir(dir, { recursive: true });
   const storePath = path.join(dir, "sessions.json");
   for (const [sessionKey, entry] of Object.entries(entries)) {
@@ -42,18 +42,18 @@ export async function writeSessionStoreEntries(
 export function makeCfg(
   home: string,
   storePath: string,
-  overrides: Partial<AurotroneConfig> = {},
-): AurotroneConfig {
-  const base: AurotroneConfig = {
+  overrides: Partial<MaxConfig> = {},
+): MaxConfig {
+  const base: MaxConfig = {
     agents: {
       entries: { main: {} },
       defaults: {
         model: "anthropic/claude-opus-4-6",
-        workspace: path.join(home, "aurotrone"),
+        workspace: path.join(home, "max"),
       },
     },
     session: { store: storePath, mainKey: "main" },
-  } as AurotroneConfig;
+  } as MaxConfig;
   return { ...base, ...overrides };
 }
 

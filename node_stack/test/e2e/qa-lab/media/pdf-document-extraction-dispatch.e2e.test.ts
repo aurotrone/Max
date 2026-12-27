@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { extractPdfContent } from "../../../../src/media/pdf-extract.js";
 import { resolvePluginDocumentExtractors } from "../../../../src/plugins/document-extractors.runtime.js";
 
-const SENTINEL = "AUROTRONE_PDF_DISPATCH_SENTINEL";
+const SENTINEL = "MAX_PDF_DISPATCH_SENTINEL";
 
 function createInlinePdf(text: string): Buffer {
   const escapedText = text.replace(/[\\()]/gu, "\\$&");
@@ -15,7 +15,7 @@ function createInlinePdf(text: string): Buffer {
     `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}endstream`,
   ];
 
-  let pdf = "%PDF-1.4\n% Aurotrone QA fixture\n";
+  let pdf = "%PDF-1.4\n% Max QA fixture\n";
   const offsets: number[] = [];
   for (const [index, object] of objects.entries()) {
     offsets.push(Buffer.byteLength(pdf));

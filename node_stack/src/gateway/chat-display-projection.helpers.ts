@@ -1,10 +1,10 @@
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import {
   asOptionalObjectRecord as readObjectRecord,
   asOptionalRecord as readRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import { isAurotroneRuntimeContextCustomMessage } from "../agents/internal-runtime-context.js";
+} from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import { isMaxRuntimeContextCustomMessage } from "../agents/internal-runtime-context.js";
 import { isHeartbeatOkResponse, isHeartbeatUserMessage } from "../auto-reply/heartbeat-filter.js";
 import { HEARTBEAT_PROMPT } from "../auto-reply/heartbeat.js";
 import { appendReplyMediaFailures, type ReplyMediaFailure } from "../auto-reply/reply-payload.js";
@@ -96,7 +96,7 @@ export function takeAssistantManagedMediaUrlsForDisplay(
   entry: Record<string, unknown>,
   role: string,
 ): { changed: boolean; urls: string[] } {
-  const delivery = role === "assistant" ? readRecord(entry.aurotroneDelivery) : undefined;
+  const delivery = role === "assistant" ? readRecord(entry.maxDelivery) : undefined;
   const urls = Array.isArray(delivery?.mediaUrls)
     ? delivery.mediaUrls.filter((url): url is string => typeof url === "string")
     : [];
@@ -106,9 +106,9 @@ export function takeAssistantManagedMediaUrlsForDisplay(
   const projectedDelivery = { ...delivery };
   delete projectedDelivery.mediaUrls;
   if (Object.keys(projectedDelivery).length > 0) {
-    entry.aurotroneDelivery = projectedDelivery;
+    entry.maxDelivery = projectedDelivery;
   } else {
-    delete entry.aurotroneDelivery;
+    delete entry.maxDelivery;
   }
   return { changed: true, urls };
 }
@@ -384,7 +384,7 @@ export function projectCompletionReportInput(
   if (!isCompletionReportInputProvenance(message.provenance)) {
     return message;
   }
-  const recorded = readRecord(message["__aurotrone"])?.subagentCompletions;
+  const recorded = readRecord(message["__max"])?.subagentCompletions;
   const completions = readSubagentCompletions(recorded);
   if (
     !completions.length &&
@@ -400,10 +400,10 @@ export function attachProjectedTurnBoundary(
   message: Record<string, unknown>,
   boundary: true | string,
 ): Record<string, unknown> {
-  const metadata = readRecord(message["__aurotrone"]);
+  const metadata = readRecord(message["__max"]);
   return {
     ...message,
-    __aurotrone: {
+    __max: {
       ...metadata,
       ...(boundary === "subagent" ? {} : { turnBoundary: true }),
       ...(boundary === true ? {} : { continuation: { source: boundary } }),
@@ -434,7 +434,7 @@ function isDisplayHiddenProjectedMessage(message: Record<string, unknown>): bool
   if (message.display === false) {
     return true;
   }
-  return isAurotroneRuntimeContextCustomMessage(message);
+  return isMaxRuntimeContextCustomMessage(message);
 }
 
 export function isDisplayHeartbeatAcknowledgement(

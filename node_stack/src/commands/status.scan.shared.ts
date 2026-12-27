@@ -4,7 +4,7 @@ import {
   GATEWAY_CLIENT_NAMES,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { buildGatewayConnectionDetailsWithResolvers } from "../gateway/connection-details.js";
 import { normalizeControlUiBasePath } from "../gateway/control-ui-shared.js";
 import { isLoopbackGatewayUrl } from "../gateway/net.js";
@@ -62,7 +62,7 @@ export type GatewayProbeSnapshot = {
   gatewayCallOverrides?: GatewayProbeAuth & { url: string };
 };
 
-function hasExplicitMemorySearchConfig(cfg: AurotroneConfig, agentId: string): boolean {
+function hasExplicitMemorySearchConfig(cfg: MaxConfig, agentId: string): boolean {
   if (cfg.memory && Object.hasOwn(cfg.memory, "search")) {
     return true;
   }
@@ -75,7 +75,7 @@ function hasExplicitMemorySearchConfig(cfg: AurotroneConfig, agentId: string): b
 }
 
 export async function resolveGatewayProbeSnapshot(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   configPath: string;
   env: NodeJS.ProcessEnv;
   opts: StatusGatewayProbeBudget & {
@@ -92,7 +92,7 @@ export async function resolveGatewayProbeSnapshot(params: {
   });
   const { gatewayMode, mode, remoteUrlMissing } = resolveGatewayProbeTarget(params.cfg);
   const originScopedDeviceAuth =
-    mode === "remote" || Boolean(process.env.AUROTRONE_GATEWAY_URL?.trim());
+    mode === "remote" || Boolean(process.env.MAX_GATEWAY_URL?.trim());
   const shouldProbe = params.opts.skipProbe !== true && !remoteUrlMissing;
   const signal = getAsyncWorkSignal();
   const gatewayProbeAuthResolution = shouldProbe
@@ -273,16 +273,16 @@ export function buildTailscaleHttpsUrl(params: {
 }
 
 export async function resolveSharedMemoryStatusSnapshot(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentStatus: { defaultId?: string | null };
   memoryPlugin: MemoryPluginStatus;
   resolveMemoryConfig: (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     agentId: string,
   ) => { store: { databasePath: string } } | null;
-  isMemoryProviderNative?: (params: { cfg: AurotroneConfig; agentId: string }) => boolean;
+  isMemoryProviderNative?: (params: { cfg: MaxConfig; agentId: string }) => boolean;
   getMemoryProvider?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     purpose: "status";
     context: {
@@ -331,7 +331,7 @@ export async function resolveSharedMemoryStatusSnapshot(params: {
 
 async function resolveProviderStatusSnapshot(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     getMemoryProvider?: Parameters<
       typeof resolveSharedMemoryStatusSnapshot
     >[0]["getMemoryProvider"];
@@ -368,7 +368,7 @@ async function resolveProviderStatusSnapshot(
 }
 
 async function resolveMemoryManagerStatusSnapshot(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): Promise<MemoryStatusSnapshot | null> {
   const { getMemorySearchManager } = await import("./status.scan.deps.runtime.js");

@@ -1,12 +1,12 @@
-# Aurotrone Kilo Gateway Provider
+# Max Kilo Gateway Provider
 
-Official Aurotrone provider plugin for Kilo Gateway.
+Official Max provider plugin for Kilo Gateway.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/kilocode-provider
-aurotrone gateway restart
+max plugins install @max/kilocode-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/kilocode> for setup and configuration.
+See <https://docs.max.ai/providers/kilocode> for setup and configuration.

@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ContextEngine, ContextEngineRuntimeContext } from "../../context-engine/types.js";
 import {
   acquireAgentRunPreparedModelRuntimeMock,
@@ -32,7 +32,7 @@ const [
     replaceSessionEntrySync,
     upsertSessionEntryCore,
   },
-  { closeAurotroneAgentDatabasesAsync, closeAurotroneAgentDatabasesForTest },
+  { closeMaxAgentDatabasesAsync, closeMaxAgentDatabasesForTest },
   { SessionManager: PersistentSessionManager },
   sessionManagerViews,
   safetyTimeout,
@@ -43,7 +43,7 @@ const [
 ] = await Promise.all([
   import("../../auto-reply/reply/session-updates.js"),
   import("../../config/sessions/session-accessor.js"),
-  import("../../state/aurotrone-agent-db.js"),
+  import("../../state/max-agent-db.js"),
   import("../sessions/session-manager.js"),
   import("../sessions/session-manager-view-types.js"),
   import("./compaction-safety-timeout.js"),
@@ -60,8 +60,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     restoreTranscriptBridge?.();
     restoreTranscriptBridge = undefined;
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     cleanup();
     clearRuntimeConfigSnapshot();
   }),
@@ -136,7 +136,7 @@ const completed = (resultSessionId = "successor") => ({
 const backendCompactParams = (abortSignal?: AbortSignal) => ({
   ...compactParams(abortSignal),
   provider: "openai",
-  agentHarnessId: "aurotrone",
+  agentHarnessId: "max",
 });
 
 function createBackendAppend(firstKeptEntryId: string) {
@@ -193,7 +193,7 @@ function observeHydration() {
 }
 
 beforeEach(async () => {
-  workspaceDir = await realpath(tempDirs.make("aurotrone-queued-successor-"));
+  workspaceDir = await realpath(tempDirs.make("max-queued-successor-"));
   resetCompactHooksHarnessMocks(workspaceDir);
   setRuntimeConfigSnapshot({});
   maintain.mockReset();
@@ -259,7 +259,7 @@ it("hydrates post-compaction history only once for a requested rewrite", async (
 });
 
 it.each([
-  { nativePinned: false, observedHarness: "aurotrone" },
+  { nativePinned: false, observedHarness: "max" },
   { nativePinned: true, observedHarness: "codex" },
 ])(
   "keeps manual compaction with its transcript owner after authored runtime fallback (nativePinned=$nativePinned, observed=$observedHarness)",
@@ -292,7 +292,7 @@ it.each([
           ? {
               supported: false,
               reason: "authored request requires host transport",
-              fallbackRuntime: "aurotrone",
+              fallbackRuntime: "max",
             }
           : { supported: true },
       runAttempt: vi.fn(),
@@ -309,7 +309,7 @@ it.each([
       models: [],
       ...(!nativePinned ? { headers: { "X-Compaction-Fixture": "preserve" } } : {}),
     };
-    const config: AurotroneConfig = { models: { providers: { openai: provider } } };
+    const config: MaxConfig = { models: { providers: { openai: provider } } };
     if (!nativePinned) {
       config.agents = {
         defaults: { models: { "openai/gpt-5.6-luna": { params: { temperature: 0.2 } } } },
@@ -322,7 +322,7 @@ it.each([
       modelSelectionLocked: true,
       modelProvider: "openai",
       model: "gpt-5.6-luna",
-      agentRuntimeOverride: nativePinned ? "aurotrone" : "codex",
+      agentRuntimeOverride: nativePinned ? "max" : "codex",
       agentHarnessId: observedHarness,
       ...(!nativePinned ? { pluginOwnerId: "model-owner" } : {}),
     };
@@ -342,7 +342,7 @@ it.each([
         authProfileId: "openai:test",
         authProfileIdSource: "user",
         sessionEntry: { ...entry, pluginOwnerId: nativePinned ? "stale-owner" : undefined },
-        agentHarnessId: nativePinned ? "aurotrone" : manualTarget.agentHarnessId,
+        agentHarnessId: nativePinned ? "max" : manualTarget.agentHarnessId,
         modelSelectionLocked: true,
         config,
         trigger: "manual",
@@ -360,7 +360,7 @@ it.each([
           config,
           provider: "openai",
           model: "gpt-5.6-luna",
-          agentHarnessId: "aurotrone",
+          agentHarnessId: "max",
           modelSelectionLocked: true,
         });
       }

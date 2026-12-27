@@ -2,7 +2,7 @@ import { createContext, Script } from "node:vm";
 import type {
   MeetingTranscriptLine as CaptionLine,
   MeetingTranscriptSnapshot,
-} from "aurotrone/plugin-sdk/meeting-runtime";
+} from "max/plugin-sdk/meeting-runtime";
 import { assert, expect } from "vitest";
 import { meetTranscriptScript } from "./google-meet-caption-scripts.js";
 import { meetStatusScript } from "./google-meet-page-scripts.js";
@@ -116,7 +116,7 @@ export function createCaptionPage(initialRows: CaptionNode[], href = MEETING_URL
     reload() {
       timers.clear();
       observers.clear();
-      delete windowState["__aurotroneMeetCaptions"];
+      delete windowState["__maxMeetCaptions"];
     },
   };
 }

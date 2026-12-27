@@ -1,22 +1,22 @@
-# `@aurotrone/gateway-protocol`
+# `@max/gateway-protocol`
 
-Typed schemas, inferred TypeScript types, and runtime validators for the Aurotrone
+Typed schemas, inferred TypeScript types, and runtime validators for the Max
 Gateway WebSocket protocol.
 
 The current wire protocol is version 4. General clients must use v4; authenticated
 node clients and lightweight connectivity checks may use the N-1 window during rolling upgrades.
-See the [Gateway protocol specification](https://docs.aurotrone.ai/gateway/protocol)
+See the [Gateway protocol specification](https://docs.max.ai/gateway/protocol)
 for transport, authentication, roles, scopes, and complete frame examples.
 
 ## Versioning
 
-Package versions follow the Aurotrone calendar release train:
+Package versions follow the Max calendar release train:
 `YYYY.M.PATCH`, with the same prerelease suffix when applicable. A package version
-therefore identifies the Aurotrone source release that produced the schemas; it is
+therefore identifies the Max source release that produced the schemas; it is
 not the wire protocol number.
 
 The wire protocol integer is versioned separately. Its current value is exported
-as `PROTOCOL_VERSION` from `@aurotrone/gateway-protocol/version`. Gateway protocol
+as `PROTOCOL_VERSION` from `@max/gateway-protocol/version`. Gateway protocol
 changes are additive first. An incompatible wire change requires an explicit
 protocol-version decision and coordinated client follow-through. See
 [`CHANGELOG.md`](./CHANGELOG.md) for the wire and schema history.
@@ -26,32 +26,32 @@ protocol-version decision and coordinated client follow-through. See
 Use the verified stable release with an exact pin:
 
 ```bash
-npm install --save-exact @aurotrone/gateway-protocol@2026.8.1
+npm install --save-exact @max/gateway-protocol@2026.8.1
 ```
 
 This release declares Node.js `>=22.19.0`. See the
-[installation guide](https://docs.aurotrone.ai/gateway/clients#install-the-packages)
+[installation guide](https://docs.max.ai/gateway/clients#install-the-packages)
 for the matching client package, package/wire-version rules, and recovery from
 reserved `0.0.0` artifacts. Test it with the Gateway version you deploy; the root
-`aurotrone` CLI has its own package versions and dist-tags.
+`max` CLI has its own package versions and dist-tags.
 
 ## Entry points
 
-- `@aurotrone/gateway-protocol` exports runtime validators, selected schemas, error
+- `@max/gateway-protocol` exports runtime validators, selected schemas, error
   formatting, and their TypeScript types. This is the main TypeBox-backed entry.
-- `@aurotrone/gateway-protocol/schema` exports the TypeBox schema graph, including
+- `@max/gateway-protocol/schema` exports the TypeBox schema graph, including
   the `ProtocolSchemas` registry used by generators.
-- `@aurotrone/gateway-protocol/frame-guards` exports dependency-free structural
+- `@max/gateway-protocol/frame-guards` exports dependency-free structural
   guards for gateway event and response envelopes.
-- `@aurotrone/gateway-protocol/client-info` exports client ID, mode, and capability
+- `@max/gateway-protocol/client-info` exports client ID, mode, and capability
   registries plus normalization helpers.
-- `@aurotrone/gateway-protocol/connect-error-details` exports structured connect
+- `@max/gateway-protocol/connect-error-details` exports structured connect
   error readers and recovery metadata.
-- `@aurotrone/gateway-protocol/gateway-error-details` exports helpers for reading
+- `@max/gateway-protocol/gateway-error-details` exports helpers for reading
   structured details from general gateway errors.
-- `@aurotrone/gateway-protocol/startup-unavailable` exports startup retry constants
+- `@max/gateway-protocol/startup-unavailable` exports startup retry constants
   and helpers.
-- `@aurotrone/gateway-protocol/version` exports the current and minimum accepted
+- `@max/gateway-protocol/version` exports the current and minimum accepted
   protocol versions.
 
 The `frame-guards`, `client-info`, `connect-error-details`, `gateway-error-details`,
@@ -75,7 +75,7 @@ from the workspace root. `pnpm gateway:validators:check` verifies that the gener
 validators are current.
 
 ```ts
-import { formatValidationErrors, validateRequestFrame } from "@aurotrone/gateway-protocol";
+import { formatValidationErrors, validateRequestFrame } from "@max/gateway-protocol";
 
 const frame: unknown = JSON.parse(inboundText);
 
@@ -109,7 +109,7 @@ check dispatch-critical envelope fields and intentionally allow additive payload
 fields.
 
 ```ts
-import { isGatewayEventFrame } from "@aurotrone/gateway-protocol/frame-guards";
+import { isGatewayEventFrame } from "@max/gateway-protocol/frame-guards";
 
 const frame: unknown = JSON.parse(inboundText);
 
@@ -123,8 +123,8 @@ if (isGatewayEventFrame(frame)) {
 Protocol levels and client capabilities live in TypeBox-free entry points.
 
 ```ts
-import { GATEWAY_CLIENT_CAPS } from "@aurotrone/gateway-protocol/client-info";
-import { MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION } from "@aurotrone/gateway-protocol/version";
+import { GATEWAY_CLIENT_CAPS } from "@max/gateway-protocol/client-info";
+import { MIN_CLIENT_PROTOCOL_VERSION, PROTOCOL_VERSION } from "@max/gateway-protocol/version";
 
 const handshake = {
   minProtocol: MIN_CLIENT_PROTOCOL_VERSION,
@@ -183,11 +183,11 @@ boundary before reading nested values.
 
 ### Machine-readable schema
 
-[`protocol.schema.json`](https://unpkg.com/@aurotrone/gateway-protocol@2026.8.1/protocol.schema.json)
+[`protocol.schema.json`](https://unpkg.com/@max/gateway-protocol@2026.8.1/protocol.schema.json)
 ships in the npm tarball as the generated machine-readable
 contract. It contains the frame union, named schema definitions, and core method
 metadata. It is generated during `prepack` and is not committed to the repository.
-Download it as a file; `@aurotrone/gateway-protocol/protocol.schema.json` is not an
+Download it as a file; `@max/gateway-protocol/protocol.schema.json` is not an
 exported package import subpath.
 
 ### Method discovery

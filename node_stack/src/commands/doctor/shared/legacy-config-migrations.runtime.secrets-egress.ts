@@ -16,7 +16,7 @@ export const LEGACY_CONFIG_MIGRATION_RUNTIME_SECRETS_EGRESS: LegacyConfigMigrati
   id: "runtime.secrets-egress-proxy-hosts",
   legacyRules: HOST_KEYS.map((key) => ({
     path: ["secrets", "egressProxy", key],
-    message: `secrets.egressProxy.${key} contains entries that are not usable hostnames. Run "aurotrone doctor --fix".`,
+    message: `secrets.egressProxy.${key} contains entries that are not usable hostnames. Run "max doctor --fix".`,
     match: (value) =>
       Array.isArray(value) &&
       value.some((entry) => typeof entry !== "string" || !isValidExactHostname(entry)),

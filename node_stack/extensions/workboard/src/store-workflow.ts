@@ -6,13 +6,13 @@ import type {
   WorkboardClaim,
   WorkboardMetadata,
   WorkboardRunAttempt,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import {
   isFutureDateTimestampMs,
   resolveOptionalIntegerOption,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   appendComment,
   assertCanMutateClaimedCard,

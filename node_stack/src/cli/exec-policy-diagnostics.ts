@@ -10,7 +10,7 @@ import {
   resolveConfiguredToolAccess,
   type ToolAccessDiagnostics,
 } from "../agents/tool-access-diagnostics.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sanitizeExecApprovalDisplayText } from "../infra/exec-approval-text-sanitize.js";
 import { SESSION_EXEC_OVERRIDES_NOTE } from "../infra/exec-approvals-effective.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
@@ -35,7 +35,7 @@ export type ExecPolicyToolAccess = {
 };
 
 export async function buildExecPolicyToolAccess(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: ExecPolicyShowOptions,
   signal?: AbortSignal,
 ): Promise<ExecPolicyToolAccess> {
@@ -296,7 +296,7 @@ export function renderExecPolicyToolAccess(params: {
     );
   } else {
     lines.push("Inspect an existing session's tool preview:");
-    lines.push("  aurotrone exec-policy show --session <session-key>");
+    lines.push("  max exec-policy show --session <session-key>");
     lines.push("Verify execution in a run; command approvals still apply.");
   }
   if (preview && missingFromPreview && excluded.length > 0) {

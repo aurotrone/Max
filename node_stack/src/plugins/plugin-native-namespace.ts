@@ -117,8 +117,8 @@ export function assertPluginNativeNamespaceHost(
   const pluginDirectory = fs.realpathSync(pluginRoot);
   for (const directory of new Set([pluginDirectory, fs.realpathSync(fact.sourceDirectory)])) {
     const candidate = createRequire(path.join(directory, "native-host.cjs"))
-      .resolve.paths("aurotrone")
-      ?.map((modules) => path.join(modules, "aurotrone"))
+      .resolve.paths("max")
+      ?.map((modules) => path.join(modules, "max"))
       .find((filename) => fs.existsSync(filename));
     const resolvedHost = candidate ? fs.realpathSync(candidate) : undefined;
     if (
@@ -128,11 +128,11 @@ export function assertPluginNativeNamespaceHost(
       continue;
     }
     throw new Error(
-      `Retained native directory ${fact.sourceDirectory} does not resolve the selected Aurotrone host ${hostRoot}: ` +
+      `Retained native directory ${fact.sourceDirectory} does not resolve the selected Max host ${hostRoot}: ` +
         (candidate
           ? `${candidate} resolves to ${resolvedHost}`
-          : `no Aurotrone peer resolves from ${directory}`) +
-        ". Run aurotrone doctor --fix with the selected host to repair the installed plugin's Aurotrone peer link, then reload the plugin.",
+          : `no Max peer resolves from ${directory}`) +
+        ". Run max doctor --fix with the selected host to repair the installed plugin's Max peer link, then reload the plugin.",
     );
   }
 }
@@ -220,7 +220,7 @@ function inspectDirectory(
                 .map((entry) => `${name}/${entry}`)
             : [name];
           for (const dependency of names) {
-            if (dependency !== "aurotrone" && dependency !== "@aurotrone/plugin-sdk") {
+            if (dependency !== "max" && dependency !== "@max/plugin-sdk") {
               visit(
                 path.join(modules, dependency),
                 path.join(relative, "node_modules", dependency),
@@ -291,7 +291,7 @@ export function capturePluginNativeNamespace(params: {
   }));
   for (const root of params.inspectionRoots ?? [boundary]) {
     inspectedEntries.push({ path: root, kind: "directory" });
-    for (const name of ["aurotrone.plugin.json", "package.json"]) {
+    for (const name of ["max.plugin.json", "package.json"]) {
       const filename = path.join(root, name);
       if (fs.statSync(filename, { throwIfNoEntry: false })?.isFile()) {
         inspectedEntries.push({ path: filename, kind: "file" });

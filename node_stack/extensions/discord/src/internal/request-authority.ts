@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
 
 const requestAuthority = resolveGlobalSingleton(
-  Symbol.for("aurotrone.discord.requestAuthority"),
+  Symbol.for("max.discord.requestAuthority"),
   () => new AsyncLocalStorage<() => void>(),
 );
 

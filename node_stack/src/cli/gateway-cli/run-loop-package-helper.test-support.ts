@@ -231,7 +231,7 @@ export async function writePackageLifecycleFixture(
         export const { assertForegroundUpdateOrigin } = handoff;
         `,
   );
-  const entrypoint = path.join(root, "aurotrone.mjs");
+  const entrypoint = path.join(root, "max.mjs");
   await fs.writeFile(
     entrypoint,
     `${bootstrap}
@@ -259,11 +259,11 @@ export async function writePackageLifecycleFixture(
               runStep: async (step) => {
                 if (step.name === "package-install") {
                   const prefix = step.argv[step.argv.indexOf("--prefix") + 1];
-                  const candidate = path.join(prefix, "lib", "node_modules", "aurotrone");
+                  const candidate = path.join(prefix, "lib", "node_modules", "max");
                   await fs.cp(root, candidate, { recursive: true });
-                  await fs.writeFile(path.join(candidate, "package.json"), JSON.stringify({name:"aurotrone",version:"2.0.0",type:"module"}));
+                  await fs.writeFile(path.join(candidate, "package.json"), JSON.stringify({name:"max",version:"2.0.0",type:"module"}));
                   await fs.mkdir(path.join(candidate, "scripts"), { recursive: true });
-                  await fs.writeFile(path.join(candidate, ".aurotrone-lifecycle-pending"), "pending candidate lifecycle\\n");
+                  await fs.writeFile(path.join(candidate, ".max-lifecycle-pending"), "pending candidate lifecycle\\n");
                   await fs.writeFile(path.join(candidate, "scripts", "preinstall-package-manager-warning.mjs"), ${JSON.stringify(`
                     import fs from "node:fs/promises";
                     import path from "node:path";
@@ -280,7 +280,7 @@ export async function writePackageLifecycleFixture(
                     import fs from "node:fs/promises";
                     import path from "node:path";
                     await fs.appendFile(${JSON.stringify(path.join(control, "script-calls"))}, "postinstall\\n");
-                    await fs.rm(path.join(process.cwd(), ".aurotrone-lifecycle-pending"));
+                    await fs.rm(path.join(process.cwd(), ".max-lifecycle-pending"));
                   `)});
                   await writePackageDistInventory(candidate);
                   await fs.writeFile(path.join(control, "stage.json"), JSON.stringify({prefix, packageRoot:candidate}));

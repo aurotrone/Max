@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createServer, type Server } from "node:http";
-import type { AssistantMessage } from "@aurotrone/llm-core";
+import type { AssistantMessage } from "@max/llm-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
@@ -262,7 +262,7 @@ describe("anthropic transport stream", () => {
       model: { headers: { "user-agent": "configured-client/1.0", "X-Provider": "anthropic" } },
       options: {
         apiKey: "sk-ant-api",
-        headers: { "User-Agent": "aurotrone/2026.9.1", "X-Call": "1" },
+        headers: { "User-Agent": "max/2026.9.1", "X-Call": "1" },
         stop: ["User:", "Assistant:"],
       },
       headers: {
@@ -271,7 +271,7 @@ describe("anthropic transport stream", () => {
         "content-type": "application/json",
         accept: "application/json",
         "anthropic-dangerous-direct-browser-access": "true",
-        "user-agent": "aurotrone/2026.9.1",
+        "user-agent": "max/2026.9.1",
         "X-Provider": "anthropic",
         "X-Call": "1",
         "anthropic-beta": "fine-grained-tool-streaming-2025-05-14",
@@ -309,7 +309,7 @@ describe("anthropic transport stream", () => {
       ...makeAnthropicTransportModel(overrides),
       ...(guarded
         ? {
-            [Symbol.for("aurotrone.modelProviderRequestTransport")]: {
+            [Symbol.for("max.modelProviderRequestTransport")]: {
               proxy: { mode: "explicit-proxy", url: "http://proxy.example:8443" },
               tls: { ca: "synthetic-ca-pem" },
             },

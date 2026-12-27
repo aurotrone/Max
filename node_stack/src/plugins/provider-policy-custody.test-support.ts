@@ -15,7 +15,7 @@ export async function withInstalledOfficialProviderCustody<T>(
   const pluginRoot = path.join(root, "installed", "arcee");
   fs.mkdirSync(bundled, { recursive: true });
   fs.mkdirSync(pluginRoot, { recursive: true });
-  for (const file of ["provider-policy-api.ts", "package.json", "aurotrone.plugin.json"]) {
+  for (const file of ["provider-policy-api.ts", "package.json", "max.plugin.json"]) {
     fs.copyFileSync(
       path.join(process.cwd(), "extensions", "arcee", file),
       path.join(pluginRoot, file),
@@ -38,7 +38,7 @@ export async function withInstalledOfficialProviderCustody<T>(
     ],
   });
   return await withEnvAsync(
-    { AUROTRONE_BUNDLED_PLUGINS_DIR: bundled, AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" },
+    { MAX_BUNDLED_PLUGINS_DIR: bundled, MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" },
     () =>
       withPluginMetadataSnapshotScope(snapshot, () =>
         withPluginGenerationSourceCustody(() => run(snapshot)),

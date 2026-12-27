@@ -18,7 +18,7 @@ import type {
 } from "../../src/infra/git-read-operations.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
-const operationChannel = channel("aurotrone.git.operation");
+const operationChannel = channel("max.git.operation");
 
 const { values } = parseArgs({
   options: {
@@ -253,14 +253,14 @@ if (values.boundary === "owner" || values.boundary === "revision") {
   const checkoutUrl = new URL("../../src/sessions/session-git-checkout.ts", import.meta.url).href;
   const gitUrl = new URL("../../src/agents/worktrees/git.ts", import.meta.url).href;
   const originalGitUrl = `${gitUrl}?benchmark-original`;
-  const wrapperUrl = "aurotrone-benchmark:git-observer";
-  const fsWrapperUrl = "aurotrone-benchmark:fs-observer";
-  const fsPromisesWrapperUrl = "aurotrone-benchmark:fs-promises-observer";
-  const contextWrapperUrl = "aurotrone-benchmark:revision-context";
-  channel("aurotrone.benchmark.diff-filesystem").subscribe((name) => {
+  const wrapperUrl = "max-benchmark:git-observer";
+  const fsWrapperUrl = "max-benchmark:fs-observer";
+  const fsPromisesWrapperUrl = "max-benchmark:fs-promises-observer";
+  const contextWrapperUrl = "max-benchmark:revision-context";
+  channel("max.benchmark.diff-filesystem").subscribe((name) => {
     filesystemCounts[name as keyof typeof filesystemCounts]++;
   });
-  const observationChannel = channel("aurotrone.benchmark.git-output");
+  const observationChannel = channel("max.benchmark.git-output");
   observationChannel.subscribe((event) => gitObservations.push(event as GitObservation));
   const selectedOwner = revisionBoundary ? values["revision-owner"] : values["diff-owner"];
   const source = selectedOwner ? readFileSync(selectedOwner, "utf8") : undefined;
@@ -327,7 +327,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
               ? `
             import fs from "node:fs";
             import { channel } from "node:diagnostics_channel";
-            const observed = channel("aurotrone.benchmark.diff-filesystem");
+            const observed = channel("max.benchmark.diff-filesystem");
             const realpath = (read) => (...args) => {
               observed.publish("realpath");
               return read(...args);
@@ -350,7 +350,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
             import fs from "node:fs/promises";
             import { channel } from "node:diagnostics_channel";
             const observe = (name, args) => {
-              channel("aurotrone.benchmark.diff-filesystem").publish(name);
+              channel("max.benchmark.diff-filesystem").publish(name);
               return fs[name](...args);
             };
             export default { ...fs,
@@ -371,7 +371,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
             const observe = async (name, cwd, args, options) => {
               const started = performance.now();
               const result = await git[name](cwd, args, options);
-              channel("aurotrone.benchmark.git-output").publish({
+              channel("max.benchmark.git-output").publish({
                 args, elapsedMs: performance.now() - started,
                 capturedStdoutBytes: Buffer.byteLength(result.stdout),
               });
@@ -389,7 +389,7 @@ if (values.boundary === "owner" || values.boundary === "revision") {
 const gitEnv = {
   ...process.env,
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
+  MAX_HOME: path.join(root, "home"),
   TMPDIR: path.join(root, "tmp"),
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -583,7 +583,7 @@ async function seed() {
   }
   const fixture = {
     ...(values.boundary === "rpc" ? { heavyFiles, heavyLines } : {}),
-    format: "aurotrone-checkout-diff-v1",
+    format: "max-checkout-diff-v1",
     head,
     ...(historyCommits ? { historyBase, historyCommits } : {}),
     untracked,
@@ -619,7 +619,7 @@ async function readFixture(directory: string) {
     !fixture ||
     typeof fixture !== "object" ||
     !("format" in fixture) ||
-    fixture.format !== "aurotrone-checkout-diff-v1" ||
+    fixture.format !== "max-checkout-diff-v1" ||
     !("head" in fixture) ||
     typeof fixture.head !== "string" ||
     !("untracked" in fixture) ||
@@ -924,7 +924,7 @@ async function measureRpc(fixture: Awaited<ReturnType<typeof readFixture>>) {
   const maintenance = integer(values.maintenance, "--maintenance");
   const durationMs = integer(values["duration-ms"], "--duration-ms", 1000);
   const heavyRepo = path.join(root, "heavy-repository");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   await fs.writeFile(
     configPath,
     JSON.stringify({
@@ -943,8 +943,8 @@ async function measureRpc(fixture: Awaited<ReturnType<typeof readFixture>>) {
     }),
   );
   Object.assign(process.env, gitEnv, {
-    AUROTRONE_STATE_DIR: path.join(root, "gateway-state"),
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: path.join(root, "gateway-state"),
+    MAX_CONFIG_PATH: configPath,
     GIT_TRACE2_EVENT: "",
   });
   const [
@@ -1006,7 +1006,7 @@ async function measureRpc(fixture: Awaited<ReturnType<typeof readFixture>>) {
       const peer = new GatewayClient({
         url: `ws://127.0.0.1:${port}`,
         origin: `http://127.0.0.1:${port}`,
-        clientName: "aurotrone-control-ui",
+        clientName: "max-control-ui",
         mode: "webchat",
         platform: "web",
         instanceId: `synthetic-diff-tab-${tab}`,

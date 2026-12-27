@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonEmptyStringPreservingWhitespace } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonEmptyStringPreservingWhitespace } from "@max/normalization-core/string-coerce";
 import {
   hasRecordedUsageCost,
   normalizeUsage,
@@ -14,9 +14,9 @@ import {
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
 } from "../../src/infra/kysely-sync.js";
-import { isTranscriptOnlyAurotroneAssistantMessage } from "../../src/shared/transcript-only-aurotrone-assistant.js";
-import type { DB as AgentDatabase } from "../../src/state/aurotrone-agent-db.generated.js";
-import type { DB as StateDatabase } from "../../src/state/aurotrone-state-db.generated.js";
+import { isTranscriptOnlyMaxAssistantMessage } from "../../src/shared/transcript-only-max-assistant.js";
+import type { DB as AgentDatabase } from "../../src/state/max-agent-db.generated.js";
+import type { DB as StateDatabase } from "../../src/state/max-state-db.generated.js";
 import { readSqliteTranscriptPayload } from "./sqlite-transcript-payload.mjs";
 
 const MAX_ROWS = 20_000;
@@ -146,7 +146,7 @@ export async function readMatrixModelAccounting(params: {
       const row: unknown = JSON.parse(line);
       if (
         !isRecord(row) ||
-        row.schemaVersion !== "aurotrone.diagnostics.v1" ||
+        row.schemaVersion !== "max.diagnostics.v1" ||
         !isRecord(row.attributes)
       ) {
         throw new Error("Invalid timeline row.");
@@ -300,7 +300,7 @@ export async function readMatrixSessionLedger(stateDir: string): Promise<MatrixS
     if (!entry.isDirectory()) {
       continue;
     }
-    const file = path.join(agentsDir, entry.name, "agent", "aurotrone-agent.sqlite");
+    const file = path.join(agentsDir, entry.name, "agent", "max-agent.sqlite");
     if (!(await exists(file))) {
       continue;
     }
@@ -416,7 +416,7 @@ export async function readMatrixSessionLedger(stateDir: string): Promise<MatrixS
       ledger.issues.push(`Agent store changed during observation: ${storeId}`);
     }
   }
-  const registryPath = path.join(root, "state", "aurotrone.sqlite");
+  const registryPath = path.join(root, "state", "max.sqlite");
   if (await exists(registryPath)) {
     const resolved = await fs.realpath(registryPath);
     const relative = path.relative(root, resolved);
@@ -586,7 +586,7 @@ export function selectMatrixLedgerRows(params: MatrixLedgerSelection) {
       !selected.has(row.sessionKey) &&
       isRecord(message) &&
       message.role === "assistant" &&
-      !isTranscriptOnlyAurotroneAssistantMessage(message)
+      !isTranscriptOnlyMaxAssistantMessage(message)
     ) {
       issues.push(`Unattributed model response in isolated task interval: ${rowIdentity(row)}`);
       unattributedRows.push(row);
@@ -679,7 +679,7 @@ export function collectMatrixUsage(
       isRecord(row.event) && isRecord(row.event.message) ? row.event.message : row.event;
     if (
       isRecord(message) &&
-      message.customType === "aurotrone.nested-tool.v1" &&
+      message.customType === "max.nested-tool.v1" &&
       isRecord(message.details) &&
       message.details.isError === true
     ) {
@@ -704,7 +704,7 @@ export function collectMatrixUsage(
       issues.push(`Compaction billing is not represented by assistant rows: ${identity}`);
     }
     if (
-      message.customType === "aurotrone.nested-tool.v1" &&
+      message.customType === "max.nested-tool.v1" &&
       isRecord(message.details) &&
       message.details.isError === true
     ) {
@@ -716,7 +716,7 @@ export function collectMatrixUsage(
     ) {
       toolFailures += 1;
     }
-    if (message.role !== "assistant" || isTranscriptOnlyAurotroneAssistantMessage(message)) {
+    if (message.role !== "assistant" || isTranscriptOnlyMaxAssistantMessage(message)) {
       continue;
     }
     if (typeof message.responseId === "string") {

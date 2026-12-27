@@ -1,5 +1,5 @@
 import path from "node:path";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { expect, it } from "vitest";
 import {
   controlUiBundledGatewayUrl,
@@ -38,7 +38,7 @@ suite.define(() => {
           async ({ page }) => {
             await page.addInitScript(createControlUiMockSameOriginGatewayScript());
             const storageKey =
-              "aurotrone.new-session.preferences.v1:" +
+              "max.new-session.preferences.v1:" +
               gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl));
             if (source === "browser") {
               await page.addInitScript(
@@ -146,7 +146,7 @@ suite.define(() => {
             await expect
               .poll(() => modelLabel.textContent())
               .toBe(configuredDefaults ? "GPT-4.1" : "4.1 mini");
-            if (source === "browser" && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (source === "browser" && process.env.MAX_CAPTURE_UI_PROOF === "1") {
               await page.screenshot({
                 path: path.join(suite.artifactDir, configuredDefaults ? "after.png" : "before.png"),
                 animations: "disabled",
@@ -173,7 +173,7 @@ suite.define(() => {
                   .poll(() =>
                     page.evaluate(async () => {
                       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                        const request = indexedDB.open("aurotrone-control-ui");
+                        const request = indexedDB.open("max-control-ui");
                         request.addEventListener("success", () => resolve(request.result), {
                           once: true,
                         });
@@ -229,7 +229,7 @@ suite.define(() => {
                 await page.goto(suite.server.baseUrl + "legacy-draft-seed");
                 await page.evaluate(async () => {
                   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                    const request = indexedDB.open("aurotrone-control-ui");
+                    const request = indexedDB.open("max-control-ui");
                     request.addEventListener("success", () => resolve(request.result), {
                       once: true,
                     });
@@ -320,7 +320,7 @@ suite.define(() => {
                 .poll(() =>
                   page.evaluate(async () => {
                     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                      const request = indexedDB.open("aurotrone-control-ui");
+                      const request = indexedDB.open("max-control-ui");
                       request.addEventListener("success", () => resolve(request.result), {
                         once: true,
                       });
@@ -402,7 +402,7 @@ suite.define(() => {
                 .poll(() => page.locator('[data-chat-model-select="true"]').textContent())
                 .not.toContain("mini");
               await page.keyboard.press("ControlOrMeta+K");
-              const palette = page.locator("aurotrone-command-palette");
+              const palette = page.locator("max-command-palette");
               const prompt = palette.locator(".cmd-palette__input");
               await prompt.press("Tab");
               await prompt.fill("Start another task\nUsing configured defaults");

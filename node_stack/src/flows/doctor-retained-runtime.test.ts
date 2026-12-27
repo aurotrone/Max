@@ -12,7 +12,7 @@ import type { GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import * as containerEnvironment from "../infra/container-environment.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import * as processArgv from "../infra/gateway-process-argv.js";
-import type { inspectOtherAurotroneProcesses } from "../infra/aurotrone-process-census.js";
+import type { inspectOtherMaxProcesses } from "../infra/max-process-census.js";
 import {
   resolvePackageActivationAnchor,
   resolvePackageActivationJournalPath,
@@ -27,19 +27,19 @@ import {
 const mocks = vi.hoisted(() => ({
   note: vi.fn(),
   packageRoots: vi.fn<() => string[]>(),
-  census: vi.fn<typeof inspectOtherAurotroneProcesses>(),
+  census: vi.fn<typeof inspectOtherMaxProcesses>(),
   serviceCommand: vi.fn<() => Promise<GatewayServiceCommandConfig | null>>(),
 }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note }));
 vi.mock("../daemon/service.js", () => ({
   resolveGatewayService: () => ({ readCommand: mocks.serviceCommand }),
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRootsSync: mocks.packageRoots,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRootsSync: mocks.packageRoots,
 }));
-vi.mock("../infra/aurotrone-process-census.js", () => ({
-  inspectOtherAurotroneProcesses: mocks.census,
+vi.mock("../infra/max-process-census.js", () => ({
+  inspectOtherMaxProcesses: mocks.census,
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -50,7 +50,7 @@ beforeEach(() => {
   parent = fs.realpathSync(dirs.make("doctor-retained-runtime-"));
   packageRoot = path.join(parent, "checkout");
   fs.mkdirSync(packageRoot);
-  fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  fs.writeFileSync(path.join(packageRoot, "package.json"), JSON.stringify({ name: "max" }));
   mocks.packageRoots.mockReturnValue([packageRoot]);
   mocks.census.mockReturnValue({ pids: [] });
   mocks.serviceCommand.mockResolvedValue(null);
@@ -69,16 +69,16 @@ function projection(suffix: string, root = parent): string {
   return createDoctorRuntimeProjection(root, packageRoot, suffix);
 }
 
-const shippedRetainedRoot = () => path.join(parent, "pnpm/global/5/previous/node_modules/aurotrone");
+const shippedRetainedRoot = () => path.join(parent, "pnpm/global/5/previous/node_modules/max");
 
 function shippedRuntime(suffix: string): string {
-  const directory = path.join(parent, `aurotrone-update-runtime-${suffix}`);
+  const directory = path.join(parent, `max-update-runtime-${suffix}`);
   const retainedRoot = shippedRetainedRoot();
   const projected = projectedPath(directory, retainedRoot);
   fs.mkdirSync(path.join(projected, "dist"), { recursive: true });
   fs.writeFileSync(
     path.join(projected, "package.json"),
-    '{"name":"aurotrone","version":"2026.11.9"}',
+    '{"name":"max","version":"2026.11.9"}',
   );
   fs.writeFileSync(path.join(projected, "dist/index.js"), "export {};");
   fs.writeFileSync(
@@ -91,9 +91,9 @@ function shippedRuntime(suffix: string): string {
 
 const doctorEnv = () => ({
   HOME: parent,
-  AUROTRONE_HOME: parent,
-  AUROTRONE_STATE_DIR: path.join(parent, "state"),
-  AUROTRONE_UPDATE_IN_PROGRESS: "1",
+  MAX_HOME: parent,
+  MAX_STATE_DIR: path.join(parent, "state"),
+  MAX_UPDATE_IN_PROGRESS: "1",
   TMPDIR: path.join(parent, "shell-tmp"),
 });
 
@@ -153,7 +153,7 @@ it.each(["checkout", "command TMPDIR", "managed TEMP", "service unavailable", "m
     } else if (source === "missing manifest") {
       fs.unlinkSync(path.join(packageRoot, "package.json"));
     }
-    const manifest = path.join(packageRoot, "extensions/discord/aurotrone.plugin.json");
+    const manifest = path.join(packageRoot, "extensions/discord/max.plugin.json");
     const retainedManifest = projectedPath(abandoned, manifest);
     fs.mkdirSync(path.dirname(manifest), { recursive: true });
     fs.mkdirSync(path.dirname(retainedManifest), { recursive: true });
@@ -169,7 +169,7 @@ it.each(["checkout", "command TMPDIR", "managed TEMP", "service unavailable", "m
     await expect(checkRetainedUpdateRuntimesPending(doctorEnv())).resolves.toBe("none");
     expect(fs.statSync(manifest).nlink).toBe(1);
     expect(fs.readFileSync(manifest, "utf8")).toBe('{"id":"discord"}');
-    expect(preview).toContain("aurotrone doctor --fix");
+    expect(preview).toContain("max doctor --fix");
     expect(preview).toContain(`Runtime retained at ${abandoned}:`);
     expect(output).toContain(`Removed abandoned updater runtime: ${abandoned}`);
     if (source === "service unavailable") {
@@ -215,15 +215,15 @@ it.each(["system helper", "foreign Node runtime"])(
     const foreignPid = process.pid + 1;
     const portalPid = process.pid + 2;
     const holderPid = process.pid + 3;
-    const actual = await vi.importActual<typeof import("../infra/aurotrone-process-census.js")>(
-      "../infra/aurotrone-process-census.js",
+    const actual = await vi.importActual<typeof import("../infra/max-process-census.js")>(
+      "../infra/max-process-census.js",
     );
-    mocks.census.mockImplementation(actual.inspectOtherAurotroneProcesses);
+    mocks.census.mockImplementation(actual.inspectOtherMaxProcesses);
     mockProcessPlatform("linux");
     vi.spyOn(containerEnvironment, "isContainerEnvironment").mockReturnValue(false);
     vi.spyOn(processGroups, "readProcessGroupMembers").mockImplementation(function* () {
       for (const [pid, argv] of [
-        [process.pid, ["aurotrone-doctor"]],
+        [process.pid, ["max-doctor"]],
         [
           foreignPid,
           helper === "foreign Node runtime"
@@ -269,22 +269,22 @@ it.each(["system helper", "foreign Node runtime"])(
 );
 
 it.each([
-  ["Gateway", "current", ["aurotrone-gateway"], true],
-  ["title-erased CLI that may be its updater", "current", ["aurotrone"], false],
-  ["Gateway", "shipped", ["aurotrone-gateway"], true],
-  ["title-erased CLI that may be its updater", "shipped", ["aurotrone"], false],
+  ["Gateway", "current", ["max-gateway"], true],
+  ["title-erased CLI that may be its updater", "current", ["max"], false],
+  ["Gateway", "shipped", ["max-gateway"], true],
+  ["title-erased CLI that may be its updater", "shipped", ["max"], false],
 ] as const)("Doctor with a live %s (%s runtime)", async (_name, kind, argv, reclaimed) => {
   const runtime = kind === "current" ? projection("Gate01") : shippedRuntime("Gate02");
   const holderPid = process.pid + 1;
-  const actual = await vi.importActual<typeof import("../infra/aurotrone-process-census.js")>(
-    "../infra/aurotrone-process-census.js",
+  const actual = await vi.importActual<typeof import("../infra/max-process-census.js")>(
+    "../infra/max-process-census.js",
   );
-  mocks.census.mockImplementation(actual.inspectOtherAurotroneProcesses);
+  mocks.census.mockImplementation(actual.inspectOtherMaxProcesses);
   mockProcessPlatform("linux");
   vi.spyOn(containerEnvironment, "isContainerEnvironment").mockReturnValue(false);
   vi.spyOn(processGroups, "readProcessGroupMembers").mockImplementation(function* () {
     for (const [pid, command] of [
-      [process.pid, ["aurotrone-doctor"]],
+      [process.pid, ["max-doctor"]],
       [holderPid, argv],
     ] as const) {
       yield { pid, pgid: process.pid, state: "S", command: { ppid: 0, argv: [...command] } };
@@ -304,7 +304,7 @@ it.each([
 });
 
 it("Doctor reclaims an npm-prefix runtime and releases its activation journal hardlink", async () => {
-  const installed = path.join(parent, "prefix/lib/node_modules/aurotrone");
+  const installed = path.join(parent, "prefix/lib/node_modules/max");
   fs.mkdirSync(path.dirname(installed), { recursive: true });
   fs.renameSync(packageRoot, installed);
   packageRoot = installed;
@@ -353,10 +353,10 @@ it.each([
 );
 
 it("Doctor preserves unmarked directories and symbolic-link targets", async () => {
-  const foreign = path.join(parent, "aurotrone-update-runtime-Odd001");
+  const foreign = path.join(parent, "max-update-runtime-Odd001");
   fs.mkdirSync(foreign);
   fs.writeFileSync(path.join(foreign, "operator-data"), "preserve");
-  const link = path.join(parent, "aurotrone-update-runtime-Link01");
+  const link = path.join(parent, "max-update-runtime-Link01");
   fs.symlinkSync(packageRoot, link, process.platform === "win32" ? "junction" : "dir");
   await expect(decidePending()).resolves.toBe("none");
   const output = await runDoctor(true);
@@ -367,7 +367,7 @@ it("Doctor preserves unmarked directories and symbolic-link targets", async () =
 });
 
 const notAnUpdaterRuntime =
-  "it does not match a runtime an Aurotrone updater created, so it is kept";
+  "it does not match a runtime an Max updater created, so it is kept";
 
 it.each([
   ["the installation moved", () => {}],
@@ -417,11 +417,11 @@ it.each([
     condition === "the installation moved" ? "work" : "none",
   );
   const preview = await runDoctor(false);
-  expect(retained()).toContain("aurotrone");
+  expect(retained()).toContain("max");
   mocks.note.mockClear();
   const output = await runDoctor(true);
   if (condition === "the installation moved") {
-    expect(preview).toContain(`Runtime retained at ${directory}: run \`aurotrone doctor --fix\``);
+    expect(preview).toContain(`Runtime retained at ${directory}: run \`max doctor --fix\``);
     expect(output).toContain(`Removed abandoned updater runtime: ${directory}`);
     expect(fs.existsSync(directory)).toBe(false);
     return;
@@ -436,7 +436,7 @@ it.each([
       ...(condition === "an operator file sits beside it" ? ["notes.txt"] : []),
     ].toSorted(),
   );
-  expect(retained()).toContain("aurotrone");
+  expect(retained()).toContain("max");
 });
 
 it("Doctor warns instead of resolving service TMP against the shell cwd", async () => {
@@ -452,15 +452,15 @@ it.each(["abandoned", "symlink", "bounded"])(
   "Doctor recognizes a legacy pnpm projection after the installed version changes (%s)",
   async (condition) => {
     const store = path.join(parent, "node_modules/.pnpm");
-    const oldRoot = path.join(store, "aurotrone@2026.9.5/node_modules/aurotrone");
+    const oldRoot = path.join(store, "max@2026.9.5/node_modules/max");
     fs.mkdirSync(path.dirname(oldRoot), { recursive: true });
     fs.renameSync(packageRoot, oldRoot);
     packageRoot = oldRoot;
     const directory = projection("Pnpm01");
     fs.rmSync(oldRoot, { recursive: true });
-    packageRoot = path.join(store, "aurotrone@2026.9.7/node_modules/aurotrone");
+    packageRoot = path.join(store, "max@2026.9.7/node_modules/max");
     fs.mkdirSync(packageRoot, { recursive: true });
-    fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+    fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"max"}');
     mocks.packageRoots.mockReturnValue([packageRoot]);
     if (condition === "symlink") {
       const projectedStore = projectedPath(directory, store);
@@ -470,7 +470,7 @@ it.each(["abandoned", "symlink", "bounded"])(
     }
     if (condition === "bounded") {
       const projectedStore = projectedPath(directory, store);
-      fs.rmSync(path.join(projectedStore, "aurotrone@2026.9.5"), { recursive: true });
+      fs.rmSync(path.join(projectedStore, "max@2026.9.5"), { recursive: true });
       fs.mkdirSync(path.join(projectedStore, "unrelated-dependency"));
       const [entry] = fs.readdirSync(projectedStore, { withFileTypes: true });
       if (!entry) {
@@ -498,7 +498,7 @@ it.each(["abandoned", "symlink", "bounded"])(
     const preview = await runDoctor(false);
     expect(fs.existsSync(directory)).toBe(true);
     if (condition === "abandoned") {
-      expect(preview).toContain("aurotrone doctor --fix");
+      expect(preview).toContain("max doctor --fix");
     }
     mocks.note.mockClear();
     const output = await runDoctor(true);

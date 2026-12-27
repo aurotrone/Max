@@ -1,17 +1,17 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-capture.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   TURN_MODEL_DEFAULT_REF,
   TURN_MODEL_DIFFERENTIAL_FIXTURES,
@@ -106,17 +106,17 @@ afterEach(() => vi.restoreAllMocks());
 function createFixture(options: { manifestOwner?: boolean; sessionKey?: string } = {}) {
   const key = options.sessionKey ?? sessionKey;
   const workspaceDir = tempDirs.make("command-configured-selection-");
-  const defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {
+  const defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]> = {
     model: { primary: "custom/base" },
     modelPolicy: { allow: ["custom/manual"] },
   };
   const custom: ModelProviderConfig = {
     api: "openai-completions",
     baseUrl: "https://custom.invalid/v1",
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     models: ["base", "child", "manual"].map(configuredModel),
   };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: { workspace: workspaceDir } }, defaults },
     models: { providers: { custom } },
   };
@@ -442,7 +442,7 @@ describe("command selection with configured model facts", () => {
   });
 
   it("preserves a prepared missing personal account pin without main-thread SQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const fixture = createFixture();
       fixture.defaults.modelPolicy = { allow: ["custom/*"] };
       fixture.inventory.mockReturnValue(customCatalog("base", "child", "manual"));

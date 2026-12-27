@@ -56,12 +56,12 @@ function hasShellExecutionEnvironment(environment: string): boolean {
 
 function isCandidate(label: string, env: NodeJS.ProcessEnv): boolean {
   return (
-    /^ai\.aurotrone\.[A-Za-z0-9._-]+$/.test(label) &&
+    /^ai\.max\.[A-Za-z0-9._-]+$/.test(label) &&
     !isNodeLaunchAgentLabel(label) &&
     !label.startsWith(DURABLE_PROCESS_LAUNCHD_LABEL_PREFIX) &&
     !new Set([
       resolveGatewayLaunchAgentLabel(),
-      resolveGatewayLaunchAgentLabel(env.AUROTRONE_PROFILE),
+      resolveGatewayLaunchAgentLabel(env.MAX_PROFILE),
       resolveLaunchAgentLabel(env),
     ]).has(label)
   );
@@ -86,13 +86,13 @@ function lifecycleInvocation(
   }
   if (["node", "bun"].includes(path.basename(words[0] ?? ""))) {
     words = words.slice(1);
-    if (path.basename(words[0] ?? "") !== "aurotrone.mjs") {
+    if (path.basename(words[0] ?? "") !== "max.mjs") {
       return undefined;
     }
   }
   if (
     !path.isAbsolute(words[0] ?? "") ||
-    !["aurotrone", "aurotrone.mjs"].includes(path.basename(words[0] ?? ""))
+    !["max", "max.mjs"].includes(path.basename(words[0] ?? ""))
   ) {
     return undefined;
   }
@@ -106,8 +106,8 @@ function lifecycleInvocation(
     : undefined;
 }
 
-const SCRIPT_HELPER_NAME = /(?:aurotrone_|AUROTRONE_)[A-Za-z0-9_]*/;
-const SCRIPT_LITERAL_EXEC = String.raw`/(?:[A-Za-z0-9_.-]+/)*aurotrone(?:\.mjs)?`;
+const SCRIPT_HELPER_NAME = /(?:max_|MAX_)[A-Za-z0-9_]*/;
+const SCRIPT_LITERAL_EXEC = String.raw`/(?:[A-Za-z0-9_.-]+/)*max(?:\.mjs)?`;
 const SCRIPT_HELPER_REF = String.raw`\$(?:${SCRIPT_HELPER_NAME.source}|\{${SCRIPT_HELPER_NAME.source}\})`;
 const SCRIPT_LINE_END = String.raw`$(?![\s\S])`;
 const SCRIPT_EXECUTABLE = new RegExp(`^${SCRIPT_LITERAL_EXEC}${SCRIPT_LINE_END}`);
@@ -241,13 +241,13 @@ async function inspectJob(
   const environmentBlocks = job.environmentBlocks;
   const plist = plistPath ? await readOwnedText(plistPath) : undefined;
   const hasServiceMarker =
-    /^\t\tAUROTRONE_SERVICE_MARKER => aurotrone$/m.test(environment) &&
-    /^\t\tAUROTRONE_SERVICE_KIND => (gateway|node)$/m.test(environment);
+    /^\t\tMAX_SERVICE_MARKER => max$/m.test(environment) &&
+    /^\t\tMAX_SERVICE_KIND => (gateway|node)$/m.test(environment);
   const generatedWrapper = args.some((arg) => arg.endsWith(`/service-env/${label}-env-wrapper.sh`));
   if (
     hasServiceMarker ||
     generatedWrapper ||
-    /<key>Comment<\/key>\s*<string>Aurotrone (Gateway|Node)\b/.test(plist ?? "")
+    /<key>Comment<\/key>\s*<string>Max (Gateway|Node)\b/.test(plist ?? "")
   ) {
     return null;
   }
@@ -263,7 +263,7 @@ async function inspectJob(
   const programScript =
     !isShell &&
     (shellEnvironmentDiagnostic ||
-      !["aurotrone", "aurotrone.mjs", "node", "bun", "env"].includes(programName))
+      !["max", "max.mjs", "node", "bun", "env"].includes(programName))
       ? await readOwnedText(program)
       : undefined;
   let isShellScript = programScript !== undefined && hasShellShebang(programScript);
@@ -315,14 +315,14 @@ export async function findForeignLaunchdJobs(
   ].toSorted();
   if (labels.length > MAX_JOBS) {
     throw new Error(
-      `Too many Aurotrone launchd jobs to inspect safely (${labels.length}; limit ${MAX_JOBS}).`,
+      `Too many Max launchd jobs to inspect safely (${labels.length}; limit ${MAX_JOBS}).`,
     );
   }
   const jobs: ForeignLaunchdJob[] = [];
   const deadline = Date.now() + 10_000;
   for (const label of labels) {
     if (Date.now() >= deadline) {
-      throw new Error("Aurotrone launchd job inspection exceeded its 10-second budget.");
+      throw new Error("Max launchd job inspection exceeded its 10-second budget.");
     }
     const job = await inspectJob(label, env);
     if (job) {
@@ -338,7 +338,7 @@ export function formatForeignLaunchdJobs(jobs: ForeignLaunchdJob[]): string {
       [
         terminalText`${job.label}: program=${job.program}, keepalive=${job.keepAlive}, Gateway lifecycle=${job.gatewayActions.join("|") || "not verified"}`,
         job.safeToRemove
-          ? "  Removable with aurotrone doctor --fix."
+          ? "  Removable with max doctor --fix."
           : "  Report only; left unchanged.",
         ...(job.diagnostic ? [terminalText`  ${job.diagnostic}`] : []),
       ].join("\n"),

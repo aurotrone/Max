@@ -16,12 +16,12 @@ import { readRecentUserAssistantTextForSession } from "../../config/sessions/tra
 import { runInitialConfigWriteHealth } from "../../flows/doctor-health-contribution-runners.config.js";
 import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../../state/max-database-preflight.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { getUserPreferences } from "../../state/user-preferences.test-support.js";
 import { readAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { resumeAgentDeletions } from "../server-agent-deletion-recovery.js";
 import { loadGatewayStartupConfigSnapshot } from "../server-startup-config-helpers.js";
@@ -69,13 +69,13 @@ it.for([true, false])(
       console.error(`Agent deletion upgrade interrupted during ${phase}`);
     };
     signal.addEventListener("abort", onAbort, { once: true });
-    await (scenarioWork = withAurotroneTestState(
+    await (scenarioWork = withMaxTestState(
       {
         label: "agent-delete-stable-upgrade",
         layout: "split",
         env: {
           ...deletionGatewayEnv,
-          AUROTRONE_DISABLE_BONJOUR: "1",
+          MAX_DISABLE_BONJOUR: "1",
         },
       },
       async (state) => {
@@ -125,8 +125,8 @@ it.for([true, false])(
         };
         const assertClosedStorage = () => {
           expect(readKeeperStorage(fixture.keeperDatabase)).toEqual(originalKeeper);
-          expectHealthySchema(fixture.keeperDatabase, AUROTRONE_AGENT_SCHEMA_VERSION);
-          expectHealthySchema(fixture.stateDatabase, AUROTRONE_STATE_SCHEMA_VERSION);
+          expectHealthySchema(fixture.keeperDatabase, MAX_AGENT_SCHEMA_VERSION);
+          expectHealthySchema(fixture.stateDatabase, MAX_STATE_SCHEMA_VERSION);
           expect(stateRows("PRAGMA table_info(agent_deletion_journal)")).toContainEqual(
             expect.objectContaining({ name: "phase", type: "TEXT", notnull: 0, dflt_value: null }),
           );
@@ -198,7 +198,7 @@ it.for([true, false])(
               await maintenance.release();
             }
             expect(rows(fixture.doomedDatabase, "PRAGMA user_version")).toEqual([
-              { user_version: AUROTRONE_AGENT_SCHEMA_VERSION },
+              { user_version: MAX_AGENT_SCHEMA_VERSION },
             ]);
             signal.throwIfAborted();
             phase = "startup configuration";
@@ -229,7 +229,7 @@ it.for([true, false])(
 
             phase = "startup database admission";
             await withAgentDatabaseStartupAdmission(async (admission) => {
-              await assertAurotroneDatabasesReady({
+              await assertMaxDatabasesReady({
                 env: state.env,
                 operation: "gateway-startup",
                 config: getRuntimeConfig(),

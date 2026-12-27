@@ -6,18 +6,18 @@ import { readPackageManagerSpec, readPackageName, readPackageVersion } from "./p
 
 describe("package-json helpers", () => {
   it("reads package version and trims package name", async () => {
-    await withTestDir({ prefix: "aurotrone-package-json-" }, async (root) => {
+    await withTestDir({ prefix: "max-package-json-" }, async (root) => {
       await fs.writeFile(
         path.join(root, "package.json"),
         JSON.stringify({
           version: " 1.2.3 ",
-          name: "  @aurotrone/demo  ",
+          name: "  @max/demo  ",
           packageManager: " pnpm@12.0.0 ",
         }),
         "utf8",
       );
       await expect(readPackageVersion(root)).resolves.toBe("1.2.3");
-      await expect(readPackageName(root)).resolves.toBe("@aurotrone/demo");
+      await expect(readPackageName(root)).resolves.toBe("@max/demo");
       await expect(readPackageManagerSpec(root)).resolves.toBe("pnpm@12.0.0");
     });
   });
@@ -33,12 +33,12 @@ describe("package-json helpers", () => {
     },
     {
       name: "blank version strings",
-      content: JSON.stringify({ version: "   ", name: "@aurotrone/demo" }),
+      content: JSON.stringify({ version: "   ", name: "@max/demo" }),
       expectedVersion: null,
-      expectedName: "@aurotrone/demo",
+      expectedName: "@max/demo",
     },
   ])("returns normalized nulls for $name", async ({ content, expectedVersion, expectedName }) => {
-    await withTestDir({ prefix: "aurotrone-package-json-" }, async (root) => {
+    await withTestDir({ prefix: "max-package-json-" }, async (root) => {
       if (content !== undefined) {
         await fs.writeFile(path.join(root, "package.json"), content, "utf8");
       }

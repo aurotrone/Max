@@ -6,7 +6,7 @@ type CleanupSnapshot = Readonly<Record<string, string | number | boolean | null 
 export function createServiceChildCleanupTrace(
   readState: () => CleanupSnapshot,
 ): (phase: string, signal?: string) => void {
-  const directory = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
+  const directory = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR;
   if (!directory) {
     return () => {};
   }

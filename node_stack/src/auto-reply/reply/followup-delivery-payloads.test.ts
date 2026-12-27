@@ -225,7 +225,7 @@ it("keeps a configured label literal while threading a follow-up to its structur
       { replyToId: "explicit", failure: { provider: "route", failoverReason: "billing" } },
     ],
   });
-  expect(reply?.text).toBe(label + " reported a billing problem with the account Aurotrone uses.");
+  expect(reply?.text).toBe(label + " reported a billing problem with the account Max uses.");
   expect(reply?.replyToId).toBe("explicit");
   expect(reply?.replyToCurrent).not.toBe(true);
 });

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   cliMocks,
@@ -33,9 +33,9 @@ it.each(cases)(
     sandboxMocks.remoteAgentRoot = agentRemote.dir;
     const hostFile = path.join(workspace.dir, "note.txt");
     const remoteFile = path.join(remote.dir, "note.txt");
-    const shadowDirectory = path.join(workspace.dir, ".aurotrone", "sandbox-skills");
+    const shadowDirectory = path.join(workspace.dir, ".max", "sandbox-skills");
     const shadowFile = path.join(shadowDirectory, "host-only.txt");
-    const remoteSkillFile = path.join(remote.dir, ".aurotrone", "sandbox-skills", "last-good.txt");
+    const remoteSkillFile = path.join(remote.dir, ".max", "sandbox-skills", "last-good.txt");
     const mirror = operation === "write" || operation === "stat";
     const contents = new Map([
       [hostFile, "old host bytes"],
@@ -91,7 +91,7 @@ it.each(cases)(
               agentWorkspaceDir: workspace.dir,
               workspaceAccess: "rw",
               containerWorkdir: "/sandbox",
-              containerName: "aurotrone-sbx-test",
+              containerName: "max-sbx-test",
               docker: {},
               backend,
             },

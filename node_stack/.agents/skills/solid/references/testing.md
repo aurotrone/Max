@@ -1,6 +1,6 @@
 # Testing Solid code
 
-Follow [writing tests](../../../../contributing/help/testing/writing-tests.md), [test-audit](../../test-audit/SKILL.md), and [Aurotrone testing](../../aurotrone-testing/SKILL.md). Keep assertions when you replace a harness; delete a test only when its behavior is gone.
+Follow [writing tests](../../../../contributing/help/testing/writing-tests.md), [test-audit](../../test-audit/SKILL.md), and [Max testing](../../max-testing/SKILL.md). Keep assertions when you replace a harness; delete a test only when its behavior is gone.
 
 ## Helpers (`ui/src/test-helpers/`)
 
@@ -21,7 +21,7 @@ Follow [writing tests](../../../../contributing/help/testing/writing-tests.md), 
 ## E2E
 
 - E2E selects host tags and classes, which is why both stay stable.
-- Wait on the readiness contract, never on timers: `window.aurotroneControlUi?.snapshot()` facts (`routeReady`, `gatewayPhase`, `rosterReady`, …). The hook loads lazily on first read, so a one-shot read must first `waitForFunction(() => window.aurotroneControlUi !== undefined)`.
+- Wait on the readiness contract, never on timers: `window.maxControlUi?.snapshot()` facts (`routeReady`, `gatewayPhase`, `rosterReady`, …). The hook loads lazily on first read, so a one-shot read must first `waitForFunction(() => window.maxControlUi !== undefined)`.
 - Overlay and focus changes need WebKit proof as well as Chromium; use PR CI under the assigned local compute budget. Chat, shell/routes, overlays/focus, and widely imported shared owners require `ci:full` before the run used to land.
 
 ## Visual parity
@@ -34,7 +34,7 @@ The chat gates (see [state and ownership](state-and-ownership.md#chat-render-lif
 
 ## Where proof runs
 
-Follow the canonical [proof policy](../../aurotrone-testing/SKILL.md#proof-policy)
+Follow the canonical [proof policy](../../max-testing/SKILL.md#proof-policy)
 for local, PR CI, and exceptional remote proof; use the owning UI/Gateway lane
 for the changed contract.
 

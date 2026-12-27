@@ -1,21 +1,21 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import type {
-  AurotroneStateDatabase,
-  AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db-contract.js";
-import { ensureConfigRevisionKeySchema } from "../state/aurotrone-state-db-schema-additive.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  MaxStateDatabase,
+  MaxStateDatabaseOptions,
+} from "../state/max-state-db-contract.js";
+import { ensureConfigRevisionKeySchema } from "../state/max-state-db-schema-additive.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 
 export function loadOrCreateConfigRevisionKeyInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   candidateKey: Uint8Array,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): Uint8Array {
   const singleStatement =
     getAdmittedSqliteSchemaFacts(database.db)?.tables.has("config_revision_keys") === true;
-  const stored = runAurotroneStateWriteTransaction(
+  const stored = runMaxStateWriteTransaction(
     ({ db }) => {
       if (!singleStatement) {
         ensureConfigRevisionKeySchema(db);

@@ -81,10 +81,10 @@ async function stopProcess(run: Awaited<ReturnType<typeof runExecProcess>>) {
   await run.promise;
 }
 
-test("exec supports pty output, AUROTRONE_SHELL, send-keys, and submit", async () => {
+test("exec supports pty output, MAX_SHELL, send-keys, and submit", async () => {
   const { processTool, sessionId, run } = await startPtySession(
     [
-      "process.stdout.write(`ok:${process.env.AUROTRONE_SHELL || ''}`);",
+      "process.stdout.write(`ok:${process.env.MAX_SHELL || ''}`);",
       "const dataEvent=String.fromCharCode(100,97,116,97);",
       "const submitted=String.fromCharCode(115,117,98,109,105,116,116,101,100);",
       "let submissions=0;",

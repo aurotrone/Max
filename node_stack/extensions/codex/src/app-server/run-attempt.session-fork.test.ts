@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import type { AgentHarnessSideQuestionParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AgentHarnessSideQuestionParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterAll, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";

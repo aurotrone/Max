@@ -152,15 +152,15 @@ it.each(["NODE_PATH", "NAPI_RS_NATIVE_LIBRARY_PATH", "NAPI_RS_WASI_FLAVOR", "NAP
   (name) => {
     expect(useVitestWorkerCache({ [name]: "override" })).toBe(false);
     expect(
-      useVitestWorkerCache({ CI: "1", AUROTRONE_VITEST_WORKER_CACHE: "1", [name]: "override" }),
+      useVitestWorkerCache({ CI: "1", MAX_VITEST_WORKER_CACHE: "1", [name]: "override" }),
     ).toBe(false);
   },
 );
 it("requires an explicit CI cache opt-in without overriding custom loaders", () => {
   for (const ciEnv of [{ CI: "1" }, { GITHUB_ACTIONS: "true" }]) {
     expect(useVitestWorkerCache(ciEnv)).toBe(false);
-    expect(useVitestWorkerCache({ ...ciEnv, AUROTRONE_VITEST_WORKER_CACHE: "0" })).toBe(false);
-    const enabled = { ...ciEnv, AUROTRONE_VITEST_WORKER_CACHE: "1" };
+    expect(useVitestWorkerCache({ ...ciEnv, MAX_VITEST_WORKER_CACHE: "0" })).toBe(false);
+    const enabled = { ...ciEnv, MAX_VITEST_WORKER_CACHE: "1" };
     expect(useVitestWorkerCache(enabled)).toBe(!process.versions.bun);
     expect(useVitestWorkerCache({ ...enabled, NODE_OPTIONS: "--import=./loader.mjs" })).toBe(false);
     expect(useVitestWorkerCache(enabled, ["--require", "./loader.cjs"])).toBe(false);
@@ -455,7 +455,7 @@ it.each(["timestamps and unrelated source", "runtime-written metadata", "CI tran
       fs.utimesSync(path.join(f.root, "src/value.js"), new Date(1000), new Date(1000));
       f.write("notes/unrelated.ts", 'export const unrelated = "second";\n');
     } else if (change === "CI transform cache") {
-      f.write(".cache/aurotrone-vitest-fs-cache/slots/project/0/_metadata.json", "{}\n");
+      f.write(".cache/max-vitest-fs-cache/slots/project/0/_metadata.json", "{}\n");
     }
     const restored = await f.restore();
     expect(restored?.outputs).toEqual(manifest.outputs);

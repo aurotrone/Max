@@ -1,4 +1,4 @@
-import { buildControlUiFocusPath } from "@aurotrone/session-url-contract";
+import { buildControlUiFocusPath } from "@max/session-url-contract";
 import type { ApplicationContext } from "../../app/context.ts";
 import { terminalFontFamily } from "../../app/terminal-font.ts";
 import { i18n } from "../../i18n/lib/translate.ts";
@@ -48,7 +48,7 @@ export type TerminalPanelMethods = Pick<
   | "closeHostedTab"
   | "handleToggleRequest"
 >;
-export type AurotroneTerminalPanel = HTMLElement &
+export type MaxTerminalPanel = HTMLElement &
   TerminalInputs &
   TerminalPanelMethods &
   Pick<
@@ -574,6 +574,6 @@ export function createTerminalPanel(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-terminal-panel": AurotroneTerminalPanel;
+    "max-terminal-panel": MaxTerminalPanel;
   }
 }

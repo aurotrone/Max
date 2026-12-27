@@ -3,20 +3,20 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { prepareUpdateCandidateRehearsal } from "../infra/update-candidate-rehearsal.js";
 import { materializeUpdateCandidateStateWorker } from "../infra/update-candidate-state.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { inspectPreparedDoctorRehearsal } from "./doctor-update-rehearsal-inventory.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("normalizes external data before real producer Doctor admission without new authority", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (source) => {
+  await withMaxTestState({ scenario: "minimal" }, async (source) => {
     const root = dirs.make("rehearsal-plugin-source-");
     const candidate = path.join(root, "candidate");
     const plugin = path.join(root, "payload");
@@ -41,16 +41,16 @@ it("normalizes external data before real producer Doctor admission without new a
     });
     await fs.writeFile(path.join(plugin, "index.js"), "export default {};\n");
     await fs.writeFile(path.join(modules, "dependency", "package.json"), '{"name":"dependency"}');
-    await fs.symlink(candidate, path.join(modules, "aurotrone"), "dir");
+    await fs.symlink(candidate, path.join(modules, "max"), "dir");
     await fs.symlink(modules, path.join(plugin, "node_modules"), "dir");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { entries: { main: {} } },
       plugins: {
         installs: { example: { source: "path", sourcePath: locator, installPath: locator } },
       },
     };
-    openAurotroneStateDatabase({ env: source.env });
-    closeAurotroneStateDatabaseForTest();
+    openMaxStateDatabase({ env: source.env });
+    closeMaxStateDatabaseForTest();
     const rehearsal = await prepareUpdateCandidateRehearsal({
       config,
       stateDir: source.stateDir,
@@ -61,11 +61,11 @@ it("normalizes external data before real producer Doctor admission without new a
       await rehearsal.prepareRuntime(() => {});
       const params: Parameters<typeof inspectPreparedDoctorRehearsal>[0] = {
         ...rehearsal,
-        env: { ...rehearsal.env, AUROTRONE_UPDATE_IN_PROGRESS: "0" },
+        env: { ...rehearsal.env, MAX_UPDATE_IN_PROGRESS: "0" },
         assertCurrent() {},
       };
       const raw = await fs.readFile(rehearsal.configPath, "utf8");
-      const copied: AurotroneConfig = JSON.parse(raw);
+      const copied: MaxConfig = JSON.parse(raw);
       const alias = copied.plugins!.installs!.example!.installPath!;
       expect((await fs.lstat(alias)).isSymbolicLink()).toBe(true);
       expect(
@@ -85,25 +85,25 @@ it("normalizes external data before real producer Doctor admission without new a
       for (const key of [
         "HOME",
         "USERPROFILE",
-        "AUROTRONE_HOME",
-        "AUROTRONE_STATE_DIR",
+        "MAX_HOME",
+        "MAX_STATE_DIR",
         "TMPDIR",
         "TMP",
         "TEMP",
-        "AUROTRONE_CONFIG_PATH",
-        "AUROTRONE_WORKSPACE_DIR",
+        "MAX_CONFIG_PATH",
+        "MAX_WORKSPACE_DIR",
         "XDG_CONFIG_HOME",
         "XDG_CACHE_HOME",
         "XDG_DATA_HOME",
         "XDG_STATE_HOME",
-        "AUROTRONE_SKIP_CHANNELS",
-        "AUROTRONE_SKIP_PROVIDERS",
-        "AUROTRONE_SKIP_CRON",
-        "AUROTRONE_SKIP_GMAIL_WATCHER",
-        "AUROTRONE_SKIP_CANVAS_HOST",
-        "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-        "AUROTRONE_SKIP_STARTUP_MODEL_PREWARM",
-        "AUROTRONE_NO_AUTO_UPDATE",
+        "MAX_SKIP_CHANNELS",
+        "MAX_SKIP_PROVIDERS",
+        "MAX_SKIP_CRON",
+        "MAX_SKIP_GMAIL_WATCHER",
+        "MAX_SKIP_CANVAS_HOST",
+        "MAX_SKIP_BROWSER_CONTROL_SERVER",
+        "MAX_SKIP_STARTUP_MODEL_PREWARM",
+        "MAX_NO_AUTO_UPDATE",
         "NODE_DISABLE_COMPILE_CACHE",
       ]) {
         const original = params.env[key];

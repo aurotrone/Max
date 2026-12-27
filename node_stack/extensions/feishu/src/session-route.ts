@@ -2,8 +2,8 @@ import {
   buildChannelOutboundSessionRoute,
   stripChannelTargetPrefix,
   type ChannelOutboundSessionRouteParams,
-} from "aurotrone/plugin-sdk/channel-core";
-import { captureChannelReadAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+} from "max/plugin-sdk/channel-core";
+import { captureChannelReadAuthority } from "max/plugin-sdk/fetch-runtime";
 import { resolveFeishuAccount } from "./accounts.js";
 import { resolveFeishuChatType } from "./chat-type.js";
 import { getChatInfo, getChatMembers } from "./chat.js";

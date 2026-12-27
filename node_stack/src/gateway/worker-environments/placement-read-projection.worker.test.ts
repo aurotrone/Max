@@ -4,13 +4,13 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { requireMaxStateDatabaseIdentity } from "../../state/max-state-db-cache.js";
+import type { MaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -46,8 +46,8 @@ describe("worker placement authority retained boundaries", () => {
       vi.restoreAllMocks();
       try {
         await drainGlobalSingletonLifecycleState();
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         cleanup();
       } finally {
         vi.unstubAllEnvs();
@@ -55,10 +55,10 @@ describe("worker placement authority retained boundaries", () => {
     }),
   );
 
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-projection-"));
-    database = openAurotroneStateDatabase();
+    vi.stubEnv("MAX_STATE_DIR", roots.make("placement-projection-"));
+    database = openMaxStateDatabase();
   });
 
   it("derives inference from an environment with a recorded resource receipt", async () => {
@@ -100,7 +100,7 @@ describe("worker placement authority retained boundaries", () => {
     const scheduler = createTestGatewayScheduler(time.clock);
     const node = createNodeWorkerBundleTestNode();
     node.workerHost.bundleRetention = 1;
-    const build = { bundleHash: "b".repeat(64), aurotroneVersion: "2026.10.10" };
+    const build = { bundleHash: "b".repeat(64), maxVersion: "2026.10.10" };
     const preparing = createDeferred();
     const prepared = createDeferred<typeof build>();
     let holdPreparation = false;
@@ -198,7 +198,7 @@ describe("worker placement authority retained boundaries", () => {
       gatewayInstanceId: "previous-gateway",
       recoveryRequestedAtMs: 11,
       workspaceAcceptedAtMs: 12,
-      stagedResultRef: "refs/aurotrone/worker-results/reclaimed",
+      stagedResultRef: "refs/max/worker-results/reclaimed",
       createdAtMs: 0,
     });
     database.db
@@ -271,16 +271,16 @@ describe("worker placement authority retained boundaries", () => {
     const { store, placement, identity } = await activePlacement("pending");
     const claim = await store.claimTurn(placementClaim(placement, "pending"));
     await store.markWorkspaceResultPending(claim);
-    const stagedResultRef = `refs/aurotrone/worker-results/${claim.claimId}`;
+    const stagedResultRef = `refs/max/worker-results/${claim.claimId}`;
     await store.recordStagedWorkspaceResult(claim, stagedResultRef);
     store.recordWorkspaceResultConflict(claim, { paths: ["changed.txt"], stagedResultRef });
     const draining = await store.startWorkspaceResultDrain(claim);
     const pendingResult = (await store.listPendingWorkspaceResultsAsync("pending"))[0];
 
-    vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("placement-projection-other-"));
-    const other = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+    vi.stubEnv("MAX_STATE_DIR", roots.make("placement-projection-other-"));
+    const other = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
     const requested = await other.startDispatch(identity);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
 
     requireNodeSqlite();
     const counters = observeMainThreadSql({ includeClose: true });
@@ -300,7 +300,7 @@ describe("worker placement authority retained boundaries", () => {
       (await other.readProjection([identity.sessionId])).placements.get(identity.sessionId),
     ).toEqual(requested);
 
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(await store.readEnvironmentOwner(placement.environmentId)).toMatchObject({
       sessionId: identity.sessionId,
       state: "draining",
@@ -363,7 +363,7 @@ describe("worker placement authority retained boundaries", () => {
           gatewayInstanceId: "previous-gateway",
           recoveryRequestedAtMs: current ? null : 11,
           workspaceAcceptedAtMs: null,
-          stagedResultRef: current ? null : `refs/aurotrone/worker-results/${sessionId}`,
+          stagedResultRef: current ? null : `refs/max/worker-results/${sessionId}`,
           ...(repositoryColumn && current ? { repositoryWorkspaceId } : {}),
           createdAtMs: 0,
         });
@@ -534,7 +534,7 @@ describe("worker placement authority retained boundaries", () => {
         runId: "settling-run",
       });
       const placement = store.get(session.sessionId)!;
-      const identity = requireAurotroneStateDatabaseIdentity({ db: database.db });
+      const identity = requireMaxStateDatabaseIdentity({ db: database.db });
       for (const settlement of ["rollback", "commit", "invalidate"] as const) {
         const sessionRead = await store.prepareRuntimeRefresh(session.sessionId);
         const publication = stagePlacementTurnClaimWorkerPublication(
@@ -563,7 +563,7 @@ describe("worker placement authority retained boundaries", () => {
       }
       const closing = await store.prepareMaintenancePlacements();
       try {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         expect(() => closing.assertCurrent()).toThrow();
       } finally {
         closing.release();

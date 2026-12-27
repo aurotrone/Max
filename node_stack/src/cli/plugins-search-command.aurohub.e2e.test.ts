@@ -83,7 +83,7 @@ it("keeps plugin discovery separate from skills and surfaces empty and failed lo
   signal,
 }) => {
   const { baseUrl, root } = await startFixtureServer(signal);
-  vi.stubEnv("AUROTRONE_AUROHUB_URL", baseUrl);
+  vi.stubEnv("MAX_AUROHUB_URL", baseUrl);
   vi.stubEnv("AUROHUB_CONFIG_PATH", path.join(root, "missing-config.json"));
   vi.stubEnv("AUROHUB_TOKEN", undefined);
   vi.stubEnv("AUROHUB_AUTH_TOKEN", undefined);

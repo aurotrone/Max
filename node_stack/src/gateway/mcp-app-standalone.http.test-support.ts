@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 import { Readable } from "node:stream";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, vi } from "vitest";
 import * as httpFixture from "../../test/helpers/gateway-integration-fixtures.js";
 import type { SessionEntry } from "../config/sessions/types.js";
@@ -79,7 +79,7 @@ export const policyContext = { getRuntimeConfig: () => policyConfig };
 export const policyEntry: SessionEntry = { sessionId: "runtime-session", updatedAt: 1 };
 export const policyServer: McpServerConfig = { command: "demo" };
 const ports = { gatewayPort: 18_789, sandboxPort: 18_790, policyContext };
-const viewPath = "/__aurotrone__/mcp-app/view";
+const viewPath = "/__max__/mcp-app/view";
 const catalog = appCatalog(
   "demo",
   [
@@ -192,7 +192,7 @@ export async function startStandaloneHttp(
 }
 
 export async function createSerializedHost(options: StandaloneHostBrowserOptions = {}) {
-  const shell = await request({ url: "/__aurotrone__/mcp-app" });
+  const shell = await request({ url: "/__max__/mcp-app" });
   const source = expectDefined(
     /<script>([\s\S]+)<\/script>/u.exec(String(shell.end.mock.calls[0]?.[0]))?.[1],
     "standalone shell script missing",

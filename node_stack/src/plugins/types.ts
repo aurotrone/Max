@@ -60,16 +60,16 @@ export type {
   ProviderThinkingProfile,
 } from "./provider-thinking.types.js";
 export type {
-  AurotronePluginActiveModelContext,
-  AurotronePluginHookOptions,
-  AurotronePluginToolContext,
-  AurotronePluginToolFactory,
-  AurotronePluginToolOptions,
+  MaxPluginActiveModelContext,
+  MaxPluginHookOptions,
+  MaxPluginToolContext,
+  MaxPluginToolFactory,
+  MaxPluginToolOptions,
 } from "./tool-types.js";
 export type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeHostCommandIo,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeHostCommandIo,
 } from "./types.node-host.js";
 export type {
   PluginWebFetchProviderEntry,

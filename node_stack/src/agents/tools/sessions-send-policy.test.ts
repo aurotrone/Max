@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { upsertAcpSessionMeta } from "../../acp/runtime/session-meta.js";
@@ -7,7 +7,7 @@ import {
   appendTranscriptMessage,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SessionToolsVisibility } from "../../plugin-sdk/session-visibility.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -16,9 +16,9 @@ import {
 } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { truncateToolResultMessage } from "../embedded-agent-runner/tool-result-truncation.js";
 import {
@@ -78,9 +78,9 @@ function configFor(
   options: {
     send?: string[];
     visibility?: SessionToolsVisibility;
-    global?: NonNullable<AurotroneConfig["tools"]>["agentToAgent"];
+    global?: NonNullable<MaxConfig["tools"]>["agentToAgent"];
   } = {},
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -107,7 +107,7 @@ const terminalReply = (text: string) => ({
 });
 const assistantReply = (text: string, id = runId) => ({
   role: "assistant",
-  __aurotrone: { runId: id },
+  __max: { runId: id },
   content: [{ type: "text", text }],
 });
 
@@ -127,7 +127,7 @@ function gatewayMethods() {
 }
 
 function send(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: {
     agentId?: string;
     sessionKey?: string;
@@ -156,12 +156,12 @@ function expectNoDispatch() {
 }
 
 describe("sessions_send directed policy at the tool boundary", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let originalRegistry: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 
   beforeAll(async () => {
     originalRegistry = captureActivePluginRegistrySnapshot();
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
     setRuntimeConfigSnapshot(configFor());
     setActivePluginRegistry(createSessionConversationTestRegistry());
     for (const { key, agentId, sessionId, ...entry } of sessions) {

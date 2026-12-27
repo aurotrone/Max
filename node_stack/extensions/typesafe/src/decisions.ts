@@ -1,9 +1,9 @@
-import type { DecisionProviderV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveProviderRequestHeaders } from "aurotrone/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
-import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import type { DecisionProviderV2, DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveProviderRequestHeaders } from "max/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "max/plugin-sdk/provider-request-headers";
+import { resolveSecretInputString } from "max/plugin-sdk/secret-input";
+import manifest from "../max.plugin.json" with { type: "json" };
 import { hasCredentials, providerBaseUrl, type RuntimeConfig } from "./config.js";
 import { translateTypeSafeDecisionBatch } from "./decision-codec.js";
 

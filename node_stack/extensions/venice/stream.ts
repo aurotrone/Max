@@ -1,9 +1,9 @@
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import {
   createPayloadPatchStreamWrapper,
   normalizeOpenAICompatibleReasoningReplay,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function stringifyHistoricalValue(value: unknown): string {
   if (typeof value === "string") {

@@ -1,5 +1,5 @@
 import { isRedactedSecretValue } from "../config/redact-sentinel.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthToken } from "../gateway/auth-token-resolution.js";
 import { resolveGatewayAuth } from "../gateway/auth.js";
@@ -11,7 +11,7 @@ import { getSkippedExecRefStaticError } from "../secrets/exec-resolution-policy.
 import type { HealthCheckContext, HealthFinding } from "./health-checks.js";
 
 function buildGatewayTokenSecretRefUnavailableMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ref: SecretRef;
   unresolvedRefReason?: string;
 }): string {
@@ -96,9 +96,9 @@ export async function detectGatewayAuthHealth(
         path: "gateway.auth.token",
         fixHint:
           redacted && gatewayTokenRef.source === "store"
-            ? `Run \`aurotrone doctor --fix\` to regenerate secret store entry "${gatewayTokenRef.id}", then restart the Gateway and reconnect or re-pair devices with the new token.`
+            ? `Run \`max doctor --fix\` to regenerate secret store entry "${gatewayTokenRef.id}", then restart the Gateway and reconnect or re-pair devices with the new token.`
             : gatewayTokenRef.source === "exec"
-              ? "Run `aurotrone doctor --allow-exec` to verify exec SecretRefs during doctor, or `aurotrone secrets audit --allow-exec` to audit all exec SecretRefs."
+              ? "Run `max doctor --allow-exec` to verify exec SecretRefs during doctor, or `max secrets audit --allow-exec` to audit all exec SecretRefs."
               : "Resolve or rotate the external secret source, then rerun doctor.",
       },
     ];
@@ -118,7 +118,7 @@ export async function detectGatewayAuthHealth(
           : "Gateway auth is off or missing a token.",
       path: "gateway.auth.token",
       fixHint:
-        "Run `aurotrone doctor --fix --generate-gateway-token` to generate a token, then restart the Gateway.",
+        "Run `max doctor --fix --generate-gateway-token` to generate a token, then restart the Gateway.",
     },
   ];
 }

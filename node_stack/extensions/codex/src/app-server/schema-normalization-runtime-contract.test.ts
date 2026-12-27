@@ -3,7 +3,7 @@ import {
   createParameterFreeTool,
   createPermissiveTool,
   normalizedParameterFreeSchema,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, expect, it } from "vitest";
 import { threadStartResult } from "./codex-app-server.test-fixtures.js";
 import type { CodexThreadStartParams as StartParams } from "./protocol.js";
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(resetThreadLifecycleTestFixtures);
 
 it("preserves canonical specs and replaces threads when the tool catalog or schema changes", async () => {
-  const root = tempDirs.make("aurotrone-codex-schema-contract-");
+  const root = tempDirs.make("max-codex-schema-contract-");
   const cwd = path.join(root, "workspace");
   const bindingStore = createCodexTestBindingStore();
   let nextThreadId = 1;
@@ -61,11 +61,11 @@ it("preserves canonical specs and replaces threads when the tool catalog or sche
     approvalPolicy: "never",
     approvalsReviewer: "user",
     sandbox: "workspace-write",
-    serviceName: "Aurotrone",
+    serviceName: "Max",
     experimentalRawEvents: true,
   });
   expect(payload()?.modelProvider).toBeUndefined();
-  expect(payload()?.developerInstructions).toEqual(expect.stringContaining("Aurotrone"));
+  expect(payload()?.developerInstructions).toEqual(expect.stringContaining("Max"));
   expect(
     (await start([{ ...tool, inputSchema: createPermissiveTool("message").parameters }])).threadId,
   ).toBe("thread-3");

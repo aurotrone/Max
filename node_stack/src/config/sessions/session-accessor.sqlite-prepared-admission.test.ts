@@ -3,24 +3,24 @@ import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import type { WorkerOptions } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readSessionArchiveText } from "../../../test/helpers/session-archive.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen as cachedDatabase,
-  openAurotroneAgentDatabase as openDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync as closeDatabase,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen as cachedDatabase,
+  openMaxAgentDatabase as openDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { setRuntimeConfigSnapshot } from "../config.js";
 import {
   loadSessionEntryReadOnly as readEntry,
@@ -134,10 +134,10 @@ const { releases, own, releaseAndSettle, invalidateAdmission, makeRoot, cleanup 
 
 afterEach(async () => {
   await releaseAndSettle();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   hooks.fork = undefined;
   hooks.afterMaterialize = undefined;
   hooks.integrityChecks = undefined;
@@ -153,7 +153,7 @@ function fixture() {
   const root = makeRoot("prepared-writer-admission-");
   const input = {
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: root },
+    env: { MAX_STATE_DIR: root },
     sessionKey: "agent:main:prepared-admission",
   };
   replaceEntry(input, { sessionId: "original", updatedAt: Date.now() });
@@ -223,7 +223,7 @@ async function closeWorkerForIntegrityAdmission(f: Fixture) {
 function evictCachedHandle(f: Fixture) {
   const database = cachedDatabase(f.options);
   assert(database, "Fixture lost its cached handle before eviction");
-  closeCachedAurotroneAgentDatabase(database);
+  closeCachedMaxAgentDatabase(database);
   expect(database.db.isOpen).toBe(false);
 }
 

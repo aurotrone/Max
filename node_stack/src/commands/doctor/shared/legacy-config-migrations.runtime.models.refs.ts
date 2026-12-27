@@ -439,7 +439,7 @@ export function rewriteModelRefs(
 }
 
 export const MODEL_REF_CANONICALIZATION_MESSAGE =
-  'Configured model refs use noncanonical spellings; run "aurotrone doctor --fix" to normalize them.';
+  'Configured model refs use noncanonical spellings; run "max doctor --fix" to normalize them.';
 
 export function rewriteKnownModelRefs(
   value: unknown,

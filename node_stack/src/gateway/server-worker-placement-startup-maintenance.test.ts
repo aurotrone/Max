@@ -9,11 +9,11 @@ import { applySessionEntryLifecycleMutation } from "../config/sessions/session-a
 import { prepareSessionMaintenancePreservation } from "../config/sessions/store-maintenance-preserve.js";
 import { resolveMaintenanceConfigFromInput } from "../config/sessions/store-maintenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   preservedSessionKeys,
   startPlacementRuntime as startMaintenanceRuntime,
@@ -192,8 +192,8 @@ async function expectWorkerPreservation(storePath: string, keys: string[]) {
 
 describe("worker placement session maintenance ownership", () => {
   it("prepares and recaptures placement preservation without caller-thread SQL", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const store = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const store = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
       const placement = await store.startDispatch({
         sessionId: "preserved-placement",
         sessionKey: "agent:main:preserved-placement",
@@ -206,7 +206,7 @@ describe("worker placement session maintenance ownership", () => {
       const sidecar = await startMaintenanceRuntime(runtime);
       try {
         await expectWorkerPreservation(
-          resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+          resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
           [placement.sessionKey],
         );
       } finally {
@@ -218,8 +218,8 @@ describe("worker placement session maintenance ownership", () => {
   it.each(["claim", "release", "dispatch"] as const)(
     "preserves worker-owned session data during a concurrent %s",
     async (publication) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-        const database = openAurotroneStateDatabase();
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
+        const database = openMaxStateDatabase();
         const store = createWorkerSessionPlacementStore({ database });
         const identity = {
           sessionId: "concurrent-worker-session",
@@ -237,7 +237,7 @@ describe("worker placement session maintenance ownership", () => {
           runId: "concurrent-worker-run",
         };
         let claim = publication === "release" && turn ? await store.claimTurn(turn) : undefined;
-        const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+        const storePath = resolveMaxAgentSqlitePath({ agentId: "main", env: state.env });
         const preservedEntry = { sessionId: identity.sessionId, updatedAt: 1 };
         await seedEntry({ ...identity, storePath, env: state.env }, preservedEntry);
         const preservedSnapshot = loadSessionEntryReadOnly({
@@ -252,10 +252,10 @@ describe("worker placement session maintenance ownership", () => {
         const sidecar = await startMaintenanceRuntime(runtime);
         await using runtimeCleanup = new AsyncDisposableStack();
         runtimeCleanup.defer(() => sidecar.stop());
-        const read = stateReads.executeExistingAurotroneStateRead;
+        const read = stateReads.executeExistingMaxStateRead;
         let preservationReads = 0;
         const interleave = vi
-          .spyOn(stateReads, "executeExistingAurotroneStateRead")
+          .spyOn(stateReads, "executeExistingMaxStateRead")
           .mockImplementation(async (...args) => {
             const result = await read(...args);
             if (args[1].type === "workers.placementPreservation" && ++preservationReads === 1) {
@@ -310,8 +310,8 @@ describe("worker placement session maintenance ownership", () => {
   it.each(["local claim", "local release", "worker dispatch"] as const)(
     "admits a fresh lifecycle upsert during an unrelated %s",
     async (publication) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-        const store = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
+      await withMaxTestState({ scenario: "minimal" }, async (state) => {
+        const store = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
         const localTurn = {
           sessionId: "unrelated-local-session",
           sessionKey: "agent:codex:unrelated-local-session",
@@ -353,7 +353,7 @@ describe("worker placement session maintenance ownership", () => {
         const scope = {
           agentId: "main",
           env: state.env,
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
           sessionKey: "agent:main:fresh-local-session",
         };
         try {
@@ -373,8 +373,8 @@ describe("worker placement session maintenance ownership", () => {
   );
 
   it("retains a configured-store repository base after its placement manifest advances", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = state.path("custom-sessions", "aurotrone-agent.sqlite");
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = state.path("custom-sessions", "max-agent.sqlite");
       const cfg = { session: { store: storePath } };
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot({});
@@ -386,7 +386,7 @@ describe("worker placement session maintenance ownership", () => {
       const repository = await repositories.create({
         agentId: placement.agentId,
         sessionKey: placement.sessionKey,
-        url: "https://github.com/aurotrone/fixture.git",
+        url: "https://github.com/max/fixture.git",
         assertCurrent: () => {},
       });
       await repositories.bindBase({

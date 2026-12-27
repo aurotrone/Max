@@ -1,5 +1,5 @@
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
 import {
   asProviderUsageObject,
   buildUsageErrorSnapshot,
@@ -9,7 +9,7 @@ import {
   parseProviderUsageNonNegativeNumber,
   type ProviderUsageSnapshot,
   type UsageWindow,
-} from "aurotrone/plugin-sdk/provider-usage";
+} from "max/plugin-sdk/provider-usage";
 import { OLLAMA_DEFAULT_API_KEY } from "./defaults.js";
 
 const MAX_BALANCE_RESPONSE_BYTES = 64 * 1024;

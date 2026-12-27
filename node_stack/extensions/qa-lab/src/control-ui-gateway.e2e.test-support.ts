@@ -1,12 +1,12 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { BrowserContextOptions, Page } from "playwright";
 import { createQaLiveLaneGateway } from "./live-transports/shared/live-gateway.runtime.ts";
 
 type GatewayOwner = ReturnType<typeof createQaLiveLaneGateway>;
 type GatewayOverrides = Pick<Parameters<GatewayOwner["start"]>[0], "command" | "mutateConfig">;
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 export function startControlUiGateway(
   owner: GatewayOwner,
@@ -41,9 +41,9 @@ export async function authenticateControlUi(page: Page, gateway: { wsUrl: string
     ({ gatewayUrl, token }) => {
       (
         window as Window & {
-          __AUROTRONE_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string; token: string };
+          __MAX_NATIVE_CONTROL_AUTH__?: { gatewayUrl: string; token: string };
         }
-      )["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token };
+      )["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl, token };
     },
     { gatewayUrl: gateway.wsUrl, token: gateway.token },
   );

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
 import { afterEach, expect, it, vi } from "vitest";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
@@ -32,8 +32,8 @@ afterEach(async () => {
 });
 
 function createPairingFixture() {
-  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-scoped-pairing-"));
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-scoped-pairing-"));
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   setLoggerOverride({
     level: "warn",
     consoleLevel: "silent",
@@ -94,7 +94,7 @@ it("keeps the pairing lifecycle and hooks bound to one account despite replaceme
     expect.objectContaining({ channelId: "demo", ...hookScope }),
   );
   expect(replies).toHaveLength(1);
-  expect(replies[0]).toContain(`aurotrone pairing approve demo ${alpha.code}`);
+  expect(replies[0]).toContain(`max pairing approve demo ${alpha.code}`);
   await expect(pairing.upsertPairingRequest(request)).resolves.toEqual({
     code: alpha.code,
     created: false,

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import {
@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawn: mocks.spawn },
@@ -407,8 +407,8 @@ it.each(["unsupported", "indeterminate"])(
 );
 
 it("keeps secure child-only credentials across serve failures without downgrade", async () => {
-  vi.stubEnv("AUROTRONE_GOG_WATCH_PUSH_TOKEN", "inherited-push");
-  vi.stubEnv("AUROTRONE_GOG_WATCH_HOOK_TOKEN", "inherited-hook");
+  vi.stubEnv("MAX_GOG_WATCH_PUSH_TOKEN", "inherited-push");
+  vi.stubEnv("MAX_GOG_WATCH_HOOK_TOKEN", "inherited-hook");
   try {
     const children = await startMockWatcher();
     childAt(children).exit(2);
@@ -419,12 +419,12 @@ it("keeps secure child-only credentials across serve failures without downgrade"
       expect(args).not.toContain("push-token");
       expect(args).not.toContain("hook-token");
       expect(options.env).toMatchObject({
-        AUROTRONE_GOG_WATCH_PUSH_TOKEN: "push-token",
-        AUROTRONE_GOG_WATCH_HOOK_TOKEN: "hook-token",
+        MAX_GOG_WATCH_PUSH_TOKEN: "push-token",
+        MAX_GOG_WATCH_HOOK_TOKEN: "hook-token",
       });
     }
-    expect(process.env.AUROTRONE_GOG_WATCH_PUSH_TOKEN).toBe("inherited-push");
-    expect(process.env.AUROTRONE_GOG_WATCH_HOOK_TOKEN).toBe("inherited-hook");
+    expect(process.env.MAX_GOG_WATCH_PUSH_TOKEN).toBe("inherited-push");
+    expect(process.env.MAX_GOG_WATCH_HOOK_TOKEN).toBe("inherited-hook");
   } finally {
     vi.unstubAllEnvs();
   }

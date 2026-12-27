@@ -2,11 +2,11 @@ import crypto from "node:crypto";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { createOneTimeTicketStore } from "../../shared/one-time-ticket-store.js";
 
-export const NOVNC_PASSWORD_ENV_KEY = "AUROTRONE_BROWSER_NOVNC_PASSWORD"; // pragma: allowlist secret
+export const NOVNC_PASSWORD_ENV_KEY = "MAX_BROWSER_NOVNC_PASSWORD"; // pragma: allowlist secret
 const NOVNC_TOKEN_TTL_MS = 60 * 1000;
 const NOVNC_PASSWORD_LENGTH = 8;
 const NOVNC_PASSWORD_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";

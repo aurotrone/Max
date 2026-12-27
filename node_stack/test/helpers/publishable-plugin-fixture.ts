@@ -22,7 +22,7 @@ export function writePublishablePluginFixture(
   options: PublishablePluginFixtureOptions,
 ) {
   const extensionId = options.extensionId ?? "demo-plugin";
-  const packageName = options.packageName ?? `@aurotrone/${extensionId}`;
+  const packageName = options.packageName ?? `@max/${extensionId}`;
   const packageDir = join(repoDir, "extensions", extensionId);
   const publishToNpm = options.publishTo === "npm" || options.publishTo === "both";
   const publishToAuroHub = options.publishTo === "aurohub" || options.publishTo === "both";
@@ -40,16 +40,16 @@ export function writePublishablePluginFixture(
     type: "module",
     repository: {
       type: "git",
-      url: "https://github.com/aurotrone/aurotrone",
+      url: "https://github.com/max/Max",
     },
     ...(options.dependency
       ? { dependencies: { [options.dependency.packageName]: options.dependency.version } }
       : {}),
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       compat: { pluginApi: `>=${options.version}` },
       build: {
-        aurotroneVersion: options.version,
+        maxVersion: options.version,
         ...(options.bundledDist ? { bundledDist: true } : {}),
       },
       install: { npmSpec: packageName },
@@ -72,7 +72,7 @@ export function writePublicRuntimeSurfacePluginFixture(repoDir: string) {
   for (const entry of ["api.ts", "runtime-api.ts"]) {
     writeFileSync(join(packageDir, entry), "export {};\n");
   }
-  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), { id: extensionId });
+  writeJsonFile(join(packageDir, "max.plugin.json"), { id: extensionId });
   mkdirSync(join(packageDir, "assets"));
   writeFileSync(join(packageDir, "assets", "icon.png"), "");
   writeFileSync(

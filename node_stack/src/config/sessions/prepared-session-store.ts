@@ -7,7 +7,7 @@ import {
   type SessionTranscriptTargetBinding,
 } from "./transcript-target-binding.js";
 
-const observedDatabase = Symbol.for("aurotrone.transcript.observed-database");
+const observedDatabase = Symbol.for("max.transcript.observed-database");
 
 type Target = SessionTranscriptTargetBinding & {
   [observedDatabase]?: {

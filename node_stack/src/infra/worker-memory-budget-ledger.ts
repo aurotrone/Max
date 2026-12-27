@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import type { WorkerPoolMemoryBudget } from "@aurotrone/worker-runtime";
+import type { WorkerPoolMemoryBudget } from "@max/worker-runtime";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import { sharedHostSqliteKeys } from "./shared-worker-host.types.js";
@@ -8,8 +8,8 @@ import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 const MiB = 1024 ** 2;
 const estimateMiB: Record<string, number> = {
   "gateway-state-owner-heartbeat.worker.js": 10,
-  "aurotrone-state-lease-heartbeat.worker.js": 19,
-  "aurotrone-state-read.worker.js": 37,
+  "max-state-lease-heartbeat.worker.js": 19,
+  "max-state-read.worker.js": 37,
   "plugin-generation-preparation.worker.js": 20,
   "prepared-model-catalog.worker.js": 19,
   "provider-prompt-state.worker.js": 10,
@@ -25,7 +25,7 @@ const DEFAULT_ESTIMATE_MIB = 62;
 const estimateBytes = (script: string) => (estimateMiB[script] ?? DEFAULT_ESTIMATE_MIB) * MiB;
 
 export const workerMemoryPoolFloor = (script: string, maxWorkers: number) =>
-  Math.min(maxWorkers, script === "aurotrone-state-read.worker.js" ? 2 : 1);
+  Math.min(maxWorkers, script === "max-state-read.worker.js" ? 2 : 1);
 
 export type HostedSlotPredicate = (url: string, key?: string) => boolean;
 
@@ -71,14 +71,14 @@ export type WorkerMemoryBudgetSnapshot = {
   families: Array<{ family: string; growth: number } & Omit<Family, "growth">>;
 };
 
-const events = channel("aurotrone.worker.budget");
+const events = channel("max.worker.budget");
 const log = createSubsystemLogger("gateway/resources");
 function directFloors(hosted: HostedSlotPredicate): Record<string, number> {
   const sqliteStore = resolveRuntimeProcessEntrypointUrl("sqliteStore").href;
   return {
     "worker-native-lifecycle.worker.js": 1,
     "gateway-state-owner-heartbeat.worker.js": 1,
-    "aurotrone-state-lease-heartbeat.worker.js": 1,
+    "max-state-lease-heartbeat.worker.js": 1,
     "sqlite-store.worker.js":
       resolveSqliteBrokerWorkerCount() +
       1 -

@@ -1,6 +1,6 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe, truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CronRunLogEntry as CronRunLogWireEntry } from "../../packages/gateway-protocol/src/schema/cron.types.js";
 
 type CronRunDiagnostics = NonNullable<CronRunLogWireEntry["diagnostics"]>;

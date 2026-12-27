@@ -1,8 +1,8 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import type { GatewayIngressPrincipal } from "aurotrone/plugin-sdk/gateway-ingress";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import type { GatewayIngressPrincipal } from "max/plugin-sdk/gateway-ingress";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { identityFromPrivateKey, RelayError } from "./protocol.js";
 
 export type RelayGrantAuthority = {
@@ -28,7 +28,7 @@ const OWNER_AUTHORITY: RelayGrantAuthority = {
 function stateError(): RelayError {
   return new RelayError(
     "unavailable",
-    "MCP relay state is missing or invalid. Restore a valid Aurotrone state backup before enabling the plugin again.",
+    "MCP relay state is missing or invalid. Restore a valid Max state backup before enabling the plugin again.",
   );
 }
 
@@ -197,7 +197,7 @@ export class RelayState {
     if (!active) {
       throw new RelayError(
         "grant_revoked",
-        "This connection was revoked. Run aurotrone mcp-relay pair and connect again.",
+        "This connection was revoked. Run max mcp-relay pair and connect again.",
       );
     }
     return active.lifetime.signal;
@@ -225,7 +225,7 @@ export class RelayState {
     if (issuerGrantId !== undefined && !issuer) {
       throw new RelayError(
         "grant_revoked",
-        "This connection was revoked. Run aurotrone mcp-relay pair and connect again.",
+        "This connection was revoked. Run max mcp-relay pair and connect again.",
       );
     }
     const code = issuer

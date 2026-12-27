@@ -37,13 +37,13 @@ import {
   type WorkboardWorkerLog,
   type WorkboardWorkerProtocol,
   type WorkboardWorkspace,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import {
   resolveIntegerOption,
   resolveOptionalIntegerOption,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { definedFields } from "../record-fields.js";
 import {
   MAX_ATTACHMENT_BYTES,

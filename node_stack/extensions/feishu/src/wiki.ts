@@ -1,7 +1,7 @@
-import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import { optionalPositiveIntegerSchema } from "max/plugin-sdk/channel-actions";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
 import { Type } from "typebox";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { registerFeishuTool } from "./tool-registration.js";
 import { feishuExternalToolResult as jsonResult, unknownToolActionResult } from "./tool-result.js";
@@ -45,7 +45,7 @@ function readWikiPageSize(params: Record<string, unknown>): number {
   );
 }
 
-export function registerFeishuWikiTools(api: AurotronePluginApi) {
+export function registerFeishuWikiTools(api: MaxPluginApi) {
   registerFeishuTool(api, {
     family: "wiki",
     name: "feishu_wiki",

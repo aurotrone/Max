@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { registerListener } from "../shared/listeners.js";
 import type { ExecApprovalDecision } from "./exec-approvals-core.js";
@@ -38,7 +38,7 @@ export type ApprovalDecisionEvent = Readonly<{
 }>;
 
 const state = resolveGlobalSingleton(
-  Symbol.for("aurotrone.approvalDecisionEvents"),
+  Symbol.for("max.approvalDecisionEvents"),
   () => ({
     sources: new WeakMap<object, ApprovalAuditSource>(),
     reviewers: new WeakMap<object, string>(),

@@ -29,7 +29,7 @@ async function runProof(repoRoot: string, appendLog: (text: string) => void) {
   await runQaGatewayFixture(
     async () => {
       assert.equal(
-        process.env.AUROTRONE_TESTBOX,
+        process.env.MAX_TESTBOX,
         "1",
         "Retention proof requires a disposable Testbox",
       );

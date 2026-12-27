@@ -16,10 +16,10 @@ import {
   type SelectedSessionActorStorageBinding,
 } from "../config/sessions/session-actor-storage-binding.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as gatewayCreation from "../gateway/session-create-service.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
   createOwnershipHarness,
   createOwnershipRegistry,
@@ -78,13 +78,13 @@ function observeSql() {
 
 beforeAll(() => {
   stateDir = path.join(dirs.make("plugin-incognito-"), "state");
-  storePath = resolveIncognitoAurotroneAgentSqlitePath({
+  storePath = resolveIncognitoMaxAgentSqlitePath({
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: stateDir },
+    env: { MAX_STATE_DIR: stateDir },
   });
 });
 
-beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", stateDir));
+beforeEach(() => vi.stubEnv("MAX_STATE_DIR", stateDir));
 
 afterAll(() => {
   memorySessionActorOwners.closeDatabase({ agentId: "main", path: storePath });
@@ -135,11 +135,11 @@ it("classifies sandbox authority from its captured actor despite a different con
     updatedAt: 1,
     sandbox: "required",
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     session: {
-      store: resolveIncognitoAurotroneAgentSqlitePath({
+      store: resolveIncognitoMaxAgentSqlitePath({
         agentId: "main",
-        env: { AUROTRONE_STATE_DIR: dirs.make("plugin-sandbox-other-root-") },
+        env: { MAX_STATE_DIR: dirs.make("plugin-sandbox-other-root-") },
       }),
     },
     agents: {

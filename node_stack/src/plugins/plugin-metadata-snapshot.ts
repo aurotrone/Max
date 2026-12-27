@@ -1,7 +1,7 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { findSnapshotModelDisplayName } from "../agents/model-catalog-manifest.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getActiveDiagnosticsTimelineSpan,
   measureDiagnosticsTimelineSpanSync,
@@ -139,7 +139,7 @@ export function isPluginMetadataSnapshotCompatible(params: {
     PluginMetadataSnapshot,
     "configFingerprint" | "index" | "pluginIds" | "policyHash" | "workspaceDir"
   >;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
 }): boolean {
@@ -467,7 +467,7 @@ function loadCachedPluginMetadataSnapshot(
 
 export function completePluginMetadataSnapshot(params: {
   snapshot?: PluginMetadataSnapshot;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
 }): PluginMetadataSnapshot | undefined {

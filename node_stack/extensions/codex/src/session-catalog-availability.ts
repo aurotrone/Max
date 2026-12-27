@@ -1,5 +1,5 @@
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { withTimeout } from "./app-server/timeout.js";
 import {
   compareCodexCatalogRows,

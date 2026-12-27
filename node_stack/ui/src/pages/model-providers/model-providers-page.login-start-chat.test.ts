@@ -157,11 +157,11 @@ it.each([
             models: [
               model("best", { provider: "other", recommended: true, available: true }),
               model("old", { recommended: true, available: false }),
-              model("best", { agentRuntime: { id: "aurotrone", source: runtimeSource } }),
+              model("best", { agentRuntime: { id: "max", source: runtimeSource } }),
               model("second"),
             ],
           } satisfies ModelCatalogResult)
-        : method === "aurotrone.setup.welcome"
+        : method === "max.setup.welcome"
           ? {
               sessionKey: welcome === "declined" ? null : "agent:writer:dashboard:welcome",
               agentId: "writer",
@@ -240,16 +240,16 @@ it.each([
       await waitForSolid(() =>
         expect(context.navigate).toHaveBeenCalledWith("chat", {
           pathname: "/chat/writer/dashboard/welcome",
-          search: "?__aurotroneComposerFocus=1",
+          search: "?__maxComposerFocus=1",
         }),
       );
-      expect(request.mock.calls.filter(([method]) => method === "aurotrone.setup.welcome")).toEqual([
-        ["aurotrone.setup.welcome", {}],
+      expect(request.mock.calls.filter(([method]) => method === "max.setup.welcome")).toEqual([
+        ["max.setup.welcome", {}],
       ]);
       expect(create).not.toHaveBeenCalled();
       expect(patch).toHaveBeenCalledExactlyOnceWith(
         "agent:writer:dashboard:welcome",
-        { model: "example/best", agentRuntime: "aurotrone" },
+        { model: "example/best", agentRuntime: "max" },
         expect.objectContaining({ agentId: "writer" }),
       );
       unmountPage(page);
@@ -260,13 +260,13 @@ it.each([
         {
           agentId: "writer",
           model: "example/best",
-          ...(runtimeSource === "model" ? { agentRuntime: "aurotrone" } : {}),
+          ...(runtimeSource === "model" ? { agentRuntime: "max" } : {}),
         },
         { signal: expect.any(AbortSignal) },
       ),
     );
     const welcomeCalls = request.mock.calls.filter(
-      ([method]) => method === "aurotrone.setup.welcome",
+      ([method]) => method === "max.setup.welcome",
     );
     expect(welcomeCalls).toHaveLength(welcome === "declined" ? 1 : 0);
     const button = startChat()!;

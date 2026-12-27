@@ -155,7 +155,7 @@ it.skipIf(process.platform === "win32")(
         // Like a real paired device, the node host also answers command review.
         const pluginRuntime = await prepareNodeHostRuntime({
           config: {},
-          env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "node-state") },
+          env: { ...process.env, MAX_STATE_DIR: path.join(root, "node-state") },
           commands: ["system.run", "system.run.prepare"],
         });
         node = await createPairedNodeWorkerHost({

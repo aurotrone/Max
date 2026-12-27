@@ -61,19 +61,19 @@ vi.mock("../runtime.js", async () => {
   return { defaultRuntime: createInertRuntime(vi) };
 });
 
-const tempRoot = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-gateway-status-route-");
-const configPath = path.join(tempRoot, "aurotrone.json");
+const tempRoot = useAutoCleanupTempDirTracker(afterAll).make("max-gateway-status-route-");
+const configPath = path.join(tempRoot, "max.json");
 fs.writeFileSync(configPath, JSON.stringify({ gateway: { bind: "loopback" } }));
 
 afterAll(() => vi.unstubAllEnvs());
 
 it("keeps plain-config status off the full config runtime", async () => {
-  vi.stubEnv("AUROTRONE_HOME", tempRoot);
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_HOME", tempRoot);
+  vi.stubEnv("MAX_STATE_DIR", tempRoot);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
 
   await expect(
-    tryRouteCli(["node", "aurotrone", "gateway", "status", "--json", "--no-probe"]),
+    tryRouteCli(["node", "max", "gateway", "status", "--json", "--no-probe"]),
   ).resolves.toBe(true);
 
   expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall?.[0]).toMatchObject({

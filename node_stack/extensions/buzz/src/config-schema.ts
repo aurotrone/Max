@@ -2,8 +2,8 @@ import {
   buildChannelConfigSchema,
   GroupPolicySchema,
   MarkdownConfigSchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema } from "max/plugin-sdk/secret-input";
 import { z } from "zod";
 import { BUZZ_CHANNEL_ID_PATTERN } from "./target.js";
 

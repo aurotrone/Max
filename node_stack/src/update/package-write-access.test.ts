@@ -8,7 +8,7 @@ import { canWriteUpdatePackage } from "./package-write-access.js";
 
 let root: string;
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-package-access-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "max-package-access-"));
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -18,7 +18,7 @@ afterEach(async () => {
 it.each([false, true])(
   "checks the package's active write target (launcher=%s)",
   async (launcher) => {
-    const marker = path.join(root, ".aurotrone-launcher");
+    const marker = path.join(root, ".max-launcher");
     if (launcher) {
       await fs.writeFile(marker, "launcher");
     }
@@ -34,7 +34,7 @@ it.each([false, true])(
 
 it("leaves Git and state-owned releases outside the global package check", async () => {
   const access = vi.spyOn(fs, "access");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const env = { MAX_STATE_DIR: root };
   expect(await canWriteUpdatePackage(root, "git", env)).toBe(true);
   expect(
     await canWriteUpdatePackage(path.join(root, "git-install", "releases", "next"), "package", env),
@@ -45,16 +45,16 @@ it("leaves Git and state-owned releases outside the global package check", async
 it("recognizes a managed release through a symlinked state directory", async () => {
   const access = vi.spyOn(fs, "access");
   const link = path.join(root, "link");
-  const release = path.join(root, "real", "git-install", "releases", "r1", "aurotrone");
+  const release = path.join(root, "real", "git-install", "releases", "r1", "max");
   await fs.mkdir(release, { recursive: true });
   await fs.symlink(path.join(root, "real"), link, "junction");
   const managed = await fs.realpath(release);
-  const linked = { AUROTRONE_STATE_DIR: link };
+  const linked = { MAX_STATE_DIR: link };
   expect(await canWriteUpdatePackage(managed, "package", linked)).toBe(true);
-  const slot = path.join(link, "git-install", "aurotrone");
+  const slot = path.join(link, "git-install", "max");
   await fs.symlink(release, slot, "junction");
   expect(await canWriteUpdatePackage(slot, "package", linked)).toBe(true);
-  await markForwarding(managed, path.join(link, "git-install", "aurotrone-launcher.mjs"), linked);
-  await expect(fs.stat(path.join(managed, ".aurotrone-launcher"))).rejects.toThrow();
+  await markForwarding(managed, path.join(link, "git-install", "max-launcher.mjs"), linked);
+  await expect(fs.stat(path.join(managed, ".max-launcher"))).rejects.toThrow();
   expect(access).not.toHaveBeenCalled();
 });

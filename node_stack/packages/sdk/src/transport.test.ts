@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Aurotrone } from "./client.js";
+import { Max } from "./client.js";
 import { createAgentEvent, createChatEvent } from "./client.test-support.js";
 import {
   GatewayClientTransport,
   observeGatewayReconnects,
   takeGatewayResponseReceipt,
 } from "./transport.js";
-import type { GatewayEvent, AurotroneEvent } from "./types.js";
+import type { GatewayEvent, MaxEvent } from "./types.js";
 
 type MockGatewayClientInstance = {
   opts: {
@@ -26,7 +26,7 @@ const gatewayClientMocks = vi.hoisted(() => ({
   instances: [] as MockGatewayClientInstance[],
 }));
 
-vi.mock("@aurotrone/gateway-client", async () => ({
+vi.mock("@max/gateway-client", async () => ({
   mergeChatStreamMessage: (await import("../../gateway-client/src/chat-stream-message.js"))
     .mergeChatStreamMessage,
   GatewayClient: class {
@@ -78,10 +78,10 @@ describe("GatewayClientTransport", () => {
     "retires queued %s baselines across a connection boundary",
     async (stream) => {
       const transport = new GatewayClientTransport();
-      const oc = new Aurotrone({ transport });
+      const oc = new Max({ transport });
       let rawIterator: AsyncIterator<GatewayEvent> | undefined;
-      let freshIterator: AsyncIterator<AurotroneEvent> | undefined;
-      let oldIterator: AsyncIterator<AurotroneEvent> | undefined;
+      let freshIterator: AsyncIterator<MaxEvent> | undefined;
+      let oldIterator: AsyncIterator<MaxEvent> | undefined;
       try {
         const connecting = oc.connect();
         const client = gatewayClientMocks.instances[0];

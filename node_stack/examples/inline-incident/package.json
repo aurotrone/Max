@@ -1,23 +1,23 @@
 {
-  "name": "aurotrone-inline-incident-example",
+  "name": "max-inline-incident-example",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "controlUi": "./control-ui.ts"
   },
   "scripts": {
-    "build": "aurotrone plugins build --root .",
-    "validate": "aurotrone plugins validate --root ."
+    "build": "max plugins build --root .",
+    "validate": "max plugins validate --root ."
   },
   "peerDependencies": {
-    "aurotrone": "*"
+    "max": "*"
   },
   "devDependencies": {
-    "aurotrone": "workspace:*",
+    "max": "workspace:*",
     "esbuild": "0.28.2"
   }
 }

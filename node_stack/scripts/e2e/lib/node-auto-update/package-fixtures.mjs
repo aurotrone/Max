@@ -29,7 +29,7 @@ export function packNodeUpdateFixture({ tarball, root, repository, env, version,
     ],
     { cwd: repository, env, stdio: "pipe" },
   );
-  const output = path.join(root, `aurotrone-${version}.tgz`);
+  const output = path.join(root, `max-${version}.tgz`);
   execFileSync("tar", ["-czf", output, "-C", directory, "package"]);
   return {
     output,

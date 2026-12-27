@@ -6,7 +6,7 @@ export {
   resolveSafeInstallDir,
   safeDirName,
   safePathSegmentHashed,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 export function unscopedPackageName(name: string): string {
   const trimmed = name.trim();
@@ -27,7 +27,7 @@ export function packageNameMatchesId(packageName: string, id: string): boolean {
   return trimmedId === trimmedPackageName || trimmedId === unscopedPackageName(trimmedPackageName);
 }
 
-export const INSTALL_TRANSACTION_DIR_PREFIX = ".aurotrone-install-";
+export const INSTALL_TRANSACTION_DIR_PREFIX = ".max-install-";
 
 export const INSTALL_BASE_CHANGED_ERROR_MESSAGE = "install base directory changed during install";
 

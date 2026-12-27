@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { TalkCatalogResult } from "@aurotrone/gateway-protocol";
+import type { TalkCatalogResult } from "@max/gateway-protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
@@ -62,14 +62,14 @@ const rowTitle = (row: HTMLElement) =>
 type TriggerReply = { triggers: string[] };
 async function voiceWakeFixture(
   write: (index: number) => TriggerReply | Promise<TriggerReply>,
-  read: () => string[] = () => ["aurotrone"],
+  read: () => string[] = () => ["max"],
 ) {
   let writes = 0;
   const voiceWakeRequest = vi.fn(async (method: string) =>
     method === "voicewake.get" ? { triggers: read() } : write(++writes),
   );
   const harness = createTalkMutationHarness({ voiceWakeRequest });
-  await waitForSolid(() => expect(triggerInput(harness.page)?.value).toBe("aurotrone"));
+  await waitForSolid(() => expect(triggerInput(harness.page)?.value).toBe("max"));
   vi.useFakeTimers();
   return {
     ...harness,
@@ -194,11 +194,11 @@ describe("Talk catalog boundaries", () => {
     const initial = createDeferred<TalkCatalogResult>();
     const refresh = createDeferred();
     const { page, request } = createTalkMutationHarness({
-      voiceWakeRequest: async () => ({ triggers: ["aurotrone"] }),
+      voiceWakeRequest: async () => ({ triggers: ["max"] }),
       catalogRequest: (index, catalog) =>
         index === 1 ? initial.promise : index === 2 ? catalog : refresh.promise.then(() => catalog),
     });
-    await waitForSolid(() => expect(triggerInput(page)?.value).toBe("aurotrone"));
+    await waitForSolid(() => expect(triggerInput(page)?.value).toBe("max"));
     const input = triggerInput(page);
     initial.reject(new Error("catalog temporarily unavailable"));
     await waitForSolid(() => expect(page.textContent).toContain(t("talkPage.status.unavailable")));
@@ -458,7 +458,7 @@ describe("Talk device and voice wake settings", () => {
     expect(notify).toHaveBeenCalledExactlyOnceWith({
       severity: "error",
       message:
-        "Aurotrone couldn’t confirm the save, but your trigger word edits are still here. Edit the trigger words to save again.",
+        "Max couldn’t confirm the save, but your trigger word edits are still here. Edit the trigger words to save again.",
     });
     expect(triggerAlert(page)?.textContent).toContain(
       t("configPage.deviceTalk.triggerWordsSaveFailed"),
@@ -512,7 +512,7 @@ describe("Talk device and voice wake settings", () => {
   it("leaves Talk while a trigger write is unresolved", async () => {
     const pending = createDeferred<{ triggers: string[] }>();
     const voiceWakeRequest = vi.fn(async (method: string) =>
-      method === "voicewake.get" ? { triggers: ["aurotrone"] } : pending.promise,
+      method === "voicewake.get" ? { triggers: ["max"] } : pending.promise,
     );
     const { page } = createTalkMutationHarness({ voiceWakeRequest });
     page.remove();
@@ -530,16 +530,16 @@ describe("Talk device and voice wake settings", () => {
     };
     const view = await mountTalkSettingsRoutes(context);
     await waitForSolid(() =>
-      expect(view.container.querySelector("textarea")?.value).toBe("aurotrone"),
+      expect(view.container.querySelector("textarea")?.value).toBe("max"),
     );
-    const configHost = view.container.querySelector("aurotrone-config-page");
+    const configHost = view.container.querySelector("max-config-page");
     const expectNotificationsBody = () => {
       const bodies = view.container.querySelectorAll(
         "#settings-communications-notifications .settings-group",
       );
       expect(bodies).toHaveLength(1);
       expect(bodies[0]?.textContent).toContain(t("configView.notifications.sendTest"));
-      expect(view.container.querySelector("aurotrone-config-page")).toBe(configHost);
+      expect(view.container.querySelector("max-config-page")).toBe(configHost);
       return bodies[0]!;
     };
     vi.useFakeTimers();
@@ -553,7 +553,7 @@ describe("Talk device and voice wake settings", () => {
     expect(view.container.querySelector("h1")?.textContent).toBe("Notifications");
     const notificationsBody = await waitForSolid(expectNotificationsBody);
     const expectDeparted = () => {
-      expect(view.container.querySelector("aurotrone-talk-settings, textarea")).toBeNull();
+      expect(view.container.querySelector("max-talk-settings, textarea")).toBeNull();
       expect(input.isConnected).toBe(false);
     };
     expectDeparted();
@@ -636,7 +636,7 @@ describe("Talk device and voice wake settings", () => {
   it.each([false, true])(
     "restores an offline trigger draft after reopening Talk only for its Gateway (switch: %s)",
     async (switchGateway) => {
-      let gatewayWords = ["aurotrone"];
+      let gatewayWords = ["max"];
       const { page, input, voiceWakeRequest, setGatewayConnection } = await voiceWakeFixture(
         () => ({ triggers: ["retained phrase"] }),
         () => gatewayWords,
@@ -981,7 +981,7 @@ describe("Talk settings page revamp", () => {
         };
         flush();
         await waitForSolid(() => {
-          const picker = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
+          const picker = [...page.querySelectorAll<SelectPicker>("max-select-picker")].find(
             (row) => row.params.options.some((item) => item.value === "media-understanding"),
           );
           expect(picker?.params.options[0]).toMatchObject({
@@ -1028,7 +1028,7 @@ describe("Talk settings page revamp", () => {
       flush();
     };
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((row) =>
+      [...page.querySelectorAll<SelectPicker>("max-select-picker")].find((row) =>
         row.params.options.some((item) => item.value === "media-understanding"),
       );
     select("");
@@ -1085,7 +1085,7 @@ describe("Talk settings page revamp", () => {
       });
       page.configObject = { talk: { realtime: { mode: "stt-tts" } } };
       flush();
-      const picker = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
+      const picker = [...page.querySelectorAll<SelectPicker>("max-select-picker")].find(
         (row) => row.params.options.some((item) => item.value === "media-understanding"),
       );
       expect(picker?.params.options[0]).toMatchObject({
@@ -1138,7 +1138,7 @@ describe("Talk settings page revamp", () => {
     page.configObject = config;
     flush();
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((row) =>
+      [...page.querySelectorAll<SelectPicker>("max-select-picker")].find((row) =>
         row.params.options.some((item) => item.value === "media-understanding"),
       );
     await waitForSolid(() =>
@@ -1161,7 +1161,7 @@ describe("Talk settings page revamp", () => {
 
   it("offers the Talk transcription provider only when the Gateway schema has the key", async () => {
     const stt = (page: HTMLElement) =>
-      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((picker) =>
+      [...page.querySelectorAll<SelectPicker>("max-select-picker")].find((picker) =>
         picker.params.options.some((option) => option.value === "media-understanding"),
       );
     const schema = {
@@ -1347,7 +1347,7 @@ describe("Talk settings page revamp", () => {
       expect(modeCard()?.textContent).toContain(t("talkPage.transcription.title")),
     );
     expect(modeCard()?.textContent).toContain(t("talkPage.revamp.voice"));
-    const agent = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
+    const agent = [...page.querySelectorAll<SelectPicker>("max-select-picker")].find(
       (picker) => picker.params.label === t("talkPage.revamp.agent"),
     );
     expect(agent?.params.options.map((option) => option.label)).toEqual([
@@ -1377,7 +1377,7 @@ describe("Talk settings page revamp", () => {
     });
     page.configObject = { talk: { realtime: { mode: "stt-tts" } } };
     const picker = () =>
-      [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find((candidate) =>
+      [...page.querySelectorAll<SelectPicker>("max-select-picker")].find((candidate) =>
         candidate.params.options.some((option) => option.value === "media-understanding"),
       );
     await waitForSolid(() => expect(picker()).toBeDefined());

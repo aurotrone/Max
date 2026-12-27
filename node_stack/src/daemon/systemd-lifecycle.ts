@@ -59,7 +59,7 @@ async function runSystemdServiceAction(
     if (!params.systemdIdentity) {
       await assertSystemdAvailable(env);
     }
-    await assertNoSystemGatewayOwnershipForActivation({ ...env, AUROTRONE_SYSTEMD_UNIT: unitName });
+    await assertNoSystemGatewayOwnershipForActivation({ ...env, MAX_SYSTEMD_UNIT: unitName });
   }
   if (params.systemdIdentity) {
     await activateSystemdServiceIdentity({

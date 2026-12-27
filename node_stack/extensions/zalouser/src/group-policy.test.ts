@@ -1,7 +1,7 @@
 import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import { describe, expect, it } from "vitest";
 import {
   buildZalouserGroupCandidates,

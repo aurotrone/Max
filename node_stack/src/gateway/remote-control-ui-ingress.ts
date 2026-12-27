@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { resolveHostAccountName } from "../infra/host-account-name.js";
@@ -24,7 +24,7 @@ import { ensureCanonicalGatewayOwnerProfile } from "../state/user-profile-writes
 import { gatewayIngressPrincipalAuthError, gatewayPersonPrincipalAuthError } from "./auth.js";
 import { validateRemoteControlUiFrameAncestors } from "./control-ui-csp.js";
 import { filterRemoteControlUiPluginReadCookies } from "./control-ui-plugin-auth-cookie.js";
-import { aurotroneIdSubjectRolePolicy } from "./aurotrone-id/tunnel-principal.js";
+import { maxIdSubjectRolePolicy } from "./max-id/tunnel-principal.js";
 import { resolveGatewayOperatorAccessAuthority } from "./operator-access-policy.js";
 import { operatorRoleSubject } from "./operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "./operator-role-policy.js";
@@ -51,7 +51,7 @@ const requestHeaders = new Set([
   "accept-language",
   "accept-encoding",
   "authorization",
-  "x-aurotrone-gateway-authorization",
+  "x-max-gateway-authorization",
   "content-type",
   "range",
   "if-range",
@@ -65,8 +65,8 @@ const requestHeaders = new Set([
   "service-worker",
 ]);
 const responseHeaders = new Set([
-  "x-aurotrone-gateway-authorization-accepted",
-  "x-aurotrone-gateway-authorization-rejected",
+  "x-max-gateway-authorization-accepted",
+  "x-max-gateway-authorization-rejected",
   "content-type",
   "content-length",
   "content-encoding",
@@ -273,7 +273,7 @@ export function createGatewayControlUiIngressFactory(params: {
         const initial = initialIdentity.profile;
         const emailBindingIds = prepared.emailBindingIds;
         const readRole = (current: typeof initial) =>
-          aurotroneIdSubjectRolePolicy(admission?.principal, () =>
+          maxIdSubjectRolePolicy(admission?.principal, () =>
             resolveOperatorRolePolicyForAssignment(
               profileId,
               current.assignedRole,
@@ -287,7 +287,7 @@ export function createGatewayControlUiIngressFactory(params: {
           principal.kind !== "owner"
             ? resolveGatewayOperatorAccessAuthority(profileId, host.getRuntimeConfig(), {
                 requireLivePolicySet: true,
-                aurotroneIdPrincipal: admission?.principal,
+                maxIdPrincipal: admission?.principal,
               })
             : undefined;
         const signal = AbortSignal.any([
@@ -340,7 +340,7 @@ export function createGatewayControlUiIngressFactory(params: {
               audienceId: options.audienceId,
               principal,
               ...(principal.kind === "delegated-person" ? { admission: principal.admission } : {}),
-              ...(admission ? { aurotroneIdPrincipal: admission.principal } : {}),
+              ...(admission ? { maxIdPrincipal: admission.principal } : {}),
               ...(recoverySource ? { recoverySource } : {}),
               authenticatedUserProfile: {
                 profileId,
@@ -351,7 +351,7 @@ export function createGatewayControlUiIngressFactory(params: {
               },
               preparedSessionProfile: {
                 profileId,
-                aurotroneIdAccountIds: profile.aurotroneIdAccountIds,
+                maxIdAccountIds: profile.maxIdAccountIds,
                 role: profile.assignedRole,
                 githubLogin: profile.githubLogin ?? null,
                 aliases,
@@ -416,7 +416,7 @@ export function createGatewayControlUiIngressFactory(params: {
         operatorDeviceTokenIdentity: null,
         operatorRoleActor: principalSnapshot.operatorRoleActor,
         operatorAccessAuthority: principalSnapshot.operatorAccessAuthority,
-        aurotroneIdPrincipal: principalSnapshot.aurotroneIdPrincipal,
+        maxIdPrincipal: principalSnapshot.maxIdPrincipal,
         pluginRuntimeOwnerId: pluginId,
       };
       const client: GatewayClient = {

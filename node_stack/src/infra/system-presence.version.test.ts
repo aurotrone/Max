@@ -1,5 +1,5 @@
 import os from "node:os";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withEnvAsync } from "../test-utils/env.js";
 import { VERSION as runtimeVersion } from "../version.js";
@@ -17,7 +17,7 @@ const spawnResult = (stdout = "") => ({
 });
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(spawnSyncMock, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
@@ -29,7 +29,7 @@ async function readSelfPresence(
 ) {
   return withEnvAsync(
     {
-      AUROTRONE_VERSION: undefined,
+      MAX_VERSION: undefined,
       npm_package_version: undefined,
       ...env,
     },
@@ -55,9 +55,9 @@ describe("system-presence version fallback", () => {
   });
 
   it.each([
-    ["AUROTRONE_SERVICE_VERSION", "2.4.6-service", runtimeVersion],
-    ["AUROTRONE_VERSION", "9.9.9-cli", "9.9.9-cli"],
-    ["AUROTRONE_VERSION", " ", runtimeVersion],
+    ["MAX_SERVICE_VERSION", "2.4.6-service", runtimeVersion],
+    ["MAX_VERSION", "9.9.9-cli", "9.9.9-cli"],
+    ["MAX_VERSION", " ", runtimeVersion],
   ])("resolves presence version with %s=%j", async (key, value, expected) => {
     const self = await readSelfPresence({ [key]: value, npm_package_version: "1.0.0-package" });
     expect(self?.version).toBe(expected);

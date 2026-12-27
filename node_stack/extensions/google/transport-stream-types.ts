@@ -4,12 +4,12 @@ import type {
   ProviderCallStreamOptions,
   ProviderModel,
   SimpleStreamOptions,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import type {
   buildGuardedModelFetch,
   GoogleStreamChunk,
   prepareFinalModelRequestJson,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 import type { GoogleThinkingLevel } from "./thinking-api.js";
 
 export type GoogleContinuationOptions = {
@@ -21,7 +21,7 @@ export type GoogleContinuationOptions = {
 export type CanonicalGoogleTransportApi = "google-generative-ai" | "google-vertex";
 export type GoogleTransportApi =
   | CanonicalGoogleTransportApi
-  | "aurotrone-google-generative-ai-transport";
+  | "max-google-generative-ai-transport";
 
 export type GoogleTransportModel = ProviderModel<GoogleTransportApi> & {
   headers?: ModelRequestHeaders;

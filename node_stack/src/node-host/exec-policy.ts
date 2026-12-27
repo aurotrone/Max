@@ -1,5 +1,5 @@
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEFAULT_ASK, DEFAULT_SECURITY } from "../infra/exec-approvals-config.js";
 import {
   requiresExecApproval,
@@ -13,7 +13,7 @@ import {
 } from "../infra/exec-policy.js";
 
 export function resolveNodeExecConfigPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string | undefined;
 }) {
   const agentExec = params.agentId

@@ -1,9 +1,9 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { LiveTransportQaCommandOptions } from "aurotrone/plugin-sdk/qa-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { LiveTransportQaCommandOptions } from "max/plugin-sdk/qa-runtime";
 import type { QaGatewayChildCommand } from "../../gateway-child.js";
 import { runQaFlowSuiteFromRuntime } from "../../suite-launch.runtime.js";
 import type { QaSuiteRoundTripProbe } from "../../suite-round-trip.js";
@@ -12,14 +12,14 @@ import { createTelegramQaTransportAdapter } from "./adapter.runtime.js";
 import { resolveTelegramQaRunOptions } from "./run-options.runtime.js";
 import { listTelegramQaScenarios, resolveTelegramQaScenarioIds } from "./scenario-selection.js";
 
-const TELEGRAM_QA_SUT_AUROTRONE_COMMAND_ENV = "AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND";
-const TELEGRAM_QA_SUT_UID_ENV = "AUROTRONE_QA_TELEGRAM_SUT_UID";
-const TELEGRAM_QA_SUT_GID_ENV = "AUROTRONE_QA_TELEGRAM_SUT_GID";
-const TELEGRAM_QA_SUT_BOUNDARY_DIR_ENV = "AUROTRONE_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR";
-const TELEGRAM_QA_SUT_CLEANUP_TIMEOUT_ENV = "AUROTRONE_QA_TELEGRAM_SUT_CLEANUP_TIMEOUT_MS";
-const TELEGRAM_QA_SUT_RUNTIME_EXECUTABLE_ENV = "AUROTRONE_QA_TELEGRAM_SUT_RUNTIME_EXECUTABLE";
-const TELEGRAM_QA_SUT_PRELOAD_PATH_ENV = "AUROTRONE_QA_TELEGRAM_SUT_PRELOAD_PATH";
-const TELEGRAM_QA_SUT_FORWARDED_ENV_KEYS_ENV = "AUROTRONE_QA_TELEGRAM_SUT_FORWARDED_ENV_KEYS";
+const TELEGRAM_QA_SUT_MAX_COMMAND_ENV = "MAX_QA_TELEGRAM_SUT_MAX_COMMAND";
+const TELEGRAM_QA_SUT_UID_ENV = "MAX_QA_TELEGRAM_SUT_UID";
+const TELEGRAM_QA_SUT_GID_ENV = "MAX_QA_TELEGRAM_SUT_GID";
+const TELEGRAM_QA_SUT_BOUNDARY_DIR_ENV = "MAX_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR";
+const TELEGRAM_QA_SUT_CLEANUP_TIMEOUT_ENV = "MAX_QA_TELEGRAM_SUT_CLEANUP_TIMEOUT_MS";
+const TELEGRAM_QA_SUT_RUNTIME_EXECUTABLE_ENV = "MAX_QA_TELEGRAM_SUT_RUNTIME_EXECUTABLE";
+const TELEGRAM_QA_SUT_PRELOAD_PATH_ENV = "MAX_QA_TELEGRAM_SUT_PRELOAD_PATH";
+const TELEGRAM_QA_SUT_FORWARDED_ENV_KEYS_ENV = "MAX_QA_TELEGRAM_SUT_FORWARDED_ENV_KEYS";
 
 function parseSutId(env: NodeJS.ProcessEnv, key: string) {
   const value = env[key]?.trim();
@@ -74,17 +74,17 @@ async function resolveRegularPath(params: {
   return value;
 }
 
-async function resolveTelegramQaSutAurotroneCommand(
+async function resolveTelegramQaSutMaxCommand(
   repoRoot: string,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<QaGatewayChildCommand | undefined> {
-  const configuredCommand = env[TELEGRAM_QA_SUT_AUROTRONE_COMMAND_ENV];
+  const configuredCommand = env[TELEGRAM_QA_SUT_MAX_COMMAND_ENV];
   if (configuredCommand === undefined) {
     return undefined;
   }
   const command = await resolveRegularPath({
     env,
-    key: TELEGRAM_QA_SUT_AUROTRONE_COMMAND_ENV,
+    key: TELEGRAM_QA_SUT_MAX_COMMAND_ENV,
     executable: true,
   });
   const runtimeExecutablePath = await resolveRegularPath({
@@ -138,8 +138,8 @@ async function resolveTelegramQaSutAurotroneCommand(
 type TelegramQaSuiteOptions = LiveTransportQaCommandOptions & {
   resolvedScenarioIds?: readonly string[];
   roundTripProbe?: QaSuiteRoundTripProbe;
-  sutAurotroneCommand?: QaGatewayChildCommand;
-  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
+  sutMaxCommand?: QaGatewayChildCommand;
+  mutateConfig?: (cfg: MaxConfig) => MaxConfig;
 };
 
 export async function runQaTelegramSuite(opts: TelegramQaSuiteOptions) {
@@ -193,7 +193,7 @@ export async function runQaTelegramSuite(opts: TelegramQaSuiteOptions) {
     repoRoot: runOptions.repoRoot,
     roundTripProbe: opts.roundTripProbe,
     scenarioIds,
-    sutAurotroneCommand: opts.sutAurotroneCommand,
+    sutMaxCommand: opts.sutMaxCommand,
     mutateConfig: opts.mutateConfig,
   });
   process.stdout.write(`Telegram QA report: ${result.reportPath}\n`);
@@ -219,10 +219,10 @@ export async function runQaTelegramCommand(opts: LiveTransportQaCommandOptions) 
     providerMode: runOptions.providerMode,
     scenarioIds: runOptions.scenarioIds,
   });
-  const sutAurotroneCommand = await resolveTelegramQaSutAurotroneCommand(runOptions.repoRoot);
+  const sutMaxCommand = await resolveTelegramQaSutMaxCommand(runOptions.repoRoot);
   return await runQaTelegramSuite({
     ...opts,
     resolvedScenarioIds,
-    ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
+    ...(sutMaxCommand ? { sutMaxCommand } : {}),
   });
 }

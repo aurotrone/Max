@@ -82,8 +82,8 @@ async function runMatrixQaRecoveryScenario(
     const loginClient = createMatrixQaClient({ baseUrl: context.baseUrl });
     const recoveryDevice = await loginClient.loginWithPassword({
       deviceName: ownerVerificationRequired
-        ? "Aurotrone Matrix QA Owner Verification Required Device"
-        : "Aurotrone Matrix QA Recovery Restore Device",
+        ? "Max Matrix QA Owner Verification Required Device"
+        : "Max Matrix QA Recovery Restore Device",
       password: driverPassword,
       userId: context.driverUserId,
     });

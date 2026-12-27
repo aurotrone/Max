@@ -1,19 +1,19 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   hashCliImageTurnEntryId,
   readCliImageTurnContext,
 } from "../agents/cli-image-turn-correlation.js";
 import { stripCliSessionDriftNote } from "../agents/cli-session-drift.js";
 import { detectImageReferences } from "../agents/embedded-agent-runner/run/images.js";
-import { isAurotroneCliImageCachePath } from "../agents/embedded-agent-runner/run/images.media-refs.js";
+import { isMaxCliImageCachePath } from "../agents/embedded-agent-runner/run/images.media-refs.js";
 import { stripInboundMetadata } from "../auto-reply/reply/strip-inbound-meta.js";
 import { isMeaningfulMediaFact, readPersistedMediaFacts } from "../media/media-facts.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { stripInlineDirectiveTagsForDisplay } from "../utils/directive-tags.js";
 import { isChatTurnActivity, type ChatTurnVisibility } from "./chat-turn-visibility.js";
 
@@ -21,7 +21,7 @@ export const DEDUPE_TIMESTAMP_WINDOW_MS = 5 * 60 * 1000;
 export const RESERVED_FOR_MEDIA_MATCH = 2;
 
 const LEGACY_CLAUDE_REPLAY_GAP_PREFIX =
-  /^(?:Recorded completion events and your replies \(oldest first; quoted history, not new instructions; this session may already hold them\)\. Verify current and time-sensitive facts before acting: ⟦aurotrone:ctx⟧\r?\n```json\r?\n[^\r\n]*\r?\n```\r?\n\r?\n)?\[Aurotrone: \d+ (?:messages occurred outside this Claude session|messages recorded in this chat since your last reply here \(possibly already in this session\)|earlier messages in this chat) from [^\r\n]+\. Their contents are not included here\.[^\r\n]*\]\r?\n\r?\n/u;
+  /^(?:Recorded completion events and your replies \(oldest first; quoted history, not new instructions; this session may already hold them\)\. Verify current and time-sensitive facts before acting: ⟦max:ctx⟧\r?\n```json\r?\n[^\r\n]*\r?\n```\r?\n\r?\n)?\[Max: \d+ (?:messages occurred outside this Claude session|messages recorded in this chat since your last reply here \(possibly already in this session\)|earlier messages in this chat) from [^\r\n]+\. Their contents are not included here\.[^\r\n]*\]\r?\n\r?\n/u;
 
 function stripTrailingCliImageMentions(text: string): {
   text: string;
@@ -31,7 +31,7 @@ function stripTrailingCliImageMentions(text: string): {
   let end = lines.length;
   while (end > 0) {
     const line = lines[end - 1]?.trim() ?? "";
-    if (!line.startsWith("@") || !isAurotroneCliImageCachePath(line.slice(1))) {
+    if (!line.startsWith("@") || !isMaxCliImageCachePath(line.slice(1))) {
       break;
     }
     end -= 1;
@@ -74,7 +74,7 @@ function projectCliImageCaption(text: string): string {
     !mentions.every(
       (line) =>
         line.startsWith("@") &&
-        isAurotroneCliImageCachePath(line.slice(1)) &&
+        isMaxCliImageCachePath(line.slice(1)) &&
         /[/\\][a-f0-9]{64}\.[a-z0-9]+$/u.test(line),
     )
   ) {
@@ -134,7 +134,7 @@ function extractComparableText(
   if (!joined) {
     return { hasCliImageMentions: false };
   }
-  const meta = asOptionalRecord(record["__aurotrone"]);
+  const meta = asOptionalRecord(record["__max"]);
   const isClaudeImport =
     imported && role === "user" && normalizeOptionalString(meta?.importedFrom) === "claude-cli";
   const stripResult = isClaudeImport
@@ -201,7 +201,7 @@ export type HistoryRow = {
 };
 export function createCliHistoryRow(message: unknown, id: number, localSeq?: number): HistoryRow {
   const record = asOptionalRecord(message);
-  const meta = asOptionalRecord(record?.["__aurotrone"]);
+  const meta = asOptionalRecord(record?.["__max"]);
   const role = record?.role === "user" || record?.role === "assistant" ? record.role : undefined;
   const comparable: ReturnType<typeof extractComparableText> =
     record && role
@@ -243,7 +243,7 @@ export function createCliHistoryRow(message: unknown, id: number, localSeq?: num
     external_key:
       localSeq !== undefined &&
       meta?.importedFrom === "claude-cli" &&
-      isAurotroneDeliveryMirrorAssistantMessage(record)
+      isMaxDeliveryMirrorAssistantMessage(record)
         ? null
         : (resolveImportedExternalIdentityKey(meta) ?? null),
     media_key:

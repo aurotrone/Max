@@ -5,13 +5,13 @@ import {
   parseCanonicalSqliteSessionEntry,
 } from "../config/sessions/session-entry-json.js";
 import { resolveSessionCreatorActor } from "../config/sessions/session-entry-provenance.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/max-agent-db-schema-compatibility.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 import {
   decodeSessionNodeUsageFacts,
   ensureSessionUsageTables,
   sessionNodeUsageFactsQuery,
-} from "../state/aurotrone-agent-session-usage-schema.js";
+} from "../state/max-agent-session-usage-schema.js";
 import { sessionDeliveryChannel, sessionDeliveryOrigin } from "../utils/delivery-context.read.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
@@ -19,7 +19,7 @@ import { collectSqliteSchemaIssues } from "./sqlite-schema-contract.js";
 
 function agentDatabase() {
   const db = new (requireNodeSqlite().DatabaseSync)(":memory:");
-  db.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+  db.exec(MAX_AGENT_SCHEMA_SQL);
   ensureSessionUsageTables(db);
   return db;
 }
@@ -159,6 +159,6 @@ it("reads the facts through an index, which older readers accept", () => {
     expect(plan.filter((detail) => detail.includes("session_nodes"))).toEqual([expected]);
   }
   expect(
-    collectSqliteSchemaIssues(db, AUROTRONE_AGENT_SCHEMA_SQL, AGENT_SCHEMA_COMPATIBILITY),
+    collectSqliteSchemaIssues(db, MAX_AGENT_SCHEMA_SQL, AGENT_SCHEMA_COMPATIBILITY),
   ).toEqual([]);
 });

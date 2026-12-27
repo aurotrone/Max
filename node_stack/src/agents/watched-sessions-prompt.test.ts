@@ -3,11 +3,11 @@ import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as configSnapshot from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import * as sessionReader from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildWatchedSessionsHarnessContext as harnessContext } from "../plugin-sdk/agent-harness-runtime.js";
 import * as sessionState from "../sessions/session-state-events.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import * as stateRead from "../state/aurotrone-state-db-readonly.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import * as stateRead from "../state/max-state-db-readonly.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as sessionCleanup from "../test-utils/session-state-cleanup.js";
 import {
@@ -16,7 +16,7 @@ import {
   prepareWatchedSessionsPromptAsync as prepareAsync,
 } from "./watched-sessions-prompt.js";
 
-const sessionDirs = sessionCleanup.useSessionStoreTempDirs(afterAll, "aurotrone-watched-sessions-");
+const sessionDirs = sessionCleanup.useSessionStoreTempDirs(afterAll, "max-watched-sessions-");
 const mainSessionKey = "agent:main:main";
 const groupKey = (name = "beta") => `agent:main:telegram:group:${name}`;
 const sessionReadTools = ["sessions_history", "sessions_search", "sessions_list"];
@@ -25,10 +25,10 @@ const preparePrompt = (params: Partial<Parameters<typeof prepareSync>[0]> = {}) 
   prepareAsync({ ...promptInput, ...params, assertCurrent: () => {} });
 
 function stubStateDir() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", sessionDirs.make());
+  vi.stubEnv("MAX_STATE_DIR", sessionDirs.make());
 }
 
-const sandboxConfig = (sandbox: { sessionToolsVisibility: "all" | "spawned" }): AurotroneConfig => ({
+const sandboxConfig = (sandbox: { sessionToolsVisibility: "all" | "spawned" }): MaxConfig => ({
   agents: { defaults: { sandbox } },
 });
 
@@ -45,9 +45,9 @@ async function watchGroup(sessionKey = groupKey(), displayName?: string) {
 }
 
 function afterAmbientRead(change: (reads: number) => void | Promise<void>) {
-  const read = stateRead.executeExistingAurotroneStateRead;
+  const read = stateRead.executeExistingMaxStateRead;
   let reads = 0;
-  vi.spyOn(stateRead, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
+  vi.spyOn(stateRead, "executeExistingMaxStateRead").mockImplementation(async (...args) => {
     const result = await read(...args);
     if (args[1].type === "sessionState.ambientTargets") {
       await change(++reads);
@@ -184,7 +184,7 @@ it.each(["authority", "watch", "watch-final", "sandbox", "sandbox-cleanup", "sto
 
 it("rejects title database replacement during a worker read", async () => {
   await watchGroup(groupKey(), "Original");
-  const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+  const storePath = resolveMaxAgentSqlitePath({ agentId: "main" });
   const originalPath = `${storePath}.original`;
   let replaced = false;
   afterAmbientRead(() => {

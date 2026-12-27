@@ -20,9 +20,9 @@ import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { hasErrnoCode } from "../../infra/errno.js";
 import * as fsSafe from "../../infra/fs-safe.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { decodeLocalWorkspaceTree } from "./local-workspace-cas.js";
 import { readLocalWorkspaceTree } from "./local-workspace-cas.kernel.js";
@@ -248,14 +248,14 @@ it("delivers a private workspace notice through the actor selected at preparatio
     await import("../../config/sessions/session-actor-storage-binding.js");
   const { memoryStorage } =
     await import("../../config/sessions/session-actor-memory-publication.test-support.js");
-  const { resolveIncognitoAurotroneAgentSqlitePath } =
-    await import("../../state/aurotrone-agent-db.paths.js");
+  const { resolveIncognitoMaxAgentSqlitePath } =
+    await import("../../state/max-agent-db.paths.js");
   const { agentId, sessionId, worktree } = owner;
   const sessionKey = `agent:main:dashboard:incognito-${sessionId}`;
   owner.sessionKey = sessionKey;
   worktree.ownerId = sessionKey;
   await archiveFixture();
-  const location = { agentId, path: resolveIncognitoAurotroneAgentSqlitePath({ agentId }) };
+  const location = { agentId, path: resolveIncognitoMaxAgentSqlitePath({ agentId }) };
   const memory = createMemorySessionActorOwner(location);
   const actor = await memory.acquire(
     { database: memory.identity, sessionKey },
@@ -394,12 +394,12 @@ it.skipIf(process.platform === "win32")(
 it("retains staged-input ownership when only a leaf changes in the checkpoint", () =>
   proveStagedInputCheckpointOwnership(owner));
 
-it.runIf(process.env.AUROTRONE_TEST_LOCAL_PROJECTION_PODMAN === "1")(
+it.runIf(process.env.MAX_TEST_LOCAL_PROJECTION_PODMAN === "1")(
   "edits and runs Git in a real required Podman sandbox across turns",
   ({ signal }) =>
     podmanFixture.run(async () => {
       signal.throwIfAborted();
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+      vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
       const { proveRequiredPodmanWorkspace } =
         await import("./local-workspace-podman.test-support.js");
       await proveRequiredPodmanWorkspace(root, owner, signal, podmanFixture.verifyCleanup);
@@ -408,21 +408,21 @@ it.runIf(process.env.AUROTRONE_TEST_LOCAL_PROJECTION_PODMAN === "1")(
 );
 
 it("installs additive owner state without changing the database version", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   const [
     { tableExists },
-    { AUROTRONE_STATE_SCHEMA_SQL },
+    { MAX_STATE_SCHEMA_SQL },
     { FIRST_USE_STATE_TABLES },
     { extractSqliteTableSchema },
     { assertSqliteSchemaContains },
   ] = await Promise.all([
-    import("../../state/aurotrone-state-db-schema-helpers.js"),
-    import("../../state/aurotrone-state-schema.js"),
-    import("../../state/aurotrone-state-db-contract.js"),
+    import("../../state/max-state-db-schema-helpers.js"),
+    import("../../state/max-state-schema.js"),
+    import("../../state/max-state-db-contract.js"),
     import("../../infra/sqlite-schema-sql.js"),
     import("../../infra/sqlite-schema-contract.test-support.js"),
   ]);
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   const version = db
     .prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'")
     .get();
@@ -431,8 +431,8 @@ it("installs additive owner state without changing the database version", async 
   expect(
     db.prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'").get(),
   ).toEqual(version);
-  const priorSchema = AUROTRONE_STATE_SCHEMA_SQL.replace(
-    extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "local_workspace_projections"),
+  const priorSchema = MAX_STATE_SCHEMA_SQL.replace(
+    extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "local_workspace_projections"),
     "",
   );
   expect(() =>
@@ -440,7 +440,7 @@ it("installs additive owner state without changing the database version", async 
       allowedMissingTables: FIRST_USE_STATE_TABLES,
     }),
   ).not.toThrow();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect((await readProjection())?.session_id).toBe(owner.sessionId);
 });
 
@@ -496,7 +496,7 @@ it("never admits nested host secrets after guest de-ignore", async () => {
   await fs.writeFile(path.join(projection, ignore), "");
   await synchronize();
   await fs.writeFile(path.join(canonical, prefix + ".env.later"), "new synthetic provisioning");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await prepare();
   for (const name of [".env.local", ".env.later"]) {
     await expectMissing(projection, prefix + name);
@@ -518,7 +518,7 @@ it("keeps de-ignored host bytes outside guest and publication admission after ar
   expect(removed.snapshotRef).toBeTruthy();
   const tree = removed.snapshotRef!;
   await service.restore({ id: owner.worktree.id });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await expectText(canonical, ".env.local", "host-only-secret");
   await expectText(canonical, "source.txt", "retained guest edit\n");
   expect(await prepare()).toBe(projection);
@@ -616,16 +616,16 @@ it.skipIf(process.platform === "win32")(
 
 it("keeps eligible nested project content and accepted empty directories across turns", async () => {
   const projection = await prepare();
-  await fs.mkdir(path.join(projection, ".aurotrone/sandbox-skills/skills"), { recursive: true });
+  await fs.mkdir(path.join(projection, ".max/sandbox-skills/skills"), { recursive: true });
   await fs.mkdir(path.join(projection, "src/empty"), { recursive: true });
-  await writeText(projection, ".aurotrone/project.json", "project content");
+  await writeText(projection, ".max/project.json", "project content");
   await writeText(projection, "src/nested.ts", "nested content");
   await synchronize();
   await prepare();
-  await expectText(projection, ".aurotrone/project.json", "project content");
+  await expectText(projection, ".max/project.json", "project content");
   await expectText(projection, "src/nested.ts", "nested content");
   expect((await fs.stat(path.join(projection, "src/empty"))).isDirectory()).toBe(true);
-  await expectMissing(canonical, ".aurotrone/sandbox-skills");
+  await expectMissing(canonical, ".max/sandbox-skills");
 });
 
 it("retains an accepted directory after deleting its last file across turns", async () => {
@@ -648,7 +648,7 @@ registerLocalWorkspaceReconciliationTests(() => ({ owner, root, repo, canonical 
 it("replaces rejected v31 storage when a full rescan matches the unchanged accepted root", async () => {
   const projection = await prepare();
   const accepted = (await readProjection())!;
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   const records = decodeLocalWorkspaceTree(readLocalWorkspaceTree(db, accepted.tree_root_digest!));
   for (const record of records.values()) {
     db.prepare(
@@ -844,7 +844,7 @@ it.for([false, true])(
       commands = [cancelled];
       controller.abort(reason);
       await expect(withinTest(cancelled, signal)).rejects.toMatchObject({
-        code: "AUROTRONE_STATE_LEASE_ABORTED",
+        code: "MAX_STATE_LEASE_ABORTED",
         cause: reason,
       });
       expect(runtimePaused).toBe(true);
@@ -915,7 +915,7 @@ it("reports successful native eviction and restores accepted workspace contents"
   expect(removed?.removedAt).toBeTypeOf("number");
   expect(removed?.snapshotRef).toBeTruthy();
   await expectMissing(canonical);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await service.restore({ id: owner.worktree.id });
   await prepare();
   await expectText(canonical, "source.txt", authored);
@@ -1018,7 +1018,7 @@ it.each([
       owner.worktree.id,
     ))!;
     expect(legacyState).toEqual([{ path: ".env.allowed", mode: expect.any(Number), chunks: 1 }]);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     if (
       mode === "retention" ||
       mode === "legacy retention" ||
@@ -1136,7 +1136,7 @@ it.each([
         lastActiveAt: Date.now(),
         provisionedPaths: legacyState.map((entry) => entry.path),
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } else {
       let injected = false;
       const acknowledgement = observeAcknowledgedUpdate((row) => {

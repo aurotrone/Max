@@ -40,7 +40,7 @@ export type BundledPluginContractSnapshot = {
 };
 
 const CURRENT_MODULE_PATH = fileURLToPath(import.meta.url);
-const AUROTRONE_PACKAGE_ROOT =
+const MAX_PACKAGE_ROOT =
   resolveLoaderPackageRoot({
     modulePath: CURRENT_MODULE_PATH,
     moduleUrl: import.meta.url,
@@ -85,7 +85,7 @@ function readBundledCapabilityManifest(pluginDir: string): BundledCapabilityMani
 
 function listBundledCapabilityManifests(): readonly BundledCapabilityManifest[] {
   const scanDir = resolveBundledPluginScanDir({
-    packageRoot: AUROTRONE_PACKAGE_ROOT,
+    packageRoot: MAX_PACKAGE_ROOT,
     runningFromBuiltArtifact: RUNNING_FROM_BUILT_ARTIFACT,
   });
   if (!scanDir) {

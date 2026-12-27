@@ -1,4 +1,4 @@
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
+import { withTempWorkspace } from "@max/fs-safe/temp";
 import { withInstallActivity } from "../infra/install-progress.js";
 import { resolveNpmSpecMetadata } from "../infra/install-source-utils.js";
 import { resolveNpmIntegrityDriftWithDefaultMessage } from "../infra/npm-integrity.js";
@@ -9,7 +9,7 @@ import {
   parseRegistryNpmSpecResult,
   type NpmSpecResolution,
 } from "../infra/npm-registry-spec.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { resolveUserPath } from "../utils.js";
 import { resolveManagedNpmInstallPlan } from "./install-managed-npm-state.js";
 import { installPluginFromManagedNpmRoot } from "./install-managed-npm.js";
@@ -186,8 +186,8 @@ export async function installPluginFromNpmSpec(
 
   const preflightPolicyResult = await withTempWorkspace(
     {
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-npm-policy-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-npm-policy-",
       mode: 0o666 & ~process.umask(),
     },
     async (workspace) => {

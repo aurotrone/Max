@@ -4,7 +4,7 @@ import { request } from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { startRestartStressProvider } from "../../scripts/perf/team-shape-restart-provider.ts";
 import { buildGatewayRestartResumeText } from "../../src/gateway/session-restart-resume-prompt.ts";
@@ -159,7 +159,7 @@ it.skipIf(process.platform === "win32")(
       await runEffect((await post([...pending, outputB, recovery])).item, "managed-1", fileB);
       expect(await readFile(fileB, "utf8")).toBe("EFFECT_managed-1\n");
       expect(
-        (await post([...pending, outputB, user("Aurotrone runtime context: current time")])).item,
+        (await post([...pending, outputB, user("Max runtime context: current time")])).item,
       ).toMatchObject(done("managed-1"));
 
       const steered = done("managed-steer", "managed-0");

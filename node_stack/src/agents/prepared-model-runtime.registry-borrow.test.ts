@@ -180,7 +180,7 @@ it("retains selected inbound resources until a cancelled initial run inspection 
   const pending = acquireAgentRunPreparedModelRuntime(
     {
       ...input,
-      runtimePluginSelections: [{ provider: "custom", modelId: "selected", runtime: "aurotrone" }],
+      runtimePluginSelections: [{ provider: "custom", modelId: "selected", runtime: "max" }],
     },
     { catalogMode: "static", pluginGeneration: borrower.pluginGeneration },
   ).then((lease) => resources.use(lease));
@@ -218,7 +218,7 @@ it("hands borrowed inbound work to the build before retiring the lender on abort
   const input = {
     ...fixture.agentInput("default", config),
     allowGatewaySubagentBinding: true,
-    runtimePluginSelections: [{ provider: "custom", modelId: "selected", runtime: "aurotrone" }],
+    runtimePluginSelections: [{ provider: "custom", modelId: "selected", runtime: "max" }],
   };
   const metadata = createPluginMetadataSnapshot({ config, manifestRegistry: makeRegistry([]) });
   const gate = createEnteredGate();

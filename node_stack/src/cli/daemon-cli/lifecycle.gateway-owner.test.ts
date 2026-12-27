@@ -46,7 +46,7 @@ const lock = {
 const command = {
   programArguments: [
     "node",
-    "C:\\Aurotrone\\dist\\index.js",
+    "C:\\Max\\dist\\index.js",
     "gateway",
     "--port",
     "18789",
@@ -119,11 +119,11 @@ beforeEach(() => {
   resetLifecycleServiceMocks();
   stubEmptyGatewayEnv();
   mockSystemAccountHome();
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "");
+  vi.stubEnv("MAX_SUPERVISOR_MODE", "");
+  vi.stubEnv("MAX_CONTAINER_HINT", "");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "");
   mocks.readOwner.mockImplementation((params) =>
-    params?.env?.AUROTRONE_STATE_DIR === "foreign-service-state" ? undefined : owner,
+    params?.env?.MAX_STATE_DIR === "foreign-service-state" ? undefined : owner,
   );
   mocks.readLock.mockReset().mockResolvedValue(lock);
   mocks.probeGateway.mockReset().mockResolvedValue({
@@ -178,7 +178,7 @@ it("does not send a legacy restart signal when an owner ID appears at intent wri
 it("restarts the selected foreground owner before reporting healthy recovery", async () => {
   service.readCommand.mockResolvedValue({
     ...command,
-    environment: { AUROTRONE_STATE_DIR: "foreign-service-state" },
+    environment: { MAX_STATE_DIR: "foreign-service-state" },
   });
   const { runDaemonRestart } = await import("./lifecycle.js");
   await expect(runDaemonRestart({ json: true })).resolves.toBe(true);
@@ -216,7 +216,7 @@ it("restarts the selected foreground owner before reporting healthy recovery", a
 it.each(["scheduled", "failed"] as const)(
   "hands the update restart to the native service after its startup maintenance (%s)",
   async (outcome) => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     service.readRuntime.mockResolvedValue({ status: "running", pid: owner.pid });
     if (outcome === "scheduled") {
       service.restart.mockResolvedValue({ outcome });

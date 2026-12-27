@@ -1,6 +1,6 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
 import { resolveChannelAccount, resolvePluginDmPolicy } from "../channels/account-resolution.js";
 import {
@@ -15,7 +15,7 @@ import type { ChannelId } from "../channels/plugins/types.public.js";
 import { inspectReadOnlyChannelAccount } from "../channels/read-only-account-inspect.js";
 import { isDangerousNameMatchingEnabled } from "../config/dangerous-name-matching.js";
 import { canonicalizeMainSessionAlias } from "../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   listExactDirectMessageBindingPeerIds,
@@ -35,7 +35,7 @@ type DmPrincipalRoute = {
 };
 
 function hasExplicitProviderAccountConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
   accountId: string,
 ): boolean {
@@ -51,8 +51,8 @@ function hasExplicitProviderAccountConfig(
 }
 
 export async function collectChannelSecurityAuditCore(params: {
-  cfg: AurotroneConfig;
-  sourceConfig?: AurotroneConfig;
+  cfg: MaxConfig;
+  sourceConfig?: MaxConfig;
   plugins: ChannelPlugin[];
   mode?: "audit" | "doctor";
 }): Promise<{ findings: SecurityAuditFinding[]; openInboundPolicies: OpenInboundPolicy[] }> {
@@ -98,7 +98,7 @@ export async function collectChannelSecurityAuditCore(params: {
 
   const inspectChannelAccount = async (
     plugin: (typeof params.plugins)[number],
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     accountId: string,
   ) => {
     if (plugin.config.inspectAccount) {

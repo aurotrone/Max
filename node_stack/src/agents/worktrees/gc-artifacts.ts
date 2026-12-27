@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { formatErrorMessage, hasErrnoCode, isMissingPathError } from "../../infra/errors.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
@@ -116,7 +116,7 @@ export async function collectRetiredWorktreeArtifacts({
   automatic,
 }: {
   env: NodeJS.ProcessEnv;
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
   records: readonly ManagedWorktreeRecord[];
   expiresBefore: number;
   retryDeferred?: boolean;
@@ -335,7 +335,7 @@ export async function collectRetiredWorktreeArtifacts({
           }
           try {
             const parent = worktreePathKey(path.dirname(record.path));
-            if (!record.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-")) {
+            if (!record.snapshotRef?.startsWith("refs/max/snapshots/exact-")) {
               const custom = path.dirname(parent) !== defaultRoot;
               let siblings = remaining.get(parent);
               if (!siblings) {
@@ -404,7 +404,7 @@ export async function collectRetiredWorktreeArtifacts({
               progress.record("snapshots", "deferred", outcome, record.id);
               if (record.gcProtection !== outcome) {
                 log.warn(
-                  `snapshot retention deferred for ${record.id}: ${outcome}; inspect ${record.path}, then run aurotrone worktrees gc --retry-deferred`,
+                  `snapshot retention deferred for ${record.id}: ${outcome}; inspect ${record.path}, then run max worktrees gc --retry-deferred`,
                 );
               }
             } else if (outcome) {
@@ -439,7 +439,7 @@ export async function collectRetiredWorktreeArtifacts({
 
 async function reconcileOrphans(
   env: NodeJS.ProcessEnv,
-  getConfig: (() => AurotroneConfig) | undefined,
+  getConfig: (() => MaxConfig) | undefined,
   {
     defaultRoot,
     entries,
@@ -726,7 +726,7 @@ async function reconcileOrphans(
           assertRecordCurrent?.();
           const retired = path.join(
             fingerprintPath,
-            retirement ? retiredCheckoutName(retirement.id) : `.aurotrone-retired-${randomUUID()}`,
+            retirement ? retiredCheckoutName(retirement.id) : `.max-retired-${randomUUID()}`,
           );
           removalAttempted = true;
           await fs.rename(original, retired);
@@ -834,7 +834,7 @@ async function reconcileOrphans(
           });
         }
         log.warn(
-          `worktree orphan cleanup deferred for ${candidate}; a later sweep will retry automatically; for an immediate retry after repair, run aurotrone worktrees gc --retry-deferred: ${String(error)}`,
+          `worktree orphan cleanup deferred for ${candidate}; a later sweep will retry automatically; for an immediate retry after repair, run max worktrees gc --retry-deferred: ${String(error)}`,
         );
       }
     }

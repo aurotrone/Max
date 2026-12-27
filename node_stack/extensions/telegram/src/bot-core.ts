@@ -2,20 +2,20 @@ import {
   buildChannelGroupsScopeTree,
   resolveChannelGroupPolicy,
   resolveScopeRequireMention,
-} from "aurotrone/plugin-sdk/channel-policy";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-policy";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   resolveThreadBindingIdleTimeoutMsForChannel,
   resolveThreadBindingMaxAgeMsForChannel,
   resolveThreadBindingSpawnPolicy,
   unregisterSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { formatErrorMessage, formatUncaughtError } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { formatErrorMessage, formatUncaughtError } from "max/plugin-sdk/error-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "aurotrone/plugin-sdk/native-command-config-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/native-command-config-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   danger,
   logVerbose,
@@ -23,13 +23,13 @@ import {
   getChildLogger,
   createNonExitingRuntime,
   type RuntimeEnv,
-} from "aurotrone/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   registerSessionBindingAdapterV2,
   type SessionBindingAdapterV2,
-} from "aurotrone/plugin-sdk/thread-bindings-runtime";
+} from "max/plugin-sdk/thread-bindings-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { getOrCreateAccountThrottler } from "./account-throttler.js";
 import { resolveTelegramAccount } from "./accounts.js";
@@ -247,7 +247,7 @@ export async function createTelegramBotCore(
   });
   const mediaMaxBytes = (opts.mediaMaxMb ?? telegramCfg.mediaMaxMb ?? 100) * 1024 * 1024;
   const logger = getChildLogger({ module: "telegram-auto-reply" });
-  const resolveGroupPolicy = (chatId: string | number, turnCfg: AurotroneConfig) =>
+  const resolveGroupPolicy = (chatId: string | number, turnCfg: MaxConfig) =>
     resolveChannelGroupPolicy({
       cfg: turnCfg,
       channel: "telegram",
@@ -257,7 +257,7 @@ export async function createTelegramBotCore(
   const resolveGroupActivation = async (params: {
     agentId?: string;
     sessionKey: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
   }) => {
     const agentId = params.agentId ?? ownerAgentId;
     const storePath = resolveStorePath(params.cfg.session?.store, { agentId });
@@ -279,7 +279,7 @@ export async function createTelegramBotCore(
     }
     return undefined;
   };
-  const resolveGroupRequireMention = (chatId: string | number, turnCfg: AurotroneConfig) =>
+  const resolveGroupRequireMention = (chatId: string | number, turnCfg: MaxConfig) =>
     resolveScopeRequireMention({
       tree: buildChannelGroupsScopeTree(turnCfg, "telegram", account.accountId),
       path: [String(chatId)],
@@ -289,7 +289,7 @@ export async function createTelegramBotCore(
   const resolveTelegramGroupConfig = (
     chatId: string | number,
     messageThreadId: number | undefined,
-    turnCfg: AurotroneConfig,
+    turnCfg: MaxConfig,
   ) => {
     const turnTelegramCfg = resolveTelegramAccount({
       cfg: turnCfg,

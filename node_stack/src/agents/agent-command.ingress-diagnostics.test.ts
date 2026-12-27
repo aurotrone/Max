@@ -47,7 +47,7 @@ beforeEach(() => {
             cost: { input: 1, output: 2.5, cacheRead: 0, cacheWrite: 0 },
             contextWindow: 128000,
             maxTokens: 8192,
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
           },
         ],
       },

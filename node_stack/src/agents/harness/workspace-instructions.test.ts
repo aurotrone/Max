@@ -19,9 +19,9 @@ describe("agent workspace instruction snapshots", () => {
     expect(snapshot).toEqual({
       files: [instructionsFile],
       instructions: [
-        "## Aurotrone Agent Workspace Instructions",
+        "## Max Agent Workspace Instructions",
         "",
-        "Aurotrone loaded this bounded snapshot from the configured agent workspace.",
+        "Max loaded this bounded snapshot from the configured agent workspace.",
         "",
         `### ${instructionsPath}`,
         "",

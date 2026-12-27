@@ -44,7 +44,7 @@ const DEFAULT_COMMAND_HELP_NAMES = [
 ] as const;
 
 function sourceSubcommandHelp(banner = "") {
-  const help = (name: string) => `${banner}Usage: aurotrone ${name}\n`;
+  const help = (name: string) => `${banner}Usage: max ${name}\n`;
   return {
     config: help("config"),
     doctor: help("doctor"),
@@ -56,9 +56,9 @@ function sourceSubcommandHelp(banner = "") {
 }
 
 const sourceHelpRenderers = {
-  renderSourceBrowserHelpText: () => "Usage: aurotrone browser\n",
-  renderSourceSecretsHelpText: () => "Usage: aurotrone secrets\n",
-  renderSourceNodesHelpText: () => "Usage: aurotrone nodes\n",
+  renderSourceBrowserHelpText: () => "Usage: max browser\n",
+  renderSourceSecretsHelpText: () => "Usage: max secrets\n",
+  renderSourceNodesHelpText: () => "Usage: max nodes\n",
   renderSourceSubcommandHelpTextRecord: () => sourceSubcommandHelp(),
 };
 
@@ -202,7 +202,7 @@ describe("write-cli-startup-metadata", () => {
   ) {
     return testing.writeCliStartupMetadata({
       ...metadata,
-      renderBundledRootHelpText: async () => "Usage: aurotrone\n",
+      renderBundledRootHelpText: async () => "Usage: max\n",
       ...sourceHelpRenderers,
       ...overrides,
     });
@@ -219,18 +219,18 @@ describe("write-cli-startup-metadata", () => {
     });
 
     const render = testing.renderSourceRootHelpText();
-    child.stdout.write("Usage: aurotrone\n");
+    child.stdout.write("Usage: max\n");
     setImmediate(() => {
       child.emit("close", 0, null);
     });
 
     await siblingEvent;
-    await expect(render).resolves.toBe("Usage: aurotrone\n");
+    await expect(render).resolves.toBe("Usage: max\n");
   });
 
   it("finishes root help before rendering at most two command snapshots", async () => {
     const spawnMock = vi.mocked(spawn);
-    const metadata = metadataFixture("aurotrone-startup-metadata-scheduling-");
+    const metadata = metadataFixture("max-startup-metadata-scheduling-");
     const startedCommands: string[] = [];
     let activeCommands = 0;
     let maxActiveCommands = 0;
@@ -245,7 +245,7 @@ describe("write-cli-startup-metadata", () => {
       activeCommands += 1;
       maxActiveCommands = Math.max(maxActiveCommands, activeCommands);
       setImmediate(() => {
-        child.stdout.write(`Usage: aurotrone ${commandName}\n`);
+        child.stdout.write(`Usage: max ${commandName}\n`);
         activeCommands -= 1;
         child.emit("close", 0, null);
       });
@@ -258,7 +258,7 @@ describe("write-cli-startup-metadata", () => {
         renderBundledRootHelpText: async () => {
           rootHelpStarted.resolve();
           await rootHelpBlocked.promise;
-          return "Usage: aurotrone\n";
+          return "Usage: max\n";
         },
       });
 
@@ -323,7 +323,7 @@ describe("write-cli-startup-metadata", () => {
 
   it("aborts and drains the default command batch before removing shared state", async () => {
     const spawnMock = vi.mocked(spawn);
-    const metadata = metadataFixture("aurotrone-startup-metadata-batch-failure-");
+    const metadata = metadataFixture("max-startup-metadata-batch-failure-");
     const { outputPath } = metadata;
     const events: string[] = [];
     const children: Array<ReturnType<typeof createSpawnTextChild> & { commandName: string }> = [];
@@ -355,7 +355,7 @@ describe("write-cli-startup-metadata", () => {
     try {
       const writePromise = testing.writeCliStartupMetadata({
         ...metadata,
-        renderBundledRootHelpText: async () => "Usage: aurotrone\n",
+        renderBundledRootHelpText: async () => "Usage: max\n",
       });
       await batchStarted.promise;
       expect(children.map((child) => child.commandName)).toEqual(
@@ -384,7 +384,7 @@ describe("write-cli-startup-metadata", () => {
   it.runIf(process.platform !== "win32")(
     "preserves shared state when a canceled process group cannot be proven dead",
     async () => {
-      const metadata = metadataFixture("aurotrone-startup-metadata-undrained-tree-");
+      const metadata = metadataFixture("max-startup-metadata-undrained-tree-");
       const { sourceRootDir: tempRoot, outputPath } = metadata;
       const child = Object.assign(createSpawnTextChild(), { pid: 123 });
       const realProcessKill = process.kill.bind(process);
@@ -399,11 +399,11 @@ describe("write-cli-startup-metadata", () => {
       try {
         const writePromise = writeWithFixtureHelp(metadata, {
           renderSourceBrowserHelpText: (renderContext, taskContext) => {
-            renderStateDir = renderContext.env?.AUROTRONE_STATE_DIR ?? "";
+            renderStateDir = renderContext.env?.MAX_STATE_DIR ?? "";
             if (!taskContext) {
               throw new Error("missing render task context");
             }
-            return spawnHelp(["aurotrone.mjs", "browser", "--help"], {
+            return spawnHelp(["max.mjs", "browser", "--help"], {
               cwd: tempRoot,
               failureMessage: "browser render failed",
               killGraceMs: 10,
@@ -443,7 +443,7 @@ describe("write-cli-startup-metadata", () => {
   it.runIf(process.platform === "linux")(
     "writes startup metadata while exited descendants await reaping",
     async () => {
-      const metadata = metadataFixture("aurotrone-supervised-descendant-");
+      const metadata = metadataFixture("max-supervised-descendant-");
       const root = metadata.sourceRootDir;
       const actor = String.raw`
 import os
@@ -452,7 +452,7 @@ if leaf == 0:
     os._exit(0)
 exited = os.waitid(os.P_PID, leaf, os.WEXITED | os.WNOWAIT)
 assert exited.si_code == os.CLD_EXITED and exited.si_status == 0
-print("Usage: aurotrone nodes", flush=True)
+print("Usage: max nodes", flush=True)
 `;
       const controller = String.raw`
 import assert from "node:assert/strict";
@@ -467,13 +467,13 @@ let child, renderState;
 const events = [];
 await testing.writeCliStartupMetadata({
   ...${JSON.stringify(metadata)},
-  renderBundledRootHelpText: () => "Usage: aurotrone\n",
-  renderSourceBrowserHelpText: () => "Usage: aurotrone browser\n",
-  renderSourceSecretsHelpText: () => "Usage: aurotrone secrets\n",
+  renderBundledRootHelpText: () => "Usage: max\n",
+  renderSourceBrowserHelpText: () => "Usage: max browser\n",
+  renderSourceSecretsHelpText: () => "Usage: max secrets\n",
   renderSourceSubcommandHelpTextRecord: () => (${JSON.stringify(sourceSubcommandHelp())}),
   renderSourceNodesHelpText: (context, task) => {
     assert.ok(task, "missing supervisor task context");
-    renderState = context.env.AUROTRONE_STATE_DIR;
+    renderState = context.env.MAX_STATE_DIR;
     return testing.spawnText(["-c", ${JSON.stringify(actor)}], {
       cwd: ${JSON.stringify(root)}, env: process.env,
       failureMessage: "supervised nodes fixture failed",
@@ -496,7 +496,7 @@ assert.deepEqual(events, [
   { event: "exit", code: 0, signal: null }, { event: "close", code: 0, signal: null },
 ]);
 assert.equal(JSON.parse(fs.readFileSync(${JSON.stringify(metadata.outputPath)})).nodesHelpText,
-  "Usage: aurotrone nodes\n");
+  "Usage: max nodes\n");
 assert.equal(fs.existsSync(renderState), false);
 console.log("startup metadata verified");
 `;
@@ -584,8 +584,8 @@ finally:
             PATH: process.env.PATH,
             HOME: path.join(root, "home"),
             TMPDIR: root,
-            AUROTRONE_STATE_DIR: path.join(root, "state"),
-            AUROTRONE_CONFIG_PATH: path.join(root, "state/aurotrone.json"),
+            MAX_STATE_DIR: path.join(root, "state"),
+            MAX_CONFIG_PATH: path.join(root, "state/max.json"),
             LANG: "C.UTF-8",
             CI: "1",
           },
@@ -624,7 +624,7 @@ finally:
     "cancels a default-batch sibling process tree after another command fails",
     async ({ signal }) => {
       const spawnMock = vi.mocked(spawn);
-      const metadata = metadataFixture("aurotrone-startup-metadata-batch-tree-");
+      const metadata = metadataFixture("max-startup-metadata-batch-tree-");
       const { sourceRootDir: tempRoot, outputPath } = metadata;
       const grandchildPidPath = path.join(tempRoot, "grandchild.pid");
       const startedCommands: string[] = [];
@@ -680,7 +680,7 @@ finally:
         await expect(
           testing.writeCliStartupMetadata({
             ...metadata,
-            renderBundledRootHelpText: async () => "Usage: aurotrone\n",
+            renderBundledRootHelpText: async () => "Usage: max\n",
           }),
         ).rejects.toThrow("browser sentinel failure");
 
@@ -725,7 +725,7 @@ finally:
   ])(
     "drains descendants after command $mode",
     async ({ timeoutMs, terminal, error }, { signal }) => {
-      const tempRoot = createTempDir("aurotrone-startup-metadata-descendants-");
+      const tempRoot = createTempDir("max-startup-metadata-descendants-");
       const markerPath = path.join(tempRoot, "grandchild.pid");
       await expect(
         spawnHelp(["--input-type=module", "--eval", descendantScript(markerPath, terminal)], {
@@ -747,7 +747,7 @@ finally:
         sourceRootDir: tempRoot,
         distDir,
         outputPath,
-      } = metadataFixture("aurotrone-startup-metadata-signal-");
+      } = metadataFixture("max-startup-metadata-signal-");
       const fastCommandPath = path.join(tempRoot, "fast-command.mjs");
       const fastReadyPath = path.join(tempRoot, "fast-ready");
       const commandPath = path.join(tempRoot, "command.mjs");
@@ -798,7 +798,7 @@ finally:
           "const { writeFileSync } = await import('node:fs');",
           "const renderCommand = (commandPath, failureMessage) => (context, taskContext) => {",
           "  if (!taskContext) throw new Error('missing render task context');",
-          `  writeFileSync(${JSON.stringify(renderStatePath)}, context.env.AUROTRONE_STATE_DIR);`,
+          `  writeFileSync(${JSON.stringify(renderStatePath)}, context.env.MAX_STATE_DIR);`,
           "  return testing.spawnText([commandPath], {",
           `    cwd: ${JSON.stringify(tempRoot)},`,
           "    env: process.env,",
@@ -815,10 +815,10 @@ finally:
           `  outputPath: ${JSON.stringify(outputPath)},`,
           `  extensionsDir: ${JSON.stringify(path.join(tempRoot, "extensions"))},`,
           `  sourceRootDir: ${JSON.stringify(tempRoot)},`,
-          "  renderBundledRootHelpText: async () => 'Usage: aurotrone\\n',",
+          "  renderBundledRootHelpText: async () => 'Usage: max\\n',",
           `  renderSourceBrowserHelpText: renderCommand(${JSON.stringify(fastCommandPath)}, 'fast render failed'),`,
           `  renderSourceSecretsHelpText: renderCommand(${JSON.stringify(commandPath)}, 'render failed'),`,
-          "  renderSourceNodesHelpText: () => 'Usage: aurotrone nodes\\n',",
+          "  renderSourceNodesHelpText: () => 'Usage: max nodes\\n',",
           `  renderSourceSubcommandHelpTextRecord: () => (${JSON.stringify(sourceSubcommandHelp())}),`,
           "});",
         ].join("\n"),
@@ -883,7 +883,7 @@ finally:
     },
   );
   it("writes complete startup metadata with existing output and source-rendered help", async () => {
-    const tempRoot = createTempDir("aurotrone-startup-metadata-");
+    const tempRoot = createTempDir("max-startup-metadata-");
     const distDir = path.join(tempRoot, "dist");
     const extensionsDir = path.join(tempRoot, "extensions");
     const outputPath = path.join(distDir, "cli-startup-metadata.json");
@@ -895,24 +895,24 @@ finally:
     writeFixtureFile(
       extensionsDir,
       "matrix/package.json",
-      JSON.stringify({ aurotrone: { channel: { id: "matrix", order: 120, label: "Matrix" } } }),
+      JSON.stringify({ max: { channel: { id: "matrix", order: 120, label: "Matrix" } } }),
     );
 
     await testing.writeCliStartupMetadata({
       distDir,
       outputPath,
       extensionsDir,
-      renderSourceRootHelpText: () => "Usage: aurotrone\n",
+      renderSourceRootHelpText: () => "Usage: max\n",
       ...sourceHelpRenderers,
     });
 
     expect(readMetadata(outputPath)).toMatchObject({
       channelOptions: expect.arrayContaining(["matrix"]),
       generatorSignature: expect.stringMatching(/^[a-f0-9]{40}$/u),
-      browserHelpText: "Usage: aurotrone browser\n",
-      secretsHelpText: "Usage: aurotrone secrets\n",
-      nodesHelpText: "Usage: aurotrone nodes\n",
-      rootHelpText: "Usage: aurotrone\n",
+      browserHelpText: "Usage: max browser\n",
+      secretsHelpText: "Usage: max secrets\n",
+      nodesHelpText: "Usage: max nodes\n",
+      rootHelpText: "Usage: max\n",
       subcommandHelpText: sourceSubcommandHelp(),
     });
     expect(fs.readdirSync(distDir)).toEqual(["cli-startup-metadata.json"]);
@@ -925,12 +925,12 @@ finally:
   it.each(["partial write", "rename"] as const)(
     "preserves the prior startup metadata after a failed %s",
     async (failurePhase) => {
-      const metadata = metadataFixture("aurotrone-startup-metadata-publication-", false);
+      const metadata = metadataFixture("max-startup-metadata-publication-", false);
       const { distDir, outputPath } = metadata;
       let revision = "before";
       const options = {
         ...metadata,
-        renderSourceRootHelpText: () => `Usage: aurotrone ${revision}\n`,
+        renderSourceRootHelpText: () => `Usage: max ${revision}\n`,
         ...sourceHelpRenderers,
       };
       await testing.writeCliStartupMetadata(options);
@@ -977,7 +977,7 @@ finally:
   );
 
   it("does not source-fallback a bundled root resource failure", async () => {
-    const metadata = metadataFixture("aurotrone-startup-metadata-root-resource-failure-");
+    const metadata = metadataFixture("max-startup-metadata-root-resource-failure-");
     const { outputPath } = metadata;
     const renderSourceRootHelpText = vi.fn(() => "Usage: source fallback\n");
 
@@ -994,7 +994,7 @@ finally:
   });
 
   it("selects the .mjs root-help renderer beside a .js helper", async () => {
-    const metadata = metadataFixture("aurotrone-startup-metadata-bundle-selection-", false);
+    const metadata = metadataFixture("max-startup-metadata-bundle-selection-", false);
     const { sourceRootDir: tempRoot, distDir, outputPath } = metadata;
     const renderSourceRootHelpText = vi.fn(() => "Usage: source fallback\n");
 
@@ -1021,7 +1021,7 @@ finally:
   });
 
   it("does not let shared-state cleanup mask the primary render failure", async () => {
-    const metadata = metadataFixture("aurotrone-startup-metadata-cleanup-failure-");
+    const metadata = metadataFixture("max-startup-metadata-cleanup-failure-");
     const cleanupFailure = new Error("cleanup failed");
     const realRmSync = fs.rmSync.bind(fs);
     let renderStateDir = "";
@@ -1035,7 +1035,7 @@ finally:
     try {
       const writePromise = writeWithFixtureHelp(metadata, {
         renderSourceBrowserHelpText: (renderContext) => {
-          renderStateDir = renderContext.env?.AUROTRONE_STATE_DIR ?? "";
+          renderStateDir = renderContext.env?.MAX_STATE_DIR ?? "";
           throw new Error("primary browser failure");
         },
       });
@@ -1050,7 +1050,7 @@ finally:
   });
 
   it("regenerates nodes help when canvas or plugin CLI registration sources change", async () => {
-    const metadata = metadataFixture("aurotrone-startup-metadata-signature-");
+    const metadata = metadataFixture("max-startup-metadata-signature-");
     const { sourceRootDir: tempRoot, outputPath } = metadata;
     let nodesRenderCount = 0;
 
@@ -1058,7 +1058,7 @@ finally:
       writeWithFixtureHelp(metadata, {
         renderSourceNodesHelpText: () => {
           nodesRenderCount += 1;
-          return `Usage: aurotrone nodes ${nodesRenderCount}\n`;
+          return `Usage: max nodes ${nodesRenderCount}\n`;
         },
       });
 
@@ -1080,12 +1080,12 @@ finally:
       writeFixtureFile(tempRoot, file, contents);
       await writeMetadata();
       expect(nodesRenderCount).toBe(expectedCount);
-      expect(readMetadata(outputPath).nodesHelpText).toContain(`aurotrone nodes ${expectedCount}`);
+      expect(readMetadata(outputPath).nodesHelpText).toContain(`max nodes ${expectedCount}`);
     }
   });
 
   it("regenerates help when build version or commit changes", async () => {
-    const metadata = metadataFixture("aurotrone-startup-metadata-build-identity-");
+    const metadata = metadataFixture("max-startup-metadata-build-identity-");
     const { distDir, outputPath } = metadata;
     let renderCount = 0;
     let commandRenderCount = 0;
@@ -1096,19 +1096,19 @@ finally:
         commit: string;
         version: string;
       };
-      const banner = `Aurotrone ${buildInfo.version} (${buildInfo.commit.slice(0, 7)})`;
+      const banner = `Max ${buildInfo.version} (${buildInfo.commit.slice(0, 7)})`;
       return sourceSubcommandHelp(`${banner}\n`);
     };
 
     const countedHelp = (command: string) => () => {
       commandRenderCount += 1;
-      return `Usage: aurotrone ${command}\n`;
+      return `Usage: max ${command}\n`;
     };
     const writeMetadata = () =>
       writeWithFixtureHelp(metadata, {
         renderBundledRootHelpText: async () => {
           renderCount += 1;
-          return `Usage: aurotrone ${renderCount}\n`;
+          return `Usage: max ${renderCount}\n`;
         },
         renderSourceBrowserHelpText: countedHelp("browser"),
         renderSourceSecretsHelpText: countedHelp("secrets"),
@@ -1118,9 +1118,9 @@ finally:
 
     for (const [index, [version, commit, banner]] of (
       [
-        ["2026.7.2", "a", "Aurotrone 2026.7.2 (aaaaaaa)"],
-        ["2026.7.2", "b", "Aurotrone 2026.7.2 (bbbbbbb)"],
-        ["2026.7.3", "b", "Aurotrone 2026.7.3 (bbbbbbb)"],
+        ["2026.7.2", "a", "Max 2026.7.2 (aaaaaaa)"],
+        ["2026.7.2", "b", "Max 2026.7.2 (bbbbbbb)"],
+        ["2026.7.3", "b", "Max 2026.7.3 (bbbbbbb)"],
       ] as const
     ).entries()) {
       writeFixtureFile(
@@ -1139,7 +1139,7 @@ finally:
       expect(readFileSync(outputPath, "utf8")).toContain(banner);
     }
     expect(readMetadata(outputPath).subcommandHelpText.models).toContain(
-      "Aurotrone 2026.7.3 (bbbbbbb)",
+      "Max 2026.7.3 (bbbbbbb)",
     );
   });
 });

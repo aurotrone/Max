@@ -23,14 +23,14 @@ vi.mock("tar/raw", async (importOriginal) => {
 
 const actualTar = await vi.importActual<typeof import("tar/raw")>("tar/raw");
 
-const TEST_ARCHIVE_ROOT = "2026-03-09T00-00-00.000Z-aurotrone-backup";
-const STATE_ROOT = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone`;
+const TEST_ARCHIVE_ROOT = "2026-03-09T00-00-00.000Z-max-backup";
+const STATE_ROOT = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max`;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createBackupManifest(
   assetArchivePath: string,
   archiveRoot = TEST_ARCHIVE_ROOT,
-  stateDir = "/tmp/.aurotrone",
+  stateDir = "/tmp/.max",
 ): BackupManifest {
   return {
     schemaVersion: 1,
@@ -49,10 +49,10 @@ function createAgentManifest(
   asset: Pick<BackupManifest["assets"][number], "kind" | "sourcePath">,
 ): BackupManifest {
   const manifest = createBackupManifest(
-    buildBackupArchivePath(TEST_ARCHIVE_ROOT, "/tmp/.aurotrone"),
+    buildBackupArchivePath(TEST_ARCHIVE_ROOT, "/tmp/.max"),
   );
   manifest.paths = {
-    stateDir: "/tmp/.aurotrone",
+    stateDir: "/tmp/.max",
     agentRoots: [{ agentId: "main", sourcePath: agentDir }],
   };
   manifest.assets.push({
@@ -63,8 +63,8 @@ function createAgentManifest(
 }
 
 async function createHardlinkArchive(linkpath: string) {
-  const archive = path.join(tempDirs.make("aurotrone-backup-hardlink-"), "backup.tar.gz");
-  const payloadPath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/target.txt`;
+  const archive = path.join(tempDirs.make("max-backup-hardlink-"), "backup.tar.gz");
+  const payloadPath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/target.txt`;
   await fs.writeFile(
     archive,
     gzipSync(
@@ -75,7 +75,7 @@ async function createHardlinkArchive(linkpath: string) {
         }),
         encodeTarEntry({ path: payloadPath, contents: "payload\n" }),
         encodeTarEntry({
-          path: `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/hardlink.txt`,
+          path: `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/hardlink.txt`,
           type: "Link",
           linkpath,
         }),
@@ -93,7 +93,7 @@ async function createArchiveWithManifestContent(options: {
   return await createArchiveFixture({
     manifestContent: options.manifestContent,
     manifestAssetArchivePath:
-      options.payloadArchivePath ?? `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/payload.txt`,
+      options.payloadArchivePath ?? `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/payload.txt`,
     payloads: [{ contents: "payload\n" }],
   });
 }
@@ -109,7 +109,7 @@ async function createArchiveFixture(options: {
   payloads: Array<{ contents: string | Uint8Array; archivePath?: string }>;
   buildTarEntries?: (paths: { manifestPath: string; payloadPaths: string[] }) => string[];
 }) {
-  const tempDir = tempDirs.make("aurotrone-backup-verify-");
+  const tempDir = tempDirs.make("max-backup-verify-");
   const archivePath = path.join(tempDir, "broken.tar.gz");
   const assetPath = options.manifestAssetArchivePath ?? STATE_ROOT;
   const manifestPath = "manifest";
@@ -157,7 +157,7 @@ async function expectRejectedManifest(
 }
 
 async function createSqlitePayload(setup: (database: DatabaseSync) => void): Promise<Buffer> {
-  const tempDir = tempDirs.make("aurotrone-backup-verify-sqlite-db-");
+  const tempDir = tempDirs.make("max-backup-verify-sqlite-db-");
   const databasePath = path.join(tempDir, "snapshot.sqlite");
   try {
     const sqlite = requireNodeSqlite();
@@ -176,10 +176,10 @@ async function createSqlitePayload(setup: (database: DatabaseSync) => void): Pro
 async function createRegisteredAgentPayload(
   agentId: string | undefined,
   databasePath = "",
-  stateDir = "/tmp/.aurotrone",
+  stateDir = "/tmp/.max",
 ) {
   return archivePayload(
-    `${buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir)}/state/aurotrone.sqlite`,
+    `${buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir)}/state/max.sqlite`,
     await createSqlitePayload((database) => {
       database.exec(`
         CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, role TEXT NOT NULL);
@@ -199,12 +199,12 @@ async function agentFixture(
   agentDir: string,
   asset: Parameters<typeof createAgentManifest>[1],
   contents: string | Uint8Array,
-  filename = "aurotrone-agent.sqlite",
+  filename = "max-agent.sqlite",
 ) {
   return {
     manifest: createAgentManifest(agentDir, asset),
     payloads: [
-      await createRegisteredAgentPayload("main", `${agentDir}/aurotrone-agent.sqlite`),
+      await createRegisteredAgentPayload("main", `${agentDir}/max-agent.sqlite`),
       archivePayload(`${STATE_ROOT}/state.txt`, "state\n"),
       archivePayload(
         `${buildBackupArchivePath(TEST_ARCHIVE_ROOT, agentDir)}/${filename}`,
@@ -228,7 +228,7 @@ describe("backupVerifyCommand", () => {
     "escapes terminal controls in verification output while preserving JSON metadata",
     async () => {
       const archive = path.join(
-        tempDirs.make("aurotrone-backup-terminal-"),
+        tempDirs.make("max-backup-terminal-"),
         "café\u001b[31m\nforged\tend\rrow\u0007.tar.gz",
       );
       const payloadPath = `${STATE_ROOT}/note.txt`;
@@ -280,7 +280,7 @@ describe("backupVerifyCommand", () => {
   )(
     "releases opaque candidates after final selection (manifest $position, inventory $inventory, global $global)",
     async ({ position, inventory, global: hasGlobal }) => {
-      const archive = path.join(tempDirs.make("aurotrone-backup-single-pass-"), "backup.tar.gz");
+      const archive = path.join(tempDirs.make("max-backup-single-pass-"), "backup.tar.gz");
       const agentDir = "/tmp/legacy-agent";
       const agentPath = `${agentDir}/store-without-extension`;
       const declaredPath = `${agentDir}/declared.sqlite`;
@@ -293,7 +293,7 @@ describe("backupVerifyCommand", () => {
       if (inventory) {
         content.sqliteSnapshots = [
           ...(hasGlobal
-            ? [{ sourcePath: "/tmp/.aurotrone/state/aurotrone.sqlite", role: "global" as const }]
+            ? [{ sourcePath: "/tmp/.max/state/max.sqlite", role: "global" as const }]
             : []),
           { sourcePath: declaredPath, role: "agent", agentId: "declared" },
         ];
@@ -399,7 +399,7 @@ describe("backupVerifyCommand", () => {
     const archive = await createArchiveFixture({
       payloads: [
         archivePayload(`${STATE_ROOT}/opaque.sqlite`, "opaque"),
-        archivePayload(`${STATE_ROOT}/state/aurotrone.sqlite`, sqlite),
+        archivePayload(`${STATE_ROOT}/state/max.sqlite`, sqlite),
       ],
     });
     let staged = false;
@@ -434,16 +434,16 @@ describe("backupVerifyCommand", () => {
       name: "missing archive",
       prepare: async (tempDir: string) => path.join(tempDir, "missing.tar.gz"),
       detail:
-        "Archive does not exist. Check the path and run `aurotrone backup verify <archive>` again.",
+        "Archive does not exist. Check the path and run `max backup verify <archive>` again.",
     },
     {
       name: "directory",
       prepare: async (tempDir: string) => tempDir,
       detail:
-        "Archive must be a regular file. Choose a backup archive created by `aurotrone backup create` and try again.",
+        "Archive must be a regular file. Choose a backup archive created by `max backup create` and try again.",
     },
   ])("reports an actionable failure for $name", async ({ prepare, detail }) => {
-    const tempDir = tempDirs.make("aurotrone-backup-verify-input-");
+    const tempDir = tempDirs.make("max-backup-verify-input-");
     const archivePath = await prepare(tempDir);
     const runtime = createTestRuntime();
 
@@ -458,9 +458,9 @@ describe("backupVerifyCommand", () => {
   });
 
   it("rejects a missing path header after valid backup entries", async () => {
-    const tempDir = tempDirs.make("aurotrone-backup-verify-invalid-header-");
+    const tempDir = tempDirs.make("max-backup-verify-invalid-header-");
     const archivePath = path.join(tempDir, "invalid.tar.gz");
-    const payloadPath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/note.txt`;
+    const payloadPath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/note.txt`;
     const invalidEntry = encodeTarEntry({ path: "", type: "File" });
     await fs.writeFile(
       archivePath,
@@ -483,7 +483,7 @@ describe("backupVerifyCommand", () => {
     });
 
     expect(runtime.error).toHaveBeenCalledWith(
-      `Backup archive verification failed: ${archivePath}. Archive is not a valid Aurotrone backup. path is required. Choose another archive or create a new one with \`aurotrone backup create\`.`,
+      `Backup archive verification failed: ${archivePath}. Archive is not a valid Max backup. path is required. Choose another archive or create a new one with \`max backup create\`.`,
     );
     expect(runtime.exit).toHaveBeenCalledWith(1);
     const progress = runtime.log.mock.calls.map(([line]) => {
@@ -540,9 +540,9 @@ describe("backupVerifyCommand", () => {
   it.runIf(process.platform === "win32")(
     "verifies a canonical global SQLite backup beyond MAX_PATH",
     async () => {
-      const stateDir = String.raw`C:\Users\Aurotrone\.aurotrone`;
+      const stateDir = String.raw`C:\Users\Max\.max`;
       const stateAssetArchivePath = buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir);
-      const sqliteArchivePath = `${stateAssetArchivePath}/state/aurotrone.sqlite`;
+      const sqliteArchivePath = `${stateAssetArchivePath}/state/max.sqlite`;
       const sqlitePayload = await createSqlitePayload((database) => {
         database.exec(`
           CREATE TABLE schema_meta (meta_key TEXT NOT NULL PRIMARY KEY, role TEXT NOT NULL);
@@ -555,12 +555,12 @@ describe("backupVerifyCommand", () => {
         manifest: createBackupManifest(stateAssetArchivePath, TEST_ARCHIVE_ROOT, stateDir),
         payloads: [archivePayload(sqliteArchivePath, sqlitePayload)],
       });
-      const verificationTempBase = tempDirs.make("aurotrone-backup-verify-long-path-");
+      const verificationTempBase = tempDirs.make("max-backup-verify-long-path-");
       let verificationTempRoot = verificationTempBase;
       const resolveMinimumExtractedPath = () =>
         path.join(
           verificationTempRoot,
-          "aurotrone-backup-verify-sqlite-",
+          "max-backup-verify-sqlite-",
           ...sqliteArchivePath.split("/"),
         );
       while (resolveMinimumExtractedPath().length <= 260) {
@@ -583,18 +583,18 @@ describe("backupVerifyCommand", () => {
   );
 
   it("rejects a structurally valid archive containing a malformed SQLite snapshot", async () => {
-    const sqliteArchivePath = `${STATE_ROOT}/state/aurotrone.sqlite`;
+    const sqliteArchivePath = `${STATE_ROOT}/state/max.sqlite`;
     const invalidSqlite = Buffer.from("not a sqlite database", "utf8");
 
     const archivePath = await createArchiveFixture({
       payloads: [archivePayload(sqliteArchivePath, invalidSqlite)],
     });
-    const verificationTempRoot = tempDirs.make("aurotrone-backup-verify-cleanup-");
+    const verificationTempRoot = tempDirs.make("max-backup-verify-cleanup-");
     const tmpdirSpy = vi.spyOn(os, "tmpdir").mockReturnValue(verificationTempRoot);
     try {
       const runtime = createTestRuntime();
       await expect(backupVerifyCommand(runtime, { archive: archivePath })).rejects.toThrow(
-        /Backup SQLite snapshot failed verification.*aurotrone\.sqlite/iu,
+        /Backup SQLite snapshot failed verification.*max\.sqlite/iu,
       );
       await expect(fs.readdir(verificationTempRoot)).resolves.toEqual([]);
     } finally {
@@ -604,13 +604,13 @@ describe("backupVerifyCommand", () => {
   });
 
   it("rejects an empty canonical SQLite snapshot instead of accepting a new empty database", async () => {
-    const sqliteArchivePath = `${STATE_ROOT}/state/aurotrone.sqlite`;
+    const sqliteArchivePath = `${STATE_ROOT}/state/max.sqlite`;
 
     await expectRejectedArchive(
       {
         payloads: [archivePayload(sqliteArchivePath, new Uint8Array())],
       },
-      /SQLite snapshot is empty.*aurotrone\.sqlite/iu,
+      /SQLite snapshot is empty.*max\.sqlite/iu,
     );
   });
 
@@ -620,14 +620,14 @@ describe("backupVerifyCommand", () => {
         "/tmp/workspace/custom-agent",
         { kind: "workspace", sourcePath: "/tmp/workspace" },
         "unverified transaction data",
-        "aurotrone-agent.sqlite-wal",
+        "max-agent.sqlite-wal",
       ),
-      /contains a SQLite snapshot sidecar.*aurotrone-agent\.sqlite-wal/iu,
+      /contains a SQLite snapshot sidecar.*max-agent\.sqlite-wal/iu,
     );
   });
 
   it("rejects case-mangled canonical SQLite paths", async () => {
-    const sqliteArchivePath = `${STATE_ROOT}/State/Aurotrone.SQLITE`;
+    const sqliteArchivePath = `${STATE_ROOT}/State/Max.SQLITE`;
     const sqlitePayload = await createSqlitePayload((database) => {
       database.exec(`
         CREATE TABLE schema_meta (meta_key TEXT NOT NULL PRIMARY KEY, role TEXT NOT NULL);
@@ -639,13 +639,13 @@ describe("backupVerifyCommand", () => {
       {
         payloads: [archivePayload(sqliteArchivePath, sqlitePayload)],
       },
-      /SQLite path with incorrect letter casing.*State\/Aurotrone\.SQLITE/u,
+      /SQLite path with incorrect letter casing.*State\/Max\.SQLITE/u,
     );
   });
 
   it("rejects case-mangled aliases of the state asset root", async () => {
     const statePayloadArchivePath = `${STATE_ROOT}/payload.txt`;
-    const aliasSidecarArchivePath = `${TEST_ARCHIVE_ROOT}/PAYLOAD/posix/tmp/.aurotrone/plugins/dedicated/custom.sqlite-wal`;
+    const aliasSidecarArchivePath = `${TEST_ARCHIVE_ROOT}/PAYLOAD/posix/tmp/.max/plugins/dedicated/custom.sqlite-wal`;
 
     await expectRejectedArchive(
       {
@@ -683,7 +683,7 @@ describe("backupVerifyCommand", () => {
     "rejects $name in the global database covered by an enclosing agent root",
     async ({ schema, error }) => {
       const agentDir = "/tmp/enclosing-agent";
-      const stateDir = `${agentDir}/.aurotrone`;
+      const stateDir = `${agentDir}/.max`;
       const agentArchivePath = buildBackupArchivePath(TEST_ARCHIVE_ROOT, agentDir);
       const manifest = {
         ...createBackupManifest(agentArchivePath, TEST_ARCHIVE_ROOT, stateDir),
@@ -700,7 +700,7 @@ describe("backupVerifyCommand", () => {
         manifest,
         payloads: [
           archivePayload(
-            `${buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir)}/state/aurotrone.sqlite`,
+            `${buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir)}/state/max.sqlite`,
             sqlitePayload,
           ),
         ],
@@ -711,7 +711,7 @@ describe("backupVerifyCommand", () => {
 
   it("rejects a state asset root that does not encode its declared source path", async () => {
     const declaredStateAssetRoot = `${TEST_ARCHIVE_ROOT}/payload`;
-    const sqliteArchivePath = `${declaredStateAssetRoot}/posix/tmp/.aurotrone/state/aurotrone.sqlite`;
+    const sqliteArchivePath = `${declaredStateAssetRoot}/posix/tmp/.max/state/max.sqlite`;
     const sqlitePayload = await createSqlitePayload((database) => {
       database.exec(`
         CREATE TABLE schema_meta (meta_key TEXT NOT NULL PRIMARY KEY, role TEXT NOT NULL, schema_version INTEGER, agent_id TEXT);
@@ -745,7 +745,7 @@ describe("backupVerifyCommand", () => {
   ])(
     "rejects SQLite extraction before writing when $name",
     async ({ availableBytes, simulatedSize, error }) => {
-      const sqliteArchivePath = `${STATE_ROOT}/state/aurotrone.sqlite`;
+      const sqliteArchivePath = `${STATE_ROOT}/state/max.sqlite`;
       const sqlitePayload = await createSqlitePayload((database) => {
         database.exec(`
           CREATE TABLE schema_meta (meta_key TEXT NOT NULL PRIMARY KEY, role TEXT NOT NULL);
@@ -800,7 +800,7 @@ describe("backupVerifyCommand", () => {
   it("fails when the manifest references a missing asset payload", async () => {
     await expectRejectedArchive(
       {
-        manifestAssetArchivePath: `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone`,
+        manifestAssetArchivePath: `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max`,
         payloads: [],
       },
       /missing payload for manifest asset/i,
@@ -849,15 +849,15 @@ describe("backupVerifyCommand", () => {
     {
       name: "case-insensitive Windows drive ownership",
       agentRoots: [
-        { agentId: "main", sourcePath: String.raw`C:\Aurotrone\Agent` },
-        { agentId: "other", sourcePath: String.raw`c:\aurotrone\agent` },
+        { agentId: "main", sourcePath: String.raw`C:\Max\Agent` },
+        { agentId: "other", sourcePath: String.raw`c:\max\agent` },
       ],
       error: /duplicate agent root ownership/u,
     },
   ])("rejects $name in backup agent ownership metadata", async ({ agentRoots, error }) => {
     const manifest = {
       ...createBackupManifest(STATE_ROOT),
-      paths: { stateDir: "/tmp/.aurotrone", agentRoots },
+      paths: { stateDir: "/tmp/.max", agentRoots },
     };
     await expectRejectedManifest(
       {
@@ -903,7 +903,7 @@ describe("backupVerifyCommand", () => {
   it("accepts older Windows cross-asset links and checks external records", async () => {
     const stateDir = "C:\\state";
     const workspaceDir = "D:\\credentials";
-    const tempDir = tempDirs.make("aurotrone-backup-safe-symlinks-");
+    const tempDir = tempDirs.make("max-backup-safe-symlinks-");
     const archivePath = path.join(tempDir, "backup.tar.gz");
     const stateAssetRoot = buildBackupArchivePath(TEST_ARCHIVE_ROOT, stateDir);
     const workspaceAssetRoot = buildBackupArchivePath(TEST_ARCHIVE_ROOT, workspaceDir);
@@ -1004,7 +1004,7 @@ describe("backupVerifyCommand", () => {
   });
 
   it("accepts root-relative internal hardlink targets from older backups", async () => {
-    const archive = await createHardlinkArchive("payload/posix/tmp/.aurotrone/target.txt");
+    const archive = await createHardlinkArchive("payload/posix/tmp/.max/target.txt");
     await expect(backupVerifyCommand(createTestRuntime(), { archive })).resolves.toMatchObject({
       ok: true,
     });
@@ -1012,7 +1012,7 @@ describe("backupVerifyCommand", () => {
 
   it("rejects hardlink targets missing from archive entries", async () => {
     const archive = await createHardlinkArchive(
-      `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/missing-target.txt`,
+      `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/missing-target.txt`,
     );
     await expect(backupVerifyCommand(createTestRuntime(), { archive })).rejects.toThrow(
       /hardlink target is missing from archive entries/i,
@@ -1020,7 +1020,7 @@ describe("backupVerifyCommand", () => {
   });
 
   it("rejects duplicate manifest and payload entries", async () => {
-    const payloadArchivePath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.aurotrone/payload.txt`;
+    const payloadArchivePath = `${TEST_ARCHIVE_ROOT}/payload/posix/tmp/.max/payload.txt`;
     for (const options of [
       {
         payloads: [{ contents: "payload\n" }],

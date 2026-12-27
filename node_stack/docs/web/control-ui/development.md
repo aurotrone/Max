@@ -9,7 +9,7 @@ sidebarTitle: "Build and develop"
 
 Contributor notes for building the Control UI and running it against a Gateway you choose.
 
-Every command on this page runs from a checkout of the `aurotrone/aurotrone`
+Every command on this page runs from a checkout of the `max/Max`
 repository with `pnpm install` already done. A packaged CLI install has no
 `pnpm` scripts.
 
@@ -125,7 +125,7 @@ Static asset URLs support percent-encoded filenames. Contained symlinks retain t
 Optional absolute base (fixed asset URLs):
 
 ```bash
-AUROTRONE_CONTROL_UI_BASE_PATH=/aurotrone/ pnpm ui:build
+MAX_CONTROL_UI_BASE_PATH=/max/ pnpm ui:build
 ```
 
 Local development (separate dev server):
@@ -147,7 +147,7 @@ To use the real Gateway's capabilities, media, and native plugin UI while
 developing, select its URL when starting Vite:
 
 ```bash
-AUROTRONE_UI_DEV_GATEWAY_URL=http://127.0.0.1:18789 pnpm ui:dev --host 127.0.0.1 --port 5173
+MAX_UI_DEV_GATEWAY_URL=http://127.0.0.1:18789 pnpm ui:dev --host 127.0.0.1 --port 5173
 ```
 
 Configured development binds to loopback by default. Open `http://127.0.0.1:5173` and use the Gateway's normal authentication and
@@ -168,7 +168,7 @@ the replacement target. Reload the page after restarting Vite.
 UI edits use Vite's normal hot reload or page reload. Start the Gateway's source
 watch separately when developing its implementation. Stopping Vite stops its
 proxy, without stopping the Gateway or deleting either application's state.
-Without `AUROTRONE_UI_DEV_GATEWAY_URL`, `pnpm ui:dev` retains its existing
+Without `MAX_UI_DEV_GATEWAY_URL`, `pnpm ui:dev` retains its existing
 standalone connection behavior. This setting does not affect `pnpm ui:build`.
 
 ### First paint
@@ -181,7 +181,7 @@ without blocking the frame; the application waits for that sheet before mounting
 and replaces the static children in the same task as its first render.
 
 This frame contains no saved conversation or interactive controls. Earlier display
-of a retained transcript is a separate [design proposal](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/control-ui-warm-transcript-design.md).
+of a retained transcript is a separate [design proposal](https://github.com/max/Max/blob/main/contributing/reference/control-ui-warm-transcript-design.md).
 
 ### Measure cold HTTP delivery
 

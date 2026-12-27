@@ -6,7 +6,7 @@ import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { PreparedModelRuntimeSnapshot } from "../../src/agents/prepared-model-runtime.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { PluginRegistry } from "../../src/plugins/registry-types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.js";
@@ -46,7 +46,7 @@ const root = await fs.mkdtemp(path.join(fixtureParent, "registry-measure-"));
 const stateDir = path.join(root, "state");
 const workspaceDir = path.join(root, "workspace");
 const agentDir = path.join(stateDir, "agents", "main", "agent");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 for (const directory of [
   stateDir,
   workspaceDir,
@@ -58,18 +58,18 @@ for (const directory of [
 }
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: configPath,
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
   TMPDIR: path.join(root, "tmp"),
 });
-delete process.env.AUROTRONE_AGENT_DIR;
-delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+delete process.env.MAX_AGENT_DIR;
+delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 
 const ids: string[] = [];
 const paths: string[] = [];
-const registrationEvent = "aurotrone:perf:subagent-registry-registration";
+const registrationEvent = "max:perf:subagent-registry-registration";
 let registrations = 0;
 const onRegistration = () => registrations++;
 process.on(registrationEvent, onRegistration);
@@ -80,7 +80,7 @@ for (let index = 0; index < pluginCount; index++) {
   const toolName = `cleanup_fixture_${index}`;
   await fs.mkdir(pluginDir);
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [toolName] },
@@ -106,7 +106,7 @@ for (let index = 0; index < pluginCount; index++) {
   ids.push(id);
   paths.push(entry);
 }
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     entries: { main: { workspace: workspaceDir } },
     defaults: { model: { primary: "cleanup-fixture/model" } },
@@ -214,7 +214,7 @@ try {
               workspaceDir:
                 values.mode === "baseline" ? executionWorkspaces[index]! : published.workspaceDir,
               runtimePluginSelections: [
-                { provider: "cleanup-fixture", modelId: "model", runtime: "aurotrone" },
+                { provider: "cleanup-fixture", modelId: "model", runtime: "max" },
               ],
             },
             { catalogMode: "static", pluginGeneration: published.pluginGeneration },

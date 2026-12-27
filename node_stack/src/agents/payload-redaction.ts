@@ -1,5 +1,5 @@
-import { projectDiagnosticValue, type DiagnosticProjectionPolicy } from "@aurotrone/ai/diagnostics";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { projectDiagnosticValue, type DiagnosticProjectionPolicy } from "@max/ai/diagnostics";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 
 const REDACTED_MEDIA_DATA = "<redacted>";
 

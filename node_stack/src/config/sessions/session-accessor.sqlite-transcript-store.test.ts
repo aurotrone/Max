@@ -2,15 +2,15 @@ import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  type AurotroneAgentDatabase,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  type MaxAgentDatabase,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { readSessionTranscriptBoundedMessageTailPage } from "./session-accessor.sqlite-active-events.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { readActiveTranscriptStats } from "./session-accessor.sqlite-history.test-support.js";
@@ -55,7 +55,7 @@ const mediaMessage = (id: string, content: string) =>
   });
 
 it("returns parsed transcript events with a digest instead of retaining raw rows", async () => {
-  await withAurotroneTestState({ label: "transcript-snapshot-digest" }, async (state) => {
+  await withMaxTestState({ label: "transcript-snapshot-digest" }, async (state) => {
     const { scope, owner, replace } = createTranscriptFixture(state, "snapshot-digest");
     replace([
       messageEvent("snapshot-user", null, { role: "user", content: "question" }),
@@ -76,7 +76,7 @@ it("returns parsed transcript events with a digest instead of retaining raw rows
 });
 
 it("captures the replacement's stored rows after media normalization and duplicate filtering", async () => {
-  await withAurotroneTestState({ label: "replacement-snapshot" }, async (state) => {
+  await withMaxTestState({ label: "replacement-snapshot" }, async (state) => {
     const { scope, owner: database, db, replace } = createTranscriptFixture(state, "replacement");
     const message = mediaMessage("answer", "large payload ".repeat(1024));
     const unicode = { type: "custom", id: "unicode", data: "\ud800\u0000" };
@@ -88,7 +88,7 @@ it("captures the replacement's stored rows after media normalization and duplica
     expect(rows.map((row) => row.seq)).toEqual([0, 1]);
     expect(JSON.parse(rows[0]!.eventJson).message).toMatchObject({
       content: message.message.content,
-      __aurotrone: { media: [expect.objectContaining({ path: "/media/a.png" })] },
+      __max: { media: [expect.objectContaining({ path: "/media/a.png" })] },
     });
     expect(JSON.parse(rows[0]!.eventJson).message).not.toHaveProperty("MediaPaths");
     expect(JSON.parse(rows[1]!.eventJson)).toEqual(unicode);
@@ -124,7 +124,7 @@ it("captures the replacement's stored rows after media normalization and duplica
 });
 
 it("returns a replacement digest without rereading stored transcript payloads", async () => {
-  await withAurotroneTestState({ label: "replacement-digest-work" }, async (state) => {
+  await withMaxTestState({ label: "replacement-digest-work" }, async (state) => {
     const { scope, owner, db, write } = createTranscriptFixture(state, "replacement-digest-work");
     const events = [
       messageEvent("digest-user", null, { role: "user", content: "question" }),
@@ -153,7 +153,7 @@ it("returns a replacement digest without rereading stored transcript payloads", 
 });
 
 it("canonicalizes assistant media at the generic transcript append owner", async () => {
-  await withAurotroneTestState({ label: "media-persistence-append" }, async (state) => {
+  await withMaxTestState({ label: "media-persistence-append" }, async (state) => {
     const { scope, owner: database, db, append } = createTranscriptFixture(state, "append-session");
     const committedJson = append({ ...mediaMessage("event-1", "append"), timestamp: 1000 });
     const row = database.db
@@ -164,7 +164,7 @@ it("canonicalizes assistant media at the generic transcript append owner", async
     expect(message).toMatchObject({ role: "assistant", content: "append" });
     expect(message).not.toHaveProperty("MediaPaths");
     expect(message).not.toHaveProperty("MediaTypes");
-    expect(message["__aurotrone"]).toMatchObject({
+    expect(message["__max"]).toMatchObject({
       media: [expect.objectContaining({ path: "/media/a.png", contentType: "image/png" })],
     });
 
@@ -218,7 +218,7 @@ async function withRewriteFixture(
   run: (fixture: ReturnType<typeof createRewriteFixture>) => void | Promise<void>,
   events: readonly unknown[] = rewriteEvents,
 ) {
-  await withAurotroneTestState({ label: "exact-rewrite" }, async (state) =>
+  await withMaxTestState({ label: "exact-rewrite" }, async (state) =>
     run(createRewriteFixture(state, events)),
   );
 }
@@ -232,17 +232,17 @@ function observeSql<Key extends string>(
   return { ...counter, [Symbol.dispose]: counter.restore };
 }
 
-function createTranscriptFixture(state: AurotroneTestState, sessionId: string) {
+function createTranscriptFixture(state: MaxTestState, sessionId: string) {
   const scope = {
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionId}`,
     env: state.env,
   };
-  const owner = openAurotroneAgentDatabase(scope);
+  const owner = openMaxAgentDatabase(scope);
   const db = requireNativeSqliteDatabase(owner.db);
-  const write = <T>(run: (database: AurotroneAgentDatabase) => T) =>
-    runAurotroneAgentWriteTransaction(run, scope);
+  const write = <T>(run: (database: MaxAgentDatabase) => T) =>
+    runMaxAgentWriteTransaction(run, scope);
   const append = (event: TranscriptEvent) =>
     write((database) => appendTranscriptEventInTransaction(database, scope, event));
   const replace = (events: readonly TranscriptEvent[]) => {
@@ -255,7 +255,7 @@ function createTranscriptFixture(state: AurotroneTestState, sessionId: string) {
   return { scope, owner, db, write, append, replace };
 }
 
-function createRewriteFixture(state: AurotroneTestState, events: readonly unknown[]) {
+function createRewriteFixture(state: MaxTestState, events: readonly unknown[]) {
   const { scope, owner, db, write } = createTranscriptFixture(state, "rewrite");
   write((database) => {
     appendTranscriptEventsInTransaction(database, scope, events);
@@ -306,7 +306,7 @@ it.each([
   },
   {
     name: "a delivered reply",
-    message: { ...rewriteEvents[2].message, provider: "aurotrone", model: "delivery-mirror" },
+    message: { ...rewriteEvents[2].message, provider: "max", model: "delivery-mirror" },
     correlation: {},
   },
 ])(
@@ -317,7 +317,7 @@ it.each([
       ...entry,
       message: {
         ...message,
-        __aurotrone: {
+        __max: {
           ...correlation,
           importedFrom: "claude-cli",
           cliSessionId: "native-session",
@@ -343,7 +343,7 @@ it("preserves the generation when initially recording identical model prompt tex
     const before = snapshot();
     const message = {
       ...rewriteEvents[1].message,
-      __aurotrone: { modelPromptProjection: { version: 1, text: "question" } },
+      __max: { modelPromptProjection: { version: 1, text: "question" } },
     };
     rewrite(rewriteMessage(1, message));
     const captured = snapshot();
@@ -352,7 +352,7 @@ it("preserves the generation when initially recording identical model prompt tex
     rewrite(
       rewriteMessage(1, {
         ...message,
-        __aurotrone: { modelPromptProjection: { version: 1, text: "changed" } },
+        __max: { modelPromptProjection: { version: 1, text: "changed" } },
       }),
     );
     expect(snapshot().generation).not.toBe(captured.generation);
@@ -380,7 +380,7 @@ it.each([
         message: {
           ...rewriteEvents[1].message,
           ...message,
-          __aurotrone: { steerTargetRunId: "running-turn", ...metadata },
+          __max: { steerTargetRunId: "running-turn", ...metadata },
         },
       });
       expect(snapshot().generation).not.toBe(before.generation);
@@ -399,7 +399,7 @@ it("applies exact bindings across both storage arms", async () => {
     expect(before.storage[1]?.event_json === null).toBe(true);
     expect(before.storage[2]?.event_zstd instanceof Uint8Array).toBe(true);
     using work = observeSql(
-      requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db),
+      requireNativeSqliteDatabase(openMaxAgentDatabase(scope).db),
       ["fts", "size"],
       (sql) =>
         /\bsession_transcript_fts\b/i.test(sql)
@@ -543,7 +543,7 @@ it("avoids duplicate FTS invalidation for maintenance text repair and preserves 
     using work = observeSql(db, ["deletes"], (sql) =>
       /^delete from ["`]?session_transcript_fts_rows["`]? /i.test(sql) ? "deletes" : null,
     );
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) =>
         updateSqliteTranscriptEventJsonInTransaction(database, scope.sessionId, updates),
       scope,
@@ -592,7 +592,7 @@ function replaceTranscriptSuffixForTest(
   persistedPrefixLength = 0,
   retainedCustomDataIds: readonly string[] = [],
 ): void {
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     replaceSqliteTranscriptSuffixInTransaction(database, scope, {
       expectedEvents,
       nextEvents,
@@ -705,7 +705,7 @@ it("reparents a retained compressed opaque suffix while preserving payload and r
     type: "custom",
     id: "opaque",
     parentId: "user",
-    customType: "aurotrone.cache-ttl",
+    customType: "max.cache-ttl",
     display: true,
     message: { role: "toolResult" },
   };
@@ -744,11 +744,11 @@ it("reparents a retained compressed opaque suffix while preserving payload and r
     ]);
     expect(result.storage[1]).toMatchObject({
       navigation_type: "custom",
-      navigation_custom_type: "aurotrone.cache-ttl",
+      navigation_custom_type: "max.cache-ttl",
       navigation_display: 1,
       message_role: "toolResult",
       navigation_last_type: "custom",
-      navigation_last_custom_type: "aurotrone.cache-ttl",
+      navigation_last_custom_type: "max.cache-ttl",
       navigation_valid: 1,
     });
     expect(result).toMatchObject({

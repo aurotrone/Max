@@ -46,7 +46,7 @@ it("replays many timing cohorts within a bounded Node heap", () => {
       timeout: 30_000,
       env: {
         ...process.env,
-        AUROTRONE_GH_BIN: path.join(directory, "missing-gh"),
+        MAX_GH_BIN: path.join(directory, "missing-gh"),
         NODE_OPTIONS: [process.env.NODE_OPTIONS, "--max-old-space-size=128"]
           .filter(Boolean)
           .join(" "),

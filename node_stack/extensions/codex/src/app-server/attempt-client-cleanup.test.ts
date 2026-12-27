@@ -2,7 +2,7 @@ import { setImmediate } from "node:timers/promises";
 import {
   AgentHarnessPreflightError,
   embeddedAgentLog,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   closeCodexStartupClientBestEffort,

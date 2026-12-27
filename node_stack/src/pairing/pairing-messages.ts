@@ -7,9 +7,9 @@ export function buildPairingReply(params: {
   code: string;
 }): string {
   const { channel, idLine, code } = params;
-  const approveCommand = formatCliCommand(`aurotrone pairing approve ${channel} ${code}`);
+  const approveCommand = formatCliCommand(`max pairing approve ${channel} ${code}`);
   return [
-    "Aurotrone: You need approval to continue.",
+    "Max: You need approval to continue.",
     "Share this pairing code privately with the bot owner.",
     "",
     idLine,

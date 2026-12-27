@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { sleep } from "../utils/sleep.js";
 import { evaluateMeetingBrowser } from "./browser-act-lock.js";
 import { isMeetingBrowserTransientNavigationError } from "./browser-navigation-errors.js";

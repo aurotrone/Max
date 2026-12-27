@@ -22,9 +22,9 @@ export type SqliteLibrarySelection =
 
 type SelectionOptions = { explicitPath?: string; standaloneRoot?: string };
 type LibraryProbe = { version: string; extensionLoadingSupported: boolean };
-const WORKER_SELECTION_KEY = "aurotrone.bunSqliteLibrarySelection";
-const WORKER_CAPABILITIES_KEY = "aurotrone.sqliteRuntimeCapabilities";
-export const SQLITE_NATIVE_RUNTIME_ADMISSION_KEY = "aurotrone.sqliteNativeRuntimeAdmission";
+const WORKER_SELECTION_KEY = "max.bunSqliteLibrarySelection";
+const WORKER_CAPABILITIES_KEY = "max.sqliteRuntimeCapabilities";
+export const SQLITE_NATIVE_RUNTIME_ADMISSION_KEY = "max.sqliteNativeRuntimeAdmission";
 
 type SqliteCloseProbeResult = Awaited<ReturnType<typeof probeSqliteNativeClose>>;
 export type SqliteRuntimeCapabilities = SqliteCloseProbeResult & Readonly<{ decided: boolean }>;
@@ -98,7 +98,7 @@ function createCapabilities(select: () => unknown) {
         }
         try {
           if (
-            parseDiagnosticEnvFlags(process.env.AUROTRONE_DIAGNOSTICS).flags.some(
+            parseDiagnosticEnvFlags(process.env.MAX_DIAGNOSTICS).flags.some(
               (flag) => flag.toLowerCase() === "sqlite.close.conservative",
             )
           ) {
@@ -137,10 +137,10 @@ function createSelector() {
       return selection;
     }
     const override =
-      options.explicitPath ?? (process.env.AUROTRONE_SQLITE_LIBRARY?.trim() || undefined);
+      options.explicitPath ?? (process.env.MAX_SQLITE_LIBRARY?.trim() || undefined);
     if (!process.versions.bun || process.platform !== "darwin") {
       selection = override
-        ? { source: "runtime", ignoredOverride: "AUROTRONE_SQLITE_LIBRARY requires Bun on macOS" }
+        ? { source: "runtime", ignoredOverride: "MAX_SQLITE_LIBRARY requires Bun on macOS" }
         : { source: "runtime" };
       return selection;
     }
@@ -207,11 +207,11 @@ function createSelector() {
     failure = new Error(
       `No supported SQLite library for Bun on macOS (${process.arch})` +
         (unusable.length > 0 ? `; unusable: ${unusable.join(", ")}` : "") +
-        ". Apple's system SQLite fails Aurotrone's read-only database connections. " +
+        ". Apple's system SQLite fails Max's read-only database connections. " +
         (bundled
           ? "Rebuild or replace the complete standalone artifact to restore its bundled SQLite library. "
           : "") +
-        `Install one with brew install sqlite, or set AUROTRONE_SQLITE_LIBRARY to a libsqlite3.dylib built for ${process.arch}.`,
+        `Install one with brew install sqlite, or set MAX_SQLITE_LIBRARY to a libsqlite3.dylib built for ${process.arch}.`,
     );
     throw failure;
   };
@@ -219,8 +219,8 @@ function createSelector() {
 
 function selectionError(path: string, error: unknown, bundled = false): Error {
   const guidance = bundled
-    ? "Rebuild or replace the complete standalone artifact (aurotrone and runtime/), or set AUROTRONE_SQLITE_LIBRARY to a supported library."
-    : "Fix or unset AUROTRONE_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
+    ? "Rebuild or replace the complete standalone artifact (max and runtime/), or set MAX_SQLITE_LIBRARY to a supported library."
+    : "Fix or unset MAX_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
   return new Error(
     `Cannot use ${bundled ? "bundled " : ""}SQLite library ${path}: ${error instanceof Error ? error.message : String(error)}. ${guidance}`,
     { cause: error },
@@ -239,8 +239,8 @@ export function withSelectedSqliteLibraryEnv(env: NodeJS.ProcessEnv): NodeJS.Pro
   const selection = readPublishedSqliteLibrarySelection();
   return selection &&
     selection.source !== "runtime" &&
-    env.AUROTRONE_SQLITE_LIBRARY !== selection.path
-    ? { ...env, AUROTRONE_SQLITE_LIBRARY: selection.path }
+    env.MAX_SQLITE_LIBRARY !== selection.path
+    ? { ...env, MAX_SQLITE_LIBRARY: selection.path }
     : env;
 }
 
@@ -267,7 +267,7 @@ function runtimeSelector(): ReturnType<typeof createSelector> & {
   capabilities?: ReturnType<typeof createCapabilities>;
 } {
   return resolveGlobalSingleton(
-    Symbol.for("aurotrone.bunSqliteLibrarySelection"),
+    Symbol.for("max.bunSqliteLibrarySelection"),
     createRuntimeSelector,
   );
 }

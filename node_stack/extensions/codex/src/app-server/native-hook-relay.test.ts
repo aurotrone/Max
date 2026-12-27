@@ -1,11 +1,11 @@
 import { setImmediate as flushDiagnosticEvents } from "node:timers/promises";
-import type { NativeHookRelayRegistrationHandle } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { NativeHookRelayRegistrationHandle } from "max/plugin-sdk/agent-harness-runtime";
 import {
   onInternalDiagnosticEvent,
   resetDiagnosticEventsForTest,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertCodexNativeHookRelayAllowed,
@@ -45,10 +45,10 @@ function expectedCommandHook(event: string, timeout = 10, commandTimeout = 9_000
       hooks: [
         {
           type: "command",
-          command: `aurotrone hooks relay --provider codex --relay-id relay-1 --generation generation-1 --event ${event} --timeout ${commandTimeout}`,
+          command: `max hooks relay --provider codex --relay-id relay-1 --generation generation-1 --event ${event} --timeout ${commandTimeout}`,
           timeout,
           async: false,
-          statusMessage: "Aurotrone native hook relay",
+          statusMessage: "Max native hook relay",
         },
       ],
     },
@@ -557,7 +557,7 @@ describe("Codex native hook relay managed policy", () => {
 
     await assertCodexNativeHookRelayAllowed(client as never);
     await expect(assertCodexNativeHookRelayAllowed(client as never)).rejects.toThrow(
-      /managed-only hooks.*Aurotrone native hook relay/i,
+      /managed-only hooks.*Max native hook relay/i,
     );
 
     expect(request).toHaveBeenCalledTimes(2);
@@ -848,7 +848,7 @@ function createRelay(options?: {
     shouldRelayEvent: (event) => !inactiveEvents.has(event),
     toolMatcherForEvent: (event) => options?.matchers?.[event],
     commandForEvent: (event, commandOptions) =>
-      `aurotrone hooks relay --provider codex --relay-id relay-1 --generation generation-1 --event ${event}${
+      `max hooks relay --provider codex --relay-id relay-1 --generation generation-1 --event ${event}${
         event === "pre_tool_use" && inactiveEvents.has(event)
           ? " --pre-tool-use-unavailable noop"
           : ""

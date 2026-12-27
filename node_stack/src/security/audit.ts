@@ -1,7 +1,7 @@
 import path from "node:path";
-import type { PermissionExec as ExecFn } from "@aurotrone/fs-safe/advanced";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { PermissionExec as ExecFn } from "@max/fs-safe/advanced";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   listAgentEntries,
   listAgentIds,
@@ -11,12 +11,12 @@ import { resolveExecDefaults } from "../agents/exec-defaults.js";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/config.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/config.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
 import { copyConfigResolutionFacts } from "../config/resolution-facts.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { SecurityAuditSuppression } from "../config/types.aurotrone.js";
+import type { SecurityAuditSuppression } from "../config/types.max.js";
 import {
   canMaterializeGatewayAuthSecretRefsWithoutExec,
   materializeGatewayAuthSecretRefs,
@@ -87,8 +87,8 @@ type AgentSkillMcpBoundaryCandidate =
 export type { SecurityAuditReport } from "./audit.types.js";
 
 type SecurityAuditOptions = {
-  config: AurotroneConfig;
-  sourceConfig?: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
   deep?: boolean;
@@ -108,8 +108,8 @@ type SecurityAuditOptions = {
 };
 
 type AuditExecutionContext = Omit<SecurityAuditOptions, "config"> & {
-  cfg: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  cfg: MaxConfig;
+  sourceConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
   platform: NodeJS.Platform;
   includeFilesystem: boolean;
@@ -182,17 +182,17 @@ function normalizeSuppressionText(value: string | undefined): string {
 }
 
 async function materializeAuditGatewayAuthRefs(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const materializeParams = {
     cfg: params.cfg,
     env: params.env,
     mode: params.cfg.gateway?.auth?.mode,
     hasTokenOverride: false,
     hasPasswordOverride: false,
-    hasTokenFallback: Boolean(normalizeOptionalString(params.env.AUROTRONE_GATEWAY_TOKEN)),
-    hasPasswordFallback: Boolean(normalizeOptionalString(params.env.AUROTRONE_GATEWAY_PASSWORD)),
+    hasTokenFallback: Boolean(normalizeOptionalString(params.env.MAX_GATEWAY_TOKEN)),
+    hasPasswordFallback: Boolean(normalizeOptionalString(params.env.MAX_GATEWAY_PASSWORD)),
   };
   if (!canMaterializeGatewayAuthSecretRefsWithoutExec(materializeParams)) {
     return params.cfg;
@@ -204,7 +204,7 @@ async function materializeAuditGatewayAuthRefs(params: {
   }
 }
 
-function shouldMaterializeHooksGatewayAuthRefs(cfg: AurotroneConfig): boolean {
+function shouldMaterializeHooksGatewayAuthRefs(cfg: MaxConfig): boolean {
   return cfg.hooks?.enabled === true && Boolean(normalizeOptionalString(cfg.hooks.token));
 }
 
@@ -293,14 +293,14 @@ async function collectFilesystemFindings(params: {
         checkId: "fs.state_dir.perms_world_writable",
         severity: "critical",
         title: "State dir is world-writable",
-        detail: "other users can write into your Aurotrone state.",
+        detail: "other users can write into your Max state.",
       };
     } else if (stateDirPerms.groupWritable) {
       return {
         checkId: "fs.state_dir.perms_group_writable",
         severity: "warn",
         title: "State dir is group-writable",
-        detail: "group users can write into your Aurotrone state.",
+        detail: "group users can write into your Max state.",
       };
     } else if (stateDirPerms.groupReadable || stateDirPerms.worldReadable) {
       return {
@@ -433,7 +433,7 @@ async function collectPluginSecurityAuditFindings(
 }
 
 function collectExecRuntimeFindings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   openExecSurfacePaths: string[],
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -544,7 +544,7 @@ function collectExecRuntimeFindings(
           : ""),
       remediation:
         (configuredFullScopes.some((entry) => entry.legacyPolicy)
-          ? 'Run "aurotrone doctor --fix" to migrate supported legacy tools.exec.security/ask settings, then change mode at the flagged scope. Remove any remaining security/ask keys from that exec object when setting mode. '
+          ? 'Run "max doctor --fix" to migrate supported legacy tools.exec.security/ask settings, then change mode at the flagged scope. Remove any remaining security/ask keys from that exec object when setting mode. '
           : "") +
         'Prefer tools.exec.mode="ask" or "allowlist", and reserve "full" for tightly scoped break-glass agents only.',
     });
@@ -771,7 +771,7 @@ function formatNamesPreview(names: readonly string[]): string {
   return `${visible.join(", ")}${suffix}`;
 }
 
-function listConfiguredMcpServerNames(cfg: AurotroneConfig): string[] {
+function listConfiguredMcpServerNames(cfg: MaxConfig): string[] {
   return Object.entries(cfg.mcp?.servers ?? {})
     .filter(([, server]) => server?.enabled !== false)
     .map(([name]) => name)
@@ -827,7 +827,7 @@ function hasOwnSkillsAllowlist(entry: object | undefined): boolean {
   return Boolean(entry && Object.hasOwn(entry, "skills"));
 }
 
-function collectAgentSkillMcpBoundaryScopes(cfg: AurotroneConfig): AgentSkillMcpBoundaryScope[] {
+function collectAgentSkillMcpBoundaryScopes(cfg: MaxConfig): AgentSkillMcpBoundaryScope[] {
   const agents = listAgentEntries(cfg);
   const defaultsHaveSkillAllowlist = hasOwnSkillsAllowlist(cfg.agents?.defaults);
   const candidates: AgentSkillMcpBoundaryCandidate[] = [
@@ -884,7 +884,7 @@ function collectAgentSkillMcpBoundaryScopes(cfg: AurotroneConfig): AgentSkillMcp
 }
 
 async function collectAgentSkillMcpBoundaryFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
 }): Promise<SecurityAuditFinding[]> {
   const scopes = collectAgentSkillMcpBoundaryScopes(params.cfg);
@@ -933,7 +933,7 @@ async function collectAgentSkillMcpBoundaryFindings(params: {
       `\nMCP server registries visible to the gateway configuration/state:\n${sources
         .map((source) => `- ${source.label}: ${formatNamesPreview(source.names)}`)
         .join("\n")}\n` +
-      "agents.*.skills filters Aurotrone skill visibility and snapshots; it is not a shell-time authorization boundary. " +
+      "agents.*.skills filters Max skill visibility and snapshots; it is not a shell-time authorization boundary. " +
       "A host exec process can run external MCP clients or read a global mcporter registry unless sandbox, filesystem, network, or MCP credential boundaries block it.",
     remediation:
       'For agents that need per-agent MCP isolation, set their exec policy to security="deny" or a tight allowlist, run them in sandbox/container/OS-user isolation where the global MCP registry is not readable, split sensitive MCP servers into a separate gateway/trust boundary, or require per-agent MCP credentials at the server layer.',
@@ -982,7 +982,7 @@ async function createAuditExecutionContext(
   const sourceStateDir = resolveStateDir(sourceEnv);
   const stateDir = opts.stateDir ?? sourceStateDir;
   const env =
-    stateDir === sourceStateDir ? sourceEnv : { ...sourceEnv, AUROTRONE_STATE_DIR: stateDir };
+    stateDir === sourceStateDir ? sourceEnv : { ...sourceEnv, MAX_STATE_DIR: stateDir };
   const platform = opts.platform ?? process.platform;
   const includeFilesystem = opts.includeFilesystem !== false;
   const deep = opts.deep === true;

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SchemaContract } from "../../../packages/gateway-protocol/src/schema-contract.js";
 import type { SessionParticipant } from "../../../packages/gateway-protocol/src/schema/session-participant.js";
 import type {
@@ -9,7 +9,7 @@ import type { SkillLibrarySelection } from "../../../packages/gateway-protocol/s
 import { SESSION_EXPANDED_PARTICIPANT_LIMIT } from "../../../packages/gateway-protocol/src/session-limits.js";
 import { buildAgentMainSessionKey } from "../../routing/session-key.js";
 import type { HookExternalContentSource } from "../../security/external-content.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 
 export type SessionActor = SchemaContract<
   Pick<ProjectedSessionCreatedActor, "type" | "id" | "label">
@@ -83,7 +83,7 @@ export const MAX_SESSION_PARTICIPANTS = SESSION_EXPANDED_PARTICIPANT_LIMIT;
 
 type ContributorSource = {
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   sessionKey: string;
   requesterProfileId?: string;
 };

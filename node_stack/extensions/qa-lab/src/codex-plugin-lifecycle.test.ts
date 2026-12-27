@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, expect, it } from "vitest";
 import {
   QA_CODEX_OAUTH_PROFILE_ID,
@@ -43,8 +43,8 @@ async function createAgentState(shape: QaAuthProfileShape = "mixed") {
 }
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await tempDirs.cleanup();
 });
 
@@ -74,11 +74,11 @@ it.each([
   ["mixed", "defaults"],
   ["mixed", "main"],
 ] as const)(
-  "keeps %s auth and strips stale Aurotrone runtime pins at %s",
+  "keeps %s auth and strips stale Max runtime pins at %s",
   async (profileShape, pin) => {
     const { agentDir, evaluate } = await createAgentState(profileShape);
     await installCodexPluginFixture(agentDir);
-    const pinned = { agentRuntime: { id: "aurotrone" } };
+    const pinned = { agentRuntime: { id: "max" } };
     const config = {
       agents: pin === "defaults" ? { defaults: pinned } : pin ? { entries: { main: pinned } } : {},
     };
@@ -86,7 +86,7 @@ it.each([
       status: "ready",
       selectedAuthProfileId: QA_CODEX_OAUTH_PROFILE_ID,
       tokenRoute: "codex-oauth",
-      removedRuntimePins: pin ? ["agentRuntime.id=aurotrone"] : [],
+      removedRuntimePins: pin ? ["agentRuntime.id=max"] : [],
     });
   },
 );

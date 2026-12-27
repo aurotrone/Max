@@ -1,7 +1,7 @@
 ---
 summary: "Zalo personal account support via native zca-js (QR login), capabilities, and configuration"
 read_when:
-  - Setting up Zalo Personal for Aurotrone
+  - Setting up Zalo Personal for Max
   - Debugging Zalo Personal login or message flow
 title: "Zalo personal"
 ---
@@ -17,18 +17,18 @@ This is an unofficial integration and may result in account suspension or ban. U
 Zalo Personal is an official external plugin, not bundled in core. Install it before use:
 
 ```bash
-aurotrone plugins install @aurotrone/zalouser
+max plugins install @max/zalouser
 ```
 
-- Pin a version: `aurotrone plugins install @aurotrone/zalouser@<version>`
-- From a source checkout: `aurotrone plugins install ./path/to/local/zalouser-plugin`
+- Pin a version: `max plugins install @max/zalouser@<version>`
+- From a source checkout: `max plugins install ./path/to/local/zalouser-plugin`
 - Details: [Plugins](/tools/plugin)
 
 ## Quick setup
 
 1. Install the plugin (above).
 2. Login (QR, on the Gateway machine):
-   - `aurotrone channels login --channel zalouser`
+   - `max channels login --channel zalouser`
    - Scan the QR code with the Zalo mobile app.
 3. Enable the channel:
 
@@ -43,7 +43,7 @@ aurotrone plugins install @aurotrone/zalouser
 }
 ```
 
-4. Check `aurotrone channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload).
+4. Check `max channels status --probe`; start the Gateway if it is offline. Config changes follow [hot reload](/gateway/configuration/hot-reload).
 5. DM access defaults to pairing; approve the pairing code on first contact.
 
 ## What it is
@@ -60,14 +60,14 @@ Channel id is `zalouser` to make it explicit this automates a **personal Zalo us
 ## Finding IDs (directory)
 
 ```bash
-aurotrone directory self --channel zalouser
-aurotrone directory peers list --channel zalouser --query "name"
-aurotrone directory groups list --channel zalouser --query "work"
+max directory self --channel zalouser
+max directory peers list --channel zalouser --query "name"
+max directory groups list --channel zalouser --query "work"
 ```
 
 Use `zalouser:<id>` or `user:<id>` for a direct chat. For a group, use `group:<id>` as listed by `directory groups list`. Zalo IDs alone do not show the chat kind.
 
-The Zalo User tool calls this destination `threadId`. It identifies the user or group. Aurotrone records it as the conversation ID and leaves the message thread unset.
+The Zalo User tool calls this destination `threadId`. It identifies the user or group. Max records it as the conversation ID and leaves the message thread unset.
 
 ## Limits
 
@@ -86,9 +86,9 @@ selection and the tool's literal `default` profile remain unchanged.
 
 ## Inbound durability
 
-Aurotrone stores each raw `zca-js` message callback before processing it. Pending messages resume from the account queue after a Gateway restart, and processing stays serialized per direct chat or group.
+Max stores each raw `zca-js` message callback before processing it. Pending messages resume from the account queue after a Gateway restart, and processing stays serialized per direct chat or group.
 
-The `zca-js` socket listener does not expose a delivery acknowledgement or automatically replay old messages after reconnect. The durable queue therefore protects the local crash window after a callback reaches Aurotrone; it cannot recover a message the socket never delivered. Replay tombstones are mostly a safeguard against a repeated callback with the same Zalo message id.
+The `zca-js` socket listener does not expose a delivery acknowledgement or automatically replay old messages after reconnect. The durable queue therefore protects the local crash window after a callback reaches Max; it cannot recover a message the socket never delivered. Replay tombstones are mostly a safeguard against a repeated callback with the same Zalo message id.
 
 ## Access control (DMs)
 
@@ -100,8 +100,8 @@ If a raw name remains in config, startup resolves it only when `channels.zalouse
 
 Approve via:
 
-- `aurotrone pairing list zalouser`
-- `aurotrone pairing approve zalouser <code>`
+- `max pairing list zalouser`
+- `max pairing approve zalouser <code>`
 
 ## Group access (optional)
 
@@ -134,7 +134,7 @@ Example:
 ```
 
 <Note>
-`channels.zalouser.groups.<id>.allow` is a legacy field name; current config uses `enabled`. `aurotrone doctor --fix` migrates `allow` to `enabled` automatically.
+`channels.zalouser.groups.<id>.allow` is a legacy field name; current config uses `enabled`. `max doctor --fix` migrates `allow` to `enabled` automatically.
 </Note>
 
 ### Group mention gating
@@ -144,7 +144,7 @@ Example:
 - Applies both to allowlisted groups and open group mode.
 - Quoting a bot message counts as an implicit mention for group activation.
 - Authorized control commands (for example `/new`) can bypass mention gating.
-- When a group message is skipped because a mention is required, Aurotrone stores it as pending group history and includes it on the next processed group message.
+- When a group message is skipped because a mention is required, Max stores it as pending group history and includes it on the next processed group message.
 - Group history limit: `channels.zalouser.historyLimit`, then `messages.groupChat.historyLimit`, then a fallback of `50`.
 
 Example:
@@ -165,7 +165,7 @@ Example:
 
 ## Multi-account
 
-Accounts map to `zalouser` profiles in Aurotrone state. Example:
+Accounts map to `zalouser` profiles in Max state. Example:
 
 ```json5
 {
@@ -191,7 +191,7 @@ Profile selection can also come from environment variables:
 | `ZALOUSER_PROFILE` | Profile name to use when no `profile` is set in channel or account config. |
 | `ZCA_PROFILE`      | Legacy fallback, used only when `ZALOUSER_PROFILE` is not set.             |
 
-Profile names select the saved Zalo login credentials in Aurotrone state. Resolution order:
+Profile names select the saved Zalo login credentials in Max state. Resolution order:
 
 1. Explicit `profile` in config.
 2. `ZALOUSER_PROFILE`.
@@ -202,18 +202,18 @@ For multi-account setups, prefer setting `profile` on each account in config so 
 
 ## Typing, reactions, and delivery acknowledgements
 
-- Aurotrone sends a typing event before dispatching a reply (best-effort).
+- Max sends a typing event before dispatching a reply (best-effort).
 - Message reaction action `react` is supported for `zalouser` in channel actions.
   - Use `remove: true` to remove a specific reaction emoji from a message.
   - Reaction semantics: [Reactions](/tools/reactions)
-- For inbound messages that include event metadata, Aurotrone sends delivered + seen acknowledgements (best-effort).
+- For inbound messages that include event metadata, Max sends delivered + seen acknowledgements (best-effort).
 
 ## Troubleshooting
 
 **Login doesn't stick:**
 
-- `aurotrone channels status --probe`
-- Re-login: `aurotrone channels logout --channel zalouser && aurotrone channels login --channel zalouser`
+- `max channels status --probe`
+- Re-login: `max channels logout --channel zalouser && max channels login --channel zalouser`
 
 **Allowlist/group name didn't resolve:**
 
@@ -225,7 +225,7 @@ For multi-account setups, prefer setting `profile` on each account in config so 
 
 **DM history is missing after an upgrade:**
 
-- Run `aurotrone doctor --fix` to repair supported legacy DM session keys. Doctor checks every configured agent, including named agents, and preserves genuine group sessions.
+- Run `max doctor --fix` to repair supported legacy DM session keys. Doctor checks every configured agent, including named agents, and preserves genuine group sessions.
 
 ## Related
 

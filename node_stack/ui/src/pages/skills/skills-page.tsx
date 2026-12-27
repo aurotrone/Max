@@ -1,4 +1,4 @@
-import type { SkillsSearchParams } from "@aurotrone/gateway-protocol";
+import type { SkillsSearchParams } from "@max/gateway-protocol";
 import {
   createDeferred,
   createEffect,
@@ -597,7 +597,7 @@ export function SkillsPage(props: SkillsPageProps) {
     return <FloatingHeaderActions fallback={menu()}>{menu()}</FloatingHeaderActions>;
   };
   return (
-    <aurotrone-skills-page>
+    <max-skills-page>
       <Show when={!pageRoute.page()}>
         <SkillsHeader
           surface={surface()}
@@ -725,13 +725,13 @@ export function SkillsPage(props: SkillsPageProps) {
           />
         </div>
       </SettingsWorkspace>
-    </aurotrone-skills-page>
+    </max-skills-page>
   );
 }
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-skills-page": HTMLAttributes<HTMLElement>;
+      "max-skills-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

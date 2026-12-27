@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import type { FetchLike } from "@modelcontextprotocol/client";
-import { filterStringRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { filterStringRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { BundleMcpConfig, BundleMcpServerConfig } from "../plugins/bundle-mcp.types.js";
 import { createLazyRuntimeMethod } from "../shared/lazy-runtime.js";
 import {
@@ -12,7 +12,7 @@ import {
 import { resolveMcpTransportConfig } from "./mcp-transport-config.js";
 
 type McpAuthProfileOptions = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
 };
 
@@ -38,7 +38,7 @@ const resolveMcpAuthProfileBearerToken = createLazyRuntimeMethod(
 async function resolveMcpBearerToken(params: {
   serverName: string;
   server: BundleMcpServerConfig;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   signal?: AbortSignal;
 }): Promise<string | undefined> {
@@ -105,7 +105,7 @@ export function withMcpAuthProfileBearer(
 
 function buildTokenEnvVarName(serverName: string): string {
   const hash = crypto.createHash("sha256").update(serverName).digest("hex").slice(0, 12);
-  return `AUROTRONE_MCP_AUTH_${hash.toUpperCase()}_TOKEN`;
+  return `MAX_MCP_AUTH_${hash.toUpperCase()}_TOKEN`;
 }
 
 export async function resolveMcpBearerBundleConfig(

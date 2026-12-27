@@ -1,20 +1,20 @@
-import type { ChannelInboundMediaInput } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelInboundMediaInput } from "max/plugin-sdk/channel-inbound";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
 import {
   listChatCommands,
   maybeResolveTextAlias,
   normalizeCommandBody,
-} from "aurotrone/plugin-sdk/command-auth-native";
-import { isAbortRequestText } from "aurotrone/plugin-sdk/command-primitives-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/command-auth-native";
+import { isAbortRequestText } from "max/plugin-sdk/command-primitives-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { SignalSender } from "../identity.js";
 import type { SignalIngressLifecycle } from "./event-handler.types.js";
 
 export type SignalInboundEntry = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sender: SignalSender;
   senderName: string;
   senderDisplay: string;

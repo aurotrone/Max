@@ -75,8 +75,8 @@ const syntheticEnv = {
   ...(process.env.DEVELOPER_DIR ? { DEVELOPER_DIR: process.env.DEVELOPER_DIR } : {}),
   HOME: path.join(root, "home"),
   TMPDIR: path.join(root, "tmp"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: root,
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: root,
   GIT_CONFIG_GLOBAL: path.join(root, "empty-gitconfig"),
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_TERMINAL_PROMPT: "0",
@@ -180,7 +180,7 @@ try {
   await broker?.ready();
   Reflect.set(
     globalThis,
-    Symbol.for("aurotrone.perf.publicationResident"),
+    Symbol.for("max.perf.publicationResident"),
     Array.from({ length: residentMiB }, () => Buffer.alloc(1024 * 1024, 1)),
   );
   for (let index = 0; index < (snapshotFiles ? 1 : 100); index++) {
@@ -414,6 +414,6 @@ try {
   observer?.disconnect();
   inspector.disconnect();
   Object.defineProperty(ChildProcess.prototype, "spawn", spawnDescriptor);
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.perf.publicationResident"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.perf.publicationResident"));
   await broker?.close();
 }

@@ -195,8 +195,8 @@ describe("canonical declaration stage", () => {
     "does not mask a timeout when the child exits zero on SIGTERM",
     async () => {
       const { staging, invocation, publish, read } = fixture();
-      vi.stubEnv("AUROTRONE_TSDOWN_TIMEOUT_MS", "1500");
-      vi.stubEnv("AUROTRONE_TSDOWN_HEARTBEAT_MS", "0");
+      vi.stubEnv("MAX_TSDOWN_TIMEOUT_MS", "1500");
+      vi.stubEnv("MAX_TSDOWN_HEARTBEAT_MS", "0");
       const first = invocation({});
       first.args = [
         "-e",

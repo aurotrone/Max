@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
-aurotrone_e2e_install_trash_shim
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
+max_e2e_install_trash_shim
 
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
@@ -10,16 +10,16 @@ export npm_config_fund=false
 export npm_config_audit=false
 
 
-aurotrone_release_scenario_logs() {
-  AUROTRONE_RELEASE_DIAGNOSTIC_LOGS=()
+max_release_scenario_logs() {
+  MAX_RELEASE_DIAGNOSTIC_LOGS=()
   while [ "$#" -gt 0 ]; do
     printf -v "$1" '%s' "$2"
-    AUROTRONE_RELEASE_DIAGNOSTIC_LOGS+=("$2")
+    MAX_RELEASE_DIAGNOSTIC_LOGS+=("$2")
     shift 2
   done
 }
 
-aurotrone_release_onboard() {
+max_release_onboard() {
   local port="$1"
   shift
   set -- "$@" onboard \
@@ -41,12 +41,12 @@ aurotrone_release_onboard() {
 
 start_gateway() {
   local log_path="$1"
-  gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$log_path")"
-  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$log_path" 300 "$PORT"
+  gateway_pid="$(max_e2e_start_gateway "$entry" "$PORT" "$log_path")"
+  max_e2e_wait_gateway_ready "$gateway_pid" "$log_path" 300 "$PORT"
 }
 
 stop_gateway() {
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
   gateway_pid=""
 }
 
@@ -58,10 +58,10 @@ start_clickclack_fixture() {
     node scripts/e2e/lib/release-user-journey/clickclack-fixture.mjs >"$CLICKCLACK_SERVER_LOG" 2>&1 &
   clickclack_pid="$!"
   for _ in $(seq 1 100); do
-    if aurotrone_e2e_probe_http_status "http://127.0.0.1:$CLICKCLACK_PORT/health" 200 >/dev/null 2>&1; then
+    if max_e2e_probe_http_status "http://127.0.0.1:$CLICKCLACK_PORT/health" 200 >/dev/null 2>&1; then
       break
     fi
     sleep 0.1
   done
-  aurotrone_e2e_probe_http_status "http://127.0.0.1:$CLICKCLACK_PORT/health" 200
+  max_e2e_probe_http_status "http://127.0.0.1:$CLICKCLACK_PORT/health" 200
 }

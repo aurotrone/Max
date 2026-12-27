@@ -8,7 +8,7 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -35,7 +35,7 @@ function normalizeSqliteInteger(value: number | bigint | null): number {
 }
 
 type AcpLedgerDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "acp_replay_sessions" | "acp_replay_events"
 >;
 type AcpReplayEventRow = Pick<

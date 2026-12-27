@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
+import * as tmpDirOwner from "../infra/tmp-max-dir.js";
 import {
   activateSecretsRuntimeSnapshot as activateSecrets,
   clearSecretsRuntimeSnapshot,
@@ -9,7 +9,7 @@ import {
   preflightActiveSecretsRuntimeSnapshotRefresh as preflightSecrets,
   refreshActiveSecretsRuntimeSnapshotForConfig as refreshSecrets,
 } from "../secrets/runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withExecutor } from "./config-executor.test-support.js";
 import * as factory from "./io.factory.js";
@@ -41,7 +41,7 @@ async function activate(config: Parameters<typeof prepareSecrets>[0]["config"] =
 const roots = createSuiteTempRootTracker({ prefix: "config-authority-coordinator-" });
 beforeAll(async () => await roots.setup());
 beforeEach(async () => {
-  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
     await roots.make("coordinator"),
   );
 });
@@ -51,7 +51,7 @@ afterEach(() => {
   clearSecretsRuntimeSnapshot();
   setRefreshHandler(null);
   clearRuntimeConfigSnapshot();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each(
@@ -85,10 +85,10 @@ it.each(
         expect(getRuntime()?.gateway?.port).toBe(revoke ? 18789 : 19001);
         return;
       }
-      const file = path.join(home, ".aurotrone", "aurotrone.json");
+      const file = path.join(home, ".max", "max.json");
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file, JSON.stringify(oldConfig) + "\n");
-      const env = { ...process.env, AUROTRONE_CONFIG_PATH: file };
+      const env = { ...process.env, MAX_CONFIG_PATH: file };
       const io = factory.createConfigIO({ env, observe: false, pluginValidation: "skip" });
       const { snapshot, writeOptions } = await io.readConfigFileSnapshotForWrite();
       setRuntimeConfigSnapshot(snapshot.config, snapshot.sourceConfig);

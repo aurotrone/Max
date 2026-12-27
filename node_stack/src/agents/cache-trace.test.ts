@@ -18,7 +18,7 @@ describe("createCacheTrace", () => {
   beforeEach(() => {
     writerMocks.getQueuedFileWriter.mockReset();
     for (const key of ["", "_FILE", "_MESSAGES", "_PROMPT", "_SYSTEM"]) {
-      vi.stubEnv("AUROTRONE_CACHE_TRACE" + key, undefined);
+      vi.stubEnv("MAX_CACHE_TRACE" + key, undefined);
     }
   });
   afterEach(restoreMocksAndEnvs);
@@ -48,7 +48,7 @@ describe("createCacheTrace", () => {
     { label: "disabled diagnostics", cfg: {} },
     {
       label: "Incognito prompts",
-      env: { AUROTRONE_CACHE_TRACE: "1" },
+      env: { MAX_CACHE_TRACE: "1" },
       sessionKey: "agent:main:dashboard:incognito-private",
     },
   ])("does not record $label", ({ label: _label, ...options }) => {
@@ -74,9 +74,9 @@ describe("createCacheTrace", () => {
   it("omits internal repeat state without changing stream options", () => {
     const { lines, event, trace } = memoryTrace({
       env: {
-        AUROTRONE_CACHE_TRACE_MESSAGES: "0",
-        AUROTRONE_CACHE_TRACE_PROMPT: "0",
-        AUROTRONE_CACHE_TRACE_SYSTEM: "0",
+        MAX_CACHE_TRACE_MESSAGES: "0",
+        MAX_CACHE_TRACE_PROMPT: "0",
+        MAX_CACHE_TRACE_SYSTEM: "0",
       },
     });
     const toolText = "synthetic private command arguments";

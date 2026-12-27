@@ -1,5 +1,5 @@
-import { onAgentEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { onAgentEvent } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   claimCodexAppServerLiveThread,

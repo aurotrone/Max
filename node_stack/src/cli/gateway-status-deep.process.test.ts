@@ -3,9 +3,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import {
   prepareGatewayCliFixture,
   runIsolatedGatewayCli,
@@ -14,7 +14,7 @@ import {
 import { startGateway } from "./gateway-backed-exit.test-helpers.js";
 
 it("reads concurrent deep status and local CLI reports without copying a large state database", async () => {
-  const root = tempDirs.make("aurotrone-deep-status-", process.env.AUROTRONE_STATUS_TEST_SCRATCH);
+  const root = tempDirs.make("max-deep-status-", process.env.MAX_STATUS_TEST_SCRATCH);
   const crash = { bootId: "rpc-crash", pid: 17, startedAtMs: 3_000, detectedAtMs: 4_000 };
   const storedCrash = { ...crash, bootId: "stored-crash" };
   let publishesCrashHistory = true;
@@ -27,14 +27,14 @@ it("reads concurrent deep status and local CLI reports without copying a large s
     { mode: "local", port: gateway.port, auth: { mode: "none" } },
     { plugins: { enabled: false } },
   );
-  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: fixture.stateDir });
+  const databasePath = resolveMaxStateSqlitePath({ MAX_STATE_DIR: fixture.stateDir });
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   {
     using database = new DatabaseSync(databasePath);
     database.exec(`
       PRAGMA journal_mode = WAL;
-      ${AUROTRONE_STATE_SCHEMA_SQL}
-      PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
+      ${MAX_STATE_SCHEMA_SQL}
+      PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
     `);
   }
   await fs.truncate(databasePath, 256 * 1024 * 1024);
@@ -56,7 +56,7 @@ it("reads concurrent deep status and local CLI reports without copying a large s
     `const fs = require("node:fs");
 const path = require("node:path");
 const record = (file) => fs.appendFileSync(${JSON.stringify(copyLog)}, String(file) + "\\n");
-const child = process.argv.indexOf("--aurotrone-sqlite-readonly-child");
+const child = process.argv.indexOf("--max-sqlite-readonly-child");
 if (child !== -1 && ["sync", "async", "staged-sync", "staged-async", "metadata", "consolidated"].includes(process.argv[child + 1])) {
   record(process.argv.slice(child));
 }
@@ -110,9 +110,9 @@ require("node:module").syncBuiltinESMExports();
       expect(await fs.readFile(`${databasePath}-wal`)).toEqual(onlineWal);
     }
     if (phase === "local-fallback") {
-      writer.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      writer.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
       const result = await runStatus();
-      writer.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+      writer.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
       expect(result.code).toBe(1);
       expect(JSON.stringify(JSON.parse(result.stdout))).toContain("newer");
       expect(await fs.readFile(copyLog, "utf8")).toBe("");
@@ -121,7 +121,7 @@ require("node:module").syncBuiltinESMExports();
   expect(gateway.calls).toEqual(["health", "health"]);
   const ownership = await runCli(["database", "ownership", "status", "--json"]);
   expect(ownership, ownership.stderr).toMatchObject({ code: 1, signal: null });
-  expect(JSON.stringify(JSON.parse(ownership.stdout))).toContain("aurotrone database preflight");
+  expect(JSON.stringify(JSON.parse(ownership.stdout))).toContain("max database preflight");
   const preview = await runCli(["templates", "add", path.join(root, "AURO.md"), "--dry-run"]);
   expect(preview.code).toBe(1);
   expect(preview.stderr).toContain("The snapshot limit is 64 MiB");

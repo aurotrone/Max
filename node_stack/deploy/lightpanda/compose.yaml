@@ -1,4 +1,4 @@
-# Use with compose.host.yaml for a host-native Aurotrone Gateway, or merge with
+# Use with compose.host.yaml for a host-native Max Gateway, or merge with
 # the repository's docker-compose.yml for an unpublished container-only endpoint.
 services:
   lightpanda:

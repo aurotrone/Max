@@ -12,12 +12,12 @@ import {
   type AgentHarnessCompactParams,
   type AgentHarnessCompactResult,
   type AgentHarnessResetParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   isActiveTurnTainted,
   withAssistantTurnTaint,
-} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+} from "max/plugin-sdk/agent-harness-tool-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
 import type { CopilotAttemptParams } from "./src/attempt-types.js";
 import { sessionAuthFields, sessionAuthMatches } from "./src/auth-bridge.js";
 import { createCopilotByokProxy } from "./src/byok-proxy.js";
@@ -195,23 +195,23 @@ export function createCopilotAgentHarness(
         }
         throw error;
       }
-      const aurotroneSessionId =
+      const maxSessionId =
         params.sessionPersistence === "detached" ? undefined : params.sessionId;
 
       const currentCompatKey = computeSessionCompatKey(params);
       const currentCompactKey = computeAttemptCompactKey(params);
-      const resumableBinding = aurotroneSessionId
-        ? await bindingQueue.enqueue(aurotroneSessionId, async () => {
+      const resumableBinding = maxSessionId
+        ? await bindingQueue.enqueue(maxSessionId, async () => {
             const replayBlocked =
-              (await hasPendingDeferredCompactionCleanup(aurotroneSessionId)) ||
-              resetBlockedStoredSessions.has(aurotroneSessionId);
+              (await hasPendingDeferredCompactionCleanup(maxSessionId)) ||
+              resetBlockedStoredSessions.has(maxSessionId);
             if (replayBlocked) {
               return undefined;
             }
-            const tracked = trackedSessions.get(aurotroneSessionId);
+            const tracked = trackedSessions.get(maxSessionId);
             const stored = tracked
               ? undefined
-              : await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
+              : await lookupStoredBinding(options?.sessionStore, maxSessionId);
             const binding = tracked ?? stored;
             return binding?.compatKey === currentCompatKey ? binding : undefined;
           })
@@ -237,9 +237,9 @@ export function createCopilotAgentHarness(
         pool,
         ...(operation === "settled-tool-finalization" ? { operation } : {}),
         onSessionEstablished:
-          operation === "attempt" && aurotroneSessionId
+          operation === "attempt" && maxSessionId
             ? ({ compactionSessionConfig, sdkSessionId, pooledClient, sessionConfig }) =>
-                bindingQueue.enqueue(aurotroneSessionId, async () => {
+                bindingQueue.enqueue(maxSessionId, async () => {
                   const tracked: TrackedSession = {
                     sdkSessionId,
                     client: pooledClient.client,
@@ -250,80 +250,80 @@ export function createCopilotAgentHarness(
                     sessionConfig: compactionSessionConfig ?? sessionConfig,
                     ...sessionAuthFields(poolAcquire.auth),
                   };
-                  await registerStoredBinding(options?.sessionStore, aurotroneSessionId, tracked);
-                  trackedSessions.set(aurotroneSessionId, tracked);
-                  resetBlockedStoredSessions.delete(aurotroneSessionId);
+                  await registerStoredBinding(options?.sessionStore, maxSessionId, tracked);
+                  trackedSessions.set(maxSessionId, tracked);
+                  resetBlockedStoredSessions.delete(maxSessionId);
                 })
             : undefined,
-        onDeferredCompaction: aurotroneSessionId
+        onDeferredCompaction: maxSessionId
           ? ({ abort, cleanup, sdkSessionId }) =>
-              bindingQueue.enqueue(aurotroneSessionId, async () => {
-                const trackedBinding = trackedSessions.get(aurotroneSessionId);
+              bindingQueue.enqueue(maxSessionId, async () => {
+                const trackedBinding = trackedSessions.get(maxSessionId);
                 const storedBinding = await lookupStoredBinding(
                   options?.sessionStore,
-                  aurotroneSessionId,
+                  maxSessionId,
                 );
                 const ownsTrackedSession = trackedBinding?.sdkSessionId === sdkSessionId;
                 const ownsStoredSession = storedBinding?.sdkSessionId === sdkSessionId;
                 if (!ownsTrackedSession && !ownsStoredSession) {
                   return;
                 }
-                resetBlockedStoredSessions.add(aurotroneSessionId);
+                resetBlockedStoredSessions.add(maxSessionId);
                 const bindingCleanup = cleanup.then((outcome) =>
-                  bindingQueue.enqueue(aurotroneSessionId, async () => {
-                    const currentTracked = trackedSessions.get(aurotroneSessionId);
+                  bindingQueue.enqueue(maxSessionId, async () => {
+                    const currentTracked = trackedSessions.get(maxSessionId);
                     const currentStored = await lookupStoredBinding(
                       options?.sessionStore,
-                      aurotroneSessionId,
+                      maxSessionId,
                     );
                     const stillOwnsTrackedSession = currentTracked?.sdkSessionId === sdkSessionId;
                     const stillOwnsStoredSession = currentStored?.sdkSessionId === sdkSessionId;
                     if (outcome === "completed") {
                       if (stillOwnsTrackedSession || stillOwnsStoredSession) {
-                        resetBlockedStoredSessions.delete(aurotroneSessionId);
+                        resetBlockedStoredSessions.delete(maxSessionId);
                       }
                       return outcome;
                     }
                     if (stillOwnsTrackedSession) {
-                      trackedSessions.delete(aurotroneSessionId);
+                      trackedSessions.delete(maxSessionId);
                     }
                     if (stillOwnsStoredSession) {
-                      await deleteStoredBinding(options?.sessionStore, aurotroneSessionId);
+                      await deleteStoredBinding(options?.sessionStore, maxSessionId);
                     }
                     if (stillOwnsTrackedSession || stillOwnsStoredSession) {
-                      resetBlockedStoredSessions.add(aurotroneSessionId);
+                      resetBlockedStoredSessions.add(maxSessionId);
                     }
                     return outcome;
                   }),
                 );
                 const cleanups =
-                  deferredCompactionCleanups.get(aurotroneSessionId) ??
+                  deferredCompactionCleanups.get(maxSessionId) ??
                   new Map<Promise<DeferredCompactionCleanupOutcome>, DeferredCompactionCleanup>();
                 cleanups.set(bindingCleanup, { abort, sdkSessionId });
-                deferredCompactionCleanups.set(aurotroneSessionId, cleanups);
+                deferredCompactionCleanups.set(maxSessionId, cleanups);
                 void bindingCleanup.then(
-                  () => removeDeferredCompactionCleanup(aurotroneSessionId, bindingCleanup),
-                  () => removeDeferredCompactionCleanup(aurotroneSessionId, bindingCleanup),
+                  () => removeDeferredCompactionCleanup(maxSessionId, bindingCleanup),
+                  () => removeDeferredCompactionCleanup(maxSessionId, bindingCleanup),
                 );
               })
           : undefined,
       });
-      if (operation === "attempt" && aurotroneSessionId) {
+      if (operation === "attempt" && maxSessionId) {
         const attemptResult = result as AgentHarnessAttemptResult & {
           journalValidated?: boolean;
           sdkSessionId?: string;
         };
         const sdkSessionId = attemptResult.sdkSessionId;
-        await bindingQueue.enqueue(aurotroneSessionId, async () => {
-          const trackedSession = trackedSessions.get(aurotroneSessionId);
+        await bindingQueue.enqueue(maxSessionId, async () => {
+          const trackedSession = trackedSessions.get(maxSessionId);
           if (sdkSessionId && trackedSession?.sdkSessionId === sdkSessionId) {
             const { journalVersion: _journalVersion, ...baseTracked } = trackedSession;
             const nextTracked: TrackedSession = {
               ...baseTracked,
               ...(attemptResult.journalValidated ? { journalVersion: 1 } : {}),
             };
-            await registerStoredBinding(options?.sessionStore, aurotroneSessionId, nextTracked);
-            trackedSessions.set(aurotroneSessionId, nextTracked);
+            await registerStoredBinding(options?.sessionStore, maxSessionId, nextTracked);
+            trackedSessions.set(maxSessionId, nextTracked);
           }
         });
       }
@@ -443,32 +443,32 @@ export function createCopilotAgentHarness(
         if (disposed) {
           return;
         }
-        const aurotroneSessionId = params.sessionId;
-        if (!aurotroneSessionId) {
+        const maxSessionId = params.sessionId;
+        if (!maxSessionId) {
           return;
         }
-        const { tracked, stored } = await bindingQueue.enqueue(aurotroneSessionId, async () => {
-          const binding = await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
-          resetBlockedStoredSessions.add(aurotroneSessionId);
-          return { tracked: trackedSessions.get(aurotroneSessionId), stored: binding };
+        const { tracked, stored } = await bindingQueue.enqueue(maxSessionId, async () => {
+          const binding = await lookupStoredBinding(options?.sessionStore, maxSessionId);
+          resetBlockedStoredSessions.add(maxSessionId);
+          return { tracked: trackedSessions.get(maxSessionId), stored: binding };
         });
-        await abortDeferredCompactionCleanups(aurotroneSessionId);
-        await bindingQueue.enqueue(aurotroneSessionId, async () => {
-          const currentStored = await lookupStoredBinding(options?.sessionStore, aurotroneSessionId);
+        await abortDeferredCompactionCleanups(maxSessionId);
+        await bindingQueue.enqueue(maxSessionId, async () => {
+          const currentStored = await lookupStoredBinding(options?.sessionStore, maxSessionId);
           const stillOwnsStoredSession =
             stored !== undefined && currentStored?.sdkSessionId === stored.sdkSessionId;
           if (stillOwnsStoredSession) {
-            if (await deleteStoredBinding(options?.sessionStore, aurotroneSessionId)) {
-              resetBlockedStoredSessions.delete(aurotroneSessionId);
+            if (await deleteStoredBinding(options?.sessionStore, maxSessionId)) {
+              resetBlockedStoredSessions.delete(maxSessionId);
             }
           } else {
-            resetBlockedStoredSessions.delete(aurotroneSessionId);
+            resetBlockedStoredSessions.delete(maxSessionId);
           }
           if (
             tracked &&
-            trackedSessions.get(aurotroneSessionId)?.sdkSessionId === tracked.sdkSessionId
+            trackedSessions.get(maxSessionId)?.sdkSessionId === tracked.sdkSessionId
           ) {
-            trackedSessions.delete(aurotroneSessionId);
+            trackedSessions.delete(maxSessionId);
           }
         });
         if (!tracked) {
@@ -495,12 +495,12 @@ export function createCopilotAgentHarness(
           typeof hostCapabilities.retainSourceAuthority !== "function"
         ) {
           throw new Error(
-            "This host did not provide compaction source authority. Update Aurotrone before compacting this session.",
+            "This host did not provide compaction source authority. Update Max before compacting this session.",
           );
         }
         hostCapabilities.assertActive();
-        const aurotroneSessionId = params.sessionId;
-        if (!aurotroneSessionId) {
+        const maxSessionId = params.sessionId;
+        if (!maxSessionId) {
           return {
             ok: false,
             compacted: false,
@@ -508,13 +508,13 @@ export function createCopilotAgentHarness(
           };
         }
         if (
-          await bindingQueue.enqueue(aurotroneSessionId, () =>
-            hasPendingDeferredCompactionCleanup(aurotroneSessionId),
+          await bindingQueue.enqueue(maxSessionId, () =>
+            hasPendingDeferredCompactionCleanup(maxSessionId),
           )
         ) {
           return failedCompaction("background-compaction-pending");
         }
-        const tracked = trackedSessions.get(aurotroneSessionId);
+        const tracked = trackedSessions.get(maxSessionId);
         const currentCompactKey = computeCompactRequestKey(params);
         const { resolvePoolAcquire } = await import("./src/attempt.js");
         let resolvedPoolAcquire: ReturnType<typeof resolvePoolAcquire> | undefined;
@@ -593,13 +593,13 @@ export function createCopilotAgentHarness(
         } catch (err) {
           const rawError = err instanceof Error ? err.message : String(err);
           if (isStaleSdkSessionError(err)) {
-            await bindingQueue.enqueue(aurotroneSessionId, async () => {
+            await bindingQueue.enqueue(maxSessionId, async () => {
               if (
-                trackedSessions.get(aurotroneSessionId)?.sdkSessionId ===
+                trackedSessions.get(maxSessionId)?.sdkSessionId ===
                 compatibleTracked.sdkSessionId
               ) {
-                await deleteStoredBinding(options?.sessionStore, aurotroneSessionId);
-                trackedSessions.delete(aurotroneSessionId);
+                await deleteStoredBinding(options?.sessionStore, maxSessionId);
+                trackedSessions.delete(maxSessionId);
               }
             });
             return failedCompaction("stale_thread_binding", rawError);

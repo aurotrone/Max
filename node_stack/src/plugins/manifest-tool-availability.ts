@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { canResolveEnvSecretRefInReadOnlyPath } from "../plugin-sdk/secret-ref-readonly.internal.js";
 import { isBuiltInDefaultSecretProviderRef } from "../secrets/ref-contract.js";
@@ -29,7 +29,7 @@ function readPath(root: unknown, path: string | undefined): unknown {
 }
 
 export function manifestConfigSignalPasses(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   signal: PluginManifestCapabilityProviderConfigSignal;
 }): boolean {
@@ -108,7 +108,7 @@ function normalizeBaseUrlForManifestGuard(value: string): string {
 }
 
 export function manifestProviderBaseUrlGuardPasses(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   guard: PluginManifestCapabilityProviderAuthSignal["providerBaseUrl"];
 }): boolean {
   const guard = params.guard;
@@ -149,7 +149,7 @@ export function hasNonEmptyManifestEnvCandidate(
 export function hasManifestToolAvailability(params: {
   plugin: PluginManifestRecord;
   toolNames: readonly string[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env: NodeJS.ProcessEnv;
   hasAuthForProvider?: (providerId: string) => boolean;
 }): boolean {

@@ -22,16 +22,16 @@ type Props = {
   onClose: () => void;
 };
 const actions: readonly [CatalogSessionMenuAction, string, IconName][] = [
-  ["viewer", "chat.catalog.openInAurotrone", "messageSquare"],
+  ["viewer", "chat.catalog.openInMax", "messageSquare"],
   ["original", "chat.catalog.openOriginal", "externalLink"],
-  ["import", "chat.catalog.importToAurotrone", "download"],
+  ["import", "chat.catalog.importToMax", "download"],
   ["terminal", "chat.catalog.openInTerminal", "terminal"],
   ["delete", "chat.catalog.deleteSession", "trash"],
 ];
 const menus = new WeakMap<HTMLElement, MenuHandle>();
 
 export const CatalogSessionMenu = defineSolidBridge<Props>(
-  "aurotrone-catalog-session-menu",
+  "max-catalog-session-menu",
   (props, host) => {
     const id = createUniqueId();
     onSettled(() => () => menus.delete(host));
@@ -160,6 +160,6 @@ export const CatalogSessionMenu = defineSolidBridge<Props>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-catalog-session-menu": SolidBridgeElement<Props>;
+    "max-catalog-session-menu": SolidBridgeElement<Props>;
   }
 }

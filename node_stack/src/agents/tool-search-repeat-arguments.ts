@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { prepareDispatchArguments } from "../../packages/agent-core/src/dispatch-call.js";
 import {
   getInternalToolRepeatArguments,
@@ -43,7 +43,7 @@ export function bindDispatchRepeatArguments(
       // meaning after compaction. Consult callable entries, not cached descriptors or aliases.
       const target = lookupToolSearchTarget(catalogRef.current?.entries ?? [], id);
       const entry = target.kind === "found" ? target.entry : undefined;
-      if (entry?.source !== "aurotrone" || entry.sourceName !== "core" || entry.name !== "exec") {
+      if (entry?.source !== "max" || entry.sourceName !== "core" || entry.name !== "exec") {
         return args;
       }
       const project = getInternalToolRepeatArguments(entry.tool);

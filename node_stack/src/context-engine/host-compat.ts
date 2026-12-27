@@ -19,9 +19,9 @@ export function supportsContextEngineDurableTurnAdvancement(engine: ContextEngin
   );
 }
 
-export const AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST = {
-  id: "aurotrone-embedded",
-  label: "Aurotrone embedded runner",
+export const MAX_EMBEDDED_CONTEXT_ENGINE_HOST = {
+  id: "max-embedded",
+  label: "Max embedded runner",
   capabilities: [
     "bootstrap",
     "assemble-before-prompt",

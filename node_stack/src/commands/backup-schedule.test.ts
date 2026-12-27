@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerCronCli } from "../cli/cron-cli.js";
@@ -45,8 +45,8 @@ vi.mock("../config/config.js", async (importOriginal) => {
 import { GIT_BACKUP_PUSH_CREDENTIAL_WARNING } from "./backup-git.js";
 import { backupDisableCommand, backupEnableCommand } from "./backup-schedule.js";
 
-const BACKUP_CRON_JOB_NAME = "aurotrone-backup-scheduled";
-const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-backup-lookup-" });
+const BACKUP_CRON_JOB_NAME = "max-backup-scheduled";
+const { makeStorePath } = createCronStoreHarness({ prefix: "max-backup-lookup-" });
 
 const roots: string[] = [];
 
@@ -59,7 +59,7 @@ async function runCli(args: string[]) {
 }
 
 async function pushReadyRepository(): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backup-schedule-test-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-backup-schedule-test-"));
   roots.push(root);
   execFileSync("git", ["-C", root, "init"], { stdio: "ignore" });
   execFileSync("git", ["-C", root, "remote", "add", "origin", "git@example.invalid:backups.git"], {
@@ -83,7 +83,7 @@ describe("scheduled backups", () => {
       expect.objectContaining({
         payload: {
           kind: "command",
-          argv: ["aurotrone", "backup", "git", "create", "--repository", repository, "--all"],
+          argv: ["max", "backup", "git", "create", "--repository", repository, "--all"],
           timeoutSeconds: 86_400,
         },
       }),
@@ -142,7 +142,7 @@ describe("scheduled backups", () => {
         payload: {
           kind: "command",
           argv: [
-            "aurotrone",
+            "max",
             "backup",
             "git",
             "create",
@@ -165,7 +165,7 @@ describe("scheduled backups", () => {
     const runtime = createTestRuntime();
 
     await backupEnableCommand(runtime, {
-      repository: "/tmp/aurotrone-backups",
+      repository: "/tmp/max-backups",
       agent: "Ops Team",
     });
 
@@ -207,11 +207,11 @@ describe("scheduled backups", () => {
         "0",
       ]);
       const spec = expectDefined(persisted, "persisted offsite schedule");
-      expect(spec.declarationKey).toBe("aurotrone-backup-offsite-scheduled");
+      expect(spec.declarationKey).toBe("max-backup-offsite-scheduled");
       expect(spec.payload).toEqual({
         kind: "command",
         argv: [
-          "aurotrone",
+          "max",
           "backup",
           "create",
           "--to",
@@ -267,12 +267,12 @@ describe("scheduled backups", () => {
             sessionTarget: "isolated",
             wakeMode: "now",
             state: {},
-            declarationKey: "aurotrone-backup-scheduled",
+            declarationKey: "max-backup-scheduled",
             schedule: { kind: "every", everyMs: 86_400_000 },
             payload: {
               kind: "command",
               argv: [
-                "aurotrone",
+                "max",
                 "backup",
                 "git",
                 "create",
@@ -308,16 +308,16 @@ describe("scheduled backups", () => {
       enabled: true,
       createdAtMs: 1,
       updatedAtMs: 1,
-      declarationKey: "aurotrone-backup-scheduled",
+      declarationKey: "max-backup-scheduled",
       schedule: { kind: "every", everyMs: 60_000 },
-      payload: { kind: "command", argv: ["aurotrone", "backup", "git", "create"] },
+      payload: { kind: "command", argv: ["max", "backup", "git", "create"] },
       sessionTarget: "isolated",
       wakeMode: "now",
       state: {},
     };
     const jobs = [
       base,
-      { ...base, id: "offsite-job", declarationKey: "aurotrone-backup-offsite-scheduled" },
+      { ...base, id: "offsite-job", declarationKey: "max-backup-offsite-scheduled" },
       { ...base, id: "unmanaged-job", declarationKey: undefined },
     ];
     gatewayRpc.call.mockImplementation(async (method: string) => {
@@ -351,15 +351,15 @@ describe("scheduled backups", () => {
     { options: { repository: "/backups", keepDaily: "7" }, message: "require --to" },
     { options: { to: "missing" }, message: 'Storage location "missing" is not configured' },
     {
-      options: { repository: "/tmp/aurotrone-backups", agent: "nope-agent" },
-      message: 'Unknown agent id "nope-agent". Run aurotrone agents list to see configured agents.',
+      options: { repository: "/tmp/max-backups", agent: "nope-agent" },
+      message: 'Unknown agent id "nope-agent". Run max agents list to see configured agents.',
     },
     {
-      options: { repository: "/tmp/aurotrone-backups", agent: "   " },
+      options: { repository: "/tmp/max-backups", agent: "   " },
       message: "--agent must not be blank",
     },
     {
-      options: { repository: "/tmp/aurotrone-backups", every: "   " },
+      options: { repository: "/tmp/max-backups", every: "   " },
       message: "Invalid duration (empty)",
     },
   ])("rejects invalid schedule options $options", async ({ options, message }) => {
@@ -518,7 +518,7 @@ describe("scheduled backups", () => {
 
   it("refuses a pushed schedule when the repository has no origin remote", async () => {
     const runtime = createTestRuntime();
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backup-schedule-test-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-backup-schedule-test-"));
     roots.push(root);
     execFileSync("git", ["-C", root, "init"], { stdio: "ignore" });
     await expect(backupEnableCommand(runtime, { repository: root, push: true })).rejects.toThrow(
@@ -531,7 +531,7 @@ describe("scheduled backups", () => {
     gatewayRpc.isImplicitLocalTarget.mockResolvedValue(false);
     const runtime = createTestRuntime();
     const expected =
-      "backup enable manages backups on the Gateway host and currently requires a local Gateway. Create the cron job manually with aurotrone cron add for remote Gateways.";
+      "backup enable manages backups on the Gateway host and currently requires a local Gateway. Create the cron job manually with max cron add for remote Gateways.";
 
     await expect(
       backupEnableCommand(runtime, {

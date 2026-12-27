@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok } from "@max/normalization-core/result";
 import { sqliteSessionIdWriteScope } from "../../infra/sqlite-database-admission.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import {
@@ -18,14 +18,14 @@ import {
   settleTurnObjectScope,
 } from "../../infra/turn-object-census.js";
 import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
 import { retainSessionEntryWorkerPublication } from "./session-accessor.sqlite-entry-cache.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import {
@@ -71,10 +71,10 @@ type SessionEntryPatchResult = {
 };
 
 export async function patchSessionEntryInWorker(params: {
-  database: AurotroneAgentDatabaseOptions & { path: string };
+  database: MaxAgentDatabaseOptions & { path: string };
   databaseIdentity?: string;
   expectedCreationIdentity?: DatabasePathIdentity;
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   agentId: string;
   selection: SessionEntryPatchSelection;
   assertCurrent: () => void;
@@ -206,7 +206,7 @@ export async function patchSessionEntryInWorker(params: {
             params.assertCurrent();
             params.guard?.assertCurrent?.();
             source?.assertCurrent();
-            const snapshot = await runAurotroneAgentWorkerWrite(params.database, async () => {
+            const snapshot = await runMaxAgentWorkerWrite(params.database, async () => {
               const generation = execution.capturePreparedGenerationClaim();
               const selection = params.selection;
               const sessionKey =
@@ -388,7 +388,7 @@ export async function runSessionEntryWorkerOperation<
 >(params: {
   workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"];
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
-  database: AurotroneAgentDatabaseOptions & { path: string };
+  database: MaxAgentDatabaseOptions & { path: string };
   databaseIdentity?: string;
   expectedCreationIdentity?: DatabasePathIdentity;
   agentId: string;
@@ -398,7 +398,7 @@ export async function runSessionEntryWorkerOperation<
   decodeCandidate?: (candidate: Candidate) => void;
   releaseSource?: () => void | Promise<void>;
   candidateKind: Candidate["kind"];
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   prepareWorker?: SessionEntryWorkerPreparation;
   nativeSettlement?: {
     readonly failure?: unknown;

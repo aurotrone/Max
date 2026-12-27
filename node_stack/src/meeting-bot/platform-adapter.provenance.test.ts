@@ -133,5 +133,5 @@ it.each(["urlMatched", "sessionMatched"])("enforces the browser %s gate", async 
       epoch: "epoch-1",
       lines: [captionLine],
     }),
-  ).rejects.toThrow(gate === "urlMatched" ? "meeting URL" : "another Aurotrone meeting session");
+  ).rejects.toThrow(gate === "urlMatched" ? "meeting URL" : "another Max meeting session");
 });

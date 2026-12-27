@@ -1,6 +1,6 @@
 import type { ContentChunk } from "@mistralai/mistralai/models/components";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type {
   ChatCompletionAssistantMessageParam,
   ChatCompletionContentPart,
@@ -342,7 +342,7 @@ export function convertMessages(
           const missing =
             options.strictMessageKeys &&
             toolMsg.isError &&
-            asOptionalObjectRecord(toolMsg.details)?.aurotroneSyntheticMissingToolResult === true;
+            asOptionalObjectRecord(toolMsg.details)?.maxSyntheticMissingToolResult === true;
           textResults.push(
             formatReplayToolResult(toolMsg.toolCallId, toolMsg.toolName, content, missing),
           );

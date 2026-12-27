@@ -12,10 +12,10 @@ import {
 } from "../../infra/update-admission-contract.js";
 import { parseUpdateAdmissionVerdict } from "../../infra/update-run-schema.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as stateReadOnly from "../../state/aurotrone-state-db-readonly.js";
-import { withLegacyTemplateStateSchema } from "../../state/aurotrone-state-db-schema-v36-template-names.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../../state/aurotrone-state-schema.test-support.js";
+import * as stateReadOnly from "../../state/max-state-db-readonly.js";
+import { withLegacyTemplateStateSchema } from "../../state/max-state-db-schema-v36-template-names.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../../state/max-state-schema.test-support.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import * as schemaPreflight from "./schema-preflight.js";
 import { updateAdmitCommand } from "./update-command-admit.js";
@@ -51,12 +51,12 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
   for (const directory of [state, workspace, root, path.join(state, "state")]) {
     fs.mkdirSync(directory, { recursive: true });
   }
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   const config = {
     agents: { entries: { main: { workspace, heartbeat: { every: "30m", target: "none" } } } },
   };
   writeFixtureJsonSync(configPath, config);
-  fs.writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone","version":"2026.9.8"}');
+  fs.writeFileSync(path.join(root, "package.json"), '{"name":"max","version":"2026.9.8"}');
   const sourcePath = path.join(workspace, "HEARTBEAT.md");
   if (scenario.invalidSource) {
     fs.mkdirSync(sourcePath);
@@ -69,16 +69,16 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
   for (const [key, value] of Object.entries({
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_OAUTH_DIR: undefined,
-    AUROTRONE_AGENT_DIR: undefined,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: configPath,
+    MAX_HOME: undefined,
+    MAX_PROFILE: undefined,
+    MAX_OAUTH_DIR: undefined,
+    MAX_AGENT_DIR: undefined,
     PI_CODING_AGENT_DIR: undefined,
-    AUROTRONE_WORKSPACE_DIR: undefined,
-    AUROTRONE_CONFIG_READONLY: undefined,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_WORKSPACE_DIR: undefined,
+    MAX_CONFIG_READONLY: undefined,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   })) {
     vi.stubEnv(key, value);
   }
@@ -91,7 +91,7 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
       installKind: "package",
       packageManager: "npm",
     },
-    target: { spec: "aurotrone@latest", version: null, source: "registry", channel: "stable" },
+    target: { spec: "max@latest", version: null, source: "registry", channel: "stable" },
     request: { yes: true, noRestart: false, acceptCapabilities: false, json: true },
     run: { id: "heartbeat-admission" },
     supervisor: { version: "2026.9.9", host: "fixture", pid: process.pid },
@@ -99,11 +99,11 @@ function fixture(scenario: Omit<Scenario, "name">, withDatabase = true) {
   const contextPath = path.join(home, "context.json");
   writeFixtureJsonSync(contextPath, context);
   if (withDatabase) {
-    using database = new DatabaseSync(path.join(state, "state", "aurotrone.sqlite"));
+    using database = new DatabaseSync(path.join(state, "state", "max.sqlite"));
     database.exec("BEGIN");
     database.exec(
       withLegacyTemplateStateSchema(
-        fs.readFileSync(new URL("../../state/aurotrone-state-schema.sql", import.meta.url), "utf8"),
+        fs.readFileSync(new URL("../../state/max-state-schema.sql", import.meta.url), "utf8"),
       ),
     );
     database.exec("PRAGMA user_version=20");
@@ -184,7 +184,7 @@ it("keeps a disabled heartbeat in included config and asks to consolidate instea
   });
   const message = verdict?.reasons[0]?.message ?? "";
   expect(message).toContain("agents.defaults.heartbeat");
-  expect(message).toContain("consolidate the included files into one aurotrone.json");
+  expect(message).toContain("consolidate the included files into one max.json");
   expect(message).toContain("do not remove");
   expect(message).not.toContain("to repair retired or unrecognized configuration fields");
   expect(f.snapshot()).toEqual(before);
@@ -214,7 +214,7 @@ it("admits a disabled heartbeat beside catalog compat values kept for review", a
       },
     },
   });
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
   const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
   const before = f.snapshot();
 
@@ -241,9 +241,9 @@ it.each(["absent", "file", "unreadable"] as const)(
       fs.unlinkSync(f.sourcePath);
     }
     {
-      using db = new DatabaseSync(resolveAurotroneStateSqlitePath());
+      using db = new DatabaseSync(resolveMaxStateSqlitePath());
       const oldKey = path.join(
-        path.dirname(process.env.AUROTRONE_STATE_DIR!),
+        path.dirname(process.env.MAX_STATE_DIR!),
         "old",
         "cron",
         "jobs.json",
@@ -300,7 +300,7 @@ it.each<Scenario>([
     );
     expect(next.agents?.entries?.main?.heartbeat).toBeUndefined();
     expect(fs.readFileSync(f.sourcePath)).toEqual(Buffer.from(scenario.source ?? source));
-    using database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
+    using database = new DatabaseSync(resolveMaxStateSqlitePath(), { readOnly: true });
     expect(database.prepare("SELECT * FROM cron_job_scratch").all()).toEqual([
       {
         store_key: path.join(path.dirname(f.configPath), "cron", "jobs.json"),
@@ -380,8 +380,8 @@ it.each([
     ...(kind === "unrelated invalid field" ? { gateway: { port: "private-invalid-value" } } : {}),
     ...(kind === "future-written" ? { meta: { lastTouchedVersion: "9999.1.1" } } : {}),
   });
-  vi.stubEnv("AUROTRONE_CONFIG_READONLY", kind === "read-only" ? "1" : undefined);
-  vi.stubEnv("AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS", undefined);
+  vi.stubEnv("MAX_CONFIG_READONLY", kind === "read-only" ? "1" : undefined);
+  vi.stubEnv("MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS", undefined);
   if (kind === "unsafe TMPDIR") {
     const tmp = path.join(path.dirname(f.configPath), "unsafe-tmp");
     fs.mkdirSync(tmp);
@@ -448,7 +448,7 @@ it.each([
   expect(JSON.stringify(output.mock.calls)).not.toContain("private-invalid-value");
   expect(errors).not.toHaveBeenCalled();
   expect(f.snapshot()).toEqual(before);
-  expect(fs.existsSync(resolveAurotroneStateSqlitePath())).toBe(kind === "unsafe TMPDIR");
+  expect(fs.existsSync(resolveMaxStateSqlitePath())).toBe(kind === "unsafe TMPDIR");
 });
 
 it.each([
@@ -479,11 +479,11 @@ it.each([false, true])(
       scratch: incomplete ? "tasks:\n- name: inbox\n  interval: 1h\n" : source,
     });
     fs.unlinkSync(f.sourcePath);
-    const anchorPath = resolveAurotroneStateSqlitePath();
+    const anchorPath = resolveMaxStateSqlitePath();
     const storePath = path.join(path.dirname(anchorPath), "postgres-fixture.sqlite");
     fs.renameSync(anchorPath, storePath);
     const anchor = new DatabaseSync(anchorPath);
-    anchor.exec("CREATE TABLE aurotrone_engine_anchor (engine TEXT)");
+    anchor.exec("CREATE TABLE max_engine_anchor (engine TEXT)");
     anchor.close();
     vi.stubEnv("TEST_DATABASE_DSN", "postgresql://127.0.0.1:1/heartbeat_admission");
     writeFixtureJsonSync(f.configPath, {
@@ -499,7 +499,7 @@ it.each([false, true])(
       incompatible: [],
       indeterminate: [],
     });
-    const readStore: typeof stateReadOnly.withExistingAurotroneStateDatabaseReadOnly = (
+    const readStore: typeof stateReadOnly.withExistingMaxStateDatabaseReadOnly = (
       operation,
     ) => {
       const selectedPath = getDatabaseEngineInput("state") ? storePath : anchorPath;
@@ -510,12 +510,12 @@ it.each([false, true])(
         db.close();
       }
     };
-    vi.spyOn(stateReadOnly, "withExistingAurotroneStateDatabaseReadOnly").mockImplementation(
+    vi.spyOn(stateReadOnly, "withExistingMaxStateDatabaseReadOnly").mockImplementation(
       readStore,
     );
     vi.spyOn(
       stateReadOnly,
-      "withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync",
+      "withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync",
     ).mockImplementation(async (operation) => readStore(operation));
     await expectUnchangedHeartbeatAdmission(f, incomplete ? incompleteTasksMessage : undefined);
   },

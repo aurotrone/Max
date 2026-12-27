@@ -10,7 +10,7 @@ import type {
   ChannelIngressQueueDeadLetterRecord,
 } from "./ingress-queue.types.js";
 
-export const FAILED_NULL_PAYLOAD_SENTINEL = "AUROTRONE_CHANNEL_INGRESS_FAILED_NULL_V1";
+export const FAILED_NULL_PAYLOAD_SENTINEL = "MAX_CHANNEL_INGRESS_FAILED_NULL_V1";
 
 type ParseJsonResult = { ok: true; value: unknown } | { ok: false };
 

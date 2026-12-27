@@ -7,7 +7,7 @@ import {
   mockSystemAccountHome,
 } from "../../daemon/service.test-helpers.js";
 import * as portsProbe from "../../infra/ports-probe.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import * as dataAtRisk from "../../infra/update-data-at-risk.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createManagedHandoffRecoveryFixture } from "../../infra/update-managed-service-handoff-recovery.test-support.js";
@@ -21,11 +21,11 @@ import {
   recordUpdateRunVerification,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as registryListing from "../../state/aurotrone-agent-db-registry-listing.js";
-import * as databasePreflight from "../../state/aurotrone-database-preflight.js";
+import * as registryListing from "../../state/max-agent-db-registry-listing.js";
+import * as databasePreflight from "../../state/max-database-preflight.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 import * as probeApi from "../daemon-cli/restart-health-probe.js";
 import * as healthApi from "../daemon-cli/restart-health.js";
@@ -39,7 +39,7 @@ vi.mock("../../infra/update-check.js", async (original) => ({
   resolveUpdateInstallKind: async () => "package",
 }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let service: ReturnType<typeof createMockGatewayService>;
 let events: string[];
 beforeEach(async () => {
@@ -48,15 +48,15 @@ beforeEach(async () => {
   events = [];
   await fs.writeFile(
     state.path("package.json"),
-    JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
+    JSON.stringify({ name: "max", version: "1.0.0" }),
   );
-  await fs.writeFile(state.path("aurotrone.mjs"), "// synthetic Gateway entrypoint\n");
+  await fs.writeFile(state.path("max.mjs"), "// synthetic Gateway entrypoint\n");
   const control = state.path("handoff-control");
   await fs.mkdir(control);
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
   service = createMockGatewayService({
     readCommand: vi.fn(async () => ({
-      programArguments: [process.execPath, state.path("aurotrone.mjs"), "gateway"],
+      programArguments: [process.execPath, state.path("max.mjs"), "gateway"],
       sourcePath: state.path("gateway.service"),
     })),
     start: vi.fn(async (args) => {
@@ -189,7 +189,7 @@ it.each(["unavailable", "absent"] as const)(
       restart: false,
       postUpdate: expect.objectContaining({
         doctor: expect.objectContaining({
-          warnings: [expect.stringContaining("aurotrone gateway start")],
+          warnings: [expect.stringContaining("max gateway start")],
         }),
       }),
     });
@@ -212,7 +212,7 @@ it("finalizes an interrupted managed update, then starts and verifies its stoppe
     expect.objectContaining({ step: "finalize:gatewayRestoration", status: "completed" }),
   );
   expect(defaultRuntime.error).not.toHaveBeenCalledWith(
-    expect.stringContaining("aurotrone gateway start"),
+    expect.stringContaining("max gateway start"),
   );
   await repair(false);
   expect(service.start).toHaveBeenCalledTimes(1);
@@ -295,7 +295,7 @@ it.each([
     status: "warning",
     postUpdate: expect.objectContaining({
       doctor: expect.objectContaining({
-        warnings: [expect.stringContaining("aurotrone gateway start")],
+        warnings: [expect.stringContaining("max gateway start")],
       }),
     }),
   });
@@ -334,7 +334,7 @@ it.each(["stopped", "running"] as const)(
       dataAtRisk: "rollback-state-unverified",
     });
     expect(defaultRuntime.log).toHaveBeenCalledWith(
-      `Update ${original} recorded data at risk (rollback-state-unverified); verification found the state schemas match installed Aurotrone ${VERSION} and no migration or restore is unfinished, so that mark is resolved.`,
+      `Update ${original} recorded data at risk (rollback-state-unverified); verification found the state schemas match installed Max ${VERSION} and no migration or restore is unfinished, so that mark is resolved.`,
     );
   },
 );
@@ -391,15 +391,15 @@ it.each([
   {
     status: "inconsistent",
     detail:
-      "the state database /Users/alice/.aurotrone/state/aurotrone.sqlite is at schema 41 (written by Aurotrone 2026.11.9), newer than 40 supported by installed Aurotrone 2026.11.6",
+      "the state database /Users/alice/.max/state/max.sqlite is at schema 41 (written by Max 2026.11.9), newer than 40 supported by installed Max 2026.11.6",
     nextAction:
-      "run `aurotrone update` to a version that supports it, or restore the pre-update backup.",
+      "run `max update` to a version that supports it, or restore the pre-update backup.",
     finding: "Found:",
   },
   {
     status: "unverifiable",
     detail: "the state databases could not be inspected: database is locked",
-    nextAction: "retry `aurotrone update repair` once that reason is cleared.",
+    nextAction: "retry `max update repair` once that reason is cleared.",
     finding: "Could not verify:",
   },
 ] as const)(
@@ -437,7 +437,7 @@ it("lets Doctor finish an unfinished migration before the mark is checked again"
     status: "inconsistent",
     finishable: true,
     detail: "the state database is at schema 39",
-    nextAction: "run `aurotrone doctor --fix` to finish the migration.",
+    nextAction: "run `max doctor --fix` to finish the migration.",
   });
 
   await repair(false);
@@ -456,7 +456,7 @@ it("fails repair and leaves recovery open when the mark is still refused after D
     status: "inconsistent",
     finishable: true,
     detail: "the state database is at schema 39",
-    nextAction: "run `aurotrone doctor --fix` to finish the migration.",
+    nextAction: "run `max doctor --fix` to finish the migration.",
   } as const;
   vi.spyOn(dataAtRisk, "verifyUpdateStateConsistency")
     .mockResolvedValueOnce(behind)
@@ -469,7 +469,7 @@ it("fails repair and leaves recovery open when the mark is still refused after D
   expect(listUpdateRuns()[0]?.status).toBe("failed");
   expect(defaultRuntime.error).toHaveBeenCalledWith(
     expect.stringContaining(
-      "Repair did not start or restart the Gateway after this check. Run `aurotrone triage`",
+      "Repair did not start or restart the Gateway after this check. Run `max triage`",
     ),
   );
   expect(defaultRuntime.error).toHaveBeenCalledWith(
@@ -487,8 +487,8 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
   vi.spyOn(registryListing, "readRegisteredAgentDatabases").mockImplementation(() => {
     throw new Error("registry locked");
   });
-  const preflight = databasePreflight.preflightAurotroneDatabaseSchemas;
-  vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas").mockImplementation(
+  const preflight = databasePreflight.preflightMaxDatabaseSchemas;
+  vi.spyOn(databasePreflight, "preflightMaxDatabaseSchemas").mockImplementation(
     async (params, purpose) =>
       purpose === "runtime" && params?.preserveSourceArtifacts === false
         ? {
@@ -497,7 +497,7 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
             pendingMigrations: [
               {
                 kind: "state",
-                path: "/state/aurotrone.sqlite",
+                path: "/state/max.sqlite",
                 foundVersion: 39,
                 supportedVersion: 40,
               },
@@ -509,7 +509,7 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
   await repair();
 
   expectRefusedBeforeDoctor(
-    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is stopped. Repair left the Gateway as it was. ${triageLead}retry \`aurotrone update repair\` once that reason is cleared. Then: run \`aurotrone doctor --fix\` to finish the migration. Could not verify: the agent database registry could not be read, so database rollback leftovers beside agent databases are unchecked; and the state database /state/aurotrone.sqlite is at schema 39;`,
+    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is stopped. Repair left the Gateway as it was. ${triageLead}retry \`max update repair\` once that reason is cleared. Then: run \`max doctor --fix\` to finish the migration. Could not verify: the agent database registry could not be read, so database rollback leftovers beside agent databases are unchecked; and the state database /state/max.sqlite is at schema 39;`,
   );
 });
 
@@ -545,17 +545,17 @@ it("reports a serving Gateway as running when a recorded mark is inconsistent", 
     newerState: true,
     detail: "the state database is at schema 99",
     nextAction:
-      "run `aurotrone update` to a version that supports it, or restore the pre-update backup.",
+      "run `max update` to a version that supports it, or restore the pre-update backup.",
   });
 
   await repair();
 
   expectRefusedBeforeDoctor(
-    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is running and serving Aurotrone 1.0.0. Repair left the Gateway as it was. ${triageLead}run \`aurotrone update\` to a version that supports it, or restore the pre-update backup. Found: the state database is at schema 99.`,
+    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is running and serving Max 1.0.0. Repair left the Gateway as it was. ${triageLead}run \`max update\` to a version that supports it, or restore the pre-update backup. Found: the state database is at schema 99.`,
   );
 });
 
-const triageLead = "Run `aurotrone triage` for an agent with the recorded facts, or by hand: ";
+const triageLead = "Run `max triage` for an agent with the recorded facts, or by hand: ";
 
 it("restarts a Gateway left stopped by a refused post-migration recovery", async () => {
   seed(
@@ -641,10 +641,10 @@ it.each(["start failure", "unverified health"])(
     vi.mocked(healthApi.waitForGatewayHealthyRestart).mockResolvedValue(failedHealth("stopped"));
     await repair();
     expect(defaultRuntime.error).toHaveBeenCalledWith(
-      expect.stringContaining("aurotrone gateway status --deep"),
+      expect.stringContaining("max gateway status --deep"),
     );
     expect(defaultRuntime.error).toHaveBeenCalledWith(
-      expect.stringContaining("aurotrone gateway start"),
+      expect.stringContaining("max gateway start"),
     );
     expect(listUpdateRuns()[0]?.status).toBe("failed");
   },

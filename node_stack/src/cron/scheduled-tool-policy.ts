@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeOptionalAccountId } from "../routing/account-id.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
 import { snapshotOwnCronRecord } from "./own-record.js";
@@ -153,8 +153,8 @@ export function resolveCronToolsAllowExecTargetRecoveryError(params: {
   }
   const subject = params.jobId ? `Automation ${params.jobId}` : "This automation";
   const recoveryCommand = params.jobId
-    ? `aurotrone automations edit ${params.jobId} --tools <tool,...>`
-    : "aurotrone automations list --all";
+    ? `max automations edit ${params.jobId} --tools <tool,...>`
+    : "max automations list --all";
   return (
     `${subject} cannot run because its captured exec restriction is missing or invalid. ` +
     "No trigger, script, or agent action was executed. Recreate it from a fresh authenticated creator turn, " +

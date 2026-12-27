@@ -2,7 +2,7 @@ import { Socket } from "node:net";
 import tls from "node:tls";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as noteRuntime from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as serviceRuntime from "../daemon/service.js";
 import { fetchWithRuntimeDispatcher } from "../infra/net/runtime-fetch.js";
 import { noteWebFetchProxyDiagnostic } from "./doctor-web-fetch-proxy.js";
@@ -63,7 +63,7 @@ it.each([
   });
   try {
     await diagnose({ env: proxyEnv });
-    expectNote("Web fetch proxy", `Direct TLS connectivity to docs.aurotrone.ai:443 ${outcome}.`);
+    expectNote("Web fetch proxy", `Direct TLS connectivity to docs.max.ai:443 ${outcome}.`);
     expect(socket.destroyed).toBe(true);
   } finally {
     socket.destroy();
@@ -100,9 +100,9 @@ it.each([
       ...sources.map((label) => "HTTP(S) proxy environment detected in the " + label),
       "web_fetch still uses direct connections",
       "tools.web.fetch.useTrustedEnvProxy is not enabled",
-      "Direct TLS connectivity to docs.aurotrone.ai:443 " +
+      "Direct TLS connectivity to docs.max.ai:443 " +
         (connectivity === "reachable" ? "succeeded" : "failed"),
-      "aurotrone config set tools.web.fetch.useTrustedEnvProxy true",
+      "max config set tools.web.fetch.useTrustedEnvProxy true",
     );
     expect(diagnostic).not.toContain("proxy-value-marker");
     if (source === "Kubernetes") {
@@ -112,7 +112,7 @@ it.each([
   },
 );
 
-it.each<[string, AurotroneConfig, boolean]>([
+it.each<[string, MaxConfig, boolean]>([
   ["no HTTP(S) proxy is effective", {}, false],
   [
     "trusted proxy opt-in is enabled",
@@ -137,7 +137,7 @@ const managedProxyUrl = "http://proxy.example.test:8080";
 const diagnoseManaged = (options: Partial<Options> = {}) =>
   diagnose({
     cfg: { tools: webFetchDisabled },
-    env: { AUROTRONE_PROXY_URL: managedProxyUrl },
+    env: { MAX_PROXY_URL: managedProxyUrl },
     ...options,
   });
 
@@ -155,9 +155,9 @@ it.each([
     expectNote(
       "Managed proxy loopback",
       "proxy.enabled",
-      "aurotrone config get proxy",
-      "aurotrone config set proxy.enabled false",
-      "aurotrone gateway restart",
+      "max config get proxy",
+      "max config set proxy.enabled false",
+      "max gateway restart",
     );
     expect(message).not.toContain("private-value");
     expect(message).not.toContain("proxy.example");
@@ -185,9 +185,9 @@ it.each(["proxy", "block"] as const)(
     expectNote(
       "Managed proxy loopback",
       "proxy.loopbackMode=" + loopbackMode,
-      "aurotrone config set proxy.loopbackMode gateway-only",
+      "max config set proxy.loopbackMode gateway-only",
     );
-    expect(diagnostic).not.toContain("aurotrone config set proxy.enabled false");
+    expect(diagnostic).not.toContain("max config set proxy.enabled false");
   },
 );
 

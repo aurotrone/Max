@@ -106,7 +106,7 @@ const workerDeployVersion = (
   JSON.parse(fs.readFileSync("package.json", "utf8")) as { version: string }
 ).version;
 const OUTPUT_SOURCE_MAPS = process.env.OUTPUT_SOURCE_MAPS === "1";
-const RUN_NODE_SKIP_DTS_BUILD = process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD === "1";
+const RUN_NODE_SKIP_DTS_BUILD = process.env.MAX_RUN_NODE_SKIP_DTS_BUILD === "1";
 const workerDeployEntries = shouldBuildWorkerDeployBundle()
   ? Object.entries(runtimeProcessDeployManifest)
   : [];
@@ -154,7 +154,7 @@ function buildInputOptions(
   options: InputOptionsArg,
   build?: { bundleAllDependencies?: boolean; bundleFsSafe?: boolean },
 ): Awaited<InputOptionsReturn> {
-  if (process.env.AUROTRONE_BUILD_VERBOSE === "1") {
+  if (process.env.MAX_BUILD_VERBOSE === "1") {
     return undefined;
   }
 
@@ -196,7 +196,7 @@ function buildInputOptions(
         (!build?.bundleAllDependencies &&
           !(
             build?.bundleFsSafe &&
-            (id === "@aurotrone/fs-safe" || id.startsWith("@aurotrone/fs-safe/"))
+            (id === "@max/fs-safe" || id.startsWith("@max/fs-safe/"))
           ) &&
           shouldNeverBundleDependency(id)) ||
         matchesExternalOption(previousExternal, id, parentId, isResolved)
@@ -222,7 +222,7 @@ function createBashParserAssetsPlugin(): TsdownPlugin {
   );
   const grammarResolution = 'require.resolve("tree-sitter-bash/tree-sitter-bash.wasm")';
   return {
-    name: "aurotrone:bash-parser-assets",
+    name: "max:bash-parser-assets",
     transform: {
       filter: exactIdFilter(runtimePath),
       handler(code, id) {
@@ -262,7 +262,7 @@ function createHighlightRuntimeChunkPlugin(): TsdownPlugin {
   const runtimePath = fs.realpathSync(path.resolve("src/agents/utils/syntax-highlight.ts"));
   const load = 'createRequire(import.meta.url)("highlight.js")';
   return {
-    name: "aurotrone:highlight-runtime-chunk",
+    name: "max:highlight-runtime-chunk",
     transform: {
       filter: exactIdFilter(runtimePath),
       handler(code, id) {
@@ -464,7 +464,7 @@ function nodeWorkspacePackageBuildConfig(packageDir: string, config: UserConfig 
 
 const bundledPluginBuildInventory = createBundledPluginBuildInventory();
 const bundledPluginBuildEntries = collectBundledPluginBuildEntries(bundledPluginBuildInventory);
-const shouldBuildPrivateQaEntries = process.env.AUROTRONE_BUILD_PRIVATE_QA === "1";
+const shouldBuildPrivateQaEntries = process.env.MAX_BUILD_PRIVATE_QA === "1";
 const selectedPluginSdkEntrypoints = shouldBuildPrivateQaEntries
   ? [...pluginSdkEntrypoints, ...privateQaPluginSdkEntrypoints]
   : productionPluginSdkEntrypoints;
@@ -513,10 +513,10 @@ const rootDependencyOptions = withExternalPackageSubpaths({
     "@discordjs/voice",
     "@larksuiteoapi/node-sdk",
     "@matrix-org/matrix-sdk-crypto-nodejs",
-    "@aurotrone/ai",
+    "@max/ai",
     // Native loaders resolve optional platform packages from their package scopes.
-    "@aurotrone/fs-safe",
-    "@aurotrone/proc-safe",
+    "@max/fs-safe",
+    "@max/proc-safe",
     "@slack/bolt",
     "@slack/web-api",
     "@vitest/expect",
@@ -559,20 +559,20 @@ function shouldAlwaysBundleDependency(id: string): boolean {
     // Bundle each HTML decoder from its importer: core and the HTML parsers use different majors.
     id === "entities" ||
     id === "entities/decode" ||
-    id === "aurotrone/plugin-sdk/ssrf-runtime-internal" ||
-    id === "@aurotrone/normalization-core" ||
-    id.startsWith("@aurotrone/normalization-core/") ||
-    id === "@aurotrone/retry" ||
-    id === "@aurotrone/worker-runtime" ||
-    id.startsWith("@aurotrone/worker-runtime/") ||
-    id === "@aurotrone/media-core" ||
-    id.startsWith("@aurotrone/media-core/") ||
+    id === "max/plugin-sdk/ssrf-runtime-internal" ||
+    id === "@max/normalization-core" ||
+    id.startsWith("@max/normalization-core/") ||
+    id === "@max/retry" ||
+    id === "@max/worker-runtime" ||
+    id.startsWith("@max/worker-runtime/") ||
+    id === "@max/media-core" ||
+    id.startsWith("@max/media-core/") ||
     [
-      "@aurotrone/acp-core",
-      "@aurotrone/session-url-contract",
-      "@aurotrone/workboard-contract",
+      "@max/acp-core",
+      "@max/session-url-contract",
+      "@max/workboard-contract",
     ].includes(id) ||
-    id.startsWith("@aurotrone/acp-core/") ||
+    id.startsWith("@max/acp-core/") ||
     id === "zod" ||
     id.startsWith("zod/")
   );
@@ -581,8 +581,8 @@ function shouldAlwaysBundleDependency(id: string): boolean {
 // Single-file relays keep some external imports after their last binding is removed.
 // These audited subpaths belong to packages that declare sideEffects: false.
 const RELAY_UNUSED_IMPORT_RULES = [
-  /^@aurotrone\/fs-safe\/(?:advanced|durability|errors|output|root|secure-file|walk)$/u,
-  /^@aurotrone\/proc-safe\/(?:errors|identity|inspect|reaper)$/u,
+  /^@max\/fs-safe\/(?:advanced|durability|errors|output|root|secure-file|walk)$/u,
+  /^@max\/proc-safe\/(?:errors|identity|inspect|reaper)$/u,
 ].map((test) => ({ test, external: true, sideEffects: false }));
 
 function listBundledPluginEntrySources(
@@ -681,7 +681,7 @@ function buildCoreDistEntries(pluginIds: readonly string[]): Record<string, stri
     "plugins/build-smoke-entry": "src/plugins/build-smoke-entry.ts",
     "plugins/runtime/index": "src/plugins/runtime/index.ts",
     "mcp/plugin-tools-serve": "src/mcp/plugin-tools-serve.ts",
-    "mcp/aurotrone-tools-serve": "src/mcp/aurotrone-tools-serve.ts",
+    "mcp/max-tools-serve": "src/mcp/max-tools-serve.ts",
     "mcp/loopback-stdio-bridge": "src/mcp/loopback-stdio-bridge.ts",
   };
 }
@@ -750,13 +750,13 @@ function buildLlmCoreDistEntries(): Record<string, string> {
 
 function shouldExternalizeAgentCoreDependency(id: string): boolean {
   return (
-    id === "@aurotrone/ai" ||
-    id.startsWith("@aurotrone/ai/") ||
-    id === "@aurotrone/llm-core" ||
-    id.startsWith("@aurotrone/llm-core/") ||
+    id === "@max/ai" ||
+    id.startsWith("@max/ai/") ||
+    id === "@max/llm-core" ||
+    id.startsWith("@max/llm-core/") ||
     id === "ignore" ||
-    id === "aurotrone" ||
-    id.startsWith("aurotrone/") ||
+    id === "max" ||
+    id.startsWith("max/") ||
     id === "typebox" ||
     id.startsWith("typebox/") ||
     id === "yaml" ||
@@ -769,7 +769,7 @@ function shouldExternalizeGatewayProtocolDependency(id: string): boolean {
 }
 
 function shouldExternalizeGatewayClientDependency(id: string): boolean {
-  return ["ws", "@aurotrone/gateway-protocol", "ipaddr.js"].some(
+  return ["ws", "@max/gateway-protocol", "ipaddr.js"].some(
     (dependency) => id === dependency || id.startsWith(`${dependency}/`),
   );
 }
@@ -798,13 +798,13 @@ const rootBundledPluginBuildEntries = collectSourceCheckoutPluginBuildEntries(
 const coreDistEntries = buildCoreDistEntries(rootBundledPluginBuildEntries.map(({ id }) => id));
 const dockerE2eHarnessEntries = buildDockerE2eHarnessEntries();
 const bundledInventoryEntries = rootBundledPluginBuildEntries.flatMap((plugin) => {
-  const aurotrone =
-    isRecord(plugin.packageJson) && isRecord(plugin.packageJson.aurotrone)
-      ? plugin.packageJson.aurotrone
+  const max =
+    isRecord(plugin.packageJson) && isRecord(plugin.packageJson.max)
+      ? plugin.packageJson.max
       : undefined;
   const sourceEntries = plugin.sourceEntries.filter(
     (source) =>
-      source === aurotrone?.setupEntry ||
+      source === max?.setupEntry ||
       plugin.catalogSourceEntries.includes(source) ||
       /^\.\/setup-api\.[cm]?[jt]s$/u.test(source),
   );
@@ -812,7 +812,7 @@ const bundledInventoryEntries = rootBundledPluginBuildEntries.flatMap((plugin) =
     return [];
   }
   const entries = [{ id: plugin.id, sourceEntries }];
-  const extensions = aurotrone?.extensions;
+  const extensions = max?.extensions;
   if (
     extensions !== undefined &&
     (!Array.isArray(extensions) || extensions.some((entry) => typeof entry !== "string"))
@@ -994,9 +994,9 @@ const configs: UserConfig[] = [
   nodeWorkspacePackageBuildConfig("sdk", {
     deps: withExternalPackageSubpaths({
       neverBundle: [
-        "@aurotrone/gateway-client",
-        "@aurotrone/gateway-protocol",
-        "@aurotrone/normalization-core",
+        "@max/gateway-client",
+        "@max/gateway-protocol",
+        "@max/normalization-core",
       ],
     }),
   }),
@@ -1063,13 +1063,13 @@ const configs: UserConfig[] = [
       {
         name: TSDOWN_UNIFIED_CONFIG_GROUP,
         // Inventory generations own their lazy chunks; host SDK singletons stay native.
-        // A release under releases/<id>/aurotrone has no node_modules/aurotrone above it,
+        // A release under releases/<id>/max has no node_modules/max above it,
         // so the SDK it ships is imported by path.
         entry,
         plugins: [
           createPluginInventoryModuleRefsPlugin(bundledPluginRoot(plugin.id)),
           {
-            name: "aurotrone:inventory-sdk-paths",
+            name: "max:inventory-sdk-paths",
             renderChunk(code, chunk) {
               let output = code;
               for (const statement of this.parse(code).body.toReversed()) {
@@ -1081,7 +1081,7 @@ const configs: UserConfig[] = [
                   continue;
                 }
                 const source = statement.source;
-                const sdk = /^aurotrone\/(plugin-sdk\/.+)$/u.exec(source?.value ?? "")?.[1];
+                const sdk = /^max\/(plugin-sdk\/.+)$/u.exec(source?.value ?? "")?.[1];
                 if (source && sdk) {
                   const target = path.posix.relative(path.posix.dirname(chunk.fileName), sdk);
                   output = `${output.slice(0, source.start)}"${target}.js"${output.slice(source.end)}`;
@@ -1093,8 +1093,8 @@ const configs: UserConfig[] = [
         ],
         deps: {
           ...unifiedDeps,
-          neverBundle: [...rootDependencyOptions.neverBundle, /^aurotrone(?:\/|$)/u],
-          alwaysBundle: (id) => !/^aurotrone(?:\/|$)/u.test(id) && shouldAlwaysBundleDependency(id),
+          neverBundle: [...rootDependencyOptions.neverBundle, /^max(?:\/|$)/u],
+          alwaysBundle: (id) => !/^max(?:\/|$)/u.test(id) && shouldAlwaysBundleDependency(id),
         },
         outputOptions: {
           entryFileNames: (chunk) =>
@@ -1116,9 +1116,9 @@ const configs: UserConfig[] = [
     const firstEntry = Object.keys(entry)[0]!;
     const minify = getStandaloneRuntimeProcessMinify(firstEntry);
     const bundledDependencies = getStandaloneRuntimeProcessBundledDependencies(Object.keys(entry));
-    const bundleFsSafe = bundledDependencies.includes("@aurotrone/fs-safe");
+    const bundleFsSafe = bundledDependencies.includes("@max/fs-safe");
     const isFsSafe = (id: string) =>
-      id === "@aurotrone/fs-safe" || id.startsWith("@aurotrone/fs-safe/");
+      id === "@max/fs-safe" || id.startsWith("@max/fs-safe/");
     return nodeBuildConfig(
       {
         name: TSDOWN_UNIFIED_CONFIG_GROUP,
@@ -1147,7 +1147,7 @@ const configs: UserConfig[] = [
           : {}),
         plugins: [
           createStateSchemaInlinePlugin(),
-          ...(bundleFsSafe ? [createPackageRuntimeUrlBuildPlugin("@aurotrone/fs-safe")] : []),
+          ...(bundleFsSafe ? [createPackageRuntimeUrlBuildPlugin("@max/fs-safe")] : []),
         ],
       },
       false,
@@ -1183,13 +1183,13 @@ const configs: UserConfig[] = [
               }
             : {}),
         },
-        name === "aurotrone-state-read.worker"
+        name === "max-state-read.worker"
           ? {
               // Keep lazy owners separate without capturing their shared dependencies.
               groups: [
                 {
                   name: "state-read-handlers",
-                  test: /(?:^|[\\/])src[\\/]state[\\/]aurotrone-state-read-handlers\.ts$/u,
+                  test: /(?:^|[\\/])src[\\/]state[\\/]max-state-read-handlers\.ts$/u,
                   includeDependenciesRecursively: false,
                 },
                 {
@@ -1244,7 +1244,7 @@ const configs: UserConfig[] = [
           ...(retention && { outputOptions: { codeSplitting: false } }),
           plugins: [
             {
-              name: "aurotrone:retained-doctor-chunks",
+              name: "max:retained-doctor-chunks",
               generateBundle(_options, bundle) {
                 const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
                 const live = new Set(

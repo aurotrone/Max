@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "max/plugin-sdk/session-transcript-runtime";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   appendTranscriptMessage,
@@ -13,7 +13,7 @@ import { convertToLlm } from "../../sessions/messages.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { materializeProviderContext } from "./images.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-video-transcript-replay-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-video-transcript-replay-");
 const MP4 = Buffer.from("0000001c6674797069736f6d0000000069736f6d0000000000000000", "hex");
 
 describe("native video transcript replay", () => {
@@ -22,8 +22,8 @@ describe("native video transcript replay", () => {
     const inboundDir = path.join(stateDir, "media", "inbound");
     await fs.mkdir(inboundDir, { recursive: true });
     await fs.writeFile(path.join(inboundDir, "history.mp4"), MP4);
-    const env = captureEnv(["AUROTRONE_STATE_DIR"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    const env = captureEnv(["MAX_STATE_DIR"]);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     const target = {
       agentId: "main",
       sessionId: "video-replay",

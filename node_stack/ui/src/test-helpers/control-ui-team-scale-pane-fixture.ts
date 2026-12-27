@@ -50,11 +50,11 @@ export function prepareTeamScalePaneFixture(input: {
   const groups = Array.from({ length: 97 }, (_, index) => `Fixture group ${index + 1}`);
   const paneChromeSettings: Record<string, string> = options.paneChromeFacts
     ? {
-        "aurotrone:sidebar:sessions:grouping": "category",
-        "aurotrone:sidebar:sessions:sort-mode": "created",
-        "aurotrone:sidebar:sessions:show-preview": "false",
-        "aurotrone:sidebar:sessions:hide-empty-groups": "true",
-        "aurotrone:sidebar:sessions:collapsed-sections": JSON.stringify(
+        "max:sidebar:sessions:grouping": "category",
+        "max:sidebar:sessions:sort-mode": "created",
+        "max:sidebar:sessions:show-preview": "false",
+        "max:sidebar:sessions:hide-empty-groups": "true",
+        "max:sidebar:sessions:collapsed-sections": JSON.stringify(
           groups.slice(-5).map((name) => `category:${name}`),
         ),
       }
@@ -72,9 +72,9 @@ export function prepareTeamScalePaneFixture(input: {
     const gatewayUrl = `ws://${new URL(baseUrl).host}`;
     const profile = encodeURIComponent(people.find((person) => person.self)!.id);
     Object.assign(paneChromeSettings, {
-      [`aurotrone.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${profile}`]: "involving-me",
-      [`aurotrone.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${profile}`]: "always",
-      "aurotrone:sidebar:sessions:hide-empty-groups": "false",
+      [`max.control.sidebarSessionOwnerFilter.v1:${gatewayUrl}:${profile}`]: "involving-me",
+      [`max.control.sidebarEmptyGroups.v1:${gatewayUrl}:user:${profile}`]: "always",
+      "max:sidebar:sessions:hide-empty-groups": "false",
     });
   }
   const paneMethodResponses = options.paneChromeFacts

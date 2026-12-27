@@ -98,7 +98,7 @@ describe("qa run config", () => {
       { profile: "", scenarioIds: ["thread-lifecycle"] },
       "QA runner profile must be a non-empty string",
     ],
-    [{ runtimePair: ["codex", "aurotrone"] }, 'runtimePair must be ["aurotrone", "codex"]'],
+    [{ runtimePair: ["codex", "max"] }, 'runtimePair must be ["max", "codex"]'],
     [null, "request must be a JSON object"],
     [{ channelDriver: "renamed-cli-policy" }, "unknown QA channel driver: renamed-cli-policy"],
   ] as const)("rejects invalid selection %j", (input, error) => {
@@ -161,7 +161,7 @@ describe("qa run config", () => {
     expect(mixedPlan).toMatchObject({ status: "ready", executionKinds: ["flow", "playwright"] });
 
     const pairPlan = planFor({
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       runtimePairLane: "core",
     });
     expect(pairPlan.status).toBe("ready");
@@ -179,7 +179,7 @@ describe("qa run config", () => {
   it("validates explicit runtime-pair-lane selections without expanding them", () => {
     const selectedId = "runtime-first-hour-20-turn";
     const plan = planFor({
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       runtimePairLane: "core",
       scenarioIds: [selectedId],
     });
@@ -309,7 +309,7 @@ describe("qa run config", () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date("2026-06-23T07:30:00.000Z"));
-      const repoRoot = path.resolve("/tmp/aurotrone-repo");
+      const repoRoot = path.resolve("/tmp/max-repo");
       const first = createQaRunOutputDir(repoRoot);
       const second = createQaRunOutputDir(repoRoot);
 

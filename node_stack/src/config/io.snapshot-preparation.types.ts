@@ -1,5 +1,5 @@
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import type {
   PreparedConfigValidationPluginMetadata,
   ValidateConfigWithPluginsResult,
@@ -17,9 +17,9 @@ export type ConfigSnapshotPreparationContext = {
 
 export type ConfigSnapshotMetadataLoader = {
   load: (
-    config: AurotroneConfig,
+    config: MaxConfig,
   ) => Pick<PreparedConfigValidationPluginMetadata, "manifestRegistry">;
-  loadAsync: (config: AurotroneConfig) => Promise<PreparedConfigValidationPluginMetadata>;
+  loadAsync: (config: MaxConfig) => Promise<PreparedConfigValidationPluginMetadata>;
 };
 
 export type ValidationRequest = {

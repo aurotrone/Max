@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { classifyPlainTextToolCall } from "../../../../packages/tool-call-repair/src/index.js";
 import { freezeDiagnosticTraceContext } from "../../../infra/diagnostic-trace-context.js";
 import { isTransientNetworkError } from "../../../infra/retryable-network-errors.js";
@@ -106,7 +106,7 @@ function resolveSettledTurnFinalizationContext(params: {
     return undefined;
   }
   return {
-    source: "aurotrone-transcript",
+    source: "max-transcript",
     messages: Object.freeze([...params.messagesSnapshot]),
   };
 }

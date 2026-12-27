@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ensureAurotroneCliOnPath } from "../../infra/path-env.js";
+import { ensureMaxCliOnPath } from "../../infra/path-env.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { prepareBinaryAvailability } from "../../shared/config-eval.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareWorkspaceSkills } from "../loading/workspace-skill-loader.js";
 import { createFixtureSkillEntry } from "../test-support/test-helpers.js";
 import { installSkill, installSkillDependencies } from "./install.js";
@@ -27,7 +27,7 @@ afterEach(() => {
 
 describe.each(["uv", "go"] as const)("%s bootstrap cache freshness", (kind) => {
   it.each([0, 1])("reuses the prerequisite after the first recipe exits %i", async (firstCode) => {
-    await withAurotroneTestState({ label: "bootstrap" }, async ({ home, workspaceDir }) => {
+    await withMaxTestState({ label: "bootstrap" }, async ({ home, workspaceDir }) => {
       vi.spyOn(os, "homedir").mockReturnValue(home);
       const binDir = path.join(home, ".local", "bin");
       await fs.mkdir(binDir, { recursive: true });
@@ -89,7 +89,7 @@ describe.each(["uv", "go"] as const)("%s bootstrap cache freshness", (kind) => {
 });
 
 it("discovers a uv tool when installation creates its user-local bin directory", async () => {
-  await withAurotroneTestState({ label: "uv-user-bin" }, async (state) => {
+  await withMaxTestState({ label: "uv-user-bin" }, async (state) => {
     vi.spyOn(os, "homedir").mockReturnValue(state.home);
     const uvBin = state.path("uv-bin");
     const toolBin = path.join(state.home, ".local", "bin");
@@ -102,8 +102,8 @@ it("discovers a uv tool when installation creates its user-local bin directory",
       });
       return { code: 0, stdout: "", stderr: "", signal: null, killed: false, termination: "exit" };
     });
-    await withEnvAsync({ PATH: uvBin, AUROTRONE_PATH_BOOTSTRAPPED: undefined }, async () => {
-      ensureAurotroneCliOnPath();
+    await withEnvAsync({ PATH: uvBin, MAX_PATH_BOOTSTRAPPED: undefined }, async () => {
+      ensureMaxCliOnPath();
       const before = await prepareBinaryAvailability(["uv-installed-tool"]);
       expect(before.hasBinary("uv-installed-tool")).toBe(false);
       const result = await installSkillDependencies({

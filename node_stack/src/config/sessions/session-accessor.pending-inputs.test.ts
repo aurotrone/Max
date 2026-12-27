@@ -9,13 +9,13 @@ import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  deferAurotroneAgentPostCommitPublication,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction as writeTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission as withWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  deferMaxAgentPostCommitPublication,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction as writeTransaction,
+} from "../../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission as withWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -81,13 +81,13 @@ const custodyFault = useSqliteWorkerFault([
   },
 ]);
 
-const fixture = useTempSessionsFixture("aurotrone-pending-inputs-");
+const fixture = useTempSessionsFixture("max-pending-inputs-");
 const sessionKey = "agent:main:pending-inputs";
 const sessionId = "pending-session";
 const receipts: SessionPendingInputReceipt[] = [];
 const scope = () => ({ agentId: "main", sessionKey, sessionId, storePath: fixture.storePath() });
 const databaseOptions = () => toDatabaseOptions(resolveSqliteScope(scope()));
-const database = () => openAurotroneAgentDatabase(databaseOptions());
+const database = () => openMaxAgentDatabase(databaseOptions());
 const storedInputs = () =>
   database().db.prepare("SELECT * FROM session_pending_inputs ORDER BY seq").all();
 const trackPendingReads = () =>
@@ -166,8 +166,8 @@ afterEach(async () => {
     receipt.finish("interrupted", "failed");
   }
   await Promise.allSettled(retained.map(async (receipt) => receipt.settled?.()));
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
 });
 
@@ -221,9 +221,9 @@ it("keeps requester facts with exact accepted custody through projection edits",
     messageProvider: "telegram",
     senderId: "bob",
   };
-  const input = { ...message("requester-custody"), __aurotrone: { requesterOrigin } };
+  const input = { ...message("requester-custody"), __max: { requesterOrigin } };
   const receipt = await stage("requester-custody", { message: input });
-  receipt.message["__aurotrone"] = {
+  receipt.message["__max"] = {
     requesterOrigin: { ...requesterOrigin, senderId: "alice" },
   };
   expect(readSessionPendingInputRequesterOrigin(receipt)).toMatchObject(requesterOrigin);
@@ -247,7 +247,7 @@ it("mirrors a correlated input to another session without borrowing or consuming
   const receipt = await stage("bound-mirror", {
     message: {
       ...message("bound-mirror"),
-      __aurotrone: { transport: { clients: [{ id: "cli", mode: "cli" }] } },
+      __max: { transport: { clients: [{ id: "cli", mode: "cli" }] } },
     },
   });
   const pending = await pendingInputs();
@@ -378,7 +378,7 @@ it("commits helper recovery with the transcript before the caller publishes life
 
   custodyFault.disable();
   expect(await promote(receipt)).toMatchObject(appendResult(receipt.inputId));
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   expect(readEntry()).toMatchObject({
     lifecycleRunId: runId,
     resumeAfterRestart: { sourceRunId: runId, admittedSource: recoverySource },
@@ -526,7 +526,7 @@ it("publishes committed relocation before fallible post-commit observers", async
 
   expect(() =>
     writeTransaction((current) => {
-      deferAurotroneAgentPostCommitPublication(current, () => {
+      deferMaxAgentPostCommitPublication(current, () => {
         throw new Error("injected observer failure");
       });
       move(receipt.inputId, "relocated-before-observer");
@@ -855,8 +855,8 @@ it.each(["receipt-entry", "persistence-only"] as const)(
     const receipt = await stage("restart");
     rotateAgentEventLifecycleGeneration();
     await receipt.settled?.();
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     const retained = await readPending(receipt.inputId);
     expect(retained?.state).toBe("cancelled");
     expect(await readTranscript()).toEqual([]);
@@ -990,7 +990,7 @@ it.each([
       );
     }
     expect(await listSessionPendingInputs(target)).toEqual({ total: 0, items: [] });
-    const copied = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(target)));
+    const copied = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(target)));
     expect(
       copied.db
         .prepare("SELECT message_json FROM session_pending_inputs WHERE session_key = ?")

@@ -261,10 +261,10 @@ it.each(["close", "cancel", "complete"] as const)(
       answer.resolve({ done: true, status: "done" });
       await submitCredential(page);
     } else if (action === "close") {
-      page.querySelector("aurotrone-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
+      page.querySelector("max-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
     } else {
       const dismiss = [
-        ...page.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button"),
+        ...page.querySelectorAll<HTMLButtonElement>("max-modal-dialog button"),
       ].find((button) => button.textContent?.trim() === "Cancel");
       expect(dismiss).toBeDefined();
       dismiss!.click();

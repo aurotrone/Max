@@ -106,7 +106,7 @@ export async function resolveDeviceIdentityForGatewayCall(
       : await loadOrCreateDeviceIdentityAsync();
   } catch (cause) {
     throw new Error(
-      'Cannot load device identity. Check access to your Aurotrone state directory and run "aurotrone doctor --fix", then retry.',
+      'Cannot load device identity. Check access to your Max state directory and run "max doctor --fix", then retry.',
       { cause },
     );
   }
@@ -220,8 +220,8 @@ export function withEdgeAuthPairingHint(
   const details = "details" in error ? error.details : undefined;
   if (edgeAuthHeaders && !deviceIdentity && readMissingScopeErrorDetails(details)) {
     const tui = explicitUrl
-      ? `aurotrone tui --url ${projectGatewayUrlForDiagnostics(explicitUrl)}`
-      : "aurotrone tui";
+      ? `max tui --url ${projectGatewayUrlForDiagnostics(explicitUrl)}`
+      : "max tui";
     error.message = `${error.message}\nFix: this device is not paired with this Gateway yet. Run \`${tui}\` once to pair this device, approve the request in that Gateway's Control UI (Settings -> Devices), then retry.`;
   }
   return error;

@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { createAgentRunDirectAbortError } from "../agents/run-termination.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { retainPreparedSessionGenerationFacts } from "../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
@@ -12,7 +12,7 @@ import {
   SESSION_CONTROLLER_DRAIN_TIMEOUT_MS,
   startSessionControllerInterruption,
 } from "../sessions/session-controller.lifecycle.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import type { WorkerPlacementSessionWorkCancellation } from "./server-worker-placement-cancel.js";
 import {
   resolveWorkerPlacementSessionStoreTarget,
@@ -89,7 +89,7 @@ export function createGatewayWorkerPlacementReclaimBarriers(
           sessionKey: selectedKey,
           entry: preparedEntry,
         });
-        unregister = registerAurotroneAgentDatabaseAsyncResource({
+        unregister = registerMaxAgentDatabaseAsyncResource({
           agentId: source.agentId,
           path: source.path,
           revoke: release,

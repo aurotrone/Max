@@ -16,7 +16,7 @@ export type {
   ResolvedCodexPluginPolicy,
   ResolvedCodexPluginsPolicy,
 } from "./config-contracts.js";
-export { resolveAurotroneExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
+export { resolveMaxExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
 export {
   isCodexPairedNodeRemoteExecPlacementSandbox,
   isCodexRemoteExecPlacementSandbox,

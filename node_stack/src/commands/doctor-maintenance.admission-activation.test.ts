@@ -13,7 +13,7 @@ const native = vi.hoisted(() => ({
   ownerReads: 0,
 }));
 
-vi.mock("@aurotrone/proc-safe/systemd", () => ({
+vi.mock("@max/proc-safe/systemd", () => ({
   SystemdBus: {
     connectBroker: async () => ({
       close: async () => {
@@ -24,7 +24,7 @@ vi.mock("@aurotrone/proc-safe/systemd", () => ({
           GetId: "0123456789abcdef0123456789abcdef",
           GetNameOwner: ":1.42",
           GetConnectionUnixUser: 2001,
-          LoadUnit: "/org/freedesktop/systemd1/unit/aurotrone_2eservice",
+          LoadUnit: "/org/freedesktop/systemd1/unit/max_2eservice",
           RestartUnit: "/org/freedesktop/systemd1/job/7",
           ResetFailedUnit: undefined,
         };
@@ -41,8 +41,8 @@ vi.mock("@aurotrone/proc-safe/systemd", () => ({
       },
       getProperty: async ({ member }: { member: string }) => {
         const values: Record<string, string> = {
-          Id: "aurotrone.service",
-          FragmentPath: "/synthetic-doctor/aurotrone.service",
+          Id: "max.service",
+          FragmentPath: "/synthetic-doctor/max.service",
           User: "",
         };
         if (!Object.hasOwn(values, member)) {
@@ -64,8 +64,8 @@ afterEach(() => {
 
 const identity: SystemdServiceIdentity = {
   scope: "user",
-  unitName: "aurotrone.service",
-  unitPath: "/synthetic-doctor/aurotrone.service",
+  unitName: "max.service",
+  unitPath: "/synthetic-doctor/max.service",
   bus: { address: "unix:path=/synthetic-doctor/bus" },
   busId: "0123456789abcdef0123456789abcdef",
   managerOwner: ":1.42",

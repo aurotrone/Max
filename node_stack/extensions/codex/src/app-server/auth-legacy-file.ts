@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import path from "node:path";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { readSecretFileSync } from "aurotrone/plugin-sdk/secret-file";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-registration";
+import { readSecretFileSync } from "max/plugin-sdk/secret-file";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CODEX_AUTH_JSON_FILENAME,
   resolveCodexAppServerFallbackApiKeyCacheKey,
@@ -42,6 +42,6 @@ export function assertNoUnimportedAgentCodexAuthFile(params: {
   } catch {}
   const targetAgentId = params.agentId?.trim() || "<agent-id>";
   throw new AgentHarnessPreflightError(
-    `A Codex auth file exists at ${authPath}, but agent-scoped Codex runs use Aurotrone's auth store and do not read that file. Preview only that credential import with \`aurotrone migrate plan codex --from <codex-home> --agent ${targetAgentId} --include-secrets --item auth:openai\`, then run \`aurotrone migrate apply codex --from <codex-home> --agent ${targetAgentId} --include-secrets --item auth:openai --yes\`. If the plan finds no credentials, remove the stale auth file.`,
+    `A Codex auth file exists at ${authPath}, but agent-scoped Codex runs use Max's auth store and do not read that file. Preview only that credential import with \`max migrate plan codex --from <codex-home> --agent ${targetAgentId} --include-secrets --item auth:openai\`, then run \`max migrate apply codex --from <codex-home> --agent ${targetAgentId} --include-secrets --item auth:openai --yes\`. If the plan finds no credentials, remove the stale auth file.`,
   );
 }

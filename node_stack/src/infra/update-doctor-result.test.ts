@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { storageProcessTestEntrypoints } from "./storage-process-runtime.test-support.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import { readUpdateDatabaseGenerationPair } from "./update-database-generations.js";
 import {
   captureUpdateDoctorConfigWrites,
@@ -94,7 +94,7 @@ it("carries digest evidence between the shipped bridge's Doctor capture workers"
       env: {
         ...process.env,
         HOME: dir,
-        AUROTRONE_STATE_DIR: dir,
+        MAX_STATE_DIR: dir,
         TMPDIR: dir,
         FS_SAFE_NATIVE_MODE: "off",
         NODE_OPTIONS: "--import=" + pathToFileURL(preload).href,
@@ -178,7 +178,7 @@ describe("post-install doctor result IPC", () => {
   });
 
   it("keeps a complete leading field when its description exceeds the warning limit", () => {
-    const field = "/state/external-agent/aurotrone-agent.sqlite:";
+    const field = "/state/external-agent/max-agent.sqlite:";
     const warning = `${field} ${"verify the workspace before restoring the agent ".repeat(20)}`;
     expect(normalizeUpdatePostInstallDoctorWarnings([warning])).toEqual([`${field} …`]);
   });
@@ -208,7 +208,7 @@ describe("post-install doctor result IPC", () => {
       message: "Repair the included file.",
       keys: ["tools", "agents", "tools"],
     };
-    await captureUpdateDoctorConfigWrites("/synthetic/aurotrone.json", async (capture) => {
+    await captureUpdateDoctorConfigWrites("/synthetic/max.json", async (capture) => {
       recordUpdateDoctorConfigMigration("Moved legacy agent entries.");
       recordUpdateDoctorConfigMigration("Moved legacy agent entries.");
       recordUpdateDoctorConfigWriteRefusal(refusal);
@@ -228,11 +228,11 @@ describe("post-install doctor result IPC", () => {
     });
   });
 
-  it("rejects result paths outside the secure Aurotrone temp root", async () => {
-    const tempRoot = resolvePreferredAurotroneTmpDir();
+  it("rejects result paths outside the secure Max temp root", async () => {
+    const tempRoot = resolvePreferredMaxTmpDir();
     const resultPath = path.join(
       `${tempRoot}-outside`,
-      `aurotrone-update-doctor-${process.pid}-00000000-0000-4000-8000-000000000000.json`,
+      `max-update-doctor-${process.pid}-00000000-0000-4000-8000-000000000000.json`,
     );
 
     await expect(

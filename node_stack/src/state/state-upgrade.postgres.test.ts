@@ -8,7 +8,7 @@ import { getEnvironmentData } from "node:worker_threads";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { localProvider } from "../config/utility-model-separation.test-support.js";
 import { bindFreshClientCredentialStore } from "../infra/client-credential-migration.js";
 import { openClientCredentialCustody } from "../infra/client-credential-store.js";
@@ -25,15 +25,15 @@ import { PostgresSyncConnection } from "../infra/postgres-sync/connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
-import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-schema-history.js";
+import { getMaxAgentMigrationSchema } from "./max-agent-schema-history.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./aurotrone-schema-versions.js";
-import { getAurotroneStatePredecessorSchema } from "./aurotrone-state-schema-runtime.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  MAX_STATE_SCHEMA_VERSION,
+} from "./max-schema-versions.js";
+import { getMaxStatePredecessorSchema } from "./max-state-schema-runtime.js";
 import { upgradeStateDirectory, type StateUpgradeResult } from "./state-upgrade.js";
 
-const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 
@@ -55,7 +55,7 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("preserves an unstamped primary using canonical PostgreSQL writer metadata", async () => {
     const root = directories.make("postgres-implicit-primary-");
-    const statePath = path.join(root, "state", "aurotrone.sqlite");
+    const statePath = path.join(root, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     const storeId = randomUUID();
     const namespace = `implicit_primary_${storeId.replaceAll("-", "")}`;
@@ -68,8 +68,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
       for (const fragment of descriptor.fragments ?? []) {
         source.exec(fragment.sqlite);
       }
-      source.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-        INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, '2026.11.6', 1, 1);`);
+      source.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+        INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, '2026.11.6', 1, 1);`);
       await materializeDatabasePort({
         source: { engine: "sqlite", db: source },
         destination: { engine: "postgres", db: client, namespace },
@@ -82,22 +82,22 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(statePath);
       anchor.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       models: {
         providers: { "local-fixture": { ...localProvider("local"), api: "openai-completions" } },
       },
       database: { families: { state: { engine: "postgres" } }, postgres: { connection } },
     };
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     fs.writeFileSync(configPath, JSON.stringify(config));
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+    const env = { ...process.env, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
     const info = vi.fn();
     const warn = vi.fn();
     const selection = await resolveDatabaseEngineSelection(config, env);
@@ -150,8 +150,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("migrates an additive SQLite agent beside canonical PostgreSQL state without copying either", async () => {
     const root = directories.make("postgres-state-upgrade-");
-    const statePath = path.join(root, "state", "aurotrone.sqlite");
-    const agentPath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const statePath = path.join(root, "state", "max.sqlite");
+    const agentPath = path.join(root, "agents", "main", "agent", "max-agent.sqlite");
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     const storeId = randomUUID();
@@ -164,8 +164,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
       for (const fragment of descriptor.fragments ?? []) {
         source.exec(fragment.sqlite);
       }
-      source.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-        INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+      source.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+        INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
         INSERT INTO config_machine_state VALUES ('upgrade-witness', '"original"', 1);`);
       await materializeDatabasePort({
         source: { engine: "sqlite", db: source },
@@ -179,19 +179,19 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(statePath);
       anchor.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
       using agent = openNodeSqliteDatabase(agentPath);
-      agent.exec(getAurotroneAgentMigrationSchema(43));
+      agent.exec(getMaxAgentMigrationSchema(43));
       agent.exec(`PRAGMA user_version = 43;
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
           VALUES ('primary', 'agent', 43, 'main', 1, 1);`);
     }
-    const configPath = path.join(root, "aurotrone.json");
-    const config: AurotroneConfig = {
+    const configPath = path.join(root, "max.json");
+    const config: MaxConfig = {
       database: {
         families: { state: { engine: "postgres" } },
         postgres: { connection },
@@ -201,9 +201,9 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     const originalAnchor = fs.readFileSync(statePath);
     const originalInode = fs.statSync(statePath).ino;
     const originalAgentInode = fs.statSync(agentPath).ino;
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+    const env = { ...process.env, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
     const prefix = resolvePrefix(env);
-    const target = path.join(prefix, "releases", "candidate", "aurotrone");
+    const target = path.join(prefix, "releases", "candidate", "max");
     fs.mkdirSync(target, { recursive: true });
     const pending = await createTrialPending(
       { runId: randomUUID(), target, previous: root, version: "synthetic" },
@@ -254,7 +254,7 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     expect(fs.statSync(agentPath).ino).toBe(originalAgentInode);
     using upgradedAgent = openNodeSqliteDatabase(agentPath, { readOnly: true });
     expect(upgradedAgent.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
     expect(
       upgradedAgent.prepare("SELECT min_reader FROM schema_meta WHERE meta_key = 'primary'").get(),
@@ -272,16 +272,16 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
 
   it("leaves a configured in-tree PostgreSQL agent in place while upgrading SQLite state", async () => {
     const root = directories.make("postgres-configured-agent-upgrade-");
-    const statePath = path.join(root, "state", "aurotrone.sqlite");
-    const agentPath = path.join(root, "custom", "main", "aurotrone-agent.sqlite");
-    const configPath = path.join(root, "aurotrone.json");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: configPath };
+    const statePath = path.join(root, "state", "max.sqlite");
+    const agentPath = path.join(root, "custom", "main", "max-agent.sqlite");
+    const configPath = path.join(root, "max.json");
+    const env = { ...process.env, MAX_STATE_DIR: root, MAX_CONFIG_PATH: configPath };
     openClientCredentialCustody(env, { createIfMissing: true })?.close();
     fs.mkdirSync(path.dirname(statePath), { recursive: true });
     fs.mkdirSync(path.dirname(agentPath), { recursive: true });
     {
       using state = openNodeSqliteDatabase(statePath);
-      state.exec(getAurotroneStatePredecessorSchema(41));
+      state.exec(getMaxStatePredecessorSchema(41));
       state.exec(`PRAGMA user_version = 41;
         INSERT INTO schema_meta (meta_key, role, schema_version, created_at, updated_at)
           VALUES ('primary', 'global', 41, 1, 1);
@@ -301,8 +301,8 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
       for (const fragment of descriptor.fragments ?? []) {
         source.exec(fragment.sqlite);
       }
-      source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-        INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
+      source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+        INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);`);
       await materializeDatabasePort({
         source: { engine: "sqlite", db: source },
         destination: { engine: "postgres", db: client, namespace },
@@ -315,10 +315,10 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     {
       using anchor = openNodeSqliteDatabase(agentPath);
       anchor.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
     fs.writeFileSync(
@@ -356,7 +356,7 @@ describe.skipIf(!connection)("PostgreSQL canonical startup migration", () => {
     }
     using state = openNodeSqliteDatabase(statePath, { readOnly: true });
     expect(state.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+      user_version: MAX_STATE_SCHEMA_VERSION,
     });
     expect(
       (await client.query("SELECT to_regnamespace($1) IS NOT NULL AS present", [namespace])).rows,

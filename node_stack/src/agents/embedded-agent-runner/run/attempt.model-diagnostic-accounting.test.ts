@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import {
@@ -29,8 +29,8 @@ afterEach(() => {
 
 it("counts one logical call when the inner production-order recovery sends two requests", async () => {
   const file = join(tempDirs.make("model-call-accounting-"), "timeline.jsonl");
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", file);
+  vi.stubEnv("MAX_DIAGNOSTICS", "timeline");
+  vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", file);
   const transport = vi
     .fn<StreamFn>()
     .mockRejectedValueOnce(new Error("invalid signature on thinking block"))

@@ -1,9 +1,9 @@
 import path from "node:path";
-import { withTempHome as withBaseTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome as withBaseTempHome } from "max/plugin-sdk/test-env";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 
 const REQUESTER_SCOPE = { messageChannel: "telegram", agentAccountId: "bot" } as const;
@@ -24,19 +24,19 @@ export async function withTempHome<T>(
   options: Parameters<typeof withBaseTempHome>[1],
 ): Promise<T> {
   return withBaseTempHome(async (home) => {
-    const previousStateDir = process.env.AUROTRONE_STATE_DIR;
-    process.env.AUROTRONE_STATE_DIR = path.join(home, ".aurotrone");
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    const previousStateDir = process.env.MAX_STATE_DIR;
+    process.env.MAX_STATE_DIR = path.join(home, ".max");
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     try {
       return await run(home);
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       if (previousStateDir === undefined) {
-        delete process.env.AUROTRONE_STATE_DIR;
+        delete process.env.MAX_STATE_DIR;
       } else {
-        process.env.AUROTRONE_STATE_DIR = previousStateDir;
+        process.env.MAX_STATE_DIR = previousStateDir;
       }
     }
   }, options);
@@ -46,6 +46,6 @@ export function withMcpOAuthTempHome<T>(run: (home: string) => T | Promise<T>, p
   return withTempHome(run, {
     prefix,
     skipSessionCleanup: true,
-    env: { AUROTRONE_CONFIG_PATH: undefined, AUROTRONE_STATE_DIR: undefined },
+    env: { MAX_CONFIG_PATH: undefined, MAX_STATE_DIR: undefined },
   });
 }

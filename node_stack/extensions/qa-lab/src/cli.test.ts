@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { QaRunnerCliContribution } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import type { QaRunnerCliContribution } from "max/plugin-sdk/qa-runner-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const TEST_QA_RUNNER = {
@@ -84,8 +84,8 @@ function requireQaSuiteOptions() {
   return options;
 }
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions,
 }));
 
@@ -128,7 +128,7 @@ describe("qa cli registration", () => {
   function parseQa(args: string[], flags: Record<string, string | string[] | boolean> = {}) {
     return program.parseAsync([
       "node",
-      "aurotrone",
+      "max",
       "qa",
       ...args,
       ...Object.entries(flags).flatMap(([key, value]) =>
@@ -239,7 +239,7 @@ describe("qa cli registration", () => {
     await expect(
       invalidProgram().parseAsync([
         "node",
-        "aurotrone",
+        "max",
         "qa",
         "run",
         "--qa-profile",
@@ -272,7 +272,7 @@ describe("qa cli registration", () => {
 
   it("routes mantis discord-smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "discord-smoke"], {
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/discord-smoke",
       "guild-id": "123456789012345678",
       "channel-id": "223456789012345678",
@@ -282,7 +282,7 @@ describe("qa cli registration", () => {
     });
 
     expect(runMantisDiscordSmokeCommand).toHaveBeenCalledWith({
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       outputDir: ".artifacts/qa-e2e/mantis/discord-smoke",
       guildId: "123456789012345678",
       channelId: "223456789012345678",
@@ -300,7 +300,7 @@ describe("qa cli registration", () => {
       scenario: "discord-status-reactions-tool-only",
       baseline: "origin/main",
       candidate: "HEAD",
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/local-discord-status-reactions",
       "credential-source": "convex",
       "credential-role": "maintainer",
@@ -316,7 +316,7 @@ describe("qa cli registration", () => {
       fastMode: true,
       outputDir: ".artifacts/qa-e2e/mantis/local-discord-status-reactions",
       providerMode: "live-frontier",
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       scenario: "discord-status-reactions-tool-only",
       signal: expect.any(AbortSignal),
       skipBuild: true,
@@ -327,9 +327,9 @@ describe("qa cli registration", () => {
 
   it("routes mantis desktop browser smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "desktop-browser-smoke"], {
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/desktop-browser",
-      "browser-url": "https://aurotrone.ai/docs",
+      "browser-url": "https://max.ai/docs",
       "html-file": "qa-artifacts/timeline.html",
       "crabbox-bin": "/tmp/crabbox",
       provider: "hetzner",
@@ -341,7 +341,7 @@ describe("qa cli registration", () => {
     });
 
     expect(runMantisDesktopBrowserSmokeCommand).toHaveBeenCalledWith({
-      browserUrl: "https://aurotrone.ai/docs",
+      browserUrl: "https://max.ai/docs",
       crabboxBin: "/tmp/crabbox",
       htmlFile: "qa-artifacts/timeline.html",
       idleTimeout: "30m",
@@ -350,13 +350,13 @@ describe("qa cli registration", () => {
       machineClass: "beast",
       outputDir: ".artifacts/qa-e2e/mantis/desktop-browser",
       provider: "hetzner",
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       ttl: "90m",
     });
   });
 
   it("does not shadow mantis desktop browser runtime env defaults", async () => {
-    await parseQa(["mantis", "desktop-browser-smoke", "--repo-root", "/tmp/aurotrone-repo"]);
+    await parseQa(["mantis", "desktop-browser-smoke", "--repo-root", "/tmp/max-repo"]);
 
     expect(runMantisDesktopBrowserSmokeCommand).toHaveBeenCalledWith({
       browserUrl: undefined,
@@ -368,21 +368,21 @@ describe("qa cli registration", () => {
       machineClass: undefined,
       outputDir: undefined,
       provider: undefined,
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       ttl: undefined,
     });
   });
 
   it("routes mantis Slack desktop smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "slack-desktop-smoke"], {
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/slack-desktop",
       "crabbox-bin": "/tmp/crabbox",
       provider: "hetzner",
       market: "on-demand",
       "machine-class": "beast",
       "lease-id": "cbx_123abc",
-      "fresh-pr": "aurotrone/aurotrone#85141",
+      "fresh-pr": "max/Max#85141",
       "idle-timeout": "45m",
       ttl: "120m",
       "slack-url": "https://app.slack.com/client/T123/C123",
@@ -402,7 +402,7 @@ describe("qa cli registration", () => {
       credentialRole: "maintainer",
       credentialSource: "env",
       fastMode: true,
-      freshPr: "aurotrone/aurotrone#85141",
+      freshPr: "max/Max#85141",
       gatewaySetup: undefined,
       idleTimeout: "45m",
       keepLease: true,
@@ -413,7 +413,7 @@ describe("qa cli registration", () => {
       primaryModel: "openai/gpt-5.6-luna",
       provider: "hetzner",
       providerMode: "live-frontier",
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       scenarioIds: ["slack-canary"],
       slackChannelId: undefined,
       slackUrl: "https://app.slack.com/client/T123/C123",
@@ -460,7 +460,7 @@ describe("qa cli registration", () => {
     [["qa", "aimock", "--port", "1e4"], "--port must be a positive integer."],
     [["qa", "ui", "--port", "65536"], "--port must be a TCP port between 1 and 65535."],
   ])("rejects invalid QA numeric option %j", async (args, message) => {
-    await expect(invalidProgram().parseAsync(["node", "aurotrone", ...args])).rejects.toThrow(
+    await expect(invalidProgram().parseAsync(["node", "max", ...args])).rejects.toThrow(
       message,
     );
   });
@@ -507,7 +507,7 @@ describe("qa cli registration", () => {
     { name: "suite", args: ["qa", "suite"], run: runQaSuiteCommand },
     { name: "profile", args: ["qa", "run", "--qa-profile", "smoke-ci"], run: runQaProfileCommand },
   ])("preserves omitted --fast intent for $name runs", async ({ args, run }) => {
-    await program.parseAsync(["node", "aurotrone", ...args]);
+    await program.parseAsync(["node", "max", ...args]);
 
     expect(run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ fastMode: undefined }));
   });
@@ -544,7 +544,7 @@ describe("qa cli registration", () => {
     await parseQa(["credentials", "add"], {
       kind: "telegram",
       "payload-file": "qa/payload.json",
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       note: "shared lane",
       "site-url": "https://first-schnauzer-821.convex.site",
       "endpoint-prefix": "/qa-credentials/v1",
@@ -555,7 +555,7 @@ describe("qa cli registration", () => {
     expect(runQaCredentialsAddCommand).toHaveBeenCalledWith({
       kind: "telegram",
       payloadFile: "qa/payload.json",
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       note: "shared lane",
       siteUrl: "https://first-schnauzer-821.convex.site",
       endpointPrefix: "/qa-credentials/v1",

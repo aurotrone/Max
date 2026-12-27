@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import CLIENT_TOOL_DISPLAY from "../../apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json" with { type: "json" };
+import CLIENT_TOOL_DISPLAY from "../../apps/shared/MaxKit/Sources/MaxKit/Resources/tool-display.json" with { type: "json" };
 import { TOOL_DISPLAY_CONFIG } from "./tool-display-detail-config.js";
 import {
   hasShellCompoundCommand,
@@ -54,12 +54,12 @@ describe("tool display details", () => {
     expect(
       resolveToolDisplay({
         name: "tool_call",
-        args: { id: "aurotrone:search:web_search", args: { query: "Aurotrone release notes" } },
+        args: { id: "max:search:web_search", args: { query: "Max release notes" } },
       }),
     ).toMatchObject({
       name: "web_search",
       label: "Web Search",
-      detail: 'for "Aurotrone release notes"',
+      detail: 'for "Max release notes"',
     });
   });
 
@@ -126,11 +126,11 @@ describe("tool display details", () => {
     [
       "web_search",
       {
-        objective: "Find Aurotrone",
+        objective: "Find Max",
         search_queries: ["github", "repository"],
         count: 5,
       },
-      'for "Find Aurotrone", "github", "repository" (top 5)',
+      'for "Find Max", "github", "repository" (top 5)',
     ],
   ] as const)("formats %s arguments with intent-first detail: %j", (name, args, expected) => {
     expect(detailFor(name, args)).toBe(expected);
@@ -138,9 +138,9 @@ describe("tool display details", () => {
 
   it("summarizes exec commands with context", () => {
     const detail = execDetail(
-      "set -euo pipefail\ngit -C /Users/adityasingh/.aurotrone/workspace status --short | head -n 3",
+      "set -euo pipefail\ngit -C /Users/adityasingh/.max/workspace status --short | head -n 3",
       undefined,
-      "/Users/adityasingh/.aurotrone/workspace",
+      "/Users/adityasingh/.max/workspace",
     );
 
     expect(detail).toContain("check git status -> show first 3 lines");
@@ -264,11 +264,11 @@ describe("tool display details", () => {
 
   it("uses compact workspace markers for common workspace paths", () => {
     for (const [command, workdir, expected] of [
-      ["git fetch", "/Users/peter/mantis-workspace/aurotrone", "fetch git changes (agent)"],
-      ["git status", "/Users/peter/Projects/aurotrone", "check git status (repo)"],
+      ["git fetch", "/Users/peter/mantis-workspace/max", "fetch git changes (agent)"],
+      ["git status", "/Users/peter/Projects/max", "check git status (repo)"],
       [
         "command -v discrawl",
-        "/root/.aurotrone/sandboxes/agent-aurosweeper-sandbox-discor-766423d0",
+        "/root/.max/sandboxes/agent-aurosweeper-sandbox-discor-766423d0",
         "command -v discrawl",
       ],
     ] as const) {
@@ -282,13 +282,13 @@ describe("tool display details", () => {
     expect(
       summary({
         name: "Bash",
-        args: { command: "git fetch", workdir: "/Users/peter/mantis-workspace/aurotrone" },
+        args: { command: "git fetch", workdir: "/Users/peter/mantis-workspace/max" },
         detailMode: "explain",
       }),
     ).toBe("fetch git changes (agent)");
 
-    expect(summary({ name: "web_search", args: { query: "Aurotrone docs" } })).toBe(
-      'Web Search: for "Aurotrone docs"',
+    expect(summary({ name: "web_search", args: { query: "Max docs" } })).toBe(
+      'Web Search: for "Max docs"',
     );
   });
 
@@ -298,7 +298,7 @@ describe("tool display details", () => {
       ["node --check /tmp/test.js", "check js syntax for /tmp/test.js"],
       ["node -c /tmp/test.js", "check js syntax for /tmp/test.js"],
     ] as const) {
-      expect(execDetail(command, undefined, "/Users/adityasingh/.aurotrone/workspace")).toContain(
+      expect(execDetail(command, undefined, "/Users/adityasingh/.max/workspace")).toContain(
         expected,
       );
     }
@@ -370,7 +370,7 @@ describe("tool display details", () => {
 
   it("keeps heredoc body pipes out of top-level stage summaries", () => {
     const command = [
-      "cat > .aurotrone/tmp/farm-notices/ventura.txt <<-'EOF'",
+      "cat > .max/tmp/farm-notices/ventura.txt <<-'EOF'",
       "\tBuenos dias equipo; se ajusta la orden A1251718:",
       "\tsc-carwhi(100) && sc-cardoc(100) || sc-carwhi(100)",
       "\tGracias.",

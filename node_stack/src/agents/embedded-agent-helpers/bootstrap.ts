@@ -1,7 +1,7 @@
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import { sliceUtf16Safe, truncateUtf16Safe } from "../../utils.js";
 import { resolveAgentConfig } from "../agent-scope.js";
@@ -42,7 +42,7 @@ const warnedBootstrapTruncations = new Set<string>();
 type PolicyDigestCandidate = { text: string; highPriority: boolean };
 
 function resolveBootstrapCharLimit(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId: string | null | undefined,
   key: "bootstrapMaxChars" | "bootstrapTotalMaxChars",
   fallback: number,
@@ -57,12 +57,12 @@ function resolveBootstrapCharLimit(
   return fallback;
 }
 
-export function resolveBootstrapMaxChars(cfg?: AurotroneConfig, agentId?: string | null): number {
+export function resolveBootstrapMaxChars(cfg?: MaxConfig, agentId?: string | null): number {
   return resolveBootstrapCharLimit(cfg, agentId, "bootstrapMaxChars", DEFAULT_BOOTSTRAP_MAX_CHARS);
 }
 
 export function resolveBootstrapTotalMaxChars(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   agentId?: string | null,
 ): number {
   return resolveBootstrapCharLimit(
@@ -421,7 +421,7 @@ export function buildBootstrapContextFiles(
 }
 
 type BootstrapFileOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string | null;
   profileBudget?: BootstrapProfileBudget;
   warn?: (message: string) => void;

@@ -8,7 +8,7 @@ import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import * as workerStore from "../infra/sqlite-worker-store.js";
 import { captureSessionControllerSettlement } from "../sessions/session-controller.lifecycle.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "./server-methods.js";
 import { workerService } from "./server-methods/environments.test-support.js";
@@ -34,8 +34,8 @@ test("dispatch keeps a fresh session while its queued first turn and read marker
   const workspaceGate = createEnteredGate();
   const initializationCommittedGate = createEnteredGate();
   const turnRelease = createDeferred();
-  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
-  const harness = await createHarness(openAurotroneStateDatabase(), placements, {
+  const placements = createWorkerSessionPlacementStore({ database: openMaxStateDatabase() });
+  const harness = await createHarness(openMaxStateDatabase(), placements, {
     resolveWorkspace: async () => {
       await workspaceGate.hold();
       return { kind: "local", path: "/gateway/workspace" };
@@ -46,7 +46,7 @@ test("dispatch keeps a fresh session while its queued first turn and read marker
     const credential = await attach(params);
     const environment = harness.environments.get(params.environmentId)!;
     environment.attachedSessionIds = [params.sessionId];
-    writePlacementEnvironmentFixture(openAurotroneStateDatabase(), environment);
+    writePlacementEnvironmentFixture(openMaxStateDatabase(), environment);
     return credential;
   };
   const context = createDirectChatContext({

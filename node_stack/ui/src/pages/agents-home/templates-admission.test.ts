@@ -177,7 +177,7 @@ it.each([
         if (outcome === "unknown") {
           expect(
             view.getByText(
-              "Aurotrone couldn’t confirm whether setup finished. Select Check setup status to look for the result without running setup again.",
+              "Max couldn’t confirm whether setup finished. Select Check setup status to look for the result without running setup again.",
             ),
           ).toBeTruthy();
           view.getByRole("button", { name: "Check setup status" }).click();

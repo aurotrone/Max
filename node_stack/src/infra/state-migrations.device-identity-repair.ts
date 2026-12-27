@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { resolveStateDir } from "../config/state-dir.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
 import {
   resolveClientCredentialStorePath,
   resolveLegacyClientCredentialSources,
@@ -90,7 +90,7 @@ export function detectLegacyDeviceIdentity(params: {
   env?: NodeJS.ProcessEnv;
   doctorOnlyStateMigrations?: boolean;
 }): LegacyDeviceIdentityDetection {
-  const env = { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir };
   const doctorAuthorized = params.doctorOnlyStateMigrations === true;
   const located = resolveLegacyClientCredentialSources(params.stateDir)
     .filter((source) => source.kind === "identity")

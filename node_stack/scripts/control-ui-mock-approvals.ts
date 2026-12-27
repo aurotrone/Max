@@ -9,8 +9,8 @@ import type { ExecApprovalRequest } from "../ui/src/app/exec-approval.ts";
 import type { ControlUiMockGateway } from "../ui/src/test-helpers/control-ui-e2e.ts";
 
 function installApprovalMock(includeInbox: boolean, options: { cwd?: string }): void {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Approval fixtures require the mock Gateway");
   }
@@ -25,7 +25,7 @@ function installApprovalMock(includeInbox: boolean, options: { cwd?: string }): 
       urlPath: "/api/approvals/mock-production-export-approval",
       sourceSessionKey: "agent:main:production-export",
       request: {
-        cwd: options.cwd ?? "/Users/demo/Projects/aurotrone",
+        cwd: options.cwd ?? "/Users/demo/Projects/max",
         security: "full",
         ask: "on-miss",
       },
@@ -34,7 +34,7 @@ function installApprovalMock(includeInbox: boolean, options: { cwd?: string }): 
       status: "pending",
       presentation: {
         kind: "exec",
-        commandText: "aurotrone export --target production",
+        commandText: "max export --target production",
         commandPreview: "Export the prepared release bundle",
         warningText: "This action writes outside the preview workspace.",
         host: "mock-workstation.invalid",

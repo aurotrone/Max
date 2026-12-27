@@ -39,8 +39,8 @@ assert(Number.isFinite(gib) && gib >= 2 && gib <= 40, "--gib must be 2..40");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const stateDir = path.resolve(values["state-dir"]);
 const markerPath = path.join(stateDir, ".agent-startup-inspection.json");
-const databasePath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
-const marker = "aurotrone-agent-startup-inspection-v1";
+const databasePath = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
+const marker = "max-agent-startup-inspection-v1";
 const git = (...args: string[]) =>
   execFileSync("git", args, {
     cwd: root,
@@ -162,10 +162,10 @@ const cacheDir = path.join(
 );
 mkdirSync(cacheDir, { recursive: true, mode: 0o700 });
 process.env = {
-  ...createGatewayBenchEnv(path.join(stateDir, "home"), path.join(stateDir, "aurotrone.json"), {
+  ...createGatewayBenchEnv(path.join(stateDir, "home"), path.join(stateDir, "max.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   XDG_CACHE_HOME: cacheDir,
 };
 const { applyLoggingConfig } = await import("../../src/logging/logger.js");
@@ -174,15 +174,15 @@ applyLoggingConfig({
   consoleLevel: "silent",
   file: path.join(stateDir, "owner.log"),
 });
-const agent = await import("../../src/state/aurotrone-agent-db.js");
-const state = await import("../../src/state/aurotrone-state-db.js");
+const agent = await import("../../src/state/max-agent-db.js");
+const state = await import("../../src/state/max-state-db.js");
 const { openNodeSqliteDatabase } = await import("../../src/infra/node-sqlite.js");
 const options = { agentId: "main", path: databasePath, env: process.env };
 
 if (command === "crash") {
-  const database = agent.openAurotroneAgentDatabase(options);
+  const database = agent.openMaxAgentDatabase(options);
   database.db.exec("PRAGMA wal_autocheckpoint=0; PRAGMA wal_checkpoint(TRUNCATE)");
-  agent.runAurotroneAgentWriteTransaction(({ db }) => {
+  agent.runMaxAgentWriteTransaction(({ db }) => {
     db.prepare(
       "INSERT INTO cache_entries(scope,key,value_json,updated_at) VALUES('startup-proof','committed-wal','{}',1) ON CONFLICT(scope,key) DO UPDATE SET updated_at=updated_at+1",
     ).run();
@@ -208,13 +208,13 @@ const {
   readAgentDatabaseAdmissionRefusal,
   recordAgentDatabaseAdmissions,
 } = await import("../../src/state/agent-database-admission.js");
-const { assertAurotroneDatabasesReady } =
-  await import("../../src/state/aurotrone-database-preflight.js");
-const { prepareAurotroneAgentDatabaseExecution } =
-  await import("../../src/state/aurotrone-agent-execution.js");
-const { withAurotroneStateDatabaseReadSnapshot } =
-  await import("../../src/state/aurotrone-state-db-readonly.js");
-const config = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
+const { assertMaxDatabasesReady } =
+  await import("../../src/state/max-database-preflight.js");
+const { prepareMaxAgentDatabaseExecution } =
+  await import("../../src/state/max-agent-execution.js");
+const { withMaxStateDatabaseReadSnapshot } =
+  await import("../../src/state/max-state-db-readonly.js");
+const config = JSON.parse(readFileSync(path.join(stateDir, "max.json"), "utf8"));
 setRuntimeConfigSnapshot(config);
 const sessionCount = () => {
   using database = openNodeSqliteDatabase(databasePath, { readOnly: true });
@@ -261,9 +261,9 @@ try {
         { env: process.env, source: "startup" },
       );
     } else {
-      await withAurotroneStateDatabaseReadSnapshot(
+      await withMaxStateDatabaseReadSnapshot(
         () =>
-          assertAurotroneDatabasesReady({ env: process.env, config, operation: "gateway-startup" }),
+          assertMaxDatabasesReady({ env: process.env, config, operation: "gateway-startup" }),
         { env: process.env },
       );
     }
@@ -273,7 +273,7 @@ try {
         isCurrent: () => true,
         preparationReady: Promise.resolve(),
         openAgent: ({ assertCurrent, signal }) =>
-          prepareAurotroneAgentDatabaseExecution(options, assertCurrent, signal),
+          prepareMaxAgentDatabaseExecution(options, assertCurrent, signal),
         migrateAgent: async () => {
           migrationAttempts++;
           if (command === "overload" && migrationAttempts <= rejectedAttempts) {
@@ -291,7 +291,7 @@ try {
       refusal = readAgentDatabaseAdmissionRefusal("main", { env: process.env });
       if (refusal) {
         assert.throws(() => assertAgentDatabaseAdmitted("main", { env: process.env }));
-        assert.throws(() => agent.runAurotroneAgentWriteTransaction(() => {}, options));
+        assert.throws(() => agent.runMaxAgentWriteTransaction(() => {}, options));
         writesRefused = true;
       }
     } finally {
@@ -304,7 +304,7 @@ try {
     readAgentDatabaseAdmissionRefusal("main", { env: process.env }) ??
     (error instanceof Error ? { name: error.name, message: error.message } : String(error));
   if (command === "overload") {
-    assert.throws(() => agent.runAurotroneAgentWriteTransaction(() => {}, options));
+    assert.throws(() => agent.runMaxAgentWriteTransaction(() => {}, options));
     writesRefused = true;
   }
 } finally {
@@ -316,8 +316,8 @@ try {
   const usedCpu = process.threadCpuUsage(cpu);
   const usedProcessCpu = process.cpuUsage(processCpu);
   const after = process.memoryUsage();
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await state.closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await state.closeMaxStateDatabaseAsync();
   const sessionsAfter = command === "overload" ? sessionCount() : undefined;
   assert.equal(sessionsAfter, sessionsBefore, "Startup must preserve synthetic sessions");
   settledMs ??= performance.now() - started;

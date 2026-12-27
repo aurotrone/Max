@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { visibleNodes } from "../shared/ssh-nodes.js";
 import { readNodeCatalog, resolveNodeIdFromList } from "./tools/nodes-utils.js";
 import { resolveAgentSshNodes } from "./tools/ssh-nodes.js";
@@ -22,7 +22,7 @@ export async function loadNodeExecAvailability(signal?: AbortSignal) {
           commands?.includes("system.run") === true,
         ]),
     ),
-    isAvailable: (node?: string, scope?: { config?: AurotroneConfig; agentId: string }): boolean => {
+    isAvailable: (node?: string, scope?: { config?: MaxConfig; agentId: string }): boolean => {
       try {
         const nodes = visibleNodes(catalog, resolveAgentSshNodes(scope?.config, scope?.agentId));
         const nodeId = node?.trim() ? resolveNodeIdFromList(nodes, node) : undefined;

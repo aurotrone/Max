@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import {
@@ -28,8 +28,8 @@ import { shouldIncludeSkill } from "./config.js";
 import { useLoadingFixture } from "./loading.test-support.js";
 import { buildSkillSnapshot } from "./workspace-skill-prompt.js";
 
-const fixture = useLoadingFixture("aurotrone-skills-suite-", "state");
-const pluginEnvSnapshot = captureEnv(["AUROTRONE_DISABLE_BUNDLED_PLUGINS"]);
+const fixture = useLoadingFixture("max-skills-suite-", "state");
+const pluginEnvSnapshot = captureEnv(["MAX_DISABLE_BUNDLED_PLUGINS"]);
 
 const resolveTestSkillDirs = (workspaceDir: string) => ({
   config: { plugins: { enabled: false } },
@@ -80,12 +80,12 @@ function envSkillEntries(name: string, metadata: SkillEntry["metadata"]): SkillE
 
 function skillConfig(
   name: string,
-  config: NonNullable<NonNullable<AurotroneConfig["skills"]>["entries"]>[string],
-): AurotroneConfig {
+  config: NonNullable<NonNullable<MaxConfig["skills"]>["entries"]>[string],
+): MaxConfig {
   return { skills: { entries: { [name]: config } } };
 }
 
-function rawSkillApiKeyRefConfig(skillName: string): AurotroneConfig {
+function rawSkillApiKeyRefConfig(skillName: string): MaxConfig {
   return skillConfig(skillName, {
     apiKey: { source: "file", provider: "default", id: `/skills/entries/${skillName}/apiKey` },
   });
@@ -116,8 +116,8 @@ function expectEnv(expected: Record<string, string | undefined>) {
 }
 
 beforeAll(async () => {
-  process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-  await fs.mkdir(path.join(fixture.home, ".aurotrone", "agents", "main", "sessions"), {
+  process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+  await fs.mkdir(path.join(fixture.home, ".max", "agents", "main", "sessions"), {
     recursive: true,
   });
 });
@@ -173,18 +173,18 @@ describe("buildWorkspaceSkillCommandSpecs", () => {
     expect(cmd?.skillSource).toBe("workspace");
   });
 
-  it("includes enabled Claude bundle markdown commands as native Aurotrone slash commands", async () => {
+  it("includes enabled Claude bundle markdown commands as native Max slash commands", async () => {
     const workspaceDir = await makeWorkspace();
     const config = {
       plugins: { entries: { "compound-bundle": { enabled: true } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     buildWorkspaceSkillCommandSpecs(workspaceDir, {
       ...resolveTestSkillDirs(workspaceDir),
       config,
     });
 
-    const pluginRoot = path.join(workspaceDir, ".aurotrone", "extensions", "compound-bundle");
+    const pluginRoot = path.join(workspaceDir, ".max", "extensions", "compound-bundle");
     await fs.mkdir(path.join(pluginRoot, ".claude-plugin"), { recursive: true });
     await fs.mkdir(path.join(pluginRoot, "commands"), { recursive: true });
     await fs.writeFile(
@@ -249,13 +249,13 @@ describe("buildWorkspaceSkillsPrompt", () => {
 });
 
 describe("shouldIncludeSkill", () => {
-  const envName = "AUROTRONE_TEST_SKILL_REQUIREMENT";
+  const envName = "MAX_TEST_SKILL_REQUIREMENT";
   const entry = makeSkillEntry("env-skill", {
     primaryEnv: envName,
     requires: { env: [envName] },
   });
 
-  function shouldInclude(config?: AurotroneConfig): boolean {
+  function shouldInclude(config?: MaxConfig): boolean {
     return shouldIncludeSkill({ entry, config, bundledAllowlist: undefined });
   }
 

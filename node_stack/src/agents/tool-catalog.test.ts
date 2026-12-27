@@ -80,19 +80,19 @@ describe("tool-catalog", () => {
     expect(ids(config)).toContain(id);
   });
 
-  it.each(["group:automation", "group:aurotrone"])("respects %s helper policy", (group) => {
+  it.each(["group:automation", "group:max"])("respects %s helper policy", (group) => {
     expect(
       [
         { allow: [group] },
-        { allow: [group], deny: ["aurotrone"] },
-        { allow: ["aurotrone"], deny: [group] },
-      ].map((policy) => isToolAllowedByPolicyName("aurotrone", policy)),
+        { allow: [group], deny: ["max"] },
+        { allow: ["max"], deny: [group] },
+      ].map((policy) => isToolAllowedByPolicyName("max", policy)),
     ).toEqual([true, false, false]);
     for (const profile of [undefined, "full"]) {
       const policy = resolveCoreToolProfilePolicy(profile);
-      expectAccess("aurotrone", [policy]);
+      expectAccess("max", [policy]);
       expectAccess("message", [policy]);
-      expectAccess("aurotrone", [policy, { deny: [group] }], false);
+      expectAccess("max", [policy, { deny: [group] }], false);
       expectAccess("exec", [policy, { deny: ["exec"] }], false);
     }
   });
@@ -115,7 +115,7 @@ describe("tool-catalog", () => {
     expect(resolveCoreToolProfiles("transcripts")).toEqual([]);
   });
 
-  it.each(["group:media", "group:aurotrone"])("preserves saved %s transcript policy", (group) => {
+  it.each(["group:media", "group:max"])("preserves saved %s transcript policy", (group) => {
     const transcript = { name: "transcripts" },
       pdf = { name: "pdf" };
     const tools = [{ ...transcript }, { ...pdf }];
@@ -138,7 +138,7 @@ describe("tool-catalog", () => {
     for (const tool of allowed) {
       expectAccess(tool, [policy]);
     }
-    for (const tool of [...denied, "tts", "aurotrone"]) {
+    for (const tool of [...denied, "tts", "max"]) {
       expectAccess(tool, [policy], false);
     }
   });

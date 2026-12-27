@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const LONGCAT_MANIFEST_PROVIDER = buildManifestModelProviderConfig({
   providerId: "longcat",

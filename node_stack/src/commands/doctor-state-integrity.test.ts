@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type * as BundledIds from "../channels/plugins/bundled-ids.js";
-import type { AurotroneConfig } from "../config/config.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfig } from "../config/config.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import {
   deleteSessionEntryLifecycle,
   loadSessionEntry,
@@ -17,7 +17,7 @@ import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrati
 import { readDeferredPluginSessionImport } from "../infra/deferred-plugin-session-sources.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -83,20 +83,20 @@ describe("doctor state integrity", () => {
   beforeEach(() => {
     envSnapshot = captureEnv([
       "HOME",
-      "AUROTRONE_HOME",
-      "AUROTRONE_PROFILE",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_OAUTH_DIR",
-      "AUROTRONE_AGENT_DIR",
+      "MAX_HOME",
+      "MAX_PROFILE",
+      "MAX_STATE_DIR",
+      "MAX_OAUTH_DIR",
+      "MAX_AGENT_DIR",
     ]);
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-integrity-"));
-    stateDir = path.join(tempHome, ".aurotrone");
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-state-integrity-"));
+    stateDir = path.join(tempHome, ".max");
     setTestEnvValue("HOME", tempHome);
-    setTestEnvValue("AUROTRONE_HOME", tempHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    deleteTestEnvValue("AUROTRONE_PROFILE");
-    deleteTestEnvValue("AUROTRONE_OAUTH_DIR");
-    deleteTestEnvValue("AUROTRONE_AGENT_DIR");
+    setTestEnvValue("MAX_HOME", tempHome);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    deleteTestEnvValue("MAX_PROFILE");
+    deleteTestEnvValue("MAX_OAUTH_DIR");
+    deleteTestEnvValue("MAX_AGENT_DIR");
     fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
     noteMock.mockClear();
     vi.spyOn(terminalNote, "note").mockImplementation(noteMock);
@@ -110,7 +110,7 @@ describe("doctor state integrity", () => {
 
   it("reports a missing state directory without skipping config permission findings", () => {
     fs.rmdirSync(stateDir);
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     fs.writeFileSync(configPath, "{}\n", { mode: 0o644 });
     fs.chmodSync(configPath, 0o644);
     const issues = detectStateIntegrityHealthIssues({}, { configPath });
@@ -123,7 +123,7 @@ describe("doctor state integrity", () => {
       checkId: "core/doctor/state-integrity",
       severity: "error",
       path: stateDir,
-      fixHint: "Run `aurotrone doctor --fix` to create the state directory.",
+      fixHint: "Run `max doctor --fix` to create the state directory.",
     });
     expect(stateIntegrityIssueToRepairEffect(missing)).toEqual({
       kind: "state",
@@ -143,7 +143,7 @@ describe("doctor state integrity", () => {
     if (process.platform === "win32") {
       return;
     }
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     fs.chmodSync(stateDir, 0o755);
     fs.writeFileSync(configPath, "{}\n", { mode: 0o644 });
     fs.chmodSync(configPath, 0o644);
@@ -158,7 +158,7 @@ describe("doctor state integrity", () => {
 
   it("checks the source session store when process state is isolated", () => {
     const sourceHome = path.join(tempHome, "source-home");
-    const sourceState = path.join(sourceHome, ".aurotrone");
+    const sourceState = path.join(sourceHome, ".max");
     const storeDir = path.join(sourceHome, "custom-store");
     fs.mkdirSync(sourceState, { recursive: true, mode: 0o700 });
     fs.mkdirSync(storeDir, { recursive: true, mode: 0o700 });
@@ -187,7 +187,7 @@ describe("doctor state integrity", () => {
       detectStateIntegrityHealthIssues(
         withMainAgentRoster({ session: { store: "~/custom-store/sessions.json" } }),
         {
-          env: { HOME: sourceHome, AUROTRONE_STATE_DIR: sourceState },
+          env: { HOME: sourceHome, MAX_STATE_DIR: sourceState },
         },
       ),
     ).toEqual([
@@ -230,9 +230,9 @@ describe("doctor state integrity", () => {
     "warns without blocking readiness when legacy OAuth storage is missing for %s configuration",
     async (mode) => {
       if (mode === "explicit") {
-        setTestEnvValue("AUROTRONE_OAUTH_DIR", path.join(tempHome, ".oauth"));
+        setTestEnvValue("MAX_OAUTH_DIR", path.join(tempHome, ".oauth"));
       }
-      const cfg: AurotroneConfig =
+      const cfg: MaxConfig =
         mode === "pairing" ? { channels: { telegram: { dmPolicy: "pairing" } } } : {};
       const findings = detectStateIntegrityHealthIssues(cfg).map(
         stateIntegrityIssueToHealthFinding,
@@ -255,17 +255,17 @@ describe("doctor state integrity", () => {
   it.each(["list", "entries"] as const)(
     "distinguishes orphan directories from owned state with an agents.%s roster",
     async (roster) => {
-      for (const id of ["main", "ops", "Research", "legacy", "aurotrone", "crestodian"]) {
+      for (const id of ["main", "ops", "Research", "legacy", "max", "crestodian"]) {
         createAgentDir(id);
       }
       createAgentDir("staging", false);
       const relocated = roster === "entries";
       if (relocated) {
         writeConfigMachineState("auth.sharedStore", { location: "state-db" });
-        setTestEnvValue("AUROTRONE_AGENT_DIR", path.join(stateDir, "agents", "legacy", "agent"));
+        setTestEnvValue("MAX_AGENT_DIR", path.join(stateDir, "agents", "legacy", "agent"));
       }
       const researchReachable = fs.existsSync(path.join(stateDir, "agents", "research", "agent"));
-      const cfg: AurotroneConfigWithLegacyRoster = {
+      const cfg: MaxConfigWithLegacyRoster = {
         agents: relocated
           ? { entries: { ops: { default: true }, research: {} } }
           : { list: [{ id: "main", default: true }, { id: "ops" }, { id: "research" }] },
@@ -302,14 +302,14 @@ describe("doctor state integrity", () => {
           const message = code === "EACCES" ? "permission denied" : "no such file or directory";
           throw Object.assign(new Error(`${code}: ${message}, scandir '${agentsRoot}'`), { code });
         }
-        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
+        // oxlint-disable-next-line max-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
         return readdir(target, options);
       });
       const text = await runStateIntegrityText({});
       if (shouldWarn) {
         expect(text).toContain("Could not scan");
         expect(text).toContain("for orphan agent directories: EACCES: permission denied");
-        expect(text).toContain(`scandir '$AUROTRONE_HOME${path.sep}.aurotrone${path.sep}agents'`);
+        expect(text).toContain(`scandir '$MAX_HOME${path.sep}.max${path.sep}agents'`);
         expect(text).not.toContain(agentsRoot);
       } else {
         expect(text).not.toContain("orphan agent directories");
@@ -321,11 +321,11 @@ describe("doctor state integrity", () => {
     "does not inspect another profile's state with a %s override",
     async (selector) => {
       const defaultStateDir = stateDir;
-      stateDir = path.join(tempHome, selector === "profile" ? ".aurotrone-work" : "custom-state");
+      stateDir = path.join(tempHome, selector === "profile" ? ".max-work" : "custom-state");
       fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
       if (selector === "profile") {
-        setTestEnvValue("AUROTRONE_PROFILE", "work");
+        setTestEnvValue("MAX_PROFILE", "work");
       }
       const attemptedProbes: string[] = [];
       const isDefaultState = (target: fs.PathLike) => {
@@ -340,7 +340,7 @@ describe("doctor state integrity", () => {
           attemptedProbes.push(`readdir ${String(target)}`);
           throw new Error("another profile's state is outside integrity diagnostics");
         }
-        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
+        // oxlint-disable-next-line max-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
         return readdir(target, options);
       });
       vi.spyOn(fs, "existsSync").mockImplementation((target) => {
@@ -371,7 +371,7 @@ describe("doctor retained session integrity", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("leaves retired recovery state inert without restoring deleted retained rows", async () => {
-    await withAurotroneTestState({ label: "retained-session-integrity" }, async (state) => {
+    await withMaxTestState({ label: "retained-session-integrity" }, async (state) => {
       const { cfg, storePath, scope } = await seedDeferredPluginSessionSource(state, "default");
       const store = JSON.parse(fs.readFileSync(storePath, "utf8"));
       for (const sessionKey of ["agent:main:kept", "agent:main:deleted"]) {
@@ -439,7 +439,7 @@ describe("state storage", () => {
       { segments: ["Mobile Documents", "com~apple~CloudDocs"], storage: "iCloud Drive" },
       { segments: ["CloudStorage", "Box-Box"], storage: "CloudStorage provider" },
     ])("detects account-home $storage rather than relocated HOME", ({ segments, storage }) => {
-      const home = fs.realpathSync(tempDirs.make("aurotrone-cloud-storage-"));
+      const home = fs.realpathSync(tempDirs.make("max-cloud-storage-"));
       const relocatedHome = path.join(home, "relocated");
       vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
       vi.spyOn(os, "homedir").mockReturnValue(relocatedHome);
@@ -454,19 +454,19 @@ describe("state storage", () => {
     it.each([false, true])(
       "resolves a missing macOS state leaf through its ancestor (local symlink=%s)",
       (local) => {
-        const sandbox = fs.realpathSync(tempDirs.make("aurotrone-cloud-storage-"));
+        const sandbox = fs.realpathSync(tempDirs.make("max-cloud-storage-"));
         const home = path.join(sandbox, "home");
         const cloudRoot = path.join(home, "Library", "CloudStorage");
         const syncedDir = path.join(cloudRoot, "OneDrive-Personal");
         fs.mkdirSync(cloudRoot, { recursive: true });
         if (local) {
-          const target = path.join(sandbox, "local-aurotrone");
+          const target = path.join(sandbox, "local-max");
           fs.mkdirSync(target);
           fs.symlinkSync(target, syncedDir, process.platform === "win32" ? "junction" : "dir");
         } else {
           fs.mkdirSync(syncedDir);
         }
-        const stateDir = path.join(syncedDir, "Aurotrone", ".aurotrone");
+        const stateDir = path.join(syncedDir, "Max", ".max");
         expect(fs.existsSync(stateDir)).toBe(false);
         expect(detectMacCloudSyncedStateDir(stateDir, home)).toEqual(
           local ? null : { path: stateDir, storage: "CloudStorage provider" },
@@ -477,8 +477,8 @@ describe("state storage", () => {
     it("detects a missing OneDrive business leaf case-insensitively and explains service relocation", () => {
       const personal = path.resolve("/Users/tester/OneDrive");
       const business = path.resolve("/Users/tester/OneDrive - Contoso");
-      const root = path.join(business, "Aurotrone").toUpperCase();
-      const stateDir = path.join(root, ".aurotrone");
+      const root = path.join(business, "Max").toUpperCase();
+      const stateDir = path.join(root, ".max");
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       vi.spyOn(boundaryPath, "safeRealpathSync").mockImplementation((target) =>
         target === root ? root : null,
@@ -501,19 +501,19 @@ describe("state storage", () => {
       expect(warning).toContain("stop the Gateway");
       expect(warning).toContain("for the Gateway service");
       expect(warning).toContain("re-run doctor");
-      expect(warning).not.toMatch(/(?:^|\s)AUROTRONE_STATE_DIR=\S+\s+\S*aurotrone\b/m);
-      expect(warning).not.toContain("$env:AUROTRONE_STATE_DIR");
-      expect(warning).not.toContain('set "AUROTRONE_STATE_DIR=');
+      expect(warning).not.toMatch(/(?:^|\s)MAX_STATE_DIR=\S+\s+\S*max\b/m);
+      expect(warning).not.toContain("$env:MAX_STATE_DIR");
+      expect(warning).not.toContain('set "MAX_STATE_DIR=');
     });
 
     it("follows a junction out of OneDrive when the state leaf is absent", () => {
-      const root = path.resolve("/Users/tester/OneDrive/Aurotrone");
+      const root = path.resolve("/Users/tester/OneDrive/Max");
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       vi.spyOn(boundaryPath, "safeRealpathSync").mockImplementation((target) =>
-        target === root ? path.resolve("/local-aurotrone") : null,
+        target === root ? path.resolve("/local-max") : null,
       );
       expect(
-        detectWindowsCloudSyncedStateDir(path.join(root, ".aurotrone"), {
+        detectWindowsCloudSyncedStateDir(path.join(root, ".max"), {
           OneDrive: path.dirname(root),
         }),
       ).toBeNull();
@@ -522,7 +522,7 @@ describe("state storage", () => {
     it("does not infer a sync root from a OneDrive-named folder without the client's environment", () => {
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       expect(
-        detectWindowsCloudSyncedStateDir(path.resolve("/Users/tester/OneDrive/.aurotrone"), {}),
+        detectWindowsCloudSyncedStateDir(path.resolve("/Users/tester/OneDrive/.max"), {}),
       ).toBeNull();
     });
   });
@@ -537,9 +537,9 @@ describe("state storage", () => {
           "25 24 0:22 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
         ].join("\n"),
       );
-      vi.spyOn(boundaryPath, "safeRealpathSync").mockReturnValue("/mnt/slow/aurotrone/.aurotrone");
-      expect(detectLinuxSdBackedStateDir("/tmp/aurotrone-state")).toEqual({
-        path: "/mnt/slow/aurotrone/.aurotrone",
+      vi.spyOn(boundaryPath, "safeRealpathSync").mockReturnValue("/mnt/slow/max/.max");
+      expect(detectLinuxSdBackedStateDir("/tmp/max-state")).toEqual({
+        path: "/mnt/slow/max/.max",
         mountPoint: "/mnt/slow",
         fsType: "ext4",
         source: "/dev/mmcblk1p1",
@@ -548,11 +548,11 @@ describe("state storage", () => {
 
     it("returns null outside Linux", () => {
       vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-      expect(detectLinuxSdBackedStateDir("/Users/tester/.aurotrone")).toBeNull();
+      expect(detectLinuxSdBackedStateDir("/Users/tester/.max")).toBeNull();
     });
 
     it("resolves device aliases and escapes decoded mountinfo control characters in warnings", () => {
-      const stateDir = "/home/pi/mnt\nspoofed/.aurotrone";
+      const stateDir = "/home/pi/mnt\nspoofed/.max";
       vi.spyOn(process, "platform", "get").mockReturnValue("linux");
       vi.spyOn(fs, "readFileSync").mockReturnValue(
         "30 24 179:2 / /home/pi/mnt\\012spoofed rw,relatime - ext4 /dev/disk/by-uuid/mmc\\012source rw",

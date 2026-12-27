@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { insertRegistryWorktree } from "../../agents/worktrees/registry.js";
 import type { ManagedWorktreeRecord } from "../../agents/worktrees/types.js";
 import { patchSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   resolveLocalWorkspaceOwner,
   withLocalWorkspaceProjection,
@@ -30,7 +30,7 @@ export async function withMessageCutLocalWorkspace(
   run: (fixture: Fixture) => Promise<void>,
   incognito = false,
 ) {
-  await withAurotroneTestState({ label: "message-cut-local-workspace" }, async (state) => {
+  await withMaxTestState({ label: "message-cut-local-workspace" }, async (state) => {
     await state.writeConfig(cfg);
     const scope = await seedMessageCutSource(incognito);
     const repo = state.path("source");
@@ -44,14 +44,14 @@ export async function withMessageCutLocalWorkspace(
     await fs.writeFile(path.join(repo, ".gitignore"), "ignored.txt\n");
     await git(repo, "add", ".");
     await git(repo, "commit", "--quiet", "-m", "base");
-    await git(repo, "worktree", "add", "--quiet", "-b", "aurotrone/guest", canonical);
+    await git(repo, "worktree", "add", "--quiet", "-b", "max/guest", canonical);
     const worktree = {
       id: randomUUID(),
       name: "guest",
       repoFingerprint: "test",
       repoRoot: repo,
       path: canonical,
-      branch: "aurotrone/guest",
+      branch: "max/guest",
       baseRef: "main",
       ownerKind: "session" as const,
       ownerId: scope.sessionKey,

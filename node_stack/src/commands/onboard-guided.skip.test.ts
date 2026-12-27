@@ -20,20 +20,20 @@ vi.mock("../plugins/provider-setup-availability.js", () => ({
 }));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROFILE", "");
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+  vi.stubEnv("MAX_PROFILE", "");
+  vi.stubEnv("MAX_CONTAINER_HINT", "");
 });
 
 let root: string | undefined;
 afterEach(async () => {
-  const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
-    await import("../state/aurotrone-state-db.js");
-  const { closeAurotroneAgentDatabasesAsync, closeAurotroneAgentDatabasesForTest } =
-    await import("../state/aurotrone-agent-db.js");
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  const { closeMaxStateDatabaseAsync, closeMaxStateDatabaseForTest } =
+    await import("../state/max-state-db.js");
+  const { closeMaxAgentDatabasesAsync, closeMaxAgentDatabasesForTest } =
+    await import("../state/max-agent-db.js");
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   if (root) {
     await fs.rm(root, { recursive: true, force: true });
@@ -44,11 +44,11 @@ afterEach(async () => {
 it.each(["interrupted", "replaced"] as const)(
   "keeps skipped baseline setup owner-fenced and resumable: %s",
   async (scenario) => {
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onboard-skip-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "max-onboard-skip-"));
     const workspace = path.join(root, "workspace");
-    const configPath = path.join(root, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = path.join(root, "max.json");
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     vi.stubEnv("HOME", root);
     vi.stubEnv("USERPROFILE", root);
     const { runGuidedOnboardingWithFixtures: runGuidedOnboarding } =
@@ -131,7 +131,7 @@ it.each(["interrupted", "replaced"] as const)(
     expect(activate).not.toHaveBeenCalled();
     expect(launchHatchTui).not.toHaveBeenCalled();
     expect(prompter.note).toHaveBeenCalledWith(
-      expect.stringContaining("aurotrone onboard"),
+      expect.stringContaining("max onboard"),
       "Next steps",
     );
   },

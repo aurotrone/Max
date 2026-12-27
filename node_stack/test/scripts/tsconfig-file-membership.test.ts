@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllEnvs());
 it.each([undefined, "tsgo"])(
   "keeps repository and dependency declarations but excludes compiler libraries (%s)",
   (typeChecker) => {
-    vi.stubEnv("AUROTRONE_TYPECHECKER", typeChecker);
+    vi.stubEnv("MAX_TYPECHECKER", typeChecker);
     const cwd = fs.realpathSync(tempDirs.make("tsconfig-membership-"));
     const { file, write } = fixtureFiles(cwd);
     write(

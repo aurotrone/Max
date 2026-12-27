@@ -5,15 +5,15 @@ import {
   probePathCaseInsensitiveSync,
   resolvePathPrefixSync,
   retainEntryForPublication,
-} from "@aurotrone/fs-safe/advanced";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+} from "@max/fs-safe/advanced";
+import { isPathInside } from "@max/fs-safe/path";
 import { resolveProfileStateDir } from "../cli/profile-utils.js";
 import { inspectLegacyOAuthSidecarsBeforeConfigRecovery } from "../commands/doctor-auth-legacy-paths.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { resolveLegacyStateDirs, resolveNewStateDir, resolveStateDir } from "../config/paths.js";
 import { inspectPersistedInstalledPluginIndexInstallRecordsSync } from "../plugins/installed-plugin-index-record-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
 import { resolveRequiredOsHomeDir, resolveUserPath } from "./home-dir.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { resolveLegacyProfileMigrationExceptions } from "./state-migrations.profile-scope.js";
@@ -61,7 +61,7 @@ function resolveProfileWorkspaceIdentity(workspace: string): string {
 }
 
 function resolveConfiguredProfileWorkspace(params: {
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   source: string;
   target: string;
   env?: NodeJS.ProcessEnv;
@@ -86,7 +86,7 @@ function resolveConfiguredProfileWorkspace(params: {
 }
 
 export function resolveLegacyProfileWorkspaceMigrationPaths(params: {
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { source: string; target: string } | undefined {
@@ -99,7 +99,7 @@ export function resolveLegacyProfileWorkspaceMigrationPaths(params: {
   const paths = {
     source,
     target: path.join(
-      resolveProfileStateDir(env.AUROTRONE_PROFILE ?? "default", env, homedir),
+      resolveProfileStateDir(env.MAX_PROFILE ?? "default", env, homedir),
       "workspace",
     ),
   };
@@ -107,7 +107,7 @@ export function resolveLegacyProfileWorkspaceMigrationPaths(params: {
 }
 
 export function resolvePendingLegacyProfileWorkspaceMigrationPaths(params: {
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { source: string; target: string } | undefined {
@@ -116,7 +116,7 @@ export function resolvePendingLegacyProfileWorkspaceMigrationPaths(params: {
 }
 
 export function migrateLegacyProfileWorkspace(params: {
-  config?: AurotroneConfigWithLegacyRoster;
+  config?: MaxConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
 }): { changes: string[]; warnings: string[]; notices?: string[] } {
@@ -183,9 +183,9 @@ export function resolveLegacyStateDirMigrationCandidates(params: {
 }): Array<{ source: string; target: string }> {
   const env = params.env ?? process.env;
   if (
-    env.AUROTRONE_STATE_DIR?.trim() ||
-    env.AUROTRONE_HOME?.trim() ||
-    env.AUROTRONE_CONFIG_PATH?.trim()
+    env.MAX_STATE_DIR?.trim() ||
+    env.MAX_HOME?.trim() ||
+    env.MAX_CONFIG_PATH?.trim()
   ) {
     return [];
   }
@@ -205,8 +205,8 @@ export function resolvePendingLegacyStateDirMigrationPaths(params: {
 }
 
 export function resolveLegacyStateConfigPath(stateDir: string): string {
-  const canonical = path.join(stateDir, "aurotrone.json");
-  return fs.existsSync(canonical) ? canonical : path.join(stateDir, "aurotrone.json");
+  const canonical = path.join(stateDir, "max.json");
+  return fs.existsSync(canonical) ? canonical : path.join(stateDir, "max.json");
 }
 
 function renameLegacyPath(source: string, target: string, kind: "directory" | "file") {
@@ -236,7 +236,7 @@ function renameLegacyPath(source: string, target: string, kind: "directory" | "f
     }
   } catch (cause) {
     throw new Error(
-      `Could not complete legacy rename ${source} → ${target}; stop Aurotrone and inspect both paths before retrying Doctor.`,
+      `Could not complete legacy rename ${source} → ${target}; stop Max and inspect both paths before retrying Doctor.`,
       { cause },
     );
   }
@@ -318,7 +318,7 @@ function migrateLegacyStateDirRoot(params: StateDirMigrationParams): StateDirMig
     const movedOAuthDir = path.join(target, path.relative(source, oauthDir));
     const quotedOAuthDir = `'${movedOAuthDir.replaceAll("'", "'\\''")}'`;
     warnings.push(
-      `OAuth sidecars were preserved at ${movedOAuthDir} (previously ${oauthDir}). If an OAuth directory still points at the old location, update the configured AUROTRONE_OAUTH_DIR and run AUROTRONE_OAUTH_DIR=${quotedOAuthDir} aurotrone doctor --fix to recover those credentials.`,
+      `OAuth sidecars were preserved at ${movedOAuthDir} (previously ${oauthDir}). If an OAuth directory still points at the old location, update the configured MAX_OAUTH_DIR and run MAX_OAUTH_DIR=${quotedOAuthDir} max doctor --fix to recover those credentials.`,
     );
   }
   return result();
@@ -326,15 +326,15 @@ function migrateLegacyStateDirRoot(params: StateDirMigrationParams): StateDirMig
 
 export function hasPendingLegacyConfigFileRename(stateDir: string): boolean {
   return (
-    Boolean(lstatIfPresent(path.join(stateDir, "aurotrone.json"))) &&
-    !lstatIfPresent(path.join(stateDir, "aurotrone.json")) &&
-    !lstatIfPresent(path.join(path.dirname(stateDir), ".aurotrone"))
+    Boolean(lstatIfPresent(path.join(stateDir, "max.json"))) &&
+    !lstatIfPresent(path.join(stateDir, "max.json")) &&
+    !lstatIfPresent(path.join(path.dirname(stateDir), ".max"))
   );
 }
 
 export function renameLegacyConfigFile(stateDir: string): string[] {
-  const source = path.join(stateDir, "aurotrone.json");
-  const target = path.join(stateDir, "aurotrone.json");
+  const source = path.join(stateDir, "max.json");
+  const target = path.join(stateDir, "max.json");
   if (!hasPendingLegacyConfigFileRename(stateDir)) {
     return [];
   }

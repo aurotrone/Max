@@ -90,7 +90,7 @@ export function registerModelRuntimeDirectiveTests({
     });
     const initialSessionEntry = { ...sessionEntry };
 
-    const result = await runHandleCommand("/model openai/gpt-4o --runtime aurotrone", {
+    const result = await runHandleCommand("/model openai/gpt-4o --runtime max", {
       sessionEntry,
     });
 

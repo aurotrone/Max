@@ -13,7 +13,7 @@ const hash = (path) => {
     throw new Error("legacy evidence must be regular files");
   }
   return execFileSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     ["hash-object", "--no-filters", "--", path],
     {
       encoding: "utf8",

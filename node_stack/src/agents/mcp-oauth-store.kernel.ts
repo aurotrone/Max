@@ -6,7 +6,7 @@ import {
   OAuthTokensSchema,
   OpenIdProviderDiscoveryMetadataSchema,
 } from "@modelcontextprotocol/core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { engineStringPosition } from "../infra/database-engine/scalar.js";
 import {
   executeSqliteQuerySync,
@@ -16,8 +16,8 @@ import {
   sqliteStringSet,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
   projectMcpOAuthCredentialsStatus,
   type McpOAuthPrincipalStatus,
@@ -26,7 +26,7 @@ import { McpOAuthStoreCorruptionError } from "./mcp-oauth-store-error.js";
 import type { McpOAuthStore } from "./mcp-oauth-store.types.js";
 
 export type McpOAuthDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "mcp_oauth_pending_authorizations" | "mcp_oauth_stores"
 >;
 

@@ -1,4 +1,4 @@
-import { raceWithTimeout, sleepWithAbort } from "@aurotrone/retry";
+import { raceWithTimeout, sleepWithAbort } from "@max/retry";
 import { fetchControlUiResource } from "../../../app/browser-http.ts";
 
 export type ChatMediaPlaybackMode = "native" | "transcode";

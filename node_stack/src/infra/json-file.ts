@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolvePathPrefixSync } from "@aurotrone/fs-safe/advanced";
-import { tryReadJsonSync } from "@aurotrone/fs-safe/json";
-import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
+import { resolvePathPrefixSync } from "@max/fs-safe/advanced";
+import { tryReadJsonSync } from "@max/fs-safe/json";
+import { hasNodeErrorCode } from "@max/fs-safe/path";
 import { writeJsonSync } from "./json-files.js";
 
 function resolveJsonSaveTarget(pathname: string): string {

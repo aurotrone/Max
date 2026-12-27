@@ -74,8 +74,8 @@ export async function runPluginsListCommand(
             cfg.plugins?.enabled === false
               ? "No enabled plugins found. Plugins are globally disabled."
               : "No enabled plugins found."
-          } Run ${formatCliCommand("aurotrone plugins list")} to inspect installed plugins.`
-        : `No plugins found. Run ${formatCliCommand("aurotrone plugins install <plugin>")} to add one, or ${formatCliCommand("aurotrone plugins list --json")} to inspect raw discovery state.`;
+          } Run ${formatCliCommand("max plugins list")} to inspect installed plugins.`
+        : `No plugins found. Run ${formatCliCommand("max plugins install <plugin>")} to add one, or ${formatCliCommand("max plugins list --json")} to inspect raw discovery state.`;
     runtime.log(theme.muted(message));
     return;
   }
@@ -102,7 +102,7 @@ export async function runPluginsListCommand(
       return {
         Name: terminalText`${plugin.name || plugin.id}`,
         ID: plugin.name && plugin.name !== plugin.id ? terminalText`${plugin.id}` : "",
-        Format: terminalText`${plugin.format ?? "aurotrone"}`,
+        Format: terminalText`${plugin.format ?? "max"}`,
         Status: formatPluginStatus(plugin),
         Source: desc
           ? `${terminalText`${formattedSource.value}`}\n${desc}`

@@ -11,10 +11,10 @@ import { withWorkerPreload } from "../../../test/helpers/runtime-preload.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import { lockState } from "./git-lock.js";
@@ -94,7 +94,7 @@ function recordFixture(
   overrides: Partial<ManagedWorktreeRecord> = {},
 ): ManagedWorktreeRecord {
   return makeWorktreeRecord(path.join(root, "repo"), id, {
-    branch: `aurotrone/${id}`,
+    branch: `max/${id}`,
     ownerKind: "manual",
     ...overrides,
     id,
@@ -110,7 +110,7 @@ function expectRecent(value: number | undefined, since: number) {
 async function serviceFixture() {
   const root = tempDirs.make("worktree-registry-publication-");
   const repoRoot = await initializeRepository(root);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({
     env,
     getConfig: () => ({ worktreeAcceleration: false }),
@@ -185,7 +185,7 @@ async function withPublication(
 
 it("serves committed worktree rows while a background write is blocked", async ({ signal }) => {
   const root = tempDirs.make("worktree-reader-writer-isolation-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const env = { ...process.env, MAX_STATE_DIR: root };
   const gate = new Int32Array(new SharedArrayBuffer(2 * Int32Array.BYTES_PER_ELEMENT));
   writerGate.buffer = gate.buffer;
   const record = recordFixture(root, "independent-read", {
@@ -193,7 +193,7 @@ it("serves committed worktree rows while a background write is blocked", async (
     ownerId: "agent:main:reader",
   });
   await insertRegistryWorktree(env, record);
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   Atomics.store(gate, 0, 1);
   const write = updateRegistryWorktree(env, record.id, { lastActiveAt: 2 });
   void write.catch(() => {});
@@ -224,8 +224,8 @@ it("serves committed worktree rows while a background write is blocked", async (
 it("retains the original store across missing-checkout retirement", async () => {
   const originalRoot = tempDirs.make("worktree-original-store-");
   const replacementRoot = tempDirs.make("worktree-replacement-store-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: originalRoot };
-  const replacementEnv = { ...env, AUROTRONE_STATE_DIR: replacementRoot };
+  const env = { ...process.env, MAX_STATE_DIR: originalRoot };
+  const replacementEnv = { ...env, MAX_STATE_DIR: replacementRoot };
   const record = recordFixture(originalRoot, "shared-backup-row");
   await insertRegistryWorktree(env, record);
   await insertRegistryWorktree(replacementEnv, record);
@@ -243,14 +243,14 @@ it("retains the original store across missing-checkout retirement", async () => 
   const pending = new ManagedWorktreeService({ env }).list();
   try {
     await awaitGateBeforeSettlement(entered.promise, pending, "Checkout probe never started");
-    env.AUROTRONE_STATE_DIR = replacementRoot;
+    env.MAX_STATE_DIR = replacementRoot;
     release.resolve();
     await expect(pending).rejects.toThrow("Worktree settlement database changed");
   } finally {
     release.resolve();
     await pending.catch(() => {});
     probe.mockRestore();
-    env.AUROTRONE_STATE_DIR = originalRoot;
+    env.MAX_STATE_DIR = originalRoot;
   }
   expect(await readRegistryWorktrees(env)).toEqual([record]);
   expect(await readRegistryWorktrees(replacementEnv)).toEqual([record]);
@@ -273,9 +273,9 @@ it("reads registry records without retiring a temporarily unavailable worktree",
 
 it("creates, resolves, lists, and publishes activity without caller-thread registry SQL", async () => {
   const { env, service, params } = await serviceFixture();
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   await service.listRegistryRecords();
-  const { db } = openAurotroneStateDatabase({ env });
+  const { db } = openMaxStateDatabase({ env });
   const sql = observeHostDataSql();
   const registryQueries = () =>
     sql.queries.filter((query) => /\b(?:from|into|update)\s+"?worktrees\b/i.test(query));
@@ -299,7 +299,7 @@ it("creates, resolves, lists, and publishes activity without caller-thread regis
     expect(acquired.id).toBe(record.id);
     expectRecent(acquired.lastActiveAt, activityStarted);
     expect(
-      await readRegistryWorktree(captureAurotroneStateWorkerContext({ env }), record.id),
+      await readRegistryWorktree(captureMaxStateWorkerContext({ env }), record.id),
     ).toEqual(acquired);
     await service.release(record.id);
     expect(registryQueries()).toEqual([]);
@@ -358,7 +358,7 @@ it.each(["replacement", "retained lock", "checkout lease", "caller"] as const)(
           },
         });
     await withPublication(existing, service, pending, publication, async () => {
-      const { db } = openAurotroneStateDatabase({ env });
+      const { db } = openMaxStateDatabase({ env });
       if (existing) {
         db.prepare("UPDATE worktrees SET branch = ? WHERE id = ?").run(
           "replacement-branch",
@@ -376,7 +376,7 @@ it.each(["replacement", "retained lock", "checkout lease", "caller"] as const)(
       if (kind === "checkout lease") {
         await expect(
           awaitGateBeforeSettlement(publication.refused, pending, "Publication was not refused"),
-        ).resolves.toMatchObject({ code: "AUROTRONE_STATE_LEASE_LOST" });
+        ).resolves.toMatchObject({ code: "MAX_STATE_LEASE_LOST" });
         db.prepare("DELETE FROM state_leases WHERE scope = ? AND owner = ?").run(
           WORKTREE_MUTATION_LEASE_SCOPE,
           "replacement-owner",
@@ -401,7 +401,7 @@ it.each(["replacement", "retained lock", "checkout lease", "caller"] as const)(
 
 it("reads captured registry records and provisioned snapshots without host SQL or checkout reconciliation", async () => {
   const stateDir = tempDirs.make("worktree-registry-worker-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const service = new ManagedWorktreeService({ env });
   const snapshot = (id: string) =>
     Promise.all([
@@ -416,17 +416,17 @@ it("reads captured registry records and provisioned snapshots without host SQL o
   const unusedState = path.join(stateDir, "unused-state");
   async function expectCaptured(pending: Promise<unknown>, expected: unknown, mutate = () => {}) {
     mutate();
-    env.AUROTRONE_STATE_DIR = unusedState;
+    env.MAX_STATE_DIR = unusedState;
     expect(await pending).toEqual(expected);
     sql.expectIdle();
-    env.AUROTRONE_STATE_DIR = stateDir;
+    env.MAX_STATE_DIR = stateDir;
   }
 
   expect(await snapshot("missing")).toEqual([undefined, undefined]);
   expect(await chunk("missing", 0)).toBeUndefined();
   expect(await service.listRegistryRecords()).toEqual([]);
   expect(await readLiveRegistryWorktreeIds(env)).toEqual([]);
-  await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+  await expect(fs.stat(path.join(stateDir, "state", "max.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
   sql.expectIdle();
@@ -442,7 +442,7 @@ it("reads captured registry records and provisioned snapshots without host SQL o
     ...older,
     createdAt: 20,
     removedAt: 40,
-    snapshotRef: "refs/aurotrone/snapshots/a-removed",
+    snapshotRef: "refs/max/snapshots/a-removed",
     runEndCleanup: { outcome: "removed-lossless", at: 40 },
   });
   const newer = recordFixture(stateDir, "z-newer", {
@@ -464,14 +464,14 @@ it("reads captured registry records and provisioned snapshots without host SQL o
       data,
     });
   }
-  openAurotroneStateDatabase({ env })
+  openMaxStateDatabase({ env })
     .db.prepare("UPDATE worktrees SET provisioned_paths_json = ? WHERE id = ?")
     .run("{malformed", removed.id);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   sql.clear();
 
   await expectCaptured(service.listRegistryRecords(), [removed, newer, older]);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   sql.expectIdle();
   const listOptions = { liveOnly: true };
   await expectCaptured(readRegistryWorktrees(env, listOptions), [newer, older], () => {
@@ -491,16 +491,16 @@ it("reads captured registry records and provisioned snapshots without host SQL o
   expect(await chunk(older.id, 2)).toBeUndefined();
   expect(await snapshot(newer.id)).toEqual([["legacy.local"], undefined]);
   expect(await snapshot(removed.id)).toEqual([undefined, undefined]);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   sql.expectIdle();
   await expect(fs.stat(unusedState)).rejects.toMatchObject({ code: "ENOENT" });
   await expectCaptured(
     readLiveRegistryWorktreeIds(env).then((ids) => ids.toSorted()),
     [older.id, newer.id],
   );
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   await expectCaptured(readLiveRegistryWorktreeByOwner(context, "session", older.ownerId!), newer);
-  env.AUROTRONE_STATE_DIR = unusedState;
+  env.MAX_STATE_DIR = unusedState;
   expect(await readLiveRegistryWorktreeByOwner(context, "manual", older.ownerId!)).toBeUndefined();
   for (const [boundId, expected] of [
     [older.id, older],
@@ -512,7 +512,7 @@ it("reads captured registry records and provisioned snapshots without host SQL o
   }
   sql.expectIdle();
 
-  env.AUROTRONE_STATE_DIR = stateDir;
+  env.MAX_STATE_DIR = stateDir;
   await updateRegistryWorktree(env, older.id, { removedAt: 50 });
   await updateRegistryWorktree(env, removed.id, { removedAt: undefined });
   sql.clear();

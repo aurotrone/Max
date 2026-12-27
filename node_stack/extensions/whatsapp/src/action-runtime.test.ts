@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleWhatsAppAction, whatsAppActionRuntime } from "./action-runtime.js";
 
@@ -8,7 +8,7 @@ const sendReactionWhatsApp = vi.fn(async () => undefined);
 
 const enabledConfig = {
   channels: { whatsapp: { actions: { reactions: true } } },
-} as AurotroneConfig;
+} as MaxConfig;
 
 const reaction = {
   action: "react",
@@ -18,10 +18,10 @@ const reaction = {
 };
 
 describe("handleWhatsAppAction", () => {
-  function reactionConfig(reactionLevel: "off" | "ack"): AurotroneConfig {
+  function reactionConfig(reactionLevel: "off" | "ack"): MaxConfig {
     return {
       channels: { whatsapp: { actions: { reactions: true }, reactionLevel } },
-    } as AurotroneConfig;
+    } as MaxConfig;
   }
 
   function expectLastReactionSend(expected: {
@@ -138,7 +138,7 @@ describe("handleWhatsAppAction", () => {
   });
 
   it("disables reactions when WhatsApp is not configured", async () => {
-    await expect(handleWhatsAppAction(reaction, {} as AurotroneConfig)).rejects.toThrow(
+    await expect(handleWhatsAppAction(reaction, {} as MaxConfig)).rejects.toThrow(
       /WhatsApp reactions are disabled/,
     );
   });
@@ -146,7 +146,7 @@ describe("handleWhatsAppAction", () => {
   it("prefers the action gate error when both actions.reactions and reactionLevel disable reactions", async () => {
     const cfg = {
       channels: { whatsapp: { actions: { reactions: false }, reactionLevel: "ack" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await expect(handleWhatsAppAction(reaction, cfg)).rejects.toThrow(
       /WhatsApp reactions are disabled/,
@@ -177,7 +177,7 @@ describe("handleWhatsAppAction", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await expect(
       handleWhatsAppAction(
@@ -202,7 +202,7 @@ describe("handleWhatsAppAction", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await handleWhatsAppAction(reaction, cfg);
 

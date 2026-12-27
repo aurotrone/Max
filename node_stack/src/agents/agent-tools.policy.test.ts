@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { WhatsAppConfig } from "../config/types.whatsapp.js";
@@ -31,7 +31,7 @@ vi.mock("../channels/plugins/session-conversation.js", () => ({
 vi.mock("../channels/plugins/index.js", () => ({
   getLoadedChannelPlugin: () => ({
     config: {
-      listAccountIds: (config: AurotroneConfig) => [
+      listAccountIds: (config: MaxConfig) => [
         "default",
         ...Object.keys(config.channels?.whatsapp?.accounts ?? {}),
       ],
@@ -41,13 +41,13 @@ vi.mock("../channels/plugins/index.js", () => ({
 
 async function storedPolicy(
   entry: Partial<SessionEntry>,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   sessionKey = "agent:main:subagent:limited",
   kind: "subagent" | "inherited" = "subagent",
 ) {
   const store = path.join(
     os.tmpdir(),
-    `aurotrone-policy-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    `max-policy-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     "agents/main/sessions/sessions.json",
   );
   await replaceSessionEntry(
@@ -185,7 +185,7 @@ describe("resolveGroupToolPolicy group context validation", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     expect(
       resolveGroupToolPolicy({
         config: feishuCfg,
@@ -201,7 +201,7 @@ describe("resolveGroupToolPolicy group context validation", () => {
         discord: { groups: { C123: { tools: { allow: ["exec"] } } } },
         slack: { groups: { C123: { tools: { allow: ["read"] } } } },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     expect(
       resolveGroupToolPolicy({
         config: channelCfg,
@@ -283,7 +283,7 @@ describe("stored subagent tool policies", () => {
     const denied = [
       "gateway",
       "agents_list",
-      "aurotrone",
+      "max",
       "session_status",
       "progress_card",
       "automations",
@@ -316,7 +316,7 @@ describe("resolveEffectiveToolPolicy", () => {
   it("applies pre-roster implicit-main defaults", () => {
     const config = {
       agents: { defaults: { tools: { deny: ["exec"] } } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     expect(resolveEffectiveToolPolicy({ config })).toMatchObject({
       agentId: "main",
       agentPolicy: { deny: ["exec"] },
@@ -324,14 +324,14 @@ describe("resolveEffectiveToolPolicy", () => {
   });
 
   it("does not implicitly re-expose tools from configured sections (#47487)", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       tools: { profile: "messaging", exec: { host: "sandbox" }, fs: { workspaceOnly: false } },
     };
     expect(resolveEffectiveToolPolicy({ config }).profileAlsoAllow).toBeUndefined();
   });
 
   it("does not warn about a provider wildcard deny", async () => {
-    const logs = createWarnLogCapture("aurotrone-agent-tools-policy-test");
+    const logs = createWarnLogCapture("max-agent-tools-policy-test");
     try {
       const result = resolveEffectiveToolPolicy({
         config: {

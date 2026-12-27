@@ -1,7 +1,7 @@
 import os from "node:os";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isLinkLocalIpAddress, isUnspecifiedIpAddress } from "@aurotrone/net-policy/ip";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isLinkLocalIpAddress, isUnspecifiedIpAddress } from "@max/net-policy/ip";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { sha256Base64Url } from "../../infra/crypto-digest.js";
 import {
@@ -205,7 +205,7 @@ export function createWorkerNodeEnrollmentManager(options: WorkerNodeEnrollmentM
     bootstrapTimeoutMs: workerBootstrapOperationTimeoutMs({ tarballBytes: transferBytes }),
     nodeBootstrap: {
       ...grantArtifact(prepared, prepared.artifact, enrollmentSignal, isAuthorized, transferBytes),
-      aurotroneVersion: prepared.artifact.aurotroneVersion,
+      maxVersion: prepared.artifact.maxVersion,
       install: prepared.artifact.install,
       buildId: prepared.artifact.buildId,
       manifestSha256: prepared.artifact.manifestSha256,
@@ -357,7 +357,7 @@ export function createWorkerNodeEnrollmentManager(options: WorkerNodeEnrollmentM
           enrollmentSignal,
           isAuthorized,
         ),
-        aurotroneVersion: prepared.artifact.aurotroneVersion,
+        maxVersion: prepared.artifact.maxVersion,
         displayName: truncateUtf16Safe(`Cloud worker ${owner.profileId}`, 64),
         signal: enrollmentSignal,
         waitForDeviceId: async () => {

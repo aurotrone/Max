@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { isTranscriptArtifactProvider } from "../../../../packages/agent-core/src/harness/session/transcript-model.js";
 import type { ToolCard } from "../../lib/chat/chat-types.ts";
 import { extractToolCardsCached } from "../../lib/chat/tool-cards.ts";
@@ -24,7 +24,7 @@ export function contextGrowthSteps(messages: readonly unknown[]) {
   for (const message of messages) {
     const record = asNullableRecord(message);
     if (
-      asNullableRecord(record?.["__aurotrone"])?.kind === "compaction" ||
+      asNullableRecord(record?.["__max"])?.kind === "compaction" ||
       isContextCompactionMessage(message)
     ) {
       steps = [];

@@ -19,18 +19,18 @@ import {
 } from "../plugins/loader.test-fixtures.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  initializeNativeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  initializeNativeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { ensureCliExecutionBootstrap } from "./command-execution-startup.js";
 import { resolveCliStartupPolicy } from "./command-startup-policy.js";
 import { testApi as configGuardTestApi } from "./program/config-guard.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const pathEnv = captureEnv(["PATH", "AUROTRONE_PATH_BOOTSTRAPPED"]);
+const pathEnv = captureEnv(["PATH", "MAX_PATH_BOOTSTRAPPED"]);
 const enabledSchema = {
   type: "object",
   additionalProperties: false,
@@ -45,30 +45,30 @@ beforeEach(() => {
 });
 afterEach(async () => {
   try {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   } finally {
     pathEnv.restore();
     resetConfigRuntimeState();
     resetNodeHostPluginRegistry();
     resetPluginLoaderTestStateForTest();
     clearPluginMetadataLifecycleCaches();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
   }
 });
 
 function fixture() {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-worker-bootstrap-"));
+  const root = fs.realpathSync(tempDirs.make("max-worker-bootstrap-"));
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   for (const [key, value] of Object.entries({
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   })) {
     vi.stubEnv(key, value);
   }
@@ -85,7 +85,7 @@ function fixture() {
     id: "fixture-channel",
     body: "module.exports = { id: 'fixture-channel', register() {} };",
   });
-  const manifestPath = path.join(channelPlugin.dir, "aurotrone.plugin.json");
+  const manifestPath = path.join(channelPlugin.dir, "max.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   writeJson(manifestPath, {
     ...manifest,
@@ -107,7 +107,7 @@ function fixture() {
   writeJson(configPath, config);
   return {
     root,
-    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state", "max.sqlite"),
     configPath,
     config,
   };
@@ -176,9 +176,9 @@ describe("private node worker bootstrap", () => {
     }
     const before = fs.readFileSync(databasePath);
     if (throws) {
-      expect(initializeNativeAurotroneStateDatabase).toThrow();
+      expect(initializeNativeMaxStateDatabase).toThrow();
     } else {
-      expect(initializeNativeAurotroneStateDatabase()).toBeUndefined();
+      expect(initializeNativeMaxStateDatabase()).toBeUndefined();
     }
     expect(fs.readFileSync(databasePath)).toEqual(before);
   });
@@ -188,8 +188,8 @@ describe("private node worker bootstrap", () => {
     const includePath = path.join(root, "channels.json");
     writeJson(includePath, config.channels);
     writeJson(configPath, { ...config, channels: { $include: "channels.json" } });
-    openAurotroneStateDatabase();
-    closeAurotroneStateDatabaseForTest();
+    openMaxStateDatabase();
+    closeMaxStateDatabaseForTest();
     const filesBefore = readFiles(configPath, includePath, databasePath);
 
     expect(await readConfigFileSnapshot({ observe: false })).toMatchObject({
@@ -205,11 +205,11 @@ describe("private node worker bootstrap", () => {
     const pinned = getRuntimeConfig();
     expect(pinned.nodeHost).toEqual(config.nodeHost);
     expect(pinned.channels).toMatchObject(config.channels);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const allocateSnapshot = vi.spyOn(fs, "mkdtempSync").mockImplementation(() => {
       throw Object.assign(new Error("snapshot storage is full"), { code: "ENOSPC" });
     });
-    initializeNativeAurotroneStateDatabase();
+    initializeNativeMaxStateDatabase();
     expect(allocateSnapshot).not.toHaveBeenCalled();
     allocateSnapshot.mockRestore();
     await ensureNodeHostStateReady();
@@ -232,7 +232,7 @@ describe("private node worker bootstrap", () => {
         },
       })
       .close();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(readFiles(configPath, includePath, databasePath)).toEqual(filesBefore);
   });
 
@@ -316,7 +316,7 @@ describe("private node worker bootstrap", () => {
     ["a malformed file", null, "JSON5 parse failed"],
   ])("leaves %s unchanged and reports it", async (name, change, problem) => {
     const { configPath, config } = fixture();
-    vi.stubEnv("AUROTRONE_CONFIG_READONLY", name === "a read-only config" ? "1" : "");
+    vi.stubEnv("MAX_CONFIG_READONLY", name === "a read-only config" ? "1" : "");
     if (change === null) {
       fs.writeFileSync(configPath, "{ broken");
     } else {

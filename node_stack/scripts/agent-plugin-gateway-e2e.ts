@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { setTimeout as delay } from "node:timers/promises";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import {
   hasUnjoinedWork,
@@ -182,7 +182,7 @@ async function writeFixture(pluginRoot: string): Promise<void> {
         $schema: PLUGIN_SCHEMA,
         name: "weather-helper",
         extensions: {
-          "ai.aurotrone": { activation: { onStartup: true } },
+          "ai.max": { activation: { onStartup: true } },
           "com.example.other": { ignored: true },
         },
       },
@@ -351,15 +351,15 @@ async function main() {
   process.on("SIGINT", handleSignal);
   process.on("SIGTERM", handleSignal);
   let rootDir: string | undefined;
-  const keep = process.env.AUROTRONE_AGENT_PLUGIN_GATEWAY_E2E_KEEP === "1";
+  const keep = process.env.MAX_AGENT_PLUGIN_GATEWAY_E2E_KEEP === "1";
   const repoRoot = path.resolve(import.meta.dirname, "..");
   const devRunnerPath = path.join(repoRoot, "scripts", "run-node.mjs");
   const entryPath = path.join(repoRoot, "dist", "index.js");
   const result = await (async () => {
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-plugin-gateway-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-agent-plugin-gateway-"));
     rootDir = await fs.realpath(rootDir);
     const stateDir = path.join(rootDir, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const fixtureDir = path.join(rootDir, "weather-helper");
     const workspaceDir = path.join(rootDir, "workspace");
     const mockPort = await freePort();
@@ -372,11 +372,11 @@ async function main() {
     const childEnv: NodeJS.ProcessEnv = {
       ...process.env,
       OPENAI_API_KEY: "agent-plugin-gateway-e2e",
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_NO_RESPAWN: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+      MAX_STATE_DIR: stateDir,
     };
     await fs.mkdir(stateDir, { recursive: true });
     await fs.mkdir(workspaceDir, { recursive: true });
@@ -437,12 +437,12 @@ async function main() {
       headers: {
         authorization: `Bearer ${GATEWAY_TOKEN}`,
         "content-type": "application/json",
-        "x-aurotrone-agent": "main",
-        "x-aurotrone-scopes": "operator.write",
-        "x-aurotrone-session-key": "agent:main:openresponses:agent-plugin-gateway-e2e",
+        "x-max-agent": "main",
+        "x-max-scopes": "operator.write",
+        "x-max-session-key": "agent:main:openresponses:agent-plugin-gateway-e2e",
       },
       body: JSON.stringify({
-        model: "aurotrone/main",
+        model: "max/main",
         input: "agent plugin bundle qa check",
         max_output_tokens: 256,
         stream: false,

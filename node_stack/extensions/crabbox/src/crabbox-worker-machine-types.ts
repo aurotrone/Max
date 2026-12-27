@@ -1,5 +1,5 @@
-import { WorkerProviderError } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeOptionalString as nonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { WorkerProviderError } from "max/plugin-sdk/plugin-entry";
+import { normalizeOptionalString as nonEmptyString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const CRABBOX_SANDBOX_TYPES = [
   {

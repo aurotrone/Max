@@ -1,20 +1,20 @@
 import path from "node:path";
 import {
   resolveSessionTranscriptsDirForAgent,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+  type MaxConfig,
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { openMaxAgentDatabase } from "max/plugin-sdk/sqlite-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { configureMemoryCoreStateForTests } from "./test-helpers.js";
 
-export async function createMemoryForgetFixture(prefix = "aurotrone-memory-forget-") {
-  const state = await createAurotroneTestState({ prefix, layout: "state-only" });
+export async function createMemoryForgetFixture(prefix = "max-memory-forget-") {
+  const state = await createMaxTestState({ prefix, layout: "state-only" });
   const { stateDir, workspaceDir } = state;
   await configureMemoryCoreStateForTests();
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace: workspaceDir }, entries: { main: {} } },
   };
   setRuntimeConfigSnapshot(cfg);
@@ -46,7 +46,7 @@ export async function seedMemoryForgetSession(
     skipMaintenance: true,
   });
   if (hookSource) {
-    openAurotroneAgentDatabase({ agentId: "main" })
+    openMaxAgentDatabase({ agentId: "main" })
       .db.prepare(
         "UPDATE session_windows SET hook_external_content_source = ? WHERE session_id = ?",
       )

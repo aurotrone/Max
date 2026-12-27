@@ -1,10 +1,10 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isDefaultAuroHubBaseUrl } from "../infra/aurohub-client.js";
 import { scanInstalledApps } from "../infra/installed-apps.js";
 import { encodePluginDiscoveryId } from "../plugins/catalog-discovery.js";
@@ -50,7 +50,7 @@ function namesMatch(left: readonly string[], right: readonly string[]): boolean 
 }
 
 export async function buildWelcomePluginRecommendations(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   client: GatewayClient | null;
   localMacCards?: boolean;
 }): Promise<AuroHubRecommendation[]> {
@@ -94,7 +94,7 @@ export async function buildWelcomePluginRecommendations(params: {
           entry.type !== "plugin" ||
           (entry.kind !== undefined && entry.kind !== "plugin") ||
           entry.state !== "available" ||
-          entry.publisher?.id !== "aurotrone" ||
+          entry.publisher?.id !== "max" ||
           entry.publisher.trust !== "official" ||
           !Array.isArray(entry.categories) ||
           !entry.categories.some((category) => welcomeCategories.has(category))

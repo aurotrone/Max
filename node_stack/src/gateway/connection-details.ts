@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeTlsFingerprint } from "../../packages/gateway-client/src/client-address-utils.js";
 import { gatewayOriginScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { resolveConfigPath, resolveGatewayPort } from "../config/paths.js";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { isLoopbackHost, isSecureWebSocketUrl } from "./net.js";
 
 export type GatewaySshRoute = {
@@ -16,7 +16,7 @@ export type GatewaySshRoute = {
 };
 
 export function resolveGatewaySshRemotePort(
-  config: AurotroneConfig,
+  config: MaxConfig,
   gatewayUrl = config.gateway?.remote?.url,
 ): number {
   if (config.gateway?.remote?.remotePort !== undefined) {
@@ -24,7 +24,7 @@ export function resolveGatewaySshRemotePort(
   }
   const url = gatewayUrl?.trim();
   if (url && URL.canParse(url)) {
-    const port = new URL(url.replace(/^wss?:/iu, "aurotrone-ssh:")).port;
+    const port = new URL(url.replace(/^wss?:/iu, "max-ssh:")).port;
     if (port) {
       return Number(port);
     }
@@ -33,7 +33,7 @@ export function resolveGatewaySshRemotePort(
 }
 
 export function preserveGatewaySshRemotePort(
-  config: AurotroneConfig,
+  config: MaxConfig,
   nextUrl: string | undefined,
   previousUrl = config.gateway?.remote?.url,
 ): Pick<GatewayRemoteConfig, "remotePort"> {
@@ -46,7 +46,7 @@ export function preserveGatewaySshRemotePort(
 }
 
 export function resolveGatewayDeviceAuthRoute(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   url: string;
   remote: boolean;
   configuredRemote?: boolean;
@@ -125,13 +125,13 @@ export function projectGatewayUrlForDiagnostics(url: string): string {
 }
 
 export const GATEWAY_PAIRING_APPROVAL_HINT =
-  "On the Gateway host, run `aurotrone devices approve --latest` to preview the pending request. " +
-  "Review the preview, then run the printed `aurotrone devices approve <requestId>` command to approve it. " +
+  "On the Gateway host, run `max devices approve --latest` to preview the pending request. " +
+  "Review the preview, then run the printed `max devices approve <requestId>` command to approve it. " +
   "Or approve it in that Gateway's Control UI (Settings -> Devices). Then retry.";
 
 export function buildGatewayConnectionDetailsWithResolvers(
   options: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     url?: string;
     configPath?: string;
     urlSource?: "cli" | "env";
@@ -140,9 +140,9 @@ export function buildGatewayConnectionDetailsWithResolvers(
     serviceTargetUrl?: string;
   } = {},
   resolvers: {
-    getRuntimeConfig?: () => AurotroneConfig;
+    getRuntimeConfig?: () => MaxConfig;
     resolveConfigPath?: (env: NodeJS.ProcessEnv) => string;
-    resolveGatewayPort?: (cfg?: AurotroneConfig, env?: NodeJS.ProcessEnv) => number;
+    resolveGatewayPort?: (cfg?: MaxConfig, env?: NodeJS.ProcessEnv) => number;
   } = {},
 ): GatewayConnectionDetails {
   const config = options.config ?? resolvers.getRuntimeConfig?.() ?? {};
@@ -168,7 +168,7 @@ export function buildGatewayConnectionDetailsWithResolvers(
     options.ignoreEnvUrlOverride ||
     options.localPortOverride !== undefined
       ? undefined
-      : normalizeOptionalString(process.env.AUROTRONE_GATEWAY_URL);
+      : normalizeOptionalString(process.env.MAX_GATEWAY_URL);
   const urlOverride = cliUrlOverride ?? envUrlOverride;
   const remoteUrl = normalizeOptionalString(remote?.url);
   const remoteMisconfigured = isRemoteMode && !urlOverride && !serviceUrl && !remoteUrl;
@@ -178,7 +178,7 @@ export function buildGatewayConnectionDetailsWithResolvers(
   const displayUrl = redactSensitiveUrlLikeString(url);
   const urlSource = urlOverride
     ? urlSourceHint === "env"
-      ? "env AUROTRONE_GATEWAY_URL"
+      ? "env MAX_GATEWAY_URL"
       : "cli --url"
     : serviceUrl
       ? "service target"
@@ -192,7 +192,7 @@ export function buildGatewayConnectionDetailsWithResolvers(
     ? "Warn: gateway.mode=remote but gateway.remote.url is missing; set gateway.remote.url or switch gateway.mode=local."
     : undefined;
 
-  const allowPrivateWs = process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS === "1";
+  const allowPrivateWs = process.env.MAX_ALLOW_INSECURE_PRIVATE_WS === "1";
   if (!isSecureWebSocketUrl(url, { allowPrivateWs })) {
     throw new Error(
       [
@@ -206,9 +206,9 @@ export function buildGatewayConnectionDetailsWithResolvers(
         "- or use Tailscale Serve for HTTPS remote access",
         allowPrivateWs
           ? undefined
-          : "Break-glass (trusted private networks only): set AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1",
-        "Doctor: aurotrone doctor --fix",
-        "Docs: https://docs.aurotrone.ai/gateway/remote",
+          : "Break-glass (trusted private networks only): set MAX_ALLOW_INSECURE_PRIVATE_WS=1",
+        "Doctor: max doctor --fix",
+        "Docs: https://docs.max.ai/gateway/remote",
       ].join("\n"),
     );
   }

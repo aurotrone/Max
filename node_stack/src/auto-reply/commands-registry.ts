@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
 import { DEFAULT_PROVIDER } from "../agents/defaults.js";
 import { resolveFastModeState } from "../agents/fast-mode.js";
@@ -9,7 +9,7 @@ import { getChannelPlugin, getLoadedChannelPlugin } from "../channels/plugins/in
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { isActiveRunSafePluginCommand } from "../plugins/plugin-command-runtime.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import type { SkillCommandSpec } from "../skills/types.js";
@@ -131,7 +131,7 @@ export function listNativeCommandSpecs(
 }
 
 export function listNativeCommandSpecsForConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params?: {
     skillCommands?: SkillCommandSpec[];
     provider?: string;
@@ -199,7 +199,7 @@ export function findCommandByNativeName(
 
 export function isActiveRunSafeCommandTurn(params: {
   commandTurn: CommandTurnContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider?: string;
 }): boolean {
   const { commandTurn } = params;
@@ -422,7 +422,7 @@ export async function resolveCommandArgMenuAsync(
 function setVerboseMenuTitle(
   menu: ResolvedCommandArgMenu,
   command: ChatCommandDefinition,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   level: string | undefined,
 ): void {

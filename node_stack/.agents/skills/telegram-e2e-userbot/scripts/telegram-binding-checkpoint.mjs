@@ -90,14 +90,14 @@ function ordinaryUser(message) {
     message?.role === "user" &&
     message.runtimeContextCarrier !== true &&
     !(
-      text(message).startsWith("<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n") &&
-      text(message).endsWith("\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>")
+      text(message).startsWith("<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n") &&
+      text(message).endsWith("\n<<<END_MAX_INTERNAL_CONTEXT>>>")
     )
   );
 }
 const hasMarker = (message, marker) =>
   new RegExp(`(^|[^A-Za-z0-9_-])${marker}($|[^A-Za-z0-9_-])`, "u").test(currentText(message));
-const messageFact = ({ __aurotrone: metadata, timestamp }) => ({
+const messageFact = ({ __max: metadata, timestamp }) => ({
   id: metadata?.id,
   seq: metadata?.seq,
   timestamp,
@@ -146,14 +146,14 @@ async function main() {
   }
   assertInstalled();
   stage = "owned-runtime-admission";
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const configPath = process.env.MAX_CONFIG_PATH;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!configPath || !stateDir || !process.env.TELEGRAM_E2E_TEST_API_ROOT) {
     fail("RUNNER_CONTEXT_MISSING");
   }
   const ownedRoot = dirname(resolve(configPath));
   if (
-    !ownedRoot.split("/").at(-1).startsWith("aurotrone-tg-user-mock-sut-") ||
+    !ownedRoot.split("/").at(-1).startsWith("max-tg-user-mock-sut-") ||
     resolve(stateDir) !== resolve(ownedRoot, "state")
   ) {
     fail("RUNNER_STATE_OWNER_MISMATCH");

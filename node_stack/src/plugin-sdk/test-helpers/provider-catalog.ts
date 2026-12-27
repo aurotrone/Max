@@ -33,13 +33,13 @@ export function useProviderCatalogMetadata(pluginRoot: URL, ...additionalPluginR
 }
 
 type ProviderRuntimeCatalogModule = Pick<
-  typeof import("aurotrone/plugin-sdk/provider-catalog-runtime"),
+  typeof import("max/plugin-sdk/provider-catalog-runtime"),
   "augmentModelCatalogWithProviderPlugins"
 >;
 
 export async function importProviderRuntimeCatalogModule(): Promise<ProviderRuntimeCatalogModule> {
   const { augmentModelCatalogWithProviderPlugins } =
-    await import("aurotrone/plugin-sdk/provider-catalog-runtime");
+    await import("max/plugin-sdk/provider-catalog-runtime");
   return {
     augmentModelCatalogWithProviderPlugins,
   };

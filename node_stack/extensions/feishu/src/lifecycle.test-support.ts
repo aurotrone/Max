@@ -90,7 +90,7 @@ vi.mock("./client.js", () => ({
   }),
   createFeishuWSClient: vi.fn(async () => ({ close: vi.fn(), start: vi.fn() })),
   createEventDispatcher: mocks.createEventDispatcherMock,
-  getFeishuUserAgent: vi.fn(() => "aurotrone-feishu-test"),
+  getFeishuUserAgent: vi.fn(() => "max-feishu-test"),
 }));
 
 // mock-isolation: Lifecycle fixtures control transport completion without opening sockets or routes.
@@ -117,10 +117,10 @@ vi.mock("./send.js", () => ({
   sendMessageFeishu: mocks.sendMessageFeishuMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async () => {
+vi.mock("max/plugin-sdk/conversation-binding-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/conversation-binding-runtime")
-  >("aurotrone/plugin-sdk/conversation-binding-runtime");
+    typeof import("max/plugin-sdk/conversation-binding-runtime")
+  >("max/plugin-sdk/conversation-binding-runtime");
   return {
     ...actual,
     resolveConfiguredBindingRoute: (

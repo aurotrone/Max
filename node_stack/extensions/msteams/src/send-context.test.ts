@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
+import type { MSTeamsConfig, MaxConfig } from "../runtime-api.js";
 import { msTeamsApprovalNativeRuntime } from "./approval-handler.runtime.js";
 import type { StoredConversationReference } from "./conversation-store.js";
 import { resolveMSTeamsSendContext } from "./send-context.js";
@@ -85,7 +85,7 @@ const {
   logWarn,
 } = sendContextMockState;
 
-function createConfig(overrides: MSTeamsConfig = {}): AurotroneConfig {
+function createConfig(overrides: MSTeamsConfig = {}): MaxConfig {
   return createMSTeamsTestConfig({
     enabled: true,
     appId: "app-id",
@@ -226,7 +226,7 @@ describe("resolveMSTeamsSendContext", () => {
   });
 
   it("rejects an unavailable selected certificate before reading conversation state", async () => {
-    const certificatePath = "/private/aurotrone-msteams-unavailable-send.pem";
+    const certificatePath = "/private/max-msteams-unavailable-send.pem";
     const cfg = createMSTeamsTestConfig({
       enabled: true,
       appId: "app-id",

@@ -1,7 +1,7 @@
 import MarkdownIt from "markdown-it";
 
-const IMPORT_PREFIX = "<!-- aurotrone:session-import:";
-const IMPORT_IDENTITY = /<!-- aurotrone:session-import:([^:\s]+):([^:\s]+):([\w-]{43}) -->/gu;
+const IMPORT_PREFIX = "<!-- max:session-import:";
+const IMPORT_IDENTITY = /<!-- max:session-import:([^:\s]+):([^:\s]+):([\w-]{43}) -->/gu;
 const STANDALONE_MARKER = new RegExp(`^${IMPORT_IDENTITY.source}\\s*$`, "u");
 const IMPORT_CITATION = /\[([^/\s]+)\/sessions\/([^\]]+)#L\d+\]/gu;
 const markdown = new MarkdownIt("commonmark").disable("inline");
@@ -98,7 +98,7 @@ function markerInLine(line: string, citation: RegExpExecArray, sources?: Session
 }
 
 export function sessionImportBoundary(hash: string) {
-  return `<!-- aurotrone:session-import-end:${hash} -->`;
+  return `<!-- max:session-import-end:${hash} -->`;
 }
 
 function importSourceSpans(content: string) {

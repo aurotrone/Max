@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { ModelAuthAvailabilityEvaluation } from "../../src/agents/model-auth-availability.types.js";
 import type { ModelServiceTierObservation } from "../../src/agents/prepared-model-runtime-auth.js";
-import type { AurotroneConfig, ModelProviderConfig } from "../../src/config/types.js";
+import type { MaxConfig, ModelProviderConfig } from "../../src/config/types.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { registerPerfOwnerReplacement } from "../lib/perf-owner-replacement.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -50,9 +50,9 @@ const local = fileURLToPath(new URL("../../.local/", import.meta.url));
 await mkdir(local, { recursive: true });
 const stateDir = await mkdtemp(path.join(local, "model-auth-source-measure-"));
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_STATE_DIR: stateDir,
+  MAX_HOME: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
 });
 const inspector = new Session();
 const collections: Array<{ start: number; duration: number; kind: number }> = [];
@@ -102,9 +102,9 @@ try {
       },
     ]),
   );
-  const config: AurotroneConfig = { models: { providers: entries } };
+  const config: MaxConfig = { models: { providers: entries } };
   setRuntimeConfigSnapshot(config, structuredClone(config));
-  const remote: AurotroneConfig = {
+  const remote: MaxConfig = {
     models: {
       providers: Object.fromEntries(
         Object.entries(entries).map(([provider, entry]) => [
@@ -132,7 +132,7 @@ try {
       return providers.map((provider) => () => {
         const result = resolver.evaluateRuntimeModelAuth(provider, {
           modelId: "model-99",
-          runtimeId: "aurotrone",
+          runtimeId: "max",
         });
         assert.equal(result.availability, scope === 0 ? true : undefined);
         return result;
@@ -143,7 +143,7 @@ try {
       const identityKey = `direct:${provider}`;
       const route = {
         modelId: "model-99",
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         api: "openai-completions",
         baseUrl: entries[provider]!.baseUrl,
       };

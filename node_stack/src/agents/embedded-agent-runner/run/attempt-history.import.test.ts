@@ -13,7 +13,7 @@ describe("sender history projection import boundary", () => {
       role: "user",
       content: "Group statement",
       timestamp: 1,
-      __aurotrone: { senderName: "Alice" },
+      __max: { senderName: "Alice" },
     };
     const [projected] = projectPersistedSenderContext([message]);
     expect(projected).toMatchObject({

@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { prepareFilesystemRestrictedLaunch } from "@aurotrone/proc-safe/filesystem-launch";
+import { prepareFilesystemRestrictedLaunch } from "@max/proc-safe/filesystem-launch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as aurotroneRoot from "../infra/aurotrone-root.js";
-import * as temporaryDirectory from "../infra/tmp-aurotrone-dir.js";
+import * as maxRoot from "../infra/max-root.js";
+import * as temporaryDirectory from "../infra/tmp-max-dir.js";
 import { prepareNodeWorkerFilesystem } from "./node-worker-filesystem.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -21,8 +21,8 @@ function fixture() {
   for (const directory of [homeDir, bundleRoot, packageRoot, entryRoot, sharedTemporaryRoot]) {
     fs.mkdirSync(directory);
   }
-  vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(packageRoot);
-  vi.spyOn(temporaryDirectory, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  vi.spyOn(maxRoot, "resolveMaxPackageRootSync").mockReturnValue(packageRoot);
+  vi.spyOn(temporaryDirectory, "resolvePreferredMaxTmpDir").mockReturnValue(
     sharedTemporaryRoot,
   );
   const env: NodeJS.ProcessEnv = { HOME: homeDir };
@@ -56,7 +56,7 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
       const target = kind === "bundle" ? f.bundleRoot : kind === "home" ? f.homeDir : f.root;
       fs.symlinkSync(target, alias);
       if (kind === "temporary") {
-        vi.mocked(temporaryDirectory.resolvePreferredAurotroneTmpDir).mockReturnValue(
+        vi.mocked(temporaryDirectory.resolvePreferredMaxTmpDir).mockReturnValue(
           path.join(alias, "shared-tmp"),
         );
       }
@@ -71,7 +71,7 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
     },
   );
 
-  it("rejects native helper storage outside the Aurotrone installation", async () => {
+  it("rejects native helper storage outside the Max installation", async () => {
     const f = fixture();
     const launch = prepareFilesystemRestrictedLaunch({
       executable: process.execPath,
@@ -137,14 +137,14 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
         fs.mkdirSync(workspace);
         const alias = path.join(f.root, "runtime-alias");
         fs.symlinkSync(workspace, alias);
-        vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockReturnValue(alias);
+        vi.mocked(maxRoot.resolveMaxPackageRootSync).mockReturnValue(alias);
         break;
       }
       case "runtime-link":
         workspace = path.join(f.root, "workspace");
         fs.mkdirSync(workspace);
         fs.symlinkSync(f.packageRoot, path.join(workspace, "runtime"));
-        vi.mocked(aurotroneRoot.resolveAurotronePackageRootSync).mockReturnValue(
+        vi.mocked(maxRoot.resolveMaxPackageRootSync).mockReturnValue(
           path.join(workspace, "runtime"),
         );
         break;
@@ -155,7 +155,7 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
         workspace = path.join(f.root, "tmp-parent");
         fs.mkdirSync(workspace);
         fs.renameSync(f.sharedTemporaryRoot, path.join(workspace, "shared-tmp"));
-        vi.mocked(temporaryDirectory.resolvePreferredAurotroneTmpDir).mockReturnValue(
+        vi.mocked(temporaryDirectory.resolvePreferredMaxTmpDir).mockReturnValue(
           path.join(workspace, "shared-tmp"),
         );
         break;
@@ -163,7 +163,7 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
         workspace = f.sharedTemporaryRoot;
         const alias = path.join(f.root, "tmp-alias");
         fs.symlinkSync(workspace, alias);
-        vi.mocked(temporaryDirectory.resolvePreferredAurotroneTmpDir).mockReturnValue(alias);
+        vi.mocked(temporaryDirectory.resolvePreferredMaxTmpDir).mockReturnValue(alias);
         break;
       }
       case "captured-ca-alias":
@@ -227,7 +227,7 @@ describe.runIf(process.platform === "linux")("node worker writable workspace gra
     const workspace = path.join(f.root, "workspace");
     fs.mkdirSync(workspace);
     if (layout === "scratch") {
-      vi.mocked(temporaryDirectory.resolvePreferredAurotroneTmpDir).mockReturnValue(f.packageRoot);
+      vi.mocked(temporaryDirectory.resolvePreferredMaxTmpDir).mockReturnValue(f.packageRoot);
     }
     await expect(
       f.prepare(workspace, layout === "home" ? f.packageRoot : f.homeDir),

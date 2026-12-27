@@ -4,13 +4,13 @@ import {
   readRuntimeConfig,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as userProfiles from "../state/user-profile-list.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   createSessionObserverCompletion,
   SessionObserverOwnerRefusal,
@@ -18,9 +18,9 @@ import {
 import { observerState } from "./session-observer-state.test-support.js";
 import { modelMessage, preparedModel } from "./session-observer.test-utils.js";
 
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 beforeEach(async () => {
-  testState = await createAurotroneTestState({ scenario: "minimal" });
+  testState = await createMaxTestState({ scenario: "minimal" });
 });
 afterEach(async () => {
   clearRuntimeConfigSnapshot();
@@ -37,7 +37,7 @@ it.each([
   "decides observation by the session owner's role (initial $initial, allow $allow)",
   async ({ initial, allow, attempts }) => {
     const profile = await ensureCanonicalUserProfileForEmail("observer-owner@example.test");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { model: "test/main", utilityModel: "test/utility" } },
       gateway: {
         roles: {

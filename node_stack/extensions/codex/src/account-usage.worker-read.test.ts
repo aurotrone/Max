@@ -1,10 +1,10 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { saveAuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { saveAuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
+import { updateAuthProfileStoreWithLock } from "max/plugin-sdk/provider-auth";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { handleCodexAccountUsage } from "./account-usage-runtime.js";
 import { readCodexAppServerUsage } from "./app-server/request.js";
@@ -15,10 +15,10 @@ vi.mock("./app-server/request.js", () => ({ readCodexAppServerUsage: vi.fn() }))
 it.each([false, true])(
   "checks persisted account authority off the main thread before disclosing usage (revoked: %s)",
   async (revoke) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentDir = state.agentDir("fixture");
       const profileId = "openai:usage-fixture";
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: { entries: { fixture: { agentDir } } },
         plugins: { enabled: false },
       };

@@ -68,7 +68,7 @@ import {
   renderSystemLaunchDaemonOwnershipShellProbe,
 } from "./launchd-system.js";
 
-const label = "ai.aurotrone.gateway";
+const label = "ai.max.gateway";
 const serviceTarget = `system/${label}`;
 const absent = { status: "absent", serviceTarget };
 const inspect = (options?: Parameters<typeof inspectSystemLaunchDaemonOwnership>[1]) =>
@@ -85,7 +85,7 @@ const writeShell = (file: string, source: string) =>
   writeFileSync(file, `#!/bin/sh\n${source}\n`, { mode: 0o700 });
 
 function createProbe(plistName: string, contents: string, directory = false) {
-  const root = tempDirs.make("aurotrone-launchd-probe-");
+  const root = tempDirs.make("max-launchd-probe-");
   const target = path.join(root, "daemons", plistName);
   mkdirSync(path.dirname(target));
   if (directory) {
@@ -109,7 +109,7 @@ function executeProbe(
     script = script.replaceAll("/usr/bin/perl", path.join(root, "missing-perl"));
   }
   script +=
-    '\nprintf "conflict=%s\\ndetail=%s\\n" "$aurotrone_system_launchd_conflict" "$aurotrone_system_launchd_detail"\n';
+    '\nprintf "conflict=%s\\ndetail=%s\\n" "$max_system_launchd_conflict" "$max_system_launchd_detail"\n';
   const output = execFileSync(hostPlatform === "darwin" ? "/bin/sh" : "/bin/bash", ["-c", script], {
     encoding: "utf8",
     timeout: options.timeout,
@@ -132,7 +132,7 @@ function runRenderedProbe(
   writeFileSync(path.join(root, "non-executable"), "#!/bin/sh\nexit 0\n", { mode: 0o600 });
   const shim = (name: string, event: string, body: string) => {
     const file = path.join(root, name);
-    writeShell(file, `printf '${event}\\n' >> "$AUROTRONE_TEST_PROBE_LOG"\n${body}`);
+    writeShell(file, `printf '${event}\\n' >> "$MAX_TEST_PROBE_LOG"\n${body}`);
     return file;
   };
   const plutilShim = shim(
@@ -146,7 +146,7 @@ case "$last" in
 esac
 fixture=$(/bin/cat "$last")
 case "$mode:$fixture" in
-  -extract:same-label) printf '%s' "ai.aurotrone.gateway"; exit 0 ;;
+  -extract:same-label) printf '%s' "ai.max.gateway"; exit 0 ;;
   -extract:*) printf '%s\\n' "No value at that key path: Label" >&2 ;;
   -lint:malformed) ;;
   -lint:*) exit 0 ;;
@@ -160,8 +160,8 @@ exit 1
   }
   return {
     ...executeProbe(root, plutilShim, {
-      AUROTRONE_TEST_PROBE_LOG: probeLog,
-      AUROTRONE_TEST_PROBE_DIR: root,
+      MAX_TEST_PROBE_LOG: probeLog,
+      MAX_TEST_PROBE_DIR: root,
     }),
     events: readFileSync(probeLog, "utf8").trim().split("\n").filter(Boolean),
   };
@@ -210,7 +210,7 @@ it("refuses an unreadable native result for a readable plist", async () => {
 
 it("detects a readable owner after an unreadable foreign plist", async () => {
   plist("com.vendor.locked", undefined, "EACCES");
-  const owner = plist("vendor-aurotrone", label);
+  const owner = plist("vendor-max", label);
   await expect(inspect()).resolves.toEqual({
     status: "installed",
     serviceTarget,
@@ -230,14 +230,14 @@ it("throws one typed recovery error and documents that force cannot bypass it", 
   });
   expect(String(error)).toContain("duplicate KeepAlive managers can restart-loop the gateway");
   expect(String(error)).toContain("--force does not override system ownership");
-  expect(String(error)).toContain("sudo launchctl bootout system/ai.aurotrone.gateway");
+  expect(String(error)).toContain("sudo launchctl bootout system/ai.max.gateway");
 });
 
 it("executes the rendered probe across readable and unreadable plists", () => {
   expect(runRenderedProbe("com.google.keystone.daemon.plist", "unlabeled").conflict).toBe("");
   expect(runRenderedProbe("com.vendor.unreadable.plist", "unreadable").conflict).toBe("");
-  expect(runRenderedProbe("vendor-aurotrone.plist", "same-label").conflict).toContain(
-    "vendor-aurotrone.plist",
+  expect(runRenderedProbe("vendor-max.plist", "same-label").conflict).toContain(
+    "vendor-max.plist",
   );
   expect(runRenderedProbe("com.vendor.broken.plist", "malformed").conflict).toContain(
     "com.vendor.broken.plist",
@@ -252,19 +252,19 @@ it.each([
   ["signal", afterAbsent("kill -TERM $$"), "could not verify"],
   [
     "execution failure",
-    afterAbsent('exec "$AUROTRONE_TEST_PROBE_DIR/non-executable"'),
+    afterAbsent('exec "$MAX_TEST_PROBE_DIR/non-executable"'),
     "could not verify",
   ],
-  ["missing command", afterAbsent('exec "$AUROTRONE_TEST_PROBE_DIR/missing"'), "could not verify"],
+  ["missing command", afterAbsent('exec "$MAX_TEST_PROBE_DIR/missing"'), "could not verify"],
 ] as const)("executes the rendered ownership query with %s outcome", (scenario, body, detail) => {
   const result = runRenderedProbe("foreign.plist", "unlabeled", body);
-  expect(result.conflict).toBe(detail ? "system/ai.aurotrone.gateway" : "");
+  expect(result.conflict).toBe(detail ? "system/ai.max.gateway" : "");
   expect(result.detail).toEqual(detail ? expect.stringContaining(detail) : "");
   expect(result.events).toEqual(scenario === "absent" ? ["query", "scan", "scan"] : ["query"]);
 });
 
 const xmlPlist = (body: string) => `<plist version="1.0"><dict>${body}</dict></plist>`;
-const xmlLabel = "<key>Label</key><string>ai.aurotrone.gateway</string>";
+const xmlLabel = "<key>Label</key><string>ai.max.gateway</string>";
 const owner = expect.stringContaining("unrelated-name.plist");
 
 type ProbeOptions = Partial<
@@ -300,7 +300,7 @@ exit 1
       timeout: 10_000,
     },
   );
-  expect(readdirSync(root).filter((entry) => entry.startsWith("aurotrone-launchd-"))).toEqual([]);
+  expect(readdirSync(root).filter((entry) => entry.startsWith("max-launchd-"))).toEqual([]);
   if (options.binary !== undefined) {
     expect(detail).toContain("installed same-label system LaunchDaemon plist");
   }

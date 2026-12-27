@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { executionIdentitySpawnAdmission } from "./execution-identity-spawn-admission.js";
 import {
   executionIdentityFacts,
   prepareExecutionIdentityContextAtAdmission,
 } from "./execution-identity.test-support.js";
 
-afterEach(closeAurotroneStateDatabaseForTest);
+afterEach(closeMaxStateDatabaseForTest);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const parent = {
   parentContextId: "parent-context",
@@ -60,7 +60,7 @@ describe("execution identity child lineage", () => {
         }),
       });
       const context = prepareExecutionIdentityContextAtAdmission(admission, {
-        env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-lineage-") },
+        env: { MAX_STATE_DIR: tempDirs.make("max-lineage-") },
       });
       expect(context.coverageState).toBe("attribution-only");
       expect(context.representedSubject?.state).toBe("present");

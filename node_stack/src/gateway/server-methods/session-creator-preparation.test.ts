@@ -9,13 +9,13 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
 import * as profileAliases from "../../state/user-profile-list.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createGatewayBroadcaster } from "../server-broadcast.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
@@ -46,12 +46,12 @@ async function withCreatorRows(
   }) => Promise<void>,
   count = 100,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       scenario: "minimal",
       prepareProfileCatalog: true,
       env: {
-        AUROTRONE_STATE_DIR: undefined,
+        MAX_STATE_DIR: undefined,
         VITEST: undefined,
         VITEST_POOL_ID: undefined,
         VITEST_WORKER_ID: undefined,
@@ -114,7 +114,7 @@ function eventClients(profileId: string) {
   });
 }
 
-async function prepareEventAccess(cfg: AurotroneConfig, eventConfig = () => cfg) {
+async function prepareEventAccess(cfg: MaxConfig, eventConfig = () => cfg) {
   const context = requestContext(cfg);
   await initializeSessionReadContext(context);
   const projection = getSessionRowProjection(context)!;
@@ -233,8 +233,8 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
       );
       addSessionMember(scope, { identityId: callerId, addedBy: "fixture" });
       const recipients = eventClients(callerId);
-      const primaryConfig: AurotroneConfig = {};
-      const alternateConfig: AurotroneConfig = { session: { store: alternateStore } };
+      const primaryConfig: MaxConfig = {};
+      const alternateConfig: MaxConfig = { session: { store: alternateStore } };
       let primaryFacts = await prepareSessionMutationFacts({ cfg: primaryConfig, ...scope });
       const alternateFacts = await prepareSessionMutationFacts({ cfg: alternateConfig, ...scope });
       using _ = {
@@ -293,8 +293,8 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
       removeSessionMember(scope, callerId);
       emit();
       primaryFacts.release();
-      await closeAurotroneAgentDatabaseByPathAsync(
-        path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      await closeMaxAgentDatabaseByPathAsync(
+        path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
       );
       primaryFacts = await prepareSessionMutationFacts({ cfg: primaryConfig, ...scope });
       emit();
@@ -318,11 +318,11 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
           payload: suggestion,
         });
       expect(await receive()).toBe(true);
-      await disposeAurotroneAgentDatabaseByPath(
-        path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      await disposeMaxAgentDatabaseByPath(
+        path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite"),
       );
       await cleanupSessionStateForTest({ stateDir });
-      const legacyRoot = path.join(path.dirname(stateDir), ".aurotrone");
+      const legacyRoot = path.join(path.dirname(stateDir), ".max");
       fs.renameSync(stateDir, legacyRoot);
       expect(await receive()).toBe(false);
       fs.mkdirSync(stateDir);
@@ -334,7 +334,7 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
 
   it("isolates configured and sentinel stores", async () => {
     await withCreatorRows(async ({ callerId, creatorId, keys }) => {
-      const cfg: AurotroneConfig = { agents: { entries: { work: {} } } };
+      const cfg: MaxConfig = { agents: { entries: { work: {} } } };
       const workKey = "agent:work:prepared-work";
       const client = eventClients(creatorId)[0]!.client;
       const receive = (sessionKeys: string[], agentId?: string) =>

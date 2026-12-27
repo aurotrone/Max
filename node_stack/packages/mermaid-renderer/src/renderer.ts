@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import createDOMPurify from "dompurify";
 import frameScriptUrl from "./frame.js?url&no-inline";
 import peleScriptUrl from "./pele-script-url.ts";
@@ -20,7 +20,7 @@ const MAX_EDGES = 200;
 const MAX_SVG_LENGTH = 1_000_000;
 const MAX_SVG_ELEMENTS = 5_000;
 const RENDER_TIMEOUT_MS = 15_000;
-const SANDBOX_SCRIPT_HASHES_META = "aurotrone-sandbox-script-hashes";
+const SANDBOX_SCRIPT_HASHES_META = "max-sandbox-script-hashes";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const LOCAL_REFERENCE = /^url\(["']?(#[^\s"'()]+)["']?\)$/u;
 const SVG_TAGS = [
@@ -283,7 +283,7 @@ function createMermaidFrame(): MermaidFrame {
     }
     loaded = true;
     frame.contentWindow?.postMessage(
-      { type: "aurotrone:mermaid-init", presentationAttributes: SVG_PRESENTATION_ATTRIBUTES },
+      { type: "max:mermaid-init", presentationAttributes: SVG_PRESENTATION_ATTRIBUTES },
       "*",
       [channel.port2],
     );

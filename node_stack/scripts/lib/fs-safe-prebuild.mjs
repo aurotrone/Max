@@ -31,19 +31,19 @@ const scriptPath = fileURLToPath(resolveRuntimeBootstrapExternalEntrypointUrl("f
 
 async function probePrebuild(packageRoot) {
   const requireFromPackage = createRequire(path.join(packageRoot, "package.json"));
-  const manifestPath = requireFromPackage.resolve("@aurotrone/fs-safe/package.json");
-  const entryDirectory = path.dirname(requireFromPackage.resolve("@aurotrone/fs-safe"));
+  const manifestPath = requireFromPackage.resolve("@max/fs-safe/package.json");
+  const entryDirectory = path.dirname(requireFromPackage.resolve("@max/fs-safe"));
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const dependencies = manifest.optionalDependencies ?? {};
   const { configureFsSafeNative, getFsSafeNativeConfig } = await import(
-    pathToFileURL(requireFromPackage.resolve("@aurotrone/fs-safe/config")).href
+    pathToFileURL(requireFromPackage.resolve("@max/fs-safe/config")).href
   );
   if (getFsSafeNativeConfig().mode === "off") {
     return { status: "disabled" };
   }
   configureFsSafeNative({ mode: "require" });
   const { readCloneFileMetadata } = await import(
-    pathToFileURL(requireFromPackage.resolve("@aurotrone/fs-safe/copy")).href
+    pathToFileURL(requireFromPackage.resolve("@max/fs-safe/copy")).href
   );
   try {
     await readCloneFileMetadata([]);
@@ -52,7 +52,7 @@ async function probePrebuild(packageRoot) {
     const firstLine = error?.cause?.message?.split("\n", 1)[0];
     const name = Object.keys(dependencies).find(
       (candidate) =>
-        /^@aurotrone\/fs-safe-[a-z0-9-]+$/u.test(candidate) &&
+        /^@max\/fs-safe-[a-z0-9-]+$/u.test(candidate) &&
         firstLine === `Cannot find module '${candidate}'`,
     );
     if (
@@ -232,7 +232,7 @@ export function restoreFsSafePrebuild(packageRoot, env = process.env, log = cons
       return;
     }
     const manifest = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-    if (!manifest.dependencies?.["@aurotrone/fs-safe"]) {
+    if (!manifest.dependencies?.["@max/fs-safe"]) {
       return;
     }
     const probe = runProbe(packageRoot, env);
@@ -254,7 +254,7 @@ export function restoreFsSafePrebuild(packageRoot, env = process.env, log = cons
       throw new Error("the native dependency belongs to another package-manager installation");
     }
     const npmCli = resolveNpmCli(env, ownerRoot);
-    stageRoot = mkdtempSync(path.join(ownerRoot, ".aurotrone-prebuild-"));
+    stageRoot = mkdtempSync(path.join(ownerRoot, ".max-prebuild-"));
     writeFileSync(path.join(stageRoot, "package.json"), '{"private":true}\n');
     runNpmInstall(npmCli, ownerRoot, stageRoot, `${probe.name}@${probe.version}`, env);
     const stagedPackage = path.join(stageRoot, "node_modules", probe.name);
@@ -281,7 +281,7 @@ export function restoreFsSafePrebuild(packageRoot, env = process.env, log = cons
     log.log?.(`[postinstall] restored ${probe.name}@${probe.version}`);
   } catch (error) {
     log.warn?.(
-      `[postinstall] fs-safe native support is unavailable: ${error instanceof Error ? error.message : String(error)}. Installation will continue; retry the Aurotrone installation to restore native support.`,
+      `[postinstall] fs-safe native support is unavailable: ${error instanceof Error ? error.message : String(error)}. Installation will continue; retry the Max installation to restore native support.`,
     );
   } finally {
     for (const ownedRoot of [installedRoot, stageRoot]) {

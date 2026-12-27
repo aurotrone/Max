@@ -10,9 +10,9 @@ import { setAvatar } from "../../../src/state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { withEnvAsync } from "../../../src/test-utils/env.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { readControlUiE2eDownload } from "../test-helpers/control-ui-e2e-download.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -23,7 +23,7 @@ import { createLocalNetworkControlUiContextOptions } from "./control-ui-browser-
 import { createControlUiE2eSuite, tooltipTitleText } from "./control-ui-e2e-suite.test-support.ts";
 
 const execFileAsync = promisify(execFile);
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "Control UI project media with a real Gateway",
@@ -40,7 +40,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: "control-ui-project-media",
       config: {
         gateway: { controlUi: { enabled: true } },
@@ -108,7 +108,7 @@ suite.define(() => {
     const worktree = session.worktree as { path: string };
     expect(typeof worktree.path).toBe("string");
     expect(worktree.path).not.toBe(projectRoot);
-    const projectImage = path.join(worktree.path, ".aurotrone", "tmp", "proof", "project.png");
+    const projectImage = path.join(worktree.path, ".max", "tmp", "proof", "project.png");
     const outsideImage = owner.state.path("outside", "selected.png");
     const siblingImage = owner.state.path("outside", "unselected.png");
     const images = [projectImage, outsideImage, siblingImage];
@@ -156,7 +156,7 @@ suite.define(() => {
       await selectedTitle.hover();
       await expect.poll(() => tooltipTitleText(selectedTitle)).toContain(outsideImage);
       await page
-        .locator("aurotrone-tooltip .tooltip-content")
+        .locator("max-tooltip .tooltip-content")
         .filter({ hasText: outsideImage })
         .waitFor({ state: "visible" });
       await allow(selected).click();
@@ -166,7 +166,7 @@ suite.define(() => {
       await expect.poll(() => decoded(allowedPreview)).toBeGreaterThan(0);
       expect(await allow(other).count()).toBe(1);
 
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       const permissionTrigger = pane.locator('[data-chat-permission-select="true"]');
       const selectPermission = async (mode: "full" | "workspace") => {
         await permissionTrigger.click();
@@ -190,14 +190,14 @@ suite.define(() => {
 
       const filename = "café 雪 🦞.txt";
       const bytes = Buffer.from("café|雪|🦞\r\n139+241=380\r\n");
-      const saved = await withEnvAsync({ AUROTRONE_STATE_DIR: owner.env.AUROTRONE_STATE_DIR }, () =>
+      const saved = await withEnvAsync({ MAX_STATE_DIR: owner.env.MAX_STATE_DIR }, () =>
         saveMediaBuffer(bytes, "text/plain", "inbound", undefined, filename),
       );
       await append({
         role: "user",
         timestamp: Date.now(),
         content: "Synthetic original-filename download proof.",
-        __aurotrone: {
+        __max: {
           media: [
             {
               url: `media://inbound/${saved.id}`,
@@ -224,7 +224,7 @@ suite.define(() => {
       await fileCard
         .getByRole("button", { name: `Open ${filename} in the side panel`, exact: true })
         .click();
-      await downloadFile(page.locator("aurotrone-chat-detail-panel:visible").locator("a[download]"));
+      await downloadFile(page.locator("max-chat-detail-panel:visible").locator("a[download]"));
     });
   });
 });

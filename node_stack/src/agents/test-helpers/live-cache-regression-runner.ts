@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import type { AssistantMessage, Message, Tool } from "../../llm/types.js";
 import { extractEmbeddedAssistantText } from "../embedded-agent-utils.js";
@@ -444,13 +444,13 @@ export async function runLiveCacheRegression(): Promise<LiveCacheRegressionResul
   const openai = await resolvePool({
     provider: "openai",
     api: "openai-responses",
-    envVar: "AUROTRONE_LIVE_OPENAI_CACHE_MODEL",
+    envVar: "MAX_LIVE_OPENAI_CACHE_MODEL",
     preferredModelIds: ["gpt-5.6-luna", "gpt-5.5", "gpt-5.4-mini", "gpt-5.4"],
   });
   const anthropic = await resolvePool({
     provider: "anthropic",
     api: "anthropic-messages",
-    envVar: "AUROTRONE_LIVE_ANTHROPIC_CACHE_MODEL",
+    envVar: "MAX_LIVE_ANTHROPIC_CACHE_MODEL",
     preferredModelIds: ["claude-sonnet-5", "claude-haiku-4-5"],
   });
 

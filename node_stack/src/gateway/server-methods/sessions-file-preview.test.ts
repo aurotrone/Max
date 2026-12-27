@@ -1,22 +1,22 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
+import { setMaxIdAuroOriginResolver } from "../max-id/auro-origin.js";
 import { makeClient } from "../server-broadcast.test-helpers.js";
 import { respondSessionFilePreview } from "./sessions-file-preview.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-afterEach(() => setAurotroneIdAuroOriginResolver(undefined));
+afterEach(() => setMaxIdAuroOriginResolver(undefined));
 
 const policy =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const html = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}"><script defer src="app.js"></script></head><body>Preview</body></html>`;
 
 async function preview(tunnel: boolean, managedTailscaleServe = false) {
-  setAurotroneIdAuroOriginResolver(() => "https://fsn1-r7pd5.crabd.xyz");
+  setMaxIdAuroOriginResolver(() => "https://fsn1-r7pd5.crabd.xyz");
   const { client } = makeClient("preview", "operator", ["operator.read"]);
   client.connId = "preview-conn";
   client.connectionSignal = new AbortController().signal;
   if (tunnel) {
-    client.browserOrigin = { aurotroneIdTunnel: true };
+    client.browserOrigin = { maxIdTunnel: true };
   }
   if (managedTailscaleServe) {
     client.browserOrigin = { managedTailscaleServe: true };
@@ -51,7 +51,7 @@ it("refuses relative-resource previews on auro-loader sandboxes without creating
   expect(onGrantCreated).not.toHaveBeenCalled();
 });
 
-it("keeps the Gateway resource grant for connections outside the Aurotrone ID tunnel", async () => {
+it("keeps the Gateway resource grant for connections outside the Max ID tunnel", async () => {
   const { result, onGrantCreated } = await preview(false);
   expect(result).toMatchObject({ status: "ready", html });
   expect(result).toHaveProperty("previewId");

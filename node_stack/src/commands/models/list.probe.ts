@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import pMap from "p-map";
 import {
   resolveAgentDir,
@@ -49,7 +49,7 @@ import {
   resolveConfigSecretRef,
 } from "../../config/resolution-facts.js";
 import type { ModelApi } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
@@ -164,7 +164,7 @@ function mapEligibilityReasonToProbeReasonCode(
   }
 }
 
-function resolveProbeSecretRef(profile: ProfileEntry, cfg: AurotroneConfig) {
+function resolveProbeSecretRef(profile: ProfileEntry, cfg: MaxConfig) {
   const defaults = cfg.secrets?.defaults;
   if (profile.type === "api_key") {
     return resolveSecretInputRef({ value: profile.key, refValue: profile.keyRef, defaults }).ref;
@@ -176,13 +176,13 @@ function resolveProbeSecretRef(profile: ProfileEntry, cfg: AurotroneConfig) {
   return null;
 }
 
-function createProbeConfig(cfg: AurotroneConfig, target: AuthProbeTarget): AurotroneConfig {
+function createProbeConfig(cfg: MaxConfig, target: AuthProbeTarget): MaxConfig {
   if (!target.useRuntimeAuth && !target.boundValue) {
     return cfg;
   }
   const value = target.useRuntimeAuth ? undefined : target.boundValue;
   const entry = value ? resolveMergedModelProviderEntry(cfg, target.provider) : undefined;
-  const next: AurotroneConfig = {
+  const next: MaxConfig = {
     ...cfg,
     ...(entry?.providerConfig
       ? {
@@ -218,7 +218,7 @@ function createProbeConfig(cfg: AurotroneConfig, target: AuthProbeTarget): Aurot
 }
 
 export async function buildProbeTargets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -702,7 +702,7 @@ export async function runAuthProbes(
               });
             try {
               if (target.boundValue || target.useRuntimeAuth) {
-                const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-probe-"));
+                const createdDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-auth-probe-"));
                 try {
                   isolatedAgentDir = await fs.realpath(createdDir);
                 } catch (err) {
@@ -751,7 +751,7 @@ export async function runAuthProbes(
                   ...(isolatedAgentDir
                     ? { preparedModelRuntimeMode: "isolated-read-only" as const }
                     : {}),
-                  agentHarnessRuntimeOverride: "aurotrone",
+                  agentHarnessRuntimeOverride: "max",
                   systemPrompt: "",
                   prompt: CONNECTION_CHECK_PROMPT,
                   timeoutMs,

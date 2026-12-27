@@ -1,8 +1,8 @@
 import {
   normalizeModelPricingCatalog,
   normalizeOpenRouterModelPricing,
-} from "aurotrone/plugin-sdk/model-catalog-pricing";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/model-catalog-pricing";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export function normalizeCerebrasModelPricing(value: unknown) {
   const pricing = asOptionalRecord(value);

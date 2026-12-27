@@ -65,7 +65,7 @@ const textResult = (
   result: Awaited<ReturnType<ReturnType<typeof createSkillLibraryTool>["execute"]>>,
 ) => JSON.parse(result.content.find((block) => block.type === "text")!.text!);
 async function setup() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", temps.make("personal-authoring-"));
+  vi.stubEnv("MAX_STATE_DIR", temps.make("personal-authoring-"));
   const alice = ensureProfileForEmail("alice@example.test");
   const bob = ensureProfileForEmail("bob@example.test");
   catalogReleases.push((await prepareUserProfileCatalog()).release);

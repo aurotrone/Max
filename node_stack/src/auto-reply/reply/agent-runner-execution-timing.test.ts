@@ -80,7 +80,7 @@ it("announces a remote native run before its worker starts writing replies", asy
   turn.opts = { onAgentRunStart, onTranscriptStartPreparation: () => finishObservation };
   turn.followupRun.run.config = {
     agents: {
-      defaults: { models: { "anthropic/claude": { agentRuntime: { id: "aurotrone" } } } },
+      defaults: { models: { "anthropic/claude": { agentRuntime: { id: "max" } } } },
     },
   };
   const transcriptStart = createTranscriptStart("worker-start", 7);

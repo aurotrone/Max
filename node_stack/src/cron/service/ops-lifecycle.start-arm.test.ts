@@ -23,13 +23,13 @@ import type {
   SqliteWorkerRequest,
 } from "../../infra/sqlite-worker-contract.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerOperations } from "../../state/aurotrone-state-worker-contract.js";
-import { retainAurotroneStateWorkerLease } from "../../state/aurotrone-state-worker-lease.js";
-import { getAurotroneStateWorkerOwner } from "../../state/aurotrone-state-worker-owner.js";
-import * as leaseStore from "../../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import type { MaxStateWorkerOperations } from "../../state/max-state-worker-contract.js";
+import { retainMaxStateWorkerLease } from "../../state/max-state-worker-lease.js";
+import { getMaxStateWorkerOwner } from "../../state/max-state-worker-owner.js";
+import * as leaseStore from "../../state/max-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -52,7 +52,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
+      name === "max.memory.critical" ? pressure : actual.channel(name),
   };
 });
 
@@ -70,7 +70,7 @@ function captureStartupWorker(onSchedulerStop?: (storeKey: string) => void) {
     if (request.type === "execute") {
       const command = deserialize(
         request.input,
-      ) as SqliteWorkerCommand<AurotroneStateWorkerOperations>;
+      ) as SqliteWorkerCommand<MaxStateWorkerOperations>;
       if (command.type === "cron.schedulerStart") {
         carrier.resolve(this);
       } else if (command.type === "cron.schedulerStop") {
@@ -85,7 +85,7 @@ function captureStartupWorker(onSchedulerStop?: (storeKey: string) => void) {
 async function expectIdleWorkerExit(carrier: Promise<Worker>, signal: AbortSignal) {
   const worker = await withinTest(carrier, signal);
   const exited = once(worker, "exit");
-  const pressure = channel("aurotrone.memory.critical");
+  const pressure = channel("max.memory.critical");
   expect(pressure.hasSubscribers).toBe(true);
   const pressureTimer = setInterval(() => pressure.publish(undefined), 1_000);
   try {
@@ -189,9 +189,9 @@ for (const failAdmission of [false, true]) {
       const retainOperation = vi.fn(() => () => {});
       provisionDuringRelease = () => {
         if (failAdmission) {
-          vi.spyOn(leaseStore, "createAurotroneStateWorkerLease").mockImplementationOnce(
+          vi.spyOn(leaseStore, "createMaxStateWorkerLease").mockImplementationOnce(
             (context, finalize, onNativeLost) =>
-              retainAurotroneStateWorkerLease(
+              retainMaxStateWorkerLease(
                 context,
                 { open, retainOperation },
                 finalize,
@@ -199,7 +199,7 @@ for (const failAdmission of [false, true]) {
               ),
           );
         }
-        runAurotroneStateWriteTransaction((database) => {
+        runMaxStateWriteTransaction((database) => {
           saveCronStoreInDatabase(database, cronStoreKey(storePath), { version: 1, jobs: [job] });
           publishCronJobsStoreMutation(storePath, database.db);
         });
@@ -258,11 +258,11 @@ it.for(["opens", "rejects"] as const)(
     try {
       await cron.start();
       await expectIdleWorkerExit(worker, signal);
-      const owner = getAurotroneStateWorkerOwner();
-      const leases = vi.spyOn(leaseStore, "createAurotroneStateWorkerLease");
+      const owner = getMaxStateWorkerOwner();
+      const leases = vi.spyOn(leaseStore, "createMaxStateWorkerLease");
       for (const replacement of [false, true]) {
         leases.mockImplementationOnce((context, finalize, onNativeLost) =>
-          retainAurotroneStateWorkerLease(
+          retainMaxStateWorkerLease(
             context,
             {
               open: async (captured) => {
@@ -379,7 +379,7 @@ it("joins a disabled scheduler borrow when stopped during its native command", a
     expect(state.stopped).toBe(true);
     const exited = once(worker, "exit");
     clock.mockReturnValue(1_000);
-    channel("aurotrone.memory.critical").publish(undefined);
+    channel("max.memory.critical").publish(undefined);
     await withinTest(exited, signal);
     expect(worker.threadId).toBe(-1);
   } finally {
@@ -405,7 +405,7 @@ it.each([false, true])(
       job.payload = { kind: "systemEvent", text: job.id };
     }
     await saveCronStore(storePath, { version: 1, jobs });
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     if (failWrite) {
       database.exec(`
       CREATE TRIGGER reject_startup_terminal_write

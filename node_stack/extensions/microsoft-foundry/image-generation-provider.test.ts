@@ -1,15 +1,15 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import type {
   ImageGenerationProvider,
   ImageGenerationRequest,
-} from "aurotrone/plugin-sdk/image-generation";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/image-generation";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { PROVIDER_ID } from "./shared.js";
 
-type ImagePost = Parameters<typeof import("aurotrone/plugin-sdk/provider-http").postJsonRequest>[0];
+type ImagePost = Parameters<typeof import("max/plugin-sdk/provider-http").postJsonRequest>[0];
 const { http, isConfigured, refreshAuth, resolveAuth } = vi.hoisted(() => ({
   http: {
     postJsonRequest: vi.fn<(request: ImagePost) => unknown>(),
@@ -25,16 +25,16 @@ const { http, isConfigured, refreshAuth, resolveAuth } = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Credentials and network I/O stay fixture-controlled; pure HTTP helpers run normally.
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
+vi.mock("max/plugin-sdk/provider-auth", () => ({
   isProviderApiKeyConfiguredAsync: isConfigured,
 }));
 // mock-isolation: Resolve fixture credentials without reading host authentication storage.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: resolveAuth,
 }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-http")>(
-    "aurotrone/plugin-sdk/provider-http",
+vi.mock("max/plugin-sdk/provider-http", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/provider-http")>(
+    "max/plugin-sdk/provider-http",
   );
   return { ...actual, ...http };
 });
@@ -53,7 +53,7 @@ function buildConfig({
   baseUrl?: string;
   includeModel?: boolean;
   mediaMaxMb?: number;
-} = {}): AurotroneConfig {
+} = {}): MaxConfig {
   const model = {
     id: modelId,
     name: modelName,

@@ -1,7 +1,7 @@
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import { withAurotroneAgentDatabaseReadOnly } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
-import { readMemoryEntryOriginsInDatabase } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { tableExists } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
+import { withMaxAgentDatabaseReadOnly } from "max/plugin-sdk/memory-core-host-engine-knn";
+import { readMemoryEntryOriginsInDatabase } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { tableExists } from "max/plugin-sdk/sqlite-worker-runtime";
 import {
   MEMORY_SESSION_TOMBSTONE_BATCH_SIZE,
   type MemoryOriginReadInput,
@@ -39,10 +39,10 @@ function queryOrigins(
 }
 
 export function readMemoryOriginsInWorker(request: MemoryOriginReadInput): MemoryOriginReadOutput {
-  const result = withAurotroneAgentDatabaseReadOnly(({ db }) => queryOrigins(db, request), {
+  const result = withMaxAgentDatabaseReadOnly(({ db }) => queryOrigins(db, request), {
     agentId: request.agentId,
     path: request.databasePath,
-    env: { AUROTRONE_STATE_DIR: request.stateDir },
+    env: { MAX_STATE_DIR: request.stateDir },
   });
   return result.found ? result.value : queryOrigins(undefined, request);
 }

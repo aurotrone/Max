@@ -1,4 +1,4 @@
-import { raceWithTimeout } from "@aurotrone/retry";
+import { raceWithTimeout } from "@max/retry";
 import { listen } from "../../lib/reactive/listener.ts";
 
 const PLUGIN_ICON_RASTER_SIZE = 256;

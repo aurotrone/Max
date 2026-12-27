@@ -7,7 +7,7 @@ import { MessageChannel, Worker } from "node:worker_threads";
 import {
   rawDataToString,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import { describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { closeOpenAILiveSocket } from "./realtime-quicksilver-protocol.js";
@@ -157,9 +157,9 @@ function stubManagedProxyEnv(proxyUrl: string, loopbackMode: "gateway-only" | "p
   for (const key of ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"]) {
     vi.stubEnv(key, proxyUrl);
   }
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-  vi.stubEnv("AUROTRONE_PROXY_LOOPBACK_MODE", loopbackMode);
-  vi.stubEnv("AUROTRONE_PROXY_CA_FILE", undefined);
+  vi.stubEnv("MAX_PROXY_ACTIVE", "1");
+  vi.stubEnv("MAX_PROXY_LOOPBACK_MODE", loopbackMode);
+  vi.stubEnv("MAX_PROXY_CA_FILE", undefined);
   for (const key of ["no_proxy", "NO_PROXY"]) {
     vi.stubEnv(
       key,

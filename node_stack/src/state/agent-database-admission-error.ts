@@ -2,12 +2,12 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 export const AgentDatabaseExecutionAdmissionClosedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDatabaseExecutionAdmissionClosedError"),
+  Symbol.for("max.agentDatabaseExecutionAdmissionClosedError"),
   () => class AdmissionClosedError extends Error {},
 );
 
 export const AgentDatabaseSchemaAdmissionChangedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDatabaseSchemaAdmissionChangedError"),
+  Symbol.for("max.agentDatabaseSchemaAdmissionChangedError"),
   () =>
     class SchemaAdmissionChangedError extends Error {
       constructor() {
@@ -17,7 +17,7 @@ export const AgentDatabaseSchemaAdmissionChangedError = resolveGlobalSingleton(
 );
 
 export const AgentDatabaseSchemaAdmissionInvalidError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDatabaseSchemaAdmissionInvalidError"),
+  Symbol.for("max.agentDatabaseSchemaAdmissionInvalidError"),
   () =>
     class SchemaAdmissionInvalidError extends Error {
       constructor() {
@@ -27,7 +27,7 @@ export const AgentDatabaseSchemaAdmissionInvalidError = resolveGlobalSingleton(
 );
 
 export const AgentDatabaseStartupPublicationError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentDatabaseStartupPublicationError"),
+  Symbol.for("max.agentDatabaseStartupPublicationError"),
   () =>
     class StartupPublicationError extends Error {
       constructor(cause: unknown) {

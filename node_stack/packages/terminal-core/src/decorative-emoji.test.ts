@@ -37,9 +37,9 @@ describe("decorative emoji terminal helpers", () => {
 
   it("formats decorative emoji prefixes conservatively", () => {
     expect(decorativeEmoji("🦞")).toBe("");
-    expect(decorativePrefix("🦞", "Aurotrone")).toBe("Aurotrone");
+    expect(decorativePrefix("🦞", "Max")).toBe("Max");
     vi.stubEnv("TERM_PROGRAM", "ghostty");
-    expect(decorativePrefix("🦞", "Aurotrone")).toBe("🦞 Aurotrone");
+    expect(decorativePrefix("🦞", "Max")).toBe("🦞 Max");
   });
 
   it("strips decorative emoji from curated terminal text only when unsupported", () => {

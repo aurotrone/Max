@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   MEMORY_WIKI_DASHBOARD_ITEM_LIMIT,
   type MemoryWikiOverviewItem,

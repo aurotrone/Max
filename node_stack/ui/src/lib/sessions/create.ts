@@ -1,5 +1,5 @@
-import type { GatewayProtocolRequestOptions } from "@aurotrone/gateway-client/browser";
-import { normalizeOptionalString as stringValue } from "@aurotrone/normalization-core/string-coerce";
+import type { GatewayProtocolRequestOptions } from "@max/gateway-client/browser";
+import { normalizeOptionalString as stringValue } from "@max/normalization-core/string-coerce";
 import type {
   SessionsCreateParams,
   SessionsCreateResult,

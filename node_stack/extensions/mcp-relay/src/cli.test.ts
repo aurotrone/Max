@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -11,13 +11,13 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Keep Gateway transport and host state outside this CLI routing fixture.
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/gateway-runtime", () => ({
   callGatewayFromCli: mocks.callGatewayFromCli,
   addGatewayClientOptions: (command: Command) => command.option("--url <url>"),
   redactSensitiveUrlLikeString: (text: string) => text,
 }));
 // mock-isolation: Capture CLI output and exits without changing process state.
-vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({ defaultRuntime: mocks }));
+vi.mock("max/plugin-sdk/runtime-env", () => ({ defaultRuntime: mocks }));
 
 import { registerMcpRelayCli } from "./cli.js";
 
@@ -61,7 +61,7 @@ it.each([
 it("prints pairing details and instructions", async () => {
   mocks.callGatewayFromCli.mockResolvedValue({
     code: "ABCDE-FGHJK",
-    mcpUrl: "https://mcp.aurotrone.ai/mcp",
+    mcpUrl: "https://mcp.max.ai/mcp",
     expiresAt: 600_000,
   });
   await runCli(["pair"]);
@@ -91,7 +91,7 @@ it.each([false, true])("reports Gateway recovery instructions (json=%s)", async 
   );
   const result = runCli(["pair", ...(json ? ["--json"] : [])]);
   const message =
-    "Gateway offline.\nCheck that the Gateway is running and mcp-relay is enabled with aurotrone plugins enable mcp-relay, then retry.";
+    "Gateway offline.\nCheck that the Gateway is running and mcp-relay is enabled with max plugins enable mcp-relay, then retry.";
 
   if (json) {
     await expect(result).rejects.toThrow(message);

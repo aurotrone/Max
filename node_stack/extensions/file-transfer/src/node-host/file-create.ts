@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
-import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
+import type { MaxPluginNodeHostCommandIo } from "max/plugin-sdk/node-host";
 import {
   canonicalPathFromExistingAncestor,
   extractErrorCode,
   FsSafeError,
   resolveAbsolutePathForWrite,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import { FILE_CREATE_CHUNK_BYTES, readFileCreateMetadata } from "../shared/file-create-protocol.js";
 import {
   fileIdentity,
@@ -25,7 +25,7 @@ import {
 import { rejectCanonicalPathChange } from "./path-errors.js";
 
 async function receiveContent(
-  io: AurotronePluginNodeHostCommandIo,
+  io: MaxPluginNodeHostCommandIo,
   metadata: ReturnType<typeof readFileCreateMetadata>,
 ): Promise<Buffer[]> {
   const frames = io.frames;
@@ -91,7 +91,7 @@ async function receiveContent(
 
 export async function handleFileCreate(
   params: Record<string, unknown>,
-  io?: AurotronePluginNodeHostCommandIo,
+  io?: MaxPluginNodeHostCommandIo,
 ) {
   let metadata: ReturnType<typeof readFileCreateMetadata>;
   try {

@@ -7,10 +7,10 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { AdmissionOperations } from "../../infra/sqlite-database-admission.worker.test-support.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { SqliteWorkerBroker } from "../../infra/sqlite-worker-broker.js";
-import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/aurotrone-agent-db-additive-columns.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
-import { sessionParticipantsSchemaSql } from "../../state/aurotrone-agent-session-participants-schema.js";
-import { sessionEntrySnapshotsSchemaSql } from "../../state/aurotrone-agent-session-snapshots-schema.js";
+import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/max-agent-db-additive-columns.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
+import { sessionParticipantsSchemaSql } from "../../state/max-agent-session-participants-schema.js";
+import { sessionEntrySnapshotsSchemaSql } from "../../state/max-agent-session-snapshots-schema.js";
 import { getExactSessionEntryQueries } from "./session-accessor.sqlite-entry-query.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import {
@@ -42,7 +42,7 @@ function createDatabase(filename = ":memory:") {
     );
   `);
   db.exec(sessionParticipantsSchemaSql());
-  db.exec(sessionEntrySnapshotsSchemaSql(AUROTRONE_AGENT_SCHEMA_SQL));
+  db.exec(sessionEntrySnapshotsSchemaSql(MAX_AGENT_SCHEMA_SQL));
   const keys: [string, string] = ["agent:main:first", "agent:main:second"];
   const insert = db.prepare(
     "INSERT INTO session_nodes (session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES (?, ?, ?, 1, 1)",

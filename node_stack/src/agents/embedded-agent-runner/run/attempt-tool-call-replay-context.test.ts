@@ -1,4 +1,4 @@
-import type { Context, Model, UserMessage } from "@aurotrone/llm-core";
+import type { Context, Model, UserMessage } from "@max/llm-core";
 import { expect, it } from "vitest";
 import { convertMessages } from "../../../../packages/ai/src/openai-completions-messages.js";
 import { resolveOpenAICompletionsCompat } from "../../../../packages/ai/src/transports/openai-completions-compat.js";
@@ -26,7 +26,7 @@ const model: Model = {
 const user = (content: string): UserMessage => ({ role: "user", content, timestamp: 1 });
 const current = user("CURRENT user text");
 const carrier: UserMessage = {
-  ...user("Aurotrone runtime context: CTX"),
+  ...user("Max runtime context: CTX"),
   runtimeContext: {},
 };
 const history: Context["messages"] = [
@@ -157,7 +157,7 @@ it("keeps synthetic context rows and stored input media facts separate", () => {
   const summary: UserMessage = { ...user("Compaction summary"), synthetic: true };
   const kept = user("Kept input");
   expect(sanitize(model, [summary, kept]).messages).toEqual([summary, kept]);
-  const withMedia = { ...kept, __aurotrone: { mediaFacts: [{ path: "stored.png" }] } };
+  const withMedia = { ...kept, __max: { mediaFacts: [{ path: "stored.png" }] } };
   const extension: UserMessage = { ...user("Extension context"), synthetic: true };
   expect(sanitize(model, [withMedia, extension]).messages).toEqual([withMedia, extension]);
 });
@@ -186,7 +186,7 @@ it("frames only the operator update when Bedrock extends a silent user turn", ()
   const bedrock = { ...model, api: "bedrock-converse-stream" };
   const runtime = {
     ...carrier,
-    content: "Aurotrone runtime context:\nEarlier guidance\nEnd Aurotrone runtime context.",
+    content: "Max runtime context:\nEarlier guidance\nEnd Max runtime context.",
   };
   const update: UserMessage = {
     ...user("System prompt update. Use the new rule."),
@@ -207,7 +207,7 @@ it("frames only the operator update when Bedrock extends a silent user turn", ()
         { type: "text", text: "Next turn" },
         {
           type: "text",
-          text: "Aurotrone runtime context:\nSystem prompt update. Use the new rule.\nEnd Aurotrone runtime context.",
+          text: "Max runtime context:\nSystem prompt update. Use the new rule.\nEnd Max runtime context.",
         },
       ],
     },
@@ -219,7 +219,7 @@ it("frames only the operator update when Bedrock extends a silent user turn", ()
       content: [
         {
           type: "text",
-          text: "Aurotrone runtime context:\nSystem prompt update. Use the new rule.\nEnd Aurotrone runtime context.",
+          text: "Max runtime context:\nSystem prompt update. Use the new rule.\nEnd Max runtime context.",
         },
         { type: "text", text: current.content },
       ],

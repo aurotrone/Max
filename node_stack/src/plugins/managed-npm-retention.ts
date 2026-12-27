@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { safePathSegmentHashed } from "../infra/install-safe-path.js";
@@ -14,7 +14,7 @@ import {
 import { RETAINED_MANAGED_NPM_KEEP_FILES_REASON } from "./managed-npm-retention-contract.js";
 import { listPluginNpmProjectCandidatesSync } from "./npm-project-roots.js";
 
-const RETAINED_MANAGED_NPM_INSTALL_MARKER_DIR = ".aurotrone-retained-npm-installs";
+const RETAINED_MANAGED_NPM_INSTALL_MARKER_DIR = ".max-retained-npm-installs";
 
 export async function hasRetainedManagedNpmInstallCandidates(
   env?: NodeJS.ProcessEnv,

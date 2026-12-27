@@ -2,12 +2,12 @@ import { spawn, type SpawnOptions } from "node:child_process";
 import {
   ensureManagedCrabboxBinary,
   resolveCrabboxBinary,
-} from "@aurotrone/crabbox-provider/cli-runtime-api.js";
+} from "@max/crabbox-provider/cli-runtime-api.js";
 import {
   isRecord,
   normalizeOptionalString as trimToValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shellEscapeBackslash as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { shellEscapeBackslash as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
 import { isTruthyOptIn } from "../mantis-options.runtime.js";
 
 const SOURCE_BUILD_MIN_MEMORY_MIB = 16 * 1024;
@@ -28,24 +28,24 @@ function resolveMantisCrabboxLeaseOptions(
 ) {
   return {
     provider:
-      trimToValue(opts.provider) ?? trimToValue(env.AUROTRONE_MANTIS_CRABBOX_PROVIDER) ?? "hetzner",
+      trimToValue(opts.provider) ?? trimToValue(env.MAX_MANTIS_CRABBOX_PROVIDER) ?? "hetzner",
     machineClass:
       trimToValue(opts.machineClass) ??
-      trimToValue(env.AUROTRONE_MANTIS_CRABBOX_CLASS) ??
+      trimToValue(env.MAX_MANTIS_CRABBOX_CLASS) ??
       defaults.machineClass ??
       "beast",
     idleTimeout:
       trimToValue(opts.idleTimeout) ??
-      trimToValue(env.AUROTRONE_MANTIS_CRABBOX_IDLE_TIMEOUT) ??
+      trimToValue(env.MAX_MANTIS_CRABBOX_IDLE_TIMEOUT) ??
       defaults.idleTimeout ??
       "60m",
     ttl:
       trimToValue(opts.ttl) ??
-      trimToValue(env.AUROTRONE_MANTIS_CRABBOX_TTL) ??
+      trimToValue(env.MAX_MANTIS_CRABBOX_TTL) ??
       defaults.ttl ??
       "120m",
-    leaseId: trimToValue(opts.leaseId) ?? trimToValue(env.AUROTRONE_MANTIS_CRABBOX_LEASE_ID),
-    keepLease: opts.keepLease ?? (defaults.keepLease || isTruthyOptIn(env.AUROTRONE_MANTIS_KEEP_VM)),
+    leaseId: trimToValue(opts.leaseId) ?? trimToValue(env.MAX_MANTIS_CRABBOX_LEASE_ID),
+    keepLease: opts.keepLease ?? (defaults.keepLease || isTruthyOptIn(env.MAX_MANTIS_KEEP_VM)),
   };
 }
 
@@ -132,8 +132,8 @@ export async function resolveCrabboxBin(params: {
 }) {
   const candidate = resolveCrabboxBinary({
     cwd: params.repoRoot,
-    explicit: trimToValue(params.explicit) ?? trimToValue(params.env.AUROTRONE_MANTIS_CRABBOX_BIN),
-    aurotroneRoot: params.repoRoot,
+    explicit: trimToValue(params.explicit) ?? trimToValue(params.env.MAX_MANTIS_CRABBOX_BIN),
+    maxRoot: params.repoRoot,
     pathEnv: params.env.PATH,
   });
   const { binary } = await ensureManagedCrabboxBinary({

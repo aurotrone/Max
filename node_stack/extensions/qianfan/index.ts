@@ -1,7 +1,7 @@
-import { getEmbeddingProvider } from "aurotrone/plugin-sdk/embedding-providers";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { getEmbeddingProvider } from "max/plugin-sdk/embedding-providers";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import { applyQianfanConfig, QIANFAN_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { QIANFAN_BASE_URL } from "./provider-catalog.js";
 
 const PROVIDER_ID = "qianfan";
@@ -33,7 +33,7 @@ export default defineSingleProviderPluginEntry({
         ) ?? model,
       async create(options) {
         const { resolveRemoteEmbeddingBearerClient } =
-          await import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings");
+          await import("max/plugin-sdk/memory-core-host-engine-embeddings");
         const adapter = getEmbeddingProvider("openai-compatible", options.config);
         if (!adapter) {
           throw new Error("The OpenAI-compatible embedding provider is unavailable.");

@@ -4,8 +4,8 @@ import http, { type IncomingHttpHeaders } from "node:http";
 import path from "node:path";
 import { buffer as readResponseBuffer } from "node:stream/consumers";
 import { deserialize } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
@@ -13,11 +13,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ReplyMediaAttachment } from "../auto-reply/reply-payload.js";
 import * as brokerReply from "../infra/sqlite-worker-broker-reply.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   insertManagedImageRecord,
   MANAGED_OUTGOING_ORIGINALS_SUBDIR,
@@ -178,18 +178,18 @@ export async function requireManagedOriginalPath(
 }
 
 export function prepareAgentSessionStore(stateDir: string, agentId: string): void {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneAgentDatabase({ agentId, env });
-  closeAurotroneAgentDatabasesForTest();
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  openMaxAgentDatabase({ agentId, env });
+  closeMaxAgentDatabasesForTest();
 }
 
 export async function prepareManagedSessionStore(stateDir: string): Promise<string> {
-  closeAurotroneAgentDatabasesForTest();
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  closeMaxAgentDatabasesForTest();
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const storePath = path.join(stateDir, "sessions.sqlite");
   const scope = { agentId: "main", env, sessionKey: "agent:main:main", storePath };
   await replaceTestSessionEntry(scope, { sessionId: "sess-1", updatedAt: Date.now() });
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const { loadExactSessionEntryReadOnlyResult } =
     await import("../config/sessions/session-accessor.sqlite-entry-availability.js");
   expect(loadExactSessionEntryReadOnlyResult(scope)).toMatchObject({
@@ -213,10 +213,10 @@ export function usePreparedManagedImageState(params: {
   const suiteDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       if (stateDir) {
-        await closeAurotroneStateDatabaseByPathAsync(
-          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+        await closeMaxStateDatabaseByPathAsync(
+          resolveMaxStateSqlitePath({ MAX_STATE_DIR: stateDir }),
         );
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
       }
       cleanup();
     }),

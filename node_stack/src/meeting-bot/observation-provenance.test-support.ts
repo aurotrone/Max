@@ -44,7 +44,7 @@ export const TEST_MEETING_PLATFORM_METADATA = {
     workingResponseLabel: "participant",
     extraSystemPrompt: "",
   },
-  session: { idPrefix: "test", participantIdentity: () => "Aurotrone" },
+  session: { idPrefix: "test", participantIdentity: () => "Max" },
 } satisfies MeetingPlatformRuntimeMetadata;
 
 export const TEST_MEETING_PLATFORM_ADAPTER = MeetingPlatformAdapter.create<

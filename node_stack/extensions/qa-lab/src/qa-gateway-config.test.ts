@@ -58,7 +58,7 @@ describe("buildQaGatewayConfig", () => {
     },
   );
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "scopes registered and explicit observers to the active mock route (%s)",
     (forcedRuntime) => {
       const baseUrl = "http://127.0.0.1:44080";
@@ -93,7 +93,7 @@ describe("buildQaGatewayConfig", () => {
         expect(
           cfg.models?.providers?.openai?.request?.headers?.[QA_SESSION_OBSERVER_HEADER],
         ).toBeUndefined();
-        if (forcedRuntime === "aurotrone") {
+        if (forcedRuntime === "max") {
           expect(
             cfg.models?.providers?.["mock-openai"]?.models.find(
               (model) => model.id === "gpt-5.6-luna",
@@ -199,7 +199,7 @@ describe("buildQaGatewayConfig", () => {
     expect(cfg.plugins?.entries?.openai).toEqual({ enabled: true });
   });
 
-  it.each(["aurotrone", "codex"] as const)(
+  it.each(["max", "codex"] as const)(
     "pins configured %s cells through model runtime policy",
     (runtime) => {
       const cfg = buildConfig({
@@ -261,7 +261,7 @@ describe("buildQaGatewayConfig", () => {
 
   it("merges dynamic qa-lab origins without dropping the built control ui root", () => {
     const cfg = buildConfig({
-      controlUiRoot: "/tmp/aurotrone/dist/control-ui",
+      controlUiRoot: "/tmp/max/dist/control-ui",
       controlUiAllowedOrigins: [
         " http://127.0.0.1:60196 ",
         "  ",
@@ -273,7 +273,7 @@ describe("buildQaGatewayConfig", () => {
 
     expect(cfg.gateway?.controlUi).toMatchObject({
       enabled: true,
-      root: "/tmp/aurotrone/dist/control-ui",
+      root: "/tmp/max/dist/control-ui",
       allowedOrigins: [
         "http://127.0.0.1:18789",
         "http://localhost:18789",

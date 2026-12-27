@@ -3,25 +3,25 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { stripVTControlCharacters } from "node:util";
 import { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resolveSessionTranscriptsDirForAgent as resolveTestSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveSessionTranscriptsDirForAgent as resolveTestSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-runtime-core";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { closeAurotroneAgentDatabasesForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { resolveMaxAgentSqlitePath } from "max/plugin-sdk/sqlite-runtime";
+import { closeMaxAgentDatabasesForTest } from "max/plugin-sdk/sqlite-runtime-testing";
 import {
   firstWrittenJsonArg as jsonValue,
   spyRuntimeErrors,
   spyRuntimeJson,
   spyRuntimeLogs,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { openMemoryCoreStateStore } from "./memory-core-state-store.js";
 import type { MemoryForgetReport } from "./memory-forget-report.js";
@@ -70,7 +70,7 @@ async function seedCliBackfillTranscript(
         role: "user",
         content: `CLI lifecycle note for ${day}`,
         timestamp: `${day}T12:00:00.000Z`,
-        __aurotrone: { senderIsOwner: true },
+        __max: { senderIsOwner: true },
       },
     });
   }
@@ -80,16 +80,16 @@ async function seedCliBackfillTranscript(
 vi.mock("./memory-forget.js", () => ({ forgetMemoryEntries }));
 
 vi.mock("./memory/index.js", () => ({ getMemorySearchManager }));
-vi.mock("aurotrone/plugin-sdk/memory-core-host-runtime-cli", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-runtime-cli")>()),
+vi.mock("max/plugin-sdk/memory-core-host-runtime-cli", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/memory-core-host-runtime-cli")>()),
   resolveCommandSecretRefsViaGateway,
 }));
-vi.mock("aurotrone/plugin-sdk/memory-core-host-runtime-core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-runtime-core")>()),
+vi.mock("max/plugin-sdk/memory-core-host-runtime-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/memory-core-host-runtime-core")>()),
   resolveDefaultAgentId,
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   captureRuntimeConfigAsyncReader: () => async () => {
     const cfg = getRuntimeConfig();
     setRuntimeConfigSnapshot(cfg);
@@ -98,8 +98,8 @@ vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) =
 }));
 
 let registerMemoryCli: typeof import("./cli.js").registerMemoryCli;
-let defaultRuntime: typeof import("aurotrone/plugin-sdk/memory-core-host-runtime-cli").defaultRuntime;
-let setVerbose: typeof import("aurotrone/plugin-sdk/memory-core-host-runtime-cli").setVerbose;
+let defaultRuntime: typeof import("max/plugin-sdk/memory-core-host-runtime-cli").defaultRuntime;
+let setVerbose: typeof import("max/plugin-sdk/memory-core-host-runtime-cli").setVerbose;
 let fixtureRoot = "";
 let workspaceFixtureRoot = "";
 let workspaceCaseId = 0;
@@ -109,7 +109,7 @@ const { createTempWorkspace } = createMemoryCoreTestHarness();
 beforeAll(async () => {
   ({ registerMemoryCli } = await import("./cli.js"));
   ({ defaultRuntime, setVerbose } =
-    await import("aurotrone/plugin-sdk/memory-core-host-runtime-cli"));
+    await import("max/plugin-sdk/memory-core-host-runtime-cli"));
   fixtureRoot = await createTempWorkspace("memory-cli-fixtures-");
   workspaceFixtureRoot = path.join(fixtureRoot, "workspace");
   await fs.mkdir(workspaceFixtureRoot, { recursive: true });
@@ -128,7 +128,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -148,7 +148,7 @@ function memoryStatus(overrides: Record<string, unknown> = {}) {
     files: 0,
     chunks: 0,
     dirty: false,
-    workspaceDir: "/tmp/aurotrone",
+    workspaceDir: "/tmp/max",
     dbPath: "/tmp/memory.sqlite",
     provider: "openai",
     model: "text-embedding-3-small",
@@ -210,7 +210,7 @@ const configuredAgents = {
   agents: { ownership: "explicit" as const, entries: { main: {}, ops: {} } },
 };
 
-function indexConfig(workspace: string, search: Record<string, unknown> = {}): AurotroneConfig {
+function indexConfig(workspace: string, search: Record<string, unknown> = {}): MaxConfig {
   return {
     agents: { defaults: { workspace }, entries: { main: {} } },
     memory: {
@@ -245,13 +245,13 @@ it("resets and rebuilds the real index without changing canonical session bytes 
     path.join(workspaceDir, "MEMORY.md"),
     "# Memory\nThe observatory uses a copper telescope.\n",
   );
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const cfg = indexConfig(workspaceDir);
   getRuntimeConfig.mockReturnValue(cfg);
   await seedCliBackfillTranscript("reset-survivor", ["2026-01-01"]);
   const actualMemory = await useRealManager();
   await run("index --agent main");
-  const db = new DatabaseSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }));
+  const db = new DatabaseSync(resolveMaxAgentSqlitePath({ agentId: "main" }));
   try {
     db.exec("ALTER TABLE session_pending_inputs DROP COLUMN consumed_event_id");
     const pendingInputSchema = () =>
@@ -298,14 +298,14 @@ it("resets and rebuilds the real index without changing canonical session bytes 
 
 it("requires reset confirmation and does not create missing agent databases", async () => {
   const stateDir = path.join(fixtureRoot, `missing-reset-${workspaceCaseId++}`);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   getRuntimeConfig.mockReturnValue(configuredAgents);
   await expect(run("reset")).rejects.toThrow("--yes");
   const log = spyRuntimeLogs(defaultRuntime);
   await run("reset --yes");
   for (const agentId of ["main", "ops"]) {
     expect(log).toHaveBeenCalledWith(`No memory index to reset (${agentId}).`);
-    await expectPathMissing(resolveAurotroneAgentSqlitePath({ agentId }));
+    await expectPathMissing(resolveMaxAgentSqlitePath({ agentId }));
   }
   expect(getMemorySearchManager).not.toHaveBeenCalled();
   expect(resolveCommandSecretRefsViaGateway).not.toHaveBeenCalled();
@@ -385,7 +385,7 @@ it("forwards repeated forget selectors and reports quoted lines and curated writ
 });
 
 it.each([
-  ["nope-zzz", 'Unknown agent id "nope-zzz". Run aurotrone agents list to see configured agents.'],
+  ["nope-zzz", 'Unknown agent id "nope-zzz". Run max agents list to see configured agents.'],
   ["", "--agent must not be blank"],
 ])("rejects invalid explicit agent %j before acquisition", async (agentId, message) => {
   getRuntimeConfig.mockReturnValue(configuredAgents);
@@ -395,8 +395,8 @@ it.each([
 
 it("drains admitted session backfill in one apply command with search disabled", async () => {
   const workspaceDir = path.join(workspaceFixtureRoot, `session-backfill-${workspaceCaseId++}`);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(workspaceDir, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(workspaceDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(workspaceDir, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(workspaceDir, "max.json"));
   await fs.mkdir(workspaceDir, { recursive: true });
   await useRealManager();
   getRuntimeConfig.mockReturnValue({
@@ -540,9 +540,9 @@ it("keeps newer-index upgrade advice in registered deep status without reindexin
         indexIdentity: {
           status: "mismatched",
           reason:
-            "the index was written by a newer Aurotrone version; upgrade Aurotrone or reindex explicitly",
+            "the index was written by a newer Max version; upgrade Max or reindex explicitly",
           code: "provenance_version",
-          owner: "aurotrone",
+          owner: "max",
           versionOrder: "newer",
         },
       },
@@ -551,9 +551,9 @@ it("keeps newer-index upgrade advice in registered deep status without reindexin
   );
   const log = spyRuntimeLogs(defaultRuntime);
   await run("status --deep");
-  expectLogged(log, "upgrade Aurotrone or reindex explicitly", "Vector search: paused");
+  expectLogged(log, "upgrade Max or reindex explicitly", "Vector search: paused");
   expectNotLogged(log, "paused until memory is rebuilt");
-  expectLogged(log, "aurotrone memory status --index --agent main", "provider cost");
+  expectLogged(log, "max memory status --index --agent main", "provider cost");
   expect(probeEmbeddingAvailability).toHaveBeenCalledOnce();
   expect(sync).not.toHaveBeenCalled();
 });
@@ -642,7 +642,7 @@ it("fans JSON status out to every keyed agent entry", async () => {
       status: () =>
         memoryStatus({
           workspaceDir: undefined,
-          dbPath: `/state/agents/${agentId}/agent/aurotrone-agent.sqlite`,
+          dbPath: `/state/agents/${agentId}/agent/max-agent.sqlite`,
         }),
       close: vi.fn(async () => {}),
     },
@@ -657,7 +657,7 @@ it("fans JSON status out to every keyed agent entry", async () => {
     const payload = jsonValue<Array<{ agentId: string; status: { dbPath: string } }>>(json);
     expect(payload?.map(({ agentId }) => agentId)).toEqual(agentIds);
     expect(payload?.map(({ status }) => status.dbPath)).toEqual(
-      agentIds.map((agentId) => `/state/agents/${agentId}/agent/aurotrone-agent.sqlite`),
+      agentIds.map((agentId) => `/state/agents/${agentId}/agent/max-agent.sqlite`),
     );
     const storeOptions = { namespace: "cli-status-regression", maxEntries: 1 };
     expect(openMemoryCoreStateStore(storeOptions)).toBe(keyedStore);
@@ -757,7 +757,7 @@ it.each([
     }));
     const log = spyRuntimeLogs(defaultRuntime);
     const error = spyRuntimeErrors(defaultRuntime);
-    const owner = await import("aurotrone/plugin-sdk/cli-state-owner");
+    const owner = await import("max/plugin-sdk/cli-state-owner");
     const runWithOwner = owner.runWithLocalStateOwner;
     vi.spyOn(owner, "runWithLocalStateOwner").mockImplementationOnce((options) =>
       runWithOwner({
@@ -971,6 +971,6 @@ it("qualifies json search results when the index remains stale", async () => {
     stale: true,
     warning: `Memory index is stale: ${reason} (owner: configuration, code: model). Search results may be incomplete.`,
     action:
-      "Run: aurotrone memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
+      "Run: max memory status --index --agent main. Rebuilding may call the configured embedding provider and can incur provider cost.",
   });
 });

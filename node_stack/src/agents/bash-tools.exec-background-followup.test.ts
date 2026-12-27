@@ -3,7 +3,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import {
   afterAll,
   afterEach,
@@ -25,7 +25,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import * as sessionReads from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { removeCronRunContinuationSessionIfIdle } from "../cron/run-continuation-cleanup.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../infra/agent-run-registry.js";
 import { withExecRequestTurn } from "../infra/exec-request-context.js";
@@ -39,19 +39,19 @@ import {
   type SystemEvent,
 } from "../infra/system-events.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
-import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
-import type { AurotronePluginToolFactory } from "../plugins/tool-types.js";
+import type { MaxPluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { MaxPluginToolFactory } from "../plugins/tool-types.js";
 import * as owedResults from "../sessions/owed.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { readAdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { captureExecRequestCancellation } from "./bash-process-control.js";
@@ -75,7 +75,7 @@ import {
 import { createProcessTool } from "./bash-tools.process.js";
 import type { RunEmbeddedAgentParams } from "./embedded-agent-runner/run/params.js";
 import { runEmbeddedAgent } from "./embedded-agent.js";
-import { createRequesterYieldCallback } from "./aurotrone-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "./max-tools.requester-yield.js";
 import {
   preparePluginToolExecutionCapabilities,
   type PluginToolExecutionCapabilities,
@@ -95,9 +95,9 @@ await Promise.all([
   ),
 ]);
 
-let reviewFactory: AurotronePluginToolFactory<2>;
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let reviewFactory: MaxPluginToolFactory<2>;
+let state: MaxTestState;
+let config: MaxConfig;
 const receipts: sessionEvents.SessionEventReceipt[] = [];
 const cronInvocation = () => new Map([["nightly", { nextCheckEnabled: false }]]);
 const enqueue = sessionEvents.enqueueSessionEventForHost;
@@ -105,7 +105,7 @@ const WAKE_WAIT = { timeout: 5_000 };
 
 beforeAll(async () => {
   const { default: autoreview } = await loadBundledPluginFacade<{
-    default: AurotronePluginDefinition;
+    default: MaxPluginDefinition;
   }>({ pluginId: "autoreview", artifactBasename: "index.js" });
   autoreview.register!(
     createTestPluginApi({
@@ -116,15 +116,15 @@ beforeAll(async () => {
       },
     }),
   );
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "exec-followup",
-    env: { AUROTRONE_TEST_FAST: "0" },
+    env: { MAX_TEST_FAST: "0" },
   });
   config = completionConfig(state.workspaceDir);
   const models = expectDefined(config.agents?.defaults?.models, "completion fixture models");
-  models["mock-openai/admin-only"] = { agentRuntime: { id: "aurotrone" } };
+  models["mock-openai/admin-only"] = { agentRuntime: { id: "max" } };
   await state.writeConfig(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
 });
 
 beforeEach(() => {
@@ -1185,7 +1185,7 @@ test("reports manual collection after destination capture fails, then recovers o
   sessionChanges.invalidate({
     agentId: "main",
     sessionKey,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
     factsInvalidated: true,
   });
   let faults = 0;

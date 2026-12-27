@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { observeCronJobCommits } from "../../../test/helpers/cron/runtime-mutation.js";
 import { createCronRegressionState } from "../../../test/helpers/cron/service-regression-fixtures.js";
@@ -6,7 +6,7 @@ import { createOperationalRunInstanceRef } from "../../agents/admitted-run-conte
 import { CronService } from "../../cron/service.js";
 import { loadCronStore, saveCronStore } from "../../cron/store.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import {
   createCronCreatorAuthorityRunScope,
@@ -35,7 +35,7 @@ function readScope(overrides: Partial<AgentRuntimeIdentity>) {
 it.each(["before dispatch", "after commit"] as const)(
   "handles creator revocation %s without misreporting the stored update",
   async (revocation) => {
-    await withAurotroneTestState({ label: "cron-creator-commit-authority" }, async (fixture) => {
+    await withMaxTestState({ label: "cron-creator-commit-authority" }, async (fixture) => {
       const storePath = fixture.statePath("cron", "jobs.json");
       const job = createCronJob({ payload: { kind: "agentTurn", message: "creator" } });
       await saveCronStore(storePath, { version: 1, jobs: [job] });
@@ -112,7 +112,7 @@ it.each([
 ] as const)(
   "keeps %s origin when the owner edits an account-scoped job through management",
   async (_label, turnOrigin, turnSourceChannel) => {
-    await withAurotroneTestState({ label: "cron-management-origin" }, async (fixture) => {
+    await withMaxTestState({ label: "cron-management-origin" }, async (fixture) => {
       const storePath = fixture.statePath("cron", "jobs.json");
       const ownerSessionKey = "agent:main:whatsapp:work:direct:owner";
       const job = createCronJob({

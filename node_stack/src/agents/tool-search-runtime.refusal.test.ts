@@ -94,7 +94,7 @@ it.each(["call", "callExactId", "callValue", "callExactValue"] as const)(
   async (method) => {
     const f = fixture();
     const runtime = runtimeFor(f.gated);
-    const id = method === "call" || method === "callValue" ? "records" : "aurotrone:core:records";
+    const id = method === "call" || method === "callValue" ? "records" : "max:core:records";
     const input = { operation: "list" };
     const options = { parentToolCallId: "cell" };
     if (method === "call" || method === "callExactId") {

@@ -2,8 +2,8 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { isRecord } from "../utils.js";
 import {
   TimeoutSecondsFieldSchema,

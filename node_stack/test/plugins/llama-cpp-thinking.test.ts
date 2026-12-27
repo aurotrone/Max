@@ -1,6 +1,6 @@
 import { json } from "node:stream/consumers";
-import { completeSimple } from "aurotrone/plugin-sdk/llm";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { completeSimple } from "max/plugin-sdk/llm";
+import { withServer } from "max/plugin-sdk/test-env";
 import { assert, expect, it } from "vitest";
 import llamaCppPlugin from "../../extensions/llama-cpp/index.js";
 import { modelCatalogRowToEntry } from "../../src/agents/model-catalog-entry.js";
@@ -62,7 +62,7 @@ it("admits explicit low for a discovered template switch without enabling it by 
         cfg,
         provider,
         model: model.id,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [modelCatalogRowToEntry(model)],
       };
       for (const level of ["low", undefined] as const) {

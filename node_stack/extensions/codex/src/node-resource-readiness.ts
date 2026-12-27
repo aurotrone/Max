@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 
 export function createCodexNodeResourceReadiness(params: {
   required?: boolean;
@@ -29,7 +29,7 @@ export function createCodexNodeResourceReadiness(params: {
         }
       : undefined,
     settle(request: unknown) {
-      if (!isRecord(request) || request.method !== "aurotrone/resources/settle") {
+      if (!isRecord(request) || request.method !== "max/resources/settle") {
         return undefined;
       }
       params.signal.throwIfAborted();

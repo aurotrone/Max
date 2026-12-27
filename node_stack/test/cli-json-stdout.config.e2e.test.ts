@@ -14,15 +14,15 @@ import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
 it.each([false, true])("reports an out-of-range config array index (json=%s)", async (json) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     await writeJson(configPath, { browser: { enabled: false, extraArgs: ["--lang=en-US"] } });
     const run = (selector: string) =>
       runBuiltCli(
         tempHome,
         ["config", "get", selector, ...(json ? ["--json"] : [])],
         {
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: path.join(tempHome, "state"),
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: path.join(tempHome, "state"),
           TMPDIR: tempHome,
           TMP: tempHome,
           TEMP: tempHome,
@@ -51,10 +51,10 @@ it.each([false, true])("reports an out-of-range config array index (json=%s)", a
 
 it.each([
   { name: "routed agents list", overrides: {} },
-  { name: "Commander agents list", overrides: { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } },
+  { name: "Commander agents list", overrides: { MAX_DISABLE_ROUTE_FIRST: "1" } },
 ])("drains large invalid-config JSON for $name", async ({ overrides }) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     const agentIds = Array.from({ length: 16_384 }, (_, index) => `agent_${index}`);
     const config = JSON.stringify({
       agents: {
@@ -68,8 +68,8 @@ it.each([
       tempHome,
       ["agents", "list", "--json"],
       {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: path.join(tempHome, "state"),
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: path.join(tempHome, "state"),
         ...overrides,
       },
       { inheritEnvironment: false },
@@ -81,9 +81,9 @@ it.each([
       ok: false,
       error: {
         type: "cli_error",
-        message: expect.stringContaining("Aurotrone config is invalid:"),
+        message: expect.stringContaining("Max config is invalid:"),
       },
-      repairHint: "Run `aurotrone doctor --fix` to repair, then retry.",
+      repairHint: "Run `max doctor --fix` to repair, then retry.",
       issues: agentIds.map((id) => ({
         path: `agents.entries.${id}.workspace`,
         message: "Invalid input: expected string, received number",
@@ -100,7 +100,7 @@ it.each([
   ["nodes", "canvas", "snapshot", "--json"],
 ])("reports invalid config before discovering plugin command %s", async (...args) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     const stateDir = path.join(tempHome, "state");
     await writeJson(configPath, { gateway: { port: "invalid-port" } });
 
@@ -108,8 +108,8 @@ it.each([
       tempHome,
       args,
       {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
       },
       { inheritEnvironment: false },
     );
@@ -121,16 +121,16 @@ it.each([
       error: { type: "cli_error", message: expect.stringContaining("Invalid config at") },
     });
     expect(result.stdout).toContain("gateway.port");
-    expect(result.stderr).toContain("aurotrone doctor");
-    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
+    expect(result.stderr).toContain("max doctor");
+    await expectMissing(path.join(stateDir, "state", "max.sqlite"));
   });
 });
 
 it("prints the fallback schema when the root config is malformed", async () => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     const stateDir = path.join(home, "selected-state");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     const malformed = "{\n  gateway: { port: 18789 },\n";
     const unopened = "not a SQLite database";
     await fs.writeFile(configPath, malformed);
@@ -141,9 +141,9 @@ it("prints the fallback schema when the root config is malformed", async () => {
       home,
       ["config", "schema"],
       {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_TEST_FAST: undefined,
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_TEST_FAST: undefined,
         TMPDIR: home,
         TMP: home,
         TEMP: home,
@@ -163,7 +163,7 @@ it("prints the fallback schema when the root config is malformed", async () => {
     });
     expect(await fs.readFile(configPath, "utf8")).toBe(malformed);
     expect(await fs.readFile(databasePath, "utf8")).toBe(unopened);
-    expect(await fs.readdir(path.dirname(databasePath))).toEqual(["aurotrone.sqlite"]);
+    expect(await fs.readdir(path.dirname(databasePath))).toEqual(["max.sqlite"]);
   });
 });
 
@@ -171,19 +171,19 @@ it.each([
   cliCase("node identity --json", {
     overrides: {},
     error:
-      "no node device identity found (start the node host once with `aurotrone node run` or `aurotrone node install`)",
+      "no node device identity found (start the node host once with `max node run` or `max node install`)",
   }),
   cliCase("config get gateway.port --json", { overrides: {} }),
-  cliCase("config get gateway.port --json", { overrides: { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } }),
-  cliCase("config get gateway.port --json", { overrides: { AUROTRONE_NIX_MODE: "1" } }),
+  cliCase("config get gateway.port --json", { overrides: { MAX_DISABLE_ROUTE_FIRST: "1" } }),
+  cliCase("config get gateway.port --json", { overrides: { MAX_NIX_MODE: "1" } }),
   cliCase("config schema", { overrides: {} }),
-  cliCase("config schema", { overrides: { AUROTRONE_NIX_MODE: "1" } }),
+  cliCase("config schema", { overrides: { MAX_NIX_MODE: "1" } }),
   cliCase("config validate --json", { overrides: {} }),
-  cliCase("config validate --json", { overrides: { AUROTRONE_NIX_MODE: "1" } }),
+  cliCase("config validate --json", { overrides: { MAX_NIX_MODE: "1" } }),
 ])("does not initialize shared SQLite for $name", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "read-only-state");
-    const configPath = path.join(tempHome, "read-only-aurotrone.json");
+    const configPath = path.join(tempHome, "read-only-max.json");
     const config = `${JSON.stringify({
       gateway: {
         mode: "local",
@@ -193,7 +193,7 @@ it.each([
       plugins: { enabled: false },
       browser: { enabled: false },
       discovery: { mdns: { mode: "off" } },
-      logging: { file: path.join(stateDir, "aurotrone.log") },
+      logging: { file: path.join(stateDir, "max.log") },
     })}\n`;
     await fs.writeFile(configPath, config, "utf8");
     const { ino, mode, mtimeMs, ctimeMs } = await fs.stat(configPath);
@@ -204,10 +204,10 @@ it.each([
       tempHome,
       testCase.args,
       {
-        AUROTRONE_HOME: tempHome,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_TEST_FAST: undefined,
+        MAX_HOME: tempHome,
+        MAX_CONFIG_PATH: configPath,
+        MAX_STATE_DIR: stateDir,
+        MAX_TEST_FAST: undefined,
         TMPDIR: tmpDir,
         TMP: tmpDir,
         TEMP: tmpDir,
@@ -225,7 +225,7 @@ it.each([
     } else {
       expect(() => JSON.parse(result.stdout)).not.toThrow();
     }
-    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
+    await expectMissing(path.join(stateDir, "state", "max.sqlite"));
     expect(await fs.readFile(configPath, "utf8")).toBe(config);
     expect(await fs.stat(configPath)).toMatchObject({ ino, mode, mtimeMs, ctimeMs });
   });
@@ -243,7 +243,7 @@ it.each(
       name: "invalid configuration",
       config: { gateway: { bind: "not-a-supported-mode" } },
       key: "gateway.port",
-      message: "Aurotrone config is invalid",
+      message: "Max config is invalid",
       issues: expect.arrayContaining([
         expect.objectContaining({ path: "gateway.bind", message: expect.any(String) }),
       ]),
@@ -252,19 +252,19 @@ it.each(
     { ...testCase, overrides: {}, name: `routed ${testCase.name}` },
     {
       ...testCase,
-      overrides: { AUROTRONE_DISABLE_ROUTE_FIRST: "1" },
+      overrides: { MAX_DISABLE_ROUTE_FIRST: "1" },
       name: `Commander ${testCase.name}`,
     },
   ]),
 )("reports $name as JSON without creating state", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "read-only-state");
-    const configPath = path.join(tempHome, "read-only-aurotrone.json");
+    const configPath = path.join(tempHome, "read-only-max.json");
     await writeJson(configPath, testCase.config, true);
 
     const result = runBuiltCli(tempHome, ["config", "get", testCase.key, "--json"], {
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: stateDir,
       ...testCase.overrides,
     });
 
@@ -278,31 +278,31 @@ it.each(
       ...("issues" in testCase ? { issues: testCase.issues } : {}),
     });
     expect(result.stderr).toBe("");
-    await expectMissing(path.join(stateDir, "state", "aurotrone.sqlite"));
+    await expectMissing(path.join(stateDir, "state", "max.sqlite"));
   });
 });
 
 it.each([
-  { name: "default service", inheritedProfile: undefined, inheritedStateName: ".aurotrone" },
-  { name: "named service", inheritedProfile: "main", inheritedStateName: ".aurotrone-main" },
+  { name: "default service", inheritedProfile: undefined, inheritedStateName: ".max" },
+  { name: "named service", inheritedProfile: "main", inheritedStateName: ".max-main" },
 ])("resolves the requested profile from inherited $name state", async (inherited) => {
   await withCliHome(async (tempHome) => {
     const inheritedStateDir = path.join(tempHome, inherited.inheritedStateName);
     const result = runBuiltCli(tempHome, ["--profile", "work", "config", "file"], {
-      AUROTRONE_PROFILE: inherited.inheritedProfile,
-      AUROTRONE_STATE_DIR: inheritedStateDir,
-      AUROTRONE_CONFIG_PATH: path.join(inheritedStateDir, "aurotrone.json"),
+      MAX_PROFILE: inherited.inheritedProfile,
+      MAX_STATE_DIR: inheritedStateDir,
+      MAX_CONFIG_PATH: path.join(inheritedStateDir, "max.json"),
     });
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.trim()).toBe(path.join(tempHome, ".aurotrone-work", "aurotrone.json"));
-    await expectMissing(path.join(tempHome, ".aurotrone-work"));
+    expect(result.stdout.trim()).toBe(path.join(tempHome, ".max-work", "max.json"));
+    await expectMissing(path.join(tempHome, ".max-work"));
   });
 });
 
 it("keeps default-profile exec approvals untouched for a scratch-state config query", async () => {
   await withCliHome(async (tempHome) => {
-    const defaultStateDir = path.join(tempHome, ".aurotrone");
+    const defaultStateDir = path.join(tempHome, ".max");
     const scratchStateDir = path.join(tempHome, "scratch-state");
     const approvalsPath = path.join(defaultStateDir, "exec-approvals.json");
     const approvals = '{"version":1,"approvals":{"demo":true}}\n';
@@ -311,16 +311,16 @@ it("keeps default-profile exec approvals untouched for a scratch-state config qu
     await fs.writeFile(approvalsPath, approvals, "utf8");
 
     const result = runBuiltCli(tempHome, ["config", "file"], {
-      AUROTRONE_STATE_DIR: scratchStateDir,
+      MAX_STATE_DIR: scratchStateDir,
     });
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.trim()).toBe(path.join(scratchStateDir, "aurotrone.json"));
+    expect(result.stdout.trim()).toBe(path.join(scratchStateDir, "max.json"));
     await expect(fs.readFile(approvalsPath, "utf8")).resolves.toBe(approvals);
     await expectMissing(
       `${approvalsPath}.migrated`,
       path.join(scratchStateDir, "exec-approvals.json"),
-      path.join(scratchStateDir, "state", "aurotrone.sqlite"),
+      path.join(scratchStateDir, "state", "max.sqlite"),
     );
   });
 });
@@ -328,7 +328,7 @@ it("keeps default-profile exec approvals untouched for a scratch-state config qu
 it("keeps `config schema` stdout parseable at debug log level", async () => {
   await withCliHome(async (tempHome) => {
     const result = runBuiltCli(tempHome, ["config", "schema"], {
-      AUROTRONE_LOG_LEVEL: "debug",
+      MAX_LOG_LEVEL: "debug",
     });
 
     expect(result.status).toBe(0);
@@ -343,12 +343,12 @@ it("keeps `config schema` stdout parseable at debug log level", async () => {
 
 it("gives a manual recovery path for malformed config", async () => {
   await withCliHome(async (home) => {
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     const validate = () =>
       runBuiltCli(
         home,
         ["config", "validate", "--json"],
-        { AUROTRONE_CONFIG_PATH: configPath },
+        { MAX_CONFIG_PATH: configPath },
         {
           inheritEnvironment: false,
         },
@@ -370,11 +370,11 @@ it("gives a manual recovery path for malformed config", async () => {
 
 it("keeps `config validate --json` stdout parseable at debug log level", async () => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "aurotrone.json");
+    const configPath = path.join(tempHome, "max.json");
     await fs.writeFile(configPath, "{}", "utf8");
     const result = runBuiltCli(tempHome, ["config", "validate", "--json"], {
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_LOG_LEVEL: "debug",
+      MAX_CONFIG_PATH: configPath,
+      MAX_LOG_LEVEL: "debug",
     });
 
     expect(result.status).toBe(0);

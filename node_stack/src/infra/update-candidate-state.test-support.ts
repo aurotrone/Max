@@ -88,10 +88,10 @@ export function createStateSnapshotInput(root: string, stateDir: string, targetS
     config: {},
     env: {
       ...process.env,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_WORKSPACE_DIR: path.join(root, "workspace"),
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_WORKSPACE_DIR: path.join(root, "workspace"),
     },
   };
 }

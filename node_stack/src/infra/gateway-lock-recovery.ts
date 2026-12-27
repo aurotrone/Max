@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { z } from "zod";
 import { getProcessStartTime } from "../shared/pid-alive.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
 import { resolveLegacyGatewayLockPath } from "./gateway-lock-legacy.js";
 import {
@@ -200,7 +200,7 @@ export async function inspectGatewayLockRecovery(
   ) {
     files.unshift({ path: legacy.observed.path, observed: legacy.observed });
   }
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const postgres = isStatePostgres()
     ? await inspectPostgresGatewayRecovery(databasePath)
     : undefined;

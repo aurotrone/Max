@@ -97,7 +97,7 @@ it.each([
   "respects the swipe area and content ($modal, x=$startX, $target, native=$native, android=$android)",
   ({ modal, startX, android, native, target = "p", opens }) => {
     if (native) {
-      vi.stubGlobal("__AUROTRONE_NATIVE_WEB_CHROME__", true);
+      vi.stubGlobal("__MAX_NATIVE_WEB_CHROME__", true);
     }
     if (android) {
       vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Android 14)");

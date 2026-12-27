@@ -409,7 +409,7 @@
   - changed-files:
       - any-glob-to-any-file:
           - "docs/**"
-          - ".agents/skills/aurotrone-update/**"
+          - ".agents/skills/max-update/**"
 
 "cli":
   - changed-files:

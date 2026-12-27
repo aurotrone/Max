@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { pathExists } from "../infra/fs-safe.js";
 import { acquireGitSource } from "../infra/git-source.js";
@@ -254,7 +254,7 @@ export async function installPluginFromGitSpec(
     };
   };
   if (params.dryRun) {
-    return await withInstallWorkspace("aurotrone-git-plugin-", (tmpDir) =>
+    return await withInstallWorkspace("max-git-plugin-", (tmpDir) =>
       prepare(path.join(tmpDir, "repo")),
     );
   }

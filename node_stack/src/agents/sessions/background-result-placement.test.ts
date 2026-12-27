@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import * as transcriptSnapshot from "../../config/sessions/transcript-snapshot.js";
 import { resolveGlobalSet } from "../../shared/global-singleton.js";
@@ -11,7 +11,7 @@ import { SessionManager } from "./session-manager.js";
 import { toolResult } from "./session-message-fixtures.test-support.js";
 
 const listeners = resolveGlobalSet(
-  Symbol.for("aurotrone.internalSessionTranscriptListeners"),
+  Symbol.for("max.internalSessionTranscriptListeners"),
   "close-and-restart",
 );
 

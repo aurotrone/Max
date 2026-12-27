@@ -98,7 +98,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
         fs.chmodSync(directory, broaden ? 0o750 : 0o700);
       };
       const prepared = await fixture.prepare(() => {
-        packageModes(path.join(root, "stage/lib/node_modules/aurotrone"), false);
+        packageModes(path.join(root, "stage/lib/node_modules/max"), false);
       });
       const journal = openPackageActivationJournal(prepared.anchor);
       publishWithoutPathExchange();

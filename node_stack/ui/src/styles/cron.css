@@ -569,7 +569,7 @@
   fill: none;
 }
 
-.cron-tray-picker > aurotrone-select-picker {
+.cron-tray-picker > max-select-picker {
   min-width: 0;
 }
 

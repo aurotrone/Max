@@ -3,7 +3,7 @@ import type { AccessProgramFallback } from "../shared/access-program-notice.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const fallbacks = resolveGlobalSingleton(
-  Symbol.for("aurotrone.preparedAccessProgramFallbacks"),
+  Symbol.for("max.preparedAccessProgramFallbacks"),
   () => new WeakMap<object, AccessProgramFallback>(),
 );
 

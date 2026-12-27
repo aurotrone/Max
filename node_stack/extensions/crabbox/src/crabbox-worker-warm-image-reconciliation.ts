@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { parseCrabboxJson } from "./crabbox-worker-command.js";
 import { inspectWithContext } from "./crabbox-worker-provision-commands.js";
 import { WARM_IMAGE_COMMAND_TIMEOUT_MS } from "./crabbox-worker-timeouts.js";
@@ -161,7 +161,7 @@ export function createCrabboxWarmImageRetirement(dependencies: {
           retirementRetries.delete(generation);
         }
         dependencies.warn(
-          `Crabbox warm image checkpoint retirement (${operation.checkpointId} deletion obligation retained; retry during periodic maintenance or next warm-image-enabled worker teardown; inspect with aurotrone crabbox warm-images) failed: ${coerceErrorMessage(error)}`,
+          `Crabbox warm image checkpoint retirement (${operation.checkpointId} deletion obligation retained; retry during periodic maintenance or next warm-image-enabled worker teardown; inspect with max crabbox warm-images) failed: ${coerceErrorMessage(error)}`,
         );
       }
       return;

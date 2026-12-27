@@ -1,8 +1,8 @@
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "aurotrone/plugin-sdk/approval-gateway-runtime";
-import { formatApprovalDecisionLabel } from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-gateway-runtime";
+import { formatApprovalDecisionLabel } from "max/plugin-sdk/approval-runtime";
 import { updateGoogleChatMessage } from "./api.js";
 import { googleChatApprovalAuth } from "./approval-auth.js";
 import {
@@ -16,7 +16,7 @@ import {
 import type { WebhookTarget } from "./monitor-types.js";
 import type { GoogleChatCardV2, GoogleChatEvent } from "./types.js";
 
-const GOOGLECHAT_APPROVAL_CARD_ID = "aurotrone-approval";
+const GOOGLECHAT_APPROVAL_CARD_ID = "max-approval";
 function formatCanonicalOutcome(approval: ApprovalResolveResult["approval"]): string {
   if (approval.status === "allowed" || approval.status === "denied") {
     return formatApprovalDecisionLabel(approval.decision);

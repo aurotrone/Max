@@ -20,8 +20,8 @@ export type DevicePairingStoreState = {
   pairedByDeviceId: Record<string, PairedDevice>;
 };
 
-export type AurotroneIdNodePairingProvenance = {
-  approvedVia: "aurotrone-id-node";
+export type MaxIdNodePairingProvenance = {
+  approvedVia: "max-id-node";
   peerKey: string;
   authority:
     | { auroId: string; rootPub: string; listedSeq: number }
@@ -30,7 +30,7 @@ export type AurotroneIdNodePairingProvenance = {
 
 export type DeviceAuthToken = {
   token: string;
-  approval?: AurotroneIdNodePairingProvenance;
+  approval?: MaxIdNodePairingProvenance;
   role: string;
   scopes: string[];
   person?: {
@@ -55,7 +55,7 @@ export type PairedDeviceApprovalKind =
   | "trusted-proxy"
   | "remote-ingress"
   | "ssh-verified"
-  | "aurotrone-id-node"
+  | "max-id-node"
   | "bootstrap";
 
 export type PairedDeviceNodeSurface = {

@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { readAcpSessionEntryAsync } from "../../acp/runtime/session-meta.js";
 import { resolvePersistedOverrideModelRef } from "../../agents/model-selection.js";
@@ -8,7 +8,7 @@ import {
   resolveAgentMainSessionKey,
   resolveExplicitAgentSessionKey,
 } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   loadVoiceWakeRoutingConfig,
   resolveVoiceWakeRouteByTrigger,
@@ -46,7 +46,7 @@ import type { AgentTurnContext } from "./types.js";
 
 export async function prepareAgentContentPhase(params: {
   request: AgentRunRequest;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: AgentTurnContext;
   respond: GatewayRequestHandlerOptions["respond"];
   isRawModelRun: boolean;

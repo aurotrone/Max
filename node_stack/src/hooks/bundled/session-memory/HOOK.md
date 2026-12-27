@@ -1,15 +1,15 @@
 ---
 name: session-memory
 description: "Save session context to memory on manual or automatic reset"
-homepage: https://docs.aurotrone.ai/automation/hooks#session-memory
+homepage: https://docs.max.ai/automation/hooks#session-memory
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "💾",
         "events": ["command:new", "command:reset", "session:auto-reset"],
         "requires": { "config": ["workspace.dir"] },
-        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Aurotrone" }],
+        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Max" }],
       },
   }
 ---
@@ -60,7 +60,7 @@ With `llmSlug: true`, the configured model can generate descriptive slugs based 
 - A resolved agent workspace. Configure it with `agents.defaults.workspace` or
   `agents.entries.<id>.workspace` when the default is unsuitable. The descriptor's
   `workspace.dir` requirement is an internal eligibility marker, not an
-  `aurotrone.json` key to add.
+  `max.json` key to add.
 
 When `llmSlug` is enabled, the hook uses your configured LLM provider to generate slugs, so it works with any provider (Anthropic, OpenAI, etc.).
 
@@ -95,7 +95,7 @@ Example configuration:
 
 The hook automatically:
 
-- Uses your workspace directory (`~/.aurotrone/workspace` by default)
+- Uses your workspace directory (`~/.max/workspace` by default)
 - Uses timestamp slugs by default so reset handling stays fast
 - Uses `agents.defaults.userTimezone` for artifact dates and timestamps, with the host timezone as fallback
 - Runs memory capture in the background so replacement sessions are not delayed
@@ -108,7 +108,7 @@ The hook automatically:
 To disable this hook:
 
 ```bash
-aurotrone hooks disable session-memory
+max hooks disable session-memory
 ```
 
 Or explicitly disable its config entry, then restart the Gateway:

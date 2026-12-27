@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { readJson } from "../fixtures/common.mjs";
 
 const WATCH_CLIENT = Object.freeze({
-  id: "aurotrone-watchos",
+  id: "max-watchos",
   displayName: "Upgrade Survivor Watch",
   version: "2026.8.10",
   platform: "watchOS 11.5.0",

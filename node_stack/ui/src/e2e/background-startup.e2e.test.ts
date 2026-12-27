@@ -14,7 +14,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const suite = createControlUiE2eSuite({ name: "Personal background first-paint readiness" });
 
-const backgroundOf = (page: Page) => page.locator("aurotrone-session-background").first();
+const backgroundOf = (page: Page) => page.locator("max-session-background").first();
 const backgroundKind = (element: Locator) =>
   element.evaluate(
     (node) => (node as SessionBackground).context?.theme.settings.background?.source.kind,
@@ -52,7 +52,7 @@ suite.define(() => {
           page.on("request", (request) => {
             const pathname = new URL(request.url()).pathname;
             if (
-              pathname.includes("/__aurotrone__/users/background/") ||
+              pathname.includes("/__max__/users/background/") ||
               /(?:auro|knot|dash|absolutely|tide|beacon|phosphor|crt|manuscript|rose|miami|custom)-(?:dark|light).*\.webp$/u.test(
                 pathname,
               )
@@ -77,7 +77,7 @@ suite.define(() => {
             if (choice === "none") {
               await expect.poll(() => backgroundKind(backgroundOf(page))).toBe("none");
             }
-            if (choice === "absent" && !reload && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (choice === "absent" && !reload && process.env.MAX_CAPTURE_UI_PROOF === "1") {
               const frame = await takeControlUiScreenshotFrame(
                 page,
                 shell,

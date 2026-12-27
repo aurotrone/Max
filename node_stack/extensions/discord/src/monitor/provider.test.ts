@@ -1,13 +1,13 @@
 import { EventEmitter } from "node:events";
-import { IncognitoSessionSyncAccessError } from "aurotrone/plugin-sdk/acp-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { IncognitoSessionSyncAccessError } from "max/plugin-sdk/acp-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscordError, RateLimitError, RequestClient } from "../internal/rest.js";
 import { firstMockArg } from "../test-support/mock-calls.js";
@@ -81,7 +81,7 @@ describe("monitorDiscordProvider", () => {
     });
   };
   function configureAccount(
-    config: NonNullable<AurotroneConfig["channels"]>["discord"] = {},
+    config: NonNullable<MaxConfig["channels"]>["discord"] = {},
     token = "MTIz.abc.def",
   ) {
     resolveDiscordAccountMock.mockReturnValue({

@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { startBrowserPairRequestInWorker as start } from "./device-pairing-browser-code.worker.js";
 
-let database: ReturnType<typeof openAurotroneStateDatabase>;
+let database: ReturnType<typeof openMaxStateDatabase>;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
     await closeStateDatabaseForTest();
@@ -13,8 +13,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 beforeAll(() => {
-  database = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("browser-pair-") },
+  database = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: tempDirs.make("browser-pair-") },
   });
 });
 

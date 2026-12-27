@@ -45,7 +45,7 @@ Use `configContracts` for manifest-owned config behavior that generic core helpe
 | `argvPaths`                   | No       | `(string \| object)[]` | Executable argument paths relative to `plugins.entries.<id>.config`. See [argvPaths entries](#argvpaths-entries).                                                                                                                      |
 | `compatibilityMigrationPaths` | No       | `string[]`             | Root-relative config paths that indicate this plugin's setup-time compatibility migrations might apply. Lets generic runtime config reads skip every plugin setup surface when the config never references the plugin.                 |
 | `compatibilityRuntimePaths`   | No       | `string[]`             | Root-relative compatibility paths this plugin can service during runtime before plugin code fully activates. Use this for legacy surfaces that should narrow bundled candidate sets without importing every compatible plugin runtime. |
-| `dangerousFlags`              | No       | `object[]`             | Config literals that `aurotrone doctor` should flag as insecure or dangerous when enabled. See [dangerousFlags entries](#dangerousflags-entries).                                                                                       |
+| `dangerousFlags`              | No       | `object[]`             | Config literals that `max doctor` should flag as insecure or dangerous when enabled. See [dangerousFlags entries](#dangerousflags-entries).                                                                                       |
 | `secretInputs`                | No       | `object`               | Config paths under `plugins.entries.<id>.config` for SecretRef migration, audit, startup materialization, and optional runtime owner isolation. See [secretInputs paths](#secretinputs-paths).                                         |
 
 ### argvPaths entries
@@ -84,7 +84,7 @@ Concrete paths preserve literal record keys and array indices: `headers["X.Trace
 
 ## secretProviderIntegrations reference
 
-Use `secretProviderIntegrations` when a plugin can publish a reusable SecretRef exec provider preset. Aurotrone reads this metadata before plugin runtime loads, stores plugin ownership in `secrets.providers.<alias>.pluginIntegration`, and leaves actual secret resolution to the SecretRef runtime. Presets are exposed only for bundled plugins and installed plugins discovered from the managed plugin install roots, such as git and AuroHub installs.
+Use `secretProviderIntegrations` when a plugin can publish a reusable SecretRef exec provider preset. Max reads this metadata before plugin runtime loads, stores plugin ownership in `secrets.providers.<alias>.pluginIntegration`, and leaves actual secret resolution to the SecretRef runtime. Presets are exposed only for bundled plugins and installed plugins discovered from the managed plugin install roots, such as git and AuroHub installs.
 
 ```json
 {
@@ -100,9 +100,9 @@ Use `secretProviderIntegrations` when a plugin can publish a reusable SecretRef 
 }
 ```
 
-The map key is the integration id. If `providerAlias` is omitted, Aurotrone uses the integration id as the SecretRef provider alias. Provider aliases must match the normal SecretRef provider alias pattern, for example `team-secrets` or `onepassword-work`.
+The map key is the integration id. If `providerAlias` is omitted, Max uses the integration id as the SecretRef provider alias. Provider aliases must match the normal SecretRef provider alias pattern, for example `team-secrets` or `onepassword-work`.
 
-When an operator selects the preset, Aurotrone writes a provider reference like:
+When an operator selects the preset, Max writes a provider reference like:
 
 ```json
 {
@@ -120,8 +120,8 @@ When an operator selects the preset, Aurotrone writes a provider reference like:
 }
 ```
 
-At startup/reload, Aurotrone resolves that provider by loading current plugin manifest metadata, checking that the owning plugin is installed and active, and materializing the exec command from the manifest. Disabling or removing the plugin revokes the provider for active SecretRefs. Operators who want standalone exec configuration can still write manual `command`/`args` providers directly.
+At startup/reload, Max resolves that provider by loading current plugin manifest metadata, checking that the owning plugin is installed and active, and materializing the exec command from the manifest. Disabling or removing the plugin revokes the provider for active SecretRefs. Operators who want standalone exec configuration can still write manual `command`/`args` providers directly.
 
-`source` accepts a single value, `"exec"`. `command` must be `${node}`, and `args[0]` must be a `./` plugin-root-relative resolver script. Aurotrone materializes it at startup/reload to the current Node executable and the absolute in-plugin script path. The script and every directory between it and the plugin root must be owned by the current user or root and must not be world-writable; group write is allowed, matching plugin discovery. Node options such as `--require`, `--import`, `--loader`, `--env-file`, `--eval`, and `--print` are not part of the manifest preset contract. Operators who need non-Node commands can configure standalone manual exec providers directly.
+`source` accepts a single value, `"exec"`. `command` must be `${node}`, and `args[0]` must be a `./` plugin-root-relative resolver script. Max materializes it at startup/reload to the current Node executable and the absolute in-plugin script path. The script and every directory between it and the plugin root must be owned by the current user or root and must not be world-writable; group write is allowed, matching plugin discovery. Node options such as `--require`, `--import`, `--loader`, `--env-file`, `--eval`, and `--print` are not part of the manifest preset contract. Operators who need non-Node commands can configure standalone manual exec providers directly.
 
-Aurotrone derives `trustedDirs` for manifest presets from the plugin root and, for `${node}` presets, the current Node executable directory. Manifest-authored `trustedDirs` are ignored. Other exec provider options such as `timeoutMs`, `noOutputTimeoutMs`, `maxOutputBytes`, `jsonOnly`, `env`, and `passEnv` pass through to the normal SecretRef exec provider config.
+Max derives `trustedDirs` for manifest presets from the plugin root and, for `${node}` presets, the current Node executable directory. Manifest-authored `trustedDirs` are ignored. Other exec provider options such as `timeoutMs`, `noOutputTimeoutMs`, `maxOutputBytes`, `jsonOnly`, `env`, and `passEnv` pass through to the normal SecretRef exec provider config.

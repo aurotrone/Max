@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, createStore, For } from "solid-js";
 import { parseDurationMs } from "../../../../src/cli/parse-duration.js";
 import { InlineAlert } from "../../components/solid/inline-alert.tsx";
@@ -88,7 +88,7 @@ export function CloudWorkerSnapshotPolicy() {
     });
   }
   return (
-    <aurotrone-cloud-worker-snapshot-policy
+    <max-cloud-worker-snapshot-policy
       style={{ display: "contents" }}
       class="cloud-environments__refresh"
     >
@@ -151,6 +151,6 @@ export function CloudWorkerSnapshotPolicy() {
           </div>
         ) : null}
       </SettingsSection>
-    </aurotrone-cloud-worker-snapshot-policy>
+    </max-cloud-worker-snapshot-policy>
   );
 }

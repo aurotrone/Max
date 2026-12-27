@@ -350,24 +350,24 @@ try {
           : "";
         const result = await node(args, root, {
           ...testRunnerFixtureEnv(),
-          AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
-          AUROTRONE_E2E_USE_PREBUILT_DIST: "1",
+          MAX_VITEST_INCLUDE_FILE: includeFile,
+          MAX_E2E_USE_PREBUILT_DIST: "1",
           ...fixturePreloadEnv(preload, "node"),
           ...(inheritedBatch
-            ? { AUROTRONE_EXTENSION_BATCH_PARALLEL: "1", AUROTRONE_VITEST_RUNTIME: "node" }
+            ? { MAX_EXTENSION_BATCH_PARALLEL: "1", MAX_VITEST_RUNTIME: "node" }
             : {}),
           ...(route === "built-source"
             ? {
                 CI: "1",
-                AUROTRONE_VITEST_WORKER_CACHE: undefined,
+                MAX_VITEST_WORKER_CACHE: undefined,
                 CHANNEL_NODE_OPTIONS: "--max-old-space-size=8192",
                 RUNNER_TEMP: directory,
               }
             : {}),
           ...(route === "batch"
             ? {
-                AUROTRONE_VITEST_RUNTIME: "bun",
-                AUROTRONE_BUN_PATH: process.execPath,
+                MAX_VITEST_RUNTIME: "bun",
+                MAX_BUN_PATH: process.execPath,
                 NODE_COMPILE_CACHE: nodeCompileCache,
                 NODE_COMPILE_CACHE_PORTABLE: "1",
                 NODE_DISABLE_COMPILE_CACHE: undefined,

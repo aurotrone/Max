@@ -30,15 +30,15 @@ async function withPluginStateImportEnv(stateDir: string | undefined, run: () =>
   if (!stateDir) {
     return await run();
   }
-  const previous = process.env.AUROTRONE_STATE_DIR;
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  const previous = process.env.MAX_STATE_DIR;
+  process.env.MAX_STATE_DIR = stateDir;
   try {
     return await run();
   } finally {
     if (previous === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = previous;
+      process.env.MAX_STATE_DIR = previous;
     }
   }
 }
@@ -214,7 +214,7 @@ export async function runLegacyMigrationPlans(
               incompleteSources.add(plan.sourcePath);
               warnings.push(
                 ...cleanupWarnings.map(
-                  (warning) => `Run aurotrone doctor --fix to retry legacy cleanup. ${warning}`,
+                  (warning) => `Run max doctor --fix to retry legacy cleanup. ${warning}`,
                 ),
               );
             } else {

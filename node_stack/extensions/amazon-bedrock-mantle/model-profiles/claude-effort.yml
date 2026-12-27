@@ -1,17 +1,17 @@
 apiVersion: agentprofiles.io/v2
 kind: AgentProfile
 metadata:
-  namespace: aurotrone
+  namespace: max
   name: mantle-claude-effort
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/ab3af9fa365df007961e0d085f9e5484b944b4cb/extensions/amazon-bedrock-mantle/mantle-anthropic.runtime.ts#L37-L59
+    - uri: https://github.com/max/Max/blob/ab3af9fa365df007961e0d085f9e5484b944b4cb/extensions/amazon-bedrock-mantle/mantle-anthropic.runtime.ts#L37-L59
       revision: ab3af9fa365df007961e0d085f9e5484b944b4cb
-extends: aurotrone/base
+extends: max/base
 appliesTo:
   providers: [amazon-bedrock-mantle]
   runtimes: [embedded]
   tasks: [chat]
-  classes: ["aurotrone:mantle-claude-effort"]
+  classes: ["max:mantle-claude-effort"]
 spec:
   common:
     behavior:

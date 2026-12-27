@@ -18,11 +18,11 @@ it.each([
   [
     "incidental context wording",
     "Gateway timeout while checking maximum context length",
-    "your Aurotrone version",
+    "your Max version",
   ],
   [
     "conflicting",
-    "Aurotrone config is invalid\nAUTH_TOKEN_MISMATCH",
+    "Max config is invalid\nAUTH_TOKEN_MISMATCH",
     "more than one recognizable error",
   ],
   [
@@ -42,5 +42,5 @@ it("leaves normal chat and unprefixed error text alone", () => {
   expect(
     explainPastedSystemAgentError("Can you explain error: something is broken?"),
   ).toBeUndefined();
-  expect(explainPastedSystemAgentError("Aurotrone config is invalid")).toBeUndefined();
+  expect(explainPastedSystemAgentError("Max config is invalid")).toBeUndefined();
 });

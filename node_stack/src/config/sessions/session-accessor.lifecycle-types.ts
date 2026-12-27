@@ -1,6 +1,6 @@
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { AurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxConfig } from "../types.max.js";
 import type { ConversationRouteContext } from "./conversation-route-context.js";
 import type { SessionStateDeleteSnapshot } from "./session-accessor.sqlite-delete-snapshot.types.js";
 import type { SqliteSessionGenerationClaim } from "./session-accessor.sqlite-generation.types.js";
@@ -95,7 +95,7 @@ export type DeleteSessionEntryLifecycleParams = {
   reclaimColdWithoutArchive?: true;
   deleteDeliveryArtifacts?: boolean;
   expectedEntry?: SessionEntry;
-  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity;
+  expectedDatabaseIdentity?: MaxAgentDatabaseIdentity;
   expectedGenerations?: readonly SqliteSessionGenerationClaim[];
   expectedNodeArtifactFingerprint?: string;
   expectedSessionId?: string | null;
@@ -170,7 +170,7 @@ export type SessionEntryLifecycleMutationResult = {
 };
 
 export type DeletedAgentSessionEntryPurgeParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   agentId: string;
   storeAgentId: string;

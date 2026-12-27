@@ -8,7 +8,7 @@ import type {
 } from "../config/sessions/session-entry-provenance.js";
 import type { AgentRuntimeIdentity } from "./agent-runtime-identity-token.js";
 import type { AgentRuntimeSessionSpawnContext } from "./agent-runtime-session-spawn-context.js";
-import type { AurotroneIdTunnelPrincipal } from "./aurotrone-id/tunnel-principal.js";
+import type { MaxIdTunnelPrincipal } from "./max-id/tunnel-principal.js";
 
 export type TrustedSessionCreation = Partial<AgentRuntimeSessionSpawnContext> & {
   skillLibrarySelections?: import("../../packages/gateway-protocol/src/schema/skill-library.js").SkillLibrarySelection[];
@@ -16,7 +16,7 @@ export type TrustedSessionCreation = Partial<AgentRuntimeSessionSpawnContext> & 
   surface?: SessionRow["createdSurface"];
   actor?: SessionCreatedActor;
   sandbox?: "required";
-  aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+  maxIdPrincipal?: MaxIdTunnelPrincipal;
   requesterSessionKey?: string;
   applyAgentPermissionDefault?: true;
   unclaimedLabel?: true;
@@ -35,8 +35,8 @@ type SessionCreationClient = {
       requesterOrigin?: RequesterOrigin;
       assertCurrent?: () => void;
     };
-    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
-    operatorRunAuthority?: { profileId: string; aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal };
+    maxIdPrincipal?: MaxIdTunnelPrincipal;
+    operatorRunAuthority?: { profileId: string; maxIdPrincipal?: MaxIdTunnelPrincipal };
   };
 };
 
@@ -45,9 +45,9 @@ export function resolveOperatorSessionCreation(
   options: { allowTrustedHint?: boolean } = {},
 ): TrustedSessionCreation {
   const principal =
-    client?.internal?.aurotroneIdPrincipal ??
-    client?.internal?.operatorRunAuthority?.aurotroneIdPrincipal;
-  const memberSource = principal?.kind === "member" ? { aurotroneIdPrincipal: principal } : {};
+    client?.internal?.maxIdPrincipal ??
+    client?.internal?.operatorRunAuthority?.maxIdPrincipal;
+  const memberSource = principal?.kind === "member" ? { maxIdPrincipal: principal } : {};
   if (options.allowTrustedHint && client?.internal?.sessionCreation) {
     return { ...client.internal.sessionCreation, ...memberSource };
   }

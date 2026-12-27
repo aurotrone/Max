@@ -1,5 +1,5 @@
 ---
-summary: "When Aurotrone shows typing indicators and how to tune them"
+summary: "When Max shows typing indicators and how to tune them"
 read_when:
   - Changing typing indicator behavior or defaults
 title: "Typing indicators"
@@ -15,7 +15,7 @@ When `agents.defaults.typingMode` is **unset**:
 - **Group chats with a mention**: typing starts immediately.
 - **Group chats without a mention**: typing starts when the admitted run has user-visible activity, such as harness execution activity or message text.
 - **Message-tool-only replies**: typing starts immediately, even in a group chat without a mention, so members can see the agent working when no automatic final reply is posted. This takes precedence over the group rules above; an explicit `typingMode` still wins over it.
-- **Session events**: background events suppress typing. When an interrupted channel request resumes after a Gateway restart, Aurotrone sends a brief notice to the recovery destination and shows typing on supported channels unless typing is disabled.
+- **Session events**: background events suppress typing. When an interrupted channel request resumes after a Gateway restart, Max sends a brief notice to the recovery destination and shows typing on supported channels unless typing is disabled.
 - **Automatic transcript follow-ups**, including Goal continuations: typing waits for visible reply text, even with `instant` or `thinking` configured, and this overrides the message-tool-only rule above. Tool and execution activity keep typing alive after that text but do not start it. `never` remains disabled.
 
 ## Modes

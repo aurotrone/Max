@@ -1,7 +1,7 @@
 import type { Tool as SdkTool, ToolInvocation } from "@microsoft/copilot-sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createAurotroneCodingTools as createRealAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createMaxCodingTools as createRealMaxCodingTools } from "max/plugin-sdk/agent-harness";
+import type { AnyAgentTool } from "max/plugin-sdk/agent-harness-runtime";
 import { createCopilotTestHostCapabilities } from "./host-capability.test-support.js";
 import { createCopilotToolBridge as createCopilotToolBridgeImpl } from "./tool-bridge.js";
 
@@ -12,7 +12,7 @@ type CopilotToolBridgeTestInput = Omit<
   "agentId" | "attemptParams" | "modelId" | "modelProvider" | "sessionId" | "spawnWorkspaceDir"
 > &
   Partial<Pick<CopilotToolBridgeInput, "agentId" | "modelId" | "modelProvider" | "sessionId">> & {
-    createAurotroneCodingTools?: typeof createRealAurotroneCodingTools;
+    createMaxCodingTools?: typeof createRealMaxCodingTools;
     sessionKey?: string;
     abortSignal?: AbortSignal;
     spawnWorkspaceDir?: CopilotToolBridgeInput["spawnWorkspaceDir"];
@@ -20,12 +20,12 @@ type CopilotToolBridgeTestInput = Omit<
       Partial<Pick<CopilotToolBridgeAttemptParams, "hostCapabilities">>;
   };
 export type CopilotCodingToolsOptions = NonNullable<
-  Parameters<typeof createRealAurotroneCodingTools>[0]
+  Parameters<typeof createRealMaxCodingTools>[0]
 >;
-const testHostCapabilities = createCopilotTestHostCapabilities(createRealAurotroneCodingTools);
+const testHostCapabilities = createCopilotTestHostCapabilities(createRealMaxCodingTools);
 
 export function createCopilotToolBridge(input: CopilotToolBridgeTestInput) {
-  const { attemptParams, createAurotroneCodingTools, sessionKey, abortSignal, ...baseInput } = input;
+  const { attemptParams, createMaxCodingTools, sessionKey, abortSignal, ...baseInput } = input;
   const preparedInput: CopilotToolBridgeInput = {
     agentId: "agent-1",
     modelId: "gpt-4o",
@@ -40,8 +40,8 @@ export function createCopilotToolBridge(input: CopilotToolBridgeTestInput) {
       abortSignal: abortSignal ?? attemptParams?.abortSignal,
       hostCapabilities:
         attemptParams?.hostCapabilities ??
-        (createAurotroneCodingTools
-          ? createCopilotTestHostCapabilities(createAurotroneCodingTools)
+        (createMaxCodingTools
+          ? createCopilotTestHostCapabilities(createMaxCodingTools)
           : testHostCapabilities),
     },
   };
@@ -55,7 +55,7 @@ type ConvertToolOptions = Pick<CopilotToolBridgeInput, "onToolCompleted"> &
     >["observeToolTerminal"];
   };
 
-export async function convertAurotroneToolToSdkToolForTest(
+export async function convertMaxToolToSdkToolForTest(
   sourceTool: AnyAgentTool,
   options: ConvertToolOptions,
 ): Promise<SdkTool> {
@@ -67,7 +67,7 @@ export async function convertAurotroneToolToSdkToolForTest(
       ...(options.onAgentToolResult ? { onAgentToolResult: options.onAgentToolResult } : {}),
       ...(options.observeToolTerminal ? { observeToolTerminal: options.observeToolTerminal } : {}),
     },
-    createAurotroneCodingTools: () => [sourceTool],
+    createMaxCodingTools: () => [sourceTool],
     modelId: "gpt-test",
     onToolCompleted: options.onToolCompleted,
   });

@@ -10,7 +10,7 @@ import { isGatewayProtocolResponseError } from "../../packages/gateway-client/sr
 import { GATEWAY_STARTUP_ADMISSION_WAIT_MS } from "../../packages/gateway-protocol/src/startup-unavailable.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import { connectRestartClient } from "../../test/gateway-restart.test-support.ts";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.ts";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.ts";
 import { BASE_GATEWAY_BENCH_CONFIG } from "../lib/gateway-bench-runtime.ts";
 import { runManagedCommand } from "../lib/managed-child-process.mts";
 import { startRestartStressProvider } from "./team-shape-restart-provider.ts";
@@ -82,7 +82,7 @@ export async function runRestartStress(argv: string[]) {
   const histories: Record<string, unknown> = {};
   const errors: string[] = [];
   const activity = new Map<string, number>();
-  const workspace = await mkdtemp(path.join(tmpdir(), "aurotrone-restart-workspaces-"));
+  const workspace = await mkdtemp(path.join(tmpdir(), "max-restart-workspaces-"));
   const entries: Record<string, unknown> = {};
   const effects: Record<string, string[]> = {};
   let settlement: StressSettlement | undefined;
@@ -122,7 +122,7 @@ export async function runRestartStress(argv: string[]) {
     id,
     name: "Isolated stress model",
     api: "openai-responses",
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     reasoning: false,
     input: ["text"],
     contextWindow: 128_000,
@@ -132,7 +132,7 @@ export async function runRestartStress(argv: string[]) {
   const providerConfig = () => ({
     baseUrl: provider.baseUrl,
     api: "openai-responses",
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
     request: { allowPrivateNetwork: true },
     models: [modelConfig("stress-primary"), modelConfig(model)],
@@ -148,9 +148,9 @@ export async function runRestartStress(argv: string[]) {
           process.execPath,
         ]
       : undefined;
-  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>>;
+  let instance: Awaited<ReturnType<typeof createMaxTestInstance>>;
   try {
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "restart-stress",
       gatewayToken: "synthetic-restart-stress-token",
       cwd: candidate,
@@ -165,10 +165,10 @@ export async function runRestartStress(argv: string[]) {
         OPENAI_API_KEY: values.dry ? "synthetic-stress-key" : undefined,
         OPENAI_BASE_URL: undefined,
         OPENAI_API_BASE: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_PROFILE: `restart-stress-${process.pid}`,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_CRON: "1",
+        MAX_PROFILE: `restart-stress-${process.pid}`,
         VITEST: undefined,
       },
       config: {
@@ -199,7 +199,7 @@ export async function runRestartStress(argv: string[]) {
               [primary, fallback].map((ref) => [
                 ref,
                 {
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   params: { transport: "sse", openaiWsWarmup: false, maxTokens: 4096 },
                 },
               ]),

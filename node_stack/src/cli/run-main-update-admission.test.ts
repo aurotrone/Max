@@ -14,7 +14,7 @@ import { updatePreflightCommand } from "./update-cli/update-command-preflight.js
 vi.mock("./update-cli/update-command-admit.js", () => ({
   updateAdmitCommand: vi.fn(async () => {
     createSubsystemLogger("state/sqlite").debug(
-      "SQLite read-only snapshot for /fixture/state/aurotrone.sqlite: 1.4 MiB, budget 302 seconds",
+      "SQLite read-only snapshot for /fixture/state/max.sqlite: 1.4 MiB, budget 302 seconds",
     );
     defaultRuntime.writeJson({ protocol: 1, verdict: "admit" });
   }),
@@ -48,8 +48,8 @@ it.each(["admit", "preflight"] as const)(
         vi.stubEnv(key, undefined);
       }
     }
-    vi.stubEnv("AUROTRONE_PROFILE", undefined);
-    vi.stubEnv("AUROTRONE_LOG_LEVEL", "debug");
+    vi.stubEnv("MAX_PROFILE", undefined);
+    vi.stubEnv("MAX_LOG_LEVEL", "debug");
     let stdout = "";
     let stderr = "";
     const toStdout = (...args: unknown[]) => {
@@ -76,7 +76,7 @@ it.each(["admit", "preflight"] as const)(
       tryRunUpdateAdmissionBeforeStartup(
         resolveCliArgvInvocation([
           "node",
-          "aurotrone",
+          "max",
           "update",
           command,
           ...(command === "admit" ? ["--context", contextPath] : ["--json"]),
@@ -108,7 +108,7 @@ it.each([
     }
   }
   vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
-  await tryRunUpdateAdmissionBeforeStartup(resolveCliArgvInvocation(["node", "aurotrone", ...args]));
+  await tryRunUpdateAdmissionBeforeStartup(resolveCliArgvInvocation(["node", "max", ...args]));
   expect(updatePreflightCommand).toHaveBeenCalledWith({ timeout: "120" });
 });
 
@@ -121,7 +121,7 @@ it.each(["malformed", "authority"])(
       }
     }
     if (mode === "authority") {
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
     }
     let stdout = "";
     vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
@@ -132,7 +132,7 @@ it.each(["malformed", "authority"])(
     await tryRunUpdateAdmissionBeforeStartup(
       resolveCliArgvInvocation([
         "node",
-        "aurotrone",
+        "max",
         "update",
         "preflight",
         mode === "malformed" ? "--unknown" : "--json",

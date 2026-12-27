@@ -1,5 +1,5 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
 
 export type DiscordChannelPolicyBinding = {
   guildKey: string;
@@ -10,7 +10,7 @@ export type DiscordChannelPolicyBinding = {
 const policyBindings = resolveGlobalMap<
   string,
   { channels: readonly DiscordChannelPolicyBinding[]; guilds: ReadonlyMap<string, string> }
->(Symbol.for("aurotrone.discord.policy-bindings"), "close-and-restart");
+>(Symbol.for("max.discord.policy-bindings"), "close-and-restart");
 
 export function setDiscordPolicyBindings(
   accountId: string,

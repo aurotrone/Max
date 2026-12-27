@@ -1,4 +1,4 @@
-import { createRouter, type RouteLocation } from "@aurotrone/uirouter";
+import { createRouter, type RouteLocation } from "@max/uirouter";
 import { describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { AgentsListResult } from "../../api/types.ts";
@@ -181,7 +181,7 @@ describe("agents route", () => {
   it("recovers the dynamic pathname without leaking the internal router parameter", async () => {
     expect(
       await loadRoute(
-        "/settings/agents?__aurotroneAgentPath=%2Fsettings%2Fagents%2Fresearch%2Fmemory&probe=1",
+        "/settings/agents?__maxAgentPath=%2Fsettings%2Fagents%2Fresearch%2Fmemory&probe=1",
       ),
     ).toEqual({
       location: location("/settings/agents/research/memory?probe=1"),

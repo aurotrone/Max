@@ -15,7 +15,7 @@ import {
 import { resolveManagedSecretRefRuntimeProviderAuth } from "../agents/model-auth-runtime-config.js";
 import { resolveDirectProviderCredentialMode } from "../agents/model-auth-runtime-shared.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolvePluginOwnedProviderAuthWith,
   resolveProviderAuthScope,
@@ -24,7 +24,7 @@ import { warnPluginSdkDeprecation } from "./sdk-deprecation.js";
 
 type ProviderAuthProfileLookup = {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   profileTypes?: readonly AuthProfileCredential["type"][];
   capability?: string;

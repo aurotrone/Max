@@ -17,9 +17,9 @@ const initialize = useManagedWorktreeTestRepository();
 
 describe("missing session worktree registry recovery", () => {
   it("reconciles and re-adopts an existing managed checkout when its registry row is missing without losing local edits", async () => {
-    const root = directories.make("aurotrone-missing-record-adopt-");
+    const root = directories.make("max-missing-record-adopt-");
     const repoRoot = await initialize(root);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -68,9 +68,9 @@ describe("missing session worktree registry recovery", () => {
   });
 
   it("classifies a missing record with a missing directory and valid source repo as removed-fresh and restores a real fresh checkout", async () => {
-    const root = directories.make("aurotrone-missing-record-fresh-");
+    const root = directories.make("max-missing-record-fresh-");
     const repoRoot = await initialize(root);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -139,9 +139,9 @@ describe("missing session worktree registry recovery", () => {
   });
 
   it("does not offer a checkout over an occupied destination or ignore a surviving snapshot", async () => {
-    const root = directories.make("aurotrone-recovery-snapshot-");
+    const root = directories.make("max-recovery-snapshot-");
     const repoRoot = await initialize(root);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -191,9 +191,9 @@ describe("missing session worktree registry recovery", () => {
   });
 
   it("classifies a missing record with no checkout and no source repo as unavailable instead of removed-fresh", async () => {
-    const root = directories.make("aurotrone-missing-record-unavailable-");
+    const root = directories.make("max-missing-record-unavailable-");
     const repoRoot = await initialize(root);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const service = new ManagedWorktreeService({
       env,
       getConfig: () => ({ worktreeAcceleration: false }),
@@ -234,15 +234,15 @@ describe("missing session worktree registry recovery", () => {
   });
 
   it("never adopts an unmanaged checkout outside the managed worktrees root", async () => {
-    const root = directories.make("aurotrone-missing-record-unmanaged-");
+    const root = directories.make("max-missing-record-unmanaged-");
     const repoRoot = await initialize(root);
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     const foreignPath = path.join(root, "foreign-checkout");
-    await git(repoRoot, "worktree", "add", "-b", "aurotrone/foreign-branch", foreignPath, "HEAD");
+    await git(repoRoot, "worktree", "add", "-b", "max/foreign-branch", foreignPath, "HEAD");
 
     const target = {
       sessionKey: "agent:main:dashboard:foreign",
-      binding: { id: "missing-foreign-id", branch: "aurotrone/foreign-branch", repoRoot },
+      binding: { id: "missing-foreign-id", branch: "max/foreign-branch", repoRoot },
     };
 
     const observation = await reconcileSessionWorktreeAvailability(

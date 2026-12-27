@@ -27,14 +27,14 @@ const headSha = "a".repeat(40);
 const staleSha = "b".repeat(40);
 const cleanupSha = "c".repeat(40);
 const mergeBaseSha = "d".repeat(40);
-const repoPath = "/repos/aurotrone/aurotrone";
+const repoPath = "/repos/max/Max";
 const comparisonPath = `${repoPath}/compare/${staleSha}...${headSha}`;
 const graphPath = `${repoPath}/dependency-graph/compare/${staleSha}...${headSha}`;
 const statusPath = `${repoPath}/commits/${headSha}/statuses`;
 const contentsPath = `${repoPath}/contents`;
 const manifestPath = `${contentsPath}/package.json`;
 const contributorPermission = `${repoPath}/collaborators/contributor/permission`;
-const securityMembership = "/orgs/aurotrone/teams/aurotrone-secops/memberships";
+const securityMembership = "/orgs/max/teams/max-secops/memberships";
 const maintainerPermission = `${repoPath}/collaborators/maintainer/permission`;
 const { isDependencyFile, isDependencyManifest, isPackageLockfile } = loadSecurityReviewPolicy();
 
@@ -101,15 +101,15 @@ const pullRequest = {
   created_at: "2026-01-01T00:00:00Z",
   changed_files: 1,
   user: { id: 1, login: "contributor", type: "User" },
-  base: { ref: "main", sha: staleSha, repo: { id: 1, full_name: "aurotrone/aurotrone" } },
-  head: { ref: "change", sha: headSha, repo: { id: 1, full_name: "aurotrone/aurotrone" } },
+  base: { ref: "main", sha: staleSha, repo: { id: 1, full_name: "max/Max" } },
+  head: { ref: "change", sha: headSha, repo: { id: 1, full_name: "max/Max" } },
 };
 const approval = {
   id: 11,
   body: "/allow-dependencies-change",
   created_at: "2026-01-01T00:00:01Z",
   updated_at: "2026-01-01T00:00:01Z",
-  html_url: "https://github.com/aurotrone/aurotrone/pull/7#issuecomment-11",
+  html_url: "https://github.com/max/Max/pull/7#issuecomment-11",
   user: { id: 2, login: "maintainer", type: "User" },
 };
 const approvalNotice = {
@@ -117,7 +117,7 @@ const approvalNotice = {
   user: { login: "github-actions[bot]", type: "Bot" },
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",
-  body: `<!-- aurotrone:dependency-graph-guard -->\n<!-- aurotrone:approval-request ${JSON.stringify({ head: headSha, base: "main", requestedAt: "2026-01-01T00:00:00Z" })} -->\n`,
+  body: `<!-- max:dependency-graph-guard -->\n<!-- max:approval-request ${JSON.stringify({ head: headSha, base: "main", requestedAt: "2026-01-01T00:00:00Z" })} -->\n`,
 };
 
 function runDependencyGuard(
@@ -125,7 +125,7 @@ function runDependencyGuard(
   mode = "enforce",
   autoscrubToken: string | null = "fixture-autoscrub-token",
 ) {
-  const dir = tempDirs.make("aurotrone-dependency-guard-");
+  const dir = tempDirs.make("max-dependency-guard-");
   const eventPath = path.join(dir, "event.json");
   const fixturePath = path.join(dir, "fixture.json");
   const logPath = path.join(dir, "requests.jsonl");
@@ -169,12 +169,12 @@ function runDependencyGuard(
         GITHUB_TOKEN: "fixture-token",
         GH_APP_TOKEN: "fixture-members-token",
         GITHUB_EVENT_PATH: eventPath,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_RUN_ID: "1",
         GITHUB_OUTPUT: outputPath,
-        AUROTRONE_GUARD_TEST_FIXTURE: fixturePath,
-        AUROTRONE_DEPENDENCY_GUARD_MODE: mode,
-        ...(autoscrubToken ? { AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: autoscrubToken } : {}),
+        MAX_GUARD_TEST_FIXTURE: fixturePath,
+        MAX_DEPENDENCY_GUARD_MODE: mode,
+        ...(autoscrubToken ? { MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: autoscrubToken } : {}),
       },
     },
   );
@@ -215,12 +215,12 @@ describe("dependency guard script", () => {
       [`GET ${issuePath}/comments`]: [approvalNotice, approval],
       [`GET ${statusPath}`]: [
         {
-          context: "aurotrone/ci-gate",
+          context: "max/ci-gate",
           description: "PR #8: Security review has not completed",
           creator: { login: "github-actions[bot]", type: "Bot" },
         },
       ],
-      "GET /repos/aurotrone/aurotrone/pulls/8": { ...pullRequest, number: 8 },
+      "GET /repos/max/Max/pulls/8": { ...pullRequest, number: 8 },
     });
     expect(result.status).toBe(1);
     expect(result.statuses.map((call) => call.body?.state)).toEqual(["pending", "failure"]);
@@ -279,7 +279,7 @@ describe("dependency guard script", () => {
         expect(result.stdout).toContain(
           allowed ? "Dependency graph changes approved" : "Dependency review required",
         );
-        expect(result.stdout).toContain("<!-- aurotrone:approval-request ");
+        expect(result.stdout).toContain("<!-- max:approval-request ");
       }
     }
   });
@@ -310,8 +310,8 @@ describe("dependency guard script", () => {
             version: filename.includes("floor-only") ? "2026.10.4" : version,
             ...(filename.startsWith("extensions/")
               ? {
-                  devDependencies: { aurotrone: `>=${version}`, example: "1" },
-                  peerDependencies: { aurotrone: `>=${version}` },
+                  devDependencies: { max: `>=${version}`, example: "1" },
+                  peerDependencies: { max: `>=${version}` },
                 }
               : {}),
             description: ref === headSha ? "Updated metadata" : "Original metadata",
@@ -812,7 +812,7 @@ describe("dependency guard script", () => {
   it("requires admin or SecOps approval outside routine dependency updates", () => {
     const base = {
       version: "2026.11.4",
-      peerDependencies: { aurotrone: ">=2026.11.4", example: "1" },
+      peerDependencies: { max: ">=2026.11.4", example: "1" },
     };
     const aligned = { ...base, version: "2026.11.5" };
     type Case = {
@@ -839,10 +839,10 @@ describe("dependency guard script", () => {
         },
       },
       {
-        name: "aurotrone source changed",
+        name: "max source changed",
         head: {
           ...aligned,
-          peerDependencies: { ...base.peerDependencies, aurotrone: "npm:other@1" },
+          peerDependencies: { ...base.peerDependencies, max: "npm:other@1" },
         },
       },
       {
@@ -850,7 +850,7 @@ describe("dependency guard script", () => {
         base: { ...base, peerDependencies: { example: "workspace:*" } },
         head: { ...aligned, peerDependencies: { example: "workspace:^" } },
       },
-      { name: "aurotrone floor added", base: { version: base.version } },
+      { name: "max floor added", base: { version: base.version } },
       { name: "non-release version", head: { ...aligned, version: "1.2.3" } },
       { name: "invalid old version", base: { ...base, version: "1.2.3" } },
       {
@@ -1121,7 +1121,7 @@ describe("dependency guard script", () => {
     const { writes } = result;
     expect(writes).toHaveLength(1);
     expect(writes[0]?.body?.variables?.input).toEqual({
-      branch: { repositoryNameWithOwner: "aurotrone/aurotrone", branchName: "change" },
+      branch: { repositoryNameWithOwner: "max/Max", branchName: "change" },
       expectedHeadOid: headSha,
       fileChanges: {
         additions: [
@@ -1145,7 +1145,7 @@ describe("dependency guard script", () => {
       [`GET ${pullPath}`]: {
         ...pullRequest,
         maintainer_can_modify: true,
-        head: { ...pullRequest.head, repo: { id: 2, full_name: "contributor/aurotrone" } },
+        head: { ...pullRequest.head, repo: { id: 2, full_name: "contributor/max" } },
       },
       [`GET ${pullPath}/files`]: [{ filename: "pnpm-lock.yaml" }],
       [`GET ${graphPath}`]: [],
@@ -1232,13 +1232,13 @@ describe("dependency guard script", () => {
   });
 
   it("trusts only configured dependency guard marker comment authors", () => {
-    const marker = "<!-- aurotrone:dependency-graph-guard -->";
+    const marker = "<!-- max:dependency-graph-guard -->";
     const trustedAuthors = dependencyGuardCommentAuthors(
-      "github-actions[bot], aurotrone-autoscrub[bot]",
+      "github-actions[bot], max-autoscrub[bot]",
     );
     expect(dependencyGuardCommentAuthors(undefined)).toEqual(new Set(["github-actions[bot]"]));
     const cases: Array<[string, string, boolean]> = [
-      ["aurotrone-autoscrub[bot]", marker, true],
+      ["max-autoscrub[bot]", marker, true],
       ["contributor", marker, false],
       ["github-actions[bot]", "no marker", false],
     ];
@@ -1293,7 +1293,7 @@ describe("dependency guard script", () => {
     ];
     for (const [options, expected] of cases) {
       const body = renderBlockedDependencyComment({
-        baseRepository: "aurotrone/aurotrone",
+        baseRepository: "max/Max",
         baseBranch: "main",
         headSha,
         lockfileChanges: ["pnpm-lock.yaml"],
@@ -1331,15 +1331,15 @@ describe("dependency guard script", () => {
 
   it("attempts autoscrub on PR branches maintainers can modify", () => {
     const cases: Array<[string, boolean | undefined, boolean]> = [
-      ["aurotrone/aurotrone", undefined, true],
-      ["external/aurotrone", undefined, false],
-      ["external/aurotrone", true, true],
+      ["max/Max", undefined, true],
+      ["external/max", undefined, false],
+      ["external/max", true, true],
     ];
     for (const [full_name, maintainer_can_modify, expected] of cases) {
       expect(
         canAutoscrubPullRequest({
-          owner: "aurotrone",
-          repo: "aurotrone",
+          owner: "max",
+          repo: "max",
           pullRequest: {
             maintainer_can_modify,
             head: { ref: "contributor/change", repo: { full_name }, sha: headSha },
@@ -1372,12 +1372,12 @@ describe("dependency guard script", () => {
 
     const autoscrubPullRequest = pullRequest;
     const guard = {
-      owner: "aurotrone",
-      repo: "aurotrone",
+      owner: "max",
+      repo: "max",
       pullRequest: autoscrubPullRequest,
       pullPath,
       issuePath,
-      commentMarker: "<!-- aurotrone:dependency-graph-guard -->",
+      commentMarker: "<!-- max:dependency-graph-guard -->",
       approvalCommand: "/allow-dependencies-change",
       membershipApi: {
         request: async (requestPath: string) => {
@@ -1399,24 +1399,24 @@ describe("dependency guard script", () => {
     const commit = await createAutoscrubCommit(
       { baseApi, writeApi, guard },
       {
-        owner: "aurotrone",
-        repo: "aurotrone",
+        owner: "max",
+        repo: "max",
         pullRequest: autoscrubPullRequest,
         lockfileChanges: ["pnpm-lock.yaml"],
-        targetRepository: { owner: "contributor", repo: "aurotrone" },
+        targetRepository: { owner: "contributor", repo: "max" },
       },
     );
 
     expect(commit).toEqual({ sha: staleSha, mergeBaseSha });
     expect(calls.map((call) => `${call.api}:${call.path}`)).toEqual([
       `base:${comparisonPath}?per_page=1&page=2`,
-      `base:/repos/aurotrone/aurotrone/contents/pnpm-lock.yaml?ref=${mergeBaseSha}`,
+      `base:/repos/max/Max/contents/pnpm-lock.yaml?ref=${mergeBaseSha}`,
       "write:graphql",
     ]);
     expect(calls[2]?.variables).toMatchObject({
       input: {
         branch: {
-          repositoryNameWithOwner: "contributor/aurotrone",
+          repositoryNameWithOwner: "contributor/max",
           branchName: "change",
         },
         expectedHeadOid: headSha,
@@ -1436,7 +1436,7 @@ describe("dependency guard script", () => {
   it("renders a cleared guard comment that preserves approval freshness", () => {
     const body = renderClearedDependencyGuardComment({ headSha });
 
-    expect(body).toContain("<!-- aurotrone:dependency-graph-guard -->");
+    expect(body).toContain("<!-- max:dependency-graph-guard -->");
     expect(body).toContain("Dependency graph guard cleared");
     expect(body).toContain(headSha);
     expect(body).toContain(
@@ -1470,10 +1470,10 @@ describe("dependency guard script", () => {
       const request = githubApi("token", {
         responseMaxBodyBytes: limit,
         fetchImpl: async () => response,
-      }).request("/repos/aurotrone/aurotrone");
+      }).request("/repos/max/Max");
       if (kind === "error-stream") {
         await expect(request).rejects.toMatchObject({
-          message: `GitHub API GET /repos/aurotrone/aurotrone failed: 403 Forbidden: GitHub error response body exceeded ${limit} bytes`,
+          message: `GitHub API GET /repos/max/Max failed: 403 Forbidden: GitHub error response body exceeded ${limit} bytes`,
           status: 403,
         });
       } else {
@@ -1515,7 +1515,7 @@ describe("dependency guard script", () => {
       const request = githubApi("token", {
         fetchImpl,
         retryDelaysMs: phase === "budget" ? [0, 0, 0] : [0],
-      }).request(phase === "http" ? "/repos/aurotrone/aurotrone/pulls/1/files" : pullPath, {
+      }).request(phase === "http" ? "/repos/max/Max/pulls/1/files" : pullPath, {
         method,
       });
       if (phase === "budget") {
@@ -1573,7 +1573,7 @@ describe("dependency guard script", () => {
         abort || method === "GET"
           ? pullPath
           : phase === "http"
-            ? "/repos/aurotrone/aurotrone/issues/1/comments"
+            ? "/repos/max/Max/issues/1/comments"
             : issuePath;
       const request = githubApi("token", {
         fetchImpl,
@@ -1632,7 +1632,7 @@ describe("dependency guard script", () => {
           }
           throw error;
         });
-        const requestPath = backoff ? pullPath : "/repos/aurotrone/aurotrone";
+        const requestPath = backoff ? pullPath : "/repos/max/Max";
         const request = githubApi("token", {
           fetchImpl,
           timeoutMs: 5,

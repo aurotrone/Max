@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import { auditDocsConfigExamples } from "./docs-config-examples.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
@@ -18,7 +18,7 @@ const pluginFence = (key: string, value: string) =>
 type SkipStat = "skippedFragment" | "skippedNonObject" | "skippedOptOut" | "skippedParseFailure";
 
 function auditMarkdown(markdown: string): ReturnType<typeof auditDocsConfigExamples> {
-  const repoRoot = tempDirs.make("aurotrone-docs-config-");
+  const repoRoot = tempDirs.make("max-docs-config-");
   const docsRoot = path.join(repoRoot, "docs");
   fs.mkdirSync(docsRoot);
   fs.writeFileSync(path.join(docsRoot, "fixture.md"), markdown);
@@ -66,24 +66,24 @@ describe("docs config examples", () => {
   });
 
   it("uses source plugin schemas without reading operator state or the cwd plugin tree", () => {
-    const poisonedRoot = tempDirs.make("aurotrone-docs-config-poison-");
-    const databasePath = resolveAurotroneStateSqlitePath({
+    const poisonedRoot = tempDirs.make("max-docs-config-poison-");
+    const databasePath = resolveMaxStateSqlitePath({
       ...process.env,
-      AUROTRONE_STATE_DIR: poisonedRoot,
+      MAX_STATE_DIR: poisonedRoot,
     });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     try {
-      database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+      database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
     } finally {
       database.close();
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", poisonedRoot);
+    vi.stubEnv("MAX_STATE_DIR", poisonedRoot);
     const pluginDir = path.join(poisonedRoot, "extensions", "openai");
     fs.mkdirSync(pluginDir, { recursive: true });
     fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
     fs.writeFileSync(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: "openai",
         configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -100,7 +100,7 @@ describe("docs config examples", () => {
         message: expect.stringContaining('"personalityy"'),
       }),
     ]);
-    expect(fs.existsSync(resolveRepoBundledPluginEnv("unused").AUROTRONE_STATE_DIR!)).toBe(false);
+    expect(fs.existsSync(resolveRepoBundledPluginEnv("unused").MAX_STATE_DIR!)).toBe(false);
   });
 
   it("keeps real docs aligned with the config schema", () => {

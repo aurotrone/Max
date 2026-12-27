@@ -1,5 +1,5 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
-import { normalizeRouteBasePath } from "@aurotrone/uirouter";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
+import { normalizeRouteBasePath } from "@max/uirouter";
 import {
   CONTROL_UI_BOOTSTRAP_CONFIG_PATH,
   CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE,
@@ -33,7 +33,7 @@ type ApplicationConfig = {
   communityInvite: boolean;
   chatBubblesEnabled?: boolean;
   audioRecordingsEnabled?: boolean;
-  aurotroneIdEnabled?: boolean;
+  maxIdEnabled?: boolean;
   composerPredictionsEnabled?: boolean;
   newSessionModelDefaults?: "last-used" | "configured" | null;
   terminalEnabled: boolean;
@@ -77,7 +77,7 @@ const DEFAULT_APPLICATION_CONFIG: ApplicationConfig = {
   communityInvite: false,
   chatBubblesEnabled: false,
   audioRecordingsEnabled: false,
-  aurotroneIdEnabled: false,
+  maxIdEnabled: false,
   composerPredictionsEnabled: false,
   newSessionModelDefaults: null,
   terminalEnabled: readDocumentTerminalEnabled() ?? false,
@@ -134,7 +134,7 @@ function normalizeApplicationConfig(parsed: ControlUiBootstrapConfig): Applicati
     communityInvite: parsed.communityInvite === true,
     chatBubblesEnabled: parsed.chatBubblesEnabled === true,
     audioRecordingsEnabled: parsed.audioRecordingsEnabled === true,
-    aurotroneIdEnabled: parsed.aurotroneIdEnabled === true,
+    maxIdEnabled: parsed.maxIdEnabled === true,
     composerPredictionsEnabled: parsed.composerPredictionsEnabled === true,
     newSessionModelDefaults: parsed.newSessionModelDefaults ?? "last-used",
     terminalEnabled: Boolean(parsed.terminalEnabled),

@@ -372,12 +372,12 @@ suite.define(() => {
     };
     it(`uses the desktop Safari dictation inset for ${device} across editor focus`, () =>
       suite.withPage(options, ({ page }) => safariDraft(page)));
-    it.skipIf(process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1")(
+    it.skipIf(process.env.MAX_CAPTURE_UI_PROOF !== "1")(
       `uses the desktop Safari dictation inset for ${device} across editor focus in WebKit`,
       () => withWebKitPhone(suite, options, safariDraft),
     );
   }
-  it.skipIf(process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1").each(["empty", "active"] as const)(
+  it.skipIf(process.env.MAX_CAPTURE_UI_PROOF !== "1").each(["empty", "active"] as const)(
     "keeps mobile chat controls stable in WebKit: %s",
     (entry) =>
       withWebKitPhone(suite, phone, (page, baseUrl) =>
@@ -849,7 +849,7 @@ suite.define(() => {
           await drag("dragover");
           await expect.poll(tintOpacity).toBeGreaterThan(0);
           await expectDraft(textarea, draft);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await captureVoiceProof(page, suite.artifactDir, "dictation-image-drag.png");
           }
           await drag("dragleave");
@@ -877,7 +877,7 @@ suite.define(() => {
       await captureComposer(page, "dictation-new-session-tooltip-preview.png");
       await textarea.hover();
       await textarea.focus();
-      const openTooltips = page.locator("aurotrone-tooltip .tooltip-surface[popover]:popover-open");
+      const openTooltips = page.locator("max-tooltip .tooltip-surface[popover]:popover-open");
       await expect.poll(() => openTooltips.count()).toBe(0);
       const stop = button(page, "Stop and keep text");
       const tooltip = stop.locator("..").locator(".tooltip-surface[popover]");

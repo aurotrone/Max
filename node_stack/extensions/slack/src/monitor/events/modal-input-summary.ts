@@ -1,12 +1,12 @@
 import {
   parseStrictFiniteNumber,
   timestampMsToIsoString,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import {
   asOptionalObjectRecord,
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { truncateSlackText } from "../../truncate.js";
 
 export type ModalInputSummary = {

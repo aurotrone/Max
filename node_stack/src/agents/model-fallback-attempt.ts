@@ -1,6 +1,6 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { TRANSCRIPT_NOT_CONTINUABLE_ERROR_CODE } from "../../packages/agent-core/src/errors.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isCronTerminalAbortReasonText } from "../cron/service/execution-errors.js";
 import { renewAgentRunDeadline } from "../infra/agent-run-deadline.js";
 import { formatErrorMessage, toErrorObject } from "../infra/errors.js";
@@ -9,7 +9,7 @@ import { findAgentRunTerminalOutcome } from "./agent-run-terminal-error.js";
 import { isDefaultAgentRuntimeId, normalizeOptionalAgentRuntimeId } from "./agent-runtime-id.js";
 import { readAgentTerminalSnapshot, withAgentTerminalSnapshot } from "./agent-terminal-snapshot.js";
 import { externalCliDiscoveryForProviders } from "./auth-profiles/external-cli-discovery.js";
-import { isAurotroneAbortableWrapper } from "./embedded-agent-runner/run/abortable.js";
+import { isMaxAbortableWrapper } from "./embedded-agent-runner/run/abortable.js";
 import {
   FailoverError,
   buildFailoverRemediationHint,
@@ -99,7 +99,7 @@ export function resolveFallbackAuthScope(params: {
 }
 
 export type ModelFallbackRuntimeContext = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   resolveAgentHarnessRuntimeOverride?: (provider: string, model: string) => string | undefined;
@@ -188,7 +188,7 @@ function isTerminalAbortFromError(err: unknown): boolean {
   if (causeCandidates.some(isAgentRunRestartAbortReason)) {
     return true;
   }
-  return isAurotroneAbortableWrapper(err) && causeCandidates.some(isTerminalAbortCandidate);
+  return isMaxAbortableWrapper(err) && causeCandidates.some(isTerminalAbortCandidate);
 }
 
 function resolveChainStopReason(params: {
@@ -447,7 +447,7 @@ export async function resolveModelFallbackCandidateHarnessAuthPrecheck(
     return result(false);
   }
   if (
-    runtime === "aurotrone" ||
+    runtime === "max" ||
     runtime === "auto" ||
     (runtime === "codex" && runtimeSource === "implicit")
   ) {
@@ -636,7 +636,7 @@ export function throwFallbackFailureSummary(params: {
   soonestCooldownExpiry?: number | null;
   rateLimitAccounts?: FailoverError["rateLimitAccounts"];
   attribution?: FailoverAttribution;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   agentDir?: string;
 }): never {
@@ -707,7 +707,7 @@ export async function resolveFallbackCooldownSummary(params: {
   authRuntime: ModelFallbackAuthRuntime | null;
   userLockedAuthProfileId?: string;
   agentDir?: string;
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   profileIdsByCandidate: ReadonlyMap<ModelFallbackCandidate, string[]>;
 }) {
   if (!params.authRuntime || params.profileIdsByCandidate.size === 0) {

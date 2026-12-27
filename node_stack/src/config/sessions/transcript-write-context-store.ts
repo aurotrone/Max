@@ -4,7 +4,7 @@ import type {
 } from "../../agents/sessions/session-manager-types.js";
 import type { RunToolUsageRecorder } from "../../agents/tool-usage-recorder.js";
 import { AsyncContext } from "../../shared/async-context.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -60,7 +60,7 @@ export type OwnedSessionTranscriptWriteContext = {
   sessionActor?: {
     actor: SessionActor;
     toolUsageRecorder?: RunToolUsageRecorder;
-    database: Readonly<AurotroneAgentDatabaseOptions & { agentId: string; path: string }>;
+    database: Readonly<MaxAgentDatabaseOptions & { agentId: string; path: string }>;
   };
   assertCommitAllowed?: SessionSourceAssertion;
   withTranscriptWrite: <T>(run: () => Promise<T> | T) => Promise<T>;

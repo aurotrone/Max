@@ -9,9 +9,9 @@ import { sqliteWorkerOwnerProbe } from "../infra/sqlite-worker-owner-probe.test-
 import { preparePluginStateRead } from "../plugin-sdk/plugin-state-runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { readGlobalSingleton } from "../shared/global-singleton.js";
-import { captureAurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
+import { captureMaxStateDatabaseReadAdmission } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import * as stateWorkerStore from "../state/max-state-worker-store.js";
 import { useState } from "./plugin-state-fixtures.test-support.js";
 import type { PluginStateOperationInput } from "./plugin-state-operation-contract.js";
 import { PluginStateOperationInvalidatedError } from "./plugin-state-operation-error.js";
@@ -61,12 +61,12 @@ const open = (namespace: string, env = state().env) =>
   });
 
 function trackedNamespaces(env: NodeJS.ProcessEnv) {
-  const sources = readGlobalSingleton(Symbol.for("aurotrone.pluginStateOperationEpochs")) as Map<
+  const sources = readGlobalSingleton(Symbol.for("max.pluginStateOperationEpochs")) as Map<
     string,
     Map<string, unknown>
   >;
-  const { coordinationKey } = captureAurotroneStateDatabaseReadAdmission(
-    resolveAurotroneStateSqlitePath(env),
+  const { coordinationKey } = captureMaxStateDatabaseReadAdmission(
+    resolveMaxStateSqlitePath(env),
   );
   return sources.get(coordinationKey);
 }
@@ -140,7 +140,7 @@ it("refuses foreign or unbound stores before exact-key deletion", async () => {
   const foreign = createPluginStateKeyedStore("another-plugin", options("other"));
   const anotherDatabase = open("other", {
     ...state().env,
-    AUROTRONE_STATE_DIR: path.join(state().stateDir, "other"),
+    MAX_STATE_DIR: path.join(state().stateDir, "other"),
   });
   for (const other of [
     foreign,
@@ -188,7 +188,7 @@ const afterExecute = (
 };
 
 it("releases completed conversation namespaces while their plugin store rows stay readable", async () => {
-  const env = { ...state().env, AUROTRONE_STATE_DIR: state().path("conversation-epochs") };
+  const env = { ...state().env, MAX_STATE_DIR: state().path("conversation-epochs") };
   const runtime = createPluginStateRuntimeStores("conversation-retention", () => {});
   const namespaces = Array.from({ length: 8 }, (_, session) =>
     ["jobs", "steps", "cancellations"].map((kind) => `research-${kind}-v1-${session}`),
@@ -210,7 +210,7 @@ it("releases completed conversation namespaces while their plugin store rows sta
 });
 
 it("releases both exact-key deletion epochs after the native commit", async () => {
-  const env = { ...state().env, AUROTRONE_STATE_DIR: state().path("delete-epochs") };
+  const env = { ...state().env, MAX_STATE_DIR: state().path("delete-epochs") };
   const names = ["recall", "phase"] as const;
   const first = open(names[0], env);
   const second = open(names[1], env);
@@ -256,7 +256,7 @@ it("moves rows across namespaces in one worker command and rolls back undeclared
 });
 
 it("keeps read-only absent sources noncreating and uses only an explicit missing value", async () => {
-  const env = { ...state().env, AUROTRONE_STATE_DIR: state().path("absent") };
+  const env = { ...state().env, MAX_STATE_DIR: state().path("absent") };
   const store = open("absent", env);
   const operation = store.createOperation<FixtureOperations>([store], handler);
   const command = { type: "read", input: { store: 0, key: "key" } } as const;
@@ -269,7 +269,7 @@ it("keeps read-only absent sources noncreating and uses only an explicit missing
   await expect(operation.execute(command, { writeStores: [] })).rejects.toMatchObject({
     cause: { message: "Plugin state operation source does not exist" },
   });
-  expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
+  expect(existsSync(resolveMaxStateSqlitePath(env))).toBe(false);
 });
 
 it("invalidates empty receipts after either watched namespace changes", async () =>
@@ -354,7 +354,7 @@ it("waits for an earlier write to the empty target even when it is not watched",
     const entered = createDeferredCore();
     const release = createDeferredCore();
     sqliteWorkerOwnerProbe.command(
-      await import("../state/aurotrone-state-worker-store.js"),
+      await import("../state/max-state-worker-store.js"),
       async (command, commandOptions, scope) => {
         if (command.type === "pluginState.register") {
           entered.resolve();
@@ -425,7 +425,7 @@ it("leaves the writer free during initial grants and preserves replacement revoc
   const replacement = { ...options("replacement"), ownerId: "core:admission-test" as const };
   const core = createCorePluginStateKeyedStore<string>(replacement);
   await core.register("key", "original");
-  using contention = sqliteWorkerOwnerProbe.writerLock(resolveAurotroneStateSqlitePath(state().env));
+  using contention = sqliteWorkerOwnerProbe.writerLock(resolveMaxStateSqlitePath(state().env));
   let transactions = 0;
   let revokeAt = Number.POSITIVE_INFINITY;
   let current = true;
@@ -477,7 +477,7 @@ it("invalidates receipts at async admission and sync commit through a directory 
   const { operation } = await single(namespace);
   const directory = state().path("state-directory-alias");
   symlinkSync(state().stateDir, directory, process.platform === "win32" ? "junction" : "dir");
-  const env = { ...state().env, AUROTRONE_STATE_DIR: directory };
+  const env = { ...state().env, MAX_STATE_DIR: directory };
   const native = createPluginStateSyncKeyedStore<string>("operation-test", options(namespace, env));
   const invalidation = PluginStateOperationInvalidatedError;
   let current = await read(operation);
@@ -551,7 +551,7 @@ it("settles an accepted write even when its owner closes before the reply arrive
 });
 
 it("brands recovery receipts and rejects composing a captured source with retargeted stores", async () => {
-  const env = { ...state().env, AUROTRONE_STATE_DIR: state().path("source-original") };
+  const env = { ...state().env, MAX_STATE_DIR: state().path("source-original") };
   const store = open("source", env);
   await store.register("key", "original");
   const operation = store.createOperation<FixtureOperations>([store], handler);
@@ -563,7 +563,7 @@ it("brands recovery receipts and rejects composing a captured source with retarg
     });
   expect(() => recover({ ...source })).toThrow("another source or plugin");
   expect((await read(recover())).value.value).toBe("original");
-  env.AUROTRONE_STATE_DIR = state().path("source-successor");
+  env.MAX_STATE_DIR = state().path("source-successor");
   await store.register("key", "successor");
   source.assertCurrent();
   expect((await read(operation)).value.value).toBe("original");

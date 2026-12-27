@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { expectDefined } from "@max/normalization-core";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { AgentRunTerminalNoticeError } from "../../agents/agent-run-terminal-notice-error.js";
 import {
   buildOAuthRefreshFailureLoginCommand,
@@ -60,7 +60,7 @@ import {
   shouldDeliverMissingReplyNotice,
   type ReplyExpectation,
 } from "../../agents/reply-completion.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   collectErrorGraphCandidates,
   formatErrorMessage,
@@ -104,7 +104,7 @@ export function resolveReplyFailureSummary(params: {
   message: string;
   facts: ReplyFailoverFacts;
   attempts?: readonly ReplyFallbackAttempt[];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): { kind: "billing" | "rate_limit" | "overloaded"; text: string } | undefined {
   const attempts = params.attempts;
   let kind = params.facts.reason;
@@ -207,7 +207,7 @@ export function buildPreflightCompactionFailureText(
   const reasonSuffix = options?.includeDetails && reason && !isTimeout ? ` Reason: ${reason}.` : "";
   const summary = isTimeout
     ? "⚠️ This conversation is too long, and shortening it took too long."
-    : "⚠️ This conversation is too long, and Aurotrone couldn't shorten it.";
+    : "⚠️ This conversation is too long, and Max couldn't shorten it.";
   return `${summary}${reasonSuffix} Try again, use /compact, or use /new to start a fresh session.`;
 }
 
@@ -219,7 +219,7 @@ export function buildAuthProfileFailoverFailureText(error: unknown): string | nu
     reason: error.reason,
     provider: error.provider,
     allInCooldown: error.authProfileFailure.allInCooldown,
-    recoveryHint: "Open Models in the Aurotrone app to sign in again or choose another login.",
+    recoveryHint: "Open Models in the Max app to sign in again or choose another login.",
   });
 }
 
@@ -233,7 +233,7 @@ function formatVerboseExternalRunFailureText(message: string): string {
       ? `${truncateUtf16Safe(sanitized, EXTERNAL_RUN_FAILURE_DETAIL_MAX_CHARS - 1).trimEnd()}…`
       : sanitized || undefined;
   const summary =
-    "⚠️ Aurotrone couldn’t finish this reply. Check the conversation before trying again.";
+    "⚠️ Max couldn’t finish this reply. Check the conversation before trying again.";
   return detail ? `${summary}\n\nError details: ${detail}` : summary;
 }
 
@@ -287,7 +287,7 @@ export function buildExternalRunFailureReply(
       : {
           wait: "Please try again in a few minutes.",
           admin: "Ask your administrator to allow this account.",
-          other: "Open Models in the Aurotrone app to check the connection.",
+          other: "Open Models in the Max app to check the connection.",
         }[
           providerAuthFailure.recovery === "wait" || providerAuthFailure.recovery === "admin"
             ? providerAuthFailure.recovery
@@ -340,7 +340,7 @@ export function buildExternalRunFailureReply(
     return {
       text:
         localFailure.code === "overloaded"
-          ? "Aurotrone's local workers are at capacity. Check the conversation for completed work before trying again."
+          ? "Max's local workers are at capacity. Check the conversation for completed work before trying again."
           : localFailure instanceof ContextPreparationTimeoutError
             ? localFailure.message
             : "A local worker task timed out. Please try again.",
@@ -391,7 +391,7 @@ export function buildExternalRunFailureReply(
       surface: "chat",
     });
     return {
-      text: `⚠️ Model login failed on the gateway${providerText}. Please try again. If this keeps happening, send ${formatInlineCodeSpan(loginCommand)} from a private chat or the Aurotrone app.`,
+      text: `⚠️ Model login failed on the gateway${providerText}. Please try again. If this keeps happening, send ${formatInlineCodeSpan(loginCommand)} from a private chat or the Max app.`,
       isGenericRunnerFailure: false,
     };
   }
@@ -618,7 +618,7 @@ export function buildKnownAgentRunFailureReplyPayload(params: {
   err: unknown;
   sessionCtx: TemplateContext;
   resolvedVerboseLevel: VerboseLevel | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   audience?: ReplyFailureAudience;
 }): ReplyPayload | undefined {
   const message = formatErrorMessage(params.err);

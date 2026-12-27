@@ -2,8 +2,8 @@ import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
+} from "max/plugin-sdk/provider-http-test-mocks";
+import type { SpeechSynthesisRequest } from "max/plugin-sdk/speech-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 
@@ -20,10 +20,10 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 const transcode = vi.hoisted(() =>
-  vi.fn<typeof import("aurotrone/plugin-sdk/media-runtime").transcodeAudioBufferToOpus>(),
+  vi.fn<typeof import("max/plugin-sdk/media-runtime").transcodeAudioBufferToOpus>(),
 );
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => ({
-  canonicalizeBase64: (await import("@aurotrone/media-core/base64")).canonicalizeBase64,
+vi.mock("max/plugin-sdk/media-runtime", async () => ({
+  canonicalizeBase64: (await import("@max/media-core/base64")).canonicalizeBase64,
   transcodeAudioBufferToOpus: transcode,
 }));
 const { assertOkOrThrowProviderErrorMock, postJsonRequestMock: post } = getProviderHttpMocks();
@@ -160,7 +160,7 @@ afterEach(() => {
   profileFormat.mockReset();
 });
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/media-runtime");
+  vi.doUnmock("max/plugin-sdk/media-runtime");
   vi.doUnmock("./model-profiles/speech.generated.js");
   vi.resetModules();
 });
@@ -529,8 +529,8 @@ it("propagates HTTP failures unchanged and releases the response", async () => {
 
 it("redacts the active request credential from speech errors", async () => {
   const credential = "fixture-google-speech-credential";
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-http")>(
-    "aurotrone/plugin-sdk/provider-http",
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/provider-http")>(
+    "max/plugin-sdk/provider-http",
   );
   await assertOkOrThrowProviderErrorMock.withImplementation(
     actual.assertOkOrThrowProviderError,

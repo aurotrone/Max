@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import * as sqliteImport from "../config/sessions/session-accessor.sqlite-import.js";
 import { prepareGithubIssue } from "../infra/github-issue.js";
@@ -67,7 +67,7 @@ describe("runDoctorSessionSqlite", () => {
       fs.writeFileSync(manifestPath, JSON.stringify(manifest), { mode: 0o600 });
       vi.stubEnv("HOME", homeSource === "HOME" ? store.tempDir : undefined);
       vi.stubEnv("USERPROFILE", store.tempDir);
-      vi.stubEnv("AUROTRONE_HOME", path.join(store.tempDir, "override"));
+      vi.stubEnv("MAX_HOME", path.join(store.tempDir, "override"));
       try {
         const generated = expectDefined(
           createSessionSqliteMigrationFailureIssue(manifestPath),
@@ -163,7 +163,7 @@ describe("runDoctorSessionSqlite", () => {
           code: "startup_failure",
           message: explicitStore
             ? "selected store failed after archive"
-            : `token=supersecret startup migration failed for agent:main:main at ${store.storePath} and ${process.env.HOME ?? "/Users/example"}/private/aurotrone.json`,
+            : `token=supersecret startup migration failed for agent:main:main at ${store.storePath} and ${process.env.HOME ?? "/Users/example"}/private/max.json`,
           ...(explicitStore ? {} : { sessionKey: "agent:main:main" }),
         },
       ];
@@ -432,7 +432,7 @@ describe("runDoctorSessionSqlite", () => {
         claimSessionSqliteMigrationGithubIssue(
           manifestPath,
           {
-            marker: `aurotrone-report:${"c".repeat(64)}`,
+            marker: `max-report:${"c".repeat(64)}`,
             title: "regenerated process must not replace the claim",
           },
           authority,
@@ -440,8 +440,8 @@ describe("runDoctorSessionSqlite", () => {
       ).toMatchObject({ issue: { ...issue, status: "attempted" }, status: "existing" });
       const receiptJson = fs.readFileSync(manifestPath, "utf8");
       expect(receiptJson).not.toContain(`stable sanitized report v${manifestVersion}`);
-      expect(receiptJson).not.toContain("github.com/aurotrone/aurotrone/issues/");
-      expect(receiptJson).not.toContain("aurotrone doctor");
+      expect(receiptJson).not.toContain("github.com/max/Max/issues/");
+      expect(receiptJson).not.toContain("max doctor");
       expect(receiptJson).not.toContain('"body"');
       expect(receiptJson).not.toContain("?body=");
       expect(fs.readFileSync(failureMarkdownPath, "utf8")).toBe(
@@ -532,7 +532,7 @@ describe("runDoctorSessionSqlite", () => {
             message,
           })),
           plannedMoves: [],
-          sqlitePath: path.join(store.tempDir, "aurotrone-agent.sqlite"),
+          sqlitePath: path.join(store.tempDir, "max-agent.sqlite"),
           storePath: store.storePath,
           validationBeforeArchive: "failed",
         })),

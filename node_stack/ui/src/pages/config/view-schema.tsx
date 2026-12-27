@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { For } from "solid-js";
 import {
   analyzeConfigSchema,
@@ -18,10 +18,10 @@ export function asConfigSchema(value: unknown): JsonSchema | null {
 
 export function visibleConfigSchema(
   value: unknown,
-  aurotroneIdEnabled: boolean | undefined,
+  maxIdEnabled: boolean | undefined,
 ): unknown {
   const schema = asConfigSchema(value);
-  return schema ? omitCuratedOwnedConfigLeaves(schema, "", aurotroneIdEnabled) : value;
+  return schema ? omitCuratedOwnedConfigLeaves(schema, "", maxIdEnabled) : value;
 }
 
 export function getConfigSchemaAnalysis(
@@ -72,7 +72,7 @@ export function configValueExistsAtPath(
 
 export function UnsupportedPathSummary(props: { paths: string[] }) {
   const message = () => {
-    const marker = "__AUROTRONE_CONFIG_PATHS__";
+    const marker = "__MAX_CONFIG_PATHS__";
     const key =
       props.paths.length === 1 ? "configView.formUnsafeCount" : "configView.formUnsafeCountPlural";
     return t(key, { count: String(props.paths.length), paths: marker }).split(marker);

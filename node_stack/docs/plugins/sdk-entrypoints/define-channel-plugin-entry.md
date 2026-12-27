@@ -14,7 +14,7 @@ and mode-gated callbacks. Part of the
 
 ## `defineChannelPluginEntry`
 
-**Import:** `aurotrone/plugin-sdk/channel-core`
+**Import:** `max/plugin-sdk/channel-core`
 
 Wraps `definePluginEntry` with channel-specific wiring: it automatically
 calls `api.registerChannel({ plugin })`, exposes an optional root-help CLI
@@ -22,7 +22,7 @@ metadata interface, and gates capability and full-runtime callbacks on registrat
 mode.
 
 ```typescript
-import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/channel-core";
+import { defineChannelPluginEntry } from "max/plugin-sdk/channel-core";
 
 export default defineChannelPluginEntry({
   id: "my-channel",
@@ -48,11 +48,11 @@ export default defineChannelPluginEntry({
 | `name`                 | `string`                                                         | Yes      | -                   |
 | `description`          | `string`                                                         | Yes      | -                   |
 | `plugin`               | `ChannelPlugin`                                                  | Yes      | -                   |
-| `configSchema`         | `AurotronePluginConfigSchema \| () => AurotronePluginConfigSchema` | No       | Empty object schema |
+| `configSchema`         | `MaxPluginConfigSchema \| () => MaxPluginConfigSchema` | No       | Empty object schema |
 | `setRuntime`           | `(runtime: PluginRuntime) => void`                               | No       | -                   |
-| `registerCliMetadata`  | `(api: AurotronePluginApi) => void`                               | No       | -                   |
-| `registerFull`         | `(api: AurotronePluginApi) => void`                               | No       | -                   |
-| `registerCapabilities` | `(api: AurotronePluginApi) => void`                               | No       | -                   |
+| `registerCliMetadata`  | `(api: MaxPluginApi) => void`                               | No       | -                   |
+| `registerFull`         | `(api: MaxPluginApi) => void`                               | No       | -                   |
+| `registerCapabilities` | `(api: MaxPluginApi) => void`                               | No       | -                   |
 
 Callbacks run per registration mode (full table under
 [Registration mode](/plugins/sdk-entrypoints/registration-mode#registration-mode)):
@@ -66,7 +66,7 @@ Callbacks run per registration mode (full table under
   command metadata, and normal CLI registration stays compatible with full
   plugin loads.
 - `registerFull` runs only for `"full"` and `"tool-discovery"`. For
-  `"tool-discovery"` it runs _instead of_ channel registration: Aurotrone
+  `"tool-discovery"` it runs _instead of_ channel registration: Max
   skips `registerChannel`/`setRuntime` entirely and calls the full-runtime
   callback followed by the capability callback. Keep tool registration in
   `registerFull` and capability providers in `registerCapabilities`.
@@ -74,11 +74,11 @@ Callbacks run per registration mode (full table under
   `"tool-discovery"`. Register inert advertised providers here so read-only
   capability discovery can find them without starting sockets, clients,
   workers, or services.
-- Discovery registration is non-activating, not import-free: Aurotrone may
+- Discovery registration is non-activating, not import-free: Max may
   evaluate the trusted plugin entry and channel plugin module to build the
   snapshot. Keep top-level imports side-effect-free and put sockets,
   clients, workers, and services behind `"full"`-only paths.
-- Like `definePluginEntry`, `configSchema` can be a lazy factory; Aurotrone
+- Like `definePluginEntry`, `configSchema` can be a lazy factory; Max
   memoizes the resolved schema on first access.
 
 CLI registration:
@@ -86,7 +86,7 @@ CLI registration:
 - Use `api.registerCli(..., { descriptors: [...] })` for plugin-owned root
   CLI commands you want lazy-loaded without disappearing from the root CLI
   parse tree. Descriptor names must match letters, numbers, hyphen, and
-  underscore, starting with a letter or number; Aurotrone rejects other
+  underscore, starting with a letter or number; Max rejects other
   shapes and strips terminal control sequences from descriptions before
   rendering help. Cover every top-level command root the registrar exposes,
   and declare the same name, description, and subcommand marker in the
@@ -96,16 +96,16 @@ CLI registration:
   `machineOutput({ argv, stdoutIsTTY })` resolver for JSON, JSONL, or other
   machine-readable stdout modes that are not selected solely by `--json`.
   Parse command tokens with `getRootOptionAwareCommandPath` from
-  `aurotrone/plugin-sdk/cli-argv`. Keep the descriptor in a lightweight
+  `max/plugin-sdk/cli-argv`. Keep the descriptor in a lightweight
   plugin-local module and reuse it from both `cli-metadata.ts` and full
   registration; do not import runtime barrels to construct metadata.
   Meeting runtime shells accept that descriptor through `cli.descriptor`.
   Nested descriptors do not expose `machineOutput`.
 - Use `api.registerNodeCliFeature(...)` for paired-node feature commands so
-  they land under `aurotrone nodes` (equivalent to
+  they land under `max nodes` (equivalent to
   `registerCli(registrar, { parentPath: ["nodes"], ... })`).
 - For other nested plugin commands, add `parentPath` and register commands
-  on the `program` object passed to the registrar; Aurotrone resolves it to
+  on the `program` object passed to the registrar; Max resolves it to
   the parent command before calling the plugin.
 - For channel plugins, register CLI descriptors from `registerCliMetadata`
   and keep `registerFull` focused on runtime-only work.

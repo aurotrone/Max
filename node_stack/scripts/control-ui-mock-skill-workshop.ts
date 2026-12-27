@@ -396,8 +396,8 @@ function buildSkillWorkshopMocks(baseTime: number): SkillWorkshopMockSeed {
 }
 
 function installSkillWorkshopMock(seed: SkillWorkshopMockSeed): void {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     return;
   }
@@ -462,7 +462,7 @@ function installSkillWorkshopMock(seed: SkillWorkshopMockSeed): void {
       const result: SkillsWorkshopListResult = {
         agentId,
         mode: "auto",
-        root: `~/.aurotrone/agents/${agentId}/agent/workshop-skills`,
+        root: `~/.max/agents/${agentId}/agent/workshop-skills`,
         skills: [...scope.skills.values()].map((entry) => entry.summary),
         archived: [...scope.versions.entries()].map(([name, versions]) => ({
           name,

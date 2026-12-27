@@ -171,14 +171,14 @@ describe("Anthropic OAuth", () => {
     expect(cancel).toHaveBeenCalledOnce();
   });
   it("rejects non-loopback callback bind hosts", async () => {
-    vi.stubEnv("AUROTRONE_OAUTH_CALLBACK_HOST", "0.0.0.0");
+    vi.stubEnv("MAX_OAUTH_CALLBACK_HOST", "0.0.0.0");
     await expect(login()).rejects.toThrow(
       "Anthropic OAuth callback host must be localhost, 127.0.0.1, or ::1",
     );
   });
 
   it("binds IPv4 loopback while keeping Anthropic's registered localhost redirect", async () => {
-    vi.stubEnv("AUROTRONE_OAUTH_CALLBACK_HOST", "127.0.0.1");
+    vi.stubEnv("MAX_OAUTH_CALLBACK_HOST", "127.0.0.1");
     startOAuthLoopbackCallbackServer.mockImplementationOnce(async (params) =>
       callbackServer(async () => ({
         type: "authorization_code" as const,

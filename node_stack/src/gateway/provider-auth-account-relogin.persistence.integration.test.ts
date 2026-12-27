@@ -10,15 +10,15 @@ import {
   runModelsAuthLoginFlowCore,
   type ModelsAuthLoginFlowOptions,
 } from "../commands/models/auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { cleanupPluginLoaderFixturesForTest } from "../plugins/loader.test-fixtures.js";
 import { updatePluginManifest, writeWorkspacePlugin } from "../plugins/loader.test-harness.js";
 import { getPluginLoaderCacheState } from "../plugins/registry-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { PROVIDER_AUTH_INTEGRATION_ENV } from "./test-helpers.env.js";
 
 const providerId = "account-relogin-proof";
@@ -72,7 +72,7 @@ function writeIdentityProvider(workspaceDir: string, credential: AuthProfileCred
 }
 
 afterAll(cleanupPluginLoaderFixturesForTest);
-let cleanupState: AurotroneTestState | undefined;
+let cleanupState: MaxTestState | undefined;
 afterEach(async () => {
   getPluginLoaderCacheState().clear();
   resetPluginRuntimeStateForTest();
@@ -83,12 +83,12 @@ afterEach(async () => {
 });
 
 async function proofFixture(accountId: string, generation = "new", extraProfiles: Profiles = {}) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "provider-account-relogin-proof",
     env: { ...PROVIDER_AUTH_INTEGRATION_ENV },
   });
   cleanupState = state;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: { entries: { main: { workspace: state.workspaceDir } } },
     plugins: { allow: [providerId], entries: { [providerId]: { enabled: true } } },
   };
@@ -114,7 +114,7 @@ async function proofFixture(accountId: string, generation = "new", extraProfiles
   return { state, config, runLogin };
 }
 
-function seedProfiles(state: AurotroneTestState, profiles: Profiles): void {
+function seedProfiles(state: MaxTestState, profiles: Profiles): void {
   saveAuthProfileStore({ version: 1, profiles }, state.agentDir(), {
     filterExternalAuthProfiles: false,
     syncExternalCli: false,
@@ -122,7 +122,7 @@ function seedProfiles(state: AurotroneTestState, profiles: Profiles): void {
   clearRuntimeAuthProfileStoreSnapshots();
 }
 
-function persistedProfiles(state: AurotroneTestState): Profiles {
+function persistedProfiles(state: MaxTestState): Profiles {
   return loadPersistedAuthProfileStore(state.agentDir())?.profiles ?? {};
 }
 

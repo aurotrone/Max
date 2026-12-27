@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import {
   fetchAuroHubJson,
@@ -18,7 +18,7 @@ export async function startAuroHubDeviceSignIn(options: AuroHubFetchOptions) {
     path: "/api/cli/device/code",
     method: "POST",
     skipAuth: true,
-    json: { label: "Aurotrone Template publishing", site_url: baseUrl },
+    json: { label: "Max Template publishing", site_url: baseUrl },
     maxResponseBytes: MAX_DEVICE_RESPONSE_BYTES,
   });
   if (!isRecord(result)) {

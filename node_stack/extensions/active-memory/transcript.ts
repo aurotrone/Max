@@ -1,14 +1,14 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { asPositiveFiniteNumber, resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { rethrowIncognitoSessionError } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { asPositiveFiniteNumber, resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import { rethrowIncognitoSessionError } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptRawDelta } from "max/plugin-sdk/session-transcript-runtime";
 import {
   asFiniteNumber,
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import {
   readExplicitMemoryEvidence,
   readStructuredMemoryEvidenceFromContent,

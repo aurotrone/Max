@@ -1,5 +1,5 @@
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
-import { resolvePreferredAurotroneTmpDirWithPolicy } from "./tmp-aurotrone-dir.js";
+import { tempWorkspace } from "@max/fs-safe/temp";
+import { resolvePreferredMaxTmpDirWithPolicy } from "./tmp-max-dir.js";
 import { encodeNativeWorkerFailure, type NativeWorkerFailure } from "./worker-native-error.js";
 import type {
   NativeWorkerResourceOwner,
@@ -18,7 +18,7 @@ export type ContainerEnvFileReply = { path: string } | { error: NativeWorkerFail
 
 async function stageEnvFile(input: ContainerEnvFileInput) {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDirWithPolicy(
+    rootDir: resolvePreferredMaxTmpDirWithPolicy(
       {
         preferredDir: input.preferredDir,
         stateDir: input.stateDir,
@@ -26,7 +26,7 @@ async function stageEnvFile(input: ContainerEnvFileInput) {
       },
       input.trustedWritableAncestors,
     ),
-    prefix: "aurotrone-container-env-",
+    prefix: "max-container-env-",
     dirMode: 0o700,
     mode: 0o600,
   });

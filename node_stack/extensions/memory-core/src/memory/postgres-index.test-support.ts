@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { MaxConfig } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, beforeAll } from "vitest";
 import { postgresProductScope } from "../postgres-product.test-support.js";
 import { configureMemoryCoreStateForTests, resetMemoryCoreStateForTests } from "../test-helpers.js";
@@ -11,19 +11,19 @@ import { closeAllMemorySearchManagers } from "./index.js";
 export function createPostgresIndexFixture(
   name: string,
   engine: "sqlite" | "postgres",
-  configure: (workspace: string) => AurotroneConfig,
+  configure: (workspace: string) => MaxConfig,
 ) {
   const database = postgresProductScope(name);
   const unavailable = engine === "postgres" && !database.connection;
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
-  let config: AurotroneConfig;
+  let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
+  let config: MaxConfig;
   let run = AsyncLocalStorage.snapshot();
   let connected = false;
   beforeAll(async () => {
     if (unavailable) {
       return;
     }
-    state = await createAurotroneTestState({ label: `${name}-${engine}`, layout: "state-only" });
+    state = await createMaxTestState({ label: `${name}-${engine}`, layout: "state-only" });
     await configureMemoryCoreStateForTests();
     if (engine === "postgres") {
       await database.connect();

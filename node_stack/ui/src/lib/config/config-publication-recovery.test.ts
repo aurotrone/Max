@@ -13,8 +13,8 @@ it.each([
   [
     "external",
     "unknown",
-    "Aurotrone can’t confirm whether settings were restored.",
-    "/settings/aurotrone.json.bak",
+    "Max can’t confirm whether settings were restored.",
+    "/settings/max.json.bak",
   ],
 ] as const)(
   "%s config.set retains publication recovery through queued writes, Raw errors and reads",
@@ -54,7 +54,7 @@ it.each([
         details: {
           publication: "partial",
           rollbackStatus,
-          configPath: "/settings/aurotrone.json",
+          configPath: "/settings/max.json",
           ...(backupPath ? { recoveryBackupPath: backupPath } : {}),
         },
       }),
@@ -63,8 +63,8 @@ it.each([
     const recovery = state.configRecoveryError;
     expect(recovery).toBe(
       outcome +
-        " Any unsaved edits are still here. Ask the person who manages this Gateway to check /settings/aurotrone.json on the Gateway host." +
-        (backupPath ? "\nInspect the recovery backup at /settings/aurotrone.json.bak." : ""),
+        " Any unsaved edits are still here. Ask the person who manages this Gateway to check /settings/max.json on the Gateway host." +
+        (backupPath ? "\nInspect the recovery backup at /settings/max.json.bak." : ""),
     );
     await expect(queuedWrite).resolves.toMatchObject({ ok: false, error: recovery });
     await expect(externalWrite()).resolves.toMatchObject({ ok: false, error: recovery });

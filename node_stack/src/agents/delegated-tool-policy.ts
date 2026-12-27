@@ -1,8 +1,8 @@
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { listAgentIds, resolveAgentConfig } from "./agent-scope.js";
 import { normalizeInheritedToolDenylist } from "./inherited-tool-deny.js";
@@ -19,7 +19,7 @@ export type DelegatedToolPolicyContext = {
   inheritedToolDenylist?: string[];
   delegatedToolDenyFloor?: DelegatedToolDenyFloor;
   requesterToolDenylist?: string[];
-  readDelegationConfig?: () => AurotroneConfig;
+  readDelegationConfig?: () => MaxConfig;
   delegatedToolPolicyUnavailable?: boolean;
   inheritedToolPolicySource?: "sender";
 };
@@ -42,7 +42,7 @@ export function canDelegateToolAllowlist(subagents: AgentConfig["subagents"]): b
 }
 
 function hasCurrentDelegationGrant(
-  config: AurotroneConfig,
+  config: MaxConfig,
   {
     requesterSessionKey,
     targetAgentId,
@@ -70,7 +70,7 @@ function hasCurrentDelegationGrant(
 }
 
 export function captureDelegatedToolPolicyAssertion(
-  config: AurotroneConfig,
+  config: MaxConfig,
   policy: DelegatedToolPolicy | undefined,
   readConfig = createRuntimeConfigReader(config),
 ): (() => void) | undefined {
@@ -85,7 +85,7 @@ export function captureDelegatedToolPolicyAssertion(
 }
 
 export function selectDelegatedToolPolicy(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   requesterSessionKey: string;
   requesterAgentId: string;
   targetAgentId: string;
@@ -144,7 +144,7 @@ export function selectDelegatedToolPolicy(params: {
 }
 
 export function prepareNativeDelegatedToolPolicy(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   requesterSessionKey: string;
   requesterAgentId: string;
   targetAgentId: string;
@@ -218,7 +218,7 @@ export function readDelegatedToolPolicy(value: unknown): DelegatedToolPolicy | u
 }
 
 export function resolveDelegatedExecutionToolPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey: string;
   spawnedBy: string;
   inheritedToolAllow: string[];

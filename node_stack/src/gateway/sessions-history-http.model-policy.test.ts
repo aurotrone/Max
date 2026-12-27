@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   closeHttpServer,
@@ -13,14 +13,14 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-aurotrone-assistant.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { MAX_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-max-assistant.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewayHttpServer } from "./server-http.js";
@@ -65,7 +65,7 @@ function heldRead() {
   return { entered, release, hold };
 }
 
-function config(allow = ["example/allowed"]): AurotroneConfig {
+function config(allow = ["example/allowed"]): MaxConfig {
   return {
     agents: { entries: { main: {} }, defaults: { model: "example/allowed" } },
     plugins: { enabled: false },
@@ -92,17 +92,17 @@ function config(allow = ["example/allowed"]): AurotroneConfig {
 }
 
 describe("HTTP historical model disclosure", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   let server: ReturnType<typeof createGatewayHttpServer>;
-  let current: AurotroneConfig;
-  let committed: AurotroneConfig;
+  let current: MaxConfig;
+  let committed: MaxConfig;
   let url: string;
   let readerId: string;
   let releaseProfileCatalog: (() => void) | undefined;
   let sequence = 0;
   let scope: { agentId: string; sessionKey: string; sessionId: string };
 
-  const publishConfig = (next: AurotroneConfig, commit = true) => {
+  const publishConfig = (next: MaxConfig, commit = true) => {
     current = next;
     if (commit) {
       committed = next;
@@ -111,7 +111,7 @@ describe("HTTP historical model disclosure", () => {
   };
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       scenario: "minimal",
       label: "http-model-policy",
       prepareProfileCatalog: true,
@@ -152,7 +152,7 @@ describe("HTTP historical model disclosure", () => {
     for (const [index, metadata] of [
       { ...historical, content: hiddenText },
       { provider: "example", model: "allowed" },
-      { provider: "aurotrone", model: "delivery-mirror", api: AUROTRONE_TRANSCRIPT_ARTIFACT_API },
+      { provider: "max", model: "delivery-mirror", api: MAX_TRANSCRIPT_ARTIFACT_API },
       { provider: null, model: null },
     ].entries()) {
       await appendTranscriptMessage(scope, {
@@ -184,7 +184,7 @@ describe("HTTP historical model disclosure", () => {
           "x-forwarded-for": "192.0.2.10",
           "x-forwarded-proto": "https",
           "x-forwarded-user": params.email ?? readerEmail,
-          "x-aurotrone-scopes": "operator.read",
+          "x-max-scopes": "operator.read",
         };
     if (params.sse) {
       headers.accept = "text/event-stream";
@@ -210,7 +210,7 @@ describe("HTTP historical model disclosure", () => {
     expectHidden(rows[0]);
     expect(rows.slice(1, 4)).toMatchObject([
       { provider: "example", model: "allowed" },
-      { provider: "aurotrone", model: "delivery-mirror" },
+      { provider: "max", model: "delivery-mirror" },
       { provider: null, model: null },
     ]);
     rows.slice(4).forEach(expectHidden);
@@ -241,7 +241,7 @@ describe("HTTP historical model disclosure", () => {
     expect(inline).toMatchObject({
       messageId: id,
       messageSeq: 5,
-      message: { __aurotrone: { id, seq: 5 } },
+      message: { __max: { id, seq: 5 } },
     });
     expectPrivateText(record(inline).message, "inline private model reply");
     await append("refresh private model reply", "file-only");
@@ -326,7 +326,7 @@ describe("HTTP historical model disclosure", () => {
     const id = await append(text);
     expect(await stream.next("message")).toMatchObject({
       messageSeq: 5,
-      message: { ...historical, content: [{ text }], __aurotrone: { id, seq: 5 } },
+      message: { ...historical, content: [{ text }], __max: { id, seq: 5 } },
     });
   });
 });

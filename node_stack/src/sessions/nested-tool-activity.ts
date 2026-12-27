@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { unwrapToolCallForDisplay } from "../agents/tool-display-call.js";
 import { isAutomationsToolName } from "../agents/tools/automations-tool-name.js";
@@ -14,7 +14,7 @@ import {
 } from "../shared/subagent-completion.js";
 import { TRAJECTORY_RUNTIME_DATA_STRING_MAX_CHARS } from "../trajectory/paths.js";
 
-export const NESTED_TOOL_ACTIVITY_CUSTOM_TYPE = "aurotrone.nested-tool.v1";
+export const NESTED_TOOL_ACTIVITY_CUSTOM_TYPE = "max.nested-tool.v1";
 
 const omittedResultText = "[Nested tool output omitted: exceeds display limit]";
 

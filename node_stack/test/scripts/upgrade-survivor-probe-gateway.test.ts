@@ -16,7 +16,7 @@ afterEach(() => lifetime.cleanup());
 const LOAD_SENSITIVE_PROCESS_TIMEOUT_MS = process.env.CI ? 30_000 : 15_000;
 const FIXTURE_URL = "http://probe.test";
 const outputPath = (name: string) =>
-  path.join(lifetime.createTempDir("aurotrone-upgrade-probe-"), name);
+  path.join(lifetime.createTempDir("max-upgrade-probe-"), name);
 
 function writeProbeImport(source: string): string[] {
   const fixturePath = outputPath("probe-import.mjs");
@@ -230,7 +230,7 @@ it("rejects degraded ready responses by default even when failing components are
         "25",
       ]),
       LOAD_SENSITIVE_PROCESS_TIMEOUT_MS,
-      { AUROTRONE_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED: "0" },
+      { MAX_UPGRADE_SURVIVOR_READYZ_ALLOW_DEGRADED: "0" },
       nodeArgs,
     );
 

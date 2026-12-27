@@ -1,5 +1,5 @@
 import { listAgentIds, tryResolveDefaultAgentId } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { cloneCronJobForMutation } from "../cron/service/jobs-mutation.js";
 import type { DeferredCronNotifications } from "../cron/service/state.js";
@@ -12,9 +12,9 @@ import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import type { DoctorCronJob } from "./doctor-heartbeat-jobs.js";
 
 export class DoctorHeartbeatMigrationDeferredError extends DoctorMaintenanceRefusalError {
@@ -25,18 +25,18 @@ export class DoctorHeartbeatMigrationDeferredError extends DoctorMaintenanceRefu
 }
 
 export function recoverDoctorHeartbeatRun(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   storeKey: string;
   job: DoctorCronJob;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   nowMs: number;
 }): DoctorCronJob | undefined {
   const { database, storeKey, job, cfg, nowMs } = params;
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const owner = captureGatewayStateOwner(database.path);
   if (!maintenance?.ownsSchemaMaintenance || owner?.role !== "sqlite-maintenance") {
     throw new DoctorHeartbeatMigrationDeferredError(
-      `Heartbeat migration deferred: automation ${job.id} is running or its runtime owner is unproved. Its job and configuration were retained; stop the Gateway and rerun aurotrone doctor --fix.`,
+      `Heartbeat migration deferred: automation ${job.id} is running or its runtime owner is unproved. Its job and configuration were retained; stop the Gateway and rerun max doctor --fix.`,
     );
   }
   maintenance.assertAdmission();
@@ -83,7 +83,7 @@ export function recoverDoctorHeartbeatRun(params: {
   const startupRequired = new Error("Cron recovery requires Gateway notification dispatch");
   let result: ReturnType<typeof recoverCronJobInDatabase>;
   try {
-    result = runAurotroneStateWriteTransaction(
+    result = runMaxStateWriteTransaction(
       () => {
         const outcome = recoverCronJobInDatabase({
           database,

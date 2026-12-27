@@ -62,7 +62,7 @@ const argv = typeof command === "string" ? ["/bin/sh", "-c", command] : command;
   return new Promise((resolve, reject) => {
     child = spawn(argv[0], argv.slice(1), {
       cwd: workspaceDir,
-      env: Object.fromEntries(Object.entries({ PATH: process.env.PATH, HOME: homeDir, LANG: "C.UTF-8", ...env, AUROTRONE_SOURCE_TREE_PATH: workspaceDir, AUROTRONE_WORKTREE_PATH: workspaceDir }).filter(([, value]) => value !== null)),
+      env: Object.fromEntries(Object.entries({ PATH: process.env.PATH, HOME: homeDir, LANG: "C.UTF-8", ...env, MAX_SOURCE_TREE_PATH: workspaceDir, MAX_WORKTREE_PATH: workspaceDir }).filter(([, value]) => value !== null)),
       detached: true,
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -201,7 +201,7 @@ const runSetup = (command, workspaceDir, homeDir) => {
     timeoutMs: input.timeoutMs - (performance.now() - startedAt),
   });
 };
-  const workerRoot = ownedDirectory(machineHome, ".aurotrone-worker");
+  const workerRoot = ownedDirectory(machineHome, ".max-worker");
   const existing = path.join(workerRoot, "prepared", input.namespace, input.cacheKey);
   const exists = fs.existsSync(existing);
   const verified = input.verifiedRetained;
@@ -220,7 +220,7 @@ const runSetup = (command, workspaceDir, homeDir) => {
     if (!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(baseCommit)) throw new Error("Prepared project Git base is invalid");
     // Completed worker-owned objects were checked on transfer; only new packs need fsck.
     phase("retainedGit");
-    const manifestRoot = ownedDirectory(ownedDirectory(homeDir, ".aurotrone-worker"), "manifests");
+    const manifestRoot = ownedDirectory(ownedDirectory(homeDir, ".max-worker"), "manifests");
     const completionRoot = ownedDirectory(manifestRoot, "prepared");
     const sourceDigest = singleArtifact(completionRoot, /^[a-f0-9]{64}$/);
     const completionDirectory = ownedDirectory(completionRoot, sourceDigest);
@@ -245,8 +245,8 @@ const runSetup = (command, workspaceDir, homeDir) => {
   if (git(seed, ["rev-parse", "HEAD"]) !== input.baseCommit || git(seed, ["status", "--porcelain=v1", "--untracked-files=all"])) throw new Error("Prepared project seed is not pristine");
   const recipe = input.recipe ?? {
     source: input.setupRecipe ? "script" : "none", env: {},
-    inputs: input.setupRecipe ? { ".aurotrone/worktree-setup.sh": input.setupRecipe } : {},
-    ...(input.setupRecipe ? { onCreate: ["./.aurotrone/worktree-setup.sh"] } : {}),
+    inputs: input.setupRecipe ? { ".max/worktree-setup.sh": input.setupRecipe } : {},
+    ...(input.setupRecipe ? { onCreate: ["./.max/worktree-setup.sh"] } : {}),
   };
   const verifyRecipe = (root, afterSetup = false) => {
     for (const [file, blob] of Object.entries(recipe.inputs)) {
@@ -260,7 +260,7 @@ const runSetup = (command, workspaceDir, homeDir) => {
       if (!stat.isFile() || stat.isSymbolicLink() || (recipe.source === "script" && (stat.mode & 0o111) === 0)) throw new Error("Prepared project setup recipe is not an executable regular file");
       if (!(new RegExp("^" + mode + " blob " + blob + "\\t")).test(tree) || git(root, ["hash-object", "--", target]) !== blob) throw new Error(afterSetup ? "Prepared project setup recipe changed during setup" : "Prepared project setup recipe differs from its admission");
     }
-    if (!input.recipe && !input.setupRecipe && git(root, ["ls-tree", input.baseCommit, "--", ".aurotrone/worktree-setup.sh"]).startsWith("100755 ")) throw new Error("Prepared project setup recipe differs from its admission");
+    if (!input.recipe && !input.setupRecipe && git(root, ["ls-tree", input.baseCommit, "--", ".max/worktree-setup.sh"]).startsWith("100755 ")) throw new Error("Prepared project setup recipe differs from its admission");
   };
   verifyRecipe(seed);
   phase("seedVerification");
@@ -281,7 +281,7 @@ const runSetup = (command, workspaceDir, homeDir) => {
   }
   const workspaceDir = ownedDirectory(directory, "workspace");
   const homeDir = ownedDirectory(directory, "home");
-  const manifestRoot = ownedDirectory(ownedDirectory(homeDir, ".aurotrone-worker", fresh), "manifests", fresh);
+  const manifestRoot = ownedDirectory(ownedDirectory(homeDir, ".max-worker", fresh), "manifests", fresh);
   const completionRoot = ownedDirectory(manifestRoot, "prepared", fresh);
   const changed = previous && previous.baseCommit !== input.baseCommit;
   let skipInstall = false;
@@ -353,7 +353,7 @@ const runSetup = (command, workspaceDir, homeDir) => {
   if (setupFailure) return { recipePreparation, setupFailure };
   ownedDirectory(directory, "workspace");
   ownedDirectory(directory, "home");
-  ownedDirectory(ownedDirectory(homeDir, ".aurotrone-worker"), "manifests");
+  ownedDirectory(ownedDirectory(homeDir, ".max-worker"), "manifests");
   ownedDirectory(workspaceDir, ".git");
   if (git(workspaceDir, ["rev-parse", "HEAD"]) !== input.baseCommit) throw new Error("Prepared project setup changed its Git base");
   verifyRecipe(workspaceDir, true);
@@ -390,7 +390,7 @@ export function createProjectSetupScript(
   const setupEnv =
     input.setupEnv === undefined ? undefined : PreparedSetupEnvironment.parse(input.setupEnv);
   return `set -eu
-if [ -n "\${HOME:-}" ] && [ -L "$HOME/.aurotrone-worker" ]; then
+if [ -n "\${HOME:-}" ] && [ -L "$HOME/.max-worker" ]; then
   echo 'Prepared project directory escaped its owner' >&2
   exit 1
 fi

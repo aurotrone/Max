@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
+import { isMaxIdEnabled } from "../shared/max-id-policy.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import {
   buildControlUiRootAssetPath,
@@ -69,7 +69,7 @@ export async function serveControlUiIndexHtml(
   uiPath: string,
   basePath?: string,
   allowWasm?: boolean,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
   buildId?: string,
   sessionEntryPath?: string,
   isSessionEntryCurrent?: () => boolean,
@@ -94,7 +94,7 @@ export async function serveControlUiIndexHtml(
   const bootstrapAttribute = bootstrapConfig
     ? ` ${CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE}="${escapeHtml(JSON.stringify(bootstrapConfig))}"`
     : "";
-  const idAttribute = isAurotroneIdEnabled(config?.gateway?.aurotroneId)
+  const idAttribute = isMaxIdEnabled(config?.gateway?.maxId)
     ? ` ${CONTROL_UI_ID_LABS_ATTRIBUTE}="true"`
     : "";
   const environmentAttributes = environment
@@ -109,7 +109,7 @@ export async function serveControlUiIndexHtml(
       .replace(
         /<html\b/i,
         () =>
-          `<html${basePathAttribute}${ingress ? ' data-aurotrone-remote-ingress="true"' : ""}${proxySessionEntry ? ' data-aurotrone-proxy-session-entry="true"' : ""} ${CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE}="${allowWasm === true}"${environmentAttributes}${buildAttribute}${bootstrapAttribute}${idAttribute}`,
+          `<html${basePathAttribute}${ingress ? ' data-max-remote-ingress="true"' : ""}${proxySessionEntry ? ' data-max-proxy-session-entry="true"' : ""} ${CONTROL_UI_TERMINAL_ENABLED_ATTRIBUTE}="${allowWasm === true}"${environmentAttributes}${buildAttribute}${bootstrapAttribute}${idAttribute}`,
       ),
   );
   const document = sessionEntryPath

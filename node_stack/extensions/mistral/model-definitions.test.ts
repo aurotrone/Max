@@ -3,7 +3,7 @@ import { buildMistralModelDefinition, MISTRAL_DEFAULT_MODEL_ID } from "./model-d
 import { buildMistralProvider } from "./provider-catalog.js";
 
 describe("mistral model definitions", () => {
-  it("uses current Aurotrone pricing for the default model", () => {
+  it("uses current Max pricing for the default model", () => {
     const model = buildMistralModelDefinition();
     expect(model.name).toBe("Mistral Large 4 (latest)");
     expect(model.reasoning).toBe(true);

@@ -77,9 +77,9 @@ describe("media guarded fetch product boundaries", () => {
   });
 
   it("rejects private targets before the network or media store is reached", async () => {
-    const stateDir = tempDirs.make("aurotrone-media-private-fetch-");
+    const stateDir = tempDirs.make("max-media-private-fetch-");
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const error = await saveRemoteMedia({
         url: `${sourceOrigin}/private`,
         maxBytes: 64,
@@ -97,7 +97,7 @@ describe("media guarded fetch product boundaries", () => {
   });
 
   it("revalidates redirect targets and strips sensitive cross-origin headers", async () => {
-    const stateDir = tempDirs.make("aurotrone-media-safe-redirect-");
+    const stateDir = tempDirs.make("max-media-safe-redirect-");
     const redirect = (subdir: string, allowedOrigins: string[]) =>
       saveRemoteMedia({
         url: `${sourceOrigin}/redirect`,
@@ -114,7 +114,7 @@ describe("media guarded fetch product boundaries", () => {
         ssrfPolicy: { allowedOrigins },
       });
 
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const blocked = await redirect("blocked-redirect", [sourceOrigin]).catch(
         (caught: unknown) => caught,
       );

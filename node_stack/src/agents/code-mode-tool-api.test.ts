@@ -6,7 +6,7 @@ import { defineToolOutputSchema } from "./schema/tool-output-schema.js";
 
 it("shows input constraints without erasing formatted output fields", async () => {
   const file = await createCodeModeToolApiFile("findRecord", {
-    source: "aurotrone",
+    source: "max",
     parameters: Type.Object({ query: Type.String({ minLength: 1 }) }),
     outputSchema: Type.Object(
       { id: Type.String({ format: "uuid" }) },
@@ -28,7 +28,7 @@ it("preserves extended action results within the shared declaration allowance", 
     ),
   };
   const file = await createCodeModeToolApiFile("records", {
-    source: "aurotrone",
+    source: "max",
     parameters: Type.Object({ action: Type.String() }),
     outputSchema: defineToolOutputSchema({
       inputProperty: "action",
@@ -91,7 +91,7 @@ async function consume(action: string) {
 it("preserves requiredness and nullable roots when reusing object declarations", async () => {
   const fields = { id: Type.String(), label: Type.Optional(Type.String()) };
   const file = await createCodeModeToolApiFile("records", {
-    source: "aurotrone",
+    source: "max",
     parameters: Type.Object({ action: Type.String() }),
     outputSchema: structuredClone(
       defineToolOutputSchema({
@@ -133,10 +133,10 @@ async function consume() {
 it("keeps unmapped output branches in the compact fallback", async () => {
   const branches = Array.from({ length: 8 }, (_, i) => Type.Literal(i));
   const file = await createCodeModeToolApiFile("handoff", {
-    source: "aurotrone",
+    source: "max",
     parameters: Type.Object({ action: Type.String() }),
     outputSchema: Type.Union(branches, {
-      "x-aurotrone-input-discriminator": {
+      "x-max-input-discriminator": {
         version: 1,
         inputProperty: "action",
         mapping: Object.fromEntries(branches.slice(0, -1).map((_, i) => [String(i), i])),

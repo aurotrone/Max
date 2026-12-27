@@ -9,8 +9,8 @@ import {
   MEMORY_INDEX_FTS_TABLE,
   rebuildMemoryChunkFts,
   stageMemoryIndexSchemaExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
-import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-schema";
+import { runSqliteImmediateTransactionSync } from "max/plugin-sdk/sqlite-worker-runtime";
 import { advanceMemoryIndexRevision } from "../memory-index-revision.worker.js";
 import type { MemoryPublicationSchema } from "./manager-publication-task.js";
 import { markMemoryVectorIndexClean } from "./manager-vector-rebuild-state.js";

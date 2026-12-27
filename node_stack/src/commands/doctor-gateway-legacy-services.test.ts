@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ExtraGatewayService, GatewayServiceInventory } from "../daemon/inspect.js";
 import type { LaunchctlResult } from "../daemon/launchd-exec.js";
@@ -27,7 +27,7 @@ await vi.hoisted(() => import("./doctor-gateway-services.native.test-support.js"
 
 const originalPlatform = process.platform;
 
-const LEGACY_MAC_LABEL = "com.aurotrone.gateway";
+const LEGACY_MAC_LABEL = "com.max.gateway";
 const LEGACY_MAC_PLIST = `/Users/test/Library/LaunchAgents/${LEGACY_MAC_LABEL}.plist`;
 
 function inventory(
@@ -76,7 +76,7 @@ function mockPlistFs() {
 }
 function expectNoInstall(runtime: ReturnType<typeof makeDoctorIo>) {
   expect(runtime.log).not.toHaveBeenCalledWith(
-    expect.stringContaining("Installing Aurotrone gateway next."),
+    expect.stringContaining("Installing Max gateway next."),
   );
 }
 
@@ -128,7 +128,7 @@ it.each([
       [service],
       [
         {
-          source: "/etc/systemd/system/aurotrone-unreadable.service",
+          source: "/etc/systemd/system/max-unreadable.service",
           message: "Service path could not be inspected.",
         },
       ],
@@ -140,7 +140,7 @@ it.each([
       "custom-gateway.service",
       scope,
     );
-    expectNoteContaining("aurotrone-unreadable.service", "Gateway service inspection incomplete");
+    expectNoteContaining("max-unreadable.service", "Gateway service inspection incomplete");
     if (reported) {
       expectNoteContaining("custom-gateway.service", "Other gateway-like services detected");
       expect(mocks.renderGatewayServiceCleanupHints).toHaveBeenCalledWith([service]);
@@ -164,15 +164,15 @@ it("keeps Windows Node diagnostics with inspection advice", async () => {
   inventory([
     {
       platform: "win32",
-      label: "\\Aurotrone Node",
-      detail: "task: \\Aurotrone Node, run: C:\\Aurotrone\\aurotrone.exe node run",
+      label: "\\Max Node",
+      detail: "task: \\Max Node, run: C:\\Max\\max.exe node run",
       scope: "system",
       legacy: false,
     },
   ]);
   await scan(true);
-  expectNoteContaining("\\Aurotrone Node", "Other gateway-like services detected");
-  expectNoteContaining('schtasks /Query /TN "\\Aurotrone Node" /V /FO LIST', "Inspection hints");
+  expectNoteContaining("\\Max Node", "Other gateway-like services detected");
+  expectNoteContaining('schtasks /Query /TN "\\Max Node" /V /FO LIST', "Inspection hints");
   expectNoNoteContaining("/Delete", "Cleanup hints");
   expect(mocks.uninstallUserSystemdGatewayUnit).not.toHaveBeenCalled();
   expect(mocks.execLaunchctl).not.toHaveBeenCalled();
@@ -180,14 +180,14 @@ it("keeps Windows Node diagnostics with inspection advice", async () => {
 
 it.each([false, true])("limits macOS cleanup hints to non-legacy extras (%s)", async (legacy) => {
   mockProcessPlatform("darwin");
-  const extraService = fileService("darwin", "com.example.aurotrone-gateway", "user", legacy);
+  const extraService = fileService("darwin", "com.example.max-gateway", "user", legacy);
   inventory([extraService]);
   mocks.renderGatewayServiceCleanupHints.mockReturnValue(
     legacy
       ? []
       : [
-          "launchctl bootout gui/$UID/com.example.aurotrone-gateway",
-          "rm /Users/test/Library/LaunchAgents/com.example.aurotrone-gateway.plist",
+          "launchctl bootout gui/$UID/com.example.max-gateway",
+          "rm /Users/test/Library/LaunchAgents/com.example.max-gateway.plist",
         ],
   );
   await scan(false, undefined, {
@@ -196,14 +196,14 @@ it.each([false, true])("limits macOS cleanup hints to non-legacy extras (%s)", a
   });
   expect(mocks.renderGatewayServiceCleanupHints).toHaveBeenCalledWith(legacy ? [] : [extraService]);
   if (!legacy) {
-    expectNoteContaining("com.example.aurotrone-gateway", "Cleanup hints");
+    expectNoteContaining("com.example.max-gateway", "Cleanup hints");
   }
-  expectNoNoteContaining("ai.aurotrone.gateway", "Cleanup hints");
+  expectNoNoteContaining("ai.max.gateway", "Cleanup hints");
 });
 
 it("reports incomplete inspection without offering unverified cleanup", async () => {
   mockProcessPlatform("darwin");
-  const source = "/Users/test/Library/LaunchAgents/ai.aurotrone.backup.plist";
+  const source = "/Users/test/Library/LaunchAgents/ai.max.backup.plist";
   inventory([], [{ source, message: "Service plist could not be inspected." }]);
   const prompts = makeDoctorPrompts();
   await scan(true, undefined, prompts);
@@ -216,7 +216,7 @@ it("reports incomplete inspection without offering unverified cleanup", async ()
   expect(mocks.uninstallUserSystemdGatewayUnit).not.toHaveBeenCalled();
 });
 
-it("skips host-service discovery in containers without an Aurotrone service", async () => {
+it("skips host-service discovery in containers without an Max service", async () => {
   mocks.isContainerEnvironment.mockReturnValue(true);
   await expect(detectExtraGatewayServiceIssues({ deep: true })).resolves.toEqual({
     services: [],
@@ -230,16 +230,16 @@ it("names only removable LaunchAgents and defaults to keeping them", async () =>
   mockProcessPlatform("darwin");
   inventory([
     fileService("darwin", LEGACY_MAC_LABEL, "user", true),
-    fileService("darwin", "com.aurotrone.system", "system", true),
+    fileService("darwin", "com.max.system", "system", true),
     { ...fileService("darwin", "missing", "user", true), sourcePath: undefined },
-    fileService("darwin", "com.aurotrone.work", "user", true),
+    fileService("darwin", "com.max.work", "user", true),
   ]);
   const prompts = makeDoctorPrompts();
   prompts.confirmRuntimeRepair.mockResolvedValue(false);
   await scan(false, undefined, prompts);
   expect(prompts.confirmRuntimeRepair).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
-      message: "Stop and remove com.aurotrone.gateway and com.aurotrone.work?",
+      message: "Stop and remove com.max.gateway and com.max.work?",
       initialValue: false,
     }),
   );
@@ -250,7 +250,7 @@ it.each([false, true])(
   "removes only an orphaned backup (unit restored during confirmation: %s)",
   async (restored) => {
     mockProcessPlatform("linux");
-    const unit = fileService("linux", "aurotrone-gateway.service", "user", true);
+    const unit = fileService("linux", "max-gateway.service", "user", true);
     await withTempDir("legacy-backup-", async (dir) => {
       const sourcePath = path.join(dir, `${unit.label}.bak`).replaceAll("\\", "/");
       await fs.writeFile(sourcePath, "[Service]\n", { mode: 0o600 });
@@ -274,7 +274,7 @@ it.each([false, true])(
       }
       expect(prompts.confirmRuntimeRepair).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: "Remove the backup file aurotrone-gateway.service.bak?",
+          message: "Remove the backup file max-gateway.service.bak?",
         }),
       );
     });
@@ -309,10 +309,10 @@ it.each(linuxCleanupCases)(
   async (kind) => {
     mockProcessPlatform("linux");
     const label =
-      kind === "unsupported" ? "aurotrone-gateway-custom.service" : "aurotrone-gateway.service";
+      kind === "unsupported" ? "max-gateway-custom.service" : "max-gateway.service";
     const mixed = kind === "recognized" || kind === "mapping-changed";
     const service = fileService("linux", label, "user", !mixed);
-    inventory([{ ...service, marker: mixed ? "aurotrone" : "aurotrone" }]);
+    inventory([{ ...service, marker: mixed ? "max" : "max" }]);
     const available = vi
       .spyOn(await import("../daemon/systemd-exec.js"), "isSystemctlAvailable")
       .mockResolvedValue(!kind.startsWith("offline"));
@@ -323,7 +323,7 @@ it.each(linuxCleanupCases)(
       async (file) => file,
     );
     vi.spyOn(await import("../infra/package-json.js"), "readPackageName").mockResolvedValue(
-      kind.endsWith("worker") || kind === "unverified" ? null : "aurotrone",
+      kind.endsWith("worker") || kind === "unverified" ? null : "max",
     );
     const read = vi.spyOn(
       await import("../daemon/systemd-service-files.js"),
@@ -333,22 +333,22 @@ it.each(linuxCleanupCases)(
       programArguments: [
         "/usr/bin/node",
         kind.endsWith("worker")
-          ? "/srv/aurotrone-tools/dist/entry.js"
-          : `/opt/${mixed ? "aurotrone/lib/node_modules/" : ""}aurotrone/dist/entry.js`,
+          ? "/srv/max-tools/dist/entry.js"
+          : `/opt/${mixed ? "max/lib/node_modules/" : ""}max/dist/entry.js`,
         "gateway",
         "--port",
         "18789",
       ],
       environment: {
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_SYSTEMD_UNIT: label,
-        AUROTRONE_GATEWAY_PORT: "18789",
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
+        MAX_SYSTEMD_UNIT: label,
+        MAX_GATEWAY_PORT: "18789",
       },
       sourcePath: service.sourcePath,
     };
     if (kind === "help") {
-      command.programArguments = ["/bin/sh", "-c", "/opt/aurotrone/aurotrone.mjs --help gateway"];
+      command.programArguments = ["/bin/sh", "-c", "/opt/max/Max.mjs --help gateway"];
     }
     read.mockResolvedValue(command);
     if (kind === "offline-incomplete") {
@@ -380,7 +380,7 @@ it.each(linuxCleanupCases)(
       vi.spyOn(
         await import("../infra/gateway-lock-process.js"),
         "readGatewayLockProcessCmdline",
-      ).mockReturnValue([kind === "parent" ? "aurotrone" : "aurotrone-gateway"]);
+      ).mockReturnValue([kind === "parent" ? "max" : "max-gateway"]);
       vi.spyOn(await import("../infra/ports-inspect.js"), "inspectPortUsage").mockResolvedValue({
         status: "busy",
         port: 18789,
@@ -423,7 +423,7 @@ it.each(linuxCleanupCases)(
       });
     }
     await withEnvAsync(
-      { AUROTRONE_SERVICE_REPAIR_POLICY: kind === "external" ? "external" : undefined },
+      { MAX_SERVICE_REPAIR_POLICY: kind === "external" ? "external" : undefined },
       () => scan(false, runtime, prompts),
     );
     expectNoteContaining(label, "Other gateway-like services detected");
@@ -433,8 +433,8 @@ it.each(linuxCleanupCases)(
           initialValue: false,
           message:
             kind === "offline"
-              ? "The service may keep running. Remove the service file aurotrone-gateway.service and the backup file aurotrone-gateway.service.bak?"
-              : "The service may keep running. Remove the service file aurotrone-gateway.service?",
+              ? "The service may keep running. Remove the service file max-gateway.service and the backup file max-gateway.service.bak?"
+              : "The service may keep running. Remove the service file max-gateway.service?",
         }),
       );
       expect(mocks.uninstallUserSystemdGatewayUnit).not.toHaveBeenCalled();
@@ -444,7 +444,7 @@ it.each(linuxCleanupCases)(
     } else if (kind === "recognized" || kind === "parent" || kind === "direct") {
       expect(mocks.uninstallUserSystemdGatewayUnit).toHaveBeenCalledExactlyOnceWith({
         target: { scope: "user", unitName: label, unitPath: service.sourcePath },
-        env: expect.objectContaining({ AUROTRONE_SYSTEMD_UNIT: label }),
+        env: expect.objectContaining({ MAX_SYSTEMD_UNIT: label }),
         stdout: process.stdout,
       });
       expectNoteContaining(label, "Legacy gateway removed");
@@ -484,7 +484,7 @@ it.each(["replacement", "foreign", "changed", "unreadable"])(
     const domain = typeof process.getuid === "function" ? `gui/${process.getuid()}` : "gui/501";
     const source = kind === "foreign" ? "/other/job.plist" : LEGACY_MAC_PLIST;
     const entry =
-      kind === "foreign" ? "/opt/node_modules/aurotrone/dist/entry.js" : "/opt/worker.js";
+      kind === "foreign" ? "/opt/node_modules/max/dist/entry.js" : "/opt/worker.js";
     const replacement = launchctlResult({
       stdout: `${domain}/${LEGACY_MAC_LABEL} = {\n\tpath = ${source}\n\tprogram = /usr/bin/node\n\targuments = {\n\t\t/usr/bin/node\n\t\t${entry}\n\t\tgateway\n\t}\n}\n`,
     });
@@ -555,7 +555,7 @@ it.each<[string, LaunchctlResult[], ("absent" | "trash-denied" | keyof typeof re
       expect(operation).not.toHaveBeenCalled();
     }
     expect(runtime.log).not.toHaveBeenCalledWith(
-      "Legacy gateway services removed. Installing Aurotrone gateway next.",
+      "Legacy gateway services removed. Installing Max gateway next.",
     );
   } else {
     expect(rename).toHaveBeenCalledTimes(failure === "absent" || failure === "inspect" ? 0 : 1);
@@ -585,7 +585,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       "../daemon/launchd-exec.js",
     );
     mocks.execLaunchctl.mockImplementation(actual.execLaunchctl);
-    await withTempDir("aurotrone-doctor-launchctl-", async (dir) => {
+    await withTempDir("max-doctor-launchctl-", async (dir) => {
       await fs.writeFile(
         path.join(dir, "launchctl"),
         `#!/bin/sh\nif [ "$1" = print ]; then\n  printf 'Could not find service\\n' >&2\n  ${signal ? "kill -TERM $$" : "exit 113"}\nfi\nexit 0\n`,

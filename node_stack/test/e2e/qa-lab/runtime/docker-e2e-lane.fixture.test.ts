@@ -27,34 +27,34 @@ describe("QA Docker E2E lane fixture", () => {
     );
 
     const updateMigration = resolveQaDockerE2eLane("update-migration", {
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@custom",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "custom-scenario",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@custom",
+      MAX_UPGRADE_SURVIVOR_SCENARIO: "custom-scenario",
     });
 
     expect(updateMigration.script).toBe("scripts/e2e/upgrade-survivor-docker.sh");
-    expect(updateMigration.env.AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE).toBe("1");
-    expect(updateMigration.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO).toBe("custom-scenario");
-    expect(updateMigration.env.AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT).toBe("1500s");
-    expect(updateMigration.env.AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT).toBe("2700s");
+    expect(updateMigration.env.MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE).toBe("1");
+    expect(updateMigration.env.MAX_UPGRADE_SURVIVOR_SCENARIO).toBe("custom-scenario");
+    expect(updateMigration.env.MAX_UPGRADE_SURVIVOR_COMMAND_TIMEOUT).toBe("1500s");
+    expect(updateMigration.env.MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT).toBe("2700s");
 
     const updateRestartAuth = resolveQaDockerE2eLane("update-restart-auth", {});
-    expect(updateRestartAuth.env.AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE).toBe("1");
-    expect(updateRestartAuth.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE).toBe("auto-auth");
-    expect(updateRestartAuth.env.AUROTRONE_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT).toBe("1500s");
+    expect(updateRestartAuth.env.MAX_UPGRADE_SURVIVOR_PUBLISHED_BASELINE).toBe("1");
+    expect(updateRestartAuth.env.MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE).toBe("auto-auth");
+    expect(updateRestartAuth.env.MAX_UPGRADE_SURVIVOR_DOCKER_RUN_TIMEOUT).toBe("1500s");
   });
 
   it.each(["update-migration", "update-restart-auth"])(
     "%s defaults to stable while preserving replay overrides",
     (lane) => {
-      for (const baseline of [undefined, "aurotrone@2026.4.23"]) {
+      for (const baseline of [undefined, "max@2026.4.23"]) {
         const resolved = resolveQaDockerE2eLane(lane, {
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: baseline,
-          AUROTRONE_CURRENT_PACKAGE_TGZ: "/tmp/candidate.tgz",
+          MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: baseline,
+          MAX_CURRENT_PACKAGE_TGZ: "/tmp/candidate.tgz",
         });
-        expect(resolved.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC).toBe(
-          baseline ?? "aurotrone@latest",
+        expect(resolved.env.MAX_UPGRADE_SURVIVOR_BASELINE_SPEC).toBe(
+          baseline ?? "max@latest",
         );
-        expect(resolved.env.AUROTRONE_CURRENT_PACKAGE_TGZ).toBe("/tmp/candidate.tgz");
+        expect(resolved.env.MAX_CURRENT_PACKAGE_TGZ).toBe("/tmp/candidate.tgz");
       }
     },
   );

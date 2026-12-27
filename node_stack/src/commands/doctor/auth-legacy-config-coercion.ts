@@ -1,6 +1,6 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { listAgentEntries } from "../../agents/agent-scope-config.js";
 import { AUTH_STORE_VERSION } from "../../agents/auth-profiles/constants.js";
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../agents/auth-profiles/legacy-flat-credential.js";
 import type { AuthProfileCredential, AuthProfileStore } from "../../agents/auth-profiles/types.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coerceSecretRef } from "../../config/types.secrets.js";
 import { isBlockedObjectKey } from "../../infra/prototype-keys.js";
 
@@ -33,7 +33,7 @@ function extractProviderFromModelRef(modelRef: string): string | undefined {
 }
 
 function collectLegacyConfigAuthProfileProviderHints(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ReadonlyMap<string, string | null> {
   const hints = new Map<string, string | null>();
   const addHint = (profileId: string, provider: string): void => {
@@ -159,7 +159,7 @@ function inferLegacyConfigAuthProfileMode(
   return undefined;
 }
 
-export function coerceLegacyConfigAuthProfileStore(cfg: AurotroneConfig): AuthProfileStore | null {
+export function coerceLegacyConfigAuthProfileStore(cfg: MaxConfig): AuthProfileStore | null {
   const cfgRecord: Record<string, unknown> = cfg;
   const auth = isRecord(cfgRecord.auth) ? cfgRecord.auth : null;
   const profiles = auth && isRecord(auth.profiles) ? auth.profiles : null;

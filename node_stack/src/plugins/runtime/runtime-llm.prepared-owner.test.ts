@@ -2,7 +2,7 @@ import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { getAiTransportHost } from "@aurotrone/ai";
+import { getAiTransportHost } from "@max/ai";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { resolveAgentDir } from "../../agents/agent-scope-config.js";
@@ -29,7 +29,7 @@ import {
   startCompletionServer,
 } from "../../agents/simple-completion.test-support.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { bindModelLlmRuntime, getModelLlmRuntime } from "../../llm/model-runtime-binding.js";
 import {
   completeWithPreparedSimpleCompletionModel,
@@ -95,7 +95,7 @@ it.each([
   const sdk = testCase.startsWith("sdk-");
   const mode = testCase.replace(/^sdk-/, "");
   const setupMode = mode.startsWith("setup-");
-  const setupKey = "__aurotroneCompletionSetupProof";
+  const setupKey = "__maxCompletionSetupProof";
   const anthropicReadCancel = mode === "anthropic-read-cancel";
   const roots = createSyncSuiteTempRootTracker("runtime-llm-prepared-owner");
   const root = fs.realpathSync(roots.makeTempDir());
@@ -204,7 +204,7 @@ it.each([
         (id) => completionModelDefinition({ id, name: "Lease model" }),
       ),
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           workspace: root,
@@ -221,8 +221,8 @@ it.each([
     const completionInput = { cfg, agentId: "main" };
     const env = {
       ...createColdPluginHermeticEnv(root, { bundledPluginsDir: roots.makeTempDir() }),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
     };
     await withEnvAsync(env, async () => {
       prepareSharedAuthStoreOwnershipForNative();

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { initializeNativeSessionCatalogPreferences } from "../plugins/native-session-catalog-config.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 import { validateExplicitPluginConfig } from "./validation-plugin-config.js";
 import { preparePluginSchemaValidations } from "./validation-prepared.js";
 
@@ -11,16 +11,16 @@ afterEach(() => {
   roots.cleanup();
 });
 
-function missingPluginWarningPaths(config: AurotroneConfig): string[] {
-  const home = roots.make("aurotrone-catalog-preference-warnings-");
-  vi.stubEnv("AUROTRONE_HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", home);
+function missingPluginWarningPaths(config: MaxConfig): string[] {
+  const home = roots.make("max-catalog-preference-warnings-");
+  vi.stubEnv("MAX_HOME", home);
+  vi.stubEnv("MAX_STATE_DIR", home);
   const warnings: ConfigValidationIssue[] = [];
   const issues: ConfigValidationIssue[] = [];
   validateExplicitPluginConfig({
     raw: config,
     config,
-    env: { HOME: home, AUROTRONE_HOME: home, AUROTRONE_STATE_DIR: home },
+    env: { HOME: home, MAX_HOME: home, MAX_STATE_DIR: home },
     applyDefaults: false,
     registry: { plugins: [], diagnostics: [] },
     schemaValidations: preparePluginSchemaValidations(),
@@ -44,7 +44,7 @@ describe("native catalog preferences without installed plugins", () => {
 
   const explicitUsageCases: Array<{
     name: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     warningPath: string;
   }> = [
     {

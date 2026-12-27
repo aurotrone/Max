@@ -2,18 +2,18 @@ import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSessionCreateFilesystemRoot } from "./session-create-root.js";
 
 const directoryLinkType = process.platform === "win32" ? "junction" : "dir";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
-let cfg: AurotroneConfig;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
+let cfg: MaxConfig;
 let workspace: string;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "aurotrone-session-root-", layout: "split" });
+  state = await createMaxTestState({ prefix: "max-session-root-", layout: "split" });
   workspace = state.workspaceDir;
   await fs.mkdir(path.join(workspace, "project"));
   await fs.mkdir(state.path("outside"), { recursive: true });

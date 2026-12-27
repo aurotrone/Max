@@ -60,10 +60,10 @@ function parseCliJson(raw) {
 }
 
 function paths() {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-  const runtime = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+  const stateDir = process.env.MAX_STATE_DIR;
+  const configPath = process.env.MAX_CONFIG_PATH;
+  const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const runtime = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
   assert(stateDir && configPath && artifacts && runtime, "Missing isolated survivor paths");
   assert(path.resolve(stateDir).startsWith(`${path.resolve(runtime)}/`));
   assert(path.resolve(configPath).startsWith(`${path.resolve(stateDir)}/`));
@@ -71,7 +71,7 @@ function paths() {
     stateDir,
     configPath,
     artifacts,
-    databasePath: path.join(stateDir, "state/aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state/max.sqlite"),
   };
 }
 
@@ -126,12 +126,12 @@ function installedProcessIdentity(entrypoint) {
       entrypointSha256: hash(fs.readFileSync(file)),
     };
   }
-  throw new Error("Observed CLI is outside an Aurotrone package");
+  throw new Error("Observed CLI is outside an Max package");
 }
 
 function observeProcess() {
-  const fixturePath = process.env.AUROTRONE_UPGRADE_SURVIVOR_CRON_OWNER_FIXTURE;
-  const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const fixturePath = process.env.MAX_UPGRADE_SURVIVOR_CRON_OWNER_FIXTURE;
+  const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
   const delegated =
     process.argv[2] === "--doctor" &&
     path.basename(process.argv[1] ?? "") === "update-migrated-finalize.worker.js";
@@ -140,7 +140,7 @@ function observeProcess() {
     return;
   }
   const fixture = readJson(fixturePath);
-  if (fixture.databasePath !== path.join(process.env.AUROTRONE_STATE_DIR, "state/aurotrone.sqlite")) {
+  if (fixture.databasePath !== path.join(process.env.MAX_STATE_DIR, "state/max.sqlite")) {
     return;
   }
   const receipt = {
@@ -148,7 +148,7 @@ function observeProcess() {
     pid: process.pid,
     parentPid: process.ppid,
     transport: delegated ? "delegated-worker" : "cli",
-    updateInProgress: process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1",
+    updateInProgress: process.env.MAX_UPDATE_IN_PROGRESS === "1",
     repair: process.argv.includes("--fix") || process.argv.includes("--repair"),
     nonInteractive: process.argv.includes("--non-interactive"),
   };
@@ -164,7 +164,7 @@ function observeProcess() {
 
 function gateway(artifacts, name, method, params) {
   const stdout = execFileSync(
-    "aurotrone",
+    "max",
     [
       "gateway",
       "call",
@@ -234,7 +234,7 @@ function seedSession(p) {
   assert.equal(history.sessionId, created.sessionId);
   assert(
     history.messages.some(
-      ({ __aurotrone: metadata, content }) =>
+      ({ __max: metadata, content }) =>
         metadata?.id === injected.messageId && JSON.stringify(content).includes(sessionMarker),
     ),
   );
@@ -435,7 +435,7 @@ function assertUpdated(p, observations, packageRoot) {
   assert.equal(update.run.runId, update.runId);
   assert.equal(update.run.status, "succeeded");
   assert.equal(update.run.phase, "finished");
-  const candidateSchema = readJson(path.join(packageRoot, "package.json")).aurotrone.schemaVersions
+  const candidateSchema = readJson(path.join(packageRoot, "package.json")).max.schemaVersions
     .state;
   const sharedSchema = readDatabase(p.databasePath, (db) => {
     const userVersion = db.prepare("PRAGMA user_version").get().user_version;
@@ -623,7 +623,7 @@ async function runRuntime(p) {
     runs.push({ jobId: `${prefix}${name}`, runId: result.runId });
     writeJson(path.join(p.artifacts, "cron-owner-runtime-runs.json"), runs);
     const deadline =
-      Date.now() + readPositiveIntEnv("AUROTRONE_UPGRADE_SURVIVOR_START_BUDGET_SECONDS", 90) * 1000;
+      Date.now() + readPositiveIntEnv("MAX_UPGRADE_SURVIVOR_START_BUDGET_SECONDS", 90) * 1000;
     let completed = false;
     while (Date.now() < deadline) {
       const runHistory = gateway(p.artifacts, `history-${name}`, "cron.runs", {

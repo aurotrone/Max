@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../../../i18n/index.ts";
 import { registerChatComposerEnglish } from "../../../i18n/locales/en-chat-composer.ts";
 import { registerChatMediaEnglish } from "../../../i18n/locales/en-chat-media.ts";
@@ -105,7 +105,7 @@ export function projectMessageMedia(message: unknown, content: readonly MessageC
       },
     };
   };
-  const layout = asNonArrayRecord(asNonArrayRecord(record["__aurotrone"]).mediaImageLayout);
+  const layout = asNonArrayRecord(asNonArrayRecord(record["__max"]).mediaImageLayout);
   const slots = Array.isArray(layout.slots) ? layout.slots.map(asNonArrayRecord) : [];
   const factIndexes = slots.length > 0 ? new Set(slots.map((slot) => slot.factIndex)) : undefined;
   const validLayout =

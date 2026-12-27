@@ -26,7 +26,7 @@ import {
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "aurotrone-plugin-status", () => {
+const makeTempDir = usePluginTempDir(afterEach, "max-plugin-status", () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
 });
@@ -36,8 +36,8 @@ function createStatusEnv(disableBundled = true) {
   const stateDir = path.join(rootDir, "state");
   const env = {
     ...createColdPluginHermeticEnv(rootDir, { bundledPluginsDir: makeTempDir() }),
-    ...(disableBundled ? { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } : {}),
-    AUROTRONE_STATE_DIR: stateDir,
+    ...(disableBundled ? { MAX_DISABLE_BUNDLED_PLUGINS: "1" } : {}),
+    MAX_STATE_DIR: stateDir,
   };
   return { rootDir, stateDir, env };
 }
@@ -64,8 +64,8 @@ function createWorkspaceFixture() {
   const mainWorkspace = path.join(params.rootDir, "main-workspace");
   const gadgetWorkspace = path.join(params.rootDir, "gadget-workspace");
   const global = createPluginAt(params.stateDir, "global-plugin");
-  const main = createPluginAt(path.join(mainWorkspace, ".aurotrone"), "main-plugin");
-  const gadget = createPluginAt(path.join(gadgetWorkspace, ".aurotrone"), "gadget-plugin");
+  const main = createPluginAt(path.join(mainWorkspace, ".max"), "main-plugin");
+  const gadget = createPluginAt(path.join(gadgetWorkspace, ".max"), "gadget-plugin");
   const config = {
     agents: {
       ownership: "explicit" as const,
@@ -193,7 +193,7 @@ describe("buildPluginRegistrySnapshotReport", () => {
     const config = { plugins: { entries: { whatsapp: { enabled: true } } } };
     const whatsappDir = writeManagedNpmPlugin({
       stateDir,
-      packageName: "@aurotrone/whatsapp",
+      packageName: "@max/whatsapp",
       pluginId: "whatsapp",
       version: "2026.5.2",
       name: "WhatsApp",
@@ -221,7 +221,7 @@ describe("buildPluginRegistrySnapshotReport", () => {
     const fixture = createColdPluginFixture({
       rootDir: tempRoot,
       pluginId: "indexed-demo",
-      packageName: "@example/aurotrone-indexed-demo",
+      packageName: "@example/max-indexed-demo",
       packageVersion: "9.8.7",
       manifest: {
         version: "1.2.3",

@@ -1,7 +1,7 @@
 import { once } from "node:events";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";

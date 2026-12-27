@@ -150,12 +150,12 @@ async function writeConfig(params: {
 }
 
 async function main() {
-  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-code-mode-"));
-  const keep = process.env.AUROTRONE_MCP_CODE_MODE_GATEWAY_E2E_KEEP === "1";
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-mcp-code-mode-"));
+  const keep = process.env.MAX_MCP_CODE_MODE_GATEWAY_E2E_KEEP === "1";
   const previousEnv = captureEnv([
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_TEST_FAST",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_TEST_FAST",
   ]);
   let provider: Awaited<ReturnType<typeof startQaMockOpenAiServer>> | undefined;
   let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
@@ -164,7 +164,7 @@ async function main() {
     const stateDir = path.join(rootDir, "state");
     const workspaceDir = path.join(rootDir, "workspace");
     const serverPath = path.join(rootDir, "mcp", "fixture-server.mjs");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     const gatewayPort = await freePort();
     await fs.mkdir(workspaceDir, { recursive: true });
     await writeProbeMcpServer(serverPath);
@@ -177,9 +177,9 @@ async function main() {
       serverPath,
     });
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-    setTestEnvValue("AUROTRONE_TEST_FAST", "1");
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_TEST_FAST", "1");
     resetConfigRuntimeState();
 
     server = await startGatewayServer(gatewayPort, {
@@ -197,11 +197,11 @@ async function main() {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-aurotrone-scopes": "operator.write",
-        "x-aurotrone-agent": "qa",
+        "x-max-scopes": "operator.write",
+        "x-max-agent": "qa",
       },
       body: JSON.stringify({
-        model: "aurotrone/qa",
+        model: "max/qa",
         input: [
           {
             type: "message",

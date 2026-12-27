@@ -2,7 +2,7 @@
 summary: "DeepSeek setup (auth + model selection)"
 title: "DeepSeek"
 read_when:
-  - You want to use DeepSeek with Aurotrone
+  - You want to use DeepSeek with Max
   - You need the API key env var or CLI auth choice
 ---
 
@@ -15,7 +15,7 @@ locally, see [ds4](/providers/ds4).
 | Property        | Value                                                                    |
 | --------------- | ------------------------------------------------------------------------ |
 | Provider id     | `deepseek`                                                               |
-| Package         | `@aurotrone/deepseek-provider`                                            |
+| Package         | `@max/deepseek-provider`                                            |
 | Auth env var    | `DEEPSEEK_API_KEY` ([get a key](https://platform.deepseek.com/api_keys)) |
 | Onboarding flag | `--auth-choice deepseek-api-key`                                         |
 | Direct CLI flag | `--deepseek-api-key <key>`                                               |
@@ -26,7 +26,7 @@ locally, see [ds4](/providers/ds4).
 Onboarding keeps your model entries and leaves catalog rows to discovery; with
 `models.mode: "replace"` it also writes the built-in catalog. To inspect the
 static catalog without a running Gateway, run
-`aurotrone models list --all --provider deepseek`.
+`max models list --all --provider deepseek`.
 
 ## Models
 
@@ -40,12 +40,12 @@ static catalog without a running Gateway, run
 <Warning>
 DeepSeek retired `deepseek-chat` and `deepseek-reasoner` on July 24, 2026 at
 15:59 UTC. Move configured refs to `deepseek/deepseek-flash` or
-`deepseek/deepseek-v4-pro` (for example `aurotrone models set deepseek/deepseek-flash`).
+`deepseek/deepseek-v4-pro` (for example `max models set deepseek/deepseek-flash`).
 </Warning>
 
 DeepSeek routes the legacy aliases `deepseek-v4-flash` and
 `deepseek-v4-flash-vision-exp` to V4.1 Flash and bills them at Flash rates;
-Aurotrone gives them the same prices and image support, and existing selections
+Max gives them the same prices and image support, and existing selections
 stay valid. Exact older bundled pricing snapshots are refreshed; custom prices
 and token limits are kept. For images, select `deepseek/deepseek-flash` (PNG, JPEG,
 GIF, WebP; see [DeepSeek vision](https://api-docs.deepseek.com/guides/vision)).
@@ -73,7 +73,7 @@ page is authoritative for billing.
 - DeepSeek has no priority service tier for Fast mode; Flash is a model choice,
   not a speed tier.
 - When a DeepSeek model emits DSML tool markup as text (including through
-  OpenRouter or another OpenAI-compatible provider), Aurotrone recovers valid
+  OpenRouter or another OpenAI-compatible provider), Max recovers valid
   `calls`, `tool_calls`, `tool_call`, and `function_calls` blocks into tool
   calls, including doubled fullwidth markers with a separator space. Direct
   provider calls and tool-free finalization hide these blocks without running
@@ -85,7 +85,7 @@ page is authoritative for billing.
 
 The plugin can provide `web_search` for any model through DeepSeek's search
 engine (not a chat completion). Choose **DeepSeek** in **Settings → Search** or
-`aurotrone configure --section web`:
+`max configure --section web`:
 
 ```json5
 {
@@ -142,7 +142,7 @@ set for search.
 
 ```javascript
 await web_search({
-  query: "Aurotrone site:github.com lang:en after:2026-10-01",
+  query: "Max site:github.com lang:en after:2026-10-01",
   count: 5,
 });
 ```

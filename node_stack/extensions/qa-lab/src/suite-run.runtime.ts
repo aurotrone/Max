@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { QaRunnerTransportArtifacts } from "max/plugin-sdk/qa-runner-runtime";
 import type { QaEvidenceSummaryV3Json } from "./evidence-summary.js";
 import { remapModelRefForForcedRuntime } from "./model-selection.js";
 import { sanitizeQaProgressValue as sanitizeQaSuiteProgressValue } from "./progress-format.js";
@@ -120,7 +120,7 @@ export async function runQaFlowSuiteFromRuntime(params?: QaSuiteRunParams): Prom
     ...new Set([
       ...collectQaSuitePluginIds(selectedScenarios),
       ...(params?.enabledPluginIds ?? []).map((pluginId) => pluginId.trim()).filter(Boolean),
-      ...(params?.forcedRuntime && params.forcedRuntime !== "aurotrone"
+      ...(params?.forcedRuntime && params.forcedRuntime !== "max"
         ? [params.forcedRuntime]
         : []),
     ]),
@@ -305,7 +305,7 @@ export async function runQaFlowSuiteFromRuntime(params?: QaSuiteRunParams): Prom
                       controlUiEnabled:
                         parityParams.controlUiEnabled ?? scenarioRequiresControlUi(scenario),
                       mutateConfig: parityParams.mutateConfig,
-                      sutAurotroneCommand: parityParams.sutAurotroneCommand,
+                      sutMaxCommand: parityParams.sutMaxCommand,
                       forcedRuntime: runtime,
                       runtimeSelection: parityParams.runtimeSelection,
                       captureRuntimeParityCell: true,
@@ -377,7 +377,7 @@ export async function runQaFlowSuiteFromRuntime(params?: QaSuiteRunParams): Prom
               status: driftStepStatus,
               details: parity.driftDetails ?? `runtime drift classified as ${parity.drift}`,
               steps: [
-                ...[parity.cells.aurotrone, parity.cells.codex].map((cell) => ({
+                ...[parity.cells.max, parity.cells.codex].map((cell) => ({
                   name: cell.runtime,
                   status: runtimeParityCellStatus(cell),
                   details: [cell.details, formatRuntimeParityCellDetails(cell)]
@@ -508,7 +508,7 @@ function runtimeParityScenarioResultStatus(result: RuntimeParityResult) {
     return "pass";
   }
   const statuses = new Set(
-    [result.cells.aurotrone, result.cells.codex].map(runtimeParityCellStatus),
+    [result.cells.max, result.cells.codex].map(runtimeParityCellStatus),
   );
   return !statuses.has("fail") && statuses.has("skip") ? "skip" : "fail";
 }

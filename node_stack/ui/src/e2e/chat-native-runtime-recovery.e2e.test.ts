@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it } from "vitest";
 import { controlUiSessionUrl, installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { showText } from "./activity-assertions.test-support.ts";
@@ -36,7 +36,7 @@ suite.define(() => {
             // oxlint-disable-next-line typescript/unbound-method -- call(this, key, value) preserves each Storage receiver.
             const setItem = Storage.prototype.setItem;
             Storage.prototype.setItem = function (key: string, value: string) {
-              if (key.startsWith("aurotrone.control.chatComposer.")) {
+              if (key.startsWith("max.control.chatComposer.")) {
                 quotaFailures++;
                 throw new DOMException("Quota exceeded", "QuotaExceededError");
               }
@@ -102,7 +102,7 @@ suite.define(() => {
             ? await page.evaluate(() => Reflect.get(window, "composerQuotaFailures"))
             : 0;
         await exactButton(page, "Start session").click();
-        const modal = page.locator("aurotrone-modal-dialog");
+        const modal = page.locator("max-modal-dialog");
         await modal.waitFor();
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);
         expect(await gateway.getRequests("sessions.patch")).toHaveLength(0);
@@ -156,7 +156,7 @@ suite.define(() => {
           label: "Native runtime recovery",
           ...modelRef,
           agentRuntime: {
-            id: entrypoint === "send" ? "opencode" : "aurotrone",
+            id: entrypoint === "send" ? "opencode" : "max",
             source: entrypoint === "send" ? "session-key" : "model",
           },
           permissionMode: "guarded",
@@ -177,7 +177,7 @@ suite.define(() => {
           methodResponses: { "sessions.list": result },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         const { composer, picker, trigger, runtime } = modelPicker(pane);
         const draft = composer.locator("textarea").first();
         const attachments = composer.locator(".chat-attachment-thumb");
@@ -230,12 +230,12 @@ suite.define(() => {
             ...(blocked ? {} : { recovery }),
           },
         });
-        await page.locator("aurotrone-modal-dialog, .chat-error").first().waitFor();
+        await page.locator("max-modal-dialog, .chat-error").first().waitFor();
         if (blocked) {
           await polledText(error).toContain("Choose another model");
           expect(await exactButton(page, "Continue for this session").count()).toBe(0);
         } else {
-          const modal = page.locator("aurotrone-modal-dialog");
+          const modal = page.locator("max-modal-dialog");
           await modal.waitFor();
           expect(await modal.textContent()).toContain("own permissions");
           expect(await modal.textContent()).toContain("Gateway device");

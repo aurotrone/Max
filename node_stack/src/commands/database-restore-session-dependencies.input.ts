@@ -9,8 +9,8 @@ import { openNodeSqliteDatabase, resolveImmutableSqliteFileUri } from "../infra/
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { assertDatabaseArtifact, captureDatabaseArtifact } from "../snapshot/database-backup.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-schema-versions.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-schema-versions.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import { requireRepositoryWorkspaceDiskAuthority } from "../state/session-repository-workspaces.authority.js";
 import {
   readRetainedRecoveryRecords,
@@ -65,7 +65,7 @@ const workspaceSchema = z.strictObject({
   branch: text,
   checkpoint_ref: z
     .string()
-    .regex(/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u)
+    .regex(/^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u)
     .nullable(),
   manifest_hash: z
     .string()
@@ -174,7 +174,7 @@ export async function readSessionDependencyInput(directory: string, sha256: stri
       sessionId: request.sessionId,
       environmentId: authority.environmentId,
     };
-    if (readSqliteUserVersion(db) !== AUROTRONE_STATE_SCHEMA_VERSION) {
+    if (readSqliteUserVersion(db) !== MAX_STATE_SCHEMA_VERSION) {
       throw new Error("Retained recovery requires a current-schema source image");
     }
     const original = runSqliteReadOperationSync(db, () =>
@@ -188,7 +188,7 @@ export async function readSessionDependencyInput(directory: string, sha256: stri
     using expectedDb = openNodeSqliteDatabase(resolveImmutableSqliteFileUri(expectedPath), {
       readOnly: true,
     });
-    if (readSqliteUserVersion(expectedDb) !== AUROTRONE_STATE_SCHEMA_VERSION) {
+    if (readSqliteUserVersion(expectedDb) !== MAX_STATE_SCHEMA_VERSION) {
       throw new Error("Retained recovery requires a current-schema expected image");
     }
     const expected = runSqliteReadOperationSync(expectedDb, () =>

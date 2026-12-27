@@ -1,8 +1,8 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/plugin-entry";
+import type { ProviderFastModePolicyContext } from "max/plugin-sdk/provider-model-types";
 import { resolveXaiFastModelId } from "./fast-mode.js";
 import { resolveXaiCatalogEntry } from "./model-definitions.js";
 import {
@@ -16,7 +16,7 @@ import {
 import { isXaiProviderId } from "./provider-id.js";
 
 export function resolveFastModeSupport(ctx: ProviderFastModePolicyContext): boolean | undefined {
-  if (!ctx.api || ctx.runtimeId !== "aurotrone") {
+  if (!ctx.api || ctx.runtimeId !== "max") {
     return undefined;
   }
   return (

@@ -9,7 +9,7 @@ read_when:
 title: "QA overview"
 ---
 
-The private QA stack exercises Aurotrone in a realistic, channel-shaped way that
+The private QA stack exercises Max in a realistic, channel-shaped way that
 a unit test cannot.
 
 Pieces:
@@ -73,6 +73,6 @@ still resolves. Each entry points at the page that now holds the content.
 
 - [Maturity scorecard](/maturity/scorecard)
 - [Personal agent benchmark pack](/concepts/personal-agent-benchmark-pack)
-- [QA Channel](https://github.com/aurotrone/aurotrone/blob/main/contributing/channels/qa-channel.md)
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing.md)
+- [QA Channel](https://github.com/max/Max/blob/main/contributing/channels/qa-channel.md)
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing.md)
 - [Dashboard](/web/dashboard)

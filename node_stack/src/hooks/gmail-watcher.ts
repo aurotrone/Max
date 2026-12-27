@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import process from "node:process";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { computeBackoff } from "../infra/backoff.js";
 import type { GatewayScheduler, GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -141,7 +141,7 @@ function spawnGogServe(
     if (addressInUse && bindRetries >= GMAIL_BIND_RETRY_LIMIT) {
       log.error(
         `gog serve failed to bind after ${GMAIL_BIND_RETRY_LIMIT} retries (address already in use); stopping restarts. ` +
-          "Stop the other process and restart the Gmail watcher, or set AUROTRONE_SKIP_GMAIL_WATCHER=1 if it is managed separately.",
+          "Stop the other process and restart the Gmail watcher, or set MAX_SKIP_GMAIL_WATCHER=1 if it is managed separately.",
       );
       watcherProcess = null;
       return;
@@ -269,7 +269,7 @@ function cancelledGmailWatcherStart(
 }
 
 export async function startGmailWatcher(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: GmailWatcherStartOptions,
 ): Promise<GmailWatcherStartResult> {
   if (!cfg.hooks?.enabled) {

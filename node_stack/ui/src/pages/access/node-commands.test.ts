@@ -4,13 +4,13 @@ import { buildNodeJoinCommands } from "./node-commands.ts";
 
 describe("browser node join commands", () => {
   it("keeps hostile shell characters in single arguments for both CLI forms", () => {
-    const joinLink = "aurotrone-node://join#i=synthetic.'$(printf injected);& space";
+    const joinLink = "max-node://join#i=synthetic.'$(printf injected);& space";
     const discoveryUrl = "https://discovery.example.test/'$(printf injected)";
     const version = "2026.11.5'; printf injected #";
     const commands = buildNodeJoinCommands({ joinLink, discoveryUrl, version })!;
     for (const [prefix, command] of [
       ["npx", commands.command],
-      ["aurotrone", commands.installedCommand],
+      ["max", commands.installedCommand],
     ]) {
       const argv = execFileSync("sh", ["-c", `set -- ${command}; printf '%s\\0' "$@"`], {
         encoding: "utf8",
@@ -18,7 +18,7 @@ describe("browser node join commands", () => {
         .split("\0")
         .slice(0, -1);
       expect(argv).toEqual([
-        ...(prefix === "npx" ? ["npx", "-y", `aurotrone@${version}`] : ["aurotrone"]),
+        ...(prefix === "npx" ? ["npx", "-y", `max@${version}`] : ["max"]),
         "node",
         "join",
         joinLink,

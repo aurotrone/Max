@@ -4,29 +4,29 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
 import type {
   OpenBlobStoreOptions,
   PluginBlobStoreWithReceipts,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   createPluginBlobKernelStore,
   resetPluginBlobStoreForTests,
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-  openAurotroneStateDatabase,
-  type AurotroneStateKyselyDatabaseForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+  openMaxStateDatabase,
+  type MaxStateKyselyDatabaseForTests,
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { vi } from "vitest";
 import { registerDiffsPlugin } from "./plugin.js";
 import { DiffArtifactStore } from "./store.js";
@@ -42,21 +42,21 @@ export const diffContext = {
 
 export function registerDiffsForTest(params: {
   stateDir: string;
-  config?: AurotroneConfig;
-  getConfig?: () => AurotroneConfig;
+  config?: MaxConfig;
+  getConfig?: () => MaxConfig;
   blobStore?: PluginBlobStoreWithReceipts<DiffArtifactBlobMetadata>;
 }) {
   const getConfig = params.getConfig ?? (() => params.config ?? {});
-  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
-  const registerHttpRoute = vi.fn<AurotronePluginApi["registerHttpRoute"]>();
-  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
+  const registerTool = vi.fn<MaxPluginApi["registerTool"]>();
+  const registerHttpRoute = vi.fn<MaxPluginApi["registerHttpRoute"]>();
+  const registerService = vi.fn<MaxPluginApi["registerService"]>();
   const runtime = createPluginRuntimeMock({ config: { current: getConfig } });
   runtime.state.openBlobStore = params.blobStore
     ? vi.fn().mockReturnValue(params.blobStore)
     : <TMetadata>(options: OpenBlobStoreOptions) =>
         createPluginBlobStoreForTests<TMetadata>("diffs", options, {
           ...process.env,
-          AUROTRONE_STATE_DIR: params.stateDir,
+          MAX_STATE_DIR: params.stateDir,
         });
   const api = createTestPluginApi({
     config: getConfig(),
@@ -79,7 +79,7 @@ export function registerDiffsForTest(params: {
   );
   return {
     handler,
-    tool(context: AurotronePluginToolContext = {}) {
+    tool(context: MaxPluginToolContext = {}) {
       const tool = factory(context);
       assert.ok(tool && !Array.isArray(tool), "Diffs must return one tool");
       return tool;
@@ -91,7 +91,7 @@ export function registerDiffsForTest(params: {
 
 export function registerDiffsHttpRouteForTest(params: {
   stateDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }) {
   return registerDiffsForTest(params).handler;
 }
@@ -101,10 +101,10 @@ export async function expireDiffArtifactForTest(
   id: string,
   expectedTtlMs: number,
 ): Promise<void> {
-  const { db } = openAurotroneStateDatabase({
-    env: { ...process.env, AUROTRONE_STATE_DIR: path.join(path.dirname(rootDir), "state") },
+  const { db } = openMaxStateDatabase({
+    env: { ...process.env, MAX_STATE_DIR: path.join(path.dirname(rootDir), "state") },
   });
-  const database = getNodeSqliteKysely<AurotroneStateKyselyDatabaseForTests>(db);
+  const database = getNodeSqliteKysely<MaxStateKyselyDatabaseForTests>(db);
   const identity = { plugin_id: "diffs", namespace: "diff-artifacts", entry_key: id };
   const entry = executeSqliteQuerySync(
     db,
@@ -147,7 +147,7 @@ export async function ensureCuratedViewerRuntimeForTests(): Promise<void> {
 }
 
 export async function createTempDiffRoot(prefix: string) {
-  const rootDir = await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), prefix));
+  const rootDir = await fs.mkdtemp(path.join(resolvePreferredMaxTmpDir(), prefix));
   return {
     rootDir,
     cleanup: () => fs.rm(rootDir, { recursive: true, force: true }),
@@ -162,7 +162,7 @@ export async function createDiffStoreHarness(
   const rootDir = path.join(harnessRoot, "files");
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: path.join(harnessRoot, "state"),
+    MAX_STATE_DIR: path.join(harnessRoot, "state"),
   };
   const storeOptions: OpenBlobStoreOptions = {
     namespace: "diff-artifacts",
@@ -182,7 +182,7 @@ export async function createDiffStoreHarness(
   let current = openStore();
   const close = async () => {
     await current.store.stopCleanup();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginBlobStoreForTests();
   };
   return {

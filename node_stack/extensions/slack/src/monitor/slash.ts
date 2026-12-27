@@ -15,28 +15,28 @@ import {
   resolveCommandArgMenuAsync,
   type CommandArgs,
   resolveNativeCommandSessionTargets,
-} from "aurotrone/plugin-sdk/command-auth-native";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/command-auth-native";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "aurotrone/plugin-sdk/native-command-config-runtime";
+} from "max/plugin-sdk/native-command-config-runtime";
 import {
   loadCommandArgMenuModelCatalog,
   mergeNativeCommandSpecs,
   type NativeCommandSpec,
-} from "aurotrone/plugin-sdk/native-command-registry";
+} from "max/plugin-sdk/native-command-registry";
 import type {
   PluginCommandCatalogDecision,
   PluginCommandNativeCandidate,
-} from "aurotrone/plugin-sdk/plugin-command-runtime";
-import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { danger, logVerbose, warn } from "aurotrone/plugin-sdk/runtime-env";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { chunkItems } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/plugin-command-runtime";
+import type { ResolvedAgentRoute } from "max/plugin-sdk/routing";
+import { danger, logVerbose, warn } from "max/plugin-sdk/runtime-env";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { chunkItems } from "max/plugin-sdk/text-chunking";
 import { resolveSlackAccount, type ResolvedSlackAccount } from "../accounts.js";
 import { buildSlackCompleteBlocksFallbackText } from "../blocks-fallback.js";
 import { SLACK_MAX_BLOCKS } from "../blocks-input.js";
@@ -77,8 +77,8 @@ import { captureSlackSessionTargetGuard } from "./session-run-targets.js";
 import { resolveSlackCommandMenuModelContext } from "./slash-menu-model-context.js";
 import type { SlackCommandInvocation } from "./types.js";
 
-const SLACK_COMMAND_ARG_ACTION_ID = "aurotrone_cmdarg";
-const SLACK_COMMAND_ARG_ACTION_LISTENER = /^aurotrone_cmdarg/;
+const SLACK_COMMAND_ARG_ACTION_ID = "max_cmdarg";
+const SLACK_COMMAND_ARG_ACTION_LISTENER = /^max_cmdarg/;
 const SLACK_COMMAND_ARG_VALUE_PREFIX = "cmdarg";
 const SLACK_COMMAND_ARG_BUTTON_ROW_SIZE = 5;
 const SLACK_COMMAND_ARG_OVERFLOW_MIN = 3;
@@ -107,7 +107,7 @@ const loadSlashDispatchRuntime = createLazyRuntimeModule(
 );
 
 const loadPluginCommandRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/plugin-command-runtime"),
+  () => import("max/plugin-sdk/plugin-command-runtime"),
 );
 
 const slackExternalArgMenuStore = createSlackExternalArgMenuStore();

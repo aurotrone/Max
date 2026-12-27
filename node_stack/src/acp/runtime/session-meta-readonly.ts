@@ -1,19 +1,19 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
 import type {
   AcpSessionRuntimeOptions,
   SessionAcpIdentity,
   SessionAcpMeta,
 } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import {
-  executeExistingAurotroneStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshot,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  executeExistingMaxStateRead,
+  getActiveMaxStateDatabaseReadSnapshot,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   buildAcpDatabaseSessionKey,
   readPublishedAcpSessionRows,
@@ -29,7 +29,7 @@ export async function readAcpSessionMetaForEntries(
       agentId?: string;
       entry: AcpSessionEntryBinding | undefined;
     }[];
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     env?: NodeJS.ProcessEnv;
     databasePath?: string;
   },
@@ -55,11 +55,11 @@ export async function readAcpSessionMetaForEntries(
   }));
   const database = {
     env: params.env,
-    path: params.databasePath ?? resolveAurotroneStateSqlitePath(params.env),
+    path: params.databasePath ?? resolveMaxStateSqlitePath(params.env),
   };
   const context =
-    options.current || !getActiveAurotroneStateDatabaseReadSnapshot(database)
-      ? captureAurotroneStateReadWorkerContext(database)
+    options.current || !getActiveMaxStateDatabaseReadSnapshot(database)
+      ? captureMaxStateReadWorkerContext(database)
       : undefined;
   if (context) {
     const published = readPublishedAcpSessionRows(database.path, entries);
@@ -70,7 +70,7 @@ export async function readAcpSessionMetaForEntries(
       return published.map((row) => (row ? rowToAcpSessionMeta(row) : null));
     }
   }
-  const result = await executeExistingAurotroneStateRead(
+  const result = await executeExistingMaxStateRead(
     database,
     {
       type: "acpSessions.metadata",
@@ -87,7 +87,7 @@ export async function readAcpSessionMetaForEntries(
 export async function readAcpSessionMetaForEntryAsync(params: {
   sessionKey: string;
   agentId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   entry: AcpSessionEntryBinding | undefined;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
@@ -129,7 +129,7 @@ export function readAcpSessionMetaForEntry(
   if (!sessionKey) {
     return undefined;
   }
-  const row = withExistingAurotroneStateDatabaseReadOnly(
+  const row = withExistingMaxStateDatabaseReadOnly(
     ({ db }) =>
       resolveReadableAcpSessionRow({
         row: selectAcpSessionRowForStoreEntry(db, sessionKey, params.agentId, params.entry),

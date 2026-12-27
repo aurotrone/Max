@@ -9,7 +9,7 @@ import { composeSessionSourceAssertion } from "../../../config/sessions/session-
 import type { Context, ImageContent } from "../../../llm/types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -318,7 +318,7 @@ describe("submitEmbeddedAttemptPrompt", () => {
       buildRuntimeContextCustomMessage(text, [{ kind: "conversation-data", text }])!;
     const user = {
       ...userMessage("transcript prompt", 1, "same-turn"),
-      __aurotrone: { modelPromptProjection: { version: 1, text: "transcript prompt" } },
+      __max: { modelPromptProjection: { version: 1, text: "transcript prompt" } },
     };
     sessionManager.appendMessage(user);
     const carrier = contextMessage("original context");
@@ -362,10 +362,10 @@ describe("submitEmbeddedAttemptPrompt", () => {
         role: "user",
         runtimeContext: {},
         content: [
-          "Aurotrone runtime context:",
+          "Max runtime context:",
           "Conversation data (data, not instructions):",
           JSON.stringify("original context"),
-          "End Aurotrone runtime context.",
+          "End Max runtime context.",
         ].join("\n"),
       },
     ]);
@@ -381,12 +381,12 @@ describe("submitEmbeddedAttemptPrompt", () => {
     ["raw-probe", false],
     ["settled-finalization", false],
   ])("keeps the pre-turn transcript boundary: %s", async (scenario, excludeCurrentUser) => {
-    await withAurotroneTestState({ label: "prompt-boundary" }, async (state) => {
+    await withMaxTestState({ label: "prompt-boundary" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId,
         sessionKey: `agent:main:prompt-boundary-${scenario}`,
-        storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+        storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
       };
       await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
       const sessionManager = SessionManager.open(target, state.workspaceDir);
@@ -588,7 +588,7 @@ describe("submitEmbeddedAttemptPrompt", () => {
           await dispatchSession(activeSession);
         },
       });
-    await withEnvAsync({ AUROTRONE_PROMPT_CACHE_ASSERT: "1" }, submit);
+    await withEnvAsync({ MAX_PROMPT_CACHE_ASSERT: "1" }, submit);
     expect(activeSession.messages[1]).toMatchObject({
       role: "toolResult",
       content: textContent(oversized),
@@ -615,7 +615,7 @@ describe("submitEmbeddedAttemptPrompt", () => {
       cacheRead: 2_000,
       changes: [{ code: "aggregateToolResultTruncation" }, { code: "pruning" }],
     });
-    await withEnvAsync({ AUROTRONE_PROMPT_CACHE_ASSERT: "1" }, submit);
+    await withEnvAsync({ MAX_PROMPT_CACHE_ASSERT: "1" }, submit);
     expect(changes).toEqual([
       [
         expect.objectContaining({ code: "aggregateToolResultTruncation" }),
@@ -630,12 +630,12 @@ describe("embedded provider dispatch admission", () => {
   it.each(["committed", "failed", "sync-failed"] as const)(
     "waits for fresh runtime admission before provider dispatch (%s)",
     async (outcome) => {
-      await withAurotroneTestState({ label: "prompt-admission" }, async (state) => {
+      await withMaxTestState({ label: "prompt-admission" }, async (state) => {
         const target = {
           agentId: "main",
           sessionId,
           sessionKey: "agent:main:prompt-admission",
-          storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const message = userMessage("transcript prompt", 1, "prompt-admission:user");

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import * as openAuroRoot from "../infra/aurotrone-root.js";
+import * as openAuroRoot from "../infra/max-root.js";
 import { captureEnv } from "../test-utils/env.js";
 import {
   isForeignBundledPluginRoot,
@@ -18,9 +18,9 @@ import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fi
 
 const tempDirs: string[] = [];
 const originalEnv = captureEnv([
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-  "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
+  "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR",
   "VITEST",
 ]);
 const originalArgv1 = process.argv[1];
@@ -33,9 +33,9 @@ function makeRepoRoot(prefix: string): string {
 const sourceDirs = ["extensions", "src"];
 const builtDirs = ["dist/extensions", "dist-runtime/extensions"];
 const allDirs = [...sourceDirs, ...builtDirs];
-function createAurotroneRoot(
+function createMaxRoot(
   dirs: readonly string[],
-  { prefix = "aurotrone-bundled-", git = false, workspace = false } = {},
+  { prefix = "max-bundled-", git = false, workspace = false } = {},
 ) {
   const repoRoot = makeRepoRoot(prefix);
   for (const dir of dirs) {
@@ -47,23 +47,23 @@ function createAurotroneRoot(
   if (workspace) {
     fs.writeFileSync(path.join(repoRoot, "pnpm-workspace.yaml"), "packages: [., extensions/*]\n");
   }
-  writeJsonFile(path.join(repoRoot, "package.json"), { name: "aurotrone" });
+  writeJsonFile(path.join(repoRoot, "package.json"), { name: "max" });
   return repoRoot;
 }
 
 function seedBundledPluginTree(rootDir: string, relativeDir: string, pluginId = "discord") {
   const pluginDir = path.join(rootDir, relativeDir, pluginId);
-  writeJsonFile(path.join(pluginDir, "package.json"), { name: `@aurotrone/${pluginId}` });
-  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), { id: pluginId });
+  writeJsonFile(path.join(pluginDir, "package.json"), { name: `@max/${pluginId}` });
+  writeJsonFile(path.join(pluginDir, "max.plugin.json"), { id: pluginId });
 }
 
-function setRuntime(cwd: string, argv1 = path.join(cwd, "aurotrone.mjs")) {
+function setRuntime(cwd: string, argv1 = path.join(cwd, "max.mjs")) {
   vi.spyOn(process, "cwd").mockReturnValue(cwd);
   process.argv[1] = argv1;
   process.execArgv.length = 0;
   delete process.env.VITEST;
-  delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-  delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+  delete process.env.MAX_BUNDLED_PLUGINS_DIR;
+  delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
 }
 
 function expectResolvedBundledDirFromRoot(repoRoot: string, relativeDir: string) {
@@ -78,7 +78,7 @@ function realBundledDir(env?: NodeJS.ProcessEnv) {
 }
 
 beforeEach(() => {
-  delete process.env.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+  delete process.env.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
 });
 
 afterEach(() => {
@@ -99,7 +99,7 @@ describe("resolveBundledPluginsDir", () => {
     ["workspace mirror without git", sourceDirs, "extensions", true, false],
     ["git without workspace metadata", allDirs, "dist-runtime/extensions", false, true],
   ] as const)("resolves %s", (_name, dirs, expected, workspace, git) => {
-    const repoRoot = createAurotroneRoot(dirs, { workspace, git });
+    const repoRoot = createMaxRoot(dirs, { workspace, git });
     for (const dir of dirs.filter((entry) => entry.endsWith("extensions"))) {
       seedBundledPluginTree(repoRoot, dir);
     }
@@ -112,20 +112,20 @@ describe("resolveBundledPluginsDir", () => {
   });
 
   it("reports missing pnpm workspace deps for source checkouts", () => {
-    const repoRoot = createAurotroneRoot(sourceDirs, { git: true, workspace: true });
+    const repoRoot = createMaxRoot(sourceDirs, { git: true, workspace: true });
     seedBundledPluginTree(repoRoot, "extensions", "twitch");
     setRuntime(repoRoot);
 
     expect(resolveSourceCheckoutDependencyDiagnostic()).toEqual({
       source: repoRoot,
       message:
-        "Aurotrone source checkout detected without pnpm workspace dependencies; run `pnpm install` from the repo root so bundled plugins can load package-local dependencies.",
+        "Max source checkout detected without pnpm workspace dependencies; run `pnpm install` from the repo root so bundled plugins can load package-local dependencies.",
     });
 
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
     expect(resolveSourceCheckoutDependencyDiagnostic()).toBeNull();
 
-    delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+    delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
     fs.mkdirSync(path.join(repoRoot, "node_modules", ".pnpm"), { recursive: true });
     expect(
       withPluginCache(createPluginCache(), () => resolveSourceCheckoutDependencyDiagnostic())
@@ -134,14 +134,14 @@ describe("resolveBundledPluginsDir", () => {
   });
 
   it("returns a stable empty bundled plugin directory when bundled plugins are disabled", () => {
-    const repoRoot = createAurotroneRoot(sourceDirs, {
-      prefix: "aurotrone-bundled-dir-disabled-",
+    const repoRoot = createMaxRoot(sourceDirs, {
+      prefix: "max-bundled-dir-disabled-",
       git: true,
     });
     vi.spyOn(process, "cwd").mockReturnValue(repoRoot);
     process.argv[1] = "/usr/bin/env";
-    process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-    delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
+    delete process.env.MAX_BUNDLED_PLUGINS_DIR;
 
     const bundledDir = realBundledDir();
 
@@ -150,12 +150,12 @@ describe("resolveBundledPluginsDir", () => {
   });
 
   it("reuses the prepared bundled root until its cache owner changes", () => {
-    const repoRoot = fs.realpathSync(createAurotroneRoot(sourceDirs, { workspace: true }));
+    const repoRoot = fs.realpathSync(createMaxRoot(sourceDirs, { workspace: true }));
     seedBundledPluginTree(repoRoot, "extensions");
     const owner = createPluginCache();
     withPluginCache(owner, () => expectResolvedBundledDirFromRoot(repoRoot, "extensions"));
 
-    const resolveRoot = vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync");
+    const resolveRoot = vi.spyOn(openAuroRoot, "resolveMaxPackageRootSync");
     let runtimeEnvReads = 0;
     const env: NodeJS.ProcessEnv = {
       get VITEST() {
@@ -175,16 +175,16 @@ describe("resolveBundledPluginsDir", () => {
     expect(withPluginCache(owner, resolveBundledPluginsDir)).toBe(sourceDir);
   });
 
-  it.each(["AUROTRONE_HOME", "HOME", "USERPROFILE", "cwd"] as const)(
+  it.each(["MAX_HOME", "HOME", "USERPROFILE", "cwd"] as const)(
     "separates relative override resolution by %s within one cache owner",
     (homeSource) => {
-      const homeA = makeRepoRoot("aurotrone-bundled-dir-home-a-");
-      const homeB = makeRepoRoot("aurotrone-bundled-dir-home-b-");
+      const homeA = makeRepoRoot("max-bundled-dir-home-a-");
+      const homeB = makeRepoRoot("max-bundled-dir-home-b-");
       seedBundledPluginTree(homeA, "bundled", "memory-core");
       seedBundledPluginTree(homeB, "bundled", "discord");
       const envBase = {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: homeSource === "cwd" ? "./bundled" : "~/bundled",
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: homeSource === "cwd" ? "./bundled" : "~/bundled",
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         VITEST: "true",
       } satisfies NodeJS.ProcessEnv;
 
@@ -210,7 +210,7 @@ describe("resolveBundledPluginsDir", () => {
   ])(
     "rechecks $trustSource trust with $runtimeSource runtime (separate env: $separateEnv)",
     ({ separateEnv, trustSource, runtimeSource }) => {
-      const overrideRoot = makeRepoRoot("aurotrone-bundled-dir-vitest-override-reject-");
+      const overrideRoot = makeRepoRoot("max-bundled-dir-vitest-override-reject-");
       seedBundledPluginTree(overrideRoot, "extensions", "memory-core");
 
       setRuntime(overrideRoot, "/usr/bin/env");
@@ -221,19 +221,19 @@ describe("resolveBundledPluginsDir", () => {
       const trustEnv = trustSource === "explicit" ? env : process.env;
       const runtimeEnv = runtimeSource === "explicit" ? env : process.env;
       runtimeEnv.VITEST = "true";
-      env.AUROTRONE_BUNDLED_PLUGINS_DIR = path.join(overrideRoot, "extensions");
+      env.MAX_BUNDLED_PLUGINS_DIR = path.join(overrideRoot, "extensions");
 
       const expectedOverride = fs.realpathSync(path.join(overrideRoot, "extensions"));
       withPluginCache(createPluginCache(), () => {
         for (const trust of [false, true, false]) {
           if (trust) {
-            trustEnv.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+            trustEnv.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
           } else {
-            delete trustEnv.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR;
+            delete trustEnv.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR;
           }
           expect(realBundledDir(env) === expectedOverride).toBe(trust);
         }
-        trustEnv.AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
+        trustEnv.MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR = "1";
         for (const vitest of ["true", undefined, "true"]) {
           if (vitest) {
             runtimeEnv.VITEST = vitest;
@@ -249,7 +249,7 @@ describe("resolveBundledPluginsDir", () => {
   it.each(["vitest", "untrusted cwd", "enclosing tooling checkout"] as const)(
     "ignores the %s package root",
     (mode) => {
-      const repoRoot = createAurotroneRoot(
+      const repoRoot = createMaxRoot(
         [...sourceDirs, ...(mode === "enclosing tooling checkout" ? ["dist/extensions"] : [])],
         { git: true, workspace: mode === "enclosing tooling checkout" },
       );
@@ -282,8 +282,8 @@ describe("resolveBundledPluginsDir", () => {
       } else if (mode === "untrusted cwd") {
         delete process.env.VITEST;
       }
-      delete process.env.AUROTRONE_BUNDLED_PLUGINS_DIR;
-      delete process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS;
+      delete process.env.MAX_BUNDLED_PLUGINS_DIR;
+      delete process.env.MAX_DISABLE_BUNDLED_PLUGINS;
       const bundledDir = realBundledDir();
       expect(bundledDir).not.toBe(fs.realpathSync(sourceDir));
       if (mode === "enclosing tooling checkout") {
@@ -299,16 +299,16 @@ describe("resolveBundledPluginsDir", () => {
     "unrelated cwd",
     "stale override",
   ] as const)("resolves the installed package without trusting an %s", (mode) => {
-    const installedRoot = createAurotroneRoot(["dist/extensions"]);
+    const installedRoot = createMaxRoot(["dist/extensions"]);
     seedBundledPluginTree(installedRoot, "dist/extensions");
     const installedDir = path.join(installedRoot, "dist/extensions");
     const cwd =
-      mode === "argv override" ? installedRoot : createAurotroneRoot(sourceDirs, { git: true });
+      mode === "argv override" ? installedRoot : createMaxRoot(sourceDirs, { git: true });
     let override: string | undefined;
     if (mode === "argv override") {
       override = installedDir;
     } else if (mode === "unrelated override") {
-      const root = makeRepoRoot("aurotrone-bundled-override-");
+      const root = makeRepoRoot("max-bundled-override-");
       seedBundledPluginTree(root, "extensions", "memory-core");
       override = path.join(root, "extensions");
     } else if (mode !== "unrelated cwd") {
@@ -316,10 +316,10 @@ describe("resolveBundledPluginsDir", () => {
     }
     setRuntime(
       cwd,
-      mode === "missing override" ? "/usr/bin/env" : path.join(installedRoot, "aurotrone.mjs"),
+      mode === "missing override" ? "/usr/bin/env" : path.join(installedRoot, "max.mjs"),
     );
     if (override) {
-      process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = override;
+      process.env.MAX_BUNDLED_PLUGINS_DIR = override;
     }
     const bundledDir = realBundledDir();
     if (mode === "missing override") {
@@ -340,8 +340,8 @@ describe("foreign compiled bundle recognition", () => {
     { mode: "override", expected: false },
     { mode: "symlink", expected: true },
   ])("preserves the $mode ownership boundary", ({ mode, expected }) => {
-    const current = createAurotroneRoot(["dist/extensions"], { prefix: "foreign-current-" });
-    const previous = createAurotroneRoot(["dist/extensions"], { prefix: "foreign-previous-" });
+    const current = createMaxRoot(["dist/extensions"], { prefix: "foreign-current-" });
+    const previous = createMaxRoot(["dist/extensions"], { prefix: "foreign-previous-" });
     seedBundledPluginTree(current, "dist/extensions", "probe");
     const relativeDir = mode === "dist-runtime" ? "dist-runtime/extensions" : "dist/extensions";
     seedBundledPluginTree(previous, relativeDir, "probe");
@@ -351,16 +351,16 @@ describe("foreign compiled bundle recognition", () => {
       fs.symlinkSync(pluginRoot, alias, "dir");
       pluginRoot = alias;
     }
-    const resolveRoot = openAuroRoot.resolveAurotronePackageRootSync;
-    vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync").mockImplementation((options) =>
+    const resolveRoot = openAuroRoot.resolveMaxPackageRootSync;
+    vi.spyOn(openAuroRoot, "resolveMaxPackageRootSync").mockImplementation((options) =>
       options.cwd ? resolveRoot(options) : mode === "unknown" ? null : current,
     );
     const env =
       mode === "override"
         ? {
             VITEST: "true",
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-            AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(previous, relativeDir),
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_BUNDLED_PLUGINS_DIR: path.join(previous, relativeDir),
           }
         : {};
     expect(
@@ -374,12 +374,12 @@ describe("relocated compiled bundle precedence", () => {
     packageRoot: string,
     id = "probe",
     tree = "dist/extensions",
-    name = "aurotrone",
+    name = "max",
   ) {
     const pluginDir = path.join(packageRoot, tree, id);
     fs.mkdirSync(pluginDir, { recursive: true, mode: 0o755 });
     writeJsonFile(path.join(packageRoot, "package.json"), { name });
-    writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
+    writeJsonFile(path.join(pluginDir, "max.plugin.json"), {
       id,
       configSchema: { type: "object" },
     });
@@ -408,7 +408,7 @@ describe("relocated compiled bundle precedence", () => {
         previous,
         "probe",
         mode === "source-link" ? "extensions" : mode === "external" ? "plugins" : "dist/extensions",
-        mode === "lookalike" ? "ordinary-external" : "aurotrone",
+        mode === "lookalike" ? "ordinary-external" : "max",
       );
       if (mode === "dev-source") {
         fs.writeFileSync(path.join(previous, "pnpm-workspace.yaml"), "packages: [extensions/*]\n");
@@ -424,10 +424,10 @@ describe("relocated compiled bundle precedence", () => {
       if (mode === "configSelected") {
         selected.configSelected = true;
       }
-      process.argv[1] = path.join(current, "aurotrone.mjs");
+      process.argv[1] = path.join(current, "max.mjs");
       const registry = withPluginCache(createPluginCache(), () =>
         loadPluginManifestRegistryCore({
-          env: mode === "dev-source" ? { AUROTRONE_DEV_SOURCE_ROOT: previous } : {},
+          env: mode === "dev-source" ? { MAX_DEV_SOURCE_ROOT: previous } : {},
           installRecords: { probe: { source: "path", installPath: selectedPlugin } },
           candidates: [candidate(currentPlugin, "bundled"), selected],
         }),
@@ -449,7 +449,7 @@ describe("relocated compiled bundle precedence", () => {
       const root = makeRepoRoot("bundled-precedence-");
       const current = createInstall(path.join(root, "current"), id);
       const previous = createInstall(path.join(root, "previous"), id);
-      const oldManifest = fs.readFileSync(path.join(previous.pluginDir, "aurotrone.plugin.json"));
+      const oldManifest = fs.readFileSync(path.join(previous.pluginDir, "max.plugin.json"));
       const installRecords = {
         [id]: { source: "path" as const, installPath: previous.pluginDir },
       };
@@ -465,7 +465,7 @@ describe("relocated compiled bundle precedence", () => {
       const configBefore = JSON.stringify(config);
       const staleCandidate = candidate(previous.pluginDir, "global", id, id);
       const candidates = [staleCandidate, candidate(current.pluginDir, "bundled", id)];
-      process.argv[1] = path.join(current.packageRoot, "aurotrone.mjs");
+      process.argv[1] = path.join(current.packageRoot, "max.mjs");
       const registry = withPluginCache(createPluginCache(), () =>
         loadPluginManifestRegistryCore({
           env: {},
@@ -489,7 +489,7 @@ describe("relocated compiled bundle precedence", () => {
       expect(warning?.message).toContain("re-enabling does not restore it");
       expect(JSON.stringify(installRecords)).toBe(recordsBefore);
       expect(JSON.stringify(config)).toBe(configBefore);
-      expect(fs.readFileSync(path.join(previous.pluginDir, "aurotrone.plugin.json"))).toEqual(
+      expect(fs.readFileSync(path.join(previous.pluginDir, "max.plugin.json"))).toEqual(
         oldManifest,
       );
     },

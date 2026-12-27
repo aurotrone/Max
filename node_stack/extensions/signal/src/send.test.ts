@@ -16,9 +16,9 @@ vi.mock("./client-adapter.js", () => ({
   signalRpcRequest: (...args: unknown[]) => signalRpcRequestMock(...args),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/media-runtime")>(
-    "aurotrone/plugin-sdk/media-runtime",
+vi.mock("max/plugin-sdk/media-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/media-runtime")>(
+    "max/plugin-sdk/media-runtime",
   );
   return {
     ...actual,

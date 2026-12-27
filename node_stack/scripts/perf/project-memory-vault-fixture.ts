@@ -13,7 +13,7 @@ assert(Number.isSafeInteger(count) && count >= 48 && count <= 50000);
 assert(!fs.existsSync(root), "fixture root must not already exist");
 const notes = path.join(root, "vault/private/notes");
 fs.mkdirSync(notes, { recursive: true });
-fs.writeFileSync(path.join(root, "aurotrone.json"), "{}");
+fs.writeFileSync(path.join(root, "max.json"), "{}");
 fs.writeFileSync(
   path.join(root, "vault/vault.json"),
   JSON.stringify({

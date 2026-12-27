@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { render } from "@solidjs/web";
 import { createComponent, createMemo, onSettled, Show } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -180,7 +180,7 @@ function createPairingShell(params: {
     await refresh();
     await vi.dynamicImportSettled();
     return expectDefined(
-      container.querySelector<AppSidebarElement>("aurotrone-app-sidebar"),
+      container.querySelector<AppSidebarElement>("max-app-sidebar"),
       "shell sidebar",
     );
   };
@@ -283,7 +283,7 @@ describe("application shell pairing access", () => {
       invalidate: () => undefined,
     };
     const sidebar = await renderSidebar();
-    const topbar = container.querySelector<SolidBridgeElement<object>>("aurotrone-app-topbar")!;
+    const topbar = container.querySelector<SolidBridgeElement<object>>("max-app-topbar")!;
     const provider = createApplicationContextProvider(context);
     provider.append(sidebar, topbar);
     document.body.append(provider);

@@ -2,9 +2,9 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../test/helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { isRecord } from "../utils.js";
@@ -14,7 +14,7 @@ it.skipIf(process.platform !== "win32")(
   "Windows cron process identity completes a scheduled Gateway job with a durable owner identity",
   { timeout: 90_000 },
   (context) => {
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     let jobId: string | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     const finished = createDeferred<Record<string, unknown>>();
@@ -23,15 +23,15 @@ it.skipIf(process.platform !== "win32")(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        instance = await createAurotroneTestInstance({
+        instance = await createMaxTestInstance({
           name: `windows-cron-process-identity-${process.pid}`,
           signal,
           verifyCleanup,
           config: { agents: { entries: { [agentId]: {} } } },
           env: {
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SKIP_CRON: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SKIP_CRON: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
           },
         });
         signal.throwIfAborted();
@@ -84,7 +84,7 @@ it.skipIf(process.platform !== "win32")(
 
         signal.throwIfAborted();
         using database = new DatabaseSync(
-          path.join(instance.stateDir, "state", "aurotrone.sqlite"),
+          path.join(instance.stateDir, "state", "max.sqlite"),
           { readOnly: true },
         );
         const receipt = database

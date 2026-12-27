@@ -1,11 +1,11 @@
 import path from "node:path";
-import type { AurotroneStateDatabaseSchemaMigration } from "aurotrone/plugin-sdk/doctor-repair-runtime";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxStateDatabaseSchemaMigration } from "max/plugin-sdk/doctor-repair-runtime";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 import { describeRetiredMatrixState, RETIRED_MATRIX_STATE_FILENAMES } from "./retired-state.js";
 import { resolveMatrixSqliteStateEnv } from "./sqlite-state.js";
 import { walkMatrixStateFiles } from "./state-layout-walk.js";
 
-const STATE_DATABASE_FILENAME = "aurotrone.sqlite";
+const STATE_DATABASE_FILENAME = "max.sqlite";
 
 async function collectMatrixAccountStateRoots(stateDir: string): Promise<string[]> {
   const { entries, failedDirs } = await walkMatrixStateFiles(
@@ -27,7 +27,7 @@ async function collectMatrixAccountStateRoots(stateDir: string): Promise<string[
 
 function describeMatrixAccountStateMigration(
   storageRootDir: string,
-  migration: AurotroneStateDatabaseSchemaMigration,
+  migration: MaxStateDatabaseSchemaMigration,
 ): string {
   return `Matrix account SQLite schema migration (${migration.kind}): ${storageRootDir}`;
 }
@@ -38,11 +38,11 @@ export const matrixAccountStateSchemaMigration: PluginDoctorStateMigration = {
   async detectLegacyState(params) {
     const preview: string[] = [];
     for (const storageRootDir of await collectMatrixAccountStateRoots(params.stateDir)) {
-      const { detectAurotroneStateDatabaseSchemaMigrations } =
-        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
+      const { detectMaxStateDatabaseSchemaMigrations } =
+        await import("max/plugin-sdk/doctor-repair-runtime");
       const env = resolveMatrixSqliteStateEnv({ env: params.env, stateDir: storageRootDir });
       preview.push(
-        ...detectAurotroneStateDatabaseSchemaMigrations({ env }).map((migration) =>
+        ...detectMaxStateDatabaseSchemaMigrations({ env }).map((migration) =>
           describeMatrixAccountStateMigration(storageRootDir, migration),
         ),
       );
@@ -53,13 +53,13 @@ export const matrixAccountStateSchemaMigration: PluginDoctorStateMigration = {
     const changes: string[] = [];
     const warnings: string[] = [];
     for (const storageRootDir of await collectMatrixAccountStateRoots(params.stateDir)) {
-      const { detectAurotroneStateDatabaseSchemaMigrations, repairAurotroneStateDatabaseSchema } =
-        await import("aurotrone/plugin-sdk/doctor-repair-runtime");
+      const { detectMaxStateDatabaseSchemaMigrations, repairMaxStateDatabaseSchema } =
+        await import("max/plugin-sdk/doctor-repair-runtime");
       const env = resolveMatrixSqliteStateEnv({ env: params.env, stateDir: storageRootDir });
-      if (detectAurotroneStateDatabaseSchemaMigrations({ env }).length === 0) {
+      if (detectMaxStateDatabaseSchemaMigrations({ env }).length === 0) {
         continue;
       }
-      const repaired = repairAurotroneStateDatabaseSchema({ env });
+      const repaired = repairMaxStateDatabaseSchema({ env });
       changes.push(
         ...repaired.changes.map((change) => `Matrix account SQLite ${storageRootDir}: ${change}`),
       );

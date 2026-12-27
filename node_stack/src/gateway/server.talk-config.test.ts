@@ -20,7 +20,7 @@ type TalkConfig = NonNullable<TalkConfigResult["config"]["talk"]>;
 const PROVIDER = "acme";
 const API_ENV = "ACME_SPEECH_API_KEY";
 const secretRef = { source: "env", provider: "default", id: API_ENV } as const;
-const redacted = "__AUROTRONE_REDACTED__";
+const redacted = "__MAX_REDACTED__";
 let harness: GatewayHarness;
 let deviceSeq = 0;
 
@@ -36,7 +36,7 @@ async function withConnection<T>(scopes: string[], run: (ws: GatewaySocket) => P
   try {
     await connectOk(ws, {
       deviceIdentityPath: path.join(
-        process.env.AUROTRONE_STATE_DIR!,
+        process.env.MAX_STATE_DIR!,
         `talk-config-device-${deviceSeq++}`,
         "client",
         "credentials.sqlite",

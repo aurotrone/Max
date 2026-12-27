@@ -1,25 +1,25 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
-import { createStaleWhileRevalidateCache } from "aurotrone/plugin-sdk/collection-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
+import { createStaleWhileRevalidateCache } from "max/plugin-sdk/collection-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { runCommandBuffered } from "max/plugin-sdk/process-runtime";
 import type {
   SessionCatalogSession,
   SessionCatalogTranscriptItem,
   SessionsCatalogReadResult,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { sessionCatalogPaging } from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
+import { sessionCatalogPaging } from "max/plugin-sdk/session-catalog";
 import {
   isRecord,
   normalizeBoundedOptionalString as optionalOpenCodeString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 import {
   OPENCODE_SESSION_CATALOG_MAX_PAGE_LIMIT,
   OPENCODE_SESSION_ID_PATTERN,
@@ -111,7 +111,7 @@ const OPENCODE_PARAMETER_MESSAGES = {
 
 async function runOpenCode(args: string[], timeoutMs = CLI_TIMEOUT_MS): Promise<string> {
   const configDirectory = args.includes("--standalone")
-    ? await mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "opencode-config-"))
+    ? await mkdtemp(path.join(resolvePreferredMaxTmpDir(), "opencode-config-"))
     : undefined;
   try {
     if (timeoutMs <= 0) {

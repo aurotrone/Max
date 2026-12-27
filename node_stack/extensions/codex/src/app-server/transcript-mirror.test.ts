@@ -5,19 +5,19 @@ import {
   embeddedAgentLog,
   type AgentMessage,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   castAgentMessage,
   makeAgentAssistantMessage,
   makeAgentUserMessage,
-} from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createObservedTranscriptPreparer } from "./assistant-transcript-preparer.test-support.js";
 import * as fixture from "./event-projector.compact.test-support.js";
@@ -56,9 +56,9 @@ const mirrorBestEffort = codexTranscriptMirrorRuntime.mirrorBestEffort;
 
 const publishTranscript = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     publishSessionTranscriptUpdateByIdentity: publishTranscript,
@@ -204,7 +204,7 @@ describe("mirrorTranscript", () => {
         .message;
       return { message: castAgentMessage({ ...message, display: true }) };
     });
-    const target = await createTarget("aurotrone-codex-mirror-memory-");
+    const target = await createTarget("max-codex-mirror-memory-");
     const messages = [
       mirroredAssistant("ordinary prior reply", "turn-prior:assistant", Date.now()),
       mirroredUser("Pre-compaction memory flush", "turn-memory:prompt", Date.now() + 1),
@@ -250,7 +250,7 @@ describe("mirrorTranscript", () => {
   });
 
   it("preserves mirror identity from prompt append through final snapshot", async () => {
-    const target = await createTarget("aurotrone-codex-mirror-identity-");
+    const target = await createTarget("max-codex-mirror-identity-");
     const userMessage = mirroredUser("client prompt", "turn-1:prompt", Date.now());
     const assistantMessage = mirroredAssistant("final answer", "turn-1:assistant", Date.now() + 1);
     const mirrorParams = {
@@ -275,7 +275,7 @@ describe("mirrorTranscript", () => {
   });
 
   it("prepares only the owned terminal media row before persistence and publication", async () => {
-    const target = await createTarget("aurotrone-codex-mirror-media-owner-");
+    const target = await createTarget("max-codex-mirror-media-owner-");
     const sourceText = "Artifacts ready\nMEDIA:./artifact.json";
     const rewrittenText = `${sourceText}\nMEDIA:./hook-only.json`;
     const { prepareSpy, prepareAssistantTranscriptMessage } = createObservedTranscriptPreparer([
@@ -341,10 +341,10 @@ describe("mirrorTranscript", () => {
           expect.objectContaining({ role: message.role, content: message.content }),
         ),
     );
-    expect(published.slice(0, -1).some((message) => message.aurotroneDelivery)).toBe(false);
+    expect(published.slice(0, -1).some((message) => message.maxDelivery)).toBe(false);
     expect(published.at(-1)).toMatchObject({
       content: [{ type: "text", text: rewrittenText }],
-      aurotroneDelivery: { mediaUrls: ["./artifact.json"] },
+      maxDelivery: { mediaUrls: ["./artifact.json"] },
       idempotencyKey: "codex-app-server:thread-1:turn-1:assistant",
     });
     expect(await readTranscriptMessages(target)).toEqual(published);
@@ -352,7 +352,7 @@ describe("mirrorTranscript", () => {
 
   it("keeps assistant ownership when live update publication fails", async () => {
     publishTranscript.mockRejectedValueOnce(new Error("publish failed"));
-    const target = await createTarget("aurotrone-codex-mirror-publish-failure-");
+    const target = await createTarget("max-codex-mirror-publish-failure-");
     const assistantMessage = mirroredAssistant("durably persisted", "turn-1:assistant", Date.now());
 
     const result = await mirrorMessages(target, [assistantMessage]);
@@ -376,7 +376,7 @@ describe("mirrorTranscript", () => {
   });
 
   it("serializes concurrent mirrors with the same supplied identity", async () => {
-    const target = await createTarget("aurotrone-codex-mirror-concurrent-");
+    const target = await createTarget("max-codex-mirror-concurrent-");
     const message = mirroredUser("append once", "turn-1:prompt", Date.now());
 
     const results = await Promise.all([
@@ -397,12 +397,12 @@ describe("mirrorTranscript", () => {
     "sender provenance in Codex mirrors rejects hook reassignment: %s",
     async (mode) => {
       beforeMessageWrite((event) => {
-        const message = (event as { message: { __aurotrone: Record<string, unknown> } }).message;
+        const message = (event as { message: { __max: Record<string, unknown> } }).message;
         if (mode === "in-place") {
-          (message["__aurotrone"].senderIdentity as { id: string }).id = "forged";
+          (message["__max"].senderIdentity as { id: string }).id = "forged";
         }
         if (mode === "forge") {
-          message["__aurotrone"].senderIdentity = { type: "profile", id: "forged" };
+          message["__max"].senderIdentity = { type: "profile", id: "forged" };
         }
       });
       const target = await createTarget("sender-provenance-mirror-");
@@ -414,7 +414,7 @@ describe("mirrorTranscript", () => {
             role: "user",
             content: "hello",
             timestamp: 1,
-            __aurotrone: {
+            __max: {
               senderId: "author",
               ...(mode === "forge" ? {} : { senderIdentity: { type: "profile", id: "author" } }),
             },
@@ -426,14 +426,14 @@ describe("mirrorTranscript", () => {
       );
       expect(
         messages.map(
-          (message) => asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.senderIdentity,
+          (message) => asOptionalRecord(asOptionalRecord(message)?.["__max"])?.senderIdentity,
         ),
       ).toEqual([undefined]);
     },
   );
 
   it("skips transcript mirrors for sessionless embedded runs", async () => {
-    const root = makeRoot("aurotrone-codex-transcript-failure-");
+    const root = makeRoot("max-codex-transcript-failure-");
     const warn = vi.spyOn(embeddedAgentLog, "warn").mockImplementation(() => undefined);
     const markRuntimePersistencePending = vi.fn();
     const assistantMessage = mirroredAssistant(
@@ -472,10 +472,10 @@ describe("mirrorTranscript", () => {
   });
 
   it("renders normal-session mirror failures in structured warnings", async () => {
-    const root = makeRoot("aurotrone-codex-transcript-failure-");
+    const root = makeRoot("max-codex-transcript-failure-");
     const blockedParent = path.join(root, "not-a-directory");
     await fs.writeFile(blockedParent, "blocked");
-    const storePath = path.join(blockedParent, "aurotrone-agent.sqlite");
+    const storePath = path.join(blockedParent, "max-agent.sqlite");
     const warn = vi.spyOn(embeddedAgentLog, "warn").mockImplementation(() => undefined);
     warn.mockClear();
     const runId = "run-1";
@@ -568,7 +568,7 @@ describe("mirrorTranscript", () => {
     it.each([false, true])(
       "freezes receipt occurrences before continuation arrives (retry=%s)",
       async (retry) => {
-        const target = await createTarget("aurotrone-codex-captured-occurrence-");
+        const target = await createTarget("max-codex-captured-occurrence-");
         const onAgentEvent = vi.fn<NonNullable<EmbeddedRunAttemptParams["onAgentEvent"]>>();
         const onPartialReply = vi.fn<NonNullable<EmbeddedRunAttemptParams["onPartialReply"]>>();
         const params = await projectorParams(target, {
@@ -664,7 +664,7 @@ describe("mirrorTranscript", () => {
     );
 
     it("retains each committed steering cutoff when a later mirror assertion fails", async () => {
-      const target = await createTarget("aurotrone-codex-steering-partial-mirror-");
+      const target = await createTarget("max-codex-steering-partial-mirror-");
       const params: EmbeddedRunAttemptParams = {
         ...(await createProjectorParams()),
         ...target,
@@ -729,7 +729,7 @@ describe("mirrorTranscript", () => {
     });
 
     it("keeps failed attempt diagnostics without taking deferred run ownership", async () => {
-      const target = await createTarget("aurotrone-codex-mirror-retry-owner-");
+      const target = await createTarget("max-codex-mirror-retry-owner-");
       const params = await projectorParams(target, {
         suppressNextUserMessagePersistence: true,
         deferTerminalLifecycle: true,
@@ -779,25 +779,25 @@ describe("mirrorTranscript", () => {
           content: fixture.text("The file is ready."),
           stopReason: "error",
           errorMessage: expect.stringContaining("Rate limit reached"),
-          __aurotrone: { mirrorIdentity: "turn-1:assistant", runId: params.runId },
+          __max: { mirrorIdentity: "turn-1:assistant", runId: params.runId },
         },
         {
           content: fixture.text("The action completed once."),
           stopReason: "stop",
-          __aurotrone: {
+          __max: {
             mirrorIdentity: "turn-2:assistant",
             runId: finalRunId,
             runTerminal: true,
           },
         },
       ]);
-      expect(messages?.[0]).not.toHaveProperty("__aurotrone.runTerminal");
+      expect(messages?.[0]).not.toHaveProperty("__max.runTerminal");
       expect(publishTranscript.mock.calls[0]?.[0].update).not.toHaveProperty("runId");
       expect(publishTranscript.mock.calls[1]?.[0].update).toHaveProperty("runId", finalRunId);
     });
 
     it("preserves reasoning as nonterminal thinking beside the final answer in SQLite", async () => {
-      const target = await createTarget("aurotrone-codex-mirror-reasoning-");
+      const target = await createTarget("max-codex-mirror-reasoning-");
       const params = await projectorParams(target);
       const projector = new CodexAppServerEventProjector(params, "thread-1", "turn-1");
       await fixture.notify(projector, "item/reasoning/summaryTextDelta", {
@@ -821,20 +821,20 @@ describe("mirrorTranscript", () => {
         {
           role: "assistant",
           content: [{ type: "thinking", thinking: "checking the answer" }],
-          __aurotrone: { mirrorIdentity: "turn-1:reasoning:reason-1", runId: "run-1" },
+          __max: { mirrorIdentity: "turn-1:reasoning:reason-1", runId: "run-1" },
         },
         {
           role: "assistant",
           content: fixture.text("hi there"),
-          __aurotrone: { mirrorIdentity: "turn-1:assistant", runTerminal: true },
+          __max: { mirrorIdentity: "turn-1:assistant", runTerminal: true },
         },
       ]);
-      expect(messages?.[1]).not.toHaveProperty("__aurotrone.runTerminal");
+      expect(messages?.[1]).not.toHaveProperty("__max.runTerminal");
     });
   });
 
   it("dedupes mirrored messages despite snapshot positional shifts", async () => {
-    const target = await createTarget("aurotrone-codex-mirror-shift-");
+    const target = await createTarget("max-codex-mirror-shift-");
     const userMessage = mirroredUser("hello", "turn-1:prompt", Date.now());
     const assistantMessage = mirroredAssistant("hi there", "turn-1:assistant", Date.now() + 1);
 
@@ -856,7 +856,7 @@ describe("mirrorTranscript", () => {
   });
 
   it("keeps repeated same-content turns distinct", async () => {
-    const target = await createTarget("aurotrone-codex-mirror-repeat-");
+    const target = await createTarget("max-codex-mirror-repeat-");
     const userTurn1 = mirroredUser("yes", "turn-1:prompt", Date.now());
     const assistantTurn1 = mirroredAssistant("ok 1", "turn-1:assistant", Date.now() + 1);
     const userTurn2 = mirroredUser("yes", "turn-2:prompt", Date.now() + 2);
@@ -882,7 +882,7 @@ async function createDelivery(
   onBlockReply = vi.fn(),
   message?: AgentMessage,
 ) {
-  const target = await createTarget(`aurotrone-codex-mirror-${itemId}-`);
+  const target = await createTarget(`max-codex-mirror-${itemId}-`);
   const cwd = path.dirname(target.storePath);
   const params = {
     agentId: target.agentId,
@@ -908,7 +908,7 @@ async function createDelivery(
             content: [{ type: "text", text }],
             timestamp: Date.now(),
           }),
-          aurotroneAsyncDelivery: { itemId },
+          maxAsyncDelivery: { itemId },
         }),
       threadId: "thread-1",
       turnId: "turn-1",
@@ -920,7 +920,7 @@ describe("deliverAsyncMessageBestEffort", () => {
   it("delivers the persisted async rewrite once across reconnect replay", async () => {
     beforeMessageWrite((event) => {
       const message = asOptionalRecord(asOptionalRecord(event)?.message);
-      expect(message).toHaveProperty("aurotroneAsyncDelivery.questions");
+      expect(message).toHaveProperty("maxAsyncDelivery.questions");
       const firstBlock = asOptionalRecord(
         Array.isArray(message?.content) ? message.content[0] : undefined,
       );
@@ -941,7 +941,7 @@ describe("deliverAsyncMessageBestEffort", () => {
         timestamp: Date.now(),
       }),
       phase: "final_answer",
-      aurotroneAsyncDelivery: {
+      maxAsyncDelivery: {
         itemId: "async-update",
         questions: [{ title: "Sensitive question?", options: ["Sensitive choice"] }],
       },
@@ -983,11 +983,11 @@ describe("deliverAsyncMessageBestEffort", () => {
       content: fixture.text("[redacted async update]"),
       phase: "final_answer",
       idempotencyKey: "codex-app-server:thread-1:turn-1:async:async-update",
-      aurotroneAsyncDelivery: { itemId: "async-update" },
-      __aurotrone: { runId: "run-async-update" },
+      maxAsyncDelivery: { itemId: "async-update" },
+      __max: { runId: "run-async-update" },
     });
-    expect(updates[0]?.update?.message).not.toHaveProperty("aurotroneAsyncDelivery.questions");
-    expect(updates[0]?.update?.message).not.toHaveProperty("__aurotrone.runTerminal");
+    expect(updates[0]?.update?.message).not.toHaveProperty("maxAsyncDelivery.questions");
+    expect(updates[0]?.update?.message).not.toHaveProperty("__max.runTerminal");
     const persisted = await readMirrorRaw(target);
     expect(persisted).toContain('"runId":"run-async-update"');
     expect(persisted).not.toContain('"runId":"run-async-reconnect"');
@@ -1342,7 +1342,7 @@ describe("paged supervised history", () => {
     const projected = project(thread, frozen.id);
     expect(projected.responseItems).toEqual(project([frozen]).responseItems);
     expect(projected.transcriptMessages.at(-1)).toMatchObject({
-      aurotroneAsyncDelivery: { itemId: "ask", questions: reply.questions },
+      maxAsyncDelivery: { itemId: "ask", questions: reply.questions },
     });
     expect(JSON.stringify(thread)).not.toContain("data:image/");
     expect(thread.turns?.[0]?.items.map((item) => item.id)).toEqual([
@@ -1613,7 +1613,7 @@ describe("projectBoundedCodexThreadHistory", () => {
     expect(projection.transcriptMessages[1]).toMatchObject({ phase: "commentary" });
     expect(projection.transcriptMessages[2]).toMatchObject({
       phase: "final_answer",
-      aurotroneAsyncDelivery: { itemId: "async-history", questions },
+      maxAsyncDelivery: { itemId: "async-history", questions },
     });
     expect(JSON.stringify(projection.responseItems)).not.toContain(question);
     expect(projection.responseItems).toHaveLength(3);

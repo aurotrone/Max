@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { hasDescendantRunAwaitingSettleFromRuns } from "../../agents/subagents/registry/subagent-registry-queries.js";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
@@ -463,7 +463,7 @@ describe("dispatchCronDelivery", () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
-      vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+      vi.stubEnv("MAX_TEST_FAST", "0");
       runStartedAt = Date.now();
       childResult.mockImplementation(realFollowup.waitForDescendantSubagentResult);
       childSummary.mockImplementation(realFollowup.waitForDescendantSubagentSummary);
@@ -840,7 +840,7 @@ describe("dispatchCronDelivery", () => {
   });
 
   it("does not retry a permanent recipient error", async () => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     send.mockRejectedValue(new Error("chat not found"));
     const state = await dispatchCronDelivery(
       makeBaseParams({ synthesizedText: "Do not duplicate me" }),
@@ -859,7 +859,7 @@ describe("dispatchCronDelivery", () => {
         }),
       },
     );
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     send.mockImplementationOnce(async (deliveryParams) => {
       deliveryParams.onPayloadDeliveryOutcome?.({
         index: 0,
@@ -886,7 +886,7 @@ describe("dispatchCronDelivery", () => {
     expect(state.deliveryState).toMatchObject({
       status: "unknown",
       error:
-        "second payload stopped before final dispatch | AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED | connect ECONNREFUSED | ECONNREFUSED",
+        "second payload stopped before final dispatch | MAX_PLATFORM_MESSAGE_NOT_DISPATCHED | connect ECONNREFUSED | ECONNREFUSED",
     });
     expect(enqueueSystemEvent).not.toHaveBeenCalled();
   });
@@ -1205,7 +1205,7 @@ describe("dispatchCronDelivery", () => {
     });
     expect(state.disposition).toMatchObject({
       error: expect.stringContaining(
-        "the agent used the message tool, but Aurotrone could not verify",
+        "the agent used the message tool, but Max could not verify",
       ),
     });
   });
@@ -1252,7 +1252,7 @@ describe("dispatchCronDelivery", () => {
       harness.resolveCronDeliveryPlanMock.mockImplementation(resolveCronDeliveryPlan);
       harness.resolveDeliveryTargetMock.mockImplementation(resolveDeliveryTarget);
       send.mockImplementation(realDeliver);
-      vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+      vi.stubEnv("MAX_TEST_FAST", "1");
     });
 
     afterEach(() => {

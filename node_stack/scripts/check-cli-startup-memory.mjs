@@ -26,12 +26,12 @@ import { parsePositiveNumber } from "./lib/numeric-options.mjs";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
 const repoRoot = resolveRepoRoot(import.meta.url);
 const tmpDir = process.env.TMPDIR || process.env.TEMP || process.env.TMP || os.tmpdir();
-const MAX_RSS_MARKER = "__AUROTRONE_MAX_RSS_KB__=";
+const MAX_RSS_MARKER = "__MAX_MAX_RSS_KB__=";
 const DEFAULT_COMMAND_TIMEOUT_MS = 60_000;
 const STARTUP_MEMORY_SAMPLE_COUNT = 3;
 const STARTUP_MEMORY_RSS_TOLERANCE_MB = 1;
 const COMMAND_TIMEOUT_MS = readPositiveIntEnv(
-  "AUROTRONE_STARTUP_MEMORY_TIMEOUT_MS",
+  "MAX_STARTUP_MEMORY_TIMEOUT_MS",
   DEFAULT_COMMAND_TIMEOUT_MS,
 );
 let tmpHome = null;
@@ -69,10 +69,10 @@ function readRequiredPathOption(argv, index, flag) {
 function parseArgs(argv) {
   const options = {
     jsonPath:
-      readNonEmptyEnv("AUROTRONE_STARTUP_MEMORY_JSON_PATH") ??
+      readNonEmptyEnv("MAX_STARTUP_MEMORY_JSON_PATH") ??
       path.join(repoRoot, ".artifacts", "startup-memory", "startup-memory.json"),
     summaryPath:
-      readNonEmptyEnv("AUROTRONE_STARTUP_MEMORY_SUMMARY_PATH") ??
+      readNonEmptyEnv("MAX_STARTUP_MEMORY_SUMMARY_PATH") ??
       path.join(repoRoot, ".artifacts", "startup-memory", "summary.md"),
   };
   for (let index = 0; index < argv.length; index += 1) {
@@ -232,33 +232,33 @@ const cases = [
   {
     id: "help",
     label: "--help",
-    args: ["aurotrone.mjs", "--help"],
-    limitMb: readPositiveNumberEnv("AUROTRONE_STARTUP_MEMORY_HELP_MB", DEFAULT_LIMITS_MB.help),
+    args: ["max.mjs", "--help"],
+    limitMb: readPositiveNumberEnv("MAX_STARTUP_MEMORY_HELP_MB", DEFAULT_LIMITS_MB.help),
   },
   {
     id: "pluginsList",
     label: "plugins list --json",
-    args: ["aurotrone.mjs", "plugins", "list", "--json"],
+    args: ["max.mjs", "plugins", "list", "--json"],
     limitMb: readPositiveNumberEnv(
-      "AUROTRONE_STARTUP_MEMORY_PLUGINS_LIST_MB",
+      "MAX_STARTUP_MEMORY_PLUGINS_LIST_MB",
       DEFAULT_LIMITS_MB.pluginsList,
     ),
   },
   {
     id: "statusJson",
     label: "status --json",
-    args: ["aurotrone.mjs", "status", "--json"],
+    args: ["max.mjs", "status", "--json"],
     limitMb: readPositiveNumberEnv(
-      "AUROTRONE_STARTUP_MEMORY_STATUS_JSON_MB",
+      "MAX_STARTUP_MEMORY_STATUS_JSON_MB",
       DEFAULT_LIMITS_MB.statusJson,
     ),
   },
   {
     id: "gatewayStatus",
     label: "gateway status",
-    args: ["aurotrone.mjs", "gateway", "status"],
+    args: ["max.mjs", "gateway", "status"],
     limitMb: readPositiveNumberEnv(
-      "AUROTRONE_STARTUP_MEMORY_GATEWAY_STATUS_MB",
+      "MAX_STARTUP_MEMORY_GATEWAY_STATUS_MB",
       DEFAULT_LIMITS_MB.gatewayStatus,
     ),
   },
@@ -274,7 +274,7 @@ function formatFixGuidance(testCase, details) {
     "2. If this is an RSS overage, compare the startup import graph against the last passing commit and look for newly eager imports, bootstrap side effects, or plugin loading on the command path.",
     "3. If this is a non-zero exit, inspect the first transitive import/config error in stderr and fix that root cause before re-checking memory.",
     "LLM prompt:",
-    `"Aurotrone startup-memory CI failed for '${testCase.label}'. Analyze this failure, identify the first runtime/import side effect that makes startup heavier or broken, and propose the smallest safe patch. Failure output:\n${details}"`,
+    `"Max startup-memory CI failed for '${testCase.label}'. Analyze this failure, identify the first runtime/import side effect that makes startup heavier or broken, and propose the smallest safe patch. Failure output:\n${details}"`,
   ];
   return `${guidance.join("\n")}\n`;
 }
@@ -330,7 +330,7 @@ function buildBenchEnv(homeDir = tmpHome) {
     env.CI = process.env.CI;
   }
   env.NODE_DISABLE_COMPILE_CACHE = process.env.NODE_DISABLE_COMPILE_CACHE || "1";
-  env.AUROTRONE_NO_RESPAWN = "1";
+  env.MAX_NO_RESPAWN = "1";
   return env;
 }
 function runCaseSample(testCase, sampleIndex, params = {}) {
@@ -435,7 +435,7 @@ function writeReport(reports, results) {
     results: results.map(({ failureMessage: _failureMessage, ...result }) => result),
   };
   const lines = [
-    "# Aurotrone Startup Memory",
+    "# Max Startup Memory",
     "",
     `Generated: ${report.generatedAt}`,
     "",
@@ -481,9 +481,9 @@ function runStartupMemoryCheck(argv = process.argv.slice(2), params = {}) {
   let published = false;
   let outcome;
   try {
-    tmpHome = mkdtempSync(path.join(os.tmpdir(), "aurotrone-startup-memory-"));
+    tmpHome = mkdtempSync(path.join(os.tmpdir(), "max-startup-memory-"));
     benchEntryPath = path.join(tmpHome, "bench-entry.mjs");
-    const launcherPath = path.join(repoRoot, "aurotrone.mjs");
+    const launcherPath = path.join(repoRoot, "max.mjs");
     writeFileSync(
       benchEntryPath,
       [

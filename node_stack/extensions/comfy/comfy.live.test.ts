@@ -1,7 +1,7 @@
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled, readLiveTestConfig } from "aurotrone/plugin-sdk/test-live";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled, readLiveTestConfig } from "max/plugin-sdk/test-live";
 import { beforeAll, describe, expect, it } from "vitest";
 import { withPluginsEnabled } from "../test-support/generation-live-test-helpers.js";
 import plugin from "./index.js";
@@ -20,7 +20,7 @@ function requireProvider<T extends { id: string }>(providers: T[], id: string): 
 }
 
 describeLive("comfy live", () => {
-  let cfg = {} as AurotroneConfig;
+  let cfg = {} as MaxConfig;
   let agentDir = "";
   let captured: ReturnType<typeof createCapturedPluginRegistration>;
 

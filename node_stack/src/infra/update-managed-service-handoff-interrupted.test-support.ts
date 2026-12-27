@@ -36,8 +36,8 @@ export async function prepareInterruptedManagedServiceFixture(params: {
   const olderMarkRunId = params.olderMark
     ? seedFalseDataAtRiskMark({
         ...process.env,
-        AUROTRONE_STATE_DIR: params.root,
-        AUROTRONE_CONFIG_PATH: path.join(params.root, "aurotrone.json"),
+        MAX_STATE_DIR: params.root,
+        MAX_CONFIG_PATH: path.join(params.root, "max.json"),
       })
     : undefined;
   const fixture = await createPackageSwapFixture(params.root);
@@ -65,7 +65,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
     const require = createRequire(import.meta.url);
     const { inspectUpdateRepairDriverAdmission,
       assertUpdateRecoveryAdmission } = await import(${runtimeUrl});
-    const runId = process.env.AUROTRONE_UPDATE_RUN_ID;
+    const runId = process.env.MAX_UPDATE_RUN_ID;
     await assertUpdateRecoveryAdmission({ env: process.env });
     if (process.argv.slice(2).join(" ") !== "update finalize --yes --json" ||
       inspectUpdateRepairDriverAdmission(ledger.listUpdateRuns({active:true}), runId).kind !== "continuation")
@@ -105,7 +105,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
     await fs.mkdir(path.join(directory, "dist/cli"), { recursive: true });
     await fs.writeFile(
       path.join(directory, "package.json"),
-      JSON.stringify({ name: "aurotrone", version, type: "module" }),
+      JSON.stringify({ name: "max", version, type: "module" }),
     );
     await fs.writeFile(
       path.join(directory, "dist/cli/daemon-cli.js"),
@@ -120,7 +120,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
           )
         : recovery,
     );
-    await fs.writeFile(path.join(directory, "aurotrone.mjs"), repair);
+    await fs.writeFile(path.join(directory, "max.mjs"), repair);
     await writePackageDistInventory(directory);
   }
   const operatorRestart = `${params.operatorRestart ? `${managedServiceStateUpdateScript(params.statePath, "state.interruptedRunId = runId;")};` : ""}
@@ -137,7 +137,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
     ${params.updaterStopped === "native" ? 'ledger.recordUpdateRunStep(runId, {step:"managed-service update handoff", status:"completed", endedAtMs:Date.now()});' : ""}
     ledger.recordUpdateRunPhase(runId, "activating", {target:{installationMethod:${JSON.stringify(params.updaterStopped === "native" ? "npm-global" : "managed-service")}}});
     await new Promise((resolve, reject) => {
-      const stop = require("node:child_process").spawn("systemctl", ["--user", "stop", "aurotrone-gateway.service"], {stdio:"inherit"});
+      const stop = require("node:child_process").spawn("systemctl", ["--user", "stop", "max-gateway.service"], {stdio:"inherit"});
       stop.once("error", reject).once("exit", code => code === 0 ? resolve() : reject(new Error("updater stop failed")));
     });
     `
@@ -164,7 +164,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
         liveRoot:${JSON.stringify(installRoot)},stageRoot:${JSON.stringify(fixture.params.stage.packageRoot)},
         launcherRoot:${JSON.stringify(fixture.params.stage.layout.binDir)},binDir:${JSON.stringify(path.dirname(fixture.launcher))},
         previous:await createPackageIntegrityReader().tree(${JSON.stringify(installRoot)}),
-        launchers:[{name:"aurotrone",previous:encodePackageActivationLauncher(await createPackageIntegrityReader().launcher(${JSON.stringify(fixture.launcher)}))}],
+        launchers:[{name:"max",previous:encodePackageActivationLauncher(await createPackageIntegrityReader().launcher(${JSON.stringify(fixture.launcher)}))}],
       });
       ${
         params.cut === "prepared"
@@ -239,7 +239,7 @@ export async function prepareInterruptedManagedServiceFixture(params: {
       recoveryModulePath: installedRecovery,
       finalizeCommandArgv: [
         resolveTestNodeExecPath(),
-        path.join(installRoot, "aurotrone.mjs"),
+        path.join(installRoot, "max.mjs"),
         "update",
         "finalize",
         "--yes",

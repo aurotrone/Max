@@ -55,11 +55,11 @@ it.each([
 ] as const)(
   "keeps the original serving through validation and retains recovery until %s",
   (outcome) =>
-    withTestDir({ prefix: "aurotrone-package-transaction-" }, async (base) => {
+    withTestDir({ prefix: "max-package-transaction-" }, async (base) => {
       const prefix = path.join(base, "prefix");
       const globalRoot = path.join(prefix, "lib", "node_modules");
-      const packageRoot = path.join(globalRoot, "aurotrone");
-      const launcher = path.join(prefix, "bin", "aurotrone");
+      const packageRoot = path.join(globalRoot, "max");
+      const launcher = path.join(prefix, "bin", "max");
       await writePackageRoot(packageRoot, "1.0.0");
       await fs.mkdir(path.dirname(launcher), { recursive: true });
       await fs.writeFile(launcher, "old launcher\n");
@@ -75,7 +75,7 @@ it.each([
       });
       const receiptThrow = outcome.endsWith("receipt throw");
       const doctorReceipt = stepResult(
-        "aurotrone doctor",
+        "max doctor",
         packageRoot,
         "doctor --fix",
         outcome === "doctor success receipt throw" ? 0 : 1,
@@ -98,13 +98,13 @@ it.each([
         };
       }
       const update = runGlobalPackageUpdateSteps({
-        ...createNpmUpdateOptions(globalRoot, "aurotrone@2.0.0"),
+        ...createNpmUpdateOptions(globalRoot, "max@2.0.0"),
         runStep: async ({ name, argv }) => {
           const stagePrefix = stagedNpmPrefix(argv);
-          stageRoot = path.join(stagePrefix, "lib", "node_modules", "aurotrone");
+          stageRoot = path.join(stagePrefix, "lib", "node_modules", "max");
           await writePackageRoot(stageRoot, "2.0.0");
           await fs.mkdir(path.join(stagePrefix, "bin"), { recursive: true });
-          stageLauncher = path.join(stagePrefix, "bin", "aurotrone");
+          stageLauncher = path.join(stagePrefix, "bin", "max");
           await fs.writeFile(stageLauncher, "new launcher\n");
           return packageUpdateStepResult(
             { name, argv, cwd: stagePrefix },
@@ -167,12 +167,12 @@ it.each([
         await expectPackageVersion(packageRoot, "2.0.0");
         await expectPackageVersion(transaction.backupRoot, "1.0.0");
         const shimBackups = (await fs.readdir(globalRoot)).filter((entry) =>
-          entry.startsWith(".aurotrone.shim-backup-"),
+          entry.startsWith(".max.shim-backup-"),
         );
         expect(shimBackups).toHaveLength(1);
         const [shimBackup] = shimBackups;
         assert(shimBackup);
-        const shims = [launcher, stageLauncher, path.join(globalRoot, shimBackup, "aurotrone")];
+        const shims = [launcher, stageLauncher, path.join(globalRoot, shimBackup, "max")];
         expect(await Promise.all(shims.map(readText))).toEqual([
           "new launcher\n",
           "new launcher\n",
@@ -185,7 +185,7 @@ it.each([
         const failedDoctor = result.failedStep;
         assert(failedDoctor);
         expect(failedDoctor).toMatchObject({
-          name: "aurotrone doctor",
+          name: "max doctor",
           exitCode: doctorReceipt.exitCode,
           configChanges: doctorReceipt.configChanges,
         });
@@ -196,13 +196,13 @@ it.each([
           expect.arrayContaining([
             ...(doctorReceipt.failureFacts ?? []),
             expect.objectContaining({
-              check: "aurotrone doctor",
+              check: "max doctor",
               code: "Error",
               message: doctorFailure.message,
             }),
           ]),
         );
-        expect(result.steps.filter((step) => step.name === "aurotrone doctor")).toEqual([
+        expect(result.steps.filter((step) => step.name === "max doctor")).toEqual([
           failedDoctor,
         ]);
         expect(result.recovery).toEqual({
@@ -215,7 +215,7 @@ it.each([
         activationFailed ? ["validate", "stop"] : ["validate", "stop", "migrate"],
       );
       expect(result.failedStep?.name ?? null).toBe(
-        activationFailed ? "package-swap" : receiptThrow ? "aurotrone doctor" : null,
+        activationFailed ? "package-swap" : receiptThrow ? "max doctor" : null,
       );
       expect(result.activePackageRoot).toBe(packageRoot);
       expect(result.afterVersion).toBe(outcome === "backup failed" ? "1.0.0" : "2.0.0");
@@ -241,14 +241,14 @@ it.each([
 );
 
 it("preserves an active recreated omit-optional npm candidate through another owner's cleanup", () =>
-  withTestDir({ prefix: "aurotrone-package-stage-interleaving-" }, async (base) => {
+  withTestDir({ prefix: "max-package-stage-interleaving-" }, async (base) => {
     const { globalRoot } = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(base, "prefix"));
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     const packageFiles = ["package.json", "dist/index.js", PACKAGE_DIST_INVENTORY_RELATIVE_PATH];
     const readPackageBytes = (root: string) =>
       packageFiles.map((relativePath) => fs.readFile(path.join(root, relativePath), "utf8"));
     await writePackageRoot(packageRoot, "1.0.0");
-    const staleStage = path.join(globalRoot, ".aurotrone.update-stage-abandoned");
+    const staleStage = path.join(globalRoot, ".max.update-stage-abandoned");
     await fs.mkdir(staleStage);
     await fs.writeFile(path.join(staleStage, "evidence"), "earlier candidate bytes\n");
     const originalBytes = await Promise.all(readPackageBytes(packageRoot));
@@ -258,7 +258,7 @@ it("preserves an active recreated omit-optional npm candidate through another ow
     };
     const aPrefixes: string[] = [];
     let candidateBytes: string[] = [];
-    const protectedBackup = path.join(globalRoot, ".aurotrone.package-backup-recovery");
+    const protectedBackup = path.join(globalRoot, ".max.package-backup-recovery");
 
     const result = await runGlobalPackageUpdateSteps({
       ...params,
@@ -267,7 +267,7 @@ it("preserves an active recreated omit-optional npm candidate through another ow
         expect((await fs.stat(stagePrefix)).isDirectory()).toBe(true);
         aPrefixes.push(stagePrefix);
         const { globalRoot: stageGlobal } = resolveNpmGlobalPrefixLayoutFromPrefix(stagePrefix);
-        const candidateRoot = path.join(stageGlobal, "aurotrone");
+        const candidateRoot = path.join(stageGlobal, "max");
         await writePackageRoot(candidateRoot, "2.0.0");
         const step = { name, command: argv.join(" "), cwd: cwd ?? base, durationMs: 0 };
         if (aPrefixes.length === 1) {
@@ -280,9 +280,9 @@ it("preserves an active recreated omit-optional npm candidate through another ow
         candidateBytes = await Promise.all(readPackageBytes(candidateRoot));
 
         const obsoleteDirs = [
-          ".aurotrone-a1b2c3d4",
-          ".aurotrone-package-backup-retired",
-          ".aurotrone-shim-backup-retired",
+          ".max-a1b2c3d4",
+          ".max-package-backup-retired",
+          ".max-shim-backup-retired",
         ].map((entry) => path.join(globalRoot, entry));
         for (const directory of [...obsoleteDirs, protectedBackup]) {
           await fs.mkdir(directory);
@@ -323,7 +323,7 @@ it("preserves an active recreated omit-optional npm candidate through another ow
       await expectMissing(prefix);
     }
     expect((await fs.readdir(globalRoot)).toSorted()).toEqual(
-      [path.basename(protectedBackup), path.basename(staleStage), "aurotrone"].toSorted(),
+      [path.basename(protectedBackup), path.basename(staleStage), "max"].toSorted(),
     );
     await expectText(path.join(staleStage, "evidence"), "earlier candidate bytes\n");
     expect(result).toMatchObject({

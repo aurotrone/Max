@@ -1,16 +1,16 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import {
   resolveOAuthApiKeyMarker,
   type ProviderAuthContext,
   type ProviderAuthResult,
   buildOauthProviderAuthResult,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   normalizeOptionalString,
   readStringValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { loginChutes, refreshChutesOAuthCredential } from "./oauth.js";
 import {
   CHUTES_DEFAULT_MODEL_REF,

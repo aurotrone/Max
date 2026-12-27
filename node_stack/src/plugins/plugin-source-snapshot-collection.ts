@@ -20,7 +20,7 @@ export async function collectInstalledPluginSourceSnapshots(
     return;
   }
   try {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     await withPluginLifecycleLeaseAsync({ env }, async (lease) => {
       const candidates = await updatePluginSnapshotCandidates({
         stateDir,

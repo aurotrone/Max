@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { resolveSessionThreadInfo } from "../../channels/plugins/session-conversation.js";
 import { normalizeAnyChannelId } from "../../channels/registry-normalize.js";
 import { resolveSessionStorePathCore } from "../../config/sessions.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveMessageActionOutcome,
   type MessageActionResult,
@@ -51,7 +51,7 @@ function refuse(reason: string): never {
 
 export function prepareMessageSendRun(params: {
   args: Record<string, unknown>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string;
   accountId?: string;
   agentId?: string;

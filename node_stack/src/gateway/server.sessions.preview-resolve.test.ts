@@ -1,9 +1,9 @@
 import { expect, onTestFinished, test } from "vitest";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
 import type { GatewayClient } from "./server-methods/types.js";
 import { gatewayConnect, gatewayProfile } from "./server/client-fixtures.test-support.js";
 import type { SessionsPreviewResult } from "./session-utils.types.js";
@@ -109,9 +109,9 @@ test("sessions.resolve filters discovery selectors with sessions.list visibility
       [hiddenOnlyKey]: entry("hidden-only", 20, "Hidden only", "draft"),
     },
   });
-  const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
+  const incognitoPath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main" });
   onTestFinished(() => {
-    closeAurotroneAgentDatabaseByPath(incognitoPath);
+    closeMaxAgentDatabaseByPath(incognitoPath);
   });
   await sessionAccessor.upsertSessionEntryCore(
     { agentId: "main", sessionKey: incognitoKey, storePath: incognitoPath },

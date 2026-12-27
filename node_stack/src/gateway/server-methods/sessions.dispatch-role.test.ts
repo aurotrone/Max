@@ -3,7 +3,7 @@ import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { NODE_WORKER_SANDBOX_EXEC_VERSION } from "../../infra/node-runner-inventory.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
@@ -11,7 +11,7 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   prepareUserProfileIdentity,
   readResidentUserProfileIdentity,
@@ -21,7 +21,7 @@ import {
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import { bindDeviceWorkerAvailability } from "../worker-environments/device-provider.js";
@@ -69,12 +69,12 @@ it.each([
   "checks the writer's live worker-profile grant before allocation: %s",
   async (scenario) => {
     setActivePluginRegistry(createEmptyPluginRegistry(), "dispatch-provider-authority", "default");
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const person = await ensureCanonicalUserProfileForEmail("engineer@example.test");
       await setCanonicalUserProfileRole(person.id, "engineer");
       const identity = await prepareUserProfileIdentity(person.id);
       using _ = { [Symbol.dispose]: () => identity.release() };
-      let cfg: AurotroneConfig = {
+      let cfg: MaxConfig = {
         session: { store: state.statePath("sessions.json") },
         cloudWorkers: {
           profiles: { test: { provider: "fake" }, other: { provider: "fake" } },
@@ -110,7 +110,7 @@ it.each([
           providerOverride: "anthropic",
           modelOverride: "claude-test",
           createdActor: { type: "human", source: "profile", id: creator.id },
-          worktree: { id: "worktree-cloud-test", branch: "aurotrone/cloud-test", repoRoot: "/repo" },
+          worktree: { id: "worktree-cloud-test", branch: "max/cloud-test", repoRoot: "/repo" },
         },
       );
       mocks.resolveTarget.mockImplementation(resolveGatewaySessionStoreTargetInWorker);
@@ -120,7 +120,7 @@ it.each([
         ownerId: sessionKey,
         path: state.workspaceDir,
       });
-      const database = openAurotroneStateDatabase({ env: state.env });
+      const database = openMaxStateDatabase({ env: state.env });
       const store = await createWorkerEnvironmentStore({ database });
       const placements = createWorkerSessionPlacementStore({ database });
       const enteredGate = createEnteredGate();

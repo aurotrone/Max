@@ -3,28 +3,28 @@ import { setImmediate, setTimeout } from "node:timers/promises";
 import type {
   ChannelInboundEventRunnerParams,
   InboundReplyDispatchResult,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as replay from "aurotrone/plugin-sdk/persistent-dedupe";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { createStartAccountContext } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as replay from "max/plugin-sdk/persistent-dedupe";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   killProcessTree,
   spawnOomScoreAdjusted as spawn,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "aurotrone/plugin-sdk/temp-path";
-import { createFixtureLifetime, postRawWebhook } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/temp-path";
+import { createFixtureLifetime, postRawWebhook } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { startRaftGatewayAccount } from "./gateway.js";
 import { dispatchRaftWake } from "./inbound.js";
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   killProcessTree: vi.fn(),
   spawnOomScoreAdjusted: vi.fn(),
 }));
@@ -87,7 +87,7 @@ function createContext(accountId = "default", stateDir?: string) {
     .mockResolvedValue({ admission: { kind: "handled", reason: "fixture" }, dispatched: false });
   const buildContext = vi.fn(() => ({}));
   const ctx = createStartAccountContext({
-    account: { accountId, enabled: true, profile: "aurotrone", configured: true, name: undefined },
+    account: { accountId, enabled: true, profile: "max", configured: true, name: undefined },
     abortSignal: controller.signal,
   });
   const route = { agentId: "main", sessionKey: `agent:main:raft:${accountId}` };
@@ -113,7 +113,7 @@ function createContext(accountId = "default", stateDir?: string) {
             pluginId: "raft",
             namespacePrefix: "raft-wake-dedupe",
             stateMaxEntries: 10_000,
-            env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+            env: { ...process.env, MAX_STATE_DIR: stateDir },
           }
         : { ttlMs: 0, memoryMaxSize: 10_000 },
       buildReplayKey: (event) => event.key,
@@ -344,8 +344,8 @@ it("keeps a failed delivery eligible for a bridge retry", () =>
 it("persists accepted wake dedupe across restarts without crossing accounts", () =>
   runScenario(async (scope) => {
     const workspace = tempWorkspaceSync({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-raft-wake-dedupe-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-raft-wake-dedupe-",
     });
     tempWorkspaces.push(workspace);
     const stateDir = workspace.dir;

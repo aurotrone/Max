@@ -1,11 +1,11 @@
 import { MessageChannel, receiveMessageOnPort, type MessagePort } from "node:worker_threads";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  encodeAurotroneStateWorkerError,
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import { SqliteSnapshotCleanupError } from "./sqlite-lifecycle-errors.js";
 import type {
   SqliteNativeCommand,
@@ -69,10 +69,10 @@ export function createSqliteReadOnlyNativeResourceClient(port: MessagePort) {
       request.completion.resolve({ ok: true, value: value.value });
     } else {
       const error = new Error("SQLite native resource operation failed");
-      retainAurotroneStateWorkerErrorPayload(error, value.error);
+      retainMaxStateWorkerErrorPayload(error, value.error);
       request.completion.resolve({
         ok: false,
-        error: hydrateAurotroneStateWorkerError(error, { includeOrdinary: true }),
+        error: hydrateMaxStateWorkerError(error, { includeOrdinary: true }),
       });
     }
   };
@@ -252,7 +252,7 @@ export function createSqliteReadOnlyNativeResourceConnection(callbacks: {
       callbacks.receive(request);
       reply = { id: request.id, ok: true };
     } catch (error) {
-      const encoded = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
+      const encoded = encodeMaxStateWorkerError(error, { includeOrdinary: true });
       if (!encoded) {
         throw error;
       }
@@ -295,8 +295,8 @@ export function createSqliteReadOnlyNativeResourceConnection(callbacks: {
     decodeCloseError(payload: unknown) {
       const remote = new Error("SQLite snapshot staging failed");
       // SAFETY: The SQLite resource worker encodes this private close-error payload.
-      retainAurotroneStateWorkerErrorPayload(remote, payload as AurotroneStateWorkerErrorPayload);
-      const error = hydrateAurotroneStateWorkerError(remote, { includeOrdinary: true });
+      retainMaxStateWorkerErrorPayload(remote, payload as MaxStateWorkerErrorPayload);
+      const error = hydrateMaxStateWorkerError(remote, { includeOrdinary: true });
       return error instanceof AggregateError
         ? error
         : new SqliteSnapshotCleanupError(error.message, { cause: error });

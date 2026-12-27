@@ -1,5 +1,5 @@
-import type { AuthProfileCredential } from "aurotrone/plugin-sdk/agent-runtime";
-import { isFailedOAuthRefreshFence } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import type { AuthProfileCredential } from "max/plugin-sdk/agent-runtime";
+import { isFailedOAuthRefreshFence } from "max/plugin-sdk/provider-oauth-runtime";
 import { CodexAppServerAuthProfileUnavailableError } from "./auth-profile-recovery.js";
 
 export function unresolvedCodexOAuthError(
@@ -10,6 +10,6 @@ export function unresolvedCodexOAuthError(
   return new CodexAppServerAuthProfileUnavailableError(
     stored.some((entry) => entry?.type === "oauth" && isFailedOAuthRefreshFence(entry))
       ? `${label} could not refresh its OpenAI sign-in. Sign in again from Models, then retry.`
-      : `${label} could not resolve usable OAuth credentials from its Aurotrone credential store. Run "aurotrone doctor" to inspect credential ownership, or select an existing OpenAI profile.`,
+      : `${label} could not resolve usable OAuth credentials from its Max credential store. Run "max doctor" to inspect credential ownership, or select an existing OpenAI profile.`,
   );
 }

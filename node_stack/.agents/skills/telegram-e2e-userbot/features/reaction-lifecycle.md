@@ -9,7 +9,7 @@
 ## How to get to it (user POV)
 
 - In the QA group, mention the bot in a message.
-- Watch reactions on that sent message while Aurotrone handles the turn.
+- Watch reactions on that sent message while Max handles the turn.
 
 ## Driving it with the Telegram userbot runner
 
@@ -17,7 +17,7 @@ Preconditions:
 
 - Baseline doctor passes.
 - The configured QA group permits reactions from the SUT bot.
-- Aurotrone's repo `mock-openai` fixture supports `AUROTRONE_E2E_DRAFTPROOF`.
+- Max's repo `mock-openai` fixture supports `MAX_E2E_DRAFTPROOF`.
 - Use the group path; Telegram only reports these events to the user for the user's own message.
 
 - **Drive an acknowledgement.** Run:
@@ -29,7 +29,7 @@ Preconditions:
   node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
     --gateway-port "$TELEGRAM_GATEWAY_PORT" --mock-port "$TELEGRAM_MOCK_PORT" \
     --timeout-ms 25000 \
-    --text '@{sut} Run the AUROTRONE_E2E_DRAFTPROOF scenario.' \
+    --text '@{sut} Run the MAX_E2E_DRAFTPROOF scenario.' \
     --record "$TELEGRAM_E2E_PROOF_DIR/reaction-lifecycle/events.ndjson" \
     --output "$TELEGRAM_E2E_PROOF_DIR/reaction-lifecycle/summary.json"
   ```
@@ -37,7 +37,7 @@ Preconditions:
   The timeline contains reaction rows for the sent message: initial `👀`, a
   tool/status variant, a terminal done variant, then restored `👀`. Telegram
   may substitute group-allowed variants. Require the SUT's
-  `AUROTRONE_E2E_DRAFTPROOF` final reply. Judge the lifecycle from the first
+  `MAX_E2E_DRAFTPROOF` final reply. Judge the lifecycle from the first
   `👀`; TDLib can emit an empty baseline row before the ack arrives.
 
 - **Confirm ownership.** Match the reaction row's `messageId` to

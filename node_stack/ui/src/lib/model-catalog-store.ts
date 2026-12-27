@@ -1,5 +1,5 @@
-import type { GatewayProtocolRequestOptions } from "@aurotrone/gateway-client/browser";
-import { racePromiseWithAbortSignal, sleepWithAbort } from "@aurotrone/retry";
+import type { GatewayProtocolRequestOptions } from "@max/gateway-client/browser";
+import { racePromiseWithAbortSignal, sleepWithAbort } from "@max/retry";
 import type {
   ModelsListParams,
   ModelsSnapshotEvent,

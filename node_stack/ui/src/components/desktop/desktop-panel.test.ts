@@ -261,7 +261,7 @@ describe("embedded desktop panel presentation", () => {
       await panel.updateComplete;
       if (presentation === "floating") {
         window.dispatchEvent(
-          new CustomEvent("aurotrone:desktop-toggle", { detail: { open: true } }),
+          new CustomEvent("max:desktop-toggle", { detail: { open: true } }),
         );
       }
       if (picker) {
@@ -792,7 +792,7 @@ describe("embedded desktop panel presentation", () => {
 
   it("keeps a hidden embedded mount dormant even when the standalone dock was open", async () => {
     localStorage.setItem(
-      "aurotrone.desktopPanel",
+      "max.desktopPanel",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
     const request = vi.fn(async () => ({ environments: [desktopEnvironment] }));
@@ -803,7 +803,7 @@ describe("embedded desktop panel presentation", () => {
     await panel.updateComplete;
 
     panel.handleToggleRequest(
-      new CustomEvent("aurotrone:desktop-toggle", {
+      new CustomEvent("max:desktop-toggle", {
         detail: { environmentId: desktopEnvironment.id },
       }),
     );

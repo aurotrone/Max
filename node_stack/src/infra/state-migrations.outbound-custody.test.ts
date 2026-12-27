@@ -22,12 +22,12 @@ type Report = {
 let reports: Report[] = [];
 
 beforeAll(async () => {
-  const stateDir = temporary.make("aurotrone-doctor-plugin-custody-");
+  const stateDir = temporary.make("max-doctor-plugin-custody-");
   const result = await runNodeScript(
     ["--import", "tsx", child, stateDir, "all"],
     {
       ...process.env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     90_000,
     { requireProcessTreeExit: true },

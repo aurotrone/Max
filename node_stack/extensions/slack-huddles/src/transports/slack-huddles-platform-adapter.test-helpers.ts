@@ -202,7 +202,7 @@ export function fixture(params: {
     params.window ??
     (params.joined
       ? {
-          __aurotroneSlackHuddle: {
+          __maxSlackHuddle: {
             identity: "slack-huddle:T0123ABCD:C0123ABCD",
             sessionId: "session-1",
             joinRequested: true,
@@ -277,7 +277,7 @@ export function fixture(params: {
         allowSessionAdoption: true,
         autoJoin: true,
         captureCaptions: false,
-        guestName: "Aurotrone Agent",
+        guestName: "Max Agent",
         meetingSessionId: "session-1",
         mode: "transcribe",
         url: HUDDLE_URL,

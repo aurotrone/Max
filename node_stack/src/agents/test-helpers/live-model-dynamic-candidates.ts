@@ -1,10 +1,10 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-id";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { Model } from "../../llm/types.js";
 import { withBundledPluginEnablementCompat } from "../../plugins/bundled-compat.js";
 import { resolveProviderRuntimePlugin } from "../../plugins/provider-hook-runtime.js";
@@ -307,10 +307,10 @@ export function resolveLiveProviderDiscoveryProviderIds(params: {
 }
 
 export function applyLiveProviderPluginDiscoveryCompat(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   providers: readonly string[] | undefined;
   env?: NodeJS.ProcessEnv;
-}): AurotroneConfig {
+}): MaxConfig {
   const pluginIds = new Set<string>();
   for (const provider of params.providers ?? []) {
     const owners =

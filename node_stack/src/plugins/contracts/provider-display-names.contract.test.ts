@@ -10,11 +10,11 @@ const extensions = resolve(process.cwd(), "extensions");
 const manifests = readdirSync(extensions, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => join(extensions, entry.name))
-  .filter((root) => existsSync(join(root, "aurotrone.plugin.json")))
+  .filter((root) => existsSync(join(root, "max.plugin.json")))
   .map((root) => ({
     root,
     manifest: JSON.parse(
-      readFileSync(join(root, "aurotrone.plugin.json"), "utf8"),
+      readFileSync(join(root, "max.plugin.json"), "utf8"),
     ) as PluginManifest,
   }));
 
@@ -64,8 +64,8 @@ it("keeps shared cold-start names identical to loaded manifest names", () => {
     config: {},
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: extensions,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: extensions,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     },
   }).plugins.filter((plugin) => plugin.origin === "bundled");
   const owners = buildPluginMetadataProviderFacts(plugins);

@@ -13,8 +13,8 @@ It is a development-checkout candidate, not a claim that its package is publishe
 Install from a checkout containing this plugin and the prepared Decision V2 contract:
 
 ```bash
-pnpm aurotrone plugins install ./extensions/fastino
-pnpm aurotrone models auth login --provider fastino --method api-key
+pnpm max plugins install ./extensions/fastino
+pnpm max models auth login --provider fastino --method api-key
 ```
 
 Enter the API key in the protected prompt, or provide `FASTINO_API_KEY` to the
@@ -27,7 +27,7 @@ Choose `fastino/fastino/GLiDE` in the **Decision** picker or merge this role set
 }
 ```
 
-The repeated prefix is intentional: `fastino` is the Aurotrone provider and
+The repeated prefix is intentional: `fastino` is the Max provider and
 `fastino/GLiDE` is the [documented hosted model selector](https://docs.fastino.ai/inference/systemone).
 The server reports `glide`. That unversioned selector is **not a verified pin** to
 the GLiDE v1.2 checkpoint in Artificial Analysis's evaluation.
@@ -55,7 +55,7 @@ by this initial adapter, even where the vendor API supports additional inputs.
 
 GLiDE's [native Score contract](https://docs.fastino.ai/concepts/glide-score.md)
 distinguishes integer `score` (the winning index) from fractional
-`expected_level` (the weighted rubric position). Aurotrone's `score` preserves
+`expected_level` (the weighted rubric position). Max's `score` preserves
 **`expected_level`**, not the integer winner and not a recomputation from rounded
 probabilities. Missing expected levels produce an invalid-response result.
 Probabilities, reported token usage, model identity, and provider-specific

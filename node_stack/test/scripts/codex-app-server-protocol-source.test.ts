@@ -23,23 +23,23 @@ import {
 import { createScriptTestHarness } from "./test-helpers.js";
 
 const { createTempDir } = createScriptTestHarness();
-const originalAurotroneCodexRepo = process.env.AUROTRONE_CODEX_REPO;
+const originalMaxCodexRepo = process.env.MAX_CODEX_REPO;
 const schemaFixture = () =>
   new Map<string, unknown>(selectedCodexAppServerJsonSchemas.map((title) => [title, { title }]));
 const checkHeadroom = (freeBytes: number, minFreeBytes: number) =>
   validateCodexProtocolGenerationHeadroom({ freeBytes, minFreeBytes, pathLabel: "/repo" });
 
 afterEach(() => {
-  if (originalAurotroneCodexRepo === undefined) {
-    delete process.env.AUROTRONE_CODEX_REPO;
+  if (originalMaxCodexRepo === undefined) {
+    delete process.env.MAX_CODEX_REPO;
   } else {
-    process.env.AUROTRONE_CODEX_REPO = originalAurotroneCodexRepo;
+    process.env.MAX_CODEX_REPO = originalMaxCodexRepo;
   }
 });
 
 function versionFixture(version: string, cargoVersion = version) {
-  const repoRoot = createTempDir("aurotrone-protocol-version-root-");
-  const codexRepo = createTempDir("aurotrone-protocol-version-codex-");
+  const repoRoot = createTempDir("max-protocol-version-root-");
+  const codexRepo = createTempDir("max-protocol-version-codex-");
   fs.mkdirSync(path.join(repoRoot, "extensions/codex"), { recursive: true });
   fs.mkdirSync(path.join(codexRepo, "codex-rs"), { recursive: true });
   fs.writeFileSync(
@@ -55,8 +55,8 @@ function versionFixture(version: string, cargoVersion = version) {
 
 describe("Codex app-server generated artifact staging", () => {
   it("copies JSON bytes and normalizes nested TypeScript files in one pass", async () => {
-    const sourceRoot = createTempDir("aurotrone-protocol-artifacts-source-");
-    const targetRoot = createTempDir("aurotrone-protocol-artifacts-target-");
+    const sourceRoot = createTempDir("max-protocol-artifacts-source-");
+    const targetRoot = createTempDir("max-protocol-artifacts-target-");
     const typescriptRoot = path.join(targetRoot, "typescript");
     const jsonRoot = path.join(targetRoot, "json");
     const rootTypeScript = `import type { Root } from "./Root";
@@ -91,7 +91,7 @@ export type Nullable = string | null;
   });
 
   it("materializes the upstream experimental precomputed export tree", async () => {
-    const root = createTempDir("aurotrone-protocol-precomputed-");
+    const root = createTempDir("max-protocol-precomputed-");
     const archivePath = path.join(root, "precomputed/app-server-exports-experimental.json.zst");
     fs.mkdirSync(path.dirname(archivePath), { recursive: true });
     fs.writeFileSync(
@@ -149,7 +149,7 @@ version = "9.9.9"
 
     for (const args of [
       ["init"],
-      ["config", "user.name", "Aurotrone Test"],
+      ["config", "user.name", "Max Test"],
       ["config", "user.email", "test@example.invalid"],
       ["add", "codex-rs/Cargo.toml"],
       ["commit", "-m", "tagged source"],
@@ -198,7 +198,7 @@ version = "9.9.9"
   });
 
   it("allows an explicit local disk headroom override", () => {
-    expect(resolveCodexProtocolMinFreeBytes({ AUROTRONE_CODEX_PROTOCOL_MIN_FREE_BYTES: "0" })).toBe(
+    expect(resolveCodexProtocolMinFreeBytes({ MAX_CODEX_PROTOCOL_MIN_FREE_BYTES: "0" })).toBe(
       0,
     );
     expect(() => checkHeadroom(1, 0)).not.toThrow();
@@ -212,11 +212,11 @@ version = "9.9.9"
     expect(resolveCodexProtocolCargoTargetDir("/codex", env)).toBe(expected);
   });
 
-  it("uses AUROTRONE_CODEX_REPO when provided", async () => {
-    const root = createTempDir("aurotrone-protocol-source-root-");
-    const codexRepo = createTempDir("aurotrone-protocol-source-codex-");
+  it("uses MAX_CODEX_REPO when provided", async () => {
+    const root = createTempDir("max-protocol-source-root-");
+    const codexRepo = createTempDir("max-protocol-source-codex-");
     createProtocolSchema(codexRepo);
-    process.env.AUROTRONE_CODEX_REPO = codexRepo;
+    process.env.MAX_CODEX_REPO = codexRepo;
 
     await expect(resolveCodexAppServerProtocolSource(root)).resolves.toEqual({
       codexRepo,
@@ -225,19 +225,19 @@ version = "9.9.9"
   });
 
   it("finds the primary checkout sibling from a git worktree", async () => {
-    const parentDir = createTempDir("aurotrone-protocol-source-parent-");
-    const primaryAurotrone = path.join(parentDir, "aurotrone");
+    const parentDir = createTempDir("max-protocol-source-parent-");
+    const primaryMax = path.join(parentDir, "max");
     const codexRepo = path.join(parentDir, "codex");
-    const worktreeRoot = createTempDir("aurotrone-protocol-source-worktree-");
-    fs.mkdirSync(path.join(primaryAurotrone, ".git", "worktrees", "codex-harness"), {
+    const worktreeRoot = createTempDir("max-protocol-source-worktree-");
+    fs.mkdirSync(path.join(primaryMax, ".git", "worktrees", "codex-harness"), {
       recursive: true,
     });
     fs.writeFileSync(
       path.join(worktreeRoot, ".git"),
-      `gitdir: ${path.join(primaryAurotrone, ".git", "worktrees", "codex-harness")}\n`,
+      `gitdir: ${path.join(primaryMax, ".git", "worktrees", "codex-harness")}\n`,
     );
     createProtocolSchema(codexRepo);
-    delete process.env.AUROTRONE_CODEX_REPO;
+    delete process.env.MAX_CODEX_REPO;
 
     await expect(resolveCodexAppServerProtocolSource(worktreeRoot)).resolves.toEqual({
       codexRepo,

@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
 import { afterEach, expect, it } from "vitest";
 import {
   createQaBusState,
@@ -233,7 +233,7 @@ async function startProofProvider() {
   };
 }
 
-function withTimeoutConfig(config: AurotroneConfig): AurotroneConfig {
+function withTimeoutConfig(config: MaxConfig): MaxConfig {
   const provider = config.models?.providers?.["mock-openai"];
   if (!provider) {
     throw new Error("mock-openai provider missing from QA config");

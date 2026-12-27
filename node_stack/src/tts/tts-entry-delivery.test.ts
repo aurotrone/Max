@@ -1,24 +1,24 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { detectMime } from "@aurotrone/media-core/mime";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { testApi } from "aurotrone/plugin-sdk/tts-runtime";
+import { detectMime } from "@max/media-core/mime";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { testApi } from "max/plugin-sdk/tts-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTtsTool } from "../agents/tools/tts-tool.js";
 import { handleTtsCommands } from "../auto-reply/reply/commands-tts.js";
 import { buildCommandTestParams } from "../auto-reply/reply/commands.test-harness.js";
 import { resolveChannelTtsVoiceDelivery } from "../channels/plugins/tts-capabilities.js";
 import type { ChannelTtsVoiceDeliveryCapabilities } from "../channels/plugins/types.core.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { listSpeechProviders } from "./provider-registry.js";
 import { maybeApplyTtsToPayload, textToSpeech } from "./tts.js";
 
@@ -55,8 +55,8 @@ const PROVIDER = "synthetic-tts-metadata";
 const CHANNEL = "imessage";
 const SPOKEN = "This synthetic audio should keep its channel delivery decision.";
 const requests: string[] = [];
-let state: AurotroneTestState;
-let cfg: AurotroneConfig;
+let state: MaxTestState;
+let cfg: MaxConfig;
 
 function installFixture(voice: ChannelTtsVoiceDeliveryCapabilities, compatible = true): void {
   const provider: SpeechProviderPlugin = {
@@ -148,11 +148,11 @@ async function observeEntries(expectedVoice: boolean): Promise<void> {
 
 describe("TTS real synthesis owner to public output entries", () => {
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "home",
-      prefix: "aurotrone-tts-entry-proof-",
+      prefix: "max-tts-entry-proof-",
     });
-    vi.stubEnv("AUROTRONE_TTS_PREFS", state.path("tts-prefs.json"));
+    vi.stubEnv("MAX_TTS_PREFS", state.path("tts-prefs.json"));
     vi.stubGlobal(
       "fetch",
       vi.fn(() => {

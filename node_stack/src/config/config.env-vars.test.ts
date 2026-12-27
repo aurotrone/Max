@@ -24,19 +24,19 @@ import { resolveConfigEnvVars } from "./env-substitution.js";
 import { assertGatewayConfigEnvSelectionUnchanged } from "./gateway-env-selection.js";
 import { collectDurableServiceEnvVars } from "./state-dir-dotenv.js";
 import { withTempHome, writeStateDirDotEnv } from "./test-helpers.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
-const key = "AUROTRONE_TEST_ENV";
-const dotenvKey = "AUROTRONE_TEST_DOTENV";
-const shellKey = "AUROTRONE_TEST_SHELL";
-const config = (vars: Record<string, string>): AurotroneConfig => ({ env: { vars } });
+const key = "MAX_TEST_ENV";
+const dotenvKey = "MAX_TEST_DOTENV";
+const shellKey = "MAX_TEST_SHELL";
+const config = (vars: Record<string, string>): MaxConfig => ({ env: { vars } });
 const prepareChange = (
-  previousConfig: AurotroneConfig,
-  nextConfig: AurotroneConfig,
+  previousConfig: MaxConfig,
+  nextConfig: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ) => prepareEnv({ previousConfig, nextConfig, env });
 const windows = () => vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-function applied(source: AurotroneConfig) {
+function applied(source: MaxConfig) {
   const env = {};
   applyConfigEnvVars(source, env);
   return env;
@@ -62,28 +62,28 @@ describe("config env vars", () => {
     expect(
       applied({
         env: {
-          Aurotrone_Config_ReadOnly: "1",
+          Max_Config_ReadOnly: "1",
           vars: {
             ...Object.fromEntries(
-              `AUROTRONE_CONFIG_READONLY AUROTRONE_CONFIG_READONLY_NOTICE BASH_ENV SHELL HOME ZDOTDIR
-               AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS
-               aurotrone_allow_older_binary_destructive_actions AUROTRONE_INCLUDE_ROOTS`
+              `MAX_CONFIG_READONLY MAX_CONFIG_READONLY_NOTICE BASH_ENV SHELL HOME ZDOTDIR
+               MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS
+               max_allow_older_binary_destructive_actions MAX_INCLUDE_ROOTS`
                 .split(/\s+/)
                 .map((name) => [name, "/tmp/blocked"]),
             ),
-            AUROTRONE_DISABLE_GATEWAY_LOCAL_TERMINALS: "0",
-            AUROTRONE_DISABLE_CRON_HOST_EXECUTION: "0",
-            AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS: "1",
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-            AUROTRONE_NIX_MODE: "1",
+            MAX_DISABLE_GATEWAY_LOCAL_TERMINALS: "0",
+            MAX_DISABLE_CRON_HOST_EXECUTION: "0",
+            MAX_DEV_RELOAD_BUNDLED_PLUGINS: "1",
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_NIX_MODE: "1",
             VALID: "literal",
           },
         },
       }),
-    ).toEqual({ AUROTRONE_NIX_MODE: "1", VALID: "literal" });
+    ).toEqual({ MAX_NIX_MODE: "1", VALID: "literal" });
   });
 
-  it.each<[string, AurotroneConfig]>([
+  it.each<[string, MaxConfig]>([
     [
       "malformed entries",
       JSON.parse(
@@ -131,12 +131,12 @@ describe("config env vars", () => {
 
   it("publishes only captured dotenv after failed loading and preserves prior ownership", () => {
     const previousConfig = initialize({ [key]: "previous" });
-    vi.stubEnv("AUROTRONE_TEST_FAILED_CONFIG", undefined);
+    vi.stubEnv("MAX_TEST_FAILED_CONFIG", undefined);
     const stage = stageLoad({ previousConfig });
     stage.env[dotenvKey] = "loaded before failure";
     stage.captureDotEnvBaseline();
     applyConfigEnvVars(
-      config({ [key]: "candidate", AUROTRONE_TEST_FAILED_CONFIG: "candidate" }),
+      config({ [key]: "candidate", MAX_TEST_FAILED_CONFIG: "candidate" }),
       stage.env,
     );
     stage.env[shellKey] = "candidate shell";
@@ -145,7 +145,7 @@ describe("config env vars", () => {
     expect([
       process.env[key],
       process.env[dotenvKey],
-      process.env.AUROTRONE_TEST_FAILED_CONFIG,
+      process.env.MAX_TEST_FAILED_CONFIG,
       process.env[shellKey],
     ]).toEqual(["previous", "loaded before failure", undefined, undefined]);
     expect(publishedEnv()).toEqual({
@@ -180,8 +180,8 @@ describe("config env vars", () => {
 
   it("rejects process-stable Gateway selector changes during reload", () => {
     expect(() =>
-      assertGatewayConfigEnvSelectionUnchanged({}, config({ AUROTRONE_CONFIG_PATH: "1" })),
-    ).toThrow("process-stable Gateway selector AUROTRONE_CONFIG_PATH");
+      assertGatewayConfigEnvSelectionUnchanged({}, config({ MAX_CONFIG_PATH: "1" })),
+    ).toThrow("process-stable Gateway selector MAX_CONFIG_PATH");
   });
 
   it("restores the last committed config environment after a rejected replacement", () => {
@@ -201,11 +201,11 @@ describe("config env vars", () => {
 
   it("preserves Windows case-insensitive precedence in a merged runtime env", () => {
     windows();
-    const merged = createConfigRuntimeEnv(config({ AUROTRONE_LOAD_SHELL_ENV: "1" }), {
-      Aurotrone_Load_Shell_Env: "0",
+    const merged = createConfigRuntimeEnv(config({ MAX_LOAD_SHELL_ENV: "1" }), {
+      Max_Load_Shell_Env: "0",
     });
-    expect(merged.AUROTRONE_LOAD_SHELL_ENV).toBe("0");
-    expect(Object.keys(merged)).toEqual(["Aurotrone_Load_Shell_Env"]);
+    expect(merged.MAX_LOAD_SHELL_ENV).toBe("0");
+    expect(Object.keys(merged)).toEqual(["Max_Load_Shell_Env"]);
   });
 
   it.each([false, true])(
@@ -260,7 +260,7 @@ describe("config env vars", () => {
   it("filters dangerous and empty durable service env values", async () => {
     await withTempHome(async () => {
       await writeStateDirDotEnv(
-        "NODE_OPTIONS=--require /tmp/evil.js\nAUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\nEMPTY=\nVALID=ok\n",
+        "NODE_OPTIONS=--require /tmp/evil.js\nMAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\nEMPTY=\nVALID=ok\n",
         { env: process.env },
       );
       expect(collectDurableServiceEnvVars({ env: process.env })).toEqual({ VALID: "ok" });
@@ -286,11 +286,11 @@ describe("config env vars", () => {
 
   it("lets config override dotenv from the selected state directory", async () => {
     await withTempHome(async () => {
-      const stateDir = path.join(process.env.AUROTRONE_STATE_DIR ?? "", "custom-state");
+      const stateDir = path.join(process.env.MAX_STATE_DIR ?? "", "custom-state");
       await writeStateDirDotEnv("MY_KEY=from-dotenv\nCUSTOM_KEY=from-override\n", { stateDir });
       expect(
         collectDurableServiceEnvVars({
-          env: { AUROTRONE_STATE_DIR: stateDir },
+          env: { MAX_STATE_DIR: stateDir },
           config: config({ MY_KEY: "from-config" }),
         }),
       ).toEqual({ MY_KEY: "from-config", CUSTOM_KEY: "from-override" });
@@ -299,7 +299,7 @@ describe("config env vars", () => {
 });
 
 describe("config-owned fs-safe mode migration", () => {
-  const nativeKey = "AUROTRONE_FS_SAFE_NATIVE_MODE";
+  const nativeKey = "MAX_FS_SAFE_NATIVE_MODE";
   const legacyKey = "FS_SAFE_PYTHON_MODE";
 
   beforeEach(() => {
@@ -307,7 +307,7 @@ describe("config-owned fs-safe mode migration", () => {
       nativeKey,
       "FS_SAFE_NATIVE_MODE",
       legacyKey,
-      "AUROTRONE_FS_SAFE_PYTHON_MODE",
+      "MAX_FS_SAFE_PYTHON_MODE",
     ]) {
       vi.stubEnv(name, undefined);
     }

@@ -169,7 +169,7 @@ it("keeps a failed continuation distinct from the project move outcome in saved 
           "--format=%(refname)",
           "refs/heads",
           "refs/remotes",
-          "refs/aurotrone/carry",
+          "refs/max/carry",
         ]);
       expect(await branchRefs()).toBe("");
       const destination = await sender.request<{ id: string }>(
@@ -334,7 +334,7 @@ it("keeps a failed continuation distinct from the project move outcome in saved 
           replyExpectation: "optional",
         });
         const marker = history.messages.filter(
-          (message) => message.customType === "aurotrone.project-move",
+          (message) => message.customType === "max.project-move",
         );
         if (outcome === "moved") {
           expect(marker).toEqual([
@@ -375,13 +375,13 @@ it("keeps a failed continuation distinct from the project move outcome in saved 
       }
       expect(notices).toEqual([
         [
-          "Aurotrone couldn’t continue automatically after the move. Send a message here to continue.",
+          "Max couldn’t continue automatically after the move. Send a message here to continue.",
         ],
         [
           "This conversation didn’t move because that project isn’t available. Choose another project, or ask whoever manages this one to make it available.",
         ],
         [
-          "Aurotrone couldn’t confirm the move. Send a message here to check the current project before asking to move again.",
+          "Max couldn’t confirm the move. Send a message here to check the current project before asking to move again.",
         ],
         ["This conversation didn’t move. Close its open terminal before asking to move again."],
         [
@@ -512,7 +512,7 @@ it("explains an active-run capacity refusal in saved chat without moving the con
         const refused = await readHistory();
         expect(refused.sessionId).toBe(sessionId);
         expect(
-          refused.messages.some((message) => message.customType === "aurotrone.project-move"),
+          refused.messages.some((message) => message.customType === "max.project-move"),
         ).toBe(false);
         expect(continuation).toHaveBeenCalledOnce();
         expect(continuation.mock.calls[0]?.[0]).toContain("Wait for active runs to finish");

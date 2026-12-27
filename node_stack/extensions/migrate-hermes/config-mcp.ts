@@ -1,14 +1,14 @@
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { createMigrationManualItem } from "aurotrone/plugin-sdk/migration";
-import { asPositiveFiniteNumber as readPositiveNumber } from "aurotrone/plugin-sdk/number-runtime";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { createMigrationManualItem } from "max/plugin-sdk/migration";
+import { asPositiveFiniteNumber as readPositiveNumber } from "max/plugin-sdk/number-runtime";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
 import {
   asBoolean,
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
   parseBooleanValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMcpEnvReferences } from "./config-env.js";
 import { sanitizeName } from "./helpers.js";
 
@@ -195,7 +195,7 @@ export function planHermesMcpServer(params: {
     add(
       "unresolved-secrets",
       `Hermes MCP server "${name}" references environment values that were not found in its .env file.`,
-      "Define the missing values in Aurotrone's MCP server environment or headers manually.",
+      "Define the missing values in Max's MCP server environment or headers manually.",
     );
   }
 
@@ -204,20 +204,20 @@ export function planHermesMcpServer(params: {
   if (Array.isArray(cert) && cert.length === 3) {
     add(
       "client-cert-password",
-      `Hermes MCP server "${name}" uses a password-protected client key, which Aurotrone cannot represent in MCP config.`,
+      `Hermes MCP server "${name}" uses a password-protected client key, which Max cannot represent in MCP config.`,
       "Configure an unencrypted protected key path or an equivalent TLS proxy manually.",
     );
   } else if ((cert !== undefined || key !== undefined) && !certificate.clientCert) {
     add(
       "client-cert",
       `Hermes MCP server "${name}" uses a combined or invalid client-certificate shape that was not imported.`,
-      "Configure separate Aurotrone clientCert and clientKey file paths manually.",
+      "Configure separate Max clientCert and clientKey file paths manually.",
     );
   }
   if (typeof (raw.sslVerify ?? raw.ssl_verify) === "string") {
     add(
       "tls-ca",
-      `Hermes MCP server "${name}" uses a CA bundle path for TLS verification, which Aurotrone MCP config cannot represent.`,
+      `Hermes MCP server "${name}" uses a CA bundle path for TLS verification, which Max MCP config cannot represent.`,
       "Install the CA in the host trust store or configure an equivalent TLS proxy manually.",
     );
   }
@@ -226,7 +226,7 @@ export function planHermesMcpServer(params: {
     add(
       "transport",
       `Hermes MCP server "${name}" uses unsupported transport "${transport}".`,
-      "Configure an equivalent Aurotrone MCP transport manually.",
+      "Configure an equivalent Max MCP transport manually.",
     );
   }
 
@@ -234,15 +234,15 @@ export function planHermesMcpServer(params: {
     add(
       "auth",
       `Hermes MCP server "${name}" uses unsupported authentication mode "${auth}".`,
-      "Configure an equivalent Aurotrone MCP authentication mode manually.",
+      "Configure an equivalent Max MCP authentication mode manually.",
     );
   }
   const oauth = asOptionalRecord(raw.oauth);
   if (auth === "oauth" || oauth) {
     add(
       "oauth-login",
-      `Hermes MCP server "${name}" requires OAuth login in Aurotrone.`,
-      `Run "aurotrone mcp login ${name}" after migration.`,
+      `Hermes MCP server "${name}" requires OAuth login in Max.`,
+      `Run "max mcp login ${name}" after migration.`,
     );
   }
   if (
@@ -254,8 +254,8 @@ export function planHermesMcpServer(params: {
   ) {
     add(
       "oauth-client",
-      `Hermes MCP server "${name}" uses pre-registered OAuth client settings that were not copied into Aurotrone config.`,
-      `Run "aurotrone mcp login ${name}" and configure supported OAuth metadata manually.`,
+      `Hermes MCP server "${name}" uses pre-registered OAuth client settings that were not copied into Max config.`,
+      `Run "max mcp login ${name}" and configure supported OAuth metadata manually.`,
     );
   }
 
@@ -265,7 +265,7 @@ export function planHermesMcpServer(params: {
       "tool-patterns",
       include === undefined
         ? `Hermes MCP server "${name}" was imported disabled because its tool exclusions use unsupported fnmatch patterns.`
-        : `Hermes MCP server "${name}" has tool include patterns that were omitted because Aurotrone supports only exact names and "*".`,
+        : `Hermes MCP server "${name}" has tool include patterns that were omitted because Max supports only exact names and "*".`,
       "Replace ? and bracket patterns with exact tool names or equivalent * patterns in mcp.servers toolFilter, then enable the server if disabled.",
     );
   }
@@ -304,7 +304,7 @@ export function planHermesMcpServer(params: {
     if (configured) {
       add(
         feature,
-        `Hermes MCP server "${name}" uses ${feature} behavior that Aurotrone MCP config does not expose.`,
+        `Hermes MCP server "${name}" uses ${feature} behavior that Max MCP config does not expose.`,
         "Review the server requirement and configure an equivalent deployment or runtime policy manually.",
       );
     }

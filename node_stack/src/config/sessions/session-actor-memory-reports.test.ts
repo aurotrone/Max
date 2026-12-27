@@ -1,11 +1,11 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createWorkerTranscriptCommitter } from "../../gateway/worker-environments/transcript-commit.js";
 import {
   createRequest,
   createTranscriptCommitIdentity,
 } from "../../gateway/worker-environments/transcript-commit.test-support.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
   appendSessionTranscriptReport,
   readLatestSessionTranscriptReport,
@@ -31,11 +31,11 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory reports opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory reports allocated a worker"));
 
 const authority: SessionActorAuthority = { authorize() {}, assertCurrent() {} };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/reports" };
+const env = { MAX_STATE_DIR: "/synthetic/reports" };
 const scope = {
   env,
   agentId: "main",
-  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   sessionKey: "agent:main:dashboard:incognito-reports",
   sessionId: "reports-1",
 };
@@ -185,15 +185,15 @@ describe("memory transcript reports and edits", () => {
     });
     const projected = {
       ...user.message,
-      __aurotrone: {
+      __max: {
         steerTargetRunId: "running-turn",
         modelPromptProjection: { version: 1, text: "question" },
       },
     };
     const changedProjection = {
       ...projected,
-      __aurotrone: {
-        ...projected["__aurotrone"],
+      __max: {
+        ...projected["__max"],
         modelPromptProjection: { version: 1, text: "changed" },
       },
     };

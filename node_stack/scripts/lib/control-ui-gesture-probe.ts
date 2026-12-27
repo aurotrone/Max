@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 
 type GestureInput =
@@ -70,7 +70,7 @@ type GestureProbeApi = {
 };
 
 function installControlUiGestureProbe(options: GestureProbeOptions = {}) {
-  const key = "__aurotroneGestureProbe";
+  const key = "__maxGestureProbe";
   if (Reflect.has(window, key)) {
     throw new Error("The continuous gesture probe is already installed");
   }
@@ -322,7 +322,7 @@ export async function addControlUiGestureProbe(page: Page, options: GestureProbe
 
 export async function startControlUiGestureProbe(page: Page, label: string) {
   await page.evaluate((name) => {
-    const probe: GestureProbeApi | undefined = Reflect.get(window, "__aurotroneGestureProbe");
+    const probe: GestureProbeApi | undefined = Reflect.get(window, "__maxGestureProbe");
     if (!probe) {
       throw new Error("The continuous gesture probe was not installed before navigation");
     }
@@ -332,7 +332,7 @@ export async function startControlUiGestureProbe(page: Page, label: string) {
 
 export async function stopControlUiGestureProbe(page: Page): Promise<GestureProbeResult> {
   return page.evaluate(() => {
-    const probe: GestureProbeApi | undefined = Reflect.get(window, "__aurotroneGestureProbe");
+    const probe: GestureProbeApi | undefined = Reflect.get(window, "__maxGestureProbe");
     if (!probe) {
       throw new Error("The continuous gesture probe was not installed before navigation");
     }

@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createSnapshot } from "../../../config/mutate.test-support.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.max.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 
 const { migrateLegacyConfigMock, stripUnknownConfigKeysMock, noteMock } = vi.hoisted(() => ({
@@ -27,7 +27,7 @@ import { applyLegacyCompatibilityStep, applyRetiredConfigStep } from "./config-f
 
 function createLegacyStepResult(
   snapshot: Pick<ConfigFileSnapshot, "parsed" | "legacyIssues"> & Partial<ConfigFileSnapshot>,
-  sourceConfig: AurotroneConfig = {},
+  sourceConfig: MaxConfig = {},
 ) {
   return applyLegacyCompatibilityStep({
     contracts: createPluginDoctorConfigContractsFixture(),
@@ -38,25 +38,25 @@ function createLegacyStepResult(
     },
     state: mutationState(),
     shouldRepair: false,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
   });
 }
 
-function mutationState(candidate: AurotroneConfig = {}) {
+function mutationState(candidate: MaxConfig = {}) {
   return { cfg: {}, candidate, pendingChanges: false, fixHints: [] };
 }
 
 async function repairAfterAuthKeyCleanup(
   profileId: string,
   metadata: Record<string, unknown>,
-  model: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["model"],
+  model: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["model"],
   withProvider: boolean,
 ) {
   const candidate = {
     auth: { profiles: { [profileId]: metadata } },
     ...(withProvider ? { models: { providers: { openai: { apiKey: "${OPENAI_API_KEY}" } } } } : {}),
     agents: { defaults: { model } },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
   const config = structuredClone(candidate);
   Reflect.deleteProperty(
     expectDefined(config.auth?.profiles?.[profileId], "auth profile fixture"),
@@ -70,7 +70,7 @@ async function repairAfterAuthKeyCleanup(
   const state = await applyRetiredConfigStep({
     state: mutationState(candidate),
     shouldRepair: true,
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
     sourceConfig: candidate,
     emitChanges: (lines) => changes.push(...lines),
   });
@@ -79,7 +79,7 @@ async function repairAfterAuthKeyCleanup(
 
 describe("doctor config flow steps", () => {
   beforeEach(() => {
-    migrateLegacyConfigMock.mockReset().mockImplementation((config: AurotroneConfig) => ({
+    migrateLegacyConfigMock.mockReset().mockImplementation((config: MaxConfig) => ({
       config,
       changes: [],
     }));
@@ -90,7 +90,7 @@ describe("doctor config flow steps", () => {
   it("blocks grpc migration when include ownership is ambiguous and names every source", () => {
     const sourceConfig = {
       diagnostics: { otel: { enabled: true, protocol: "grpc" } },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     const result = createLegacyStepResult(
       {
         parsed: { diagnostics: { $include: ["./a.json5", "./b.json5"] } },
@@ -132,7 +132,7 @@ describe("doctor config flow steps", () => {
     expect(result.changeLines).toStrictEqual([]);
     expect(result.state.pendingChanges).toBe(true);
     expect(result.state.fixHints).toStrictEqual([
-      'Run "aurotrone doctor --fix" to migrate legacy config keys.',
+      'Run "max doctor --fix" to migrate legacy config keys.',
     ]);
   });
 
@@ -192,18 +192,18 @@ describe("doctor config flow steps", () => {
   it("removes unknown keys and adds preview hint", async () => {
     stripUnknownConfigKeysMock.mockReturnValueOnce({ config: {}, removed: ["bogus"] });
 
-    const candidate = { bogus: true } as unknown as AurotroneConfig;
+    const candidate = { bogus: true } as unknown as MaxConfig;
     const state = await applyRetiredConfigStep({
       state: mutationState(candidate),
       shouldRepair: false,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
       sourceConfig: candidate,
       emitChanges: vi.fn(),
     });
 
     expect(noteMock).toHaveBeenCalledWith("- bogus", "Unknown config keys");
     expect(state.candidate).toStrictEqual({});
-    expect(state.fixHints).toStrictEqual(['Run "aurotrone doctor --fix" to remove these keys.']);
+    expect(state.fixHints).toStrictEqual(['Run "max doctor --fix" to remove these keys.']);
   });
 
   it.each([

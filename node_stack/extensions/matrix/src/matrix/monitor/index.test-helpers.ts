@@ -178,11 +178,11 @@ const hoisted = await vi.hoisted(async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/channel-runtime-context", () => ({
+vi.mock("max/plugin-sdk/channel-runtime-context", () => ({
   registerChannelRuntimeContext: hoisted.registerChannelRuntimeContext,
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-group-policy", () => ({
+vi.mock("max/plugin-sdk/runtime-group-policy", () => ({
   GROUP_POLICY_BLOCKED_LABEL: { room: "room" },
   resolveAllowlistProviderRuntimeGroupPolicy: () => ({
     groupPolicy: "allowlist",
@@ -192,7 +192,7 @@ vi.mock("aurotrone/plugin-sdk/runtime-group-policy", () => ({
   warnMissingProviderGroupPolicyFallbackOnce: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/thread-bindings-runtime", () => ({
+vi.mock("max/plugin-sdk/thread-bindings-runtime", () => ({
   resolveThreadBindingIdleTimeoutMsForChannel: () => 24 * 60 * 60 * 1000,
   resolveThreadBindingMaxAgeMsForChannel: () => 0,
 }));

@@ -1,5 +1,5 @@
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
+import type { MaxConfig } from "../config/types.max.js";
 import { logWarn } from "../logger.js";
 import { classifySessionKeyShape } from "../routing/session-key.js";
 import { resolveUserPath } from "../utils.js";
@@ -52,7 +52,7 @@ export function resolveRunWorkspaceDir(params: {
   workspaceDir: unknown;
   sessionKey?: string;
   agentId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): ResolveRunWorkspaceResult {
   const rawSessionKey = params.sessionKey?.trim() ?? "";

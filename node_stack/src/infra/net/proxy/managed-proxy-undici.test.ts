@@ -21,8 +21,8 @@ describe("managed proxy undici TLS options", () => {
     vi.stubEnv("https_proxy", "");
     vi.stubEnv("HTTP_PROXY", "");
     vi.stubEnv("HTTPS_PROXY", "");
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "");
-    vi.stubEnv("AUROTRONE_PROXY_CA_FILE", "");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "");
+    vi.stubEnv("MAX_PROXY_CA_FILE", "");
   });
 
   afterEach(() => {
@@ -33,7 +33,7 @@ describe("managed proxy undici TLS options", () => {
   });
 
   it("adds active proxy CA trust only to matching explicit proxy URLs", () => {
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "1");
     activeRegistrations.push(
       registerActiveManagedProxyUrl(new URL(managedProxy), {
         loopbackMode: "gateway-only",
@@ -54,9 +54,9 @@ describe("managed proxy undici TLS options", () => {
 
   it("loads inherited proxy CA trust only for the inherited proxy URL", () => {
     const caFile = writeTempCa("inherited-managed-ca");
-    vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
+    vi.stubEnv("MAX_PROXY_ACTIVE", "1");
     vi.stubEnv("https_proxy", managedProxy);
-    vi.stubEnv("AUROTRONE_PROXY_CA_FILE", caFile);
+    vi.stubEnv("MAX_PROXY_CA_FILE", caFile);
 
     expect(resolveActiveManagedProxyTlsOptions()).toStrictEqual({ ca: "inherited-managed-ca" });
     expect(resolveActiveManagedProxyTlsOptions({ proxyUrl: managedProxy })).toStrictEqual({

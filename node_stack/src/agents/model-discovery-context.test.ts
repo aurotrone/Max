@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AgentSelectionRequiredError } from "./agent-scope.js";
 import { resolveModelWorkspaceDir } from "./model-discovery-context.js";
 
-function multiAgentConfig(): AurotroneConfig {
+function multiAgentConfig(): MaxConfig {
   return {
     agents: {
       entries: {
@@ -11,7 +11,7 @@ function multiAgentConfig(): AurotroneConfig {
         beta: { workspace: "/workspaces/beta" },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 describe("resolveModelWorkspaceDir", () => {

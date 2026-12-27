@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { callGatewayHandler } from "../../gateway/server-methods/skills.test-helpers.js";
 import { resolveBrewExecutable } from "../../infra/brew.js";
 import { isContainerEnvironment } from "../../infra/container-environment.js";
@@ -82,7 +82,7 @@ async function writeInstallableSkill(
     `---
 name: ${name}
 description: test skill
-metadata: ${JSON.stringify({ aurotrone: { install: Array.isArray(installSpec) ? installSpec : [installSpec] } })}
+metadata: ${JSON.stringify({ max: { install: Array.isArray(installSpec) ? installSpec : [installSpec] } })}
 ---
 
 # ${name}
@@ -133,7 +133,7 @@ function installHook(handler: Parameters<typeof addTestHook>[0]["handler"]) {
   initializeGlobalHookRunner(registry);
 }
 
-const workspaceSuite = createFixtureSuite("aurotrone-skills-install-");
+const workspaceSuite = createFixtureSuite("max-skills-install-");
 
 beforeAll(async () => {
   await workspaceSuite.setup();
@@ -169,7 +169,7 @@ beforeEach(async () => {
       throw new Error("Unexpected non-string mkdir fixture path");
     }
     const destination = path.resolve(target);
-    if (destination === "/var/lib/aurotrone/tools/node/npm") {
+    if (destination === "/var/lib/max/tools/node/npm") {
       expect(process.getuid?.()).toBe(0);
       expect(options).toEqual({ recursive: true, mode: 0o700 });
       return undefined;
@@ -179,8 +179,8 @@ beforeEach(async () => {
     ).toBe(true);
     return await realMkdir(target, options);
   });
-  workspaceEnv = captureEnv(["AUROTRONE_STATE_DIR"]);
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  workspaceEnv = captureEnv(["MAX_STATE_DIR"]);
+  process.env.MAX_STATE_DIR = stateDir;
   pinConfigDir();
 });
 afterEach(async () => {
@@ -214,13 +214,13 @@ describe("installSkill before_install hooks", () => {
   });
 
   it.each([
-    { source: "extra", label: "aurotrone-extra", trusted: false },
-    { source: "local", label: "aurotrone-managed", trusted: false },
-    { source: "untracked", label: "aurotrone-managed", trusted: false },
-    { source: "aurohub", label: "aurotrone-managed", trusted: true },
-    { source: "skills.sh", label: "aurotrone-managed", trusted: false },
-    { source: "custom registry", label: "aurotrone-managed", trusted: false },
-    { source: "bundled", label: "aurotrone-bundled", trusted: true },
+    { source: "extra", label: "max-extra", trusted: false },
+    { source: "local", label: "max-managed", trusted: false },
+    { source: "untracked", label: "max-managed", trusted: false },
+    { source: "aurohub", label: "max-managed", trusted: true },
+    { source: "skills.sh", label: "max-managed", trusted: false },
+    { source: "custom registry", label: "max-managed", trusted: false },
+    { source: "bundled", label: "max-bundled", trusted: true },
   ] as const)(
     "handles dependency installs from $source skills",
     async ({ source, label, trusted }) => {
@@ -333,7 +333,7 @@ describe("installSkill before_install hooks", () => {
           sourcePlan: resolveWorkspaceSkillSourcePlan(hostDir, { workspaceOnly: true }),
         }),
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       agents: {
         ownership: "explicit",
@@ -358,7 +358,7 @@ describe("installSkill before_install hooks", () => {
       });
       expectNpmInstall("current-host-package");
       expect(lastRunCommandCall()?.[1]).toMatchObject({
-        env: { NPM_CONFIG_PREFIX: path.join(hostDir, ".aurotrone", "tools", "node", "npm") },
+        env: { NPM_CONFIG_PREFIX: path.join(hostDir, ".max", "tools", "node", "npm") },
       });
     } finally {
       release();
@@ -498,7 +498,7 @@ describe("installSkill before_install hooks", () => {
       kind: "brew",
       formula: "vendor/tap/tool",
     });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { ops: { workspace: workspaceDir } } },
     };
     vi.mocked(hasBinary).mockReturnValue(false);
@@ -522,7 +522,7 @@ describe("installSkill before_install hooks", () => {
       });
       const message = (result.error as { message: string }).message;
       expect(message).toContain("Gateway host");
-      expect(message).toContain("aurotrone skills check");
+      expect(message).toContain("max skills check");
       expect(message).toContain("--agent <id>");
       expect(message).not.toContain("brew.sh");
       expect(message).not.toContain("vendor/tap/tool");
@@ -533,7 +533,7 @@ describe("installSkill before_install hooks", () => {
   it("installs the advertised Workshop recipe for each agent sharing a workspace", async () => {
     const { skillsHandlers } = await import("../../gateway/server-methods/skills.js");
     vi.mocked(loadWorkspaceSkills).mockImplementation(originalLoadWorkspaceSkills);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -569,7 +569,7 @@ describe("installSkill before_install hooks", () => {
         skills: expect.arrayContaining([
           expect.objectContaining({
             name: skillName,
-            source: "aurotrone-workshop",
+            source: "max-workshop",
             install: expect.arrayContaining([expect.objectContaining({ id: "deps" })]),
           }),
         ]),
@@ -627,13 +627,13 @@ describe("installSkill before_install hooks", () => {
 
   it("keeps the default npm prefix out of env-overridden state paths", async () => {
     await writeInstallableSkill(workspaceDir, "env-prefix-skill");
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]);
-    const prefix = path.join(homeDir, ".aurotrone", "tools", "node", "npm");
+    const envSnapshot = captureEnv(["MAX_STATE_DIR", "MAX_CONFIG_PATH"]);
+    const prefix = path.join(homeDir, ".max", "tools", "node", "npm");
     const mkdirSpy = observePrivateNpmPrefix(prefix);
     const uidSpy = process.getuid ? vi.spyOn(process, "getuid").mockReturnValue(501) : undefined;
     try {
-      process.env.AUROTRONE_STATE_DIR = "/tmp/untrusted-state";
-      process.env.AUROTRONE_CONFIG_PATH = "/tmp/untrusted-config/aurotrone.json";
+      process.env.MAX_STATE_DIR = "/tmp/untrusted-state";
+      process.env.MAX_CONFIG_PATH = "/tmp/untrusted-config/max.json";
       const result = await withMockedPlatform("darwin", () =>
         installTest("env-prefix-skill", { config: {} }),
       );
@@ -655,8 +655,8 @@ describe("installSkill before_install hooks", () => {
   it("uses a fixed system state root for root npm installs", async () => {
     await writeInstallableSkill(workspaceDir, "root-prefix-skill");
     const uidDescriptor = Object.getOwnPropertyDescriptor(process, "getuid");
-    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue("/workspace/aurotrone");
-    const prefix = "/var/lib/aurotrone/tools/node/npm";
+    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue("/workspace/max");
+    const prefix = "/var/lib/max/tools/node/npm";
     const mkdirSpy = vi.mocked(fs.mkdir).mockClear();
     try {
       Object.defineProperty(process, "getuid", { configurable: true, value: () => 0 });

@@ -1,7 +1,7 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWorkboardCard } from "../../lib/workboard/test/index-helpers.ts";
 import { afterWorkboardUpdate as settle } from "../../test/settle.ts";

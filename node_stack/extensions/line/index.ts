@@ -1,4 +1,4 @@
-import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "max/plugin-sdk/channel-entry-contract";
 import { LINE_HOSTED_MEDIA_PATH } from "./src/media-url.js";
 
 export default defineBundledChannelEntry({

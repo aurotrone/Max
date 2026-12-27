@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getSessionToolUsageRanking } from "./embedded-agent-runner/session-prompt-state.js";
 import {
   readToolUsageRankingSnapshot,
@@ -8,7 +8,7 @@ import {
 export async function readSessionToolUsageRankingSnapshot(params: {
   agentId: string;
   sessionKey: string;
-  config: import("../config/types.aurotrone.js").AurotroneConfig;
+  config: import("../config/types.max.js").MaxConfig;
   assertCurrent: () => void;
 }): Promise<ToolUsageRankingSnapshot | undefined> {
   const { resolveGatewaySessionStoreTargetInWorker } =
@@ -37,7 +37,7 @@ export async function readSessionToolUsageRankingSnapshot(params: {
       sessionId: entry.sessionId,
       storePath: target.readSource?.path ?? target.storePath,
     },
-    { kind: "custom-entry", customType: "aurotrone.system-prompt" },
+    { kind: "custom-entry", customType: "max.system-prompt" },
   );
   params.assertCurrent();
   const event = found?.event;

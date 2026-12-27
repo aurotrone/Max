@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hermeticEnv } from "../commands/doctor-plugin-registry.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import type { PluginCandidate } from "./discovery.js";
 import {
@@ -43,11 +43,11 @@ afterEach(async () => {
 });
 
 function makeTempDir(): string {
-  return makeTrackedTempDir("aurotrone-plugin-registry-inspection", tempDirs);
+  return makeTrackedTempDir("max-plugin-registry-inspection", tempDirs);
 }
 
 function writeManifest(rootDir: string, manifest: Record<string, unknown> = {}) {
-  writeJson(path.join(rootDir, "aurotrone.plugin.json"), {
+  writeJson(path.join(rootDir, "max.plugin.json"), {
     id: "demo",
     name: "Demo",
     configSchema: { type: "object" },
@@ -121,8 +121,8 @@ async function installedFixture(sourceDir?: string) {
   fs.mkdirSync(pluginDir, { recursive: true });
   const candidate = createPackagedCandidate(pluginDir);
   const env = hermeticEnv({
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
   });
   const config = { plugins: { entries: { demo: { enabled: true } } } };
   await refresh({
@@ -153,8 +153,8 @@ describe("plugin registry inspection", () => {
         fs.symlinkSync(loadPath, loadPath);
       }
       const env = hermeticEnv({
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_STATE_DIR: stateDir,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       });
       const configured = { plugins: { load: { paths: [loadPath] } } };
       const refreshed = await refresh({ stateDir, config: configured, env });
@@ -176,7 +176,7 @@ describe("plugin registry inspection", () => {
           (diagnostic) => diagnostic.code === warning.code && diagnostic.source === loadPath,
         );
       for (let inspectionNumber = 0; inspectionNumber < 2; inspectionNumber += 1) {
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         clearPluginMetadataLifecycleCaches();
         const inspection = await inspectPluginRegistry({ stateDir, config, env });
         expect(inspection.persisted?.diagnostics).toContainEqual(expect.objectContaining(warning));
@@ -275,10 +275,10 @@ describe("plugin registry inspection", () => {
   it("uses the configured system-agent workspace for the freshness verdict", async () => {
     const stateDir = makeTempDir();
     const workspaceDir = makeTempDir();
-    const pluginDir = path.join(workspaceDir, ".aurotrone", "extensions", "demo");
+    const pluginDir = path.join(workspaceDir, ".max", "extensions", "demo");
     fs.mkdirSync(pluginDir, { recursive: true });
     createCandidate(pluginDir);
-    const env = hermeticEnv({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" });
+    const env = hermeticEnv({ MAX_DISABLE_BUNDLED_PLUGINS: "1" });
     const config = {
       agents: {
         ownership: "explicit" as const,
@@ -304,7 +304,7 @@ describe("plugin registry inspection", () => {
     const copiedStateDir = path.join(makeTempDir(), "copied-state");
     const externalDir = makeTempDir();
     createPackagedCandidate(externalDir);
-    const packageName = "aurotrone-copied-managed";
+    const packageName = "max-copied-managed";
     const sourceManagedPath = writeManagedNpmPlugin({
       stateDir: sourceStateDir,
       packageName,
@@ -316,7 +316,7 @@ describe("plugin registry inspection", () => {
     await refresh({
       stateDir: sourceStateDir,
       config,
-      env: hermeticEnv({ AUROTRONE_STATE_DIR: sourceStateDir }),
+      env: hermeticEnv({ MAX_STATE_DIR: sourceStateDir }),
       installRecords: {
         "copied-managed": {
           source: "npm",
@@ -328,7 +328,7 @@ describe("plugin registry inspection", () => {
         demo: pathInstall(externalDir),
       },
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     clearPluginMetadataLifecycleCaches();
     fs.cpSync(sourceStateDir, copiedStateDir, { recursive: true });
 
@@ -337,7 +337,7 @@ describe("plugin registry inspection", () => {
       refresh({
         stateDir: copiedStateDir,
         config,
-        env: hermeticEnv({ AUROTRONE_STATE_DIR: copiedStateDir }),
+        env: hermeticEnv({ MAX_STATE_DIR: copiedStateDir }),
       }),
     ).rejects.toThrow("cannot verify npm install ownership outside the selected state directory");
     const persisted = await readIndex(copiedStateDir);

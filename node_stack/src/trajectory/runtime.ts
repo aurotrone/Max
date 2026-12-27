@@ -1,12 +1,12 @@
 import { hash } from "node:crypto";
-import type { DiagnosticProjectionPolicy } from "@aurotrone/ai/diagnostics";
-import { projectPreparedDiagnosticValue } from "@aurotrone/ai/internal/shared";
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import type { DiagnosticProjectionPolicy } from "@max/ai/diagnostics";
+import { projectPreparedDiagnosticValue } from "@max/ai/internal/shared";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { parseByteSize } from "../cli/parse-bytes.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { memoizeFrozenPlainDataProjection } from "../shared/immutable-data.js";
 import { parseBooleanValue } from "../utils/boolean.js";
 import { safeJsonStringify } from "../utils/safe-json.js";
@@ -24,7 +24,7 @@ import { createSqliteTrajectoryRuntimeSink } from "./runtime-store-writer.js";
 import type { TrajectoryEvent, TrajectoryToolDefinition } from "./types.js";
 
 type TrajectoryRuntimeInit = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   maxRuntimeFileBytes?: number;
   runId?: string;
@@ -433,7 +433,7 @@ export async function createTrajectoryRuntimeRecorder(input: TrajectoryRuntimeIn
     sessionTarget: input.sessionTarget && { ...input.sessionTarget },
   };
   const env = params.env;
-  const enabled = parseBooleanValue(env.AUROTRONE_TRAJECTORY) ?? true;
+  const enabled = parseBooleanValue(env.MAX_TRAJECTORY) ?? true;
   if (!enabled) {
     return null;
   }
@@ -473,7 +473,7 @@ export async function createTrajectoryRuntimeRecorder(input: TrajectoryRuntimeIn
       const nextSeq = seq + 1;
       const serialization = { needsSafeJson: false, stringChars: 0 };
       const event: TrajectoryEvent = {
-        traceSchema: "aurotrone-trajectory",
+        traceSchema: "max-trajectory",
         schemaVersion: 1,
         traceId: params.sessionId,
         source: "runtime",

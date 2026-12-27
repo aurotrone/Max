@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
 import { DEFAULT_VITEST_TEST_TIMEOUT_MS } from "../../test/vitest/vitest.timeouts.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
-let original: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let original: Awaited<ReturnType<typeof createMaxTestState>>;
 
 function childOptions(script: string, env: NodeJS.ProcessEnv = process.env) {
   return {
@@ -21,10 +21,10 @@ function childOptions(script: string, env: NodeJS.ProcessEnv = process.env) {
 }
 
 beforeAll(async () => {
-  original = await createAurotroneTestState({
+  original = await createMaxTestState({
     label: "plugin-update-preview-original",
     applyEnv: false,
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
   });
   const child = childOptions(
     `
@@ -73,9 +73,9 @@ import { ExitError } from "./src/runtime.ts";
 import { enableConsoleCapture } from "./src/logging/console.ts";
 import { flushLogger } from "./src/logging/logger.ts";
 import { listDirectoryTreeStrictSync } from "./src/infra/directory-walk.ts";
-import { closeAurotroneStateDatabaseAsync } from "./src/state/aurotrone-state-db.ts";
-import { resolveAurotroneStateSqlitePath } from "./src/state/aurotrone-state-db.paths.ts";
-import { withAurotroneTestState } from "./src/test-utils/aurotrone-test-state.ts";
+import { closeMaxStateDatabaseAsync } from "./src/state/max-state-db.ts";
+import { resolveMaxStateSqlitePath } from "./src/state/max-state-db.paths.ts";
+import { withMaxTestState } from "./src/test-utils/max-test-state.ts";
 import { registerPluginsCli } from "./src/cli/plugins-cli.ts";
 import { registerHooksCli } from "./src/cli/hooks-cli.ts";
 import { runPluginUpdateCommand } from "./src/cli/plugins-update-command.ts";
@@ -94,10 +94,10 @@ function stateBytes(root) {
 
 const options = {
   label: "plugin-update-preview",
-  env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
+  env: { MAX_DISABLE_BUNDLED_PLUGINS: undefined, NODE_NO_WARNINGS: "1" },
 };
 const original = ${JSON.stringify({ stateDir: original.stateDir, configPath: original.configPath })};
-await withAurotroneTestState(options, async (copied) => {
+await withMaxTestState(options, async (copied) => {
   fs.cpSync(original.stateDir, copied.stateDir, { recursive: true });
   assert.deepEqual(fs.readFileSync(copied.configPath), fs.readFileSync(original.configPath));
   const invalid = ${JSON.stringify(entrypoint)}.startsWith("invalid");
@@ -116,7 +116,7 @@ await withAurotroneTestState(options, async (copied) => {
   fs.writeFileSync(logPath, logBytes);
   const before = stateBytes(copied.stateDir);
   const inspectionPath = copied.path("health-inspection.sqlite");
-  fs.copyFileSync(resolveAurotroneStateSqlitePath(copied.env), inspectionPath);
+  fs.copyFileSync(resolveMaxStateSqlitePath(copied.env), inspectionPath);
   const inspection = new DatabaseSync(inspectionPath, { readOnly: true });
   try {
     assert.deepEqual(
@@ -129,14 +129,14 @@ await withAurotroneTestState(options, async (copied) => {
   enableConsoleCapture();
   if (${JSON.stringify(entrypoint)} !== "cold handler") {
     const command = ${JSON.stringify(entrypoint)}.includes("hooks") ? "hooks" : "plugins";
-    process.argv = [process.execPath, "aurotrone", command, "update", "--all", "--dry-run"];
+    process.argv = [process.execPath, "max", command, "update", "--all", "--dry-run"];
     if (missingInclude) {
       const { runMainOrRootHelp } = await import("./src/entry.ts");
       await runMainOrRootHelp(process.argv);
       assert.equal(process.exitCode, 1);
       process.exitCode = 0;
     } else {
-      const program = new Command().name("aurotrone").exitOverride();
+      const program = new Command().name("max").exitOverride();
       registerPreActionHooks(program, "0.0.0-test");
       if (command === "hooks") registerHooksCli(program);
       else registerPluginsCli(program);
@@ -153,7 +153,7 @@ await withAurotroneTestState(options, async (copied) => {
   } else {
     await runPluginUpdateCommand({ ids: [], opts: { all: true, dryRun: true } });
   }
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await flushLogger();
   assert.equal(fs.readFileSync(logPath, "utf8"), logBytes, "preview changed configured log");
   assert.deepEqual(stateBytes(copied.stateDir), before, "preview changed copied state");
@@ -167,7 +167,7 @@ await withAurotroneTestState(options, async (copied) => {
       expect(result.stderr).toContain(
         "Cannot update plugins or hooks while the config is invalid.",
       );
-      expect(result.stderr).toContain("aurotrone.json");
+      expect(result.stderr).toContain("max.json");
       expect(result.stderr).toContain("gateway.mode");
       expect(result.stdout + result.stderr).not.toContain("doctor --fix");
     } else {

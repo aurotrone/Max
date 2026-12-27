@@ -1,5 +1,5 @@
-import { isGatewayClientRequestError } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { isGatewayClientRequestError } from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import type { ResearchRequest, ResearchResult } from "./contract.js";
 import type { ResearchExecution } from "./execution.js";
 import type { ResearchJob } from "./job-state.js";
@@ -43,7 +43,7 @@ function refusedBeforeProviderDispatch(error: unknown) {
 }
 
 export function managedClient(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   context: ResearchExecution,
   startCustody?: {
     dispatched: () => void;

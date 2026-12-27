@@ -1,20 +1,20 @@
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-inbound-debounce";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { expect, it, vi } from "vitest";
 import * as dedup from "./dedup.js";
 import { createFeishuMessageReceiveHandler } from "./monitor.message-handler.js";
 
 it("changes Feishu batching timing on the running receive handler", async () => {
   vi.useFakeTimers();
-  const cfg: AurotroneConfig = { messages: { inbound: { debounceMs: 0 } } };
+  const cfg: MaxConfig = { messages: { inbound: { debounceMs: 0 } } };
   setRuntimeConfigSnapshot(cfg, cfg);
   const claim = vi
     .spyOn(dedup, "claimUnprocessedFeishuMessage")

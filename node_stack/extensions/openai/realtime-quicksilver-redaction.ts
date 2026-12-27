@@ -6,7 +6,7 @@ export const OPENAI_GPT_LIVE_PUBLIC_AUTH_REQUIRED =
 export const OPENAI_GPT_LIVE_PUBLIC_AUTHORED_PLATFORM_AUTH_UNAVAILABLE =
   "GPT-Live Talk requires a working OpenAI Platform API key or ChatGPT OAuth subscription profile. No OAuth profile was available and the selected Platform API-key source could not be resolved; fix or remove it.";
 export const OPENAI_GPT_LIVE_CHATGPT_AUTH_REQUIRED =
-  "gpt-live-1.1-codex requires ChatGPT sign-in. Connect a ChatGPT account in Aurotrone or select a different voice model. A Platform API key cannot be used for this model.";
+  "gpt-live-1.1-codex requires ChatGPT sign-in. Connect a ChatGPT account in Max or select a different voice model. A Platform API key cannot be used for this model.";
 
 export function projectOpenAIQuicksilverAuthErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "";

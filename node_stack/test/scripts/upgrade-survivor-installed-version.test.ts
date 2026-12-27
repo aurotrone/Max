@@ -28,7 +28,7 @@ function installedFixture(version: string) {
     mkdirSync(directory, { recursive: true });
   }
   writeFileSync(calls, "");
-  writeJson(join(paths.packageRoot, "package.json"), { name: "aurotrone", version });
+  writeJson(join(paths.packageRoot, "package.json"), { name: "max", version });
   const run = (phases: string, env: NodeJS.ProcessEnv, timeout?: number) => {
     const prelude = join(home, "bash-env");
     writeFileSync(
@@ -78,7 +78,7 @@ describe.skipIf(process.platform === "win32")(
           '#!/bin/sh\nprintf "npm\\n" >> "$FIXTURE_CALLS"\n',
         );
         writeExecutable(
-          join(paths.binDir, "aurotrone"),
+          join(paths.binDir, "max"),
           `#!/bin/sh\nprintf '%s\\n' "$*" >> "$FIXTURE_CALLS"\nprintf '%s\\n' '${installed}'\n`,
         );
         const result = run(
@@ -91,7 +91,7 @@ describe.skipIf(process.platform === "win32")(
 `,
           {
             FIXTURE_CALLS: calls,
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE: requested,
+            MAX_UPGRADE_SURVIVOR_BASELINE: requested,
           },
         );
         expect(result.status, result.stderr).toBe(accepted ? 0 : 1);
@@ -99,7 +99,7 @@ describe.skipIf(process.platform === "win32")(
           expectedCalls,
         );
         if (!accepted) {
-          expect(result.stderr).toContain("Upgrade pre-June installs through Aurotrone 2026.9.5");
+          expect(result.stderr).toContain("Upgrade pre-June installs through Max 2026.9.5");
         }
       },
     );
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === "win32")(
 export const { redactSensitiveText } = await tsImport(${JSON.stringify(resolve("src/logging/redact.ts"))}, import.meta.url);
 `,
         );
-        const entrypoint = join(paths.packageRoot, "aurotrone.mjs");
+        const entrypoint = join(paths.packageRoot, "max.mjs");
         const targetVersion = target ?? candidateVersion;
         const beforeUpdate = packageState === "not-started";
         const failurePhase = beforeUpdate ? "install-baseline" : "update-candidate";
@@ -145,15 +145,15 @@ if (args[0] === 'update') {
   if (packageState === 'missing') {
     fs.unlinkSync(manifest);
   } else if (packageState !== 'unchanged') {
-    const bytes = packageState === 'broken' ? '{' : JSON.stringify({name:'aurotrone', version:${JSON.stringify(targetVersion)}});
+    const bytes = packageState === 'broken' ? '{' : JSON.stringify({name:'max', version:${JSON.stringify(targetVersion)}});
     fs.writeFileSync(manifest + '.next', bytes);
     fs.renameSync(manifest + '.next', manifest);
   }
   console.log(JSON.stringify({
-    status:'error', mode:'npm', reason:'aurotrone doctor',
+    status:'error', mode:'npm', reason:'max doctor',
     before:{version:${JSON.stringify(baselineVersion)}},
     after:{version:${JSON.stringify(targetVersion)}},
-    steps:[{name:'global update',exitCode:0},{name:'global install swap',exitCode:0},{name:'aurotrone doctor',exitCode:${exitCode}}]
+    steps:[{name:'global update',exitCode:0},{name:'global install swap',exitCode:0},{name:'max doctor',exitCode:${exitCode}}]
   }));
   console.error('target Doctor fixture failed');
   process.exitCode = ${exitCode};
@@ -163,7 +163,7 @@ if (args[0] === 'update') {
 }
 `,
         );
-        symlinkSync(entrypoint, join(paths.binDir, "aurotrone"));
+        symlinkSync(entrypoint, join(paths.binDir, "max"));
         const result = run(
           `
     case "$CURRENT_PHASE" in
@@ -178,13 +178,13 @@ if (args[0] === 'update') {
 `,
           {
             USERPROFILE: home,
-            AUROTRONE_HOME: home,
-            AUROTRONE_STATE_DIR: state,
-            AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
-            AUROTRONE_E2E_REDACTOR_MODULE: redactor,
+            MAX_HOME: home,
+            MAX_STATE_DIR: state,
+            MAX_CONFIG_PATH: join(state, "max.json"),
+            MAX_E2E_REDACTOR_MODULE: redactor,
             TMPDIR: tmp,
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${baselineVersion}`,
-            AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(home, "candidate.tgz"),
+            MAX_UPGRADE_SURVIVOR_BASELINE: `max@${baselineVersion}`,
+            MAX_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(home, "candidate.tgz"),
           },
           15_000,
         );

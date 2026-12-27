@@ -1,13 +1,13 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { ProviderAuthMethod, ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
-import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
-import { applyAgentDefaultModelPrimary } from "aurotrone/plugin-sdk/provider-onboard";
-import { isTransientNetworkError } from "aurotrone/plugin-sdk/retry-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
-import { WizardCancelledError, type WizardPrompter } from "aurotrone/plugin-sdk/setup";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { ProviderAuthMethod, ProviderPlugin } from "max/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/provider-auth";
+import { LiveModelCatalogHttpError } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { readProviderJsonObjectResponse } from "max/plugin-sdk/provider-http";
+import { applyAgentDefaultModelPrimary } from "max/plugin-sdk/provider-onboard";
+import { isTransientNetworkError } from "max/plugin-sdk/retry-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
+import { WizardCancelledError, type WizardPrompter } from "max/plugin-sdk/setup";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import {
   isHostedOllamaCloud,
   OLLAMA_CLOUD_DEFAULT_MODELS,
@@ -54,7 +54,7 @@ const OLLAMA_SUGGESTED_MODELS_LOCAL_CLOUD = OLLAMA_CLOUD_DEFAULT_MODELS.map(
 const OLLAMA_RECOMMENDED_TOOLS_MODEL = "gemma4:e4b";
 const OLLAMA_RECOMMENDED_TOOLS_MODEL_SIZE = "about 9.6 GB";
 const OLLAMA_HOSTED_BASE_URL_MESSAGE =
-  "ollama.com is served by the Ollama Cloud provider. Choose Ollama Cloud during setup, or run `aurotrone onboard --auth-choice ollama-cloud`.";
+  "ollama.com is served by the Ollama Cloud provider. Choose Ollama Cloud during setup, or run `max onboard --auth-choice ollama-cloud`.";
 
 type OllamaSetupOptions = {
   customBaseUrl?: string;
@@ -131,11 +131,11 @@ export async function checkOllamaCloudAuth(
 }
 
 function applyOllamaProviderConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   baseUrl: string,
   modelNames: string[],
   discoveredModelsByName?: Map<string, OllamaModelWithContext>,
-): AurotroneConfig {
+): MaxConfig {
   // A different server can reuse the same tag for a different model.
   const existing = cfg.models?.providers?.ollama;
   const current =
@@ -193,7 +193,7 @@ async function promptForOllamaBaseUrl(
 }
 
 export async function promptAndConfigureOllama(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   prompter: WizardPrompter;
   signal?: AbortSignal;
@@ -456,11 +456,11 @@ export async function validateOllamaNonInteractive(
 }
 
 export async function configureOllamaNonInteractive(params: {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   opts: OllamaSetupOptions;
   runtime: RuntimeEnv;
   agentDir?: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const baseUrl = resolveOllamaApiBase(
     normalizeOllamaSetupBaseUrl(params.opts.customBaseUrl ?? "") ||
       resolveOllamaSetupDefaultBaseUrl(),

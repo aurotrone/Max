@@ -1,5 +1,5 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { definePluginEntry, type PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { definePluginEntry, type PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import { researchToolDefinition } from "./src/contract.js";
 import type { ResearchJobs } from "./src/jobs.js";
 import { registerResearchViewApi } from "./src/view-api.js";
@@ -28,7 +28,7 @@ export default definePluginEntry({
         compatibilityError = undefined;
         if (!context.sessionWork) {
           compatibilityError = new Error(
-            "Deep research requires Gateway session-work support. Update Aurotrone and restart the Gateway.",
+            "Deep research requires Gateway session-work support. Update Max and restart the Gateway.",
           );
           throw compatibilityError;
         }

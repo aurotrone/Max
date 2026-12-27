@@ -1,4 +1,4 @@
-import { readMissingScopeError } from "@aurotrone/gateway-client/browser";
+import { readMissingScopeError } from "@max/gateway-client/browser";
 import {
   action,
   affects,
@@ -65,7 +65,7 @@ export function CronScratchEditor(props: Props) {
     },
   );
   return (
-    <aurotrone-cron-scratch-editor>
+    <max-cron-scratch-editor>
       <Show when={scope()} keyed>
         {(owner) => (
           <ScratchFields
@@ -83,7 +83,7 @@ export function CronScratchEditor(props: Props) {
           />
         )}
       </Show>
-    </aurotrone-cron-scratch-editor>
+    </max-cron-scratch-editor>
   );
 }
 

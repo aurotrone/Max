@@ -1,8 +1,8 @@
-import { finiteSecondsToTimerSafeMilliseconds } from "@aurotrone/normalization-core/number-coercion";
+import { finiteSecondsToTimerSafeMilliseconds } from "@max/normalization-core/number-coercion";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveThreadBindingSpawnPolicy } from "../../../channels/thread-bindings-policy.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ContextEngine, SubagentSpawnPreparation } from "../../../context-engine/types.js";
 import { rememberCliForkRequester } from "../../cli-fork-requester.js";
 import { summarizeSpawnError } from "../../spawn-pipeline.js";
@@ -35,7 +35,7 @@ type PreparedSpawnContext =
 
 export async function prepareSubagentSessionContext(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   contextMode: SpawnSubagentContextMode;
   requesterAgentId: string;
   targetAgentId: string;
@@ -92,14 +92,14 @@ export async function prepareSubagentSessionContext(params: {
     }
     if (forkedResult.status === "failed" || forkedResult.status === "missing-entry") {
       throw new Error(
-        'context="fork" requested but Aurotrone could not fork the requester transcript.',
+        'context="fork" requested but Max could not fork the requester transcript.',
       );
     }
     if (forkedResult.status === "skipped") {
       const forkFallbackNote =
         forkedResult.decision?.status === "skip" ? forkedResult.decision.message : undefined;
       if (!forkFallbackNote) {
-        throw new Error('context="fork" requested but Aurotrone could not prepare forked context.');
+        throw new Error('context="fork" requested but Max could not prepare forked context.');
       }
       return {
         status: "ok",
@@ -128,7 +128,7 @@ export type PreparedContextEngineSubagentSpawn = SubagentSpawnPreparation & {
 
 export async function prepareContextEngineSubagentSpawn(params: {
   assertActive?: () => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   context: PreparedSpawnContext & { status: "ok" };
   requesterInternalKey: string;
   childSessionKey: string;
@@ -202,7 +202,7 @@ export async function rollbackPreparedContextEngine(
 export function resolveSubagentContextMode(params: {
   requestedContext?: SpawnSubagentContextMode;
   threadRequested: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requester: {
     channel?: string;
     accountId?: string;

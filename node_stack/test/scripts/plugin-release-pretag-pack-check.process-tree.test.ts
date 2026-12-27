@@ -66,12 +66,12 @@ const readPid = (file: string): number =>
   existsSync(file) ? Number(readFileSync(file, "utf8")) : 0;
 
 function createProofRepo(leaderExits = false) {
-  const repoDir = fixtureLifetime.createTempDir("aurotrone-plugin-pretag-proof-");
+  const repoDir = fixtureLifetime.createTempDir("max-plugin-pretag-proof-");
   const scriptsDir = join(repoDir, "scripts");
   const directPidFile = join(repoDir, "runtime-build.pid");
   const descendantPidFile = join(repoDir, "runtime-build-descendant.pid");
   mkdirSync(scriptsDir, { recursive: true });
-  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
+  writeJsonFile(join(repoDir, "package.json"), { name: "max-test-root", type: "module" });
   writePublishablePluginFixture(repoDir, { version: "2026.8.26", publishTo: "npm" });
   const writeScript = (name: string, source: string) =>
     writeFileSync(join(scriptsDir, name), source);
@@ -174,8 +174,8 @@ for (const [stage, timeoutMs, testTimeout] of [
               : {
                   code: "ETIMEDOUT",
                   message: build
-                    ? "plugin runtime build for @aurotrone/demo-plugin timed out after 100ms: node --import tsx scripts/check-plugin-npm-runtime-builds.mts --package extensions/demo-plugin"
-                    : expect.stringContaining(`${stage} pack for @aurotrone/demo-plugin timed out`),
+                    ? "plugin runtime build for @max/demo-plugin timed out after 100ms: node --import tsx scripts/check-plugin-npm-runtime-builds.mts --package extensions/demo-plugin"
+                    : expect.stringContaining(`${stage} pack for @max/demo-plugin timed out`),
                 };
           await expect(withinTest(releaseAndWait(), signal)).rejects.toMatchObject(expected);
           if (build) {
@@ -271,7 +271,7 @@ posixIt(
     const recordPath = join(repoDir, "stages.jsonl");
     const stageCode = `import { appendFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-appendFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ args: process.argv.slice(2), prebuilt: process.env.AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD, outputDir: process.env.AUROTRONE_AUROHUB_PACK_OUTPUT_DIR }) + "\\n");
+appendFileSync(${JSON.stringify(recordPath)}, JSON.stringify({ args: process.argv.slice(2), prebuilt: process.env.MAX_PLUGIN_NPM_RUNTIME_BUILD, outputDir: process.env.MAX_AUROHUB_PACK_OUTPUT_DIR }) + "\\n");
 // Six 350ms stages exceed one 2s budget while each remains comfortably within it.
 await delay(350);
 `;

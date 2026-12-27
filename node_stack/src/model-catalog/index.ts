@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isProviderCatalogSourceAllowed } from "../plugins/provider-config-owner.js";
 import { planManifestModelCatalogRows } from "./manifest-planner.js";
 import { getRemoteModelCatalogProviderOverlay } from "./remote-overlay.js";
@@ -6,7 +6,7 @@ export { planManifestModelCatalogSuppressions } from "./manifest-planner.js";
 
 export function planEffectiveModelCatalogRows(params: {
   registry: Parameters<typeof planManifestModelCatalogRows>[0]["registry"];
-  config: AurotroneConfig;
+  config: MaxConfig;
   providerFilter?: string;
   providerFilters?: readonly string[];
   mergeKeyFilter?: ReadonlySet<string>;

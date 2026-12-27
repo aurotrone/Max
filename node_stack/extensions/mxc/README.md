@@ -1,14 +1,14 @@
-# @aurotrone/mxc-sandbox
+# @max/mxc-sandbox
 
-Official MXC sandbox execution plugin for Aurotrone.
+Official MXC sandbox execution plugin for Max.
 
-This plugin lets Aurotrone run tool execution through MXC on Windows hosts with
+This plugin lets Max run tool execution through MXC on Windows hosts with
 ProcessContainer support.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/mxc-sandbox
+max plugins install @max/mxc-sandbox
 ```
 
 Restart the Gateway after installing or updating the plugin.
@@ -37,8 +37,8 @@ readiness behavior to change as MXC host support matures.
 ## Package
 
 - Plugin id: `mxc`
-- Package: `@aurotrone/mxc-sandbox`
-- Minimum Aurotrone install host: `2026.6.11`
+- Package: `@max/mxc-sandbox`
+- Minimum Max install host: `2026.6.11`
 - Plugin API host requirement: `2026.9.6` or newer. An older host cannot run
   the current plugin even if the MXC executor is updated.
 
@@ -57,8 +57,8 @@ and out-of-range values fail plugin activation with an actionable error
 | `debug`          | `boolean`                         | `false`                                | Forwards debug output from the MXC SDK launcher.                                                                                                              |
 | `mxcPolicyPaths` | `string[]`                        | unset (built-in baseline only)         | Every entry must be a non-empty absolute path. See [Sandbox policy files](#sandbox-policy-files).                                                             |
 
-Any other key is rejected. `aurotrone.plugin.json` publishes the same schema
-(enums, `minimum`/`maximum` bounds) so `aurotrone config` validation and CLI
+Any other key is rejected. `max.plugin.json` publishes the same schema
+(enums, `minimum`/`maximum` bounds) so `max config` validation and CLI
 help stay in sync with plugin runtime validation.
 
 ## Supported
@@ -73,7 +73,7 @@ help stay in sync with plugin runtime validation.
     read-only mount of the real agent workspace whenever it differs from the
     sandbox workdir.
   - `rw`: the active agent workspace is mounted read-write. If protected
-    Aurotrone skill roots (`skills`, `.agents/skills`, or the materialized
+    Max skill roots (`skills`, `.agents/skills`, or the materialized
     sandbox skills workspace) exist beneath it, MXC fails the command before
     launch because ProcessContainer cannot enforce a nested read-only grant
     beneath a writable parent. The filesystem bridge also rejects writes to
@@ -81,11 +81,11 @@ help stay in sync with plugin runtime validation.
   - Use policy `filesystem.additionalReadwritePaths` for additional explicit
     writable host paths shared by every MXC sandbox.
 - `scope` workspace selection:
-  - `session`, `agent`, and `shared` choose the Aurotrone workspace directory
+  - `session`, `agent`, and `shared` choose the Max workspace directory
     passed to MXC.
 - SDK-only executor discovery from `@microsoft/mxc-sdk/bin/<arch>` or
   `@microsoft/mxc-sdk/bin`; use `mxcBinaryPath` only for an explicit override.
-- Aurotrone passes per-run command, environment, and filesystem config to the
+- Max passes per-run command, environment, and filesystem config to the
   plugin's Node launcher through a short-lived local payload file, and deletes
   that file and its temp directory when the launcher or run finishes.
 - `@microsoft/mxc-sdk@0.8.0` then carries the full base64 request envelope on
@@ -105,10 +105,10 @@ help stay in sync with plugin runtime validation.
 
 ## Test setup
 
-Use an already configured Aurotrone installation with MXC installed and enabled
+Use an already configured Max installation with MXC installed and enabled
 on a supported Windows host. These commands create a uniquely named test agent
 and a new temporary workspace, leaving existing agents and workspaces alone.
-[`aurotrone config patch --stdin`](https://docs.aurotrone.ai/cli/config#config-patch)
+[`max config patch --stdin`](https://docs.max.ai/cli/config#config-patch)
 applies sandbox settings only to that agent. Installation-wide MXC settings
 and policy files remain unchanged; review them before testing because they
 apply to the test agent too.
@@ -122,7 +122,7 @@ $mxcAgent = "mxc-test-" + [guid]::NewGuid().ToString("N")
 $mxcWorkspace = Join-Path ([System.IO.Path]::GetTempPath()) $mxcAgent
 New-Item -ItemType Directory -Path $mxcWorkspace -ErrorAction Stop | Out-Null
 
-aurotrone agents add $mxcAgent `
+max agents add $mxcAgent `
   --workspace $mxcWorkspace `
   --non-interactive
 if ($LASTEXITCODE -ne 0) { throw "Agent creation failed; stop without patching or deleting an existing agent." }
@@ -145,9 +145,9 @@ $mxcConfigPatch = @"
 }
 "@
 
-$mxcConfigPatch | aurotrone config patch --stdin --dry-run
+$mxcConfigPatch | max config patch --stdin --dry-run
 if ($LASTEXITCODE -ne 0) { throw "Sandbox validation failed; use Cleanup to remove the new test agent." }
-$mxcConfigPatch | aurotrone config patch --stdin
+$mxcConfigPatch | max config patch --stdin
 if ($LASTEXITCODE -ne 0) { throw "Sandbox setup failed; use Cleanup to remove the new test agent." }
 ```
 
@@ -185,8 +185,8 @@ Example policy:
 {
   "filesystem": {
     "restrictToProjectDir": true,
-    "additionalReadonlyPaths": ["C:\\Tools\\Aurotrone\\shared-readonly"],
-    "additionalReadwritePaths": ["D:\\AurotroneScratch"]
+    "additionalReadonlyPaths": ["C:\\Tools\\Max\\shared-readonly"],
+    "additionalReadwritePaths": ["D:\\MaxScratch"]
   },
   "process": {
     "timeoutSeconds": 120
@@ -213,7 +213,7 @@ Only the `filesystem` and `process` sections are supported. Unknown sections or
 unknown fields are rejected so policy files cannot enable unsupported
 MXC ProcessContainer options.
 
-When multiple configured policy files exist, Aurotrone layers them
+When multiple configured policy files exist, Max layers them
 deterministically in `mxcPolicyPaths` array order:
 
 - readonly and read-write path arrays are appended and de-duplicated while
@@ -222,7 +222,7 @@ deterministically in `mxcPolicyPaths` array order:
   policy files.
 - `restrictToProjectDir` remains enabled because the field is hardening-only.
 
-The filesystem bridge keeps protected Aurotrone skill overlays read-only. For
+The filesystem bridge keeps protected Max skill overlays read-only. For
 command execution, MXC fails closed before launch when `workspaceAccess: "rw"`
 or a configured read-write path overlaps a protected skill root, because
 ProcessContainer cannot safely enforce the nested read-only grant.
@@ -230,13 +230,13 @@ ProcessContainer cannot safely enforce the nested read-only grant.
 Run the TUI as that agent:
 
 ```powershell
-aurotrone tui --session "agent:${mxcAgent}:main"
+max tui --session "agent:${mxcAgent}:main"
 ```
 
 For local embedded testing without a Gateway:
 
 ```powershell
-aurotrone tui --local --session "agent:${mxcAgent}:main"
+max tui --local --session "agent:${mxcAgent}:main"
 ```
 
 ## Cleanup
@@ -247,7 +247,7 @@ In the same PowerShell session, remove only the agent created by setup:
 if (-not $mxcAgentCreated) {
   throw "No successfully created test agent in this session; do not delete an existing agent."
 }
-aurotrone agents delete $mxcAgent --force
+max agents delete $mxcAgent --force
 if ($LASTEXITCODE -ne 0) { throw "Agent cleanup failed; inspect the error before retrying." }
 $mxcAgentCreated = $false
 ```
@@ -281,7 +281,7 @@ remove it to use the `@microsoft/mxc-sdk@0.8.0` executor installed with the
 plugin:
 
 ```powershell
-aurotrone config unset plugins.entries.mxc.config.mxcBinaryPath
+max config unset plugins.entries.mxc.config.mxcBinaryPath
 ```
 
 Restart the Gateway after changing the override. If the SDK executor also

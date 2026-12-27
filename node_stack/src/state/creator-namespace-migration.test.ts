@@ -6,28 +6,28 @@ import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { loadCronStore, saveCronStore } from "../cron/store.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
-import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
+import { withAgentDatabaseMaintenanceLease } from "./max-agent-db-maintenance-lease.js";
+import { persistAgentSchemaMetadata } from "./max-agent-db-metadata-write.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  ensureAurotroneAgentDatabaseSchema,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "./aurotrone-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "./aurotrone-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "./aurotrone-agent-schema-v21.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  ensureMaxAgentDatabaseSchema,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "./max-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "./max-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "./max-agent-schema-v21.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./aurotrone-state-schema.test-support.js";
+} from "./max-state-schema.test-support.js";
 
 describe("creator namespace upgrades", () => {
   it("qualifies only proven historical seams atomically and keeps a restorable backup", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const options = { agentId: "main", env: state.env };
       const cases = [
@@ -59,12 +59,12 @@ describe("creator namespace upgrades", () => {
           createdVia: "operator",
         },
       );
-      const databasePath = openAurotroneAgentDatabase(options).path;
-      closeAurotroneAgentDatabasesForTest();
+      const databasePath = openMaxAgentDatabase(options).path;
+      closeMaxAgentDatabasesForTest();
       const db = openNodeSqliteDatabase(databasePath);
       const backupPath = state.path("before.sqlite");
       const migrate = () =>
-        ensureAurotroneAgentDatabaseSchema(db, { ...options, path: databasePath });
+        ensureMaxAgentDatabaseSchema(db, { ...options, path: databasePath });
       try {
         restoreEmptyV21StorageForHistoricalFixture(db);
         removeCanonicalValidationFromHistoricalAgentFixture(db);
@@ -78,7 +78,7 @@ describe("creator namespace upgrades", () => {
         expect(migrate).toThrow(/maintenance/);
         const execute = db.exec.bind(db);
         const fault = vi.spyOn(db, "exec").mockImplementation((sql) => {
-          if (sql === `PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`) {
+          if (sql === `PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`) {
             throw new Error("injected commit failure");
           }
           return execute(sql);
@@ -101,12 +101,12 @@ describe("creator namespace upgrades", () => {
         ).toBe(true);
         await withAgentDatabaseMaintenanceLease({ env: state.env }, async () => migrate());
         expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
         expect(
           db.prepare("SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'").get()
             ?.schema_version,
-        ).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+        ).toBe(MAX_AGENT_SCHEMA_VERSION);
         expect(db.prepare("PRAGMA integrity_check").get()?.integrity_check).toBe("ok");
         expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
       } finally {
@@ -139,7 +139,7 @@ describe("creator namespace upgrades", () => {
   });
 
   it("retains historical cron attribution as unknown through the actual store upgrade", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const storePath = state.statePath("cron", "jobs.json");
       await saveCronStore(storePath, {
@@ -156,7 +156,7 @@ describe("creator namespace upgrades", () => {
           },
         ],
       });
-      const initial = openAurotroneStateDatabase({ env: state.env });
+      const initial = openMaxStateDatabase({ env: state.env });
       restorePreTemplateStateIdentifiersForTest(initial.db);
       addPreCutoverClientCredentialTablesForTest(initial.db);
       initial.db
@@ -164,11 +164,11 @@ describe("creator namespace upgrades", () => {
         PRAGMA user_version = 13; UPDATE schema_meta SET schema_version = 13;`);
       await closeStateDatabaseForTest();
       await withStateMigrationBackupForTest({ env: state.env }, () =>
-        openAurotroneStateDatabase({ env: state.env }),
+        openMaxStateDatabase({ env: state.env }),
       );
-      const reopened = openAurotroneStateDatabase({ env: state.env });
+      const reopened = openMaxStateDatabase({ env: state.env });
       expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        AUROTRONE_STATE_SCHEMA_VERSION,
+        MAX_STATE_SCHEMA_VERSION,
       );
       expect((await loadCronStore(storePath)).jobs[0]).toMatchObject({
         createdActor: {

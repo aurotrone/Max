@@ -3,17 +3,17 @@ import { isProxy } from "node:util/types";
 import {
   markModelPayloadObserver,
   modelRequestBodyState,
-} from "@aurotrone/ai/internal/model-request-body";
+} from "@max/ai/internal/model-request-body";
 import {
   PersistentResponsesTurn,
   responsesPromptObserver,
   type ResponsesPromptObservation,
-} from "@aurotrone/ai/internal/openai";
-import { isToolChoiceCacheNeutral } from "@aurotrone/ai/internal/shared";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+} from "@max/ai/internal/openai";
+import { isToolChoiceCacheNeutral } from "@max/ai/internal/shared";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { Model } from "max/plugin-sdk/llm";
 import { isOwnedTranscriptPayload } from "../../config/sessions/transcript-json.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
@@ -26,7 +26,7 @@ import type {
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { isDeeplyFrozenPlainData } from "../../shared/immutable-data.js";
 import {
-  AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
+  MAX_RUNTIME_CONTEXT_CUSTOM_TYPE,
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
 } from "../internal-runtime-context.js";
 import {
@@ -70,7 +70,7 @@ export type ProviderPromptState = {
 
 export const checkpointSummaryRequest = new AsyncLocalStorage<true>();
 
-const PROVIDER_PROMPT_STATES_KEY = Symbol.for("aurotrone.providerPromptStates");
+const PROVIDER_PROMPT_STATES_KEY = Symbol.for("max.providerPromptStates");
 const providerPromptStates = resolveGlobalSingleton(
   PROVIDER_PROMPT_STATES_KEY,
   () => new Map<string, ProviderPromptState>(),
@@ -131,7 +131,7 @@ function readYieldBeforeWake(previous: () => SessionEntry | undefined) {
     }
     marker = previous();
   }
-  if (marker?.type !== "custom_message" || marker.customType !== "aurotrone.sessions_yield") {
+  if (marker?.type !== "custom_message" || marker.customType !== "max.sessions_yield") {
     return undefined;
   }
   const result = previous();
@@ -185,7 +185,7 @@ function readCompactedToolHistory(branch: readonly SessionEntry[], responseId: s
           entry.message.role === "custom" &&
           entry.message.customType === NESTED_TOOL_ACTIVITY_CUSTOM_TYPE) ||
         (entry?.type === "custom_message" &&
-          (entry.customType === AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE ||
+          (entry.customType === MAX_RUNTIME_CONTEXT_CUSTOM_TYPE ||
             entry.customType === SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE))
       ) {
         continue;
@@ -240,7 +240,7 @@ export type PromptPreparationResult =
   | { kind: "provider"; prompt: ReturnType<typeof prepareProviderPrompt> };
 
 const promptHashPool = resolveGlobalSingleton(
-  Symbol.for("aurotrone.providerPromptHashPool"),
+  Symbol.for("max.providerPromptHashPool"),
   () =>
     new WorkerTaskPool<PromptPreparationTask, PromptPreparationResult>({
       workerUrl: resolveRuntimeProcessEntrypointUrl("providerPromptState"),

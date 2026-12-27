@@ -1,4 +1,4 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { expect, it } from "vitest";
 import { controlUiBundledGatewayUrl } from "../test-helpers/control-ui-e2e.ts";
 import {
@@ -33,7 +33,7 @@ suite.define(() => {
                   JSON.stringify({ agents: { main: { model: "openai/gpt-5.5" } } }),
                 );
               },
-              `aurotrone.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`,
+              `max.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`,
             );
           }
           const gateway = await installMockGateway(page, {
@@ -117,7 +117,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}new?agent=main`);
         await page.locator(".new-session-page__message").waitFor({ state: "visible" });
         await page.keyboard.press("ControlOrMeta+K");
-        const palette = page.locator("aurotrone-command-palette");
+        const palette = page.locator("max-command-palette");
         const input = palette.locator(".cmd-palette__input");
         await input.press("Tab");
         await input.fill("Keep preparation out of errors");

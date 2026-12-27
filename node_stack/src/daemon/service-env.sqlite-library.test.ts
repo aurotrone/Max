@@ -4,11 +4,11 @@ import { buildNodeServiceEnvironment, buildServiceEnvironment } from "./service-
 describe("managed service SQLite library environment", () => {
   const sqliteEnv = {
     HOME: "/Users/testuser",
-    AUROTRONE_SQLITE_LIBRARY: " /opt/homebrew/opt/sqlite/lib/libsqlite3.dylib ",
+    MAX_SQLITE_LIBRARY: " /opt/homebrew/opt/sqlite/lib/libsqlite3.dylib ",
     HOMEBREW_PREFIX: " /opt/homebrew ",
   };
   const expectedSqliteEnv = {
-    AUROTRONE_SQLITE_LIBRARY: "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib",
+    MAX_SQLITE_LIBRARY: "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib",
     HOMEBREW_PREFIX: "/opt/homebrew",
   };
 
@@ -17,13 +17,13 @@ describe("managed service SQLite library environment", () => {
     ["darwin", "node", undefined, false],
     ["linux", "bun", undefined, false],
     ["win32", "bun", undefined, false],
-    ["darwin", "node", " /usr/local/bin/aurotrone-wrapper ", true],
+    ["darwin", "node", " /usr/local/bin/max-wrapper ", true],
     ["darwin", "node", "   ", false],
   ] as const)(
     "forwards gateway SQLite inputs on %s with runtime %s and wrapper %s: %s",
     (platform, runtime, wrapper, forwards) => {
       const env = buildServiceEnvironment({
-        env: { ...sqliteEnv, AUROTRONE_WRAPPER: wrapper },
+        env: { ...sqliteEnv, MAX_WRAPPER: wrapper },
         port: 18789,
         platform,
         runtime,
@@ -32,7 +32,7 @@ describe("managed service SQLite library environment", () => {
       if (forwards) {
         expect(env).toMatchObject(expectedSqliteEnv);
       } else {
-        expect(env).not.toHaveProperty("AUROTRONE_SQLITE_LIBRARY");
+        expect(env).not.toHaveProperty("MAX_SQLITE_LIBRARY");
         expect(env).not.toHaveProperty("HOMEBREW_PREFIX");
       }
     },
@@ -40,13 +40,13 @@ describe("managed service SQLite library environment", () => {
 
   it("omits blank overrides and relative Homebrew prefixes for macOS Bun services", () => {
     const env = buildServiceEnvironment({
-      env: { ...sqliteEnv, AUROTRONE_SQLITE_LIBRARY: "   ", HOMEBREW_PREFIX: " opt/homebrew " },
+      env: { ...sqliteEnv, MAX_SQLITE_LIBRARY: "   ", HOMEBREW_PREFIX: " opt/homebrew " },
       port: 18789,
       platform: "darwin",
       runtime: "bun",
     });
 
-    expect(env).not.toHaveProperty("AUROTRONE_SQLITE_LIBRARY");
+    expect(env).not.toHaveProperty("MAX_SQLITE_LIBRARY");
     expect(env).not.toHaveProperty("HOMEBREW_PREFIX");
   });
 
@@ -58,7 +58,7 @@ describe("managed service SQLite library environment", () => {
       if (runtime === "bun") {
         expect(env).toMatchObject(expectedSqliteEnv);
       } else {
-        expect(env).not.toHaveProperty("AUROTRONE_SQLITE_LIBRARY");
+        expect(env).not.toHaveProperty("MAX_SQLITE_LIBRARY");
         expect(env).not.toHaveProperty("HOMEBREW_PREFIX");
       }
     },

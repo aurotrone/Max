@@ -22,10 +22,10 @@ const launchFlow = values.flow === "launch";
 const stateDir = path.join(root, "state");
 Object.assign(process.env, {
   HOME: root,
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_HOME: root,
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_SKIP_CHANNELS: "1",
 });
 const phase = (name: string) => {
   if (process.env.SQLMEASURE_OUT) {
@@ -51,7 +51,7 @@ if (values.prepare) {
   const now = Date.now();
   writeFileSync(fixturePath, JSON.stringify({ now }));
   writeFileSync(
-    process.env.AUROTRONE_CONFIG_PATH!,
+    process.env.MAX_CONFIG_PATH!,
     JSON.stringify({
       ...BASE_GATEWAY_BENCH_CONFIG,
       gateway: { ...BASE_GATEWAY_BENCH_CONFIG.gateway, port },
@@ -69,9 +69,9 @@ if (values.prepare) {
     await import("../../src/node-host/node-worker-journal-worker.ts");
   const { NodeWorkerLaunchStore } = await import("../../src/node-host/node-worker-launch-store.ts");
   const { NodeWorkerTurnStore } = await import("../../src/node-host/node-worker-turn-store.ts");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
-  const { resolveAurotroneStateSqlitePath } =
-    await import("../../src/state/aurotrone-state-db.paths.ts");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
+  const { resolveMaxStateSqlitePath } =
+    await import("../../src/state/max-state-db.paths.ts");
   const journal = new NodeWorkerJournalWorker({ env: process.env });
   const launches = new NodeWorkerLaunchStore(journal);
   const turns = new NodeWorkerTurnStore(journal);
@@ -86,10 +86,10 @@ if (values.prepare) {
     }
   } finally {
     await journal.drain();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
   if (!launchFlow) {
-    const predecessor = new DatabaseSync(resolveAurotroneStateSqlitePath());
+    const predecessor = new DatabaseSync(resolveMaxStateSqlitePath());
     try {
       const update = predecessor.prepare(
         "UPDATE node_worker_launches SET state = ?, error_text = ?, result_json = ?, completed_at_ms = ?, updated_at_ms = ? WHERE launch_id = ?",

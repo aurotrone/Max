@@ -1,23 +1,23 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok } from "@max/normalization-core/result";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { normalizeConversationPeerId } from "../../routing/conversation-ref.js";
 import { isSubagentSessionKey } from "../../sessions/session-key-utils.js";
 import {
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import type { AgentDatabaseOperations } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
+import type { AgentDatabaseOperations } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../../state/max-agent-write-admission.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { retainConversationBindingFacts } from "./conversation-binding-facts.js";
 import type { ConversationIdentity } from "./conversation-identity.js";
 import {
@@ -58,7 +58,7 @@ export type PreparedConversationRegistryScope = {
 
 export async function prepareConversationRegistryScope(params: {
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<PreparedConversationRegistryScope> {
   const input = {
     agentId: params.agentId,
@@ -91,7 +91,7 @@ function withConversationRead<T>(
   const storePath = path.resolve(
     input.storePath ?? resolveSessionStorePathCore(undefined, { agentId: input.agentId, env }),
   );
-  const context = captureAurotroneStateReadWorkerContext({ env });
+  const context = captureMaxStateReadWorkerContext({ env });
   return withSessionStoreReaderInWorker(
     { agentId: input.agentId, storePath, env },
     async (owner) => {
@@ -221,12 +221,12 @@ export async function captureConversationBindingFacts(
 
 export function pinConversationDatabaseScope(input: ConversationRegistryScope) {
   const env = { ...(input.env ?? process.env) };
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const options =
     input.databaseAgentId && input.storePath
       ? { agentId: input.databaseAgentId, path: input.storePath, env }
       : toDatabaseOptions(resolveSqliteReadScope({ ...input, env }));
-  const storePath = resolveAurotroneAgentSqlitePath(options);
+  const storePath = resolveMaxAgentSqlitePath(options);
   return {
     options: { ...options, path: storePath },
     scope: { ...input, databaseAgentId: options.agentId, storePath, env },
@@ -264,13 +264,13 @@ function selectConversationRows(
     ...(scope.storePath ? { storePath: scope.storePath } : {}),
   });
   const databaseOptions = toDatabaseOptions(resolved);
-  const readRows = (database: AurotroneAgentReadOnlyDatabase): ConversationRecord[] =>
+  const readRows = (database: MaxAgentReadOnlyDatabase): ConversationRecord[] =>
     selectConversationRowsFromDatabase(database, options);
-  const held = getAurotroneAgentDatabaseIfOpen(databaseOptions);
+  const held = getMaxAgentDatabaseIfOpen(databaseOptions);
   if (held?.db.isTransaction) {
     return readRows(held);
   }
-  const read = withAurotroneAgentDatabaseReadOnly(readRows, databaseOptions);
+  const read = withMaxAgentDatabaseReadOnly(readRows, databaseOptions);
   return read.found ? read.value : [];
 }
 
@@ -365,12 +365,12 @@ export async function registerConversationAddresses(
       });
     },
   };
-  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
+  const captured = captureMaxAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
   try {
-    return await runAurotroneAgentWorkerWrite(options, async () => {
+    return await runMaxAgentWorkerWrite(options, async () => {
       const acquired = await captured;
       if (!acquired.ok) {
         throw acquired.error;
@@ -451,14 +451,14 @@ export async function withConversationAuthority<T>(
     return await select(facts)();
   }
   const { options } = pinConversationDatabaseScope(scope);
-  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
+  const captured = captureMaxAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
   let consumed: Promise<{ ok: true; value: T } | { ok: false; error: unknown }> | undefined;
   try {
     try {
-      await runAurotroneAgentWorkerWrite(options, async () => {
+      await runMaxAgentWorkerWrite(options, async () => {
         const acquired = await captured;
         if (!acquired.ok) {
           throw acquired.error;

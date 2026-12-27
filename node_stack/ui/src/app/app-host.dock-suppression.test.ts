@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { RouterState } from "@aurotrone/uirouter";
+import type { RouterState } from "@max/uirouter";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { resolveThemeBranding } from "../../../packages/gateway-protocol/src/theme.ts";
 import type { GatewaySessionRow } from "../api/types.ts";
@@ -55,7 +55,7 @@ it("applies route ownership to shell panels without session-gating desktop", asy
             methods: [
               "terminal.open",
               "browser.request",
-              "aurotrone.chat",
+              "max.chat",
               "desktop.observe",
               "chat.history",
               "chat.send",
@@ -147,14 +147,14 @@ it("applies route ownership to shell panels without session-gating desktop", asy
   shell.activeSessionKey = "agent:main:main";
   const container = shell.element;
   const panel = (kind: "assistant" | "terminal" | "desktop") =>
-    container.querySelector(`aurotrone-${kind}-panel`);
+    container.querySelector(`max-${kind}-panel`);
   const expectHomeAvailable = async (homeAvailable: boolean, rail = true) => {
     refreshShellView(shell);
     await vi.dynamicImportSettled();
     expect(container.querySelector(".shell-chrome-controls__home")).toBeNull();
     if (rail) {
       expect(
-        container.querySelector(".shell--navigation-rail aurotrone-app-sidebar"),
+        container.querySelector(".shell--navigation-rail max-app-sidebar"),
       ).not.toBeNull();
     }
     expect(panel("assistant")).toMatchObject({ homeAvailable });
@@ -175,7 +175,7 @@ it("applies route ownership to shell panels without session-gating desktop", asy
     custodianSuppressed: false,
   });
   expect(panel("terminal")).toMatchObject({ agentId: "research", suppressed: true });
-  expect(container.querySelector("aurotrone-browser-panel")?.agentId).toBe("research");
+  expect(container.querySelector("max-browser-panel")?.agentId).toBe("research");
 
   shell.routeState = { routeId: "custodian" };
   refreshShellView(shell);
@@ -189,8 +189,8 @@ it("applies route ownership to shell panels without session-gating desktop", asy
   refreshShellView(shell);
   expect(panel("assistant")).toMatchObject({ pageRouteId: "chat" });
   expect(panel("terminal")).toMatchObject({ sessionKey: "agent:main:main" });
-  expect(container.querySelector("aurotrone-browser-panel")).toBeNull();
-  expect(container.querySelector("aurotrone-desktop-panel")).toBeNull();
+  expect(container.querySelector("max-browser-panel")).toBeNull();
+  expect(container.querySelector("max-desktop-panel")).toBeNull();
 
   const failedLocation = { pathname: "/chat/main/missing", search: "", hash: "" };
   shell.routeState = selectShellRouteState({

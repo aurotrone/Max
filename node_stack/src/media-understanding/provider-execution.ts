@@ -1,5 +1,5 @@
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import {
   collectProviderApiKeysForExecution,
   executeWithApiKeyRotation,
@@ -11,7 +11,7 @@ import {
   sanitizeConfiguredModelProviderRequest,
   sanitizeConfiguredProviderRequest,
 } from "../agents/provider-request-config.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { ConfiguredProviderRequest } from "../config/types.provider-request.js";
 import { parseSecretRef, type SecretInput } from "../config/types.secrets.js";
 import type {
@@ -75,7 +75,7 @@ export function resolveMediaRequestHeaders(
 }
 
 export function resolveProviderRequestContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: MediaUnderstandingModelConfig;
   config?: MediaUnderstandingConfig;
   providerId: string;
@@ -128,7 +128,7 @@ const loadModelAuth = createLazyRuntimeModule(async () => {
 export async function hasProviderAuthAvailable(params: {
   capability: MediaUnderstandingCapability;
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
 }): Promise<boolean> {
@@ -202,7 +202,7 @@ export async function isMediaModelEntryAvailable(params: {
   configuredModelIndex?: number;
   resolveModelBearerToken?: ResolveModelBearerToken;
   capability: MediaUnderstandingCapability;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir?: string;
   workspaceDir?: string;
   entry: MediaUnderstandingModelConfig;
@@ -258,7 +258,7 @@ export async function resolveProviderExecutionAuth(params: {
   configuredModelIndex?: number;
   resolveModelBearerToken?: ResolveModelBearerToken;
   capability: MediaUnderstandingCapability;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: MediaUnderstandingModelConfig;
   agentDir?: string;
   workspaceDir?: string;

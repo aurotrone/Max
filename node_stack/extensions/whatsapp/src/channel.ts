@@ -1,22 +1,22 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { buildDmGroupAccountAllowlistAdapter } from "aurotrone/plugin-sdk/allowlist-config-edit";
-import { createActionGate, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { buildDmGroupAccountAllowlistAdapter } from "max/plugin-sdk/allowlist-config-edit";
+import { createActionGate, readStringParam } from "max/plugin-sdk/channel-actions";
 import type {
   ChannelAccountSnapshot,
   ChannelMessageActionName,
-} from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/channel-contract";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/channel-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import {
   listWhatsAppAccountIds,
   resolveWhatsAppAccount,
@@ -49,7 +49,7 @@ const loadWhatsAppChannelReactAction = createLazyRuntimeModule(
   () => import("./channel-react-action.js"),
 );
 
-function resolveEnabledWhatsAppAgentReactions(cfg: AurotroneConfig, accountId?: string) {
+function resolveEnabledWhatsAppAgentReactions(cfg: MaxConfig, accountId?: string) {
   if (!cfg.channels?.whatsapp) {
     return undefined;
   }

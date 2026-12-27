@@ -1,13 +1,13 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   defineChannelAliasMigration,
   stripRetiredChannelKeys,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { MatrixStreamingMode } from "./types.js";
 
 function parseMatrixStreamingMode(value: unknown): MatrixStreamingMode | null {
@@ -45,7 +45,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] =
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const withoutJunkStreamMode = stripRetiredChannelKeys({

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { shellEscape as shellQuote } from "max/plugin-sdk/string-normalization-runtime";
 import { z } from "zod";
 import { toRepoArtifactPath } from "./cli-paths.js";
 import type { QaEvidenceOccurrence } from "./evidence-summary.js";
@@ -15,7 +15,7 @@ import {
 
 const QA_DOCKER_E2E_LANE_SCRIPT = "test/e2e/qa-lab/runtime/docker-e2e-lane.ts";
 const DOCKER_CANDIDATE_ENV_KEY =
-  /^(?:AUROTRONE_DOCKER_E2E_SELECTED_SHA|AUROTRONE_CURRENT_PACKAGE_(?:TGZ|VERSION|SHA256)|AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_(?:DIR|CANDIDATE_VERSION|MANIFEST_SHA256))$/u;
+  /^(?:MAX_DOCKER_E2E_SELECTED_SHA|MAX_CURRENT_PACKAGE_(?:TGZ|VERSION|SHA256)|MAX_PREPUBLISH_PLUGIN_REGISTRY_(?:DIR|CANDIDATE_VERSION|MANIFEST_SHA256))$/u;
 const dockerRegistrySchema = z.strictObject({
   dir: z.string(),
   candidateVersion: z.string(),
@@ -23,12 +23,12 @@ const dockerRegistrySchema = z.strictObject({
 });
 const dockerPackageSchema = z.strictObject({
   path: z.string(),
-  name: z.literal("aurotrone"),
+  name: z.literal("max"),
   version: z.string(),
   sha256: z.string(),
 });
 const dockerCandidateManifestSchema = z.strictObject({
-  schema: z.literal("aurotrone.qa-docker-candidate/v1"),
+  schema: z.literal("max.qa-docker-candidate/v1"),
   schemaVersion: z.literal(1),
   sourceSha: z.string(),
   candidate: z
@@ -127,7 +127,7 @@ export async function prepareDockerE2eEnvironment(params: {
   const env = { ...params.env };
   for (const key of Object.keys(env)) {
     if (
-      key.startsWith("AUROTRONE_DOCKER_ALL_") ||
+      key.startsWith("MAX_DOCKER_ALL_") ||
       DOCKER_CANDIDATE_ENV_KEY.test(key) ||
       key === "DOCKER_E2E_LANES"
     ) {
@@ -141,9 +141,9 @@ export async function prepareDockerE2eEnvironment(params: {
     cwd: params.repoRoot,
     env: {
       ...env,
-      AUROTRONE_DOCKER_ALL_LANES: laneNames.join(","),
-      AUROTRONE_DOCKER_ALL_LOG_DIR: prepDir,
-      AUROTRONE_DOCKER_E2E_REPO_ROOT: params.repoRoot,
+      MAX_DOCKER_ALL_LANES: laneNames.join(","),
+      MAX_DOCKER_ALL_LOG_DIR: prepDir,
+      MAX_DOCKER_E2E_REPO_ROOT: params.repoRoot,
     },
   });
   if (result.exitCode !== 0) {
@@ -184,7 +184,7 @@ export async function prepareDockerE2eEnvironment(params: {
     });
     return environment;
   };
-  env.AUROTRONE_DOCKER_E2E_REPO_ROOT = params.repoRoot;
+  env.MAX_DOCKER_E2E_REPO_ROOT = params.repoRoot;
   if (manifest.candidate === null) {
     return publish(Object.freeze(env));
   }
@@ -192,15 +192,15 @@ export async function prepareDockerE2eEnvironment(params: {
   return publish(
     Object.freeze(
       Object.assign(env, {
-        AUROTRONE_DOCKER_E2E_SELECTED_SHA: manifest.sourceSha,
-        AUROTRONE_CURRENT_PACKAGE_TGZ: packageCandidate.path,
-        AUROTRONE_CURRENT_PACKAGE_VERSION: packageCandidate.version,
-        AUROTRONE_CURRENT_PACKAGE_SHA256: packageCandidate.sha256,
+        MAX_DOCKER_E2E_SELECTED_SHA: manifest.sourceSha,
+        MAX_CURRENT_PACKAGE_TGZ: packageCandidate.path,
+        MAX_CURRENT_PACKAGE_VERSION: packageCandidate.version,
+        MAX_CURRENT_PACKAGE_SHA256: packageCandidate.sha256,
         ...(registry
           ? {
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry.dir,
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: registry.candidateVersion,
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: registry.manifestSha256,
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry.dir,
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: registry.candidateVersion,
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: registry.manifestSha256,
             }
           : {}),
       }),
@@ -269,13 +269,13 @@ export async function runDockerE2eBatch(params: {
       cwd: params.repoRoot,
       env: {
         ...params.env,
-        AUROTRONE_DOCKER_ALL_BUILD: "1",
-        AUROTRONE_DOCKER_ALL_FAIL_FAST: "0",
-        AUROTRONE_DOCKER_ALL_LANES: laneNames.join(","),
-        AUROTRONE_DOCKER_ALL_LANE_TIMEOUT_MS: String(params.commandTimeoutMs),
-        AUROTRONE_DOCKER_ALL_LOG_DIR: dockerOutputDir,
-        AUROTRONE_DOCKER_ALL_PROFILE: "all",
-        AUROTRONE_DOCKER_ALL_TIMINGS_FILE: path.join(dockerOutputDir, "lane-timings.json"),
+        MAX_DOCKER_ALL_BUILD: "1",
+        MAX_DOCKER_ALL_FAIL_FAST: "0",
+        MAX_DOCKER_ALL_LANES: laneNames.join(","),
+        MAX_DOCKER_ALL_LANE_TIMEOUT_MS: String(params.commandTimeoutMs),
+        MAX_DOCKER_ALL_LOG_DIR: dockerOutputDir,
+        MAX_DOCKER_ALL_PROFILE: "all",
+        MAX_DOCKER_ALL_TIMINGS_FILE: path.join(dockerOutputDir, "lane-timings.json"),
       },
       ...(params.onCommandOutput ? { onOutput: params.onCommandOutput } : {}),
     });

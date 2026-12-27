@@ -35,7 +35,7 @@ it.each([
   async (name, intent, receipt, label) => {
     const args = { action: "react", channel: "telegram", messageId: "456", ...intent };
     const result = jsonResult(receipt);
-    const tool = { id: "message", name: "message", source: "aurotrone" };
+    const tool = { id: "message", name: "message", source: "max" };
     const dispatch = name === "tool_call";
     const input = dispatch ? { id: tool.id, args } : args;
     const details = dispatch ? { tool, result, status: "failed" } : result.details;
@@ -139,7 +139,7 @@ function knowledgeCard(name: string, args: unknown) {
   return {
     id: "knowledge",
     name: "tool_call",
-    args: { id: `aurotrone:knowledge:${name}`, args },
+    args: { id: `max:knowledge:${name}`, args },
     completed: true,
   };
 }
@@ -293,7 +293,7 @@ it("distinguishes a page edit's outcome from inspecting its receipt", async () =
       "Inspected knowledge publication",
     ],
   ] as const) {
-    const tool = { id: `aurotrone:knowledge:${name}`, name };
+    const tool = { id: `max:knowledge:${name}`, name };
     for (const card of [
       recordedCard(name, args, JSON.stringify(result)),
       recordedCard("dispatch_action", { id: tool.id, args }, undefined, {
@@ -308,7 +308,7 @@ it("distinguishes a page edit's outcome from inspecting its receipt", async () =
 
 it("uses remember's nested publication receipt rather than its planned item status", async () => {
   const name = "knowledge_remember";
-  const tool = { id: "aurotrone:knowledge:knowledge_remember", name };
+  const tool = { id: "max:knowledge:knowledge_remember", name };
   const excerpt = "The synthetic logbook uses metric units.";
   const args = {
     requestId: request.requestId,
@@ -381,7 +381,7 @@ it.each([
     "Reconciled knowledge evidence",
   ],
 ] as const)("reports the publication receipt for %s: %s", async (name, args, action, done) => {
-  const tool = { id: `aurotrone:knowledge:${name}`, name, source: "aurotrone" };
+  const tool = { id: `max:knowledge:${name}`, name, source: "max" };
   const path = "claims/earlier.md";
   const prior = "undo" in args ? args.superseded[0] : recordFence;
   const next = "undo" in args ? { ...saved, revision: 3, hash: "4".repeat(64) } : saved;
@@ -453,7 +453,7 @@ it.each([
 
 it("uses the retained dispatcher receipt when the text is omitted, without treating a preview as publication", async () => {
   const name = "knowledge_reconcile_evidence";
-  const tool = { id: `aurotrone:knowledge:${name}`, name, source: "aurotrone" };
+  const tool = { id: `max:knowledge:${name}`, name, source: "max" };
   for (const [args, receipt, label] of [
     [reconcile, saved, "Reconciled knowledge evidence"],
     [
@@ -599,7 +599,7 @@ it.each([
   const container = await mountCard(
     {
       id: "send",
-      name: "mcp__aurotrone__sessions_send",
+      name: "mcp__max__sessions_send",
       args,
       completed: true,
       outputText: receipt && JSON.stringify(receipt),
@@ -611,7 +611,7 @@ it.each([
 
 it.each([
   [
-    { name: "ToolSearch", args: { query: "select:mcp__aurotrone__exec" }, live: true },
+    { name: "ToolSearch", args: { query: "select:mcp__max__exec" }, live: true },
     "Selecting tools",
   ],
   [{ name: "sessions_list", args: { limit: 200 }, isError: true }, "List chats"],
@@ -642,7 +642,7 @@ it.each([
   [
     {
       name: "tool_call",
-      args: { id: "aurotrone:core:sessions_send", args: { label: "Review", message: "Check this" } },
+      args: { id: "max:core:sessions_send", args: { label: "Review", message: "Check this" } },
       completed: true,
       outputText: JSON.stringify({
         tool: { name: "sessions_send" },
@@ -734,7 +734,7 @@ it.each([
   "labels the %s in direct and historical media rows",
   async (_case, name, details, outputText, label) => {
     const args = { prompt: "Background task started for image generation (task-from-prompt)." };
-    const tool = { id: name, name, source: "aurotrone" };
+    const tool = { id: name, name, source: "max" };
     const content = outputText ? [{ type: "text", text: outputText }] : [];
     const [history] = extractToolCardsCached({
       role: "assistant",
@@ -772,7 +772,7 @@ it.each([
 it.each([
   [
     {
-      name: "aurotrone",
+      name: "max",
       args: { action: "config_set", path: "agents.defaults.workspace", value: "./work" },
       details: { needsApproval: true },
     },
@@ -780,7 +780,7 @@ it.each([
   ],
   [
     {
-      name: "aurotrone",
+      name: "max",
       args: { action: "set_default_model", model: "example/model", approved: true },
       outputText: "directive:approved-operation: the host will apply this action after the turn.",
     },
@@ -788,7 +788,7 @@ it.each([
   ],
   [
     {
-      name: "aurotrone",
+      name: "max",
       args: {
         action: "template_install",
         agentId: "research",
@@ -801,7 +801,7 @@ it.each([
   ],
   [
     {
-      name: "aurotrone",
+      name: "max",
       args: { action: "configure_model_provider" },
       outputText: "directive: the host returns Models sign-in guidance next.",
     },
@@ -824,7 +824,7 @@ it.each([
     {
       name: "tool_call",
       args: {
-        id: "aurotrone:lobster:lobster",
+        id: "max:lobster:lobster",
         args: { action: "resume", token: "checkpoint", cancel: true },
       },
       details: { ok: true, status: "cancelled" },

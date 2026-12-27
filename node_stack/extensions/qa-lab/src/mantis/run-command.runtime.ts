@@ -1,9 +1,9 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   addTimerTimeoutGraceMs,
   resolvePositiveTimerTimeoutMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { readQaScenarioById } from "../scenario-catalog.js";
 import { MANTIS_WORKTREE_CLEANUP_TIMEOUT_MS } from "./run-command.constants.js";
 

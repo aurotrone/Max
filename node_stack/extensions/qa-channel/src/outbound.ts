@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   loadOutboundMediaFromUrl,
   type OutboundMediaLoadOptions,
-} from "aurotrone/plugin-sdk/outbound-media";
-import type { QaBusAttachment, QaBusToolCall } from "aurotrone/plugin-sdk/qa-channel-protocol";
+} from "max/plugin-sdk/outbound-media";
+import type { QaBusAttachment, QaBusToolCall } from "max/plugin-sdk/qa-channel-protocol";
 import { resolveQaChannelAccount } from "./accounts.js";
 import {
   buildQaTarget,

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import type { TemplateInstallOutcome } from "../shared/template-install-notice.js";
 import type { TemplateAddStateOptions } from "./add-state-write.js";
@@ -18,7 +18,7 @@ export type TemplateSkillInstallConsent = { assertApproved: (pkg: TemplateSkillW
 
 export type InstallTemplatePackagesOptions = TemplatePluginRuntimeOptions &
   TemplateAddStateOptions & {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     auroHubBaseUrl?: string;
     pluginConsent?: TemplatePluginInstallConsent;
     skillConsent?: TemplateSkillInstallConsent;

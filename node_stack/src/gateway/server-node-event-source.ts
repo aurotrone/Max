@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { asNullableObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { asNullableObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getRuntimeConfig } from "../config/io.js";
 import { getRuntimeConfigSnapshotMetadata } from "../config/runtime-snapshot.js";
 import { acquireSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";

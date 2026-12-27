@@ -1,4 +1,4 @@
-import { collectErrorGraphCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectErrorGraphCandidates } from "@max/normalization-core/error-coercion";
 
 export class ChannelRunAuthorizationError extends Error {
   constructor(

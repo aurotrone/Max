@@ -1,23 +1,23 @@
 import {
   buildDmGroupAccountAllowlistAdapter,
   createFlatAllowlistOverrideResolver,
-} from "aurotrone/plugin-sdk/allowlist-config-edit";
+} from "max/plugin-sdk/allowlist-config-edit";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/channel-core";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
 import {
   buildChannelGroupsScopeTree,
   createRestrictSendersChannelSecurity,
   resolveScopeRequireMention,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import {
   createChannelDirectoryAdapter,
   createResolvedDirectoryEntriesLister,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/directory-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { lineChannelPluginCommon } from "./channel-shared.js";
 import { lineConfigAdapter } from "./config-adapter.js";
@@ -46,7 +46,7 @@ const lineSecurityAdapter = createRestrictSendersChannelSecurity<ResolvedLineAcc
   mentionGated: false,
   findingTitle: "LINE security warning",
   policyPathSuffix: "dmPolicy",
-  approveHint: "aurotrone pairing approve line <code>",
+  approveHint: "max pairing approve line <code>",
   normalizeDmEntry: (raw) => raw.replace(/^line:(?:user:)?/i, ""),
 });
 
@@ -222,7 +222,7 @@ export const linePlugin: LineChannelPlugin = createChatChannelPlugin({
   pairing: {
     text: {
       idLabel: "lineUserId",
-      message: "Aurotrone: your access has been approved.",
+      message: "Max: your access has been approved.",
       normalizeAllowEntry: createPairingPrefixStripper(/^line:(?:user:)?/i),
       notify: async ({ cfg, id, message, accountId }) => {
         const account = resolveLineAccount({

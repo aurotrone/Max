@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isValidProfileName, normalizeProfileName } from "../cli/profile-utils.js";
 import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../infra/process-env.js";
@@ -28,7 +28,7 @@ export function resolveWindowsServiceCommandProfile(
   }
   const parsed = parseCliProfileArgs(["node", ...command.programArguments.slice(entryIndex)]);
   const saved = normalizeOptionalString(
-    resolveEnvironmentValue(command.environment, "AUROTRONE_PROFILE", "win32"),
+    resolveEnvironmentValue(command.environment, "MAX_PROFILE", "win32"),
   );
   if (!parsed.ok || (saved !== undefined && !isValidProfileName(saved))) {
     return { kind: "unavailable" };
@@ -64,8 +64,8 @@ export function mergeGatewayServiceEnv(
   target?: SystemdServiceReadTarget,
 ): GatewayServiceEnv {
   const baseEnv =
-    target?.scope === "system" && !resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)
-      ? { ...env, AUROTRONE_SYSTEMD_UNIT: target.unitName }
+    target?.scope === "system" && !resolveGatewayProfileSuffix(env.MAX_PROFILE)
+      ? { ...env, MAX_SYSTEMD_UNIT: target.unitName }
       : env;
   const windows = process.platform === "win32";
   if (!command || command.foreignServiceAccount !== undefined) {
@@ -74,10 +74,10 @@ export function mergeGatewayServiceEnv(
   const callerEnv = windows ? projectWindowsServiceEnv(baseEnv) : baseEnv;
   const payloadEnv = {
     ...callerEnv,
-    AUROTRONE_HOME: undefined,
-    AUROTRONE_STATE_DIR: undefined,
-    AUROTRONE_PROFILE: undefined,
-    AUROTRONE_CONFIG_PATH: undefined,
+    MAX_HOME: undefined,
+    MAX_STATE_DIR: undefined,
+    MAX_PROFILE: undefined,
+    MAX_CONFIG_PATH: undefined,
   };
   const merged = windows
     ? projectWindowsServiceEnv(payloadEnv, command.environment)
@@ -102,9 +102,9 @@ export function mergeGatewayServiceEnv(
     }
   }
   for (const key of [
-    "AUROTRONE_LAUNCHD_LABEL",
-    "AUROTRONE_SYSTEMD_UNIT",
-    "AUROTRONE_WINDOWS_TASK_NAME",
+    "MAX_LAUNCHD_LABEL",
+    "MAX_SYSTEMD_UNIT",
+    "MAX_WINDOWS_TASK_NAME",
   ]) {
     const value = callerEnv[key]?.trim();
     if (value) {

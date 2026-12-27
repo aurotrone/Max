@@ -22,14 +22,14 @@ export function runNpmVerifyCommand(
   const timeoutMs =
     options.timeoutMs ??
     readPositiveEnvInt(
-      "AUROTRONE_NPM_VERIFY_COMMAND_TIMEOUT_MS",
+      "MAX_NPM_VERIFY_COMMAND_TIMEOUT_MS",
       process.env,
       DEFAULT_NPM_VERIFY_COMMAND_TIMEOUT_MS,
     );
   const maxBuffer =
     options.maxBufferBytes ??
     readPositiveEnvInt(
-      "AUROTRONE_NPM_VERIFY_COMMAND_MAX_BUFFER_BYTES",
+      "MAX_NPM_VERIFY_COMMAND_MAX_BUFFER_BYTES",
       process.env,
       DEFAULT_NPM_VERIFY_COMMAND_MAX_BUFFER_BYTES,
     );

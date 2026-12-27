@@ -10,19 +10,19 @@ import { pathToFileURL } from "node:url";
 import { stopProcessGroup } from "../stop-process-group.mjs";
 
 const [mode, packageRoot] = process.argv.slice(2);
-const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const configPath = process.env.MAX_CONFIG_PATH;
 assert(packageRoot && artifacts && configPath, "Missing isolated survivor paths");
 const manifestPath = path.join(packageRoot, "package.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-assert.equal(manifest.name, "aurotrone");
+assert.equal(manifest.name, "max");
 const installedRequire = createRequire(manifestPath);
 const sdk = (name) =>
-  import(pathToFileURL(installedRequire.resolve(`aurotrone/plugin-sdk/${name}`)).href);
+  import(pathToFileURL(installedRequire.resolve(`max/plugin-sdk/${name}`)).href);
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const beforePath = path.join(artifacts, "session-share-before.json");
 const shareConfig = { groups: ["Team"] };
-const commands = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
+const commands = ["max.sessions.list.v1", "max.sessions.read.v1"];
 const fixtures = [
   { key: "agent:main:upgrade-shared", category: "Team", text: "Preserved Team transcript" },
   { key: "agent:main:upgrade-private", category: "Private", text: "Excluded private transcript" },
@@ -54,7 +54,7 @@ function assertConfig() {
   );
   assert.equal(
     config.agents?.defaults?.models?.["openai/*"]?.agentRuntime?.id,
-    "aurotrone",
+    "max",
     "Upgrade changed the data-only fixture runtime",
   );
   const plugin = config.plugins.entries["session-share"];
@@ -114,7 +114,7 @@ async function withReceiver(run) {
         node = spawn(
           process.execPath,
           [
-            path.join(packageRoot, "aurotrone.mjs"),
+            path.join(packageRoot, "max.mjs"),
             "node",
             "run",
             "--host",
@@ -125,8 +125,8 @@ async function withReceiver(run) {
           {
             env: {
               ...process.env,
-              AUROTRONE_GATEWAY_TOKEN: process.env.GATEWAY_AUTH_TOKEN_REF,
-              AUROTRONE_NO_AUTO_UPDATE: "1",
+              MAX_GATEWAY_TOKEN: process.env.GATEWAY_AUTH_TOKEN_REF,
+              MAX_NO_AUTO_UPDATE: "1",
             },
             detached: true,
             stdio: ["ignore", output, output],
@@ -173,12 +173,12 @@ async function assertCatalog(rpc, startNode, sessions) {
   let host;
   do {
     const result = await rpc("sessions.catalog.list", {
-      catalogId: "aurotrone",
+      catalogId: "max",
       hostIds: [hostId],
       limitPerHost: 100,
     });
-    catalog = result.catalogs.find(({ id }) => id === "aurotrone");
-    assert(catalog, "Receiver omitted Aurotrone catalog");
+    catalog = result.catalogs.find(({ id }) => id === "max");
+    assert(catalog, "Receiver omitted Max catalog");
     if (catalog.error?.code !== "CATALOG_LOADING") {
       assert.equal(catalog.error, undefined);
     }
@@ -200,7 +200,7 @@ async function assertCatalog(rpc, startNode, sessions) {
     [fixtures[0].key],
   );
   const read = (threadId) =>
-    rpc("sessions.catalog.read", { catalogId: "aurotrone", hostId, threadId });
+    rpc("sessions.catalog.read", { catalogId: "max", hostId, threadId });
   const allowed = await read(fixtures[0].key);
   assert(allowed.items.some((item) => item.text === fixtures[0].text));
   await assert.rejects(read(fixtures[1].key), /not visible|not shared/iu);
@@ -237,9 +237,9 @@ if (mode === "configure") {
     agents: {
       entries: { main: {} },
       defaults: {
-        workspace: process.env.AUROTRONE_TEST_WORKSPACE_DIR,
+        workspace: process.env.MAX_TEST_WORKSPACE_DIR,
         skipBootstrap: true,
-        models: { "openai/*": { agentRuntime: { id: "aurotrone" } } },
+        models: { "openai/*": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: {
@@ -249,7 +249,7 @@ if (mode === "configure") {
     },
   };
   const result = spawnSync(
-    "aurotrone",
+    "max",
     [
       "config",
       "set",
@@ -294,7 +294,7 @@ if (mode === "configure") {
 } else if (mode === "inspect") {
   const before = readJson(beforePath);
   const candidate = packageIdentity();
-  assert.equal(candidate.commit, process.env.AUROTRONE_DOCKER_E2E_SELECTED_SHA);
+  assert.equal(candidate.commit, process.env.MAX_DOCKER_E2E_SELECTED_SHA);
   assert.notEqual(candidate.commit, before.baseline.commit);
   record("first-hop", {
     baseline: before.baseline,

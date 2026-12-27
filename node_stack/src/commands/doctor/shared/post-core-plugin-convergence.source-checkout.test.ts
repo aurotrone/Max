@@ -2,11 +2,11 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { runPluginUpdateCommand } from "../../../cli/plugins-update-command.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { isPrereleaseSemverVersion } from "../../../infra/npm-registry-spec.js";
 import { filterRecordsToActive } from "../../../plugins/active-payload-verification.js";
@@ -17,8 +17,8 @@ import { createPluginCache, withPluginCache } from "../../../plugins/plugin-cach
 import { writeArtifact as writeText } from "../../../plugins/public-surface.test-support.js";
 import { seedInstalledPluginIndex } from "../../../plugins/test-helpers/installed-plugin-index.js";
 import { convergePluginReleaseCohort } from "../../../plugins/update-cohort.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import {
   detectConfiguredPluginInstallHealthIssues,
   repairMissingConfiguredPluginInstalls,
@@ -27,7 +27,7 @@ import { runPostCorePluginConvergence } from "./post-core-plugin-convergence.js"
 
 const mocks = vi.hoisted(() => ({
   hostRoot: "",
-  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
+  getRuntimeConfig: vi.fn<() => MaxConfig>(),
   log: vi.fn(),
   error: vi.fn(),
   resolveNpmSpecMetadata:
@@ -51,10 +51,10 @@ vi.mock("../../../runtime.js", () => ({
   },
 }));
 
-vi.mock("../../../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRootSync: () => mocks.hostRoot,
-  resolveAurotronePackageRoot: async () => mocks.hostRoot,
+vi.mock("../../../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../infra/max-root.js")>()),
+  resolveMaxPackageRootSync: () => mocks.hostRoot,
+  resolveMaxPackageRoot: async () => mocks.hostRoot,
 }));
 
 vi.mock("../../../infra/install-source-utils.js", async (importOriginal) => ({
@@ -76,31 +76,31 @@ const writeJson = (filePath: string, value: unknown) => writeText(filePath, JSON
 
 function writeCodexPackage(root: string, sdkExport: string, version = HOST_VERSION): string {
   writeJson(path.join(root, "package.json"), {
-    name: "@aurotrone/codex",
+    name: "@max/codex",
     version,
     type: "module",
-    peerDependencies: { aurotrone: ">=2026.9.4" },
-    aurotrone: {
+    peerDependencies: { max: ">=2026.9.4" },
+    max: {
       extensions: ["./dist/index.js"],
-      install: { npmSpec: "@aurotrone/codex", defaultChoice: "npm" },
+      install: { npmSpec: "@max/codex", defaultChoice: "npm" },
       compat: { pluginApi: ">=2026.9.4" },
-      build: { aurotroneVersion: HOST_VERSION },
+      build: { maxVersion: HOST_VERSION },
     },
   });
-  writeJson(path.join(root, "aurotrone.plugin.json"), {
+  writeJson(path.join(root, "max.plugin.json"), {
     id: "codex",
     version,
     configSchema: { type: "object" },
   });
   const entry = writeText(
     path.join(root, "dist", "index.js"),
-    `import { ${sdkExport} } from "aurotrone/${SDK}";
+    `import { ${sdkExport} } from "max/${SDK}";
 export function runTurn() { return ${sdkExport}(); }
 export default { id: "codex", register() {} };
 `,
   );
   fs.mkdirSync(path.join(root, "node_modules"), { recursive: true });
-  fs.symlinkSync(mocks.hostRoot, path.join(root, "node_modules", "aurotrone"), LINK_TYPE);
+  fs.symlinkSync(mocks.hostRoot, path.join(root, "node_modules", "max"), LINK_TYPE);
   return entry;
 }
 
@@ -129,13 +129,13 @@ it.each([
 ] as const)(
   "keeps the rebuilt plugin for %s (npm=%s, selector=%s, corrupt=%s, packaged=%s)",
   async (flow, version, selector, corrupt, packaged) => {
-    const root = tempDirs.make("aurotrone-source-convergence-");
+    const root = tempDirs.make("max-source-convergence-");
     const hostRoot = path.join(root, "host");
     const stateDir = path.join(root, "state");
     const bundledDir = path.join(hostRoot, "dist", "extensions", "codex");
     mocks.hostRoot = hostRoot;
     writeJson(path.join(hostRoot, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: HOST_VERSION,
       type: "module",
       exports: { [`./${SDK}`]: `./dist/${SDK}.js` },
@@ -157,30 +157,30 @@ it.each([
     writeCodexPackage(bundledDir, NEW_EXPORT);
     const npmRoot = resolvePluginNpmGenerationProjectDir({
       npmDir: path.join(stateDir, "npm"),
-      packageName: "@aurotrone/codex",
-      generationKey: `@aurotrone/codex@${version}`,
+      packageName: "@max/codex",
+      generationKey: `@max/codex@${version}`,
     });
     writeJson(path.join(npmRoot, "package.json"), {
-      dependencies: { "@aurotrone/codex": version },
+      dependencies: { "@max/codex": version },
     });
-    const npmDir = path.join(npmRoot, "node_modules", "@aurotrone", "codex");
+    const npmDir = path.join(npmRoot, "node_modules", "@max", "codex");
     const npmPackage = path.join(npmDir, "package.json");
     const npmEntry = writeCodexPackage(npmDir, OLD_EXPORT, version);
     const env: NodeJS.ProcessEnv = {
       HOME: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_VERSION: HOST_VERSION,
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: HOST_VERSION,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.dirname(bundledDir),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DEV_SOURCE_ROOT: selector ? hostRoot : undefined,
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_VERSION: HOST_VERSION,
+      MAX_COMPATIBILITY_HOST_VERSION: HOST_VERSION,
+      MAX_BUNDLED_PLUGINS_DIR: path.dirname(bundledDir),
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DEV_SOURCE_ROOT: selector ? hostRoot : undefined,
     };
     for (const [key, value] of Object.entries(env)) {
       vi.stubEnv(key, value);
     }
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       update: { channel: "dev" },
       plugins: { allow: ["codex"], entries: { codex: { enabled: true } } },
     };
@@ -188,12 +188,12 @@ it.each([
     const records: Record<string, PluginInstallRecord> = {
       codex: {
         source: "npm",
-        spec: "@aurotrone/codex",
+        spec: "@max/codex",
         installPath: npmDir,
         version,
-        resolvedName: "@aurotrone/codex",
+        resolvedName: "@max/codex",
         resolvedVersion: version,
-        resolvedSpec: `@aurotrone/codex@${version}`,
+        resolvedSpec: `@max/codex@${version}`,
       },
     };
     try {
@@ -257,7 +257,7 @@ it.each([
         if (version === HOST_VERSION && !selector && !corrupt) {
           const override = path.join(root, "selected-plugin");
           fs.symlinkSync(npmDir, override, LINK_TYPE);
-          const selectedConfig: AurotroneConfig = {
+          const selectedConfig: MaxConfig = {
             ...cfg,
             plugins: { ...cfg.plugins, load: { paths: [override] } },
           };
@@ -265,7 +265,7 @@ it.each([
         }
       });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   },
 );
@@ -274,19 +274,19 @@ const { version: discordPackageVersion } = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), "extensions", "discord", "package.json"), "utf8"),
 ) as { version: string };
 const discordInstallSpec = isPrereleaseSemverVersion(discordPackageVersion)
-  ? `@aurotrone/discord@${discordPackageVersion}`
-  : "@aurotrone/discord";
+  ? `@max/discord@${discordPackageVersion}`
+  : "@max/discord";
 const DISCORD_CORE_VERSION = "2026.9.6";
-const DISCORD_CONFIG: AurotroneConfig = { channels: { discord: { enabled: true, token: "x" } } };
+const DISCORD_CONFIG: MaxConfig = { channels: { discord: { enabled: true, token: "x" } } };
 
 function writeDiscordPackage(root: string, version: string): void {
   writeJson(path.join(root, "package.json"), {
-    name: "@aurotrone/discord",
+    name: "@max/discord",
     version,
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  writeJson(path.join(root, "aurotrone.plugin.json"), {
+  writeJson(path.join(root, "max.plugin.json"), {
     id: "discord",
     version,
     channels: ["discord"],
@@ -298,37 +298,37 @@ function writeDiscordPackage(root: string, version: string): void {
 
 describe("retired source-checkout plugin path records", () => {
   async function seedRetiredCheckout(options: { coreBundlesDiscord?: boolean } = {}) {
-    const root = tempDirs.make("aurotrone-retired-checkout-");
+    const root = tempDirs.make("max-retired-checkout-");
     const hostRoot = path.join(root, "host");
     const checkout = path.join(root, "checkout");
     const stateDir = path.join(root, "state");
     const bundledDir = path.join(hostRoot, "dist", "extensions");
     const checkoutPluginDir = path.join(checkout, "extensions", "discord");
-    const npmDir = path.join(stateDir, "npm", "node_modules", "@aurotrone", "discord");
+    const npmDir = path.join(stateDir, "npm", "node_modules", "@max", "discord");
     mocks.hostRoot = hostRoot;
     writeJson(path.join(hostRoot, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version: DISCORD_CORE_VERSION,
     });
     fs.mkdirSync(bundledDir, { recursive: true });
     if (options.coreBundlesDiscord) {
       writeDiscordPackage(path.join(bundledDir, "discord"), DISCORD_CORE_VERSION);
     }
-    writeJson(path.join(checkout, "package.json"), { name: "aurotrone" });
+    writeJson(path.join(checkout, "package.json"), { name: "max" });
     fs.mkdirSync(path.join(checkout, ".git"), { recursive: true });
     fs.mkdirSync(path.join(checkout, "src"), { recursive: true });
     fs.writeFileSync(path.join(checkout, "pnpm-workspace.yaml"), "packages: []\n");
     writeDiscordPackage(checkoutPluginDir, "2026.9.2");
     const env: NodeJS.ProcessEnv = {
       HOME: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_VERSION: DISCORD_CORE_VERSION,
-      AUROTRONE_COMPATIBILITY_HOST_VERSION: DISCORD_CORE_VERSION,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DEV_SOURCE_ROOT: undefined,
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_VERSION: DISCORD_CORE_VERSION,
+      MAX_COMPATIBILITY_HOST_VERSION: DISCORD_CORE_VERSION,
+      MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DEV_SOURCE_ROOT: undefined,
     };
     for (const [key, value] of Object.entries(env)) {
       vi.stubEnv(key, value);
@@ -339,14 +339,14 @@ describe("retired source-checkout plugin path records", () => {
         source: "path",
         sourcePath: checkoutPluginDir,
         installPath: checkoutPluginDir,
-        spec: "@aurotrone/discord@2026.9.2",
+        spec: "@max/discord@2026.9.2",
         version: "2026.9.2",
       },
     };
     const metadata = {
-      name: "@aurotrone/discord",
+      name: "@max/discord",
       version: DISCORD_CORE_VERSION,
-      resolvedSpec: `@aurotrone/discord@${DISCORD_CORE_VERSION}`,
+      resolvedSpec: `@max/discord@${DISCORD_CORE_VERSION}`,
     };
     mocks.resolveNpmSpecMetadata.mockResolvedValue({ ok: true, metadata });
     mocks.installPluginFromNpmSpec.mockImplementation(async (installOptions) => {
@@ -372,7 +372,7 @@ describe("retired source-checkout plugin path records", () => {
     return { env, records, checkout, checkoutPluginDir, npmDir };
   }
 
-  const converge = (cfg: AurotroneConfig, env: NodeJS.ProcessEnv) =>
+  const converge = (cfg: MaxConfig, env: NodeJS.ProcessEnv) =>
     withPluginCache(createPluginCache(), () =>
       runPostCorePluginConvergence({ cfg, env, compatibilityHostVersion: DISCORD_CORE_VERSION }),
     );
@@ -405,14 +405,14 @@ describe("retired source-checkout plugin path records", () => {
         'Replaced source-checkout copy of plugin "discord"',
       );
       expect((await readRecords({ env }))?.discord?.source).toBe("npm");
-      expect(fs.existsSync(path.join(checkoutPluginDir, "aurotrone.plugin.json"))).toBe(true);
+      expect(fs.existsSync(path.join(checkoutPluginDir, "max.plugin.json"))).toBe(true);
 
       const again = await converge(DISCORD_CONFIG, env);
       expect(mocks.installPluginFromNpmSpec).toHaveBeenCalledTimes(1);
       expect(again.repairedPluginIds).toBeUndefined();
       expect(again.installRecords.discord).toMatchObject({ source: "npm", installPath: npmDir });
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -444,7 +444,7 @@ describe("retired source-checkout plugin path records", () => {
       fs.mkdirSync(path.join(checkout, ".git"), { recursive: true });
       expect((await converge(DISCORD_CONFIG, env)).repairedPluginIds).toEqual(["discord"]);
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -456,7 +456,7 @@ describe("retired source-checkout plugin path records", () => {
       expect((await readRecords({ env }))?.discord).toEqual(records.discord);
       expect(result.changes.join("\n")).not.toContain("source-checkout");
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -475,10 +475,10 @@ describe("retired source-checkout plugin path records", () => {
         expect.stringContaining('Failed to replace source-checkout copy of plugin "discord"'),
       );
       expect(messages).toContain(
-        `Plugin "discord" still uses the Aurotrone source-checkout copy at ${checkoutPluginDir}. Run aurotrone plugins install ${discordInstallSpec} --force to replace it.`,
+        `Plugin "discord" still uses the Max source-checkout copy at ${checkoutPluginDir}. Run max plugins install ${discordInstallSpec} --force to replace it.`,
       );
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 
@@ -490,8 +490,8 @@ describe("retired source-checkout plugin path records", () => {
           cfg: DISCORD_CONFIG,
           env: {
             ...env,
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
           },
         }),
       );
@@ -500,7 +500,7 @@ describe("retired source-checkout plugin path records", () => {
       expect((await readRecords({ env }))?.discord).toEqual(records.discord);
       expect((await converge(DISCORD_CONFIG, env)).repairedPluginIds).toEqual(["discord"]);
     } finally {
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
   });
 });

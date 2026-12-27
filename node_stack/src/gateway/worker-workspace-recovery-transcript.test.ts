@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it as baseIt } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { getRuntimeConfig } from "../config/config.js";
@@ -15,15 +15,15 @@ import { captureSessionTranscriptTargetBinding } from "../config/sessions/transc
 import { withOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context.js";
 import { CURRENT_SESSION_VERSION } from "../config/sessions/version.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { REQUEST } from "./worker-environments/placement-dispatch-test-fixtures.js";
 import { createHarness } from "./worker-environments/placement-dispatch-test-harness.js";
 import { makeClaimInput } from "./worker-environments/placement-lifecycle.test-support.js";
@@ -42,17 +42,17 @@ const IDENTITY = {
   sessionKey: "agent:main:main",
 };
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: [
     async ({ task: _task }, use) => {
       try {
-        await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+        await withMaxTestState({ scenario: "minimal" }, async (state) => {
           await captureRuntimeConfigAsyncReader()();
           await use(state);
         });
       } finally {
-        closeAurotroneAgentDatabasesForTest();
-        closeAurotroneStateDatabaseForTest();
+        closeMaxAgentDatabasesForTest();
+        closeMaxStateDatabaseForTest();
       }
     },
     { auto: true },
@@ -78,7 +78,7 @@ function seedSession(fields: Parameters<typeof upsertSessionEntryCore>[1] = {}) 
 const sessionHeader = { type: "session", id: IDENTITY.sessionId, version: CURRENT_SESSION_VERSION };
 const conflict = {
   paths: ["edited.ts"],
-  stagedResultRef: "refs/aurotrone/worker-results/result-1",
+  stagedResultRef: "refs/max/worker-results/result-1",
   totalCount: 1,
 };
 function conflictEvent(id: string, parentId: string | null, details = conflict) {
@@ -193,7 +193,7 @@ it("records historical recovery failures while preserving the live pending-resul
   expect(init.code).toBe(0);
   const placements = createWorkerSessionPlacementStore();
   const harnessOptions = { reconcileFails: true, workspacePath };
-  const harness = await createHarness(openAurotroneStateDatabase(), placements, harnessOptions);
+  const harness = await createHarness(openMaxStateDatabase(), placements, harnessOptions);
   const active = await harness.placements.seedActive(2);
   if (active.state !== "active") {
     throw new Error("expected active worker placement");

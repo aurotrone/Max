@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { parseAgentProfileV2Yaml, type AgentProfileV2Resource } from "agentprofiles";
 import { assert, beforeAll, describe, expect, it } from "vitest";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import { prepareAurotroneModelProfiles } from "../../src/agents/model-profile.js";
+import { prepareMaxModelProfiles } from "../../src/agents/model-profile.js";
 import type { PreparedCandidateModelProfile } from "../../src/agents/model-profile.types.js";
 import { BASE_MODEL_PROFILE_YAML } from "../../src/agents/model-profiles/base.generated.js";
 import type { StreamFn } from "../../src/agents/runtime/index.js";
@@ -18,7 +18,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const providerId = "qwen-token-plan";
 const modelId = "qwen4-max";
-const profileId = "aurotrone/qwen-token-plan-qwen-4-max";
+const profileId = "max/qwen-token-plan-qwen-4-max";
 const authored = parseAgentProfileV2Yaml(
   readFileSync(
     new URL("../../extensions/qwen/model-profiles/token-plan-qwen-4-max.yml", import.meta.url),
@@ -63,13 +63,13 @@ function prepare(
       },
     },
   };
-  const resolve = prepareAurotroneModelProfiles(
+  const resolve = prepareMaxModelProfiles(
     {
       schemaVersion: 2,
       profiles: [parseAgentProfileV2Yaml(BASE_MODEL_PROFILE_YAML), profile],
       bindings: [{ selector: { canonicalModelId: modelId }, profileId }],
     },
-    { fallbackProfileId: "aurotrone/base", baseProfileIds: ["aurotrone/base"] },
+    { fallbackProfileId: "max/base", baseProfileIds: ["max/base"] },
   );
   return {
     modelProfile: resolve(
@@ -103,7 +103,7 @@ function select(
     provider: providerId,
     model: modelId,
     catalog: [row],
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     providerPolicySource: { providers: providers.map((provider) => ({ provider })) },
     preparedModelProfile,
     ...options,
@@ -113,10 +113,10 @@ function select(
 describe("Qwen Token Plan Qwen4 Max profile", () => {
   it("owns only the existing high default on the exact embedded chat route", () => {
     expect(authored.metadata).toMatchObject({
-      namespace: "aurotrone",
+      namespace: "max",
       name: "qwen-token-plan-qwen-4-max",
     });
-    expect(authored.extends).toBe("aurotrone/base");
+    expect(authored.extends).toBe("max/base");
     expect(authored.appliesTo).toEqual({
       providers: [providerId],
       runtimes: ["embedded"],
@@ -129,13 +129,13 @@ describe("Qwen Token Plan Qwen4 Max profile", () => {
     expect(prepared.modelProfile.resolved).toMatchObject({
       profileId,
       selection: { source: "model" },
-      ancestry: [{ profileId: "aurotrone/base" }, { profileId }],
+      ancestry: [{ profileId: "max/base" }, { profileId }],
       origins: {
         "/behavior/chat/defaults/reasoning/level": { profileId, inherited: false },
       },
     });
     expect(prepared.modelProfile.toolSearch?.origins.searchDefaultLimit).toMatchObject({
-      profileId: "aurotrone/base",
+      profileId: "max/base",
       inherited: true,
     });
     expect(select(prepared)).toEqual({
@@ -278,6 +278,6 @@ describe("Qwen Token Plan Qwen4 Max profile", () => {
     { canonicalModelId: "qwen3.8-max" },
     { runtime: "codex" },
   ])("does not extend leaf eligibility to %j", (context) => {
-    expect(prepare("low", context).modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(prepare("low", context).modelProfile.resolved.profileId).toBe("max/base");
   });
 });

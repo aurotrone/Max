@@ -13,7 +13,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
 
 <AccordionGroup>
   <Accordion title="Cerebras (GPT OSS)">
-    The official external `cerebras` provider plugin can configure this via `aurotrone onboard --auth-choice cerebras-api-key`. Use explicit provider config only when overriding defaults.
+    The official external `cerebras` provider plugin can configure this via `max onboard --auth-choice cerebras-api-key`. Use explicit provider config only when overriding defaults.
 
     ```json5
     {
@@ -60,7 +60,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    Anthropic-compatible, built-in provider. Shortcut: `aurotrone onboard --auth-choice kimi-code-api-key`.
+    Anthropic-compatible, built-in provider. Shortcut: `max onboard --auth-choice kimi-code-api-key`.
 
   </Accordion>
   <Accordion title="Local models (llama.cpp / llama-server)">
@@ -139,7 +139,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    Set `MINIMAX_API_KEY`. Shortcuts: `aurotrone onboard --auth-choice minimax-global-api` or `aurotrone onboard --auth-choice minimax-cn-api`. The model catalog defaults to M3 and also includes M3.1 Flash. On the Anthropic-compatible streaming path, Aurotrone disables MiniMax M2.x thinking by default unless you explicitly set `thinking` yourself; MiniMax-M3 (and M3.x) stays on the provider's omitted/adaptive thinking path by default. `/fast on` or `params.fastMode: true` rewrites `MiniMax-M2.7` to `MiniMax-M2.7-highspeed`.
+    Set `MINIMAX_API_KEY`. Shortcuts: `max onboard --auth-choice minimax-global-api` or `max onboard --auth-choice minimax-cn-api`. The model catalog defaults to M3 and also includes M3.1 Flash. On the Anthropic-compatible streaming path, Max disables MiniMax M2.x thinking by default unless you explicitly set `thinking` yourself; MiniMax-M3 (and M3.x) stays on the provider's omitted/adaptive thinking path by default. `/fast on` or `params.fastMode: true` rewrites `MiniMax-M2.7` to `MiniMax-M2.7-highspeed`.
 
   </Accordion>
   <Accordion title="Moonshot AI (Kimi)">
@@ -176,9 +176,9 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    For the China endpoint: `baseUrl: "https://api.moonshot.cn/v1"` or `aurotrone onboard --auth-choice moonshot-api-key-cn`.
+    For the China endpoint: `baseUrl: "https://api.moonshot.cn/v1"` or `max onboard --auth-choice moonshot-api-key-cn`.
 
-    Native Moonshot endpoints advertise streaming usage compatibility on the shared `openai-completions` transport, and Aurotrone keys that off endpoint capabilities rather than the built-in provider id alone.
+    Native Moonshot endpoints advertise streaming usage compatibility on the shared `openai-completions` transport, and Max keys that off endpoint capabilities rather than the built-in provider id alone.
 
   </Accordion>
   <Accordion title="OpenCode">
@@ -193,7 +193,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    Set `OPENCODE_API_KEY` (or `OPENCODE_ZEN_API_KEY`). Use `opencode/...` refs for the Zen catalog or `opencode-go/...` refs for the Go catalog. Shortcut: `aurotrone onboard --auth-choice opencode-zen` or `aurotrone onboard --auth-choice opencode-go`.
+    Set `OPENCODE_API_KEY` (or `OPENCODE_ZEN_API_KEY`). Use `opencode/...` refs for the Zen catalog or `opencode-go/...` refs for the Go catalog. Shortcut: `max onboard --auth-choice opencode-zen` or `max onboard --auth-choice opencode-go`.
 
   </Accordion>
   <Accordion title="Synthetic (Anthropic-compatible)">
@@ -230,7 +230,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    Base URL should omit `/v1` (Anthropic client appends it). Shortcut: `aurotrone onboard --auth-choice synthetic-api-key`.
+    Base URL should omit `/v1` (Anthropic client appends it). Shortcut: `max onboard --auth-choice synthetic-api-key`.
 
   </Accordion>
   <Accordion title="Z.AI (GLM-4.7)">
@@ -245,7 +245,7 @@ Worked `models.providers` configurations. For what each field means, see [Custom
     }
     ```
 
-    Set `ZAI_API_KEY`. Model refs use the standard `zai/*` provider ID. Shortcut: `aurotrone onboard --auth-choice zai-api-key`.
+    Set `ZAI_API_KEY`. Model refs use the standard `zai/*` provider ID. Shortcut: `max onboard --auth-choice zai-api-key`.
 
     - General endpoint: `https://api.z.ai/api/paas/v4`
     - Coding endpoint: `https://api.z.ai/api/coding/paas/v4`
@@ -328,6 +328,6 @@ You can represent those routes as two custom providers without changing the runt
 ```
 
 The model reference used for a sub-agent is selected in this order: an explicit spawn choice, the per-agent sub-agent model, then `agents.defaults.subagents.model`.
-For cron or automation jobs, set the model and fallback list explicitly when the job must use the background route, for example `aurotrone automations add ... --model acme-background/acme-model --fallbacks acme-interactive/acme-model`.
+For cron or automation jobs, set the model and fallback list explicitly when the job must use the background route, for example `max automations add ... --model acme-background/acme-model --fallbacks acme-interactive/acme-model`.
 When the API transport is unchanged, an existing non-empty `models.json` `baseUrl` takes precedence over the matching config entry, so update that file or remove the override when changing routes.
 See [Sub-agents](/tools/subagents), [Model configuration](/gateway/config-agents/models), [Custom providers and base URLs](/gateway/config-tools/custom-providers), and [Automation payloads](/automation/cron-jobs/payloads) for the detailed selection and precedence rules.

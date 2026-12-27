@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
@@ -13,9 +13,9 @@ import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/sess
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { emitSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import { runMaxAgentWriteTransaction } from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import * as sessionHistoryState from "./session-history-state.js";
 import {
   appendHistoryMessage,
@@ -93,7 +93,7 @@ function holdHistoryStreamWrites() {
 }
 
 async function createSessionStoreFile(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-history-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-session-history-"));
   cleanupDirs.push(dir);
   const storePath = path.join(dir, "sessions.json");
   testState.sessionStorePath = storePath;
@@ -188,7 +188,7 @@ describe("session history HTTP endpoints", () => {
       const text = "Private memory reply";
       const location = {
         agentId: AGENT_ID,
-        path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: AGENT_ID }),
+        path: resolveIncognitoMaxAgentSqlitePath({ agentId: AGENT_ID }),
       };
       const expectMissing = async () => {
         const response = await fetchSessionHistory(harness.port, sessionKey);
@@ -294,7 +294,7 @@ describe("session history HTTP endpoints", () => {
       for (const query of ["", "?cursor=", "?cursor=%20"]) {
         expect(await readSessionHistoryBody(harness.port, SESSION_KEY, { query })).toMatchObject({
           sessionKey: SESSION_KEY,
-          messages: [{ content: [{ text: "hello from history" }], __aurotrone: { seq: 1 } }],
+          messages: [{ content: [{ text: "hello from history" }], __max: { seq: 1 } }],
         });
       }
     });
@@ -402,9 +402,9 @@ describe("session history HTTP endpoints", () => {
           }).path,
           "SQLite session store path",
         );
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) => {
-            const db = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "session_nodes">>(
+            const db = getNodeSqliteKysely<Pick<MaxAgentKyselyDatabase, "session_nodes">>(
               database.db,
             );
             for (const [sessionKey, sessionId, updatedAt] of [
@@ -429,7 +429,7 @@ describe("session history HTTP endpoints", () => {
         expectErrorResponse(await res.json(), {
           type: "migration_required",
           message:
-            "duplicate rows resolve to canonical session key agent:main:work; stop the Gateway and run aurotrone doctor --fix",
+            "duplicate rows resolve to canonical session key agent:main:work; stop the Gateway and run max doctor --fix",
         });
       },
       { fresh: true },
@@ -540,7 +540,7 @@ describe("session history HTTP endpoints", () => {
       await withGatewayHistoryStream(async (stream) => {
         const initial = await stream.next();
         const lastSeq = expectDefined(
-          initial.messages?.at(-1)?.["__aurotrone"]?.seq,
+          initial.messages?.at(-1)?.["__max"]?.seq,
           "history sequence",
         );
         refresh.mockClear();
@@ -652,7 +652,7 @@ describe("session history HTTP endpoints", () => {
       expectWindow(await cursorStream.next(), initialCount);
 
       const messageId = await appendText(storePath, "live history message");
-      const lastSequence = initial.messages?.at(-1)?.["__aurotrone"]?.seq;
+      const lastSequence = initial.messages?.at(-1)?.["__max"]?.seq;
       expect(lastSequence).toEqual(expect.any(Number));
       await stream.expectMessage("live history message", (lastSequence ?? 0) + 1, messageId);
 

@@ -10,7 +10,7 @@ sidebarTitle: "The mascot"
 
 When you open a new session in the [Control UI](/web/control-ui), a small mascot may visit the composer, look around, and make itself at home for a few minutes. Other critters sometimes pass through too.
 
-This is normal. This is Aurotrone.
+This is normal. This is Max.
 
 ## What you are looking at
 
@@ -75,7 +75,7 @@ Collected observations from people who spend too much time watching their compos
 - At least one recorded visitor was not a mascot. It maintains that it is.
 - People who have used the same browser for a long time report their mascot arrives sooner, stays longer, and waves at them. People who shoo a lot describe a certain distance.
 - After a Gateway upgrade, pay attention to what the first visitor is carrying.
-- The mascot in the composer has a cousin in the terminal. It shows up in the `aurotrone` banner on days of its own choosing, and no one has successfully predicted which.
+- The mascot in the composer has a cousin in the terminal. It shows up in the `max` banner on days of its own choosing, and no one has successfully predicted which.
 - On the days the cousin appears, composer mascots have been seen dressed nautically. The two refuse to explain the connection.
 - During very long runs, the mascot stops playing and settles in to wait with you. Solidarity.
 - When something crosses the ledge, the resident stops what it is doing and watches. You would too.
@@ -85,10 +85,10 @@ Collected observations from people who spend too much time watching their compos
 
 ## Privacy
 
-Everything on this page happens locally in your browser: the randomness, the schedule, the mascotdex. No mascot data leaves your machine. Aurotrone does not know which mascots you have met, and frankly it is jealous.
+Everything on this page happens locally in your browser: the randomness, the schedule, the mascotdex. No mascot data leaves your machine. Max does not know which mascots you have met, and frankly it is jealous.
 
 ## Related
 
 - [Control UI](/web/control-ui) - the dashboard the mascot wanders into
 - [Settings](/web/control-ui/settings#appearance-themes) - the Control UI Appearance panel that holds the visits and sounds toggles
-- [Aurotrone lore](/start/lore) - why there is a mascot at all
+- [Max lore](/start/lore) - why there is a mascot at all

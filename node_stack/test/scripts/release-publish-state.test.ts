@@ -14,7 +14,7 @@ const temps = useAutoCleanupTempDirTracker(afterEach);
 const version = "2026.9.5";
 const sourceSha = "a".repeat(40);
 const pkg = (packageName: string) => ({ packageName, version });
-const corePackages = [pkg("@aurotrone/ai"), pkg("@aurotrone/gateway-protocol")];
+const corePackages = [pkg("@max/ai"), pkg("@max/gateway-protocol")];
 const npmOptions = { version, npmDistTag: "latest", plugins: [] };
 const distTags = (latest: string, beta = latest) => ({ latest, beta });
 function registry(name: string, versions = [version], tags = distTags(version)) {
@@ -25,7 +25,7 @@ function registry(name: string, versions = [version], tags = distTags(version)) 
   });
 }
 const githubOptions = {
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   releaseTag: `v${version}`,
   sourceSha,
   npmDistTag: "latest",
@@ -43,7 +43,7 @@ function workflowRun(id: number, status: string, display_title: string, run_atte
     display_title,
     run_attempt,
     event: "workflow_dispatch",
-    html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${id}`,
+    html_url: `https://github.com/max/Max/actions/runs/${id}`,
   };
 }
 const runInventory = (
@@ -58,7 +58,7 @@ const pluginOptions = {
     {
       extensionId: "example",
       packageDir: "extensions/example",
-      packageName: "@aurotrone/example",
+      packageName: "@max/example",
       version,
       channel: "stable",
       publishTag: "latest",
@@ -75,20 +75,20 @@ describe("release publication state", () => {
       vi.fn(async (input: string) => {
         requested.push(input);
         return input.endsWith(`/${version}`)
-          ? Response.json({ name: "aurotrone", version, dist: { integrity: "sha512-fixture" } })
-          : registry("aurotrone", ["2026.9.4"]);
+          ? Response.json({ name: "max", version, dist: { integrity: "sha512-fixture" } })
+          : registry("max", ["2026.9.4"]);
       }),
     );
 
     const result = await observeReleaseNpmState(npmOptions);
 
     expect(requested).toEqual([
-      "https://registry.npmjs.org/aurotrone",
-      `https://registry.npmjs.org/aurotrone/${version}`,
+      "https://registry.npmjs.org/max",
+      `https://registry.npmjs.org/max/${version}`,
     ]);
-    expect(result.publishedPackages).toEqual([pkg("aurotrone")]);
+    expect(result.publishedPackages).toEqual([pkg("max")]);
     expectGate(result.gates, {
-      id: "npm.package.aurotrone",
+      id: "npm.package.max",
       status: "WARN",
       message: expect.stringContaining("already published (npm-readback)"),
     });
@@ -112,12 +112,12 @@ describe("release publication state", () => {
         vi.fn(async (input: string) =>
           input.endsWith(`/${version}`)
             ? new Response("{}", { status: 404 })
-            : registry("@aurotrone/example", versions, distTags(latest, beta)),
+            : registry("@max/example", versions, distTags(latest, beta)),
         ),
       );
       const result = await observeReleaseNpmState(pluginOptions);
       expectGate(result.gates, {
-        id: "npm.package.@aurotrone/example",
+        id: "npm.package.@max/example",
         status: published === 1 ? "WARN" : "FAIL",
         ...(message
           ? { message: expect.stringContaining(message) }
@@ -140,7 +140,7 @@ describe("release publication state", () => {
         ...npmOptions,
         npmDecisions: [
           {
-            packageName: "aurotrone",
+            packageName: "max",
             packageVersion: version,
             plan: { channel: "stable", publishTag: "latest", mirrorDistTags: ["beta"] },
             decision,
@@ -153,7 +153,7 @@ describe("release publication state", () => {
       expect(fetch).not.toHaveBeenCalled();
       expect(result.publishedPackages.length).toBe(decision === "plan" ? 0 : 1);
       expect(result.gates.some((gate) => gate.status === "FAIL")).toBe(false);
-      expect(result.gates.find((gate) => gate.id === "npm.package.aurotrone")?.message).toContain(
+      expect(result.gates.find((gate) => gate.id === "npm.package.max")?.message).toContain(
         decision === "plan"
           ? "publication planned"
           : decision === "superseded"
@@ -168,16 +168,16 @@ describe("release publication state", () => {
     const git = fixtureGit(rootDir, "Fixture", "fixture@example.invalid", true);
     git("init", "--quiet");
     writeJsonFile(join(rootDir, "package.json"), {
-      name: "aurotrone",
+      name: "max",
       version,
-      dependencies: { "@aurotrone/ai": version },
+      dependencies: { "@max/ai": version },
     });
     writePublishablePluginFixture(rootDir, { version, publishTo: "both" });
     const writePackage = (name: string, packageVersion = version, publishToNpm?: boolean) =>
       writeJsonFile(join(rootDir, `packages/${name}/package.json`), {
-        name: `@aurotrone/${name}`,
+        name: `@max/${name}`,
         version: packageVersion,
-        ...(publishToNpm === undefined ? {} : { aurotrone: { release: { publishToNpm } } }),
+        ...(publishToNpm === undefined ? {} : { max: { release: { publishToNpm } } }),
       });
     writePackage("ai");
     writePackage("gateway-protocol", version, true);
@@ -185,7 +185,7 @@ describe("release publication state", () => {
     git("add", ".");
     git("commit", "--quiet", "-m", "test: frozen release fixture");
     const sha = git("rev-parse", "HEAD");
-    writeJsonFile(join(rootDir, "package.json"), { name: "aurotrone", version: "2026.9.6" });
+    writeJsonFile(join(rootDir, "package.json"), { name: "max", version: "2026.9.6" });
     writePublishablePluginFixture(rootDir, { version: "2026.9.6", publishTo: "both" });
     writePackage("ai", "2026.9.6");
 
@@ -200,8 +200,8 @@ describe("release publication state", () => {
     expect(packages.corePackages).toEqual(corePackages);
     expect(packages).toMatchObject({
       version,
-      npmPlugins: [pkg("@aurotrone/demo-plugin")],
-      aurohubPlugins: [pkg("@aurotrone/demo-plugin")],
+      npmPlugins: [pkg("@max/demo-plugin")],
+      aurohubPlugins: [pkg("@max/demo-plugin")],
     });
     expect(() => readPackages(sourceSha)).toThrow(`git fetch --no-tags origin ${sourceSha}`);
   });
@@ -222,9 +222,9 @@ describe("release publication state", () => {
       corePackages,
     });
     expect(requested.toSorted()).toEqual(
-      ["aurotrone", ...corePackages.map((entry) => entry.packageName)].toSorted(),
+      ["max", ...corePackages.map((entry) => entry.packageName)].toSorted(),
     );
-    expect(result.publishedPackages).toEqual([pkg("aurotrone"), ...corePackages]);
+    expect(result.publishedPackages).toEqual([pkg("max"), ...corePackages]);
     expect(result.gates.some((gate) => gate.status === "FAIL")).toBe(false);
   });
 });
@@ -241,7 +241,7 @@ function observeRuns(params: { workflow: string; title?: string; log?: string; c
     if (endpoint.includes("/releases?")) {
       return "[]";
     }
-    if (endpoint === "repos/aurotrone/aurotrone") {
+    if (endpoint === "repos/max/Max") {
       return JSON.stringify({ permissions: { push: true } });
     }
     if (endpoint.includes("/actions/workflows/")) {
@@ -289,7 +289,7 @@ describe("release concurrency observations", () => {
         if (endpoint.includes("/releases?")) {
           return "[]";
         }
-        if (endpoint === "repos/aurotrone/aurotrone") {
+        if (endpoint === "repos/max/Max") {
           return JSON.stringify({ permissions: { push: true } });
         }
         if (endpoint.includes("/actions/workflows/")) {
@@ -309,7 +309,7 @@ describe("release concurrency observations", () => {
       });
       const result = observeGitHub(runGh);
       expectGate(result.gates, {
-        id: `concurrency.aurotrone-release-publish.yml.${status === "PASS" ? "clear" : "123"}`,
+        id: `concurrency.max-release-publish.yml.${status === "PASS" ? "clear" : "123"}`,
         status,
       });
       expect(runGh.mock.calls.some(([args]) => args[1]?.includes("/plugin-aurohub-"))).toBe(false);
@@ -374,7 +374,7 @@ describe("release concurrency observations", () => {
       draft: false,
       prerelease: false,
       tag_name: `v${version}`,
-      html_url: `https://github.com/aurotrone/aurotrone/releases/tag/v${version}`,
+      html_url: `https://github.com/max/Max/releases/tag/v${version}`,
       target_commitish: sourceSha,
       body: "Published release notes",
       assets: [{ name: "dependency-evidence.zip" }],

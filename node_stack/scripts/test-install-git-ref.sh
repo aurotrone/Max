@@ -24,7 +24,7 @@ fi
 
 installer="$2"
 scenario="$3"
-export AUROTRONE_INSTALL_CLI_SH_NO_RUN=1 AUROTRONE_INSTALL_SH_NO_RUN=1
+export MAX_INSTALL_CLI_SH_NO_RUN=1 MAX_INSTALL_SH_NO_RUN=1
 # shellcheck source=/dev/null
 source "$installer"
 install_node() { :; }
@@ -91,11 +91,11 @@ printf 'main\n' > "$seed/state.txt"
 command git -C "$seed" commit -qam main
 if [[ "$scenario" == branch || "$scenario" == main ]]; then
   if [[ "$scenario" == main ]]; then
-    AUROTRONE_VERSION=main
+    MAX_VERSION=main
     expected="$(command git -C "$seed" rev-parse HEAD)"
     command git clone -q --depth 1 --branch "$ref" "file://$seed" "$repo"
   else
-    AUROTRONE_VERSION=release-test
+    MAX_VERSION=release-test
     command git -C "$seed" branch release-test "$expected"
     command git clone -q --no-tags --branch release-test "file://$seed" "$repo"
     printf 'unpublished\n' > "$repo/local-note"
@@ -112,7 +112,7 @@ if [[ "$scenario" == branch || "$scenario" == main ]]; then
     exit 73
   }
   set +e
-  (set -e; install_aurotrone_from_git "$repo") > "$work/reinstall.log" 2>&1
+  (set -e; install_max_from_git "$repo") > "$work/reinstall.log" 2>&1
   result=$?
   set -e
   [[ "$result" == 73 ]] || { cat "$work/reinstall.log"; exit 1; }
@@ -143,12 +143,12 @@ if [[ "$scenario" == full ]]; then
   git -C "$repo" config status.showUntrackedFiles no
   ensure_node() { exit 90; }
   ensure_pnpm() { exit 90; }
-  PREFIX="$repo/.aurotrone"
+  PREFIX="$repo/.max"
   mkdir -p "$PREFIX/tools"
-  for local_file in .aurotrone/tools/local-note state.txt; do
+  for local_file in .max/tools/local-note state.txt; do
     echo keep > "$repo/$local_file"
     result=0
-    (AUROTRONE_VERSION="$expected"; install_aurotrone_from_git "$repo") > "$work/dirty.log" 2>&1 || result=$?
+    (MAX_VERSION="$expected"; install_max_from_git "$repo") > "$work/dirty.log" 2>&1 || result=$?
     [[ "$result" == 1 ]] && grep -Fq "$expected" "$work/dirty.log" || { cat "$work/dirty.log"; exit 1; }
     [[ "$(git -C "$repo" rev-parse HEAD)" == "$original" && "$(cat "$repo/$local_file")" == keep ]] || exit 1
     if [[ "$local_file" == state.txt ]]; then
@@ -163,7 +163,7 @@ if [[ "$scenario" == full ]]; then
       set +e
       (
         set -e
-        PREFIX="$work/nested/.aurotrone"
+        PREFIX="$work/nested/.max"
         install_node() {
           mkdir -p "$(node_dir)/bin"
           touch "$(node_bin)"
@@ -178,17 +178,17 @@ if [[ "$scenario" == full ]]; then
       ) > "$work/nested.log" 2>&1
       result=$?
       set -e
-      [[ "$result" == 73 && -f "$work/nested/.aurotrone/tools/node/bin/node" &&
+      [[ "$result" == 73 && -f "$work/nested/.max/tools/node/bin/node" &&
         "$(git -C "$work/nested" rev-parse HEAD)" == "$target" ]] || { cat "$work/nested.log"; exit 1; }
     done
-    touch "$work/nested/.aurotrone/tools/node/bin/personal"
-    [[ "$(git -C "$work/nested" status --porcelain --untracked-files=all)" == '?? .aurotrone/tools/node-v26.12.1/bin/personal' ]] || exit 1
+    touch "$work/nested/.max/tools/node/bin/personal"
+    [[ "$(git -C "$work/nested" status --porcelain --untracked-files=all)" == '?? .max/tools/node-v26.12.1/bin/personal' ]] || exit 1
   fi
 fi
 requested="$ref"
 [[ "$scenario" != missing ]] || requested=v404
 result=0
-(set -e; checkout_git_aurotrone_ref "$repo" "$requested") > "$work/output" 2>&1 || result=$?
+(set -e; checkout_git_max_ref "$repo" "$requested") > "$work/output" 2>&1 || result=$?
 cat "$work/output"
 if grep -Eq 'synthetic-password|synthetic-query|synthetic-header|synthetic-cookie' "$work/output"; then
   echo 'FAIL: credentials leaked in Git diagnostics' >&2
@@ -243,8 +243,8 @@ if [[ "$scenario" == full ]]; then
   for repo in "$repo" "$work/linked"; do
     printf '{"type":"module"}\n' > "$repo/package.json"
     cp "$(dirname "$0")/../release-launcher-forward.mjs" "$repo/release-launcher-forward.mjs"
-    marker="$repo/.aurotrone-launcher"
-    [[ ! -d "$repo/.git" ]] || marker="$repo/.git/aurotrone-launcher"
+    marker="$repo/.max-launcher"
+    [[ ! -d "$repo/.git" ]] || marker="$repo/.git/max-launcher"
     printf '%s\n' "$work/launcher.mjs" > "$marker"
     build_mode=valid
     run_pnpm -C "$repo" build
@@ -252,7 +252,7 @@ if [[ "$scenario" == full ]]; then
     for build_mode in valid failed invalid; do
       printf '%s\n' "$work/launcher.mjs" > "$marker"
       set +e
-      (set -e; AUROTRONE_VERSION="$expected"; install_aurotrone_from_git "$repo") > "$work/reinstall.log" 2>&1
+      (set -e; MAX_VERSION="$expected"; install_max_from_git "$repo") > "$work/reinstall.log" 2>&1
       result=$?
       set -e
       if [[ "$build_mode" != valid ]]; then
@@ -260,8 +260,8 @@ if [[ "$scenario" == full ]]; then
         [[ "$("$node_bin" "$repo/dist/entry.js" --version)" == previous-release ]] || exit 1
       else
         [[ "$result" == 0 ]] || { cat "$work/reinstall.log"; exit 1; }
-        wrapper="$PREFIX/bin/aurotrone"
-        [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/aurotrone"
+        wrapper="$PREFIX/bin/max"
+        [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/max"
         [[ "$("$wrapper" --version)" == requested-checkout ]] || { cat "$work/reinstall.log"; exit 1; }
         [[ "$("$node_bin" "$work/launcher.mjs" --version)" == previous-release ]] || exit 1
       fi

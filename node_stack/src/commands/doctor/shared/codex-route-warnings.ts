@@ -1,15 +1,15 @@
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeFastMode,
   normalizeOptionalLowercaseString as normalizeString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   isAgentRuntimeModelParam,
   resolveModelExtraParamSources,
 } from "../../../agents/model-extra-params.js";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { detectWindowsSpawnCommandInlineArgs } from "../../../plugin-sdk/windows-spawn.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import { rewriteConfigModelRefs } from "./codex-route-config-repair.js";
@@ -36,7 +36,7 @@ import { rewriteKnownModelRefs } from "./legacy-config-migrations.runtime.models
 import { migrateLegacyRuntimeModelRef } from "./legacy-runtime-model-providers.js";
 
 export function resolveKnownModelRefMigrationTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   ref: string,
 ): string | undefined {
   const blockedModelIdentities = new Set(
@@ -55,8 +55,8 @@ function formatDisabledCodexPluginWarning(params: {
   repairBlocked: boolean;
 }): string {
   const fixHint = params.repairBlocked
-    ? "- Enable plugins.entries.codex and plugin loading, and remove `codex` from plugins.deny; or set the affected OpenAI models to an Aurotrone runtime policy."
-    : "- Run `aurotrone doctor --fix`: it enables plugins.entries.codex, or set the affected OpenAI models to an Aurotrone runtime policy.";
+    ? "- Enable plugins.entries.codex and plugin loading, and remove `codex` from plugins.deny; or set the affected OpenAI models to an Max runtime policy."
+    : "- Run `max doctor --fix`: it enables plugins.entries.codex, or set the affected OpenAI models to an Max runtime policy.";
   return [
     "- Codex runtime is selected, but the Codex plugin is disabled.",
     ...params.hits.map(
@@ -67,7 +67,7 @@ function formatDisabledCodexPluginWarning(params: {
   ].join("\n");
 }
 
-function readCodexPluginConfig(cfg: AurotroneConfig) {
+function readCodexPluginConfig(cfg: MaxConfig) {
   const plugins = asMutableRecord(cfg.plugins);
   const entries = asMutableRecord(plugins?.entries);
   const codex = asMutableRecord(entries?.codex);
@@ -75,7 +75,7 @@ function readCodexPluginConfig(cfg: AurotroneConfig) {
 }
 
 function collectCodexAppServerCommandWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   advisories?: string[],
 ): string[] {
   const config = readCodexPluginConfig(cfg);
@@ -96,9 +96,9 @@ function collectCodexAppServerCommandWarnings(
     : [];
   (advisories ?? warnings).push(
     [
-      "- Custom Codex app-server command bypasses Aurotrone's managed exact-version binary.",
+      "- Custom Codex app-server command bypasses Max's managed exact-version binary.",
       "- plugins.entries.codex.config.appServer.command: Doctor did not execute, inspect, or rewrite this command.",
-      "- Remove the override to use managed Codex startup, or verify the custom binary matches the Codex version bundled with this Aurotrone release.",
+      "- Remove the override to use managed Codex startup, or verify the custom binary matches the Codex version bundled with this Max release.",
     ].join("\n"),
   );
   return warnings;
@@ -118,7 +118,7 @@ function ownValues(record: Record<string, unknown>, keys: readonly string[]): un
   return keys.filter((key) => Object.hasOwn(record, key)).map((key) => record[key]);
 }
 
-function modelUsesCodexForEveryAgent(cfg: AurotroneConfig, modelRef: string): boolean {
+function modelUsesCodexForEveryAgent(cfg: MaxConfig, modelRef: string): boolean {
   const parsed = parseCodexRouteModelRef(modelRef);
   if (!parsed || parsed.modelId === "*") {
     return false;
@@ -137,7 +137,7 @@ function modelUsesCodexForEveryAgent(cfg: AurotroneConfig, modelRef: string): bo
 }
 
 function collectCodexModelParamHits(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): CodexModelParamHit[] {
   const hits: CodexModelParamHit[] = [];
@@ -209,8 +209,8 @@ function collectCodexModelParamHits(
 
 function formatCodexModelParamWarning(hits: readonly CodexModelParamHit[]): string {
   const fixHint = hits.some((hit) => hit.removable)
-    ? '- Run `aurotrone doctor --fix` to remove only redundant priority service-tier params; remove any remaining params or set the affected route\'s agentRuntime.id to "aurotrone".'
-    : '- Remove these params or set the affected route\'s agentRuntime.id to "aurotrone"; Doctor cannot migrate them without changing behavior.';
+    ? '- Run `max doctor --fix` to remove only redundant priority service-tier params; remove any remaining params or set the affected route\'s agentRuntime.id to "max".'
+    : '- Remove these params or set the affected route\'s agentRuntime.id to "max"; Doctor cannot migrate them without changing behavior.';
   return [
     "- Explicit native Codex model routes cannot reproduce authored request transport parameters.",
     ...hits.map(
@@ -225,7 +225,7 @@ function formatCodexModelParamWarning(hits: readonly CodexModelParamHit[]): stri
   ].join("\n");
 }
 
-function repairRedundantCodexServiceTiers(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
+function repairRedundantCodexServiceTiers(cfg: MaxConfig, env?: NodeJS.ProcessEnv) {
   const removable = collectCodexModelParamHits(cfg, env).filter((hit) => hit.removable);
   if (removable.length === 0) {
     return { config: cfg, changes: [] };
@@ -246,7 +246,7 @@ function repairRedundantCodexServiceTiers(cfg: AurotroneConfig, env?: NodeJS.Pro
 }
 
 export function collectCodexRuntimeCompatibilityWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env?: NodeJS.ProcessEnv,
   advisories?: string[],
 ): string[] {
@@ -261,7 +261,7 @@ export function collectCodexRuntimeCompatibilityWarnings(
   return warnings;
 }
 
-function collectCodexComputerUseWarnings(cfg: AurotroneConfig): string[] {
+function collectCodexComputerUseWarnings(cfg: MaxConfig): string[] {
   const config = readCodexPluginConfig(cfg);
   const computerUse = asMutableRecord(config?.computerUse);
   if (!computerUse) {
@@ -297,7 +297,7 @@ function collectCodexComputerUseWarnings(cfg: AurotroneConfig): string[] {
 }
 
 export function collectCodexRouteWarnings(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   blockedProviderPlan?: BlockedLegacyOpenAICodexProviderPlan;
   advisories?: string[];
@@ -318,7 +318,7 @@ export function collectCodexRouteWarnings(params: {
       [
         "- Legacy `codex/*` and `openai-codex/*` model refs should be rewritten to `openai/*`.",
         ...hits.map((hit) => `- ${hit.path}: ${hit.model} should become ${hit.canonicalModel}.`),
-        "- Run `aurotrone doctor --fix`: it rewrites configured model refs and stale sessions to `openai/*`, and moves Codex intent to provider/model runtime policy.",
+        "- Run `max doctor --fix`: it rewrites configured model refs and stale sessions to `openai/*`, and moves Codex intent to provider/model runtime policy.",
       ].join("\n"),
     );
   }
@@ -334,11 +334,11 @@ export function collectCodexRouteWarnings(params: {
 }
 
 export function maybeRepairCodexRoutes(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   env?: NodeJS.ProcessEnv;
   blockedProviderPlan?: BlockedLegacyOpenAICodexProviderPlan;
 }): {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   warnings: string[];
   advisories: string[];
   changes: string[];

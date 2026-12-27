@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { operatorStandingGrantPublication } from "../../gateway/operator-approval-store.publication.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { jsonSetPath, jsonValue } from "../../infra/database-engine/json-values.js";
@@ -12,7 +12,7 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { normalizeSqliteNumber as normalizeNumber } from "../../infra/sqlite-number.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import { normalizeCronJobInput } from "../normalize.js";
 import { getInvalidPersistedCronJobReason } from "../persisted-shape.js";
 import { tryCronScheduleIdentity } from "../schedule-identity.js";
@@ -584,7 +584,7 @@ export function deleteCronJobRowInDatabase(
 export function revokeCronJobStandingGrants(
   db: EngineConnection,
   jobId: string,
-  revokedBy: "cron-job-deleted" | "aurotrone-id-reset",
+  revokedBy: "cron-job-deleted" | "max-id-reset",
 ): void {
   if (tableExists(db, "operator_approval_standing_grants")) {
     const revoked = executeSqliteQuerySync(
@@ -597,7 +597,7 @@ export function revokeCronJobStandingGrants(
         .returningAll(),
     );
     if (
-      revokedBy === "aurotrone-id-reset" &&
+      revokedBy === "max-id-reset" &&
       revoked.rows.length > 0 &&
       executeSqliteQuerySync(
         db,

@@ -9,7 +9,7 @@ scenario:
       - channels.qa-channel-final-reply
     secondary: [agent-runtime.failure-recovery-retry-policy]
   regressionRefs:
-    - aurotrone/aurotrone#118274
+    - max/Max#118274
   gatewayConfigPatch:
     tools:
       codeMode:
@@ -67,7 +67,7 @@ flow:
               kind: group
             senderId: qa-driver
             senderName: QA Driver
-            text: "@aurotrone Failed tool terminal recovery QA check: read the missing workspace file, then respond with exact marker: `QA-FAILED-TOOL-FINALIZED-OK`."
+            text: "@max Failed tool terminal recovery QA check: read the missing workspace file, then respond with exact marker: `QA-FAILED-TOOL-FINALIZED-OK`."
           saveAs: inbound
         - set: inboundEvents
           value:

@@ -1,6 +1,6 @@
-import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription-session";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { PluginCapabilityCatalogHostContext } from "max/plugin-sdk/plugin-entry";
+import type { RealtimeTranscriptionProviderPlugin } from "max/plugin-sdk/realtime-transcription-session";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   XAI_TRANSCRIPTION_ENCODINGS,
   createXaiRealtimeTranscriptionProviderMetadata,
@@ -92,7 +92,7 @@ export function buildXaiRealtimeTranscriptionProvider(
             );
           if (!apiKey) {
             throw new Error(
-              "xAI credentials missing for realtime STT. Sign in with `aurotrone onboard --auth-choice xai-oauth`, or run `aurotrone onboard --auth-choice xai-api-key`, or set XAI_API_KEY.",
+              "xAI credentials missing for realtime STT. Sign in with `max onboard --auth-choice xai-oauth`, or run `max onboard --auth-choice xai-api-key`, or set XAI_API_KEY.",
             );
           }
           return { Authorization: `Bearer ${apiKey}`, ...xaiUserAgentHeaderFor(baseUrl) };

@@ -33,8 +33,8 @@ const domainExamples = [
 ];
 
 it("retains nested inference commands and aliases for completion without loading execution runtimes", async () => {
-  const program = new Command().name("aurotrone");
-  await registerCapabilityCli(program, ["node", "aurotrone", "completion", "--shell", "bash"]);
+  const program = new Command().name("max");
+  await registerCapabilityCli(program, ["node", "max", "completion", "--shell", "bash"]);
   const { descendants } = collectShellCompletionCommandTree(program);
   for (const name of ["infer", "capability"]) {
     for (const { args, option } of domainExamples) {

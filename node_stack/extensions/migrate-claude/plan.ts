@@ -5,14 +5,14 @@ import {
   createMigrationManualItem,
   hasMigrationConfigPatchConflict,
   MIGRATION_REASON_TARGET_EXISTS,
-} from "aurotrone/plugin-sdk/migration";
-import { resolvePlannedMigrationTargets } from "aurotrone/plugin-sdk/migration-runtime";
+} from "max/plugin-sdk/migration";
+import { resolvePlannedMigrationTargets } from "max/plugin-sdk/migration-runtime";
 import type {
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { asNonArrayRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { asNonArrayRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { readJsonObject, sanitizeName } from "./helpers.js";
 import { buildMemoryItems } from "./memory.js";
 import { buildSkillItems } from "./skills.js";
@@ -186,7 +186,7 @@ export async function buildClaudePlan(ctx: MigrationProviderContext): Promise<Mi
         [
           "hooks",
           "Claude hooks were found but are not enabled automatically.",
-          "Review hook commands before recreating equivalent Aurotrone automation.",
+          "Review hook commands before recreating equivalent Max automation.",
         ],
         [
           "permissions",
@@ -196,7 +196,7 @@ export async function buildClaudePlan(ctx: MigrationProviderContext): Promise<Mi
         [
           "env",
           "Claude environment defaults were found but are not copied automatically.",
-          "Move non-secret values manually and store credentials through Aurotrone credential flows.",
+          "Move non-secret values manually and store credentials through Max credential flows.",
         ],
       ] as const) {
         if (settingsPath && settings[key] !== undefined) {
@@ -252,7 +252,7 @@ export async function buildClaudePlan(ctx: MigrationProviderContext): Promise<Mi
       : []),
     ...(items.some((item) => item.kind === "archive")
       ? [
-          "Some Claude files are archive-only. They will be copied into the migration report for manual review, not loaded into Aurotrone.",
+          "Some Claude files are archive-only. They will be copied into the migration report for manual review, not loaded into Max.",
         ]
       : []),
     ...(items.some((item) => item.kind === "manual")
@@ -266,7 +266,7 @@ export async function buildClaudePlan(ctx: MigrationProviderContext): Promise<Mi
     summary: summarizeMigrationItems(items),
     items,
     warnings,
-    nextSteps: memoryOnly ? [] : ["Run aurotrone doctor after applying the migration."],
+    nextSteps: memoryOnly ? [] : ["Run max doctor after applying the migration."],
     metadata: { agentDir: targets.agentDir },
   };
 }

@@ -3,12 +3,12 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function resolvePluginActivationSourceConfig(params: {
-  config?: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
-}): AurotroneConfig {
+  config?: MaxConfig;
+  activationSourceConfig?: MaxConfig;
+}): MaxConfig {
   if (params.activationSourceConfig !== undefined) {
     return params.activationSourceConfig;
   }

@@ -63,7 +63,7 @@ const createTransport = vi.hoisted(
 
 const mocks = vi.hoisted(() => ({
   captureRuntimeParityCell: vi.fn(
-    async (params: { runtime: "aurotrone" | "codex"; wallClockMs: number }) =>
+    async (params: { runtime: "max" | "codex"; wallClockMs: number }) =>
       runtimeCell(params.runtime, params.wallClockMs),
   ),
   disposeRegisteredAgentHarnesses: vi.fn(async () => {}),
@@ -72,7 +72,7 @@ const mocks = vi.hoisted(() => ({
     release: vi.fn(async () => {}),
   })),
   startQaGatewayChild: vi.fn(async (params: { repoRoot: string }) => ({
-    runtimeEnv: { AUROTRONE_STATE_DIR: params.repoRoot },
+    runtimeEnv: { MAX_STATE_DIR: params.repoRoot },
     baseUrl: "http://127.0.0.1:18789",
     token: "qa-test-token",
     cfg: {},
@@ -83,10 +83,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
+vi.mock("max/plugin-sdk/agent-harness", () => ({
   disposeRegisteredAgentHarnesses: mocks.disposeRegisteredAgentHarnesses,
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
 // mock-isolation: lifecycle cleanup uses synthetic transports, not live Crabline clients.
@@ -180,7 +180,7 @@ async function runCleanupTestSuite(params: {
     transportId: "qa-channel",
     fastMode: true,
     startLab: async () => params.lab,
-    runtimePair: ["aurotrone", "codex"],
+    runtimePair: ["max", "codex"],
   });
 }
 
@@ -214,10 +214,10 @@ async function runFlow(scenarios: Parameters<typeof childResult>[1], params: QaS
 
 async function runParityProjection(
   scenario: ReturnType<typeof makeQaSuiteTestScenario>,
-  executions: Record<"aurotrone" | "codex", RuntimeParityScenarioExecution>,
+  executions: Record<"max" | "codex", RuntimeParityScenarioExecution>,
 ) {
   const runScenario = vi.spyOn(suite, "runQaSuiteScenarioDefinitionForRuntime");
-  for (const runtime of ["aurotrone", "codex"] as const) {
+  for (const runtime of ["max", "codex"] as const) {
     const execution = executions[runtime];
     runScenario.mockResolvedValueOnce({
       name: scenario.title,
@@ -230,7 +230,7 @@ async function runParityProjection(
   const result = await runFlow([scenario], {
     channelId: "telegram",
     channelDriver: "crabline",
-    runtimePair: ["aurotrone", "codex"],
+    runtimePair: ["max", "codex"],
   });
   return result.scenarios[0]!;
 }
@@ -240,9 +240,9 @@ describe("QA suite runtime parity result projection", () => {
     const failed = await runParityProjection(
       { ...makeQaSuiteTestScenario("runtime-tool-read"), title: "Runtime tool fixture — read" },
       {
-        aurotrone: {
+        max: {
           status: "skip",
-          cell: runtimeCell("aurotrone"),
+          cell: runtimeCell("max"),
           details: "implementation unavailable",
         },
         codex: {
@@ -269,7 +269,7 @@ describe("QA suite runtime parity result projection", () => {
       summary.scenarios[1] = await runParityProjection(
         { ...makeQaSuiteTestScenario(catalogScenario.id), title: catalogScenario.title },
         {
-          aurotrone: { status: bothSkipped ? "skip" : "pass", cell: captured.cells.aurotrone },
+          max: { status: bothSkipped ? "skip" : "pass", cell: captured.cells.max },
           codex: {
             status: "skip",
             details: knownGap
@@ -283,7 +283,7 @@ describe("QA suite runtime parity result projection", () => {
       expect(report.pass).toBe(pass);
       expect(report.scenarios[1]).toMatchObject({
         status: pass ? "pass" : "fail",
-        aurotroneStatus: bothSkipped ? "skip" : "pass",
+        maxStatus: bothSkipped ? "skip" : "pass",
         codexStatus: "skip",
         drift: pass ? "structural" : "failure-mode",
       });
@@ -305,7 +305,7 @@ describe("QA suite runtime parity result projection", () => {
     summary.scenarios[1] = await runParityProjection(
       { ...makeQaSuiteTestScenario(scenarioId), title: scenario.name },
       {
-        aurotrone: { status: "pass", cell: cells.aurotrone },
+        max: { status: "pass", cell: cells.max },
         codex: { status: "pass", cell: cells.codex },
       },
     );
@@ -411,7 +411,7 @@ describe("runtime parity suite transport cleanup", () => {
   it.each([true, false])(
     "preserves runtime preparation publication ownership with parity=%s",
     async (parity) => {
-      vi.stubEnv("AUROTRONE_QA_SUITE_PROGRESS", "1");
+      vi.stubEnv("MAX_QA_SUITE_PROGRESS", "1");
       const scenario = makeQaSuiteTestScenario("runtime-cleanup");
       const labs = Array.from({ length: parity ? 3 : 1 }, () => createTestLab());
       const startLab = vi.fn<() => Promise<QaLabServerHandle>>();
@@ -431,7 +431,7 @@ describe("runtime parity suite transport cleanup", () => {
         channelDriver: "crabline",
         scenarioIds: [scenario.id],
         startLab,
-        ...(parity ? { runtimePair: ["aurotrone", "codex"] } : {}),
+        ...(parity ? { runtimePair: ["max", "codex"] } : {}),
       });
 
       const completionLines = stderrWrite.mock.calls

@@ -2,17 +2,17 @@ import "../../test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resolveDatabasePathKey } from "../../infra/sqlite-worker-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -37,11 +37,11 @@ import type { InternalSessionEntry } from "./types.js";
 
 const tempDirs = createTempDirTracker();
 function makeScope(prefix: string, sessionKey: string) {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make(prefix) };
+  const env = { MAX_STATE_DIR: tempDirs.make(prefix) };
   return {
     agentId: "main",
     sessionKey,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveMaxAgentSqlitePath({ agentId: "main", env }),
     env,
   };
 }
@@ -59,14 +59,14 @@ function withoutHostIo(run: () => void) {
   }
 }
 
-function beginOtherAgentDeletion(env: { AUROTRONE_STATE_DIR: string }) {
+function beginOtherAgentDeletion(env: { MAX_STATE_DIR: string }) {
   beginAgentDeletionJournal(
     {
       agentId: "other",
       operationId: "delete-other",
-      agentDir: path.join(env.AUROTRONE_STATE_DIR, "agents", "other", "agent"),
-      workspaceDir: path.join(env.AUROTRONE_STATE_DIR, "workspace-other"),
-      sessionsDir: path.join(env.AUROTRONE_STATE_DIR, "agents", "other", "sessions"),
+      agentDir: path.join(env.MAX_STATE_DIR, "agents", "other", "agent"),
+      workspaceDir: path.join(env.MAX_STATE_DIR, "workspace-other"),
+      sessionsDir: path.join(env.MAX_STATE_DIR, "agents", "other", "sessions"),
       deleteFiles: true,
     },
     { env },
@@ -85,7 +85,7 @@ it.each<{ change: string; patch: Partial<InternalSessionEntry>; current: boolean
     const { env } = scope;
     const initial: InternalSessionEntry = { sessionId: "same", updatedAt: 1, execHost: "node" };
     replaceSessionEntrySync(scope, initial);
-    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeMaxAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     let changed = false;
     // oxlint-disable-next-line typescript/unbound-method -- forwarding preserves the worker receiver.
     const emit = Worker.prototype.emit;
@@ -258,7 +258,7 @@ it.skipIf(process.platform === "win32").each(["before preparation", "during prep
     const scope = makeScope("entry-current-replacement-", "agent:main:entry-current");
     const original = { sessionId: "selected", updatedAt: 1 };
     replaceSessionEntrySync(scope, original);
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: scope.agentId,
       path: scope.storePath,
       env: scope.env,
@@ -266,7 +266,7 @@ it.skipIf(process.platform === "win32").each(["before preparation", "during prep
     const check = await captureSessionEntryCurrentCheckAsyncInternal(scope);
     const foreignPath = `${scope.storePath}.foreign`;
     const originalPath = `${scope.storePath}.original`;
-    const foreign = openAurotroneAgentDatabase({
+    const foreign = openMaxAgentDatabase({
       agentId: scope.agentId,
       path: foreignPath,
       env: scope.env,
@@ -484,7 +484,7 @@ it("keeps tentative conversation authority local to native commit and rollback",
     expectConversationCurrentWithoutSql(check, true);
     const rollback = new Error("Roll back the synthetic route");
     expect(() =>
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         () => {
           replaceSessionEntrySync(competitor, conversationEntry("competitor", 20));
           expectConversationCurrentWithoutSql(check, false);
@@ -504,7 +504,7 @@ it("keeps tentative conversation authority local to native commit and rollback",
 it("revokes cold conversation authority when its database reader is retired", async () => {
   const scope = makeScope("conversation-current-retirement-", "agent:main:chosen");
   await replaceSessionEntry(scope, conversationEntry("chosen", 10));
-  await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+  await closeMaxAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
   const check = await captureSessionEntryCurrentCheckAsyncInternal({
     ...scope,
     matchGeneration: false,
@@ -512,7 +512,7 @@ it("revokes cold conversation authority when its database reader is retired", as
   });
   try {
     expectConversationCurrentWithoutSql(check, true);
-    await closeAurotroneAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
+    await closeMaxAgentDatabaseByPathAsync(scope.storePath, scope.agentId);
     expectConversationCurrentWithoutSql(check, false);
   } finally {
     check.release();
@@ -531,7 +531,7 @@ it.each([
     const foreign = {
       agentId: "other",
       sessionKey: "agent:other:foreign",
-      storePath: resolveAurotroneAgentSqlitePath({ agentId: "other", env }),
+      storePath: resolveMaxAgentSqlitePath({ agentId: "other", env }),
       env,
     };
     await replaceSessionEntry(scope, conversationEntry("chosen", 10));
@@ -582,7 +582,7 @@ it.each([
       if (native) {
         const rollback = new Error("roll back first foreign conversation");
         expect(() =>
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             () => {
               replaceSessionEntrySync(foreign, conversationEntry("foreign", 30));
               assertBinding(foreign.sessionKey);

@@ -20,8 +20,8 @@ type FrameSample = {
 };
 
 type SamplerWindow = Window & {
-  aurotroneSendFrameSamples?: FrameSample[];
-  aurotroneSendFrameSamplerStop?: () => void;
+  maxSendFrameSamples?: FrameSample[];
+  maxSendFrameSamplerStop?: () => void;
 };
 
 const PROBE_TEXT = "Flicker probe message 4242";
@@ -35,9 +35,9 @@ async function startFrameSampler(page: Page, probeText = PROBE_TEXT): Promise<vo
   await page.evaluate((text) => {
     const win = window as SamplerWindow;
     const frames: FrameSample[] = [];
-    win.aurotroneSendFrameSamples = frames;
+    win.maxSendFrameSamples = frames;
     let running = true;
-    win.aurotroneSendFrameSamplerStop = () => {
+    win.maxSendFrameSamplerStop = () => {
       running = false;
     };
     const sample = () => {
@@ -70,14 +70,14 @@ async function startFrameSampler(page: Page, probeText = PROBE_TEXT): Promise<vo
 }
 
 function readFrames(page: Page) {
-  return page.evaluate(() => (window as SamplerWindow).aurotroneSendFrameSamples ?? []);
+  return page.evaluate(() => (window as SamplerWindow).maxSendFrameSamples ?? []);
 }
 
 async function stopFrameSampler(page: Page): Promise<FrameSample[]> {
   return page.evaluate(() => {
     const win = window as SamplerWindow;
-    win.aurotroneSendFrameSamplerStop?.();
-    return win.aurotroneSendFrameSamples ?? [];
+    win.maxSendFrameSamplerStop?.();
+    return win.maxSendFrameSamples ?? [];
   });
 }
 
@@ -98,7 +98,7 @@ function historyMessage<T extends { seq: number }>(
   metadata: T,
   timestamp = Date.now(),
 ) {
-  return { role, content: [{ type: "text", text }], timestamp, __aurotrone: metadata };
+  return { role, content: [{ type: "text", text }], timestamp, __max: metadata };
 }
 
 const BASE_HISTORY = [historyMessage("assistant", "Ready.", { seq: 1 }, Date.now() - 5_000)];
@@ -177,7 +177,7 @@ async function finishRunAndSettle(
   page: Page,
   gateway: MockGatewayControls,
   runId: string,
-  userEcho: { __aurotrone: { id: string } },
+  userEcho: { __max: { id: string } },
   options?: { releaseHeldHistory: true },
 ): Promise<FrameSample[]> {
   const finalMessageId = "pending-handoff-final-1";
@@ -211,7 +211,7 @@ async function finishRunAndSettle(
     .toBeGreaterThan(historyRequestsBeforeTerminal);
   await expect
     .poll(
-      () => page.locator(`.chat-bubble[data-entry-id="${userEcho["__aurotrone"].id}"]`).count(),
+      () => page.locator(`.chat-bubble[data-entry-id="${userEcho["__max"].id}"]`).count(),
       {
         timeout: 10_000,
       },
@@ -227,7 +227,7 @@ function userMessage(runId: string, text = PROBE_TEXT) {
 
 function captureProof(page: Page) {
   return async (filename: string) => {
-    if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim()) {
+    if (process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim()) {
       await page.screenshot({ path: path.join(suite.artifactDir, filename) });
     }
   };
@@ -239,7 +239,7 @@ function isHealthyImageFrame(frame: FrameSample): boolean {
 
 suite.define(() => {
   it("retires only the local user when older history arrives beside a pending assistant fallback", async () => {
-    const proofDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim()
+    const proofDir = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim()
       ? suite.artifactDir
       : undefined;
     const sessionId = "pending-assistant-visual-session";
@@ -327,7 +327,7 @@ suite.define(() => {
         });
         await page.locator(".chat-bubble").getByText(fallback, { exact: true }).waitFor();
         await gateway.emitGatewayEvent("chat", { sessionKey: "main", runId, state: "final" });
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         const readQualification = () =>
           pane.evaluate((element) => {
             const state = (
@@ -336,8 +336,8 @@ suite.define(() => {
             return state.chatMessages.map((message) => ({
               role: message.role,
               content: message.content,
-              metadata: message["__aurotrone"],
-              fallback: message.aurotroneStreamFallback,
+              metadata: message["__max"],
+              fallback: message.maxStreamFallback,
             }));
           });
         await expect.poll(readQualification).toEqual(
@@ -464,7 +464,7 @@ suite.define(() => {
           ].map((message, offset) =>
             Object.assign(message, {
               timestamp: timestamp + seq + offset,
-              __aurotrone: { id: `entry-${seq + offset}`, seq: seq + offset, runId: executionRunId },
+              __max: { id: `entry-${seq + offset}`, seq: seq + offset, runId: executionRunId },
             }),
           );
         }).flat();
@@ -548,7 +548,7 @@ suite.define(() => {
   });
 
   it("does not replay a retired user bubble after a later history page omits it", async () => {
-    const proofDir = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim()
+    const proofDir = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim()
       ? suite.artifactDir
       : undefined;
     await suite.withPage(
@@ -625,7 +625,7 @@ suite.define(() => {
         } else {
           await gateway.setHistoryMessages([...BASE_HISTORY, echo]);
           const historyCount = (await gateway.getRequests("chat.history")).length;
-          await emitSessionMessage(gateway, echo, echo["__aurotrone"].id, 2, [runId], {
+          await emitSessionMessage(gateway, echo, echo["__max"].id, 2, [runId], {
             clientRunId: runId,
           });
           await expect
@@ -651,7 +651,7 @@ suite.define(() => {
                   source: { type: "url", url: ONE_PIXEL_PNG_DATA_URL },
                 },
               ],
-              __aurotrone: { ...echo["__aurotrone"], id: imageEntryId, runId: "queued-execution" },
+              __max: { ...echo["__max"], id: imageEntryId, runId: "queued-execution" },
             }
           : echo;
         const frames = await finishRunAndSettle(

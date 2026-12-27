@@ -5,7 +5,7 @@ missing entry. It returns a canonical existing prefix and the unprocessed
 suffix separately, including dangling symlink targets.
 
 ```ts
-import { resolvePathPrefix, type ResolvedPathPrefix } from "@aurotrone/fs-safe/advanced";
+import { resolvePathPrefix, type ResolvedPathPrefix } from "@max/fs-safe/advanced";
 
 const observed: ResolvedPathPrefix = await resolvePathPrefix("/srv/data/future/file.json");
 // When /srv/data exists but future does not:

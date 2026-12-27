@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../../secrets/runtime-state.js";
 import { getActiveRuntimeWebToolsMetadataFromState } from "../../secrets/runtime-web-tools-state.js";
 import type { RuntimeWebToolsMetadata } from "../../secrets/runtime-web-tools.types.js";
@@ -6,7 +6,7 @@ import type { RuntimeWebToolsMetadata } from "../../secrets/runtime-web-tools.ty
 type WebProviderKind = "fetch" | "search";
 
 export function resolveWebToolRuntimeContext<Kind extends WebProviderKind>(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtimeMetadata?: RuntimeWebToolsMetadata[Kind];
   kind: Kind;
   lateBindRuntimeConfig?: boolean;

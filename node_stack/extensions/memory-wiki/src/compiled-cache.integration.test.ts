@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OpenBlobStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OpenBlobStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { compileMemoryWikiVault } from "./compile.js";
 import {
@@ -69,7 +69,7 @@ async function createPersistentVault(
 async function createBackedUpVault() {
   const vault = await createPersistentVault();
   const parentId = await publishSnapshot(vault.config, snapshot("backup"));
-  const logPath = path.join(vault.rootDir, ".aurotrone-wiki", "log.jsonl");
+  const logPath = path.join(vault.rootDir, ".max-wiki", "log.jsonl");
   const backupLog = await fs.readFile(logPath, "utf8");
   return { ...vault, parentId, restore: () => fs.writeFile(logPath, backupLog, "utf8") };
 }
@@ -159,17 +159,17 @@ async function createSourceVault(options: Parameters<typeof createPersistentVaul
 
 describe("Memory Wiki compiled cache lifecycle", () => {
   beforeEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     configureMemoryWikiCompiledCacheStore(undefined);
     blobStateDir = await createTempDir("memory-wiki-compiled-cache-state-");
-    blobStoreEnv = { ...process.env, AUROTRONE_STATE_DIR: blobStateDir };
+    blobStoreEnv = { ...process.env, MAX_STATE_DIR: blobStateDir };
     configureMemoryWikiCompiledCacheStore(createCacheStore());
   });
 
   afterEach(async () => {
     configureMemoryWikiCompiledCacheStore(undefined);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     blobStateDir = "";
     blobStoreEnv = {};
@@ -295,7 +295,7 @@ describe("Memory Wiki compiled cache lifecycle", () => {
       if (sourceChanged) {
         await fs.writeFile(sourcePath, "# Alpha\n\nChanged source.\n");
       }
-      const logPath = path.join(rootDir, ".aurotrone-wiki", "log.jsonl");
+      const logPath = path.join(rootDir, ".max-wiki", "log.jsonl");
       const before = await fs.readFile(logPath, "utf8");
 
       const result = await syncMemoryWikiImportedSources({ config });
@@ -314,7 +314,7 @@ describe("Memory Wiki compiled cache lifecycle", () => {
       initialize: true,
       config: { context: { includeCompiledDigestPrompt: true } },
     });
-    const legacyPath = path.join(rootDir, ".aurotrone-wiki", "cache", "agent-digest.json");
+    const legacyPath = path.join(rootDir, ".max-wiki", "cache", "agent-digest.json");
     await fs.mkdir(path.dirname(legacyPath), { recursive: true });
     await fs.writeFile(legacyPath, JSON.stringify({ claimCount: 1, pages: [] }), "utf8");
     await page(
@@ -557,7 +557,7 @@ describe("Memory Wiki compiled cache lifecycle", () => {
     });
     await publishSnapshot(config, snapshot("Private predecessor content."));
     await fs.rm(rootDir, { recursive: true, force: true });
-    await fs.mkdir(path.join(rootDir, ".aurotrone-wiki"), { recursive: true });
+    await fs.mkdir(path.join(rootDir, ".max-wiki"), { recursive: true });
     await fs.writeFile(path.join(rootDir, "WIKI.md"), "# Replacement\n", "utf8");
     await appendMemoryWikiLog(rootDir, {
       type: "vault-generation",

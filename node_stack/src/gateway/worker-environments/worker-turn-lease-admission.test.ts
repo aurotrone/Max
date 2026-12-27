@@ -95,7 +95,7 @@ describe("provider lease admission before a fresh turn claim", () => {
     }));
     const f = await fixture(inspect, undefined, true, true);
     const error = await f.claim().catch((caught: unknown) => caught);
-    expect(renderAgentHarnessPreflightUserMessage(error)).toContain("aurotrone doctor --fix");
+    expect(renderAgentHarnessPreflightUserMessage(error)).toContain("max doctor --fix");
     f.expectUnclaimed();
   });
 

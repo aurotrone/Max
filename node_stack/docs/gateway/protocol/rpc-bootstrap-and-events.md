@@ -42,7 +42,7 @@ Both `sessions.subscribe` and `sessions.list` accept these options:
 
 - Keep the same filters for every page in a window. With `ownerFirst`, `sessions.length` and `count` can exceed the page size, while `limitApplied`, `offset`, `nextOffset`, `hasMore`, and `totalCount` still describe the shared page. So advance with `nextOffset` and deduplicate by session key.
 - Fields omitted by a row mode were not requested; do not clear cached values for them. Read details with `sessions.describe` or `chat.history.sessionInfo`.
-- Message previews and fallback-model metadata can be absent from an early response. Missing historical titles and legacy ACP keys are repaired only by `aurotrone doctor --fix`.
+- Message previews and fallback-model metadata can be absent from an early response. Missing historical titles and legacy ACP keys are repaired only by `max doctor --fix`.
 - `hasBoard` marks dashboard membership, and `childOwnerSessionKeys` lists the owners used by the `spawnedBy` filter. `snapshotAt` is the row's sampling time.
 
 Subagent child rows carry an optional `subagentRunState`: `active` (running or queued),
@@ -156,7 +156,7 @@ Events with detailed contracts are covered below the table.
 | `skills.changed`                                             | `reason` is `watch`, `watch-unavailable`, `manual`, `remote-node`, `config-change`, or `workshop`. Passive disk changes publish about once per minute. `operator.read`; refresh with `skills.status`.                   |
 | `exec.approval.requested` / `exec.approval.resolved`         | Exec approval lifecycle.                                                                                                                                                                                                |
 | `plugin.approval.requested` / `plugin.approval.resolved`     | Plugin approval lifecycle.                                                                                                                                                                                              |
-| `aurotrone.approval.requested` / `aurotrone.approval.resolved` | Aurotrone system-agent approval lifecycle.                                                                                                                                                                               |
+| `max.approval.requested` / `max.approval.resolved` | Max system-agent approval lifecycle.                                                                                                                                                                               |
 
 ### Chat and agent text
 

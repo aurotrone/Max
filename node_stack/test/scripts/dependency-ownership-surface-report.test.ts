@@ -35,7 +35,7 @@ it("rejects duplicate report artifact options", () => {
   );
 });
 it("reports ownership and install surface with toolchain metadata", () => {
-  const repoRoot = tempDirs.make("aurotrone-ownership-surface-");
+  const repoRoot = tempDirs.make("max-ownership-surface-");
   const ownership = (owner: string, risk: string) => ({
     owner,
     class: "core-runtime",

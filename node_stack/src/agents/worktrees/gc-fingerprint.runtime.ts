@@ -21,7 +21,7 @@ export async function readWorktreeCleanupFingerprint(checkoutPath: string): Prom
         path.join(gitdir, "HEAD"),
         path.join(gitdir, "index"),
       ].map((entry) => fs.lstat(entry, { bigint: true })),
-      fs.lstat(path.join(checkoutPath, ".aurotrone/tmp"), { bigint: true }).catch(ignoreMissingPath),
+      fs.lstat(path.join(checkoutPath, ".max/tmp"), { bigint: true }).catch(ignoreMissingPath),
     ]);
     return createHash("sha256")
       .update(

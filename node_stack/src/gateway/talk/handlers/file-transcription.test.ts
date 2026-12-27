@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type {
   MediaUnderstandingCapabilityConfig,
   MediaUnderstandingModelConfig,
@@ -20,7 +20,7 @@ import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-met
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/generation-scope.js";
 import { captureGatewayRootWorkReleaseObserver } from "../../../process/gateway-work-admission.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import type { GatewayRequestHandlers } from "../../server-methods/types.js";
 import { cleanupTalkConnection } from "../session-registry.js";
 import { createTalkHandlerCaller } from "./handler-invocation.test-support.js";
@@ -29,7 +29,7 @@ import { expectRespondError, expectRespondOk } from "./responses.test-support.js
 import { talkSessionHandlers } from "./session.js";
 
 const localProvider = { baseUrl: "https://unused.invalid", models: [] };
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   models: {
     providers: {
       "local-stt": { ...localProvider, apiKey: "synthetic-fixture-key" },
@@ -52,7 +52,7 @@ const audioModel = (model = "whisper", maxBytes?: number): MediaUnderstandingMod
 const withModels = (
   models: MediaUnderstandingModelConfig[],
   audio: MediaUnderstandingCapabilityConfig | undefined = cfg.tools?.media?.audio,
-): AurotroneConfig => ({
+): MaxConfig => ({
   ...cfg,
   tools: { media: { ...cfg.tools?.media, audio, models } },
 });
@@ -154,8 +154,8 @@ describe("configured file transcription through Talk RPCs", () => {
   it.each([false, true])(
     "uses the selected conversation's audio credentials (default credentials: %s)",
     async (defaultHasCredentials) => {
-      await withAurotroneTestState({ label: "talk-selected-audio-auth" }, async (state) => {
-        const config: AurotroneConfig = {
+      await withMaxTestState({ label: "talk-selected-audio-auth" }, async (state) => {
+        const config: MaxConfig = {
           ...cfg,
           agents: {
             ownership: "explicit",
@@ -320,11 +320,11 @@ describe("configured file transcription through Talk RPCs", () => {
       connect: {
         role: "operator",
         scopes: ["operator.admin"],
-        client: { id: "aurotrone-control-ui", mode: "webchat" },
+        client: { id: "max-control-ui", mode: "webchat" },
       },
     };
     const replacement = { ...client, connId: "dictation-file-replacement" };
-    await withAurotroneTestState({ label: "talk-file-dictation-recovery" }, async (state) => {
+    await withMaxTestState({ label: "talk-file-dictation-recovery" }, async (state) => {
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       await replaceSessionEntry(
@@ -458,7 +458,7 @@ describe("configured file transcription through Talk RPCs", () => {
     }));
     await withFileProvider(
       async (requests) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...cfg,
           agents: { defaults: { voiceModel: { primary: "streaming-stt/saved-model" } } },
         };
@@ -501,7 +501,7 @@ describe("configured file transcription through Talk RPCs", () => {
     }));
     await withFileProvider(
       async (requests) => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           ...cfg,
           models: { providers: { "local-stt": localProvider } },
         };
@@ -536,7 +536,7 @@ describe("configured file transcription through Talk RPCs", () => {
     const started = Date.now();
     await withFileProvider(
       async () => {
-        let config: AurotroneConfig = {
+        let config: MaxConfig = {
           ...cfg,
           agents: { defaults: { voiceModel: { primary: "streaming-stt/saved-model" } } },
         };
@@ -707,7 +707,7 @@ describe("configured file transcription through Talk RPCs", () => {
     "preserves $name selection instead of falling back to file audio",
     async ({ params, streaming, unconfigured, imageOnly }) => {
       await withFileProvider(async (requests) => {
-        const config: AurotroneConfig = { ...(unconfigured ? {} : cfg) };
+        const config: MaxConfig = { ...(unconfigured ? {} : cfg) };
         if (imageOnly) {
           config.agents = { ownership: "explicit", entries: { first: {}, second: {} } };
           config.tools = {

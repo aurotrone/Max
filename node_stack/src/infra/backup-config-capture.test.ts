@@ -11,10 +11,10 @@ import {
 } from "../commands/backup-verify.js";
 import { createConfigIO } from "../config/config.js";
 import type { RuntimeEnv } from "../runtime.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateDb from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import { buildBackupArchivePath as archivePath } from "./backup-archive-path-policy.js";
 import { createBackupArchive as backup } from "./backup-create.js";
 import {
@@ -28,7 +28,7 @@ const runtime: RuntimeEnv = { log: () => {}, error: () => {}, exit: () => {} };
 
 afterEach(restoreMocksAndEnvs);
 
-async function configGraph(state: AurotroneTestState) {
+async function configGraph(state: MaxTestState) {
   vi.stubEnv("BACKUP_INCLUDE_PLACEHOLDER", "synthetic-placeholder-value");
   const configDir = path.dirname(state.configPath);
   const includePath = path.join(configDir, "parts", "settings.json5");
@@ -48,7 +48,7 @@ async function configGraph(state: AurotroneTestState) {
   return { leafPath, files };
 }
 
-async function restore(state: AurotroneTestState, output: string, includeWorkspace = true) {
+async function restore(state: MaxTestState, output: string, includeWorkspace = true) {
   const archive = await backup({ output, includeWorkspace });
   const restored = await backupRestoreCommand(runtime, {
     archive: output,
@@ -67,7 +67,7 @@ async function expectText(file: string, text: string | undefined) {
   expect(await fs.readFile(file, "utf8")).toBe(text);
 }
 
-async function expectRefused(state: AurotroneTestState) {
+async function expectRefused(state: MaxTestState) {
   const output = state.path("refused.tar.gz");
   await expect(backup({ output, includeWorkspace: false })).rejects.toThrow(
     /required config file .*retry backup/s,
@@ -233,9 +233,9 @@ it("restores config and WAL sealed before source mutations", () =>
   withState({ layout: "state-only" }, async (state) => {
     const { leafPath, files } = await configGraph(state);
     const { DatabaseSync } = requireNodeSqlite();
-    const dbPath = resolveAurotroneStateSqlitePath(state.env);
-    stateDb.openAurotroneStateDatabase({ env: state.env });
-    stateDb.closeAurotroneStateDatabase();
+    const dbPath = resolveMaxStateSqlitePath(state.env);
+    stateDb.openMaxStateDatabase({ env: state.env });
+    stateDb.closeMaxStateDatabase();
     using db = new DatabaseSync(dbPath);
     db.exec(
       "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE proof(value TEXT); INSERT INTO proof VALUES ('captured');",
@@ -323,7 +323,7 @@ it("rejects root alias retarget and cleans unpublished output", () =>
     await expectMissing(output);
     expect(await fs.realpath(state.configPath)).toBe(second);
     expect(
-      (await fs.readdir(state.root)).filter((name) => name.startsWith(".aurotrone-backup-")),
+      (await fs.readdir(state.root)).filter((name) => name.startsWith(".max-backup-")),
     ).toEqual([]);
   }));
 

@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { buildGatewaySessionSnapshot } from "../../../src/gateway/session-event-payload.ts";
@@ -115,8 +115,8 @@ export function defineSessionPlacementModuleBoundaryTests(
         "projects.list": {
           projects: [
             {
-              id: "aurotrone",
-              displayName: "Aurotrone",
+              id: "max",
+              displayName: "Max",
               repoRoot: TARGET_REPO,
               source: "registered",
             },
@@ -255,13 +255,13 @@ export function defineSessionPlacementModuleBoundaryTests(
 
       await projectTrigger.click();
       await popoverOpen(project).toBe(true);
-      await project.getByRole("button", { name: "Aurotrone", exact: true }).click();
-      await pollAttribute(projectTrigger, "data-project-id").toBe("aurotrone");
+      await project.getByRole("button", { name: "Max", exact: true }).click();
+      await pollAttribute(projectTrigger, "data-project-id").toBe("max");
       await pollAttribute(trigger, "data-cloud-profile").toBe("aws");
       await checkoutTrigger.click();
       await popoverOpen(checkout).toBe(true);
       await checkout.getByLabel("Name", { exact: true }).fill("cloud-e2e");
-      await pollLocatorText(checkoutNote).toContain("Syncs Aurotrone to the selected device");
+      await pollLocatorText(checkoutNote).toContain("Syncs Max to the selected device");
       await page.keyboard.press("Escape");
 
       const message = "fix the cloud-only failure";
@@ -345,7 +345,7 @@ export function defineSessionPlacementModuleBoundaryTests(
         agentId: "cloud",
         message: "",
         titleSource: message,
-        projectId: "aurotrone",
+        projectId: "max",
         worktree: true,
         worktreeName: "cloud-e2e",
         thinkingLevel: "high",
@@ -487,7 +487,7 @@ export function defineSessionPlacementModuleBoundaryTests(
             sessionId: "session-cloud-e2e",
             status: "running",
             updatedAt: Date.now(),
-            worktree: { id: "worktree-1", branch: "aurotrone/cloud-e2e", repoRoot: WORKSPACE },
+            worktree: { id: "worktree-1", branch: "max/cloud-e2e", repoRoot: WORKSPACE },
             placement: activePlacement,
           },
           makeRow("Managed", "active", 1),
@@ -521,7 +521,7 @@ export function defineSessionPlacementModuleBoundaryTests(
       await sessionRow.hover();
       await sessionRow.click({ button: "right" });
       const stopWorker = page
-        .locator("aurotrone-session-menu")
+        .locator("max-session-menu")
         .getByRole("menuitem", { name: "Stop cloud device…" });
       await stopWorker.waitFor();
       await stopWorker.click();

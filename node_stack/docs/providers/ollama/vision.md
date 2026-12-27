@@ -10,21 +10,21 @@ sidebarTitle: "Vision"
 ## Vision and image description
 
 The bundled Ollama plugin registers Ollama as an image-capable
-media-understanding provider, so Aurotrone can route explicit image-description
+media-understanding provider, so Max can route explicit image-description
 requests and configured image-model defaults through local or hosted Ollama
 vision models.
 
 ```bash
 ollama pull qwen2.5vl:7b
 export OLLAMA_API_KEY="ollama-local"
-aurotrone infer image describe --file ./photo.jpg --model ollama/qwen2.5vl:7b --json
+max infer image describe --file ./photo.jpg --model ollama/qwen2.5vl:7b --json
 ```
 
 `--model` must be a full `<provider/model>` ref; when set, `infer image
 describe` tries that model first instead of skipping description for models
-that already support native vision. If the call fails, Aurotrone can continue
+that already support native vision. If the call fails, Max can continue
 through `agents.defaults.imageModel.fallbacks`; file/URL preparation errors
-fail before fallback is attempted. Use `infer image describe` for Aurotrone's
+fail before fallback is attempted. Use `infer image describe` for Max's
 image-understanding flow and configured `imageModel`; use `infer model run
 --file` for a raw multimodal check with a custom prompt.
 
@@ -94,7 +94,7 @@ underlying Ollama HTTP request guard for normal model calls.
 Live verification:
 
 ```bash
-AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_OLLAMA_IMAGE=1 \
+MAX_LIVE_TEST=1 MAX_LIVE_OLLAMA_IMAGE=1 \
   pnpm test:live -- src/agents/tools/image-tool.ollama.live.test.ts
 ```
 
@@ -111,6 +111,6 @@ explicitly:
 }
 ```
 
-Aurotrone rejects image-description requests for models not marked
+Max rejects image-description requests for models not marked
 image-capable. With implicit discovery, this comes from `/api/show`'s vision
 capability.

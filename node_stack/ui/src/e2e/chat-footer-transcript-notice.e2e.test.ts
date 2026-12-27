@@ -31,8 +31,8 @@ suite.define(() => {
           },
           {
             role: "assistant",
-            api: "aurotrone-transcript",
-            provider: "aurotrone",
+            api: "max-transcript",
+            provider: "max",
             model: "delivery-mirror",
             stopReason: "stop",
             usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0 },

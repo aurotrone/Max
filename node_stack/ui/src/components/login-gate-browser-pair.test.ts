@@ -19,7 +19,7 @@ vi.mock("../lib/nodes/index.ts", async (importOriginal) => ({
   signDevicePayload: vi.fn(async () => "signature"),
 }));
 
-const issued = { command: "aurotrone pair work:ABCD-EFGH" };
+const issued = { command: "max pair work:ABCD-EFGH" };
 const started = {
   requestId: "request-1",
   code: "ABCDEFGH",
@@ -125,30 +125,30 @@ describe("browser pairing", () => {
   });
 
   it("hides direct pairing on remote ingress and embedded ID transport", () => {
-    document.documentElement.setAttribute("data-aurotrone-remote-ingress", "true");
+    document.documentElement.setAttribute("data-max-remote-ingress", "true");
     try {
       expect(canPairBrowserWithGateway(gatewayUrl, "")).toBe(false);
     } finally {
-      document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
+      document.documentElement.removeAttribute("data-max-remote-ingress");
     }
-    document.documentElement.setAttribute("data-aurotrone-id-enabled", "true");
-    document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
-    vi.stubGlobal("__aurotroneTransport", {});
+    document.documentElement.setAttribute("data-max-id-enabled", "true");
+    document.documentElement.setAttribute("data-max-control-ui-base-path", "");
+    vi.stubGlobal("__maxTransport", {});
     try {
       expect(canPairBrowserWithGateway(gatewayUrl, "")).toBe(false);
     } finally {
-      document.documentElement.removeAttribute("data-aurotrone-id-enabled");
-      document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
+      document.documentElement.removeAttribute("data-max-id-enabled");
+      document.documentElement.removeAttribute("data-max-control-ui-base-path");
     }
   });
 
   it("explains administrator pairing on the Gateway host", async () => {
     const gate = await mountWaitingGate();
-    expect(gate.element.textContent).toContain("Run on the computer running Aurotrone");
+    expect(gate.element.textContent).toContain("Run on the computer running Max");
     expect(gate.element.textContent).toContain("administrator access");
     expect(gate.element.textContent).toContain("Never share the code");
     expect(gate.element.querySelector(".login-gate__command--hero code")?.textContent).toBe(
-      "aurotrone pair work:ABCD-EFGH",
+      "max pair work:ABCD-EFGH",
     );
   });
 
@@ -300,7 +300,7 @@ describe("browser pairing", () => {
       throw new Error("Cancel did not send a withdrawal request");
     }
     const [url, init] = cancellationRequest;
-    expect(url).toBe("/__aurotrone__/browser-pair/cancel");
+    expect(url).toBe("/__max__/browser-pair/cancel");
     expect(JSON.parse(String(init.body))).toMatchObject({
       requestId: "request-1",
       deviceId: "0123456789abcdef",
@@ -429,7 +429,7 @@ describe("browser pairing", () => {
       name: "declined",
       replies: [json(started), json({ status: "rejected" })],
       message:
-        "An Aurotrone administrator declined this pairing request. Check with them before choosing Retry.",
+        "An Max administrator declined this pairing request. Check with them before choosing Retry.",
     },
     {
       name: "expired",

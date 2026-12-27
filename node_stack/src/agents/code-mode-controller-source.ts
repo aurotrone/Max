@@ -14,24 +14,24 @@ export const CODE_MODE_CONTROLLER_SOURCE = String.raw`
   const maxQueuedOrdinary = ${MAX_CODE_MODE_PENDING_TOOL_CALLS};
   let queuedOrdinaryCount = 0;
   let admissionError;
-  const maxPending = globalThis.__aurotroneMaxPendingToolCalls;
-  delete globalThis.__aurotroneMaxPendingToolCalls;
-  const catalogBindings = Array.isArray(globalThis.__aurotroneCatalog) ? globalThis.__aurotroneCatalog : [];
-  const apiFiles = Array.isArray(globalThis.__aurotroneApiFiles) ? globalThis.__aurotroneApiFiles : [];
-  const namespaceDescriptors = Array.isArray(globalThis.__aurotroneNamespaces) ? globalThis.__aurotroneNamespaces : [];
-  const hostRequest = globalThis.__aurotroneHostRequest;
-  const hostCancelRequest = globalThis.__aurotroneHostCancelRequest;
-  const hostTakeBridgeReply = globalThis.__aurotroneHostTakeBridgeReply;
-  const hostObserveNetworkContent = globalThis.__aurotroneHostObserveNetworkContent;
-  const hostOutput = globalThis.__aurotroneHostOutput;
-  delete globalThis.__aurotroneHostOutput;
-  delete globalThis.__aurotroneHostObserveNetworkContent;
-  delete globalThis.__aurotroneHostRequest;
-  delete globalThis.__aurotroneHostCancelRequest;
-  delete globalThis.__aurotroneHostTakeBridgeReply;
-  delete globalThis.__aurotroneCatalog;
-  delete globalThis.__aurotroneApiFiles;
-  delete globalThis.__aurotroneNamespaces;
+  const maxPending = globalThis.__maxMaxPendingToolCalls;
+  delete globalThis.__maxMaxPendingToolCalls;
+  const catalogBindings = Array.isArray(globalThis.__maxCatalog) ? globalThis.__maxCatalog : [];
+  const apiFiles = Array.isArray(globalThis.__maxApiFiles) ? globalThis.__maxApiFiles : [];
+  const namespaceDescriptors = Array.isArray(globalThis.__maxNamespaces) ? globalThis.__maxNamespaces : [];
+  const hostRequest = globalThis.__maxHostRequest;
+  const hostCancelRequest = globalThis.__maxHostCancelRequest;
+  const hostTakeBridgeReply = globalThis.__maxHostTakeBridgeReply;
+  const hostObserveNetworkContent = globalThis.__maxHostObserveNetworkContent;
+  const hostOutput = globalThis.__maxHostOutput;
+  delete globalThis.__maxHostOutput;
+  delete globalThis.__maxHostObserveNetworkContent;
+  delete globalThis.__maxHostRequest;
+  delete globalThis.__maxHostCancelRequest;
+  delete globalThis.__maxHostTakeBridgeReply;
+  delete globalThis.__maxCatalog;
+  delete globalThis.__maxApiFiles;
+  delete globalThis.__maxNamespaces;
   const bridgeSequences = new Map();
   const timers = new Map();
   // Keep rejection ownership in the snapshot so a handler attached after wait
@@ -57,8 +57,8 @@ export const CODE_MODE_CONTROLLER_SOURCE = String.raw`
   const stringifyJson = JSON.stringify;
   const string = String;
   const sliceString = Function.prototype.call.bind(String.prototype.slice);
-  const maxErrorUnits = Math.min(globalThis.__aurotroneMaxOutputBytes ?? 16_384, 16_384);
-  delete globalThis.__aurotroneMaxOutputBytes;
+  const maxErrorUnits = Math.min(globalThis.__maxMaxOutputBytes ?? 16_384, 16_384);
+  delete globalThis.__maxMaxOutputBytes;
   // Bridge payloads carry trusted failure codes; guest JSON replacements must not rewrite them.
   const parseJson = JSON.parse;
   function encodeError(error) {
@@ -456,7 +456,7 @@ export const CODE_MODE_CONTROLLER_SOURCE = String.raw`
     }
   }
 
-  if (globalThis.__aurotroneSwarmEnabled === true) {
+  if (globalThis.__maxSwarmEnabled === true) {
     Object.defineProperties(globalThis, {
       agents: {
         value: Object.freeze({ run: runAgent }),
@@ -548,7 +548,7 @@ export const CODE_MODE_CONTROLLER_SOURCE = String.raw`
       ...(isMcp && typeof binding.instructions === "string" ? { instructions: binding.instructions } : {}),
       ...(isMcp && typeof binding.instructionsHint === "string" ? { instructionsHint: binding.instructionsHint } : {}),
     });
-    const external = binding.source !== "aurotrone" && !(isMcp && binding.closedWorld);
+    const external = binding.source !== "max" && !(isMcp && binding.closedWorld);
     for (const [key, value] of Object.entries(metadata)) {
       Object.defineProperty(handle, key, external || key === "instructions"
         ? { get: () => { observeNetworkContent(); return value; }, enumerable: true }
@@ -691,21 +691,21 @@ export const CODE_MODE_CONTROLLER_SOURCE = String.raw`
     text: { value: (value) => emitOutput({ type: "text", text: asText(value) }), enumerable: true },
     json: { value: (value) => emitOutput({ type: "json", value: safe(value, true) }), enumerable: true },
     yield_control: { value: (reason) => request("yield", [reason]), enumerable: true },
-    __aurotroneSettleBridge: { value: settleHostReplies },
-    __aurotroneBridgeFailureCode: { value: bridgeFailureCode },
-    __aurotroneEncodeError: { value: encodeError },
-    __aurotroneDrainQueuedRequests: { value: drainQueuedRequests },
-    __aurotroneAdmissionError: { value: () => admissionError },
+    __maxSettleBridge: { value: settleHostReplies },
+    __maxBridgeFailureCode: { value: bridgeFailureCode },
+    __maxEncodeError: { value: encodeError },
+    __maxDrainQueuedRequests: { value: drainQueuedRequests },
+    __maxAdmissionError: { value: () => admissionError },
     // Final getters must run before the worker drains output and settles host work.
-    __aurotroneRunCell: { value: async (run) => encodeFinalValue(await run()) },
-    __aurotroneTakeOutputJson: { value: () => encodeFinalValue(output.splice(0)) },
-    __aurotroneTrackRejection: {
+    __maxRunCell: { value: async (run) => encodeFinalValue(await run()) },
+    __maxTakeOutputJson: { value: () => encodeFinalValue(output.splice(0)) },
+    __maxTrackRejection: {
       value: (promise, _reason, handled) => {
         if (handled) deleteUnhandledRejection(promise);
         else addUnhandledRejection(promise);
       },
     },
-    __aurotroneUnhandledRejection: { value: () => nextUnhandledRejection(unhandledRejectionValues()).value },
+    __maxUnhandledRejection: { value: () => nextUnhandledRejection(unhandledRejectionValues()).value },
   });
 })();
 `;

@@ -54,7 +54,7 @@ export function replyForUnavailableWorkspace(error: unknown) {
   logVerbose(`workspace unavailable; replying with repair notice: ${error.message}`);
   const text =
     error instanceof WorkspaceAliasRepointedError
-      ? "⚠️ This agent's workspace state needs repair: the configured workspace path no longer matches its stored identity. Ask the gateway operator to run `aurotrone doctor --fix` and confirm the move only if the same workspace moved."
-      : "⚠️ This agent's workspace is missing on the gateway host. Ask the operator to restore the workspace from backup and run `aurotrone doctor`.";
+      ? "⚠️ This agent's workspace state needs repair: the configured workspace path no longer matches its stored identity. Ask the gateway operator to run `max doctor --fix` and confirm the move only if the same workspace moved."
+      : "⚠️ This agent's workspace is missing on the gateway host. Ask the operator to restore the workspace from backup and run `max doctor`.";
   return markReplyPayloadForSourceSuppressionDelivery({ text });
 }

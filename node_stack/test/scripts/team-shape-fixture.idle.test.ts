@@ -14,8 +14,8 @@ vi.mock(import("../../scripts/perf/team-shape-sessions.ts"), async (importOrigin
     ...actual,
     seedTeamShapeSessions: async (...args: Parameters<typeof actual.seedTeamShapeSessions>) => {
       const seeded = await actual.seedTeamShapeSessions(...args);
-      const { borrowAurotroneAgentDatabase } = await import("../../src/state/aurotrone-agent-db.js");
-      const agent = borrowAurotroneAgentDatabase({ agentId: args[0].agentId ?? "main" });
+      const { borrowMaxAgentDatabase } = await import("../../src/state/max-agent-db.js");
+      const agent = borrowMaxAgentDatabase({ agentId: args[0].agentId ?? "main" });
       try {
         vi.advanceTimersByTime(31 * 60_000);
       } finally {

@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import catalogs from "../../scripts/lib/native-session-catalogs.json" with { type: "json" };
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginManifestNativeSessionCatalogSetup } from "./manifest-types.js";
 
 export const shippedNativeSessionCatalogs: readonly (PluginManifestNativeSessionCatalogSetup & {
@@ -39,11 +39,11 @@ export function isNativeSessionCatalogOptOutOnly(pluginId: string, entry: unknow
 }
 
 export function applyNativeSessionCatalogPreference(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pluginIds: readonly string[],
   enabled: boolean,
   onlyUnset = false,
-): AurotroneConfig {
+): MaxConfig {
   const entries = { ...config.plugins?.entries };
   let changed = false;
   for (const pluginId of pluginIds) {
@@ -65,7 +65,7 @@ export function applyNativeSessionCatalogPreference(
   return changed ? { ...config, plugins: { ...config.plugins, entries } } : config;
 }
 
-export function initializeNativeSessionCatalogPreferences(config: AurotroneConfig): AurotroneConfig {
+export function initializeNativeSessionCatalogPreferences(config: MaxConfig): MaxConfig {
   return applyNativeSessionCatalogPreference(
     config,
     shippedNativeSessionCatalogs.map(({ pluginId }) => pluginId),

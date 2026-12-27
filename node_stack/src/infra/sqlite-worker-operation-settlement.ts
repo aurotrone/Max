@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import type { DatabaseSync } from "node:sqlite";
 import { serialize } from "node:v8";
 import type { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { sqlPublicationAnchor, type PostgresSqlConnection } from "./sql-connection.js";
 import { stageSqliteTransactionState } from "./sqlite-post-commit.js";
@@ -58,7 +58,7 @@ function isNativeSettlementReceipt(
 }
 
 const nativeCommitReceipts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWorkerNativeCommitReceipts"),
+  Symbol.for("max.sqliteWorkerNativeCommitReceipts"),
   () =>
     new WeakMap<
       SqliteWorkerOperationContext,
@@ -209,7 +209,7 @@ export type WorkerAdmissionScope = {
   schemaMaintenancePath?: string;
 };
 export const currentSqliteWorkerOperationAdmission = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWorkerOperationAdmission"),
+  Symbol.for("max.sqliteWorkerOperationAdmission"),
   () => new AsyncLocalStorage<WorkerAdmissionScope>(),
 );
 

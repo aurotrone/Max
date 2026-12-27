@@ -1,23 +1,23 @@
 import type {
   EmbeddedRunAttemptParamsV2,
   resolveSandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { runWithCronCreatorAuthorityCapabilityResolver } from "aurotrone/plugin-sdk/codex-mcp-projection";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { runWithCronCreatorAuthorityCapabilityResolver } from "max/plugin-sdk/codex-mcp-projection";
 import { isCodexPairedNodeRemoteExecPlacementSandbox } from "./config.js";
 
-type AurotroneCodingToolsOptions = NonNullable<
+type MaxCodingToolsOptions = NonNullable<
   Parameters<
-    (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingToolsAsync"]
+    (typeof import("max/plugin-sdk/agent-harness"))["createMaxCodingToolsAsync"]
   >[0]
 >;
-type AurotroneSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
+type MaxSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
 
 export function createCodexHostToolSurface(
   params: Pick<
     EmbeddedRunAttemptParamsV2,
     "hostCapabilities" | "cronCreatorAuthorityCapability" | "runId"
   >,
-  options: AurotroneCodingToolsOptions,
+  options: MaxCodingToolsOptions,
   bindingOptions: Readonly<{ cwd: string; nativeLocalExecution?: true }>,
   resolveCronCreatorToolAuthority?: Parameters<
     typeof runWithCronCreatorAuthorityCapabilityResolver
@@ -41,10 +41,10 @@ export function createCodexHostToolSurface(
 }
 
 export function resolveCodexToolConstructionPlan(
-  sandbox: AurotroneSandboxContext | undefined,
+  sandbox: MaxSandboxContext | undefined,
   nativeToolSurfaceEnabled: boolean | undefined,
   requireWorkspaceOnly: boolean | undefined,
-): AurotroneCodingToolsOptions["toolConstructionPlan"] {
+): MaxCodingToolsOptions["toolConstructionPlan"] {
   const nodeExecution =
     isCodexPairedNodeRemoteExecPlacementSandbox(sandbox) && sandbox?.backendId === "node";
   if (!nodeExecution && !requireWorkspaceOnly) {
@@ -59,7 +59,7 @@ export function resolveCodexToolConstructionPlan(
     includeBaseCodingTools: !nodeExecution,
     includeShellTools: false,
     includeChannelTools: true,
-    includeAurotroneTools: true,
+    includeMaxTools: true,
     includePluginTools: true,
   };
 }

@@ -1,15 +1,15 @@
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
   type PluginDoctorRecoveryCliRegistrar,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { matrixAccountStateSchemaMigration } from "./src/matrix/account-state-schema-doctor.js";
 import {
   hasMatrixSyncCacheStateInStore,
@@ -211,7 +211,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
         ? {
             preview: roots.map(
               (root) =>
-                `Matrix crypto store is blocked after unsafe final save: ${root}. Run aurotrone matrix doctor inspect; recovery is never automatic.`,
+                `Matrix crypto store is blocked after unsafe final save: ${root}. Run max matrix doctor inspect; recovery is never automatic.`,
             ),
           }
         : null;
@@ -226,7 +226,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
         changes: [],
         warnings: roots.map(
           (root) =>
-            `Matrix crypto store remains blocked: ${root}. Inspect with aurotrone matrix doctor inspect; explicit recovery may roll back keys.`,
+            `Matrix crypto store remains blocked: ${root}. Inspect with max matrix doctor inspect; explicit recovery may roll back keys.`,
         ),
       };
     },

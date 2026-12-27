@@ -117,7 +117,7 @@ Recommended split:
 
 Plugins that derive directory entries from config should keep that logic in the
 plugin and reuse the shared helpers from
-`aurotrone/plugin-sdk/directory-runtime`.
+`max/plugin-sdk/directory-runtime`.
 
 Use this when a channel needs config-backed peers/groups such as:
 
@@ -144,8 +144,8 @@ Why:
 
 - `resolveAccount(...)` is the runtime path. It is allowed to assume credentials
   are fully materialized and can fail fast when required secrets are missing.
-- Read-only command paths such as `aurotrone status`, `aurotrone status --all`,
-  `aurotrone channels status`, `aurotrone channels resolve`, and doctor/config
+- Read-only command paths such as `max status`, `max status --all`,
+  `max channels status`, `max channels resolve`, and doctor/config
   repair flows should not need to materialize runtime credentials just to
   describe configuration.
 

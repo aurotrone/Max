@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import { memoryPublicationCrashEntrypoint } from "./manager-publication-crash-entrypoint.test-support.js";
 import {
@@ -44,7 +44,7 @@ it.skipIf(process.platform === "win32")(
           PATH: process.env.PATH,
           HOME: root,
           TMPDIR: root,
-          AUROTRONE_STATE_DIR: root,
+          MAX_STATE_DIR: root,
           NODE_DISABLE_COMPILE_CACHE: "1",
         },
         encoding: "utf8",

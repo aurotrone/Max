@@ -9,7 +9,7 @@ import {
   removeAgentDeletionJournal as removeJournal,
 } from "../test-utils/agent-deletion-journal.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState as withState } from "../test-utils/max-test-state.js";
 import {
   createRetainedAgentDatabaseMatcherFromSnapshot as retainedMatcher,
   listRetainedDeletedAgentIdsForCleanup,
@@ -27,23 +27,23 @@ import {
 import { prepareAgentDatabaseDeletionSnapshotRead as prepareSnapshot } from "./agent-deletion-journal.read.js";
 import { readAgentDatabaseDeletionWorkerSnapshot } from "./agent-deletion-journal.snapshot.worker.js";
 import { journalInput, withoutHostSql } from "./agent-deletion-journal.test-support.js";
-import * as ownerRead from "./aurotrone-agent-db-owner-read.js";
+import * as ownerRead from "./max-agent-db-owner-read.js";
 import {
-  registerAurotroneAgentDatabase as registerDatabase,
-  unregisterAurotroneAgentDatabase as unregisterDatabase,
-} from "./aurotrone-agent-db-registry.js";
+  registerMaxAgentDatabase as registerDatabase,
+  unregisterMaxAgentDatabase as unregisterDatabase,
+} from "./max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase as openAgentDb,
-} from "./aurotrone-agent-db.js";
-import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
-import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase as openAgentDb,
+} from "./max-agent-db.js";
+import { createMaxDatabaseMaintenanceScope } from "./max-state-db-async-lifecycle.js";
+import { withExistingMaxStateSchema } from "./max-state-db-schema-policy.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync as closeStateDb,
-  openAurotroneStateDatabase as openStateDb,
-  runAurotroneStateWriteTransaction as writeState,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync as closeStateDb,
+  openMaxStateDatabase as openStateDb,
+  runMaxStateWriteTransaction as writeState,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath as stateSqlitePath } from "./max-state-db.paths.js";
 
 it("observes committed cleanup IDs without decoding retained paths or using host SQL", async () => {
   await withState({ scenario: "minimal" }, async (state) => {
@@ -181,8 +181,8 @@ it("reads fresh deletion and surviving-owner facts from its captured source with
     const input = { path: stateSqlitePath(state.env), env: { ...state.env } };
     const prepared = prepareSnapshot(input);
     input.path = state.statePath("replacement.sqlite");
-    input.env.AUROTRONE_STATE_DIR = state.statePath("replacement-state");
-    const agentPath = path.join(agentDir, "aurotrone-agent.sqlite");
+    input.env.MAX_STATE_DIR = state.statePath("replacement-state");
+    const agentPath = path.join(agentDir, "max-agent.sqlite");
     const paths = expect.arrayContaining([agentPath, survivor.path]);
     await withoutHostSql(async () => {
       const { snapshot, assertCurrent } = await prepared.read();
@@ -245,11 +245,11 @@ it.each(["source", "maintenance", "existing-schema"] as const)(
     await withState({ scenario: "minimal" }, async (state) => {
       const options = { env: state.env };
       const database = openStateDb(options);
-      const maintenance = createAurotroneDatabaseMaintenanceScope();
+      const maintenance = createMaxDatabaseMaintenanceScope();
       try {
         const prepare = () => prepareSnapshot(options);
         if (lifetime === "existing-schema") {
-          const prepared = withExistingAurotroneStateSchema({ path: database.path }, prepare);
+          const prepared = withExistingMaxStateSchema({ path: database.path }, prepare);
           await expect(prepared.readWithCurrentAdmission()).rejects.toThrow(
             "Existing shared-state schema admission has ended",
           );
@@ -347,7 +347,7 @@ it("refreshes held custom-store discovery before inspecting owners and after res
         "PRAGMA user_version=41; UPDATE schema_meta SET schema_version=41 WHERE meta_key='primary'",
       );
     });
-    await closeAurotroneAgentDatabaseByPathAsync(heldPath);
+    await closeMaxAgentDatabaseByPathAsync(heldPath);
     unregisterDatabase({ ...options, agentId: "held", path: heldPath });
     const prepared = prepareSnapshot(options, "runtime-discovery");
     await prepared.read();
@@ -365,7 +365,7 @@ it("refreshes held custom-store discovery before inspecting owners and after res
       entries: [],
       held: [{ agentId: "held", path: heldPath }],
     });
-    const inspectOwner = vi.spyOn(ownerRead, "inspectAurotroneAgentDatabaseOwner");
+    const inspectOwner = vi.spyOn(ownerRead, "inspectMaxAgentDatabaseOwner");
     try {
       const matches = createGatewayRetainedStoreMatcher(cfg, { env: state.env, snapshot });
       expect(matches(main.path, "main")).toBeUndefined();

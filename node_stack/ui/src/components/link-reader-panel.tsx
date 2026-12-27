@@ -296,7 +296,7 @@ function PanelView(
           )}
           {!(props.embedded && props.tabsInHeader) && (
             <header class="rail-header bp-header lr-tab-header">
-              <aurotrone-panel-tab-strip style={{ display: "contents" }}>
+              <max-panel-tab-strip style={{ display: "contents" }}>
                 <PanelTabStrip
                   focusOwner={tabFocus}
                   tabs={tabStripTabs()}
@@ -312,7 +312,7 @@ function PanelView(
                     !props.readers.length
                   }
                 />
-              </aurotrone-panel-tab-strip>
+              </max-panel-tab-strip>
               {!props.embedded && (
                 <PanelIconButton
                   class="rail-header__action bp-icon"
@@ -417,7 +417,7 @@ function PanelView(
 }
 
 export const LinkReaderPanel = defineSolidBridge<LinkReaderPanelProps, Methods>(
-  "aurotrone-link-reader-panel",
+  "max-link-reader-panel",
   PanelView,
   {
     propertyChanged: (host) => owners.get(host)?.inputsChanged(),
@@ -448,6 +448,6 @@ export const LinkReaderPanel = defineSolidBridge<LinkReaderPanelProps, Methods>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-link-reader-panel": PanelElement;
+    "max-link-reader-panel": PanelElement;
   }
 }

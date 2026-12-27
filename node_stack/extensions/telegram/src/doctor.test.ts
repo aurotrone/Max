@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { telegramDoctor } from "./doctor.js";
@@ -7,20 +7,20 @@ const resolveCommandSecretRefsViaGatewayMock = vi.hoisted(() => vi.fn());
 const listTelegramAccountIdsMock = vi.hoisted(() => vi.fn());
 const inspectTelegramAccountMock = vi.hoisted(() => vi.fn());
 const lookupTelegramChatIdMock = vi.hoisted(() => vi.fn());
-const DOCTOR_FIX_COMMAND = "aurotrone doctor --fix";
+const DOCTOR_FIX_COMMAND = "max doctor --fix";
 
 function telegramConfig<T extends object>(telegram: T) {
   return { channels: { telegram } };
 }
 
-function telegramAccessGroupConfig(allowFrom: string[], member = "111"): AurotroneConfig {
+function telegramAccessGroupConfig(allowFrom: string[], member = "111"): MaxConfig {
   return {
     ...telegramConfig({ botToken: "123:abc", allowFrom }),
     accessGroups: { owners: { type: "message.senders", members: { telegram: [member] } } },
   };
 }
 
-async function collectPreviewWarnings(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
+async function collectPreviewWarnings(cfg: MaxConfig, env?: NodeJS.ProcessEnv) {
   const collect = telegramDoctor.collectPreviewWarnings;
   if (!collect) {
     throw new Error("expected Telegram preview warning collector");
@@ -28,7 +28,7 @@ async function collectPreviewWarnings(cfg: AurotroneConfig, env?: NodeJS.Process
   return await collect({ cfg, doctorFixCommand: DOCTOR_FIX_COMMAND, env });
 }
 
-async function collectWebhookNotes(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
+async function collectWebhookNotes(cfg: MaxConfig, env: NodeJS.ProcessEnv = {}) {
   const run = telegramDoctor.runConfigSequence;
   if (!run) {
     throw new Error("expected Telegram Doctor config sequence");
@@ -37,7 +37,7 @@ async function collectWebhookNotes(cfg: AurotroneConfig, env: NodeJS.ProcessEnv 
   return { infoNotes: notes.infoNotes ?? [], warningNotes: notes.warningNotes ?? [] };
 }
 
-async function repairConfig(cfg: AurotroneConfig) {
+async function repairConfig(cfg: MaxConfig) {
   const repair = telegramDoctor.repairConfig;
   if (!repair) {
     throw new Error("expected Telegram config repair adapter");
@@ -55,7 +55,7 @@ function collectEmptyAllowlistWarnings(
   return collect(params);
 }
 
-vi.mock("aurotrone/plugin-sdk/runtime", () => {
+vi.mock("max/plugin-sdk/runtime", () => {
   return {
     getChannelsCommandSecretTargetIds: () => ["channels"],
     resolveCommandSecretRefsViaGateway: resolveCommandSecretRefsViaGatewayMock,
@@ -114,7 +114,7 @@ describe("telegram doctor", () => {
         webhookPath: "/hook",
         webhookPort: 8787,
         webhookHost: "127.0.0.1",
-      }) satisfies AurotroneConfig,
+      }) satisfies MaxConfig,
     });
     expect(normalized.config.channels?.telegram).toMatchObject({
       legacyWebhook: { port: 8787, host: "127.0.0.1" },
@@ -139,7 +139,7 @@ describe("telegram doctor", () => {
             },
           },
         },
-      } satisfies AurotroneConfig,
+      } satisfies MaxConfig,
     });
     expect(config.channels?.telegram).not.toHaveProperty("webhookPort");
     for (const accountId of ["inherited", "disabled"]) {
@@ -189,7 +189,7 @@ describe("telegram doctor", () => {
   ])(
     "reports historical listener eligibility for $name without rewriting the callback",
     (entry) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: { publicOrigin: entry.publicOrigin },
         channels: {
           telegram: {
@@ -214,7 +214,7 @@ describe("telegram doctor", () => {
       description: "no legacy listener is configured",
     },
   ])("describes the effective listener %j", async ({ legacyWebhook, description }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         telegram: { botToken: "tok", webhookUrl: "https://example.test/hook", legacyWebhook },
       },
@@ -290,7 +290,7 @@ describe("telegram doctor", () => {
     const cfg = telegramConfig({
       ...account,
       accounts: Object.fromEntries(accountIds.map((id) => [id, account])),
-    }) as unknown as AurotroneConfig;
+    }) as unknown as MaxConfig;
     const before = structuredClone(cfg);
     const expected = {
       botToken: "123:synthetic",
@@ -383,7 +383,7 @@ describe("telegram doctor", () => {
             groups: { "-100123": { topics: { "99": { allowFrom: ["@topic"] } } } },
           },
         },
-      }) as unknown as AurotroneConfig,
+      }) as unknown as MaxConfig,
     );
 
     expect(warnings).toContain(
@@ -400,7 +400,7 @@ describe("telegram doctor", () => {
       },
       aud: { type: "discord.channelAudience", guildId: "guild", channelId: "channel" },
       dc: { type: "message.senders", members: { discord: ["111"] } },
-    } satisfies AurotroneConfig["accessGroups"];
+    } satisfies MaxConfig["accessGroups"];
     Object.assign(accessGroups, {
       bad: { type: "message.senders" },
       obj: { type: "message.senders", members: { telegram: [{ toString: 1 }] } },
@@ -437,7 +437,7 @@ describe("telegram doctor", () => {
     { name: "null", accessGroups: null },
     { name: "an array", accessGroups: [{ type: "message.senders", members: {} }] },
   ])("warns about a group reference when accessGroups is $name", async ({ accessGroups }) => {
-    const cfg: AurotroneConfig = telegramConfig({ allowFrom: ["accessGroup:0"] });
+    const cfg: MaxConfig = telegramConfig({ allowFrom: ["accessGroup:0"] });
     Object.assign(cfg, accessGroups === undefined ? {} : { accessGroups });
     expect(await collectPreviewWarnings(cfg)).toEqual([
       expect.stringContaining("invalid sender group (accessGroup:0)"),
@@ -467,7 +467,7 @@ describe("telegram doctor", () => {
           groups: null,
         },
       },
-    }) as unknown as AurotroneConfig;
+    }) as unknown as MaxConfig;
 
     const warnings = await collectPreviewWarnings(cfg);
     expect(warnings[0]).toContain("object map keyed by Telegram group/chat id");
@@ -520,7 +520,7 @@ describe("telegram doctor", () => {
       telegramConfig({
         botToken: "123:abc",
         allowFrom: ["@testuser"],
-      }) as unknown as AurotroneConfig,
+      }) as unknown as MaxConfig,
     );
 
     expect(result.config.channels?.telegram?.allowFrom).toEqual(["111"]);
@@ -568,7 +568,7 @@ describe("telegram doctor", () => {
     const result = await repairConfig(
       telegramConfig({
         allowFrom: [-1001234567890],
-      }) as unknown as AurotroneConfig,
+      }) as unknown as MaxConfig,
     );
 
     expect(result.config.channels?.telegram?.allowFrom).toEqual([-1001234567890]);
@@ -607,7 +607,7 @@ describe("telegram doctor", () => {
             allowFrom: ["@testuser"],
           },
         },
-      }) as unknown as AurotroneConfig,
+      }) as unknown as MaxConfig,
     );
 
     expect(result.config.channels?.telegram?.accounts?.inactive?.allowFrom).toEqual(["@testuser"]);
@@ -640,7 +640,7 @@ describe("telegram doctor", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect((await collectWebhookNotes(cfg)).warningNotes.join("\n")).not.toContain("reserved");
 
@@ -660,7 +660,7 @@ describe("telegram doctor", () => {
     const disabledCfg = {
       ...cfg,
       channels: { telegram: { ...cfg.channels.telegram, enabled: false } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect((await collectWebhookNotes(disabledCfg)).warningNotes.join("\n")).not.toContain(
       "reserved",
     );
@@ -717,7 +717,7 @@ describe("telegram doctor", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect((await collectWebhookNotes(cfg)).warningNotes.join("\n")).toContain(
       "This account cannot start until its webhook path is changed.",
@@ -735,7 +735,7 @@ describe("telegram doctor", () => {
           apiRoot: "https://proxy.example.test/custom/%62ot234567%3ADEF/?query=ignored#fragment",
         },
       },
-    }) as unknown as AurotroneConfig;
+    }) as unknown as MaxConfig;
 
     expect(await collectPreviewWarnings(cfg)).toContain(
       "- channels.telegram.apiRoot points at a full Telegram bot endpoint; apiRoot must be the Bot API root only. Telegram refuses this value until it is repaired.",
@@ -755,7 +755,7 @@ describe("telegram doctor", () => {
   it("warns when default env fallback token is missing after migration", async () => {
     const cfg = telegramConfig({
       allowFrom: ["123"],
-    }) as unknown as AurotroneConfig;
+    }) as unknown as MaxConfig;
 
     inspectTelegramAccountMock.mockReturnValueOnce({
       enabled: true,

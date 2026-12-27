@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { isHostScopedAgentToolActive } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { isHostScopedAgentToolActive } from "max/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "max/plugin-sdk/codex-mcp-projection";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import {
   buildCodexSafeDenyThreadConfigPatch,
   deniesCodexNativeWebSearch,
@@ -29,7 +29,7 @@ import {
 import { mergeCodexThreadConfigs } from "./plugin-thread-config.js";
 import { buildCodexProjectDocThreadConfig } from "./project-doc-thread-config.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   isJsonObject,
   type CodexConfigReadResponse,
   type CodexConfigRequirementsReadResponse,
@@ -249,8 +249,8 @@ export async function buildThreadStartParams(
       baseInstructions: CODEX_RING_ZERO_BASE_INSTRUCTIONS,
     }),
     personality: CODEX_NATIVE_PERSONALITY_NONE,
-    serviceName: "Aurotrone",
-    threadSource: "aurotrone",
+    serviceName: "Max",
+    threadSource: "max",
     ...(params.requireWorkspaceOnly === true || options.nativeCodeModeEnabled === false
       ? { environments: [] }
       : options.environmentSelection
@@ -393,14 +393,14 @@ function resolveDirectOnlyToolNamespaces(
   return (dynamicTools ?? [])
     .filter(
       (tool) =>
-        tool.type === "namespace" && tool.name === CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+        tool.type === "namespace" && tool.name === CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
     )
     .map((tool) => tool.name);
 }
 
 export function isCodexNativeDelegationDisabledForRun(
   params: CodexThreadConfigurationContext,
-  hostSystemAgentActive = isHostScopedAgentToolActive("aurotrone"),
+  hostSystemAgentActive = isHostScopedAgentToolActive("max"),
   nativeExecutionPolicy?: CodexThreadConfigurationOptions["nativeExecutionPolicy"],
 ): boolean {
   return (
@@ -438,7 +438,7 @@ export function buildCodexRuntimeThreadConfigForRun(
   } = {},
 ): JsonObject {
   const ringZeroActive =
-    (options.hostSystemAgentActive ?? isHostScopedAgentToolActive("aurotrone")) &&
+    (options.hostSystemAgentActive ?? isHostScopedAgentToolActive("max")) &&
     isSystemAgentOnlyCodexDynamicToolAllowlist(params.toolsAllow);
   const messageOnlySourceReply = isMessageOnlyCodexSourceReply(params);
   const restrictedToolSurface =
@@ -533,7 +533,7 @@ export function buildCodexRuntimeThreadConfigForRun(
 
 export function buildCodexRingZeroThreadConfigPatch(
   params: Pick<AgentHarnessSessionRuntimeParamsV1, "toolsAllow">,
-  hostSystemAgentActive = isHostScopedAgentToolActive("aurotrone"),
+  hostSystemAgentActive = isHostScopedAgentToolActive("max"),
   inheritedMcpServerNames: readonly string[] = [],
 ): JsonObject | undefined {
   if (!hostSystemAgentActive || !isSystemAgentOnlyCodexDynamicToolAllowlist(params.toolsAllow)) {

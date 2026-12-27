@@ -38,7 +38,7 @@ export async function bootstrapGatewayRun(params: {
   if (!shouldBootstrap) {
     return;
   }
-  if (process.platform === "linux" && process.env.AUROTRONE_SERVICE_KIND === "gateway") {
+  if (process.platform === "linux" && process.env.MAX_SERVICE_KIND === "gateway") {
     const { prepareSystemdGatewayActivation } = await import("./systemd-activation.js");
     await startupTrace.measure("gateway-systemd-activation", () =>
       prepareSystemdGatewayActivation({
@@ -72,7 +72,7 @@ export function addGatewayRunCommand(cmd: Command, hooks: GatewayRunCommandHooks
     )
     .option(
       "--token <token>",
-      "Shared token required in connect.params.auth.token (default: AUROTRONE_GATEWAY_TOKEN env if set)",
+      "Shared token required in connect.params.auth.token (default: MAX_GATEWAY_TOKEN env if set)",
     )
     .option("--auth <mode>", 'Gateway auth mode ("none"|"token"|"password"|"trusted-proxy")')
     .option("--password <password>", "Password for auth mode=password")

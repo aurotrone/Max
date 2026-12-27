@@ -282,7 +282,7 @@ export function registerAgentOwnerPolicyCases(): void {
         senderIsOwner: expectedOwner,
         ...(requesterOrigin ? { requesterOrigin } : {}),
         userTurnTranscriptRecorder: {
-          message: { __aurotrone: { senderIsOwner: requesterOrigin ? false : expectedOwner } },
+          message: { __max: { senderIsOwner: requesterOrigin ? false : expectedOwner } },
         },
       });
       if (requesterOrigin) {

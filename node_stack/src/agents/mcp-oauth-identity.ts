@@ -1,7 +1,7 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sanitizeServerName } from "./agent-bundle-mcp-names.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
 
@@ -16,7 +16,7 @@ export type McpOAuthIdentity = {
 export function operatorMcpOAuthIdentity(
   serverName: string,
   serverUrl: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): McpOAuthIdentity {
   const safeServerName = sanitizeServerName(serverName, new Set<string>());
   const hash = sha256Hex(`${serverName}\0${serverUrl}`);
@@ -33,7 +33,7 @@ export function mcpOAuthCliLoginSteps(identity: McpOAuthIdentity): string | unde
   if (identity.principal !== "operator") {
     return undefined;
   }
-  const login = formatCliCommand(`aurotrone mcp login ${quoteCliArg(identity.serverName)}`);
+  const login = formatCliCommand(`max mcp login ${quoteCliArg(identity.serverName)}`);
   return `run ${login} (works while the Gateway runs), or ask the agent to connect in a direct chat`;
 }
 

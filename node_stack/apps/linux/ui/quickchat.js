@@ -31,7 +31,7 @@ function assembleChatDelta(currentText, payload) {
     : currentText === null ? null : `${currentText}${payload.deltaText}`;
 }
 
-const INLINE_WIDGET_DOCUMENTS_PATH = "/__aurotrone__/canvas/documents";
+const INLINE_WIDGET_DOCUMENTS_PATH = "/__max__/canvas/documents";
 const INLINE_WIDGET_MIN_HEIGHT = 160;
 const INLINE_WIDGET_MAX_HEIGHT = 1200;
 const INLINE_WIDGET_VIEWPORT_MAX_HEIGHT = 160;
@@ -85,8 +85,8 @@ function canonicalInlineWidgetTarget(raw) {
     return null;
   }
   try {
-    const parsed = new URL(target, "http://aurotrone.invalid");
-    return parsed.origin === "http://aurotrone.invalid" && parsed.pathname === path ? target : null;
+    const parsed = new URL(target, "http://max.invalid");
+    return parsed.origin === "http://max.invalid" && parsed.pathname === path ? target : null;
   } catch {
     return null;
   }
@@ -197,7 +197,7 @@ function resolveInlineWidgetUrl(rawSurfaceUrl, rawTarget) {
   if (
     !segments ||
     segments.length < 3 ||
-    segments.at(-3) !== "__aurotrone__" ||
+    segments.at(-3) !== "__max__" ||
     segments.at(-2) !== "cap" ||
     !segments.at(-1)
   ) {
@@ -303,8 +303,8 @@ function setError(message = "") {
 }
 
 const GATEWAY_STATUS_MESSAGES = new Map([
-  ["pairing-required", "Approve this device in Aurotrone (Nodes)"],
-  ["credential-required", "Gateway requires a credential — open Aurotrone on the gateway host"],
+  ["pairing-required", "Approve this device in Max (Nodes)"],
+  ["credential-required", "Gateway requires a credential — open Max on the gateway host"],
   ["tls-failure", "Gateway TLS trust failed — check the certificate fingerprint"],
 ]);
 
@@ -858,7 +858,7 @@ async function applyChatEvent(payload, confirmedSilent = false) {
     if (activeReply.textIncomplete) {
       elements.reply.classList.add("has-error");
       elements.replyState.textContent = "Incomplete";
-      elements.replyError.textContent = "Reply text is incomplete. Open Aurotrone to recover it.";
+      elements.replyError.textContent = "Reply text is incomplete. Open Max to recover it.";
     } else {
       elements.replyState.textContent = "";
     }
@@ -902,8 +902,8 @@ function applyRecoveredReply(result, messages) {
     return;
   }
   const last = messages[messages.length - 1];
-  const failure = last.aurotroneRunError;
-  const stopped = last.aurotroneAbort?.aborted === true;
+  const failure = last.maxRunError;
+  const stopped = last.maxAbort?.aborted === true;
   const content = [];
   for (const message of messages) {
     if (failure && message === last) {
@@ -1410,7 +1410,7 @@ async function showDashboard(runId = null) {
   try {
     await invoke("quickchat_show_dashboard", { runId });
   } catch (error) {
-    sendError = friendlyError(error, "Could not open Aurotrone.");
+    sendError = friendlyError(error, "Could not open Max.");
     renderStatus();
   }
 }

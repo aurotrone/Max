@@ -1,4 +1,4 @@
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import {
   captureDeliveryQueueStateContext,
   type DeliveryQueueStateContext,
@@ -19,7 +19,7 @@ export async function executeDeliveryQueueOperation<
   options?: { createAdmission: SqliteWorkerAdmissionFactory },
 ): Promise<DeliveryQueueWorkerOperations[Key]["output"]> {
   const captured = context ?? captureDeliveryQueueStateContext(stateDir);
-  return await runAurotroneStateWorkerOperation(
+  return await runMaxStateWorkerOperation(
     captured.workerContext,
     (scope) => scope.execute<Key>(command),
     options,

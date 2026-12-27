@@ -1,8 +1,8 @@
 import { ChannelType, PermissionFlagsBits } from "discord-api-types/v10";
-import { reportChannelRoomJoin } from "aurotrone/plugin-sdk/channel-join-intro-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import type { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { reportChannelRoomJoin } from "max/plugin-sdk/channel-join-intro-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import type { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { Guild, GuildCreateListener, type Client } from "../internal/discord.js";
 import { readMessagesDiscord } from "../send.messages.js";
 import { canViewDiscordGuildChannel, hasAnyChannelPermissionDiscord } from "../send.permissions.js";
@@ -25,7 +25,7 @@ export class DiscordGuildJoinIntroductionListener extends GuildCreateListener {
   constructor(
     private readonly params: {
       readPolicy?: DiscordLivePolicyReader;
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       accountId: string;
       botUserId?: string;
       groupPolicy: "open" | "allowlist" | "disabled";

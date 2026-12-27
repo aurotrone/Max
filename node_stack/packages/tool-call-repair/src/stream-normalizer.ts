@@ -1,5 +1,5 @@
-import { asNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   isOffsetInProtectedRanges,
   type PlainTextToolCallNameMatcher,

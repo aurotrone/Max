@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -31,7 +31,7 @@ vi.mock("../harness/runtime-plugin.js", () => ({
 }));
 // mock-isolation: Fix direct-harness metadata while the real fallback loop and write owners run.
 vi.mock("../harness/selection.js", () => ({
-  selectAgentHarness: () => ({ id: "aurotrone", contextEngineHostCapabilities: [] }),
+  selectAgentHarness: () => ({ id: "max", contextEngineHostCapabilities: [] }),
 }));
 
 describe("run entry durable fallback notices", () => {
@@ -148,7 +148,7 @@ describe("run entry durable fallback notices", () => {
                 sessionId: identity.sessionId,
                 provider,
                 model,
-                agentHarnessId: "aurotrone",
+                agentHarnessId: "max",
                 providerRefusal: {
                   provider: "openai",
                   category: "cyber",
@@ -254,7 +254,7 @@ describe("run entry durable fallback notices", () => {
           `Standard: ${model} does not support Ultrafast or Fast.`,
         ].map((text) => ({
           content: [{ text: `Requested speed switched from Ultrafast to ${text}` }],
-          aurotroneDeliveryMirror: { kind: "model-fallback", runId: f.scope.runId, phase: "speed" },
+          maxDeliveryMirror: { kind: "model-fallback", runId: f.scope.runId, phase: "speed" },
         })),
       );
       expect(readModelFallbackNotice(messages[0])).toBeUndefined();

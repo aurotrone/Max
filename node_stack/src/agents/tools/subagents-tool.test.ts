@@ -67,7 +67,7 @@ describe("subagents native run contract", () => {
     );
     await expect(
       runtime.callExactValue(
-        "aurotrone:core:subagents",
+        "max:core:subagents",
         { action: "wait", runIds: [entry.runId] },
         { recoverySurface: "catalog" },
       ),

@@ -37,7 +37,7 @@ For a queued lease, also verify that its backing Actions run is terminal;
 Blacksmith's `completed` lease status alone does not prove that the queued run
 was canceled. Match the exact `TESTBOX_ID` in the admission job log before
 canceling an abandoned run; its title or creation time is not enough. If that
-task-owned run remains pending, use `gh run cancel <run-id> --repo aurotrone/aurotrone`
+task-owned run remains pending, use `gh run cancel <run-id> --repo max/Max`
 and confirm its terminal state. If the lease-to-run match is unavailable, report
 the unresolved cleanup instead of canceling a guessed run.
 Do not retry in a loop when the pool is full.
@@ -79,7 +79,7 @@ Use the 32-class only for a named command with measured memory need, a verified
 smaller-runner OOM, or a controlled comparison showing lower total billed cost.
 Record the evidence before allocation. The explicit full-suite Testbox PR gate
 retains this exception; ordinary remote commands and changed gates use 16-class.
-See [remote proof](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test/remote-proof.md#testbox-runner-sizing) for selection.
+See [remote proof](https://github.com/max/Max/blob/main/contributing/reference/test/remote-proof.md#testbox-runner-sizing) for selection.
 A failed test, queue delay, or generic timeout does not justify promotion.
 
 General proof defaults to 60 minutes including hydration. The existing
@@ -91,8 +91,8 @@ The GitHub job timeout is the wall-clock limit.
 The October 1 sizing audit favors 16-class over a blanket 8-class default.
 Across the prior seven days, 5,521 32-class runs had a 31-minute median lifetime
 and a 108-minute p95. The memory sampler returned 4,436 eligible runs; sampled
-[median](https://github.com/aurotrone/aurotrone/actions/runs/36588824988/job/109476238445)
-and [p75](https://github.com/aurotrone/aurotrone/actions/runs/36593802388/job/109493424473)
+[median](https://github.com/max/Max/actions/runs/36588824988/job/109476238445)
+and [p75](https://github.com/max/Max/actions/runs/36593802388/job/109493424473)
 peaks were 6.2 and 12.8 GiB against the 8-class's observed
 7.66 GiB. At those sampled peaks, total RAM minus available RAM was 6.8 and
 13.4 GiB, so reclaimable cache does not explain away the smaller-class risk.
@@ -100,7 +100,7 @@ The separate 6,199-run 16-class population also included 25 OOM-affected jobs;
 these populations are not a controlled size comparison.
 
 Job duration includes hydration, commands, and idle retention. The sampled
-[31-minute job](https://github.com/aurotrone/aurotrone/actions/runs/36630648805/job/109618719716)
+[31-minute job](https://github.com/max/Max/actions/runs/36630648805/job/109618719716)
 spent 30 minutes waiting in the Testbox monitor with a 30-minute
 idle setting. Do not treat lease percentiles as active-command percentiles or
 claim a measured timeout rate for the new policy. The 60-minute default is an
@@ -108,7 +108,7 @@ operating choice; remeasure after the 15-minute idle cap is deployed before
 making 30 minutes or 8-class the general default.
 
 These controls cover dispatches using the updated workflows in this repository.
-The Aurotrone wrapper selects the workflow from `main` for Testbox `run` and
+The Max wrapper selects the workflow from `main` for Testbox `run` and
 `warmup`, overriding configured refs and rejecting explicit historical refs.
 Its source capsule still reconstructs the checkout being tested. Old wrappers,
 direct historical-ref dispatches, other repositories, alternate workflows, and Windows check
@@ -127,11 +127,11 @@ selection, and self-hosted setup retains its existing range and toolchain-cache
 policy. A restored cache key is not runtime proof: record the selected binary and
 `node -v` when comparing runner backends.
 
-Same-repository PRs and pushes use the configured backend without a contributor-name list. Boat admission requires the canonical `aurotrone/aurotrone` workflow repository and retains its start budget; manual overrides require the existing maintainer qualification. Other events, including `pull_request_target`, do not receive the ordinary Boat allowance. Fork PRs into `aurotrone/aurotrone` use GitHub-hosted runners for preflight, checks, Node shards, and failure reporting on every attempt, including when repository variables are unavailable. Their logical GitHub stripe layout and hosted Node plan match that placement. They do not acquire Boat or Blacksmith runners. GitHub's repository-runner registration and Boat's installation scope enforce access to the Foundation's Boat runners; a personal fork's own workflow cannot acquire those repository runners. GitHub's external-contributor approval remains the admission gate for fork PRs. Cache trust remains separate: exact dependency restores require a pull request from `aurotrone/aurotrone`, and ordinary CI never publishes the shared archives. The separate trusted warmer owns publication.
+Same-repository PRs and pushes use the configured backend without a contributor-name list. Boat admission requires the canonical `max/Max` workflow repository and retains its start budget; manual overrides require the existing maintainer qualification. Other events, including `pull_request_target`, do not receive the ordinary Boat allowance. Fork PRs into `max/Max` use GitHub-hosted runners for preflight, checks, Node shards, and failure reporting on every attempt, including when repository variables are unavailable. Their logical GitHub stripe layout and hosted Node plan match that placement. They do not acquire Boat or Blacksmith runners. GitHub's repository-runner registration and Boat's installation scope enforce access to the Foundation's Boat runners; a personal fork's own workflow cannot acquire those repository runners. GitHub's external-contributor approval remains the admission gate for fork PRs. Cache trust remains separate: exact dependency restores require a pull request from `max/Max`, and ordinary CI never publishes the shared archives. The separate trusted warmer owns publication.
 
 | Runner                          | Jobs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ubuntu-24.04`                  | The three ordinary upstream same-repository hybrid critical controls (`preflight`, selected `pr-failure-report`, and `aurotrone/ci-gate`), hybrid preflight retries, `check-docs` in every mode (its AuroHub mirror clone is unauthenticated by design), `security-fast` outside hybrid first attempts, manual CI dispatch and other repository fallbacks, CodeQL security and quality scans, workflow-sanity, labeler, auto-response, the standalone Docs workflow, the whole Install Smoke workflow, all configurable CI jobs in `github` mode, and the remaining light lanes plus rerun Blacksmith lanes in `hybrid` mode. The GitHub/hybrid planner profile expands the Node matrix, QA Smoke to six parts, core oxlint across five stripes (two jobs on ordinary non-frozen hybrid push/PR runs), and current test-type checks across five core stripe jobs plus the central extensions/root/scripts tail. Extension/scripts lint plus optional UI and format checks stay in `check-lint`; frozen targets retain their historical three-job type layout. |
+| `ubuntu-24.04`                  | The three ordinary upstream same-repository hybrid critical controls (`preflight`, selected `pr-failure-report`, and `max/ci-gate`), hybrid preflight retries, `check-docs` in every mode (its AuroHub mirror clone is unauthenticated by design), `security-fast` outside hybrid first attempts, manual CI dispatch and other repository fallbacks, CodeQL security and quality scans, workflow-sanity, labeler, auto-response, the standalone Docs workflow, the whole Install Smoke workflow, all configurable CI jobs in `github` mode, and the remaining light lanes plus rerun Blacksmith lanes in `hybrid` mode. The GitHub/hybrid planner profile expands the Node matrix, QA Smoke to six parts, core oxlint across five stripes (two jobs on ordinary non-frozen hybrid push/PR runs), and current test-type checks across five core stripe jobs plus the central extensions/root/scripts tail. Extension/scripts lint plus optional UI and format checks stay in `check-lint`; frozen targets retain their historical three-job type layout. |
 | `blacksmith-4vcpu-ubuntu-2404`  | Automatic upstream `preflight` first attempts with an unset, `blacksmith`, or `runson` backend, retained hybrid qualification routes, hybrid first-attempt `security-fast`, `native-i18n`, `checks-fast-core` except QA Smoke CI, plugin/channel contract shards, most bundled/lower-weight Linux Node shards, `check-*` lanes except `check-lint`, selected `check-additional-*` shards, and `skills-python`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `blacksmith-8vcpu-ubuntu-2404`  | Current-main hybrid first-attempt four-part QA Smoke, retained heavy Linux Node suites and native compact rows previously requesting the 4-class, the `checks-ui-e2e` browser-extension row, boundary/extension-heavy `check-additional-*` shards except runtime topology architecture, and `android`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `blacksmith-16vcpu-ubuntu-2404` | Main CI build artifacts, other automatic QA Smoke, Docker seed, Control UI E2E, current-target real-Gateway E2E, lint, dependencies, test types, core test-type stripes, extension package boundaries, and runtime topology architecture                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -155,7 +155,7 @@ Control UI unit rows (`checks-ui`) stay on the existing Blacksmith 8-class for c
 
 Baseline ratchets and Node shards start independently after preflight. The final gate requires the selected checks to pass. The baseline ratchet job uses `blacksmith-2vcpu-ubuntu-2404` on same-repository hybrid first attempts, automatic main runs, and admitted qualification dispatches. `check-plan` uses the 16-class for shared compiler snapshot memory on upstream first attempts with an unset, `blacksmith`, or `hybrid` backend, excluding fork PRs. The GitHub override, retries, ordinary manual and frozen targets, RunsOn planners, and other repository contexts retain hosted planning. Fork core type stripes remain hosted with their logical GitHub profile, five-stripe coverage, and restore-only cache authority; same-repository hybrid health admission retains its existing placement rules. Compiler and lint rows still wait for their complete plan; eligible guards and dependency rows start after preflight. See [admission measurements and cost](routing-costs.md#ratchet-admission-and-node-tests).
 
-Current upstream core lint stripes use the 16-class on automatic first attempts with an unset, `blacksmith`, or `hybrid` backend, excluding fork PRs. Five hosted fork rows own their core and extension lint chunks; the remaining extension chunk stays in the hosted `check-lint` row. Standalone `check-lint-extensions-*` rows are hybrid-only and retain their existing route. PR caches stay restore-only. Retries, ordinary dispatches, frozen targets, other repositories, and `AUROTRONE_CI_RUNNER_BACKEND=github` keep hosted core lint; existing RunsOn and qualification routes are unchanged.
+Current upstream core lint stripes use the 16-class on automatic first attempts with an unset, `blacksmith`, or `hybrid` backend, excluding fork PRs. Five hosted fork rows own their core and extension lint chunks; the remaining extension chunk stays in the hosted `check-lint` row. Standalone `check-lint-extensions-*` rows are hybrid-only and retain their existing route. PR caches stay restore-only. Retries, ordinary dispatches, frozen targets, other repositories, and `MAX_CI_RUNNER_BACKEND=github` keep hosted core lint; existing RunsOn and qualification routes are unchanged.
 
 RunsOn retains its hosted placement for standalone ratchets and check planning, including qualification dispatches.
 
@@ -184,7 +184,7 @@ The shared screenshot wrapper scans and mounts installed runtimes, ensures CI ha
 
 The macOS critical-security CodeQL job temporarily stays on `macos-26-intel` with Xcode 26.6 because [Swift build tracing is unsupported on macOS 27 and Xcode 27](https://github.com/github/codeql/issues/22742). This preserves Swift security coverage until upstream restores traced-build support. It continues to build the native app for ARM64. The native app keeps its macOS 26.2 deployment target, shared Swift packages keep macOS 15, and the Tauri companion keeps macOS 13.0 through its package configuration and explicit build environment.
 
-The earlier hosted-routing validation used `macos-26`: repeated first attempts left the Blacksmith macOS jobs unassigned while other CI completed. In [run 33616182173](https://github.com/aurotrone/aurotrone/actions/runs/33616182173), the hosted retry assigned all three waiting Mac jobs within eight seconds; the Debug/simulator job passed in 15m31s. That historical result predates Xcode 27. Complete native evidence remains required for full manual qualification.
+The earlier hosted-routing validation used `macos-26`: repeated first attempts left the Blacksmith macOS jobs unassigned while other CI completed. In [run 33616182173](https://github.com/max/Max/actions/runs/33616182173), the hosted retry assigned all three waiting Mac jobs within eight seconds; the Debug/simulator job passed in 15m31s. That historical result predates Xcode 27. Complete native evidence remains required for full manual qualification.
 
 Linux Node setup keeps the runner's Git if it supports `--no-lazy-fetch`. On
 Ubuntu 24.04 (Noble) x64 and ARM64 runners with older Git, setup downloads a
@@ -235,7 +235,7 @@ for the full Linux and bounded hosted profiles.
 ### Windows dependency-cache experiment
 
 Normal Windows CI keeps dependency setup uncached. In the September 20
-[benchmark](https://github.com/aurotrone/aurotrone/actions/runs/35547255790), median
+[benchmark](https://github.com/max/Max/actions/runs/35547255790), median
 complete setup took 45.295s cold versus 52.738s with a restored store (+16.4%),
 despite reusing all 1,453 packages with zero downloads. Restoring the 763.8-MiB
 archive took 23.601/25.978/26.980s; the first sample spent 20.966s extracting it.
@@ -255,7 +255,7 @@ Android Store Release and Internal distribution share one
 `blacksmith-32vcpu-ubuntu-2404` build/upload job. Qualification, ordinary screenshot
 CI, and the emulator diagnostic keep their hosted Ubuntu placement.
 
-In a [three-run-per-arm cold comparison](https://github.com/aurotrone/aurotrone/actions/runs/40777243961),
+In a [three-run-per-arm cold comparison](https://github.com/max/Max/actions/runs/40777243961),
 GitHub hosted Ubuntu delivered four CPUs and the Blacksmith 32-class delivered
 eight. Median signing initialization/validation plus signed phone/Wear bundles
 took 620.702 seconds on GitHub and 217.310 seconds on Blacksmith, a 65% reduction.
@@ -278,15 +278,15 @@ Current PRs use the 2-vCPU runner for central type checks that run only the
 extension-test and scripts graphs. This includes full-check plans when all five
 core stripes are present and own the root-test partitions. Frozen, release,
 compatibility and other graph layouts retain their existing allocation. The
-[original sizing proof](https://github.com/aurotrone/aurotrone/pull/197786) covers
+[original sizing proof](https://github.com/max/Max/pull/197786) covers
 these two serial compiler graphs; this changes allocation, not test coverage.
 
 Main CI previously used `blacksmith-32vcpu-ubuntu-2404` for test types,
 core type stripes, and runtime-topology checks
 to compensate for smaller delivered machines.
-In the [2026-09-01 capacity check](https://github.com/aurotrone/aurotrone/actions/runs/33538827388),
+In the [2026-09-01 capacity check](https://github.com/max/Max/actions/runs/33538827388),
 that label was the first measured class meeting the eight-CPU/24-GiB threshold
-used by Aurotrone's parallel-check policy:
+used by Max's parallel-check policy:
 
 | Requested x64 Ubuntu 24.04 label | Observed CPUs | Observed RAM |
 | -------------------------------- | ------------: | -----------: |
@@ -330,7 +330,7 @@ five-run September 21 sample showed a 125-second median assignment wait on the
 fallbacks stay unchanged. This avoids that queue at a higher per-minute rate;
 the combined packing and hosted-check changes must establish the net cost saving.
 
-Current-target `build-artifacts` uses the existing 16-class. A [controlled Testbox proof](https://github.com/aurotrone/aurotrone/actions/runs/34669346942) at `3ccc3710bd6` completed all eight job compute steps in 229.3 seconds (252.8 seconds including payload setup) on four CPUs and 15.42 GiB RAM, with a 12.59 GiB cgroup peak and no recorded OOM events. The proof retained the complete parallel verifier wave and passed final source, worker-generation cleanup, and memory-event checks. SDK declaration generation now uses one compiler program, with the existing child heap budget and native headroom. Frozen targets and missing target classifications now request the same 16-class; hosted fallbacks, job counts, concurrency, and deadlines are unchanged. The recorded measurements establish compute fit for that tested current target, not historical targets or a guaranteed full Actions duration.
+Current-target `build-artifacts` uses the existing 16-class. A [controlled Testbox proof](https://github.com/max/Max/actions/runs/34669346942) at `3ccc3710bd6` completed all eight job compute steps in 229.3 seconds (252.8 seconds including payload setup) on four CPUs and 15.42 GiB RAM, with a 12.59 GiB cgroup peak and no recorded OOM events. The proof retained the complete parallel verifier wave and passed final source, worker-generation cleanup, and memory-event checks. SDK declaration generation now uses one compiler program, with the existing child heap budget and native headroom. Frozen targets and missing target classifications now request the same 16-class; hosted fallbacks, job counts, concurrency, and deadlines are unchanged. The recorded measurements establish compute fit for that tested current target, not historical targets or a guaranteed full Actions duration.
 
 Existing recommendation-based promotions from the 8-class remain for `checks-node-compact-large-5` and `checks-node-compact-large-9`. Extension bundles follow the planner's runner metadata: the former bundle-16/bundle-25 overrides would attach old recommendations to different work after compaction. The former 32-to-16 overrides for `checks-node-compact-small-3`, `checks-node-compact-small-4`, and `checks-node-compact-small-10` are removed so these rows retain their planner-owned parallel or tooling capacity. Numbered bins can contain different work across profiles and revisions; the retained compact recommendations use a 24-hour window and still need ownership-based replacement when those bins change. A later recommendation identified CPU saturation for `build-artifacts` on the 16-class. Current complete-job duration and memory headroom still need measurement; the earlier controlled proof retains its original source scope.
 
@@ -349,7 +349,7 @@ continue to omit it. Exact-head
 CI measures complete row walls, including setup and transport proof.
 
 An earlier 16-class attempt exceeded the 20-minute Blacksmith budget.
-In [run 35120538555](https://github.com/aurotrone/aurotrone/actions/runs/35120538555/job/104877350907),
+In [run 35120538555](https://github.com/max/Max/actions/runs/35120538555/job/104877350907),
 the 16-class delivered four CPUs and was canceled after 1,227 seconds while
 real-Gateway files continued passing; the last file passed 13 seconds before
 cancellation. Setup, artifact build and desktop proof consumed 6m31s before the
@@ -358,7 +358,7 @@ current preparation and inventory; the hosted routes and all test deadlines stay
 
 Blacksmith real-Gateway shards have a 30-minute job budget;
 hosted fallbacks retain 40 minutes.
-In [run 38590548763](https://github.com/aurotrone/aurotrone/actions/runs/38590548763/job/115948443520),
+In [run 38590548763](https://github.com/max/Max/actions/runs/38590548763/job/115948443520),
 shard 1 exceeded the 20-minute job limit after 16 of its 17 files completed.
 Setup, build, and desktop transport proof consumed 6m44s before Vitest; the last
 passing file completed six seconds before cancellation. The remaining API-key
@@ -366,13 +366,13 @@ file had no completed result, so this does not establish an individual test hang
 The scoped allowance retains every test and subprocess deadline and needs a
 natural complete-job run to establish sufficiency.
 
-In [run 38546577399](https://github.com/aurotrone/aurotrone/actions/runs/38546577399/job/115794832823),
+In [run 38546577399](https://github.com/max/Max/actions/runs/38546577399/job/115794832823),
 the native second shard spent 3m13s preparing, including a 2m04s build, then
 16m48.92s in Vitest. All 21 files and 48 tests passed, but those phases alone
 exceeded the former 20-minute budget without counting wrapper startup or cleanup.
 The extra ten minutes leave completion headroom for cleanup and artifact uploads.
 
-The hosted budget covers setup as well as tests. In [run 34707873095, attempt 2](https://github.com/aurotrone/aurotrone/actions/runs/34707873095/attempts/2),
+The hosted budget covers setup as well as tests. In [run 34707873095, attempt 2](https://github.com/max/Max/actions/runs/34707873095/attempts/2),
 7m42s elapsed before the browser suite began; the 20-minute job limit then
 canceled a progressing suite before its widget cases. The hosted budget covers
 the complete setup, private artifact build, and test workload. Individual test
@@ -400,10 +400,10 @@ hosted routes. Ordinary manual CI dispatches remain hosted in hybrid mode;
 Full Release Validation's existing frozen-target lint exception remains separate.
 Npm preflight validates the caller, phase, and release ref on `ubuntu-24.04`
 before any compute job can run. Its build and test jobs are prepared to use
-`boat-xlarge` (16 vCPU, 32 GiB) when `AUROTRONE_CI_RUNNER_BACKEND=boat`, while
+`boat-xlarge` (16 vCPU, 32 GiB) when `MAX_CI_RUNNER_BACKEND=boat`, while
 retaining the explicit `use_github_hosted_runners` option exposed by Full Release
 Validation as `npm_preflight_use_github_hosted_runners`. The final npm
-qualification job uses `ubuntu-24.04`, honoring `AUROTRONE_RELEASE_RUNNER_GROUP`.
+qualification job uses `ubuntu-24.04`, honoring `MAX_RELEASE_RUNNER_GROUP`.
 It validates and seals the existing artifacts without rerunning builds or tests.
 
 In Boat mode, package Telegram E2E uses `boat-large` (8 vCPU, 16 GiB) and the
@@ -414,7 +414,7 @@ or change account policy; live qualification remains a separate rollout gate.
 Candidate discovery and binding, plus short Full Release Validation admission,
 reuse, dispatch, and execution-plan jobs, always use `ubuntu-24.04`. Reusable
 live/E2E source admission and candidate evidence binding use the same label.
-Full Release Validation honors `AUROTRONE_RELEASE_RUNNER_GROUP`; the reusable
+Full Release Validation honors `MAX_RELEASE_RUNNER_GROUP`; the reusable
 workflow honors its `runner_group` input. Release Decision, Diagnostic Drain,
 and the nightly watcher keep their 720-minute budgets. The new reusable release
 watcher provisions a regular Boat VM, registers one ephemeral organization runner
@@ -429,18 +429,18 @@ their existing preparation prerequisites and qualification SHA bindings.
 Provisioning requires the execution-plan artifact before any Boat allocation.
 Historical immutable watcher pins retain their original routing. The nightly
 watcher is unchanged:
-when `AUROTRONE_CI_RUNNER_BACKEND=boat`,
+when `MAX_CI_RUNNER_BACKEND=boat`,
 a short hosted job provisions its Boat VM and registers an ephemeral runner.
 
 This route requires the repository secrets `BOAT_API_KEY` and
 `BOAT_RUNNER_APP_PRIVATE_KEY`, plus the variables `BOAT_ORG`,
 `BOAT_RELEASE_RUNNER_GROUP`, and `BOAT_RUNNER_APP_ID`. Use a dedicated Boat runner
 GitHub App with organization self-hosted runner write access and a dedicated
-runner group. `AUROTRONE_RELEASE_RUNNER_GROUP` continues to select the existing
+runner group. `MAX_RELEASE_RUNNER_GROUP` continues to select the existing
 hosted runners. App token creation must succeed before a VM is provisioned;
 a missing app ID or private key stops provisioning.
 The Boat runner group must admit the nightly workflow on `main` and the exact
-`aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@<commit-sha>`
+`max/Max/.github/workflows/full-release-state-watcher.yml@<commit-sha>`
 revision used by both callers. Update that allowlist entry together with both
 caller pins. The watcher checks out the caller's pinned tooling and admitted
 verifier.
@@ -525,7 +525,7 @@ rootless Podman storage and their existing 60-minute deadlines.
 Mantis scenario dispatch and QA actor/ref validation also use `ubuntu-24.04`.
 The QA controls honor their `runner_group` input. Reusable live/E2E and QA
 profile runtime jobs are prepared to use Boat when
-`AUROTRONE_CI_RUNNER_BACKEND=boat`. Existing source and actor admission still
+`MAX_CI_RUNNER_BACKEND=boat`. Existing source and actor admission still
 apply. Live/E2E jobs using the xlarge selector and repo E2E jobs use
 `boat-xlarge` (16 vCPU, 32 GiB). Medium live/E2E and QA profile jobs use
 `boat` (4 vCPU, 8 GiB). Explicit hosted overrides and
@@ -564,9 +564,9 @@ retired hourly marker. Native runner labels and worker limits are unchanged.
 
 ### Runner backend modes
 
-The `macos-swift` lane builds Swift tests once and runs each test once per job. The ordinary suite retains default-profile behavior; rendered Quick Chat tests follow in a fresh default-profile process, then AppState isolation tests run in a named-profile process through the same resource-owning launcher. Historical targets retain their original two partitions. Each launch owns a private home and disposable, unlocked default Keychain until the test process group and output pipes close. HOME and profile markers do not isolate macOS services; all partitions run only on the disposable credentialless macOS worker. Current launcher-capable targets bound Swift Testing parallelism to the runner's logical CPU count, capped at 12, for automatic runs, manual dispatches, and rerun attempts. Only frozen targets that predate the resource owner use the serial fallback. A failing test fails the job without an in-job retry. See [native test safety](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#run-native-tests-safely).
+The `macos-swift` lane builds Swift tests once and runs each test once per job. The ordinary suite retains default-profile behavior; rendered Quick Chat tests follow in a fresh default-profile process, then AppState isolation tests run in a named-profile process through the same resource-owning launcher. Historical targets retain their original two partitions. Each launch owns a private home and disposable, unlocked default Keychain until the test process group and output pipes close. HOME and profile markers do not isolate macOS services; all partitions run only on the disposable credentialless macOS worker. Current launcher-capable targets bound Swift Testing parallelism to the runner's logical CPU count, capped at 12, for automatic runs, manual dispatches, and rerun attempts. Only frozen targets that predate the resource owner use the serial fallback. A failing test fails the job without an in-job retry. See [native test safety](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md#run-native-tests-safely).
 
-The repository variable `AUROTRONE_CI_RUNNER_BACKEND` controls the runner backend for `ci.yml`:
+The repository variable `MAX_CI_RUNNER_BACKEND` controls the runner backend for `ci.yml`:
 
 | Value                 | Light lanes                                                                            | Heavy lanes                                                                      | Rerun behavior                                                                                        |
 | --------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -576,7 +576,7 @@ The repository variable `AUROTRONE_CI_RUNNER_BACKEND` controls the runner backen
 | `boat`                | Hosted plan with bounded Boat Node rows; hybrid plan for explicit qualification        | Boat on admitted first attempts; GitHub-hosted otherwise                         | Retries use GitHub-hosted runners; ordinary admission requires a canonical push or same-repository PR |
 | `runson`              | Hybrid baseline                                                                        | Hybrid baseline, with pure cron child rows on RunsOn for eligible first attempts | Automatic Spot-interruption retries disabled; other reruns retain the hybrid fallback                 |
 
-Configurable heavy lanes are `build-artifacts` and `android`. The macOS Swift and iOS build jobs use GitHub-hosted `xcode-27` with Xcode 27; iOS screenshot capture uses `xcode-27-xlarge`. The focused `macos-node` lane uses GitHub-hosted `xcode-27` in every backend mode, with the same test inventory and two-worker limit. Ordinary push and scheduled runs in `aurotrone/aurotrone`, and its same-repository PRs, use hosted `ubuntu-24.04` for `preflight`, the selected `pr-failure-report`, and `aurotrone/ci-gate` when `AUROTRONE_CI_RUNNER_BACKEND=hybrid`. Fork PRs use hosted preflight, gate, and reporter jobs on every attempt. Runner groups remain honored. The `checks-windows` job uses `windows-2025` in every backend mode, retaining the optional full-release runner group. Its selected rows count toward the existing hosted-row budget on eligible non-frozen first attempts; the 40-row base and 45-row total limits are unchanged. Outside these macOS and Windows routes, all `workflow_dispatch` qualification/release overrides, retries, and backend modes keep their existing routes. The logical planner profile, cache trust, steps and deadlines are unchanged. These controls remove three Blacksmith assignments per eligible PR and two per eligible main run, with no new jobs. They count in the existing [hosted budget](capacity.md#bounded-hybrid-hosted-offload); this is mandatory routing, independent of optional offload admission. Hosted assignment can still delay completion; see [measurements and estimated cost](routing-costs.md#hosted-assignment-on-the-critical-path). `security-fast` uses Blacksmith only on eligible hybrid first attempts when the [hosted budget](capacity.md#bounded-hybrid-hosted-offload) cannot admit optional work, and stays hosted outside `hybrid`. It waits for preflight to count the selected hosted rows, and still executes after a preflight failure unless the workflow is canceled. Security hooks use pinned installed packages and local hook definitions, so they no longer initialize remote Git repositories. For ordinary same-repository hybrid runs, `security-fast` retains a Blacksmith control assignment only when optional hosted admission is closed. Existing conservative registration reservations remain unchanged; this routing change does not assert free organization-wide capacity. Hybrid sends the compact Node matrix, up to 80 compact rows plus separately appended plugin fallback rows, thirteen-row `checks-ui-e2e` matrix for targets with the named-project contract, the `checks-ui-e2e-real-gateway` lane that shares its serial Chromium workload, four-row QA Smoke matrix on upstream automatic runs (six rows for manual dispatches), `checks-ui`, `check-lint`, `check-test-types`, the five `check-test-types-core-*` rows, `check-dependencies`, `check-additional-extension-package-boundary`, `check-additional-runtime-topology-architecture`, and `report-plugin-sdk-api-diff` to Blacksmith on attempt 1. Eligible two-child ordinary compact rows request `blacksmith-32vcpu-ubuntu-2404`; bins containing the full `agentic-cli` group request `blacksmith-32vcpu-ubuntu-2404` after planning. Other compact-small rows retain `blacksmith-4vcpu-ubuntu-2404`, compact-large rows retain `blacksmith-8vcpu-ubuntu-2404`, and the planner's measured small queue-tail promotions retain their 8-vCPU labels. Within that set, only the browser-extension E2E row may move to hosted Ubuntu; together with `security-fast`, preflight admits at most two optional rows below the 45-row hosted limit. Every other configurable `ci.yml` lane stays hosted in hybrid, including the remaining lint/check rows, docs, and Python skills. Separate Opengrep workflows remain GitHub-hosted.
+Configurable heavy lanes are `build-artifacts` and `android`. The macOS Swift and iOS build jobs use GitHub-hosted `xcode-27` with Xcode 27; iOS screenshot capture uses `xcode-27-xlarge`. The focused `macos-node` lane uses GitHub-hosted `xcode-27` in every backend mode, with the same test inventory and two-worker limit. Ordinary push and scheduled runs in `max/Max`, and its same-repository PRs, use hosted `ubuntu-24.04` for `preflight`, the selected `pr-failure-report`, and `max/ci-gate` when `MAX_CI_RUNNER_BACKEND=hybrid`. Fork PRs use hosted preflight, gate, and reporter jobs on every attempt. Runner groups remain honored. The `checks-windows` job uses `windows-2025` in every backend mode, retaining the optional full-release runner group. Its selected rows count toward the existing hosted-row budget on eligible non-frozen first attempts; the 40-row base and 45-row total limits are unchanged. Outside these macOS and Windows routes, all `workflow_dispatch` qualification/release overrides, retries, and backend modes keep their existing routes. The logical planner profile, cache trust, steps and deadlines are unchanged. These controls remove three Blacksmith assignments per eligible PR and two per eligible main run, with no new jobs. They count in the existing [hosted budget](capacity.md#bounded-hybrid-hosted-offload); this is mandatory routing, independent of optional offload admission. Hosted assignment can still delay completion; see [measurements and estimated cost](routing-costs.md#hosted-assignment-on-the-critical-path). `security-fast` uses Blacksmith only on eligible hybrid first attempts when the [hosted budget](capacity.md#bounded-hybrid-hosted-offload) cannot admit optional work, and stays hosted outside `hybrid`. It waits for preflight to count the selected hosted rows, and still executes after a preflight failure unless the workflow is canceled. Security hooks use pinned installed packages and local hook definitions, so they no longer initialize remote Git repositories. For ordinary same-repository hybrid runs, `security-fast` retains a Blacksmith control assignment only when optional hosted admission is closed. Existing conservative registration reservations remain unchanged; this routing change does not assert free organization-wide capacity. Hybrid sends the compact Node matrix, up to 80 compact rows plus separately appended plugin fallback rows, thirteen-row `checks-ui-e2e` matrix for targets with the named-project contract, the `checks-ui-e2e-real-gateway` lane that shares its serial Chromium workload, four-row QA Smoke matrix on upstream automatic runs (six rows for manual dispatches), `checks-ui`, `check-lint`, `check-test-types`, the five `check-test-types-core-*` rows, `check-dependencies`, `check-additional-extension-package-boundary`, `check-additional-runtime-topology-architecture`, and `report-plugin-sdk-api-diff` to Blacksmith on attempt 1. Eligible two-child ordinary compact rows request `blacksmith-32vcpu-ubuntu-2404`; bins containing the full `agentic-cli` group request `blacksmith-32vcpu-ubuntu-2404` after planning. Other compact-small rows retain `blacksmith-4vcpu-ubuntu-2404`, compact-large rows retain `blacksmith-8vcpu-ubuntu-2404`, and the planner's measured small queue-tail promotions retain their 8-vCPU labels. Within that set, only the browser-extension E2E row may move to hosted Ubuntu; together with `security-fast`, preflight admits at most two optional rows below the 45-row hosted limit. Every other configurable `ci.yml` lane stays hosted in hybrid, including the remaining lint/check rows, docs, and Python skills. Separate Opengrep workflows remain GitHub-hosted.
 
 The dispatch-only Plugin SDK API report requests the 32-class. Recent 8-class
 jobs exposed two CPUs and about 8 GiB of memory, below the parallel-render
@@ -592,7 +592,7 @@ for ordinary same-revision manual or scheduled validation.
 ### Android Store routing
 
 The standalone Android Store Release job selects `boat-xlarge` when
-`AUROTRONE_CI_RUNNER_BACKEND=boat`. Its 16-vCPU, 32-GiB shape applies to first
+`MAX_CI_RUNNER_BACKEND=boat`. Its 16-vCPU, 32-GiB shape applies to first
 attempts and retries. Other backend modes retain
 `blacksmith-8vcpu-ubuntu-2404`. Scheduled and manual releases keep their existing
 canonical-main admission, protected environments, commands, and 120-minute deadline.
@@ -639,8 +639,8 @@ within the existing 77-row Node cap, even for docs-only or empty change sets.
 The dispatch actor must pass the existing repository permission check. No
 contributor-name list applies. It does not change the repository backend.
 
-`AUROTRONE_CI_RUNNER_BACKEND=boat` uses a GitHub-hosted logical plan for ordinary CI.
-First-attempt pushes and same-repository PRs in `aurotrone/aurotrone` may allocate
+`MAX_CI_RUNNER_BACKEND=boat` uses a GitHub-hosted logical plan for ordinary CI.
+First-attempt pushes and same-repository PRs in `max/Max` may allocate
 Boat runners without checking contributor or starter names. Fork PRs and retries
 use GitHub-hosted runners.
 Preflight reads the configured Boat organization's included start allowance and
@@ -655,7 +655,7 @@ hosted. A maintainer qualification dispatch retains the repository permission,
 event, and exact-head checks.
 
 Boat's account-level public-CI policy is a separate admission layer and must
-also allow the run. The Foundation installation is scoped to Aurotrone-owned
+also allow the run. The Foundation installation is scoped to Max-owned
 repositories. Its public contributor policy does not require individual user
 names; GitHub's outside-contributor approval remains enabled for upstream fork PRs.
 
@@ -696,7 +696,7 @@ route. Rerunning all jobs creates a new GitHub-hosted plan.
 ### Scheduled Android CodeQL routing
 
 Android Critical Security uses `boat-xlarge` for scheduled runs on canonical
-`aurotrone/aurotrone` main when `AUROTRONE_CI_RUNNER_BACKEND=boat`, including retries.
+`max/Max` main when `MAX_CI_RUNNER_BACKEND=boat`, including retries.
 Manual dispatches use GitHub-hosted `ubuntu-24.04`, including retries and branch
 runs. Other scheduled refs and backend modes retain `blacksmith-8vcpu-ubuntu-2404`.
 The CodeQL configuration, security permissions,
@@ -780,10 +780,10 @@ Dependencies, core type stripes, and runtime topology can use optional hosted ca
 
 This is an admission decision for future jobs. A hosted stall beginning after the snapshot can still delay admitted work, and existing hosted jobs remain exposed. The check itself can add up to ten seconds to preflight. It never changes repository variables, migrates an already queued job, or retries failed work.
 
-Hybrid is the normal degraded-capacity mode. If Blacksmith is down: rerun the failed or stuck heavy job; it lands on hosted automatically. During a full Blacksmith outage, record whether `AUROTRONE_CI_RUNNER_BACKEND` is set and its current value, then switch to the `github` fallback:
+Hybrid is the normal degraded-capacity mode. If Blacksmith is down: rerun the failed or stuck heavy job; it lands on hosted automatically. During a full Blacksmith outage, record whether `MAX_CI_RUNNER_BACKEND` is set and its current value, then switch to the `github` fallback:
 
 ```bash
-gh variable set AUROTRONE_CI_RUNNER_BACKEND --repo aurotrone/aurotrone --body github
+gh variable set MAX_CI_RUNNER_BACKEND --repo max/Max --body github
 ```
 
 The `github` override also routes Full Release Validation orchestration, npm qualification, live QA, performance, package Telegram, and OpenWebUI jobs to GitHub-hosted Ubuntu. The release runtime-pair lane deliberately has no hosted fallback. Existing explicit hosted-runner inputs remain supported. The performance and QA Lab transport workflows also select `ubuntu-24.04` in `boat` mode, preserving their runner-group overrides. Runner placement changes; coverage, artifact identities, approvals, worker limits, and timeouts do not. Already-running jobs are not moved. Keep OpenWebUI disk requirements and performance baseline hardware differences in mind when interpreting hosted results.
@@ -794,7 +794,7 @@ The `agents-sessions` graph owns root `src/agents/session-*.test.ts(x)` tests an
 
 The `ui-e2e-chat` graph owns root-level `ui/src/e2e/chat*.test.ts(x)` tests. The `ui-e2e` graph retains the other UI E2E tests and `ui/src/test-helpers/control-ui-e2e*.test.ts(x)` harness tests. Both retain the UI bootstrap and Solid JSX compiler settings. The new graph is appended to the canonical registry, preserving existing stripe assignments and the five CI type-check rows.
 
-Android [admits up to four rows concurrently](scope-and-routing/job-budgets.md#android-matrix) on every runner route. Android Play and ThirdParty rows run their unit tests. In the normal four-row tier, Wear also owns third-party app lint, while the Kotlin-lint row owns Play app and Wear-shared lint. Every row keeps separate, sequential Gradle processes and shares one UTC build timestamp through the existing `aurotroneBuildTimestamp` property when it has multiple native invocations, avoiding `BuildConfig` regeneration solely because a later command starts. Phone test classes on Blacksmith run in at most four isolated JVMs, bounded by available processors, with the existing 1 GiB heap per JVM. Each JVM receives its share of the available processors so its GC and internal pools do not multiply the runner CPU budget. Classes remain sequential within each JVM; hosted tests keep one JVM. Full manual and historical compatibility task inventories are unchanged.
+Android [admits up to four rows concurrently](scope-and-routing/job-budgets.md#android-matrix) on every runner route. Android Play and ThirdParty rows run their unit tests. In the normal four-row tier, Wear also owns third-party app lint, while the Kotlin-lint row owns Play app and Wear-shared lint. Every row keeps separate, sequential Gradle processes and shares one UTC build timestamp through the existing `maxBuildTimestamp` property when it has multiple native invocations, avoiding `BuildConfig` regeneration solely because a later command starts. Phone test classes on Blacksmith run in at most four isolated JVMs, bounded by available processors, with the existing 1 GiB heap per JVM. Each JVM receives its share of the available processors so its GC and internal pools do not multiply the runner CPU budget. Classes remain sequential within each JVM; hosted tests keep one JVM. Full manual and historical compatibility task inventories are unchanged.
 
 Task-scoped Blacksmith sticky disks retain the Gradle user home across dependency changes. Gradle owns content-addressed invalidation and periodic expiry of unused caches and wrapper distributions; CI does not erase the warm home when a dependency fingerprint changes. Protected pushes remain the only snapshot writers, and pull requests consume read-only clones. Dependency resolution remains online so a changed dependency or cold snapshot can populate missing artifacts.
 
@@ -804,7 +804,7 @@ For current targets using the `github` profile, plugin lint chunks follow a fixe
 
 The compact Node planner keeps separate Blacksmith and standard 4-core hosted timing ownership. The `github` profile and serial `hybrid` jobs admit 210 predicted seconds per job, including shared runtime preparation. Eligible ordinary hybrid bins use the larger Blacksmith capacity policy below; file partitions, process envelopes and explicit worker pins stay intact. GitHub applies a 1.6x median scaling fallback only to unmeasured groups. Hybrid splits groups using the slower of the first-attempt Blacksmith estimate and the hosted retry estimate against the unchanged 150-second ceiling. This prevents a faster retry estimate from leaving a slow first attempt indivisible. Its attempt-1 packing applies the existing 0.87 scale to Blacksmith estimates, using committed measurements before the cold-start hints. These calibrated predictions remain separate from the recorded wrapper wall times. Refits can change the number and composition of compact jobs without changing runner policy. Direct sampled hints cover the doctor and cron-service outliers. In hybrid, the unmeasured `agentic-gateway-core-3` tail retains its 140-second fallback within the applicable serial or parallel admission budget.
 
-Hybrid compact jobs containing `test/scripts/write-unified-entry-dts.test.ts` request `blacksmith-32vcpu-ubuntu-2404` after packing. In [run 35186413697](https://github.com/aurotrone/aurotrone/actions/runs/35186413697/job/105089529454), the unchanged 120-second cache and cold-output test took 168.96 seconds on a two-CPU allocation from the 8-vCPU class; every measured compiler phase returned successfully. This promotion preserves job names, file partitions, two-worker pins, serial execution, compiler invocations, and deadlines. GitHub mode and hybrid retries retain hosted routing. Final exact-head CI must verify timing on the larger allocation.
+Hybrid compact jobs containing `test/scripts/write-unified-entry-dts.test.ts` request `blacksmith-32vcpu-ubuntu-2404` after packing. In [run 35186413697](https://github.com/max/Max/actions/runs/35186413697/job/105089529454), the unchanged 120-second cache and cold-output test took 168.96 seconds on a two-CPU allocation from the 8-vCPU class; every measured compiler phase returned successfully. This promotion preserves job names, file partitions, two-worker pins, serial execution, compiler invocations, and deadlines. GitHub mode and hybrid retries retain hosted routing. Final exact-head CI must verify timing on the larger allocation.
 
 The Blacksmith profile reuses the existing file partitioner for three measured serial outliers: chat/session control-plane tests, the third Gateway core group, and infrastructure storage/state tests. Their complete file inventory, config ownership, worker pins, build prerequisites and complete timing-history floors remain intact. Agent support stays one larger-runner job. On the captured 2026-09-02 inventory, these exceptions add three compact jobs while plugin consolidation removes twenty-two. The resulting broad-PR projection is 103 Node jobs; the last measured run used 121. Source inventory has changed between those observations, so actual CI must establish the final count and wall-time improvement.
 
@@ -820,29 +820,29 @@ If a GitHub pull-request compact plan exceeds the 96-row cap, the planner repart
 
 When agent-support membership changes, its native fallback retains 479 seconds from complete main-run spans of 478.25, 450.21, and 418.13 seconds in runs 33537556582, 33537739443, and 33543106647. The hosted fallback remains 253 seconds. Hybrid keeps that observed native fallback without applying the older whole-suite scale; matching child samples can still raise the file-weighted parent floor. This kept the measured 241-file inventory in four hybrid parts when the old 240-file generation no longer matched. On the Blacksmith profile, the whole support group now requests `blacksmith-16vcpu-ubuntu-2404`; its files, process envelope and resource-derived worker limit stay unchanged.
 
-Compact descriptor counts and predicted maxima vary with the committed measurements; the serial TUI PTY dist descriptor keeps its indivisible measured wall. In `github` mode compact jobs run hosted; hybrid attempt 1 uses each row's 4-vCPU, 8-vCPU, 16-vCPU or 32-vCPU Blacksmith label, while hybrid retries use hosted runners. Every fresh Control UI E2E plan for a target with the named-project contract uses twelve combined weighted shards plus one browser-extension row, across backend profiles, attempts and frozen targets. Eligible Control UI rows request the 16-class; the browser-extension row keeps the 8-class unless admitted to hosted Ubuntu by the bounded hybrid plan. Targets without the named-project contract retain the same combined Control UI command and their historical width: three shards on the Blacksmith planner profile or thirteen on hosted profiles, plus the browser-extension row. Failed-job-only reruns retain their previously emitted UI matrix, including older six-shard plans; rerunning preflight selects the current width. Two/one-worker project limits, the 25-minute timeout, max-parallel 14 and the conservative registration ceiling remain unchanged. QA Smoke uses its existing four-part plan on normal upstream hybrid first attempts, removing two repeated checkouts, dependency setups and private runtime builds. Blacksmith profiles retain four parts; GitHub profiles and freshly planned hybrid retries, manual targets and runs with missing attempt metadata retain six. Failed-job-only retries preserve the original matrix width. Hybrid first attempts use Blacksmith; GitHub mode and hybrid retries use hosted runners. All scenarios, separate channel runs, concurrency limits, stagger and deadlines remain unchanged; native timings must establish the effect on completion time. QA's planner reserves the final part's observed roughly two-minute Matrix rider before greedily assigning primary scenarios, keeping that separate run from becoming the tail. Windows uses the complete two package-script inventories as input to `scripts/lib/ci-windows-test-plan.mts`, which emits up to five disjoint whole-file rows. Current measured inputs need five rows to stay below the 420-second estimate; four predict 489 seconds each; five predict 412 seconds each. Shared project grouping reduces repeated Vitest starts, and the runtime-consuming files share one preparation row. Each row retains one project process at a time, with the runtime prerequisite prepared before readers start. Hosted Windows checks use one Vitest worker; an explicitly selected self-hosted release group retains four workers. Windows invocations explicitly enable file parallelism for their selected files. The single-file package-contract and fake-timer selections retain their own one-worker budgets. See the [worker-count measurements](https://github.com/aurotrone/aurotrone/pull/154261) for the prior two-row measurements and source identities. The worker-artifact fixture remains shared within its unsplit file. Historical targets without this planner retain two package-script rows. `max-parallel: 5` permits overlap; actual hosted capacity and queue time must be measured because the older two-runner capacity observation does not establish five available slots. Every backend retains the emitted inventory on `windows-2025`. Expect slower individual builds on standard 4-core hosted runners. Blacksmith's runner-registration budget is irrelevant for hosted jobs, but GitHub-hosted concurrency limits apply.
+Compact descriptor counts and predicted maxima vary with the committed measurements; the serial TUI PTY dist descriptor keeps its indivisible measured wall. In `github` mode compact jobs run hosted; hybrid attempt 1 uses each row's 4-vCPU, 8-vCPU, 16-vCPU or 32-vCPU Blacksmith label, while hybrid retries use hosted runners. Every fresh Control UI E2E plan for a target with the named-project contract uses twelve combined weighted shards plus one browser-extension row, across backend profiles, attempts and frozen targets. Eligible Control UI rows request the 16-class; the browser-extension row keeps the 8-class unless admitted to hosted Ubuntu by the bounded hybrid plan. Targets without the named-project contract retain the same combined Control UI command and their historical width: three shards on the Blacksmith planner profile or thirteen on hosted profiles, plus the browser-extension row. Failed-job-only reruns retain their previously emitted UI matrix, including older six-shard plans; rerunning preflight selects the current width. Two/one-worker project limits, the 25-minute timeout, max-parallel 14 and the conservative registration ceiling remain unchanged. QA Smoke uses its existing four-part plan on normal upstream hybrid first attempts, removing two repeated checkouts, dependency setups and private runtime builds. Blacksmith profiles retain four parts; GitHub profiles and freshly planned hybrid retries, manual targets and runs with missing attempt metadata retain six. Failed-job-only retries preserve the original matrix width. Hybrid first attempts use Blacksmith; GitHub mode and hybrid retries use hosted runners. All scenarios, separate channel runs, concurrency limits, stagger and deadlines remain unchanged; native timings must establish the effect on completion time. QA's planner reserves the final part's observed roughly two-minute Matrix rider before greedily assigning primary scenarios, keeping that separate run from becoming the tail. Windows uses the complete two package-script inventories as input to `scripts/lib/ci-windows-test-plan.mts`, which emits up to five disjoint whole-file rows. Current measured inputs need five rows to stay below the 420-second estimate; four predict 489 seconds each; five predict 412 seconds each. Shared project grouping reduces repeated Vitest starts, and the runtime-consuming files share one preparation row. Each row retains one project process at a time, with the runtime prerequisite prepared before readers start. Hosted Windows checks use one Vitest worker; an explicitly selected self-hosted release group retains four workers. Windows invocations explicitly enable file parallelism for their selected files. The single-file package-contract and fake-timer selections retain their own one-worker budgets. See the [worker-count measurements](https://github.com/max/Max/pull/154261) for the prior two-row measurements and source identities. The worker-artifact fixture remains shared within its unsplit file. Historical targets without this planner retain two package-script rows. `max-parallel: 5` permits overlap; actual hosted capacity and queue time must be measured because the older two-runner capacity observation does not establish five available slots. Every backend retains the emitted inventory on `windows-2025`. Expect slower individual builds on standard 4-core hosted runners. Blacksmith's runner-registration budget is irrelevant for hosted jobs, but GitHub-hosted concurrency limits apply.
 
 The two package-script input inventories keep small projects together: general unit, Gateway, infrastructure, runtime config, media, and CLI selections are in the first inventory; fast unit, plugin SDK, shared core, and agent support selections are in the second. That alignment removed eight repeated project processes from the earlier two-job plan while preserving all 133 explicit targets. The five-row planner consumes their union and regroups execution by shared project metadata rather than preserving the two input parts as job boundaries. Tooling remains divisible by whole file because its compiler fixtures dominate execution; the extension catch-all retains plugin-owned process boundaries. Windows still proves native path casing and aliases, PATH/shim resolution, spawn and process-tree cleanup, scheduled-task services, SQLite/file-locking and publication behavior, plus shared CLI, package, and runtime-import smoke.
 
 Mac Node coverage uses two disjoint package-script parts on the existing runner labels. The elevation lifecycle, skills and remaining runtime projects share the first part so their subprocess consumers reuse one prepared worker generation; native artifact, packaging and checkout tooling share the second. All 26 files remain selected exactly once. The aggregate `test:macos:ci` command runs both parts; historical targets with three part scripts retain three jobs, and targets without part scripts retain one complete job. Project execution stays serial, and the existing two-worker, CPU-clamped three-case Mac fixture and two-case checkout limits are unchanged. In hourly run 38823827091, the first two-part allocation spent 247 and 465 seconds in tests, with separate 64- and 90-second compilations of the same worker input graph. Grouping its runtime consumers removes the second compilation and transfers the other runtime projects to the shorter row. The same run spent 137–140 seconds per Node setup, compared with 68–118 seconds in the prior three-row baseline; unchanged tooling files also ran slower, so total job time is not a controlled comparison of partition shape. Native hourly timings establish the resulting wall time.
 
-The AurotroneKit package lane creates one fresh scratch directory for its Talk-disabled build and default-trait test suite. SwiftPM replans and recompiles trait-dependent modules when enabling Talk, while retaining dependency resolution and checkout work within that job. No products are copied from an earlier run. Both the no-ElevenLabs opt-out guard and the complete default-trait suite remain; cleanup runs after success, failure, cancellation, or an unselected suite. In hourly run 38817599758, the second fresh graph repeated 19 dependency operations over 16.9 seconds before compilation. A local compile-only replay using one scratch eliminated those repeated operations and verified all three production modules recompiled with Talk enabled. Hosted elapsed savings come from the next natural hourly.
+The MaxKit package lane creates one fresh scratch directory for its Talk-disabled build and default-trait test suite. SwiftPM replans and recompiles trait-dependent modules when enabling Talk, while retaining dependency resolution and checkout work within that job. No products are copied from an earlier run. Both the no-ElevenLabs opt-out guard and the complete default-trait suite remain; cleanup runs after success, failure, cancellation, or an unselected suite. In hourly run 38817599758, the second fresh graph repeated 19 dependency operations over 16.9 seconds before compilation. A local compile-only replay using one scratch eliminated those repeated operations and verified all three production modules recompiled with Talk enabled. Hosted elapsed savings come from the next natural hourly.
 
 After recovery, restore the value recorded before switching to the GitHub fallback. For example, restore a previous `hybrid` setting with:
 
 ```bash
-gh variable set AUROTRONE_CI_RUNNER_BACKEND --repo aurotrone/aurotrone --body hybrid
+gh variable set MAX_CI_RUNNER_BACKEND --repo max/Max --body hybrid
 ```
 
 Delete the variable only if it was previously unset; deletion selects the default Blacksmith-first routing:
 
 ```bash
-gh variable delete AUROTRONE_CI_RUNNER_BACKEND --repo aurotrone/aurotrone
+gh variable delete MAX_CI_RUNNER_BACKEND --repo max/Max
 ```
 
 `ci.yml` does not check Blacksmith or mutate this variable. Hybrid fallback is per job and activates only when a coordinator reruns the workflow or selected failed jobs.
 
 ## Related
 
-- [Install overview](https://docs.aurotrone.ai/install)
-- [Release channels](https://docs.aurotrone.ai/install/development-channels)
+- [Install overview](https://docs.max.ai/install)
+- [Release channels](https://docs.max.ai/install/development-channels)

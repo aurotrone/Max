@@ -1,11 +1,11 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { getRuntimeConfig } from "../../../config/config.js";
 import type { InternalSessionEntry as SessionEntry } from "../../../config/sessions.js";
 import {
   readSessionEntryReadOnlyInWorker,
   withSessionEntryReadOnlyInWorker,
 } from "../../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import type { AgentRunTerminalReplySnapshot } from "../../agent-run-terminal-reply.types.js";
 import { withSubagentSessionSource } from "../spawn/subagent-session-source.js";
@@ -55,7 +55,7 @@ function freshSessionStartedAt(
 export async function loadSubagentSessionEntry(params: {
   childSessionKey: string;
   childAgentId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   assertCurrent?: () => void;
 }): Promise<SessionEntry | undefined> {
   const key = params.childSessionKey.trim();
@@ -118,7 +118,7 @@ export async function resolveSubagentSessionCompletion(params: {
   childAgentId?: string;
   fallbackEndedAt: number;
   notBeforeMs?: number;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   assertCurrent?: () => void;
 }): Promise<SubagentSessionCompletion | null> {
   return withSubagentSessionEntry(params, (entry) =>
@@ -132,7 +132,7 @@ export async function withSubagentSessionEntry<T>(
   params: {
     childSessionKey: string;
     childAgentId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     assertCurrent?: () => void;
   },
   consume: (entry: SessionEntry | undefined) => T | Promise<T>,
@@ -166,7 +166,7 @@ export async function resolveSubagentSessionStartedAt(params: {
   childSessionKey: string;
   childAgentId?: string;
   notBeforeMs?: number;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   assertCurrent?: () => void;
 }): Promise<number | undefined> {
   return withSubagentSessionEntry(params, (entry) =>

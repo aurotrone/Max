@@ -14,7 +14,7 @@ async function resolvePortableGitPathPrepend(): Promise<string[]> {
   if (!localAppData) {
     return [];
   }
-  const portableGitRoot = path.join(localAppData, "Aurotrone", "deps", "portable-git");
+  const portableGitRoot = path.join(localAppData, "Max", "deps", "portable-git");
   const candidates = [
     path.join(portableGitRoot, "mingw64", "bin"),
     path.join(portableGitRoot, "usr", "bin"),
@@ -76,7 +76,7 @@ export async function createGlobalInstallEnv(
   }
   applyPosixNpmScriptShellEnv(merged);
   if (process.versions.bun) {
-    merged.AUROTRONE_PACKAGE_BUN_LAUNCHER = process.execPath;
+    merged.MAX_PACKAGE_BUN_LAUNCHER = process.execPath;
   }
   return merged;
 }

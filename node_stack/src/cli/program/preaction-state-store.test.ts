@@ -25,7 +25,7 @@ vi.mock("../command-execution-startup.js", () => ({
   applyCliExecutionStartupPresentation: vi.fn(async () => {}),
   ensureCliExecutionBootstrap: mocks.ensureBootstrap,
 }));
-const program = new Command().name("aurotrone");
+const program = new Command().name("max");
 program.command("configure").action(mocks.action);
 registerPreActionHooks(program, "test");
 let originalArgv: string[];
@@ -34,7 +34,7 @@ beforeEach(() => {
   originalArgv = [...process.argv];
   vi.clearAllMocks();
   warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-  process.argv = ["node", "aurotrone", "configure"];
+  process.argv = ["node", "max", "configure"];
 });
 afterEach(() => {
   warnSpy.mockRestore();

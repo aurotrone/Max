@@ -10,7 +10,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("native prepare-gates comparison base", () => {
   it("accepts inherited growth at the captured fork but rejects new candidate growth", () => {
-    const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-gate-base-"));
+    const f = createMainRefreshFixture(tempDirs.make("max-pr-gate-base-"));
     const quote = (value: string) => `'${value.replace(/'/gu, `'\\''`)}'`;
     const loader = quote(join(process.cwd(), "scripts/tsx.mjs"));
     const node = quote(process.execPath);
@@ -31,8 +31,8 @@ describePosix("native prepare-gates comparison base", () => {
     );
     chmodSync(pnpm, 0o755);
     Object.assign(f.env, {
-      AUROTRONE_TESTBOX: "",
-      AUROTRONE_PR_GATES_REMOTE: "local",
+      MAX_TESTBOX: "",
+      MAX_PR_GATES_REMOTE: "local",
       GITHUB_ACTIONS: "",
     });
     const prepared = f.run("prepare-init");
@@ -45,7 +45,7 @@ describePosix("native prepare-gates comparison base", () => {
       writeFileSync(join(checkout, budget), inheritedNames + count + "\n");
       writeFileSync(
         join(checkout, "src/inherited.ts"),
-        Array.from({ length: count }, (_, index) => `process.env.AUROTRONE_VAR_${index};\n`).join(
+        Array.from({ length: count }, (_, index) => `process.env.MAX_VAR_${index};\n`).join(
           "",
         ),
       );
@@ -71,7 +71,7 @@ describePosix("native prepare-gates comparison base", () => {
     const accepted = f.run("prepare-gates");
     expect(accepted.status, accepted.stdout + accepted.stderr).toBe(0);
     expect(readFileSync(join(f.local, "gates-check.log"), "utf8")).toContain(
-      `AUROTRONE_* count ${inheritedNames + 2}/${inheritedNames + 2}`,
+      `MAX_* count ${inheritedNames + 2}/${inheritedNames + 2}`,
     );
     const stampPath = join(f.local, "gates.env");
     const stamp = readFileSync(stampPath, "utf8");
@@ -85,7 +85,7 @@ describePosix("native prepare-gates comparison base", () => {
     const rejected = f.run("prepare-gates");
     expect(rejected.status, rejected.stdout + rejected.stderr).not.toBe(0);
     expect(readFileSync(join(f.local, "gates-check.log"), "utf8")).toContain(
-      `AUROTRONE_* budget grew from ${inheritedNames + 2} to ${inheritedNames + 3}`,
+      `MAX_* budget grew from ${inheritedNames + 2} to ${inheritedNames + 3}`,
     );
     expect(readFileSync(stampPath, "utf8")).toBe(stamp);
     expect(f.git(f.worktree, "rev-parse", "FETCH_HEAD")).toBe(capturedMain);

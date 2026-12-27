@@ -319,7 +319,7 @@ describe("Responses WebSocket steering handoff", () => {
         { role: "user", content: "original", timestamp: 0 },
         {
           role: "user",
-          content: "Aurotrone runtime context:\nruntime context",
+          content: "Max runtime context:\nruntime context",
           timestamp: 0,
           runtimeContext: {},
         },

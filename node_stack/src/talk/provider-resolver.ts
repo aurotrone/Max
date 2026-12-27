@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveConfiguredCapabilityProvider,
   resolveConfiguredCapabilityProviderAsync,
@@ -31,8 +31,8 @@ export type ResolveConfiguredRealtimeVoiceProviderParams = {
   configuredProviderId?: string;
   providerConfigs?: Record<string, Record<string, unknown> | undefined>;
   providerConfigOverrides?: Record<string, unknown>;
-  cfg?: AurotroneConfig;
-  cfgForResolve?: AurotroneConfig;
+  cfg?: MaxConfig;
+  cfgForResolve?: MaxConfig;
   agentId?: string;
   providers?: RealtimeVoiceProviderPlugin[];
   isProviderAvailable?: (provider: RealtimeVoiceProviderPlugin) => boolean;
@@ -49,7 +49,7 @@ export type ResolveConfiguredRealtimeVoiceProviderParams = {
 type RealtimeVoiceProviderContext = {
   provider: RealtimeVoiceProviderPlugin;
   providerConfig: RealtimeVoiceProviderConfig;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   surface?: RealtimeVoiceProviderResolveConfigContext["surface"];
 };
@@ -214,7 +214,7 @@ function prepareRealtimeVoiceProviderSelection(
 function prepareRealtimeVoiceProviderConfig(
   params: ResolveConfiguredRealtimeVoiceProviderParams,
   provider: RealtimeVoiceProviderPlugin,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   rawConfig: RealtimeVoiceProviderConfig,
 ): RealtimeVoiceProviderResolveConfigContext {
   const defaultModel =

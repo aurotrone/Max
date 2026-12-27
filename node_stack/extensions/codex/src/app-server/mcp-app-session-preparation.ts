@@ -2,16 +2,16 @@ import {
   embeddedAgentLog,
   formatErrorMessage,
   loadCodexBundleMcpThreadConfig,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   type AgentHarnessSessionPreparationV1,
   buildCodexUserMcpServersThreadConfigPatchForRuntime,
-} from "aurotrone/plugin-sdk/codex-mcp-projection";
-import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+} from "max/plugin-sdk/codex-mcp-projection";
+import { loadExecApprovalsReadOnlyAsync } from "max/plugin-sdk/exec-approvals-runtime";
 import { resolveCodexAppServerAuthProfileId } from "./auth-profile.js";
 import { resolveCodexBindingAppServerConnection } from "./binding-connection.js";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";
-import { resolveAurotroneExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
+import { resolveMaxExecPolicyForCodexAppServer } from "./config-exec-approvals.js";
 import { readCodexPluginConfig } from "./config-parsing.js";
 import { readCodexRequirementsToml } from "./config-requirements.js";
 import { jsonObjectSchema } from "./json-schema.js";
@@ -103,7 +103,7 @@ export async function prepareCodexMcpAppSession(params: {
     };
     assertCurrent();
     const prepareThread = async () => {
-      const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
+      const execPolicy = resolveMaxExecPolicyForCodexAppServer({
         permissionMode: input.permissionMode,
         execOverrides: input.execOverrides,
         approvals:

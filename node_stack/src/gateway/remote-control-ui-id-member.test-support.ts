@@ -6,30 +6,30 @@ import { WebSocket } from "ws";
 import {
   formatIrohEndpointKey,
   INGRESS_HEADERS,
-} from "../../packages/aurotrone-id-protocol/src/index.js";
+} from "../../packages/max-id-protocol/src/index.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import {
-  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  ensureCanonicalUserProfileForMaxIdIdentity,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
-import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
-import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
-import { startAurotroneIdIngressListener } from "./aurotrone-id/ingress-listener.js";
-import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
-import { createAurotroneIdRemovalEffects } from "./aurotrone-id/removal-effects.js";
-import { createAurotroneIdService } from "./aurotrone-id/service.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
+import { readStoredAuro, writeStoredAuro } from "./max-id/auro-store.js";
+import { setDeviceTokenBindingOwner } from "./max-id/device-token-binding.js";
+import { startMaxIdIngressListener } from "./max-id/ingress-listener.js";
+import { linkedAuro } from "./max-id/max-id.test-support.js";
+import { createMaxIdRemovalEffects } from "./max-id/removal-effects.js";
+import { createMaxIdService } from "./max-id/service.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdTunnelPrincipalResolver,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdTunnelPrincipalResolver,
+} from "./max-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import type { Peer, IngressFrame } from "./remote-control-ui-ingress.integration.test-support.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import type { GatewayClientRegistry } from "./server/client-registry.js";
 
 export async function createIdRelayMember(params: {
-  state: AurotroneTestState;
+  state: MaxTestState;
   clients: GatewayClientRegistry;
   context: GatewayRequestContext;
   gatewayServer: () => Server;
@@ -37,7 +37,7 @@ export async function createIdRelayMember(params: {
 }) {
   const accountId = "relay-member";
   const peerKey = formatIrohEndpointKey(new Uint8Array(32).fill(187));
-  const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId });
+  const profile = await ensureCanonicalUserProfileForMaxIdIdentity({ accountId });
   await setCanonicalUserProfileRole(profile.id, "admin", {
     onCommitted: invalidateOperatorRolePolicy,
   });
@@ -69,14 +69,14 @@ export async function createIdRelayMember(params: {
     forget: (tokens) => auro.authority.unbindTokens(tokens),
     reportMismatch() {},
   });
-  setAurotroneIdTunnelPrincipalResolver((key) => auro.authority.resolvePeer(key));
-  setAurotroneIdTunnelPrincipalLookup(
+  setMaxIdTunnelPrincipalResolver((key) => auro.authority.resolvePeer(key));
+  setMaxIdTunnelPrincipalLookup(
     (key) => auro.authority.currentPeer(key),
     async () => {
       await auro.authority.load();
     },
   );
-  const service = createAurotroneIdService({
+  const service = createMaxIdService({
     getConfig: () => ({ enabled: true }),
     getStateDir: () => params.state.stateDir,
     getGatewayServer: params.gatewayServer,
@@ -84,13 +84,13 @@ export async function createIdRelayMember(params: {
     log: { info() {}, warn() {} },
   });
   service.bindEffects(async () =>
-    createAurotroneIdRemovalEffects({
+    createMaxIdRemovalEffects({
       clients: () => params.clients,
       context: () => params.context,
       log: { warn() {} },
     }),
   );
-  const tunnel = await startAurotroneIdIngressListener({
+  const tunnel = await startMaxIdIngressListener({
     socketPath: path.join(params.state.stateDir, "relay-id", "ingress.sock"),
     gatewayServer: params.gatewayServer,
     log: { warn() {} },
@@ -144,8 +144,8 @@ export async function createIdRelayMember(params: {
       socket?.terminate();
       await service.stop();
       setDeviceTokenBindingOwner(undefined);
-      setAurotroneIdTunnelPrincipalResolver(undefined);
-      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setMaxIdTunnelPrincipalResolver(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
       await tunnel.close();
     },
   };

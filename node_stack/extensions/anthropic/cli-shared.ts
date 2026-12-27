@@ -1,17 +1,17 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
 import type {
   CliBackendConfig,
   CliBackendResolveExecutionArgsContext,
-} from "aurotrone/plugin-sdk/cli-backend";
+} from "max/plugin-sdk/cli-backend";
 import {
   applyExecPolicyLayer,
   resolveExecModePolicy,
-} from "aurotrone/plugin-sdk/exec-approvals-runtime";
+} from "max/plugin-sdk/exec-approvals-runtime";
 import {
   normalizeOptionalLowercaseString,
   normalizeSortedUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { CLAUDE_CLI_BACKEND_ID, AUROTRONE_MCP_TOOL_PREFIX } from "./cli-constants.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { CLAUDE_CLI_BACKEND_ID, MAX_MCP_TOOL_PREFIX } from "./cli-constants.js";
 
 const CLAUDE_LEGACY_SKIP_PERMISSIONS_ARG = "--dangerously-skip-permissions";
 const CLAUDE_PERMISSION_MODE_ARG = "--permission-mode";
@@ -107,7 +107,7 @@ export function supportsClaudeDynamicSystemPromptSections(
   return true;
 }
 
-function isAurotroneRequestedYolo(context: CliBackendResolveExecutionArgsContext): boolean {
+function isMaxRequestedYolo(context: CliBackendResolveExecutionArgsContext): boolean {
   const agentExec = context.agentId
     ? resolveAgentConfig(context.config ?? {}, context.agentId)?.tools?.exec
     : undefined;
@@ -167,7 +167,7 @@ function normalizeClaudeBackendArgs(context: CliBackendResolveExecutionArgsConte
   if (
     !hasPermissionMode &&
     context.controlOperation !== "compact" &&
-    isAurotroneRequestedYolo(context)
+    isMaxRequestedYolo(context)
   ) {
     normalized.push(CLAUDE_PERMISSION_MODE_ARG, "bypassPermissions");
   }
@@ -398,7 +398,7 @@ function resolveClaudeCliRestrictedExecutionArgs(
   if (availability.openAuro.length > 0) {
     normalized.push(
       CLAUDE_ALLOWED_TOOLS_ARG,
-      availability.openAuro.map((toolName) => `${AUROTRONE_MCP_TOOL_PREFIX}${toolName}`).join(","),
+      availability.openAuro.map((toolName) => `${MAX_MCP_TOOL_PREFIX}${toolName}`).join(","),
     );
   }
   const denials = normalizeSortedUniqueTrimmedStringList([

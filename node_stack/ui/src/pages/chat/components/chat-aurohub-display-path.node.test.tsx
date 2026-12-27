@@ -44,7 +44,7 @@ it.each(["history", "live", "live-before-run-adoption"])(
       role: "assistant",
       timestamp: 1_780_000_000_000 + seq,
       stopReason: "stop",
-      __aurotrone: { id: `message-${seq}`, seq, runId: "setup-run" },
+      __max: { id: `message-${seq}`, seq, runId: "setup-run" },
       ...extra,
     });
     const persisted = [
@@ -54,13 +54,13 @@ it.each(["history", "live", "live-before-run-adoption"])(
         ],
       }),
       row(58, {
-        api: "aurotrone-transcript",
-        provider: "aurotrone",
+        api: "max-transcript",
+        provider: "max",
         model: "delivery-mirror",
         content: [],
-        aurotroneDisplayContent: [recommendation],
-        aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: false },
-        aurotroneDelivery: { mediaUrls: [] },
+        maxDisplayContent: [recommendation],
+        maxDeliveryMirror: { kind: "message-tool-source-reply", final: false },
+        maxDelivery: { mediaUrls: [] },
       }),
       {
         ...createNestedToolActivity({
@@ -71,13 +71,13 @@ it.each(["history", "live", "live-before-run-adoption"])(
           parentToolCallId: "exec-call",
           toolCallId: "message-call",
           toolName: "message",
-          input: { action: "send", final: false, aurohub: { plugin: "aurotrone-travel-themes" } },
+          input: { action: "send", final: false, aurohub: { plugin: "max-travel-themes" } },
           result: { content: [text("Sent.")] },
           isError: false,
           startedAt: 1_780_000_000_058,
           timestamp: 1_780_000_000_059,
         }),
-        __aurotrone: { id: "message-59", seq: 59, runId: "setup-run" },
+        __max: { id: "message-59", seq: 59, runId: "setup-run" },
       },
       row(62, {
         content: [
@@ -96,7 +96,7 @@ it.each(["history", "live", "live-before-run-adoption"])(
         chatRunId: path === "live" ? "setup-run" : null,
       });
       for (const message of persisted) {
-        const metadata = message["__aurotrone"];
+        const metadata = message["__max"];
         const { payload } = projectSessionMessagePayload({
           message,
           messageId: metadata.id,
@@ -164,7 +164,7 @@ it.each(["history", "live", "live-before-run-adoption"])(
       { wrapper: createSolidApplicationContextProvider(context).wrapper },
     );
     await waitForSolid(() =>
-      expect(view.container.querySelectorAll("aurotrone-chat-aurohub-card")).toHaveLength(1),
+      expect(view.container.querySelectorAll("max-chat-aurohub-card")).toHaveLength(1),
     );
     await waitForSolid(() =>
       expect(view.container.querySelector(".chat-aurohub-card__install")).not.toBeNull(),

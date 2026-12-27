@@ -1,5 +1,5 @@
-import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { GatewayProtocolRequestError } from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionProcessSummary,
   SessionsProcessesListResult,

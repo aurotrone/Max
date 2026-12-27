@@ -47,13 +47,13 @@ describe("Canvas widget sandbox reload", () => {
         channel.port1.close();
         channel.port2.close();
       });
-      message(frame, { type: "aurotrone:widget-prompt-offer" }, [channel.port1]);
+      message(frame, { type: "max:widget-prompt-offer" }, [channel.port1]);
       return channel;
     };
     const first = offer();
     const close = vi.spyOn(first.port1, "close");
     const receive = vi.fn();
-    first.port2.postMessage({ type: "aurotrone:widget-inspect-ready" });
+    first.port2.postMessage({ type: "max:widget-inspect-ready" });
     await expect.poll(() => view.startInspection(receive)).toBeTypeOf("function");
     message(frame, {
       method: "ui/notifications/sandbox-proxy-ready",
@@ -66,7 +66,7 @@ describe("Canvas widget sandbox reload", () => {
     expect(receive).toHaveBeenCalledExactlyOnceWith({ kind: "cancel" });
     const next = offer();
     expect(view.startInspection(receive)).toBeUndefined();
-    next.port2.postMessage({ type: "aurotrone:widget-inspect-ready" });
+    next.port2.postMessage({ type: "max:widget-inspect-ready" });
     await expect.poll(() => view.startInspection(receive)).toBeTypeOf("function");
   });
 });

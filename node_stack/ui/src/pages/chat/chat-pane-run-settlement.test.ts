@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow } from "../../api/types.ts";
@@ -36,7 +36,7 @@ describe("mounted pane run settlement", () => {
       role: "user",
       content: "Show the generated image.",
       timestamp: startedAt,
-      __aurotrone: { id: "managed-media-prompt", idempotencyKey: `${runId}:user` },
+      __max: { id: "managed-media-prompt", idempotencyKey: `${runId}:user` },
     };
     const finalMessage = {
       role: "assistant",
@@ -51,7 +51,7 @@ describe("mounted pane run settlement", () => {
       ],
       timestamp: startedAt + 1_000,
       stopReason: "stop",
-      __aurotrone: { id: "managed-media-answer", seq: 2, runId, runTerminal: true },
+      __max: { id: "managed-media-answer", seq: 2, runId, runTerminal: true },
     };
     const done: GatewaySessionRow = {
       ...running,
@@ -162,7 +162,7 @@ describe("mounted pane run settlement", () => {
       const finalMessage = {
         role: "assistant",
         content: "Workspace cleanup is complete.",
-        __aurotrone: { id: "cleanup-final", seq: 1, runId: "resumed-run", runTerminal: true },
+        __max: { id: "cleanup-final", seq: 1, runId: "resumed-run", runTerminal: true },
       };
       const completed: ChatHistoryResult = {
         messages: [finalMessage],

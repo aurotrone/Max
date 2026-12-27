@@ -1,6 +1,6 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { createAccountStatusSink } from "aurotrone/plugin-sdk/channel-outbound";
-import { normalizeSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { createAccountStatusSink } from "max/plugin-sdk/channel-outbound";
+import { normalizeSecretInputString } from "max/plugin-sdk/secret-input";
 import { probeZalo } from "./probe.js";
 import { resolveZaloProxyFetch } from "./proxy.js";
 import type { ResolvedZaloAccount } from "./types.js";

@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -31,7 +31,7 @@ import {
 } from "../../config/runtime-schema.js";
 import { lookupConfigSchema } from "../../config/schema.js";
 import { projectRuntimeChangesOntoSource } from "../../config/source-value-projection.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { redactToolDetail } from "../../logging/redact.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -226,7 +226,7 @@ async function prepareConfigReplacementOrRespond(
   };
 }
 
-function listExplicitAgentRosterIds(config: AurotroneConfig): string[] {
+function listExplicitAgentRosterIds(config: MaxConfig): string[] {
   const roster = readAgentRosterProperty(config);
   if (roster?.kind === "entries" && isRecord(roster.value)) {
     return Object.keys(roster.value);
@@ -240,8 +240,8 @@ function listExplicitAgentRosterIds(config: AurotroneConfig): string[] {
 }
 
 function rejectDroppedAgentRosterEntries(params: {
-  currentConfig: AurotroneConfig;
-  submittedConfig: AurotroneConfig;
+  currentConfig: MaxConfig;
+  submittedConfig: MaxConfig;
   respond: RespondFn;
 }): boolean {
   const submittedIds = new Set(
@@ -257,13 +257,13 @@ function rejectDroppedAgentRosterEntries(params: {
     params.respond,
     ErrorCodes.INVALID_REQUEST,
     `config.set would remove existing agent entries: ${droppedIds.join(", ")}. ` +
-      "Use the agents.delete RPC or `aurotrone agents delete <id>` for intentional deletion.",
+      "Use the agents.delete RPC or `max agents delete <id>` for intentional deletion.",
   );
   return true;
 }
 
 async function ensureResolvableSecretRefsOrRespond(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   respond: RespondFn;
 }): Promise<PreparedSecretsRuntimeSnapshot | null> {
   try {
@@ -308,8 +308,8 @@ async function commitConfigRestartWrite(params: {
   requestParams: unknown;
   mode: ConfigRestartWriteMode;
   writeSnapshot: Awaited<ReturnType<typeof readConfigFileSnapshotForWrite>>;
-  writeConfig: AurotroneConfig;
-  nextConfig: AurotroneConfig;
+  writeConfig: MaxConfig;
+  nextConfig: MaxConfig;
   client: Parameters<typeof resolveControlPlaneActor>[0];
   context: GatewayRequestContext;
   respond: RespondFn;
@@ -622,7 +622,7 @@ export const configHandlers: GatewayRequestHandlers = {
         undefined,
         errorShape(
           ErrorCodes.INVALID_REQUEST,
-          `${summarizeConfigValidationIssues(snapshot.issues)}; fix (aurotrone doctor) before patching`,
+          `${summarizeConfigValidationIssues(snapshot.issues)}; fix (max doctor) before patching`,
           { details: { issues: snapshot.issues } },
         ),
       );
@@ -638,7 +638,7 @@ export const configHandlers: GatewayRequestHandlers = {
       return;
     }
     const normalizedPatch = normalizeSubmittedConfigModelRefs(
-      parsedRes.parsed as AurotroneConfig,
+      parsedRes.parsed as MaxConfig,
       modelIdNormalizationPolicies,
     );
     if (hashlessPatch && !hasHashlessPatchLwwStructure(normalizedPatch)) {

@@ -6,10 +6,10 @@ import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/sess
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { doctorConfigRuntimeEntrypoints } from "./doctor-config-runtime.test-support.js";
 import { runDoctorChild } from "./doctor-session-child.test-support.js";
 import { sessionSqlFixture } from "./doctor-session-sqlite.sql.test-support.js";
@@ -30,7 +30,7 @@ const sessionKeyFor = (index: number) =>
     : `agent:main:dashboard:memory-${index.toString().padStart(4, "0")}`;
 
 it("keeps canonical SQLite entry JSON streaming under a low child heap", async () => {
-  await withAurotroneTestState({ applyEnv: false, layout: "state-only" }, async (state) => {
+  await withMaxTestState({ applyEnv: false, layout: "state-only" }, async (state) => {
     const scope = { agentId: "main", env: state.env };
     const storeTemplate = state.statePath("agents", "{agentId}", "sessions", "sessions.json");
     const storePath = resolveSessionStorePathCore(storeTemplate, scope);
@@ -39,7 +39,7 @@ it("keeps canonical SQLite entry JSON streaming under a low child heap", async (
       ...scope,
       path: resolveSqliteTargetFromSessionStorePath(storePath, scope).path,
     };
-    openAurotroneAgentDatabase(databaseOptions);
+    openMaxAgentDatabase(databaseOptions);
     const runChild = () =>
       runDoctorChild(
         [
@@ -51,9 +51,9 @@ it("keeps canonical SQLite entry JSON streaming under a low child heap", async (
         state.env,
       );
 
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     await expect(runChild()).resolves.toMatchObject({ foundGroups: 0, scannedStores: 1 });
-    const writable = openAurotroneAgentDatabase(databaseOptions);
+    const writable = openMaxAgentDatabase(databaseOptions);
     const seedSql = sessionSqlFixture(writable.db);
     const insertNode = seedSql`INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at, entry_valid) VALUES (?, ?, ?, ?, 1)`;
     const insertWindow = seedSql`INSERT INTO session_windows (session_key, session_id, reason, session_scope, created_at, updated_at, chat_type, model_provider, model, agent_harness_id) VALUES (?, ?, 'initial', 'conversation', ?, ?, 'direct', 'openai', 'gpt-5.5', 'codex')`;
@@ -70,10 +70,10 @@ it("keeps canonical SQLite entry JSON streaming under a low child heap", async (
         insertWindow.run(sessionKeyFor(index), sessionId, updatedAt, updatedAt);
       }
     });
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     await expect(runChild()).resolves.toMatchObject({ foundGroups: 0, scannedStores: 1 });
-    const { db } = openAurotroneAgentDatabase(databaseOptions);
+    const { db } = openMaxAgentDatabase(databaseOptions);
     const sql = sessionSqlFixture(db);
     expect(
       sql`SELECT (SELECT count(*) FROM session_nodes) AS nodes, (SELECT count(*) FROM session_windows) AS windows, (SELECT count(*) FROM session_nodes WHERE entry_valid <> 1) AS invalid`.get(),

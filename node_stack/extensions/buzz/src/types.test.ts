@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { listBuzzAccountIds, resolveDefaultBuzzAccountId } from "./account-config.js";
 import type { BuzzConfigInput } from "./config-schema.js";
@@ -11,11 +11,11 @@ const EMPTY_IDENTITY = { configured: false, privateKey: "", authTag: "", relayUr
 const UNAVAILABLE = { configured: true, tokenStatus: "configured_unavailable" };
 const secretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 
-function buzzConfig(buzz: BuzzConfigInput): AurotroneConfig {
-  return { channels: { buzz } } as AurotroneConfig;
+function buzzConfig(buzz: BuzzConfigInput): MaxConfig {
+  return { channels: { buzz } } as MaxConfig;
 }
 
-function ambientRoot(buzz: BuzzConfigInput): AurotroneConfig {
+function ambientRoot(buzz: BuzzConfigInput): MaxConfig {
   vi.stubEnv("BUZZ_PRIVATE_KEY", ENV_PRIVATE_KEY);
   vi.stubEnv("BUZZ_AUTH_TAG", "ambient-auth");
   vi.stubEnv("BUZZ_RELAY_URL", "wss://ambient.example.com");

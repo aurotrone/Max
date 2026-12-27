@@ -1,8 +1,8 @@
-import { omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce";
+import { omitUndefinedFields } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   normalizeOptionalThreadValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveSessionConversation } from "../../channels/plugins/session-conversation.js";
 import { stripNormalizedTargetProviderPrefixes as stripPrefixes } from "../../infra/outbound/target-normalization.js";
 import type {

@@ -27,28 +27,28 @@ const target = path.resolve(archive);
 const expected = JSON.parse(
   execFileSync("tar", ["-xOf", target, "package/dist/build-info.json"], { encoding: "utf8" }),
 );
-const root = mkdtempSync(path.join(tmpdir(), "aurotrone-podman-upgrade-"));
+const root = mkdtempSync(path.join(tmpdir(), "max-podman-upgrade-"));
 const prefix = path.join(root, "npm");
 const state = path.join(root, "state");
-let packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
-let cli = path.join(packageRoot, "aurotrone.mjs");
+let packageRoot = path.join(prefix, "lib/node_modules/max");
+let cli = path.join(packageRoot, "max.mjs");
 const token = randomUUID();
 const env = {
   ...process.env,
   ...(runtimeNetwork ? {} : { HOME: root }),
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-  AUROTRONE_GATEWAY_TOKEN: token,
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-  AUROTRONE_SKIP_CRON: "1",
+  MAX_HOME: root,
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
+  MAX_GATEWAY_TOKEN: token,
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+  MAX_SKIP_CRON: "1",
   npm_config_prefix: prefix,
   NPM_CONFIG_PREFIX: prefix,
   PATH: path.join(prefix, "bin") + path.delimiter + process.env.PATH,
 };
-const updateEnv = { ...env, AUROTRONE_UPDATE_PACKAGE_SPEC: "file:" + target };
+const updateEnv = { ...env, MAX_UPDATE_PACKAGE_SPEC: "file:" + target };
 const run = (bin, args) =>
   execFileSync(bin, args, {
     env: bin === cli && args[0] === "update" ? updateEnv : env,
@@ -180,7 +180,7 @@ const createSession = (key) => rpc("sessions.create", { key });
 const list = () => json(output(["sandbox", "list", "--json"])).containers;
 const inspect = (name) => {
   const [value] = JSON.parse(execFileSync("podman", ["inspect", name], { env, encoding: "utf8" }));
-  const configHash = value.Config?.Labels?.["aurotrone.configHash"];
+  const configHash = value.Config?.Labels?.["max.configHash"];
   assert.match(value.Id, /^[a-f0-9]{64}$/u);
   assert.ok(typeof configHash === "string" && configHash.length > 0, "missing runtime config hash");
   return { id: value.Id, configHash };
@@ -218,8 +218,8 @@ try {
     "--global",
     "--no-audit",
     "--no-fund",
-    ...(npmMajor >= 12 ? ["--allow-scripts=aurotrone"] : []),
-    "aurotrone@" + baseline,
+    ...(npmMajor >= 12 ? ["--allow-scripts=max"] : []),
+    "max@" + baseline,
   ]);
   const baselineBuild = installedBuild();
   assert.notDeepEqual(baselineBuild, expected, "baseline already has the candidate build");
@@ -270,9 +270,9 @@ try {
   process.stdout.write(updatedOutput);
   const prepared = parseJsonOutputValues(updatedOutput).findLast((value) => value?.runId);
   if (prepared?.status === "running" && prepared.phase === "activating") {
-    await startGateway(path.join(state, "git-install/aurotrone-launcher.mjs"), "activation");
-    packageRoot = path.join(state, "git-install/aurotrone");
-    cli = path.join(packageRoot, "aurotrone.mjs");
+    await startGateway(path.join(state, "git-install/max-launcher.mjs"), "activation");
+    packageRoot = path.join(state, "git-install/max");
+    cli = path.join(packageRoot, "max.mjs");
     const serving = json(
       output(["gateway", "probe", "--url", "ws://127.0.0.1:" + port, "--token", token, "--json"]),
     ).targets.find((entry) => entry.url === "ws://127.0.0.1:" + port);

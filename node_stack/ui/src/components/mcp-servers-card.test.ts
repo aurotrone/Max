@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../test/helpers/promise.js";
@@ -91,13 +91,13 @@ async function mountCard(
   const { container } = mountSolid(
     () =>
       createComponent(McpServersCard, {
-        docsUrl: "https://docs.aurotrone.ai/tools/mcp",
+        docsUrl: "https://docs.max.ai/tools/mcp",
       }),
     { wrapper: createSolidApplicationContextProvider(context).wrapper },
   );
   flush();
   const card = expectDefined(
-    container.querySelector<HTMLElement>("aurotrone-mcp-servers-card"),
+    container.querySelector<HTMLElement>("max-mcp-servers-card"),
     "MCP servers card",
   );
   return { card, context, harness, connection };
@@ -151,7 +151,7 @@ const docsServer = { url: "https://mcp.example.com/mcp" };
 const httpTransport = "streamable-http";
 const httpSseUrl = "https://mcp.test/sse";
 const eventsUrl = "https://mcp.test/events?token=test";
-const loginCommand = "aurotrone mcp login docs";
+const loginCommand = "max mcp login docs";
 function message(card: HTMLElement, role: "alert" | "status" = "status") {
   return card.querySelector(`[role="${role}"]`)?.textContent;
 }
@@ -302,7 +302,7 @@ it("starts the selected connector and keeps a usable link when the popup is bloc
   flush();
   expect(card.querySelector(".wizard-step__external-link")).toBe(link);
   actionButton(card, "Cancel").click();
-  await waitForFast(() => expect(card.querySelector("aurotrone-modal-dialog")).toBeNull());
+  await waitForFast(() => expect(card.querySelector("max-modal-dialog")).toBeNull());
   await waitForFast(() => expect(actionButton(card, "Sign in").disabled).toBe(false));
 });
 it("offers sign-in on the open card after a saved grant is cleared elsewhere", async ({
@@ -396,7 +396,7 @@ it.each(unavailableLoginCases)(
       enabledSwitch(card, "docs").click();
       expect(harness.patch).not.toHaveBeenCalled();
     }
-    expect(card.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(card.querySelector("max-modal-dialog")).toBeNull();
     expect(request.mock.calls.map(([method]) => method)).toEqual(["mcp.authStatus"]);
     expect(open).not.toHaveBeenCalled();
   },
@@ -450,7 +450,7 @@ it.each(["target replacement", "agent selection", "disconnect", "capability drop
     lateNext.resolve({ done: true, status: "done" });
     await lateNext.promise;
     flush();
-    expect(card.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(card.querySelector("max-modal-dialog")).toBeNull();
     expect(card.textContent).not.toContain("Signed in");
     expect(replacementRequest.mock.calls.map(([method]) => method)).toEqual(
       change === "target replacement" ? ["mcp.authStatus"] : [],
@@ -463,7 +463,7 @@ it("shows the missing target fallback only when the row has no URL or command to
       draft: { transport: "streamable-http" },
       http: { url: "https://spruce.example.invalid/catalog" },
       local: { command: "birch-fixture-tool", args: ["sample-leaf-label"] },
-      private: { url: "__AUROTRONE_REDACTED__", transport: "streamable-http" },
+      private: { url: "__MAX_REDACTED__", transport: "streamable-http" },
     },
   });
   const target = (name: string) =>
@@ -471,7 +471,7 @@ it("shows the missing target fallback only when the row has no URL or command to
   expect(target("draft")).toBe("No URL or command");
   expect(target("http")).toBe("https://spruce.example.invalid/catalog");
   expect(target("local")).toBe("birch-fixture-tool");
-  expect(target("private")).toBe("__AUROTRONE_REDACTED__");
+  expect(target("private")).toBe("__MAX_REDACTED__");
   openRow(card, "draft");
   expect(target("draft")).toBe("No URL or command");
   expect(harness.patch).not.toHaveBeenCalled();
@@ -506,7 +506,7 @@ it.each([
     ["node"],
     ["m.test", "secret"],
   ],
-  ["docs; echo unsafe", docsServer, ["aurotrone mcp probe 'docs; echo unsafe'"], []],
+  ["docs; echo unsafe", docsServer, ["max mcp probe 'docs; echo unsafe'"], []],
 ] satisfies [string, Record<string, unknown>, string[], string[]][])(
   "renders %s without exposing credentials or unsafe shell commands",
   async (name, server, visible, hidden) => {
@@ -532,7 +532,7 @@ it.each([
   expect(card.querySelector(".settings-empty")?.textContent).toContain("No MCP servers yet.");
   const setupLink = card.querySelector<HTMLAnchorElement>(".settings-empty a");
   expect(setupLink).toMatchObject({
-    href: "https://docs.aurotrone.ai/tools/mcp",
+    href: "https://docs.max.ai/tools/mcp",
     target: "_blank",
     rel: "noopener noreferrer",
   });

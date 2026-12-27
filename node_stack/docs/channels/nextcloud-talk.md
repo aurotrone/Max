@@ -5,7 +5,7 @@ read_when:
 title: "Nextcloud Talk"
 ---
 
-Nextcloud Talk is a downloadable channel plugin (`@aurotrone/nextcloud-talk`) that connects Aurotrone to a self-hosted Nextcloud instance through a Talk webhook bot.
+Nextcloud Talk is a downloadable channel plugin (`@max/nextcloud-talk`) that connects Max to a self-hosted Nextcloud instance through a Talk webhook bot.
 
 <a id="capabilities" />
 
@@ -14,14 +14,14 @@ It supports direct messages, rooms, reactions, markdown, and inbound and outboun
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/nextcloud-talk
+max plugins install @max/nextcloud-talk
 ```
 
 Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect) after installing.
 
 <a id="release-qualification-for-attachment-support" />
 
-Inbound attachments need an Aurotrone host that provides `runtime.channel.media.deleteMediaBuffer`. Keep the host and plugin on matching releases.
+Inbound attachments need an Max host that provides `runtime.channel.media.deleteMediaBuffer`. Keep the host and plugin on matching releases.
 
 <a id="how-messages-reach-the-agent" />
 
@@ -30,23 +30,23 @@ Inbound attachments need an Aurotrone host that provides `runtime.channel.media.
 1. Publish the Gateway webhook route `/nextcloud-talk-webhook` through your HTTPS reverse proxy, forwarding to the Gateway port (default `18789`). Nextcloud must be able to reach it. On your Nextcloud server, create a bot using that public URL:
 
    ```bash
-   ./occ talk:bot:install "Aurotrone" "<shared-secret>" "<webhook-url>" --feature webhook --feature response --feature reaction
+   ./occ talk:bot:install "Max" "<shared-secret>" "<webhook-url>" --feature webhook --feature response --feature reaction
    ```
 
    Keep `--feature response`: without it, outbound replies fail with 401. Repair an existing bot with `./occ talk:bot:state --feature webhook --feature response --feature reaction <botId> 1`.
 
 2. Enable the bot in the target room settings.
-3. Configure Aurotrone (`nc-talk` and `nc` work as channel aliases):
+3. Configure Max (`nc-talk` and `nc` work as channel aliases):
 
    ```bash
-   aurotrone channels add --channel nextcloud-talk \
+   max channels add --channel nextcloud-talk \
      --base-url https://cloud.example.com \
      --secret "<shared-secret>"
    ```
 
    `--url` and `--token` are aliases for `--base-url` and `--secret`. Use `--secret-file /path/to/nextcloud-talk-secret` for a file-backed secret, or set `NEXTCLOUD_TALK_BOT_SECRET` (default account only).
 
-4. Check `aurotrone channels status --probe`; start the Gateway if it is offline. If you changed the service environment, restart the Gateway.
+4. Check `max channels status --probe`; start the Gateway if it is offline. If you changed the service environment, restart the Gateway.
 
 Minimal config:
 
@@ -65,10 +65,10 @@ Minimal config:
 
 ## Notes
 
-- Set `apiUser` + `apiPassword` so Aurotrone can tell DMs from rooms. Without them, every conversation is treated as a room. Attachments also need this API account.
-- With `webhookPublicUrl` also set, `aurotrone channels status` checks the bot and warns when the `response` feature is missing.
+- Set `apiUser` + `apiPassword` so Max can tell DMs from rooms. Without them, every conversation is treated as a room. Attachments also need this API account.
+- With `webhookPublicUrl` also set, `max channels status` checks the bot and warns when the `response` feature is missing.
 - For a Nextcloud host on a trusted private network, set `channels.nextcloud-talk.network.dangerouslyAllowPrivateNetwork: true`.
-- Webhook requests are signed with the bot secret; invalid signatures are rejected and rate limited. Aurotrone returns `200` with `x-aurotrone-delivery-accepted: durable` only after the message is stored, and `500` if storage fails. Access checks run afterwards, so `200` does not mean the sender is allowed.
+- Webhook requests are signed with the bot secret; invalid signatures are rejected and rate limited. Max returns `200` with `x-max-delivery-accepted: durable` only after the message is stored, and `500` if storage fails. Access checks run afterwards, so `200` does not mean the sender is allowed.
 - The listener admits 64 concurrent unauthenticated body reads; more receive `HTTP/1.1 429`, and those deliveries may be lost. If you reach this limit, cap concurrency at your reverse proxy.
 
 Pre-July-2026 JSON replay caches under `<state-dir>/nextcloud-talk/replay-dedupe/`
@@ -79,11 +79,11 @@ and run its Doctor before installing the latest version.
 
 New installations use only the Gateway port. Older installations listened on port
 `8788`; Doctor keeps that working with a `legacyWebhook: { port: 8788, host: "0.0.0.0" }`
-pin. `aurotrone doctor --fix` also migrates the retired `webhookPort` and
+pin. `max doctor --fix` also migrates the retired `webhookPort` and
 `webhookHost` settings to `legacyWebhook`. The deprecated TypeScript input fields
 stay source-compatible until the next Plugin SDK major.
 
-Nextcloud stores the callback URL, so Aurotrone cannot change it for you. To move
+Nextcloud stores the callback URL, so Max cannot change it for you. To move
 to the Gateway port:
 
 1. Keep the public HTTPS address and change the reverse proxy's upstream to the
@@ -93,7 +93,7 @@ to the Gateway port:
    for status checks only.
 3. Change proxy health checks to the Gateway's own; the plain `200 ok` `/healthz`
    response exists only on the legacy port.
-4. Verify delivery with `aurotrone channels status --probe` and a test message.
+4. Verify delivery with `max channels status --probe` and a test message.
 5. Remove the `legacyWebhook` pin and restart the account. Keep
    `meta.migrations.webhookListeners` so Doctor does not recreate the pin.
 
@@ -111,7 +111,7 @@ Path rules:
 
 ## Access control (DMs)
 
-- `channels.nextcloud-talk.dmPolicy` defaults to `"pairing"`. Approve senders with `aurotrone pairing list nextcloud-talk` and `aurotrone pairing approve nextcloud-talk <CODE>`.
+- `channels.nextcloud-talk.dmPolicy` defaults to `"pairing"`. Approve senders with `max pairing list nextcloud-talk` and `max pairing approve nextcloud-talk <CODE>`.
 - Public DMs: `dmPolicy: "open"` plus `allowFrom: ["*"]`.
 - All sender allowlists accept bare Nextcloud user IDs (`alice`) or Talk actor IDs (`users/alice`), case-insensitively. Display names are ignored. Other actor types such as `guests/alice` do not match `alice`.
 
@@ -156,8 +156,8 @@ Bot-only accounts post HTTP(S) attachment links as text. Native file sends, loca
 Use a dedicated Nextcloud user with an app password, writable Files storage, and enough quota, and add it to every target room with permission to chat. Files appear as messages from this **API user**, not the bot. Incomplete or failing API credentials produce an error, not a fallback link.
 
 - Voice replies (`message` with `asVoice: true`, or TTS) use voice notes for MP3 and WAV. Other formats are sent as ordinary files.
-- Files are uploaded to `Aurotrone/` in the API user's Files and stay there so recipients can download them. Remove them manually when no longer needed.
-- If Aurotrone reports uncertain delivery, check the room before retrying. A retry can post a duplicate.
+- Files are uploaded to `Max/` in the API user's Files and stay there so recipients can download them. Remove them manually when no longer needed.
+- If Max reports uncertain delivery, check the room before retrying. A retry can post a duplicate.
 
 ## Silent sends
 

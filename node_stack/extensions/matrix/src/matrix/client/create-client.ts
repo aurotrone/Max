@@ -1,11 +1,11 @@
 import fs from "node:fs";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
 import {
   ssrfPolicyFromDangerouslyAllowPrivateNetwork,
   type SsrFPolicy,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { MatrixClient } from "../sdk.js";
 import { resolveValidatedMatrixHomeserverUrl } from "./config.js";
@@ -96,7 +96,7 @@ export async function createMatrixClient(
   }
 
   const cryptoDatabasePrefix = storagePaths
-    ? `aurotrone-matrix-${storagePaths.accountKey}-${storagePaths.tokenHash}`
+    ? `max-matrix-${storagePaths.accountKey}-${storagePaths.tokenHash}`
     : undefined;
 
   const syncStore = storagePaths

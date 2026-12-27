@@ -36,7 +36,7 @@ export async function invokePluginArtifactInstallMock<
   ) {
     return result;
   }
-  return await withTempDir("aurotrone-plugin-staged-", async (dir) => {
+  return await withTempDir("max-plugin-staged-", async (dir) => {
     const rootDir = fs.realpathSync(dir);
     const { manifest } = fixture ?? {};
     createColdPluginFixture({ rootDir, pluginId, packageVersion: version || undefined, manifest });
@@ -89,7 +89,7 @@ export function createInstalledPackageDirFactory(makeTempDir: () => string) {
           name: name ?? "test-plugin",
           version,
           ...(params.peerDependencies ? { peerDependencies: params.peerDependencies } : {}),
-          ...(params.runnable ? { aurotrone: { extensions: ["./index.js"] } } : {}),
+          ...(params.runnable ? { max: { extensions: ["./index.js"] } } : {}),
         },
         null,
         2,
@@ -119,18 +119,18 @@ export function createCapabilityConsentPackageFactory(
       "package.json": {
         name: packageName,
         version: params.version,
-        aurotrone: { extensions: ["./index.js", "./children/addon/addon.js"] },
+        max: { extensions: ["./index.js", "./children/addon/addon.js"] },
       },
       "index.js": "export default () => {};\n",
       "children/addon/addon.js": "export default () => {};\n",
-      "aurotrone.plugin.json": {
+      "max.plugin.json": {
         id: params.pluginId,
         name: "Consent fixture",
         version: params.version,
         providers: ["root-provider"],
         configSchema: { type: "object" },
       },
-      "children/addon/aurotrone.plugin.json": {
+      "children/addon/max.plugin.json": {
         id: `${params.pluginId}-addon`,
         providers: params.childProviders,
         configSchema: { type: "object" },

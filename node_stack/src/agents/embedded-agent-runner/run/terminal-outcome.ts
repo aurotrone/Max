@@ -1,4 +1,4 @@
-import { isProviderRefusalAssistantError } from "@aurotrone/llm-core/diagnostics";
+import { isProviderRefusalAssistantError } from "@max/llm-core/diagnostics";
 import {
   buildAgentRunTerminalOutcomeFromAttempt,
   classifyAgentRunTerminalOutcome,

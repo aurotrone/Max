@@ -1,9 +1,9 @@
 import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { listAgentEntries } from "../agents/agent-scope.js";
 import {
-  AUROTRONE_DOCS_URL,
-  AUROTRONE_SOURCE_URL,
-  resolveAurotroneReferencePaths,
+  MAX_DOCS_URL,
+  MAX_SOURCE_URL,
+  resolveMaxReferencePaths,
 } from "../agents/docs-path.js";
 import { readUtilityModelSetting } from "../agents/utility-model-setting.js";
 import {
@@ -14,7 +14,7 @@ import {
   readConfigFileSnapshot,
   resolveConfigPath,
   resolveGatewayPort,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -67,7 +67,7 @@ export type SystemAgentOverview = {
   };
 };
 
-function buildAgentSummaries(cfg: AurotroneConfig, defaultAgentId: string): SystemAgentSummary[] {
+function buildAgentSummaries(cfg: MaxConfig, defaultAgentId: string): SystemAgentSummary[] {
   const entries = listAgentEntries(cfg);
   if (entries.length === 0) {
     const utility = readUtilityModelSetting(cfg, defaultAgentId);
@@ -137,7 +137,7 @@ export async function loadSystemAgentOverview(
     probeLocalCommand("claude"),
     probeLocalCommand("gemini"),
     probeGatewayUrl(gatewayUrl),
-    resolveAurotroneReferencePaths({
+    resolveMaxReferencePaths({
       argv1: process.argv[1],
       cwd: process.cwd(),
       moduleUrl: import.meta.url,
@@ -175,9 +175,9 @@ export async function loadSystemAgentOverview(
     },
     references: {
       docsPath: references.docsPath ?? undefined,
-      docsUrl: AUROTRONE_DOCS_URL,
+      docsUrl: MAX_DOCS_URL,
       sourcePath: references.sourcePath ?? undefined,
-      sourceUrl: AUROTRONE_SOURCE_URL,
+      sourceUrl: MAX_SOURCE_URL,
     },
   };
 }
@@ -214,7 +214,7 @@ export function formatSystemAgentOverview(overview: SystemAgentOverview): string
       ? ["Config issues:", ...overview.config.issues.map((issue) => `  - ${issue}`)]
       : [];
   return [
-    "Aurotrone online. Little templates, typed tools.",
+    "Max online. Little templates, typed tools.",
     "",
     `Config: ${configStatus}`,
     `Path: ${overview.config.path}`,
@@ -233,7 +233,7 @@ export function formatSystemAgentOverview(overview: SystemAgentOverview): string
     `AI: ${
       overview.defaultModel || overview.setupModel
         ? `conversation runs on ${overview.defaultModel ?? overview.setupModel}`
-        : "inference unavailable; run aurotrone onboard before starting Aurotrone"
+        : "inference unavailable; run max onboard before starting Max"
     }`,
     `Docs: ${overview.references.docsPath ?? overview.references.docsUrl}`,
     overview.references.sourcePath
@@ -250,15 +250,15 @@ export function formatSystemAgentOverview(overview: SystemAgentOverview): string
 
 function recommendSystemAgentNextStep(overview: SystemAgentOverview): string {
   if (!overview.config.exists) {
-    return 'run "aurotrone onboard" to establish inference';
+    return 'run "max onboard" to establish inference';
   }
   if (!overview.config.valid) {
     return 'run "validate config" or "doctor" to inspect the config';
   }
   if (!overview.defaultModel) {
     return overview.setupModel
-      ? 'continue setup here; run "aurotrone onboard" to choose your regular agent model'
-      : 'run "aurotrone onboard" to establish inference';
+      ? 'continue setup here; run "max onboard" to choose your regular agent model'
+      : 'run "max onboard" to establish inference';
   }
   if (!overview.gateway.reachable) {
     return 'run "gateway status" or "restart gateway"';
@@ -271,10 +271,10 @@ function formatStartupAction(overview: SystemAgentOverview): string | undefined 
     return "Config needs attention. Run `doctor` to inspect it.";
   }
   if (!overview.defaultModel && !overview.setupModel) {
-    return "Inference is unavailable. Run `aurotrone onboard` and complete a live model check.";
+    return "Inference is unavailable. Run `max onboard` and complete a live model check.";
   }
   if (!overview.defaultModel) {
-    return "Setup and utility inference are ready. Choose a regular agent model in Model Setup or run `aurotrone onboard`.";
+    return "Setup and utility inference are ready. Choose a regular agent model in Model Setup or run `max onboard`.";
   }
   return undefined;
 }
@@ -308,7 +308,7 @@ export function formatSystemAgentStartupMessage(overview: SystemAgentOverview): 
       ? "valid"
       : "invalid";
   return [
-    "Hi, I'm Aurotrone — caretaker of this gateway, config, channels, and agents.",
+    "Hi, I'm Max — caretaker of this gateway, config, channels, and agents.",
     overview.defaultModel
       ? `Model: ${overview.defaultModel}.`
       : overview.setupModel

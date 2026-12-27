@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { throwIfSettledRejected } from "./error-graph-internal.js";
 
@@ -20,7 +20,7 @@ type AgentDatabaseReaderCloser = (
   retainedPaths?: ReadonlySet<string>,
 ) => void | Promise<void>;
 
-const readers = resolveGlobalSingleton(Symbol.for("aurotrone.agentDatabaseReaders"), () => ({
+const readers = resolveGlobalSingleton(Symbol.for("max.agentDatabaseReaders"), () => ({
   closers: new Set<AgentDatabaseReaderCloser>(),
   deleted: new Map<string, string>(),
 }));

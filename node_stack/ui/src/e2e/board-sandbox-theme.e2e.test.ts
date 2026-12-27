@@ -19,7 +19,7 @@ suite.define(() => {
           await page.addInitScript(() => {
             let themes = 0;
             window.addEventListener("message", (event) => {
-              if (event.data?.type === "aurotrone:widget-theme") {
+              if (event.data?.type === "max:widget-theme") {
                 themes += 1;
               }
             });
@@ -68,7 +68,7 @@ suite.define(() => {
             const iframe = frame as HTMLIFrameElement;
             iframe.style.colorScheme = theme;
             iframe.contentWindow?.postMessage(
-              { type: "aurotrone:widget-theme", mode: theme, tokens: {} },
+              { type: "max:widget-theme", mode: theme, tokens: {} },
               new URL(iframe.src).origin,
             );
           }, next);

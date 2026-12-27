@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import {
@@ -10,7 +10,7 @@ import type {
   ExecApprovalForwardingConfig,
   ExecApprovalForwardTarget,
 } from "../config/types.approvals.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { channelRouteDedupeKey } from "../plugin-sdk/channel-route.js";
 import { runWithRetainedGatewayRootWork } from "../process/gateway-work-admission.js";
@@ -67,13 +67,13 @@ type PendingApproval = {
 };
 
 type ApprovalRenderContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: ForwardTarget;
 };
 
 type ApprovalStrategy<TRequest, TResolved> = {
   kind: ChannelApprovalKind;
-  config: (cfg: AurotroneConfig) => ExecApprovalForwardingConfig | undefined;
+  config: (cfg: MaxConfig) => ExecApprovalForwardingConfig | undefined;
   buildExpiredText?: (request: TRequest) => string;
   buildPendingPayload: (
     params: ApprovalRenderContext & { request: TRequest; nowMs: number },
@@ -185,7 +185,7 @@ function extractApprovalRouteRequest(
 }
 
 async function deliverToTargets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   targets: ForwardTarget[];
   buildPayload: (target: ForwardTarget) => ReplyPayload;
   beforeDeliver?: (target: ForwardTarget, payload: ReplyPayload) => Promise<void> | void;
@@ -237,7 +237,7 @@ function createApprovalHandlers<
     work.track(() => runWithRetainedGatewayRootWork(run));
 
   const resolveTargets = async (paramsForRoute: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     config?: ExecApprovalForwardingConfig;
     routeRequest: ApprovalRouteRequest;
     approvalRequest?: ApprovalRequestInput;

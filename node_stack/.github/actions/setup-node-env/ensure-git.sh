@@ -37,7 +37,7 @@ as_root() {
     sudo "$@"
   fi
 }
-install_dir=$(as_root mktemp -d /usr/local/lib/aurotrone-git.XXXXXX)
+install_dir=$(as_root mktemp -d /usr/local/lib/max-git.XXXXXX)
 trap 'as_root rm -rf -- "$install_dir"' EXIT
 as_root chown "$(id -u):$(id -g)" "$install_dir"
 package="pool/main/g/git/git_${version}_${arch}.deb"

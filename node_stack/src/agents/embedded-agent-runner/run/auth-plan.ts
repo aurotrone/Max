@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ProviderModelRouteSource } from "../../../plugin-sdk/provider-model-types.js";
 import {
   providerOwnsDynamicModelPreparation,
@@ -37,7 +37,7 @@ export async function loadRunAuthProfileStore(params: {
   provider: string;
   modelId: string;
   modelApi: RuntimeModel["api"];
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   agentId?: string;
   agentDir: string;
   workspaceDir?: string;
@@ -189,7 +189,7 @@ export async function prepareEmbeddedRunAuthPlan(params: {
     authProfileId: runParams.authProfileId,
     authProfileIdSource: runParams.authProfileIdSource,
     inheritedAuthDir: params.preparedModelRuntime?.inheritedAuthDir,
-    pluginHarnessOwnsTransport: params.getAgentHarness().id !== "aurotrone",
+    pluginHarnessOwnsTransport: params.getAgentHarness().id !== "max",
   });
   const createAuthPreparation = (): PreparedAgentRuntimeAuth => {
     const harness = params.getAgentHarness();

@@ -1,19 +1,19 @@
 {
-  "name": "@aurotrone/sms",
+  "name": "@max/sms",
   "version": "2026.12.15",
-  "description": "Aurotrone SMS/MMS channel plugin for Twilio messages.",
+  "description": "Max SMS/MMS channel plugin for Twilio messages.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -129,12 +129,12 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/sms",
-      "npmSpec": "@aurotrone/sms",
+      "aurohubSpec": "aurohub:@max/sms",
+      "npmSpec": "@max/sms",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.8",
       "allowInvalidConfigRecovery": true

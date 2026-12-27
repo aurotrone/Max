@@ -1,18 +1,18 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { resolveUserPath } from "aurotrone/plugin-sdk/account-resolution";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { resolveUserPath } from "max/plugin-sdk/account-resolution";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   assertNoSymlinkParentsSync,
   readRegularFileSync,
   root,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/file-access-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import * as migrationSdk from "max/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolveOAuthDir } from "max/plugin-sdk/state-paths";
 import { isWhatsAppBaileysAuthFileName } from "./creds-files.js";
 
 type MigrationInput = Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0];
@@ -85,7 +85,7 @@ export const whatsappLegacyStateMigration: PluginDoctorStateMigration = {
   label: "WhatsApp legacy state",
   collectBackupResources: ({ env, stateDir }) => [
     { path: resolveOAuthDir(env, stateDir), kind: "directory" },
-    { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
+    { path: path.join(stateDir, "state", "max.sqlite"), kind: "sqlite" },
   ],
   async detectLegacyState(params) {
     const sources = await listSources(params);
@@ -117,7 +117,7 @@ export const whatsappLegacyStateMigration: PluginDoctorStateMigration = {
     const { backupLegacyStateSource } = migrationSdk;
     if (!assertCurrent) {
       return warn(
-        "WhatsApp credential import requires offline Doctor repair. Update Aurotrone core and run aurotrone doctor --fix; original files remain unchanged.",
+        "WhatsApp credential import requires offline Doctor repair. Update Max core and run max doctor --fix; original files remain unchanged.",
       );
     }
     const backups = [];
@@ -184,7 +184,7 @@ export const whatsappLegacyStateMigration: PluginDoctorStateMigration = {
     });
     if (!receiptStore.withCurrent) {
       return warn(
-        "WhatsApp credential import requires current offline storage authority. Update Aurotrone core and rerun Doctor; original credentials remain unchanged.",
+        "WhatsApp credential import requires current offline storage authority. Update Max core and rerun Doctor; original credentials remain unchanged.",
       );
     }
     const receipts = receiptStore.withCurrent({ assertCurrent });

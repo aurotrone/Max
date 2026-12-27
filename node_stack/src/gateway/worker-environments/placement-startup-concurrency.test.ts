@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import { requireMaxStateDatabaseIdentity } from "../../state/max-state-db-cache.js";
 import { installWorkerPlacementReconcileGuard } from "../server-worker-placement-reconcile-guard.js";
 import { coordinateWorkerPlacementDispatch } from "./placement-dispatch-coordinator.js";
 import {
@@ -172,7 +172,7 @@ it.each(["ready", "caller revoked", "profile changed"] as const)(
     const placements = createWorkerSessionPlacementStore({ database });
     const environments = support.testState.store;
     const inventory = workerEnvironmentProjections.get(
-      requireAurotroneStateDatabaseIdentity({ db: database.db }),
+      requireMaxStateDatabaseIdentity({ db: database.db }),
     )!;
     const environmentId = "pending-environment";
     writePlacementEnvironmentFixture(database, {

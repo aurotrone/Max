@@ -11,15 +11,15 @@ import {
 } from "../agents/local-model-lean.js";
 import { prepareCandidateModelProfile } from "../agents/model-profile-selection.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createPathResolutionEnv, withEnvAsync } from "../test-utils/env.js";
 import { VERSION } from "../version.js";
 import { createConfigIO } from "./io.factory.js";
 import type { ConfigIoFactoryOptions } from "./io.types.js";
 import { normalizeExecSafeBinProfilesInConfig } from "./normalize-exec-safe-bin.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 vi.mock("../commands/doctor/shared/legacy-config-compat.js", () => ({
   applyLegacyDoctorMigrations: () => {
@@ -38,8 +38,8 @@ const roots = createTempDirTracker();
 afterEach(() => roots.cleanup());
 
 async function fixture(authored: unknown, extra: ConfigIoFactoryOptions = {}) {
-  const home = roots.make("aurotrone-config-compat-");
-  const configPath = path.join(home, "aurotrone.json");
+  const home = roots.make("max-config-compat-");
+  const configPath = path.join(home, "max.json");
   const logger = { error: vi.fn(), warn: vi.fn() };
   const options = {
     configPath,
@@ -121,14 +121,14 @@ it("logs each warning payload once until warnings clear", async () => {
 it.each([undefined, "1"])("reports newer config unless update handoff is %s", async (handoff) => {
   const { io, logger } = await fixture(
     { meta: { lastTouchedVersion: "9999.1.1" }, gateway: { mode: "local" } },
-    handoff ? { env: { AUROTRONE_UPDATE_POST_CORE: handoff } } : {},
+    handoff ? { env: { MAX_UPDATE_POST_CORE: handoff } } : {},
   );
   io.loadConfig();
   if (handoff) {
     expect(logger.warn).not.toHaveBeenCalled();
   } else {
     expect(logger.warn).toHaveBeenCalledWith(
-      `Your Aurotrone config was written by version 9999.1.1, but this command is running ${VERSION}.\nCheck: \`aurotrone --version\`, \`which aurotrone\`, and \`aurotrone gateway status --deep\`.\nIf unexpected, update PATH so \`aurotrone\` points to the version you want, or reinstall the Gateway service from that same Aurotrone install.`,
+      `Your Max config was written by version 9999.1.1, but this command is running ${VERSION}.\nCheck: \`max --version\`, \`which max\`, and \`max gateway status --deep\`.\nIf unexpected, update PATH so \`max\` points to the version you want, or reinstall the Gateway service from that same Max install.`,
     );
   }
 });
@@ -173,13 +173,13 @@ it("preserves selector-free config and Lean behavior when model profile selectio
         inherited: { name: "Inherited" },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const { configPath, options } = await fixture(authored, {
     observe: false,
     pluginValidation: "core-only",
   });
   const env = createPathResolutionEnv(path.dirname(configPath), {
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_CONFIG_PATH: configPath,
   });
   const tools: AnyAgentTool[] = ["read", "browser", "message"].map((name) => ({
     name,
@@ -188,7 +188,7 @@ it("preserves selector-free config and Lean behavior when model profile selectio
     parameters: Type.Object({}),
     execute: async () => ({ content: [], details: {} }),
   }));
-  const assertBehavior = (config: AurotroneConfig, hasSelection: boolean) => {
+  const assertBehavior = (config: MaxConfig, hasSelection: boolean) => {
     for (const [agentId, lean] of [
       ["main", false],
       ["worker", true],
@@ -200,18 +200,18 @@ it("preserves selector-free config and Lean behavior when model profile selectio
         provider: "openai",
         modelId: "gpt-5.4",
         wireModelId: "gpt-5.4",
-        runtime: "aurotrone",
+        runtime: "max",
       });
       const automatic = !hasSelection || agentId === "worker";
       expect(prepared.modelProfile.resolved.profileId).toBe(
-        automatic ? "aurotrone/gpt-5" : "aurotrone/base",
+        automatic ? "max/gpt-5" : "max/base",
       );
       expect(prepared.modelProfile.resolved.selection.source).toBe(
         automatic ? "class" : "defaults-explicit",
       );
       expect(prepared.selection).toEqual(
         hasSelection
-          ? { defaults: "aurotrone/base", agent: agentId === "worker" ? "auto" : undefined }
+          ? { defaults: "max/base", agent: agentId === "worker" ? "auto" : undefined }
           : undefined,
       );
       expect(isLocalModelLeanEnabled({ config, agentId })).toBe(lean);
@@ -244,7 +244,7 @@ it("preserves selector-free config and Lean behavior when model profile selectio
         ...authored,
         agents: {
           ...authored.agents,
-          defaults: { ...authored.agents.defaults, modelProfile: "aurotrone/base" },
+          defaults: { ...authored.agents.defaults, modelProfile: "max/base" },
           entries: {
             ...authored.agents.entries,
             worker: { ...authored.agents.entries.worker, modelProfile: "auto" },
@@ -265,8 +265,8 @@ it("preserves selector-free config and Lean behavior when model profile selectio
       ]);
       assertBehavior(after.config, true);
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
   });
 });

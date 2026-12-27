@@ -1,5 +1,5 @@
-import { collectReplyMediaEntries } from "aurotrone/plugin-sdk/channel-outbound";
-import { copyReplyPayloadMetadata, type ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { collectReplyMediaEntries } from "max/plugin-sdk/channel-outbound";
+import { copyReplyPayloadMetadata, type ReplyPayload } from "max/plugin-sdk/reply-payload";
 
 export function deduplicateBlockSentMedia<
   T extends Pick<ReplyPayload, "mediaUrl" | "mediaUrls" | "text" | "attachments">,

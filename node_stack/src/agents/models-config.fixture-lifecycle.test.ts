@@ -51,20 +51,20 @@ describe("models-config fixture environment restoration", () => {
     ),
   )("restores HOME=$originalHome and agent dir=$originalAgentDir", async (testCase) => {
     await withEnvAsync(
-      { HOME: testCase.originalHome, AUROTRONE_AGENT_DIR: testCase.originalAgentDir },
+      { HOME: testCase.originalHome, MAX_AGENT_DIR: testCase.originalAgentDir },
       async () => {
         for (const hook of setup) {
           await hook();
         }
-        expect(process.env.AUROTRONE_AGENT_DIR).toBeUndefined();
+        expect(process.env.MAX_AGENT_DIR).toBeUndefined();
         setTestEnvValue("HOME", "/fixture/temporary-home");
-        setTestEnvValue("AUROTRONE_AGENT_DIR", "/fixture/temporary-agent");
+        setTestEnvValue("MAX_AGENT_DIR", "/fixture/temporary-agent");
         for (const hook of teardown.toReversed()) {
           await hook();
         }
         expect(Object.hasOwn(process.env, "HOME")).toBe(testCase.originalHome !== undefined);
         expect(process.env.HOME).toBe(testCase.originalHome);
-        expect(process.env.AUROTRONE_AGENT_DIR).toBe(testCase.originalAgentDir);
+        expect(process.env.MAX_AGENT_DIR).toBe(testCase.originalAgentDir);
       },
     );
   });

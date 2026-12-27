@@ -1,4 +1,4 @@
-// A process fixture, not llama.cpp inference. Native Aurotrone owns startup, health and release.
+// A process fixture, not llama.cpp inference. Native Max owns startup, health and release.
 import { appendFileSync } from "node:fs";
 import { embeddingEndpoint } from "./wire.mts";
 

@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import { callGateway } from "../src/gateway/call.js";
 import { registerSealedRuntimeProcessEntrypoints } from "../src/infra/runtime-process-url.js";
 import { writeSealedRuntimeProcessFixture } from "../src/test-utils/sealed-runtime-process-fixture.js";
-import { createAurotroneTestInstance } from "../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../test/helpers/max-test-instance.js";
 import { applyMockOpenAiModelConfig } from "./e2e/lib/fixtures/mock-openai-config.mjs";
 import {
   androidReleaseCommandFacts,
@@ -174,7 +174,7 @@ export async function main(argv = process.argv.slice(2)) {
   const artifactsDir = path.resolve(values["artifacts-dir"] ?? `${output}.artifacts`);
   await mkdir(path.dirname(output), { recursive: true });
   await mkdir(path.join(artifactsDir, "screenshots"), { recursive: true });
-  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-android-release-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "max-android-release-"));
   const abort = new AbortController();
   const cancel = () => abort.abort();
   process.on("SIGINT", cancel);
@@ -227,7 +227,7 @@ export async function main(argv = process.argv.slice(2)) {
     path.join(os.homedir(), process.platform === "darwin" ? "Library/Android/sdk" : "Android/Sdk");
   const env = {
     ...sdkEnv,
-    JAVA_HOME: process.env.AUROTRONE_GRADLE_JAVA_HOME ?? process.env.JAVA_HOME,
+    JAVA_HOME: process.env.MAX_GRADLE_JAVA_HOME ?? process.env.JAVA_HOME,
     ANDROID_AVD_HOME: path.join(root, "avd"),
     ANDROID_USER_HOME: path.join(root, "android"),
   };
@@ -393,7 +393,7 @@ export async function main(argv = process.argv.slice(2)) {
     }
     throw new Error("readiness-timeout");
   }
-  let instance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
+  let instance: Awaited<ReturnType<typeof createMaxTestInstance>> | undefined;
   let disposeGateway: (() => Promise<void>) | undefined;
   const transports: AndroidReleaseTransportSnapshot[] = [];
   evidence.transport = transports;
@@ -436,9 +436,9 @@ export async function main(argv = process.argv.slice(2)) {
     phase("build");
     const fixturePaths = compatibility
       ? [
-          "apps/android/release-validation/src/main/java/ai/aurotrone/releasevalidation/ReleaseValidationUi.kt",
+          "apps/android/release-validation/src/main/java/ai/max/releasevalidation/ReleaseValidationUi.kt",
           ...(overlayPhoneReviewFixture
-            ? ["apps/android/app/src/androidTest/java/ai/aurotrone/app/AndroidReleasePhoneTest.kt"]
+            ? ["apps/android/app/src/androidTest/java/ai/max/app/AndroidReleasePhoneTest.kt"]
             : []),
         ]
       : [];
@@ -591,10 +591,10 @@ export async function main(argv = process.argv.slice(2)) {
     const fixtureOwnedKeys = new Set([
       "HOME",
       "USERPROFILE",
-      "AUROTRONE_HOME",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_AGENT_DIR",
+      "MAX_HOME",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_AGENT_DIR",
     ]);
     const allowedGatewayKeys = new Set([
       "PATH",
@@ -610,16 +610,16 @@ export async function main(argv = process.argv.slice(2)) {
         .filter((key) => !fixtureOwnedKeys.has(key) && !allowedGatewayKeys.has(key))
         .map((key) => [key, undefined]),
     );
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "android-release-validation",
       cwd: gateway.cwd,
       entrypoint: gateway.entrypoint,
       config,
       env: {
         ...clearedGatewayEnv,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_SKIP_CHANNELS: "0",
-        AUROTRONE_SKIP_PROVIDERS: "0",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_SKIP_CHANNELS: "0",
+        MAX_SKIP_PROVIDERS: "0",
         OPENAI_API_KEY: "android-release-synthetic-key",
       },
       signal: abort.signal,
@@ -792,7 +792,7 @@ export async function main(argv = process.argv.slice(2)) {
       await deviceCommand(device, ["install", "-t", "-g", role === "phone" ? phoneApk : wearApk]);
       await deviceCommand(device, ["install", "-t", "-g", role === "phone" ? phoneTest : wearTest]);
       device.forward = Number(
-        await deviceCommand(device, ["forward", "tcp:0", `localabstract:aurotrone-release-${role}`]),
+        await deviceCommand(device, ["forward", "tcp:0", `localabstract:max-release-${role}`]),
       );
       if (!Number.isInteger(device.forward) || device.forward <= 0) {
         throw new Error("forward-port-missing");
@@ -802,12 +802,12 @@ export async function main(argv = process.argv.slice(2)) {
     const wear = devices.find((d) => d.role === "wear")!;
     await deviceCommand(phone, [
       "reverse",
-      "localabstract:aurotrone-release-peer",
+      "localabstract:max-release-peer",
       `tcp:${wear.forward}`,
     ]);
     await deviceCommand(wear, [
       "reverse",
-      "localabstract:aurotrone-release-peer",
+      "localabstract:max-release-peer",
       `tcp:${phone.forward}`,
     ]);
     await deviceCommand(phone, ["reverse", `tcp:${instance.port}`, `tcp:${instance.port}`]);
@@ -864,8 +864,8 @@ export async function main(argv = process.argv.slice(2)) {
       let exitCode: number | undefined;
       const testClass =
         device.role === "phone"
-          ? "ai.aurotrone.app.AndroidReleasePhoneTest"
-          : "ai.aurotrone.wear.AndroidReleaseWearTest";
+          ? "ai.max.app.AndroidReleasePhoneTest"
+          : "ai.max.wear.AndroidReleaseWearTest";
       const args = [
         "-s",
         device.serial,
@@ -953,7 +953,7 @@ export async function main(argv = process.argv.slice(2)) {
               });
               throw new Error("native-test-failed");
             }
-            return text.includes(`AUROTRONE_ANDROID_PHASE_READY ${name}`) ? true : undefined;
+            return text.includes(`MAX_ANDROID_PHASE_READY ${name}`) ? true : undefined;
           }, 240_000);
           evidence.phases.push(`${device.role}:${name}`);
           transports.push(

@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { dirname } from "node:path";
 import { PassThrough } from "node:stream";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 let execGhReadAsync: typeof import("../../scripts/lib/plain-gh.mjs").execGhReadAsync;
@@ -21,8 +21,8 @@ type Request = {
   child: ReturnType<typeof makeChild>;
 };
 let requests: Request[];
-const env = { PATH: "/fixture", AUROTRONE_GH_BIN: process.execPath, GH_TOKEN: "fixture-token" };
-const notifiedEnv = { ...env, AUROTRONE_PR_LOCK_NOTIFY_FD: "3" };
+const env = { PATH: "/fixture", MAX_GH_BIN: process.execPath, GH_TOKEN: "fixture-token" };
+const notifiedEnv = { ...env, MAX_PR_LOCK_NOTIFY_FD: "3" };
 function makeChild() {
   return Object.assign(new EventEmitter(), {
     stdout: new PassThrough(),
@@ -99,7 +99,7 @@ it("keeps the writer notifier and quota refusal semantics without retrying", asy
     'HTTP/2.0 403 Forbidden\r\nx-ratelimit-resource: core\r\nx-ratelimit-remaining: 0\r\nx-ratelimit-reset: 2000000000\r\n\r\n{"message":"API rate limit exceeded"}',
   );
   await expect(task).rejects.toMatchObject({
-    code: "AUROTRONE_GH_ACCESS",
+    code: "MAX_GH_ACCESS",
     status: 75,
     coreQuotaExhausted: true,
   });
@@ -117,7 +117,7 @@ it.each([false, true])(
       code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER",
       ...(granted ? {} : { processTreeState: "indeterminate" }),
     });
-    const queued = expect(tasks[4]).rejects.toMatchObject({ code: "AUROTRONE_GH_UNJOINED" });
+    const queued = expect(tasks[4]).rejects.toMatchObject({ code: "MAX_GH_UNJOINED" });
     request.child.stdout.write("too large");
     if (granted) {
       complete(requestAt(0));
@@ -139,7 +139,7 @@ it.each([false, true])(
     );
     if (!granted) {
       await expect(execGhReadAsync(["api"], { env })).rejects.toMatchObject({
-        code: "AUROTRONE_GH_UNJOINED",
+        code: "MAX_GH_UNJOINED",
       });
       expect(requests).toHaveLength(4);
     }

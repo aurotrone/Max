@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect } from "vitest";
 import { gitNullConfigPath } from "./git-exec.js";
 
@@ -19,10 +19,10 @@ export async function gitResult(cwd: string, args: string[]) {
       GIT_TERMINAL_PROMPT: "0",
       GIT_TRACE2_EVENT: undefined,
       GIT_NO_LAZY_FETCH: "1",
-      GIT_AUTHOR_NAME: "Aurotrone Test",
-      GIT_AUTHOR_EMAIL: "aurotrone-test@example.invalid",
-      GIT_COMMITTER_NAME: "Aurotrone Test",
-      GIT_COMMITTER_EMAIL: "aurotrone-test@example.invalid",
+      GIT_AUTHOR_NAME: "Max Test",
+      GIT_AUTHOR_EMAIL: "max-test@example.invalid",
+      GIT_COMMITTER_NAME: "Max Test",
+      GIT_COMMITTER_EMAIL: "max-test@example.invalid",
     },
   }).then(
     ({ stdout }) => ({ code: 0, stdout: stdout.trim() }),

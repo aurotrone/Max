@@ -29,9 +29,9 @@ import {
   verifyReleaseWorkflowRun,
 } from "./release-tooling-identity.mjs";
 
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const CHANNEL = "linux-stable";
-const INITIAL_BODY = "Aurotrone Linux update channel. Publication is not complete.";
+const INITIAL_BODY = "Max Linux update channel. Publication is not complete.";
 const METADATA_LIMIT = 1024 * 1024;
 const BUNDLE_LIMIT = 2 * 1024 * 1024 * 1024;
 const SHA = /^[0-9a-f]{40}$/u;
@@ -144,7 +144,7 @@ function authorizeWrite(mode, options) {
     runAttempt: process.env.GITHUB_RUN_ATTEMPT,
     workflowPath:
       mode === "finalize-core"
-        ? ".github/workflows/aurotrone-release-publish.yml"
+        ? ".github/workflows/max-release-publish.yml"
         : mode === "publish"
           ? ".github/workflows/linux-app-release.yml"
           : ".github/workflows/linux-app-mirror.yml",
@@ -173,18 +173,18 @@ function assetUrl(tag, name) {
 }
 
 function manifestName(version) {
-  return `Aurotrone-${version}-linux.json`;
+  return `Max-${version}-linux.json`;
 }
 
 function bundleNames(version) {
   return {
-    appimage: `Aurotrone-${version}-amd64.AppImage`,
-    deb: `Aurotrone-${version}-amd64.deb`,
-    windows: `Aurotrone-${version}-windows-x86_64.exe`,
+    appimage: `Max-${version}-amd64.AppImage`,
+    deb: `Max-${version}-amd64.deb`,
+    windows: `Max-${version}-windows-x86_64.exe`,
     desktop: [
-      `Aurotrone-${version}-darwin-aarch64.dmg`,
-      `Aurotrone-${version}-darwin-aarch64.app.tar.gz`,
-      `Aurotrone-${version}-windows-x86_64.exe`,
+      `Max-${version}-darwin-aarch64.dmg`,
+      `Max-${version}-darwin-aarch64.app.tar.gz`,
+      `Max-${version}-windows-x86_64.exe`,
     ],
     checksums: "SHA256SUMS.linux-app.txt",
   };
@@ -901,10 +901,10 @@ function publishDesktopChannel(github, options, directory, windows = false) {
       "--prerelease",
       "--latest=false",
       "--title",
-      windows ? "Aurotrone Windows update channel" : "Aurotrone desktop test update channel",
+      windows ? "Max Windows update channel" : "Max desktop test update channel",
       "--notes",
       windows
-        ? "Updater manifest for the Aurotrone Windows desktop app."
+        ? "Updater manifest for the Max Windows desktop app."
         : "Opt-in updater manifest for unsigned macOS Tauri test builds.",
     ]);
     channel = github.release(tag);
@@ -1161,7 +1161,7 @@ function publish(github, options, publicKey) {
       "--prerelease",
       "--latest=false",
       "--title",
-      "Aurotrone Linux update channel",
+      "Max Linux update channel",
       "--notes",
       INITIAL_BODY,
     ]);
@@ -1380,7 +1380,7 @@ function main(args = process.argv.slice(2)) {
       "Expected the trusted updater public key",
     );
   }
-  const directory = mkdtempSync(join(tmpdir(), "aurotrone-linux-channel-"));
+  const directory = mkdtempSync(join(tmpdir(), "max-linux-channel-"));
   try {
     const github = new GitHub(directory, mode, values);
     if (mode !== "finalize-core") {

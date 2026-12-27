@@ -4,8 +4,8 @@ import {
   coerceErrorMessage,
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/error-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { StateDatabaseAccessError } from "./gateway-state-owner-errors.js";
 import { POSTGRES_QUERY_CANCELED_ERROR_NAME } from "./postgres-sync/protocol.js";
@@ -234,18 +234,18 @@ const SQLITE_INSPECTION_OPERATIONS = {
 type SqliteInspectionOperation = keyof typeof SQLITE_INSPECTION_OPERATIONS;
 
 const inspectionOperations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteInspectionOperations"),
+  Symbol.for("max.sqliteInspectionOperations"),
   () => new WeakMap<object, SqliteInspectionOperation>(),
 );
 
 const nativeOpenFailures = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteNativeOpenFailures"),
+  Symbol.for("max.sqliteNativeOpenFailures"),
   () => new WeakSet<object>(),
 );
 
 type SqliteSnapshotFailureScope = { failure?: { error: unknown } };
 const snapshotFailureScopes = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteSnapshotFailureScopes"),
+  Symbol.for("max.sqliteSnapshotFailureScopes"),
   () => new AsyncLocalStorage<SqliteSnapshotFailureScope>(),
 );
 

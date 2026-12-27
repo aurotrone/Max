@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 export function formatMatrixErrorReason(err: unknown): string {
   return normalizeLowercaseStringOrEmpty(formatErrorMessage(err));

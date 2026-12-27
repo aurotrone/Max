@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import type { Selectable } from "kysely";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { truncateOptionalText } from "../shared/text-truncate.js";
 import {
-  executeExistingAurotroneStateRead,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+  executeExistingMaxStateRead,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -43,7 +43,7 @@ const MAX_PROCESS_INSTANCE_ID_LENGTH = 120;
 const MAX_REASON_LENGTH = 200;
 
 const handoffLog = createSubsystemLogger("restart-handoff");
-type GatewayRestartHandoffDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_handoff">;
+type GatewayRestartHandoffDatabase = Pick<MaxStateKyselyDatabase, "gateway_restart_handoff">;
 type GatewayRestartHandoffRow = Omit<
   Selectable<GatewayRestartHandoffDatabase["gateway_restart_handoff"]>,
   "handoff_key" | "updated_at_ms"
@@ -253,7 +253,7 @@ export function selectGatewayRestartHandoffRowSync(
 function readGatewayRestartHandoffRowSync(env: NodeJS.ProcessEnv) {
   try {
     return (
-      withExistingAurotroneStateDatabaseReadOnly(
+      withExistingMaxStateDatabaseReadOnly(
         ({ db }) => selectGatewayRestartHandoffRowSync(db),
         { env },
       ) ?? null
@@ -307,14 +307,14 @@ export async function writeGatewayRestartHandoff(
     ...(restartTrace ? { restartTrace } : {}),
   };
 
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const check = () => {
     context.admission.assertCurrent();
     assertCurrent?.();
   };
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "restartLifecycle.writeHandoff", input: payload }),
       {
@@ -356,7 +356,7 @@ export async function readGatewayRestartHandoff(
   now = Date.now(),
 ): Promise<GatewayRestartHandoff | null> {
   try {
-    const result = await executeExistingAurotroneStateRead(
+    const result = await executeExistingMaxStateRead(
       { env },
       { type: "restartLifecycle.readHandoff", input: undefined },
       { snapshotPreparation: "awaited" },
@@ -381,7 +381,7 @@ export function consumeGatewayRestartHandoffSync(opts: {
   if (expectedPid === null) {
     throw new Error("expectedPid must be a positive safe integer");
   }
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const now = Date.now();
     const stateDb = getNodeSqliteKysely<GatewayRestartHandoffDatabase>(db);
     const row = selectGatewayRestartHandoffRowSync(db);

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString as readNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString as readNonEmptyString } from "@max/normalization-core/string-coerce";
 import { sanitizeTranscriptMessage } from "../agents/transcript-sanitize.js";
 import { projectAssistantTranscriptText } from "../config/sessions/transcript-assistant-delivery-read.js";
 import type { SessionTranscriptAssistantMessage } from "../config/sessions/transcript.js";
@@ -57,7 +57,7 @@ export function findEquivalentAssistantMessageInRun(
     if (!isRecord(event) || !isRecord(event.message)) {
       continue;
     }
-    const marker = event.message.aurotroneDeliveryMirror;
+    const marker = event.message.maxDeliveryMirror;
     if (isRecord(marker) && typeof marker.sourceAssistantMessageId === "string") {
       correlatedIds.add(marker.sourceAssistantMessageId);
     }
@@ -86,14 +86,14 @@ function projectAssistantMirrorComparable(message: SessionTranscriptAssistantMes
   );
   const projected = projectAssistantTranscriptText(normalized);
   return projected
-    ? { text: projected.text.trim(), mediaUrls: projected.aurotroneDelivery?.mediaUrls ?? [] }
+    ? { text: projected.text.trim(), mediaUrls: projected.maxDelivery?.mediaUrls ?? [] }
     : undefined;
 }
 
 export function isDeliveryMirrorAssistantMessage(
   message: SessionTranscriptAssistantMessage,
 ): boolean {
-  return message.provider === "aurotrone" && message.model === "delivery-mirror";
+  return message.provider === "max" && message.model === "delivery-mirror";
 }
 
 export function isAgentMessageRecord(

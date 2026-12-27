@@ -9,13 +9,13 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { resolveSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { startSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { readActivitySummaryBatchFromReplica } from "./session-activity-summary-replica.js";
 
 export async function readActivitySummarySource(
   params: SessionActivitySummaryBatchInput & {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     assertCurrent: () => void;
   },
 ) {
@@ -25,7 +25,7 @@ export async function readActivitySummarySource(
   const scope = {
     ...params.scope,
     agentId: resolved.agentId,
-    storePath: resolveAurotroneAgentSqlitePath(options),
+    storePath: resolveMaxAgentSqlitePath(options),
   };
   const admission = resolveSessionTranscriptReadFence(resolved);
   const resident =
@@ -37,12 +37,12 @@ export async function readActivitySummarySource(
     await import("../config/sessions/session-cold-storage-read.js");
   const { withSessionHistoryWorkerDatabase } =
     await import("../config/sessions/session-transcript-worker-runtime.js");
-  const { captureAurotroneStateWorkerContext } =
-    await import("../state/aurotrone-state-worker-context.js");
+  const { captureMaxStateWorkerContext } =
+    await import("../state/max-state-worker-context.js");
   const { prepareGatewaySessionStoreReadSourcesAsync } =
     await import("./session-utils-store-sources.js");
   const env = scope.env ?? process.env;
-  const state = captureAurotroneStateWorkerContext({ env });
+  const state = captureMaxStateWorkerContext({ env });
   const { request: sourceDiscovery } = await prepareGatewaySessionStoreReadSourcesAsync({
     cfg: params.cfg ?? {},
     currentSource: { agentId: options.agentId, path: scope.storePath },

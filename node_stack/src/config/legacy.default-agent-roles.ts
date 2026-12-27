@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { tryResolveSoleAgentId } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
@@ -7,7 +7,7 @@ import { normalizeAgentId } from "../routing/session-key.js";
 import { isRecord } from "../utils.js";
 import { isPerAgentSessionStoreConfig } from "./sessions/session-store-config.js";
 import type { AgentRouteBinding } from "./types.agents.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 function isChannelWideBinding(binding: AgentRouteBinding, channelId: string): boolean {
   const match = binding.match;
@@ -25,7 +25,7 @@ function isChannelWideBinding(binding: AgentRouteBinding, channelId: string): bo
 }
 
 function listUnboundAmbientChannelIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   ambientChannelIds: readonly string[],
 ): string[] {
   if (cfg.bindings && !Array.isArray(cfg.bindings)) {
@@ -85,7 +85,7 @@ export function resolveLegacyFirstAgentWorkspacePin(
 }
 
 export function materializeLegacyDefaultAgentRoles(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   legacyDefaultAgentId: string,
   options: {
     ambientChannelIds?: readonly string[];

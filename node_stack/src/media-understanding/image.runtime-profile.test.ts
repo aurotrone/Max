@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiKeyCredential } from "../agents/auth-profiles/credential-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { Context, Model, ProviderStreamOptions } from "../llm/types.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../secrets/sentinel.js";
@@ -260,9 +260,9 @@ describe("describeImageWithModelCore", () => {
   it.each([false, true])(
     "uses the correct workspace/runtime owner (parent supplied: %s)",
     async (supplied) => {
-      const agentDir = supplied ? "/tmp/parent-agent" : "/tmp/aurotrone-agent";
-      const workspaceDir = supplied ? "/tmp/parent-workspace" : "/tmp/aurotrone-workspace";
-      const cfg: AurotroneConfig = supplied
+      const agentDir = supplied ? "/tmp/parent-agent" : "/tmp/max-agent";
+      const workspaceDir = supplied ? "/tmp/parent-workspace" : "/tmp/max-workspace";
+      const cfg: MaxConfig = supplied
         ? { logging: { level: "info" } }
         : {
             agents: { entries: { "vision-agent": { agentDir, workspace: workspaceDir } } },

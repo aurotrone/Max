@@ -176,7 +176,7 @@ it.each([true, false])("resets routing and runtime handles (forced=$0)", (forceN
     modelOverride: "claude-sonnet-4-6",
     providerOverride: "anthropic",
     modelOverrideSource: "user" as const,
-    agentRuntimeOverride: "aurotrone",
+    agentRuntimeOverride: "max",
     authProfileOverride: "work-profile",
     authProfileOverrideSource: "user" as const,
     authProfileOverrideCompactionCount: 3,

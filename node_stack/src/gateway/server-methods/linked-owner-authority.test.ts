@@ -1,20 +1,20 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { saveSkillLibrary } from "../../skills/library/service.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setCanonicalUserProfileRole } from "../../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   cleanupSessionStateForTest,
   useSessionStoreTempDirs,
 } from "../../test-utils/session-state-cleanup.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "../aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "../max-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -23,8 +23,8 @@ import type { GatewayWsClient } from "../server/ws-types.js";
 import { prepareSkillLibrarySessionCreation } from "../skill-library-session.js";
 
 const temps = useSessionStoreTempDirs(afterAll, "linked-owner-library-");
-const OWNER: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"3c".repeat(32)}` };
-const cfg: AurotroneConfig = {
+const OWNER: MaxIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"3c".repeat(32)}` };
+const cfg: MaxConfig = {
   gateway: {
     roles: {
       default: "talker",
@@ -37,11 +37,11 @@ const cfg: AurotroneConfig = {
 let stateDir: string | undefined;
 
 beforeEach(() => {
-  setAurotroneIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER.peerKey ? OWNER : undefined));
+  setMaxIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER.peerKey ? OWNER : undefined));
 });
 
 afterEach(async () => {
-  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setMaxIdTunnelPrincipalLookup(undefined);
   if (stateDir) {
     await cleanupSessionStateForTest({ stateDir });
     stateDir = undefined;
@@ -52,7 +52,7 @@ afterEach(async () => {
 
 it("seeds a linked owner's new session with the person's library skills", async () => {
   stateDir = temps.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const person = ensureProfileForEmail("linked-owner-skills@example.test");
   using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
   const saved = await saveSkillLibrary(
@@ -68,14 +68,14 @@ it("seeds a linked owner's new session with the person's library skills", async 
       expectedRevision: null,
     },
   );
-  const socket = (principal?: AurotroneIdTunnelPrincipal) =>
+  const socket = (principal?: MaxIdTunnelPrincipal) =>
     ({
       connId: "c1",
       connect: { role: "operator", scopes: ["operator.admin"] },
       authenticatedUserProfile: { profileId: person.id },
-      internal: principal ? { aurotroneIdPrincipal: principal } : {},
+      internal: principal ? { maxIdPrincipal: principal } : {},
     }) as unknown as Parameters<typeof prepareSkillLibrarySessionCreation>[0];
-  const seeded = async (principal?: AurotroneIdTunnelPrincipal) =>
+  const seeded = async (principal?: MaxIdTunnelPrincipal) =>
     (await prepareSkillLibrarySessionCreation(socket(principal), cfg, { via: "create" } as never))
       .skillLibrarySelections ?? [];
   expect((await seeded(OWNER)).map((pin) => pin.skillId)).toEqual([saved.entry.skillId]);
@@ -83,9 +83,9 @@ it("seeds a linked owner's new session with the person's library skills", async 
 });
 
 it("keeps a linked owner's accepted work when the person's stored role changes", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async () => {
+  withMaxTestState({ scenario: "minimal" }, async () => {
     const person = ensureProfileForEmail("linked-owner-run@example.test");
-    const runConfig: AurotroneConfig = {
+    const runConfig: MaxConfig = {
       gateway: {
         roles: {
           default: "admin",
@@ -100,7 +100,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
       getRuntimeConfig: () => runConfig,
       getCommittedRuntimeConfig: () => runConfig,
     });
-    const capture = async (principal?: AurotroneIdTunnelPrincipal) =>
+    const capture = async (principal?: MaxIdTunnelPrincipal) =>
       expectDefined(
         await prepareGatewayOperatorRunAuthority({
           client: {
@@ -110,7 +110,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
               minProtocol: 1,
               maxProtocol: 1,
               client: {
-                id: "aurotrone-control-ui",
+                id: "max-control-ui",
                 version: "dev",
                 platform: "test",
                 mode: "webchat",
@@ -124,7 +124,7 @@ it("keeps a linked owner's accepted work when the person's stored role changes",
               operatorRoleActor: principal
                 ? { kind: "system" }
                 : { kind: "operator", profileId: person.id },
-              ...(principal ? { aurotroneIdPrincipal: principal } : {}),
+              ...(principal ? { maxIdPrincipal: principal } : {}),
             },
           } as unknown as GatewayWsClient,
           context,

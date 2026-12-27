@@ -6,7 +6,7 @@ import { deleteRegistryWorktree } from "../agents/worktrees/registry.js";
 import { buildGroupDisplayName } from "../config/sessions/group-display.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   createRealPublicationWorkspace,
   publicationPullRequestResponse,
@@ -26,9 +26,9 @@ import { createWorkerSessionPlacementStore } from "./worker-environments/placeme
 
 const mocks = githubPublicationTestMocks();
 const WORKTREE_ID = "8a82bd5e-7c41-4f0e-9d2a-3b6f1c0e9a11";
-const FALLBACK = "aurotrone/crisp-shrimp-8a82bd";
+const FALLBACK = "max/crisp-shrimp-8a82bd";
 const TITLE = "Fix the Publish button for renamed branches";
-const READABLE = "aurotrone/fix-the-publish-button-for-renamed-8a82bd";
+const READABLE = "max/fix-the-publish-button-for-renamed-8a82bd";
 
 async function fallbackSession(entry: Partial<SessionEntry>) {
   let persisted: () => SessionEntry | undefined = () => undefined;
@@ -91,17 +91,17 @@ async function fallbackSession(entry: Partial<SessionEntry>) {
         stderr: Buffer.from(pushed.stderr),
       };
     }
-    const refPath = "repos/aurotrone/aurotrone/git/ref/heads/";
+    const refPath = "repos/max/Max/git/ref/heads/";
     const branch = argv.find((arg) => arg.startsWith(refPath))?.slice(refPath.length);
     if (branch && branch !== "main") {
       return (await remoteRefs()).includes(`refs/heads/${branch}`)
         ? commandResult(`refs/heads/${branch}\n`)
         : { ...commandResult("", 1), stderr: Buffer.from("gh: Not Found (HTTP 404)") };
     }
-    const repository = { id: 1, full_name: "aurotrone/aurotrone", private: false };
+    const repository = { id: 1, full_name: "max/Max", private: false };
     if (
       argv.includes("GET") &&
-      argv.includes("repos/aurotrone/aurotrone") &&
+      argv.includes("repos/max/Max") &&
       !argv.includes("--jq")
     ) {
       return commandResult(
@@ -113,14 +113,14 @@ async function fallbackSession(entry: Partial<SessionEntry>) {
         }),
       );
     }
-    const branchPath = "repos/aurotrone/aurotrone/branches/";
+    const branchPath = "repos/max/Max/branches/";
     const branchArg = argv.find((arg) => arg.startsWith(branchPath));
     if (branchArg) {
       const name = decodeURIComponent(branchArg.slice(branchPath.length));
       const sha = (await workspace.git("ls-remote", remote, name)).split(/\s/u)[0]!;
       return commandResult(JSON.stringify({ name, commit: { sha }, protected: false }));
     }
-    const pullPath = "repos/aurotrone/aurotrone/pulls/";
+    const pullPath = "repos/max/Max/pulls/";
     const number = Number(argv.find((arg) => arg.startsWith(pullPath))?.slice(pullPath.length));
     if (argv.includes("GET") && pulls[number - 1]) {
       const headRef = pulls[number - 1]!.head.split(":")[1]!;
@@ -177,7 +177,7 @@ async function fallbackSession(entry: Partial<SessionEntry>) {
       if (github.refuseCreate) {
         return { ...commandResult("", 1), stderr: Buffer.from("gh: Validation Failed (HTTP 422)") };
       }
-      const url = `https://github.com/aurotrone/aurotrone/pull/${pulls.length + 1}`;
+      const url = `https://github.com/max/Max/pull/${pulls.length + 1}`;
       const created = JSON.parse(input!) as { head: string; title: string; body: string };
       titles.push(created.title);
       bodies.push(created.body);
@@ -188,7 +188,7 @@ async function fallbackSession(entry: Partial<SessionEntry>) {
   });
   const start = () =>
     createTestGitHubPublicationCoordinator({
-      placements: createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
+      placements: createWorkerSessionPlacementStore({ database: openMaxStateDatabase() }),
     });
   const coordinator = start();
   const recorded = async () => ({
@@ -257,7 +257,7 @@ describe("first publication of a generated fallback branch", () => {
     expect(await f.git("-C", f.remote, "merge-base", "--is-ancestor", firstHead!, READABLE)).toBe(
       "",
     );
-    expect(f.pulls).toEqual([{ head: `aurotrone:${READABLE}`, url: expect.any(String) }]);
+    expect(f.pulls).toEqual([{ head: `max:${READABLE}`, url: expect.any(String) }]);
     expect(await f.recorded()).toEqual(UNCHANGED);
   });
 
@@ -276,7 +276,7 @@ describe("first publication of a generated fallback branch", () => {
     await restarted.resumeSessionRequests();
 
     expect(await f.remoteRefs()).toEqual([`refs/heads/${READABLE}`]);
-    expect(f.pulls).toEqual([{ head: `aurotrone:${READABLE}`, url: expect.any(String) }]);
+    expect(f.pulls).toEqual([{ head: `max:${READABLE}`, url: expect.any(String) }]);
     expect(await f.recorded()).toEqual(UNCHANGED);
   });
 
@@ -295,7 +295,7 @@ describe("first publication of a generated fallback branch", () => {
       mocks.runCommand.mockImplementation(async (args: string[], options) => {
         const result = await transport(args, options);
         if (offline && f.pulls.length > previous && args[0] === "gh") {
-          if (scenario === "access denied" && args.includes("repos/aurotrone/aurotrone")) {
+          if (scenario === "access denied" && args.includes("repos/max/Max")) {
             return { ...commandResult("", 1), stderr: Buffer.from("gh: Forbidden (HTTP 403)") };
           }
           const reason = args.includes("POST")
@@ -397,8 +397,8 @@ describe("first publication of a generated fallback branch", () => {
     const next = await f.publish("after-merge");
     expect(next).toMatchObject({ status: "published", branch: READABLE });
     expect(f.pulls).toEqual([
-      { head: `aurotrone:${READABLE}`, url: first },
-      { head: `aurotrone:${READABLE}`, url: expect.not.stringMatching(`^${first}$`) },
+      { head: `max:${READABLE}`, url: first },
+      { head: `max:${READABLE}`, url: expect.not.stringMatching(`^${first}$`) },
     ]);
     expect(f.session.read().worktree?.githubPullRequest).toMatchObject({
       url: f.pulls[1]!.url,

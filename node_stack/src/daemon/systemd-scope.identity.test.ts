@@ -42,14 +42,14 @@ vi.mock("./systemd-service-files.js", async (importOriginal) => {
         : original.readSystemdServiceExecStart(...args),
   };
 });
-const HOME = "/tmp/aurotrone-test-home";
+const HOME = "/tmp/max-test-home";
 const systemPath = (name: string) => `/etc/systemd/system/${name}.service`;
 const userPath = (name: string) => `${HOME}/.config/systemd/user/${name}.service`;
 const findScope = (profile?: string, override?: string) =>
   findInstalledSystemdGatewayScope({
     HOME,
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_SYSTEMD_UNIT: override,
+    MAX_PROFILE: profile,
+    MAX_SYSTEMD_UNIT: override,
   });
 let files: string[];
 
@@ -61,7 +61,7 @@ function marker(name: string) {
       detail: `unit: ${systemPath(name)}`,
       sourcePath: systemPath(name),
       scope: "system",
-      marker: "aurotrone",
+      marker: "max",
     },
   ]);
 }
@@ -96,7 +96,7 @@ it.runIf(process.platform === "linux")(
     const query = vi
       .spyOn(manager, "createSystemdCommandQuery")
       .mockRejectedValue(new Error("unavailable"));
-    const env = { HOME, AUROTRONE_SYSTEMD_UNIT: "fixture" };
+    const env = { HOME, MAX_SYSTEMD_UNIT: "fixture" };
     await expect(
       serviceFiles.readSystemdServiceExecStart(env, { checkDeadline: () => 5000 }),
     ).resolves.toBeNull();
@@ -127,7 +127,7 @@ it("stops unit discovery after an expired user probe", async () => {
     return 100;
   };
   await expect(
-    findInstalledSystemdGatewayScope({ HOME, AUROTRONE_SYSTEMD_UNIT: "fixture" }, { checkDeadline }),
+    findInstalledSystemdGatewayScope({ HOME, MAX_SYSTEMD_UNIT: "fixture" }, { checkDeadline }),
   ).rejects.toThrow("expired");
   expect(fs.access).toHaveBeenCalledExactlyOnceWith(userPath("fixture"));
 });
@@ -136,7 +136,7 @@ it.each([
   ["user", "EACCES"],
   ["system", "EACCES"],
 ])("reports %s unit inspection failure %s instead of absence", async (scope, code) => {
-  const unitPath = (scope === "user" ? userPath : systemPath)("aurotrone-gateway");
+  const unitPath = (scope === "user" ? userPath : systemPath)("max-gateway");
   const inspectionError = Object.assign(new Error("unit inspection failed"), { code });
   vi.spyOn(fs, "access").mockImplementation(async (file) => {
     throw String(file) === unitPath
@@ -149,23 +149,23 @@ it.each([
 
 type Source = "user" | "system" | "marker" | "aliases";
 type SelectionCase = [string | undefined, string | undefined, string, Source, boolean?, string?];
-const template = "aurotrone@gateway.service";
-const nodeName = "aurotrone-node-work";
-const aliases = ["aurotrone-node", "aurotrone-gateway", "aurotrone-gateway-lisa"].map(userPath);
+const template = "max@gateway.service";
+const nodeName = "max-node-work";
+const aliases = ["max-node", "max-gateway", "max-gateway-lisa"].map(userPath);
 const selectionCases: SelectionCase[] = [
-  [undefined, undefined, "aurotrone", "marker"],
-  ["lisa", undefined, "aurotrone-lisa", "system"],
-  ["lisa", "aurotrone-node", "aurotrone-node", "system"],
-  ["lisa", "aurotrone-gateway-lisa", "aurotrone-gateway-lisa", "user"],
-  [undefined, template, "aurotrone@", "system"],
-  [undefined, template, "aurotrone@", "marker"],
-  ["lisa", undefined, "aurotrone-darlene", "marker", false],
-  ["Lisa", undefined, "aurotrone-gateway-lisa", "marker", false],
+  [undefined, undefined, "max", "marker"],
+  ["lisa", undefined, "max-lisa", "system"],
+  ["lisa", "max-node", "max-node", "system"],
+  ["lisa", "max-gateway-lisa", "max-gateway-lisa", "user"],
+  [undefined, template, "max@", "system"],
+  [undefined, template, "max@", "marker"],
+  ["lisa", undefined, "max-darlene", "marker", false],
+  ["Lisa", undefined, "max-gateway-lisa", "marker", false],
   [undefined, undefined, "my-custom-gateway", "marker", false],
   [undefined, "my-gateway", "my-gateway@", "marker", false],
   [undefined, "my-gateway", "my-gateway@gateway", "marker", false],
-  [undefined, template, "aurotrone@other", "marker", false],
-  [undefined, "aurotrone-node", "aurotrone-darlene", "marker", false],
+  [undefined, template, "max@other", "marker", false],
+  [undefined, "max-node", "max-darlene", "marker", false],
   ["node", undefined, "", "aliases", false],
   ["gateway", undefined, "", "aliases", false],
   ["gateway-lisa", undefined, "", "aliases", false],
@@ -177,14 +177,14 @@ const selectionCases: SelectionCase[] = [
 ];
 function mockGatewayUnitFile(kind = "gateway") {
   vi.spyOn(fs, "readFile").mockResolvedValue(
-    `[Service]\nExecStart=/usr/bin/aurotrone gateway\nEnvironment=AUROTRONE_SERVICE_KIND=${kind}\n`,
+    `[Service]\nExecStart=/usr/bin/max gateway\nEnvironment=MAX_SERVICE_KIND=${kind}\n`,
   );
 }
 
 it.each(selectionCases)(
   "selects only the owned identity: profile=%s override=%s name=%s source=%s found=%s kind=%s",
   async (profile, override, name, source, found, kind) => {
-    if (name === "aurotrone@") {
+    if (name === "max@") {
       const account = { username: "other", uid: 1000, gid: 1000, homedir: HOME, shell: "/bin/sh" };
       vi.spyOn(os, "userInfo").mockReturnValue(account);
     }
@@ -199,7 +199,7 @@ it.each(selectionCases)(
     }
     const selected = {
       scope,
-      unitName: name === "aurotrone@" ? template : `${name}.service`,
+      unitName: name === "max@" ? template : `${name}.service`,
       unitPath,
     };
     await expect(findScope(profile, override)).resolves.toEqual(found !== false ? selected : null);
@@ -208,25 +208,25 @@ it.each(selectionCases)(
 
 it("keeps a canonical user service independent of an inactive legacy system service", async () => {
   mockGatewayUnitFile();
-  files = [userPath("aurotrone-gateway-work"), systemPath("aurotrone-work")];
+  files = [userPath("max-gateway-work"), systemPath("max-work")];
   vi.spyOn(serviceFiles, "readSystemdServiceExecStart").mockResolvedValue({
     programArguments: ["/usr/bin/node", import.meta.filename, "gateway"],
-    environment: { HOME, AUROTRONE_PROFILE: "work", AUROTRONE_STATE_DIR: "/var/lib/separate" },
+    environment: { HOME, MAX_PROFILE: "work", MAX_STATE_DIR: "/var/lib/separate" },
   });
   await expect(
     findSystemdGatewayInstallation(
-      { HOME, AUROTRONE_PROFILE: "work" },
+      { HOME, MAX_PROFILE: "work" },
       { requireExclusiveState: true },
     ),
-  ).resolves.toMatchObject({ kind: "user", user: { unitName: "aurotrone-gateway-work.service" } });
+  ).resolves.toMatchObject({ kind: "user", user: { unitName: "max-gateway-work.service" } });
 });
 
 it("keeps ordinary activation on the selected name but checks peers for an update", async () => {
-  const env = { HOME, AUROTRONE_PROFILE: "work", AUROTRONE_SYSTEMD_UNIT: "aurotrone-work.service" };
+  const env = { HOME, MAX_PROFILE: "work", MAX_SYSTEMD_UNIT: "max-work.service" };
   const check = vi
     .spyOn(systemdSystem, "assertNoSystemSystemdOwnership")
     .mockImplementation(async (unit) => {
-      if (unit !== env.AUROTRONE_SYSTEMD_UNIT) {
+      if (unit !== env.MAX_SYSTEMD_UNIT) {
         throw new ServiceOwnershipRefusalError("systemd-competing-managers");
       }
     });
@@ -240,15 +240,15 @@ it("keeps ordinary activation on the selected name but checks peers for an updat
 });
 
 it("keeps the selected user unit but checks its current system name before writes", async () => {
-  const legacy = "aurotrone-work";
-  const current = "aurotrone-gateway-work";
-  const env = { HOME, AUROTRONE_PROFILE: "work", AUROTRONE_SYSTEMD_UNIT: legacy };
+  const legacy = "max-work";
+  const current = "max-gateway-work";
+  const env = { HOME, MAX_PROFILE: "work", MAX_SYSTEMD_UNIT: legacy };
   files = [userPath(legacy), userPath(current), systemPath(current)];
   const ownership = { requireExclusiveState: true };
   const read = vi
     .spyOn(serviceFiles, "readSystemdServiceExecStart")
     .mockImplementation(async (_, options) => ({
-      environment: { HOME, AUROTRONE_PROFILE: "work" },
+      environment: { HOME, MAX_PROFILE: "work" },
       programArguments: [
         "/usr/bin/node",
         import.meta.filename,
@@ -285,7 +285,7 @@ it("keeps the selected user unit but checks its current system name before write
   ]);
   const separate = {
     programArguments: ["/opt/deployment/wrapper", "gateway"],
-    environment: { ...env, AUROTRONE_STATE_DIR: "/var/lib/separate" },
+    environment: { ...env, MAX_STATE_DIR: "/var/lib/separate" },
     sourcePath: systemPath(current),
   };
   const database = vi
@@ -376,7 +376,7 @@ it("keeps the selected user unit but checks its current system name before write
   mockGatewayUnitFile();
   for (const selector of [undefined, legacy]) {
     await expect(
-      findSystemdGatewayInstallation({ ...env, AUROTRONE_SYSTEMD_UNIT: selector }, ownership),
+      findSystemdGatewayInstallation({ ...env, MAX_SYSTEMD_UNIT: selector }, ownership),
     ).resolves.toMatchObject({
       kind: "dueling",
       system: { unitPath: systemPath(`${current}@gateway`) },
@@ -421,8 +421,8 @@ it("keeps the selected user unit but checks its current system name before write
 const skippedUnit: SystemdServiceAccountMismatch = {
   unitName: "company-gateway.service",
   unitPath: systemPath("company-gateway"),
-  serviceUser: "aurotrone",
-  programArguments: ["/usr/bin/node", "/usr/lib/node_modules/aurotrone/dist/index.js", "gateway"],
+  serviceUser: "max",
+  programArguments: ["/usr/bin/node", "/usr/lib/node_modules/max/dist/index.js", "gateway"],
   workingDirectory: "",
 };
 it.each([
@@ -446,7 +446,7 @@ it.each([
 it("accepts legacy command-failure install probes", () => {
   expect(
     isNonFatalSystemdInstallProbeError(
-      new Error("Command failed: systemctl --user is-enabled aurotrone-gateway.service"),
+      new Error("Command failed: systemctl --user is-enabled max-gateway.service"),
     ),
   ).toBe(true);
 });

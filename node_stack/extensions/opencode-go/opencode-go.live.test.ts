@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveProviderRequestPolicy } from "aurotrone/plugin-sdk/provider-http";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { completeSimple, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { resolveProviderRequestPolicy } from "max/plugin-sdk/provider-http";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 import {
@@ -85,7 +85,7 @@ describeLive("OpenCode Go live dynamic catalog", () => {
           capability: "llm",
           transport: "stream",
         }).attributionHeaders?.["User-Agent"],
-      ).toMatch(/^aurotrone\//);
+      ).toMatch(/^max\//);
       const sessionId = `opencode-go-live-${randomUUID()}`;
       const turnState = registeredProvider.resolveTransportTurnState?.({
         provider: model.provider,

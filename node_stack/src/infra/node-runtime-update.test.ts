@@ -26,14 +26,14 @@ afterEach(() => {
 });
 
 const targetRuntime = {
-  env: { CI: "1", AUROTRONE_NODE_UPDATE_RESPAWNED: "1" },
+  env: { CI: "1", MAX_NODE_UPDATE_RESPAWNED: "1" },
   acceptVersion: (version: string) => version.startsWith("26."),
   nodeVersion: "26.12.1",
 };
 const nodeBinary = (root: string) =>
   path.join(root, ...(process.platform === "win32" ? ["node.exe"] : ["bin", "node"]));
 async function createRuntime(versioned = false) {
-  const root = path.join(tempDirs.make("aurotrone-node-update-"), ".aurotrone");
+  const root = path.join(tempDirs.make("max-node-update-"), ".max");
   const alias = path.join(root, "tools", "cli-node", "tools", "node");
   const candidate = nodeBinary(versioned ? `${alias}-v24.19.0` : alias);
   await writeRuntime(candidate);
@@ -68,7 +68,7 @@ it.each([
   ["lossless vendor", "24.22.1+vendor.1", true],
 ] as const)("validates a %s cached runtime", async (_label, version, lossless) => {
   vi.stubEnv("CI", "1");
-  vi.stubEnv("AUROTRONE_NODE_UPDATE_RESPAWNED", "");
+  vi.stubEnv("MAX_NODE_UPDATE_RESPAWNED", "");
   vi.stubEnv("NODE_OPTIONS", undefined);
   const { spawnSync } =
     await vi.importActual<typeof import("node:child_process")>("node:child_process");

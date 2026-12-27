@@ -1,13 +1,13 @@
 import os from "node:os";
 import path from "node:path";
-import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { projectAgentToolActivity } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createReplyDispatcher } from "max/plugin-sdk/reply-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterAll, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
 type StreamingSessionStub = {
@@ -44,7 +44,7 @@ vi.mock("./accounts.js", () => ({
   resolveFeishuRuntimeAccount: resolveFeishuAccountMock,
 }));
 vi.mock("./runtime.js", () => ({ getFeishuRuntime: getFeishuRuntimeMock }));
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, getGlobalHookRunner: getGlobalHookRunnerMock };
 });
@@ -58,7 +58,7 @@ vi.mock("./media.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./media.js")>();
   return { ...actual, sendMediaFeishu: sendMediaFeishuMock };
 });
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   return { ...actual, resolvePinnedHostnameWithPolicy: resolvePinnedHostnameWithPolicyMock };
 });
@@ -148,8 +148,8 @@ afterAll(() => {
   vi.doUnmock("./targets.js");
   vi.doUnmock("./typing.js");
   vi.doUnmock("./streaming-card.js");
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
-  vi.doUnmock("aurotrone/plugin-sdk/plugin-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/plugin-runtime");
   vi.resetModules();
 });
 describe("createFeishuReplyDispatcher streaming behavior", () => {
@@ -1150,7 +1150,7 @@ describe("createFeishuReplyDispatcher streaming behavior", () => {
     useNonStreamingAutoAccount();
     const marker = Object.assign(
       new Error("media load failed", { cause: new Error("blocked local load") }),
-      { code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable: true },
+      { code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED", retryable: true },
     );
     sendMediaFeishuMock.mockRejectedValueOnce(marker);
     const { options } = createDispatcherHarness();
@@ -1522,7 +1522,7 @@ describe("createFeishuReplyDispatcher streaming behavior", () => {
   });
 
   it("does not leak local media paths in the upload failure fallback", async () => {
-    const mediaPath = path.join(os.tmpdir(), "aurotrone-feishu-reply-local-voice.mp3");
+    const mediaPath = path.join(os.tmpdir(), "max-feishu-reply-local-voice.mp3");
     sendMediaFeishuMock.mockRejectedValueOnce(new Error("media failed"));
     const { options } = createDispatcherHarness();
     await options.final({ text: "spoken reply", mediaUrl: mediaPath, audioAsVoice: true });

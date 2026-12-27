@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { isPathInside } from "./path-guards.js";
 import { resolveSqliteDatabaseFilePaths } from "./sqlite-files.js";
@@ -15,18 +15,18 @@ export function buildUpdateRehearsalPathEnv(root: string): NodeJS.ProcessEnv {
     XDG_CACHE_HOME: path.join(root, "cache"),
     XDG_DATA_HOME: path.join(root, "data"),
     XDG_STATE_HOME: path.join(root, "state"),
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-    AUROTRONE_WORKSPACE_DIR: path.join(root, "workspace"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-    AUROTRONE_NO_AUTO_UPDATE: "1",
+    MAX_HOME: root,
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
+    MAX_WORKSPACE_DIR: path.join(root, "workspace"),
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_PROVIDERS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+    MAX_NO_AUTO_UPDATE: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
   };
 }
@@ -47,16 +47,16 @@ export function projectUpdateRehearsalDatabaseConfig(
 }
 
 export function resolveUpdateRehearsalRoot(env: NodeJS.ProcessEnv): string | undefined {
-  const root = env.AUROTRONE_STATE_DIR;
+  const root = env.MAX_STATE_DIR;
   if (
     !root ||
     !path.isAbsolute(root) ||
-    !["0", "1"].includes(env.AUROTRONE_UPDATE_IN_PROGRESS ?? "") ||
+    !["0", "1"].includes(env.MAX_UPDATE_IN_PROGRESS ?? "") ||
     Object.entries(buildUpdateRehearsalPathEnv(root)).some(([key, value]) => env[key] !== value) ||
-    env.AUROTRONE_SERVICE_REPAIR_POLICY !== "external" ||
-    env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR !== "0" ||
-    env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== "0" ||
-    Boolean(env.AUROTRONE_COMPATIBILITY_HOST_VERSION)
+    env.MAX_SERVICE_REPAIR_POLICY !== "external" ||
+    env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR !== "0" ||
+    env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== "0" ||
+    Boolean(env.MAX_COMPATIBILITY_HOST_VERSION)
   ) {
     return undefined;
   }

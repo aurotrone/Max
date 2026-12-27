@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { resolveExecutablePathAsync } from "../infra/executable-path.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../infra/process-env.js";
@@ -290,8 +290,8 @@ export async function readNativeGitHubToken(
 }
 
 export type GitHubIdentityPreparation = {
-  config: AurotroneConfig;
-  sourceConfig?: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig?: MaxConfig;
   readNativeCredential?: GitHubCredentialReader;
   agentId: string;
   env?: NodeJS.ProcessEnv;
@@ -303,7 +303,7 @@ export type GitHubReadIdentityPreparation = GitHubIdentityPreparation & {
   allowAppInstallation?: boolean;
   requestedRepository?: string;
   allowStale?: boolean;
-  getCurrentConfig: () => AurotroneConfig;
+  getCurrentConfig: () => MaxConfig;
   assertActive: () => void;
   startActive?: GitHubReadIdentityStarter;
   refresh: () => Promise<void>;

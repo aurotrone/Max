@@ -20,7 +20,7 @@ import type {
   SessionEntryCurrentSource,
 } from "../config/sessions/session-entry-current.types.js";
 import { captureSessionStoreReadCandidate } from "../config/sessions/session-store-read-candidates.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   assertExistingDatabaseIdentity,
   readDatabasePathIdentitySync,
@@ -29,7 +29,7 @@ import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-
 import type { McpLoopbackRequestContext } from "./mcp-grant-store.js";
 
 type CompletionGrantLineageParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   preparedSessionCapabilityStore?: SessionCapabilityLookup;
   context: Pick<
     McpLoopbackRequestContext,
@@ -104,7 +104,7 @@ export function createCompletionGrantLineageAdmission(params: CompletionGrantLin
   }
   const binding = getSessionActorStorageBinding({});
   const env = binding
-    ? { AUROTRONE_STATE_DIR: path.resolve(binding.path, "../../../..") }
+    ? { MAX_STATE_DIR: path.resolve(binding.path, "../../../..") }
     : undefined;
   const owners = new Map<string, ReturnType<typeof captureSessionActorStorageOwner>>();
   const authority = { assertCurrent() {}, authorize() {} };

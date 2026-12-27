@@ -17,7 +17,7 @@ let cwd: string;
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
-  return { ...actual, execFileSync: () => "/tmp/aurotrone-test-global-npmrc\n" };
+  return { ...actual, execFileSync: () => "/tmp/max-test-global-npmrc\n" };
 });
 
 vi.mock("../process/exec.js", () => ({
@@ -25,16 +25,16 @@ vi.mock("../process/exec.js", () => ({
 }));
 
 const packFields = {
-  name: "aurotrone-plugin",
+  name: "max-plugin",
   version: "1.2.3",
   integrity: "sha512-test-integrity",
   shasum: "abc123",
 };
-const packMetadata = { ...packFields, resolvedSpec: "aurotrone-plugin@1.2.3" };
+const packMetadata = { ...packFields, resolvedSpec: "max-plugin@1.2.3" };
 const packEntry = {
   ...packFields,
   id: packMetadata.resolvedSpec,
-  filename: "aurotrone-plugin-1.2.3.tgz",
+  filename: "max-plugin-1.2.3.tgz",
 };
 const createArchive = (contents = "") => createFixtureFile(packEntry.filename, contents);
 
@@ -67,7 +67,7 @@ function expectPackError(result: { ok: boolean; error?: string }, expected: stri
 
 beforeEach(async () => {
   runCommandWithTimeoutMock.mockClear();
-  cwd = await tempDirs.make("aurotrone-install-source-utils-");
+  cwd = await tempDirs.make("max-install-source-utils-");
 });
 
 afterEach(async () => {
@@ -105,7 +105,7 @@ describe.each([
 });
 
 it.each([
-  ["archive not found", async (): Promise<string> => "/tmp/does-not-exist-aurotrone-archive.tgz"],
+  ["archive not found", async (): Promise<string> => "/tmp/does-not-exist-max-archive.tgz"],
   [
     "unsupported archive",
     async (): Promise<string> => await createFixtureFile("plugin.txt", "not-an-archive"),
@@ -116,7 +116,7 @@ it.each([
 
 describe("resolveNpmSpecMetadata", () => {
   it("normalizes npm 12 view JSON", async () => {
-    const aurotrone = { extensions: ["./index.ts"] };
+    const max = { extensions: ["./index.ts"] };
     mockPackCommandResult({
       stdout: JSON.stringify([
         {
@@ -124,14 +124,14 @@ describe("resolveNpmSpecMetadata", () => {
           version: packFields.version,
           "dist.integrity": packFields.integrity,
           "dist.shasum": packFields.shasum,
-          aurotrone,
+          max,
         },
       ]),
     });
 
     expect(await resolveNpmSpecMetadata({ spec: packFields.name })).toEqual({
       ok: true,
-      metadata: { ...packMetadata, packageAurotrone: aurotrone },
+      metadata: { ...packMetadata, packageMax: max },
     });
   });
 
@@ -153,7 +153,7 @@ describe("resolveNpmSpecMetadata", () => {
   it("reports which required metadata fields are missing", async () => {
     mockPackCommandResult({ stdout: JSON.stringify({ version: "2026.6.11" }) });
 
-    await expect(resolveNpmSpecMetadata({ spec: "@aurotrone/codex" })).resolves.toEqual({
+    await expect(resolveNpmSpecMetadata({ spec: "@max/codex" })).resolves.toEqual({
       ok: false,
       error: "npm view produced incomplete package metadata (missing: name)",
       category: "metadata-env",
@@ -169,7 +169,7 @@ describe("packNpmSpecToArchive", () => {
     const signal = new AbortController().signal;
     expect(
       await packNpmSpecToArchive({
-        spec: "aurotrone-plugin@1.2.3",
+        spec: "max-plugin@1.2.3",
         timeoutMs: 1000,
         workTimeoutMs: null,
         cwd,
@@ -221,14 +221,14 @@ describe("packNpmSpecToArchive", () => {
   it("returns friendly error for 404 (package not on npm)", async () => {
     mockPackCommandResult({
       stdout: "",
-      stderr: "npm error code E404\nnpm error 404  '@aurotrone/whatsapp@*' is not in this registry.",
+      stderr: "npm error code E404\nnpm error 404  '@max/whatsapp@*' is not in this registry.",
       code: 1,
     });
 
-    expectPackError(await runPack("@aurotrone/whatsapp"), [
+    expectPackError(await runPack("@max/whatsapp"), [
       "Package not found on npm",
-      "@aurotrone/whatsapp",
-      "docs.aurotrone.ai/tools/plugin",
+      "@max/whatsapp",
+      "docs.max.ai/tools/plugin",
     ]);
   });
 
@@ -241,24 +241,24 @@ describe("packNpmSpecToArchive", () => {
   });
 
   it("parses scoped metadata from id-only json output even with npm notice prefix", async () => {
-    const filename = "aurotrone-plugin-demo-2.0.0.tgz";
+    const filename = "max-plugin-demo-2.0.0.tgz";
     const archivePath = await createFixtureFile(filename);
     mockPackCommandResult({
       stdout:
         "npm notice creating package\n" +
-        JSON.stringify([{ id: "@aurotrone/plugin-demo@2.0.0", filename }]),
+        JSON.stringify([{ id: "@max/plugin-demo@2.0.0", filename }]),
     });
 
-    expect(await runPack("@aurotrone/plugin-demo@2.0.0")).toEqual({
+    expect(await runPack("@max/plugin-demo@2.0.0")).toEqual({
       ok: true,
       archivePath,
-      metadata: { resolvedSpec: "@aurotrone/plugin-demo@2.0.0" },
+      metadata: { resolvedSpec: "@max/plugin-demo@2.0.0" },
     });
   });
 });
 
 describe.each([
-  ["aurotrone-plugin", "aurotrone-plugin-1.2.3.tgz"],
+  ["max-plugin", "max-plugin-1.2.3.tgz"],
   ["@scope/plugin", "scope-plugin-1.2.3.tgz"],
   ["id", "id-1.2.3.tgz"],
   ["name", "name-1.2.3.tgz"],

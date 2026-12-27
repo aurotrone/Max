@@ -6,19 +6,19 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
+TARGET_ROOT_DIR="$(cd "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
-aurotrone_resolve_frozen_typed_onboarding_contract "$TARGET_ROOT_DIR" "$ROOT_DIR"
-SCENARIO_PATH="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_SCENARIO_PATH"
-ONBOARD_ASSERTIONS="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTIONS_PATH"
-ONBOARD_ASSERTION_FILES="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTION_FILES_PATH"
-ONBOARD_MOCK_OPENAI_CONFIG="$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH"
+max_resolve_frozen_typed_onboarding_contract "$TARGET_ROOT_DIR" "$ROOT_DIR"
+SCENARIO_PATH="$MAX_FROZEN_TARGET_TYPED_ONBOARDING_SCENARIO_PATH"
+ONBOARD_ASSERTIONS="$MAX_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTIONS_PATH"
+ONBOARD_ASSERTION_FILES="$MAX_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTION_FILES_PATH"
+ONBOARD_MOCK_OPENAI_CONFIG="$MAX_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-release-typed-onboarding-e2e" AUROTRONE_RELEASE_TYPED_ONBOARDING_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_RELEASE_TYPED_ONBOARDING_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-release-typed-onboarding-e2e" MAX_RELEASE_TYPED_ONBOARDING_E2E_IMAGE)"
+SKIP_BUILD="${MAX_RELEASE_TYPED_ONBOARDING_E2E_SKIP_BUILD:-0}"
 AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT=""
 run_log=""
 cleanup() {
@@ -32,29 +32,29 @@ cleanup() {
 }
 trap cleanup EXIT
 
-PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz release-typed-onboarding "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}")"
-if [ -z "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] && [ -z "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ]; then
+PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz release-typed-onboarding "${MAX_CURRENT_PACKAGE_TGZ:-}")"
+if [ -z "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ] && [ -z "${MAX_CURRENT_PACKAGE_TGZ:-}" ]; then
 
   AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT="$(
-    mktemp -d "${TMPDIR:-/tmp}/aurotrone-typed-onboarding-plugin-registry.XXXXXX"
+    mktemp -d "${TMPDIR:-/tmp}/max-typed-onboarding-plugin-registry.XXXXXX"
   )"
-  AUROTRONE_DOCKER_ALL_LANES=release-typed-onboarding \
-    AUROTRONE_DOCKER_ALL_LOG_DIR="$AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT" \
-    AUROTRONE_DOCKER_ALL_TIMINGS=0 \
+  MAX_DOCKER_ALL_LANES=release-typed-onboarding \
+    MAX_DOCKER_ALL_LOG_DIR="$AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT" \
+    MAX_DOCKER_ALL_TIMINGS=0 \
     node "$ROOT_DIR/scripts/test-docker-all.mjs" --prepare-plugin-registry >/dev/null
-  export AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR="$AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT/prepublish-plugin-registry"
+  export MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR="$AUTO_PREPUBLISH_PLUGIN_REGISTRY_ROOT/prepublish-plugin-registry"
 fi
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" release-typed-onboarding "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "bare" "$SKIP_BUILD"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 release-typed-onboarding empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 release-typed-onboarding empty)"
 
 run_log="$(docker_e2e_run_log release-typed-onboarding)"
 echo "Running release typed onboarding Docker E2E..."
 if ! docker_e2e_run_with_harness \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   -v "$SCENARIO_PATH:/app/scripts/e2e/lib/release-typed-onboarding/scenario.sh:ro" \
   -v "$ONBOARD_ASSERTIONS:/app/scripts/e2e/lib/release-scenarios/assertions.mjs:ro" \

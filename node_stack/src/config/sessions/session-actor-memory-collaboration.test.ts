@@ -1,6 +1,6 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import {
@@ -35,9 +35,9 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory collaboration opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory collaboration allocated a worker"));
 
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-collaboration" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-collaboration" };
 const agentId = "main";
-const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId, env });
 afterEach(() => memorySessionActorOwners.reset());
 async function fixture() {
   const acquire = async (suffix: string) => {

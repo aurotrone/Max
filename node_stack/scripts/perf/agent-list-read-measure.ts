@@ -7,7 +7,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -28,8 +28,8 @@ assert(values.sandbox === "all" || values.sandbox === "off");
 const iterations = Number(values.iterations);
 assert(Number.isSafeInteger(iterations) && iterations > 0);
 const root = path.resolve(values["state-dir"]);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 mkdirSync(root, { recursive: true });
 const owner = values.owner ? pathToFileURL(path.resolve(values.owner)).href : undefined;
 const listAgents = values.enriched
@@ -43,13 +43,13 @@ const listAgents = values.enriched
         owner ?? "../../src/gateway/agent-list.js"
       )) as typeof import("../../src/gateway/agent-list.js")
     ).listGatewayAgentsBasic;
-const { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.js");
-const { registerAurotroneAgentDatabase } =
-  await import("../../src/state/aurotrone-agent-db-registry.js");
+const { runMaxStateWriteTransaction, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.js");
+const { registerMaxAgentDatabase } =
+  await import("../../src/state/max-agent-db-registry.js");
 const { beginAgentDeletionJournalInDatabase } =
   await import("../../src/state/agent-deletion-journal.js");
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     defaults: {
@@ -67,9 +67,9 @@ setRuntimeConfigSnapshot(cfg);
 for (const agentId of Object.keys(cfg.agents!.entries!)) {
   const dir = path.join(root, "agents", agentId);
   mkdirSync(dir, { recursive: true });
-  registerAurotroneAgentDatabase({ agentId, path: path.join(dir, "aurotrone-agent.sqlite") });
+  registerMaxAgentDatabase({ agentId, path: path.join(dir, "max-agent.sqlite") });
 }
-runAurotroneStateWriteTransaction((database) => {
+runMaxStateWriteTransaction((database) => {
   beginAgentDeletionJournalInDatabase(database, {
     agentId: "worker-39",
     operationId: "synthetic-retirement",
@@ -149,5 +149,5 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 }

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as providerModelRoutes from "../plugins/provider-model-routes.js";
 import * as providerPolicySurface from "../plugins/provider-policy-surface.js";
@@ -43,7 +43,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => {
   };
 });
 
-const facts = (cfg: AurotroneConfig = {}) => ({
+const facts = (cfg: MaxConfig = {}) => ({
   cfg,
   agentId: "main",
   agentDir: "/tmp/catalog-view-agent",
@@ -202,7 +202,7 @@ describe("prepared model catalog view", () => {
     "preserves explicit choices and committed metadata with accepted provider %s",
     (provider) => {
       const committed = { ...row("custom", "live"), name: "Committed" };
-      const cfg: AurotroneConfig = { agents: { defaults: { models: { "custom/pinned": {} } } } };
+      const cfg: MaxConfig = { agents: { defaults: { models: { "custom/pinned": {} } } } };
       const captured = snapshot([committed], {
         acceptedDiscoveryOrigins: provider ? [{ provider }] : [],
         staticEntries: ["live", "retired", "pinned"].map((id) => row("custom", id)),
@@ -223,7 +223,7 @@ describe("prepared model catalog view", () => {
   );
 
   it("sorts authored inventory independently of picker allowlists, using canonical route metadata", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { models: { "custom/allowlisted": {} } } },
       ...providerConfig("custom", {
         baseUrl: "https://authored.example/v1",
@@ -244,7 +244,7 @@ describe("prepared model catalog view", () => {
     "distinguishes omitted from empty %s inventory",
     (discovery) => {
       const provider = { baseUrl: "https://catalog.example/v1", models: [] };
-      const cfg: AurotroneConfig = { models: { providers: { custom: provider } } };
+      const cfg: MaxConfig = { models: { providers: { custom: provider } } };
       const view = prepare({
         cfg,
         metadataSnapshot: createPluginMetadataSnapshotFixture({
@@ -381,7 +381,7 @@ describe("prepared native catalog readiness", () => {
           baseUrl: "https://custom.example/v1",
           authRequirement: "api-key",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "native-test"] },
+          runtimePolicy: { compatibleIds: ["max", "native-test"] },
         },
       ],
     });
@@ -457,7 +457,7 @@ describe("prepared native catalog readiness", () => {
     });
     const observed = nativeResult(true, { selectedAuthMode: "oauth" });
     expect(read(host, "native-test")).toMatchObject(observed);
-    expect(read(host, "aurotrone")).toEqual(host);
+    expect(read(host, "max")).toEqual(host);
     expect(read({ ...host, requestedRuntimeId: "native-test" })).toMatchObject({
       ...observed,
       requestedRuntimeId: "native-test",
@@ -489,7 +489,7 @@ const base: ModelCatalogEntry = {
   contextWindows: [{ id: "32k", label: "32K", contextWindow: 32_000 }],
 };
 it.each([
-  ["unrelated", [row("fixture", "other")], "aurotrone", true, base.contextWindows],
+  ["unrelated", [row("fixture", "other")], "max", true, base.contextWindows],
   [
     "native-without-window",
     [{ ...row("fixture", "model"), nativeRuntime: "native-fixture" }],

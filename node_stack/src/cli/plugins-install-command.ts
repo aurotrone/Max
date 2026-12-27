@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { readInstallPolicyWarningErrorDetails } from "../../packages/gateway-protocol/src/install-policy-warning-error-details.js";
 import type {
   PluginsInstallParams,
@@ -9,7 +9,7 @@ import type {
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { assertConfigWriteAllowedInCurrentMode, replaceConfigFile } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { stageHookInstall } from "../hooks/install-record-transaction.js";
 import {
   HOOK_INSTALL_ERROR_CODE,
@@ -309,7 +309,7 @@ async function installHookPack(
     return {
       ok: false,
       error:
-        "--no-enable is only supported for plugins. Install hook packs separately with aurotrone hooks install.",
+        "--no-enable is only supported for plugins. Install hook packs separately with max hooks install.",
     };
   }
   return await runWithLocalPluginState("install (hook fallback)", (assertCurrent) =>
@@ -422,7 +422,7 @@ async function installHookPackLocal(
       for (const hookName of result.hooks) {
         entries[hookName] = { ...entries[hookName], enabled: true };
       }
-      const next: AurotroneConfig = {
+      const next: MaxConfig = {
         ...persistedConfig,
         hooks: {
           ...persistedConfig.hooks,
@@ -483,8 +483,8 @@ async function installInspectedHookPack(
   const probe = await attemptHookInstall(source, params, { inspection: "package-kind" });
   if (!probe.ok) {
     if (
-      probe.code !== HOOK_INSTALL_ERROR_CODE.MISSING_AUROTRONE_HOOKS &&
-      probe.code !== HOOK_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_HOOKS
+      probe.code !== HOOK_INSTALL_ERROR_CODE.MISSING_MAX_HOOKS &&
+      probe.code !== HOOK_INSTALL_ERROR_CODE.EMPTY_MAX_HOOKS
     ) {
       (params.runtime ?? defaultRuntime).log(
         theme.warn(
@@ -572,7 +572,7 @@ async function installPluginWithHookFallback(params: InstallParams): Promise<Ins
   const selectedSource = result.installSource;
   const hookSource: HookCompatibleSource | undefined =
     request.source === "official" &&
-    (result.code === PLUGIN_INSTALL_ERROR_CODE.MISSING_AUROTRONE_EXTENSIONS ||
+    (result.code === PLUGIN_INSTALL_ERROR_CODE.MISSING_MAX_EXTENSIONS ||
       result.code === PLUGIN_INSTALL_ERROR_CODE.CONFIG_MUTATION_BLOCKED) &&
     selectedSource?.source === "npm"
       ? {

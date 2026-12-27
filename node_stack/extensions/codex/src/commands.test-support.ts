@@ -2,30 +2,30 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { clearRuntimeAuthProfileStoreSnapshots } from "max/plugin-sdk/agent-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginCommandContext, PluginCommandResult } from "max/plugin-sdk/plugin-entry";
 import {
   createEmptyPluginRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   clearSessionStoreCacheForTest,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   cleanupSessionStateForTest,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 import * as computerUse from "./app-server/computer-use.js";
 import type { CodexAppServerStartOptions } from "./app-server/config.js";
@@ -81,8 +81,8 @@ async function cleanupCodexState(options: { restoreMocks?: boolean; stateDir?: s
   if (options.stateDir) {
     await cleanupSessionStateForTest({ stateDir: options.stateDir });
   } else {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   }
   if (options.restoreMocks) {
     vi.restoreAllMocks();
@@ -115,7 +115,7 @@ export function useCodexControlTestState(options: {
     if (options.realpath) {
       root = await fs.realpath(root);
     }
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     vi.stubEnv("OPENAI_API_KEY", undefined);
     vi.stubEnv("CODEX_API_KEY", undefined);
     await options.setup(root);
@@ -153,14 +153,14 @@ export function useCodexCommandTestState(options: {
 
   beforeEach(() => {
     resetCodexTestBindingStore();
-    tempDir = tempDirs.make("aurotrone-codex-command-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+    tempDir = tempDirs.make("max-codex-command-");
+    vi.stubEnv("MAX_STATE_DIR", tempDir);
     setRuntimeConfigSnapshot({});
     options.onSetup(tempDir);
   });
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
   });
 }
 
@@ -436,8 +436,8 @@ export function expectedDiagnosticsTargetBlock(params: {
   return [
     `Session ${params.index ?? 1}`,
     ...(params.channel ? [`Channel: ${params.channel}`] : []),
-    ...(params.sessionKey ? [`Aurotrone session key: \`${params.sessionKey}\``] : []),
-    ...(params.sessionId ? [`Aurotrone session id: \`${params.sessionId}\``] : []),
+    ...(params.sessionKey ? [`Max session key: \`${params.sessionKey}\``] : []),
+    ...(params.sessionId ? [`Max session id: \`${params.sessionId}\``] : []),
     `Codex thread id: \`${params.threadId}\``,
     `Inspect locally: \`codex resume ${params.threadId}\``,
   ];

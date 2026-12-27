@@ -5,8 +5,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
@@ -22,7 +22,7 @@ afterEach(async () => {
       await lease.release();
     }
     for (const dbPath of databasePaths) {
-      await closeAurotroneStateDatabaseByPathAsync(dbPath);
+      await closeMaxStateDatabaseByPathAsync(dbPath);
     }
     databasePaths.clear();
   } finally {
@@ -32,7 +32,7 @@ afterEach(async () => {
   }
 });
 
-async function acquire(env = { AUROTRONE_STATE_DIR: tempDirs.make("capture-async-") }) {
+async function acquire(env = { MAX_STATE_DIR: tempDirs.make("capture-async-") }) {
   const lease = await acquireDebugProxyCaptureStoreAsync({ env });
   leases.push(lease);
   databasePaths.add(lease.store.dbPath);
@@ -43,7 +43,7 @@ function event(sessionId: string, flowId: string): CaptureEventRecord {
   return {
     sessionId,
     ts: 10,
-    sourceScope: "aurotrone",
+    sourceScope: "max",
     sourceProcess: "fixture",
     protocol: "https",
     direction: "outbound",
@@ -68,7 +68,7 @@ describe("async capture store", () => {
       id: "first",
       startedAt: 1,
       mode: "fixture",
-      sourceScope: "aurotrone" as const,
+      sourceScope: "max" as const,
       sourceProcess: "fixture",
     };
     const sessionWrite = store.upsertSession(session);
@@ -106,19 +106,19 @@ describe("async capture store", () => {
 
   it("keeps a missing database absent and reads later writes from its captured state root", async () => {
     const root = tempDirs.make("capture-async-reader-");
-    const originalEnv = { AUROTRONE_STATE_DIR: path.join(root, "original") };
-    const alternateEnv = { AUROTRONE_STATE_DIR: path.join(root, "alternate") };
+    const originalEnv = { MAX_STATE_DIR: path.join(root, "original") };
+    const alternateEnv = { MAX_STATE_DIR: path.join(root, "alternate") };
     const callerEnv = { ...originalEnv };
-    const databasePath = resolveAurotroneStateSqlitePath(originalEnv);
-    const alternatePath = resolveAurotroneStateSqlitePath(alternateEnv);
+    const databasePath = resolveMaxStateSqlitePath(originalEnv);
+    const alternatePath = resolveMaxStateSqlitePath(alternateEnv);
     const reader = createDebugProxyCaptureReaderAsync({ env: callerEnv });
-    callerEnv.AUROTRONE_STATE_DIR = alternateEnv.AUROTRONE_STATE_DIR;
+    callerEnv.MAX_STATE_DIR = alternateEnv.MAX_STATE_DIR;
     databasePaths.add(databasePath);
     databasePaths.add(alternatePath);
     expect(await reader.getSessionEvents("reader-session")).toEqual([]);
     expect(await reader.readBlob("missing")).toBeNull();
     expect(existsSync(databasePath)).toBe(false);
-    expect(existsSync(alternateEnv.AUROTRONE_STATE_DIR)).toBe(false);
+    expect(existsSync(alternateEnv.MAX_STATE_DIR)).toBe(false);
 
     const { store } = await acquire(originalEnv);
     await store.recordEventWithPayload(event("reader-session", "later-write"), {
@@ -130,6 +130,6 @@ describe("async capture store", () => {
     const blobId = rows[0]!.dataBlobId;
     assert(typeof blobId === "string", "Expected captured blob");
     expect(await reader.readBlob(blobId)).toBe("reader payload");
-    expect(existsSync(alternateEnv.AUROTRONE_STATE_DIR)).toBe(false);
+    expect(existsSync(alternateEnv.MAX_STATE_DIR)).toBe(false);
   });
 });

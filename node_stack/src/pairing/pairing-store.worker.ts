@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { MessageChannel, receiveMessageOnPort } from "node:worker_threads";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import { resolveAllowFromAccountId, resolvePairingRequestAccountId } from "./pairing-store-keys.js";
 import {
@@ -47,7 +47,7 @@ function selectedRequest(
   );
 }
 
-function writeChanges(database: AurotroneStateDatabase, channel: string, snapshot: Snapshot) {
+function writeChanges(database: MaxStateDatabase, channel: string, snapshot: Snapshot) {
   const db = getNodeSqliteKysely<PairingDatabase>(database.db);
   const requests = snapshot.state.requests.flatMap((value) => {
     const request = normalizePersistedPairingRequest(value);
@@ -208,7 +208,7 @@ export const channelPairingOperations = {
       let normalizedApproval = "";
       if (mutation.action === "resolve" && mutation.approval === "host") {
         const pruned = pruneExpiredRequests(
-          withExistingAurotroneStateDatabaseReadOnly(
+          withExistingMaxStateDatabaseReadOnly(
             ({ db }) => readChannelPairingRequests(db, channel),
             context.stateOptions(),
           ) ?? [],

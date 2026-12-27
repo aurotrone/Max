@@ -446,7 +446,7 @@ function durableProcessTitle(session: ProcessSession): string {
     return session.title;
   }
   const executable =
-    /^\s*(?:(?:\/usr(?:\/local)?|\/opt\/homebrew)?\/bin\/)?(bun|deno|go|node|npm|aurotrone|pnpm|printf|python3?|ruby|sleep|yarn)(?=\s|$)/u.exec(
+    /^\s*(?:(?:\/usr(?:\/local)?|\/opt\/homebrew)?\/bin\/)?(bun|deno|go|node|npm|max|pnpm|printf|python3?|ruby|sleep|yarn)(?=\s|$)/u.exec(
       session.command,
     )?.[1];
   return `${executable ?? "Background process"} · ${session.id}`;
@@ -559,7 +559,7 @@ function bind(
           signal,
           () =>
             createAbortError(
-              "Gateway shutdown interrupted this status check. Aurotrone will check the durable command again after startup.",
+              "Gateway shutdown interrupted this status check. Max will check the durable command again after startup.",
             ),
         );
     const file = await open(record.logPath, "r").catch((error: unknown) => {

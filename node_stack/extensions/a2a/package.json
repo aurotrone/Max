@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/a2a",
+  "name": "@max/a2a",
   "version": "2026.12.15",
-  "description": "Aurotrone A2A v1.0 Agent-to-Agent protocol channel plugin",
+  "description": "Max A2A v1.0 Agent-to-Agent protocol channel plugin",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "exports": {
@@ -16,18 +16,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],

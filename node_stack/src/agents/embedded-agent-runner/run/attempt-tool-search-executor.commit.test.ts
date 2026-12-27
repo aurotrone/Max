@@ -81,8 +81,8 @@ it.each(["accepted", "rejected", "superseded"] as const)(
       const completion = executor({
         tool,
         toolName: "write",
-        toolId: "aurotrone:core:write",
-        source: "aurotrone",
+        toolId: "max:core:write",
+        source: "max",
         sourceName: "core",
         toolCallId: "nested-write",
         parentToolCallId: "outer-code-mode",
@@ -151,8 +151,8 @@ it("reads back nested activity that a hidden coordination turn stored without di
         execute: async () => ({ content: [{ type: "text" as const, text: "sent" }], details: {} }),
       },
       toolName: "sessions_send",
-      toolId: "aurotrone:core:sessions_send",
-      source: "aurotrone",
+      toolId: "max:core:sessions_send",
+      source: "max",
       sourceName: "core",
       toolCallId: "nested-send",
       input: { sessionKey: "agent:main:child", message: "ACK" },
@@ -189,8 +189,8 @@ it("returns a nested tool's real result when the provider's parent call id is lo
     const result = await executor({
       tool: { ...createStubTool("sessions_send"), execute },
       toolName: "sessions_send",
-      toolId: "aurotrone:core:sessions_send",
-      source: "aurotrone",
+      toolId: "max:core:sessions_send",
+      source: "max",
       sourceName: "core",
       toolCallId: "nested-send",
       parentToolCallId: LONG_PROVIDER_CALL_ID,
@@ -210,7 +210,7 @@ it("returns a nested tool's real result when the provider's parent call id is lo
 it("reads back a stored nested activity whose parent call id is long", () => {
   const stored = {
     role: "custom",
-    customType: "aurotrone.nested-tool.v1",
+    customType: "max.nested-tool.v1",
     display: true,
     excludeFromContext: true,
     content: "",
@@ -290,7 +290,7 @@ it("rejects unsuccessful or unfinished reads on either side of result middleware
   registry.agentToolResultMiddlewares.push({
     pluginId: "read-display",
     source: "test",
-    runtimes: ["aurotrone"],
+    runtimes: ["max"],
     handler,
     rawHandler: handler,
   });

@@ -9,16 +9,16 @@ title: "State schema history"
 
 ## State schema history
 
-**Published in** names the first stable release containing each change, or the first beta when no stable release has it yet. `Unreleased` means neither. Plan an upgrade from the target release's history: the installed version's `aurotrone update --dry-run` does not reveal the target's migration plan.
+**Published in** names the first stable release containing each change, or the first beta when no stable release has it yet. `Unreleased` means neither. Plan an upgrade from the target release's history: the installed version's `max update --dry-run` does not reveal the target's migration plan.
 
 | Version | Change                                                                                                                                                                                                                                                                                                                                         | Published in  |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1       | Initial shared state database                                                                                                                                                                                                                                                                                                                  | `v2026.6.1`   |
-| 2       | Metadata-only message audit events ([#103903](https://github.com/aurotrone/aurotrone/pull/103903))                                                                                                                                                                                                                                               | `v2026.8.1`   |
-| 3       | `STRICT` tables and schema-drift hardening ([#108663](https://github.com/aurotrone/aurotrone/pull/108663))                                                                                                                                                                                                                                       | `v2026.8.1`   |
+| 2       | Metadata-only message audit events ([#103903](https://github.com/max/Max/pull/103903))                                                                                                                                                                                                                                               | `v2026.8.1`   |
+| 3       | `STRICT` tables and schema-drift hardening ([#108663](https://github.com/max/Max/pull/108663))                                                                                                                                                                                                                                       | `v2026.8.1`   |
 | 4       | Session watch provenance replaces encoded sentinel rows                                                                                                                                                                                                                                                                                        | `v2026.8.1`   |
-| 5       | Durable cloud-worker result references on pending workspace fences ([`7a7d6bb`](https://github.com/aurotrone/aurotrone/commit/7a7d6bb51f42bd896de2b8a4df2ee66f3dce0a21), [#110952](https://github.com/aurotrone/aurotrone/pull/110952))                                                                                                            | `v2026.8.1`   |
-| 6       | Every committed shared-state table becomes part of the current runtime schema ([`509a5f0`](https://github.com/aurotrone/aurotrone/commit/509a5f03737642fec4a940e6d605887f7957ddc8), [#113473](https://github.com/aurotrone/aurotrone/pull/113473))                                                                                                 | `v2026.8.1`   |
+| 5       | Durable cloud-worker result references on pending workspace fences ([`7a7d6bb`](https://github.com/max/Max/commit/7a7d6bb51f42bd896de2b8a4df2ee66f3dce0a21), [#110952](https://github.com/max/Max/pull/110952))                                                                                                            | `v2026.8.1`   |
+| 6       | Every committed shared-state table becomes part of the current runtime schema ([`509a5f0`](https://github.com/max/Max/commit/509a5f03737642fec4a940e6d605887f7957ddc8), [#113473](https://github.com/max/Max/pull/113473))                                                                                                 | `v2026.8.1`   |
 | 7       | Retired inferred-commitment storage removed                                                                                                                                                                                                                                                                                                    | `v2026.8.1`   |
 | 8       | Cloud-worker placement execution modes and mode-aware turn claims                                                                                                                                                                                                                                                                              | `v2026.8.1`   |
 | 9       | In-root agent database registry paths stored relative to the state directory                                                                                                                                                                                                                                                                   | `v2026.8.1`   |
@@ -44,8 +44,8 @@ title: "State schema history"
 | 29      | Client private identities, token caches, and native socket credentials move to a separately versioned local store                                                                                                                                                                                                                              | `v2026.11.5`  |
 | 30      | Ordinary automation execution and delivery policies; metadata-only downgrade fence                                                                                                                                                                                                                                                             | `v2026.11.5`  |
 | 31      | Local workspace baselines stored by path with subtree digests and recoverable checkpoint deltas                                                                                                                                                                                                                                                | `v2026.11.5`  |
-| 32      | Native PostgreSQL index ordering for non-null keys; metadata-only SQLite advance ([#183015](https://github.com/aurotrone/aurotrone/pull/183015))                                                                                                                                                                                                 | `v2026.11.5`  |
-| 33      | Native PostgreSQL ordering for predicate-proven non-null partial-index keys; metadata-only SQLite advance ([#183443](https://github.com/aurotrone/aurotrone/pull/183443))                                                                                                                                                                        | `v2026.11.5`  |
+| 32      | Native PostgreSQL index ordering for non-null keys; metadata-only SQLite advance ([#183015](https://github.com/max/Max/pull/183015))                                                                                                                                                                                                 | `v2026.11.5`  |
+| 33      | Native PostgreSQL ordering for predicate-proven non-null partial-index keys; metadata-only SQLite advance ([#183443](https://github.com/max/Max/pull/183443))                                                                                                                                                                        | `v2026.11.5`  |
 | 34      | Durable default cron partition binding, independent of the state directory                                                                                                                                                                                                                                                                     | `v2026.11.5`  |
 | 35      | Content-addressed local workspace directory packs and source path sets, with compact per-projection file fingerprints                                                                                                                                                                                                                          | `v2026.11.5`  |
 | 36      | Starter install tables, record versions, and provenance use canonical Template names; unrelated data and absent optional provenance stay unchanged                                                                                                                                                                                             | `v2026.11.5`  |
@@ -64,7 +64,7 @@ Doctor completes recognized schema-1 databases that predate the audit ledger. Mi
 
 These rules apply to every version unless its notes below say otherwise.
 
-- Stop the Gateway and all other writers, then take a [verified, WAL-aware backup](/cli/backup) before upgrading. Gateway startup or `aurotrone doctor --fix` runs the migration, on SQLite and PostgreSQL. Doctor backs up first; [startup usually does not](/reference/database-schemas/versioning#declared-migration-backup-scopes).
+- Stop the Gateway and all other writers, then take a [verified, WAL-aware backup](/cli/backup) before upgrading. Gateway startup or `max doctor --fix` runs the migration, on SQLite and PostgreSQL. Doctor backs up first; [startup usually does not](/reference/database-schemas/versioning#declared-migration-backup-scopes).
 - The migration and its version markers commit in one transaction. A failed migration rolls back.
 - Older builds refuse newer schemas. Rollback requires the verified pre-upgrade backup, restored with its matching build. It loses later writes and does not undo external effects. Never lower the schema markers or remove added columns.
 - Feature tables you never used stay absent until first use.
@@ -90,7 +90,7 @@ Pending creations from older builds cannot prove their source. After the upgrade
 
 ### State schema 39
 
-Adds nullable `worker_environments.retention_json` for [retained workers](https://github.com/aurotrone/aurotrone/issues/188796): the acquisition policy, one unfinished pause or resume operation, and the latest provider observation. The policy is fixed before allocation and cannot be added to or changed on an existing environment. Existing leases stay `NULL` and unretained. An expired compute window does not delete a disk; confirmed provider deletion is still required.
+Adds nullable `worker_environments.retention_json` for [retained workers](https://github.com/max/Max/issues/188796): the acquisition policy, one unfinished pause or resume operation, and the latest provider observation. The policy is fixed before allocation and cannot be added to or changed on an existing environment. Existing leases stay `NULL` and unretained. An expired compute window does not delete a disk; confirmed provider deletion is still required.
 
 ### State schema 38
 
@@ -110,19 +110,19 @@ Renames the five `auro_*` install tables to `template_*`, with their columns, re
 
 Stores local workspace baselines as shared, content-addressed directory packs in `local_workspace_tree_packs` and source path sets in `local_workspace_source_path_sets`. The migration adds tables and columns only. Each workspace converts later, one at a time, keeping pending receipts and checkpoint recovery. `local_workspace_manifest_nodes` stays until a later version drops it.
 
-A missing baseline is rebuilt only from an exact digest match in a workspace copy. Otherwise reconciliation reports an error and keeps your files and the accepted baseline. See the [storage contract](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#local-workspace-manifest-storage).
+A missing baseline is rebuilt only from an exact digest match in a workspace copy. Otherwise reconciliation reports an error and keeps your files and the accepted baseline. See the [storage contract](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#local-workspace-manifest-storage).
 
 ### State schema 34
 
 Records `cron.defaultStoreKey` in `config_machine_state`, so moving a state directory or restoring its backup keeps its jobs, scratch, receipts, and run history. Existing partition keys are unchanged. Custom paths keep their own partitions, and public plugin SDK path arguments still work.
 
-If an older database's original default cannot be established, the Gateway still starts and cron reports the partition inventory. Run `aurotrone doctor --fix` to select the default interactively. Other partitions stay unchanged.
+If an older database's original default cannot be established, the Gateway still starts and cron reports the partition inventory. Run `max doctor --fix` to select the default interactively. Other partitions stay unchanged.
 
 <a id="state-schemas-32-and-33" />
 
 ### State schemas 32-33
 
-Rebuild affected PostgreSQL indexes with native null ordering. Rows are unchanged, and SQLite advances metadata only. See the [ordering migration contract](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#postgresql-index-ordering-migrations).
+Rebuild affected PostgreSQL indexes with native null ordering. Rows are unchanged, and SQLite advances metadata only. See the [ordering migration contract](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#postgresql-index-ordering-migrations).
 
 ### State schema 31
 
@@ -136,7 +136,7 @@ Prevents older schedulers from running jobs whose policies they cannot enforce: 
 
 Moves client private material to a local SQLite store at `<resolved-client-root>/client/credentials.sqlite`, on SQLite and PostgreSQL installations. The shared schema drops `device_identities`, `device_auth_tokens`, and `gateway_origin_device_tokens`. `exec_approvals_config` keeps shared approval policy without its socket material.
 
-Old native clients refuse the missing tables: update the app and run the matching `aurotrone doctor --fix`. After a rollback, credentials issued since the upgrade are lost and affected clients must pair again. See [local client credentials](/reference/database-schemas/versioning#local-client-credentials).
+Old native clients refuse the missing tables: update the app and run the matching `max doctor --fix`. After a rollback, credentials issued since the upgrade are lost and affected clients must pair again. See [local client credentials](/reference/database-schemas/versioning#local-client-credentials).
 
 ### State schema 28
 
@@ -182,7 +182,7 @@ Restoring a pre-upgrade backup loses later receipts and does not undo sent messa
 
 ### Skill Workshop proposal retirement (state schema 20, same version)
 
-Skill Workshop no longer stores proposals. `aurotrone doctor --fix`, including the Doctor run inside `aurotrone update`, does the following:
+Skill Workshop no longer stores proposals. `max doctor --fix`, including the Doctor run inside `max update`, does the following:
 
 1. Exports every `pending` or `quarantined` draft with its support files to `<agentDir>/workshop-skills/.drafts/<proposalId>/SKILL.md`, under the recorded owner agent or the default agent. It also exports older bundles from `<state-dir>/skill-workshop/proposals/<id>/`, and moves drafts from `.archive/.retired-proposals/`. Existing exports are never overwritten.
 2. After every export succeeds, drops `skill_workshop_proposals`, `skill_workshop_proposal_events`, `skill_workshop_proposal_rollbacks`, and `skill_workshop_collection_reviews`, then removes the legacy files.

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import {
@@ -29,9 +29,9 @@ it.each([
       }
     }
     if (state.preference === null) {
-      storage.removeItem("aurotrone.i18n.locale");
+      storage.removeItem("max.i18n.locale");
     } else {
-      storage.setItem("aurotrone.i18n.locale", state.preference);
+      storage.setItem("max.i18n.locale", state.preference);
     }
     const restore = captureI18nStateForTesting();
     const manager = createI18nManagerForTesting(async () => ({ common: { health: "Gesundheit" } }));
@@ -39,14 +39,14 @@ it.each([
     expect(i18n.getLocale()).toBe("en");
     expect(root.lang).toBe("de");
     expect(root.dir).toBe("ltr");
-    expect(storage.getItem("aurotrone.i18n.locale")).toBe("de");
+    expect(storage.getItem("max.i18n.locale")).toBe("de");
 
     await restore();
 
     expect(root.getAttribute("lang")).toBe(state.lang);
     expect(root.getAttribute("dir")).toBe(state.dir);
     expect(i18n.getLocale()).toBe("en");
-    expect(storage.getItem("aurotrone.i18n.locale")).toBe(state.preference);
+    expect(storage.getItem("max.i18n.locale")).toBe(state.preference);
   } finally {
     await restoreOuterLocale();
     for (const [name, value] of originalAttributes) {

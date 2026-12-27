@@ -2,11 +2,11 @@ import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi, type TestContext } from "vitest";
 import WebSocket from "ws";
-import * as testInstance from "../../../helpers/aurotrone-test-instance.js";
+import * as testInstance from "../../../helpers/max-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { createQuotaResetFixture, MARKER, startQuotaProvider } from "./quota-reset.test-support.js";
 
@@ -50,7 +50,7 @@ it("trusts only the fixture certificate for auxiliary HTTPS requests", async (co
 });
 
 it("prints bounded readiness receipts from the quota failure hook before Gateway logs", async (context) => {
-  const instance = await testInstance.createAurotroneTestInstance({
+  const instance = await testInstance.createMaxTestInstance({
     name: "quota-failure-receipt",
     port: 1,
   });
@@ -83,7 +83,7 @@ it("prints bounded readiness receipts from the quota failure hook before Gateway
   };
   instance.stdout.push("quota fixture stdout");
   const createInstance = vi
-    .spyOn(testInstance, "createAurotroneTestInstance")
+    .spyOn(testInstance, "createMaxTestInstance")
     .mockResolvedValue(gateway);
   const failed = vi.fn<TestContext["onTestFailed"]>();
   const print = vi.spyOn(console, "error").mockImplementation(() => {});

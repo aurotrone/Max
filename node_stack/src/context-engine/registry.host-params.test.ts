@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentMessage } from "../agents/runtime/index.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { createPassthroughEngineMethods } from "./context-engine.test-support.js";
 import { registerLegacyContextEngine } from "./legacy.registration.js";
@@ -72,7 +72,7 @@ describe("host parameter projection", () => {
     const admission = {
       agentId: "main",
       ...session,
-      storePath: "/tmp/aurotrone-agent.sqlite",
+      storePath: "/tmp/max-agent.sqlite",
       generation: "generation-1",
       entryId: "user-1",
       rawSeq: 1,
@@ -98,7 +98,7 @@ describe("host parameter projection", () => {
     }
   }
 
-  async function resolveProbe(config: AurotroneConfig, logicalTurn = true) {
+  async function resolveProbe(config: MaxConfig, logicalTurn = true) {
     const turn = logicalTurn ? await resolveLogicalTurnContextEngines(config) : undefined;
     const engine = turn?.configured.engine ?? (await resolveContextEngine(config));
     return {

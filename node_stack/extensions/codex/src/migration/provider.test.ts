@@ -15,7 +15,7 @@ import {
 } from "./provider.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import { codexAppInventoryResponse } from "../app-server/app-inventory.test-helpers.js";
@@ -765,7 +765,7 @@ describe("buildCodexMigrationProvider", () => {
       });
       expect(details).not.toHaveProperty("code");
       expect(plan.warnings).toEqual([
-        "Codex app-backed plugin migration requires the Codex app-server source account to be logged in with a ChatGPT subscription account. Log in to the Codex app with subscription auth; Aurotrone auth or API-key auth does not satisfy Codex app connector access.",
+        "Codex app-backed plugin migration requires the Codex app-server source account to be logged in with a ChatGPT subscription account. Log in to the Codex app with subscription auth; Max auth or API-key auth does not satisfy Codex app connector access.",
       ]);
     }
   });
@@ -1070,7 +1070,7 @@ describe("buildCodexMigrationProvider", () => {
     "leaves selected plugins as warnings for target catalog $failure",
     async ({ failure, reason }) => {
       if (failure === "missing") {
-        vi.stubEnv("AUROTRONE_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS", "1");
+        vi.stubEnv("MAX_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS", "1");
       }
       const fixture = await createCodexFixture();
       const configState: MigrationProviderContext["config"] = {
@@ -1115,7 +1115,7 @@ describe("buildCodexMigrationProvider", () => {
         message: 'Codex plugin "google-calendar" could not be migrated automatically',
       });
       const warning =
-        "Some Codex plugins could not be migrated. Run `aurotrone migrate codex` after onboarding.";
+        "Some Codex plugins could not be migrated. Run `max migrate codex` after onboarding.";
       expect(result.warnings).toContain(warning);
       expect(result.nextSteps).toContain(warning);
       expect(result.summary.errors).toBe(0);

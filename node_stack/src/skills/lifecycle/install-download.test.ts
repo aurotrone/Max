@@ -4,15 +4,15 @@ import { createServer, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { __setFsSafeTestHooksForTest, getFsSafeTestHooks } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest, getFsSafeTestHooks } from "@max/fs-safe/test-hooks";
 import JSZip from "jszip";
 import * as tar from "tar/raw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveSkillToolsRootDir } from "../runtime/tools-dir.js";
 import { fetchWithSsrFGuardMock } from "../test-support/install-test-mocks.js";
 import type { SkillInstallSpec } from "../types.js";
@@ -166,11 +166,11 @@ async function withDownloadServer(
 }
 
 let workspaceDir = "";
-let testState: AurotroneTestState | undefined;
+let testState: MaxTestState | undefined;
 beforeAll(async () => {
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-skills-install-",
+    prefix: "max-skills-install-",
   });
   workspaceDir = testState.workspaceDir;
 });
@@ -234,7 +234,7 @@ describe("installDownloadSpec extraction safety", () => {
         await expect(fileExists(path.join(toolsRoot, "runtime", "oversized.bin"))).resolves.toBe(
           false,
         );
-        await expect(fileExists(path.join(toolsRoot, ".aurotrone-download-staging"))).resolves.toBe(
+        await expect(fileExists(path.join(toolsRoot, ".max-download-staging"))).resolves.toBe(
           false,
         );
       },
@@ -278,7 +278,7 @@ describe("installDownloadSpec extraction safety", () => {
       body,
     );
     expect(release).toHaveBeenCalledOnce();
-    await expect(fileExists(path.join(toolsRoot, ".aurotrone-download-staging"))).resolves.toBe(
+    await expect(fileExists(path.join(toolsRoot, ".max-download-staging"))).resolves.toBe(
       false,
     );
   });
@@ -345,7 +345,7 @@ describe("installDownloadSpec extraction safety", () => {
         await expect(fileExists(path.join(toolsRoot, "runtime", "oversized.bin"))).resolves.toBe(
           false,
         );
-        await expect(fileExists(path.join(toolsRoot, ".aurotrone-download-staging"))).resolves.toBe(
+        await expect(fileExists(path.join(toolsRoot, ".max-download-staging"))).resolves.toBe(
           false,
         );
       },
@@ -398,7 +398,7 @@ describe("installDownloadSpec extraction safety", () => {
           }
           expect(release).toHaveBeenCalledOnce();
           await expect(
-            fileExists(path.join(toolsRoot, ".aurotrone-download-staging")),
+            fileExists(path.join(toolsRoot, ".max-download-staging")),
           ).resolves.toBe(false);
         },
       );

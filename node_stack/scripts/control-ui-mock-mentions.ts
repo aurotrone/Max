@@ -14,8 +14,8 @@ function installMentionMock(
   sessionKeys: string[],
   users: MentionableUser[],
 ): void {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Mention fixtures require the mock Gateway");
   }

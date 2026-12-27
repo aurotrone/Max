@@ -1,4 +1,4 @@
-name: aurotrone-codeql-plugin-sdk-reply-runtime-critical-quality
+name: max-codeql-plugin-sdk-reply-runtime-critical-quality
 
 disable-default-queries: true
 

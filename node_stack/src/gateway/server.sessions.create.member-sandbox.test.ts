@@ -4,16 +4,16 @@ import { resolveSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js
 import { getRuntimeConfig } from "../config/io.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "./max-id/member-role-presets.test-support.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import type { GatewayClient } from "./server-methods/shared-types.js";
 import { setupSessionCreateHandlerTestHarness } from "./server.sessions.create.test-support.js";
 import { gatewayConnect, gatewayProfile } from "./server/client-fixtures.test-support.js";
@@ -28,7 +28,7 @@ test.each([false, true])(
     const { storePath } = await createSessionStoreDir();
     const profile = ensureProfileForEmail("member-sandbox@example.test");
     setUserProfileRole(profile.id, "guest");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...getRuntimeConfig(),
       session: { ...getRuntimeConfig().session, store: storePath },
       agents: {
@@ -39,7 +39,7 @@ test.each([false, true])(
         },
       },
       gateway: {
-        aurotroneId: { enabled: true },
+        maxId: { enabled: true },
         roles: {
           ...(enforced ? { default: "host" } : {}),
           definitions: {
@@ -56,26 +56,26 @@ test.each([false, true])(
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    let principal: AurotroneIdTunnelPrincipal = {
+    let principal: MaxIdTunnelPrincipal = {
       kind: "member",
       peerKey: "iroh:guest",
       accountId: "guest",
       role: "host",
     };
-    linkAurotroneIdUserProfile(
+    linkMaxIdUserProfile(
       { profileId: profile.id, accountId: principal.accountId, email: null },
       {},
     );
-    setAurotroneIdMemberAccountLookup((accountId) => accountId === "guest");
-    setAurotroneIdTunnelPrincipalLookup(() => principal);
+    setMaxIdMemberAccountLookup((accountId) => accountId === "guest");
+    setMaxIdTunnelPrincipalLookup(() => principal);
     onTestFinished(() => {
-      setAurotroneIdTunnelPrincipalLookup(undefined);
-      setAurotroneIdMemberAccountLookup(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
+      setMaxIdMemberAccountLookup(undefined);
     });
     const client: GatewayClient = {
       connect: gatewayConnect(["operator.sessions.write"]),
       authenticatedUserProfile: gatewayProfile(profile.id),
-      internal: { aurotroneIdPrincipal: principal },
+      internal: { maxIdPrincipal: principal },
     };
     const options = { client, context: { getRuntimeConfig: () => cfg } };
     const key = `agent:main:dashboard:member-${enforced}`;
@@ -167,7 +167,7 @@ test.each([false, true])(
 
     setUserProfileRole(profile.id, "operator");
     principal = { ...principal, role: "guest" };
-    client.internal = { aurotroneIdPrincipal: principal };
+    client.internal = { maxIdPrincipal: principal };
     client.connect.scopes = ["operator.write"];
     const operatorKey = `${key}-operator`;
     const operator = await directSessionReq(

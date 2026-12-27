@@ -10,7 +10,7 @@ import * as panels from "./desktop-panel.test-support.ts";
 
 function toggle(panel: ReturnType<typeof panels.createPanel>, open: boolean) {
   const detail = open ? { open, environmentId: "gateway" } : { open };
-  panel.handleToggleRequest(new CustomEvent("aurotrone:desktop-toggle", { detail }));
+  panel.handleToggleRequest(new CustomEvent("max:desktop-toggle", { detail }));
 }
 
 async function setup(mode: "mirror" | "pending" | "denied" = "mirror", docked = false) {
@@ -115,7 +115,7 @@ afterEach(() => {
 });
 
 it("accepts a native close before the Solid panel mounts", () => {
-  const panel = document.createElement("aurotrone-desktop-panel");
+  const panel = document.createElement("max-desktop-panel");
   expect(() => toggle(panel, false)).not.toThrow();
 });
 

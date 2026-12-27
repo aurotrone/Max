@@ -123,7 +123,7 @@ export async function restoreInterruptedNpmPackageRootLink(
   const names = await fs.readdir(globalRoot).catch((error: unknown) => ignoreMissingPath(error));
   const owner = await fs.realpath(checkout);
   for (const name of (names ?? []).filter((entry) =>
-    /^\.aurotrone\.package-backup-\d+-\d+$/u.test(entry),
+    /^\.max\.package-backup-\d+-\d+$/u.test(entry),
   )) {
     const backup = path.join(globalRoot, name);
     const entry = await fs.lstat(backup).catch((error: unknown) => ignoreMissingPath(error));

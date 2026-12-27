@@ -35,7 +35,7 @@ import {
 import { loadSecurityReviewPolicy } from "./security-review-policy.mjs";
 
 /** Marker used to identify dependency guard comments. */
-const dependencyChangeMarker = "<!-- aurotrone:dependency-guard -->";
+const dependencyChangeMarker = "<!-- max:dependency-guard -->";
 const dependencyGraphGuardMarker = securityReviewContracts.dependency.commentMarker;
 const dependencyApprovalCommand = securityReviewContracts.dependency.approvalCommand;
 export const dependencyChangedLabel = "dependencies-changed";
@@ -153,7 +153,7 @@ function renderApprovedDependencyComment(approval, changes) {
     approval.kind === "author"
       ? approval.role === "maintain"
         ? "The dependency-sensitive changes in this PR are limited to updates, removals, or reuse of existing direct dependencies, existing override version updates, patch removals, their companion lockfiles, or release-version alignment.\n\n**This comment is informational because the PR author has repository Maintain access.**"
-        : "This PR changes the dependency graph.\n\n**This comment is informational because the PR author is a repository admin or an active member of `@aurotrone/aurotrone-secops`.**"
+        : "This PR changes the dependency graph.\n\n**This comment is informational because the PR author is a repository admin or an active member of `@max/max-secops`.**"
       : "A repository admin or SecOps member approved this revision with an explicit dependency approval comment.",
     "",
     `- Current SHA: ${markdownCode(approval.sha)}`,
@@ -281,7 +281,7 @@ export function renderBlockedDependencyComment({
     "",
     "### ⚠️ Dependency review required",
     "",
-    "This PR changes the dependency graph. A repository admin or an active member of `@aurotrone/aurotrone-secops` must review these changes before merging.",
+    "This PR changes the dependency graph. A repository admin or an active member of `@max/max-secops` must review these changes before merging.",
     "",
     `Current SHA: ${markdownCode(headSha ?? "<head-sha>")}`,
     "",
@@ -341,7 +341,7 @@ function renderAutoscrubStatusLines(status) {
 }
 
 export function githubApi(token, options = {}) {
-  const api = createGitHubApi(token, { ...options, userAgent: "aurotrone-dependency-guard" });
+  const api = createGitHubApi(token, { ...options, userAgent: "max-dependency-guard" });
   return {
     ...api,
     graphql: async (query, variables) => {
@@ -466,7 +466,7 @@ let currentGuard;
 
 export async function reviewDependencyChanges(
   prepared,
-  mode = process.env.AUROTRONE_DEPENDENCY_GUARD_MODE ?? "enforce",
+  mode = process.env.MAX_DEPENDENCY_GUARD_MODE ?? "enforce",
 ) {
   const guard = await openGuard(securityReviewContracts.dependency, prepared);
   currentGuard = guard;
@@ -546,7 +546,7 @@ export async function reviewDependencyChanges(
 
   const { comments, labelNames } = await guard.readIssueNotices();
   const trustedCommentAuthors = dependencyGuardCommentAuthors(
-    process.env.AUROTRONE_DEPENDENCY_GUARD_COMMENT_BOTS,
+    process.env.MAX_DEPENDENCY_GUARD_COMMENT_BOTS,
   );
   const findComment = (marker) =>
     comments.find((comment) =>
@@ -584,7 +584,7 @@ export async function reviewDependencyChanges(
   if (mode === "autoscrub") {
     if (autoscrubTarget) {
       try {
-        const token = process.env.AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN;
+        const token = process.env.MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN;
         if (!token) {
           throw new AutoscrubUnavailableError(
             "No write token could be created for automatic lockfile cleanup.",

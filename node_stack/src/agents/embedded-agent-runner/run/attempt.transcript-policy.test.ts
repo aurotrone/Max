@@ -37,7 +37,7 @@ describe("resolveAttemptTranscriptPolicy", () => {
       },
     } as unknown as AgentRuntimePlan;
     const runtimePlanModelContext = {
-      workspaceDir: "/tmp/aurotrone-transcript-policy",
+      workspaceDir: "/tmp/max-transcript-policy",
       modelApi: "anthropic-messages",
     };
 
@@ -53,10 +53,10 @@ describe("resolveAttemptTranscriptPolicy", () => {
   });
 
   it("keeps the legacy provider transcript fallback when no RuntimePlan is available", () => {
-    const env = { AUROTRONE_TEST_TRANSCRIPT_POLICY: "1" } as NodeJS.ProcessEnv;
+    const env = { MAX_TEST_TRANSCRIPT_POLICY: "1" } as NodeJS.ProcessEnv;
     const policy = resolveAttemptTranscriptPolicy({
       runtimePlanModelContext: {
-        workspaceDir: "/tmp/aurotrone-transcript-policy",
+        workspaceDir: "/tmp/max-transcript-policy",
         modelApi: "openai-responses",
       },
       provider: "custom-openai-compatible",
@@ -74,7 +74,7 @@ describe("resolveAttemptTranscriptPolicy", () => {
       provider: "custom-openai-compatible",
       modelId: "gpt-5.4",
       config: undefined,
-      workspaceDir: "/tmp/aurotrone-transcript-policy",
+      workspaceDir: "/tmp/max-transcript-policy",
       env,
     });
   });

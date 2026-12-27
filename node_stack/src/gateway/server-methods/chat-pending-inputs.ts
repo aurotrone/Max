@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import type { ChatPendingInputsPage } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import {
@@ -64,7 +64,7 @@ export function projectPendingInputMessage(
       content: [],
       display: false,
       timestamp: input.acceptedAt,
-      __aurotrone: { id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
+      __max: { id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
     };
   }
   const projected = projectChatDisplayMessage(input.message, { maxChars, resolveCronJobName });
@@ -72,14 +72,14 @@ export function projectPendingInputMessage(
   if (!message) {
     return undefined;
   }
-  const metadata = { ...asOptionalRecord(message["__aurotrone"]) };
+  const metadata = { ...asOptionalRecord(message["__max"]) };
   delete metadata.idempotencyKey;
   delete metadata.runId;
   return {
     ...message,
     timestamp: input.acceptedAt,
     idempotencyKey: undefined,
-    __aurotrone: { ...metadata, id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
+    __max: { ...metadata, id: `${CHAT_PENDING_INPUT_MESSAGE_PREFIX}${input.id}` },
   };
 }
 

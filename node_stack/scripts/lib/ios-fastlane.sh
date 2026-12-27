@@ -1,7 +1,7 @@
 #!/bin/bash
 
 
-_AUROTRONE_IOS_FASTLANE_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+_MAX_IOS_FASTLANE_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
 parse_ios_release_args() {
   local mode="$1"
@@ -63,7 +63,7 @@ parse_ios_release_args() {
 
 run_ios_fastlane() {
   local gemfile=""
-  gemfile="${_AUROTRONE_IOS_FASTLANE_REPO_ROOT}/apps/ios/Gemfile"
+  gemfile="${_MAX_IOS_FASTLANE_REPO_ROOT}/apps/ios/Gemfile"
 
   local setup_hint=""
   setup_hint="Install Ruby 4.0.7, then run: cd apps/ios && gem install bundler -v 4.0.23 && bundle _4.0.23_ install"

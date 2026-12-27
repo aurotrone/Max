@@ -8,7 +8,7 @@ import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Device binding capability lifecycle" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const nodes = [
   ["default-node", "Default worker"],
   ["agent-node", "Research worker"],
@@ -206,7 +206,7 @@ suite.define(() => {
         const refreshReads = (await gateway.getRequests("config.get")).length;
         await gateway.deferNext("config.get");
         await gateway.resolveDeferred("config.set");
-        const indicator = page.locator("aurotrone-settings-save-indicator");
+        const indicator = page.locator("max-settings-save-indicator");
         await expect(indicator).toContainText("Saved");
         await gateway.waitForRequest("config.get", { after: refreshReads });
         await gateway.resolveDeferred("config.get");

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { xaiUserAgent, xaiUserAgentHeaderFor } from "./xai-user-agent.js";
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => {
+vi.mock("max/plugin-sdk/agent-harness-runtime", () => {
   throw new Error("xAI attribution must not load the harness execution runtime");
 });
 
@@ -10,9 +10,9 @@ describe("xaiUserAgent", () => {
     vi.unstubAllEnvs();
   });
 
-  it("prefers AUROTRONE_VERSION env over the bundled package version", () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
-    expect(xaiUserAgent()).toBe("aurotrone/2026.3.22");
+  it("prefers MAX_VERSION env over the bundled package version", () => {
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
+    expect(xaiUserAgent()).toBe("max/2026.3.22");
   });
 });
 
@@ -22,17 +22,17 @@ describe("xaiUserAgentHeaderFor", () => {
   });
 
   it("emits User-Agent for the xAI-native host", () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
     expect(xaiUserAgentHeaderFor("https://api.x.ai/v1")).toEqual({
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
     expect(xaiUserAgentHeaderFor("https://api.x.ai/v1/tts")).toEqual({
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
   });
 
   it("withholds User-Agent on user-configured proxy baseUrls", () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
     expect(xaiUserAgentHeaderFor("https://my-corp.proxy/xai/v1")).toEqual({});
     expect(xaiUserAgentHeaderFor("http://127.0.0.1:8080/v1")).toEqual({});
     expect(xaiUserAgentHeaderFor("https://api.grok.x.ai/v1")).toEqual({});

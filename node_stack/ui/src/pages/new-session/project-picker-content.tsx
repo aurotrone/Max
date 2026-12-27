@@ -694,9 +694,9 @@ export function ProjectPickerContent(props: ProjectChipProps) {
           <Show when={props.params.place.canWrite()}>
             <div class="new-session-page__picker-foot">
               {view().browseNeedsAdmin ? (
-                <aurotrone-tooltip prop:content={t("newSession.browseRequiresAdminTooltip")}>
+                <max-tooltip prop:content={t("newSession.browseRequiresAdminTooltip")}>
                   {browseButton()}
-                </aurotrone-tooltip>
+                </max-tooltip>
               ) : (
                 browseButton()
               )}

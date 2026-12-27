@@ -33,8 +33,8 @@ const requestContext = (
   overrides: Partial<Parameters<typeof resolveGatewayRequestContext>[0]> = {},
 ) =>
   resolveGatewayRequestContext({
-    req: createReq({ "x-aurotrone-session-key": sessionKey }),
-    model: "aurotrone",
+    req: createReq({ "x-max-session-key": sessionKey }),
+    model: "max",
     sessionPrefix: "openai",
     ...overrides,
   });
@@ -45,9 +45,9 @@ describe("resolveGatewayRequestContext", () => {
   beforeEach(() => setRuntimeConfigSnapshot({}));
   afterEach(clearRuntimeConfigSnapshot);
 
-  it("uses normalized x-aurotrone-message-channel", async () => {
+  it("uses normalized x-max-message-channel", async () => {
     const result = await requestContext("", {
-      req: createReq({ "x-aurotrone-message-channel": " Custom-Channel " }),
+      req: createReq({ "x-max-message-channel": " Custom-Channel " }),
     });
     expect(result.messageChannel).toBe("custom-channel");
   });
@@ -87,7 +87,7 @@ describe("resolveGatewayRequestContext", () => {
 
   it("rejects malformed agent ids before session creation", async () => {
     await expect(
-      requestContext("", { req: createReq({ "x-aurotrone-agent-id": "!!!" }) }),
+      requestContext("", { req: createReq({ "x-max-agent-id": "!!!" }) }),
     ).rejects.toThrow("Unknown agent '!!!'.");
   });
 });
@@ -101,7 +101,7 @@ describe("resolveTrustedHttpOperatorScopes", () => {
       resolveTrustedHttpOperatorScopes(
         createReq({
           authorization: "Bearer upstream-idp-token",
-          "x-aurotrone-scopes": "operator.admin, operator.write",
+          "x-max-scopes": "operator.admin, operator.write",
         }),
         auth,
       ),
@@ -125,7 +125,7 @@ describe("resolveTrustedHttpOperatorScopes", () => {
       };
       const scopes = (value?: string) =>
         resolveTrustedHttpOperatorScopes(
-          createReq(value === undefined ? {} : { "x-aurotrone-scopes": value }),
+          createReq(value === undefined ? {} : { "x-max-scopes": value }),
           requestAuth,
         );
 
@@ -147,8 +147,8 @@ it.each([
       createReq({
         ...(scopes === undefined
           ? { authorization: "Bearer secret" }
-          : { "x-aurotrone-scopes": scopes }),
-        "x-aurotrone-model": "openai/gpt-5.4",
+          : { "x-max-scopes": scopes }),
+        "x-max-model": "openai/gpt-5.4",
       }),
       { authMethod, trustDeclaredOperatorScopes: authMethod === "trusted-proxy" },
     ),

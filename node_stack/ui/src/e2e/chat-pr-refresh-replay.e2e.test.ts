@@ -36,11 +36,11 @@ suite.define(() => {
     const key = await waitForWatchedSessionKey(gateway);
     const pullRequest = {
       number: 111532,
-      owner: "aurotrone",
-      repo: "aurotrone",
+      owner: "max",
+      repo: "max",
       branch: "fixture/review-refresh",
       title: "Synthetic review refresh proof",
-      url: "https://github.com/aurotrone/aurotrone/pull/111532",
+      url: "https://github.com/max/Max/pull/111532",
       state: "open",
     };
     const snapshot = async (state: string) => {

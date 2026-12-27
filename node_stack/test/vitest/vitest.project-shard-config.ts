@@ -12,9 +12,9 @@ export function createProjectShardVitestConfig(
       : projects;
   const maxWorkers = options.maxWorkers ?? sharedVitestConfig.test.maxWorkers;
   if (options.maxWorkers !== undefined) {
-    process.env.AUROTRONE_VITEST_MAX_WORKERS = String(options.maxWorkers);
-  } else if (!process.env.AUROTRONE_VITEST_MAX_WORKERS && typeof maxWorkers === "number") {
-    process.env.AUROTRONE_VITEST_MAX_WORKERS = String(maxWorkers);
+    process.env.MAX_VITEST_MAX_WORKERS = String(options.maxWorkers);
+  } else if (!process.env.MAX_VITEST_MAX_WORKERS && typeof maxWorkers === "number") {
+    process.env.MAX_VITEST_MAX_WORKERS = String(maxWorkers);
   }
   return {
     ...sharedVitestConfig,

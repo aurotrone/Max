@@ -102,7 +102,7 @@ export function describeStandaloneNativeModules({ runtimeRoot, resources, sqlite
   );
 }
 
-export const STANDALONE_BUILD_MARKER = "__AUROTRONE_STANDALONE_BUILD_INFO__";
+export const STANDALONE_BUILD_MARKER = "__MAX_STANDALONE_BUILD_INFO__";
 
 /**
  * Flavor stamps are the sole intentional difference in the staged module graph.
@@ -181,7 +181,7 @@ function stageSupportRuntime({
  * @param {{runtimeRoot: string, outputRoot: string, destination: string, supportDestination?: string, mode: BuildInfo["mode"], compileFlags: string[],
  * aotCompileOptions?: import("./bun-standalone-contract.mjs").StandaloneAotCompileOptions,
  * compileRoot: string, compileCwd: string, mainEntry: string, compiledEntries: string[], compileEntries: Set<string>, external: string[],
- * bunExecutable: string, bun: BuildInfo["bun"], aurotrone: BuildInfo["aurotrone"], plugins: NonNullable<BuildInfo["plugins"]> & {omittedDirs: string[]},
+ * bunExecutable: string, bun: BuildInfo["bun"], max: BuildInfo["max"], plugins: NonNullable<BuildInfo["plugins"]> & {omittedDirs: string[]},
  * prunedSourceDirs?: string[], nativeModules: NativeModules, sqlite: {path?: string},
  * resourcePlan: {files: {source: string, destination: string}[], directories: Iterable<string>}, sourceGraphSha256?: string,
  * compileAot?: (options: {outfile: string, buildInfo: object}) => Promise<void>}} options
@@ -203,7 +203,7 @@ export async function compileStandaloneArtifacts({
   external,
   bunExecutable,
   bun,
-  aurotrone,
+  max,
   plugins,
   prunedSourceDirs = [],
   nativeModules,
@@ -227,13 +227,13 @@ export async function compileStandaloneArtifacts({
     });
   }
   const id = createHash("sha256")
-    .update("aurotrone-standalone-build-v1\0")
+    .update("max-standalone-build-v1\0")
     .update(
       JSON.stringify({
         ...provenance,
         ...(sourceGraphSha256 ? { sourceGraphSha256 } : {}),
         bun,
-        aurotrone,
+        max,
         target: { platform: process.platform, arch: process.arch },
         mode,
         compileFlags,
@@ -284,7 +284,7 @@ export async function compileStandaloneArtifacts({
     const buildInfo = {
       mode: artifact.mode,
       build,
-      aurotrone,
+      max,
       bun,
       target: { platform: process.platform, arch: process.arch },
       plugins: { embedded: plugins.embedded.toSorted(), omitted: plugins.omitted.toSorted() },
@@ -293,7 +293,7 @@ export async function compileStandaloneArtifacts({
     const restoreStamp = stampStandaloneBuild(compiledEntries, buildInfo);
     try {
       if (artifact.mode === "aot" && compileAot) {
-        await compileAot({ outfile: path.join(artifact.outputRoot, "aurotrone"), buildInfo });
+        await compileAot({ outfile: path.join(artifact.outputRoot, "max"), buildInfo });
       } else {
         const driver = path.join(artifact.outputRoot, "compile-standalone.mjs");
         const options = {
@@ -309,7 +309,7 @@ export async function compileStandaloneArtifacts({
           external,
           ...(artifact.mode === "bytecode" ? { bytecode: true } : {}),
           compile: {
-            outfile: path.join(artifact.outputRoot, "aurotrone"),
+            outfile: path.join(artifact.outputRoot, "max"),
             ...(artifact.mode === "aot" ? { aot: true, ...aotCompileOptions } : {}),
             autoloadPackageJson: true,
             autoloadDotenv: false,
@@ -339,14 +339,14 @@ export async function compileStandaloneArtifacts({
       }
       if (artifact.flavor === "support") {
         const bootstrap = `import { fileURLToPath } from "node:url";
-globalThis.__aurotroneStandaloneBuildInfo = Object.freeze(${JSON.stringify(buildInfo)});
-${sqlite.path ? `if (!process.env.AUROTRONE_SQLITE_LIBRARY?.trim()) { process.env.AUROTRONE_SQLITE_LIBRARY = fileURLToPath(new URL(${JSON.stringify("./runtime/" + sqlite.path)}, import.meta.url)); }` : ""}
+globalThis.__maxStandaloneBuildInfo = Object.freeze(${JSON.stringify(buildInfo)});
+${sqlite.path ? `if (!process.env.MAX_SQLITE_LIBRARY?.trim()) { process.env.MAX_SQLITE_LIBRARY = fileURLToPath(new URL(${JSON.stringify("./runtime/" + sqlite.path)}, import.meta.url)); }` : ""}
 `;
         fs.writeFileSync(path.join(artifact.outputRoot, "debug/bootstrap.mjs"), bootstrap);
         const entry = `import "./bootstrap.mjs";
 import { fileURLToPath } from "node:url";
 process.execArgv.push("--import", fileURLToPath(new URL("./bootstrap.mjs", import.meta.url)));
-const entry = new URL("./runtime/aurotrone.mjs", import.meta.url);
+const entry = new URL("./runtime/max.mjs", import.meta.url);
 process.argv[1] = fileURLToPath(entry);
 await import(entry.href);
 `;
@@ -412,8 +412,8 @@ export async function publishStandaloneArtifacts({ artifacts, runtimeRoot, manif
     fs.mkdirSync(path.dirname(artifact.destination), { recursive: true });
     fs.mkdirSync(artifact.destination);
     fs.renameSync(
-      path.join(artifact.outputRoot, "aurotrone"),
-      path.join(artifact.destination, "aurotrone"),
+      path.join(artifact.outputRoot, "max"),
+      path.join(artifact.destination, "max"),
     );
     fs.renameSync(
       path.join(artifact.outputRoot, "runtime"),
@@ -430,7 +430,7 @@ export async function publishStandaloneArtifacts({ artifacts, runtimeRoot, manif
       JSON.stringify(manifest, null, 2) + "\n",
     );
     console.log(
-      `Standalone ${artifact.flavor} ready: ${path.join(artifact.destination, "aurotrone")}`,
+      `Standalone ${artifact.flavor} ready: ${path.join(artifact.destination, "max")}`,
     );
   }
 }

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { loadPluginRegistryHandle } from "../loader.js";
 import type { PluginManifestRegistry } from "../manifest-registry.js";
 import { hasExplicitPluginIdScope } from "../plugin-scope.js";
@@ -8,8 +8,8 @@ import { buildPluginRuntimeLoadOptions, type PluginRuntimeLoadContext } from "./
 import { resolvePluginRuntimeLoadContext } from "./load-context.resolve.js";
 
 export function loadPluginMetadataRegistrySnapshot(options?: {
-  config?: AurotroneConfig;
-  activationSourceConfig?: AurotroneConfig;
+  config?: MaxConfig;
+  activationSourceConfig?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   logger?: PluginLogger;
   workspaceDir?: string;

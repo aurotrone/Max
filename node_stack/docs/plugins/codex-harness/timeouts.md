@@ -8,7 +8,7 @@ title: "Codex timeouts and turn settlement"
 sidebarTitle: "Timeouts"
 ---
 
-The timeout budgets around a Codex turn, and how Aurotrone settles a completed turn. Part of the [Codex harness](/plugins/codex-harness) guide.
+The timeout budgets around a Codex turn, and how Max settles a completed turn. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## Timeouts
 
@@ -24,7 +24,7 @@ after all earlier waiters have left. The five-minute idle grace starts after the
 Isolated clients remain owned by their caller's deadline, and Gateway shutdown
 still cancels shared startup.
 
-Aurotrone-owned dynamic tool calls are bounded independently from
+Max-owned dynamic tool calls are bounded independently from
 `appServer.requestTimeoutMs`. Ordinary Codex `item/tool/call` requests use the
 first available timeout in this order (a tool whose schema allows no extra
 properties and does not declare the timeout argument does not receive it):
@@ -49,7 +49,7 @@ request timeouts run inside that call and keep their own timeout semantics.
 Ordinary dynamic tool budgets are capped at 600000 ms. `agents_wait` adds 30000 ms
 of outer completion grace. Human-interaction tools use the validated question
 wait plus 30000 ms: `ask_user` and `secrets` credential requests honor their question
-timeout, while delegated `aurotrone` calls use the fixed 930000 ms default. That
+timeout, while delegated `max` calls use the fixed 930000 ms default. That
 budget covers the ten-minute approval window plus staging and application;
 model-authored arguments cannot override it. The app-server request watchdog
 leaves another 30000 ms beyond the applicable tool budget for the result to reach
@@ -75,11 +75,11 @@ arguments do not become a whole-call cap. The original parent deadline keeps
 running, including when a pending tool request is replayed; a tool call cannot
 restart it. An unlimited parent adds no execution or response watchdog, while
 Stop and authority revocation still cancel the operation. Canonical helper
-settings are unchanged; a pass without a helper timeout uses `aurotrone agent exec`'s
+settings are unchanged; a pass without a helper timeout uses `max agent exec`'s
 default deadline (`agents.defaults.timeoutSeconds`). Reviews in `/btw` remain within
 that side question's ten-minute deadline.
 
-On timeout, Aurotrone aborts the tool signal where supported and returns a failed
+On timeout, Max aborts the tool signal where supported and returns a failed
 dynamic-tool response to Codex so the turn can continue instead of leaving the
 session in `processing`. These wait budgets never preserve approval authority
 after the requesting run or tool closes.
@@ -107,11 +107,11 @@ operation can read several pages and perform additional processing.
 ### Turn execution and settlement
 
 Native Codex owns provider-stream liveness, network recovery, and native turn
-completion. For ordinary turns, Aurotrone waits for `turn/completed` with the
+completion. For ordinary turns, Max waits for `turn/completed` with the
 exact thread and turn identity, or an authoritative failure or cancellation.
 Silence, completed tool output, and a completed-looking assistant message do
 not prove that the turn has finished. Partial output remains available on
-failure, but Aurotrone does not upgrade a timeout or lost client into success.
+failure, but Max does not upgrade a timeout or lost client into success.
 
 When Stop cannot confirm interruption, the debug log records whether the last
 interrupt request was not sent, rejected, acknowledged, or unconfirmed. It
@@ -129,17 +129,17 @@ authoritative failure, or explicit Stop. Startup, app-server control requests,
 approvals, dynamic tools, and cancellation retain their independent deadlines.
 `/btw` side questions retain their separate ten-minute completion budget.
 
-When native ownership ends, Aurotrone gives the run its normal six-minute semantic
+When native ownership ends, Max gives the run its normal six-minute semantic
 stall window to finish instead of counting the native wait as inactivity. A run
 that remains stuck is still stopped. Explicit execution deadlines and the separate
 local-settlement budget below remain in effect.
 
-On receipt of the exact native terminal event, Aurotrone starts an absolute
+On receipt of the exact native terminal event, Max starts an absolute
 two-minute local-settlement budget before asynchronous transcript and media
 projection. Later notifications do not reset it. Presentation callbacks start
 in order and join at settlement without blocking native notification processing.
 If the native turn completed successfully with a complete final answer, expiry
-preserves that answer as a degraded success. Aurotrone retires unfinished
+preserves that answer as a degraded success. Max retires unfinished
 projection and stale writes, then persists the answer through the existing
 transcript owner, preserving write ordering and hooks.
 Recovered replies retain native network-result provenance even when the
@@ -150,7 +150,7 @@ The `turn.settlement_warning` trajectory event records the pending presentation
 callback, transcript/checkpoint write, or media projection stage, together with
 the elapsed time and budget. Newly persisted recovered replies also carry the
 settlement warning. Final persistence retains its best-effort policy and the
-existing five-second drain grace; if the writer remains unavailable, Aurotrone
+existing five-second drain grace; if the writer remains unavailable, Max
 records `turn.settlement_persistence_unavailable` and delivers the completed
 text without leaving a stale write behind. Expiry without a native completed answer remains a timeout.
 After separately bounded abort cleanup, queued projection gets a five-second
@@ -161,15 +161,15 @@ bound cleanup before releasing its lane. A quiet turn or a local settlement
 failure does not establish that a shared app-server client is dead; unrelated
 thread leases on a healthy client remain isolated. Generic stale-run recovery
 also respects the exact active native owner, without exempting expired
-Aurotrone requests, tools, cancellation, terminal cleanup, or ownerless state.
+Max requests, tools, cancellation, terminal cleanup, or ownerless state.
 
 Replay-safe stdio app-server failures may be retried once on a fresh attempt.
 Assistant, tool, active-item, or side-effect evidence can make replay unsafe;
-Aurotrone then reports the failure rather than automatically rerunning the work.
+Max then reports the failure rather than automatically rerunning the work.
 Verify current state before retrying an unsafe failed turn.
 
 The former `appServer.turnCompletionIdleTimeoutMs`,
 `appServer.turnAssistantCompletionIdleTimeoutMs`, and
 `appServer.postToolRawAssistantCompletionIdleTimeoutMs` settings are retired.
-Run `aurotrone doctor --fix` to remove them. Doctor preserves unrelated settings
+Run `max doctor --fix` to remove them. Doctor preserves unrelated settings
 and does not translate idle windows into an elapsed run budget.

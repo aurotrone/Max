@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { RedactionEdit } from "./redact-edit-composition.js";
 
 type RedactionScalarOrigin = { structured: boolean; primitiveMask: boolean };

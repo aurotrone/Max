@@ -74,9 +74,9 @@ it("runs selected channel files in one config child while retaining separate con
   const channelShard = channelShards?.[0];
   expect(channelShard?.requiresDist).toBe(false);
   const children = resolveShardPlans({
-    AUROTRONE_NODE_TEST_CONFIGS_JSON: JSON.stringify(channelShard?.configs),
-    AUROTRONE_NODE_TEST_INCLUDE_PATTERNS_JSON: JSON.stringify(channelShard?.includePatterns),
-    AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(channelShard?.env),
+    MAX_NODE_TEST_CONFIGS_JSON: JSON.stringify(channelShard?.configs),
+    MAX_NODE_TEST_INCLUDE_PATTERNS_JSON: JSON.stringify(channelShard?.includePatterns),
+    MAX_NODE_TEST_ENV_JSON: JSON.stringify(channelShard?.env),
   });
   expect(children).toMatchObject([
     { kind: "group", plan: { configs: [channelConfig], includePatterns: channelTargets } },

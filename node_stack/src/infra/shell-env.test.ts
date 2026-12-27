@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type * as KillTreeModule from "../process/kill-tree.js";
@@ -292,11 +292,11 @@ describe("shell env fallback", () => {
   }
 
   it.each([
-    ["AUROTRONE_LOAD_SHELL_ENV", "0", "1"],
-    ["AUROTRONE_DEFER_SHELL_ENV_FALLBACK", "false", "yes"],
+    ["MAX_LOAD_SHELL_ENV", "0", "1"],
+    ["MAX_DEFER_SHELL_ENV_FALLBACK", "false", "yes"],
   ] as const)("parses the opt-in %s flag", (key, disabled, enabled) => {
     const parse =
-      key === "AUROTRONE_LOAD_SHELL_ENV"
+      key === "MAX_LOAD_SHELL_ENV"
         ? api.shouldEnableShellEnvFallback
         : api.shouldDeferShellEnvFallback;
     expect(parse({})).toBe(false);
@@ -314,24 +314,24 @@ describe("shell env fallback", () => {
     ] as const) {
       expect(
         api.resolveShellEnvFallbackTimeoutMs(
-          raw === undefined ? {} : { AUROTRONE_SHELL_ENV_TIMEOUT_MS: raw },
+          raw === undefined ? {} : { MAX_SHELL_ENV_TIMEOUT_MS: raw },
         ),
       ).toBe(expected);
     }
   });
 
   it("imports missing expected keys even when another expected key already exists", () => {
-    const env: NodeJS.ProcessEnv = { AUROTRONE_GATEWAY_TOKEN: "set" };
+    const env: NodeJS.ProcessEnv = { MAX_GATEWAY_TOKEN: "set" };
     const exec = syncExec.mockImplementation(() =>
       framedShellEnv(
-        "AUROTRONE_GATEWAY_TOKEN=from-shell\0TWILIO_ACCOUNT_SID=AC123\0TWILIO_AUTH_TOKEN=secret\0TWILIO_FROM_NUMBER=+15550001234\0",
+        "MAX_GATEWAY_TOKEN=from-shell\0TWILIO_ACCOUNT_SID=AC123\0TWILIO_AUTH_TOKEN=secret\0TWILIO_FROM_NUMBER=+15550001234\0",
       ),
     );
 
     const res = runShellEnvFallback({
       env,
       expectedKeys: [
-        "AUROTRONE_GATEWAY_TOKEN",
+        "MAX_GATEWAY_TOKEN",
         "TWILIO_ACCOUNT_SID",
         "TWILIO_AUTH_TOKEN",
         "TWILIO_FROM_NUMBER",
@@ -339,7 +339,7 @@ describe("shell env fallback", () => {
     });
 
     expect(res).toEqual(["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_FROM_NUMBER"]);
-    expect(env.AUROTRONE_GATEWAY_TOKEN).toBe("set");
+    expect(env.MAX_GATEWAY_TOKEN).toBe("set");
     expect(env.TWILIO_ACCOUNT_SID).toBe("AC123");
     expect(env.TWILIO_AUTH_TOKEN).toBe("secret");
     expect(env.TWILIO_FROM_NUMBER).toBe("+15550001234");
@@ -381,7 +381,7 @@ describe("shell env fallback", () => {
     expect(exec).toHaveBeenCalledTimes(2);
     if (mode === "environment") {
       expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-        "[aurotrone] shell env fallback failed: shell unavailable",
+        "[max] shell env fallback failed: shell unavailable",
       );
     }
   });
@@ -520,7 +520,7 @@ describe("shell env fallback", () => {
           file,
           [
             "-lic",
-            'printf \'\\0AUROTRONE_PROBE_PID=%s\\0AUROTRONE_PROBE_SID=%s\\0\' "$$" "$(ps -o sid= -p $$)"; env -0',
+            'printf \'\\0MAX_PROBE_PID=%s\\0MAX_PROBE_SID=%s\\0\' "$$" "$(ps -o sid= -p $$)"; env -0',
           ],
           options,
         );
@@ -530,11 +530,11 @@ describe("shell env fallback", () => {
           expect(
             api.loadShellEnvFallback({
               env,
-              expectedKeys: ["AUROTRONE_PROBE_PID", "AUROTRONE_PROBE_SID"],
+              expectedKeys: ["MAX_PROBE_PID", "MAX_PROBE_SID"],
             }),
-          ).toEqual(["AUROTRONE_PROBE_PID", "AUROTRONE_PROBE_SID"]);
+          ).toEqual(["MAX_PROBE_PID", "MAX_PROBE_SID"]);
         });
-        expect(env.AUROTRONE_PROBE_SID?.trim()).toBe(env.AUROTRONE_PROBE_PID);
+        expect(env.MAX_PROBE_SID?.trim()).toBe(env.MAX_PROBE_PID);
       } finally {
         probe.mockRestore();
       }
@@ -571,7 +571,7 @@ describe("shell env fallback", () => {
       if (hostPlatform === "win32") {
         return;
       }
-      const root = tempDirs.make("aurotrone-shell-path-");
+      const root = tempDirs.make("max-shell-path-");
       daemonBin = path.join(root, "daemon-bin");
       shellBin = path.join(root, "shell-bin");
       fs.mkdirSync(daemonBin);

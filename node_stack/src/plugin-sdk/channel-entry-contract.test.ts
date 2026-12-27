@@ -2,12 +2,12 @@ import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 import type { PluginModuleLoaderFactory } from "../plugins/plugin-module-loader-cache.js";
-import type { AurotronePluginApi } from "../plugins/types.js";
+import type { MaxPluginApi } from "../plugins/types.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import {
   defineBundledChannelEntry,
@@ -22,7 +22,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const pluginModuleLoaderJitiFactoryOverrideKey = Symbol.for(
-  "aurotrone.pluginModuleLoaderJitiFactoryOverride",
+  "max.pluginModuleLoaderJitiFactoryOverride",
 );
 const loaderGlobals = globalThis as typeof globalThis & {
   [pluginModuleLoaderJitiFactoryOverrideKey]?: PluginModuleLoaderFactory;
@@ -51,7 +51,7 @@ const freshContract = (scope: string) =>
   );
 
 function createSidecarRoot(artifactRoot = "dist") {
-  const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
+  const tempRoot = tempDirs.make("max-channel-entry-contract-");
   const pluginRoot = path.join(tempRoot, artifactRoot, "extensions", "fixture");
   fs.mkdirSync(pluginRoot, { recursive: true });
   const importerPath = path.join(pluginRoot, "index.js");
@@ -89,9 +89,9 @@ function createBundledFixture() {
 function createBundledChannelEntry() {
   const fixture = createBundledFixture();
   const hooks = {
-    registerCliMetadata: vi.fn<(api: AurotronePluginApi) => void>(),
-    registerFull: vi.fn<(api: AurotronePluginApi) => void>(),
-    registerCapabilities: vi.fn<(api: AurotronePluginApi) => void>(),
+    registerCliMetadata: vi.fn<(api: MaxPluginApi) => void>(),
+    registerFull: vi.fn<(api: MaxPluginApi) => void>(),
+    registerCapabilities: vi.fn<(api: MaxPluginApi) => void>(),
   };
   const entry = defineBundledChannelEntry({
     id: fixture.pluginId,
@@ -146,7 +146,7 @@ describe("defineBundledChannelEntry", () => {
 });
 
 it("defineBundledChannelSetupEntry exposes setup-runtime without the full channel entry", () => {
-  const setupRuntimeRegister = vi.fn<(api: AurotronePluginApi) => void>();
+  const setupRuntimeRegister = vi.fn<(api: MaxPluginApi) => void>();
   const { importerPath, pluginId, runtimeMarker } = createBundledFixture();
   const entry = defineBundledChannelSetupEntry({
     importMetaUrl: pathToFileURL(importerPath).href,
@@ -168,7 +168,7 @@ async function expectBuiltArtifactNodeRequireFastPath(
   scope: string,
   artifactRoot = "dist",
 ): Promise<void> {
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS", "plugin.load-profile");
+  vi.stubEnv("MAX_DIAGNOSTICS", "plugin.load-profile");
   const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
   try {
@@ -201,21 +201,21 @@ async function expectBuiltArtifactNodeRequireFastPath(
 }
 
 function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
-  const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
+  const tempRoot = tempDirs.make("max-channel-entry-contract-");
   const probePath = path.join(tempRoot, "probe.mjs");
   const channelEntryContractModuleUrl = pathToFileURL(
     path.join(process.cwd(), "src", "plugin-sdk", "channel-entry-contract.ts"),
   ).href;
 
   writeJson(path.join(tempRoot, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     type: "module",
-    bin: { aurotrone: "./aurotrone.mjs" },
+    bin: { max: "./max.mjs" },
     exports: {
       "./plugin-sdk/channel-outbound": "./dist/plugin-sdk/channel-outbound.js",
     },
   });
-  writeFile(tempRoot, "aurotrone.mjs", "#!/usr/bin/env node\n");
+  writeFile(tempRoot, "max.mjs", "#!/usr/bin/env node\n");
   fs.mkdirSync(path.join(tempRoot, "src"));
   fs.mkdirSync(path.join(tempRoot, "extensions"));
   fs.mkdirSync(path.join(tempRoot, "dist", "plugin-sdk"), { recursive: true });
@@ -232,7 +232,7 @@ function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
   writeFile(
     pluginRoot,
     "sidecar.js",
-    'import { defineChannelMessageAdapter } from "aurotrone/plugin-sdk/channel-outbound";\nexport const sentinel = defineChannelMessageAdapter();\n',
+    'import { defineChannelMessageAdapter } from "max/plugin-sdk/channel-outbound";\nexport const sentinel = defineChannelMessageAdapter();\n',
   );
 
   writeFile(
@@ -261,8 +261,8 @@ function runCompiledEsmSidecarFastPathProbe(): SpawnSyncReturns<string> {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_DIAGNOSTICS: "plugin.load-profile",
-      AUROTRONE_DEV_SOURCE_ROOT: tempRoot,
+      MAX_DIAGNOSTICS: "plugin.load-profile",
+      MAX_DEV_SOURCE_ROOT: tempRoot,
     },
   });
 }
@@ -291,10 +291,10 @@ describe("loadBundledEntryExportSync", () => {
   });
 
   it("normalizes Windows absolute sidecar paths before module loads them", async () => {
-    const tempRoot = tempDirs.make("aurotrone-channel-entry-contract-");
+    const tempRoot = tempDirs.make("max-channel-entry-contract-");
     const openedFdPath = path.join(tempRoot, "opened");
     fs.writeFileSync(openedFdPath, "opened\n", "utf8");
-    const importerUrl = "file:///C:/Users/alice/aurotrone/dist/extensions/feishu/index.js";
+    const importerUrl = "file:///C:/Users/alice/max/dist/extensions/feishu/index.js";
     const sidecarPath = path.resolve(path.dirname(fileURLToPath(importerUrl)), "helper.ts");
     const jitiLoad = vi.fn(() => ({ load: 42 }));
     const createJiti = vi.fn(() => jitiLoad);
@@ -314,7 +314,7 @@ describe("loadBundledEntryExportSync", () => {
           return opened.ok
             ? {
                 ...opened,
-                path: "C:\\Users\\alice\\aurotrone\\dist\\extensions\\feishu\\helper.ts",
+                path: "C:\\Users\\alice\\max\\dist\\extensions\\feishu\\helper.ts",
               }
             : opened;
         },
@@ -336,7 +336,7 @@ describe("loadBundledEntryExportSync", () => {
           ),
         ).toBe(42);
         expect(jitiLoad).toHaveBeenCalledWith(
-          "file:///C:/Users/alice/aurotrone/dist/extensions/feishu/helper.ts",
+          "file:///C:/Users/alice/max/dist/extensions/feishu/helper.ts",
         );
       } finally {
         vi.doUnmock("../infra/boundary-file-read.js");
@@ -377,13 +377,13 @@ describe("loadBundledEntryExportSync", () => {
     ).toBe(42);
     expect(createJiti.mock.calls[0]?.[1]).toMatchObject({
       tryNative: false,
-      nativeModules: ["aurotrone"],
+      nativeModules: ["max"],
     });
     expect(sourceLoad).toHaveBeenCalledWith(sidecarPath);
   });
 
   it("does not replay a failed native sidecar through the plugin transformer", () => {
-    const root = tempDirs.make("aurotrone-channel-entry-failure-");
+    const root = tempDirs.make("max-channel-entry-failure-");
     const pluginRoot = path.join(root, "dist", "extensions", "fixture");
     fs.mkdirSync(pluginRoot, { recursive: true });
     const importerPath = path.join(pluginRoot, "setup-entry.cjs");
@@ -454,7 +454,7 @@ describe("loadBundledEntryExportSync", () => {
       vi.fn(() => vi.fn(() => ({ sentinel: 42 }))) as unknown as PluginModuleLoaderFactory,
     );
     const { tempRoot, pluginRoot, importerPath } = createSidecarRoot();
-    writeJson(path.join(tempRoot, "package.json"), { name: "aurotrone" });
+    writeJson(path.join(tempRoot, "package.json"), { name: "max" });
     const sourceRoot = path.join(tempRoot, "extensions", "fixture", "src");
     fs.mkdirSync(sourceRoot, { recursive: true });
     writeFile(sourceRoot, "secret-contract.ts", "export const sentinel = 42;\n");
@@ -467,20 +467,20 @@ describe("loadBundledEntryExportSync", () => {
 
     expect(loadSecretContract()).toBe(42);
 
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", "enabled");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", "enabled");
     expect(loadSecretContract).toThrow(
       `resolved "${path.join(pluginRoot, "src", "secret-contract.js")}"`,
     );
 
     for (const value of ["", "   ", "off", "no", " ON ", "arbitrary"]) {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", value);
+      vi.stubEnv("MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", value);
       expect(loadSecretContract).toThrow(
         `resolved "${path.join(pluginRoot, "src", "secret-contract.js")}"`,
       );
     }
 
     for (const value of ["0", " 0 ", "false", " FALSE "]) {
-      vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", value);
+      vi.stubEnv("MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK", value);
       expect(loadSecretContract()).toBe(42);
     }
   });

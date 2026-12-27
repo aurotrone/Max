@@ -1,5 +1,5 @@
 ---
-summary: "What `aurotrone security audit` inspects and the order to fix its findings in"
+summary: "What `max security audit` inspects and the order to fix its findings in"
 read_when:
   - You changed config and want to know whether you drifted from safe defaults
   - You are about to expose a network surface
@@ -8,15 +8,15 @@ title: "Running the security audit"
 sidebarTitle: "Running the audit"
 ---
 
-## `aurotrone security audit`
+## `max security audit`
 
 Run this after any config change or before exposing network surfaces:
 
 ```bash
-aurotrone security audit
-aurotrone security audit --deep    # attempts a live Gateway check
-aurotrone security audit --fix     # apply safe remediations
-aurotrone security audit --json
+max security audit
+max security audit --deep    # attempts a live Gateway check
+max security audit --fix     # apply safe remediations
+max security audit --json
 ```
 
 `--fix` is intentionally narrow: it flips open group policies to allowlists, tightens state/config/include-file permissions (`600` files, `700` dirs), and on Windows uses ACL resets instead of POSIX `chmod`.

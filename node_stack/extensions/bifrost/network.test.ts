@@ -1,13 +1,13 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ProviderAuthMethodNonInteractiveContext } from "max/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createTestWizardPrompter,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import { acquireTestPortBlock } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import { acquireTestPortBlock } from "max/plugin-sdk/test-env";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createNoBrowserAuth } from "../test-support/no-browser-auth.test-support.js";
 import { createRuntimeSpies } from "../test-support/runtime-spies.js";
@@ -17,8 +17,8 @@ const MODEL_ID = "ollama/team/qwen3:4b";
 const KEY = "synthetic-bifrost-key";
 const provider = requireRegisteredProvider(capturePluginRegistration(plugin).providers, "bifrost");
 function providerConfig(
-  overrides: Partial<NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]>,
-): AurotroneConfig {
+  overrides: Partial<NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string]>,
+): MaxConfig {
   return { models: { providers: { bifrost: { baseUrl, models: [], ...overrides } } } };
 }
 
@@ -69,7 +69,7 @@ async function configure({
   apiKey,
   assertCurrent,
 }: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   apiKey?: string;
   assertCurrent?: () => void;
 } = {}) {

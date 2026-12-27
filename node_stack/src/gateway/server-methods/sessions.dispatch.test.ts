@@ -12,9 +12,9 @@ import {
 } from "../../plugins/runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import { createWorkerPlacementMoveService } from "../worker-environments/placement-move-service.js";
@@ -41,12 +41,12 @@ import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const mocks = getDispatchTestMocks();
 const originalPluginRegistry = getActivePluginRegistry();
-const worktree = { id: "worktree-1", branch: "aurotrone/cloud-test", repoRoot: "/repo" };
+const worktree = { id: "worktree-1", branch: "max/cloud-test", repoRoot: "/repo" };
 const moveSource = { generation: 4, environmentId: "environment-previous", ownerEpoch: 1 };
 const projectProfiles = { "github.com/acme/app": "test" };
 
 beforeAll(async () => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     layout: "state-only",
     label: "sessions-dispatch",
   });
@@ -286,7 +286,7 @@ describe("sessions.dispatch", () => {
       expect(dispatch).not.toHaveBeenCalled();
       expectDispatchError(
         respond,
-        `runtime ${runtime} requires a cloud worker provider that supports ${executionMode}; choose a compatible provider, or select an agent/model route with agentRuntime.id "aurotrone"`,
+        `runtime ${runtime} requires a cloud worker provider that supports ${executionMode}; choose a compatible provider, or select an agent/model route with agentRuntime.id "max"`,
       );
     },
   );
@@ -483,7 +483,7 @@ describe("sessions.dispatch", () => {
     async (profileId) => {
       useWorktreeSession(
         {
-          agentRuntimeOverride: "aurotrone",
+          agentRuntimeOverride: "max",
           permissionMode: "workspace",
           sessionRoot: "/repo/worktree",
         },
@@ -590,7 +590,7 @@ describe("sessions.dispatch", () => {
     },
   );
   it("requires admin before resolving a configured project profile", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.statePath("sessions.json") },
         cloudWorkers: {
@@ -696,7 +696,7 @@ describe("sessions.dispatch", () => {
     { name: "starts an active abandonment", joined: false },
     { name: "joins an exact draining abandonment retry", joined: true },
   ])("$name and returns the committed local placement", async ({ joined }) => {
-    useWorktreeSession({ agentRuntimeOverride: "aurotrone" });
+    useWorktreeSession({ agentRuntimeOverride: "max" });
     const source = { ...moveSource };
     const active = activePlacementRecord();
     const draining = { ...active, state: "draining" as const, generation: 5 };
@@ -846,7 +846,7 @@ describe("sessions.dispatch", () => {
     it.each(["success", "persisted failure"] as const)(
       "publishes a %s placement change to another session subscriber",
       async (outcome) => {
-        await withAurotroneTestState({ scenario: "minimal" }, async () => {
+        await withMaxTestState({ scenario: "minimal" }, async () => {
           let placement = reclaimActivePlacement();
           const reclaimError = new Error("worker teardown failed after committing placement");
           const reclaim = vi.fn(async () => {

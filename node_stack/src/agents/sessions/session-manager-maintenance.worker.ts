@@ -14,7 +14,7 @@ import type { SessionMaintenanceOperations } from "../../config/sessions/session
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
 
 type SessionMaintenanceContext = {
   database: EngineConnection;
@@ -41,7 +41,7 @@ export function executeSessionMaintenance(
     },
   };
   if (command.type === "session.transcript.branch") {
-    return runAurotroneAgentWriteTransaction(
+    return runMaxAgentWriteTransaction(
       (database) => {
         context.admit("transaction");
         const result = replaceSessionWithBranchedTranscriptInTransaction(

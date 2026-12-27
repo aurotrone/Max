@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
+import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@max/net-policy/ip";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi-strip.js";
 import { withAgentRosterFactsBatch } from "../agents/agent-roster.js";
 import {
@@ -44,7 +44,7 @@ import { findLegacyConfigRuleIssues } from "./legacy.shared.js";
 import { materializeRuntimeConfig } from "./materialize.js";
 import { createModelPolicyRefValidator } from "./model-policy-ref.js";
 import { isBuiltInModelProviderOverlayId } from "./model-provider-overlay-ids.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
+import type { ConfigValidationIssue, MaxConfig } from "./types.js";
 import { collectRawBundledChannelConfigIssues } from "./validation-channel-rules.js";
 import {
   collectUnsupportedSecretRefPolicyIssues,
@@ -52,10 +52,10 @@ import {
   mergeUnsupportedMutableSecretRefIssues,
   withConfigIssuePath,
 } from "./validation-issues.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 import { McpServerNameSchema, NodeHostMcpServerNameSchema } from "./zod-schema.root-support.js";
 
-export function collectRedactPatternWarnings(config: AurotroneConfig): ConfigValidationIssue[] {
+export function collectRedactPatternWarnings(config: MaxConfig): ConfigValidationIssue[] {
   const patterns = config.logging?.redactPatterns;
   if (!Array.isArray(patterns)) {
     return [];
@@ -73,14 +73,14 @@ export function collectRedactPatternWarnings(config: AurotroneConfig): ConfigVal
           : "Rewrite the nested repetition, for example (a+)+ as a+";
       warnings.push({
         path: `logging.redactPatterns.${index}`,
-        message: `Redaction pattern is ignored (${compiled.reason}); values it should mask stay visible in logs and diagnostics. ${repair}, then run aurotrone config validate again.`,
+        message: `Redaction pattern is ignored (${compiled.reason}); values it should mask stay visible in logs and diagnostics. ${repair}, then run max config validate again.`,
       });
     }
   });
   return warnings;
 }
 
-export function collectDeniedWritePatchWarnings(config: AurotroneConfig): ConfigValidationIssue[] {
+export function collectDeniedWritePatchWarnings(config: MaxConfig): ConfigValidationIssue[] {
   const warnings: ConfigValidationIssue[] = [];
   const visit = (value: unknown, segments: string[]): void => {
     if (Array.isArray(value)) {
@@ -132,7 +132,7 @@ export function collectDeniedWritePatchWarnings(config: AurotroneConfig): Config
   return warnings;
 }
 
-function materializeBundledModelProviderOverlays(config: AurotroneConfig): AurotroneConfig {
+function materializeBundledModelProviderOverlays(config: MaxConfig): MaxConfig {
   const providers = config.models?.providers;
   if (!providers) {
     return config;
@@ -229,7 +229,7 @@ function createIdentityAvatarIssue(
 }
 
 function validateIdentityAvatar(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env?: NodeJS.ProcessEnv,
 ): ConfigValidationIssue[] {
   const agents = listAgentEntriesWithSource(config);
@@ -266,7 +266,7 @@ function validateIdentityAvatar(
   return issues;
 }
 
-function validateGatewayTailscaleBind(config: AurotroneConfig): ConfigValidationIssue[] {
+function validateGatewayTailscaleBind(config: MaxConfig): ConfigValidationIssue[] {
   const tailscaleMode = config.gateway?.tailscale?.mode ?? "off";
   if (tailscaleMode !== "serve" && tailscaleMode !== "funnel") {
     return [];
@@ -293,7 +293,7 @@ function validateGatewayTailscaleBind(config: AurotroneConfig): ConfigValidation
   ];
 }
 
-function validateGatewayTailscaleAuth(config: AurotroneConfig): ConfigValidationIssue[] {
+function validateGatewayTailscaleAuth(config: MaxConfig): ConfigValidationIssue[] {
   const tailscaleMode = config.gateway?.tailscale?.mode ?? "off";
   if (!isUnsafeGatewayTailscaleNoAuth({ authMode: config.gateway?.auth?.mode, tailscaleMode })) {
     return [];
@@ -306,7 +306,7 @@ function validateGatewayTailscaleAuth(config: AurotroneConfig): ConfigValidation
   ];
 }
 
-function collectModelPolicyAllowIssues(config: AurotroneConfig): ConfigValidationIssue[] {
+function collectModelPolicyAllowIssues(config: MaxConfig): ConfigValidationIssue[] {
   const issues: ConfigValidationIssue[] = [];
   const defaultModels = config.agents?.defaults?.models;
   const validateRefs = (
@@ -364,7 +364,7 @@ function collectModelPolicyAllowIssues(config: AurotroneConfig): ConfigValidatio
 }
 
 function collectSandboxContainerEnvIssues(
-  config: AurotroneConfig,
+  config: MaxConfig,
   sourceRaw?: unknown,
 ): ConfigValidationIssue[] {
   const agents = listAgentEntriesWithSource(config);
@@ -429,7 +429,7 @@ function collectSandboxContainerEnvIssues(
             path: issuePath,
             message:
               `${backendName} sandbox backend requires portable environment names and single-line, non-NUL values because the secure env-file transport is line-delimited. ` +
-              `${remediation} SSH/OpenShell backends may keep multiline values. Run aurotrone doctor to report the invalid path; manual remediation is required.`,
+              `${remediation} SSH/OpenShell backends may keep multiline values. Run max doctor to report the invalid path; manual remediation is required.`,
           },
           pathSegments,
         ),
@@ -449,7 +449,7 @@ export function validateConfigObjectRaw(
     env?: NodeJS.ProcessEnv;
     homedir?: () => string;
   },
-): { ok: true; config: AurotroneConfig } | { ok: false; issues: ConfigValidationIssue[] } {
+): { ok: true; config: MaxConfig } | { ok: false; issues: ConfigValidationIssue[] } {
   const normalizedRaw = stripPreservedLegacyRootKeysForValidation(
     applyImplicitAgentRosterDefaults(raw),
     opts?.preservedLegacyRootKeys,
@@ -471,7 +471,7 @@ export function validateConfigObjectRaw(
     return { ok: false, issues: senderPolicyIssues };
   }
   const policyIssues = collectUnsupportedSecretRefPolicyIssues(normalizedRaw);
-  const validated = AurotroneSchema.safeParse(normalizedRaw);
+  const validated = MaxSchema.safeParse(normalizedRaw);
   if (!validated.success || mcpServerNameIssues.length > 0) {
     const schemaIssues = validated.success
       ? mcpServerNameIssues
@@ -481,7 +481,7 @@ export function validateConfigObjectRaw(
       issues: mergeUnsupportedMutableSecretRefIssues(policyIssues, schemaIssues),
     };
   }
-  const parsedConfig = validated.data as AurotroneConfig;
+  const parsedConfig = validated.data as MaxConfig;
   const validatedConfig = attachAgentListProjection(
     materializeBundledModelProviderOverlays(parsedConfig),
   );
@@ -533,7 +533,7 @@ export function validateConfigObject(
   opts?: {
     sourceRaw?: unknown;
   },
-): { ok: true; config: AurotroneConfig } | { ok: false; issues: ConfigValidationIssue[] } {
+): { ok: true; config: MaxConfig } | { ok: false; issues: ConfigValidationIssue[] } {
   const result = validateConfigObjectRaw(raw, opts);
   if (!result.ok) {
     return result;

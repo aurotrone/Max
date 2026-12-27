@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import {
   createOpenAiResponsesModelConfig,
@@ -75,11 +75,11 @@ it(
   "agent --local settles RPC cleanup and exposes collectible background commands",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-local-rpc-cleanup-");
+    const root = tempDirs.make("max-local-rpc-cleanup-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     });
     let parentRequests = 0;
     let listed = false;

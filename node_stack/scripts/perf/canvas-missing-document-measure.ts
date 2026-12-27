@@ -5,7 +5,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 
 const { values } = parseArgs({
@@ -34,12 +34,12 @@ if (values.prepare) {
 }
 process.env = {
   ...createGatewayBenchEnv(path.join(fixture, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: fixture,
+  MAX_STATE_DIR: fixture,
   TMPDIR: path.join(fixture, "tmp"),
 };
 const { captureRuntimeConfigAsyncReader } = await import("../../src/config/io.runtime.js");
 await captureRuntimeConfigAsyncReader()();
-const owner = await import("../../src/state/aurotrone-agent-db.js");
+const owner = await import("../../src/state/max-agent-db.js");
 const { findTranscriptEvent } =
   await import("../../src/config/sessions/session-transcript-match.js");
 const { createCanvasDocument, readCanvasDocumentHtmlSource, resolveCanvasDocumentsDir } =
@@ -53,7 +53,7 @@ const scope = {
 const inspector = new Session();
 try {
   if (values.prepare) {
-    const database = owner.openAurotroneAgentDatabase(options);
+    const database = owner.openMaxAgentDatabase(options);
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
     const { appendTranscriptEventsInTransaction } =
@@ -64,7 +64,7 @@ try {
       html: "<p>Synthetic pruned widget</p>",
       cspSandbox: "scripts",
     });
-    owner.runAurotroneAgentWriteTransaction(() => {
+    owner.runMaxAgentWriteTransaction(() => {
       for (let index = 0; index < 10_000; index++) {
         writeSessionEntry(database, `agent:main:canvas-measure-${index}`, {
           sessionId: `canvas-measure-${index}`,
@@ -114,7 +114,7 @@ try {
       await import("../../src/config/sessions/session-transcript-match-read.js");
     const { readSessionMessagesPageWithStatsAsync } =
       await import("../../src/gateway/session-transcript-readers.js");
-    const nativeDatabase = values.native ? owner.openAurotroneAgentDatabase(options) : undefined;
+    const nativeDatabase = values.native ? owner.openMaxAgentDatabase(options) : undefined;
     let historyRequests = 0;
     let onHistoryRequest: (() => void) | undefined;
     const run = historyLane.pool.run;
@@ -232,7 +232,7 @@ try {
   }
 } finally {
   inspector.disconnect();
-  await owner.closeAurotroneAgentDatabasesAsync();
-  const state = await import("../../src/state/aurotrone-state-db.js");
-  await state.closeAurotroneStateDatabaseAsync();
+  await owner.closeMaxAgentDatabasesAsync();
+  const state = await import("../../src/state/max-state-db.js");
+  await state.closeMaxStateDatabaseAsync();
 }

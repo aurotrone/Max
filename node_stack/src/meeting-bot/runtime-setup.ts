@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { resolveMeetingAudioRuntimeForFormat, type MeetingAudioRuntime } from "./audio-backend.js";
@@ -38,7 +38,7 @@ export function createMeetingRuntimeSetup<Config extends MeetingPluginConfig, Mo
 ) {
   return async (params: {
     config: Config;
-    fullConfig: AurotroneConfig;
+    fullConfig: MaxConfig;
     runtime: PluginRuntime;
     options?: { mode?: Mode; transport?: "chrome" | "chrome-node" };
   }) => {
@@ -53,7 +53,7 @@ export function createMeetingRuntimeSetup<Config extends MeetingPluginConfig, Mo
         ok: true,
         message: params.config.chrome.browserProfile
           ? `Chrome node profile configured: ${params.config.chrome.browserProfile}`
-          : "Local Chrome uses the configured Aurotrone browser profile",
+          : "Local Chrome uses the configured Max browser profile",
       },
       { id: "guest-join", ...guestJoin },
       { id: "captions", ok: true, message: options.captionsMessage(mode) },

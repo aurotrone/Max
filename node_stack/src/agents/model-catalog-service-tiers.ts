@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { supportsNativeOpenAIResponsesEndpoint } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { supportsNativeOpenAIResponsesEndpoint } from "@max/ai/internal/openai-responses-payload-policy";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { Model } from "../llm/types.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import type { AuthProfileCredential } from "./auth-profiles/types.js";
@@ -121,7 +121,7 @@ export async function applyAccountModelServiceTiers(params: {
       : (snapshot ?? {}),
     model.provider,
     model.id,
-    "aurotrone",
+    "max",
     profileId,
     route,
   );

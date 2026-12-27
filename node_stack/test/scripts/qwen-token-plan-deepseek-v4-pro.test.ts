@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { createApiRegistry, createNodeLlmRuntime, type Model } from "@aurotrone/ai";
-import { clampThinkingLevel } from "@aurotrone/ai/internal/runtime";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+import { createApiRegistry, createNodeLlmRuntime, type Model } from "@max/ai";
+import { clampThinkingLevel } from "@max/ai/internal/runtime";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { assert, beforeAll, describe, expect, it, vi } from "vitest";
 import { resolveInitialThinkLevel } from "../../src/agents/embedded-agent-runner/run/runtime-resolution.js";
@@ -26,7 +26,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const provider = "qwen-token-plan";
 const modelId = "deepseek-v4-pro";
-const profileId = "aurotrone/qwen-token-plan-deepseek-v4-pro";
+const profileId = "max/qwen-token-plan-deepseek-v4-pro";
 const endpoints = [
   "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
   "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -77,7 +77,7 @@ function prepare(candidate: Model) {
     modelId,
     wireModelId: candidate.id,
     modelParams: candidate.params,
-    runtime: "aurotrone",
+    runtime: "max",
     policy,
   });
 }
@@ -90,7 +90,7 @@ function select(
   return resolveThinkingSelectionForModel({
     provider: candidate.provider,
     model: modelId,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     catalogResolver: () => candidate,
     providerPolicySource: registry,
     preparedModelProfile,
@@ -108,7 +108,7 @@ function initial(candidate: Model, preparedModelProfile: PreparedCandidateModelP
     provider: candidate.provider,
     modelId,
     model: candidate,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     preparedModelProfile,
   });
   expect(binding).toHaveBeenCalled();
@@ -192,12 +192,12 @@ describe.each(hooks)("%s registered DeepSeek V4 Pro profile", (hook) => {
       expect(resolved.profileId).toBe(profileId);
       expect(resolved.selection.source).toBe("model");
       expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual([
-        "aurotrone/base",
+        "max/base",
         profileId,
       ]);
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId,
-        packIdentity: "aurotrone/built-in",
+        packIdentity: "max/built-in",
         inherited: false,
       });
       expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual(
@@ -331,7 +331,7 @@ it.each([
     provider,
     modelId,
     wireModelId: modelId,
-    runtime: "aurotrone",
+    runtime: "max",
     policy,
     ...override,
   });

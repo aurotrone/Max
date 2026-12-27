@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { CronService } from "../cron/service.js";
 import type { CronJob } from "../cron/types.js";
 import {
@@ -11,13 +11,13 @@ import {
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { stopWorkStartedBy } from "./chat-abort-stop-work.js";
 import { runCronCommandUnderSource } from "./cron-command-source.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { recoveryFixture } from "./operator-run-recovery.test-support.js";
 import { dispatchGatewayRequestInProcess } from "./server-in-process-dispatch.js";
 import { handleUsersSetRole } from "./server-methods/users-role.js";
@@ -26,7 +26,7 @@ import {
   createOperatorClient,
 } from "./server-plugin-in-process-dispatch.test-support.js";
 
-const device: AurotroneIdTunnelPrincipal = {
+const device: MaxIdTunnelPrincipal = {
   kind: "owner",
   peerKey: `iroh:${"de".repeat(32)}`,
   authority: { auroId: "command-auro", rootPub: "command-root", listedSeq: 1 },
@@ -34,11 +34,11 @@ const device: AurotroneIdTunnelPrincipal = {
 const silent = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} };
 
 it("refuses the next saved command when its requester now requires a sandbox", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
       const email = "command-requester@example.test";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           auth: {
             mode: "trusted-proxy",
@@ -142,9 +142,9 @@ it("refuses the next saved command when its requester now requires a sandbox", a
 it.each(["source removal", "named-person Stop"] as const)(
   "applies %s to a real admitted Cron command",
   async (change) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const peers = new Map([[device.peerKey, device]]);
-      const publish = () => setAurotroneIdTunnelPrincipalLookup((key) => peers.get(key));
+      const publish = () => setMaxIdTunnelPrincipalLookup((key) => peers.get(key));
       publish();
       const context = createContext();
       const resolveGatewayContext = () => context;
@@ -152,7 +152,7 @@ it.each(["source removal", "named-person Stop"] as const)(
       const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
       const { snapshot } = await recoveryFixture(stateDir, profile.id, {
         context,
-        aurotroneIdPrincipal: device,
+        maxIdPrincipal: device,
       });
       const cron = new CronService({
         storePath: path.join(stateDir, "cron", "jobs.json"),
@@ -236,17 +236,17 @@ it.each(["source removal", "named-person Stop"] as const)(
       } finally {
         fs.writeFileSync(release, "go");
         cron.stop();
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
       }
     });
   },
 );
 
 it("the role writer settles the selected direct Cron process tree and preserves another requester", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           auth: {
             mode: "trusted-proxy" as const,

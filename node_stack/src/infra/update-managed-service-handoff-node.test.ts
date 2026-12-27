@@ -15,9 +15,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("managed handoff Node selection", () => {
   it.each([
-    ["node", "aurotrone"],
-    ["bun", "aurotrone"],
-    ["aurotrone-wrapper", path.resolve("fixture", "aurotrone-wrapper")],
+    ["node", "max"],
+    ["bun", "max"],
+    ["max-wrapper", path.resolve("fixture", "max-wrapper")],
   ])("keeps the no-entry recovery command for %s", (name, command) => {
     expect(
       resolveManagedServiceCliArgv({ execPath: path.resolve("fixture", name) }, [
@@ -28,7 +28,7 @@ describe("managed handoff Node selection", () => {
   });
 
   it("keeps a manifest-qualified standalone executable without an entry", async () => {
-    const root = tempDirs.make("aurotrone-handoff-standalone-");
+    const root = tempDirs.make("max-handoff-standalone-");
     const execPath = path.join(root, "node");
     await fs.writeFile(
       path.join(root, "manifest.json"),
@@ -37,7 +37,7 @@ describe("managed handoff Node selection", () => {
         mode: "jit",
         executable: { path: "node" },
         runtime: { path: "runtime" },
-        aurotrone: { version: "2026.10.3" },
+        max: { version: "2026.10.3" },
         bun: { version: "1.4.3" },
       }),
     );
@@ -54,7 +54,7 @@ describe("managed handoff Node selection", () => {
     ["node", false],
   ] as const)("prepares %s handoffs with foreground=%s", (runtime, foreground) => {
     const execPath = path.resolve("fixture", runtime);
-    const argv1 = path.resolve("fixture", "aurotrone.mjs");
+    const argv1 = path.resolve("fixture", "max.mjs");
     const env = { NODE_EXTRA_CA_CERTS: "/fixture/ca.pem" };
     const expectedCommand = [
       execPath,
@@ -78,7 +78,7 @@ describe("managed handoff Node selection", () => {
     async () => {
       const originalExecPath = process.execPath;
       const nodeExecPath = resolveTestNodeExecPath();
-      const root = tempDirs.make("aurotrone-handoff-node-probe-");
+      const root = tempDirs.make("max-handoff-node-probe-");
       const badDir = path.join(root, "bad");
       const goodDir = path.join(root, "good");
       await fs.mkdir(badDir);

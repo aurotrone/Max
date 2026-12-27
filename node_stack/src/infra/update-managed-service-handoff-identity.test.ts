@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
-import type { ProcessAncestry } from "@aurotrone/proc-safe/identity";
+import { ProcSafeError } from "@max/proc-safe/errors";
+import type { ProcessAncestry } from "@max/proc-safe/identity";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
@@ -25,11 +25,11 @@ import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff
 import { parseManagedHandoffLeasePayload } from "./update-managed-service-handoff-schema.js";
 
 const { readProcessAncestry, readProcessIdentity } = vi.hoisted(() => ({
-  readProcessAncestry: vi.fn<typeof import("@aurotrone/proc-safe/identity").readProcessAncestry>(),
-  readProcessIdentity: vi.fn<typeof import("@aurotrone/proc-safe/identity").readProcessIdentity>(),
+  readProcessAncestry: vi.fn<typeof import("@max/proc-safe/identity").readProcessAncestry>(),
+  readProcessIdentity: vi.fn<typeof import("@max/proc-safe/identity").readProcessIdentity>(),
 }));
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
   readProcessAncestry,
   readProcessIdentity,
 }));
@@ -37,7 +37,7 @@ vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
 const spawnSyncMock = vi.hoisted(() => vi.fn());
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const hostPlatform = process.platform;
-const windowsArgv = ["C:\\node.exe", "C:\\aurotrone\\entry.js"];
+const windowsArgv = ["C:\\node.exe", "C:\\max\\entry.js"];
 function windowsStore(options: Partial<ManagedHandoffLeaseStoreOptions> = {}) {
   return createManagedHandoffLeaseStore({
     databasePath: "unused-handoff-identity.sqlite",
@@ -125,7 +125,7 @@ describe("managed handoff boot identities", () => {
     spawnSyncMock.mockReturnValue(result);
     await withMockedPlatform("freebsd", async () => {
       expect(() => store.bootIdentity()).toThrow(
-        "OS boot identity unavailable; run aurotrone triage manually",
+        "OS boot identity unavailable; run max triage manually",
       );
     });
     expect(spawnSyncMock).toHaveBeenCalledTimes(1);
@@ -261,10 +261,10 @@ describe("managed handoff Windows process identities", () => {
     const dead = vi.spyOn(pidAlive, "isPidDefinitelyDead").mockReturnValue(false);
     const argv = [
       "C:\\Program Files\\nodejs\\node.exe",
-      `C:\\aurotrone${suffix}\\dist\\entry.js`,
+      `C:\\max${suffix}\\dist\\entry.js`,
       ..."gateway install --update-executor check --json".split(" "),
     ];
-    let commandLine = `"c:/program files/nodejs/node.exe" "C:\\aurotrone${suffix}\\dist\\entry.js" gateway install --update-executor check --json`;
+    let commandLine = `"c:/program files/nodejs/node.exe" "C:\\max${suffix}\\dist\\entry.js" gateway install --update-executor check --json`;
     spawnSyncMock.mockImplementation((_command: string, args: string[]) => ({
       status: 0,
       stdout: args.some((arg) => arg.includes("CommandLine")) ? commandLine : "",

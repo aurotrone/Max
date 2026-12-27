@@ -1,4 +1,4 @@
-import { normalizeAccountId, resolveAccountKey } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeAccountId, resolveAccountKey } from "max/plugin-sdk/account-resolution";
 
 export function resolveSignalAccountKey<T>(
   accounts: Record<string, T> | undefined,

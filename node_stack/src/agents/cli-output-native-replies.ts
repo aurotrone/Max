@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CliNativeReplyCallbacks } from "./cli-output-contracts.js";
 import { claudeVisibleText } from "./cli-output-events.js";
 import {

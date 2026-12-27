@@ -9,22 +9,22 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 
-TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
-KITCHEN_SINK_ASSERTIONS="$(aurotrone_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
+TARGET_ROOT_DIR="$(cd "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
+KITCHEN_SINK_ASSERTIONS="$(max_resolve_frozen_target_file "$TARGET_ROOT_DIR" \
   scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs \
   "$ROOT_DIR/scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs")"
 KITCHEN_SINK_NPM_VERSION_FILE="$TARGET_ROOT_DIR/scripts/e2e/lib/kitchen-sink-plugin/npm-version.txt"
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-kitchen-sink-plugin-e2e" AUROTRONE_KITCHEN_SINK_PLUGIN_E2E_IMAGE)"
-AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536
+IMAGE_NAME="$(docker_e2e_resolve_image "max-kitchen-sink-plugin-e2e" MAX_KITCHEN_SINK_PLUGIN_E2E_IMAGE)"
+MAX_DOCKER_E2E_LOG_PRINT_BYTES="$(
+  docker_e2e_read_positive_int_env MAX_DOCKER_E2E_LOG_PRINT_BYTES 65536
 )"
 AURO_HUB_FIXTURE_WAIT_ATTEMPTS="$(
-  docker_e2e_read_positive_int_env AUROTRONE_AUROHUB_FIXTURE_WAIT_ATTEMPTS 600
+  docker_e2e_read_positive_int_env MAX_AUROHUB_FIXTURE_WAIT_ATTEMPTS 600
 )"
 
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 kitchen-sink-plugin empty)"
-if [[ -n "${AUROTRONE_KITCHEN_SINK_NPM_SPEC:-}" ]]; then
-  KITCHEN_SINK_NPM_SPEC="$AUROTRONE_KITCHEN_SINK_NPM_SPEC"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 kitchen-sink-plugin empty)"
+if [[ -n "${MAX_KITCHEN_SINK_NPM_SPEC:-}" ]]; then
+  KITCHEN_SINK_NPM_SPEC="$MAX_KITCHEN_SINK_NPM_SPEC"
 else
   if [[ ! -f "$KITCHEN_SINK_NPM_VERSION_FILE" ]]; then
     echo "Frozen target is missing its branch-recorded Kitchen Sink npm version: $KITCHEN_SINK_NPM_VERSION_FILE" >&2
@@ -35,39 +35,39 @@ else
     echo "Invalid branch-recorded Kitchen Sink npm version: $KITCHEN_SINK_NPM_VERSION" >&2
     exit 2
   fi
-  KITCHEN_SINK_NPM_SPEC="npm:@aurotrone/kitchen-sink@$KITCHEN_SINK_NPM_VERSION"
+  KITCHEN_SINK_NPM_SPEC="npm:@max/kitchen-sink@$KITCHEN_SINK_NPM_VERSION"
 fi
-KITCHEN_SINK_NPM_MISSING_SPEC="${AUROTRONE_KITCHEN_SINK_NPM_MISSING_SPEC:-npm:@aurotrone/kitchen-sink@beta}"
+KITCHEN_SINK_NPM_MISSING_SPEC="${MAX_KITCHEN_SINK_NPM_MISSING_SPEC:-npm:@max/kitchen-sink@beta}"
 
 DEFAULT_KITCHEN_SINK_SCENARIOS="$(
   cat <<SCENARIOS
-npm-pinned-full|${KITCHEN_SINK_NPM_SPEC}|aurotrone-kitchen-sink-fixture|npm|success|full
-npm-pinned-conformance|${KITCHEN_SINK_NPM_SPEC}|aurotrone-kitchen-sink-fixture|npm|success|conformance|conformance
-npm-pinned-adversarial|${KITCHEN_SINK_NPM_SPEC}|aurotrone-kitchen-sink-fixture|npm|success|adversarial|adversarial
-npm-beta|${KITCHEN_SINK_NPM_MISSING_SPEC}|aurotrone-kitchen-sink-fixture|npm|failure|none
-aurohub-latest|aurohub:@aurotrone/kitchen-sink@latest|aurotrone-kitchen-sink-fixture|aurohub|success|basic
-aurohub-beta|aurohub:@aurotrone/kitchen-sink@beta|aurotrone-kitchen-sink-fixture|aurohub|failure|none
-npm-to-aurohub|aurohub:@aurotrone/kitchen-sink@latest|aurotrone-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}
+npm-pinned-full|${KITCHEN_SINK_NPM_SPEC}|max-kitchen-sink-fixture|npm|success|full
+npm-pinned-conformance|${KITCHEN_SINK_NPM_SPEC}|max-kitchen-sink-fixture|npm|success|conformance|conformance
+npm-pinned-adversarial|${KITCHEN_SINK_NPM_SPEC}|max-kitchen-sink-fixture|npm|success|adversarial|adversarial
+npm-beta|${KITCHEN_SINK_NPM_MISSING_SPEC}|max-kitchen-sink-fixture|npm|failure|none
+aurohub-latest|aurohub:@max/kitchen-sink@latest|max-kitchen-sink-fixture|aurohub|success|basic
+aurohub-beta|aurohub:@max/kitchen-sink@beta|max-kitchen-sink-fixture|aurohub|failure|none
+npm-to-aurohub|aurohub:@max/kitchen-sink@latest|max-kitchen-sink-fixture|aurohub|success|basic||${KITCHEN_SINK_NPM_SPEC}
 SCENARIOS
 )"
-KITCHEN_SINK_SCENARIOS="${AUROTRONE_KITCHEN_SINK_PLUGIN_SCENARIOS:-$DEFAULT_KITCHEN_SINK_SCENARIOS}"
-if [[ "${AUROTRONE_KITCHEN_SINK_LIVE_AUROHUB:-0}" = "1" ]]; then
-  echo "The Aurotrone Kitchen Sink package is delisted from AuroHub; use the default fixture scenarios or npm scenarios." >&2
+KITCHEN_SINK_SCENARIOS="${MAX_KITCHEN_SINK_PLUGIN_SCENARIOS:-$DEFAULT_KITCHEN_SINK_SCENARIOS}"
+if [[ "${MAX_KITCHEN_SINK_LIVE_AUROHUB:-0}" = "1" ]]; then
+  echo "The Max Kitchen Sink package is delisted from AuroHub; use the default fixture scenarios or npm scenarios." >&2
   exit 2
 fi
 MAX_MEMORY_MIB="$(
-  if [[ -n "${AUROTRONE_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB:-}" ]]; then
-    docker_e2e_read_nonnegative_decimal_env AUROTRONE_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB 2304
+  if [[ -n "${MAX_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB:-}" ]]; then
+    docker_e2e_read_nonnegative_decimal_env MAX_KITCHEN_SINK_PLUGIN_MAX_MEMORY_MIB 2304
   else
-    docker_e2e_read_nonnegative_decimal_env AUROTRONE_KITCHEN_SINK_MAX_MEMORY_MIB 2304
+    docker_e2e_read_nonnegative_decimal_env MAX_KITCHEN_SINK_MAX_MEMORY_MIB 2304
   fi
 )"
-MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env AUROTRONE_KITCHEN_SINK_MAX_CPU_PERCENT 1200)"
-DOCKER_RUN_TIMEOUT="${AUROTRONE_KITCHEN_SINK_PLUGIN_DOCKER_RUN_TIMEOUT:-1200s}"
-KITCHEN_SINK_CLI_TIMEOUT="${AUROTRONE_KITCHEN_SINK_PLUGIN_CLI_TIMEOUT:-${KITCHEN_SINK_CLI_TIMEOUT:-180s}}"
-CONTAINER_NAME="aurotrone-kitchen-sink-plugin-e2e-$$"
-RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-kitchen-sink-plugin.XXXXXX")"
-STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/aurotrone-kitchen-sink-plugin-stats.XXXXXX")"
+MAX_CPU_PERCENT="$(docker_e2e_read_nonnegative_decimal_env MAX_KITCHEN_SINK_MAX_CPU_PERCENT 1200)"
+DOCKER_RUN_TIMEOUT="${MAX_KITCHEN_SINK_PLUGIN_DOCKER_RUN_TIMEOUT:-1200s}"
+KITCHEN_SINK_CLI_TIMEOUT="${MAX_KITCHEN_SINK_PLUGIN_CLI_TIMEOUT:-${KITCHEN_SINK_CLI_TIMEOUT:-180s}}"
+CONTAINER_NAME="max-kitchen-sink-plugin-e2e-$$"
+RUN_LOG="$(mktemp "${TMPDIR:-/tmp}/max-kitchen-sink-plugin.XXXXXX")"
+STATS_LOG="$(mktemp "${TMPDIR:-/tmp}/max-kitchen-sink-plugin-stats.XXXXXX")"
 
 cleanup() {
   docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
@@ -79,17 +79,17 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" kitchen-sink-plugin
 
 DOCKER_ENV_ARGS=(
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-  -e "AUROTRONE_AUROHUB_FIXTURE_WAIT_ATTEMPTS=$AURO_HUB_FIXTURE_WAIT_ATTEMPTS"
-  -e "AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES=$AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES"
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64"
+  -e "MAX_AUROHUB_FIXTURE_WAIT_ATTEMPTS=$AURO_HUB_FIXTURE_WAIT_ATTEMPTS"
+  -e "MAX_DOCKER_E2E_LOG_PRINT_BYTES=$MAX_DOCKER_E2E_LOG_PRINT_BYTES"
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64"
   -e "KITCHEN_SINK_SCENARIOS=$KITCHEN_SINK_SCENARIOS"
   -e "KITCHEN_SINK_CLI_TIMEOUT=$KITCHEN_SINK_CLI_TIMEOUT"
 )
 capability_status=0
-aurotrone_resolve_frozen_plugin_harness_capabilities \
-  "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
+max_resolve_frozen_plugin_harness_capabilities \
+  "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" || capability_status=$?
 [ "$capability_status" -eq 0 ] || exit "$capability_status"
-aurotrone_append_frozen_plugin_harness_docker_env
+max_append_frozen_plugin_harness_docker_env
 
 echo "Running kitchen-sink plugin Docker E2E..."
 docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
@@ -104,7 +104,7 @@ docker_e2e_sample_stats_until_exit \
   "$STATS_LOG" \
   "$RUN_LOG" \
   "Kitchen-sink plugin Docker E2E" \
-  "${AUROTRONE_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
+  "${MAX_DOCKER_E2E_STATS_HEARTBEAT_SECONDS:-30}"
 
 set +e
 wait "$docker_pid"

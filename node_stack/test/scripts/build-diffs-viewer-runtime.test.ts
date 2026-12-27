@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { createPierreDiffsSideEffectImportPlugin } from "../../scripts/build-diffs-viewer-runtime.mts";
 
@@ -35,7 +35,7 @@ describe("build diffs viewer runtime", () => {
       }),
     ).toEqual({
       path: "pierre-diffs-parse-decorations-side-effect",
-      namespace: "aurotrone-diffs-empty-side-effect",
+      namespace: "max-diffs-empty-side-effect",
       sideEffects: true,
     });
     expect(

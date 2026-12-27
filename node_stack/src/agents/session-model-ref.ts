@@ -3,7 +3,7 @@ import {
   resolveSessionModelOverrideRouteResolution,
 } from "../config/sessions/model-override-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import {
@@ -61,7 +61,7 @@ export function resolveSessionSubmittedModelRef(
 }
 
 export function resolveSessionModelRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entry?: SessionModelEntry,
   agentId?: string,
   options?: { allowPluginNormalization?: boolean },
@@ -72,7 +72,7 @@ export function resolveSessionModelRef(
 }
 
 export function resolveSessionSpeedModelRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entry: SessionEntry | undefined,
   agentId?: string,
 ) {
@@ -93,7 +93,7 @@ export function resolveSessionSpeedModelRef(
 }
 
 export function resolveSessionConfiguredDefault(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
   options?: SessionModelResolutionOptions,
 ): { provider: string; model: string } | undefined {
@@ -117,7 +117,7 @@ export function resolveSessionConfiguredDefault(
 }
 
 function resolveSessionModelRefCore(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entry?: SessionModelEntry,
   agentId?: string,
   options?: SessionModelResolutionOptions,
@@ -157,7 +157,7 @@ function resolveSessionModelRefCore(
 }
 
 export function resolveSessionModelIdentityRef(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entry?: SessionModelEntry,
   agentId?: string,
   fallbackModelRef?: string,

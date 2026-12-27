@@ -11,7 +11,7 @@ import * as clientStore from "../agents/harness/native-hook-relay-client-store.j
 import { writeNativeHookRelayBridgeRecord } from "../agents/harness/native-hook-relay-store.js";
 import { SqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { runNativeHookRelayCliFromArgvForTest } from "./native-hook-relay-cli.test-support.js";
 
@@ -84,7 +84,7 @@ describe("native hook relay locator admission", () => {
           expiresAtMs: Date.now() + 60_000,
         },
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       const blocker = locked ? new DatabaseSync(stateDbPath) : undefined;
       blocker?.exec("PRAGMA journal_mode=DELETE;");
       const before = createHash("sha256")
@@ -141,7 +141,7 @@ describe("native hook relay locator admission", () => {
         const pending = runNativeHookRelayCliFromArgvForTest(
           [
             "node",
-            "aurotrone",
+            "max",
             "hooks",
             "relay",
             "--provider",
@@ -215,7 +215,7 @@ describe("native hook relay locator admission", () => {
         blocker?.close();
       }
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       server.closeAllConnections();
       try {
         await releaseListener();

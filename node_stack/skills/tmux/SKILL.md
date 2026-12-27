@@ -3,7 +3,7 @@ name: tmux
 description: "Control tmux sessions/panes for interactive CLIs: list, capture output, send keys, paste text, monitor prompts."
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🧵",
         "os": ["darwin", "linux"],
@@ -90,8 +90,8 @@ tmux send-keys -t worker-3 Enter
 
 ```bash
 nonce="$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
-marker="AUROTRONE_DONE_${nonce}"
-tmux send-keys -t shared:0.0 -l -- "sleep 4; printf '%s%s\n' 'AUROTRONE_DONE_' '$nonce'"
+marker="MAX_DONE_${nonce}"
+tmux send-keys -t shared:0.0 -l -- "sleep 4; printf '%s%s\n' 'MAX_DONE_' '$nonce'"
 tmux send-keys -t shared:0.0 Enter
 "{baseDir}/scripts/wait-for-text.sh" -t shared:0.0 -p "$marker" -F -T 30
 ```

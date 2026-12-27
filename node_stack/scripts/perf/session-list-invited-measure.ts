@@ -8,7 +8,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionListDiagnostics } from "../../src/gateway/session-list-diagnostics.types.js";
 import { createGatewayBenchEnv, summarizeNumbers } from "../lib/gateway-bench-runtime.ts";
@@ -38,14 +38,14 @@ const interval = parseStrictIntegerOption({
   fallback: 600,
 });
 const root = path.resolve(values["state-dir"]);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 mkdirSync(root);
 for (const directory of ["home", "tmp"]) {
   mkdirSync(path.join(root, directory));
 }
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
 const sourceRef = values["source-ref"];
@@ -82,7 +82,7 @@ if (sourceRef) {
 
 const scopes: ("operator.read" | "operator.write")[] = ["operator.read", "operator.write"];
 const agents = ["main", "reviewer", "planner", "builder", "tester", "writer"];
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agents.map((id) => [id, {}])) },
   plugins: { enabled: false },
   gateway: {
@@ -113,8 +113,8 @@ const [
   { setActivePluginRegistry },
 ] = await Promise.all([
   import("../../src/config/runtime-snapshot.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/config/sessions/session-sharing-store.js"),
   import("../../src/state/user-profiles.js"),
@@ -144,7 +144,7 @@ const clients = ids.map((profileId, i): GatewayClient => {
       maxProtocol: 1,
       role: "operator",
       scopes: i === 3 ? ["operator.admin", ...scopes] : scopes,
-      client: { id: "aurotrone-control-ui", version: "bench", platform: "node", mode: "webchat" },
+      client: { id: "max-control-ui", version: "bench", platform: "node", mode: "webchat" },
     },
     authenticatedUserProfile: {
       profileId,
@@ -159,7 +159,7 @@ const clients = ids.map((profileId, i): GatewayClient => {
 const key = (agent: string, index: number) => `agent:${agent}:dashboard:fixture-${index}`;
 const anchor = 1_800_000_000_000;
 for (const [agentIndex, agentId] of agents.entries()) {
-  agentDb.runAurotroneAgentWriteTransaction(
+  agentDb.runMaxAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < 2500; index++) {
         const sessionKey = key(agentId, index);
@@ -307,6 +307,6 @@ try {
 } finally {
   projection.dispose();
   release();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
 }

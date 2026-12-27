@@ -1,4 +1,4 @@
-import { emitModelTransportDebug } from "@aurotrone/ai/diagnostics";
+import { emitModelTransportDebug } from "@max/ai/diagnostics";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withModelTransportContext } from "../llm/model-transport-context.js";
 import { closeProviderTransportDispatcherPool } from "./provider-transport-dispatcher-pool.js";
@@ -45,10 +45,10 @@ const requestUrl = "https://api.openai.com/v1/responses";
 
 describe("emitModelTransportDebug", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_DEBUG_MODEL_TRANSPORT", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_MODEL_PAYLOAD", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_SSE", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", undefined);
+    vi.stubEnv("MAX_DEBUG_MODEL_TRANSPORT", undefined);
+    vi.stubEnv("MAX_DEBUG_MODEL_PAYLOAD", undefined);
+    vi.stubEnv("MAX_DEBUG_SSE", undefined);
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", undefined);
   });
 
   afterEach(() => {
@@ -79,10 +79,10 @@ describe("emitModelTransportDebug", () => {
   });
 
   it.each([
-    ["AUROTRONE_DEBUG_MODEL_TRANSPORT", "1"],
-    ["AUROTRONE_DEBUG_MODEL_PAYLOAD", "summary"],
-    ["AUROTRONE_DEBUG_SSE", "events"],
-    ["AUROTRONE_DEBUG_CODE_MODE", "1"],
+    ["MAX_DEBUG_MODEL_TRANSPORT", "1"],
+    ["MAX_DEBUG_MODEL_PAYLOAD", "summary"],
+    ["MAX_DEBUG_SSE", "events"],
+    ["MAX_DEBUG_CODE_MODE", "1"],
   ])("promotes transport diagnostics when %s=%s", (name, value) => {
     vi.stubEnv(name, value);
     const { log: logger, info, debug } = createLogger();
@@ -155,10 +155,10 @@ describe("guarded model fetch logging", () => {
     log.info.mockClear();
     log.debug.mockClear();
     log.warn.mockClear();
-    vi.stubEnv("AUROTRONE_DEBUG_MODEL_TRANSPORT", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_MODEL_PAYLOAD", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_SSE", undefined);
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", undefined);
+    vi.stubEnv("MAX_DEBUG_MODEL_TRANSPORT", undefined);
+    vi.stubEnv("MAX_DEBUG_MODEL_PAYLOAD", undefined);
+    vi.stubEnv("MAX_DEBUG_SSE", undefined);
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", undefined);
   });
 
   afterEach(async () => {

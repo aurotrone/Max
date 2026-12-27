@@ -40,19 +40,19 @@ function collectBuildSources(params?: Parameters<typeof collectBundledPluginBuil
 
 describe("bundled plugin build entries", () => {
   it("preserves tracked entry names and ignores deleted or untracked plugin inputs", () => {
-    const cwd = tempDirs.make("aurotrone-tracked-plugin-entries-");
+    const cwd = tempDirs.make("max-tracked-plugin-entries-");
     const writeFile = (name: string, contents?: unknown) => write(cwd, name, contents);
-    writeFile("package.json", { name: "aurotrone", files: ["dist/**"] });
+    writeFile("package.json", { name: "max", files: ["dist/**"] });
     const names = [
       " leading-space.ts",
       "café.ts",
       "index.ts",
       ...(process.platform === "win32" ? [] : ["line\nbreak.ts", "literal\\backslash.ts"]),
     ];
-    writeFile("extensions/demo/aurotrone.plugin.json", { id: "demo" });
+    writeFile("extensions/demo/max.plugin.json", { id: "demo" });
     writeFile("extensions/demo/package.json", {
-      name: "@aurotrone/demo",
-      aurotrone: { extensions: ["./index.ts"] },
+      name: "@max/demo",
+      max: { extensions: ["./index.ts"] },
     });
     for (const name of [...names, "deleted.ts", "probe.test.ts", "types.d.ts"]) {
       writeFile(`extensions/demo/${name}`);
@@ -61,7 +61,7 @@ describe("bundled plugin build entries", () => {
     writeFile("extensions/nested-only/src/private.ts");
     writeFile("extensions/gone/src/deleted.ts");
     writeFile(
-      "extensions/deleted-metadata/aurotrone.plugin.json",
+      "extensions/deleted-metadata/max.plugin.json",
       JSON.stringify({ id: "deleted-metadata" }),
     );
     writeFile("extensions/deleted-metadata/index.ts");
@@ -70,12 +70,12 @@ describe("bundled plugin build entries", () => {
     for (const name of [
       "extensions/demo/deleted.ts",
       "extensions/gone/src/deleted.ts",
-      "extensions/deleted-metadata/aurotrone.plugin.json",
+      "extensions/deleted-metadata/max.plugin.json",
     ]) {
       fs.unlinkSync(path.join(cwd, name));
     }
     writeFile("extensions/demo/untracked.ts");
-    writeFile("extensions/untracked/aurotrone.plugin.json", { id: "untracked" });
+    writeFile("extensions/untracked/max.plugin.json", { id: "untracked" });
     writeFile("extensions/untracked/index.ts");
 
     const params = { cwd, env: { [DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV]: "nested-only" } };
@@ -123,17 +123,17 @@ describe("bundled plugin build entries", () => {
   });
 
   it("retains manifest-owned config repairs independently of runtime package exclusions", () => {
-    const { cwd, writePlugin } = excludedPluginFixture("aurotrone-config-doctor-entries-");
+    const { cwd, writePlugin } = excludedPluginFixture("max-config-doctor-entries-");
     writePlugin("package.json", {
-      name: "@aurotrone/external-owner",
-      aurotrone: { build: { bundledDist: false } },
+      name: "@max/external-owner",
+      max: { build: { bundledDist: false } },
     });
     const manifest = {
       id: "external-owner",
       channels: ["renamed-channel"],
       doctorContract: { configRepair: true, stateMigrations: true },
     };
-    writePlugin("aurotrone.plugin.json", manifest);
+    writePlugin("max.plugin.json", manifest);
     expect(() => collectRetainedDoctorBuildEntries({ cwd })).toThrow(
       /Missing config-only doctor entrypoint/,
     );
@@ -141,13 +141,13 @@ describe("bundled plugin build entries", () => {
     expect(collectRetainedDoctorBuildEntries({ cwd })).toEqual({
       "renamed-channel": "extensions/external-owner/config-doctor-api.ts",
     });
-    writePlugin("aurotrone.plugin.json", { ...manifest, doctorContract: { stateMigrations: true } });
+    writePlugin("max.plugin.json", { ...manifest, doctorContract: { stateMigrations: true } });
     expect(collectRetainedDoctorBuildEntries({ cwd })).toEqual({});
   });
 
   it("retains non-channel state checks under plugin IDs while excluding plugin runtimes", () => {
-    const { cwd, writePlugin } = excludedPluginFixture("aurotrone-state-retention-entries-");
-    writePlugin("aurotrone.plugin.json", {
+    const { cwd, writePlugin } = excludedPluginFixture("max-state-retention-entries-");
+    writePlugin("max.plugin.json", {
       id: "external-owner",
       doctorContract: { stateMigrations: [{ id: "retired-log" }] },
     });
@@ -182,7 +182,7 @@ describe("bundled plugin build entries", () => {
 
     expect(artifacts).toContain("dist/extensions/image-generation-core/package.json");
     expect(artifacts).toContain("dist/extensions/image-generation-core/runtime-api.js");
-    expect(artifacts).not.toContain("dist/extensions/image-generation-core/aurotrone.plugin.json");
+    expect(artifacts).not.toContain("dist/extensions/image-generation-core/max.plugin.json");
   });
 
   it.each([["discord", "src/voice/audio-worker.runtime", true]] as const)(
@@ -222,18 +222,18 @@ describe("bundled plugin build entries", () => {
   });
 
   it("checks required manifest IDs after source and Docker filtering", () => {
-    const cwd = tempDirs.make("aurotrone-plugin-requirements-");
+    const cwd = tempDirs.make("max-plugin-requirements-");
     write(cwd, "package.json", { files: ["!dist/extensions/viewer-source/**"] });
-    write(cwd, "extensions/languages/aurotrone.plugin.json", {
+    write(cwd, "extensions/languages/max.plugin.json", {
       id: "languages",
       requiresPlugins: ["Viewer"],
     });
-    write(cwd, "extensions/viewer-source/aurotrone.plugin.json", { id: "viewer" });
+    write(cwd, "extensions/viewer-source/max.plugin.json", { id: "viewer" });
     const selected = (env: NodeJS.ProcessEnv) =>
       collectSourceCheckoutPluginBuildEntries({ cwd, env }).map(({ id }) => id);
     const both = ["languages", "viewer-source"];
     expect(selected({})).toEqual(both);
-    for (const key of ["AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS", DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV]) {
+    for (const key of ["MAX_BUNDLED_PLUGIN_BUILD_IDS", DOCKER_SELECTED_PLUGIN_BUILD_IDS_ENV]) {
       expect(() => selected({ [key]: "languages" })).toThrow("languages requires plugin Viewer");
       expect(selected({ [key]: both.join(",") })).toEqual(both);
     }
@@ -244,11 +244,11 @@ describe("bundled plugin build entries", () => {
       collectBundledPluginBuildEntries({
         env: {
           ...process.env,
-          AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS: "missing-plugin",
+          MAX_BUNDLED_PLUGIN_BUILD_IDS: "missing-plugin",
         },
       }),
     ).toThrow(
-      "AUROTRONE_BUNDLED_PLUGIN_BUILD_IDS references unknown bundled plugin id(s): missing-plugin",
+      "MAX_BUNDLED_PLUGIN_BUILD_IDS references unknown bundled plugin id(s): missing-plugin",
     );
   });
 
@@ -302,15 +302,15 @@ describe("bundled plugin build entries", () => {
   });
 
   it("sorts Docker-selected build entries without git metadata", () => {
-    const repoDir = tempDirs.make("aurotrone-docker-build-entries-");
+    const repoDir = tempDirs.make("max-docker-build-entries-");
     const extensionsDir = path.join(repoDir, "extensions");
 
     for (const pluginId of ["clickclack", "msteams", "slack"]) {
       write(repoDir, `extensions/${pluginId}/index.ts`, "export default {};\n");
-      write(repoDir, `extensions/${pluginId}/aurotrone.plugin.json`, { id: pluginId });
+      write(repoDir, `extensions/${pluginId}/max.plugin.json`, { id: pluginId });
       write(repoDir, `extensions/${pluginId}/package.json`, {
-        name: `@aurotrone/${pluginId}`,
-        aurotrone: { extensions: ["./index.ts"], build: { bundledDist: false } },
+        name: `@max/${pluginId}`,
+        max: { extensions: ["./index.ts"], build: { bundledDist: false } },
       });
     }
 
@@ -365,7 +365,7 @@ describe("bundled plugin build entries", () => {
         "dist/extensions/requesty/index.js",
         "dist/extensions/requesty/api.js",
         "dist/extensions/requesty/provider-policy-api.js",
-        "dist/extensions/requesty/aurotrone.plugin.json",
+        "dist/extensions/requesty/max.plugin.json",
         "dist/extensions/requesty/package.json",
       ]),
     );
@@ -377,7 +377,7 @@ describe("bundled plugin build entries", () => {
     expect(artifacts).toEqual(
       expect.arrayContaining([
         "dist/extensions/opencode-go/index.js",
-        "dist/extensions/opencode-go/aurotrone.plugin.json",
+        "dist/extensions/opencode-go/max.plugin.json",
         "dist/extensions/opencode-go/package.json",
       ]),
     );

@@ -11,9 +11,9 @@ import {
   startQaMockOpenAiServer,
   type QaGatewayChild,
 } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
-import { closeAurotroneStateDatabaseByPath } from "../../../../src/state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPath } from "../../../../src/state/max-state-db-cache.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { proveHotReloadBrowserSettings } from "./gateway-config-hot-reload-browser.js";
 import { proveHotReloadChannels } from "./gateway-config-hot-reload-channels.js";
@@ -47,7 +47,7 @@ const SOURCE_PATH = "test/e2e/qa-lab/runtime/gateway-config-hot-reload-runtime.t
 const MODEL = "mock-openai/gpt-5.6-luna";
 const SESSION_KEY = "agent:qa:main";
 type Evidence = { prefix: string; observation: string; bootId: string; samePid: boolean };
-type ConfigResult = { hash: string; config: AurotroneConfig };
+type ConfigResult = { hash: string; config: MaxConfig };
 class GatewayContinuityError extends Error {}
 
 async function runProof(repoRoot: string, outputDir: string, appendLog: (text: string) => void) {
@@ -57,7 +57,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
   const gatewayOwner = createQaGatewayChild();
   const mock = await startQaMockOpenAiServer();
   const fixture = await startHotReloadUpstreams(mock.baseUrl);
-  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-hot-reload-"));
+  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-hot-reload-"));
   const connections: HotReloadConnection[] = [];
   let gateway: QaGatewayChild | undefined;
   let browser: Awaited<ReturnType<typeof chromium.launch>> | undefined;
@@ -97,11 +97,11 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
         transportBaseUrl: fixture.baseUrl,
         runtimeEnvPatch: {
           ...pairingFixture.runtimeEnvPatch,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: undefined,
-          AUROTRONE_APNS_RELAY_ALLOW_HTTP: "true",
-          AUROTRONE_APNS_RELAY_BASE_URL: undefined,
-          AUROTRONE_APNS_RELAY_TIMEOUT_MS: undefined,
+          MAX_NO_RESPAWN: "1",
+          MAX_SKIP_CANVAS_HOST: undefined,
+          MAX_APNS_RELAY_ALLOW_HTTP: "true",
+          MAX_APNS_RELAY_BASE_URL: undefined,
+          MAX_APNS_RELAY_TIMEOUT_MS: undefined,
           GH_TOKEN: undefined,
           GITHUB_TOKEN: undefined,
           SHELL: "/bin/sh",
@@ -129,7 +129,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
             headless: true,
             noSandbox: true,
             executablePath: browserExecutable,
-            defaultProfile: "aurotrone",
+            defaultProfile: "max",
             ssrfPolicy: { allowedHostnames: [new URL(fixture.baseUrl).hostname] },
             tabCleanup: { enabled: false },
           },
@@ -161,7 +161,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
       });
       const activeGateway = gateway;
       assert.equal(
-        activeGateway.runtimeEnv.AUROTRONE_SKIP_CANVAS_HOST,
+        activeGateway.runtimeEnv.MAX_SKIP_CANVAS_HOST,
         undefined,
         "Canvas hot reload proof requires the Canvas host",
       );
@@ -316,7 +316,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
       await proveHotReloadTerminalLifecycle({ ...terminalProof, browser, outputDir });
 
       const nodeIdentity = loadOrCreateDeviceIdentity({
-        env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+        env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
         identityKey: "browser-node",
       });
       let node: HotReloadConnection | undefined;
@@ -405,7 +405,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
               sendGrant: randomUUID(),
               installationId: randomUUID(),
               gatewayDeviceId: gatewayIdentity.deviceId,
-              topic: "ai.aurotrone.qa",
+              topic: "ai.max.qa",
               environment: "sandbox",
               distribution: "official",
               relayOrigin: baseUrl,
@@ -449,7 +449,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
           ["gateway.nodes.pairing.autoApproveCidrs", "gateway.nodes.pairing.sshVerify.cidrs"],
         );
         const pendingIdentity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+          env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
           identityKey: "pending-node",
         });
         await assert.rejects(
@@ -461,7 +461,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
         assert.equal(node.closes, 0);
         await patch({ gateway: { nodes: { pairing: { autoApproveLocal: true } } } });
         const nextIdentity = loadOrCreateDeviceIdentity({
-          env: { ...process.env, AUROTRONE_STATE_DIR: temporaryRoot },
+          env: { ...process.env, MAX_STATE_DIR: temporaryRoot },
           identityKey: "next-node",
         });
         const nextNode = await connectHotReloadClient(activeGateway, { identity: nextIdentity });
@@ -570,7 +570,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
         assert.equal((await http("/v1/models")).status, 200);
         const authored = JSON.parse(
           await fs.readFile(activeGateway.configPath, "utf8"),
-        ) as AurotroneConfig;
+        ) as MaxConfig;
         authored.gateway!.http = undefined;
         await fs.writeFile(activeGateway.configPath, JSON.stringify(authored));
         await waitForHotReloadFact("watched HTTP deletion", async () =>
@@ -715,7 +715,7 @@ async function runProof(repoRoot: string, outputDir: string, appendLog: (text: s
     () => fixture.close(),
     () => mock.stop(),
     async () => {
-      closeAurotroneStateDatabaseByPath(path.join(temporaryRoot, "state", "aurotrone.sqlite"));
+      closeMaxStateDatabaseByPath(path.join(temporaryRoot, "state", "max.sqlite"));
       await fs.rm(temporaryRoot, { recursive: true, force: true });
     },
   );

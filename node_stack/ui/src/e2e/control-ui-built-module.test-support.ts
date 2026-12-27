@@ -20,7 +20,7 @@ export async function failControlUiModuleForDocuments(
   });
   await page.route("**/index.html", async (route) => {
     if (
-      route.request().headers()["x-aurotrone-reachability-probe"] !== "1" ||
+      route.request().headers()["x-max-reachability-probe"] !== "1" ||
       requestedDocuments.size === 0
     ) {
       await route.fallback();
@@ -28,7 +28,7 @@ export async function failControlUiModuleForDocuments(
     }
     await route.fulfill({
       contentType: "text/html",
-      body: '<script>globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO={"buildId":"replacement-test-build"};</script>',
+      body: '<script>globalThis.MAX_CONTROL_UI_BUILD_INFO={"buildId":"replacement-test-build"};</script>',
     });
   });
   await page.route(module, async (route) => {

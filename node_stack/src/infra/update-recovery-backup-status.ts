@@ -1,6 +1,6 @@
 import { collectUpdateCaptureInventory } from "../commands/update-capture-cleanup.js";
 import { resolveStateDir } from "../config/paths.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
 import { StateDatabaseOfflineMaintenanceError } from "./gateway-state-owner-errors.js";
 import {
   UpdateRecoveryForeignCaptureError,
@@ -41,8 +41,8 @@ function unreadableCapture(directory: string, error: unknown, isCapture = true) 
     nextAction: maintenance
       ? detail
       : error instanceof UpdateRecoveryForeignCaptureError
-        ? "aurotrone update cleanup --dry-run"
-        : "Preserve this capture and current state; inspect with aurotrone update status --json before manual recovery.",
+        ? "max update cleanup --dry-run"
+        : "Preserve this capture and current state; inspect with max update status --json before manual recovery.",
     message: maintenance
       ? `${subject} at ${directory}: update history is temporarily unavailable. ${retained}`
       : `${subject} at ${directory} is unreadable: ${detail.replace(/\.$/u, "")}. ${retained}`,
@@ -50,7 +50,7 @@ function unreadableCapture(directory: string, error: unknown, isCapture = true) 
 }
 
 export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) {
-  const { captures, evidence } = await withAurotroneStateDatabaseReadSnapshot(
+  const { captures, evidence } = await withMaxStateDatabaseReadSnapshot(
     async () => {
       const inventory = collectUpdateCaptureInventory({
         stateDir: resolveStateDir(process.env),
@@ -100,8 +100,8 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
       ) {
         const nextAction =
           cleanup.outcome === "candidate"
-            ? "aurotrone update cleanup --dry-run"
-            : `aurotrone update cleanup --dry-run --include-unmanifested "${directory}"`;
+            ? "max update cleanup --dry-run"
+            : `max update cleanup --dry-run --include-unmanifested "${directory}"`;
         return Object.assign(
           {
             directory,
@@ -118,7 +118,7 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
         return {
           directory: entry.directory,
           status: "incomplete" as const,
-          nextAction: "aurotrone update cleanup --dry-run",
+          nextAction: "max update cleanup --dry-run",
           message: `Update capture at ${entry.directory} is incomplete: no sealed manifest is available. Retained files are unverified evidence for manual inspection; cleanup explains their protection (${cleanup.reason}).`,
         };
       }
@@ -136,7 +136,7 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
           captureStatus: outcome.status,
           status: "forward-resolved" as const,
           terminalOutcome: undefined,
-          nextAction: "aurotrone update cleanup --dry-run",
+          nextAction: "max update cleanup --dry-run",
           message: `Update recovery set ${ref.manifestPath}: current state repaired forward; failed history and all generations retained.`,
         };
       }
@@ -154,7 +154,7 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
           captureStatus: outcome.status,
           status: "manual" as const,
           terminalOutcome: undefined,
-          nextAction: "aurotrone update cleanup --dry-run",
+          nextAction: "max update cleanup --dry-run",
           message: `Standalone Doctor capture ${ref.manifestPath}: pre-repair state retained for manual inspection. No repair outcome is recorded. Cleanup retention: ${cleanup.reason}.`,
         };
       }
@@ -202,10 +202,10 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
       terminalOutcome || unchanged ? "stale" : ambiguity ? "ambiguous" : "unresolved";
     const nextAction =
       status === "unresolved"
-        ? `Preserve current state and inspect ${ref.manifestPath} before manual recovery. See https://docs.aurotrone.ai/cli/update/repair-and-recovery#original-state-captures`
+        ? `Preserve current state and inspect ${ref.manifestPath} before manual recovery. See https://docs.max.ai/cli/update/repair-and-recovery#original-state-captures`
         : unchanged
-          ? "aurotrone update cleanup"
-          : "aurotrone update cleanup --dry-run";
+          ? "max update cleanup"
+          : "max update cleanup --dry-run";
     const reason = terminalOutcome
       ? `stale: its update already ${terminalOutcome === "committed" ? "succeeded" : "restored state"}`
       : unchanged

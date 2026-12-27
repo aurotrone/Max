@@ -45,13 +45,13 @@ export async function runMatrixQaE2eeCliEncryptionSetupMultiAccountScenario(
   const decoyAccountId = "cli-multi-decoy";
   const account = await registerMatrixQaCliE2eeAccount({
     context,
-    deviceName: "Aurotrone Matrix QA CLI Multi Account Owner",
+    deviceName: "Max Matrix QA CLI Multi Account Owner",
     scenarioId: "matrix-e2ee-cli-encryption-setup-multi-account",
   });
   const cliDevice = await loginMatrixQaCliDevice(
     context.baseUrl,
     account,
-    "Aurotrone Matrix QA CLI Multi Account Target Device",
+    "Max Matrix QA CLI Multi Account Target Device",
     "Matrix E2EE CLI multi-account setup",
   );
   const cli = await createMatrixQaCliE2eeSetupRuntime({
@@ -150,12 +150,12 @@ export async function runMatrixQaE2eeCliSetupThenGatewayReplyScenario(
   const roomKey = buildMatrixQaE2eeScenarioRoomKey(scenarioId);
   const account = await registerMatrixQaCliE2eeAccount({
     context,
-    deviceName: "Aurotrone Matrix QA CLI Setup Gateway",
+    deviceName: "Max Matrix QA CLI Setup Gateway",
     scenarioId,
   });
   const driverAccount = await registerMatrixQaCliE2eeAccount({
     context,
-    deviceName: "Aurotrone Matrix QA CLI Setup Driver",
+    deviceName: "Max Matrix QA CLI Setup Driver",
     scenarioId,
   });
   const driverApi = createMatrixQaClient({

@@ -1,6 +1,6 @@
 # iOS design system
 
-Aurotrone requires iOS/iPadOS 26.2 or newer and follows the native iOS 26 design language. Use SwiftUI system structure first, Liquid Glass for interactive chrome, and quiet opaque surfaces for content.
+Max requires iOS/iPadOS 26.2 or newer and follows the native iOS 26 design language. Use SwiftUI system structure first, Liquid Glass for interactive chrome, and quiet opaque surfaces for content.
 
 ## Principles
 
@@ -16,7 +16,7 @@ Apple references: [Adopting Liquid Glass](https://developer.apple.com/documentat
 
 ## Tokens
 
-`AurotroneProMetric` in `Sources/Design/AurotroneProComponents.swift` is the source of truth for shared geometry:
+`MaxProMetric` in `Sources/Design/MaxProComponents.swift` is the source of truth for shared geometry:
 
 - `pagePadding`: standard page gutter
 - `cardRadius`: content group radius
@@ -29,27 +29,27 @@ Feature-local layout enums may define row heights and grid dimensions, but shoul
 
 ## Components
 
-- `AurotroneProBackground`: grouped page background
+- `MaxProBackground`: grouped page background
 - `ProCard`: quiet content grouping; never Liquid Glass
 - `ProIconBadge`: compact semantic indicator
-- `AurotroneNoticeBanner`: shared connection and runtime notices
-- `AurotroneAdaptiveHeaderRow`: responsive destination heading
-- `AurotroneGlassControlGroup`: performance and morphing boundary for nearby glass controls
-- `AurotroneSidebarPalette`: fixed black-sidebar colors that remain dark in every app appearance
-- `AurotroneSidebarControlButton`, `AurotroneSidebarToolbarItem`: shared leading toolbar affordance
+- `MaxNoticeBanner`: shared connection and runtime notices
+- `MaxAdaptiveHeaderRow`: responsive destination heading
+- `MaxGlassControlGroup`: performance and morphing boundary for nearby glass controls
+- `MaxSidebarPalette`: fixed black-sidebar colors that remain dark in every app appearance
+- `MaxSidebarControlButton`, `MaxSidebarToolbarItem`: shared leading toolbar affordance
 - `openAuroGlassButton(prominent:tint:)`: system Liquid Glass button
-- `AurotronePrimaryActionButtonStyle`, `AurotroneSecondaryActionButtonStyle`, `AurotroneCloseButtonStyle`: capsule buttons built on `openAuroButtonSurface` with system Liquid Glass
-- `openAuroProminentButton()`: system prominent button filled with `AurotroneBrand.accentFill`
+- `MaxPrimaryActionButtonStyle`, `MaxSecondaryActionButtonStyle`, `MaxCloseButtonStyle`: capsule buttons built on `openAuroButtonSurface` with system Liquid Glass
+- `openAuroProminentButton()`: system prominent button filled with `MaxBrand.accentFill`
 
 ## Accent roles
 
-The iOS brand accent is `#CD3535` in both appearances. Use `AurotroneBrand.accent` for existing tint and glyphs, and `AurotroneBrand.accentFill` for backgrounds with white content. White on the red meets 4.5:1. Red text does not meet 4.5:1 on dark surfaces or on a 10% red tint over white; use semantic text colors for new labels. Custom button surfaces use no gradients, sheens, or shadows; they read as a muddy halo on dark backgrounds.
+The iOS brand accent is `#CD3535` in both appearances. Use `MaxBrand.accent` for existing tint and glyphs, and `MaxBrand.accentFill` for backgrounds with white content. White on the red meets 4.5:1. Red text does not meet 4.5:1 on dark surfaces or on a 10% red tint over white; use semantic text colors for new labels. Custom button surfaces use no gradients, sheens, or shadows; they read as a muddy halo on dark backgrounds.
 
-Keep Talk, Send, Stop, unread dots, and failure labels in their existing accent or status color. In sheets, use primary ink for Close, ordinary actions, menu values, and checkmarks. For a switch in its on state, use `AurotroneBrand.switchOn` in the app or `AurotroneChatTheme.switchOn` in chat. Both use the same crimson: deeper than the accent in light mode and brighter in dark mode. Leave the native off state to the system.
+Keep Talk, Send, Stop, unread dots, and failure labels in their existing accent or status color. In sheets, use primary ink for Close, ordinary actions, menu values, and checkmarks. For a switch in its on state, use `MaxBrand.switchOn` in the app or `MaxChatTheme.switchOn` in chat. Both use the same crimson: deeper than the accent in light mode and brighter in dark mode. Leave the native off state to the system.
 
 ## Liquid Glass rules
 
-Use `openAuroGlassButton` for primary actions and navigation-adjacent controls. Use the prominent style for one primary action per region. Wrap nearby controls in `AurotroneGlassControlGroup`. The sidebar button is a circle of interactive glass on every screen that shows it, matching the Chat actions and the other bar buttons.
+Use `openAuroGlassButton` for primary actions and navigation-adjacent controls. Use the prominent style for one primary action per region. Wrap nearby controls in `MaxGlassControlGroup`. The sidebar button is a circle of interactive glass on every screen that shows it, matching the Chat actions and the other bar buttons.
 
 Do not place Liquid Glass behind reading content, forms, metrics, or every card in a scroll view. Excess glass weakens hierarchy, increases rendering cost, and competes with the sidebar and navigation chrome.
 

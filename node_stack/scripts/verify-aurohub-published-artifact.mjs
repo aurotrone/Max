@@ -231,7 +231,7 @@ async function verifyEntryOnce(entry, options, context) {
       ?.trustedPublisher;
     for (const [field, expected, label] of [
       ["provider", "github-actions", "provider"],
-      ["repository", "aurotrone/aurotrone", "repository"],
+      ["repository", "max/Max", "repository"],
       ["workflowFilename", "plugin-aurohub-release.yml", "workflow"],
     ]) {
       requireExact(
@@ -447,21 +447,21 @@ async function main() {
   const args = parseAuroHubArtifactOptions(process.argv.slice(2));
   const retryOptions = {
     attempts: positiveInteger(
-      process.env.AUROTRONE_AUROHUB_VERIFY_ATTEMPTS,
+      process.env.MAX_AUROHUB_VERIFY_ATTEMPTS,
       DEFAULT_ATTEMPTS,
-      "AUROTRONE_AUROHUB_VERIFY_ATTEMPTS",
+      "MAX_AUROHUB_VERIFY_ATTEMPTS",
       MAX_ATTEMPTS,
     ),
     delayMs: positiveInteger(
-      process.env.AUROTRONE_AUROHUB_VERIFY_DELAY_MS,
+      process.env.MAX_AUROHUB_VERIFY_DELAY_MS,
       DEFAULT_DELAY_MS,
-      "AUROTRONE_AUROHUB_VERIFY_DELAY_MS",
+      "MAX_AUROHUB_VERIFY_DELAY_MS",
       MAX_DELAY_MS,
     ),
     timeoutMs: positiveInteger(
-      process.env.AUROTRONE_AUROHUB_VERIFY_ATTEMPT_TIMEOUT_MS,
+      process.env.MAX_AUROHUB_VERIFY_ATTEMPT_TIMEOUT_MS,
       DEFAULT_ATTEMPT_TIMEOUT_MS,
-      "AUROTRONE_AUROHUB_VERIFY_ATTEMPT_TIMEOUT_MS",
+      "MAX_AUROHUB_VERIFY_ATTEMPT_TIMEOUT_MS",
     ),
   };
   const directMode = [

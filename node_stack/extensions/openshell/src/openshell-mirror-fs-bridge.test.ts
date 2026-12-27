@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, expect, it } from "vitest";
 import { OpenShellFsBridge } from "./fs-bridge.js";
 import {
@@ -273,7 +273,7 @@ it("keeps literal tilde directories inside the mirror workspace", async () => {
 it("reads materialized skills through protected mounts instead of workspace shadows", async () => {
   const skillsWorkspaceDir = local("materialized");
   const skill = "materialized/skills/demo/SKILL.md";
-  const virtual = ".aurotrone/sandbox-skills/skills/demo/SKILL.md";
+  const virtual = ".max/sandbox-skills/skills/demo/SKILL.md";
   const mounted = `/sandbox/${virtual}`;
   const text = "# Demo\nmaterialized\n";
   await seedLocal(skill, text);

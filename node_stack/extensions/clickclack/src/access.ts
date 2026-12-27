@@ -1,22 +1,22 @@
 import { isDeepStrictEqual } from "node:util";
-import { parseAccessGroupAllowFromEntry } from "aurotrone/plugin-sdk/access-groups";
+import { parseAccessGroupAllowFromEntry } from "max/plugin-sdk/access-groups";
 import {
   formatNormalizedAllowFromEntries,
   resolveAllowlistMatchByCandidates,
-} from "aurotrone/plugin-sdk/allow-from";
+} from "max/plugin-sdk/allow-from";
 import {
   buildMentionRegexes,
   normalizeMentionText,
   resolveBotThreadMentionPolicy,
   resolveInboundMentionDecision,
-} from "aurotrone/plugin-sdk/channel-mention-gating";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/channel-mention-gating";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
 import {
   normalizeAgentId,
   type ResolvedAgentRoute,
   type RoutePeer,
-} from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/routing";
 import {
   isClickClackAccountCurrent,
   resolveClickClackAccountConfig,
@@ -104,7 +104,7 @@ export async function resolveClickClackInboundAccess(params: {
       ? { chatType: "direct", kind: "dm", id: routingMessage.author_id }
       : { chatType: "group", kind: "channel", id: routingMessage.channel_id ?? "" },
   );
-  const routingConfig = routeConfig as AurotroneConfig;
+  const routingConfig = routeConfig as MaxConfig;
   const peer: RoutePeer = {
     kind: isDirect ? "direct" : "channel",
     id: target,
@@ -168,7 +168,7 @@ export async function resolveClickClackInboundAccess(params: {
     discussionRoute,
     revoked: discussionResolution.state === "revoked",
   };
-  const resolveMentionFacts = (mentionConfig: AurotroneConfig, mentionPatterns: string[]) => {
+  const resolveMentionFacts = (mentionConfig: MaxConfig, mentionPatterns: string[]) => {
     if (preparedRoute.isDirect) {
       return { canDetectMention: false, wasMentioned: false };
     }

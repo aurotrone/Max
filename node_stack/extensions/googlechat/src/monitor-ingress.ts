@@ -1,11 +1,11 @@
-import { createStandardRawEventIngressMonitor } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createStandardRawEventIngressMonitor } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   createChannelIngressError,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
-import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { isRecord } from "max/plugin-sdk/channel-secret-basic-runtime";
+import { collectErrorGraphCandidates, formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import { parseGoogleChatInboundPayload } from "./monitor-event.js";
 import { getGoogleChatRuntime } from "./runtime.js";
 import type { GoogleChatEvent } from "./types.js";

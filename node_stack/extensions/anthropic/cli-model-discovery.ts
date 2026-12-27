@@ -1,10 +1,10 @@
 import { addAbortListener } from "node:events";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 import { CLAUDE_CLI_CLEAR_ENV } from "./cli-constants.js";
 import { createClaudeCliTransport, type ClaudeCliTransport } from "./cli-transport.js";
 

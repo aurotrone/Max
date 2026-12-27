@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as checkpoint } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { modelsHandlers } from "../gateway/server-methods/models.js";
 import type { GatewayRequestContext, RespondFn } from "../gateway/server-methods/types.js";
 import { registerGatewayModelCatalogPrivateAccess } from "../gateway/server-model-catalog-auth.js";
@@ -150,7 +150,7 @@ function createScopedCatalogWorkspace(prefix: string) {
   for (const directory of [agentDir, workspaceDir]) {
     fs.mkdirSync(directory, { recursive: true });
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   retireAfterTest(() => {
     unregisterResolvedAgentDir({ agentId: "main", agentDir, env });
   });
@@ -170,7 +170,7 @@ function expectScopedModelResponse(
   );
 }
 it("keeps models.list responsive and aborts superseded held discovery", async ({ signal }) => {
-  const fixture = createScopedCatalogWorkspace("aurotrone-model-catalog-scope-worker-");
+  const fixture = createScopedCatalogWorkspace("max-model-catalog-scope-worker-");
   const { root, agentDir, workspaceDir } = fixture;
   const marker = path.join(root, "worker-marker.txt");
   const unrelatedMarker = path.join(root, "unrelated-worker-plugin.txt");
@@ -189,7 +189,7 @@ it("keeps models.list responsive and aborts superseded held discovery", async ({
           model: `${PROVIDER_ID}/sqlite-model`,
           models: {
             [`${PROVIDER_ID}/sqlite-model`]: { agentRuntime: { id: HARNESS_ID } },
-            "published-fixture/published-model": { agentRuntime: { id: "aurotrone" } },
+            "published-fixture/published-model": { agentRuntime: { id: "max" } },
           },
         },
         entries: { main: { agentDir, workspace: workspaceDir, ...(name ? { name } : {}) } },
@@ -207,19 +207,19 @@ it("keeps models.list responsive and aborts superseded held discovery", async ({
           [UNRELATED_PLUGIN_ID]: { enabled: true },
         },
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
   const config = makeConfig();
   const env = {
     ...fixture.env,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_WORKER_CATALOG_MARKER: marker,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_WORKER_CATALOG_MARKER: marker,
     [UNRELATED_PLUGIN_WORKER_MARKER_ENV]: unrelatedMarker,
     [REF_ONLY_API_ENV]: "ref-only-api-secret-not-real",
     [REF_ONLY_TOKEN_ENV]: "ref-only-token-secret-not-real",
   };
   const store = await updateAuthProfileStoreWithLock({
     agentDir,
-    stateDir: env.AUROTRONE_STATE_DIR,
+    stateDir: env.MAX_STATE_DIR,
     updater: () => true,
   });
   expect(store).toMatchObject({ version: 1, profiles: {} });

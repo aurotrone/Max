@@ -22,7 +22,7 @@ async function runLocalRoot(operatorDirectRoot?: boolean) {
   let senderIsOwner: boolean | undefined;
   state.runAgentAttemptMock.mockImplementationOnce(async (params) => {
     senderIsOwner = params.opts.senderIsOwner;
-    return makeResult({ sessionId, text: "done", runner: "embedded", agentHarnessId: "aurotrone" });
+    return makeResult({ sessionId, text: "done", runner: "embedded", agentHarnessId: "max" });
   });
   await agentCommand({ message: "hello", sessionId, oneShotCliRun: true, operatorDirectRoot });
   const sessionKey = `agent:main:explicit:${sessionId}`;

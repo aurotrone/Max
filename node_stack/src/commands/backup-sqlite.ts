@@ -4,7 +4,7 @@ import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveConfiguredAgentId } from "../agents/agent-scope-config.js";
 import { throwExpectedCliError } from "../cli/expected-cli-error.js";
 import { captureRuntimeConfigAsyncReader, resolveStateDir } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { assertNotUpdateCapturePath } from "../infra/update-capture-paths.js";
@@ -13,7 +13,7 @@ import { type RuntimeEnv, writeRuntimeJson } from "../runtime.js";
 import { readBackupEngine } from "../snapshot/database-backup.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
 import type { SnapshotDatabaseManifest } from "../snapshot/snapshot-provider.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import {
   recordBackupOutcomeBestEffort,
@@ -28,7 +28,7 @@ type BackupSqliteCreateOptions = {
   json?: boolean;
 };
 
-const AUROTRONE_SNAPSHOT_READ_OPTIONS = {
+const MAX_SNAPSHOT_READ_OPTIONS = {
   allowedDatabaseRoles: ["global", "agent"],
 } as const;
 
@@ -37,7 +37,7 @@ export async function backupSqliteCreateCommand(
   options: BackupSqliteCreateOptions,
 ) {
   const repositoryPath = resolveRequiredBackupPath(options.repository, "--repository");
-  const globalPath = options.global === true ? resolveAurotroneStateSqlitePath() : undefined;
+  const globalPath = options.global === true ? resolveMaxStateSqlitePath() : undefined;
   if (globalPath) {
     assertNotUpdateCapturePath(globalPath, resolveStateDir());
   }
@@ -54,7 +54,7 @@ export async function backupSqliteCreateCommand(
     }
     if (postgres) {
       throw new Error(
-        "backup sqlite cannot copy a PostgreSQL anchor. Use aurotrone backup create; stop through the service owner, then rerun.",
+        "backup sqlite cannot copy a PostgreSQL anchor. Use max backup create; stop through the service owner, then rerun.",
       );
     }
     const result = await createLocalSqliteSnapshotProvider({ repositoryPath }).create(database);
@@ -98,7 +98,7 @@ export async function backupSqliteListCommand(
   const repositoryPath = resolveRequiredBackupPath(options.repository, "--repository");
   const snapshots = await createLocalSqliteSnapshotProvider({
     repositoryPath,
-    ...AUROTRONE_SNAPSHOT_READ_OPTIONS,
+    ...MAX_SNAPSHOT_READ_OPTIONS,
   }).list();
   const report = {
     ok: true as const,
@@ -170,7 +170,7 @@ export async function backupSqliteRestoreCommand(
 
 async function resolveSnapshotDatabase(
   options: BackupSqliteCreateOptions,
-  config: AurotroneConfig,
+  config: MaxConfig,
   globalPath: string | undefined,
 ) {
   const rawAgentId = options.agent?.trim();
@@ -208,7 +208,7 @@ function resolveSnapshot(snapshot: string, scratch?: string) {
     provider: createLocalSqliteSnapshotProvider({
       repositoryPath,
       validationRootPath,
-      ...AUROTRONE_SNAPSHOT_READ_OPTIONS,
+      ...MAX_SNAPSHOT_READ_OPTIONS,
     }),
     ref: { path: snapshotPath },
   };

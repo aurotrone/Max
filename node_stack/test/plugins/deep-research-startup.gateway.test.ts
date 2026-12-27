@@ -1,12 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "../../src/plugins/gateway-startup-plugin-plan.js";
 import { createInstalledPluginIndexFixture } from "../../src/plugins/gateway-startup.test-helpers.js";
 import type { PluginManifestRegistry } from "../../src/plugins/manifest-registry.js";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
 
-function plan(config: AurotroneConfig) {
+function plan(config: MaxConfig) {
   const registry: PluginManifestRegistry = {
     diagnostics: [],
     plugins: ["deep-research", "google"].map((id) => {

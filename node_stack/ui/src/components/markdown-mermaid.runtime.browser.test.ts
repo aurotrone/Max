@@ -1,4 +1,4 @@
-import { renderMermaidSvg } from "@aurotrone/mermaid-renderer";
+import { renderMermaidSvg } from "@max/mermaid-renderer";
 import { afterAll, expect, it } from "vitest";
 import { parsePassiveSvg, renderSvg, theme } from "./markdown-mermaid.test-support.ts";
 
@@ -140,7 +140,7 @@ it("keeps concurrent diagram themes independent in the warm renderer", async () 
 
 it("preserves diagram-specific mindmap and swimlane layouts", async () => {
   const mindmap = await renderSvg(
-    "mindmap\n  root((Aurotrone))\n    Gateway\n      Admission\n    Runtime\n      Execution",
+    "mindmap\n  root((Max))\n    Gateway\n      Admission\n    Runtime\n      Execution",
   );
   const lanes = await renderSvg(swimlane);
   document.body.append(mindmap, lanes);
@@ -149,7 +149,7 @@ it("preserves diagram-specific mindmap and swimlane layouts", async () => {
       const bounds = node.getBoundingClientRect();
       return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
     };
-    const origin = center(diagramNode(mindmap, "Aurotrone"));
+    const origin = center(diagramNode(mindmap, "Max"));
     const children = ["Gateway", "Runtime"].map((label) => center(diagramNode(mindmap, label)));
     expect(
       (children.some((point) => point.x < origin.x) &&
@@ -223,7 +223,7 @@ click B "https://example.invalid/mermaid-link"`;
 
 it("keeps untrusted alternatives inert and retires metadata when the source changes", async () => {
   await import("./markdown-mermaid.tsx");
-  const element = document.createElement("aurotrone-mermaid");
+  const element = document.createElement("max-mermaid");
   document.body.append(element);
   const authored =
     "flowchart LR\naccTitle: Audit 🧪\naccDescr: Inspect <img src=x onerror=alert(1)> before allowing the request.\nA --> B";

@@ -1,12 +1,12 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildPreparedCliRunContext } from "../cli-runner.test-helpers.js";
 import { makeRunAgentAttemptParams } from "../command/attempt-execution.cli.test-support.js";
 import { buildCommonCommandRunParams } from "../command/attempt-run-params.js";
@@ -122,7 +122,7 @@ it.each([
     backendId: "claude-cli",
     backend: { command: "claude", systemPromptArg: "--system-prompt" },
     systemPrompt: "Synthetic operator instructions.",
-    prompt: "Continue the Aurotrone runtime event.",
+    prompt: "Continue the Max runtime event.",
     capabilityToolNames: new Set(["message"]),
     context: [],
     prependContext: [],
@@ -144,7 +144,7 @@ it.each([
   });
   const expected = turn.promptContext?.appendContext;
   expect(expected?.length).toBeGreaterThan(200_000);
-  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-completion-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "max-claude-completion-"));
   try {
     const records = await captureClaudeTurn(root, turn, "fixture-model", ["message"]);
     const delivered = records.findLast((record) => record.type === "result")?.result;
@@ -157,7 +157,7 @@ it.each([
     expect(reminders.length).toBeGreaterThan(1);
     const decoded = reminders.map((reminder, index) => {
       const segment = expectDefined(reminder[1], "native reminder content").match(
-        /^Aurotrone private context segment (\d+) \(JSON string; .*original instruction\/data labels\):\n(".*")$/s,
+        /^Max private context segment (\d+) \(JSON string; .*original instruction\/data labels\):\n(".*")$/s,
       );
       expect(
         segment,
@@ -180,10 +180,10 @@ it.each([
 it.each([false, true])(
   "delivers the selected common profile to Claude initialize (main auto=%s)",
   async (automatic) => {
-    await withAurotroneTestState({ label: "claude-profile-prompt" }, async (state) => {
-      const config: AurotroneConfig = {
+    await withMaxTestState({ label: "claude-profile-prompt" }, async (state) => {
+      const config: MaxConfig = {
         agents: {
-          defaults: { modelProfile: "aurotrone/gpt-5" },
+          defaults: { modelProfile: "max/gpt-5" },
           entries: { main: { modelProfile: automatic ? "auto" : undefined } },
         },
       };
@@ -206,7 +206,7 @@ it.each([false, true])(
         runtime: "claude-cli",
       });
       expect(params.preparedModelProfile.modelProfile.resolved.profileId).toBe(
-        automatic ? "aurotrone/base" : "aurotrone/gpt-5",
+        automatic ? "max/base" : "max/gpt-5",
       );
       const common = buildCommonCommandRunParams(params, {
         disableTools: false,
@@ -269,7 +269,7 @@ it.each([false, true])(
 );
 
 it("restarts a warm Claude process on model change and retires a failed replacement", async () => {
-  await withAurotroneTestState({ label: "claude-profile-restart" }, async ({ root }) => {
+  await withMaxTestState({ label: "claude-profile-restart" }, async ({ root }) => {
     const first = "claude-sonnet-4-6",
       second = "claude-opus-4-6";
     const backend = buildAnthropicCliBackend();
@@ -277,7 +277,7 @@ it("restarts a warm Claude process on model change and retires a failed replacem
     const instructions = (modelId: string) =>
       formatNativeModelProfilePrompt(
         resolveCliModelProfilePrompt({
-          config: { agents: { defaults: { modelProfile: "aurotrone/gpt-5" } } },
+          config: { agents: { defaults: { modelProfile: "max/gpt-5" } } },
           provider: "anthropic",
           modelId,
           wireModelId: modelId,

@@ -1,5 +1,5 @@
 .chatgpt-usage-limit-modal {
-  --aurotrone-modal-width: 420px;
+  --max-modal-width: 420px;
 }
 
 .chatgpt-usage-limit {
@@ -38,7 +38,7 @@
   text-align: start;
 }
 
-.chatgpt-usage-limit aurotrone-modal-actions {
+.chatgpt-usage-limit max-modal-actions {
   margin-top: 40px;
 }
 

@@ -1,4 +1,4 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { Type } from "typebox";
 import {
   ConversationListResultSchema,
@@ -8,9 +8,9 @@ import {
   type ConversationSendResult,
   type ConversationTurnResult,
 } from "../../../packages/gateway-protocol/src/schema/agent.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { AurotroneToolsOptions } from "../aurotrone-tools.types.js";
+import type { MaxToolsOptions } from "../max-tools.types.js";
 import { optionalPositiveIntegerSchema } from "../schema/typebox.js";
 import { resolveRequesterDeliveryThreadId } from "../spawn-requester-origin.js";
 import type { AnyAgentTool } from "./common.js";
@@ -58,7 +58,7 @@ type ConversationToolOptions = {
   agentId?: string;
   agentSessionId?: string;
   agentSessionKey?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
 function resolveToolAgentId(options: ConversationToolOptions): string {
@@ -119,9 +119,9 @@ function conversationMessageExecutor(
 }
 
 export function createHostedConversationTools(
-  options: AurotroneToolsOptions | undefined,
+  options: MaxToolsOptions | undefined,
   sessionAgentId: string,
-  sessionConfig: AurotroneConfig | undefined,
+  sessionConfig: MaxConfig | undefined,
 ): AnyAgentTool[] {
   const conversationOptions = {
     ...options,
@@ -182,9 +182,9 @@ export function createHostedConversationTools(
 }
 
 export function resolveHostedSessionsSendOptions(
-  options: AurotroneToolsOptions | undefined,
+  options: MaxToolsOptions | undefined,
   sessionAgentId: string,
-  sessionConfig: AurotroneConfig | undefined,
+  sessionConfig: MaxConfig | undefined,
 ): SessionsSendToolOptions {
   return {
     ...options,

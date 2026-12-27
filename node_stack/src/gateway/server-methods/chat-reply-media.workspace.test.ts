@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { onTestFinished, beforeEach, describe, expect, it } from "vitest";
 import { ensureSandboxWorkspaceForSession } from "../../agents/sandbox/context.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getMediaDir, saveMediaBuffer } from "../../media/store.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createWorkerSessionPlacementStore } from "../worker-environments/placement-store.js";
 import { buildAssistantReplyContent } from "./chat-assistant-content.js";
 import {
@@ -27,7 +27,7 @@ import { seedWebchatReplyMediaScope } from "./chat-reply-media.test-support.js";
 const TEST_SESSION_KEY = "agent:main:webchat:direct:user";
 
 describe("WebChat reply media workspace ownership", () => {
-  let testState: AurotroneTestState;
+  let testState: MaxTestState;
   const getState = useMediaState();
   beforeEach(() => {
     testState = getState();
@@ -35,7 +35,7 @@ describe("WebChat reply media workspace ownership", () => {
 
   function createMediaTestContext(params: { allowRead: boolean }) {
     const workspaceDir = testState.statePath("workspace");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: params.allowRead ? { allow: ["read"] } : { fs: { workspaceOnly: true } },
       agents: {
         entries: {
@@ -50,7 +50,7 @@ describe("WebChat reply media workspace ownership", () => {
     return { cfg, workspaceDir };
   }
 
-  async function seedScope(cfg: AurotroneConfig, entry: Partial<SessionEntry>) {
+  async function seedScope(cfg: MaxConfig, entry: Partial<SessionEntry>) {
     const scope = await seedWebchatReplyMediaScope({
       cfg,
       agentId: "main",

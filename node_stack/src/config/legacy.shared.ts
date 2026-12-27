@@ -1,9 +1,9 @@
-import { asNullableRecord as getRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as getRecord } from "@max/normalization-core/record-coerce";
 import { isSafeExecutableValue } from "../infra/exec-safety.js";
 import { readObjectPath } from "../shared/dot-path.js";
 import type { LegacyConfigIssue } from "./types.js";
 
-export { ensureRecord } from "@aurotrone/normalization-core/record-coerce";
+export { ensureRecord } from "@max/normalization-core/record-coerce";
 export { getRecord };
 export type LegacyConfigRule = {
   path: string[];
@@ -55,7 +55,7 @@ export const createLegacyConfigRule = (
   match?: LegacyConfigRule["match"],
 ): LegacyConfigRule => ({
   path,
-  message: `${message} Run "aurotrone doctor --fix".`,
+  message: `${message} Run "max doctor --fix".`,
   ...(match ? { match } : {}),
 });
 

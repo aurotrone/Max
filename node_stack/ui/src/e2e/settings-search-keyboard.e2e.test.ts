@@ -31,7 +31,7 @@ suite.define(() => {
           element.dispatchEvent(event);
           return event.defaultPrevented;
         }, keyboard);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await page.screenshot({ path: path.join(suite.artifactDir, `${name}.png`) });
         }
         expect(page.url()).toBe(settingsUrl);

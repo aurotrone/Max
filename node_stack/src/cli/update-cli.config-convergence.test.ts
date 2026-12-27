@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as checks from "./update-cli-assertions.test-support.js";
 import { createUpdateCliFixture } from "./update-cli-fixture.test-support.js";
 import * as cli from "./update-cli-modules.test-support.js";
@@ -20,14 +20,14 @@ it("restores pre-update channel model overrides when post-core resume restores a
   const preUpdateConfig = {
     ...channelConfig,
     channels: { ...channelConfig.channels, telegram, modelByChannel },
-  } as AurotroneConfig;
+  } as MaxConfig;
   const postDoctorConfig = {
     update: { channel: "stable" },
     channels: { telegram, modelByChannel: { openai: { telegram: "openai/gpt-5.4" } } },
-  } as AurotroneConfig;
+  } as MaxConfig;
   await f.setupPostCoreConfigFixture({ preUpdateConfig, postDoctorConfig });
 
-  await f.runPostCoreUpdate({ AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(updateStartedAtMs) });
+  await f.runPostCoreUpdate({ MAX_UPDATE_POST_CORE_STARTED_AT_MS: String(updateStartedAtMs) });
 
   const restored = { channels: { modelByChannel } };
   expect(checks.syncPluginCall()?.config).toMatchObject(restored);
@@ -37,9 +37,9 @@ it("restores pre-update channel model overrides when post-core resume restores a
 it.each(["payload", "included-backup"] as const)(
   "restores authored channel values from %s",
   async (source) => {
-    const tempDir = f.createCaseDir("aurotrone-update");
+    const tempDir = f.createCaseDir("max-update");
     const sourceConfigPath = path.join(tempDir, "source-config.json");
-    const configPath = path.join(tempDir, "aurotrone.json");
+    const configPath = path.join(tempDir, "max.json");
     const updateStartedAtMs = Date.now();
     const authoredChannels = { whatsapp: { enabled: true, token: "${WHATSAPP_TOKEN}" } };
     await fs.mkdir(tempDir, { recursive: true });
@@ -54,7 +54,7 @@ it.each(["payload", "included-backup"] as const)(
       const postDoctorConfig = {
         update: { channel: "stable" },
         meta: { lastTouchedVersion: "2026.5.14" },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       vi.mocked(cli.readConfigFileSnapshot).mockResolvedValue({
         ...f.baseSnapshot,
         sourceConfig: postDoctorConfig,
@@ -66,7 +66,7 @@ it.each(["payload", "included-backup"] as const)(
       const postDoctorConfig = {
         update: { channel: "stable" },
         channels: {},
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       await writeJsonFixture(path.join(tempDir, "channels.json5"), authoredChannels);
       await writeJsonFixture(`${configPath}.bak`, {
         update: { channel: "stable" },
@@ -80,12 +80,12 @@ it.each(["payload", "included-backup"] as const)(
     await f.runPostCoreUpdate(
       source === "payload"
         ? {
-            AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: sourceConfigPath,
-            AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: undefined,
+            MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH: sourceConfigPath,
+            MAX_UPDATE_POST_CORE_STARTED_AT_MS: undefined,
           }
         : {
             WHATSAPP_TOKEN: "resolved-token",
-            AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(updateStartedAtMs),
+            MAX_UPDATE_POST_CORE_STARTED_AT_MS: String(updateStartedAtMs),
           },
     );
 

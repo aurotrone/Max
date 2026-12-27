@@ -2,7 +2,7 @@ import type {
   DecisionEntry,
   DecisionQuestion,
   ProviderDecisionOutcome,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 import { findModel } from "./catalog.js";
 import { decodeOnnxDecisionResults, encodeOnnxDecisionInputs } from "./decision-codec.js";
 import { UnsupportedInputError } from "./models/types.js";
@@ -50,7 +50,7 @@ export async function executeOnnxDecision(
     if (error instanceof OnnxWorkerError) {
       if (error.code === "model-missing" || error.code === "model-integrity") {
         warn(
-          `ONNX model ${execution.modelId} is missing or invalid. Run aurotrone onnx verify ${execution.modelId}; use download or prepare a local export as listed by aurotrone onnx models.`,
+          `ONNX model ${execution.modelId} is missing or invalid. Run max onnx verify ${execution.modelId}; use download or prepare a local export as listed by max onnx models.`,
         );
       } else if (error.code === "dependency-unavailable") {
         warn(

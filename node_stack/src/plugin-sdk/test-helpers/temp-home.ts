@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { hasUnjoinedWork } from "../../../scripts/lib/managed-child-process.mts";
 import { findVitestResourceOwner } from "../../../scripts/lib/vitest-resource-ownership.mts";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
@@ -12,8 +12,8 @@ const homeEnvKeys = ["HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH"];
 function setTempHome(base: string) {
   setTestEnvValue("HOME", base);
   setTestEnvValue("USERPROFILE", base);
-  deleteTestEnvValue("AUROTRONE_HOME");
-  setTestEnvValue("AUROTRONE_STATE_DIR", path.join(base, ".aurotrone"));
+  deleteTestEnvValue("MAX_HOME");
+  setTestEnvValue("MAX_STATE_DIR", path.join(base, ".max"));
   const match = process.platform === "win32" ? base.match(/^([A-Za-z]:)(.*)$/) : null;
   if (match) {
     setTestEnvValue("HOMEDRIVE", expectDefined(match[1], "temp home regex capture 1"));
@@ -36,9 +36,9 @@ export async function withTempHomeCore<T>(
     throw new Error(`withTempHome: use built-in home env (got ${reserved})`);
   }
   const { cleanupSessionStateForTest } = await import("../../test-utils/session-state-cleanup.js");
-  const base = await fs.mkdtemp(path.join(os.tmpdir(), opts.prefix ?? "aurotrone-test-home-"));
-  const stateDir = path.join(base, ".aurotrone");
-  const snapshot = captureEnv([...homeEnvKeys, "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", ...envKeys]);
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), opts.prefix ?? "max-test-home-"));
+  const stateDir = path.join(base, ".max");
+  const snapshot = captureEnv([...homeEnvKeys, "MAX_HOME", "MAX_STATE_DIR", ...envKeys]);
   const releaseClaim = findVitestResourceOwner(base)?.claim();
   let initialized = false;
   let unjoinedWork = false;

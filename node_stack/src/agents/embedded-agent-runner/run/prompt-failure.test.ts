@@ -1,4 +1,4 @@
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildExternalRunFailureReply,
@@ -45,7 +45,7 @@ function makeParams(overrides: FixtureOptions = {}): Params {
         runId: "run:prompt-failure-test",
       } as Params["runInput"]["runParams"],
       globalLane: "test",
-      agentDir: "/tmp/aurotrone-prompt-failure-test",
+      agentDir: "/tmp/max-prompt-failure-test",
       suspendForFailure: vi.fn(),
       startedAtMs: 0,
       fallbackConfigured: overrides.fallbackConfigured ?? true,
@@ -125,7 +125,7 @@ describe("handleEmbeddedPromptFailure", () => {
         modelAccessPrograms: [
           {
             modelId: "fixture",
-            runtimeId: "aurotrone",
+            runtimeId: "max",
             api: modelRoute.api,
             baseUrl: modelRoute.baseUrl,
             cyber: ["daybreak_blue"],
@@ -269,7 +269,7 @@ describe("handleEmbeddedPromptFailure", () => {
 
   it("records local profile absence without an HTTP status in the fallback trace", async () => {
     const code = "selected_auth_profile_unavailable";
-    const message = 'Selected auth profile "openai:work" was not found in Aurotrone.';
+    const message = 'Selected auth profile "openai:work" was not found in Max.';
     const params = makeParams({
       promptError: Object.assign(new Error(message), { code }),
       failover: {
@@ -553,7 +553,7 @@ describe("handleEmbeddedPromptFailure", () => {
           resolvedVerboseLevel: "off",
         }),
       ).toMatchObject({
-        text: "Aurotrone couldn't read this conversation's history. Ask the Gateway operator to try `aurotrone doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.",
+        text: "Max couldn't read this conversation's history. Ask the Gateway operator to try `max doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.",
         isError: true,
       });
       const reply = buildExternalRunFailureReply({ message: String(error), error });

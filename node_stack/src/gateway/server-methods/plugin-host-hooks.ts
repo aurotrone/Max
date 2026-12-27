@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   ErrorCodes,
   formatValidationErrors,
@@ -19,7 +19,7 @@ import { getPluginRegistryVersion } from "../../plugins/runtime-state.js";
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
 import { withSessionActionModelScope } from "../../plugins/runtime/session-action-model-scope.js";
 import { validateJsonSchemaValue, type JsonSchemaValue } from "../../plugins/schema-validator.js";
-import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
+import { isMaxIdEnabled } from "../../shared/max-id-policy.js";
 import { hasMultipleResidentSessionSharingIdentities } from "../../state/user-profile-list.js";
 import {
   listControlUiPluginDescriptors,
@@ -62,9 +62,9 @@ export const pluginHostHookHandlers: GatewayRequestHandlers = {
         ok: true,
         generation: getPluginRegistryVersion(getPluginRegistryForContext()),
         descriptors: listControlUiPluginDescriptors(scopes),
-        methods: isAurotroneIdEnabled(gateway?.aurotroneId)
+        methods: isMaxIdEnabled(gateway?.maxId)
           ? advertised
-          : advertised.filter((method) => !method.startsWith("aurotroneId.")),
+          : advertised.filter((method) => !method.startsWith("maxId.")),
         controlUiTabs: listControlUiPluginTabs(scopes, {
           requireGatewayAuthGrant: gateway?.auth?.mode !== "none",
         }),

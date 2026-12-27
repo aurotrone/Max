@@ -45,7 +45,7 @@ beforeEach(() => {
 function run(providerConfig: ProviderConfig, adapter: "packaged" | "installed" = "packaged") {
   const params = { env, logPath, providerConfig };
   return adapter === "installed"
-    ? runInstalledModelsSet({ ...params, cliPath: join(root, "aurotrone"), cwd: root })
+    ? runInstalledModelsSet({ ...params, cliPath: join(root, "max"), cwd: root })
     : runModelsSet({
         ...params,
         lane: makeReleaseLane(root, { prefixDir: join(root, "prefix") }),
@@ -64,7 +64,7 @@ it.each([
     "installed",
     "openai",
     { baseUrl, timeoutSeconds: 600 },
-    { baseUrl, agentRuntime: { id: "aurotrone" }, models: [], timeoutSeconds: 600 },
+    { baseUrl, agentRuntime: { id: "max" }, models: [], timeoutSeconds: 600 },
   ],
   ["packaged", "minimax", { baseUrl }, { baseUrl, models: [] }],
   ["packaged", "browser", { timeoutSeconds: 700 }, { models: [], timeoutSeconds: 700 }],
@@ -89,7 +89,7 @@ it.each([
     ]);
     for (const [invocation, options] of command.mock.calls) {
       expect(invocation.command).toBe(
-        adapter === "packaged" ? process.execPath : join(root, "aurotrone"),
+        adapter === "packaged" ? process.execPath : join(root, "max"),
       );
       expect(options).toEqual({ cwd: root, env, logPath, timeoutMs: 120_000, check: true });
     }

@@ -13,7 +13,7 @@ export function listManagedPluginNpmRootsForInstallRecords(params: {
   if (params.installRecords === null) {
     process.emitWarning(
       "Plugin install records could not be read; inspecting all managed npm roots for host-link repair.",
-      { code: "AUROTRONE_PLUGIN_NPM_ROOTS_FALLBACK" },
+      { code: "MAX_PLUGIN_NPM_ROOTS_FALLBACK" },
     );
     return listManagedPluginNpmRootsSync(params.npmRoot);
   }

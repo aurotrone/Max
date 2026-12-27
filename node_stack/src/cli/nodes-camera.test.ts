@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import * as base64 from "@aurotrone/media-core/base64";
+import * as base64 from "@max/media-core/base64";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTrackedResponse } from "../../test/helpers/provider-http.js";
 import { makeStallingStream } from "../infra/http-body.test-support.js";
@@ -10,7 +10,7 @@ import { withTempDir } from "../test-utils/temp-dir.js";
 type FsOpen = typeof import("node:fs/promises").open;
 type FsWriteFile = typeof import("node:fs/promises").writeFile;
 
-vi.mock("@aurotrone/media-core/base64", { spy: true });
+vi.mock("@max/media-core/base64", { spy: true });
 
 const fsMocks = vi.hoisted(() => ({
   actualOpen: undefined as FsOpen | undefined,
@@ -48,7 +48,7 @@ let camera: typeof import("./nodes-camera.js");
 let screen: typeof import("./nodes-screen.js");
 
 async function withCameraTempDir<T>(run: (dir: string) => Promise<T>): Promise<T> {
-  return await withTempDir("aurotrone-test-", run);
+  return await withTempDir("max-test-", run);
 }
 
 const cameraHost = "198.51.100.42";
@@ -455,7 +455,7 @@ describe("nodes screen helpers", () => {
   it("builds screen snapshot temp path from the reported format", () => {
     for (const ext of ["jpg", "png"]) {
       expect(screen.screenSnapshotTempPath({ ext, tmpDir: "/tmp", id: "id1" })).toBe(
-        path.join("/tmp", `aurotrone-screen-snapshot-id1.${ext}`),
+        path.join("/tmp", `max-screen-snapshot-id1.${ext}`),
       );
     }
   });

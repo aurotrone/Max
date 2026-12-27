@@ -7,7 +7,7 @@ import {
   assertDirectoryIdentitySync as assertExactDirectoryIdentitySync,
   sameFileIdentity,
   type FileIdentityStat,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import { loadSqliteVecExtension } from "../infra/database-engine/sqlite-vec.js";
 import {
   ensureDurableDirectory,
@@ -67,9 +67,9 @@ import {
 } from "./manifest.js";
 import {
   buildSnapshotValidator,
-  createAurotroneSnapshotCopy,
+  createMaxSnapshotCopy,
   normalizeSnapshotIdentity,
-} from "./aurotrone-snapshot-copy.js";
+} from "./max-snapshot-copy.js";
 import { assertFreshRestoreTarget, assertNoSqliteSidecarsSync } from "./restore-paths.js";
 import {
   SNAPSHOT_MANIFEST_FILENAME,
@@ -271,7 +271,7 @@ class LocalSqliteSnapshotProvider {
       applyPrivateModeSync(stagingDir, SNAPSHOT_DIRECTORY_MODE);
       await assertPrivateStagingDirectory(stagingIdentity, stagingDir);
       await assertDirectoryIdentity(trustedRepositoryPath, repositoryIdentity);
-      const result = await createAurotroneSnapshotCopy({
+      const result = await createMaxSnapshotCopy({
         database: { path: sourcePath, identity },
         targetPath: artifactPath,
       });
@@ -496,7 +496,7 @@ class LocalSqliteSnapshotProvider {
 
     if (findGitRoot(this.#repositoryPath, { maxDepth: 1 })) {
       throw new Error(
-        `Git backup repository is not a SQLite snapshot repository: ${this.#repositoryPath}. Use \`aurotrone backup git log --repository <path>\` instead.`,
+        `Git backup repository is not a SQLite snapshot repository: ${this.#repositoryPath}. Use \`max backup git log --repository <path>\` instead.`,
       );
     }
 
@@ -552,14 +552,14 @@ class LocalSqliteSnapshotProvider {
     const repositoryStat = await lstatIfExists(this.#repositoryPath);
     if (!repositoryStat) {
       throw new Error(
-        `SQLite snapshot repository does not exist: ${this.#repositoryPath}. Check the snapshot path or create a snapshot with \`aurotrone backup sqlite create\`.`,
+        `SQLite snapshot repository does not exist: ${this.#repositoryPath}. Check the snapshot path or create a snapshot with \`max backup sqlite create\`.`,
       );
     }
     assertDirectory(repositoryStat, this.#repositoryPath, "SQLite snapshot repository");
     const snapshotStat = await lstatIfExists(snapshotDir);
     if (!snapshotStat) {
       throw new Error(
-        `SQLite snapshot does not exist: ${snapshotDir}. Run \`aurotrone backup sqlite list --repository ${this.#repositoryPath}\` to inspect available snapshots.`,
+        `SQLite snapshot does not exist: ${snapshotDir}. Run \`max backup sqlite list --repository ${this.#repositoryPath}\` to inspect available snapshots.`,
       );
     }
     assertDirectory(snapshotStat, snapshotDir, "SQLite snapshot");

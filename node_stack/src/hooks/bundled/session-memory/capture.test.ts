@@ -8,11 +8,11 @@ import {
 } from "../../../config/sessions/session-accessor.sqlite-scope.js";
 import { replaceTranscriptEvents } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { waitForSessionTranscriptIndexReconcile } from "../../../config/sessions/session-transcript-reconcile.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { captureSessionMemoryTranscript } from "./capture.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-memory-capture-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-memory-capture-");
 
 function message(id: string, parentId: string | null, role: string, content = id) {
   return { type: "message", id, parentId, message: { role, content } };
@@ -40,7 +40,7 @@ describe("session memory capture", () => {
       if (repair) {
         const options = toDatabaseOptions(resolveSqliteTranscriptReadScope(scope));
         await waitForSessionTranscriptIndexReconcile(options);
-        const { db } = openAurotroneAgentDatabase(options);
+        const { db } = openMaxAgentDatabase(options);
         db.prepare(
           "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
         ).run(scope.sessionId);
@@ -96,7 +96,7 @@ describe("session memory capture", () => {
       [
         {
           ...message("restricted", null, "user"),
-          message: { role: "user", content: "restricted", __aurotrone: { senderIsOwner: false } },
+          message: { role: "user", content: "restricted", __max: { senderIsOwner: false } },
         },
         control("compaction", "compact", "restricted", { summary: "summary" }),
         message("chosen", "compact", "assistant"),

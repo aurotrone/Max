@@ -29,7 +29,7 @@ export function scriptFiles(root: string) {
 export function cleanRunnerEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env = testRunnerFixtureEnv();
   for (const key of Object.keys(env)) {
-    if (key.startsWith("VITEST") || key.startsWith("AUROTRONE_")) {
+    if (key.startsWith("VITEST") || key.startsWith("MAX_")) {
       delete env[key];
     }
   }

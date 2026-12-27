@@ -60,6 +60,6 @@ export function childResult(
       })),
     ),
     startedScenarioIds: scenarios.map(({ id }) => id),
-    runtimeParityCell: runtimeCell(params?.forcedRuntime ?? "aurotrone"),
+    runtimeParityCell: runtimeCell(params?.forcedRuntime ?? "max"),
   };
 }

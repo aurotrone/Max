@@ -20,7 +20,7 @@ const expectIsolated = (name: string) =>
 beforeEach(() => {
   root = tempDirs.make("read-routing-");
   fs.mkdirSync(file("state"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", file("state"));
+  vi.stubEnv("MAX_STATE_DIR", file("state"));
   vi.spyOn(command, "runCommandBuffered").mockResolvedValue({
     ...exited,
     stdout: serialize({ buffer: Buffer.from("isolated bytes") }),
@@ -57,7 +57,7 @@ it.each([false, true])("isolates aliased state (root: %s)", async (rootAlias) =>
   fs.symlinkSync(file("state"), file("alias"), process.platform === "win32" ? "junction" : "dir");
   write("state/custom-storage");
   if (rootAlias) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", file("alias"));
+    vi.stubEnv("MAX_STATE_DIR", file("alias"));
   }
   await expectIsolated(rootAlias ? "state/custom-storage" : "alias/custom-storage");
 });

@@ -18,7 +18,7 @@ import { stageManagedHandoffRuntime } from "../../infra/update-managed-service-h
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { withUpdateCommandExecutor as withExecutor } from "./update-command-executor.js";
@@ -41,7 +41,7 @@ import { withUpdateCommandRecoveryUnwind as withRecovery } from "./update-comman
 const fixture = useExecutorFixture("update-terminal-triage-", { restoreEnv: true });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each([
@@ -52,9 +52,9 @@ it.each([
   const { root, control: temporary } = fixture();
   const diagnosticDir = path.join(root, "diagnostics");
   await fs.mkdir(diagnosticDir, { mode: 0o700 });
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "state", "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "1");
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "state", "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", "1");
   const metadata = path.join(root, "handoff.json");
   vi.stubEnv(CONTROL_PLANE_UPDATE_SENTINEL_META_ENV, metadata);
   const env = { ...process.env };

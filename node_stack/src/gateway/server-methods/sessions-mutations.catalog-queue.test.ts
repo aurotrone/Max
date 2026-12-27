@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { loadPublishedPreparedModelCatalogOwnerSnapshot } from "../../agents/prepared-model-catalog.js";
@@ -11,7 +11,7 @@ import {
 } from "../../agents/prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
-import { setRuntimeConfigSnapshot, type AurotroneConfig } from "../../config/config.js";
+import { setRuntimeConfigSnapshot, type MaxConfig } from "../../config/config.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import {
@@ -27,12 +27,12 @@ import {
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { loadGatewayModelCatalog as loadActualGatewayModelCatalog } from "../server-model-catalog.js";
 import { SessionMutationAuthorizationChangedError } from "../session-mutation-authorization-error.js";
@@ -63,9 +63,9 @@ const unexpectedFailure = {
   retryable: true,
 };
 
-function inState(run: (state: AurotroneTestState) => Promise<void>, prepare = true) {
+function inState(run: (state: MaxTestState) => Promise<void>, prepare = true) {
   return () =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       if (prepare) {
         await captureRuntimeConfigAsyncReader()();
       }
@@ -88,22 +88,22 @@ function pausedCatalog(calls = 1) {
 
 afterEach(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
 const patchContext = (
   load: GatewayRequestContext["loadGatewayModelCatalog"],
-  cfg: AurotroneConfig = { agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } } },
+  cfg: MaxConfig = { agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } } },
 ) => createSessionMutationContext(cfg, load);
 
-async function modelContext(state: AurotroneTestState, store: string) {
+async function modelContext(state: MaxTestState, store: string) {
   const model = makeProviderModelFixture<"openai-completions">({
     provider: "openai",
     id: "gpt-5.6-sol",
     api: "openai-completions",
     baseUrl: "https://fixture.invalid/v1",
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     models: {
       providers: {
         openai: {
@@ -326,7 +326,7 @@ test.each(["identity", "label", "alias", "cleared-selection"] as const)(
       await seedEntry(storedKey, "main", existing);
       await seedEntry(otherKey, "main", { sessionId: "other" });
       const { entered, catalog, load } = pausedCatalog();
-      const cfg: AurotroneConfig | undefined =
+      const cfg: MaxConfig | undefined =
         change === "alias"
           ? { session: { mainKey: "work" }, agents: { entries: { main: {} } } }
           : undefined;

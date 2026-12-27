@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAgentDir, resolveDefaultAgentId } from "../../agents/agent-scope.js";
 import {
@@ -6,7 +6,7 @@ import {
   replaceRuntimeAuthProfileStoreSnapshots,
   type AuthProfileStore,
 } from "../../agents/auth-profiles.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { UsageSummary } from "../../infra/provider-usage.types.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
@@ -40,7 +40,7 @@ import {
 import { getProviderUsageRuntimeSnapshot } from "./provider-usage-runtime.js";
 import { invokeUsage, usageClient, usageReply } from "./usage.test-support.js";
 
-const config: AurotroneConfig = { agents: { entries: { main: {} } } };
+const config: MaxConfig = { agents: { entries: { main: {} } } };
 const statusClient = usageClient();
 const refreshingCapableClient = {
   ...statusClient,

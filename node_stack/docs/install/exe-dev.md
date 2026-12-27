@@ -1,12 +1,12 @@
 ---
-summary: "Run Aurotrone Gateway on exe.dev (VM + HTTPS proxy) for remote access"
+summary: "Run Max Gateway on exe.dev (VM + HTTPS proxy) for remote access"
 read_when:
   - You want a cheap always-on Linux host for the Gateway
   - You want remote Control UI access without running your own VPS
 title: "exe.dev"
 ---
 
-**Goal:** Aurotrone Gateway running on an [exe.dev](https://exe.dev) VM, reachable at `https://<vm-name>.exe.xyz`.
+**Goal:** Max Gateway running on an [exe.dev](https://exe.dev) VM, reachable at `https://<vm-name>.exe.xyz`.
 
 This guide assumes exe.dev's default **exeuntu** image. Map packages accordingly on other distros.
 
@@ -17,18 +17,18 @@ This guide assumes exe.dev's default **exeuntu** image. Map packages accordingly
 
 ## Beginner quick path
 
-1. Open [https://exe.new/aurotrone](https://exe.new/aurotrone)
+1. Open [https://exe.new/max](https://exe.new/max)
 2. Fill in your auth key/token as needed
 3. Click "Agent" next to your VM and wait for Shelley to finish provisioning
 4. Open `https://<vm-name>.exe.xyz/` and authenticate with the configured shared secret (token auth by default; password auth also works if you switch `gateway.auth.mode`)
-5. Approve pending device pairing requests with `aurotrone devices approve <requestId>`
+5. Approve pending device pairing requests with `max devices approve <requestId>`
 
 ## Automated install with Shelley
 
-Shelley, exe.dev's agent, can install Aurotrone from a prompt:
+Shelley, exe.dev's agent, can install Max from a prompt:
 
 ```text
-Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-interactive and accept-risk flags for aurotrone onboarding. Add the supplied auth or token as needed. Configure nginx to forward from the default port 18789 to the root location on the default enabled site config, making sure to enable Websocket support. Set gateway.controlUi.allowedOrigins to the exact https://<vm-name>.exe.xyz origin, and set gateway.trustedProxies to ["127.0.0.1"] because nginx connects to the Gateway over loopback and overwrites X-Forwarded-For. Pairing is done by "aurotrone devices list" and "aurotrone devices approve <request id>". Make sure the dashboard shows that Aurotrone's health is OK. exe.dev handles forwarding from port 8000 to port 80/443 and HTTPS for us, so the final "reachable" should be <vm-name>.exe.xyz, without port specification.
+Set up Max (https://docs.max.ai/install) on this VM. Use the non-interactive and accept-risk flags for max onboarding. Add the supplied auth or token as needed. Configure nginx to forward from the default port 18789 to the root location on the default enabled site config, making sure to enable Websocket support. Set gateway.controlUi.allowedOrigins to the exact https://<vm-name>.exe.xyz origin, and set gateway.trustedProxies to ["127.0.0.1"] because nginx connects to the Gateway over loopback and overwrites X-Forwarded-For. Pairing is done by "max devices list" and "max devices approve <request id>". Make sure the dashboard shows that Max's health is OK. exe.dev handles forwarding from port 8000 to port 80/443 and HTTPS for us, so the final "reachable" should be <vm-name>.exe.xyz, without port specification.
 ```
 
 ## Manual installation
@@ -48,7 +48,7 @@ Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-int
     ```
 
     <Tip>
-    Keep this VM **stateful**. Aurotrone stores `aurotrone.json`, shared and per-agent SQLite auth stores, sessions, and channel/provider state under `~/.aurotrone/`, plus the workspace under `~/.aurotrone/workspace/`.
+    Keep this VM **stateful**. Max stores `max.json`, shared and per-agent SQLite auth stores, sessions, and channel/provider state under `~/.max/`, plus the workspace under `~/.max/workspace/`.
     </Tip>
 
   </Step>
@@ -60,9 +60,9 @@ Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-int
     ```
   </Step>
 
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     ```bash
-    curl -fsSL https://aurotrone.ai/install.sh | bash
+    curl -fsSL https://max.ai/install.sh | bash
     ```
   </Step>
 
@@ -99,7 +99,7 @@ Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-int
     }
     ```
 
-    Overwrite forwarding headers instead of preserving client-supplied chains. Aurotrone trusts forwarded IP metadata only from explicitly configured proxies, and append-style `X-Forwarded-For` chains are treated as a hardening risk.
+    Overwrite forwarding headers instead of preserving client-supplied chains. Max trusts forwarded IP metadata only from explicitly configured proxies, and append-style `X-Forwarded-For` chains are treated as a hardening risk.
 
   </Step>
 
@@ -107,36 +107,36 @@ Set up Aurotrone (https://docs.aurotrone.ai/install) on this VM. Use the non-int
     Configure the exact public origin and trust only the loopback nginx hop:
 
     ```bash
-    aurotrone config set gateway.controlUi.allowedOrigins '["https://<vm-name>.exe.xyz"]' --strict-json
-    aurotrone config set gateway.trustedProxies '["127.0.0.1"]' --strict-json
-    aurotrone gateway restart
+    max config set gateway.controlUi.allowedOrigins '["https://<vm-name>.exe.xyz"]' --strict-json
+    max config set gateway.trustedProxies '["127.0.0.1"]' --strict-json
+    max gateway restart
     ```
 
     The browser origin check rejects public hostnames that are not allowed. The proxy
-    allowlist lets Aurotrone use nginx's overwritten `X-Forwarded-For` value
+    allowlist lets Max use nginx's overwritten `X-Forwarded-For` value
     instead of treating every request as if it originated from the loopback
     proxy. Keep this list limited to proxies you control.
 
   </Step>
 
-  <Step title="Access Aurotrone and approve devices">
+  <Step title="Access Max and approve devices">
     Open `https://<vm-name>.exe.xyz/` (see the Control UI output from onboarding). If it prompts for auth, paste the configured shared secret from the VM.
 
-    This guide uses token auth by default, so run `aurotrone gateway auth-token --show` in an interactive terminal to retrieve the configured token. If no token is configured, generate one with `aurotrone doctor --generate-gateway-token` and restart the Gateway. If you switched the gateway to password auth, use `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD` instead.
+    This guide uses token auth by default, so run `max gateway auth-token --show` in an interactive terminal to retrieve the configured token. If no token is configured, generate one with `max doctor --generate-gateway-token` and restart the Gateway. If you switched the gateway to password auth, use `gateway.auth.password` / `MAX_GATEWAY_PASSWORD` instead.
 
-    Approve devices with `aurotrone devices list` and `aurotrone devices approve <requestId>`. When in doubt, use Shelley from your browser.
+    Approve devices with `max devices list` and `max devices approve <requestId>`. When in doubt, use Shelley from your browser.
 
   </Step>
 </Steps>
 
 ## Remote channel setup
 
-For remote hosts, prefer one `config patch` call over many SSH calls to `config set`. Keep real tokens in the VM environment or `~/.aurotrone/.env`, and put only SecretRefs in `aurotrone.json`. See [Secrets management](/gateway/secrets) for the full SecretRef contract.
+For remote hosts, prefer one `config patch` call over many SSH calls to `config set`. Keep real tokens in the VM environment or `~/.max/.env`, and put only SecretRefs in `max.json`. See [Secrets management](/gateway/secrets) for the full SecretRef contract.
 
 On the VM, make the service environment contain the secrets it needs:
 
 ```bash
-cat >> ~/.aurotrone/.env <<'EOF'
+cat >> ~/.max/.env <<'EOF'
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_APP_TOKEN=xapp-...
 DISCORD_BOT_TOKEN=...
@@ -147,7 +147,7 @@ EOF
 From your local machine, create a patch file and pipe it to the VM:
 
 ```json5
-// aurotrone.remote.patch.json5
+// max.remote.patch.json5
 {
   secrets: {
     providers: {
@@ -183,15 +183,15 @@ From your local machine, create a patch file and pipe it to the VM:
 ```
 
 ```bash
-ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin --dry-run' < ./aurotrone.remote.patch.json5
-ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin' < ./aurotrone.remote.patch.json5
-ssh <vm-name>.exe.xyz 'aurotrone gateway restart && aurotrone health'
+ssh <vm-name>.exe.xyz 'max config patch --stdin --dry-run' < ./max.remote.patch.json5
+ssh <vm-name>.exe.xyz 'max config patch --stdin' < ./max.remote.patch.json5
+ssh <vm-name>.exe.xyz 'max gateway restart && max health'
 ```
 
 Use `--replace-path` when a nested allowlist should become exactly the patch value, for example replacing a Discord channel allowlist:
 
 ```bash
-ssh <vm-name>.exe.xyz 'aurotrone config patch --stdin --replace-path "channels.discord.guilds[\"123\"].channels"' < ./discord.patch.json5
+ssh <vm-name>.exe.xyz 'max config patch --stdin --replace-path "channels.discord.guilds[\"123\"].channels"' < ./discord.patch.json5
 ```
 
 See [Discord](/channels/discord) and [Slack](/channels/slack) for full channel config reference.
@@ -203,7 +203,7 @@ exe.dev handles authentication for remote access. By default, HTTP traffic from 
 ## Updating
 
 ```bash
-aurotrone update
+max update
 ```
 
 See [Updating](/install/updating) for channel switches and manual recovery.

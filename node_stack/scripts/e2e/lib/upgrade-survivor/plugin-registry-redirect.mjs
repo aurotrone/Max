@@ -1,5 +1,5 @@
-const registryValue = process.env.AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY?.trim();
-const redirectCore = process.env.AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE === "1";
+const registryValue = process.env.MAX_UPGRADE_SURVIVOR_NPM_REGISTRY?.trim();
+const redirectCore = process.env.MAX_UPGRADE_SURVIVOR_NPM_REGISTRY_CORE === "1";
 
 if (registryValue) {
   const registry = new URL(registryValue);
@@ -12,7 +12,7 @@ if (registryValue) {
     registry.search ||
     registry.hash
   ) {
-    throw new Error("AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY must be a loopback HTTP(S) origin");
+    throw new Error("MAX_UPGRADE_SURVIVOR_NPM_REGISTRY must be a loopback HTTP(S) origin");
   }
 
   const originalFetch = globalThis.fetch.bind(globalThis);
@@ -29,8 +29,8 @@ if (registryValue) {
     if (
       requestUrl.origin !== "https://registry.npmjs.org" ||
       !(
-        decodedPath.startsWith("/@aurotrone/") ||
-        (redirectCore && (decodedPath === "/aurotrone" || decodedPath.startsWith("/aurotrone/")))
+        decodedPath.startsWith("/@max/") ||
+        (redirectCore && (decodedPath === "/max" || decodedPath.startsWith("/max/")))
       )
     ) {
       return originalFetch(input, init);

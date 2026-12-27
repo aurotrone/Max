@@ -3,18 +3,18 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { disposeSessionReadContexts } from "../session-read-contexts.test-support.js";
 import { deletePersistentSessionStoreRows } from "../test/persistent-session-store.test-support.js";
 import { flushPendingSessionsChangedEvents } from "./session-change-event.js";
 
 export function setupSessionMutationState() {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeAll(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true });
+    state = await createMaxTestState({ scenario: "minimal", prepareProfileCatalog: true });
   });
   beforeEach(async () => {
     state.applyEnv();
@@ -34,7 +34,7 @@ export function setupSessionMutationState() {
     });
     await drainSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   });
-  return async (run: (state: AurotroneTestState) => Promise<void>) => {
+  return async (run: (state: MaxTestState) => Promise<void>) => {
     const work = new AsyncWorkScope();
     try {
       await work.track(() => run(state));

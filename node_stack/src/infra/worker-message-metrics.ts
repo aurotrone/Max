@@ -171,7 +171,7 @@ function recordAuthorityPayload(
 }
 
 const counters = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerMessageMetrics"),
+  Symbol.for("max.workerMessageMetrics"),
   () => new Map<WorkerMessageKind, Partial<Record<WorkerMessageDirection, WorkerMessageMetric>>>(),
 );
 

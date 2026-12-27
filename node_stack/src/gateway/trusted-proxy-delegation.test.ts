@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayConfigSchema } from "../config/zod-schema.gateway.js";
 import { captureGatewayAuthPolicy, isGatewayAuthPolicyCurrent } from "./auth-policy.js";
 import {
@@ -23,7 +23,7 @@ function fixture() {
   const key = randomBytes(32).toString("hex");
   writeFileSync(credentialFile, key, { mode: 0o600 });
   const subject = `oce:v1:${"a".repeat(64)}`;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       auth: {
         mode: "trusted-proxy",
@@ -40,7 +40,7 @@ function fixture() {
   const headers = {
     "x-occ-identity": subject,
     "x-occ-browser-key": key,
-    "x-aurotrone-scopes": "operator.sessions.write",
+    "x-max-scopes": "operator.sessions.write",
     "x-forwarded-for": "203.0.113.10",
     "x-forwarded-proto": "https",
   };
@@ -109,8 +109,8 @@ it("refuses invalid delegation and alternate credentials", async () => {
     request({ "x-occ-identity": "oce:v1:malformed" }),
     request({ "x-occ-identity": `${subject}, ${subject}` }),
     request({ "x-occ-browser-key": `${key}, ${key}` }),
-    request({ "x-aurotrone-scopes": "operator.admin,operator.sessions.write" }),
-    request({ "x-aurotrone-scopes": undefined }),
+    request({ "x-max-scopes": "operator.admin,operator.sessions.write" }),
+    request({ "x-max-scopes": undefined }),
     request({}, "203.0.113.20"),
   ];
   for (const req of cases) {
@@ -147,7 +147,7 @@ it("refuses invalid delegation and alternate credentials", async () => {
       req: request({
         "x-occ-identity": "static@example.test",
         "x-occ-browser-key": undefined,
-        "x-aurotrone-scopes": undefined,
+        "x-max-scopes": undefined,
       }),
       trustedProxies: cfg.gateway?.trustedProxies,
     }),

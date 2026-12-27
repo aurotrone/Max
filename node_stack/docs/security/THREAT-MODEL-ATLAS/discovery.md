@@ -1,8 +1,8 @@
 ---
-summary: "Aurotrone discovery threats (AML.TA0008): T-DISC-001, T-DISC-002"
+summary: "Max discovery threats (AML.TA0008): T-DISC-001, T-DISC-002"
 title: "Discovery (AML.TA0008)"
 read_when:
-  - Reviewing discovery threats against an Aurotrone deployment
+  - Reviewing discovery threats against an Max deployment
   - Working on mitigations for T-DISC-001, T-DISC-002
 ---
 

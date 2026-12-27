@@ -2,30 +2,30 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../src/config/io.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { upsertSessionEntry } from "../src/plugin-sdk/session-store-runtime.js";
-import { closeAurotroneAgentDatabasesForTest } from "../src/plugin-sdk/sqlite-runtime-testing.js";
+import { closeMaxAgentDatabasesForTest } from "../src/plugin-sdk/sqlite-runtime-testing.js";
 import { seedInstalledPluginIndex } from "../src/plugins/test-helpers/installed-plugin-index.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const PLUGIN_ID = "codex";
 const SESSION_KEY = "agent:main:copied-codex-session";
 const VISIBLE_REPLY = "COPIED_CODEX_SESSION_RESUMED";
 const TEST_TIMEOUT_MS = 120_000;
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 
 afterEach(async () => {
   await Promise.all(instances.splice(0).map(async (instance) => await instance.cleanup()));
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
-function buildCopiedStateConfig(enabled: boolean | undefined): AurotroneConfig {
+function buildCopiedStateConfig(enabled: boolean | undefined): MaxConfig {
   const { config: provider } = buildMockOpenAiResponsesProvider(
     "https://example.invalid/v1",
     "proof-model",
@@ -46,12 +46,12 @@ function buildCopiedStateConfig(enabled: boolean | undefined): AurotroneConfig {
   };
 }
 
-async function installCodexHarnessFixture(stateDir: string, config: AurotroneConfig): Promise<void> {
+async function installCodexHarnessFixture(stateDir: string, config: MaxConfig): Promise<void> {
   const pluginDir = path.join(stateDir, "extensions", PLUGIN_ID);
   await fs.mkdir(pluginDir, { recursive: true });
   const writeMetadata = (name: string, value: unknown) =>
     fs.writeFile(path.join(pluginDir, name), JSON.stringify(value));
-  await writeMetadata("aurotrone.plugin.json", {
+  await writeMetadata("max.plugin.json", {
     id: PLUGIN_ID,
     name: "Copied Codex session proof",
     activation: { onStartup: false, onAgentHarnesses: [PLUGIN_ID] },
@@ -61,11 +61,11 @@ async function installCodexHarnessFixture(stateDir: string, config: AurotroneCon
     name: "@example/copied-codex-session-proof",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
   await fs.writeFile(
     path.join(pluginDir, "index.js"),
-    `import { createAgentHarnessAssistantMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+    `import { createAgentHarnessAssistantMessage } from "max/plugin-sdk/agent-harness-attempt-runtime";
 export default {
       id: "codex",
       register(api) {
@@ -154,14 +154,14 @@ it.each([
         });
       }
     }
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "copied-codex-session-resume",
       config,
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        ...(cron ? { AUROTRONE_SKIP_CRON: undefined } : {}),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        ...(cron ? { MAX_SKIP_CRON: undefined } : {}),
       },
     });
     instances.push(instance);
@@ -181,7 +181,7 @@ it.each([
         agentHarnessId: "codex",
       },
     });
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     await instance.startGateway();
     const client = await connectProofClient(instance, { requestTimeoutMs: 30_000 });
@@ -230,7 +230,7 @@ it.each([
         await expect(request).rejects.toThrow(
           `Agent harness runtime "codex" is unavailable. (reason=${unavailableReason}, ownerPluginId=codex)`,
         );
-        await expect(request).rejects.toThrow('Run "aurotrone doctor --fix"');
+        await expect(request).rejects.toThrow('Run "max doctor --fix"');
         return;
       }
       expect(await request).toMatchObject({

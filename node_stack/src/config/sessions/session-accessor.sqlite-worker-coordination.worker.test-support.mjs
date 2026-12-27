@@ -8,9 +8,9 @@ const { runWithSqliteMutationWorkerCoordination } =
   await import("./session-accessor.sqlite-worker-coordination.ts");
 const { acquireGatewayStateOwner } = await import("../../infra/gateway-state-owner.ts");
 const { readGatewayLockProcessNamespace } = await import("../../infra/gateway-lock-payload.ts");
-const { claimAurotroneAgentDatabaseLease, releaseAurotroneAgentDatabaseLease } =
-  await import("../../state/aurotrone-agent-db-lease.ts");
-const { closeAurotroneStateDatabase } = await import("../../state/aurotrone-state-db.ts");
+const { claimMaxAgentDatabaseLease, releaseMaxAgentDatabaseLease } =
+  await import("../../state/max-agent-db-lease.ts");
+const { closeMaxStateDatabase } = await import("../../state/max-state-db.ts");
 const [coordination] = await once(parentPort, "message");
 const execute = () =>
   runWithSqliteMutationWorkerCoordination(
@@ -18,14 +18,14 @@ const execute = () =>
     { agentId: workerData.operation, path: workerData.agentPath },
     async (options) => {
       if (workerData.operation === "hold") {
-        const stateDir = coordination.stateContext.environment.AUROTRONE_STATE_DIR;
+        const stateDir = coordination.stateContext.environment.MAX_STATE_DIR;
         const owner = acquireGatewayStateOwner({
           databasePath: coordination.databasePath,
           payload: {
             pid: process.pid,
             processNamespace: readGatewayLockProcessNamespace(),
             createdAt: new Date().toISOString(),
-            configPath: path.join(stateDir, "aurotrone.json"),
+            configPath: path.join(stateDir, "max.json"),
             stateDir,
             role: "gateway",
           },
@@ -38,21 +38,21 @@ const execute = () =>
           owner.release();
         }
       } else if (workerData.operation === "create-quarantine") {
-        const { ensureAurotroneQuarantineStore } =
-          await import("../../state/aurotrone-quarantine-store.ts");
-        ensureAurotroneQuarantineStore(options.env);
+        const { ensureMaxQuarantineStore } =
+          await import("../../state/max-quarantine-store.ts");
+        ensureMaxQuarantineStore(options.env);
         parentPort.postMessage("created", []);
       } else if (workerData.operation === "cold-quarantine") {
-        const { openAurotroneStateDatabase, runAurotroneStateWriteTransaction } =
-          await import("../../state/aurotrone-state-db.ts");
-        const { readAurotroneDatabaseQuarantineFailure } =
-          await import("../../state/aurotrone-quarantine-store.ts");
-        const database = openAurotroneStateDatabase({ env: options.env });
-        runAurotroneStateWriteTransaction(
+        const { openMaxStateDatabase, runMaxStateWriteTransaction } =
+          await import("../../state/max-state-db.ts");
+        const { readMaxDatabaseQuarantineFailure } =
+          await import("../../state/max-quarantine-store.ts");
+        const database = openMaxStateDatabase({ env: options.env });
+        runMaxStateWriteTransaction(
           () => {
             parentPort.postMessage("held", []);
             Atomics.wait(new Int32Array(workerData.release), 0, 0);
-            const failure = readAurotroneDatabaseQuarantineFailure("agent", workerData.agentPath, {
+            const failure = readMaxDatabaseQuarantineFailure("agent", workerData.agentPath, {
               env: options.env,
             });
             if (failure) {
@@ -61,12 +61,12 @@ const execute = () =>
           },
           { database, env: options.env },
         );
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
         parentPort.postMessage("checked", []);
       } else {
-        const lease = claimAurotroneAgentDatabaseLease(options);
-        releaseAurotroneAgentDatabaseLease(lease, { env: options.env });
-        closeAurotroneStateDatabase();
+        const lease = claimMaxAgentDatabaseLease(options);
+        releaseMaxAgentDatabaseLease(lease, { env: options.env });
+        closeMaxStateDatabase();
         parentPort.postMessage("claimed", []);
       }
     },

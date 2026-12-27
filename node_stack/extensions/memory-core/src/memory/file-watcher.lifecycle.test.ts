@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryFileWatcher, type MemoryFileWatcherOptions } from "./file-watcher.js";
 import { MemoryWatchPolicy } from "./watch-policy.js";
@@ -12,8 +12,8 @@ const observer = await vi.hoisted(async () => {
   const { createMemoryObservationHarness } = await import("./watcher-test-support.js");
   return createMemoryObservationHarness();
 });
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 const warnings = vi.hoisted(() => vi.fn());
@@ -23,8 +23,8 @@ const calls = (...spies: { mock: { calls: unknown[] } }[]) =>
 function unavailable(entry: Observation, operation: "scan" | "watch", error: Error, code?: string) {
   entry.health({ state: "unavailable", failure: { operation, error, code } });
 }
-vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (original) => {
-  const actual = await original<typeof import("aurotrone/plugin-sdk/diagnostic-runtime")>();
+vi.mock("max/plugin-sdk/diagnostic-runtime", async (original) => {
+  const actual = await original<typeof import("max/plugin-sdk/diagnostic-runtime")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({
@@ -35,14 +35,14 @@ vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (original) => {
 });
 
 describe("Memory observation lifecycle", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
   const owners: MemoryFileWatcher[] = [];
   beforeEach(async () => {
     observer.reset();
     warnings.mockClear();
     vi.stubEnv("CHOKIDAR_USEPOLLING", "false");
     vi.stubEnv("CHOKIDAR_INTERVAL", undefined);
-    state = await createAurotroneTestState({ label: "memory-observation" });
+    state = await createMaxTestState({ label: "memory-observation" });
     await fs.mkdir(path.join(state.workspaceDir, "memory"));
     vi.useFakeTimers();
   });
@@ -694,8 +694,8 @@ describe("Memory observation lifecycle", () => {
     async (mode) => {
       vi.stubEnv("CHOKIDAR_USEPOLLING", mode === "poll" ? "true" : "false");
       vi.stubEnv("CHOKIDAR_INTERVAL", "40");
-      vi.stubEnv("AUROTRONE_PROFILE", "research");
-      vi.stubEnv("AUROTRONE_CONTAINER_HINT", "");
+      vi.stubEnv("MAX_PROFILE", "research");
+      vi.stubEnv("MAX_CONTAINER_HINT", "");
       await fs.mkdir(state.path("extra-parent", "notes"), { recursive: true });
       const { watcher } = await start({ extraPaths: [state.path("extra-parent", "notes")] });
       expect(observer.observations).toHaveLength(2);
@@ -721,7 +721,7 @@ describe("Memory observation lifecycle", () => {
       );
       expect(message).toContain("memory.search.extraPaths");
       expect(message).toContain("restart the Gateway");
-      expect(message).toContain("aurotrone --profile research memory index --force --agent main");
+      expect(message).toContain("max --profile research memory index --force --agent main");
       first!.health(facts(5_000));
       second!.health(facts(5_000));
       expect(warnings).toHaveBeenCalledOnce();

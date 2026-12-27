@@ -1,5 +1,5 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -344,8 +344,8 @@ describe("WorkboardView", () => {
     const addListener = vi.spyOn(document, "addEventListener");
     renderView();
     const status = expectDefined(
-      container.querySelector<HTMLElement>("aurotrone-workboard-session-status"),
-      "aurotrone-workboard-session-status",
+      container.querySelector<HTMLElement>("max-workboard-session-status"),
+      "max-workboard-session-status",
     );
     expect(status.textContent).toContain("Queued");
     expect(container.querySelector(".workboard-card__session-marker")).toBeNull();

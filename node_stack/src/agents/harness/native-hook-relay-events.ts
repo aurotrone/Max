@@ -1,5 +1,5 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { listAgentToolResultMiddlewareRegistrations } from "../../plugins/agent-tool-result-middleware.js";
 import { getGlobalHookRunnerRegistry } from "../../plugins/hook-runner-global-state.js";
 import { getGlobalHookRunner, hasGlobalHooks } from "../../plugins/hook-runner-global.js";
@@ -117,7 +117,7 @@ export async function processNativeHookRelayInvocation(params: {
 }
 
 const UNSUPPORTED_CODEX_REWRITE =
-  "Aurotrone tool policy rewrote Codex native tool input that Codex cannot apply; refusing original request. Only `command` can change for Bash and apply_patch. MCP arguments must be a JSON object within plugin hook limits, and the rewrite must not contain a number that JavaScript parsing altered.";
+  "Max tool policy rewrote Codex native tool input that Codex cannot apply; refusing original request. Only `command` can change for Bash and apply_patch. MCP arguments must be a JSON object within plugin hook limits, and the rewrite must not contain a number that JavaScript parsing altered.";
 
 async function runNativeHookRelayPreToolUse(
   params: Parameters<typeof processNativeHookRelayInvocation>[0],
@@ -194,7 +194,7 @@ async function runNativeHookRelayPreToolUse(
   ) {
     if (approvalMode === "report") {
       return codexNativeHookRelayResponseCodec.renderPreToolUseBlockResponse(
-        "Aurotrone tool policy rewrote Codex app-server approval params; refusing original request.",
+        "Max tool policy rewrote Codex app-server approval params; refusing original request.",
       );
     }
     updatedInput = resolveCodexUpdatedToolInput({

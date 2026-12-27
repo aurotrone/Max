@@ -1,8 +1,8 @@
 import {
   asNullableRecord as asConfigRecord,
   isRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import type { Result } from "@aurotrone/normalization-core/result";
+} from "@max/normalization-core/record-coerce";
+import type { Result } from "@max/normalization-core/result";
 import { createDeferredCore, type Deferred } from "../../../../src/shared/deferred.js";
 import type { GatewayBrowserClient, GatewayHelloOk } from "../../api/gateway.ts";
 import type { ConfigSnapshot, ConfigUiHints } from "../../api/types.ts";

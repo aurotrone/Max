@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from "node:http";
 import { json as readJson } from "node:stream/consumers";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { defaultLlmRuntime } from "@max/ai/internal/runtime";
 import { expect, it } from "vitest";
 import type { Context } from "../../llm/types.js";
 import { createAssistantMessageEventStream } from "../../llm/utils/event-stream.js";
@@ -58,7 +58,7 @@ it.each(["deepseek-v4-pro", "mimo-v2.5-pro"])(
       model,
     );
     await agent.streamFn(model, { messages: [] });
-    expect(headers).toMatchObject({ "X-Title": "Aurotrone", "HTTP-Referer": "https://aurotrone.ai" });
+    expect(headers).toMatchObject({ "X-Title": "Max", "HTTP-Referer": "https://max.ai" });
     expect(payload).toMatchObject({
       thinking: { type: "enabled" },
       reasoning_effort: "high",
@@ -126,8 +126,8 @@ it("sends provider-owned attribution for embedded and simple completions", async
     expect(requests).toHaveLength(2);
     for (const [index, { headers, body }] of requests.entries()) {
       expect(headers, index === 0 ? "embedded" : "simple").toMatchObject({
-        "http-referer": "https://aurotrone.ai",
-        "x-title": "Aurotrone",
+        "http-referer": "https://max.ai",
+        "x-title": "Max",
         "x-custom": "kept",
       });
       expect(body).toMatchObject({ model: model.id, stream: true });

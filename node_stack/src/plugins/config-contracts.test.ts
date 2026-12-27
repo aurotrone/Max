@@ -5,7 +5,7 @@ import { createPluginManifestRecordFixture } from "./plugin-metadata.test-suppor
 const mocks = vi.hoisted(() => {
   const loadManifestRegistry = vi.fn();
   return {
-    discoverAurotronePlugins: vi.fn(() => ({ candidates: [], diagnostics: [] })),
+    discoverMaxPlugins: vi.fn(() => ({ candidates: [], diagnostics: [] })),
     findBundledPluginMetadataById: vi.fn(),
     loadBundledManifestRegistry: vi.fn(),
     loadPluginManifestRegistryForInstalledIndex: loadManifestRegistry,
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("./discovery.js", () => ({
-  discoverAurotronePlugins: mocks.discoverAurotronePlugins,
+  discoverMaxPlugins: mocks.discoverMaxPlugins,
 }));
 
 vi.mock("./bundled-plugin-metadata.js", () => ({
@@ -54,9 +54,9 @@ function createRegistry(
             id,
             origin,
             configContracts,
-            source: `/tmp/${id}/aurotrone.plugin.json`,
+            source: `/tmp/${id}/max.plugin.json`,
             rootDir: `/tmp/${id}`,
-            manifestPath: `/tmp/${id}/aurotrone.plugin.json`,
+            manifestPath: `/tmp/${id}/max.plugin.json`,
           }),
         ]
       : [],
@@ -82,7 +82,7 @@ function expectContracts(
 
 describe("resolvePluginConfigContractsById", () => {
   beforeEach(() => {
-    mocks.discoverAurotronePlugins.mockReset().mockReturnValue({ candidates: [], diagnostics: [] });
+    mocks.discoverMaxPlugins.mockReset().mockReturnValue({ candidates: [], diagnostics: [] });
     mocks.findBundledPluginMetadataById.mockReset();
     mocks.loadBundledManifestRegistry.mockReset().mockReturnValue(createRegistry());
     mocks.loadPluginManifestRegistryForInstalledIndex.mockReset().mockReturnValue(createRegistry());
@@ -103,7 +103,7 @@ describe("resolvePluginConfigContractsById", () => {
       tokenContract,
     );
     expect(mocks.loadPluginManifestRegistryForPluginRegistry).not.toHaveBeenCalled();
-    expect(mocks.discoverAurotronePlugins).not.toHaveBeenCalled();
+    expect(mocks.discoverMaxPlugins).not.toHaveBeenCalled();
     expect(mocks.loadBundledManifestRegistry).not.toHaveBeenCalled();
     expect(mocks.findBundledPluginMetadataById).not.toHaveBeenCalled();
   });

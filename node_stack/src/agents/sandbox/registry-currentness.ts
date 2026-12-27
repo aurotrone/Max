@@ -1,6 +1,6 @@
-import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { registerMaxStateDatabaseAsyncResource } from "../../state/max-state-db-cache.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import { sandboxRegistryPublication } from "./registry-publication.js";
 import {
   assertSandboxRegistryGenerationCurrent,
@@ -53,7 +53,7 @@ sandboxRegistryPublication.subscribeFacts((change) => {
   }
 });
 
-registerAurotroneStateDatabaseAsyncResource({
+registerMaxStateDatabaseAsyncResource({
   async close(identity) {
     if (identity) {
       databases.delete(identity.key);
@@ -63,7 +63,7 @@ registerAurotroneStateDatabaseAsyncResource({
   },
 });
 
-export function captureSandboxRegistryFacts(context: AurotroneStateWorkerContext) {
+export function captureSandboxRegistryFacts(context: MaxStateWorkerContext) {
   const facts = factsFor(context.admission.identity.key);
   const revision = facts.revision;
   return <T extends Entry>(kind: Kind, entries: T[]): T[] => {
@@ -83,7 +83,7 @@ function currentFact(
   kind: Kind,
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
 ) {
-  const { admission } = captureAurotroneStateReadWorkerContext(options);
+  const { admission } = captureMaxStateReadWorkerContext(options);
   admission.assertCurrent();
   return databases.get(admission.identity.key)?.entries.get(keyFor(kind, entry.containerName));
 }

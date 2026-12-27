@@ -1,14 +1,14 @@
-import * as embeddingSdk from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import * as embeddingSdk from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { runGeminiEmbeddingBatches } from "./embedding-batch.js";
 import type { GeminiEmbeddingClient } from "./embedding-provider.js";
 import { geminiMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
 
-vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
+vi.mock("max/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")>();
+    await importOriginal<typeof import("max/plugin-sdk/memory-core-host-engine-embeddings")>();
   return {
     ...actual,
     withRemoteHttpResponse: async <T>(params: {
@@ -343,7 +343,7 @@ describe("Google embedding-batch bounded JSON reads", () => {
       const dimensions = taskType ? 768 : stableEmbedding2 ? 128 : undefined;
       const vector = [1, ...Array<number>((dimensions ?? 3) - 1).fill(0)];
       const realSdk = await vi.importActual<typeof embeddingSdk>(
-        "aurotrone/plugin-sdk/memory-core-host-engine-embeddings",
+        "max/plugin-sdk/memory-core-host-engine-embeddings",
       );
       vi.spyOn(embeddingSdk, "withRemoteHttpResponse").mockImplementation(
         realSdk.withRemoteHttpResponse,

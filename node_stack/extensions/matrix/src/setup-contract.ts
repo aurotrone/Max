@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/routing";
 
 const matrixAuthBootstrapKeys = [
   "homeserver",

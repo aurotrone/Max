@@ -1,8 +1,8 @@
 import {
   areDiagnosticsEnabledForProcess,
   createSubsystemLogger,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 const log = createSubsystemLogger("gateway/session-catalog");
 const nodeErrorCodes = new Set([

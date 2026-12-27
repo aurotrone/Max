@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "./runtime-snapshots.js";
@@ -31,16 +31,16 @@ export async function withAgentDirEnv(
     fs.mkdirSync(agentDir, { recursive: true });
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_AGENT_DIR: agentDir,
+        MAX_STATE_DIR: root,
+        MAX_AGENT_DIR: agentDir,
       },
       async () => await run(agentDir, root),
     );
   } finally {
     clearRuntimeAuthProfileStoreSnapshots();
     await cleanupSessionStateForTest({ stateDir: root, rootPath: root });
-    closeAurotroneAgentDatabasesForTest(root);
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest(root);
+    closeMaxStateDatabaseForTest();
     fs.rmSync(root, { recursive: true, force: true });
   }
 }

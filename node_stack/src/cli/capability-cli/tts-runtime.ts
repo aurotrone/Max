@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
-import { isRecord as isObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveApiKeyForProviderCore } from "../../agents/model-auth.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { callGateway } from "../../gateway/call.js";
 import { buildGatewayConnectionDetailsWithResolvers } from "../../gateway/connection-details.js";
 import { isLoopbackHost } from "../../gateway/net.js";
@@ -140,10 +140,10 @@ export async function runTtsConvert(params: {
 }
 
 async function injectTtsAuthProfileApiKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider?: string;
   channelId?: string;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { cfg } = params;
   if (!params.provider) {
     return cfg;
@@ -209,7 +209,7 @@ async function injectTtsAuthProfileApiKey(params: {
 function findTtsProviderConfig(
   tts: unknown,
   providerId: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): { key: string; value: unknown } | undefined {
   if (!isObjectRecord(tts)) {
     return undefined;

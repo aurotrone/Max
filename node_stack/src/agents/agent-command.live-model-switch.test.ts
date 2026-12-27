@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined, toStringifiedError } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined, toStringifiedError } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -295,7 +295,7 @@ vi.mock("./tools/gateway.js", () => ({
   callGatewayTool: (...args: unknown[]) => state.gatewayCallMock(...args),
 }));
 
-vi.mock("@aurotrone/acp-core/runtime/session-identifiers", () => ({
+vi.mock("@max/acp-core/runtime/session-identifiers", () => ({
   resolveAcpSessionCwd: () => "/tmp",
 }));
 
@@ -1179,7 +1179,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
     "retries a $name switch without ending the run before delivery",
     async ({ name, switchOptions, expectedFallbacks }) => {
       if (name === "runtime") {
-        setupBareStoredSession({ agentRuntimeOverride: "aurotrone" });
+        setupBareStoredSession({ agentRuntimeOverride: "max" });
       }
       setupModelSwitchRetry(switchOptions);
       state.runAgentAttemptMock.mockResolvedValue(
@@ -2232,7 +2232,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
           model: { primary: "openai/gpt-5.6-sol" },
           models: {
             "openai/gpt-5.6-sol": { agentRuntime: { id: "codex" } },
-            "gmn/gpt-5.4": { agentRuntime: { id: "aurotrone" } },
+            "gmn/gpt-5.4": { agentRuntime: { id: "max" } },
           },
         },
       },
@@ -2294,7 +2294,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
       expect.objectContaining({
         provider: "gmn",
         model: "gpt-5.4",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       }),
     ]);
   });
@@ -2570,7 +2570,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
     expect(state.applySessionEntryLifecycleMutationMock).toHaveBeenCalledWith({
       agentId: "default",
       storePath: commandPaths.internalStore,
-      env: expect.objectContaining({ AUROTRONE_STATE_DIR: expect.any(String) }),
+      env: expect.objectContaining({ MAX_STATE_DIR: expect.any(String) }),
       removals: [
         {
           sessionKey: "agent:default:internal-session-effects:run",
@@ -2602,7 +2602,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
         expect(state.applySessionEntryLifecycleMutationMock).toHaveBeenCalledWith({
           agentId: "default",
           storePath: commandPaths.internalStore,
-          env: expect.objectContaining({ AUROTRONE_STATE_DIR: expect.any(String) }),
+          env: expect.objectContaining({ MAX_STATE_DIR: expect.any(String) }),
           removals: [
             {
               sessionKey: target.sessionKey,
@@ -2787,7 +2787,7 @@ describe("agentCommand – LiveSessionModelSwitchError retry", () => {
       expect(attempt.userTurnTranscriptRecorder?.message).toMatchObject({
         role: "user",
         content: "",
-        __aurotrone: {
+        __max: {
           media: [
             expect.objectContaining({
               path: "/media/inbound/image-1.png",

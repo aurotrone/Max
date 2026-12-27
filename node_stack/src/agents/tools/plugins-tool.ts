@@ -1,5 +1,5 @@
-import { asNonArrayRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asNonArrayRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { Type } from "typebox";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
 import { selectLiveRuntimeConfig } from "../../config/runtime-snapshot.js";
@@ -225,7 +225,7 @@ export function createPluginsTool(options?: {
               "workspace"
             ) {
               throw new ToolAuthorizationError(
-                `Workspace plugin ${JSON.stringify(id)} was not enabled because this run's command execution is restricted (${restriction}). The operator can enable it with \`aurotrone plugins enable ${id}\`.`,
+                `Workspace plugin ${JSON.stringify(id)} was not enabled because this run's command execution is restricted (${restriction}). The operator can enable it with \`max plugins enable ${id}\`.`,
               );
             }
           }

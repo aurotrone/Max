@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
-import type { AurotroneConfig, SecretInput } from "aurotrone/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
+import type { MaxConfig, SecretInput } from "max/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { resolveAgentModelPrimaryValue } from "max/plugin-sdk/provider-onboard";
 import type {
   ProviderAuthResult,
   ProviderAuthMethodNonInteractiveContext as SetupContext,
-} from "aurotrone/plugin-sdk/provider-setup";
-import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-setup";
+import { getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import {
@@ -57,21 +57,21 @@ vi.mock("./models.fetch.js", () => ({
   ensureLmstudioModelLoaded: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: resolveApiKeyForProviderMock,
   removeProviderAuthProfilesWithLock: removeProfiles,
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-setup", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/provider-setup")>()),
+vi.mock("max/plugin-sdk/provider-setup", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/provider-setup")>()),
   configureOpenAICompatibleSelfHostedProviderNonInteractive: configureProvider,
 }));
 
 afterAll(() => {
   vi.doUnmock("./models.fetch.js");
-  vi.doUnmock("aurotrone/plugin-sdk/provider-auth-runtime");
-  vi.doUnmock("aurotrone/plugin-sdk/provider-setup");
+  vi.doUnmock("max/plugin-sdk/provider-auth-runtime");
+  vi.doUnmock("max/plugin-sdk/provider-setup");
   vi.resetModules();
 });
 
@@ -79,8 +79,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 function buildConfig(
   provider: Partial<ModelProviderConfig> = keyAuth,
-  config: Omit<AurotroneConfig, "models"> = {},
-): AurotroneConfig {
+  config: Omit<MaxConfig, "models"> = {},
+): MaxConfig {
   return {
     ...config,
     ...createModelProviderConfig({ lmstudio: { baseUrl, models: [], ...provider } }),
@@ -106,7 +106,7 @@ function listOnce(models: LmstudioModelWire[]): void {
 
 type ResolvedKey = { key: string; source: "flag" | "env" | "profile" };
 type NonInteractiveOptions = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   opts?: Partial<SetupContext["opts"]>;
   key?: ResolvedKey | null;
 };
@@ -154,7 +154,7 @@ function wizard(textValues = [endpoint, "lmstudio-test-key"], confirmValues: boo
 
 const requireRecord = createRequireRecord("record", "expected-label-object");
 
-function providerOf(config: AurotroneConfig | ProviderAuthResult["configPatch"] | null | undefined) {
+function providerOf(config: MaxConfig | ProviderAuthResult["configPatch"] | null | undefined) {
   return requireRecord(config?.models?.providers?.lmstudio, "LM Studio provider");
 }
 
@@ -234,7 +234,7 @@ describe("lmstudio setup", () => {
     }
   });
 
-  const storedAuth: AurotroneConfig = {
+  const storedAuth: MaxConfig = {
     auth: {
       profiles: { "lmstudio:default": { provider: "lmstudio", mode: "api_key" } },
       order: { lmstudio: ["lmstudio:default"] },
@@ -389,7 +389,7 @@ describe("lmstudio setup", () => {
   });
 
   it("interactive Docker setup hints the host LM Studio endpoint and uses it for blank input", async () => {
-    vi.stubEnv("AUROTRONE_DOCKER_SETUP", "1");
+    vi.stubEnv("MAX_DOCKER_SETUP", "1");
     const { prompter, text } = wizard(["", "", ""]);
 
     const result = await interactive({ prompter });
@@ -541,8 +541,8 @@ describe("lmstudio-runtime", () => {
       await withTempHome(async (home) => {
         let config = buildConfig({ headers: { [header]: input } });
         if (load) {
-          const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-          vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+          const configPath = path.join(home, ".max", "max.json");
+          vi.stubEnv("MAX_CONFIG_PATH", configPath);
           vi.stubEnv("LMSTUDIO_HEADER_TEST_TOKEN", token);
           await fs.writeFile(configPath, JSON.stringify(config));
           config = getRuntimeConfig({

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
 import { createSearxngWebSearchProvider } from "./searxng-search-provider.js";
@@ -40,7 +40,7 @@ describe("searxng web search provider", () => {
 
   it("maps generic tool arguments into SearXNG search params", async () => {
     const args = {
-      query: "aurotrone docs",
+      query: "max docs",
       count: 4,
       categories: "general,news",
       language: "en",
@@ -54,7 +54,7 @@ describe("searxng web search provider", () => {
   });
 
   it.each([4.5, 11])("rejects invalid count %s before searching", async (count) => {
-    await expect(createTool().execute({ query: "aurotrone docs", count })).rejects.toThrow(
+    await expect(createTool().execute({ query: "max docs", count })).rejects.toThrow(
       "count must be an integer from 1 to 10.",
     );
     expect(runSearxngSearch).not.toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe("searxng web search provider", () => {
 
   it("persists base URL to plugin config via setConfiguredCredentialValue", () => {
     const provider = createSearxngWebSearchProvider();
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     expectDefined(provider.setConfiguredCredentialValue, "credential setter")(
       config,
       "http://search.local:9000",

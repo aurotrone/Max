@@ -3,8 +3,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { preflightAurotroneDatabaseSchemas } from "../../state/aurotrone-database-preflight.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { preflightMaxDatabaseSchemas } from "../../state/max-database-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { execNodeEvalSync } from "../../test-utils/node-process.js";
 import { stepFixture } from "./update-command-fixtures.test-support.js";
 
@@ -19,8 +19,8 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const targetSchemas = { state: 16, agent: 19 };
-const doctorSuccess = stepFixture("aurotrone doctor", {
-  command: "node aurotrone.mjs doctor --non-interactive --fix",
+const doctorSuccess = stepFixture("max doctor", {
+  command: "node max.mjs doctor --non-interactive --fix",
   cwd: "/selected-target",
   exitCode: 0,
   stdoutTail: "",
@@ -41,13 +41,13 @@ const initialize = (overrides: Partial<Options> = {}) =>
   });
 
 function freshEnvironment() {
-  const root = dirs.make("aurotrone-update-initialization-");
-  return { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "profile") };
+  const root = dirs.make("max-update-initialization-");
+  return { HOME: root, MAX_STATE_DIR: path.join(root, "profile") };
 }
 beforeEach(() => {
   mocks.doctor.mockReset().mockResolvedValue(doctorSuccess);
   env = freshEnvironment();
-  filename = resolveAurotroneStateSqlitePath(env);
+  filename = resolveMaxStateSqlitePath(env);
 });
 
 function runIndependentSchemaWriter(value: string) {
@@ -88,7 +88,7 @@ async function publishTargetDatabase() {
 }
 
 async function checkTargetSchemas(selectedEnv: NodeJS.ProcessEnv) {
-  const result = await preflightAurotroneDatabaseSchemas({
+  const result = await preflightMaxDatabaseSchemas({
     env: selectedEnv,
     scope: "state",
     supportedVersions: targetSchemas,
@@ -154,7 +154,7 @@ it("does not start Doctor when executor authority expires during schema inspecti
     }),
   ).rejects.toThrow("Update executor was revoked");
   expect(mocks.doctor).not.toHaveBeenCalled();
-  expect(fs.existsSync(env.AUROTRONE_STATE_DIR!)).toBe(false);
+  expect(fs.existsSync(env.MAX_STATE_DIR!)).toBe(false);
 });
 
 it.each([

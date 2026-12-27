@@ -1,5 +1,5 @@
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 defineDiscordVoiceTests(
@@ -70,7 +70,7 @@ defineDiscordVoiceTests(
           {
             itemId: `${id}-item`,
             callId: `${id}-call`,
-            name: "aurotrone_agent_consult",
+            name: "max_agent_consult",
             args: { question },
           },
           source.session,

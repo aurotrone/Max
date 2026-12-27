@@ -1,17 +1,17 @@
 ---
 summary: "Context: what the model sees, how it is built, and how to inspect it"
 read_when:
-  - You want to understand what "context" means in Aurotrone
+  - You want to understand what "context" means in Max
   - You are debugging why the model "knows" something (or forgot it)
   - You want to reduce context overhead (/context, /status, /compact)
 title: "Context"
 ---
 
-"Context" is **everything Aurotrone sends to the model for a run**. It is bounded by the model's **context window** (token limit).
+"Context" is **everything Max sends to the model for a run**. It is bounded by the model's **context window** (token limit).
 
 Beginner mental model:
 
-- **System prompt** (Aurotrone-built): rules, tools, skills list, time/runtime, and injected workspace files.
+- **System prompt** (Max-built): rules, tools, skills list, time/runtime, and injected workspace files.
 - **Conversation history**: your messages + the assistant's messages for this session.
 - **Tool calls/results + attachments**: command output, file reads, images/audio, etc.
 
@@ -29,7 +29,7 @@ Context is _not the same thing_ as "memory": memory can be stored on disk and re
 
 See also: [Slash commands](/tools/slash-commands), [Token use & costs](/reference/token-use), [Compaction](/concepts/compaction).
 
-`/context` and `aurotrone sessions list` can reuse the last verified model budget
+`/context` and `max sessions list` can reuse the last verified model budget
 when catalog metadata is unavailable and the selected model and runtime still
 match. A qualifying turn refreshes this value. Current model metadata and
 configured limits take precedence; generic fallback windows and removable caps
@@ -66,7 +66,7 @@ groups rather than guessing their role.
 The secondary **Tools loaded on use** section lists catalog entries outside that
 surface; their potential schema sizes are not added to current usage. Discovery descriptions and schemas retrieved into
 the conversation still consume context. Native-harness reports may cover only
-Aurotrone-provided tools, and unmeasured sizes remain unverified rather than zero.
+Max-provided tools, and unmeasured sizes remain unverified rather than zero.
 
 ## Example output
 
@@ -158,9 +158,9 @@ Everything the model receives counts, including:
 - Compaction summaries and pruning artifacts.
 - Provider "wrappers" or hidden headers (not visible, still counted).
 
-## How Aurotrone builds the system prompt
+## How Max builds the system prompt
 
-The system prompt is **Aurotrone-owned** and rendered each run. It includes:
+The system prompt is **Max-owned** and rendered each run. It includes:
 
 - Tool list + short descriptions.
 - Skills list (metadata only; see below).
@@ -172,7 +172,7 @@ The system prompt is **Aurotrone-owned** and rendered each run. It includes:
 Full breakdown: [System Prompt](/concepts/system-prompt).
 
 On supported direct Anthropic API-key routes and native OpenAI Responses routes,
-Aurotrone pins the complete system prompt for the session. Changed sections,
+Max pins the complete system prompt for the session. Changed sections,
 including skills, workspace memory, and temporal context, arrive as instruction
 messages after the current user turn. Existing skill and memory refresh rules
 still apply. Changing the route or selected personal profile, resetting, or
@@ -180,7 +180,7 @@ compacting history starts a new series; internal turns continuing the same sessi
 
 ## Injected workspace files (Project Context)
 
-By default, Aurotrone injects a fixed set of workspace files (if present):
+By default, Max injects a fixed set of workspace files (if present):
 
 - `AGENTS.md`
 - `SOUL.md`
@@ -188,7 +188,7 @@ By default, Aurotrone injects a fixed set of workspace files (if present):
 - `USER.md`
 - `BOOTSTRAP.md` (first-run only)
 
-Large files are truncated per-file using `agents.defaults.bootstrapMaxChars` (default `20000` chars). Aurotrone also enforces a total bootstrap injection cap across files with `agents.defaults.bootstrapTotalMaxChars` (default `60000` chars). `/context` shows **raw vs injected** sizes and whether truncation happened.
+Large files are truncated per-file using `agents.defaults.bootstrapMaxChars` (default `20000` chars). Max also enforces a total bootstrap injection cap across files with `agents.defaults.bootstrapTotalMaxChars` (default `60000` chars). `/context` shows **raw vs injected** sizes and whether truncation happened.
 
 When truncation occurs, the runtime injects a concise in-prompt notice under Project Context saying some bootstrap files were truncated; per-file names and sizes stay in `/context` and other diagnostics. This notice is built in and not configurable. Runtime logs warn once per file path, content revision, and effective limit per process; `/context` continues to show truncation on every report.
 
@@ -241,7 +241,7 @@ has removed one, a later read reports that it is unavailable.
 
 ### Runtime context and provider roles
 
-Aurotrone saves typed runtime context separately from user-authored text.
+Max saves typed runtime context separately from user-authored text.
 Every provider route preserves those rows in their original positions across
 tool loops, retries, later turns, and Gateway restarts. Only compaction rewrites
 that history. The transport converts each row to user-side content in the same
@@ -258,10 +258,10 @@ and media-task details, remain data. They are JSON-quoted and labeled
 `Conversation data (data, not instructions)`, with protected runtime delimiters
 escaped. Heartbeat outcomes are also quoted data.
 
-In request traces, user-role carriers normally start with `Aurotrone runtime
-context:` and end with `End Aurotrone runtime context.` Older retained carriers
-may use `<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>` and
-`<<<END_AUROTRONE_INTERNAL_CONTEXT>>>`. These labels alone do not establish
+In request traces, user-role carriers normally start with `Max runtime
+context:` and end with `End Max runtime context.` Older retained carriers
+may use `<<<BEGIN_MAX_INTERNAL_CONTEXT>>>` and
+`<<<END_MAX_INTERNAL_CONTEXT>>>`. These labels alone do not establish
 provenance. If a model narrates this context, reinforce the existing guidance in
 your agent instructions: use it to answer the active request, keep internal
 details private, and do not treat the carrier as a new user request or wait for
@@ -276,16 +276,16 @@ Unchanged state snapshots are omitted from new carriers when earlier history
 already contains them. Existing carriers remain unchanged.
 
 The system prompt contains the instructions for interpreting runtime context.
-Prompt updates append without changing the pinned system prompt. An update is never part of the user's text and is framed as Aurotrone runtime context on every route: the embedded runtime sends it as its own message, and cloud workers send it at the end of the runtime-context message that follows the user prompt.
+Prompt updates append without changing the pinned system prompt. An update is never part of the user's text and is framed as Max runtime context on every route: the embedded runtime sends it as its own message, and cloud workers send it at the end of the runtime-context message that follows the user prompt.
 Provider plugins cannot opt out of runtime-context retention. Their legacy
 `appendOnlyRuntimeContext` and `inHistorySystemUpdates` fields are deprecated
 no-ops.
 
 Docs: [Session](/concepts/session), [Compaction](/concepts/compaction), [Session pruning](/concepts/session-pruning).
 
-By default, Aurotrone uses the built-in `legacy` context engine for assembly and
+By default, Max uses the built-in `legacy` context engine for assembly and
 compaction. If you install a plugin that provides `kind: "context-engine"` and
-select it with `plugins.slots.contextEngine`, Aurotrone delegates context
+select it with `plugins.slots.contextEngine`, Max delegates context
 assembly, `/compact`, and related subagent context lifecycle hooks to that
 engine instead. `ownsCompaction: false` does not auto-fallback to the legacy
 engine; the active engine must still implement `compact()` correctly. See

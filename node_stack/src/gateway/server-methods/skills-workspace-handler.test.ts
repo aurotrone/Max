@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveSkillsAgentWorkspace } from "./skills-workspace-handler.js";
 import type { GatewayRequestContext } from "./types.js";
 
-function context(config: AurotroneConfig): GatewayRequestContext {
+function context(config: MaxConfig): GatewayRequestContext {
   return { getRuntimeConfig: () => config } as GatewayRequestContext;
 }
 
 describe("resolveSkillsAgentWorkspace", () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { ops: {}, research: {} },

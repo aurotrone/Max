@@ -14,10 +14,10 @@ import {
   decodeGitHubPublicationRequester,
   matchesGitHubPublicationRequester,
 } from "../state/github-publication-requester.js";
-import { ensureRepositoryGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { ensureRepositoryGitHubPublicationSchema } from "../state/max-state-db-schema-additive.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import { deferSharedGitHubPublicationChanged } from "./github-publication-events.js";
 import { assertReadableSharedGitHubPublication } from "./github-publication-receipt.js";
 import {
@@ -49,7 +49,7 @@ function changed(db: EngineConnection, row: RepositoryGitHubPublicationRow) {
 }
 
 export function readRepositoryGitHubPublicationBranchInDatabase(
-  db: AurotroneStateDatabase["db"],
+  db: MaxStateDatabase["db"],
   input: {
     workspaceId: string;
     branch: string;
@@ -110,7 +110,7 @@ export function readKnownRepositoryGitHubPublicationPullRequestUrlsInDatabase(
 }
 
 export function insertRepositoryGitHubPublicationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   assertCurrent: () => void,
 ) {
@@ -181,7 +181,7 @@ export function insertRepositoryGitHubPublicationInDatabase(
 }
 
 export function bindRepositoryGitHubPublicationCheckpointInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   checkpoint: Pick<RepositoryGitHubPublicationRow, (typeof checkpointColumns)[number]>,
   assertCurrent: () => void,
@@ -218,7 +218,7 @@ export function bindRepositoryGitHubPublicationCheckpointInDatabase(
 }
 
 export function failRepositoryGitHubPublicationPreparationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   nextAction: string,
   assertCurrent: () => void,
@@ -250,7 +250,7 @@ export function failRepositoryGitHubPublicationPreparationInDatabase(
 }
 
 export function writeRepositoryGitHubPublicationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   instanceId: string,
   executionId: string,
@@ -276,7 +276,7 @@ export function writeRepositoryGitHubPublicationInDatabase(
 }
 
 export function reopenRepositoryGitHubPublicationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   assertCurrent: () => void,
 ): RepositoryGitHubPublicationRow {
@@ -321,7 +321,7 @@ export function reopenRepositoryGitHubPublicationInDatabase(
 }
 
 export function claimRepositoryGitHubPublicationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   instanceId: string,
   executionId: string,
@@ -356,7 +356,7 @@ export function claimRepositoryGitHubPublicationInDatabase(
 }
 
 export function markRepositoryGitHubPublicationReportedInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   requestId: string,
 ): RepositoryGitHubPublicationRow | undefined {
   if (!tableExists(database.db, table)) {
@@ -379,7 +379,7 @@ export function markRepositoryGitHubPublicationReportedInDatabase(
 }
 
 export function failStaleRepositoryGitHubPublicationInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   row: RepositoryGitHubPublicationRow,
   sessionIsCurrent: () => boolean,
 ): RepositoryGitHubPublicationRow | undefined {
@@ -417,7 +417,7 @@ export function failStaleRepositoryGitHubPublicationInDatabase(
 }
 
 export function deferRepositoryGitHubPublicationClaimsInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   requestIds: readonly string[],
 ): RepositoryGitHubPublicationRow[] {
   if (requestIds.length === 0) {

@@ -1,6 +1,6 @@
 import type { MessageEntity } from "grammy/types";
-import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
-import { chunkByParagraph, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import type { MarkdownTableMode } from "max/plugin-sdk/config-contracts";
+import { chunkByParagraph, type ChunkMode } from "max/plugin-sdk/reply-chunking";
 import {
   escapeTelegramHtml,
   markdownToTelegramChunks,

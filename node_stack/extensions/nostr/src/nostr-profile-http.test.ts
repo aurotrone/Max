@@ -1,6 +1,6 @@
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Socket } from "node:net";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createNostrProfileHttpHandler } from "./nostr-profile-http.js";
 
@@ -9,9 +9,9 @@ type NostrProfileHttpContext = Parameters<typeof createNostrProfileHttpHandler>[
 const runtimeScopeMock = vi.hoisted(() => vi.fn());
 const clearProfileRateLimiterMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => {
   const webhookIngress =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
+    await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>();
   return {
     ...webhookIngress,
     createFixedWindowRateLimiter: (
@@ -24,8 +24,8 @@ vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>()),
   getPluginRuntimeGatewayRequestScope: runtimeScopeMock,
 }));
 

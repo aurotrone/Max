@@ -115,7 +115,7 @@ describe("Doctor sender tool policy migration", () => {
     expect(validateConfigObjectRaw(raw)).toMatchObject({
       ok: false,
       issues: expect.arrayContaining([
-        expect.objectContaining({ message: expect.stringContaining("aurotrone doctor --fix") }),
+        expect.objectContaining({ message: expect.stringContaining("max doctor --fix") }),
       ]),
     });
     expectLegacyIssue(raw);

@@ -14,18 +14,18 @@ import {
 } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { MaxAgentDatabaseReadOnlyScope } from "../../state/max-agent-db-readonly-scope.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import * as configEnv from "../config-env-vars.js";
 import { retainPreparedSessionEntryPredicate } from "./session-accessor.sqlite-entry-cache-publication-state.js";
@@ -54,15 +54,15 @@ import { addSessionMember } from "./session-sharing-store.native.js";
 import { registerSessionMaintenancePreserveKeysProvider } from "./store-maintenance-preserve.js";
 import type { SessionEntry } from "./types.js";
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: [
-    async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
+    async ({ task: _task }, use) => withMaxTestState({ scenario: "minimal" }, use),
     { auto: true },
   ],
 });
 
 function seedSession(name: string, patch: Partial<SessionEntry> = {}) {
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const sessionKey = `agent:main:${name}`;
   const entry = { sessionId: name, updatedAt: 1, ...patch };
   writeSessionEntry(database, sessionKey, entry);
@@ -84,7 +84,7 @@ function updateEntry<T = undefined>(sessionKey: string, patch: Partial<SessionEn
 }
 
 function retainSharing(
-  database: ReturnType<typeof openAurotroneAgentDatabase>,
+  database: ReturnType<typeof openMaxAgentDatabase>,
   sessionKey: string,
   entry: SessionEntry,
 ) {
@@ -92,7 +92,7 @@ function retainSharing(
     { agentId: "main", storePath: database.path, sessionKey },
     { identityId: "member", addedBy: "owner", addedAt: 1 },
   );
-  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+  const identity = readMaxAgentDatabaseIdentity(database).identity;
   if (typeof identity !== "string") {
     throw new Error("Expected durable fixture");
   }
@@ -111,10 +111,10 @@ it("prepares and commits a session while its original creating reference is held
   state,
 }) => {
   const options = { agentId: "fresh", path: state.statePath("fresh.sqlite"), env: state.env };
-  const creator = captureAurotroneAgentDatabaseExecution(options, {
+  const creator = captureMaxAgentDatabaseExecution(options, {
     expectedCreationIdentity: readDatabasePathIdentitySync(options.path),
   });
-  const reader = new AurotroneAgentDatabaseReadOnlyScope();
+  const reader = new MaxAgentDatabaseReadOnlyScope();
   const sessionKey = "agent:fresh:first-session";
   const exec = vi.spyOn(DatabaseSync.prototype, "exec");
   try {
@@ -260,7 +260,7 @@ it("publishes committed sharing and reader invalidation before observers, and ro
       return true;
     },
   });
-  const reader = new AurotroneAgentDatabaseReadOnlyScope();
+  const reader = new MaxAgentDatabaseReadOnlyScope();
   let readerDatabase: DatabaseSync | undefined;
   reader.read(
     (opened) => {
@@ -353,7 +353,7 @@ it("publishes committed sharing and reader invalidation before observers, and ro
 it("discovers the schema owner for an unkeyed exact-store replacement without host SQL", async ({
   state,
 }) => {
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "ops",
     path: state.statePath("shared.sqlite"),
   });
@@ -389,7 +389,7 @@ it("creates a missing durable replacement database", async ({ state }) => {
       return makeReplacement(sessionKey, { sessionId: "created", updatedAt: 1 });
     },
   });
-  const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+  const database = openMaxAgentDatabase({ agentId: "main", path: storePath });
   expect(readExactSessionEntryRow(database, sessionKey)?.entry.sessionId).toBe("created");
 });
 
@@ -398,7 +398,7 @@ it("joins an original absent-target reservation when replacing the first session
 }) => {
   const storePath = state.statePath("reserved-replacement.sqlite");
   const options = { agentId: "main", path: storePath };
-  const creator = captureAurotroneAgentDatabaseExecution(options, {
+  const creator = captureMaxAgentDatabaseExecution(options, {
     expectedCreationIdentity: readDatabasePathIdentitySync(storePath),
   });
   const sessionKey = "agent:main:reserved-replacement";
@@ -407,7 +407,7 @@ it("joins an original absent-target reservation when replacing the first session
       { agentId: "main", storePath, sessionKey },
       { sessionId: "reserved-replacement", updatedAt: 1 },
     );
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     expect(readExactSessionEntryRow(database, sessionKey)?.entry.sessionId).toBe(
       "reserved-replacement",
     );
@@ -443,7 +443,7 @@ it("joins postcommit follow-up on close without granting a successor authority",
       throw new Error("missing follow-up");
     }),
   ]);
-  const closing = closeAurotroneAgentDatabaseByPathAsync(database.path).then(() => {
+  const closing = closeMaxAgentDatabaseByPathAsync(database.path).then(() => {
     order.push("closed");
   });
   try {
@@ -455,7 +455,7 @@ it("joins postcommit follow-up on close without granting a successor authority",
   }
   expect(await writing).toBe("durable");
   expect(order).toEqual(["followup-settled", "closed"]);
-  const reopened = openAurotroneAgentDatabase({ agentId: "main", path: database.path });
+  const reopened = openMaxAgentDatabase({ agentId: "main", path: database.path });
   expect(readExactSessionEntryRow(reopened, key)?.entry.label).toBe("saved");
   expect(() => source.assertCurrent()).toThrow();
 });

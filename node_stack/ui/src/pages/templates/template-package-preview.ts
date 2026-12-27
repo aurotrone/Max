@@ -1,4 +1,4 @@
-import type { TemplateDraftReviewItem } from "@aurotrone/gateway-protocol";
+import type { TemplateDraftReviewItem } from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { bytesToBase64 } from "../../lib/bytes-base64.ts";
 import type { TemplatePackagePreview } from "./creator-publication.ts";

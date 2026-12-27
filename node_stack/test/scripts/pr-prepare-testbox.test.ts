@@ -15,7 +15,7 @@ function writeExecutable(path: string, lines: string[]) {
 const readLines = (path: string) => readFileSync(path, "utf8").trim().split("\n");
 
 function runRemoteGate(env: NodeJS.ProcessEnv, prepareScript?: string) {
-  const boat = env.AUROTRONE_PR_GATES_REMOTE === "boat";
+  const boat = env.MAX_PR_GATES_REMOTE === "boat";
   const timing = boat
     ? {
         provider: "ascii-box",
@@ -26,7 +26,7 @@ function runRemoteGate(env: NodeJS.ProcessEnv, prepareScript?: string) {
         leaseStopped: env.FAIL_STAGE !== "cleanup",
       }
     : { provider: "blacksmith-testbox", leaseId: "tbx_stub", exitCode: 0, runStatus: "passed" };
-  const workDir = tempDirs.make("aurotrone-pr-gates-remote-");
+  const workDir = tempDirs.make("max-pr-gates-remote-");
   const stubBin = join(workDir, "bin");
   mkdirSync(stubBin);
   writeExecutable(join(stubBin, "node"), [
@@ -48,7 +48,7 @@ function runRemoteGate(env: NodeJS.ProcessEnv, prepareScript?: string) {
     mkdirSync(join(workDir, ".local"));
     writeFileSync(join(workDir, ".local", "pr-meta.env"), "PR_AUTHOR=fixture\n");
     writeExecutable(join(stubBin, "corepack"), [
-      'test "$1" = pnpm && test "$CI" = 1 && test "$AUROTRONE_TESTBOX_REMOTE_RUN" = 1 || exit 98',
+      'test "$1" = pnpm && test "$CI" = 1 && test "$MAX_TESTBOX_REMOTE_RUN" = 1 || exit 98',
       'printf "%s\\n" "$2" >> stages',
       'if [ "$2" = check ]; then printf "%s\\n" "$@" > check-args; fi',
       'if [ "$2" = "$FAIL_STAGE" ]; then echo "$2 failed (exit 73)" >&2; exit 73; fi',
@@ -71,16 +71,16 @@ it.each([
   [
     " 02 ",
     "001",
-    ["AUROTRONE_TEST_PROJECTS_PARALLEL=2", "AUROTRONE_VITEST_MAX_WORKERS=1"],
+    ["MAX_TEST_PROJECTS_PARALLEL=2", "MAX_VITEST_MAX_WORKERS=1"],
     "testbox",
   ],
-  [undefined, "3", ["AUROTRONE_VITEST_MAX_WORKERS=3"], "boat"],
+  [undefined, "3", ["MAX_VITEST_MAX_WORKERS=3"], "boat"],
 ] as const)("forwards normalized remote controls (%s, %s)", (projects, workers, expected, mode) => {
   const { result, logPath } = runRemoteGate({
     FORCE_COLOR: "1",
-    AUROTRONE_PR_GATES_REMOTE: mode,
-    AUROTRONE_TEST_PROJECTS_PARALLEL: projects,
-    AUROTRONE_VITEST_MAX_WORKERS: workers,
+    MAX_PR_GATES_REMOTE: mode,
+    MAX_TEST_PROJECTS_PARALLEL: projects,
+    MAX_VITEST_MAX_WORKERS: workers,
   });
   expect(result.status, result.stderr).toBe(0);
   const args = readLines(logPath)
@@ -99,14 +99,14 @@ it.each([
   } else {
     expect([option("--provider"), option("--blacksmith-org")]).toEqual([
       "blacksmith-testbox",
-      "aurotrone",
+      "max",
     ]);
   }
   expect(args).toEqual(expect.arrayContaining([...expected]));
 });
 
 it("rejects injected worker controls before remote dispatch", () => {
-  const name = "AUROTRONE_VITEST_MAX_WORKERS";
+  const name = "MAX_VITEST_MAX_WORKERS";
   const { result, workDir, logPath } = runRemoteGate({ [name]: "2; touch injected" });
   expect(result.status).toBe(2);
   expect(result.stderr).toContain(`${name} must be a positive integer`);
@@ -144,7 +144,7 @@ it.each(
     const head = "a".repeat(40);
     const { result, workDir, logPath } = runRemoteGate(
       {
-        AUROTRONE_PR_GATES_REMOTE: mode,
+        MAX_PR_GATES_REMOTE: mode,
         FAIL_STAGE: failure,
         OMIT_STAMP: failure === "stamp" ? "1" : "",
       },
@@ -204,17 +204,17 @@ it.each(
 );
 
 it("extracts the last successful blacksmith-testbox timing stamp", () => {
-  const log = join(tempDirs.make("aurotrone-pr-gates-stamp-"), "gates-test.log");
+  const log = join(tempDirs.make("max-pr-gates-stamp-"), "gates-test.log");
   writeFileSync(
     log,
     `provider=blacksmith-testbox id=tbx_first sync=delegated auth=blacksmith
-GitHub Actions run: https://github.com/aurotrone/aurotrone/actions/runs/1234
+GitHub Actions run: https://github.com/max/Max/actions/runs/1234
 {"not":"a stamp"}
 not json at all
 {"provider":"blacksmith-testbox","leaseId":"tbx_earlier","exitCode":0,"runStatus":"passed"}
 {"provider":"blacksmith-testbox","leaseId":"tbx_first","exitCode":1,"runStatus":"failed"}
 {"provider":"blacksmith-testbox","leaseId":"tbx_final","exitCode":0,"runStatus":"passed"}
-GitHub Actions run: https://github.com/aurotrone/aurotrone/actions/runs/9999
+GitHub Actions run: https://github.com/max/Max/actions/runs/9999
 GitHub Actions run: https://github.com/example/other/actions/runs/8888
 `,
   );
@@ -224,7 +224,7 @@ GitHub Actions run: https://github.com/example/other/actions/runs/8888
   );
   expect(result.status).toBe(0);
   expect(result.stdout.trim()).toBe(
-    "tbx_final\thttps://github.com/aurotrone/aurotrone/actions/runs/1234",
+    "tbx_final\thttps://github.com/max/Max/actions/runs/1234",
   );
 });
 
@@ -237,7 +237,7 @@ it.each([
   { exitCode: 1 },
   { leaseStopped: undefined },
 ])("rejects incomplete Boat timing ($provider, $runStatus, $leaseStopped)", (override) => {
-  const log = join(tempDirs.make("aurotrone-pr-boat-stamp-"), "gates-test.log");
+  const log = join(tempDirs.make("max-pr-boat-stamp-"), "gates-test.log");
   writeFileSync(
     log,
     JSON.stringify({

@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import { asOptionalRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as record } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import type { GatewayFrame } from "../../../packages/gateway-protocol/src/schema/frames.ts";
@@ -9,7 +9,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -136,7 +136,7 @@ function observe(page: Page) {
   return { requests, response, chatStates };
 }
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 

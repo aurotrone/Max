@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { readProcessAncestry } from "@aurotrone/proc-safe/identity";
+import { readProcessAncestry } from "@max/proc-safe/identity";
 import { resolveGatewayStartupTiming } from "../../commands/gateway-startup-timing.js";
 import { createConfigReadError, isConfigReadFailure } from "../../config/io.invalid-config.js";
 import type { ConfigFileSnapshot } from "../../config/types.js";
@@ -11,7 +11,7 @@ import {
 import { assertStateDatabaseAccessAllowed } from "../../infra/gateway-state-owner.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { isPidDefinitelyDead } from "../../shared/pid-alive.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import { isJsonOutputModeActive } from "../json-output-mode.js";
 import { createGatewayRestartDeadline } from "./restart-health-deadline.js";
@@ -134,7 +134,7 @@ export async function readServiceStartupState<T>(
 
 export async function waitForServiceRepairState(): Promise<void> {
   try {
-    assertStateDatabaseAccessAllowed(resolveAurotroneStateSqlitePath());
+    assertStateDatabaseAccessAllowed(resolveMaxStateSqlitePath());
   } catch (error) {
     if (error instanceof StateDatabaseOfflineMaintenanceError) {
       await waitForServiceStartupMaintenance(error, "repair");
@@ -161,7 +161,7 @@ async function waitForServiceStartupMaintenance<T extends object>(
         });
   const workSignal = getAsyncWorkSignal();
   const timeoutError = new Error(
-    `Timed out checking the Gateway service during startup maintenance. Run ${formatCliCommand("aurotrone gateway status --deep")}.`,
+    `Timed out checking the Gateway service during startup maintenance. Run ${formatCliCommand("max gateway status --deep")}.`,
   );
   const signal =
     workSignal && options?.signal
@@ -246,7 +246,7 @@ async function waitForServiceStartupMaintenance<T extends object>(
         json: options?.json ?? isJsonOutputModeActive(process.argv),
       }).fail(
         "The Gateway is still starting.",
-        [formatCliCommand("aurotrone gateway status --deep")],
+        [formatCliCommand("max gateway status --deep")],
         "still-starting",
       );
     }

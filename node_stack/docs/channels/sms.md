@@ -1,7 +1,7 @@
 ---
 summary: "Twilio SMS/MMS setup, access controls, webhooks, and delivery status"
 read_when:
-  - You want to connect Aurotrone to SMS or MMS through Twilio
+  - You want to connect Max to SMS or MMS through Twilio
   - You need SMS/MMS webhook or allowlist setup
 title: "SMS"
 ---
@@ -14,14 +14,14 @@ You need:
 
 - A Twilio account with an SMS-capable phone number, or a Messaging Service. MMS needs an MMS-capable sender and a supported destination country and carrier.
 - The Twilio Account SID and Auth Token.
-- A public HTTPS URL that reaches your Aurotrone Gateway.
+- A public HTTPS URL that reaches your Max Gateway.
 - A sender policy: `pairing` (default) for private use, `allowlist` for preapproved numbers, or `open` only for intentionally public access.
 
 One Twilio number can serve both SMS and [Voice Call](/plugins/voice-call). Their webhooks are separate in Twilio and on the Gateway; keep both routes configured.
 
 ## US A2P / 10DLC delivery
 
-Messages from a US local 10DLC number to US recipients require US A2P 10DLC registration. Without it, carriers can block delivery even when Aurotrone is set up correctly. Toll-free numbers and short codes use separate verification.
+Messages from a US local 10DLC number to US recipients require US A2P 10DLC registration. Without it, carriers can block delivery even when Max is set up correctly. Toll-free numbers and short codes use separate verification.
 
 Confirm in Twilio that:
 
@@ -44,7 +44,7 @@ See Twilio's [A2P 10DLC overview](https://www.twilio.com/docs/messaging/complian
 <Steps>
   <Step title="Install the plugin">
     ```bash
-    aurotrone plugins install @aurotrone/sms
+    max plugins install @max/sms
     ```
   </Step>
   <Step title="Create or choose a Twilio sender">
@@ -71,8 +71,8 @@ Save this as `sms.patch.json5` and change the placeholders:
 ```
 
 ```bash
-aurotrone config patch --file ./sms.patch.json5 --dry-run
-aurotrone config patch --file ./sms.patch.json5
+max config patch --file ./sms.patch.json5 --dry-run
+max config patch --file ./sms.patch.json5
 ```
 
   </Step>
@@ -92,11 +92,11 @@ tailscale funnel status
   </Step>
 
   <Step title="Start the Gateway and approve first sender">
-    Run `aurotrone gateway`, then text the Twilio number. The first message creates a pairing request, which expires after 1 hour:
+    Run `max gateway`, then text the Twilio number. The first message creates a pairing request, which expires after 1 hour:
 
 ```bash
-aurotrone pairing list sms
-aurotrone pairing approve sms <CODE>
+max pairing list sms
+max pairing approve sms <CODE>
 ```
 
   </Step>
@@ -173,17 +173,17 @@ This example resolves the Auth Token from a SecretRef (`source: "env" | "file" |
 ## Sending SMS
 
 ```bash
-aurotrone message send --channel sms --target sms:+15551234567 --message "hello"
+max message send --channel sms --target sms:+15551234567 --message "hello"
 ```
 
 The CLI requires `--target`. Without `--channel`, use `twilio-sms:+15551234567`; a bare `sms:` prefix belongs to iMessage.
 
-Output is plain text: Aurotrone strips markdown, rewrites links as `label (url)`, and splits long replies at `textChunkLimit`.
+Output is plain text: Max strips markdown, rewrites links as `label (url)`, and splits long replies at `textChunkLimit`.
 
 ### Sending MMS
 
 ```bash
-aurotrone message send \
+max message send \
   --channel sms \
   --target sms:+15551234567 \
   --message "photo" \
@@ -208,7 +208,7 @@ Anyone with a media URL can open it for 10 minutes. Configure reverse-proxy and 
 
 ### Delivery status
 
-Aurotrone records each outbound message's Twilio status, and updates it from delivery callbacks when `publicWebhookUrl` is valid. Contradictory final states show as `conflicted`. Records hold message SIDs, status, errors, and timestamps, not message bodies or phone numbers. They are kept for up to 30 days or 5,000 messages.
+Max records each outbound message's Twilio status, and updates it from delivery callbacks when `publicWebhookUrl` is valid. Contradictory final states show as `conflicted`. Records hold message SIDs, status, errors, and timestamps, not message bodies or phone numbers. They are kept for up to 30 days or 5,000 messages.
 
 ## Verify Setup
 
@@ -216,29 +216,29 @@ Aurotrone records each outbound message's Twilio status, and updates it from del
 2. Check the Twilio webhook URL and method, recent inbound errors, and the latest outbound delivery state:
 
 ```bash
-aurotrone channels capabilities --channel sms
-aurotrone channels status --channel sms --probe --json
+max channels capabilities --channel sms
+max channels status --channel sms --probe --json
 ```
 
 3. Text the Twilio number and approve the pairing code.
 4. Text again and confirm the agent replies.
 
-For outbound-only testing, use `aurotrone message send`.
+For outbound-only testing, use `max message send`.
 
 ### End-to-end test from macOS iMessage/SMS
 
 On a Mac that can send carrier SMS through Messages, `imsg` can act as the sender:
 
 ```bash
-imsg send --to "+15551234567" --service sms --text "Aurotrone SMS E2E $(date -u +%Y%m%dT%H%M%SZ)" --json
-aurotrone pairing list sms
-aurotrone pairing approve sms <CODE>
+imsg send --to "+15551234567" --service sms --text "Max SMS E2E $(date -u +%Y%m%dT%H%M%SZ)" --json
+max pairing list sms
+max pairing approve sms <CODE>
 imsg send --to "+15551234567" --service sms --text "reply exactly SMS pong" --json
 ```
 
 ## Webhook security
 
-Aurotrone validates `X-Twilio-Signature` using `publicWebhookUrl` and `authToken`. Keep `publicWebhookUrl` byte-for-byte the same as the URL in Twilio, including scheme, host, path, and query string. [Connection-override](https://www.twilio.com/docs/usage/webhooks/webhooks-connection-overrides) fragments (`#...`) are ignored.
+Max validates `X-Twilio-Signature` using `publicWebhookUrl` and `authToken`. Keep `publicWebhookUrl` byte-for-byte the same as the URL in Twilio, including scheme, host, path, and query string. [Connection-override](https://www.twilio.com/docs/usage/webhooks/webhooks-connection-overrides) fragments (`#...`) are ignored.
 
 | Limit                                 | Value                                                                  |
 | ------------------------------------- | ---------------------------------------------------------------------- |
@@ -286,13 +286,13 @@ Each account must use a distinct `webhookPath`. Environment fallbacks apply only
 
 ## Troubleshooting
 
-### Twilio returns 403 or Aurotrone rejects the webhook
+### Twilio returns 403 or Max rejects the webhook
 
 Check that `publicWebhookUrl` exactly matches the URL configured in Twilio. Proxy rewrites and alternate hostnames can break signature validation.
 
 ### No pairing request appears
 
-Run `aurotrone channels status --channel sms --probe`. It reports mismatched Twilio webhook settings and recent `11200` errors, which mean Twilio could not reach your webhook. Then check:
+Run `max channels status --channel sms --probe`. It reports mismatched Twilio webhook settings and recent `11200` errors, which mean Twilio could not reach your webhook. Then check:
 
 - Twilio **Messaging > A message comes in** points at `publicWebhookUrl` with `POST`.
 - The tunnel or reverse proxy exposes the exact `webhookPath`.
@@ -304,7 +304,7 @@ Confirm `accountSid`, `authToken`, and either `fromNumber` or `messagingServiceS
 
 ### Twilio accepts the send but delivery later fails
 
-Run `aurotrone channels status --channel sms --probe --json`. If the recent outbound status is `failed` or `undelivered`, look up its `messageSid` in Twilio. [`30034`](https://www.twilio.com/docs/api/errors/30034) means the sender is unregistered or not in the approved Campaign's Sender Pool. [`30035`](https://www.twilio.com/docs/api/errors/30035) means Twilio is still changing the number's registration; wait until its status is `REGISTERED`.
+Run `max channels status --channel sms --probe --json`. If the recent outbound status is `failed` or `undelivered`, look up its `messageSid` in Twilio. [`30034`](https://www.twilio.com/docs/api/errors/30034) means the sender is unregistered or not in the approved Campaign's Sender Pool. [`30035`](https://www.twilio.com/docs/api/errors/30035) means Twilio is still changing the number's registration; wait until its status is `REGISTERED`.
 
 ### Messages arrive but the agent does not answer
 

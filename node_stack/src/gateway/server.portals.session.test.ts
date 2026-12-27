@@ -3,11 +3,11 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "../../packages/gateway-client/src/websocket.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
@@ -45,7 +45,7 @@ import { invokeNodeWorkerSupervisorCommand } from "../node-host/node-worker-supe
 import { createPortalSupervisor } from "../node-host/node-worker-supervisor.test-support.js";
 import { projectPluginContributions } from "../plugins/registry-contributions.js";
 import { adoptPluginRegistryRecords } from "../plugins/registry-lifecycle.js";
-import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
+import * as stateWorkerStore from "../state/max-state-worker-store.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -83,7 +83,7 @@ describe("session portal fixture", () => {
   beforeEach(() => {
     testState.gatewayAuth = portalProof.auth;
     testState.gatewayControlUi = { allowedOrigins: [portalProof.origin] };
-    process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+    process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
     setRuntimeConfigSnapshot(loadGatewayTestConfig());
   });
   afterEach(() => fixture.cleanup());
@@ -163,7 +163,7 @@ async function createSessionPortalProof() {
     prepare: async () => ({
       install: "bundle",
       bundleHash: "a".repeat(64),
-      aurotroneVersion: "2026.9.1",
+      maxVersion: "2026.9.1",
       protocolFeatures: [],
       tarballBytes: 1,
       tarballSha256: "b".repeat(64),
@@ -187,7 +187,7 @@ async function createSessionPortalProof() {
     },
   );
 
-  const environment = captureEnv(["AUROTRONE_TEST_MINIMAL_GATEWAY"]);
+  const environment = captureEnv(["MAX_TEST_MINIMAL_GATEWAY"]);
   let gateway: Awaited<ReturnType<typeof createGatewaySuiteHarness>> | undefined;
   const cleanup = () =>
     runQaGatewayFixture(
@@ -202,7 +202,7 @@ async function createSessionPortalProof() {
       },
     );
   try {
-    process.env.AUROTRONE_TEST_MINIMAL_GATEWAY = "0";
+    process.env.MAX_TEST_MINIMAL_GATEWAY = "0";
     gateway = await createGatewaySuiteHarness();
     await gateway.server.startupSettled;
     await waitForGatewayStartup(gateway.port);
@@ -259,7 +259,7 @@ async function createSessionPortalProof() {
       assert(environments && portals);
       const store = startup.startup.store;
       const artifact = await serviceOptions.prepareInstallation("bundle");
-      const { bundleHash, aurotroneVersion, protocolFeatures } = artifact;
+      const { bundleHash, maxVersion, protocolFeatures } = artifact;
       const sockets: WebSocket[] = [];
       const controllers = new Map<string, AbortController>();
       const running = new Set<Promise<void>>();
@@ -294,7 +294,7 @@ async function createSessionPortalProof() {
           await acquireGatewayTestWebSocket(socket, 30_000);
           signal.throwIfAborted();
           let deviceIdentityPath = path.join(
-            process.env.AUROTRONE_STATE_DIR!,
+            process.env.MAX_STATE_DIR!,
             label,
             "client",
             "credentials.sqlite",
@@ -426,7 +426,7 @@ async function createSessionPortalProof() {
             sharedHost: false,
             bootstrapReceipt: {
               bundleHash,
-              aurotroneVersion,
+              maxVersion,
               protocolFeatures: [...protocolFeatures],
             },
             credential: {

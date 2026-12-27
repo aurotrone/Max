@@ -39,7 +39,7 @@ async function withSessions(
 ) {
   await suite.withPage(pageOptions, async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]");
+      localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]");
     });
     const gateway = await installMockGateway(page, {
       sessionKey: sessions[0].key,

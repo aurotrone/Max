@@ -1,9 +1,9 @@
-import { mapErrorCauseChain } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { mapErrorCauseChain } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe, truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import chalk from "chalk";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import { SESSION_LIST_SOURCES } from "../../packages/gateway-protocol/src/schema/sessions-list.js";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { isVerbose } from "../globals.js";

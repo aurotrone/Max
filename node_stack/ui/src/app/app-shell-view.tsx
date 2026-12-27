@@ -74,10 +74,10 @@ const ExecApproval = lazy(() => import("../components/exec-approval-solid.tsx"),
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-macos-titlebar-controls": ShellElementAttributes;
-      "aurotrone-app-topbar": ShellElementAttributes;
-      "aurotrone-assistant-panel": ShellElementAttributes;
-      "aurotrone-exec-approval": ShellElementAttributes<
+      "max-macos-titlebar-controls": ShellElementAttributes;
+      "max-app-topbar": ShellElementAttributes;
+      "max-assistant-panel": ShellElementAttributes;
+      "max-exec-approval": ShellElementAttributes<
         NonNullable<ShellOwnedElements["approvalOverlay"]>
       >;
     }
@@ -222,7 +222,7 @@ export function ApplicationShell(props: {
         : "";
   });
   const legacyMacChrome = () =>
-    !view().nativeWebChrome && document.documentElement.classList.contains("aurotrone-native-macos");
+    !view().nativeWebChrome && document.documentElement.classList.contains("max-native-macos");
   const workspace = (
     <div style={{ display: "contents" }}>
       <ShellLazyOverlays
@@ -282,7 +282,7 @@ export function ApplicationShell(props: {
           {t("common.skipToMainContent")}
         </a>
         <Show when={view().nativeWebChrome && !view().onboarding}>
-          <ShellComponentBoundary label="aurotrone-macos-titlebar-controls">
+          <ShellComponentBoundary label="max-macos-titlebar-controls">
             <MacosTitlebarControls
               inert={view().navDrawerOpen}
               historyOnly={view().settingsTakeover}
@@ -296,7 +296,7 @@ export function ApplicationShell(props: {
           </ShellComponentBoundary>
         </Show>
         <Show when={!view().nativeEmbed}>
-          <aurotrone-app-topbar
+          <max-app-topbar
             inert={view().navDrawerOpen}
             prop:resourceBasePath={view().context.resourceBasePath}
             prop:environment={view().config.environment}
@@ -317,7 +317,7 @@ export function ApplicationShell(props: {
                   (view().floatingHeader || !view().navDrawerOpen) &&
                   !view().onboarding &&
                   !view().nativeWebChrome &&
-                  !document.documentElement.classList.contains("aurotrone-native-nav")
+                  !document.documentElement.classList.contains("max-native-nav")
                 }
               >
                 <ContextNewSessionAction
@@ -336,7 +336,7 @@ export function ApplicationShell(props: {
           <div class="shell-chrome-controls" onMouseDown={beginNativeWindowDrag}>
             {}
             <Show when={view().nativeWebChrome || legacyMacChrome()}>
-              <aurotrone-tooltip>
+              <max-tooltip>
                 <span slot="content">
                   <ShortcutHint
                     label={t("nav.expand")}
@@ -357,7 +357,7 @@ export function ApplicationShell(props: {
                 >
                   <Icon name="sessionSidebarOpen" />
                 </button>
-              </aurotrone-tooltip>
+              </max-tooltip>
             </Show>
             <Show when={!view().railAvailable}>
               <NewSessionLink
@@ -371,7 +371,7 @@ export function ApplicationShell(props: {
               />
             </Show>
             <Show when={!view().railAvailable || legacyMacChrome()}>
-              <aurotrone-tooltip>
+              <max-tooltip>
                 <span slot="content">
                   <ShortcutHint
                     label={t("chat.openCommandPalette")}
@@ -386,7 +386,7 @@ export function ApplicationShell(props: {
                 >
                   <Icon name="search" />
                 </button>
-              </aurotrone-tooltip>
+              </max-tooltip>
             </Show>
             <Show when={view().homePanelAvailable && !view().railAvailable}>
               <CollapsedHomeToggle />
@@ -588,7 +588,7 @@ export function ApplicationShell(props: {
             activeRoute={view().activeRoute}
           />
         </Show>
-        <aurotrone-assistant-panel
+        <max-assistant-panel
           ref={(element) => (props.host.elements.assistantPanel = element)}
           inert={view().navDrawerOpen}
           prop:custodianAvailable={view().custodianPanelAvailable && !view().nativeEmbed}
@@ -662,7 +662,7 @@ export function ApplicationShell(props: {
             },
           }}
         />
-        <aurotrone-toast-host ref={(element) => (props.host.toastElement = element)} />
+        <max-toast-host ref={(element) => (props.host.toastElement = element)} />
       </div>
     </div>
   );

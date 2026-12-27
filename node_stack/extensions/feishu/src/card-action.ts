@@ -1,16 +1,16 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
 import {
   buildPluginBindingResolvedText,
   parsePluginBindingApprovalCustomId,
   resolvePluginConversationBindingApproval,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
 import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
-import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
+} from "max/plugin-sdk/number-runtime";
+import type { MaxConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { handleFeishuMessage, type FeishuMessageEvent } from "./bot.js";
 import { cardActionReplayGuard, resolvedCardActionChatTypes } from "./card-action-state.js";
@@ -64,7 +64,7 @@ const CHAT_TYPE_CACHE_MAX_SIZE = 5_000;
 
 export async function handleFeishuCardAction(params: {
   trackTask?: (task: Promise<void>) => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   event: FeishuCardActionEvent;
   botOpenId?: string;
   runtime?: RuntimeEnv;

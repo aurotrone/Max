@@ -150,15 +150,15 @@ async function waitForCronIsolatedRuns(count: number): Promise<void> {
 }
 
 async function writeReloadableHooksConfig(hooks: Record<string, unknown>): Promise<void> {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  assert(configPath, "expected AUROTRONE_CONFIG_PATH");
+  const configPath = process.env.MAX_CONFIG_PATH;
+  assert(configPath, "expected MAX_CONFIG_PATH");
   const config = {
     gateway: { reload: { mode: "hybrid" } },
     agents: {
       defaults: {
         skipBootstrap: true,
         model: { primary: "openai/gpt-5.6-luna" },
-        models: { "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+        models: { "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
       },
     },
     models: {
@@ -250,8 +250,8 @@ async function postOversizedChunkedHook(port: number) {
 }
 
 async function createBlockedHookTransform(moduleName: string) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  assert(configPath, "expected AUROTRONE_CONFIG_PATH");
+  const configPath = process.env.MAX_CONFIG_PATH;
+  assert(configPath, "expected MAX_CONFIG_PATH");
   const enteredEvent = `hook-transform:${configPath}:${moduleName}`;
   const entered = createDeferred();
   const released = createDeferred();
@@ -304,7 +304,7 @@ function withRevokedHook(
           },
         ],
       });
-      await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: "0" }, async () => {
+      await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: "0" }, async () => {
         const gateway = await createGatewaySuiteHarness();
         try {
           const { port, server } = gateway;
@@ -439,7 +439,7 @@ describe("gateway hook admission", () => {
         );
       }
       await writeReloadableHooksConfig(enabledHooks);
-      await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: "0" }, async () => {
+      await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: "0" }, async () => {
         installHookReplyRuntime();
         const admitted = createDeferred<HookReceipt>();
         observeHookReceipts((_text, receipt) => admitted.resolve(receipt));
@@ -455,7 +455,7 @@ describe("gateway hook admission", () => {
           await waitForGate(entered.promise, request, signal, `Gateway skipped ${boundary}`);
           if (boundary === "initial config reconcile") {
             expect(ready, "config reloader became ready during its initial reconcile").toBe(false);
-            await fs.appendFile(process.env.AUROTRONE_CONFIG_PATH!, "\n", "utf8");
+            await fs.appendFile(process.env.MAX_CONFIG_PATH!, "\n", "utf8");
           } else {
             expect(await refreshActiveProviderAuthRuntimeSnapshot()).toBe(true);
           }

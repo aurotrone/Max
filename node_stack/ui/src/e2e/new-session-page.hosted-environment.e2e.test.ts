@@ -74,7 +74,7 @@ suite.define(() => {
   it("pairs the hosted environment with its runtime and preserves local draft intent on return", () =>
     withPage(desktop, async (page) => {
       const gateway = await installMockGateway(page, {
-        workspace: "/home/peter/aurotrone",
+        workspace: "/home/peter/max",
         workspaceGit: true,
         featureMethods: [
           "chat.metadata",
@@ -109,7 +109,7 @@ suite.define(() => {
       await surface.locator('[data-value="gateway"]').click();
       await pollAttribute(where, "data-hosted-runtime").toBeNull();
       await trigger(page, "project").waitFor();
-      expect(await trigger(page, "project").textContent()).toContain("aurotrone");
+      expect(await trigger(page, "project").textContent()).toContain("max");
       await openEnvironmentPicker(page);
       await option.click();
       await page.locator(".new-session-page__message").fill("Calculate a small table");
@@ -137,7 +137,7 @@ suite.define(() => {
   it("keeps loading and unavailable hosted choices honest on mobile", () =>
     withPage(mobile, async (page) => {
       const gateway = await installMockGateway(page, {
-        workspace: "/home/peter/aurotrone",
+        workspace: "/home/peter/max",
         deferredMethods: ["models.list"],
         methodResponses: responses,
       });
@@ -160,7 +160,7 @@ suite.define(() => {
     withPage(mobile, async (page) => {
       const label = "OpenAI (Agents API) · Research and analysis workspace";
       await installMockGateway(page, {
-        workspace: "/home/peter/aurotrone",
+        workspace: "/home/peter/max",
         workspaceGit: true,
         methodResponses: { ...responses, "models.list": { models: models(true, label) } },
       });

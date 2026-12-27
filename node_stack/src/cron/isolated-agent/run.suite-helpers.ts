@@ -12,7 +12,7 @@ export function setupRunCronIsolatedAgentTurnSuite(options?: { fast?: boolean })
   beforeEach(() => {
     previousFastTestEnv = clearFastTestEnv();
     if (options?.fast) {
-      process.env.AUROTRONE_TEST_FAST = "1";
+      process.env.MAX_TEST_FAST = "1";
     }
     resetRunCronIsolatedAgentTurnHarness();
     resolveCronSessionMock.mockReturnValue(makeCronSession());

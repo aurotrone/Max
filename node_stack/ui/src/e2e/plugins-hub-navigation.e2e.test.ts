@@ -23,7 +23,7 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 let proofDir: string;
 beforeEach(() => {
   if (captureUiProof) {
@@ -72,14 +72,14 @@ const methodResponses = {
   "skills.workshop.list": {
     agentId: "main",
     mode: "auto",
-    root: "/tmp/aurotrone-e2e/agents/main/workshop-skills",
+    root: "/tmp/max-e2e/agents/main/workshop-skills",
     skills: [],
     archived: [],
   },
   "skills.workshop.changes": { changes: [] },
   "skills.status": {
-    workspaceDir: "/tmp/aurotrone-e2e/workspace",
-    managedSkillsDir: "/tmp/aurotrone-e2e/skills",
+    workspaceDir: "/tmp/max-e2e/workspace",
+    managedSkillsDir: "/tmp/max-e2e/skills",
     skills: [],
   },
   "skills.search": {
@@ -146,17 +146,17 @@ async function expectHeaderCopy(page: Page, active: "plugins" | "skills" | "skil
     plugins: {
       title: "Plugins",
       subtitle: "Add capabilities with plugins.",
-      docs: "https://docs.aurotrone.ai/plugins/manage-plugins",
+      docs: "https://docs.max.ai/plugins/manage-plugins",
     },
     skills: {
       title: "Skills",
       subtitle: "Manage your agent skills",
-      docs: "https://docs.aurotrone.ai/tools/skills",
+      docs: "https://docs.max.ai/tools/skills",
     },
     "skill-workshop": {
       title: "Skill workshop",
       subtitle: "Drafts, recent changes, and skills your agent learned.",
-      docs: "https://docs.aurotrone.ai/tools/skill-workshop",
+      docs: "https://docs.max.ai/tools/skill-workshop",
     },
   }[active];
   const header = page.locator(".plugins-hub-header");
@@ -235,7 +235,7 @@ async function captureScreenshot(page: Page, name: string) {
 }
 
 function customizeSidebar(page: Page, mobile: boolean) {
-  const sidebar = page.locator("aurotrone-app-sidebar .sidebar-customize");
+  const sidebar = page.locator("max-app-sidebar .sidebar-customize");
   const expand = () =>
     mobile
       ? page.getByRole("button", { name: "Expand sidebar", exact: true }).click()
@@ -245,7 +245,7 @@ function customizeSidebar(page: Page, mobile: boolean) {
     row: (name: string) => sidebar.getByRole("link", { name, exact: true }),
     select: async () => {
       await expand();
-      await page.locator("aurotrone-app-sidebar [data-rail-more]").click();
+      await page.locator("max-app-sidebar [data-rail-more]").click();
       await page
         .locator(".sidebar-pages-menu")
         .getByRole("link", { name: "Customize", exact: true })
@@ -376,8 +376,8 @@ suite.define(() => {
       ].map(({ id, name, installed }) => ({
         id,
         name,
-        packageName: "@aurotrone/" + id,
-        aurohubPackage: "@aurotrone/" + id,
+        packageName: "@max/" + id,
+        aurohubPackage: "@max/" + id,
         installed,
         enabled: installed,
         state: installed ? "enabled" : "not-installed",
@@ -402,10 +402,10 @@ suite.define(() => {
       id: "ch_QG9wZW5jbGF3L25vdml0YQ",
       catalog: {
         name: "Novita",
-        packageName: "@aurotrone/novita",
+        packageName: "@max/novita",
         summary: "Model inference and video generation.",
         official: true,
-        author: "aurotrone",
+        author: "max",
         categories: ["models", "media"],
         publishedToAuroHub: true,
       },
@@ -420,12 +420,12 @@ suite.define(() => {
     } satisfies PluginDiscoveryEntry;
     const zai = {
       id: "ch_QG9wZW5jbGF3L3phaQ",
-      catalog: { ...novita.catalog, name: "Z.AI", packageName: "@aurotrone/zai" },
+      catalog: { ...novita.catalog, name: "Z.AI", packageName: "@max/zai" },
       local: { ...novita.local, pluginId: "zai" },
     } satisfies PluginDiscoveryEntry;
     const installedVideo = {
       id: "ch_QG9wZW5jbGF3L3N0dWRpby12aWRlbw",
-      catalog: { ...novita.catalog, name: "Studio Video", packageName: "@aurotrone/studio-video" },
+      catalog: { ...novita.catalog, name: "Studio Video", packageName: "@max/studio-video" },
       local: {
         present: true,
         installed: true,
@@ -439,7 +439,7 @@ suite.define(() => {
       id: "ch_QG9wZW5jbGF3L2ZhbA",
       catalog: {
         name: "fal",
-        packageName: "@aurotrone/fal",
+        packageName: "@max/fal",
         summary: "Image, video, and music generation.",
         family: "code-plugin",
         official: true,
@@ -460,7 +460,7 @@ suite.define(() => {
       catalog: {
         ...fal.catalog,
         name: "Novita",
-        packageName: "@aurotrone/novita",
+        packageName: "@max/novita",
         categories: ["models", "media"],
       },
       local: novita.local,
@@ -567,7 +567,7 @@ suite.define(() => {
       const search = page.getByRole("searchbox", { name: "Search plugins", exact: true });
       await search.fill("video");
       await gateway.waitForRequest("plugins.catalog.browse", {
-        match: { intent: "all", query: "video", searchSource: "aurotrone-control-ui" },
+        match: { intent: "all", query: "video", searchSource: "max-control-ui" },
       });
       await expectFilteredCards("All", ["fal", "Novita", "Studio Video", "Z.AI"]);
       await chips.getByRole("button", { name: "Media", exact: true }).click();
@@ -785,7 +785,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiRoute(page, { routeId: "chat" });
       const rail = page.locator(
-        'aurotrone-app-sidebar .sidebar-rail [data-sidebar-entry="route:plugins"]',
+        'max-app-sidebar .sidebar-rail [data-sidebar-entry="route:plugins"]',
       );
       const railLink = rail.getByRole("link", { name: "Customize", exact: true });
       const glyph = railLink.locator("svg");

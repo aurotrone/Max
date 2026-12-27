@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import { MALFORMED_STREAMING_FRAGMENT_ERROR_MESSAGE } from "../shared/assistant-error-format.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -59,20 +59,20 @@ it.each([
 });
 
 describe("resolveInitialTuiAgentId", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: {
-        main: { workspace: "/tmp/aurotrone" },
-        ops: { workspace: "/tmp/aurotrone/projects/ops" },
+        main: { workspace: "/tmp/max" },
+        ops: { workspace: "/tmp/max/projects/ops" },
       },
     },
   };
 
   it.each([
-    ["", undefined, "/tmp/aurotrone/projects/ops/src", "ops"],
-    ["agent:main:incident", "ops", "/tmp/aurotrone/projects/ops/src", "main"],
-    ["global", "ops", "/tmp/aurotrone", "ops"],
+    ["", undefined, "/tmp/max/projects/ops/src", "ops"],
+    ["agent:main:incident", "ops", "/tmp/max/projects/ops/src", "main"],
+    ["global", "ops", "/tmp/max", "ops"],
   ])("resolves initial owner for %s", (initialSessionInput, agentId, cwd, expected) => {
     vi.spyOn(process, "cwd").mockReturnValue(cwd);
     expect(
@@ -91,13 +91,13 @@ describe("resolveInitialTuiAgentId", () => {
     vi.spyOn(process, "cwd").mockReturnValue("/var/tmp/unrelated");
     const retained = retainLegacyDefaultAgentId(structuredClone(cfg), "ops");
     expect(() => resolveInitialTuiAgentId({ cfg: retained })).toThrow(
-      "Multiple agents are configured, but TUI startup has no explicit owner. Pass an agent-scoped --session key (e.g., 'aurotrone tui --session agent:agentname:main').",
+      "Multiple agents are configured, but TUI startup has no explicit owner. Pass an agent-scoped --session key (e.g., 'max tui --session agent:agentname:main').",
     );
   });
 
   it("uses the persisted fixed-store owner for an unscoped global session", () => {
-    vi.spyOn(process, "cwd").mockReturnValue("/tmp/aurotrone");
-    const restartConfig: AurotroneConfig = {
+    vi.spyOn(process, "cwd").mockReturnValue("/tmp/max");
+    const restartConfig: MaxConfig = {
       session: { scope: "global", store: "/tmp/shared.sqlite" },
       agents: {
         ownership: "explicit",
@@ -120,11 +120,11 @@ it.each([
 ] as const)(
   "selects owner and canonical key for %j",
   (raw, sessionScope, currentAgentId, key, agentId) => {
-    const agents: NonNullable<AurotroneConfig["agents"]> = {
+    const agents: NonNullable<MaxConfig["agents"]> = {
       ownership: "explicit",
       entries: { ops: {}, research: {} },
     };
-    const cfg: AurotroneConfig = currentAgentId === "research" ? { agents } : {};
+    const cfg: MaxConfig = currentAgentId === "research" ? { agents } : {};
     if (raw === "incident-42") {
       cfg.session = { store: "/tmp/shared.sqlite" };
       agents.defaults = { sessionStore: { agentId: "ops" } };
@@ -153,7 +153,7 @@ describe("resolveGatewayDisconnectState", () => {
       expected: {
         activityStatus: "device approval needed: preview latest request",
         connectionStatus: expect.stringContaining("scope upgrade pending approval"),
-        remediation: expect.stringContaining("aurotrone devices approve --latest"),
+        remediation: expect.stringContaining("max devices approve --latest"),
       },
     },
     {
@@ -162,7 +162,7 @@ describe("resolveGatewayDisconnectState", () => {
       expected: {
         activityStatus: "gateway authentication needs attention",
         remediation:
-          "Rotate the paired-device token with `aurotrone devices rotate --device <deviceId> --role operator`, then reconnect. " +
+          "Rotate the paired-device token with `max devices rotate --device <deviceId> --role operator`, then reconnect. " +
           "If it doesn’t reconnect on its own, pair it again.",
       },
     },
@@ -206,7 +206,7 @@ describe("resolveGatewayDisconnectState", () => {
 function dedupeKeys(input: readonly string[], interval: number, windowsTerminal = false) {
   return withEnv(
     {
-      WT_SESSION: windowsTerminal ? "aurotrone-tui-test" : undefined,
+      WT_SESSION: windowsTerminal ? "max-tui-test" : undefined,
       SSH_CONNECTION: undefined,
       SSH_CLIENT: undefined,
       SSH_TTY: undefined,
@@ -490,8 +490,8 @@ describe("formatTuiAuthCommandArgv", () => {
   });
 
   it("keeps built-in masking when custom log patterns are configured", async () => {
-    await withTempDir("aurotrone-tui-auth-redaction-", async (dir) => {
-      const configPath = path.join(dir, "aurotrone.json");
+    await withTempDir("max-tui-auth-redaction-", async (dir) => {
+      const configPath = path.join(dir, "max.json");
       await fs.writeFile(
         configPath,
         JSON.stringify({ logging: { redactPatterns: ["project-secret-\\d+"] } }),
@@ -499,7 +499,7 @@ describe("formatTuiAuthCommandArgv", () => {
       const token = "sk-proof-only-1234567890";
       const customSecret = "project-secret-12345";
 
-      const rendered = withEnv({ AUROTRONE_CONFIG_PATH: configPath }, () =>
+      const rendered = withEnv({ MAX_CONFIG_PATH: configPath }, () =>
         formatTuiAuthCommandArgv("codex", ["login", token, customSecret]),
       );
 

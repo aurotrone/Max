@@ -160,7 +160,7 @@ export function NativeChromeSetup() {
       ] as const
     ).filter(([action]) => actions().includes(action));
   return (
-    <aurotrone-native-chrome-setup ref={(element) => (host = element)}>
+    <max-native-chrome-setup ref={(element) => (host = element)}>
       <Show when={browser()}>
         <div class="native-chrome-setup">
           <p>{t("configPage.deviceSettings.chromeExtensionHint")}</p>
@@ -193,6 +193,6 @@ export function NativeChromeSetup() {
           </Show>
         </div>
       </Show>
-    </aurotrone-native-chrome-setup>
+    </max-native-chrome-setup>
   );
 }

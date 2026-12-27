@@ -2,23 +2,23 @@ import type {
   ProviderAuthContext,
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "max/plugin-sdk/provider-auth";
 import {
   buildFirstTemplateModel,
   buildManifestModelProviderConfig,
   DEFAULT_CONTEXT_TOKENS,
   matchesExactOrPrefix,
   normalizeProviderId,
-} from "aurotrone/plugin-sdk/provider-model-metadata";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
-import { resolveOpenAICodexAuthIdentity } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-model-metadata";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
+import { resolveOpenAICodexAuthIdentity } from "max/plugin-sdk/provider-oauth-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readStringValue,
   uniqueValues,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   isOpenAIApiBaseUrl,
   isOpenAICodexBaseUrl,
@@ -41,7 +41,7 @@ import {
   OPENAI_GPT_6_MODEL_IDS,
   OPENAI_GPT_61_SOL_MODEL_ID,
 } from "./model-route-contract.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { fetchOpenAIUsage, resolveOpenAIUsageAuth } from "./usage.js";
 
 const PROVIDER_ID = "openai";
@@ -370,7 +370,7 @@ type OpenAICodexOAuthContext = ProviderAuthContext & {
 };
 
 function buildOpenAICodexAuthResult(
-  buildResult: typeof import("aurotrone/plugin-sdk/provider-auth-result").buildOauthProviderAuthResult,
+  buildResult: typeof import("max/plugin-sdk/provider-auth-result").buildOauthProviderAuthResult,
   creds: { access: string; refresh: string; expires: number; email?: unknown },
   existingProfiles: ProviderAuthContext["existingProfiles"],
 ) {
@@ -412,7 +412,7 @@ function buildOpenAICodexAuthResult(
 async function runOpenAICodexOAuth(ctx: OpenAICodexOAuthContext) {
   const [{ loginOpenAICodexOAuth }, { buildOauthProviderAuthResult }] = await Promise.all([
     import("./openai-chatgpt-oauth.runtime.js"),
-    import("aurotrone/plugin-sdk/provider-auth-result"),
+    import("max/plugin-sdk/provider-auth-result"),
   ]);
   const creds = await loginOpenAICodexOAuth({
     prompter: ctx.prompter,
@@ -435,7 +435,7 @@ async function runOpenAICodexOAuth(ctx: OpenAICodexOAuthContext) {
 export async function runOpenAICodexLogin(ctx: OpenAICodexOAuthContext) {
   const [{ loginOpenAICodexDeviceCode }, { buildOauthProviderAuthResult }] = await Promise.all([
     import("./openai-chatgpt-device-code.js"),
-    import("aurotrone/plugin-sdk/provider-auth-result"),
+    import("max/plugin-sdk/provider-auth-result"),
   ]);
   const spin = ctx.prompter.progress("Starting device code flow…");
   let creds: Awaited<ReturnType<typeof loginOpenAICodexDeviceCode>>;

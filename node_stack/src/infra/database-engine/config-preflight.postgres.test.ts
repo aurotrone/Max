@@ -10,18 +10,18 @@ import {
   runBuiltRuntime,
 } from "../../commands/doctor-config-preflight.process.test-support.js";
 import { runStartupConfigPreflight } from "../../commands/startup-config-preflight.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveBundledPluginPublicModulePath } from "../../test-utils/bundled-plugin-public-surface.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { loadOrCreateDeviceIdentity } from "../device-identity.js";
 import {
   beginGatewayBootLifecycle,
@@ -42,14 +42,14 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 async function withHistoricalPostgresState(
-  config: Pick<AurotroneConfig, "channels" | "meta">,
+  config: Pick<MaxConfig, "channels" | "meta">,
   run: (fixture: {
-    state: AurotroneTestState;
-    source: AurotroneConfig;
+    state: MaxTestState;
+    source: MaxConfig;
     completion: () => Promise<unknown>;
   }) => Promise<void>,
 ) {
@@ -62,15 +62,15 @@ async function withHistoricalPostgresState(
     { connection: connection!, schemaPrefix: prefix },
     async (client) => {
       try {
-        await withAurotroneTestState(
+        await withMaxTestState(
           {
             label: "postgres-historical-preflight",
             env: {
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-              AUROTRONE_PLUGIN_CATALOG_PATHS: undefined,
-              AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-              AUROTRONE_UPDATE_REHEARSAL_ROOT: undefined,
-              AUROTRONE_PG_PREFLIGHT_DSN: connection,
+              MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+              MAX_PLUGIN_CATALOG_PATHS: undefined,
+              MAX_UPDATE_IN_PROGRESS: undefined,
+              MAX_UPDATE_REHEARSAL_ROOT: undefined,
+              MAX_PG_PREFLIGHT_DSN: connection,
             },
           },
           async (state) => {
@@ -80,7 +80,7 @@ async function withHistoricalPostgresState(
               await fs.mkdir(teams, { recursive: true });
               await fs.writeFile(path.join(teams, "package.json"), '{"type":"module"}');
               await fs.writeFile(
-                path.join(teams, "aurotrone.plugin.json"),
+                path.join(teams, "max.plugin.json"),
                 JSON.stringify({
                   id: "msteams",
                   channels: ["msteams"],
@@ -93,16 +93,16 @@ async function withHistoricalPostgresState(
                   `export * from ${JSON.stringify(pathToFileURL(contractPath).href)};\n`,
                 );
               }
-              state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
+              state.envVars.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
               state.applyEnv();
-              const source: AurotroneConfig = {
+              const source: MaxConfig = {
                 database: {
                   engine: "postgres",
                   postgres: {
                     connection: {
                       source: "env",
                       provider: "default",
-                      id: "AUROTRONE_PG_PREFLIGHT_DSN",
+                      id: "MAX_PG_PREFLIGHT_DSN",
                     },
                     schemaPrefix: prefix,
                   },
@@ -126,12 +126,12 @@ async function withHistoricalPostgresState(
                 1_800_000_000_001,
               );
               await closeStateDatabaseForTest();
-              const anchorPath = resolveAurotroneStateSqlitePath(state.env);
+              const anchorPath = resolveMaxStateSqlitePath(state.env);
               const readAnchor = () => {
                 using anchor = openNodeSqliteDatabase(anchorPath, { readOnly: true });
                 return {
                   identity: anchor
-                    .prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor")
+                    .prepare("SELECT store_id, engine, schema FROM max_engine_anchor")
                     .get(),
                   version: anchor.prepare("PRAGMA user_version").get(),
                 };
@@ -143,7 +143,7 @@ async function withHistoricalPostgresState(
               const namespace = quoteSqliteIdentifier(String(identity?.schema));
               const metadata = () =>
                 client
-                  .query(`SELECT store, store_id, version FROM ${namespace}.aurotrone_schema_meta`)
+                  .query(`SELECT store, store_id, version FROM ${namespace}.max_schema_meta`)
                   .then((r) => r.rows);
               const before = await metadata();
               expect(before).toEqual([
@@ -198,13 +198,13 @@ it.skipIf(!connection)(
         const packageJson = JSON.parse(
           await fs.readFile("extensions/msteams/package.json", "utf8"),
         );
-        packageJson.aurotrone.extensions = ["./index.js"];
-        packageJson.aurotrone.setupEntry = "./setup-entry.js";
-        packageJson.aurotrone.build.runtimeFormat = "esm";
+        packageJson.max.extensions = ["./index.js"];
+        packageJson.max.setupEntry = "./setup-entry.js";
+        packageJson.max.build.runtimeFormat = "esm";
         await fs.writeFile(path.join(teams, "package.json"), JSON.stringify(packageJson));
         await fs.copyFile(
-          "extensions/msteams/aurotrone.plugin.json",
-          path.join(teams, "aurotrone.plugin.json"),
+          "extensions/msteams/max.plugin.json",
+          path.join(teams, "max.plugin.json"),
         );
         for (const entry of await fs.readdir(path.join(distRoot, "extensions", "msteams"))) {
           await fs.copyFile(
@@ -217,15 +217,15 @@ it.skipIf(!connection)(
           {
             ...process.env,
             ...state.envVars,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: undefined,
             NODE_ENV: undefined,
             NODE_OPTIONS: undefined,
             VITEST: undefined,
             VITEST_POOL_ID: undefined,
             VITEST_WORKER_ID: undefined,
-            AUROTRONE_DEBUG: "1",
-            AUROTRONE_NO_RESPAWN: "1",
-            AUROTRONE_HIDE_BANNER: "1",
+            MAX_DEBUG: "1",
+            MAX_NO_RESPAWN: "1",
+            MAX_HIDE_BANNER: "1",
           },
           ["gateway", "run"],
           30_000,
@@ -235,7 +235,7 @@ it.skipIf(!connection)(
           /Unable to load host Plugin SDK natively|Failed to load plugin|failed to load (?:channel )?setup/i,
         );
         expect(result, output).toMatchObject({ code: 78, signal: null });
-        expect(output).toContain("aurotrone doctor --fix");
+        expect(output).toContain("max doctor --fix");
         expect(output).toContain("Pinned channels.msteams.legacyWebhook");
         expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toMatchObject({
           ...JSON.parse(authored),
@@ -297,7 +297,7 @@ it.skipIf(!connection)(
       { connection: connection!, schemaPrefix: prefix },
       async (client) => {
         try {
-          await withAurotroneTestState({ label: "postgres-config-preflight" }, async (state) => {
+          await withMaxTestState({ label: "postgres-config-preflight" }, async (state) => {
             const database = {
               engine: "postgres" as const,
               postgres: { connection: connection!, schemaPrefix: prefix },
@@ -306,7 +306,7 @@ it.skipIf(!connection)(
               effectiveEngines: resolveDatabaseFamilyEngines({ database }),
               postgres: database.postgres,
             });
-            withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
+            withEngineStoreAdmission(() => openMaxStateDatabase({ env: state.env }));
             await closeStateDatabaseForTest();
             await state.writeConfig({
               database,
@@ -344,14 +344,14 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
     const postgres = { connection: connection!, schemaPrefix: prefix };
     await withPostgresConnection(postgres, async (client) => {
       try {
-        await withAurotroneTestState({ label: "postgres-config-recovery" }, async (state) => {
+        await withMaxTestState({ label: "postgres-config-recovery" }, async (state) => {
           const database = { families: { state: { engine: "postgres" as const } }, postgres };
           installDatabaseEngineSelection({
             effectiveEngines: resolveDatabaseFamilyEngines({ database }),
             postgres,
           });
           loadOrCreateDeviceIdentity({ env: state.env });
-          withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: state.env }));
+          withEngineStoreAdmission(() => openMaxStateDatabase({ env: state.env }));
           await closeStateDatabaseForTest();
           const original = {
             database,
@@ -371,7 +371,7 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
               async (params) => {
                 const lease = await acquire(params);
                 withEngineStoreAdmission(() =>
-                  runAurotroneStateWriteTransaction(
+                  runMaxStateWriteTransaction(
                     ({ db }) => {
                       db.prepare(
                         ownership === "expired"
@@ -398,7 +398,7 @@ it.skipIf(!connection).each(["owned", "expired", "revoked"] as const)(
             ).toEqual([]);
           }
           const handle = withEngineStoreAdmission(() =>
-            openAurotroneStateDatabase({ env: state.env }),
+            openMaxStateDatabase({ env: state.env }),
           );
           expect(() => handle.db.prepare("SELECT 1").get()).toThrow("must run in a worker");
         });

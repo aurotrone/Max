@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { nestedToolActivityFixture } from "../test/nested-tool-activity-fixture.js";
 import {
@@ -129,8 +129,8 @@ function runNativePatchFixture(
 function asyncImageFixtureConfig() {
   return runtimeToolFixtureConfig("image_generate", {
     toolCoverage: {
-      bucket: "aurotrone-dynamic-integration",
-      expectedLayer: "aurotrone-dynamic",
+      bucket: "max-dynamic-integration",
+      expectedLayer: "max-dynamic",
       required: false,
       action: "optional runtime parity gate with async image completion coverage",
     },
@@ -176,8 +176,8 @@ describe("runtime tool fixture", () => {
         config: {
           toolCoverage: {
             required: true,
-            bucket: "aurotrone-dynamic-integration",
-            expectedLayer: "aurotrone-dynamic",
+            bucket: "max-dynamic-integration",
+            expectedLayer: "max-dynamic",
           },
         },
         requests: mockToolRequests({
@@ -217,7 +217,7 @@ describe("runtime tool fixture", () => {
     ]);
   });
 
-  it("skips Codex-native fixtures when only Aurotrone dynamic exposure evidence is absent", async () => {
+  it("skips Codex-native fixtures when only Max dynamic exposure evidence is absent", async () => {
     const onSessionKeys = vi.fn();
     await expect(
       runMockFixture({
@@ -436,7 +436,7 @@ describe("runtime tool fixture", () => {
         toolName: "web_search",
         requests: mockToolRequests({
           toolName: "web_search",
-          happyArgs: { query: "Aurotrone runtime parity fixed query" },
+          happyArgs: { query: "Max runtime parity fixed query" },
           failureArgs: { __qaFailureMode: "denied-input" },
           happyOutput: "web_search is disabled or no provider is available.",
           failureOutput: "web_search is disabled or no provider is available.",

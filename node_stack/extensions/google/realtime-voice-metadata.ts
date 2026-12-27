@@ -1,12 +1,12 @@
 import type {
   RealtimeVoiceProviderCapabilities,
   RealtimeVoiceProviderPlugin,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   type InternalRealtimeVoiceProviderApi,
   REALTIME_VOICE_AUDIO_FORMAT_G711_ULAW_8KHZ,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import { GOOGLE_PREBUILT_VOICES } from "./voice-catalog.js";
 
 export const GOOGLE_REALTIME_DEFAULT_MODEL = "gemini-3.1-flash-live-preview";
@@ -125,7 +125,7 @@ export function withGoogleLiveCapabilities(
   };
   return Object.defineProperty(
     provider,
-    Symbol.for("aurotrone.internal.realtime-voice-provider.v1"),
+    Symbol.for("max.internal.realtime-voice-provider.v1"),
     {
       configurable: true,
       enumerable: false,

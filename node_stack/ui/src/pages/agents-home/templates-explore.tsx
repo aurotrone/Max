@@ -291,7 +291,7 @@ export function TemplatesExplore(
 
   const unavailable = () => gateway.connected && !canSearch();
   return (
-    <aurotrone-templates-explore>
+    <max-templates-explore>
       <PluginsHubHeader
         actions={<TemplateUpload />}
         active="templates"
@@ -621,6 +621,6 @@ export function TemplatesExplore(
           </section>
         </div>
       </SettingsPage>
-    </aurotrone-templates-explore>
+    </max-templates-explore>
   );
 }

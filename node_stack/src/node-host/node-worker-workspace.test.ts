@@ -18,7 +18,7 @@ const seed = (action: "apply" | "store", sessionId = identity.sessionId) =>
   runtime.exec({
     ...identity,
     sessionId,
-    argv: ["aurotrone-internal-workspace-seed"],
+    argv: ["max-internal-workspace-seed"],
     seed: action === "store" ? { action, key, maxAgeMs } : { action, key },
   });
 const write = (name: string, text: string, dir = workspace) =>
@@ -32,7 +32,7 @@ const age = async (dir: string, milliseconds: number) => {
 
 beforeEach(async () => {
   home = tempDirs.make("workspace-seeds-");
-  seeds = path.join(home, ".aurotrone-worker", "git-seeds", identity.gatewayNamespace);
+  seeds = path.join(home, ".max-worker", "git-seeds", identity.gatewayNamespace);
   runtime = new NodeWorkerWorkspaceRuntime({
     root: path.join(home, "state", "node-host"),
     env: { ...process.env, HOME: home },

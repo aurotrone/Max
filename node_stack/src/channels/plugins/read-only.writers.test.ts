@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -46,7 +46,7 @@ Object.assign(module.exports.plugin.config, {
       ...(sourcePresent ? { "alpha-chat": { token: "alpha-token" } } : {}),
       "beta-chat": { token: "beta-token" },
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels,
       plugins: { load: { paths: [pluginDir] }, allow: ["sibling-plugin"] },
     };

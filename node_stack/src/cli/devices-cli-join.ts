@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { DevicePairSetupCodeResult } from "../../packages/gateway-protocol/src/index.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { ADMIN_SCOPE } from "../gateway/method-scopes.js";
@@ -53,7 +53,7 @@ export async function runDevicesJoinCodeCommand(opts: GatewayRpcOpts): Promise<v
   defaultRuntime.writeStdout("Installs a background node service that can run agent sessions.");
   defaultRuntime.writeStdout(terminalText`Command-only node: ${serviceCommand}`);
   defaultRuntime.writeStdout(
-    terminalText`Already have Aurotrone installed? Run: ${installedCommand}`,
+    terminalText`Already have Max installed? Run: ${installedCommand}`,
   );
   if (versionNote) {
     defaultRuntime.writeStdout(terminalText`${versionNote}`);

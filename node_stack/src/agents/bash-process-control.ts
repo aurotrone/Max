@@ -58,7 +58,7 @@ export function registerOneShotExecScopeCleanup(
     const handedOff = [...services, ...(await forgetReleasedProcesses(scopeKey))];
     if (handedOff.length > 0) {
       process.stderr.write(
-        `[aurotrone] Left running after this run (Aurotrone no longer tracks them; stop with kill <pid>):\n${handedOff
+        `[max] Left running after this run (Max no longer tracks them; stop with kill <pid>):\n${handedOff
           .map(({ pid, command }) => `  pid ${pid}${command ? `  ${command}` : ""}`)
           .join("\n")}\n`,
       );

@@ -1,26 +1,26 @@
 import { ChannelType } from "discord-api-types/v10";
-import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
-import type { NativeCommandSpec } from "aurotrone/plugin-sdk/command-auth-native";
-import * as commandStatus from "aurotrone/plugin-sdk/command-status-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import * as channelInbound from "max/plugin-sdk/channel-inbound";
+import type { NativeCommandSpec } from "max/plugin-sdk/command-auth-native";
+import * as commandStatus from "max/plugin-sdk/command-status-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   createPluginCommandRuntime,
   PLUGIN_COMMAND_DISPATCH,
-} from "aurotrone/plugin-sdk/plugin-command-runtime";
-import { clearPluginCommands, registerPluginCommand } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/plugin-command-runtime";
+import { clearPluginCommands, registerPluginCommand } from "max/plugin-sdk/plugin-runtime";
 import {
   createTestRegistry,
   getActivePluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { setReplyPayloadMetadata } from "max/plugin-sdk/reply-payload-testing";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import * as sessionStore from "max/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "max/plugin-sdk/session-transcript-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { dispatchDiscordNativeAgentReply } from "./native-command-agent-reply.js";
@@ -41,7 +41,7 @@ const runtimeModuleMocks = vi.hoisted(() => ({
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: runtimeModuleMocks.recordDeliveredCommandExchange,
 }));
@@ -91,7 +91,7 @@ function dispatchedTurn(plan: DispatchPlan, dispatchResult: DispatchResult) {
   };
 }
 function dispatchAgentReply(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   interaction: MockCommandInteraction,
   suppressReplies = false,
 ) {
@@ -114,7 +114,7 @@ function dispatchAgentReply(
   });
 }
 
-function createConfig(): AurotroneConfig {
+function createConfig(): MaxConfig {
   return {
     channels: { discord: { dm: { enabled: true }, dmPolicy: "open", allowFrom: ["*"] } },
   };
@@ -122,7 +122,7 @@ function createConfig(): AurotroneConfig {
 
 const guildId = "345678901234567890";
 const channelId = "234567890123456789";
-function guildConfig(commands: AurotroneConfig["commands"]): AurotroneConfig {
+function guildConfig(commands: MaxConfig["commands"]): MaxConfig {
   return {
     commands,
     channels: {
@@ -149,7 +149,7 @@ function guildInteraction() {
 }
 
 async function createNativeCommand(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   commandSpec: NativeCommandSpec = {
     name: "new",
     description: "Start a new session.",
@@ -201,7 +201,7 @@ function expectEmptyWarning(interaction: MockCommandInteraction) {
   expect(interaction.deleteReply).not.toHaveBeenCalled();
 }
 
-async function createPluginCommand(params: { cfg: AurotroneConfig; name: string }) {
+async function createPluginCommand(params: { cfg: MaxConfig; name: string }) {
   const registration = getActivePluginRegistry()?.commands.find(
     (entry) =>
       entry.command.name === params.name || entry.command.nativeNames?.discord === params.name,
@@ -229,7 +229,7 @@ async function createPluginCommand(params: { cfg: AurotroneConfig; name: string 
   });
 }
 
-async function createMockPluginNativeCommand(cfg: AurotroneConfig, spec: NativeCommandSpec) {
+async function createMockPluginNativeCommand(cfg: MaxConfig, spec: NativeCommandSpec) {
   expect(
     registerPluginCommand(`test-${spec.name}`, {
       name: spec.name,
@@ -259,7 +259,7 @@ function registerPairPlugin(
   return handler;
 }
 
-async function createStatusCommand(cfg: AurotroneConfig) {
+async function createStatusCommand(cfg: MaxConfig) {
   return await createNativeCommand(cfg, {
     name: "status",
     description: "Status",
@@ -268,7 +268,7 @@ async function createStatusCommand(cfg: AurotroneConfig) {
 }
 
 describe("Discord native plugin command dispatch", () => {
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let interaction: MockCommandInteraction;
   async function runNativeCommand(spec?: NativeCommandSpec) {
     await (await createNativeCommand(cfg, spec)).run(interaction);
@@ -341,12 +341,12 @@ describe("Discord native plugin command dispatch", () => {
     const sourceCfg = {
       ...createConfig(),
       session: { dmScope: "main" },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const runtimeCfg = {
       ...sourceCfg,
       session: { dmScope: "per-channel-peer" },
-    } as AurotroneConfig;
-    const resolveRouteState = vi.fn((params: { cfg: AurotroneConfig }) =>
+    } as MaxConfig;
+    const resolveRouteState = vi.fn((params: { cfg: MaxConfig }) =>
       createRouteState({
         sessionKey:
           params.cfg.session?.dmScope === "per-channel-peer"
@@ -406,7 +406,7 @@ describe("Discord native plugin command dispatch", () => {
   });
 
   it("passes the configured binding agent to plugin-owned Discord command sessions", async () => {
-    const pluginSessionKey = "plugin-binding:aurotrone-codex-app-server:dm";
+    const pluginSessionKey = "plugin-binding:max-codex-app-server:dm";
     vi.spyOn(nativeCommandRoute, "resolveDiscordNativeInteractionRouteState").mockImplementation(
       () => ({
         ...createRouteState({ bound: true, sessionKey: pluginSessionKey, agentId: "main" }),
@@ -595,7 +595,7 @@ describe("Discord native plugin command dispatch", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     interaction = createInteraction({
       channelType: ChannelType.GroupDM,
       channelId: "blocked-group",

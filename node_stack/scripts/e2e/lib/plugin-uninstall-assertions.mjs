@@ -14,7 +14,7 @@ export function hasExpectedPluginUninstallConfigState(config, pluginId) {
     return true;
   }
   return (
-    process.env.AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE === "legacy" &&
+    process.env.MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE === "legacy" &&
     !Object.hasOwn(config.plugins?.entries ?? {}, pluginId)
   );
 }

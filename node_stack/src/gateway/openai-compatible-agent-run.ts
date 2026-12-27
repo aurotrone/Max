@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentStreamParams, ClientToolDefinition } from "../agents/command/shared-types.js";
 import type { ImageContent } from "../agents/command/types.js";
 import { isClientToolNameConflictError } from "../agents/embedded-agent-runner/tool-name-allowlist.js";
@@ -152,11 +152,11 @@ export async function runOpenAiCompatibleAgentCommand(params: {
   const client = createSyntheticPluginRuntimeClient({
     authenticatedUserProfile: params.requestAuth.authenticatedUserProfile,
     operatorRoleActor: params.requestAuth.operatorRoleActor,
-    aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
+    maxIdPrincipal: params.requestAuth.maxIdPrincipal,
     scopes: [...params.operatorScopes],
   });
   const requiresOperatorContext = Boolean(
-    params.requestAuth.authenticatedUserProfile || params.requestAuth.aurotroneIdPrincipal,
+    params.requestAuth.authenticatedUserProfile || params.requestAuth.maxIdPrincipal,
   );
   const gatewayContext = requiresOperatorContext ? params.resolveGatewayContext?.() : undefined;
   if (requiresOperatorContext && !gatewayContext) {

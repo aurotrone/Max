@@ -17,7 +17,7 @@ import {
 const directorySymlinkType = process.platform === "win32" ? "junction" : "dir";
 
 const withDir = (run: (directory: string) => Promise<void>) =>
-  withTestDir({ prefix: "aurotrone-install-safe-" }, run);
+  withTestDir({ prefix: "max-install-safe-" }, run);
 const checkBoundary = (baseDir: string, candidatePath: string) =>
   assertCanonicalPathWithinBase({ baseDir, candidatePath, boundaryLabel: "install directory" });
 const resolveDir = (id: string) =>
@@ -25,7 +25,7 @@ const resolveDir = (id: string) =>
 
 const canCreateDirectorySymlinks = (() => {
   const probeDir = fsSync.mkdtempSync(
-    path.join(os.tmpdir(), "aurotrone-install-safe-dir-symlink-probe-"),
+    path.join(os.tmpdir(), "max-install-safe-dir-symlink-probe-"),
   );
   try {
     const targetDir = path.join(probeDir, "target");
@@ -51,7 +51,7 @@ const canCreateDirectorySymlinks = (() => {
 
 describe("unscopedPackageName", () => {
   it.each([
-    { value: "@aurotrone/matrix", expected: "matrix" },
+    { value: "@max/matrix", expected: "matrix" },
     { value: " matrix ", expected: "matrix" },
     { value: "", expected: "" },
   ])("normalizes package names for %j", ({ value, expected }) => {
@@ -61,11 +61,11 @@ describe("unscopedPackageName", () => {
 
 describe("packageNameMatchesId", () => {
   it.each([
-    { packageName: "@aurotrone/matrix", id: "matrix", expected: true },
-    { packageName: "@aurotrone/matrix", id: "@aurotrone/matrix", expected: true },
-    { packageName: "@aurotrone/matrix", id: "quietchat", expected: false },
+    { packageName: "@max/matrix", id: "matrix", expected: true },
+    { packageName: "@max/matrix", id: "@max/matrix", expected: true },
+    { packageName: "@max/matrix", id: "quietchat", expected: false },
     { packageName: " ", id: "matrix", expected: false },
-    { packageName: "@aurotrone/matrix", id: " ", expected: false },
+    { packageName: "@max/matrix", id: " ", expected: false },
   ])("matches ids for %j", ({ packageName, id, expected }) => {
     expect(packageNameMatchesId(packageName, id)).toBe(expected);
   });
@@ -109,9 +109,9 @@ describe("safePathSegmentHashed", () => {
 
 describe("resolveSafeInstallDir", () => {
   it("resolves install dirs under the base directory", () => {
-    expect(resolveDir("@aurotrone/matrix")).toEqual({
+    expect(resolveDir("@max/matrix")).toEqual({
       ok: true,
-      path: path.join("/tmp/plugins", "@aurotrone__matrix"),
+      path: path.join("/tmp/plugins", "@max__matrix"),
     });
   });
 
@@ -125,7 +125,7 @@ describe("resolveSafeInstallDir", () => {
 
 describe("assertCanonicalPathWithinBase", () => {
   it("accepts in-base directories", async () => {
-    await withTestDir({ prefix: "aurotrone-install-safe-" }, async (baseDir) => {
+    await withTestDir({ prefix: "max-install-safe-" }, async (baseDir) => {
       const candidate = path.join(baseDir, "tools");
       await fs.mkdir(candidate, { recursive: true });
       await expect(
@@ -139,7 +139,7 @@ describe("assertCanonicalPathWithinBase", () => {
   });
 
   it("accepts missing candidate paths when their parent stays in base", async () => {
-    await withTestDir({ prefix: "aurotrone-install-safe-" }, async (baseDir) => {
+    await withTestDir({ prefix: "max-install-safe-" }, async (baseDir) => {
       const candidate = path.join(baseDir, "tools", "plugin");
       await fs.mkdir(path.dirname(candidate), { recursive: true });
       await expect(
@@ -176,7 +176,7 @@ describe("assertCanonicalPathWithinBase", () => {
     "rejects symlinked candidate directories that escape the base",
     async () => {
       await withDir(async (baseDir) => {
-        await withTestDir({ prefix: "aurotrone-install-safe-outside-" }, async (outsideDir) => {
+        await withTestDir({ prefix: "max-install-safe-outside-" }, async (outsideDir) => {
           const linkDir = path.join(baseDir, "alias");
           await fs.symlink(outsideDir, linkDir, directorySymlinkType);
           await expect(checkBoundary(baseDir, linkDir)).rejects.toThrow(
@@ -190,7 +190,7 @@ describe("assertCanonicalPathWithinBase", () => {
   it.skipIf(!canCreateDirectorySymlinks)(
     "accepts symlinked base directories when the target stays in the real base",
     async () => {
-      await withTestDir({ prefix: "aurotrone-install-safe-" }, async (parentDir) => {
+      await withTestDir({ prefix: "max-install-safe-" }, async (parentDir) => {
         const realBaseDir = path.join(parentDir, "real-base");
         const symlinkBaseDir = path.join(parentDir, "base-link");
         await fs.mkdir(realBaseDir, { recursive: true });

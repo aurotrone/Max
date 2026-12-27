@@ -14,11 +14,11 @@ import {
 } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationContext } from "../infra/sqlite-worker-operation-settlement.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { createAgentWorkerTestLoaders } from "../state/aurotrone-agent-execution-operations.test-support.js";
-import type { AgentWorkerOperationContext } from "../state/aurotrone-agent-operation-context.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { createAgentWorkerTestLoaders } from "../state/max-agent-execution-operations.test-support.js";
+import type { AgentWorkerOperationContext } from "../state/max-agent-operation-context.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import type { SqliteTrajectoryRuntimeAppend } from "./runtime-store.contract.js";
@@ -34,7 +34,7 @@ import {
 } from "./runtime-store.test-support.js";
 import type { TrajectoryEvent } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-trajectory-sqlite-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-trajectory-sqlite-");
 
 let tempDir: string;
 let storePath: string;
@@ -49,11 +49,11 @@ beforeEach(async () => {
 });
 
 function sqlitePath() {
-  return path.join(tempDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  return path.join(tempDir, "agents", "main", "agent", "max-agent.sqlite");
 }
 
 function openDatabase() {
-  return openAurotroneAgentDatabase({ agentId: "main", path: sqlitePath() });
+  return openMaxAgentDatabase({ agentId: "main", path: sqlitePath() });
 }
 
 function readRows(
@@ -131,13 +131,13 @@ async function seedEncoding(encoding: string) {
 describe("SQLite trajectory runtime store", () => {
   async function workerAppend(busyTimeoutMs?: number) {
     const options = { agentId: "main", path: sqlitePath() };
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     const context: AgentWorkerOperationContext = {
       options,
       open: () => database,
       admit() {},
       writeTransaction: (operationLabel, _owner, write, _diagnostic, singleStatement) =>
-        runAurotroneAgentWriteTransaction(write, options, {
+        runMaxAgentWriteTransaction(write, options, {
           operationLabel,
           singleStatement,
           busyTimeoutMs,
@@ -323,7 +323,7 @@ describe("SQLite trajectory runtime store", () => {
         },
         database,
         (operationLabel, write) =>
-          runAurotroneAgentWriteTransaction(
+          runMaxAgentWriteTransaction(
             write,
             { agentId: "main", path: sqlitePath() },
             { operationLabel },
@@ -381,7 +381,7 @@ describe("SQLite trajectory runtime store", () => {
     "reads only the expired prefix when a $window $encoding window advances",
     async ({ encoding, window }) => {
       await seedEncoding(encoding);
-      const database = openAurotroneAgentDatabase({
+      const database = openMaxAgentDatabase({
         agentId: "main",
         path: encoding === "UTF-8" ? sqlitePath() : storePath,
       });
@@ -401,7 +401,7 @@ describe("SQLite trajectory runtime store", () => {
           },
           database,
           (operationLabel, write) =>
-            runAurotroneAgentWriteTransaction(
+            runMaxAgentWriteTransaction(
               write,
               { agentId: "main", path: database.path },
               { operationLabel },
@@ -503,7 +503,7 @@ describe("SQLite trajectory runtime store", () => {
         storePath: path.join(missing, "sessions/sessions.json"),
       }),
     ).toEqual([]);
-    expect(fs.existsSync(path.join(missing, "agent/aurotrone-agent.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(missing, "agent/max-agent.sqlite"))).toBe(false);
   });
 
   it("cascades trajectory rows when the session row is deleted", async () => {

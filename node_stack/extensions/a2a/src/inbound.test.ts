@@ -2,9 +2,9 @@ import {
   createPluginRuntimeMock,
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
-import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { setReplyPayloadMetadata } from "max/plugin-sdk/reply-payload-testing";
+import { createReplyDispatcher } from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveA2aChannelAccount } from "./accounts.js";
 import { a2aChannelPlugin } from "./channel.js";

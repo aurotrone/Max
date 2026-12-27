@@ -31,7 +31,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 const suiteRootTracker = createSuiteTempRootTracker({
-  prefix: "aurotrone-pairing-local-credentials-",
+  prefix: "max-pairing-local-credentials-",
 });
 
 function requireToken(token: string | undefined): string {
@@ -49,7 +49,7 @@ function requireRotatedEntry(result: Awaited<ReturnType<typeof rotateDeviceToken
 
 async function legacyNodeRecovery() {
   const dir = await suiteRootTracker.make("legacy-node-recovery");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dir };
+  const env = { ...process.env, MAX_STATE_DIR: dir };
   const { request } = await requestPairing(
     {
       displayName: "Workshop device",
@@ -154,7 +154,7 @@ describe("device pairing local credential cleanup", () => {
     });
     const otherEnv = {
       ...process.env,
-      AUROTRONE_STATE_DIR: await suiteRootTracker.make("other-profile"),
+      MAX_STATE_DIR: await suiteRootTracker.make("other-profile"),
     };
     const otherProfile = await storeDeviceAuthToken({
       deviceId: "device-1",
@@ -226,7 +226,7 @@ describe("device pairing local credential cleanup", () => {
 
   test("valid node rotation to empty scopes does not apply legacy cache cleanup", async () => {
     const dir = await suiteRootTracker.make("valid-node-rotation");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: dir };
+    const env = { ...process.env, MAX_STATE_DIR: dir };
     const { request } = await requestPairing(
       { deviceId: "node-1", publicKey: "node-key", role: "node", scopes: ["node.exec"] },
       dir,

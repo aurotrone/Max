@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   loadTranscriptEvents,
@@ -29,12 +29,12 @@ import {
   trackAsyncWork,
 } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../../state/max-agent-db.js";
 import { observeMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import {
   buildAgentRunTerminalOutcomeFromAttempt,
   mergeAgentRunAttemptTerminal,
@@ -138,10 +138,10 @@ async function withNotes(
   run: (
     first: NoteFixture,
     reopen: () => Promise<NoteFixture>,
-    state: AurotroneTestState,
+    state: MaxTestState,
   ) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "settled-image-note" }, async (state) => {
+  await withMaxTestState({ label: "settled-image-note" }, async (state) => {
     const owned: NoteFixture[] = [];
     const create = async (reopen = false) => {
       const note = await createPersistedImageNoteFixture(mocks, state, storage, reopen);
@@ -157,7 +157,7 @@ async function withNotes(
 }
 const imageNote = {
   role: "custom",
-  customType: "aurotrone.system-note",
+  customType: "max.system-note",
   display: true,
   content: expect.stringMatching(/1.*image contents.*unavailable.*resend.*not claim/is),
 };
@@ -382,7 +382,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
       await vi.advanceTimersByTimeAsync(9_998);
       if (ending === "provider error") {
         expect((await outcome).settledTurnFinalizationContext).toMatchObject({
-          source: "aurotrone-transcript",
+          source: "max-transcript",
         });
       } else {
         expect(completed).toBe(false);
@@ -469,7 +469,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
       expect.any(Object),
       expect.objectContaining({
         messagesSnapshot: expect.arrayContaining([
-          expect.objectContaining({ customType: "aurotrone.system-note", display: true }),
+          expect.objectContaining({ customType: "max.system-note", display: true }),
         ]),
       }),
     );
@@ -479,7 +479,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
     await withNotes("file-backed", async (f) => {
       const { fixture, target, before, previousLeaf, previousMessages } = f;
       await useActualResult(true);
-      const database = openAurotroneAgentDatabase({ agentId: "main", path: target.storePath });
+      const database = openMaxAgentDatabase({ agentId: "main", path: target.storePath });
       const calibration = database.db.prepare("SELECT 1 AS value");
       const probes = observeMainThreadSql();
       const result = await (async () => {
@@ -601,7 +601,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
         const current = await reopen();
         const expected = current.manager.buildSessionContext().messages;
         expect(expected).not.toEqual(
-          expect.arrayContaining([expect.objectContaining({ customType: "aurotrone.system-note" })]),
+          expect.arrayContaining([expect.objectContaining({ customType: "max.system-note" })]),
         );
         const before = await loadTranscriptEvents(current.target);
         await useActualResult();
@@ -742,7 +742,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
           replayMessages(previousMessages);
 
           if (intervening === "side-dirty" || intervening === "controls-dirty") {
-            const database = openAurotroneAgentDatabase(
+            const database = openMaxAgentDatabase(
               toDatabaseOptions(resolveSqliteTranscriptScope(target)),
             );
             expect(sessionTranscriptIndexNeedsReconcile(database.db, target.sessionId)).toBe(true);
@@ -883,7 +883,7 @@ describe("runEmbeddedAttemptSettledPhase", () => {
             expect(originalAfter.at(-1)).toMatchObject({
               type: "message",
               message: {
-                customType: "aurotrone.system-note",
+                customType: "max.system-note",
                 details: { source: "prompt-image-hydration", runId: fixture.input.attempt.runId },
               },
             });

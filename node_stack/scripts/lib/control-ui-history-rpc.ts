@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Page, WebSocket } from "playwright";
 
 type HistoryEvent = {
@@ -146,7 +146,7 @@ export function trackHistoryRpc(
           receivedAt: Date.now(),
           sessionKey,
         };
-        const metadata = asNullableRecord(asNullableRecord(body.message)?.["__aurotrone"]);
+        const metadata = asNullableRecord(asNullableRecord(body.message)?.["__max"]);
         for (const key of [
           "reason",
           "eventPhase",

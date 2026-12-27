@@ -35,8 +35,8 @@ assert.deepEqual(JSON.parse(readFileSync(manifest, "utf8")), { sessions, events,
 const measuredLog = path.join(root, `${values.label}.jsonl`);
 writeFileSync(measuredLog, "");
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_LOG_FILE: path.join(root, "gateway.log"),
+  MAX_STATE_DIR: root,
+  MAX_LOG_FILE: path.join(root, "gateway.log"),
   PLANNER_MEASURE_LOG: measuredLog,
   PLANNER_MEASURE_MODE: values.mode,
   NODE_OPTIONS: [
@@ -52,16 +52,16 @@ if (values.revision) {
     file,
     execFileSync("git", [
       "show",
-      `${values.revision}:src/state/aurotrone-agent-execution.worker.ts`,
+      `${values.revision}:src/state/max-agent-execution.worker.ts`,
     ]),
   );
   process.env.PLANNER_MEASURE_SOURCE = file;
 }
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.js");
 const { observeSqliteWalPeriodicWork } =
   await import("../../src/infra/sqlite-wal-scheduler.test-support.js");
 const { selectTranscriptAppendParentIdentity } =
@@ -71,9 +71,9 @@ const { USAGE_COST_PARTITION_SCOPE, usageCostPartitionKey } =
   await import("../../src/infra/session-cost-usage-partitions.js");
 const { USAGE_COST_QUARTER_SCOPE } = await import("../../src/infra/session-cost-usage-quarters.js");
 setRuntimeConfigSnapshot({});
-openAurotroneStateDatabase();
+openMaxStateDatabase();
 const scheduled = observeSqliteWalPeriodicWork();
-const database = openAurotroneAgentDatabase({ agentId: "planner" });
+const database = openMaxAgentDatabase({ agentId: "planner" });
 scheduled.restore();
 const db = database.db;
 const sid = (n: number) => `session-${String(n).padStart(6, "0")}`;
@@ -235,6 +235,6 @@ try {
     );
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

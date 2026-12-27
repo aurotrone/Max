@@ -31,10 +31,10 @@ async function verifiedSource(name: string): Promise<Extract<TemplateReadResult,
 }
 
 describe("Template manifest disclosure", () => {
-  it.each(["@maker/workspace-agent", "workspace-agent", "@aurotrone/workspace-agent"])(
+  it.each(["@maker/workspace-agent", "workspace-agent", "@max/workspace-agent"])(
     "includes the verified %s manifest in the real Add plan projection",
     async (name) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-template-disclosure-"));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-template-disclosure-"));
       const source = await verifiedSource(name);
       const config = { agents: { entries: {} } };
       const plan = await buildGatewayTemplateAddPlan(source, { config, sourceMcpServers: {} });

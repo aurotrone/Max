@@ -48,8 +48,8 @@ export async function startTuiFixture(
     holdReconnect?: boolean;
   } = {},
 ) {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-"));
-  const configPath = path.join(tempDir, "aurotrone.json");
+  const tempDir = await mkdtemp(path.join(tmpdir(), "max-tui-pty-"));
+  const configPath = path.join(tempDir, "max.json");
   await writeFile(configPath, "{}\n");
   const scriptPath = await writeTuiPtyFixtureScript(tempDir, opts);
   const logPath = path.join(tempDir, "fixture-log.jsonl");
@@ -63,9 +63,9 @@ export async function startTuiFixture(
       activeRuns,
       cwd: process.cwd(),
       env: {
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_THEME: "dark",
-        AUROTRONE_TUI_PTY_LOG_PATH: logPath,
+        MAX_CONFIG_PATH: configPath,
+        MAX_THEME: "dark",
+        MAX_TUI_PTY_LOG_PATH: logPath,
         PI_PROGRAM_STATUS: "0",
         NO_COLOR: undefined,
         ...opts.env,
@@ -123,19 +123,19 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
       import type { TuiBackend } from ${JSON.stringify(tuiBackendTypeUrl)};
       import { runTui } from ${JSON.stringify(tuiModuleUrl)};
 
-      const gatewayStatus = process.env.AUROTRONE_TUI_PTY_GATEWAY_STATUS ?? "fixture gateway ok";
-      const startupDelayMs = Number(process.env.AUROTRONE_TUI_PTY_STARTUP_DELAY_MS ?? 0);
+      const gatewayStatus = process.env.MAX_TUI_PTY_GATEWAY_STATUS ?? "fixture gateway ok";
+      const startupDelayMs = Number(process.env.MAX_TUI_PTY_STARTUP_DELAY_MS ?? 0);
       ${TUI_PTY_STARTUP_SESSION_FIXTURE.variables(opts.failInitialHistory === true)}
-      const footerModel = process.env.AUROTRONE_TUI_PTY_MODEL;
-      const footerThinkingLevel = process.env.AUROTRONE_TUI_PTY_THINKING_LEVEL;
-      let verboseLevel = process.env.AUROTRONE_TUI_PTY_VERBOSE_LEVEL;
+      const footerModel = process.env.MAX_TUI_PTY_MODEL;
+      const footerThinkingLevel = process.env.MAX_TUI_PTY_THINKING_LEVEL;
+      let verboseLevel = process.env.MAX_TUI_PTY_VERBOSE_LEVEL;
       let modeTargetTraceLevel: string | undefined;
-      const launchThinkingLevel = process.env.AUROTRONE_TUI_PTY_LAUNCH_THINKING;
-      const initialMessage = process.env.AUROTRONE_TUI_PTY_INITIAL_MESSAGE;
-      const inFlightRunText = process.env.AUROTRONE_TUI_PTY_IN_FLIGHT_TEXT;
-      const dynamicCommandDescription = process.env.AUROTRONE_TUI_PTY_DYNAMIC_COMMAND_DESCRIPTION;
-      const thinkingLabel = process.env.AUROTRONE_TUI_PTY_THINKING_LABEL;
-      const safeThinkingLabel = process.env.AUROTRONE_TUI_PTY_SAFE_THINKING_LABEL;
+      const launchThinkingLevel = process.env.MAX_TUI_PTY_LAUNCH_THINKING;
+      const initialMessage = process.env.MAX_TUI_PTY_INITIAL_MESSAGE;
+      const inFlightRunText = process.env.MAX_TUI_PTY_IN_FLIGHT_TEXT;
+      const dynamicCommandDescription = process.env.MAX_TUI_PTY_DYNAMIC_COMMAND_DESCRIPTION;
+      const thinkingLabel = process.env.MAX_TUI_PTY_THINKING_LABEL;
+      const safeThinkingLabel = process.env.MAX_TUI_PTY_SAFE_THINKING_LABEL;
       const liveReplyHistory: unknown[] = [];
       let liveReplySequence = 0;
       ${TUI_PTY_FALLBACK_FIXTURE.variables}
@@ -144,18 +144,18 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
         ...(safeThinkingLabel ? [{ id: "fixture-thinking-safe", label: safeThinkingLabel }] : []),
       ];
       ${TUI_PTY_RECONNECT_FIXTURE.variables}
-      const enablePickerFixture = process.env.AUROTRONE_TUI_PTY_PICKER_FIXTURE === "1";
-      const pickerModelValue = process.env.AUROTRONE_TUI_PTY_PICKER_MODEL_VALUE ?? "fixture-provider/fixture-model-2";
-      const pickerModelName = process.env.AUROTRONE_TUI_PTY_PICKER_MODEL_NAME ?? "Fixture 2";
-      const pickerSessionKey = process.env.AUROTRONE_TUI_PTY_PICKER_SESSION_KEY ?? "agent:main:picker-target";
-      const pickerSessionTitle = process.env.AUROTRONE_TUI_PTY_PICKER_SESSION_TITLE;
-      const pickerSessionPreview = process.env.AUROTRONE_TUI_PTY_PICKER_SESSION_PREVIEW;
-      const pickerSessionDisplayName = process.env.AUROTRONE_TUI_PTY_PICKER_SESSION_DISPLAY_NAME ?? "Picker target";
-      const initialPluginApprovalSessionKey = process.env.AUROTRONE_TUI_PTY_INITIAL_APPROVAL_SESSION_KEY;
+      const enablePickerFixture = process.env.MAX_TUI_PTY_PICKER_FIXTURE === "1";
+      const pickerModelValue = process.env.MAX_TUI_PTY_PICKER_MODEL_VALUE ?? "fixture-provider/fixture-model-2";
+      const pickerModelName = process.env.MAX_TUI_PTY_PICKER_MODEL_NAME ?? "Fixture 2";
+      const pickerSessionKey = process.env.MAX_TUI_PTY_PICKER_SESSION_KEY ?? "agent:main:picker-target";
+      const pickerSessionTitle = process.env.MAX_TUI_PTY_PICKER_SESSION_TITLE;
+      const pickerSessionPreview = process.env.MAX_TUI_PTY_PICKER_SESSION_PREVIEW;
+      const pickerSessionDisplayName = process.env.MAX_TUI_PTY_PICKER_SESSION_DISPLAY_NAME ?? "Picker target";
+      const initialPluginApprovalSessionKey = process.env.MAX_TUI_PTY_INITIAL_APPROVAL_SESSION_KEY;
       const xaiLimitError = '403 {"code":"The caller does not have permission to execute the specified operation","error":"Your team team-redacted has either used all available credits or reached its monthly spending limit. To continue making API requests, please purchase more credits or raise your spending limit."}';
       let currentModel = footerModel ?? "fixture-provider/fixture-model";
       let currentThinkingLevel = footerThinkingLevel;
-      let fastMode = process.env.AUROTRONE_TUI_PTY_FAST_MODE === "true";
+      let fastMode = process.env.MAX_TUI_PTY_FAST_MODE === "true";
       function pluginApproval(sessionKey: string) {
         return {
           id: "plugin:skill-pty",
@@ -243,7 +243,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
             const userMessage = {
               role: "user",
               content: [{ type: "text", text: opts.message }],
-              __aurotrone: {
+              __max: {
                 id: "live-user-" + userSequence,
                 idempotencyKey: runId + ":user",
                 seq: userSequence,
@@ -252,7 +252,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
             const assistantMessage = {
               role: "assistant",
               content: [{ type: "text", text: reply }],
-              __aurotrone: { id: "live-assistant-" + assistantSequence, seq: assistantSequence },
+              __max: { id: "live-assistant-" + assistantSequence, seq: assistantSequence },
             };
             liveReplyHistory.push(userMessage, assistantMessage);
             queueMicrotask(() => {
@@ -261,7 +261,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
                 payload: {
                   sessionKey: opts.sessionKey,
                   message: userMessage,
-                  messageId: userMessage.__aurotrone.id,
+                  messageId: userMessage.__max.id,
                   messageSeq: userSequence,
                 },
               });
@@ -290,7 +290,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
                 payload: {
                   sessionKey: opts.sessionKey,
                   message: assistantMessage,
-                  messageId: assistantMessage.__aurotrone.id,
+                  messageId: assistantMessage.__max.id,
                   messageSeq: assistantSequence,
                 },
               });
@@ -317,7 +317,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
                   kind: "btw",
                   runId,
                   sessionKey: opts.sessionKey,
-                  question: process.env.AUROTRONE_TUI_PTY_BTW_QUESTION ?? "picker focus proof",
+                  question: process.env.MAX_TUI_PTY_BTW_QUESTION ?? "picker focus proof",
                   text: "PTY_SIDE_OK",
                 },
               });
@@ -563,7 +563,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
 
         async patchSession(opts: Parameters<TuiBackend["patchSession"]>[0]) {
           record("patchSession", opts);
-          const releasePath = process.env.AUROTRONE_TUI_PTY_PATCH_RELEASE_PATH;
+          const releasePath = process.env.MAX_TUI_PTY_PATCH_RELEASE_PATH;
           while (releasePath && !existsSync(releasePath)) {
             await new Promise((resolve) => setTimeout(resolve, 5));
           }
@@ -596,7 +596,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
 
         async createSession(opts: Parameters<TuiBackend["createSession"]>[0]) {
           record("createSession", opts);
-          const releasePath = process.env.AUROTRONE_TUI_PTY_CREATE_RELEASE_PATH;
+          const releasePath = process.env.MAX_TUI_PTY_CREATE_RELEASE_PATH;
           while (releasePath && !existsSync(releasePath)) {
             await new Promise((resolve) => setTimeout(resolve, 5));
           }
@@ -679,12 +679,12 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
             },
             session: { scope: "per-sender", mainKey: "main" },
           },
-          deliver: process.env.AUROTRONE_TUI_PTY_DELIVER === "1",
-          session: process.env.AUROTRONE_TUI_PTY_SESSION,
+          deliver: process.env.MAX_TUI_PTY_DELIVER === "1",
+          session: process.env.MAX_TUI_PTY_SESSION,
           thinking: launchThinkingLevel,
           message: initialMessage,
           historyLimit: 5,
-          title: "aurotrone tui pty fixture",
+          title: "max tui pty fixture",
           ${TUI_PTY_RESET_FIXTURE.options}
         });
         ${TUI_PTY_STARTUP_SESSION_FIXTURE.returnedState}

@@ -3,7 +3,7 @@ import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { registerModelsCli } from "../cli/models-cli.js";
 import type {
   ConfigFileSnapshot,
-  AurotroneConfig,
+  MaxConfig,
   TransformConfigFileParams,
 } from "../config/config.js";
 import { defaultRuntime } from "../runtime.js";
@@ -23,7 +23,7 @@ vi.mock("../config/config.js", async () => {
       ...createTestConfigSnapshot(
         config,
         structuredClone(config),
-        "/tmp/aurotrone-models-set-fixture.json",
+        "/tmp/max-models-set-fixture.json",
       ),
       raw: JSON.stringify(config),
       parsed: config,
@@ -60,16 +60,16 @@ const ollamaProvider = {
   api: "ollama",
   baseUrl: "http://127.0.0.1:18741",
   models: [modelDefinition("qwen3:8b")],
-} satisfies NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+} satisfies NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
 
-function getWrittenConfig(): AurotroneConfig {
+function getWrittenConfig(): MaxConfig {
   if (!mocks.writtenConfig) {
     throw new Error("expected config write");
   }
-  return mocks.writtenConfig as AurotroneConfig;
+  return mocks.writtenConfig as MaxConfig;
 }
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 
 function mockDefaults(defaults: Defaults) {
   mockConfigSnapshot({ agents: { defaults } });

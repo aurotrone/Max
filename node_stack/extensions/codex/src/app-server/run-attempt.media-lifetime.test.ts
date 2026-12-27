@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createHostTtsRuntimeContract } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createHostTtsRuntimeContract } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi, type MockInstance } from "vitest";
 import * as dynamicTools from "./dynamic-tools.js";
 import { createDynamicToolCall, installResultMiddleware } from "./dynamic-tools.test-support.js";

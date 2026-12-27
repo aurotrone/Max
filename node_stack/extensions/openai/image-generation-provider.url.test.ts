@@ -1,12 +1,12 @@
-import "aurotrone/plugin-sdk/image-generation";
-import "aurotrone/plugin-sdk/media-generation-runtime";
-import "aurotrone/plugin-sdk/provider-http";
+import "max/plugin-sdk/image-generation";
+import "max/plugin-sdk/media-generation-runtime";
+import "max/plugin-sdk/provider-http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIImageGenerationProvider } from "./image-generation-provider.js";
 import { openAIImageConfig } from "./image-generation-provider.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "endpoint-key", mode: "api-key" }),
 }));
 
@@ -49,7 +49,7 @@ const generate = (overrides: Partial<OpenAIImageRequest> = {}) =>
   });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER", "");
+  vi.stubEnv("MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER", "");
   payload = { data: [{ url: imageUrl, revised_prompt: "Revised fixture" }] };
   contentType = "image/png";
   imageBytes = new Uint8Array(png);
@@ -122,7 +122,7 @@ describe("OpenAI-compatible image URL responses", () => {
         redirect = privateUrl;
       } else {
         vi.stubEnv(
-          "AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER",
+          "MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER",
           route === "local API allowance" ? "1" : "",
         );
         payload = { data: [{ url: privateUrl }] };

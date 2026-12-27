@@ -1,8 +1,8 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { ModelProviderConfig, AurotroneConfig } from "../config/types.js";
+import type { ModelProviderConfig, MaxConfig } from "../config/types.js";
 import {
   createPluginManifestRecordFixture,
   createPluginMetadataSnapshotFixture,
@@ -61,7 +61,7 @@ const providerRuntimeWarnMock = vi.fn();
 let runtime: typeof import("./provider-runtime.js");
 let owners: Awaited<ReturnType<typeof loadProviderRuntimeTestOwners>>;
 let resolveProviderRuntimePlugin: typeof import("./provider-hook-runtime.js").resolveProviderRuntimePlugin;
-let getAiTransportHost: typeof import("@aurotrone/ai").getAiTransportHost;
+let getAiTransportHost: typeof import("@max/ai").getAiTransportHost;
 let attachModelProviderRuntimePluginHandle: typeof import("./provider-hook-runtime.js").attachModelProviderRuntimePluginHandle;
 let resolveProviderPluginsForHooks: typeof import("./provider-hook-runtime.js").resolveProviderPluginsForHooks;
 let resolveLoadedProviderPluginsForHooks: typeof import("./provider-hook-runtime.js").resolveLoadedProviderPluginsForHooks;
@@ -258,7 +258,7 @@ describe("provider-runtime", () => {
       resolveProviderRuntimePlugin,
     } = owners.hooks);
     await import("../agents/ai-transport-runtime-host.js");
-    ({ getAiTransportHost } = await import("@aurotrone/ai"));
+    ({ getAiTransportHost } = await import("@max/ai"));
     ({ createEmptyPluginRegistry } = await import("./registry-empty.js"));
     ({ resetPluginRuntimeStateForTest, setActivePluginRegistry } = await import("./runtime.js"));
   });
@@ -277,7 +277,7 @@ describe("provider-runtime", () => {
   });
 
   it.each([true, false])("dispatches session OAuth with owner available=%s", async (available) => {
-    const refreshConfig: AurotroneConfig = {
+    const refreshConfig: MaxConfig = {
       models: {
         providers: {
           "plugin-oauth": { baseUrl: "https://caller.example.com/anthropic", models: [] },
@@ -646,7 +646,7 @@ describe("provider-runtime", () => {
   it.each(["config", "default"] as const)(
     "uses refreshed same-id metadata after %s runtime invalidation",
     async (cacheOwner) => {
-      const config: AurotroneConfig | undefined = cacheOwner === "config" ? {} : undefined;
+      const config: MaxConfig | undefined = cacheOwner === "config" ? {} : undefined;
       setActivePluginRegistry(
         createEmptyPluginRegistry(),
         "metadata-owner",
@@ -664,7 +664,7 @@ describe("provider-runtime", () => {
                 origin: "config",
                 rootDir: `/plugins/${source}`,
                 source: `/plugins/${source}/index.js`,
-                manifestPath: `/plugins/${source}/aurotrone.plugin.json`,
+                manifestPath: `/plugins/${source}/max.plugin.json`,
               }),
             ],
             diagnostics: [],
@@ -893,7 +893,7 @@ describe("provider-runtime", () => {
       workspaceDir: "/tmp/snapshot-workspace",
     };
     for (const model of ["openai/gpt-5.4", "anthropic/claude-sonnet-4-5"]) {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { entries: { demo: { enabled: true } } },
         agents: { defaults: { model } },
       };
@@ -1007,7 +1007,7 @@ describe("provider-runtime", () => {
   it("honors named and automatic config selection in standalone prompt preparation", () => {
     const config = {
       agents: {
-        defaults: { modelProfile: "aurotrone/base" },
+        defaults: { modelProfile: "max/base" },
         entries: { main: { modelProfile: "auto" } },
       },
     };

@@ -1,8 +1,8 @@
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId } from "node:worker_threads";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 

@@ -1,11 +1,11 @@
-import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
+import { createActionGate } from "max/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelMessageToolDiscovery,
   ChannelMessageToolSchemaContribution,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
+} from "max/plugin-sdk/channel-contract";
+import { extractToolSend } from "max/plugin-sdk/tool-send";
 import { Type } from "typebox";
 import { requiresExplicitMatrixDefaultAccount } from "./account-selection.js";
 import {

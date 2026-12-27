@@ -85,7 +85,7 @@ describe("exact-run announcement results", () => {
   function assistant(runId: string, text: string) {
     return {
       type: "message",
-      message: { ...textAssistant(text), stopReason: "stop", __aurotrone: { runId } },
+      message: { ...textAssistant(text), stopReason: "stop", __max: { runId } },
     };
   }
 
@@ -130,7 +130,7 @@ describe("exact-run announcement results", () => {
   it.each([
     { display: true },
     {
-      aurotroneDeliveryMirror: {
+      maxDeliveryMirror: {
         kind: "message-tool-source-reply",
         final: true,
         sourceTurnId: "delivered-turn",

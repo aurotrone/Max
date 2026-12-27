@@ -17,7 +17,7 @@ export function registerOpenAiHttpSamplingTests({
 }): void {
   const request = (body: Record<string, unknown>) =>
     postChatCompletions(getPort(), {
-      model: "aurotrone",
+      model: "max",
       messages: [{ role: "user", content: "hi" }],
       ...body,
     });
@@ -60,7 +60,7 @@ export function registerOpenAiHttpSamplingTests({
         agentCommandMock.mockClear();
         const res = await postRawChatCompletions(
           getPort(),
-          `{"model":"aurotrone","messages":[{"role":"user","content":"hi"}],"${field}":${raw}}`,
+          `{"model":"max","messages":[{"role":"user","content":"hi"}],"${field}":${raw}}`,
         );
         expect(res.status, `${field}: ${raw}`).toBe(400);
         await expect(res.json()).resolves.toEqual({

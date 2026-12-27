@@ -43,7 +43,7 @@ flow:
             senderId: "@driver:matrix.test"
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Reply exactly: ${config.marker}`"
+              expr: "`@max Reply exactly: ${config.marker}`"
           saveAs: inbound
         - waitForOutbound:
             conversation:

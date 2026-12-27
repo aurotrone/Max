@@ -2,8 +2,8 @@
 import { accessor, agentResult, createFixture } from "./service.pr-automation.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { commandResult } from "../agents/github-identity.test-support.js";
 import { managedWorktrees } from "../agents/worktrees/service.js";
@@ -196,7 +196,7 @@ it.each(["save", "enable"])(
         });
         expect(initial).toMatchObject({ status: "published", url: fixture.pr.html_url });
         expect(typeof initial.requestId).toBe("string");
-        const marker = `<!-- aurotrone-publication:${String(initial.requestId)} -->`;
+        const marker = `<!-- max-publication:${String(initial.requestId)} -->`;
         expect(fixture.pr.body).toContain(marker);
         expect(await git(bare, "show", `${fixture.pr.head.sha}:change.txt`)).toBe("initial change");
         expect(
@@ -224,7 +224,7 @@ it.each(["save", "enable"])(
           });
           expect(fixture.pr.body).toBe(body);
           expect(fixture.pr.body).toContain(marker);
-          expect(fixture.pr.body.match(/<!-- aurotrone-publication:/gu)).toHaveLength(1);
+          expect(fixture.pr.body.match(/<!-- max-publication:/gu)).toHaveLength(1);
         }
         expect(entry.sessionId).toBe(params.sessionId);
         return agentResult();

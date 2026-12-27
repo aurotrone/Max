@@ -10,10 +10,10 @@ import type { SessionActorAuthority } from "../../src/config/sessions/session-ac
 import { createSessionActorFactory } from "../../src/config/sessions/session-actor-durable.js";
 import { createSessionTranscriptFactsBackfill } from "../../src/config/sessions/session-transcript-facts-backfill.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../src/state/aurotrone-agent-db-lifecycle.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../src/state/max-agent-db-lifecycle.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 const { values } = parseArgs({
   options: {
@@ -97,9 +97,9 @@ function countFacts() {
     db.close();
   }
 }
-const diagnostic = channel("aurotrone.agent-database.reservation");
+const diagnostic = channel("max.agent-database.reservation");
 const reports: unknown[] = [];
-await withAurotroneTestState(
+await withMaxTestState(
   { label: "transcript-facts-foreground", scenario: "minimal", applyEnv: true },
   async (state) => {
     const database = { agentId: "main", path: fixture, env: state.env };
@@ -354,8 +354,8 @@ await withAurotroneTestState(
         );
       }
     } finally {
-      await closeAurotroneAgentDatabasesAsync(path.dirname(fixture));
-      closeAurotroneAgentDatabasesForTest(path.dirname(fixture));
+      await closeMaxAgentDatabasesAsync(path.dirname(fixture));
+      closeMaxAgentDatabasesForTest(path.dirname(fixture));
     }
   },
 );

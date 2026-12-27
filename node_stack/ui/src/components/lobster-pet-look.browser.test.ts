@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { canonicalLobsterLook, lobsterLookStyle } from "./lobster-pet-identity.ts";
 import { renderLobsterSvg } from "./lobster-pet-look.tsx";

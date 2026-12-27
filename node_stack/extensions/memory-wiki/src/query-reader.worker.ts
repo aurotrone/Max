@@ -1,5 +1,5 @@
-import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
-import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
+import { FsSafeError } from "max/plugin-sdk/security-runtime";
+import { serveWorkerTasks } from "max/plugin-sdk/worker-task-server";
 import {
   readWikiPagesTask,
   WIKI_SCAN_YIELD,

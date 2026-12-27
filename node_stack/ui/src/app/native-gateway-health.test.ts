@@ -7,8 +7,8 @@ import {
 } from "./gateway-store.test-support.ts";
 import { startNativeGatewayHealthReporting } from "./native-gateway-health.runtime.ts";
 
-const HEALTH = "__AUROTRONE_NATIVE_GATEWAY_HEALTH__";
-const EVENT = "aurotrone:native-gateway-health-changed";
+const HEALTH = "__MAX_NATIVE_GATEWAY_HEALTH__";
+const EVENT = "max:native-gateway-health-changed";
 const cleanups: (() => void)[] = [];
 
 afterEach(async () => {

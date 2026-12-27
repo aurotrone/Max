@@ -1,5 +1,5 @@
 ---
-summary: "Bundled `oc-path` plugin: ships the `aurotrone path` CLI for the `oc://` workspace-file addressing scheme"
+summary: "Bundled `oc-path` plugin: ships the `max path` CLI for the `oc://` workspace-file addressing scheme"
 read_when:
   - You want to inspect or edit a single leaf inside a workspace file from the terminal
   - You are scripting against workspace state and need a stable, kind-agnostic addressing scheme
@@ -7,8 +7,8 @@ read_when:
 title: "OC Path plugin"
 ---
 
-The bundled `oc-path` plugin adds the [`aurotrone path`](/cli/path) CLI for the
-`oc://` workspace-file addressing scheme. It ships in the Aurotrone repo under
+The bundled `oc-path` plugin adds the [`max path`](/cli/path) CLI for the
+`oc://` workspace-file addressing scheme. It ships in the Max repo under
 `extensions/oc-path/` but is opt-in: install/build leaves it dormant until you
 enable it.
 
@@ -44,7 +44,7 @@ nearby formatting alone.
 Common reasons to enable it:
 
 - **Local automation**: shell scripts resolve or update one workspace value
-  with `aurotrone path … --json` instead of carrying separate markdown, JSONC,
+  with `max path … --json` instead of carrying separate markdown, JSONC,
   JSONL, and YAML parsing code.
 - **Agent-visible edits**: an agent shows a dry-run diff for one addressed
   leaf before writing, which is easier to review than a free-form file
@@ -57,13 +57,13 @@ Common reasons to enable it:
 
 ```bash
 # Is the GitHub plugin enabled in this config?
-aurotrone path resolve 'oc://config.jsonc/plugins/github/enabled' --json
+max path resolve 'oc://config.jsonc/plugins/github/enabled' --json
 
 # Which tool-call names appear in this session log?
-aurotrone path find 'oc://session.jsonl/[event=tool_call]/name' --json
+max path find 'oc://session.jsonl/[event=tool_call]/name' --json
 
 # What bytes would this tiny config edit write?
-aurotrone path set 'oc://config.jsonc/plugins/github/enabled' 'true' --dry-run
+max path set 'oc://config.jsonc/plugins/github/enabled' 'true' --dry-run
 ```
 
 `oc-path` is intentionally not the owner of higher-level semantics. Memory
@@ -74,11 +74,11 @@ file operation layer those higher-level tools can build around.
 
 ## Where it runs
 
-The plugin runs **in-process inside the `aurotrone` CLI** on the host where you
+The plugin runs **in-process inside the `max` CLI** on the host where you
 invoke the command. It does not need a running Gateway and does not open any
 network sockets; every verb is a pure transform over a file you point it at.
 
-Plugin metadata lives in `extensions/oc-path/aurotrone.plugin.json`:
+Plugin metadata lives in `extensions/oc-path/max.plugin.json`:
 
 ```json
 {
@@ -94,23 +94,23 @@ Plugin metadata lives in `extensions/oc-path/aurotrone.plugin.json`:
 
 `onStartup: false` keeps the plugin out of the Gateway startup path.
 `commandAliases` and `activation.onCommands` tell the CLI to load the plugin
-lazily the first time you run `aurotrone path …`, so installs that never use
+lazily the first time you run `max path …`, so installs that never use
 the verb pay no cost.
 
 ## Enable
 
 ```bash
-aurotrone plugins enable oc-path
+max plugins enable oc-path
 ```
 
-Bare `aurotrone path` invocations work immediately on the same host; the CLI
+Bare `max path` invocations work immediately on the same host; the CLI
 loads the plugin on demand. A running Gateway applies enablement automatically;
 see [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 
 Disable with:
 
 ```bash
-aurotrone plugins disable oc-path
+max plugins disable oc-path
 ```
 
 ## Dependencies
@@ -132,7 +132,7 @@ dependency, and the per-line parse already goes through `jsonc-parser`.
 
 | Surface                        | Provided by                                             |
 | ------------------------------ | ------------------------------------------------------- |
-| `aurotrone path` CLI            | `extensions/oc-path/index.ts`                           |
+| `max path` CLI            | `extensions/oc-path/index.ts`                           |
 | `oc://` parser / formatter     | `extensions/oc-path/src/oc-path/oc-path.ts`             |
 | Per-kind parse / emit / edit   | `extensions/oc-path/src/oc-path/{md,jsonc,jsonl,yaml}`  |
 | Universal resolve / find / set | `extensions/oc-path/src/oc-path/{resolve,find,edit}.ts` |
@@ -156,7 +156,7 @@ SDK).
 
 `set` writes raw bytes through the substrate's emit path, which applies the
 redaction-sentinel guard automatically. A leaf carrying
-`__AUROTRONE_REDACTED__` (verbatim or as a substring) is refused at write time
+`__MAX_REDACTED__` (verbatim or as a substring) is refused at write time
 with `OC_EMIT_SENTINEL`. The CLI also scrubs the literal sentinel from any
 human or JSON output it prints, replacing it with `[REDACTED]` so terminal
 captures and pipelines never leak the marker.
@@ -165,6 +165,6 @@ New JSON/JSONC keys supplied with `+key` are subject to the same guard.
 
 ## Related
 
-- [`aurotrone path` CLI reference](/cli/path)
+- [`max path` CLI reference](/cli/path)
 - [Manage plugins](/plugins/manage-plugins)
 - [Building plugins](/plugins/building-plugins)

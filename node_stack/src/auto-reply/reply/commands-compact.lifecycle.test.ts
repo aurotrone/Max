@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mainSessionTarget } from "../../../test/helpers/main-session-target.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import {
   reserveSessionControllerSource,
@@ -384,7 +384,7 @@ describe("handleCompactCommand lifecycle authority", () => {
       name: "configured model budget instead of stale session metadata",
       cfg: {
         models: { providers: { openai: { models: [{ id: "gpt-5.5", contextWindow: 258_000 }] } } },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       provider: "openai",
       model: "openai/gpt-5.5",
       session: { sessionId: "live-session", contextTokens: 400_000 },

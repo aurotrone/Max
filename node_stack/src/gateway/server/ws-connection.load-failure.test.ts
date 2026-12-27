@@ -39,7 +39,7 @@ describe("WebSocket message handler load failures", () => {
   });
 
   it("names the restart remedy when the running install changed", async () => {
-    vi.stubEnv("AUROTRONE_PROFILE", "r13");
+    vi.stubEnv("MAX_PROFILE", "r13");
     const missingChunk = path.join(
       path.dirname(fileURLToPath(import.meta.url)),
       "missing-message-handler-chunk.js",
@@ -50,23 +50,23 @@ describe("WebSocket message handler load failures", () => {
 
     expect(socket.close).toHaveBeenCalledWith(
       1011,
-      "gateway install changed; run: aurotrone gateway restart",
+      "gateway install changed; run: max gateway restart",
     );
     expect(Buffer.byteLength(String(socket.close.mock.calls[0]?.[1]), "utf8")).toBeLessThanOrEqual(
       123,
     );
     expect(logWsControl.error).toHaveBeenCalledWith(
-      expect.stringContaining("Aurotrone installation changed while the Gateway was running"),
+      expect.stringContaining("Max installation changed while the Gateway was running"),
     );
     expect(logWsControl.error).toHaveBeenCalledWith(
-      expect.stringContaining("aurotrone --profile r13 gateway restart"),
+      expect.stringContaining("max --profile r13 gateway restart"),
     );
     expect(logWsControl.warn).toHaveBeenCalledWith(
       expect.stringContaining("closed before connect"),
       expect.objectContaining({
         cause: "message-handler-load-failed",
         staleInstall: true,
-        restartCommand: "aurotrone --profile r13 gateway restart",
+        restartCommand: "max --profile r13 gateway restart",
       }),
     );
   });

@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { projectModelProviderConfig } from "../config/model-provider-config.js";
@@ -221,7 +221,7 @@ describe("manifest model suppression", () => {
       const baseUrl = "https://subscription.example/v1";
       const retired = resolver({ ...input, baseUrl });
       expect(retired).toMatchObject({ suppress: true, retirement });
-      expect(retired?.errorMessage).toContain("aurotrone doctor --fix");
+      expect(retired?.errorMessage).toContain("max doctor --fix");
       expect(resolver(input)).toBeUndefined();
       expect(resolver({ ...input, baseUrl: "https://api.example/v1" })).toBeUndefined();
       expect(resolver({ ...input, id: "current-model", baseUrl })).toBeUndefined();
@@ -310,7 +310,7 @@ describe("manifest model suppression", () => {
   });
 
   it("keeps the OpenAI API route available while retiring the ChatGPT route", () => {
-    const manifestUrl = new URL("../../extensions/openai/aurotrone.plugin.json", import.meta.url);
+    const manifestUrl = new URL("../../extensions/openai/max.plugin.json", import.meta.url);
     const manifest = JSON.parse(fs.readFileSync(manifestUrl, "utf8"));
     setPlugins(manifest);
     const resolver = buildManifestBuiltInModelSuppressionResolver({ env: process.env });
@@ -326,7 +326,7 @@ describe("manifest model suppression", () => {
   it.each(["minimax-m2.7", "minimax-m2.7:cloud", "mistral-large-3:675b", "nemotron-3-nano:30b"])(
     "blocks retired Ollama Cloud model %s on the hosted route only",
     (id) => {
-      const manifestUrl = new URL("../../extensions/ollama/aurotrone.plugin.json", import.meta.url);
+      const manifestUrl = new URL("../../extensions/ollama/max.plugin.json", import.meta.url);
       const manifest = JSON.parse(fs.readFileSync(manifestUrl, "utf8"));
       setPlugins(manifest);
       const resolver = buildManifestBuiltInModelSuppressionResolver({ env: process.env });
@@ -334,7 +334,7 @@ describe("manifest model suppression", () => {
       for (const baseUrl of [undefined, "https://ollama.com", "https://ollama.com/v1"]) {
         expect(resolver({ ...input, baseUrl })).toMatchObject({
           suppress: true,
-          errorMessage: expect.stringContaining("aurotrone models list --refresh"),
+          errorMessage: expect.stringContaining("max models list --refresh"),
         });
       }
       expect(resolver({ ...input, baseUrl: "https://ollama-proxy.example/v1" })).toBeUndefined();

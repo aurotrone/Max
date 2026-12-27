@@ -1,7 +1,7 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { SessionProjectionEntry } from "../../packages/gateway-client/src/session-projection.js";
 
-export const PRIVATE_COMMAND_DISPLAY_FIELD = "aurotronePrivateCommand";
+export const PRIVATE_COMMAND_DISPLAY_FIELD = "maxPrivateCommand";
 
 export function readPrivateCommandDisplay(
   message: unknown,
@@ -20,7 +20,7 @@ export function removePrivateCommandDisplay(message: unknown): unknown {
   }
   const {
     [PRIVATE_COMMAND_DISPLAY_FIELD]: _private,
-    aurotroneDisplayContent: _display,
+    maxDisplayContent: _display,
     ...rest
   } = record;
   return { ...rest, content: display.content, text: display.text };

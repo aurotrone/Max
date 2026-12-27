@@ -43,7 +43,7 @@ async function seedBoundaryQueue(
       const gatewayOwner = `ws://${location.host}`;
       const recoveryScope = "e2e-recovery-scope";
       sessionStorage.setItem(
-        `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
+        `max.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
         JSON.stringify({
           version: 4,
           gatewayOwner,
@@ -247,7 +247,7 @@ suite.define(() => {
       const message = (text: string, id: string, seq = 1) => ({
         role: "assistant",
         content: [{ type: "text", text }],
-        __aurotrone: { id, seq },
+        __max: { id, seq },
       });
       const gateway = await installMockGateway(page, {
         sessionKey: first.key,
@@ -400,7 +400,7 @@ suite.define(() => {
         const firstInput = {
           role: "user",
           content: [{ type: "text", text: freshInput }],
-          __aurotrone: { id: "first-fresh-input", seq: 2, idempotencyKey: runId, runId },
+          __max: { id: "first-fresh-input", seq: 2, idempotencyKey: runId, runId },
         };
         for (const method of ["chat.startup", "chat.history"]) {
           await gateway.setMethodResponse(method, {
@@ -475,9 +475,9 @@ suite.define(() => {
         const bytes = await (await fetch(script.src)).arrayBuffer();
         const digest = await crypto.subtle.digest("SHA-256", bytes);
         return {
-          buildId: document.documentElement.getAttribute("data-aurotrone-control-ui-build-id"),
-          sourceCommit: Reflect.get(globalThis, "AUROTRONE_CONTROL_UI_BUILD_INFO")?.commit,
-          dirty: Reflect.get(globalThis, "AUROTRONE_CONTROL_UI_BUILD_INFO")?.dirty,
+          buildId: document.documentElement.getAttribute("data-max-control-ui-build-id"),
+          sourceCommit: Reflect.get(globalThis, "MAX_CONTROL_UI_BUILD_INFO")?.commit,
+          dirty: Reflect.get(globalThis, "MAX_CONTROL_UI_BUILD_INFO")?.dirty,
           entry: new URL(script.src).pathname,
           sha256: Array.from(new Uint8Array(digest), (byte) =>
             byte.toString(16).padStart(2, "0"),
@@ -518,13 +518,13 @@ suite.define(() => {
       });
       await page.addInitScript(
         ({ key }) => {
-          const seedMarker = "aurotrone.e2e.invalid-destination-seeded";
+          const seedMarker = "max.e2e.invalid-destination-seeded";
           if (sessionStorage.getItem(seedMarker)) {
             return;
           }
           const gatewayOwner = `ws://${location.host}`;
           const recoveryScope = "e2e-recovery-scope";
-          const storageKey = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
+          const storageKey = `max.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
           sessionStorage.setItem(
             storageKey,
             JSON.stringify({
@@ -936,7 +936,7 @@ suite.define(() => {
               transaction.addEventListener("error", failed, { once: true });
             });
           // Source-conformant v2026.12.14 records; this fixture does not execute an old release binary.
-          const database = await open("aurotrone-control-ui", 2);
+          const database = await open("max-control-ui", 2);
           try {
             const tx = database.transaction(["composerDrafts", "outboxPayloads"], "readwrite");
             const done = complete(tx);
@@ -962,7 +962,7 @@ suite.define(() => {
           } finally {
             database.close();
           }
-          const snapshots = await open("aurotrone-chat-snapshots", 8);
+          const snapshots = await open("max-chat-snapshots", 8);
           try {
             const tx = snapshots.transaction(["snapshots", "snapshotMetadata"], "readwrite");
             const done = complete(tx);
@@ -989,9 +989,9 @@ suite.define(() => {
           } finally {
             snapshots.close();
           }
-          sessionStorage.setItem("aurotrone.control.outboxTab.v1", tabId);
+          sessionStorage.setItem("max.control.outboxTab.v1", tabId);
           sessionStorage.setItem(
-            `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
+            `max.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`,
             JSON.stringify({
               version: 4,
               gatewayOwner,
@@ -1086,8 +1086,8 @@ suite.define(() => {
                 { once: true },
               );
             });
-          const db = await open("aurotrone-control-ui");
-          const snapshots = await open("aurotrone-chat-snapshots");
+          const db = await open("max-control-ui");
+          const snapshots = await open("max-chat-snapshots");
           try {
             const drafts = await getAll<{
               scopeKey: string;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chromeEvent } from "./browser.test-support.js";
-import { AUROTRONE_TAB_GROUP_TITLE } from "./relay-core.js";
+import { MAX_TAB_GROUP_TITLE } from "./relay-core.js";
 import { registerTabAccessEvents } from "./tab-access-events.js";
 import { createTabAccessPolicy, type TabAccessEpoch, type TabAccessMode } from "./tab-access.js";
 import type { BrowserTabSnapshot } from "./tab-eligibility.js";
@@ -43,7 +43,7 @@ async function createNavigationHarness(
     tabGroups: {
       get: vi.fn(async (requestedGroupId: number) => ({
         id: requestedGroupId,
-        title: requestedGroupId === 11 ? AUROTRONE_TAB_GROUP_TITLE : "Other",
+        title: requestedGroupId === 11 ? MAX_TAB_GROUP_TITLE : "Other",
       })),
       onUpdated: chromeEvent<[group?: { id: number; title?: string }]>(),
       onRemoved: chromeEvent<[group?: { id: number; title?: string }]>(),
@@ -72,7 +72,7 @@ async function createNavigationHarness(
     scheduleTabsSync() {},
     detachDebugger,
     pauseTab: async (tabId) => await policy.pause(tabId),
-    removeTabFromAurotroneGroup: async () => {},
+    removeTabFromMaxGroup: async () => {},
     runAccessMutation: async (task) => await task(),
   });
   return {
@@ -363,7 +363,7 @@ describe("Chrome navigation event access", () => {
       const harness = await createNavigationHarness("all", { fileAccessAllowed });
       const releaseLookup = harness.deferLookup();
       try {
-        harness.update({ url: "file:///tmp/aurotrone-navigation-proof.html" });
+        harness.update({ url: "file:///tmp/max-navigation-proof.html" });
         harness.emitNavigation();
         expect(harness.send).toHaveBeenCalledTimes(fileAccessAllowed ? navigationEvents.length : 0);
       } finally {

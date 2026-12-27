@@ -53,7 +53,7 @@ const schema = configSchema(
 );
 
 const storedConfig = {
-  channels: { telegram: { enabled: true, dmPolicy: "pairing", botToken: "__AUROTRONE_REDACTED__" } },
+  channels: { telegram: { enabled: true, dmPolicy: "pairing", botToken: "__MAX_REDACTED__" } },
 };
 const storedSnapshot = {
   ...snapshot,
@@ -352,7 +352,7 @@ suite.define(() => {
         details: { reason: "request-start-timeout" },
       });
 
-      const toast = page.locator('aurotrone-toast-host .app-toast[role="alert"]');
+      const toast = page.locator('max-toast-host .app-toast[role="alert"]');
       await toast.waitFor({ timeout: 4_000 });
       expect(await toast.locator(".app-toast__message").textContent()).toBe(
         "The server could not start the request within 30 seconds.",

@@ -14,7 +14,7 @@ import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   writePlugin,
 } from "./loader.test-fixtures.js";
@@ -66,8 +66,8 @@ function registry(snapshot: ReturnType<typeof metadata>, workspaceDir?: string) 
   });
 }
 
-function loadPlugins(options: Parameters<typeof loadAurotronePlugins>[0]) {
-  return loadAurotronePlugins({ config, env: {}, installRecords: {}, activate: false, ...options });
+function loadPlugins(options: Parameters<typeof loadMaxPlugins>[0]) {
+  return loadMaxPlugins({ config, env: {}, installRecords: {}, activate: false, ...options });
 }
 
 function configuredPlugin<T>(file: string, pluginConfig: T) {
@@ -80,8 +80,8 @@ function configuredPlugin<T>(file: string, pluginConfig: T) {
   };
 }
 
-function activate(options: Parameters<typeof loadAurotronePlugins>[0]) {
-  const loaded = loadAurotronePlugins(options);
+function activate(options: Parameters<typeof loadMaxPlugins>[0]) {
+  const loaded = loadMaxPlugins(options);
   setActivePluginRegistry(loaded, loadCacheContext(options).cacheKey);
   return loaded;
 }
@@ -96,7 +96,7 @@ function expectAbsent(value: unknown) {
 
 function writeManifest(dir: string, manifest: object = {}) {
   writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id: "same-id",
       providers: ["same-provider"],
@@ -204,7 +204,7 @@ describe("provider runtime physical ownership", () => {
           credential: { source: "store", provider: "default", id },
         });
       const sourceConfig = sourceFor("KEY");
-      const env = { AUROTRONE_STATE_DIR: makePluginLoaderTempDir() };
+      const env = { MAX_STATE_DIR: makePluginLoaderTempDir() };
       try {
         setRuntimeConfigSnapshot(runtimeConfig, sourceConfig);
         const firstSnapshot = loadMetadata({ config: runtimeConfig, env });
@@ -291,7 +291,7 @@ describe("provider runtime physical ownership", () => {
       });
       const configFor = (revision: string) => configuredPlugin(plugin.file, { revision });
       const firstConfig = configFor("A");
-      const env = { AUROTRONE_STATE_DIR: makePluginLoaderTempDir() };
+      const env = { MAX_STATE_DIR: makePluginLoaderTempDir() };
       const firstSnapshot = loadMetadata({ config: firstConfig, env });
       const loadedRegistry = activate({
         config: firstConfig,
@@ -348,7 +348,7 @@ describe("provider runtime physical ownership", () => {
     const old = loadFixture("old");
     const next = loadFixture("next");
     const stateDir = makePluginLoaderTempDir();
-    const env = { AUROTRONE_STATE_DIR: stateDir };
+    const env = { MAX_STATE_DIR: stateDir };
     const configFor = (snapshot: typeof old) => ({
       ...config,
       plugins: {
@@ -614,7 +614,7 @@ describe("provider runtime physical ownership", () => {
         loadedRegistryFor({ loadOptions: selectedOptions }) ===
           (selection === "omitted load preference" ? loaded : undefined),
       ).toBe(true);
-      expect(loadAurotronePlugins(selectedOptions).providers[0]?.provider.label).toBe("source");
+      expect(loadMaxPlugins(selectedOptions).providers[0]?.provider.label).toBe("source");
       if (selection === "source preference") {
         withRegistry(loaded, () => {
           expectAbsent(
@@ -658,7 +658,7 @@ describe("provider runtime physical ownership", () => {
     (scope) => {
       const fixture = loadFixture("shared");
       const stateDir = makePluginLoaderTempDir();
-      withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+      withEnv({ MAX_STATE_DIR: stateDir }, () => {
         const snapshot = loadMetadata({
           config,
           env: process.env,
@@ -780,7 +780,7 @@ describe("provider runtime physical ownership", () => {
             env: process.env,
             pluginMetadataSnapshot: snapshot,
           });
-    withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
+    withEnv({ MAX_STATE_DIR: stateDir }, () => {
       expect(load(old)?.label).toBe("old");
       expect(load(next)?.label).toBe("new");
       const reused = load(old);

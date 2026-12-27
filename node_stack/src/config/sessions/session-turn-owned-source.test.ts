@@ -1,11 +1,11 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { appendExpectedSessionTranscriptTurn } from "./session-accessor.sqlite-transcript-turn.js";
@@ -37,7 +37,7 @@ it.each([
 ])(
   "retains owned authority (replay $replay, revoke $revoke, native $fallback)",
   ({ replay, revoke, fallback }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const scope = {
         ...f.scope,
@@ -134,10 +134,10 @@ it.each([
 it.each(["published", "absent", "revoked"] as const)(
   "admits a durable actor's foreign source only while its publication is current (%s)",
   async (mode) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
-      const foreignDatabase = openAurotroneAgentDatabase({ agentId: "coder" });
+      const foreignDatabase = openMaxAgentDatabase({ agentId: "coder" });
       const foreign = {
         agentId: "coder",
         storePath: foreignDatabase.path,

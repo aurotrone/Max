@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveCrabboxWarmImagePolicy } from "./crabbox-worker-warm-image-policy.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../max.plugin.json", import.meta.url), "utf8"),
 ) as { configSchema: Record<string, unknown> };
 
 function validate(value: unknown) {

@@ -2,8 +2,8 @@ import {
   emitDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { emitInternalDiagnosticEventForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { emitInternalDiagnosticEventForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, test } from "vitest";
 import {
   collectTestMetrics,
@@ -24,7 +24,7 @@ function observeFrames(fields: Omit<WsEvent, "type" | "count" | "bytes">) {
   emitDiagnosticEvent(observation);
 }
 const eventAttrs = (event: string, extra: Record<string, string> = {}) => ({
-  "aurotrone.gateway.ws.event": event,
+  "max.gateway.ws.event": event,
   ...extra,
 });
 const eventMetric = (unit: string, values: Record<string, number>) => [
@@ -32,7 +32,7 @@ const eventMetric = (unit: string, values: Record<string, number>) => [
   Object.entries(values).map(([event, value]) => [eventAttrs(event), value]),
 ];
 const presencePoints = (value: number) =>
-  ["delta", "reset", "legacy"].map((mode) => [{ "aurotrone.gateway.ws.mode": mode }, value]);
+  ["delta", "reset", "legacy"].map((mode) => [{ "max.gateway.ws.mode": mode }, value]);
 const sessionPoints = (value: number) =>
   (
     [
@@ -42,8 +42,8 @@ const sessionPoints = (value: number) =>
   ).flatMap(([event, reason]) =>
     ["subscribed", "roster"].map((delivery) => [
       eventAttrs(event, {
-        "aurotrone.gateway.ws.reason": reason,
-        "aurotrone.gateway.ws.delivery": delivery,
+        "max.gateway.ws.reason": reason,
+        "max.gateway.ws.delivery": delivery,
       }),
       value,
     ]),
@@ -87,7 +87,7 @@ test("exports trusted WebSocket event totals and the current operator socket cou
     observeFrames({ event: "presence", presenceMode });
   }
   await waitForDiagnosticEventsDrained();
-  const wsMetrics = await collectTestMetrics(reader, "aurotrone.gateway.ws.");
+  const wsMetrics = await collectTestMetrics(reader, "max.gateway.ws.");
   expect(
     Object.fromEntries(
       wsMetrics.map(({ descriptor: { name, unit }, dataPoints }) => [
@@ -96,32 +96,32 @@ test("exports trusted WebSocket event totals and the current operator socket cou
       ]),
     ),
   ).toEqual({
-    "aurotrone.gateway.ws.session_event_frames": ["1", sessionPoints(3)],
-    "aurotrone.gateway.ws.session_event_bytes": ["By", sessionPoints(384)],
-    "aurotrone.gateway.ws.presence_frames": ["1", presencePoints(3)],
-    "aurotrone.gateway.ws.presence_bytes": ["By", presencePoints(384)],
-    "aurotrone.gateway.ws.events": eventMetric("1", {
+    "max.gateway.ws.session_event_frames": ["1", sessionPoints(3)],
+    "max.gateway.ws.session_event_bytes": ["By", sessionPoints(384)],
+    "max.gateway.ws.presence_frames": ["1", presencePoints(3)],
+    "max.gateway.ws.presence_bytes": ["By", presencePoints(384)],
+    "max.gateway.ws.events": eventMetric("1", {
       chat: 3,
       other: 1,
       "sessions.changed": 6,
       "session.message": 6,
       presence: 9,
     }),
-    "aurotrone.gateway.ws.event_bytes": eventMetric("By", {
+    "max.gateway.ws.event_bytes": eventMetric("By", {
       chat: 384,
       other: 64,
       "sessions.changed": 768,
       "session.message": 768,
       presence: 1152,
     }),
-    "aurotrone.gateway.ws.event_wire_bytes": eventMetric("By", { chat: 150 }),
-    "aurotrone.gateway.ws.event_frame_bytes": [
+    "max.gateway.ws.event_wire_bytes": eventMetric("By", { chat: 150 }),
+    "max.gateway.ws.event_frame_bytes": [
       "1",
       ["256", "512", "1024", "2048", "4096", "8192", "16384", "65536", "+Inf"].map((le) => [
         eventAttrs("chat", { le }),
         2,
       ]),
     ],
-    "aurotrone.gateway.ws.operator_connections": ["1", [[{}, 0]]],
+    "max.gateway.ws.operator_connections": ["1", [[{}, 0]]],
   });
 });

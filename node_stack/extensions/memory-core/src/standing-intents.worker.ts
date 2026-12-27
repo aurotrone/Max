@@ -2,19 +2,19 @@ import {
   admitStoreSearch,
   type SearchSchema,
   type EngineConnection,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   DatabaseSearchCapabilityUnavailableError,
   isPostgresSqlConnection,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   bindSqliteWorkerDatabase,
-  ensureAurotroneAgentStandingIntentsSchema,
+  ensureMaxAgentStandingIntentsSchema,
   runSqliteImmediateTransactionSync,
   withSqlitePostCommitPublications,
   type SqliteWorkerBackend,
   type SynchronousSqliteCallback,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import {
   cancelStandingIntentInDatabase,
   createStandingIntentInDatabase,
@@ -65,7 +65,7 @@ export function bindSqliteWorkerBackend(
     }
   } else {
     withSqlitePostCommitPublications(db, () =>
-      ensureAurotroneAgentStandingIntentsSchema(db, transact),
+      ensureMaxAgentStandingIntentsSchema(db, transact),
     );
   }
   return bindSqliteWorkerDatabase<StandingIntentWorkerOperations>(db, {

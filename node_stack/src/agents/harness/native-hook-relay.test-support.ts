@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import {
   registerNativeHookRelay,
   registerOwnedNativeHookRelay,
@@ -48,7 +48,7 @@ export function createNativeHookRelayPermissionRequestFixture(
 }
 
 function clearNativeHookRelayBridgeRecordsForTests(): void {
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     db.prepare("DELETE FROM native_hook_relay_bridges").run();
   });
 }

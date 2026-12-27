@@ -1,11 +1,11 @@
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import { MODEL_SELECTION_LOCKED_MESSAGE } from "aurotrone/plugin-sdk/model-session-runtime";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { MODEL_SELECTION_LOCKED_MESSAGE } from "max/plugin-sdk/model-session-runtime";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
+import * as sqliteRuntimeTesting from "max/plugin-sdk/sqlite-runtime-testing";
 import { aroundEach, describe, expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import { CODEX_INTERACTIVE_THREAD_SOURCE_KINDS } from "./app-server/protocol.js";
@@ -108,7 +108,7 @@ describe("native Codex thread tool", () => {
     modelSelectionLocked?: boolean;
     bindingStore?: CodexAppServerBindingStore;
   }) {
-    const context: AurotronePluginToolContext = {
+    const context: MaxPluginToolContext = {
       config: {},
       agentId: "main",
       agentDir: path.join(fixture.root, "agent"),
@@ -422,7 +422,7 @@ describe("native Codex thread tool", () => {
     },
   );
 
-  it("forks a native thread and attaches the fork to the Aurotrone session", async () => {
+  it("forks a native thread and attaches the fork to the Max session", async () => {
     const request = vi.fn(async (_config, method: string) =>
       method === CODEX_CONTROL_METHODS.readThread
         ? { thread: nativeThread("source-thread", "notLoaded") }
@@ -697,7 +697,7 @@ describe("native Codex thread tool", () => {
     });
   });
 
-  it("rejects archive when another Aurotrone session owns the thread", async () => {
+  it("rejects archive when another Max session owns the thread", async () => {
     await writeNativeThreadToolBinding("current-thread");
     await writeNativeThreadToolBinding("other-thread", "other-session");
     const request = threadRequest("other-thread");
@@ -705,7 +705,7 @@ describe("native Codex thread tool", () => {
 
     await expect(
       tool?.execute("call-owned-archive", archiveParams("other-thread")),
-    ).rejects.toThrow("owned by another Aurotrone session");
+    ).rejects.toThrow("owned by another Max session");
 
     expect(request).toHaveBeenCalledOnce();
     expectNoRequest(request, CODEX_CONTROL_METHODS.archiveThread);
@@ -715,7 +715,7 @@ describe("native Codex thread tool", () => {
   });
 
   it.each([true])(
-    "rejects archive when a spawned descendant is owned by an Aurotrone session (archived=%s)",
+    "rejects archive when a spawned descendant is owned by an Max session (archived=%s)",
     async (archived) => {
       await writeNativeThreadToolBinding("owned-descendant", "other-session");
       const request = vi.fn(async (_config, method: string, requestParams?: unknown) => {
@@ -738,7 +738,7 @@ describe("native Codex thread tool", () => {
 
       await expect(
         tool?.execute("call-descendant-owned-archive", archiveParams("parent-thread")),
-      ).rejects.toThrow("spawned descendant is owned by an Aurotrone session");
+      ).rejects.toThrow("spawned descendant is owned by an Max session");
 
       expect(request).toHaveBeenCalledWith(
         expect.anything(),
@@ -777,7 +777,7 @@ describe("native Codex thread tool", () => {
 });
 
 it("retires fixture database validation before removing its directory", async () => {
-  const retire = vi.spyOn(sqliteRuntimeTesting, "closeAurotroneAgentDatabasesForTest");
+  const retire = vi.spyOn(sqliteRuntimeTesting, "closeMaxAgentDatabasesForTest");
   onTestFinished(() => retire.mockRestore());
   let removed = false;
   await withCodexNativeThreadToolFixture(async ({ root }) => {
@@ -785,7 +785,7 @@ it("retires fixture database validation before removing its directory", async ()
       agentId: "main",
       sessionId: "cleanup-session",
       sessionKey: "agent:main:cleanup",
-      storePath: path.join(root, "aurotrone-agent.sqlite"),
+      storePath: path.join(root, "max-agent.sqlite"),
     };
     await upsertSessionEntry({
       ...target,

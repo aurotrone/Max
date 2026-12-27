@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeChatType } from "../../channels/chat-type.js";
 import { resolveSessionParentSessionKey } from "../../channels/plugins/session-conversation.js";
 import { applyMergePatch } from "../../config/merge-patch.js";
@@ -9,7 +9,7 @@ import { loadReplySessionInitializationSnapshot } from "../../config/sessions/se
 import { buildSessionCreationStamp } from "../../config/sessions/session-entry-provenance.js";
 import { resolveSessionKey } from "../../config/sessions/session-key.js";
 import { DEFAULT_RESET_TRIGGERS, type SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isVitestRuntimeEnv } from "../../infra/env.js";
 import {
   isModelSelectionLocked,
@@ -34,20 +34,20 @@ import { resolveSessionResetCommand } from "./session-reset-command.js";
 
 function isSlowReplyTestAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   return (
-    (isVitestRuntimeEnv(env) && env.AUROTRONE_ALLOW_SLOW_REPLY_TESTS === "1") ||
-    env.AUROTRONE_STRICT_FAST_REPLY_CONFIG === "0"
+    (isVitestRuntimeEnv(env) && env.MAX_ALLOW_SLOW_REPLY_TESTS === "1") ||
+    env.MAX_STRICT_FAST_REPLY_CONFIG === "0"
   );
 }
 
-export function withFullRuntimeReplyConfig<T extends AurotroneConfig>(config: T): T {
+export function withFullRuntimeReplyConfig<T extends MaxConfig>(config: T): T {
   return markReplyConfigRuntimeMode(config, "full");
 }
 
 export function resolveGetReplyConfig(params: {
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   isFastTestEnv: boolean;
-  configOverride?: AurotroneConfig;
-}): AurotroneConfig {
+  configOverride?: MaxConfig;
+}): MaxConfig {
   const { configOverride } = params;
   if (configOverride == null) {
     return params.getRuntimeConfig();
@@ -57,14 +57,14 @@ export function resolveGetReplyConfig(params: {
   }
   if (params.isFastTestEnv && !isSlowReplyTestAllowed()) {
     throw new Error(
-      "Fast reply tests must pass with withFastReplyConfig()/markCompleteReplyConfig(); set AUROTRONE_ALLOW_SLOW_REPLY_TESTS=1 to opt out.",
+      "Fast reply tests must pass with withFastReplyConfig()/markCompleteReplyConfig(); set MAX_ALLOW_SLOW_REPLY_TESTS=1 to opt out.",
     );
   }
-  return applyMergePatch(params.getRuntimeConfig(), configOverride) as AurotroneConfig;
+  return applyMergePatch(params.getRuntimeConfig(), configOverride) as MaxConfig;
 }
 
 export function shouldUseReplyFastTestRuntime(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   isFastTestEnv: boolean;
 }): boolean {
   return (
@@ -74,7 +74,7 @@ export function shouldUseReplyFastTestRuntime(params: {
 
 export async function initFastReplySessionState(params: {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   commandAuthorized: boolean;
   workspaceDir: string;

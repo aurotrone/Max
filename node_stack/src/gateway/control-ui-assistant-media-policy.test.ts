@@ -15,7 +15,7 @@ import {
 } from "../config/runtime-snapshot.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import type { GatewayOperatorRolesConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginGatewayAccessPolicy } from "../plugins/gateway-access-policy.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import {
@@ -24,8 +24,8 @@ import {
   stageActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { mergeProfiles, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -35,9 +35,9 @@ import { inspectSessionWorkspace } from "../worker/workspace-inspection.js";
 import { handleControlUiAssistantMediaRequest } from "./control-ui-assistant-media-http.js";
 import { resolveHttpProfile } from "./http-auth-user-profile.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { makeMockHttpResponse } from "./test-http-response.js";
@@ -51,7 +51,7 @@ type GatewayDeviceContext = Pick<
 const state = vi.hoisted(() => ({
   loaded: vi.fn(),
   retained: vi.fn(),
-  config: undefined as AurotroneConfig | undefined,
+  config: undefined as MaxConfig | undefined,
   auth: vi.fn(),
   placements: vi.fn(),
   placementsAsync: vi.fn(),
@@ -118,7 +118,7 @@ const PNG = Buffer.from(
 );
 let temp: string;
 let project: string;
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let entry: InternalSessionEntry;
 let restoreEnv = () => {};
 const sessionKey = "agent:main:dashboard:media";
@@ -194,14 +194,14 @@ function onOpen(
 }
 
 beforeEach(async () => {
-  const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const env = captureEnv(["MAX_STATE_DIR"]);
   restoreEnv = () => env.restore();
   state.placements.mockReset().mockReturnValue(new Map());
   state.placementsAsync
     .mockReset()
     .mockImplementation(async (sessionIds: readonly string[]) => state.placements(sessionIds));
   temp = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "assistant-image-policy-")));
-  setTestEnvValue("AUROTRONE_STATE_DIR", path.join(temp, "state"));
+  setTestEnvValue("MAX_STATE_DIR", path.join(temp, "state"));
   project = path.join(temp, "project");
   await fs.mkdir(project);
   cfg = {
@@ -230,7 +230,7 @@ afterEach(async () => {
     await closeStateDatabaseForTest();
     await fs.rm(temp, { recursive: true, force: true });
   } finally {
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
     clearRuntimeConfigSnapshot();
     vi.restoreAllMocks();
     restoreEnv();
@@ -268,7 +268,7 @@ async function request(
   const completed = finished(response.res);
   await handleControlUiAssistantMediaRequest(
     {
-      url: `/__aurotrone__/assistant-media?${query}`,
+      url: `/__max__/assistant-media?${query}`,
       method: options.method ?? (options.allow ? "POST" : "GET"),
       headers: options.range ? { range: options.range } : {},
       headersDistinct: options.range ? { range: [options.range] } : {},
@@ -336,7 +336,7 @@ it("binds relative media tickets to the execution directory within the session r
 });
 
 it("reports expired relative scratch media in metadata and existing byte tickets", async () => {
-  const relative = ".aurotrone/tmp/proof/expired.png";
+  const relative = ".max/tmp/proof/expired.png";
   const source = await image(relative);
   const ticket = await mediaTicket(relative);
   await fs.unlink(source);
@@ -605,7 +605,7 @@ it("refuses @-prefixed media an older device would resolve to its sibling", asyn
     {
       available: false,
       code: "attachment-unavailable",
-      reason: expect.stringContaining("Update Aurotrone on the device"),
+      reason: expect.stringContaining("Update Max on the device"),
     },
     { context },
   );
@@ -831,7 +831,7 @@ it("cancels a pending device read when the client disconnects", async () => {
   const response = makeMockHttpResponse();
   const handled = handleControlUiAssistantMediaRequest(
     {
-      url: `/__aurotrone__/assistant-media?${new URLSearchParams({
+      url: `/__max__/assistant-media?${new URLSearchParams({
         source: "docs/mobile.png",
         sessionKey,
         agentId: "main",
@@ -861,7 +861,7 @@ it("releases a backpressured device-folder response when the client disconnects"
   const response = makeMockHttpResponse({ highWaterMark: 1024 });
   const handled = handleControlUiAssistantMediaRequest(
     {
-      url: `/__aurotrone__/assistant-media?${new URLSearchParams({
+      url: `/__max__/assistant-media?${new URLSearchParams({
         source: "docs/large.bin",
         sessionKey,
         agentId: "main",
@@ -1092,21 +1092,21 @@ it.each(
     operatorScopes: ["operator.admin"],
     ...resolveHttpProfile(localProfile.id, cfg),
   };
-  let principal: AurotroneIdTunnelPrincipal | undefined = {
+  let principal: MaxIdTunnelPrincipal | undefined = {
     kind: "member",
     peerKey: `iroh:${"a".repeat(64)}`,
     accountId: "media-member",
     role: "viewer",
     authority: { auroId: "media-auro", rootPub: "media-root", listedSeq: 1 },
   };
-  setAurotroneIdTunnelPrincipalLookup(() => principal);
+  setMaxIdTunnelPrincipalLookup(() => principal);
   setRuntimeConfigSnapshot(cfg);
   state.auth.mockResolvedValue({
     ...resolveHttpProfile(profile.id, cfg),
     authMethod: "trusted-proxy",
     operatorScopes: readScopes,
     operatorRolePolicy: viewerRole,
-    aurotroneIdPrincipal: principal,
+    maxIdPrincipal: principal,
   });
   const source = await image("id-shared.png");
   const ticket = await mediaTicket(source);
@@ -1152,18 +1152,18 @@ it("keeps an owner device's media tickets independent of its linked local role",
     viewer: localRole,
   });
   localRole.accessPolicyPlugin = "unavailable-local-access";
-  const principal: AurotroneIdTunnelPrincipal = {
+  const principal: MaxIdTunnelPrincipal = {
     kind: "owner",
     peerKey: `iroh:${"b".repeat(64)}`,
     authority: { auroId: "media-auro", rootPub: "media-root", listedSeq: 1 },
   };
-  setAurotroneIdTunnelPrincipalLookup(() => principal);
+  setMaxIdTunnelPrincipalLookup(() => principal);
   setRuntimeConfigSnapshot(cfg);
   state.auth.mockResolvedValue({
     authMethod: "trusted-proxy",
     operatorScopes: ["operator.admin"],
     ...resolveHttpProfile(profile.id),
-    aurotroneIdPrincipal: principal,
+    maxIdPrincipal: principal,
   });
   const source = await image("owner.png");
   await expectBytes(source, { ticket: await mediaTicket(source) });
@@ -1171,20 +1171,20 @@ it("keeps an owner device's media tickets independent of its linked local role",
 
 it("withholds member media when attribution did not resolve a durable profile", async () => {
   cfg.gateway = { roles: { definitions: { viewer: viewerRole } } };
-  const principal: AurotroneIdTunnelPrincipal = {
+  const principal: MaxIdTunnelPrincipal = {
     kind: "member",
     peerKey: `iroh:${"c".repeat(64)}`,
     accountId: "unattributed-member",
     role: "viewer",
     authority: { auroId: "media-auro", rootPub: "media-root", listedSeq: 1 },
   };
-  setAurotroneIdTunnelPrincipalLookup(() => principal);
+  setMaxIdTunnelPrincipalLookup(() => principal);
   setRuntimeConfigSnapshot(cfg);
   state.auth.mockResolvedValue({
     authMethod: "trusted-proxy",
     operatorScopes: readScopes,
     operatorRolePolicy: viewerRole,
-    aurotroneIdPrincipal: principal,
+    maxIdPrincipal: principal,
   });
   await expectWithheld(await image("unattributed.png"));
 });
@@ -1218,7 +1218,7 @@ it.each([
     const metadata = await expectMetadata(source, { mediaTicket: expect.any(String) });
     expect(metadata.res.statusCode).toBe(200);
     const ticket = String(metadata.payload!.mediaTicket);
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     const originalInode =
       change === "database replacement" ? (await fs.stat(databasePath)).ino : undefined;
     let changed = false;
@@ -1238,7 +1238,7 @@ it.each([
             executionMode: "worker-turn",
           });
         } else {
-          await closeAurotroneStateDatabaseByPathAsync(databasePath);
+          await closeMaxStateDatabaseByPathAsync(databasePath);
           await fs.rename(databasePath, `${databasePath}.retired`);
           const { createWorkerSessionPlacementStore } =
             await import("./worker-environments/placement-store.js");

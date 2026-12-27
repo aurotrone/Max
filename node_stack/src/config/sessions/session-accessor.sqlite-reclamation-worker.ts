@@ -3,9 +3,9 @@ import { sqliteReaderDatabasePathKey } from "../../infra/sqlite-reader-lifecycle
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { AurotroneAgentDatabaseClaim } from "../../state/aurotrone-agent-db-identity.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { runOutsideAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import type { MaxAgentDatabaseClaim } from "../../state/max-agent-db-identity.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-lifecycle.js";
+import { runOutsideMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
 import { runExclusiveSqliteTranscriptArchiveWorker } from "./session-accessor.sqlite-archive.js";
 import {
   captureCanonicalValidationWorkerPool,
@@ -28,11 +28,11 @@ type ReclamationWorkerSlot = {
   alias?: string;
 };
 const retained = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionReclamationWorkers"),
+  Symbol.for("max.sessionReclamationWorkers"),
   () => new Map<string, SqliteReclamationWorker>(),
 );
 const retainedAliases = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionReclamationWorkerAliases"),
+  Symbol.for("max.sessionReclamationWorkerAliases"),
   () => new WeakMap<SqliteReclamationWorker, Map<string, () => void>>(),
 );
 
@@ -47,8 +47,8 @@ function retainWorkerAlias(
     return;
   }
   try {
-    const unregister = runOutsideAurotroneDatabaseMaintenanceScope(() =>
-      registerAurotroneAgentDatabaseAsyncResource({
+    const unregister = runOutsideMaxDatabaseMaintenanceScope(() =>
+      registerMaxAgentDatabaseAsyncResource({
         agentId: options.agentId,
         path: alias,
         revoke: () => worker.revoke(),
@@ -160,7 +160,7 @@ export async function withSqliteCanonicalValidationWorker<T>(
 async function useReclamationWorker<T>(
   slot: ReclamationWorkerSlot,
   options: DatabaseOptions,
-  expectedIdentity: AurotroneAgentDatabaseClaim["identity"],
+  expectedIdentity: MaxAgentDatabaseClaim["identity"],
   run: (worker: SqliteReclamationWorker) => Promise<T>,
   assertRequestCurrent: () => void,
   assertSourceCurrent: () => void,

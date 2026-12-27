@@ -3,7 +3,7 @@ import type { GatewayRequestHandler, GatewayRequestHandlers } from "./types.js";
 
 const RETIRED_METHOD_GROUPS = [
   [
-    "Skill Workshop proposals are retired. Workshop changes apply immediately and are undoable: use skills.workshop.list/changes/read/archive/restore (CLI: aurotrone skills workshop ...).",
+    "Skill Workshop proposals are retired. Workshop changes apply immediately and are undoable: use skills.workshop.list/changes/read/archive/restore (CLI: max skills workshop ...).",
     [
       "skills.proposals.list",
       "skills.proposals.inspect",
@@ -21,7 +21,7 @@ const RETIRED_METHOD_GROUPS = [
     ],
   ],
   [
-    "Skill curator methods are retired. Use skills.workshop.list for Workshop skills, usage, and saved versions, and skills.workshop.archive/restore to change them (CLI: aurotrone skills workshop ...).",
+    "Skill curator methods are retired. Use skills.workshop.list for Workshop skills, usage, and saved versions, and skills.workshop.archive/restore to change them (CLI: max skills workshop ...).",
     [
       "skills.curator.status",
       "skills.curator.pin",

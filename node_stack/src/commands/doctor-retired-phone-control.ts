@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isMissingPathError } from "../infra/errors.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import { archiveLegacyStateSource } from "../plugins/doctor-state-migration-fs.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 const PHONE_CONTROL_PLUGIN_ID = "phone-control";
 const ARM_STATE_NAMESPACE = "armed";
@@ -123,10 +123,10 @@ function openRetiredArmStateStore(env: NodeJS.ProcessEnv) {
 
 async function readRetiredArmStates(env: NodeJS.ProcessEnv) {
   const legacyPath = resolveLegacyArmStatePath(env);
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   const [legacyInspection, databaseInspection] = await Promise.all([
     inspectStatePath(legacyPath, "retired Phone Control lease state"),
-    inspectStatePath(databasePath, "Aurotrone state database"),
+    inspectStatePath(databasePath, "Max state database"),
   ]);
   const warnings = [legacyInspection, databaseInspection].flatMap((inspection) =>
     inspection.status === "unsafe" ? [inspection.warning] : [],
@@ -201,9 +201,9 @@ function isExactSeededDenyList(values: readonly string[]): boolean {
 }
 
 function withCommandLists(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: { allow?: string[]; deny?: string[] },
-): AurotroneConfig {
+): MaxConfig {
   const commands = { ...cfg.gateway?.nodes?.commands };
   for (const key of ["allow", "deny"] as const) {
     if (params[key]?.length) {
@@ -227,7 +227,7 @@ function withCommandLists(
 }
 
 export async function prepareRetiredPhoneControlCleanup(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }) {
   const env = params.env ?? process.env;
@@ -320,8 +320,8 @@ export async function finalizeRetiredPhoneControlCleanup(params: {
   }
 
   const databaseInspection = await inspectStatePath(
-    resolveAurotroneStateSqlitePath(env),
-    "Aurotrone state database",
+    resolveMaxStateSqlitePath(env),
+    "Max state database",
   );
   if (databaseInspection.status === "unsafe") {
     warnings.push(databaseInspection.warning);

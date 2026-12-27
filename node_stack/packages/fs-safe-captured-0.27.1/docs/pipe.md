@@ -1,6 +1,6 @@
 # Anonymous pipes
 
-`@aurotrone/fs-safe/pipe` exposes a synchronous, native anonymous pipe for
+`@max/fs-safe/pipe` exposes a synchronous, native anonymous pipe for
 one-shot input to a child process. Both ends are reopenable through
 `/proc/self/fd/N` on Linux and `/dev/fd/N` on Darwin and FreeBSD. This supports
 programs that open an inherited descriptor as a pathname.
@@ -10,7 +10,7 @@ An administrator can mount it with `mount -t fdescfs fdesc /dev/fd`; pipe creati
 itself does not require that mount.
 
 ```ts
-import { createPipe, type OwnedPipeSync } from "@aurotrone/fs-safe/pipe";
+import { createPipe, type OwnedPipeSync } from "@max/fs-safe/pipe";
 
 const pipe: OwnedPipeSync = createPipe();
 try {
@@ -52,7 +52,7 @@ detaching its descriptor.
 
 ```ts
 import { createWriteStream, write, writev } from "node:fs";
-import { createPipe } from "@aurotrone/fs-safe/pipe";
+import { createPipe } from "@max/fs-safe/pipe";
 
 const pipe = createPipe();
 const stream = createWriteStream("", {

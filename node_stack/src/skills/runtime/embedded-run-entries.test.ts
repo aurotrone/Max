@@ -4,7 +4,7 @@ import { prepareRuntimeSkillEntries } from "../../agents/embedded-agent-runner/s
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../config/config.js";
 import type { SkillConfig } from "../../config/types.skills.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -23,7 +23,7 @@ const workspace = vi.spyOn(skillsLoaderModule, "prepareWorkspaceSkills");
 const library = vi.spyOn(librarySelectionModule, "prepareSkillLibrarySelection");
 const names = (entries: SkillEntry[]) => entries.map(({ skill }) => skill.name);
 const config = { plugins: { enabled: false } };
-const skillConfig = (apiKey: SkillConfig["apiKey"]): AurotroneConfig => ({
+const skillConfig = (apiKey: SkillConfig["apiKey"]): MaxConfig => ({
   skills: { entries: { diffs: { apiKey } } },
 });
 const rootsFor = (name: string) => ({

@@ -101,7 +101,7 @@ type ToolCatalogMetadata = {
   toolName: string;
   label?: string;
   description: string;
-  source: "aurotrone" | "client" | "mcp";
+  source: "max" | "client" | "mcp";
   apiPath?: string;
   input?: string;
   output?: string;
@@ -122,10 +122,10 @@ callable.
 
 `input` is a bounded TypeScript-style signature; call `describe()` for the full
 schema. Client entries use `input: "unknown"` until `describe()`. `output` is
-present only for a complete hint from a trusted Aurotrone core or plugin
+present only for a complete hint from a trusted Max core or plugin
 `outputSchema`; MCP and client output schemas are never promoted.
 
-Plugin tools use `source: "aurotrone"`. Search ranks visible MCP tools with
+Plugin tools use `source: "max"`. Search ranks visible MCP tools with
 native tools under the same result limit. An MCP handle has `source: "mcp"`, a
 fully qualified `callableName` such as `MCP.accounting.listInvoices`, the
 original `toolName`, and an `apiPath` such as `mcp/accounting.d.ts`. Its
@@ -215,11 +215,11 @@ is needed:
 const content = await read({ path: "README.md" });
 
 const [tool] = await catalog.search("...");
-const result = await tool({ query: "Aurotrone" });
+const result = await tool({ query: "Max" });
 
 const [search] = await catalog.search("search the web", { limit: 1 });
 const schema = await search.describe();
-const hits = await search({ query: "Aurotrone code mode" });
+const hits = await search({ query: "Max code mode" });
 ```
 
 Calling a native global or handle returns the tool's JSON `details` value. When

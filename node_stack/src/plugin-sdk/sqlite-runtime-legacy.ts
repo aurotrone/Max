@@ -5,21 +5,21 @@ import { openNodeSqliteDatabase as openNativeDatabase } from "../infra/node-sqli
 import * as transactions from "../infra/sqlite-transaction.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "../state/aurotrone-agent-db-contract.js";
-import { withAurotroneAgentDatabaseWrite as withNativeWrite } from "../state/aurotrone-agent-db-write.js";
-import * as agents from "../state/aurotrone-agent-db.js";
-import { runAurotroneAgentWriteAdmission as runNativeAdmission } from "../state/aurotrone-agent-write-admission.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "../state/max-agent-db-contract.js";
+import { withMaxAgentDatabaseWrite as withNativeWrite } from "../state/max-agent-db-write.js";
+import * as agents from "../state/max-agent-db.js";
+import { runMaxAgentWriteAdmission as runNativeAdmission } from "../state/max-agent-write-admission.js";
 
 const legacy = {
   family: "sqlite-runtime-native-access",
-  replacement: "openAurotroneAgentSqliteWorkerStoreV2 or the owning domain's awaited operations",
+  replacement: "openMaxAgentSqliteWorkerStoreV2 or the owning domain's awaited operations",
   compatibility:
     "Native SQL and callbacks retain their current completion and transaction ordering.",
 } as const;
 
-/** @deprecated Writable runtime handles use openAurotroneAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. Explicit readOnly inspection remains supported. */
+/** @deprecated Writable runtime handles use openMaxAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. Explicit readOnly inspection remains supported. */
 function sdkOpenNodeSqliteDatabase(...args: Parameters<typeof openNativeDatabase>) {
   if (!args[1]?.readOnly) {
     warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.openNodeSqliteDatabase" });
@@ -27,51 +27,51 @@ function sdkOpenNodeSqliteDatabase(...args: Parameters<typeof openNativeDatabase
   return openNativeDatabase(...args);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
-function sdkOpenAurotroneAgentDatabase(
-  ...args: Parameters<typeof agents.openAurotroneAgentDatabase>
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+function sdkOpenMaxAgentDatabase(
+  ...args: Parameters<typeof agents.openMaxAgentDatabase>
 ) {
-  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.openAurotroneAgentDatabase" });
-  return agents.openAurotroneAgentDatabase(...args);
+  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.openMaxAgentDatabase" });
+  return agents.openMaxAgentDatabase(...args);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
-function sdkBorrowAurotroneAgentDatabase(options: AurotroneAgentDatabaseOptions) {
-  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.borrowAurotroneAgentDatabase" });
-  return agents.borrowAurotroneAgentDatabase(options);
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+function sdkBorrowMaxAgentDatabase(options: MaxAgentDatabaseOptions) {
+  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.borrowMaxAgentDatabase" });
+  return agents.borrowMaxAgentDatabase(options);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; callbacks stay on the host and are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
-function sdkWithAurotroneAgentDatabaseAsync<T>(
-  options: AurotroneAgentDatabaseOptions,
-  operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; callbacks stay on the host and are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+function sdkWithMaxAgentDatabaseAsync<T>(
+  options: MaxAgentDatabaseOptions,
+  operation: (database: MaxAgentDatabase) => T | Promise<T>,
   assertCurrent?: () => void,
   signal?: AbortSignal,
 ): Promise<T> {
-  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.withAurotroneAgentDatabaseAsync" });
-  return agents.withAurotroneAgentDatabaseAsync(options, operation, assertCurrent, signal);
+  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.withMaxAgentDatabaseAsync" });
+  return agents.withMaxAgentDatabaseAsync(options, operation, assertCurrent, signal);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; callbacks stay on the host and are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
-function sdkWithAurotroneAgentDatabaseWrite<T>(
-  options: AurotroneAgentDatabaseOptions,
-  operation: (database: AurotroneAgentDatabase) => T,
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; callbacks stay on the host and are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+function sdkWithMaxAgentDatabaseWrite<T>(
+  options: MaxAgentDatabaseOptions,
+  operation: (database: MaxAgentDatabase) => T,
   expectedDatabase?: DatabaseSync,
   signal?: AbortSignal,
 ): Promise<T> {
-  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.withAurotroneAgentDatabaseWrite" });
+  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.withMaxAgentDatabaseWrite" });
   return withNativeWrite(options, operation, expectedDatabase, signal);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; native admission callbacks are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
-function sdkRunAurotroneAgentWriteAdmission<T>(
-  options: AurotroneAgentDatabaseOptions,
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; native admission callbacks are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+function sdkRunMaxAgentWriteAdmission<T>(
+  options: MaxAgentDatabaseOptions,
   run: Parameters<typeof runNativeAdmission<T>>[1],
   reentrant?: boolean,
   timing?: Parameters<typeof runNativeAdmission<T>>[3],
   signal?: AbortSignal,
 ): Promise<T> {
-  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.runAurotroneAgentWriteAdmission" });
+  warnPluginSdkDeprecation({ ...legacy, method: "sqlite-runtime.runMaxAgentWriteAdmission" });
   return runNativeAdmission(options, run, reentrant, timing, signal);
 }
 
@@ -130,7 +130,7 @@ function sdkRunSqliteImmediateTransactionSync<T>(
   return transactions.runSqliteImmediateTransactionSync(database, operation, options);
 }
 
-/** @deprecated Use openAurotroneAgentSqliteWorkerStoreV2; native transaction callbacks are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
+/** @deprecated Use openMaxAgentSqliteWorkerStoreV2; native transaction callbacks are removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
 function sdkRunSqliteImmediateTransaction<T>(
   database: DatabaseSync,
   prepare: () => Promise<(() => T) | undefined>,
@@ -143,11 +143,11 @@ function sdkRunSqliteImmediateTransaction<T>(
 
 export {
   sdkOpenNodeSqliteDatabase as openNodeSqliteDatabase,
-  sdkOpenAurotroneAgentDatabase as openAurotroneAgentDatabase,
-  sdkBorrowAurotroneAgentDatabase as borrowAurotroneAgentDatabase,
-  sdkWithAurotroneAgentDatabaseAsync as withAurotroneAgentDatabaseAsync,
-  sdkWithAurotroneAgentDatabaseWrite as withAurotroneAgentDatabaseWrite,
-  sdkRunAurotroneAgentWriteAdmission as runAurotroneAgentWriteAdmission,
+  sdkOpenMaxAgentDatabase as openMaxAgentDatabase,
+  sdkBorrowMaxAgentDatabase as borrowMaxAgentDatabase,
+  sdkWithMaxAgentDatabaseAsync as withMaxAgentDatabaseAsync,
+  sdkWithMaxAgentDatabaseWrite as withMaxAgentDatabaseWrite,
+  sdkRunMaxAgentWriteAdmission as runMaxAgentWriteAdmission,
   sdkGetNodeSqliteKysely as getNodeSqliteKysely,
   sdkExecuteSqliteQuerySync as executeSqliteQuerySync,
   sdkExecuteSqliteQueryTakeFirstSync as executeSqliteQueryTakeFirstSync,

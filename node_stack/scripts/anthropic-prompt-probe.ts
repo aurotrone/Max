@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { AuthProfileCredential } from "../src/agents/auth-profiles.js";
 import { fetchWithSsrFGuard, type GuardedFetchResult } from "../src/infra/net/fetch-guard.js";
 import {
@@ -23,26 +23,26 @@ import {
 } from "./lib/managed-child-process.mts";
 import { sleep } from "./lib/sleep.mjs";
 
-const TRANSPORT = process.env.AUROTRONE_PROMPT_TRANSPORT?.trim() === "direct" ? "direct" : "gateway";
+const TRANSPORT = process.env.MAX_PROMPT_TRANSPORT?.trim() === "direct" ? "direct" : "gateway";
 const GATEWAY_PROMPT_MODE = "extra";
-const PROMPT_TEXT = process.env.AUROTRONE_PROMPT_TEXT?.trim() ?? "";
-const PROMPT_LIST_JSON = process.env.AUROTRONE_PROMPT_LIST_JSON?.trim() ?? "";
-const USER_PROMPT = process.env.AUROTRONE_USER_PROMPT?.trim() || "is auro here?";
-const ENABLE_CAPTURE = readBooleanEnv("AUROTRONE_PROMPT_CAPTURE");
-const INCLUDE_RAW = readBooleanEnv("AUROTRONE_PROMPT_INCLUDE_RAW");
-const KEEP_TMP = readBooleanEnv("AUROTRONE_PROMPT_KEEP_TMP");
+const PROMPT_TEXT = process.env.MAX_PROMPT_TEXT?.trim() ?? "";
+const PROMPT_LIST_JSON = process.env.MAX_PROMPT_LIST_JSON?.trim() ?? "";
+const USER_PROMPT = process.env.MAX_USER_PROMPT?.trim() || "is auro here?";
+const ENABLE_CAPTURE = readBooleanEnv("MAX_PROMPT_CAPTURE");
+const INCLUDE_RAW = readBooleanEnv("MAX_PROMPT_INCLUDE_RAW");
+const KEEP_TMP = readBooleanEnv("MAX_PROMPT_KEEP_TMP");
 const CLAUDE_BIN = process.env.CLAUDE_BIN?.trim() || "claude";
-const NODE_BIN = process.env.AUROTRONE_NODE_BIN?.trim() || process.execPath;
-const TIMEOUT_MS = readPositiveIntegerEnv("AUROTRONE_PROMPT_TIMEOUT_MS", 45_000);
-const GATEWAY_TIMEOUT_MS = readPositiveIntegerEnv("AUROTRONE_PROMPT_GATEWAY_TIMEOUT_MS", 120_000);
+const NODE_BIN = process.env.MAX_NODE_BIN?.trim() || process.execPath;
+const TIMEOUT_MS = readPositiveIntegerEnv("MAX_PROMPT_TIMEOUT_MS", 45_000);
+const GATEWAY_TIMEOUT_MS = readPositiveIntegerEnv("MAX_PROMPT_GATEWAY_TIMEOUT_MS", 120_000);
 const CAPTURE_PROXY_MAX_BODY_BYTES = readPositiveIntegerEnv(
-  "AUROTRONE_PROMPT_CAPTURE_MAX_BODY_BYTES",
+  "MAX_PROMPT_CAPTURE_MAX_BODY_BYTES",
   2 * 1024 * 1024,
 );
 const GATEWAY_LOG_TAIL_BYTES = 256 * 1024;
-const SETUP_TOKEN_RAW = process.env.AUROTRONE_LIVE_SETUP_TOKEN?.trim() ?? "";
-const SETUP_TOKEN_VALUE = process.env.AUROTRONE_LIVE_SETUP_TOKEN_VALUE?.trim() ?? "";
-const SETUP_TOKEN_PROFILE = process.env.AUROTRONE_LIVE_SETUP_TOKEN_PROFILE?.trim() ?? "";
+const SETUP_TOKEN_RAW = process.env.MAX_LIVE_SETUP_TOKEN?.trim() ?? "";
+const SETUP_TOKEN_VALUE = process.env.MAX_LIVE_SETUP_TOKEN_VALUE?.trim() ?? "";
+const SETUP_TOKEN_PROFILE = process.env.MAX_LIVE_SETUP_TOKEN_PROFILE?.trim() ?? "";
 const DIRECT_CLAUDE_ARGS = ["-p", "--append-system-prompt"];
 
 type PromptResult = {
@@ -241,7 +241,7 @@ async function resolveSetupTokenSource(): Promise<TokenSource> {
     throw new Error(
       SETUP_TOKEN_PROFILE
         ? `setup-token profile not found: ${SETUP_TOKEN_PROFILE}`
-        : "no Anthropics setup-token profile found; set AUROTRONE_LIVE_SETUP_TOKEN_VALUE or AUROTRONE_LIVE_SETUP_TOKEN_PROFILE",
+        : "no Anthropics setup-token profile found; set MAX_LIVE_SETUP_TOKEN_VALUE or MAX_LIVE_SETUP_TOKEN_PROFILE",
     );
   }
   return { profileId: match.id, token: validateSetupToken(match.token) };
@@ -483,7 +483,7 @@ async function runDirectPrompt(
     }
   });
   const operation = (async (): Promise<PromptResult> => {
-    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-direct-prompt-probe-"));
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-direct-prompt-probe-"));
     let proxy: Awaited<ReturnType<typeof startAnthropicProxy>> | undefined;
     try {
       cancellation.signal.throwIfAborted();
@@ -589,23 +589,23 @@ async function startGatewayProcess(params: {
   const parentSignalController = createPromptProbeParentSignalController();
   const child = spawn(
     NODE_BIN,
-    ["aurotrone.mjs", "gateway", "--port", String(params.port), "--bind", "loopback", "--force"],
+    ["max.mjs", "gateway", "--port", String(params.port), "--bind", "loopback", "--force"],
     {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        AUROTRONE_CONFIG_PATH: params.configPath,
-        AUROTRONE_STATE_DIR: params.stateDir,
-        AUROTRONE_AGENT_DIR: params.agentDir,
-        AUROTRONE_GATEWAY_TOKEN: params.gatewayToken,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_DISABLE_BONJOUR: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: params.bundledPluginsDir,
+        MAX_CONFIG_PATH: params.configPath,
+        MAX_STATE_DIR: params.stateDir,
+        MAX_AGENT_DIR: params.agentDir,
+        MAX_GATEWAY_TOKEN: params.gatewayToken,
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_DISABLE_BONJOUR: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "1",
+        MAX_BUNDLED_PLUGINS_DIR: params.bundledPluginsDir,
         ANTHROPIC_API_KEY: "",
         ANTHROPIC_API_KEY_OLD: "",
       },
@@ -815,11 +815,11 @@ async function runGatewayPrompt(prompt: string): Promise<PromptResult> {
     import("../src/gateway/call.js"),
     import("../src/gateway/test-helpers.agent-results.js"),
   ]);
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-prompt-probe-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-prompt-probe-"));
   const stateDir = path.join(tmpDir, "state");
   const agentDir = path.join(stateDir, "agents", "main", "agent");
   const bundledPluginsDir = path.join(tmpDir, "bundled-plugins-empty");
-  const configPath = path.join(tmpDir, "aurotrone.json");
+  const configPath = path.join(tmpDir, "max.json");
   const logPath = path.join(tmpDir, "gateway.log");
   const gatewayToken = `gw-${randomUUID()}`;
   const port = await getFreePort();
@@ -975,7 +975,7 @@ async function runGatewayPrompt(prompt: string): Promise<PromptResult> {
 
 async function main() {
   if (!PROMPT_TEXT && !PROMPT_LIST_JSON) {
-    throw new Error("missing AUROTRONE_PROMPT_TEXT or AUROTRONE_PROMPT_LIST_JSON");
+    throw new Error("missing MAX_PROMPT_TEXT or MAX_PROMPT_LIST_JSON");
   }
   const prompts = PROMPT_LIST_JSON ? (JSON.parse(PROMPT_LIST_JSON) as string[]) : [PROMPT_TEXT];
   const results: PromptResult[] = [];

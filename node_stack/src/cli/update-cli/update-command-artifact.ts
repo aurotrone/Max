@@ -1,8 +1,8 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { valid as validSemver } from "semver";
 import { GATEWAY_CONFIG_SELECTION_ENV_KEYS } from "../../config/gateway-env-selection.js";
 import { GATEWAY_SERVICE_SELECTOR_ENV_KEYS } from "../../daemon/constants.js";
@@ -10,10 +10,10 @@ import { removePathWithinRoot } from "../../infra/fs-safe-remove.js";
 import { compareSemverStrings } from "../../infra/npm-registry-spec.js";
 import { createPrivateSqliteTempDirectory } from "../../infra/sqlite-private-directory.js";
 import { SUPERVISOR_HINT_ENV_VARS } from "../../infra/supervisor-markers.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { createUpdatePreflightFailure } from "../../infra/update-preflight-details.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
-import { parseAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { parseMaxSchemaVersions } from "../../state/max-schema-versions.js";
 import { createUpdateProgress } from "./progress.js";
 import type { InitializedUpdate } from "./update-command-initialization.js";
 import { withUpdateInitializationCleanup } from "./update-command-initialization.js";
@@ -40,11 +40,11 @@ export async function withPrivateStagedPackageInstall<T>(
     manifest: unknown;
   }) => Promise<T>,
 ): Promise<T> {
-  const rootIdentity = await readDirectoryIdentity(resolvePreferredAurotroneTmpDir());
+  const rootIdentity = await readDirectoryIdentity(resolvePreferredMaxTmpDir());
   const root = rootIdentity.realPath;
   const assertRoot = () => assertDirectoryIdentitySync(root, rootIdentity);
   assertRoot();
-  const home = await createPrivateSqliteTempDirectory(root, "aurotrone-update-artifact-");
+  const home = await createPrivateSqliteTempDirectory(root, "max-update-artifact-");
   assertRoot();
   const homeIdentity = await readDirectoryIdentity(home);
   const assertWorkspace = () => {
@@ -63,33 +63,33 @@ export async function withPrivateStagedPackageInstall<T>(
         const env = { ...params.installEnv };
         for (const key of [
           ...[...GATEWAY_CONFIG_SELECTION_ENV_KEYS].filter(
-            (selector) => selector.startsWith("AUROTRONE_") || selector === "PI_CODING_AGENT_DIR",
+            (selector) => selector.startsWith("MAX_") || selector === "PI_CODING_AGENT_DIR",
           ),
           ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
           ...SUPERVISOR_HINT_ENV_VARS,
           "STATE_DIRECTORY",
           "NODE_COMPILE_CACHE",
-          "AUROTRONE_GATEWAY_SERVICE_PID",
-          "AUROTRONE_SERVICE_MARKER",
-          "AUROTRONE_SERVICE_KIND",
-          "AUROTRONE_UPDATE_RUN_ID",
-          "AUROTRONE_UPDATE_RUN_HANDOFF",
-          "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
-          "AUROTRONE_UPDATE_POST_CORE",
-          "AUROTRONE_UPDATE_POST_CORE_CHANNEL",
-          "AUROTRONE_UPDATE_POST_CORE_RESULT_PATH",
-          "AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH",
-          "AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS",
-          "AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL",
-          "AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH",
-          "AUROTRONE_DIAGNOSTICS_TIMELINE_PATH",
+          "MAX_GATEWAY_SERVICE_PID",
+          "MAX_SERVICE_MARKER",
+          "MAX_SERVICE_KIND",
+          "MAX_UPDATE_RUN_ID",
+          "MAX_UPDATE_RUN_HANDOFF",
+          "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META",
+          "MAX_UPDATE_POST_CORE",
+          "MAX_UPDATE_POST_CORE_CHANNEL",
+          "MAX_UPDATE_POST_CORE_RESULT_PATH",
+          "MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH",
+          "MAX_UPDATE_POST_CORE_STARTED_AT_MS",
+          "MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL",
+          "MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH",
+          "MAX_DIAGNOSTICS_TIMELINE_PATH",
         ]) {
           env[key] = undefined;
         }
         Object.assign(env, {
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: state,
-          AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+          MAX_HOME: home,
+          MAX_STATE_DIR: state,
+          MAX_CONFIG_PATH: path.join(state, "max.json"),
           TMPDIR: tmp,
           TMP: tmp,
           TEMP: tmp,
@@ -140,8 +140,8 @@ function readFreshUpdateArtifactMetadata(manifest: unknown) {
   ) {
     return { failure: createUpdatePreflightFailure("target-version-resolution") };
   }
-  const schemas = isRecord(manifest.aurotrone)
-    ? parseAurotroneSchemaVersions(manifest.aurotrone.schemaVersions)
+  const schemas = isRecord(manifest.max)
+    ? parseMaxSchemaVersions(manifest.max.schemaVersions)
     : undefined;
   if (!schemas) {
     return { failure: createUpdatePreflightFailure("target-schema-metadata") };

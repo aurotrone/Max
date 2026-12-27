@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { WebSearchProviderToolExecutionContext } from "../../plugins/web-provider-types.js";
 import { assertSecretOwnerAvailable } from "../../secrets/runtime-degraded-state.js";
 import { runtimeWebSecretOwnerId } from "../../secrets/runtime-web-secret-owner.js";
@@ -73,12 +73,12 @@ const WebSearchSchema = {
   },
 } satisfies Record<string, unknown>;
 
-function isWebSearchDisabled(config?: AurotroneConfig): boolean {
+function isWebSearchDisabled(config?: MaxConfig): boolean {
   return config?.tools?.web?.search?.enabled === false;
 }
 
 export function createWebSearchTool(options?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   enabled?: boolean;
   agentDir?: string;
   runtimeWebSearch?: RuntimeWebSearchMetadata;

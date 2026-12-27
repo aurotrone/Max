@@ -1,6 +1,6 @@
-import { isDefinitiveRunLifecycle } from "@aurotrone/normalization-core/agent-run-terminal-outcome";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isDefinitiveRunLifecycle } from "@max/normalization-core/agent-run-terminal-outcome";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
 import {
   getAgentEventExecutionContext,

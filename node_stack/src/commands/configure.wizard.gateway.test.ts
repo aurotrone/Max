@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { WizardCancelledError } from "../wizard/prompts.js";
 import type { WizardSection } from "./configure.shared.js";
@@ -24,12 +24,12 @@ function configure(sections?: WizardSection[]) {
   return runConfigureWizard({ sections });
 }
 
-type Gateway = NonNullable<AurotroneConfig["gateway"]>;
+type Gateway = NonNullable<MaxConfig["gateway"]>;
 function localGateway(auth: Gateway["auth"] = {}) {
   setupBaseWizardState({ gateway: { mode: "local", auth } });
 }
 function remoteGateway(remote: Gateway["remote"]) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: { mode: "remote", remote: { url: "wss://gateway.example.test", ...remote } },
     secrets: { providers: { default: { source: "env" } } },
   };
@@ -55,18 +55,18 @@ function eventRecorder() {
 function recordSectionWrites(port: number) {
   const recorder = eventRecorder();
   const { record } = recorder;
-  mocks.promptAuthConfig.mockImplementation(async (cfg: AurotroneConfig) => record("model", cfg));
-  mocks.promptGatewayConfig.mockImplementation(async (cfg: AurotroneConfig) =>
+  mocks.promptAuthConfig.mockImplementation(async (cfg: MaxConfig) => record("model", cfg));
+  mocks.promptGatewayConfig.mockImplementation(async (cfg: MaxConfig) =>
     record("gateway", { config: cfg, port }),
   );
-  mocks.setupChannels.mockImplementation(async (cfg: AurotroneConfig) => record("channels", cfg));
+  mocks.setupChannels.mockImplementation(async (cfg: MaxConfig) => record("channels", cfg));
   mocks.writeConfigFile.mockImplementation(async () => record("commit", undefined));
   return recorder;
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
   vi.resetAllMocks();
   setupWizardTestDefaults();
   setupBaseWizardState();
@@ -175,7 +175,7 @@ it("reports failed remote health checks", async () => {
 
 it("skips remote health when a configured SecretRef is unresolved", async () => {
   remoteGateway({ token: secretRef("MISSING_REMOTE_TOKEN") });
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "ambient-password");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "ambient-password");
   await configure(["health"]);
 
   expect(noted("Gateway auth")).toContain("Health check skipped");
@@ -189,7 +189,7 @@ it("probes and persists remote edge auth without ambient credential fallback", a
     tlsFingerprint: "ab".repeat(32),
     token: "token",
   });
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "env-password");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "env-password");
   await configure(["gateway"]);
   expect(written().gateway?.remote).toEqual(config.gateway?.remote);
   expect(mocks.probeGatewayReachable).toHaveBeenCalledWith({
@@ -204,8 +204,8 @@ it("probes and persists remote edge auth without ambient credential fallback", a
 
 it("ignores blank gateway env credentials when probing the local gateway", async () => {
   localGateway({ token: "configured-token", password: "configured-password" });
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "");
   await configure(["gateway"]);
 
   const [localProbe] =
@@ -223,7 +223,7 @@ it("uses resolved SecretRef auth for local gateway and health probes", async () 
   queue("local");
   maybeInstallDaemon.mockResolvedValueOnce("succeeded");
 
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "ambient-token");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "ambient-token");
   vi.stubEnv("WIZARD_GATEWAY_TOKEN", "configured-token");
   await withMockedPlatform("win32", () => configure(["gateway", "daemon", "health"]));
 
@@ -249,12 +249,12 @@ it.each([false, true])(
     localGateway(replace ? { mode: "password", password: "previous-password" } : auth);
     queue("local");
     if (replace) {
-      mocks.promptGatewayConfig.mockImplementationOnce(async (cfg: AurotroneConfig) => ({
+      mocks.promptGatewayConfig.mockImplementationOnce(async (cfg: MaxConfig) => ({
         config: { ...cfg, gateway: { ...cfg.gateway, auth } },
         port: 18789,
       }));
     }
-    vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "ambient-password");
+    vi.stubEnv("MAX_GATEWAY_PASSWORD", "ambient-password");
     await configure(replace ? ["gateway"] : ["gateway", "health"]);
     expect(mocks.probeGatewayReachable).toHaveBeenCalledTimes(replace ? 1 : 0);
     expect(mocks.waitForGatewayReachable).not.toHaveBeenCalled();

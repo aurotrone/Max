@@ -1,7 +1,7 @@
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeTrajectoryExportPayload } from "../agents/payload-redaction.js";
 import {
   isSessionFileEntry,
@@ -539,9 +539,9 @@ export function resolveDefaultTrajectoryExportDir(params: {
   const sessionFileName = safeTrajectorySessionFileName(params.sessionId);
   return path.join(
     params.workspaceDir,
-    ".aurotrone",
+    ".max",
     "trajectory-exports",
-    `aurotrone-trajectory-${sessionFileName.slice(0, 8)}-${timestamp}`,
+    `max-trajectory-${sessionFileName.slice(0, 8)}-${timestamp}`,
   );
 }
 
@@ -593,7 +593,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
         timestamp: string | number = entry.timestamp,
       ) => {
         events.push({
-          traceSchema: "aurotrone-trajectory",
+          traceSchema: "max-trajectory",
           schemaVersion: 1,
           traceId: sessionId,
           source: "transcript",
@@ -695,7 +695,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
     (event) => redactTrajectoryExportValue(event, redaction) as TrajectoryEvent,
   );
   const manifest: TrajectoryBundleManifest = {
-    traceSchema: "aurotrone-trajectory",
+    traceSchema: "max-trajectory",
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     traceId: params.sessionId,
@@ -725,7 +725,7 @@ export async function exportTrajectoryBundle(params: BuildTrajectoryBundleParams
   const files: DiagnosticSupportBundleFile[] = [];
   const supplementalFiles: string[] = [];
   const captureHeader = () => ({
-    traceSchema: "aurotrone-trajectory",
+    traceSchema: "max-trajectory",
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     traceId: manifest.traceId,

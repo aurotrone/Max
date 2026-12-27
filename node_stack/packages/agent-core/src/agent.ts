@@ -1,4 +1,4 @@
-import { prepareSystemPrompt, providerToolResultObserver } from "@aurotrone/ai/internal/shared";
+import { prepareSystemPrompt, providerToolResultObserver } from "@max/ai/internal/shared";
 import type {
   ImageContent,
   Message,
@@ -8,7 +8,7 @@ import type {
   TextContent,
   ThinkingBudgets,
   Transport,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { runAgentLoop } from "./agent-loop.js";
 import { TranscriptNotContinuableError } from "./errors.js";
 import {
@@ -18,7 +18,7 @@ import {
   getInternalToolTurnCompletion,
   setInternalBeforeRequest,
 } from "./internal-hooks.js";
-import { isAurotroneSystemUpdateMessage } from "./operator-messages.js";
+import { isMaxSystemUpdateMessage } from "./operator-messages.js";
 import { PendingMessageQueue } from "./pending-message-queue.js";
 import { resolveAgentReasoningOption } from "./reasoning.js";
 import { type AgentCoreStreamRuntimeDeps, resolveAgentCoreStreamFn } from "./runtime-deps.js";
@@ -187,7 +187,7 @@ export class Agent {
     this.followUpQueue = new PendingMessageQueue(options.followUpMode ?? "one-at-a-time");
     this.steeringQueue.subscribe((message, timing) => {
       if (
-        !isAurotroneSystemUpdateMessage(message) &&
+        !isMaxSystemUpdateMessage(message) &&
         this.steeringQueue.hasPending((pending) => pending === message)
       ) {
         this.toolInterruptions.interrupt(timing);

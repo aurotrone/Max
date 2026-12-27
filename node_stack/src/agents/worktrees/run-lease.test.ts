@@ -22,12 +22,12 @@ import {
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import * as pidAlive from "../../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { withoutMainThreadSql as withoutHostSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { git } from "./git-fixture.test-support.js";
 import * as gitLock from "./git-lock.js";
@@ -54,12 +54,12 @@ describe("worktree run lease", () => {
   const caseTempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
       vi.useRealTimers();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       vi.restoreAllMocks();
       resetConfigRuntimeState();
       runLeaseTesting.resetForTest();
       vi.unstubAllEnvs();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       cleanup();
     });
   });
@@ -70,10 +70,10 @@ describe("worktree run lease", () => {
   let created: ManagedWorktreeRecord;
 
   beforeEach(async () => {
-    root = await fs.realpath(caseTempDirs.make("aurotrone-run-lease-"));
+    root = await fs.realpath(caseTempDirs.make("max-run-lease-"));
     repo = await initializeRepository(root);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "aurotrone-state") };
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    env = { ...process.env, MAX_STATE_DIR: path.join(root, "max-state") };
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
     setRuntimeConfigSnapshot({}, {});
     service = new ManagedWorktreeService({ env });
     created = await service.create({
@@ -105,7 +105,7 @@ describe("worktree run lease", () => {
   }
 
   function seedRunLease(token: string, pid: number, startTime: number) {
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         admitWorktreeRunLeaseInDatabase(db, {
           worktreeId: created.id,
@@ -280,10 +280,10 @@ describe("worktree run lease", () => {
       const accepted = createDeferred<SqliteWorkerOperationSettlement>();
       const reported = createDeferred<SqliteWorkerOperationSettlement>();
       const deliveryFailure = new Error("Run lease admission reply was lost");
-      const execute = stateWorker.runAurotroneStateWorkerOperation;
+      const execute = stateWorker.runMaxStateWorkerOperation;
       let admittedToken: string | undefined;
       const delivery = vi
-        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+        .spyOn(stateWorker, "runMaxStateWorkerOperation")
         .mockImplementation((context, operation, options) => {
           const admission = options?.createAdmission;
           let admitting = false;
@@ -327,7 +327,7 @@ describe("worktree run lease", () => {
         (lease) => ({ ok: true as const, lease }),
         (error: unknown) => ({ ok: false as const, error }),
       );
-      const { db } = openAurotroneStateDatabase({ env });
+      const { db } = openMaxStateDatabase({ env });
       const tokens = () =>
         db
           .prepare("SELECT lease_key FROM state_leases WHERE scope = ? ORDER BY lease_key")
@@ -442,7 +442,7 @@ describe("worktree run lease", () => {
     await expect(claim()).rejects.toThrow("worktree is busy");
     await lease.release();
 
-    openAurotroneStateDatabase({ env })
+    openMaxStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET branch = ? WHERE id = ?")
       .run("replacement-branch", created.id);
     await expect(acquire({ source: selected })).rejects.toThrow(/changed/);
@@ -574,12 +574,12 @@ describe("worktree run lease", () => {
           await expect(claim()).rejects.toThrow("worktree is busy");
         }
         await expectCustody(true);
-        vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+        vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
         const closing = prepareWorktreeRunEndClose();
         closing.beginClose();
         await expect(closing.drain()).rejects.toThrow("cleanup remains unsettled");
         if (!unknown) {
-          expect(openAurotroneStateDatabase({ env }).db.isOpen).toBe(true);
+          expect(openMaxStateDatabase({ env }).db.isOpen).toBe(true);
           fail = false;
           await runLeaseTesting.drainPendingCleanupsForTest();
           await expectCustody(false);

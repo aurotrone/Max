@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ConversationBindingInspection } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ConversationBindingInspection } from "max/plugin-sdk/conversation-binding-inspection-runtime";
 import {
   getSessionBindingService,
   resolveConfiguredBindingRoute,
@@ -7,7 +7,7 @@ import {
   resolveRuntimeConversationBindingRouteAsync,
   type ConfiguredBindingRouteResult,
   type RuntimeConversationBindingRouteResult,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
 import {
   buildAgentSessionKey,
   deriveLastRoutePolicy,
@@ -16,8 +16,8 @@ import {
   buildAgentMainSessionKey,
   normalizeAgentId,
   sanitizeAgentId,
-} from "aurotrone/plugin-sdk/routing";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/routing";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultTelegramAccountId } from "./accounts.js";
 import { buildTelegramParentPeer, shouldUseTelegramDmThreadSession } from "./bot/helpers.js";
 import {
@@ -51,7 +51,7 @@ type TelegramConversationRouteResult = {
 };
 
 type ResolveTelegramConversationRouteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   chatId: number | string;
   isGroup: boolean;
@@ -224,7 +224,7 @@ export async function touchTelegramConversationRoute(
 }
 
 export function resolveTelegramOutboundDirectBaseSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   route: Pick<TelegramResolvedRoute, "agentId" | "accountId" | "sessionKey">;
   chatId: string;
 }): string {
@@ -258,7 +258,7 @@ export function hasTelegramDmThreadSession(params: {
 }
 
 export function resolveTelegramTargetSession(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   route: TelegramResolvedRoute;
   bindingMode: TelegramConversationBindingMode;
   chatId: number | string;

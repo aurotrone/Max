@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { recordCompletedLegacyAgentDirMigration } from "./state-migrations.agent-dir-receipt.js";
 import {
@@ -19,17 +19,17 @@ import { migrationStepInput } from "./state-migrations.step.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture(standalone = false) {
-  const root = fs.realpathSync(tempDirs.make("aurotrone-legacy-owner-"));
-  const stateDir = path.join(root, standalone ? ".aurotrone" : "state");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = fs.realpathSync(tempDirs.make("max-legacy-owner-"));
+  const stateDir = path.join(root, standalone ? ".max" : "state");
+  const configPath = path.join(root, "max.json");
   fs.mkdirSync(stateDir);
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_AGENT_DIR: undefined,
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_AGENT_DIR: undefined,
     PI_CODING_AGENT_DIR: undefined,
   };
   const detection = {
@@ -49,7 +49,7 @@ it.each([false, true])(
     fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
     const bytes = '{"legacy":true}\n';
     fs.writeFileSync(sourcePath, bytes);
-    const source: AurotroneConfigWithLegacyRoster = {
+    const source: MaxConfigWithLegacyRoster = {
       plugins: { enabled: false },
       agents: {
         defaults: {
@@ -106,7 +106,7 @@ it.each([
     const refused =
       requiredFailure || (standalone && (selection === "none" || selection === "main"));
     const { root, stateDir, configPath, env, detection } = fixture(standalone);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         ...(owner ? { defaults: { systemAgent: { agentId: "main" } } } : {}),
@@ -116,14 +116,14 @@ it.each([
     const targetDir = path.join(stateDir, "agents", "main", "agent");
     Object.assign(env, {
       USERPROFILE: root,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_AGENT_DIR: selection === "override" ? targetDir : undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_PROFILE: undefined,
+      MAX_AGENT_DIR: selection === "override" ? targetDir : undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     });
     const source = path.join(
       stateDir,
       "agent",
-      database ? "aurotrone-agent.sqlite" : "settings.json",
+      database ? "max-agent.sqlite" : "settings.json",
     );
     fs.mkdirSync(path.dirname(source), { recursive: true });
     fs.writeFileSync(configPath, JSON.stringify(cfg));

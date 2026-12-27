@@ -2,9 +2,9 @@ import {
   formatThreadBindingDurationLabel,
   resolveThreadBindingEffectiveExpiresAt,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { projectThreadBindingRecord } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/conversation-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { projectThreadBindingRecord } from "max/plugin-sdk/thread-bindings-session-runtime";
 import type { TelegramThreadBindingRecord } from "./thread-bindings-store.js";
 
 export function resolveBindingKey(params: { accountId: string; conversationId: string }): string {

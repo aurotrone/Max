@@ -7,7 +7,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { projectChatDisplayMessages } from "./chat-display-projection.core.js";
 import { createAgentEventTestHarness } from "./server-chat.agent-events.test-harness.js";
 import {
@@ -29,7 +29,7 @@ it.each([
 ] as const)(
   "projects a code-only Responses policy refusal from $source (persist=$persist)",
   async ({ source, persist }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       await seed("commentary");
       const raw = "synthetic-provider-diag-Q72F6";
@@ -146,7 +146,7 @@ it.each([
         await readSessionMessagesAsync(target, { mode: "full", reason: "policy refusal" }),
       );
       expect(history.at(-1)).toMatchObject({
-        aurotroneRunError: { runId, summary, summaryAsTitle: true },
+        maxRunError: { runId, summary, summaryAsTitle: true },
       });
       expect(JSON.stringify([live, history])).not.toContain(raw);
       if (source === "lifecycle observation") {

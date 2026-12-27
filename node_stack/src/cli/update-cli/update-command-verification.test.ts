@@ -200,7 +200,7 @@ it.each([
   "observes a package watcher restart without failing --no-restart (%s, %s)",
   async (mode, state, version, buildId) => {
     const verified = state === "ready" || state === "retained-identity";
-    gatewayFixture({}, { commandLine: "aurotrone-gateway" });
+    gatewayFixture({}, { commandLine: "max-gateway" });
     rpc.mockImplementation(
       state === "starting"
         ? async () => {
@@ -244,7 +244,7 @@ it.each([
 it.each(["transient-timeout", "mixed"])(
   "records collection and channel probe warnings after core verification (%s)",
   async (kind) => {
-    gatewayFixture({}, { commandLine: "aurotrone-gateway" });
+    gatewayFixture({}, { commandLine: "max-gateway" });
     const timeout = "health collection timed out after 7000ms";
     const failed = { ok: false, timedOut: true, error: timeout };
     let probes = 0;
@@ -305,7 +305,7 @@ it("clears an earlier process's PID when the running service reports none", asyn
 });
 
 it.each([
-  { refusal: "none", advice: "Rollback: reinstall Aurotrone 2026.9.1" },
+  { refusal: "none", advice: "Rollback: reinstall Max 2026.9.1" },
   { refusal: "restart", advice: "Rollback: unavailable; update state was migrated" },
   { refusal: "recorded", advice: "Rollback: unavailable; update state was migrated" },
   { refusal: "unverified", advice: "Rollback: unavailable; rollback safety could not be verified" },
@@ -333,7 +333,7 @@ it.each([
     });
     const printed = vi.mocked(defaultRuntime.error).mock.calls.flat().join("\n");
     expect(printed).toContain(advice);
-    expect(printed.includes("reinstall Aurotrone")).toBe(refusal === "none");
+    expect(printed.includes("reinstall Max")).toBe(refusal === "none");
   },
 );
 
@@ -585,7 +585,7 @@ it.each(["unchanged", "readiness-at-deadline", "readyz-error"] as const)(
   "checks final native and HTTP readiness: %s",
   async (transition) => {
     const serving = { version: "2026.9.1", buildId: "candidate-build", bootId: "boot-a" };
-    gatewayFixture({ server: serving }, { commandLine: "aurotrone-gateway" });
+    gatewayFixture({ server: serving }, { commandLine: "max-gateway" });
     const reached = createDeferred();
     const release = createDeferred();
     await listen((req, res) => {
@@ -705,7 +705,7 @@ async function gitTrial() {
   for (const version of ["1.0.0", "2.0.0"]) {
     const { releaseRoot } = await createGitReleaseDirs(prefix);
     await fs.mkdir(releaseRoot, { recursive: true });
-    const manifest = JSON.stringify({ name: "aurotrone", version });
+    const manifest = JSON.stringify({ name: "max", version });
     await fs.writeFile(path.join(releaseRoot, "package.json"), manifest);
     await publishGitRelease({ prefix, releaseRoot, trial: true });
   }
@@ -726,7 +726,7 @@ const changedPlugins = () => ({
 async function gitReleaseRestart() {
   const trial = await gitTrial();
   const identity = { ...candidate, bootId: "candidate-boot" };
-  const service = gatewayFixture({ server: identity }, { commandLine: "aurotrone-gateway" });
+  const service = gatewayFixture({ server: identity }, { commandLine: "max-gateway" });
   await listen();
   vi.spyOn(await import("../../utils/sleep.js"), "sleep").mockImplementation(restart.sleep);
   const incumbent = { ...restart.ownerLease(running.pid), port: gatewayPort };
@@ -749,7 +749,7 @@ async function gitReleaseRestart() {
     });
   const serve = (pid: number) => {
     vi.mocked(service.readRuntime).mockResolvedValue({ status: "running", pid });
-    busyPort("aurotrone-gateway", 0, pid);
+    busyPort("max-gateway", 0, pid);
     rpc.mockImplementation(healthResponse(candidate.version, candidate.buildId));
   };
   return { service, incumbent, successor, onVerified, verify, trial, serve };
@@ -890,7 +890,7 @@ it.each([
       restart.inspectPortUsage.mockResolvedValue(restart.portUsage([], { port: gatewayPort }));
       restart.readActiveGatewayLockIdentity.mockResolvedValue(undefined);
     };
-    const staleError = new Error("gateway install changed; run: aurotrone gateway restart");
+    const staleError = new Error("gateway install changed; run: max gateway restart");
     const fileOwner = (pid: number) => ({ pid, port: gatewayPort, startTime: 123 });
     restart.readActiveGatewayLockIdentity.mockResolvedValue(
       fileOwner(port === "foreign" ? 8001 : running.pid),

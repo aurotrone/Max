@@ -1,14 +1,14 @@
 import { createHash } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import type { SQLOutputValue } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import {
   readSessionProgressCard,
   writeSessionProgressCard,
 } from "../../session-cards/progress-card-store.js";
-import { ensureAurotroneAgentBoardSchemaInTransaction } from "../../state/aurotrone-agent-board-schema.js";
-import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
+import { ensureMaxAgentBoardSchemaInTransaction } from "../../state/max-agent-board-schema.js";
+import { ensureSessionParticipantsSchema } from "../../state/max-agent-session-participants-schema.js";
 import { createLegacyMainSessionHandoff } from "./legacy-main-session-migration.handoff-fixture.test-support.js";
 import {
   readClaim,
@@ -53,7 +53,7 @@ function createNodeHandoff(existingCanonical = false) {
     });
   const seedArtifacts = (target: ClaimTarget, label: "source" | "destination") =>
     withDatabase(target, ({ db }) => {
-      ensureAurotroneAgentBoardSchemaInTransaction(db);
+      ensureMaxAgentBoardSchemaInTransaction(db);
       ensureSessionParticipantsSchema(db);
       const fromSource = label === "source";
       const html = Buffer.from(`<p>${label} board: café 🦞</p>`);
@@ -194,7 +194,7 @@ describe("legacy main session node artifact handoff", () => {
       let mutationError: unknown;
       let copiedArtifacts: ReturnType<typeof f.artifacts> | undefined;
       let changedArtifacts: ReturnType<typeof f.artifacts> | undefined;
-      const diagnostics = channel("aurotrone.session.write");
+      const diagnostics = channel("max.session.write");
       const onPlanningComplete = (message: unknown) => {
         if (
           injected ||

@@ -69,7 +69,7 @@ export function ChatDetailsProgress(props: Props) {
     return progress && write ? { write, progress } : undefined;
   });
   return (
-    <aurotrone-chat-details-progress ref={(element) => (host = element)}>
+    <max-chat-details-progress ref={(element) => (host = element)}>
       <Show when={receipt()} keyed>
         {(value) => {
           onSettled(() => value.write({ progress: value.progress }));
@@ -163,7 +163,7 @@ export function ChatDetailsProgress(props: Props) {
           }}
         />
       </Show>
-    </aurotrone-chat-details-progress>
+    </max-chat-details-progress>
   );
 }
 

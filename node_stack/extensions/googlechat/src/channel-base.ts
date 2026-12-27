@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { formatNormalizedAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { formatNormalizedAllowFromEntries } from "max/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   type GoogleChatConfigAccessorAccount,
   inspectGoogleChatAccount,

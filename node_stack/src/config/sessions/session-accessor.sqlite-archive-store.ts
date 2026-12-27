@@ -2,12 +2,12 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { createSqliteLifecycleAggregateError } from "../../infra/sqlite-lifecycle-errors.js";
 import {
-  isAurotroneAgentDatabasePathCurrent,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+  isMaxAgentDatabasePathCurrent,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
+import { retainMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { supportsMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
 import { withSqliteTranscriptArchiveSession } from "./session-accessor.sqlite-archive-session.js";
 import { readPendingSqliteTranscriptArchivesInWorker } from "./session-accessor.sqlite-archive.js";
 import type { SessionLifecycleArchivedTranscript } from "./session-accessor.sqlite-contract.js";
@@ -38,7 +38,7 @@ export async function publishSessionStateArchives(
 ): Promise<SessionLifecycleArchivedTranscript[]> {
   assertSourceCurrent?.();
   const databaseOptions = resolveSessionReclamationDatabaseOptions(toDatabaseOptions(scope));
-  const forceInProcess = !supportsAurotroneAgentDatabaseExecution(databaseOptions);
+  const forceInProcess = !supportsMaxAgentDatabaseExecution(databaseOptions);
   return withSqliteMutationWorkerLifetime(databaseOptions, (lifetime) => {
     const { signal } = lifetime;
     const assertCurrent = () => {
@@ -77,8 +77,8 @@ export async function publishSessionStateArchives(
         scope,
         async () => {
           assertCurrent();
-          openAurotroneAgentDatabase(databaseOptions);
-          const source = retainAurotroneAgentDatabaseReadOnly(databaseOptions);
+          openMaxAgentDatabase(databaseOptions);
+          const source = retainMaxAgentDatabaseReadOnly(databaseOptions);
           if (!source.found) {
             throw new Error("SQLite archive publication lost its prepared database");
           }
@@ -93,13 +93,13 @@ export async function publishSessionStateArchives(
       const assertOwnerCurrent = () => {
         assertCurrent();
         claim.assertCurrent();
-        if (!isAurotroneAgentDatabasePathCurrent(database)) {
+        if (!isMaxAgentDatabasePathCurrent(database)) {
           throw new Error("SQLite archive publication database was replaced");
         }
       };
       let result: SessionLifecycleArchivedTranscript[];
       try {
-        const retainedIdentity = readAurotroneAgentDatabaseIdentity(database);
+        const retainedIdentity = readMaxAgentDatabaseIdentity(database);
         const preparedDatabasePath = path.resolve(
           forceInProcess ? database.path : retainedIdentity.filename,
         );

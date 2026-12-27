@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import {
   asDateTimestampMs,
   resolveTimestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { isCloudWorkerPlacementState } from "../../packages/gateway-protocol/src/schema/session-placement-state.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { resolveSandboxPathMapping } from "../agents/path-policy.js";
@@ -12,7 +12,7 @@ import { resolveSessionPermissionCoreToolPolicy } from "../agents/session-permis
 import { resolveEffectiveToolFsWorkspaceOnly } from "../agents/tool-fs-policy.js";
 import { getRuntimeConfig } from "../config/io.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { FsSafeError } from "../infra/fs-safe.js";
 import { getAgentScopedMediaLocalRoots, getDefaultMediaLocalRoots } from "../media/local-roots.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
@@ -24,9 +24,9 @@ import { applyHttpOperatorRoleScopeCeiling, resolveHttpProfile } from "./http-au
 import type { AuthorizedControlUiReadRequest } from "./http-auth-utils.js";
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  prepareAurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  prepareMaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "./operator-role-enforcement.js";
 import {
   preparePairedDeviceAccess,
@@ -93,7 +93,7 @@ export function assertAssistantMediaPolicyCurrent(
 
 type AssistantMediaReader = Pick<
   AuthorizedControlUiReadRequest,
-  "authMethod" | "operatorScopes" | "aurotroneIdPrincipal"
+  "authMethod" | "operatorScopes" | "maxIdPrincipal"
 > & {
   profileId?: string;
   pairedDeviceAccess?: PairedDeviceAccessReference;
@@ -101,14 +101,14 @@ type AssistantMediaReader = Pick<
 
 function resolveAssistantMediaReaderAuth(
   reader: AssistantMediaReader,
-  config: AurotroneConfig,
+  config: MaxConfig,
   messageRead: boolean,
 ): AuthorizedControlUiReadRequest | undefined {
   try {
     if (
-      (reader.aurotroneIdPrincipal &&
-        !isAurotroneIdTunnelPrincipalCurrent(reader.aurotroneIdPrincipal)) ||
-      (reader.aurotroneIdPrincipal?.kind === "member" && !reader.profileId)
+      (reader.maxIdPrincipal &&
+        !isMaxIdTunnelPrincipalCurrent(reader.maxIdPrincipal)) ||
+      (reader.maxIdPrincipal?.kind === "member" && !reader.profileId)
     ) {
       return undefined;
     }
@@ -116,7 +116,7 @@ function resolveAssistantMediaReaderAuth(
       ? resolveHttpProfile(
           captureResidentUserProfileAccess(reader.profileId).assertCurrent().id,
           config,
-          reader.aurotroneIdPrincipal,
+          reader.maxIdPrincipal,
         )
       : undefined;
     const operatorScopes = applyHttpOperatorRoleScopeCeiling(reader.operatorScopes, currentProfile);
@@ -135,7 +135,7 @@ function resolveAssistantMediaReaderAuth(
 }
 
 type AssistantMediaPolicyParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   auth?: ResolvedGatewayAuth;
   sessionKey?: string;
   messageId?: string;
@@ -267,7 +267,7 @@ function resolvePreparedAssistantMediaPolicy(
           authMethod: params.requestAuth.authMethod,
           operatorScopes: params.requestAuth.operatorScopes,
           pairedDeviceAccess: params.requestAuth.pairedDeviceAccess,
-          aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
+          maxIdPrincipal: params.requestAuth.maxIdPrincipal,
           ...(params.requestAuth.authenticatedUserProfile
             ? { profileId: params.requestAuth.authenticatedUserProfile.profileId }
             : {}),
@@ -411,7 +411,7 @@ export async function resolveAssistantMediaPolicy(params: AssistantMediaPolicyPa
       try {
         if (
           reader.profileId !== grant.person.profileId ||
-          resolveHttpProfile(grant.person.profileId, params.config, reader.aurotroneIdPrincipal)
+          resolveHttpProfile(grant.person.profileId, params.config, reader.maxIdPrincipal)
             .authenticatedUserProfile.profileId !== grant.person.profileId
         ) {
           return undefined;
@@ -421,9 +421,9 @@ export async function resolveAssistantMediaPolicy(params: AssistantMediaPolicyPa
       }
     }
   }
-  if (params.reader?.aurotroneIdPrincipal) {
+  if (params.reader?.maxIdPrincipal) {
     try {
-      await prepareAurotroneIdTunnelPrincipal(params.reader.aurotroneIdPrincipal);
+      await prepareMaxIdTunnelPrincipal(params.reader.maxIdPrincipal);
     } catch {
       return undefined;
     }

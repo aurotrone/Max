@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ChannelAccountKeyPolicy } from "../../routing/account-lookup.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { ChannelSetupInput } from "./setup-input.js";
@@ -6,37 +6,37 @@ import type { ChannelSetupInput } from "./setup-input.js";
 export type ChannelSetupAdapter<Input extends { name?: string } = ChannelSetupInput> = {
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   configPromotion?: "preserve-root";
-  resolveAccountId?: (params: { cfg: AurotroneConfig; accountId?: string; input?: Input }) => string;
+  resolveAccountId?: (params: { cfg: MaxConfig; accountId?: string; input?: Input }) => string;
   prepareAccountConfigInput?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: Input;
     runtime: RuntimeEnv;
   }) => Promise<Input> | Input;
   resolveBindingAccountId?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId: string;
     accountId?: string;
   }) => string | undefined;
   applyAccountName?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     name?: string;
-  }) => AurotroneConfig;
+  }) => MaxConfig;
   applyAccountConfig: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: Input;
-  }) => AurotroneConfig;
+  }) => MaxConfig;
   afterAccountConfigWritten?: (params: {
-    previousCfg: AurotroneConfig;
-    cfg: AurotroneConfig;
+    previousCfg: MaxConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: Input;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   validateInput?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: Input;
   }) => string | null;

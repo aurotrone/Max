@@ -34,14 +34,14 @@ import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js"
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -109,7 +109,7 @@ vi.mock("./tools/gateway.js", () => ({
   readGatewayCallOptions: () => ({}),
 }));
 
-const CRON_STORE_KEY = "/tmp/aurotrone-exec-host-cron-store";
+const CRON_STORE_KEY = "/tmp/max-exec-host-cron-store";
 const grantCommand =
   process.platform === "win32"
     ? "Add-Content -Encoding utf8 -Path cron-native-effects.txt -Value cron-native-launch"
@@ -122,16 +122,16 @@ let controller: AbortController;
 const releases: Array<() => void> = [];
 
 afterAll(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 beforeEach(() => {
-  environment = captureEnv(["AUROTRONE_STATE_DIR"]);
-  process.env.AUROTRONE_STATE_DIR = fs.realpathSync(
-    grantTempDirs.make("aurotrone-cron-grant-state-"),
+  environment = captureEnv(["MAX_STATE_DIR"]);
+  process.env.MAX_STATE_DIR = fs.realpathSync(
+    grantTempDirs.make("max-cron-grant-state-"),
   );
-  workdir = fs.realpathSync(grantTempDirs.make("aurotrone-cron-grant-cwd-"));
+  workdir = fs.realpathSync(grantTempDirs.make("max-cron-grant-cwd-"));
   if (process.platform !== "win32") {
     vi.stubEnv("SHELL", "/bin/sh");
   }
@@ -155,11 +155,11 @@ const grantTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     resetCronActiveJobs();
     resetProcessRegistryForTests();
     for (const dir of grantTempDirs.dirs) {
-      await closeAurotroneStateDatabaseByPathAsync(
-        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+      await closeMaxStateDatabaseByPathAsync(
+        resolveMaxStateSqlitePath({ MAX_STATE_DIR: dir }),
       );
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     environment.restore();
     resetGatewayWorkAdmission();
     vi.unstubAllEnvs();
@@ -179,7 +179,7 @@ const replacePolicy = (defaults: { security?: "deny"; ask?: "always" }, mergeDef
 };
 
 function seedCronJobRow() {
-  const database = openAurotroneStateDatabase(databaseOptions());
+  const database = openMaxStateDatabase(databaseOptions());
   const job = makeCronJob({
     agentId: "main",
     name: "Nightly backup",
@@ -422,7 +422,7 @@ it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(
 it.each(["pre-scratch", "11.10 scratch", "11.10 explicit env"] as const)(
   "uses a %s standing grant through the exec tool without prompting",
   async (binding) => {
-    const scratch = path.join(workdir, ".aurotrone", "tmp");
+    const scratch = path.join(workdir, ".max", "tmp");
     const requestedEnv =
       binding === "11.10 explicit env"
         ? { TMPDIR: path.join(workdir, "requested-tmp"), CUSTOM: "approved" }

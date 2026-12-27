@@ -28,8 +28,8 @@ export function recoveryVolumeSpec(env = process.env) {
     return value;
   };
   return {
-    sessions: positive("AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS", 2),
-    eventsPerSession: positive("AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION", 8),
+    sessions: positive("MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS", 2),
+    eventsPerSession: positive("MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION", 8),
   };
 }
 
@@ -87,7 +87,7 @@ export function seedRecoveryFixture(stateDir, spec) {
   const retired = recoveryEvent(branch.sessionId, 1);
   retired.id = "retired-branch";
   retired.message.content[0].text +=
-    "\n\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nretired context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+    "\n\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nretired context\n<<<END_MAX_INTERNAL_CONTEXT>>>";
   const user = recoveryEvent(branch.sessionId, 1);
   const reply = recoveryEvent(branch.sessionId, 2);
   reply.message.provider = "openai-codex";
@@ -292,7 +292,7 @@ export function recoveryTreeSnapshot(roots) {
 export function recoveryWalIndexPaths(stateDir, moves) {
   return [
     ...new Set([
-      path.join(stateDir, "state", "aurotrone.sqlite-shm"),
+      path.join(stateDir, "state", "max.sqlite-shm"),
       ...moves.map((move) => `${move.sqlitePath}-shm`),
     ]),
   ];
@@ -326,7 +326,7 @@ export function assertRecoverySnapshot(
 
 export function recoveryHistoryMessages(history) {
   assert(Array.isArray(history.messages), "chat.history omitted messages");
-  return history.messages.map(({ __aurotrone: identity, role, content }) => {
+  return history.messages.map(({ __max: identity, role, content }) => {
     assert(typeof identity?.id === "string", "chat.history omitted message identity");
     return { id: identity.id, role, content };
   });

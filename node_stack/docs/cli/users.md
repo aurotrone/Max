@@ -1,16 +1,16 @@
 ---
-summary: "CLI reference for `aurotrone users` (profiles, email aliases, and duplicate merges)"
+summary: "CLI reference for `max users` (profiles, email aliases, and duplicate merges)"
 read_when:
   - You need to find a durable Gateway profile ID
   - You want to link an email alias or merge duplicate profiles
 title: "Users"
 ---
 
-# `aurotrone users`
+# `max users`
 
 Manage durable Gateway profiles through the Gateway RPC API. These profiles
 identify people; they are separate from the CLI's `--profile` option, which
-selects an isolated Aurotrone configuration and state directory.
+selects an isolated Max configuration and state directory.
 
 ## Common options
 
@@ -24,8 +24,8 @@ Place these options after the subcommand.
 ## List profiles
 
 ```bash
-aurotrone users list
-aurotrone users list --json
+max users list
+max users list --json
 ```
 
 Requires `operator.read`. Human output lists each profile's ID, display name, and
@@ -37,12 +37,12 @@ progress spinner and the CLI exits with status 0.
 
 If the source runner reports `EACCES` or `EROFS` while preparing
 `.artifacts/run-node-build.lock`, the query did not reach the Gateway. For an
-installed release, use its installed `aurotrone users list --json` command.
+installed release, use its installed `max users list --json` command.
 
 ## Link an email alias
 
 ```bash
-aurotrone users link-email person@example.com --to <profile-id>
+max users link-email person@example.com --to <profile-id>
 ```
 
 Requires `operator.admin`. Calls `users.linkEmail` to move one email alias to the
@@ -52,8 +52,8 @@ target. Otherwise, it remains a separate profile with its other aliases.
 ## Merge duplicate profiles
 
 ```bash
-aurotrone users merge <source-profile-id> --into <target-profile-id>
-aurotrone users merge <source-profile-id> --into <target-profile-id> --json
+max users merge <source-profile-id> --into <target-profile-id>
+max users merge <source-profile-id> --into <target-profile-id> --json
 ```
 
 Requires `operator.admin`. Calls `users.merge` with `sourceProfileId` and

@@ -1,10 +1,10 @@
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 
 const endpointMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/provider-web-search", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-web-search")>();
+vi.mock("max/plugin-sdk/provider-web-search", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/provider-web-search")>();
   return { ...actual, withTrustedWebSearchEndpoint: endpointMock };
 });
 
@@ -90,11 +90,11 @@ it.each([true, false])("redacts reflected credentials (native=%s)", async (struc
 
 it("points missing-key users to fetch/browser alternatives", () =>
   withEnvAsync({ [perplexityApiKeyEnv]: undefined, [openRouterApiKeyEnv]: undefined }, async () => {
-    await expect(createTool(true, "").execute({ query: "Aurotrone docs" })).resolves.toEqual({
+    await expect(createTool(true, "").execute({ query: "Max docs" })).resolves.toEqual({
       error: "missing_perplexity_api_key",
       message:
         "web_search (perplexity) needs an API key. Set PERPLEXITY_API_KEY or OPENROUTER_API_KEY in the Gateway environment, or configure plugins.entries.perplexity.config.webSearch.apiKey. If you do not want to configure a search API key, use web_fetch for a specific URL or the browser tool for interactive pages.",
-      docs: "https://docs.aurotrone.ai/tools/web",
+      docs: "https://docs.max.ai/tools/web",
     });
   }));
 

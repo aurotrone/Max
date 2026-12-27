@@ -9,7 +9,7 @@ import { testState } from "./test-helpers.runtime-state.js";
 export async function prepareScheduledHookReceiversForTest(
   targets: Array<{ agentId: string; sessionKey: string }> = [],
 ): Promise<() => void> {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (!configPath) {
     throw new Error("Scheduled Hook fixture requires its isolated config path");
   }
@@ -28,10 +28,10 @@ export async function prepareScheduledHookReceiversForTest(
   const storePath = path.join(path.dirname(configPath), "cron", "hook-receivers.json");
   await saveCronJobsStore(storePath, { version: 1, jobs });
   const previous = { enabled: testState.cronEnabled, storePath: testState.cronStorePath };
-  const env = captureEnv(["AUROTRONE_SKIP_CRON"]);
+  const env = captureEnv(["MAX_SKIP_CRON"]);
   testState.cronEnabled = true;
   testState.cronStorePath = storePath;
-  setTestEnvValue("AUROTRONE_SKIP_CRON", "0");
+  setTestEnvValue("MAX_SKIP_CRON", "0");
   return () => {
     testState.cronEnabled = previous.enabled;
     testState.cronStorePath = previous.storePath;

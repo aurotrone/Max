@@ -1,6 +1,6 @@
 import { Socket } from "node:net";
 import { zstdDecompressSync } from "node:zlib";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../../config/config.js";
@@ -45,7 +45,7 @@ import {
 export function registerAccessRequestSpawnCases(
   options: NativePluginSpawnTestOptions & { parentSessionKey: string },
 ) {
-  const nativeCases = (["Aurotrone", "Codex"] as const).flatMap((runtimeName) =>
+  const nativeCases = (["Max", "Codex"] as const).flatMap((runtimeName) =>
     (["explicit", "inherited"] as const).flatMap((selection) =>
       (["allowed", "unavailable", "revoked", "reassigned"] as const).map((outcome) => ({
         runtimeName,
@@ -63,28 +63,28 @@ export function registerAccessRequestSpawnCases(
       queued: false,
     })),
     ...(["repair-standard", "repair-blue"] as const).map((selection) => ({
-      runtimeName: "Aurotrone" as const,
+      runtimeName: "Max" as const,
       selection,
       outcome: "allowed" as const,
       adapter: "native" as const,
       queued: false,
     })),
     {
-      runtimeName: "Aurotrone" as const,
+      runtimeName: "Max" as const,
       selection: "default-red" as const,
       outcome: "unavailable" as const,
       adapter: "native" as const,
       queued: false,
     },
     {
-      runtimeName: "Aurotrone" as const,
+      runtimeName: "Max" as const,
       selection: "default-standard" as const,
       outcome: "allowed" as const,
       adapter: "native" as const,
       queued: false,
     },
     ...(["code-mode", "plugin"] as const).map((adapter) => ({
-      runtimeName: "Aurotrone" as const,
+      runtimeName: "Max" as const,
       selection: "standard" as const,
       outcome: "allowed" as const,
       adapter,
@@ -94,7 +94,7 @@ export function registerAccessRequestSpawnCases(
       ([false, true] as const).flatMap((queued) =>
         (["allowed", "unavailable", "revoked", "reassigned", "role-denied"] as const).map(
           (outcome) => ({
-            runtimeName: "Aurotrone" as const,
+            runtimeName: "Max" as const,
             selection: "explicit" as const,
             outcome,
             adapter,
@@ -106,7 +106,7 @@ export function registerAccessRequestSpawnCases(
     ...(["cron", "cron-session"] as const).flatMap((adapter) =>
       (["allowed", "unavailable", "revoked", "reassigned", "role-denied"] as const).map(
         (outcome) => ({
-          runtimeName: "Aurotrone" as const,
+          runtimeName: "Max" as const,
           selection: "explicit" as const,
           outcome,
           adapter,
@@ -197,7 +197,7 @@ export function registerAccessRequestSpawnCases(
         providers: { openai: { api: model.api, baseUrl: model.baseUrl, models: [model] } },
       };
       bound.cfg.agents!.defaults!.models = {
-        [`openai/${model.id}`]: runtimeName === "Aurotrone" ? { params: { transport: "sse" } } : {},
+        [`openai/${model.id}`]: runtimeName === "Max" ? { params: { transport: "sse" } } : {},
       };
       setRuntimeConfigSnapshot(bound.cfg);
       runtimeMocks.preparedAuthStore = { version: 1, profiles: { "openai:default": credential } };
@@ -231,7 +231,7 @@ export function registerAccessRequestSpawnCases(
                 : [
                     {
                       modelId: model.id,
-                      runtimeId: "aurotrone",
+                      runtimeId: "max",
                       api: model.api,
                       baseUrl: model.baseUrl,
                       authRequirement: "subscription" as const,
@@ -262,7 +262,7 @@ export function registerAccessRequestSpawnCases(
       });
       runtimeMocks.buildPreparedModelCatalogSnapshot.mockResolvedValue(snapshot);
       runtimeMocks.runPreparedModelCatalogWorker.mockResolvedValue(snapshot);
-      if ((outcome === "unavailable" || repairing) && runtimeName === "Aurotrone") {
+      if ((outcome === "unavailable" || repairing) && runtimeName === "Max") {
         const catalog = await import("../../models-config.providers.catalog-context.js");
         const refresh = vi
           .spyOn(catalog, "loadSelectedProviderAccountCatalog")
@@ -546,7 +546,7 @@ export function registerAccessRequestSpawnCases(
         }
         const completed = adapter === "cron-session" ? cronResult : await done.promise;
         if (native) {
-          expect(writes, "native child must not fall back to Aurotrone transport").toHaveLength(0);
+          expect(writes, "native child must not fall back to Max transport").toHaveLength(0);
         }
         const nativeMessages = native?.readMessages();
         const requests =

@@ -64,7 +64,7 @@ check_apple_signature() {
   target=$1
   expected_identifier=$2
   label=$3
-  details=$(/usr/bin/mktemp /private/tmp/aurotrone-xcode-signature.XXXXXX)
+  details=$(/usr/bin/mktemp /private/tmp/max-xcode-signature.XXXXXX)
   if ! /usr/bin/codesign --verify --strict "$target" >/dev/null 2>&1 ||
      ! /usr/bin/codesign -dv --verbose=4 "$target" >"$details" 2>&1; then
     reject "$label is not signed by Apple: $target"
@@ -104,7 +104,7 @@ if /usr/bin/find "$canonical_xcode" ! -user root -print -quit | /usr/bin/grep -q
 fi
 if /usr/bin/find "$canonical_xcode" -perm -002 -print -quit | /usr/bin/grep -q . ||
    /usr/bin/find "$canonical_xcode" -perm -020 ! -group wheel -print -quit | /usr/bin/grep -q .; then
-  reject "Xcode contains group/world-writable content. Reinstall Xcode from Apple; Aurotrone will not repair unsafe ownership or modes."
+  reject "Xcode contains group/world-writable content. Reinstall Xcode from Apple; Max will not repair unsafe ownership or modes."
 fi
 if /usr/bin/find "$canonical_xcode" -acl -print -quit | /usr/bin/grep -q .; then
   reject "Xcode contains access-control lists that cannot be trusted for root compilation. Reinstall Xcode from Apple."

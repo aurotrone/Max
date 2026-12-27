@@ -1,8 +1,8 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { Type } from "typebox";
 import type {
   UsersListResult,
@@ -20,7 +20,7 @@ import {
 import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { hasGatewayOwnerToolAuthority } from "../../security/dangerous-tools.js";
 import { parseConfigPathArrayIndex } from "../../shared/path-array-index.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { isInternalMessageChannel } from "../../utils/message-channel.js";
 import type { AdmittedRunOperatorAuthority } from "../admitted-run-context.js";
 import { getAdmittedRunSource } from "../admitted-run-context.js";
@@ -186,7 +186,7 @@ export function createGatewayTool(options?: {
           assertCurrent();
           const owner =
             action === "update.cleanup"
-              ? captureGatewayStateOwner(resolveAurotroneStateSqlitePath())
+              ? captureGatewayStateOwner(resolveMaxStateSqlitePath())
               : undefined;
           if (action === "update.cleanup" && owner?.role !== "gateway") {
             throw new Error("Gateway does not own the selected state; nothing was removed.");

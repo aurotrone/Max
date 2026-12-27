@@ -11,7 +11,7 @@ type LiveSnapshotOwner = {
 };
 
 const liveOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteLiveSnapshotOwners"),
+  Symbol.for("max.sqliteLiveSnapshotOwners"),
   () => new Map<string, LiveSnapshotOwner>(),
 );
 
@@ -46,7 +46,7 @@ export function prepareSqliteSnapshotFromLiveOwner(
   owner.assertCurrent();
   return prepareSingleFlightSqliteSnapshot(
     identity.canonicalPath,
-    "live-owner:aurotrone-state",
+    "live-owner:max-state",
     (flightSignal) =>
       prepareSqliteReadOnlyLocationFromOwnedDatabase(
         owner.database,

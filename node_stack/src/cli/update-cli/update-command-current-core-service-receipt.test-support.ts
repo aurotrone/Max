@@ -5,7 +5,7 @@ import * as serviceMembership from "../../daemon/service-process-membership.js";
 import * as daemonService from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import * as processAncestry from "../../infra/restart-stale-pids.js";
-import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../../infra/tmp-max-dir.js";
 import { createUpdateRun, getUpdateRunAsync } from "../../infra/update-run-ledger.js";
 import * as phaseWrites from "../../infra/update-run-write.async.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -43,27 +43,27 @@ export function registerCurrentCoreServiceReceiptTests({
     async (outcome) => {
       const identity = createManagedServiceIdentityFixture(makeHome());
       const root = path.join(identity.home, "installed");
-      const stateDir = path.join(identity.home, ".aurotrone");
+      const stateDir = path.join(identity.home, ".max");
       const env = {
         HOME: identity.home,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
       };
       try {
         await fs.mkdir(root);
         await fs.mkdir(stateDir);
         await fs.writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: VERSION, bin: "aurotrone.mjs" }),
+          JSON.stringify({ name: "max", version: VERSION, bin: "max.mjs" }),
         );
-        await fs.writeFile(path.join(root, "aurotrone.mjs"), "// Inert service fixture.\n");
-        await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
+        await fs.writeFile(path.join(root, "max.mjs"), "// Inert service fixture.\n");
+        await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
+        vi.stubEnv("MAX_STATE_DIR", stateDir);
+        vi.stubEnv("MAX_CONFIG_PATH", env.MAX_CONFIG_PATH);
+        vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", undefined);
         const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
         mockProcessPlatform("darwin");
-        vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(identity.home);
+        vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(identity.home);
         vi.spyOn(processAncestry, "inspectSelfAndAncestorPidsSync").mockReturnValue({
           pids: new Set([process.pid, process.ppid]),
           complete: true,
@@ -92,7 +92,7 @@ export function registerCurrentCoreServiceReceiptTests({
           },
           env,
           command: {
-            programArguments: [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"],
+            programArguments: [process.execPath, path.join(root, "max.mjs"), "gateway"],
             environment: env,
           },
         }));

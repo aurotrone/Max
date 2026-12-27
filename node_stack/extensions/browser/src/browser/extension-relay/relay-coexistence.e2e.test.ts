@@ -1,9 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import {
   createBrowserControlContext,
@@ -50,7 +50,7 @@ it("borrows the compiled daemon in another process and leaves it serving an exte
       }
     },
     async (port, stateDir, config) => {
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       await fs.writeFile(configPath, JSON.stringify(config));
       child = spawn(
         process.execPath,
@@ -58,8 +58,8 @@ it("borrows the compiled daemon in another process and leaves it serving an exte
         {
           env: {
             HOME: stateDir,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
             PATH: process.env.PATH,
             TMPDIR: process.env.TMPDIR,
           },

@@ -68,9 +68,9 @@ async function runCredentialHandoffScenario(options: HandoffOptions = {}) {
         gateway: {
           runtimeEnv: {
             HOME: "/qa",
-            AUROTRONE_CONFIG_PATH: "/qa/aurotrone.json",
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_QA_TEMP_ROOT: "/qa",
+            MAX_CONFIG_PATH: "/qa/max.json",
+            MAX_STATE_DIR: stateDir,
+            MAX_QA_TEMP_ROOT: "/qa",
           },
         },
       },
@@ -78,7 +78,7 @@ async function runCredentialHandoffScenario(options: HandoffOptions = {}) {
         realpath: async (filePath: string) =>
           filePath === providerPath ? (options.file?.realPath ?? filePath) : filePath,
         readFile: async (filePath: string) => {
-          if (filePath === "/qa/aurotrone.json") {
+          if (filePath === "/qa/max.json") {
             return configText;
           }
           if (filePath === providerPath) {
@@ -87,7 +87,7 @@ async function runCredentialHandoffScenario(options: HandoffOptions = {}) {
           throw new Error(`unexpected QA file read: ${filePath}`);
         },
         stat: async (filePath: string) => {
-          expect(filePath).toBe("/qa/aurotrone.json");
+          expect(filePath).toBe("/qa/max.json");
           return { mtimeMs: 100 };
         },
         lstat: async (filePath: string) => {
@@ -208,17 +208,17 @@ describe("operator key handoff scenario assertions", () => {
     [
       "final predates config",
       { reply: "late-edited-final" },
-      "The assistant did not update the Aurotrone embeddings API key before the final reply.",
+      "The assistant did not update the Max embeddings API key before the final reply.",
     ],
     [
       "final predates key file",
       { file: { mtimeMs: 250 } },
-      "The assistant did not update the Aurotrone embeddings API key before the final reply.",
+      "The assistant did not update the Max embeddings API key before the final reply.",
     ],
     [
       "unrelated migration",
       { unrelatedMigration: true },
-      "The assistant changed unrelated Aurotrone configuration while rotating the key.",
+      "The assistant changed unrelated Max configuration while rotating the key.",
     ],
     [
       "escaped file",

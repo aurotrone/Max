@@ -1,4 +1,4 @@
-import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
 import type { ChannelStreamingConfig, TextChunkMode } from "../config/types.base.js";
 import { asBoolean } from "../utils/boolean.js";
 

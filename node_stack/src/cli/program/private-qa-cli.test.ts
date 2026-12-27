@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSubCliEntriesCore } from "./subcli-descriptors.js";
 
 const mocks = vi.hoisted(() => ({ resolvePackageRoot: vi.fn<() => string>() }));
-vi.mock("../../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRootSync: mocks.resolvePackageRoot,
+vi.mock("../../infra/max-root.js", () => ({
+  resolveMaxPackageRootSync: mocks.resolvePackageRoot,
 }));
 
 describe("private-qa-cli", () => {
@@ -18,14 +18,14 @@ describe("private-qa-cli", () => {
     if (!qa) {
       throw new Error("Expected private QA descriptor");
     }
-    await qa.register(program, ["node", "aurotrone", ...args], { purpose: "runtime" });
+    await qa.register(program, ["node", "max", ...args], { purpose: "runtime" });
   }
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-private-qa-"));
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "max-private-qa-"));
     mocks.resolvePackageRoot.mockReturnValue(root);
-    vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-    fs.writeFileSync(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
+    vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
+    fs.writeFileSync(path.join(root, "package.json"), '{"name":"max","type":"module"}');
     fs.mkdirSync(path.join(root, "src"));
     const artifactDirectory = path.join(root, "dist", "plugin-sdk");
     fs.mkdirSync(artifactDirectory, { recursive: true });
@@ -59,12 +59,12 @@ describe("private-qa-cli", () => {
     { args: ["qa", "initialize"] },
   ])("keeps every private QA invocation source-checkout-only ($args)", async ({ args }) => {
     await expect(registerPrivateQa(new Command(), args)).rejects.toThrow(
-      "Private QA CLI is only available from an Aurotrone source checkout.",
+      "Private QA CLI is only available from an Max source checkout.",
     );
   });
 
   it("does not advertise QA without private QA admission", () => {
-    vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "0");
+    vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "0");
     expect(getSubCliEntriesCore().some((entry) => entry.name === "qa")).toBe(false);
   });
 });

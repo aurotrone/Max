@@ -1,7 +1,7 @@
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 
 installDiscordIngressTestRuntime();
-import { testing as sessionBindingTesting } from "aurotrone/plugin-sdk/conversation-runtime";
+import { testing as sessionBindingTesting } from "max/plugin-sdk/conversation-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DiscordConfigSchema } from "../config-schema.js";
 import { preflightDiscordMessage } from "./message-handler.preflight.js";
@@ -16,7 +16,7 @@ import {
 beforeEach(() => sessionBindingTesting.resetSessionBindingAdaptersForTests());
 afterEach(() => sessionBindingTesting.resetSessionBindingAdaptersForTests());
 
-const botThread = { ownerId: "aurotrone-bot", admitted: true };
+const botThread = { ownerId: "max-bot", admitted: true };
 const humanId = "111111111111111111";
 
 describe("Discord bot-owned thread mention gating", () => {
@@ -53,7 +53,7 @@ describe("Discord bot-owned thread mention gating", () => {
     { ...botThread, name: "strict explicit mention", strict: true, mentioned: true },
     {
       name: "strict thread implicit reply",
-      ownerId: "aurotrone-bot",
+      ownerId: "max-bot",
       relaxedParent: true,
       strict: true,
       replyToBot: true,
@@ -63,7 +63,7 @@ describe("Discord bot-owned thread mention gating", () => {
     {
       name: "disallowed sender in bot-created thread",
       strict: false,
-      ownerId: "aurotrone-bot",
+      ownerId: "max-bot",
       users: ["222222222222222222"],
       admitted: false,
     },
@@ -73,14 +73,14 @@ describe("Discord bot-owned thread mention gating", () => {
     const message = createDiscordMessage({
       id: "unmentioned-follow-up",
       channelId,
-      content: scenario.mentioned ? "<@aurotrone-bot> next?" : "next?",
-      mentionedUsers: scenario.mentioned ? [{ id: "aurotrone-bot" }] : [],
+      content: scenario.mentioned ? "<@max-bot> next?" : "next?",
+      mentionedUsers: scenario.mentioned ? [{ id: "max-bot" }] : [],
       referencedMessage: scenario.replyToBot
         ? createDiscordMessage({
             id: "bot-root",
             channelId,
             content: "Started this thread",
-            author: { id: "aurotrone-bot", bot: true },
+            author: { id: "max-bot", bot: true },
           })
         : undefined,
       author: { id: humanId, bot: false, username: "Pat" },

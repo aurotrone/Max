@@ -8,7 +8,7 @@ export function createCommandsLightVitestConfig(env?: Record<string, string | un
     env,
     intersectIncludeFile: true,
     exclude: databaseWorkerCoreTestFiles,
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     name: "commands-light",
     passWithNoTests: true,
   });

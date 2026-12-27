@@ -1,4 +1,4 @@
-import { readMissingScopeError } from "@aurotrone/gateway-client/browser";
+import { readMissingScopeError } from "@max/gateway-client/browser";
 import type {
   FsDirEntry,
   FsListDirResult,

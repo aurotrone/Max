@@ -1,4 +1,4 @@
-import type { WorkerTaskControl } from "@aurotrone/worker-runtime/worker";
+import type { WorkerTaskControl } from "@max/worker-runtime/worker";
 import { expressionBuilder, sql } from "kysely";
 import { beginEngineStoreReadSnapshot } from "../../infra/database-engine/adapters.js";
 import {
@@ -28,16 +28,16 @@ import {
   normalizeSessionKeyPreservingOpaquePeerIds,
 } from "../../sessions/session-key-utils.js";
 import {
-  assertAurotroneAgentDatabaseIdentity,
-  readAurotroneAgentDatabaseIdentity,
-} from "../../state/aurotrone-agent-db-identity.js";
+  assertMaxAgentDatabaseIdentity,
+  readMaxAgentDatabaseIdentity,
+} from "../../state/max-agent-db-identity.js";
 import {
-  retainAurotroneAgentDatabaseReadOnly,
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+  retainMaxAgentDatabaseReadOnly,
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { matchesPluginHostCleanupSession } from "./plugin-host-cleanup.js";
@@ -99,7 +99,7 @@ type DeferredSnapshots = Array<{
 }>;
 
 function cleanupCandidate(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   cleanup: NonNullable<ListScope["cleanup"]>,
 ) {
   const paths = [
@@ -148,7 +148,7 @@ function cleanupCandidate(
 }
 
 function readSessionEntryPage(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   scope: ListScope,
   snapshots: DeferredSnapshots,
   allowOversizedRow = false,
@@ -451,7 +451,7 @@ export function readSessionEntryList(
     env: cloneEnvWithPlatformSemantics(request.scope.env ?? process.env),
   };
   const snapshots: DeferredSnapshots = [];
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, request.continuation, () => {
         const source = captureSessionEntryReadSource(database, request.expectedIdentity);
@@ -474,7 +474,7 @@ export function readSessionEntryList(
           current?.siblingWriteRevision === undefined
             ? undefined
             : JSON.stringify([
-                readAurotroneAgentDatabaseIdentity(database).incarnation,
+                readMaxAgentDatabaseIdentity(database).incarnation,
                 current.siblingWriteRevision,
                 current.sessionNodesGeneration,
                 current.schemaVersion,
@@ -519,14 +519,14 @@ export function readSessionStoreProjection(
   return control.runNativeSection(async () => {
     const { agentId, path } = request.database;
     const env = cloneEnvWithPlatformSemantics(request.env);
-    const retained = retainAurotroneAgentDatabaseReadOnly({ agentId, path, env });
+    const retained = retainMaxAgentDatabaseReadOnly({ agentId, path, env });
     if (!retained.found) {
       return { kind: "session-store-projection" };
     }
     const { database, claim } = retained;
     try {
-      assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
-      const { identity, birthtime, filename } = readAurotroneAgentDatabaseIdentity(database);
+      assertMaxAgentDatabaseIdentity(database, request.expectedIdentity);
+      const { identity, birthtime, filename } = readMaxAgentDatabaseIdentity(database);
       if (typeof identity !== "string") {
         throw new Error("Resident session projection requires a durable store");
       }

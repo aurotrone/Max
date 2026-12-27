@@ -32,7 +32,7 @@ const INDIRECT_RUNTIME_DEPENDENCIES = new Map<string, Set<string>>([
 ]);
 const COMPUTED_RUNTIME_DEPENDENCIES = new Map<string, Set<string>>([
   ["extensions/browser", new Set(["chrome-devtools-mcp"])],
-  ["extensions/lobster", new Set(["@aurotrone/lobster"])],
+  ["extensions/lobster", new Set(["@max/lobster"])],
 ]);
 
 type DependencyField =
@@ -41,7 +41,7 @@ type DependencyField =
   | "peerDependencies"
   | "devDependencies";
 type PackageManifest = Partial<Record<DependencyField, Record<string, string>>> & {
-  aurotrone?: {
+  max?: {
     build?: {
       staticAssets?: Array<{ source?: string }>;
     };
@@ -83,7 +83,7 @@ function shouldSkipRuntimeFile(filePath: string): boolean {
 
 function listRuntimeFiles(root: string): string[] {
   const manifest = readPackageManifest(path.join(root, "package.json"));
-  const staticAssetSources = (manifest.aurotrone?.build?.staticAssets ?? []).flatMap((entry) => {
+  const staticAssetSources = (manifest.max?.build?.staticAssets ?? []).flatMap((entry) => {
     const source = entry.source?.trim().replace(/^\.\/+/, "");
     if (!source || source.startsWith("../") || source.includes("/../")) {
       return [];
@@ -108,7 +108,7 @@ function listRuntimeFiles(root: string): string[] {
 }
 
 function readManifestText(root: string): string {
-  const resolvedManifestPath = path.resolve(REPO_ROOT, root, "aurotrone.plugin.json");
+  const resolvedManifestPath = path.resolve(REPO_ROOT, root, "max.plugin.json");
   return fs.existsSync(resolvedManifestPath) ? fs.readFileSync(resolvedManifestPath, "utf8") : "";
 }
 
@@ -137,7 +137,7 @@ function isTypeOnlyClause(clause: string | undefined): boolean {
     .every((part) => !part.trim() || part.trim().startsWith("type "));
 }
 
-const PROCESS_SDK = "aurotrone/plugin-sdk/process-runtime";
+const PROCESS_SDK = "max/plugin-sdk/process-runtime";
 const PROCESS_RESOLVER = "resolveRuntimeDependencyEntrypointUrl";
 const processPackageSpecifiers = new Map<string, string>(
   Object.entries(runtimeProcessDependencyEntrypoints)
@@ -207,7 +207,7 @@ function collectBundledRuntimeDependencies(root: string, manifest: PackageManife
   const declared = runtimeDependencyNames(manifest);
   const buildDependencies = new Set(
     Object.keys(manifest.devDependencies ?? {}).filter(
-      (name) => !name.startsWith("@aurotrone/") && !declared.has(name),
+      (name) => !name.startsWith("@max/") && !declared.has(name),
     ),
   );
   const plan = buildDependencies.size
@@ -217,7 +217,7 @@ function collectBundledRuntimeDependencies(root: string, manifest: PackageManife
     return { dependencies, entryFiles };
   }
   const require = createRequire(path.resolve(REPO_ROOT, root, "package.json"));
-  const staticAssets = (manifest.aurotrone?.build?.staticAssets ?? []).flatMap((asset) =>
+  const staticAssets = (manifest.max?.build?.staticAssets ?? []).flatMap((asset) =>
     asset.source ? [path.resolve(REPO_ROOT, root, asset.source)] : [],
   );
   for (const filePath of Object.values(plan.entry)) {
@@ -274,7 +274,7 @@ describe("extension runtime dependency manifests", () => {
 
   it("counts process packages only for calls bound to the SDK resolver", () => {
     const source =
-      'import { resolveRuntimeDependencyEntrypointUrl as resolve } from "aurotrone/plugin-sdk/process-runtime";';
+      'import { resolveRuntimeDependencyEntrypointUrl as resolve } from "max/plugin-sdk/process-runtime";';
     expect(
       collectProcessRuntimeImports(
         source +
@@ -320,8 +320,8 @@ describe("extension runtime dependency manifests", () => {
         for (const packageName of collectRuntimeImports(filePath)) {
           used.add(packageName);
           if (
-            packageName === "aurotrone" ||
-            packageName.startsWith("@aurotrone/") ||
+            packageName === "max" ||
+            packageName.startsWith("@max/") ||
             BUILTIN_MODULES.has(packageName) ||
             declared.has(packageName) ||
             (bundled.entryFiles.has(filePath) && bundled.dependencies.has(packageName)) ||

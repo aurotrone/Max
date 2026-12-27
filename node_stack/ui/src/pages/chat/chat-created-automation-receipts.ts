@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isAutomationsToolName } from "../../../../src/agents/tools/automations-tool-name.js";
 import {
   automationCreationCall,
@@ -91,7 +91,7 @@ export function automationCreationToolEvents(
     if (!m) {
       continue;
     }
-    const meta = asOptionalRecord(m["__aurotrone"]);
+    const meta = asOptionalRecord(m["__max"]);
     if (meta?.catalogSource === true) {
       continue;
     }
@@ -100,7 +100,7 @@ export function automationCreationToolEvents(
       continue;
     }
     const nested =
-      m.role === "custom" && m.customType === "aurotrone.nested-tool.v1" && m.display !== false;
+      m.role === "custom" && m.customType === "max.nested-tool.v1" && m.display !== false;
     if (nested && m.content === "") {
       const activity = asOptionalRecord(m.details);
       const args = automationCreationCall(activity?.input);
@@ -122,7 +122,7 @@ export function automationCreationToolEvents(
     }
     const standalone =
       isToolResultContentType(m.role) || m.role === "tool" || m.role === "function";
-    const live = m["__aurotroneToolStreamLive"] === true;
+    const live = m["__maxToolStreamLive"] === true;
     if (!standalone && !nested && m.role !== "assistant") {
       continue;
     }
@@ -139,7 +139,7 @@ export function automationCreationToolEvents(
         !standalone &&
         !(
           isToolResultContentType(block.type) &&
-          (nested || (live && m["__aurotroneToolStreamResultReceived"] === true))
+          (nested || (live && m["__maxToolStreamResultReceived"] === true))
         )
       ) {
         continue;
@@ -175,7 +175,7 @@ export function automationCreationToolEvents(
       if (
         paired &&
         scheduler &&
-        asOptionalRecord(asOptionalRecord(block["__aurotrone"])?.toolOutput)?.outcome !== "unknown"
+        asOptionalRecord(asOptionalRecord(block["__max"])?.toolOutput)?.outcome !== "unknown"
       ) {
         emit(paired, block.details, readToolErrorFlag(block));
       }

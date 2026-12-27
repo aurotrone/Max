@@ -16,7 +16,7 @@ describe("buildProgram version alias handling", () => {
   });
 
   it("exits with version output for root -v", () => {
-    process.argv = ["node", "aurotrone", "-v"];
+    process.argv = ["node", "max", "-v"];
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const exitSpy = vi.spyOn(process, "exit").mockImplementation(((code?: number) => {
       throw new Error(`process.exit:${String(code)}`);
@@ -28,7 +28,7 @@ describe("buildProgram version alias handling", () => {
   });
 
   it("does not treat subcommand -v as root version alias", () => {
-    process.argv = ["node", "aurotrone", "acp", "-v"];
+    process.argv = ["node", "max", "acp", "-v"];
     const exitSpy = vi.spyOn(process, "exit").mockImplementation(((code?: number) => {
       throw new Error(`unexpected process.exit:${String(code)}`);
     }) as typeof process.exit);

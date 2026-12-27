@@ -1,15 +1,15 @@
-const CACHE_PREFIX = "aurotrone-control-";
-const EMBEDDED_CACHE_VERSION = "__AUROTRONE_CONTROL_UI_BUILD_ID__";
+const CACHE_PREFIX = "max-control-";
+const EMBEDDED_CACHE_VERSION = "__MAX_CONTROL_UI_BUILD_ID__";
 const URL_CACHE_VERSION = new URL(self.location.href).searchParams
   .get("v")
   ?.replace(/[^a-zA-Z0-9._-]/g, "-");
 const CACHE_VERSION =
-  (EMBEDDED_CACHE_VERSION !== "__AUROTRONE_CONTROL_UI_BUILD_ID__"
+  (EMBEDDED_CACHE_VERSION !== "__MAX_CONTROL_UI_BUILD_ID__"
     ? EMBEDDED_CACHE_VERSION
     : URL_CACHE_VERSION) || "dev";
 const OFFLINE_BOOT = null;
 const NAVIGATION_TIMEOUT_MS = 10_000;
-const NATIVE_AUTH_PARAM = "aurotrone_http_auth";
+const NATIVE_AUTH_PARAM = "max_http_auth";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}${OFFLINE_BOOT ? `-${OFFLINE_BOOT.id}` : ""}`;
 const SCOPE_URL = new URL(self.registration.scope);
 const SCOPE_PATH = SCOPE_URL.pathname.endsWith("/") ? SCOPE_URL.pathname : `${SCOPE_URL.pathname}/`;
@@ -37,7 +37,7 @@ function isControlUiDocumentPathname(pathname) {
 
 self.addEventListener("message", (event) => {
   if (
-    event.data?.type === "aurotrone-foreground-activity" &&
+    event.data?.type === "max-foreground-activity" &&
     event.source?.type === "window" &&
     controlUiPathname(new URL(event.source.url)) !== null
   ) {
@@ -63,7 +63,7 @@ self.addEventListener("message", (event) => {
         deferredAllowed = !skip;
         if (skip) {
           deferredController?.abort();
-          console.info("Aurotrone deferred offline download skipped:", skip);
+          console.info("Max deferred offline download skipped:", skip);
         } else {
           event.waitUntil(prepareDeferredAssets());
         }
@@ -81,7 +81,7 @@ function cacheableResponse(response) {
     !/(?:^|,)\s*(?:no-store|private)(?:\s|,|=|$)/i.test(
       response.headers.get("Cache-Control") || "",
     ) &&
-    !/(?:^|,)\s*(?:cookie|authorization|x-aurotrone-gateway-authorization)\s*(?:,|$)/i.test(
+    !/(?:^|,)\s*(?:cookie|authorization|x-max-gateway-authorization)\s*(?:,|$)/i.test(
       response.headers.get("Vary") || "",
     ) &&
     !response.headers.has("WWW-Authenticate") &&
@@ -336,7 +336,7 @@ async function precacheOfflineShell(signal) {
     .replaceAll('href="./', () => `href="${escapedPath}`)
     .replace(
       "<html",
-      () => `<html data-aurotrone-control-ui-base-path="${escapedPath.slice(0, -1)}"`,
+      () => `<html data-max-control-ui-base-path="${escapedPath.slice(0, -1)}"`,
     );
   let csp = OFFLINE_BOOT.csp;
   const importMap = /(<script\b[^>]*\btype="importmap"[^>]*>)([\s\S]*?)(<\/script>)/u.exec(html);
@@ -389,13 +389,13 @@ self.addEventListener("activate", (event) => {
 });
 
 async function reportControlUiHttpFailure(event) {
-  if (!event.clientId || event.request.headers.get("X-Aurotrone-Reachability-Probe") === "1") {
+  if (!event.clientId || event.request.headers.get("X-Max-Reachability-Probe") === "1") {
     return;
   }
   try {
     const client = await self.clients.get(event.clientId);
     if (client?.type === "window" && controlUiPathname(new URL(client.url)) !== null) {
-      client.postMessage({ type: "aurotrone-http-request-failed" }, []);
+      client.postMessage({ type: "max-http-request-failed" }, []);
     }
   } catch {}
 }
@@ -451,7 +451,7 @@ function isVersionedPublicAsset(url, pathname) {
 }
 
 async function fetchChatNavigation(request, url, signal = request.signal) {
-  const entry = new URL(`${SCOPE_PATH}__aurotrone__/session-entry`, SCOPE_URL);
+  const entry = new URL(`${SCOPE_PATH}__max__/session-entry`, SCOPE_URL);
   entry.searchParams.set("path", url.pathname + url.search);
   try {
     const response = await fetch(entry.href, {
@@ -460,7 +460,7 @@ async function fetchChatNavigation(request, url, signal = request.signal) {
       cache: "no-store",
       signal,
     });
-    if (response.status === 200 && response.headers.get("X-Aurotrone-Session-Entry") === "1") {
+    if (response.status === 200 && response.headers.get("X-Max-Session-Entry") === "1") {
       return response;
     }
   } catch {}
@@ -506,8 +506,8 @@ self.addEventListener("fetch", (event) => {
     if (url.searchParams.has(NATIVE_AUTH_PARAM)) {
       return;
     }
-    const navigationKeys = url.searchParams.getAll("__aurotroneSessionKey");
-    const composerFocus = url.searchParams.getAll("__aurotroneComposerFocus");
+    const navigationKeys = url.searchParams.getAll("__maxSessionKey");
+    const composerFocus = url.searchParams.getAll("__maxComposerFocus");
     const sessionEntry =
       new URL(self.location.href).searchParams.get("session-entry") === "1" &&
       pathname.startsWith("/chat/") &&
@@ -533,10 +533,10 @@ self.addEventListener("fetch", (event) => {
           key === "draft" ||
           key === "message" ||
           key === "transcript" ||
-          key === "aurotrone_mount_recovery" ||
-          key === "__aurotroneSessionFacePreference" ||
-          key === "__aurotroneSessionKey" ||
-          key === "__aurotroneComposerFocus",
+          key === "max_mount_recovery" ||
+          key === "__maxSessionFacePreference" ||
+          key === "__maxSessionKey" ||
+          key === "__maxComposerFocus",
       );
     const route = pathname.replace(/\/$/u, "") || "/";
     if (
@@ -558,7 +558,7 @@ self.addEventListener("fetch", (event) => {
   const permitsCache =
     (hashedAsset || publicAsset) &&
     !event.request.headers.has("Authorization") &&
-    !event.request.headers.has("X-Aurotrone-Gateway-Authorization") &&
+    !event.request.headers.has("X-Max-Gateway-Authorization") &&
     event.request.cache !== "no-store";
 
   respondToControlUiRequest(event, async () => {
@@ -577,7 +577,7 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data.json();
   } catch {
-    data = { title: "Aurotrone", body: event.data.text() };
+    data = { title: "Max", body: event.data.text() };
   }
 
   const options = {
@@ -589,7 +589,7 @@ self.addEventListener("push", (event) => {
         ? data.icon
         : "./apple-touch-icon.png",
     badge: "./favicon-32.png",
-    tag: data.tag || "aurotrone-notification",
+    tag: data.tag || "max-notification",
     renotify: data.renotify === true,
     silent: false,
     data: {
@@ -598,7 +598,7 @@ self.addEventListener("push", (event) => {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(data.title || "Aurotrone", options));
+  event.waitUntil(self.registration.showNotification(data.title || "Max", options));
 });
 
 self.addEventListener("notificationclick", (event) => {

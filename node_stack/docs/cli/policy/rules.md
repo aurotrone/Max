@@ -1,5 +1,5 @@
 ---
-summary: "Every supported `policy.jsonc` rule, the Aurotrone state it observes, and when to use it"
+summary: "Every supported `policy.jsonc` rule, the Max state it observes, and when to use it"
 read_when:
   - You need the observed state behind a specific policy rule
   - You want to scope stricter policy at named agents or channels
@@ -8,12 +8,12 @@ title: "Policy rule reference"
 sidebarTitle: "Rule reference"
 ---
 
-Every supported rule namespace, field by field. Part of the [`aurotrone policy`](/cli/policy) reference.
+Every supported rule namespace, field by field. Part of the [`max policy`](/cli/policy) reference.
 
 ## Policy rule reference
 
 Every rule below is optional; a check runs only when the rule is present. The
-observed state is existing Aurotrone config or workspace metadata.
+observed state is existing Max config or workspace metadata.
 
 ### Channels
 
@@ -48,7 +48,7 @@ observed state is existing Aurotrone config or workspace metadata.
 | ----------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
 | `routing.requireBindings`           | Channel route bindings, excluding ACP bindings      | Require at least one message-routing binding.                          |
 | `routing.requireConfiguredChannels` | Binding channel ids and configured `channels.*` ids | Detect stale or misspelled binding channel ids.                        |
-| `routing.probes[].route`            | The public Aurotrone route resolver                  | Describe a representative inbound route without sending a message.     |
+| `routing.probes[].route`            | The public Max route resolver                  | Describe a representative inbound route without sending a message.     |
 | `routing.probes[].expect.agentId`   | Resolved agent id                                   | Require the route to reach the reviewed agent.                         |
 | `routing.probes[].expect.matchedBy` | Resolver match kind                                 | Require peer, account, channel, or other reviewed binding specificity. |
 
@@ -84,11 +84,11 @@ private messages.
 | `gateway.remote.allow`                  | Remote Gateway mode/config                    | Set to `false` to deny remote Gateway mode.                                          |
 | `gateway.http.denyEndpoints`            | Gateway HTTP API endpoints                    | Deny endpoint ids such as `chatCompletions` or `responses`.                          |
 | `gateway.http.requireUrlAllowlists`     | Gateway HTTP URL-fetch inputs                 | Set to `true` to require URL allowlists on URL-fetch inputs.                         |
-| `gateway.nodes.denyCommands`            | `gateway.nodes.commands.deny`                 | Require exact node command ids such as `system.run` to be denied in Aurotrone config. |
+| `gateway.nodes.denyCommands`            | `gateway.nodes.commands.deny`                 | Require exact node command ids such as `system.run` to be denied in Max config. |
 
 `gateway.nodes.denyCommands` is an exact, case-sensitive policy deny-superset rule.
 Use it when policy must prove that privileged node commands are explicitly
-denied by Aurotrone config. A deployment that intentionally allows a privileged
+denied by Max config. A deployment that intentionally allows a privileged
 node command should update `policy.jsonc` after review instead of relying on
 `gateway.nodes.commands.allow` alone.
 
@@ -120,7 +120,7 @@ allowlist such as `["all"]`.
 
 | Policy field                                        | Observed state                                                                                                   | Use when                                                               |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `dataHandling.sensitiveLogging.requireRedaction`    | Runtime invariant `oc://aurotrone.invariant/logging/redaction`                                                    | Set to `true` to record the requirement; Aurotrone always satisfies it. |
+| `dataHandling.sensitiveLogging.requireRedaction`    | Runtime invariant `oc://max.invariant/logging/redaction`                                                    | Set to `true` to record the requirement; Max always satisfies it. |
 | `dataHandling.telemetry.denyContentCapture`         | `diagnostics.otel.captureContent`                                                                                | Set to `true` to reject telemetry content capture.                     |
 | `dataHandling.retention.requireSessionMaintenance`  | `session.maintenance.mode`                                                                                       | Set to `true` to require effective session maintenance mode `enforce`. |
 | `dataHandling.memory.denySessionTranscriptIndexing` | `memory.search.experimental.sessionMemory`, `memory.search.rememberAcrossConversations`, and per-agent overrides | Set to `true` to reject session transcript indexing into memory.       |
@@ -136,8 +136,8 @@ allowlist such as `["all"]`.
 ### Exec approvals
 
 Exec-approvals checks read the runtime `exec_approvals_config` singleton row in
-`~/.aurotrone/state/aurotrone.sqlite` by default, or the same database under
-`$AUROTRONE_STATE_DIR/state` when `AUROTRONE_STATE_DIR` is set. Findings use the
+`~/.max/state/max.sqlite` by default, or the same database under
+`$MAX_STATE_DIR/state` when `MAX_STATE_DIR` is set. Findings use the
 stable `oc://exec-approvals.json/...` URI scheme, which addresses paths within
 the authoritative JSON document stored in that row.
 Posture rules under `execApprovals.defaults.*` or `execApprovals.agents.*`

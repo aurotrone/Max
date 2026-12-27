@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getSafeSessionStorage } from "../../local-storage.ts";
 import { listen } from "../reactive/listener.ts";
 import { generateUUID } from "../uuid.ts";
@@ -152,7 +152,7 @@ export async function removeOutboxPayloads(references: readonly PayloadReference
   } catch {}
 }
 
-const TAB_STORAGE_KEY = "aurotrone.control.outboxTab.v1";
+const TAB_STORAGE_KEY = "max.control.outboxTab.v1";
 let tabPromise: Promise<string> | null = null;
 export function outboxPayloadTab(): Promise<string> {
   return (tabPromise ??= (async () => {
@@ -169,7 +169,7 @@ export function outboxPayloadTab(): Promise<string> {
     const claim = (id: string) =>
       new Promise<boolean>((resolve, reject) => {
         void locks
-          .request(`aurotrone-outbox:${id}`, { ifAvailable: true }, (lock) => {
+          .request(`max-outbox:${id}`, { ifAvailable: true }, (lock) => {
             resolve(Boolean(lock));
             return lock ? new Promise<void>(() => {}) : undefined;
           })

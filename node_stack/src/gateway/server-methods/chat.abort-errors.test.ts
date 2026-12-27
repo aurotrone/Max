@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import {
@@ -48,10 +48,10 @@ import {
 } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { listMaxAgentDatabasesForTest } from "../../state/max-agent-db.test-support.js";
 import { finishFailedGatewayHttpResponse } from "../http-common.js";
 import { handleSessionKillHttpRequest } from "../session-kill-http.js";
 import * as sessionUtils from "../session-utils.js";
@@ -91,11 +91,11 @@ async function expectKilled(sessionKey: string) {
 }
 
 async function corruptChildDatabase(storePath: string, sessionKey: string) {
-  const database = listAurotroneAgentDatabasesForTest().find(
+  const database = listMaxAgentDatabasesForTest().find(
     (item) => item.agentId === "broken" && isPathInside(fixture.stateDir, item.path),
   );
   expect(database).toBeDefined();
-  expect(await closeAurotroneAgentDatabaseByPathAsync(database!.path, "broken")).toBe(true);
+  expect(await closeMaxAgentDatabaseByPathAsync(database!.path, "broken")).toBe(true);
   await writeFile(database!.path, "not a SQLite database");
   expect(() => loadExactSessionEntryReadOnly({ storePath, sessionKey })).toThrow();
 }
@@ -313,7 +313,7 @@ it.each([true, false])(
       const headers = {
         "x-test-user": "operator@example.test",
         "x-forwarded-for": "203.0.113.10",
-        "x-aurotrone-scopes": "operator.write",
+        "x-max-scopes": "operator.write",
       };
       const unauthenticated = await fetch(url, {
         method: "POST",
@@ -325,7 +325,7 @@ it.each([true, false])(
         `${url.replace(encodeURIComponent(sessionKey), encodeURIComponent(badKey))}?agentId=main`,
         {
           method: "POST",
-          headers: { ...headers, "x-aurotrone-scopes": "operator.admin" },
+          headers: { ...headers, "x-max-scopes": "operator.admin" },
         },
       );
       expect(wrongAgent.status).toBe(400);
@@ -336,7 +336,7 @@ it.each([true, false])(
       expect(parentAbort).not.toHaveBeenCalled();
       const response = await fetch(url, {
         method: "POST",
-        headers: { ...headers, "x-aurotrone-scopes": "operator.admin" },
+        headers: { ...headers, "x-max-scopes": "operator.admin" },
       });
       const result = { status: response.status, body: await response.json() };
       expect(parentAbort, JSON.stringify(result)).toHaveBeenCalledOnce();
@@ -396,7 +396,7 @@ it.for(["cascade native new", "RPC reset", "RPC delete"])(
       },
     );
     const scope = { storePath, sessionKey, sessionId, agentId: "main" };
-    const parentDatabase = openAurotroneAgentDatabase({ agentId: "main" });
+    const parentDatabase = openMaxAgentDatabase({ agentId: "main" });
     const transcriptRows = () =>
       parentDatabase.db
         .prepare(`SELECT

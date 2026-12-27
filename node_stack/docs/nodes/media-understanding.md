@@ -7,11 +7,11 @@ title: "Media understanding"
 sidebarTitle: "Media understanding"
 ---
 
-Aurotrone can turn inbound images, audio, and video into text before the agent replies. It auto-detects local tools or provider keys, or you can configure models.
+Max can turn inbound images, audio, and video into text before the agent replies. It auto-detects local tools or provider keys, or you can configure models.
 
 ## How it works
 
-1. For each capability (image, audio, video), Aurotrone selects attachments per the `attachments` policy. The default is the first one only.
+1. For each capability (image, audio, video), Max selects attachments per the `attachments` policy. The default is the first one only.
 2. It tries the eligible models in order. If one errors, times out, or the media exceeds `maxBytes`, it tries the next.
 3. On success, the message body becomes an `[Image]`, `[Audio]`, or `[Video]` block, with any caption kept as `User text:`. Audio also sets `{{Transcript}}`, which is used for command parsing when there is no caption.
 
@@ -56,7 +56,7 @@ Per-capability (`image`/`audio`/`video`) keys:
 
 Individual `tools.media.models[]` entries can override prompts, limits, language hints, request settings, and provider options. Capability defaults also apply to auto-detected providers.
 
-For native Ollama image descriptions, including a text-only agent's `view_image` calls, point `tools.media.image.baseUrl` at the server that has the vision model; a `baseUrl` on the exact model entry wins. When the image server differs from the chat server, Aurotrone does not send the chat server's API key or headers. Set headers or `request.auth` with `mode: "authorization-bearer"` alongside the URL; model-entry auth overrides image-default auth.
+For native Ollama image descriptions, including a text-only agent's `view_image` calls, point `tools.media.image.baseUrl` at the server that has the vision model; a `baseUrl` on the exact model entry wins. When the image server differs from the chat server, Max does not send the chat server's API key or headers. Set headers or `request.auth` with `mode: "authorization-bearer"` alongside the URL; model-entry auth overrides image-default auth.
 
 ### Model entries
 
@@ -100,7 +100,7 @@ Each `models[]` entry is a **provider** entry (default) or a **CLI** entry:
   </Tab>
 </Tabs>
 
-CLI entries need a nonblank `command`, a nonempty `args` list, and explicit `capabilities`. Attachments are not sent to stdin, so pass them through a template. `aurotrone doctor` reports missing commands or args. An incomplete entry is skipped at runtime.
+CLI entries need a nonblank `command`, a nonempty `args` list, and explicit `capabilities`. Attachments are not sent to stdin, so pass them through a template. `max doctor` reports missing commands or args. An incomplete entry is skipped at runtime.
 
 CLI templates:
 
@@ -121,18 +121,18 @@ Media providers use the same auth as normal model calls: auth profiles, environm
 - If the primary model supports vision, it receives the original image and no `[Image]` block. The exception is `minimax`, `minimax-cn`, `minimax-portal`, and `minimax-portal-cn`, which always use the `MiniMax-VL-01` media provider.
 - Chat Completions models configured with `input: ["text", "image", "video"]` can receive local videos directly when the server supports `video_url` content parts and no separate video model is selected.
 - If a Gateway/WebChat primary model is text-only, images are kept as `media://inbound/*` refs that image/PDF tools or an image model can inspect.
-- `aurotrone infer image describe --file <path> --model <provider/model>` (alias: `aurotrone capability image describe`) runs that model directly. Ollama refs such as `ollama/qwen2.5vl:7b` need a matching image-capable entry in `models.providers.ollama.models[]`.
+- `max infer image describe --file <path> --model <provider/model>` (alias: `max capability image describe`) runs that model directly. Ollama refs such as `ollama/qwen2.5vl:7b` need a matching image-capable entry in `models.providers.ollama.models[]`.
 
 ### Auto-detect (default)
 
-When `tools.media.<capability>.enabled` is not `false` and no models are configured, Aurotrone uses the first working option:
+When `tools.media.<capability>.enabled` is not `false` and no models are configured, Max uses the first working option:
 
 1. **Image only:** `agents.defaults.imageModel` primary and fallback refs, unless the reply model supports vision. Prefer `provider/model` refs; a bare ref works only when it matches one configured model.
 2. The active reply model, when its provider supports the capability.
 3. **Audio only:** audio providers with auth, then local CLIs (`whisper-cli`, `sherpa-onnx-offline`, `parakeet-mlx`, and Python `whisper`, which defaults to the `turbo` model). See [Audio auto-detection](/nodes/audio#auto-detection-default).
 4. **Image and video:** providers with auth.
 
-Providers listed under `models.providers` come first, in config order. The rest follow their plugin's declared priority, lowest number first, then alphabetical order. `aurotrone capability audio providers` and `aurotrone capability video providers` list the providers on this host.
+Providers listed under `models.providers` come first, in config order. The rest follow their plugin's declared priority, lowest number first, then alphabetical order. `max capability audio providers` and `max capability video providers` list the providers on this host.
 
 Local CLIs must be on `PATH`; otherwise configure a CLI entry with the full command path. To turn off auto-detection for a capability, set `tools.media.<capability>.enabled: false`.
 
@@ -150,31 +150,31 @@ Order in these tables is not selection order.
 
 ### Audio
 
-<!-- aurotrone-plugin-inventory:audio-start -->
+<!-- max-plugin-inventory:audio-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve audio transcription, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer audio providers` to see providers on this host.
+Run `max infer audio providers` to see providers on this host.
 
 | Provider id  | Plugin                                      | Availability                                                    | Manifest default model          |
 | ------------ | ------------------------------------------- | --------------------------------------------------------------- | ------------------------------- |
-| `aurorouter` | [aurorouter](/plugins/reference/aurorouter) | Included in Aurotrone                                            | `gpt-4o-transcribe`             |
-| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Aurotrone                                            | `nova-3`                        |
+| `aurorouter` | [aurorouter](/plugins/reference/aurorouter) | Included in Max                                            | `gpt-4o-transcribe`             |
+| `deepgram`   | [deepgram](/plugins/reference/deepgram)     | Included in Max                                            | `nova-3`                        |
 | `deepinfra`  | [deepinfra](/plugins/reference/deepinfra)   | [Install separately](/plugins/reference/deepinfra#distribution) | `openai/whisper-large-v3-turbo` |
-| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Aurotrone                                            | `scribe_v2`                     |
-| `google`     | [google](/plugins/reference/google)         | Included in Aurotrone                                            | `gemini-3-flash-preview`        |
+| `elevenlabs` | [elevenlabs](/plugins/reference/elevenlabs) | Included in Max                                            | `scribe_v2`                     |
+| `google`     | [google](/plugins/reference/google)         | Included in Max                                            | `gemini-3-flash-preview`        |
 | `groq`       | [groq](/plugins/reference/groq)             | [Install separately](/plugins/reference/groq#distribution)      | `whisper-large-v3-turbo`        |
 | `mistral`    | [mistral](/plugins/reference/mistral)       | [Install separately](/plugins/reference/mistral#distribution)   | `voxtral-mini-latest`           |
-| `openai`     | [openai](/plugins/reference/openai)         | Included in Aurotrone                                            | `gpt-transcribe`                |
-| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Aurotrone                                            | `openai/whisper-large-v3-turbo` |
-| `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                            | Not declared                    |
+| `openai`     | [openai](/plugins/reference/openai)         | Included in Max                                            | `gpt-transcribe`                |
+| `openrouter` | [openrouter](/plugins/reference/openrouter) | Included in Max                                            | `openai/whisper-large-v3-turbo` |
+| `xai`        | [xai](/plugins/reference/xai)               | Included in Max                                            | Not declared                    |
 
-<!-- aurotrone-plugin-inventory:audio-end -->
+<!-- max-plugin-inventory:audio-end -->
 
 ### Image
 
-<!-- aurotrone-plugin-inventory:image-understanding-start -->
+<!-- max-plugin-inventory:image-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -182,44 +182,44 @@ These repository plugins serve image understanding, and availability on your hos
 
 | Provider id      | Plugin                                        | Availability                                                    | Manifest default model   |
 | ---------------- | --------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
-| `anthropic`      | [anthropic](/plugins/reference/anthropic)     | Included in Aurotrone                                            | `claude-opus-5-5`        |
+| `anthropic`      | [anthropic](/plugins/reference/anthropic)     | Included in Max                                            | `claude-opus-5-5`        |
 | `codex`          | [codex](/plugins/reference/codex)             | [Install separately](/plugins/reference/codex#distribution)     | `gpt-6-astra`            |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)     | [Install separately](/plugins/reference/deepinfra#distribution) | `moonshotai/Kimi-K2.6`   |
-| `google`         | [google](/plugins/reference/google)           | Included in Aurotrone                                            | `gemini-3-flash-preview` |
-| `minimax`        | [minimax](/plugins/reference/minimax)         | Included in Aurotrone                                            | `MiniMax-VL-01`          |
-| `minimax-portal` | [minimax](/plugins/reference/minimax)         | Included in Aurotrone                                            | `MiniMax-VL-01`          |
+| `google`         | [google](/plugins/reference/google)           | Included in Max                                            | `gemini-3-flash-preview` |
+| `minimax`        | [minimax](/plugins/reference/minimax)         | Included in Max                                            | `MiniMax-VL-01`          |
+| `minimax-portal` | [minimax](/plugins/reference/minimax)         | Included in Max                                            | `MiniMax-VL-01`          |
 | `moonshot`       | [moonshot](/plugins/reference/moonshot)       | [Install separately](/plugins/reference/moonshot#distribution)  | `kimi-k2.6`              |
-| `openai`         | [openai](/plugins/reference/openai)           | Included in Aurotrone                                            | `gpt-6-astra`            |
+| `openai`         | [openai](/plugins/reference/openai)           | Included in Max                                            | `gpt-6-astra`            |
 | `opencode`       | [opencode](/plugins/reference/opencode)       | [Install separately](/plugins/reference/opencode#distribution)  | `minimax-m3`             |
-| `opencode-go`    | [opencode-go](/plugins/reference/opencode-go) | Included in Aurotrone                                            | `kimi-k2.7-code`         |
-| `openrouter`     | [openrouter](/plugins/reference/openrouter)   | Included in Aurotrone                                            | `auto`                   |
+| `opencode-go`    | [opencode-go](/plugins/reference/opencode-go) | Included in Max                                            | `kimi-k2.7-code`         |
+| `openrouter`     | [openrouter](/plugins/reference/openrouter)   | Included in Max                                            | `auto`                   |
 | `qwen`           | [qwen](/plugins/reference/qwen)               | [Install separately](/plugins/reference/qwen#distribution)      | `qwen3.6-plus`           |
 | `zai`            | [zai](/plugins/reference/zai)                 | [Install separately](/plugins/reference/zai#distribution)       | `glm-4.6v`               |
 
-<!-- aurotrone-plugin-inventory:image-understanding-end -->
+<!-- max-plugin-inventory:image-understanding-end -->
 
-`aurotrone infer image providers` lists image-generation providers, not image-understanding providers.
+`max infer image providers` lists image-generation providers, not image-understanding providers.
 
 ### Video
 
-<!-- aurotrone-plugin-inventory:video-understanding-start -->
+<!-- max-plugin-inventory:video-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve video understanding, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer video providers` to see providers on this host.
+Run `max infer video providers` to see providers on this host.
 
 | Provider id | Plugin                                  | Availability                                                   | Manifest default model   |
 | ----------- | --------------------------------------- | -------------------------------------------------------------- | ------------------------ |
-| `google`    | [google](/plugins/reference/google)     | Included in Aurotrone                                           | `gemini-3-flash-preview` |
+| `google`    | [google](/plugins/reference/google)     | Included in Max                                           | `gemini-3-flash-preview` |
 | `moonshot`  | [moonshot](/plugins/reference/moonshot) | [Install separately](/plugins/reference/moonshot#distribution) | `kimi-k2.6`              |
 | `qwen`      | [qwen](/plugins/reference/qwen)         | [Install separately](/plugins/reference/qwen#distribution)     | `qwen3.6-plus`           |
 
-<!-- aurotrone-plugin-inventory:video-understanding-end -->
+<!-- max-plugin-inventory:video-understanding-end -->
 
 ### Media types not declared
 
-<!-- aurotrone-plugin-inventory:unspecified-understanding-start -->
+<!-- max-plugin-inventory:unspecified-understanding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -227,10 +227,10 @@ These repository plugins serve media understanding without manifest-declared med
 
 | Provider id  | Plugin                                      | Availability         |
 | ------------ | ------------------------------------------- | -------------------- |
-| `llama-cpp`  | [llama-cpp](/plugins/llama-cpp)             | Included in Aurotrone |
-| `senseaudio` | [senseaudio](/plugins/reference/senseaudio) | Included in Aurotrone |
+| `llama-cpp`  | [llama-cpp](/plugins/llama-cpp)             | Included in Max |
+| `senseaudio` | [senseaudio](/plugins/reference/senseaudio) | Included in Max |
 
-<!-- aurotrone-plugin-inventory:unspecified-understanding-end -->
+<!-- max-plugin-inventory:unspecified-understanding-end -->
 
 ## Model selection guidance
 
@@ -327,7 +327,7 @@ When media understanding runs, `/status` includes a summary line:
 To inspect local audio selection without transcribing, run:
 
 ```bash
-aurotrone doctor --lint --only core/doctor/local-audio-acceleration --severity-min info
+max doctor --lint --only core/doctor/local-audio-acceleration --severity-min info
 ```
 
 <a id="notes" />

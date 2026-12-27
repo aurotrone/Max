@@ -45,7 +45,7 @@ async function mount(overrides: Partial<ChatDetailsProps> = {}, context?: Applic
     { wrapper: context ? createSolidApplicationContextProvider(context).wrapper : undefined },
   );
   const element = await waitForSolid(() => {
-    const host = view.container.querySelector("aurotrone-chat-details-session");
+    const host = view.container.querySelector("max-chat-details-session");
     expect(host).not.toBeNull();
     return host!;
   });
@@ -247,7 +247,7 @@ it("keeps compaction busy until the owning request settles and uses the current 
       },
     }),
   );
-  const element = view.container.querySelector("aurotrone-chat-context-panel")!;
+  const element = view.container.querySelector("max-chat-context-panel")!;
   await element.updateComplete;
   await waitForSolid(() =>
     expect(element.querySelector<HTMLButtonElement>(".chat-context__compact")?.disabled).toBe(
@@ -367,12 +367,12 @@ it("uses the current PR renderer and preserves CI session identity and branch di
     expect(element.querySelector(".chat-pr__title")?.textContent).toBe("A compact PR title"),
   );
   const link = element.querySelector(".chat-pr__link")!;
-  expect(link.getAttribute("href")).toBe("https://github.com/aurotrone/aurotrone/pull/103469");
-  expect(element.querySelector("aurotrone-chat-ci-automation")).toBeNull();
+  expect(link.getAttribute("href")).toBe("https://github.com/max/Max/pull/103469");
+  expect(element.querySelector("max-chat-ci-automation")).toBeNull();
   element.querySelector<HTMLButtonElement>(".chat-pr__actions button")!.click();
   flush();
   const menu = element.querySelector(".chat-pr__actions")!;
-  for (const fact of ["aurotrone/aurotrone", "#103469", "Open", "+84", "−41"]) {
+  for (const fact of ["max/Max", "#103469", "Open", "+84", "−41"]) {
     expect(menu.textContent).toContain(fact);
   }
   await waitForSolid(() =>
@@ -382,15 +382,15 @@ it("uses the current PR renderer and preserves CI session identity and branch di
   await vi.dynamicImportSettled();
   await waitForSolid(() =>
     expect(
-      element.querySelector('aurotrone-chat-ci-automation input[type="checkbox"]'),
+      element.querySelector('max-chat-ci-automation input[type="checkbox"]'),
     ).not.toBeNull(),
   );
-  const automation = element.querySelector("aurotrone-chat-ci-automation");
+  const automation = element.querySelector("max-chat-ci-automation");
   expect(automation).toHaveProperty("sessionId", "incarnation-7");
   expect(automation).toHaveProperty("presented", true);
   menu.querySelector<HTMLButtonElement>("button")!.click();
   await waitForSolid(() => expect(automation).toHaveProperty("presented", false));
-  expect(element.querySelector("aurotrone-chat-ci-automation")).toBe(automation);
+  expect(element.querySelector("max-chat-ci-automation")).toBe(automation);
   await updateDetails(element, {
     pullRequests: [],
     pullRequestsBranch: sessionBranch(),
@@ -572,8 +572,8 @@ it("shows live environment facts without duplicating composer context", async ()
 });
 
 it.each([
-  "/home/private-user/.aurotrone/workspace/",
-  "C:\\Users\\private-user\\.aurotrone\\workspace\\",
+  "/home/private-user/.max/workspace/",
+  "C:\\Users\\private-user\\.max\\workspace\\",
 ])("keeps an unlabelled workspace's private parent path out of Details: %s", async (root) => {
   const element = await mount({
     detailsWorkspace: { root, label: null, branch: "feature/details" },
@@ -780,10 +780,10 @@ it("keeps local Changes after publication and accepts a confirmed clean working 
         requestId: "published",
         status: "published",
         publisher: { source: "system-configured", accountId: 1, login: "system-bot" },
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         branch: branch.branch,
         headCommit: "a".repeat(40),
-        url: "https://github.com/aurotrone/aurotrone/pull/44",
+        url: "https://github.com/max/Max/pull/44",
       },
     }),
   });

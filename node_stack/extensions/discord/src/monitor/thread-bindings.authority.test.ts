@@ -1,16 +1,16 @@
 import { ChannelType } from "discord-api-types/v10";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateSyncKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as discordRest from "../internal/rest.js";
 import { getDiscordRuntime } from "../runtime.js";

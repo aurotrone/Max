@@ -9,14 +9,14 @@ import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-reade
 import { reconstructAgentDeletionJournal } from "../state/agent-deletion-journal-recovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { countBlockingSessionSqliteIssues } from "./doctor-session-sqlite-types.js";
 import {
   jsonl,
@@ -29,7 +29,7 @@ import { expectMissing } from "./doctor-session-sqlite.publication-spies.test-su
 import { writeState } from "./doctor-session-sqlite.test-support.js";
 
 it("receipts indexless configured history and archives retired history while a plugin is pending", async () => {
-  await withAurotroneTestState({ label: "indexless-deferred-fleet" }, async (state) => {
+  await withMaxTestState({ label: "indexless-deferred-fleet" }, async (state) => {
     const f = await seedRetainedSource(state, "default", "codex");
     const { cfg, storePath } = f;
     cfg.agents = { entries: { main: {}, active: {} } };
@@ -137,7 +137,7 @@ it("receipts indexless configured history and archives retired history while a p
 it.each(["missing", "reconstructed-then-missing"] as const)(
   "preserves conflicting retained sources while deletion history is %s",
   async (history) => {
-    await withAurotroneTestState({ label: `r16-recover-${history}` }, async (state) => {
+    await withMaxTestState({ label: `r16-recover-${history}` }, async (state) => {
       const f = await seedRetainedSource(state);
       const { cfg, storePath } = f;
       const imported = await f.run();
@@ -153,8 +153,8 @@ it.each(["missing", "reconstructed-then-missing"] as const)(
         .replace('"content":"kept"', '"content":"conflict-after-hold"');
       fs.writeFileSync(transcript, changed);
       const indexBefore = fs.readFileSync(storePath);
-      await closeAurotroneAgentDatabasesAsync();
-      runAurotroneStateWriteTransaction(
+      await closeMaxAgentDatabasesAsync();
+      runMaxStateWriteTransaction(
         (database) => {
           database.db.exec("DROP TABLE agent_deletion_journal");
           if (history !== "missing") {
@@ -187,7 +187,7 @@ it.each(["missing", "reconstructed-then-missing"] as const)(
         });
         expect(recovered.targets.flatMap((target) => target.issues)).toContainEqual({
           code: "plugin_migration_source_retained",
-          message: expect.stringContaining("aurotrone doctor --fix"),
+          message: expect.stringContaining("max doctor --fix"),
         });
         expect(
           recovered.targets.every((target) => countBlockingSessionSqliteIssues(target) === 0),
@@ -202,13 +202,13 @@ it.each(["missing", "reconstructed-then-missing"] as const)(
 );
 
 it("holds an existing unconfigured database before importing legacy sessions with unknown history", async () => {
-  await withAurotroneTestState({ label: "existing-database-unknown-history" }, async (state) => {
-    openAurotroneStateDatabase({ env: state.env });
+  await withMaxTestState({ label: "existing-database-unknown-history" }, async (state) => {
+    openMaxStateDatabase({ env: state.env });
     const sessionsDir = state.sessionsDir("retained");
     const agentDir = state.agentDir("retained");
     fs.mkdirSync(sessionsDir, { recursive: true });
-    const sqlitePath = path.join(agentDir, "aurotrone-agent.sqlite");
-    const database = openAurotroneAgentDatabase({
+    const sqlitePath = path.join(agentDir, "max-agent.sqlite");
+    const database = openMaxAgentDatabase({
       agentId: "retained",
       path: sqlitePath,
       env: state.env,
@@ -216,7 +216,7 @@ it("holds an existing unconfigured database before importing legacy sessions wit
     database.db.exec(
       "CREATE TABLE retained_content (value TEXT); INSERT INTO retained_content VALUES ('keep');",
     );
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     const storePath = path.join(sessionsDir, "sessions.json");
     const transcriptPath = path.join(sessionsDir, "legacy-kept.jsonl");
     fs.writeFileSync(

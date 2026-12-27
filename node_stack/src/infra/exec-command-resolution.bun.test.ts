@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
 it
-  .runIf(process.platform !== "win32" && process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1")
+  .runIf(process.platform !== "win32" && process.env.MAX_TEST_BUN_LAUNCHER === "1")
   .each([true, false])(
   "preserves physical executable identity and native policy (addons=%s)",
   (addons) => {
@@ -16,7 +16,7 @@ it
       [
         "--no-install",
         ...(addons ? [] : ["--no-addons"]),
-        "--conditions=aurotrone-custom",
+        "--conditions=max-custom",
         fileURLToPath(new URL("./exec-command-resolution.bun.test-support.ts", import.meta.url)),
         home,
         String(addons),
@@ -31,7 +31,7 @@ it
           HOME: home,
           USERPROFILE: home,
           TMPDIR: home,
-          AUROTRONE_STATE_DIR: home,
+          MAX_STATE_DIR: home,
           FS_SAFE_NATIVE_MODE: "auto",
         },
       },

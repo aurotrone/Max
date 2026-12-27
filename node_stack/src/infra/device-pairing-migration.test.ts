@@ -13,7 +13,7 @@ import { getPairedDevice as getDevice, listDevicePairing } from "./device-pairin
 import { migrateLegacyNodePairingStore } from "./node-pairing-migration.js";
 
 const suiteRootTracker = createSuiteTempRootTracker({
-  prefix: "aurotrone-device-pairing-migration-",
+  prefix: "max-device-pairing-migration-",
 });
 
 let baseDir: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AgentDefaultsBaseSchema } from "../config/zod-schema.agent-defaults-base.js";
 import { isDecisionAssistanceEligible } from "./decision-assistance.js";
 
@@ -23,7 +23,7 @@ describe("Decision assistance foundation", () => {
   });
 
   it("preserves global inheritance and empty agent overrides through opt-out and model changes", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: AgentDefaultsBaseSchema.parse({
           experimental: { decisionAssistance: true },

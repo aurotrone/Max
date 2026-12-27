@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import type { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { sqliteReaderDatabasePathKey } from "../../infra/sqlite-reader-lifecycle.js";
@@ -10,12 +10,12 @@ import { observeSqliteWalPeriodicWork } from "../../infra/sqlite-wal-scheduler.t
 import { configureSqliteWalMaintenance } from "../../infra/sqlite-wal.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { drainAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { closeCachedMaxAgentDatabase } from "../../state/max-agent-db-lifecycle.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { drainAgentDatabaseResources } from "../../state/max-agent-db-resources.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { withSqliteSessionPageReclamation } from "./session-accessor.sqlite-page-reclamation.js";
@@ -27,12 +27,12 @@ import {
   getBudgetKickState,
 } from "./session-history-budget-state.js";
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-reclamation-wal-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "max-reclamation-wal-");
 
 function createFixture() {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make() };
+  const env = { MAX_STATE_DIR: tempDirs.make() };
   const options = { agentId: "main", env };
-  const database = agentDb.openAurotroneAgentDatabase(options);
+  const database = agentDb.openMaxAgentDatabase(options);
   return {
     database,
     databaseOptions: { ...options, path: database.path },
@@ -140,7 +140,7 @@ test.each(["reclaim", "resource-close", "shared-state-close"] as const)(
       expect(ordering).toEqual(["archive-start", "archive-complete", "following-writer"]);
       expect(parentReclaim).not.toHaveBeenCalled();
       if (recovery !== "reclaim") {
-        closeCachedAurotroneAgentDatabase(database);
+        closeCachedMaxAgentDatabase(database);
         expect(database.db.isOpen).toBe(false);
         const deferredCheckpoint = budget.checkpointBlocked;
         assert(deferredCheckpoint);
@@ -156,9 +156,9 @@ test.each(["reclaim", "resource-close", "shared-state-close"] as const)(
           reader.close();
           expect(budget.checkpointBlocked).toBe(deferredCheckpoint);
           if (recovery === "shared-state-close") {
-            const { admission } = captureAurotroneStateWorkerContext({ env: databaseOptions.env });
+            const { admission } = captureMaxStateWorkerContext({ env: databaseOptions.env });
             admission.assertCurrent();
-            closing = closeAurotroneStateDatabaseByPathAsync(admission.databasePath);
+            closing = closeMaxStateDatabaseByPathAsync(admission.databasePath);
             expect(() => admission.assertCurrent()).toThrow("admission is closed");
           } else {
             closing = drainAgentDatabaseResources(
@@ -276,12 +276,12 @@ test("periodic vacuum waits for an admitted reclamation to settle", async () => 
     expect(maintenanceAdmissions.every((request) => request.nativeSettled)).toBe(true);
     const calls = execSpy.mock.calls;
     expect(calls.filter(([sql]) => sql.startsWith("PRAGMA incremental_vacuum("))).toEqual([]);
-    expect(agentDb.getAurotroneAgentDatabaseIfOpen(databaseOptions)?.db === database.db).toBe(true);
+    expect(agentDb.getMaxAgentDatabaseIfOpen(databaseOptions)?.db === database.db).toBe(true);
     await maintenance.stop();
     maintenance.close({ checkpointMode: "PASSIVE" });
-    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
     expect(reclamationWorker?.threadId).toBe(-1);
-    const remaining = withAurotroneAgentDatabaseReadOnly(
+    const remaining = withMaxAgentDatabaseReadOnly(
       ({ db }) => Number(db.prepare("PRAGMA freelist_count").get()?.freelist_count),
       databaseOptions,
     );
@@ -295,6 +295,6 @@ test("periodic vacuum waits for an admitted reclamation to settle", async () => 
     if (database.db.isOpen) {
       maintenance.close({ checkpointMode: "PASSIVE" });
     }
-    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
   }
 }, 20_000);

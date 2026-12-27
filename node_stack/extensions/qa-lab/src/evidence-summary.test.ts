@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import {
   QA_EVIDENCE_SUMMARY_KIND,
@@ -171,9 +171,9 @@ describe("evidence summary", () => {
       ],
       channelDriver: "local-shim",
       env: {
-        AUROTRONE_QA_CHANNEL_DRIVER: "local-shim",
-        AUROTRONE_QA_REF: "abc123",
-        AUROTRONE_QA_PROFILE: "experimental-profile",
+        MAX_QA_CHANNEL_DRIVER: "local-shim",
+        MAX_QA_REF: "abc123",
+        MAX_QA_PROFILE: "experimental-profile",
       } as NodeJS.ProcessEnv,
       generatedAt: "2026-06-07T12:00:00.000Z",
     });
@@ -313,7 +313,7 @@ describe("evidence summary", () => {
       "explicit synthetic driver ignores requested environment metadata",
       "telegram",
       "qa-channel",
-      { AUROTRONE_QA_CHANNEL_DRIVER: "live" },
+      { MAX_QA_CHANNEL_DRIVER: "live" },
       "qa-channel",
       false,
     ],
@@ -370,7 +370,7 @@ describe("evidence summary", () => {
         { kind: "runner-result", path: "vitest-results/runtime-boundary.vitest.json" },
       ],
       env: {
-        AUROTRONE_QA_REF: "abc123",
+        MAX_QA_REF: "abc123",
       } as NodeJS.ProcessEnv,
       generatedAt: "2026-06-07T12:06:00.000Z",
       primaryModel: "mock-openai/gpt-5.6-luna",
@@ -523,7 +523,7 @@ describe("evidence summary", () => {
       ],
       channelId: "qa-channel",
       env: {
-        AUROTRONE_QA_PROFILE: "experimental-profile",
+        MAX_QA_PROFILE: "experimental-profile",
       } as NodeJS.ProcessEnv,
       generatedAt: "2026-06-07T12:09:00.000Z",
       primaryModel: "mock-openai/gpt-5.6-luna",
@@ -794,7 +794,7 @@ describe("occurrence evidence", () => {
           source: { ref: "source-B", integrity: "source-digest-B" },
           package: {
             kind: "npm-package",
-            spec: "aurotrone",
+            spec: "max",
             version: "2026.9.1",
             integrity: "sha512-installed",
           },

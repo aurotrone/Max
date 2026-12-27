@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveExecApprovalRequestAllowedDecisions,
   type ExecApprovalRequestPayload,
@@ -15,10 +15,10 @@ import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../../state/max-state-db-async-lifecycle.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureGatewayAuthPolicy } from "../auth-policy.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import type { ExecApprovalManagerOptions } from "../exec-approval-manager.types.js";
@@ -34,9 +34,9 @@ import {
 import { createExecApprovalHandlers } from "./exec-approval.js";
 import { createPluginApprovalHandlers } from "./plugin-approval.js";
 
-let sharedState: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+let sharedState: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
 beforeAll(async () => {
-  sharedState = await createAurotroneTestState({ label: "approval-request-custody" });
+  sharedState = await createMaxTestState({ label: "approval-request-custody" });
 });
 beforeEach(() => sharedState?.applyEnv());
 afterEach(() => {
@@ -52,7 +52,7 @@ async function createFixture(
   onLifecycle?: ExecApprovalManagerOptions<ExecApprovalRequestPayload>["onLifecycle"],
 ) {
   const databaseOptions = { env: state.env };
-  openAurotroneStateDatabase(databaseOptions);
+  openMaxStateDatabase(databaseOptions);
   const runtimeEpoch = id.startsWith("request-custody-")
     ? "request-custody-test"
     : id.startsWith("worker-refusal-")
@@ -104,7 +104,7 @@ async function createFixture(
 function configure(
   invocation: ReturnType<typeof createApprovalInvocation>,
   client: ReturnType<typeof createClient>,
-  initialConfig: AurotroneConfig = {},
+  initialConfig: MaxConfig = {},
 ) {
   let currentConfig = initialConfig;
   setRuntimeConfigSnapshot(initialConfig);
@@ -113,14 +113,14 @@ function configure(
     verifiedIdentity: "reviewer@example.test",
   });
   invocation.context.getRuntimeConfig = () => currentConfig;
-  return (config: AurotroneConfig) => {
+  return (config: MaxConfig) => {
     currentConfig = config;
     setRuntimeConfigSnapshot(config);
     publishOperatorRoleConfigChange(invocation.context);
   };
 }
 
-const unrelatedAgentConfig: AurotroneConfig = {
+const unrelatedAgentConfig: MaxConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -243,13 +243,13 @@ it.each([
     },
     native ? { sessionMutationCommitGuard: nativeGuard } : {},
   );
-  const initialConfig: AurotroneConfig = {};
+  const initialConfig: MaxConfig = {};
   const publishConfig = configure(invocation, client, initialConfig);
   const changeConfig = (change: string) => {
-    const identity = (email: string): AurotroneConfig => ({
+    const identity = (email: string): MaxConfig => ({
       gateway: { auth: { identityScopes: { [email]: ["operator.approvals"] } } },
     });
-    const configs: Record<string, AurotroneConfig> = {
+    const configs: Record<string, MaxConfig> = {
       "config-unrelated": { ...initialConfig, messages: { ackReaction: "ok" } },
       "config-unrelated-agent": unrelatedAgentConfig,
       "transport-unrelated-agent": unrelatedAgentConfig,

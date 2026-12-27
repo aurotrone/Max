@@ -2,7 +2,7 @@ import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { resolveSharedMainAuthLoginTarget } from "../../agents/auth-profiles/shared-login-target.js";
 import { normalizeProviderId } from "../../agents/model-ref-shared.js";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/config.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../config/config.js";
 import { resolveProviderMatch } from "../../plugins/provider-auth-choice-helpers.js";
 import { resolvePluginProvidersCore } from "../../plugins/providers.runtime.js";
 import {
@@ -35,12 +35,12 @@ export function resolveRequestedLoginProviderOrThrow(
     .toSorted((a, b) => a.localeCompare(b));
   const availableText = available.length > 0 ? available.join(", ") : "(none)";
   throw new Error(
-    `Unknown provider "${requested}". Loaded providers: ${availableText}. Verify plugins via \`${formatCliCommand("aurotrone plugins list --json")}\`.`,
+    `Unknown provider "${requested}". Loaded providers: ${availableText}. Verify plugins via \`${formatCliCommand("max plugins list --json")}\`.`,
   );
 }
 
 export type ResolvedModelsAuthContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configSnapshot: ConfigFileSnapshot;
   agentId: string;
   sharedCredentials: boolean;
@@ -52,7 +52,7 @@ export type ResolvedModelsAuthContext = {
 export async function resolveModelsAuthContext(params?: {
   requestedProvider?: string;
   rawAgentId?: string | null;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   ownerPluginId?: string;
 }): Promise<ResolvedModelsAuthContext> {
   const configSnapshot = await loadValidConfigSnapshotOrThrow();

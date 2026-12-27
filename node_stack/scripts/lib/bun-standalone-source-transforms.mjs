@@ -2,21 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 
 const deferredOutputPlugins = new Set([
-  "aurotrone:compact-module-labels",
-  "aurotrone:empty-runtime-chunks",
-  "aurotrone:inventory-sdk-paths",
-  "aurotrone:retained-doctor-chunks",
-  "aurotrone:gateway-run-chunk-metadata",
-  "aurotrone:runtime-dependency-ownership",
-  "aurotrone:worker-deploy",
-  "aurotrone:standalone-source-module-urls",
+  "max:compact-module-labels",
+  "max:empty-runtime-chunks",
+  "max:inventory-sdk-paths",
+  "max:retained-doctor-chunks",
+  "max:gateway-run-chunk-metadata",
+  "max:runtime-dependency-ownership",
+  "max:worker-deploy",
+  "max:standalone-source-module-urls",
 ]);
 const sourceHooks = new Set(["resolveId", "load", "transform"]);
 const pluginFields = new Set(["name", "configureVitest"]);
 const startupPlugins = new Set([
-  "aurotrone:fs-safe-windows-helper",
-  "aurotrone:worker-deploy",
-  "aurotrone:worker-startup-chunks",
+  "max:fs-safe-windows-helper",
+  "max:worker-deploy",
+  "max:worker-startup-chunks",
 ]);
 
 async function flattenPlugins(value) {
@@ -42,8 +42,8 @@ export async function classifyStandaloneSourcePlugins(config) {
         pluginFields.has(key) ||
         sourceHooks.has(key) ||
         (key === "buildStart" && startupPlugins.has(plugin.name)) ||
-        (key === "buildEnd" && plugin.name === "aurotrone:worker-startup-chunks") ||
-        (key === "moduleParsed" && plugin.name === "aurotrone:runtime-build-inputs")
+        (key === "buildEnd" && plugin.name === "max:worker-startup-chunks") ||
+        (key === "moduleParsed" && plugin.name === "max:runtime-build-inputs")
       ) {
         continue;
       }
@@ -524,7 +524,7 @@ export function createStandaloneSourceTransforms({
 
   function context(plugin, config, emissions) {
     const api = {
-      meta: { aurotroneStandaloneSource: true },
+      meta: { maxStandaloneSource: true },
       parse(code, options = {}) {
         return programOf(parse, code, options.filename);
       },
@@ -679,7 +679,7 @@ export function createStandaloneSourceTransforms({
         edits.push({
           start: node.start,
           end: node.end,
-          value: `new URL(${JSON.stringify(record.runtimePath)}, globalThis.__aurotroneStandaloneRootUrl).href`,
+          value: `new URL(${JSON.stringify(record.runtimePath)}, globalThis.__maxStandaloneRootUrl).href`,
         });
         return;
       }

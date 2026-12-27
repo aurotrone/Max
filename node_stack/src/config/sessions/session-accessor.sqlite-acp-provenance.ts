@@ -10,12 +10,12 @@ import {
   type LegacyAcpMigrationSource,
 } from "../../infra/legacy-acp-migration-source.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   ensureLegacyAcpMigrationProvenanceColumn,
   hasLegacyAcpMigrationProvenanceColumn,
-} from "../../state/aurotrone-agent-legacy-acp-schema.js";
+} from "../../state/max-agent-legacy-acp-schema.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import {
   getSessionKysely,
@@ -58,7 +58,7 @@ export function readLegacyAcpMigrationContextInDatabase(
 
 export function readLegacyAcpMigrationContext(scope: SessionEntryReadScope) {
   const resolved = resolveSqliteScope(scope);
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) => readLegacyAcpMigrationContextInDatabase(database, resolved.sessionKey),
     toDatabaseOptions(resolved),
   );
@@ -124,7 +124,7 @@ function retainLegacyAcpMigrationSourcesJson(
 }
 
 export function prepareLegacyAcpMigrationSourcesForEntryWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
   previousEntry: SessionEntry | undefined,
@@ -152,8 +152,8 @@ export function prepareLegacyAcpMigrationSourcesForEntryWrite(
 }
 
 export function copyLegacyAcpMigrationSourcesForRepair(
-  source: Pick<AurotroneAgentDatabase, "db">,
-  destination: AurotroneAgentDatabase,
+  source: Pick<MaxAgentDatabase, "db">,
+  destination: MaxAgentDatabase,
   sourceKeys: readonly string[],
   canonicalKey: string,
 ): void {

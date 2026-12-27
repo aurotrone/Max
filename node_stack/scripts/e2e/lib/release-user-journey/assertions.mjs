@@ -20,17 +20,17 @@ import { assertFileContainsText, readJson } from "../release-assertion-files.mjs
 
 function clickClackHttpTimeoutMs() {
   return readPositiveInt(
-    process.env.AUROTRONE_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS,
+    process.env.MAX_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS,
     5000,
-    "AUROTRONE_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS",
+    "MAX_RELEASE_USER_JOURNEY_HTTP_TIMEOUT_MS",
   );
 }
 
 function clickClackHttpBodyMaxBytes() {
   return readPositiveInt(
-    process.env.AUROTRONE_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES,
+    process.env.MAX_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES,
     1024 * 1024,
-    "AUROTRONE_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES",
+    "MAX_RELEASE_USER_JOURNEY_HTTP_BODY_MAX_BYTES",
   );
 }
 
@@ -117,8 +117,8 @@ function pathsEqual(left, right) {
 
 function configPath() {
   return (
-    process.env.AUROTRONE_CONFIG_PATH ??
-    path.join(process.env.HOME ?? "", ".aurotrone", "aurotrone.json")
+    process.env.MAX_CONFIG_PATH ??
+    path.join(process.env.HOME ?? "", ".max", "max.json")
   );
 }
 
@@ -132,14 +132,14 @@ function installRecords() {
 
 function assertOnboard() {
   const home = process.argv[3];
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   const authPath = path.join(stateDir, "agents", "main", "agent", "auth-profiles.json");
-  assert(fs.existsSync(configPath()), "onboard did not write aurotrone.json");
+  assert(fs.existsSync(configPath()), "onboard did not write max.json");
   const stateRaw =
     fs.readFileSync(configPath(), "utf8") +
     (fs.existsSync(authPath) ? fs.readFileSync(authPath, "utf8") : "");
   assert(
-    !stateRaw.includes("sk-aurotrone-release-user-journey"),
+    !stateRaw.includes("sk-max-release-user-journey"),
     "onboard persisted raw OpenAI key",
   );
 }

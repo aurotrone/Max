@@ -66,9 +66,9 @@ runs. Connection errors stay with the Gateway that reported them.
 
 ## When in doubt
 
-Use the CLI flow in [Gateway health](/gateway/health) (`aurotrone status`,
-`aurotrone status --deep`, `aurotrone health --json`) and run
-`aurotrone logs --follow`, filtering for `web-heartbeat` / `web-reconnect`.
+Use the CLI flow in [Gateway health](/gateway/health) (`max status`,
+`max status --deep`, `max health --json`) and run
+`max logs --follow`, filtering for `web-heartbeat` / `web-reconnect`.
 
 ## Related
 

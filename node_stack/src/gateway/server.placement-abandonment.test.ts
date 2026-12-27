@@ -12,14 +12,14 @@ import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-life
 import { readSessionArchiveText } from "../../test/helpers/session-archive.js";
 import { insertRegistryWorktree } from "../agents/worktrees/registry.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { NODE_WORKER_ENVIRONMENT_STOP_COMMAND } from "../infra/node-commands.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
@@ -90,28 +90,28 @@ it.for(cases)(
         },
       },
       async (fixture) => {
-        const state = await createAurotroneTestState({
+        const state = await createMaxTestState({
           label: "placement-abandonment",
           verifyCleanup: fixture.verifyCleanup,
           env: {
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_SKIP_CANVAS_HOST: "1",
-            AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_GMAIL_WATCHER: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_SKIP_CANVAS_HOST: "1",
+            MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+            MAX_SKIP_PROVIDERS: "1",
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
           },
         });
         cleanups.push(async () => {
           if (!gatewayStopped || !childStopped) {
             throw new Error("Placement abandonment fixture still owns Gateway or child state");
           }
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
           await state.cleanup();
         });
         signal.throwIfAborted();
@@ -251,7 +251,7 @@ it.for(cases)(
           "placement-test",
         );
         const token = "placement-test-token";
-        const agentRuntime = { id: "aurotrone" } as const;
+        const agentRuntime = { id: "max" } as const;
         const model = {
           agentRuntime,
           params: { transport: "sse", openaiWsWarmup: false },
@@ -276,7 +276,7 @@ it.for(cases)(
           plugins: { slots: { memory: "none" } },
           tools: { deny: ["*"] },
           gateway: { auth: { mode: "token", token } },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         await state.writeConfig(cfg);
         signal.throwIfAborted();
         const start = async () => {
@@ -329,12 +329,12 @@ it.for(cases)(
           {
             sessionId,
             updatedAt: Date.now(),
-            agentRuntimeOverride: "aurotrone",
+            agentRuntimeOverride: "max",
             worktree: { id: worktreeId, branch: "main", repoRoot: state.workspaceDir },
           },
         );
         signal.throwIfAborted();
-        let database = openAurotroneStateDatabase();
+        let database = openMaxStateDatabase();
         let placements = createWorkerSessionPlacementStore({ database });
         seedAttachedPlacementEnvironment(database, {
           ...owner,
@@ -408,9 +408,9 @@ it.for(cases)(
               recoveryError: "Earlier workspace recovery failed",
             });
           }
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
-          database = openAurotroneStateDatabase();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
+          database = openMaxStateDatabase();
           placements = createWorkerSessionPlacementStore({ database });
           const localPlacement = createDeferred();
           cleanups.push(

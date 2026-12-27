@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Message } from "grammy/types";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelegramCallbackMessageActions } from "./bot-handlers.callback-actions.js";
 import { telegramPlugin } from "./channel.js";

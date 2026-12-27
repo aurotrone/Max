@@ -1,18 +1,18 @@
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { operatorRefusalText } from "aurotrone/plugin-sdk/gateway-config-runtime";
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveAgentDir } from "max/plugin-sdk/agent-runtime";
+import { operatorRefusalText } from "max/plugin-sdk/gateway-config-runtime";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
 import {
   applyModelOverrideWithAuthProfileCompatibility,
   ModelSelectionLockedError,
   prepareAuthProfileProvider,
-} from "aurotrone/plugin-sdk/model-session-runtime";
-import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/model-session-runtime";
+import type { PluginCommandContext } from "max/plugin-sdk/plugin-entry";
 import {
   getSessionEntryAsync,
   prepareSessionEntryPatch,
   resolveStorePath,
   type SessionEntrySourceAuthority,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   isCodexAppServerNativeAuthProfile,
   normalizeCodexAppServerBindingModelProvider,
@@ -45,7 +45,7 @@ type CodexAppServerBindingLookup = Omit<CodexAppServerAuthProfileLookup, "authPr
 
 type PermissionsMode = "default" | "yolo";
 
-const CODEX_CONVERSATION_CONTROL_STATE = Symbol.for("aurotrone.codex.conversationControl");
+const CODEX_CONVERSATION_CONTROL_STATE = Symbol.for("max.codex.conversationControl");
 
 function getActiveTurns(): Map<string, ActiveTurn> {
   return resolveGlobalMap<string, ActiveTurn>(CODEX_CONVERSATION_CONTROL_STATE);
@@ -349,7 +349,7 @@ export function formatPermissionsMode(
 
 function requirePreparedThreadBinding(binding: CodexAppServerThreadBinding | undefined) {
   if (!binding?.threadId) {
-    throw new Error("No Codex thread is attached to this Aurotrone session yet.");
+    throw new Error("No Codex thread is attached to this Max session yet.");
   }
   return binding;
 }

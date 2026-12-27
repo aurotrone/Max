@@ -23,7 +23,7 @@ test("uses the requested target rather than the staging host", () => {
 test("hides Linux ELF resources from linuxdeploy without changing executable bytes", () => {
   const executable = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0x00, 0xff]);
   const resource = resourceBytes(executable);
-  const prefix = Buffer.from("AUROTRONE-BUN-RUNTIME-V1\n");
+  const prefix = Buffer.from("MAX-BUN-RUNTIME-V1\n");
   assert.notDeepEqual(resource.subarray(0, 4), executable.subarray(0, 4));
   assert.deepEqual(resource.subarray(0, prefix.length), prefix);
   assert.deepEqual(resource.subarray(prefix.length), executable);
@@ -49,7 +49,7 @@ test("accepts only the two explicit desktop runtime flavors", () => {
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 test("runtime-only fixture staging preserves Bun without building the disposable package", { skip: process.platform === "win32" }, (t) => {
-  // aurotrone-temp-dir: allow exercises the real staging CLI without downloading or building a package
+  // max-temp-dir: allow exercises the real staging CLI without downloading or building a package
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "runtime-staging-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const scripts = path.join(root, "apps/linux/scripts");
@@ -63,18 +63,18 @@ test("runtime-only fixture staging preserves Bun without building the disposable
   fs.symlinkSync(fileURLToPath(new URL("../../../scripts/lib/desktop-runtime-plugins.mjs", import.meta.url)), path.join(root, "scripts/lib/desktop-runtime-plugins.mjs"));
   fs.symlinkSync(fileURLToPath(new URL("../../../scripts/lib/bun-standalone-sqlite.mjs", import.meta.url)), path.join(root, "scripts/lib/bun-standalone-sqlite.mjs"));
   const pin = { tag: "test-pin", commit: "a".repeat(40), revision: "test-revision" };
-  fs.writeFileSync(path.join(root, "scripts/lib/aurotrone-bun.json"), JSON.stringify(pin));
+  fs.writeFileSync(path.join(root, "scripts/lib/max-bun.json"), JSON.stringify(pin));
   fs.writeFileSync(path.join(root, "scripts/lib/sqlite-macos.json"), JSON.stringify({ version: "3.53.4" }));
   const bun = Buffer.from('#!/bin/sh\nprintf \'{"version":"3.53.4","extensionLoadingSupported":true,"compileOptions":[]}\\n\'\n');
   fs.writeFileSync(path.join(root, "scripts/synthetic-bun"), bun);
-  fs.writeFileSync(path.join(root, "scripts/stage-aurotrone-bun.sh"), '#!/bin/sh\nmkdir -p "$1/bin"\ncp scripts/synthetic-bun "$1/bin/bun"\nchmod +x "$1/bin/bun"\nprintf "{}" > "$1/bun-manifest.json"\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(root, "scripts/stage-max-bun.sh"), '#!/bin/sh\nmkdir -p "$1/bin"\ncp scripts/synthetic-bun "$1/bin/bun"\nchmod +x "$1/bin/bun"\nprintf "{}" > "$1/bun-manifest.json"\n', { mode: 0o755 });
   fs.writeFileSync(path.join(root, "scripts/build-mac-sqlite.sh"), '#!/bin/sh\nmkdir -p "$2/lib"\nprintf "synthetic sqlite" > "$2/lib/libsqlite3.dylib"\n');
   fs.writeFileSync(path.join(root, "package.json"), '{"version":"0.0.0"}');
-  fs.writeFileSync(path.join(root, "scripts/package-aurotrone-for-docker.mjs"), 'import fs from "node:fs"; fs.writeFileSync("package-build-started", "yes"); throw new Error("package build refused by fixture");');
+  fs.writeFileSync(path.join(root, "scripts/package-max-for-docker.mjs"), 'import fs from "node:fs"; fs.writeFileSync("package-build-started", "yes"); throw new Error("package build refused by fixture");');
   const env = { ...process.env, TAURI_ENV_TARGET_TRIPLE: "x86_64-unknown-linux-gnu" };
   delete env.RELEASE_TAG;
   delete env.RELEASE_SHA;
-  delete env.AUROTRONE_DESKTOP_RUNTIME;
+  delete env.MAX_DESKTOP_RUNTIME;
   execFileSync("git", ["init", "-q", root], { env });
   execFileSync("git", ["-C", root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture", "--allow-empty"], { env });
   const stage = (...args) => spawnSync(process.execPath, [path.join(scripts, "stage-runtime.mjs"), ...args], { cwd: root, env, encoding: "utf8" });
@@ -90,7 +90,7 @@ test("runtime-only fixture staging preserves Bun without building the disposable
   const fixture = stage("--runtime-only");
   assert.equal(fixture.status, 0, fixture.stderr);
   assert.equal(fs.existsSync(path.join(root, "package-build-started")), false);
-  assert.deepEqual(fs.readFileSync(path.join(destination, "bin/bun")), Buffer.concat([Buffer.from("AUROTRONE-BUN-RUNTIME-V1\n"), bun]));
+  assert.deepEqual(fs.readFileSync(path.join(destination, "bin/bun")), Buffer.concat([Buffer.from("MAX-BUN-RUNTIME-V1\n"), bun]));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(destination, "manifest.json"), "utf8")), {
     ...pin, platform: "linux", arch: "x64", files: { "bin/bun": hash(bun) },
     runtime: { flavor: "jit", executable: "bin/bun" },
@@ -100,11 +100,11 @@ test("runtime-only fixture staging preserves Bun without building the disposable
 
   const aot = aotFixture(t);
   fs.writeFileSync(path.join(root, "package.json"), '{"version":"2026.10.7"}');
-  env.AUROTRONE_DESKTOP_RUNTIME = "aot";
-  env.AUROTRONE_DESKTOP_AOT_ARTIFACT = aot.source;
+  env.MAX_DESKTOP_RUNTIME = "aot";
+  env.MAX_DESKTOP_AOT_ARTIFACT = aot.source;
   env.RELEASE_TAG = "v2026.10.7";
   env.RELEASE_SHA = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  assert.notEqual(env.RELEASE_SHA, aot.manifest.aurotrone.commit);
+  assert.notEqual(env.RELEASE_SHA, aot.manifest.max.commit);
   const standalone = stage();
   assert.equal(standalone.status, 0, standalone.stderr);
   assert.equal(fs.existsSync(path.join(root, "package-build-started")), false);
@@ -117,11 +117,11 @@ test("runtime-only fixture staging preserves Bun without building the disposable
   assert.equal(fs.readFileSync(path.join(destination, "manifest.json"), "utf8"), aotManifest);
   delete env.RELEASE_TAG;
   delete env.RELEASE_SHA;
-  fs.writeFileSync(path.join(aot.source, "aurotrone"), "corrupt");
+  fs.writeFileSync(path.join(aot.source, "max"), "corrupt");
   assert.notEqual(stage().status, 0);
   assert.equal(fs.readFileSync(path.join(destination, "manifest.json"), "utf8"), aotManifest);
 
-  env.AUROTRONE_DESKTOP_RUNTIME = "jit";
+  env.MAX_DESKTOP_RUNTIME = "jit";
   env.TAURI_ENV_TARGET_TRIPLE = "aarch64-apple-darwin";
   const macJit = stage("--runtime-only");
   assert.equal(macJit.status, 0, macJit.stderr);
@@ -144,7 +144,7 @@ test("runtime-only fixture staging preserves Bun without building the disposable
 
 
 function aotFixture(t, target = { platform: "linux", arch: "x64" }) {
-  // aurotrone-temp-dir: allow verifies immutable synthetic executable and sidecar publication
+  // max-temp-dir: allow verifies immutable synthetic executable and sidecar publication
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "desktop-aot-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "source");
@@ -159,15 +159,15 @@ function aotFixture(t, target = { platform: "linux", arch: "x64" }) {
     executable.writeUInt32LE(0xfeedfacf, 0);
     executable.writeUInt32LE(0x0100000c, 4);
   }
-  const metadata = Buffer.from('{"name":"aurotrone"}\n');
-  fs.writeFileSync(path.join(source, "aurotrone"), executable);
+  const metadata = Buffer.from('{"name":"max"}\n');
+  fs.writeFileSync(path.join(source, "max"), executable);
   fs.writeFileSync(path.join(source, "runtime/dist/package.json"), metadata);
   const manifest = {
     schemaVersion: 1, mode: "aot", target,
     build: { flavor: "standard" },
-    aurotrone: { version: "2026.10.7", commit: "b".repeat(40) },
+    max: { version: "2026.10.7", commit: "b".repeat(40) },
     bun: { version: "1.4.4", revision: "1.4.4+test", commit: "a".repeat(40) },
-    executable: { path: "aurotrone", sha256: hash(executable) },
+    executable: { path: "max", sha256: hash(executable) },
     runtime: { path: "runtime", sha256: hash(`dist/package.json\0file\0${hash(metadata)}\n`) },
     ...(target.platform === "darwin" ? { macos: { hardenedRuntime: true, entitlements: {} } } : {}),
   };
@@ -182,24 +182,24 @@ for (const arch of ["x64", "arm64"]) {
     const { source, work, manifest, executable, metadata } = aotFixture(t, target);
     const before = fs.readFileSync(path.join(source, "manifest.json"));
     const staged = await stageAotRuntime(work, target, source, "2026.10.7");
-    assert.deepEqual(staged.runtime, { flavor: "aot", executable: "standalone/aurotrone", standalone: manifest });
-    assert.deepEqual(fs.readFileSync(path.join(work, "standalone/aurotrone")), resourceBytes(executable));
+    assert.deepEqual(staged.runtime, { flavor: "aot", executable: "standalone/max", standalone: manifest });
+    assert.deepEqual(fs.readFileSync(path.join(work, "standalone/max")), resourceBytes(executable));
     assert.deepEqual(fs.readFileSync(path.join(work, "standalone/runtime/dist/package.json")), resourceBytes(metadata));
     assert.equal(staged.files["standalone/manifest.json"], hash(before));
-    assert.equal(staged.files["standalone/aurotrone"], manifest.executable.sha256);
+    assert.equal(staged.files["standalone/max"], manifest.executable.sha256);
     assert.equal(staged.files["standalone/runtime/dist/package.json"], hash(metadata));
     assert.deepEqual(fs.readFileSync(path.join(source, "manifest.json")), before);
-    assert.deepEqual(fs.readFileSync(path.join(source, "aurotrone")), executable);
+    assert.deepEqual(fs.readFileSync(path.join(source, "max")), executable);
     assert.equal(fs.existsSync(path.join(work, "package")), false);
   });
 }
 
 test("rejects a corrupt executable or sidecar before writing AOT resources", async (t) => {
   const { source, work, executable, manifest } = aotFixture(t);
-  fs.writeFileSync(path.join(source, "aurotrone"), "corrupt executable");
+  fs.writeFileSync(path.join(source, "max"), "corrupt executable");
   await assert.rejects(stageAotRuntime(work, manifest.target, source, "2026.10.7"), /executable sha256 mismatch/);
   assert.deepEqual(fs.readdirSync(work), []);
-  fs.writeFileSync(path.join(source, "aurotrone"), executable);
+  fs.writeFileSync(path.join(source, "max"), executable);
   fs.writeFileSync(path.join(source, "runtime/dist/package.json"), "corrupt sidecar");
   await assert.rejects(stageAotRuntime(work, manifest.target, source, "2026.10.7"), /sidecar sha256 mismatch/);
   assert.deepEqual(fs.readdirSync(work), []);
@@ -208,7 +208,7 @@ test("rejects a corrupt executable or sidecar before writing AOT resources", asy
 test("rejects a foreign-architecture executable even when its manifest and checksum match", async (t) => {
   const { source, work, executable, manifest, save } = aotFixture(t);
   executable.writeUInt16LE(183, 18);
-  fs.writeFileSync(path.join(source, "aurotrone"), executable);
+  fs.writeFileSync(path.join(source, "max"), executable);
   manifest.executable.sha256 = hash(executable);
   save();
   await assert.rejects(stageAotRuntime(work, manifest.target, source, "2026.10.7"), /architecture differs/);
@@ -240,7 +240,7 @@ test("rejects mismatched AOT identity and unsafe invocation paths", (t) => {
   for (const [field, value, error] of [
     ["mode", "jit", /AOT standalone/],
     ["build", { flavor: "support" }, /JIT support companion/],
-    ["executable", { ...manifest.executable, path: "../aurotrone" }, /beside its manifest/],
+    ["executable", { ...manifest.executable, path: "../max" }, /beside its manifest/],
     ["runtime", { ...manifest.runtime, path: "/runtime" }, /beside its manifest/],
   ]) {
     assert.throws(() => validateAotManifest({ ...manifest, [field]: value }, manifest.target, "2026.10.7"), error);
@@ -257,13 +257,13 @@ test("macOS AOT requires Apple Silicon and a hardened policy without JIT entitle
   }
 });
 
-const signerSubject = "CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US";
+const signerSubject = "CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US";
 // Synthetic PE header in a stored ZIP; no executable code or real runtime is included.
 const archive = Buffer.from("UEsDBBQAAAAAALiRS12hAcWLYAAAAGAAAAAXAAAAYnVuLXdpbmRvd3MteDY0L2J1bi5leGVNWgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAUEUAAGSGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQSwECFAMUAAAAAAC4kUtdoQHFi2AAAABgAAAAFwAAAAAAAAAAAAAAgAEAAAAAYnVuLXdpbmRvd3MteDY0L2J1bi5leGVQSwUGAAAAAAEAAQBFAAAAlQAAAAAA", "base64");
 const executable = archive.subarray(53, 149);
 
 function releaseFixture(t, { expiredChecksumRedirect = false } = {}) {
-  // aurotrone-temp-dir: allow verifies raw runtime resource publication and cleanup
+  // max-temp-dir: allow verifies raw runtime resource publication and cleanup
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "windows-runtime-"));
   t.after(() => fs.rmSync(work, { recursive: true, force: true }));
   const pin = {
@@ -274,7 +274,7 @@ function releaseFixture(t, { expiredChecksumRedirect = false } = {}) {
     } },
   };
   const manifest = {
-    repository: "aurotrone/bun", tag: pin.tag, bun: { commit: pin.commit, revision: pin.revision },
+    repository: "max/bun", tag: pin.tag, bun: { commit: pin.commit, revision: pin.revision },
     assets: [{ target: "windows-x64", os: "windows", arch: "x64", name: pin.artifacts["windows-x64"].asset,
       sha256: hash(archive), executable: { path: pin.artifacts["windows-x64"].executable,
         sha256: hash(executable), authenticodeSigned: true, testOnly: false, signerSubject } }],

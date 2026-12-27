@@ -58,7 +58,7 @@ vi.mock("../../process/exec.js", async (importOriginal) => ({
 vi.mock("../../config/io.js", () => ({
   readConfigFileSnapshotForWrite: vi.fn(async () => ({
     snapshot: await readConfigFileSnapshotMock(),
-    writeOptions: { expectedConfigPath: "/tmp/aurotrone.json" },
+    writeOptions: { expectedConfigPath: "/tmp/max.json" },
   })),
 }));
 vi.mock("../../config/mutate.js", () => ({
@@ -89,7 +89,7 @@ vi.mock("../../commands/daemon-install-helpers.js", () => ({
 }));
 vi.mock("../../daemon/program-args.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../daemon/program-args.js")>()),
-  resolveAurotroneWrapperPath: async (value: string | undefined) => value?.trim() || undefined,
+  resolveMaxWrapperPath: async (value: string | undefined) => value?.trim() || undefined,
 }));
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
@@ -162,7 +162,7 @@ export function setupInstallTests() {
       sourceConfig: { gateway: { mode: "local", auth: { mode: "token" } } },
     });
     resolveGatewayPortMock.mockReturnValue(18789);
-    delete process.env.AUROTRONE_NIX_MODE;
+    delete process.env.MAX_NIX_MODE;
     resolveGatewayAuthMock.mockReset().mockReturnValue({
       mode: "token",
       token: undefined,
@@ -183,7 +183,7 @@ export function setupInstallTests() {
       NODE_EXTRA_CA_CERTS: undefined,
       NODE_USE_SYSTEM_CA: undefined,
     });
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_TOKEN;
   });
 
   afterEach(() => {

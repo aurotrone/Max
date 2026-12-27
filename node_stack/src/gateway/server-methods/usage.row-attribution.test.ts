@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createUsageOverviewBatchBuilder,
   ROW,
@@ -33,7 +33,7 @@ import {
 
 const discovery = vi.mocked(discoverAllSessions);
 const summaryLoader = vi.mocked(loadSessionCostSummariesFromCache);
-let config: AurotroneConfig = {
+let config: MaxConfig = {
   session: {},
   agents: {
     ownership: "explicit",

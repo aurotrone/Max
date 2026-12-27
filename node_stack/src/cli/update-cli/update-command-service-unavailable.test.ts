@@ -21,8 +21,8 @@ import * as packageFilesystem from "../../infra/package-update-filesystem.js";
 import { writePackageRoot } from "../../infra/package-update-steps.test-support.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import * as processIdentity from "../../shared/pid-alive.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { mockProcessPlatform, withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import { readPackageVersion } from "./shared.js";
@@ -60,10 +60,10 @@ beforeEach(() => {
   mockSystemAccountHome();
   for (const key of [
     ...GATEWAY_SERVICE_SELECTOR_ENV_KEYS,
-    "AUROTRONE_UPDATE_RUN_HANDOFF",
-    "AUROTRONE_CONTROL_PLANE_UPDATE_SENTINEL_META",
-    "AUROTRONE_SUPERVISOR_MODE",
-    "AUROTRONE_HOME",
+    "MAX_UPDATE_RUN_HANDOFF",
+    "MAX_CONTROL_PLANE_UPDATE_SENTINEL_META",
+    "MAX_SUPERVISOR_MODE",
+    "MAX_HOME",
   ]) {
     vi.stubEnv(key, undefined);
   }
@@ -82,14 +82,14 @@ function unavailableService(reason: ServiceInspectionReason) {
 
 function gatewayOwner(pid = process.pid) {
   return acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(),
+    databasePath: resolveMaxStateSqlitePath(),
     payload: {
       pid,
       startTime:
         withHostPlatform(() => processIdentity.getFileLockProcessStartTime(pid)) ?? undefined,
       processNamespace: gatewayNamespace.readGatewayLockProcessNamespace(),
       createdAt: new Date().toISOString(),
-      configPath: process.env.AUROTRONE_CONFIG_PATH!,
+      configPath: process.env.MAX_CONFIG_PATH!,
       role: "gateway",
       port: 18789,
     },
@@ -119,7 +119,7 @@ it.each([
   "admits unavailable service inspection safely (%s, owner=%s, refused=%s, reason=%s, already-current=%s)",
   async (platform, owner, refused, reason, packageAlreadyCurrent?: boolean) => {
     const home = dirs.make("update-service-unavailable-");
-    const root = path.join(home, "live", "lib", "node_modules", "aurotrone");
+    const root = path.join(home, "live", "lib", "node_modules", "max");
     await writePackageRoot(root, "1.0.0");
     const other = path.join(home, "other");
     await writePackageRoot(other, "1.0.0");
@@ -127,8 +127,8 @@ it.each([
       writeFixtureJsonSync(path.join(other, "package.json"), { name: "other", version: "1.0.0" });
     }
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(home, ".aurotrone", "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(home, ".max", "max.json"));
     mockProcessPlatform(platform);
     const native = unavailableService(reason);
     const ownerRoot = owner === "other" || owner === "foreign" ? other : root;
@@ -138,7 +138,7 @@ it.each([
       owner === "unreadable"
         ? null
         : owner === "retitled"
-          ? ["aurotrone-gateway"]
+          ? ["max-gateway"]
           : [process.execPath, launcher, "gateway"],
     );
     const readlink = fs.readlinkSync;
@@ -188,11 +188,11 @@ describe("package update entry point", () => {
   it("refuses a malformed package preview with an uninspectable live Gateway", async () => {
     const platform = "linux";
     vi.mocked(databaseContext.inspectUpdateDatabaseContexts).mockRestore();
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(process.env.HOME!, ".aurotrone"));
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(process.env.AUROTRONE_STATE_DIR!, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(process.env.HOME!, ".max"));
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(process.env.MAX_STATE_DIR!, "max.json"));
     vi.mocked(processIdentity.getFileLockProcessStartTime).mockRestore();
-    openAurotroneStateDatabase();
-    fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, "{");
+    openMaxStateDatabase();
+    fs.writeFileSync(process.env.MAX_CONFIG_PATH!, "{");
     for (const [key, name] of [
       ["TMPDIR", "tmp"],
       ["XDG_CACHE_HOME", "cache"],
@@ -210,12 +210,12 @@ describe("package update entry point", () => {
     );
     const native = unavailableService("service-manager-unavailable");
     const live = withMockedPlatform(platform, () => gatewayOwner());
-    vi.spyOn(processes, "readGatewayLockProcessCmdline").mockReturnValue(["aurotrone-gateway"]);
+    vi.spyOn(processes, "readGatewayLockProcessCmdline").mockReturnValue(["max-gateway"]);
     const backup = vi.spyOn(packageFilesystem, "backupNpmPackageRoot");
     const snapshot = () =>
       listDirectoryTreeStrictSync(process.env.HOME!).map(({ relativePath }) => relativePath);
     const before = snapshot();
-    const databaseBefore = fs.readFileSync(resolveAurotroneStateSqlitePath());
+    const databaseBefore = fs.readFileSync(resolveMaxStateSqlitePath());
     try {
       const update = updateCommand({ json: true, yes: true, dryRun: true });
       const failure = await update.catch((error: unknown) => error);
@@ -238,8 +238,8 @@ describe("package update entry point", () => {
           }),
         }),
       );
-      expect(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8")).toBe("{");
-      expect(fs.readFileSync(resolveAurotroneStateSqlitePath())).toEqual(databaseBefore);
+      expect(fs.readFileSync(process.env.MAX_CONFIG_PATH!, "utf8")).toBe("{");
+      expect(fs.readFileSync(resolveMaxStateSqlitePath())).toEqual(databaseBefore);
       expect(snapshot()).toEqual(before);
       expect(backup).not.toHaveBeenCalled();
       expect(native.stop).not.toHaveBeenCalled();

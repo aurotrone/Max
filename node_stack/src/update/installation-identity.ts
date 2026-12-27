@@ -14,7 +14,7 @@ import { ignoreMissingPath } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { readGatewayLockProcessCmdline } from "../infra/gateway-lock-process.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { servingGitReleaseSlot } from "../infra/git-release-paths.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
 import { readPackageVersion } from "../infra/package-json.js";
@@ -78,7 +78,7 @@ export class UnverifiedForegroundUpdateOwnerError extends Error {
 
   constructor(pid: number) {
     super(
-      `Cannot verify which installation the live foreground Gateway (PID ${pid}) uses. Run the update from that Gateway in Control UI or with operator access (\`aurotrone update\`), or stop the Gateway through its owner and rerun this command.`,
+      `Cannot verify which installation the live foreground Gateway (PID ${pid}) uses. Run the update from that Gateway in Control UI or with operator access (\`max update\`), or stop the Gateway through its owner and rerun this command.`,
     );
   }
 }
@@ -96,9 +96,9 @@ export async function resolveUpdateInstallationIdentity(
   const launcher = await readPackageForwardingLauncher(root);
   const release = path.relative(path.join(prefix, "releases"), canonicalRoot).split(path.sep);
   const managed =
-    (release.length === 2 && release[0] !== ".." && release[1] === "aurotrone") ||
-    launcher === path.join(prefix, "aurotrone-launcher.mjs");
-  return { packageRoot: managed ? path.join(prefix, "aurotrone") : canonicalRoot };
+    (release.length === 2 && release[0] !== ".." && release[1] === "max") ||
+    launcher === path.join(prefix, "max-launcher.mjs");
+  return { packageRoot: managed ? path.join(prefix, "max") : canonicalRoot };
 }
 
 export async function updateInstallationMismatch(
@@ -112,12 +112,12 @@ export async function updateInstallationMismatch(
   }
   const releases = path.join(await realpathOrResolve(resolvePrefix(env)), "releases");
   const entry = installedRoot.startsWith(releases + path.sep)
-    ? path.join(resolvePrefix(env), "aurotrone-launcher.mjs")
-    : path.join(installedRoot, "aurotrone.mjs");
+    ? path.join(resolvePrefix(env), "max-launcher.mjs")
+    : path.join(installedRoot, "max.mjs");
   const command = [process.execPath, entry, "update"]
     .map((value) => value.replace(/[^\w@%+=:,./-]/gu, "\\$&"))
     .join(" ");
-  return `This state directory uses the Aurotrone installation at ${installedRoot}, not the invoking installation. Nothing changed. To update that installation, run: ${command}`;
+  return `This state directory uses the Max installation at ${installedRoot}, not the invoking installation. Nothing changed. To update that installation, run: ${command}`;
 }
 
 export async function isNodeOnlyUpdateInstallation(
@@ -184,7 +184,7 @@ export function admitNodeOnlyTrialRetirement(
     "update-running",
     recordedUpdateRunDrivers(run).length
       ? formatUpdateRunOwnership(run)
-      : `Earlier unstarted Gateway update ${run.runId} was active too recently for Aurotrone to treat it as abandoned. If no update is running, run ${formatCliCommand("aurotrone update", env)} again after ${retryAt}.`,
+      : `Earlier unstarted Gateway update ${run.runId} was active too recently for Max to treat it as abandoned. If no update is running, run ${formatCliCommand("max update", env)} again after ${retryAt}.`,
   );
 }
 
@@ -204,7 +204,7 @@ export async function retireNodeOnlyPendingTrial(
         readPackageReleaseSlotSync(servingGitReleaseSlot(prefix))
       ) {
         defaultRuntime.error(
-          "Aurotrone was updated. Another Gateway update now owns this installation and was left in place.",
+          "Max was updated. Another Gateway update now owns this installation and was left in place.",
         );
         return;
       }
@@ -217,7 +217,7 @@ export async function retireNodeOnlyPendingTrial(
     }
   } catch (error) {
     defaultRuntime.error(
-      `Aurotrone was updated, but its earlier unstarted Gateway update ${trial.runId} is still recorded: ${formatErrorMessage(error)}. If Aurotrone still runs from the same package path, run ${formatCliCommand("aurotrone update", env)} again with a release that includes this fix to retire it. Otherwise, check ${formatCliCommand("aurotrone update status", env)} before starting a Gateway.`,
+      `Max was updated, but its earlier unstarted Gateway update ${trial.runId} is still recorded: ${formatErrorMessage(error)}. If Max still runs from the same package path, run ${formatCliCommand("max update", env)} again with a release that includes this fix to retire it. Otherwise, check ${formatCliCommand("max update status", env)} before starting a Gateway.`,
     );
   }
 }
@@ -282,7 +282,7 @@ export async function checkUpdateInstallationSlot(
 async function inspectInstallationOwner(root: string, env: NodeJS.ProcessEnv, forPin = false) {
   const prefix = resolvePrefix(env);
   const target = await fs
-    .realpath(forPin ? servingGitReleaseSlot(prefix) : path.join(prefix, "aurotrone"))
+    .realpath(forPin ? servingGitReleaseSlot(prefix) : path.join(prefix, "max"))
     .catch(ignoreMissingPath);
   const installedRoots: string[] = [];
   let owner: Awaited<ReturnType<typeof readActiveGatewayLockIdentity>>;
@@ -312,11 +312,11 @@ async function inspectInstallationOwner(root: string, env: NodeJS.ProcessEnv, fo
         owner.pid === process.pid
           ? process.argv
           : readGatewayLockProcessCmdline(owner.pid, process.platform, 10_000, undefined, env);
-      const entry = classifyAurotroneArgv(argv ?? [], {
+      const entry = classifyMaxArgv(argv ?? [], {
         requirePackageIdentity: true,
         pid: owner.pid,
       });
-      if (entry.kind === "aurotrone" && entry.packageIdentity?.root) {
+      if (entry.kind === "max" && entry.packageIdentity?.root) {
         installedRoots.push(entry.packageIdentity.root);
       } else if (installedRoots.length === 0) {
         throw new UnverifiedForegroundUpdateOwnerError(owner.pid);
@@ -372,7 +372,7 @@ export async function resolveInstalledPackageFrontend(
   action?: "start" | "restart",
 ) {
   const prefix = resolvePrefix();
-  const active = readPackageReleaseSlotSync(path.join(prefix, "aurotrone"));
+  const active = readPackageReleaseSlotSync(path.join(prefix, "max"));
   const installed = active && (await fs.stat(root));
   if (
     !active ||
@@ -385,7 +385,7 @@ export async function resolveInstalledPackageFrontend(
     return undefined;
   }
   const manager = await detectGlobalInstallManagerForRoot(runCommandWithTimeout, root, 10_000);
-  const scoped = await usesProfileLauncher(path.join(prefix, "aurotrone-launcher.mjs"));
+  const scoped = await usesProfileLauncher(path.join(prefix, "max-launcher.mjs"));
   const followSelection =
     scoped &&
     (manager === "pnpm" || installed.birthtimeMs <= (await fs.lstat(active.slot)).ctimeMs);

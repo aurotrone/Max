@@ -11,32 +11,32 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../infra/runtime-process-entrypoints.js";
 import { isSqliteSnapshotStagingMode } from "../infra/sqlite-readonly-worker-protocol.js";
-import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../infra/tmp-max-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { finishUpdateRun } from "../infra/update-run-write.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db-cache.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db-cache.js";
 import { resolveDoctorUpdateAdmission } from "./doctor-maintenance-admission.js";
 import type { DoctorMaintenanceParams } from "./doctor-maintenance-types.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { useDoctorMaintenanceRuntimeDirectory } from "./doctor-maintenance.test-support.js";
 
 export const doctorMaintenanceTestEnv = {
-  AUROTRONE_HOME: undefined,
-  AUROTRONE_STATE_DIR: undefined,
-  AUROTRONE_CONFIG_PATH: undefined,
-  AUROTRONE_PROFILE: undefined,
-  AUROTRONE_SUPERVISOR_MODE: undefined,
-  AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-  AUROTRONE_SERVICE_MARKER: undefined,
-  AUROTRONE_SERVICE_KIND: undefined,
-  AUROTRONE_SYSTEMD_UNIT: undefined,
-  AUROTRONE_UPDATE_RUN_ID: undefined,
-  AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-  AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
+  MAX_HOME: undefined,
+  MAX_STATE_DIR: undefined,
+  MAX_CONFIG_PATH: undefined,
+  MAX_PROFILE: undefined,
+  MAX_SUPERVISOR_MODE: undefined,
+  MAX_SERVICE_REPAIR_POLICY: undefined,
+  MAX_SERVICE_MARKER: undefined,
+  MAX_SERVICE_KIND: undefined,
+  MAX_SYSTEMD_UNIT: undefined,
+  MAX_UPDATE_RUN_ID: undefined,
+  MAX_UPDATE_IN_PROGRESS: undefined,
+  MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: undefined,
 };
 
 export function beginDoctorRepair(overrides: Partial<DoctorMaintenanceParams> = {}) {
@@ -53,8 +53,8 @@ export function setupDoctorAdmissionFixture() {
   useDoctorMaintenanceRuntimeDirectory(() => directories.make("doctor-admission-custody-"));
   afterEach(async () => {
     try {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       directories.cleanup();
     } finally {
       vi.restoreAllMocks();
@@ -121,20 +121,20 @@ export function setupDoctorAdmissionFixture() {
     );
     vi.stubEnv("NODE_OPTIONS", childEnv.NODE_OPTIONS);
     vi.stubEnv("BUN_OPTIONS", childEnv.BUN_OPTIONS);
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(root);
     expect(binding.assertPath(resolveManagedUpdateLeaseDatabasePath())).toBe(binding.databasePath);
     const spawns = [
       vi.spyOn(childProcess, "spawnSync"),
       vi.spyOn(childProcess, "spawn"),
       vi.spyOn(childProcess, "execFile"),
     ];
-    const env = { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" };
+    const env = { MAX_STATE_DIR: root, MAX_TEST_FAST: "1" };
     const run = createUpdateRun({ trigger: "cli" }, { env });
     finishUpdateRun(run.runId, { status: "succeeded" }, { env });
     if (!keepWriter) {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
-    const database = path.join(root, "state", "aurotrone.sqlite");
+    const database = path.join(root, "state", "max.sqlite");
     const family = () => {
       const child = childProcess.spawnSync(
         process.execPath,

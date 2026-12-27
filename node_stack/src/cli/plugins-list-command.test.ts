@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRecord } from "../plugins/registry.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import type { PluginsListOptions } from "./plugins-list-command.js";
@@ -10,7 +10,7 @@ type SnapshotPlugin = Pick<PluginRecord, "id" | "enabled"> &
 
 function mockPluginListSnapshot(
   plugins: SnapshotPlugin[],
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   workspaceWarning?: string,
 ): void {
   // mock-isolation: Each plugin-list fixture supplies its config without loading operator state.
@@ -117,7 +117,7 @@ it.each([
       disabled ? { plugins: { enabled: false } } : {},
     );
     expect(await runList({ enabled: true, verbose: disabled })).toEqual([
-      `No enabled plugins found.${reason} Run formatted(aurotrone plugins list) to inspect installed plugins.`,
+      `No enabled plugins found.${reason} Run formatted(max plugins list) to inspect installed plugins.`,
     ]);
   },
 );
@@ -129,7 +129,7 @@ it("makes omitted workspace plugin scope visible in human output", async () => {
   expect(await runList({})).toEqual([
     `Warning: ${message}`,
     "",
-    "No plugins found. Run formatted(aurotrone plugins install <plugin>) to add one, or formatted(aurotrone plugins list --json) to inspect raw discovery state.",
+    "No plugins found. Run formatted(max plugins install <plugin>) to add one, or formatted(max plugins list --json) to inspect raw discovery state.",
   ]);
 });
 

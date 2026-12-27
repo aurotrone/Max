@@ -1,4 +1,4 @@
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import { makeAgentUserMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 it("ignores persistence-only envelope changes but still detects changed prompt text", async () => {
-  vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "0");
+  vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "0");
   const observer = createPromptCacheRequestObserver(
     { sessionId: "provenance-only-history", streamStrategy: "test" },
     () => {},

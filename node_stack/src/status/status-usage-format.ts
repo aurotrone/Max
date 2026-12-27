@@ -1,20 +1,20 @@
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { findModelInCatalog } from "../agents/model-catalog-lookup.js";
 import type { resolveSelectedAndActiveModel } from "../auto-reply/model-runtime.js";
 import type { ThinkingCatalogEntry } from "../auto-reply/thinking.js";
 import { resolveFreshSessionTotalTokens, type SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SessionTranscriptUsageSnapshot } from "../gateway/session-transcript-derived-readers.js";
 import { formatTokenCount, resolvePromptCacheStats } from "../utils/token-format.js";
 import { resolveActiveFallbackState } from "./fallback-notice-state.js";
 
 export type StatusMessageUsageArgs = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   modelRefs: ReturnType<typeof resolveSelectedAndActiveModel>;
   sessionEntry?: SessionEntry;
   activeModel?: { modelProvider: string; model: string };

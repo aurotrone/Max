@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as discordApi from "@aurotrone/discord/api.js";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
+import * as discordApi from "@max/discord/api.js";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFlowInput,
@@ -42,11 +42,11 @@ const configTarget = {
   sutBotToken: "sut-token",
 };
 const runtimeEnv = {
-  AUROTRONE_QA_DISCORD_GUILD_ID: guildId,
-  AUROTRONE_QA_DISCORD_CHANNEL_ID: channelId,
-  AUROTRONE_QA_DISCORD_DRIVER_BOT_TOKEN: "driver",
-  AUROTRONE_QA_DISCORD_SUT_BOT_TOKEN: "sut",
-  AUROTRONE_QA_DISCORD_SUT_APPLICATION_ID: sutId,
+  MAX_QA_DISCORD_GUILD_ID: guildId,
+  MAX_QA_DISCORD_CHANNEL_ID: channelId,
+  MAX_QA_DISCORD_DRIVER_BOT_TOKEN: "driver",
+  MAX_QA_DISCORD_SUT_BOT_TOKEN: "sut",
+  MAX_QA_DISCORD_SUT_APPLICATION_ID: sutId,
 };
 
 const discordStatus = (connected: boolean, extra = {}) => ({
@@ -64,7 +64,7 @@ function stubFetch(...responses: Response[]) {
   return fetcher;
 }
 
-function expectChannelUsers(patch: AurotroneConfig | undefined, voiceUser: string) {
+function expectChannelUsers(patch: MaxConfig | undefined, voiceUser: string) {
   expect(patch?.channels?.discord?.accounts?.sut?.guilds?.[guildId]).toMatchObject({
     users: [driverId],
     channels: { [channelId]: { users: [driverId] }, [voiceChannelId]: { users: [voiceUser] } },
@@ -72,7 +72,7 @@ function expectChannelUsers(patch: AurotroneConfig | undefined, voiceUser: strin
 }
 
 async function prepareScenario(voiceDestination?: string) {
-  const patches: AurotroneConfig[] = [];
+  const patches: MaxConfig[] = [];
   const call = vi.fn(async (method: string, params?: unknown) => {
     if (method === "config.get") {
       return {
@@ -83,7 +83,7 @@ async function prepareScenario(voiceDestination?: string) {
       };
     }
     if (method === "config.patch") {
-      patches.push(JSON.parse((params as { raw: string }).raw) as AurotroneConfig);
+      patches.push(JSON.parse((params as { raw: string }).raw) as MaxConfig);
       return { hash: "config-hash" };
     }
     if (method === "channels.status") {
@@ -190,19 +190,19 @@ describe("discord live qa runtime", () => {
     expect(
       testing.resolveDiscordQaRuntimeEnv({
         ...runtimeEnv,
-        AUROTRONE_QA_DISCORD_VOICE_CHANNEL_ID: voiceChannelId,
+        MAX_QA_DISCORD_VOICE_CHANNEL_ID: voiceChannelId,
       }),
     ).toEqual({ ...credentials, voiceChannelId });
   });
 
   it.each([
-    ["SUT_APPLICATION_ID", undefined, "AUROTRONE_QA_DISCORD_SUT_APPLICATION_ID"],
-    ["GUILD_ID", "qa-guild", "AUROTRONE_QA_DISCORD_GUILD_ID must be a Discord snowflake."],
+    ["SUT_APPLICATION_ID", undefined, "MAX_QA_DISCORD_SUT_APPLICATION_ID"],
+    ["GUILD_ID", "qa-guild", "MAX_QA_DISCORD_GUILD_ID must be a Discord snowflake."],
   ])("rejects invalid environment field %s", (field, value, error) => {
     expect(() =>
       testing.resolveDiscordQaRuntimeEnv({
         ...runtimeEnv,
-        [`AUROTRONE_QA_DISCORD_${field}`]: value,
+        [`MAX_QA_DISCORD_${field}`]: value,
       }),
     ).toThrow(error);
   });
@@ -221,7 +221,7 @@ describe("discord live qa runtime", () => {
   });
 
   it.each([false, true])("configures a QA account (tool-only: %s)", (toolOnly) => {
-    const base: AurotroneConfig = {
+    const base: MaxConfig = {
       plugins: { allow: ["qa-channel"], entries: { "qa-channel": { enabled: true } } },
       channels: { "qa-channel": { enabled: true } },
     };

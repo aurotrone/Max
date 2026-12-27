@@ -36,7 +36,7 @@ export class UiRuntimePartitionSequencer extends BaseSequencer {
   }
 
   override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
-    const included = loadPatternListFromEnv("AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE");
+    const included = loadPatternListFromEnv("MAX_VITEST_POST_SHARD_INCLUDE_FILE");
     const selected = included && new Set(included);
     const selectedFiles = selected
       ? files.filter((file) =>

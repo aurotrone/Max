@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAgentCapability } from "../lib/agents/index.ts";
 import {
@@ -24,7 +24,7 @@ import { createGatewayStoreTestStore } from "./gateway-store.test-support.ts";
 
 const credential = () => "test-token";
 const recordScope = "https://gateway.example";
-const recordKey = `aurotrone.control.bootRecord.v1:${recordScope}`;
+const recordKey = `max.control.bootRecord.v1:${recordScope}`;
 const record = (overrides: Partial<BootRecord> = {}) =>
   makeBootRecord(recordScope, {
     groups: [{ name: "Work", position: 0 }],
@@ -47,7 +47,7 @@ function createConnection() {
   return {
     ...connection,
     scope,
-    key: "aurotrone.control.bootRecord.v1:" + scope,
+    key: "max.control.bootRecord.v1:" + scope,
     rejected: vi.fn(),
   };
 }
@@ -347,7 +347,7 @@ describe("Control UI boot record", () => {
     "isolates a throwing %s retirement observer without keeping boot access",
     (source) => {
       const scope = "ws://test.invalid";
-      const key = "aurotrone.control.bootRecord.v1:" + scope;
+      const key = "max.control.bootRecord.v1:" + scope;
       localStorage.setItem(key, JSON.stringify(accountRecord(scope)));
       persistBootRecord(accountRecord(scope));
       const error = vi.spyOn(console, "error").mockImplementation(() => {});

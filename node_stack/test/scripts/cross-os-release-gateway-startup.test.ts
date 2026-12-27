@@ -63,8 +63,8 @@ it.each([
     });
     const oldPort = occupied.claim.port;
     const lane = makeReleaseLane(rootDir, { gatewayPort: oldPort });
-    const configPath = join(rootDir, "aurotrone.json");
-    const env = { AUROTRONE_CONFIG_PATH: configPath };
+    const configPath = join(rootDir, "max.json");
+    const env = { MAX_CONFIG_PATH: configPath };
     const readConfig = (): { gateway: { port: number } } =>
       JSON.parse(readFileSync(configPath, "utf8"));
     const writePort = (port: number) =>
@@ -75,7 +75,7 @@ it.each([
     const closeChildren: Array<() => void> = [];
     writePort(oldPort);
     const refusal = (port: number) =>
-      `Port ${port} is busy but no listener PID could be determined. Run aurotrone gateway status --deep to inspect the listener.\n`;
+      `Port ${port} is busy but no listener PID could be determined. Run max gateway status --deep to inspect the listener.\n`;
     writeFileSync(gatewayLogPath, scenario === "stale-refusal" ? refusal(oldPort) : "");
     vi.mocked(spawn).mockImplementation((_command, args) => {
       const cliArgs = Array.isArray(args) ? args.slice(1) : [];
@@ -91,7 +91,7 @@ it.each([
           exitCode = 1;
           stderr =
             scenario === "migration"
-              ? "Aurotrone plugin migration inputs changed during startup convergence; refusing to report the gateway ready.\n"
+              ? "Max plugin migration inputs changed during startup convergence; refusing to report the gateway ready.\n"
               : scenario === "current-refusal"
                 ? `port ${port} is still busy after --force, but no listener PID could be determined\n`
                 : scenario === "stale-refusal" || scenario === "unrelated-failure"
@@ -194,7 +194,7 @@ it.each([0, 1, null])(
           );
         }
         queueMicrotask(() => {
-          emit(child.stdout, "Started Scheduled Task: Aurotrone Gateway\n");
+          emit(child.stdout, "Started Scheduled Task: Max Gateway\n");
           notifyStart();
         });
       } else {
@@ -219,7 +219,7 @@ it.each([0, 1, null])(
     try {
       const result = exerciseManagedGatewayLifecycle({
         lane,
-        cliPath: "C:\\fixture\\aurotrone.exe",
+        cliPath: "C:\\fixture\\max.exe",
         env: {},
         logPrefix,
       }).catch((error: unknown) => error);

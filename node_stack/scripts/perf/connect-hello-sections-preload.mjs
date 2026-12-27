@@ -4,9 +4,9 @@ import { performance } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("Hello attribution requires an isolated AUROTRONE_STATE_DIR");
+    throw new Error("Hello attribution requires an isolated MAX_STATE_DIR");
   }
   const destination = path.join(stateDir, "hello-sections.jsonl");
   const stringify = JSON.stringify;

@@ -9,7 +9,7 @@ import {
   loadTranscriptEventsSync,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import {
@@ -31,11 +31,11 @@ describe("gateway compaction hot reload", () => {
     { timeout: 90_000 },
     async () => {
       const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-        prefix: "aurotrone-gw-compaction-hot-reload-",
+        prefix: "max-gw-compaction-hot-reload-",
       });
       const configPath = await createGatewayConfigPath(tempHome);
       const token = nextId("compaction-hot-reload-token");
-      setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
+      setTestEnvValue("MAX_GATEWAY_TOKEN", token);
 
       const providerRequests: string[] = [];
       const providerRequestToolNames: string[][] = [];
@@ -96,7 +96,7 @@ describe("gateway compaction hot reload", () => {
             },
           },
           gateway: { auth: { mode: "token", token } },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
 
         gateway = await startGatewayWithClient({
           cfg: initialConfig,

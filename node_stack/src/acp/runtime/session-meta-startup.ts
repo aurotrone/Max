@@ -10,17 +10,17 @@ import {
   resolveConfiguredAgentDatabaseCandidatePaths,
   type SessionStoreTarget,
 } from "../../config/sessions/targets.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   listAgentDatabaseAdmissionRefusals,
   readAgentDatabaseAdmissionRefusal,
 } from "../../state/agent-database-admission.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+  createMaxAgentDatabasePathMatcher,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
 import { readTrial, resolvePrefix } from "../../update/store.js";
 import { acpSessionRowMatchesEntry, buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { legacyAcpSessionKeyCandidates } from "./session-meta-migration-keys.js";
@@ -28,20 +28,20 @@ import { resolveSessionStorePathForAcp } from "./session-meta-store.js";
 
 function migrationRequired(source: string): never {
   throw new SessionStoreMigrationRequiredError(
-    `ACP metadata requires offline migration at ${source}. Stop the Gateway and run "aurotrone doctor --fix" against the same state/config before starting Aurotrone.`,
+    `ACP metadata requires offline migration at ${source}. Stop the Gateway and run "max doctor --fix" against the same state/config before starting Max.`,
   );
 }
 
 export async function assertAcpSessionKeysMigratedForStartup(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   admittedAgentIds: readonly string[],
-  admittedDatabase: AurotroneAgentDatabaseOptions | undefined,
+  admittedDatabase: MaxAgentDatabaseOptions | undefined,
   assertCurrent: (() => void) | undefined,
   excludeTarget: (target: SessionStoreTarget) => boolean,
 ): Promise<void> {
   assertCurrent?.();
-  const result = await executeExistingAurotroneStateRead({ env }, { type: "acpSessions.list" });
+  const result = await executeExistingMaxStateRead({ env }, { type: "acpSessions.list" });
   assertCurrent?.();
   if (!result) {
     return;
@@ -49,7 +49,7 @@ export async function assertAcpSessionKeysMigratedForStartup(
   const trialPhase = (await readTrial(resolvePrefix(env)))?.phase;
   const candidateAgentIds = [...new Set([...listAgentIds(cfg), ...admittedAgentIds])];
   const admittedPath = admittedDatabase
-    ? resolveAurotroneAgentSqlitePath(admittedDatabase)
+    ? resolveMaxAgentSqlitePath(admittedDatabase)
     : undefined;
   const configuredPaths = resolveConfiguredAgentDatabaseCandidatePaths(cfg, { env });
   const refusedPaths = admittedDatabase
@@ -57,9 +57,9 @@ export async function assertAcpSessionKeysMigratedForStartup(
     : listAgentDatabaseAdmissionRefusals({ env }).flatMap(
         ({ agentId }) => readAgentDatabaseAdmissionRefusal(agentId, { env })?.paths ?? [],
       );
-  const matchesPath = createAurotroneAgentDatabasePathMatcher();
+  const matchesPath = createMaxAgentDatabasePathMatcher();
   const candidatePath = (agentId: string, storePath: string, sessionKey: string) =>
-    resolveAurotroneAgentSqlitePath(
+    resolveMaxAgentSqlitePath(
       toDatabaseOptions(resolveSqliteReadScope({ agentId, storePath, sessionKey, env })),
     );
   const ownsPath = (agentId: string, storePath: string, sessionKey: string) => {
@@ -156,7 +156,7 @@ export async function assertAcpSessionKeysMigratedForStartup(
 }
 
 export function assertEmbeddedAcpMetadataMigratedForStartup(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   sessionKey: string | undefined,
 ): void {
   if (sessionKey !== undefined) {

@@ -128,7 +128,7 @@ if (
       }
     }
     if (valid) {
-      corepackHome = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "aurotrone-corepack-"));
+      corepackHome = await mkdtemp(join(process.env.RUNNER_TEMP || tmpdir(), "max-corepack-"));
       const pnpmRoot = join(corepackHome, "v1", "pnpm", version);
       const roots = [
         pnpmRoot,

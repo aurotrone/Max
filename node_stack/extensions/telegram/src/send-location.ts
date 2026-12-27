@@ -2,7 +2,7 @@ import {
   formatLocationText,
   normalizeOutboundLocation,
   type OutboundLocation,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import { buildInlineKeyboard } from "./inline-keyboard.js";
 import { withTelegramNativeQuoteFallback } from "./reply-parameters.js";
 import {

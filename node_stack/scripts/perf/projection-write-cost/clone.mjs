@@ -1,5 +1,5 @@
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
-import { copyTree, createCloneSource, probeTreeClone } from "@aurotrone/fs-safe/copy";
+import { configureFsSafeNative } from "@max/fs-safe/config";
+import { copyTree, createCloneSource, probeTreeClone } from "@max/fs-safe/copy";
 configureFsSafeNative({ mode: "require" });
 if (process.argv[2] === "create") {
   await createCloneSource(process.argv[3]);

@@ -6,16 +6,16 @@ import { registerSecretValueForRedaction } from "../logging/secret-redaction-reg
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../state/aurotrone-state-db-cache.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+} from "../state/max-state-db-cache.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { finalizeDebugProxyCaptureAsync, initializeDebugProxyCaptureAsync } from "./runtime.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -26,15 +26,15 @@ async function captureRoots() {
   const roots = [tempDirs.make("capture-guard-a-"), tempDirs.make("capture-guard-b-")];
   const originalFetch = globalThis.fetch;
   vi.stubGlobal("fetch", originalFetch);
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", undefined);
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", undefined);
-  vi.stubEnv("AUROTRONE_STATE_DIR", roots[0]);
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+  vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", undefined);
+  vi.stubEnv("MAX_DEBUG_PROXY_URL", undefined);
+  vi.stubEnv("MAX_STATE_DIR", roots[0]);
   const first = resolveDebugProxySettings();
   await initializeDebugProxyCaptureAsync("first", first);
   const firstLease = await acquireDebugProxyCaptureStoreAsync();
   const savedWrapper = globalThis.fetch;
-  vi.stubEnv("AUROTRONE_STATE_DIR", roots[1]);
+  vi.stubEnv("MAX_STATE_DIR", roots[1]);
   const second = resolveDebugProxySettings();
   const secondLease = await acquireDebugProxyCaptureStoreAsync();
   expect(second.sessionId).toBe(first.sessionId);
@@ -50,7 +50,7 @@ async function captureRoots() {
       Promise.all(
         roots.map((root, index) =>
           createDebugProxyCaptureReaderAsync({
-            env: { ...process.env, AUROTRONE_STATE_DIR: root },
+            env: { ...process.env, MAX_STATE_DIR: root },
           })
             .getSessionEvents(settings[index]!.sessionId)
             .then((events) => events.toReversed()),
@@ -61,7 +61,7 @@ async function captureRoots() {
         for (const [index, lease] of leases.entries()) {
           await finalizeDebugProxyCaptureAsync(settings[index]);
           await lease.release();
-          await closeAurotroneStateDatabaseByPathAsync(lease.store.dbPath);
+          await closeMaxStateDatabaseByPathAsync(lease.store.dbPath);
         }
       })();
       return closing;
@@ -238,7 +238,7 @@ describe("guarded capture ownership", () => {
         dataBlobId: expect.any(String),
       });
       const reader = createDebugProxyCaptureReaderAsync({
-        env: { ...process.env, AUROTRONE_STATE_DIR: fixture.roots[1] },
+        env: { ...process.env, MAX_STATE_DIR: fixture.roots[1] },
       });
       expect(await reader.readBlob(String(request?.dataBlobId))).toBe(expected);
     } finally {

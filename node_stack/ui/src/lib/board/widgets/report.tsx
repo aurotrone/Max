@@ -205,12 +205,12 @@ function ReportWidgetContent(props: ReportWidgetProps) {
   );
 }
 export const ReportWidget = defineSolidBridge<ReportWidgetProps>(
-  "aurotrone-report-widget",
+  "max-report-widget",
   ReportWidgetContent,
   { properties: { widget: { default: undefined, attribute: false } } },
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-report-widget": SolidBridgeElement<ReportWidgetProps>;
+    "max-report-widget": SolidBridgeElement<ReportWidgetProps>;
   }
 }

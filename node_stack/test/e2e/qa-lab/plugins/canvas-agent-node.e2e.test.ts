@@ -56,8 +56,8 @@ it(
         caps: ["canvas"],
         commands: [...CANVAS_NODE_COMMANDS],
         env: {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         },
         config: () => ({
           agents: {

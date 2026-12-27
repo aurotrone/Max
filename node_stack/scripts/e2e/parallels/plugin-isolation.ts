@@ -12,9 +12,9 @@ export function posixCodexPlatformPackageRepairFunction(): string {
   return `repair_missing_codex_platform_package() {
   output_file="$1"
   grep -F 'Missing optional dependency @openai/codex-' "$output_file" >/dev/null 2>&1 || return 1
-  state_home="\${AUROTRONE_PARALLELS_HOME:-\${HOME:-}}"
+  state_home="\${MAX_PARALLELS_HOME:-\${HOME:-}}"
   codex_manifest=""
-  for candidate in "$state_home"/.aurotrone/npm/projects/*/node_modules/@aurotrone/codex/package.json; do
+  for candidate in "$state_home"/.max/npm/projects/*/node_modules/@max/codex/package.json; do
     [ -f "$candidate" ] || continue
     codex_manifest="$candidate"
     break
@@ -23,8 +23,8 @@ export function posixCodexPlatformPackageRepairFunction(): string {
     echo "codex-platform-repair: managed Codex project not found" >&2
     return 1
   fi
-  project_root="\${codex_manifest%/node_modules/@aurotrone/codex/package.json}"
-  cache_dir="$(mktemp -d "\${TMPDIR:-/tmp}/aurotrone-npm-cache.XXXXXX")"
+  project_root="\${codex_manifest%/node_modules/@max/codex/package.json}"
+  cache_dir="$(mktemp -d "\${TMPDIR:-/tmp}/max-npm-cache.XXXXXX")"
   echo "codex-platform-repair: retrying managed npm install once with a fresh cache" >&2
   repair_rc=0
   (
@@ -47,16 +47,16 @@ export function windowsCodexPlatformPackageRepairFunction(): string {
   if ($outputText -notmatch [regex]::Escape('Missing optional dependency @openai/codex-')) {
     return $false
   }
-  $projectsRoot = Join-Path $env:USERPROFILE '.aurotrone\npm\projects'
+  $projectsRoot = Join-Path $env:USERPROFILE '.max\npm\projects'
   $codexManifest = Get-ChildItem -Path $projectsRoot -Filter package.json -File -Recurse -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match 'node_modules[\\/]@aurotrone[\\/]codex[\\/]package\.json$' } |
+    Where-Object { $_.FullName -match 'node_modules[\\/]@max[\\/]codex[\\/]package\.json$' } |
     Select-Object -First 1
   if (-not $codexManifest) {
     Write-Warning 'codex-platform-repair: managed Codex project not found'
     return $false
   }
   $projectRoot = $codexManifest.Directory.Parent.Parent.Parent.FullName
-  $cacheDir = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-npm-cache-' + [guid]::NewGuid().ToString('N'))
+  $cacheDir = Join-Path ([System.IO.Path]::GetTempPath()) ('max-npm-cache-' + [guid]::NewGuid().ToString('N'))
   $oldUpperCache = [Environment]::GetEnvironmentVariable('NPM_CONFIG_CACHE', 'Process')
   $oldLowerCache = [Environment]::GetEnvironmentVariable('npm_config_cache', 'Process')
   $pushedLocation = $false
@@ -93,7 +93,7 @@ function providerOnlyPluginId(modelId: string, fallbackPluginId: string): string
 export function posixProviderOnlyPluginIsolationScript(options: PluginIsolationOptions): string {
   const nodeCommand = shellQuote(options.nodeCommand ?? "node");
   const homeEnv = options.homeFallback
-    ? `AUROTRONE_PARALLELS_HOME=${shellQuote(options.homeFallback)} `
+    ? `MAX_PARALLELS_HOME=${shellQuote(options.homeFallback)} `
     : "";
   return `/usr/bin/env ${homeEnv}${nodeCommand} - <<'JS'
 ${providerOnlyPluginIsolationNodeScript(options)}
@@ -105,10 +105,10 @@ export function windowsProviderOnlyPluginIsolationScript(options: PluginIsolatio
     modelId: options.modelId,
     pluginId: providerOnlyPluginId(options.modelId, options.fallbackPluginId),
   });
-  return `$env:AUROTRONE_PARALLELS_PLUGIN_ISOLATION = @'
+  return `$env:MAX_PARALLELS_PLUGIN_ISOLATION = @'
 ${payloadJson}
 '@
-$isolationScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-parallels-plugin-isolation-' + [guid]::NewGuid().ToString('N') + '.cjs')
+$isolationScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('max-parallels-plugin-isolation-' + [guid]::NewGuid().ToString('N') + '.cjs')
 try {
 @'
 ${providerOnlyPluginIsolationNodeSource()}
@@ -117,7 +117,7 @@ node.exe $isolationScriptPath
 if ($LASTEXITCODE -ne 0) { throw "plugin isolation failed with exit code $LASTEXITCODE" }
 } finally {
   Remove-Item $isolationScriptPath -Force -ErrorAction SilentlyContinue
-  Remove-Item Env:AUROTRONE_PARALLELS_PLUGIN_ISOLATION -Force -ErrorAction SilentlyContinue
+  Remove-Item Env:MAX_PARALLELS_PLUGIN_ISOLATION -Force -ErrorAction SilentlyContinue
 }`;
 }
 
@@ -127,7 +127,7 @@ function providerOnlyPluginIsolationNodeScript(options: PluginIsolationOptions):
     modelId: options.modelId,
     pluginId: providerOnlyPluginId(options.modelId, options.fallbackPluginId),
   });
-  return `process.env.AUROTRONE_PARALLELS_PLUGIN_ISOLATION = ${JSON.stringify(payloadJson)};
+  return `process.env.MAX_PARALLELS_PLUGIN_ISOLATION = ${JSON.stringify(payloadJson)};
 ${providerOnlyPluginIsolationNodeSource()}`;
 }
 
@@ -135,14 +135,14 @@ function providerOnlyPluginIsolationNodeSource(): string {
   return String.raw`const fs = require("node:fs");
 const path = require("node:path");
 
-const payload = JSON.parse(process.env.AUROTRONE_PARALLELS_PLUGIN_ISOLATION || "{}");
+const payload = JSON.parse(process.env.MAX_PARALLELS_PLUGIN_ISOLATION || "{}");
 const home =
-  process.env.AUROTRONE_PARALLELS_HOME ||
+  process.env.MAX_PARALLELS_HOME ||
   payload.homeFallback ||
   process.env.HOME ||
   process.env.USERPROFILE ||
   "/root";
-const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+const configPath = path.join(home, ".max", "max.json");
 const stateDir = path.dirname(configPath);
 const modelId = String(payload.modelId || "");
 const allowedPluginId = String(payload.pluginId || "").trim();
@@ -198,7 +198,7 @@ if (providerEntry && typeof providerEntry === "object" && !Array.isArray(provide
   }
 }
 
-fs.rmSync(path.join(stateDir, "npm", "node_modules", "@aurotrone", "codex"), {
+fs.rmSync(path.join(stateDir, "npm", "node_modules", "@max", "codex"), {
   recursive: true,
   force: true,
 });

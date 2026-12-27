@@ -16,13 +16,13 @@ import {
   observeUpdateParentDatabaseWrites,
   recordUpdateDatabaseWrites,
 } from "../../cli/update-cli/update-command-database-receipts.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { defaultRuntime } from "../../runtime.js";
 import { fingerprintPostgresDatabase } from "../../snapshot/database-backup-core.worker.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { bindFreshClientCredentialStore } from "../client-credential-migration.js";
 import { resolveClientCredentialStorePath } from "../client-credential-paths.js";
 import { runClientCredentialOperation } from "../client-credential-store.js";
@@ -80,7 +80,7 @@ vi.mock("../worker-task-pool.js", async (importOriginal) => {
   };
 });
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const suiteLifetime = createFixtureLifetime();
 const caseLifetime = createFixtureLifetime();
@@ -98,7 +98,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
   let agent: string;
   let plugin: string;
   let namespace: string;
-  let config: AurotroneConfig;
+  let config: MaxConfig;
   let env: NodeJS.ProcessEnv;
   let anchorCreated = false;
   beforeAll(() =>
@@ -106,17 +106,17 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
       await client.connect();
       root = await fs.realpath(suiteLifetime.createTempDir("update-postgres-"));
       stateDir = path.join(root, "state");
-      shared = path.join(stateDir, "state", "aurotrone.sqlite");
-      agent = path.join(root, "registered-agent", "aurotrone-agent.sqlite");
+      shared = path.join(stateDir, "state", "max.sqlite");
+      agent = path.join(root, "registered-agent", "max-agent.sqlite");
       plugin = path.join(stateDir, "npm", "projects", "fixture", "node_modules", "fixture-plugin");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       env = withRuntimePreload(
         {
           ...process.env,
           HOME: root,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
         fileURLToPath(
           new URL("../../../test/helpers/postgres-pool-roots-preload.mjs", import.meta.url),
@@ -148,12 +148,12 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
         for (const fragment of descriptor.fragments ?? []) {
           source.exec(fragment.sqlite);
         }
-        source.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
+        source.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`);
         source
           .prepare("INSERT INTO schema_meta VALUES ('primary', 'global', ?, NULL, NULL, 1, 1)")
-          .run(AUROTRONE_STATE_SCHEMA_VERSION);
+          .run(MAX_STATE_SCHEMA_VERSION);
         for (const [key, value] of [
-          ["state.schema.contentVersion", String(AUROTRONE_STATE_SCHEMA_VERSION)],
+          ["state.schema.contentVersion", String(MAX_STATE_SCHEMA_VERSION)],
           ["update.conformance", ' {"value":"baseline","opaque":"\\u0061"} '],
           [
             "plugins.installedIndex",
@@ -197,10 +197,10 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
   beforeEach(() => {
     for (const key of [
       "HOME",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
-      "AUROTRONE_BUNDLED_PLUGINS_DIR",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_DISABLE_BUNDLED_PLUGINS",
+      "MAX_BUNDLED_PLUGINS_DIR",
     ]) {
       vi.stubEnv(key, env[key]);
     }
@@ -209,7 +209,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
   afterAll(async () => {
     await suiteLifetime.verifyCleanup(() => caseLifetime.cleanup());
     return suiteLifetime.verifyCleanup(async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetDatabaseEngineSelectionForTest();
       vi.unstubAllEnvs();
       try {
@@ -247,7 +247,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
       const targetStateDir = path.join(root, "inventory");
       const candidateRoot = path.join(root, "candidate");
       await fs.mkdir(candidateRoot, { mode: 0o700 });
-      await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"aurotrone"}');
+      await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"max"}');
       const inventory = parseUpdateStateInspectionWorker(
         await inspect("inventory", { targetStateDir, candidateRoot }),
         UpdateCandidateSnapshotInventorySchema,
@@ -265,8 +265,8 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
       );
       expect(discovery.sharedVersion).toMatchObject({
         path: shared,
-        userVersion: AUROTRONE_STATE_SCHEMA_VERSION,
-        contentVersion: AUROTRONE_STATE_SCHEMA_VERSION,
+        userVersion: MAX_STATE_SCHEMA_VERSION,
+        contentVersion: MAX_STATE_SCHEMA_VERSION,
       });
       const versions = parseUpdateStateInspectionWorker(
         await inspect("versions", { inspectionPlan: discovery }),
@@ -282,7 +282,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
         }),
         UpdateCandidateStateSnapshotSchema,
       );
-      const privateShared = path.join(targetStateDir, "state", "aurotrone.sqlite");
+      const privateShared = path.join(targetStateDir, "state", "max.sqlite");
       {
         using copied = openNodeSqliteDatabase(privateShared, { readOnly: true });
         expect(
@@ -353,12 +353,12 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
         {
           using source = openNodeSqliteDatabase(":memory:");
           source.exec(agentDescriptor.sqlite);
-          source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+          source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
           source
             .prepare(
               "INSERT INTO schema_meta VALUES ('primary', 'agent', ?, 'registered', NULL, 1, 1)",
             )
-            .run(AUROTRONE_AGENT_SCHEMA_VERSION);
+            .run(MAX_AGENT_SCHEMA_VERSION);
           source
             .prepare(
               "INSERT INTO cache_entries (scope, key, value_json, blob, updated_at) VALUES ('update-conformance', 'retained', ?, ?, 1)",
@@ -376,7 +376,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
         additionalAnchors.push(agent);
         await client.query(
           `INSERT INTO "${namespace}".agent_databases (agent_id, path, schema_version, last_seen_at) VALUES ('registered', $1, $2, 1)`,
-          [agent, AUROTRONE_AGENT_SCHEMA_VERSION],
+          [agent, MAX_AGENT_SCHEMA_VERSION],
         );
         await activateUpdatePostgresPluginFixtures(
           config,
@@ -384,9 +384,9 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
           fileURLToPath(new URL("../../../extensions", import.meta.url)),
         );
         const pluginRoots: string[] = [];
-        vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+        vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
         vi.stubEnv(
-          "AUROTRONE_BUNDLED_PLUGINS_DIR",
+          "MAX_BUNDLED_PLUGINS_DIR",
           fileURLToPath(new URL("../../../extensions", import.meta.url)),
         );
         for (const family of families) {
@@ -489,7 +489,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
           });
           expect(baseline.diagnostics.databaseWarnings).toEqual([]);
           finishUpdateRun(run.runId, { status: "succeeded" }, { env });
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           resetDatabaseEngineSelectionForTest();
           const retained = await Promise.all([
             fs.readFile(shared),
@@ -501,7 +501,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
             .mockRejectedValue(new Error("Offline status proof"));
           try {
             for (const broken of [false, true, false]) {
-              await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, broken ? "{" : JSON.stringify(config));
+              await fs.writeFile(env.MAX_CONFIG_PATH!, broken ? "{" : JSON.stringify(config));
               await updateStatusCommand({ json: true, timeout: "1" });
               expect(output.mock.lastCall?.[0]).toHaveProperty(
                 "recoverySets",
@@ -524,7 +524,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
               ).toEqual(retained);
             }
           } finally {
-            await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+            await fs.writeFile(env.MAX_CONFIG_PATH!, JSON.stringify(config));
             output.mockRestore();
             gateway.mockRestore();
             installDatabaseEngineSelection(await resolveDatabaseEngineSelection(config, env));
@@ -538,7 +538,7 @@ describe.skipIf(!connection)("PostgreSQL updater preflight and exact recovery", 
         caseLifetime.run(async () => {
           withEngineStoreAdmission(() => {
             using anchor = openNodeSqliteDatabase(shared);
-            const identity = anchor.prepare("SELECT store_id FROM aurotrone_engine_anchor").get()!;
+            const identity = anchor.prepare("SELECT store_id FROM max_engine_anchor").get()!;
             const database = new PostgresSyncConnection(
               connection!,
               namespace,

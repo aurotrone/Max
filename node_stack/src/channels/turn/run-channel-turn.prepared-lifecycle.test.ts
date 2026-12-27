@@ -11,13 +11,13 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import type { AurotroneDatabaseSchemaPreflight as Preflight } from "../../state/aurotrone-database-preflight.types.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import type { MaxDatabaseSchemaPreflight as Preflight } from "../../state/max-database-preflight.types.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { hasFinalChannelTurnDispatch } from "./dispatch-result.js";
 import { runPreparedChannelTurn } from "./execution.js";
 import {
@@ -128,7 +128,7 @@ it("settles prepared resources when observe-only suppresses dispatch", async () 
 it.for(["admitted", "failed", "account-stopped", "gateway-stopped"] as const)(
   "keeps replay behind its agent startup admission: %s",
   async (outcome, { signal }) => {
-    await withAurotroneTestState({ label: "channel-turn-startup-admission" }, async (state) => {
+    await withMaxTestState({ label: "channel-turn-startup-admission" }, async (state) => {
       await withAgentDatabaseStartupAdmission(async (admission) => {
         const { env } = state;
         const inspections = {
@@ -141,7 +141,7 @@ it.for(["admitted", "failed", "account-stopped", "gateway-stopped"] as const)(
         const refusals = admission.defer({
           env,
           inspections: Object.entries(inspections).map(([agentId, inspection]) => ({
-            target: { agentId, path: openAurotroneAgentDatabase({ agentId, env }).path },
+            target: { agentId, path: openMaxAgentDatabase({ agentId, env }).path },
             result: inspection.promise,
           })),
           reason: "Gateway startup is preparing the agent",

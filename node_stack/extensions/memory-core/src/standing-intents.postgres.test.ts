@@ -1,4 +1,4 @@
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { postgresProductScope } from "./postgres-product.test-support.js";
 import {
@@ -14,7 +14,7 @@ const database = postgresProductScope("intentsearch");
 const selected = database.select;
 
 describe.skipIf(!database.connection)("PostgreSQL standing intent product flow", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   const create = (
     description: string,
     options: Partial<Parameters<typeof createStandingIntent>[0]> = {},
@@ -45,7 +45,7 @@ describe.skipIf(!database.connection)("PostgreSQL standing intent product flow",
     );
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({ prefix: "intents-pg-", layout: "state-only" });
+    state = await createMaxTestState({ prefix: "intents-pg-", layout: "state-only" });
     await database.connect();
   });
 

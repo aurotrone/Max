@@ -1,4 +1,4 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import type { Selectable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
@@ -10,10 +10,10 @@ import {
   readStateLeaseProcessOwnerStatus,
   type StateLeaseProcessOwner,
 } from "../../infra/state-lease-process-owner.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { createAurotroneStateSchemaEnsurer } from "../../state/aurotrone-state-feature-schema-ensure.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { createMaxStateSchemaEnsurer } from "../../state/max-state-feature-schema-ensure.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -41,7 +41,7 @@ function assertTemplateFilesystem(input: TemplateFilesystemAuthority | undefined
 type TemplateDatabase = Pick<DB, "worktree_templates" | "state_leases">;
 const TEMPLATE_READER_SCOPE = "core:managed-worktrees:template-readers";
 const kyselyFor = (db: EngineConnection) => getNodeSqliteKysely<TemplateDatabase>(db);
-const ensureTemplateSchema = createAurotroneStateSchemaEnsurer({
+const ensureTemplateSchema = createMaxStateSchemaEnsurer({
   table: "worktree_templates",
   operationLabel: "agents.worktrees.templates.schema.ensure",
 });
@@ -100,7 +100,7 @@ function worktreeTemplateMutation<Input, Output>(
           return result;
         },
         (operation, busyTimeoutMs) =>
-          runAurotroneStateWriteTransaction(operation, options, { operationLabel, busyTimeoutMs }),
+          runMaxStateWriteTransaction(operation, options, { operationLabel, busyTimeoutMs }),
       );
     } finally {
       owner.assertPhysicalSourceCurrent = previous;

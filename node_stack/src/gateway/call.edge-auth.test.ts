@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { GatewayClientOptions } from "./client.js";
 
 const state = vi.hoisted(() => ({
-  config: {} as AurotroneConfig,
+  config: {} as MaxConfig,
   clientOptions: null as GatewayClientOptions | null,
   starts: 0,
   hasIdentity: true,
@@ -71,9 +71,9 @@ vi.mock("./client.js", async (importOriginal) => ({
 const { callGatewayCli } = await import("./call.js");
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_URL", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
   state.clientOptions = null;
   state.starts = 0;
   state.hasIdentity = true;
@@ -112,12 +112,12 @@ it("still requires credentials for a remote without edgeAuth", async () => {
 });
 
 it.each([
-  ["remote", undefined, false, /Run `aurotrone tui` once to pair this device/],
+  ["remote", undefined, false, /Run `max tui` once to pair this device/],
   [
     "local",
     "wss://gateway.example",
     false,
-    /Run `aurotrone tui --url wss:\/\/gateway\.example` once to pair this device/,
+    /Run `max tui --url wss:\/\/gateway\.example` once to pair this device/,
   ],
   ["remote", undefined, true, /^missing scope: operator\.read$/],
 ] as const)(

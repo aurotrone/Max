@@ -1,4 +1,4 @@
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createTestAdmittedRunContext } from "../../agents/admitted-run-context.test-support.js";
@@ -61,7 +61,7 @@ it.each(["controls", "submission", "setup-disposal"] as const)(
 );
 
 it("retains a silent successor after the retired predecessor settles", async () => {
-  await withStateDirEnv("aurotrone-acp-manager-", async () => {
+  await withStateDirEnv("max-acp-manager-", async () => {
     const sessionKey = "agent:codex:acp:reset-liveness";
     const ownerSessionKey = "agent:quant:telegram:quant:direct:822430204";
     const state = createAcceptedFixture({ sessionKey });

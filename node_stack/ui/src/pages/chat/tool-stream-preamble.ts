@@ -1,5 +1,5 @@
-import { readAssistantStreamSegmentIdentity } from "@aurotrone/gateway-client/browser";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readAssistantStreamSegmentIdentity } from "@max/gateway-client/browser";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { isCompleteAgentPreamble } from "../../../../src/agents/agent-activity-presentation.js";
 import { stripInlineDirectiveTagsForDelivery } from "../../../../src/utils/directive-tags.js";
 import { reconcileChatRunStartup } from "./chat-run-startup.ts";
@@ -80,7 +80,7 @@ export function handlePreambleProgress(
     reconcileChatRunStartup(host, { state: "activity", runId: payload.runId, seq: payload.seq });
   }
   const itemId =
-    reportedItemId ?? JSON.stringify(["aurotrone-ui-preamble", payload.runId, payload.seq]);
+    reportedItemId ?? JSON.stringify(["max-ui-preamble", payload.runId, payload.seq]);
   const parts = host.chatStreamSegments;
   const index = parts.findIndex(
     (segment) => segment.itemId === itemId && segment.runId === payload.runId,

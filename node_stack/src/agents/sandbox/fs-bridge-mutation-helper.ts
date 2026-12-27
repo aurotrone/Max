@@ -1,5 +1,5 @@
-import { PATH_ALIAS_POLICIES } from "@aurotrone/fs-safe/advanced";
-import { GUEST_FILESYSTEM_PYTHON } from "@aurotrone/fs-safe/guest";
+import { PATH_ALIAS_POLICIES } from "@max/fs-safe/advanced";
+import { GUEST_FILESYSTEM_PYTHON } from "@max/fs-safe/guest";
 import type {
   PathSafetyCheck,
   PinnedSandboxDirectoryEntry,

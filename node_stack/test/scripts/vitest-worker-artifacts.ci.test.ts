@@ -88,13 +88,13 @@ function createCiProbe(
     };
     it('borrows its CI-owned compiled worker during collection', async () => {
       expect(prepared).toBe(true);
-      const group = process.env.AUROTRONE_VITEST_SHARD_NAME;
+      const group = process.env.MAX_VITEST_SHARD_NAME;
       if (${retain} && group === 'first-group') {
         await waitForSignal(${JSON.stringify(startFirst)});
       }
       fs.appendFileSync(${JSON.stringify(observationsFile)}, JSON.stringify({
         generation: generation.href, pid: process.pid, parent: process.ppid, group,
-        includeFile: process.env.AUROTRONE_VITEST_INCLUDE_FILE,
+        includeFile: process.env.MAX_VITEST_INCLUDE_FILE,
       })+'\\n');
       if (${retain}) {
         if (group === 'first-group') {
@@ -144,11 +144,11 @@ function ciEnv(probe: string, parallelism: number, repeatSpec = false): NodeJS.P
     TMPDIR: temp,
     TMP: temp,
     TEMP: temp,
-    AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: "",
-    AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "",
-    AUROTRONE_NODE_TEST_PLAN_CONCURRENCY: String(parallelism),
-    AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: "[]",
-    AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(
+    MAX_VITEST_FS_MODULE_CACHE_ROOT: "",
+    MAX_VITEST_FS_MODULE_CACHE_PATH: "",
+    MAX_NODE_TEST_PLAN_CONCURRENCY: String(parallelism),
+    MAX_NODE_TEST_VITEST_ARGS_JSON: "[]",
+    MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(
       ["first-group", "second-group"].map((shard_name, index) => ({
         configs: [
           "test/vitest/vitest.tooling.config.ts",
@@ -158,9 +158,9 @@ function ciEnv(probe: string, parallelism: number, repeatSpec = false): NodeJS.P
         shard_name,
       })),
     ),
-    AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: "",
-    AUROTRONE_NODE_TEST_TARGETS_JSON: "[]",
-    AUROTRONE_VITEST_MAX_WORKERS: "1",
+    MAX_NODE_TEST_GROUPS_GZIP_BASE64: "",
+    MAX_NODE_TEST_TARGETS_JSON: "[]",
+    MAX_VITEST_MAX_WORKERS: "1",
   };
 }
 

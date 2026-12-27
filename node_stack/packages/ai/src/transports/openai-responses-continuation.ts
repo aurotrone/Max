@@ -1,8 +1,8 @@
 import { createHash, type Hash } from "node:crypto";
-import type { Context, Message, Model, ModelRequestHeaders } from "@aurotrone/llm-core";
-import { writeStableStringify } from "@aurotrone/normalization-core";
-import { sha256StableValue } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { Context, Message, Model, ModelRequestHeaders } from "@max/llm-core";
+import { writeStableStringify } from "@max/normalization-core";
+import { sha256StableValue } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ResponseInput, ResponseOutputItem } from "openai/resources/responses/responses.js";
 import { getAiTransportHost, resolveAiTransportHeaderSentinels } from "../host.js";
 import {
@@ -55,9 +55,9 @@ const MAX_HTTP_CONTINUATION_READY_ENTRIES = 1000;
 const MAX_HTTP_CONTINUATION_RETAINED_BYTES = 64 * 1024 * 1024;
 const RUN_HEADERS = new Set([
   "traceparent",
-  "x-aurotrone-turn-id",
-  "x-aurotrone-turn-attempt",
-  "x-aurotrone-session-id",
+  "x-max-turn-id",
+  "x-max-turn-attempt",
+  "x-max-session-id",
   "x-client-request-id",
   "x-request-id",
 ]);
@@ -96,7 +96,7 @@ function requestWithoutInput(request: ResponsesContinuationRequest): ResponsesCo
   }
   const metadata = Object.fromEntries(
     Object.entries(rest.metadata).filter(
-      ([key]) => key !== "aurotrone_turn_id" && key !== "aurotrone_turn_attempt",
+      ([key]) => key !== "max_turn_id" && key !== "max_turn_attempt",
     ),
   );
   return { ...rest, metadata };

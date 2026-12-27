@@ -1,6 +1,6 @@
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { withEnv } from "aurotrone/plugin-sdk/test-env";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { withEnv } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 
 function expectedDiscordActions(omitted: string[] = []): string[] {
@@ -54,8 +54,8 @@ const { discordMessageActions } = await import("./channel-actions.js");
 
 type DiscordDiscovery = ReturnType<NonNullable<typeof discordMessageActions.describeMessageTool>>;
 const discordCfg = (
-  discord: NonNullable<AurotroneConfig["channels"]>["discord"],
-): AurotroneConfig => ({ channels: { discord } });
+  discord: NonNullable<MaxConfig["channels"]>["discord"],
+): MaxConfig => ({ channels: { discord } });
 type PrepareInput = Parameters<NonNullable<typeof discordMessageActions.prepareSendPayload>>[0];
 function prepareSend(
   params: ChannelMessageActionContext["params"],
@@ -291,7 +291,7 @@ describe("discordMessageActions", () => {
       text: "hello",
       channelData: {
         discord: {
-          __aurotroneInboundEventDelivery: delivery,
+          __maxInboundEventDelivery: delivery,
         },
       },
     });

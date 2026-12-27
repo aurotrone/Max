@@ -1,6 +1,6 @@
-import { parseStreamingJson } from "@aurotrone/ai/internal/runtime";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { parseStreamingJson } from "@max/ai/internal/runtime";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { countStreamingFileMutationLines } from "./file-mutation-args.js";
 import { resolveFileMutationToolName } from "./tool-mutation-names.js";
 

@@ -5,7 +5,7 @@ import type { NormalizedConfigIoDeps } from "./io.read.types.js";
 import type { ReadConfigFileSnapshotInternalResult } from "./io.types.js";
 import { asResolvedSourceConfig, asRuntimeConfig } from "./materialize.js";
 import { setConfigResolutionFacts, type ConfigResolutionFacts } from "./resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 export function createConfigFileSnapshot(
   params: Omit<
@@ -18,9 +18,9 @@ export function createConfigFileSnapshot(
     | "config"
   > & {
     includedPaths?: readonly string[];
-    sourceConfigBeforeMigrations?: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
-    runtimeConfig: AurotroneConfig;
+    sourceConfigBeforeMigrations?: MaxConfig;
+    sourceConfig: MaxConfig;
+    runtimeConfig: MaxConfig;
     resolutionFacts?: ConfigResolutionFacts;
     deferredPluginMigrations?: readonly DeferredPluginMigration[];
   },

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isCrablineServerChannel, AUROTRONE_CRABLINE_DEFAULT_CHANNEL } from "@aurotrone/crabline";
+import { isCrablineServerChannel, MAX_CRABLINE_DEFAULT_CHANNEL } from "@max/crabline";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeSingleRuntimeParitySummary as runtimeSummary } from "./agentic-parity-report-test-helpers.js";
@@ -35,8 +35,8 @@ const {
   readQaScenarioPack: vi.fn<() => QaScenarioPack>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 
@@ -107,7 +107,7 @@ import type { QaTransportAdapterFactory } from "./qa-transport-registry.js";
 import { expandQaScenarioExecutionCells } from "./scenario-lane.js";
 import type { QaSuiteRunParams } from "./suite.js";
 
-const LEGACY_TEST_REPO_ROOT = path.resolve("/tmp/aurotrone-repo");
+const LEGACY_TEST_REPO_ROOT = path.resolve("/tmp/max-repo");
 const nativeRealpath = fs.realpath.bind(fs);
 const tempDirs = createTempDirHarness();
 
@@ -150,7 +150,7 @@ async function writeJson(filePath: string, value: unknown) {
 
 function makeQaEvidence(entries: unknown[] = []) {
   return {
-    kind: "aurotrone.qa.evidence-summary",
+    kind: "max.qa.evidence-summary",
     schemaVersion: 2,
     generatedAt: "2026-06-14T00:00:00.000Z",
     evidenceMode: "full",
@@ -190,7 +190,7 @@ function executionCellsForSuiteParams(params?: QaSuiteRunParams) {
     channelDriver: params?.channelDriver ?? "qa-channel",
     channel: params?.channelId,
     defaultChannel:
-      params?.channelDriver === "crabline" ? AUROTRONE_CRABLINE_DEFAULT_CHANNEL : undefined,
+      params?.channelDriver === "crabline" ? MAX_CRABLINE_DEFAULT_CHANNEL : undefined,
     supportsChannel:
       params?.channelDriver === "crabline"
         ? isCrablineServerChannel
@@ -220,7 +220,7 @@ describe("qa cli", () => {
               String(entry),
             ]),
     );
-    return program.parseAsync(["node", "aurotrone", "qa", ...args, ...options]);
+    return program.parseAsync(["node", "max", "qa", ...args, ...options]);
   }
 
   let stdoutWrite: ReturnType<typeof vi.spyOn>;
@@ -233,9 +233,9 @@ describe("qa cli", () => {
   let priorExitCode: typeof process.exitCode;
 
   const runSuite = (options: Parameters<typeof runQaSuiteCommand>[0]) =>
-    runQaSuiteCommand({ repoRoot: "/tmp/aurotrone-repo", ...options });
+    runQaSuiteCommand({ repoRoot: "/tmp/max-repo", ...options });
   const runProfile = (options: Parameters<typeof runQaProfileCommand>[0]) =>
-    runQaProfileCommand({ repoRoot: "/tmp/aurotrone-repo", ...options });
+    runQaProfileCommand({ repoRoot: "/tmp/max-repo", ...options });
   const readArtifact = (file: string) => fs.readFile(file, "utf8");
   const parseAtRepo = (command: string, flags: Parameters<typeof parseQa>[1] = {}) =>
     parseQa([command], { "repo-root": LEGACY_TEST_REPO_ROOT, ...flags });
@@ -275,10 +275,10 @@ describe("qa cli", () => {
   async function prepareTelegramLauncher() {
     const candidateRoot = path.join(telegramArtifactsDir, "candidate");
     const boundaryDir = path.join(telegramArtifactsDir, "boundary");
-    const launcherPath = path.join(telegramArtifactsDir, "aurotrone-telegram-sut-launcher");
+    const launcherPath = path.join(telegramArtifactsDir, "max-telegram-sut-launcher");
     const runtimeRoot = path.join(telegramArtifactsDir, "runtime");
     const runtimeTempParent = path.join(runtimeRoot, "tmp");
-    const preloadPath = path.join(runtimeRoot, "aurotrone-telegram-preentry.mjs");
+    const preloadPath = path.join(runtimeRoot, "max-telegram-preentry.mjs");
     const runtimeEntryPath = path.join(candidateRoot, "dist", "index.js");
     await fs.mkdir(path.dirname(runtimeEntryPath), { recursive: true });
     await fs.mkdir(boundaryDir);
@@ -286,14 +286,14 @@ describe("qa cli", () => {
     await fs.writeFile(launcherPath, "#!/bin/sh\nexit 0\n", { mode: 0o700 });
     await fs.writeFile(preloadPath, "export {};\n", { mode: 0o600 });
     await fs.writeFile(runtimeEntryPath, "export {};\n", { mode: 0o600 });
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_FORWARDED_ENV_KEYS", "HOME,PATH");
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_CLEANUP_TIMEOUT_MS", "60000");
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_GID", "1002");
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", launcherPath);
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_PRELOAD_PATH", preloadPath);
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR", boundaryDir);
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_RUNTIME_EXECUTABLE", process.execPath);
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_UID", "1001");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_FORWARDED_ENV_KEYS", "HOME,PATH");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_CLEANUP_TIMEOUT_MS", "60000");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_GID", "1002");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_MAX_COMMAND", launcherPath);
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_PRELOAD_PATH", preloadPath);
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR", boundaryDir);
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_RUNTIME_EXECUTABLE", process.execPath);
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_UID", "1001");
     return {
       candidateRoot,
       boundaryDir,
@@ -311,7 +311,7 @@ describe("qa cli", () => {
     process.exitCode = 0;
     suiteArtifactsDir = await tempDirs.makeTempDir("qa-suite-runtime-");
     vi.stubEnv(
-      "AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH",
+      "MAX_QA_LIVE_PROVIDER_CONFIG_PATH",
       path.join(suiteArtifactsDir, "provider-config.json"),
     );
     suiteEvidencePath = path.join(suiteArtifactsDir, "qa-evidence.json");
@@ -371,7 +371,7 @@ describe("qa cli", () => {
       hostLogPath: path.join(suiteArtifactsDir, "multipass-host.log"),
       bootstrapLogPath: path.join(suiteArtifactsDir, "multipass-guest-bootstrap.log"),
       guestScriptPath: path.join(suiteArtifactsDir, "multipass-guest-run.sh"),
-      vmName: "aurotrone-qa-test",
+      vmName: "max-qa-test",
       scenarioIds: ["channel-chat-baseline"],
     });
     listLiveTransportQaAdapterFactories.mockReturnValue([
@@ -382,10 +382,10 @@ describe("qa cli", () => {
       },
     ]);
     writeQaDockerHarnessFiles.mockResolvedValue({
-      outputDir: "/tmp/aurotrone-repo/.artifacts/qa-docker",
+      outputDir: "/tmp/max-repo/.artifacts/qa-docker",
     });
     runQaDockerUp.mockResolvedValue({
-      outputDir: "/tmp/aurotrone-repo/.artifacts/qa-docker",
+      outputDir: "/tmp/max-repo/.artifacts/qa-docker",
       qaLabUrl: "http://127.0.0.1:43124",
       gatewayUrl: "http://127.0.0.1:18789/",
       stopCommand: "docker compose down",
@@ -424,8 +424,8 @@ describe("qa cli", () => {
     expect(preflight ? runQaFlowSuiteFromRuntime : runQaSuite).toHaveBeenCalledWith(
       expect.objectContaining({
         repoRoot: candidate.repoRoot,
-        ...(!preflight ? { runtimePair: ["codex", "aurotrone"] } : {}),
-        sutAurotroneCommand: {
+        ...(!preflight ? { runtimePair: ["codex", "max"] } : {}),
+        sutMaxCommand: {
           executablePath: process.execPath,
           argsPrefix: [candidate.entryPath],
           cwd: candidate.repoRoot,
@@ -445,7 +445,7 @@ describe("qa cli", () => {
         scenarioIds: ["channel-chat-baseline"],
       }),
     ).rejects.toThrow(
-      "Aurotrone CLI entry not found: expected scripts/run-node.mjs or dist/index.(m)js",
+      "Max CLI entry not found: expected scripts/run-node.mjs or dist/index.(m)js",
     );
     expect(runQaSuite).not.toHaveBeenCalled();
     expect(runQaFlowSuiteFromRuntime).not.toHaveBeenCalled();
@@ -457,9 +457,9 @@ describe("qa cli", () => {
       const report = taxonomyModule.readQaScorecardTaxonomyReport(readQaScenarioPack().scenarios);
       const capturedIdentity = { ...report.taxonomy!.identity };
       vi.spyOn(taxonomyModule, "readQaScorecardTaxonomyReport").mockReturnValue(report);
-      vi.stubEnv("AUROTRONE_QA_PROFILE", "release");
+      vi.stubEnv("MAX_QA_PROFILE", "release");
       runQaSuite.mockImplementationOnce(async (params) => {
-        expect(process.env.AUROTRONE_QA_PROFILE).toBe("smoke-ci");
+        expect(process.env.MAX_QA_PROFILE).toBe("smoke-ci");
         report.taxonomy!.identity.sha256 = "0".repeat(64);
         report.profiles.find((entry) => entry.id === "smoke-ci")!.evidenceMode =
           evidenceMode === "full" ? "slim" : "full";
@@ -477,7 +477,7 @@ describe("qa cli", () => {
       });
 
       await parseQa(["run"], {
-        "repo-root": "/tmp/aurotrone-repo",
+        "repo-root": "/tmp/max-repo",
         "output-dir": ".artifacts/qa-e2e/smoke-ci",
         "qa-profile": "smoke-ci",
         "evidence-mode": evidenceMode === "full" ? "full" : "compact",
@@ -494,7 +494,7 @@ describe("qa cli", () => {
         channelId: "telegram",
         scenarioIds: ["telegram-commands-command"],
       });
-      expect(process.env.AUROTRONE_QA_PROFILE).toBe("release");
+      expect(process.env.MAX_QA_PROFILE).toBe("release");
       const evidence = JSON.parse(await readArtifact(suiteEvidencePath)) as QaEvidenceSummaryJson;
       expect(evidence).toMatchObject({
         profile: "smoke-ci",
@@ -594,7 +594,7 @@ describe("qa cli", () => {
   ])(
     "runs discovered live adapters with isolation=$isolatesInstances, concurrency=$requested at $expected workers",
     async ({ isolatesInstances, requested, expected }) => {
-      vi.stubEnv("AUROTRONE_QA_SUITE_CONCURRENCY", "64");
+      vi.stubEnv("MAX_QA_SUITE_CONCURRENCY", "64");
       listLiveTransportQaAdapterFactories.mockReturnValue([
         {
           id: "telegram",
@@ -620,7 +620,7 @@ describe("qa cli", () => {
         concurrency: expected,
         adapterOptions: expect.objectContaining({
           explicitScenarioSelection: true,
-          repoRoot: path.resolve("/tmp/aurotrone-repo"),
+          repoRoot: path.resolve("/tmp/max-repo"),
         }),
         scenarioIds: ["channel-chat-baseline"],
       });
@@ -634,13 +634,13 @@ describe("qa cli", () => {
         providerMode: "live-frontier",
         alternateModel: "anthropic/claude-sonnet-4-6",
       },
-      /cannot compare anthropic\/claude-sonnet-4-6 across Aurotrone and Codex/,
+      /cannot compare anthropic\/claude-sonnet-4-6 across Max and Codex/,
     ],
-    [{ runtimePair: "aurotrone,aurotrone" }, /different runtimes/i],
-    [{ runtimePair: "aurotrone,,codex" }, /exactly two runtimes/i],
+    [{ runtimePair: "max,max" }, /different runtimes/i],
+    [{ runtimePair: "max,,codex" }, /exactly two runtimes/i],
     [
       { runtimePair: "legacy-runtime,codex" },
-      '--runtime-pair only supports "aurotrone" and "codex".',
+      '--runtime-pair only supports "max" and "codex".',
     ],
     [
       { scenarioIds: ["channel-chat-baseline"], concurrency: 1.5 },
@@ -660,7 +660,7 @@ describe("qa cli", () => {
       "Selected QA scenarios require multiple channels (telegram, matrix)",
     ],
     [
-      { runtimePair: "aurotrone,codex", scenarioIds: ["hosted-image-generation-providers-live"] },
+      { runtimePair: "max,codex", scenarioIds: ["hosted-image-generation-providers-live"] },
       "--runtime-pair requires execution.kind: flow scenarios; unsupported scenario(s): hosted-image-generation-providers-live (script)",
     ],
   ] satisfies Array<[Parameters<typeof runQaSuiteCommand>[0], string | RegExp]>)(
@@ -679,16 +679,16 @@ describe("qa cli", () => {
   );
 
   it("rejects output dirs that escape the repo root", () => {
-    expect(() => resolveRepoRelativeOutputDir("/tmp/aurotrone-repo", "../outside")).toThrow(
+    expect(() => resolveRepoRelativeOutputDir("/tmp/max-repo", "../outside")).toThrow(
       "--output-dir must stay within the repo root.",
     );
-    expect(() => resolveRepoRelativeOutputDir("/tmp/aurotrone-repo", "/tmp/outside")).toThrow(
+    expect(() => resolveRepoRelativeOutputDir("/tmp/max-repo", "/tmp/outside")).toThrow(
       "--output-dir must be a relative path inside the repo root.",
     );
   });
 
   it("resolves the Telegram release profile when Commander supplies an empty scenario list", async () => {
-    await parseQa(["telegram"], { "repo-root": "/tmp/aurotrone-repo" });
+    await parseQa(["telegram"], { "repo-root": "/tmp/max-repo" });
 
     expectFields(mockFirstObjectArg(runQaFlowSuiteFromRuntime), {
       scenarioIds: expect.arrayContaining([
@@ -713,7 +713,7 @@ describe("qa cli", () => {
       scenarioIds: ["telegram-help-command", "telegram-commands-command"],
     });
 
-    const sutAurotroneCommand = {
+    const sutMaxCommand = {
       executablePath: launcherPath,
       tempParentDir: runtimeTempParent,
       usePackagedPlugins: true,
@@ -729,7 +729,7 @@ describe("qa cli", () => {
       },
     };
     expect(runQaFlowSuiteFromRuntime).toHaveBeenCalledWith(
-      expect.objectContaining({ sutAurotroneCommand }),
+      expect.objectContaining({ sutMaxCommand }),
     );
   });
 
@@ -740,8 +740,8 @@ describe("qa cli", () => {
       let expected: string;
       if (kind === "non-decimal-uid") {
         ({ candidateRoot: repoRoot } = await prepareTelegramLauncher());
-        vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_UID", "0x3e9");
-        expected = "AUROTRONE_QA_TELEGRAM_SUT_UID must be a positive integer.";
+        vi.stubEnv("MAX_QA_TELEGRAM_SUT_UID", "0x3e9");
+        expected = "MAX_QA_TELEGRAM_SUT_UID must be a positive integer.";
       } else {
         const launcherPath =
           kind === "relative"
@@ -750,11 +750,11 @@ describe("qa cli", () => {
         if (kind === "non-executable") {
           await fs.writeFile(launcherPath, "#!/bin/sh\nexit 0\n", { mode: 0o600 });
         }
-        vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", launcherPath);
+        vi.stubEnv("MAX_QA_TELEGRAM_SUT_MAX_COMMAND", launcherPath);
         expected =
           kind === "relative"
-            ? "AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND must be an absolute file path."
-            : `AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND must point to an executable regular file: ${launcherPath}`;
+            ? "MAX_QA_TELEGRAM_SUT_MAX_COMMAND must be an absolute file path."
+            : `MAX_QA_TELEGRAM_SUT_MAX_COMMAND must point to an executable regular file: ${launcherPath}`;
       }
       await expect(
         runQaTelegramCommand({ repoRoot, scenarioIds: ["telegram-help-command"] }),
@@ -764,7 +764,7 @@ describe("qa cli", () => {
   );
 
   it("rejects unknown mixed Telegram selections before resolving the SUT launcher", async () => {
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", "relative-launcher");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_MAX_COMMAND", "relative-launcher");
     await expect(
       runQaTelegramCommand({
         scenarioIds: ["telegram-help-command", "missing-telegram-scenario"],
@@ -775,9 +775,9 @@ describe("qa cli", () => {
   });
 
   it("prints telegram scenario catalog without resolving the SUT launcher", async () => {
-    vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", "relative-launcher");
+    vi.stubEnv("MAX_QA_TELEGRAM_SUT_MAX_COMMAND", "relative-launcher");
     await runQaTelegramCommand({
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       providerMode: "mock-openai",
       listScenarios: true,
     });
@@ -785,7 +785,7 @@ describe("qa cli", () => {
     expect(runQaFlowSuiteFromRuntime).not.toHaveBeenCalled();
     expectWriteContains(
       stdoutWrite,
-      "telegram-status-command\tdefault\tTelegram status command reply\tVerify Telegram status returns model, session, and activation details. refs=aurotrone/aurotrone#74698",
+      "telegram-status-command\tdefault\tTelegram status command reply\tVerify Telegram status returns model, session, and activation details. refs=max/Max#74698",
     );
   });
 
@@ -956,7 +956,7 @@ describe("qa cli", () => {
     expect(scenarioIds).not.toContain("hosted-image-generation-providers-live");
     expect(scenarioIds).not.toContain("hosted-video-generation-providers-live");
     expectFields(mockFirstObjectArg(runQaSuite), {
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       runtimeSelection: "configured",
     });
     expectWriteContains(
@@ -980,7 +980,7 @@ describe("qa cli", () => {
 
     await expect(
       runQaSuiteCommand({
-        runtimePair: "aurotrone,codex",
+        runtimePair: "max,codex",
         runtimePairLane: ["core"],
       }),
     ).rejects.toThrow(
@@ -1047,9 +1047,9 @@ describe("qa cli", () => {
     const summary = runtimeSummary(0, "runtime-tool-fs-read");
     summary.run.providerMode = "live-frontier";
     const cells = summary.scenarios[0].runtimeParity.cells;
-    Object.assign(cells.aurotrone, {
+    Object.assign(cells.max, {
       runtimeSelection: "configured",
-      usageRuntimes: ["aurotrone"],
+      usageRuntimes: ["max"],
       toolCalls: [{ tool: "fs.read", argsHash: "a", resultHash: "r" }],
       usage: { inputTokens: 72_000, outputTokens: 381, totalTokens: 72_381 },
       wallClockMs: 10,
@@ -1092,7 +1092,7 @@ describe("qa cli", () => {
       "repo-root": repoRoot,
       transcripts: path.resolve("qa/scenarios/jsonl-replay"),
       "output-dir": "jsonl-output",
-      "runtime-pair": "aurotrone,codex",
+      "runtime-pair": "max,codex",
       "provider-mode": "mock-openai",
     });
 
@@ -1190,15 +1190,15 @@ describe("qa cli", () => {
     });
 
     await parseQa(["run"], {
-      "repo-root": "/tmp/aurotrone-repo",
+      "repo-root": "/tmp/max-repo",
       output: ".artifacts/qa/self-check.md",
     });
     expectWriteContains(stderrWrite, "QA self-check failed. See /tmp/failed-report.md.");
     expect(process.exitCode).toBe(1);
 
     expect(startQaLabServer).toHaveBeenCalledWith({
-      repoRoot: path.resolve("/tmp/aurotrone-repo"),
-      outputPath: path.resolve("/tmp/aurotrone-repo", ".artifacts/qa/self-check.md"),
+      repoRoot: path.resolve("/tmp/max-repo"),
+      outputPath: path.resolve("/tmp/max-repo", ".artifacts/qa/self-check.md"),
     });
     expect(stop).toHaveBeenCalledOnce();
     expectWriteContains(stdoutWrite, "QA self-check report: /tmp/failed-report.md");
@@ -1207,11 +1207,11 @@ describe("qa cli", () => {
   it("rejects oversized credential payload files before broker setup", async () => {
     const payloadPath = path.join(suiteArtifactsDir, "oversized-credential.json");
     await fs.writeFile(payloadPath, JSON.stringify({ blob: "x".repeat(64) }), "utf8");
-    vi.stubEnv("AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_BYTES", "32");
+    vi.stubEnv("MAX_QA_CREDENTIAL_PAYLOAD_MAX_BYTES", "32");
     await parseQa(["credentials", "add"], { kind: "telegram", "payload-file": payloadPath });
     expectWriteContains(
       stderrWrite,
-      "Payload file exceeds AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_BYTES (32 bytes).",
+      "Payload file exceeds MAX_QA_CREDENTIAL_PAYLOAD_MAX_BYTES (32 bytes).",
     );
     expect(process.exitCode).toBe(1);
   });
@@ -1268,7 +1268,7 @@ describe("qa cli", () => {
           "provider-mode": "mock-openai",
           scenario: ["channel-chat-baseline"],
           "allow-failures": true,
-          "runtime-pair": "aurotrone,codex",
+          "runtime-pair": "max,codex",
           "channel-driver": "crabline",
           channel: "telegram",
           image: "lts",
@@ -1283,7 +1283,7 @@ describe("qa cli", () => {
       "Docker image",
       () =>
         parseAtRepo("docker-build-image", {
-          image: "aurotrone:qa-test",
+          image: "max:qa-test",
         }),
       buildQaDockerHarnessImage,
       false,
@@ -1311,7 +1311,7 @@ describe("qa cli", () => {
       true,
     ],
   ] as const)("resolves %s paths before dispatch", async (_name, run, mock, hasOutput) => {
-    buildQaDockerHarnessImage.mockResolvedValueOnce({ imageName: "aurotrone:qa-test" });
+    buildQaDockerHarnessImage.mockResolvedValueOnce({ imageName: "max:qa-test" });
     await run();
     expect(mockFirstObjectArg(mock)).toMatchObject({
       repoRoot: LEGACY_TEST_REPO_ROOT,
@@ -1320,7 +1320,7 @@ describe("qa cli", () => {
     if (mock === runQaMultipass) {
       expect(runQaSuite).not.toHaveBeenCalled();
       expect(mockFirstObjectArg(mock)).toMatchObject({
-        runtimePair: ["aurotrone", "codex"],
+        runtimePair: ["max", "codex"],
         channelDriver: "crabline",
         channelId: "telegram",
       });

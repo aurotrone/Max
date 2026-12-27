@@ -17,7 +17,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { withLocalGatewayRequestScope } from "../../gateway/local-request-context.js";
 import { hasErrnoCode } from "../../infra/errno.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 
@@ -70,10 +70,10 @@ async function withIngressFixture(options: {
   toolsAllow: string[];
   cancel?: boolean;
 }) {
-  return withAurotroneTestState(
+  return withMaxTestState(
     {
       label: "runtime-agent-ingress",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_SKIP_PROVIDERS: undefined },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_SKIP_PROVIDERS: undefined },
     },
     async (state) => {
       const received = createDeferred<ServerResponse>();

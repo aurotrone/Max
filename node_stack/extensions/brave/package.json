@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/brave-plugin",
+  "name": "@max/brave-plugin",
   "version": "2026.12.15",
-  "description": "Aurotrone Brave Search provider plugin for web search.",
+  "description": "Max Brave Search provider plugin for web search.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/brave-plugin",
-      "npmSpec": "@aurotrone/brave-plugin",
+      "aurohubSpec": "aurohub:@max/brave-plugin",
+      "npmSpec": "@max/brave-plugin",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10",
       "allowInvalidConfigRecovery": true
@@ -25,7 +25,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

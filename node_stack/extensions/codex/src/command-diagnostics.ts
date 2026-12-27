@@ -1,7 +1,7 @@
-import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveAgentDir } from "max/plugin-sdk/agent-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "max/plugin-sdk/plugin-entry";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveCodexAppServerAuthProfileIdForAgent,
   withCodexAppServerAuthProfileIdAtEffect,
@@ -41,7 +41,7 @@ import { resolveControlTarget } from "./command-handler-scope.js";
 import { safeCodexControlRequest } from "./command-rpc.js";
 
 const NO_DIAGNOSTICS_THREAD = [
-  "No Codex thread is attached to this Aurotrone session yet.",
+  "No Codex thread is attached to this Max session yet.",
   "Use /codex threads to find a thread, then /codex resume <thread-id> before sending diagnostics.",
 ].join("\n");
 
@@ -191,7 +191,7 @@ function previewCodexDiagnosticsFeedbackApproval(
   return [
     targets.length === 1 ? "Codex runtime thread detected." : "Codex runtime threads detected.",
     `Approving diagnostics will also send ${targets.length === 1 ? "this thread's feedback bundle" : "these threads' feedback bundles"} to OpenAI servers.`,
-    "The completed diagnostics reply will list the Aurotrone session ids and Codex thread ids that were sent.",
+    "The completed diagnostics reply will list the Max session ids and Codex thread ids that were sent.",
     ...(displayReason ? [`Note: ${displayReason}`] : []),
     "Included: Codex logs and spawned Codex subthreads when available.",
   ].join("\n");

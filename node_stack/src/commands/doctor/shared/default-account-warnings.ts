@@ -1,11 +1,11 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeChatChannelId } from "../../../channels/ids.js";
 import { listRouteBindings } from "../../../config/bindings.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   formatChannelAccountsDefaultPath,
   formatSetExplicitDefaultInstruction,
@@ -28,7 +28,7 @@ function normalizeBindingChannelKey(raw?: string | null): string {
 }
 
 function collectChannelsMissingDefaultAccount(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ChannelMissingDefaultAccountContext[] {
   const contexts: ChannelMissingDefaultAccountContext[] = [];
   for (const [channelKey, rawChannel] of Object.entries(asNullableRecord(cfg.channels) ?? {})) {
@@ -49,7 +49,7 @@ function collectChannelsMissingDefaultAccount(
   return contexts;
 }
 
-export function collectMissingDefaultAccountBindingWarnings(cfg: AurotroneConfig): string[] {
+export function collectMissingDefaultAccountBindingWarnings(cfg: MaxConfig): string[] {
   const bindings = listRouteBindings(cfg);
   return collectChannelsMissingDefaultAccount(cfg).flatMap(
     ({ channelKey, normalizedAccountIds }) => {
@@ -97,7 +97,7 @@ export function collectMissingDefaultAccountBindingWarnings(cfg: AurotroneConfig
   );
 }
 
-export function collectMissingExplicitDefaultAccountWarnings(cfg: AurotroneConfig): string[] {
+export function collectMissingExplicitDefaultAccountWarnings(cfg: MaxConfig): string[] {
   return collectChannelsMissingDefaultAccount(cfg).flatMap(
     ({ channelKey, channel, normalizedAccountIds }) => {
       if (normalizedAccountIds.length < 2) {

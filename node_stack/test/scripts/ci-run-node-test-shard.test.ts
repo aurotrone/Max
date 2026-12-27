@@ -99,7 +99,7 @@ const overlapEnv = {
   CI: "1",
   RUNNER_ENVIRONMENT: "self-hosted",
   FROZEN_TARGET: "false",
-  AUROTRONE_CI_TEST_RUNTIME_POLICY: "node",
+  MAX_CI_TEST_RUNTIME_POLICY: "node",
 };
 function singletonGroup() {
   return {
@@ -109,7 +109,7 @@ function singletonGroup() {
       "extensions/telegram/src/telegram-ingress-spool.test.ts",
       "extensions/telegram/src/webhook.test.ts",
     ],
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "2", AUROTRONE_TEST_PROJECTS_PARALLEL: "2" },
+    env: { MAX_VITEST_MAX_WORKERS: "2", MAX_TEST_PROJECTS_PARALLEL: "2" },
   };
 }
 
@@ -140,7 +140,7 @@ function volumeRecords(output: string[]) {
 }
 
 function targetPlans(targets: string[]) {
-  return resolveShardPlans({ AUROTRONE_NODE_TEST_TARGETS_JSON: JSON.stringify(targets) });
+  return resolveShardPlans({ MAX_NODE_TEST_TARGETS_JSON: JSON.stringify(targets) });
 }
 
 function mixedRuntimeGroup(name: string) {
@@ -154,8 +154,8 @@ function mixedRuntimeGroup(name: string) {
 function groupPlans(groups: ShardGroupPlan["plan"][], packed = false) {
   return resolveShardPlans(
     packed
-      ? { AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(groups) }
-      : { AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(groups) },
+      ? { MAX_NODE_TEST_GROUPS_GZIP_BASE64: encodeNodeTestGroups(groups) }
+      : { MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(groups) },
   );
 }
 
@@ -194,7 +194,7 @@ it.each([false, true])(
     expect(records[1]).toMatchObject({ config: configs[1], full: null, selected: null });
     output.length = 0;
     await recordPlans(plans, {
-      env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: '["--testTimeout=12345"]' },
+      env: { MAX_NODE_TEST_VITEST_ARGS_JSON: '["--testTimeout=12345"]' },
     });
     const changedArgs = volumeRecords(output);
     expect(changedArgs).toHaveLength(2);
@@ -215,11 +215,11 @@ it("reports an unmeasured direct Node exception under bun-all without rerouting 
   const target = "src/process/spawn-utils.test.ts";
   const plans = targetPlans([target]);
   const output = captureStdout();
-  const result = await recordPlans(plans, { env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "bun-all" } });
+  const result = await recordPlans(plans, { env: { MAX_CI_TEST_RUNTIME_POLICY: "bun-all" } });
   expect(result.code).toBe(0);
   expect(result.calls).toHaveLength(1);
   expect(result.calls[0]![0]).toEqual([target]);
-  expect(result.calls[0]![1].AUROTRONE_VITEST_RUNTIME).toBe("node");
+  expect(result.calls[0]![1].MAX_VITEST_RUNTIME).toBe("node");
   expect(volumeRecords(output)).toEqual([
     expect.objectContaining({ target, runtime: "node", full: null, selected: null }),
   ]);
@@ -274,14 +274,14 @@ function captureChild() {
 }
 
 function makeScratchDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-shard-test-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "max-shard-test-"));
   scratchDirs.push(dir);
   return dir;
 }
 
 beforeEach(() => {
   const env = testRunnerFixtureEnv();
-  for (const name of ["CI", "GITHUB_ACTIONS", "AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
+  for (const name of ["CI", "GITHUB_ACTIONS", "MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE"]) {
     vi.stubEnv(name, env[name]);
   }
 });
@@ -304,7 +304,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
       const runChild = vi.fn().mockResolvedValue(0);
       await expect(
         runPlans(targetPlans([gatewayE2e]), {
-          env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(args) },
+          env: { MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(args) },
           runChild,
         }),
       ).rejects.toThrow("Use pnpm test <config> -- list");
@@ -347,7 +347,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     vi.spyOn(buildPrerequisites, "prepareE2eVitestRuntime").mockImplementation(async () => {
       await nextTurn();
       events.push("prepared");
-      return { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" };
+      return { MAX_E2E_USE_PREBUILT_DIST: "1" };
     });
     const createWorkerRun = workerOwner.createVitestWorkerRun;
     const createWorker = vi
@@ -372,15 +372,15 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
             {
               configs: ["test/vitest/vitest.e2e.config.ts"],
               includePatterns: [gatewayE2e],
-              env: { AUROTRONE_E2E_USE_PREBUILT_DIST: "0" },
+              env: { MAX_E2E_USE_PREBUILT_DIST: "0" },
             },
           ]);
     await expect(
       runPlans(plans, {
-        env: arg ? { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([arg]) } : {},
+        env: arg ? { MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([arg]) } : {},
         runChild: async (_args, env) => {
           expect(events.slice(0, 2)).toEqual(["prepared", "owner"]);
-          expect(env.AUROTRONE_E2E_USE_PREBUILT_DIST).toBe("1");
+          expect(env.MAX_E2E_USE_PREBUILT_DIST).toBe("1");
           events.push("reader");
           return 0;
         },
@@ -413,7 +413,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         .mockRejectedValue(new Error("unexpected build"));
       await expect(
         runPlans(targetPlans([gatewayE2e]), {
-          env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([arg]) },
+          env: { MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify([arg]) },
           runChild: vi.fn().mockResolvedValue(0),
         }),
       ).resolves.toBe(0);
@@ -564,13 +564,13 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         groupPlans([{ configs, includePatterns: files }, ...(sibling ? [sibling] : [])]),
         {
           env: {
-            AUROTRONE_VITEST_INCLUDE_FILE: inheritedInclude,
-            AUROTRONE_CI_TEST_RUNTIME_POLICY: "node",
+            MAX_VITEST_INCLUDE_FILE: inheritedInclude,
+            MAX_CI_TEST_RUNTIME_POLICY: "node",
           },
           runChild: async (args, env) => {
             if (preset !== "full") {
               if (!sibling) {
-                expect(readList(env.AUROTRONE_VITEST_INCLUDE_FILE!)).toEqual(files);
+                expect(readList(env.MAX_VITEST_INCLUDE_FILE!)).toEqual(files);
               }
 
               const specs = createVitestRunSpecs(args, { baseEnv: env });
@@ -671,9 +671,9 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
       const plans = targetPlans(targets ?? [deliveryTarget, ...extra]);
       const result = await recordPlans(plans, {
         env: {
-          AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(args),
-          AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(
-            jobArgs ? { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(jobArgs) } : {},
+          MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(args),
+          MAX_NODE_TEST_ENV_JSON: JSON.stringify(
+            jobArgs ? { MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(jobArgs) } : {},
           ),
         },
       });
@@ -698,11 +698,11 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
       const runChild = vi
         .fn<NonNullable<RunOptions["runChild"]>>()
         .mockImplementation(async (_args, env) => {
-          if (env.AUROTRONE_VITEST_OBSERVATION_DIR) {
-            const launch = readList(path.join(env.AUROTRONE_VITEST_OBSERVATION_DIR, "launch.json"));
+          if (env.MAX_VITEST_OBSERVATION_DIR) {
+            const launch = readList(path.join(env.MAX_VITEST_OBSERVATION_DIR, "launch.json"));
             expect(launch).toMatchObject({
               mode: "shadow",
-              selection: { runtime: env.AUROTRONE_VITEST_RUNTIME },
+              selection: { runtime: env.MAX_VITEST_RUNTIME },
               fallbackReasons: expect.arrayContaining(["no-prior-snapshot"]),
             });
           }
@@ -716,26 +716,26 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           GITHUB_ACTIONS: "true",
           GITHUB_EVENT_NAME: event,
           GITHUB_RUN_ID: runId,
-          AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all",
-          AUROTRONE_CI_TEST_OBSERVATIONS_DIR: makeScratchDir(),
+          MAX_CI_TEST_RUNTIME_POLICY: "dual-all",
+          MAX_CI_TEST_OBSERVATIONS_DIR: makeScratchDir(),
         },
       });
       const calls = runChild.mock.calls;
       expect(code).toBe(1);
-      expect(calls.map(([, env]) => env.AUROTRONE_VITEST_RUNTIME)).toEqual(["node", "bun", "bun"]);
+      expect(calls.map(([, env]) => env.MAX_VITEST_RUNTIME)).toEqual(["node", "bun", "bun"]);
       expect(calls[2]?.[0]).toEqual(["--native-bun", `./${nativeBunTarget}`]);
-      expect(calls[2]?.[1].AUROTRONE_VITEST_OBSERVATION_DIR).toBeUndefined();
+      expect(calls[2]?.[1].MAX_VITEST_OBSERVATION_DIR).toBeUndefined();
       for (const [args, env] of calls.slice(0, 2)) {
         expect(args.includes("--experimental.recordDependencies")).toBe(observed);
-        expect(Boolean(env.AUROTRONE_VITEST_OBSERVATION_DIR)).toBe(observed);
+        expect(Boolean(env.MAX_VITEST_OBSERVATION_DIR)).toBe(observed);
         if (observed) {
           expect(args).toContain("--reporter=verbose");
           expect(args).toContain("--reporter=github-actions");
         }
       }
       if (observed) {
-        expect(calls[0]?.[1].AUROTRONE_VITEST_OBSERVATION_DIR).not.toBe(
-          calls[1]?.[1].AUROTRONE_VITEST_OBSERVATION_DIR,
+        expect(calls[0]?.[1].MAX_VITEST_OBSERVATION_DIR).not.toBe(
+          calls[1]?.[1].MAX_VITEST_OBSERVATION_DIR,
         );
       }
     },
@@ -793,9 +793,9 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           GITHUB_ACTIONS: "true",
           GITHUB_EVENT_NAME: test.event,
           GITHUB_RUN_ATTEMPT: test.attempt,
-          AUROTRONE_CI_TEST_RUNTIME_POLICY: test.policy,
-          AUROTRONE_CI_TEST_AUDIT_CLI_DIR: makeScratchDir(),
-          AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(
+          MAX_CI_TEST_RUNTIME_POLICY: test.policy,
+          MAX_CI_TEST_AUDIT_CLI_DIR: makeScratchDir(),
+          MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(
             test.extra ? ["--testTimeout=30000"] : [],
           ),
         },
@@ -808,7 +808,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         2 * (test.policy === "dual-all" ? 2 : 1),
       );
     }
-    const captures = calls.filter(([, env]) => env.AUROTRONE_VITEST_OBSERVATION_DIR);
+    const captures = calls.filter(([, env]) => env.MAX_VITEST_OBSERVATION_DIR);
     expect(captures).toHaveLength(test.observed ? 1 : 0);
     if (test.observed) {
       const nodeContract = configs.some((config) => config.includes("gateway-methods."))
@@ -822,11 +822,11 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         "--reporter=github-actions",
         "--reporter=./scripts/lib/vitest-resource-reporter.mts",
       ]);
-      expect(captures[0]![1].AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY).toBe("1");
-      expect(captures[0]![1].AUROTRONE_VITEST_RUNTIME).toBe(
+      expect(captures[0]![1].MAX_VITEST_OBSERVATION_AUDIT_ONLY).toBe("1");
+      expect(captures[0]![1].MAX_VITEST_RUNTIME).toBe(
         test.policy === "dual-all" && !gateway ? "node" : "bun",
       );
-      expect(captures[0]![1].AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG).toBe(
+      expect(captures[0]![1].MAX_VITEST_OBSERVATION_AUDIT_CONFIG).toBe(
         configs.find((config) =>
           /(?:cli-process|gateway-methods|gateway-database-workers)\.config\.ts$/.test(config),
         ),
@@ -836,7 +836,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         expect(calls[0]![0]).toEqual(
           test.policy === "dual-all" ? configs : [...configs, "--", path.resolve(nodeContract)],
         );
-        expect(calls[0]![1].AUROTRONE_VITEST_RUNTIME).toBe("node");
+        expect(calls[0]![1].MAX_VITEST_RUNTIME).toBe("node");
         expect(calls[2]![0]).toEqual(test.nextConfigs);
       } else {
         expect(calls[1]![0]).toEqual(
@@ -899,7 +899,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           },
         ],
         {
-          env: { CI: "1", AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(filters) },
+          env: { CI: "1", MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(filters) },
           scratchDir: cwd,
           runChild: async (args, env, _label, timingKey) => {
             envelopes.push(timingKey);
@@ -911,7 +911,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
               launched.push(
                 files.filter((file) => cliFilters.some((filter) => file.includes(filter))),
               );
-              expect(spec.env.AUROTRONE_VITEST_INCLUDE_FILE).toBe(env.AUROTRONE_VITEST_INCLUDE_FILE);
+              expect(spec.env.MAX_VITEST_INCLUDE_FILE).toBe(env.MAX_VITEST_INCLUDE_FILE);
             }
             return 1;
           },
@@ -938,7 +938,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         concurrency: 2,
         env: {},
         runChild: async (_args, env) => {
-          scratch = path.dirname(env.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT!);
+          scratch = path.dirname(env.MAX_VITEST_FS_MODULE_CACHE_ROOT!);
           if (++calls === 1) {
             scratchDirs.push(scratch);
             await held.promise;
@@ -1005,13 +1005,13 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
                   ],
                 }),
                 group("Explicit skip", ["test/vitest/vitest.e2e.config.ts"], {
-                  env: { AUROTRONE_E2E_SKIP_BUILD: "1" },
+                  env: { MAX_E2E_SKIP_BUILD: "1" },
                 }),
               ]
             : []),
         ],
         {
-          env: { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" },
+          env: { MAX_E2E_USE_PREBUILT_DIST: "1" },
           runChild,
         },
       );
@@ -1037,8 +1037,8 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     expect(
       await runPlans([{ kind: "target", name: "LINE", target }], {
         env: {
-          AUROTRONE_E2E_USE_PREBUILT_DIST: "1",
-          AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--exclude", target]),
+          MAX_E2E_USE_PREBUILT_DIST: "1",
+          MAX_NODE_TEST_VITEST_ARGS_JSON: JSON.stringify(["--exclude", target]),
         },
         runChild,
       }),
@@ -1122,7 +1122,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     "runs and retries only the selected %s job with unchanged coverage",
     async (runtime) => {
       const plans = groupPlans([mixedRuntimeGroup("eligible")]);
-      const env = { CI: "true", AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all" };
+      const env = { CI: "true", MAX_CI_TEST_RUNTIME_POLICY: "dual-all" };
       const capture = async (selected?: string, outcome = 0) => {
         const calls: {
           args: string[];
@@ -1133,13 +1133,13 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         }[] = [];
         const code = await runPlans(plans, {
           concurrency: 1,
-          env: { ...env, AUROTRONE_CI_TEST_RUNTIME: selected },
+          env: { ...env, MAX_CI_TEST_RUNTIME: selected },
           runChild: async (args, childEnv, label, timingKey) => {
             calls.push({
               args,
-              runtime: childEnv.AUROTRONE_VITEST_RUNTIME,
-              include: childEnv.AUROTRONE_VITEST_INCLUDE_FILE
-                ? readList(childEnv.AUROTRONE_VITEST_INCLUDE_FILE)
+              runtime: childEnv.MAX_VITEST_RUNTIME,
+              include: childEnv.MAX_VITEST_INCLUDE_FILE
+                ? readList(childEnv.MAX_VITEST_INCLUDE_FILE)
                 : undefined,
               label,
               timingKey,
@@ -1167,11 +1167,11 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         { ...mixedRuntimeGroup("eligible"), timing_key: "timing" },
         { configs: ["later.config.ts"], shard_name: "later" },
       ]),
-      { concurrency: 1, env: { CI: "true", AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all" } },
+      { concurrency: 1, env: { CI: "true", MAX_CI_TEST_RUNTIME_POLICY: "dual-all" } },
       1,
     );
     expect(code).toBe(1);
-    expect(calls.map(([, env]) => env.AUROTRONE_VITEST_RUNTIME)).toEqual([
+    expect(calls.map(([, env]) => env.MAX_VITEST_RUNTIME)).toEqual([
       "node",
       "bun",
       "bun",
@@ -1179,10 +1179,10 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
       "bun",
     ]);
     expect(
-      new Set(calls.slice(0, 2).map(([, env]) => env.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT)).size,
+      new Set(calls.slice(0, 2).map(([, env]) => env.MAX_VITEST_FS_MODULE_CACHE_ROOT)).size,
     ).toBe(2);
     expect(calls[2]?.[0]).toEqual(["--native-bun", `./${nativeBunTarget}`]);
-    expect(calls[2]?.[1].AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT).toBeUndefined();
+    expect(calls[2]?.[1].MAX_VITEST_FS_MODULE_CACHE_ROOT).toBeUndefined();
     expect(calls.map((call) => call.slice(2))).toEqual([
       ["eligible", "timing"],
       ["bun:eligible", "bun:timing"],
@@ -1195,8 +1195,8 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
   it.each([
     {
       name: "runtime policy",
-      env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "all-bun" },
-      error: "Invalid AUROTRONE_CI_TEST_RUNTIME_POLICY",
+      env: { MAX_CI_TEST_RUNTIME_POLICY: "all-bun" },
+      error: "Invalid MAX_CI_TEST_RUNTIME_POLICY",
     },
     {
       name: "zero concurrency",
@@ -1275,15 +1275,15 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
 
   it("applies the UI runtime policy only to the Bun child under dual-all", async () => {
     const { code, calls } = await recordPlans([group("ui", ["ui/vitest.config.ts"])], {
-      env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all" },
+      env: { MAX_CI_TEST_RUNTIME_POLICY: "dual-all" },
     });
     expect(code).toBe(0);
-    const keys = ["AUROTRONE_VITEST_RUNTIME", "BUN_JSC_gcMaxHeapSize"];
+    const keys = ["MAX_VITEST_RUNTIME", "BUN_JSC_gcMaxHeapSize"];
     expect(calls.map(([, env]) => keys.map((key) => env[key]))).toEqual([
       ["node", undefined],
       ["bun", "268435456"],
     ]);
-    expect(calls[0]?.[1].AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE).toBeUndefined();
+    expect(calls[0]?.[1].MAX_VITEST_POST_SHARD_INCLUDE_FILE).toBeUndefined();
   });
 
   it.each([
@@ -1306,8 +1306,8 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         ...overlapEnv,
         ...(scenario.callerLeaf
           ? {
-              AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
-              AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(scratchDir, "caller"),
+              MAX_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
+              MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(scratchDir, "caller"),
             }
           : {}),
       },
@@ -1315,10 +1315,10 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     expect(code).toBe(0);
     expect(
       calls.map(([, env]) => [
-        env.AUROTRONE_TEST_PROJECTS_PARALLEL,
-        env.AUROTRONE_VITEST_MAX_WORKERS,
-        env.AUROTRONE_VITEST_RUNTIME,
-        readList(env.AUROTRONE_VITEST_INCLUDE_FILE!),
+        env.MAX_TEST_PROJECTS_PARALLEL,
+        env.MAX_VITEST_MAX_WORKERS,
+        env.MAX_VITEST_RUNTIME,
+        readList(env.MAX_VITEST_INCLUDE_FILE!),
       ]),
     ).toEqual([[scenario.expected, "2", "node", entry.includePatterns]]);
   });
@@ -1326,7 +1326,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
   it("builds child env with cache isolation, includes, overlays, and inherited worker ceilings", () => {
     const scratchDir = makeScratchDir();
     const entry = group("g", ["cfg.ts"], {
-      env: { EXTRA: "yes", IGNORED: 42, AUROTRONE_VITEST_MAX_WORKERS: "" },
+      env: { EXTRA: "yes", IGNORED: 42, MAX_VITEST_MAX_WORKERS: "" },
       includePatterns: ["src/a.test.ts"],
       shard_name: "g",
     });
@@ -1336,8 +1336,8 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         BASE: "1",
         EXTRA: "job",
         CI: "true",
-        AUROTRONE_VITEST_MAX_WORKERS: "1",
-        AUROTRONE_VITEST_INCLUDE_FILE: "stale.json",
+        MAX_VITEST_MAX_WORKERS: "1",
+        MAX_VITEST_INCLUDE_FILE: "stale.json",
       },
       scratchDir,
       3,
@@ -1345,45 +1345,45 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     expect(childEnv).toMatchObject({
       BASE: "1",
       EXTRA: "yes",
-      AUROTRONE_VITEST_MAX_WORKERS: "1",
-      AUROTRONE_VITEST_SHARD_NAME: "g",
-      AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: path.join(scratchDir, "vitest-cache-3"),
-      AUROTRONE_VITEST_INCLUDE_FILE: path.join(scratchDir, "node-test-include-3.json"),
+      MAX_VITEST_MAX_WORKERS: "1",
+      MAX_VITEST_SHARD_NAME: "g",
+      MAX_TEST_PROJECTS_PARALLEL: "1",
+      MAX_VITEST_FS_MODULE_CACHE_ROOT: path.join(scratchDir, "vitest-cache-3"),
+      MAX_VITEST_INCLUDE_FILE: path.join(scratchDir, "node-test-include-3.json"),
     });
     expect(childEnv.IGNORED).toBeUndefined();
-    expect(childEnv.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
-    expect(JSON.parse(readFileSync(childEnv.AUROTRONE_VITEST_INCLUDE_FILE ?? "", "utf8"))).toEqual([
+    expect(childEnv.MAX_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
+    expect(JSON.parse(readFileSync(childEnv.MAX_VITEST_INCLUDE_FILE ?? "", "utf8"))).toEqual([
       "src/a.test.ts",
     ]);
 
     const bare = buildChildEnv(
       group("bare", ["cfg.ts"]),
       {
-        AUROTRONE_VITEST_INCLUDE_FILE: "stale.json",
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: scratchDir,
+        MAX_VITEST_INCLUDE_FILE: "stale.json",
+        MAX_VITEST_FS_MODULE_CACHE_PATH: scratchDir,
       },
       scratchDir,
       0,
     );
-    expect(bare.AUROTRONE_VITEST_INCLUDE_FILE).toBeUndefined();
-    expect(bare.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT).toBe(path.join(scratchDir, "vitest-cache-0"));
-    expect(bare.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
+    expect(bare.MAX_VITEST_INCLUDE_FILE).toBeUndefined();
+    expect(bare.MAX_VITEST_FS_MODULE_CACHE_ROOT).toBe(path.join(scratchDir, "vitest-cache-0"));
+    expect(bare.MAX_VITEST_FS_MODULE_CACHE_PATH).toBeUndefined();
 
     const explicit = buildChildEnv(
       group("explicit", ["cfg.ts"]),
       {
-        AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
-        AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: "caller-leaf",
+        MAX_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
+        MAX_VITEST_FS_MODULE_CACHE_PATH: "caller-leaf",
       },
       scratchDir,
       0,
       { runtime: "bun" },
     );
-    expect(explicit.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT).toBe(
+    expect(explicit.MAX_VITEST_FS_MODULE_CACHE_ROOT).toBe(
       path.join(scratchDir, "vitest-cache-bun-0"),
     );
-    expect(explicit.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toBe("caller-leaf");
+    expect(explicit.MAX_VITEST_FS_MODULE_CACHE_PATH).toBe("caller-leaf");
   });
 
   it("rejects differing NODE_PATH before sharing a compiler", async () => {
@@ -1420,22 +1420,22 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           shard_name: String(index),
           includePatterns: [`src/${index}.test.ts`],
           fallbackMaxWorkers: 2,
-          env: { AUROTRONE_VITEST_MAX_WORKERS: "8" },
+          env: { MAX_VITEST_MAX_WORKERS: "8" },
         })),
       ),
       {
         env: {
           CI: "1",
           RUNNER_ENVIRONMENT: "self-hosted",
-          AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
+          MAX_VITEST_FS_MODULE_CACHE_ROOT: scratchDir,
         },
         scratchDir,
         runChild: async (_args, env, label) => {
           seen.push([
             label,
-            env.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT!,
-            env.AUROTRONE_VITEST_INCLUDE_FILE!,
-            env.AUROTRONE_VITEST_MAX_WORKERS,
+            env.MAX_VITEST_FS_MODULE_CACHE_ROOT!,
+            env.MAX_VITEST_INCLUDE_FILE!,
+            env.MAX_VITEST_MAX_WORKERS,
           ]);
           admissions[Number(label)]!.resolve();
           return gates[Number(label)]!.promise;
@@ -1497,19 +1497,19 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           [gatewayCoreConfig, "b.config.ts", "c.config.ts"].map((config) => ({
             configs: [config],
             fallbackMaxWorkers: 2,
-            env: { AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: path.join(scratchDir, "caller") },
+            env: { MAX_VITEST_FS_MODULE_CACHE_PATH: path.join(scratchDir, "caller") },
           })),
         ),
         {
           env: {
             CI: "true",
             RUNNER_ENVIRONMENT: "self-hosted",
-            AUROTRONE_NODE_TEST_PLAN_CONCURRENCY: "2",
-            AUROTRONE_VITEST_MAX_WORKERS: "8",
+            MAX_NODE_TEST_PLAN_CONCURRENCY: "2",
+            MAX_VITEST_MAX_WORKERS: "8",
           },
           scratchDir,
           runChild: async (_args, env) => {
-            workers.push(env.AUROTRONE_VITEST_MAX_WORKERS);
+            workers.push(env.MAX_VITEST_MAX_WORKERS);
             active += 1;
             peak = Math.max(peak, active);
             await nextTurn();
@@ -1543,7 +1543,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
           env: {
             CI: "true",
             RUNNER_ENVIRONMENT: "self-hosted",
-            AUROTRONE_NODE_TEST_CPU_BUDGET: String(cpuBudget),
+            MAX_NODE_TEST_CPU_BUDGET: String(cpuBudget),
           },
           runChild: async () => {
             active += 1;
@@ -1576,11 +1576,11 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
       ),
       {
         concurrency: 1,
-        env: { CI: "true", RUNNER_ENVIRONMENT: "self-hosted", AUROTRONE_VITEST_MAX_WORKERS: "8" },
+        env: { CI: "true", RUNNER_ENVIRONMENT: "self-hosted", MAX_VITEST_MAX_WORKERS: "8" },
       },
     );
     expect(code).toBe(0);
-    expect(calls.map(([, env]) => env.AUROTRONE_VITEST_MAX_WORKERS)).toEqual(["2", "8"]);
+    expect(calls.map(([, env]) => env.MAX_VITEST_MAX_WORKERS)).toEqual(["2", "8"]);
   });
 
   it.each([undefined, "node", "bun-all", "dual-all"] as const)(
@@ -1610,13 +1610,13 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
         {
           concurrency: 2,
           env: {
-            AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: persistentRoot,
-            AUROTRONE_CI_TEST_RUNTIME_POLICY: policy,
+            MAX_VITEST_FS_MODULE_CACHE_ROOT: persistentRoot,
+            MAX_CI_TEST_RUNTIME_POLICY: policy,
           },
           runChild: async (_args, childEnv) => {
-            const cache = childEnv.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT ?? "";
+            const cache = childEnv.MAX_VITEST_FS_MODULE_CACHE_ROOT ?? "";
             expect(readFileSync(path.join(cache, "transform"), "utf8")).toBe(
-              childEnv.AUROTRONE_VITEST_RUNTIME === "bun" ? "vitest-cache-bun" : "vitest-cache",
+              childEnv.MAX_VITEST_RUNTIME === "bun" ? "vitest-cache-bun" : "vitest-cache",
             );
             if (activeCaches.has(cache)) {
               sharedWriter = true;
@@ -1714,7 +1714,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     const slot = path.join(persistentRoot, "vitest-cache-0");
     mkdirSync(slot, { recursive: true });
     const metadata = path.join(slot, "_metadata.json");
-    const generation = path.join(persistentRoot, ".aurotrone-transform-generation");
+    const generation = path.join(persistentRoot, ".max-transform-generation");
     const oldest = path.join(slot, "oldest");
     const newest = path.join(slot, "newest");
     writeFileSync(metadata, "{}", "utf8");
@@ -1741,14 +1741,14 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     mkdirSync(path.dirname(transform), { recursive: true });
     writeFileSync(transform, "cached", "utf8");
     const plans = resolveShardPlans({
-      AUROTRONE_NODE_TEST_CONFIGS_JSON: JSON.stringify(["test/vitest/vitest.unit.config.ts"]),
+      MAX_NODE_TEST_CONFIGS_JSON: JSON.stringify(["test/vitest/vitest.unit.config.ts"]),
     });
     const run = (writer: string) =>
       runPlans(plans, {
         concurrency: 1,
         env: {
-          AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT: persistentRoot,
-          AUROTRONE_VITEST_FS_MODULE_CACHE_WRITER: writer,
+          MAX_VITEST_FS_MODULE_CACHE_ROOT: persistentRoot,
+          MAX_VITEST_FS_MODULE_CACHE_WRITER: writer,
         },
         fsModuleCacheMaxBytes: 0,
         runChild: async () => 0,
@@ -1793,7 +1793,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     let invocations = 0;
     const spawn = vi.spyOn(processOwner, "spawnOwnedVitestProcess").mockImplementation((spec) => {
       const child = createChild();
-      const scratch = path.dirname(spec.options.env!.AUROTRONE_VITEST_FS_MODULE_CACHE_ROOT!);
+      const scratch = path.dirname(spec.options.env!.MAX_VITEST_FS_MODULE_CACHE_ROOT!);
       if (!scratchDirs.includes(scratch)) {
         scratchDirs.push(scratch);
       }
@@ -1847,9 +1847,9 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
   });
 
   it.each([
-    { name: "first upstream attempt", attempt: "1", repository: "aurotrone/aurotrone" },
-    { name: "failed-jobs retry", attempt: "2", repository: "aurotrone/aurotrone" },
-    { name: "fork", attempt: "1", repository: "example/aurotrone" },
+    { name: "first upstream attempt", attempt: "1", repository: "max/Max" },
+    { name: "failed-jobs retry", attempt: "2", repository: "max/Max" },
+    { name: "fork", attempt: "1", repository: "example/max" },
   ])("drains every planned CI group after failure on $name", async ({ attempt, repository }) => {
     const started: string[] = [];
     const plans = ["first", "second", "third"].map((name) => group(name, [`${name}.config.ts`]));
@@ -1870,21 +1870,21 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     { name: "local default", env: {}, codes: [1, 0, 0], expected: 1, started: 1 },
     {
       name: "local opt-out",
-      env: { AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" },
+      env: { MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" },
       codes: [1, 0, 0],
       expected: 1,
       started: 1,
     },
     {
       name: "local opt-in",
-      env: { AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
+      env: { MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
       codes: [1, 1, 0],
       expected: 1,
       started: 3,
     },
     {
       name: "local infrastructure after failure",
-      env: { AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
+      env: { MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "1" },
       codes: [1, 2, 0],
       expected: 2,
       started: 2,
@@ -1898,7 +1898,7 @@ describe("scripts/ci-run-node-test-shard.mts", () => {
     },
     {
       name: "CI ignores local opt-out",
-      env: { CI: "1", AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" },
+      env: { CI: "1", MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE: "0" },
       codes: [1, 0, 0],
       expected: 1,
       started: 3,

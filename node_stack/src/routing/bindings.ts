@@ -1,13 +1,13 @@
 import { tryResolveAgentOperationAgentId } from "../agents/agent-scope-config.js";
 import { isRouteBinding, listConfiguredBindings, listRouteBindings } from "../config/bindings.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   normalizeRouteBindingChannelId,
   resolveNormalizedRouteBindingMatch,
 } from "./binding-scope.js";
 import { normalizeAgentId } from "./session-key.js";
 
-export function listBoundAccountIds(cfg: AurotroneConfig, channelId: string): string[] {
+export function listBoundAccountIds(cfg: MaxConfig, channelId: string): string[] {
   const normalizedChannel = normalizeRouteBindingChannelId(channelId);
   if (!normalizedChannel) {
     return [];
@@ -26,7 +26,7 @@ export function listBoundAccountIds(cfg: AurotroneConfig, channelId: string): st
 }
 
 export function resolveDefaultAgentBoundAccountId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelId: string,
 ): string | null {
   const normalizedChannel = normalizeRouteBindingChannelId(channelId);
@@ -55,7 +55,7 @@ export function resolveDefaultAgentBoundAccountId(
   return null;
 }
 
-export function buildChannelAccountBindings(cfg: AurotroneConfig) {
+export function buildChannelAccountBindings(cfg: MaxConfig) {
   const map = new Map<string, Map<string, string[]>>();
   for (const binding of listRouteBindings(cfg)) {
     const resolved = resolveNormalizedRouteBindingMatch(binding, {

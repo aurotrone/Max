@@ -16,7 +16,7 @@ const route = {
 const entry = { provider: "openai", id: "synthetic-model" };
 const observation = {
   modelId: entry.id,
-  runtimeId: "aurotrone",
+  runtimeId: "max",
   ...route,
   cyber: ["standard", "daybreak_blue"] as const,
 };
@@ -42,7 +42,7 @@ const resolve = (changes: Partial<Parameters<typeof resolveModelCatalogAccessPro
     snapshot,
     entry,
     evaluation,
-    runtimeId: "aurotrone",
+    runtimeId: "max",
     isCurrent: () => true,
     ...changes,
   });
@@ -133,7 +133,7 @@ it("uses native-owned observations only while native account ownership is curren
   ).toBeUndefined();
 });
 
-it.each(["aurotrone", "codex"])(
+it.each(["max", "codex"])(
   "publishes a Standard baseline without Daybreak entitlement for %s",
   (runtimeId) => {
     const params = {
@@ -182,7 +182,7 @@ it("keeps Standard as default and never escalates to Daybreak Red", () => {
       },
       entry,
       evaluation,
-      runtimeId: "aurotrone",
+      runtimeId: "max",
       isCurrent: () => true,
       config,
     }).cyberAccessProgramDefault;

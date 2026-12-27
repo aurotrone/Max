@@ -113,8 +113,8 @@ across turns; it does not become a temporary per-turn restriction. Real temporar
 tool restrictions and grants still use isolated threads.
 
 If startup reports that Voice Call has no explicit owner, list your agents with
-`aurotrone agents list`, set the existing `agentId` field, and rerun
-`aurotrone voicecall setup`. With the default hybrid reload mode, the configuration
+`max agents list`, set the existing `agentId` field, and rerun
+`max voicecall setup`. With the default hybrid reload mode, the configuration
 change reloads the plugin automatically; see [Hot reload](/gateway/configuration/hot-reload).
 Existing legacy default-agent selection is preserved; new multi-agent setups
 should use an explicit owner. See [Agent configuration](/gateway/config-agents).
@@ -137,7 +137,7 @@ Top-level keys under `plugins.entries.voice-call.config` not shown above:
 | `maxConcurrentCalls`            | `1`          | Outbound calls beyond this limit are rejected.                                                                                  |
 | `outbound.notifyHangupDelaySec` | `3`          | Seconds to wait after TTS before auto-hangup in notify mode.                                                                    |
 | `skipSignatureVerification`     | `false`      | Local testing only; never enable in production.                                                                                 |
-| `store`                         | unset        | Overrides the default `$AUROTRONE_STATE_DIR/voice-calls` path (normally `~/.aurotrone/voice-calls`).                              |
+| `store`                         | unset        | Overrides the default `$MAX_STATE_DIR/voice-calls` path (normally `~/.max/voice-calls`).                              |
 | `agentId`                       | sole agent   | Agent used for response generation and session storage. Set explicitly with multiple agents.                                    |
 | `responseModel`                 | unset        | Overrides the agent's model for classic responses and realtime agent consults.                                                  |
 | `responseSystemPrompt`          | generated    | Custom system prompt for classic responses.                                                                                     |
@@ -170,7 +170,7 @@ Leave it off if consent has not already been arranged for every outbound call.
 
 The plugin sends Twilio's existing `Record=true` call-creation parameter.
 Twilio stores the audio; manage recording access, retention, deletion, and
-recording charges in your Twilio account. Aurotrone does not download recordings
+recording charges in your Twilio account. Max does not download recordings
 or retain recording links in call status. See the
 [Twilio Call resource](https://www.twilio.com/docs/voice/api/call-resource#record).
 

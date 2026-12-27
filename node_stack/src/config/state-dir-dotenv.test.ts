@@ -11,7 +11,7 @@ import { readStateDirDotEnvFromStateDir } from "./state-dir-dotenv.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-dotenv-test-"));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-dotenv-test-"));
 });
 afterEach(async () => {
   logWarnSpy.mockClear();
@@ -23,8 +23,8 @@ const read = () => readStateDirDotEnvFromStateDir(dir).entries;
 it("skips values that are unresolved shell variable references", async () => {
   await write(
     [
-      'SUPERMEMORY_AUROTRONE_API_KEY="${SUPERMEMORY_AUROTRONE_KEY}"',
-      "QUOTED_SUPERMEMORY_AUROTRONE_API_KEY='\"$SUPERMEMORY_AUROTRONE_KEY\"'",
+      'SUPERMEMORY_MAX_API_KEY="${SUPERMEMORY_MAX_KEY}"',
+      "QUOTED_SUPERMEMORY_MAX_API_KEY='\"$SUPERMEMORY_MAX_KEY\"'",
       "QUOTED_CURLY_KEY=\"'${ANOTHER_VAR}'\"",
       "BRACE_DEFAULT_KEY=${ANOTHER_VAR:-fallback}",
       "QUOTED_BRACE_DEFAULT_KEY='\"${ANOTHER_VAR:-fallback}\"'",

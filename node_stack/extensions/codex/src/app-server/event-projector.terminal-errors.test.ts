@@ -3,9 +3,9 @@ import {
   emitAgentEvent,
   normalizeUsage,
   onAgentEvent as onGlobalAgentEvent,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createAdmittedHostCapabilityTestFixture } from "max/plugin-sdk/plugin-test-runtime";
 import * as fixture from "./event-projector.compact.test-support.js";
 import {
   describe,
@@ -32,7 +32,7 @@ registerCodexEventProjectorTestLifecycle();
 
 describe("CodexAppServerEventProjector terminal errors", () => {
   it("retains live no-answer terminal classification and native ordering without content", async () => {
-    vi.stubEnv("AUROTRONE_LIVE_TEST", "1");
+    vi.stubEnv("MAX_LIVE_TEST", "1");
     const onAgentEvent = vi.fn();
     const projector = await createProjector({ ...(await createParams()), onAgentEvent });
     await projector.handleNotification(
@@ -257,7 +257,7 @@ describe("CodexAppServerEventProjector terminal errors", () => {
       ],
       [
         { source: "env", command: "/opt/codex/bin/codex" },
-        "Update the Codex at /opt/codex/bin/codex (set by AUROTRONE_CODEX_APP_SERVER_BIN), then restart the Gateway.",
+        "Update the Codex at /opt/codex/bin/codex (set by MAX_CODEX_APP_SERVER_BIN), then restart the Gateway.",
       ],
       [
         { source: "remote" },

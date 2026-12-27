@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CloudflareAccessCredentials } from "../../packages/gateway-client/src/cloudflare-access.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   normalizeRequiredSecretInput,
   normalizeSecretInputString,
@@ -66,7 +66,7 @@ export function nodeHostCloudflareAccessConfigFromEnv(
 
 export async function resolveNodeHostCloudflareAccess(params: {
   value?: NodeHostCloudflareAccessConfig;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<CloudflareAccessCredentials | undefined> {
   if (!params.value) {

@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import {
   emitAgentActivityEvent,
   projectAgentToolActivity,

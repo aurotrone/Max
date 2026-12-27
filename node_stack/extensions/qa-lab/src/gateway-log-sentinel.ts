@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalString as readNonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { safeParseQaJson } from "./json.js";
 import {
   extractQaMessageText,
@@ -27,9 +27,9 @@ type GatewayLogSentinelVerdict =
 
 type GatewayLogSentinelOwner =
   | "plugin"
-  | "aurotrone-routing"
+  | "max-routing"
   | "codex-runtime"
-  | "aurotrone-cron"
+  | "max-cron"
   | "environment";
 
 export type GatewayLogSentinelFinding = {
@@ -76,7 +76,7 @@ const GATEWAY_LOG_SENTINEL_RULES: GatewayLogSentinelRule[] = [
   {
     kind: "final-reply-delivery-failure",
     verdict: "product-bug",
-    owner: "aurotrone-routing",
+    owner: "max-routing",
     productImpact: "P1",
     test: (line) => /\bfinal reply failed\b/iu.test(line),
   },
@@ -101,7 +101,7 @@ const GATEWAY_LOG_SENTINEL_RULES: GatewayLogSentinelRule[] = [
   {
     kind: "cron-model-allowlist",
     verdict: "product-bug",
-    owner: "aurotrone-cron",
+    owner: "max-cron",
     productImpact: "P2",
     test: (line) =>
       /\bcron\b/iu.test(line) &&
@@ -204,7 +204,7 @@ export function createDirectReplyTranscriptSentinelScanner() {
         {
           kind: "direct-reply-self-message",
           verdict: "product-bug",
-          owner: "aurotrone-routing",
+          owner: "max-routing",
           productImpact: "P1",
           qaImpact: "P0",
           line: 1,

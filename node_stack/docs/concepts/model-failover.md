@@ -1,5 +1,5 @@
 ---
-summary: "How Aurotrone rotates auth profiles and falls back across models"
+summary: "How Max rotates auth profiles and falls back across models"
 read_when:
   - Diagnosing auth-profile rotation, cooldowns, or model fallback behavior
   - Updating failover rules for auth profiles or models
@@ -8,13 +8,13 @@ title: "Model failover"
 sidebarTitle: "Model failover"
 ---
 
-Aurotrone handles failures in two stages:
+Max handles failures in two stages:
 
 1. **Auth-profile rotation** within the current provider.
 2. **Model fallback** to the next model in `agents.defaults.model.fallbacks`.
 
 When a failure explicitly identifies an unknown, missing, or retired model,
-Aurotrone skips other credentials and moves to the configured fallback. Without a
+Max skips other credentials and moves to the configured fallback. Without a
 fallback, it shows the error. Account-access and plan restrictions, authentication
 failures, quota errors, and ambiguous not-found responses still allow profile
 rotation.
@@ -24,14 +24,14 @@ discarded during fallback. If any completed candidate's price is unknown, the
 total cost is unknown. The final model and its last call determine the reported
 model and context-window usage.
 
-Before rotating profiles or changing models, Aurotrone retries the same model a
+Before rotating profiles or changing models, Max retries the same model a
 bounded number of times for temporary rate limits and provider failures. It
 continues the existing transcript, keeping partial output and completed work, and
 the agent checks interrupted actions before repeating them. A retry status shows
 the wait and attempt count, and you can cancel. No configuration is required.
 
 A model server that reports too little memory to load or run the model is not
-retried and does not put the login on cooldown. Aurotrone tries a configured
+retried and does not put the login on cooldown. Max tries a configured
 fallback when safe; otherwise it asks you to choose a smaller model or free memory
 on the model server. Generic HTTP 500 errors keep their normal retries.
 
@@ -121,7 +121,7 @@ work. A verified requester continuation after its child tasks finish keeps the
 requester's session tools on the built-in and plugin harness paths. CLI backends
 keep the report-only restriction.
 
-Sessions on an Aurotrone cloud worker keep the Aurotrone runtime when automatic
+Sessions on an Max cloud worker keep the Max runtime when automatic
 selection moves to a fallback. Explicit runtime choices stay strict: an
 incompatible runtime reports a placement error. A fallback after a failed cloud
 candidate continues from that candidate's committed output.
@@ -135,7 +135,7 @@ cost breaker fired, the `model-fallback/decision` logger records
 `local_runtime_coordination`, and `transcript_not_continuable` means the
 transcript cannot continue.
 
-When a turn must resume from recorded tool results, Aurotrone skips CLI backends
+When a turn must resume from recorded tool results, Max skips CLI backends
 and native runtimes that can only start a new turn, and reports the continuation
 error if no candidate can continue.
 
@@ -143,7 +143,7 @@ Fallback requests reuse the original user turn and attachments once.
 
 ## Automatic cyber-policy escalation
 
-When no configured fallback answers a structured OpenAI cyber-policy refusal ([safety refusal failover](#safety-refusal-failover)), Aurotrone can make one **Access configuration retry** on the same model, provider, runtime, account, effort, and speed with `access_programs: { cyber: "daybreak_blue" }`. This is not model failover, so an exact model pin stays in force.
+When no configured fallback answers a structured OpenAI cyber-policy refusal ([safety refusal failover](#safety-refusal-failover)), Max can make one **Access configuration retry** on the same model, provider, runtime, account, effort, and speed with `access_programs: { cyber: "daybreak_blue" }`. This is not model failover, so an exact model pin stays in force.
 
 The default `cyberFailover.mode: "auto"` applies only to a replay-safe cyber refusal from the current attempt without side effects. The account must advertise Blue for this model, runtime, and route; an unknown grant, a model name, or an alias does not count. A turn already using Blue or Red is never retried, downgraded, or sent to a fallback.
 
@@ -172,7 +172,7 @@ To disable automatic Access escalation:
 }
 ```
 
-`aurotrone doctor --fix` removes the retired `cyberFailover.model` setting and keeps
+`max doctor --fix` removes the retired `cyberFailover.model` setting and keeps
 `mode` and `cooloffMs`. For [deprecated Blue and Red aliases](/providers/openai/models#daybreak-alias-retirement),
 choose a specific model and Access program available to your account.
 
@@ -182,7 +182,7 @@ The selection source controls whether the fallback chain is allowed:
 
 - **Configured default**: `agents.defaults.model.primary` uses `agents.defaults.model.fallbacks`.
 - **Native agent primary**: `agents.entries.*.model` is strict unless that agent's model object includes its own `fallbacks`. Use `fallbacks: []` to make it explicitly strict, or a non-empty list to enable fallback.
-- **ACP agent primary**: for `runtime.type: "acp"`, the agent primary selects its external harness model. Native Aurotrone calls inherit the primary and fallbacks from `agents.defaults.model`; an explicit agent `model.fallbacks` replaces the native list, including `[]` to disable it. Commands such as `/btw` run only their selected model.
+- **ACP agent primary**: for `runtime.type: "acp"`, the agent primary selects its external harness model. Native Max calls inherit the primary and fallbacks from `agents.defaults.model`; an explicit agent `model.fallbacks` replaces the native list, including `[]` to disable it. Commands such as `/btw` run only their selected model.
 - **Runtime fallback**: the next turn starts from the selected primary again, except for rate-limit session stickiness. Older `modelOverrideSource: "auto"` entries are checked every 5 minutes and cleared once their origin recovers; `/new`, `/reset`, and `sessions.reset` also clear them.
 - **Configured or inherited child selection**: a child can store an automatic selection matching its own recorded origin. Replies keep it.
 - **User session override**: an API model you choose in chat with `/model`, the model picker, `session_status(model=...)`, or `sessions.patch` can use the agent's configured fallbacks, which may route to another provider with different costs. Without fallbacks, the reply fails on the selected model. An explicitly chosen CLI such as Claude CLI or Gemini CLI stays on that CLI even when a paid API backup exists. Model-selection locks disable fallback.
@@ -203,12 +203,12 @@ saves an empty chain.
 
 ## Auth storage (keys + OAuth)
 
-Aurotrone uses **auth profiles** for both API keys and OAuth tokens.
+Max uses **auth profiles** for both API keys and OAuth tokens.
 
-- Secrets and auth-routing state live in `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`.
+- Secrets and auth-routing state live in `~/.max/agents/<agentId>/agent/max-agent.sqlite`.
 - Config `auth.profiles` / `auth.order` are **metadata + routing only** (no secrets).
 - Legacy `credentials/oauth.json`, `auth-profiles.json`, `auth-state.json`, and
-  per-agent `auth.json` files are imported only by `aurotrone doctor --fix`. The
+  per-agent `auth.json` files are imported only by `max doctor --fix`. The
   affected agent cannot run until credential-bearing legacy files are migrated.
 
 More detail: [OAuth](/concepts/oauth)
@@ -217,7 +217,7 @@ Credential types:
 
 - `type: "api_key"` → `{ provider, key }`
 - `type: "oauth"` → `{ provider, access, refresh, expires, email? }` (+ `projectId`/`enterpriseUrl` for some providers)
-- `type: "token"` → static bearer-style token, optionally expiring. Aurotrone does not refresh it (used for `aws-sdk` and other credential-chain auth modes)
+- `type: "token"` → static bearer-style token, optionally expiring. Max does not refresh it (used for `aws-sdk` and other credential-chain auth modes)
 
 ## Profile IDs
 
@@ -226,15 +226,15 @@ OAuth logins create distinct profiles so multiple accounts can coexist.
 - Default: `provider:default` when no email is available.
 - OAuth with email: `provider:<email>` (for example `openai:user@example.com`).
 
-Profiles live in the per-agent `aurotrone-agent.sqlite` auth profile store.
+Profiles live in the per-agent `max-agent.sqlite` auth profile store.
 
 ## Rotation order
 
-When a provider has multiple profiles, Aurotrone chooses an order like this:
+When a provider has multiple profiles, Max chooses an order like this:
 
 <Steps>
   <Step title="Stored order override">
-    The per-agent order set with `aurotrone models auth order set --provider <id> <profileIds...>`.
+    The per-agent order set with `max models auth order set --provider <id> <profileIds...>`.
   </Step>
   <Step title="Explicit config">
     `auth.order[provider]` (if set).
@@ -249,28 +249,28 @@ When a provider has multiple profiles, Aurotrone chooses an order like this:
 
 With multiple Codex subscriptions, **Settings → Models → Provider access → OpenAI** shows one bar per quota window, with each segment showing what is left on that account. The Credits row shows each account's reported balance; a dash means none was reported. Select an account name for its plan and actions, or a segment for its reset time. When the order is editable, drag a segment (or use the arrow keys) to change the agent's stored priority. This does not change a session's explicitly selected account.
 
-If no explicit order is configured, Aurotrone uses a round-robin order:
+If no explicit order is configured, Max uses a round-robin order:
 
 - **Primary key:** profile type (**OAuth, then static token, then API key**).
 - **Secondary key for OAuth:** profiles with a usable access token before expired ones. Expired profiles stay eligible for refresh.
 - **Next key:** `usageStats.lastUsed` (oldest first, within each type/state tier).
 - **Cooldown/disabled profiles** are moved to the end, ordered by soonest expiry.
 
-Signing in or saving an API key never writes an auth order. When you set an order for a provider, add each new profile to it yourself; `aurotrone models status --probe` reports a profile left out as `excluded_by_auth_order`.
+Signing in or saving an API key never writes an auth order. When you set an order for a provider, add each new profile to it yourself; `max models status --probe` reports a profile left out as `excluded_by_auth_order`.
 
 ### Session stickiness (cache-friendly)
 
-Aurotrone **pins the automatically chosen auth profile per session** to keep provider caches warm. It does **not** rotate on every request. An automatic pin may rotate or clear when:
+Max **pins the automatically chosen auth profile per session** to keep provider caches warm. It does **not** rotate on every request. An automatic pin may rotate or clear when:
 
 - the session is reset (`/new` / `/reset`)
 - the profile is in cooldown/disabled
 
 Compaction does not change the selected auth profile.
 
-Manual selection via `/model …@<profileId> -s` sets a **user override**. It survives `/new`, `/reset`, session rollover, compaction, and cooldowns. While that profile is in cooldown or disabled, Aurotrone uses the next eligible same-provider profile without replacing the pin. Removing a saved credential clears the selections that used it. A temporarily missing or expired credential does not. Changing provider clears an incompatible pin. `/model default -s` clears the model override and keeps a compatible auth pin.
+Manual selection via `/model …@<profileId> -s` sets a **user override**. It survives `/new`, `/reset`, session rollover, compaction, and cooldowns. While that profile is in cooldown or disabled, Max uses the next eligible same-provider profile without replacing the pin. Removing a saved credential clears the selections that used it. A temporarily missing or expired credential does not. Changing provider clears an incompatible pin. `/model default -s` clears the model override and keeps a compatible auth pin.
 
 <Note>
-Auto-pinned and user-pinned profiles are both preferences. Aurotrone tries the selected profile first while eligible, then may rotate to another same-provider profile on auth failures, rate limits, billing limits, or timeouts. New runs prefer the pin again after its cooldown. After same-provider options run out, an API model can use a configured fallback.
+Auto-pinned and user-pinned profiles are both preferences. Max tries the selected profile first while eligible, then may rotate to another same-provider profile on auth failures, rate limits, billing limits, or timeouts. New runs prefer the pin again after its cooldown. After same-provider options run out, an API model can use a configured fallback.
 </Note>
 
 ### OpenAI Codex subscription plus API-key backup
@@ -289,9 +289,9 @@ Use `auth.order.openai` for the user-facing order:
 }
 ```
 
-Use `openai:*` for both ChatGPT/Codex OAuth profiles and OpenAI API-key profiles. When the subscription hits a Codex usage limit, Aurotrone records the reset time, tries the next ordered profile, and stays in the Codex harness. After the reset, the subscription profile is eligible again. Purchased credits on the same ChatGPT account cover exhausted included usage.
+Use `openai:*` for both ChatGPT/Codex OAuth profiles and OpenAI API-key profiles. When the subscription hits a Codex usage limit, Max records the reset time, tries the next ordered profile, and stays in the Codex harness. After the reset, the subscription profile is eligible again. Purchased credits on the same ChatGPT account cover exhausted included usage.
 
-A user-pinned profile makes one account the durable first preference for that session. If it becomes unavailable, Aurotrone rotates through the remaining `auth.order.openai` profiles and returns to the pin after recovery.
+A user-pinned profile makes one account the durable first preference for that session. If it becomes unavailable, Max rotates through the remaining `auth.order.openai` profiles and returns to the pin after recovery.
 
 Some providers keep automatic turns on one billing class, such as the [Google AI Ultra plan](/providers/google-ai-ultra-plan) rather than API-key billing. A plan limit or sign-in failure stops the turn instead of switching classes. To allow crossing, configure an explicit auth order such as `auth.order.google` that lists accounts from both classes.
 
@@ -299,7 +299,7 @@ Google AI Ultra plan models share one monthly token allowance; switching plan mo
 
 ## Cooldowns
 
-When a profile fails due to auth or rate-limit errors, Aurotrone moves to the next profile. Auth failures put the profile in cooldown. A timeout that looks like rate limiting counts as a rate limit.
+When a profile fails due to auth or rate-limit errors, Max moves to the next profile. Auth failures put the profile in cooldown. A timeout that looks like rate limiting counts as a rate limit.
 
 A rate-limited profile enters cooldown only when the provider says how long to wait, and the cooldown lasts exactly that long. Timing comes from `retry-after-ms`, `Retry-After` (seconds or an HTTP date), retry text such as OpenAI's `Please try again in 6s` or Gemini's `Please retry in 32s`, or Google `RetryInfo.retryDelay`. Without a retry instruction, the reset time of an exhausted bucket applies: OpenAI `x-ratelimit-reset-*` or Anthropic `anthropic-ratelimit-*-reset`. Without any provider timing, the profile stays available for the next turn; the current turn still rotates. A later provider deadline extends a cooldown; repeated rate limits never lengthen it otherwise. Provider usage-window resets, such as Codex subscription limits, are separate blocks.
 
@@ -307,7 +307,7 @@ Model-scoped cooldowns still allow other models on the same profile. After a rat
 
 A model-silent or request timeout puts the profile in cooldown only when another profile or a model fallback is available.
 
-A provider plugin can declare `managesOwnAvailability: true` in `aurotrone.plugin.json` when its upstream gateway handles capacity. This skips only rate-limit and overload cooldowns (`rate_limit` and `overloaded`) for the plugin's providers. AuroRouter, OpenRouter, and Kilo Gateway use it. Billing, authentication, and subscription blocks still apply. There is no user setting.
+A provider plugin can declare `managesOwnAvailability: true` in `max.plugin.json` when its upstream gateway handles capacity. This skips only rate-limit and overload cooldowns (`rate_limit` and `overloaded`) for the plugin's providers. AuroRouter, OpenRouter, and Kilo Gateway use it. Billing, authentication, and subscription blocks still apply. There is no user setting.
 
 For CLI-backed runtimes, a terminal credential failure cools down the selected profile before model fallback, and a successful run clears stale failures.
 
@@ -317,7 +317,7 @@ A successful ChatGPT quota check replaces the saved subscription reset with the 
   <Accordion title="What lands in the rate-limit / timeout bucket">
     The rate-limit bucket is broader than plain `429`: it also includes provider messages such as `Too many concurrent requests`, `ThrottlingException`, `concurrency limit reached`, `workers_ai ... quota limit exceeded`, `throttled`, `resource exhausted`, and periodic usage-window limits such as `weekly limit reached`, `monthly limit exhausted`, or Claude Code's `You've hit your session limit · resets 3pm`.
 
-    Format/invalid-request errors are usually terminal, so Aurotrone shows them instead of rotating profiles. Known repair paths can opt in: for example, Cloud Code Assist tool call ID validation failures are sanitized and retried once through the `allowFormatRetry` policy.
+    Format/invalid-request errors are usually terminal, so Max shows them instead of rotating profiles. Known repair paths can opt in: for example, Cloud Code Assist tool call ID validation failures are sanitized and retried once through the `allowFormatRetry` policy.
 
     HTTP 400/422 responses with no body or only a redaction placeholder stay unclassified.
 
@@ -333,12 +333,12 @@ A successful ChatGPT quota check replaces the saved subscription reset with the 
 
   </Accordion>
   <Accordion title="SDK retry-after caps">
-    For Stainless-based SDKs such as Anthropic and OpenAI, Aurotrone caps SDK-internal `retry-after-ms` and `retry-after` waits at 60 seconds by default and returns longer waits immediately so failover can run. Tune or disable the cap with `AUROTRONE_SDK_RETRY_MAX_WAIT_SECONDS`. See [Retry behavior](/concepts/retry).
+    For Stainless-based SDKs such as Anthropic and OpenAI, Max caps SDK-internal `retry-after-ms` and `retry-after` waits at 60 seconds by default and returns longer waits immediately so failover can run. Tune or disable the cap with `MAX_SDK_RETRY_MAX_WAIT_SECONDS`. See [Retry behavior](/concepts/retry).
   </Accordion>
   <Accordion title="Model-scoped cooldowns">
     Rate-limit cooldowns can also be model-scoped:
 
-    - Aurotrone records `cooldownModel` for rate-limit failures when the failing model id is known.
+    - Max records `cooldownModel` for rate-limit failures when the failing model id is known.
     - If two models hit timed rate limits on the same profile, each keeps its own deadline. A third model can still reply.
     - Billing/disabled windows still block the whole profile across models.
 
@@ -382,21 +382,21 @@ By default, every new turn retries each fallback candidate, including ones that 
 Opt in to skip repeat auth failures with:
 
 ```bash
-AUROTRONE_FALLBACK_SKIP_TTL_MS=60000
+MAX_FALLBACK_SKIP_TTL_MS=60000
 ```
 
-When enabled, Aurotrone skips a non-primary fallback candidate for that session, provider, model, and profile after an auth failure. Primary candidates are never skipped, so an explicit user model selection still shows the real auth error. The cache is in memory and clears on Gateway restart.
+When enabled, Max skips a non-primary fallback candidate for that session, provider, model, and profile after an auth failure. Primary candidates are never skipped, so an explicit user model selection still shows the real auth error. The cache is in memory and clears on Gateway restart.
 
 The value is a TTL in milliseconds. `0` or unset disables the cache. Positive values are clamped between 1 second and 10 minutes.
 
 ## Billing disables
 
-Billing/credit failures (for example "insufficient credits" / "credit balance too low") are failover-worthy. Aurotrone marks the credential as **disabled** for ten minutes and rotates to the next eligible profile/provider.
+Billing/credit failures (for example "insufficient credits" / "credit balance too low") are failover-worthy. Max marks the credential as **disabled** for ten minutes and rotates to the next eligible profile/provider.
 
 When a provider says a request needs more credits or fewer `max_tokens`, the reply
 suggests lowering the maximum output tokens: the requested budget exceeds the
 available credit, not necessarily that the account is empty. Key spending limits
-get key-limit guidance. Aurotrone does not lower limits or retry automatically.
+get key-limit guidance. Max does not lower limits or retry automatically.
 
 Configured inline API keys cannot retry during a disable window. Another billing failure starts a new ten-minute window. Stored auth profiles can recover early through periodic checks of the primary provider. Recharging does not clear the window by itself.
 
@@ -427,15 +427,15 @@ Fallback is blocked when an action that is not safe to repeat started or may hav
 
 ## Model fallback
 
-If all profiles for a provider fail, Aurotrone moves to the next model in `agents.defaults.model.fallbacks` when the failure matches a failover reason below. This includes `model_not_found` for HTTP 404, but not a 404 whose body names a more specific cause such as context overflow, session expiry, billing, authentication, or request format. In fallback state, `empty_response` means the provider returned no usable message, `no_error_details` means it returned `Unknown error (no error details in response)`, and `unclassified` means no classifier matched.
+If all profiles for a provider fail, Max moves to the next model in `agents.defaults.model.fallbacks` when the failure matches a failover reason below. This includes `model_not_found` for HTTP 404, but not a 404 whose body names a more specific cause such as context overflow, session expiry, billing, authentication, or request format. In fallback state, `empty_response` means the provider returned no usable message, `no_error_details` means it returned `Unknown error (no error details in response)`, and `unclassified` means no classifier matched.
 
 Provider-busy signals such as `ModelNotReadyException` count as overloaded and follow the same one-rotation-then-fallback policy as rate limits.
 
 `agents.defaults.timeoutSeconds` and run-specific model timeouts apply to each candidate. After a timeout, the next fallback gets its own full budget, so total time can exceed the setting. User cancellation stops the whole chain, and outer deadlines such as the cron scheduler's still apply. See [Agent timeouts](/concepts/agent-loop#timeouts).
 
-Rate limits get up to **16 total attempts (15 retries) per consecutive outage** before profile rotation or model fallback (the shorter TPM window above applies when a fallback is available). Backoff starts near one second, grows with jitter, and caps at 60 seconds for rate limits and 30 seconds for other transient failures. Provider timing sets the minimum wait, subject to `retry.provider.maxRetryDelayMs`. Other transient failures get eight retries within 90 seconds. A successful response resets the count. When the budget runs out, Aurotrone rotates profiles, moves to a fallback, or shows an error.
+Rate limits get up to **16 total attempts (15 retries) per consecutive outage** before profile rotation or model fallback (the shorter TPM window above applies when a fallback is available). Backoff starts near one second, grows with jitter, and caps at 60 seconds for rate limits and 30 seconds for other transient failures. Provider timing sets the minimum wait, subject to `retry.provider.maxRetryDelayMs`. Other transient failures get eight retries within 90 seconds. A successful response resets the count. When the budget runs out, Max rotates profiles, moves to a fallback, or shows an error.
 
-The session setting `retry.provider.maxRetries` overrides this retry count for the embedded runtime and local Codex, Copilot, and Muse runs. `0` disables these retries; rate limits stay capped at 16 attempts. It is not an `aurotrone.json` key and does not change native request retries. The embedded-only `retry.provider.maxRetryDelayMs` and `timeoutMs` settings keep their scope. See [Retry policy](/concepts/retry).
+The session setting `retry.provider.maxRetries` overrides this retry count for the embedded runtime and local Codex, Copilot, and Muse runs. `0` disables these retries; rate limits stay capped at 16 attempts. It is not an `max.json` key and does not change native request retries. The embedded-only `retry.provider.maxRetryDelayMs` and `timeoutMs` settings keep their scope. See [Retry policy](/concepts/retry).
 
 While waiting, the Control UI shows **Retrying… n/16** for rate limits. Failed retries are not saved as assistant messages; a final failure shows one error.
 
@@ -458,13 +458,13 @@ A chat reply can use the agent's configured fallbacks even when you pick a diffe
 
 ### Candidate chain rules
 
-Aurotrone builds the candidate list from the currently requested `provider/model` plus configured fallbacks.
+Max builds the candidate list from the currently requested `provider/model` plus configured fallbacks.
 
 <AccordionGroup>
   <Accordion title="Rules">
     - The requested model is first unless rate-limit session stickiness tries a fallback ahead of it.
     - Configured fallbacks are deduplicated by provider, model, and named account, but not filtered by the model allowlist. A same-model fallback such as `anthropic/claude-sonnet-4-6@anthropic:backup` stays separate from a primary without a named account.
-    - If the run is already on a configured fallback in the same provider family, Aurotrone keeps using the full chain.
+    - If the run is already on a configured fallback in the same provider family, Max keeps using the full chain.
     - Without an explicit fallback override, configured fallbacks are tried before the configured primary even if the requested model uses a different provider, and the configured primary is appended at the end.
     - When a caller supplies `fallbacksOverride`, the runner uses exactly the requested model plus that list. An empty list disables fallback and does not append the primary.
     - Plugins can return `fallbacksOverride` from `before_model_resolve` to select a run-scoped chain, including `[]`. See [local model routing](/plugins/hooks/prompt-and-session#restrict-a-run-to-local-models).
@@ -505,7 +505,7 @@ A successful context-overflow fallback shows a warning. If no candidate succeeds
 
 ### Safety refusal failover
 
-By the project owner's decision, a structured provider safety-classifier refusal, such as Anthropic `bio` or `cyber` or an OpenAI cyber-policy refusal, moves to the next configured fallback in the same turn ([Anthropic's guidance](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback)). The turn must be replay-safe on the Aurotrone runtime: no non-replayable tool call and nothing delivered. The fallback gets the bounded [context handoff](#history-after-a-switch) plus the declined request, and the session then starts on the answering model ([stickiness](#session-fallback-stickiness)). If none answers, the refusal ends the turn.
+By the project owner's decision, a structured provider safety-classifier refusal, such as Anthropic `bio` or `cyber` or an OpenAI cyber-policy refusal, moves to the next configured fallback in the same turn ([Anthropic's guidance](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback)). The turn must be replay-safe on the Max runtime: no non-replayable tool call and nothing delivered. The fallback gets the bounded [context handoff](#history-after-a-switch) plus the declined request, and the session then starts on the answering model ([stickiness](#session-fallback-stickiness)). If none answers, the refusal ends the turn.
 
 These stay terminal: `reasoning_extraction`, misalignment precautions, a refusal the model wrote itself, and every refusal when `agents.defaults.embeddedAgent.cyberFailover.mode` is `"off"`. An unanswered OpenAI cyber refusal can still use [Access escalation](#automatic-cyber-policy-escalation). Anthropic direct API-key requests first try Anthropic's [in-request fallback](/providers/anthropic#safety-refusal-fallback-claude-opus-5-and-fable-5).
 
@@ -513,7 +513,7 @@ These stay terminal: `reasoning_extraction`, misalignment precautions, a refusal
 
 An OpenAI `misalignment_policy_violation` stops further work in the conversation.
 It means the agent's reading of the task needs review, not that the user violated
-a policy. Aurotrone keeps the provider findings and holds queued messages.
+a policy. Max keeps the provider findings and holds queued messages.
 
 In the Control UI, choose **Review findings**. When a supported Codex or ChatGPT
 Responses runtime supplies a continuation, the dialog shows its exact message
@@ -535,7 +535,7 @@ guide](https://developers.openai.com/api/docs/guides/safety-checks/misalignment-
 
 ### Cooldown skip vs check behavior
 
-When every auth profile for a provider is in cooldown, Aurotrone decides per candidate:
+When every auth profile for a provider is in cooldown, Max decides per candidate:
 
 <AccordionGroup>
   <Accordion title="Per-candidate decisions">
@@ -560,12 +560,12 @@ Live model switching follows these rules:
 - Stored auto fallback overrides are cleared when their origin recovers, or immediately by `/new`, `/reset`, and `sessions.reset`.
 - Outside group and channel conversations, replies announce fallback transitions and recovery once per change.
 - `/status` shows the selected model and, when different, the active fallback model and reason.
-- If a live switch points at a later candidate in the fallback chain, Aurotrone jumps directly to it.
+- If a live switch points at a later candidate in the fallback chain, Max jumps directly to it.
 - A live switch can select a model outside the fallback chain; that model can complete the same turn.
 
 ### History after a switch
 
-When a direct API model (the embedded runner) takes over a conversation, by an explicit switch or an automatic fallback, Aurotrone sends it a bounded view of the conversation as request history. The view is chosen without a model call, and nothing is compacted or rewritten:
+When a direct API model (the embedded runner) takes over a conversation, by an explicit switch or an automatic fallback, Max sends it a bounded view of the conversation as request history. The view is chosen without a model call, and nothing is compacted or rewritten:
 
 - A history that fits both limits is sent whole. So is a return to a model whose prompt cache is still alive (a warm return), plus the turns it missed, when they fit. The cache lifetime follows the route's cache policy: none when `cacheRetention` is `none`, the configured OpenAI lifetime, or else 5 minutes (1 hour when only a 1-hour cache was written), counted from that model's last reply. An unknown lifetime counts as cold.
 - Otherwise the view defaults to 8% of the destination model's context window (window tokens × 4 bytes × 0.08): 64,000 bytes at 200k tokens or 320,000 bytes at 1M. Tune it with `agents.defaults.contextHandoff.windowShare` (`0 < share <= 1`) and `agents.defaults.contextHandoff.maxBytes` (fixed ceiling such as `"256kb"`; `0` removes the ceiling, and with `windowShare` unset disables truncation). A lower `agents.defaults.compaction.maxActiveTranscriptBytes` narrows it further.
@@ -585,7 +585,7 @@ The full transcript stays in the session.
 
 ## User-visible fallback notices
 
-By default, Aurotrone sends a status notice in direct chats with the Gateway owner when a session moves onto an auto-selected fallback. When `commands.ownerAllowFrom` names an owner, other people's direct chats do not get the notice; with no owner configured, every direct chat gets it:
+By default, Max sends a status notice in direct chats with the Gateway owner when a session moves onto an auto-selected fallback. When `commands.ownerAllowFrom` names an owner, other people's direct chats do not get the notice; with no owner configured, every direct chat gets it:
 
 | Key                             | Type                         | Default    | Meaning                                                                                                             |
 | ------------------------------- | ---------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -595,7 +595,7 @@ By default, Aurotrone sends a status notice in direct chats with the Gateway own
 ↪️ Model Fallback: <fallback> (selected <primary>; <reason>)
 ```
 
-When a later check succeeds and the session returns to the selected primary, Aurotrone sends:
+When a later check succeeds and the session returns to the selected primary, Max sends:
 
 ```text
 ↪️ Model Fallback cleared: <primary> (was <fallback>)
@@ -633,7 +633,7 @@ When every account for a model is rate-limited with its own reset, chat names th
 account that resets first and the one that resets last, for example "Retry with
 account 1 in 10 minutes. Account 2 resets in 60 minutes." To try sooner, choose
 another model or set up fallbacks in Settings. Accounts are numbered in auth
-profile ID order; `aurotrone models auth list --provider <id>` lists profiles in
+profile ID order; `max models auth list --provider <id>` lists profiles in
 the same order. Chat never shows profile IDs, emails, or keys.
 
 ## Related config
@@ -643,7 +643,7 @@ See [Gateway configuration](/gateway/configuration) for:
 - `auth.profiles` / `auth.order`
 - `agents.defaults.model.primary` / `agents.defaults.model.fallbacks`
 - `agents.defaults.imageModel` routing
-- [`aurotrone models`](/cli/models) — inspect resolved defaults and fallbacks
+- [`max models`](/cli/models) — inspect resolved defaults and fallbacks
 
 See [Models](/concepts/models) for the broader model selection and fallback overview.
 

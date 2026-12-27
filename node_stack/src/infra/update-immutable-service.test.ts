@@ -45,17 +45,17 @@ beforeEach(async () => {
   service = {
     unit: "example.service",
     scope: "system",
-    account: "aurotrone",
+    account: "max",
     stateDir: "/var/lib/example",
-    configPath: "/etc/example/aurotrone.json",
+    configPath: "/etc/example/max.json",
     profile: null,
   };
   const command = {
     programArguments: [node, path.join(root, "current", "dist", "index.js"), "gateway"],
     sourcePath: "/etc/systemd/system/example.service",
     environment: {
-      AUROTRONE_STATE_DIR: service.stateDir,
-      AUROTRONE_CONFIG_PATH: service.configPath,
+      MAX_STATE_DIR: service.stateDir,
+      MAX_CONFIG_PATH: service.configPath,
     },
   };
   vi.spyOn(systemd, "readSystemdServiceCommandLocation").mockResolvedValue({
@@ -143,16 +143,16 @@ describe("immutable activation service", () => {
     pendingJob = 0;
     stopEffect = undefined;
     const sourcePath = path.join(root, "example.service");
-    await fs.writeFile(sourcePath, "[Service]\nUser=aurotrone\nProtectSystem=strict\n");
-    const launcher = path.join(root, "bin", "aurotrone-gateway");
+    await fs.writeFile(sourcePath, "[Service]\nUser=max\nProtectSystem=strict\n");
+    const launcher = path.join(root, "bin", "max-gateway");
     await fs.mkdir(path.dirname(launcher));
     await fs.writeFile(launcher, `#!${node}\n// Synthetic packaged launcher.\n`);
     command = {
       programArguments: [launcher],
       sourcePath,
       environment: {
-        AUROTRONE_STATE_DIR: service.stateDir,
-        AUROTRONE_CONFIG_PATH: service.configPath,
+        MAX_STATE_DIR: service.stateDir,
+        MAX_CONFIG_PATH: service.configPath,
       },
     };
     vi.mocked(systemd.readSystemdServiceCommandLocation).mockImplementation(async () => ({
@@ -172,7 +172,7 @@ describe("immutable activation service", () => {
         if (!alive) {
           throw Object.assign(new Error("exited"), { code: "ENOENT" });
         }
-        return `${path.basename(path.dirname(String(file)))} (aurotrone-gateway) S ${"0 ".repeat(18)}${ticks}`;
+        return `${path.basename(path.dirname(String(file)))} (max-gateway) S ${"0 ".repeat(18)}${ticks}`;
       }
       if ([pid, currentPid].some((candidate) => String(file) === `/proc/${candidate}/cgroup`)) {
         return `0::${controlGroup}\n`;
@@ -180,7 +180,7 @@ describe("immutable activation service", () => {
       if (String(file) === `/proc/${pid}/cmdline`) {
         return launcherPending
           ? [node, ...command.programArguments, ""].join("\0")
-          : "aurotrone-gateway\0";
+          : "max-gateway\0";
       }
       if (String(file) === `/proc/${process.pid}/cgroup`) {
         return `0::${callerInside ? controlGroup : "/user.slice/updater.scope"}\n`;
@@ -254,7 +254,7 @@ describe("immutable activation service", () => {
       },
       service,
       runtime: { path: node, identity: "synthetic" },
-      source: "https://github.com/aurotrone/aurotrone.git",
+      source: "https://github.com/max/Max.git",
     };
   });
 
@@ -428,7 +428,7 @@ describe("immutable activation service", () => {
       }
       if (changed === "launcher") {
         await fs.appendFile(
-          path.join(root, "bin", "aurotrone-gateway"),
+          path.join(root, "bin", "max-gateway"),
           "// changed launcher bytes\n",
         );
       }

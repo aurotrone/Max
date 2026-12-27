@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ToolAllowDenyPolicyConfig } from "../config/types.tools.js";
 import {
   formatSandboxToolPolicyBlockedMessage,
@@ -18,7 +18,7 @@ function sandboxConfig(
   tools: ToolAllowDenyPolicyConfig | undefined,
   agentTools?: ToolAllowDenyPolicyConfig,
   mode: "all" | "non-main" = "all",
-): AurotroneConfig {
+): MaxConfig {
   return {
     agents: {
       defaults: { sandbox: { mode, scope: "agent" } },

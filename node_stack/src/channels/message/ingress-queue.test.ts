@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Insertable } from "kysely";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import * as sqliteQueries from "../../infra/kysely-sync.js";
@@ -10,13 +10,13 @@ import {
 } from "../../infra/kysely-sync.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabaseByPathAsync,
+} from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { countFailedChannelIngressQueueEntries } from "./ingress-queue-health.js";
 import {
   createChannelIngressQueue,
@@ -24,11 +24,11 @@ import {
 } from "./ingress-queue.js";
 import { createTestIngressQueue, useRetainedIngressState } from "./ingress-queue.test-helpers.js";
 
-type ChannelIngressTestDatabase = Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">;
+type ChannelIngressTestDatabase = Pick<MaxStateKyselyDatabase, "channel_ingress_events">;
 
 async function withIsolatedState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  return await withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-ingress-queue-", applyEnv: false },
+  return await withMaxTestState(
+    { layout: "state-only", prefix: "max-ingress-queue-", applyEnv: false },
     ({ stateDir }) => fn(stateDir),
   );
 }
@@ -36,7 +36,7 @@ async function withIsolatedState<T>(fn: (stateDir: string) => Promise<T>): Promi
 const withTempState = useRetainedIngressState(afterAll);
 
 function openIngressStateDatabase(stateDir: string) {
-  return openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+  return openMaxStateDatabase({ env: { MAX_STATE_DIR: stateDir } });
 }
 
 describe("channel ingress queue", () => {
@@ -456,7 +456,7 @@ describe("channel ingress queue", () => {
 
   describe("corrupt JSON resilience", () => {
     function readStoredRow<
-      TColumn extends keyof AurotroneStateKyselyDatabase["channel_ingress_events"],
+      TColumn extends keyof MaxStateKyselyDatabase["channel_ingress_events"],
     >(stateDir: string, eventId: string, columns: TColumn[]) {
       const { db } = openIngressStateDatabase(stateDir);
       return executeSqliteQueryTakeFirstSync(
@@ -502,7 +502,7 @@ describe("channel ingress queue", () => {
           claim_owner: overrides.claim_owner ?? null,
           claimed_at: overrides.claimed_at ?? null,
           completed_at: null,
-        } as Insertable<AurotroneStateKyselyDatabase["channel_ingress_events"]>),
+        } as Insertable<MaxStateKyselyDatabase["channel_ingress_events"]>),
       );
     }
     function expectTombstone(stateDir: string, eventId: string) {
@@ -931,8 +931,8 @@ describe("channel ingress dead letters", () => {
         }
         await queue.fail(claim, { reason: "handler-error", failedAt });
       }
-      const { db } = openAurotroneStateDatabase({
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      const { db } = openMaxStateDatabase({
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       db.prepare(
         "UPDATE channel_ingress_events SET failed_at = NULL WHERE channel_id = 'line'",
@@ -947,10 +947,10 @@ describe("channel ingress dead letters", () => {
 
 describe("ingress listing access", () => {
   it("lists without creating the shared state database", async () => {
-    await withAurotroneTestState(
-      { layout: "state-only", prefix: "aurotrone-ingress-readonly-", applyEnv: false },
+    await withMaxTestState(
+      { layout: "state-only", prefix: "max-ingress-readonly-", applyEnv: false },
       async ({ stateDir, statePath }) => {
-        const sqlitePath = statePath("state", "aurotrone.sqlite");
+        const sqlitePath = statePath("state", "max.sqlite");
         await expect(fs.access(sqlitePath)).rejects.toThrow();
         const reader = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
@@ -972,7 +972,7 @@ describe("ingress listing access", () => {
           stateDir,
         }).enqueue("evt-1", { text: "hello" });
         await fs.access(sqlitePath);
-        await closeAurotroneStateDatabaseByPathAsync(sqlitePath);
+        await closeMaxStateDatabaseByPathAsync(sqlitePath);
         const after = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
           accountId: "default",
@@ -1000,8 +1000,8 @@ describe("ingress listing access", () => {
   });
 
   it("observes committed writes inside an older ambient read snapshot", async () => {
-    await withAurotroneTestState(
-      { layout: "state-only", prefix: "aurotrone-ingress-list-committed-", applyEnv: false },
+    await withMaxTestState(
+      { layout: "state-only", prefix: "max-ingress-list-committed-", applyEnv: false },
       async ({ stateDir, statePath }) => {
         const queue = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
@@ -1009,7 +1009,7 @@ describe("ingress listing access", () => {
           stateDir,
         });
         await queue.enqueue("before", { text: "before" }, { receivedAt: 1 });
-        await withAurotroneStateDatabaseReadSnapshot(
+        await withMaxStateDatabaseReadSnapshot(
           async () => {
             await queue.enqueue("after", { text: "after" }, { receivedAt: 2 });
             expect((await queue.listPending({ limit: "all" })).map((row) => row.id)).toEqual([
@@ -1018,8 +1018,8 @@ describe("ingress listing access", () => {
             ]);
           },
           {
-            path: statePath("state", "aurotrone.sqlite"),
-            env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+            path: statePath("state", "max.sqlite"),
+            env: { ...process.env, MAX_STATE_DIR: stateDir },
           },
         );
       },

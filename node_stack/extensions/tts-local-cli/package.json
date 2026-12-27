@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/tts-local-cli",
+  "name": "@max/tts-local-cli",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone local CLI TTS plugin",
+  "description": "Max local CLI TTS plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

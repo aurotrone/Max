@@ -3,9 +3,9 @@ import {
   BRANCH_SUMMARY_SUFFIX,
   COMPACTION_SUMMARY_PREFIX,
   COMPACTION_SUMMARY_SUFFIX,
-} from "aurotrone/plugin-sdk/agent-core";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+} from "max/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 import { expect, it } from "vitest";
 import { buildCodexSelectedHistoryItems } from "./context-engine-history-items.js";
 import { projectContextEngineAssemblyForCodex } from "./context-engine-projection.js";
@@ -24,7 +24,7 @@ function deliveredResultHistory() {
   const mirrorOnly = "Local delivery bookkeeping.";
   const local = {
     ...assistantMessage(text, 1),
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
     content: [
       { type: "text" as const, text },
@@ -33,9 +33,9 @@ function deliveredResultHistory() {
   };
   const confirmed = {
     ...assistantMessage(text, 2),
-    provider: "aurotrone",
+    provider: "max",
     model: "automation-result",
-    aurotroneAutomation: {
+    maxAutomation: {
       kind: "cron",
       jobId: "private-job",
       runId: "private-run",
@@ -43,9 +43,9 @@ function deliveredResultHistory() {
   };
   const stopped = {
     ...assistantMessage("Stopped partial text.", 3),
-    provider: "aurotrone",
+    provider: "max",
     model: "gateway-injected",
-    aurotroneAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
+    maxAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
   };
   const messages: AgentMessage[] = [local, confirmed, stopped];
   return { text, mirrorOnly, messages };
@@ -157,17 +157,17 @@ it.each(["file", "sqlite"] as const)(
         tokensBefore: 100,
         timestamp: 4,
       },
-      custom("aurotrone.context-compaction", "excluded compaction notice", 5, {
+      custom("max.context-compaction", "excluded compaction notice", 5, {
         display: true,
         excludeFromContext: true,
       }),
-      custom("aurotrone.runtime-context", "obsolete runtime instructions", 6),
+      custom("max.runtime-context", "obsolete runtime instructions", 6),
     ];
     const { upstreamPrompt, settledMessages } = settledFixture();
     const records = [
       {
         type: "custom_message",
-        customType: "aurotrone.sessions_yield",
+        customType: "max.sessions_yield",
         content: yieldText,
         display: false,
         details: { source: "sessions_yield", message: yieldText },
@@ -183,7 +183,7 @@ it.each(["file", "sqlite"] as const)(
     const fixture = storage === "sqlite" ? await writeSqliteSession() : undefined;
     if (fixture) {
       const source = SessionManager.open(fixture.sessionTarget);
-      source.appendCustomMessageEntry("aurotrone.sessions_yield", yieldText, false, {
+      source.appendCustomMessageEntry("max.sessions_yield", yieldText, false, {
         source: "sessions_yield",
         message: yieldText,
       });

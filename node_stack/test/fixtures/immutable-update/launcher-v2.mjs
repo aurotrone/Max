@@ -15,7 +15,7 @@ const identity = (file) => {
 
 function admitActivation(root, generation) {
   const key = createHash("sha256").update(root).digest("hex").slice(0, 24);
-  const control = path.join(path.dirname(root), `.aurotrone.package-activation-${key}.control`);
+  const control = path.join(path.dirname(root), `.max.package-activation-${key}.control`);
   const journal = path.join(control, "operation.sqlite");
   const directory = fs.lstatSync(control, { bigint: true, throwIfNoEntry: false });
   if (!directory) {
@@ -209,7 +209,7 @@ try {
   );
 } catch (error) {
   console.error(
-    `Cannot start immutable Aurotrone Gateway: ${error instanceof Error ? error.message : String(error)}`,
+    `Cannot start immutable Max Gateway: ${error instanceof Error ? error.message : String(error)}`,
   );
   process.exitCode = 78;
 }

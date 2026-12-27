@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import { managedWorktrees } from "../agents/worktrees/service.js";
-import { borrowAurotroneStateDatabaseForAsyncRead } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { borrowMaxStateDatabaseForAsyncRead } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { copyGitWorkspace } from "./server.sessions.create.projects.test-support.js";
 import { disposeSessionReadContexts } from "./session-read-contexts.test-support.js";
 import { testState } from "./test-helpers.runtime-state.js";
@@ -16,16 +16,16 @@ export async function expectNonAdminWorktreeSetupIsSkipped(params: {
   prepareSessionStore: () => Promise<unknown>;
 }) {
   const suiteRead = expectDefined(
-    borrowAurotroneStateDatabaseForAsyncRead(openAurotroneStateDatabase().path),
+    borrowMaxStateDatabaseForAsyncRead(openMaxStateDatabase().path),
     "suite database read",
   );
   try {
-    await withAurotroneTestState(
-      { layout: "state-only", prefix: "aurotrone-worktree-setup-scope-" },
+    await withMaxTestState(
+      { layout: "state-only", prefix: "max-worktree-setup-scope-" },
       async ({ root }) => {
         const workspace = await copyGitWorkspace(params.workspaceTemplate, root);
-        await fs.mkdir(path.join(workspace, ".aurotrone"), { recursive: true });
-        const setupScript = path.join(workspace, ".aurotrone", "worktree-setup.sh");
+        await fs.mkdir(path.join(workspace, ".max"), { recursive: true });
+        const setupScript = path.join(workspace, ".max", "worktree-setup.sh");
         await fs.writeFile(setupScript, "#!/bin/sh\ntouch setup-marker.txt\n");
         await fs.chmod(setupScript, 0o755);
         let worktreeId: string | undefined;

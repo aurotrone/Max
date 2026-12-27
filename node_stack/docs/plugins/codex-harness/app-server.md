@@ -8,16 +8,16 @@ title: "Codex app-server policy"
 sidebarTitle: "App-server policy"
 ---
 
-How Aurotrone starts and authenticates the Codex app-server, and what it isolates from the operator environment. Part of the [Codex harness](/plugins/codex-harness) guide.
+How Max starts and authenticates the Codex app-server, and what it isolates from the operator environment. Part of the [Codex harness](/plugins/codex-harness) guide.
 
 ## App-server policy
 
 The plugin checks for a managed Codex executable when it activates. After
-installing or removing Codex on the Gateway host, run `aurotrone plugins reload
+installing or removing Codex on the Gateway host, run `max plugins reload
 codex` or restart the Gateway to refresh automatic runtime selection. App-server
 startup checks the selected executable and its handshake separately.
 
-By default, the plugin starts Aurotrone's managed Codex binary locally with
+By default, the plugin starts Max's managed Codex binary locally with
 stdio transport. Set `appServer.command` only to intentionally run a
 different executable. Verified setup accepts a native Codex executable or the
 official `@openai/codex` npm entrypoint, including its installed symlink or
@@ -55,13 +55,13 @@ not start the app-server. This differs from
 [paired-device execution](/plugins/codex-harness/placement), which keeps the
 app-server and model connection on the Gateway.
 
-Ask Aurotrone can verify an already configured model through an explicitly
+Ask Max can verify an already configured model through an explicitly
 configured WebSocket or Unix socket app-server. The initial Codex setup and
 sign-in flow still requires local stdio; finish sign-in on the remote host and
 configure the remote endpoint before using this verification path.
 Remote verification binds the selected endpoint,
 connection credentials, and initialized Codex identity. It trusts that configured
-service; it does not attest the remote executable's bytes. Aurotrone rechecks the
+service; it does not attest the remote executable's bytes. Max rechecks the
 connection selection before reuse and compares the initialized identity on a
 new connection before starting a thread. Endpoint, credential, version, or
 reported Codex home/platform changes require fresh inference verification.
@@ -87,21 +87,21 @@ and tool execution, are not replayed by this recovery.
 
 WebSocket and Unix socket shutdown settles when the connection closes, including
 when the server disconnected first. If the peer cannot complete the closing
-handshake, Aurotrone terminates its socket at the shutdown deadline. A closed
+handshake, Max terminates its socket at the shutdown deadline. A closed
 connection does not prove that work on the remote app-server has stopped.
 
 Local stdio app-server sessions default to the trusted local operator
 posture: `approvalPolicy: "never"`, `approvalsReviewer: "user"`, and
 `sandbox: "danger-full-access"`. If local Codex requirements disallow that
-implicit YOLO posture, Aurotrone selects allowed guardian permissions
-instead. When an Aurotrone sandbox is active for the session, Aurotrone
+implicit YOLO posture, Max selects allowed guardian permissions
+instead. When an Max sandbox is active for the session, Max
 disables Codex native Code Mode, user MCP servers, and app-backed plugin
 execution for that turn instead of relying on Codex host-side sandboxing.
-Shell access instead goes through Aurotrone sandbox-backed dynamic tools such
+Shell access instead goes through Max sandbox-backed dynamic tools such
 as `sandbox_exec` and `sandbox_process` when the normal exec/process tools
 are available.
 
-Use normalized Aurotrone exec mode for Codex native auto-review before
+Use normalized Max exec mode for Codex native auto-review before
 sandbox escapes or extra permissions:
 
 ```json5
@@ -125,11 +125,11 @@ For Codex app-server sessions, `tools.exec.mode: "auto"` maps to Codex
 Guardian-reviewed approvals: usually `approvalPolicy: "on-request"`,
 `approvalsReviewer: "auto_review"`, and `sandbox: "workspace-write"` when
 local requirements allow those values. In `tools.exec.mode: "auto"`,
-Aurotrone does not preserve legacy unsafe Codex `approvalPolicy: "never"` or
+Max does not preserve legacy unsafe Codex `approvalPolicy: "never"` or
 `sandbox: "danger-full-access"` overrides; use `tools.exec.mode: "full"` for
 an intentional no-approval Codex posture. The legacy
 `plugins.entries.codex.config.appServer.mode: "guardian"` preset still
-works, but `tools.exec.mode: "auto"` is the normalized Aurotrone surface.
+works, but `tools.exec.mode: "auto"` is the normalized Max surface.
 
 For the mode-level comparison with host exec approvals and ACPX
 permissions, see [Permission modes](/tools/permission-modes). For every
@@ -139,7 +139,7 @@ see [Codex plugin config fields](/plugins/codex-harness/config-fields).
 ### Native approval audit evidence
 
 With `tools.exec.mode: "ask"` and the Codex user reviewer, native command and
-file prompts use Aurotrone's two-phase operator approval route. The prompt shows
+file prompts use Max's two-phase operator approval route. The prompt shows
 only decisions that the native request can preserve. A command with only a
 one-shot native decision offers allow-once and deny; byte-bound script approvals
 also remain one-shot. File prompts support both one-shot and session approval.
@@ -152,18 +152,18 @@ applying and saving that rule; the approval event reports the requested amendmen
 not confirmation that it was saved. Automatic command and file approvals remain
 one-shot and never select a persistent policy amendment.
 
-If another connected Codex client answers a native approval request, Aurotrone
+If another connected Codex client answers a native approval request, Max
 dismisses the matching pending prompt without sending a second answer or treating
 that resolution as a timeout or tool failure.
 
 Terminal operator decisions reuse the Gateway's authoritative approval row and
 its exact execution binding. When execution identity collection is enabled,
 inspect the admitted run with
-[`aurotrone audit --run <run-id> --explain`](/cli/audit). The resulting receipt
+[`max audit --run <run-id> --explain`](/cli/audit). The resulting receipt
 can report allow-once, allow-always, denial, no-route, expiry, or cancellation
 without exposing command text, patch content, paths, or native request ids.
 
-Codex auto-review, full-access policy, and native hook or Aurotrone policy
+Codex auto-review, full-access policy, and native hook or Max policy
 decisions do not create an operator approval row. Missing or stale native turn
 context is rejected before routing. These cases therefore do not produce an
 enforced operator-approval receipt; audit inspection does not reconstruct one
@@ -174,14 +174,14 @@ from later tool events.
 In the default per-agent home, auth is selected in this order:
 
 1. Ordered OpenAI auth profiles for the agent, preferably under
-   `auth.order.openai`. Run `aurotrone doctor --fix` to migrate older legacy
+   `auth.order.openai`. Run `max doctor --fix` to migrate older legacy
    Codex auth profile ids and legacy Codex auth order.
 2. The app-server's existing account in that agent's Codex home.
 3. For local stdio app-server launches only, `CODEX_API_KEY`, then
    `OPENAI_API_KEY`, when no app-server account is present and OpenAI auth
    is still required.
 
-When Aurotrone sees a ChatGPT subscription-style Codex auth profile, it
+When Max sees a ChatGPT subscription-style Codex auth profile, it
 removes `CODEX_API_KEY` and `OPENAI_API_KEY` from the spawned Codex child
 process. That keeps Gateway-level API keys available for embeddings or
 direct OpenAI models without making native Codex app-server turns bill
@@ -197,12 +197,12 @@ after changing the environment key acquires a client for the new key. Native
 user homes and remote app-servers keep their own authentication. Discovery does
 not import API keys from the operator’s native Codex auth file.
 
-If a subscription profile hits a Codex usage limit, Aurotrone records the
+If a subscription profile hits a Codex usage limit, Max records the
 reset time when Codex reports one and tries the next ordered auth profile
 for the same Codex run. When the reset time passes, the subscription
 profile becomes eligible again without changing the selected `openai/gpt-*`
 model or Codex runtime. Purchased credits can cover exhausted included usage.
-Before clearing a saved block, Aurotrone checks that the usage response identifies
+Before clearing a saved block, Max checks that the usage response identifies
 both the active ChatGPT account and user. A model stays blocked while the provider
 still names it as restricted. Separate quota limits and spending caps still apply.
 
@@ -212,7 +212,7 @@ still supply a scheduled reset hint; that hint does not guarantee renewed
 availability. Feature-specific resets remain separate from ordinary account
 permission.
 
-When native Codex plugins are configured, Aurotrone reads and caches one
+When native Codex plugins are configured, Max reads and caches one
 runtime-and-workspace-scoped `plugin/installed` snapshot. That one snapshot
 covers configured plugins from Codex-discovered marketplaces, including
 disabled plugin ownership. `plugin/read` resolves only explicitly configured
@@ -222,32 +222,32 @@ owner- or administrator-authorized installation path. Routine thread setup
 retains existing explicitly configured curated-plugin recovery.
 
 `app/installed` supplies the installed app runtime snapshot, and `app/read`
-supplies authenticated app metadata in batches of at most 100 app IDs. Aurotrone
+supplies authenticated app metadata in batches of at most 100 app IDs. Max
 force-refreshes a cold snapshot once and consolidates successful curated
 installations into one app-inventory refresh. Ordinary cached reads do not
 force a connector refresh for every thread.
 
 An authorized app can initially appear disabled or non-callable because Codex
 has not yet applied the target thread's restrictive app configuration.
-Aurotrone provisionally admits only explicitly allowed, ownership-proven apps,
+Max provisionally admits only explicitly allowed, ownership-proven apps,
 starts the thread with `_default.enabled = false`, and reads `app/installed`
 once with that thread's ID and `forceRefresh: false`. Missing, disabled, or
 non-callable apps produce one warning without blocking unrelated chat or
 heartbeat runs. Codex still enforces app/tool permissions, managed restrictions,
 and workspace policy; continuing the conversation does not enable an unavailable app.
 
-The check runs before Aurotrone starts a turn or commits a thread binding. If the
+The check runs before Max starts a turn or commits a thread binding. If the
 snapshot request fails, a persistent provisional thread is deleted and an
-ephemeral thread is unsubscribed. If cleanup cannot be confirmed, Aurotrone retires the app-server
+ephemeral thread is unsubscribed. If cleanup cannot be confirmed, Max retires the app-server
 connection instead of reusing an unsafe thread.
 
 Account-wide app access never overrides an explicitly disabled configured
-workspace plugin. When `app/read` omits that plugin's ownership, Aurotrone uses
+workspace plugin. When `app/read` omits that plugin's ownership, Max uses
 the `plugin/installed` snapshot and reads only the exact configured plugin's
 details to keep its apps denied. This check never installs, enables, or
 authenticates the plugin.
 
-Aurotrone does not install unknown apps or let the model authorize new plugin
+Max does not install unknown apps or let the model authorize new plugin
 installs. Owner-approved plugin installation refreshes the target runtime
 inventory. Missing inventory methods, authentication errors, transport
 failures, and connector refresh failures block the request.
@@ -286,29 +286,29 @@ connection or recreate the automation from a fresh authenticated owner turn.
 Account changes that remove access to a captured app also fail visibly.
 
 Before rolling back to a build without configured-endpoint authority and cron
-authority hydration, disable these jobs with `aurotrone automations disable <id>`
-and verify them with `aurotrone automations list --all`. Do not rely on an older
+authority hydration, disable these jobs with `max automations disable <id>`
+and verify them with `max automations list --all`. Do not rely on an older
 binary to enforce the new authority envelope. Keep the jobs disabled until you
 return to a supporting build or recreate them under that build's supported auth
 path. See [Automations](/automation/cron-jobs) for run history and failure handling.
 
 ## Environment isolation
 
-For local stdio app-server launches, Aurotrone sets `CODEX_HOME` to a
+For local stdio app-server launches, Max sets `CODEX_HOME` to a
 per-agent directory so Codex config, auth/account files, plugin cache/data,
 and native thread state do not read or write the operator's personal
-`~/.codex` by default. Aurotrone preserves the normal process `HOME`;
+`~/.codex` by default. Max preserves the normal process `HOME`;
 Codex-run subprocesses can still find user-home config and tokens, and
 Codex may discover shared `$HOME/.agents/skills` and
 `$HOME/.agents/plugins/marketplace.json` entries. With
-`appServer.homeScope: "user"`, Aurotrone instead uses the native user Codex
-home and its existing account without injecting an Aurotrone auth profile.
+`appServer.homeScope: "user"`, Max instead uses the native user Codex
+home and its existing account without injecting an Max auth profile.
 Standard `openai/*` chats on a user-home stdio or Unix connection also retain
 the native configured model provider; select the model with the standard
-Aurotrone model ref. Explicit non-OpenAI providers remain explicit. Prepared
+Max model ref. Explicit non-OpenAI providers remain explicit. Prepared
 route compatibility and subscription/API-key account checks still apply.
 
-Owned local stdio processes use the [agent Git maintenance defaults](/concepts/managed-worktrees). The client acquisition owner applies these defaults before choosing a shared process, including catalog, resume, fork, and turn requests, so those paths do not start competing writers merely because one prepared Git settings first. Aurotrone preserves unrelated native Git parameters and shell-environment policy. Inherited Git parameters stay in the private process environment rather than being copied into native thread configuration. Clearing them removes the inherited values while retaining the host's maintenance defaults. External app-server peers and remote execution retain their own environment policy.
+Owned local stdio processes use the [agent Git maintenance defaults](/concepts/managed-worktrees). The client acquisition owner applies these defaults before choosing a shared process, including catalog, resume, fork, and turn requests, so those paths do not start competing writers merely because one prepared Git settings first. Max preserves unrelated native Git parameters and shell-environment policy. Inherited Git parameters stay in the private process environment rather than being copied into native thread configuration. Clearing them removes the inherited values while retaining the host's maintenance defaults. External app-server peers and remote execution retain their own environment policy.
 
 If a deployment needs additional environment isolation, add those
 variables to `appServer.clearEnv`:
@@ -331,7 +331,7 @@ variables to `appServer.clearEnv`:
 ```
 
 `appServer.clearEnv` only affects the spawned Codex app-server child
-process. Aurotrone removes `CODEX_HOME` and `HOME` from this list during
+process. Max removes `CODEX_HOME` and `HOME` from this list during
 local launch normalization: `CODEX_HOME` stays pointed at the selected
 agent or user scope, and `HOME` stays inherited so subprocesses can use
 normal user-home state.
@@ -347,16 +347,16 @@ Malformed or unknown options and code-loading options such as `--require` or
 
 ## Local testing env overrides
 
-- `AUROTRONE_CODEX_APP_SERVER_BIN` bypasses the managed binary when
+- `MAX_CODEX_APP_SERVER_BIN` bypasses the managed binary when
   `appServer.command` is unset.
-- `AUROTRONE_CODEX_APP_SERVER_ARGS` accepts a quoted argument string; see
+- `MAX_CODEX_APP_SERVER_ARGS` accepts a quoted argument string; see
   [argument parsing](/plugins/codex-harness/app-server-transport#app-server-transport).
-- `AUROTRONE_CODEX_APP_SERVER_MODE=yolo|guardian`
-- `AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY`
-- `AUROTRONE_CODEX_APP_SERVER_SANDBOX`
+- `MAX_CODEX_APP_SERVER_MODE=yolo|guardian`
+- `MAX_CODEX_APP_SERVER_APPROVAL_POLICY`
+- `MAX_CODEX_APP_SERVER_SANDBOX`
 
-`AUROTRONE_CODEX_APP_SERVER_GUARDIAN=1` was removed in 2026.4.22. Use
+`MAX_CODEX_APP_SERVER_GUARDIAN=1` was removed in 2026.4.22. Use
 `plugins.entries.codex.config.appServer.mode: "guardian"` instead, or
-`AUROTRONE_CODEX_APP_SERVER_MODE=guardian` for one-off local testing. Config
+`MAX_CODEX_APP_SERVER_MODE=guardian` for one-off local testing. Config
 is preferred for repeatable deployments because it keeps the plugin
 behavior in the same reviewed file as the rest of the Codex harness setup.

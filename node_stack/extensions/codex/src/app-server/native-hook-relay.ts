@@ -4,19 +4,19 @@ import type {
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   NativeHookRelayEvent,
   registerNativeHookRelay,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
-import type { NativeHookRelayCommandPlan } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { emitTrustedDiagnosticEvent } from "max/plugin-sdk/diagnostic-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { registerNativeHookRelayForBundledRuntime } from "max/plugin-sdk/native-hook-relay-runtime";
+import type { NativeHookRelayCommandPlan } from "max/plugin-sdk/native-hook-relay-runtime";
 import {
   addTimerTimeoutGraceMs,
   finiteSecondsToTimerSafeMilliseconds,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
-import type { PluginHookToolContext } from "aurotrone/plugin-sdk/types";
+} from "max/plugin-sdk/number-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
+import type { PluginHookToolContext } from "max/plugin-sdk/types";
 import type { CodexAppServerClient } from "./client.js";
 import { fingerprintCodexPolicy } from "./config-policy-json.js";
 import type { CodexAppServerRuntimeOptions } from "./config.js";
@@ -76,7 +76,7 @@ export type CodexNativeHookRelay = ReturnType<typeof registerNativeHookRelayForB
 export class CodexManagedHooksOnlyError extends Error {
   constructor() {
     super(
-      "Codex managed-only hooks disable the Aurotrone native hook relay; refusing unenforced execution",
+      "Codex managed-only hooks disable the Max native hook relay; refusing unenforced execution",
     );
     this.name = "CodexManagedHooksOnlyError";
   }
@@ -570,7 +570,7 @@ export function buildCodexNativeHookRelayId(params: {
   sessionKey: string | undefined;
 }): string {
   const hash = createHash("sha256");
-  hash.update("aurotrone:codex:native-hook-relay:v1");
+  hash.update("max:codex:native-hook-relay:v1");
   hash.update("\0");
   hash.update(params.agentId?.trim() || "");
   hash.update("\0");
@@ -641,7 +641,7 @@ export function buildCodexNativeHookRelayConfig(params: {
           command,
           timeout,
           async: false,
-          statusMessage: "Aurotrone native hook relay",
+          statusMessage: "Max native hook relay",
         },
       ],
     };
@@ -699,7 +699,7 @@ function buildCodexNativeToolMatcher(
   }
   const toolIds = new Set(toolNames.map((toolName) => toolName.trim()));
   if (toolIds.has("") || toolIds.has("*")) {
-    throw new TypeError("Codex native hook matcher requires canonical Aurotrone tool ids");
+    throw new TypeError("Codex native hook matcher requires canonical Max tool ids");
   }
   for (const [nativeName, toolId] of nativeToolNames) {
     if (toolIds.has(toolId)) {

@@ -14,7 +14,7 @@ import { resolveReusableWorkspaceSkillSnapshot } from "../../skills/runtime/sess
 import { recordSkillFileHost } from "../../skills/skill-file-host.js";
 import type { SkillEntry } from "../../skills/types.js";
 import { resolveWorkspaceSkillSourcePath } from "../../skills/workspace-skill-read-path.js";
-import { createAurotroneCodingToolsInternal } from "../agent-tools.js";
+import { createMaxCodingToolsInternal } from "../agent-tools.js";
 import { readCodeModeSkill } from "../code-mode-skills.js";
 import { getTextContent } from "../test-helpers/agent-tools-fs-helpers.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
@@ -83,9 +83,9 @@ it("isolates equal-root opposite-host caches through final delivered bytes", asy
   const remoteRoot = path.join(root, "remote-project");
   const bundled = path.join(root, "bundled");
   await Promise.all([workspace, bundled].map((dir) => fs.mkdir(dir, { recursive: true })));
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundled);
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundled);
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
+  vi.stubEnv("MAX_HOME", root);
   const write = async (baseDir: string, instructions: string, resource: string) => {
     const skillDir = path.join(baseDir, "skills/guide");
     await fs.mkdir(skillDir, { recursive: true });
@@ -206,9 +206,9 @@ it.each([
     const nodeRoot = samePath ? gateway : path.join(root, "remote-project");
     const bundled = path.join(root, "bundled");
     await fs.mkdir(bundled);
-    vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundled);
+    vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundled);
     vi.stubEnv("HOME", root);
-    vi.stubEnv("AUROTRONE_HOME", root);
+    vi.stubEnv("MAX_HOME", root);
     const write = async (dir: string, name: string, body: string) => {
       await fs.mkdir(path.join(dir, "skills/guide"), { recursive: true });
       await fs.writeFile(
@@ -277,7 +277,7 @@ it.each([
           if (!sameName) {
             const node = requireNamedSkill(prepared.codeModeSkills, "node-guide");
             expect(node.location).toBe("workspace-skill://workspace/node-guide/SKILL.md");
-            const read = createAurotroneCodingToolsInternal(
+            const read = createMaxCodingToolsInternal(
               {
                 config,
                 skillsSnapshot: prepared.skillsSnapshotForRun,
@@ -299,7 +299,7 @@ it.each([
               expect(await readText(path.join(nodeRoot, "skills/guide/SKILL.md"))).toContain(
                 user + " node instructions",
               );
-              const relativeRead = createAurotroneCodingToolsInternal(
+              const relativeRead = createMaxCodingToolsInternal(
                 {
                   config,
                   skillsSnapshot: prepared.skillsSnapshotForRun,

@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   isStandaloneRuntimeExecutable,
-  resolveAurotroneCliInvocation,
+  resolveMaxCliInvocation,
 } from "../../../cli-invocation.mjs";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { DEFAULT_RELAY_TIMEOUT_MS } from "./native-hook-relay-constants.js";
 import type { NativeHookRelayEvent, NativeHookRelayProvider } from "./native-hook-relay-types.js";
 import { normalizePositiveInteger, shellQuoteArgs } from "./native-hook-relay-utils.js";
@@ -62,15 +62,15 @@ export function buildNativeHookRelayCommandWithStateDatabase(params: {
   const executable = target.executable;
   const standaloneExecutable =
     target.kind === "cli" &&
-    executable !== "aurotrone" &&
+    executable !== "max" &&
     isStandaloneRuntimeExecutable(path.resolve(executable))
       ? path.resolve(executable)
       : undefined;
   const directExecutable =
-    standaloneExecutable ?? (executable === "aurotrone" ? executable : undefined);
+    standaloneExecutable ?? (executable === "max" ? executable : undefined);
   const invocation =
     target.kind === "cli"
-      ? resolveAurotroneCliInvocation({
+      ? resolveMaxCliInvocation({
           execPath: directExecutable ?? params.nodeExecutable ?? process.execPath,
           entryPath: directExecutable ? null : executable,
           execArgv: [],
@@ -108,14 +108,14 @@ export function buildNativeHookRelayCommandWithStateDatabase(params: {
 }
 
 function resolveNativeHookRelayExecutable(): { executable: string; kind: "worker" | "cli" } {
-  const envPath = process.env.AUROTRONE_CLI_PATH?.trim();
+  const envPath = process.env.MAX_CLI_PATH?.trim();
   if (envPath && existsSync(envPath)) {
     return { executable: envPath, kind: "cli" };
   }
   if (isStandaloneRuntimeExecutable()) {
     return { executable: process.execPath, kind: "cli" };
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -126,7 +126,7 @@ function resolveNativeHookRelayExecutable(): { executable: string; kind: "worker
       return { executable: relayEntry, kind: "worker" };
     }
     for (const candidate of [
-      path.join(packageRoot, "aurotrone.mjs"),
+      path.join(packageRoot, "max.mjs"),
       path.join(packageRoot, "dist", "entry.js"),
       path.join(packageRoot, "scripts", "run-node.mjs"),
     ]) {
@@ -142,5 +142,5 @@ function resolveNativeHookRelayExecutable(): { executable: string; kind: "worker
       return { executable: resolved, kind: "cli" };
     }
   }
-  throw new Error("Cannot resolve Aurotrone CLI executable path for native hook relay");
+  throw new Error("Cannot resolve Max CLI executable path for native hook relay");
 }

@@ -18,10 +18,10 @@ a memory store outside the default built-in memory backend.
 ## Installation
 
 ```bash
-aurotrone plugins install @aurotrone/memory-lancedb
+max plugins install @max/memory-lancedb
 ```
 
-The plugin is published to npm; it is not bundled into the Aurotrone runtime
+The plugin is published to npm; it is not bundled into the Max runtime
 image. Installing it writes the plugin entry, enables it, and switches
 `plugins.slots.memory` to `memory-lancedb`. If another plugin currently owns
 the memory slot, that plugin is disabled with a warning.
@@ -36,7 +36,7 @@ LanceDB's `memory_recall` does not receive the protected private transcript
 authorization used by `memory.search.rememberAcrossConversations`. Use LanceDB's
 `autoRecall` or its `memory_recall` tool through
 [advanced Active Memory](/concepts/active-memory#lancedb-memory).
-`aurotrone doctor` reports when Remember across conversations is unavailable
+`max doctor` reports when Remember across conversations is unavailable
 with the current memory provider.
 </Note>
 
@@ -71,7 +71,7 @@ start it after configuration. Check the application result and inspect the
 plugin's runtime registration:
 
 ```bash
-aurotrone plugins inspect memory-lancedb --runtime --json
+max plugins inspect memory-lancedb --runtime --json
 ```
 
 See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect)
@@ -82,14 +82,14 @@ and [Hot reload](/gateway/configuration/hot-reload).
 When `memory-lancedb` owns the memory slot, it answers the Gateway
 `memory.status`, `memory.search` with
 `version: 2`, and `memory.get` methods from its own agent-scoped store. Doctor,
-`aurotrone memory status`, and the Control UI Memory overview report it as the
+`max memory status`, and the Control UI Memory overview report it as the
 memory provider. Operator searches and owner-private sessions can read that
 agent's memories. Other session audiences receive no stored hits. The plugin's
 `memory_recall` tool and automatic recall keep their existing paths.
 
 The Control UI Memories tab does not search or open LanceDB memories yet. It
 sends the unversioned `memory.search` request, which this provider answers with
-a retry-with-`version: 2` error. Use `memory_recall`, `aurotrone ltm`, or the
+a retry-with-`version: 2` error. Use `memory_recall`, `max ltm`, or the
 Gateway methods above to read stored memories.
 
 Status reads the store without making an embedding request. A readable store
@@ -99,7 +99,7 @@ embedding request clears the recorded failure. Status is not a live probe of the
 embedding service.
 
 If embedding credentials are unavailable, inspect the Gateway log, resolve the
-secret-provider failure, run `aurotrone secrets reload`, and retry memory search.
+secret-provider failure, run `max secrets reload`, and retry memory search.
 
 ## Embedding config
 
@@ -170,7 +170,7 @@ base64-encoded float32 responses, so both response shapes work without config.
 
 ### Dimensions
 
-Aurotrone has a built-in dimension for `text-embedding-3-small` (1536) and
+Max has a built-in dimension for `text-embedding-3-small` (1536) and
 `text-embedding-3-large` (3072) only. Any other model needs an explicit
 `embedding.dimensions` so LanceDB can create the vector column, for example
 ZhiPu `embedding-3` at 2048 dimensions:
@@ -240,7 +240,7 @@ local server returns context-length errors.
 | `customTriggers`  | `[]`    | 0-50 items, each ≤100 chars | Literal phrases that make auto-capture consider a message.        |
 
 `recallMaxChars` bounds the `before_prompt_build` auto-recall query, the
-`memory_recall` tool, the `memory_forget` query path, and `aurotrone ltm search`.
+`memory_recall` tool, the `memory_forget` query path, and `max ltm search`.
 Auto-recall embeds the current turn's prompt after removing media attachment
 notes and normalizing whitespace. The same limit bounds each recalled item
 after prompt escaping before that text reaches the model.
@@ -295,10 +295,10 @@ to save them. Explicit tool calls still follow their normal data-handling rules.
 (not only when it owns the active memory slot):
 
 ```bash
-aurotrone ltm list [--agent <id>] [--limit <n>] [--order-by-created-at]
-aurotrone ltm search <query> [--agent <id>] [--limit <n>]
-aurotrone ltm stats [--agent <id>]
-aurotrone ltm optimize
+max ltm list [--agent <id>] [--limit <n>] [--order-by-created-at]
+max ltm search <query> [--agent <id>] [--limit <n>]
+max ltm stats [--agent <id>]
+max ltm optimize
 ```
 
 `ltm stats` gives its database read 60 seconds after plugin registration. It
@@ -312,7 +312,7 @@ Stop every Gateway and command using the table, including other profiles that
 share its `dbPath`, then run:
 
 ```bash
-aurotrone ltm optimize
+max ltm optimize
 ```
 
 The command compacts small fragments and prints before/after fragment and row
@@ -326,7 +326,7 @@ state directory has a Gateway owner or another plugin handle has the local table
 open, including handles from other profiles. Normal shared readers and writers
 remain supported outside maintenance. Restart the Gateways after it completes.
 Read-only commands (`ltm stats`, memory health in Doctor, and Doctor detection,
-including `aurotrone doctor --lint`) read the table without taking custody, so
+including `max doctor --lint`) read the table without taking custody, so
 they never write into the database directory.
 
 Local filesystem paths and `file:` URLs share the same custody lock. Remote URI
@@ -341,8 +341,8 @@ or schedule background maintenance.
 `ltm query` runs a non-vector query directly against the LanceDB table:
 
 ```bash
-aurotrone ltm query --agent research --cols id,text,createdAt --limit 20
-aurotrone ltm query --filter "category = 'preference'" --order-by createdAt:desc
+max ltm query --agent research --cols id,text,createdAt --limit 20
+max ltm query --filter "category = 'preference'" --order-by createdAt:desc
 ```
 
 | Flag                              | Default                                 | Notes                                                                                                                                     |
@@ -365,14 +365,14 @@ Agents get three tools from the active memory plugin:
 
 ## Storage
 
-LanceDB data defaults to `memory/lancedb` under the active Aurotrone state
-directory: `~/.aurotrone/memory/lancedb` for the default profile.
-`AUROTRONE_STATE_DIR` or `--profile <name>` (`~/.aurotrone-<name>`) move it with
+LanceDB data defaults to `memory/lancedb` under the active Max state
+directory: `~/.max/memory/lancedb` for the default profile.
+`MAX_STATE_DIR` or `--profile <name>` (`~/.max-<name>`) move it with
 the state directory. See [Paths and instances](/help/environment#paths-and-instances).
 
 Earlier releases ignored the state directory, so named profiles and custom
-state directories shared `~/.aurotrone/memory/lancedb`. Those setups now start
-with their own store. Set `dbPath: "~/.aurotrone/memory/lancedb"` to keep using
+state directories shared `~/.max/memory/lancedb`. Those setups now start
+with their own store. Set `dbPath: "~/.max/memory/lancedb"` to keep using
 the old shared store.
 
 Override the path with `dbPath`:
@@ -384,7 +384,7 @@ Override the path with `dbPath`:
       "memory-lancedb": {
         enabled: true,
         config: {
-          dbPath: "/srv/aurotrone/memory/lancedb",
+          dbPath: "/srv/max/memory/lancedb",
           embedding: {
             apiKey: "${OPENAI_API_KEY}",
             model: "text-embedding-3-small",
@@ -405,7 +405,7 @@ mandatory owner predicate, so a filter cannot widen the query to another
 agent.
 
 Databases created before per-agent ownership have no reliable row provenance.
-On upgrade, `aurotrone doctor --fix` assigns those legacy rows once to the
+On upgrade, `max doctor --fix` assigns those legacy rows once to the
 configured default agent. Runtime access is blocked until that migration has
 completed; other agents never inherit the old shared rows.
 
@@ -419,7 +419,7 @@ completed; other agents never inherit the old shared rows.
       "memory-lancedb": {
         enabled: true,
         config: {
-          dbPath: "s3://memory-bucket/aurotrone",
+          dbPath: "s3://memory-bucket/max",
           storageOptions: {
             access_key: "${AWS_ACCESS_KEY_ID}",
             secret_key: "${AWS_SECRET_ACCESS_KEY}",
@@ -501,8 +501,8 @@ model, set `embedding.dimensions` to the vector size that model reports.
 Confirm `plugins.slots.memory` points at `memory-lancedb`, then run:
 
 ```bash
-aurotrone ltm stats
-aurotrone ltm search "recent preference"
+max ltm stats
+max ltm search "recent preference"
 ```
 
 If `autoCapture` is disabled, the plugin still recalls existing memories but

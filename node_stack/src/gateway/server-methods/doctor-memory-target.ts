@@ -1,11 +1,11 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import {
   AgentSelectionRequiredError,
   tryResolveAmbientOwnerAgentId,
 } from "../../agents/agent-scope-config.js";
 import { listAgentIds, resolveDefaultAgentId } from "../../agents/agent-scope.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { refuseAgentOutsideRole } from "./agent-id-shared.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
@@ -15,7 +15,7 @@ export function resolveDoctorMemoryAgent(
   params: unknown,
   respond: RespondFn,
   client: GatewayClient | null,
-): { cfg: AurotroneConfig; agentId: string } | null {
+): { cfg: MaxConfig; agentId: string } | null {
   const cfg = context.getRuntimeConfig();
   const rawAgentId = asOptionalRecord(params)?.agentId;
   if (rawAgentId !== undefined && typeof rawAgentId !== "string") {

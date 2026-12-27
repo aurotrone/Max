@@ -4,12 +4,12 @@ import { pruneChannelIngressInDatabase } from "../../channels/message/ingress-qu
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { addSessionSuggestionInDatabase } from "../../config/sessions/session-suggestion-store.kernel.js";
 import { DebugProxyCaptureStore } from "../../proxy-capture/store.sqlite.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import type { WorkerWriteOperationContext } from "../../state/worker-operation-registry.js";
 import {
   redeemDevicePairingJoinCodeInWorker,
@@ -24,10 +24,10 @@ function withState(run: (fixture: ReturnType<typeof stateFixture>) => void) {
   return admit(() => run(stateFixture()));
 }
 function stateFixture() {
-  const database = openAurotroneStateDatabase();
+  const database = openMaxStateDatabase();
   const { db } = database;
   const write: WorkerWriteOperationContext["write"] = (operation) =>
-    runAurotroneStateWriteTransaction(operation, { database });
+    runMaxStateWriteTransaction(operation, { database });
   const context: WorkerWriteOperationContext = {
     open: () => database,
     stateOptions: () => ({ path: database.path, env: process.env }),
@@ -55,7 +55,7 @@ describe.each(engines)("%s retention and single-use storage", (engine) => {
 
   it("bounds resolved suggestions by tied ID order without deleting pending or other sessions", () =>
     admit(() => {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const sessionKey = "agent:main:retention",
         otherKey = "agent:main:retention-other";
       for (const key of [sessionKey, otherKey]) {
@@ -263,7 +263,7 @@ describe.each(engines)("%s retention and single-use storage", (engine) => {
               store.recordEvent({
                 sessionId,
                 ts: index + 1,
-                sourceScope: "aurotrone",
+                sourceScope: "max",
                 sourceProcess: "synthetic",
                 protocol: "https",
                 direction: "outbound",

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
-import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
-import { openSqliteWorkerStore, type SqliteWorkerStore } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import * as processRuntime from "max/plugin-sdk/process-runtime";
+import { openSqliteWorkerStore, type SqliteWorkerStore } from "max/plugin-sdk/sqlite-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   CHAT_DB_ADMISSION_GATE,

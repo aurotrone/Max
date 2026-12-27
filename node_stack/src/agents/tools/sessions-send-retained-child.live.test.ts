@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import type { QuestionRecord } from "../../../packages/gateway-protocol/src/index.js";
 import type { ChatPendingInputsPage } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
@@ -26,7 +26,7 @@ import { mutateSubagentRuns } from "../subagents/registry/subagent-registry-pers
 import { registerSubagentRun } from "../subagents/registry/subagent-registry.js";
 import { isSubagentRunLive } from "../subagents/registry/subagent-run-liveness.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_RETAINED_CHILD);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_RETAINED_CHILD);
 const describeLive = enabled ? describe : describe.skip;
 
 describeLive("retained native child continuation", () => {

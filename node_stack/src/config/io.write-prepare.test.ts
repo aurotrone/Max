@@ -6,7 +6,7 @@ import { createConfigValidationFailedError } from "./io.write-errors.js";
 import { resolvePersistCandidateForWrite } from "./io.write-prepare.js";
 import { tryResolveLegacyCompatibilityAgentId } from "./legacy.default-agent-owner.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 vi.unmock("../agents/agent-scope-config.js");
 
@@ -558,7 +558,7 @@ describe("config io write prepare", () => {
     ["invalid array suffix", ["tools", "alsoAllow", "1abc"]],
     ["prototype key", ["commands", "__proto__"]],
   ] as const)("treats %s unset paths as immutable no-ops", (_name, unsetPath) => {
-    const input: AurotroneConfig = {
+    const input: MaxConfig = {
       gateway: { mode: "local" },
       commands: { ownerDisplay: "hash" },
       tools: { alsoAllow: ["exec", "fetch"] },
@@ -574,8 +574,8 @@ describe("config io write prepare", () => {
           'channels.telegram.dmPolicy = "open" requires channels.telegram.allowFrom to include "*"',
       },
     ]).message;
-    expect(message).toContain("aurotrone config set channels.telegram.allowFrom '[\"*\"]'");
-    expect(message).toContain('aurotrone config set channels.telegram.dmPolicy "pairing"');
+    expect(message).toContain("max config set channels.telegram.allowFrom '[\"*\"]'");
+    expect(message).toContain('max config set channels.telegram.dmPolicy "pairing"');
   });
 
   it("ignores prototype-chain keys when collecting changed paths", () => {

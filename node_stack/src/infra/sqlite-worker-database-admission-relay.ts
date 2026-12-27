@@ -1,6 +1,6 @@
 import type { AsyncLocalStorage } from "node:async_hooks";
 import { MessageChannel, receiveMessageOnPort, MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { StateDatabaseAdmissionPendingError } from "./gateway-state-owner-errors.js";
 import { currentHostedWorkerEndpoint } from "./shared-worker-host-endpoint.js";
@@ -42,7 +42,7 @@ export class SqliteDatabaseAdmissionTimeoutError extends SqliteWorkerError {
 
 const admissionUpstream = resolveGlobalSingleton<{
   connection?: { port: MessagePort; closed: boolean };
-}>(Symbol.for("aurotrone.sqliteDatabaseAdmissionUpstream"), () => ({}));
+}>(Symbol.for("max.sqliteDatabaseAdmissionUpstream"), () => ({}));
 
 export function bindSqliteDatabaseAdmissionUpstream(
   port: MessagePort,
@@ -144,7 +144,7 @@ export function exchangeDatabaseAdmissions(
     if (outcome === SQLITE_COLD_ADMISSION_PENDING && location && create === true) {
       throw new StateDatabaseAdmissionPendingError(
         location,
-        `Aurotrone state at ${location} is undergoing schema admission; retry when it finishes.`,
+        `Max state at ${location} is undergoing schema admission; retry when it finishes.`,
       );
     }
     if (outcome !== GRANTED) {

@@ -6,23 +6,23 @@ fi
 set -euo pipefail
 
 SCRIPT_ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROOT_DIR="${AUROTRONE_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
+ROOT_DIR="${MAX_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
 ROOT_DIR="$(cd "$ROOT_DIR" && pwd)"
 source "$SCRIPT_ROOT_DIR/scripts/lib/docker-build.sh"
 source "$SCRIPT_ROOT_DIR/scripts/lib/docker-e2e-container.sh"
-DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${AUROTRONE_LIVE_DOCKER_PULL_TIMEOUT:-600s}}"
-IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
-LIVE_IMAGE_NAME="${AUROTRONE_LIVE_IMAGE:-${IMAGE_NAME}-live}"
-DOCKER_BUILD_EXTENSIONS="${AUROTRONE_DOCKER_BUILD_EXTENSIONS:-${AUROTRONE_EXTENSIONS:-}}"
-LIVE_IMAGE_PULL_ATTEMPTS="${AUROTRONE_LIVE_DOCKER_PULL_ATTEMPTS:-3}"
-LIVE_IMAGE_PULL_RETRY_DELAY_SECONDS="${AUROTRONE_LIVE_DOCKER_PULL_RETRY_DELAY_SECONDS:-5}"
+DOCKER_COMMAND_TIMEOUT="${DOCKER_COMMAND_TIMEOUT:-${MAX_LIVE_DOCKER_PULL_TIMEOUT:-600s}}"
+IMAGE_NAME="${MAX_IMAGE:-max:local}"
+LIVE_IMAGE_NAME="${MAX_LIVE_IMAGE:-${IMAGE_NAME}-live}"
+DOCKER_BUILD_EXTENSIONS="${MAX_DOCKER_BUILD_EXTENSIONS:-${MAX_EXTENSIONS:-}}"
+LIVE_IMAGE_PULL_ATTEMPTS="${MAX_LIVE_DOCKER_PULL_ATTEMPTS:-3}"
+LIVE_IMAGE_PULL_RETRY_DELAY_SECONDS="${MAX_LIVE_DOCKER_PULL_RETRY_DELAY_SECONDS:-5}"
 
 if ! [[ "$LIVE_IMAGE_PULL_ATTEMPTS" =~ ^[1-9][0-9]*$ ]]; then
-  echo "AUROTRONE_LIVE_DOCKER_PULL_ATTEMPTS must be a positive integer, got: $LIVE_IMAGE_PULL_ATTEMPTS" >&2
+  echo "MAX_LIVE_DOCKER_PULL_ATTEMPTS must be a positive integer, got: $LIVE_IMAGE_PULL_ATTEMPTS" >&2
   exit 2
 fi
 if ! [[ "$LIVE_IMAGE_PULL_RETRY_DELAY_SECONDS" =~ ^[0-9]+$ ]]; then
-  echo "AUROTRONE_LIVE_DOCKER_PULL_RETRY_DELAY_SECONDS must be a non-negative integer, got: $LIVE_IMAGE_PULL_RETRY_DELAY_SECONDS" >&2
+  echo "MAX_LIVE_DOCKER_PULL_RETRY_DELAY_SECONDS must be a non-negative integer, got: $LIVE_IMAGE_PULL_RETRY_DELAY_SECONDS" >&2
   exit 2
 fi
 
@@ -30,7 +30,7 @@ DOCKER_BUILD_EXTENSIONS="$(node "$SCRIPT_ROOT_DIR/scripts/print-live-docker-plug
 
 DOCKER_BUILD_ARGS=()
 if [[ -n "${DOCKER_BUILD_EXTENSIONS}" ]]; then
-  DOCKER_BUILD_ARGS+=(--build-arg "AUROTRONE_EXTENSIONS=${DOCKER_BUILD_EXTENSIONS}")
+  DOCKER_BUILD_ARGS+=(--build-arg "MAX_EXTENSIONS=${DOCKER_BUILD_EXTENSIONS}")
 fi
 
 pull_live_image() {
@@ -51,12 +51,12 @@ pull_live_image() {
   return 1
 }
 
-if [[ "${AUROTRONE_SKIP_DOCKER_BUILD:-}" == "1" ]]; then
+if [[ "${MAX_SKIP_DOCKER_BUILD:-}" == "1" ]]; then
   echo "==> Reuse live-test image: $LIVE_IMAGE_NAME"
   if docker_e2e_docker_cmd image inspect "$LIVE_IMAGE_NAME" >/dev/null 2>&1; then
     exit 0
   fi
-  if [[ "${AUROTRONE_LIVE_REQUIRE_LOCAL_IMAGE:-0}" == "1" ]]; then
+  if [[ "${MAX_LIVE_REQUIRE_LOCAL_IMAGE:-0}" == "1" ]]; then
     echo "Required local live-test image not found: $LIVE_IMAGE_NAME" >&2
     exit 1
   fi
@@ -66,10 +66,10 @@ if [[ "${AUROTRONE_SKIP_DOCKER_BUILD:-}" == "1" ]]; then
   fi
   if ! docker_build_on_missing_enabled; then
     echo "Live-test image not found: $LIVE_IMAGE_NAME" >&2
-    echo "Build it first or unset AUROTRONE_SKIP_DOCKER_BUILD." >&2
+    echo "Build it first or unset MAX_SKIP_DOCKER_BUILD." >&2
     exit 1
   fi
-  echo "==> Live-test image not available; building because AUROTRONE_DOCKER_BUILD_ON_MISSING/AUROTRONE_TESTBOX allows fallback."
+  echo "==> Live-test image not available; building because MAX_DOCKER_BUILD_ON_MISSING/MAX_TESTBOX allows fallback."
 fi
 
 echo "==> Build live-test image: $LIVE_IMAGE_NAME (target=build)"

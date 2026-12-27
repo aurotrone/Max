@@ -1,16 +1,16 @@
-import { normalizeModelCatalogProviderRows } from "@aurotrone/model-catalog-core/model-catalog-normalize";
+import { normalizeModelCatalogProviderRows } from "@max/model-catalog-core/model-catalog-normalize";
 import {
   buildModelCatalogMergeKey,
   normalizeModelCatalogProviderId,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { ownsThinkingProfile } from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-refs";
+import { ownsThinkingProfile } from "@max/model-catalog-core/model-catalog-types";
 import type {
   ModelCatalog,
   ModelCatalogDiscovery,
   ModelCatalogModel,
   ModelCatalogProvider,
   NormalizedModelCatalogRow,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-types";
 import { normalizeLowercaseStringOrEmpty } from "../../packages/normalization-core/src/string-coerce.js";
 import { uniqueStrings } from "../../packages/normalization-core/src/string-normalization.js";
 import { modelTransportRoutesMatch } from "../agents/model-compat-catalog.js";

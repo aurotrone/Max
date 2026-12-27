@@ -8,13 +8,13 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { getAuditEventQueries, type AuditEventInsert } from "./audit-event-queries.js";
 import { parseAgentRunRow, rowToAuditEvent } from "./audit-event-row.js";
 import {
@@ -38,7 +38,7 @@ import {
   recordConfirmedTerminalMessageExecutionBinding,
 } from "./message-execution-binding.js";
 
-type AuditDatabase = Pick<AurotroneStateKyselyDatabase, "audit_events">;
+type AuditDatabase = Pick<MaxStateKyselyDatabase, "audit_events">;
 
 export const AUDIT_EVENT_RETENTION_MS = 30 * 24 * 60 * 60_000;
 const AUDIT_EVENT_MAX_ROWS = 100_000;
@@ -247,7 +247,7 @@ function parseInsertedAuditSequence(value: string): number {
 
 export function recordAuditEventInDatabase(
   input: AuditEventInput,
-  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
+  options: MaxStateDatabaseOptions & { database: MaxStateDatabase },
   eventId: string = randomUUID(),
   inPlainBatch = false,
 ): AuditEventRecord | undefined {
@@ -270,7 +270,7 @@ export function recordAuditEventInDatabase(
       const queries = getAuditEventQueries(db);
       const inserted = inPlainBatch
         ? queries.insert(values)
-        : runAurotroneStateWriteTransaction(() => queries.insert(values), options, {
+        : runMaxStateWriteTransaction(() => queries.insert(values), options, {
             singleStatement: true,
           });
       if (inPlainBatch) {
@@ -294,7 +294,7 @@ export function recordAuditEventInDatabase(
       }
       return inserted ? record : undefined;
     }
-    return runAurotroneStateWriteTransaction(() => {
+    return runMaxStateWriteTransaction(() => {
       const values = bindAuditEvent(db, input, eventId);
       const queries = getAuditEventQueries(db);
       const insert = queries.insert(values);
@@ -325,7 +325,7 @@ export function recordAuditEventInDatabase(
 export function recordAuditRunInDatabase(
   start: AgentRunStartedAuditEventInput,
   finish: AgentRunFinishedAuditEventInput,
-  options: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase },
+  options: MaxStateDatabaseOptions & { database: MaxStateDatabase },
   eventIds: readonly [string, string],
 ): void {
   const { db } = options.database;
@@ -345,7 +345,7 @@ export function recordAuditRunInDatabase(
       2,
     );
     if (retention) {
-      const { rows } = runAurotroneStateWriteTransaction(() => queries.insertRun(values), options, {
+      const { rows } = runMaxStateWriteTransaction(() => queries.insertRun(values), options, {
         singleStatement: true,
       });
       retention.nextSequence += 2;
@@ -359,7 +359,7 @@ export function recordAuditRunInDatabase(
       );
       return;
     }
-    return runAurotroneStateWriteTransaction(() => {
+    return runMaxStateWriteTransaction(() => {
       const { rows } = queries.insertRun(values);
       if (rows.length === 0) {
         auditEventRetention.delete(db);
@@ -387,7 +387,7 @@ export function recordAuditRunInDatabase(
 export async function listAuditEvents(
   params: Omit<AuditEventListQuery, "now"> & {
     now?: number;
-    database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+    database?: Pick<MaxStateDatabaseOptions, "path" | "env">;
   },
 ): Promise<AuditEventListPage> {
   const input: AuditEventListQuery = {
@@ -396,16 +396,16 @@ export async function listAuditEvents(
     ...(params.cursor !== undefined ? { cursor: params.cursor } : {}),
     ...(params.filters ? { filters: { ...params.filters } } : {}),
   };
-  const context = captureAurotroneStateWorkerContext(params.database);
-  const { executeAurotroneStateWorker } = await import("../state/aurotrone-state-worker-store.js");
-  return executeAurotroneStateWorker(context, { type: "audit.events.list", input });
+  const context = captureMaxStateWorkerContext(params.database);
+  const { executeMaxStateWorker } = await import("../state/max-state-worker-store.js");
+  return executeMaxStateWorker(context, { type: "audit.events.list", input });
 }
 
 export function pruneExpiredAuditEventsInDatabase(params: {
   now?: number;
-  database: AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
+  database: MaxStateDatabaseOptions & { database: MaxStateDatabase };
 }): number {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const deleted = deleteExpiredAuditEvents(db, params.now ?? Date.now());
       auditEventRetention.delete(db);

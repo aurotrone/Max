@@ -1,4 +1,4 @@
-import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createProxyRequestModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { buildFalVideoGenerationProvider } from "./video-generation-provider.js";
@@ -7,13 +7,13 @@ const { fetchGuardMock } = vi.hoisted(() => ({
   fetchGuardMock: vi.fn<typeof fetchWithSsrFGuard>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("max/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-provider-key" }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchGuardMock,
 }));
 

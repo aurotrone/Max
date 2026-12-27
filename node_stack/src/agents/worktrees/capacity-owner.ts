@@ -1,5 +1,5 @@
 import path from "node:path";
-import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../config/config.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -51,7 +51,7 @@ export function createWorktreeCapacityOwner({
   getConfig = getRuntimeConfig,
 }: {
   env?: NodeJS.ProcessEnv;
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
 }) {
   const configuredMaxCount = () => getConfig().worktreeMaxCount ?? DEFAULT_WORKTREE_MAX_COUNT;
   async function admit(guard: WorktreeAllocationGuard): Promise<void> {
@@ -147,7 +147,7 @@ export function createWorktreeCapacityOwner({
         .join(", ");
       const nextStep = owners
         ? "Wait for active runs to finish or raise worktreeMaxCount in the Gateway configuration."
-        : "Run aurotrone worktrees gc to continue cleanup or raise worktreeMaxCount in the Gateway configuration.";
+        : "Run max worktrees gc to continue cleanup or raise worktreeMaxCount in the Gateway configuration.";
       throw new WorktreeSlotLimitError(
         `Managed worktree cap ${maxCount} reached${owners ? `; live owners: ${owners}` : ""}. ${nextStep}`,
         owners ? "capacity-active-runs" : "capacity-cleanup",

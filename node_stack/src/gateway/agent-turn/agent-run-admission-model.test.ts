@@ -1,4 +1,4 @@
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   registerAcpRuntimeBackend,
@@ -11,15 +11,15 @@ import { subagentRuns } from "../../agents/subagents/registry/subagent-registry-
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import * as storeLookup from "../session-utils-store-lookup.js";
 import { resolveAgentRunAdmissionModel } from "./agent-run-admission-model.js";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
   await state?.cleanup();
@@ -29,8 +29,8 @@ const parentKey = "agent:main:dashboard:inherit-parent";
 const childKey = "agent:main:dashboard:inherit-child";
 
 async function admit(request: { provider?: string; model?: string } = {}) {
-  state = await createAurotroneTestState({ label: "agent-admission-model" });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label: "agent-admission-model" });
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { model: "aurorouter/anthropic/claude-opus-5-5" } },
@@ -100,8 +100,8 @@ it("admits a request naming provider and model without reading the parent sessio
 });
 
 it("admits a runnable configured ACP agent without a native model; others still need one", async () => {
-  state = await createAurotroneTestState({ label: "agent-admission-acp-agent" });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label: "agent-admission-acp-agent" });
+  const cfg: MaxConfig = {
     acp: { allowedAgents: ["codex"] },
     agents: {
       ownership: "explicit",
@@ -170,8 +170,8 @@ it("admits a runnable configured ACP agent without a native model; others still 
 });
 
 it("places only a configured ACP agent's session that still follows the configured default", async () => {
-  state = await createAurotroneTestState({ label: "agent-admission-acp-native-state" });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label: "agent-admission-acp-native-state" });
+  const cfg: MaxConfig = {
     acp: { allowedAgents: ["codex"] },
     agents: {
       ownership: "explicit",
@@ -231,7 +231,7 @@ it("places only a configured ACP agent's session that still follows the configur
       }),
     ).toBeUndefined();
     expect(
-      await admitSession("woken-native-parent", { agentHarnessId: "aurotrone" }),
+      await admitSession("woken-native-parent", { agentHarnessId: "max" }),
     ).toBeUndefined();
     expect(await admitSession("explicit", {}, { model: "gpt-5.4" })).toBeUndefined();
     expect(await admitSession("provider-only", {}, { provider: "openai" })).toBeUndefined();
@@ -243,8 +243,8 @@ it("places only a configured ACP agent's session that still follows the configur
 });
 
 it("admits a subagent settle turn on its spawning run's model when none is configured", async () => {
-  state = await createAurotroneTestState({ label: "agent-admission-producing-model" });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label: "agent-admission-producing-model" });
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     plugins: { enabled: false },
   };

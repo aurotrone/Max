@@ -31,7 +31,7 @@ if (isMainThread) {
       }
       return fn;
     };
-    const config = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+    const config = JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
     configuredAgents = Object.keys(config.agents?.entries ?? {});
     return {
       list: read("listAgentDatabaseAdmissionRefusals"),

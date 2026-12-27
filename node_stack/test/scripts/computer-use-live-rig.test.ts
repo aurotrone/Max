@@ -19,11 +19,11 @@ function writeExecutable(filePath: string, source: string): void {
 }
 
 function createRigRepository() {
-  const root = tempDirs.make("aurotrone-computer-use-rig-");
+  const root = tempDirs.make("max-computer-use-rig-");
   const scriptsDev = path.join(root, "scripts", "dev");
   const fakeBin = path.join(root, "fake-bin");
-  const app = path.join(root, "Aurotrone.app");
-  const appExecutable = path.join(app, "Contents", "MacOS", "Aurotrone");
+  const app = path.join(root, "Max.app");
+  const appExecutable = path.join(app, "Contents", "MacOS", "Max");
   const dirs = [scriptsDev, fakeBin, path.dirname(appExecutable), path.join(root, "home")];
   for (const directory of dirs) {
     fs.mkdirSync(directory, { recursive: true });
@@ -38,10 +38,10 @@ function createRigRepository() {
   const captureInvocation = `#!${process.execPath}
 console.log(JSON.stringify({
   args: process.argv.slice(2),
-  config: process.env.AUROTRONE_CONFIG_PATH,
-  state: process.env.AUROTRONE_STATE_DIR,
-  profile: process.env.AUROTRONE_PROFILE,
-  ambient: ["AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD", "AUROTRONE_GATEWAY_URL", "AUROTRONE_GATEWAY_PORT"].filter(key => process.env[key] !== undefined),
+  config: process.env.MAX_CONFIG_PATH,
+  state: process.env.MAX_STATE_DIR,
+  profile: process.env.MAX_PROFILE,
+  ambient: ["MAX_GATEWAY_TOKEN", "MAX_GATEWAY_PASSWORD", "MAX_GATEWAY_URL", "MAX_GATEWAY_PORT"].filter(key => process.env[key] !== undefined),
 }));
 `;
   fs.writeFileSync(proof, captureInvocation);
@@ -54,8 +54,8 @@ console.log(JSON.stringify({
   }
 
   runGit(root, "init", "-q");
-  runGit(root, "config", "user.name", "Aurotrone Test");
-  runGit(root, "config", "user.email", "aurotrone-test@example.com");
+  runGit(root, "config", "user.name", "Max Test");
+  runGit(root, "config", "user.email", "max-test@example.com");
   runGit(root, "add", "scripts");
   runGit(root, "commit", "-q", "-m", "fixture");
 
@@ -68,14 +68,14 @@ function runRig(params: { root: string; script: string; fakeBin: string; args: s
     encoding: "utf8",
     env: {
       HOME: path.join(params.root, "home"),
-      AUROTRONE_HOME: path.join(params.root, "home"),
+      MAX_HOME: path.join(params.root, "home"),
       DISPLAY: ":99",
       XDG_SESSION_TYPE: "x11",
       PATH: `${params.fakeBin}:${process.env.PATH ?? ""}`,
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-ambient-token",
-      AUROTRONE_GATEWAY_PASSWORD: "synthetic-ambient-password",
-      AUROTRONE_GATEWAY_URL: "ws://127.0.0.1:18789",
-      AUROTRONE_GATEWAY_PORT: "18789",
+      MAX_GATEWAY_TOKEN: "synthetic-ambient-token",
+      MAX_GATEWAY_PASSWORD: "synthetic-ambient-password",
+      MAX_GATEWAY_URL: "ws://127.0.0.1:18789",
+      MAX_GATEWAY_PORT: "18789",
     },
     timeout: 15_000,
   });
@@ -123,7 +123,7 @@ describe.each(["macos", "linux"] as const)("computer-use %s live rig auth", (pla
     expect(fs.readdirSync(path.join(rig.scratch, "cli-state"))).toEqual([]);
     const configPaths = [gatewayPath, clientPath];
     if (platform === "macos") {
-      const appConfig = path.join(rig.root, "home", `.aurotrone-${rig.profile}`, "aurotrone.json");
+      const appConfig = path.join(rig.root, "home", `.max-${rig.profile}`, "max.json");
       expect(fs.readFileSync(appConfig, "utf8") === fs.readFileSync(clientPath, "utf8")).toBe(true);
       expect(gateway.gateway.nodes.pairing).toBeUndefined();
       configPaths.push(appConfig);
@@ -144,7 +144,7 @@ describe.each(["macos", "linux"] as const)("computer-use %s live rig auth", (pla
     const rig = await prepareRig(platform);
     const gatewayState =
       platform === "macos"
-        ? path.join(rig.root, "home", `.aurotrone-${rig.profile}`)
+        ? path.join(rig.root, "home", `.max-${rig.profile}`)
         : path.join(rig.scratch, "gateway-state");
     for (const [command, state, extra] of [
       ["gateway", gatewayState, []],

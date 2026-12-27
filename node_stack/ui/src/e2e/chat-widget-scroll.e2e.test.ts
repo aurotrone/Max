@@ -273,7 +273,7 @@ suite.define(() => {
                 HTMLElement & {
                   state: Pick<ChatPageHost, "sessionKey" | "chatRunId" | "chatStream">;
                 }
-              >("aurotrone-chat-pane.chat-pane-cache__pane--active");
+              >("max-chat-pane.chat-pane-cache__pane--active");
               return {
                 sessionKey: pane?.state.sessionKey,
                 runId: pane?.state.chatRunId,

@@ -1,5 +1,5 @@
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { throwCollectedErrors, throwSettledAggregate } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { runPluginCleanup } from "../plugins/plugin-instance-scope.js";
@@ -40,7 +40,7 @@ type ConfiguredStartDiagnostic = Parameters<
 >;
 type AutoStartEntryOwner = {
   index: number;
-  config: AurotroneConfig | undefined;
+  config: MaxConfig | undefined;
   diagnostic?: ConfiguredStartDiagnostic;
 };
 
@@ -50,7 +50,7 @@ function formatAutoStopDiagnostic(value: unknown): string {
 
 function matchesConfiguredSource(
   owner: AutoStartEntryOwner,
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   index: number,
 ): boolean {
   return hasSameTranscriptCaptureIntent(
@@ -61,7 +61,7 @@ function matchesConfiguredSource(
 
 export function createTranscriptsAutoStartService(
   ctx: TranscriptsRuntimeContext,
-  getConfig?: () => AurotroneConfig | undefined,
+  getConfig?: () => MaxConfig | undefined,
 ) {
   const entries = new Set<{
     owner: AutoStartEntryOwner;
@@ -124,7 +124,7 @@ export function createTranscriptsAutoStartService(
         ).then(() => undefined),
       };
     },
-    async stop(providerIds?: ReadonlySet<string>, nextConfig?: AurotroneConfig) {
+    async stop(providerIds?: ReadonlySet<string>, nextConfig?: MaxConfig) {
       stopped ||= providerIds === undefined;
       if (stopped) {
         diagnostics?.clear();
@@ -201,7 +201,7 @@ function startTranscriptsAutoStartEntry(
   guildOwners: Map<string, { index: number }>,
   consumedSessions: Map<string, symbol>,
   recordDiagnostic: (lifecycleToken: symbol, diagnostic?: ConfiguredStartDiagnostic[2]) => void,
-  getConfig: () => AurotroneConfig | undefined,
+  getConfig: () => MaxConfig | undefined,
 ) {
   let stopped = false;
   const store = createTranscriptsStore(ctx.stateDir);
@@ -299,7 +299,7 @@ function startTranscriptsAutoStartEntry(
       }
       if (typeof details.summaryExportError === "string") {
         warnings.push(
-          `summary saved; export failed intendedSummaryPath=${formatAutoStopDiagnostic(details.intendedSummaryPath)}: ${formatAutoStopDiagnostic(details.summaryExportError)}. Correct the export destination, then run aurotrone transcripts path <session> or aurotrone transcripts show <session>.`,
+          `summary saved; export failed intendedSummaryPath=${formatAutoStopDiagnostic(details.intendedSummaryPath)}: ${formatAutoStopDiagnostic(details.summaryExportError)}. Correct the export destination, then run max transcripts path <session> or max transcripts show <session>.`,
         );
       }
       if (typeof details.providerStopError === "string") {

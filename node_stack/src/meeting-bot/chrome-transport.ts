@@ -1,5 +1,5 @@
-import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { addTimerTimeoutGraceMs } from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import { resolveTranscriptsConfig } from "../transcripts/config.js";
@@ -71,7 +71,7 @@ function createMeetingChromeTransportWithAudioPolicy<
   async function openOrRecoverMeeting(params: {
     callBrowser: MeetingBrowserRequestCaller;
     config: Config;
-    fullConfig: AurotroneConfig;
+    fullConfig: MaxConfig;
     meetingSessionId: string;
     mode: Mode;
     trackedTargetId?: string;
@@ -227,7 +227,7 @@ function createMeetingChromeTransportWithAudioPolicy<
       if (params.config.chrome.audioBridgeCommand) {
         if (params.mode === "agent") {
           throw new Error(
-            "Chrome agent mode requires chrome.audioInputCommand and chrome.audioOutputCommand so Aurotrone can run STT and regular TTS directly.",
+            "Chrome agent mode requires chrome.audioInputCommand and chrome.audioOutputCommand so Max can run STT and regular TTS directly.",
           );
         }
         const bridge = await params.runtime.system.runCommandWithTimeout(
@@ -494,7 +494,7 @@ function createMeetingChromeTransportWithAudioPolicy<
       audioTransport = transport;
       Reflect.set(
         transport,
-        Symbol.for("aurotrone.internal.meeting-node-output-generation.v1"),
+        Symbol.for("max.internal.meeting-node-output-generation.v1"),
         result.audioBridge.outputGeneration === true,
       );
       transport = await captureBrowserAudio(params, transport, callBrowser, browser.tab);

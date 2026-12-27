@@ -1,9 +1,9 @@
-import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "max/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelEntry({
   id: "buzz",
   name: "Buzz",
-  description: "Connect Aurotrone agents to Buzz rooms",
+  description: "Connect Max agents to Buzz rooms",
   importMetaUrl: import.meta.url,
   plugin: {
     specifier: "./channel-plugin-api.js",

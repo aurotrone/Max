@@ -28,7 +28,7 @@ const record = (event) =>
     `${JSON.stringify({ at: Date.now(), pid: process.pid, parentPid: process.ppid, threadId, ...event })}\n`,
   );
 const phase = () => readFileSync(path.join(output, "phase"), "utf8").trim();
-diagnosticChannel("aurotrone.postgres.pool.self-root").subscribe(({ owner }) => {
+diagnosticChannel("max.postgres.pool.self-root").subscribe(({ owner }) => {
   record({ type: "pool-self-root", owner, phase: phase() });
 });
 

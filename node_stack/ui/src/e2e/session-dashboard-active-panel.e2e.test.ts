@@ -118,7 +118,7 @@ suite.define(() => {
         const width = (await conversation.boundingBox())!.width;
         const anchor = await captureTopVisibleVirtualRow(thread);
         const capture = async (state: string) => {
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
             return;
           }
           for (const colorScheme of ["light", "dark"] as const) {

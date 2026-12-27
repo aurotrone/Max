@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import type { PluginStateNativeBindingPlan } from "../../../plugin-state/plugin-state-native-binding.types.js";
 import { prepareRegisterParams } from "../../../plugin-state/plugin-state-store.validation.js";
@@ -8,13 +8,13 @@ import {
   observePluginStateInWorker,
   registerPluginStateIfAbsentInWorker,
 } from "../../../plugin-state/plugin-state-worker-client.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import type { NativeSessionBindingRecord } from "./binding-leases.js";
 import type { NativeSessionDeletionParticipant } from "./deletion-participant.js";
 
 export function createNativeSessionBindingMemorySettlement(params: {
   plan: PluginStateNativeBindingPlan;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   env?: NodeJS.ProcessEnv;
   readRecord(value: unknown): NativeSessionBindingRecord | undefined;
   participant: NativeSessionDeletionParticipant;

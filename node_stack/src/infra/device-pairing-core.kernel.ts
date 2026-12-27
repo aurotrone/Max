@@ -5,7 +5,7 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { normalizeDeviceAuthScopes } from "../shared/device-auth.js";
 import { roleScopesAllow } from "../shared/operator-scope-compat.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import { revokeDeviceBootstrapTokensForDeviceInDatabase } from "./device-bootstrap.worker-kernel.js";
 import type {
   RequestDevicePairingResult,
@@ -181,7 +181,7 @@ export function requestDevicePairingInWorker(
 }
 
 export function rejectDevicePairingInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   requestId: string,
   nowMs: number,
 ): { requestId: string; deviceId: string } | null {
@@ -210,7 +210,7 @@ function removePairedDeviceRecord(state: DevicePairingStoreState, deviceId: stri
 }
 
 export function removePairedDeviceInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   deviceId: string,
   nowMs: number,
 ): { deviceId: string } | null {
@@ -225,7 +225,7 @@ export function removePairedDeviceInWorker(
 }
 
 function removeDeviceAndRevokeBootstrap(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   state: DevicePairingStoreState,
   deviceId: string,
   publicKey: string,
@@ -325,7 +325,7 @@ export function removePairedDeviceRoleInWorker(
     role: string;
     nowMs: number;
   },
-  { database }: { database: AurotroneStateDatabase },
+  { database }: { database: MaxStateDatabase },
 ): { deviceId: string; role: string; removedDevice: boolean } | null {
   const state = loadDevicePairingStateForMutation(params.nowMs);
   const normalizedDeviceId = params.deviceId.trim();

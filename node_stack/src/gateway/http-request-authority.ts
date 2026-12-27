@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import { emitInternalDiagnosticEvent } from "../infra/diagnostic-events.js";
 import {
@@ -128,8 +128,8 @@ export function finishGatewayHttpAuthorityError(res: ServerResponse, error: unkn
 
 export type GatewayHttpRequestAuthOptions = {
   auth: ResolvedGatewayAuth;
-  cfg?: AurotroneConfig;
-  getRuntimeConfig?: () => AurotroneConfig;
+  cfg?: MaxConfig;
+  getRuntimeConfig?: () => MaxConfig;
   getResolvedAuth?: () => ResolvedGatewayAuth;
   trustedProxies?: string[];
   allowRealIpFallback?: boolean;

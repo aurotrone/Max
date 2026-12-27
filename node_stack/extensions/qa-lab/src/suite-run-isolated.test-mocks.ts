@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
     release: vi.fn(async () => {}),
   })),
   startQaGatewayChild: vi.fn(async (params: { repoRoot: string }) => ({
-    runtimeEnv: { AUROTRONE_STATE_DIR: params.repoRoot },
+    runtimeEnv: { MAX_STATE_DIR: params.repoRoot },
     baseUrl: "http://127.0.0.1:18789",
     token: "qa-test-token",
     cfg: {},
@@ -31,10 +31,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
+vi.mock("max/plugin-sdk/agent-harness", () => ({
   disposeRegisteredAgentHarnesses: mocks.disposeRegisteredAgentHarnesses,
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
 // mock-isolation: isolated suite workers simulate their owned Gateway and cleanup.

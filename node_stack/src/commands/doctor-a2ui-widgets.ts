@@ -1,11 +1,11 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   createBoardWidgetContentFields,
   parseManifest,
   serializeManifest,
 } from "../boards/sqlite-board-codec.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import {
@@ -15,14 +15,14 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB } from "../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  isAurotroneAgentDatabaseOpen,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+  closeMaxAgentDatabaseByPathAsync,
+  isMaxAgentDatabaseOpen,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 
@@ -73,19 +73,19 @@ function createRetiredWidgetPreview(row: ReturnType<typeof listLegacyWidgets>[nu
 </details></article>`;
 }
 
-function inspectLegacyWidgetTargets(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
+function inspectLegacyWidgetTargets(cfg: MaxConfig, env: NodeJS.ProcessEnv) {
   const warnings: string[] = [];
   const targets = listExistingAgentDatabaseTargets(cfg, env);
   const pending = targets.filter((target) => {
     try {
-      const inspected = withAurotroneAgentDatabaseReadOnly(
+      const inspected = withMaxAgentDatabaseReadOnly(
         (database) => listLegacyWidgets(database.db).length,
         resolveTargetSqliteOptions(target, env),
       );
       return inspected.found && inspected.value > 0;
     } catch (error) {
       warnings.push(
-        `Could not inspect retired board widgets in agent ${target.agentId}: ${formatErrorMessage(error)}. Run aurotrone doctor --fix after resolving the database warning.`,
+        `Could not inspect retired board widgets in agent ${target.agentId}: ${formatErrorMessage(error)}. Run max doctor --fix after resolving the database warning.`,
       );
       return false;
     }
@@ -94,7 +94,7 @@ function inspectLegacyWidgetTargets(cfg: AurotroneConfig, env: NodeJS.ProcessEnv
 }
 
 export function checkDoctorA2uiWidgetsPending(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): DoctorMaintenancePending {
   const { pending, warnings } = inspectLegacyWidgetTargets(params.cfg, params.env);
@@ -102,7 +102,7 @@ export function checkDoctorA2uiWidgetsPending(params: {
 }
 
 export async function retireDoctorA2uiWidgets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   integrityCheck?: "quick" | "full";
 }): Promise<MigrationMessages> {
@@ -115,7 +115,7 @@ export async function retireDoctorA2uiWidgets(params: {
   if (pending.length === 0) {
     return result;
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("A2UI widget retirement requires Doctor maintenance ownership.");
   }
@@ -133,9 +133,9 @@ export async function retireDoctorA2uiWidgets(params: {
   let removed = 0;
   let converted = 0;
   for (const target of pending) {
-    const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
+    const wasOpen = isMaxAgentDatabaseOpen(target.sqlitePath);
     try {
-      const migrated = runAurotroneAgentWriteTransaction(
+      const migrated = runMaxAgentWriteTransaction(
         (database) => {
           maintenance.assertAdmission();
           const rows = listLegacyWidgets(database.db);
@@ -200,7 +200,7 @@ export async function retireDoctorA2uiWidgets(params: {
       converted += migrated.converted;
     } finally {
       if (!wasOpen) {
-        await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
+        await closeMaxAgentDatabaseByPathAsync(target.sqlitePath);
       }
     }
     maintenance.assertAdmission();

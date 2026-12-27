@@ -1,34 +1,34 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { enablePluginWithCapabilityConsent } from "./enable.js";
 import * as records from "./installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "./plugin-lifecycle-lease.js";
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.each([false, true])("rechecks the caller after pending storage reads (revoked: %s)", (revoked) =>
-  withAurotroneTestState(
+  withMaxTestState(
     {
       label: "auto-capability-authority",
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
       },
     },
     async (state) => {
       const installPath = state.statePath("extensions", "codex");
       await state.writeJson("extensions/codex/package.json", {
-        name: "@aurotrone/codex",
+        name: "@max/codex",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       });
       await state.writeText("extensions/codex/index.js", "export {};");
-      await state.writeJson("extensions/codex/aurotrone.plugin.json", {
+      await state.writeJson("extensions/codex/max.plugin.json", {
         id: "codex",
         configSchema: { type: "object" },
         contracts: { tools: ["fixture.tool"] },
@@ -40,8 +40,8 @@ it.each([false, true])("rechecks the caller after pending storage reads (revoked
           {
             codex: {
               source: "npm",
-              spec: "@aurotrone/codex@1.0.0",
-              resolvedName: "@aurotrone/codex",
+              spec: "@max/codex@1.0.0",
+              resolvedName: "@max/codex",
               integrity: "sha512-fixture",
               installPath,
             },

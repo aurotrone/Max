@@ -14,8 +14,8 @@ const tabLookup = vi.hoisted(() => vi.fn());
 const routeState = vi.hoisted(() => ({
   profileCtx: {
     profile: {
-      driver: "aurotrone" as "extension" | "aurotrone",
-      name: "aurotrone",
+      driver: "max" as "extension" | "max",
+      name: "max",
       cdpUrl: "http://127.0.0.1:18800",
       cdpHost: "127.0.0.1",
       cdpIsLoopback: true,
@@ -400,7 +400,7 @@ describe("browser agent snapshot timeout routing", () => {
   beforeEach(() => {
     pwMocks.screenshot = true;
     cdp.captureScreenshot.mockReset();
-    routeState.profileCtx.profile.driver = "aurotrone";
+    routeState.profileCtx.profile.driver = "max";
     routeState.profileCtx.profile.headless = false;
     browserRuntime.profiles.clear();
     pwMocks.connected = false;
@@ -468,7 +468,7 @@ describe("browser agent snapshot timeout routing", () => {
   });
 
   it("keeps an unobserved non-extension profile unresolved so headless captures still activate", async () => {
-    routeState.profileCtx.profile.driver = "aurotrone";
+    routeState.profileCtx.profile.driver = "max";
     routeState.profileCtx.profile.headless = false;
     browserRuntime.profiles.set(routeState.profileCtx.profile.name, { running: null });
     cdp.captureScreenshot.mockResolvedValueOnce({ buffer: Buffer.from("png") });

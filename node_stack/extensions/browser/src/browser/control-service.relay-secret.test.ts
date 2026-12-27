@@ -5,10 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const cfg = vi.hoisted(() => ({ browser: { enabled: true } }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return { ...actual, captureRuntimeConfigAsyncReader: () => async () => cfg };
 });
 // mock-isolation: runtime refresh reads the operator's on-disk config instead of this fixture.
@@ -24,8 +24,8 @@ let stateDir = "";
 let secretPath = "";
 
 beforeEach(() => {
-  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-relay-service-")));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-relay-service-")));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   fs.mkdirSync(path.join(stateDir, "credentials"), { mode: 0o700 });
   secretPath = path.join(stateDir, "credentials", "browser-extension-relay.secret");
   fs.writeFileSync(secretPath, MALFORMED, { mode: 0o600 });
@@ -42,7 +42,7 @@ it("starts Browser control and fails only the extension profile on a malformed r
   if (!state) {
     throw new Error("expected Browser control to start");
   }
-  expect(resolveProfile(state.resolved, "aurotrone")?.driver).not.toBe("extension");
+  expect(resolveProfile(state.resolved, "max")?.driver).not.toBe("extension");
   expect(state.extensionRelays?.has("chrome") ?? false).toBe(false);
 
   const chrome = resolveProfile(state.resolved, "chrome");

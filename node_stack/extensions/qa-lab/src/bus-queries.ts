@@ -8,8 +8,8 @@ import type {
   QaBusSnapshotConversation,
   QaBusStateSnapshot,
   QaBusThread,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/qa-channel-protocol";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_ACCOUNT_ID = "default";
 

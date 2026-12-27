@@ -46,10 +46,10 @@ if (values["fixture-dir"]) {
 Object.assign(process.env, {
   HOME: fixture,
   USERPROFILE: fixture,
-  AUROTRONE_HOME: fixture,
-  AUROTRONE_STATE_DIR: path.join(fixture, "state"),
-  AUROTRONE_BUNDLED_SKILLS_DIR: path.join(fixture, "bundled-skills"),
-  AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(fixture, "bundled-plugins"),
+  MAX_HOME: fixture,
+  MAX_STATE_DIR: path.join(fixture, "state"),
+  MAX_BUNDLED_SKILLS_DIR: path.join(fixture, "bundled-skills"),
+  MAX_BUNDLED_PLUGINS_DIR: path.join(fixture, "bundled-plugins"),
 });
 await activateBenchmarkBaseline(values["baseline-dir"]);
 const { resolveReusableWorkspaceSkillSnapshot } =
@@ -125,7 +125,7 @@ try {
   const retained: SkillSnapshot[] = [];
   const timings: number[] = [];
   let workerRoundTrips = 0;
-  const tasks = channel("aurotrone.worker.task");
+  const tasks = channel("max.worker.task");
   const countTask = () => {
     workerRoundTrips++;
   };

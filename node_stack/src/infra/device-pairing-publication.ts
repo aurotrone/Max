@@ -1,11 +1,11 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
-import type { AurotroneStateDatabaseReadAdmission } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { MaxStateDatabaseReadAdmission } from "../state/max-state-db-async-lifecycle.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { PairedDeviceTokenIdentity } from "./device-pairing-core.types.js";
 import { isPairedDeviceTokenIdentityCurrent } from "./device-pairing-identity.js";
 import type {
@@ -31,10 +31,10 @@ type Publication = {
 };
 
 const publications = resolveGlobalSingleton(
-  Symbol.for("aurotrone.devicePairingPublications"),
+  Symbol.for("max.devicePairingPublications"),
   () => {
     const state = new Map<string, Publication>();
-    registerAurotroneStateDatabaseAsyncResource({
+    registerMaxStateDatabaseAsyncResource({
       phase: "after-resources",
       async close(identity) {
         for (const [path, publication] of state) {
@@ -48,7 +48,7 @@ const publications = resolveGlobalSingleton(
         }
       },
     });
-    registerAurotroneStateDatabaseLifecycleListener((event) => {
+    registerMaxStateDatabaseLifecycleListener((event) => {
       if (event.kind === "opened") {
         return;
       }
@@ -72,7 +72,7 @@ export function invalidateDevicePairingNodeSnapshot(path: string): void {
   }
 }
 
-export function captureDevicePairingPublication(admission: AurotroneStateDatabaseReadAdmission) {
+export function captureDevicePairingPublication(admission: MaxStateDatabaseReadAdmission) {
   const path = admission.databasePath;
   const { identity } = admission;
   let publication = publications.get(identity.key) ?? publications.get(identity.canonicalPath);
@@ -218,8 +218,8 @@ export function captureDevicePairingPublication(admission: AurotroneStateDatabas
 }
 
 function currentDevicePublication(deviceId: string, baseDir?: string): Publication {
-  const path = resolveAurotroneStateSqlitePath(
-    baseDir ? { ...process.env, AUROTRONE_STATE_DIR: baseDir } : process.env,
+  const path = resolveMaxStateSqlitePath(
+    baseDir ? { ...process.env, MAX_STATE_DIR: baseDir } : process.env,
   );
   const publication = publications.get(path);
   for (const service of publication?.pending ?? []) {

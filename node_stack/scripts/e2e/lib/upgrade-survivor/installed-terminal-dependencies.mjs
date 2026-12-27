@@ -214,7 +214,7 @@ async function attestInstalledTerminalDependencies({ root, npmCli, cache, scratc
   });
   const tree = await arb.loadActual();
   assert(tree.inventory.size <= 4096, "Native package inventory limit exceeded");
-  const application = tree.children.get("aurotrone");
+  const application = tree.children.get("max");
   assert(application && application.target.realpath === root && !application.isLink);
   const roots = Object.keys(reference.policy.dependencies).toSorted(compare);
   assert(roots.length > 0 && roots.length <= 32);

@@ -1,5 +1,5 @@
-import { normalizeStructuredPromptSection } from "@aurotrone/ai/internal/shared";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeStructuredPromptSection } from "@max/ai/internal/shared";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   buildMemoryPromptSection,
   getActivePreparedMemoryPromptSection,

@@ -7,7 +7,7 @@ import { resolveControlUiAuthCandidates } from "../../ui/src/app/control-ui-auth
 import { setAvatarGatewayOrigin } from "../../ui/src/lib/identity-avatar-context.ts";
 import { resolveAvatarImageUrl } from "../../ui/src/lib/identity-avatar-loader.ts";
 import * as configIo from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { ensureDeviceToken, revokeDeviceToken } from "../infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
@@ -46,7 +46,7 @@ describe("personal avatar HTTP authentication", () => {
   let origin: string;
   let avatarPath: string;
   let auth: ResolvedGatewayAuth;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let rateLimiter: AuthRateLimiter | undefined;
 
   beforeAll(async () => {
@@ -82,7 +82,7 @@ describe("personal avatar HTTP authentication", () => {
   });
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("personal-avatar-auth-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("personal-avatar-auth-"));
     cfg = {};
     auth = { mode: "token", token: "test-shared-secret", allowTailscale: false };
     vi.spyOn(configIo, "getRuntimeConfig").mockImplementation(() => cfg);
@@ -106,7 +106,7 @@ describe("personal avatar HTTP authentication", () => {
       publicKey: "test-public-key",
       role,
       scopes,
-      clientId: "aurotrone-control-ui",
+      clientId: "max-control-ui",
       clientMode: "webchat",
     });
     const approved = await approveDevicePairing(requested.request.requestId, {
@@ -278,7 +278,7 @@ describe("personal avatar HTTP authentication", () => {
             Buffer.from(JSON.stringify({ iss: accessOrigin })).toString("base64url") +
             ".signature",
           "x-forwarded-for": "203.0.113.10",
-          "x-aurotrone-scopes": scope,
+          "x-max-scopes": scope,
         };
         const res = new ServerResponse(req);
         let bytes = Buffer.alloc(0);
@@ -390,7 +390,7 @@ describe("personal avatar HTTP authentication", () => {
         avatarPath += "&token=" + encodeURIComponent(token);
       }
       const response = await request(kind === "query-only" ? undefined : token, {
-        headers: { "x-aurotrone-scopes": "operator.admin" },
+        headers: { "x-max-scopes": "operator.admin" },
       });
       expect(response.status).toBe(401);
       expect(response.headers.get("content-type")).not.toBe("image/png");

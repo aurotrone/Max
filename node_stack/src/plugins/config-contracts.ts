@@ -1,8 +1,8 @@
-import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeSortedUniqueStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { findBundledPluginMetadataById } from "./bundled-plugin-metadata.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
-import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverMaxPlugins, type PluginDiscoveryResult } from "./discovery.js";
 import {
   loadPluginManifestRegistryCore,
   type PluginManifestRegistry,
@@ -18,7 +18,7 @@ export type PluginConfigContractMetadata = {
 };
 
 export function resolvePluginConfigContractsById(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   fallbackToBundledMetadataForResolvedBundled?: boolean;
@@ -49,7 +49,7 @@ export function resolvePluginConfigContractsById(params: {
     }
     const discovery =
       params.discovery ??
-      discoverAurotronePlugins({
+      discoverMaxPlugins({
         workspaceDir: params.workspaceDir,
         env: params.env,
       });

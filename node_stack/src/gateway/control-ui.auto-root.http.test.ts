@@ -21,7 +21,7 @@ describe("handleControlUiHttpRequest prepared root lifecycle", () => {
   ] as const)(
     "serves $file only with bundled hardlink provenance ($kind)",
     async ({ kind, file, url, code }) => {
-      const root = tempDirs.make("aurotrone-ui-auto-root-");
+      const root = tempDirs.make("max-ui-auto-root-");
       await fs.mkdir(path.join(root, "assets"));
       const source = path.join(root, "source");
       await fs.writeFile(
@@ -46,7 +46,7 @@ describe("handleControlUiHttpRequest prepared root lifecycle", () => {
         code === 404
           ? "Not Found"
           : file === "index.html"
-            ? '<html data-aurotrone-control-ui-base-path="" data-aurotrone-terminal-enabled="true">fallback-hardlink</html>\n'
+            ? '<html data-max-control-ui-base-path="" data-max-terminal-enabled="true">fallback-hardlink</html>\n'
             : "console.log('hi');",
       );
     },
@@ -67,7 +67,7 @@ describe("handleControlUiHttpRequest prepared root lifecycle", () => {
     expect(res.statusCode).toBe(503);
     expect(setHeader).not.toHaveBeenCalledWith("Retry-After", expect.anything());
     expect(String(end.mock.calls[0]?.[0] ?? "")).toBe(
-      "Web app assets could not be prepared. Check the Gateway logs or run `aurotrone doctor --fix`.",
+      "Web app assets could not be prepared. Check the Gateway logs or run `max doctor --fix`.",
     );
   });
 });

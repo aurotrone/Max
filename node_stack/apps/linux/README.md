@@ -1,12 +1,12 @@
-# Aurotrone for Linux and Windows
+# Max for Linux and Windows
 
-The desktop app is a Tauri v2 shell for Linux and Windows, supporting local and remote Aurotrone Gateways. It discovers nearby Gateways over Bonjour, installs the CLI when local setup needs it, delegates local Gateway service management to `aurotrone gateway`, opens the selected Gateway's Control UI, and stays available in the system tray.
+The desktop app is a Tauri v2 shell for Linux and Windows, supporting local and remote Max Gateways. It discovers nearby Gateways over Bonjour, installs the CLI when local setup needs it, delegates local Gateway service management to `max gateway`, opens the selected Gateway's Control UI, and stays available in the system tray.
 
-On Windows, the native [Windows Hub](https://docs.aurotrone.ai/platforms/windows#recommended-windows-hub)
+On Windows, the native [Windows Hub](https://docs.max.ai/platforms/windows#recommended-windows-hub)
 is the recommended desktop app. Stable Windows downloads for this cross-platform
 Tauri app are paused; see [Windows](#windows) for source-build requirements.
 
-On macOS, the Tauri build is named **Aurotrone-Tauri** so it can be installed alongside the native **Aurotrone** app. It retains its separate bundle identity when updated and requires macOS 26.2 or later.
+On macOS, the Tauri build is named **Max-Tauri** so it can be installed alongside the native **Max** app. It retains its separate bundle identity when updated and requires macOS 26.2 or later.
 
 Dashboard widgets and browser panels load inside the app. Browser tabs belong to their conversation and support back, forward, reload, stop, snapshots, element inspection, and saving the current page or asset. Opening the same address in a conversation reuses its tab; other conversations keep their own tabs. Popups opened by a browser tab stay in that conversation.
 
@@ -62,7 +62,7 @@ requirement.
 
 The AppImage keeps its bundled libraries for the companion and WebKit helpers. Host CLI tools and SSH ProxyCommand programs use the host libraries; non-AppImage launches preserve the user's library path.
 
-See [Desktop compatibility](https://docs.aurotrone.ai/platforms/linux#desktop-compatibility)
+See [Desktop compatibility](https://docs.max.ai/platforms/linux#desktop-compatibility)
 for package updates, desktop limitations, and native-app distinctions.
 
 New Session uses `Cmd+N` on macOS and `Ctrl+N` on Linux and Windows
@@ -84,7 +84,7 @@ Gateway is remote. Loading the dashboard does not run setup. Chrome retains its
 extension installation approval; the companion does not ask for a pairing key.
 
 The dashboard adapter is
-`window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({type: "chrome-extension-setup", action})`,
+`window.webkit.messageHandlers.maxDeviceSettings.postMessage({type: "chrome-extension-setup", action})`,
 where `action` is `inspect`, `install`, or `verify`. Its Promise resolves directly
 to the CLI setup JSON, including pending and blocked results, and
 rejects on transport, invalid-action, or CLI execution errors. It shares the
@@ -92,7 +92,7 @@ existing native browser document token, origin/path, and generation checks;
 reading tabs and other dashboard windows do not receive this bridge.
 
 The adapter invokes only
-`aurotrone browser extension setup --action ACTION --json --wait-ms 1000`
+`max browser extension setup --action ACTION --json --wait-ms 1000`
 through the companion's local CLI owner. Profile selection is left to the CLI so
 a saved profile is not overridden. Callers cannot choose commands, paths,
 profiles, or URLs. Platform bootstrap support comes from the CLI result rather
@@ -102,7 +102,7 @@ host bootstrap is supported or verified.
 ## Native setup actions
 
 Before the Control UI boots, the selected main dashboard receives
-`window.__AUROTRONE_NATIVE_SETUP__`. Its `currentGateway` follows the native
+`window.__MAX_NATIVE_SETUP__`. Its `currentGateway` follows the native
 Gateway selection, labeling the local Gateway **This computer** and remote
 Gateways by their saved name. `openGateways` opens Manage Gateways;
 `reviewPermissions` and `openAiSetup` open `settings/device/permissions` and
@@ -116,16 +116,16 @@ access. Failed actions show the dashboard's native notice.
 
 The Tauri companion accepts these identity-only links:
 
-- `aurotrone://plugins/install?name=<package>`
-- `aurotrone://skills/install?name=<skill>`
-- `aurotrone://templates/install?name=<package>`
+- `max://plugins/install?name=<package>`
+- `max://skills/install?name=<skill>`
+- `max://templates/install?name=<package>`
 
 Names are lowercase package identities (optionally `@owner/name`), at most 214
 UTF-8 bytes. Skills preserve the canonical `@owner/slug` identity; supported
 unscoped skill names also remain unscoped. Encode the name as one query value.
 The links reject credentials, ports, fragments, extra query parameters, traversal
 in names, and other actions. Invalid or unrelated links only focus the app;
-`aurotrone://dashboard` retains its existing dashboard behavior.
+`max://dashboard` retains its existing dashboard behavior.
 The existing Tauri plugin supplies parsed URLs, so these checks apply after URL
 normalization; original path dot segments and empty userinfo are not available
 to the handler. Package-name traversal is rejected after query decoding.
@@ -149,12 +149,12 @@ describe or verify the separate native Windows Hub.
 
 The optional Omarchy 4 bar plugin provides agents, sessions, and quick prompts.
 With the matching desktop app running, it uses the app’s Primary Gateway and
-keeps a single visible Aurotrone icon. See [Omarchy support](https://docs.aurotrone.ai/platforms/omarchy)
+keeps a single visible Max icon. See [Omarchy support](https://docs.max.ai/platforms/omarchy)
 for installation, app handoff, shortcuts, and troubleshooting.
 
 ## Windows
 
-For the recommended native app, use [Windows Hub](https://docs.aurotrone.ai/platforms/windows#recommended-windows-hub).
+For the recommended native app, use [Windows Hub](https://docs.max.ai/platforms/windows#recommended-windows-hub).
 Windows Tauri publication is paused in `.github/workflows/linux-app-release.yml`: regular
 releases do not currently ship the Windows x64 NSIS installer or publish the
 `windows-stable` channel. Opt-in desktop-test bundles can still include a Windows
@@ -164,16 +164,16 @@ release workflow's Foundation Azure signing job; no credentials are needed for
 non-publishing builds.
 
 Local setup seeds the private Windows Bun runtime and delegates service
-installation and health checks to `aurotrone gateway`. Builds include the core CLI
+installation and health checks to `max gateway`. Builds include the core CLI
 and Codex staged from the same source commit. System Node.js and npm are not required.
 Release jobs pass `RELEASE_TAG` and its verified `RELEASE_SHA`; staging rejects a
 release identity that disagrees with the package version or source commit.
-The managed launcher is `%USERPROFILE%\.aurotrone\bin\aurotrone.cmd`; app actions
+The managed launcher is `%USERPROFILE%\.max\bin\max.cmd`; app actions
 execute Bun directly, without interpreting arguments in a command shell.
-`AUROTRONE_DESKTOP_CLI` can select an existing development CLI.
+`MAX_DESKTOP_CLI` can select an existing development CLI.
 
 Production runtime admission requires a matching Windows entry in the pinned
-Aurotrone Bun release with `authenticodeSigned: true` and `testOnly: false`.
+Max Bun release with `authenticodeSigned: true` and `testOnly: false`.
 When a pin has no Windows entry, local setup reports an actionable missing-runtime
 error while remote Gateways remain available. The pin must include the signed
 Windows fork release before shipping local setup. Unsigned dry-run binaries
@@ -190,7 +190,7 @@ pnpm dlx @tauri-apps/cli@2.11.4 build --bundles nsis --config '{"bundle":{"creat
 
 The Tauri hook stages the Windows runtime. When its signed pin is unavailable,
 it stages an unavailable sentinel so the app can still build and connect remotely.
-See [Windows setup and troubleshooting](https://docs.aurotrone.ai/platforms/windows).
+See [Windows setup and troubleshooting](https://docs.max.ai/platforms/windows).
 
 ## Linux prerequisites
 
@@ -235,7 +235,7 @@ stack.
 On Linux, microphone requests from the active Gateway dashboard open a native
 consent dialog. The default is **Deny**; **Allow** permits that audio request.
 Camera and display capture are not granted by this prompt. Navigation or closing
-the dashboard cancels a pending prompt. [Talk](https://docs.aurotrone.ai/nodes/talk)
+the dashboard cancels a pending prompt. [Talk](https://docs.max.ai/nodes/talk)
 over the WebRTC transport requires a WebRTC-capable browser runtime. Gateway
 relay and provider WebSocket use Web Audio for microphone input and require a
 compatible provider. The regression below verifies microphone consent.
@@ -245,7 +245,7 @@ only; no real microphone is recorded):
 
 ```bash
 cd apps/linux/src-tauri
-cargo test --locked --bin aurotrone-desktop microphone_linux::tests::webkit_microphone_consent -- --ignored --test-threads=1
+cargo test --locked --bin max-desktop microphone_linux::tests::webkit_microphone_consent -- --ignored --test-threads=1
 ```
 
 The companion frontend is static HTML, CSS, and JavaScript. Install repository dependencies once
@@ -259,7 +259,7 @@ cargo run
 cargo build
 ```
 
-The app uses `AUROTRONE_DESKTOP_CLI` when set. Otherwise it checks `~/.aurotrone/bin/aurotrone`, then `aurotrone` on `PATH`.
+The app uses `MAX_DESKTOP_CLI` when set. Otherwise it checks `~/.max/bin/max`, then `max` on `PATH`.
 
 Desktop notifications use each platform's system notification service. macOS uses Apple's User Notifications framework; Windows uses native system toasts and Linux uses the desktop notification service through `notify-rust`. On macOS, test notifications from a signed `.app` bundle: a direct `cargo run` stays unbundled, so the app disables notifications instead of initializing Apple's framework with no bundle identity.
 
@@ -287,7 +287,7 @@ packages, install `xdotool` for pointer input. With an unbundled development bin
 ```bash
 xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/aurotrone-desktop --inline-browser
+  apps/linux/src-tauri/target/debug/max-desktop --inline-browser
 ```
 
 This scenario checks real pointer input to the dashboard and native child,
@@ -338,8 +338,8 @@ ImageMagick alongside the driver's Xvfb, D-Bus, and AT-SPI dependencies, then ru
 ```bash
 xvfb-run -a -s '-screen 0 1440x1000x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/aurotrone-desktop --window-chrome \
-  --artifacts-dir /tmp/aurotrone-window-chrome-proof
+  apps/linux/src-tauri/target/debug/max-desktop --window-chrome \
+  --artifacts-dir /tmp/max-window-chrome-proof
 ```
 
 The driver creates an isolated HOME and desktop session. It checks drag geometry,
@@ -356,8 +356,8 @@ native title bar test dependencies, then run:
 ```bash
 xvfb-run -a -s '-screen 0 1440x1080x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/aurotrone-desktop --gateway-switch \
-  --artifacts-dir /tmp/aurotrone-gateway-switch-proof
+  apps/linux/src-tauri/target/debug/max-desktop --gateway-switch \
+  --artifacts-dir /tmp/max-gateway-switch-proof
 ```
 
 The driver owns its temporary HOME and Secret Service. It verifies that ordinary
@@ -382,7 +382,7 @@ against a synthetic CLI/service, including explicit runtime activation.
 
 ## First-run setup
 
-On Linux and Windows, a fresh install with no saved Aurotrone configuration or
+On Linux and Windows, a fresh install with no saved Max configuration or
 Gateway profiles starts local setup automatically. It uses the same CLI installer,
 bundled runtime, and Gateway service owners as **On this computer**, then opens
 the Control UI's custodian onboarding. Release builds select their matching stable
@@ -402,11 +402,11 @@ behavior. If automatic setup fails, the app shows the error alongside the existi
 local and remote choices so you can retry or connect elsewhere. Windows uses
 the bundled Windows runtime and CLI-owned service setup.
 
-The manual setup screen explains what Aurotrone can do and asks where your
+The manual setup screen explains what Max can do and asks where your
 assistant should live:
 
 - **On this computer** installs the CLI when needed and runs fresh Linux and Windows
-  installations on the bundled Aurotrone Bun fork, then starts the Gateway through
+  installations on the bundled Max Bun fork, then starts the Gateway through
   the platform's service owner. Release builds install their matching stable
   version; development builds use the staged source package.
 - **On another computer** connects to an existing Gateway without installing or
@@ -425,7 +425,7 @@ file-backed secret references; exec and shared-store references must be
 resolved on their owning Gateway host. SSH connections use your existing
 OpenSSH configuration and host-key verification; keep the remote Gateway bound
 to loopback when possible. See the
-[remote access guide](https://docs.aurotrone.ai/gateway/remote) for Gateway
+[remote access guide](https://docs.max.ai/gateway/remote) for Gateway
 authentication and network requirements.
 
 The remote **Primary Gateway** dashboard uses the native app's approved operator
@@ -489,7 +489,7 @@ After connecting through manual setup, Model Setup discovers AI access available
 Gateway and shows it as a choice. Discovery never imports or copies an account,
 and the companion never selects, tests, installs, or saves a provider until you
 click its action. The list includes supported installed providers and official
-provider plugins available from Aurotrone's managed plugin catalog. Installing a
+provider plugins available from Max's managed plugin catalog. Installing a
 official provider plugin continues directly to that provider's authentication
 form without a capability approval prompt. Other plugins require capability
 review before installation. Successful verification may require a
@@ -497,12 +497,12 @@ Gateway restart before the new model becomes available.
 
 The custom endpoint option supports OpenAI- and Anthropic-compatible services.
 For a local Gateway, it opens the guided endpoint setup. For a remote
-Gateway, run `aurotrone onboard --auth-choice custom-api-key` on the Gateway host as directed by the setup
+Gateway, run `max onboard --auth-choice custom-api-key` on the Gateway host as directed by the setup
 message; custom-provider secrets must be entered on their owning host. The
 desktop companion does not copy remote provider secrets to this computer.
 
 During manual setup, Model Setup also asks whether existing native Claude and Codex
-conversations should appear in Aurotrone. This is discovery only, not an import
+conversations should appear in Max. This is discovery only, not an import
 or copy. The option starts unchecked; declining disables both native session
 catalogs. Existing installations keep their current catalog behavior during an
 upgrade.
@@ -525,7 +525,7 @@ the additional sign-in options.
 ## Gateway runtime
 
 Fresh local setup installs the Gateway on the app's selected runtime through the
-CLI: the pinned Aurotrone Bun fork for JIT builds, or the standalone executable for
+CLI: the pinned Max Bun fork for JIT builds, or the standalone executable for
 AOT builds. The install carries an `--expected-runtime-pin`
 guard with `definition: null`, so it refuses if a service has appeared since
 setup observed no service. The app records an informational marker; it never uses
@@ -543,9 +543,9 @@ Gateway** before switching runtimes.
 After the install, the app checks Gateway health. A failed health check shows
 the error and a CLI command to return to the previous runtime; it does not
 automatically reinstall it. To return to Node, install a supported Node version
-if needed, then run `aurotrone gateway install --force --runtime node`. To select
+if needed, then run `max gateway install --force --runtime node`. To select
 a particular previous executable, use
-`aurotrone gateway install --force --runtime-path /absolute/path/to/node-or-bun`.
+`max gateway install --force --runtime-path /absolute/path/to/node-or-bun`.
 
 Startup and desktop updates leave existing Gateway services and runtime pins
 unchanged, including services previously installed by the app. After an app update
@@ -648,7 +648,7 @@ credential store and uncheck it again to save the off preference.
 
 ## Quick Chat widgets
 
-Quick Chat advertises the Gateway `inline-widgets` capability and renders hosted `show_widget` results in isolated child WebViews. The parent Quick Chat WebView is the only one granted Tauri commands; widget WebViews match no capability and therefore have no IPC access. Quick Chat accepts only assistant-message widget previews under the capability-scoped `/__aurotrone__/canvas/documents/` route, blocks navigation away from the original document, uses nonpersistent WebViews, and keeps stable widget instances while switching among multiple previews. Connections that require a custom Gateway TLS leaf pin remain text-only because the platform WebView cannot bind that pin. Like the other native clients, Quick Chat does not expose the Control UI `sendPrompt` bridge.
+Quick Chat advertises the Gateway `inline-widgets` capability and renders hosted `show_widget` results in isolated child WebViews. The parent Quick Chat WebView is the only one granted Tauri commands; widget WebViews match no capability and therefore have no IPC access. Quick Chat accepts only assistant-message widget previews under the capability-scoped `/__max__/canvas/documents/` route, blocks navigation away from the original document, uses nonpersistent WebViews, and keeps stable widget instances while switching among multiple previews. Connections that require a custom Gateway TLS leaf pin remain text-only because the platform WebView cannot bind that pin. Like the other native clients, Quick Chat does not expose the Control UI `sendPrompt` bridge.
 
 Retrying an unchanged Quick Chat draft after a connection error reuses its original request key to prevent duplicate sends while the Gateway and agent remain unchanged. If the Gateway confirms the turn already completed, Quick Chat attempts to recover the matching reply from bounded session history instead of resending it. A display-clipped prompt does not block recovery when its turn identity remains intact. Quick Chat asks the Gateway whether the original run finished silently when history has neither a complete reply nor displayable output for that run. Intact tool activity and separately identified posts in the same session still allow this check, including posts with clipped display text. A complete, intact final for the original run recovers the turn even when its text is empty. If there is no such final, an unidentified assistant record can hide the missing reply and blocks the silent receipt check. Truncated records identified as part of the original reply keep the draft available. Confirmed silence clears the draft. If recovery fails, the draft stays available and retrying it on the same Gateway only retries recovery. Widget previews can refresh access after reconnecting to the same configured Gateway, but switching Gateways prevents old previews from using the new connection's access, even after switching back to the original URL.
 
@@ -662,16 +662,16 @@ never keeps a forked copy. Embedded-runtime builds install their staged CLI;
 platforms without an embedded runtime retain the script-owned installer path.
 
 Tauri build/dev hooks stage the runtime through `apps/linux/scripts/stage-runtime.mjs`
-and the shared `scripts/lib/aurotrone-bun.json` pin. Linux x64/arm64 use the same
+and the shared `scripts/lib/max-bun.json` pin. Linux x64/arm64 use the same
 admitted fork release as the native macOS app and CI. Build-time downloads
 verify the release checksums, committed hashes, executable architecture, and fork
 revision. The app copies verified resource bytes to an immutable directory under
-`~/.aurotrone/tools/desktop-runtime`; services never reference a temporary AppImage
+`~/.max/tools/desktop-runtime`; services never reference a temporary AppImage
 mount. Healthy runtime activations reclaim unused immutable directories under the
 retention policy above. On Linux, Node remains installation/build tooling.
 Fresh local setup also selects the bundled runtime for the app-installed CLI launcher.
 
-Linux resources carry a fixed `AUROTRONE-BUN-RUNTIME-V1` header so linuxdeploy
+Linux resources carry a fixed `MAX-BUN-RUNTIME-V1` header so linuxdeploy
 cannot rewrite the pinned ELF executable. Installation strips that header and
 verifies the original executable hash. The packaged ABI scanner also decodes
 the resource and checks its architecture and symbol versions against the
@@ -680,7 +680,7 @@ AppImage's existing compatibility floor.
 macOS Tauri stages its own runtime, separately from the native macOS app.
 Windows stages its signed fork payload from the same
 pin; release builds install the CLI through Bun. Unsigned dry-run builds are not
-eligible. See [Bun compatibility](https://docs.aurotrone.ai/install/bun-compatibility) for runtime
+eligible. See [Bun compatibility](https://docs.max.ai/install/bun-compatibility) for runtime
 admission and the shared pin's repin gates.
 
 JIT builds on Linux, Windows, and macOS stage the same source commit's core
@@ -699,43 +699,43 @@ available to existing services.
 
 ### Select JIT or experimental AOT
 
-`AUROTRONE_DESKTOP_RUNTIME=jit|aot` is the single build-time flavor switch; the
+`MAX_DESKTOP_RUNTIME=jit|aot` is the single build-time flavor switch; the
 default is `jit`. It applies to the Tauri build/dev hook and direct
 `stage-runtime.mjs` runs. The embedded manifest records the flavor, launch shape,
 and verified file inventory. Seeding, CLI installation, Gateway activation,
 retention, and the displayed bundled-runtime label consume that manifest.
 
 An AOT build consumes an already built standalone directory. It never builds the
-experimental compiler or recompiles Aurotrone as part of the ordinary app workflow:
+experimental compiler or recompiles Max as part of the ordinary app workflow:
 
 ```bash
-AUROTRONE_DESKTOP_RUNTIME=aot \
-AUROTRONE_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
+MAX_DESKTOP_RUNTIME=aot \
+MAX_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
   node apps/linux/scripts/stage-runtime.mjs
 
 cd apps/linux/src-tauri
-AUROTRONE_DESKTOP_RUNTIME=aot \
-AUROTRONE_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
+MAX_DESKTOP_RUNTIME=aot \
+MAX_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
   pnpm dlx @tauri-apps/cli@2.11.4 build --bundles app \
   --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
 The example bundles a macOS app; use `--bundles deb,appimage` and the AppImage
-preparation below on Linux. Build the standalone from the matching Aurotrone source
+preparation below on Linux. Build the standalone from the matching Max source
 version and target, including standalone Gateway service support. Keep its
 `manifest.json`, executable, and `runtime/` together. Staging checks their digests
 and preserves source, compiler, build, and capability provenance. It does not
 modify the input artifact. A version match alone is not qualification of a new
 source commit or compiler.
 
-AOT is experimental and requires the Aurotrone AOT-capable Bun/WebKit forks. This
+AOT is experimental and requires the Max AOT-capable Bun/WebKit forks. This
 desktop flavor supports Linux glibc x64/arm64 and macOS Apple silicon; macOS Intel
 uses JIT. The macOS app floor is 26.2. AOT signatures must use hardened runtime
 without `allow-jit` or `allow-unsigned-executable-memory`. Qualify native plugins,
 fetched plugins, and child runtimes on each exact signed artifact. Linux artifacts
 must meet the AppImage's glibc 2.35 / GLIBCXX_3.4.30 floor; packaging cannot lower
 the ABI requirements of a compiler or native addon. See
-[Standalone builds](https://docs.aurotrone.ai/install/standalone) for capabilities
+[Standalone builds](https://docs.max.ai/install/standalone) for capabilities
 and compiler limits.
 
 Linux arm64 C2 testing has reproduced delayed desktop-node shutdown: quitting
@@ -753,7 +753,7 @@ activate its runtime through **Use bundled runtime…**. Both
 JIT-to-AOT and AOT-to-AOT updates keep old runtime directories while a service or
 rollback selection references them.
 
-The native macOS app does not read `AUROTRONE_DESKTOP_RUNTIME`. Its future
+The native macOS app does not read `MAX_DESKTOP_RUNTIME`. Its future
 integration can consume the same per-architecture standalone contract, choosing
 AOT for `darwin-arm64` and JIT for `darwin-x64` at the macOS 26.2 app floor. Its
 runtime owner must perform that separate cutover; no native app default changes
@@ -824,13 +824,13 @@ checks remain manual dispatch checks.
 Manually dispatch `Linux App` on the branch to validate packaging before a
 release. It retains all pull-request checks, builds the `.deb` and AppImage,
 runs packaged first-run choices and the packaged AppImage runtime smoke, and
-uploads the bundles as the `aurotrone-linux-companion` workflow artifact. This
+uploads the bundles as the `max-linux-companion` workflow artifact. This
 validation does not publish a release.
 
 ## Releases
 
 Regular stable publication automatically requests Linux and Windows bundles after the
-GitHub release becomes visible. `Aurotrone Release Publish` and `Aurotrone Release
+GitHub release becomes visible. `Max Release Publish` and `Max Release
 Button` both use the same Linux release owner; the request can finish before
 the build, signing, and publication do. Their summaries report Linux as pending
 until its own assets verify. Beta prereleases and extended-stable publication do
@@ -855,7 +855,7 @@ publication recovery; the workflow does not rebuild or overwrite them. An
 optional desktop-test run also refuses to replace published Linux bytes, so
 recover missing desktop assets separately when Linux has already published.
 
-The publication helper records an immutable `Aurotrone-<version>-linux.json`
+The publication helper records an immutable `Max-<version>-linux.json`
 beside the bundles, then advances the fixed `linux-stable` channel and mirrors
 it to the latest Gateway release. Reusing complete public bundles still runs
 unfinished channel publication; it does not rebuild or replace those bundles.
@@ -866,8 +866,8 @@ Core finalization remains independent of Linux readiness. After finalization,
 a detached mirror-only request catches up the legacy endpoint. A dispatch is
 not a successful mirror: cancellation, queue overflow, timeout, or readback
 failure leaves a visible degraded result for reconciliation. See the
-[Linux publication contract](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/platform-publication.md#linux).
+[Linux publication contract](https://github.com/max/Max/blob/main/.agents/skills/release-max-maintainer/references/platform-publication.md#linux).
 
 The website selects desktop assets at build time. After publication, rebuild
-`aurotrone.ai` through its existing deployment owner and verify the deployed Apps
+`max.ai` through its existing deployment owner and verify the deployed Apps
 card's Linux version and both download links.

@@ -1,44 +1,44 @@
 ---
-summary: "Symptom first troubleshooting hub for Aurotrone"
+summary: "Symptom first troubleshooting hub for Max"
 read_when:
-  - Aurotrone is not working and you need the fastest path to a fix
+  - Max is not working and you need the fastest path to a fix
   - You want a triage flow before diving into deep runbooks
 title: "General troubleshooting"
 ---
 
 Triage front door. 2 minutes to a diagnosis, then jump to the deep page.
 
-For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). See [Get support](/help/support) for safe diagnostics and separate bug and security reporting routes.
+For official Max support, visit [community.max.ai](https://community.max.ai/). See [Get support](/help/support) for safe diagnostics and separate bug and security reporting routes.
 
 ## First 60 seconds
 
 Run this ladder in order:
 
 ```bash
-aurotrone triage
-aurotrone status
-aurotrone status --all
-aurotrone gateway probe
-aurotrone gateway status
-aurotrone doctor
-aurotrone channels status --probe
-aurotrone logs --follow
+max triage
+max status
+max status --all
+max gateway probe
+max gateway status
+max doctor
+max channels status --probe
+max logs --follow
 ```
 
 Good output, one line each:
 
-- `aurotrone triage` writes a sanitized, agent-ready diagnosis and, when the Gateway is reachable, a support archive. See [Triage](/cli/triage) for agent handoff options.
-- `aurotrone status` shows configured channels, no auth errors.
-- `aurotrone status --all` produces a full, shareable report.
-- `aurotrone gateway probe` shows `Reachable: yes`. `Capability: ...` is the
+- `max triage` writes a sanitized, agent-ready diagnosis and, when the Gateway is reachable, a support archive. See [Triage](/cli/triage) for agent handoff options.
+- `max status` shows configured channels, no auth errors.
+- `max status --all` produces a full, shareable report.
+- `max gateway probe` shows `Reachable: yes`. `Capability: ...` is the
   auth level the check proved. Missing `operator.read` scope limits read diagnostics; it does not mean the connection failed.
-- `aurotrone gateway status` shows `Runtime: running`, a successful connectivity check, and a plausible `Capability: ...`. Add `--require-rpc` to also require
+- `max gateway status` shows `Runtime: running`, a successful connectivity check, and a plausible `Capability: ...`. Add `--require-rpc` to also require
   read-scope RPC proof.
-- `aurotrone doctor` reports no blocking config/service errors.
-- `aurotrone channels status --probe` returns live per-account transport state
+- `max doctor` reports no blocking config/service errors.
+- `max channels status --probe` returns live per-account transport state
   (`works` / `audit ok`) when the gateway is reachable; falls back to
   config-only summaries when it is not.
-- `aurotrone logs --follow` shows steady activity, no repeating fatal errors.
+- `max logs --follow` shows steady activity, no repeating fatal errors.
 
 ## A reply stopped under the AI provider's cybersecurity policy
 
@@ -51,9 +51,9 @@ those actions were undone or tell you what triggered the provider's decision.
 Check the effective tool profile:
 
 ```bash
-aurotrone status
-aurotrone status --all
-aurotrone doctor
+max status
+max status --all
+max doctor
 ```
 
 Common causes:
@@ -69,7 +69,7 @@ Common causes:
   for one agent.
 
 Change the profile, restart or reload the Gateway, then recheck with
-`aurotrone status --all`. Check the chat **Permissions** menu separately;
+`max status --all`. Check the chat **Permissions** menu separately;
 Full tool selection does not grant **Full access** or configure missing plugins.
 Full profile/group table: [Tool profiles](/gateway/config-tools/tool-policy#tool-profiles).
 
@@ -78,35 +78,35 @@ Full profile/group table: [Tool profiles](/gateway/config-tools/tool-policy#tool
 `HTTP 429: rate_limit_error: Extra usage is required for long context requests`
 → [Anthropic 429 extra usage required for long context](/gateway/troubleshooting#anthropic-429-extra-usage-required-for-long-context).
 
-## Local OpenAI-compatible backend works directly but fails in Aurotrone
+## Local OpenAI-compatible backend works directly but fails in Max
 
 Your local/self-hosted `/v1` backend answers direct `/v1/chat/completions`
-checks but fails on `aurotrone infer model run` or normal agent turns:
+checks but fails on `max infer model run` or normal agent turns:
 
 1. Error mentions `messages[].content` expecting a string: set
    `models.providers.<provider>.models[].compat.requiresStringContent: true`.
-2. Still fails only on Aurotrone agent turns: set
+2. Still fails only on Max agent turns: set
    `models.providers.<provider>.models[].compat.supportsTools: false` and retry.
-3. Tiny direct calls work but larger Aurotrone prompts crash the backend: that
-   is an upstream model/server limit, not an Aurotrone bug. Continue in
+3. Tiny direct calls work but larger Max prompts crash the backend: that
+   is an upstream model/server limit, not an Max bug. Continue in
    [Local OpenAI-compatible backend passes direct checks but agent runs fail](/gateway/troubleshooting#local-openai-compatible-backend-passes-direct-probes-but-agent-runs-fail).
 
-## Plugin install fails with missing aurotrone extensions
+## Plugin install fails with missing max extensions
 
-`package.json missing aurotrone.extensions` means the plugin package uses a
-shape Aurotrone no longer accepts.
+`package.json missing max.extensions` means the plugin package uses a
+shape Max no longer accepts.
 
 Fix in the plugin package:
 
-1. Add `aurotrone.extensions` to `package.json`, pointing at built runtime
+1. Add `max.extensions` to `package.json`, pointing at built runtime
    files (usually `./dist/index.js`).
-2. Republish, then run `aurotrone plugins install <package>` again.
+2. Republish, then run `max plugins install <package>` again.
 
 ```json
 {
-  "name": "@aurotrone/my-plugin",
+  "name": "@max/my-plugin",
   "version": "1.2.3",
-  "aurotrone": {
+  "max": {
     "extensions": ["./dist/index.js"]
   }
 }
@@ -120,23 +120,23 @@ Update finishes but plugins are stale, disabled, or show `blocked by install
 policy`, `install policy failed closed`, or `Disabled "<plugin>" after plugin
 update failure`: check `security.installPolicy`.
 
-Install policy runs on plugin installs and updates. `@aurotrone/*` plugin
-versions normally move with the Aurotrone release, so an Aurotrone update can
+Install policy runs on plugin installs and updates. `@max/*` plugin
+versions normally move with the Max release, so an Max update can
 need a matching plugin update during post-update sync.
 
 Avoid these policy shapes unless you also maintain the matching upgrade rule:
 
-- Freezing Aurotrone-owned plugins to one exact old version (for example, only
-  `@aurotrone/*@2026.5.3`).
+- Freezing Max-owned plugins to one exact old version (for example, only
+  `@max/*@2026.5.3`).
 - Blocking by source kind alone (every npm, network, or `request.mode:
   "update"` request).
 - Treating the policy command as optional: when `security.installPolicy` is
   enabled, a missing, slow, unreadable, or permission-blocked policy
   executable blocks the install.
-- Approving versions without checking the request's `aurotroneVersion` against
+- Approving versions without checking the request's `maxVersion` against
   plugin candidate metadata.
 
-Prefer rules that allow trusted `@aurotrone/*` updates compatible with the
+Prefer rules that allow trusted `@max/*` updates compatible with the
 current host, instead of pinning one release forever. If you block npm by
 default, add a narrow exception for the plugin ids you use, and apply the same
 trust rule to `request.mode: "update"` as to installs.
@@ -144,25 +144,25 @@ trust rule to `request.mode: "update"` as to installs.
 Recovery:
 
 ```bash
-aurotrone doctor --deep
-aurotrone plugins update --all
-aurotrone status --all
+max doctor --deep
+max plugins update --all
+max status --all
 ```
 
 If the policy is intentionally strict, relax it for the trusted upgrade
-window, rerun `aurotrone plugins update --all`, then restore the stricter rule.
+window, rerun `max plugins update --all`, then restore the stricter rule.
 If update failure disabled a plugin, inspect before re-enabling:
 
 ```bash
-aurotrone plugins inspect <plugin-id> --runtime --json
-aurotrone plugins enable <plugin-id>
+max plugins inspect <plugin-id> --runtime --json
+max plugins enable <plugin-id>
 ```
 
 Reference: [Operator install policy](/tools/skills-config#operator-install-policy-security-installpolicy)
 
 ## Plugin present but blocked by suspicious ownership
 
-`aurotrone doctor`, setup, or startup warnings show:
+`max doctor`, setup, or startup warnings show:
 
 ```text
 blocked plugin candidate: suspicious ownership (... uid=1000, expected uid=0 or root)
@@ -171,21 +171,21 @@ plugin present but blocked
 
 The plugin files are owned by a different Unix user than the process loading
 them. Do not remove the plugin config; fix the file ownership, or run
-Aurotrone as the user that owns the state directory.
+Max as the user that owns the state directory.
 
 Docker installs run as `node` (uid `1000`). Repair the host bind mounts:
 
 ```bash
-sudo chown -R 1000:1000 /path/to/aurotrone-config /path/to/aurotrone-workspace
-aurotrone doctor --fix
+sudo chown -R 1000:1000 /path/to/max-config /path/to/max-workspace
+max doctor --fix
 ```
 
-If you intentionally run Aurotrone as root, repair the managed plugin root
+If you intentionally run Max as root, repair the managed plugin root
 instead:
 
 ```bash
-sudo chown -R root:root /path/to/aurotrone-config/npm
-aurotrone doctor --fix
+sudo chown -R root:root /path/to/max-config/npm
+max doctor --fix
 ```
 
 Deeper docs: [Blocked plugin path ownership](/tools/plugin#blocked-plugin-path-ownership), [Docker: Permissions and EACCES](/install/docker#permissions-and-eacces)
@@ -194,7 +194,7 @@ Deeper docs: [Blocked plugin path ownership](/tools/plugin#blocked-plugin-path-o
 
 ```mermaid
 flowchart TD
-  A[Aurotrone is not working] --> B{What breaks first}
+  A[Max is not working] --> B{What breaks first}
   B --> C[No replies]
   B --> D[Dashboard or Control UI will not connect]
   B --> E[Gateway will not start or service installed but not running]
@@ -210,11 +210,11 @@ Each branch is the title of an accordion below.
 <AccordionGroup>
   <Accordion title="No replies">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone channels status --probe
-    aurotrone pairing list --channel <channel> [--account <id>]
-    aurotrone logs --follow
+    max status
+    max gateway status
+    max channels status --probe
+    max pairing list --channel <channel> [--account <id>]
+    max logs --follow
     ```
 
     Good output:
@@ -238,16 +238,16 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Dashboard or Control UI will not connect">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone logs --follow
-    aurotrone doctor
-    aurotrone channels status --probe
+    max status
+    max gateway status
+    max logs --follow
+    max doctor
+    max channels status --probe
     ```
 
     Good output:
 
-    - `Dashboard: http://...` shown in `aurotrone gateway status`
+    - `Dashboard: http://...` shown in `max gateway status`
     - A successful connectivity check
     - `Capability: read-only`, `write-capable`, or `admin-capable`
     - No auth loop in logs
@@ -267,11 +267,11 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Gateway will not start or service installed but not running">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone logs --follow
-    aurotrone doctor
-    aurotrone channels status --probe
+    max status
+    max gateway status
+    max logs --follow
+    max doctor
+    max channels status --probe
     ```
 
     Good output:
@@ -293,11 +293,11 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Channel connects but messages do not flow">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone logs --follow
-    aurotrone doctor
-    aurotrone channels status --probe
+    max status
+    max gateway status
+    max logs --follow
+    max doctor
+    max channels status --probe
     ```
 
     Good output:
@@ -318,12 +318,12 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Cron or heartbeat did not fire or did not deliver">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone automations status
-    aurotrone automations list
-    aurotrone automations runs <jobId> --limit 20
-    aurotrone logs --follow
+    max status
+    max gateway status
+    max automations status
+    max automations list
+    max automations runs <jobId> --limit 20
+    max logs --follow
     ```
 
     Good output:
@@ -347,11 +347,11 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Node is paired but tool fails camera canvas screen exec">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone nodes status
-    aurotrone nodes describe --node <idOrNameOrIp>
-    aurotrone logs --follow
+    max status
+    max gateway status
+    max nodes status
+    max nodes describe --node <idOrNameOrIp>
+    max logs --follow
     ```
 
     Good output:
@@ -373,10 +373,10 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Exec suddenly asks for approval">
     ```bash
-    aurotrone config get tools.exec.host
-    aurotrone config get tools.exec.security
-    aurotrone config get tools.exec.ask
-    aurotrone gateway restart
+    max config get tools.exec.host
+    max config get tools.exec.security
+    max config get tools.exec.ask
+    max gateway restart
     ```
 
     What changed:
@@ -393,10 +393,10 @@ Each branch is the title of an accordion below.
     Restore the current no-approval defaults:
 
     ```bash
-    aurotrone config set tools.exec.host gateway
-    aurotrone config set tools.exec.security full
-    aurotrone config set tools.exec.ask off
-    aurotrone gateway restart
+    max config set tools.exec.host gateway
+    max config set tools.exec.security full
+    max config set tools.exec.ask off
+    max gateway restart
     ```
 
     Safer alternatives:
@@ -418,17 +418,17 @@ Each branch is the title of an accordion below.
 
   <Accordion title="Browser tool fails">
     ```bash
-    aurotrone status
-    aurotrone gateway status
-    aurotrone browser status
-    aurotrone logs --follow
-    aurotrone doctor
+    max status
+    max gateway status
+    max browser status
+    max logs --follow
+    max doctor
     ```
 
     Good output:
 
     - Browser status shows `running: true` and a chosen browser/profile.
-    - `aurotrone` profile starts, or `user` profile sees local Chrome tabs.
+    - `max` profile starts, or `user` profile sees local Chrome tabs.
 
     Log signatures:
 
@@ -440,7 +440,7 @@ Each branch is the title of an accordion below.
     - `No Chrome tabs found for profile="user"` → the Chrome MCP attach profile has no open local Chrome tabs.
     - `Remote CDP for profile "<name>" is not reachable` → configured remote CDP endpoint unreachable from this host.
     - `Browser attachOnly is enabled ... not reachable` → attach-only profile has no live CDP target.
-    - Stale viewport/dark-mode/locale/offline overrides on attach-only or remote CDP profiles → run `aurotrone browser stop --browser-profile <name>` to close the control session and release emulation state without restarting the gateway.
+    - Stale viewport/dark-mode/locale/offline overrides on attach-only or remote CDP profiles → run `max browser stop --browser-profile <name>` to close the control session and release emulation state without restarting the gateway.
 
     Deep pages: [Browser tool fails](/gateway/troubleshooting#browser-tool-fails), [Missing browser command or tool](/tools/browser/setup#missing-browser-command-or-tool), [Browser: Linux troubleshooting](/tools/browser/troubleshooting#linux), [Browser: WSL2/Windows remote CDP troubleshooting](/tools/browser/troubleshooting#wsl2-gateway-with-windows-chrome)
 

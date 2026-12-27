@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_TOOL_POLICY_SAFE_DENY_NAMES } from "../../native-tool-policy.js";
 import type { CodexAppServerClient } from "./client.js";
@@ -32,8 +32,8 @@ const upstream = vi.hoisted(() => ({
 }));
 
 vi.unmock("node:child_process");
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     async fetchWithSsrFGuard(args: Parameters<typeof actual.fetchWithSsrFGuard>[0]) {
@@ -97,20 +97,20 @@ function recordThreadStarts(startClient: CodexAppServerClientFactory) {
 describe("native Codex exact tool denies", () => {
   it.each<{ denied: ToolCall; control: ToolCall }>([
     {
-      denied: { namespace: "aurotrone", name: "nodes" },
-      control: { namespace: "aurotrone", name: "presence" },
+      denied: { namespace: "max", name: "nodes" },
+      control: { namespace: "max", name: "presence" },
     },
     {
-      denied: { namespace: "aurotrone", name: "mobile_ui" },
-      control: { namespace: "aurotrone", name: "nodes" },
+      denied: { namespace: "max", name: "mobile_ui" },
+      control: { namespace: "max", name: "nodes" },
     },
     {
-      denied: { namespace: "aurotrone", name: "presence" },
-      control: { namespace: "aurotrone", name: "nodes" },
+      denied: { namespace: "max", name: "presence" },
+      control: { namespace: "max", name: "nodes" },
     },
     {
-      denied: { namespace: "aurotrone", name: "secrets" },
-      control: { namespace: "aurotrone", name: "nodes" },
+      denied: { namespace: "max", name: "secrets" },
+      control: { namespace: "max", name: "nodes" },
     },
     { denied: { name: "get_goal" }, control: { name: "create_goal" } },
   ])(

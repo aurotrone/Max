@@ -34,10 +34,10 @@ import { isRecord } from "./lib/record-shared.mjs";
 import { resolveReleaseTagPackageIdentity } from "./lib/release-version.mjs";
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
 
-export const NPM_PACKAGE_PRODUCER_WORKFLOW = ".github/workflows/aurotrone-npm-preflight.yml";
-export const PREPARED_NPM_BUNDLE_SCHEMA = "aurotrone.prepared-npm-bundle/v1";
-export const QUALIFIED_NPM_PREFLIGHT_SCHEMA = "aurotrone.qualified-npm-preflight/v1";
-export const SEALED_NPM_PREFLIGHT_SCHEMA = "aurotrone.sealed-npm-preflight/v1";
+export const NPM_PACKAGE_PRODUCER_WORKFLOW = ".github/workflows/max-npm-preflight.yml";
+export const PREPARED_NPM_BUNDLE_SCHEMA = "max.prepared-npm-bundle/v1";
+export const QUALIFIED_NPM_PREFLIGHT_SCHEMA = "max.qualified-npm-preflight/v1";
+export const SEALED_NPM_PREFLIGHT_SCHEMA = "max.sealed-npm-preflight/v1";
 const BUILD_ONLY_VALIDATION = Object.freeze({
   mode: "build-only",
   skipped: Object.freeze(["source", "sdk", "dependencies", "contents"]),
@@ -53,9 +53,9 @@ export function isBuildOnlyNpmPreflight(manifest) {
     !Object.hasOwn(manifest, "dependencyEvidenceManifest")
   );
 }
-export const NPM_SOURCE_CHECK_SCHEMA = "aurotrone.npm-source-check/v1";
-export const NPM_QUALIFICATION_PROOF_SCHEMA = "aurotrone.npm-qualification-proof/v1";
-const PACKAGE_MANIFEST_SCHEMA = "aurotrone.npm-package-bundle/v1";
+export const NPM_SOURCE_CHECK_SCHEMA = "max.npm-source-check/v1";
+export const NPM_QUALIFICATION_PROOF_SCHEMA = "max.npm-qualification-proof/v1";
+const PACKAGE_MANIFEST_SCHEMA = "max.npm-package-bundle/v1";
 const PREPARE_JOB_NAME = "Prepare publishable npm package";
 const VERIFY_JOB_NAME = "Qualify prepared npm package";
 const SOURCE_JOB_NAME = "Check npm release source";
@@ -65,7 +65,7 @@ const QUALIFICATION_JOB_NAMES = {
   contents: "Check npm package contents",
 };
 const CALLER_WORKFLOWS = new Set([
-  ".github/workflows/aurotrone-npm-release.yml",
+  ".github/workflows/max-npm-release.yml",
   ".github/workflows/full-release-validation.yml",
   ".github/workflows/full-release-candidate.yml",
   ".github/workflows/full-release-artifacts.yml",
@@ -232,7 +232,7 @@ export function validatePreparedNpmBundleDescriptor({
   validateProducer(producer, { repository, toolingSha, jobName: PREPARE_JOB_NAME });
   if (
     !isRecord(pkg) ||
-    pkg.name !== "aurotrone" ||
+    pkg.name !== "max" ||
     typeof pkg.version !== "string" ||
     !pkg.version
   ) {
@@ -254,7 +254,7 @@ export function validatePreparedNpmBundleDescriptor({
   validateArtifact(
     artifact,
     producer,
-    `aurotrone-npm-package-${producer.runId}-${producer.runAttempt}`,
+    `max-npm-package-${producer.runId}-${producer.runAttempt}`,
   );
   return descriptor;
 }
@@ -537,7 +537,7 @@ export function verifyPreparedNpmBundleFiles({ descriptor, files }) {
   same(manifest.corePackageTarballs, descriptor.corePackages, "Core package inventory");
   same(
     manifest.dependencyTarballs,
-    descriptor.corePackages.filter((entry) => entry.packageName === "@aurotrone/ai"),
+    descriptor.corePackages.filter((entry) => entry.packageName === "@max/ai"),
     "Root dependency inventory",
   );
   for (const entry of packageInventory(descriptor)) {
@@ -722,7 +722,7 @@ async function verifyNpmQualificationProof({
   validateArtifact(
     proof.artifact,
     proof.producer,
-    `aurotrone-npm-${kind}-proof-${proof.producer.runId}-${proof.producer.runAttempt}`,
+    `max-npm-${kind}-proof-${proof.producer.runId}-${proof.producer.runAttempt}`,
   );
   if (
     !Array.isArray(proof.files) ||
@@ -894,7 +894,7 @@ function compressCoreTarball(path, tarballName, gzip) {
   if (!isDeepStrictEqual(expected, coreTarInventory(gunzipSync(optimized, limits)))) {
     throw new Error(`Recompression changed core tarball entries in ${tarballName}`);
   }
-  const { replaceFileAtomicSync } = createRequire(import.meta.url)("@aurotrone/fs-safe/atomic");
+  const { replaceFileAtomicSync } = createRequire(import.meta.url)("@max/fs-safe/atomic");
   replaceFileAtomicSync({
     filePath: path,
     content: optimized,
@@ -908,9 +908,9 @@ function runPackagePack(directory, destination, releaseRef, prepareRoot) {
     cwd: directory,
     env: {
       ...process.env,
-      AUROTRONE_PREPACK_PREPARED: "1",
+      MAX_PREPACK_PREPARED: "1",
       ...(/^[a-f0-9]{40}$/u.test(releaseRef)
-        ? { AUROTRONE_PREPACK_ALLOW_UNRELEASED_CHANGELOG: "1" }
+        ? { MAX_PREPACK_ALLOW_UNRELEASED_CHANGELOG: "1" }
         : {}),
     },
     stdio: "inherit",
@@ -976,7 +976,7 @@ export function prepareNpmPackageBundle({
       [
         "--import",
         join(sourceDir, "scripts/tsx.mjs"),
-        join(sourceDir, "scripts/prepare-aurotrone-npm-shrinkwrap.ts"),
+        join(sourceDir, "scripts/prepare-max-npm-shrinkwrap.ts"),
         aiTarballPath,
       ],
       { cwd: sourceDir, stdio: "inherit" },
@@ -1017,7 +1017,7 @@ export function prepareNpmPackageBundle({
     }
     const tarballName = fileName(added[0]);
     const path = join(outputDir, tarballName);
-    if (packageName === "aurotrone") {
+    if (packageName === "max") {
       compressCoreTarball(path, tarballName, gzipCore);
     }
     const manifest = JSON.parse(
@@ -1029,7 +1029,7 @@ export function prepareNpmPackageBundle({
     if (manifest.name !== packageName || manifest.version !== root.version) {
       throw new Error(`Packed identity mismatch for ${packageName}.`);
     }
-    if (packageName === "aurotrone") {
+    if (packageName === "max") {
       const entries = execFileSync("tar", ["-tzf", path], {
         encoding: "utf8",
         maxBuffer: 16 * 1024 * 1024,
@@ -1056,14 +1056,14 @@ export function prepareNpmPackageBundle({
   const corePackageTarballs = collectPublishableCorePackages(sourceDir, root).map((policy) =>
     pack(join(sourceDir, policy.path), policy.name),
   );
-  const aiPackage = corePackageTarballs.find(({ packageName }) => packageName === "@aurotrone/ai");
+  const aiPackage = corePackageTarballs.find(({ packageName }) => packageName === "@max/ai");
   const hasRootShrinkwrap = existsSync(join(sourceDir, "npm-shrinkwrap.json"));
   if (aiPackage && hasRootShrinkwrap) {
     prepareRootShrinkwrap({
       aiTarballPath: join(outputDir, aiPackage.tarballName),
     });
   }
-  const packed = pack(sourceDir, "aurotrone", runRootPack);
+  const packed = pack(sourceDir, "max", runRootPack);
   const manifest = {
     schema: PACKAGE_MANIFEST_SCHEMA,
     producer,
@@ -1072,7 +1072,7 @@ export function prepareNpmPackageBundle({
     npmDistTag,
     ...packed,
     corePackageTarballs,
-    dependencyTarballs: corePackageTarballs.filter((entry) => entry.packageName === "@aurotrone/ai"),
+    dependencyTarballs: corePackageTarballs.filter((entry) => entry.packageName === "@max/ai"),
   };
   writeJson(join(outputDir, "package-bundle.json"), manifest);
   return manifest;

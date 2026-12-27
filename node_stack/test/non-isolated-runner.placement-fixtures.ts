@@ -7,12 +7,12 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { installSessionPlacementAdmissionProvider, withSessionPlacementTurnAdmission } from ${source("agents/session-placement-admission.ts")};
 import { setRuntimeConfigSnapshot } from ${source("config/runtime-snapshot.ts")};
-import { openAurotroneStateDatabase } from ${source("state/aurotrone-state-db.ts")};
+import { openMaxStateDatabase } from ${source("state/max-state-db.ts")};
 import { createWorkerSessionPlacementStore } from ${source("gateway/worker-environments/placement-store.ts")};
 import { createLauncher } from ${source("gateway/worker-environments/worker-turn-launcher-flow.test-support.ts")};
 setRuntimeConfigSnapshot({});
 const key = Symbol.for("fixture.placementGateway");
-const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase({
+const placements = createWorkerSessionPlacementStore({ database: openMaxStateDatabase({
   path: path.join(import.meta.dirname, path.basename(import.meta.filename) + ".sqlite"),
 }) });
 const install = () => installSessionPlacementAdmissionProvider(createLauncher({ placements }));
@@ -38,7 +38,7 @@ it("admits standalone and new Gateway turns after the previous fixture times out
   const old = Reflect.get(globalThis, key);
   try {
     const claim = { ...identity, runId: "cold", claimId: "cold", owner: { kind: "local" } };
-    await expect(old.placements.claimTurn(claim)).rejects.toThrow("Aurotrone state database read admission changed");
+    await expect(old.placements.claimTurn(claim)).rejects.toThrow("Max state database read admission changed");
     await expect(turn("standalone", async () => result)).resolves.toEqual(result);
     const uninstall = install();
     try {

@@ -3,7 +3,7 @@ import {
   hasGatewayClientCap,
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { getGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import type { GatewayClient } from "./server-methods/client-types.js";
 import {
@@ -25,7 +25,7 @@ export function isSessionArchiveUndoIssuer(client: GatewayClient | null): boolea
 
 export function supportsSessionArchiveUndo(
   client: GatewayClient | null,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): boolean {
   return Boolean(
     client &&

@@ -94,15 +94,15 @@ async function writeUnsignedFixture(
 ) {
   const zip = new JSZip();
   const appFile = (name: string, body: string) =>
-    zip.file(`Payload/Aurotrone.app/${name}`, body, { date: new Date(0) });
-  const healthUsage = "Aurotrone reads Health data for Health Summaries.";
+    zip.file(`Payload/Max.app/${name}`, body, { date: new Date(0) });
+  const healthUsage = "Max reads Health data for Health Summaries.";
   const infoBody = {
-    CFBundleIdentifier: "ai.aurotronefoundation.app",
-    CFBundleDisplayName: options.displayName ?? "Aurotrone",
-    AurotroneGitCommit: options.buildCommit ?? BUILD_COMMIT,
-    AurotroneBuildTimestamp: BUILD_TIMESTAMP,
-    AurotronePushMode: "appStore",
-    AurotronePushRelayBaseURL: "",
+    CFBundleIdentifier: "ai.maxfoundation.app",
+    CFBundleDisplayName: options.displayName ?? "Max",
+    MaxGitCommit: options.buildCommit ?? BUILD_COMMIT,
+    MaxBuildTimestamp: BUILD_TIMESTAMP,
+    MaxPushMode: "appStore",
+    MaxPushRelayBaseURL: "",
     NSHealthShareUsageDescription: healthUsage,
     ...(options.healthUpdateUsage === null
       ? {}
@@ -115,13 +115,13 @@ async function writeUnsignedFixture(
     "de.lproj/InfoPlist.strings",
     plist(
       options.localizedDisplayName === undefined
-        ? { NSCameraUsageDescription: "Aurotrone verwendet die Kamera." }
+        ? { NSCameraUsageDescription: "Max verwendet die Kamera." }
         : { CFBundleDisplayName: options.localizedDisplayName },
     ),
   );
   appFile("embedded.mobileprovision", "fixture profile");
 
-  const ipaPath = path.join(root, "Aurotrone.ipa");
+  const ipaPath = path.join(root, "Max.ipa");
   writeFileSync(ipaPath, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
   return ipaPath;
 }
@@ -158,7 +158,7 @@ function runValidator(
   return { ok: result.status === 0, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
-const makeRoot = () => tempDirs.make("aurotrone-ios-ipa-");
+const makeRoot = () => tempDirs.make("max-ios-ipa-");
 
 async function expectRejected(
   options: Parameters<typeof writeUnsignedFixture>[1],
@@ -171,7 +171,7 @@ async function expectRejected(
 
 describe("scripts/ios-validate-app-store-ipa.sh", () => {
   beforeAll(() => {
-    toolsDir = toolDirs.make("aurotrone-ios-ipa-tools-");
+    toolsDir = toolDirs.make("max-ios-ipa-tools-");
     for (const [name, body] of Object.entries(fakeTools)) {
       writeExecutable(path.join(toolsDir, name), body);
     }
@@ -197,9 +197,9 @@ describe("scripts/ios-validate-app-store-ipa.sh", () => {
 
   it.each([
     [{ healthUpdateUsage: null }, "Health update usage description must be a non-empty string"],
-    [{ displayName: "Aurotrone Debug" }, "display name mismatch"],
+    [{ displayName: "Max Debug" }, "display name mismatch"],
     [
-      { localizedDisplayName: "$(AUROTRONE_APP_DISPLAY_NAME)" },
+      { localizedDisplayName: "$(MAX_APP_DISPLAY_NAME)" },
       "unresolved build setting in localized plist",
     ],
   ] as const)("rejects invalid metadata %j", async (options, message) => {

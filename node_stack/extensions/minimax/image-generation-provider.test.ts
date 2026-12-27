@@ -1,11 +1,11 @@
 import {
   resolveInlineImageJsonResponseMaxBytes,
   type ImageGenerationRequest,
-} from "aurotrone/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
-import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
-import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+} from "max/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "max/plugin-sdk/media-generation-runtime";
+import * as providerAuth from "max/plugin-sdk/provider-auth-runtime";
+import * as providerHttp from "max/plugin-sdk/provider-http";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { buildMinimaxImageGenerationProvider } from "./image-generation-provider.js";

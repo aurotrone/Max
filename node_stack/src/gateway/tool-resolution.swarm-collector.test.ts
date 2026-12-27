@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { mutateSubagentRuns } from "../agents/subagents/registry/subagent-registry-persistence.js";
 import {
@@ -7,7 +7,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-registry.types.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { useMcpCollectorRegistry } from "./mcp-http.collector-registry.test-support.js";
 import { resolveMcpLoopbackScopedTools } from "./mcp-http.runtime.js";
 import { resolveGatewayScopedTools } from "./tool-resolution.js";
@@ -24,12 +24,12 @@ const schema = {
   additionalProperties: false,
 };
 
-const buildConfig = (tools?: AurotroneConfig["tools"]): AurotroneConfig =>
+const buildConfig = (tools?: MaxConfig["tools"]): MaxConfig =>
   ({
     plugins: { enabled: false },
     agents: { entries: { main: {} } },
     tools: { swarm: true, ...tools },
-  }) as AurotroneConfig;
+  }) as MaxConfig;
 
 const admittedRunIdBySessionKey: Record<string, string> = {
   [collectorSessionKey]: runId,

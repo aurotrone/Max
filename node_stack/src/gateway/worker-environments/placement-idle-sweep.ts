@@ -1,6 +1,6 @@
 import { parseDurationMs } from "../../cli/parse-duration.js";
 import { captureSessionActorStorageOwner } from "../../config/sessions/session-actor-storage-binding.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   hasSessionControllerQueuedWork,
@@ -19,7 +19,7 @@ export function createWorkerPlacementIdleSweep(options: {
   hasDesktopSession?: (environmentId: string, ownerEpoch: number) => boolean;
   dispatch: Pick<WorkerPlacementDispatchService, "reclaim">;
   reportChanges: (operation: () => Promise<void>) => Promise<void>;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   info: (message: string) => void;
   warn: (message: string) => void;
   isStopping?: () => boolean;

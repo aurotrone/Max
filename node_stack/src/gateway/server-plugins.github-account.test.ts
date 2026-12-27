@@ -9,7 +9,7 @@ import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { restoreMocksAndGlobals } from "../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createFixture } from "./control-ui-session-pr-access.test-support.js";
 import { createRequestGatewayMethodRegistry } from "./server-methods.js";
 import { loadGatewayPlugins } from "./server-plugins.js";
@@ -19,7 +19,7 @@ afterEach(restoreMocksAndGlobals);
 it.each(["in-process", "bound"] as const)(
   "resolves GitHub accounts through the %s trusted runtime and retains its lifetime",
   async (mode) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "minimal", env: { GH_TOKEN: undefined, GITHUB_TOKEN: undefined } },
       async () => {
         const fixture = await createFixture("operator.read");
@@ -37,7 +37,7 @@ it.each(["in-process", "bound"] as const)(
         let retireGateway: (() => void) | undefined;
         if (mode === "bound") {
           const loader = vi
-            .spyOn(pluginLoader, "loadAurotronePluginsAsync")
+            .spyOn(pluginLoader, "loadMaxPluginsAsync")
             .mockImplementation(async (options = {}) => {
               runtime = createPluginRuntime(options.runtimeOptions);
               return createEmptyPluginRegistry();

@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ManifestModelIdNormalizationSource } from "../plugins/manifest-model-id-normalization.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import { splitTrailingAuthProfile } from "./model-ref-profile.js";
@@ -65,7 +65,7 @@ export function preferLiteralPrimary(primary: string, aliasKey: string): boolean
 }
 
 export function createModelAliasScope(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultProvider: string;
   manifestPlugins: () => ManifestModelIdNormalizationSource | undefined;
 }): (alias: string, ref: ModelRef) => boolean {

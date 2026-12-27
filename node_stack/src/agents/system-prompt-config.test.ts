@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -31,9 +31,9 @@ afterEach(() => vi.restoreAllMocks());
 
 function modelConfig(
   aliases: Record<string, string>,
-  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {},
-  config: AurotroneConfig = { plugins: { enabled: false } },
-): AurotroneConfig {
+  defaults: NonNullable<MaxConfig["agents"]>["defaults"] = {},
+  config: MaxConfig = { plugins: { enabled: false } },
+): MaxConfig {
   const models = Object.fromEntries(
     Object.entries(aliases).map(([ref, alias]) => [ref, { alias }]),
   );
@@ -48,7 +48,7 @@ function unexpectedRuntimeWork(): never {
 }
 
 function preparedOwner(
-  config: AurotroneConfig,
+  config: MaxConfig,
   modelIds: string[],
   agentId = "main",
   metadataSnapshot = createPluginMetadataSnapshotFixture(),
@@ -72,7 +72,7 @@ function preparedOwner(
   const templateAuthStorage = AuthStorage.inMemory({});
   const configuredModelAliases = prepareConfiguredModelAliases(
     {
-      input: { config, agentId, agentDir: `/tmp/aurotrone/${agentId}/agent` },
+      input: { config, agentId, agentDir: `/tmp/max/${agentId}/agent` },
       env: {},
       authStore: { version: 1, profiles: {} },
       templateAuthStorage,
@@ -105,7 +105,7 @@ function buildPrompt(
   params: Omit<Parameters<typeof buildConfiguredAgentSystemPrompt>[0], "workspaceDir">,
 ): Promise<string> {
   return buildConfiguredAgentSystemPrompt({
-    workspaceDir: "/tmp/aurotrone",
+    workspaceDir: "/tmp/max",
     ...params,
   });
 }
@@ -114,7 +114,7 @@ function reasoningConfig(
   text?: boolean,
   native?: boolean,
   discordNative?: boolean,
-): AurotroneConfig {
+): MaxConfig {
   return {
     commands: { text, native },
     ...(discordNative === undefined
@@ -176,17 +176,17 @@ describe("buildConfiguredAgentSystemPrompt", () => {
   });
 
   it.each([
-    ["Aurotrone", true],
+    ["Max", true],
     ["crestodian", true],
     ["main", true],
-    ["aurotrone", false],
+    ["max", false],
   ] as const)(
     "explains only configured reserved-ID collisions in both prompt surfaces (%s, configured=%s)",
     async (id, configured) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           entries: configured
-            ? { [id]: { name: "Aurotrone", tools: { alsoAllow: ["aurotrone"] } } }
+            ? { [id]: { name: "Max", tools: { alsoAllow: ["max"] } } }
             : {},
         },
         tools: { exec: { mode: "full" } },
@@ -218,7 +218,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     },
   );
 
-  it.each<[string, string, AurotroneConfig, boolean]>([
+  it.each<[string, string, MaxConfig, boolean]>([
     ["disabled routes", "discord", reasoningConfig(false, false), false],
     ["channel disables native", "discord", reasoningConfig(false, true, false), false],
     ["channel enables native", "discord", reasoningConfig(false, false, true), true],
@@ -255,13 +255,13 @@ describe("buildConfiguredAgentSystemPrompt", () => {
 
   it.each([
     { toolNames: ["exec"] },
-    { toolNames: ["exec", "aurotrone"] },
-    { toolNames: ["exec", "gateway", "aurotrone"] },
-    { toolNames: ["gateway", "aurotrone"] },
+    { toolNames: ["exec", "max"] },
+    { toolNames: ["exec", "gateway", "max"] },
+    { toolNames: ["gateway", "max"] },
   ])(
     "points updates at the serving install's procedure with tools $toolNames",
     async ({ toolNames }) => {
-      const config: AurotroneConfig = { commands: { restart: false } };
+      const config: MaxConfig = { commands: { restart: false } };
       const prompts = [
         await buildPrompt({ config, toolNames, runtimeInfo: { channel: "webchat" } }),
         buildAgentHarnessBasePrompt({ config, toolNames }),
@@ -271,7 +271,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
         expect(prompt).not.toContain("perform the work with `gateway`");
         expect(prompt).not.toContain("restart, config, channels");
         expect(prompt).not.toContain("For an update request, use the Control UI");
-        expect(prompt).not.toContain("For updates there, use `aurotrone update --yes`");
+        expect(prompt).not.toContain("For updates there, use `max update --yes`");
         for (const rule of [
           "Updates: when an owner asks",
           "use the serving installation's own procedure",
@@ -301,7 +301,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
         for (const rule of [
           "blocks a requested local repair",
           "the file and exec access you have",
-          "Prefer `aurotrone config`",
+          "Prefer `max config`",
           "save a rollback copy",
           "repair narrowly",
           "validate",
@@ -347,13 +347,13 @@ describe("buildConfiguredAgentSystemPrompt", () => {
     expect(prompt).toContain("portal");
   });
 
-  it("routes config through aurotrone without restating its exact commands", async () => {
-    const toolNames = ["aurotrone", "exec"];
+  it("routes config through max without restating its exact commands", async () => {
+    const toolNames = ["max", "exec"];
     for (const prompt of [
       await buildPrompt({ toolNames }),
       buildAgentHarnessBasePrompt({ toolNames }),
     ]) {
-      expect(prompt).toContain("models/providers go through `aurotrone`.");
+      expect(prompt).toContain("models/providers go through `max`.");
       expect(prompt).not.toContain("config set <path> <value>");
     }
   });
@@ -419,7 +419,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
 
   it.each<{
     name: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     modelIds?: string[];
     agentId?: string;
     provider?: string;
@@ -633,7 +633,7 @@ describe("buildConfiguredAgentSystemPrompt", () => {
 
   const prefer = { subagents: { delegationMode: "prefer" as const } };
   const suggest = { subagents: { delegationMode: "suggest" as const } };
-  it.each<[string, AurotroneConfig, string | undefined, boolean, string?]>([
+  it.each<[string, MaxConfig, string | undefined, boolean, string?]>([
     ["canonical main", {}, "agent:main:main", true],
     ["channel session", {}, "agent:main:slack:channel:C01234567", false],
     ["custom main key", { session: { mainKey: "inbox" } }, "agent:main:inbox", true],

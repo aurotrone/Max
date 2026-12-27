@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
-import * as openAuroRoot from "../../infra/aurotrone-root.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as openAuroRoot from "../../infra/max-root.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import * as candidateState from "../../infra/update-candidate-state.js";
 import * as updateCheck from "../../infra/update-check.js";
 import {
@@ -18,8 +18,8 @@ import {
 } from "../../infra/update-post-core-context.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as updateRunLedger from "../../infra/update-run-ledger.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import * as stateOwnership from "../../state/aurotrone-state-ownership-preflight.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import * as stateOwnership from "../../state/max-state-ownership-preflight.js";
 import { updateConfigSource } from "./schema-preflight.js";
 import * as shared from "./shared.js";
 import { expectNoCalls as expectNotCalled } from "./update-boundary.test-support.js";
@@ -80,19 +80,19 @@ function foregroundRun(env = { ...process.env }, runId?: string) {
 
 beforeEach(async () => {
   const home = dirs.make("foreground-claim-");
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(home);
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(home);
   claimPath = path.join(home, "sentinel-meta.json");
   await writeClaim({ completionOwner: "gateway-restart" });
   vi.stubEnv(CONTROL_PLANE_UPDATE_SENTINEL_META_ENV, claimPath);
   vi.stubEnv(UPDATE_RUN_ID_ENV, foregroundRunId);
-  vi.stubEnv("AUROTRONE_STATE_DIR", home);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(home, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
+  vi.stubEnv("MAX_STATE_DIR", home);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(home, "max.json"));
+  vi.stubEnv("MAX_SUPERVISOR_MODE", undefined);
   handoff.inspect.mockReset().mockResolvedValue(true);
   handoff.park.mockReset();
 });
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -110,7 +110,7 @@ it.each([
   const { nativePlan, nativeOwner, create, adopt } = admissionSpies();
   nativePlan.mockRejectedValue(new Error("Unexpected native plan from invalid handoff metadata"));
   const state = vi
-    .spyOn(stateOwnership, "assertAurotroneStateWriteAllowedAtPath")
+    .spyOn(stateOwnership, "assertMaxStateWriteAllowedAtPath")
     .mockResolvedValue(undefined);
   const handshakeRefusal = response === "unverified" || response === "expired";
   if (handshakeRefusal) {
@@ -134,7 +134,7 @@ it.each([
         startedAt: 1,
         port: 18789,
         stateDatabasePath: path.join(root, "state.sqlite"),
-        configPath: path.join(root, "aurotrone.json"),
+        configPath: path.join(root, "max.json"),
       },
     });
   }
@@ -150,7 +150,7 @@ it("keeps post-core continuation separate from foreground request admission", as
   vi.stubEnv(POST_CORE_UPDATE_ENV, "1");
   vi.stubEnv(POST_CORE_UPDATE_CHANNEL_ENV, "stable");
   mockPackageRoot(root);
-  vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync").mockReturnValue(root);
+  vi.spyOn(openAuroRoot, "resolveMaxPackageRootSync").mockReturnValue(root);
   const nativePlan = vi
     .spyOn(servicePlan, "resolveManagedServicePackageUpdatePlan")
     .mockResolvedValue({ rootRedirect: null });
@@ -215,7 +215,7 @@ it.each([
 ] as const)(
   "separates $marker admission from $native service ownership",
   async ({ marker, native }) => {
-    const root = "/opt/aurotrone";
+    const root = "/opt/max";
     const foreground = marker === "foreground";
     let state: PreManagedServiceStop | undefined;
     if (!foreground) {
@@ -225,7 +225,7 @@ it.each([
         vi.stubEnv(CONTROL_PLANE_UPDATE_SENTINEL_META_ENV, marker === "blank" ? " \t " : undefined);
         vi.stubEnv(UPDATE_RUN_ID_ENV, undefined);
       }
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", marker === "native" ? "1" : undefined);
+      vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", marker === "native" ? "1" : undefined);
       handoff.inspect.mockResolvedValue(false);
     } else {
       state = {
@@ -234,7 +234,7 @@ it.each([
         runtimeInspected: native !== "unknown",
         running: native === "active" || native === "foreign",
         offline: native === "offline",
-        serviceEnv: { AUROTRONE_PROFILE: "native" },
+        serviceEnv: { MAX_PROFILE: "native" },
         serviceUpdateVerdict:
           native === "absent" || native === "foreign"
             ? { kind: native }
@@ -262,7 +262,7 @@ it.each([
       if (foreground) {
         expect([value.foreground, value.managedEnv]).toEqual([true, undefined]);
         expect(value.services.get(root)).toBe(state);
-        expect(value.contexts[0]?.configSnapshot.path).toBe("/fixture/invoker/aurotrone.json");
+        expect(value.contexts[0]?.configSnapshot.path).toBe("/fixture/invoker/max.json");
         if (native === "absent") {
           handoff.inspect.mockResolvedValue(false);
           await expectRefusal(
@@ -309,8 +309,8 @@ it.each<{
   "parks foreground activation after candidate admission (capable=$capable, migrating=$migrating, omittedTimeout=$omittedTimeout, local=$local)",
   async ({ capable, migrating, omittedTimeout, local }) => {
     const root = dirs.make("foreground-candidate-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     const env = { ...process.env };
     const params = executionParams("package");
     params.root = root;
@@ -336,12 +336,12 @@ it.each<{
       hash: "unchanged",
       source: updateConfigSource({
         ...caller.configSnapshot,
-        path: path.join(root, "aurotrone.json"),
+        path: path.join(root, "max.json"),
         hash: "unchanged",
       }),
     });
     vi.spyOn(candidateState, "readUpdateStateSchemaVersions").mockResolvedValue([
-      { path: path.join(root, "state", "aurotrone.sqlite"), userVersion: migrating ? 14 : 15 },
+      { path: path.join(root, "state", "max.sqlite"), userVersion: migrating ? 14 : 15 },
       ...(local
         ? [
             {
@@ -401,8 +401,8 @@ it.each<{
 
 it("parks a foreground Gateway that holds PostgreSQL ownership instead of refusing before validation", async () => {
   const root = dirs.make("foreground-postgres-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   const env = { ...process.env };
   const params = executionParams("package");
   params.root = root;
@@ -427,12 +427,12 @@ it("parks a foreground Gateway that holds PostgreSQL ownership instead of refusi
     hash: "unchanged",
     source: updateConfigSource({
       ...caller.configSnapshot,
-      path: path.join(root, "aurotrone.json"),
+      path: path.join(root, "max.json"),
       hash: "unchanged",
     }),
   });
   vi.spyOn(candidateState, "readUpdateStateSchemaVersions").mockResolvedValue([
-    { path: path.join(root, "state", "aurotrone.sqlite"), userVersion: 15 },
+    { path: path.join(root, "state", "max.sqlite"), userVersion: 15 },
   ]);
   mocks.checkCandidate.mockResolvedValue({
     status: "ok",

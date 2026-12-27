@@ -1,13 +1,13 @@
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { ensureSqliteLibrarySelected } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { resolveStateDir } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { ensureSqliteLibrarySelected } from "max/plugin-sdk/memory-core-host-engine-knn";
 import type {
   SessionEntryStream,
   SessionEntrySummary,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import { DatabaseSearchCapabilityUnavailableError } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import type { readTranscriptStatsBatchReadOnlySync } from "aurotrone/plugin-sdk/memory-core-host-transcript-stats";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
+import { DatabaseSearchCapabilityUnavailableError } from "max/plugin-sdk/memory-core-host-engine-storage";
+import type { readTranscriptStatsBatchReadOnlySync } from "max/plugin-sdk/memory-core-host-transcript-stats";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "max/plugin-sdk/process-runtime";
 import type {
   MemoryOriginReadFilters,
   MemoryOriginReadInput,
@@ -43,7 +43,7 @@ export type MemoryIndexTask =
   | {
       kind: "transcript-stats";
       scopes: readonly MemoryTranscriptStatsScope[];
-      env: { AUROTRONE_STATE_DIR: string; AUROTRONE_SUPERVISOR_MODE?: string };
+      env: { MAX_STATE_DIR: string; MAX_SUPERVISOR_MODE?: string };
     };
 export type MemoryIndexTaskResult =
   | { kind: "prepared"; value: ReturnType<typeof prepareMemoryIndexChunks> }
@@ -473,8 +473,8 @@ export async function readMemoryTranscriptStatsInWorker(
   }
   ensureSqliteLibrarySelected();
   const env = {
-    AUROTRONE_STATE_DIR: resolveStateDir(),
-    AUROTRONE_SUPERVISOR_MODE: process.env.AUROTRONE_SUPERVISOR_MODE,
+    MAX_STATE_DIR: resolveStateDir(),
+    MAX_SUPERVISOR_MODE: process.env.MAX_SUPERVISOR_MODE,
   };
   const result = await indexing.run(
     { kind: "transcript-stats", scopes, env },

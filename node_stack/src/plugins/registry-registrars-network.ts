@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/schema/error-codes.js";
 import { GENERATED_BUNDLED_CHANNEL_REGISTRATION } from "../channels/bundled-channel-registration.generated.js";
 import { listChatChannels } from "../channels/chat-meta.js";
@@ -42,9 +42,9 @@ import { withPluginGatewayRequestAuthority } from "./runtime/gateway-request-aut
 import { getPluginRuntimeGatewayRequestScope } from "./runtime/gateway-request-scope.js";
 import type { SessionCatalogProvider } from "./session-catalog.js";
 import type {
-  AurotronePluginApi,
-  AurotronePluginHttpRouteParams,
-  AurotronePluginMcpServerConnectionResolver,
+  MaxPluginApi,
+  MaxPluginHttpRouteParams,
+  MaxPluginMcpServerConnectionResolver,
   PluginRegistrationMode,
 } from "./types.js";
 
@@ -55,7 +55,7 @@ const REMOVED_SESSION_CONTEXT_CAPABILITIES = Object.fromEntries(
     name,
     removedPluginCapabilityDescriptor(
       `context.${name}`,
-      'Use dispatchGatewayMethod from aurotrone/plugin-sdk/gateway-method-runtime with chat.send, chat.abort, sessions.abort, or agent.wait; declare contracts.gatewayMethodDispatch: ["authenticated-request"].',
+      'Use dispatchGatewayMethod from max/plugin-sdk/gateway-method-runtime with chat.send, chat.abort, sessions.abort, or agent.wait; declare contracts.gatewayMethodDispatch: ["authenticated-request"].',
     ),
   ]),
 );
@@ -104,7 +104,7 @@ function collectMissingChannelMetaFields(meta?: Partial<ChannelMeta> | null): st
 }
 
 function adaptPluginGatewayMethodHandler(
-  handler: Parameters<AurotronePluginApi["registerGatewayMethod"]>[1],
+  handler: Parameters<MaxPluginApi["registerGatewayMethod"]>[1],
   mayDispatch: boolean,
   captureCurrent: () => (() => boolean) | undefined,
 ): GatewayRequestHandler {
@@ -187,7 +187,7 @@ export function createNetworkRegistrars(state: PluginRegistryState) {
   const registerGatewayMethod = (
     record: PluginRecord,
     method: string,
-    handler: Parameters<AurotronePluginApi["registerGatewayMethod"]>[1],
+    handler: Parameters<MaxPluginApi["registerGatewayMethod"]>[1],
     opts?: {
       scope?: OperatorScope;
       profileAccess?: GatewayMethodProfileAccess;
@@ -292,7 +292,7 @@ export function createNetworkRegistrars(state: PluginRegistryState) {
   const canDispatchGatewayMethods = (record: PluginRecord): boolean =>
     (record.contracts?.gatewayMethodDispatch ?? []).includes(GATEWAY_METHOD_DISPATCH_CONTRACT);
 
-  const registerHttpRoute = (record: PluginRecord, params: AurotronePluginHttpRouteParams) => {
+  const registerHttpRoute = (record: PluginRecord, params: MaxPluginHttpRouteParams) => {
     const normalizedPath = normalizePluginHttpPath(params.path);
     if (!normalizedPath) {
       reportRegistrationWarning(record, "http route registration missing path");
@@ -355,7 +355,7 @@ export function createNetworkRegistrars(state: PluginRegistryState) {
 
   const registerMcpServerConnectionResolver = (
     record: PluginRecord,
-    resolver: AurotronePluginMcpServerConnectionResolver,
+    resolver: MaxPluginMcpServerConnectionResolver,
   ) => {
     const serverName = normalizeOptionalString(resolver?.serverName);
     if (!serverName || typeof resolver.resolve !== "function") {
@@ -391,7 +391,7 @@ export function createNetworkRegistrars(state: PluginRegistryState) {
 
   const registerChannel = (
     record: PluginRecord,
-    registration: Parameters<AurotronePluginApi["registerChannel"]>[0],
+    registration: Parameters<MaxPluginApi["registerChannel"]>[0],
     mode: PluginRegistrationMode = "full",
     resolveChannelRuntime?: PluginChannelRegistration["resolveChannelRuntime"],
   ) => {

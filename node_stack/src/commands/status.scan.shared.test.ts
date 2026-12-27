@@ -19,7 +19,7 @@ const resolveGatewayProbeSnapshot = (
   resolveGatewayProbeSnapshotOwner({
     cfg,
     opts,
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     env: process.env,
   });
 
@@ -181,7 +181,7 @@ describe("resolveGatewayProbeSnapshot", () => {
 
   it("preserves a connected scope denial without another probe", async () => {
     const warning =
-      "Gateway connected, but this CLI lacks operator.read. Reconnect with credentials granted operator.read, then run aurotrone gateway status --deep.";
+      "Gateway connected, but this CLI lacks operator.read. Reconnect with credentials granted operator.read, then run max gateway status --deep.";
     mocks.waitForGatewayDiagnosticReadiness.mockResolvedValue({
       healthy: false,
       waitOutcome: "connected-no-operator-scope",
@@ -377,7 +377,7 @@ describe("resolveSharedMemoryStatusSnapshot", () => {
         isMemoryProviderNative,
         ...(kind !== "unconfigured" ? { resolveMemoryConfig } : {}),
         requireDefaultDatabasePath: () =>
-          kind === "cold store" ? `/tmp/aurotrone-missing-memory-${process.pid}.sqlite` : null,
+          kind === "cold store" ? `/tmp/max-missing-memory-${process.pid}.sqlite` : null,
       }),
     ).resolves.toBeNull();
     expect(isMemoryProviderNative).not.toHaveBeenCalled();

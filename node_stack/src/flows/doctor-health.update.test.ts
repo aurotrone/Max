@@ -6,11 +6,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { UpdateCommandRecoveryPendingError } from "../cli/update-cli/update-command-recovery-error.js";
 import { transformConfigFile } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatDeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { DoctorStateMigrationRefusalError } from "../infra/state-migrations.messages.js";
 import type { LegacyStateMigrationStepReceipt } from "../infra/state-migrations.types.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import { DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING } from "../infra/update-deferred-model-retirement.js";
 import {
   consumeUpdatePostInstallDoctorResult,
@@ -22,9 +22,9 @@ import type { UpdateRunResult } from "../infra/update-runner-types.js";
 import { ExitError } from "../runtime.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contributions.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
@@ -36,7 +36,7 @@ const mocks = vi.hoisted(() => {
     triageCommand: vi.fn(async () => undefined),
     outro: vi.fn(),
     confirmCustody: vi.fn<() => Promise<boolean>>(),
-    config: vi.fn<() => AurotroneConfig>(),
+    config: vi.fn<() => MaxConfig>(),
     disposeConfig: vi.fn<() => Promise<void>>(async () => undefined),
     runContributions: vi.fn<(ctx: DoctorHealthFlowContext) => Promise<void>>(),
     packageRoot: vi.fn<() => string | undefined>(),
@@ -50,14 +50,14 @@ const mocks = vi.hoisted(() => {
   };
   const partials = {
     "@clack/prompts": { intro: vi.fn(), note: vi.fn(), outro: handles.outro },
-    "../infra/aurotrone-root.js": { resolveAurotronePackageRoot: async () => handles.packageRoot() },
+    "../infra/max-root.js": { resolveMaxPackageRoot: async () => handles.packageRoot() },
     "../infra/deferred-plugin-migrations.js": {
       readDeferredPluginMigrationsAsync: handles.pendingPluginMigrations,
     },
     "../infra/update-deferred-model-retirement.js": {
       resolveDoctorUpdateRun: handles.doctorUpdateRun,
     },
-    "../config/config.js": { CONFIG_PATH: "/tmp/aurotrone.json" },
+    "../config/config.js": { CONFIG_PATH: "/tmp/max.json" },
   };
   for (const [module, overrides] of Object.entries(partials)) {
     vi.doMock(module, async (original) => ({ ...(await original<object>()), ...overrides }));
@@ -100,8 +100,8 @@ vi.mock("../commands/doctor-prompter.js", async (importOriginal) => {
   };
 });
 
-async function withResult(run: (state: AurotroneTestState, resultPath: string) => Promise<void>) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+async function withResult(run: (state: MaxTestState, resultPath: string) => Promise<void>) {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const resultPath = createUpdatePostInstallDoctorResultPath();
     vi.stubEnv(UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV, resultPath);
     try {
@@ -126,7 +126,7 @@ function migrationReceipt(
     requiredness: "required",
     reversibility: "checkpoint-required",
     changes: [],
-    warnings: [`${id}: run aurotrone doctor --fix`],
+    warnings: [`${id}: run max doctor --fix`],
     ...overrides,
   };
 }
@@ -143,10 +143,10 @@ afterEach(unstubEnvsAndRestoreMocks);
 beforeEach(async () => {
   const control = path.join(dirs.make("doctor-update-coordinator-"), "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
-  vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
+  vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", undefined);
+  vi.stubEnv("MAX_SUPERVISOR_MODE", undefined);
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", undefined);
   mocks.offerUpdate.mockReset().mockResolvedValue(false);
   mocks.confirmCustody.mockReset().mockResolvedValue(true);
   mocks.updateCommand.mockReset();
@@ -165,7 +165,7 @@ it.each(["completed", "skipped"] as const)(
   "publishes warnings against the Doctor run's retirement receipt (%s)",
   async (status) => {
     await withResult(async (_state, resultPath) => {
-      const env = { ...process.env, AUROTRONE_UPDATE_RUN_ID: "selected-update" };
+      const env = { ...process.env, MAX_UPDATE_RUN_ID: "selected-update" };
       const warnings = [DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING, "Unrelated advisory"];
       mocks.doctorUpdateRun.mockReturnValue(
         createUpdateRunRecordFixture("selected-update", {
@@ -245,18 +245,18 @@ it.each(["warnings", "refused", "partial", "all", "unreadable"] as const)(
       const refusalWarning = `Failing check ${refusalFact.check} (${refusalFact.code}): ${refusalFact.message}`;
       const refusal = new DoctorStateMigrationRefusalError([deferred]);
       const inspectionWarning =
-        "core/doctor/auth-profiles [update-inspection-deferred]: Run aurotrone doctor after activation.";
+        "core/doctor/auth-profiles [update-inspection-deferred]: Run max doctor after activation.";
       const finding = {
         checkId: "core/doctor/auth-profiles",
         severity: "warning" as const,
         errorCode: "update-inspection-deferred",
         requirement: "update-validation-budget",
-        message: "Run aurotrone doctor after activation.",
+        message: "Run max doctor after activation.",
       };
       const plugins = ["acpx", "codex"].map((pluginId) => ({
         pluginId,
         reason: "The installed plugin has not confirmed its saved data and settings.",
-        command: "aurotrone doctor --fix",
+        command: "max doctor --fix",
       }));
       if (inspecting) {
         mocks.stateMigrationReceipts.push(
@@ -335,7 +335,7 @@ it.each(["warnings", "refused", "partial", "all", "unreadable"] as const)(
         expect(result?.warnings).toContain(refusalWarning);
         expect(mocks.runContributions.mock.calls[0]?.[0].updateWarnings).toContain(refusalWarning);
       } else if (inspecting) {
-        expect(result?.warnings).toContain("preflight cleanup: run aurotrone doctor --fix");
+        expect(result?.warnings).toContain("preflight cleanup: run max doctor --fix");
       }
     });
   },
@@ -353,8 +353,8 @@ it.each(["ok", "pending"] as const)("preserves update handoff (%s)", async (outc
   const ttyMock = createCliTtyMock([process.stdin]);
   ttyMock.set(true);
   try {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: AurotroneConfig = { gateway: { mode: "local" } };
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: MaxConfig = { gateway: { mode: "local" } };
       await state.writeConfig(cfg);
       mocks.config.mockReturnValue(cfg);
       mocks.packageRoot.mockReturnValue(process.cwd());

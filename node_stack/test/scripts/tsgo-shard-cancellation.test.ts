@@ -22,13 +22,13 @@ it.runIf(process.platform !== "win32")(
   "releases shard artifacts after canceling a compiler that requires forced termination",
   ({ signal }) =>
     lifetime.run(async () => {
-      const root = fs.realpathSync(lifetime.createTempDir("aurotrone-cancel-shards-"));
+      const root = fs.realpathSync(lifetime.createTempDir("max-cancel-shards-"));
       const { file, write, json, read } = fixtureFiles(root);
       json("package.json", { type: "module" });
       write("pnpm-workspace.yaml", "packages: []\n");
       installDistArtifactScripts(root, ["run-tsgo-core-test-shards.mts", "run-tsgo.mts"], {
         compiler: false,
-        dependencies: ["@aurotrone/fs-safe"],
+        dependencies: ["@max/fs-safe"],
       });
       const compiler = write(
         "compiler.cjs",
@@ -61,7 +61,7 @@ Date.now = () => start + (now() - start) * 10;
           cwd: root,
           env: {
             ...process.env,
-            AUROTRONE_CI_STATIC_EVIDENCE: "1",
+            MAX_CI_STATIC_EVIDENCE: "1",
             NODE_OPTIONS: `--import=${pathToFileURL(clock).href}`,
           },
           stdio: ["pipe", "pipe", "pipe"],

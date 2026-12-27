@@ -2,15 +2,15 @@ import "./update-repair.test-support.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ProcSafeError } from "@aurotrone/proc-safe/errors";
-import * as nativeProcess from "@aurotrone/proc-safe/identity";
-import * as nativeInspection from "@aurotrone/proc-safe/inspect";
+import { ProcSafeError } from "@max/proc-safe/errors";
+import * as nativeProcess from "@max/proc-safe/identity";
+import * as nativeInspection from "@max/proc-safe/inspect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../../test/helpers/temp-repo.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { mockInertSealedHelper } from "../../infra/package-update-activation-lifetime.test-support.js";
 import { assertNoPendingPackageActivation } from "../../infra/package-update-activation.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import {
   createManagedHandoffLeaseDatabase,
   leaseQueries,
@@ -29,7 +29,7 @@ import * as childTree from "../../process/child-process-tree.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as pidAlive from "../../shared/pid-alive.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { withCliProcessScope } from "../runtime-cleanup-scope.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -41,14 +41,14 @@ vi.mock("../../infra/update-check.js", async (original) => ({
   ...(await original<typeof import("../../infra/update-check.js")>()),
   resolveUpdateInstallKind: async () => "package",
 }));
-vi.mock("@aurotrone/proc-safe/identity", async (original) => ({
-  ...(await original<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (original) => ({
+  ...(await original<typeof import("@max/proc-safe/identity")>()),
 }));
-vi.mock("@aurotrone/proc-safe/inspect", async (original) => ({
-  ...(await original<typeof import("@aurotrone/proc-safe/inspect")>()),
+vi.mock("@max/proc-safe/inspect", async (original) => ({
+  ...(await original<typeof import("@max/proc-safe/inspect")>()),
 }));
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let fixture: ReturnType<typeof createManagedHandoffRecoveryFixture>;
 
 function repair(flags = ["--yes", "--json", "--timeout", "15"]) {
@@ -92,11 +92,11 @@ async function expectAdmitted(owner: string) {
 
 beforeEach(async () => {
   state = await createRepairState("repair-handoff", {
-    AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-    AUROTRONE_UPDATE_POST_CORE: undefined,
+    MAX_UPDATE_RUN_HANDOFF: undefined,
+    MAX_UPDATE_POST_CORE: undefined,
   });
   fixture = createManagedHandoffRecoveryFixture(state.root);
-  writeJsonFile(state.path("package.json"), { name: "aurotrone", version: "1.0.0" });
+  writeJsonFile(state.path("package.json"), { name: "max", version: "1.0.0" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -161,7 +161,7 @@ it.skipIf(process.platform === "win32").each(["dead", "live"] as const)(
     const rows = fixture.rows();
     const currentDirectory = state.path("current-handoff");
     fs.mkdirSync(currentDirectory, { mode: 0o700 });
-    vi.mocked(temporaryRoot.resolvePreferredAurotroneTmpDir).mockReturnValue(currentDirectory);
+    vi.mocked(temporaryRoot.resolvePreferredMaxTmpDir).mockReturnValue(currentDirectory);
     vi.spyOn(
       legacyHandoffStore,
       "resolveLegacyGatewayManagedUpdateLeaseDatabasePath",
@@ -232,7 +232,7 @@ it.each([
                   ? { kind: "foreground", boot: fixture.store.bootIdentity() }
                   : {
                       kind: "native",
-                      unit: "aurotrone-gateway.service",
+                      unit: "max-gateway.service",
                       scope: "triage.scope",
                       placement: { kind: "attached", invocation: "a".repeat(32) },
                     },
@@ -270,7 +270,7 @@ it.each([
 
 function seedLegacyLineage(nested = false, bound = false) {
   const previous = fixture.seed({ ageMs: 13 * 60 * 60_000 });
-  const key = `${state.root}/.aurotrone-update-child-01234567-89ab-cdef-0123-456789abcdef-lineage-${"a".repeat(64)}`;
+  const key = `${state.root}/.max-update-child-01234567-89ab-cdef-0123-456789abcdef-lineage-${"a".repeat(64)}`;
   handoffDatabase()(true, (db) =>
     executeSqliteQuerySync(
       db,
@@ -290,7 +290,7 @@ function seedLegacyLineage(nested = false, bound = false) {
     }
     fixture.insert([
       {
-        install_root: `${key}/.aurotrone-update-child-nested`,
+        install_root: `${key}/.max-update-child-nested`,
         owner: retained.lease.owner,
         payload_json: retained.lease.payload,
         updated_at: retained.lease.updatedAt,
@@ -331,7 +331,7 @@ it.each(["root", "dead", "reused", "nested"] as const)(
       fixture.births.set(fixture.helper.pid, 99);
     }
     await repair();
-    expectAbsent(key, `${key}/.aurotrone-update-child-nested`);
+    expectAbsent(key, `${key}/.max-update-child-nested`);
     if (root) {
       expect(listUpdateRuns()).toHaveLength(1);
     }
@@ -397,7 +397,7 @@ it.each([false, true])(
   "checks every retained child's recovery history (pending rollback: %s)",
   async (pendingRollback) => {
     const first = seedLegacyLineage();
-    const second = `${state.root}/.aurotrone-update-child-z-other-run`;
+    const second = `${state.root}/.max-update-child-z-other-run`;
     const identity = { pid: 1_000_003, startIdentity: "13" };
     const run = createUpdateRun({
       trigger: "cli",

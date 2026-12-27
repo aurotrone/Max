@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { jsonScannedValue } from "../../infra/database-engine/json-values.js";
 import {
   executeSqliteQuerySync,
@@ -9,8 +9,8 @@ import {
   readJsonPredicateScalar,
   scanJsonObjectFields,
 } from "../../state/json-predicate-fields.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import {
   assertCanonicalSessionKeyWrite,
@@ -44,7 +44,7 @@ function readWorktree(value: string): NonNullable<SessionEntry["worktree"]> {
 const terminalActivityFields = ["endedAt", "lastActivityAt", "sessionStartedAt"] as const;
 
 export function readSessionWorktreeOwnerFactsInDatabase(
-  database: Pick<AurotroneAgentReadOnlyDatabase, "db">,
+  database: Pick<MaxAgentReadOnlyDatabase, "db">,
   sessionKeys: readonly string[],
   includeTerminalActivity = false,
 ): SessionEntrySummary[] {

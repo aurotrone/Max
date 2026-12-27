@@ -24,7 +24,7 @@ function fixture() {
   const root = tempDirs.make("legacy-delivery-proof-");
   const state = path.join(root, "state");
   const artifacts = path.join(root, "artifacts");
-  const database = path.join(state, "agents/ops/agent/aurotrone-agent.sqlite");
+  const database = path.join(state, "agents/ops/agent/max-agent.sqlite");
   const archive = path.join(state, "sessions.archived.json");
   const metadata = path.join(artifacts, "legacy-operator-pending-delivery.json");
   const witness = path.join(artifacts, "legacy-operator-pending-delivery-before-start.json");
@@ -71,9 +71,9 @@ function fixture() {
       ["scripts/e2e/lib/upgrade-survivor/assertions.mjs", command, ...args],
       {
         ...process.env,
-        AUROTRONE_STATE_DIR: state,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-        AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
+        MAX_STATE_DIR: state,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+        MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
       },
     );
   return {
@@ -95,7 +95,7 @@ function fixture() {
       );
     },
     recover(text = pending.text, sourceSessionKey = sessionKey, targetSessionId = sessionId) {
-      this.setPending({ ...pending, text: "AUROTRONE_E2E_OK", intentId: "new-recovery-intent" });
+      this.setPending({ ...pending, text: "MAX_E2E_OK", intentId: "new-recovery-intent" });
       const message = {
         role: "user",
         provenance: {

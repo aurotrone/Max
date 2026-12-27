@@ -41,7 +41,7 @@ type CheckoutPolicyCacheState = {
 
 function checkoutPolicyCache(): CheckoutPolicyCacheState {
   return resolveGlobalSingleton<CheckoutPolicyCacheState>(
-    Symbol.for("aurotrone.worktreeCheckoutPolicyCache"),
+    Symbol.for("max.worktreeCheckoutPolicyCache"),
     () => ({
       policies: new LruCache<CachedCheckoutPolicy>(64),
       gitlinks: new LruCache<boolean>(256),

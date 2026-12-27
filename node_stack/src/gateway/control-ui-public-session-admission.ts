@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import {
@@ -31,7 +31,7 @@ export type ControlUiPublicSessionRequestGate = {
     clientKey: string,
   ): { kind: "ok" } | { kind: "rate-limited"; retryAfterSeconds: number };
   retainCardAsset(
-    config: AurotroneConfig,
+    config: MaxConfig,
     sessionKey: string,
     requestKey: string,
     bytes: Buffer,
@@ -41,7 +41,7 @@ export type ControlUiPublicSessionRequestGate = {
     publicationKey: string;
     sessionKey: string;
     requestKey: string;
-    config: AurotroneConfig;
+    config: MaxConfig;
     work: () => Promise<string | Buffer | null>;
     cacheMaxAgeMs?: () => number | undefined;
     consume: (value: PublicSessionRepresentation | null) => T | false | Promise<T | false>;
@@ -143,7 +143,7 @@ export function createControlUiPublicSessionRequestGate(): ControlUiPublicSessio
     });
   };
 
-  const configId = (config: AurotroneConfig): number => {
+  const configId = (config: MaxConfig): number => {
     const existing = configIds.get(config);
     if (existing !== undefined) {
       return existing;
@@ -154,7 +154,7 @@ export function createControlUiPublicSessionRequestGate(): ControlUiPublicSessio
   };
 
   const cacheKey = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     kind: PublicSessionRepresentationKind,
     requestKey: string,
   ) => `${configId(config)}:${kind}:${requestKey}`;

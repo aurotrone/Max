@@ -3,11 +3,11 @@ import path from "node:path";
 import {
   getAgentScopedMediaLocalRoots,
   getAgentScopedMediaLocalRootsForSources,
-} from "aurotrone/plugin-sdk/media-local-roots";
-import { loadWebMediaRaw } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/media-local-roots";
+import { loadWebMediaRaw } from "max/plugin-sdk/web-media";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -21,13 +21,13 @@ async function createSandboxFixture(relativePath = "report.txt") {
   const siblingWorkspaceDir = path.join(stateDir, "sandboxes", "sibling");
   const activeFile = path.join(sessionWorkspaceDir, relativePath);
   const siblingFile = path.join(siblingWorkspaceDir, "secret.txt");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   await fs.mkdir(agentWorkspaceDir, { recursive: true });
   await fs.mkdir(path.dirname(activeFile), { recursive: true });
   await fs.mkdir(siblingWorkspaceDir, { recursive: true });
   await fs.writeFile(activeFile, "active-report");
   await fs.writeFile(siblingFile, "sibling-secret");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { entries: { main: { workspace: agentWorkspaceDir } } },
     tools: { fs: { workspaceOnly: true } },
   };

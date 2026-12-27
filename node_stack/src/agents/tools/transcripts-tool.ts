@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { Type } from "typebox";
 import {
   TRANSCRIPTS_LIST_MAX,
@@ -8,7 +8,7 @@ import {
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   exportTranscriptSummary,
   stopTranscriptCapture,
@@ -150,7 +150,7 @@ async function showPastTranscript(params: ReadParams) {
     summarySource,
     active,
   } = presentTranscriptSession(projectTranscriptSession({ ...entry, session: selection.session }));
-  const marker = `\n[truncated; run aurotrone transcripts show ${selector} for the full notes]`;
+  const marker = `\n[truncated; run max transcripts show ${selector} for the full notes]`;
   const markdown = notes?.markdown;
   const text =
     markdown === undefined
@@ -411,7 +411,7 @@ async function statusTranscripts(ctx: TranscriptsRuntimeContext) {
   const omitted = visibleEntries.length - selectorLines.length;
   const selectorText = [
     ...(selectorLines.length ? ["Selectors:", ...selectorLines] : []),
-    ...(omitted ? [`${omitted} more; ask a local operator to run aurotrone transcripts list.`] : []),
+    ...(omitted ? [`${omitted} more; ask a local operator to run max transcripts list.`] : []),
   ];
   const omittedNotice = "Additional active sessions omitted (display limit).";
   const activeLines: string[] = [];
@@ -461,7 +461,7 @@ export function createTranscriptsTool(options: {
   caller?: TranscriptToolCaller;
   assertCallerActive?: () => void;
   callerUnavailable?: true;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): AnyAgentTool {
   const getConfig = options.config && createRuntimeConfigReader(options.config);
   const context: TranscriptsRuntimeContext = {

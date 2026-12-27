@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveAgentDir } from "../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveOsHomeDir } from "../../infra/home-dir.js";
 import { isPathInside } from "../../infra/path-guards.js";
 import {
@@ -17,7 +17,7 @@ import { tryRealpath } from "./symlink-targets.js";
 const AGENT_SKILLS_DIR_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u;
 
 export function resolveAgentSkillsRoot(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   dirName: string;
   env?: NodeJS.ProcessEnv;
@@ -76,7 +76,7 @@ export function compactPromptSkills(skills: Skill[]): Skill[] {
     ...skill,
     filePath: shouldPreservePromptSkillPath(
       skill.filePath,
-      resolveSkillSource(skill) === "aurotrone-workshop" ||
+      resolveSkillSource(skill) === "max-workshop" ||
         isInsideAny(preservedRoots, skill.filePath),
       tildeRoots,
     )
@@ -114,7 +114,7 @@ function isContainerStateHomeWherePromptTildeEscapes(home: string): boolean {
   const configDir = path.resolve(resolveConfigDir());
   return (
     home === "/data" &&
-    (configDir === "/data/.aurotrone" || isPathInside("/data/.aurotrone", configDir))
+    (configDir === "/data/.max" || isPathInside("/data/.max", configDir))
   );
 }
 

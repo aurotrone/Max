@@ -5,8 +5,8 @@ import { observePostCoreCommand } from "../../scripts/e2e/lib/plugin-update/proc
 
 const argv = "node\0entry.js\0update\0--json\0";
 const workerArgv =
-  "node\0/opt/aurotrone/dist/infra/update-migrated-finalize.worker.js\0--post-core\0";
-const marker = "AUROTRONE_UPDATE_POST_CORE=1\0";
+  "node\0/opt/max/dist/infra/update-migrated-finalize.worker.js\0--post-core\0";
+const marker = "MAX_UPDATE_POST_CORE=1\0";
 const procError = (code: string) => Object.assign(new Error(`proc read: ${code}`), { code });
 
 describe("plugin update command observation", () => {
@@ -56,7 +56,7 @@ describe("plugin update command observation", () => {
     setProc(10, { "task/10/children": "11 12 14" });
     setProc(11, { environ: procError("ESRCH"), "task/11/children": "13" });
     setProc(13, { cmdline: argv, environ: marker });
-    setProc(14, { environ: "AUROTRONE_UPDATE_POST_CORE=0\0", cmdline: procError("EACCES") });
+    setProc(14, { environ: "MAX_UPDATE_POST_CORE=0\0", cmdline: procError("EACCES") });
     const outcome = observePostCoreCommand(child, "update");
     await vi.advanceTimersByTimeAsync(20);
     finish();
@@ -76,7 +76,7 @@ describe("plugin update command observation", () => {
     }
     const outcome = observePostCoreCommand(child, "update");
     await vi.advanceTimersByTimeAsync(20);
-    setProc(11, { cmdline: "aurotrone-update\0", environ: procError("EACCES") });
+    setProc(11, { cmdline: "max-update\0", environ: procError("EACCES") });
     files.set("/proc/12/cmdline", procError("ESRCH"));
     await vi.advanceTimersByTimeAsync(20);
     files.set("/proc/10/task/10/children", "");

@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import {
@@ -215,7 +215,7 @@ describe("worker computer connection lifetime", () => {
             rpcSetVersion: identity.rpcSetVersion,
             handshake: {
               bundleHash: "a".repeat(64),
-              aurotroneVersion: "2026.8.1",
+              maxVersion: "2026.8.1",
               protocolFeatures: identity.protocolFeatures,
             },
           },

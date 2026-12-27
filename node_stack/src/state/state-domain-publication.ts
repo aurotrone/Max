@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { sqlPublicationAnchor } from "../infra/sql-connection.js";
 import {
@@ -19,7 +19,7 @@ import {
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "../infra/sqlite-worker-contract.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
-import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
+import { readTrackedStateDatabaseIdentity } from "./max-state-db-handle.js";
 
 export type StateDomainChange<T> =
   | { kind: "committed"; receipt: SqliteCommitReceipt<T> }
@@ -27,7 +27,7 @@ export type StateDomainChange<T> =
   | { kind: "pending" | "settled"; identity: string | symbol; operationId: string };
 
 const batch = resolveGlobalSingleton<{ current: SqliteCommittedPublication[] | undefined }>(
-  Symbol.for("aurotrone.stateDomainPublicationBatch"),
+  Symbol.for("max.stateDomainPublicationBatch"),
   () => ({ current: undefined }),
 );
 
@@ -88,7 +88,7 @@ export function createKeyedStateDomainPublication<T>(codec: {
     capture?: Capture;
     facts: Set<(change: StateDomainChange<T>) => void>;
     installingFacts: number;
-  }>(Symbol.for(`aurotrone.stateDomainPublication.${codec.domain}`), () => ({
+  }>(Symbol.for(`max.stateDomainPublication.${codec.domain}`), () => ({
     sources: new WeakMap<EngineConnection, SqliteCommitSource>(),
     facts: new Set<(change: StateDomainChange<T>) => void>(),
     installingFacts: 0,

@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withGatewayNativeApprovalRuntime } from "./approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "./approval-gateway-runtime.types.js";
 import type { ChannelApprovalNativeRuntimeAdapterAsync } from "./approval-handler-runtime-types.js";
@@ -34,7 +34,7 @@ function createCapability(approvalKind: ChannelApprovalKind) {
   };
   return {
     native: {
-      describeDeliveryCapabilities: (_params: { cfg: AurotroneConfig }) => ({
+      describeDeliveryCapabilities: (_params: { cfg: MaxConfig }) => ({
         enabled: true,
         preferredSurface: "origin" as const,
         supportsOriginSurface: true,
@@ -47,7 +47,7 @@ function createCapability(approvalKind: ChannelApprovalKind) {
   };
 }
 
-function createGatewayRuntime(getRuntimeConfig: () => AurotroneConfig) {
+function createGatewayRuntime(getRuntimeConfig: () => MaxConfig) {
   const subscribers: Parameters<GatewayNativeApprovalRuntime["subscribe"]>[0][] = [];
   const routeCoordinator = createApprovalNativeRouteCoordinator();
   onTestFinished(() => routeCoordinator.close());
@@ -96,17 +96,17 @@ function pluginRequest(id: string): PluginApprovalRequest {
 it.for(["exec", "system-agent"] as const)(
   "uses reloaded config and pins an admitted %s request through delivery and resolution",
   async (approvalKind, { signal }) => {
-    const initial: AurotroneConfig = { gateway: { publicOrigin: "https://before.example.com" } };
-    const admitted: AurotroneConfig = { gateway: { publicOrigin: "https://admitted.example.com" } };
+    const initial: MaxConfig = { gateway: { publicOrigin: "https://before.example.com" } };
+    const admitted: MaxConfig = { gateway: { publicOrigin: "https://admitted.example.com" } };
     let current = initial;
     const gateway = createGatewayRuntime(() => current);
     const entered = createDeferred();
     const release = createDeferred();
     const delivered = createDeferred();
     const finalized = createDeferred();
-    const deliveries: Array<{ cfg: AurotroneConfig; pendingPayload: unknown }> = [];
-    const plannedConfigs: AurotroneConfig[] = [];
-    const finalizedConfigs: AurotroneConfig[] = [];
+    const deliveries: Array<{ cfg: MaxConfig; pendingPayload: unknown }> = [];
+    const plannedConfigs: MaxConfig[] = [];
+    const finalizedConfigs: MaxConfig[] = [];
     const capability = createCapability(approvalKind);
     const describeDelivery = capability.native.describeDeliveryCapabilities;
     capability.native.describeDeliveryCapabilities = (params) => {
@@ -148,7 +148,7 @@ it.for(["exec", "system-agent"] as const)(
             createdAtMs: Date.now(),
             expiresAtMs: Date.now() + 60_000,
             request: {
-              title: "Aurotrone change",
+              title: "Max change",
               description: "Restart Gateway",
               command: "Restart Gateway",
               proposalHash: "a".repeat(64),
@@ -177,7 +177,7 @@ it.for(["exec", "system-agent"] as const)(
 it.each(["exec", "plugin"] as const)(
   "selects the new account after %s forwarding targets hot-apply",
   async (approvalKind) => {
-    const configForAccount = (accountId: string): AurotroneConfig => ({
+    const configForAccount = (accountId: string): MaxConfig => ({
       approvals: {
         [approvalKind]: {
           enabled: true,
@@ -225,11 +225,11 @@ it.each(["exec", "plugin"] as const)(
 );
 
 it("keeps standalone configuration when called in another Gateway scope", async () => {
-  const cfg: AurotroneConfig = { gateway: { publicOrigin: "https://standalone.example.com" } };
+  const cfg: MaxConfig = { gateway: { publicOrigin: "https://standalone.example.com" } };
   const gateway = createGatewayRuntime(() => ({
     gateway: { publicOrigin: "https://unrelated.example.com" },
   }));
-  const deliveries: AurotroneConfig[] = [];
+  const deliveries: MaxConfig[] = [];
   const capability = createCapability("exec");
   capability.nativeRuntimeAsync.transport.deliverPending = ({ cfg: deliveredConfig }) => {
     deliveries.push(deliveredConfig);

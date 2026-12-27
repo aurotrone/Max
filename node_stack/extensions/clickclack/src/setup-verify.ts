@@ -1,7 +1,7 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/setup";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/setup";
 import { resolveClickClackAccountAsync } from "./accounts.js";
 import { ClickClackHttpError, createClickClackClient } from "./http-client.js";
 import { findClickClackWorkspace } from "./resolve.js";
@@ -15,10 +15,10 @@ type ClickClackSetupConnectionResult =
   | { status: "skipped-env-token" }
   | { status: "skipped-unconfigured" };
 
-const GATEWAY_RUNNING_MESSAGE = "Aurotrone is running — ClickClack will connect automatically.";
-const GATEWAY_NOT_RUNNING_MESSAGE = "Start Aurotrone to connect: aurotrone gateway";
+const GATEWAY_RUNNING_MESSAGE = "Max is running — ClickClack will connect automatically.";
+const GATEWAY_NOT_RUNNING_MESSAGE = "Start Max to connect: max gateway";
 const GATEWAY_UNKNOWN_MESSAGE =
-  "If Aurotrone is running it connects automatically; otherwise start it with: aurotrone gateway";
+  "If Max is running it connects automatically; otherwise start it with: max gateway";
 
 function usesUnavailableImplicitEnvToken(
   account: ResolvedClickClackAccount,
@@ -81,9 +81,9 @@ export async function checkClickClackSetupConnection(params: {
 }
 
 async function probeClickClackGatewayStatus(): Promise<string> {
-  let gateway: typeof import("aurotrone/plugin-sdk/gateway-runtime") | undefined;
+  let gateway: typeof import("max/plugin-sdk/gateway-runtime") | undefined;
   try {
-    gateway = await import("aurotrone/plugin-sdk/gateway-runtime");
+    gateway = await import("max/plugin-sdk/gateway-runtime");
     await gateway.callGatewayFromCli("health", { timeout: "1000", json: true }, undefined, {
       expectFinal: false,
       progress: false,

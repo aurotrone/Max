@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { deserialize } from "node:v8";
-import { readRegularFile } from "@aurotrone/fs-safe/advanced";
-import { isPathInside, safeRealpathSync } from "@aurotrone/fs-safe/path";
+import { readRegularFile } from "@max/fs-safe/advanced";
+import { isPathInside, safeRealpathSync } from "@max/fs-safe/path";
 import { resolveStateDir } from "../../../config/state-dir.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../../../infra/runtime-process-url.js";
 import { resolveRuntimeWorkerArgv } from "../../../infra/runtime-worker-url.js";

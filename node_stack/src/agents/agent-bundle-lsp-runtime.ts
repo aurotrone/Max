@@ -1,5 +1,5 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import { toErrorObject } from "../infra/errors.js";
 import { logDebug, logWarn } from "../logger.js";
@@ -489,7 +489,7 @@ function buildLspTools(session: LspSession): AnyAgentTool[] {
 
 export async function createBundleLspToolRuntime(params: {
   workspaceDir: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   abortSignal?: AbortSignal;
   reservedToolNames?: Iterable<string>;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;

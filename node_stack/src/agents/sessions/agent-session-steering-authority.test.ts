@@ -19,7 +19,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ReplyBackendMessageInjectionV2 } from "../../sessions/session-controller.contracts.js";
 import { beginReplyMessageInjectionTarget } from "../../sessions/session-controller.js";
 import { captureCurrentReplyMessageInjectionTarget } from "../../sessions/session-controller.message-injection.js";
@@ -27,10 +27,10 @@ import { testing } from "../../sessions/session-controller.test-support.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { controlRealtimeVoiceAgentRun } from "../../talk/agent-run-control.js";
 import { createCanonicalAgentConfigFixture } from "../../test-utils/config-roster.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { steerActiveSessionWithOptionalDeliveryWait } from "../embedded-agent-runner/run/attempt-queue-message.js";
 import {
   createEmbeddedRunHandle,
@@ -115,7 +115,7 @@ function preparedInjection(
 }
 
 async function preparePolicyRun(
-  config: AurotroneConfig,
+  config: MaxConfig,
   params: Parameters<typeof createQueueTestRun>[0],
   execution: Partial<ReturnType<typeof createQueueTestRun>["run"]>,
 ) {
@@ -242,8 +242,8 @@ it.each([
 ] as const)(
   "revalidates an independent policy row at $surface enqueue after reader cleanup (policy changed: $changePolicy)",
   async ({ surface, changePolicy }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const config: AurotroneConfig = {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const config: MaxConfig = {
         agents: { defaults: { sandbox: { mode: "all" } } },
         tools: { sandbox: { tools: { deny: ["exec"] } } },
       };
@@ -329,12 +329,12 @@ it.each([
 ])(
   "retains $surface authority after delayed recorder preparation: $change",
   async ({ change, surface }) => {
-    await withAurotroneTestState({ label: `steering-${change}` }, async ({ env }) => {
+    await withMaxTestState({ label: `steering-${change}` }, async ({ env }) => {
       const config = createCanonicalAgentConfigFixture({
         agents: { defaults: { sandbox: { mode: "all" } } },
       }).config;
       setRuntimeConfigSnapshot(config);
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       const sessionKey = "agent:main:steering-execution";
       const policyKey = "agent:main:steering-policy";
       writeSessionEntry(database, sessionKey, { sessionId: "original", updatedAt: 1 });

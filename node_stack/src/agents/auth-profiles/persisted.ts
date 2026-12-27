@@ -1,13 +1,13 @@
 import {
   findNormalizedProviderKey,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import { omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/model-catalog-core/provider-id";
+import { omitUndefinedFields } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { copyAuthProfileAuthorizationInheritance } from "./authorization-lifetime.js";
 import { AUTH_STORE_VERSION } from "./constants.js";

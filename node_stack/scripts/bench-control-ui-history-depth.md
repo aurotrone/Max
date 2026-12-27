@@ -3,9 +3,9 @@
 `bench-control-ui-history-depth.ts` measures how the cost of loading one older
 history page grows with the history already loaded. It starts an isolated real
 Gateway the way `ui/src/e2e/chat-loading-performance.real-gateway.e2e.test.ts`
-does (`createAurotroneTestInstance`, `sessions.create`, `appendTranscriptMessages`),
+does (`createMaxTestInstance`, `sessions.create`, `appendTranscriptMessages`),
 serves an already-built Control UI bundle through that Gateway, enters the
-session through the `aurotrone dashboard --json` handoff, and pages backward with
+session through the `max dashboard --json` handoff, and pages backward with
 real wheel input until the history is exhausted.
 
 The Gateway runs from this checkout's `dist/` (run `pnpm build` first). The UI
@@ -93,7 +93,7 @@ keep their role in the run manifest instead of relabelling them as candidates.
 Build both variant checkouts with the same runtime profile before measurement:
 
 ```sh
-AUROTRONE_LOCAL_CHECK_MODE=throttled GOMAXPROCS=2 pnpm build runtime
+MAX_LOCAL_CHECK_MODE=throttled GOMAXPROCS=2 pnpm build runtime
 ```
 
 This profile builds the Gateway, plugins, UI and build metadata while skipping

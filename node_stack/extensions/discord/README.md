@@ -1,6 +1,6 @@
-# Aurotrone Discord
+# Max Discord
 
-Official Aurotrone channel plugin for Discord servers, channels, DMs, slash commands, and app events.
+Official Max channel plugin for Discord servers, channels, DMs, slash commands, and app events.
 
 Voice input has a packet-inactivity deadline even when a speaker disconnects
 without a speaking-end event. `voice.captureSilenceGraceMs` still controls the
@@ -8,17 +8,17 @@ grace after the SDK detects silence. Active recordings flush
 bounded WAV segments to disk; stream errors discard the incomplete segment and
 release the speaker subscription. Continuous capture remains registered.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/discord
+max plugins install @max/discord
 ```
 
-Configure a Discord bot token and the channels or servers Aurotrone should handle. The plugin lets Aurotrone agents receive Discord messages and respond through the configured Discord app.
+Configure a Discord bot token and the channels or servers Max should handle. The plugin lets Max agents receive Discord messages and respond through the configured Discord app.
 
 Configurations using pre-July-2026 `voice.tts.<provider>` keys or per-channel
-`allow`/`agentId` fields require an intermediate upgrade. Install Aurotrone
-`2026.9.7` and run `aurotrone doctor --fix` before upgrading again. Current Doctor
+`allow`/`agentId` fields require an intermediate upgrade. Install Max
+`2026.9.7` and run `max doctor --fix` before upgrading again. Current Doctor
 preserves these old settings and reports the exact path instead of rewriting
 them. Supported configurations use `voice.tts.providers`, channel `enabled`,
 and top-level `bindings`.
@@ -26,7 +26,7 @@ and top-level `bindings`.
 ## Forking a conversation
 
 Run `/fork [title]` inside an existing server text thread or forum post to copy the
-Aurotrone conversation into a new sibling under the same parent channel. The
+Max conversation into a new sibling under the same parent channel. The
 source stays bound to its original session. The new thread is bound to the copied
 ordinary session, and receives a short text-only recap with Discord mentions
 neutralized. A Discord jump link points to the sibling; it never grants access.
@@ -48,7 +48,7 @@ new configuration or migration requirement for existing installations. The
 requester must be able to view the source and parent and read the source message
 history; a visible channel alone does not grant historical context access.
 
-If creation has an uncertain outcome, Aurotrone does not retry it automatically.
+If creation has an uncertain outcome, Max does not retry it automatically.
 Inspect the parent channel before running the command again. When Discord returns
 a sibling identity but membership or binding setup fails, the error includes its
 jump link and no recap is sent. The sibling is preserved rather than silently

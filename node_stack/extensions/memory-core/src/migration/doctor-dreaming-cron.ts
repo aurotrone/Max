@@ -2,10 +2,10 @@ import type {
   PluginDoctorCronChange,
   PluginDoctorCronInventory,
   PluginDoctorStateMigration,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 
 async function planDreamingCronRepair(inventory: PluginDoctorCronInventory) {
-  const { classifyDreamingCronJob } = await import("aurotrone/plugin-sdk/memory-core-host-status");
+  const { classifyDreamingCronJob } = await import("max/plugin-sdk/memory-core-host-status");
   const changes: PluginDoctorCronChange[] = [];
   const warnings: string[] = [];
   for (const job of inventory.jobs) {
@@ -37,7 +37,7 @@ async function planDreamingCronRepair(inventory: PluginDoctorCronInventory) {
 }
 
 function deferredCronInspection(error: unknown): string {
-  return `Dreaming cron inspection remains pending; existing cron rows were retained. Retry with "aurotrone doctor --fix". ${String(error)}`;
+  return `Dreaming cron inspection remains pending; existing cron rows were retained. Retry with "max doctor --fix". ${String(error)}`;
 }
 
 export const dreamingCronMigration: PluginDoctorStateMigration = {

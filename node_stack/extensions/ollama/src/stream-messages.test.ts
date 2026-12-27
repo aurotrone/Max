@@ -1,12 +1,12 @@
-import type { Message } from "aurotrone/plugin-sdk/llm";
-import { makeAgentAssistantMessage, makeAgentUserMessage } from "aurotrone/plugin-sdk/test-fixtures";
+import type { Message } from "max/plugin-sdk/llm";
+import { makeAgentAssistantMessage, makeAgentUserMessage } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../test-support/message-fixtures.test-support.js";
 import { convertToOllamaMessages } from "./stream-messages.js";
 
-const opening = "\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\n";
-const closing = "\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->";
-const policy = "Project instructions.\n<!-- AUROTRONE_CACHE_BOUNDARY -->\n## Runtime";
+const opening = "\n<!-- MAX-RELOCATABLE-BOUNDARY -->\n";
+const closing = "\n<!-- /MAX-RELOCATABLE-BOUNDARY -->";
+const policy = "Project instructions.\n<!-- MAX_CACHE_BOUNDARY -->\n## Runtime";
 const permission = "Permission: ask before deleting files.";
 const expectedSystem = `Project instructions.\n## Runtime\n${permission}`;
 

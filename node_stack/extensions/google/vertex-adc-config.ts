@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { GoogleAuthOptions } from "google-auth-library";
-import { readSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { readSecretFileSync } from "max/plugin-sdk/secret-file-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 const GCP_VERTEX_CREDENTIALS_MARKER = "gcp-vertex-credentials";
 

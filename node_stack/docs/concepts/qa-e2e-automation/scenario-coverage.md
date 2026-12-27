@@ -35,10 +35,10 @@ eligibility axes.
 For a disposable Linux VM lane without bringing Docker into the QA path, run:
 
 ```bash
-pnpm aurotrone qa suite --runner multipass --scenario channel-chat-baseline
+pnpm max qa suite --runner multipass --scenario channel-chat-baseline
 ```
 
-This boots a fresh Multipass guest, installs dependencies, builds Aurotrone
+This boots a fresh Multipass guest, installs dependencies, builds Max
 inside the guest, and runs `qa suite`. The guest writes the normal QA report
 and summary through the mounted workspace into `.artifacts/qa-e2e/...` on
 the host, including when a scenario fails. It reuses the same

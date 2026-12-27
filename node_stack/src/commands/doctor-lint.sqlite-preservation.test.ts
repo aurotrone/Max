@@ -17,19 +17,19 @@ import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
 import { ExitError } from "../runtime.js";
 import { recordAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.js";
-import { openAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
+import { openMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly-open.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  withAurotroneAgentDatabaseAsync,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  withMaxAgentDatabaseAsync,
+} from "../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 vi.mock("../flows/doctor-health-contributions.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../flows/doctor-health-contributions.js")>();
@@ -101,9 +101,9 @@ function registerDetector(id: string, detect: HealthCheck["detect"]) {
 }
 
 it("doctor --lint reads committed WAL state without staging a live-owned database", () =>
-  withAurotroneTestState({ label: "doctor-live-sqlite" }, async (state) => {
+  withMaxTestState({ label: "doctor-live-sqlite" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
-    const writer = openAurotroneStateDatabase({ env: state.env });
+    const writer = openMaxStateDatabase({ env: state.env });
     const databasePath = writer.path;
     const owner = acquireGatewayStateOwner({
       databasePath,
@@ -113,7 +113,7 @@ it("doctor --lint reads committed WAL state without staging a live-owned databas
       await writer.walMaintenance.stop();
       writer.db.exec("PRAGMA wal_autocheckpoint=0; PRAGMA wal_checkpoint(TRUNCATE)");
       const heldPath = state.statePath("held.sqlite");
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (database) =>
           recordAgentDeletionRecoveryHolds(database, [{ agentId: "held", path: heldPath }]),
         { env: state.env, database: writer },
@@ -152,11 +152,11 @@ it.each([
 ])(
   "doctor $args preserves schema $schemaVersion SQLite artifacts and reports pending repairs",
   ({ args, exitCode, customStore, schemaVersion }) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         label: "doctor-readonly-sqlite",
         layout: "split",
-        env: { AUROTRONE_PROFILE: customStore ? "doctor-readonly-fixture" : undefined },
+        env: { MAX_PROFILE: customStore ? "doctor-readonly-fixture" : undefined },
       },
       async (state) => {
         clearHealthChecksForTest();
@@ -168,10 +168,10 @@ it.each([
           memory: { search: { enabled: false } },
         });
         const agentOptions = { agentId: "main", env: state.env, path: storePath };
-        const agentPath = openAurotroneAgentDatabase(agentOptions).path;
-        const sharedPath = resolveAurotroneStateSqlitePath(state.env);
+        const agentPath = openMaxAgentDatabase(agentOptions).path;
+        const sharedPath = resolveMaxStateSqlitePath(state.env);
         const closeDatabases = async () => {
-          await closeAurotroneAgentDatabasesAsync();
+          await closeMaxAgentDatabasesAsync();
           await closeStateDatabaseForTest();
         };
         await closeDatabases();
@@ -179,7 +179,7 @@ it.each([
           const aliasDir = state.statePath("agent-alias");
           fs.symlinkSync(path.dirname(agentPath), aliasDir, "junction");
           const aliasPath = path.join(aliasDir, path.basename(agentPath));
-          const normal = openAurotroneAgentDatabaseReadOnly({ ...agentOptions, path: aliasPath });
+          const normal = openMaxAgentDatabaseReadOnly({ ...agentOptions, path: aliasPath });
           try {
             expect(normal.found && normal.database.path).toBe(aliasPath);
           } finally {
@@ -214,7 +214,7 @@ it.each([
          'telegram:-1001234567890:topic:1', '1', 1, 1);`,
         );
         if (args.includes("--all")) {
-          const legacyPath = state.statePath("agent", "aurotrone-agent.sqlite");
+          const legacyPath = state.statePath("agent", "max-agent.sqlite");
           fs.mkdirSync(path.dirname(legacyPath), { recursive: true });
           for (const suffix of sqliteSuffixes) {
             fs.copyFileSync(`${agentPath}${suffix}`, `${legacyPath}${suffix}`);
@@ -251,9 +251,9 @@ it.each([
           return [];
         });
         for (const [name, write] of Object.entries({
-          "async-agent": () => withAurotroneAgentDatabaseAsync(agentOptions, () => {}),
-          shared: () => runAurotroneStateWriteTransaction(() => {}, { env: state.env }),
-          agent: () => openAurotroneAgentDatabase(agentOptions),
+          "async-agent": () => withMaxAgentDatabaseAsync(agentOptions, () => {}),
+          shared: () => runMaxStateWriteTransaction(() => {}, { env: state.env }),
+          agent: () => openMaxAgentDatabase(agentOptions),
         })) {
           registerDetector(`forbidden-${name}-write`, async () => {
             await write();
@@ -289,8 +289,8 @@ it.each([
             finding("core/doctor/state-schema", /migration pending/iu, {
               fixHint: expect.stringContaining(
                 customStore
-                  ? "aurotrone --profile doctor-readonly-fixture doctor --fix"
-                  : "aurotrone doctor --fix",
+                  ? "max --profile doctor-readonly-fixture doctor --fix"
+                  : "max doctor --fix",
               ),
             }),
             finding(

@@ -2,7 +2,7 @@ import {
   defineControlUiPlugin,
   type ControlUiHost,
   type ControlUiViewContext,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import "./control-ui.css";
 
 type Incident = {

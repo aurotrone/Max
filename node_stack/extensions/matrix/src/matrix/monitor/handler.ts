@@ -1,21 +1,21 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   hasFinalInboundReplyDispatch,
   resolveInboundReplyDispatchCounts,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { ChannelIngressMonitorLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-inbound";
+import type { ChannelIngressMonitorLifecycle } from "max/plugin-sdk/channel-outbound";
 import {
   createReplyPrefixOptions,
   createTypingCallbacks,
   logTypingFailure,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { getAgentScopedMediaLocalRoots } from "max/plugin-sdk/media-local-roots";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "max/plugin-sdk/security-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { prepareMatrixReplyPayload } from "../../outbound.js";
 import { isPollEventType } from "../poll-types.js";
 import type { LocationMessageEventContent } from "../sdk.js";

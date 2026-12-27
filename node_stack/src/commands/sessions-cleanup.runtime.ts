@@ -11,7 +11,7 @@ import {
 } from "../config/sessions.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveMaintenanceConfig } from "../config/sessions/store-maintenance-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
 import { GatewayStateOwnerContentionError } from "../infra/gateway-state-owner.js";
 import { withActivatedPluginIds } from "../plugins/activation-context.js";
@@ -21,8 +21,8 @@ import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { readActiveAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+import { readActiveMaxAgentDatabaseLeasesReadOnly } from "../state/max-agent-db-lease-inspection.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/max-state-db-doctor-schema.js";
 import {
   DoctorSqliteMaintenanceLockUnavailableError,
   withDoctorSqliteMaintenanceLock,
@@ -30,7 +30,7 @@ import {
 
 type CleanupRunResult = Awaited<ReturnType<typeof runSessionsCleanup>>;
 
-function prepareCleanupHarnessOwners(config: AurotroneConfig, workspaceDir: string) {
+function prepareCleanupHarnessOwners(config: MaxConfig, workspaceDir: string) {
   const metadata = loadPluginMetadataSnapshot({ config, workspaceDir });
   const harnessOwners = metadata.plugins.flatMap((plugin) => {
     const runtime = plugin.activation?.onAgentHarnesses?.[0];
@@ -119,7 +119,7 @@ function warnUnavailableCleanupOwners(
 }
 
 export async function runLocalSessionsCleanup(
-  params: { cfg: AurotroneConfig; opts: SessionsCleanupOptions; targets: SessionStoreTarget[] },
+  params: { cfg: MaxConfig; opts: SessionsCleanupOptions; targets: SessionStoreTarget[] },
   runtime: RuntimeEnv,
 ): Promise<CleanupRunResult> {
   if (params.opts.dryRun) {
@@ -199,7 +199,7 @@ export async function runLocalSessionsCleanup(
       ),
       run: async (authority) => {
         const owner = (
-          await readActiveAurotroneAgentDatabaseLeasesReadOnly(
+          await readActiveMaxAgentDatabaseLeasesReadOnly(
             {},
             openDoctorStateSchemaReadAdmission,
           )
@@ -220,7 +220,7 @@ export async function runLocalSessionsCleanup(
     }
     const owner = await readActiveGatewayLockIdentity({ includeEmbedded: true });
     throw cleanupOwnerRefusal(
-      owner ? `Aurotrone process (PID ${owner.pid})` : "another Aurotrone process",
+      owner ? `Max process (PID ${owner.pid})` : "another Max process",
     );
   }
 }

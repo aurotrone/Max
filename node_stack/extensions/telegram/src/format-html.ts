@@ -1,5 +1,5 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createGraphemeChunkEndFinder } from "aurotrone/plugin-sdk/text-grapheme";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createGraphemeChunkEndFinder } from "max/plugin-sdk/text-grapheme";
 
 export function escapeTelegramHtml(text: string): string {
   if (!/[&<>]/.test(text)) {

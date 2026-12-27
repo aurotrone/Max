@@ -43,9 +43,9 @@ import type {
 import type { PluginInstanceExecution } from "./plugin-instance.types.js";
 import type { PluginKind } from "./plugin-kind.types.js";
 import type {
-  AurotronePluginGatewayRuntimeScopeSurface,
-  AurotronePluginHttpRouteAuth,
-  AurotronePluginHttpRouteUpgradeHandler,
+  MaxPluginGatewayRuntimeScopeSurface,
+  MaxPluginHttpRouteAuth,
+  MaxPluginHttpRouteUpgradeHandler,
 } from "./plugin-registration.types.js";
 import type { PluginProviderRegistration } from "./provider-plugin.types.js";
 import type {
@@ -73,8 +73,8 @@ type PluginRegistrationOwner = {
 };
 
 export type PluginToolRegistration = PluginRegistrationOwner & {
-  factory: import("./types.js").AurotronePluginToolFactory;
-  verifyRead?: import("./tool-types.js").AurotronePluginToolOptions["verifyRead"];
+  factory: import("./types.js").MaxPluginToolFactory;
+  verifyRead?: import("./tool-types.js").MaxPluginToolOptions["verifyRead"];
   contextVersion?: 2;
   names: string[];
   declaredNames?: ReadonlySet<string>;
@@ -94,11 +94,11 @@ export type PluginHttpRouteRegistration = {
   legacyListenerHandoffs?: PluginHttpRouteRegistration["legacyListeners"];
   pluginId?: string;
   path: string;
-  handler: import("./types.js").AurotronePluginHttpRouteHandler;
-  handleUpgrade?: AurotronePluginHttpRouteUpgradeHandler;
-  auth: AurotronePluginHttpRouteAuth;
-  match: import("./types.js").AurotronePluginHttpRouteMatch;
-  gatewayRuntimeScopeSurface?: AurotronePluginGatewayRuntimeScopeSurface;
+  handler: import("./types.js").MaxPluginHttpRouteHandler;
+  handleUpgrade?: MaxPluginHttpRouteUpgradeHandler;
+  auth: MaxPluginHttpRouteAuth;
+  match: import("./types.js").MaxPluginHttpRouteMatch;
+  gatewayRuntimeScopeSurface?: MaxPluginGatewayRuntimeScopeSurface;
   gatewayMethodDispatchAllowed?: boolean;
   nodeCapability?: {
     surface: string;
@@ -140,21 +140,21 @@ export type PluginAgentToolResultMiddlewareRegistration = PluginRegistrationOwne
 export type PluginServiceRegistration = PluginRegistrationOwner & {
   readonly id: string;
   service:
-    | import("./types.js").AurotronePluginService
-    | import("./types.js").AurotronePluginServiceV2
-    | import("./types.js").AurotronePluginServiceV3;
+    | import("./types.js").MaxPluginService
+    | import("./types.js").MaxPluginServiceV2
+    | import("./types.js").MaxPluginServiceV3;
   origin: PluginOrigin;
   trustedOfficialInstall?: boolean;
 };
 
 export type PluginGatewayDiscoveryServiceRegistration = PluginRegistrationOwner & {
   readonly id: string;
-  service: import("./types.js").AurotroneGatewayDiscoveryService;
+  service: import("./types.js").MaxGatewayDiscoveryService;
   instance?: PluginInstanceExecution;
 };
 
 export type PluginNodeHostCommandRegistration = PluginRegistrationOwner & {
-  command: import("./types.js").AurotronePluginNodeHostCommand;
+  command: import("./types.js").MaxPluginNodeHostCommand;
 };
 
 export type PluginWidgetPresenterRegistration = PluginRegistrationOwner & {
@@ -162,7 +162,7 @@ export type PluginWidgetPresenterRegistration = PluginRegistrationOwner & {
 };
 
 export type PluginCommandRegistration = PluginRegistrationOwner & {
-  command: import("./types.js").AurotronePluginCommandDefinition;
+  command: import("./types.js").MaxPluginCommandDefinition;
   trustedOwnerStatusExposure?: true;
 };
 
@@ -184,7 +184,7 @@ export type PluginRecord = {
   name: string;
   packageVersion?: string;
   version?: string;
-  builtWithAurotroneVersion?: string;
+  builtWithMaxVersion?: string;
   packageName?: string;
   description?: string;
   format?: PluginFormat;
@@ -272,7 +272,7 @@ export type PluginRegistry = {
   >[];
   sessionCatalogs: PluginOwnedProviderRegistration<SessionCatalogProvider>[];
   cliBackends: (PluginRegistrationOwner & {
-    builtWithAurotroneVersion?: string;
+    builtWithMaxVersion?: string;
     backend: import("./types.js").CliBackendPlugin;
   })[];
   embeddingProviders: PluginOwnedProviderRegistration<EmbeddingProviderAdapter>[];
@@ -352,19 +352,19 @@ export type PluginRegistry = {
   widgetPresenters: PluginWidgetPresenterRegistration[];
   mcpServerConnectionResolvers: PluginMcpServerConnectionResolverRegistration[];
   cliRegistrars: (PluginRegistrationOwner & {
-    register: import("./types.js").AurotronePluginCliRegistrar;
+    register: import("./types.js").MaxPluginCliRegistrar;
     parentPath: string[];
     commands: string[];
-    descriptors: import("./types.js").AurotronePluginCliRootCommandDescriptor[];
+    descriptors: import("./types.js").MaxPluginCliRootCommandDescriptor[];
   })[];
   reloads: Array<
     PluginRegistrationOwner & {
-      registration: import("./types.js").AurotronePluginReloadRegistration;
+      registration: import("./types.js").MaxPluginReloadRegistration;
     }
   >;
   nodeHostCommands: PluginNodeHostCommandRegistration[];
   nodeInvokePolicies: (PluginRegistrationOwner & {
-    policy: import("./types.js").AurotronePluginNodeInvokePolicy;
+    policy: import("./types.js").MaxPluginNodeInvokePolicy;
     pluginConfig?: Record<string, unknown>;
   })[];
   gatewayAccessPolicies: Array<PluginRegistrationOwner & { policy: PluginGatewayAccessPolicy }>;
@@ -376,7 +376,7 @@ export type PluginRegistry = {
   >;
   securityAuditCollectors: Array<
     PluginRegistrationOwner & {
-      collector: import("./types.js").AurotronePluginSecurityAuditCollector;
+      collector: import("./types.js").MaxPluginSecurityAuditCollector;
     }
   >;
   services: PluginServiceRegistration[];

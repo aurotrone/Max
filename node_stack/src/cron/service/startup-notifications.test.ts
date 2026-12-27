@@ -5,7 +5,7 @@ import {
   createDueIsolatedJob,
   setupCronRegressionFixtures,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../agent-id.js";
 import { readCronRunHistoryPageForTests } from "../run-history.test-support.js";
 import { loadCronStore, saveCronStore } from "../store.js";
@@ -44,7 +44,7 @@ it.each([
     }
     await saveCronStore(storePath, { version: 1, jobs: [job] });
     const storeKey = cronStoreKey(storePath);
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     const readEnabled = () =>
       database
         .prepare("SELECT enabled FROM cron_jobs WHERE store_key = ? AND job_id = ?")

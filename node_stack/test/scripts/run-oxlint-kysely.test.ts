@@ -9,7 +9,7 @@ import { installDistArtifactScripts } from "./dist-artifact-fixture.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const consumer = "src/state/consumer.ts";
 const coreConfig = "config/tsconfig/oxlint.core.json";
-const output = ".artifacts/kysely/aurotrone-state-db.generated.ts";
+const output = ".artifacts/kysely/max-state-db.generated.ts";
 
 function createLintFixture() {
   const root = tempDirs.make("oxlint-kysely-");
@@ -17,7 +17,7 @@ function createLintFixture() {
   fs.mkdirSync(file(".git"));
   installDistArtifactScripts(root, ["run-oxlint.mjs", "run-oxlint.mts", "run-oxlint-shards.mts"], {
     compiler: false,
-    dependencies: "tsx @aurotrone/fs-safe json5 p-map kysely oxlint oxlint-tsgolint".split(" "),
+    dependencies: "tsx @max/fs-safe json5 p-map kysely oxlint oxlint-tsgolint".split(" "),
   });
   fs.symlinkSync(
     path.resolve("node_modules/.bin"),
@@ -36,11 +36,11 @@ function createLintFixture() {
     "test/tsconfig/tsconfig.test.root.json": '{"extends":"../../tsconfig.json"}',
     ".oxlintrc.json":
       '{"plugins":["typescript"],"categories":{"correctness":"off"},"rules":{"typescript/no-redundant-type-constituents":"error"}}',
-    "src/state/aurotrone-state-schema.sql": schema,
-    "src/state/aurotrone-state-db.generated.ts":
-      'export type * from "../../.artifacts/kysely/aurotrone-state-db.generated.js";',
+    "src/state/max-state-schema.sql": schema,
+    "src/state/max-state-db.generated.ts":
+      'export type * from "../../.artifacts/kysely/max-state-db.generated.js";',
     [consumer]:
-      'import type { DB } from "./aurotrone-state-db.generated.js"; export type Row = DB["records"] | null;',
+      'import type { DB } from "./max-state-db.generated.js"; export type Row = DB["records"] | null;',
   })) {
     write(name, contents);
   }
@@ -61,10 +61,10 @@ function createLintFixture() {
         env: {
           ...process.env,
           CI: "false",
-          AUROTRONE_LINT_TOOL: "oxlint",
+          MAX_LINT_TOOL: "oxlint",
           GITHUB_ACTIONS: "false",
-          AUROTRONE_CI_STATIC_EVIDENCE: "0",
-          AUROTRONE_OXLINT_SKIP_PREPARE: "0",
+          MAX_CI_STATIC_EVIDENCE: "0",
+          MAX_OXLINT_SKIP_PREPARE: "0",
           ...env,
         },
       }),
@@ -113,7 +113,7 @@ describe("typed lint Kysely prerequisites", () => {
     ({ args, invalid = false }) => {
       const fixture = createLintFixture();
       if (invalid) {
-        fixture.write("src/state/aurotrone-state-schema.sql", "not valid SQL");
+        fixture.write("src/state/max-state-schema.sql", "not valid SQL");
         fixture.write(consumer, "export const valid = true;\n");
       }
       const result = fixture.run(args);
@@ -164,7 +164,7 @@ if (${failPreparation}) process.exitCode = 3;
           "--extension-stripe=2/2",
           "--threads=1",
         ],
-        { AUROTRONE_LOCAL_CHECK: "0" },
+        { MAX_LOCAL_CHECK: "0" },
       );
       expect(result.status, result.stdout + result.stderr).toBe(failPreparation ? 3 : 1);
       expect(fixture.read("preparations.txt")).toBe("prepared\n");
@@ -209,7 +209,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         "--extension-stripe=2/2",
         "--threads=1",
       ],
-      { AUROTRONE_LOCAL_CHECK: "0" },
+      { MAX_LOCAL_CHECK: "0" },
     );
     expect(result.status, result.stdout + result.stderr).toBe(1);
     expect(fixture.read("lint-calls.txt")).toBe("ran\n");
@@ -251,7 +251,7 @@ import { runDistArtifactChild } from "./scripts/lib/dist-artifact-ownership.mts"
 process.exitCode = await runDistArtifactChild(process.cwd(), resolve("invoke.mts"));
 `,
       ],
-      { AUROTRONE_LOCAL_CHECK: "0" },
+      { MAX_LOCAL_CHECK: "0" },
     );
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(fixture.read("lint-calls.txt")).toBe("ran\nran\n");
@@ -260,13 +260,13 @@ process.exitCode = await runDistArtifactChild(process.cwd(), resolve("invoke.mts
 
   it("leaves preparation to skip-prepare callers and skips syntax-only and metadata commands", () => {
     const fixture = createLintFixture();
-    const skipped = fixture.run(direct, { AUROTRONE_OXLINT_SKIP_PREPARE: "1" });
+    const skipped = fixture.run(direct, { MAX_OXLINT_SKIP_PREPARE: "1" });
     expect(skipped.status, skipped.stdout + skipped.stderr).toBe(1);
     expect(skipped.stdout).toContain("no-redundant-type-constituents");
     for (const args of [
       ["scripts/run-oxlint.mjs", "--version"],
-      [...direct, "--aurotrone-focused-config"],
-      [...striped, "--aurotrone-focused-config"],
+      [...direct, "--max-focused-config"],
+      [...striped, "--max-focused-config"],
     ]) {
       const result = fixture.run(args);
       expect(result.status, result.stdout + result.stderr).toBe(0);

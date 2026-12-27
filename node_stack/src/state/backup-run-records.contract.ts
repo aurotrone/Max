@@ -1,12 +1,12 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   BackupRunRecord,
   BackupRunLocation,
   BackupRunRetention,
 } from "../../packages/gateway-protocol/src/schema/backup.js";
 import { truncateOptionalText } from "../shared/text-truncate.js";
-import type { DB as AurotroneStateDatabase } from "./aurotrone-state-db.generated.js";
+import type { DB as MaxStateDatabase } from "./max-state-db.generated.js";
 
 export type {
   BackupRunRecord,
@@ -68,7 +68,7 @@ function parseRetention(value: unknown): BackupRunRetention | undefined {
 }
 
 export function parseBackupRun(
-  row: AurotroneStateDatabase["backup_runs"],
+  row: MaxStateDatabase["backup_runs"],
 ): BackupRunRecord | undefined {
   if (row.status !== "ok" && row.status !== "failed") {
     return undefined;

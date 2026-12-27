@@ -190,12 +190,12 @@ export async function runHandlerBoundaryProof() {
 }
 
 async function createFixturePlugin() {
-  // aurotrone-temp-dir: standalone producer removes this fixture root in its finally block
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cached-health-tool-"));
+  // max-temp-dir: standalone producer removes this fixture root in its finally block
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-cached-health-tool-"));
   const pluginDir = path.join(root, FIXTURE_PLUGIN_ID);
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,

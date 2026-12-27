@@ -7,7 +7,7 @@ import { testState } from "./test-helpers.runtime-state.js";
 
 installGatewayTestHooks({ scope: "suite" });
 
-const READ_SCOPE_HEADER = { "x-aurotrone-scopes": "operator.read" };
+const READ_SCOPE_HEADER = { "x-max-scopes": "operator.read" };
 
 let startGatewayServer: typeof import("./server.js").startGatewayServer;
 let enabledServer: Awaited<ReturnType<typeof startOpenAiCompatGatewayServer>>;
@@ -56,11 +56,11 @@ async function modelIds(response: Promise<Response>) {
 describe("OpenAI-compatible models HTTP API (e2e)", () => {
   it("serves /v1/models without trusting malformed Host headers", async () => {
     const ids = await modelIds(getModels("/v1/models", { Host: "[" }));
-    expect(ids).toEqual(expect.arrayContaining(["aurotrone", "aurotrone/default"]));
-    expect(ids?.every((id) => typeof id === "string" && id.startsWith("aurotrone"))).toBe(true);
+    expect(ids).toEqual(expect.arrayContaining(["max", "max/default"]));
+    expect(ids?.every((id) => typeof id === "string" && id.startsWith("max"))).toBe(true);
   });
 
-  it.each(["aurotrone%2Fnonexistent", "aurotrone:nonexistent"])(
+  it.each(["max%2Fnonexistent", "max:nonexistent"])(
     "rejects unknown agent %s",
     async (model) => {
       const res = await getModels(`/v1/models/${model}`);
@@ -70,11 +70,11 @@ describe("OpenAI-compatible models HTTP API (e2e)", () => {
   );
 
   it.each([
-    ["aurotrone:main", "aurotrone/main"],
-    ["agent:main", "aurotrone/main"],
-    ["Aurotrone%2FMain", "aurotrone/main"],
-    ["AUROTRONE", "aurotrone"],
-    ["Aurotrone%2FDefault", "aurotrone/default"],
+    ["max:main", "max/main"],
+    ["agent:main", "max/main"],
+    ["Max%2FMain", "max/main"],
+    ["MAX", "max"],
+    ["Max%2FDefault", "max/default"],
   ])("resolves accepted alias %s to listed model %s", async (pathId, listedId) => {
     const res = await getModels(`/v1/models/${pathId}`);
     expect(res.status).toBe(200);
@@ -87,11 +87,11 @@ describe("OpenAI-compatible models HTTP API (e2e)", () => {
         ownership: "explicit",
         entries: { main: {}, research: {} },
       };
-      expect(await modelIds(getModels("/v1/models"))).toContain("aurotrone/default");
+      expect(await modelIds(getModels("/v1/models"))).toContain("max/default");
 
-      const detail = await getModels("/v1/models/aurotrone%2Fdefault");
+      const detail = await getModels("/v1/models/max%2Fdefault");
       expect(detail.status).toBe(200);
-      await expect(detail.json()).resolves.toMatchObject({ id: "aurotrone/default" });
+      await expect(detail.json()).resolves.toMatchObject({ id: "max/default" });
     } finally {
       testState.agentsConfig = undefined;
     }
@@ -99,10 +99,10 @@ describe("OpenAI-compatible models HTTP API (e2e)", () => {
 
   it.each([
     ["operator.sessions.read", "/v1/models"],
-    ["operator.sessions.read", "/v1/models/aurotrone"],
+    ["operator.sessions.read", "/v1/models/max"],
     ["", "/v1/models"],
   ])("rejects scope '%s' for %s", async (scope, pathname) => {
-    const res = await getModels(pathname, { "x-aurotrone-scopes": scope });
+    const res = await getModels(pathname, { "x-max-scopes": scope });
     expect(res.status).toBe(403);
     await expect(res.json()).resolves.toHaveProperty("error.details.missingScope", "operator.read");
   });
@@ -146,10 +146,10 @@ describe("OpenAI-compatible models HTTP API (e2e)", () => {
       const response = fetch(`http://127.0.0.1:${port}/v1/models`, {
         headers: {
           authorization: "Bearer secret",
-          "x-aurotrone-scopes": "operator.approvals",
+          "x-max-scopes": "operator.approvals",
         },
       });
-      expect(await modelIds(response)).toContain("aurotrone/default");
+      expect(await modelIds(response)).toContain("max/default");
     } finally {
       await server.close({ reason: "models token auth compat test done" });
     }

@@ -1,4 +1,4 @@
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type { ActiveMediaModel } from "../../packages/media-understanding-common/src/active-model.js";
 import type {
   ImageDescriptionResult,
@@ -6,14 +6,14 @@ import type {
   RunMediaUnderstandingFileResult,
   StructuredExtractionResult,
 } from "../../packages/media-understanding-common/src/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { StructuredExtractionRequest } from "./provider-types.js";
 
 export type RunMediaUnderstandingFileParams = {
   capability: "image" | "audio" | "video";
   filePath: string;
   mediaUrl?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -78,7 +78,7 @@ export type TranscribeAudioFileParams = DescribeVideoFileParams & {
 
 export type MediaUnderstandingRuntime = {
   resolveAudioInputBudget: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
   }) => Promise<{ enabled: false } | { enabled: true; maxBytes: number }>;
   runMediaUnderstandingFile: (
     params: RunMediaUnderstandingFileParams,

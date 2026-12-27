@@ -289,7 +289,7 @@ if (values.child) {
   const output = path.resolve(values.output);
   mkdirSync(output, { recursive: true });
   const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-  assert.equal(fixture.format, "aurotrone-team-shape-v1");
+  assert.equal(fixture.format, "max-team-shape-v1");
   assert.equal(fixture.sessionCount, 5000);
   const clients = integer(values.clients, "--clients");
   const keyCount = integer(values.keys, "--keys");
@@ -307,13 +307,13 @@ if (values.child) {
     !turnEvery || (mockPort && mockPort <= 65535 && mockPort !== port),
     "Mixed turns require a distinct --mock-port >= 40000",
   );
-  const env = createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+  const env = createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
     startupTrace: false,
     caseEnv: {
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_HOME: path.join(root, "home"),
+      MAX_STATE_DIR: root,
+      MAX_HOME: path.join(root, "home"),
       TMPDIR: path.join(root, "tmp"),
-      AUROTRONE_SKIP_CHANNELS: "1",
+      MAX_SKIP_CHANNELS: "1",
     },
   });
   const log = createWriteStream(path.join(output, "gateway.log"));
@@ -485,7 +485,7 @@ if (values.child) {
   }
   try {
     if (turnEvery) {
-      const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+      const config = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
       assert.equal(
         config.models?.providers?.openai?.baseUrl,
         `http://127.0.0.1:${mockPort}/v1`,

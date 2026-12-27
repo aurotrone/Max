@@ -1,17 +1,17 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import type { GatewayClientInfo } from "../../packages/gateway-protocol/src/client-info.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAuthenticatedDeviceTokenIdentity } from "../infra/device-pairing-identity.js";
 import { loadPairedDevicePairingStoreRecordReadOnly } from "../infra/device-pairing-store-readonly.js";
 import { persistDevicePairingStoreState } from "../infra/device-pairing-store.js";
 import type { PairedDevice } from "../infra/device-pairing.types.js";
 import type { GatewayAccessGrantRef } from "../plugins/gateway-access-policy.types.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -67,7 +67,7 @@ export async function createOperatorRecoveryFixture(params: {
   stateDir: string;
   context: GatewayRequestContext;
   profileId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   sessionId?: string;
@@ -82,12 +82,12 @@ export async function createOperatorRecoveryFixture(params: {
   clientInfo?: Pick<GatewayClientInfo, "id" | "mode">;
   localOperator?: boolean;
   sourceIngress?: "control-ui" | "internal";
-  aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
+  maxIdPrincipal?: import("./max-id/tunnel-principal.js").MaxIdTunnelPrincipal;
 }) {
   let config = params.config;
   const trustedProxyUser =
     params.trustedProxyUser ??
-    (params.tokenlessDevice && !params.aurotroneIdPrincipal ? "fixture-proxy-operator" : undefined);
+    (params.tokenlessDevice && !params.maxIdPrincipal ? "fixture-proxy-operator" : undefined);
   if (trustedProxyUser && !config.gateway?.auth) {
     config = {
       ...config,
@@ -108,14 +108,14 @@ export async function createOperatorRecoveryFixture(params: {
     scopes: params.scopes ?? ["operator.admin"],
   });
   client.connect.client.id =
-    params.clientInfo?.id ?? (params.sourceIngress === "internal" ? "cli" : "aurotrone-control-ui");
+    params.clientInfo?.id ?? (params.sourceIngress === "internal" ? "cli" : "max-control-ui");
   client.connect.client.mode =
     params.clientInfo?.mode ?? (params.sourceIngress === "internal" ? "cli" : "webchat");
   client.internal = {
     authenticatedOperator: true,
-    ...(params.aurotroneIdPrincipal ? { aurotroneIdPrincipal: params.aurotroneIdPrincipal } : {}),
+    ...(params.maxIdPrincipal ? { maxIdPrincipal: params.maxIdPrincipal } : {}),
     ...(params.localOperator ? { isLocalClient: true } : {}),
-    ...(client.connect.client.id === "aurotrone-control-ui" &&
+    ...(client.connect.client.id === "max-control-ui" &&
     client.connect.scopes?.includes("operator.admin")
       ? { controlUiAdmin: true }
       : {}),
@@ -123,7 +123,7 @@ export async function createOperatorRecoveryFixture(params: {
   client.authPolicy = captureGatewayAuthPolicy(config, {
     role: "operator",
     authMethod:
-      params.tokenlessDevice || params.aurotroneIdPrincipal || params.trustedProxyUser
+      params.tokenlessDevice || params.maxIdPrincipal || params.trustedProxyUser
         ? "trusted-proxy"
         : "token",
     verifiedIdentity: trustedProxyUser,
@@ -208,7 +208,7 @@ export async function createOperatorRecoveryFixture(params: {
     sourceAuthority,
     snapshot,
     assertCurrent,
-    setConfig: (next: AurotroneConfig) => {
+    setConfig: (next: MaxConfig) => {
       config = next;
     },
     retire: () => {
@@ -231,7 +231,7 @@ export function withRecovery(
   ) => Promise<void>,
   overrides: Partial<Parameters<typeof createOperatorRecoveryFixture>[0]> = {},
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  return withMaxTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const profile = ensureProfileForEmail("recovery@example.test");
     await run(
       await recoveryFixture(stateDir, profile.id, { device: pairedOperator(), ...overrides }),

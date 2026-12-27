@@ -1,4 +1,4 @@
-import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelSetupEntry } from "max/plugin-sdk/channel-entry-contract";
 import { registerZalouserRuntimeLifecycle } from "./src/session-runtime.js";
 
 export default defineBundledChannelSetupEntry({

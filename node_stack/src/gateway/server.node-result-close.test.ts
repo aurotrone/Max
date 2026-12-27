@@ -139,7 +139,7 @@ async function seedActiveDevicePlacement(nodeId: string): Promise<void> {
       sharedHost: true,
       bootstrapReceipt: {
         bundleHash: RUNNER_BUNDLE_HASH,
-        aurotroneVersion: "2026.8.19",
+        maxVersion: "2026.8.19",
         protocolFeatures: [
           WORKER_EXECUTION_CONTEXT_PROTOCOL_FEATURE,
           WORKER_EXECUTION_AUTHORITY_PROTOCOL_FEATURE,
@@ -282,14 +282,14 @@ test.each([
 });
 
 test("publishes an offline device row on socket close without a session-list reload", async () => {
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("runner availability proof requires the isolated Gateway state directory");
   }
   testState.sessionStorePath = path.join(stateDir, "runner-socket-close-sessions.json");
   const pairedNode = await pairNode("runner-availability-close", []);
 
-  const { port, server } = await withEnvAsync({ AUROTRONE_TEST_MINIMAL_GATEWAY: undefined }, () =>
+  const { port, server } = await withEnvAsync({ MAX_TEST_MINIMAL_GATEWAY: undefined }, () =>
     startServer("secret"),
   );
   const url = `ws://127.0.0.1:${port}`;

@@ -1,5 +1,5 @@
-import type { TranscriptSessionSummary } from "@aurotrone/gateway-protocol";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import type { TranscriptSessionSummary } from "@max/gateway-protocol";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import type { JSX } from "@solidjs/web";
 import {
   Errored,
@@ -276,7 +276,7 @@ function Library(props: TranscriptsViewProps) {
                   </h2>
                   <p>{t("transcripts.emptyHint")}</p>
                   <a
-                    href="https://docs.aurotrone.ai/cli/transcripts"
+                    href="https://docs.max.ai/cli/transcripts"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -612,7 +612,7 @@ export function TranscriptsView(props: TranscriptsViewProps) {
     <section class="transcripts-workspace">
       <HubPageHeader
         active="meetings"
-        docsUrl="https://docs.aurotrone.ai/cli/transcripts"
+        docsUrl="https://docs.max.ai/cli/transcripts"
         actions={
           phone() ? (
             <FloatingHeaderActions fallback={pageMenu()}>{pageMenu()}</FloatingHeaderActions>

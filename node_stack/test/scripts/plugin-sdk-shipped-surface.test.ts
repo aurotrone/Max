@@ -9,13 +9,13 @@ import {
 import type { PluginCompatRecord } from "../../src/plugins/compat/types.js";
 
 const inventory: PluginSdkShippedSurface = {
-  schema: "aurotrone.plugin-sdk-shipped-surface/v1",
+  schema: "max.plugin-sdk-shipped-surface/v1",
   release: "v2026.9.8",
   commit: "f".repeat(40),
   entrypoints: { messaging: ["receive", "send"] },
 };
 const now = "2026-10-02";
-const surface = "aurotrone/plugin-sdk/messaging";
+const surface = "max/plugin-sdk/messaging";
 const missingName = new Map([["messaging", ["receive"]]]);
 const record: PluginCompatRecord = {
   code: "fixture.messaging",
@@ -53,7 +53,7 @@ describe("shipped Plugin SDK removal authorization", () => {
     ["bare name", { surfaces: ["send"], removeAfter: "2026-10-01" }],
     [
       "different entrypoint",
-      { surfaces: ["aurotrone/plugin-sdk/other.send"], removeAfter: "2026-10-01" },
+      { surfaces: ["max/plugin-sdk/other.send"], removeAfter: "2026-10-01" },
     ],
   ] satisfies [string, Partial<PluginCompatRecord>][])(
     "does not authorize removal with %s",

@@ -16,7 +16,7 @@ async function fixture(
   ],
   bindings: Partial<AgentSelectElement> = {},
 ) {
-  const select = document.createElement("aurotrone-agent-select");
+  const select = document.createElement("max-agent-select");
   Object.assign(select, { value, options }, bindings);
   document.body.append(select);
   await select.updateComplete;

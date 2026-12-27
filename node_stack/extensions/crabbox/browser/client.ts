@@ -1,5 +1,5 @@
-import type { EnvironmentsListResult, ToolsInvokeResult } from "@aurotrone/gateway-protocol";
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import type { EnvironmentsListResult, ToolsInvokeResult } from "@max/gateway-protocol";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
 import {
   extractCandidateProviders,
   listAcrossProviders,

@@ -28,7 +28,7 @@ export type SessionTranscriptHydrationCaller =
   | "subagent-model";
 
 const context = new AsyncContext<SessionTranscriptHydrationCaller>(
-  Symbol.for("aurotrone.sessionTranscriptHydrationCaller"),
+  Symbol.for("max.sessionTranscriptHydrationCaller"),
 );
 
 export function getSessionTranscriptHydrationCaller(

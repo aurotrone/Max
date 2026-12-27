@@ -13,7 +13,7 @@ export type ContextGroup<Key = string> = {
     | "execution-project"
     | "personal"
     | "other"
-    | "aurotrone"
+    | "max"
     | "mcp"
     | "client"
     | "unknown-tools"
@@ -50,7 +50,7 @@ export function buildDeferredContextGroups(report: SessionSystemPromptReport): C
 function toolGroups(
   tools: Array<{
     name: string;
-    source?: "aurotrone" | "mcp" | "client";
+    source?: "max" | "mcp" | "client";
     sourceName?: string;
     serverName?: string;
     schemaChars: number | null;

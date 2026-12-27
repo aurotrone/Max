@@ -54,7 +54,7 @@ describe("Template Add CLI state ownership", () => {
   let result: GatewayTemplateAddApplyResult;
 
   beforeEach(async () => {
-    root = path.dirname(process.env.AUROTRONE_STATE_DIR!);
+    root = path.dirname(process.env.MAX_STATE_DIR!);
     source = path.join(root, "AURO.md");
     output.length = 0;
     applied = [];
@@ -63,7 +63,7 @@ describe("Template Add CLI state ownership", () => {
       { packageName: "@acme/demo", latestVersion: "1.2.3" },
     ];
     plan = {
-      schemaVersion: "aurotrone.templatesGatewayPlan.v1",
+      schemaVersion: "max.templatesGatewayPlan.v1",
       operation: "add",
       planIntegrity: "reviewed-plan",
       target: { agentId: "demo" },
@@ -106,14 +106,14 @@ describe("Template Add CLI state ownership", () => {
 
   it("rejects an explicitly empty agent ID through the live owner without creating an agent", async () => {
     await fs.writeFile(
-      process.env.AUROTRONE_CONFIG_PATH!,
+      process.env.MAX_CONFIG_PATH!,
       JSON.stringify({ gateway: { controlUi: { experimental: { templates: true } } } }),
     );
     await fixture.startOwner();
     Object.assign(fixture.config.gateway, { controlUi: { experimental: { templates: true } } });
     await fs.writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "@proof/demo", version: "1.0.0", aurotrone: { template: "AURO.md" } }),
+      JSON.stringify({ name: "@proof/demo", version: "1.0.0", max: { template: "AURO.md" } }),
     );
     Object.assign(fixture.handlers, templatesAddHandlers);
     const before = await snapshotTree(root);
@@ -125,7 +125,7 @@ describe("Template Add CLI state ownership", () => {
 
   it("routes local Add through the live owner while preview stays read-only", async () => {
     await fs.writeFile(
-      process.env.AUROTRONE_CONFIG_PATH!,
+      process.env.MAX_CONFIG_PATH!,
       JSON.stringify({ gateway: { controlUi: { experimental: { templates: true } } } }),
     );
     await fixture.startOwner();
@@ -176,7 +176,7 @@ describe("Template Add CLI state ownership", () => {
       env: { STATUSPAGE_TOKEN: "${STATUSPAGE_TOKEN}" },
     };
     await fs.writeFile(
-      process.env.AUROTRONE_CONFIG_PATH!,
+      process.env.MAX_CONFIG_PATH!,
       JSON.stringify({
         gateway: { controlUi: { experimental: { templates: true } } },
         mcp: { servers: { statuspage } },

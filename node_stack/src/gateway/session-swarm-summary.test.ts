@@ -11,8 +11,8 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { buildGatewaySessionSnapshot } from "./session-event-payload.js";
@@ -48,10 +48,10 @@ function collector(index: number, overrides: Partial<SubagentRunRecord> = {}): S
 async function withCollectors(
   runs: SubagentRunRecord[],
   run: () => Promise<void>,
-  config: AurotroneConfig = cfg,
+  config: MaxConfig = cfg,
 ) {
   await withStateDirEnv("session-swarm-summary-", async () => {
-    await withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
+    await withEnvAsync({ MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
       setRuntimeConfigSnapshot(config);
       saveSubagentRegistryToSqlite(new Map(runs.map((entry) => [entry.runId, entry])));
       await run();
@@ -60,7 +60,7 @@ async function withCollectors(
 }
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearSubagentRunsReadCacheForTest();
   clearRuntimeConfigSnapshot();
 });

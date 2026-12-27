@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { buildChildEnv } from "../../scripts/ci-run-node-test-shard.mts";
 import { createChangedNodeTestShards } from "../../scripts/lib/ci-changed-node-test-plan.mts";
@@ -97,13 +97,13 @@ it("retains the original eligible denominator across selected subsets and runtim
 });
 
 it("separates scenario identity from worker-only split profiles", () => {
-  const first = nodeTestVolumeEnvironment({ AUROTRONE_VITEST_MAX_WORKERS: "8", SCENARIO: "a" }, [
+  const first = nodeTestVolumeEnvironment({ MAX_VITEST_MAX_WORKERS: "8", SCENARIO: "a" }, [
     "SCENARIO",
   ]);
-  const split = nodeTestVolumeEnvironment({ AUROTRONE_VITEST_MAX_WORKERS: "2", SCENARIO: "a" }, [
+  const split = nodeTestVolumeEnvironment({ MAX_VITEST_MAX_WORKERS: "2", SCENARIO: "a" }, [
     "SCENARIO",
   ]);
-  const other = nodeTestVolumeEnvironment({ AUROTRONE_VITEST_MAX_WORKERS: "2", SCENARIO: "b" }, [
+  const other = nodeTestVolumeEnvironment({ MAX_VITEST_MAX_WORKERS: "2", SCENARIO: "b" }, [
     "SCENARIO",
   ]);
   expect(first.semantic).toBe(split.semantic);
@@ -115,7 +115,7 @@ it("separates scenario identity from worker-only split profiles", () => {
   const original = nodeTestVolumeEnvironment({ NODE_OPTIONS: scenarioOptions });
   const resources = nodeTestVolumeEnvironment({
     NODE_OPTIONS: withHeap,
-    AUROTRONE_VITEST_WORKER_CACHE: "1",
+    MAX_VITEST_WORKER_CACHE: "1",
   });
   expect(resources.semantic).toBe(original.semantic);
   expect(resources.admitted).not.toBe(original.admitted);
@@ -131,7 +131,7 @@ const planFiles = (
 ];
 
 it("projects selected owners when unrelated work exceeds full-plan capacity", () => {
-  withEnv({ AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" }, () => {
+  withEnv({ MAX_CI_TEST_RUNTIME_POLICY: "node" }, () => {
     const target = "src/config/config-startup-corpus.test.ts";
     const options = {
       runnerBackend: "blacksmith",
@@ -312,8 +312,8 @@ it("retains canonical capacity and exact scope for a compact selection", () => {
           : "blacksmith-32vcpu-ubuntu-2404",
       );
       expect(
-        group.env?.AUROTRONE_VITEST_MAX_WORKERS ??
-          job.env?.AUROTRONE_VITEST_MAX_WORKERS ??
+        group.env?.MAX_VITEST_MAX_WORKERS ??
+          job.env?.MAX_VITEST_MAX_WORKERS ??
           String(group.fallbackMaxWorkers ?? (job.planConcurrency === 2 ? 2 : undefined)),
         `${job.checkName}/${group.shard_name}`,
       ).toBe("2");
@@ -416,7 +416,7 @@ it.each(["noncompact", "pull-request", "push", "selected", "changed"] as const)(
     expect(planFiles(hosted)).toEqual([preparedWorkspace]);
     expect(hosted.runner).toBe("ubuntu-24.04");
     expect(hosted.cpuBudget).toBe(original.runner === "blacksmith-32vcpu-ubuntu-2404" ? 8 : 2);
-    expect(hosted.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+    expect(hosted.env?.MAX_VITEST_MAX_WORKERS).toBe("2");
     expect(hosted.planConcurrency).toBe(1);
     expect(hosted.timeoutMinutes).toBe(original.timeoutMinutes);
     expect(hosted.pretestBuildMode).toBe(original.pretestBuildMode);
@@ -501,14 +501,14 @@ it("keeps singleton replacement and mixed workspace extraction within the existi
     ["8", "2"],
   ] as const) {
     const parents = source.map((job) =>
-      Object.assign({}, job, { env: { AUROTRONE_VITEST_MAX_WORKERS: inherited } }),
+      Object.assign({}, job, { env: { MAX_VITEST_MAX_WORKERS: inherited } }),
     );
     const rows = routeBoatNodeTestJobs(parents);
     expect(
-      rows.find((job) => job.runner === "ubuntu-24.04")?.env?.AUROTRONE_VITEST_MAX_WORKERS,
+      rows.find((job) => job.runner === "ubuntu-24.04")?.env?.MAX_VITEST_MAX_WORKERS,
     ).toBe(expected);
     expect(
-      rows.find((job) => job.runner.startsWith("boat"))?.env?.AUROTRONE_VITEST_MAX_WORKERS,
+      rows.find((job) => job.runner.startsWith("boat"))?.env?.MAX_VITEST_MAX_WORKERS,
     ).toBe(inherited);
   }
 });
@@ -580,12 +580,12 @@ it("shares selected serial setup within the shortest contributing timeout", () =
         name: group.shard_name,
         plan: { ...group, includePatterns: undefined },
       };
-      expect(buildChildEnv(entry, job.env ?? {}, ".", 0).AUROTRONE_VITEST_MAX_WORKERS).toBe(
+      expect(buildChildEnv(entry, job.env ?? {}, ".", 0).MAX_VITEST_MAX_WORKERS).toBe(
         group.configs.includes("test/vitest/vitest.gateway-methods.config.ts") ? "4" : "2",
       );
       expect(
-        buildChildEnv(entry, { ...job.env, AUROTRONE_VITEST_MAX_WORKERS: "2" }, ".", 0)
-          .AUROTRONE_VITEST_MAX_WORKERS,
+        buildChildEnv(entry, { ...job.env, MAX_VITEST_MAX_WORKERS: "2" }, ".", 0)
+          .MAX_VITEST_MAX_WORKERS,
       ).toBe("2");
       const timing = expectDefined(
         parseCompactSplitTimingKey(group.timing_key!),
@@ -616,7 +616,7 @@ describe("startup corpus coverage", () => {
     requiresDist: false,
     runner: "ubuntu-24.04",
     includePatterns: files,
-    env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+    env: { MAX_VITEST_MAX_WORKERS: "2" },
   };
   it("certifies only the selected tier and directly edited startup cells", () => {
     const regular = "src/config/config-startup-corpus.test.ts";
@@ -647,7 +647,7 @@ describe("startup corpus coverage", () => {
     { label: "different config", groups: [{ ...group, configs: ["vitest.config.ts"] }] },
     {
       label: "native shard",
-      groups: [{ ...group, env: { AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: '["--shard=1/2"]' } }],
+      groups: [{ ...group, env: { MAX_NODE_TEST_VITEST_ARGS_JSON: '["--shard=1/2"]' } }],
     },
     { label: "target precedence", groups: [group], targets: files.slice(0, 1) },
     { label: "non-admitted dist row", groups: [group], requiresDist: true },

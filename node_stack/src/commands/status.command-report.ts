@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   buildPairingConnectRecoveryTitle,
   describePairingConnectRequirement,
@@ -140,17 +140,17 @@ export async function buildStatusCommandReportLines(
       suppressionNotices.forEach(appendFinding);
     }
     securityAuditLines.push(
-      theme.muted(`Full report: ${formatCliCommand("aurotrone security audit")}`),
+      theme.muted(`Full report: ${formatCliCommand("max security audit")}`),
     );
     securityAuditLines.push(
-      theme.muted(`Deep check: ${formatCliCommand("aurotrone security audit --deep")}`),
+      theme.muted(`Deep check: ${formatCliCommand("max security audit --deep")}`),
     );
   } else {
     securityAuditLines = [
       theme.muted(
-        `Skipped in fast status. Full report: ${formatCliCommand("aurotrone security audit")}`,
+        `Skipped in fast status. Full report: ${formatCliCommand("max security audit")}`,
       ),
-      theme.muted(`Deep check: ${formatCliCommand("aurotrone status --deep")}`),
+      theme.muted(`Deep check: ${formatCliCommand("max status --deep")}`),
     ];
   }
   const width = params.tableWidth;
@@ -182,12 +182,12 @@ export async function buildStatusCommandReportLines(
         ...(params.pairingRecovery.requestId
           ? [
               theme.muted(
-                `Recovery: ${formatCliCommand(`aurotrone devices approve ${params.pairingRecovery.requestId}`)}`,
+                `Recovery: ${formatCliCommand(`max devices approve ${params.pairingRecovery.requestId}`)}`,
               ),
             ]
           : []),
-        theme.muted(`Fallback: ${formatCliCommand("aurotrone devices approve --latest")}`),
-        theme.muted(`Inspect: ${formatCliCommand("aurotrone devices list")}`),
+        theme.muted(`Fallback: ${formatCliCommand("max devices approve --latest")}`),
+        theme.muted(`Inspect: ${formatCliCommand("max devices list")}`),
       ]
     : [];
   const mismatches = params.summary.sessions.recent.filter((sess) => {
@@ -218,7 +218,7 @@ export async function buildStatusCommandReportLines(
       `  Session selected: ${selected}`,
       reasonLine,
       clearLine,
-      "  Docs: https://docs.aurotrone.ai/concepts/models#selection-source-and-fallback-strictness",
+      "  Docs: https://docs.max.ai/concepts/models#selection-source-and-fallback-strictness",
     );
   }
   if (mismatches.length > 3) {
@@ -334,24 +334,24 @@ export async function buildStatusCommandReportLines(
   const usageLines = params.usageLines;
   const updateHint = formatUpdateAvailableHint(params.surface.update);
   const footerLines = [
-    "FAQ: https://docs.aurotrone.ai/help/faq",
-    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
-    "Support: https://community.aurotrone.ai/",
+    "FAQ: https://docs.max.ai/help/faq",
+    "Troubleshooting: https://docs.max.ai/help/troubleshooting",
+    "Support: https://community.max.ai/",
     ...(updateHint ? ["", theme.warn(updateHint)] : []),
     "Next steps:",
-    `  Need to share?      ${formatCliCommand("aurotrone status --all")}`,
-    `  Need to debug live? ${formatCliCommand("aurotrone logs --follow")}`,
+    `  Need to share?      ${formatCliCommand("max status --all")}`,
+    `  Need to debug live? ${formatCliCommand("max logs --follow")}`,
     params.surface.nodeOnlyGateway
-      ? `  Need node service?  ${formatCliCommand("aurotrone node status")}`
+      ? `  Need node service?  ${formatCliCommand("max node status")}`
       : params.surface.gatewayProbe?.startupPhase
-        ? `  Retry after startup: ${formatCliCommand("aurotrone status --deep")}`
+        ? `  Retry after startup: ${formatCliCommand("max status --deep")}`
         : params.surface.gatewayReachable
-          ? `  Need to test channels? ${formatCliCommand("aurotrone status --deep")}`
-          : `  Fix reachability first: ${formatCliCommand("aurotrone gateway probe")}`,
+          ? `  Need to test channels? ${formatCliCommand("max status --deep")}`
+          : `  Fix reachability first: ${formatCliCommand("max gateway probe")}`,
   ];
 
   const lines: string[] = [];
-  lines.push(theme.heading("Aurotrone status"));
+  lines.push(theme.heading("Max status"));
 
   const report = {
     lines,

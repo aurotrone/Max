@@ -8,7 +8,7 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   stageSessionPendingInput,
@@ -33,8 +33,8 @@ vi.mock("./session-history-eviction.js", () => ({ kickSessionHistoryDiskBudgetMa
 const delivery = vi.hoisted(() => ({
   afterCommit: undefined as ((type: string) => void) | undefined,
 }));
-vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-execution.js")>();
+vi.mock("../../state/max-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/max-agent-execution.js")>();
   const { decorateSessionExecutionCaptures } =
     await import("./session-execution-delivery.test-support.js");
   return {
@@ -73,7 +73,7 @@ function fixture() {
 }
 
 function withFixture(run: (f: ReturnType<typeof fixture>) => Promise<void>) {
-  return withAurotroneTestState({ scenario: "minimal" }, () => run(fixture()));
+  return withMaxTestState({ scenario: "minimal" }, () => run(fixture()));
 }
 
 const resetFault = useSqliteWorkerFault([
@@ -578,7 +578,7 @@ it("evaluates the latest-assistant predicate against earlier writes in the same 
       role: "assistant",
       content: [{ type: "text", text: "already appended" }],
       stopReason: "stop",
-      __aurotrone: { runId: "same-run" },
+      __max: { runId: "same-run" },
     };
     const committed = vi.fn();
     const turnRequests: string[] = [];

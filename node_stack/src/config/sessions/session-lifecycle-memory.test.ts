@@ -7,7 +7,7 @@ import {
 } from "../../plugins/registry-lifecycle.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { cleanupSessionLifecycleArtifactsCore } from "./session-accessor.sqlite-artifact-cleanup.js";
 import {
   deleteSessionEntryLifecycle,
@@ -39,8 +39,8 @@ vi.mock("../../state/session-repository-workspaces.js", () => ({
   findSessionRepositoryWorkspaces: external.findWorkspaces,
 }));
 // mock-isolation: Synthetic companion cleanup uses its own admission, without acquiring a shared-state database.
-vi.mock("../../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
+vi.mock("../../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
 }));
 // mock-isolation: Control external receipt settlement without opening the durable publication store.
 vi.mock("../../state/github-personal-publication-lifecycle.js", () => ({
@@ -53,8 +53,8 @@ vi.mock("node:sqlite", memoryIO.sqlite("Memory lifecycle opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory lifecycle allocated a session worker"));
 
 const sessionKey = "agent:main:dashboard:incognito-lifecycle";
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-lifecycle" };
-const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
+const env = { MAX_STATE_DIR: "/synthetic/memory-lifecycle" };
+const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env });
 const scope = { agentId: "main", storePath, env, sessionKey };
 const authority = { assertCurrent() {}, authorize() {} };
 const target = { canonicalKey: sessionKey, storeKeys: [sessionKey] };

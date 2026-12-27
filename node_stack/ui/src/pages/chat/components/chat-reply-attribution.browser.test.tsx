@@ -37,7 +37,7 @@ beforeEach(async () => {
   syncTypefaceStylesheets(typefaces);
   await expect
     .poll(() =>
-      Boolean(document.querySelector<HTMLLinkElement>(`#aurotrone-typeface-${typefaces.ui}`)?.sheet),
+      Boolean(document.querySelector<HTMLLinkElement>(`#max-typeface-${typefaces.ui}`)?.sheet),
     )
     .toBe(true);
   view = undefined;
@@ -64,7 +64,7 @@ async function draw(name: string, source = true, onOpenReply = vi.fn()) {
     replyToMessage: {
       key: "prompt",
       message: source
-        ? { role: "user", content: "Original question", __aurotrone: { id: "prompt" } }
+        ? { role: "user", content: "Original question", __max: { id: "prompt" } }
         : null,
     },
     messages: [
@@ -250,7 +250,7 @@ it("keeps the unavailable-original label visible inside an own reply without a s
           message: {
             role: "user",
             content: "Follow up on the earlier synthetic answer.",
-            __aurotrone: { id: "reply-paged", replyToId: "earlier-answer" },
+            __max: { id: "reply-paged", replyToId: "earlier-answer" },
           },
         },
       ],
@@ -294,7 +294,7 @@ it.each([1440, 390])(
               message: {
                 role: "user",
                 content: "OK",
-                __aurotrone: {
+                __max: {
                   id: "reply",
                   replyToId: "source",
                   replyToPreview: {
@@ -345,12 +345,12 @@ it.each([1440, 390])(
       text: "Checklist",
     };
     const foundWithoutText = createReplyPreviewResolver(new Map(), {
-      assistantName: "Aurotrone",
+      assistantName: "Max",
       replyMessageAccess: {
         read: () => ({
           role: "user",
           content: [],
-          __aurotrone: { id: "older", senderId: "mira", senderName: "Mira" },
+          __max: { id: "older", senderId: "mira", senderName: "Mira" },
         }),
       },
     })("older");
@@ -409,7 +409,7 @@ it.each([1440, 390])(
               message: {
                 role: "assistant",
                 content: "Step 3 moved to Friday.",
-                __aurotrone: {
+                __max: {
                   id: "answer",
                   replyToId: "older",
                   ...(outcome.snapshot ? { replyToPreview: outcome.snapshot } : {}),

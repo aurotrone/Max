@@ -17,7 +17,7 @@ import {
   testing as nativeHookRelayTesting,
 } from "../agents/harness/native-hook-relay.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
@@ -44,7 +44,7 @@ async function terminateChild(child: ChildProcessWithoutNullStreams): Promise<vo
 }
 
 async function createLingeringPluginFixture() {
-  const root = tempDirs.make("aurotrone-hooks-cli-");
+  const root = tempDirs.make("max-hooks-cli-");
   const stateDir = path.join(root, "state");
   const pluginDir = path.join(root, "linger-plugin");
   const markerPath = path.join(root, "registered");
@@ -68,7 +68,7 @@ async function createLingeringPluginFixture() {
       "",
     ].join("\n"),
   );
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   await writeFixtureJson(configPath, {
     plugins: {
       load: { paths: [pluginDir] },
@@ -81,7 +81,7 @@ async function createLingeringPluginFixture() {
 async function createRelayPreloadFixture(
   mode: "natural-exit" | "missing-drain-callbacks" = "natural-exit",
 ) {
-  const root = tempDirs.make("aurotrone-hooks-relay-");
+  const root = tempDirs.make("max-hooks-relay-");
   const markerPath = path.join(root, "loaded");
   const preloadPath = path.join(root, "natural-exit.mjs");
   const stateDir = path.join(root, "state");
@@ -107,7 +107,7 @@ async function createRelayPreloadFixture(
 }
 
 async function createTimeoutOwnershipFixture() {
-  const root = tempDirs.make("aurotrone-hooks-timeout-owner-");
+  const root = tempDirs.make("max-hooks-timeout-owner-");
   const nodeWrapperPath = path.join(root, "node-with-tsx");
   const pidLogPath = path.join(root, "pids");
   const preloadPath = path.join(root, "track-relay-pid.mjs");
@@ -128,7 +128,7 @@ async function createTimeoutOwnershipFixture() {
   );
   await fs.writeFile(
     nodeWrapperPath,
-    ["#!/bin/sh", 'exec "$AUROTRONE_TEST_NODE" --import tsx "$@"', ""].join("\n"),
+    ["#!/bin/sh", 'exec "$MAX_TEST_NODE" --import tsx "$@"', ""].join("\n"),
   );
   await fs.chmod(nodeWrapperPath, 0o755);
   return { nodeWrapperPath, pidLogPath, preloadPath, stateDir };
@@ -149,7 +149,7 @@ function relayEnv(fixture: Awaited<ReturnType<typeof createRelayPreloadFixture>>
   return {
     LINGER_MARKER: fixture.markerPath,
     NODE_OPTIONS: `--import=${pathToFileURL(fixture.preloadPath).href}`,
-    AUROTRONE_STATE_DIR: fixture.stateDir,
+    MAX_STATE_DIR: fixture.stateDir,
   };
 }
 
@@ -282,9 +282,9 @@ describe("hooks CLI process lifecycle", () => {
           VITEST: undefined,
           NODE_COMPILE_CACHE: path.join(fixture.stateDir, "node-compile-cache"),
           NODE_OPTIONS: `--import=${pathToFileURL(fixture.preloadPath).href}`,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_STATE_DIR: fixture.stateDir,
-          AUROTRONE_TEST_NODE: resolveTestNodeExecPath(),
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: fixture.stateDir,
+          MAX_TEST_NODE: resolveTestNodeExecPath(),
           RELAY_PID_LOG: fixture.pidLogPath,
         },
         stdio: ["pipe", "pipe", "pipe"],
@@ -358,7 +358,7 @@ describe("hooks CLI process lifecycle", () => {
         args: relayArgs(
           relay.relayId,
           "--state-db",
-          resolveAurotroneStateSqlitePath(),
+          resolveMaxStateSqlitePath(),
           "--generation",
           relay.generation,
           "--timeout",
@@ -369,7 +369,7 @@ describe("hooks CLI process lifecycle", () => {
         nodeExecutable: resolveTestNodeExecPath(),
         env: {
           ...relayEnv(fixture),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
         stdin: JSON.stringify({ hook_event_name: "PostToolUse" }),
       });
@@ -391,11 +391,11 @@ describe("hooks CLI process lifecycle", () => {
       label: "hooks list",
       env: {
         LINGER_MARKER: fixture.markerPath,
-        AUROTRONE_CONFIG_PATH: fixture.configPath,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_GATEWAY_PORT: String(unavailableGatewayPort),
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_STATE_DIR: fixture.stateDir,
+        MAX_CONFIG_PATH: fixture.configPath,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_PORT: String(unavailableGatewayPort),
+        MAX_NO_RESPAWN: "1",
+        MAX_STATE_DIR: fixture.stateDir,
       },
     });
 

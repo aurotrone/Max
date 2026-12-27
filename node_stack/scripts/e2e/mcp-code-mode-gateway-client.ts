@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as setNodeTimeout, clearTimeout as clearNodeTimeout } from "node:timers";
 import { pathToFileURL } from "node:url";
-import { getSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { getSessionEntry, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "max/plugin-sdk/session-transcript-runtime";
 import { readBoundedResponseText } from "../lib/bounded-response.mjs";
 import { readPositiveIntEnv } from "./lib/env-limits.mjs";
 import { readMcpCodeModeDiagnostics } from "./lib/mcp-code-mode-diagnostics.ts";
@@ -27,11 +27,11 @@ export function readMcpCodeModeClientFetchLimits(
 ): McpCodeModeClientFetchLimits {
   return {
     bodyMaxBytes: readPositiveIntEnv(
-      "AUROTRONE_MCP_CODE_MODE_CLIENT_BODY_MAX_BYTES",
+      "MAX_MCP_CODE_MODE_CLIENT_BODY_MAX_BYTES",
       1024 * 1024,
       env,
     ),
-    timeoutMs: readPositiveIntEnv("AUROTRONE_MCP_CODE_MODE_CLIENT_TIMEOUT_MS", 300_000, env),
+    timeoutMs: readPositiveIntEnv("MAX_MCP_CODE_MODE_CLIENT_TIMEOUT_MS", 300_000, env),
   };
 }
 
@@ -97,11 +97,11 @@ export async function fetchJson(
 async function main() {
   const gatewayUrl = process.env.GW_URL?.trim();
   const gatewayToken = process.env.GW_TOKEN?.trim();
-  const stateDir = process.env.AUROTRONE_STATE_DIR?.trim();
-  const model = process.env.AUROTRONE_MCP_CODE_MODE_MODEL?.trim() || "aurotrone/main";
+  const stateDir = process.env.MAX_STATE_DIR?.trim();
+  const model = process.env.MAX_MCP_CODE_MODE_MODEL?.trim() || "max/main";
   assert(gatewayUrl, "missing GW_URL");
   assert(gatewayToken, "missing GW_TOKEN");
-  assert(stateDir, "missing AUROTRONE_STATE_DIR");
+  assert(stateDir, "missing MAX_STATE_DIR");
   const attemptMarker = `mcp code mode api file qa check: ${randomUUID()}`;
 
   const response = await fetchJson(`${gatewayUrl.replace(/\/$/, "")}/v1/responses`, {
@@ -109,9 +109,9 @@ async function main() {
     headers: {
       authorization: `Bearer ${gatewayToken}`,
       "content-type": "application/json",
-      "x-aurotrone-agent": "main",
-      "x-aurotrone-session-key": MCP_CODE_MODE_SESSION_KEY,
-      "x-aurotrone-scopes": "operator.write",
+      "x-max-agent": "main",
+      "x-max-session-key": MCP_CODE_MODE_SESSION_KEY,
+      "x-max-scopes": "operator.write",
     },
     body: JSON.stringify({
       model,
@@ -145,7 +145,7 @@ async function main() {
   });
   const storePath = resolveStorePath(undefined, {
     agentId: "main",
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
   const session = getSessionEntry({
     agentId: "main",

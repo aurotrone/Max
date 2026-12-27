@@ -1,8 +1,8 @@
 import type { Client } from "@larksuiteoapi/node-sdk";
-import { resolveExpiresAtMsFromDurationSeconds } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { resolveExpiresAtMsFromDurationSeconds } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { FEISHU_HTTP_TIMEOUT_MS } from "./client-timeout.js";
 import { getFeishuUserAgent } from "./client.js";
 import { sendFeishuMessage } from "./message-send.js";

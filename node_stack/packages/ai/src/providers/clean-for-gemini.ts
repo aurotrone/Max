@@ -1,5 +1,5 @@
-import { parseLocalSchemaRefPointer } from "@aurotrone/normalization-core/json-schema";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { parseLocalSchemaRefPointer } from "@max/normalization-core/json-schema";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import type { TSchema } from "typebox";
 import { walkSchemaValue } from "./schema-walk.js";
 import {

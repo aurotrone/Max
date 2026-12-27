@@ -61,7 +61,7 @@ for (const workload of workloads) {
   let last: unknown;
   const run = async (i: number) => {
     const event = events[i % events.length]!;
-    const response = await middleware(event, { runtime: "aurotrone" });
+    const response = await middleware(event, { runtime: "max" });
     last = response?.result ?? event.result;
   };
   for (let i = 0; i < 40; i++) {

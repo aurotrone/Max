@@ -1,23 +1,23 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import type { MaxConfig } from "../config/types.max.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import type { UpdateRecoveryFence } from "../infra/update-run-recovery.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import type { PluginCapabilityConsentHandler } from "./capability-consent.js";
 
-type Plugins = NonNullable<AurotroneConfig["plugins"]>;
+type Plugins = NonNullable<MaxConfig["plugins"]>;
 
 export async function withPluginState<T>(
   label: string,
-  run: (state: AurotroneTestState) => Promise<T>,
+  run: (state: MaxTestState) => Promise<T>,
 ) {
-  const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
-  return withAurotroneTestState({ label, env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } }, run);
+  const { withMaxTestState } = await import("../test-utils/max-test-state.js");
+  return withMaxTestState({ label, env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } }, run);
 }
 
-export function pluginInstallRoots(state: AurotroneTestState) {
+export function pluginInstallRoots(state: MaxTestState) {
   return {
     stateDir: state.stateDir,
     extensionsDir: state.statePath("extensions"),
@@ -26,14 +26,14 @@ export function pluginInstallRoots(state: AurotroneTestState) {
   };
 }
 
-export async function useUpdateControl(state: AurotroneTestState) {
+export async function useUpdateControl(state: MaxTestState) {
   const control = state.path("control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(control);
 }
 
 export async function withUpdater<T>(
-  state: AurotroneTestState,
+  state: MaxTestState,
   run: (fence: UpdateRecoveryFence) => Promise<T>,
 ) {
   const { createUpdateRun } = await import("../infra/update-run-ledger.js");
@@ -49,7 +49,7 @@ export function singleInstallConfig(
   id: string,
   record: NonNullable<Plugins["installs"]>[string],
   plugins: Omit<Plugins, "installs"> = {},
-): AurotroneConfig {
+): MaxConfig {
   return { plugins: { ...plugins, installs: { [id]: record } } };
 }
 
@@ -70,7 +70,7 @@ export async function snapshotNpmProject(root: string, packageDir: string) {
       path.join(root, "package.json"),
       path.join(root, "package-lock.json"),
       path.join(packageDir, "package.json"),
-      path.join(packageDir, "aurotrone.plugin.json"),
+      path.join(packageDir, "max.plugin.json"),
       path.join(packageDir, "dist", "index.js"),
     ].map((file) => fs.readFile(file)),
   );

@@ -9,11 +9,11 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
   case "${BASH_SOURCE[0]:-}" in
     ""|bash|-bash|/dev/stdin)
 
-      AUROTRONE_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer.XXXXXX")" || exit 1
-      export AUROTRONE_INSTALLER_REEXEC_FILE
-      trap 'rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"' EXIT
-      { printf '#!/bin/bash\n'; cat; } > "$AUROTRONE_INSTALLER_REEXEC_FILE" || exit 1
-      exec /bin/bash "$AUROTRONE_INSTALLER_REEXEC_FILE" "$@"
+      MAX_INSTALLER_REEXEC_FILE="$(mktemp "${TMPDIR:-/tmp}/max-installer.XXXXXX")" || exit 1
+      export MAX_INSTALLER_REEXEC_FILE
+      trap 'rm -f -- "$MAX_INSTALLER_REEXEC_FILE"' EXIT
+      { printf '#!/bin/bash\n'; cat; } > "$MAX_INSTALLER_REEXEC_FILE" || exit 1
+      exec /bin/bash "$MAX_INSTALLER_REEXEC_FILE" "$@"
       ;;
     *) exec /bin/bash "$0" "$@" ;;
   esac
@@ -34,10 +34,10 @@ UPDATE_NETWORK_TIMEOUT_SECONDS=300
 
 
 
-if [[ -n "${AUROTRONE_INSTALLER_REEXEC_FILE:-}" && "${BASH_SOURCE[0]:-}" == "$AUROTRONE_INSTALLER_REEXEC_FILE" ]]; then
-  rm -f -- "$AUROTRONE_INSTALLER_REEXEC_FILE"
+if [[ -n "${MAX_INSTALLER_REEXEC_FILE:-}" && "${BASH_SOURCE[0]:-}" == "$MAX_INSTALLER_REEXEC_FILE" ]]; then
+  rm -f -- "$MAX_INSTALLER_REEXEC_FILE"
 fi
-unset AUROTRONE_INSTALLER_REEXEC_FILE
+unset MAX_INSTALLER_REEXEC_FILE
 
 
 # shellcheck source=scripts/install-policy.sh
@@ -50,11 +50,11 @@ installer_error() {
   local msg="$1"
   emit_json error message "$msg"
   log "ERROR: $msg"
-  log "Support: https://community.aurotrone.ai/"
+  log "Support: https://community.max.ai/"
 }
 installer_npm_version_error() {
   log "ERROR: unable to determine npm version; no package changes were made"
-  log "Support: https://community.aurotrone.ai/" >&2
+  log "Support: https://community.max.ai/" >&2
 }
 installer_clone_error() {
   fail "Could not publish the cloned checkout: ${1}. Inspect the destination for partial files, move it or choose another --git-dir, then retry."
@@ -126,14 +126,14 @@ resolve_installer_path() {
   esac
 }
 
-AUROTRONE_EFFECTIVE_HOME="$(resolve_home_path "${AUROTRONE_HOME:-$HOME}")"
-PREFIX="${AUROTRONE_PREFIX:-${HOME}/.aurotrone}"
-AUROTRONE_VERSION="${AUROTRONE_VERSION:-latest}"
+MAX_EFFECTIVE_HOME="$(resolve_home_path "${MAX_HOME:-$HOME}")"
+PREFIX="${MAX_PREFIX:-${HOME}/.max}"
+MAX_VERSION="${MAX_VERSION:-latest}"
 REQUIRED_COMPATIBLE_VERSION=""
 DEFAULT_NODE_VERSION="24.24.0"
-NODE_VERSION="${AUROTRONE_NODE_VERSION:-${DEFAULT_NODE_VERSION}}"
+NODE_VERSION="${MAX_NODE_VERSION:-${DEFAULT_NODE_VERSION}}"
 NODE_VERSION_REQUESTED=0
-if [[ -n "${AUROTRONE_NODE_VERSION:-}" ]]; then
+if [[ -n "${MAX_NODE_VERSION:-}" ]]; then
   NODE_VERSION_REQUESTED=1
 fi
 
@@ -142,10 +142,10 @@ MIN_NODE_26_VERSION="26.1.0"
 SUPPORTED_NODE_VERSION_LABEL="Node 24.16.0+ or Node 26.1.0+"
 NODE_RELEASE_VERSION_CORE=""
 APK_NODE_BIN_DIR="/usr/bin"
-NPM_LOGLEVEL="${AUROTRONE_NPM_LOGLEVEL:-error}"
-INSTALL_METHOD="${AUROTRONE_INSTALL_METHOD:-npm}"
-GIT_DIR="${AUROTRONE_GIT_DIR:-${AUROTRONE_EFFECTIVE_HOME}/aurotrone}"
-GIT_UPDATE="${AUROTRONE_GIT_UPDATE:-1}"
+NPM_LOGLEVEL="${MAX_NPM_LOGLEVEL:-error}"
+INSTALL_METHOD="${MAX_INSTALL_METHOD:-npm}"
+GIT_DIR="${MAX_GIT_DIR:-${MAX_EFFECTIVE_HOME}/max}"
+GIT_UPDATE="${MAX_GIT_UPDATE:-1}"
 JSON=0
 JSON_EVENT_FD=1
 RUN_ONBOARD=0
@@ -160,33 +160,33 @@ print_usage() {
   cat <<EOF
 Usage: install-cli.sh [options]
 
-Support: https://community.aurotrone.ai/
-FAQ: https://docs.aurotrone.ai/help/faq
+Support: https://community.max.ai/
+FAQ: https://docs.max.ai/help/faq
 
   --json                              Emit NDJSON events (no human output)
-  --prefix <path>                     Install prefix (default: ~/.aurotrone; use \$AUROTRONE_PREFIX to override)
+  --prefix <path>                     Install prefix (default: ~/.max; use \$MAX_PREFIX to override)
   --install-method, --method npm|git  Install via npm (default) or from a git checkout
   --npm                               Shortcut for --install-method npm
   --git, --github                     Shortcut for --install-method git
-  --git-dir, --dir <path>             Checkout directory (default: ~/aurotrone, or \$AUROTRONE_HOME/aurotrone)
+  --git-dir, --dir <path>             Checkout directory (default: ~/max, or \$MAX_HOME/max)
   --no-git-update                     Skip rebasing local main (Git fetches can still occur)
-  --version <ver>                     Aurotrone version (default: latest)
+  --version <ver>                     Max version (default: latest)
   --compatible-with <ver>             Refuse a CLI that cannot modify config written by <ver>
   --node-version <ver>                Node version (default: 24.24.0)
   --node-only                         Install only a private Node runtime (no system package changes)
   --runtime-only                      Install CLI runtime without Gateway probes, service changes, or onboarding
-  --onboard                           Run "aurotrone onboard" after install
+  --onboard                           Run "max onboard" after install
   --no-onboard                        Skip onboarding (default)
   --set-npm-prefix                    Force npm prefix to ~/.npm-global if current prefix is not writable (Linux)
 
 Environment variables:
-  AUROTRONE_NPM_LOGLEVEL=error|warn|notice  Default: error (hide npm deprecation noise)
-  AUROTRONE_INSTALL_METHOD=git|npm
-  AUROTRONE_HOME=...
-  AUROTRONE_PREFIX=...
-  AUROTRONE_VERSION=latest|next|<semver>
-  AUROTRONE_GIT_DIR=...
-  AUROTRONE_GIT_UPDATE=0|1
+  MAX_NPM_LOGLEVEL=error|warn|notice  Default: error (hide npm deprecation noise)
+  MAX_INSTALL_METHOD=git|npm
+  MAX_HOME=...
+  MAX_PREFIX=...
+  MAX_VERSION=latest|next|<semver>
+  MAX_GIT_DIR=...
+  MAX_GIT_UPDATE=0|1
 EOF
 }
 
@@ -305,8 +305,8 @@ fail_freebsd_source_install() {
 prepare_tmpdir() {
   local base tmp fallback=0
   base="$(resolve_installer_path "${TMPDIR:-/tmp}")"
-  if ! tmp="$(mktemp -d "${base%/}/aurotrone-install.XXXXXX" 2>/dev/null)"; then
-    if ! tmp="$(mktemp -d /tmp/aurotrone-install.XXXXXX 2>/dev/null)"; then
+  if ! tmp="$(mktemp -d "${base%/}/max-install.XXXXXX" 2>/dev/null)"; then
+    if ! tmp="$(mktemp -d /tmp/max-install.XXXXXX 2>/dev/null)"; then
       fail "Cannot create a temporary directory. Check permissions for TMPDIR and /tmp, then retry setup."
     fi
     fallback=1
@@ -440,7 +440,7 @@ parse_args() {
         fi
         case "$1" in
           --prefix) PREFIX="$2" ;;
-          --version) AUROTRONE_VERSION="$2" ;;
+          --version) MAX_VERSION="$2" ;;
           --compatible-with) REQUIRED_COMPATIBLE_VERSION="$2" ;;
           --node-version)
             NODE_VERSION="$2"
@@ -787,7 +787,7 @@ install_alpine_node() {
   emit_json step name node status ok method apk version "$installed_version"
 }
 
-aurotrone_version_is_compatible_with() {
+max_version_is_compatible_with() {
   local candidate="$1"
   local config_writer="$2"
 
@@ -870,7 +870,7 @@ process.exit(compare(candidate, writer) < 0 ? 1 : 0);
 NODE
 }
 
-require_aurotrone_version_compatible() {
+require_max_version_compatible() {
   local candidate="$1"
   local config_writer="${REQUIRED_COMPATIBLE_VERSION:-}"
   if [[ -z "$config_writer" ]]; then
@@ -878,22 +878,22 @@ require_aurotrone_version_compatible() {
   fi
 
   local status=0
-  aurotrone_version_is_compatible_with "$candidate" "$config_writer" || status=$?
+  max_version_is_compatible_with "$candidate" "$config_writer" || status=$?
   if [[ "$status" -eq 0 ]]; then
     return 0
   fi
   if [[ "$status" -eq 2 ]]; then
-    fail "Cannot compare resolved Aurotrone version '${candidate}' with config writer '${config_writer}'."
+    fail "Cannot compare resolved Max version '${candidate}' with config writer '${config_writer}'."
   fi
-  fail "Aurotrone ${candidate} is older than config writer ${config_writer}. Choose a newer CLI channel or retry after the channel is updated."
+  fail "Max ${candidate} is older than config writer ${config_writer}. Choose a newer CLI channel or retry after the channel is updated."
 }
 
-resolve_npm_aurotrone_version() {
+resolve_npm_max_version() {
   local requested="$1"
-  installer_npm_view "aurotrone@${requested}" version 2>/dev/null | awk 'NF { value = $0 } END { print value }'
+  installer_npm_view "max@${requested}" version 2>/dev/null | awk 'NF { value = $0 } END { print value }'
 }
 
-resolve_git_checkout_aurotrone_version() {
+resolve_git_checkout_max_version() {
   local repo_dir="$1"
   "$(node_bin)" -e '
     const fs = require("node:fs");
@@ -998,7 +998,7 @@ install_node() {
 
   (umask 077; mkdir -p "${PREFIX}/tools")
 
-  tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-node.XXXXXX")"
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/max-node.XXXXXX")"
   TMPFILES+=("$tmp")
   base_url="https://nodejs.org/dist/v${NODE_VERSION}"
   tarball="node-v${NODE_VERSION}-${os}-${arch}.tar.gz"
@@ -1028,7 +1028,7 @@ install_node() {
     chmod 700 "$dir"
     stage_parent="$dir"
   fi
-  stage="$(mktemp -d "$stage_parent/.aurotrone-node.XXXXXX")"
+  stage="$(mktemp -d "$stage_parent/.max-node.XXXXXX")"
   TMPFILES+=("$stage")
   tar -xzf "$tmp/node.tgz" -C "$stage" --strip-components=1
   rm -rf "$tmp"
@@ -1064,7 +1064,7 @@ ensure_pnpm() {
   [[ "$spec" == pnpm@* ]] || spec="pnpm@12.15.0"
   version="${spec#pnpm@}"
   version="${version%%+*}"
-  pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")" || return 1
+  pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/max-pnpm.XXXXXX")" || return 1
   TMPFILES+=("$pnpm_dir")
   if [[ -x "$(node_dir)/bin/corepack" ]]; then
     corepack_cmd="$(node_dir)/bin/corepack"
@@ -1134,7 +1134,7 @@ publish_executable_wrapper() {
   local target="$1" target_dir="" temp="" backup=""
   target_dir="${target%/*}"
   (umask 077; mkdir -p "$target_dir") || return 1
-  temp="$(mktemp "${target_dir}/.aurotrone-wrapper.XXXXXX")" || return 1
+  temp="$(mktemp "${target_dir}/.max-wrapper.XXXXXX")" || return 1
   TMPFILES+=("$temp")
 
   printf '#!/usr/bin/env bash\nset -euo pipefail\nexec %q %q "$@"\n' "$2" "$3" > "$temp" || return 1
@@ -1155,13 +1155,13 @@ commit_wrapper_backup() {
   WRAPPER_BACKUP_PATH=""
 }
 
-install_aurotrone() {
-  local requested="${AUROTRONE_VERSION:-latest}"
-  if is_aurotrone_source_package_install_spec "$requested"; then
+install_max() {
+  local requested="${MAX_VERSION:-latest}"
+  if is_max_source_package_install_spec "$requested"; then
     if [[ "$(os_detect)" == "freebsd" ]]; then
       fail_freebsd_source_install
     fi
-    fail "npm installs do not support Aurotrone GitHub source targets like '${requested}'. Use --install-method git --version main, latest, beta, an exact version, or a built .tgz package."
+    fail "npm installs do not support Max GitHub source targets like '${requested}'. Use --install-method git --version main, latest, beta, an exact version, or a built .tgz package."
   fi
   local freshness_flag
   freshness_flag="$(npm_freshness_flag "$(npm_bin)")"
@@ -1175,13 +1175,13 @@ install_aurotrone() {
   if [[ -n "${REQUIRED_COMPATIBLE_VERSION:-}" ]]; then
 
 
-    resolved_requested="$(resolve_npm_aurotrone_version "$requested" || true)"
+    resolved_requested="$(resolve_npm_max_version "$requested" || true)"
     if ! is_published_npm_version "$resolved_requested"; then
-      fail "Could not resolve Aurotrone ${requested} before compatibility checking."
+      fail "Could not resolve Max ${requested} before compatibility checking."
     fi
-    require_aurotrone_version_compatible "$resolved_requested"
+    require_max_version_compatible "$resolved_requested"
   fi
-  local install_spec="aurotrone@${resolved_requested}"
+  local install_spec="max@${resolved_requested}"
   if [[ "$resolved_requested" == *"://"* || "$resolved_requested" == /* || "$resolved_requested" == ./* || "$resolved_requested" == ../* || "$resolved_requested" =~ ^(file|github|git\+|npm): || "$(to_lowercase_ascii "$resolved_requested")" =~ \.(tgz|tar|tar\.gz)$ ]]; then
     install_spec="$resolved_requested"
   fi
@@ -1189,35 +1189,35 @@ install_aurotrone() {
   npm_cmd="$(npm_bin)"
   local npm_cwd="$PWD"
   lifecycle_arg="$(npm_lifecycle_allow_arg "$npm_cmd" "$install_spec" "$npm_cwd")" || return 1
-  emit_json step name aurotrone status start version "$requested"
-  log "Installing Aurotrone (${requested})..."
+  emit_json step name max status start version "$requested"
+  log "Installing Max (${requested})..."
   if [[ "$SET_NPM_PREFIX" -eq 1 ]]; then
     fix_npm_prefix_if_needed
   fi
 
   local installed_entry lifecycle_pending legacy_install_guard
-  installed_entry="$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"
-  lifecycle_pending="$(node_dir)/lib/node_modules/aurotrone/.aurotrone-lifecycle-pending"
-  legacy_install_guard="$(node_dir)/lib/node_modules/aurotrone/dist/aurotrone-install-guard"
+  installed_entry="$(node_dir)/lib/node_modules/max/dist/entry.js"
+  lifecycle_pending="$(node_dir)/lib/node_modules/max/.max-lifecycle-pending"
+  legacy_install_guard="$(node_dir)/lib/node_modules/max/dist/max-install-guard"
   local npm_install_args=(install -g --prefix "$(node_dir)" "${npm_args[@]}")
   [[ -z "$lifecycle_arg" ]] || npm_install_args+=("$lifecycle_arg")
   npm_install_args+=("$install_spec")
   if ! env -u NPM_CONFIG_BEFORE -u npm_config_before -u NPM_CONFIG_MIN_RELEASE_AGE -u npm_config_min_release_age -u npm_config_min-release-age "$npm_cmd" "${npm_install_args[@]}" || [[ ! -f "$installed_entry" || -e "$lifecycle_pending" || -e "$legacy_install_guard" ]]; then
-    log "npm install aurotrone@${resolved_requested} did not produce a usable package; retrying once"
+    log "npm install max@${resolved_requested} did not produce a usable package; retrying once"
     if ! env -u NPM_CONFIG_BEFORE -u npm_config_before -u NPM_CONFIG_MIN_RELEASE_AGE -u npm_config_min_release_age -u npm_config_min-release-age "$npm_cmd" "${npm_install_args[@]}" || [[ ! -f "$installed_entry" || -e "$lifecycle_pending" || -e "$legacy_install_guard" ]]; then
-      installer_error "npm install did not produce a usable Aurotrone package"
+      installer_error "npm install did not produce a usable Max package"
       return 1
     fi
   fi
 
-  publish_executable_wrapper "${PREFIX}/bin/aurotrone" \
-    "${PREFIX}/tools/node/bin/node" "$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"
-  emit_json step name aurotrone status ok version "$requested"
+  publish_executable_wrapper "${PREFIX}/bin/max" \
+    "${PREFIX}/tools/node/bin/node" "$(node_dir)/lib/node_modules/max/dist/entry.js"
+  emit_json step name max status ok version "$requested"
 }
 
-install_aurotrone_from_git() {
+install_max_from_git() {
   local repo_dir="$1"
-  local repo_url="https://github.com/aurotrone/aurotrone.git"
+  local repo_url="https://github.com/max/Max.git"
   local fresh_checkout=0
 
   if [[ -z "$repo_dir" ]]; then
@@ -1230,7 +1230,7 @@ install_aurotrone_from_git() {
     repo_dir="$(cd "$(dirname "$repo_dir")" && pwd -P)/$(basename "$repo_dir")"
   fi
 
-  emit_json step name aurotrone status start method git repo "$repo_url"
+  emit_json step name max status start method git repo "$repo_url"
   if [[ -e "$repo_dir/.git" ]]; then
     log "Installing Openauro from git checkout: ${repo_dir}"
   else
@@ -1250,7 +1250,7 @@ install_aurotrone_from_git() {
     fresh_checkout=1
   fi
 
-  classify_git_install_checkout "$repo_dir" "$AUROTRONE_VERSION" || return 1
+  classify_git_install_checkout "$repo_dir" "$MAX_VERSION" || return 1
   local tools="$PREFIX/tools" new_tools=0
   [[ -e "$tools" ]] || new_tools=1
   install_node "$(os_detect)" "$(arch_detect)"
@@ -1263,12 +1263,12 @@ install_aurotrone_from_git() {
       } > "$tools/.gitignore"
     fi
     local git_ref
-    git_ref="$(resolve_git_aurotrone_ref "")"
+    git_ref="$(resolve_git_max_ref "")"
     log "Using git ref: ${git_ref}"
     if [[ "$fresh_checkout" -eq 0 ]]; then
       emit_json step name git-update status start
     fi
-    checkout_git_aurotrone_ref "$repo_dir" "$git_ref"
+    checkout_git_max_ref "$repo_dir" "$git_ref"
     if [[ "$fresh_checkout" -eq 0 ]]; then
       emit_json step name git-update status ok
     fi
@@ -1279,11 +1279,11 @@ install_aurotrone_from_git() {
 
   if [[ -n "${REQUIRED_COMPATIBLE_VERSION:-}" ]]; then
     local resolved_version
-    resolved_version="$(resolve_git_checkout_aurotrone_version "$repo_dir" 2>/dev/null || true)"
+    resolved_version="$(resolve_git_checkout_max_version "$repo_dir" 2>/dev/null || true)"
     if [[ -z "$resolved_version" ]]; then
       fail "Could not resolve the Git checkout version before compatibility checking."
     fi
-    require_aurotrone_version_compatible "$resolved_version"
+    require_max_version_compatible "$resolved_version"
   fi
 
   ensure_pnpm "$repo_dir"
@@ -1309,8 +1309,8 @@ install_aurotrone_from_git() {
   run_pnpm -C "$repo_dir" build
   emit_json step name cli-build status ok
 
-  activate_git_checkout_cli "${PREFIX}/tools/node/bin/node" "$repo_dir" "" "${PREFIX}/bin/aurotrone"
-  emit_json step name aurotrone status ok method git
+  activate_git_checkout_cli "${PREFIX}/tools/node/bin/node" "$repo_dir" "" "${PREFIX}/bin/max"
+  emit_json step name max status ok method git
 }
 
 gateway_service_refresh_scope() {
@@ -1327,7 +1327,7 @@ if (service?.loaded !== true) {
   const tools = fs.realpathSync(path.join(prefix, "tools"));
   const root = service.layout?.packageRootReal;
   // An upgrade may move the package between private Node versions within one prefix.
-  const ownsPackage = file => file && /^node-v[^/]+\/(?:releases\/[^/]+\/)?lib\/node_modules\/aurotrone$/.test(path.relative(tools, file));
+  const ownsPackage = file => file && /^node-v[^/]+\/(?:releases\/[^/]+\/)?lib\/node_modules\/max$/.test(path.relative(tools, file));
   const runner = service.command?.programArguments?.[0];
   function resolveRecordedPath(file) {
     // A removed private Node (or its whole version directory) is still repairable.
@@ -1345,16 +1345,16 @@ if (service?.loaded !== true) {
     const entry = service.layout?.entrypoint;
     if (!root || !entry || !path.isAbsolute(entry)) return false;
     const slot = path.dirname(path.dirname(entry));
-    if (path.basename(slot) !== "aurotrone" || entry !== path.join(slot, "dist", "index.js")) return false;
+    if (path.basename(slot) !== "max" || entry !== path.join(slot, "dist", "index.js")) return false;
     const dir = fs.realpathSync(path.dirname(slot));
-    const isResidentRelease = file => /^releases\/[^./][^/]*\/aurotrone$/.test(path.relative(dir, file));
+    const isResidentRelease = file => /^releases\/[^./][^/]*\/max$/.test(path.relative(dir, file));
     if (!isResidentRelease(root) || fs.realpathSync(slot) !== root) return false;
     // A later release-to-release trial no longer identifies the original installation.
     const trial = JSON.parse(fs.readFileSync(path.join(dir, "releases", ".trial"), "utf8"));
     if (trial.v !== 2 || trial.phase !== "committed" || path.resolve(dir, trial.target) !== root) return false;
     const previous = fs.realpathSync(path.resolve(dir, trial.previous));
     if (isResidentRelease(previous)) return false;
-    const usesLauncher = service.command?.programArguments?.includes(path.join(path.dirname(slot), "aurotrone-launcher.mjs"));
+    const usesLauncher = service.command?.programArguments?.includes(path.join(path.dirname(slot), "max-launcher.mjs"));
     return ownsGitCheckout(previous) || (usesLauncher && ownsPackage(previous));
   }
   if (ownsPackage(root) || ownsGitCheckout(root) || ownsConvertedPackage()) {
@@ -1373,7 +1373,7 @@ if (service?.loaded !== true) {
 }
 
 refresh_gateway_service_if_loaded() {
-  local auro="${PREFIX}/bin/aurotrone" refresh_output scope port
+  local auro="${PREFIX}/bin/max" refresh_output scope port
   local install_args=(gateway install --force)
   if [[ ! -x "$auro" ]]; then
     return 0
@@ -1407,12 +1407,12 @@ refresh_gateway_service_if_loaded() {
     if [[ -n "$refresh_output" ]]; then
       emit_json step name gateway-service status warn reason definition-mutation-denied
       printf '%s\n' "Code installed; gateway service definition left unchanged; ${refresh_output}." >&2
-      printf '%s\n' "Run aurotrone gateway status --deep, verify the installation owner, and restart it manually if needed." >&2
+      printf '%s\n' "Run max gateway status --deep, verify the installation owner, and restart it manually if needed." >&2
       return 0
     fi
     emit_json step name gateway-service status warn reason install-failed
     if [[ "$scope" == inactive ]]; then
-      log "Aurotrone was installed, but the stopped Gateway's service files could not be refreshed."
+      log "Max was installed, but the stopped Gateway's service files could not be refreshed."
     else
       log "Warning: gateway service refresh failed; continuing."
     fi
@@ -1459,7 +1459,7 @@ main() {
   fi
   GIT_DIR="$(resolve_installer_path "$GIT_DIR")"
 
-  if [[ "${AUROTRONE_NO_ONBOARD:-0}" == "1" ]]; then
+  if [[ "${MAX_NO_ONBOARD:-0}" == "1" ]]; then
     RUN_ONBOARD=0
   fi
 
@@ -1473,7 +1473,7 @@ main() {
   export PATH
 
   if [[ "$INSTALL_METHOD" == "git" ]]; then
-    install_aurotrone_from_git "$GIT_DIR"
+    install_max_from_git "$GIT_DIR"
   else
     install_node "$(os_detect)" "$(arch_detect)"
     if [[ "$RUNTIME_ONLY" -eq 0 ]]; then
@@ -1482,13 +1482,13 @@ main() {
     if [[ "$SET_NPM_PREFIX" -eq 1 ]]; then
       fix_npm_prefix_if_needed
     fi
-    install_aurotrone
+    install_max
   fi
 
   local installed_version
-  if ! installed_version="$("${PREFIX}/bin/aurotrone" --version 2>/dev/null | head -n 1 | tr -d '\r')" ||
+  if ! installed_version="$("${PREFIX}/bin/max" --version 2>/dev/null | head -n 1 | tr -d '\r')" ||
     [[ -z "$installed_version" ]]; then
-    fail "Installed Aurotrone CLI did not return a version successfully from ${PREFIX}/bin/aurotrone."
+    fail "Installed Max CLI did not return a version successfully from ${PREFIX}/bin/max."
   fi
   commit_wrapper_backup
 
@@ -1516,7 +1516,7 @@ main() {
     fi
   fi
   emit_json "done" version "$installed_version"
-  log "Aurotrone installed (${installed_version})."
+  log "Max installed (${installed_version})."
   local bin_dir="${PREFIX%/}/bin"
   if [[ "$JSON" -eq 0 && ":${original_path}:" != *":${bin_dir}:"* ]]; then
     local shell_name="${SHELL:-}" quoted_dir="$bin_dir" fish_dir="$bin_dir" quote_escape="'\\''"
@@ -1549,24 +1549,24 @@ main() {
 
     if [[ "$RUN_ONBOARD" -eq 0 || "$RUNTIME_ONLY" -eq 1 ]]; then
       local quoted_auro=""
-      printf -v quoted_auro '%q' "${bin_dir}/aurotrone"
+      printf -v quoted_auro '%q' "${bin_dir}/max"
       echo "Run ${quoted_auro} onboard to finish setup."
     fi
   fi
-  log "Support: https://community.aurotrone.ai/"
+  log "Support: https://community.max.ai/"
 
   if [[ "$onboard_with_stdio" -eq 1 ]]; then
-    "${PREFIX}/bin/aurotrone" onboard
+    "${PREFIX}/bin/max" onboard
   elif [[ -n "$onboard_tty" ]]; then
 
-    "${PREFIX}/bin/aurotrone" onboard <>"$onboard_tty" >&0
+    "${PREFIX}/bin/max" onboard <>"$onboard_tty" >&0
   elif [[ "$RUN_ONBOARD" -eq 1 && "$RUNTIME_ONLY" -eq 0 ]]; then
     local quoted_auro=""
-    printf -v quoted_auro '%q' "${bin_dir}/aurotrone"
+    printf -v quoted_auro '%q' "${bin_dir}/max"
     printf '%s\n' "No terminal available; run ${quoted_auro} onboard to finish setup." >&2
   fi
 }
 
-if [[ "${AUROTRONE_INSTALL_CLI_SH_NO_RUN:-0}" != "1" ]]; then
+if [[ "${MAX_INSTALL_CLI_SH_NO_RUN:-0}" != "1" ]]; then
   main "$@"
 fi

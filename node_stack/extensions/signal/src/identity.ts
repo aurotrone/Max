@@ -1,6 +1,6 @@
-import { resolveAllowlistMatchByCandidates } from "aurotrone/plugin-sdk/allow-from";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { resolveAllowlistMatchByCandidates } from "max/plugin-sdk/allow-from";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import { looksLikeUuid } from "./uuid.js";
 
 type SignalSenderAliases = {

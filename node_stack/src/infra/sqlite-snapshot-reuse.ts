@@ -5,7 +5,7 @@ import {
   createRetainedOperation,
   mapRetainedOperation,
   type RetainedOperation,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { getChildLogger } from "../logging/logger.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { captureSqlitePrivateSnapshotFamily } from "./sqlite-private-snapshot-fork.js";
@@ -37,17 +37,17 @@ type ReusableImage = SqliteSnapshotSource & {
 };
 
 const images = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteReusableSnapshots"),
+  Symbol.for("max.sqliteReusableSnapshots"),
   () => new Map<string, ReusableImage>(),
 );
-const scopes = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteReusableSnapshotScopes"), () => ({
+const scopes = resolveGlobalSingleton(Symbol.for("max.sqliteReusableSnapshotScopes"), () => ({
   depth: 0,
   retiring: new Set<Promise<unknown>>(),
 }));
 
 export type LentSqliteSnapshot = SqliteSnapshotLeaseBase & { path: string; fingerprint: string };
 const lentImages = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteLentSnapshots"),
+  Symbol.for("max.sqliteLentSnapshots"),
   () => new AsyncLocalStorage<LentSqliteSnapshot>(),
 );
 
@@ -248,7 +248,7 @@ export function captureFamily(
 }
 
 const capturedSources = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteReusableSnapshotSources"),
+  Symbol.for("max.sqliteReusableSnapshotSources"),
   () => new Map<string, SqliteSnapshotSource>(),
 );
 

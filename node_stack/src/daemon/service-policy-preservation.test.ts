@@ -32,7 +32,7 @@ it.each(["linux", "darwin", "win32"] as const)(
     const f = await fixture(platform);
     f.command.environment = {
       ...f.command.environment,
-      AUROTRONE_SERVICE_VERSION: "2026.8.1",
+      MAX_SERVICE_VERSION: "2026.8.1",
     };
     const description = resolveGatewayServiceDescription({ env: f.env });
     let original: string;
@@ -80,7 +80,7 @@ it.each(["linux", "darwin", "win32"] as const)(
       expectedCommand: {
         programArguments: ["/usr/bin/node", "/new/index.js", "gateway"],
         environment: {
-          AUROTRONE_STATE_DIR: f.env.AUROTRONE_STATE_DIR,
+          MAX_STATE_DIR: f.env.MAX_STATE_DIR,
           OPERATOR_SETTING: "new-value",
         },
       },
@@ -124,7 +124,7 @@ it.each(["migrated", "registration-rejected"])(
     const f = await fixture("win32");
     const hiddenPath = f.sourcePath.replace(/\.cmd$/u, ".vbs");
     const script = buildTaskScript(f.command).replace(
-      'if not defined AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER set "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"\r\n',
+      'if not defined MAX_WINDOWS_TASK_HIDDEN_LAUNCHER set "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER=cmd"\r\n',
       "",
     );
     const launcher = buildHiddenLauncherScript({ scriptPath: f.sourcePath });
@@ -132,7 +132,7 @@ it.each(["migrated", "registration-rejected"])(
     await fs.writeFile(hiddenPath, launcher);
     f.setTask(
       buildScheduledTaskXml({
-        taskDescription: "Aurotrone Gateway",
+        taskDescription: "Max Gateway",
         taskUser: "operator",
         launchPath: hiddenPath,
         interactive: true,

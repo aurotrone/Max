@@ -51,8 +51,8 @@ vi.mock("../config/config.js", () => ({
   captureRuntimeConfigAsyncReader: () => async () => ({}),
 }));
 vi.mock("../infra/net/proxy/proxy-validation.js", () => ({ runProxyValidation: vi.fn() }));
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => ({ environment: {} }),
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => ({ environment: {} }),
 }));
 vi.mock("../proxy-capture/env.js", () => ({
   resolveDebugProxySettings: () => ({
@@ -76,7 +76,7 @@ beforeEach(() => {
   process.exitCode = undefined;
   startServer.mockResolvedValue({
     proxyUrl: "http://127.0.0.1:7799",
-    captureEnv: { AUROTRONE_DEBUG_PROXY_URL: "http://capture.invalid:7799" },
+    captureEnv: { MAX_DEBUG_PROXY_URL: "http://capture.invalid:7799" },
     stop: stopServer,
   });
   ensureCa.mockResolvedValue({ certPath: "fixture-cert.pem" });
@@ -241,7 +241,7 @@ describe("proxy command cleanup errors", () => {
           ["synthetic-child"],
           expect.objectContaining({
             stdio: "inherit",
-            env: { AUROTRONE_DEBUG_PROXY_URL: "http://capture.invalid:7799" },
+            env: { MAX_DEBUG_PROXY_URL: "http://capture.invalid:7799" },
             reject: false,
           }),
         );

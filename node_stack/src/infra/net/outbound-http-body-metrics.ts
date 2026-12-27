@@ -13,7 +13,7 @@ const state = resolveGlobalSingleton<{
   totals: BodyCounts[];
   observers: number;
   stop?: () => void;
-}>(Symbol.for("aurotrone.outboundHttpBodyMetrics"), () => ({
+}>(Symbol.for("max.outboundHttpBodyMetrics"), () => ({
   context: new AsyncLocalStorage<OutboundHttpFamily>(),
   totals: families.map((family) => ({ family, requests: 0, bytes: 0, chunks: 0 })),
   observers: 0,

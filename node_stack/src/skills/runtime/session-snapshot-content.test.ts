@@ -27,10 +27,10 @@ beforeEach(() => {
   for (const [key, value] of Object.entries({
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: workspaceDir,
-    AUROTRONE_BUNDLED_SKILLS_DIR: path.join(home, "bundled-skills"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(home, "plugins"),
+    MAX_HOME: home,
+    MAX_STATE_DIR: workspaceDir,
+    MAX_BUNDLED_SKILLS_DIR: path.join(home, "bundled-skills"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(home, "plugins"),
   })) {
     vi.stubEnv(key, value);
   }
@@ -56,7 +56,7 @@ function expectUnchanged(result: SnapshotResult, previous: SnapshotResult) {
 }
 
 it("honors a per-call passive refresh opt-out without disabling another observer", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
   const read = (existingSnapshot?: SnapshotParams["existingSnapshot"], watch = false) =>
     readSnapshot(existingSnapshot, { watch });
   await writeDemo(skillDir, "Original");
@@ -110,7 +110,7 @@ it("reuses session snapshots after unchanged rebuilds and refreshes instruction-
 
 it("refreshes changed installed skill identities even when instructions are identical", async () => {
   await writeDemo(skillDir, "Demo");
-  const originDir = path.join(skillDir, ".aurotrone");
+  const originDir = path.join(skillDir, ".max");
   const originFile = path.join(originDir, "source-origin.json");
   await fs.mkdir(originDir);
   await fs.writeFile(originFile, JSON.stringify({ slug: "demo-original" }));

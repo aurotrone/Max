@@ -311,7 +311,7 @@ export async function runSchemaDowngrade({
         { cause: error },
       );
     }
-    const launcher = fs.readFileSync(path.join(previousRoot, ".aurotrone-launcher"), "utf8").trim();
+    const launcher = fs.readFileSync(path.join(previousRoot, ".max-launcher"), "utf8").trim();
     const prefix = path.dirname(launcher);
     const trialFile = path.join(prefix, "releases", ".trial");
     const readTrial = () => JSON.parse(fs.readFileSync(trialFile, "utf8"));
@@ -335,7 +335,7 @@ export async function runSchemaDowngrade({
       candidateBuild.version,
       "Candidate manifest/build version mismatch",
     );
-    const schemaVersions = manifest.aurotrone?.schemaVersions;
+    const schemaVersions = manifest.max?.schemaVersions;
     assert(schemaVersions, "Candidate package is missing schema targets");
     receipt.schemaVersions = schemaVersions;
     const restoreManifestPath = path.join(
@@ -346,7 +346,7 @@ export async function runSchemaDowngrade({
       path: launcher,
       format:
         Number(
-          fs.readFileSync(launcher, "utf8").match(/^\/\/ Aurotrone launcher format: (\d+)$/m)?.[1],
+          fs.readFileSync(launcher, "utf8").match(/^\/\/ Max launcher format: (\d+)$/m)?.[1],
         ) || null,
       trialFile,
       prepared,
@@ -357,9 +357,9 @@ export async function runSchemaDowngrade({
     const args = [launcher, "gateway", "run", "--port", String(fixture.port)];
     const residentEnv = {
       ...fixture.env,
-      AUROTRONE_SCHEMA_DOWNGRADE_PORT: String(fixture.port),
-      AUROTRONE_SCHEMA_DOWNGRADE_SENTINEL: sentinel,
-      AUROTRONE_SCHEMA_DOWNGRADE_TARGET: candidateRoot,
+      MAX_SCHEMA_DOWNGRADE_PORT: String(fixture.port),
+      MAX_SCHEMA_DOWNGRADE_SENTINEL: sentinel,
+      MAX_SCHEMA_DOWNGRADE_TARGET: candidateRoot,
       NODE_OPTIONS: [fixture.env.NODE_OPTIONS, `--import=${JSON.stringify(barrierPath)}`]
         .filter(Boolean)
         .join(" "),
@@ -418,7 +418,7 @@ export async function runSchemaDowngrade({
       "rolled-back",
       "Resident did not roll back the trial",
     );
-    receipt.launcher.selectedRoot = fs.realpathSync(path.join(prefix, "aurotrone"));
+    receipt.launcher.selectedRoot = fs.realpathSync(path.join(prefix, "max"));
     assert.equal(
       receipt.launcher.selectedRoot,
       fs.realpathSync(previousRoot),

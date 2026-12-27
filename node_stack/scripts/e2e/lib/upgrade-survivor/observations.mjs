@@ -39,7 +39,7 @@ export function findInstalledPackageRoot(startDirectory, maxDepth) {
     const manifest = path.join(directory, "package.json");
     if (
       fs.existsSync(manifest) &&
-      JSON.parse(fs.readFileSync(manifest, "utf8")).name === "aurotrone"
+      JSON.parse(fs.readFileSync(manifest, "utf8")).name === "max"
     ) {
       return directory;
     }

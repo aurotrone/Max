@@ -13,10 +13,10 @@ const caption = "[Layout] Keep this caption verbatim.";
 describe("Claude CLI attachment captions without an admission marker", () => {
   it.each([
     "[media attached: user-written example]\nKeep this text.",
-    `[media attached: user-written example]\nKeep this text.\n\n@/workspace/.aurotrone-cli-images/${"a".repeat(64)}.png`,
-    `[media attached: prose (image/png)]\nKeep this text.\n\n@/workspace/.aurotrone-cli-images/${"a".repeat(64)}.png`,
+    `[media attached: user-written example]\nKeep this text.\n\n@/workspace/.max-cli-images/${"a".repeat(64)}.png`,
+    `[media attached: prose (image/png)]\nKeep this text.\n\n@/workspace/.max-cli-images/${"a".repeat(64)}.png`,
     "[Layout] Keep this text.\n\n@/photos/example.png",
-    "[media attached: user-written example]\nKeep this text.\n\n@/workspace/.aurotrone-cli-images/example.png",
+    "[media attached: user-written example]\nKeep this text.\n\n@/workspace/.max-cli-images/example.png",
   ])("preserves text outside the runtime image envelope", async (prompt) => {
     await withClaudeProjectsDir(async ({ filePath, readMessages }) => {
       await fs.writeFile(filePath, JSON.stringify(claudeUser(prompt)));
@@ -34,7 +34,7 @@ describe("Claude CLI attachment captions without an admission marker", () => {
       { r: 0, g: 0, b: 255 },
     ];
     const images = colors.slice(0, count).map((rgb, index) => ({
-      path: "/workspace/.aurotrone-cli-images/" + String(index + 1).repeat(64) + ".png",
+      path: "/workspace/.max-cli-images/" + String(index + 1).repeat(64) + ".png",
       data: createSolidPngBuffer(1, 1, rgb).toString("base64"),
     }));
     const notes = images.map((_, index) => {
@@ -92,7 +92,7 @@ describe("Claude CLI attachment captions without an admission marker", () => {
       expect(merged.at(-1)).toMatchObject({
         role: "user",
         content: caption,
-        __aurotrone: { externalId: "native-user" },
+        __max: { externalId: "native-user" },
       });
       if (count) {
         const native = claudeUser([{ type: "text", text: prompt }, ...imageBlocks]);

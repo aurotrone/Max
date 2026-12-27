@@ -36,11 +36,11 @@ function createSession(index: number, restored: boolean) {
   if (restored) {
     return SessionManager.fromEntries([
       { type: "session", version: 4, id: `prefix-${index}`, cwd: "/synthetic" },
-      custom("checkpoint", "aurotrone.system-prompt", checkpoint),
+      custom("checkpoint", "max.system-prompt", checkpoint),
     ]);
   }
   const manager = SessionManager.inMemory("/synthetic");
-  manager.appendCustomEntry("aurotrone.system-prompt", { ...checkpoint });
+  manager.appendCustomEntry("max.system-prompt", { ...checkpoint });
   return manager;
 }
 
@@ -72,7 +72,7 @@ async function assertInterleavedCheckpointRetention() {
     const text = `Synthetic checkpoint ${index}: `.padEnd(128 * 1024, "x");
     return shareSessionSystemPrompt(
       structuredClone(
-        custom(`checkpoint-${index}`, "aurotrone.system-prompt", {
+        custom(`checkpoint-${index}`, "max.system-prompt", {
           prefix: text,
           renderedPrefix: text,
         }),

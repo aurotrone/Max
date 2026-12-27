@@ -18,7 +18,7 @@ if (!runtimeArg || !expectedInfoPath) {
 const runtime = fs.realpathSync(runtimeArg);
 const bun = path.join(runtime, "bin/bun");
 const sqliteLibrary = path.join(runtime, "lib/libsqlite3.dylib");
-const packageRoot = path.join(runtime, "lib/node_modules/aurotrone");
+const packageRoot = path.join(runtime, "lib/node_modules/max");
 assert.deepEqual(
   fs.readdirSync(path.join(runtime, "bin")),
   ["bun"],
@@ -28,7 +28,7 @@ assert(
   fs.existsSync(path.join(packageRoot, "dist/control-ui/index.html")),
   "Bundled Control UI is missing",
 );
-assert(fs.existsSync(path.join(packageRoot, "aurotrone.mjs")), "Bundled CLI is missing");
+assert(fs.existsSync(path.join(packageRoot, "max.mjs")), "Bundled CLI is missing");
 assert(fs.existsSync(sqliteLibrary), "Bundled SQLite library is missing");
 const expected = JSON.parse(fs.readFileSync(expectedInfoPath, "utf8"));
 const actual = JSON.parse(fs.readFileSync(path.join(packageRoot, "dist/build-info.json"), "utf8"));
@@ -42,7 +42,7 @@ if (!process.versions.bun || fs.realpathSync(process.execPath) !== bun) {
 }
 
 const pin = JSON.parse(
-  fs.readFileSync(new URL("./lib/aurotrone-bun.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("./lib/max-bun.json", import.meta.url), "utf8"),
 );
 const revision = execFileSync(bun, ["--revision"], { encoding: "utf8" }).trim();
 assert.equal(revision, pin.revision, "Bundled Bun revision does not match the pinned fork");
@@ -70,10 +70,10 @@ function proofEnvironment(home) {
     HOME: home,
     TMPDIR: home,
     PATH: `${path.dirname(bun)}:/usr/bin:/bin:/usr/sbin:/sbin`,
-    AUROTRONE_SQLITE_LIBRARY: sqliteLibrary,
-    AUROTRONE_STATE_DIR: path.join(home, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
-    AUROTRONE_NO_RESPAWN: "1",
+    MAX_SQLITE_LIBRARY: sqliteLibrary,
+    MAX_STATE_DIR: path.join(home, "state"),
+    MAX_CONFIG_PATH: path.join(home, "max.json"),
+    MAX_NO_RESPAWN: "1",
   };
 }
 
@@ -200,8 +200,8 @@ async function proveGitWorkerRuntime(home) {
   fs.mkdirSync(repository);
   for (const args of [
     ["init", "-q"],
-    ["config", "user.email", "proof@aurotrone.invalid"],
-    ["config", "user.name", "Aurotrone Proof"],
+    ["config", "user.email", "proof@max.invalid"],
+    ["config", "user.name", "Max Proof"],
   ]) {
     execFileSync("/usr/bin/git", args, { cwd: repository, env: proofEnvironment(home) });
   }
@@ -270,7 +270,7 @@ async function proveGitWorkerRuntime(home) {
 function proveBrowserSetupRuntime(home) {
   const proofHome = path.join(home, "browser-setup");
   const stateDir = path.join(proofHome, "state");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   fs.mkdirSync(stateDir, { recursive: true });
   fs.mkdirSync(path.join(proofHome, "Library/Application Support/Google/Chrome"), {
     recursive: true,
@@ -295,9 +295,9 @@ function proveBrowserSetupRuntime(home) {
           cwd: proofHome,
           env: {
             ...proofEnvironment(proofHome),
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_PROFILE: "mac-browser-proof",
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
+            MAX_PROFILE: "mac-browser-proof",
           },
           encoding: "utf8",
           timeout: 60_000,
@@ -315,22 +315,22 @@ function proveBrowserSetupRuntime(home) {
   }
 }
 
-const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-runtime-proof-")));
+const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-runtime-proof-")));
 try {
   for (const key of Object.keys(process.env)) {
-    if (key.startsWith("AUROTRONE_")) {
+    if (key.startsWith("MAX_")) {
       delete process.env[key];
     }
   }
   Object.assign(process.env, proofEnvironment(home));
-  const cli = path.join(packageRoot, "aurotrone.mjs");
+  const cli = path.join(packageRoot, "max.mjs");
   const versionOutput = execFileSync(bun, [cli, "--version"], {
     cwd: home,
     env: proofEnvironment(home),
     encoding: "utf8",
     timeout: 60_000,
   }).trim();
-  const version = /^Aurotrone (\S+)(?: \([^)]+\))?$/u.exec(versionOutput)?.[1];
+  const version = /^Max (\S+)(?: \([^)]+\))?$/u.exec(versionOutput)?.[1];
   assert.equal(
     version,
     expected.version,
@@ -463,13 +463,13 @@ export function createSqliteWorkerBackend(_input, { databasePath }) {
       `${nativeFirst ? "native-first" : "absent"}-${desktopSharingEnabled ?? "default"}`,
     );
     const stateDir = path.join(proofHome, "state");
-    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const databasePath = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(proofHome, { recursive: true });
     const coordinatorHash = createHash("sha256").update(databasePath).digest("hex").slice(0, 8);
     const coordinatorFiles = ["state-lifecycle", "gateway-lifecycle"].flatMap((family) => {
       const file = path.join(
         fs.realpathSync("/tmp"),
-        `aurotrone-state-locks-${process.getuid()}`,
+        `max-state-locks-${process.getuid()}`,
         `${family}.${coordinatorHash}.lock.sqlite`,
       );
       return [file, `${file}-journal`, `${file}-wal`, `${file}-shm`];
@@ -487,9 +487,9 @@ export function createSqliteWorkerBackend(_input, { databasePath }) {
           cwd: proofHome,
           env: {
             ...proofEnvironment(proofHome),
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: path.join(proofHome, "aurotrone.json"),
-            AUROTRONE_NO_RESPAWN: "1",
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: path.join(proofHome, "max.json"),
+            MAX_NO_RESPAWN: "1",
           },
           stdio: "pipe",
           timeout: 300_000,
@@ -513,20 +513,20 @@ export function createSqliteWorkerBackend(_input, { databasePath }) {
       cwd: proofHome,
       env: {
         ...proofEnvironment(proofHome),
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(proofHome, "aurotrone.json"),
-        AUROTRONE_NODE_EXEC_HOST: "app",
-        AUROTRONE_NODE_EXEC_FALLBACK: "0",
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(proofHome, "max.json"),
+        MAX_NODE_EXEC_HOST: "app",
+        MAX_NODE_EXEC_FALLBACK: "0",
         ...(appGatedComputer
           ? {
-              AUROTRONE_CUA_DRIVER_ENDPOINT: JSON.stringify({
+              MAX_CUA_DRIVER_ENDPOINT: JSON.stringify({
                 v: 1,
                 socketPath: path.join(proofHome, "cua-driver.sock"),
                 binaryPath: "/usr/bin/true",
               }),
             }
           : {}),
-        AUROTRONE_NO_RESPAWN: "1",
+        MAX_NO_RESPAWN: "1",
       },
       stdio: ["pipe", "pipe", "pipe"],
       timeoutMs: 300_000,

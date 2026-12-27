@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { createZeroUsageFixture } from "./usage-fixtures.js";
 
 export function makeAssistantMessageFixture(

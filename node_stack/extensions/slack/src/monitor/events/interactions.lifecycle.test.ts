@@ -1,19 +1,19 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { WebAPIHTTPError, WebAPIPlatformError } from "@slack/web-api";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import type { MaxConfig, SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-binding-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { getSlackRuntime } from "../../runtime.js";
 import { createMonitorTestContext } from "../monitor-context.test-support.js";
@@ -339,7 +339,7 @@ describe("Slack interaction lifecycle", () => {
       await started.promise;
       expect(captureInteraction).toHaveBeenCalledOnce();
       expect(respond).not.toHaveBeenCalled();
-      const reloaded: AurotroneConfig =
+      const reloaded: MaxConfig =
         state === "revoked"
           ? { channels: { slack: { enabled: false } } }
           : { ...cfg, logging: { level: "debug" } };
@@ -401,7 +401,7 @@ describe("Slack interaction lifecycle", () => {
           expect.stringContaining("registered Slack channel"),
         );
         expect(runtimeLog).toHaveBeenCalledWith(expect.stringContaining("trusted official"));
-        expect(runtimeLog).not.toHaveBeenCalledWith(expect.stringContaining("Update Aurotrone"));
+        expect(runtimeLog).not.toHaveBeenCalledWith(expect.stringContaining("Update Max"));
       } else {
         expect(inspection).toHaveBeenCalledOnce();
       }
@@ -426,7 +426,7 @@ describe("Slack interaction lifecycle", () => {
   it("keeps a Bolt fork submission without a channel in its bound session", async () => {
     const { createSlackShortcut } = await import("../../../interaction.test-api.js");
     const { installSlackTestRuntime } = await import("../../test-runtime.test-support.js");
-    await withAurotroneTestState({ label: "slack-fork-modal" }, async ({ stateDir }) => {
+    await withMaxTestState({ label: "slack-fork-modal" }, async ({ stateDir }) => {
       const sessionKey = "agent:main:fork:556fdd5d-4e49-4099-8fa4-33527b988d57";
       const threadId = "1712345678.123456";
       const conversation = {
@@ -564,7 +564,7 @@ describe("Slack interaction lifecycle", () => {
       body: {
         user: { id: "U123" },
         view: {
-          callback_id: "aurotrone:routing_form",
+          callback_id: "max:routing_form",
           app_installed_team_id: "T11111111",
           private_metadata: JSON.stringify({
             userId: state === "other user" ? "U456" : "U123",
@@ -641,7 +641,7 @@ describe("Slack interaction lifecycle", () => {
         body: {
           user: { id: "U123" },
           view: {
-            callback_id: "aurotrone:routing_form",
+            callback_id: "max:routing_form",
             private_metadata: JSON.stringify({
               userId: "U123",
               sessionKey,
@@ -772,7 +772,7 @@ describe("Slack interaction lifecycle", () => {
       body: {
         user: { id: "U123" },
         view: {
-          callback_id: "aurotrone:routing_form",
+          callback_id: "max:routing_form",
           private_metadata: JSON.stringify({
             userId: "U123",
             sessionKey: requested,
@@ -847,7 +847,7 @@ describe("Slack interaction lifecycle", () => {
       body: {
         user: { id: "U123" },
         view: {
-          callback_id: "aurotrone:routing_form",
+          callback_id: "max:routing_form",
           private_metadata: JSON.stringify({ userId: "U123", sessionKey, channelId: "C1" }),
         },
       },
@@ -878,7 +878,7 @@ describe("Slack interaction lifecycle", () => {
         body: {
           user: { id: "U123" },
           view: {
-            callback_id: "aurotrone:routing_form",
+            callback_id: "max:routing_form",
             private_metadata: JSON.stringify({
               userId: "U123",
               sessionKey: "agent:main:slack:channel:C1:thread:200.100",
@@ -933,12 +933,12 @@ describe("Slack interaction lifecycle", () => {
       );
       onTestFinished(resetPluginRuntimeStateForTest);
       const address = { channel: "slack", accountId: "default" };
-      const initial: AurotroneConfig = {
+      const initial: MaxConfig = {
         agents: { ownership: "explicit", entries: { main: {}, work: {} } },
         channels: { slack: { enabled: true, groupPolicy: "open" } },
         bindings: [{ agentId: "main", match: address }],
       };
-      const configured: AurotroneConfig = {
+      const configured: MaxConfig = {
         ...initial,
         bindings: [
           ...(initial.bindings ?? []),
@@ -976,7 +976,7 @@ describe("Slack interaction lifecycle", () => {
           body: {
             user: { id: "U123" },
             view: {
-              callback_id: "aurotrone:routing_form",
+              callback_id: "max:routing_form",
               private_metadata: JSON.stringify({ userId: "U123", channelId: "C1", sessionKey }),
             },
           },
@@ -998,7 +998,7 @@ describe("Slack interaction lifecycle", () => {
     },
   );
 
-  async function captureAccountButton(accountId: string, cfg: AurotroneConfig) {
+  async function captureAccountButton(accountId: string, cfg: MaxConfig) {
     setRuntimeConfigSnapshot(cfg, cfg);
     onTestFinished(() => clearRuntimeConfigSnapshot());
     const { ctx, getHandler } = createContext({ cfg });
@@ -1011,7 +1011,7 @@ describe("Slack interaction lifecycle", () => {
     const source = captureInteraction.mock.calls[0]?.[2];
     expect(source?.context.AccountId).toBe(accountId);
     await expect(source?.reauthorize()).resolves.toBeTruthy();
-    return async (reloaded: AurotroneConfig) => {
+    return async (reloaded: MaxConfig) => {
       setRuntimeConfigSnapshot(reloaded, reloaded);
       expect(monitor.isInstallationCurrent()).toBe(true);
       return source?.reauthorize();
@@ -1025,7 +1025,7 @@ describe("Slack interaction lifecycle", () => {
       const account = { botToken: "xoxb-fixture", appToken: "xapp-fixture" };
       const slack = { groupPolicy: "open" as const, accounts: { [accountId]: account } };
       const recheck = await captureAccountButton(accountId, { channels: { slack } });
-      const reloaded: AurotroneConfig = {
+      const reloaded: MaxConfig = {
         channels: {
           slack: {
             ...slack,
@@ -1071,7 +1071,7 @@ describe("Slack interaction lifecycle", () => {
   ] satisfies { change: string; before: SlackAccountConfig; after: SlackAccountConfig }[])(
     "binds the interaction to the monitor installation across a same-account reload ($change)",
     async ({ change, before, after }) => {
-      const config = (account: SlackAccountConfig): AurotroneConfig => ({
+      const config = (account: SlackAccountConfig): MaxConfig => ({
         channels: { slack: { groupPolicy: "open", accounts: { team: account } } },
       });
       const recheck = await captureAccountButton("team", config(before));
@@ -1145,7 +1145,7 @@ describe("Slack interaction lifecycle", () => {
       }
       expect(app.client.chat.update).not.toHaveBeenCalled();
       expect(warning).toHaveBeenCalledExactlyOnceWith(
-        "Aurotrone can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
+        "Max can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
       );
     },
   );
@@ -1431,7 +1431,7 @@ describe("Slack interaction lifecycle", () => {
     const { createSlackShortcut } = await import("../../../interaction.test-api.js");
     const { installSlackTestRuntime } = await import("../../test-runtime.test-support.js");
     const { slackPlugin } = await import("../../../channel-plugin-api.js");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         slack: {
           groupPolicy: "open",
@@ -1445,7 +1445,7 @@ describe("Slack interaction lifecycle", () => {
         },
       },
     };
-    await withAurotroneTestState({ label: "slack-bound-shortcut" }, async ({ stateDir }) => {
+    await withMaxTestState({ label: "slack-bound-shortcut" }, async ({ stateDir }) => {
       const sessionKey = "agent:main:slack:channel:c2";
       using inspected = inspectRoomBinding("C1", () => sessionKey);
       using touched = vi
@@ -1550,7 +1550,7 @@ describe("Slack interaction lifecycle", () => {
       body: actionBody({ text: "Choose", blocks: [] }),
       action: {
         type: "button",
-        action_id: "aurotrone:callback_button:1:1",
+        action_id: "max:callback_button:1:1",
         action_ts: "1700000000.000100",
         value: "::/pick a",
         text: plainText("Choose"),
@@ -1581,7 +1581,7 @@ describe("Slack interaction lifecycle", () => {
       body: actionBody({ text: "Deploy", blocks: [] }),
       action: {
         type: "button",
-        action_id: "aurotrone:callback_button:1:1",
+        action_id: "max:callback_button:1:1",
         value: "::deploy:prod",
         text: plainText("Deploy"),
       },

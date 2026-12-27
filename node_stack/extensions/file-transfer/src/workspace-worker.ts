@@ -1,6 +1,6 @@
 import { StringDecoder } from "node:string_decoder";
-import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginServiceContext } from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type NodeWorkspaceWorkerOptions = {
   nodeId: string;
@@ -8,7 +8,7 @@ export type NodeWorkspaceWorkerOptions = {
   remoteRoot: string;
   signal: AbortSignal;
   assertCurrent?: () => void;
-  openDuplex: NonNullable<AurotronePluginServiceContext["openNodeDuplex"]>;
+  openDuplex: NonNullable<MaxPluginServiceContext["openNodeDuplex"]>;
 };
 
 export async function runNodeWorkspaceWorker(

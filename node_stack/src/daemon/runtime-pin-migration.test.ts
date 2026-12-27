@@ -3,13 +3,13 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectServiceRuntimeIntent } from "../cli/daemon-cli/status.runtime-intent.js";
 import { createConfigMachineStateStep } from "../infra/state-migrations.config-machine-state-step.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   readDaemonRuntimePin,
   readDaemonRuntimePinMigrationPending,
@@ -29,15 +29,15 @@ describe("runtime pin migration before service resume", () => {
   ])(
     "preserves stored intent through $entry (malformed=$malformed)",
     async ({ entry, malformed }) => {
-      await withAurotroneTestState({ label: "runtime-pin-resume" }, async (state) => {
+      await withMaxTestState({ label: "runtime-pin-resume" }, async (state) => {
         withDaemonRuntimePinStore(state.env, true, () => undefined);
-        openAurotroneStateDatabase({ env: state.env });
+        openMaxStateDatabase({ env: state.env });
         vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
-        vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(state.stateDir);
-        const env = { ...state.env, AUROTRONE_LAUNCHD_LABEL: "dev.aurotrone.migration-fixture" };
-        const command = { programArguments: ["/fixture/node", "/fixture/aurotrone.mjs", "gateway"] };
+        vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(state.stateDir);
+        const env = { ...state.env, MAX_LAUNCHD_LABEL: "dev.max.migration-fixture" };
+        const command = { programArguments: ["/fixture/node", "/fixture/max.mjs", "gateway"] };
         const pin = { runtime: "node", path: "/fixture/node" };
-        const stateKey = `daemon-runtime-pin:${digest(["gateway", "darwin", env.AUROTRONE_LAUNCHD_LABEL, state.configPath])}`;
+        const stateKey = `daemon-runtime-pin:${digest(["gateway", "darwin", env.MAX_LAUNCHD_LABEL, state.configPath])}`;
         const valueJson = malformed
           ? "{ malformed"
           : JSON.stringify({
@@ -45,7 +45,7 @@ describe("runtime pin migration before service resume", () => {
               pin,
               definition: digest([command.programArguments, null]),
             });
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => {
             db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
               stateKey,
@@ -70,7 +70,7 @@ describe("runtime pin migration before service resume", () => {
           expect(readDaemonRuntimePinMigrationPending(env)).toBe(true);
           expect((await status()).runtimeIntent).toEqual({
             status: "migrationPending",
-            nextStep: "run aurotrone doctor",
+            nextStep: "run max doctor",
           });
           expect(() => readDaemonRuntimePin({ kind: "gateway", env }, command)).toThrow(
             "migration pending",
@@ -111,7 +111,7 @@ describe("runtime pin migration before service resume", () => {
         expect((await status()).runtimeIntent.status).toBe(malformed ? "unknown" : "known");
         const copied = entry === "resume";
         expect(
-          runAurotroneStateWriteTransaction(
+          runMaxStateWriteTransaction(
             ({ db }) =>
               db
                 .prepare("SELECT state_key FROM config_machine_state WHERE state_key = ?")
@@ -124,7 +124,7 @@ describe("runtime pin migration before service resume", () => {
             db.prepare("SELECT source_state, phase FROM daemon_runtime_pin_migration").get(),
           ),
         ).toEqual({
-          source_state: resolveAurotroneStateSqlitePath(env),
+          source_state: resolveMaxStateSqlitePath(env),
           phase: copied ? "copied" : "complete",
         });
       });
@@ -132,7 +132,7 @@ describe("runtime pin migration before service resume", () => {
   );
 
   it("treats another state root's complete receipt as pending", async () => {
-    await withAurotroneTestState({ label: "runtime-pin-receipt-root" }, async (state) => {
+    await withMaxTestState({ label: "runtime-pin-receipt-root" }, async (state) => {
       withDaemonRuntimePinStore(state.env, true, (db) => {
         db.prepare("INSERT INTO daemon_runtime_pin_migration VALUES (1, ?, 'complete', 1)").run(
           path.join(state.root, "other.sqlite"),
@@ -143,9 +143,9 @@ describe("runtime pin migration before service resume", () => {
   });
 
   it("does not admit the service callback when migration conflicts", async () => {
-    await withAurotroneTestState({ label: "runtime-pin-conflict" }, async (state) => {
-      vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(state.stateDir);
-      runAurotroneStateWriteTransaction(
+    await withMaxTestState({ label: "runtime-pin-conflict" }, async (state) => {
+      vi.spyOn(temporaryState, "resolvePreferredMaxTmpDir").mockReturnValue(state.stateDir);
+      runMaxStateWriteTransaction(
         ({ db }) => {
           db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
             "daemon-runtime-pin:conflict",

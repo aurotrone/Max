@@ -2,8 +2,8 @@ import {
   normalizeUsage,
   type AgentHarnessSideQuestionParamsV2,
   type AgentHarnessSideQuestionResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ImageContent, Message } from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ImageContent, Message } from "max/plugin-sdk/llm";
 import {
   runCopilotIsolatedCompletion,
   type CopilotSideQuestionRequest,
@@ -57,7 +57,7 @@ export async function runCopilotSideQuestion(
 ): Promise<AgentHarnessSideQuestionResult> {
   params.hostCapabilities.assertActive();
   if (!params.prepareIsolatedSideQuestion) {
-    throw new Error("[copilot] Update Aurotrone to use native Copilot side questions.");
+    throw new Error("[copilot] Update Max to use native Copilot side questions.");
   }
   const prepared = await params.prepareIsolatedSideQuestion();
   params.hostCapabilities.assertActive();

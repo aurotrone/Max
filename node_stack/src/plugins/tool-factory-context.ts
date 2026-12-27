@@ -4,19 +4,19 @@ import { resolveMemoryCapabilityRegistration } from "./memory-state.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { capturePluginLifecycleAuthority } from "./registry-lifecycle.js";
 import type { PluginRegistry, PluginToolRegistration } from "./registry-types.js";
-import type { AurotronePluginToolContext } from "./tool-types.js";
+import type { MaxPluginToolContext } from "./tool-types.js";
 
 export function createPluginToolFactoryContext(params: {
   entry: PluginToolRegistration;
   registry: PluginRegistry;
-  context: AurotronePluginToolContext;
+  context: MaxPluginToolContext;
   assertInvocationCurrent?: () => void;
   bindExecutionCapabilities?: (
     assertCurrent: () => void,
     signal: AbortSignal | undefined,
     entry: PluginToolRegistration,
   ) => PluginToolExecutionCapabilities;
-}): AurotronePluginToolContext {
+}): MaxPluginToolContext {
   const { entry, registry, context } = params;
   if (context.memoryAudience) {
     assertMemoryAudienceSession(context.memoryAudience, context.sessionKey);

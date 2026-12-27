@@ -1,5 +1,5 @@
 /* oxlint-disable typescript/unbound-method -- assertions inspect vi.fn-backed object methods, not unbound class methods. */
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   nodeHostMocks,
@@ -25,7 +25,7 @@ import {
   CODEX_TERMINAL_RESUME_COMMAND,
   CODEX_LOCAL_SESSION_HOST_ID,
   type PluginRuntime,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./session-catalog.test-helpers.js";
 
 type CatalogNode = Awaited<ReturnType<PluginRuntime["nodes"]["list"]>>["nodes"][number];
@@ -417,7 +417,7 @@ it.each(["completes", "is cancelled"] as const)(
 );
 
 it("preserves native catalog ownership in app-owned workers", () => {
-  vi.stubEnv("AUROTRONE_NODE_EXEC_HOST", "app");
+  vi.stubEnv("MAX_NODE_EXEC_HOST", "app");
   const commands = createCodexSessionCatalogNodeHostCommands(createEligibleControl()).map(
     (command) => command.command,
   );
@@ -584,7 +584,7 @@ it.each([
   "resolves node terminal eligibility from $transport with config reload $reload",
   async ({ transport, reload }) => {
     const threadId = "123e4567-e89b-12d3-a456-426614174000";
-    const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-node-terminal-"));
+    const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-node-terminal-"));
     tempDirs.push(binDir);
     const executable = path.join(binDir, process.platform === "win32" ? "codex.cmd" : "codex");
     if (process.platform === "win32") {
@@ -596,11 +596,11 @@ it.each([
     }
     process.env.PATH = binDir;
     const codexHome = await fs.realpath(binDir);
-    let runtimeConfig: AurotroneConfig = {
+    let runtimeConfig: MaxConfig = {
       agents: { ownership: "explicit", entries: { beta: {} } },
     };
     const factory = createCodexSessionCatalogControlFactory({
-      env: { CODEX_HOME: codexHome, AUROTRONE_STATE_DIR: binDir },
+      env: { CODEX_HOME: codexHome, MAX_STATE_DIR: binDir },
       getRuntimeConfig: () => runtimeConfig,
       getPluginConfig: () => ({
         appServer: {

@@ -1,9 +1,9 @@
 /** @jsxImportSource @solidjs/web */
-import type { CronJob } from "@aurotrone/gateway-protocol";
-import type { WorkboardSessionsBoardRead } from "@aurotrone/workboard-contract";
+import type { CronJob } from "@max/gateway-protocol";
+import type { WorkboardSessionsBoardRead } from "@max/workboard-contract";
 import type { JSX } from "@solidjs/web";
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
-import { asDateTimestampMs } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
+import { asDateTimestampMs } from "max/plugin-sdk/string-coerce-runtime";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { icons } from "../../components/icons.tsx";
@@ -363,7 +363,7 @@ export function engineBlockedByRuntime(
     return null;
   }
   const normalized = runtime.toLowerCase();
-  if (normalized === "aurotrone" || normalized === "pi") {
+  if (normalized === "max" || normalized === "pi") {
     return null;
   }
   return t("workboard.engineDisabledRuntime", {

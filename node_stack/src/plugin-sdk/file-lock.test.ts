@@ -37,7 +37,7 @@ describe("acquireFileLock", () => {
 
   beforeEach(async () => {
     resetFileLockStateForTest();
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-file-lock-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-file-lock-"));
     filePath = path.join(tempDir, "oauth-refresh");
     lockPath = `${filePath}.lock`;
   });

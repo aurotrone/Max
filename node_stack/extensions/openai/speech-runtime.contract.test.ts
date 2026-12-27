@@ -3,15 +3,15 @@ import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import * as timers from "node:timers";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withEnv, withServer } from "aurotrone/plugin-sdk/test-env";
-import * as ttsRuntime from "aurotrone/plugin-sdk/tts-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { withEnv, withServer } from "max/plugin-sdk/test-env";
+import * as ttsRuntime from "max/plugin-sdk/tts-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
@@ -24,11 +24,11 @@ const { resolveTtsConfig, getTtsProvider } = ttsRuntime;
 const { parseTtsDirectives, resolveModelOverridePolicy, getResolvedSpeechProviderConfig } =
   ttsRuntime.testApi;
 
-function asLegacyTtsConfig(value: unknown): AurotroneConfig {
-  return value as AurotroneConfig;
+function asLegacyTtsConfig(value: unknown): MaxConfig {
+  return value as MaxConfig;
 }
 
-function createOpenAiSpeechCfg(model: "tts-1" | "gpt-4o-mini-tts"): AurotroneConfig {
+function createOpenAiSpeechCfg(model: "tts-1" | "gpt-4o-mini-tts"): MaxConfig {
   return asLegacyTtsConfig({
     tts: {
       provider: "openai",
@@ -133,8 +133,8 @@ describe("OpenAI speech public runtime contract", () => {
   let prefsPath: string;
 
   beforeEach(() => {
-    prefsPath = path.join(tmpdir(), `aurotrone-openai-tts-${randomUUID()}.json`);
-    vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
+    prefsPath = path.join(tmpdir(), `max-openai-tts-${randomUUID()}.json`);
+    vi.stubEnv("MAX_TTS_PREFS", prefsPath);
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("OPENAI_TTS_BASE_URL", "");
     const registry = createEmptyPluginRegistry();
@@ -194,7 +194,7 @@ describe("OpenAI speech public runtime contract", () => {
   });
 
   describe("resolveTtsConfig – openai.baseUrl", () => {
-    const baseCfg: AurotroneConfig = {
+    const baseCfg: MaxConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
       tts: {},
     };
@@ -303,7 +303,7 @@ describe("OpenAI speech public runtime contract", () => {
     [
       {
         name: "ordinary synthesis",
-        run: async (cfg: AurotroneConfig, timeoutMs: number) =>
+        run: async (cfg: MaxConfig, timeoutMs: number) =>
           await ttsRuntime.textToSpeech({
             text: "Hello from the timeout contract.",
             cfg,
@@ -313,7 +313,7 @@ describe("OpenAI speech public runtime contract", () => {
       },
       {
         name: "telephony synthesis",
-        run: async (cfg: AurotroneConfig, timeoutMs: number) =>
+        run: async (cfg: MaxConfig, timeoutMs: number) =>
           await ttsRuntime.textToSpeechTelephony({
             text: "Hello from the telephony timeout contract.",
             cfg,

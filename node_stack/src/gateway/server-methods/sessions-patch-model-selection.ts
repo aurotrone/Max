@@ -42,7 +42,7 @@ import { hasRememberedNativeRuntimeConsent } from "../../config/native-runtime-c
 import { assertRequiredWorkerSelection } from "../../config/required-worker-profile.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { SessionTarget } from "../../sessions/session-controller.target.js";
 import { isSessionStatusModelPatchOrigin } from "../session-model-patch-origin.js";
@@ -77,7 +77,7 @@ export function createSessionAccessProgramValidation(params: {
 
 export function persistSessionPatchModelSelection(params: {
   callerScopes: readonly string[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: SessionEntry;
   patch: SessionsPatchParams;
   sessionKey: string;
@@ -116,7 +116,7 @@ export function persistSessionPatchModelSelection(params: {
 }
 
 export function refreshSessionPatchQueuedSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: SessionEntry;
   patch: SessionsPatchParams;
   target: SessionTarget;
@@ -168,7 +168,7 @@ export function refreshSessionPatchQueuedSelection(params: {
 }
 
 export function resolveSessionPatchModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   catalog: ModelCatalogEntry[];
   raw: string;
@@ -224,7 +224,7 @@ export function resolveSessionPatchModelSelection(params: {
 }
 
 export function prepareSessionPatchModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   selection: ModelRef & { profile?: string; isDefault: boolean };
   resetToDefault: boolean;
@@ -272,7 +272,7 @@ export function prepareSessionPatchModelSelection(params: {
 
 export function resolveSessionNativeRuntimeRestriction(params: {
   operation: "fork" | "selection" | "send";
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   entry: Parameters<typeof resolveAgentHarnessSessionExecutionRestriction>[0]["entry"];
@@ -321,7 +321,7 @@ export function resolveSessionNativeRuntimeRestriction(params: {
 }
 
 export async function prepareSessionPatchRuntimeSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   patch: SessionsPatchParams;
   entry: SessionEntry;
@@ -429,7 +429,7 @@ export async function prepareSessionPatchRuntimeSelection(params: {
       validateRuntime = choice.validateRuntimeSelection;
       if (
         choice.runtime.kind === "set" &&
-        choice.runtime.runtime !== "aurotrone" &&
+        choice.runtime.runtime !== "max" &&
         params.callerCanConsent === true &&
         hasRememberedNativeRuntimeConsent(params.cfg, params.agentId, choice.runtime.runtime)
       ) {

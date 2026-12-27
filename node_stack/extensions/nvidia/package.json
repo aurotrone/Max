@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/nvidia-provider",
+  "name": "@max/nvidia-provider",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone NVIDIA provider plugin",
+  "description": "Max NVIDIA provider plugin",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

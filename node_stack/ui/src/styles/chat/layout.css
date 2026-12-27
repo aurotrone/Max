@@ -1,5 +1,5 @@
-aurotrone-chat-page,
-aurotrone-pending-session-create {
+max-chat-page,
+max-pending-session-create {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -288,7 +288,7 @@ aurotrone-pending-session-create {
   }
 }
 
-.chat-text::highlight(aurotrone-chat-search) {
+.chat-text::highlight(max-chat-search) {
   background-color: Mark;
   color: MarkText;
 }
@@ -353,7 +353,7 @@ aurotrone-pending-session-create {
 }
 
 :is(.chat-composer-neighbor-card, .chat-pr.chat-pr) {
-  border-radius: calc(16px * var(--aurotrone-corner-radius-scale));
+  border-radius: calc(16px * var(--max-corner-radius-scale));
   corner-shape: superellipse(1.5);
 }
 
@@ -1285,8 +1285,8 @@ aurotrone-pending-session-create {
   height: 12px;
 }
 
-aurotrone-chat-audio-player,
-aurotrone-chat-video-player {
+max-chat-audio-player,
+max-chat-video-player {
   display: block;
   width: 100%;
 }
@@ -2094,8 +2094,8 @@ button.chat-pr__diff {
   line-height: 1.5;
 }
 
-aurotrone-chat-ci-automation,
-aurotrone-chat-ci-details {
+max-chat-ci-automation,
+max-chat-ci-details {
   display: block;
   min-width: 0;
 }
@@ -2719,7 +2719,7 @@ aurotrone-chat-ci-details {
   display: inline-flex;
 }
 
-:root::highlight(aurotrone-comment) {
+:root::highlight(max-comment) {
   background: var(--selection-bg);
   color: var(--selection-fg);
 }

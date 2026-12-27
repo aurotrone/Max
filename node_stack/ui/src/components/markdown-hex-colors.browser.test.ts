@@ -43,10 +43,10 @@ describe("Markdown hex colors", () => {
 
   it("keeps repository references as links and reader documents literal", () => {
     const fragment = htmlFragment(
-      toSanitizedMarkdownHtml("PR aurotrone/aurotrone#178969, color #aabbcc.", {}),
+      toSanitizedMarkdownHtml("PR max/Max#178969, color #aabbcc.", {}),
     );
     expect(fragment.querySelector("a")?.getAttribute("href")).toBe(
-      "https://github.com/aurotrone/aurotrone/pull/178969",
+      "https://github.com/max/Max/pull/178969",
     );
     expect(swatches(fragment).map((image) => image.parentElement?.textContent)).toEqual([
       "#aabbcc",

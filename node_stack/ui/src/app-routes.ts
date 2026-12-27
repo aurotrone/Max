@@ -1,4 +1,4 @@
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import type {
   PageDefinition,
   RouteLocation,
@@ -6,7 +6,7 @@ import type {
   RouteNotFound,
   Router,
   RouterHistory,
-} from "@aurotrone/uirouter";
+} from "@max/uirouter";
 import type { JSX } from "@solidjs/web";
 import {
   agentRouteFromPath,
@@ -429,7 +429,7 @@ export async function startApplicationRouter(
             void router
               .navigate("plugin", context, { history: "replace" }, canonical)
               .catch((error: unknown) => {
-                console.error("[aurotrone] Plugin tab navigation failed", error);
+                console.error("[max] Plugin tab navigation failed", error);
               });
           } else if (slugRoute) {
             listener(current);
@@ -457,7 +457,7 @@ export async function startApplicationRouter(
           void router
             .navigate(dynamicRoute[0], context, { history: "none" }, canonical)
             .catch((error: unknown) => {
-              console.error("[aurotrone] Dynamic route navigation failed", error);
+              console.error("[max] Dynamic route navigation failed", error);
             });
           return;
         }

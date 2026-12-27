@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { toUSVString } from "node:util";
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import {
   getSqliteDatabaseAdmissionIdentityForPath,
   readSqliteDatabaseWriteTokenForPath,
 } from "../../infra/sqlite-database-admission.js";
 import { runWithAsyncStore } from "../../shared/async-store.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { AgentDatabaseGenerationClaim } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseGenerationClaim } from "../../state/max-agent-execution-admission-contract.js";
 import { resolveTimestamp } from "./lifecycle-timestamps.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
@@ -49,7 +49,7 @@ type WriterReadContext = {
   parent?: WriterReadContext;
 };
 const writerReads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionEntryWriterReads"),
+  Symbol.for("max.sessionEntryWriterReads"),
   () => new AsyncLocalStorage<WriterReadContext>(),
 );
 

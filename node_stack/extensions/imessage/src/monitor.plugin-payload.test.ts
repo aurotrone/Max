@@ -1,5 +1,5 @@
 import path from "node:path";
-import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import * as channelInbound from "max/plugin-sdk/channel-inbound";
 import {
   addTestHook,
   createPluginRuntimeMock,
@@ -10,14 +10,14 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
   withPluginRuntimeRegistryScope,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { recordInboundSession } from "aurotrone/plugin-sdk/conversation-runtime";
-import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRegistryOwner } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { dispatchReplyWithBufferedBlockDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import type { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { recordInboundSession } from "max/plugin-sdk/conversation-runtime";
+import { getPluginRuntimeGatewayRequestScope } from "max/plugin-sdk/plugin-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRegistryOwner } from "max/plugin-sdk/plugin-test-runtime";
+import { dispatchReplyWithBufferedBlockDispatcher } from "max/plugin-sdk/reply-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import type { waitForTransportReady } from "max/plugin-sdk/transport-ready-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { imessagePlugin } from "./channel.js";
 import type { createIMessageRpcClient } from "./client.js";
@@ -40,12 +40,12 @@ const directDeliveryProof = vi.hoisted(() => ({
   onFlushed: undefined as (() => void) | undefined,
 }));
 
-vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("max/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: waitForTransportReadyMock,
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundDebouncer: vi.fn(
@@ -230,7 +230,7 @@ describe("iMessage plugin payload attachments", () => {
                 attachments: [
                   {
                     original_path:
-                      "/Users/aurotrone/Library/Messages/Attachments/AA/BB/link.pluginPayloadAttachment",
+                      "/Users/max/Library/Messages/Attachments/AA/BB/link.pluginPayloadAttachment",
                     mime_type: null,
                     missing: false,
                     transfer_name: "link.pluginPayloadAttachment",
@@ -307,7 +307,7 @@ describe("iMessage plugin payload attachments", () => {
 
       const { DatabaseSync } = await import("node:sqlite");
       const database = new DatabaseSync(
-        path.join(getIMessageRuntime().state.resolveStateDir(), "state", "aurotrone.sqlite"),
+        path.join(getIMessageRuntime().state.resolveStateDir(), "state", "max.sqlite"),
         { readOnly: true },
       );
       try {

@@ -306,14 +306,14 @@ function AgentSelectionDialog(
             </p>
           </Show>
         </div>
-        <aurotrone-modal-actions class="oc-dialog__footer">
+        <max-modal-actions class="oc-dialog__footer">
           <button class="btn" type="button" onClick={() => props.onClose()}>
             {t("common.cancel")}
           </button>
           <button class="btn primary" type="submit" disabled={blocked()}>
             {t("common.save")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </form>
     </ModalDialog>
   );

@@ -1,4 +1,4 @@
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
 import { resolveAuroHubImageUrl } from "../infra/aurohub-client.js";
 import type { AuroHubPackageDetail, AuroHubPackageListItem } from "../infra/aurohub-packages.js";
 import type { AuroHubTemplateCatalogEntry } from "./aurohub-catalog-types.js";

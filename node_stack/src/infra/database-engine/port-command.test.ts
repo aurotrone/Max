@@ -5,8 +5,8 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import "./database-suite-workers.test-support.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../../state/aurotrone-agent-schema-v24.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../../state/max-agent-schema-v24.test-support.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { seedPortSqlite } from "./port-command.integration.test-support.js";
 import { runDatabasePortTask } from "./port-command.worker.js";
@@ -120,7 +120,7 @@ it.each([24, "current"] as const)(
     const version = selectedVersion === "current" ? current.version : selectedVersion;
     {
       using db = openNodeSqliteDatabase(sourcePath);
-      db.exec(version === 24 ? AUROTRONE_AGENT_SCHEMA_V24_SQL : current.sqlite);
+      db.exec(version === 24 ? MAX_AGENT_SCHEMA_V24_SQL : current.sqlite);
       db.exec(`PRAGMA user_version = ${version};
       INSERT INTO schema_meta VALUES ('primary', 'agent', ${version}, 'main', NULL, 1, 1);
       ALTER TABLE session_pending_inputs ADD COLUMN recovery_intent_json TEXT;
@@ -199,13 +199,13 @@ it("refuses an unrecognized recovery-envelope column shape", async () => {
 it.each([false, true])(
   "skips only empty retained state tables (pending columns: %s)",
   async (pending) => {
-    const sourcePath = path.join(tempDirs.make("state-port-retained-"), "aurotrone.sqlite");
+    const sourcePath = path.join(tempDirs.make("state-port-retained-"), "max.sqlite");
     const state = await loadStatePortDescriptor();
     {
       using db = openNodeSqliteDatabase(sourcePath);
       db.exec([state, ...(state.fragments ?? [])].map((schema) => schema.sqlite).join("\n;\n"));
-      db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+      db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
       CREATE TABLE fleet_cells (tenant_id TEXT PRIMARY KEY) STRICT;`);
       if (pending) {
         db.exec("ALTER TABLE agent_deletion_journal DROP COLUMN phase");
@@ -231,7 +231,7 @@ it.each([false, true])(
 
 it.each([25, 27])("preserves the version %s backup shape and Doctor guidance", async (version) => {
   const directory = tempDirs.make("state-port-legacy-");
-  const sourcePath = path.join(directory, "aurotrone.sqlite");
+  const sourcePath = path.join(directory, "max.sqlite");
   const legacy = await loadStatePortDescriptor(version);
   {
     using db = openNodeSqliteDatabase(sourcePath);
@@ -250,7 +250,7 @@ it.each([25, 27])("preserves the version %s backup shape and Doctor guidance", a
   }
   const original = await hash(sourcePath);
   await expect(inspect(sourcePath)).rejects.toThrow(
-    "run aurotrone doctor --fix with the matching version first",
+    "run max doctor --fix with the matching version first",
   );
   expect(await hash(sourcePath)).toBe(original);
 });

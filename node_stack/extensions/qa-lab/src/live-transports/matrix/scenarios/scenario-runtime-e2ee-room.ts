@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createMatrixQaClient } from "../substrate/client.js";
 import {
   createMatrixQaE2eeScenarioClient,
@@ -281,7 +281,7 @@ export async function withMatrixQaIsolatedE2eeDriverRoom<T>(
 ) {
   const driverAccount = await registerMatrixQaE2eeScenarioAccount({
     context,
-    deviceName: "Aurotrone Matrix QA Isolated E2EE Driver",
+    deviceName: "Max Matrix QA Isolated E2EE Driver",
     kind: "isolated-driver",
     scenarioId,
   });

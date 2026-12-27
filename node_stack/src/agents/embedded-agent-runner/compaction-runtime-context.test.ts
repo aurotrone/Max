@@ -316,7 +316,7 @@ describe("compaction runtime context", () => {
     expect(selection.boundHarnessRuntime).toBe("cursor-cli");
   });
 
-  it.each([undefined, "aurotrone"] as const)(
+  it.each([undefined, "max"] as const)(
     "keeps the session model under harness %s",
     (harnessRuntime) => {
       const result = checkTarget(

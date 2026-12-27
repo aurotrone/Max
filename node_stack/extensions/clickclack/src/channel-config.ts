@@ -1,5 +1,5 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { getChatChannelMeta } from "aurotrone/plugin-sdk/channel-plugin-common";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { getChatChannelMeta } from "max/plugin-sdk/channel-plugin-common";
 import {
   DEFAULT_ACCOUNT_ID,
   inspectClickClackAccount,

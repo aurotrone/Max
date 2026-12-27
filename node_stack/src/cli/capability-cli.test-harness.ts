@@ -46,7 +46,7 @@ export const invalidModelRunOptionCases = [
 
 export async function runCap(...argv: string[]): Promise<void> {
   const program = new Command();
-  await registerCapabilityCli(program, ["node", "aurotrone", ...argv]);
+  await registerCapabilityCli(program, ["node", "max", ...argv]);
   await program.parseAsync(argv, { from: "user" });
 }
 

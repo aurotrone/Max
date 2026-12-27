@@ -1,19 +1,19 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   OpenBlobStoreOptions,
   OpenKeyedStoreOptions,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   createPluginStateKeyedStoreForTests,
   resetPluginBlobStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 import { rollbackChatGptImportRun } from "./src/chatgpt-import.js";
@@ -39,12 +39,12 @@ function requireStateMigration(id: string) {
 const tempDirs = createMemoryWikiTestHarness();
 
 function migrationParams(params: { stateDir: string; vaultRoot: string; agentIds?: string[] }) {
-  const env = { ...process.env, HOME: params.stateDir, AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...process.env, HOME: params.stateDir, MAX_STATE_DIR: params.stateDir };
   const vault = {
     path: params.vaultRoot,
     ...(params.agentIds ? { scope: "agent" as const } : {}),
   };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...(params.agentIds
       ? { agents: { entries: Object.fromEntries(params.agentIds.map((id) => [id, {}])) } }
       : {}),
@@ -104,7 +104,7 @@ async function seedJulySourceSyncRow(params: Params, vaultRoot: string) {
     maxEntries: 20_000,
   });
   await store.register(julyKey(vaultRootKey, syncKey), { ...entry, vaultRootKey, syncKey });
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   return entry;
 }
@@ -157,7 +157,7 @@ describe("memory-wiki Doctor state compatibility", () => {
   let vaultRoot: string;
   let params: Params;
   const cleanup = requireStateMigration("memory-wiki-compiled-cache-file-cleanup");
-  const wikiPath = (...parts: string[]) => path.join(vaultRoot, ".aurotrone-wiki", ...parts);
+  const wikiPath = (...parts: string[]) => path.join(vaultRoot, ".max-wiki", ...parts);
   const sourceStore = () =>
     createMemoryWikiSourceSyncStateStore(params.context.openPluginStateKeyedStore);
   const importStore = () =>
@@ -185,7 +185,7 @@ describe("memory-wiki Doctor state compatibility", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     configureMemoryWikiCompiledCacheStore(undefined);
     configureMemoryWikiImportRunStateStore(undefined);
     resetPluginBlobStoreForTests();
@@ -200,7 +200,7 @@ describe("memory-wiki Doctor state compatibility", () => {
     const legacyPaths = [wikiPath("cache/agent-digest.json"), wikiPath("cache/claims.jsonl")];
     const homeCache = path.join(
       homeDir,
-      ".aurotrone/wiki/main/.aurotrone-wiki/cache/agent-digest.json",
+      ".max/wiki/main/.max-wiki/cache/agent-digest.json",
     );
     expect(stateMigrations.map((migration) => migration.collectBackupResources?.(params))).toEqual([
       legacyPaths.map((filePath) => ({ path: filePath, kind: "file" })),
@@ -284,7 +284,7 @@ describe("memory-wiki Doctor state compatibility", () => {
     const support = path.join(vaultRoot, "support");
     const marketing = path.join(vaultRoot, "marketing");
     const legacyPaths = agents.map((id) =>
-      path.join(vaultRoot, id, ".aurotrone-wiki/source-sync.json"),
+      path.join(vaultRoot, id, ".max-wiki/source-sync.json"),
     );
     await writeFiles(Object.fromEntries(legacyPaths.map((file) => [file, "stale source JSON\n"])));
     const entry = await seedJulySourceSyncRow(params, support);

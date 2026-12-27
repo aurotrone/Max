@@ -8,7 +8,7 @@ import { createStandaloneLexicalBindings } from "./bun-standalone-bindings.mjs";
 import { standaloneDataExpression, standaloneLookupExpression } from "./bun-standalone-data.mjs";
 import { resolveStandaloneNativeExports } from "./bun-standalone-native-resolve.mjs";
 
-const TABLE_MARKER = "__AUROTRONE_STANDALONE_NATIVE_TABLE__";
+const TABLE_MARKER = "__MAX_STANDALONE_NATIVE_TABLE__";
 const NATIVE_LIBRARY = /\.(?:dylib|dll|so(?:\.\d+)*)$/;
 const NATIVE_ADDON = /\.node$/;
 const RESOURCE = /\.wasm$/;
@@ -727,7 +727,7 @@ export function createStandaloneNativeAdapter({
   const bootstrap = `import { createRequire as __standaloneNativeCreateRequire } from "node:module";
 (() => {
   const table = ${JSON.stringify(TABLE_MARKER)};
-  globalThis.__aurotroneStandaloneNativePath = (relative) => path.join(root, relative);
+  globalThis.__maxStandaloneNativePath = (relative) => path.join(root, relative);
   const original = (filename) => {
     const absolute = filename.startsWith("file:") ? fileURLToPath(filename) : filename;
     const key = path.relative(root, absolute).split(path.sep).join("/");
@@ -738,8 +738,8 @@ export function createStandaloneNativeAdapter({
     }
     return absolute;
   };
-  globalThis.__aurotroneStandaloneOriginalPath = original;
-  globalThis.__aurotroneStandaloneNativeResolve = (parent, specifier) => {
+  globalThis.__maxStandaloneOriginalPath = original;
+  globalThis.__maxStandaloneNativeResolve = (parent, specifier) => {
     if (typeof specifier !== "string" || specifier.startsWith("node:") || specifier.startsWith("bun:")) return undefined;
     const from = original(parent);
     const parentKey = path.relative(root, from);
@@ -763,7 +763,7 @@ export function createStandaloneNativeAdapter({
     return table.files[key] ? path.join(root, table.files[key])
       : table.embedded(key) ? path.join(root, key) : undefined;
   };
-  globalThis.__aurotroneStandaloneNativeResolvePaths = (parent, specifier) => {
+  globalThis.__maxStandaloneNativeResolvePaths = (parent, specifier) => {
     if (typeof specifier !== "string" || specifier.startsWith(".") || path.isAbsolute(specifier)) return undefined;
     const from = original(parent);
     const key = path.relative(root, from).split(path.sep).join("/");
@@ -781,13 +781,13 @@ export function createStandaloneNativeAdapter({
   const requireFrom = (parent) => {
     let require = requires.get(parent);
     if (!require) {
-      require = globalThis.__aurotroneStandaloneCreateRequire(__standaloneNativeCreateRequire, parent);
+      require = globalThis.__maxStandaloneCreateRequire(__standaloneNativeCreateRequire, parent);
       requires.set(parent, require);
     }
     return require;
   };
-  globalThis.__aurotroneStandaloneNativeRequire = (parent, specifier) => requireFrom(parent)(specifier);
-  globalThis.__aurotroneStandaloneNativeRequire.resolve = (parent, ...args) => requireFrom(parent).resolve(...args);
+  globalThis.__maxStandaloneNativeRequire = (parent, specifier) => requireFrom(parent)(specifier);
+  globalThis.__maxStandaloneNativeRequire.resolve = (parent, ...args) => requireFrom(parent).resolve(...args);
 })();\n`;
 
   return {
@@ -868,12 +868,12 @@ export function createStandaloneNativeAdapter({
         }
       };
       const destination = `${owner.destination}/${slash(path.relative(owner.directory, filename))}`;
-      const physical = `(globalThis.__aurotroneStandaloneRootUrl + ${JSON.stringify(destination)})`;
+      const physical = `(globalThis.__maxStandaloneRootUrl + ${JSON.stringify(destination)})`;
       const rootUrl = pathToFileURL(runtimeRoot + path.sep).href;
       const edits = [...moduleResolutions].map(([node, target]) => [
         node.start,
         node.end,
-        `new URL(${JSON.stringify(pathToFileURL(target).href.slice(rootUrl.length))}, globalThis.__aurotroneStandaloneRootUrl)`,
+        `new URL(${JSON.stringify(pathToFileURL(target).href.slice(rootUrl.length))}, globalThis.__maxStandaloneRootUrl)`,
       ]);
       function visit(node, parent, key) {
         if (!node || typeof node !== "object") {
@@ -899,7 +899,7 @@ export function createStandaloneNativeAdapter({
             edits.push([
               node.start,
               node.end,
-              `globalThis.__aurotroneStandaloneNativePath(${JSON.stringify(suffix)})`,
+              `globalThis.__maxStandaloneNativePath(${JSON.stringify(suffix)})`,
             ]);
             return;
           }
@@ -916,7 +916,7 @@ export function createStandaloneNativeAdapter({
           edits.push([
             node.start,
             node.end,
-            `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__aurotroneStandaloneNativePath(${JSON.stringify(suffix)})`,
+            `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__maxStandaloneNativePath(${JSON.stringify(suffix)})`,
           ]);
           return;
         }
@@ -935,7 +935,7 @@ export function createStandaloneNativeAdapter({
           edits.push([
             node.callee.start,
             node.callee.end,
-            `globalThis.__aurotroneStandaloneNativeRequire${requireResolve ? ".resolve" : ""}.bind(null, ${physical})`,
+            `globalThis.__maxStandaloneNativeRequire${requireResolve ? ".resolve" : ""}.bind(null, ${physical})`,
           ]);
         }
         for (const [childKey, value] of Object.entries(node)) {

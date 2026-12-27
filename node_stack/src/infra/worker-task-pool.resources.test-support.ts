@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { threadId } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { serveOwnedWorkerTasks } from "./worker-task-server.js";
 
 export type ResourceFixtureInput = {
@@ -34,13 +34,13 @@ serveOwnedWorkerTasks<ResourceFixtureReply>(
       assert.ok(isRecord(input.database));
       assert.ok(typeof input.database.agentId === "string");
       assert.ok(typeof input.database.path === "string");
-      const [{ readAuthProfileJsonCellText }, { withScopedAurotroneAgentDatabaseReadOnly }] =
+      const [{ readAuthProfileJsonCellText }, { withScopedMaxAgentDatabaseReadOnly }] =
         await Promise.all([
           import("../agents/auth-profiles/sqlite-json.js"),
-          import("../state/aurotrone-agent-db-readonly-scope.js"),
+          import("../state/max-agent-db-readonly-scope.js"),
         ]);
       const readAuthStore = input.database.readAuthStore === true;
-      const result = withScopedAurotroneAgentDatabaseReadOnly(
+      const result = withScopedMaxAgentDatabaseReadOnly(
         (database) =>
           readAuthStore ? readAuthProfileJsonCellText(database.db, "store", "agent") : undefined,
         {

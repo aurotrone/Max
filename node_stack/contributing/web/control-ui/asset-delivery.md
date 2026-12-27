@@ -14,11 +14,11 @@ security headers, cache policy, and WebSocket behavior.
 
 ## Current delivery owners
 
-The [UI build](https://github.com/aurotrone/aurotrone/blob/main/ui/vite.config.ts)
+The [UI build](https://github.com/max/Max/blob/main/ui/vite.config.ts)
 produces Brotli quality 11 for the measured boot assets and service worker,
 quality 10 for other eligible assets, and libdeflate gzip level 12 sidecars.
 Maximum Brotli effort stays on the first-load graph to limit rebuild cost. The
-[static response owner](https://github.com/aurotrone/aurotrone/blob/main/src/gateway/control-ui-static.ts)
+[static response owner](https://github.com/max/Max/blob/main/src/gateway/control-ui-static.ts)
 selects a representation using `Accept-Encoding`, emits `Vary: Accept-Encoding`,
 and serves versioned assets with immutable caching. HTML remains a separate
 representation because the Gateway inserts request-specific document data.
@@ -38,7 +38,7 @@ query. Content negotiation emits `Vary: Accept-Encoding` and the selected
 `Content-Encoding`; identity responses omit `Content-Encoding`.
 
 The build emits route-specific preload inventories. The
-[route preload owner](https://github.com/aurotrone/aurotrone/blob/main/src/gateway/control-ui-route-preloads.ts)
+[route preload owner](https://github.com/max/Max/blob/main/src/gateway/control-ui-route-preloads.ts)
 activates only the requested route's inventory. Keep those lazy boundaries when
 changing delivery: preloading every route trades one navigation's latency for
 unnecessary downloads on every other navigation.
@@ -149,7 +149,7 @@ changing the Gateway. Record `PerformanceResourceTiming.nextHopProtocol` or the
 browser network protocol column, connection IDs, request queueing, and the
 reload-to-transcript interval. A TLS URL alone does not establish HTTP/2.
 
-[Managed Tailscale Serve](https://docs.aurotrone.ai/gateway/tailscale) keeps a dedicated loopback backend
+[Managed Tailscale Serve](https://docs.max.ai/gateway/tailscale) keeps a dedicated loopback backend
 and owns its ingress provenance. Upstream Tailscale's
 [HTTPS Serve ALPN list](https://github.com/tailscale/tailscale/blob/main/ipn/ipnlocal/cert.go)
 advertises `h2` and `http/1.1`; verify the installed version and actual negotiated
@@ -157,7 +157,7 @@ protocol. Externally managed Serve and ordinary reverse proxies use the separate
 trusted-proxy attribution contract. Do not switch authentication modes, relax
 trusted proxy addresses, or expose a public Funnel route just to test throughput.
 
-The documented [reverse proxy setups](https://docs.aurotrone.ai/gateway/trusted-proxy-auth#proxy-setup-examples)
+The documented [reverse proxy setups](https://docs.max.ai/gateway/trusted-proxy-auth#proxy-setup-examples)
 can terminate browser TLS while forwarding HTTP/1.1 and WebSocket upgrades to
 the Gateway. Caddy supports [HTTP/2 and HTTP/3](https://caddyserver.com/docs/caddyfile/options#protocols)
 on the browser side. Availability
@@ -168,13 +168,13 @@ and its existing HSTS policy.
 ### Direct HTTP/2 design boundary
 
 Direct HTTP/2 requires more than replacing
-[`createGatewayHttpServer`](https://github.com/aurotrone/aurotrone/blob/main/src/gateway/server-http.ts).
+[`createGatewayHttpServer`](https://github.com/max/Max/blob/main/src/gateway/server-http.ts).
 The
-[request lifecycle](https://github.com/aurotrone/aurotrone/blob/main/src/infra/http-request-lifecycle.ts)
+[request lifecycle](https://github.com/max/Max/blob/main/src/infra/http-request-lifecycle.ts)
 currently serializes HTTP/1 admission by socket, pauses socket input, and closes
 the connection after rejected request bodies. Node's HTTP/2 compatibility socket
 rejects raw `pause`, `resume`, `write`, and `end` operations. The
-[shutdown owner](https://github.com/aurotrone/aurotrone/blob/main/src/gateway/server-close.ts)
+[shutdown owner](https://github.com/max/Max/blob/main/src/gateway/server-close.ts)
 also drains HTTP/1 connections, and the WebSocket owner uses HTTP/1 upgrades.
 
 A direct HTTP/2 proposal should specify:
@@ -205,7 +205,7 @@ Serve deployment or a production WebSocket proxy.
 
 ## Fonts
 
-The [typography owner](https://github.com/aurotrone/aurotrone/blob/main/ui/src/app/typography.ts)
+The [typography owner](https://github.com/max/Max/blob/main/ui/src/app/typography.ts)
 selects self-hosted faces by theme and user override. Font stylesheets use
 `font-display: swap` and upstream Latin/Latin-ext subsets. The build versions both
 stylesheet and font URLs. Only selected or previewed faces load. The shared code

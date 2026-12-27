@@ -2,17 +2,17 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createUpdateRun, getUpdateRun } from "./update-run-ledger.js";
 import { toPublicUpdateRun } from "./update-run-record.js";
 import * as windowsUser from "./windows-user-sid.js";
 
 const dirs = createTempDirTracker();
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   dirs.cleanup();
 });
@@ -20,12 +20,12 @@ afterEach(async () => {
 it("retains the launching SID through history, reentry, and public projection", async () => {
   const root = dirs.make("update-windows-user-");
   const options = {
-    env: { HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: path.join(root, "state") },
+    env: { HOME: root, USERPROFILE: root, MAX_STATE_DIR: path.join(root, "state") },
   };
   const sid = vi.spyOn(windowsUser, "readWindowsUserSid").mockReturnValue("S-1-5-21-100");
   const created = createUpdateRun({ trigger: "cli" }, options);
   expect(created.origin.windowsUserSid).toBe("S-1-5-21-100");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(getUpdateRun(created.runId, options)?.origin.windowsUserSid).toBe("S-1-5-21-100");
 
   sid.mockReturnValue("S-1-5-21-200");

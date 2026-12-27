@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { MemoryFileWatcher } from "./file-watcher.js";
 
@@ -10,15 +10,15 @@ const observer = await vi.hoisted(async () => {
   const { createMemoryObservationHarness } = await import("./watcher-test-support.js");
   return createMemoryObservationHarness();
 });
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
+vi.mock("max/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 
 it("filters irrelevant removals but preserves indexable files and possible directories", async ({
   onTestFinished,
 }) => {
-  const state = await createAurotroneTestState({ label: "memory-watch-filter" });
+  const state = await createMaxTestState({ label: "memory-watch-filter" });
   const owned: { watcher?: MemoryFileWatcher } = {};
   onTestFinished(async () => {
     await owned.watcher?.close();

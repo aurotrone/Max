@@ -99,7 +99,7 @@ suite.define(() => {
           .locator(".logbook-side__card")
           .filter({ hasText: "Daily standup" })
           .getByRole("button");
-        const toastHost = page.locator("aurotrone-toast-host");
+        const toastHost = page.locator("max-toast-host");
         const standupFailure = "Synthetic standup service unavailable";
         await failAction("logbook.standup", standup, standupFailure, toastHost);
         const standupToast = toastHost.getByRole("alert").filter({ hasText: standupFailure });

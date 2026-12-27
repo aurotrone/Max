@@ -7,7 +7,7 @@ import {
   resolvePluginAutoEnableManifestRegistry,
 } from "./plugin-auto-enable.shared.js";
 import type { PluginAutoEnableCandidate } from "./plugin-auto-enable.types.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function detectPluginAutoEnableCandidates(
   params: Parameters<typeof detectPluginAutoEnableCandidatesWithRegistry>[0],
@@ -16,7 +16,7 @@ export function detectPluginAutoEnableCandidates(
 }
 
 export function detectPluginAutoEnableCandidatesWithRegistry(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   discovery?: PluginDiscoveryResult;

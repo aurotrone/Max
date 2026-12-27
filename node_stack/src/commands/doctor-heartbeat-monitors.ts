@@ -1,5 +1,5 @@
 import { listAgentIds, tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import type { DefaultProactiveJobReceipt } from "../cron/proactive-job-receipt.types.js";
 import type { CronStoredJob } from "../cron/types.js";
@@ -22,7 +22,7 @@ export function selectDoctorHeartbeatMonitor(jobs: readonly DoctorCronJob[], age
 }
 
 export function resolveDoctorHeartbeatReceiptJob(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   jobs: readonly DoctorCronJob[],
   agentId: string,
   receipt: DefaultProactiveJobReceipt,
@@ -56,7 +56,7 @@ export function resolveDoctorHeartbeatReceiptJob(
 }
 
 export function planDoctorHeartbeatMonitors(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   jobs: readonly DoctorCronJob[],
   readReceipt: (agentId: string) => DefaultProactiveJobReceipt | undefined,
   legacyFileAgentIds: readonly string[] = [],

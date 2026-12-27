@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -14,8 +14,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     resetConfigRuntimeState();
     vi.unstubAllEnvs();
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -45,8 +45,8 @@ it.each([
     ["agent:main:signal:group:AbC123", "agent:main:signal:group:abc123"],
   ],
 ])("runs a local turn for a %s session key", async (_label, sessionKeys) => {
-  const stateDir = tempDirs.make("aurotrone-agent-local-key-case-");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = tempDirs.make("max-agent-local-key-case-");
+  const configPath = path.join(stateDir, "max.json");
   let requests = 0;
   await withServer(
     (request, response) => {
@@ -75,7 +75,7 @@ it.each([
             defaults: {
               workspace: path.join(stateDir, "workspace"),
               model: { primary: "key-case/test-model" },
-              models: { "key-case/test-model": { agentRuntime: { id: "aurotrone" } } },
+              models: { "key-case/test-model": { agentRuntime: { id: "max" } } },
               contextInjection: "never",
             },
           },
@@ -93,8 +93,8 @@ it.each([
           },
         }),
       );
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       resetConfigRuntimeState();
 
       const sessionIds = new Set<string | undefined>();

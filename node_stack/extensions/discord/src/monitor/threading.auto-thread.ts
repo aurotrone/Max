@@ -1,14 +1,14 @@
 import { Routes } from "discord-api-types/v10";
-import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveChannelModelOverride } from "aurotrone/plugin-sdk/model-session-runtime";
-import { generateConversationLabel } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
-import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import type { ReplyToMode } from "max/plugin-sdk/config-contracts";
+import { resolveChannelModelOverride } from "max/plugin-sdk/model-session-runtime";
+import { generateConversationLabel } from "max/plugin-sdk/reply-dispatch-runtime";
+import { buildAgentSessionKey } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "max/plugin-sdk/string-normalization-runtime";
 import { ChannelType, createThread, getChannelMessage } from "../internal/discord.js";
 import { resolveDiscordMessageChannelId } from "./message-channel-info.js";
 import { resolveDiscordReplyDeliveryPlan, sanitizeDiscordThreadName } from "./threading.starter.js";

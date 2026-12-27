@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml";
+const LIVE_E2E_WORKFLOW_PATH = ".github/workflows/max-live-and-e2e-checks-reusable.yml";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function workflowSteps() {
@@ -31,7 +31,7 @@ describe.skipIf(process.platform !== "linux")("OpenShell hosted bootstrap", () =
         "OpenShell install step",
       );
       const run = expectDefined(installStep.run, "OpenShell install command");
-      const root = tempDirs.make("aurotrone-openshell-package-");
+      const root = tempDirs.make("max-openshell-package-");
       const read = (file: string) => readFileSync(join(root, file), "utf8");
       const fixture = `
 curl() {

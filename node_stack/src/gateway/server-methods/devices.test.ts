@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { captureNodeWakeLifecycle } from "../node-wake-state.js";
-import { setDeviceTokenBindingOwner } from "../aurotrone-id/device-token-binding.js";
+import { setDeviceTokenBindingOwner } from "../max-id/device-token-binding.js";
 import {
   mocks,
   createClient,
@@ -63,7 +63,7 @@ it("marks live device connections in the pairing list", async () => {
   ]);
 });
 
-it("marks only Aurotrone ID operator browsers and forgets bindings of a removed pairing", async () => {
+it("marks only Max ID operator browsers and forgets bindings of a removed pairing", async () => {
   const bindings = new Map([
     ["ocid-browser:operator", "iroh:browser"],
     ["tunnel-node:node", "iroh:node"],
@@ -81,7 +81,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     const browser = {
       deviceId: "ocid-browser",
       publicKey: "pk-b",
-      clientId: "aurotrone-control-ui",
+      clientId: "max-control-ui",
       clientMode: "webchat",
       role: "operator",
       roles: ["operator"],
@@ -90,7 +90,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     const host = {
       deviceId: "node-host",
       publicKey: "pk-h",
-      clientId: "aurotrone-macos",
+      clientId: "max-macos",
       clientMode: "ui",
       role: "operator",
       roles: ["operator"],
@@ -102,7 +102,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     let enabled = true;
     const withConfig = (opts: ReturnType<typeof createOptions>) =>
       Object.assign(opts.context, {
-        getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled } } }),
+        getRuntimeConfig: () => ({ gateway: { maxId: { enabled } } }),
       }) && opts;
     const list = withConfig(createOptions("device.pair.list", {}, createClient(scopes)));
     await invoke(list);
@@ -110,7 +110,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
       paired: Array<{ deviceId: string; managedBy?: string }>;
     };
     expect(payload.paired.map((d) => [d.deviceId, d.managedBy])).toEqual([
-      ["ocid-browser", "aurotrone-id"],
+      ["ocid-browser", "max-id"],
       ["tunnel-node", undefined],
       ["node-host", undefined],
       ["device-1", undefined],
@@ -123,7 +123,7 @@ it("marks only Aurotrone ID operator browsers and forgets bindings of a removed 
     expect(pairing.removePairedDevice).not.toHaveBeenCalled();
     expectDeviceError(
       refused,
-      "This browser connects through Aurotrone ID. Manage access on the Access page.",
+      "This browser connects through Max ID. Manage access on the Access page.",
     );
     enabled = false;
     pairing.removePairedDevice.mockResolvedValue({ deviceId: "ocid-browser" });

@@ -218,7 +218,7 @@ folder with `rm -rf`. Never leave copies of mail anywhere else.
    readable threads and exits non-zero. Leave that thread's entry unchanged so
    a later run retries it, name it in the run report as
    `failed (undecodable)`, and carry on with the readable rows: one bad thread
-   does not stop the batch ([#208280](https://github.com/aurotrone/aurotrone/issues/208280)).
+   does not stop the batch ([#208280](https://github.com/max/Max/issues/208280)).
    This is unlike a `gmail-read.mjs` failure, which stops the run.
 5. **Prefilter.** A triage row with a `prefilter` reason (`list-mail`,
    `automated-sender`, `bulk-category`, `calendar-notice`, `spam-or-trash` or
@@ -506,7 +506,7 @@ that is cut short.
      and for `bad-result`
      `Scribe status: failed — a Notion search result could not be saved in a form the scribe reads, twice; nothing was lost: run the scribe again (Run now, or Start again… for a once scribe)`.
      `<where>` is where that connection signs in: `Plugins → Notion` for the
-     connection `notion`, `aurotrone mcp login <name>` for any other.
+     connection `notion`, `max mcp login <name>` for any other.
    - `over_budget` (the listing needs more than 40 searches): go on with the
      candidates the script printed; they come from the dates in `covered`.
      For `edited` pages the next run continues from there. For `created`

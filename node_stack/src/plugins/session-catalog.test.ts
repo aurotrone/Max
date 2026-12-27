@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionCatalogTranscriptItem as TranscriptItem } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import {
   importSessionCatalogHistory,
@@ -70,7 +70,7 @@ describe("listSessionCatalogEntries", () => {
     retainLegacyDefaultAgentId(
       {
         agents: { entries: { alpha: {}, beta: {} } },
-      } as AurotroneConfig,
+      } as MaxConfig,
       "beta",
     ),
     {
@@ -78,7 +78,7 @@ describe("listSessionCatalogEntries", () => {
         ownership: "explicit",
         entries: { alpha: {}, beta: {} },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
   ])("requires and scopes an explicit owner (policy %#)", (config) => {
     const listSessionEntries = vi.fn((_params: { agentId: string }) => []);
     const runtime = { agent: { session: { listSessionEntries } } } as unknown as PluginRuntime;
@@ -117,7 +117,7 @@ describe("listAdoptedSessionCatalogSessions", () => {
   });
 
   it.each([true, false])("parses only completed plugin-owned entries (snapshot=%s)", (snapshot) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
     };
     const sessionRow = (sessionKey: string, entry: Partial<SessionEntry>, agentId = "beta") => ({
@@ -197,7 +197,7 @@ describe("importSessionCatalogHistory", () => {
       "Tool call\n\nbash",
       "Other\n\ncheckpoint",
     ]);
-    expect(transcript.messages[0]?.["__aurotrone"]).toEqual({
+    expect(transcript.messages[0]?.["__max"]).toEqual({
       mirrorOrigin: "pi-catalog-import",
       catalogDisplay: { type: "userMessage" },
     });

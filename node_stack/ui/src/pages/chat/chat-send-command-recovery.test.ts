@@ -135,7 +135,7 @@ it.each([
     expect(items.filter((item) => item.kind === "group")).toHaveLength(1);
   }
   if (mode === "local") {
-    expect(cached[0]).toMatchObject({ __aurotrone: { senderId: "viewer" } });
+    expect(cached[0]).toMatchObject({ __max: { senderId: "viewer" } });
     const fresh = makeChatHost({ sessionKey: host.sessionKey, hello: host.hello });
     reduceChatSessionProjection(fresh, { type: "snapshotLoaded", messages: cached });
     applyChatPendingInputs(fresh, { items: [{ ...input, queued: true }], total: 1 });
@@ -143,7 +143,7 @@ it.each([
     const original = {
       role: "user",
       content: "original",
-      __aurotrone: { id: "first", seq: 1, idempotencyKey: "original:user" },
+      __max: { id: "first", seq: 1, idempotencyKey: "original:user" },
     };
     reduceChatSessionProjection(host, { type: "messagePersisted", message: original });
     expect(host.chatMessages).toEqual([original, ...reopened.chatMessages]);
@@ -199,7 +199,7 @@ it.each([
   const saved = {
     role: "user",
     content: "correction",
-    __aurotrone: { id: "saved", seq: 2, idempotencyKey: runId + ":user" },
+    __max: { id: "saved", seq: 2, idempotencyKey: runId + ":user" },
   };
   reduceChatSessionProjection(reopened, { type: "messagePersisted", message: saved });
   expect(reopened.chatMessages).toEqual([saved]);
@@ -455,7 +455,7 @@ describe.each(["steer", "redirect"] as const)("handleSendChat /%s recovery", (co
       expect(host.chatError).toBeFalsy();
       if (command === "steer" && status === "started") {
         expect(host.chatMessages).toMatchObject([
-          { role: "user", __aurotrone: { idempotencyKey: "command-run:user" } },
+          { role: "user", __max: { idempotencyKey: "command-run:user" } },
         ]);
       } else {
         const content =

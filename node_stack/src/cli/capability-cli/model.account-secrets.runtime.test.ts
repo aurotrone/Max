@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveApiKeyForProfile } from "../../agents/auth-profiles/oauth.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { activateSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
 import {
   loadAuthStoreWithProfiles,
@@ -12,10 +12,10 @@ const { prepareSecretsRuntimeSnapshot } = setupSecretsRuntimeSnapshotTestHooks()
 
 describe("local model account secret isolation contract", () => {
   it("keeps a healthy selected profile usable while a sibling SecretRef is unavailable", async () => {
-    const agentDir = "/tmp/aurotrone-model-run-account-isolation";
+    const agentDir = "/tmp/max-model-run-account-isolation";
     const coldProfileId = "openai:cold";
     const healthyProfileId = "anthropic:healthy";
-    const cfg: AurotroneConfig = {};
+    const cfg: MaxConfig = {};
     const store = loadAuthStoreWithProfiles({
       [coldProfileId]: {
         type: "api_key",

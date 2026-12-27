@@ -24,12 +24,12 @@ export async function withMcpBrowser(
   profileName = "mcp-contract-proof",
   sitePerProcess = true,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-contract-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-mcp-contract-"));
   onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const port = await getFreePort();
   const profile = {
     cdpUrl: `http://127.0.0.1:${port}`,
-    mcpCommand: process.env.AUROTRONE_BROWSER_MCP_TEST_COMMAND,
+    mcpCommand: process.env.MAX_BROWSER_MCP_TEST_COMMAND,
   };
   const context = await getPlaywrightCore().chromium.launchPersistentContext(
     path.join(root, "profile"),

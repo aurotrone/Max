@@ -161,8 +161,8 @@ describe("generated titles over the real OpenAI-compatible transport", () => {
             const ollamaUrl = resolveRuntimeWorkerUrl(dashboardTitleRuntimeEntrypoints.ollama);
             await fs.mkdir(pluginRoot, { recursive: true });
             await fs.copyFile(
-              new URL("../../extensions/ollama/aurotrone.plugin.json", import.meta.url),
-              path.join(pluginRoot, "aurotrone.plugin.json"),
+              new URL("../../extensions/ollama/max.plugin.json", import.meta.url),
+              path.join(pluginRoot, "max.plugin.json"),
             );
             await fs.writeFile(
               path.join(pluginRoot, "index.mjs"),
@@ -209,9 +209,9 @@ describe("generated titles over the real OpenAI-compatible transport", () => {
                   XDG_CACHE_HOME: path.join(root, "cache"),
                   XDG_DATA_HOME: path.join(root, "data"),
                   XDG_STATE_HOME: path.join(root, "state"),
-                  AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-                  AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-                  AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+                  MAX_BUNDLED_PLUGINS_DIR: bundled,
+                  MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+                  MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
                   VITEST: "true",
                 },
                 30_000,

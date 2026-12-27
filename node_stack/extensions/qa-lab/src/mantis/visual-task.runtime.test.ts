@@ -15,7 +15,7 @@ import {
 } from "./visual-task.runtime.js";
 
 // mock-isolation: Preserve actual module exports and create a fresh managed-binary mock per suite.
-vi.mock("@aurotrone/crabbox-provider/cli-runtime-api.js", async () =>
+vi.mock("@max/crabbox-provider/cli-runtime-api.js", async () =>
   (await import("./run.test-support.js")).mockManagedCrabboxBinary(),
 );
 
@@ -71,7 +71,7 @@ function driverRunner(text?: string) {
     return {
       stdout:
         command === "pnpm" && text !== undefined
-          ? `\n> aurotrone qa mantis visual-driver --vision-prompt '{"visible": boolean}'\n${envelope}\n`
+          ? `\n> max qa mantis visual-driver --vision-prompt '{"visible": boolean}'\n${envelope}\n`
           : "",
       stderr: "",
     };
@@ -143,7 +143,7 @@ describe("mantis visual task runtime", () => {
       "pnpm",
       "--dir",
       repoRoot,
-      "aurotrone",
+      "max",
       "qa",
       "mantis",
       "visual-driver",
@@ -231,7 +231,7 @@ describe("mantis visual task runtime", () => {
     expect(launchArgs[launchShellIndex + 3]).toContain("--no-first-run");
     const visionArgs = commands.find((entry) => entry.command === "pnpm")?.args ?? [];
     expectArgsContainSequence(visionArgs, [
-      "aurotrone",
+      "max",
       "infer",
       "image",
       "describe",

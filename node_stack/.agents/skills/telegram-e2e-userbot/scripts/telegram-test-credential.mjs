@@ -211,7 +211,7 @@ async function restoreTemporaryCredential(payload, lease, hostEnv) {
   const upstreamRelease = lease.release;
   let leaseDir;
   try {
-    leaseDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-tg-test-credential-"));
+    leaseDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-tg-test-credential-"));
   } catch (error) {
     await upstreamRelease();
     throw error;

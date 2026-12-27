@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { resolvePreferredAurotroneTmpDir } from "../../src/infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../src/infra/tmp-max-dir.js";
 import { createSuiteTempRootTracker } from "../../src/test-helpers/temp-dir.js";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
@@ -14,8 +14,8 @@ const repoRoot = resolve(import.meta.dirname, "../..");
 type DockerSetupSandbox = Awaited<ReturnType<typeof createDockerSetupSandbox>>;
 
 const sandboxRootTracker = createSuiteTempRootTracker({
-  prefix: "aurotrone-docker-setup-",
-  parentDir: resolvePreferredAurotroneTmpDir(),
+  prefix: "max-docker-setup-",
+  parentDir: resolvePreferredMaxTmpDir(),
 });
 
 async function writeDockerStub(binDir: string, logPath: string) {
@@ -80,7 +80,7 @@ if [[ "\${1:-}" == "compose" ]]; then
   for ((i = 0; i + 4 < \${#args[@]}; i++)); do
     [[ "\${args[$i]}" == "--entrypoint" &&
       "\${args[$((i + 1))]}" == "node" &&
-      "\${args[$((i + 2))]}" == "aurotrone-gateway" &&
+      "\${args[$((i + 2))]}" == "max-gateway" &&
       "\${args[$((i + 3))]}" == "-e" ]] || continue
     exec node -e "\${args[$((i + 4))]}" "\${args[@]:$((i + 5))}"
   done
@@ -137,7 +137,7 @@ async function createDockerSetupSandbox() {
   await writeFile(join(rootDir, "Dockerfile"), "FROM scratch\n");
   await writeFile(
     join(rootDir, "docker-compose.yml"),
-    "services:\n  aurotrone-gateway:\n    image: noop\n  aurotrone-cli:\n    image: noop\n",
+    "services:\n  max-gateway:\n    image: noop\n  max-cli:\n    image: noop\n",
   );
   await writeDockerStub(binDir, logPath);
 
@@ -146,11 +146,11 @@ async function createDockerSetupSandbox() {
 
 const prestartContainerEnvFlags = [
   "-e HOME=/home/node",
-  "-e AUROTRONE_HOME=/home/node",
-  "-e AUROTRONE_STATE_DIR=/home/node/.aurotrone",
-  "-e AUROTRONE_CONFIG_PATH=/home/node/.aurotrone/aurotrone.json",
-  "-e AUROTRONE_CONFIG_DIR=/home/node/.aurotrone",
-  "-e AUROTRONE_WORKSPACE_DIR=/home/node/.aurotrone/workspace",
+  "-e MAX_HOME=/home/node",
+  "-e MAX_STATE_DIR=/home/node/.max",
+  "-e MAX_CONFIG_PATH=/home/node/.max/Max.json",
+  "-e MAX_CONFIG_DIR=/home/node/.max",
+  "-e MAX_WORKSPACE_DIR=/home/node/.max/workspace",
 ].join(" ");
 
 const noFollowOwnershipRepair = (root: string) =>
@@ -160,7 +160,7 @@ const prestartSafePath = "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
 const resetDockerLog = (sandbox: DockerSetupSandbox) => writeFile(sandbox.logPath, "");
 const readDockerLog = (sandbox: DockerSetupSandbox) => readFile(sandbox.logPath, "utf8");
 const isGatewayStartLine = (line: string) =>
-  line.includes("compose") && line.includes(" up -d") && line.includes("aurotrone-gateway");
+  line.includes("compose") && line.includes(" up -d") && line.includes("max-gateway");
 
 function expectOfflineComposePolicy(lines: string[], options: { gatewayStarts?: boolean } = {}) {
   const composeLines = lines.filter((line) => line.startsWith("compose "));
@@ -207,10 +207,10 @@ function runDockerSetup(
       LC_ALL: process.env.LC_ALL,
       TMPDIR: process.env.TMPDIR,
       DOCKER_STUB_LOG: sandbox.logPath,
-      AUROTRONE_GATEWAY_TOKEN: "test-token",
-      AUROTRONE_CONFIG_DIR: join(sandbox.rootDir, "config"),
-      AUROTRONE_WORKSPACE_DIR: join(sandbox.rootDir, "aurotrone"),
-      AUROTRONE_AUTH_PROFILE_SECRET_DIR: join(sandbox.rootDir, "auth-profile-secrets"),
+      MAX_GATEWAY_TOKEN: "test-token",
+      MAX_CONFIG_DIR: join(sandbox.rootDir, "config"),
+      MAX_WORKSPACE_DIR: join(sandbox.rootDir, "max"),
+      MAX_AUTH_PROFILE_SECRET_DIR: join(sandbox.rootDir, "auth-profile-secrets"),
       ...overrides,
     },
     encoding: "utf8",
@@ -242,8 +242,8 @@ describe("scripts/docker/setup.sh", () => {
     return withUnixSocket(socketPath, async () => ({
       ...(await runLoggedSetup(
         {
-          AUROTRONE_SANDBOX: "1",
-          AUROTRONE_DOCKER_SOCKET: socketPath,
+          MAX_SANDBOX: "1",
+          MAX_DOCKER_SOCKET: socketPath,
           ...overrides,
         },
         offline ? ["--offline"] : [],
@@ -265,45 +265,45 @@ describe("scripts/docker/setup.sh", () => {
 
     const result = runDockerSetup(sandbox, {
       GIT_COMMIT: buildCommit,
-      AUROTRONE_INSTALL_BROWSER: "1",
-      AUROTRONE_DOCKER_APT_PACKAGES: "curl wget",
-      AUROTRONE_EXTRA_MOUNTS: undefined,
-      AUROTRONE_HOME_VOLUME: "aurotrone-home",
-      AUROTRONE_SKIP_ONBOARDING: "0",
-      AUROTRONE_HOME: "/mnt/c/Users/Trevor",
-      AUROTRONE_STATE_DIR: "/mnt/c/Users/Trevor/.aurotrone",
-      AUROTRONE_CONFIG_PATH: "/mnt/c/Users/Trevor/.aurotrone/aurotrone.json",
+      MAX_INSTALL_BROWSER: "1",
+      MAX_DOCKER_APT_PACKAGES: "curl wget",
+      MAX_EXTRA_MOUNTS: undefined,
+      MAX_HOME_VOLUME: "max-home",
+      MAX_SKIP_ONBOARDING: "0",
+      MAX_HOME: "/mnt/c/Users/Trevor",
+      MAX_STATE_DIR: "/mnt/c/Users/Trevor/.max",
+      MAX_CONFIG_PATH: "/mnt/c/Users/Trevor/.max/Max.json",
     });
     expect(result.status).toBe(0);
     const envFile = await read(".env");
     const buildArgs = {
-      AUROTRONE_INSTALL_BROWSER: "1",
-      AUROTRONE_IMAGE_APT_PACKAGES: "curl wget",
-      AUROTRONE_DOCKER_BUILD_NODE_OPTIONS: "--max-old-space-size=8192",
-      AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB: "",
-      AUROTRONE_DOCKER_BUILD_SKIP_DTS: "1",
+      MAX_INSTALL_BROWSER: "1",
+      MAX_IMAGE_APT_PACKAGES: "curl wget",
+      MAX_DOCKER_BUILD_NODE_OPTIONS: "--max-old-space-size=8192",
+      MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB: "",
+      MAX_DOCKER_BUILD_SKIP_DTS: "1",
     };
     expect(parseEnv(envFile)).toMatchObject({
       ...buildArgs,
-      AUROTRONE_EXTRA_MOUNTS: "",
-      AUROTRONE_HOME_VOLUME: "aurotrone-home", // pragma: allowlist secret
-      AUROTRONE_DISABLE_BONJOUR: "",
-      AUROTRONE_SKIP_ONBOARDING: "",
-      AUROTRONE_AUTH_PROFILE_SECRET_DIR: join(sandbox.rootDir, "auth-profile-secrets"),
+      MAX_EXTRA_MOUNTS: "",
+      MAX_HOME_VOLUME: "max-home", // pragma: allowlist secret
+      MAX_DISABLE_BONJOUR: "",
+      MAX_SKIP_ONBOARDING: "",
+      MAX_AUTH_PROFILE_SECRET_DIR: join(sandbox.rootDir, "auth-profile-secrets"),
     });
-    expect(envFile).not.toContain("AUROTRONE_DOCKER_APT_PACKAGES");
+    expect(envFile).not.toContain("MAX_DOCKER_APT_PACKAGES");
     const extraCompose = await read("docker-compose.extra.yml");
-    expect(extraCompose).toContain("aurotrone-home:/home/node");
-    expect(extraCompose).toContain(`${path("auth-profile-secrets")}:/home/node/.config/aurotrone`);
+    expect(extraCompose).toContain("max-home:/home/node");
+    expect(extraCompose).toContain(`${path("auth-profile-secrets")}:/home/node/.config/max`);
     expect(extraCompose).toContain("volumes:");
-    expect(extraCompose).toContain("aurotrone-home:");
+    expect(extraCompose).toContain("max-home:");
     const log = await readDockerLog(sandbox);
-    expect(log).not.toContain("--build-arg AUROTRONE_DOCKER_APT_PACKAGES");
+    expect(log).not.toContain("--build-arg MAX_DOCKER_APT_PACKAGES");
     for (const [key, value] of Object.entries(buildArgs)) {
       expect(log).toContain(`--build-arg ${key}=${value}`);
     }
     expect(log).toMatch(
-      /--build-arg AUROTRONE_BUILD_TIMESTAMP=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/u,
+      /--build-arg MAX_BUILD_TIMESTAMP=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z/u,
     );
     expect(log).toContain(`--build-arg GIT_COMMIT=${buildCommit}`);
     const lines = log.split("\n");
@@ -311,7 +311,7 @@ describe("scripts/docker/setup.sh", () => {
     expect(gatewayStartIdx).toBeGreaterThanOrEqual(0);
     const prestartLines = lines.slice(0, gatewayStartIdx);
     expect(
-      prestartLines.filter((line) => /\bcompose\b.*\brun\b.*\baurotrone-cli\b/.test(line)),
+      prestartLines.filter((line) => /\bcompose\b.*\brun\b.*\bmax-cli\b/.test(line)),
     ).toEqual([]);
     const configLines = prestartLines.filter((line) => line.includes(" dist/index.js config "));
     expect(configLines.length).toBeGreaterThan(0);
@@ -320,13 +320,13 @@ describe("scripts/docker/setup.sh", () => {
       expect(line).not.toContain("/mnt/c");
     }
     expect(log).toContain(
-      `run --rm --no-deps ${prestartContainerEnvFlags} --entrypoint node aurotrone-gateway dist/index.js onboard --mode local --no-install-daemon --gateway-auth token --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN --skip-ui --suppress-gateway-token-output`,
+      `run --rm --no-deps ${prestartContainerEnvFlags} --entrypoint node max-gateway dist/index.js onboard --mode local --no-install-daemon --gateway-auth token --gateway-token-ref-env MAX_GATEWAY_TOKEN --skip-ui --suppress-gateway-token-output`,
     );
     expect(log).toContain(
-      `run --rm --no-deps ${prestartContainerEnvFlags} --entrypoint node aurotrone-gateway dist/index.js config set --batch-json [{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]`,
+      `run --rm --no-deps ${prestartContainerEnvFlags} --entrypoint node max-gateway dist/index.js config set --batch-json [{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}]`,
     );
     expect(result.stdout).toContain(
-      `exec aurotrone-gateway sh -lc 'node dist/index.js gateway health --token "$AUROTRONE_GATEWAY_TOKEN"'`,
+      `exec max-gateway sh -lc 'node dist/index.js gateway health --token "$MAX_GATEWAY_TOKEN"'`,
     );
     expect(result.stdout).not.toContain("node dist/index.js health --token");
     expect(result.stdout).not.toContain("test-token");
@@ -336,20 +336,20 @@ describe("scripts/docker/setup.sh", () => {
   it("allows ordinary spaces in host persistence paths and quotes generated mounts", async () => {
     await resetDockerLog(sandbox);
     const mounts = {
-      AUROTRONE_CONFIG_DIR: [path("config with spaces"), "/home/node/.aurotrone"],
-      AUROTRONE_WORKSPACE_DIR: [path("workspace with spaces"), "/home/node/.aurotrone/workspace"],
-      AUROTRONE_AUTH_PROFILE_SECRET_DIR: [
+      MAX_CONFIG_DIR: [path("config with spaces"), "/home/node/.max"],
+      MAX_WORKSPACE_DIR: [path("workspace with spaces"), "/home/node/.max/workspace"],
+      MAX_AUTH_PROFILE_SECRET_DIR: [
         path("auth secrets with spaces"),
-        "/home/node/.config/aurotrone",
+        "/home/node/.config/max",
       ],
-      AUROTRONE_HOME_VOLUME: [path("home volume with spaces"), "/home/node"],
+      MAX_HOME_VOLUME: [path("home volume with spaces"), "/home/node"],
     };
     const overrides = Object.fromEntries(
       Object.entries(mounts).map(([key, [source]]) => [key, source]),
     );
     const result = runDockerSetup(sandbox, {
       ...overrides,
-      AUROTRONE_EXTRA_MOUNTS: `${path("extra data")}:/mnt/extra data:ro`,
+      MAX_EXTRA_MOUNTS: `${path("extra data")}:/mnt/extra data:ro`,
     });
     expect(result.status).toBe(0);
     expect((await stat(path("config with spaces/identity"))).isDirectory()).toBe(true);
@@ -362,8 +362,8 @@ describe("scripts/docker/setup.sh", () => {
   });
 
   it.each([
-    { AUROTRONE_DISABLE_BONJOUR: "0" },
-    { AUROTRONE_TZ: "Asia/Shanghai" },
+    { MAX_DISABLE_BONJOUR: "0" },
+    { MAX_TZ: "Asia/Shanghai" },
     {
       OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: "http/protobuf",
       OTEL_EXPORTER_OTLP_METRICS_PROTOCOL: "http/protobuf",
@@ -380,23 +380,23 @@ describe("scripts/docker/setup.sh", () => {
 
   it.each(["curl wget httpie", ""])("prefers explicit apt packages %j", async (packages) => {
     const { result, log } = await runLoggedSetup({
-      AUROTRONE_IMAGE_APT_PACKAGES: packages,
-      AUROTRONE_DOCKER_APT_PACKAGES: "curl wget",
+      MAX_IMAGE_APT_PACKAGES: packages,
+      MAX_DOCKER_APT_PACKAGES: "curl wget",
     });
     expect(result.status).toBe(0);
     const envFile = await read(".env");
-    expect(envFile).toContain(`AUROTRONE_IMAGE_APT_PACKAGES=${packages}`);
-    expect(envFile).not.toContain("AUROTRONE_DOCKER_APT_PACKAGES");
-    expect(log).toContain(`--build-arg AUROTRONE_IMAGE_APT_PACKAGES=${packages}`);
-    expect(log).not.toMatch(/--build-arg AUROTRONE_IMAGE_APT_PACKAGES=curl wget(?! httpie)/);
+    expect(envFile).toContain(`MAX_IMAGE_APT_PACKAGES=${packages}`);
+    expect(envFile).not.toContain("MAX_DOCKER_APT_PACKAGES");
+    expect(log).toContain(`--build-arg MAX_IMAGE_APT_PACKAGES=${packages}`);
+    expect(log).not.toMatch(/--build-arg MAX_IMAGE_APT_PACKAGES=curl wget(?! httpie)/);
   });
 
   it.each([false, true])("requires preloaded images offline (missing=%s)", async (missing) => {
-    const image = `ghcr.io/aurotrone/aurotrone:${missing ? "offline" : "latest"}`;
+    const image = `ghcr.io/max/Max:${missing ? "offline" : "latest"}`;
     const { result, log, lines } = await runLoggedSetup(
       {
-        AUROTRONE_IMAGE: image,
-        AUROTRONE_SKIP_ONBOARDING: missing ? undefined : "1",
+        MAX_IMAGE: image,
+        MAX_SKIP_ONBOARDING: missing ? undefined : "1",
         DOCKER_STUB_MISSING_IMAGES: missing ? image : undefined,
       },
       ["--offline"],
@@ -407,7 +407,7 @@ describe("scripts/docker/setup.sh", () => {
     if (missing) {
       expect(result.status).not.toBe(0);
       expect(result.stderr).toContain(`Offline Docker setup requires preloaded image ${image}`);
-      expect(log).not.toContain("up -d aurotrone-gateway");
+      expect(log).not.toContain("up -d max-gateway");
     } else {
       expect(result.status).toBe(0);
       expect(result.stdout).toContain(`Using preloaded Docker image: ${image}`);
@@ -415,7 +415,7 @@ describe("scripts/docker/setup.sh", () => {
         'config set --batch-json [{"path":"gateway.mode","value":"local"},{"path":"gateway.bind","value":"lan"}',
       );
       expect(log).not.toContain("onboard");
-      expect(parseEnv(await read(".env"))).toMatchObject({ AUROTRONE_SKIP_ONBOARDING: "1" });
+      expect(parseEnv(await read(".env"))).toMatchObject({ MAX_SKIP_ONBOARDING: "1" });
       expectOfflineComposePolicy(lines);
     }
   });
@@ -423,13 +423,13 @@ describe("scripts/docker/setup.sh", () => {
   it.each(["missing", "incompatible-browser"])(
     "rejects %s sandbox images offline",
     async (failure) => {
-      const defaultImage = "registry.example/aurotrone-sandbox:approved";
-      const agentImage = " registry.example/aurotrone-sandbox:agent ";
-      const browserImage = "registry.example/aurotrone-sandbox-browser:stale";
+      const defaultImage = "registry.example/max-sandbox:approved";
+      const agentImage = " registry.example/max-sandbox:agent ";
+      const browserImage = "registry.example/max-sandbox-browser:stale";
       const missing = failure === "missing";
       const { result, log, lines, socketPath } = await runSandbox(
         {
-          AUROTRONE_SKIP_ONBOARDING: "1",
+          MAX_SKIP_ONBOARDING: "1",
           DOCKER_STUB_AGENTS_JSON: JSON.stringify(
             missing
               ? {
@@ -457,7 +457,7 @@ describe("scripts/docker/setup.sh", () => {
         expect(result.stderr).toContain(agentImage);
         expect(log).not.toContain(`image inspect ${defaultImage}`);
         expect(log).toContain(`image inspect ${agentImage} host=unix://${socketPath}`);
-        expect(log).not.toContain("image inspect aurotrone-sandbox:trixie-slim");
+        expect(log).not.toContain("image inspect max-sandbox:trixie-slim");
         expect(log).not.toMatch(/^build /m);
         expect(log).not.toMatch(/^pull /m);
       } else {
@@ -481,7 +481,7 @@ describe("scripts/docker/setup.sh", () => {
     ] as const;
     const { result, log, lines, socketPath } = await runSandbox(
       {
-        AUROTRONE_SKIP_ONBOARDING: "1",
+        MAX_SKIP_ONBOARDING: "1",
         DOCKER_STUB_AGENTS_JSON: JSON.stringify({
           defaults: sandboxEntry({
             backend: "Docker",
@@ -539,9 +539,9 @@ describe("scripts/docker/setup.sh", () => {
     expect((await stat(workspaceDir)).dev).toBe((await stat(configDir)).dev);
 
     const result = runDockerSetup(sandbox, {
-      AUROTRONE_CONFIG_DIR: configDir,
-      AUROTRONE_WORKSPACE_DIR: workspaceDir,
-      AUROTRONE_AUTH_PROFILE_SECRET_DIR: secretDir,
+      MAX_CONFIG_DIR: configDir,
+      MAX_WORKSPACE_DIR: workspaceDir,
+      MAX_AUTH_PROFILE_SECRET_DIR: secretDir,
     });
 
     expect(result.status).toBe(0);
@@ -551,22 +551,22 @@ describe("scripts/docker/setup.sh", () => {
       expect((await stat(join(configDir, "agents/main", name))).isDirectory()).toBe(true);
     }
     const log = await readDockerLog(sandbox);
-    const stateRepair = log.match(/\/usr\/bin\/find -P \/home\/node\/\.aurotrone [^;]+/u)?.[0];
+    const stateRepair = log.match(/\/usr\/bin\/find -P \/home\/node\/\.max [^;]+/u)?.[0];
     if (!stateRepair) {
       throw new Error("Missing generated state ownership repair");
     }
     expect(log).toContain(
-      `--user root --entrypoint sh aurotrone-gateway -c ${prestartSafePath}; export PATH`,
+      `--user root --entrypoint sh max-gateway -c ${prestartSafePath}; export PATH`,
     );
     expect(log.indexOf(stateRepair)).toBeLessThan(log.indexOf("onboard"));
     expect(log).toContain("/usr/bin/chown -h node:node /home/node/.config");
-    expect(log).toContain(noFollowOwnershipRepair("/home/node/.config/aurotrone"));
-    expect(log).toContain("[ ! -L /home/node/.aurotrone/workspace/.aurotrone ]");
-    expect(log).toContain(noFollowOwnershipRepair("/home/node/.aurotrone/workspace/.aurotrone"));
+    expect(log).toContain(noFollowOwnershipRepair("/home/node/.config/max"));
+    expect(log).toContain("[ ! -L /home/node/.max/workspace/.max ]");
+    expect(log).toContain(noFollowOwnershipRepair("/home/node/.max/workspace/.max"));
     expect(stateRepair).toContain("-execdir /usr/bin/chown -h node:node {} +");
 
     const selection = stateRepair
-      .replaceAll("/home/node/.aurotrone", '"$repair_root"')
+      .replaceAll("/home/node/.max", '"$repair_root"')
       .replace(/-execdir \/usr\/bin\/chown -h node:node \{\} \+$/u, "-print");
     expect(selection).not.toContain("chown");
     const traversal = spawnSync(
@@ -592,29 +592,29 @@ describe("scripts/docker/setup.sh", () => {
       await writeFile(
         path(".env"),
         [
-          "AUROTRONE_GATEWAY_TOKEN=",
-          "AUROTRONE_GATEWAY_TOKEN=first-token",
-          "AUROTRONE_GATEWAY_TOKEN=last=token=value\r", // pragma: allowlist secret
+          "MAX_GATEWAY_TOKEN=",
+          "MAX_GATEWAY_TOKEN=first-token",
+          "MAX_GATEWAY_TOKEN=last=token=value\r", // pragma: allowlist secret
         ].join("\n"),
       );
     } else {
       await writeFile(
-        join(configDir, "aurotrone.json"),
+        join(configDir, "max.json"),
         JSON.stringify({ gateway: { auth: { mode: "token", token: "config-token-123" } } }),
       );
     }
     const result = runDockerSetup(sandbox, {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_CONFIG_DIR: configDir,
-      AUROTRONE_WORKSPACE_DIR: path(`workspace-${source}`),
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_CONFIG_DIR: configDir,
+      MAX_WORKSPACE_DIR: path(`workspace-${source}`),
     });
     const envFile = await read(".env");
     expect(result.status).toBe(0);
     if (source === "config") {
-      expect(envFile).toContain("AUROTRONE_GATEWAY_TOKEN=config-token-123"); // pragma: allowlist secret
+      expect(envFile).toContain("MAX_GATEWAY_TOKEN=config-token-123"); // pragma: allowlist secret
     } else {
-      expect(envFile).toContain("AUROTRONE_GATEWAY_TOKEN=last=token=value"); // pragma: allowlist secret
-      expect(envFile).not.toContain("AUROTRONE_GATEWAY_TOKEN=first-token");
+      expect(envFile).toContain("MAX_GATEWAY_TOKEN=last=token=value"); // pragma: allowlist secret
+      expect(envFile).not.toContain("MAX_GATEWAY_TOKEN=first-token");
       expect(envFile).not.toContain("\r");
       expect(result.stderr).toBe("");
     }
@@ -623,10 +623,10 @@ describe("scripts/docker/setup.sh", () => {
   it("preserves an existing sandbox on upgrade unless explicitly disabled", async () => {
     const socketPath = path("existing-docker.sock");
     const overlay = "docker-compose.sandbox.yml";
-    const existingOverlay = `services:\n  aurotrone-gateway:\n    volumes:\n      - "${socketPath}:/var/run/docker.sock"\n    group_add:\n      - "1234"\n`;
+    const existingOverlay = `services:\n  max-gateway:\n    volumes:\n      - "${socketPath}:/var/run/docker.sock"\n    group_add:\n      - "1234"\n`;
     await writeFile(
       path(".env"),
-      `AUROTRONE_SANDBOX=1\nAUROTRONE_DOCKER_SOCKET=${socketPath}\nAUROTRONE_CONFIG_DIR=${path("config")}\n`,
+      `MAX_SANDBOX=1\nMAX_DOCKER_SOCKET=${socketPath}\nMAX_CONFIG_DIR=${path("config")}\n`,
     );
     await writeFile(path(overlay), existingOverlay);
     await mkdir(path("scripts/docker/sandbox"), { recursive: true });
@@ -634,7 +634,7 @@ describe("scripts/docker/setup.sh", () => {
 
     await withUnixSocket(socketPath, async () => {
       const interrupted = await runLoggedSetup({
-        AUROTRONE_SKIP_ONBOARDING: "1",
+        MAX_SKIP_ONBOARDING: "1",
         DOCKER_STUB_SANDBOX_MODE: "off",
       });
       expect(interrupted.result.status).not.toBe(0);
@@ -643,36 +643,36 @@ describe("scripts/docker/setup.sh", () => {
       expect(await read(overlay)).toBe(existingOverlay);
 
       const upgrade = await runLoggedSetup({
-        AUROTRONE_SKIP_ONBOARDING: "1",
+        MAX_SKIP_ONBOARDING: "1",
         DOCKER_STUB_SANDBOX_MODE: "all",
       });
       expect(upgrade.result.status, upgrade.result.stderr).toBe(0);
       expect(upgrade.lines.filter(isGatewayStartLine)).toEqual([
-        `compose compose -f ${path("docker-compose.yml")} -f ${path(overlay)} up -d aurotrone-gateway`,
+        `compose compose -f ${path("docker-compose.yml")} -f ${path(overlay)} up -d max-gateway`,
       ]);
-      expect(upgrade.log).toContain("--build-arg AUROTRONE_INSTALL_DOCKER_CLI=1");
-      expect(upgrade.log).toContain("-t aurotrone-sandbox:trixie-slim");
+      expect(upgrade.log).toContain("--build-arg MAX_INSTALL_DOCKER_CLI=1");
+      expect(upgrade.log).toContain("-t max-sandbox:trixie-slim");
       expect(upgrade.log).not.toContain("config set agents.defaults.sandbox.");
       expect(await read(overlay)).toBe(existingOverlay);
       expect(parseEnv(await read(".env"))).toMatchObject({
-        AUROTRONE_SANDBOX: "1",
-        AUROTRONE_DOCKER_SOCKET: socketPath,
+        MAX_SANDBOX: "1",
+        MAX_DOCKER_SOCKET: socketPath,
       });
     });
 
-    const unavailable = await runLoggedSetup({ AUROTRONE_SKIP_ONBOARDING: "1" });
+    const unavailable = await runLoggedSetup({ MAX_SKIP_ONBOARDING: "1" });
     expect(unavailable.result.status).not.toBe(0);
     expect(unavailable.result.stderr).toContain("Existing sandbox Docker socket not found");
     expect(unavailable.lines.filter(isGatewayStartLine)).toEqual([]);
     expect(unavailable.log).not.toContain("config set agents.defaults.sandbox.mode off");
     expect(await read(overlay)).toBe(existingOverlay);
 
-    const disabled = await runLoggedSetup({ AUROTRONE_SANDBOX: "0" });
+    const disabled = await runLoggedSetup({ MAX_SANDBOX: "0" });
     expect(disabled.result.status, disabled.result.stderr).toBe(0);
     expect(disabled.log).toContain("config set agents.defaults.sandbox.mode off");
     expect(disabled.log).not.toContain(overlay);
-    expect(disabled.log).not.toContain("--build-arg AUROTRONE_INSTALL_DOCKER_CLI=1");
-    expect(parseEnv(await read(".env")).AUROTRONE_SANDBOX).toBe("");
+    expect(disabled.log).not.toContain("--build-arg MAX_INSTALL_DOCKER_CLI=1");
+    expect(parseEnv(await read(".env")).MAX_SANDBOX).toBe("");
     await expectMissingPath(path(overlay));
   });
 
@@ -681,10 +681,10 @@ describe("scripts/docker/setup.sh", () => {
     expect(result.status).toBe(0);
     const gatewayStart = lines.findIndex(isGatewayStartLine);
     const healthWait = lines.findIndex((line) =>
-      line.includes(" exec -T aurotrone-gateway node dist/docker-healthcheck.js"),
+      line.includes(" exec -T max-gateway node dist/docker-healthcheck.js"),
     );
     const firstRuntimeWrite = lines.findIndex((line) =>
-      /\brun\b.*\baurotrone-cli config set\b/u.test(line),
+      /\brun\b.*\bmax-cli config set\b/u.test(line),
     );
     expect(gatewayStart).toBeGreaterThanOrEqual(0);
     expect(healthWait).toBeGreaterThan(gatewayStart);
@@ -696,10 +696,10 @@ describe("scripts/docker/setup.sh", () => {
     await writeFile(path("scripts/docker/sandbox/Dockerfile"), "FROM scratch\n");
     await writeFile(
       path("docker-compose.sandbox.yml"),
-      "services:\n  aurotrone-gateway:\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n",
+      "services:\n  max-gateway:\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n",
     );
     const { result, log } = await runSandbox({
-      DOCKER_STUB_FAIL_MATCH: "--entrypoint docker aurotrone-gateway --version",
+      DOCKER_STUB_FAIL_MATCH: "--entrypoint docker max-gateway --version",
     });
 
     expect(result.status).toBe(0);
@@ -719,30 +719,30 @@ describe("scripts/docker/setup.sh", () => {
     expect(result.stderr).toContain("Skipping gateway restart to avoid exposing Docker socket");
     expect(lines.filter(isGatewayStartLine)).toHaveLength(2);
     expect(log).toContain(
-      "run --pull never --rm --no-deps aurotrone-cli config set agents.defaults.sandbox.mode non-main",
+      "run --pull never --rm --no-deps max-cli config set agents.defaults.sandbox.mode non-main",
     );
     expect(log).toContain("config set agents.defaults.sandbox.mode off");
     const forceRecreateLine = lines.find((line) =>
-      line.includes("--force-recreate aurotrone-gateway"),
+      line.includes("--force-recreate max-gateway"),
     );
     expect(forceRecreateLine).toBe(
-      `compose compose -f ${path("docker-compose.yml")} up -d --pull never --no-build --force-recreate aurotrone-gateway`,
+      `compose compose -f ${path("docker-compose.yml")} up -d --pull never --no-build --force-recreate max-gateway`,
     );
     expect(forceRecreateLine).not.toContain("docker-compose.sandbox.yml");
-    expect(log).toContain(`image inspect aurotrone-sandbox:trixie-slim host=unix://${socketPath}`);
+    expect(log).toContain(`image inspect max-sandbox:trixie-slim host=unix://${socketPath}`);
     expectOfflineComposePolicy(lines);
     await expectMissingPath(path("docker-compose.sandbox.yml"));
   });
 
   it.each([
     [
-      "AUROTRONE_EXTRA_MOUNTS",
+      "MAX_EXTRA_MOUNTS",
       "/tmp:/tmp\n  evil-service:\n    image: alpine",
-      "AUROTRONE_EXTRA_MOUNTS cannot contain control characters",
+      "MAX_EXTRA_MOUNTS cannot contain control characters",
     ],
-    ["AUROTRONE_EXTRA_MOUNTS", "bad mount spec", "Invalid mount format"],
-    ["AUROTRONE_HOME_VOLUME", "bad name", "AUROTRONE_HOME_VOLUME must match"],
-    ["AUROTRONE_TZ", "Nope/Bad", "AUROTRONE_TZ must be supported by aurotrone:local"],
+    ["MAX_EXTRA_MOUNTS", "bad mount spec", "Invalid mount format"],
+    ["MAX_HOME_VOLUME", "bad name", "MAX_HOME_VOLUME must match"],
+    ["MAX_TZ", "Nope/Bad", "MAX_TZ must be supported by max:local"],
   ])("rejects invalid %s=%j", (key, value, diagnostic) => {
     const result = runDockerSetup(sandbox, { [key]: value });
     expect(result.status).not.toBe(0);
@@ -753,7 +753,7 @@ describe("scripts/docker/setup.sh", () => {
     const compose = await readFile(join(repoRoot, "docker-compose.yml"), "utf8");
     const { services } = parse(compose) as {
       services: Record<
-        "aurotrone-gateway" | "aurotrone-cli",
+        "max-gateway" | "max-cli",
         {
           environment: Record<string, string>;
           command: string[];
@@ -762,42 +762,42 @@ describe("scripts/docker/setup.sh", () => {
         }
       >;
     };
-    const gateway = services["aurotrone-gateway"];
-    expect(services["aurotrone-cli"]).toMatchObject({
-      network_mode: "service:aurotrone-gateway",
-      pid: "service:aurotrone-gateway",
-      depends_on: ["aurotrone-gateway"],
+    const gateway = services["max-gateway"];
+    expect(services["max-cli"]).toMatchObject({
+      network_mode: "service:max-gateway",
+      pid: "service:max-gateway",
+      depends_on: ["max-gateway"],
     });
-    expect(services["aurotrone-cli"]).not.toHaveProperty("init");
+    expect(services["max-cli"]).not.toHaveProperty("init");
     const listenerPort = gateway.command[gateway.command.indexOf("--port") + 1];
     expect(listenerPort).toBe("18789");
-    expect(gateway.ports).toContain(`\${AUROTRONE_GATEWAY_PORT:-18789}:${listenerPort}`);
-    for (const name of ["aurotrone-gateway", "aurotrone-cli"] as const) {
+    expect(gateway.ports).toContain(`\${MAX_GATEWAY_PORT:-18789}:${listenerPort}`);
+    for (const name of ["max-gateway", "max-cli"] as const) {
       expect(services[name]).toMatchObject({ env_file: [{ path: ".env", required: false }] });
       expect(
         services[name].volumes.filter(
           (value) =>
             value ===
-            "${AUROTRONE_AUTH_PROFILE_SECRET_DIR:-${HOME:-/tmp}/.aurotrone-auth-profile-secrets}:/home/node/.config/aurotrone",
+            "${MAX_AUTH_PROFILE_SECRET_DIR:-${HOME:-/tmp}/.max-auth-profile-secrets}:/home/node/.config/max",
         ),
       ).toHaveLength(1);
       expect(services[name].environment, name).toMatchObject({
-        AUROTRONE_HOME: "/home/node",
-        AUROTRONE_STATE_DIR: "/home/node/.aurotrone",
-        AUROTRONE_CONFIG_PATH: "/home/node/.aurotrone/aurotrone.json",
-        AUROTRONE_CONFIG_DIR: "/home/node/.aurotrone",
-        AUROTRONE_WORKSPACE_DIR: "/home/node/.aurotrone/workspace",
-        AUROTRONE_GATEWAY_PORT: listenerPort,
-        AUROTRONE_GATEWAY_TOKEN: "${AUROTRONE_GATEWAY_TOKEN:-}",
+        MAX_HOME: "/home/node",
+        MAX_STATE_DIR: "/home/node/.max",
+        MAX_CONFIG_PATH: "/home/node/.max/Max.json",
+        MAX_CONFIG_DIR: "/home/node/.max",
+        MAX_WORKSPACE_DIR: "/home/node/.max/workspace",
+        MAX_GATEWAY_PORT: listenerPort,
+        MAX_GATEWAY_TOKEN: "${MAX_GATEWAY_TOKEN:-}",
       });
     }
   });
 
-  it("Dockerfile ARG AUROTRONE_IMAGE_APT_PACKAGES must not have a default value", async () => {
+  it("Dockerfile ARG MAX_IMAGE_APT_PACKAGES must not have a default value", async () => {
     const dockerfile = await readFile(join(repoRoot, "Dockerfile"), "utf8");
     const argLine = dockerfile
       .split("\n")
-      .find((line) => line.startsWith("ARG AUROTRONE_IMAGE_APT_PACKAGES"));
-    expect(argLine).toBe("ARG AUROTRONE_IMAGE_APT_PACKAGES");
+      .find((line) => line.startsWith("ARG MAX_IMAGE_APT_PACKAGES"));
+    expect(argLine).toBe("ARG MAX_IMAGE_APT_PACKAGES");
   });
 });

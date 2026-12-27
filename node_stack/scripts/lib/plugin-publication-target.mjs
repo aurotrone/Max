@@ -1,8 +1,8 @@
 export function isPluginPublicationEnabled(packageJson, target) {
   return (
-    packageJson.aurotrone?.build?.bundledDist !== true &&
+    packageJson.max?.build?.bundledDist !== true &&
     (target === "npm"
-      ? packageJson.aurotrone?.release?.publishToNpm === true
-      : packageJson.aurotrone?.release?.publishToAuroHub === true)
+      ? packageJson.max?.release?.publishToNpm === true
+      : packageJson.max?.release?.publishToAuroHub === true)
   );
 }

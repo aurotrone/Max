@@ -42,11 +42,11 @@ const command = (argv: string[], options: ControlOptions = {}): Promise<RunExit>
   runDurableControlCommand(argv, options, failure);
 
 function durableProcessUnitName(id: string): string {
-  return `aurotrone-proc-${createHash("sha256").update(id).digest("hex")}.service`;
+  return `max-proc-${createHash("sha256").update(id).digest("hex")}.service`;
 }
 
 function control(args: string[], unit: string, options?: ControlOptions) {
-  if (!/^aurotrone-proc-[a-f0-9]{64}\.service$/.test(unit)) {
+  if (!/^max-proc-[a-f0-9]{64}\.service$/.test(unit)) {
     throw new Error("Invalid durable process unit identity.");
   }
   return command(["systemctl", "--user", "--no-ask-password", ...args, "--", unit], options);
@@ -113,7 +113,7 @@ async function launchDurableProcess(params: DurableLaunchOptions): Promise<{ uni
       "--quiet",
       "--no-ask-password",
       `--unit=${unitName}`,
-      "--description=Aurotrone durable process",
+      "--description=Max durable process",
       `--working-directory=${params.cwd}`,
       ...Object.entries(properties).map(([key, value]) => `--property=${key}=${value}`),
       ...Object.keys(params.env).map((key) => `--setenv=${key}`),

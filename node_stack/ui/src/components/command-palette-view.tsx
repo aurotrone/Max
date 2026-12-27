@@ -432,7 +432,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
     (current().draft.hasPrompt ? undefined : t("palette.promptRequired"));
   return (
     <>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         prop:initialFocus={() => initialInput}
         native-browser-backdrop
         class="cmd-palette-overlay palette"
@@ -580,7 +580,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
                     <PaletteSessionModel draft={current().draft} revision={current()} />
                   </div>
                   <div class="agent-chat__composer-actions">
-                    <aurotrone-tooltip prop:content={reason()} placement="bottom-end">
+                    <max-tooltip prop:content={reason()} placement="bottom-end">
                       <Show when={!reason()}>
                         <span slot="content">
                           <ShortcutHint
@@ -610,7 +610,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
                           <Icon name="loader" />
                         </Show>
                       </button>
-                    </aurotrone-tooltip>
+                    </max-tooltip>
                   </div>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export function CommandPaletteView(props: { readProps: () => CommandPaletteProps
             </Show>
           </CommandPaletteDock>
         </div>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
       <PaletteSessionAuxiliary draft={current().draft} revision={current()} />
       <ImageLightboxItemView item={image()} onClose={() => setImage(null)} />
     </>

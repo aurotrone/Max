@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { enableTurnObjectCensus, readTurnObjectCensus } from "../infra/turn-object-census.js";
 import type { RunExit } from "../process/supervisor/types.js";
@@ -88,7 +88,7 @@ type OuterRunOptions = {
 
 const PRIMARY_MODEL = "sonnet-4.6";
 const FALLBACK_MODEL = "sonnet-4.5";
-const RESEED_PROMPT = `Continue this conversation using the Aurotrone transcript below as prior session history.
+const RESEED_PROMPT = `Continue this conversation using the Max transcript below as prior session history.
 
 <conversation_history>
 User: earlier context
@@ -111,7 +111,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  const rawRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cli-fault-sequences-"));
+  const rawRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-cli-fault-sequences-"));
   scenarioRoot = await fs.realpath(rawRoot);
   supervisorSpawnMock.mockReset();
   testMocks.nativeRunBudgetAttempt.mockReset();
@@ -132,7 +132,7 @@ afterEach(async () => {
   await fs.rm(scenarioRoot, { recursive: true, force: true });
 });
 
-function fallbackConfig(fallbacks: string[] = []): AurotroneConfig {
+function fallbackConfig(fallbacks: string[] = []): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -175,7 +175,7 @@ function applyBoundaryParams(
   context.params = {
     ...context.params,
     admittedRunContext: params.admittedRunContext,
-    sessionId: "aurotrone-session",
+    sessionId: "max-session",
     sessionKey: params.sessionKey ?? "agent:main:cli-fault-e2e",
     sessionFile: path.join(scenarioRoot, "session.jsonl"),
     workspaceDir: scenarioRoot,
@@ -232,7 +232,7 @@ async function runOuter(options: OuterRunOptions = {}) {
         provider: "claude-cli",
         model: PRIMARY_MODEL,
         runId,
-        sessionId: "aurotrone-session",
+        sessionId: "max-session",
         sessionKey: "agent:main:cli-fault-e2e",
         skipAuthProfileRuntime: true,
         fallbacksOverride: options.fallbacks,
@@ -242,7 +242,7 @@ async function runOuter(options: OuterRunOptions = {}) {
             ? options.runCandidate(provider, model, admittedRunContext)
             : testMocks.runCliAgent({
                 admittedRunContext,
-                sessionId: "aurotrone-session",
+                sessionId: "max-session",
                 sessionKey: "agent:main:cli-fault-e2e",
                 sessionFile: path.join(scenarioRoot, "session.jsonl"),
                 workspaceDir: scenarioRoot,
@@ -278,7 +278,7 @@ function toolUse(id: string) {
   return {
     type: "mcp_tool_use",
     id,
-    name: "mcp__aurotrone__memory_search",
+    name: "mcp__max__memory_search",
     input: { query: "wings" },
   };
 }
@@ -296,7 +296,7 @@ describe("CLI runner fault sequences", () => {
       runCandidate: async (provider, model, admittedRunContext) =>
         runEmbeddedAgent({
           admittedRunContext,
-          sessionId: "aurotrone-session",
+          sessionId: "max-session",
           sessionKey: "agent:main:cli-bridge-e2e",
           workspaceDir: scenarioRoot,
           agentDir: path.join(scenarioRoot, "agent"),

@@ -24,7 +24,7 @@ import {
 async function withHostLifeline(run: (input: PassThrough) => Promise<void>) {
   const input = new PassThrough();
   const stdin = Object.getOwnPropertyDescriptor(process, "stdin");
-  vi.stubEnv("AUROTRONE_GATEWAY_HOST_LIFELINE", "stdin");
+  vi.stubEnv("MAX_GATEWAY_HOST_LIFELINE", "stdin");
   Object.defineProperty(process, "stdin", { configurable: true, get: () => input });
   try {
     await run(input);
@@ -72,15 +72,15 @@ export function registerGracefulGatewayShutdownTests(f: UpdateRespawnFixtures): 
       const { emitDiagnosticsTimelineEvent, flushDiagnosticsTimeline } =
         await import("../../infra/diagnostics-timeline.js");
       const tempDirs = createTempDirTracker();
-      const timelinePath = join(tempDirs.make("aurotrone-gateway-stop-"), "timeline.jsonl");
+      const timelinePath = join(tempDirs.make("max-gateway-stop-"), "timeline.jsonl");
       let timelineAtLogFlush: string | undefined;
       close.mockImplementationOnce(async () => {
         emitDiagnosticsTimelineEvent(
           { type: "mark", name: "gateway.stop" },
           {
             env: {
-              AUROTRONE_DIAGNOSTICS: "timeline",
-              AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
+              MAX_DIAGNOSTICS: "timeline",
+              MAX_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
             },
           },
         );
@@ -260,7 +260,7 @@ export function registerShutdownCompletionTests(f: UpdateRespawnFixtures): void 
 
   it("reports launchd cleanup timeout after server close fails", async () => {
     const deadlineMs = LAUNCH_AGENT_EXIT_TIMEOUT_SECONDS * 1_000 - 5_000;
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+    process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
     setPlatform("darwin");
     f.hasManagedProviderLocalServices.mockReturnValue(true);
     f.stopManagedProviderLocalServices.mockImplementation(() => delay(2_000));
@@ -290,7 +290,7 @@ export function registerShutdownCompletionTests(f: UpdateRespawnFixtures): void 
   });
 
   it("bounds abandoned cleanup after a zero-drain request and managed parking", async () => {
-    process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+    process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
     setPlatform("linux");
     f.systemctl.mockResolvedValue(systemdReply());
     f.consumeGatewayRestartIntent.mockReturnValueOnce({
@@ -349,7 +349,7 @@ export function registerShutdownCompletionTests(f: UpdateRespawnFixtures): void 
   });
 
   it("bounds the exit tail after owned log cleanup rejects", async () => {
-    process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+    process.env.MAX_SUPERVISOR_MODE = "external";
     f.consumeGatewayRestartIntent.mockReturnValueOnce({ force: true, waitMs: 0 });
     f.restartGatewayProcessWithFreshPid.mockReturnValueOnce({ mode: "supervised" });
     await withShutdownClock(async ({ captureSignal, close, loopPromise }) => {

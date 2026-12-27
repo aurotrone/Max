@@ -1,4 +1,4 @@
-aurotrone-profile-page [id^="settings-profile-"] {
+max-profile-page [id^="settings-profile-"] {
   scroll-margin-block-start: var(--space-4);
 }
 

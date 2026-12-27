@@ -1,11 +1,11 @@
 import { afterEach, vi } from "vitest";
 import { resolveSessionStorePathCore, type SessionEntry } from "../../../config/sessions.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { registerAgentHarness } from "../../harness/registry.js";
 import type { AgentHarness } from "../../harness/types.js";
@@ -20,7 +20,7 @@ import type { RunEmbeddedAgentParams } from "./params.js";
 import { prepareEmbeddedRunRuntime } from "./runtime.js";
 import { assertAgentHarnessRunAdmission } from "./session-bootstrap.js";
 
-const states: AurotroneTestState[] = [];
+const states: MaxTestState[] = [];
 afterEach(async () => {
   resetModelGenerationFixtureState();
   for (const state of states.splice(0).toReversed()) {
@@ -29,11 +29,11 @@ afterEach(async () => {
 });
 
 export async function createModelOwnershipFixture(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   nativeOwner?: AgentHarness["resolveSessionRuntimeOwnership"],
   asyncNativeOwner?: AgentHarness["resolveSessionRuntimeOwnershipAsync"],
 ) {
-  const state = await createAurotroneTestState({ label: "model-ownership" });
+  const state = await createMaxTestState({ label: "model-ownership" });
   states.push(state);
   const generation = createModelGenerationFixture({
     label: "ownership",
@@ -55,7 +55,7 @@ export async function createModelOwnershipFixture(
       provider !== "openai"
         ? { supported: false }
         : modelProvider?.requestTransportOverrides === "present"
-          ? { supported: false, fallbackRuntime: "aurotrone" }
+          ? { supported: false, fallbackRuntime: "max" }
           : { supported: true },
     ...(nativeOwner ? { resolveSessionRuntimeOwnership: nativeOwner } : {}),
     ...(asyncNativeOwner ? { resolveSessionRuntimeOwnershipAsync: asyncNativeOwner } : {}),

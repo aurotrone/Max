@@ -1,8 +1,8 @@
-import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
+import { defineToolPlugin } from "max/plugin-sdk/tool-plugin";
 import {
   startWebSocketKeepalive,
   type WebSocketKeepaliveSocket,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import "./packed-plugin-sdk-setup-consumer.js";
 
 declare const legacySocket: {
@@ -21,12 +21,12 @@ legacySocket.on(...inputs.on);
 legacySocket.off(...inputs.off);
 
 type PublicPluginSdkModules = [
-  typeof import("aurotrone/plugin-sdk/core"),
-  typeof import("aurotrone/plugin-sdk/channel-entry-contract"),
-  typeof import("aurotrone/plugin-sdk/config-contracts"),
-  typeof import("aurotrone/plugin-sdk/plugin-entry"),
-  typeof import("aurotrone/plugin-sdk/runtime-env"),
-  typeof import("aurotrone/plugin-sdk/tool-plugin"),
+  typeof import("max/plugin-sdk/core"),
+  typeof import("max/plugin-sdk/channel-entry-contract"),
+  typeof import("max/plugin-sdk/config-contracts"),
+  typeof import("max/plugin-sdk/plugin-entry"),
+  typeof import("max/plugin-sdk/runtime-env"),
+  typeof import("max/plugin-sdk/tool-plugin"),
 ];
 
 const resolvedModules = null as unknown as PublicPluginSdkModules;

@@ -115,7 +115,7 @@ export function BoardGrantedCapabilities(props: {
       <Show
         when={props.presentation === "details"}
         fallback={
-          <aurotrone-tooltip
+          <max-tooltip
             open-on-click
             prop:content={`${t("board.widget.activeCapabilities")}\n${capabilities().join("\n")}`}
           >
@@ -126,7 +126,7 @@ export function BoardGrantedCapabilities(props: {
             >
               {t("board.widget.granted")}
             </button>
-          </aurotrone-tooltip>
+          </max-tooltip>
         }
       >
         <div

@@ -3,7 +3,7 @@ import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import path from "node:path";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core";
 import { buildSubagentRunReadIndexFromRuns } from "../../src/agents/subagents/registry/subagent-registry-queries.js";
 import type { SubagentRunRecord } from "../../src/agents/subagents/registry/subagent-registry.types.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
@@ -13,7 +13,7 @@ assert(fixture && arm && profilePrefix, "Expected fixture directory, arm and pro
 const summary = safeParseJsonRecord(
   readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"),
 );
-assert(summary?.format === "aurotrone-team-shape-v1");
+assert(summary?.format === "max-team-shape-v1");
 const now = Date.now();
 const root = "agent:main:subagent:requester";
 const runs = new Map<string, SubagentRunRecord>();
@@ -92,7 +92,7 @@ console.log(
     cpuUsPerCall: (used.user + used.system) / 10_000,
     allocatedBytesPerCall: allocatedBytes / 10_000,
     sessionCount: summary.sessionCount,
-    agentDatabaseBytes: statSync(path.join(fixture, "agents/main/agent/aurotrone-agent.sqlite"))
+    agentDatabaseBytes: statSync(path.join(fixture, "agents/main/agent/max-agent.sqlite"))
       .size,
     loadavg: loadavg(),
     node: process.version,

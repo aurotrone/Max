@@ -3,18 +3,18 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import {
   resolveStateDir,
-  type AurotroneConfig,
+  type MaxConfig,
   type ResolvedMemorySearchConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   MEMORY_CHUNKING_VERSION,
   ensureMemoryIndexSchema,
   type MemorySource,
   type MemorySyncParams,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import type { AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { clearRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import type { MaxTestState } from "max/plugin-sdk/test-state";
 import { vi } from "vitest";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import type { MemoryIndexEntry } from "./manager-index-preparation.js";
@@ -28,7 +28,7 @@ import { MemorySyncTestHarness } from "./manager-sync-ops.test-support.js";
 const startupHarnessDatabases = new Set<MemoryIndexDatabase>();
 
 export async function cleanupSessionStartupCatchupFixtures(
-  testState: AurotroneTestState,
+  testState: MaxTestState,
 ): Promise<void> {
   vi.clearAllTimers();
   vi.useRealTimers();
@@ -101,7 +101,7 @@ export class SessionStartupCatchupHarness extends MemorySyncTestHarness {
   private constructor(
     protected publishedDatabase: MemoryIndexDatabase,
     private readonly indexSessionUpdates = false,
-    protected readonly cfg: AurotroneConfig = {},
+    protected readonly cfg: MaxConfig = {},
   ) {
     super();
     this.sources.add("sessions");
@@ -110,7 +110,7 @@ export class SessionStartupCatchupHarness extends MemorySyncTestHarness {
   static async create(
     sourceRows: SourceStateRow[],
     indexSessionUpdates = false,
-    cfg: AurotroneConfig = {},
+    cfg: MaxConfig = {},
   ): Promise<SessionStartupCatchupHarness> {
     const harness = new SessionStartupCatchupHarness(
       await createStartupHarnessDatabase(sourceRows),

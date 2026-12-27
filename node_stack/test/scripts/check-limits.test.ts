@@ -11,8 +11,8 @@ describe("limit reporting", () => {
   it("selects release destinations for detached checks and dispatches", () => {
     const root = tempDirs.make("release-limits-");
     for (const [env, expected] of [
-      [{ AUROTRONE_RELEASE_CONTEXT_REF: "release/2026.11.4" }, "release/2026.11.4"],
-      [{ AUROTRONE_RELEASE_CONTEXT_REF: "release/2026.11.4-1" }, "release/2026.11.4-1"],
+      [{ MAX_RELEASE_CONTEXT_REF: "release/2026.11.4" }, "release/2026.11.4"],
+      [{ MAX_RELEASE_CONTEXT_REF: "release/2026.11.4-1" }, "release/2026.11.4-1"],
       [
         { GITHUB_ACTIONS: "true", GITHUB_REF: "refs/heads/extended-stable/2026.10.33" },
         "extended-stable/2026.10.33",
@@ -30,7 +30,7 @@ describe("limit reporting", () => {
         "release/2026.11.4",
       ],
       [{ GITHUB_ACTIONS: "true", GITHUB_REF: "refs/tags/v2026.11.4" }, undefined],
-      [{ AUROTRONE_RELEASE_CONTEXT_REF: "release/not-a-version" }, undefined],
+      [{ MAX_RELEASE_CONTEXT_REF: "release/not-a-version" }, undefined],
     ] satisfies Array<[NodeJS.ProcessEnv, string | undefined]>) {
       expect(releaseBranchForChecks(root, env)).toBe(expected);
     }
@@ -83,7 +83,7 @@ describe("limit reporting", () => {
     expect(
       reportLimitViolations(
         [{ file: "src/example.ts", title: "Memory budget", message: "701 > 700" }],
-        { CI: "1", AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+        { CI: "1", MAX_UPDATE_IN_PROGRESS: "1" },
       ),
     ).toBe(false);
     expect(error).toHaveBeenCalledWith("Warning: Memory budget\n  src/example.ts: 701 > 700");

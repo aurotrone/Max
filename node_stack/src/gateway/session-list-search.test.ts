@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { SessionRunStatusSchema } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
 import * as harnessPolicy from "../agents/harness/policy.js";
@@ -541,7 +541,7 @@ test("search preserves the eager predicate's rows and order across vocabulary su
         rowModelIdentity: { provider: choose(providers), model: choose(models) },
         thinkingProjection: {
           agentRuntime: {
-            id: choose(["aurotrone", "codex", "acp"]),
+            id: choose(["max", "codex", "acp"]),
             source: "implicit",
             ...(index % 2 ? { fallback: "portable-mode" } : {}),
           },
@@ -584,7 +584,7 @@ test("search preserves the eager predicate's rows and order across vocabulary su
     "openai/gpt-4.1",
     "anthropic/claude-sonnet-4",
     "vendor/custom",
-    "aurotrone",
+    "max",
     "codex",
     "acp",
     "Pursuing goal",

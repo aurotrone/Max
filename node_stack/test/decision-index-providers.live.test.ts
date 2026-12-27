@@ -42,7 +42,7 @@ const batch: DecisionBatchV2 = {
 };
 
 for (const row of providers) {
-  it.runIf(process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env[row.key]))(
+  it.runIf(process.env.MAX_LIVE_TEST === "1" && Boolean(process.env[row.key]))(
     `evaluates a synthetic batch through native ${row.provider}`,
     async () => {
       const apiKey = process.env[row.key];

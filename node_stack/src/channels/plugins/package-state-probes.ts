@@ -1,7 +1,7 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { isBundledSourceOverlayPath } from "../../plugins/bundled-source-overlays.js";
@@ -13,11 +13,11 @@ import type { PluginDiscoveryResult } from "../../plugins/discovery.js";
 import { isPluginSourceModulePath } from "../../plugins/native-module-require.js";
 import { pluginCacheExistsSync } from "../../plugins/plugin-cache-files.js";
 import { isSafeChannelEnvVarTriggerName } from "../../secrets/channel-env-var-names.js";
-import { isAurotroneStateDatabaseDefinitelyAbsent } from "../../state/aurotrone-state-db-readonly.js";
+import { isMaxStateDatabaseDefinitelyAbsent } from "../../state/max-state-db-readonly.js";
 import { loadChannelPluginModule, resolveExistingPluginModulePath } from "./module-loader.js";
 
 type ChannelPackageStateChecker = (params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }) => boolean;
 type ChannelPackageStateAsyncChecker = (
@@ -262,7 +262,7 @@ export function collectBundledChannelPackageStateLoadFailures(
 export function hasBundledChannelPackageState(params: {
   metadataKey: ChannelPackageStateMetadataKey;
   channelId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   discovery?: PluginDiscoveryResult;
 }): boolean {
@@ -284,13 +284,13 @@ export function hasBundledChannelPackageState(params: {
 export function hasChannelPackageState(params: {
   entry: PluginChannelCatalogEntry;
   metadataKey: ChannelPackageStateMetadataKey;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   if (
     params.metadataKey === "persistedAuthState" &&
     params.entry.channel.persistedAuthState?.backingStore === "plugin-state" &&
-    isAurotroneStateDatabaseDefinitelyAbsent(params.env)
+    isMaxStateDatabaseDefinitelyAbsent(params.env)
   ) {
     return false;
   }
@@ -317,7 +317,7 @@ async function hasChannelPackageStateAsync(
   if (
     params.metadataKey === "persistedAuthState" &&
     params.entry.channel.persistedAuthState?.backingStore === "plugin-state" &&
-    isAurotroneStateDatabaseDefinitelyAbsent(params.env)
+    isMaxStateDatabaseDefinitelyAbsent(params.env)
   ) {
     return false;
   }

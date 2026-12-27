@@ -1,5 +1,5 @@
 import path from "node:path";
-import { coerceErrorMessage as formatPackageReadFailure } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage as formatPackageReadFailure } from "@max/normalization-core/error-coercion";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
@@ -16,9 +16,9 @@ import {
 import { listManagedPluginNpmRootsForInstallRecords } from "../plugins/installed-plugin-npm-roots.js";
 import { listManagedPluginNpmRootsSync } from "../plugins/npm-project-roots.js";
 import {
-  auditAurotronePeerDependenciesInManagedNpmRoot,
-  reconcileRegisteredAurotroneHostLinks,
-  repairInstalledAurotroneHostLinks,
+  auditMaxPeerDependenciesInManagedNpmRoot,
+  reconcileRegisteredMaxHostLinks,
+  repairInstalledMaxHostLinks,
 } from "../plugins/plugin-peer-link.js";
 import { shortenHomePath } from "../utils.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
@@ -82,7 +82,7 @@ function resolveHostLinkNpmRoots(
   });
 }
 
-export async function listPluginAurotroneHostLinkIssues(
+export async function listPluginMaxHostLinkIssues(
   params: InstalledPluginIndexRecordStoreOptions,
 ) {
   const installRecords = await loadHostLinkInstallRecords(params);
@@ -94,13 +94,13 @@ export async function listPluginAurotroneHostLinkIssues(
     };
   const audits = await Promise.all(
     resolveHostLinkNpmRoots(params, installRecords).map((npmRoot) =>
-      auditAurotronePeerDependenciesInManagedNpmRoot({
+      auditMaxPeerDependenciesInManagedNpmRoot({
         npmRoot,
         onPackageReadError: recordReadFailure(packageReadFailures),
       }),
     ),
   );
-  const registeredAudit = await reconcileRegisteredAurotroneHostLinks({
+  const registeredAudit = await reconcileRegisteredMaxHostLinks({
     installRecords: installRecords ?? {},
     extensionsDir: resolveRegisteredPluginExtensionsRoot(params),
     env: params.env,
@@ -115,11 +115,11 @@ export async function listPluginAurotroneHostLinkIssues(
   };
 }
 
-export async function maybeRepairPluginAurotroneHostLinks(
+export async function maybeRepairPluginMaxHostLinks(
   params: PluginHostLinkDoctorParams,
 ): Promise<boolean> {
   if (!params.prompter.shouldRepair) {
-    const audit = await listPluginAurotroneHostLinkIssues(params);
+    const audit = await listPluginMaxHostLinkIssues(params);
     const reportLinks = (
       issues: readonly { packageName: string; reason: string }[],
       label: string,
@@ -130,13 +130,13 @@ export async function maybeRepairPluginAurotroneHostLinks(
           [
             `${label} need repair:`,
             ...issues.map((issue) => `- ${issue.packageName}: ${issue.reason}`),
-            `Repair with ${formatCliCommand("aurotrone doctor --fix")} to relink ${packages} plugin packages.`,
+            `Repair with ${formatCliCommand("max doctor --fix")} to relink ${packages} plugin packages.`,
           ].join("\n"),
           "Plugin registry",
         );
       }
     };
-    reportLinks(audit.peerLinkIssues, "Managed npm Aurotrone host peer links", "managed npm");
+    reportLinks(audit.peerLinkIssues, "Managed npm Max host peer links", "managed npm");
     for (const [label, failures] of [
       ["Managed npm plugin", audit.packageReadFailures],
       ["Registered plugin", audit.registeredPackageReadFailures],
@@ -155,7 +155,7 @@ export async function maybeRepairPluginAurotroneHostLinks(
     }
     reportLinks(
       audit.registeredPeerLinkIssues,
-      "Registered plugin Aurotrone host links",
+      "Registered plugin Max host links",
       "registered",
     );
     return false;
@@ -169,7 +169,7 @@ export async function maybeRepairPluginAurotroneHostLinks(
     info() {},
     warn: (message: string) => warnings.push(`- ${message}`),
   };
-  const repair = await repairInstalledAurotroneHostLinks({
+  const repair = await repairInstalledMaxHostLinks({
     managedNpmRoots: npmRoots,
     installRecords: installRecords ?? {},
     extensionsDir: resolveRegisteredPluginExtensionsRoot(params),
@@ -192,13 +192,13 @@ export async function maybeRepairPluginAurotroneHostLinks(
   ] as const) {
     if (count > 0) {
       note(
-        `Repaired Aurotrone host peer link(s) for ${count} ${kind} plugin package(s).`,
+        `Repaired Max host peer link(s) for ${count} ${kind} plugin package(s).`,
         "Plugin registry",
       );
     }
   }
   if (warnings.length > 0) {
-    note(["Aurotrone host peer link warnings:", ...warnings].join("\n"), "Plugin registry");
+    note(["Max host peer link warnings:", ...warnings].join("\n"), "Plugin registry");
   }
 
   return repair.managedRepaired > 0 || repair.registeredRepaired > 0;

@@ -6,8 +6,8 @@ import type {
   WorktreesRetireSnapshotParams,
 } from "../../../packages/gateway-protocol/src/schema/worktrees.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneStateAsyncLeaseContext } from "../../state/aurotrone-state-lease-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateAsyncLeaseContext } from "../../state/max-state-lease-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import type { SandboxStateOwnerPath } from "../sandbox/state-owner-path.js";
 import type { WorkspaceFilesystemEvidence } from "../workspace-state-guard.js";
 
@@ -108,8 +108,8 @@ export type WorktreeRegistryPredicate =
     };
 
 export type WorktreeLeaseSet = {
-  context: AurotroneStateWorkerContext;
-  leases: readonly AurotroneStateAsyncLeaseContext[];
+  context: MaxStateWorkerContext;
+  leases: readonly MaxStateAsyncLeaseContext[];
   mutationWorktreeIds?: readonly string[];
 };
 

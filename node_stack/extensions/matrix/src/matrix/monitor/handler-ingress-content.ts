@@ -1,8 +1,8 @@
-import { logInboundDrop, resolveInboundMentionDecision } from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { buildInboundHistoryFromEntries } from "aurotrone/plugin-sdk/reply-history";
+import { logInboundDrop, resolveInboundMentionDecision } from "max/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { formatAudioTranscriptForAgent } from "max/plugin-sdk/media-understanding-runtime";
+import { buildInboundHistoryFromEntries } from "max/plugin-sdk/reply-history";
 import { isMatrixMediaSizeLimitError } from "../media-errors.js";
 import {
   formatMatrixMessageText,

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { serializePluginInstallRecordMap } from "../config/plugin-install-record-map.js";
 import {
@@ -13,14 +13,14 @@ import type { SqliteWorkerStore } from "../infra/sqlite-worker-contract.js";
 import { pluginCohortPublicationContext } from "../infra/update-plugin-cohort-context.js";
 import type { PluginCohortRecovery } from "../infra/update-plugin-cohort-schema.js";
 import { recordPluginCohortIndexPublicationInDatabase } from "../infra/update-run-recovery-store.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { readAurotroneStateLease } from "../state/aurotrone-state-lease-store.js";
-import { runWithAurotroneStateLeaseWorker } from "../state/aurotrone-state-lease-worker-operation.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { readMaxStateLease } from "../state/max-state-lease-store.js";
+import { runWithMaxStateLeaseWorker } from "../state/max-state-lease-worker-operation.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   isPluginCandidateInstallOwnerAmbiguous,
   resolvePluginCandidateInstallOwner,
@@ -93,14 +93,14 @@ export type InstalledPluginIndexWriteReceipt = {
 export type InstalledPluginIndexWriteOperations = PluginSnapshotCandidateOperation & {
   "plugins.metadata.index.sourceSnapshots": {
     input: {
-      identity: AurotroneStateLeaseIdentity;
+      identity: MaxStateLeaseIdentity;
       changes: SourceSnapshotMutations;
     };
     output: (InstalledPluginIndexWriteReceipt & { index: InstalledPluginIndex }) | null;
   };
   "plugins.metadata.index.write": {
     input: {
-      identity: AurotroneStateLeaseIdentity;
+      identity: MaxStateLeaseIdentity;
       index: InstalledPluginIndex;
       pluginCohort?: PluginCohortIndexBinding;
     };
@@ -108,7 +108,7 @@ export type InstalledPluginIndexWriteOperations = PluginSnapshotCandidateOperati
   };
   "plugins.metadata.index.restore": {
     input: {
-      identity: AurotroneStateLeaseIdentity;
+      identity: MaxStateLeaseIdentity;
       index: InstalledPluginIndex | null;
       expectedRevision: number;
       pluginCohort?: PluginCohortIndexBinding;
@@ -117,7 +117,7 @@ export type InstalledPluginIndexWriteOperations = PluginSnapshotCandidateOperati
   };
   "plugins.metadata.index.refresh": {
     input: {
-      identity: AurotroneStateLeaseIdentity;
+      identity: MaxStateLeaseIdentity;
       prepared: PreparedInstalledPluginIndexRefresh;
       pluginCohort?: PluginCohortIndexBinding;
     };
@@ -130,7 +130,7 @@ type PluginCohortIndexBinding = Pick<
   "runId" | "transactionId" | "installKey"
 >;
 
-type InstalledPluginIndexDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
+type InstalledPluginIndexDatabase = Pick<MaxStateKyselyDatabase, "config_machine_state">;
 type InstalledPluginIndexRow = Pick<
   InstalledPluginIndexDatabase["config_machine_state"],
   "state_key" | "value_json" | "updated_at_ms"
@@ -269,7 +269,7 @@ function writePersistedInstalledPluginIndexRow(
 
 export function writePersistedInstalledPluginIndexToSqlite(
   index: InstalledPluginIndex,
-  options: InstalledPluginIndexStoreOptions & { database?: AurotroneStateDatabase },
+  options: InstalledPluginIndexStoreOptions & { database?: MaxStateDatabase },
   lease: InstalledPluginIndexWriteLease,
   preserveAdmissions = false,
   pluginCohort?: PluginCohortIndexBinding,
@@ -278,7 +278,7 @@ export function writePersistedInstalledPluginIndexToSqlite(
 ): InstalledPluginIndexWriteReceipt {
   assertWritableInstalledPluginIndexStoreOptions(options);
   const persisted = preparePersistedInstalledPluginIndex(index);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db, path: databasePath }) => {
       const before = readInstalledPluginIndexRow(db);
       const previousRow = parseInstalledPluginIndexRow(before);
@@ -380,7 +380,7 @@ export function publishPluginSourceAdmissionInDatabase(
   database: EngineConnection,
   publication: PluginSourceAdmissionPublication,
 ): boolean {
-  const lifecycleLease = readAurotroneStateLease(database, PLUGIN_LIFECYCLE_LEASE_IDENTITY);
+  const lifecycleLease = readMaxStateLease(database, PLUGIN_LIFECYCLE_LEASE_IDENTITY);
   if (lifecycleLease) {
     return false;
   }
@@ -467,11 +467,11 @@ export async function restorePersistedInstalledPluginIndexIfCurrent(
 export function restorePersistedInstalledPluginIndexInDatabase(
   index: InstalledPluginIndex | null,
   expectedRevision: number,
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   lease: InstalledPluginIndexWriteLease,
   pluginCohort?: PluginCohortIndexBinding,
 ): boolean {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       lease.assertOwnedInTransaction(db);
       const before = readInstalledPluginIndexRow(db) ?? null;
@@ -533,18 +533,18 @@ async function runInstalledPluginIndexWrite<T>(
   lease: PluginMetadataLeaseContext,
   operation: (
     scope: Pick<SqliteWorkerStore<InstalledPluginIndexWriteOperations>, "execute">,
-    identity: AurotroneStateLeaseIdentity,
+    identity: MaxStateLeaseIdentity,
     pluginCohort?: PluginCohortIndexBinding,
   ) => Promise<T>,
   assertCurrent?: () => void,
   onAcknowledged?: (result: T) => void,
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext(
+  const context = captureMaxStateWorkerContext(
     resolveInstalledPluginIndexStateDatabaseOptions(options),
   );
   const scoped = pluginCohortPublicationContext.getStore();
   const cohort =
-    scoped && resolveAurotroneStateSqlitePath(scoped.env) === context.admission.databasePath
+    scoped && resolveMaxStateSqlitePath(scoped.env) === context.admission.databasePath
       ? scoped
       : undefined;
   const binding = cohort
@@ -556,7 +556,7 @@ async function runInstalledPluginIndexWrite<T>(
     cohort?.assertCurrent();
   };
   assertAuthority();
-  const result = await runWithAurotroneStateLeaseWorker(
+  const result = await runWithMaxStateLeaseWorker(
     lease.stateLease,
     context,
     (scope, identity) => operation(scope, identity, binding),
@@ -648,7 +648,7 @@ export function refreshPersistedInstalledPluginIndexWithLeaseSync(
   params: RefreshInstalledPluginIndexParams &
     InstalledPluginIndexStoreOptions & {
       lease: InstalledPluginIndexWriteLease;
-      database?: AurotroneStateDatabase;
+      database?: MaxStateDatabase;
       pluginCohort?: PluginCohortIndexBinding;
     },
 ): InstalledPluginIndexWriteReceipt & { index: InstalledPluginIndex } {

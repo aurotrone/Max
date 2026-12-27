@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasInvalidLifecycleStartTimestamp } from "../infra/agent-event-lifecycle.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import {
@@ -55,7 +55,7 @@ import type {
 import { resolvePluginPath } from "./resolve-plugin-path.js";
 import { validateJsonSchemaValue } from "./schema-validator.js";
 import type { PluginSubagentProfile, RegisteredSubagentProfile } from "./subagent-profile.types.js";
-import type { AurotronePluginApi, PluginRegistrationMode } from "./types.js";
+import type { MaxPluginApi, PluginRegistrationMode } from "./types.js";
 
 export type {
   PluginHttpRouteRegistration,
@@ -113,12 +113,12 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
   const createApi = (
     record: RegistryPluginRecord,
     params: {
-      config: AurotronePluginApi["config"];
+      config: MaxPluginApi["config"];
       pluginConfig?: Record<string, unknown>;
       hookPolicy?: PluginTypedHookPolicy;
       registrationMode?: PluginRegistrationMode;
     },
-  ): AurotronePluginApi => {
+  ): MaxPluginApi => {
     registrationRecordSnapshots.set(record, clonePluginRecord(record));
     const registrationMode = params.registrationMode ?? "full";
     const registrationCapabilities = resolvePluginRegistrationCapabilities(registrationMode);
@@ -346,7 +346,7 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
                 }
                 return enqueuePluginNextTurnInjection({
                   // SAFETY: The host helper reads the SDK's readonly view of the same config data.
-                  cfg: registryParams.runtime.config.current() as AurotroneConfig,
+                  cfg: registryParams.runtime.config.current() as MaxConfig,
                   pluginId: record.id,
                   pluginName: record.name,
                   injection,
@@ -377,7 +377,7 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
                 assertCurrent();
                 return steerPluginActiveRun({
                   // SAFETY: The host helper reads the SDK's readonly view of the same config data.
-                  cfg: registryParams.runtime.config.current() as AurotroneConfig,
+                  cfg: registryParams.runtime.config.current() as MaxConfig,
                   pluginId: record.id,
                   pluginName: record.name,
                   input,
@@ -465,7 +465,7 @@ export function createPluginRegistry(registryOptions: PluginRegistryParams) {
                   }
                   const runtimeConfig =
                     // SAFETY: Attachment setup reads the published config without mutating it.
-                    (registryParams.runtime.config?.current?.() as AurotroneConfig | undefined) ??
+                    (registryParams.runtime.config?.current?.() as MaxConfig | undefined) ??
                     params.config;
                   return await sendPluginSessionAttachment({
                     ...attachment,

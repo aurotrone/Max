@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import { MANTIS_WORKTREE_CLEANUP_TIMEOUT_MS } from "./run-command.constants.js";
 import { findMantisFailureArtifactPath } from "./run-failure.runtime.js";
 
@@ -11,7 +11,7 @@ const INTERRUPT_EXIT_CODES: Record<MantisCliInterrupt, number> = {
 };
 
 const MANTIS_INTERRUPT_REPORTING_GRACE_MS = 5_000;
-const RUN_NODE_SHUTDOWN_GRACE_MESSAGE_TYPE = "aurotrone:shutdown-grace";
+const RUN_NODE_SHUTDOWN_GRACE_MESSAGE_TYPE = "max:shutdown-grace";
 
 class MantisCliInterruptError extends Error {
   constructor(signal: MantisCliInterrupt) {

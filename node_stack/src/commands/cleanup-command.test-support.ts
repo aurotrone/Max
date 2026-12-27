@@ -22,7 +22,7 @@ vi.mock("../config/config.js", () => ({
   get isNixMode() {
     return cleanupConfigState.isNixMode;
   },
-  resolveConfigPath: () => "/tmp/.aurotrone/aurotrone.json",
+  resolveConfigPath: () => "/tmp/.max/Max.json",
 }));
 
 vi.mock("../daemon/service.js", () => ({
@@ -50,12 +50,12 @@ export function resetCleanupCommandMocks() {
   vi.clearAllMocks();
   const cleanupPlan = {
     cfg: {},
-    stateDir: "/tmp/.aurotrone",
-    configPath: "/tmp/.aurotrone/aurotrone.json",
-    oauthDir: "/tmp/.aurotrone/credentials",
+    stateDir: "/tmp/.max",
+    configPath: "/tmp/.max/Max.json",
+    oauthDir: "/tmp/.max/credentials",
     configInsideState: true,
     oauthInsideState: true,
-    workspaceDirs: ["/tmp/.aurotrone/workspace"],
+    workspaceDirs: ["/tmp/.max/workspace"],
   };
   resolveCleanupPlanForDryRun.mockResolvedValue(cleanupPlan);
   resolveCleanupPlanForRemoval.mockResolvedValue(cleanupPlan);

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { AssistantDeliveryTtsFacts, AssistantMessage } from "../../llm/types.js";
 import {
   extractAssistantPhaseText,
@@ -6,7 +6,7 @@ import {
 } from "../../shared/chat-message-content.js";
 import type { LatestTranscriptAssistantText } from "./session-accessor.types.js";
 
-type AssistantDeliveryFacts = NonNullable<AssistantMessage["aurotroneDelivery"]>;
+type AssistantDeliveryFacts = NonNullable<AssistantMessage["maxDelivery"]>;
 
 function readAssistantDeliveryFacts(value: unknown): AssistantDeliveryFacts | undefined {
   if (!isRecord(value)) {
@@ -72,7 +72,7 @@ export function projectAssistantTranscriptMirrorIdentity(message: unknown) {
     )
     .join("\n");
   return text
-    ? { text, mediaUrls: readAssistantDeliveryFacts(message.aurotroneDelivery)?.mediaUrls ?? [] }
+    ? { text, mediaUrls: readAssistantDeliveryFacts(message.maxDelivery)?.mediaUrls ?? [] }
     : undefined;
 }
 
@@ -87,13 +87,13 @@ export function projectAssistantTranscriptText(
   if (!text?.trim()) {
     return undefined;
   }
-  const aurotroneDelivery = readAssistantDeliveryFacts(message.aurotroneDelivery);
+  const maxDelivery = readAssistantDeliveryFacts(message.maxDelivery);
   return {
     ...(typeof id === "string" && id ? { id } : {}),
     text,
     ...(typeof message.timestamp === "number" && Number.isFinite(message.timestamp)
       ? { timestamp: message.timestamp }
       : {}),
-    ...(aurotroneDelivery ? { aurotroneDelivery } : {}),
+    ...(maxDelivery ? { maxDelivery } : {}),
   };
 }

@@ -44,7 +44,7 @@ describe("specialized Vitest discovery", () => {
   it.each(["directory", "explicit"])(
     "keeps candidate tests out of %s tooling selections",
     (selection) => {
-      const root = tempDirs.make("aurotrone-specialized-discovery-");
+      const root = tempDirs.make("max-specialized-discovery-");
       const ordinary = ["test/ordinary.test.mts", "test/ordinary.test.ts"];
       const files = [
         ...ordinary,
@@ -59,19 +59,19 @@ describe("specialized Vitest discovery", () => {
         includeFile,
         JSON.stringify(selection === "directory" ? ["test/**/*.test.*"] : files),
       );
-      const config = createToolingVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+      const config = createToolingVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
 
       expect(discover(config.test, root)).toEqual(ordinary);
     },
   );
 
   it("preserves dedicated E2E, live, and TUI inventories", () => {
-    const root = tempDirs.make("aurotrone-specialized-owners-");
+    const root = tempDirs.make("max-specialized-owners-");
     const tuiFile = tuiPtyTestFiles[0]!;
     writeTestFiles(root, ["test/example.e2e.test.ts", "test/example.live.test.ts", tuiFile]);
     const includeFile = path.join(root, "include.json");
     fs.writeFileSync(includeFile, JSON.stringify([tuiFile]));
-    const tuiConfig = createTuiPtyVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+    const tuiConfig = createTuiPtyVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
 
     expect(discover(createE2EVitestConfig({}).test, root)).toEqual(["test/example.e2e.test.ts"]);
     expect(discover(liveConfig.test, root)).toEqual(["test/example.live.test.ts"]);
@@ -86,7 +86,7 @@ describe("specialized Vitest discovery", () => {
     "src/commands/**/*.test.*",
     "src/commands/*.e2e.test.ts",
   ])("keeps the E2E inventory inside an inherited nested scope: %s", (pattern) => {
-    const root = tempDirs.make("aurotrone-e2e-selection-");
+    const root = tempDirs.make("max-e2e-selection-");
     const selected = ["src/commands/example.e2e.test.ts", "src/commands/nested/other.e2e.test.ts"];
     writeTestFiles(root, [
       ...selected,
@@ -95,21 +95,21 @@ describe("specialized Vitest discovery", () => {
     ]);
     const includeFile = path.join(root, "include.json");
     fs.writeFileSync(includeFile, JSON.stringify([pattern]));
-    const config = createE2EVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+    const config = createE2EVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
     expect(discover(config.test, root)).toEqual(pattern.includes("**") ? selected : [selected[0]]);
   });
 
   it.each(["**/*.e2e.test.ts", "src/gateway/*.test.ts"])(
     "matches literal E2E-owned files separately from globs: %s",
     (pattern) => {
-      const root = tempDirs.make("aurotrone-e2e-mixed-selection-");
+      const root = tempDirs.make("max-e2e-mixed-selection-");
       const ordinary = "src/gateway/gateway.test.ts";
       const gateway = "src/gateway/example.e2e.test.ts";
       const unrelated = "src/commands/other.e2e.test.ts";
       writeTestFiles(root, [ordinary, gateway, unrelated]);
       const includeFile = path.join(root, "include.json");
       fs.writeFileSync(includeFile, JSON.stringify([pattern]));
-      const config = createE2EVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+      const config = createE2EVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
       expect(discover(config.test, root)).toEqual(
         (pattern.startsWith("**") ? [gateway, unrelated] : [ordinary, gateway]).toSorted(),
       );
@@ -119,7 +119,7 @@ describe("specialized Vitest discovery", () => {
   it.each(["src/commands/models*.test.ts", "src/commands/models.*.test.ts"])(
     "preserves basename prefixes in inherited E2E globs: %s",
     (pattern) => {
-      const root = tempDirs.make("aurotrone-e2e-prefix-selection-");
+      const root = tempDirs.make("max-e2e-prefix-selection-");
       const selected = [
         "src/commands/models.e2e.test.ts",
         "src/commands/models.list.e2e.test.ts",
@@ -132,23 +132,23 @@ describe("specialized Vitest discovery", () => {
       ]);
       const includeFile = path.join(root, "include.json");
       fs.writeFileSync(includeFile, JSON.stringify([pattern]));
-      const config = createE2EVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+      const config = createE2EVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
       expect(discover(config.test, root)).toEqual(selected);
     },
   );
 
   it("keeps an E2E match when another inherited scope is disjoint", () => {
-    const root = tempDirs.make("aurotrone-e2e-disjoint-selection-");
+    const root = tempDirs.make("max-e2e-disjoint-selection-");
     const selected = "src/commands/models.set.e2e.test.ts";
     writeTestFiles(root, [selected, "src/commands/other.e2e.test.ts", "ui/src/example.test.ts"]);
     const includeFile = path.join(root, "include.json");
     fs.writeFileSync(includeFile, JSON.stringify([selected, "ui/src/*.test.ts"]));
-    const config = createE2EVitestConfig({ AUROTRONE_VITEST_INCLUDE_FILE: includeFile });
+    const config = createE2EVitestConfig({ MAX_VITEST_INCLUDE_FILE: includeFile });
     expect(discover(config.test, root)).toEqual([selected]);
   });
 
   it("preserves each Control UI E2E project inventory", () => {
-    const root = tempDirs.make("aurotrone-specialized-ui-");
+    const root = tempDirs.make("max-specialized-ui-");
     const files = [
       "ui/src/e2e/example.e2e.test.ts",
       "ui/src/e2e/board-fixture.e2e.test.ts",

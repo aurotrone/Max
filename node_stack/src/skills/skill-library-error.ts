@@ -12,7 +12,7 @@ export type SkillLibraryErrorCode =
   | "LIMIT";
 
 export const SkillLibraryError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.skillLibraryError"),
+  Symbol.for("max.skillLibraryError"),
   () =>
     class extends Error {
       constructor(

@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerBrowserExtensionCommands } from "./browser-cli-extension.js";
 import { registerBrowserInspectCommands } from "./browser-cli-inspect.js";
@@ -10,13 +10,13 @@ import { registerBrowserCli } from "./browser-cli.js";
 vi.mock("../control-service.js", () => {
   throw new Error("Browser CLI registration must not load browser control services");
 });
-vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => {
+vi.mock("max/plugin-sdk/agent-harness-runtime", () => {
   throw new Error("Browser CLI registration must not load agent runtime");
 });
-vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", () => {
+vi.mock("max/plugin-sdk/media-understanding-runtime", () => {
   throw new Error("Browser CLI registration must not load media understanding runtime");
 });
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => {
+vi.mock("max/plugin-sdk/media-runtime", () => {
   throw new Error("Browser CLI registration must not load media runtime");
 });
 
@@ -31,11 +31,11 @@ describe("Browser CLI root output", () => {
     const exit = vi.spyOn(defaultRuntime, "exit").mockImplementation(() => {
       throw new Error("unexpected runtime exit");
     });
-    const program = new Command().name("aurotrone").configureOutput({ writeOut });
-    registerBrowserCli(program, ["node", "aurotrone", "browser", "--json"]);
+    const program = new Command().name("max").configureOutput({ writeOut });
+    registerBrowserCli(program, ["node", "max", "browser", "--json"]);
 
     await expect(program.parseAsync(["browser", "--json"], { from: "user" })).rejects.toThrow(
-      'Missing subcommand. Try: "aurotrone browser status"',
+      'Missing subcommand. Try: "max browser status"',
     );
     expect(writeOut).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
@@ -48,11 +48,11 @@ describe("Browser CLI root output", () => {
     const exit = vi.spyOn(defaultRuntime, "exit").mockImplementation(() => {
       throw new Error("runtime exit");
     });
-    const program = new Command().name("aurotrone").configureOutput({ writeOut });
-    registerBrowserCli(program, ["node", "aurotrone", "browser"]);
+    const program = new Command().name("max").configureOutput({ writeOut });
+    registerBrowserCli(program, ["node", "max", "browser"]);
 
     await expect(program.parseAsync(["browser"], { from: "user" })).rejects.toThrow("runtime exit");
-    expect(writeOut).toHaveBeenCalledWith(expect.stringContaining("Usage: aurotrone browser"));
+    expect(writeOut).toHaveBeenCalledWith(expect.stringContaining("Usage: max browser"));
     expect(error).toHaveBeenCalledWith(expect.stringContaining("Missing subcommand."));
     expect(exit).toHaveBeenCalledWith(1);
   });
@@ -61,13 +61,13 @@ describe("Browser CLI root output", () => {
     const writeOut = vi.fn();
     const error = vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     const exit = vi.spyOn(defaultRuntime, "exit");
-    const program = new Command().name("aurotrone").exitOverride().configureOutput({ writeOut });
-    registerBrowserCli(program, ["node", "aurotrone", "browser", "--json", "--help"]);
+    const program = new Command().name("max").exitOverride().configureOutput({ writeOut });
+    registerBrowserCli(program, ["node", "max", "browser", "--json", "--help"]);
 
     await expect(
       program.parseAsync(["browser", "--json", "--help"], { from: "user" }),
     ).rejects.toMatchObject({ code: "commander.helpDisplayed", exitCode: 0 });
-    expect(writeOut).toHaveBeenCalledWith(expect.stringContaining("Usage: aurotrone browser"));
+    expect(writeOut).toHaveBeenCalledWith(expect.stringContaining("Usage: max browser"));
     expect(error).not.toHaveBeenCalled();
     expect(exit).not.toHaveBeenCalled();
   });
@@ -77,7 +77,7 @@ describe("Browser CLI import boundary", () => {
   it("registers cookie-sync help without loading browser services or agent/media runtime", async () => {
     const { registerBrowserCookieSyncCommand } = await import("./browser-cli-cookie-sync.js");
     const writeOut = vi.fn();
-    const program = new Command().name("aurotrone").exitOverride().configureOutput({ writeOut });
+    const program = new Command().name("max").exitOverride().configureOutput({ writeOut });
     const browser = program.command("browser");
     registerBrowserCookieSyncCommand(browser, () => ({}));
 
@@ -90,7 +90,7 @@ describe("Browser CLI import boundary", () => {
 
   it("registers root help without loading browser services or agent/media runtime", () => {
     const program = new Command();
-    registerBrowserCli(program, ["node", "aurotrone", "browser", "--help"]);
+    registerBrowserCli(program, ["node", "max", "browser", "--help"]);
     const browser = program.commands[0];
     expect(browser?.helpInformation()).toContain("--browser-profile");
     expect(browser?.commands.map((command) => command.name())).toContain("extension");

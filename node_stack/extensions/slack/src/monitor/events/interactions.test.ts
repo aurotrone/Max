@@ -1,7 +1,7 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { WebAPIHTTPError, WebAPIPlatformError } from "@slack/web-api";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { encodeSlackApprovalAction } from "../../approval-actions.js";
 import { getSlackRuntime } from "../../runtime.js";
@@ -116,10 +116,10 @@ function option(text: string, value: string) {
   return { text: plainText(text), value };
 }
 function replyButton(value: string, blockId = "exec_actions", label = "Allow once") {
-  return button("aurotrone:reply_button", blockId, value, label);
+  return button("max:reply_button", blockId, value, label);
 }
 function approvalButton(value: string, blockId = "exec_actions", label = "Allow once") {
-  return button("aurotrone:approval_button:1:1", blockId, value, label);
+  return button("max:approval_button:1:1", blockId, value, label);
 }
 const PRIVATE_REPLY = { response_type: "ephemeral", replace_original: false } as const;
 function expectPrivateReply(text: string) {
@@ -302,7 +302,7 @@ describe("registerSlackInteractionEvents", () => {
       expect(ack).toHaveBeenCalledTimes(2);
       expect(info).toHaveBeenCalledTimes(2);
       expect(warning).toHaveBeenCalledExactlyOnceWith(
-        "Aurotrone can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
+        "Max can't verify the Slack interaction sender. Add the users:read scope to the Slack app and reauthorize it in your workspace.",
       );
       expectNotCalled(captureInteraction, enqueueEvent);
       if (allowedUser === "U123") {
@@ -454,7 +454,7 @@ describe("registerSlackInteractionEvents", () => {
       });
       await act(
         actionBody({}, { response_url: "https://hooks.slack.test/response" }),
-        button("aurotrone:callback_button:1:1", "actions", "pick", "Pick"),
+        button("max:callback_button:1:1", "actions", "pick", "Pick"),
         { respond },
       );
       expect(ack).toHaveBeenCalledOnce();
@@ -509,13 +509,13 @@ describe("registerSlackInteractionEvents", () => {
       if (kind === "button") {
         await act(
           actionBody({}),
-          button("aurotrone:callback_button:1:1", "actions", "pick", "Pick"),
+          button("max:callback_button:1:1", "actions", "pick", "Pick"),
           { respond },
         );
       } else {
         await submit(
           modalView(
-            { id: "V123", callback_id: "aurotrone:deploy_form" },
+            { id: "V123", callback_id: "max:deploy_form" },
             {
               channelId: "C1",
               channelType: "channel",
@@ -576,7 +576,7 @@ describe("registerSlackInteractionEvents", () => {
     await getShortcutHandler()({ ack, body: shortcutBody() });
     expect(ack).toHaveBeenCalledOnce();
     expect(runtimeLog).toHaveBeenCalledWith(expect.stringContaining("registered Slack channel"));
-    await submit(modalView({ callback_id: "aurotrone:routing_form" }, { userId: "U444" }), "U444");
+    await submit(modalView({ callback_id: "max:routing_form" }, { userId: "U444" }), "U444");
     expect(ack).toHaveBeenCalledTimes(2);
     expect(captureInteraction).not.toHaveBeenCalled();
     expect(enqueueEvent).not.toHaveBeenCalled();
@@ -686,7 +686,7 @@ describe("registerSlackInteractionEvents", () => {
     } else {
       await submit(
         modalView(
-          { id: "V123", callback_id: "aurotrone:deploy_form" },
+          { id: "V123", callback_id: "max:deploy_form" },
           { channelId: "C1", channelType: "channel", userId: senderId },
         ),
         senderId,
@@ -969,7 +969,7 @@ describe("registerSlackInteractionEvents", () => {
       actionBody(
         {
           text: "fallback",
-          blocks: [...untouched(), actions("verify_block", [control("aurotrone:verify")])],
+          blocks: [...untouched(), actions("verify_block", [control("max:verify")])],
         },
         {
           threadTs: "100.100",
@@ -978,7 +978,7 @@ describe("registerSlackInteractionEvents", () => {
           response_url: "https://hooks.slack.test/response",
         },
       ),
-      button("aurotrone:verify", "verify_block", "approved", "Approve"),
+      button("max:verify", "verify_block", "approved", "Approve"),
       { respond, context: { teamId: "T9" } },
     );
     expect(ack).toHaveBeenCalled();
@@ -986,7 +986,7 @@ describe("registerSlackInteractionEvents", () => {
     expect(enqueueSystemEventText().startsWith("Slack interaction: ")).toBe(true);
     const payload = slackInteractionPayload();
     expectRecordFields(payload, {
-      actionId: "aurotrone:verify",
+      actionId: "max:verify",
       actionType: "button",
       value: "approved",
       userId: "U123",
@@ -1053,11 +1053,11 @@ describe("registerSlackInteractionEvents", () => {
       actionBody({
         thread_ts: "100.100",
         text: "fallback",
-        blocks: singleButtonBlocks("reply_actions", "aurotrone:reply_button"),
+        blocks: singleButtonBlocks("reply_actions", "max:reply_button"),
       }),
       {
         type: "button",
-        action_id: "aurotrone:reply_button",
+        action_id: "max:reply_button",
         block_id: "reply_actions",
         action_ts: "100.201",
         value: "codex",
@@ -1065,9 +1065,9 @@ describe("registerSlackInteractionEvents", () => {
       },
     );
     expect(dispatchPlugin).not.toHaveBeenCalled();
-    expect(enqueueSystemEventText()).toContain('"actionId":"aurotrone:reply_button"');
+    expect(enqueueSystemEventText()).toContain('"actionId":"max:reply_button"');
     expectRecordFields(eventOptions(), {
-      contextKey: "slack:interaction:C1:100.200:aurotrone:reply_button:100.201",
+      contextKey: "slack:interaction:C1:100.200:max:reply_button:100.201",
       deliveryContext: {
         accountId: "default",
         channel: "slack",
@@ -1084,7 +1084,7 @@ describe("registerSlackInteractionEvents", () => {
     const { act } = setupInteractions();
     await act(actionBody({ text: "Choose", blocks: [] }), {
       type: "button",
-      action_id: "aurotrone:callback_button:1:1",
+      action_id: "max:callback_button:1:1",
       value: "/approve req-1 deny",
       text: plainText("Choose"),
     });
@@ -1119,10 +1119,10 @@ describe("registerSlackInteractionEvents", () => {
     const { app, act, resolveSessionKey } = setupInteractions();
     resolveSessionKey.mockRejectedValueOnce(new Error("Binding unavailable"));
     await act(
-      actionBody(buttonMessage("bind_actions", "aurotrone:reply_button", "Approve this bind?"), {
+      actionBody(buttonMessage("bind_actions", "max:reply_button", "Approve this bind?"), {
         threadTs: "100.100",
       }),
-      button("aurotrone:reply_button", "bind_actions", "pluginbind:approval-123:o", "Allow once"),
+      button("max:reply_button", "bind_actions", "pluginbind:approval-123:o", "Allow once"),
       { respond },
     );
     expect(resolveBinding).toHaveBeenCalledWith({
@@ -1143,11 +1143,11 @@ describe("registerSlackInteractionEvents", () => {
 
   it("resolves typed exec approvals from Slack-private action data", async () => {
     const value =
-      'aurotrone:approval:v1:{"approvalId":"plugin:looks-plugin","approvalKind":"exec","decision":"allow-once"}';
+      'max:approval:v1:{"approvalId":"plugin:looks-plugin","approvalKind":"exec","decision":"allow-once"}';
     currentMessage([
       actions("exec_actions", [
-        { ...control("aurotrone:approval_button:1:1"), value },
-        control("aurotrone:reply_button"),
+        { ...control("max:approval_button:1:1"), value },
+        control("max:reply_button"),
       ]),
     ]);
     const { ctx, app, approve } = setupInteractions(execApprovalOptions());
@@ -1160,7 +1160,7 @@ describe("registerSlackInteractionEvents", () => {
       text: "Resolved: Allowed once",
       blocks: [
         section("*Resolved: Allowed once*"),
-        actions("exec_actions", [control("aurotrone:reply_button")]),
+        actions("exec_actions", [control("max:reply_button")]),
       ],
     });
     expect(respond).not.toHaveBeenCalled();
@@ -1212,7 +1212,7 @@ describe("registerSlackInteractionEvents", () => {
   it("blocks non-approvers from resolving system-agent approvals before resolution", async () => {
     const { approve } = setupInteractions(execApprovalOptions());
     await approve(
-      'aurotrone:approval:v1:{"approvalId":"system-agent:0d939e63-1c97-4b53-9c6f-6caae6d95bd0","approvalKind":"system-agent","decision":"deny"}',
+      'max:approval:v1:{"approvalId":"system-agent:0d939e63-1c97-4b53-9c6f-6caae6d95bd0","approvalKind":"system-agent","decision":"deny"}',
       { userId: "U999", threadTs: "100.100" },
     );
     expect(resolveApproval).not.toHaveBeenCalled();
@@ -1243,7 +1243,7 @@ describe("registerSlackInteractionEvents", () => {
           { userId: "U123OWNER", channelId: "C11111111", team: { id: teamId } },
         ),
         approvalButton(
-          'aurotrone:approval:v1:{"approvalId":"req-123","approvalKind":"plugin","decision":"allow-once"}',
+          'max:approval:v1:{"approvalId":"req-123","approvalKind":"plugin","decision":"allow-once"}',
           "plugin_actions",
         ),
         { respond, context: { teamId } },
@@ -1263,8 +1263,8 @@ describe("registerSlackInteractionEvents", () => {
       ack,
       body: actionBody({ text: "Question", blocks: [] }),
       action: button(
-        "aurotrone:question_button:1:2",
-        "aurotrone_reply_buttons_1",
+        "max:question_button:1:2",
+        "max_reply_buttons_1",
         `slq1:${questionId}:1`,
         "Production",
       ),
@@ -1285,7 +1285,7 @@ describe("registerSlackInteractionEvents", () => {
 
   it("cleans stale typed buttons and shows the canonical first-answer winner", async () => {
     currentMessage([
-      section("Current approval header", "aurotrone_approval_header"),
+      section("Current approval header", "max_approval_header"),
       section("Command preview"),
       ...approvalButtonBlocks("req-123", "exec", "allow-once"),
       ...approvalButtonBlocks("req-123", "exec", "deny"),
@@ -1296,7 +1296,7 @@ describe("registerSlackInteractionEvents", () => {
     });
     const { ctx, app, approve } = setupInteractions();
     await approve(
-      'aurotrone:approval:v1:{"approvalId":"req-123","approvalKind":"exec","decision":"allow-once"}',
+      'max:approval:v1:{"approvalId":"req-123","approvalKind":"exec","decision":"allow-once"}',
       { message: { text: "Stale snapshot", blocks: [] } },
     );
     expectApproval(ctx.cfg);
@@ -1315,7 +1315,7 @@ describe("registerSlackInteractionEvents", () => {
     {
       name: "the Gateway does not resolve the clicked approval",
       updateFails: false,
-      text: "Aurotrone couldn't apply this decision. Open the Control UI to see pending approvals.",
+      text: "Max couldn't apply this decision. Open the Control UI to see pending approvals.",
     },
   ])("reports canonical approval truth when $name", async ({ updateFails, text }) => {
     const { app, approve } = setupInteractions();
@@ -1326,7 +1326,7 @@ describe("registerSlackInteractionEvents", () => {
       resolveApproval.mockRejectedValueOnce(new Error("unknown or expired approval id"));
     }
     await approve(
-      'aurotrone:approval:v1:{"approvalId":"req-123","approvalKind":"exec","decision":"allow-once"}',
+      'max:approval:v1:{"approvalId":"req-123","approvalKind":"exec","decision":"allow-once"}',
     );
     expect(app.client.chat.update).toHaveBeenCalledTimes(updateFails ? 1 : 0);
     expectPrivateReply(text);
@@ -1334,7 +1334,7 @@ describe("registerSlackInteractionEvents", () => {
 
   it("fails closed for malformed Slack approval envelopes", async () => {
     const { app, approve } = setupInteractions();
-    await approve('aurotrone:approval:v1:{"approvalId":"req-123","decision":"allow-once"}');
+    await approve('max:approval:v1:{"approvalId":"req-123","decision":"allow-once"}');
     expectNotCalled(resolveApproval, app.client.chat.update, enqueueEvent);
     expectPrivateReply("This approval action is invalid or expired.");
   });
@@ -1344,7 +1344,7 @@ describe("registerSlackInteractionEvents", () => {
     const { app, act } = setupInteractions(approvalContextOptions("U123OWNER", "U123OWNER"));
     await act(
       actionBody(
-        buttonMessage("plugin_actions", "aurotrone:reply_button", "Plugin approval required"),
+        buttonMessage("plugin_actions", "max:reply_button", "Plugin approval required"),
         { userId: "U123OWNER" },
       ),
       replyButton("/approve req-legacy allow-once", "plugin_actions"),
@@ -1371,7 +1371,7 @@ describe("registerSlackInteractionEvents", () => {
     const { ctx, app, act } = setupInteractions(approvalContextOptions("U123OWNER", "U999EXEC"));
     await act(
       actionBody(
-        buttonMessage("plugin_actions", "aurotrone:reply_button", "Plugin approval required"),
+        buttonMessage("plugin_actions", "max:reply_button", "Plugin approval required"),
         { userId: "U999EXEC" },
       ),
       replyButton("/approve plugin:req-123 allow-always", "plugin_actions", "Always allow"),
@@ -1401,7 +1401,7 @@ describe("registerSlackInteractionEvents", () => {
     await expect(
       act(
         actionBody(
-          buttonMessage("exec_actions", "aurotrone:reply_button", "Exec approval required"),
+          buttonMessage("exec_actions", "max:reply_button", "Exec approval required"),
         ),
         replyButton("/approve req-123 allow-once"),
       ),
@@ -1419,7 +1419,7 @@ describe("registerSlackInteractionEvents", () => {
       },
     });
     await act(
-      actionBody(buttonMessage("exec_actions", "aurotrone:reply_button", "Exec approval required")),
+      actionBody(buttonMessage("exec_actions", "max:reply_button", "Exec approval required")),
       replyButton("/approve req-123 allow-once"),
       { respond },
     );
@@ -1433,7 +1433,7 @@ describe("registerSlackInteractionEvents", () => {
     });
     await act(
       actionBody({ text: "fallback", blocks: [] }, { team: { id: "T9" } }),
-      control("aurotrone:verify"),
+      control("max:verify"),
       { respond },
     );
     expect(ack).toHaveBeenCalledTimes(1);
@@ -1441,8 +1441,8 @@ describe("registerSlackInteractionEvents", () => {
   });
 
   it.each([
-    { kind: "submission", callbackId: "aurotrone:deploy_form", acknowledged: true },
-    { kind: "closed", callbackId: "aurotrone:deploy_form", acknowledged: true },
+    { kind: "submission", callbackId: "max:deploy_form", acknowledged: true },
+    { kind: "closed", callbackId: "max:deploy_form", acknowledged: true },
     { kind: "submission", callbackId: "third_party_modal", acknowledged: false },
   ])(
     "filters $kind modal $callbackId before dispatch",
@@ -1528,7 +1528,7 @@ describe("registerSlackInteractionEvents", () => {
           { blocks: [actions("verify_block", [])] },
           { userId: senderId, channelId, ts: timestamp, container: false },
         ),
-        { type: "button", action_id: "aurotrone:verify", block_id: "verify_block" },
+        { type: "button", action_id: "max:verify", block_id: "verify_block" },
         { respond },
       );
       if (allowed) {
@@ -1544,7 +1544,7 @@ describe("registerSlackInteractionEvents", () => {
   it("ignores malformed action payloads after ack and logs warning", async () => {
     const { app, act, runtimeLog } = setupInteractions();
     await act(
-      actionBody(buttonMessage("verify_block", "aurotrone:verify"), {
+      actionBody(buttonMessage("verify_block", "max:verify"), {
         userId: "U666",
         ts: "777.888",
         container: false,
@@ -1580,18 +1580,18 @@ describe("registerSlackInteractionEvents", () => {
       { selected_date_time: 1_771_632_300 },
       new Date(1_771_632_300 * 1000).toISOString(),
     ],
-    ["datetimepicker", { selected_date_time: 9_000_000_000_000 }, "aurotrone:datetimepicker"],
+    ["datetimepicker", { selected_date_time: 9_000_000_000_000 }, "max:datetimepicker"],
   ] satisfies Array<[string, Record<string, unknown>, string]>)(
     "renders %s confirmation",
     async (type, selection, label) => {
-      const actionId = `aurotrone:${type}`;
+      const actionId = `max:${type}`;
       const { app, act } = setupInteractions();
       const otherBlocks =
         type === "datepicker"
           ? [
-              actions("time_block", [{ type: "timepicker", action_id: "aurotrone:time" }]),
+              actions("time_block", [{ type: "timepicker", action_id: "max:time" }]),
               actions("datetime_block", [
-                { type: "datetimepicker", action_id: "aurotrone:datetime" },
+                { type: "datetimepicker", action_id: "max:datetime" },
               ]),
             ]
           : [];
@@ -1634,7 +1634,7 @@ describe("registerSlackInteractionEvents", () => {
         team: { id: "T111" },
         container: { channel_id: "C222", message_ts: "222.333", thread_ts: "222.111" },
       },
-      button("aurotrone:container", "container_block", "ok", "Container"),
+      button("max:container", "container_block", "ok", "Container"),
     );
     const payload = slackInteractionPayload();
     expectRecordFields(payload, {
@@ -1652,7 +1652,7 @@ describe("registerSlackInteractionEvents", () => {
       actionBody({}, { userId: "U321", channelId: "C2", ts: "222.333", container: false }),
       {
         type: "multi_conversations_select",
-        action_id: "aurotrone:route",
+        action_id: "max:route",
         selected_user: "U777",
         selected_users: ["U777", "U888"],
         selected_channel: "C777",
@@ -1685,7 +1685,7 @@ describe("registerSlackInteractionEvents", () => {
     const { act } = setupInteractions();
     await act(actionBody({}), {
       type: "workflow_button",
-      action_id: "aurotrone:workflow",
+      action_id: "max:workflow",
       block_id: "workflow_block",
       text: plainText("Launch workflow"),
       workflow: {
@@ -1714,7 +1714,7 @@ describe("registerSlackInteractionEvents", () => {
         modalView(
           {
             id: "V123",
-            callback_id: "aurotrone:deploy_form",
+            callback_id: "max:deploy_form",
             root_view_id: "VROOT",
             previous_view_id: "VPREV",
             external_id: "deploy-ext-1",
@@ -1742,8 +1742,8 @@ describe("registerSlackInteractionEvents", () => {
     const payload = slackInteractionPayload();
     expectRecordFields(payload, {
       interactionType: "view_submission",
-      actionId: "view:aurotrone:deploy_form",
-      callbackId: "aurotrone:deploy_form",
+      actionId: "view:max:deploy_form",
+      callbackId: "max:deploy_form",
       viewId: "V123",
       userId: "U777",
       routedChannelId: "D123",
@@ -1763,7 +1763,7 @@ describe("registerSlackInteractionEvents", () => {
     const { close } = setupInteractions();
     await close(
       modalView(
-        { id: "V777", callback_id: "aurotrone:deploy_form" },
+        { id: "V777", callback_id: "max:deploy_form" },
         { channelId: "C777", channelType: "channel", userId: "U777" },
       ),
       "U777",
@@ -1844,20 +1844,20 @@ describe("registerSlackInteractionEvents", () => {
     await submit(
       {
         id: "V778",
-        callback_id: "aurotrone:dean.contract:confirm_hearing",
+        callback_id: "max:dean.contract:confirm_hearing",
       },
       "U777",
     );
     const dispatchCall = pluginDispatchCall();
     expect(dispatchCall).toMatchObject({
       data: "dean.contract:confirm_hearing",
-      dedupeId: "view_submission:aurotrone:dean.contract:confirm_hearing:V778:U777",
+      dedupeId: "view_submission:max:dean.contract:confirm_hearing:V778:U777",
     });
     const registrationCtx = dispatchCall.ctx;
     expect(registrationCtx.auth.isAuthorizedSender).toBe(false);
     expectRecordFields(requireRecord(registrationCtx.interaction, "registration interaction"), {
       kind: "view_submission",
-      callbackId: "aurotrone:dean.contract:confirm_hearing",
+      callbackId: "max:dean.contract:confirm_hearing",
       viewId: "V778",
     });
     expect(enqueueEvent).not.toHaveBeenCalled();
@@ -1867,7 +1867,7 @@ describe("registerSlackInteractionEvents", () => {
     const { submit } = setupInteractions();
     await submit(
       modalView(
-        { callback_id: "aurotrone:deploy_form" },
+        { callback_id: "max:deploy_form" },
         { channelId: "D123", channelType: "im", userId: "U111" },
       ),
       "U222",
@@ -1879,7 +1879,7 @@ describe("registerSlackInteractionEvents", () => {
     "requires direct access for a workspace modal with only a user (%j)",
     async (policy) => {
       const { submit } = setupInteractions(policy);
-      await submit(modalView({ callback_id: "aurotrone:routing_form" }, { userId: "U444" }), "U444");
+      await submit(modalView({ callback_id: "max:routing_form" }, { userId: "U444" }), "U444");
       expect(ack).toHaveBeenCalledOnce();
       expect(captureInteraction).not.toHaveBeenCalled();
       expect(enqueueEvent).not.toHaveBeenCalled();
@@ -1890,12 +1890,12 @@ describe("registerSlackInteractionEvents", () => {
     const { submit, ctx } = setupInteractions({ dmPolicy: "allowlist", allowFrom: ["U444"] });
     await submit(
       modalView(
-        { id: "V400", callback_id: "aurotrone:routing_form" },
+        { id: "V400", callback_id: "max:routing_form" },
         { userId: "U444" },
         {
           number_block: { number_input: valueInput("number_input", "42.5") },
-          email_block: { email_input: valueInput("email_text_input", "team@aurotrone.ai") },
-          url_block: { url_input: valueInput("url_text_input", "https://docs.aurotrone.ai") },
+          email_block: { email_input: valueInput("email_text_input", "team@max.ai") },
+          url_block: { url_input: valueInput("url_text_input", "https://docs.max.ai") },
           richtext_block: {
             richtext_input: {
               type: "rich_text_input",
@@ -1919,11 +1919,11 @@ describe("registerSlackInteractionEvents", () => {
     });
     expectRecordFields(inputByActionId(inputs, "email_input"), {
       inputKind: "email",
-      inputEmail: "team@aurotrone.ai",
+      inputEmail: "team@max.ai",
     });
     expectRecordFields(inputByActionId(inputs, "url_input"), {
       inputKind: "url",
-      inputUrl: "https://docs.aurotrone.ai/",
+      inputUrl: "https://docs.max.ai/",
     });
     expectRecordFields(inputByActionId(inputs, "richtext_input"), {
       inputKind: "rich_text",
@@ -1960,7 +1960,7 @@ describe("registerSlackInteractionEvents", () => {
       );
       await submit(
         modalView(
-          { callback_id: "aurotrone:routing_form", app_installed_team_id: teamId },
+          { callback_id: "max:routing_form", app_installed_team_id: teamId },
           {
             sessionKey,
             userId,
@@ -2018,7 +2018,7 @@ describe("registerSlackInteractionEvents", () => {
     });
     await submit(
       modalView(
-        { callback_id: "aurotrone:routing_form", app_installed_team_id: "T11111111" },
+        { callback_id: "max:routing_form", app_installed_team_id: "T11111111" },
         { userId, sessionKey: "agent:main:slack:channel:team:t11111111:channel:c01234567" },
       ),
       userId,
@@ -2037,7 +2037,7 @@ describe("registerSlackInteractionEvents", () => {
     const sessionKey = "agent:main:slack:direct:U12345678:thread:1777244748.777299";
     await submit(
       modalView(
-        { callback_id: "aurotrone:routing_form" },
+        { callback_id: "max:routing_form" },
         { userId, sessionKey, channelType: "im" },
       ),
       userId,
@@ -2057,7 +2057,7 @@ describe("registerSlackInteractionEvents", () => {
     resolveSessionKey.mockImplementation(createMonitorTestContext().resolveSlackSystemEventRoute);
     await close(
       modalView(
-        { callback_id: "aurotrone:routing_form", app_installed_team_id: "T11111111" },
+        { callback_id: "max:routing_form", app_installed_team_id: "T11111111" },
         {
           channelId: "C01234567",
           userId: "U12345678",
@@ -2075,7 +2075,7 @@ describe("registerSlackInteractionEvents", () => {
     resolveSessionKey.mockImplementation(createMonitorTestContext().resolveSlackSystemEventRoute);
     await submit(
       modalView(
-        { callback_id: "aurotrone:routing_form" },
+        { callback_id: "max:routing_form" },
         { channelId: "G01234567", userId: "U_OWNER" },
       ),
       "U_OWNER",
@@ -2096,7 +2096,7 @@ describe("registerSlackInteractionEvents", () => {
     Object.assign(ctx, { teamId });
     await submit(
       modalView(
-        { callback_id: "aurotrone:routing_form" },
+        { callback_id: "max:routing_form" },
         {
           sessionKey: `agent:main:slack:channel:team:${team}:channel:${room}:thread:1712345678.123456`,
           channelId: "C01234567",
@@ -2119,7 +2119,7 @@ describe("registerSlackInteractionEvents", () => {
     Object.assign(ctx, { teamId });
     await close(
       modalView(
-        { callback_id: "aurotrone:routing_form" },
+        { callback_id: "max:routing_form" },
         { sessionKey: "agent:main:slack:channel:team:t22222222:channel:c01234567", userId },
       ),
       userId,
@@ -2137,7 +2137,7 @@ describe("registerSlackInteractionEvents", () => {
       modalView(
         {
           id: "V900",
-          callback_id: "aurotrone:deploy_form",
+          callback_id: "max:deploy_form",
         },
         { sessionKey: "agent:main:slack:channel:C99", userId: "U900" },
       ),
@@ -2185,9 +2185,9 @@ describe("registerSlackInteractionEvents", () => {
         message: { ts: "100.200", text: "Plugin approval required", blocks: [] },
       },
       button(
-        "aurotrone:approval_button:1:1",
+        "max:approval_button:1:1",
         "plugin_actions",
-        'aurotrone:approval:v1:{"approvalId":"req-123","approvalKind":"plugin","decision":"allow-once"}',
+        'max:approval:v1:{"approvalId":"req-123","approvalKind":"plugin","decision":"allow-once"}',
         "Allow once",
       ),
       { respond },
@@ -2215,16 +2215,16 @@ describe("registerSlackInteractionEvents", () => {
   }
 
   it.each([
-    { name: "current", actionId: "aurotrone:reply_link:1:1", value: undefined },
-    { name: "additional session", actionId: "aurotrone:session_link:1", value: undefined },
-    { name: "legacy", actionId: "aurotrone:reply_button:1:1", value: "/approve req-1 allow-once" },
+    { name: "current", actionId: "max:reply_link:1:1", value: undefined },
+    { name: "additional session", actionId: "max:session_link:1", value: undefined },
+    { name: "legacy", actionId: "max:reply_button:1:1", value: "/approve req-1 allow-once" },
   ])("ignores $name Slack callbacks emitted for link-only reply buttons", async (testCase) => {
     const app = await clickLinkButton(testCase.actionId, testCase.value);
     expectNotCalled(resolveApproval, dispatchPlugin, enqueueEvent, app.client.chat.update);
   });
 
   it("routes unrelated buttons that only share the session-link prefix", async () => {
-    await clickLinkButton("aurotrone:session_linked");
+    await clickLinkButton("max:session_linked");
     expect(dispatchPlugin).toHaveBeenCalled();
   });
 });

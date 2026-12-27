@@ -9,9 +9,9 @@ import { PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
 import { captureRuntimeConfigWithSource } from "../../src/config/runtime-config-capture-state.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { createEmptyPluginRegistry } from "../../src/plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../src/plugins/runtime.js";
 import { createPluginRecord } from "../../src/plugins/status.test-helpers.js";
@@ -54,7 +54,7 @@ const { createTrajectoryRuntimeRecorder, toTrajectoryToolDefinitions } =
 hook.deregister();
 const recorder = await createTrajectoryRuntimeRecorder({
   sessionId: "synthetic",
-  env: { AUROTRONE_TRAJECTORY: "1" },
+  env: { MAX_TRAJECTORY: "1" },
 });
 assert(recorder);
 const pluginCount = 40;
@@ -72,13 +72,13 @@ registry.plugins.push(
 setActivePluginRegistry(registry, "synthetic-trajectory-benchmark");
 const env = {
   HOME: "/synthetic/home",
-  AUROTRONE_STATE_DIR: "/synthetic/home/.aurotrone",
+  MAX_STATE_DIR: "/synthetic/home/.max",
   GIT_COMMIT: "abcdef0123456789",
 };
 process.argv = ["node", "/synthetic/home/trajectory-benchmark.js"];
 
-function config(revision: number): AurotroneConfig {
-  const source: AurotroneConfig = {
+function config(revision: number): MaxConfig {
+  const source: MaxConfig = {
     agents: {
       entries: Object.fromEntries(
         Array.from({ length: 40 }, (_, index) => [
@@ -258,7 +258,7 @@ for (const [name, capture] of [
   });
 }
 const sourceRoot =
-  process.env.AUROTRONE_BENCH_BASELINE_DIR ?? fileURLToPath(new URL("../../", import.meta.url));
+  process.env.MAX_BENCH_BASELINE_DIR ?? fileURLToPath(new URL("../../", import.meta.url));
 console.log(
   JSON.stringify({
     mode: values.mode,

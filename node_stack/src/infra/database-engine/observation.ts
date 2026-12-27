@@ -25,9 +25,9 @@ type SlowDatabaseStatementEvent = {
 
 type Kind = "statement" | "request";
 const channels = {
-  statement: channel("aurotrone.database.statement"),
-  slowStatement: channel("aurotrone.database.slow_statement"),
-  request: channel("aurotrone.database.request"),
+  statement: channel("max.database.statement"),
+  slowStatement: channel("max.database.slow_statement"),
+  request: channel("max.database.request"),
 };
 let databaseLog: ReturnType<typeof createSubsystemLogger> | undefined;
 function getDatabaseLogger() {

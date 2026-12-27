@@ -5,7 +5,7 @@ import type {
   WorkerEnvironmentCredentials,
   WorkerEnvironmentSshFallbackPorts,
   WorkerEnvironments,
-} from "../../state/aurotrone-state-db.generated.js";
+} from "../../state/max-state-db.generated.js";
 import type { WorkerEnvironmentRecord } from "./environment-record.js";
 import type { WorkerEnvironmentState } from "./state.js";
 import {

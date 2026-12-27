@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
-import { readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
+import { readStringField } from "max/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type CodexThreadItem, type JsonObject, type JsonValue } from "./protocol.js";
 
 const BIO_POLICY_SAFETY_ACCESS_BLOCK_PREFIX =

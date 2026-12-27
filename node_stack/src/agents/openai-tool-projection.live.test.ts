@@ -58,7 +58,7 @@ const context = {
 } satisfies Context;
 
 describeLive("OpenAI tool projection live", () => {
-  const modelId = process.env.AUROTRONE_LIVE_OPENAI_TOOL_MODEL || "gpt-5.6-luna";
+  const modelId = process.env.MAX_LIVE_OPENAI_TOOL_MODEL || "gpt-5.6-luna";
   let client: OpenAI;
   beforeAll(() => {
     client = new OpenAI({ apiKey: OPENAI_KEY });
@@ -168,7 +168,7 @@ describeLive("OpenAI tool projection live", () => {
       maxTokens: 128,
       reasoning: "low",
       toolChoice: { type: "function", name: "exec" },
-      aurotroneCodeModeToolSurface: true,
+      maxCodeModeToolSurface: true,
       onPayload(payload: unknown) {
         const record = payload as Record<string, unknown>;
         const tools = record.tools;
@@ -190,7 +190,7 @@ describeLive("OpenAI tool projection live", () => {
     } satisfies Parameters<typeof streamFn>[2] & {
       reasoning: "low";
       toolChoice: { type: "function"; name: string };
-      aurotroneCodeModeToolSurface: true;
+      maxCodeModeToolSurface: true;
     };
     const stream = await Promise.resolve(streamFn(model, codeModeContext, streamOptions));
 

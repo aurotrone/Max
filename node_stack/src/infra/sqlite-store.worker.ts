@@ -1,15 +1,15 @@
 import { isPromise } from "node:util/types";
 import { deserialize, serialize } from "node:v8";
 import { parentPort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { scheduleAurotroneCompileCacheFlush } from "../../node-compile-cache.mjs";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { scheduleMaxCompileCacheFlush } from "../../node-compile-cache.mjs";
 import { routeLogsToStderr, setConsoleTimestampPrefix } from "../logging/console.js";
 import { flushLogger } from "../logging/logger.js";
 import { drainProcessOutput } from "../process/output-drain.js";
 import {
-  encodeAurotroneStateWorkerError,
-  type AurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  encodeMaxStateWorkerError,
+  type MaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import {
   getDatabaseEngineSelection,
   installDatabaseEngineSelection,
@@ -113,7 +113,7 @@ export function startHostedWorker(endpoint?: HostedWorkerEndpoint): void {
   };
   let pendingInput: StagedInput | undefined;
   const stateContexts = new Map<number, SqliteWorkerStateContext>();
-  let nativeCleanupFailure: AurotroneStateWorkerErrorPayload | undefined;
+  let nativeCleanupFailure: MaxStateWorkerErrorPayload | undefined;
   let operationAdmission: { actor: number; context: SqliteWorkerOperationContext } | undefined;
   let nativeRuntimeAdmissionSent = false;
 
@@ -319,8 +319,8 @@ export function startHostedWorker(endpoint?: HostedWorkerEndpoint): void {
               } catch (error) {
                 const cleanupError = error instanceof Error ? error : new Error(String(error));
                 nativeCleanupFailure =
-                  encodeAurotroneStateWorkerError(cleanupError, { includeOrdinary: true }) ??
-                  encodeAurotroneStateWorkerError(
+                  encodeMaxStateWorkerError(cleanupError, { includeOrdinary: true }) ??
+                  encodeMaxStateWorkerError(
                     new Error("SQLite worker operation cleanup failed"),
                     {
                       includeOrdinary: true,
@@ -628,7 +628,7 @@ export function startHostedWorker(endpoint?: HostedWorkerEndpoint): void {
         request.stateContext ??
         (request.type === "execute-frame" ? stateContexts.get(request.actor) : undefined);
       const sharedState = !executed
-        ? encodeAurotroneStateWorkerError(failure, { includeOrdinary: Boolean(errorContext) })
+        ? encodeMaxStateWorkerError(failure, { includeOrdinary: Boolean(errorContext) })
         : undefined;
       retire ||= Boolean(postgresPoolWorkerFailure());
       reply = {
@@ -699,7 +699,7 @@ export function startHostedWorker(endpoint?: HostedWorkerEndpoint): void {
       port.postMessage(reply, []);
     }
     if (loadedModules) {
-      scheduleAurotroneCompileCacheFlush();
+      scheduleMaxCompileCacheFlush();
     }
     if (complete) {
       scheduleWorkerIdleGc();

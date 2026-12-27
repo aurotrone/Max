@@ -25,7 +25,7 @@ export function createCanvasWidgetInput(options: {
     }
     frame.contentWindow.postMessage(
       {
-        type: "aurotrone:widget-input",
+        type: "max:widget-input",
         nodes: parseWidgetInputDocument(html),
         reset: !html.startsWith(renderedHtml),
       },
@@ -44,13 +44,13 @@ export function createCanvasWidgetInput(options: {
     ) {
       return;
     }
-    if (event.data?.type === "aurotrone:widget-input-ready") {
+    if (event.data?.type === "max:widget-input-ready") {
       ready = true;
       releaseTheme ??= registerWidgetThemeFrame(frame, "*");
       postWidgetTheme(frame);
       sync(document.visibilityState !== "hidden");
     } else if (
-      event.data?.type === "aurotrone:widget-size" &&
+      event.data?.type === "max:widget-size" &&
       typeof event.data.height === "number" &&
       Number.isFinite(event.data.height) &&
       event.data.height > 0

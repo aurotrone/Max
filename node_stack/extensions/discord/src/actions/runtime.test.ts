@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   ChannelType,
   ComponentType,
@@ -6,7 +6,7 @@ import {
   PermissionFlagsBits,
   type RESTGetAPIGuildEmojisResult,
 } from "discord-api-types/v10";
-import type { AurotroneConfig, DiscordActionConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig, DiscordActionConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { withDiscordReactionTracking } from "../internal/reaction-tracking.js";
 import { clearPresences, setPresence } from "../monitor/presence-cache.js";
@@ -143,8 +143,8 @@ const {
 } = discordSendMocks;
 
 function discordCfg(
-  discord: NonNullable<NonNullable<AurotroneConfig["channels"]>["discord"]>,
-): AurotroneConfig {
+  discord: NonNullable<NonNullable<MaxConfig["channels"]>["discord"]>,
+): MaxConfig {
   return { channels: { discord } };
 }
 function guildChannel(
@@ -159,7 +159,7 @@ const DISCORD_TEST_CFG = discordCfg({ token: "token", groupPolicy: "open" });
 function discordGuildChannelsCfg(
   channels: Record<string, { enabled: boolean }>,
   guildId = "111",
-): AurotroneConfig {
+): MaxConfig {
   return discordCfg({
     token: "token",
     groupPolicy: "allowlist",
@@ -201,7 +201,7 @@ function handleMessagingAction(
   action: string,
   params: Record<string, unknown>,
   actions: DiscordActionConfig = {},
-  cfg: AurotroneConfig = DISCORD_TEST_CFG,
+  cfg: MaxConfig = DISCORD_TEST_CFG,
   options?: Parameters<typeof handleDiscordAction>[2],
 ) {
   const config =
@@ -224,7 +224,7 @@ function handleGuildAction(
   action: string,
   params: Record<string, unknown>,
   isActionEnabled: (key: keyof DiscordActionConfig) => boolean = enableAllActions,
-  cfg: AurotroneConfig = DISCORD_TEST_CFG,
+  cfg: MaxConfig = DISCORD_TEST_CFG,
   options?: Parameters<typeof handleDiscordGuildAction>[4],
 ) {
   return handleDiscordGuildAction(action, params, isActionEnabled, cfg, options);
@@ -360,7 +360,7 @@ describe("handleDiscordAction messaging", () => {
   });
 
   it("resolves Discord DM targets for reaction adds", async () => {
-    const cfg: AurotroneConfig = discordCfg({
+    const cfg: MaxConfig = discordCfg({
       groupPolicy: "open",
       defaultAccount: "work",
       accounts: { work: { token: "token" } },
@@ -784,8 +784,8 @@ describe("handleDiscordAction messaging", () => {
     "authorizes $action through a guild slug and normalizes timestamps",
     async ({ action, params, timestamp, expected }) => {
       fetchChannelInfoDiscord.mockResolvedValueOnce(guildChannel("222"));
-      fetchGuildInfoDiscord.mockResolvedValueOnce({ id: "111", name: "Friends of Aurotrone" });
-      const cfg = discordGuildChannelsCfg({ "222": { enabled: true } }, "friends-of-aurotrone");
+      fetchGuildInfoDiscord.mockResolvedValueOnce({ id: "111", name: "Friends of Max" });
+      const cfg = discordGuildChannelsCfg({ "222": { enabled: true } }, "friends-of-max");
       if (action === "readMessages") {
         readMessagesDiscord.mockResolvedValueOnce([{ id: "1", timestamp }] as never);
       } else {
@@ -807,7 +807,7 @@ describe("handleDiscordAction messaging", () => {
   );
 
   it("fails closed for Discord message reads when provider config is missing", async () => {
-    const cfg = {} as AurotroneConfig;
+    const cfg = {} as MaxConfig;
 
     await expect(
       handleMessagingAction("readMessages", { channelId: "C1" }, {}, cfg),

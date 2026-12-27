@@ -80,12 +80,12 @@ async function expectUnchanged(...unused: Parameters<typeof expectUncalled>) {
 
 beforeEach(async () => {
   vi.resetAllMocks();
-  const parent = await fs.realpath(dirs.make("aurotrone-immutable-adapter-"));
+  const parent = await fs.realpath(dirs.make("max-immutable-adapter-"));
   const descriptor = immutableLayout(parent, {
     sha: currentSha,
     buildDigest,
-    unit: "aurotrone-fixture.service",
-    account: "aurotrone-fixture",
+    unit: "max-fixture.service",
+    account: "max-fixture",
   });
   root = descriptor.root;
   await fs.writeFile(path.join(descriptor.current.path, "serving"), "previous Gateway bytes");
@@ -102,7 +102,7 @@ beforeEach(async () => {
       : argv.includes("ls-remote")
         ? `${nextSha}\trefs/heads/main\n`
         : argv[0] === "/usr/bin/getent"
-          ? "aurotrone-fixture:x:1002:1002::/home/fixture:/bin/sh"
+          ? "max-fixture:x:1002:1002::/home/fixture:/bin/sh"
           : "",
     stderr: "",
   }));
@@ -130,7 +130,7 @@ it("recognizes only an explicitly adopted release layout", async () => {
 });
 
 it("leaves an ordinary checkout with an unrelated current file to its existing updater", async () => {
-  const checkout = dirs.make("aurotrone-ordinary-checkout-");
+  const checkout = dirs.make("max-ordinary-checkout-");
   await fs.mkdir(path.join(checkout, ".git"));
   await fs.writeFile(path.join(checkout, "current"), "operator notes");
 
@@ -202,7 +202,7 @@ describe("immutable preparation", () => {
     const result = await prepareImmutableUpdate({ root, sha: nextSha });
     expect(result).toMatchObject({
       status: "error",
-      reason: expect.stringContaining("Run aurotrone update as the service user"),
+      reason: expect.stringContaining("Run max update as the service user"),
     });
     expect(await fs.readdir(root)).toEqual(before);
     await expectUnchanged(mocks.owner, mocks.build, mocks.record);
@@ -240,7 +240,7 @@ describe("immutable preparation", () => {
     const onWarning = vi.fn(() => expectUncalled(mocks.owner, mocks.build, mocks.record));
     const result = await prepareImmutableUpdate({ root, onWarning });
     expect(onWarning).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("aurotrone-fixture (uid 1002, gid 1002)"),
+      expect.stringContaining("max-fixture (uid 1002, gid 1002)"),
     );
     const destination = path.join(root, "releases", nextSha);
     expect(result).toMatchObject({
@@ -255,7 +255,7 @@ describe("immutable preparation", () => {
       immutableBuild: {
         builtBy: "operator",
         isolation: "none",
-        account: "aurotrone-fixture",
+        account: "max-fixture",
         uid: 1002,
         gid: 1002,
       },
@@ -290,7 +290,7 @@ describe("immutable preparation", () => {
     const result = await prepareImmutableUpdate({ root, sha: nextSha });
     expect(result.status).toBe("error");
     expect(result.warnings).toContainEqual(expect.stringContaining("processes did not settle"));
-    expect((await fs.readdir(root)).some((name) => name.startsWith(".aurotrone-immutable-"))).toBe(
+    expect((await fs.readdir(root)).some((name) => name.startsWith(".max-immutable-"))).toBe(
       true,
     );
     await expectUnchanged(mocks.seal, mocks.record);

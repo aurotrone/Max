@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { constants, promises as fs, type BigIntStats } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
 import { resolveStateDir } from "../config/paths.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { hasErrnoCode, isMissingPathError } from "../infra/errno.js";
@@ -264,8 +264,8 @@ export async function readSystemdDefinitionMutationCapability(
         options?.systemdReadTarget?.unitName ?? path.basename(resolveSystemdUnitPath(env));
       const { environment = env, operation, ...readOptions } = options ?? {};
       const names =
-        selected === "aurotrone-gateway.service"
-          ? [selected, "aurotrone.service"]
+        selected === "max-gateway.service"
+          ? [selected, "max.service"]
           : systemdGatewayOwnershipUnits(env, selected, operation);
       const budget =
         options?.timeoutMs && Number.isFinite(options.timeoutMs) && options.timeoutMs > 0
@@ -334,9 +334,9 @@ export async function assertSystemdInstallAllowed(
   operation = systemdLifecycleOperation(),
   timeoutMs?: number,
 ) {
-  const legacy = resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE);
+  const legacy = resolveLegacyGatewayProfileUnit(env.MAX_PROFILE);
   if (legacy && legacy !== stagedUnit && `${resolveSystemdServiceName(env)}.service` === legacy) {
-    await assertNoSystemGatewayOwnership({ ...env, AUROTRONE_SYSTEMD_UNIT: undefined }, timeoutMs);
+    await assertNoSystemGatewayOwnership({ ...env, MAX_SYSTEMD_UNIT: undefined }, timeoutMs);
   }
   await assertNoSystemGatewayOwnership(env, timeoutMs, stagedUnit ? "write" : operation);
 }
@@ -390,7 +390,7 @@ export async function withSystemdDefinitionMutation<T>(
   let initial = preparation.initial;
   const { lockedTargets } = preparation;
   const targets = lockedTargets
-    .map((target) => path.join(path.dirname(target), `.aurotrone-${sha256Hex(target)}`))
+    .map((target) => path.join(path.dirname(target), `.max-${sha256Hex(target)}`))
     .toSorted();
   const execute = async (): Promise<T> => {
     const refresh = async (unchanged = false, firstUnitPublication = false) => {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import {
   buildAnnounceIdFromChildRun,
@@ -240,7 +240,7 @@ export async function createRegisteredCompletionPair(context: GatewayRequestCont
               model: "synthetic-completion",
               timestamp: Date.now(),
             }),
-            __aurotrone: { runId: run.runId },
+            __max: { runId: run.runId },
           };
           SessionManager.open(childScope).appendMessage(message);
           return {

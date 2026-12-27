@@ -34,7 +34,7 @@ export async function readImmutableService(
   if (service.scope !== "system" || !/^[A-Za-z0-9_.@:-]+\.service$/u.test(service.unit)) {
     throw new Error("Immutable adoption requires an explicit systemd service unit.");
   }
-  const env = { AUROTRONE_SYSTEMD_UNIT: service.unit };
+  const env = { MAX_SYSTEMD_UNIT: service.unit };
   const target = {
     scope: "system" as const,
     unitName: service.unit,
@@ -93,9 +93,9 @@ export async function readImmutableService(
   }
   const environment = command.environment ?? {};
   if (
-    environment.AUROTRONE_STATE_DIR !== service.stateDir ||
-    environment.AUROTRONE_CONFIG_PATH !== service.configPath ||
-    (environment.AUROTRONE_PROFILE?.trim() || null) !== service.profile ||
+    environment.MAX_STATE_DIR !== service.stateDir ||
+    environment.MAX_CONFIG_PATH !== service.configPath ||
+    (environment.MAX_PROFILE?.trim() || null) !== service.profile ||
     command.programArguments.some((argument) => /^--(?:profile|dev)(?:=|$)/u.test(argument))
   ) {
     throw new Error(
@@ -103,7 +103,7 @@ export async function readImmutableService(
     );
   }
   const executable = command.programArguments[0];
-  const launcher = path.join(root, "bin", "aurotrone-gateway");
+  const launcher = path.join(root, "bin", "max-gateway");
   if (executable === launcher) {
     const source = await fs.readFile(launcher, "utf8");
     if (!source.startsWith(`#!${runtimePath}\n`)) {
@@ -278,7 +278,7 @@ export async function inspectImmutableActivationService(params: {
     ...command,
     definitionPaths: [
       ...(command.definitionPaths ?? []),
-      path.join(descriptor.root, "bin", "aurotrone-gateway"),
+      path.join(descriptor.root, "bin", "max-gateway"),
     ],
   });
   assertCurrent();
@@ -303,7 +303,7 @@ export async function inspectImmutableActivationService(params: {
       loadState: { status: "loaded" },
       running,
       command,
-      env: { ...command.environment, AUROTRONE_SYSTEMD_UNIT: descriptor.service.unit },
+      env: { ...command.environment, MAX_SYSTEMD_UNIT: descriptor.service.unit },
       runtime: {
         status: phase,
         state: properties.activestate,

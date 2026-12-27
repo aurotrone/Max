@@ -34,18 +34,18 @@ process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "config.json"), {
     startupTrace: false,
   }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
 };
 writeFileSync(path.join(root, "config.json"), JSON.stringify({ plugins: { enabled: false } }));
 await activateBenchmarkBaseline(values["baseline-dir"]);
 const {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-  closeAurotroneAgentDatabasesAsync,
-} = await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
-const { readAurotroneAgentDatabaseIdentity } =
-  await import("../../src/state/aurotrone-agent-db-identity.js");
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+  closeMaxAgentDatabasesAsync,
+} = await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
+const { readMaxAgentDatabaseIdentity } =
+  await import("../../src/state/max-agent-db-identity.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { appendTranscriptEventsInTransaction } =
@@ -55,7 +55,7 @@ const { hydrateSessionActorState } =
 const options = { agentId: "main", env: process.env };
 const inspector = new Session();
 try {
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   const scope = {
     agentId: "main",
     sessionKey: "agent:main:accounting-probe",
@@ -69,7 +69,7 @@ try {
     timestamp: "2026-01-01T00:00:00Z",
     message: { role: "user", content: `${index}:` + "x".repeat(8192) },
   }));
-  runAurotroneAgentWriteTransaction(() => {
+  runMaxAgentWriteTransaction(() => {
     writeSessionEntry(database, scope.sessionKey, {
       sessionId: scope.sessionId,
       updatedAt: 1,
@@ -79,7 +79,7 @@ try {
       scheduleProjectionReconcile: false,
     });
   }, options);
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   assert(typeof identity.identity === "string");
   const target = {
     sessionKey: scope.sessionKey,
@@ -156,7 +156,7 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   rmSync(root, { recursive: true });
 }

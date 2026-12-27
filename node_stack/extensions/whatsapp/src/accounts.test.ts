@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listWhatsAppAccountIds,
@@ -8,7 +8,7 @@ import {
   resolveWhatsAppAuthDir,
 } from "./accounts.js";
 
-function config(whatsapp: NonNullable<AurotroneConfig["channels"]>["whatsapp"]): AurotroneConfig {
+function config(whatsapp: NonNullable<MaxConfig["channels"]>["whatsapp"]): MaxConfig {
   return { channels: { whatsapp } };
 }
 
@@ -26,16 +26,16 @@ describe("resolveWhatsAppAuthDir", () => {
   );
 
   it("returns default directory for empty accountId", () => {
-    const env = { AUROTRONE_OAUTH_DIR: path.resolve("synthetic-credentials") };
+    const env = { MAX_OAUTH_DIR: path.resolve("synthetic-credentials") };
     const { authDir } = resolveWhatsAppAuthDir({ cfg: base, accountId: "", env });
-    expect(authDir).toBe(path.join(env.AUROTRONE_OAUTH_DIR, "whatsapp", "default"));
+    expect(authDir).toBe(path.join(env.MAX_OAUTH_DIR, "whatsapp", "default"));
   });
 
   it("preserves top-level default account when named accounts are configured", () => {
     const cfg = {
       channels: {
         whatsapp: {
-          authDir: "~/.aurotrone/whatsapp-default",
+          authDir: "~/.max/whatsapp-default",
           accounts: { work: { enabled: false } },
         },
       },

@@ -1,10 +1,10 @@
 import path from "node:path";
-import { buildPluginConfigSchema, type AurotronePluginConfigSchema } from "aurotrone/plugin-sdk/core";
+import { buildPluginConfigSchema, type MaxPluginConfigSchema } from "max/plugin-sdk/core";
 import {
   formatPluginConfigIssue,
   mapPluginConfigIssues,
-} from "aurotrone/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_SECONDS } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_SECONDS } from "max/plugin-sdk/number-runtime";
 import { z } from "zod";
 
 type ProducedOpenShellPluginConfig = ReturnType<typeof resolveOpenShellPluginConfig>;
@@ -17,7 +17,7 @@ export type ResolvedOpenShellPluginConfig = Omit<
 
 const DEFAULT_COMMAND = "openshell";
 const DEFAULT_MODE = "mirror";
-const DEFAULT_SOURCE = "aurotrone";
+const DEFAULT_SOURCE = "max";
 const DEFAULT_REMOTE_WORKSPACE_DIR = "/sandbox";
 const DEFAULT_REMOTE_AGENT_WORKSPACE_DIR = "/agent";
 const DEFAULT_TIMEOUT_MS = 120_000;
@@ -67,12 +67,12 @@ const OpenShellWorkerConfigSchema = z.strictObject({
     })
     .optional(),
   nodeCommand: nonEmptyTrimmedString("worker.nodeCommand must be a non-empty string").default(
-    "aurotrone",
+    "max",
   ),
   nodeExecutable: nonEmptyTrimmedString("worker.nodeExecutable must be a non-empty string").default(
     "node",
   ),
-  stateDir: openShellManagedRemotePath("worker.stateDir").default("/sandbox/.aurotrone-node"),
+  stateDir: openShellManagedRemotePath("worker.stateDir").default("/sandbox/.max-node"),
   model: z.strictObject({
     provider: z
       .string()
@@ -90,7 +90,7 @@ const OpenShellWorkerConfigSchema = z.strictObject({
     credentialEnv: z
       .string()
       .regex(
-        /^(?!NODE_|AUROTRONE_|OPENSHELL_|PATH$|HOME$|TMPDIR$|TMP$|TEMP$|LANG$|TZ$)[A-Z][A-Z0-9_]*$/,
+        /^(?!NODE_|MAX_|OPENSHELL_|PATH$|HOME$|TMPDIR$|TMP$|TEMP$|LANG$|TZ$)[A-Z][A-Z0-9_]*$/,
         "Use a dedicated model credential environment variable, not a runtime control variable",
       ),
     contextWindow: z.number().int().positive(),
@@ -145,7 +145,7 @@ function normalizeOpenShellRemotePath(value: string): string {
   return normalized;
 }
 
-export function createOpenShellPluginConfigSchema(): AurotronePluginConfigSchema {
+export function createOpenShellPluginConfigSchema(): MaxPluginConfigSchema {
   return buildPluginConfigSchema(OpenShellPluginConfigSchema, {
     safeParse(value) {
       if (value === undefined) {

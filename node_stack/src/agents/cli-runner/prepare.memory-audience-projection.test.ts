@@ -17,10 +17,10 @@ const { buildAnthropicCliBackend } = await loadBundledPluginFacade<{
 }>({ pluginId: "anthropic", artifactBasename: "api.js" });
 
 // mock-isolation: the loopback projection is the subject; prompt tools stay inert.
-vi.mock("../aurotrone-tools.js", () => ({ createAurotroneToolsAsync: async () => [] }));
+vi.mock("../max-tools.js", () => ({ createMaxToolsAsync: async () => [] }));
 // mock-isolation: coding tools stay inert so no host shell is assembled.
 vi.mock("../agent-tools.async.js", () => ({
-  createAurotroneCodingToolsInternalAsync: async () => [],
+  createMaxCodingToolsInternalAsync: async () => [],
 }));
 
 let fixture: ReturnType<typeof createCliRunnerPrepareFixture>;

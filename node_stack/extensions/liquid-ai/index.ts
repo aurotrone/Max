@@ -1,5 +1,5 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
 import { buildLiquidDecisionProvider } from "./decision-provider.js";
 
 export default definePluginEntry({

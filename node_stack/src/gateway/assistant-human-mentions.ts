@@ -1,7 +1,7 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, type Result } from "@aurotrone/normalization-core/result";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { err, type Result } from "@max/normalization-core/result";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import {
   ErrorCodes,
   MAX_HUMAN_MENTIONS,
@@ -94,7 +94,7 @@ export async function injectAssistantMessageWithHumanMentions(
         const excerpt = readAssistantDisplayContent(message)[0]?.text;
         if (
           notificationHash &&
-          asOptionalRecord(row?.["__aurotrone"])?.notificationHash !== notificationHash
+          asOptionalRecord(row?.["__max"])?.notificationHash !== notificationHash
         ) {
           return;
         }

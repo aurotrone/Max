@@ -1,13 +1,13 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   isArtifactPreservingStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshot,
-} from "./aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+  getActiveMaxStateDatabaseReadSnapshot,
+} from "./max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 import {
   UserChannelIdentityConflictError,
   userChannelIdentitySubject,
@@ -36,13 +36,13 @@ import type {
   UserChannelIdentityWorkerOperations,
 } from "./user-profiles.types.js";
 
-type IdentityOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+type IdentityOptions = Pick<MaxStateDatabaseOptions, "path" | "env">;
 
 function captureAuthorityContext(options: IdentityOptions) {
-  if (getActiveAurotroneStateDatabaseReadSnapshot(options)) {
+  if (getActiveMaxStateDatabaseReadSnapshot(options)) {
     throw new Error("Profile authority requires live state, not a discovery snapshot");
   }
-  return captureAurotroneStateWorkerContext(options);
+  return captureMaxStateWorkerContext(options);
 }
 
 function unwrapIdentityResult<T>(result: UserChannelIdentityResult<T>, profileId: string): T {
@@ -65,7 +65,7 @@ export async function readCanonicalUserChannelIdentityProfileId(
   identity: UserChannelIdentity,
   options: IdentityOptions = {},
 ): Promise<string | undefined> {
-  const reply = await executeExistingAurotroneStateRead(options, {
+  const reply = await executeExistingMaxStateRead(options, {
     type: "userProfiles.channelIdentity.resolve",
     identity: { ...identity },
   });
@@ -76,7 +76,7 @@ export async function listCanonicalUserChannelIdentities(
   profileId: string,
   options: IdentityOptions = {},
 ): Promise<UserChannelIdentityLink[]> {
-  const reply = await executeExistingAurotroneStateRead(options, {
+  const reply = await executeExistingMaxStateRead(options, {
     type: "userProfiles.channelIdentity.list",
     profileId,
   });
@@ -97,8 +97,8 @@ async function changeIdentity(
   const subject =
     "identity" in captured ? userChannelIdentitySubject(captured.identity) : undefined;
   const assertCurrent = options.assertCurrent;
-  const context = captureAurotroneStateWorkerContext(options);
-  const result = await runAurotroneStateWorkerOperation(
+  const context = captureMaxStateWorkerContext(options);
+  const result = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -204,7 +204,7 @@ export async function prepareConfiguredCommandOwnerAuthority(
   }
   const context = captureAuthorityContext(options);
   const read = await captureUserProfileAuthorityRead(context.admission, "operator.channelPolicy");
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "operator.channelPolicy" },
   );
@@ -247,7 +247,7 @@ export async function prepareUserChannelIdentityAuthority(
   const context = captureAuthorityContext(options);
   for (let attempt = 0; attempt < 3; attempt += 1) {
     const read = await captureUserProfileAuthorityRead(context.admission, subject);
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: context.admission.databasePath, env: context.environment },
       {
         type: "userProfiles.channelIdentity.resolve",
@@ -292,8 +292,8 @@ export async function prepareUserProfileRolePolicyAuthority(
           profileId: profile.profileId,
           role: profile.role,
           githubLogin: profile.githubLogin ?? null,
-          ...(profile.aurotroneIdAccountIds
-            ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+          ...(profile.maxIdAccountIds
+            ? { maxIdAccountIds: profile.maxIdAccountIds }
             : {}),
         }
       );
@@ -307,8 +307,8 @@ export async function prepareUserProfileRolePolicyAuthority(
             profileId: profile.profileId,
             role: profile.role,
             githubLogin: profile.githubLogin ?? null,
-            ...(profile.aurotroneIdAccountIds
-              ? { aurotroneIdAccountIds: profile.aurotroneIdAccountIds }
+            ...(profile.maxIdAccountIds
+              ? { maxIdAccountIds: profile.maxIdAccountIds }
               : {}),
           }
         );
@@ -316,7 +316,7 @@ export async function prepareUserProfileRolePolicyAuthority(
         catalog.release();
       }
     }
-    return runAurotroneStateWorkerOperation(
+    return runMaxStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({ type: "userProfiles.roleAuthority.resolve", input: { profileId } }),

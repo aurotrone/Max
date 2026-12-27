@@ -1,8 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -48,7 +48,7 @@ import { resolvePluginRootArtifactPath } from "./root-artifact-path.js";
 import { listSetupCliBackendIds, listSetupProviderIds } from "./setup-descriptors.js";
 import type {
   CliBackendPlugin,
-  AurotronePluginModule,
+  MaxPluginModule,
   PluginConfigMigration,
   PluginLogger,
   PluginSetupAutoEnableProbe,
@@ -184,7 +184,7 @@ function resolveSetupApiPath(
 }
 
 type PluginSetupConfigParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 };
@@ -228,7 +228,7 @@ function resolveLoadableSetupRuntimeSource(
 }
 
 function resolveSetupRegistryCacheKey(params?: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -251,7 +251,7 @@ function resolveSetupRegistryCacheKey(params?: {
 }
 
 function loadSetupManifestRecords(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -346,7 +346,7 @@ function registerSetupRecord(record: PluginManifestRecord): SetupRecordRegistrat
         pluginId: record.id,
         code: "setup-descriptor-runtime-disabled",
         message:
-          "setup.requiresRuntime is false, so Aurotrone ignored the plugin setup runtime entry. Remove setup-api/aurotrone.setupEntry or set requiresRuntime true if setup lookup still needs plugin code.",
+          "setup.requiresRuntime is false, so Max ignored the plugin setup runtime entry. Remove setup-api/max.setupEntry or set requiresRuntime true if setup lookup still needs plugin code.",
       });
     }
     return registration;
@@ -356,11 +356,11 @@ function registerSetupRecord(record: PluginManifestRecord): SetupRecordRegistrat
     return registration;
   }
   const setupSource = setupArtifact.source;
-  let mod: AurotronePluginModule;
+  let mod: MaxPluginModule;
   let moduleLoader: ReturnType<typeof getPluginSetupModuleLoader>;
   try {
     moduleLoader = getPluginSetupModuleLoader(record, setupSource, setupArtifact.rootDir);
-    mod = moduleLoader(setupSource) as AurotronePluginModule;
+    mod = moduleLoader(setupSource) as MaxPluginModule;
   } catch (error) {
     if (error instanceof PluginSetupPreparationRequiredError) {
       throw error;
@@ -600,7 +600,7 @@ export const resolvePluginSetupRegistry = withPluginSetupCache(function (
 
 export const resolvePluginSetupProviderCore = withPluginSetupCache(function (params: {
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];
@@ -625,7 +625,7 @@ export const resolvePluginSetupProviderCore = withPluginSetupCache(function (par
 
 export const resolvePluginSetupCliBackend = withPluginSetupCache(function (params: {
   backend: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -683,7 +683,7 @@ export const resolvePluginSetupRegistryAsync = withPluginSetupCache(async functi
 export const runPluginSetupConfigMigrations = withPluginSetupCache(async function (
   params: PluginSetupConfigParams,
 ): Promise<{
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
   warnings?: string[];
 }> {

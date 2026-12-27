@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { renderGatewayServiceCleanupHints, type ExtraGatewayService } from "./inspect.js";
 
 type HintCase = [name: string, services: ExtraGatewayService[], expected: string[]];
-const agentLabel = "com.example.aurotrone-gateway";
+const agentLabel = "com.example.max-gateway";
 const agent: ExtraGatewayService = {
   platform: "darwin",
   label: agentLabel,
@@ -24,8 +24,8 @@ it.each<HintCase>([
     "system LaunchDaemon",
     [{ ...agent, scope: "system", sourcePath: daemonPath, detail: `plist: ${daemonPath}` }],
     [
-      "sudo launchctl bootout system/com.example.aurotrone-gateway",
-      "sudo rm /Library/LaunchDaemons/com.example.aurotrone-gateway.plist",
+      "sudo launchctl bootout system/com.example.max-gateway",
+      "sudo rm /Library/LaunchDaemons/com.example.max-gateway.plist",
     ],
   ],
   [
@@ -39,8 +39,8 @@ it.each<HintCase>([
       },
     ],
     [
-      "launchctl bootout gui/$UID/com.example.aurotrone-gateway",
-      "sudo rm /Library/LaunchAgents/com.example.aurotrone-gateway.plist",
+      "launchctl bootout gui/$UID/com.example.max-gateway",
+      "sudo rm /Library/LaunchAgents/com.example.max-gateway.plist",
     ],
   ],
   [
@@ -76,15 +76,15 @@ it.each<HintCase>([
   ],
   [
     "Windows task inspection without removal",
-    [task("\\Aurotrone Gateway Backup")],
-    ['schtasks /Query /TN "\\Aurotrone Gateway Backup" /V /FO LIST'],
+    [task("\\Max Gateway Backup")],
+    ['schtasks /Query /TN "\\Max Gateway Backup" /V /FO LIST'],
   ],
   ...["$(Start-Process calc)"].map((label): HintCase => [
     `rejects expandable Windows label ${label}`,
     [task(label)],
     [],
   ]),
-  ["missing source path", [agent], ["launchctl bootout gui/$UID/com.example.aurotrone-gateway"]],
+  ["missing source path", [agent], ["launchctl bootout gui/$UID/com.example.max-gateway"]],
 ])("renders cleanup hints for %s", (_name, services, expected) => {
   expect(renderGatewayServiceCleanupHints(services)).toEqual(expected);
 });

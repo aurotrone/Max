@@ -14,7 +14,7 @@ import { hash, writeGallery, type Capture } from "./report.ts";
 import { baseScenario, fixedTime, profiles, scenes } from "./scenarios.ts";
 
 const options: { output?: string; scene?: string; profile?: string; css?: string } = JSON.parse(
-  process.env.AUROTRONE_PARITY_OPTIONS ?? "{}",
+  process.env.MAX_PARITY_OPTIONS ?? "{}",
 );
 const selectedScenes = scenes.filter(
   (scene) => !options.scene || new RegExp(options.scene, "u").test(scene.id),
@@ -229,7 +229,7 @@ suite.define(() => {
                     .poll(() =>
                       page
                         .locator(
-                          ".settings-loading-skeleton:visible, aurotrone-panel-loading-skeleton:visible",
+                          ".settings-loading-skeleton:visible, max-panel-loading-skeleton:visible",
                         )
                         .count(),
                     )
@@ -241,7 +241,7 @@ suite.define(() => {
                 expect(await page.locator(".community-invite").count()).toBe(0);
                 const frame = await takeControlUiScreenshotFrame(
                   page,
-                  page.locator("aurotrone-app"),
+                  page.locator("max-app"),
                   [content],
                   {
                     animations: "disabled",

@@ -1,13 +1,13 @@
 import path from "node:path";
-import { filterMemorySearchHitsBySessionVisibility } from "@aurotrone/memory-core/session-search-visibility-api.js";
+import { filterMemorySearchHitsBySessionVisibility } from "@max/memory-core/session-search-visibility-api.js";
 import {
   getActiveMemorySearchManager,
   type MemoryCallerContext,
   type MemoryCitation,
   type MemoryReference,
-} from "aurotrone/plugin-sdk/memory-host-search";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotroneConfig } from "../api.js";
+} from "max/plugin-sdk/memory-host-search";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxConfig } from "../api.js";
 import {
   memoryReferenceLookup,
   resolveActiveMemoryAgentId,
@@ -15,7 +15,7 @@ import {
   withActiveMemoryProvider,
 } from "./query-memory-provider.js";
 
-type ConversationRecallContext = NonNullable<AurotronePluginToolContext["conversationRecall"]>;
+type ConversationRecallContext = NonNullable<MaxPluginToolContext["conversationRecall"]>;
 
 type SharedMemoryResultSource =
   | { corpus: "memory"; path: string; reference?: never; lookup?: never }
@@ -62,7 +62,7 @@ export function shouldEnforceSessionVisibility(params: {
 }
 
 async function resolveActiveMemoryManager(params: {
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   agentSessionKey?: string;
 }) {
@@ -94,7 +94,7 @@ function buildMemorySearchTitle(resultPath: string): string {
 }
 
 export type SharedMemorySearchParams = {
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;

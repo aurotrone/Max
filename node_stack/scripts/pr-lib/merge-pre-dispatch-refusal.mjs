@@ -6,7 +6,7 @@ import { join } from "node:path";
 // automatic retry based on stderr. Keep the historical exception source-bound.
 const [directory, outcome, recordJson] = process.argv.slice(2);
 const retained = directory.startsWith("git:") ? directory.slice(4) : "";
-const git = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const git = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const read = (name) =>
   retained
     ? execFileSync(git, ["show", `${retained}:pre-dispatch-refusal/${name}`], {

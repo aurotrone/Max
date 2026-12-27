@@ -1,5 +1,5 @@
-import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { resolveIntegerOption } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { projectTranscriptEntryMessage } from "../../gateway/session-transcript-entry-message.js";
 import type {
   SessionTranscriptProjectionSelection,
@@ -414,8 +414,8 @@ export function readSessionActorMemoryProjection(
         messages: history.flatMap((row, index) => {
           const value = message(row, index + 1);
           return isRecord(value) &&
-            isRecord(value["__aurotrone"]) &&
-            value["__aurotrone"].id === selection.messageId
+            isRecord(value["__max"]) &&
+            value["__max"].id === selection.messageId
             ? [value]
             : [];
         }),
@@ -579,8 +579,8 @@ export function readSessionActorMemoryProjection(
         if (messageIds) {
           const event = isRecord(row.event) ? row.event : undefined;
           const storedMessage = isRecord(event?.message) ? event.message : undefined;
-          const storedMeta = isRecord(storedMessage?.["__aurotrone"])
-            ? storedMessage["__aurotrone"]
+          const storedMeta = isRecord(storedMessage?.["__max"])
+            ? storedMessage["__max"]
             : undefined;
           const messageId = typeof event?.id === "string" ? event.id : storedMeta?.id;
           if (typeof messageId !== "string" || !messageIds.has(messageId)) {

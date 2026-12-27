@@ -4,7 +4,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import workerThreads from "node:worker_threads";
 
-const output = process.env.AUROTRONE_BENCH_WORKER_CREATION_FILE;
+const output = process.env.MAX_BENCH_WORKER_CREATION_FILE;
 if (workerThreads.isMainThread && output) {
   const NativeWorker = workerThreads.Worker;
   const archiveOperations = new Set([

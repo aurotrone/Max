@@ -17,7 +17,7 @@ import {
   teardownPluginsE2e,
 } from "./plugins.e2e.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 describeControlUiE2e("plugin install button progress", () => {
   beforeAll(setupPluginsE2e);
@@ -175,7 +175,7 @@ describeControlUiE2e("plugin install button progress", () => {
     "keeps truthful progress through the final %s response",
     async (outcome, message, label, completed) => {
       const evidence = createControlUiE2eArtifactDir(`plugin-install-progress-${outcome}`);
-      const methods = [...pluginMethods, "aurotrone.chat", "aurotrone.chat.history"];
+      const methods = [...pluginMethods, "max.chat", "max.chat.history"];
       const { page, gateway } = await setupPluginPage({}, { featureMethods: methods }, undefined, {
         hasTouch: true,
         ...(captureUiProof ? { recordVideo: { dir: evidence } } : {}),
@@ -401,7 +401,7 @@ describeControlUiE2e("plugin install button progress", () => {
         await publishInstalled();
         await gateway.deferNext("config.get");
         await resolveInstall();
-        await expectText(page.locator(".plugin-catalog-detail__actions"), "Ask Aurotrone");
+        await expectText(page.locator(".plugin-catalog-detail__actions"), "Ask Max");
         expect(await page.locator(".plugin-install-action__button").count()).toBe(0);
         if (captureUiProof) {
           await page.screenshot({ path: `${evidence}/after.png` });

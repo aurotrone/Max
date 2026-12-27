@@ -1,8 +1,8 @@
 import {
   createInboundDebouncer,
   type InboundDebounceCreateParams,
-} from "aurotrone/plugin-sdk/channel-inbound-debounce";
-import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-inbound-debounce";
+import { fanInChannelIngressLifecycles } from "max/plugin-sdk/channel-ingress-runtime";
 import { getIdentityAliasIds, getPrimaryIdentityId, identitiesOverlap } from "../identity.js";
 import { cacheInboundMessageEdit } from "../quoted-message.js";
 import type { WhatsAppIngressLifecycle, WhatsAppReadReceiptTarget } from "./durable-receive.js";

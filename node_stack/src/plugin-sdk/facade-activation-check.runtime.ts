@@ -7,7 +7,7 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   createPluginActivationSource,
   normalizePluginsConfig,
@@ -29,11 +29,11 @@ import {
 } from "./facade-resolution-shared.js";
 
 const ALWAYS_ALLOWED_RUNTIME_DIR_NAME_SET = new Set<string>(ALWAYS_ALLOWED_RUNTIME_DIR_NAMES);
-const EMPTY_FACADE_BOUNDARY_CONFIG: AurotroneConfig = {};
+const EMPTY_FACADE_BOUNDARY_CONFIG: MaxConfig = {};
 
 type FacadeActivationCheckParams = Parameters<typeof resolveBundledMetadataManifestRecord>[0];
 
-function readFacadeBoundaryConfigSafely(): AurotroneConfig {
+function readFacadeBoundaryConfigSafely(): MaxConfig {
   try {
     const sourceSnapshot = getRuntimeConfigSourceSnapshot();
     if (sourceSnapshot) {
@@ -50,7 +50,7 @@ function readFacadeBoundaryConfigSafely(): AurotroneConfig {
     const raw = fs.readFileSync(configPath, "utf8");
     const parsed = parseJsonWithJson5Fallback(raw);
     return parsed && typeof parsed === "object"
-      ? (parsed as AurotroneConfig)
+      ? (parsed as MaxConfig)
       : EMPTY_FACADE_BOUNDARY_CONFIG;
   } catch {
     return EMPTY_FACADE_BOUNDARY_CONFIG;

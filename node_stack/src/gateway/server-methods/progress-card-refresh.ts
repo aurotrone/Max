@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   ErrorCodes,
   errorShape,

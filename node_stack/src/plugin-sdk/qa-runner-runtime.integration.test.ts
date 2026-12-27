@@ -26,17 +26,17 @@ function writePlugin(id: string, commandName: string, description?: string, inst
       typeof value === "string" ? value : JSON.stringify(value),
       "utf8",
     );
-  write("aurotrone.plugin.json", {
+  write("max.plugin.json", {
     id,
     qaRunners: [{ commandName, ...(description ? { description } : {}) }],
     configSchema: { type: "object", additionalProperties: false, properties: {} },
   });
   write("package.json", {
-    name: `@aurotrone/${id}`,
+    name: `@max/${id}`,
     type: "module",
-    aurotrone: {
+    max: {
       extensions: ["./index.js"],
-      ...(install ? { install: { npmSpec: `@aurotrone/${id}` } } : {}),
+      ...(install ? { install: { npmSpec: `@max/${id}` } } : {}),
     },
   });
   write("index.js", "export default {};\n");
@@ -45,12 +45,12 @@ function writePlugin(id: string, commandName: string, description?: string, inst
 
 beforeEach(() => {
   resetQaRunnerRuntimeState();
-  stateDir = tempDirs.make("aurotrone-qa-runner-state-");
-  fs.writeFileSync(path.join(stateDir, "aurotrone.json"), '{"plugins":{}}', "utf8");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  stateDir = tempDirs.make("max-qa-runner-state-");
+  fs.writeFileSync(path.join(stateDir, "max.json"), '{"plugins":{}}', "utf8");
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
 });
 
 afterEach(() => {
@@ -98,14 +98,14 @@ it("requires linked runners to expose the dedicated QA surface", () => {
 });
 
 it("ignores operator runner metadata and state during private QA discovery", () => {
-  const stateDatabasePath = path.join(stateDir, "aurotrone.sqlite");
+  const stateDatabasePath = path.join(stateDir, "max.sqlite");
   const stateDatabaseSentinel = "operator-state-must-remain-unopened";
 
   writePlugin("operator-runner", "operator-sentinel", undefined, false);
   fs.writeFileSync(stateDatabasePath, stateDatabaseSentinel, "utf8");
 
-  vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "0");
+  vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "0");
 
   const contributions = listQaRunnerCliContributions();
 

@@ -22,9 +22,9 @@ export function LibraryPinRead(props: {
     return support ? libraryFileText(support) : null;
   });
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       label={props.read.entry.slug}
-      style={{ "--aurotrone-modal-width": "960px" }}
+      style={{ "--max-modal-width": "960px" }}
       onModal-cancel={() => props.onClose()}
     >
       <div class="oc-dialog skill-library-dialog">
@@ -82,7 +82,7 @@ export function LibraryPinRead(props: {
           </SettingsDisclosure>
         </div>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }
 

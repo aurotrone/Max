@@ -6,8 +6,8 @@ import {
 } from "./backup-verify-manifest.js";
 
 const stateDir = path.resolve("fixture", "state");
-const configPath = path.join(stateDir, "aurotrone.json");
-const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+const configPath = path.join(stateDir, "max.json");
+const databasePath = path.join(stateDir, "state", "max.sqlite");
 function missing(sourcePath: string, sqlite = false) {
   return { kind: "missing", sourcePath, sqlite, directory: false };
 }

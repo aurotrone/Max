@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { Option, type Command } from "commander";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { resolveCronCompletionStatus } from "../../cron/completion-status.js";
@@ -97,12 +97,12 @@ async function waitForCronRunCompletion(params: {
     });
   }
   const message = `timed out waiting for cron run ${params.runId}`;
-  const historyCommand = formatCliCommand("aurotrone automations runs");
+  const historyCommand = formatCliCommand("max automations runs");
   throw new ExpectedCliError({
     message,
     machineOutput: message,
     humanOutput: danger(
-      "Aurotrone stopped waiting, but didn’t cancel the automation run.\n" +
+      "Max stopped waiting, but didn’t cancel the automation run.\n" +
         `To check the result on the same Gateway, use \`${historyCommand}\` with the automation ID and \`--run-id ${sanitizeTerminalText(params.runId)}\`.`,
     ),
   });
@@ -133,7 +133,7 @@ export function registerCronSimpleCommands(cron: Command) {
             printCronJson(res);
             if (name === "disable" && process.stderr.isTTY) {
               process.stderr.write(
-                `Note: 'aurotrone cron list' hides disabled jobs by default. Use 'aurotrone cron list --all' to see this job, or 'aurotrone cron enable <id>' to re-enable it.\n`,
+                `Note: 'max cron list' hides disabled jobs by default. Use 'max cron list --all' to see this job, or 'max cron enable <id>' to re-enable it.\n`,
               );
             }
             if (method === "cron.update") {

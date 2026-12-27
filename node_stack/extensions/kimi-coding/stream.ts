@@ -1,23 +1,23 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   resolveOpenAIRequestReasoning,
   streamSimple,
   type AssistantMessage,
   type ToolCall,
-} from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
 import {
   normalizeOpenAICompatibleReasoningReplay,
   mapAssistantMessageStream,
   streamWithPayloadPatch,
   transformProviderStreamMessages,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-stream-shared";
 import {
   asFiniteNumberInRange,
   asOptionalObjectRecord,
   isRecord,
   parseBooleanValue,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   isKimiCodeEnabledOnlyModelId,
   isKimiK3ModelId,

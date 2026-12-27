@@ -1,7 +1,7 @@
-import { providerToolResultObserver } from "@aurotrone/ai/internal/shared";
+import { providerToolResultObserver } from "@max/ai/internal/shared";
 import { getRuntimeConfigSnapshot } from "../../../config/config.js";
 import type { ModelCompatConfig } from "../../../config/zod-schema.model-compat.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
 import { buildContextEngineRuntimeSettings } from "../../../context-engine/runtime-settings.js";
 import type { ContextEngine } from "../../../context-engine/types.js";
 import { truncateDiagnosticContent } from "../../../infra/diagnostic-content.js";
@@ -327,7 +327,7 @@ export function installEmbeddedAttemptContextGuards(input: {
   if (activeContextEngine?.info.ownsCompaction === true) {
     const selectedContextEngineId = activeContextEngine.info.id;
     const runtimeSettings = buildContextEngineRuntimeSettings({
-      contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+      contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
       provider: attempt.provider,
       requestedModel: attempt.requestedModelId,
       resolvedModel: attempt.modelId,

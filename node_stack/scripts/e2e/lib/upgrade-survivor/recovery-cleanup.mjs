@@ -29,9 +29,9 @@ import {
 } from "./recovery-cleanup-fixture.mjs";
 
 const run = promisify(execFile);
-const stateDir = process.env.AUROTRONE_STATE_DIR;
-const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
-const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const stateDir = process.env.MAX_STATE_DIR;
+const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
 assert(stateDir && artifactRoot && runtimeRoot, "recovery proof requires isolated survivor roots");
 const evidencePath = path.join(artifactRoot, "recovery-evidence.json");
 const fixturePath = path.join(artifactRoot, "recovery-fixture.json");
@@ -47,7 +47,7 @@ const saveEvidence = (patch) =>
 async function command(
   name,
   argv,
-  { env = process.env, failure = false, measured = false, binary = "aurotrone", json = true } = {},
+  { env = process.env, failure = false, measured = false, binary = "max", json = true } = {},
 ) {
   let code = 0;
   let stdout;
@@ -110,7 +110,7 @@ function roots() {
   return [
     process.env.HOME,
     stateDir,
-    process.env.AUROTRONE_CONFIG_PATH,
+    process.env.MAX_CONFIG_PATH,
     process.env.TMPDIR,
     process.env.npm_config_cache,
   ];
@@ -119,7 +119,7 @@ function roots() {
 function preservedFiles(originals) {
   const files = [
     ...originals.map((item) => item.archive),
-    process.env.AUROTRONE_CONFIG_PATH,
+    process.env.MAX_CONFIG_PATH,
     ...readRecoveryMoves(stateDir).map((move) => move.manifestPath),
   ];
   return Object.fromEntries(
@@ -291,9 +291,9 @@ async function live() {
   assert.equal(refused.totals?.removedBytes ?? 0, 0);
   assert.deepEqual(preservedFiles(originals), before, "live apply changed recovery/config files");
   const wrongEnv = { ...process.env };
-  delete wrongEnv.AUROTRONE_STATE_DIR;
-  delete wrongEnv.AUROTRONE_CONFIG_PATH;
-  delete wrongEnv.AUROTRONE_PROFILE;
+  delete wrongEnv.MAX_STATE_DIR;
+  delete wrongEnv.MAX_CONFIG_PATH;
+  delete wrongEnv.MAX_PROFILE;
   const wrong = await command(
     "wrong-profile",
     ["--profile", "recovery-other", "update", "cleanup", "--yes", "--json"],
@@ -367,7 +367,7 @@ async function offline() {
 async function customRestore() {
   const primaryBefore = recoveryTreeSnapshot([stateDir]);
   const home = path.join(runtimeRoot, "recovery-restore-home");
-  const customState = path.join(home, ".aurotrone");
+  const customState = path.join(home, ".max");
   const store = path.join(customState, "custom-sessions", "sessions.json");
   const transcript = path.join(path.dirname(store), "restore-original.jsonl");
   const agentDir = path.join(customState, "custom-agents", "main");
@@ -493,9 +493,9 @@ async function customRestore() {
 async function packageEvidence() {
   const [baseline, candidate] = process.argv.slice(3);
   assert(baseline && candidate, "package evidence requires baseline and candidate");
-  const version = process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION;
+  const version = process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION;
   assert(version, "package evidence requires the installed baseline version");
-  const exactBaseline = `aurotrone@${version}`;
+  const exactBaseline = `max@${version}`;
   const entries = resolveNpmJsonEntries(
     await command("baseline-package", ["view", exactBaseline, "version", "dist", "--json"], {
       binary: "npm",
@@ -516,7 +516,7 @@ async function packageEvidence() {
   assert.equal(packed.length, 1);
   const artifact = packed[0];
   assert(artifact && typeof artifact === "object");
-  assert.equal(artifact.name, "aurotrone");
+  assert.equal(artifact.name, "max");
   assert.equal(artifact.version, version);
   assert.equal(artifact.integrity, metadata.dist.integrity);
   saveEvidence({

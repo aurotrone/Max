@@ -1,5 +1,5 @@
 import { statSync } from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { formatDiskSpaceBytes, tryReadDiskSpace } from "../../infra/disk-space.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
@@ -7,9 +7,9 @@ import {
   parseStateLeaseProcessOwner,
   readStateLeaseProcessOwnerStatus,
 } from "../../infra/state-lease-process-owner.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../../state/aurotrone-state-lease-worker.js";
+import type { DB } from "../../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { assertMaxStateLeasesWorkerOwnedInTransaction } from "../../state/max-state-lease-worker.js";
 import type { WorkerOperationContext } from "../../state/worker-operation-registry.js";
 import {
   WORKTREE_CREATE_LEASE_SCOPE,
@@ -215,12 +215,12 @@ export function reserveWorktreeCapacityInWorker(
   ) {
     throw new Error("Worktree capacity requires its allocation owner");
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
-      assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases);
+      assertMaxStateLeasesWorkerOwnedInTransaction(db, leases);
       assertWorktreeRegistryPredicates(db, input.predicates);
       const result = reserveWorktreeCapacityInDatabase(db, input);
-      assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
+      assertMaxStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
       return result;
     },
     { ...context.stateOptions(), database: context.open() },

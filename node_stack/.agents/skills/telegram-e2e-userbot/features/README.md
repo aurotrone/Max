@@ -1,6 +1,6 @@
 # Telegram E2E verification map
 
-This map is the maintained source for proving what an Aurotrone Telegram user
+This map is the maintained source for proving what an Max Telegram user
 sees through the dedicated QA user account.
 
 ## Baseline preconditions
@@ -71,7 +71,7 @@ before the scenario finishes.
 ```json
 {
   "actions": [
-    { "type": "command", "argv": ["pnpm", "aurotrone", "status", "--json"], "cwd": "repo" }
+    { "type": "command", "argv": ["pnpm", "max", "status", "--json"], "cwd": "repo" }
   ]
 }
 ```
@@ -107,7 +107,7 @@ list means the fault did not fire and cannot support a failure claim.
 }
 ```
 
-Aurotrone's Telegram sender treats a generic 400 as ambiguous (`unknown_after_send`),
+Max's Telegram sender treats a generic 400 as ambiguous (`unknown_after_send`),
 because other 400s can follow partial album acceptance. To prove the permanent
 no-send path, set `description` to a Bot API error the sender classifies as
 rejected, for example

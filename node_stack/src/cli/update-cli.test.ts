@@ -28,18 +28,18 @@ describe("update-cli", () => {
     createUpdateCliFixture();
 
   it("disarms legacy launchd updater jobs before refusing mutating updates in Nix mode", async () => {
-    await withEnvAsync({ AUROTRONE_NIX_MODE: "1" }, async () => {
-      await expect(runUpdate({ yes: true })).rejects.toThrow("AUROTRONE_NIX_MODE=1");
+    await withEnvAsync({ MAX_NIX_MODE: "1" }, async () => {
+      await expect(runUpdate({ yes: true })).rejects.toThrow("MAX_NIX_MODE=1");
     });
 
     expect(
-      mocks.launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
+      mocks.launchdUpdateCleanupMocks.disableCurrentMaxUpdateLaunchdJob,
     ).toHaveBeenCalledOnce();
     check.expectNoSideEffects(gitUpdate, cli.replaceConfigFile, mocks.updateNpmInstalledPlugins);
   });
 
   it("delegates mutating updates when an external supervisor owns gateway lifecycle", async () => {
-    await withEnvAsync({ AUROTRONE_SUPERVISOR_MODE: "external" }, async () => {
+    await withEnvAsync({ MAX_SUPERVISOR_MODE: "external" }, async () => {
       await cli.invokeUpdateCli({ yes: true });
     });
 
@@ -58,7 +58,7 @@ describe("update-cli", () => {
   });
 
   it("logs friendly hint with manual refresh command when completion cache write times out", async () => {
-    const root = createCaseDir("aurotrone-completion-timeout-msg");
+    const root = createCaseDir("max-completion-timeout-msg");
     mocks.pathExists.mockResolvedValue(true);
     vi.mocked(runCommand).mockResolvedValueOnce(
       commandResult({ code: 124, killed: true, termination: "timeout" }),
@@ -69,7 +69,7 @@ describe("update-cli", () => {
 
     const logOutput = check.getLogOutput();
     expect(logOutput).toContain("timed out after 30s");
-    expect(logOutput).toContain("aurotrone completion --write-state");
+    expect(logOutput).toContain("max completion --write-state");
   });
 
   it.each([false, true])(
@@ -91,14 +91,14 @@ describe("update-cli", () => {
           channel: { value: "dev", config: "dev" },
           configWarnings: expect.arrayContaining([
             expect.stringContaining(issue),
-            expect.stringContaining("aurotrone doctor --fix"),
+            expect.stringContaining("max doctor --fix"),
           ]),
         });
       } else {
         const output = check.getLogOutput();
-        expect(output).toContain("Aurotrone update status");
+        expect(output).toContain("Max update status");
         expect(output).toContain(`Warning: ${issue}`);
-        expect(output).toContain("aurotrone doctor --fix");
+        expect(output).toContain("max doctor --fix");
         expect(output.indexOf(`Warning: ${issue}`)).toBeGreaterThan(output.indexOf("Channel"));
       }
       expect(cli.checkUpdateStatus).toHaveBeenCalledWith(
@@ -128,7 +128,7 @@ describe("update-cli", () => {
       argv: ["update", "wizard"],
       requireTty: false,
       expectedError:
-        "Update wizard requires a TTY. Use `aurotrone update --channel <stable|extended-stable|beta|dev>` instead.",
+        "Update wizard requires a TTY. Use `max update --channel <stable|extended-stable|beta|dev>` instead.",
     },
   ] as const)(
     "validates update command invocation errors: $name",
@@ -156,7 +156,7 @@ describe("update-cli", () => {
   it("routes an invalid wizard timeout to the outer JSON error owner", async () => {
     setTty(true);
     const previousArgv = process.argv;
-    process.argv = ["node", "aurotrone", "update", "--json", "wizard", "--timeout", "invalid"];
+    process.argv = ["node", "max", "update", "--json", "wizard", "--timeout", "invalid"];
     const program = new Command();
     cli.registerUpdateCli(program);
     const runsBefore = cli.listUpdateRuns();
@@ -222,7 +222,7 @@ describe("update-cli", () => {
     program.exitOverride();
     cli.registerUpdateCli(program);
 
-    await program.parseAsync(["node", "aurotrone", "update", "--accept-capabilities", "wizard"]);
+    await program.parseAsync(["node", "max", "update", "--accept-capabilities", "wizard"]);
 
     expect(runRelease).toHaveBeenCalledWith(
       expect.objectContaining({ channel: "beta", acceptCapabilities: true }),

@@ -80,7 +80,7 @@ it("lets a served tool re-assert this turn's tool policy through the CLI bridge"
       await mcp.sendLoopbackToolCall({
         token: grant.token,
         name: "bash",
-        headers: { "x-aurotrone-cli-capture-key": captureKey },
+        headers: { "x-max-cli-capture-key": captureKey },
       }),
     );
     expect(payload.result?.isError).toBe(false);
@@ -137,7 +137,7 @@ it.each([false, true])(
         await mcp.sendLoopbackToolCall({
           token: grant.token,
           name: "plugins",
-          headers: { "x-aurotrone-cli-capture-key": captureKey },
+          headers: { "x-max-cli-capture-key": captureKey },
         }),
       );
       expect(payload.result?.isError).toBe(false);

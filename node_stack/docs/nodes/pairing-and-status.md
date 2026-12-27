@@ -15,8 +15,8 @@ Nodes use **device pairing**. A node presents a signed device identity during co
 For manual approval, run these commands on the Gateway:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <deviceRequestId>
+max devices list
+max devices approve <deviceRequestId>
 ```
 
 Headless node hosts keep reconnecting while approval is pending (backoff capped
@@ -24,17 +24,17 @@ at 30 seconds). After approval, the next reconnect creates a separate
 command-surface request. Back on the Gateway:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <nodeRequestId>
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
+max nodes pending
+max nodes approve <nodeRequestId>
+max nodes status
+max nodes describe --node <idOrNameOrIp>
 ```
 
 If a node reports that reconnect is paused, restart it with
-`aurotrone node restart` or rerun its foreground `aurotrone node run` command. For an app node paused for manual pairing,
+`max node restart` or rerun its foreground `max node run` command. For an app node paused for manual pairing,
 restart node mode or the app.
 
-The two request IDs are distinct. Use `aurotrone devices reject <deviceRequestId>`
+The two request IDs are distinct. Use `max devices reject <deviceRequestId>`
 to reject device admission instead of approving it. An initial unapproved surface
 has no effective commands. During an expansion, previously approved commands
 remain effective only while the node still declares them and Gateway policy
@@ -46,7 +46,7 @@ surface automatically. Trusted-network device approval alone does not; inspect
 or permission expansion still needs approval. Surface approval does not bypass
 [Gateway command policy](/nodes/command-policy) or [local exec approvals](/tools/exec-approvals).
 
-Pending device-pairing requests expire 5 minutes after the device's last retry; a device that keeps reconnecting keeps the same `requestId`. If a node retries with changed auth details (role/scopes/public key), a new `requestId` replaces the old one (clients get `device.pair.resolved`); re-run `aurotrone devices list` before approving. See [Node pairing](/gateway/pairing).
+Pending device-pairing requests expire 5 minutes after the device's last retry; a device that keeps reconnecting keeps the same `requestId`. If a node retries with changed auth details (role/scopes/public key), a new `requestId` replaces the old one (clients get `device.pair.resolved`); re-run `max devices list` before approving. See [Node pairing](/gateway/pairing).
 
 Pending command-surface requests do not expire merely with time; they follow the
 [capability approval lifecycle](/gateway/pairing#how-capability-approval-works).
@@ -55,8 +55,8 @@ Pending command-surface requests do not expire merely with time; they follow the
 - The Gateway marks the Mac you most recently used as `active`. See
   [Active computer presence](/nodes/presence).
 - Token rotation cannot give a paired node a role its pairing approval never granted.
-- `node.pair.*` (CLI: `aurotrone nodes pending/approve/reject/remove/rename`) manages the node's approved command/capability surface on its paired-device record.
-- `aurotrone nodes remove --node <id|name|ip>` revokes the device's `node` role in the paired-device store and disconnects that device's node-role sessions: a mixed-role device keeps its row and only loses the `node` role, while a node-only device row is deleted. `operator.pairing` may remove non-operator node rows on other devices; a device-token caller revoking its own node role on a mixed-role device additionally needs `operator.admin`.
+- `node.pair.*` (CLI: `max nodes pending/approve/reject/remove/rename`) manages the node's approved command/capability surface on its paired-device record.
+- `max nodes remove --node <id|name|ip>` revokes the device's `node` role in the paired-device store and disconnects that device's node-role sessions: a mixed-role device keeps its row and only loses the `node` role, while a node-only device row is deleted. `operator.pairing` may remove non-operator node rows on other devices; a device-token caller revoking its own node role on a mixed-role device additionally needs `operator.admin`.
 - Approval scope follows the pending request's declared commands:
   - commandless request: `operator.pairing`
   - non-exec node commands: `operator.pairing` + `operator.write`
@@ -69,7 +69,7 @@ memory, and home-volume disk capacity every 60 seconds, starting on connection.
 The Gateway exposes the latest snapshot as `hostStats` in `node.list` and
 `node.describe`. Offline nodes show their last saved snapshot with its original
 `updatedAtMs`; after a Gateway crash this can be an older snapshot.
-`aurotrone nodes status` and `aurotrone nodes describe` show a compact stats summary
+`max nodes status` and `max nodes describe` show a compact stats summary
 with a last-known age for offline nodes. Windows omits load averages, and
 unavailable disk capacity is omitted. See
 [Node host stats](/gateway/protocol/presence#node-host-stats) for the wire contract.

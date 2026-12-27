@@ -6,7 +6,7 @@ import {
   withinTest,
 } from "../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import type { ControlUiSessionPrReadContext } from "./control-ui-session-pr-read.js";
 import { withControlUiSessionPrSource } from "./control-ui-session-pr-source.js";
@@ -39,20 +39,20 @@ it("shows the bound original PR before any publication, independent of the check
     {
       worktree: {
         id: "imported-source",
-        branch: "aurotrone/task",
+        branch: "max/task",
         repoRoot: "/synthetic/repository",
         githubPullRequest: {
-          url: "https://github.com/aurotrone/aurotrone/pull/103469",
+          url: "https://github.com/max/Max/pull/103469",
           host: "github.com",
           number: 103469,
           base: {
-            repository: "aurotrone/aurotrone",
+            repository: "max/Max",
             repositoryId: 1,
             branch: "main",
             commit: "b".repeat(40),
           },
           head: {
-            repository: "contributor/aurotrone",
+            repository: "contributor/max",
             repositoryId: 2,
             branch: "original",
             commit: "a".repeat(40),
@@ -67,15 +67,15 @@ it("shows the bound original PR before any publication, independent of the check
     head: {
       ref: "original",
       sha: "a".repeat(40),
-      repo: { id: 2, full_name: "contributor/aurotrone" },
+      repo: { id: 2, full_name: "contributor/max" },
     },
     base: {
       ref: "main",
       repo: {
         id: 1,
-        name: "aurotrone",
-        full_name: "aurotrone/aurotrone",
-        owner: { login: "aurotrone" },
+        name: "max",
+        full_name: "max/Max",
+        owner: { login: "max" },
       },
     },
   });
@@ -90,13 +90,13 @@ it("shows the bound original PR before any publication, independent of the check
   const readOriginal = () =>
     load(
       { sessionKey: "agent:main:main", refresh: true },
-      { resolveGitContext: async () => ({ ...testGitContext, branch: "aurotrone/task" }) },
+      { resolveGitContext: async () => ({ ...testGitContext, branch: "max/task" }) },
     );
   const result = await readOriginal();
   expect(result.pullRequests).toMatchObject([
     {
       number: 103469,
-      url: "https://github.com/aurotrone/aurotrone/pull/103469",
+      url: "https://github.com/max/Max/pull/103469",
       branch: "original",
       state: "closed",
     },
@@ -136,8 +136,8 @@ it("shows the bound original PR before any publication, independent of the check
         ref: "main",
         repo: {
           id: change === "base repository" ? 99 : 1,
-          name: "aurotrone",
-          owner: { login: "aurotrone" },
+          name: "max",
+          owner: { login: "max" },
         },
       },
     });
@@ -360,7 +360,7 @@ it("reads known merged heads without network access only for the same live sessi
     /source changed or closed/,
   );
 
-  await closeAurotroneAgentDatabaseByPathAsync(target.readSource.path);
+  await closeMaxAgentDatabaseByPathAsync(target.readSource.path);
   const replacement = `${target.readSource.path}.replacement`;
   await fs.copyFile(target.readSource.path, replacement);
   await fs.rename(replacement, target.readSource.path);

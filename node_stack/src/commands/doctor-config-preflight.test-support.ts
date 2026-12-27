@@ -5,13 +5,13 @@ import { expect, onTestFinished, vi } from "vitest";
 import { hasUnjoinedWork } from "../../scripts/lib/managed-child-process.mts";
 import { withTempHome } from "../config/test-helpers.js";
 import { createSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
-import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
+import * as temporaryState from "../infra/tmp-max-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { captureRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
-import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
+import { retireIdleMaxStateReadWorkers } from "../state/max-state-read-worker.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 
@@ -167,7 +167,7 @@ export async function withDoctorConfigPreflightHome<T>(
     const control = path.join(home, "update-control");
     await fs.mkdir(control, { mode: 0o700 });
     const temporaryRoot = vi
-      .spyOn(temporaryState, "resolvePreferredAurotroneTmpDir")
+      .spyOn(temporaryState, "resolvePreferredMaxTmpDir")
       .mockReturnValue(control);
     const providerEnv = Object.fromEntries(
       listKnownProviderAuthEnvVarNamesCore({ config: {}, env: process.env }).map((key) => [
@@ -196,7 +196,7 @@ export async function withDoctorConfigPreflightHome<T>(
             clearPluginMetadataLifecycleCaches();
             expect((await waitForPluginCacheRetirement()).failures).toEqual([]);
             await cleanupSessionStateForTest({
-              stateDir: path.join(home, ".aurotrone"),
+              stateDir: path.join(home, ".max"),
               rootPath: home,
             });
           });
@@ -205,7 +205,7 @@ export async function withDoctorConfigPreflightHome<T>(
         }
         const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
         expect(
-          await retireIdleAurotroneStateReadWorkers(source),
+          await retireIdleMaxStateReadWorkers(source),
           `Doctor fixture still owns state readers: ${home}`,
         ).toBe(true);
         expect(

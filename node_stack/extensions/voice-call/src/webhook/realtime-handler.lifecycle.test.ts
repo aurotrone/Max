@@ -1,11 +1,11 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderPlugin,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/realtime-voice";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CallManager } from "../manager.js";
 import { connectWs, startUpgradeWsServer, waitForClose } from "../websocket-test-support.js";
@@ -85,7 +85,7 @@ async function openBridge(
 }
 
 function invokeConsult(request: RealtimeVoiceBridgeCreateRequest, id: string, args: unknown) {
-  request.onToolCall?.({ itemId: `item-${id}`, callId: id, name: "aurotrone_agent_consult", args });
+  request.onToolCall?.({ itemId: `item-${id}`, callId: id, name: "max_agent_consult", args });
 }
 
 function endedEvents(processEvent: LifecycleFixture["processEvent"]) {
@@ -313,7 +313,7 @@ describe("RealtimeCallHandler lifecycle", () => {
           );
         });
       });
-      handler.registerToolHandler("aurotrone_agent_consult", consult);
+      handler.registerToolHandler("max_agent_consult", consult);
       if (phase === "settling") {
         callbacks.onTranscript?.("user", "Check the deployment", false);
       }
@@ -406,7 +406,7 @@ describe("RealtimeCallHandler lifecycle", () => {
       let admittedSignal: AbortSignal | undefined;
       const pending = defer<void>(undefined);
       const effects: string[] = [];
-      handler.registerToolHandler("aurotrone_agent_consult", async (args, callId, context) => {
+      handler.registerToolHandler("max_agent_consult", async (args, callId, context) => {
         expect(args).toEqual({ question: "Read my itinerary" });
         expect(callId).toBe(call.callId);
         admittedSignal = context.abortSignal;
@@ -572,7 +572,7 @@ async function createConsultFixture(delegation = false) {
     .fn<ToolHandler>()
     .mockImplementationOnce(() => first.promise)
     .mockResolvedValue(responseB);
-  handler.registerToolHandler("aurotrone_agent_consult", consult);
+  handler.registerToolHandler("max_agent_consult", consult);
   vi.useFakeTimers();
   const finalResults = (id: string) =>
     submit.mock.calls.filter(([callId, , options]) => callId === id && !options?.willContinue);

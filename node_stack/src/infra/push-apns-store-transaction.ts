@@ -1,5 +1,5 @@
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import type { MaxStateDatabase } from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -7,7 +7,7 @@ import {
 } from "./kysely-sync.js";
 
 type ApnsRegistrationDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "apns_registrations" | "apns_registration_tombstones"
 >;
 
@@ -29,7 +29,7 @@ export function nextApnsRegistrationVersion(
   return Math.max(nowMs, latest + 1);
 }
 
-export function readApnsRegistrationVersions(db: AurotroneStateDatabase["db"], nodeId: string) {
+export function readApnsRegistrationVersions(db: MaxStateDatabase["db"], nodeId: string) {
   const stateDb = getNodeSqliteKysely<ApnsRegistrationDatabase>(db);
   const currentRow = executeSqliteQueryTakeFirstSync(
     db,
@@ -48,7 +48,7 @@ export function readApnsRegistrationVersions(db: AurotroneStateDatabase["db"], n
 }
 
 export function clearApnsRegistrationFromDatabase(
-  db: AurotroneStateDatabase["db"],
+  db: MaxStateDatabase["db"],
   nodeId: string,
   nowMs = Date.now(),
 ): boolean {

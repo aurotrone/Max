@@ -7,7 +7,7 @@ import type { createClientHarness } from "./test-support.js";
 
 type QueueParams = Parameters<typeof createCodexSteeringQueue>[0];
 const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
-const confirmedId = (sequence = 1) => `aurotrone:turn-1:steer:${sequence}`;
+const confirmedId = (sequence = 1) => `max:turn-1:steer:${sequence}`;
 
 type ConfirmationCaseFixtures = {
   createQueue: (

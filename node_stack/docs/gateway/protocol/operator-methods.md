@@ -57,7 +57,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
     for supported checks and their limits.
   - The projection can use cached inventory while refreshing it. Unsaved UI
     edits are not inputs, and saved or runtime changes may not appear immediately.
-  - Managed sessions using an Aurotrone tool runtime can include the GitHub
+  - Managed sessions using an Max tool runtime can include the GitHub
     identity and publication tools when saved tool policy permits, without
     waiting for credential discovery. ACP and unsupported runtimes do not
     acquire them. GitHub action descriptions mark
@@ -137,7 +137,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
     `skills.install.allowUploadedArchives` is enabled; the setting does not
     affect AuroHub installs.
   - Gateway installer mode: `{ name, installId, timeoutMs? }` runs a declared
-    `metadata.aurotrone.install` action on the gateway host. Older clients may
+    `metadata.max.install` action on the gateway host. Older clients may
     still send `dangerouslyForceUnsafeInstall`; this field is deprecated,
     accepted only for protocol compatibility, and ignored. Use
     `security.installPolicy` for operator-owned install decisions.
@@ -211,7 +211,7 @@ catalog consumers, retaining cancellation and any explicit request deadline.
   acquisition remains empty.
 - `provider: "<id>"` filters the published result through the captured provider
   aliases. Unknown provider IDs return `INVALID_REQUEST` with the rejected ID.
-  Omit the filter or run `aurotrone models list --all` to list models and their
+  Omit the filter or run `max models list --all` to list models and their
   provider IDs.
 - Rows include `contextWindow` (the model's maximum) and the effective
   `contextTokens` budget when those values are known, so pickers can show the
@@ -435,4 +435,4 @@ them rather than returning a native registry skill with the same slug.
 - Final `agent` results may include `result.deliveryStatus` when delivery was
   requested, using the same `sent`, `suppressed`, `partial_failed`, and
   `failed` statuses documented for
-  [`aurotrone agent --json --deliver`](/cli/agent#json-delivery-status).
+  [`max agent --json --deliver`](/cli/agent#json-delivery-status).

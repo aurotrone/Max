@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type {
   CronListPageOptions,
   CronListPageResult,

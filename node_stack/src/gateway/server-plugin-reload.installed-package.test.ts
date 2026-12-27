@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createAgentToolResultMiddlewareRunner } from "../agents/harness/tool-result-middleware.js";
 import { retainRuntimePluginWork } from "../agents/runtime-plugin-work.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { NativeWorker } from "../infra/worker-native-handle.js";
@@ -45,7 +45,7 @@ import {
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { diffConfigPaths } from "./config-diff.js";
@@ -78,7 +78,7 @@ afterEach(async () => {
     }
     await clearActivePluginRegistry();
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -101,7 +101,7 @@ async function verifyInstalledPackageRetention(
   const cleanupRetry =
     scenario === "worker-exit" || scenario === "selector-mixed" ? undefined : scenario;
   const bootstrap = await import("./server-plugin-bootstrap.js");
-  const root = makeTrackedTempDir("aurotrone-gateway-plugin-ledger-reload", tempDirs);
+  const root = makeTrackedTempDir("max-gateway-plugin-ledger-reload", tempDirs);
   const stateDir = path.join(root, "state");
   const workspaceDir = path.join(root, "workspace");
   const resourcePath = path.join(root, "exclusive-resource.lock");
@@ -120,10 +120,10 @@ async function verifyInstalledPackageRetention(
     });
   }
   const env = {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_STATE_DIR: stateDir,
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
   };
-  fs.mkdirSync(env.AUROTRONE_BUNDLED_PLUGINS_DIR, { recursive: true });
+  fs.mkdirSync(env.MAX_BUNDLED_PLUGINS_DIR, { recursive: true });
   const usesMiddleware = settings === "empty" && !cleanupRetry;
   const writePackage = createInstalledReloadPackageWriter({
     stateDir,
@@ -138,7 +138,7 @@ async function verifyInstalledPackageRetention(
       fs.mkdirSync(path.join(siblingDir, assetDir), { recursive: true });
       fs.writeFileSync(path.join(siblingDir, assetDir, "index.js"), "export {};\n");
       fs.writeFileSync(path.join(siblingDir, assetDir, "index.css"), ":root { color: blue; }\n");
-      const manifestPath = path.join(siblingDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(siblingDir, "max.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       fs.writeFileSync(
         manifestPath,
@@ -153,7 +153,7 @@ async function verifyInstalledPackageRetention(
       settings === "empty" && !cleanupRetry
         ? writePackage(
             "bundled-probe",
-            path.join(env.AUROTRONE_BUNDLED_PLUGINS_DIR, "bundled-probe"),
+            path.join(env.MAX_BUNDLED_PLUGINS_DIR, "bundled-probe"),
           )
         : undefined;
     const healthyDir = cleanupRetry === "mixed-recovery" ? writePackage("healthy") : undefined;
@@ -162,10 +162,10 @@ async function verifyInstalledPackageRetention(
     if (hasWorkspacePlugin) {
       writePackage(
         "workspace-probe",
-        path.join(secondaryWorkspace, ".aurotrone", "extensions", "workspace-probe"),
+        path.join(secondaryWorkspace, ".max", "extensions", "workspace-probe"),
       );
     }
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -312,7 +312,7 @@ async function verifyInstalledPackageRetention(
     const siblingHandler = initial.pluginRegistry.gatewayHandlers["sibling.probe"];
     const packageDir = writePackage("installed-probe");
     const canonicalPackageDir = fs.realpathSync(packageDir);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...initialConfig,
       plugins: {
         ...initialConfig.plugins,
@@ -347,7 +347,7 @@ async function verifyInstalledPackageRetention(
     await writeInstall(
       scenario === "selector-mixed" ? { resolvedSpec: "installed-probe@1.0.0" } : {},
     );
-    fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
+    fs.writeFileSync(path.join(stateDir, "max.json"), JSON.stringify(config));
     const reload = async (
       nextConfig = config,
       pluginIds = ["installed-probe"],
@@ -415,7 +415,7 @@ async function verifyInstalledPackageRetention(
     assert.ok(siblingInstance);
     const applyMiddleware = () =>
       withPluginRuntimeRegistryScope(runtime.pluginRuntime.registry, () =>
-        createAgentToolResultMiddlewareRunner({ runtime: "aurotrone" }).applyToolResultMiddleware({
+        createAgentToolResultMiddlewareRunner({ runtime: "max" }).applyToolResultMiddleware({
           toolName: "exec",
           toolCallId: "installed-middleware",
           args: {},
@@ -501,7 +501,7 @@ async function verifyInstalledPackageRetention(
       await writeInstall({ spec: "installed-probe", resolvedSpec: "installed-probe@1.0.0" });
       const nextRecords = await readPersistedInstalledPluginIndexInstallRecordsAsync({ env });
       assert.ok(nextRecords);
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...validated.config,
         plugins: {
           ...validated.config.plugins,
@@ -559,7 +559,7 @@ async function verifyInstalledPackageRetention(
         fs.writeFileSync(healthyHelper, "module.exports = ;");
         beforeAttachment = undefined;
       };
-      const mixedConfig: AurotroneConfig = {
+      const mixedConfig: MaxConfig = {
         ...config,
         plugins: {
           ...config.plugins,
@@ -882,7 +882,7 @@ async function verifyInstalledPackageRetention(
     expect(await probe("sibling")).toEqual(sibling);
 
     fs.writeFileSync(path.join(packageDir, "dist", "helper.cjs"), 'module.exports = "C";');
-    const rejectedConfig: AurotroneConfig = {
+    const rejectedConfig: MaxConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -901,7 +901,7 @@ async function verifyInstalledPackageRetention(
     expect(activationRecovery).toEqual({ ...current, instance: expect.any(String) });
     expect(activationRecovery.instance).not.toBe(syntaxRecovery.instance);
     expect(await probe("sibling")).toEqual(sibling);
-    const invalidSettings: AurotroneConfig = {
+    const invalidSettings: MaxConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -913,7 +913,7 @@ async function verifyInstalledPackageRetention(
     });
     expect(runtime.pluginRuntime.registry).toBe(activationRecoveryRegistry);
     expect(await probe("sibling")).toEqual(sibling);
-    const changedSettings: AurotroneConfig = {
+    const changedSettings: MaxConfig = {
       ...config,
       plugins: {
         ...config.plugins,
@@ -1026,7 +1026,7 @@ async function verifyInstalledPackageRetention(
       expect(await probe("bundled-probe", { starts: 4, stops: 3 })).toMatchObject({ helper: "A" });
       expect(await probe("sibling")).toEqual(sibling);
 
-      vi.stubEnv("AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS", "1");
+      vi.stubEnv("MAX_DEV_RELOAD_BUNDLED_PLUGINS", "1");
       try {
         const devReload = await reload(changedSettings, ["bundled-probe"]);
         expect(devReload.runtime.restartRequired).toBeUndefined();
@@ -1046,7 +1046,7 @@ async function verifyInstalledPackageRetention(
       }
     }
     if (settings === "defaulted") {
-      const manifestPath = path.join(siblingDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(siblingDir, "max.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       const previous = runtime.pluginMetadataSnapshot?.byPluginId.get("sibling");
       assert.ok(previous);

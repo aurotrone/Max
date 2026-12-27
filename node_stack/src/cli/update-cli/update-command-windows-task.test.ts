@@ -174,7 +174,7 @@ it("retains the native failure when interrupted cleanup also loses its executor"
   const exited = vi.fn<typeof process.exit>();
   vi.spyOn(process, "exit").mockImplementation(exited);
   const listeners = process.listeners("SIGINT");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const run = createUpdateRun({ trigger: "cli" }, { env });
   const store = createManagedHandoffLeaseStore();
   const nativeFailure = new Error("native disable failed after dispatch");

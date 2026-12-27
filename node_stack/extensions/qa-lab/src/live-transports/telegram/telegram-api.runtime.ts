@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 import { waitForLiveQaChannelAccount } from "../shared/live-channel-status.js";
 
 type TelegramGatewayClient = {
@@ -17,14 +17,14 @@ export function buildTelegramQaConfig(params: {
   sutAccountId: string;
   sutToken: string;
   testerUserId: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const testerUserIds = [params.testerUserId, ...(params.additionalTesterUserIds ?? [])];
   return {
     agents: {
       defaults: {
         models: {
           "openai/gpt-5.6-luna": {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
           },
         },
         skipBootstrap: true,
@@ -73,7 +73,7 @@ export function buildTelegramQaConfig(params: {
 }
 
 function resolveTelegramQaReadyTimeoutMs(env: NodeJS.ProcessEnv = process.env) {
-  const raw = env.AUROTRONE_QA_TRANSPORT_READY_TIMEOUT_MS;
+  const raw = env.MAX_QA_TRANSPORT_READY_TIMEOUT_MS;
   return raw
     ? (parseStrictPositiveInteger(raw) ?? TELEGRAM_QA_DEFAULT_READY_TIMEOUT_MS)
     : TELEGRAM_QA_DEFAULT_READY_TIMEOUT_MS;

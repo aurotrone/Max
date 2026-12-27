@@ -9,7 +9,7 @@ describe("resolveReportedModelRef", () => {
       { provider: "openai", model: "gpt-5.4-codex" },
     ],
     [
-      { provider: "aurotrone", model: "aurotrone" },
+      { provider: "max", model: "max" },
       { provider: "openrouter", model: "openai/gpt-5.4" },
     ],
   ])("reports the upstream model with assistant metadata %j", (assistant, expected) => {

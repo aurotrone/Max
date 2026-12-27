@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { assert, expect } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ExecToolDetails } from "./bash-tools.exec-result.types.js";
 import type { RunEmbeddedAgentParams } from "./embedded-agent-runner/run/params.js";
 
@@ -22,7 +22,7 @@ export function nodeCommand(source: string): string {
   return process.platform === "win32" ? `& ${command}` : command;
 }
 
-export function completionConfig(workspace: string): AurotroneConfig {
+export function completionConfig(workspace: string): MaxConfig {
   return {
     agents: {
       entries: { main: { workspace } },
@@ -30,7 +30,7 @@ export function completionConfig(workspace: string): AurotroneConfig {
         workspace,
         skipBootstrap: true,
         model: { primary: "mock-openai/gpt-5.6-luna" },
-        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: { enabled: false },

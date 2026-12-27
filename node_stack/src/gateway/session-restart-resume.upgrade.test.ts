@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { subagentRuns } from "../agents/subagents/registry/subagent-registry-memory.js";
 import { restoreSubagentRunsFromDisk } from "../agents/subagents/registry/subagent-registry-persistence.js";
@@ -9,17 +9,17 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { loadSessionTranscriptEvents } from "../config/sessions/session-transcript-events.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 import { resumeMarkedSessions } from "./session-restart-resume.js";
 
 it.for(["message", "interrupted", "shared-message"] as const)(
   "refuses source-less v2026.11.2 yields while retaining saved results (%s)",
   (source) =>
-    withAurotroneTestState(
-      { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+    withMaxTestState(
+      { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async (state) => {
         const storePath =
           source === "shared-message" ? state.statePath("shared.sqlite") : undefined;
@@ -30,7 +30,7 @@ it.for(["message", "interrupted", "shared-message"] as const)(
           ...(storePath ? { session: { store: storePath } } : {}),
         };
         setRuntimeConfigSnapshot(cfg);
-        const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
+        const database = openMaxAgentDatabase({ agentId: "main", path: storePath });
         const target = { agentId, sessionKey: `agent:${agentId}:dashboard:stable-root`, storePath };
         const runId = "stable-root-run";
         const childRunId = "stable-child-run";
@@ -53,7 +53,7 @@ it.for(["message", "interrupted", "shared-message"] as const)(
         database.db
           .prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
           .run(JSON.stringify(session), target.sessionKey);
-        runAurotroneStateWriteTransaction((stateDatabase) =>
+        runMaxStateWriteTransaction((stateDatabase) =>
           writeSubagentRunValuesInDatabase(
             stateDatabase,
             [
@@ -153,9 +153,9 @@ it.for(["message", "interrupted", "shared-message"] as const)(
             (event) =>
               isRecord(event) &&
               event.type === "custom_message" &&
-              event.customType === "aurotrone.system-note" &&
+              event.customType === "max.system-note" &&
               event.content ===
-                "Aurotrone did not deliver a background task's result. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.",
+                "Max did not deliver a background task's result. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.",
           );
           expect(notices).toHaveLength(1);
           expect(JSON.stringify(notices[0])).not.toContain(completion.resultText);

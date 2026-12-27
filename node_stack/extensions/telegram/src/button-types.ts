@@ -1,4 +1,4 @@
-import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { parseExecApprovalCommandText } from "max/plugin-sdk/approval-reply-runtime";
 import {
   agentControlText,
   legacyInteractiveReplyToPresentation,
@@ -9,11 +9,11 @@ import {
   resolveMessagePresentationButtonAction,
   type MessagePresentation,
   type MessagePresentationButton,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import {
   resolveAskUserQuestionOptionIndex,
   type AskUserQuestionOptionIndices,
-} from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/reply-payload";
 import {
   buildTelegramApprovalCallbackData,
   TELEGRAM_CALLBACK_DATA_MAX_BYTES,

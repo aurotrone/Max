@@ -1,14 +1,14 @@
 import {
   findNormalizedProviderValue as findNormalizedProviderValueCore,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import {
   normalizeBuiltInProviderModelId,
   normalizeConfiguredProviderCatalogModelRef,
   normalizeStaticProviderModelIdWithPolicies,
-} from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-model-id-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestModelIdNormalizationPolicies } from "../plugins/manifest-model-id-normalization.js";
 import { modelKey, stripRedundantProviderPrefix } from "../shared/model-key.js";
 import { resolveConfiguredSelfPrefixedModelId } from "./configured-provider-model.js";
@@ -21,7 +21,7 @@ import { normalizeProviderModelIdWithRuntime } from "./provider-model-normalizat
 
 const OPENROUTER_AUTO_COMPAT_ALIAS = "openrouter:auto";
 type ConfiguredModelRefNormalizeOptions = ModelRefNormalizeOptions & {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   allowShortenedConfiguredRef?: boolean;
 };
 

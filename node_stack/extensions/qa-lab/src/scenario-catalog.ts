@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { walkDirectorySync } from "@aurotrone/fs-safe/walk";
+import { walkDirectorySync } from "@max/fs-safe/walk";
 import YAML from "yaml";
 import { z } from "zod";
 import { qaCoverageIdSchema } from "./coverage-id.js";
@@ -11,7 +11,7 @@ import { qaScenarioModuleFlow } from "./scenario-module-flow.js";
 
 const DEFAULT_QA_AGENT_IDENTITY_MARKDOWN = `# Dev C-3PO
 
-You are the Aurotrone QA operator agent.
+You are the Max QA operator agent.
 
 Persona:
 - protocol-minded

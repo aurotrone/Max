@@ -1,10 +1,10 @@
 import { fileURLToPath } from "node:url";
-import { resolveRuntimeDependencyEntrypointUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveRuntimeDependencyEntrypointUrl } from "max/plugin-sdk/process-runtime";
 import {
   hasNonEmptyString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import parseArgs from "yargs-parser";
 import type {
   ChromeMcpOptionsInput,
@@ -75,7 +75,7 @@ export function normalizeChromeMcpOptions(
       : []),
     ...extraArgs,
   ];
-  const tmpDir = browserUrl ? resolvePreferredAurotroneTmpDir() : undefined;
+  const tmpDir = browserUrl ? resolvePreferredMaxTmpDir() : undefined;
   const tempEnv = tmpDir ? { TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir } : undefined;
   if (customCommand !== undefined) {
     return {

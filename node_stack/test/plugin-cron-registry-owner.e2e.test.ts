@@ -5,7 +5,7 @@ import path from "node:path";
 import { json } from "node:stream/consumers";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CronJob as CronJobView } from "../packages/gateway-protocol/src/schema/cron.types.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { acquireGatewayE2ePortBlock } from "../src/gateway/test-helpers.listener.js";
 import type { PluginSessionSchedulerJobHandle as ScheduledHandle } from "../src/plugins/host-hooks.js";
@@ -17,9 +17,9 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 
 const PLUGIN_ID = "cron-registry-owner-proof";
@@ -39,7 +39,7 @@ type MockModelServer = Awaited<ReturnType<typeof startMockModelServer>>;
 
 type ScheduleResult = { handle: ScheduledHandle | null };
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const portClaims: TestPortClaim[] = [];
 const cleanupDirs: string[] = [];
 const modelServers: MockModelServer[] = [];
@@ -159,7 +159,7 @@ it(
   "keeps recurring startup-plugin jobs through workspace registry churn",
   { timeout: E2E_TIMEOUT_MS },
   async () => {
-    const fixtureDir = await mkdtemp(path.join(tmpdir(), "aurotrone-cron-owner-e2e-"));
+    const fixtureDir = await mkdtemp(path.join(tmpdir(), "max-cron-owner-e2e-"));
     cleanupDirs.push(fixtureDir);
     const readyPath = path.join(fixtureDir, "cron-ready");
     const bundledRoot = path.join(fixtureDir, "bundled");
@@ -197,7 +197,7 @@ it(
           ...agentConfig(mainWorkspace),
           systemAgent: { agentId: "main" },
           modelPolicy: { allow: [modelRef] },
-          models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+          models: { [modelRef]: { agentRuntime: { id: "max" } } },
         },
         entries: { main: agentConfig(mainWorkspace), worker: agentConfig(workerWorkspace) },
       },
@@ -209,20 +209,20 @@ it(
         reasoning: false,
         toolProfile: "minimal",
       }).models,
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const claim = await acquireGatewayE2ePortBlock();
     portClaims.push(claim);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "plugin-cron-registry-owner",
       port: claim.port,
       config,
       env: {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-        AUROTRONE_SKIP_CRON: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_SKIP_CRON: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     instances.push(instance);
@@ -276,7 +276,7 @@ it(
       expect(await client.request("cron.status", {})).toMatchObject({
         enabled: true,
         storage: "sqlite",
-        sqlitePath: path.join(instance.stateDir, "state", "aurotrone.sqlite"),
+        sqlitePath: path.join(instance.stateDir, "state", "max.sqlite"),
       });
 
       const ownerId = await schedule("owner-survival", OWNER_FIRE);

@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { setAurotroneIdLinkOriginResolver } from "./aurotrone-id/auro-origin.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { setMaxIdLinkOriginResolver } from "./max-id/auro-origin.js";
 import { resolveUpdateNoticeDetails } from "./update-run-notice-links.js";
 
-afterEach(() => setAurotroneIdLinkOriginResolver(undefined));
+afterEach(() => setMaxIdLinkOriginResolver(undefined));
 
 describe("update notice links", () => {
   it("uses the deployed app path and only shares a usable external address", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: { publicOrigin: "https://gateway.example", controlUi: { basePath: "/operator/" } },
     };
     expect(resolveUpdateNoticeDetails(cfg, "internal").detailsUrl).toBe(
@@ -26,7 +26,7 @@ describe("update notice links", () => {
           .detailsUrl,
       ).toBeUndefined();
     }
-    setAurotroneIdLinkOriginResolver(() => "https://studio.auros.example");
+    setMaxIdLinkOriginResolver(() => "https://studio.auros.example");
     expect(resolveUpdateNoticeDetails(cfg, "channel").detailsUrl).toBe(
       "https://studio.auros.example/operator/settings/updates",
     );

@@ -5,7 +5,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createInertRuntime } from "../cli/test-runtime-mock.js";
 import { makeBackupResult } from "../infra/backup-create.test-support.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { backupCreateCommand } from "./backup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -37,8 +37,8 @@ describe("backupCreateCommand verification", () => {
     createBackupArchiveMock.mockReset();
     verifyBackupArchiveMock.mockReset();
     recordBackupRunOutcomeMock.mockReset();
-    vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("backup-verify-"));
-    const databasePath = resolveAurotroneStateSqlitePath();
+    vi.stubEnv("MAX_STATE_DIR", roots.make("backup-verify-"));
+    const databasePath = resolveMaxStateSqlitePath();
     mkdirSync(path.dirname(databasePath), { recursive: true });
     writeFileSync(databasePath, "", { flag: "wx" });
   });
@@ -54,16 +54,16 @@ describe("backupCreateCommand verification", () => {
             kind: "state",
             sourcePath: "/state",
             archivePath: "archive/state",
-            displayPath: "~/.aurotrone",
+            displayPath: "~/.max",
           },
         ],
         skipped: [
           {
             kind: "workspace",
             sourcePath: "/workspace",
-            displayPath: "~/Projects/aurotrone",
+            displayPath: "~/Projects/max",
             reason: "covered",
-            coveredBy: "~/.aurotrone",
+            coveredBy: "~/.max",
           },
         ],
       }),
@@ -72,12 +72,12 @@ describe("backupCreateCommand verification", () => {
     await backupCreateCommand(runtime);
     expect(runtime.log).toHaveBeenCalledExactlyOnceWith(
       [
-        "Backup archive: /tmp/aurotrone-backup.tar.gz",
+        "Backup archive: /tmp/max-backup.tar.gz",
         "Included 1 path:",
-        "- state: ~/.aurotrone",
+        "- state: ~/.max",
         "Skipped 1 path:",
-        "- workspace: ~/Projects/aurotrone (covered by ~/.aurotrone)",
-        "Created /tmp/aurotrone-backup.tar.gz",
+        "- workspace: ~/Projects/max (covered by ~/.max)",
+        "Created /tmp/max-backup.tar.gz",
         "Skipped 3 volatile files (live sessions, cron logs, queues, managed runtime paths, sockets, pid/tmp).",
         "Archive verification: passed",
       ].join("\n"),
@@ -88,7 +88,7 @@ describe("backupCreateCommand verification", () => {
     createBackupArchiveMock.mockResolvedValue(makeBackupResult({ verified: false }));
     verifyBackupArchiveMock.mockResolvedValue({
       ok: true,
-      archivePath: "/tmp/aurotrone-backup.tar.gz",
+      archivePath: "/tmp/max-backup.tar.gz",
     });
 
     const recording = createDeferred();
@@ -109,7 +109,7 @@ describe("backupCreateCommand verification", () => {
 
     expect(result.verified).toBe(true);
     expect(verifyBackupArchiveMock).toHaveBeenCalledExactlyOnceWith(
-      "/tmp/aurotrone-backup.tar.gz",
+      "/tmp/max-backup.tar.gz",
       [],
       expect.any(Function),
     );

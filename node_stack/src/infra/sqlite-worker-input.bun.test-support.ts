@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { SqliteWorkerBroker } from "./sqlite-worker-broker.js";
 import type { SqliteWorkerRequest } from "./sqlite-worker-contract.js";
 import type { FixtureOperations } from "./sqlite-worker-store.test-support.js";
@@ -13,7 +13,7 @@ import type { FixtureOperations } from "./sqlite-worker-store.test-support.js";
 assert.ok(process.versions.bun, "this regression must execute in Bun");
 const home = process.argv[2];
 assert.ok(home, "the fixture requires its private home directory");
-const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(home, "state") };
+const env = { ...process.env, MAX_STATE_DIR: path.join(home, "state") };
 const broker = new SqliteWorkerBroker();
 // oxlint-disable-next-line typescript/unbound-method -- call preserves the intercepted Worker receiver.
 const nativePost = Worker.prototype.postMessage;
@@ -33,7 +33,7 @@ Worker.prototype.postMessage = function (request: SqliteWorkerRequest, transfers
   return nativePost.call(this, request, transfers);
 };
 try {
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   await withAgentDatabaseMaintenanceLease({ env, processBound: true }, async (lease) => {
     lease.assertOwned();
   });
@@ -62,5 +62,5 @@ try {
 } finally {
   Worker.prototype.postMessage = nativePost;
   await broker.close();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 }

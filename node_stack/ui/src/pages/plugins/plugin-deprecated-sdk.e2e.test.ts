@@ -19,14 +19,14 @@ import {
 } from "./plugins.e2e.test-support.ts";
 
 const displayedNotice =
-  "Uses older Aurotrone APIs. Migration date: Oct 1, 2026. Check for a plugin update.";
+  "Uses older Max APIs. Migration date: Oct 1, 2026. Check for a plugin update.";
 
 const notice = {
   code: "deprecated-sdk-api",
   severity: "info",
   message: "SDK compatibility notice from the Gateway.",
   removalDate: "2026-10-01",
-  migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate",
+  migrationGuideUrl: "https://docs.max.ai/plugins/sdk-migration/how-to-migrate",
   apis: [
     {
       id: "cron-store-path:resolveCronStorePath",
@@ -60,7 +60,7 @@ describeControlUiE2e("Plugin SDK compatibility notice", () => {
       },
     });
     const artifactDir =
-      process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1"
+      process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1"
         ? createControlUiE2eArtifactDir("plugin-deprecated-sdk")
         : undefined;
     const capture = async (name: string, surface: Locator, elements: Locator[] = []) => {

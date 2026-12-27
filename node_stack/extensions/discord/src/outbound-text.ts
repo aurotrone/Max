@@ -1,5 +1,5 @@
-import type { MarkdownTableMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { MarkdownTableMode, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import { renderDiscordMarkdown } from "./markdown.js";
 import { rewriteDiscordKnownMentions } from "./mentions.js";
@@ -7,7 +7,7 @@ import { rewriteDiscordKnownMentions } from "./mentions.js";
 export function prepareDiscordOutboundText(
   text: string,
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     account: Pick<ResolvedDiscordAccount, "accountId" | "config">;
     tableMode?: MarkdownTableMode;
     textLimit?: number;

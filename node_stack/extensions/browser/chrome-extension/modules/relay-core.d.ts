@@ -1,4 +1,4 @@
-export const AUROTRONE_TAB_GROUP_TITLE: string;
+export const MAX_TAB_GROUP_TITLE: string;
 export const ACCESS_MODE_ALL: "all";
 export const ACCESS_MODE_SELECTED: "selected";
 export function parsePairingString(raw: unknown): {

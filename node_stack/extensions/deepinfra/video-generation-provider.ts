@@ -1,12 +1,12 @@
-import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { resolveGeneratedMediaMaxBytes } from "max/plugin-sdk/media-generation-runtime";
 import {
   detectMime,
   extensionForMime,
   mediaKindFromMime,
   normalizeMimeType,
-} from "aurotrone/plugin-sdk/media-mime";
-import { canonicalizeBase64, estimateBase64DecodedBytes } from "aurotrone/plugin-sdk/media-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/media-mime";
+import { canonicalizeBase64, estimateBase64DecodedBytes } from "max/plugin-sdk/media-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   pollProviderOperationJson,
@@ -14,15 +14,15 @@ import {
   resolveProviderApiKeyHttpRequestConfig,
   resolveProviderOperationTimeoutMs,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   asSafeIntegerInRange,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type {
   GeneratedVideoAsset,
   VideoGenerationProvider,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import {
   DEEPINFRA_BASE_URL,
   DEEPINFRA_VIDEO_FALLBACK_MODELS,
@@ -129,7 +129,7 @@ export function buildDeepInfraVideoGenerationProvider(options?: {
       );
       if (configuredBaseUrl.includes("/v1/inference")) {
         throw new Error(
-          'DeepInfra video generation requires an OpenAI-compatible endpoint, but models.providers.deepinfra.baseUrl targets the retired native /v1/inference surface. Run "aurotrone doctor --fix" (api.deepinfra.com migrates automatically; custom hosts must set baseUrl to an OpenAI-compatible videos endpoint).',
+          'DeepInfra video generation requires an OpenAI-compatible endpoint, but models.providers.deepinfra.baseUrl targets the retired native /v1/inference surface. Run "max doctor --fix" (api.deepinfra.com migrates automatically; custom hosts must set baseUrl to an OpenAI-compatible videos endpoint).',
         );
       }
       const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =

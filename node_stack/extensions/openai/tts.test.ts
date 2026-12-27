@@ -1,17 +1,17 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   createDebugProxyCaptureReaderAsync,
   finalizeDebugProxyCaptureAsync,
   initializeDebugProxyCaptureAsync,
-} from "aurotrone/plugin-sdk/proxy-capture";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/proxy-capture";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async ({
     url,
     init,
@@ -48,10 +48,10 @@ async function synthesize(
 
 describe("openai tts", () => {
   const originalFetch = globalThis.fetch;
-  let openAuroState: AurotroneTestState;
+  let openAuroState: MaxTestState;
 
   beforeEach(async () => {
-    openAuroState = await createAurotroneTestState({
+    openAuroState = await createMaxTestState({
       layout: "state-only",
       prefix: "openai-tts-capture-",
     });
@@ -67,8 +67,8 @@ describe("openai tts", () => {
   const proxyReset = installDebugProxyTestResetHooks();
 
   describe("speech provider diagnostics", () => {
-    it("adds Aurotrone attribution headers to native OpenAI speech requests", async () => {
-      vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+    it("adds Max attribution headers to native OpenAI speech requests", async () => {
+      vi.stubEnv("MAX_VERSION", "2026.3.22");
       const fetchMock = vi.fn<typeof fetch>(
         async (_url, _init) => new Response(Buffer.from("audio-bytes"), { status: 200 }),
       );
@@ -80,9 +80,9 @@ describe("openai tts", () => {
       const init = expectDefined(initValue, "fetch init");
       const headers = init?.headers as Record<string, string> | undefined;
       expect(url).toBe("https://api.openai.com/v1/audio/speech");
-      expect(headers?.originator).toBe("aurotrone");
+      expect(headers?.originator).toBe("max");
       expect(headers?.version).toBe("2026.3.22");
-      expect(headers?.["User-Agent"]).toBe("aurotrone/2026.3.22");
+      expect(headers?.["User-Agent"]).toBe("max/2026.3.22");
     });
 
     it("sends instructions to custom OpenAI-compatible endpoints", async () => {
@@ -255,8 +255,8 @@ describe("openai tts", () => {
 
     it("records TTS exchanges in debug proxy capture mode", async () => {
       proxyReset.captureProxyEnv();
-      process.env.AUROTRONE_DEBUG_PROXY_ENABLED = "1";
-      process.env.AUROTRONE_DEBUG_PROXY_SESSION_ID = "tts-session";
+      process.env.MAX_DEBUG_PROXY_ENABLED = "1";
+      process.env.MAX_DEBUG_PROXY_SESSION_ID = "tts-session";
 
       globalThis.fetch = vi
         .fn<typeof fetch>()
@@ -277,8 +277,8 @@ describe("openai tts", () => {
 
     it("does not double-capture TTS exchanges when the global fetch patch is installed", async () => {
       proxyReset.captureProxyEnv();
-      process.env.AUROTRONE_DEBUG_PROXY_ENABLED = "1";
-      process.env.AUROTRONE_DEBUG_PROXY_SESSION_ID = "tts-patched-session";
+      process.env.MAX_DEBUG_PROXY_ENABLED = "1";
+      process.env.MAX_DEBUG_PROXY_SESSION_ID = "tts-patched-session";
 
       globalThis.fetch = vi
         .fn<typeof fetch>()

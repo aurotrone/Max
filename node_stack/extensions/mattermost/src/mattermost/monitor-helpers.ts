@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 
 function buildMattermostBotMentionPattern(username: string): string {
   return `(?<![a-z0-9_])@${escapeRegExp(username)}(?![a-z0-9_]|[.:-]+[a-z0-9_])`;

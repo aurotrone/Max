@@ -1,9 +1,9 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeChatType } from "../channels/chat-type.js";
 import { resolveLegacyConversationToolPolicy } from "../channels/inbound-event/legacy-tool-policy.js";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
 import type { SessionConversationScope } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import { normalizeInputProvenance } from "../sessions/input-provenance.js";
 import {
@@ -94,7 +94,7 @@ type RequesterToolPolicyParams = {
   toolPolicyCeilingOrigin?: RequesterOrigin;
   conversationId?: string | null;
   chatType?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   subagentSessionKey?: string;

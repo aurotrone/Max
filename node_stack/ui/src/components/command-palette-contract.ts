@@ -3,7 +3,7 @@ import type { ChatAttachment } from "../lib/chat/chat-types.ts";
 import { matchesShortcutCombo } from "../lib/keyboard-shortcut-contract.ts";
 
 export const COMMAND_PALETTE_DIALOG_STYLE =
-  "--aurotrone-modal-width: min(740px, calc(100vw - 32px));";
+  "--max-modal-width: min(740px, calc(100vw - 32px));";
 
 export type CommandPaletteMode = "search" | "compose";
 
@@ -23,8 +23,8 @@ export type CommandPaletteOpenInput = CommandPaletteInputSnapshot & {
 
 export type CommandPaletteInputHandoff = () => CommandPaletteOpenInput | undefined;
 
-export const COMMAND_PALETTE_TARGET_EVENT = "aurotrone-command-palette-target";
-export const COMMAND_PALETTE_OPEN_EVENT = "aurotrone:command-palette-open";
+export const COMMAND_PALETTE_TARGET_EVENT = "max-command-palette-target";
+export const COMMAND_PALETTE_OPEN_EVENT = "max:command-palette-open";
 
 type CommandPaletteOpenDetail = { attachments: readonly ChatAttachment[] };
 
@@ -45,7 +45,7 @@ export function commandPaletteOpenAttachments(event: Event | undefined): readonl
     ? detail.attachments
     : [];
 }
-export const SHELL_NAV_DRAWER_TOGGLE_EVENT = "aurotrone:shell-nav-drawer-toggle";
+export const SHELL_NAV_DRAWER_TOGGLE_EVENT = "max:shell-nav-drawer-toggle";
 
 export type ShellNavDrawerToggleDetail = {
   trigger: HTMLElement;

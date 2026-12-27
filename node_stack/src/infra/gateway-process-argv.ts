@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import {
   isBunRuntime,
   isNodeRuntime,
@@ -20,7 +20,7 @@ function normalizeProcArg(arg: string): string {
 }
 
 const ENTRY_CANDIDATES = [
-  "aurotrone.mjs",
+  "max.mjs",
   "dist/index.js",
   "dist/entry.js",
   "scripts/run-node.mjs",
@@ -34,13 +34,13 @@ export function referencesRetainedArtifact(value: string): boolean {
     .some(
       (part) =>
         isLegacyPluginSourceCaptureName(part) ||
-        /^aurotrone-update-runtime-[A-Za-z0-9]{6}$/u.test(part),
+        /^max-update-runtime-[A-Za-z0-9]{6}$/u.test(part),
     );
 }
 
-export type AurotroneArgvClassification =
+export type MaxArgvClassification =
   | {
-      kind: "aurotrone";
+      kind: "max";
       entryIndex?: number;
       packageIdentity?: { root: string; entrypoint: string };
       artifactPath?: string;
@@ -162,12 +162,12 @@ export function readProcessWorkingDirectories(pids: readonly number[]): Map<numb
 function classifyEntrypoint(
   args: string[],
   opts: ClassificationOptions = {},
-): AurotroneArgvClassification {
+): MaxArgvClassification {
   const exe = normalizeProcArg(args[0] ?? "").replace(/\.(bat|cmd|exe)$/i, "");
-  if (!opts.requirePackageIdentity && (exe.endsWith("/aurotrone") || exe === "aurotrone")) {
-    return { kind: "aurotrone", entryIndex: 0 };
+  if (!opts.requirePackageIdentity && (exe.endsWith("/max") || exe === "max")) {
+    return { kind: "max", entryIndex: 0 };
   }
-  const entryIndex = /(?:^|\/)aurotrone\.mjs$/.test(exe)
+  const entryIndex = /(?:^|\/)max\.mjs$/.test(exe)
     ? 0
     : resolveRuntimeScriptPosition(args).position;
   if (typeof entryIndex !== "number") {
@@ -195,29 +195,29 @@ function classifyEntrypoint(
     }
     const task = pkg.kind === "package" ? pkg.scripts[script] : undefined;
     if (typeof task === "string" && task.trim()) {
-      return pkg.kind === "package" && pkg.name === "aurotrone"
-        ? { kind: "aurotrone" }
+      return pkg.kind === "package" && pkg.name === "max"
+        ? { kind: "max" }
         : { kind: "other" };
     }
   }
-  const identity = classifyAurotroneEntrypointPath(script, opts);
-  return identity.kind === "aurotrone" ? { ...identity, entryIndex } : identity;
+  const identity = classifyMaxEntrypointPath(script, opts);
+  return identity.kind === "max" ? { ...identity, entryIndex } : identity;
 }
 
-export function classifyAurotroneEntrypointPath(
+export function classifyMaxEntrypointPath(
   script: string,
   opts: Pick<
     ClassificationOptions,
     "cwd" | "pid" | "additionalEntrypoints" | "requirePackageIdentity" | "inspectPackage"
   > = {},
-): AurotroneArgvClassification {
+): MaxArgvClassification {
   const normalized = normalizeProcArg(script);
   if (
     !opts.requirePackageIdentity &&
     !opts.inspectPackage &&
-    /(?:^|\/)aurotrone\.mjs$/.test(normalized)
+    /(?:^|\/)max\.mjs$/.test(normalized)
   ) {
-    return { kind: "aurotrone" };
+    return { kind: "max" };
   }
   const entrypoints = [...ENTRY_CANDIDATES, ...(opts.additionalEntrypoints ?? [])];
   let scriptPath = script;
@@ -241,7 +241,7 @@ export function classifyAurotroneEntrypointPath(
       !opts.requirePackageIdentity &&
       referencesRetainedArtifact(resolved)
     ) {
-      return { kind: "aurotrone", artifactPath: resolved };
+      return { kind: "max", artifactPath: resolved };
     }
     const stat =
       opts.requirePackageIdentity || opts.inspectPackage ? fs.statSync(resolved) : undefined;
@@ -257,8 +257,8 @@ export function classifyAurotroneEntrypointPath(
     return { kind: "unclassified", cause: "script", reason: "could not resolve script" };
   }
   const resolvedNormalized = normalizeProcArg(resolved);
-  if (!opts.requirePackageIdentity && /(?:^|\/)aurotrone\.mjs$/.test(normalized)) {
-    return { kind: "aurotrone" };
+  if (!opts.requirePackageIdentity && /(?:^|\/)max\.mjs$/.test(normalized)) {
+    return { kind: "max" };
   }
   const entry = directory
     ? undefined
@@ -278,9 +278,9 @@ export function classifyAurotroneEntrypointPath(
   if (identity.kind === "unknown") {
     return { kind: "unclassified", cause: "package-identity", reason: identity.reason };
   }
-  return identity.kind === "package" && identity.name === "aurotrone"
+  return identity.kind === "package" && identity.name === "max"
     ? {
-        kind: "aurotrone",
+        kind: "max",
         ...(opts.requirePackageIdentity
           ? { packageIdentity: { root: path.resolve(root), entrypoint: resolved } }
           : {}),
@@ -292,10 +292,10 @@ export function parseProcCmdline(raw: string): string[] {
   return normalizeStringEntries(raw.split("\0"));
 }
 
-export function classifyAurotroneArgv(
+export function classifyMaxArgv(
   args: string[],
   opts: ClassificationOptions = {},
-): AurotroneArgvClassification {
+): MaxArgvClassification {
   const { command, owner, pid, port } = opts;
   if (
     !opts.requirePackageIdentity &&
@@ -304,21 +304,21 @@ export function classifyAurotroneArgv(
     owner?.state === "live" &&
     (port === undefined || owner.port === port)
   ) {
-    return { kind: "aurotrone" };
+    return { kind: "max" };
   }
   const executable =
     normalizeProcArg(args[0] ?? "")
       .split("/")
       .at(-1)
       ?.replace(/\.(exe|cmd|bat)$/, "") ?? "";
-  if (!opts.requirePackageIdentity && /^aurotrone-[a-z0-9-]+$/.test(executable)) {
-    return !command || executable === `aurotrone-${command}`
-      ? { kind: "aurotrone" }
+  if (!opts.requirePackageIdentity && /^max-[a-z0-9-]+$/.test(executable)) {
+    return !command || executable === `max-${command}`
+      ? { kind: "max" }
       : { kind: "other" };
   }
   const identity = classifyEntrypoint(args, opts);
   if (command) {
-    return identity.kind === "aurotrone" &&
+    return identity.kind === "max" &&
       normalizeProcArg(
         getRootOptionAwareCommandPath(["node", ...args.slice(identity.entryIndex)], 1)[0] ?? "",
       ) !== command
@@ -326,13 +326,13 @@ export function classifyAurotroneArgv(
       : identity;
   }
   if (
-    identity.kind === "aurotrone" ||
+    identity.kind === "max" ||
     (!opts.requirePackageIdentity &&
       args.some((arg) =>
         arg.replaceAll("\\", "/").split("/").some(isLegacyPluginSourceCaptureName),
       ))
   ) {
-    return identity.kind === "aurotrone" ? identity : { kind: "aurotrone" };
+    return identity.kind === "max" ? identity : { kind: "max" };
   }
   if (opts.serviceMarkerUnavailable && !opts.requirePackageIdentity) {
     return {
@@ -351,8 +351,8 @@ export function classifyAurotroneArgv(
       marker = fs
         .readFileSync(`/proc/${pid}/environ`, "utf8")
         .split("\0")
-        .find((entry) => entry.startsWith("AUROTRONE_SERVICE_MARKER="))
-        ?.slice("AUROTRONE_SERVICE_MARKER=".length);
+        .find((entry) => entry.startsWith("MAX_SERVICE_MARKER="))
+        ?.slice("MAX_SERVICE_MARKER=".length);
     } catch (error) {
       return {
         kind: "unclassified",
@@ -361,5 +361,5 @@ export function classifyAurotroneArgv(
       };
     }
   }
-  return !opts.requirePackageIdentity && marker === "aurotrone" ? { kind: "aurotrone" } : identity;
+  return !opts.requirePackageIdentity && marker === "max" ? { kind: "max" } : identity;
 }

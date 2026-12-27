@@ -1,7 +1,7 @@
 import {
   createChannelCommandSource,
   projectChannelCommandText,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import { describe, expect, it } from "vitest";
 import { parseFeishuMarkdown } from "./markdown.js";
 import { normalizeFeishuMentionSource } from "./mention.js";

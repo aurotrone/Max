@@ -4,8 +4,8 @@ import path from "node:path";
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { openUrlPrivately } from "./browser-handoff.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
-import * as tmpRoot from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
+import * as tmpRoot from "./tmp-max-dir.js";
 import * as windowsPrivate from "./windows-private-directory.js";
 
 const { openLocalFileMock } = vi.hoisted(() => ({
@@ -43,8 +43,8 @@ it.each([undefined, { browserCommand: ["fixture-browser"] }])(
 
     const dir = path.dirname(file);
     const dirStat = await fs.stat(dir);
-    expect(path.dirname(dir)).toBe(path.resolve(resolvePreferredAurotroneTmpDir()));
-    expect(path.basename(dir)).toMatch(/^aurotrone-browser-handoff-/);
+    expect(path.dirname(dir)).toBe(path.resolve(resolvePreferredMaxTmpDir()));
+    expect(path.basename(dir)).toMatch(/^max-browser-handoff-/);
     if (process.platform !== "win32") {
       expect((dirStat.mode & 0o777).toString(8)).toBe("700");
       const fileStat = await fs.stat(file);
@@ -56,13 +56,13 @@ it.each([undefined, { browserCommand: ["fixture-browser"] }])(
     expect(content).toContain(`location.replace(${JSON.stringify(normalized)})`);
     expect(content).not.toContain('a"b<c>');
     const document = JSDOM.fragment(content);
-    expect(document.querySelector("h1")?.textContent).toBe("Opening Aurotrone");
+    expect(document.querySelector("h1")?.textContent).toBe("Opening Max");
     expect(document.querySelector('header [role="img"]')?.getAttribute("aria-label")).toBe(
-      "Aurotrone",
+      "Max",
     );
     expect(document.querySelector('h1 [aria-hidden="true"] svg')).not.toBeNull();
     expect(document.querySelector("main a")?.getAttribute("href")).toBe(normalized);
-    expect(document.querySelector("main a")?.textContent).toBe("continue to Aurotrone");
+    expect(document.querySelector("main a")?.textContent).toBe("continue to Max");
     expect(document.querySelectorAll("[src], link")).toHaveLength(0);
   },
 );
@@ -82,8 +82,8 @@ it.runIf(process.platform !== "win32")(
         const close = () => fsSync.closeSync(fd);
         return { fd, close, [Symbol.dispose]: close };
       });
-    const root = resolvePreferredAurotroneTmpDir();
-    using tmp = vi.spyOn(tmpRoot, "resolvePreferredAurotroneTmpDir");
+    const root = resolvePreferredMaxTmpDir();
+    using tmp = vi.spyOn(tmpRoot, "resolvePreferredMaxTmpDir");
     tmp.mockReturnValue(root);
     using _ = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     await expect(openUrlPrivately(targetUrl)).resolves.toBe(true);

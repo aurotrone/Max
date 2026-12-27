@@ -63,7 +63,7 @@ describe("pre-auth bootstrap-token rate limit", () => {
             await attemptForgedBootstrap(
               port,
               path.join(
-                tempDirs.make("aurotrone-preauth-bootstrap-"),
+                tempDirs.make("max-preauth-bootstrap-"),
                 "client",
                 "credentials.sqlite",
               ),

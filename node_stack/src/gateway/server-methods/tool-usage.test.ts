@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 import { toolUsageHandlers } from "./tool-usage.js";
@@ -21,7 +21,7 @@ vi.mock("../../agents/tools-effective-inventory.js", () => ({
   resolveEffectiveToolInventory: mocks.inventory,
 }));
 const now = Date.UTC(2026, 10, 10);
-const config: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
+const config: MaxConfig = { agents: { entries: { main: {}, work: {} } } };
 
 beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(now);
@@ -58,8 +58,8 @@ async function invoke(method: string, params: Record<string, unknown>) {
 it("reports current decayed top scores independently of stored row order", async () => {
   mocks.read.mockResolvedValue({
     rows: [
-      { toolId: "aurotrone:core:read", score: 4, updatedAt: now - 14 * 86_400_000 },
-      { toolId: "aurotrone:memory:remember", score: 3, updatedAt: now },
+      { toolId: "max:core:read", score: 4, updatedAt: now - 14 * 86_400_000 },
+      { toolId: "max:memory:remember", score: 3, updatedAt: now },
     ],
     lastImportAt: now - 100,
   });
@@ -71,7 +71,7 @@ it("reports current decayed top scores independently of stored row order", async
       enabled: false,
       rowCount: 2,
       lastImportAt: now - 100,
-      top: [{ toolId: "aurotrone:memory:remember", score: 3, updatedAt: now }],
+      top: [{ toolId: "max:memory:remember", score: 3, updatedAt: now }],
     }),
   );
 });
@@ -81,7 +81,7 @@ it("omits inventory MCP rows that do not name their server and passes live autho
   expect(mocks.inventory).toHaveBeenCalledWith({
     cfg: config,
     agentId: "work",
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
   });
   expect(mocks.import).toHaveBeenCalledWith({
     agentId: "work",
@@ -89,8 +89,8 @@ it("omits inventory MCP rows that do not name their server and passes live autho
     sinceDays: 90,
     dryRun: true,
     catalog: [
-      { id: "aurotrone:core:read", name: "read" },
-      { id: "aurotrone:memory:remember", name: "remember" },
+      { id: "max:core:read", name: "read" },
+      { id: "max:memory:remember", name: "remember" },
     ],
     assertCurrent: expect.any(Function),
   });

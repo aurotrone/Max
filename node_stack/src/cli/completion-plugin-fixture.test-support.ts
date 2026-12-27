@@ -4,16 +4,16 @@ import { writeFixtureJson } from "./cli-fixtures.test-support.js";
 
 export async function writeCompletionPluginFixture(root: string) {
   const pluginDir = path.join(root, "plugin");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const marker = path.join(root, "action.json");
   await fs.mkdir(pluginDir);
   await writeFixtureJson(path.join(pluginDir, "package.json"), {
     name: "completion-options-fixture",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+  await writeFixtureJson(path.join(pluginDir, "max.plugin.json"), {
     id: "completion-options-fixture",
     configSchema: { type: "object" },
   });
@@ -55,11 +55,11 @@ export default function register(api) {
       ESBUILD_WORKER_THREADS: process.env.ESBUILD_WORKER_THREADS,
       HOME: root,
       USERPROFILE: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_CONFIG_PATH: configPath,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_HOME: root,
+      MAX_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_NO_RESPAWN: "1",
       NODE_DISABLE_COMPILE_CACHE: "1",
       NO_COLOR: "1",
     },

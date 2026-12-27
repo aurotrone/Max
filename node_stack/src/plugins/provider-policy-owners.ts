@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import type { PluginManifestRecord } from "./manifest-registry.types.js";
 import type { ProviderPolicyOwnerIndex } from "./plugin-cache-metadata.js";
 import {

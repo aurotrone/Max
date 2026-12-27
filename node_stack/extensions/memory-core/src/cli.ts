@@ -1,14 +1,14 @@
 import type { Command } from "commander";
-import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "max/plugin-sdk/cli-state-owner";
 import {
   formatDocsLink,
   formatHelpExamples,
   theme,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+} from "max/plugin-sdk/memory-core-host-runtime-cli";
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import type {
   MemoryCommandOptions,
   MemoryForgetCommandOptions,
@@ -83,24 +83,24 @@ export function registerMemoryCli(program: Command, hostOptions?: MemoryCoreRunt
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone memory status", "Show index and provider status."],
-          ["aurotrone memory status --deep", "Check embedding provider readiness."],
-          ["aurotrone memory index --force", "Force a full reindex."],
-          ['aurotrone memory search "meeting notes"', "Quick search using positional query."],
+          ["max memory status", "Show index and provider status."],
+          ["max memory status --deep", "Check embedding provider readiness."],
+          ["max memory index --force", "Force a full reindex."],
+          ['max memory search "meeting notes"', "Quick search using positional query."],
           [
-            'aurotrone memory search --query "deployment" --max-results 20',
+            'max memory search --query "deployment" --max-results 20',
             "Limit results for focused troubleshooting.",
           ],
           [
-            "aurotrone memory forget --hook-source gmail --dry-run",
+            "max memory forget --hook-source gmail --dry-run",
             "Preview deletion of memories derived from matching sessions.",
           ],
           [
-            "aurotrone memory session-backfill --agent main --from 2026-01-01",
+            "max memory session-backfill --agent main --from 2026-01-01",
             "Preview trusted session excerpts.",
           ],
-          ["aurotrone memory status --json", "Output machine-readable JSON (good for scripts)."],
-        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/memory", "docs.aurotrone.ai/cli/memory")}\n`,
+          ["max memory status --json", "Output machine-readable JSON (good for scripts)."],
+        ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/memory", "docs.max.ai/cli/memory")}\n`,
     );
 
   const agentCommand = (name: string, description: string, allAgents = false) =>

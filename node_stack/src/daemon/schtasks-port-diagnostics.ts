@@ -1,4 +1,4 @@
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { inspectPortUsage } from "../infra/ports-inspect.js";
 import type { PortUsageStatus } from "../infra/ports-types.js";
 import { parseWindowsNativeCommandLine } from "../process/windows-command-line.js";
@@ -19,9 +19,9 @@ export async function describeUnverifiedPortListeners(
     const pid = typeof listener.pid === "number" ? listener.pid : null;
     const argv = listener.commandLine ? parseWindowsNativeCommandLine(listener.commandLine) : null;
     const identity = argv
-      ? classifyAurotroneArgv(argv, { command: "gateway" }).kind === "aurotrone"
-        ? "aurotrone gateway"
-        : "not an aurotrone gateway"
+      ? classifyMaxArgv(argv, { command: "gateway" }).kind === "max"
+        ? "max gateway"
+        : "not an max gateway"
       : "argv unavailable";
     const name = listener.command ?? "unknown";
     return pid ? `pid ${pid} (${name}, ${identity})` : `${name} (${identity})`;
@@ -55,7 +55,7 @@ export async function waitForGatewayPortRelease(
     }
     if (status === "unknown") {
       throw new Error(
-        `gateway port ${port} release is inconclusive after five seconds; run "aurotrone gateway status --deep" to inspect the listener.`,
+        `gateway port ${port} release is inconclusive after five seconds; run "max gateway status --deep" to inspect the listener.`,
       );
     }
     return false;

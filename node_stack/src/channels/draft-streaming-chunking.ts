@@ -1,5 +1,5 @@
 import { resolveTextChunkLimit } from "../auto-reply/chunk.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import type { ChannelId } from "./plugins/types.core.js";
@@ -19,7 +19,7 @@ type ChannelDraftStreamingConfig = StreamingCompatEntry & {
 };
 
 export function resolveChannelDraftStreamingChunking(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   channelId: ChannelId,
   accountId: string | null | undefined,
   opts: { fallbackLimit: number },

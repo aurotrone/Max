@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import type { ConversationRef } from "./session-binding.types.js";
 
@@ -42,7 +42,7 @@ export function buildChannelAccountKey(params: { channel: string; accountId: str
   return `${normalizeLowercaseStringOrEmpty(params.channel)}:${normalizeAccountId(params.accountId)}`;
 }
 
-const INSPECTED_CONVERSATION = Symbol.for("aurotrone.sessionBinding.inspectedConversation");
+const INSPECTED_CONVERSATION = Symbol.for("max.sessionBinding.inspectedConversation");
 type ScopedBindingInspection = {
   status: "available" | "unavailable";
   [INSPECTED_CONVERSATION]?: Readonly<ConversationRef>;

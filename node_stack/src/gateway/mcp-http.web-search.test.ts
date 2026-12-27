@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as grants from "./mcp-grant-store.js";
 import { closeMcpLoopbackServer } from "./mcp-http.js";
 import * as mcp from "./mcp-http.test-support.js";
@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
   beforeTool: vi.fn(async ({ params }: { params: unknown }) => ({ blocked: false, params })),
 }));
 // mock-isolation: Exercise real MCP grants and policy with inert search and message tools.
-vi.mock("../agents/aurotrone-tools.js", () => ({
-  createAurotroneToolsAsync: async () =>
+vi.mock("../agents/max-tools.js", () => ({
+  createMaxToolsAsync: async () =>
     ["web_search", "message"].map((name) => ({
       name,
       label: name,
@@ -30,8 +30,8 @@ vi.mock("../agents/agent-tools.before-tool-call.js", () => ({
 }));
 
 it("keeps private search denial, callable sibling tools, and live grant revocation on the real HTTP boundary", async () => {
-  await withAurotroneTestState({ layout: "split", prefix: "mcp-search-denial-" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ layout: "split", prefix: "mcp-search-denial-" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
       plugins: { enabled: false },
       tools: { allow: ["web_search", "message"] },
@@ -69,8 +69,8 @@ it("keeps private search denial, callable sibling tools, and live grant revocati
               token: active.grant.token,
               signal: controller.signal,
               headers: mcp.jsonHeaders({
-                "x-aurotrone-cli-capture-key": active.capture.captureKey,
-                "x-aurotrone-web-search-disabled": "false",
+                "x-max-cli-capture-key": active.capture.captureKey,
+                "x-max-web-search-disabled": "false",
               }),
               body: name ? mcp.mcpToolCallBody(name) : mcp.mcpToolsListBody(),
             })

@@ -83,7 +83,7 @@ describe("repository project admission", () => {
     recipeMode = "100755";
     truncated = false;
     unavailable = false;
-    rootEntries = [{ path: ".aurotrone", type: "tree", mode: "040000", sha: setupTree }];
+    rootEntries = [{ path: ".max", type: "tree", mode: "040000", sha: setupTree }];
     blobs = {};
     mocks.captureAgentLifecycleBinding.mockReset().mockResolvedValue(agent);
     mocks.prepareGitPack.mockReset().mockResolvedValue("/synthetic/source.pack");
@@ -319,9 +319,9 @@ describe("repository project admission", () => {
           recipe: {
             source: "script",
             identity: "e".repeat(40),
-            inputs: { ".aurotrone/worktree-setup.sh": "e".repeat(40) },
+            inputs: { ".max/worktree-setup.sh": "e".repeat(40) },
             env: {},
-            onCreate: ["./.aurotrone/worktree-setup.sh"],
+            onCreate: ["./.max/worktree-setup.sh"],
           },
         }),
       }),

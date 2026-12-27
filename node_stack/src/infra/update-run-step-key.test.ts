@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { buildUpdateRestartSentinelPayload } from "./update-restart-sentinel-payload.js";
 import { createUpdateRun, getUpdateRun, recordUpdateRunStep } from "./update-run-ledger.js";
 import { updateRunStepsFromResultStep } from "./update-run-step.js";
 import type { UpdateRunResult } from "./update-runner-types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(closeAurotroneStateDatabaseForTest);
+afterEach(closeMaxStateDatabaseForTest);
 
 it.each([
   ["package-install", "global update"],
@@ -18,7 +18,7 @@ it.each([
   ["git-target-inspection-fetch", "git target inspection fetch"],
   ["git-import-admitted-target", "git import admitted target"],
 ])("preserves released ledger/sentinel joins for %s", async (name, releasedName) => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("released-step-key-") } };
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("released-step-key-") } };
   const run = createUpdateRun({ trigger: "cli" }, options);
   recordUpdateRunStep(run.runId, { step: name, status: "in_progress", startedAtMs: 1 }, options);
   const step = {
@@ -56,7 +56,7 @@ it.each([
 });
 
 it("retains bounded informational diagnostics without warnings or raw process output", () => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("update-diagnostics-") } };
+  const options = { env: { MAX_STATE_DIR: tempDirs.make("update-diagnostics-") } };
   const run = createUpdateRun({ trigger: "cli" }, options);
   const diagnostics = ["Snapshot needs 18 GiB.", "SQLite family: 3.6 GiB.", "x".repeat(2048)];
   for (const receipt of updateRunStepsFromResultStep({

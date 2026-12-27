@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { copyFileSync, renameSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi, type MockInstance } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -13,10 +13,10 @@ import { openSqliteReadOnlyDatabase as openReadonly } from "../infra/sqlite-snap
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { writeSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { registerAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { registerMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { persistAgentSchemaMetadata } from "../state/max-agent-db-metadata-write.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { loadPersistedAuthProfileStore as loadStore } from "./auth-profiles/persisted.js";
 import {
   clearRuntimeAuthProfileStoreSnapshots as clearSnapshots,
@@ -73,7 +73,7 @@ function readRows(pathname: string) {
 function writerFixture() {
   const dbPath = path.join(tempDirs.make("auth-schema-"), "agent.sqlite");
   const writer = nodeSqlite.openNodeSqliteDatabase(dbPath);
-  registerAurotroneAgentDatabaseIdentity(writer, dbPath);
+  registerMaxAgentDatabaseIdentity(writer, dbPath);
   writer.exec(storeSchema);
   admitSqliteSchema(writer);
   return {
@@ -112,12 +112,12 @@ function withReaders(
   run: (agentDir: string, open: MockInstance<typeof nodeSqlite.openNodeSqliteDatabase>) => void,
   sibling = false,
 ) {
-  return withAgentDirEnv("aurotrone-auth-readers-", (agentDir) => {
+  return withAgentDirEnv("max-auth-readers-", (agentDir) => {
     saveAuthProfileStore(apiKeyStore("qa-main"), agentDir);
     if (sibling) {
       saveAuthProfileStore(apiKeyStore("qa-sibling"), `${agentDir}-sibling`);
     }
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     clearSnapshots();
     using open = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
     try {
@@ -214,7 +214,7 @@ it("reuses sealed format after final pool close and rejects a replacement file",
     copyFileSync(pathname, replacement);
     {
       using database = new DatabaseSync(replacement);
-      database.exec(`PRAGMA user_version=${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`);
+      database.exec(`PRAGMA user_version=${MAX_AGENT_SCHEMA_VERSION + 1}`);
     }
     renameSync(replacement, pathname);
     observed.queries.length = 0;
@@ -233,7 +233,7 @@ it.each([
   async ({ raised, projected }) => {
     await withReaders((agentDir) => {
       const pathname = databasePath(agentDir);
-      const version = AUROTRONE_AGENT_SCHEMA_VERSION + 1;
+      const version = MAX_AGENT_SCHEMA_VERSION + 1;
       {
         using writer = nodeSqlite.openNodeSqliteDatabase(pathname);
         runSqliteImmediateTransactionSync(writer, () => {
@@ -242,7 +242,7 @@ it.each([
             writer,
             "main",
             version,
-            raised ? version : AUROTRONE_AGENT_SCHEMA_VERSION,
+            raised ? version : MAX_AGENT_SCHEMA_VERSION,
           );
         });
       }
@@ -402,14 +402,14 @@ it.each(["unscoped", "root"] as const)("retains readers when a %s close fails", 
 });
 
 it("retains failed admission handles without opening more readers until cleanup succeeds", async () => {
-  await withAgentDirEnv("aurotrone-auth-reader-admission-", (agentDir) => {
+  await withAgentDirEnv("max-auth-reader-admission-", (agentDir) => {
     const agentDirs = Array.from({ length: 66 }, (_, index) =>
       path.join(path.dirname(path.dirname(agentDir)), `reader-${index}`, "agent"),
     );
     for (const directory of agentDirs) {
       saveAuthProfileStore(apiKeyStore("qa-synthetic"), directory);
     }
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     clearSnapshots();
     const openDatabase = nodeSqlite.openNodeSqliteDatabase;
     const openSpy = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");

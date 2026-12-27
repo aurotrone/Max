@@ -2,7 +2,7 @@ import {
   asFiniteNumber,
   asOptionalObjectRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export const ACPX_PROCESS_LEASE_NAMESPACE = "process-leases";
 export const ACPX_PROCESS_LEASE_MAX_ENTRIES = 4096;

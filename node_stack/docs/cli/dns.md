@@ -1,14 +1,14 @@
 ---
-summary: "CLI reference for `aurotrone dns` (wide-area discovery helpers)"
+summary: "CLI reference for `max dns` (wide-area discovery helpers)"
 read_when:
   - You want wide-area discovery (DNS-SD) via Tailscale + CoreDNS
-  - You're setting up split DNS for a custom discovery domain (example: aurotrone.internal)
+  - You're setting up split DNS for a custom discovery domain (example: max.internal)
 title: "DNS"
 ---
 
-# `aurotrone dns`
+# `max dns`
 
-DNS helpers for wide-area discovery (Tailscale + CoreDNS). `aurotrone dns setup` prints its plan on any platform; applying that plan with `--apply` requires macOS with Homebrew CoreDNS.
+DNS helpers for wide-area discovery (Tailscale + CoreDNS). `max dns setup` prints its plan on any platform; applying that plan with `--apply` requires macOS with Homebrew CoreDNS.
 
 Related:
 
@@ -21,17 +21,17 @@ Related:
 Plan or apply CoreDNS setup for unicast DNS-SD discovery.
 
 ```bash
-aurotrone dns setup
-aurotrone dns setup --domain aurotrone.internal
-aurotrone dns setup --apply
+max dns setup
+max dns setup --domain max.internal
+max dns setup --apply
 ```
 
 | Option              | Effect                                                                              |
 | ------------------- | ----------------------------------------------------------------------------------- |
-| `--domain <domain>` | Wide-area discovery domain (for example `aurotrone.internal`).                       |
+| `--domain <domain>` | Wide-area discovery domain (for example `max.internal`).                       |
 | `--apply`           | Install/update CoreDNS config and (re)start the service. Requires sudo, macOS only. |
 
-Without `--domain`, Aurotrone uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
+Without `--domain`, Max uses `discovery.wideArea.domain` from config. Setting that domain enables wide-area discovery.
 
 If no domain is configured, `--domain` is not a valid DNS name, or `--apply`
 runs off macOS or without a tailnet IP, the CLI prints the specific reason on
@@ -43,7 +43,7 @@ Without `--apply`, the command only prints:
 
 - Resolved discovery domain and zone file path
 - Current tailnet IPs
-- Recommended `aurotrone.json` discovery config
+- Recommended `max.json` discovery config
 - Tailscale Split DNS nameserver/domain values to set in the Tailscale admin console
 
 With `--apply` (macOS only, requires Homebrew CoreDNS):

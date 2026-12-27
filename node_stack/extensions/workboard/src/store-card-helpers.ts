@@ -10,9 +10,9 @@ import {
   type WorkboardNotification,
   type WorkboardRunAttempt,
   type WorkboardStatus,
-} from "@aurotrone/workboard-contract";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   BLOCKED_TOO_LONG_MS,
   MAX_CARD_ATTEMPTS,

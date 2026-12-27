@@ -1,6 +1,6 @@
-import { collectConfiguredModelRefValues } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { collectConfiguredModelRefValues } from "@max/model-catalog-core/configured-model-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { isManifestPluginAvailableForControlPlane } from "../plugins/manifest-contract-eligibility.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -8,7 +8,7 @@ import { manifestPluginResolvesRuntimeModelCatalogAugment } from "../plugins/pro
 
 export function listCatalogAugmentPluginIds(params: {
   metadata: PluginMetadataSnapshot;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   providerIds: readonly string[];
 }): { withInput: string[]; withoutInput: string[] } {

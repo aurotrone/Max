@@ -1,4 +1,4 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import { createMemo, createStore, onSettled } from "solid-js";
 import { registerBoardDocumentEnglish } from "../../i18n/locales/en-board-document.ts";
 import { BOARD_GRID_COLUMNS } from "../../lib/board/grid-constants.ts";
@@ -528,7 +528,7 @@ export function createBoardViewState(
       (tabTarget || !grid || pointer?.closest(".board-grid") !== grid)
     ) {
       const tabId =
-        tabTarget?.closest("aurotrone-board-view") === host ? tabTarget.dataset.boardTabId : "";
+        tabTarget?.closest("max-board-view") === host ? tabTarget.dataset.boardTabId : "";
       const hoverTabId =
         tabId && tabId !== activeTab()?.tabId && tabs().some((tab) => tab.tabId === tabId)
           ? tabId
@@ -558,8 +558,8 @@ export function createBoardViewState(
     if (!bounds) {
       return undefined;
     }
-    const targetName = pointer?.closest<HTMLElementTagNameMap["aurotrone-board-widget-cell"]>(
-      "aurotrone-board-widget-cell",
+    const targetName = pointer?.closest<HTMLElementTagNameMap["max-board-widget-cell"]>(
+      "max-board-widget-cell",
     )?.widget?.name;
     return {
       hoverTabId: "",

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 /* @vitest-environment jsdom */
 import { getAllByRole, getByRole } from "@solidjs/testing-library";
 import { createMemo, createSignal } from "solid-js";
@@ -211,7 +211,7 @@ describe("attachment sidebar source ownership", () => {
           kind,
           label: "photo.png",
           mimeType: "image/png",
-          url: `/tmp/aurotrone/${crypto.randomUUID()}.png`,
+          url: `/tmp/max/${crypto.randomUUID()}.png`,
         },
       };
       const rerender = () =>
@@ -274,7 +274,7 @@ describe("attachment sidebar source ownership", () => {
       {},
     );
 
-    expect(container.querySelector("aurotrone-chat-svg-attachment")).not.toBeNull();
+    expect(container.querySelector("max-chat-svg-attachment")).not.toBeNull();
     expect(imageNode()).toBeNull();
   });
 
@@ -309,7 +309,7 @@ describe("attachment sidebar source ownership", () => {
       {},
     );
 
-    expect(container.querySelector("aurotrone-chat-svg-attachment")).toBeNull();
+    expect(container.querySelector("max-chat-svg-attachment")).toBeNull();
     expect(card("")).not.toBeNull();
   });
 
@@ -346,7 +346,7 @@ describe("attachment sidebar source ownership", () => {
       }),
     );
     expect(objectBlob?.type).toBe("image/svg+xml");
-    const svg = container.querySelector("aurotrone-chat-svg-attachment")!;
+    const svg = container.querySelector("max-chat-svg-attachment")!;
     svg.label = "Renamed vector";
     await svg.updateComplete;
     expect(imageNode()?.getAttribute("src")).toBe(objectUrl);
@@ -406,7 +406,7 @@ describe("attachment sidebar source ownership", () => {
 
     await intersectAttachment();
     await vi.waitFor(() => expect(imageNode()?.getAttribute("src")).toBe("blob:svg-first"));
-    const attachment = container.querySelector("aurotrone-chat-svg-attachment")!;
+    const attachment = container.querySelector("max-chat-svg-attachment")!;
     attachment.remove();
     await Promise.resolve();
     container.append(attachment);
@@ -546,8 +546,8 @@ describe("attachment sidebar source ownership", () => {
   });
 
   it.each([
-    ["audio", "recording.ogg", "audio/ogg", "aurotrone-chat-audio-player", "transcode"],
-    ["video", "demo.webm", "video/webm", "aurotrone-chat-video-player", "transcode"],
+    ["audio", "recording.ogg", "audio/ogg", "max-chat-audio-player", "transcode"],
+    ["video", "demo.webm", "video/webm", "max-chat-video-player", "transcode"],
   ] as const)(
     "renders %s attachment %s with inline playback",
     (kind, label, mimeType, player, playback) => {
@@ -567,8 +567,8 @@ describe("attachment sidebar source ownership", () => {
   ] as const)("blocks unsafe %s player source %s", (kind, label, mimeType, url) => {
     draw([makeAttachment(url, label, mimeType, { kind })], {});
 
-    expect(container.querySelector("aurotrone-chat-audio-player")).toBeNull();
-    expect(container.querySelector("aurotrone-chat-video-player")).toBeNull();
+    expect(container.querySelector("max-chat-audio-player")).toBeNull();
+    expect(container.querySelector("max-chat-video-player")).toBeNull();
     expect(container.querySelector("audio, video")).toBeNull();
     expect(card("--blocked")).not.toBeNull();
     expect(container.querySelector(".chat-assistant-attachment-card__download")).toBeNull();
@@ -580,7 +580,7 @@ describe("attachment sidebar source ownership", () => {
       code: "unsupported-format",
       label: "settings.toml",
       reason:
-        "Aurotrone can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file.",
+        "Max can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file.",
     },
     {
       code: "file-too-large",
@@ -591,7 +591,7 @@ describe("attachment sidebar source ownership", () => {
       code: "invalid-reference",
       label: "Media not attached",
       reason:
-        "Aurotrone couldn’t attach the file from that location. Ask the agent to attach it from an allowed folder or use an existing public HTTPS link that doesn’t require sign-in.",
+        "Max couldn’t attach the file from that location. Ask the agent to attach it from an allowed folder or use an existing public HTTPS link that doesn’t require sign-in.",
     },
   ])("renders $code failures with separable status and reason text", ({ code, label, reason }) => {
     draw(
@@ -679,7 +679,7 @@ describe("attachment sidebar source ownership", () => {
       onOpenSidebar,
     );
 
-    const player = container.querySelector("aurotrone-chat-audio-player");
+    const player = container.querySelector("max-chat-audio-player");
     expect(player).toMatchObject({
       label: "inline.wav",
       mimeType: "audio/wav",
@@ -698,7 +698,7 @@ describe("attachment sidebar source ownership", () => {
   });
 
   it("retains an open local sidebar attachment's message while refreshing runtime credentials", async () => {
-    const source = "/tmp/aurotrone/clip.mp3";
+    const source = "/tmp/max/clip.mp3";
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       const token = new Headers(init?.headers).get("Authorization")?.replace("Bearer ", "") ?? "";
       return Response.json(mediaTicketPayload(`ticket-${token}`, 5 * 60_000));

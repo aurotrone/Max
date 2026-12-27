@@ -12,7 +12,7 @@ it.each([
   { basePath: "/console", pathname: "/console", accept: "text/html" },
   {
     basePath: "/console",
-    pathname: "/console/__aurotrone__/session-entry?path=%2Fconsole%2Fchat%2Fmain%2F~key%2Fproof",
+    pathname: "/console/__max__/session-entry?path=%2Fconsole%2Fchat%2Fmain%2F~key%2Fproof",
     accept: "*/*",
   },
 ])(
@@ -51,7 +51,7 @@ it.each([
           expect(response.headers.get("cache-control")).toContain("no-store");
           expect(response.headers.get("retry-after")).toBe("1");
           const document = await response.text();
-          expect(document).toContain("Aurotrone is starting");
+          expect(document).toContain("Max is starting");
           expect(document).not.toMatch(/<img|src=/);
           expect(document).not.toContain("<button");
           expect(document).not.toContain('src="/assets/');
@@ -81,7 +81,7 @@ it.each(["", "/console"])(
       await fs.mkdir(path.join(root, "assets"));
       await fs.writeFile(
         path.join(root, "index.html"),
-        "<!doctype html><html><body><aurotrone-app></aurotrone-app></body></html>",
+        "<!doctype html><html><body><max-app></max-app></body></html>",
       );
       await fs.writeFile(path.join(root, "assets", "app.js"), "// app bytes");
       const runtime = createDeferred();
@@ -115,7 +115,7 @@ it.each(["", "/console"])(
               signal: AbortSignal.timeout(3000),
             });
             expect(document.status).toBe(200);
-            expect(await document.text()).toContain("<aurotrone-app>");
+            expect(await document.text()).toContain("<max-app>");
             const asset = await fetch(origin + basePath + "/assets/app.js", {
               signal: AbortSignal.timeout(3000),
             });
@@ -143,7 +143,7 @@ it.each(["", "/console"])(
 it("retains callback ownership and retries missing resolved documents during startup", async () => {
   await withTempDir("control-ui-startup-recovery-", async (root) => {
     const index = path.join(root, "index.html");
-    await fs.writeFile(index, "<!doctype html><aurotrone-app></aurotrone-app>");
+    await fs.writeFile(index, "<!doctype html><max-app></max-app>");
     let runtimeEntries = 0;
     await withGatewayServer({
       prefix: "control-ui-startup-recovery",
@@ -182,7 +182,7 @@ it("retains callback ownership and retries missing resolved documents during sta
           await fs.rm(missing, { recursive: true });
           const document = await request("/new");
           expect.soft(document.res.statusCode).toBe(503);
-          expect.soft(document.getBody()).toContain('id="aurotrone-maintenance"');
+          expect.soft(document.getBody()).toContain('id="max-maintenance"');
         }
       },
     });

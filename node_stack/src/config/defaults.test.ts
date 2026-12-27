@@ -1,5 +1,5 @@
-import { normalizeModelCostConfig } from "@aurotrone/llm-core";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { normalizeModelCostConfig } from "@max/llm-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { listAgentIds } from "../agents/agent-roster.js";
 import { createManifestRecord } from "../agents/embedded-agent-runner/model.static-catalog.test-helpers.js";
@@ -36,14 +36,14 @@ import {
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "./runtime-snapshot.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "./runtime-source-projection.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "./types.models.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { validateConfigObjectRaw } from "./validation-core.js";
 
 const mocks = vi.hoisted(() => ({
   applyProviderConfigDefaultsForConfig: vi.fn(),
 }));
 
-const materialize = (config: AurotroneConfig, env: NodeJS.ProcessEnv = {}) =>
+const materialize = (config: MaxConfig, env: NodeJS.ProcessEnv = {}) =>
   materializeRuntimeConfig(config, {
     env,
     homedir: () => "/tmp/config-fixture",
@@ -53,9 +53,9 @@ const withModels = (
   models: ModelProviderConfig["models"],
   provider = "openai",
   baseUrl = "https://api.openai.com/v1",
-): AurotroneConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
+): MaxConfig => ({ models: { providers: { [provider]: { baseUrl, models } } } });
 function materializedModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   manifestRegistry: NonNullable<Parameters<typeof applyModelDefaults>[1]>["manifestRegistry"],
   provider = "openai",
 ) {
@@ -113,14 +113,14 @@ describe("config defaults", () => {
         logging: { file: "${LOG_PATH}" },
         gateway: { auth: { token: "$PENDING_TOKEN", password: "${KEEP_PASSWORD}" } },
       },
-      { LOG_PATH: "~/logs/aurotrone.log", KEEP_PASSWORD: "fixture-password" },
+      { LOG_PATH: "~/logs/max.log", KEEP_PASSWORD: "fixture-password" },
       {
         onMissing: (warning) => warnings.push(warning),
         onPendingEnvSecretRef: (id, path) => pending.set(path, id),
         onResolvedEnvSecretRef: (id, path) => resolved.set(path, id),
       },
       // SAFETY: substitution changes only strings in this known config fixture.
-    ) as AurotroneConfig;
+    ) as MaxConfig;
     setConfigResolutionFacts(
       source,
       createConfigResolutionFacts(warnings, pending, "custom", resolved),
@@ -129,7 +129,7 @@ describe("config defaults", () => {
     const runtime = materialize(source);
     const envRef = (id: string) => ({ source: "env", provider: "custom", id });
 
-    expect(runtime.logging?.file).toBe("/tmp/config-fixture/logs/aurotrone.log");
+    expect(runtime.logging?.file).toBe("/tmp/config-fixture/logs/max.log");
     expect(getResolvedConfigEnvSecretRef(runtime, "logging.file")).toBeNull();
     expect(getResolvedConfigEnvSecretRef(runtime, "gateway.auth.password")).toEqual(
       envRef("KEEP_PASSWORD"),
@@ -145,7 +145,7 @@ describe("config defaults", () => {
   });
 
   it("rebuilds the SDK roster projection from the final materialized entries", () => {
-    const source: AurotroneConfig = {
+    const source: MaxConfig = {
       agents: {
         entries: {
           worker: { model: "google/gemini-3-pro-preview", workspace: "~/worker" },
@@ -180,7 +180,7 @@ describe("config defaults", () => {
   });
 
   it("uses anthropic provider defaults when agent defaults and auth signal exist", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       auth: { profiles: { anthropic: { provider: "anthropic", mode: "api_key" } } },
       agents: { defaults: {} },
     };
@@ -200,7 +200,7 @@ describe("config defaults", () => {
       vi.stubEnv("ANTHROPIC_API_KEY", source === "ambient" ? "ambient-fixture" : "");
       const env = { ANTHROPIC_API_KEY: source === "staged" ? "staged-fixture" : "" };
       mocks.applyProviderConfigDefaultsForConfig.mockImplementation(
-        ({ config, env: providerEnv }: { config: AurotroneConfig; env: NodeJS.ProcessEnv }) => ({
+        ({ config, env: providerEnv }: { config: MaxConfig; env: NodeJS.ProcessEnv }) => ({
           ...config,
           agents: {
             ...config.agents,
@@ -271,7 +271,7 @@ describe("config defaults", () => {
         },
         helper: { model: ref },
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         agents: {
           ownership: "explicit",
           entries: entries("google/gemini-3-pro-preview"),

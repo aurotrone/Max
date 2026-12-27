@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { readRootJsonObjectSync } from "../../infra/json-files.js";
 import { resolveSkillInvocationPolicy, resolveSkillManifestMetadata } from "./frontmatter.js";
 import { tryRealpath } from "./symlink-targets.js";
@@ -9,7 +9,7 @@ const MAX_SKILL_SOURCE_ORIGIN_BYTES = 16 * 1024;
 
 function readSourceInstallSkillKey(skillDir: string): string | undefined {
   try {
-    const sourceOriginPath = path.join(skillDir, ".aurotrone/source-origin.json");
+    const sourceOriginPath = path.join(skillDir, ".max/source-origin.json");
     const parentRealPath = tryRealpath(path.dirname(sourceOriginPath));
     if (!parentRealPath) {
       return undefined;

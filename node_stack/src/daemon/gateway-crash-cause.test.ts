@@ -12,7 +12,7 @@ const crash: GatewayCrashRecord = {
   pid: 123,
   startedAtMs: 1_000,
   detectedAtMs: 10_000,
-  supervisor: { kind: "systemd", name: "aurotrone-gateway.service" },
+  supervisor: { kind: "systemd", name: "max-gateway.service" },
   systemdInvocationId: "synthetic-invocation",
 };
 
@@ -30,7 +30,7 @@ it.each([
     {
       EXIT_CODE: "exited",
       EXIT_STATUS: "1",
-      MESSAGE: "aurotrone-gateway.service: Control process exited, code=exited, status=1/FAILURE",
+      MESSAGE: "max-gateway.service: Control process exited, code=exited, status=1/FAILURE",
     },
     undefined,
   ],
@@ -48,7 +48,7 @@ it.each([
         __REALTIME_TIMESTAMP: "9000000",
         _COMM: "systemd",
         MESSAGE_ID: "98e322203f7a4ed290d09fe03c09fe15",
-        MESSAGE: "aurotrone-gateway.service: Main process exited, code=dumped, status=11/SEGV",
+        MESSAGE: "max-gateway.service: Main process exited, code=dumped, status=11/SEGV",
         INVOCATION_ID: "synthetic-invocation",
         ...fields,
       }),
@@ -124,10 +124,10 @@ it("uses indexed exit matches and limits stall text scanning for a day-long run"
   expect(exitArgs.some((arg) => arg.startsWith("--grep"))).toBe(false);
   expect(exitArgs.slice(-5)).toEqual([
     "MESSAGE_ID=98e322203f7a4ed290d09fe03c09fe15",
-    "UNIT=aurotrone-gateway.service",
+    "UNIT=max-gateway.service",
     "+",
     "MESSAGE_ID=98e322203f7a4ed290d09fe03c09fe15",
-    "USER_UNIT=aurotrone-gateway.service",
+    "USER_UNIT=max-gateway.service",
   ]);
   const stallArgs = execute.mock.calls[1]?.[1] ?? [];
   expect(stallArgs).toContain("--since=@86370");
@@ -137,10 +137,10 @@ it("uses indexed exit matches and limits stall text scanning for a day-long run"
   );
   expect(stallArgs.slice(-5)).toEqual([
     "_PID=123",
-    "_SYSTEMD_UNIT=aurotrone-gateway.service",
+    "_SYSTEMD_UNIT=max-gateway.service",
     "+",
     "_PID=123",
-    "_SYSTEMD_USER_UNIT=aurotrone-gateway.service",
+    "_SYSTEMD_USER_UNIT=max-gateway.service",
   ]);
 });
 
@@ -162,7 +162,7 @@ it.each([false, true])(
             _COMM: "systemd",
             MESSAGE_ID: "98e322203f7a4ed290d09fe03c09fe15",
             USER_INVOCATION_ID: "synthetic-invocation",
-            MESSAGE: "aurotrone-gateway.service: Main process exited, code=dumped, status=11/SEGV",
+            MESSAGE: "max-gateway.service: Main process exited, code=dumped, status=11/SEGV",
             EXIT_CODE: "dumped",
             EXIT_STATUS: "11",
           }),

@@ -24,11 +24,11 @@ assert(!fs.existsSync(output), "Refusing to reuse an existing fixture directory"
 const payloadBytes = Number(values["payload-bytes"]);
 assert(Number.isSafeInteger(payloadBytes) && payloadBytes > 0);
 const env = {
-  AUROTRONE_STATE_DIR: path.join(output, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(output, "config.json"),
+  MAX_STATE_DIR: path.join(output, "state"),
+  MAX_CONFIG_PATH: path.join(output, "config.json"),
   TMPDIR: path.join(output, "tmp"),
 };
-for (const directory of [env.AUROTRONE_STATE_DIR, env.TMPDIR]) {
+for (const directory of [env.MAX_STATE_DIR, env.TMPDIR]) {
   fs.mkdirSync(directory, { recursive: true });
 }
 Object.assign(process.env, env);
@@ -41,9 +41,9 @@ const { resolveSqliteStoreScope } =
   await import("../../src/config/sessions/session-accessor.sqlite-scope.js");
 const { runSessionDeletionPlanning, runSqliteSessionReclamation } =
   await import("../../src/config/sessions/session-accessor.sqlite-reclamation-run.js");
-const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 
 const options = { agentId: "main", env };
 const scopes = ["first", "second"].map((id) => ({
@@ -63,8 +63,8 @@ for (const scope of scopes) {
     skillsSnapshot: { prompt: text(), skills: [] },
   });
 }
-const databasePath = openAurotroneAgentDatabase(options).path;
-await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+const databasePath = openMaxAgentDatabase(options).path;
+await closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
 
 const context = new AsyncLocalStorage<{ payload: string }>();
 const references: Array<{ name: string; value: WeakRef<object>; payloadBytes: number }> = [];
@@ -113,7 +113,7 @@ async function remove(index: number) {
     { name: `decoded-entry-${index}`, value: new WeakRef(entry), payloadBytes },
   );
   if (index === 0) {
-    await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+    await closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
   }
   const diagnostics: SqliteSessionReclamationDiagnostics = {};
   const cpu = process.cpuUsage();
@@ -171,7 +171,7 @@ try {
     assert.equal(survivors.length, 0, "Idle reclamation worker retained completed request data");
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync(env.MAX_STATE_DIR);
+  await closeMaxStateDatabaseAsync();
   context.disable();
 }

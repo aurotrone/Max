@@ -93,7 +93,7 @@ export const CODEX_TOOL_POLICY_SAFE_DENY_NAMES = [
   "computer",
   "plugins",
   "agents_list",
-  "aurotrone",
+  "max",
   "secrets",
   "github_identity_status",
   "github_publish",

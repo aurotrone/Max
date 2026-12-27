@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathStrictlyInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { isPathStrictlyInside } from "max/plugin-sdk/file-access-runtime";
 import type {
   MemoryEntryProvenance,
   MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 
 type MemoryPathClassification = {
   curatedRoot: boolean;

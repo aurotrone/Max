@@ -183,12 +183,12 @@ export function registerGatewayRunStartupRecoveryTests({
   it.each([
     {
       label: "an external supervisor",
-      env: { AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { MAX_SUPERVISOR_MODE: "external" },
       recovers: true,
     },
     {
       label: "the Linux Gateway service marker",
-      env: { AUROTRONE_SERVICE_MARKER: "aurotrone", AUROTRONE_SERVICE_KIND: "gateway" },
+      env: { MAX_SERVICE_MARKER: "max", MAX_SERVICE_KIND: "gateway" },
       recovers: true,
     },
     { label: "a foreground process", env: {}, recovers: false },

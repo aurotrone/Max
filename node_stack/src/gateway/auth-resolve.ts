@@ -5,7 +5,7 @@ import type {
   GatewayTailscaleMode,
   GatewayTrustedProxyConfig,
 } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import { createGatewayCredentialPlan } from "./credential-planner.js";
 import { resolveGatewayCredentialsFromValues } from "./credentials.js";
@@ -114,8 +114,8 @@ export function resolveGatewayAuth(params: {
 }
 
 export function canHotReloadGatewayAuthCredentials(
-  previousConfig: AurotroneConfig | undefined,
-  candidateConfig: AurotroneConfig | undefined,
+  previousConfig: MaxConfig | undefined,
+  candidateConfig: MaxConfig | undefined,
 ): boolean {
   if (!previousConfig || !candidateConfig) {
     return false;
@@ -135,7 +135,7 @@ export function canHotReloadGatewayAuthCredentials(
 }
 
 export function resolveGatewayAuthForConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   authOverride?: GatewayAuthConfig | null;
   env?: NodeJS.ProcessEnv;
   tailscaleMode?: GatewayTailscaleMode;

@@ -1,4 +1,4 @@
-import { buildApprovalResolutionRef } from "aurotrone/plugin-sdk/approval-reference-runtime";
+import { buildApprovalResolutionRef } from "max/plugin-sdk/approval-reference-runtime";
 import { describe, expect, it } from "vitest";
 import {
   buildTelegramApprovalCallbackData,

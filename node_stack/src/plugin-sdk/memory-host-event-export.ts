@@ -5,7 +5,7 @@ import {
   sameFileIdentity,
   type ExactFileIdentity,
   type FileIdentityStat,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import { syncDirectoryIfSupported } from "../infra/directory-durability.js";
 import { isMissingPathError } from "../infra/errors.js";
 import { writeFileWindowFully } from "../infra/file-descriptor.js";
@@ -57,7 +57,7 @@ export function memoryHostEventExportOwnerContent(
 ): string {
   return `${JSON.stringify({
     schemaVersion: 4,
-    kind: "aurotrone-memory-host-events-export",
+    kind: "max-memory-host-events-export",
     stateHash: owner.stateHash,
     workspaceHash: owner.workspaceHash,
     ...(content.identity

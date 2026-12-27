@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { clearGitHubCredentialVerificationCache } from "../../agents/github-oauth-client.js";
@@ -7,8 +7,8 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { createControlUiRequestOptions } from "./control-ui-request.test-support.js";
 import { controlUiHandlers } from "./control-ui.js";
@@ -27,7 +27,7 @@ afterEach(() => {
 it.for(["unchanged", "removed", "rotated"] as const)(
   "keeps managed GitHub identity checks on stale preview refreshes (%s)",
   async (change, { signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { layout: "state-only", label: `preview-refresh-${change}` },
       async () => {
         clearGitHubCredentialVerificationCache();
@@ -37,7 +37,7 @@ it.for(["unchanged", "removed", "rotated"] as const)(
         vi.spyOn(Date, "now").mockImplementation(() => now);
         vi.spyOn(performance, "now").mockImplementation(() => now);
         const profileId = `ghp_${"9".repeat(32)}`;
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { entries: { main: { tools: { github: { profileId } } } } },
         };
         setRuntimeConfigSnapshot(cfg);
@@ -56,7 +56,7 @@ it.for(["unchanged", "removed", "rotated"] as const)(
           login: "preview-fixture",
           token: originalToken,
         });
-        const repository = `/repos/aurotrone/preview-refresh-${change}`;
+        const repository = `/repos/max/preview-refresh-${change}`;
         const item = `${repository}/issues/765`;
         const held = createDeferred();
         const release = createDeferred();
@@ -127,7 +127,7 @@ it.for(["unchanged", "removed", "rotated"] as const)(
           const respond = vi.fn<RespondFn>();
           const params = {
             kind: "issue",
-            owner: "aurotrone",
+            owner: "max",
             repo: `preview-refresh-${change}`,
             number: 765,
             agentId: "main",

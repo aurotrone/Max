@@ -293,7 +293,7 @@ describe("classifyLookupFailure", () => {
       "pre-connect auth",
       new GatewayCredentialsRequiredError({
         method: "sessions.list",
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       }),
       "credentials",
     ],
@@ -306,7 +306,7 @@ describe("classifyLookupFailure", () => {
     expect(lookupFailedDenialSuffix("credentials")).toMatch(
       /check gateway configuration and credentials/i,
     );
-    expect(lookupFailedDenialSuffix("unknown")).toMatch(/inspect Aurotrone logs/i);
+    expect(lookupFailedDenialSuffix("unknown")).toMatch(/inspect Max logs/i);
     expect(lookupFailedDenialSuffix("unknown")).not.toMatch(/credentials|retry/i);
   });
 });

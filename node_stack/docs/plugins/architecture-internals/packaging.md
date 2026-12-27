@@ -15,14 +15,14 @@ internals](/plugins/architecture-internals) guide.
 
 ## Plugin SDK import paths
 
-Use narrow SDK subpaths instead of the monolithic `aurotrone/plugin-sdk` root
+Use narrow SDK subpaths instead of the monolithic `max/plugin-sdk` root
 barrel when authoring new plugins. Core subpaths:
 
 | Subpath                            | Purpose                                      |
 | ---------------------------------- | -------------------------------------------- |
-| `aurotrone/plugin-sdk/plugin-entry` | Plugin registration primitives               |
-| `aurotrone/plugin-sdk/channel-core` | Channel entry/build helpers                  |
-| `aurotrone/plugin-sdk/core`         | Generic shared helpers and umbrella contract |
+| `max/plugin-sdk/plugin-entry` | Plugin registration primitives               |
+| `max/plugin-sdk/channel-core` | Channel entry/build helpers                  |
+| `max/plugin-sdk/core`         | Generic shared helpers and umbrella contract |
 
 Channel plugins pick from a family of narrow interfaces — `channel-setup`,
 `setup-runtime`, `setup-tools`, `channel-pairing`,
@@ -40,7 +40,7 @@ Runtime and config helpers live under matching focused `*-runtime` subpaths
 instead of the removed broad `config-runtime` compatibility barrel.
 
 <Info>
-`aurotrone/plugin-sdk/channel-lifecycle`, `channel-message`,
+`max/plugin-sdk/channel-lifecycle`, `channel-message`,
 `channel-reply-pipeline`, `config-runtime`, and `infra-runtime` were removed
 with explicit SDK-owner approval on September 30, 2026. Migrate to the
 [focused public contracts](/plugins/sdk-migration/how-to-migrate) before
@@ -54,14 +54,14 @@ Repo-internal entry points (per bundled plugin package root):
 - `runtime-api.js` — runtime-only barrel
 - `setup-entry.js` — setup plugin entry
 
-External plugins should only import `aurotrone/plugin-sdk/*` subpaths. Never
+External plugins should only import `max/plugin-sdk/*` subpaths. Never
 import another plugin package's `src/*` from core or from another plugin.
 Facade-loaded entry points prefer the active runtime config snapshot when one
 exists, then fall back to the resolved config file on disk.
 
 Setup and provider-discovery callbacks retain the loader's scoped SDK resolution
 for deferred imports, including private chunks in packaged plugins. These imports
-use the running host's SDK without requiring an `aurotrone` dependency link inside
+use the running host's SDK without requiring an `max` dependency link inside
 the plugin. Retiring the owning inventory also retires its callbacks.
 
 Capability-specific subpaths such as `image-generation`, `media-understanding`,
@@ -71,12 +71,12 @@ reference page when relying on them.
 
 ## Package packs
 
-A plugin directory may include a `package.json` with `aurotrone.extensions`:
+A plugin directory may include a `package.json` with `max.extensions`:
 
 ```json
 {
   "name": "my-pack",
-  "aurotrone": {
+  "max": {
     "extensions": ["./src/safety.ts", "./src/tools.ts"],
     "setupEntry": "./src/setup-entry.ts"
   }
@@ -90,18 +90,18 @@ present; otherwise the unscoped `package.json` name).
 If your plugin imports npm deps, install them in that directory so
 `node_modules` is available (`npm install` / `pnpm install`).
 
-Security guardrail: every `aurotrone.extensions` entry must stay inside the plugin
+Security guardrail: every `max.extensions` entry must stay inside the plugin
 directory after symlink resolution. Entries that escape the package directory are
 rejected.
 
-Security note: `aurotrone plugins install` installs plugin dependencies with a
+Security note: `max plugins install` installs plugin dependencies with a
 project-local `npm install --omit=dev --ignore-scripts` (no lifecycle scripts,
 no dev dependencies at runtime), ignoring inherited global npm install settings.
 Keep plugin dependency trees "pure JS/TS" and avoid packages that require
 `postinstall` builds.
 
-Optional: `aurotrone.setupEntry` can point at a lightweight setup-only module.
-When Aurotrone needs setup surfaces for a disabled channel plugin, or
+Optional: `max.setupEntry` can point at a lightweight setup-only module.
+When Max needs setup surfaces for a disabled channel plugin, or
 when a channel plugin is enabled but still unconfigured, it loads `setupEntry`
 instead of the full plugin entry. This keeps startup and setup lighter
 when your main plugin entry also wires tools, hooks, or other runtime-only
@@ -133,15 +133,15 @@ to `operator.admin`, even if a plugin requests a narrower scope.
 
 ### Channel catalog metadata
 
-Channel plugins can advertise setup/discovery metadata via `aurotrone.channel` and
-install hints via `aurotrone.install`. This keeps the core catalog data-free.
+Channel plugins can advertise setup/discovery metadata via `max.channel` and
+install hints via `max.install`. This keeps the core catalog data-free.
 
 Example:
 
 ```json
 {
-  "name": "@aurotrone/nextcloud-talk",
-  "aurotrone": {
+  "name": "@max/nextcloud-talk",
+  "max": {
     "extensions": ["./index.ts"],
     "channel": {
       "id": "nextcloud-talk",
@@ -154,7 +154,7 @@ Example:
       "aliases": ["nc-talk", "nc"]
     },
     "install": {
-      "npmSpec": "@aurotrone/nextcloud-talk",
+      "npmSpec": "@max/nextcloud-talk",
       "localPath": "<bundled-plugin-local-path>",
       "defaultChoice": "npm"
     }
@@ -162,7 +162,7 @@ Example:
 }
 ```
 
-Useful `aurotrone.channel` fields beyond the minimal example:
+Useful `max.channel` fields beyond the minimal example:
 
 - `detailLabel`: secondary label for richer catalog/status surfaces
 - `docsLabel`: override link text for the docs link
@@ -176,19 +176,19 @@ Useful `aurotrone.channel` fields beyond the minimal example:
 - `forceAccountBinding`: require explicit account binding even when only one account exists
 - `preferSessionLookupForAnnounceTarget`: prefer session lookup when resolving announce targets
 
-Aurotrone can also merge **external channel catalogs** (for example, an MPM
+Max can also merge **external channel catalogs** (for example, an MPM
 registry export). Drop a JSON file at one of:
 
-- `~/.aurotrone/mpm/plugins.json`
-- `~/.aurotrone/mpm/catalog.json`
-- `~/.aurotrone/plugins/catalog.json`
+- `~/.max/mpm/plugins.json`
+- `~/.max/mpm/catalog.json`
+- `~/.max/plugins/catalog.json`
 
-Or point `AUROTRONE_PLUGIN_CATALOG_PATHS` (or `AUROTRONE_MPM_CATALOG_PATHS`) at
+Or point `MAX_PLUGIN_CATALOG_PATHS` (or `MAX_MPM_CATALOG_PATHS`) at
 one or more JSON files (comma/semicolon/`PATH`-delimited). Each file should
-contain `{ "entries": [ { "name": "@scope/pkg", "aurotrone": { "channel": {...}, "install": {...} } } ] }`. The parser also accepts `"packages"` or `"plugins"` as legacy aliases for the `"entries"` key.
+contain `{ "entries": [ { "name": "@scope/pkg", "max": { "channel": {...}, "install": {...} } } ] }`. The parser also accepts `"packages"` or `"plugins"` as legacy aliases for the `"entries"` key.
 
 Generated channel catalog entries and provider install catalog entries expose
-normalized install-source facts next to the raw `aurotrone.install` block. The
+normalized install-source facts next to the raw `max.install` block. The
 normalized facts identify whether the npm spec is an exact version or floating
 selector, whether expected integrity metadata is present, and whether a local
 source path is also available. When the catalog/package identity is known, the
@@ -200,14 +200,14 @@ hand-built entries and catalog shims do not have to synthesize it.
 This lets onboarding and diagnostics explain source-plane state without
 importing plugin runtime.
 
-The running Aurotrone installation owns its official channel catalog. For an
+The running Max installation owns its official channel catalog. For an
 official entry, setup automatically uses a local development path only when it
-belongs to the selected Aurotrone source build. You can still explicitly choose
+belongs to the selected Max source build. You can still explicitly choose
 an available local path. Its capability review shows the directory that will
 load.
 
 An entry in the bundled official catalog can advertise an install route while
-remaining part of the default core package. Its `aurotrone.build.bundledDist: true`
+remaining part of the default core package. Its `max.build.bundledDist: true`
 keeps that distribution ownership explicit; Cloudflare R2 uses this for selected
 standalone builds that omit it. Publication eligibility still comes from the
 source package, so the catalog marker does not defer npm or AuroHub releases.

@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { mergeDeep } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { listAgentIds, resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import { safeStat } from "max/plugin-sdk/path-existence-runtime";
+import { mergeDeep } from "max/plugin-sdk/plugin-config-runtime";
 import type {
   ProviderAppGuidedSetupContext,
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/provider-model-shared";
+import { WizardCancelledError } from "max/plugin-sdk/setup";
 import { buildLlamaCppAuthProfileRemovalPatch } from "./auth-config.js";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
@@ -130,7 +130,7 @@ async function configuredCandidates(
   if (candidates.length < 2) {
     return candidates;
   }
-  const { resolveDefaultModelForAgent } = await import("aurotrone/plugin-sdk/agent-runtime");
+  const { resolveDefaultModelForAgent } = await import("max/plugin-sdk/agent-runtime");
   const primary = resolveDefaultModelForAgent({
     cfg: config,
     allowManifestNormalization: false,
@@ -541,7 +541,7 @@ export async function runLlamaCppSetup(input: LlamaCppSetupContext): Promise<Pro
         !embeddingModelIsDefault
           ? "This estimate includes the default embedding model; your configured embedding model may need more memory and disk space."
           : undefined,
-        "Aurotrone will check a real tool call before making this your default model.",
+        "Max will check a real tool call before making this your default model.",
       ]
         .filter(Boolean)
         .join("\n");
@@ -709,7 +709,7 @@ export async function runLlamaCppSetup(input: LlamaCppSetupContext): Promise<Pro
         ? `Managed llama.cpp setup is unavailable on this host. ${detail}`
         : error instanceof MissingLlamaServerLibraryError
           ? `Managed llama.cpp setup failed. ${detail}`
-          : `Managed llama.cpp setup failed. Run aurotrone doctor, fix the reported runtime or model issue, then retry. ${detail}`,
+          : `Managed llama.cpp setup failed. Run max doctor, fix the reported runtime or model issue, then retry. ${detail}`,
       { cause: error },
     );
   }
@@ -720,7 +720,7 @@ export async function configureLlamaCppNonInteractive(
 ) {
   if (ctx.opts.llamaCppEmbeddingOnly !== true) {
     throw new Error(
-      "Non-interactive managed llama.cpp setup is embedding-only and requires --llama-cpp-embedding-only to consent to downloading the embedding model and verified server runtime. For chat models, try interactive managed setup with aurotrone onboard or connect to your own llama-server with --auth-choice llama-cpp-existing-server.",
+      "Non-interactive managed llama.cpp setup is embedding-only and requires --llama-cpp-embedding-only to consent to downloading the embedding model and verified server runtime. For chat models, try interactive managed setup with max onboard or connect to your own llama-server with --auth-choice llama-cpp-existing-server.",
     );
   }
   const result = await runLlamaCppSetup({

@@ -1,7 +1,7 @@
 import {
   buildContractReplyPayloads,
   createContractToolTerminalObserver,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, beforeEach } from "vitest";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { CodexToolProgressProjection } from "./event-projector-tool-progress.js";

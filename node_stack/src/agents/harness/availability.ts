@@ -46,13 +46,13 @@ export function resolveAgentHarnessAvailabilityDecision(
       ? { ...configured, runtime: runtimeOverride, runtimeSource: "model" }
       : configured;
   const implicit = policy.runtime === "codex" && policy.runtimeSource === "implicit";
-  if (policy.runtime === "auto" || policy.runtime === "aurotrone") {
+  if (policy.runtime === "auto" || policy.runtime === "max") {
     return { kind: "available", policy };
   }
   const registered = getRegisteredAgentHarness(policy.runtime);
   if (!registered) {
     return implicit && params.mode !== "projection"
-      ? { kind: "implicit-unavailable", policy: { ...policy, runtime: "aurotrone" } }
+      ? { kind: "implicit-unavailable", policy: { ...policy, runtime: "max" } }
       : { kind: "available", policy };
   }
   if (pinnedHarnessId === policy.runtime && !params.preparedModelProvider) {
@@ -73,10 +73,10 @@ export function resolveAgentHarnessAvailabilityDecision(
     params.mode === "projection",
   );
   if (!support.supported && !policy.forcedByEnvironment) {
-    if (implicit || support.fallbackRuntime === "aurotrone") {
+    if (implicit || support.fallbackRuntime === "max") {
       return {
         kind: implicit ? "implicit-unsupported" : "declared-fallback",
-        policy: { ...policy, runtime: "aurotrone" },
+        policy: { ...policy, runtime: "max" },
         support,
       };
     }

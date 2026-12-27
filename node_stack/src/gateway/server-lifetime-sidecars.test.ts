@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { deserialize } from "node:v8";
 import { MessageChannel, Worker } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import {
@@ -18,10 +18,10 @@ import {
 import { writeSecretStoreEntry } from "../secrets/store/secret-store.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createGatewaySchedulerClock,
@@ -88,7 +88,7 @@ function sidecarFixture() {
 }
 
 function createStateDir(): string {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sidecars-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-sidecars-")));
   roots.push(root);
   return root;
 }
@@ -107,7 +107,7 @@ async function writeStoredSecret(name: string, value: string): Promise<void> {
 afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   for (const root of roots.splice(0)) {
     fs.rmSync(root, { recursive: true, force: true });
@@ -124,7 +124,7 @@ describe("gateway lifetime sidecars", () => {
   });
 
   test("parks empty expiry, resumes on writes, and joins responsive worker sweeps on shutdown", async () => {
-    await withEnvAsync({ AUROTRONE_STATE_DIR: createStateDir() }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: createStateDir() }, async () => {
       const { clock, owner, attach } = sidecarFixture();
       const sweeps: Promise<number>[] = [];
       const purge = secretStore.purgeExpiredSecretStoreEntries;
@@ -139,7 +139,7 @@ describe("gateway lifetime sidecars", () => {
       await attach();
       await clock.wake();
       expect(await Promise.all(sweeps)).toEqual([0]);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const openIndex = openingMessages.mock.calls.findIndex(([message]) => {
         const request = asOptionalRecord(message);
         return request?.type === "open" && request.databasePath === context.admission.databasePath;
@@ -155,7 +155,7 @@ describe("gateway lifetime sidecars", () => {
       expect(await Promise.all(sweeps)).toEqual([0, 0]);
       expect(secretStore.getSecretStoreExpiryDeadline()).toEqual(expect.any(Number));
       await writeStoredSecret(handoff, "synthetic-expired-handoff");
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("UPDATE secret_store_entries SET created_at_ms = ? WHERE name = ?")
         .run(Date.now() - 11 * 60_000, handoff);
       const holder = holdStateDatabaseWriteTransaction(context.admission.databasePath, 5_000);
@@ -183,7 +183,7 @@ describe("gateway lifetime sidecars", () => {
         await holder.ready;
         checkpoint.port2.postMessage(null);
         scheduledSweep = clock.wake();
-        await withEnvAsync({ AUROTRONE_STATE_DIR: createStateDir() }, async () => {
+        await withEnvAsync({ MAX_STATE_DIR: createStateDir() }, async () => {
           expect(
             await withTestTimeout(hostYielded.promise, 10_000, "Expiry did not yield to the host"),
           ).toBe(0);
@@ -209,7 +209,7 @@ describe("gateway lifetime sidecars", () => {
           expect(sweeps).toHaveLength(3);
         });
         expect(
-          openAurotroneStateDatabase()
+          openMaxStateDatabase()
             .db.prepare("SELECT COUNT(*) AS count FROM secret_store_entries WHERE name = ?")
             .get(handoff),
         ).toEqual({ count: 0 });

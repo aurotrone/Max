@@ -1,5 +1,5 @@
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
 import { getRuntimeExecutionProfile } from "../../standalone-runtime-profile.mjs";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -16,8 +16,8 @@ const features = {
   qa: { bit: 4, label: "QA expression code" },
 } satisfies Record<RuntimeDynamicExecutionFeature, { bit: number; label: string }>;
 
-const notices = resolveGlobalSingleton(Symbol.for("aurotrone.runtimeExecutionNotices"), () => {
-  const key = "aurotrone.runtimeExecutionNotices";
+const notices = resolveGlobalSingleton(Symbol.for("max.runtimeExecutionNotices"), () => {
+  const key = "max.runtimeExecutionNotices";
   const inherited: unknown = getEnvironmentData(key);
   const buffer = inherited instanceof SharedArrayBuffer ? inherited : new SharedArrayBuffer(4);
   setEnvironmentData(key, buffer);

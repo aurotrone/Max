@@ -152,7 +152,7 @@ describe("session workspace artifacts", () => {
     );
     expect(show).toHaveBeenCalledWith({
       message:
-        "Aurotrone isn’t connected to the Gateway. Open the attachment again once you’re connected.",
+        "Max isn’t connected to the Gateway. Open the attachment again once you’re connected.",
       severity: "error",
     });
     expect(fixture.request).not.toHaveBeenCalled();

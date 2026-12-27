@@ -1,9 +1,9 @@
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openXAllowlist } from "./allowlist.js";
 import { openXGuestUsage } from "./guest-usage.js";
@@ -582,7 +582,7 @@ describe("X direct delivery admission", () => {
     await expect(
       sendXDelivery({ cfg: config, to: "https://x.com/person/status/501", text: "Reply" }),
     ).rejects.toMatchObject({
-      code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+      code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
       retryable: false,
       message: expect.stringContaining(error),
     });
@@ -601,7 +601,7 @@ describe("X direct delivery admission", () => {
       await expect(
         sendXDelivery({ cfg: config, to: "x:501", text: "Reply" }),
       ).rejects.toMatchObject({
-        code: "AUROTRONE_PLATFORM_MESSAGE_NOT_DISPATCHED",
+        code: "MAX_PLATFORM_MESSAGE_NOT_DISPATCHED",
         retryable: true,
       });
       expect(test.api.reply).not.toHaveBeenCalled();

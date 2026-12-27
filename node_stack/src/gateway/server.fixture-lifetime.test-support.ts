@@ -98,12 +98,12 @@ export default defineConfig({
           maxBytes,
           env: {
             PATH: process.env.PATH,
-            AUROTRONE_VITEST_FS_MODULE_CACHE: process.env.AUROTRONE_VITEST_FS_MODULE_CACHE,
+            MAX_VITEST_FS_MODULE_CACHE: process.env.MAX_VITEST_FS_MODULE_CACHE,
             HOME: path.join(root, "home"),
             USERPROFILE: path.join(root, "home"),
-            AUROTRONE_HOME: path.join(root, "home"),
-            AUROTRONE_STATE_DIR: path.join(root, "home/.aurotrone"),
-            AUROTRONE_CONFIG_PATH: path.join(root, "home/.aurotrone/aurotrone.json"),
+            MAX_HOME: path.join(root, "home"),
+            MAX_STATE_DIR: path.join(root, "home/.max"),
+            MAX_CONFIG_PATH: path.join(root, "home/.max/Max.json"),
             TMPDIR: path.join(root, "tmp"),
             TMP: path.join(root, "tmp"),
             TEMP: path.join(root, "tmp"),
@@ -232,7 +232,7 @@ test("observes startup cleanup ownership through fixture teardown", async (conte
     await own(runHooks(fixture.setup));
     await own(runHooks(fixture.reset, context));
     const home = process.env.HOME;
-    const state = process.env.AUROTRONE_STATE_DIR;
+    const state = process.env.MAX_STATE_DIR;
     if (!home || !state) throw new Error("expected isolated Gateway fixture selectors");
     const markers = { home: path.join(home, "owned.txt"), state: path.join(state, "owned.txt") };
     for (const file of Object.values(markers)) fs.writeFileSync(file, "owned");
@@ -302,10 +302,10 @@ test("observes startup cleanup ownership through fixture teardown", async (conte
     const nativeStartupMatches = scenario.missingTls
       ? startupError?.message === tlsError && tlsError?.includes("cert/key missing")
       : listenResults[0]?.status === "rejected" && startupError === listenResults[0].reason;
-    process.env.AUROTRONE_GATEWAY_TOKEN = "synthetic-retained-startup-token";
+    process.env.MAX_GATEWAY_TOKEN = "synthetic-retained-startup-token";
     const selectors = new Map([
-      "HOME", "USERPROFILE", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_AGENT_DIR", "AUROTRONE_GATEWAY_TOKEN",
+      "HOME", "USERPROFILE", "MAX_STATE_DIR", "MAX_CONFIG_PATH",
+      "MAX_AGENT_DIR", "MAX_GATEWAY_TOKEN",
     ].map(key => [key, process.env[key]]));
     const readState = () => ({
       ...Object.fromEntries(Object.entries(markers).map(([name, file]) => {

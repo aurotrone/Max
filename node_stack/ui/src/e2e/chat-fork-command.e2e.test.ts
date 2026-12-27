@@ -52,7 +52,7 @@ suite.define(() => {
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
     await input.fill("Keep my unsent draft");
     await page
-      .locator("aurotrone-chat-header-session-menu")
+      .locator("max-chat-header-session-menu")
       .getByRole("button", { name: "Actions for Synthetic fork source", exact: true })
       .click();
     await page.getByRole("menuitem", { name: "Advanced", exact: true }).click();

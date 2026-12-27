@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker, withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker, withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   buildCodeModeMatrixAgentEnv,
@@ -39,7 +39,7 @@ const option = (name) => process.argv[process.argv.indexOf(name) + 1];
 const workspace = option("--cwd");
 if (process.argv.includes("--local-model-lean")) throw new Error("unexpected lean profile");
 const config = JSON.parse(await fs.readFile(option("--config"), "utf8"));
-if (config.agents.defaults.models[option("--model")].agentRuntime.id !== "aurotrone"
+if (config.agents.defaults.models[option("--model")].agentRuntime.id !== "max"
   || config.agents.defaults.fastModeDefault !== false
   || config.tools.codeMode.executor !== "node"
   || config.tools.toolSearch !== undefined) throw new Error("benchmark controls drifted");
@@ -119,7 +119,7 @@ describe("Code Mode model matrix provider setup", () => {
     expect(envFor("ollama/qwen3.5:9b")).toMatchObject({
       NODE_DISABLE_COMPILE_CACHE: "1",
       OLLAMA_API_KEY: "ollama-local",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join("/runtime", "dist", "extensions"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join("/runtime", "dist", "extensions"),
     });
     expect(envFor("ollama/qwen3.5:9b", { OLLAMA_API_KEY: "configured-value" }).OLLAMA_API_KEY).toBe(
       "configured-value",
@@ -128,14 +128,14 @@ describe("Code Mode model matrix provider setup", () => {
     const isolated = envFor("ollama/fixture", {
       HOME: "/operator",
       CODEX_HOME: "/operator/codex",
-      AUROTRONE_CONFIG_PATH: "/operator/config",
+      MAX_CONFIG_PATH: "/operator/config",
       UNRELATED_TOKEN: "synthetic-unrelated-value",
       PATH: "/bin",
     });
     expect(isolated.PATH).toBe("/bin");
     expect(isolated).not.toHaveProperty("HOME");
     expect(isolated).not.toHaveProperty("CODEX_HOME");
-    expect(isolated).not.toHaveProperty("AUROTRONE_CONFIG_PATH");
+    expect(isolated).not.toHaveProperty("MAX_CONFIG_PATH");
     expect(isolated).not.toHaveProperty("UNRELATED_TOKEN");
   });
 
@@ -318,7 +318,7 @@ describe("Code Mode model matrix extended fixtures", () => {
   ] as const)(
     "runs task fixtures through the process/evidence boundary: %s",
     async (thinking, failureCategory) => {
-      const repoRoot = tempDirs.make("aurotrone-matrix-fixtures-");
+      const repoRoot = tempDirs.make("max-matrix-fixtures-");
       await fs.mkdir(path.join(repoRoot, "dist"));
       await fs.mkdir(path.join(repoRoot, "node_modules"));
       await fs.writeFile(path.join(repoRoot, "package.json"), JSON.stringify({ type: "module" }));
@@ -438,7 +438,7 @@ describe("Code Mode model matrix extended fixtures", () => {
   );
 
   it("plans extended tasks without building, executing, or fabricating passing evidence", async () => {
-    const repoRoot = tempDirs.make("aurotrone-matrix-plan-");
+    const repoRoot = tempDirs.make("max-matrix-plan-");
     const options = parseCodeModeMatrixOptions(
       [...fixtureArgs, "--dry-run", ...extendedTasks.flatMap((task) => ["--task", task])],
       repoRoot,
@@ -481,7 +481,7 @@ describe("Code Mode model matrix artifacts", () => {
   }
 
   it("rejects output inside Git metadata", async () => {
-    await withTempDir("aurotrone-code-mode-git-test-", async (repoRoot) => {
+    await withTempDir("max-code-mode-git-test-", async (repoRoot) => {
       await fs.mkdir(path.join(repoRoot, ".git"));
       await rejectOutput(repoRoot, path.join(".git", "refs", "evidence"), "Git metadata");
       await missing(path.join(repoRoot, ".git", "refs"));
@@ -489,7 +489,7 @@ describe("Code Mode model matrix artifacts", () => {
   });
 
   it("rejects case aliases of missing runtime artifacts", async () => {
-    await withTempDir("aurotrone-code-mode-case-test-", async (repoRoot) => {
+    await withTempDir("max-code-mode-case-test-", async (repoRoot) => {
       const canonicalRoot = await fs.realpath(repoRoot);
       const rootName = path.basename(canonicalRoot);
       const letterIndex = rootName.search(/[a-z]/iu);
@@ -514,7 +514,7 @@ describe("Code Mode model matrix artifacts", () => {
   });
 
   it("rejects package artifact namespaces before reservation creates them", async () => {
-    await withTempDir("aurotrone-code-mode-package-test-", async (repoRoot) => {
+    await withTempDir("max-code-mode-package-test-", async (repoRoot) => {
       await fs.mkdir(path.join(repoRoot, "packages"));
       await rejectOutput(
         repoRoot,
@@ -528,7 +528,7 @@ describe("Code Mode model matrix artifacts", () => {
   it.each(["dist", path.join("packages", "agent-core", "dist")])(
     "rejects output inside build-created runtime artifacts: %s",
     async (artifactDir) => {
-      await withTempDir("aurotrone-code-mode-build-test-", async (repoRoot) => {
+      await withTempDir("max-code-mode-build-test-", async (repoRoot) => {
         let hashed = false;
         await expect(
           runCodeModeModelMatrix(
@@ -557,7 +557,7 @@ describe("Code Mode model matrix artifacts", () => {
     ["both scopes", 9, 4],
     ["unavailable", undefined, undefined],
   ] as const)("keeps tool summary scopes separate: %s", async (_name, calls, outerCalls) => {
-    const repoRoot = tempDirs.make("aurotrone-code-mode-metrics-");
+    const repoRoot = tempDirs.make("max-code-mode-metrics-");
     const result = await runCodeModeModelMatrix(
       matrixArtifactOptions(repoRoot, "artifacts", { models: ["ollama/fixture"] }),
       matrixDependencies({
@@ -591,7 +591,7 @@ describe("Code Mode model matrix artifacts", () => {
                       execTimeoutMs: 10,
                       maxOutputBytes: 1024,
                       maxModelOutputTokens: 128,
-                      runtime: "aurotrone",
+                      runtime: "max",
                       fast: false,
                       allowedTools: ["read"],
                     },
@@ -633,7 +633,7 @@ describe("Code Mode model matrix artifacts", () => {
   });
 
   it("continues after cell crashes and reports first-pass versus eventual success", async () => {
-    await withTempDir("aurotrone-code-mode-matrix-test-", async (repoRoot) => {
+    await withTempDir("max-code-mode-matrix-test-", async (repoRoot) => {
       let calls = 0;
       let initialBuildRead = true;
       const result = await runCodeModeModelMatrix(

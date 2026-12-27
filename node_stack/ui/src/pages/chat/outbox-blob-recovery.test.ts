@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -85,7 +85,7 @@ async function prepare(
   };
 }
 function seed(items: ChatQueueItem[], sessionKey = "global", version = 3) {
-  const key = `aurotrone.control.chatComposer.v${version}:${encodeURIComponent(gatewayUrl)}`;
+  const key = `max.control.chatComposer.v${version}:${encodeURIComponent(gatewayUrl)}`;
   const raw = JSON.stringify({
     version,
     ...(version === 4 ? { recovery: {} } : {}),
@@ -171,7 +171,7 @@ it("stores attachment payloads without secure-context-only browser APIs", async 
   const item = await prepare(host, "insecure-http");
 
   await expectBytes(host, item);
-  expect(sessionStorage.getItem("aurotrone.control.outboxTab.v1")).toBe(
+  expect(sessionStorage.getItem("max.control.outboxTab.v1")).toBe(
     "07070707-0707-4707-8707-070707070707",
   );
 });

@@ -44,7 +44,7 @@ if (mode === "prepare") {
   );
 } else {
   assert.ok(global.gc, "requires --expose-gc");
-  if (process.env.AUROTRONE_BENCH_BASELINE_DIR) {
+  if (process.env.MAX_BENCH_BASELINE_DIR) {
     await import("./worker-retained-heap-preload.js");
   }
   const { readActualWorkspaceManifestImpl } =
@@ -55,7 +55,7 @@ if (mode === "prepare") {
     await import("../../src/gateway/worker-environments/workspace-result-preparation.runtime.js");
   const { serializeWorkerWorkspaceManifest } =
     await import("../../src/gateway/worker-environments/workspace-manifest.js");
-  const baseline = Boolean(process.env.AUROTRONE_BENCH_BASELINE_DIR);
+  const baseline = Boolean(process.env.MAX_BENCH_BASELINE_DIR);
   const metrics = { contentHashCount: 0, memoHitCount: 0 };
   const inspector = new Session();
   global.gc();
@@ -105,7 +105,7 @@ if (mode === "prepare") {
       await buildWorkspaceStageInput({
         inputPath,
         stagingRoot: root,
-        stagedResultRef: "refs/aurotrone/worker-results/synthetic-store",
+        stagedResultRef: "refs/max/worker-results/synthetic-store",
         baseManifestRef: `sha256:${hash(baseRaw)}`,
         currentManifestRef: captured.manifestRef,
         baseManifestRaw: new TextEncoder().encode(baseRaw),

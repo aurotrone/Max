@@ -8,7 +8,7 @@ import { createPostCorePluginUpdateResult } from "../cli/update-cli/update-comma
 import { applyPostPluginUpdateReadiness } from "../cli/update-cli/update-command-post-plugin-readiness.js";
 import { createConfigIO } from "../config/config.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
 import { parseUpdateDoctorLintReport } from "../infra/update-doctor-lint.js";
 import { discoverConfiguredPluginLoadPaths } from "../plugins/discovery.js";
@@ -39,13 +39,13 @@ afterEach(() => {
 
 function fixture(prefix: string, publishConfig = false) {
   const root = tempDirs.make(prefix);
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const io = () => createConfigIO({ configPath, observe: false });
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
   };
   return {
     root,
@@ -54,15 +54,15 @@ function fixture(prefix: string, publishConfig = false) {
     env,
     configEnv: {
       ...env,
-      AUROTRONE_CONFIG_PATH: configPath,
-      ...(publishConfig ? { AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" } : {}),
+      MAX_CONFIG_PATH: configPath,
+      ...(publishConfig ? { MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" } : {}),
     },
-    config: (plugins: AurotroneConfig["plugins"]): AurotroneConfig => ({
+    config: (plugins: MaxConfig["plugins"]): MaxConfig => ({
       gateway: { mode: "local" },
       agents: { defaults: { workspace: root } },
       plugins,
     }),
-    write: (config: AurotroneConfig) => {
+    write: (config: MaxConfig) => {
       const authored = `// Preserve authored formatting.\n${JSON.stringify(config, null, 4)}\n`;
       fs.writeFileSync(configPath, authored);
       return authored;
@@ -78,10 +78,10 @@ function writePlugin(
   source = "throw new Error('must not execute');\n",
 ) {
   fs.mkdirSync(directory);
-  writeFixtureJsonSync(path.join(directory, "aurotrone.plugin.json"), manifest);
+  writeFixtureJsonSync(path.join(directory, "max.plugin.json"), manifest);
   fs.writeFileSync(path.join(directory, "index.js"), source);
 }
-async function expectUninspectedConfig(config: AurotroneConfig) {
+async function expectUninspectedConfig(config: MaxConfig) {
   expect(maybeRepairStalePluginConfig(config).config).toEqual(config);
   expect((await maybeRepairInvalidPluginConfig(config)).config).toEqual(config);
   expect(applyPluginAutoEnable({ config }).config).toEqual(config);
@@ -107,7 +107,7 @@ it.each([
   { pluginApi: 20260905, phase: "discovery" },
   { pluginApi: "=2026.9.5", phase: "manifest registry" },
 ])("preserves rejected plugin policy ($phase, $pluginApi)", async ({ pluginApi, phase }) => {
-  const { root, env } = fixture("aurotrone-plugin-compatibility-");
+  const { root, env } = fixture("max-plugin-compatibility-");
   const pluginPath = path.join(root, "local-plugin");
   const pluginId = "compatibility-fixture";
   writePlugin(pluginPath, { id: pluginId, configSchema: { type: "object" } });
@@ -115,22 +115,22 @@ it.each([
     name: pluginId,
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"], compat: { pluginApi } },
+    max: { extensions: ["./index.js"], compat: { pluginApi } },
   });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: [pluginId],
       load: { paths: [pluginPath] },
       entries: { [pluginId]: { enabled: true, config: { retained: "authored" } } },
     },
   };
-  await withEnvAsync({ ...env, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.6" }, async () => {
+  await withEnvAsync({ ...env, MAX_COMPATIBILITY_HOST_VERSION: "2026.9.6" }, async () => {
     const discovery = discoverConfiguredPluginLoadPaths({ loadPaths: [pluginPath] });
     let diagnostics = discovery.diagnostics;
     if (phase === "manifest registry") {
       const previous = discoverConfiguredPluginLoadPaths({
         loadPaths: [pluginPath],
-        env: { ...process.env, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.5" },
+        env: { ...process.env, MAX_COMPATIBILITY_HOST_VERSION: "2026.9.5" },
       });
       const registry = manifestRegistry.loadPluginManifestRegistryCore({
         candidates: previous.candidates,
@@ -151,7 +151,7 @@ if (process.getuid && process.getuid() !== 0) {
 it.skipIf(process.platform === "win32").each(blockedPaths)(
   "preserves blocked plugin policy through publication (%s)",
   async (block) => {
-    const f = fixture("aurotrone-blocked-plugin-publication-");
+    const f = fixture("max-blocked-plugin-publication-");
     const pluginId = "blocked-fixture";
     const pluginPath = path.join(f.root, "directory-alias");
     writePlugin(pluginPath, { id: pluginId, configSchema: { type: "object" } });
@@ -193,10 +193,10 @@ it.skipIf(process.platform === "win32").each(blockedPaths)(
         expectIncludes(migration.pending, {
           pluginId,
           reason: expect.stringContaining("blocked"),
-          command: "aurotrone doctor --fix",
+          command: "max doctor --fix",
         });
         const repaired = maybeRepairStalePluginConfig(config);
-        const expectPolicy = (plugins: AurotroneConfig["plugins"]) => {
+        const expectPolicy = (plugins: MaxConfig["plugins"]) => {
           expect(plugins).toMatchObject({ allow: [pluginId], deny: [pluginId] });
           expect(plugins?.entries?.[pluginId]).toEqual(entry);
           expect(plugins?.entries?.["genuinely-absent"]).toBeUndefined();
@@ -216,15 +216,15 @@ it.skipIf(process.platform === "win32").each(blockedPaths)(
 
 const pathFailures = process.platform === "win32" ? ["missing"] : ["missing", "unreadable"];
 it.each(pathFailures)("preserves custom settings through a %s load path", async (mode) => {
-  const f = fixture("aurotrone-missing-load-path-", true);
+  const f = fixture("max-missing-load-path-", true);
   const missingPath = path.join(f.root, "unmounted-plugins");
   const unreadable = mode === "unreadable";
   const code = unreadable
     ? "configured-plugin-path-inspection-failed"
     : "configured-plugin-path-unavailable";
   const guidance = unreadable
-    ? `Fix permissions on ${missingPath}, then run \`aurotrone doctor --fix\`.`
-    : "aurotrone doctor --fix";
+    ? `Fix permissions on ${missingPath}, then run \`max doctor --fix\`.`
+    : "max doctor --fix";
   const fallback = path.join(f.root, "fallback-owner");
   writePlugin(
     fallback,
@@ -261,7 +261,7 @@ it.each(pathFailures)("preserves custom settings through a %s load path", async 
     await withEnvAsync(
       {
         ...f.configEnv,
-        AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: unreadable ? "1" : "0",
+        MAX_UPDATE_POST_CORE_CONVERGENCE: unreadable ? "1" : "0",
       },
       async () => {
         const [diagnostic] = discoverConfiguredPluginLoadPaths({
@@ -298,7 +298,7 @@ it.each(pathFailures)("preserves custom settings through a %s load path", async 
           expect(
             await applyPostPluginUpdateReadiness({
               root: f.root,
-              entryPath: path.join(f.root, "aurotrone.mjs"),
+              entryPath: path.join(f.root, "max.mjs"),
               timeoutMs: 1_000,
               pluginUpdate: createPostCorePluginUpdateResult({ status: "ok" }),
             }),

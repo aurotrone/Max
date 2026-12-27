@@ -1,8 +1,8 @@
-import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { createLazyRuntimeSurface } from "max/plugin-sdk/lazy-runtime";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { resolveMergedModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-entry";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import { normalizeGoogleModelId } from "./model-id.js";
 import { formatGoogleOauthApiKey } from "./oauth-token-shared.js";
 import { GOOGLE_GEMINI_DEFAULT_MODEL, applyGoogleGeminiModelDefault } from "./onboard.js";
@@ -190,7 +190,7 @@ export function buildGoogleProvider(): ProviderPlugin {
         return undefined;
       }
       const { buildGoogleGenerationConfig, buildGoogleSimpleThinking } =
-        await import("aurotrone/plugin-sdk/provider-transport-runtime");
+        await import("max/plugin-sdk/provider-transport-runtime");
       return buildGoogleGenerationConfig(
         model,
         buildGoogleSimpleThinking(model, options),

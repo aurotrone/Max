@@ -17,7 +17,7 @@ function addNodeGatewayOptions(command: Command): Command {
   return command
     .option("--host <host>", "Gateway host")
     .option("--port <port>", "Gateway port")
-    .option("--context-path <path>", "Gateway WebSocket context path (e.g. /aurotrone-gw)")
+    .option("--context-path <path>", "Gateway WebSocket context path (e.g. /max-gw)")
     .option("--tls", "Use TLS for the gateway connection")
     .option("--no-tls", "Disable TLS for the gateway connection")
     .option("--tls-fingerprint <sha256>", "Expected TLS certificate fingerprint (sha256)")
@@ -32,12 +32,12 @@ export function registerNodeCli(program: Command) {
     "after",
     () =>
       `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-        ["aurotrone node run --host 127.0.0.1 --port 18789", "Run the node host in the foreground."],
-        ["aurotrone node status", "Check node host service status."],
-        ["aurotrone node install", "Install the node host service."],
-        ["aurotrone node start", "Start the installed node host service."],
-        ["aurotrone node restart", "Restart the installed node host service."],
-      ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/node", "docs.aurotrone.ai/cli/node")}\n`,
+        ["max node run --host 127.0.0.1 --port 18789", "Run the node host in the foreground."],
+        ["max node status", "Check node host service status."],
+        ["max node install", "Install the node host service."],
+        ["max node start", "Start the installed node host service."],
+        ["max node restart", "Restart the installed node host service."],
+      ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/node", "docs.max.ai/cli/node")}\n`,
   );
 
   node.addCommand(
@@ -49,9 +49,9 @@ export function registerNodeCli(program: Command) {
   );
 
   addNodeCommandOptions(
-    node.command("join").description("Enroll this node with an Aurotrone ID invitation"),
+    node.command("join").description("Enroll this node with an Max ID invitation"),
   )
-    .argument("<link>", "aurotrone-node:// invitation link")
+    .argument("<link>", "max-node:// invitation link")
     .option("--service", "Install and run the node host as an OS service")
     .option(
       "--discovery-url <url>",
@@ -60,7 +60,7 @@ export function registerNodeCli(program: Command) {
     .option("--display-name <name>", "Override node display name")
     .action(async (link: string, opts, command: Command) => {
       try {
-        const { runNodeJoin } = await import("../../node-host/aurotrone-id-join.js");
+        const { runNodeJoin } = await import("../../node-host/max-id-join.js");
         await runNodeJoin(link, {
           service: opts.service,
           discoveryUrl: opts.discoveryUrl,
@@ -193,7 +193,7 @@ export function registerNodeCli(program: Command) {
       const identity = await loadDeviceIdentityIfPresentAsync({ identityKey });
       if (!identity) {
         const message =
-          "no node device identity found (start the node host once with `aurotrone node run` or `aurotrone node install`)";
+          "no node device identity found (start the node host once with `max node run` or `max node install`)";
         throw new ExpectedCliError({ message, humanOutput: message, machineOutput: message });
       }
       const payload = {

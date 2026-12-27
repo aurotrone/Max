@@ -1,6 +1,6 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { raceWithTimeout } from "@max/retry";
 import type { WizardStartResult } from "../../../../packages/gateway-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { WizardNextResult, WizardStep } from "../../api/types.ts";

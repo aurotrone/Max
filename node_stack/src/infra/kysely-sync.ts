@@ -1,6 +1,6 @@
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
 import { toUSVString } from "node:util";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type {
   Compilable,
   CompiledQuery,
@@ -29,7 +29,7 @@ import {
   type PostgresSqlConnection,
 } from "./sql-connection.js";
 import {
-  AurotronePostgresDialect,
+  MaxPostgresDialect,
   sqliteNumberSetFragments,
   sqliteStringSetEntriesFragments,
   sqliteStringSetFragments,
@@ -58,7 +58,7 @@ const compileOnlySqliteDialect = new SqliteDialect({
 });
 
 const postgresKyselyByDatabase = new WeakMap<PostgresSqlConnection, Kysely<unknown>>();
-const compileOnlyPostgresDialect = new AurotronePostgresDialect({
+const compileOnlyPostgresDialect = new MaxPostgresDialect({
   pool: async () => {
     throw new Error("getNodeSqliteKysely() returns a compile-only Kysely facade.");
   },

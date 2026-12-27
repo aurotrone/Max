@@ -4,12 +4,12 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { readAgentDatabaseDeletionSnapshot } from "../../state/agent-deletion-journal.read.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import { createCurrentAurotroneAgentDatabaseFixtures } from "../../state/aurotrone-agent-db.test-support.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import { createCurrentMaxAgentDatabaseFixtures } from "../../state/max-agent-db.test-support.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   closeSessionTranscriptReconcileWorkerPool,
   getSessionTranscriptReconcileWorkerPoolSnapshot,
@@ -19,7 +19,7 @@ import { acquireReconcileGatewayOwner } from "./session-transcript-reconcile.fix
 import { observeReconcileHostSqlite } from "./session-transcript-reconcile.sql-observer.test-support.js";
 import type { SessionTranscriptReconcileWorkerMessage } from "./session-transcript-reconcile.worker.js";
 
-function runDiskTask(context: AurotroneStateWorkerContext, pathname: string) {
+function runDiskTask(context: MaxStateWorkerContext, pathname: string) {
   return runSessionTranscriptReconcileOperation(
     async (operation) => {
       const task = await operation.startTask({
@@ -27,7 +27,7 @@ function runDiskTask(context: AurotroneStateWorkerContext, pathname: string) {
         sessionIds: [],
         agentId: "main",
         path: pathname,
-        stateDir: context.environment.AUROTRONE_STATE_DIR,
+        stateDir: context.environment.MAX_STATE_DIR,
         externallySupervised: true,
         leaseId: randomUUID(),
       });
@@ -54,7 +54,7 @@ function runDiskTask(context: AurotroneStateWorkerContext, pathname: string) {
   );
 }
 
-function observe(context: AurotroneStateWorkerContext, agentPath: string) {
+function observe(context: MaxStateWorkerContext, agentPath: string) {
   return observeReconcileHostSqlite({
     data: [context.admission.databasePath, agentPath],
   });
@@ -63,15 +63,15 @@ function observe(context: AurotroneStateWorkerContext, agentPath: string) {
 it.each([false, true])(
   "initializes runtime without inventing deletion history for a custom agent, serving Gateway owner=%s",
   async (owned) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "external-service", label: "reconcile-first-creation" },
       async (state) => {
         const agentPath = state.path("agent", "agent.sqlite");
-        createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
+        createCurrentMaxAgentDatabaseFixtures(state.path("template.sqlite"), [
           { agentId: "main", path: agentPath },
         ]);
         const originalBytes = fs.readFileSync(agentPath);
-        const context = captureAurotroneStateWorkerContext();
+        const context = captureMaxStateWorkerContext();
         expect(context.admission.identity.key).toMatch(/^path:/u);
         expect(fs.existsSync(context.admission.databasePath)).toBe(false);
         const parent = acquireReconcileGatewayOwner(context, state, owned);
@@ -104,20 +104,20 @@ it.each([false, true])(
 );
 
 it("refuses an agent replacement during canonical first creation", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "external-service", label: "reconcile-creation-replacement" },
     async (state) => {
       const agentPath = state.path("agent", "agent.sqlite");
       const retainedPath = state.path("retained-agent.sqlite");
-      createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
+      createCurrentMaxAgentDatabaseFixtures(state.path("template.sqlite"), [
         { agentId: "main", path: agentPath },
       ]);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const original = readDatabasePathIdentitySync(agentPath);
-      const prepare = stateWorker.runAurotroneStateWorkerOperation;
+      const prepare = stateWorker.runMaxStateWorkerOperation;
       let replaced = false;
       const creation = vi
-        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+        .spyOn(stateWorker, "runMaxStateWorkerOperation")
         .mockImplementation(async (...args) => {
           const result = await prepare(...args);
           fs.renameSync(agentPath, retainedPath);
@@ -149,19 +149,19 @@ it("refuses an agent replacement during canonical first creation", async () => {
 });
 
 it("joins revocation before first creation without dispatching a planner or cleanup task", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "external-service", label: "reconcile-creation-revocation" },
     async (state) => {
       const agentPath = state.path("agent", "agent.sqlite");
-      createCurrentAurotroneAgentDatabaseFixtures(state.path("template.sqlite"), [
+      createCurrentMaxAgentDatabaseFixtures(state.path("template.sqlite"), [
         { agentId: "main", path: agentPath },
       ]);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const entered = createDeferred();
       const resume = createDeferred();
-      const prepare = stateWorker.runAurotroneStateWorkerOperation;
+      const prepare = stateWorker.runMaxStateWorkerOperation;
       const creation = vi
-        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+        .spyOn(stateWorker, "runMaxStateWorkerOperation")
         .mockImplementation(async (...args) => {
           entered.resolve();
           await resume.promise;
@@ -172,7 +172,7 @@ it("joins revocation before first creation without dispatching a planner or clea
       void task.catch(() => {});
       try {
         await entered.promise;
-        const closing = closeAurotroneAgentDatabaseByPathAsync(agentPath);
+        const closing = closeMaxAgentDatabaseByPathAsync(agentPath);
         resume.resolve();
         await expect(task).rejects.toThrow("reconciliation was revoked");
         await closing;

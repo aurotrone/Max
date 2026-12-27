@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { GatewayScheduler, GatewaySchedulerScope } from "../infra/gateway-scheduler.js";
 import type { NodeRegistry, NodeSession } from "./node-registry.js";
 
@@ -173,7 +173,7 @@ class NodeConnectionNotificationRouter {
         command: "system.notify",
         params: {
           title: "Node connected",
-          body: `${connectionLabel(source)} connected to Aurotrone.`,
+          body: `${connectionLabel(source)} connected to Max.`,
           priority: "active",
           delivery: "auto",
         },

@@ -8,7 +8,7 @@ export function createScopedCliClient(
   }> = {},
   caps?: string[],
 ) {
-  const id = client.id ?? "aurotrone-cli";
+  const id = client.id ?? "max-cli";
   return {
     connect: {
       scopes,

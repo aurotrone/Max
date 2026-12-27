@@ -5,8 +5,8 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { projectExecutionSessionEntry } from "../../config/sessions/session-entry-projection.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveSandboxRuntimeStatusAsync } from "./runtime-status.js";
 
 it.each([
@@ -15,8 +15,8 @@ it.each([
 ] as const)(
   "does not move a required sandbox for $type creator attribution",
   async (delegatedBy) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
-      const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
+    await withMaxTestState({ scenario: "minimal" }, async () => {
+      const cfg: MaxConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
       setRuntimeConfigSnapshot(cfg);
       const sessionKey = "agent:main:delegated-isolation";
       await upsertSessionEntryCore(

@@ -12,9 +12,9 @@ const isSurvivorLane = (lane) =>
   survivorLanes.some((name) => lane === name || lane.startsWith(`${name}-`));
 
 async function probeBaseline(baseline) {
-  const root = mkdtempSync(path.join(tmpdir(), "aurotrone-baseline-check-"));
+  const root = mkdtempSync(path.join(tmpdir(), "max-baseline-check-"));
   const prefix = path.join(root, "prefix");
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   const npmrc = path.join(root, "npmrc");
   const checks = [];
   try {
@@ -30,11 +30,11 @@ async function probeBaseline(baseline) {
       npm_config_userconfig: npmrc,
       npm_config_globalconfig: path.join(root, "global-npmrc"),
       npm_config_registry: "https://registry.npmjs.org",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_CONFIG_PATH: config,
-      AUROTRONE_NO_AUTO_UPDATE: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: config,
+      MAX_NO_AUTO_UPDATE: "1",
     };
-    const cli = path.join(prefix, "bin", "aurotrone");
+    const cli = path.join(prefix, "bin", "max");
     for (const [command, args, timeout] of [
       ["npm", ["install", "-g", "--prefix", prefix, baseline, "--no-fund", "--no-audit"], 600_000],
       [cli, ["--version"], 60_000],
@@ -63,7 +63,7 @@ async function probeBaseline(baseline) {
         );
         child.stdin.end();
       });
-      const label = command === "npm" ? "npm install" : `aurotrone ${args.join(" ")}`;
+      const label = command === "npm" ? "npm install" : `max ${args.join(" ")}`;
       const error = [result.error?.message, result.stderr, result.stdout]
         .filter(Boolean)
         .join("\n")
@@ -102,7 +102,7 @@ export async function checkUpgradeSurvivorBaselines(
       continue;
     }
     const specs = parseUpgradeSurvivorBaselineSpecs(
-      group.published_upgrade_survivor_baselines || baselines || baseline || "aurotrone@latest",
+      group.published_upgrade_survivor_baselines || baselines || baseline || "max@latest",
     );
     const requested = parseUpgradeSurvivorScenarios(
       group.published_upgrade_survivor_scenarios || scenarios || "base",

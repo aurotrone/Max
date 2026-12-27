@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { MemoryWatchPolicy } from "./watch-policy.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "memory-watch-policy" });
+  state = await createMaxTestState({ label: "memory-watch-policy" });
 });
 afterEach(async () => {
   vi.restoreAllMocks();

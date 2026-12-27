@@ -6,8 +6,8 @@ import {
 } from "../../routing/session-key.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../paths.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
@@ -54,7 +54,7 @@ export function resolveSqliteDatabaseScopeIdentity(scope: SqliteScopeInput) {
     };
   }
   const effectiveStorePath = incognitoAgentId
-    ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: incognitoAgentId, env: scope.env })
+    ? resolveIncognitoMaxAgentSqlitePath({ agentId: incognitoAgentId, env: scope.env })
     : scope.storePath;
   const effectiveAgentId = incognitoAgentId ?? scopedAgentId;
   return { effectiveAgentId, effectiveStorePath, effectiveEnv: scope.env };
@@ -218,7 +218,7 @@ export async function prepareSqliteScope(
   signal?: AbortSignal,
 ): Promise<ResolvedSqliteScope> {
   const env = cloneEnvWithPlatformSemantics(scope.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const captured = { ...scope, env };
   return resolveSqliteScope(captured, undefined, await prepareSqliteScopeTarget(captured, signal));
 }

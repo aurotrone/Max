@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { prepareGitCoauthorAttribution } from "../agents/git-coauthor-attribution.js";
 import { appendPrAttribution, preparePrAttribution } from "../agents/pr-attribution.js";
 import { resolveControlUiPublicSessionUrl } from "../config/control-ui-link-base.js";
@@ -38,7 +38,7 @@ async function readFirstBranchCommit({ cwd, base, head, run }: BranchHistory) {
     "--first-parent",
     "--no-merges",
     "--invert-grep",
-    "--grep=^Aurotrone-Publication: ",
+    "--grep=^Max-Publication: ",
     `${base}..${head}`,
   );
   const commit = commits?.split("\n", 1)[0];
@@ -116,7 +116,7 @@ export async function prepareGitHubPublicationContent(params: {
       ? await readFirstBranchCommit(params.history)
       : undefined;
   const description = (row.body?.trim() || firstCommit?.description || params.defaultDescription)
-    .replace(/(?:\s*---\s*\n\[View the Aurotrone team session\]\([^\r\n)]*\)\s*)+$/u, "")
+    .replace(/(?:\s*---\s*\n\[View the Max team session\]\([^\r\n)]*\)\s*)+$/u, "")
     .replace(
       /(?:^|\n\n)## Worked on by\n\n(?:- @[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\n)*- @[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?=\n\n|$)/gu,
       "",
@@ -127,7 +127,7 @@ export async function prepareGitHubPublicationContent(params: {
   const participantName = escapeMarkdownText(
     sanitizeChatDisplayText(params.participantDisplayName?.replace(/\s+/gu, " ").trim() ?? ""),
   );
-  const requestedBy = participantName ? `\n\nRequested by ${participantName} via Aurotrone` : "";
+  const requestedBy = participantName ? `\n\nRequested by ${participantName} via Max` : "";
   const trailers = prepared.attribution?.trailers ?? [];
   const credit = prepared.attribution?.logins.map((login) => `- @${login}`).join("\n");
   return {
@@ -138,7 +138,7 @@ export async function prepareGitHubPublicationContent(params: {
       [
         ...trailers,
         ...(params.emptyMarkerSignoff ? [params.emptyMarkerSignoff] : []),
-        `Aurotrone-Publication: ${row.request_id}`,
+        `Max-Publication: ${row.request_id}`,
       ],
     )}\n`,
     assertAction: () => {
@@ -155,10 +155,10 @@ export async function prepareGitHubPublicationContent(params: {
         sessionUrl &&
         currentShare?.id === initialShare?.id &&
         currentShare?.sessionId === initialShare?.sessionId
-          ? `\n\n---\n[View the Aurotrone team session](${sessionUrl})`
+          ? `\n\n---\n[View the Max team session](${sessionUrl})`
           : "";
       const body = appendPrAttribution(
-        `${description}${requestedBy}${participants}\n\n<!-- aurotrone-publication:${row.request_id} -->`,
+        `${description}${requestedBy}${participants}\n\n<!-- max-publication:${row.request_id} -->`,
         attributionEnabled() && !currentEntry?.incognito,
       );
       return `${body}${footer}`;

@@ -4,7 +4,7 @@ import {
   firstGraphemeClusterLength,
   skipWhitespaceGraphemes,
   trimEndWhitespaceGraphemes,
-} from "@aurotrone/normalization-core/grapheme";
+} from "@max/normalization-core/grapheme";
 import { normalizeChunkLimit } from "../../packages/markdown-core/src/chunk-text.js";
 import {
   findFenceSpanAt,
@@ -15,7 +15,7 @@ import { findMarkdownLinkSourceSpans } from "../../packages/markdown-core/src/li
 import { scanParenAwareBreakpoints } from "../../packages/markdown-core/src/text-breakpoints.js";
 import type { ChannelId } from "../channels/plugins/types.core.js";
 import { resolveChannelStreamingChunkMode } from "../channels/streaming-config-readers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import { chunkTextByBreakResolver } from "../shared/text-chunking.js";
@@ -36,7 +36,7 @@ type ProviderChunkConfig = {
 };
 
 function resolveChunkConfig(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider?: TextChunkProvider,
   accountId?: string | null,
 ): { channel?: ProviderChunkConfig; account?: ProviderChunkConfig } {
@@ -53,7 +53,7 @@ function resolveChunkConfig(
 }
 
 export function resolveTextChunkLimit(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider?: TextChunkProvider,
   accountId?: string | null,
   opts?: { fallbackLimit?: number },
@@ -71,7 +71,7 @@ export function resolveTextChunkLimit(
 }
 
 export function resolveChunkMode(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider?: TextChunkProvider,
   accountId?: string | null,
 ): ChunkMode {

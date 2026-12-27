@@ -26,13 +26,13 @@ export function configureLiveGatewayBenchmark(
         baseUrl: "https://api.openai.com/v1",
         apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
         api: "openai-responses",
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         models: [
           {
             id: LIVE_GATEWAY_MODEL_ID,
             name: "Live benchmark model",
             api: "openai-responses",
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             reasoning: true,
             input: ["text"],
             cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -52,7 +52,7 @@ export function configureLiveGatewayBenchmark(
       thinkingDefault: "off",
       models: {
         [LIVE_GATEWAY_MODEL]: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { transport: "sse", openaiWsWarmup: false, maxTokens: 128 },
         },
       },
@@ -334,7 +334,7 @@ export function createLiveGatewayEvidence(agentIds: string[], turnsPerSession: n
           "agents",
           agentId,
           "agent",
-          "aurotrone-agent.sqlite",
+          "max-agent.sqlite",
         );
         need(existsSync(databasePath), "Owned live transcript database missing");
         const database = new DatabaseSync(databasePath, { readOnly: true });

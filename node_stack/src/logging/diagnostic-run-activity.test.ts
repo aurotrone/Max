@@ -2,8 +2,8 @@ import {
   emitDiagnosticEvent as emitPluginDiagnosticEvent,
   emitTrustedDiagnosticEvent as emitPluginTrustedDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData as emitPluginTrustedDiagnosticEventWithPrivateData,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasInternalDiagnosticEventListeners } from "../infra/diagnostic-event-listener-presence.js";
 import {
@@ -370,7 +370,7 @@ describe("repeated request liveness", () => {
     });
 
     const obsoleteProvenanceKey = Symbol.for(
-      "aurotrone.diagnosticSemanticRunProgressProvenance.state.v1",
+      "max.diagnosticSemanticRunProgressProvenance.state.v1",
     );
     const previousObsoleteProvenance = Reflect.get(globalThis, obsoleteProvenanceKey);
     const forgedEvent = {

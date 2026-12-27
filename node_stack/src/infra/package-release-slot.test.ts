@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import { resolveAurotroneInstallationRootSync } from "./aurotrone-root.js";
+import { resolveMaxInstallationRootSync } from "./max-root.js";
 import {
   readPackageReleaseSlotSync,
   resolvePackageReleaseSlotForRootSync,
@@ -21,7 +21,7 @@ import { resolveUpdateInstallRoot, updateInstallRootsMatch } from "./update-inst
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-slot-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-release-slot-"));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === "win32")("release slot recognition", () => 
     fixture.linkTo("r1");
 
     expect(resolveUpdateInstallRoot(fixture.slot)).toBe(fixture.slot);
-    expect(resolveAurotroneInstallationRootSync(first, fixture.launcher)).toBe(fixture.slot);
+    expect(resolveMaxInstallationRootSync(first, fixture.launcher)).toBe(fixture.slot);
 
     const capture = await capturePackageReleaseSlot(fixture.slot);
     if (capture.kind !== "link") {
@@ -58,19 +58,19 @@ describe.skipIf(process.platform === "win32")("release slot recognition", () => 
     expect(updateInstallRootsMatch(fixture.slot, second)).toBe(true);
     expect(updateInstallRootsMatch(second, fixture.slot)).toBe(true);
     expect(updateInstallRootsMatch(fixture.slot, first)).toBe(false);
-    expect(resolveAurotroneInstallationRootSync(second, fixture.launcher)).toBe(fixture.slot);
-    expect(resolveAurotroneInstallationRootSync(first, fixture.launcher)).toBe(first);
+    expect(resolveMaxInstallationRootSync(second, fixture.launcher)).toBe(fixture.slot);
+    expect(resolveMaxInstallationRootSync(first, fixture.launcher)).toBe(first);
   });
 
   it("leaves npm link checkouts, plain directories and foreign targets on their real paths", () => {
     const fixture = createPackageReleasePrefixFixture(dir);
     const checkout = path.join(fs.realpathSync(dir), "checkout");
     fs.mkdirSync(checkout);
-    fs.writeFileSync(path.join(checkout, "package.json"), JSON.stringify({ name: "aurotrone" }));
+    fs.writeFileSync(path.join(checkout, "package.json"), JSON.stringify({ name: "max" }));
     fs.symlinkSync(checkout, fixture.slot);
     expect(readPackageReleaseSlotSync(fixture.slot)).toBeNull();
     expect(resolveUpdateInstallRoot(fixture.slot)).toBe(checkout);
-    expect(resolveAurotroneInstallationRootSync(checkout, path.join(checkout, "aurotrone.mjs"))).toBe(
+    expect(resolveMaxInstallationRootSync(checkout, path.join(checkout, "max.mjs"))).toBe(
       checkout,
     );
 
@@ -117,7 +117,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
       }),
     ).rejects.toThrow(/changed since it was captured/u);
     expect(fs.realpathSync(fixture.slot)).toBe(third);
-    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["aurotrone"]);
+    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["max"]);
   });
 
   it("checks lease ownership before the rename and keeps the old link on loss", async () => {
@@ -140,7 +140,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
       }),
     ).rejects.toThrow("lease lost");
     expect(fs.realpathSync(fixture.slot)).toBe(first);
-    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["aurotrone"]);
+    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["max"]);
   });
 
   it("removes leftover temporary links before switching, never directories", async () => {
@@ -148,8 +148,8 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
     fixture.addRelease("r1", "2026.11.3");
     const second = fixture.addRelease("r2", "2026.12.1");
     fixture.linkTo("r1");
-    fs.symlinkSync("missing", path.join(fixture.globalRoot, ".aurotrone.release-link-1-2-aa"));
-    fs.mkdirSync(path.join(fixture.globalRoot, ".aurotrone.release-link-3-4-bb"));
+    fs.symlinkSync("missing", path.join(fixture.globalRoot, ".max.release-link-1-2-aa"));
+    fs.mkdirSync(path.join(fixture.globalRoot, ".max.release-link-3-4-bb"));
     const capture = await capturePackageReleaseSlot(fixture.slot);
     if (capture.kind !== "link") {
       throw new Error("expected a link");
@@ -161,8 +161,8 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
       assertCurrent: current,
     });
     expect(fs.readdirSync(fixture.globalRoot).toSorted()).toEqual([
-      ".aurotrone.release-link-3-4-bb",
-      "aurotrone",
+      ".max.release-link-3-4-bb",
+      "max",
     ]);
   });
 
@@ -184,7 +184,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
 
     expect(await capturePackageReleaseSlot(fixture.slot)).toEqual(before);
     expect(fs.readdirSync(path.join(fixture.prefix, "releases"))).toEqual([]);
-    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["aurotrone"]);
+    expect(fs.readdirSync(fixture.globalRoot)).toEqual(["max"]);
   });
 
   it("keeps the leftover link when adoption can neither finish nor move the directory back", async () => {
@@ -215,7 +215,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
     expect(fs.lstatSync(fixture.slot, { throwIfNoEntry: false })).toBeUndefined();
     const leftover = fs
       .readdirSync(fixture.globalRoot)
-      .find((name) => name.startsWith(".aurotrone.release-link-"));
+      .find((name) => name.startsWith(".max.release-link-"));
     expect(leftover).toBeDefined();
     fs.renameSync(path.join(fixture.globalRoot, leftover!), fixture.slot);
     expect(await readPackageReleaseIdentity(fixture.slot)).toMatchObject({

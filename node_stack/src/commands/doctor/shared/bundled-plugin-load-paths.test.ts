@@ -1,7 +1,7 @@
 import path from "node:path";
-import { bundledDistPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledDistPluginRootAt } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import * as bundledSources from "../../../plugins/bundled-sources.js";
 import * as discovery from "../../../plugins/discovery.js";
 import {
@@ -12,18 +12,18 @@ import {
 
 function mockBundledSource(localPath: string) {
   vi.spyOn(bundledSources, "resolveBundledPluginSources").mockReturnValue(
-    new Map([["feishu", { pluginId: "feishu", localPath, npmSpec: "@aurotrone/feishu" }]]),
+    new Map([["feishu", { pluginId: "feishu", localPath, npmSpec: "@max/feishu" }]]),
   );
 }
 
-function createPluginLoadPathConfig(paths: Array<string | number>): AurotroneConfig {
-  return { plugins: { load: { paths } } } as unknown as AurotroneConfig;
+function createPluginLoadPathConfig(paths: Array<string | number>): MaxConfig {
+  return { plugins: { load: { paths } } } as unknown as MaxConfig;
 }
 
-const packageRoot = path.resolve("app-node-modules", "aurotrone");
+const packageRoot = path.resolve("app-node-modules", "max");
 const legacyPath = path.join(packageRoot, "extensions", "feishu");
 const bundledPath = bundledDistPluginRootAt(packageRoot, "feishu");
-const currentBundledPath = bundledDistPluginRootAt(path.resolve("node_modules/aurotrone"), "feishu");
+const currentBundledPath = bundledDistPluginRootAt(path.resolve("node_modules/max"), "feishu");
 
 describe("bundled plugin load path repair", () => {
   beforeEach(() => {
@@ -38,9 +38,9 @@ describe("bundled plugin load path repair", () => {
     vi.restoreAllMocks();
   });
 
-  it("removes available bundled aliases from old versioned Aurotrone package roots", () => {
+  it("removes available bundled aliases from old versioned Max package roots", () => {
     const stalePackageRoot = path.resolve(
-      "pnpm-global/.pnpm/aurotrone@2026.3.28_@napi-rs+canvas@0.1.97/node_modules/aurotrone",
+      "pnpm-global/.pnpm/max@2026.3.28_@napi-rs+canvas@0.1.97/node_modules/max",
     );
     const staleBundledPath = bundledDistPluginRootAt(stalePackageRoot, "feishu");
     mockBundledSource(currentBundledPath);
@@ -55,7 +55,7 @@ describe("bundled plugin load path repair", () => {
     expect(result.config.plugins?.load?.paths).toStrictEqual(["/custom/path", "/custom/path"]);
   });
 
-  it("preserves custom paths outside installed Aurotrone package roots", () => {
+  it("preserves custom paths outside installed Max package roots", () => {
     const customPath = path.resolve("elsewhere", "dist", "extensions", "feishu");
     mockBundledSource(currentBundledPath);
 
@@ -67,9 +67,9 @@ describe("bundled plugin load path repair", () => {
 
   it("removes an updater's bundled path without unlinking a plugin with the same leaf", () => {
     const pluginId = "memory-core";
-    const packaged = bundledDistPluginRootAt(path.resolve("node_modules/aurotrone"), pluginId);
+    const packaged = bundledDistPluginRootAt(path.resolve("node_modules/max"), pluginId);
     const previous = bundledDistPluginRootAt(
-      path.resolve(".pnpm/aurotrone@2026.6.35/node_modules/aurotrone"),
+      path.resolve(".pnpm/max@2026.6.35/node_modules/max"),
       pluginId,
     );
     const linked = path.resolve("workspace", "dist", "extensions", pluginId);
@@ -100,17 +100,17 @@ describe("bundled plugin load path repair", () => {
   it("formats a doctor hint for legacy bundled plugin paths", () => {
     const warnings = collectBundledPluginLoadPathWarnings({
       hits: scanBundledPluginLoadPathMigrations(createPluginLoadPathConfig([legacyPath])),
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(warnings).toEqual([
-      `- plugins.load.paths: bundled plugin path "${legacyPath}" still aliases feishu; Aurotrone loads the packaged bundled plugin from "${bundledPath}".`,
-      '- Run "aurotrone doctor --fix" to remove these redundant bundled plugin paths.',
+      `- plugins.load.paths: bundled plugin path "${legacyPath}" still aliases feishu; Max loads the packaged bundled plugin from "${bundledPath}".`,
+      '- Run "max doctor --fix" to remove these redundant bundled plugin paths.',
     ]);
   });
 
   it("ignores bundled plugins that already resolve to source extensions", () => {
-    const sourcePath = path.resolve("repo", "aurotrone", "extensions", "feishu");
+    const sourcePath = path.resolve("repo", "max", "extensions", "feishu");
     mockBundledSource(sourcePath);
 
     expect(

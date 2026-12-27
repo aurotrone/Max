@@ -39,9 +39,9 @@ describe("resolveQaScenarioRuntimeRoute", () => {
   });
 
   it.each([
-    { forcedRuntime: "aurotrone" as const },
+    { forcedRuntime: "max" as const },
     { forcedRuntime: "codex" as const },
-    { runtimePair: ["aurotrone", "codex"] as ["aurotrone", "codex"] },
+    { runtimePair: ["max", "codex"] as ["max", "codex"] },
   ])("preserves explicitly selected runtime cells: %j", (selection) => {
     const scenario = readQaScenarioById("runtime-tool-web-search");
     expect(

@@ -3,16 +3,16 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { escapeHtml } from "../shared/html-escape.js";
-import { openAuroMascotStyles, renderAurotroneMascot } from "../shared/aurotrone-mascot.js";
-import { openAuroWordmarkTextSvg } from "../shared/aurotrone-wordmark.js";
+import { openAuroMascotStyles, renderMaxMascot } from "../shared/max-mascot.js";
+import { openAuroWordmarkTextSvg } from "../shared/max-wordmark.js";
 import { openLocalFile, type BrowserOpenOptions } from "./browser-open.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import {
   createPrivateWindowsDirectory,
   createPrivateWindowsFile,
 } from "./windows-private-directory.js";
 
-const HANDOFF_DIR_PREFIX = "aurotrone-browser-handoff-";
+const HANDOFF_DIR_PREFIX = "max-browser-handoff-";
 const HANDOFF_FILE_NAME = "handoff.html";
 
 const HANDOFF_STYLES = `:root{color-scheme:light;--bg:#f8f8f8;--text:#353535;--text-strong:#202020;--muted:#5e5e5e;--accent:#bd4531;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -38,10 +38,10 @@ const HANDOFF_CLEANUP_DELAY_MS = 10 * 60 * 1000;
 
 async function createHandoffDirectory(): Promise<string> {
   if (process.platform !== "win32") {
-    return await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), HANDOFF_DIR_PREFIX));
+    return await fs.mkdtemp(path.join(resolvePreferredMaxTmpDir(), HANDOFF_DIR_PREFIX));
   }
   const directory = path.join(
-    resolvePreferredAurotroneTmpDir(),
+    resolvePreferredMaxTmpDir(),
     `${HANDOFF_DIR_PREFIX}${randomUUID()}`,
   );
   createPrivateWindowsDirectory(directory);
@@ -95,14 +95,14 @@ export async function openUrlPrivately(
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
         '<meta name="color-scheme" content="light">',
         `<meta http-equiv="refresh" content="0; url=${href}">`,
-        "<title>Aurotrone</title>",
+        "<title>Max</title>",
         `<style>${HANDOFF_STYLES}</style>`,
         "</head>",
         "<body>",
         `<div class="shell"><div class="content"><header class="topbar">${openAuroWordmarkTextSvg}</header>`,
         '<main><div class="body">',
-        `<h1>${renderAurotroneMascot("aurotrone-handoff-mascot-shell")}Opening Aurotrone</h1>`,
-        `<p>If nothing happens, <a href="${href}">continue to Aurotrone</a>.</p>`,
+        `<h1>${renderMaxMascot("max-handoff-mascot-shell")}Opening Max</h1>`,
+        `<p>If nothing happens, <a href="${href}">continue to Max</a>.</p>`,
         "</div></main></div></div>",
         `<script>location.replace(${JSON.stringify(normalizedTargetUrl).replaceAll("<", "\\u003c")});</script>`,
         "</body>",

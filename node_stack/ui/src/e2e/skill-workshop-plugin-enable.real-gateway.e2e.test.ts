@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { recordControlUiE2eFailureFacts } from "../test-helpers/control-ui-e2e-diagnostics.ts";
@@ -19,15 +19,15 @@ import { disableWorkshopWhenIdle } from "./skill-workshop-plugin-enable.test-sup
 
 const PLUGIN_ID = "skill-workshop";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let admin: GatewayClient;
 const suite = createControlUiE2eSuite({
   name: "Skill Workshop turned on from its page past a plugin allowlist",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: "skill-workshop-off",
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
+      env: { MAX_TEST_MINIMAL_GATEWAY: "0" },
       config: {
         gateway: { controlUi: { enabled: true } },
         agents: {
@@ -87,7 +87,7 @@ async function pluginEnabled(): Promise<boolean | undefined> {
 
 async function openWorkshop(page: Page) {
   await evaluateControlUiContext(page, (context) => context.navigate("skill-workshop"));
-  await page.locator("aurotrone-skill-workshop-page").waitFor();
+  await page.locator("max-skill-workshop-page").waitFor();
 }
 
 suite.define(() => {

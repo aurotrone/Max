@@ -123,11 +123,11 @@ export function observeOwnerLoss(owner: ProcessOwner, error: Error, lockPath?: s
 }
 
 export const readOwnerPaths = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayStateReadOwnerPaths"),
+  Symbol.for("max.gatewayStateReadOwnerPaths"),
   () => new Map<string, ProcessOwner>(),
 );
 
 export const owners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayStateOwners"),
+  Symbol.for("max.gatewayStateOwners"),
   () => new Map<string, ProcessOwner>(),
 );

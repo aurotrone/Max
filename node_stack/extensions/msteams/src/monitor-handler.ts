@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import { serializeMSTeamsAdaptiveCardActionValue } from "./adaptive-card-submit.js";
 import { maybeHandleMSTeamsApprovalCardSubmit } from "./approval-card-submit.js";
@@ -116,7 +116,7 @@ export function createMSTeamsActivityHandler(deps: MSTeamsMessageHandlerDeps) {
         }
 
         if (isPersonal && msteamsCfg?.welcomeCard !== false) {
-          const botName = ctx.activity?.recipient?.name || "Aurotrone";
+          const botName = ctx.activity?.recipient?.name || "Max";
           const starters = msteamsCfg?.promptStarters?.length
             ? msteamsCfg.promptStarters
             : DEFAULT_PROMPT_STARTERS;
@@ -149,7 +149,7 @@ export function createMSTeamsActivityHandler(deps: MSTeamsMessageHandlerDeps) {
             deps.log.debug?.("failed to send welcome card", { error: formatUnknownError(err) });
           }
         } else if (!isPersonal && msteamsCfg?.groupWelcomeCard === true) {
-          const botName = ctx.activity?.recipient?.name || "Aurotrone";
+          const botName = ctx.activity?.recipient?.name || "Max";
           try {
             await ctx.sendActivity(
               `Hi! I'm ${botName}. Mention me with @${botName} to get started.`,

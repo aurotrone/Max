@@ -1,6 +1,6 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { timestampMsToIsoString } from "@aurotrone/normalization-core/number-coercion";
-import { hasNonEmptyString as isNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { timestampMsToIsoString } from "@max/normalization-core/number-coercion";
+import { hasNonEmptyString as isNonEmptyString } from "@max/normalization-core/string-coerce";
 import { resolveReportedTimeZone } from "../../infra/format-time/format-datetime.js";
 import { parseOffsetlessIsoDateTimeInTimeZone } from "../../infra/format-time/parse-offsetless-zoned-datetime.js";
 import { isOffsetlessIsoDateTime } from "../../shared/iso-time.js";

@@ -1,4 +1,4 @@
-import type { AurotroneConfig as Config } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig as Config } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
@@ -45,7 +45,7 @@ it.each<[string, Config]>([
 });
 
 it.each<[string, Config, string?]>([
-  ["authored wildcard runtime", models({ "anthropic/*": { agentRuntime: { id: "aurotrone" } } })],
+  ["authored wildcard runtime", models({ "anthropic/*": { agentRuntime: { id: "max" } } })],
   ["authored wildcard alias", models({ "anthropic/*": { alias: "Claude" } })],
   ["empty config", {}],
   [
@@ -62,7 +62,7 @@ it.each<[string, Config, string?]>([
   ],
   ["provider API key", provider("sk-ant-placeholder")],
   ["config env key", config({}, { env: { vars: { ANTHROPIC_API_KEY: "placeholder" } } })],
-  ["provider runtime", provider(undefined, { id: "aurotrone" })],
+  ["provider runtime", provider(undefined, { id: "max" })],
   ["process API key", config(), "placeholder"],
 ])("leaves %s unchanged", (_name, cfg, apiKey) => {
   vi.stubEnv("ANTHROPIC_API_KEY", apiKey ?? "");

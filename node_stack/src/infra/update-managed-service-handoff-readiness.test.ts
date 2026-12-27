@@ -57,7 +57,7 @@ it.for(["readiness", "exit"] as const)(
       let output = "";
       child.stdout?.on("data", (chunk: Buffer) => {
         output += chunk.toString();
-        if (output.includes("AUROTRONE_UPDATE_HANDOFF_READY\n")) {
+        if (output.includes("MAX_UPDATE_HANDOFF_READY\n")) {
           ready.resolve();
         }
       });
@@ -71,8 +71,8 @@ it.for(["readiness", "exit"] as const)(
       recoveryTimeoutMs: 5_000,
       parentPid: process.pid,
       execPath: resolveTestNodeExecPath(),
-      argv1: root + "/aurotrone.mjs",
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      argv1: root + "/max.mjs",
+      env: { ...process.env, MAX_STATE_DIR: root },
       meta: {},
     }).then(
       (result) => ({ result }),

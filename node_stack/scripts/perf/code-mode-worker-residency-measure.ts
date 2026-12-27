@@ -96,7 +96,7 @@ const catalog = prepareCodeModeNodeCatalog({
   catalog: Array.from({ length: 160 }, (_, index) => ({
     name: `tool_${index}`,
     callableName: `tool_${index}`,
-    source: "aurotrone",
+    source: "max",
     description: "Synthetic tool description ".repeat(8),
   })),
   namespaces: [],

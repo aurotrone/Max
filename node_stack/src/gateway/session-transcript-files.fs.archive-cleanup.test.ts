@@ -13,7 +13,7 @@ describe("cleanupArchivedSessionTranscripts", () => {
   let dir = "";
 
   beforeEach(async () => {
-    dir = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-archive-cleanup-"));
+    dir = await fsPromises.mkdtemp(path.join(os.tmpdir(), "max-archive-cleanup-"));
   });
 
   afterEach(async () => {

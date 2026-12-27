@@ -1,5 +1,5 @@
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getInternalToolExecutionPreparer } from "../../packages/agent-core/src/internal-hooks.js";
@@ -339,7 +339,7 @@ describe("catalog reuse across run lifetimes", () => {
       }),
     ).toThrow("does not match");
   });
-  it.each(["aurotrone", "mcp", "client"] as const)(
+  it.each(["max", "mcp", "client"] as const)(
     "reuses equivalent %s catalogs across sessions while executing only the current run",
     async (source) => {
       const config = { tools: { codeMode: { enabled: true } } };

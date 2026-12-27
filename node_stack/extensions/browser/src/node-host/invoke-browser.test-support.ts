@@ -1,6 +1,6 @@
 export const stagedReportUpload = {
-  body: { paths: ["/tmp/aurotrone/uploads/.proxy-upload-1/0/report.txt"] },
-  directory: "/tmp/aurotrone/uploads/.proxy-upload-1",
+  body: { paths: ["/tmp/max/uploads/.proxy-upload-1/0/report.txt"] },
+  directory: "/tmp/max/uploads/.proxy-upload-1",
 };
 
 type BrowserDispatchRequest = {

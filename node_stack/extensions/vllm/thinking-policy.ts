@@ -1,9 +1,9 @@
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-metadata";
-import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-metadata";
+import { resolveEffortThinkingProfile } from "max/plugin-sdk/provider-thinking-runtime";
 
 export type VllmQwenThinkingFormat = "chat-template" | "top-level";
 

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
@@ -13,7 +13,7 @@ import { applyToolSchemaDirectoryCatalog, applyToolSearchCatalog } from "./tool-
 
 export type AgentToolSurfacePlanParams = {
   runtimePlan?: Pick<AgentRuntimePlan, "modelProfile">;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   forceDirectMessageTool: boolean;
@@ -33,9 +33,9 @@ export type AgentToolSurfacePlanParams = {
 export function selectAgentToolSurfaceRuntimeConfig(
   params: AgentToolSurfacePlanParams,
   privateMessageOnly: boolean,
-  runtimeConfig: AurotroneConfig | undefined,
+  runtimeConfig: MaxConfig | undefined,
   compactCatalog: boolean,
-): AurotroneConfig | undefined {
+): MaxConfig | undefined {
   if (
     privateMessageOnly ||
     runtimeConfig?.tools?.toolSearch !== undefined ||
@@ -143,7 +143,7 @@ export function selectAlwaysLoadedPluginToolNames(
 type CodeModeCatalogParams = Parameters<typeof applyCodeModeCatalog>[0];
 type ApplyAgentToolSurfaceCatalogParams = Omit<CodeModeCatalogParams, "directToolNames"> & {
   model?: AgentToolSurfacePlanParams["model"];
-  toolSearchRuntimeConfig: AurotroneConfig | undefined;
+  toolSearchRuntimeConfig: MaxConfig | undefined;
   codeModeControlsEnabled: boolean;
   toolSearchConfig: ToolSearchConfig;
 };

@@ -1,7 +1,7 @@
 import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { bundledDistPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledDistPluginFile } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectBundledExtensionManifestErrors } from "../scripts/lib/bundled-extension-manifest.ts";
 import { listBundledPluginPackArtifacts } from "../scripts/lib/bundled-plugin-build-entries.mjs";
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 function fixture(files: Record<string, string> = {}) {
-  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-check-"));
+  const root = mkdtempSync(join(tmpdir(), "max-release-check-"));
   tempRoots.push(root);
   for (const [file, content] of Object.entries(files)) {
     const target = join(root, file);
@@ -42,13 +42,13 @@ function fixture(files: Record<string, string> = {}) {
 }
 
 const requiredBundledPluginPackPaths = listBundledPluginPackArtifacts();
-const smokeHome = { HOME: "/tmp/smoke-home", AUROTRONE_STATE_DIR: "/tmp/smoke-state" };
+const smokeHome = { HOME: "/tmp/smoke-home", MAX_STATE_DIR: "/tmp/smoke-state" };
 const ambientEnv = {
   PATH: "/usr/bin",
   HOME: "/tmp/original-home",
   TMPDIR: "/tmp/original-tmp",
   OPENAI_API_KEY: "real-secret",
-  AUROTRONE_CONFIG_PATH: "/tmp/leaky-config.json",
+  MAX_CONFIG_PATH: "/tmp/leaky-config.json",
 };
 const isolatedEnv = (home: string) => ({
   PATH:
@@ -58,15 +58,15 @@ const isolatedEnv = (home: string) => ({
   HOME: home,
   USERPROFILE: home,
   TMPDIR: ambientEnv.TMPDIR,
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_SUPPRESS_NOTES: "1",
-  AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+  MAX_NO_ONBOARD: "1",
+  MAX_SUPPRESS_NOTES: "1",
+  MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
   AWS_EC2_METADATA_DISABLED: "true",
   AWS_SHARED_CREDENTIALS_FILE: join(home, ".aws", "credentials"),
   AWS_CONFIG_FILE: join(home, ".aws", "config"),
 });
 
-await import("aurotrone/plugin-sdk/channel-outbound");
+await import("max/plugin-sdk/channel-outbound");
 
 it("requires lane-floor appcast builds on and after lane-floor cutover", () => {
   const xml =
@@ -100,20 +100,20 @@ describe("packed CLI smoke", () => {
       APPDATA: join("/tmp/smoke-home", "AppData", "Roaming"),
       LOCALAPPDATA: join("/tmp/smoke-home", "AppData", "Local"),
       SystemRoot: "C:\\Windows",
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_SERVICE_REPAIR_POLICY: "external",
     });
   });
 
-  it("isolates bundled plugin activation from ambient Aurotrone state", () => {
+  it("isolates bundled plugin activation from ambient Max state", () => {
     const env = createPackedBundledPluginActivationSmokeEnv(
-      { HOME: "/tmp/operator-home", AUROTRONE_STATE_DIR: "/tmp/operator-state" },
+      { HOME: "/tmp/operator-home", MAX_STATE_DIR: "/tmp/operator-state" },
       "/tmp/release-check",
     );
 
     const homeDir = join("/tmp/release-check", "activation-home");
     expect(env).toMatchObject({
       HOME: homeDir,
-      AUROTRONE_STATE_DIR: join(homeDir, ".aurotrone"),
+      MAX_STATE_DIR: join(homeDir, ".max"),
     });
   });
 
@@ -121,11 +121,11 @@ describe("packed CLI smoke", () => {
     const homeDir = fixture();
     writePackedBundledPluginActivationConfig(homeDir);
     const config = JSON.parse(
-      readFileSync(join(homeDir, ".aurotrone", "aurotrone.json"), "utf8"),
+      readFileSync(join(homeDir, ".max", "max.json"), "utf8"),
     ) as Record<string, unknown>;
 
     expect(config).toMatchObject({
-      agents: { defaults: { models: { "openai/*": { agentRuntime: { id: "aurotrone" } } } } },
+      agents: { defaults: { models: { "openai/*": { agentRuntime: { id: "max" } } } } },
       channels: { telegram: { enabled: true } },
       plugins: { enabled: true, allow: ["telegram"], entries: { telegram: { enabled: true } } },
     });
@@ -145,14 +145,14 @@ describe("packed CLI smoke", () => {
   it("skips plugin command discovery during packed completion cache smoke", () => {
     expect(
       createPackedCompletionSmokeEnv(
-        { PATH: "/usr/bin", AUROTRONE_COMPLETION_SKIP_PLUGIN_COMMANDS: "0" },
+        { PATH: "/usr/bin", MAX_COMPLETION_SKIP_PLUGIN_COMMANDS: "0" },
         smokeHome,
       ),
     ).toEqual({
       PATH: "/usr/bin",
       ...smokeHome,
-      AUROTRONE_SUPPRESS_NOTES: "1",
-      AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+      MAX_SUPPRESS_NOTES: "1",
+      MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
       [COMPLETION_SKIP_PLUGIN_COMMANDS_ENV]: "1",
     });
   });
@@ -180,7 +180,7 @@ describe("runReleaseCheckCommand", () => {
 
 it("reports the workspace child exit separately from clean-close output and cleanup", () => {
   const packageRoot = fixture({
-    "aurotrone.mjs": 'console.error("clean-close receipt: clean"); process.exitCode = 23;',
+    "max.mjs": 'console.error("clean-close receipt: clean"); process.exitCode = 23;',
   });
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   try {
@@ -205,23 +205,23 @@ it("runs workspace bootstrap with a sterile env instead of maintainer credential
     ),
   ).toEqual({
     ...isolatedEnv("/tmp/bootstrap-home"),
-    AUROTRONE_HOME: "/tmp/bootstrap-home",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_HOME: "/tmp/bootstrap-home",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   });
 });
 
 it.each([
   {
     id: "broken",
-    install: { npmSpec: "@aurotrone/broken", minHostVersion: "2026.3.14" },
+    install: { npmSpec: "@max/broken", minHostVersion: "2026.3.14" },
     errors: [
-      "bundled extension 'broken' manifest invalid | aurotrone.install.minHostVersion must use a semver floor in the form \">=x.y.z[-prerelease][+build]\"",
+      "bundled extension 'broken' manifest invalid | max.install.minHostVersion must use a semver floor in the form \">=x.y.z[-prerelease][+build]\"",
     ],
   },
   { id: "irc", install: { minHostVersion: ">=2026.3.14" }, errors: [] },
 ])("validates bundled install metadata for $id", ({ id, install, errors }) => {
   expect(
-    collectBundledExtensionManifestErrors([{ id, packageJson: { aurotrone: { install } } }]),
+    collectBundledExtensionManifestErrors([{ id, packageJson: { max: { install } } }]),
   ).toStrictEqual(errors);
 });
 
@@ -274,27 +274,27 @@ it("preserves the unchanged released progress consumer behavior", async () => {
 });
 
 it("normalizes npm <=11 arrays and npm 12 name-keyed objects", () => {
-  const entry = { filename: "aurotrone-2026.7.2.tgz", unpackedSize: 120_354_302 };
+  const entry = { filename: "max-2026.7.2.tgz", unpackedSize: 120_354_302 };
 
   expect(resolveNpmJsonEntries([entry])).toEqual([entry]);
   expect(resolveNpmJsonEntries(entry)).toEqual([entry]);
-  expect(resolveNpmJsonEntries({ aurotrone: entry })).toEqual([entry]);
-  expect(resolveNpmJsonEntries({ "@aurotrone/demo": entry })).toEqual([entry]);
+  expect(resolveNpmJsonEntries({ max: entry })).toEqual([entry]);
+  expect(resolveNpmJsonEntries({ "@max/demo": entry })).toEqual([entry]);
 });
 
 it("rejects path-like npm pack tarball filenames", () => {
   const unsafeFilenames = [
-    "../aurotrone.tgz",
-    "nested/aurotrone.tgz",
-    "nested\\aurotrone.tgz",
-    "/tmp/aurotrone.tgz",
-    "C:\\temp\\aurotrone.tgz",
-    "aurotrone\u0000.tgz",
-    "aurotrone.tar.gz",
+    "../max.tgz",
+    "nested/max.tgz",
+    "nested\\max.tgz",
+    "/tmp/max.tgz",
+    "C:\\temp\\max.tgz",
+    "max\u0000.tgz",
+    "max.tar.gz",
   ];
 
   for (const filename of unsafeFilenames) {
-    expect(() => resolvePackedTarballPath("/tmp/aurotrone-pack", [{ filename }])).toThrow(
+    expect(() => resolvePackedTarballPath("/tmp/max-pack", [{ filename }])).toThrow(
       "release-check: npm pack reported unsafe tarball filename",
     );
   }

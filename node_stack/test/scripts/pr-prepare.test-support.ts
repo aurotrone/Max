@@ -24,10 +24,10 @@ function artifactFiles(directory: string) {
 
 function sanitizedEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env };
-  delete env.AUROTRONE_PR_GATES_REMOTE;
-  delete env.AUROTRONE_TESTBOX;
-  delete env.AUROTRONE_TEST_PROJECTS_PARALLEL;
-  delete env.AUROTRONE_VITEST_MAX_WORKERS;
+  delete env.MAX_PR_GATES_REMOTE;
+  delete env.MAX_TESTBOX;
+  delete env.MAX_TEST_PROJECTS_PARALLEL;
+  delete env.MAX_VITEST_MAX_WORKERS;
   return { ...env, ...overrides };
 }
 
@@ -77,8 +77,8 @@ function createPublisherGit(repoDir: string) {
     GIT_CONFIG_NOSYSTEM: "1",
     GIT_ALLOW_PROTOCOL: "file",
     GIT_TERMINAL_PROMPT: "0",
-    AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH: "1",
-    AUROTRONE_PR_PUSH_MODE: "git",
+    MAX_ALLOW_UNSIGNED_GIT_PUSH: "1",
+    MAX_PR_PUSH_MODE: "git",
   });
   function git(...args: string[]) {
     const result = spawnSync("git", args, { cwd: repoDir, env, encoding: "utf8" });
@@ -89,7 +89,7 @@ function createPublisherGit(repoDir: string) {
 }
 
 function createPublisherRepo(tempDirs: PublisherTempDirs) {
-  const root = tempDirs.make("aurotrone-pr-publication-template-");
+  const root = tempDirs.make("max-pr-publication-template-");
   const repoDir = join(root, "repo");
   const remote = join(root, "remote.git");
   mkdirSync(repoDir);
@@ -170,7 +170,7 @@ export function createPublisherRepoFactory(dirs: {
   let template: ReturnType<typeof createPublisherRepo> | undefined;
   return () => {
     template ??= createPublisherRepo(dirs.templates);
-    const root = dirs.cases.make("aurotrone-pr-publication-");
+    const root = dirs.cases.make("max-pr-publication-");
     const repoDir = join(root, "repo");
     const remote = join(root, "remote.git");
     const copyOptions = { recursive: true, mode: fsConstants.COPYFILE_FICLONE };

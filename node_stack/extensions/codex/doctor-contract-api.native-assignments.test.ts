@@ -1,31 +1,31 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAdmittedHostCapabilityTestFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createAdmittedHostCapabilityTestFixture } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 import {
   clearSessionStoreCacheForTest,
   getSessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "max/plugin-sdk/test-env";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
@@ -50,8 +50,8 @@ import { createCodexSqliteTestBindingStateStore } from "./src/app-server/session
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     clearSessionStoreCacheForTest();
     clearRuntimeConfigSnapshot();
@@ -86,8 +86,8 @@ function registeredMigration() {
 }
 
 function doctorParams() {
-  const stateDir = tempDirs.make("aurotrone-codex-native-upgrade-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-codex-native-upgrade-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const context: PluginDoctorStateMigrationContext = {
     openPluginStateKeyedStore<T>(options: OpenKeyedStoreOptions) {
       return createPluginStateKeyedStoreForTests<T>("codex", {
@@ -181,7 +181,7 @@ async function createFixture() {
     lifecycleRevision: "requester-revision",
     connectionFingerprint,
   };
-  const { db } = openAurotroneStateDatabase({ env: params.env });
+  const { db } = openMaxStateDatabase({ env: params.env });
   const insert = db.prepare(`
     INSERT INTO task_runs (
       task_id, runtime, task_kind, source_id, requester_session_key, owner_key,
@@ -427,7 +427,7 @@ describe("Codex native Task assignment upgrade", () => {
     expect(importedState).toMatchObject({
       nativeSubagentTaskImport: importMarker,
     });
-    await withEnvAsync({ AUROTRONE_STATE_DIR: fixture.params.stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: fixture.params.stateDir }, async () => {
       const deliver = vi.fn(defaultNativeSubagentMonitorRuntime.deliverAgentHarnessCompletion);
       deliver.mockImplementation(async ({ completionCustody }) => {
         assert(completionCustody?.isCurrent());
@@ -687,7 +687,7 @@ describe("Codex native Task assignment upgrade", () => {
     const resources = await migration.collectBackupResources?.(params);
 
     expect(resources).toContainEqual({
-      path: path.join(params.stateDir, "state", "aurotrone.sqlite"),
+      path: path.join(params.stateDir, "state", "max.sqlite"),
       kind: "sqlite",
     });
     await expect(migration.detectLegacyState(params)).resolves.toBeNull();

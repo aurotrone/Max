@@ -22,7 +22,7 @@ it("carries Doctor restoration phase and next action through the post-core child
     {
       check: "gateway-restoration",
       code: "stale-gateway-recovery-command",
-      message: "aurotrone gateway status --deep",
+      message: "max gateway status --deep",
     },
   ];
   const error = new UpdateDoctorError("Doctor Gateway restoration failed", facts);
@@ -36,11 +36,11 @@ it("carries Doctor restoration phase and next action through the post-core child
   await fs.mkdir(path.join(root, "dist"));
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "9999.1.1" }),
+    JSON.stringify({ name: "max", version: "9999.1.1" }),
   );
   await fs.writeFile(
     path.join(root, "dist", "entry.mjs"),
-    `import fs from "node:fs/promises"; await fs.copyFile(${JSON.stringify(recordedPath)}, process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH); process.exitCode = 1;`,
+    `import fs from "node:fs/promises"; await fs.copyFile(${JSON.stringify(recordedPath)}, process.env.MAX_UPDATE_POST_CORE_RESULT_PATH); process.exitCode = 1;`,
   );
 
   const result = await continuePostCoreUpdateInFreshProcess({

@@ -4,16 +4,16 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  clearAurotroneStateDatabaseOpenFailure as clearFailure,
-  closeAurotroneStateDatabaseAsync as closeDatabase,
-  isAurotroneStateDatabaseOpen as isOpen,
-  recordAurotroneStateDatabaseOpenFailure as recordFailure,
-} from "../state/aurotrone-state-db-cache.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  clearMaxStateDatabaseOpenFailure as clearFailure,
+  closeMaxStateDatabaseAsync as closeDatabase,
+  isMaxStateDatabaseOpen as isOpen,
+  recordMaxStateDatabaseOpenFailure as recordFailure,
+} from "../state/max-state-db-cache.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
-  executeAurotroneStateWorker as execute,
-  runAurotroneStateWorkerOperation as runOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker as execute,
+  runMaxStateWorkerOperation as runOperation,
+} from "../state/max-state-worker-store.js";
 import { expectNoMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as fileDescriptor from "./file-descriptor.js";
 import type { SqliteWorkerReply } from "./sqlite-worker-contract.js";
@@ -30,8 +30,8 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function fixture() {
-  const env = { AUROTRONE_STATE_DIR: dirs.make("aurotrone-worker-terminal-admission-") };
-  const capture = () => captureAurotroneStateWorkerContext({ env });
+  const env = { MAX_STATE_DIR: dirs.make("max-worker-terminal-admission-") };
+  const capture = () => captureMaxStateWorkerContext({ env });
   const pathname = capture().admission.databasePath;
   paths.push(pathname);
   return {

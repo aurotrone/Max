@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import { prepareSharedAuthStoreOwnershipForNative } from "./auth-profiles/path-resolve.native.js";
 import {
@@ -63,8 +63,8 @@ function expectExecutionProvider(params: ExecutionRequest, expected: string | un
 function createAnthropicAuthConfig(params: {
   order?: string[];
   onlyCliProfile?: boolean;
-  models?: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"];
-}): AurotroneConfig {
+  models?: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["models"];
+}): MaxConfig {
   return {
     auth: {
       order: params.order ? { anthropic: params.order } : undefined,
@@ -76,7 +76,7 @@ function createAnthropicAuthConfig(params: {
       },
     },
     agents: { defaults: { models: params.models } },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 type AuthConfig = Parameters<typeof createAnthropicAuthConfig>[0];
 afterEach(() => {
@@ -161,7 +161,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       "explicit host runtime before CLI order",
       {
         order: [cliProfile],
-        models: { "anthropic/opus-4.7": { agentRuntime: { id: "aurotrone" } } },
+        models: { "anthropic/opus-4.7": { agentRuntime: { id: "max" } } },
       },
       undefined,
     ],
@@ -176,7 +176,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       agentRuntime: { id: "claude-cli" },
       models: [],
     };
-    const cfg: AurotroneConfig = { models: { providers: { anthropic } } };
+    const cfg: MaxConfig = { models: { providers: { anthropic } } };
     expectExecutionProvider(
       {
         cfg,
@@ -246,7 +246,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       "anthropic/claude-opus-5": { agentRuntime: { id: "claude-cli" } },
       "anthropic/claude-haiku-5": { agentRuntime: { id: " Claude-CLI " } },
     };
-    const config: AurotroneConfig = { agents: { defaults: { models } } };
+    const config: MaxConfig = { agents: { defaults: { models } } };
     const rows = [
       { provider: "anthropic", id: "claude-opus-5", agentRuntime: { id: "claude-cli" } },
       { provider: "claude-cli", id: "claude-opus-5" },
@@ -254,7 +254,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       { provider: "claude-cli", id: "claude-haiku-5" },
       { provider: "anthropic", id: "claude-sonnet-5", agentRuntime: { id: "claude-cli" } },
       { provider: "claude-cli", id: "claude-sonnet-5" },
-      { provider: "anthropic", id: "claude-fable-5", agentRuntime: { id: "aurotrone" } },
+      { provider: "anthropic", id: "claude-fable-5", agentRuntime: { id: "max" } },
       { provider: "claude-cli", id: "claude-fable-5" },
     ].map((row) => ({
       row,

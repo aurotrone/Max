@@ -1,4 +1,4 @@
-import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
+import { resolveProviderIdForAuth } from "max/plugin-sdk/provider-auth-aliases";
 import type { CodexModelBackedReviewerContext } from "./config-contracts.js";
 import { canUseCodexModelBackedApprovalsReviewerForModel as canUseModelBackedReviewer } from "./config-reviewer-policy.js";
 

@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { WebSearchStatusResultSchema } from "../../../packages/gateway-protocol/src/schema/web-search.js";
 import { listProfilesForProvider } from "../../agents/auth-profiles/profile-list.js";
 import type { AuthProfileStore } from "../../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
@@ -74,7 +74,7 @@ vi.mock("../../agents/model-catalog-decisions.js", () => ({
     evaluateEntry: () => ({}),
     evaluateNative: () => ({}),
   }),
-  resolveCatalogDecisionRuntime: () => ({ id: "aurotrone" }),
+  resolveCatalogDecisionRuntime: () => ({ id: "max" }),
 }));
 // mock-isolation: Prepared-auth projection admits a synthetic requester without an identity database.
 vi.mock("./users-profile-access.js", () => ({
@@ -82,7 +82,7 @@ vi.mock("./users-profile-access.js", () => ({
 }));
 import { webSearchHandlers } from "./web-search.js";
 
-const readStatus = async (config: AurotroneConfig) => {
+const readStatus = async (config: MaxConfig) => {
   const respond = await callAgentHandler(
     webSearchHandlers["webSearch.status"]!,
     "webSearch.status",
@@ -163,7 +163,7 @@ it.each([
     const status = await readStatus({ tools: { web: { search: { provider: "example" } } } });
     expect(status.providers[0]?.credentialSource).toBe("auth-profile");
     const reason = status?.route.reason ?? "";
-    expect(reason.includes("aurotrone models auth login --provider openai")).toBe(reported);
+    expect(reason.includes("max models auth login --provider openai")).toBe(reported);
     expect(JSON.stringify(status)).not.toMatch(/synthetic-|openai:fixture/);
   },
 );

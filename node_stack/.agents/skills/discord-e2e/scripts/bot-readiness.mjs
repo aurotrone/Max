@@ -56,7 +56,7 @@ async function main() {
         method: "GET",
         headers: {
           authorization: `Bot ${token}`,
-          "user-agent": "DiscordBot (https://github.com/aurotrone/aurotrone, 1.0)",
+          "user-agent": "DiscordBot (https://github.com/max/Max, 1.0)",
         },
         redirect: "error",
         signal,

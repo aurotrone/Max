@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { PlatformMessageNotDispatchedError } from "../../infra/outbound/deliver-types.js";
 import {
   getPluginRegistryGatewayChannelRegistration,
@@ -13,14 +13,14 @@ import { getPluginRuntimeLoadContext } from "../../plugins/runtime/load-context.
 
 type AdmittingGatewayDeliveryInput = {
   registry: PluginRegistry;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
-  prepareRuntimeHandoff?: (cfg: AurotroneConfig) => AurotroneConfig;
+  prepareRuntimeHandoff?: (cfg: MaxConfig) => MaxConfig;
 };
 
 export async function runAdmittingGatewayDelivery<T>(
   input: AdmittingGatewayDeliveryInput,
-  deliver: (cfg: AurotroneConfig, assertCurrent?: () => void) => Promise<T>,
+  deliver: (cfg: MaxConfig, assertCurrent?: () => void) => Promise<T>,
 ): Promise<T> {
   const { registry } = input;
   const owner = getPluginRegistryGatewayOwner(registry);

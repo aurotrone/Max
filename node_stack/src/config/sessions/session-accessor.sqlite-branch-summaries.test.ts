@@ -6,11 +6,11 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import * as sqliteRuntime from "../../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -164,7 +164,7 @@ const cases: Array<{
 async function seedStoredBranchEvents(events: Record<string, unknown>[], canonical = false) {
   setRuntimeConfigSnapshot({});
   const agentId = "main";
-  const env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-branch-summary-") };
+  const env = { ...process.env, MAX_STATE_DIR: tempDirs.make("max-branch-summary-") };
   const scope = {
     agentId,
     env,
@@ -175,7 +175,7 @@ async function seedStoredBranchEvents(events: Record<string, unknown>[], canonic
   const header = { type: "session", id: scope.sessionId, version: 3 };
   expect(replaceTranscriptEventsSync(scope, canonical ? [header, ...events] : [header])).toBe(true);
   if (!canonical && events.length) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db }) => {
         createTranscriptEventInserter(db, scope.sessionId).batch(
           events.map((event, index) => ({
@@ -208,7 +208,7 @@ it("reads branch summaries without loading participant display data", async () =
     identity: { type: "profile", id: "branch-viewer" },
     promptedAt: 1,
   });
-  const result = withFreshAurotroneAgentDatabaseReadOnly((database) => {
+  const result = withFreshMaxAgentDatabaseReadOnly((database) => {
     const tracked = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["participants"],
@@ -246,7 +246,7 @@ function branchSnapshot(
   scope: Awaited<ReturnType<typeof seedStoredBranchEvents>>,
   appendSafe: boolean,
 ) {
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const previous = readSessionBranchSnapshot(database, scope);
   assert(previous.status === "ok");
   expect(previous.appendSafe).toBe(appendSafe);
@@ -336,7 +336,7 @@ it("rescans an unindexed legacy prefix after an append reuses one of its IDs", a
 
 it("rejects a malformed unused row before choosing an available headline", async () => {
   const scope = await seedStoredBranchEvents([message("root", null, "available headline")]);
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   executeSqliteQuerySync(
     database.db,
     getSessionKysely(database.db).insertInto("transcript_events").values({
@@ -355,7 +355,7 @@ it("uses one snapshot for navigation and lazy headline reads", async () => {
     message("root", null, "original headline"),
     message("tail", "root", "tool payload", { role: "toolResult" }),
   ]);
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const writer = sqliteRuntime.openNodeSqliteDatabase(database.path);
   admitSqliteSchema(writer);
   const request = {

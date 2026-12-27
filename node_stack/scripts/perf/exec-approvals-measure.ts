@@ -121,25 +121,25 @@ try {
     const stateDir = path.resolve(values["state-dir"]!);
     assert(!existsSync(stateDir), "--state-dir must be a fresh synthetic fixture directory");
     mkdirSync(stateDir, { recursive: true });
-    process.env.AUROTRONE_STATE_DIR = stateDir;
-    process.env.AUROTRONE_HOME = stateDir;
-    process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-      await import("../../src/state/aurotrone-state-db.js");
+    process.env.MAX_STATE_DIR = stateDir;
+    process.env.MAX_HOME = stateDir;
+    process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
+    const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+      await import("../../src/state/max-state-db.js");
     cleanup = async () => {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       rmSync(stateDir, { recursive: true });
     };
-    const { captureAurotroneStateWorkerContext } =
-      await import("../../src/state/aurotrone-state-worker-context.js");
+    const { captureMaxStateWorkerContext } =
+      await import("../../src/state/max-state-worker-context.js");
     const { writeExecApprovalsConfigRow } =
       await import("../../src/infra/exec-approvals-sqlite.js");
     const { readExecApprovalsSnapshotAsync, prepareExecApprovalsCurrentRead } =
       await import("../../src/infra/exec-approvals-store.js");
-    const env = { AUROTRONE_STATE_DIR: stateDir };
-    const database = openAurotroneStateDatabase({ env });
+    const env = { MAX_STATE_DIR: stateDir };
+    const database = openMaxStateDatabase({ env });
     writeExecApprovalsConfigRow({ db: database.db, file });
-    const context = captureAurotroneStateWorkerContext({ env });
+    const context = captureMaxStateWorkerContext({ env });
     const initial = await readExecApprovalsSnapshotAsync(context);
     assert.equal(Object.keys(initial.file.agents ?? {}).length, 40);
     const readCurrent = await prepareExecApprovalsCurrentRead(context);

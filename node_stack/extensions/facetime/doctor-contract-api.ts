@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
+import { normalizeTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
 import { faceTimeSenderId } from "./src/call-events.js";
 import { collectFaceTimeSenderPolicyRepairs } from "./src/sender-policy-migration.js";
 
@@ -19,25 +19,25 @@ export const legacyConfigRules: LegacyConfigRule[] = [
     path: [],
     match: (raw) => collectFaceTimeSenderPolicyRepairs(raw).length > 0,
     message:
-      'FaceTime sender tool policies need canonical identities. Run "aurotrone doctor --fix".',
+      'FaceTime sender tool policies need canonical identities. Run "max doctor --fix".',
   },
   ...LEGACY_CALLER_KEYS.map((key) => ({
     path: [...CONFIG_PATH, key],
-    message: `${[...CONFIG_PATH, key].join(".")} is legacy; use allowedCallers. Run "aurotrone doctor --fix".`,
+    message: `${[...CONFIG_PATH, key].join(".")} is legacy; use allowedCallers. Run "max doctor --fix".`,
   })),
   ...RETIRED_CONFIG_KEYS.map((key) => ({
     path: [...CONFIG_PATH, key],
-    message: `${[...CONFIG_PATH, key].join(".")} is retired; FaceTime now uses its local authenticated helper endpoint. Run "aurotrone doctor --fix".`,
+    message: `${[...CONFIG_PATH, key].join(".")} is retired; FaceTime now uses its local authenticated helper endpoint. Run "max doctor --fix".`,
   })),
   {
     path: [...CONFIG_PATH, "realtime", "brain"],
     message:
-      'plugins.entries.facetime.config.realtime.brain is retired; FaceTime always consults the configured agent. Run "aurotrone doctor --fix".',
+      'plugins.entries.facetime.config.realtime.brain is retired; FaceTime always consults the configured agent. Run "max doctor --fix".',
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const entry = asObjectRecord(cfg.plugins?.entries?.facetime);

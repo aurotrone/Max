@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString as normalizeTrimmedString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString as normalizeTrimmedString } from "@max/normalization-core/string-coerce";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveHomeRelativePath } from "../infra/home-dir.js";
 import { INSTALL_TRANSACTION_DIR_PREFIX } from "../infra/install-safe-path.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isSourceCheckoutRoot, resolveBundledPluginsDir } from "./bundled-dir.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
@@ -37,7 +37,7 @@ type CandidateDir = {
   origin?: string;
 };
 
-const PLUGIN_MANIFEST_FILENAME = "aurotrone.plugin.json";
+const PLUGIN_MANIFEST_FILENAME = "max.plugin.json";
 function listChildPluginDirs(
   root: string | undefined,
   rank: number,
@@ -137,7 +137,7 @@ function resolvePackageRootsForSourceManifestMetadata(): string[] {
     { argv1: process.argv[1] },
     { moduleUrl: import.meta.url },
   ] satisfies Array<{ argv1?: string; moduleUrl?: string }>) {
-    const root = resolveAurotronePackageRootSync(params);
+    const root = resolveMaxPackageRootSync(params);
     if (root && !roots.includes(root)) {
       roots.push(root);
     }
@@ -172,7 +172,7 @@ function uniqueCandidateDirs(candidates: CandidateDir[]): CandidateDir[] {
   );
 }
 
-export function listAurotronePluginManifestMetadata(
+export function listMaxPluginManifestMetadata(
   env: NodeJS.ProcessEnv = process.env,
 ): PluginManifestMetadataRecord[] {
   const snapshot = getGatewayPluginMetadataSnapshot();
@@ -218,4 +218,4 @@ export function listAurotronePluginManifestMetadata(
   return records;
 }
 
-registerPluginMetadataSnapshotReaders({ listAurotronePluginManifestMetadata });
+registerPluginMetadataSnapshotReaders({ listMaxPluginManifestMetadata });

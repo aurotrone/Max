@@ -1,5 +1,5 @@
 import path from "node:path";
-import { defineRetiredPluginStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { defineRetiredPluginStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 
 export const stateMigrations = [
   defineRetiredPluginStateMigration({

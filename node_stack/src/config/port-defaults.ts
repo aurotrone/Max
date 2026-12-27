@@ -1,4 +1,4 @@
-import { asFiniteNumberInRange } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumberInRange } from "@max/normalization-core/number-coercion";
 
 type PortRange = { start: number; end: number };
 

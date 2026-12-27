@@ -4,7 +4,7 @@ import {
   resolveProviderEndpoint,
   resolveProviderRequestPolicy,
 } from "../agents/provider-attribution.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { clearBundledDiscoveryModeMemo } from "./bundled-discovery-state.js";
@@ -67,7 +67,7 @@ function mockRegistrySnapshot(index: ReturnType<typeof makeIndex>, source = "pro
   });
 }
 
-function prepareRegistry(config: AurotroneConfig, source: string) {
+function prepareRegistry(config: MaxConfig, source: string) {
   const index = makeIndex();
   index.policyHash = resolveInstalledPluginIndexPolicyHash(config);
   mockRegistrySnapshot(index, source);
@@ -115,19 +115,19 @@ describe("plugin metadata snapshot", () => {
 
     const registry = loadPluginManifestRegistryCore({
       config: { plugins: { enabled: false } },
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_STATE_DIR: "/unselected-state" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_STATE_DIR: "/unselected-state" },
     });
     expect(registry).toBe(snapshot.manifestRegistry);
   });
 
   it("refreshes snapshots for the selected environment's discovery policy", async () => {
     const roots: string[] = [];
-    const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+    const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
     try {
-      setTestEnvValue("AUROTRONE_STATE_DIR", makeTempDir(roots, "aurotrone-metadata-process-"));
+      setTestEnvValue("MAX_STATE_DIR", makeTempDir(roots, "max-metadata-process-"));
       const env = {
         ...process.env,
-        AUROTRONE_STATE_DIR: makeTempDir(roots, "aurotrone-metadata-selected-"),
+        MAX_STATE_DIR: makeTempDir(roots, "max-metadata-selected-"),
       };
       const config = {};
       writeConfigMachineState("plugins.bundledDiscovery", "compat", { env });
@@ -374,7 +374,7 @@ describe("plugin metadata snapshot", () => {
         endpointClass: "openai-public",
         usesKnownNativeOpenAIEndpoint: true,
         usesExplicitProxyLikeEndpoint: false,
-        attributionHeaders: { originator: "aurotrone" },
+        attributionHeaders: { originator: "max" },
       });
     }
     expect(

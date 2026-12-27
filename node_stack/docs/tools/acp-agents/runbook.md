@@ -36,22 +36,22 @@ Quick `/acp` flow from chat:
   <Step title="Stop">
     `/acp cancel` (current turn and waiting messages) or `/acp close`
     (session + bindings). `/acp cancel` also cancels a backend that is still
-    running without an Aurotrone turn; channel `/stop` does not.
+    running without an Max turn; channel `/stop` does not.
   </Step>
 </Steps>
 
 <AccordionGroup>
   <Accordion title="Lifecycle details">
-    - Spawn creates or resumes an ACP runtime session and records ACP metadata in the Aurotrone session store. Parent-owned runs use the native subagent lifecycle for completion.
+    - Spawn creates or resumes an ACP runtime session and records ACP metadata in the Max session store. Parent-owned runs use the native subagent lifecycle for completion.
     - A failed spawn waits for any already-started provisional session deletion to finish before returning, including when the cleanup request deadline expires.
     - Parent-owned ACP sessions are treated as background work even when the runtime session is persistent; completion and cross-surface delivery follow their accepted native completion path rather than acting like a normal user-facing chat session.
     - The ACP control plane closes one-shot runtime handles after the turn settles. Persistent sessions keep their ACP session and binding lifecycle; use `/acp close` to end one explicitly. Cleanup does not depend on a Tasks record.
     - Bound follow-up messages go directly to the ACP session until the binding is closed, detached, reset, or expired.
     - Gateway commands stay local. `/acp ...`, `/status`, and `/session` are never sent as normal prompt text to a bound ACP harness.
     - `cancel` aborts the active turn when the backend supports cancellation; it does not delete the binding or session metadata.
-    - Turn completion waits for queued output delivery. If delivery fails, Aurotrone cancels the active turn and waits for backend cleanup before starting the next queued turn, within the configured turn timeout.
-    - `close` ends the ACP session from Aurotrone's point of view and removes the binding. A harness may still keep its own upstream history if it supports resume.
-    - The acpx plugin cleans up Aurotrone-owned wrapper and adapter process trees after `close`, and reaps stale Aurotrone-owned ACPX orphans during Gateway startup.
+    - Turn completion waits for queued output delivery. If delivery fails, Max cancels the active turn and waits for backend cleanup before starting the next queued turn, within the configured turn timeout.
+    - `close` ends the ACP session from Max's point of view and removes the binding. A harness may still keep its own upstream history if it supports resume.
+    - The acpx plugin cleans up Max-owned wrapper and adapter process trees after `close`, and reaps stale Max-owned ACPX orphans during Gateway startup.
     - Idle runtime workers are eligible for cleanup after the built-in idle period; stored session metadata remains available for `/acp sessions`.
 
   </Accordion>
@@ -64,12 +64,12 @@ Quick `/acp` flow from chat:
     - "Show Codex threads, then bind this one."
 
     Native Codex conversation binding is the default chat-control path.
-    Aurotrone dynamic tools still execute through Aurotrone, while Codex-native
+    Max dynamic tools still execute through Max, while Codex-native
     tools such as shell/apply-patch execute inside Codex. For Codex-native
-    tool events, Aurotrone injects a per-turn native hook relay so plugin hooks
+    tool events, Max injects a per-turn native hook relay so plugin hooks
     can block or rewrite `before_tool_call`, observe `after_tool_call`, and route Codex
-    `PermissionRequest` events through Aurotrone approvals. Codex `Stop` hooks
-    are relayed to Aurotrone `before_agent_finalize`, where plugins can request
+    `PermissionRequest` events through Max approvals. Codex `Stop` hooks
+    are relayed to Max `before_agent_finalize`, where plugins can request
     one more model pass before Codex finalizes its answer. The relay stays
     deliberately conservative: it rewrites only the native inputs Codex can
     apply and never rewrites Codex thread records. Use explicit ACP only when you want the
@@ -92,7 +92,7 @@ Quick `/acp` flow from chat:
     - "Use Gemini CLI for this task in a thread, then keep follow-ups in that same thread."
     - "Run Codex through ACP in a background thread."
 
-    Aurotrone picks `runtime: "acp"`, resolves the harness `agentId`, binds to
+    Max picks `runtime: "acp"`, resolves the harness `agentId`, binds to
     the current conversation or thread when supported, and routes follow-ups
     to that session until close/expiry. Codex only follows this path when
     ACP/acpx is explicit or the native Codex plugin is unavailable for the
@@ -103,11 +103,11 @@ Quick `/acp` flow from chat:
     loaded. `acp.dispatch.enabled=false` pauses automatic ACP thread dispatch
     but does not hide or block explicit `sessions_spawn({ runtime: "acp" })`
     calls. It targets ACP harness ids such as `codex`, `claude`, `droid`,
-    `gemini`, or `opencode`. Do not pass a normal Aurotrone config agent id
+    `gemini`, or `opencode`. Do not pass a normal Max config agent id
     from `agents_list` unless that entry is explicitly configured with
     `agents.entries.*.runtime.type="acp"`; otherwise use the default sub-agent
-    runtime. When an Aurotrone agent is configured with
-    `runtime.type="acp"`, Aurotrone uses `runtime.acp.agent` as the underlying
+    runtime. When an Max agent is configured with
+    `runtime.type="acp"`, Max uses `runtime.acp.agent` as the underlying
     harness id.
 
   </Accordion>

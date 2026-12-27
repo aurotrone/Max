@@ -1,6 +1,6 @@
 import { symlink } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import * as runtimeConfig from "../config/config.js";
 import * as conversationRegistry from "../config/sessions/conversation-registry.js";
@@ -427,7 +427,7 @@ describe("keep-warm eligibility", () => {
         timestamp: earlierAt + turn * 2 + 1,
         // The current model's first request after another model's answer was served a switch view.
         ...(turn === 1 && params.firstAnswer
-          ? { __aurotrone: { contextHandoff: { previousModel: "anthropic/gpt-5.6", omitted: 1 } } }
+          ? { __max: { contextHandoff: { previousModel: "anthropic/gpt-5.6", omitted: 1 } } }
           : {}),
       });
     }
@@ -440,7 +440,7 @@ describe("keep-warm eligibility", () => {
           timestamp: at,
           ...(delegation.provenance ? { provenance: delegation.provenance } : {}),
           ...(params.delegationInput === "run tagged"
-            ? { __aurotrone: { runId: delegation.runId } }
+            ? { __max: { runId: delegation.runId } }
             : {}),
         });
       }
@@ -544,7 +544,7 @@ describe("keep-warm eligibility", () => {
         content: "peer note",
         timestamp: inputAt + 500,
         provenance: { kind: "inter_session", sourceTool: "sessions_send" },
-        __aurotrone: { steerTargetRunId: "run-human" },
+        __max: { steerTargetRunId: "run-human" },
       };
       await manager.appendMessageAsync(steered);
     }
@@ -617,7 +617,7 @@ describe("keep-warm eligibility", () => {
       }
       if (yieldStatus === "yielded" && answered.includes("call-yield")) {
         await manager.appendCustomMessageEntryAsync(
-          "aurotrone.sessions_yield",
+          "max.sessions_yield",
           "Turn yielded.",
           false,
           { source: "sessions_yield", message: "Turn yielded." },
@@ -649,7 +649,7 @@ describe("keep-warm eligibility", () => {
         timestamp: params.replyTimestamp,
         // The last turn was a cold return served an idle view: it kept the goal and the latest
         // exchange, and left out the large turn between them.
-        ...(params.idleView ? { __aurotrone: { contextHandoff: { omitted: 2, idle: true } } } : {}),
+        ...(params.idleView ? { __max: { contextHandoff: { omitted: 2, idle: true } } } : {}),
       });
     }
     promptCacheKeepWarmState.candidates.set(`main\u0000${params.sessionKey}`, {
@@ -1273,12 +1273,12 @@ describe("keep-warm eligibility", () => {
       await seed("near-limit-session", {
         sessionId: "near-limit-sid",
         promptTokens: 190_000,
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
       });
       await seed("auto-fast-session", {
         sessionId: "auto-fast-sid",
         promptTokens: 80_000,
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         fastMode: "auto",
       });
       await mockWorker(workspaceDir, { resolved: resolvedTestModel(200_000) });
@@ -1294,7 +1294,7 @@ describe("keep-warm eligibility", () => {
     await withWarmSession("keep-warm-serial", async ({ seed, storePath, workspaceDir }) => {
       const names = ["one", "two", "three", "four", "five"];
       for (const name of names) {
-        await seed(name, { promptTokens: 80_000, agentHarnessId: "aurotrone" });
+        await seed(name, { promptTokens: 80_000, agentHarnessId: "max" });
       }
       const now = await mockWorker(workspaceDir);
       mockForkPin();
@@ -1333,10 +1333,10 @@ describe("keep-warm eligibility", () => {
 
   it("skips a prewarm that misses its deadline without pausing the provider", async () => {
     await withWarmSession("keep-warm-deadline", async ({ seed, workspaceDir }) => {
-      await seed("late", { promptTokens: 80_000, agentHarnessId: "aurotrone" });
+      await seed("late", { promptTokens: 80_000, agentHarnessId: "max" });
       await seed("next", {
         promptTokens: 80_000,
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         replyTimestamp: replyTs + 60_000,
       });
       const now = await mockWorker(workspaceDir, { at: replyTs + 30 * 60_000 - 15_000 });
@@ -1365,8 +1365,8 @@ describe("keep-warm eligibility", () => {
     await withWarmSession("keep-warm-delayed", async ({ seed, workspaceDir }) => {
       promptCacheKeepWarmState.held.clear();
       try {
-        await seed("ping", { promptTokens: 160_000, agentHarnessId: "aurotrone", pings: 0 });
-        await seed("summary", { promptTokens: 160_000, agentHarnessId: "aurotrone", pings: 2 });
+        await seed("ping", { promptTokens: 160_000, agentHarnessId: "max", pings: 0 });
+        await seed("summary", { promptTokens: 160_000, agentHarnessId: "max", pings: 2 });
         await mockWorker(workspaceDir, {
           at: replyTs + 30 * 60_000 - 30_000,
           keepRecentTokens: 100,

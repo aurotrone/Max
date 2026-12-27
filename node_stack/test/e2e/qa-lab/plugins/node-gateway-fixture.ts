@@ -1,14 +1,14 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotronePluginDefinition } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxPluginDefinition } from "max/plugin-sdk/plugin-entry";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-test-contracts";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import type { GatewayClient } from "../../../../src/gateway/client.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
@@ -32,7 +32,7 @@ import {
 import { VERSION } from "../../../../src/version.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 
-type State = Awaited<ReturnType<typeof createAurotroneTestState>>;
+type State = Awaited<ReturnType<typeof createMaxTestState>>;
 type Registry = ReturnType<typeof createPluginRegistryFixture>["registry"];
 type Context = { state: State; nodeId: string; gatewayToken: string; gatewayUrl: string };
 type NodeInvokeFrame = {
@@ -48,7 +48,7 @@ type Invocation = Omit<NodeInvokeFrame, "id" | "paramsJSON"> & { params: unknown
 export async function withNodeGateway(
   options: {
     label: string;
-    plugin: Required<Pick<AurotronePluginDefinition, "id" | "name" | "register">>;
+    plugin: Required<Pick<MaxPluginDefinition, "id" | "name" | "register">>;
     contracts?: Parameters<typeof registerVirtualTestPlugin>[0]["contracts"];
     env?: NodeJS.ProcessEnv;
     platform: string;
@@ -56,14 +56,14 @@ export async function withNodeGateway(
     commands: string[];
     config: (
       context: Pick<Context, "state" | "nodeId">,
-    ) => AurotroneConfig | Promise<AurotroneConfig>;
+    ) => MaxConfig | Promise<MaxConfig>;
   } & (
     | { receiver: "child"; onInvoke?: never }
     | { receiver?: "in-process"; onInvoke: (frame: NodeInvokeFrame) => string | Promise<string> }
   ),
   run: (
     context: Context & {
-      config: AurotroneConfig;
+      config: MaxConfig;
       registry: Registry;
       operator: GatewayClient;
       node: GatewayClient;
@@ -71,19 +71,19 @@ export async function withNodeGateway(
     },
   ) => Promise<void>,
 ) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: options.label,
     layout: "home",
     env: {
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_TEST_FAST: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_TEST_FAST: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "1",
       ...options.env,
     },
   });
@@ -111,7 +111,7 @@ export async function withNodeGateway(
     };
     const gatewayToken = `${options.label}-token`;
     const overrides = await options.config(source);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...overrides,
       gateway: {
         mode: "local",
@@ -146,7 +146,7 @@ export async function withNodeGateway(
         repoRoot: process.cwd(),
         command: {
           executablePath: process.execPath,
-          argsPrefix: [path.resolve("aurotrone.mjs")],
+          argsPrefix: [path.resolve("max.mjs")],
           cwd: process.cwd(),
           usePackagedPlugins: true,
         },
@@ -154,10 +154,10 @@ export async function withNodeGateway(
         enabledPluginIds: [options.plugin.id],
         controlUiEnabled: false,
         runtimeEnvPatch: {
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_PROVIDERS: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_PROVIDERS: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
         },
         mutateConfig: (receiverConfig) => ({
           ...receiverConfig,

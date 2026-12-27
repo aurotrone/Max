@@ -1,11 +1,11 @@
 // oxfmt-ignore
 import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-harness.js";
-import { createApiRegistry, createNodeLlmRuntime } from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+import { createApiRegistry, createNodeLlmRuntime } from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 import { Type } from "typebox";
 import { beforeEach, expect, it, vi } from "vitest";
 import { sseResponse } from "../../packages/ai/src/providers/provider-stream.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { installScriptedRunnerMocks } from "./embedded-agent-runner.mock-test-support.js";
 import type {
@@ -95,10 +95,10 @@ function config(
       },
     },
     skills: { load: { watch: false } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
-async function publish(cfg: AurotroneConfig) {
+async function publish(cfg: MaxConfig) {
   setRuntimeConfigSnapshot(cfg);
   await refreshPreparedModelRuntimeSnapshots(cfg, {
     gatewayLifecycle: true,
@@ -141,7 +141,7 @@ type TransportCase = {
   serverError?: boolean;
 };
 
-async function run(cfg: AurotroneConfig, runId: string, disableTools = true) {
+async function run(cfg: MaxConfig, runId: string, disableTools = true) {
   const admission = prepareSystemAgentRunAdmission(cfg, runId, "test", "transport-refresh-fixture");
   try {
     return await runEmbeddedAgent({
@@ -154,7 +154,7 @@ async function run(cfg: AurotroneConfig, runId: string, disableTools = true) {
         agentId: "test",
         sessionId: runId,
         sessionKey: `agent:test:${runId}`,
-        storePath: fixture.state.statePath("agents", "test", "agent", "aurotrone-agent.sqlite"),
+        storePath: fixture.state.statePath("agents", "test", "agent", "max-agent.sqlite"),
       },
       workspaceDir: fixture.state.workspaceDir,
       agentDir: fixture.state.agentDir("test"),
@@ -250,7 +250,7 @@ it.each(["rejecting release", "hung release", "rejecting discard"] as const)(
   "preserves the successful turn after %s",
   async (scenario) => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.stubEnv("AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS", "100");
+    vi.stubEnv("MAX_AGENT_CLEANUP_TIMEOUT_MS", "100");
     const warn = vi.spyOn(log, "warn").mockImplementation(() => {});
     const disposalStarted = createDeferredCore();
     const disposalFinished = createDeferredCore();

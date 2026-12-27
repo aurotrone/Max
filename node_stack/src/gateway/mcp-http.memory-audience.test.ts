@@ -30,7 +30,7 @@ async function listTools(token: string, headers: Record<string, string> = {}) {
 }
 
 it("carries a memory audience only from a run-bound CLI grant", async () => {
-  resolveTools.mockResolvedValue(mcp.scopedToolFixture([], "/tmp/aurotrone-workspace"));
+  resolveTools.mockResolvedValue(mcp.scopedToolFixture([], "/tmp/max-workspace"));
   const sessionKey = "agent:main:telegram:direct:owner";
   const sessionId = "session-memory";
   const memoryAudience: MemoryAudience = Object.freeze({ kind: "owner-private", agentId: "main" });
@@ -54,11 +54,11 @@ it("carries a memory audience only from a run-bound CLI grant", async () => {
     const attach = grants.mintAttachGrant({ sessionKey });
 
     expect(grant.context).not.toHaveProperty("memoryAudience");
-    await listTools(grant.token, { "x-aurotrone-cli-capture-key": captureKey });
+    await listTools(grant.token, { "x-max-cli-capture-key": captureKey });
     await listTools(attach.token);
     await listTools(runtime().ownerToken, {
       "x-session-key": sessionKey,
-      "x-aurotrone-session-id": sessionId,
+      "x-max-session-id": sessionId,
     });
 
     expect(

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadCronJobsStore } from "../cron/store.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { runCodexSessionRouteHealth } from "../flows/doctor-health-contribution-runners.state.js";
@@ -146,7 +146,7 @@ describe("doctor retirement repair ordering", () => {
     const rawRef = scenario === "changed default provider" ? "retired-without-successor" : "daily";
     const settings = {
       alias: "daily",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       params: { temperature: 0.25, maxTokens: 128 },
     };
     cfg.agents!.entries!.main!.models = { [retiredRef]: settings };
@@ -369,7 +369,7 @@ describe("doctor retirement owner scope", () => {
       [retiredModel]: { alias: "retired-alias", params: { temperature: 0.25 } },
     };
     cfg.agents!.defaults!.modelPolicy = { allow: [retiredModel] };
-    const repair = (config: AurotroneConfig) => repairConfig(config, state.env);
+    const repair = (config: MaxConfig) => repairConfig(config, state.env);
     const result = repair(cfg);
     const updated = result.config.agents?.defaults;
 

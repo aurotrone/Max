@@ -86,7 +86,7 @@ const diagnostics: Diagnostic[] = [
       check: "managed-service",
       code: "managed-service-handoff-failed",
       message:
-        "managed handoff lease database identity changed at /home/Private Operator/lease.sqlite; recorded /Users/Private Operator/lease.sqlite; file identity changed. Run aurotrone update repair.",
+        "managed handoff lease database identity changed at /home/Private Operator/lease.sqlite; recorded /Users/Private Operator/lease.sqlite; file identity changed. Run max update repair.",
     },
     includes: ["managed-service-handoff-failed"],
     excludes: /Private Operator|\/home\/|\/Users\//u,
@@ -181,7 +181,7 @@ const diagnostics: Diagnostic[] = [
   })),
   ...(
     [
-      ["aurotrone doctor", "package-doctor"],
+      ["max doctor", "package-doctor"],
       ["Checking update health cleanup", "candidate-doctor-lint-cleanup"],
       ["finalize:targetConfigConvergence", "finalize-target-config-convergence"],
       ["git checkout refs/private/tenant", "git-checkout"],
@@ -217,7 +217,7 @@ const diagnostics: Diagnostic[] = [
         "EOF; RPC failed; early EOF",
       ],
       [
-        "private-user@private-host.example: Permission denied (publickey,private-host).\nCONFLICT (/home/private-user/secret): aurotrone-staging",
+        "private-user@private-host.example: Permission denied (publickey,private-host).\nCONFLICT (/home/private-user/secret): max-staging",
         "Permission denied",
       ],
     ] as const
@@ -227,10 +227,10 @@ const diagnostics: Diagnostic[] = [
     fact: createUpdateFailureFact({
       check: "git-clone",
       code: "command-failed",
-      message: `Cloning into '/home/private-user/aurotrone-staging'...\n${stderr}`,
+      message: `Cloning into '/home/private-user/max-staging'...\n${stderr}`,
     }),
     includes: [`Failing check git-clone (command-failed): ${cause}`],
-    excludes: /private-user|private-host|synthetic-private-token|\/home\/|aurotrone-staging/u,
+    excludes: /private-user|private-host|synthetic-private-token|\/home\/|max-staging/u,
   })),
 ];
 it.each(diagnostics)("publishes only bounded diagnostic facts: $name", async (entry) => {
@@ -313,7 +313,7 @@ it("bounds private arguments and paths in row fields", async () => {
 it.each([
   {
     code: "update-executor-owned",
-    sentence: "Another update executor owns this installation. Run aurotrone update status",
+    sentence: "Another update executor owns this installation. Run max update status",
     error: () => {
       throw Object.assign(
         new UpdateCommandRecoveryPendingError(
@@ -349,7 +349,7 @@ it.each([
   },
 );
 
-it("publishes release identities only in the shapes Aurotrone writes", async () => {
+it("publishes release identities only in the shapes Max writes", async () => {
   const prepared = await report({
     target: { tag: "acme-canary" },
     before: { version: "2026.8.1-acmecorp.internal", sha: "jdoe-laptop" },
@@ -374,7 +374,7 @@ it("publishes release identities only in the shapes Aurotrone writes", async () 
   );
 });
 
-it("keeps Aurotrone correction releases and Git release tags", async () => {
+it("keeps Max correction releases and Git release tags", async () => {
   const prepared = await report({
     target: { tag: "v2026.11.10" },
     before: { version: "2026.11.10-1", sha: "6ea542fd97e2" },

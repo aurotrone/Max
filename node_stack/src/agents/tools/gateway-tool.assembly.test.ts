@@ -1,21 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import { createAurotroneCodingTools } from "../agent-tools.js";
+import { createMaxCodingTools } from "../agent-tools.js";
 import { expectOwnerGated } from "../agent-tools.turn-authority.test-support.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import "../test-helpers/fast-coding-tools.js";
 import type { AnyAgentTool } from "./common.js";
 
-vi.mock("../aurotrone-plugin-tools.js", () => ({
-  resolveAurotronePluginToolsForOptions: () => [],
+vi.mock("../max-plugin-tools.js", () => ({
+  resolveMaxPluginToolsForOptions: () => [],
 }));
 
-type AssemblyOptions = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
+type AssemblyOptions = NonNullable<Parameters<typeof createMaxCodingTools>[0]>;
 
-function createTools(config: AurotroneConfig, options: AssemblyOptions = {}) {
-  return createAurotroneCodingTools({
+function createTools(config: MaxConfig, options: AssemblyOptions = {}) {
+  return createMaxCodingTools({
     config: {
       ...config,
       agents: config.agents ?? { entries: { main: {} } },
@@ -26,7 +26,7 @@ function createTools(config: AurotroneConfig, options: AssemblyOptions = {}) {
     modelId: "gpt-5.6-sol",
     disableMessageTool: true,
     wrapBeforeToolCallHook: false,
-    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+    toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
     ...options,
   });
 }

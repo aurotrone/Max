@@ -1,5 +1,5 @@
-import { defaultApiRegistry, defaultLlmRuntime } from "@aurotrone/ai/internal/runtime";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+import { defaultApiRegistry, defaultLlmRuntime } from "@max/ai/internal/runtime";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import { POSTGRES_QUERY_CANCELED_ERROR_NAME } from "../infra/postgres-sync/protocol.js";
 import { classifyGatewayStorageFailure } from "../infra/sqlite-error-diagnostics.js";

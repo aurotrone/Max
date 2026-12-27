@@ -46,11 +46,11 @@ type Difference =
   | "unavailable"
   | "confirmation drift";
 const installations = {
-  named: ["lisa", "aurotrone-gateway-lisa", "aurotrone-lisa"],
-  "reverse aliases": ["lisa", "aurotrone-lisa", "aurotrone-gateway-lisa"],
-  default: [undefined, "aurotrone-gateway", "aurotrone"],
-  "canonical default": [undefined, "aurotrone-gateway", "aurotrone-gateway"],
-  "Compose env ports": ["lisa", "aurotrone-gateway-lisa", "aurotrone-lisa"],
+  named: ["lisa", "max-gateway-lisa", "max-lisa"],
+  "reverse aliases": ["lisa", "max-lisa", "max-gateway-lisa"],
+  default: [undefined, "max-gateway", "max"],
+  "canonical default": [undefined, "max-gateway", "max-gateway"],
+  "Compose env ports": ["lisa", "max-gateway-lisa", "max-lisa"],
   "explicit relocated": ["lisa", "operator-gateway", "operator-gateway"],
 } as const;
 type Installation = keyof typeof installations;
@@ -70,16 +70,16 @@ async function exerciseDoctor(
   const systemPath = `/etc/systemd/system/${systemName}`;
   const systemFile = path.join(home, "system-unit.service");
   const packageRoot = path.join(home, "package");
-  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
+  const entrypoint = path.join(packageRoot, "max.mjs");
   const stateDir = path.join(
     home,
-    explicit ? "operator-state" : `.aurotrone${profile ? "-lisa" : ""}`,
+    explicit ? "operator-state" : `.max${profile ? "-lisa" : ""}`,
   );
-  const configPath = path.join(stateDir, explicit ? "operator.json" : "aurotrone.json");
+  const configPath = path.join(stateDir, explicit ? "operator.json" : "max.json");
   await fs.mkdir(path.dirname(userPath), { recursive: true });
   await fs.mkdir(packageRoot);
   await fs.mkdir(stateDir);
-  await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
+  await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ name: "max" }));
   await fs.writeFile(entrypoint, "");
   await fs.writeFile(configPath, JSON.stringify({ gateway: { port: 18789 } }));
   const args = [
@@ -90,14 +90,14 @@ async function exerciseDoctor(
   ];
   const environment: Record<string, string> = {
     HOME: home,
-    ...(profile ? { AUROTRONE_PROFILE: profile } : {}),
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_SERVICE_KIND: "gateway",
-    ...(installation === "Compose env ports" ? { AUROTRONE_GATEWAY_PORT: "127.0.0.1:18789" } : {}),
+    ...(profile ? { MAX_PROFILE: profile } : {}),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_SERVICE_KIND: "gateway",
+    ...(installation === "Compose env ports" ? { MAX_GATEWAY_PORT: "127.0.0.1:18789" } : {}),
   };
   const unitEnvironment = (name: string, patch: Record<string, string> = {}) =>
-    Object.entries({ ...environment, AUROTRONE_SYSTEMD_UNIT: name, ...patch }).map(
+    Object.entries({ ...environment, MAX_SYSTEMD_UNIT: name, ...patch }).map(
       ([key, value]) => `${key}=${value}`,
     );
   const unit = (name: string) =>
@@ -105,7 +105,7 @@ async function exerciseDoctor(
       .map((value) => `Environment="${value}"`)
       .join("\n")}\n`;
   await fs.writeFile(userPath, unit(userName));
-  const legacyName = "aurotrone-lisa.service";
+  const legacyName = "max-lisa.service";
   const legacyPath = path.join(path.dirname(userPath), legacyName);
   if (afterRemoval) {
     await fs.writeFile(legacyPath, unit(legacyName));
@@ -162,21 +162,21 @@ async function exerciseDoctor(
     systemProperties.Environment = property("as", unitEnvironment(systemName, patch));
   };
   if (installation === "Compose env ports") {
-    setSystemEnv({ AUROTRONE_GATEWAY_PORT: "[::1]:18789" });
+    setSystemEnv({ MAX_GATEWAY_PORT: "[::1]:18789" });
   }
   if (difference === "account") {
     systemProperties.User = property("s", "another-account");
   } else if (difference === "user profile") {
     userProperties.Environment = property(
       "as",
-      unitEnvironment(userName, { AUROTRONE_PROFILE: "darlene" }),
+      unitEnvironment(userName, { MAX_PROFILE: "darlene" }),
     );
     userProperties.NeedDaemonReload = property("b", true);
   } else if (difference === "profile environment") {
-    setSystemEnv({ AUROTRONE_PROFILE: "darlene" });
+    setSystemEnv({ MAX_PROFILE: "darlene" });
   } else if (difference === "state file" || difference === "config file") {
     const envFile = path.join(home, "system.env");
-    const key = difference === "state file" ? "AUROTRONE_STATE_DIR" : "AUROTRONE_CONFIG_PATH";
+    const key = difference === "state file" ? "MAX_STATE_DIR" : "MAX_CONFIG_PATH";
     await fs.writeFile(envFile, `${key}=${path.join(home, "other-install")}\n`);
     systemProperties.EnvironmentFiles = property("a(sb)", [[envFile, false]]);
   } else if (
@@ -191,7 +191,7 @@ async function exerciseDoctor(
           ? [process.execPath, entrypoint, "node", "run"]
           : [process.execPath, entrypoint, "gateway", "--port", "19890"];
     if (difference === "node service") {
-      setSystemEnv({ AUROTRONE_SERVICE_KIND: "node" });
+      setSystemEnv({ MAX_SERVICE_KIND: "node" });
     }
     systemProperties.ExecStart = execStart(systemArgs);
   }
@@ -252,15 +252,15 @@ async function exerciseDoctor(
     {
       ...environment,
       XDG_CONFIG_HOME: undefined,
-      AUROTRONE_PROFILE: profile,
-      AUROTRONE_GATEWAY_PORT: environment.AUROTRONE_GATEWAY_PORT,
-      AUROTRONE_SYSTEMD_UNIT: explicit ? userName : undefined,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_LAUNCHD_LABEL: undefined,
-      AUROTRONE_WINDOWS_TASK_NAME: undefined,
-      AUROTRONE_SERVICE_REPAIR_POLICY: undefined,
-      AUROTRONE_SUPERVISOR_MODE: undefined,
-      AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+      MAX_PROFILE: profile,
+      MAX_GATEWAY_PORT: environment.MAX_GATEWAY_PORT,
+      MAX_SYSTEMD_UNIT: explicit ? userName : undefined,
+      MAX_HOME: undefined,
+      MAX_LAUNCHD_LABEL: undefined,
+      MAX_WINDOWS_TASK_NAME: undefined,
+      MAX_SERVICE_REPAIR_POLICY: undefined,
+      MAX_SUPERVISOR_MODE: undefined,
+      MAX_UPDATE_IN_PROGRESS: undefined,
       SUDO_USER: undefined,
       USER: "gateway",
       LOGNAME: "gateway",
@@ -280,8 +280,8 @@ async function exerciseDoctor(
       if (difference === "confirmation drift") {
         confirmation.mockImplementationOnce(async () => {
           setSystemEnv({
-            AUROTRONE_PROFILE: "darlene",
-            AUROTRONE_STATE_DIR: path.join(home, "other"),
+            MAX_PROFILE: "darlene",
+            MAX_STATE_DIR: path.join(home, "other"),
           });
           return true;
         });
@@ -304,7 +304,7 @@ async function exerciseDoctor(
           expect(runtime.log).not.toHaveBeenCalledWith(
             expect.stringContaining("sole gateway manager"),
           );
-          expect(runtime.log).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor"));
+          expect(runtime.log).toHaveBeenCalledWith(expect.stringContaining("max doctor"));
           expect(runtime.log).toHaveBeenCalledWith(
             expect.stringContaining(
               afterRemoval === "legacy alias" ? legacyPath : "could not be verified",

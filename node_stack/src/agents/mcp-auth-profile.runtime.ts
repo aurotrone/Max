@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveApiKeyForProfile } from "./auth-profiles/oauth.js";
 import { loadAuthProfileStoreForRuntimeAsync } from "./auth-profiles/store-runtime.js";
 
 export async function resolveMcpAuthProfileBearerToken(params: {
   serverName: string;
   profileId: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   signal?: AbortSignal;
 }): Promise<string> {

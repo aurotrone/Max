@@ -1,27 +1,27 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { text } from "node:stream/consumers";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import "../agents/agent-command.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { agentExecCommand } from "./agent-exec.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 it("preserves request affordability without reducing output or resending through agent exec", async () => {
-  const root = tempDirs.make("aurotrone-agent-exec-billing-http-");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = tempDirs.make("max-agent-exec-billing-http-");
+  const configPath = path.join(root, "max.json");
   const requests: Record<string, unknown>[] = [];
   await withServer(
     (request, response) => {
@@ -53,7 +53,7 @@ it("preserves request affordability without reducing output or resending through
               systemAgent: { agentId: "main" },
               model: { primary: model, fallbacks: [] },
               models: {
-                [model]: { agentRuntime: { id: "aurotrone" }, params: { maxTokens: 217003 } },
+                [model]: { agentRuntime: { id: "max" }, params: { maxTokens: 217003 } },
               },
             },
           },

@@ -1,7 +1,7 @@
 import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFinished } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -12,7 +12,7 @@ import { closeMcpLoopbackServer } from "../../gateway/mcp-http.js";
 import { waitForDiagnosticEventsDrained } from "../../infra/diagnostic-events.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { registerSkillUsageTracking } from "../../skills/runtime/skill-usage.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   createClaudeMcpCliBackend,
   testing as cliBackendsTesting,
@@ -114,7 +114,7 @@ it.each(["plain", "missing", "file URL", "@ reference"])(
     await waitForDiagnosticEventsDrained();
     await stop();
     const { DatabaseSync } = requireNodeSqlite();
-    using db = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
+    using db = new DatabaseSync(resolveMaxStateSqlitePath(), { readOnly: true });
     const rows = db
       .prepare("SELECT skill_name, use_count FROM skill_usage WHERE skill_file = ?")
       .all(skillFilePath);

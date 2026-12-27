@@ -40,8 +40,8 @@ vi.mock("../agents/thinking-runtime.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../agents/thinking-runtime.js")>();
   return {
     ...actual,
-    resolveCandidateAgentRuntime: () => "aurotrone",
-    resolveEffectiveAgentRuntime: () => "aurotrone",
+    resolveCandidateAgentRuntime: () => "max",
+    resolveEffectiveAgentRuntime: () => "max",
   };
 });
 

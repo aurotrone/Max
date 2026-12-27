@@ -3,7 +3,7 @@ import {
   createEmptyPluginRegistry,
   createPluginRecord,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "../../harness.js";
 import type {

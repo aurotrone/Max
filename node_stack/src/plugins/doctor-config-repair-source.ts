@@ -43,7 +43,7 @@ export function isPackageLocalConfigRepair(artifact: PluginGenerationArtifact, s
 }
 
 function isHostImport(specifier: string) {
-  return isBuiltin(specifier) || specifier.startsWith("aurotrone/plugin-sdk/");
+  return isBuiltin(specifier) || specifier.startsWith("max/plugin-sdk/");
 }
 
 function importsBelongToStateCallbacks(code: string, entry: boolean) {

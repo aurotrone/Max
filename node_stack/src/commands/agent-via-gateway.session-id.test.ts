@@ -3,11 +3,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayCallDeviceAuth } from "../gateway/call-device-auth.js";
 import type { CallGatewayOptions } from "../gateway/call.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
 import { gatewaySuccessReply, remoteGatewayConfig } from "./agent-via-gateway.test-support.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
@@ -36,7 +36,7 @@ const runtime = createTestRuntime();
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
 });
 
 afterEach(() => {
@@ -47,8 +47,8 @@ afterEach(() => {
 it.each(["agents.list", "agent"])(
   "selects local identity storage before remote %s authentication",
   (method) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const config: AurotroneConfig = {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const config: MaxConfig = {
         database: {
           engine: "postgres",
           postgres: {
@@ -80,18 +80,18 @@ it.each(["agents.list", "agent"])(
           runtime,
         ),
       ).rejects.toThrow("SecretRef is unresolved");
-      expect(fs.existsSync(state.statePath("state", "aurotrone.sqlite"))).toBe(false);
+      expect(fs.existsSync(state.statePath("state", "max.sqlite"))).toBe(false);
     }),
 );
 
 it.each(["local", "remote"] as const)(
   "resolves session IDs through the %s Gateway while its local store has no schema",
   async (mode) => {
-    const dir = tempDirs.make("aurotrone-agent-session-id-");
+    const dir = tempDirs.make("max-agent-session-id-");
     const agentDir = path.join(dir, "agents", "main", "agent");
     fs.mkdirSync(agentDir, { recursive: true });
-    new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite")).close();
-    const config: AurotroneConfig = {
+    new DatabaseSync(path.join(agentDir, "max-agent.sqlite")).close();
+    const config: MaxConfig = {
       agents: { entries: { main: {} } },
       session: { store: path.join(dir, "agents", "main", "sessions", "sessions.json") },
       ...(mode === "remote" ? remoteGatewayConfig : {}),

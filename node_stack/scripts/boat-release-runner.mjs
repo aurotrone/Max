@@ -56,7 +56,7 @@ function allocationIdentity(runAttempt) {
 }
 const { leaseID, label } = allocationIdentity(attempt);
 const receiptPath = join(env.RUNNER_TEMP, `boat-${role}-runner.json`);
-const receiptLogPrefix = "AUROTRONE_BOAT_RECEIPT_V1";
+const receiptLogPrefix = "MAX_BOAT_RECEIPT_V1";
 const crabbox = env.CRABBOX_BIN || "crabbox";
 const providerArgs = [
   "--provider",
@@ -149,7 +149,7 @@ function receiptSignature(receipt) {
     throw new Error("Authenticating Boat receipts requires the hosted Boat key and source SHA.");
   }
   return createHmac("sha256", env.BOAT_API_KEY)
-    .update(JSON.stringify(["aurotrone-boat-receipt-v1", env.GITHUB_SHA, receipt]))
+    .update(JSON.stringify(["max-boat-receipt-v1", env.GITHUB_SHA, receipt]))
     .digest("hex");
 }
 
@@ -274,7 +274,7 @@ function readLoggedReceipts(job, previous) {
       continue;
     }
     const entry = line.slice(start).trim();
-    const match = /^AUROTRONE_BOAT_RECEIPT_V1 (vm|runner) ([A-Za-z0-9+/]+={0,2})$/.exec(entry);
+    const match = /^MAX_BOAT_RECEIPT_V1 (vm|runner) ([A-Za-z0-9+/]+={0,2})$/.exec(entry);
     if (!match || match[2].length > 5464) {
       throw new Error(`Original Boat receipt log is invalid for attempt ${previous}.`);
     }

@@ -13,11 +13,11 @@ it.each(["startup", "checks"])(
   "reports a nested EROFS target and writable-mount remedy during %s without debug output",
   async (phase) => {
     await withDoctorState(async () => {
-      vi.stubEnv("AUROTRONE_DEBUG", undefined);
+      vi.stubEnv("MAX_DEBUG", undefined);
       const target =
         phase === "startup"
-          ? "/state/tmp/aurotrone-1000/gateway.lock"
-          : "/state/tmp/aurotrone-1000/gateway\u009b\u202e.lock";
+          ? "/state/tmp/max-1000/gateway.lock"
+          : "/state/tmp/max-1000/gateway\u009b\u202e.lock";
       const cause = Object.assign(new Error("EROFS: read-only filesystem"), {
         code: "EROFS",
         path: target,
@@ -38,13 +38,13 @@ it.each(["startup", "checks"])(
         await expect(runDoctorHealthFlow(runtime, { nonInteractive: true })).rejects.toBe(failure);
         const output = runtime.error.mock.calls.flat().join("\n");
         expect(output).toContain(
-          phase === "startup" ? target : "/state/tmp/aurotrone-1000/gateway\\u009b\\u202e.lock",
+          phase === "startup" ? target : "/state/tmp/max-1000/gateway\\u009b\\u202e.lock",
         );
         expect(output).not.toMatch(/[\u007f-\u009f\p{Bidi_Control}]/u);
         expect(output).toContain(phase === "startup" ? '"open"' : '"openBeneath"');
         expect(output).toContain("writable");
         expect(output).toContain(
-          "https://docs.aurotrone.ai/install/docker#read-only-container-root",
+          "https://docs.max.ai/install/docker#read-only-container-root",
         );
         expect(failure.cause).toBe(cause);
       } finally {

@@ -2,13 +2,13 @@ import nodeFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { markInboundContextLabel } from "../auto-reply/reply/inbound-context-marker.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { latestRunCacheHitRate, promptCacheHitRate } from "../shared/prompt-cache-hit-rate.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
@@ -64,7 +64,7 @@ const logMessage = (role: string, content: unknown, extra: Record<string, unknow
 });
 const tool = (type: string, name: string, id = name) => ({ type, name, id });
 
-const defaultConfig: AurotroneConfig = {};
+const defaultConfig: MaxConfig = {};
 
 async function refreshSessionCostUsageForTest(sessionFile: string): Promise<void> {
   await refreshCostUsageCacheForAgent({
@@ -85,7 +85,7 @@ function pricingConfig(provider: string, id: string, input: number | Pricing) {
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 const billed = (input: number, output: number, totalTokens: number, total: number) => ({
@@ -111,14 +111,14 @@ const toolUsage = (name: string, count: number) => ({
   tools: [{ name, count }],
 });
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-cost-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-session-cost-");
 let root: string;
 let sessionsDir: string;
 beforeEach(async () => {
   root = tempDirs.make();
   sessionsDir = path.join(root, "agents", "main", "sessions");
   await fs.mkdir(sessionsDir, { recursive: true });
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
 });
 afterEach(restoreMocksAndEnvs);
 const readSummary = (
@@ -199,7 +199,7 @@ it.each([
     ),
     transcriptEntry("2026-02-06T12:00:02Z", {
       role: "assistant",
-      aurotroneDeliveryMirror: { kind: "model-fallback" },
+      maxDeliveryMirror: { kind: "model-fallback" },
     }),
     assistant(
       "2026-02-06T12:00:03Z",
@@ -487,7 +487,7 @@ it("rebuilds obsolete rollups and preserves tool occurrences and untimestamped u
   await refreshSessionCostUsageForTest(sessionFile);
 
   const writeLegacyRollup = () => {
-    openAurotroneAgentDatabase({ agentId: "main" }).db.exec(
+    openMaxAgentDatabase({ agentId: "main" }).db.exec(
       "UPDATE session_usage_sources SET rollup_facts = NULL",
     );
   };
@@ -794,9 +794,9 @@ it("strips inbound and untrusted metadata blocks from session usage logs", async
         '{"message_id":"abc123"}',
         "```",
         "",
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
         "private runtime context",
-        "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<END_MAX_INTERNAL_CONTEXT>>>",
         "hello there",
         "[message_id: abc123]",
         "",

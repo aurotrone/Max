@@ -1,7 +1,7 @@
 import { emptyPluginConfigSchema } from "../plugins/config-schema.js";
 import type {
-  AurotronePluginConfigSchema,
-  AurotronePluginDefinition,
+  MaxPluginConfigSchema,
+  MaxPluginDefinition,
   ProviderBuiltInModelSuppressionContext as ProviderBuiltInModelSuppressionContextType,
 } from "../plugins/types.js";
 import { createCachedLazyValueGetter } from "./lazy-value.js";
@@ -19,7 +19,7 @@ export type {
   PluginCapabilityCatalogHostEntry,
 } from "../plugins/capability-catalog-context.types.js";
 export type { PluginCapabilityCatalog } from "../plugins/capability-catalog.types.js";
-export type { AurotroneConfig } from "../config/types.aurotrone.js";
+export type { MaxConfig } from "../config/types.max.js";
 export type {
   SuggestedWorkerProfile,
   WorkerProfileSuggestionDiscovery,
@@ -39,31 +39,31 @@ export type {
   MigrationProviderContext,
   MigrationProviderPlugin,
   MigrationSummary,
-  AurotroneGatewayDiscoveryAdvertiseContext,
-  AurotroneGatewayDiscoveryService,
-  AurotronePluginApi,
-  AurotronePluginCommandDefinition,
-  AurotronePluginConfigSchema,
-  AurotronePluginDefinition,
-  AurotronePluginHttpRouteHandler,
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeInvokePolicy,
-  AurotronePluginNodeInvokePolicyContext,
-  AurotronePluginNodeInvokePolicyResult,
-  AurotronePluginReloadRegistration,
-  AurotronePluginSecurityAuditCollector,
-  AurotronePluginSecurityAuditContext,
-  AurotronePluginService,
-  AurotronePluginServiceContext,
-  AurotronePluginServiceContextV2,
-  AurotronePluginServiceV2,
-  AurotronePluginServiceV3,
-  AurotronePluginServiceContextV3,
+  MaxGatewayDiscoveryAdvertiseContext,
+  MaxGatewayDiscoveryService,
+  MaxPluginApi,
+  MaxPluginCommandDefinition,
+  MaxPluginConfigSchema,
+  MaxPluginDefinition,
+  MaxPluginHttpRouteHandler,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeInvokePolicy,
+  MaxPluginNodeInvokePolicyContext,
+  MaxPluginNodeInvokePolicyResult,
+  MaxPluginReloadRegistration,
+  MaxPluginSecurityAuditCollector,
+  MaxPluginSecurityAuditContext,
+  MaxPluginService,
+  MaxPluginServiceContext,
+  MaxPluginServiceContextV2,
+  MaxPluginServiceV2,
+  MaxPluginServiceV3,
+  MaxPluginServiceContextV3,
   PluginServiceSessionWorkV1,
   PluginServiceSessionWorkContextV1,
-  AurotronePluginToolContext,
-  AurotronePluginToolFactory,
+  MaxPluginToolContext,
+  MaxPluginToolFactory,
   PluginAgentEventEmitParams,
   PluginAgentEventEmitResult,
   PluginAgentEventSubscriptionRegistration,
@@ -178,8 +178,8 @@ export type {
 export type ProviderBuiltInModelSuppressionContext = ProviderBuiltInModelSuppressionContextType;
 
 export type {
-  AurotronePluginGatewayEventScope,
-  AurotronePluginGatewayEvents,
+  MaxPluginGatewayEventScope,
+  MaxPluginGatewayEvents,
 } from "../plugins/gateway-events.js";
 export { WorkerProviderError } from "../plugins/capability-provider.types.js";
 
@@ -211,7 +211,7 @@ export type {
   UnifiedModelCatalogEntry,
   UnifiedModelCatalogKind,
   UnifiedModelCatalogSource,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-types";
 
 export {
   buildJsonPluginConfigSchema,
@@ -224,20 +224,20 @@ type DefinePluginEntryOptions = {
   name: string;
   description: string;
   /**
-   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `max.plugin.json` via
    * manifest `kind`. Runtime-entry `kind` remains only as a compatibility
    * fallback for older plugins.
    */
-  kind?: AurotronePluginDefinition["kind"];
-  configSchema?: AurotronePluginConfigSchema | (() => AurotronePluginConfigSchema);
-  reload?: AurotronePluginDefinition["reload"];
-  nodeHostCommands?: AurotronePluginDefinition["nodeHostCommands"];
-  securityAuditCollectors?: AurotronePluginDefinition["securityAuditCollectors"];
-  register: NonNullable<AurotronePluginDefinition["register"]>;
+  kind?: MaxPluginDefinition["kind"];
+  configSchema?: MaxPluginConfigSchema | (() => MaxPluginConfigSchema);
+  reload?: MaxPluginDefinition["reload"];
+  nodeHostCommands?: MaxPluginDefinition["nodeHostCommands"];
+  securityAuditCollectors?: MaxPluginDefinition["securityAuditCollectors"];
+  register: NonNullable<MaxPluginDefinition["register"]>;
 };
 
 type DefinedPluginEntry = Omit<DefinePluginEntryOptions, "configSchema"> & {
-  configSchema: AurotronePluginConfigSchema;
+  configSchema: MaxPluginConfigSchema;
 };
 
 /**
@@ -245,9 +245,9 @@ type DefinedPluginEntry = Omit<DefinePluginEntryOptions, "configSchema"> & {
  *
  * Use this for provider, tool, command, service, memory, and context-engine
  * plugins. Channel plugins should use `defineChannelPluginEntry(...)` from
- * `aurotrone/plugin-sdk/core` so they inherit the channel capability wiring.
+ * `max/plugin-sdk/core` so they inherit the channel capability wiring.
  *
- * @experimental Pin and test Aurotrone host versions; existing compatibility windows still apply.
+ * @experimental Pin and test Max host versions; existing compatibility windows still apply.
  */
 export function definePluginEntry({
   id,

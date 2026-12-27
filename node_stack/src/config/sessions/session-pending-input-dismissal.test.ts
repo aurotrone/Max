@@ -1,15 +1,15 @@
 import { realpathSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  openAurotroneAgentDatabase,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   stageSessionPendingInput,
   type SessionPendingInputReceipt,
@@ -39,7 +39,7 @@ const message = (runId: string): PersistedUserTurnMessage => ({
 
 type Fixture = Awaited<ReturnType<typeof createFixture>>;
 
-async function createFixture(database: AurotroneAgentDatabase) {
+async function createFixture(database: MaxAgentDatabase) {
   const receipts: SessionPendingInputReceipt[] = [];
   writeSessionEntry(database, target.sessionKey, { sessionId: target.sessionId, updatedAt: 1 });
   const stage = async (runId: string, disposition?: "interrupted" | "cancelled") => {
@@ -91,8 +91,8 @@ async function createFixture(database: AurotroneAgentDatabase) {
 
 let f: Fixture;
 it.aroundEach(async (run) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    f = await createFixture(openAurotroneAgentDatabase({ agentId: target.agentId }));
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    f = await createFixture(openMaxAgentDatabase({ agentId: target.agentId }));
     try {
       await run();
     } finally {

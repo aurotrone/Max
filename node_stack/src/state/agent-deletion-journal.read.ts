@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isStringArray } from "@max/normalization-core/record-coerce";
 import { expressionBuilder } from "kysely";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
@@ -33,19 +33,19 @@ import type {
 } from "./agent-deletion-journal.types.js";
 import {
   isAgentDatabaseRegistryChangedError,
-  isAurotroneAgentDatabaseRegistryChange,
-  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
-} from "./aurotrone-agent-db-registry-listing.js";
-import { readRegisteredAgentDatabaseRows } from "./aurotrone-agent-db-registry.read.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+  isMaxAgentDatabaseRegistryChange,
+  prepareMaxAgentDatabaseRegistrySnapshotRead,
+} from "./max-agent-db-registry-listing.js";
+import { readRegisteredAgentDatabaseRows } from "./max-agent-db-registry.read.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db-contract.js";
 import {
-  executeExistingAurotroneStateRead,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "./aurotrone-state-db-readonly.js";
-import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB } from "./aurotrone-state-db.generated.js";
-import { resolveDatabasePath, resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
-import { prepareAurotroneStateReadSource } from "./aurotrone-state-worker-context.js";
+  executeExistingMaxStateRead,
+  withExistingMaxStateDatabaseReadOnly,
+} from "./max-state-db-readonly.js";
+import { tableExists, tableHasColumn } from "./max-state-db-schema-helpers.js";
+import type { DB } from "./max-state-db.generated.js";
+import { resolveDatabasePath, resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
+import { prepareMaxStateReadSource } from "./max-state-worker-context.js";
 
 class AgentDatabaseDeletionSnapshotChangedError extends Error {
   constructor() {
@@ -62,10 +62,10 @@ export function isAgentDatabaseDeletionSnapshotChangedError(error: unknown): boo
 }
 
 export async function readAgentDeletionRecoveryHoldsInWorker(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
   const statePath = resolveDatabasePath(options);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { ...options, path: statePath },
     { type: "agentRecovery.holds", input: { statePath } },
     { current: true },
@@ -75,9 +75,9 @@ export async function readAgentDeletionRecoveryHoldsInWorker(
 
 export async function readAgentDeletionJournalForCreation(
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "agentRecovery.creationJournal", input: { agentId: normalizeAgentId(agentId) } },
     { current: true },
@@ -108,12 +108,12 @@ export function readAgentDeletionJournalStatusInDatabase(
 
 export async function readAgentDeletionJournalStatusInWorker(
   agentId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
   signal?: AbortSignal,
 ): Promise<AgentDeletionJournalStatus> {
   signal?.throwIfAborted();
   return loadAgentDeletionJournalStatus(resolveDatabasePath(options), agentId, async () => {
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       options,
       { type: "agentDeletionJournal.status", agentId: normalizeAgentId(agentId) },
       { current: true, signal },
@@ -187,7 +187,7 @@ export function readRetainedAgentDeletionsFromDatabase(
         const entry: RetainedAgentDeletion = {
           agentId: row.agent_id,
           agentDir: row.agent_dir,
-          databasePaths: [path.join(row.agent_dir, "aurotrone-agent.sqlite"), ...databasePaths],
+          databasePaths: [path.join(row.agent_dir, "max-agent.sqlite"), ...databasePaths],
           cleanupCompleted: row.cleanup_completed === 1,
         };
         if (
@@ -236,7 +236,7 @@ export function readAgentDatabaseDeletionSnapshot(
   env: NodeJS.ProcessEnv,
   purpose: AgentDeletionJournalPurpose = "maintenance",
 ): AgentDatabaseDeletionSnapshot | undefined {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db, path: statePath }) =>
       runSqliteReadSnapshotSync(
         db,
@@ -256,7 +256,7 @@ type PreparedAgentDatabaseDeletionSnapshot = {
 };
 
 export function prepareAgentDatabaseDeletionSnapshotRead(
-  inputOptions: AurotroneStateDatabaseOptions = {},
+  inputOptions: MaxStateDatabaseOptions = {},
   purpose: AgentDeletionJournalPurpose = "maintenance",
   signal?: AbortSignal,
 ): {
@@ -270,12 +270,12 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
   ): Promise<T>;
 } {
   const env = cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const options = {
     env,
-    path: path.resolve(inputOptions.path ?? resolveAurotroneStateSqlitePath(env)),
+    path: path.resolve(inputOptions.path ?? resolveMaxStateSqlitePath(env)),
   };
-  const source = prepareAurotroneStateReadSource(options);
+  const source = prepareMaxStateReadSource(options);
   const context = source.workerContext();
   const readSnapshot = async (readContext: typeof context) => {
     const assertReadCurrent = () => {
@@ -284,7 +284,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
       readContext.admission.assertCurrent();
     };
     assertReadCurrent();
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       options,
       { type: "agentDatabaseDeletion.snapshot", purpose },
       { context: readContext, current: true, signal },
@@ -307,7 +307,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
       const stop = sessionChanges.subscribeFacts((change) => {
         if (
           isSessionStoreTopologyChange(change) &&
-          (!assertRegistryCurrent || !isAurotroneAgentDatabaseRegistryChange(change))
+          (!assertRegistryCurrent || !isMaxAgentDatabaseRegistryChange(change))
         ) {
           changed = true;
         }
@@ -320,7 +320,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
           if (changed) {
             continue;
           }
-          const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead(
+          const registry = prepareMaxAgentDatabaseRegistrySnapshotRead(
             options,
             (mutation) =>
               mutation.kind === "upsert" &&

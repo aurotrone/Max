@@ -1,7 +1,7 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -49,7 +49,7 @@ describe("vercel ai gateway thinking profile", () => {
       modelId: "anthropic/claude-opus-4.6",
       api: "anthropic-messages",
       baseUrl: "https://ai-gateway.vercel.sh/",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       reasoning: true,
       modelProfileDefaultThinkingLevel: "low",
     } as const;

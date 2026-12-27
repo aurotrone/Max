@@ -14,8 +14,8 @@ async function recover(
   const run = {
     id: 42,
     path: ".github/workflows/ci.yml",
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
     head_sha: "current",
     head_branch: "feature",
     event: options.event ?? "pull_request",
@@ -35,9 +35,9 @@ async function recover(
           conclusion: "failure",
         },
       ],
-      check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/7",
+      check_run_url: "https://api.github.com/repos/max/Max/check-runs/7",
     },
-    { name: "aurotrone/ci-gate", conclusion: "failure", labels: [], steps: [], check_run_url: "" },
+    { name: "max/ci-gate", conclusion: "failure", labels: [], steps: [], check_run_url: "" },
   ];
   const annotations = [
     {
@@ -54,7 +54,7 @@ async function recover(
   const workflow = readWorkflow(".github/workflows/ci-boat-recovery.yml");
   const script = workflow.jobs.recover.steps[0].with.script;
   await runInNewContext(`(async () => { ${script}\n })()`, {
-    context: { repo: { owner: "aurotrone", repo: "aurotrone" }, payload: { workflow_run: run } },
+    context: { repo: { owner: "max", repo: "max" }, payload: { workflow_run: run } },
     core: { info() {} },
     github: {
       rest: {
@@ -84,7 +84,7 @@ async function recover(
 }
 
 it("recovers an actual quota setup signature when the run omits pull request metadata", async () => {
-  expect(await recover()).toEqual([{ owner: "aurotrone", repo: "aurotrone", run_id: 42 }]);
+  expect(await recover()).toEqual([{ owner: "max", repo: "max", run_id: 42 }]);
   expect(await recover({ event: "push" })).toHaveLength(1);
   expect(await recover({ quotaMessage: "Hourly sandbox starts limit reached." })).toHaveLength(1);
   expect(await recover({ quotaMessage: "Sandbox starts per minute limit reached." })).toHaveLength(

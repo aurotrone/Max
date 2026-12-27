@@ -48,8 +48,8 @@ it.each(["module-load", "entry-open"] as const)(
   { timeout: 120_000 },
   async (failureKind) => {
     const coordinator = installInstanceBindingProbeCoordinator({ reportReloadSettlement: true });
-    const bundledRoot = tempDirs.make("aurotrone-startup-error-");
-    const healthyRoot = tempDirs.make("aurotrone-startup-healthy-");
+    const bundledRoot = tempDirs.make("max-startup-error-");
+    const healthyRoot = tempDirs.make("max-startup-healthy-");
     await writeInstanceBindingProbePlugin(healthyRoot, coordinator.channelName);
     const healthyPlugin = path.join(healthyRoot, probeId);
     const brokenDir = path.join(failureKind === "entry-open" ? healthyRoot : bundledRoot, brokenId);
@@ -58,9 +58,9 @@ it.each(["module-load", "entry-open"] as const)(
     await writeJson(path.join(brokenDir, "package.json"), {
       name: brokenId,
       type: "commonjs",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     });
-    await writeJson(path.join(brokenDir, "aurotrone.plugin.json"), {
+    await writeJson(path.join(brokenDir, "max.plugin.json"), {
       id: brokenId,
       activation: { onStartup: true },
       configSchema: { type: "object" },

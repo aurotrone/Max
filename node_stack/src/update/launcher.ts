@@ -15,7 +15,7 @@ export const TRIAL_BUDGET_MS = 20 * 60 * 1000;
 const POST_UPGRADE_BUDGET_MS = 10 * 60 * 1000;
 
 const UNSIGNED_LAUNCHER = String.raw`#!/usr/bin/env node
-// Aurotrone launcher format: ${LAUNCHER_FORMAT}
+// Max launcher format: ${LAUNCHER_FORMAT}
 import fs from "node:fs";
 import path from "node:path";
 import { fork, spawn } from "node:child_process";
@@ -23,8 +23,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const prefix = path.dirname(fileURLToPath(import.meta.url));
 // A first-conversion fallback may still be a checkout/global package with its own forwarder.
-process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED = "1";
-const slot = path.join(prefix, "aurotrone");
+process.env.MAX_RELEASE_LAUNCHER_FORWARDED = "1";
+const slot = path.join(prefix, "max");
 const trialFile = path.join(prefix, "releases", ".trial");
 const budget = ${TRIAL_BUDGET_MS};
 const postUpgradeBudget = ${POST_UPGRADE_BUDGET_MS};
@@ -33,8 +33,8 @@ const exitedAgo = process.argv[2]?.startsWith("--launcher-exited-ago=") ? proces
 const args = process.argv.slice(2);
 // Container routing belongs to the CLI, before any host Gateway start or retry.
 const containerOption = args.find(arg => arg === "--" || arg === "--container" || arg.startsWith("--container="));
-const containerTarget = process.env.AUROTRONE_CLI_CONTAINER_BYPASS !== "1" &&
-  (process.env.AUROTRONE_CONTAINER?.trim() || (containerOption && containerOption !== "--"));
+const containerTarget = process.env.MAX_CLI_CONTAINER_BYPASS !== "1" &&
+  (process.env.MAX_CONTAINER?.trim() || (containerOption && containerOption !== "--"));
 const childArgs = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--task-supervisor") continue;
@@ -54,7 +54,7 @@ for (let i = 0; i < args.length; i++) {
 }
 const gatewayRun = !containerTarget && !informational && positionals[0] === "gateway" &&
   (positionals.length === 1 || (positionals.length === 2 && positionals[1] === "run"));
-globalThis[Symbol.for("aurotrone.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
+globalThis[Symbol.for("max.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
 const linked = (target) => path.resolve(prefix, target);
 function readTrial() {
   try { return JSON.parse(fs.readFileSync(trialFile, "utf8")); }
@@ -106,7 +106,7 @@ function rollback(trial, reason) {
     writeTrial(trial);
   }
   if (manifest === null) {
-    if (!trial.restoring) throw new Error("Update restore manifest is missing. Preserve the release and run aurotrone triage.");
+    if (!trial.restoring) throw new Error("Update restore manifest is missing. Preserve the release and run max triage.");
     for (const generation of new Set([trial.buildId, trial.version].filter(Boolean))) retirePlans(path.dirname(prefix), generation, trial.createdAt - 1000);
     for (const { suffix, files } of trial.restoring) restoreState(files, suffix);
   } else {
@@ -115,7 +115,7 @@ function rollback(trial, reason) {
   switchLink(trial.previous);
   trial.phase = "rolled-back";
   writeTrial(trial);
-  console.error("aurotrone: " + trial.outcome.reason + "; switched back to " + trial.previous);
+  console.error("max: " + trial.outcome.reason + "; switched back to " + trial.previous);
   return trial;
 }
 function startRule(trial) {
@@ -157,14 +157,14 @@ if (!gatewayRun) {
     if (!child?.pid) return;
     if (process.platform === "win32") {
       const killer = spawn("taskkill", ["/T", "/F", "/PID", String(child.pid)], { stdio: "ignore", windowsHide: true });
-      killer.on("error", (error) => console.error("aurotrone: taskkill failed: " + error.message));
+      killer.on("error", (error) => console.error("max: taskkill failed: " + error.message));
     } else {
       try { process.kill(-child.pid, "SIGKILL"); } catch (error) { if (error.code !== "ESRCH") throw error; }
     }
   }
   function stopChild(timeoutMs) {
     if (!child) return;
-    if (child.connected) child.send({ type: "aurotrone.stop" }, () => {});
+    if (child.connected) child.send({ type: "max.stop" }, () => {});
     killTimer ??= setTimeout(forceKill, timeoutMs);
   }
   function shutdown() {
@@ -191,7 +191,7 @@ if (!gatewayRun) {
 
   async function start() {
     try { const next = process.execve && fs.readFileSync(self, "utf8"); if (next && next !== loaded) process.execve(process.execPath, [process.execPath, ...process.execArgv, self, ...(next.includes("--launcher-exited-ago=") ? ["--launcher-exited-ago=" + (performance.now() - childExitedAt)] : []), ...args]); }
-    catch (error) { console.error("aurotrone: launcher reload skipped: " + error.message); }
+    catch (error) { console.error("max: launcher reload skipped: " + error.message); }
     finishSwitch();
     // Loaded lazily: only a Gateway run needs the embedded resolver.
     selection ??= await import(${JSON.stringify(LAUNCHER_CONFIG_URL)})
@@ -205,8 +205,8 @@ if (!gatewayRun) {
     // This optional platform module is runtime-selected from the release, never a recovery dependency.
     if (process.platform === "win32" && !consoleBound) {
       consoleBound = true;
-      const kind = process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER;
-      delete process.env.AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER;
+      const kind = process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER;
+      delete process.env.MAX_WINDOWS_TASK_HIDDEN_LAUNCHER;
       if (kind === "wscript" || kind === "cmd") {
         let timer;
         try {
@@ -215,7 +215,7 @@ if (!gatewayRun) {
           timer = setTimeout(() => timeout.reject(new Error("binding timed out")), 2000);
           const module = await Promise.race([binding, timeout.promise]);
           module.bindWindowsTaskLauncher(kind);
-        } catch (error) { console.error("aurotrone: Windows console binding unavailable: " + error.message); }
+        } catch (error) { console.error("max: Windows console binding unavailable: " + error.message); }
         finally { clearTimeout(timer); }
       }
     }
@@ -236,7 +236,7 @@ if (!gatewayRun) {
     const expireBudget = () => { budgetExpired = true; stopChild(15000); };
     child = fork(path.join(slot, "dist", "index.js"), childArgs, {
       stdio: ["inherit", "inherit", "pipe", "ipc"],
-      env: { ...process.env, AUROTRONE_LAUNCHER_IPC: "1", AUROTRONE_RELEASE_LAUNCHER_FORWARDED: "1" },
+      env: { ...process.env, MAX_LAUNCHER_IPC: "1", MAX_RELEASE_LAUNCHER_FORWARDED: "1" },
       detached: process.platform !== "win32",
     });
     let attempt;
@@ -259,17 +259,17 @@ if (!gatewayRun) {
     });
     child.on("message", (message) => {
       if (stopping || budgetExpired) return;
-      if (message?.type === "aurotrone.usage-error") {
+      if (message?.type === "max.usage-error") {
         usageExitCode = message.exitCode;
         return;
       }
-      if (message?.type !== "aurotrone.ready" && message?.type !== "aurotrone.trial") return;
+      if (message?.type !== "max.ready" && message?.type !== "max.trial") return;
       const current = readChildTrial();
       if (current?.phase === "trial" && Date.now() >= deadline) {
         expireBudget();
         return;
       }
-      if (message.type === "aurotrone.trial") {
+      if (message.type === "max.trial") {
         // One stage mark, not a heartbeat: later marks cannot extend this deadline.
         if (message.phase === "trial" && current?.phase === "trial" && Date.now() + postUpgradeBudget < deadline) {
           deadline = Date.now() + postUpgradeBudget;
@@ -287,9 +287,9 @@ if (!gatewayRun) {
         writeTrial(current);
         clearTimeout(budgetTimer);
       }
-      if (child?.connected) child.send({ type: "aurotrone.trial", trial: current }, () => {});
+      if (child?.connected) child.send({ type: "max.trial", trial: current }, () => {});
     });
-    child.on("error", (error) => console.error("aurotrone: Gateway child failed: " + error.message));
+    child.on("error", (error) => console.error("max: Gateway child failed: " + error.message));
     child.once("exit", (code, signal) => {
       clearTimeout(killTimer); killTimer = undefined;
       clearTimeout(budgetTimer);
@@ -324,17 +324,17 @@ if (!gatewayRun) {
       budgetTimer = setTimeout(expireBudget, Math.max(0, deadline - Date.now()));
     }
   }
-  function fatal(error) { console.error("aurotrone: launcher failed: " + error.stack); process.exit(1); }
+  function fatal(error) { console.error("max: launcher failed: " + error.stack); process.exit(1); }
   await start();
 }
 `;
 
 // A launcher signs its own text, so an edited launcher stays custom without a release-time list.
-const DIGEST_LINE = /^\/\/ Aurotrone launcher digest: ([0-9a-f]{64})\n/m;
+const DIGEST_LINE = /^\/\/ Max launcher digest: ([0-9a-f]{64})\n/m;
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
 const LAUNCHER_SOURCE = UNSIGNED_LAUNCHER.replace(
   "\n",
-  `\n// Aurotrone launcher digest: ${sha256(UNSIGNED_LAUNCHER)}\n`,
+  `\n// Max launcher digest: ${sha256(UNSIGNED_LAUNCHER)}\n`,
 );
 // Closed set: unsigned launchers published through 2026.12.15-beta.1.
 const unsignedLauncherDigests = new Set([
@@ -352,11 +352,11 @@ export async function isManagedReleaseLauncher(
   env: NodeJS.ProcessEnv,
 ): Promise<boolean> {
   const { hasReleaseUpdateOwner, resolvePrefix } = await import("./store.js");
-  const launcher = path.resolve(resolvePrefix(env), "aurotrone-launcher.mjs");
+  const launcher = path.resolve(resolvePrefix(env), "max-launcher.mjs");
   if (entry !== launcher || !(await hasReleaseUpdateOwner(env))) {
     return false;
   }
-  const { readRegularFile } = await import("@aurotrone/fs-safe/advanced");
+  const { readRegularFile } = await import("@max/fs-safe/advanced");
   const file = await readRegularFile({
     filePath: entry,
     maxBytes: Math.max(Buffer.byteLength(LAUNCHER_SOURCE), 128 * 1024),
@@ -370,9 +370,9 @@ export async function isManagedReleaseLauncher(
 }
 
 export async function writeLauncher(prefix: string): Promise<string> {
-  const launcher = path.resolve(prefix, "aurotrone-launcher.mjs");
+  const launcher = path.resolve(prefix, "max-launcher.mjs");
   const current = await fs.readFile(launcher, "utf8").catch(ignoreMissingPath);
-  const format = current?.match(/^\/\/ Aurotrone launcher format: (\d+)$/m);
+  const format = current?.match(/^\/\/ Max launcher format: (\d+)$/m);
   if (current !== LAUNCHER_SOURCE && (!format || Number(format[1]) <= LAUNCHER_FORMAT)) {
     const { atomicWrite } = await import("./store.js");
     await atomicWrite(launcher, LAUNCHER_SOURCE, 0o755);

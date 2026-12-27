@@ -1,23 +1,23 @@
 ---
-summary: "Create your first Aurotrone plugin in minutes"
+summary: "Create your first Max plugin in minutes"
 title: "Building plugins"
 sidebarTitle: "Getting Started"
 doc-schema-version: 1
 read_when:
-  - You want to create a new Aurotrone plugin
+  - You want to create a new Max plugin
   - You need a quick-start for plugin development
   - You are choosing between channel, provider, CLI backend, tool, or hook docs
 ---
 
-Plugins extend Aurotrone without changing core. A plugin can add a messaging
+Plugins extend Max without changing core. A plugin can add a messaging
 channel, model provider, local CLI backend, agent tool, hook, media provider,
 or another plugin-owned capability.
 
-You do not need to add an external plugin to the Aurotrone repository. Publish
+You do not need to add an external plugin to the Max repository. Publish
 the package to [AuroHub](/aurohub) and users install it with:
 
 ```bash
-aurotrone plugins install <package-name>
+max plugins install <package-name>
 ```
 
 Package specs install from AuroHub by default. Use `npm:<package>` to install
@@ -26,27 +26,27 @@ from npm, or `aurohub:<package>` to select AuroHub explicitly.
 ## Requirements
 
 - All plugin APIs are [experimental](/plugins/sdk-overview#api-stability).
-  Pin your Aurotrone host version and test each version you declare compatible.
+  Pin your Max host version and test each version you declare compatible.
 - [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a WAL-reset-safe
   linked SQLite library. Node 26 is recommended. For security, Node 24.24.0+
   on 24.x or Node 26.15.1+ is strongly recommended.
 - `npm` or `pnpm`.
 - TypeScript ESM modules.
 - For in-repo bundled plugin work, clone the repository and run `pnpm install`.
-  Source-checkout plugin development is pnpm-only because Aurotrone discovers
+  Source-checkout plugin development is pnpm-only because Max discovers
   bundled plugins from `extensions/*` workspace packages.
 
 ## Choose the plugin shape
 
 <CardGroup cols={2}>
   <Card title="Channel plugin" icon="messages-square" href="/plugins/sdk-channel-plugins">
-    Connect Aurotrone to a messaging platform.
+    Connect Max to a messaging platform.
   </Card>
   <Card title="Provider plugin" icon="cpu" href="/plugins/sdk-provider-plugins">
     Add a model, media, search, fetch, speech, or realtime provider.
   </Card>
   <Card title="CLI backend plugin" icon="terminal" href="/plugins/cli-backend-plugins">
-    Run a local AI CLI through Aurotrone model fallback.
+    Run a local AI CLI through Max model fallback.
   </Card>
   <Card title="Tool plugin" icon="wrench" href="/plugins/tool-plugins">
     Register agent tools.
@@ -68,34 +68,34 @@ local proof.
 
 ```json package.json
 {
-  "name": "@myorg/aurotrone-my-plugin",
+  "name": "@myorg/max-my-plugin",
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
     "typebox": "1.4.3"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.3.24-beta.2"
+    "max": ">=2026.3.24-beta.2"
   },
-  "aurotrone": {
+  "max": {
     "extensions": ["./index.ts"],
     "compat": {
       "pluginApi": ">=2026.3.24-beta.2",
       "minGatewayVersion": "2026.3.24-beta.2"
     },
     "build": {
-      "aurotroneVersion": "2026.3.24-beta.2",
+      "maxVersion": "2026.3.24-beta.2",
       "pluginSdkVersion": "2026.3.24-beta.2"
     }
   }
 }
 ```
 
-```json aurotrone.plugin.json
+```json max.plugin.json
 {
   "id": "my-plugin",
   "name": "My Plugin",
-  "description": "Adds a custom tool to Aurotrone",
+  "description": "Adds a custom tool to Max",
   "categories": ["other"],
   "contracts": {
     "tools": ["my_tool"]
@@ -122,7 +122,7 @@ local proof.
     and an agent execution backend would use `agent-runtimes`.
 
     Every plugin needs a manifest, even with no config. Runtime tools must
-    appear in `contracts.tools` so Aurotrone can discover ownership without
+    appear in `contracts.tools` so Max can discover ownership without
     eagerly loading every plugin runtime. Set `activation.onStartup`
     intentionally; this example loads on Gateway startup.
 
@@ -140,12 +140,12 @@ local proof.
   <Step title="Register the tool">
     ```typescript index.ts
     import { Type } from "typebox";
-    import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+    import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
     export default definePluginEntry({
       id: "my-plugin",
       name: "My Plugin",
-      description: "Adds a custom tool to Aurotrone",
+      description: "Adds a custom tool to Max",
       register(api) {
         api.registerTool({
           name: "my_tool",
@@ -168,7 +168,7 @@ local proof.
     ```
 
     Use `definePluginEntry` for non-channel plugins. Channel plugins use
-    `defineChannelPluginEntry` from `aurotrone/plugin-sdk/core` instead.
+    `defineChannelPluginEntry` from `max/plugin-sdk/core` instead.
 
   </Step>
 
@@ -176,13 +176,13 @@ local proof.
     For an installed or external plugin, inspect the loaded runtime:
 
     ```bash
-    aurotrone plugins inspect my-plugin --runtime --json
+    max plugins inspect my-plugin --runtime --json
     ```
 
     If the plugin registers a CLI command, run that command too and confirm
-    output, for example `aurotrone demo-plugin ping`.
+    output, for example `max demo-plugin ping`.
 
-    For a bundled plugin in this repository, Aurotrone discovers source-checkout
+    For a bundled plugin in this repository, Max discovers source-checkout
     plugin packages from the `extensions/*` workspace. Run the closest targeted
     test:
 
@@ -196,23 +196,23 @@ local proof.
   <Step title="Test the package install">
     Before publishing a package-ready plugin, test the same install shape users
     will get. First add a build step, point runtime entries such as
-    `aurotrone.extensions` at built JavaScript like `./dist/index.js`, and make
+    `max.extensions` at built JavaScript like `./dist/index.js`, and make
     sure `npm pack` includes that `dist/` output. TypeScript source entries are
     only for source checkouts and local development paths.
 
-    Plugin builds can use TypeScript 7. Aurotrone loads the emitted JavaScript;
-    local TypeScript source entries use Aurotrone's runtime transformer and do
+    Plugin builds can use TypeScript 7. Max loads the emitted JavaScript;
+    local TypeScript source entries use Max's runtime transformer and do
     not require the plugin to install the TypeScript compiler.
 
     Then pack the plugin and install the tarball with `npm-pack:`:
 
     ```bash
     npm pack --pack-destination /tmp
-    aurotrone plugins install npm-pack:/tmp/<plugin-package>.tgz --force
-    aurotrone plugins inspect my-plugin --runtime --json
+    max plugins install npm-pack:/tmp/<plugin-package>.tgz --force
+    max plugins inspect my-plugin --runtime --json
     ```
 
-    `npm-pack:` uses Aurotrone's managed per-plugin npm project, so it catches
+    `npm-pack:` uses Max's managed per-plugin npm project, so it catches
     runtime dependency mistakes that source checkout testing can hide. It proves
     the package and dependency shape, not catalog-linked official trust.
     Runtime imports must be in `dependencies` or `optionalDependencies`;
@@ -249,7 +249,7 @@ local proof.
     Install the published package through AuroHub:
 
     ```bash
-    aurotrone plugins install your-org/your-plugin
+    max plugins install your-org/your-plugin
     ```
 
   </Step>
@@ -273,7 +273,7 @@ for supported SVG geometry, size bounds, and fallback behavior.
 ## Registering tools
 
 Tools can be required or optional. Required tools are always available when the
-plugin is enabled. Optional tools need explicit user opt-in before Aurotrone
+plugin is enabled. Optional tools need explicit user opt-in before Max
 loads the owning plugin runtime.
 
 Tool factories receive trusted runtime context, including `deliveryContext`,
@@ -281,7 +281,7 @@ Tool factories receive trusted runtime context, including `deliveryContext`,
 `requesterSenderId`. A factory can use
 `toolContext.delivery?.send({ text, mediaUrl })` to send text or media to the
 current conversation. The property is unavailable outside an active channel
-turn or when the channel uses Gateway-owned delivery. Aurotrone binds the route,
+turn or when the channel uses Gateway-owned delivery. Max binds the route,
 account, thread, and media access policy; local media follows the requesting
 room and sender tool policy of the calling tool. The capability expires when
 the turn ends.
@@ -345,7 +345,7 @@ tool hooks. Omit it for tools without a stable JSON result. See
 
 Declare when a tool needs the session workspace with `workspaceAccess` in its
 registration options. Use `true` when the factory reads working files, or omit
-the option to retain that safe default. Aurotrone finishes workspace preparation
+the option to retain that safe default. Max finishes workspace preparation
 before calling those factories or starting the model. Use `"execute"` when the
 factory only builds a definition and working files are accessed during tool
 preparation or execution. Use `false` only when both factory and execution are
@@ -355,7 +355,7 @@ they have no runtime factory. `defineToolPlugin` accepts the same option on each
 tool definition.
 
 To tell the model when and how to use a tool, set `promptGuidance` in the
-registration options. Aurotrone adds that text to the system prompt only while
+registration options. Max adds that text to the system prompt only while
 one of the registration's named tools is callable in the run, including tools
 found through Tool Search, on every bundled agent harness. A run that denies the
 tool gets no guidance. The registration must name its tools with `name` or
@@ -414,7 +414,7 @@ Tool factories receive a runtime-supplied context object. Use `ctx.activeModel`
 when a tool needs to log, display, or adapt to the active model for the current
 turn; it can include `provider`, `modelId`, and `modelRef`. Treat it as
 informational runtime metadata, not a security boundary against the local
-operator, installed plugin code, or a modified Aurotrone runtime. Sensitive
+operator, installed plugin code, or a modified Max runtime. Sensitive
 local tools should still require an explicit plugin or operator opt-in and
 refuse to run when active-model metadata is missing or unsuitable.
 
@@ -428,7 +428,7 @@ borrowing a billed API key.
 
 The manifest declares ownership and discovery; execution still calls the live
 registered tool implementation. Keep `toolMetadata.<tool>.optional: true`
-aligned with `api.registerTool(..., { optional: true })` so Aurotrone can avoid
+aligned with `api.registerTool(..., { optional: true })` so Max can avoid
 loading that plugin runtime until the tool is explicitly allowlisted.
 
 ## Import conventions
@@ -436,8 +436,8 @@ loading that plugin runtime until the tool is explicitly allowlisted.
 Import from focused SDK subpaths:
 
 ```typescript
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 ```
 
 Within your plugin package, use local barrel files such as `api.ts` and
@@ -449,7 +449,7 @@ Custom Gateway RPC methods are an advanced entry point. Keep them on a
 plugin-specific prefix; core admin namespaces such as `config.*`,
 `exec.approvals.*`, `operator.admin.*`, `wizard.*`, and `update.*` stay reserved
 and resolve to `operator.admin`. The
-`aurotrone/plugin-sdk/gateway-method-runtime` bridge is reserved for authenticated plugin HTTP routes and registered RPC
+`max/plugin-sdk/gateway-method-runtime` bridge is reserved for authenticated plugin HTTP routes and registered RPC
 handlers that declare `contracts.gatewayMethodDispatch: ["authenticated-request"]`.
 Nested RPC dispatch retains the original authenticated client, live authority
 check, and request-owned cancellation signal. It still checks the target method's
@@ -458,7 +458,7 @@ the contract never supplies a synthetic client or additional scopes.
 
 For the full import map, see [Plugin SDK overview](/plugins/sdk-overview).
 
-Aurotrone SDK compatibility fields carry TypeScript `@deprecated` annotations,
+Max SDK compatibility fields carry TypeScript `@deprecated` annotations,
 which editors surface as migration warnings. To enforce them at build time,
 enable a type-aware rule such as
 [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/).
@@ -466,8 +466,8 @@ Oxlint is not type-aware, so it cannot enforce these annotations.
 
 ## Pre-submission checklist
 
-<Check>**package.json** has correct `aurotrone` metadata</Check>
-<Check>**aurotrone.plugin.json** manifest is present and valid</Check>
+<Check>**package.json** has correct `max` metadata</Check>
+<Check>**max.plugin.json** manifest is present and valid</Check>
 <Check>Manifest declares `reload.turnHandover` if the plugin keeps no per-turn in-memory state ([Reload-safe plugins](/plugins/sdk-runtime#reload-safe-plugins))</Check>
 <Check>Entry point uses `defineChannelPluginEntry` or `definePluginEntry`</Check>
 <Check>All imports use focused `plugin-sdk/<subpath>` paths</Check>
@@ -477,9 +477,9 @@ Oxlint is not type-aware, so it cannot enforce these annotations.
 
 ## Test against beta releases
 
-1. Watch [aurotrone/aurotrone](https://github.com/aurotrone/aurotrone/releases) releases (`Watch` > `Releases`). Beta tags look like `v2026.3.N-beta.1`. You can also follow [@aurotrone](https://x.com/aurotrone) on X for release announcements.
+1. Watch [max/Max](https://github.com/max/Max/releases) releases (`Watch` > `Releases`). Beta tags look like `v2026.3.N-beta.1`. You can also follow [@max](https://x.com/max) on X for release announcements.
 2. Test your plugin against the beta tag as soon as it appears. The window before stable is typically only a few hours.
-3. Post in your plugin's thread in the `plugin-forum` Discord channel ([Aurotrone Discord](https://aurotrone.ai/discord?from=docs-plugins-building-plugins)) after testing, with either `all good` or what broke. Create a thread if you do not have one yet.
+3. Post in your plugin's thread in the `plugin-forum` Discord channel ([Max Discord](https://max.ai/discord?from=docs-plugins-building-plugins)) after testing, with either `all good` or what broke. Create a thread if you do not have one yet.
 4. If something breaks, open or update an issue titled `Beta blocker: <plugin-name> - <summary>` and apply the `beta-blocker` label. Link the issue in your thread.
 5. Open a PR to `main` titled `fix(<plugin-id>): beta blocker - <summary>` and link the issue in both the PR and your Discord thread. Contributors cannot label PRs, so the title is the PR-side signal for maintainers and automation. Blockers with a PR get merged; blockers without one might ship anyway.
 6. Silence means green. Missing the window usually means your fix lands in the next cycle.

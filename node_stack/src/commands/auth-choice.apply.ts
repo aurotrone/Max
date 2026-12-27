@@ -51,7 +51,7 @@ export async function prepareAuthChoice(
     });
   if (deprecatedChoice) {
     throw new Error(
-      `Auth choice ${JSON.stringify(authChoice)} is no longer supported. Use ${JSON.stringify(deprecatedChoice.choiceId)} instead, or run ${formatCliCommand("aurotrone onboard")} to choose interactively.`,
+      `Auth choice ${JSON.stringify(authChoice)} is no longer supported. Use ${JSON.stringify(deprecatedChoice.choiceId)} instead, or run ${formatCliCommand("max onboard")} to choose interactively.`,
     );
   }
 
@@ -59,14 +59,14 @@ export async function prepareAuthChoice(
     throw new Error(
       [
         `Auth choice "${normalizedParams.authChoice}" was not matched to a provider setup flow.`,
-        `Run ${formatCliCommand("aurotrone models auth login --provider <provider>")} for provider auth, or rerun ${formatCliCommand("aurotrone onboard")} to choose interactively.`,
+        `Run ${formatCliCommand("max models auth login --provider <provider>")} for provider auth, or rerun ${formatCliCommand("max onboard")} to choose interactively.`,
       ].join("\n"),
     );
   }
 
   if (normalizedParams.authChoice === "oauth") {
     throw new Error(
-      `Auth choice "oauth" is no longer supported directly. Use a provider-specific auth entry, or run ${formatCliCommand("aurotrone models auth login --provider <provider>")}.`,
+      `Auth choice "oauth" is no longer supported directly. Use a provider-specific auth entry, or run ${formatCliCommand("max models auth login --provider <provider>")}.`,
     );
   }
 

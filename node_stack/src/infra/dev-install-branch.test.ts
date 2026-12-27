@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 let root: string;
 
 beforeAll(async () => {
-  root = tempDirs.make("aurotrone-dev-branch-");
+  root = tempDirs.make("max-dev-branch-");
   await fs.mkdir(path.join(root, ".git"));
 });
 
@@ -36,8 +36,8 @@ async function resolveBranch(
   // mock-isolation: Resolve branches from synthetic Git responses without launching Git.
   vi.doMock("../process/exec.js", () => ({ runCommandWithTimeout }));
   // mock-isolation: The package-root cases must not inspect the real checkout layout.
-  vi.doMock("./aurotrone-root.js", () => ({
-    resolveAurotronePackageRoot: vi.fn(async () => packageRoot),
+  vi.doMock("./max-root.js", () => ({
+    resolveMaxPackageRoot: vi.fn(async () => packageRoot),
   }));
   const { resolveDevInstallGitBranch } = await import("./dev-install-branch.js");
   return await resolveDevInstallGitBranch();
@@ -46,7 +46,7 @@ async function resolveBranch(
 afterEach(() => {
   vi.resetModules();
   vi.doUnmock("../process/exec.js");
-  vi.doUnmock("./aurotrone-root.js");
+  vi.doUnmock("./max-root.js");
 });
 
 describe("resolveDevInstallGitBranch", () => {
@@ -59,7 +59,7 @@ describe("resolveDevInstallGitBranch", () => {
   });
 
   it("does not spawn Git for a packaged runtime without checkout metadata", async () => {
-    const packageRoot = tempDirs.make("aurotrone-packaged-runtime-");
+    const packageRoot = tempDirs.make("max-packaged-runtime-");
     const runCommand = vi.fn(makeRunCommand({ toplevel: { code: 128, stdout: "" } }));
     expect(await resolveBranch(packageRoot, undefined, undefined, runCommand)).toBeNull();
     expect(runCommand).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe("resolveDevInstallGitBranch", () => {
   });
 
   it("returns null when the package root is nested inside an unrelated repo", async () => {
-    const nested = path.join(root, "node_modules", "aurotrone");
+    const nested = path.join(root, "node_modules", "max");
     await fs.mkdir(path.join(nested, ".git"), { recursive: true });
     const runCommand = vi.fn(
       makeRunCommand({

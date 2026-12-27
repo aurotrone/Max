@@ -6,9 +6,9 @@ import {
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { loadTranscriptEventsFromDatabase } from "./session-accessor.sqlite-read.js";
 import { appendSessionResetBoundary } from "./session-accessor.sqlite-reset-boundary.js";
 import { appendTranscriptEventsInTransaction } from "./session-accessor.sqlite-transcript-store.js";
@@ -20,7 +20,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
     const options = { agentId: "main", env: process.env };
     const sessionId = `placed-${reason}`;
     const scope = { ...options, sessionKey: `agent:main:${sessionId}`, sessionId };
-    const database = admit(() => openAurotroneAgentDatabase(options));
+    const database = admit(() => openMaxAgentDatabase(options));
     const at = (seconds: number) => new Date(Date.UTC(2026, 11, 2, 0, 0, seconds)).toISOString();
     const assistant = (text: string) => ({
       role: "assistant",
@@ -55,10 +55,10 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
         timestamp: at(3),
         message: {
           ...assistant("report ready"),
-          provider: "aurotrone",
+          provider: "max",
           model: "automation-result",
           excludeFromContext: true,
-          aurotroneModelPlacement: "pending",
+          maxModelPlacement: "pending",
         },
       },
       {
@@ -78,7 +78,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL reset after a placed backgrou
       },
     ];
     admit(() =>
-      runAurotroneAgentWriteTransaction((writer) => {
+      runMaxAgentWriteTransaction((writer) => {
         appendTranscriptEventsInTransaction(writer, scope, events);
         appendSessionResetBoundary(
           writer,

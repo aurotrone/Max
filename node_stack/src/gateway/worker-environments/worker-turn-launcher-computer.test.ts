@@ -465,7 +465,7 @@ describe("remote-exec computer and settlement", () => {
                 workspaceDir: fx.root,
                 sessionKey: fx.SESSION_KEY,
                 preparation: { kind: "direct" },
-                resolveRuntimeOverride: () => "aurotrone",
+                resolveRuntimeOverride: () => "max",
               },
               behavior: { kind: "command-rpc", hasCommittedSideEffect: () => false },
               sessionOverride: { kind: "preserve" },

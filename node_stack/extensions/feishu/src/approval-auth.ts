@@ -1,5 +1,5 @@
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveFeishuAccount } from "./accounts.js";
 import { normalizeFeishuTarget } from "./targets.js";
 

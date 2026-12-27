@@ -1,16 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { stream, type Model, type SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { stream, type Model, type SimpleStreamOptions } from "max/plugin-sdk/llm";
 import {
   notifyProviderStreamOpened,
   withProviderAcceptanceObserver,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/provider-transport-runtime";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMantleAnthropicStreamFn } from "./mantle-anthropic.runtime.js";
 
 vi.mock("@anthropic-ai/sdk", { spy: true });
-vi.mock("aurotrone/plugin-sdk/llm", { spy: true });
+vi.mock("max/plugin-sdk/llm", { spy: true });
 afterEach(() => vi.resetAllMocks());
 
 function createTestModel(overrides: Partial<Model> = {}): Model {
@@ -89,7 +89,7 @@ describe("createMantleAnthropicStreamFn", () => {
       );
       await events.result();
       const request = requireRecord(payload, "Mantle payload");
-      expect(JSON.stringify(request)).not.toContain("AUROTRONE_CACHE_BOUNDARY");
+      expect(JSON.stringify(request)).not.toContain("MAX_CACHE_BOUNDARY");
       expect(request.system).toEqual([
         { type: "text", text: "Stable", cache_control: { type: "ephemeral", ttl: "1h" } },
         { type: "text", text: `\n${suffix}` },

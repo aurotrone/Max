@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readMessageIdempotencyKey } from "../../../config/sessions/transcript-message-identity.js";
 import { sameSessionTranscriptTargetBinding } from "../../../config/sessions/transcript-target-binding.js";
 import {
@@ -49,7 +49,7 @@ import { settleEmbeddedAttemptStream } from "./attempt-stream-settle.js";
 import { buildPromptImageFailureNotice } from "./images.js";
 import { shouldDeferHooksForSupersededPreparedRuntime } from "./superseded-runtime-recovery.js";
 
-const FAILED_PROMPT_MEDIA_NOTE_TYPE = "aurotrone.system-note";
+const FAILED_PROMPT_MEDIA_NOTE_TYPE = "max.system-note";
 const FAILED_PROMPT_MEDIA_NOTE_SOURCE = "prompt-image-hydration";
 
 type SettledPhaseInput = EmbeddedAttemptExecutionPhaseInput & {

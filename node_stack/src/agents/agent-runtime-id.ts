@@ -1,15 +1,15 @@
-export type EmbeddedAgentRuntime = "aurotrone" | "auto" | (string & {});
+export type EmbeddedAgentRuntime = "max" | "auto" | (string & {});
 
-export const AUROTRONE_AGENT_RUNTIME_ID = "aurotrone";
+export const MAX_AGENT_RUNTIME_ID = "max";
 export const AUTO_AGENT_RUNTIME_ID = "auto";
 
 export function normalizeEmbeddedAgentRuntime(raw: string | undefined): EmbeddedAgentRuntime {
   const value = raw?.trim();
   if (!value) {
-    return AUROTRONE_AGENT_RUNTIME_ID;
+    return MAX_AGENT_RUNTIME_ID;
   }
-  if (value === "aurotrone" || value === "pi") {
-    return AUROTRONE_AGENT_RUNTIME_ID;
+  if (value === "max" || value === "pi") {
+    return MAX_AGENT_RUNTIME_ID;
   }
   if (value === "auto") {
     return AUTO_AGENT_RUNTIME_ID;

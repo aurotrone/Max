@@ -1,4 +1,4 @@
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
   participantRecordsBySessionKey,
   type SessionParticipantRecord,
@@ -19,7 +19,7 @@ export function listSessionParticipantsReadOnly(scope: {
     ]);
   }
   const resolved = resolveSqliteReadScope(scope);
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       participantRecordsBySessionKey(
         database.db,

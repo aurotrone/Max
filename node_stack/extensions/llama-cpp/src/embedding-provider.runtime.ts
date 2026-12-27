@@ -5,9 +5,9 @@ import {
   type EmbeddingProviderCreateOptions,
   type EmbeddingProviderCreateResult,
   type EmbeddingProviderIndexIdentity,
-} from "aurotrone/plugin-sdk/embedding-providers";
-import { sanitizeAndNormalizeEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/embedding-providers";
+import { sanitizeAndNormalizeEmbedding } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_CONTEXT_SIZE,
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL_ID,
@@ -27,7 +27,7 @@ import {
 import { resolveLlamaCppMediaModels } from "./media-config.js";
 import { formatLlamaServerRuntimeError } from "./runtime-error.js";
 
-const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("aurotrone.localEmbeddingRuntimeFacts");
+const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("max.localEmbeddingRuntimeFacts");
 
 function resolveProviderPort(provider: ModelProviderConfig): number {
   const port = Number(new URL(provider.baseUrl ?? "").port);

@@ -1,4 +1,4 @@
-export { getEventStreamCompletion } from "@aurotrone/llm-core/event-stream";
+export { getEventStreamCompletion } from "@max/llm-core/event-stream";
 export * from "./default-runtime.js";
 export * from "../env-api-keys.js";
 export * from "../model-utils.js";

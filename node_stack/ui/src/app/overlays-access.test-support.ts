@@ -87,12 +87,12 @@ export function createGatewayHarness(
       emitEvent("device.pair.requested", {});
     },
     emitSystemApproval(id: string, createdAtMs: number) {
-      emitEvent("aurotrone.approval.requested", {
+      emitEvent("max.approval.requested", {
         id,
         createdAtMs,
         expiresAtMs: Date.now() + 60_000,
         request: {
-          title: "Aurotrone change",
+          title: "Max change",
           description: "Set gateway.port to 19001",
           command: "Set gateway.port to 19001",
           proposalHash: "a".repeat(64),

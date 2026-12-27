@@ -5,22 +5,22 @@ import { readCronRunHistoryPageForTests } from "../cron/run-history.test-support
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import { cronStoreKey } from "../cron/store/key.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  repairAurotroneStateDatabaseSchema,
-  prepareAurotroneStateDatabaseSchema,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  repairMaxStateDatabaseSchema,
+  prepareMaxStateDatabaseSchema,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { migrateLegacyCronRunLogsToTaskRuns } from "./state-migrations.cron-run-logs.js";
 
 const migrationId = "state:cron-run-logs-to-task-runs:v1";
 const reportSql = "SELECT report_json FROM migration_runs WHERE id = ?";
 
 it("collects mirrored cron identity fields without materializing detail_json", () =>
-  withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-cron-run-log-projection-" },
+  withMaxTestState(
+    { layout: "state-only", prefix: "max-cron-run-log-projection-" },
     async (state) => {
-      const { db } = openAurotroneStateDatabase();
+      const { db } = openMaxStateDatabase();
       const storeKey = cronStoreKey(state.path("cron", "jobs.json"));
       const runId = "shared-run-id";
       const runAtMs = 4_100;
@@ -103,8 +103,8 @@ function publicFields({ ts, jobId, runId, summary, error }: CronRunLogEntry) {
 }
 
 it("preserves legacy cron history on runtime refusal, then Doctor imports it once", () =>
-  withAurotroneTestState(
-    { layout: "state-only", prefix: "aurotrone-cron-run-log-import-" },
+  withMaxTestState(
+    { layout: "state-only", prefix: "max-cron-run-log-import-" },
     async (state) => {
       const storePath = state.path("cron", "jobs.json");
       const storeKey = cronStoreKey(storePath);
@@ -129,8 +129,8 @@ it("preserves legacy cron history on runtime refusal, then Doctor imports it onc
       ];
       const legacyRows = [...entries, { ...mirrored }];
 
-      const databasePath = openAurotroneStateDatabase().path;
-      closeAurotroneStateDatabaseForTest();
+      const databasePath = openMaxStateDatabase().path;
+      closeMaxStateDatabaseForTest();
       {
         using fixture = new DatabaseSync(databasePath);
         fixture.exec(`CREATE TABLE cron_run_logs (
@@ -166,11 +166,11 @@ it("preserves legacy cron history on runtime refusal, then Doctor imports it onc
         }
         insertLegacy.run(storeKey, jobId, 8, 5100, "{", 5100);
       }
-      expect(await prepareAurotroneStateDatabaseSchema()).toEqual({
+      expect(await prepareMaxStateDatabaseSchema()).toEqual({
         changes: [],
         warnings: [expect.stringMatching(/legacy-cron-run-logs.*doctor --fix/u)],
       });
-      expect(() => openAurotroneStateDatabase()).toThrow(/legacy-cron-run-logs.*doctor --fix/u);
+      expect(() => openMaxStateDatabase()).toThrow(/legacy-cron-run-logs.*doctor --fix/u);
       {
         using preserved = new DatabaseSync(databasePath, { readOnly: true });
         const counts = preserved
@@ -180,8 +180,8 @@ it("preserves legacy cron history on runtime refusal, then Doctor imports it onc
           .get();
         expect(counts).toEqual({ legacy: 8, mirrored: 2 });
       }
-      expect(repairAurotroneStateDatabaseSchema().warnings).toEqual([]);
-      const { db } = openAurotroneStateDatabase();
+      expect(repairMaxStateDatabaseSchema().warnings).toEqual([]);
+      const { db } = openMaxStateDatabase();
       const report = db.prepare(reportSql).get(migrationId);
       expect(JSON.parse(String(report?.report_json))).toEqual({
         imported: 4,
@@ -222,8 +222,8 @@ it("preserves legacy cron history on runtime refusal, then Doctor imports it onc
         ]),
       );
 
-      closeAurotroneStateDatabaseForTest();
-      const { db: reopened } = openAurotroneStateDatabase();
+      closeMaxStateDatabaseForTest();
+      const { db: reopened } = openMaxStateDatabase();
       expect(reopened.prepare("SELECT COUNT(*) AS count FROM task_runs").get()).toEqual({
         count: 6,
       });

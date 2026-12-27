@@ -1,4 +1,4 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 function hasCliFlag(argv: readonly string[], flag: "--human" | "--json"): boolean {
   for (const arg of argv.slice(2)) {
@@ -15,7 +15,7 @@ function hasCliFlag(argv: readonly string[], flag: "--human" | "--json"): boolea
 export default definePluginEntry({
   id: "oc-path",
   name: "OC Path",
-  description: "Adds the aurotrone path CLI for oc:// workspace file addressing.",
+  description: "Adds the max path CLI for oc:// workspace file addressing.",
   register(api) {
     api.registerCli(
       async ({ program }) => {

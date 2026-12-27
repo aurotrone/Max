@@ -11,7 +11,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "../../agents/tools/gateway-caller-context.js";
 import * as gatewayModule from "../../agents/tools/gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveCronRunAdmissionSource,
   resolveCronSessionWorkspaceOwnershipError,
@@ -26,7 +26,7 @@ import {
 } from "../../infra/agent-run-registry.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   createCronCreatorAuthorityRunScope,
   mintCronCreatorAuthorityGrant,
@@ -48,7 +48,7 @@ import {
 import type { GatewayClient } from "./types.js";
 
 const getRuntimeConfig = vi.hoisted(() =>
-  vi.fn<() => AurotroneConfig>(() => ({}) as AurotroneConfig),
+  vi.fn<() => MaxConfig>(() => ({}) as MaxConfig),
 );
 vi.mock("../../config/config.js", async () => ({
   ...(await vi.importActual<typeof import("../../config/config.js")>("../../config/config.js")),
@@ -135,7 +135,7 @@ const CALLERS: Caller[] = ["scoped", "creator", "manager"];
 const OWNER_CONFIG = {
   agents: { entries: { ops: {} } },
   commands: { ownerAllowFrom: ["telegram:owner-1"] },
-} as AurotroneConfig;
+} as MaxConfig;
 
 const definition = (job: CronJob | undefined) =>
   job && {
@@ -210,7 +210,7 @@ describe("cron ownership access matrix", () => {
         patch: CronJobPatch;
       },
     ) {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const profileId = ensureProfileForEmail("owner@example.test").id;
@@ -307,7 +307,7 @@ describe("cron ownership access matrix", () => {
   });
 
   it("checks the owner and host execution again when committing a manual run", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const profileId = ensureProfileForEmail("owner@example.test").id;
       const client = createOperatorClient({ profileId, scopes: ["operator.write"] });
       const job = createCronJob({ ownerProfileId: profileId });

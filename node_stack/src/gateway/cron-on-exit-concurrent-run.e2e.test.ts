@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import {
   fixtureReceiptClientSource,
@@ -11,7 +11,7 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { deleteTestEnvValue } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -19,7 +19,7 @@ it.skipIf(process.platform === "win32")(
   "runs a watched exit after a concurrent Run Now settles through the Gateway",
   { timeout: 120_000 },
   async ({ signal }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       kernelGatewayTestStateOptions("cron-exit-concurrent-run"),
       async (state) => {
         const receipts = await openFixtureReceiptChannel();
@@ -33,7 +33,7 @@ it.skipIf(process.platform === "win32")(
         let firstReplied = false;
         const fixture = createChatFixture("cron-exit-concurrent-run", {
           configure: (config) => {
-            deleteTestEnvValue("AUROTRONE_SKIP_CRON");
+            deleteTestEnvValue("MAX_SKIP_CRON");
             return {
               ...config,
               agents: { ...config.agents, entries: { main: {} } },

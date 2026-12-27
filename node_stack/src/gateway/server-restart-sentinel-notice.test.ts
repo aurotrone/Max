@@ -16,8 +16,8 @@ import * as runs from "../infra/update-run-ledger.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import * as admission from "../process/gateway-work-admission.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import * as stateDb from "../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../state/max-state-ownership-operations.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -100,8 +100,8 @@ async function useRealDelivery() {
   recover.mockImplementation(runOutboundDeliveryInternal);
 }
 function capturedCustody(stateDir: string, owner: string) {
-  setTestEnvValue("AUROTRONE_SUPERVISOR_MODE", "external");
-  claimAurotroneStateOwnership(owner, { env: process.env });
+  setTestEnvValue("MAX_SUPERVISOR_MODE", "external");
+  claimMaxStateOwnership(owner, { env: process.env });
   return captureDeliveryQueueStateContext(stateDir);
 }
 const notDispatched = (retryable: boolean | "when_connected") =>
@@ -113,24 +113,24 @@ const notDispatched = (retryable: boolean | "when_connected") =>
 describe("restart sentinel notice recovery", () => {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
   let stateDir = "";
-  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-restart-notice-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "max-restart-notice-");
   afterEach(async () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     admission.resetGatewayWorkAdmission();
     resetPluginRuntimeStateForTest();
-    await stateDb.closeAurotroneStateDatabaseAsync();
-    stateDb.closeAurotroneStateDatabaseForTest();
+    await stateDb.closeMaxStateDatabaseAsync();
+    stateDb.closeMaxStateDatabaseForTest();
     resetConfigRuntimeState();
     envSnapshot?.restore();
     envSnapshot = undefined;
   });
 
   beforeEach(() => {
-    stateDb.closeAurotroneStateDatabaseForTest();
+    stateDb.closeMaxStateDatabaseForTest();
     stateDir = tempDirs.make();
-    envSnapshot = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_SUPERVISOR_MODE"]);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    envSnapshot = captureEnv(["MAX_STATE_DIR", "MAX_SUPERVISOR_MODE"]);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     sendBatch.mockReset();
     recover.mockReset();
     mocks.resolveOutboundChannelMessageAdapter.mockClear();
@@ -492,8 +492,8 @@ describe("restart sentinel notice recovery", () => {
       const queueId = "lifecycle-retained-context";
       const pending = phase === "enqueue" ? enqueueNotice() : sendLifecycleNotice(queueId, true);
       await gate.entered;
-      setTestEnvValue("AUROTRONE_STATE_DIR", replacement);
-      setTestEnvValue("AUROTRONE_SUPERVISOR_MODE", "");
+      setTestEnvValue("MAX_STATE_DIR", replacement);
+      setTestEnvValue("MAX_SUPERVISOR_MODE", "");
       gate.release();
       const result = await pending;
       if (phase === "enqueue") {
@@ -531,8 +531,8 @@ describe("restart sentinel notice recovery", () => {
       const request = noticeRequest("matrix", "!operator:example");
       const queued = await enqueueRestartSentinelNotice(request, context);
       const replacement = tempDirs.make();
-      setTestEnvValue("AUROTRONE_STATE_DIR", replacement);
-      setTestEnvValue("AUROTRONE_SUPERVISOR_MODE", "");
+      setTestEnvValue("MAX_STATE_DIR", replacement);
+      setTestEnvValue("MAX_SUPERVISOR_MODE", "");
       await expect(
         deliverRestartSentinelNotice(
           { ...request, deps: {}, summary: "synthetic restart", queueId: queued.id },

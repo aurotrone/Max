@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("SwiftLint limit policy", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function run(report: unknown, { github = true, exit = 2, release = false } = {}) {
-    const fixtureDir = tempDirs.make("aurotrone-swiftlint-");
+    const fixtureDir = tempDirs.make("max-swiftlint-");
     const summary = path.join(fixtureDir, "summary.md");
     writeFileSync(
       path.join(fixtureDir, "swiftlint"),
@@ -39,7 +39,7 @@ process.exitCode = Number(process.env.SWIFTLINT_TEST_EXIT);
         PATH: `${fixtureDir}${path.delimiter}${process.env.PATH}`,
         CI: "true",
         GITHUB_ACTIONS: github ? "true" : undefined,
-        AUROTRONE_RELEASE_CONTEXT_REF: release ? "release/2026.11.4" : "main",
+        MAX_RELEASE_CONTEXT_REF: release ? "release/2026.11.4" : "main",
         GITHUB_STEP_SUMMARY: summary,
         SWIFTLINT_TEST_REPORT: typeof report === "string" ? report : JSON.stringify(report),
         SWIFTLINT_TEST_EXIT: String(exit),

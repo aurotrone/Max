@@ -1,4 +1,4 @@
-import { parseJsonPreservingUnsafeIntegers } from "@aurotrone/ai/transports";
+import { parseJsonPreservingUnsafeIntegers } from "@max/ai/transports";
 import { Type } from "typebox";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import { validateJsonSchemaValue } from "../../plugins/schema-validator.js";

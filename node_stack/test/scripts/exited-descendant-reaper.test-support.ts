@@ -67,8 +67,8 @@ def running_children():
     return rows
 
 try:
-    lifetime_fds = ((7,) if os.environ.get("AUROTRONE_PR_LIFETIME_FILE") else ()) + tuple(
-        item["fd"] for item in json.loads(os.environ.get("AUROTRONE_PR_LIFETIME_ANCESTORS", "[]")))
+    lifetime_fds = ((7,) if os.environ.get("MAX_PR_LIFETIME_FILE") else ()) + tuple(
+        item["fd"] for item in json.loads(os.environ.get("MAX_PR_LIFETIME_ANCESTORS", "[]")))
     result = subprocess.run(sys.argv[1:], pass_fds=lifetime_fds)
 finally:
     reaped = []

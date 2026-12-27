@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -38,8 +38,8 @@ function expectPartial(events: unknown[], text: string, runId: string) {
     expect.objectContaining({
       message: expect.objectContaining({
         role: "assistant",
-        aurotroneDisplayContent: [expect.objectContaining({ type: "text", text })],
-        aurotroneAbort: { aborted: true, origin: "rpc", runId },
+        maxDisplayContent: [expect.objectContaining({ type: "text", text })],
+        maxAbort: { aborted: true, origin: "rpc", runId },
       }),
     }),
   ]);

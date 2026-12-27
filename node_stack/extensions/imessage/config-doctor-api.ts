@@ -1,13 +1,13 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   defineChannelAliasMigration,
   normalizeChannelConfigEntries,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function isEnabledCatchup(value: unknown): boolean {
   return isRecord(value) && value.enabled === true;
@@ -40,7 +40,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
     path: ["channels", "imessage"],
     message:
       "disabled channels.imessage.catchup config is retired; iMessage now recovers via always-on inbound dedupe and a stale-backlog age fence. " +
-      'Run "aurotrone doctor --fix" to remove disabled catchup blocks.',
+      'Run "max doctor --fix" to remove disabled catchup blocks.',
     match: (value) => imessageEntryHasRetiredCatchup(value),
   },
   ...streamingAliasMigration.legacyConfigRules,
@@ -49,7 +49,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ChannelDoctorConfigMutation {
   const catchup = normalizeChannelConfigEntries({
     cfg,

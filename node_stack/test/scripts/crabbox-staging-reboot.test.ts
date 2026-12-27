@@ -101,7 +101,7 @@ const temporary = useAutoCleanupTempDirTracker(afterAll);
 let repository: string;
 let suiteRoot: string;
 beforeAll(() => {
-  suiteRoot = temporary.make("aurotrone-staging-reboot-");
+  suiteRoot = temporary.make("max-staging-reboot-");
   repository = join(suiteRoot, "repository");
   fs.mkdirSync(repository);
   const initialized = spawnSync("git", ["init", "--quiet", "--template=", repository], {
@@ -137,7 +137,7 @@ afterEach(() => {
 });
 
 function stage(legacy = false) {
-  const syncRoot = temporary.make("aurotrone-staging-reboot-copy-");
+  const syncRoot = temporary.make("max-staging-reboot-copy-");
   const owner = createStaging(syncRoot, repository);
   expect(owner.recorded).toBe(true);
   fs.mkdirSync(join(owner.payload, "source"));
@@ -145,7 +145,7 @@ function stage(legacy = false) {
     { files: [], deleted: [] },
     {
       gitDir: join(repository, ".git"),
-      ref: "refs/aurotrone/source-fixture",
+      ref: "refs/max/source-fixture",
       commit: "1".repeat(40),
     },
   );

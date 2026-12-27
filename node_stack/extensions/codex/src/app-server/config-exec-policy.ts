@@ -1,10 +1,10 @@
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-registration";
 import type {
   CodexAppServerApprovalPolicy,
   CodexAppServerDefaultPolicy,
   CodexAppServerPolicyMode,
-  AurotroneExecMode,
-  AurotroneExecPolicyForCodexAppServer,
+  MaxExecMode,
+  MaxExecPolicyForCodexAppServer,
 } from "./config-contracts.js";
 import type { CodexApprovalsReviewer, CodexSandboxMode } from "./protocol.js";
 
@@ -50,7 +50,7 @@ export function selectGuardianSandbox(
 export function resolveApprovalPolicy(value: unknown): CodexAppServerApprovalPolicy | undefined {
   if (value === "untrusted") {
     throw new Error(
-      'Codex app-server approval policy "untrusted" is retired; run "aurotrone doctor --fix" and use "on-request".',
+      'Codex app-server approval policy "untrusted" is retired; run "max doctor --fix" and use "on-request".',
     );
   }
   if (value === "on-failure") {
@@ -71,18 +71,18 @@ export function resolveApprovalsReviewer(value: unknown): CodexApprovalsReviewer
     : undefined;
 }
 
-export function resolveEffectiveAurotroneExecModeForCodexAppServer(params: {
-  execMode?: AurotroneExecMode;
-  execPolicy?: AurotroneExecPolicyForCodexAppServer;
-}): AurotroneExecMode | undefined {
+export function resolveEffectiveMaxExecModeForCodexAppServer(params: {
+  execMode?: MaxExecMode;
+  execPolicy?: MaxExecPolicyForCodexAppServer;
+}): MaxExecMode | undefined {
   if (params.execPolicy?.touched === true) {
     return params.execPolicy.mode;
   }
   return params.execMode;
 }
 
-export function resolveCodexPolicyModeForAurotroneExecMode(
-  mode: AurotroneExecMode | undefined,
+export function resolveCodexPolicyModeForMaxExecMode(
+  mode: MaxExecMode | undefined,
 ): CodexAppServerPolicyMode | undefined {
   if (!mode || mode === "full") {
     return undefined;
@@ -90,13 +90,13 @@ export function resolveCodexPolicyModeForAurotroneExecMode(
   return "guardian";
 }
 
-export function assertCodexAppServerAllowedForAurotroneExecMode(
-  mode: AurotroneExecMode | undefined,
+export function assertCodexAppServerAllowedForMaxExecMode(
+  mode: MaxExecMode | undefined,
 ): void {
   if (mode === "deny" || mode === "allowlist") {
     throw new AgentHarnessPreflightError(
       `Codex app-server local execution is unavailable because effective tools.exec.mode=${mode}. ` +
-        "Execution-host approvals are authoritative. For gateway turns, inspect them with `aurotrone approvals get --gateway` and update that same target with `aurotrone approvals set --gateway --stdin`; for local `agent exec`, omit `--gateway`. Intentionally align that host policy before retrying.",
+        "Execution-host approvals are authoritative. For gateway turns, inspect them with `max approvals get --gateway` and update that same target with `max approvals set --gateway --stdin`; for local `agent exec`, omit `--gateway`. Intentionally align that host policy before retrying.",
       { scope: "harness" },
     );
   }

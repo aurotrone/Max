@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "Run Aurotrone embedded agent turns through the official Codex app-server harness"
+summary: "Run Max embedded agent turns through the official Codex app-server harness"
 title: "Codex harness"
 read_when:
   - You want to use the official Codex app-server harness
@@ -8,7 +8,7 @@ read_when:
   - You need explicit Codex runtime policy and fallback rules
 ---
 
-The official `codex` plugin runs embedded OpenAI agent turns through Codex app-server instead of the built-in Aurotrone harness. Codex owns the low-level agent session: native thread resume, tool continuation, compaction, and execution. Aurotrone still owns chat channels, session files, model selection, Aurotrone dynamic tools, approvals, media delivery, and the visible transcript mirror.
+The official `codex` plugin runs embedded OpenAI agent turns through Codex app-server instead of the built-in Max harness. Codex owns the low-level agent session: native thread resume, tool continuation, compaction, and execution. Max still owns chat channels, session files, model selection, Max dynamic tools, approvals, media delivery, and the visible transcript mirror.
 
 `openai/gpt-6-astra` is the model ref and `codex` is the runtime. See [Agent runtimes](/concepts/agent-runtimes) for how models, providers, and runtimes relate.
 
@@ -16,12 +16,12 @@ Turns without a source conversation, such as operator CLI turns, return their fi
 
 ## Requirements
 
-- The official `@aurotrone/codex` plugin installed. Include `codex` in
+- The official `@max/codex` plugin installed. Include `codex` in
   `plugins.allow` if your config uses an allowlist.
 - Managed Codex app-server `0.160.0` or newer. The plugin ships `@openai/codex` `0.179.0` and can use a [newer installed Codex](/plugins/codex-harness/app-server-transport#newer-installed-codex) from `PATH`.
 - Custom, remote, and macOS desktop-owned app-servers must report version `0.149.0` or newer. Newer versions continue with a compatibility warning.
 - Node.js on the remote app-server host when `remoteWorkspaceRoot` is set and workspace attachments must be transferred.
-- Codex auth through `aurotrone models auth login --provider openai`, an app-server account already in the agent's Codex home, or an explicit Codex API-key auth profile.
+- Codex auth through `max models auth login --provider openai`, an app-server account already in the agent's Codex home, or an explicit Codex API-key auth profile.
 
 For every setting, see [Codex plugin config fields](/plugins/codex-harness/config-fields).
 
@@ -30,8 +30,8 @@ For every setting, see [Codex plugin config fields](/plugins/codex-harness/confi
 Install the official plugin, then sign in with Codex OAuth:
 
 ```bash
-aurotrone plugins install @aurotrone/codex
-aurotrone models auth login --provider openai
+max plugins install @max/codex
+max models auth login --provider openai
 ```
 
 Enable the `codex` plugin and select an OpenAI agent model:
@@ -57,7 +57,7 @@ If your config uses `plugins.allow`, add `"codex"` to that list.
 
 Plugin config changes apply automatically in the default hybrid reload mode; see [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect). In an existing chat, run `/new` or `/reset` so the next turn uses the new config.
 
-Use standard OpenAI model refs, not legacy Codex GPT refs, and put OpenAI agent auth order under `auth.order.openai`. `aurotrone doctor --fix` repairs legacy Codex auth profile ids and auth order entries.
+Use standard OpenAI model refs, not legacy Codex GPT refs, and put OpenAI agent auth order under `auth.order.openai`. `max doctor --fix` repairs legacy Codex auth profile ids and auth order entries.
 
 ## Verify Codex runtime
 
@@ -65,39 +65,39 @@ In the chat where you expect Codex, `/status` shows `Runtime: OpenAI Codex`.
 
 | Command          | Reports                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| `/status`        | The resolved Aurotrone Fast policy (`on`, `off`, or `auto`) and the selected runtime. |
+| `/status`        | The resolved Max Fast policy (`on`, `off`, or `auto`) and the selected runtime. |
 | `/codex binding` | The attached native thread and current model settings.                               |
 | `/codex status`  | App-server connectivity, account, rate limits, MCP servers, and skills.              |
 | `/codex models`  | The live Codex app-server catalog for the harness and account.                       |
 
 None of these reports the service tier used for a completed request. If `/status` is surprising, see [Troubleshooting](/plugins/codex-harness/troubleshooting).
 
-After installing or updating Aurotrone, verify that the managed binary matches the pinned Codex version. The check skips custom, remote, and macOS desktop-owned app-servers:
+After installing or updating Max, verify that the managed binary matches the pinned Codex version. The check skips custom, remote, and macOS desktop-owned app-servers:
 
 ```bash
-aurotrone doctor --lint --only codex/managed-app-server --json
+max doctor --lint --only codex/managed-app-server --json
 ```
 
-## When Aurotrone selects Codex
+## When Max selects Codex
 
-With provider/model runtime policy unset or `auto`, the `openai/*` prefix alone never selects this harness. Aurotrone may select Codex implicitly only for an exact official HTTPS Platform Responses or ChatGPT Responses route with no authored provider request override. Model-scoped `params.fastMode` / `params.fast_mode` values do not count as an override. See [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime) and [Codex routing and deployment](/plugins/codex-harness/routing).
+With provider/model runtime policy unset or `auto`, the `openai/*` prefix alone never selects this harness. Max may select Codex implicitly only for an exact official HTTPS Platform Responses or ChatGPT Responses route with no authored provider request override. Model-scoped `params.fastMode` / `params.fast_mode` values do not count as an override. See [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime) and [Codex routing and deployment](/plugins/codex-harness/routing).
 
-When no native Codex binary is available, such as on Linux RISC-V64, automatic selection uses the built-in harness; an explicitly selected Codex runtime reports an error. To use Codex there, install a native build and set `plugins.entries.codex.config.appServer.command` or `AUROTRONE_CODEX_APP_SERVER_BIN`.
+When no native Codex binary is available, such as on Linux RISC-V64, automatic selection uses the built-in harness; an explicitly selected Codex runtime reports an error. To use Codex there, install a native build and set `plugins.entries.codex.config.appServer.command` or `MAX_CODEX_APP_SERVER_BIN`.
 
 ## Native execution and tools
 
-Without an active Aurotrone sandbox, Codex threads start with native code mode enabled, alongside Aurotrone dynamic tools. Code-mode-only stays off by default.
+Without an active Max sandbox, Codex threads start with native code mode enabled, alongside Max dynamic tools. Code-mode-only stays off by default.
 
-Native tools need a tool profile that allows all native shell and filesystem capabilities: `coding` and `full` do, `messaging` and `minimal` do not. An ordinary Aurotrone sandbox or restricted tool policy also disables them unless you opt into the experimental sandbox exec-server. See [Codex restricted turns](/plugins/codex-harness/restricted-turns) and [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox).
+Native tools need a tool profile that allows all native shell and filesystem capabilities: `coding` and `full` do, `messaging` and `minimal` do not. An ordinary Max sandbox or restricted tool policy also disables them unless you opt into the experimental sandbox exec-server. See [Codex restricted turns](/plugins/codex-harness/restricted-turns) and [Codex approval and sandbox modes](/plugins/codex-harness/approval-and-sandbox).
 
 | Situation                                      | Behavior                                                                                                                                                                                |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Native file edits                              | Limited to the turn cwd. Linked worktrees need Aurotrone file tools or a managed worktree (`worktree: true`).                                                                            |
+| Native file edits                              | Limited to the turn cwd. Linked worktrees need Max file tools or a managed worktree (`worktree: true`).                                                                            |
 | Deferred tools                                 | Threads use exact tool names and `tool_search`, or Codex's JavaScript `exec` with the `ALL_TOOLS` and `tools` globals. See [Codex dynamic tools](/plugins/codex-harness/dynamic-tools). |
-| Native tools disabled                          | Allowed Aurotrone tools are published directly, and shell commands run through `sandbox_exec`. Denying `process` removes `sandbox_process` and background continuation.                  |
-| Runtime tool allowlists                        | Same aliases, groups, and wildcards as the Aurotrone harness, such as `cron`, `group:runtime`, and `web_*`. An explicit empty list disables tools.                                       |
+| Native tools disabled                          | Allowed Max tools are published directly, and shell commands run through `sandbox_exec`. Denying `process` removes `sandbox_process` and background continuation.                  |
+| Runtime tool allowlists                        | Same aliases, groups, and wildcards as the Max harness, such as `cron`, `group:runtime`, and `web_*`. An explicit empty list disables tools.                                       |
 | Managed GitHub Identity selected               | Uses host-owned tools instead of native Code Mode. If the profile is unavailable, reconnect or change GitHub Identity in Settings. Paired-node exec keeps node-local authentication.    |
-| `aurotrone agent exec`                          | Uses host-owned tools. `--code-mode` and `codeModeEngaged` refer to [Aurotrone Code Mode](/tools/code-mode), not Codex native Code Mode.                                                 |
+| `max agent exec`                          | Uses host-owned tools. `--code-mode` and `codeModeEngaged` refer to [Max Code Mode](/tools/code-mode), not Codex native Code Mode.                                                 |
 | `remote-exec` turns and attached Codex threads | Can reject a limited tool profile. Use a Gateway-managed conversation, or `coding` or `full`. See [Run Codex on another machine](/plugins/codex-harness/placement).                     |
 | Dedicated cloud worker                         | Native commands keep the prepared workspace and `HOME`. Each connection uses a temporary `CODEX_HOME`.                                                                                  |
 
@@ -106,12 +106,12 @@ Native tools need a tool profile that allows all native shell and filesystem cap
 | Tool                              | Use                                                                                                                                                                                                                                                                                                                                            |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Codex native shell                | Ordinary local work.                                                                                                                                                                                                                                                                                                                           |
-| `gateway_exec`, `gateway_process` | Commands that need Aurotrone-managed Gateway environment access, such as Secret Store values or protected egress sentinels. They run on the Gateway host and follow Aurotrone exec policy. In an automation's `payload.toolsAllow`, write `exec` and `process`; see [Automation tool policy](/automation/cron-jobs/payloads#agent-turn-options). |
-| `node_exec`                       | Commands on a connected node that supports `system.run`. Available with the default `tools.exec.host: "auto"` and no active Aurotrone sandbox. With several nodes, name one. It follows node approval policy and waits for the command to finish; background follow-up is not available.                                                        |
+| `gateway_exec`, `gateway_process` | Commands that need Max-managed Gateway environment access, such as Secret Store values or protected egress sentinels. They run on the Gateway host and follow Max exec policy. In an automation's `payload.toolsAllow`, write `exec` and `process`; see [Automation tool policy](/automation/cron-jobs/payloads#agent-turn-options). |
+| `node_exec`                       | Commands on a connected node that supports `system.run`. Available with the default `tools.exec.host: "auto"` and no active Max sandbox. With several nodes, name one. It follows node approval policy and waits for the command to finish; background follow-up is not available.                                                        |
 
-`gateway_exec` is hidden when an Aurotrone sandbox, a node-default execution policy, memory-flush restrictions, tool policy, or `codexDynamicToolsExclude` rules out Gateway host access. Secret Store environment values never enter the Codex app-server process, native shell, sandboxes, ACP children, or node exec.
+`gateway_exec` is hidden when an Max sandbox, a node-default execution policy, memory-flush restrictions, tool policy, or `codexDynamicToolsExclude` rules out Gateway host access. Secret Store environment values never enter the Codex app-server process, native shell, sandboxes, ACP children, or node exec.
 
-With `tools.exec.host: "node"` or `/exec host=node`, Aurotrone hides the native shell and offers only `node_exec`. If the node is unavailable, reconnect it or change the exec host; Aurotrone does not fall back to another machine.
+With `tools.exec.host: "node"` or `/exec host=node`, Max hides the native shell and offers only `node_exec`. If the node is unavailable, reconnect it or change the exec host; Max does not fall back to another machine.
 
 ### Background commands
 
@@ -121,13 +121,13 @@ If a turn ends while a native shell command is still running, its tool row shows
 
 Pasted text saved as a `.txt` attachment is included in the turn as untrusted external content, within the file extraction limits. Images use Codex's native image input. A local, unsandboxed Codex process with file-read permission can also read saved documents in full. Remote app-servers never receive Gateway paths.
 
-When the app-server runs on another machine, set `remoteWorkspaceRoot`. Aurotrone transfers attachments over the app-server connection, so no shared filesystem is needed. The transfer rejects symlinks and enforces size limits.
+When the app-server runs on another machine, set `remoteWorkspaceRoot`. Max transfers attachments over the app-server connection, so no shared filesystem is needed. The transfer rejects symlinks and enforces size limits.
 
 ## Threads and recovery
 
 | What happened                                                                                          | What to do                                                                                                                                                                                                         |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The native thread for a chat with history cannot be found                                              | Aurotrone reports an error instead of starting over. An unused thread is replaced with a warning.                                                                                                                   |
+| The native thread for a chat with history cannot be found                                              | Max reports an error instead of starting over. An unused thread is replaced with a warning.                                                                                                                   |
 | A config change is rejected because work still uses the thread                                         | Wait for the work to finish or stop it, then retry.                                                                                                                                                                |
 | A provider-review acknowledgment is refused                                                            | It must continue the reviewed thread. Restore the original tools and config and retry from the original conversation. If the chat no longer points at that thread, reset it or start a new one.                    |
 | A managed turn exceeds the 32 MiB request limit                                                        | Your next message starts a new native thread with limited history. The failed turn is not replayed. Make a single oversized message or attachment smaller. Native-owned and supervised sessions keep their thread. |
@@ -147,9 +147,9 @@ Search the Gateway log for these records. They contain fixed reason codes, not c
 | `codex inference transport retired after settled failure`                | The connection was retired after a local transport failure.                                                                                                                                                                                                                                              |
 | `Codex bounded app-server started`                                       | One short-lived Codex start, with its purpose and `admission`. Includes starts whose handshake then failed.                                                                                                                                                                                              |
 
-Chat shows **Retrying** when Codex reports a retry. Aurotrone also logs when Codex switches from WebSockets to HTTPS.
+Chat shows **Retrying** when Codex reports a retry. Max also logs when Codex switches from WebSockets to HTTPS.
 
-If a repair's activation is pending, run `aurotrone plugins reload codex --json`, then verify a reply and a read-only tool call. Check previous tool results and delivery before retrying external work.
+If a repair's activation is pending, run `max plugins reload codex --json`, then verify a reply and a read-only tool call. Check previous tool results and delivery before retrying external work.
 
 ## Stop and cancellation
 
@@ -179,14 +179,14 @@ Codex native multi-agent (`spawn_agent`, `send_input`, `resume_agent`, `wait_age
 | Choice         | How                                                                                                                        | Children can use                                                   |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Both (default) | Keep both enabled                                                                                                          | See the rows below                                                 |
-| Codex-only     | Deny `sessions_spawn` and `subagents` in the Aurotrone tool policy                                                          | Codex-native tools only                                            |
-| Aurotrone-only  | Set `agents.enabled = false`, `features.multi_agent = false`, and `features.multi_agent_v2 = false` in Codex `config.toml` | Aurotrone tools, other agents and models, ACP, and visible sessions |
+| Codex-only     | Deny `sessions_spawn` and `subagents` in the Max tool policy                                                          | Codex-native tools only                                            |
+| Max-only  | Set `agents.enabled = false`, `features.multi_agent = false`, and `features.multi_agent_v2 = false` in Codex `config.toml` | Max tools, other agents and models, ACP, and visible sessions |
 
-Set all three Codex options: `features.multi_agent` alone is not enough. Denying an Aurotrone tool, such as `tools.deny: ["sessions_spawn"]`, does not disable native delegation. Hidden Aurotrone children at their depth cap still lose native delegation.
+Set all three Codex options: `features.multi_agent` alone is not enough. Denying an Max tool, such as `tools.deny: ["sessions_spawn"]`, does not disable native delegation. Hidden Max children at their depth cap still lose native delegation.
 
 ## Native session catalog
 
-The catalog lists native Codex threads for [supervision](/plugins/codex-supervision). It stores display rows in Aurotrone's database and never copies transcripts or changes native session files. Configure it in [Codex session catalog and supervision](/plugins/codex-harness/supervision).
+The catalog lists native Codex threads for [supervision](/plugins/codex-supervision). It stores display rows in Max's database and never copies transcripts or changes native session files. Configure it in [Codex session catalog and supervision](/plugins/codex-harness/supervision).
 
 | Behavior                     | Value                                                                                                                   |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -205,7 +205,7 @@ The `codex.accountUsage` Gateway method accepts `agentId` and `profileId` and re
 
 Ordinary `gpt-5.6-luna` and Luna Reserve (`gpt-reserve`) are separate routes. Selecting ordinary Luna does not consume Reserve. Turning Fast off changes the requested service tier, not the model route.
 
-Aurotrone reports the Reserve bucket when Codex returns it but does not implement the Reserve transition. Do not force the hidden Reserve model or treat an unused counter as authorization.
+Max reports the Reserve bucket when Codex returns it but does not implement the Reserve transition. Do not force the hidden Reserve model or treat an unused counter as authorization.
 
 After included usage is exhausted, ordinary requests may consume credits under your account settings. Check the provider's usage and spending controls before high-volume automation. `/status` and `/codex binding` do not show the charge for a completed request.
 
@@ -236,5 +236,5 @@ After included usage is exhausted, ordinary requests may consume credits under y
 - [OpenAI provider](/providers/openai)
 - [OpenAI Codex help](https://help.openai.com/en/collections/14937394-codex)
 - [Agent harness plugins](/plugins/sdk-agent-harness)
-- [Testing](https://github.com/aurotrone/aurotrone/blob/main/contributing/help/testing-live.md#live-codex-app-server-harness-smoke)
+- [Testing](https://github.com/max/Max/blob/main/contributing/help/testing-live.md#live-codex-app-server-harness-smoke)
 - [ACP agents — setup](/tools/acp-agents-setup) — configuring this harness as an ACP agent

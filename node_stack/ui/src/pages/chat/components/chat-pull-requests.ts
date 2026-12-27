@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   ControlUiSessionBranch,
   ControlUiSessionPullRequest,
@@ -8,7 +8,7 @@ import type { GitHubPublicationView } from "../../../lib/sessions/github-publica
 import { getSafeLocalStorage } from "../../../local-storage.ts";
 import type { ChatPullRequestsProps } from "./chat-pull-request-shared.tsx";
 
-const DISMISSED_STORAGE_KEY = "aurotrone.chat.dismissedPullRequests";
+const DISMISSED_STORAGE_KEY = "max.chat.dismissedPullRequests";
 const DISMISSED_SESSION_LIMIT = 20;
 
 export function chatPullRequestId(

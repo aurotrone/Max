@@ -1,4 +1,4 @@
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { isGatewayProtocolResponseError } from "../../../packages/gateway-client/src/protocol-request.js";
 import { resolveReplyCompletion } from "../../agents/reply-completion.js";
 import {
@@ -79,7 +79,7 @@ export const handleUpdateCommand: CommandHandler = defineGatewayControlCommand(
         return commandReply(summary.acknowledgement);
       }
       if (summary.ok && summary.handoff?.status === "started") {
-        return commandReply("Aurotrone is updating.");
+        return commandReply("Max is updating.");
       }
       if (
         response.runId === null &&
@@ -103,7 +103,7 @@ export const handleUpdateCommand: CommandHandler = defineGatewayControlCommand(
         throw new Error(
           summary.message ??
             summary.reason ??
-            "Update run unavailable; run aurotrone update status to inspect the outcome.",
+            "Update run unavailable; run max update status to inspect the outcome.",
         );
       }
       return commandReply(
@@ -111,7 +111,7 @@ export const handleUpdateCommand: CommandHandler = defineGatewayControlCommand(
           ...details(),
           manualCommand:
             summary.handoff?.status === "unavailable" ? summary.handoff.command : undefined,
-        }) ?? "Aurotrone is updating.",
+        }) ?? "Max is updating.",
       );
     } catch (err) {
       logVerbose(`Update request failed: ${formatErrorMessage(err)}`);

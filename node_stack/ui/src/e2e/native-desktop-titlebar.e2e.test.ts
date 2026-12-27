@@ -21,7 +21,7 @@ const namedButton = (scope: Page | Locator, name: string) =>
   scope.getByRole("button", { name, exact: true });
 const attribute = (locator: Locator, name: string) => expect.poll(() => locator.getAttribute(name));
 const nativeHistory = (page: Page) =>
-  page.evaluate(() => Reflect.get(window, "__AUROTRONE_NATIVE_HISTORY__"));
+  page.evaluate(() => Reflect.get(window, "__MAX_NATIVE_HISTORY__"));
 
 async function drag(page: Page, x: number, y: number) {
   await page.mouse.move(x, y);
@@ -50,7 +50,7 @@ async function installWindowChrome(page: Page, platform: "linux" | "windows" | "
     const actions: string[] = [];
     let maximized = false;
     Object.assign(window, {
-      aurotroneWindowActions: actions,
+      maxWindowActions: actions,
       __TAURI_INTERNALS__: {
         invoke: async (command: string, params: { action: string }) => {
           if (command === "window_chrome_drag") {
@@ -63,7 +63,7 @@ async function installWindowChrome(page: Page, platform: "linux" | "windows" | "
             maximized = !maximized;
             queueMicrotask(() =>
               window.dispatchEvent(
-                new CustomEvent("aurotrone:window-state", { detail: { ...state, maximized } }),
+                new CustomEvent("max:window-state", { detail: { ...state, maximized } }),
               ),
             );
           }
@@ -80,7 +80,7 @@ async function installWindowChrome(page: Page, platform: "linux" | "windows" | "
   await page.addInitScript({
     content: `(${chromeScript})(${JSON.stringify({ platform, origin: new URL(suite.server.baseUrl).origin, css: chromeCss, waitForDashboard: true })})`,
   });
-  return () => page.evaluate(() => Reflect.get(window, "aurotroneWindowActions") as string[]);
+  return () => page.evaluate(() => Reflect.get(window, "maxWindowActions") as string[]);
 }
 
 async function keepsLegacyFrame(page: Page, platform: "linux" | "windows" | "macos") {
@@ -95,21 +95,21 @@ async function keepsLegacyFrame(page: Page, platform: "linux" | "windows" | "mac
   await expect.poll(actions).toEqual(["native-frame"]);
   await page.evaluate(() => {
     window.dispatchEvent(
-      new CustomEvent("aurotrone:window-state", {
+      new CustomEvent("max:window-state", {
         detail: { focused: false, maximized: true, fullscreen: true },
       }),
     );
-    window.dispatchEvent(new Event("aurotrone:window-history-changed"));
-    window.dispatchEvent(new Event("aurotrone:native-browser-ready"));
+    window.dispatchEvent(new Event("max:window-history-changed"));
+    window.dispatchEvent(new Event("max:native-browser-ready"));
   });
   expect(await actions()).toEqual(["native-frame"]);
   expect(
     await page.evaluate(() => ({
-      chromeEnabled: Reflect.get(window, "__AUROTRONE_NATIVE_WEB_CHROME__"),
-      history: Reflect.get(window, "__AUROTRONE_NATIVE_HISTORY__"),
-      adapter: Reflect.get(window, "__AUROTRONE_WINDOW_HANDLERS__"),
+      chromeEnabled: Reflect.get(window, "__MAX_NATIVE_WEB_CHROME__"),
+      history: Reflect.get(window, "__MAX_NATIVE_HISTORY__"),
+      adapter: Reflect.get(window, "__MAX_WINDOW_HANDLERS__"),
       rootClasses: document.documentElement.className,
-      controls: document.querySelectorAll(".aurotrone-window-controls, .aurotrone-window-drag-edge")
+      controls: document.querySelectorAll(".max-window-controls, .max-window-drag-edge")
         .length,
     })),
   ).toEqual({
@@ -168,7 +168,7 @@ async function keepsWindowControlsClear(page: Page, platform: "linux" | "windows
   await namedButton(page, "Close window").click();
   expect(await actions()).toEqual(["ready", "minimize", "close"]);
   expect(await nativeHistory(page)).toBeUndefined();
-  await page.evaluate(() => window.dispatchEvent(new Event("aurotrone:native-browser-ready")));
+  await page.evaluate(() => window.dispatchEvent(new Event("max:native-browser-ready")));
   await expect.poll(actions).toEqual(["ready", "minimize", "close", "ready", "state"]);
   expect(await nativeHistory(page)).toEqual({ canGoBack: false, canGoForward: false });
   await assertChromeClear();
@@ -217,7 +217,7 @@ async function keepsWindowControlsClear(page: Page, platform: "linux" | "windows
     .poll(async () => (await actions()).filter((action) => action === "drag"))
     .toHaveLength(1);
   await page.mouse.dblclick(dragPoint.x, dragPoint.y);
-  const maximize = page.locator('.aurotrone-window-controls [data-action="toggle-maximize"]');
+  const maximize = page.locator('.max-window-controls [data-action="toggle-maximize"]');
   await attribute(maximize, "aria-label").toBe("Restore window");
   await maximize.click();
   await attribute(maximize, "aria-label").toBe("Maximize window");
@@ -245,7 +245,7 @@ async function keepsWindowControlsClear(page: Page, platform: "linux" | "windows
   await assertChromeClear();
   await page.evaluate(() =>
     window.dispatchEvent(
-      new CustomEvent("aurotrone:native-navigate", {
+      new CustomEvent("max:native-navigate", {
         detail: { path: "/settings/appearance" },
       }),
     ),
@@ -271,7 +271,7 @@ async function keepsWindowControlsClear(page: Page, platform: "linux" | "windows
   await page.keyboard.press("ControlOrMeta+K");
   await page.locator(".cmd-palette-overlay").waitFor();
   await expect.poll(async () => (await actions()).slice(beforeModal)).toEqual(["native-frame"]);
-  const caption = page.locator(".aurotrone-window-controls");
+  const caption = page.locator(".max-window-controls");
   await expect.poll(() => caption.isVisible()).toBe(false);
   await page.keyboard.press("Escape");
   await expect
@@ -301,7 +301,7 @@ async function keepsHomeActionsClearOfCaption(page: Page) {
   await page.locator(".chat-pane__header").waitFor();
   await page.locator(".sidebar-footer-bar__home").click();
   const actions = page.locator(".assistant-panel--right .assistant-panel-actions button");
-  const caption = page.locator(".aurotrone-window-controls");
+  const caption = page.locator(".max-window-controls");
   await Promise.all([actions.first().waitFor(), caption.waitFor()]);
   const captionBox = (await caption.boundingBox())!;
   const titleRight = await page
@@ -500,8 +500,8 @@ suite.define(() => {
       await page.goto(suite.server.baseUrl + "chat");
       const dragRequests = await page.evaluateHandle(() => {
         const calls: unknown[] = [];
-        const aurotroneWindowDrag = { postMessage: (message: unknown) => calls.push(message) };
-        Object.assign(window, { webkit: { messageHandlers: { aurotroneWindowDrag } } });
+        const maxWindowDrag = { postMessage: (message: unknown) => calls.push(message) };
+        Object.assign(window, { webkit: { messageHandlers: { maxWindowDrag } } });
         return calls;
       });
       const details = await openChatDetails(page);
@@ -538,7 +538,7 @@ suite.define(() => {
         const windowActions = await installWindowChrome(page, "linux");
         await page.addInitScript(() => {
           localStorage.setItem(
-            "aurotrone.browser.panel.v1",
+            "max.browser.panel.v1",
             JSON.stringify({ open: true, dock: "right", width: 380 }),
           );
         });
@@ -547,9 +547,9 @@ suite.define(() => {
           methodResponses: { "browser.request": { running: true, tabs: [] } },
         });
         await page.goto(`${suite.server.baseUrl}new`);
-        const browser = page.locator("aurotrone-browser-panel");
+        const browser = page.locator("max-browser-panel");
         const rightDock = browser.locator(".bp--right");
-        const caption = page.locator(".aurotrone-window-controls");
+        const caption = page.locator(".max-window-controls");
         await Promise.all([rightDock.waitFor(), caption.waitFor()]);
         await page.screenshot({
           path: path.join(suite.artifactDir, "browser-right-dock.png"),

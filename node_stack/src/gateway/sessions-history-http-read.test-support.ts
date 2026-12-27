@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect } from "vitest";
 import { appendExactAssistantMessageToSessionTranscript } from "../config/sessions/transcript.js";
 import { readSseEvent } from "./session-history-fixtures.test-support.js";
 
-const READ_SCOPE_HEADER = { "x-aurotrone-scopes": "operator.read" };
+const READ_SCOPE_HEADER = { "x-max-scopes": "operator.read" };
 
 export async function appendHistoryMessage(
   params: Parameters<typeof appendExactAssistantMessageToSessionTranscript>[0],
@@ -33,7 +33,7 @@ type SessionHistoryMessage = {
   role?: string;
   timestamp?: number;
   content?: Array<{ text?: string }>;
-  __aurotrone?: { id?: string; seq?: number; turnBoundary?: boolean };
+  __max?: { id?: string; seq?: number; turnBoundary?: boolean };
 };
 
 export type SessionHistoryBody = {
@@ -78,7 +78,7 @@ export class SessionHistorySseStream {
     expect(data.message?.content?.[0]?.text).toBe(text);
     expect(data.messageSeq).toBe(seq);
     if (id !== undefined) {
-      expect(data.message?.["__aurotrone"]).toMatchObject({ id, seq });
+      expect(data.message?.["__max"]).toMatchObject({ id, seq });
     }
   }
 

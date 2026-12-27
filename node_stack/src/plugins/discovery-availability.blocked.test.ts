@@ -48,7 +48,7 @@ describe("blocked plugin diagnostic attribution", () => {
   it("matches ID-less sources through basenames and normalized configured load paths", () => {
     const home = path.resolve("fixture-home");
     const lookup = createBlockedPluginDiagnosticLookup({
-      env: { HOME: home, USERPROFILE: home, AUROTRONE_HOME: home },
+      env: { HOME: home, USERPROFILE: home, MAX_HOME: home },
       config: { plugins: { load: { paths: [" ~/plugins/load-owner/ "] } } },
       diagnostics: [
         {

@@ -1,14 +1,14 @@
-import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildApprovalReactionPromptPayloadForRequest } from "aurotrone/plugin-sdk/approval-reaction-runtime";
-import { buildTypedApprovalPresentation } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityFromForwardingRoutesAsync } from "max/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import { buildApprovalReactionPromptPayloadForRequest } from "max/plugin-sdk/approval-reaction-runtime";
+import { buildTypedApprovalPresentation } from "max/plugin-sdk/approval-reply-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/approval-runtime";
+import type { ChannelApprovalCapability } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   listWhatsAppAccountIds,
   resolveDefaultWhatsAppAccountId,
@@ -18,7 +18,7 @@ import { getWhatsAppApprovalApprovers, whatsappApprovalAuth } from "./approval-a
 import { isWhatsAppGroupJid, normalizeWhatsAppMessagingTarget } from "./normalize-target.js";
 
 function isWhatsAppApprovalTransportEnabled(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): boolean {
   return resolveWhatsAppAccount({ cfg: params.cfg, accountId: params.accountId }).enabled;

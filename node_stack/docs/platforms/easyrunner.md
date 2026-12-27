@@ -1,22 +1,22 @@
 ---
-summary: "Run the Aurotrone Gateway on EasyRunner with Podman and Caddy"
+summary: "Run the Max Gateway on EasyRunner with Podman and Caddy"
 read_when:
-  - Deploying Aurotrone on EasyRunner
+  - Deploying Max on EasyRunner
   - Running the Gateway behind EasyRunner's Caddy proxy
   - Choosing persistent volumes and auth for a hosted Gateway
 title: "EasyRunner"
 ---
 
-EasyRunner hosts the Aurotrone Gateway as a small containerized app behind its
+EasyRunner hosts the Max Gateway as a small containerized app behind its
 Caddy proxy. This guide assumes an EasyRunner host that runs Podman-compatible
 Compose apps and terminates HTTPS through Caddy.
 
 ## Before you begin
 
 - An EasyRunner server with a domain routed to it.
-- The official Aurotrone image (`ghcr.io/aurotrone/aurotrone`) or your own build.
-- A persistent config volume for `/home/node/.aurotrone`.
-- A persistent workspace volume for `/home/node/.aurotrone/workspace`.
+- The official Max image (`ghcr.io/max/Max`) or your own build.
+- A persistent config volume for `/home/node/.max`.
+- A persistent workspace volume for `/home/node/.max/workspace`.
 - A strong Gateway token or password.
 
 Keep device auth enabled when possible. If your reverse proxy cannot carry
@@ -30,36 +30,36 @@ Create an EasyRunner app with a Compose file shaped like this:
 
 ```yaml
 services:
-  aurotrone:
-    image: ghcr.io/aurotrone/aurotrone:latest
+  max:
+    image: ghcr.io/max/Max:latest
     restart: unless-stopped
     environment:
-      AUROTRONE_GATEWAY_TOKEN: ${AUROTRONE_GATEWAY_TOKEN}
-      AUROTRONE_HOME: /home/node
-      AUROTRONE_STATE_DIR: /home/node/.aurotrone
-      AUROTRONE_CONFIG_PATH: /home/node/.aurotrone/aurotrone.json
-      AUROTRONE_WORKSPACE_DIR: /home/node/.aurotrone/workspace
+      MAX_GATEWAY_TOKEN: ${MAX_GATEWAY_TOKEN}
+      MAX_HOME: /home/node
+      MAX_STATE_DIR: /home/node/.max
+      MAX_CONFIG_PATH: /home/node/.max/Max.json
+      MAX_WORKSPACE_DIR: /home/node/.max/workspace
     volumes:
-      - aurotrone-config:/home/node/.aurotrone
-      - aurotrone-workspace:/home/node/.aurotrone/workspace
+      - max-config:/home/node/.max
+      - max-workspace:/home/node/.max/workspace
     labels:
-      caddy: aurotrone.example.com
+      caddy: max.example.com
       caddy.reverse_proxy: "{{upstreams 1455}}"
-    command: ["node", "aurotrone.mjs", "gateway", "--bind", "lan", "--port", "1455"]
+    command: ["node", "max.mjs", "gateway", "--bind", "lan", "--port", "1455"]
 
 volumes:
-  aurotrone-config:
-  aurotrone-workspace:
+  max-config:
+  max-workspace:
 ```
 
-Replace `aurotrone.example.com` with your Gateway hostname. Store
-`AUROTRONE_GATEWAY_TOKEN` in EasyRunner's secret/environment manager instead of
+Replace `max.example.com` with your Gateway hostname. Store
+`MAX_GATEWAY_TOKEN` in EasyRunner's secret/environment manager instead of
 committing it to the app definition. With Tailscale off, the image's
 detected-container default is `auto`, which resolves to `0.0.0.0`; the explicit
 `--bind lan --port 1455` pins the listener that Caddy expects instead of
 depending on container detection.
 
-## Configure Aurotrone
+## Configure Max
 
 Inside the persistent config volume, declare the external proxy origin and
 require auth:
@@ -69,9 +69,9 @@ require auth:
   gateway: {
     bind: "lan",
     port: 1455,
-    publicOrigin: "https://aurotrone.example.com",
+    publicOrigin: "https://max.example.com",
     auth: {
-      token: "${AUROTRONE_GATEWAY_TOKEN}",
+      token: "${MAX_GATEWAY_TOKEN}",
     },
   },
 }
@@ -89,8 +89,8 @@ the exact proxy path rather than disabling auth checks globally. See
 From your workstation:
 
 ```bash
-aurotrone gateway probe --url https://aurotrone.example.com --token <token>
-aurotrone gateway status --url https://aurotrone.example.com --token <token>
+max gateway probe --url https://max.example.com --token <token>
+max gateway status --url https://max.example.com --token <token>
 ```
 
 From the EasyRunner host, `GET /healthz` (liveness) and `GET /readyz`
@@ -100,12 +100,12 @@ SecretRef, plugin, or channel auth failures.
 
 ## Updates and backups
 
-- Pull or build the new Aurotrone image, then redeploy the EasyRunner app.
-- Back up the `aurotrone-config` volume before updates. It holds
-  `aurotrone.json`, shared auth in `state/aurotrone.sqlite`, agent-local profiles
-  in `agents/<agentId>/agent/aurotrone-agent.sqlite`, and installed plugin package state.
-- Back up `aurotrone-workspace` if agents write durable project data there.
-- Run `aurotrone doctor` after major updates to catch config migrations and
+- Pull or build the new Max image, then redeploy the EasyRunner app.
+- Back up the `max-config` volume before updates. It holds
+  `max.json`, shared auth in `state/max.sqlite`, agent-local profiles
+  in `agents/<agentId>/agent/max-agent.sqlite`, and installed plugin package state.
+- Back up `max-workspace` if agents write durable project data there.
+- Run `max doctor` after major updates to catch config migrations and
   service warnings.
 
 ## Troubleshooting
@@ -116,7 +116,7 @@ SecretRef, plugin, or channel auth failures.
   command together.
 - Files are root-owned after restore: the image runs as `node` (uid 1000);
   repair the mounted volumes so that user can write
-  `/home/node/.aurotrone` and `/home/node/.aurotrone/workspace`.
+  `/home/node/.max` and `/home/node/.max/workspace`.
 - Browser or channel plugins fail: check whether the required external
   binaries, network egress, and mounted credentials are available inside the
   container.

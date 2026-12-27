@@ -6,16 +6,16 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import * as entryReadRuntime from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createReplyOperation,
   getSessionControllerOperation,
 } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { resolveSessionStoreLookup } from "./dispatch-from-config.context.js";
 import { gatherDispatchRequest } from "./dispatch-from-config.gather.js";
 import { prepareDispatchDelivery } from "./dispatch-from-config.prepare-delivery.js";
@@ -23,7 +23,7 @@ import * as runtimeLoaders from "./dispatch-from-config.runtime-loaders.js";
 import { createReplyDispatcher } from "./reply-dispatcher.js";
 import { buildTestCtx } from "./test-ctx.js";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 afterEach(async () => {
   vi.restoreAllMocks();
   await state?.cleanup();
@@ -31,8 +31,8 @@ afterEach(async () => {
 });
 
 async function createOwnerState(label: string) {
-  state = await createAurotroneTestState({ label });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label });
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, work: {} },
@@ -46,7 +46,7 @@ async function createOwnerState(label: string) {
 }
 
 async function gather(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   dispatcher: ReturnType<typeof createReplyDispatcher>,
   resources: DisposableStack,
 ) {
@@ -183,8 +183,8 @@ it.each([
 );
 
 it("reads the command target in a worker and preserves missing-target lookup facts", async () => {
-  state = await createAurotroneTestState({ label: "dispatch-entry-worker" });
-  const cfg: AurotroneConfig = {
+  state = await createMaxTestState({ label: "dispatch-entry-worker" });
+  const cfg: MaxConfig = {
     agents: { ownership: "explicit", entries: { main: {}, work: {} } },
   };
   await state.writeConfig(cfg);
@@ -219,7 +219,7 @@ it("reads the command target in a worker and preserves missing-target lookup fac
 });
 
 it("does not turn revoked dispatch authority into a missing-entry fallback", async () => {
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   const ctx = buildTestCtx({ SessionKey: "agent:main:revoked" });
   const refusal = new Error("dispatch owner retired");
   let current = true;

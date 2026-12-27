@@ -1,5 +1,5 @@
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
-import { type FastMode, normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
+import { type FastMode, normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -16,7 +16,7 @@ import {
   resolveSubagentConfiguredModelSelection,
 } from "../agents/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSubagentSessionKey } from "../routing/session-key.js";
 import { shouldPreserveSessionAuthProfileOverride } from "../sessions/auth-profile-preservation.js";
 import { ADMIN_SCOPE } from "./operator-scopes.js";
@@ -82,7 +82,7 @@ export function sessionCreatePolicyAdoptionError(
 
 async function existingSessionSelectionWouldChange(params: {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   catalogModel?: string;
   defaultModel: string | undefined;
   defaultProvider: string;

@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { cancelBackgroundExecSession } from "../../agents/bash-process-control.js";
 import {
@@ -13,7 +13,7 @@ import { createBashSandboxConfig } from "../../agents/bash-tools.shared.js";
 import { resolveSandboxRuntimeStatusAsync } from "../../agents/sandbox/runtime-status.js";
 import { isCommandFlagEnabled } from "../../config/commands.flags.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { setReplyPayloadMetadata } from "../reply-payload.js";
@@ -103,7 +103,7 @@ function getScopedSession(scopeKey: string, sessionId: string) {
 
 export async function handleBashChatCommand(params: {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey: string;
   sessionEntry?: SessionEntry;
@@ -116,7 +116,7 @@ export async function handleBashChatCommand(params: {
     return buildDisabledCommandReply({
       label: "bash",
       configKey: "bash",
-      docsUrl: "https://docs.aurotrone.ai/tools/slash-commands#configuration",
+      docsUrl: "https://docs.max.ai/tools/slash-commands#configuration",
     });
   }
 

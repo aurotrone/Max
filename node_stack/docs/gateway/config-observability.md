@@ -34,7 +34,7 @@ error text. Message rows do not store raw platform account, conversation,
 message, and target ids. Run/tool session keys remain available for correlation
 and can themselves contain platform account or peer ids. Records
 expire after 30 days and the ledger is capped at 100,000 rows. Query them with
-[`aurotrone audit`](/cli/audit) or the
+[`max audit`](/cli/audit) or the
 [`audit.activity.list`](/gateway/protocol/ledgers#audit-ledger-rpc) Gateway RPC. See
 [Audit history](/gateway/audit) for the full data model, privacy semantics,
 and coverage limits.
@@ -47,7 +47,7 @@ and coverage limits.
 - `executionIdentity`: retain bounded attribution context for exact execution
   inspection (default: `false`). This privacy-sensitive metadata is disabled
   on fresh installs and upgrades. Collection requires `enabled: true`; use
-  `aurotrone config set logging.audit.executionIdentity true` to enable it for
+  `max config set logging.audit.executionIdentity true` to enable it for
   newly admitted runs. There is no environment-variable alias.
 - `messages`: message metadata scope (default: `"off"`). `"direct"` records
   known direct conversations only. `"all"` also records group, channel, and
@@ -56,13 +56,13 @@ and coverage limits.
   available. These are correlation aids rather than anonymization; the state
   database stores the derivation key, but RPC and CLI exports do not.
 - `profileChanges`: record committed Gateway display-name changes in
-  [admin-only change history](/cli/aurotrone#change-history) (default: `false`).
+  [admin-only change history](/cli/max#change-history) (default: `false`).
   Requires `enabled: true`. Records contain the affected profile ID and the
   authenticated requester profile ID when known, never the old or new name.
 
 A root-level `audit` block is retired; the current path is `logging.audit`.
 The root config object is strict, so an old top-level `audit` block is rejected.
-Run [`aurotrone doctor --fix`](/cli/doctor) to move it to `logging.audit`.
+Run [`max doctor --fix`](/cli/doctor) to move it to `logging.audit`.
 
 These settings apply to subsequent activity. Accepted writes still drain,
 and retained records remain readable within their existing bounds. Enabling collection
@@ -81,7 +81,7 @@ writer is best-effort, not a lossless compliance archive.
 {
   logging: {
     level: "info",
-    file: "~/.aurotrone/logs/aurotrone.log",
+    file: "~/.max/logs/max.log",
     consoleLevel: "info",
     consoleStyle: "pretty", // pretty | json
     redactPatterns: ["\\bTOKEN\\b\\s*[=:]\\s*([\"']?)([^\\s\"']+)\\1"],
@@ -89,14 +89,14 @@ writer is best-effort, not a lossless compliance archive.
 }
 ```
 
-- Default log file: `<stateDir>/logs/aurotrone-YYYY-MM-DD.log`; named profiles use their own state directory and `aurotrone-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), Aurotrone uses `tmp/aurotrone-<uid>` under the same state directory, or `tmp/aurotrone` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
+- Default log file: `<stateDir>/logs/max-YYYY-MM-DD.log`; named profiles use their own state directory and `max-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), Max uses `tmp/max-<uid>` under the same state directory, or `tmp/max` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
 - Set `logging.file` for a stable path.
 - `consoleLevel` bumps to `debug` when `--verbose`.
-- `consoleStyle`: `"pretty"` or `"json"`. The earlier `"compact"` value is retired; [`aurotrone doctor --fix`](/cli/doctor) maps it to `"pretty"`.
-- `maxFileBytes`: maximum active log file size in bytes before rotation (positive integer; default: `104857600` = 100 MB). Aurotrone keeps up to five numbered archives beside the active file.
+- `consoleStyle`: `"pretty"` or `"json"`. The earlier `"compact"` value is retired; [`max doctor --fix`](/cli/doctor) maps it to `"pretty"`.
+- `maxFileBytes`: maximum active log file size in bytes before rotation (positive integer; default: `104857600` = 100 MB). Max keeps up to five numbered archives beside the active file.
 - File logs store raw records with owner-only (`0600`) permissions. Direct file reads bypass redaction; protect them like the agent/state databases.
 - `redactPatterns`: regexes for best-effort masking of console output, log tails, diagnostic exports, and OTLP log records. Setting this **replaces** only the default string regex list for log output. Built-in form-body, structured auth-header, and bare AWS key protections always apply. Diagnostic helpers merge your patterns with the default string list. Tool arguments, tool results, and session transcript text are not secret-masked.
-- Egress log and diagnostic redaction is always on and is no longer configurable. [`aurotrone doctor --fix`](/cli/doctor) removes the retired switch from older config files. Configuration snapshots, audit output, command-line diagnostics, and credential-bearing URLs retain their masking.
+- Egress log and diagnostic redaction is always on and is no longer configurable. [`max doctor --fix`](/cli/doctor) removes the retired switch from older config files. Configuration snapshots, audit output, command-line diagnostics, and credential-bearing URLs retain their masking.
 
 ---
 
@@ -116,7 +116,7 @@ writer is best-effort, not a lossless compliance archive.
       logsEndpoint: "https://logs.example.com/v1/logs",
       protocol: "http/protobuf",
       headers: { "x-tenant-id": "my-org" },
-      serviceName: "aurotrone-gateway",
+      serviceName: "max-gateway",
       traces: true,
       metrics: true,
       logs: false,
@@ -138,7 +138,7 @@ writer is best-effort, not a lossless compliance archive.
 - `otel.enabled`: enables the OpenTelemetry export pipeline (default: `false`). For the full configuration, signal catalog, and privacy model, see [OpenTelemetry export](/gateway/opentelemetry).
 - `otel.endpoint`: collector URL for OTel export.
 - `otel.tracesEndpoint` / `otel.metricsEndpoint` / `otel.logsEndpoint`: optional signal-specific OTLP endpoints. When set, they override `otel.endpoint` for that signal only.
-- `otel.protocol`: `"http/protobuf"` (default). gRPC export is retired; run [`aurotrone doctor --fix`](/cli/doctor) to repair a persisted legacy value or get source-specific manual-edit guidance.
+- `otel.protocol`: `"http/protobuf"` (default). gRPC export is retired; run [`max doctor --fix`](/cli/doctor) to repair a persisted legacy value or get source-specific manual-edit guidance.
 - `otel.headers`: extra HTTP request headers sent with OTel export requests.
 - `otel.serviceName`: service name for resource attributes.
 - `otel.traces` / `otel.metrics` / `otel.logs`: enable trace, metrics, or log export.
@@ -146,8 +146,8 @@ writer is best-effort, not a lossless compliance archive.
 - `otel.sampleRate`: trace sampling rate `0`-`1`.
 - `otel.flushIntervalMs`: periodic telemetry flush interval in ms.
 - `otel.captureContent`: opt-in content capture for OTEL span attributes. Defaults to off. `true` captures non-system visible message, tool, and tool-definition content plus OTLP log bodies; provider-internal thinking payloads remain excluded.
-- `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`: environment toggle for latest experimental GenAI inference span shape, including `{gen_ai.operation.name} {gen_ai.request.model}` span names, `CLIENT` span kind, and `gen_ai.provider.name` instead of legacy `gen_ai.system`. By default spans keep `aurotrone.model.call` and `gen_ai.system` for compatibility; GenAI metrics use bounded semantic attributes.
-- `AUROTRONE_OTEL_PRELOADED=1`: environment toggle for hosts that already registered a global OpenTelemetry SDK. Aurotrone then skips plugin-owned SDK startup/shutdown while keeping diagnostic listeners active.
+- `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`: environment toggle for latest experimental GenAI inference span shape, including `{gen_ai.operation.name} {gen_ai.request.model}` span names, `CLIENT` span kind, and `gen_ai.provider.name` instead of legacy `gen_ai.system`. By default spans keep `max.model.call` and `gen_ai.system` for compatibility; GenAI metrics use bounded semantic attributes.
+- `MAX_OTEL_PRELOADED=1`: environment toggle for hosts that already registered a global OpenTelemetry SDK. Max then skips plugin-owned SDK startup/shutdown while keeping diagnostic listeners active.
 - `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`: signal-specific endpoint env vars used when the matching config key is unset.
 - `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL`, `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`, and `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL`: signal-specific protocol fallbacks used when `otel.protocol` is unset. Each overrides `OTEL_EXPORTER_OTLP_PROTOCOL` for its signal.
 - `OTEL_EXPORTER_OTLP_PROTOCOL`: shared protocol fallback used when neither `otel.protocol` nor the matching signal-specific variable is set. Only `http/protobuf` is supported. Protocol validation is isolated per signal, so an unsupported resolved value disables that signal's OTLP exporter without blocking supported sibling signals. Doctor does not rewrite environment variables.
@@ -167,10 +167,10 @@ writer is best-effort, not a lossless compliance archive.
 ```
 
 - `enabled`: include public configured channel and provider names, plugin inventory names and count, and a retained session-creation count in the existing daily update-check request (default: `false`). These fields do not measure per-plugin usage or active sessions. Interactive setup can offer an explicit opt-in with **No thanks** selected by default; non-interactive setup does not enable it automatically but can retain an explicitly enabled preference. `DO_NOT_TRACK=1` or `DO_NOT_TRACK=true` always disables feature statistics without disabling the update check.
-- Update outcomes are on by default under `update.checkOnStart` and the automatic update-request controls, independently of `telemetry.enabled` and `DO_NOT_TRACK`. Set `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1` to stop both daily checks and outcome reports. See [update outcomes](/gateway/telemetry#update-outcomes) for fields, local limits, CI/Nix suppression, and coverage gaps.
+- Update outcomes are on by default under `update.checkOnStart` and the automatic update-request controls, independently of `telemetry.enabled` and `DO_NOT_TRACK`. Set `update.checkOnStart: false` or `MAX_NO_AUTO_UPDATE=1` to stop both daily checks and outcome reports. See [update outcomes](/gateway/telemetry#update-outcomes) for fields, local limits, CI/Nix suppression, and coverage gaps.
 - `consentedAt`: ISO timestamp recording when the operator accepted or declined feature statistics. Prevents interactive setup from asking again.
-- `aurotrone telemetry show` previews the request using the CLI process's current context, which can differ from the running Gateway; `aurotrone telemetry on` and `aurotrone telemetry off` update the preference and consent timestamp.
-- `AUROTRONE_TELEMETRY_ENDPOINT`: optional full endpoint URL for testing or a self-hosted service. Defaults to `https://telemetry.aurotrone.ai/api/latest-version`.
+- `max telemetry show` previews the request using the CLI process's current context, which can differ from the running Gateway; `max telemetry on` and `max telemetry off` update the preference and consent timestamp.
+- `MAX_TELEMETRY_ENDPOINT`: optional full endpoint URL for testing or a self-hosted service. Defaults to `https://telemetry.max.ai/api/latest-version`.
 
 See [Usage telemetry and update checks](/gateway/telemetry) for the complete payload, privacy guarantees, and all opt-out controls.
 

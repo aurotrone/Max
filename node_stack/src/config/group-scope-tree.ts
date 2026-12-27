@@ -1,8 +1,8 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { ChannelId } from "../channels/plugins/channel-id.types.js";
 import { resolveChannelGroups } from "./channel-groups.js";
 import { resolveToolsBySender, type GroupToolPolicySender } from "./tools-by-sender.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import type { GroupToolPolicyBySenderConfig, GroupToolPolicyConfig } from "./types.tools.js";
 
 export type ScopeNode = {
@@ -26,7 +26,7 @@ export function scopeKey(...segments: Array<readonly [prefix: string, value: str
 }
 
 export function buildChannelGroupsScopeTree(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channel: ChannelId,
   accountId?: string | null,
 ): ScopeTree {

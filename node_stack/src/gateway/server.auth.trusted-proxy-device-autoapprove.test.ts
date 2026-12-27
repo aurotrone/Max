@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.js";
@@ -37,7 +37,7 @@ import { loggingState } from "../logging/state.js";
 import { resolveGatewayClientPlatformIdentity } from "../shared/gateway-client-platform.js";
 import * as profileAuthority from "../state/user-channel-identity-operations.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { CONTROL_UI_OPERATOR_SCOPES } from "./control-ui-bootstrap-contract.js";
 import { verifyHttpOperatorDeviceToken } from "./http-operator-device-token.js";
@@ -133,12 +133,12 @@ const TRUSTED_PROXY_HEADERS = {
 function trustedProxyHeaders(declaredScopes?: string): Record<string, string> {
   return {
     ...TRUSTED_PROXY_HEADERS,
-    ...(declaredScopes === undefined ? {} : { "x-aurotrone-scopes": declaredScopes }),
+    ...(declaredScopes === undefined ? {} : { "x-max-scopes": declaredScopes }),
   };
 }
 
 function deviceIdentityPath(label: string): string {
-  return makeIdentityPath(`aurotrone-${label}-${randomUUID()}.sqlite`);
+  return makeIdentityPath(`max-${label}-${randomUUID()}.sqlite`);
 }
 
 async function writeGatewayAuthConfig(params: {
@@ -320,7 +320,7 @@ async function connectBrowserWithoutScopes(params: {
 describe("trusted-proxy operator device auto-approval", () => {
   test("restart health reuses the service profile's paired identity without proxy credentials", async () => {
     await writeGatewayAuthConfig({ mode: "trusted-proxy" });
-    await withAurotroneTestState({ applyEnv: false }, async (clientState) => {
+    await withMaxTestState({ applyEnv: false }, async (clientState) => {
       const env = clientState.env;
       const identity = loadOrCreateDeviceIdentity({ env });
       const deviceAuth = { env, deviceId: identity.deviceId, role: "operator" };

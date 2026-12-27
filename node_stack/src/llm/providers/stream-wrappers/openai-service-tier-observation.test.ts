@@ -1,5 +1,5 @@
-import { responsesServiceTierObserver } from "@aurotrone/ai/internal/openai";
-import { createAssistantMessageEventStream, type StreamFn } from "@aurotrone/llm-core";
+import { responsesServiceTierObserver } from "@max/ai/internal/openai";
+import { createAssistantMessageEventStream, type StreamFn } from "@max/llm-core";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { createOpenAIResponsesTransportStreamFn } from "../../../../packages/ai/src/transports/openai-responses-client.js";
 import { makeProviderModelFixture } from "../../../agents/test-helpers/provider-model-fixture.js";

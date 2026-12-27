@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import type { CommandsListResult } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { registerProjectRegistry } from "../../projects/project-registry.js";
 import { writeSkill } from "../../skills/test-support/e2e-test-helpers.js";
 import { registerNodeSkillWorkspace } from "../../skills/test-support/node-skill-workspace.js";
@@ -17,7 +17,7 @@ function putSkill(root: string, name: string, description = name) {
   return writeSkill({ dir: path.join(root, name), name, description });
 }
 
-function agentConfig(workspace: string, main: Record<string, unknown> = {}): AurotroneConfig {
+function agentConfig(workspace: string, main: Record<string, unknown> = {}): MaxConfig {
   return {
     plugins: { enabled: false },
     skills: { allowBundled: [] },
@@ -29,15 +29,15 @@ function withSkillState(run: (root: string) => Promise<void>) {
   return withProjectState(async (state) => {
     const bundled = path.join(state.root, "bundled");
     await fs.mkdir(bundled);
-    await withEnvAsync({ AUROTRONE_BUNDLED_SKILLS_DIR: bundled }, () => run(state.root));
+    await withEnvAsync({ MAX_BUNDLED_SKILLS_DIR: bundled }, () => run(state.root));
   });
 }
 
 async function listCommands(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   params: Record<string, unknown>,
   scopes = CREATOR_SCOPES,
-  getRuntimeConfig: () => AurotroneConfig = () => cfg,
+  getRuntimeConfig: () => MaxConfig = () => cfg,
 ) {
   let result: { ok: boolean; payload?: unknown; error?: { code?: string } } | undefined;
   await commandsHandlers["commands.list"]!({
@@ -124,8 +124,8 @@ test("restricted creators preview project skills only from public repositories",
     await putSkill(path.join(workspace, "skills"), "agent-fixture");
     const projects: Record<string, string> = {};
     for (const [kind, name] of [
-      ["public", "aurotrone/project-skills-public"],
-      ["private", "aurotrone/project-skills-private"],
+      ["public", "max/project-skills-public"],
+      ["private", "max/project-skills-private"],
     ] as const) {
       const repo = await initializeRepository(root, kind, `https://github.com/${name}.git`);
       await putSkill(path.join(repo, "skills"), `${kind}-fixture`);
@@ -136,7 +136,7 @@ test("restricted creators preview project skills only from public repositories",
     });
     const fetchImpl = vi.fn<typeof fetch>(async (input) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      const visibility = url.endsWith("/repos/aurotrone/project-skills-public")
+      const visibility = url.endsWith("/repos/max/project-skills-public")
         ? "public"
         : "private";
       return new Response(JSON.stringify({ visibility }), {
@@ -170,7 +170,7 @@ test.each([
   ["cursor", ".cursor/commands"],
   ["cursor", "commands"],
 ])("%s bundle commands in %s are slash-only", async (format, commandRoot) => {
-  await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, () =>
+  await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, () =>
     withSkillState(async (root) => {
       const workspace = path.join(root, "workspace");
       const bundle = path.join(root, "bundle");

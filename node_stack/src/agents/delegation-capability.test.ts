@@ -124,7 +124,7 @@ describe("delegation capability", () => {
     const tools = [
       "sessions_spawn",
       "sessions_send",
-      "aurotrone",
+      "max",
       "llm-task",
       "codex_session_send",
       "message",

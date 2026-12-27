@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateToolCall, type Model } from "aurotrone/plugin-sdk/llm";
+import { validateToolCall, type Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import { createAppleFmNative } from "./native.js";
 import { createAppleFmStream } from "./stream.js";
 
 const live =
-  process.env.AUROTRONE_LIVE_TEST === "1" &&
+  process.env.MAX_LIVE_TEST === "1" &&
   process.platform === "darwin" &&
   process.arch === "arm64";
 
@@ -18,7 +18,7 @@ it.runIf(live)(
   async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), "apple-fm-live-"));
     const native = createAppleFmNative(fileURLToPath(new URL(".", import.meta.url)));
-    const options = { env: { ...process.env, AUROTRONE_STATE_DIR: directory } };
+    const options = { env: { ...process.env, MAX_STATE_DIR: directory } };
     const tool = {
       name: "setup",
       description: "Open the requested channel setup form.",

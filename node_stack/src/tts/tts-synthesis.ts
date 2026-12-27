@@ -1,5 +1,5 @@
 import { resolveChannelTtsVoiceDelivery } from "../channels/plugins/tts-capabilities.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { logVerbose } from "../globals.js";
 import { transcodeAudioBuffer } from "../media/audio-transcode.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
@@ -20,7 +20,7 @@ import {
 
 export type TtsAudioPersistence = (params: {
   audioBuffer: Buffer;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   fileExtension: string;
   outputFormat?: string;
   signal?: AbortSignal;
@@ -123,7 +123,7 @@ export async function textToSpeechCore(
 
 type SpeechSynthesisParams = {
   text: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prefsPath?: string;
   channel?: string;
   overrides?: TtsDirectiveOverrides;

@@ -109,12 +109,12 @@ describe("cua-computer browser actions", () => {
     await computer.send("browser_prepare", {
       windowRef,
       profile: "isolated_named",
-      profileName: "aurotrone-test",
+      profileName: "max-test",
     });
     checkCall("browser_prepare", {
       pid: 4242,
       allow_launch: true,
-      profile: { mode: "isolated_named", name: "aurotrone-test" },
+      profile: { mode: "isolated_named", name: "max-test" },
     });
     const boundJson = await computer.send("get_browser_state", { windowRef });
     checkCall("get_browser_state", { pid: 4242, window_id: 99 });
@@ -196,8 +196,8 @@ describe("cua-computer browser actions", () => {
     const download = JSON.parse(downloadJson) as {
       details: { fileResourceHandles: string[]; resourceHandle: string };
     };
-    expect(download.details.resourceHandle).toMatch(/^aurotrone:computer-resource:v1:/u);
-    expect(download.details.fileResourceHandles[0]).toMatch(/^aurotrone:computer-resource:v1:/u);
+    expect(download.details.resourceHandle).toMatch(/^max:computer-resource:v1:/u);
+    expect(download.details.fileResourceHandles[0]).toMatch(/^max:computer-resource:v1:/u);
     await act(
       "browser_set_input_files",
       { elementRef: second, resourceHandles: download.details.fileResourceHandles },

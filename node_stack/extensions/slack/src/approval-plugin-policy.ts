@@ -1,8 +1,8 @@
-import type { PluginApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginApprovalRequest } from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export function resolvePluginApprovalSlackApprovers(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   request: PluginApprovalRequest,
 ): readonly string[] | undefined {
   const policy = cfg.approvals?.plugin?.slack;

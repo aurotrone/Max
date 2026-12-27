@@ -12,7 +12,7 @@ import type {
 import type { AdmittedRunInvocationAuthority } from "../../agents/admitted-run-operator-authority.types.js";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import type { CliDeps } from "../../cli/deps.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { AgentRunDelegatedAuthority } from "../../infra/agent-run-authority.types.js";
 import type { DiffReadTiming } from "../../infra/diff-read-timing.js";
 import type { ExecApprovalRequest, ExecApprovalResolved } from "../../infra/exec-approvals.js";
@@ -185,13 +185,13 @@ type GatewayKernelContext = {
   configRevisionProjector: GatewayConfigRevisionProjector;
   cron: GatewayCronServiceContract;
   cronStorePath: string;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   isSessionOrchestrator?: (agentId: string) => boolean;
   agentDatabaseStartup?: import("../../state/agent-database-preparation-context.js").AgentDatabasePreparation;
   restartResumeWindows?: import("../../infra/gateway-boot-lifecycle.js").GatewayRestartResumeWindows;
   restartLoopBreakerTripped?: boolean;
   channelAdmissionAudit?: import("../../channels/message-access/admission-evidence.js").ChannelAdmissionAudit;
-  getCommittedRuntimeConfig?: () => AurotroneConfig;
+  getCommittedRuntimeConfig?: () => MaxConfig;
   sessionRowProjectionOwner?: object;
   ensureSessionRowProjection?: () => Promise<void>;
   isConfigReloadSettled: () => boolean;
@@ -289,8 +289,8 @@ type GatewayKernelContext = {
     connId?: string;
   }) => SessionMutationTarget[] | undefined;
   enforceSharedGatewayAuthGenerationForConfigWrite?: (
-    nextConfig: AurotroneConfig,
-    previousConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
+    previousConfig: MaxConfig,
   ) => void;
   nodeRegistry: NodeRegistry;
   agentRunSeq: Map<string, number>;
@@ -385,7 +385,7 @@ type GatewayResidentBridgeContext = {
   }) => Promise<HealthSummary>;
   workerEnvironmentService?: WorkerEnvironmentServiceContract;
   hostDesktopService?: import("../desktop/host-source.js").HostDesktopService;
-  aurotroneIdService?: import("../aurotrone-id/service.js").AurotroneIdService;
+  maxIdService?: import("../max-id/service.js").MaxIdService;
   gatewayComputerService?: import("../desktop/computer-service.js").GatewayComputerService;
   workerSessionPlacementService?: WorkerSessionPlacementReader &
     Partial<WorkerSessionPlacementRetirementService> &
@@ -495,7 +495,7 @@ export type SessionMutationAuthorization = {
   ) => void;
   followRegistration?: (
     target: { sessionKey: string; agentId: string },
-    change: import("../../state/aurotrone-agent-db-contract.js").AgentDatabaseRegistryChange,
+    change: import("../../state/max-agent-db-contract.js").AgentDatabaseRegistryChange,
   ) => void;
   withCurrent?: <T>(consume: () => T) => Promise<T>;
   withPreparedCurrent?: <T>(

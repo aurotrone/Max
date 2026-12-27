@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { createQaGatewayChild, writeJson } from "../../../../extensions/qa-lab/api.js";
 
-type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<MaxConfig["channels"]>["telegram"]>;
 type TelegramAccount = NonNullable<TelegramConfig["accounts"]>[string];
 
 export function telegramProofChannel(
@@ -20,7 +20,7 @@ export function telegramProofChannel(
   };
 }
 
-export function bindTelegramProof(cfg: AurotroneConfig) {
+export function bindTelegramProof(cfg: MaxConfig) {
   cfg.bindings = [
     ...(cfg.bindings ?? []),
     { agentId: "qa", match: { channel: "telegram", accountId: "proof" } },
@@ -70,8 +70,8 @@ export function telegramGatewayOptions({
 }: Omit<GatewayOptions, "repoRoot" | "transport" | "transportBaseUrl" | "controlUiEnabled"> & {
   workspace?: string;
   apiRoot: string;
-  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"];
-  messages?: AurotroneConfig["messages"];
+  telegram: NonNullable<MaxConfig["channels"]>["telegram"];
+  messages?: MaxConfig["messages"];
 }): GatewayOptions {
   return {
     ...options,
@@ -83,7 +83,7 @@ export function telegramGatewayOptions({
     },
     controlUiEnabled: false,
     runtimeEnvPatch: {
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
       TELEGRAM_BOT_TOKEN: undefined,
       ...runtimeEnvPatch,
     },

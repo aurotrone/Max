@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity as identity } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity as identity } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { createNestedToolActivity } from "../sessions/nested-tool-activity.js";
 import { projectChatDisplayMessage } from "./chat-display-projection.js";
@@ -13,11 +13,11 @@ const mainKey = "agent:main:main";
 const message = {
   role: "assistant",
   content: "done",
-  __aurotrone: { transcriptPosition: { source: "untrusted", rawSeq: 0 } },
+  __max: { transcriptPosition: { source: "untrusted", rawSeq: 0 } },
 };
 const project = (raw: unknown, options: Partial<Omit<ProjectionOptions, "message">> = {}) =>
   projectSessionMessagePayload({ message: raw, sessionKey: mainKey, ...options });
-const metadata = (raw: unknown) => asOptionalRecord(asOptionalRecord(raw)?.["__aurotrone"]);
+const metadata = (raw: unknown) => asOptionalRecord(asOptionalRecord(raw)?.["__max"]);
 function projections(raw: unknown, entry: unknown, at: Position, key = mainKey) {
   return [
     projectChatDisplayMessage(projectEntry(entry, 2, at)),
@@ -32,7 +32,7 @@ it.each([false, true])("keeps plugin steering audience-specific (delta=%s)", (hi
     display: false,
     content: "Model instructions: be concise",
     provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-    __aurotrone: {
+    __max: {
       pluginSteering: { pluginId: "reviewer", pluginName: "Reviewer", displayText: "Be concise" },
     },
   };
@@ -56,7 +56,7 @@ it.each([
     stopReason: "error",
     errorMessage: "context exceeded",
     content,
-    __aurotrone: { runId: "recovering-run" },
+    __max: { runId: "recovering-run" },
   };
   const original = structuredClone(raw);
   const result = project(raw);
@@ -64,7 +64,7 @@ it.each([
   expect(Boolean(result.payload)).toBe(!pending);
   expect(result.projectionState).toMatchObject({ assistantErrorPending: true });
   if (result.payload) {
-    for (const key of ["aurotroneRunError", "stopReason", "errorMessage"]) {
+    for (const key of ["maxRunError", "stopReason", "errorMessage"]) {
       expect(result.payload.message).not.toHaveProperty(key);
     }
   }
@@ -99,7 +99,7 @@ it("keeps nested activity ownership distinct from entry deduplication in history
     expect(identity(projected)).toMatchObject(expected);
     expect(metadata(projected)?.transcriptPosition).toEqual(position);
   }
-  expect(activity).not.toHaveProperty("__aurotrone");
+  expect(activity).not.toHaveProperty("__max");
 });
 
 it.each([
@@ -128,13 +128,13 @@ it.each([
       expect(projected).not.toHaveProperty("details");
     }
   }
-  expect(message["__aurotrone"].transcriptPosition.source).toBe("untrusted");
+  expect(message["__max"].transcriptPosition.source).toBe("untrusted");
 });
 
 it.each(["compaction", "reset"])("keeps %s markers in the physical coordinate space", (type) => {
   const run = { runId: "run-compaction", itemId: "item-compaction" };
   const projected = projectEntry(
-    { type, id: "boundary", tokensBefore: 100, tokensAfter: 25, __aurotrone: run },
+    { type, id: "boundary", tokensBefore: 100, tokensAfter: 25, __max: run },
     3,
     position,
   );

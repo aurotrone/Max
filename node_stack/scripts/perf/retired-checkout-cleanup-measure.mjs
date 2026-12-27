@@ -36,7 +36,7 @@ const fixture = await fs.mkdtemp(path.join(root, "retired-checkout-bench-"));
 const targets = Array.from({ length: count }, (_, index) =>
   path.join(
     fixture,
-    `.aurotrone-removing-fixture.00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    `.max-removing-fixture.00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
   ),
 );
 const counters = async () =>

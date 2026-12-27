@@ -30,8 +30,8 @@ if (isMainThread) {
   });
 } else {
   const { root, baseline } = workerData;
-  process.env.AUROTRONE_STATE_DIR = root;
-  process.env.AUROTRONE_HOME = root;
+  process.env.MAX_STATE_DIR = root;
+  process.env.MAX_HOME = root;
   const owner = new URL(
     "../../src/config/sessions/session-accessor.sqlite-message-cut.ts",
     import.meta.url,
@@ -49,17 +49,17 @@ if (isMainThread) {
       },
     });
   }
-  const agent = await import("../../src/state/aurotrone-agent-db.js");
+  const agent = await import("../../src/state/max-agent-db.js");
   const { mutateSqliteSessionAtMessageInTransaction } =
     await import("../../src/config/sessions/session-accessor.sqlite-message-cut.js");
   const { readSessionEntryRow } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   assert(!baseline || overridden);
   const options = { agentId: "main", path: path.join(root, "agent.sqlite"), env: process.env };
-  const database = agent.openAurotroneAgentDatabase(options);
+  const database = agent.openMaxAgentDatabase(options);
   const key = `agent:main:${workerData.key}`;
   const entry = readSessionEntryRow(database, key).entry;
   const rowsBefore = Number(
@@ -110,7 +110,7 @@ if (isMainThread) {
   let outcome;
   active = true;
   try {
-    agent.runAurotroneAgentWriteTransaction(() => {
+    agent.runMaxAgentWriteTransaction(() => {
       outcome = mutateSqliteSessionAtMessageInTransaction(
         database,
         { ...options, sessionKey: key },
@@ -185,7 +185,7 @@ if (isMainThread) {
     },
     [],
   );
-  await agent.closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await agent.closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

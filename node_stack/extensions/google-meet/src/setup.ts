@@ -5,9 +5,9 @@ import {
   createMeetingSetupStatus,
   MeetingPlatformAdapter,
   type MeetingSetupCheck,
-} from "aurotrone/plugin-sdk/meeting-runtime";
-import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/meeting-runtime";
+import { isBlockedHostnameOrIp } from "max/plugin-sdk/ssrf-runtime";
+import { asRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig, GoogleMeetMode, GoogleMeetTransport } from "./config.js";
 
 function resolveUserPath(input: string): string {
@@ -117,8 +117,8 @@ export function getGoogleMeetSetupStatus(
     id: "chrome-profile",
     ok: true,
     message: config.chrome.browserProfile
-      ? "Local Chrome uses the Aurotrone browser profile; chrome.browserProfile is passed to chrome-node hosts"
-      : "Local Chrome uses the Aurotrone browser profile; configure browser.defaultProfile to choose another profile",
+      ? "Local Chrome uses the Max browser profile; chrome.browserProfile is passed to chrome-node hosts"
+      : "Local Chrome uses the Max browser profile; configure browser.defaultProfile to choose another profile",
   });
 
   if (needsChromeRealtimeAudio) {

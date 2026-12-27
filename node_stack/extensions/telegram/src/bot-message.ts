@@ -1,13 +1,13 @@
-import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
-import type { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
-import { bindReplyInputLane } from "aurotrone/plugin-sdk/reply-reference";
-import { danger, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
+import { recordChannelActivity } from "max/plugin-sdk/channel-activity-runtime";
+import type { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import { upsertChannelPairingRequest } from "max/plugin-sdk/conversation-runtime";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { resolveTextChunkLimit } from "max/plugin-sdk/reply-chunking";
+import { bindReplyInputLane } from "max/plugin-sdk/reply-reference";
+import { danger, sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { runDetachedWebhookWork } from "max/plugin-sdk/webhook-request-guards";
 import type {
   RegisterTelegramHandlerParams,
   TelegramTurnAdoptionLifecycle,
@@ -80,7 +80,7 @@ type TelegramMessageProcessorDeps = Omit<
 export function resolveTelegramMessageTurnSettings(params: {
   accountId: string;
   senderId?: string | number;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   telegramCfg: TelegramAccountConfig;
   opts: Pick<TelegramBotOptions, "allowFrom" | "groupAllowFrom" | "replyToMode">;
 }) {

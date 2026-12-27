@@ -96,7 +96,7 @@ function waitForPendingAgentModel(
   model: { provider: string; model: string; harness: string },
   signal: AbortSignal,
 ) {
-  if (model.harness !== "aurotrone" || params.request.thinking === "off") {
+  if (model.harness !== "max" || params.request.thinking === "off") {
     return undefined;
   }
   const owner = getPublishedPreparedModelCatalogOwnerSnapshot({
@@ -123,7 +123,7 @@ function waitForPendingAgentModel(
       findModelInCatalog(owner.modelCatalog.entries, provider, model.model);
     return (
       row?.reasoning === undefined ||
-      (row.nativeRuntime !== undefined && row.nativeRuntime !== "aurotrone")
+      (row.nativeRuntime !== undefined && row.nativeRuntime !== "max")
     );
   };
   if (!pending()) {

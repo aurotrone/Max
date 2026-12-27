@@ -64,13 +64,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   originalProcessArgv = [...process.argv];
   originalProcessTitle = process.title;
-  originalEnv = captureEnv(["NODE_NO_WARNINGS", "AUROTRONE_HIDE_BANNER"]);
+  originalEnv = captureEnv(["NODE_NO_WARNINGS", "MAX_HIDE_BANNER"]);
   originalForceStderr = loggingState.forceConsoleToStderr;
   originalEarlyConsoleRoutingRestore = loggingState.earlyConsoleRoutingRestore;
   loggingState.forceConsoleToStderr = false;
   loggingState.earlyConsoleRoutingRestore = null;
   delete process.env.NODE_NO_WARNINGS;
-  delete process.env.AUROTRONE_HIDE_BANNER;
+  delete process.env.MAX_HIDE_BANNER;
 });
 
 afterEach(() => {
@@ -86,7 +86,7 @@ describe("registerPreActionHooks", () => {
   let preActionHook: Parameters<Command["hook"]>[1] | null = null;
 
   function buildProgram() {
-    const programLocal = new Command().name("aurotrone").enablePositionalOptions();
+    const programLocal = new Command().name("max").enablePositionalOptions();
     registerPreActionCommandFixtures(programLocal);
     const config = programLocal.command("config").option("--section <section>");
     setCommandJsonMode(config.command("set"), "parse-only", ({ argv }) =>
@@ -114,7 +114,7 @@ describe("registerPreActionHooks", () => {
 
   async function runPreAction(command: string, argv = command) {
     const parseArgv = command.split(" ");
-    process.argv = ["node", "aurotrone", ...argv.split(" ")];
+    process.argv = ["node", "max", ...argv.split(" ")];
     const actionCommand = resolveActionCommand(parseArgv);
     if (!preActionHook) {
       throw new Error("missing preAction hook");
@@ -124,7 +124,7 @@ describe("registerPreActionHooks", () => {
 
   async function parse(args: string[]) {
     const parser = buildProgram();
-    process.argv = ["node", "aurotrone", ...args];
+    process.argv = ["node", "max", ...args];
     await parser.parseAsync(process.argv);
   }
 
@@ -240,7 +240,7 @@ describe("registerPreActionHooks", () => {
       return actual;
     });
     try {
-      const parser = new Command().name("aurotrone");
+      const parser = new Command().name("max");
       const action = vi.fn();
       parser
         .command("infer")
@@ -255,7 +255,7 @@ describe("registerPreActionHooks", () => {
       parser.command("plugins").command("install <spec>").action(action);
       registerPreActionHooks(parser, "9.9.9-test");
       const invoke = async (...args: string[]) => {
-        process.argv = ["node", "aurotrone", ...args];
+        process.argv = ["node", "max", ...args];
         await parser.parseAsync(process.argv);
       };
       await invoke("capability", "model", "run", "--local", "--agent", "main", "--prompt-stdin");
@@ -264,11 +264,11 @@ describe("registerPreActionHooks", () => {
       expect(configReadyMock).toHaveBeenCalledOnce();
       expect(installConfigLoaded).not.toHaveBeenCalled();
 
-      const dir = tempDirs.make("aurotrone-install-recovery-");
+      const dir = tempDirs.make("max-install-recovery-");
       writeFixtureJsonSync(path.join(dir, "package.json"), {
-        aurotrone: { install: { allowInvalidConfigRecovery: true } },
+        max: { install: { allowInvalidConfigRecovery: true } },
       });
-      writeFixtureJsonSync(path.join(dir, "aurotrone.plugin.json"), {
+      writeFixtureJsonSync(path.join(dir, "max.plugin.json"), {
         id: "recovery",
         configSchema: { type: "object" },
       });
@@ -284,7 +284,7 @@ describe("registerPreActionHooks", () => {
     { args: ["--prompt=--local", "--gateway"], validationOnly: true },
     { args: ["--prompt", "hello", "--local"], validationOnly: false },
   ])("uses parsed transport for $args", async ({ args, validationOnly }) => {
-    const parseProgram = new Command().name("aurotrone").enablePositionalOptions();
+    const parseProgram = new Command().name("max").enablePositionalOptions();
     const action = vi.fn();
     parseProgram
       .command("infer")
@@ -295,7 +295,7 @@ describe("registerPreActionHooks", () => {
       .option("--gateway", "Force Gateway execution", false)
       .action(action);
     registerPreActionHooks(parseProgram, "9.9.9-test");
-    process.argv = ["node", "aurotrone", "infer", "model", "run", ...args];
+    process.argv = ["node", "max", "infer", "model", "run", ...args];
 
     await parseProgram.parseAsync(process.argv);
 

@@ -17,7 +17,7 @@ const ScreenToolResultSchema = Type.Object(
     pluginInlineView: Type.Optional(
       Type.Object(
         {
-          pluginId: Type.Literal("aurotrone"),
+          pluginId: Type.Literal("max"),
           viewId: Type.Literal("template-review"),
           version: Type.Literal(1),
           payload: Type.Object(
@@ -32,7 +32,7 @@ const ScreenToolResultSchema = Type.Object(
     pluginInlineViewInvocation: Type.Optional(
       Type.Object(
         {
-          pluginId: Type.Literal("aurotrone"),
+          pluginId: Type.Literal("max"),
           toolName: Type.Literal("screen"),
           toolCallId: Type.String(),
         },
@@ -229,7 +229,7 @@ export function createScreenTool(opts: ScreenToolOptions = {}): AnyAgentTool {
             details: {
               ok: true,
               pluginInlineView: {
-                pluginId: "aurotrone",
+                pluginId: "max",
                 viewId: "template-review",
                 version: 1,
                 payload: {
@@ -241,7 +241,7 @@ export function createScreenTool(opts: ScreenToolOptions = {}): AnyAgentTool {
               },
             },
           },
-          "aurotrone",
+          "max",
           "screen",
           _toolCallId,
         );

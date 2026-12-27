@@ -2,7 +2,7 @@
 summary: "Groq setup (auth + model selection + Whisper transcription)"
 title: "Groq"
 read_when:
-  - You want to use Groq with Aurotrone
+  - You want to use Groq with Max
   - You need the API key env var or CLI auth choice
   - You are configuring Whisper audio transcription on Groq
 ---
@@ -15,7 +15,7 @@ for install, auth, and config; Groq-specific values are below.
 | Property               | Value                                                       |
 | ---------------------- | ----------------------------------------------------------- |
 | Provider id            | `groq`                                                      |
-| Package                | `@aurotrone/groq-provider`                                   |
+| Package                | `@max/groq-provider`                                   |
 | Auth env var           | `GROQ_API_KEY` ([get a key](https://console.groq.com/keys)) |
 | API                    | OpenAI-compatible (`openai-completions`)                    |
 | Base URL               | `https://api.groq.com/openai/v1`                            |
@@ -35,7 +35,7 @@ model id works with the `groq/` prefix. See
 - GPT OSS: `/think` levels map to `reasoning_effort` `low`, `medium`, or
   `high`. `/think off` or `/think none` omits `reasoning_effort`.
 - Qwen 3.6 27B: `/think off` or `/think none` sends `reasoning_effort: "none"`;
-  every enabled level sends `"default"`. With reasoning enabled, Aurotrone
+  every enabled level sends `"default"`. With reasoning enabled, Max
   requests `reasoning_format: "parsed"` so reasoning stays in thinking blocks.
 
 See [Thinking modes](/tools/thinking).

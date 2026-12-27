@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { vi } from "vitest";
 import { z } from "zod";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveRuntimeWorkerUrl } from "../runtime-worker-url.js";
 import { logbookPortProvider } from "./logbook-port.js";
 import { teamReportsPortProvider } from "./team-reports-port.js";
@@ -13,15 +13,15 @@ export async function createTeamReportsPortFixture(root: string, sourceRoot: str
   const artifact = resolveRuntimeWorkerUrl(updatePreflightTeamReportsEntrypoint);
   await fs.mkdir(root, { recursive: true });
   await fs.copyFile(
-    path.join(sourceRoot, "aurotrone.plugin.json"),
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(sourceRoot, "max.plugin.json"),
+    path.join(root, "max.plugin.json"),
   );
   const manifest = z
     .looseObject({
-      aurotrone: z.looseObject({ extensions: z.array(z.string()) }),
+      max: z.looseObject({ extensions: z.array(z.string()) }),
     })
     .parse(JSON.parse(await fs.readFile(path.join(sourceRoot, "package.json"), "utf8")));
-  manifest.aurotrone.extensions = ["./index.js"];
+  manifest.max.extensions = ["./index.js"];
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify(manifest));
   await fs.writeFile(path.join(root, "index.js"), "export default {};\n");
   await fs.writeFile(
@@ -32,15 +32,15 @@ export async function createTeamReportsPortFixture(root: string, sourceRoot: str
 }
 
 export async function activateUpdatePostgresPluginFixtures(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   bundledRoot: string,
 ) {
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
-  env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "0";
-  env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", env.AUROTRONE_DISABLE_BUNDLED_PLUGINS);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", env.AUROTRONE_BUNDLED_PLUGINS_DIR);
+  await fs.writeFile(env.MAX_CONFIG_PATH!, JSON.stringify(config));
+  env.MAX_DISABLE_BUNDLED_PLUGINS = "0";
+  env.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", env.MAX_DISABLE_BUNDLED_PLUGINS);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", env.MAX_BUNDLED_PLUGINS_DIR);
 }
 
 export const updatePostgresFamilies = [

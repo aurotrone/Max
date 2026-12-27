@@ -3,8 +3,8 @@ import { channel } from "node:diagnostics_channel";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ViteDevServer } from "vite";
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../../../src/config/sessions/session-accessor.ts";
@@ -22,9 +22,9 @@ import type { RepositoryGitHubPublicationRow } from "../../../src/state/github-p
 import { setUserProfileRole } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../src/test-utils/aurotrone-test-state.ts";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { cleanupSessionStateForTest } from "../../../src/test-utils/session-state-cleanup.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
@@ -42,17 +42,17 @@ const parentKey = "agent:main:task-pr-parent";
 const selectedKey = "agent:main:release-planning";
 const viewerEmail = "task-pr-viewer@example.test";
 const numbers = [176407, 176403, 176410];
-const repository = "aurotrone/aurotrone";
+const repository = "max/Max";
 const branch = "proof/coordination-no-published-pr";
 const execFileAsync = promisify(execFile);
-const live = process.env.AUROTRONE_TASK_PR_LIVE_GITHUB === "1";
+const live = process.env.MAX_TASK_PR_LIVE_GITHUB === "1";
 const foregroundReadinessTimeoutMs = 30_000;
 const suite = createControlUiE2eSuite({
   name: "Delegated task PRs through a real Gateway",
   startServerBeforeBrowser: true,
 });
 
-async function seedTask(state: AurotroneTestState, profileId: string) {
+async function seedTask(state: MaxTestState, profileId: string) {
   let publishLastReceipt = () => {};
   const createdActor = { type: "human", source: "profile", id: profileId } as const;
   replaceSessionEntrySync(
@@ -167,7 +167,7 @@ async function seedTask(state: AurotroneTestState, profileId: string) {
 
 suite.define(() => {
   it("shows three persisted descendant PRs while keeping the parent branch unpublished", async (test) => {
-    let state: AurotroneTestState | undefined;
+    let state: MaxTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let restoreFetch: (() => void) | undefined;
@@ -177,7 +177,7 @@ suite.define(() => {
       ["pull-request.branch-comparison", "Comparison"],
       ["pull-request.branch-facts", "BranchFacts"],
     ].map(([type, label]) => ({ type, label, count: 0, errors: 0, elapsedMs: 0 }));
-    const gitOperationChannel = channel("aurotrone.git.operation");
+    const gitOperationChannel = channel("max.git.operation");
     const recordGitOperation = (message: unknown) => {
       if (!isRecord(message) || typeof message.operation !== "string") {
         return;
@@ -200,14 +200,14 @@ suite.define(() => {
     await suite.runScenario(test, {
       retainedState: () => state?.root,
       async run() {
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "task-pr-live",
           layout: "home",
           env: {
             GH_TOKEN: undefined,
             GITHUB_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
             ...deviceGatewayEnv,
           },
         });
@@ -270,7 +270,7 @@ suite.define(() => {
               const number = Number(url.pathname.split("/").at(-1));
               if (
                 url.pathname === "/repos/" + repository + "/pulls" &&
-                url.searchParams.get("head") === "aurotrone:" + branch
+                url.searchParams.get("head") === "max:" + branch
               ) {
                 return Response.json([]);
               }
@@ -285,7 +285,7 @@ suite.define(() => {
                 draft: false,
                 merged_at: merged ? "2026-11-01T00:00:00Z" : null,
                 head: { ref: "proof/repair-" + numbers.indexOf(number), sha: "a".repeat(40) },
-                base: { ref: "main", repo: { name: "aurotrone", owner: { login: "aurotrone" } } },
+                base: { ref: "main", repo: { name: "max", owner: { login: "max" } } },
                 additions: 12,
                 deletions: 3,
                 changed_files: 2,
@@ -328,9 +328,9 @@ suite.define(() => {
             },
             async ({ page }) => {
               await page.addInitScript(() => {
-                localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]");
+                localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]");
                 localStorage.setItem(
-                  "aurotrone:control-ui:community-invite:v3",
+                  "max:control-ui:community-invite:v3",
                   JSON.stringify({ dismissedAtMs: 1770000000000 }),
                 );
               });
@@ -404,7 +404,7 @@ suite.define(() => {
               url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
               await page.goto(url.href);
               await page
-                .locator("aurotrone-gateway-url-confirmation")
+                .locator("max-gateway-url-confirmation")
                 .getByRole("button", { name: "Switch to " + browserGatewayUrl.host, exact: true })
                 .click();
               await waitForControlUiRoute(page, { routeId: "chat" });
@@ -571,7 +571,7 @@ suite.define(() => {
                 throw error;
               } finally {
                 await activate();
-                if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+                if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
                   const frame = await takeControlUiScreenshotFrame(
                     page,
                     card,
@@ -593,13 +593,13 @@ suite.define(() => {
               { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" },
               async ({ page }) => {
                 await page.addInitScript(() =>
-                  localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]"),
+                  localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]"),
                 );
                 const url = new URL(controlUiSessionUrl(suite.server.baseUrl, selectedKey));
                 url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
                 await page.goto(url.href);
                 await page
-                  .locator("aurotrone-gateway-url-confirmation")
+                  .locator("max-gateway-url-confirmation")
                   .getByRole("button", { name: "Switch to " + browserGatewayUrl.host, exact: true })
                   .click();
                 await waitForControlUiRoute(page, { routeId: "chat" });
@@ -635,7 +635,7 @@ suite.define(() => {
   });
 
   it("enforces viewer receipt scope, descendant privacy, and grant revocation at the socket", async (test) => {
-    let state: AurotroneTestState | undefined;
+    let state: MaxTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let restoreFetch: (() => void) | undefined;
@@ -678,14 +678,14 @@ suite.define(() => {
     await suite.runScenario(test, {
       retainedState: () => state?.root,
       async run(signal) {
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "task-pr-authority",
           layout: "home",
           env: {
             GH_TOKEN: undefined,
             GITHUB_TOKEN: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
             ...deviceGatewayEnv,
           },
         });
@@ -862,7 +862,7 @@ suite.define(() => {
             {
               url: url.href,
               origin,
-              clientName: "aurotrone-control-ui",
+              clientName: "max-control-ui",
               mode: "webchat",
               role: "operator",
               scopes: [admin ? "operator.admin" : "operator.read"],

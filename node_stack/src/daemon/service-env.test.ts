@@ -129,24 +129,24 @@ describe("service PATH", () => {
 describe("service environment", () => {
   it("preserves config write protection without enabling Nix mode", () => {
     const env = serviceEnv(
-      { AUROTRONE_CONFIG_READONLY: "1", AUROTRONE_CONFIG_READONLY_NOTICE: "Edit the deployment." },
+      { MAX_CONFIG_READONLY: "1", MAX_CONFIG_READONLY_NOTICE: "Edit the deployment." },
       { platform: "linux" },
     );
     expect([resolveIsConfigReadOnly(env), resolveIsNixMode(env)]).toEqual([true, false]);
-    expect(env.AUROTRONE_CONFIG_READONLY_NOTICE).toBe("Edit the deployment.");
+    expect(env.MAX_CONFIG_READONLY_NOTICE).toBe("Edit the deployment.");
   });
   it.each([
     ["TMPDIR", "/tmp/service/", "/tmp/service/"],
-    ["AUROTRONE_PROXY_URL", " http://127.0.0.1:3128 ", "http://127.0.0.1:3128"],
-    ["AUROTRONE_SYSTEMD_UNIT", "maintenance", "maintenance.service"],
-    ["AUROTRONE_SYSTEMD_UNIT", "maintenance.service", "maintenance.service"],
+    ["MAX_PROXY_URL", " http://127.0.0.1:3128 ", "http://127.0.0.1:3128"],
+    ["MAX_SYSTEMD_UNIT", "maintenance", "maintenance.service"],
+    ["MAX_SYSTEMD_UNIT", "maintenance.service", "maintenance.service"],
   ])("normalizes %s=%s", (key, input, value) => {
-    expect(serviceEnv({ AUROTRONE_PROFILE: "work", [key]: input }, { platform: "linux" })[key]).toBe(
+    expect(serviceEnv({ MAX_PROFILE: "work", [key]: input }, { platform: "linux" })[key]).toBe(
       value,
     );
   });
   it("leaves TMPDIR unset on Linux when the installer has none", () => {
-    const env = serviceEnv({ AUROTRONE_PROFILE: "work" }, { platform: "linux" });
+    const env = serviceEnv({ MAX_PROFILE: "work" }, { platform: "linux" });
     expect(env.TMPDIR).toBeUndefined();
   });
   it.each([" ", ""])("treats a blank Linux TMPDIR (%j) as unset", (value) => {
@@ -156,19 +156,19 @@ describe("service environment", () => {
     expect(serviceEnv({ TMPDIR: " /var/tmp " }, { platform: "linux" }).TMPDIR).toBe("/var/tmp");
   });
   it("keeps the macOS state-dir TMPDIR", () => {
-    const env = { HOME: "/Users/u", AUROTRONE_STATE_DIR: "/Users/u/.aurotrone-work" };
+    const env = { HOME: "/Users/u", MAX_STATE_DIR: "/Users/u/.max-work" };
     expect(serviceEnv(env, { platform: "darwin" }).TMPDIR).toBe(
-      path.join("/Users/u/.aurotrone-work", "tmp"),
+      path.join("/Users/u/.max-work", "tmp"),
     );
   });
   it("keeps the host temporary root on Windows", () => {
     expect(serviceEnv({ HOME: "C:\\Users\\u" }, { platform: "win32" }).TMPDIR).toBe(os.tmpdir());
   });
   it("preserves profile identity", () => {
-    expect(serviceEnv({ AUROTRONE_PROFILE: "work" }, { platform: "darwin" })).toMatchObject({
-      AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-work.service",
-      AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (work)",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.work",
+    expect(serviceEnv({ MAX_PROFILE: "work" }, { platform: "darwin" })).toMatchObject({
+      MAX_SYSTEMD_UNIT: "max-gateway-work.service",
+      MAX_WINDOWS_TASK_NAME: "Max Gateway (work)",
+      MAX_LAUNCHD_LABEL: "ai.max.work",
     });
   });
   it("does not persist ambient proxy variables", () => {
@@ -190,7 +190,7 @@ describe("service environment", () => {
       { platform: "win32" },
     );
     expect(env).not.toHaveProperty("PATH");
-    expect(env.AUROTRONE_WINDOWS_TASK_NAME).toBe("Aurotrone Gateway");
+    expect(env.MAX_WINDOWS_TASK_NAME).toBe("Max Gateway");
   });
   it.each([
     [undefined, "--max-old-space-size=8192"],
@@ -198,7 +198,7 @@ describe("service environment", () => {
   ])("retains only direct Bun's prior heap budget (wrapper=%s)", (wrapper, expected) => {
     vi.spyOn(os, "totalmem").mockReturnValue(65536 * 1024 ** 2);
     vi.spyOn(hostMemory, "readProcessMemoryLimitBytes").mockReturnValue(0);
-    expect(serviceEnv({ AUROTRONE_WRAPPER: wrapper }, { runtime: "bun" }).NODE_OPTIONS).toBe(
+    expect(serviceEnv({ MAX_WRAPPER: wrapper }, { runtime: "bun" }).NODE_OPTIONS).toBe(
       expected,
     );
   });
@@ -211,14 +211,14 @@ describe("service environment", () => {
   });
   it("builds a profile node environment without Gateway heap or inherited compile cache", () => {
     const environment = buildNodeServiceEnvironment({
-      env: { HOME: "/Users/u", AUROTRONE_PROFILE: "work", NODE_COMPILE_CACHE: "/tmp/ambient-cache" },
+      env: { HOME: "/Users/u", MAX_PROFILE: "work", NODE_COMPILE_CACHE: "/tmp/ambient-cache" },
       platform: "darwin",
     });
     expect(environment).toMatchObject({
-      AUROTRONE_PROFILE: "work",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node.work",
-      AUROTRONE_SYSTEMD_UNIT: "aurotrone-node-work",
-      AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Node (work)",
+      MAX_PROFILE: "work",
+      MAX_LAUNCHD_LABEL: "ai.max.node.work",
+      MAX_SYSTEMD_UNIT: "max-node-work",
+      MAX_WINDOWS_TASK_NAME: "Max Node (work)",
       NODE_DISABLE_COMPILE_CACHE: "1",
     });
     expect([environment.NODE_OPTIONS, environment.NODE_COMPILE_CACHE]).toEqual([
@@ -229,8 +229,8 @@ describe("service environment", () => {
 });
 
 it.each([
-  [{ HOME: "/home/$&user", AUROTRONE_STATE_DIR: "~/state" }, path.resolve("/home/$&user/state")],
-  [{ AUROTRONE_STATE_DIR: "C:\\State\\aurotrone" }, "C:\\State\\aurotrone"],
+  [{ HOME: "/home/$&user", MAX_STATE_DIR: "~/state" }, path.resolve("/home/$&user/state")],
+  [{ MAX_STATE_DIR: "C:\\State\\max" }, "C:\\State\\max"],
 ])("resolves state paths literally: %j", (env, expected) => {
   expect(resolveGatewayStateDir(env)).toBe(expected);
 });

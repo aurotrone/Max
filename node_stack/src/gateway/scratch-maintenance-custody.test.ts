@@ -129,7 +129,7 @@ it.each(["shared", "attachment", "library"])(
   async (isolation) => {
     const tempDirs = createTrackedTempDirs();
     const workspaceRoot = await fs.realpath(await tempDirs.make("scratch-sandbox-custody-"));
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(workspaceRoot, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(workspaceRoot, "state"));
     if (isolation === "attachment") {
       await fs.mkdir(
         resolveSubagentSessionAttachmentRootDir({
@@ -183,7 +183,7 @@ it.each(["shared", "attachment", "library"])(
       isolationSubject: selected.runtime.isolationSubject,
       workspaceDir: "/fixture/busy/nested",
     });
-    const file = path.join(root, ".aurotrone/tmp/validation/proof.txt");
+    const file = path.join(root, ".max/tmp/validation/proof.txt");
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, "disposable");
     const now = Date.now();
@@ -267,7 +267,7 @@ it("drains expired base-clone scratch after work moves to a managed workspace", 
   const now = Date.now();
   const files = await Promise.all(
     [fixtures.projectRoot, fixtures.busyRoot].map(async (checkout) => {
-      const file = path.join(checkout, ".aurotrone/tmp/old/build.txt");
+      const file = path.join(checkout, ".max/tmp/old/build.txt");
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file, "scratch");
       const expired = new Date(now - SCRATCH_TTL_MS - 1_000);
@@ -276,7 +276,7 @@ it("drains expired base-clone scratch after work moves to a managed workspace", 
     }),
   );
   const unmanaged = await Promise.all(
-    [".worktrees", ".aurotrone/worktrees"].map(async (directory) => {
+    [".worktrees", ".max/worktrees"].map(async (directory) => {
       const file = path.join(fixtures.projectRoot, directory, "manual", "source.txt");
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file, "unowned work");
@@ -483,7 +483,7 @@ it("reclaims old scratch across restarts before a newer checkout exhausts the ca
   const now = Date.now();
   const expired = new Date(now - SCRATCH_TTL_MS - 1_000);
   for (const checkout of [recent, older]) {
-    const scratch = path.join(checkout, ".aurotrone/tmp");
+    const scratch = path.join(checkout, ".max/tmp");
     await fs.mkdir(scratch, { recursive: true });
     for (let index = 0; index < 258; index++) {
       const file = path.join(scratch, String(index));
@@ -511,8 +511,8 @@ it("reclaims old scratch across restarts before a newer checkout exhausts the ca
         prepared.release();
       }
     }
-    expect(await fs.readdir(path.join(older, ".aurotrone/tmp"))).toEqual([]);
-    expect(await fs.readdir(path.join(recent, ".aurotrone/tmp"))).toHaveLength(258);
+    expect(await fs.readdir(path.join(older, ".max/tmp"))).toEqual([]);
+    expect(await fs.readdir(path.join(recent, ".max/tmp"))).toHaveLength(258);
   } finally {
     await tempDirs.cleanup();
   }
@@ -536,7 +536,7 @@ it.each(["missing", "stale", "unmapped"] as const)(
     }));
     const files = await Promise.all(
       fixtures.records.map(async (record) => {
-        const file = path.join(record.path, ".aurotrone/tmp/expired/proof");
+        const file = path.join(record.path, ".max/tmp/expired/proof");
         await fs.mkdir(path.dirname(file), { recursive: true });
         await fs.writeFile(file, "expired scratch");
         await fs.utimes(file, expired, expired);
@@ -608,7 +608,7 @@ it("preserves a successor's existing project scratch while its changed binding i
   const expired = new Date(now - SCRATCH_TTL_MS - 1_000);
   const files = await Promise.all(
     [fixtures.projectRoot, unrelated].map(async (checkout) => {
-      const file = path.join(checkout, ".aurotrone/tmp/proof");
+      const file = path.join(checkout, ".max/tmp/proof");
       await fs.mkdir(path.dirname(file), { recursive: true });
       await fs.writeFile(file, "expired scratch");
       await fs.utimes(file, expired, expired);

@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { formatCliCommand } from "../cli/command-format.js";
 import { formatErrorMessage } from "./errors.js";
 import {
@@ -6,7 +6,7 @@ import {
   isSqliteCorruptionError,
 } from "./sqlite-error-diagnostics.js";
 import { SqliteIntegrityError } from "./sqlite-integrity.js";
-import { UnsafeTempDirectoryError } from "./tmp-aurotrone-dir.js";
+import { UnsafeTempDirectoryError } from "./tmp-max-dir.js";
 
 export function formatDoctorStateRepairFailure(problem: string, recovery: string): string {
   return `Doctor cannot repair this state: ${problem}. ${recovery}`;
@@ -42,16 +42,16 @@ export function describeUnreadableStateDatabase(
   return {
     problem: `shared state database is unreadable at ${path}: ${reason}`,
     recovery:
-      "Stop Aurotrone processes, then restore this file from a verified backup; the unreadable database was left unchanged.",
+      "Stop Max processes, then restore this file from a verified backup; the unreadable database was left unchanged.",
   };
 }
 
 export function formatStartupStateDatabaseCorruption(
   path: string,
   reason: string,
-  refusal = "Aurotrone cannot start",
+  refusal = "Max cannot start",
 ): string {
-  return `${refusal}: shared state database ${path} is corrupt: ${reason}. Stop Aurotrone processes and preserve the database together with any -wal and -shm files. If only its indexes are damaged, ${formatCliCommand("aurotrone doctor --fix")} rebuilds them. Otherwise restore a verified backup: ${formatCliCommand("aurotrone backup restore <archive> --target <fresh-directory>")} stages it so you can move the database into place. The database was left unchanged.`;
+  return `${refusal}: shared state database ${path} is corrupt: ${reason}. Stop Max processes and preserve the database together with any -wal and -shm files. If only its indexes are damaged, ${formatCliCommand("max doctor --fix")} rebuilds them. Otherwise restore a verified backup: ${formatCliCommand("max backup restore <archive> --target <fresh-directory>")} stages it so you can move the database into place. The database was left unchanged.`;
 }
 
 export async function withUpdateStateCorruptionContext<T>(

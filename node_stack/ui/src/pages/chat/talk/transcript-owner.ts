@@ -1,5 +1,5 @@
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
-import { createAbortError, sleepWithAbort } from "@aurotrone/retry";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
+import { createAbortError, sleepWithAbort } from "@max/retry";
 import type { BoundedSerialQueue } from "../../../../../src/shared/bounded-serial-queue.js";
 import { createDeferredCore } from "../../../../../src/shared/deferred.js";
 import { getOrCreateWeakOwnerMap } from "../../../../../src/shared/weak-owner-map.js";

@@ -1,3 +1,3 @@
-import { describeProviderWizardChoiceResolutionContract } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { describeProviderWizardChoiceResolutionContract } from "max/plugin-sdk/provider-test-contracts";
 
 describeProviderWizardChoiceResolutionContract();

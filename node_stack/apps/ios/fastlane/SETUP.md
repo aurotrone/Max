@@ -1,4 +1,4 @@
-# fastlane setup (Aurotrone iOS)
+# fastlane setup (Max iOS)
 
 Install the pinned Ruby bundle:
 
@@ -47,7 +47,7 @@ This writes these auth variables in `apps/ios/fastlane/.env`:
 ```bash
 APP_STORE_CONNECT_KEY_ID=YOUR_KEY_ID
 APP_STORE_CONNECT_ISSUER_ID=YOUR_ISSUER_ID
-APP_STORE_CONNECT_KEYCHAIN_SERVICE=aurotrone-app-store-connect-key
+APP_STORE_CONNECT_KEYCHAIN_SERVICE=max-app-store-connect-key
 APP_STORE_CONNECT_KEYCHAIN_ACCOUNT=YOUR_MAC_USERNAME
 ```
 
@@ -56,7 +56,7 @@ Important: `apps/ios/fastlane/.env` is only for Fastlane/App Store Connect auth 
 Optional app targeting variables (helpful if Fastlane cannot auto-resolve app by bundle):
 
 ```bash
-APP_STORE_CONNECT_APP_IDENTIFIER=ai.aurotronefoundation.app
+APP_STORE_CONNECT_APP_IDENTIFIER=ai.maxfoundation.app
 # or
 APP_STORE_CONNECT_APP_ID=YOUR_APP_STORE_CONNECT_APP_ID
 ```
@@ -75,7 +75,7 @@ Code signing variable (optional in `.env`):
 IOS_DEVELOPMENT_TEAM=YOUR_TEAM_ID
 ```
 
-Tip: run `scripts/ios-team-id.sh --require-canonical` from repo root to verify the official Aurotrone iOS team (`FWJYW4S8P8`) is available locally. Fastlane uses the same official-team-only path when `IOS_DEVELOPMENT_TEAM` is missing, and rejects other teams for release archives.
+Tip: run `scripts/ios-team-id.sh --require-canonical` from repo root to verify the official Max iOS team (`FWJYW4S8P8`) is available locally. Fastlane uses the same official-team-only path when `IOS_DEVELOPMENT_TEAM` is missing, and rejects other teams for release archives.
 
 App Store release signing is manual and profile-pinned. The signing manifest is `apps/ios/Config/AppStoreSigning.json`, and Fastlane `match` owns the encrypted signing repo and branch named there.
 
@@ -98,7 +98,7 @@ MATCH_PASSWORD=... pnpm ios:release:signing:sync:pull
 
 The signing repo is private and encrypted. Store `MATCH_PASSWORD` in the release-owner vault, not in this product repo. `sync:pull` uses Fastlane `match` to decrypt, install profiles, and import the distribution signing identity into the local Keychain.
 
-For local/manual iOS builds that stay on direct APNs, configure the gateway host separately with `AUROTRONE_APNS_TEAM_ID`, `AUROTRONE_APNS_KEY_ID`, and either `AUROTRONE_APNS_PRIVATE_KEY_P8` or `AUROTRONE_APNS_PRIVATE_KEY_PATH`. Those gateway runtime env vars are separate from Fastlane's `.env`.
+For local/manual iOS builds that stay on direct APNs, configure the gateway host separately with `MAX_APNS_TEAM_ID`, `MAX_APNS_KEY_ID`, and either `MAX_APNS_PRIVATE_KEY_P8` or `MAX_APNS_PRIVATE_KEY_PATH`. Those gateway runtime env vars are separate from Fastlane's `.env`.
 
 Validate auth:
 
@@ -126,7 +126,7 @@ Generate repeatable App Store screenshots:
 pnpm ios:screenshots
 ```
 
-The screenshot lane runs the app with `--aurotrone-screenshot-mode`, which enters the built-in connected screenshot fixture instead of pairing with a live gateway. By default it chooses an available large iPhone model and a 13-inch iPad model from the installed Xcode runtime; override the model selection with a comma-separated `AUROTRONE_SNAPSHOT_DEVICES` value when the requested simulators exist locally.
+The screenshot lane runs the app with `--max-screenshot-mode`, which enters the built-in connected screenshot fixture instead of pairing with a live gateway. By default it chooses an available large iPhone model and a 13-inch iPad model from the installed Xcode runtime; override the model selection with a comma-separated `MAX_SNAPSHOT_DEVICES` value when the requested simulators exist locally.
 
 The lane builds the UI-test products once and uses that fresh build's `.xctestrun` specification for capture without reopening the project. It creates a fresh simulator for each selected model and runtime, and runs all four screenshot tests in one `xcodebuild test-without-building` session per iPhone or iPad. Each test launches directly into its screenshot fixture and terminates the app afterward. It shuts down and deletes each owned simulator before creating the next, including the final Watch capture, and refuses to start while another simulator is running. Xcode command logs stay in `apps/ios/build/SnapshotLogs`; one result bundle and capture-attempt record per iPhone or iPad stay in `apps/ios/build/SnapshotTestResults`. See [screenshot-only validation](../VERSIONING.md#screenshot-only-validation) for hosted branch runs and opt-in sanitized diagnostics.
 
@@ -162,7 +162,7 @@ node --import ./scripts/tsx.mjs scripts/ios-release-e2e.ts \
   --gateway-selection /tmp/ios-e2e-gateway-selection
 
 ./scripts/install-simslim.sh /tmp/ios-e2e-tools
-AUROTRONE_CI_SIMSLIM_BINARY=/tmp/ios-e2e-tools/simslim \
+MAX_CI_SIMSLIM_BINARY=/tmp/ios-e2e-tools/simslim \
   node --import ./scripts/tsx.mjs scripts/ios-release-e2e.ts \
   --mode compare --target-sha "$(git rev-parse HEAD)" --output /tmp/ios-e2e-compare.json \
   --gateway-selection /tmp/ios-e2e-gateway-selection
@@ -181,7 +181,7 @@ replay; use a new directory to select a newer stable Gateway. Selection replay
 requires the same source SHA and Node/npm versions.
 
 The harness installs the selected package in an isolated directory using the saved
-dependency lock and builds ad-hoc-signed Debug `AurotroneUITests` simulator products
+dependency lock and builds ad-hoc-signed Debug `MaxUITests` simulator products
 once. Ad-hoc signing preserves Keychain
 entitlements without certificates or provisioning profiles; this is not a signed
 Release build. Each arm starts an isolated real Gateway, then prepares its setup
@@ -351,13 +351,13 @@ Wait for each arm of the same flow to finish before starting the next. Keep sour
 Gateway selection, runner resources, Xcode, and simulator runtime matched; a single
 pair checks integration, not a reliable performance percentile. The switch only
 affects non-publishing dispatches. Real store/TestFlight operations keep collection
-enabled. Locally the same wrapper accepts `AUROTRONE_IOS_RESOURCE_DIAGNOSTICS=0`:
+enabled. Locally the same wrapper accepts `MAX_IOS_RESOURCE_DIAGNOSTICS=0`:
 
 ```bash
 node scripts/ios-resource-timeline.mjs --output /tmp/ios-resource-timeline.jsonl -- pnpm ios:screenshots
 ```
 
-To distinguish simulator startup from Aurotrone and XCTest, the temporary startup
+To distinguish simulator startup from Max and XCTest, the temporary startup
 probe captures only iPhone screenshots. It observes 60 seconds after the build with
 no simulator active, then 120 seconds after boot before app installation or tests:
 
@@ -402,14 +402,14 @@ with the saved destination; do not repeat the upload.
 
 The `release` path also runs every Monday at 11:00 AM Pacific, with native
 qualification and the same store environment. Weekly runs send Discord results;
-manual operations do not. See [weekly mobile releases](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
+manual operations do not. See [weekly mobile releases](https://github.com/max/Max/blob/main/contributing/ci/scheduled-workflows.md#weekly-mobile-store-releases)
 for webhook setup and scheduling behavior.
 
 Create `ios-testflight` as a GitHub environment restricted to `main` with no
 required reviewers, and make the secrets below available to it. Keep the
 `ios-store-release` environment's existing approval policy.
 
-Set `AUROTRONE_TESTFLIGHT_GROUP_ID` as an `ios-testflight` environment variable to
+Set `MAX_TESTFLIGHT_GROUP_ID` as an `ios-testflight` environment variable to
 the existing **External Testing** group's App Store Connect ID. Populate the
 app's required TestFlight beta metadata in App Store Connect before the first
 run, including feedback email, review contact, and reviewer access instructions.
@@ -451,7 +451,7 @@ Local authentication setup for a fresh clone on the same Mac:
 ```bash
 APP_STORE_CONNECT_KEY_ID=YOUR_KEY_ID
 APP_STORE_CONNECT_ISSUER_ID=YOUR_ISSUER_ID
-APP_STORE_CONNECT_KEYCHAIN_SERVICE=aurotrone-app-store-connect-key
+APP_STORE_CONNECT_KEYCHAIN_SERVICE=max-app-store-connect-key
 APP_STORE_CONNECT_KEYCHAIN_ACCOUNT=YOUR_MAC_USERNAME
 ```
 
@@ -487,9 +487,9 @@ Versioning rules:
 - Fastlane resolves `CFBundleVersion` from the maximum awaiting, processing, failed, or complete build-upload record plus one
 - The notes baseline is the build attached to the latest public App Store version, independent of later TestFlight uploads
 - `pnpm ios:version:check` validates version inputs without requiring changelog notes
-- The release flow regenerates `apps/ios/Aurotrone.xcodeproj` from `apps/ios/project.yml` before archiving
+- The release flow regenerates `apps/ios/Max.xcodeproj` from `apps/ios/project.yml` before archiving
 - Local App Store signing uses a temporary generated xcconfig with profile names from `apps/ios/Config/AppStoreSigning.json` and leaves local development signing overrides untouched
-- App Store release uses `AurotronePushMode=appStore`, which derives the official production hosted relay, production APNs, production relay profile, and `appleStrict` proof. The release lane rejects custom production relay URL overrides.
+- App Store release uses `MaxPushMode=appStore`, which derives the official production hosted relay, production APNs, production relay profile, and `appleStrict` proof. The release lane rejects custom production relay URL overrides.
 - The exported IPA is validated before upload by inspecting its push mode, signed entitlements, and embedded App Store profile.
 - The default `pnpm ios:release:upload` destination stages screenshots and the App Review PDF attachment before uploading the IPA, waits for processing, then stages saved notes and selects the build. It does not submit for App Review or upload the App Store Connect `Notes` field
 - Screenshot processing allows two replacement rounds, ten minutes apart, for assets stuck in `UPLOAD_COMPLETE`. Completed screenshots are preserved, and the final set must match the local files in count, order, and checksum. Replacements do not reset the existing one-hour processing deadline (`DELIVER_SCREENSHOT_PROCESSING_TIMEOUT` overrides that total budget). Explicit processing failures and upload or deletion errors stop the release.

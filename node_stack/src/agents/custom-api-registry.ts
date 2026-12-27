@@ -1,5 +1,5 @@
-import type { ApiRegistry } from "@aurotrone/ai";
-import type { StreamFn, StreamFunction } from "@aurotrone/llm-core";
+import type { ApiRegistry } from "@max/ai";
+import type { StreamFn, StreamFunction } from "@max/llm-core";
 import type { Api, AssistantMessageEventStreamContract, Model } from "../llm/types.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import { runPluginStreamConsumer } from "../plugins/plugin-instance-scope.js";
@@ -59,6 +59,6 @@ export function ensureCustomApiRegistered(
 
   const stream: StreamFunction = (model, context, options) =>
     adaptCustomStream(model, streamFn(model, context, options));
-  registry.registerApiProvider({ api, stream, streamSimple: stream }, `aurotrone-custom-api:${api}`);
+  registry.registerApiProvider({ api, stream, streamSimple: stream }, `max-custom-api:${api}`);
   return true;
 }

@@ -24,14 +24,14 @@ import {
 } from "../../state/agent-database-admission.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { agentEngineInput, openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import { agentEngineInput, openAgentEngineStore } from "../../state/max-agent-db-engine.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import {
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
-  withExistingAurotroneStateDatabaseReadOnly,
-} from "../../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+  withExistingMaxStateDatabaseArtifactPreservingReadOnly,
+  withExistingMaxStateDatabaseReadOnly,
+} from "../../state/max-state-db-readonly.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 import { resolveUserPath } from "../../utils.js";
 import { listLegacyAuthProfileSources } from "./legacy-source-files.js";
 import {
@@ -73,10 +73,10 @@ export function registerFreshSharedAuthStoreHandoff(
 }
 
 type SourceAuthDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "auth_profile_store" | "auth_profile_state"
 >;
-type SharedAuthMigrationDatabase = Pick<AurotroneStateKyselyDatabase, "migration_sources">;
+type SharedAuthMigrationDatabase = Pick<MaxStateKyselyDatabase, "migration_sources">;
 
 export type SharedAuthLegacyStoreRow = { store_json: string; updated_at: number };
 export type SharedAuthLegacyStateRow = { state_json: string; updated_at: number };
@@ -87,7 +87,7 @@ export type SharedAuthLegacyRows = {
 
 export class SharedAuthStoreSourceInspectionError extends Error {
   readonly code = "SHARED_AUTH_STORE_SOURCE_UNREADABLE" as const;
-  readonly action = "aurotrone doctor --fix" as const;
+  readonly action = "max doctor --fix" as const;
   readonly sourcePath: string;
 
   constructor(sourcePath: string, operation: string, cause: unknown) {
@@ -289,8 +289,8 @@ export function hasPendingSharedAuthCleanup(
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): boolean {
   const read = behavior.artifactPreservingReadOnly
-    ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly
-    : withExistingAurotroneStateDatabaseReadOnly;
+    ? withExistingMaxStateDatabaseArtifactPreservingReadOnly
+    : withExistingMaxStateDatabaseReadOnly;
   return (
     read(
       ({ db: database }) => {
@@ -345,7 +345,7 @@ function initializeFreshSharedAuthStore(env: NodeJS.ProcessEnv): void {
   if (ownership.location === "state-db" || inspectedLegacySharedAuthOwnerships.has(ownership)) {
     return;
   }
-  const sourcePath = path.join(resolveSharedMainAuthAgentDir(env), "aurotrone-agent.sqlite");
+  const sourcePath = path.join(resolveSharedMainAuthAgentDir(env), "max-agent.sqlite");
   try {
     if (listLegacyAuthProfileSources({ env }).length > 0) {
       inspectedLegacySharedAuthOwnerships.add(ownership);

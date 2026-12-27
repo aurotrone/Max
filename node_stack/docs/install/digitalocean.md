@@ -1,12 +1,12 @@
 ---
-summary: "Host Aurotrone on a DigitalOcean Droplet"
+summary: "Host Max on a DigitalOcean Droplet"
 read_when:
-  - Setting up Aurotrone on DigitalOcean
-  - Looking for a simple paid VPS for Aurotrone
+  - Setting up Max on DigitalOcean
+  - Looking for a simple paid VPS for Max
 title: "DigitalOcean"
 ---
 
-Run a persistent Aurotrone Gateway on a DigitalOcean Droplet (~$6/month for the 1 GB Basic plan).
+Run a persistent Max Gateway on a DigitalOcean Droplet (~$6/month for the 1 GB Basic plan).
 
 DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
 
@@ -48,25 +48,25 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
     curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     apt install -y nodejs
 
-    # Install Aurotrone; run onboarding later as the non-root owner.
-    curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --no-onboard
+    # Install Max; run onboarding later as the non-root owner.
+    curl -fsSL https://max.ai/install.sh | bash -s -- --no-onboard
 
-    # Create the non-root user that will own Aurotrone state and services.
-    adduser aurotrone
-    usermod -aG sudo aurotrone
-    loginctl enable-linger aurotrone
+    # Create the non-root user that will own Max state and services.
+    adduser max
+    usermod -aG sudo max
+    loginctl enable-linger max
 
-    su - aurotrone
-    aurotrone --version
+    su - max
+    max --version
     ```
 
-    Use the root shell only for system bootstrap. Run Aurotrone commands as the non-root `aurotrone` user so state lives under `/home/aurotrone/.aurotrone/` and the Gateway installs as that user's systemd `--user` service.
+    Use the root shell only for system bootstrap. Run Max commands as the non-root `max` user so state lives under `/home/max/.max/` and the Gateway installs as that user's systemd `--user` service.
 
   </Step>
 
   <Step title="Run onboarding">
     ```bash
-    aurotrone onboard --install-daemon
+    max onboard --install-daemon
     ```
 
     The wizard walks you through model auth, channel setup, Gateway token generation, and daemon installation (systemd user service).
@@ -85,9 +85,9 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
 
   <Step title="Verify the Gateway">
     ```bash
-    aurotrone status
-    systemctl --user status aurotrone-gateway.service
-    journalctl --user -u aurotrone-gateway.service -f
+    max status
+    systemctl --user status max-gateway.service
+    journalctl --user -u max-gateway.service -f
     ```
   </Step>
 
@@ -108,8 +108,8 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
     ```bash
     curl -fsSL https://tailscale.com/install.sh | sudo sh
     sudo tailscale up
-    aurotrone config set gateway.tailscale.mode serve
-    aurotrone gateway restart
+    max config set gateway.tailscale.mode serve
+    max gateway restart
     ```
 
     Then open `https://<magicdns>/` from any device on your tailnet.
@@ -121,19 +121,19 @@ DigitalOcean is a straightforward paid VPS path. For cheaper or free options:
 
 ## Persistence and backups
 
-Aurotrone state lives under:
+Max state lives under:
 
-- `~/.aurotrone/` -- `aurotrone.json`, channel/provider credentials, shared and per-agent SQLite auth stores, and session data.
-- `~/.aurotrone/workspace/` -- the agent workspace (SOUL.md, memory, artifacts).
+- `~/.max/` -- `max.json`, channel/provider credentials, shared and per-agent SQLite auth stores, and session data.
+- `~/.max/workspace/` -- the agent workspace (SOUL.md, memory, artifacts).
 
 These survive Droplet reboots. To create a backup archive:
 
 ```bash
-aurotrone backup create
-aurotrone backup restore <archive.tar.gz> --target <fresh-directory>
+max backup create
+max backup restore <archive.tar.gz> --target <fresh-directory>
 ```
 
-DigitalOcean snapshots back up the whole Droplet. Aurotrone archives can be
+DigitalOcean snapshots back up the whole Droplet. Max archives can be
 transferred to another host. Absolute symbolic links keep their original target
 locations, including links to separately backed-up config or credentials.
 Review these links before activating state on another host or at another path;
@@ -153,7 +153,7 @@ The $6 Droplet only has 1 GB RAM. To keep things smooth:
 
 ## Troubleshooting
 
-**Gateway will not start** -- Run `aurotrone doctor --non-interactive` and check logs with `journalctl --user -u aurotrone-gateway.service -n 50`.
+**Gateway will not start** -- Run `max doctor --non-interactive` and check logs with `journalctl --user -u max-gateway.service -n 50`.
 
 **Port already in use** -- Run `lsof -i :18789` to find the process, then stop it.
 
@@ -163,7 +163,7 @@ The $6 Droplet only has 1 GB RAM. To keep things smooth:
 
 - [Channels](/channels) -- connect Telegram, WhatsApp, Discord, and more
 - [Gateway configuration](/gateway/configuration) -- all config options
-- [Updating](/install/updating) -- keep Aurotrone up to date
+- [Updating](/install/updating) -- keep Max up to date
 
 ## Related
 

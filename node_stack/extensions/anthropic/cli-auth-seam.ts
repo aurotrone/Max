@@ -1,14 +1,14 @@
 import path from "node:path";
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import {
   filterStringEntries,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "aurotrone/plugin-sdk/windows-spawn";
+} from "max/plugin-sdk/windows-spawn";
 import { CLAUDE_CLI_CLEAR_ENV } from "./cli-constants.js";
 
 const CLAUDE_CLI_AUTH_TIMEOUT_MS = 10_000;
@@ -22,7 +22,7 @@ const CLAUDE_CLI_AUTH_METHODS = [
   "none",
 ] as const;
 
-const CLI_BACKEND_PRESERVE_ENV = "AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV";
+const CLI_BACKEND_PRESERVE_ENV = "MAX_LIVE_CLI_BACKEND_PRESERVE_ENV";
 
 function readPreservedCliEnv(env: NodeJS.ProcessEnv): ReadonlySet<string> {
   const raw = env[CLI_BACKEND_PRESERVE_ENV]?.trim();

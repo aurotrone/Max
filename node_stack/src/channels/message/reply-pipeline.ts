@@ -5,7 +5,7 @@ import {
   resolveSourceReplyDeliveryMode,
   type SourceReplyDeliveryModeContext,
 } from "../../auto-reply/reply/source-reply-delivery-mode.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getLoadedChannelPluginForRead } from "../plugins/registry-loaded.js";
 import { normalizeAnyChannelId } from "../registry-normalize.js";
 import {
@@ -28,7 +28,7 @@ export { createReplyPrefixContext, createReplyPrefixOptions, createTypingCallbac
 export type { SourceReplyDeliveryMode };
 
 export function resolveChannelSourceReplyDeliveryMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: SourceReplyDeliveryModeContext;
   requested?: SourceReplyDeliveryMode;
   messageToolAvailable?: boolean;

@@ -68,7 +68,7 @@ import { verifyQualificationAdmission } from "./release-qualification-admission.
 export * from "./full-release-validation-policy.mjs";
 
 const RELEASE_SUMMARY_PATH =
-  process.env.AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR ??
+  process.env.MAX_RELEASE_CI_SUMMARY_VALIDATOR ??
   fileURLToPath(new URL("./release-ci-summary.mjs", import.meta.url));
 const API_ERROR_PATTERN =
   /HTTP [45][0-9][0-9]|API|Bad credentials|rate limit|network|connection|timeout|ETIMEDOUT|ECONNRESET|EAI_AGAIN/u;

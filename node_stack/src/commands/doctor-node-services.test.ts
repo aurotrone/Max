@@ -18,15 +18,15 @@ import {
   runGatewayServicesHealth,
 } from "../flows/doctor-health-contribution-runners.gateway.js";
 import * as exec from "../process/exec.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import * as foreignJobs from "./doctor-foreign-launchd-jobs.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 import * as repairPolicy from "./doctor-service-repair-policy.js";
 
-vi.mock(import("../infra/tmp-aurotrone-dir.js"), async (original) => ({
+vi.mock(import("../infra/tmp-max-dir.js"), async (original) => ({
   ...(await original()),
-  resolvePreferredAurotroneTmpDir: () => process.env.HOME!,
+  resolvePreferredMaxTmpDir: () => process.env.HOME!,
 }));
 
 const native = { loaded: true, failBootstrap: false, exec: vi.fn() };
@@ -38,13 +38,13 @@ let plist: string;
 let original: string;
 const nodeOptions = ["node", "run", "--display-name", "Original node"];
 const isolatedEnvKeys = [
-  "AUROTRONE_HOME",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_UPDATE_IN_PROGRESS",
-  "AUROTRONE_SERVICE_REPAIR_POLICY",
-  "AUROTRONE_SUPERVISOR_MODE",
-  "AUROTRONE_NIX_MODE",
+  "MAX_HOME",
+  "MAX_CONFIG_PATH",
+  "MAX_PROFILE",
+  "MAX_UPDATE_IN_PROGRESS",
+  "MAX_SERVICE_REPAIR_POLICY",
+  "MAX_SUPERVISOR_MODE",
+  "MAX_NIX_MODE",
 ];
 const bootstrapped = () => native.exec.mock.calls.some(([args]) => args[0] === "bootstrap");
 
@@ -52,8 +52,8 @@ async function writeDefinition(entry = "index.js", customPolicy = false) {
   const env = { ...process.env, ...resolveNodeServiceIdentityEnvironment() };
   const { stdoutPath } = resolveGatewaySupervisorLogPaths(env);
   original = buildLaunchAgentPlist({
-    label: "ai.aurotrone.node",
-    comment: "Aurotrone Node Host",
+    label: "ai.max.node",
+    comment: "Max Node Host",
     programArguments: [
       process.execPath,
       "--no-warnings",
@@ -63,7 +63,7 @@ async function writeDefinition(entry = "index.js", customPolicy = false) {
     workingDirectory: packageRoot,
     environment: {
       HOME: home,
-      AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR,
+      MAX_STATE_DIR: process.env.MAX_STATE_DIR,
       ...resolveNodeServiceIdentityEnvironment(),
       CUSTOM_NODE_SETTING: "preserved",
     },
@@ -84,7 +84,7 @@ beforeEach(async () => {
   vi.spyOn(launchdCurrent, "isCurrentProcessInsideLaunchdService").mockResolvedValue(false);
   vi.spyOn(launchdSystem, "inspectSystemLaunchDaemonOwnership").mockResolvedValue({
     status: "absent",
-    serviceTarget: "system/ai.aurotrone.node",
+    serviceTarget: "system/ai.max.node",
   });
   vi.spyOn(launchdSystem, "assertNoSystemLaunchDaemonOwnership").mockResolvedValue(undefined);
   vi.spyOn(futureConfig, "assertFutureConfigActionAllowed").mockResolvedValue(undefined);
@@ -93,7 +93,7 @@ beforeEach(async () => {
   vi.spyOn(repairPolicy, "shouldManageGatewayService").mockResolvedValue(false);
   home = await fs.realpath(await fs.mkdtemp(path.join(process.env.HOME!, "doctor-node-")));
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(home, ".max"));
   for (const key of isolatedEnvKeys) {
     vi.stubEnv(key, undefined);
   }
@@ -109,12 +109,12 @@ beforeEach(async () => {
       return decodeLaunchAgentPlistFixture(options.input, args[1]);
     });
   }
-  packageRoot = path.join(home, "aurotrone");
-  plist = path.join(home, "Library", "LaunchAgents", "ai.aurotrone.node.plist");
+  packageRoot = path.join(home, "max");
+  plist = path.join(home, "Library", "LaunchAgents", "ai.max.node.plist");
   await fs.mkdir(path.dirname(plist), { recursive: true });
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
-  await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ name: "aurotrone" }));
-  await fs.writeFile(path.join(packageRoot, "aurotrone.mjs"), "// fixture launcher\n");
+  await fs.writeFile(path.join(packageRoot, "package.json"), JSON.stringify({ name: "max" }));
+  await fs.writeFile(path.join(packageRoot, "max.mjs"), "// fixture launcher\n");
   native.loaded = true;
   native.failBootstrap = false;
   native.exec.mockReset().mockImplementation(async (args: string[]) => {
@@ -125,7 +125,7 @@ beforeEach(async () => {
         : { ...result, code: 113, stderr: "Could not find service" };
     }
     if (args[0] === "print-disabled") {
-      return { ...result, stdout: '"ai.aurotrone.node" => false' };
+      return { ...result, stdout: '"ai.max.node" => false' };
     }
     if (args[0] === "bootout" || args[0] === "unload") {
       native.loaded = false;
@@ -144,7 +144,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   await fs.rm(home, { recursive: true, force: true });
@@ -162,7 +162,7 @@ function context(gatewayMaintenanceActive = false) {
     cfg: { gateway: { mode: "remote" as const } },
     cfgForPersistence: {},
     configResult: { cfg: {} },
-    configPath: path.join(process.env.AUROTRONE_STATE_DIR!, "aurotrone.json"),
+    configPath: path.join(process.env.MAX_STATE_DIR!, "max.json"),
     sourceConfigValid: true,
   };
 }
@@ -185,7 +185,7 @@ it.each([
   expect(after?.programArguments).toEqual([
     process.execPath,
     "--no-warnings",
-    path.join(packageRoot, "aurotrone.mjs"),
+    path.join(packageRoot, "max.mjs"),
     ...nodeOptions,
   ]);
   expect(after?.workingDirectory).toBe(before?.workingDirectory);
@@ -197,15 +197,15 @@ it.each([
 it("repairs a stopped node during updater maintenance without starting it", async () => {
   native.loaded = false;
   vi.spyOn(foreignJobs, "checkMacForeignLaunchdJobRepairPending").mockResolvedValue("none");
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-  vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
   const update = context(true);
   expect(await checkGatewayServicesRepairPending(update)).toBe("work");
   await runGatewayServicesHealth(update);
   expect((await resolveNodeService().readCommand(process.env))?.programArguments).toEqual([
     process.execPath,
     "--no-warnings",
-    path.join(packageRoot, "aurotrone.mjs"),
+    path.join(packageRoot, "max.mjs"),
     ...nodeOptions,
   ]);
   expect(await checkGatewayServicesRepairPending(update)).toBe("none");
@@ -217,11 +217,11 @@ it("repairs a stopped node during updater maintenance without starting it", asyn
 it.each(["running", "unknown", "external"] as const)(
   "leaves a stopped-update exception unavailable for a %s node",
   async (state) => {
-    vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-    vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+    vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+    vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
     if (state === "external") {
       native.loaded = false;
-      vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
+      vi.stubEnv("MAX_SUPERVISOR_MODE", "external");
     } else if (state === "unknown") {
       const execute = native.exec.getMockImplementation()!;
       native.exec.mockImplementation((args: string[]) =>
@@ -254,7 +254,7 @@ it("does not claim a restart while Doctor can still hold offline maintenance", a
   await repair();
   expect(runtime.error).not.toHaveBeenCalled();
   expect(notes.note).toHaveBeenCalledWith(
-    expect.stringContaining("aurotrone node start after Doctor exits"),
+    expect.stringContaining("max node start after Doctor exits"),
     "Node service",
   );
   expect(notes.note).not.toHaveBeenCalledWith(expect.stringContaining("restarted"), "Node service");
@@ -267,17 +267,17 @@ it("reports an env-wrapped legacy node without rewriting the wrapper", async () 
     `<string>/usr/bin/env</string>\n    <string>${process.execPath}</string>`,
   );
   await fs.writeFile(plist, original);
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-  vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", "external");
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+  vi.stubEnv("MAX_SERVICE_REPAIR_POLICY", "external");
   vi.spyOn(foreignJobs, "checkMacForeignLaunchdJobRepairPending").mockResolvedValue("none");
   const update = context(true);
   expect(await checkGatewayServicesRepairPending(update)).toBe("none");
   expect(update.updateWarnings).toEqual([
-    expect.stringMatching(/wrapper.*Doctor does not rewrite.*aurotrone node install --force/u),
+    expect.stringMatching(/wrapper.*Doctor does not rewrite.*max node install --force/u),
   ]);
   expect(notes.note).toHaveBeenCalledTimes(1);
   expect(notes.note).toHaveBeenCalledWith(
-    expect.stringMatching(/wrapper.*Doctor does not rewrite.*aurotrone node install --force/u),
+    expect.stringMatching(/wrapper.*Doctor does not rewrite.*max node install --force/u),
     "Node service",
   );
   expect(await fs.readFile(plist, "utf8")).toBe(original);
@@ -302,20 +302,20 @@ it("leaves an absent node service alone", async () => {
 });
 
 it.each([
-  ["external", "AUROTRONE_SERVICE_REPAIR_POLICY", "external"],
-  ["nix", "AUROTRONE_NIX_MODE", "1"],
-  ["relocated-state", "AUROTRONE_STATE_DIR", "other-state"],
+  ["external", "MAX_SERVICE_REPAIR_POLICY", "external"],
+  ["nix", "MAX_NIX_MODE", "1"],
+  ["relocated-state", "MAX_STATE_DIR", "other-state"],
   ["custom-policy", undefined, undefined],
   ["custom-launcher", undefined, undefined],
 ] as const)("leaves %s ownership unchanged", async (owner, key, value) => {
   if (key) {
-    process.env[key] = key === "AUROTRONE_STATE_DIR" ? path.join(home, value) : value;
+    process.env[key] = key === "MAX_STATE_DIR" ? path.join(home, value) : value;
   }
   if (owner === "custom-policy") {
     await writeDefinition("index.js", true);
   }
   if (owner === "custom-launcher") {
-    original = original.replace("<key>CUSTOM_NODE_SETTING</key>", "<key>AUROTRONE_WRAPPER</key>");
+    original = original.replace("<key>CUSTOM_NODE_SETTING</key>", "<key>MAX_WRAPPER</key>");
     await fs.writeFile(plist, original);
   }
   await repair();

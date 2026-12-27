@@ -95,7 +95,7 @@ export function ConfirmDialogView(props: {
   );
 
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       class={initialOptions.compact ? "confirm-dialog--compact" : undefined}
       prop:initialFocus={() => cancelButton}
       label={initialOptions.title}
@@ -138,7 +138,7 @@ export function ConfirmDialogView(props: {
             ) : undefined}
           </div>
         ) : undefined}
-        <aurotrone-modal-actions
+        <max-modal-actions
           ref={(element) => {
             actions = element;
           }}
@@ -160,8 +160,8 @@ export function ConfirmDialogView(props: {
               {choiceActions}
             </>
           )}
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </div>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

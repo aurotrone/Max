@@ -3,7 +3,7 @@ import { uploadsEnabled } from "../../../lib/uploads.ts";
 import type { ChatAttachmentControlsProps } from "./chat-attachment-controls.types.ts";
 import type { AttachmentInputKind, ChatAttachmentInputHandle } from "./chat-attachment-inputs.ts";
 import { appendChatAttachmentFiles } from "./chat-attachments.ts";
-import type { AurotroneChatCameraCapture } from "./chat-camera-capture.tsx";
+import type { MaxChatCameraCapture } from "./chat-camera-capture.tsx";
 
 export function ChatAttachmentInputs(
   props: ChatAttachmentControlsProps & { inputHandle: ChatAttachmentInputHandle },
@@ -17,12 +17,12 @@ export function ChatAttachmentInputs(
     <Show when={uploadsEnabled(props.uploadConfig)}>
       {(_enabled) => {
         const inputs: Partial<Record<AttachmentInputKind, HTMLInputElement>> = {};
-        let camera: AurotroneChatCameraCapture | undefined;
+        let camera: MaxChatCameraCapture | undefined;
         onSettled(() => props.inputHandle.bindInputs({ inputs, camera }));
         return (
           <>
             {}
-            <aurotrone-chat-camera-capture
+            <max-chat-camera-capture
               ref={(element) => {
                 camera = element;
               }}

@@ -1,11 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import {
   encodeSqliteStringSet,
   executeSqliteQuerySync,
   sqliteStringSetEntries,
 } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   conversationIdentityFromSessionEntry,
   isInheritedGroupAddress,
@@ -35,7 +35,7 @@ type PreparedSessionConversation = {
 };
 
 function preserveSessionConversationIdentity(params: {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   identity: ConversationIdentity;
   sessionIds: string[];
 }): ConversationIdentity {
@@ -96,7 +96,7 @@ function preserveSessionConversationIdentity(params: {
 }
 
 type SessionConversationWriteInput = {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   entry: SessionEntry;
   previousEntry?: SessionEntry | null;
   canonicalPreviousEntry?: SessionEntry;
@@ -207,7 +207,7 @@ export function prepareConversationIdentities(
 }
 
 export function upsertConversationIdentities(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   encoded: string | undefined,
   updatedAt: number,
 ): ConversationPublication | undefined {
@@ -281,7 +281,7 @@ export function upsertConversationIdentities(
 }
 
 export function linkSessionConversation(params: {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   previousSessionId?: string;
   sessionId: string;
   conversation: PreparedSessionConversation;

@@ -3,7 +3,7 @@
 `root()` is the primary entry point. It takes a trusted directory and returns a capability-style `Root` handle whose methods accept relative paths and refuse to escape the directory.
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const fs = await root("/srv/workspace", {
   hardlinks: "reject",
@@ -279,7 +279,7 @@ atomic no-replace rename. Operations without native wiring retain their guarded
 JavaScript implementations.
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative } from "@max/fs-safe/config";
 
 configureFsSafeNative({ mode: "off" });     // guarded JavaScript path
 configureFsSafeNative({ mode: "require" }); // fail if the binding is unavailable

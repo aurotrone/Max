@@ -7,7 +7,7 @@ const { webSocketCtorCalls, mockOwner } = vi.hoisted(() => {
   return { webSocketCtorCalls: calls, mockOwner: owner };
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => {
   const { EventEmitter } = await import("node:events");
   class MockWebSocket extends EventEmitter {
     readyState = 1;
@@ -21,12 +21,12 @@ vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => {
   }
   mockOwner.constructor = MockWebSocket;
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
     WebSocket: MockWebSocket,
   };
 });
 
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 
 describe("GatewayPlugin websocket options", () => {
   beforeEach(() => {

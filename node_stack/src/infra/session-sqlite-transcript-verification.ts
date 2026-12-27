@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeLegacyInboundContextLabelsJson } from "../config/sessions/legacy-inbound-context-labels.js";
 import { withSqliteSessionImportStage } from "../config/sessions/session-accessor.sqlite-import-stage.js";
 import { getSessionKysely } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { canonicalizeTranscriptEventMedia } from "../config/sessions/transcript-event-media.js";
 import { transcriptEventJsonSql } from "../config/sessions/transcript-payload.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import { executeSqliteQueryTakeFirstSync, iterateSqliteQuerySync } from "./kysely-sync.js";
 import {
   createTranscriptEventReader,
@@ -117,7 +117,7 @@ export function verifyCanonicalSessionTranscriptSources(params: {
   env: NodeJS.ProcessEnv;
   mode?: "ordered" | "contained" | "appendable";
 }): { entries: number; events: number; missingEvents: number; sqliteEvents: number } | undefined {
-  const verified = withAurotroneAgentDatabaseReadOnly(
+  const verified = withMaxAgentDatabaseReadOnly(
     (database) => {
       let events = 0;
       let missingEvents = 0;

@@ -97,7 +97,7 @@ it("keeps terminal recovery if only Chrome for Testing and an unknown version ar
   ]);
   expect(await resolveControlUiBrowser()).toMatchObject({
     canOpen: false,
-    notice: expect.stringContaining("aurotrone tui"),
+    notice: expect.stringContaining("max tui"),
   });
 });
 

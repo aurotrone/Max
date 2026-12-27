@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
 import {
   createSubagentSpawnTestConfig,
   expectPersistedRuntimeModel,
@@ -148,7 +148,7 @@ it("inherits incognito storage ownership without contributor attribution", async
     expect(patch).not.toHaveProperty("inheritedGitContributorProfileIds");
   }
   expect(updateStore).toHaveBeenCalledWith(
-    resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+    resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
     expect.any(Function),
   );
 });

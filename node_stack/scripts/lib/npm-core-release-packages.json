@@ -1,5 +1,5 @@
 [
-  { "path": "packages/ai", "name": "@aurotrone/ai", "dependency": "@aurotrone/ai" },
-  { "path": "packages/gateway-protocol", "name": "@aurotrone/gateway-protocol" },
-  { "path": "packages/gateway-client", "name": "@aurotrone/gateway-client" }
+  { "path": "packages/ai", "name": "@max/ai", "dependency": "@max/ai" },
+  { "path": "packages/gateway-protocol", "name": "@max/gateway-protocol" },
+  { "path": "packages/gateway-client", "name": "@max/gateway-client" }
 ]

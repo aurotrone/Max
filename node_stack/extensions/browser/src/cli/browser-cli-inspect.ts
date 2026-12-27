@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Command } from "commander";
-import { inheritOptionFromParent } from "aurotrone/plugin-sdk/cli-runtime";
+import { inheritOptionFromParent } from "max/plugin-sdk/cli-runtime";
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { shortenHomePath } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { shortenHomePath } from "max/plugin-sdk/text-utility-runtime";
 import type { SnapshotResult } from "../browser/client.js";
 import { writeExternalFileWithinOutputRoot } from "../browser/output-files.js";
 import {
@@ -78,7 +78,7 @@ function describeDialogBlockedSnapshot(result: SnapshotResult, profile?: string)
     const message = dialog.message ? `: ${JSON.stringify(dialog.message)}` : "";
     lines.push(`Dialog ${dialog.id}${kind}${message}`);
     lines.push(
-      `Dismiss it with: aurotrone browser dialog${profileFlag} --dismiss --dialog-id ${dialog.id} --target-id ${result.targetId}`,
+      `Dismiss it with: max browser dialog${profileFlag} --dismiss --dialog-id ${dialog.id} --target-id ${result.targetId}`,
     );
   }
   return lines.join("\n");

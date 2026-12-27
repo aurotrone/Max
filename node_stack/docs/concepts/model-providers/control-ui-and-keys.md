@@ -11,7 +11,7 @@ title: "Control UI and API keys"
 
 Open **Settings → Models** in the Control UI and choose **Add account** to save a
 provider sign-in or API key. A provider is the company or service; an account is a
-saved way to use it. The page and `aurotrone models auth paste-api-key` use the same credential
+saved way to use it. The page and `max models auth paste-api-key` use the same credential
 writer: key material stays in the auth store, and configured providers reference
 the saved profile. Environment-provided keys remain managed by the Gateway
 process environment. The page distinguishes saved accounts from API keys managed in config or the
@@ -61,11 +61,11 @@ The **Defaults** card manages the primary model, utility model, their independen
 
 If model discovery fails, the Defaults card shows the reported error with **Retry**. Your saved model choices remain available while you retry.
 
-Each fallback selector edits the first model in its ordered fallback chain. Replacing it preserves any later fallbacks already configured. A count below the label shows those additional fallbacks. When there is more than one fallback, **No fallback model** shows how many models it will remove when it clears that chain. Use `aurotrone models fallbacks` to manage the full main-model list, or edit `agents.defaults.utilityModel.fallbacks` in configuration for the full utility list. Utility fallbacks run independently of the main-model chain.
+Each fallback selector edits the first model in its ordered fallback chain. Replacing it preserves any later fallbacks already configured. A count below the label shows those additional fallbacks. When there is more than one fallback, **No fallback model** shows how many models it will remove when it clears that chain. Use `max models fallbacks` to manage the full main-model list, or edit `agents.defaults.utilityModel.fallbacks` in configuration for the full utility list. Utility fallbacks run independently of the main-model chain.
 
 ## Plugin-owned provider behavior
 
-Most provider-specific logic lives in provider plugins (`registerProvider(...)`) while Aurotrone keeps the generic inference loop. Plugins own onboarding, model catalogs, auth env-var mapping, transport/config normalization, tool-schema cleanup, failover classification, OAuth refresh, usage reporting, thinking/reasoning profiles, and more.
+Most provider-specific logic lives in provider plugins (`registerProvider(...)`) while Max keeps the generic inference loop. Plugins own onboarding, model catalogs, auth env-var mapping, transport/config normalization, tool-schema cleanup, failover classification, OAuth refresh, usage reporting, thinking/reasoning profiles, and more.
 
 The full list of provider-SDK hooks and bundled-plugin examples lives in [Provider plugins](/plugins/sdk-provider-plugins). A provider that needs a totally custom request executor is a separate, deeper extension surface.
 
@@ -79,7 +79,7 @@ Provider-owned runner behavior lives on explicit provider hooks such as replay p
   <Accordion title="Key sources and priority">
     Configure multiple keys via:
 
-    - `AUROTRONE_LIVE_<PROVIDER>_KEY` (single live override, highest priority)
+    - `MAX_LIVE_<PROVIDER>_KEY` (single live override, highest priority)
     - `<PROVIDER>_API_KEYS` (comma or semicolon list)
     - `<PROVIDER>_API_KEY` (primary key)
     - `<PROVIDER>_API_KEY_*` (numbered list, e.g. `<PROVIDER>_API_KEY_1`)

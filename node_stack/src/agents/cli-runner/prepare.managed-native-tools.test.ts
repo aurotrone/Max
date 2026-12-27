@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools,
@@ -64,7 +64,7 @@ beforeEach(() => {
     revokeMintedMcpLoopbackClientGrant: () => true,
     resolveMcpLoopbackPolicyTools,
     resolveMcpLoopbackScopedTools,
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
@@ -83,7 +83,7 @@ afterEach(async () => {
   cliBackendsTesting.resetDepsForTest();
 });
 
-it.each<[string, AurotroneConfig["tools"], string[], { apiKey: string }?]>([
+it.each<[string, MaxConfig["tools"], string[], { apiKey: string }?]>([
   ["allowed", { allow: ["read", "web_search"] }, ["Agent", "WebSearch"]],
   ["outside the allowlist", { allow: ["read"] }, ["Agent"]],
   ["denied by group", { deny: ["group:web"] }, ["Agent"]],
@@ -143,7 +143,7 @@ it.each<[string, AurotroneConfig["tools"], string[], { apiKey: string }?]>([
   },
 );
 
-it.each<[string, AurotroneConfig, string[]]>([
+it.each<[string, MaxConfig, string[]]>([
   ["by default", {}, ["WebSearch"]],
   ["with workspace-only files", { tools: { fs: { workspaceOnly: true } } }, ["WebSearch"]],
   [
@@ -171,9 +171,9 @@ it.each<[string, AurotroneConfig, string[]]>([
 
 const googleModelKey = {
   models: { providers: { google: { baseUrl: "", apiKey: "google-model-key", models: [] } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
-it.each<[string, AurotroneConfig, string[], boolean]>([
+it.each<[string, MaxConfig, string[], boolean]>([
   ["a model-provider key keeps native search", googleModelKey, ["WebSearch"], false],
   [
     "a pinned provider wins",

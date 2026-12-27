@@ -6,7 +6,7 @@ const SECTION = 2;
 
 export type WorkerNativeSectionState = Int32Array<SharedArrayBuffer>;
 
-const nativeSectionKey = Symbol.for("aurotrone.workerTaskNativeSection");
+const nativeSectionKey = Symbol.for("max.workerTaskNativeSection");
 // SAFETY: Every runtime copy owns this symbol's same AsyncLocalStorage carrier.
 const nativeSectionStore = globalThis as typeof globalThis & {
   [nativeSectionKey]?: AsyncLocalStorage<() => () => void>;

@@ -7,8 +7,8 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import * as sqliteQueries from "../../infra/kysely-sync.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import { deleteSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
-import * as agentDb from "../../state/aurotrone-agent-db.js";
-import * as stateDb from "../../state/aurotrone-state-db.js";
+import * as agentDb from "../../state/max-agent-db.js";
+import * as stateDb from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { loadSessionEntry, loadTranscriptEvents, replaceSessionEntry } from "./session-accessor.js";
@@ -46,17 +46,17 @@ beforeEach(() => {
   resetConfigRuntimeState();
   const config = { session: { maintenance: { mode: "warn" as const } } };
   setRuntimeConfigSnapshot(config, config);
-  const tempDir = tempDirs.make("aurotrone-session-deletion-receipts-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
+  const tempDir = tempDirs.make("max-session-deletion-receipts-");
+  vi.stubEnv("MAX_STATE_DIR", tempDir);
   storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  await stateDb.closeAurotroneStateDatabaseAsync();
-  agentDb.closeAurotroneAgentDatabasesForTest();
-  stateDb.closeAurotroneStateDatabaseForTest();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  await stateDb.closeMaxStateDatabaseAsync();
+  agentDb.closeMaxAgentDatabasesForTest();
+  stateDb.closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
 });
@@ -94,7 +94,7 @@ it.each([false, true])(
     const unrelatedSessionId = "unrelated-session";
     await seed(baseKey, unrelatedSessionId, "unrelated-1");
     const options = toDatabaseOptions(scope());
-    const database = agentDb.openAurotroneAgentDatabase(options);
+    const database = agentDb.openMaxAgentDatabase(options);
     const token = (
       keys: Parameters<typeof admission.readSqliteDatabaseScopedWriteTokenForPath>[1],
     ) => admission.readSqliteDatabaseScopedWriteTokenForPath(database.path, keys);
@@ -170,7 +170,7 @@ it.each([false, true])(
 
 it("retires a replaced legacy key while retaining the transferred window scope", async () => {
   await seed();
-  const database = agentDb.openAurotroneAgentDatabase(toDatabaseOptions(scope()));
+  const database = agentDb.openMaxAgentDatabase(toDatabaseOptions(scope()));
   admission.readSqliteDatabaseScopedWriteTokenForPath(database.path, [
     sessionKey,
     baseKey,
@@ -205,7 +205,7 @@ it.each([false, true])(
   "settles memory maintenance receipts only for deleted entries (changed=%s)",
   async (changed) => {
     const incognitoKey = "agent:main:dashboard:incognito-maintenance-receipt";
-    const env = { AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR };
+    const env = { MAX_STATE_DIR: process.env.MAX_STATE_DIR };
     const authority = { assertCurrent() {}, authorize() {} };
     const binding = await acquireSessionActorStorage(
       { agentId: "main", env, sessionKey: incognitoKey },
@@ -273,9 +273,9 @@ it.runIf(process.platform !== "win32").each([false, true])(
     const receipt = await seedReceipt();
     const before = receipt();
     if (aborted) {
-      agentDb.openAurotroneAgentDatabase({ agentId: "main", path: replacementPath });
+      agentDb.openMaxAgentDatabase({ agentId: "main", path: replacementPath });
     }
-    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
     if (!aborted) {
       await fs.copyFile(originalPath, replacementPath);
     }
@@ -437,7 +437,7 @@ it.each([
       agentId: "main",
       path: resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path,
     };
-    const database = agentDb.openAurotroneAgentDatabase(deletionScope);
+    const database = agentDb.openMaxAgentDatabase(deletionScope);
     database.db
       .prepare(
         "INSERT INTO session_windows(session_id, session_key, created_at, updated_at) VALUES (?, ?, 1, 1)",

@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   interruptCodexTurnAndWaitBestEffort,

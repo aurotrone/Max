@@ -1,10 +1,10 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import {
   resolveExplicitSessionStorePathForScope,
   resolveSessionStorePathCore,
 } from "../../config/sessions/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   getSessionControllerOperation,
   captureReplyMessageInjectionTarget,
@@ -53,7 +53,7 @@ export function isExplicitSteerCommandTurn(ctx: MsgContext): boolean {
 }
 
 export function resolveActiveExplicitSteerSessionKey(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MsgContext;
   sessionKey?: string;
   commandBody?: string;

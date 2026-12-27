@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { sha256Hex as digestText } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { asSafeIntegerInRange } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { sha256Hex as digestText } from "max/plugin-sdk/node-crypto-runtime";
+import { asSafeIntegerInRange } from "max/plugin-sdk/number-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { getMatrixRuntime } from "../runtime.js";
 import {
   chunkMatrixStateJson,
@@ -281,7 +281,7 @@ export async function scoreMatrixCryptoStateInStore(storageRootDir: string): Pro
 }
 
 function matrixCryptoStateDatabaseExists(storageRootDir: string): boolean {
-  return fs.existsSync(path.join(storageRootDir, "state", "aurotrone.sqlite"));
+  return fs.existsSync(path.join(storageRootDir, "state", "max.sqlite"));
 }
 
 function resolveRecoveryKeyStateKeyForPath(recoveryKeyPath: string): string {

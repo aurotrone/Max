@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   channelInboundRunMock,
@@ -254,7 +254,7 @@ describe("Synology channel wiring integration", () => {
     for (const method of ["GET", "HEAD"]) {
       await registered.handler(
         makeReq(method, "", {
-          url: "/webhook/synology?__aurotrone_synology_media_token_id=token",
+          url: "/webhook/synology?__max_synology_media_token_id=token",
         }),
         makeRes(),
       );

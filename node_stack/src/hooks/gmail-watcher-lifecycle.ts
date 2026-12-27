@@ -1,16 +1,16 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import type { SubsystemLogger } from "../logging/subsystem.js";
 import { startGmailWatcher } from "./gmail-watcher.js";
 
 export async function startGmailWatcherWithLogs(
   params: Parameters<typeof startGmailWatcher>[1] & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     log: Pick<SubsystemLogger, "info" | "warn" | "error">;
     onSkipped?: () => void;
   },
 ) {
-  if (isTruthyEnvValue(process.env.AUROTRONE_SKIP_GMAIL_WATCHER)) {
+  if (isTruthyEnvValue(process.env.MAX_SKIP_GMAIL_WATCHER)) {
     params.onSkipped?.();
     return;
   }

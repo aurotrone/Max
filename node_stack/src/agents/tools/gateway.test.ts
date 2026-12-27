@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../gateway/agent-runtime-approval-authority.js";
@@ -121,8 +121,8 @@ describe("gateway tool defaults", () => {
     mocks.deviceIdentityError = undefined;
     mocks.missingDevice = false;
     mocks.config = {};
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
+    vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+    vi.stubEnv("MAX_GATEWAY_URL", undefined);
   });
   afterAll(() => {
     releaseAuthorities();
@@ -141,7 +141,7 @@ describe("gateway tool defaults", () => {
   });
 
   it("ignores per-call Gateway URL and token arguments", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "fallback-token");
+    vi.stubEnv("MAX_GATEWAY_TOKEN", "fallback-token");
     mocks.config = {
       gateway: { mode: "remote", remote: { url: "wss://gateway.example", token: "remote-token" } },
     };
@@ -231,7 +231,7 @@ describe("gateway tool defaults", () => {
       await expect(
         runAsCaller(() => callGatewayTool("cron.remove", {}, { id: "job-1" }), true),
       ).rejects.toThrow(
-        "The running Gateway is from an older Aurotrone build and rejected current agent runtime connection metadata. Restart the Gateway with `aurotrone gateway restart`, then retry.",
+        "The running Gateway is from an older Max build and rejected current agent runtime connection metadata. Restart the Gateway with `max gateway restart`, then retry.",
       );
       expect(capturedGatewayCall().agentRuntimeIdentityToken).toEqual(expect.any(String));
     },
@@ -245,7 +245,7 @@ describe("gateway tool defaults", () => {
         remote: { url: "wss://gateway.example", token: "remote-token" },
       },
     };
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://env.example");
+    vi.stubEnv("MAX_GATEWAY_URL", "wss://env.example");
     mocks.handleGatewayRequest.mockImplementationOnce(async ({ respond }) =>
       respond(true, { removed: true }),
     );
@@ -257,7 +257,7 @@ describe("gateway tool defaults", () => {
     expect(call.context.getRuntimeConfig()).toBe(mocks.config);
     expect(call.client?.connect.scopes).toEqual(["operator.admin"]);
     expect(call.client?.internal?.agentRuntimeIdentity).toMatchObject(caller);
-    expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
+    expect(process.env.MAX_GATEWAY_TOKEN).toBeUndefined();
   });
 
   it("overrides forged node provenance", async () => {
@@ -379,7 +379,7 @@ describe("gateway tool defaults", () => {
   });
 
   it("fails remote approvals without a device", async () => {
-    vi.stubEnv("AUROTRONE_GATEWAY_URL", "ws://127.0.0.1:18789");
+    vi.stubEnv("MAX_GATEWAY_URL", "ws://127.0.0.1:18789");
     mocks.deviceIdentityError = new Error("state directory read-only");
     await expect(waitForApproval()).rejects.toThrow(
       "remote approval gateway calls require a stable device identity",

@@ -1,21 +1,21 @@
-import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
+import { firstDefined } from "max/plugin-sdk/allow-from";
 import {
   resolveChannelGroupPolicy,
   resolveToolsBySender,
   type GroupToolPolicyConfig,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   TelegramAccountConfig,
   TelegramDirectConfig,
   TelegramGroupConfig,
   TelegramTopicConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/config-contracts";
 
 export type TelegramGroupConfigResolver = (
   chatId: string | number,
   messageThreadId: number | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ) => {
   groupConfig?: TelegramGroupConfig | TelegramDirectConfig;
   topicConfig?: TelegramTopicConfig;
@@ -41,7 +41,7 @@ export function resolveTelegramScopedGroupConfig(
 }
 
 export function resolveTelegramGroupIngestEnabled(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatId: string | number;
   accountId?: string;
   topicConfig?: TelegramTopicConfig;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../../test/helpers/promise.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createLifecycleTypingManager } from "../../../gateway/lifecycle-typing.js";
 import { registerGatewayLifecycleRuntime } from "../../../gateway/server-lifecycle-runtime-context.js";
 import type { dispatchGatewayMethodInProcess } from "../../../gateway/server-plugin-in-process-dispatch.js";
@@ -72,7 +72,7 @@ function setup(sourceTool = "subagent_settle", requesterKey = sessionKey) {
     active: false,
   };
   const storePath = "/synthetic/requester-completion/sessions.json";
-  const cfg: AurotroneConfig = { session: { store: storePath } };
+  const cfg: MaxConfig = { session: { store: storePath } };
   const target = captureSessionTarget({
     storeScope: storePath,
     sessionKey: requesterKey,
@@ -391,7 +391,7 @@ it.for(["subagent_settle", "subagent_announce"] as const)(
         personalToolIdentityScoped: true,
         personalToolSelection: { requesterOrigin, assertCurrent },
         fullPermission: true,
-        sessionEventToolsAllow: ["aurotrone"],
+        sessionEventToolsAllow: ["max"],
       },
       fixture.startDelivery,
     );

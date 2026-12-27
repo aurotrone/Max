@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB } from "./aurotrone-state-db.generated.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB } from "./max-state-db.generated.js";
 
 type TaskPublicationSession = {
   agentId: string;

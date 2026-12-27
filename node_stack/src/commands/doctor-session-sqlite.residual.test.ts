@@ -35,7 +35,7 @@ it.each(["matching", "conflicting", "malformed", "pending-plugin"] as const)(
           {
             pluginId: "fixture-plugin",
             reason: "Fixture plugin still needs session inputs",
-            command: "aurotrone doctor --fix",
+            command: "max doctor --fix",
             requiresStateMigration: true,
           },
         ],

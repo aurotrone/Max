@@ -7,7 +7,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry, loadTranscriptEventsSync } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../plugins/public-surface-loader.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
@@ -15,7 +15,7 @@ import { resolveAgentSkillsRoot } from "../skills/loading/skill-paths.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
 import { createExperienceReviewCandidate } from "../skills/test-support/workshop-review-candidate.test-support.js";
 import { listWorkshopChanges } from "../skills/workshop-changes/changes.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { TINY_PNG_BASE64 } from "./server-methods/chat-message.test-fixtures.js";
 import { createStartupGate } from "./server-startup-state.test-support.js";
@@ -47,14 +47,14 @@ async function withResponsesProvider(
 }
 
 const GATEWAY_ENV = {
-  AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-  AUROTRONE_SKIP_CRON: "1",
-  AUROTRONE_SKIP_CANVAS_HOST: "1",
-  AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+  MAX_TEST_MINIMAL_GATEWAY: undefined,
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_GMAIL_WATCHER: "1",
+  MAX_SKIP_CRON: "1",
+  MAX_SKIP_CANVAS_HOST: "1",
+  MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: undefined,
 };
 
 async function runLoadedWorkshopReview(
@@ -79,8 +79,8 @@ describe("Gateway automatic Workshop learning", () => {
     "sends one review request and stops on a provider TPM rate limit",
     { timeout: 60_000 },
     async () => {
-      const state = await createAurotroneTestState({
-        prefix: "aurotrone-workshop-review-rate-limit-",
+      const state = await createMaxTestState({
+        prefix: "max-workshop-review-rate-limit-",
         env: GATEWAY_ENV,
       });
       let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -168,8 +168,8 @@ describe("Gateway automatic Workshop learning", () => {
     "patches a learned skill through skill_workshop and announces it without rewriting source history",
     { timeout: 150_000 },
     async () => {
-      const state = await createAurotroneTestState({
-        prefix: "aurotrone-gateway-workshop-learning-",
+      const state = await createMaxTestState({
+        prefix: "max-gateway-workshop-learning-",
         env: GATEWAY_ENV,
       });
       let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
@@ -283,7 +283,7 @@ Retain the distinct rollback procedure after verifying the previous public gener
               meta: { migrations: { skillWorkshopPlugin: true } },
               tools: { profile: "coding" },
               skills: { load: { watch: false } },
-            } satisfies AurotroneConfig;
+            } satisfies MaxConfig;
             const workshop = resolveAgentSkillsRoot({
               config,
               agentId: "main",
@@ -361,7 +361,7 @@ Retain the distinct rollback procedure after verifying the previous public gener
                   expect.arrayContaining([
                     expect.objectContaining({
                       message: expect.objectContaining({
-                        aurotroneDisplayContent: expect.arrayContaining([
+                        maxDisplayContent: expect.arrayContaining([
                           expect.objectContaining({ type: "image" }),
                         ]),
                       }),

@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe";
+import { FsSafeError } from "@max/fs-safe";
 import {
   tempWorkspace,
   withTempWorkspace,
   type TempWorkspace,
   type TempWorkspaceOptions,
-} from "@aurotrone/fs-safe/temp";
+} from "@max/fs-safe/temp";
 import { isMissingPathError } from "../infra/errno.js";
 import { captureNodeTrustedWritableAncestors } from "../infra/node-filesystem-policy.js";
-import type { AurotronePluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
 import type { NodeWorkerDeviceFolders } from "./node-worker-device-folder.js";
 import {
   applyNodeWorkerPlatformTrust,
@@ -43,7 +43,7 @@ function createNodeWorkerManagedWorkspaceLease(params: {
   release: () => void;
   assertCurrent: () => void;
   redactOutput?: (text: string) => string;
-}): AurotronePluginNodeWorkspaceLease {
+}): MaxPluginNodeWorkspaceLease {
   try {
     params.assertCurrent();
   } catch (error) {

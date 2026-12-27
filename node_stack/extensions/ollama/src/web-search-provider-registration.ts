@@ -1,8 +1,8 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/lazy-runtime";
+import type { WebSearchProviderPlugin } from "max/plugin-sdk/provider-web-search-contract";
 import { createOllamaWebSearchProvider as createOllamaWebSearchProviderContract } from "../web-search-contract-api.js";
 import {
   OLLAMA_WEB_SEARCH_TOOL_DESCRIPTION,

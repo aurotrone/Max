@@ -13,7 +13,7 @@ export type TrustedSubagentResume = Readonly<{
 }>;
 
 const resumes = resolveGlobalSingleton<WeakMap<object, TrustedSubagentResume>>(
-  Symbol.for("aurotrone.inProcessSubagentResumes"),
+  Symbol.for("max.inProcessSubagentResumes"),
   () => new WeakMap(),
 );
 

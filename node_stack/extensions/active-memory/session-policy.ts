@@ -1,13 +1,13 @@
 import crypto from "node:crypto";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizePluginsConfig,
   resolvePluginConfigObject,
-} from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { parseAgentSessionKey, parseThreadSessionSuffix } from "aurotrone/plugin-sdk/routing";
-import { rethrowIncognitoSessionError } from "aurotrone/plugin-sdk/session-store-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-config-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { parseAgentSessionKey, parseThreadSessionSuffix } from "max/plugin-sdk/routing";
+import { rethrowIncognitoSessionError } from "max/plugin-sdk/session-store-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { prepareActiveMemorySession, type ActiveMemorySessionSnapshot } from "./session.js";
 import {
   DEFAULT_AGENT_ID,
@@ -20,7 +20,7 @@ function activeMemoryToggleKey(sessionKey: string): string {
   return crypto.createHash("sha256").update(sessionKey, "utf8").digest("hex");
 }
 
-function openActiveMemoryToggleStore(api: AurotronePluginApi) {
+function openActiveMemoryToggleStore(api: MaxPluginApi) {
   return api.runtime.state.openKeyedStore<ActiveMemoryToggleEntry>({
     namespace: "session-toggles",
     maxEntries: 10_000,
@@ -28,7 +28,7 @@ function openActiveMemoryToggleStore(api: AurotronePluginApi) {
 }
 
 export async function isSessionActiveMemoryDisabled(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   sessionKey?: string;
 }): Promise<boolean> {
   const sessionKey = params.sessionKey?.trim();
@@ -50,7 +50,7 @@ export async function isSessionActiveMemoryDisabled(params: {
 }
 
 export async function setSessionActiveMemoryDisabled(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   sessionKey: string;
   disabled: boolean;
 }): Promise<void> {
@@ -67,7 +67,7 @@ export async function setSessionActiveMemoryDisabled(params: {
 }
 
 export async function resolveCommandSessionKey(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   config: ResolvedActiveRecallPluginConfig;
   sessionKey?: string;
   sessionId?: string;
@@ -105,7 +105,7 @@ export function formatActiveMemoryCommandHelp(): string {
   ].join("\n");
 }
 
-export function isActiveMemoryGloballyEnabled(cfg: AurotroneConfig): boolean {
+export function isActiveMemoryGloballyEnabled(cfg: MaxConfig): boolean {
   const entry = asOptionalRecord(cfg.plugins?.entries?.["active-memory"]);
   if (entry?.enabled === false) {
     return false;
@@ -114,7 +114,7 @@ export function isActiveMemoryGloballyEnabled(cfg: AurotroneConfig): boolean {
   return pluginConfig?.enabled !== false;
 }
 
-export function isActiveMemoryPluginEnabled(cfg: AurotroneConfig): boolean {
+export function isActiveMemoryPluginEnabled(cfg: MaxConfig): boolean {
   const plugins = normalizePluginsConfig(cfg.plugins);
   if (!plugins.enabled || plugins.deny.includes("active-memory")) {
     return false;
@@ -126,9 +126,9 @@ export function isActiveMemoryPluginEnabled(cfg: AurotroneConfig): boolean {
 }
 
 export function updateActiveMemoryGlobalEnabledInConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   enabled: boolean,
-): AurotroneConfig {
+): MaxConfig {
   const entries = { ...cfg.plugins?.entries };
   const existingEntry = asOptionalRecord(entries["active-memory"]) ?? {};
   const existingConfig = asOptionalRecord(existingEntry.config) ?? {};

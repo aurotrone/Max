@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LOCAL_BUILD_METADATA_DIST_PATHS } from "../../scripts/lib/local-build-metadata-paths.mts";
 import {
@@ -21,7 +21,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 let packageRoot: string;
 const at = (relative: string) => path.join(packageRoot, relative);
 beforeEach(() => {
-  packageRoot = dirs.make("aurotrone-dist-inventory-");
+  packageRoot = dirs.make("max-dist-inventory-");
 });
 afterEach(() => __setFsSafeTestHooksForTest());
 const words = (value: string) => value.trim().split(/\s+/u);
@@ -82,7 +82,7 @@ it.each(["content", "inventory", "publication"] as const)(
     const target = at("outside");
     await fs.mkdir(path.dirname(at(entry)), { recursive: true });
     if (publishing) {
-      await fs.mkdir(path.join(target, ".aurotrone-install-stage"), { recursive: true });
+      await fs.mkdir(path.join(target, ".max-install-stage"), { recursive: true });
     } else {
       await fs.writeFile(target, "outside");
     }
@@ -155,7 +155,7 @@ it("omits build and dependency artifacts while retaining packaged runtime files"
     dist/plugin-sdk/qa-lab.js dist/plugin-sdk/qa-channel.js dist/plugin-sdk/qa-channel-protocol.js
     dist/plugin-sdk/extensions/qa-lab/cli.d.ts dist/plugin-sdk/src/plugin-sdk/provider-entry.d.ts
     dist/plugin-sdk/provider-entry.d.ts dist/qa-runtime-B9LDtssJ.js dist/extensions/demo/runtime-api.js
-    dist/extensions/node_modules/aurotrone/package.json dist/extensions/demo/node_modules/left-pad/package.json
+    dist/extensions/node_modules/max/package.json dist/extensions/demo/node_modules/left-pad/package.json
   `);
   await writeFiles(LOCAL_BUILD_METADATA_DIST_PATHS, "{}\n");
   await writeFiles(["dist/feature.runtime.js.map"], "{}");
@@ -167,10 +167,10 @@ it("omits build and dependency artifacts while retaining packaged runtime files"
 });
 
 it.each([
-  { exclusion: "!dist/Aurotrone.app/**", app: "dist/Aurotrone.app" },
-  { exclusion: "!dist/**/*.app/**", app: "dist/.stage/Aurotrone.app" },
-  { exclusion: "!dist/Aurotrone.app", app: "dist/Aurotrone.app" },
-  { exclusion: "!dist/**/*.app", app: "dist/.stage/Aurotrone.app" },
+  { exclusion: "!dist/Max.app/**", app: "dist/Max.app" },
+  { exclusion: "!dist/**/*.app/**", app: "dist/.stage/Max.app" },
+  { exclusion: "!dist/Max.app", app: "dist/Max.app" },
+  { exclusion: "!dist/**/*.app", app: "dist/.stage/Max.app" },
 ])(
   "honors package files exclusions ($exclusion) when writing the dist inventory",
   async ({ exclusion, app }) => {
@@ -249,10 +249,10 @@ it.each([
 
 it("matches install-stage paths case-insensitively across path segments", () => {
   const paths = words(`
-    dist/extensions/brave/.aurotrone-install-stage/node_modules/typebox/package.json
-    dist/Extensions/browser/.AUROTRONE-INSTALL-STAGE-AbC123/node_modules/playwright-core/package.json
-    Dist/Extensions/browser/.Aurotrone-Install-Stage/package.json
-    dist/extensions/browser/.aurotrone-runtime-deps-copy-AbC123/package.json dist/extensions/.aurotrone-install-stage
+    dist/extensions/brave/.max-install-stage/node_modules/typebox/package.json
+    dist/Extensions/browser/.MAX-INSTALL-STAGE-AbC123/node_modules/playwright-core/package.json
+    Dist/Extensions/browser/.Max-Install-Stage/package.json
+    dist/extensions/browser/.max-runtime-deps-copy-AbC123/package.json dist/extensions/.max-install-stage
   `);
   expect(paths.map(isInstallStage)).toEqual([true, true, true, false, false]);
 });
@@ -263,8 +263,8 @@ it.each(["directory", "file", "symlink", "mixed-case"] as const)(
     const stagePath = path.join(
       packageRoot,
       kind === "mixed-case"
-        ? "Dist/Extensions/browser/.AUROTRONE-INSTALL-STAGE-AbC123"
-        : "dist/extensions/browser/.aurotrone-install-stage-AbC123",
+        ? "Dist/Extensions/browser/.MAX-INSTALL-STAGE-AbC123"
+        : "dist/extensions/browser/.max-install-stage-AbC123",
     );
     await fs.mkdir(path.dirname(stagePath), { recursive: true });
     if (kind === "directory" || kind === "mixed-case") {
@@ -306,8 +306,8 @@ it.each(["ENOENT", "EACCES"])("handles %s scans before publication", async (code
 
 it("only treats plugin-root install stages as dependency staging debris", async () => {
   const files = [
-    "dist/extensions/.aurotrone-install-stage/index.js",
-    "dist/extensions/browser/assets/.aurotrone-install-stage/index.js",
+    "dist/extensions/.max-install-stage/index.js",
+    "dist/extensions/browser/assets/.max-install-stage/index.js",
   ];
   await writeFiles(files);
   await expect(inventory()).resolves.toEqual([...files, "dist/postinstall-content-inventory.json"]);

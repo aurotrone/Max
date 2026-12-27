@@ -2,7 +2,7 @@ import type {
   AcpRuntime,
   AcpRuntimeEvent,
   AcpRuntimeTurnInput,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import { runWithAgentToolSourceExecutionScope } from "../../agents/agent-tool-source-execution-guard.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionControllerWatchdogAttempt } from "../../sessions/session-controller.watchdog.js";

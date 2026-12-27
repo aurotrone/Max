@@ -8,13 +8,13 @@ import { hasEffectivePairedDeviceRole, listDevicePairing } from "../infra/device
 import { intersectOperatorScopes, roleScopesAllow } from "../shared/operator-scope-compat.js";
 import { readUserProfileVersion } from "../state/user-profile-events.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { readAurotroneIdUserProfiles } from "../state/user-profile-aurotrone-id.js";
+import { readMaxIdUserProfiles } from "../state/user-profile-max-id.js";
 import type { ExecApprovalRecord } from "./exec-approval-manager.js";
-import { prepareDeviceTokenBindingLookup } from "./aurotrone-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "./max-id/device-token-binding.js";
 import {
-  aurotroneIdSubjectRolePolicy,
-  prepareAurotroneIdTunnelPrincipalLookup,
-} from "./aurotrone-id/tunnel-principal.js";
+  maxIdSubjectRolePolicy,
+  prepareMaxIdTunnelPrincipalLookup,
+} from "./max-id/tunnel-principal.js";
 import { operatorRoleSubject } from "./operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "./operator-role-policy.js";
 import { APPROVALS_SCOPE, READ_SCOPE } from "./operator-scopes.js";
@@ -34,7 +34,7 @@ import { resolveSessionStoreIdentity } from "./session-store-key.js";
 export async function prepareIosApprovalPushAuthority(record: ExecApprovalRecord<unknown>) {
   const [devicePeer, lookupPrincipal] = await Promise.all([
     prepareDeviceTokenBindingLookup(),
-    prepareAurotroneIdTunnelPrincipalLookup(),
+    prepareMaxIdTunnelPrincipalLookup(),
   ]);
   const source = readApprovalRequestSource(record);
   let session: SessionFactsRead<PreparedSessionMutationFacts> | undefined;
@@ -50,7 +50,7 @@ export async function prepareIosApprovalPushAuthority(record: ExecApprovalRecord
       }
     }
     const profileVersion = readUserProfileVersion();
-    const profiles = await readAurotroneIdUserProfiles([...accounts]);
+    const profiles = await readMaxIdUserProfiles([...accounts]);
     catalog = accounts.size ? await prepareUserProfileCatalog() : undefined;
     if (source.sessionKey && accounts.size) {
       const cfg = getRuntimeConfig();
@@ -97,7 +97,7 @@ export async function prepareIosApprovalPushAuthority(record: ExecApprovalRecord
                 if (principal?.kind === "member" && !profile) {
                   return false;
                 }
-                const policy = aurotroneIdSubjectRolePolicy(principal, () =>
+                const policy = maxIdSubjectRolePolicy(principal, () =>
                   principal?.kind === "member"
                     ? resolveOperatorRolePolicyForAssignment(
                         profileId,
@@ -121,7 +121,7 @@ export async function prepareIosApprovalPushAuthority(record: ExecApprovalRecord
                   return false;
                 }
                 const client: GatewayClient = {
-                  ...(principal ? { internal: { aurotroneIdPrincipal: principal } } : {}),
+                  ...(principal ? { internal: { maxIdPrincipal: principal } } : {}),
                   preparedSessionProfile: profile,
                   ...(profile
                     ? {

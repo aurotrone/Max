@@ -22,14 +22,14 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 async function candidate(optional: { buildId?: string; acceptCapabilities?: boolean } = {}) {
   const state = dirs.make("frozen-launcher-contract-");
   const env = {
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "operator.json"),
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "operator.json"),
   };
   const prefix = resolvePrefix(env);
   const input = {
     runId: "contract-run",
-    target: path.join("releases", "candidate", "aurotrone"),
-    previous: path.join("releases", "previous", "aurotrone"),
+    target: path.join("releases", "candidate", "max"),
+    previous: path.join("releases", "previous", "max"),
     version: "2.0.0",
     ...optional,
   };
@@ -81,7 +81,7 @@ it("pins the candidate's persisted trial ABI and the frozen twenty-minute defaul
       phase: "pending",
       createdAt: 0,
       attempts: 0,
-      config: fixture.env.AUROTRONE_CONFIG_PATH,
+      config: fixture.env.MAX_CONFIG_PATH,
     });
   }
 });
@@ -158,7 +158,7 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
         TMP: fixture.state,
         ...fixture.env,
         NODE_OPTIONS: "",
-        AUROTRONE_LAUNCHER_IPC: "1",
+        MAX_LAUNCHER_IPC: "1",
       },
       stdio: ["pipe", "ignore", "pipe", "ipc"],
     },
@@ -183,8 +183,8 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
     frames.push(message);
     announced.resolve();
     if (message && typeof message === "object" && "type" in message) {
-      if (message.type === "aurotrone.ready") {
-        child.send({ type: "aurotrone.trial", trial: active });
+      if (message.type === "max.ready") {
+        child.send({ type: "max.trial", trial: active });
       }
     }
   });
@@ -193,7 +193,7 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
       awaitGateBeforeSettlement(announced.promise, prematureExit, "Missing candidate ready frame"),
       signal,
     );
-    expect(frames).toEqual([{ type: "aurotrone.ready", buildId: "wire-build" }]);
+    expect(frames).toEqual([{ type: "max.ready", buildId: "wire-build" }]);
     await withinTest(
       awaitGateBeforeSettlement(
         returned.promise,
@@ -204,7 +204,7 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
     );
     expect(child.exitCode).toBeNull();
     expect(child.signalCode).toBeNull();
-    child.send({ type: "aurotrone.stop" });
+    child.send({ type: "max.stop" });
     await withinTest(exited, signal);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {

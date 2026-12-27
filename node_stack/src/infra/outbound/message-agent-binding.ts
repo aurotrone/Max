@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeChatType, type ChatType } from "../../channels/chat-type.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelId } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveFirstBoundAccountId } from "../../routing/bound-account-read.js";
 import { normalizeTargetForProvider } from "./target-normalization.js";
 
@@ -55,7 +55,7 @@ function inferPeerKindForAccountBinding(
 }
 
 export function resolveMessageAgentBinding(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   channel: ChannelId,
   plugin: ChannelPlugin,

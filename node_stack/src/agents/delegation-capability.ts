@@ -21,7 +21,7 @@ export type DelegationCapability = "full" | "host_only" | "report_only";
 const NEW_DELEGATION_TOOL_NAMES = new Set([
   "codex_session_send",
   "llm-task",
-  "aurotrone",
+  "max",
   "sessions_send",
   "sessions_spawn",
 ]);

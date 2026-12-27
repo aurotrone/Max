@@ -1,5 +1,5 @@
 import { readRuntimeConfig as getRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getCurrentPluginMetadataSnapshot,
   isCurrentPluginMetadataSnapshotRuntimeGeneration,
@@ -9,7 +9,7 @@ import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.j
 import type { PluginModelCatalogMetadataSnapshot } from "./plugin-model-catalog.js";
 
 export function resolveModelWorkspaceDir(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   explicitWorkspaceDir: string | undefined,
   agentId?: string,
 ): string | undefined {
@@ -21,7 +21,7 @@ export function resolveModelWorkspaceDir(
 
 export function resolveModelPluginMetadataSnapshot(params: {
   allowWorkspaceScopedCurrent?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   pluginMetadataSnapshot?: PluginModelCatalogMetadataSnapshot;
   workspaceDir?: string;
 }): PluginModelCatalogMetadataSnapshot | undefined {

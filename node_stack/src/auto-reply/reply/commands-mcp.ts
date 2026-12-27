@@ -19,15 +19,15 @@ import { parseSlashCommandWithSetUnset } from "./commands-setunset.js";
 import type { CommandHandler, HandleCommandsParams } from "./commands-types.js";
 
 const MCP_SHOW_PRIVATE_ROUTE_UNAVAILABLE =
-  "Aurotrone couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with Aurotrone.";
+  "Max couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with Max.";
 const MCP_SHOW_PRIVATE_ROUTE_REPLIES = {
   delivered: "MCP server configuration is sensitive. I sent the details to the owner privately.",
   pending:
-    "MCP server configuration is sensitive. Aurotrone can’t confirm private delivery to the owner yet.",
+    "MCP server configuration is sensitive. Max can’t confirm private delivery to the owner yet.",
   suppressed:
     "MCP server configuration is sensitive. Private delivery was suppressed; no details were sent.",
   failed:
-    "Aurotrone couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with Aurotrone.",
+    "Max couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with Max.",
 };
 
 async function buildMcpShowReply(name?: string): Promise<ReplyPayload> {

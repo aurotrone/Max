@@ -19,7 +19,7 @@ it.runIf(process.platform === "linux")(
   async () => {
     const root = await fs.realpath(dirs.make("service-pin-"));
     const store = path.join(root, "releases");
-    const folder = path.join(store, "old", "aurotrone");
+    const folder = path.join(store, "old", "max");
     const entry = path.join(folder, "dist", "index.js");
     await fs.mkdir(path.dirname(entry), { recursive: true });
     await fs.writeFile(entry, "");
@@ -41,12 +41,12 @@ describe("summarizeGatewayServiceLayout", () => {
     "stops before following an expired release symlink",
     async () => {
       const root = dirs.make("service-slot-");
-      const slot = path.join(root, "aurotrone");
-      await fs.symlink(path.join(root, "releases/live/aurotrone"), slot);
+      const slot = path.join(root, "max");
+      await fs.symlink(path.join(root, "releases/live/max"), slot);
       const link = vi.spyOn(fsSync, "lstatSync");
       const resolve = vi.spyOn(fsSync.realpathSync, "native");
       const command = {
-        programArguments: ["node", path.join(root, "aurotrone-launcher.mjs"), "gateway"],
+        programArguments: ["node", path.join(root, "max-launcher.mjs"), "gateway"],
       };
       await expect(
         resolveGatewayServicePackage(command, () => {
@@ -59,7 +59,7 @@ describe("summarizeGatewayServiceLayout", () => {
     },
   );
 
-  it.each(["aurotrone.mjs", "aurotrone-launcher.mjs"])(
+  it.each(["max.mjs", "max-launcher.mjs"])(
     "stops follow-up lookups when resolving %s spends the budget",
     async (entry) => {
       const root = dirs.make("service-forwarding-");
@@ -71,14 +71,14 @@ describe("summarizeGatewayServiceLayout", () => {
         resolveGatewayServicePackage(command, () => {
           if (
             resolved.mock.calls.some(([file]) => file === root) ||
-            slot.mock.calls.some(([file]) => file === path.join(root, "aurotrone"))
+            slot.mock.calls.some(([file]) => file === path.join(root, "max"))
           ) {
             throw new Error("expired");
           }
         }),
       ).rejects.toThrow("expired");
       expect(exists).not.toHaveBeenCalledWith(path.join(root, "release-launcher-forward.mjs"));
-      expect(slot).not.toHaveBeenCalledWith(path.join(root, "lib/node_modules/aurotrone"));
+      expect(slot).not.toHaveBeenCalledWith(path.join(root, "lib/node_modules/max"));
     },
   );
 
@@ -119,7 +119,7 @@ describe("summarizeGatewayServiceLayout", () => {
 
   it.each<[string[], string]>([
     [["node", "dist/index.js", "gateway", "run"], "dist/index.js"],
-    [["node", "./aurotrone-launcher.mjs", "gateway"], "aurotrone/dist/index.js"],
+    [["node", "./max-launcher.mjs", "gateway"], "max/dist/index.js"],
     [
       ["node", "--title", "gateway", "dist/index.js", "--profile", "dev", "gateway"],
       "dist/index.js",
@@ -132,8 +132,8 @@ describe("summarizeGatewayServiceLayout", () => {
     "resolves a relative entrypoint without mistaking root options for the script: %j",
     async (programArguments, entrypoint) => {
       await expect(
-        summarizeGatewayServiceLayout({ programArguments, workingDirectory: "/repo/aurotrone" }),
-      ).resolves.toHaveProperty("entrypoint", path.join("/repo/aurotrone", entrypoint));
+        summarizeGatewayServiceLayout({ programArguments, workingDirectory: "/repo/max" }),
+      ).resolves.toHaveProperty("entrypoint", path.join("/repo/max", entrypoint));
     },
   );
 
@@ -141,9 +141,9 @@ describe("summarizeGatewayServiceLayout", () => {
     await expect(
       summarizeGatewayServiceLayout({
         programArguments: ["node.exe", "dist\\index.js", "gateway", "run"],
-        workingDirectory: "C:\\aurotrone",
+        workingDirectory: "C:\\max",
       }),
-    ).resolves.toHaveProperty("entrypoint", "C:\\aurotrone\\dist\\index.js");
+    ).resolves.toHaveProperty("entrypoint", "C:\\max\\dist\\index.js");
   });
 
   it("rejects a relative entrypoint without an absolute service working directory", async () => {
@@ -159,15 +159,15 @@ describe("summarizeGatewayServiceLayout", () => {
 it.each(["stable", "foreign", "pinned", "paired", "different-mount"] as const)(
   "checks the effective launcher against the managed installation (%s)",
   async (layout) => {
-    const root = await fs.realpath(dirs.make("aurotrone-update-release-owner-"));
-    const managedRoot = path.join(root, "aurotrone");
+    const root = await fs.realpath(dirs.make("max-update-release-owner-"));
+    const managedRoot = path.join(root, "max");
     const release = path.join(root, "releases", "selected");
     const foreign = path.join(root, "foreign", "releases", "selected");
     const current = path.join(root, "current");
     const mounted = layout === "paired" || layout === "different-mount";
     for (const packageRoot of [managedRoot, release, foreign, ...(mounted ? [current] : [])]) {
       await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
-      await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
+      await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"max"}');
       await fs.writeFile(path.join(packageRoot, "dist", "index.js"), "gateway");
     }
     if (!mounted) {

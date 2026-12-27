@@ -5,13 +5,13 @@ import path from "node:path";
 import { createDeferredCore } from "../../src/shared/deferred.js";
 
 const root = await mkdtemp(path.join(tmpdir(), "turn-end-"));
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+process.env.MAX_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } =
-  await import("../../src/state/aurotrone-agent-db.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxAgentDatabasesAsync, openMaxAgentDatabase } =
+  await import("../../src/state/max-agent-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const {
   appendTranscriptMessage,
   loadSessionEntry,
@@ -25,7 +25,7 @@ const { persistGatewaySessionLifecycleEvent } =
 const { readVisibleSessionActivityAt } =
   await import("../../src/gateway/session-row-transcript-backfill.js");
 setRuntimeConfigSnapshot({});
-const storePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
+const storePath = openMaxAgentDatabase({ agentId: "main" }).path;
 
 async function measure(writers: number, prefix: string) {
   const timestamp = Date.now();
@@ -52,7 +52,7 @@ async function measure(writers: number, prefix: string) {
             content: "Finished",
             timestamp,
             stopReason: "stop",
-            __aurotrone: { runId },
+            __max: { runId },
           },
         },
       ],
@@ -139,7 +139,7 @@ try {
     console.log(JSON.stringify(await measure(writers, "sample-" + writers)));
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

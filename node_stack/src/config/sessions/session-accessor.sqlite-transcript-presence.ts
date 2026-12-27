@@ -1,9 +1,9 @@
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 
 export function hasStoredTranscriptEvents(
-  database: Pick<AurotroneAgentDatabase, "db">,
+  database: Pick<MaxAgentDatabase, "db">,
   sessionId: string,
 ): boolean {
   return Boolean(

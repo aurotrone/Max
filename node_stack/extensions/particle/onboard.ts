@@ -1,9 +1,9 @@
 import {
   buildManifestModelProviderConfig,
   readManifestProviderDefaultModelRef,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/provider-catalog-shared";
+import { createProviderConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const defaultModelRef = readManifestProviderDefaultModelRef(manifest, "particle")!;
 

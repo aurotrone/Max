@@ -5,7 +5,7 @@ import { createMessageTool } from "../../agents/tools/message-tool-execution.js"
 import { chunkText } from "../../auto-reply/chunk.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { formatMessageCliText } from "../../commands/message-format.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -125,10 +125,10 @@ async function canceledBroadcast(
 }
 
 describe("broadcast send outcomes through native actions", () => {
-  const messageToolConfig: AurotroneConfig = {};
+  const messageToolConfig: MaxConfig = {};
   let tempHome: TempHomeEnv;
   beforeAll(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-broadcast-outcomes-");
+    tempHome = await createTempHomeEnv("max-broadcast-outcomes-");
     setRuntimeConfigSnapshot(messageToolConfig);
   });
   afterEach(resetPluginRuntimeStateForTest);
@@ -424,7 +424,7 @@ describe("broadcast send outcomes through native actions", () => {
     });
     setPlugin(plugin);
     await runMessageAction({
-      cfg: { channels: { testchat: { enabled: true } } } as AurotroneConfig,
+      cfg: { channels: { testchat: { enabled: true } } } as MaxConfig,
       action: "send",
       params: {
         channel: "testchat",

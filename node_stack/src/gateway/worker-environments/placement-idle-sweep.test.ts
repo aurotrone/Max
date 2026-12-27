@@ -11,12 +11,12 @@ import * as operationAdmission from "../../infra/sqlite-worker-operation-admissi
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createDesktopSessionRegistry } from "../desktop/session-registry.js";
 import { createGatewayWorkerPlacementChangePublisher } from "../server-worker-placement-change-events.js";
@@ -48,14 +48,14 @@ type IdleFixtureOptions = Partial<
 
 describe("worker placement idle suspension", () => {
   let nowMs: number;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let placements: ReturnType<typeof createWorkerSessionPlacementStore>;
 
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
     nowMs = 1_000;
-    const root = tempDirs.make("aurotrone-worker-idle-sweep-");
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("max-worker-idle-sweep-");
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     placements = createWorkerSessionPlacementStore({ database, now: () => nowMs });
   });
   afterEach(() => vi.restoreAllMocks());
@@ -163,13 +163,13 @@ describe("worker placement idle suspension", () => {
   it("cancels idle session preparation without waiting for a durable writer", async ({
     signal,
   }) => {
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.dirname(database.path) };
+    const env = { ...process.env, MAX_STATE_DIR: path.dirname(database.path) };
     await upsertSessionEntryCore(
       { ...REQUEST, env },
       { sessionId: REQUEST.sessionId, updatedAt: 1 },
     );
-    const sessionDatabase = openAurotroneAgentDatabase({ agentId: REQUEST.agentId, env });
-    await closeAurotroneAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
+    const sessionDatabase = openMaxAgentDatabase({ agentId: REQUEST.agentId, env });
+    await closeMaxAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
     const entered = createDeferredCore();
     const release = createDeferredCore();
     const controller = new AbortController();
@@ -207,7 +207,7 @@ describe("worker placement idle suspension", () => {
     } finally {
       release.resolve();
       await Promise.allSettled([writer, sweeping]);
-      await closeAurotroneAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
+      await closeMaxAgentDatabaseByPathAsync(sessionDatabase.path, REQUEST.agentId);
     }
     expect(writerSettled).toBe(true);
   });

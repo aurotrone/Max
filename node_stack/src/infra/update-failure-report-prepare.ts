@@ -52,7 +52,7 @@ type UpdateFailureReportContext = SupportRedactionContext;
 
 function redactDiagnosticLines(value: string): string {
   const privatePathLine =
-    /\$AUROTRONE_STATE_DIR[\\/]|(?:^|[^\p{L}\p{N}._~-])(?:\/+|\\+|[A-Za-z]:[\\/]|~[\\/])/u;
+    /\$MAX_STATE_DIR[\\/]|(?:^|[^\p{L}\p{N}._~-])(?:\/+|\\+|[A-Za-z]:[\\/]|~[\\/])/u;
   return value
     .split(/(\r\n|[\n\r\u2028\u2029])/u)
     .map((line) => {
@@ -290,7 +290,7 @@ async function renderBoundedDiagnostics(
         (fact, index) => facts[index]?.message && fact.message !== facts[index]?.message,
       )
     ) {
-      diagnostics.push("Details retained locally in `aurotrone update status --json`.");
+      diagnostics.push("Details retained locally in `max update status --json`.");
     }
   }
   return diagnostics;
@@ -335,11 +335,11 @@ export async function prepareUpdateFailureReport(
   const phase = sanitizeFactIdentifier(steps.at(-1)?.name ?? "not-recorded", context);
   const { rollbackOutcome: rollback, recovery, runningVersion } = input.verification;
   const bodyWithoutMarker = [
-    "# Aurotrone update failure report",
+    "# Max update failure report",
     "",
-    "This report was explicitly reviewed and confirmed in Aurotrone.",
+    "This report was explicitly reviewed and confirmed in Max.",
     "",
-    `- Aurotrone version: ${version}`,
+    `- Max version: ${version}`,
     `- Platform: ${platform}`,
     `- Node version: ${sanitizeReportField(process.versions.node ?? "unknown", context)}`,
     `- Attempt: ${sha256Hex(input.runId)}`,

@@ -1,4 +1,4 @@
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import {
   prepareSessionSourceEffect,
   type SessionSourceAssertion,
@@ -78,7 +78,7 @@ async function runCopyInWorker(
     ]),
   ];
   const runtime = resolveGlobalSingleton<Runtime>(
-    Symbol.for("aurotrone.worktreeProvisionCopies"),
+    Symbol.for("max.worktreeProvisionCopies"),
     () => ({}),
     (owned) => {
       owned.closing ??= (owned.pool?.close() ?? Promise.resolve()).then(() => {

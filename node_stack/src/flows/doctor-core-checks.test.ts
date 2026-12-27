@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretProviderConfig } from "../config/types.secrets.js";
 import { withSecureTestNodeCommand } from "../secrets/test-node-command.test-support.js";
 import type { SecurityAuditFinding } from "../security/audit.types.js";
@@ -38,7 +38,7 @@ vi.mock("../agents/prepared-model-catalog.js", () => ({
 }));
 
 const runtime = { log() {}, error() {}, exit() {} };
-const context = (cfg: AurotroneConfig) => ({ mode: "lint" as const, runtime, cfg });
+const context = (cfg: MaxConfig) => ({ mode: "lint" as const, runtime, cfg });
 function expectFinding(
   findings: readonly HealthFinding[] | undefined,
   fields: Partial<HealthFinding>,
@@ -46,7 +46,7 @@ function expectFinding(
   expect(findings).toContainEqual(expect.objectContaining(fields));
 }
 
-function gatewayTokenConfig(provider: SecretProviderConfig, id = "value"): AurotroneConfig {
+function gatewayTokenConfig(provider: SecretProviderConfig, id = "value"): MaxConfig {
   return {
     gateway: {
       mode: "local",
@@ -63,7 +63,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   let tmp: string | undefined;
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   async function execRef(script: string[], marker = false) {
-    tmp = dirs.make("aurotrone-health-exec-ref-");
+    tmp = dirs.make("max-health-exec-ref-");
     const markerPath = join(tmp, "exec-ran");
     const resolverPath = join(tmp, "resolve-token.cjs");
     await fs.writeFile(resolverPath, script.join("\n"), "utf8");
@@ -138,13 +138,13 @@ describe("CORE_HEALTH_CHECKS", () => {
             params: { temperature: 0.7 },
           },
         },
-      } as unknown as AurotroneConfig),
+      } as unknown as MaxConfig),
     );
     expect(findings.map((finding) => finding.message)).toEqual(
       expect.arrayContaining([
         expect.stringContaining("Codex plugin is disabled by config"),
         "Codex app-server command override includes inline arguments.",
-        "Custom Codex app-server command bypasses Aurotrone's managed exact-version binary.",
+        "Custom Codex app-server command bypasses Max's managed exact-version binary.",
         "Explicit native Codex model routes cannot reproduce authored request transport parameters.",
       ]),
     );
@@ -153,12 +153,12 @@ describe("CORE_HEALTH_CHECKS", () => {
       target: "openai/gpt-5.5",
       requirement: "Codex plugin enabled for routes that use the Codex runtime.",
       fixHint:
-        "Enable plugins.entries.codex and plugin loading, and remove codex from plugins.deny; or set the affected OpenAI models to an Aurotrone runtime policy.",
+        "Enable plugins.entries.codex and plugin loading, and remove codex from plugins.deny; or set the affected OpenAI models to an Max runtime policy.",
     });
   });
 
   it("uses the read-only model catalog for hooks.gmail.model checks", async () => {
-    const cfg: AurotroneConfig = { hooks: { gmail: { model: "openai/gpt-5.5" } } };
+    const cfg: MaxConfig = { hooks: { gmail: { model: "openai/gpt-5.5" } } };
     const check = getCheck(createCoreHealthChecks(), "core/doctor/hooks-model");
     await check.detect(context(cfg));
     expect(mocks.loadModelCatalog).toHaveBeenCalledWith({
@@ -168,16 +168,16 @@ describe("CORE_HEALTH_CHECKS", () => {
     });
   });
 
-  it("reports unresolved SecretRefs even when AUROTRONE_GATEWAY_TOKEN is set", async () => {
+  it("reports unresolved SecretRefs even when MAX_GATEWAY_TOKEN is set", async () => {
     const check = getCheck(CORE_HEALTH_CHECKS, "core/doctor/gateway-auth");
     await withEnvAsync(
       {
-        AUROTRONE_GATEWAY_TOKEN: "fallback-token",
-        AUROTRONE_MISSING_GATEWAY_REF_TOKEN: undefined,
+        MAX_GATEWAY_TOKEN: "fallback-token",
+        MAX_MISSING_GATEWAY_REF_TOKEN: undefined,
       },
       async () => {
         const findings = await check?.detect({
-          ...context(gatewayTokenConfig({ source: "env" }, "AUROTRONE_MISSING_GATEWAY_REF_TOKEN")),
+          ...context(gatewayTokenConfig({ source: "env" }, "MAX_MISSING_GATEWAY_REF_TOKEN")),
           cwd: tmp,
         });
 
@@ -190,7 +190,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   });
 
   it("does not execute or warn for valid exec SecretRefs during default gateway auth lint checks", async () => {
-    tmp = dirs.make("aurotrone-health-exec-ref-");
+    tmp = dirs.make("max-health-exec-ref-");
     const markerPath = join(tmp, "exec-ran");
     const check = getCheck(CORE_HEALTH_CHECKS, "core/doctor/gateway-auth");
 
@@ -228,7 +228,7 @@ describe("CORE_HEALTH_CHECKS", () => {
   });
 
   it("reports exec SecretRef failures when gateway auth lint explicitly allows exec checks", async () => {
-    const { findings } = await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "fallback-token" }, () =>
+    const { findings } = await withEnvAsync({ MAX_GATEWAY_TOKEN: "fallback-token" }, () =>
       execRef(["process.stdin.resume();", "process.stdin.on('end', () => process.exit(12));"]),
     );
 
@@ -237,7 +237,7 @@ describe("CORE_HEALTH_CHECKS", () => {
       severity: "warning",
       message: expect.stringContaining("Gateway token SecretRef could not be resolved:"),
       fixHint:
-        "Run `aurotrone doctor --allow-exec` to verify exec SecretRefs during doctor, or `aurotrone secrets audit --allow-exec` to audit all exec SecretRefs.",
+        "Run `max doctor --allow-exec` to verify exec SecretRefs during doctor, or `max secrets audit --allow-exec` to audit all exec SecretRefs.",
     });
   });
 
@@ -246,7 +246,7 @@ describe("CORE_HEALTH_CHECKS", () => {
     mocks.collectWorkspaceSuggestionNotes.mockReturnValue([`- ${messages[0]}`, messages[1]]);
     const check = getCheck(createCoreHealthChecks(), "core/doctor/workspace-suggestions");
     const findings = await check.detect(
-      context({ agents: { defaults: { workspace: "/tmp/aurotrone-test-workspace" } } }),
+      context({ agents: { defaults: { workspace: "/tmp/max-test-workspace" } } }),
     );
     for (const message of messages) {
       expectFinding(findings, {
@@ -301,7 +301,7 @@ describe("CORE_HEALTH_CHECKS", () => {
         severity,
         target: source,
         message: `Configured model "${source}" is a legacy reference. Doctor can migrate it to "${target}".`,
-        fixHint: `Run \`aurotrone doctor --fix\` to migrate this model reference to "${target}".`,
+        fixHint: `Run \`max doctor --fix\` to migrate this model reference to "${target}".`,
       });
     }
     for (const target of unconfirmed) {
@@ -329,7 +329,7 @@ describe("CORE_HEALTH_CHECKS", () => {
 const gatewayAuthCheck = () => getCheck(CORE_HEALTH_CHECKS, "core/doctor/gateway-auth");
 
 async function detectFindings(
-  token: NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["token"],
+  token: NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>["token"],
   mode: "token" | "password" | "none" = "token",
   env: NodeJS.ProcessEnv = {},
 ) {
@@ -368,7 +368,7 @@ describe("doctor gateway auth placeholder token", () => {
     expect(
       await detectFindings({ source: "env", provider: "default", id: "SYNTHETIC_TOKEN" }, "token", {
         SYNTHETIC_TOKEN: "synthetic-valid-token",
-        AUROTRONE_GATEWAY_TOKEN: "undefined",
+        MAX_GATEWAY_TOKEN: "undefined",
       }),
     ).toEqual([]);
   });

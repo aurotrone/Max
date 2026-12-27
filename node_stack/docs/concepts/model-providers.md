@@ -76,9 +76,9 @@ Each entry points at the page that now holds the content.
 ## CLI examples
 
 ```bash
-aurotrone onboard --auth-choice opencode-zen
-aurotrone models set opencode/claude-opus-4-6
-aurotrone models list
+max onboard --auth-choice opencode-zen
+max models set opencode/claude-opus-4-6
+max models list
 ```
 
 See also: [Configuration](/gateway/configuration) for full configuration examples.
@@ -90,4 +90,4 @@ See also: [Configuration](/gateway/configuration) for full configuration example
 - [Models](/concepts/models) - model configuration and aliases
 - [Providers](/providers) - per-provider setup guides
 - [Agent harness plugins](/plugins/sdk-agent-harness) - SDK surface for plugins that replace the embedded agent executor
-- [`aurotrone models`](/cli/models) - list, select, and authenticate providers from the CLI
+- [`max models`](/cli/models) - list, select, and authenticate providers from the CLI

@@ -1,16 +1,16 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import type { MANIFEST_KEY } from "../compat/legacy-names.js";
 import { resolveConfigDir } from "../utils.js";
-import type { AurotronePackageManifest } from "./manifest.js";
+import type { MaxPackageManifest } from "./manifest.js";
 
 export type ExternalPluginCatalogEntry = {
   name?: string;
   version?: string;
   description?: string;
-} & Partial<Record<typeof MANIFEST_KEY, AurotronePackageManifest>>;
+} & Partial<Record<typeof MANIFEST_KEY, MaxPackageManifest>>;
 
 export function parseExternalPluginCatalogEntries(raw: unknown): ExternalPluginCatalogEntry[] {
   const list = Array.isArray(raw)
@@ -31,7 +31,7 @@ export function resolveExternalPluginCatalogPaths(options: {
     return normalizeStringEntries(options.catalogPaths);
   }
   const env = options.env ?? process.env;
-  for (const key of ["AUROTRONE_PLUGIN_CATALOG_PATHS", "AUROTRONE_MPM_CATALOG_PATHS"]) {
+  for (const key of ["MAX_PLUGIN_CATALOG_PATHS", "MAX_MPM_CATALOG_PATHS"]) {
     const raw = normalizeOptionalString(env[key]);
     if (raw) {
       return normalizeStringEntries(

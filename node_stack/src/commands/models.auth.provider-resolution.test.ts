@@ -10,7 +10,7 @@ import {
   saveAuthProfileStore,
 } from "../agents/auth-profiles/store-runtime.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import * as migrationRuntime from "../plugins/migration-provider-runtime.js";
 import { getPluginLoaderCacheState } from "../plugins/registry-lifecycle.js";
@@ -21,7 +21,7 @@ import type {
   MigrationProviderPlugin,
   ProviderPlugin,
 } from "../plugins/types.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { resolveRequestedLoginProviderOrThrow } from "./models/auth-context.js";
 import { tryImportProviderCredential } from "./models/auth-credential-import.js";
@@ -42,7 +42,7 @@ function mockCredentialProvider(provider: MigrationProviderPlugin) {
     .mockImplementation(async (_params, run) => run([provider]));
 }
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 const method: ProviderPlugin["auth"][number] = {
   id: "api-key",
   label: "Key",
@@ -66,7 +66,7 @@ it.each([undefined, "cancelled", "changed", "ambiguous", "wrong-provider"])(
   "imports only the declared credential or rejects %s without another sign-in",
   async (failure) => {
     const controller = new AbortController();
-    const config: AurotroneConfig = failure
+    const config: MaxConfig = failure
       ? {}
       : {
           agents: {
@@ -163,7 +163,7 @@ it.each([
   ];
   if (expected === "error") {
     expect(() => resolveRequestedLoginProviderOrThrow(providers, requested)).toThrowError(
-      'Unknown provider "google-antigravity". Loaded providers: google-gemini-cli, minimax-portal. Verify plugins via `aurotrone plugins list --json`.',
+      'Unknown provider "google-antigravity". Loaded providers: google-gemini-cli, minimax-portal. Verify plugins via `max plugins list --json`.',
     );
   } else {
     expect(resolveRequestedLoginProviderOrThrow(providers, requested)?.id ?? null).toBe(expected);
@@ -197,16 +197,16 @@ it.each([
   const modelUpdate = mergedModels || modelConflict || selection === "model-update";
   const canonicalModels =
     selection === "canonical-models" || selection === "runtime-canonical-models";
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "auth-force-login",
     env: {
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_OAUTH_DIR: undefined,
-      AUROTRONE_GATEWAY_URL: undefined,
-      AUROTRONE_GATEWAY_PORT: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_OAUTH_DIR: undefined,
+      MAX_GATEWAY_URL: undefined,
+      MAX_GATEWAY_PORT: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
     },
   });
   const provider = "authstore-proof";
@@ -240,9 +240,9 @@ it.each([
     const fresh = { type: "token" as const, provider, token: "fixture-fresh-token" };
     const expired = { ...fresh, token: "fixture-expired-token", expires: 1 };
     const unrelated = { type: "token" as const, provider: "other-proof", token: "fixture-other" };
-    const pluginDir = path.join(state.workspaceDir, ".aurotrone", "extensions", provider);
+    const pluginDir = path.join(state.workspaceDir, ".max", "extensions", provider);
     await fs.mkdir(pluginDir, { recursive: true, mode: 0o755 });
-    await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+    await writeFixtureJson(path.join(pluginDir, "max.plugin.json"), {
       id: provider,
       providers: [provider],
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -259,7 +259,7 @@ it.each([
                 async run({ config, credentialOnly }) {
                   const patchConnection = (id, value) => ({ models: { providers: { [id]: value } } });
                   const patchDefaults = value => ({ agents: { defaults: value } });
-                  const write = value => require("node:fs/promises").writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(value));
+                  const write = value => require("node:fs/promises").writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify(value));
                   const result = ${JSON.stringify({ profiles: [{ profileId: `${provider}:fresh`, credential: fresh }], defaultModel: `${provider}/recommended` })};
                   if (${JSON.stringify(selection)} === "credential-only") {
                     if (!credentialOnly) throw new Error("Credential-only login attempted starter discovery");
@@ -322,7 +322,7 @@ it.each([
           : { modelPolicy: { allow: ["other-proof/existing"] } },
       );
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ...(selection === "source-models" ? {} : { defaults }),
         entries: { main: { workspace: state.workspaceDir } },

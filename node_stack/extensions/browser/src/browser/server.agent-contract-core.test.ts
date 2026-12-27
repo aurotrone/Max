@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import "../test-support/browser-security.mock.js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getBrowserExecutableError } from "./chrome.executable-probe.js";
@@ -158,7 +158,7 @@ describe("browser control server", () => {
 
   it("returns ACT_EXISTING_SESSION_UNSUPPORTED for unsupported existing-session actions", async () => {
     setBrowserControlServerProfiles({
-      aurotrone: { color: "#FF4500", driver: "existing-session" },
+      max: { color: "#FF4500", driver: "existing-session" },
     });
 
     const base = await startServerAndBase();
@@ -249,7 +249,7 @@ describe("browser control server", () => {
       {
         url: "https://example.com/report.pdf",
         suggestedFilename: "report.pdf",
-        path: "/tmp/aurotrone/downloads/report.pdf",
+        path: "/tmp/max/downloads/report.pdf",
       },
     ];
     pw("executeActViaPlaywright").mockResolvedValueOnce({ downloads });
@@ -341,7 +341,7 @@ describe("browser control server", () => {
       const runtime = expectDefined(await startBrowserControlServerFromConfig(), "browser runtime");
       const previousRelays = runtime.extensionRelays;
       runtime.extensionRelays = new Map([
-        ["aurotrone", { bridge: { captureOperationTarget: () => () => ownerTarget } }],
+        ["max", { bridge: { captureOperationTarget: () => () => ownerTarget } }],
       ]) as unknown as NonNullable<typeof runtime.extensionRelays>;
       pw("navigateViaPlaywright").mockImplementationOnce(async (options) => {
         const operationTargetId = await (
@@ -366,7 +366,7 @@ describe("browser control server", () => {
   );
 
   it("clamps overflowing navigation timeouts for Chrome MCP", async () => {
-    setBrowserControlServerProfiles({ aurotrone: { color: "#FF4500", driver: "existing-session" } });
+    setBrowserControlServerProfiles({ max: { color: "#FF4500", driver: "existing-session" } });
     await startServerAndBase();
 
     const response = await post<{ ok: boolean }>("/navigate", {
@@ -379,7 +379,7 @@ describe("browser control server", () => {
     const chromeMcp = await import("./chrome-mcp.js");
     expect(chromeMcp.navigateChromeMcpPage).toHaveBeenCalledWith(
       expect.objectContaining({
-        profileName: "aurotrone",
+        profileName: "max",
         targetId: "7",
         url: "https://example.com/slow",
         timeoutMs: 120_000,
@@ -388,7 +388,7 @@ describe("browser control server", () => {
   });
 
   it("refuses strict-policy Chrome MCP navigation before dispatching uninspectable redirects", async () => {
-    setBrowserControlServerProfiles({ aurotrone: { color: "#FF4500", driver: "existing-session" } });
+    setBrowserControlServerProfiles({ max: { color: "#FF4500", driver: "existing-session" } });
     setBrowserControlServerSsrFPolicy({ dangerouslyAllowPrivateNetwork: false });
     const response = await postResponse(await startServerAndBase(), "/navigate", {
       url: "http://93.184.216.34/redirect",
@@ -718,7 +718,7 @@ describe("browser control server", () => {
 
   it.runIf(process.platform !== "win32")("trace writes reject symlink escapes", async () => {
     await startServerAndBase();
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-route-escape-"));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "max-route-escape-"));
     const linkName = path.basename(outside);
     const linkPath = path.join(DEFAULT_TRACE_DIR, linkName);
     await fs.mkdir(DEFAULT_TRACE_DIR, { recursive: true });
@@ -838,7 +838,7 @@ describe("profile CRUD endpoints", () => {
     const invalid: Array<[Record<string, unknown>, number, string]> = [
       [{}, 400, "name is required"],
       [{ name: "Invalid Name!" }, 400, "invalid profile name"],
-      [{ name: "aurotrone" }, 409, "already exists"],
+      [{ name: "max" }, 409, "already exists"],
       [{ name: "badremote", cdpUrl: "ftp://bad" }, 400, "cdpUrl"],
       [{ name: "legacy", driver: "extension" }, 400, 'unsupported profile driver "extension"'],
     ];
@@ -850,14 +850,14 @@ describe("profile CRUD endpoints", () => {
       cdpUrl: "http://10.0.0.42:9222",
       isRemote: true,
     });
-    await create({ name: "legacy-driver", driver: "aurotrone" }, 200, {
+    await create({ name: "legacy-driver", driver: "max" }, 200, {
       profile: "legacy-driver",
       transport: "cdp",
       cdpPort: expect.any(Number),
       userDataDir: null,
     });
     const userDataDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-brave-profile-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-brave-profile-")),
     );
     onTestFinished(() => fs.rm(userDataDir, { recursive: true, force: true }));
     await create({ name: "brave-live", driver: "existing-session", userDataDir }, 200, {
@@ -870,7 +870,7 @@ describe("profile CRUD endpoints", () => {
     });
     for (const [name, status, error] of [
       ["nonexistent", 404, "not found"],
-      ["aurotrone", 400, "cannot delete the default profile"],
+      ["max", 400, "cannot delete the default profile"],
       ["Invalid-Name!", 400, "invalid profile name"],
     ] as const) {
       const response = await getBrowserTestFetch()(`${base}/profiles/${name}`, {

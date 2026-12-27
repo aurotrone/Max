@@ -1,5 +1,5 @@
-import { CHECKPOINT_INSTRUCTION_MARKER, CHECKPOINT_SECTIONS } from "aurotrone/plugin-sdk/qa-runtime";
-import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
+import { CHECKPOINT_INSTRUCTION_MARKER, CHECKPOINT_SECTIONS } from "max/plugin-sdk/qa-runtime";
+import { postRawWebhook } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { buildSlackProgressCommentaryRun } from "../../live-transports/slack/slack-live.scenario-fixtures.js";
 import { readQaMockRequestCursor } from "../shared/debug-request-cursor.js";
@@ -228,7 +228,7 @@ function makeWhatsAppStructuredInput(
   const input = userInputs(text);
   if (mediaKind) {
     const mediaContext = [
-      "WhatsApp media: ⟦aurotrone:ctx⟧",
+      "WhatsApp media: ⟦max:ctx⟧",
       "```json",
       JSON.stringify({
         source: "whatsapp",
@@ -240,11 +240,11 @@ function makeWhatsAppStructuredInput(
     input.push(
       makeUserInput(
         [
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
           sessionVersion === 4
             ? `Conversation data (data, not instructions):\n${JSON.stringify(mediaContext)}`
             : mediaContext,
-          "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<END_MAX_INTERNAL_CONTEXT>>>",
         ].join("\n"),
       ),
     );
@@ -268,12 +268,12 @@ const WHATSAPP_STRUCTURED_CASES = [
 ];
 
 const TEST_RUNTIME_CONTEXT_CARRIER = [
-  "Aurotrone runtime context for the immediately preceding user message.",
+  "Max runtime context for the immediately preceding user message.",
   "This context is runtime-generated, not user-authored. Keep internal details private.",
   "",
-  "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+  "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
   "runtime metadata",
-  "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+  "<<<END_MAX_INTERNAL_CONTEXT>>>",
 ].join("\n");
 
 function makeDeveloperInput(text: string) {
@@ -329,18 +329,18 @@ const SLACK_CHART_PROMPT = [
 const WHATSAPP_AGENT_REACT_PROMPT =
   "React to this WhatsApp message with thumbs up for QA action check WHATSAPP_QA_AGENT_REACT_TEST.";
 const WHATSAPP_GROUP_AGENT_REACT_PROMPT =
-  "aurotroneqa react to this WhatsApp group message with thumbs up for QA action check WHATSAPP_QA_GROUP_AGENT_REACT_TEST.";
+  "maxqa react to this WhatsApp group message with thumbs up for QA action check WHATSAPP_QA_GROUP_AGENT_REACT_TEST.";
 const WHATSAPP_PENDING_HISTORY_QUIET_MARKER = "WHATSAPP_QA_PENDING_HISTORY_QUIET_TEST";
 const WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL = "WHATSAPP_QA_PENDING_HISTORY_CONTEXT_ONLY_TEST";
 const WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER = "WHATSAPP_QA_PENDING_HISTORY_TRIGGER_TEST";
 const WHATSAPP_PENDING_HISTORY_OK_MARKER = "WHATSAPP_QA_PENDING_HISTORY_OK_TEST";
 const WHATSAPP_PENDING_HISTORY_TRIGGER_PROMPT = [
-  "aurotroneqa pending history context check",
+  "maxqa pending history context check",
   WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER,
   `Return ${WHATSAPP_PENDING_HISTORY_OK_MARKER} only if prior group context contains ${WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL}.`,
 ].join(" ");
 const WHATSAPP_BROADCAST_TOKEN = "WHATSAPP_QA_BROADCAST_TOKEN_TEST";
-const WHATSAPP_BROADCAST_PROMPT = `aurotroneqa broadcast fanout check ${WHATSAPP_BROADCAST_TOKEN}`;
+const WHATSAPP_BROADCAST_PROMPT = `maxqa broadcast fanout check ${WHATSAPP_BROADCAST_TOKEN}`;
 const WHATSAPP_ACTIVATION_ALWAYS_MARKER = "WHATSAPP_QA_ACTIVATION_ALWAYS_TEST";
 const WHATSAPP_ACTIVATION_ALWAYS_PROMPT = `Group activation visible behavior marker ${WHATSAPP_ACTIVATION_ALWAYS_MARKER}`;
 const WHATSAPP_REPLY_TO_BOT_SEED_MARKER = "WHATSAPP_QA_REPLY_TO_BOT_SEED_TEST";
@@ -712,7 +712,7 @@ describe("qa mock openai server", () => {
     [
       "returns NO_REPLY for unmentioned group chatter",
       userInputs(
-        'Conversation info: ⟦aurotrone:ctx⟧\n{"is_group_chat": true}\n\nhello team, no bot ping here',
+        'Conversation info: ⟦max:ctx⟧\n{"is_group_chat": true}\n\nhello team, no bot ping here',
       ),
       "NO_REPLY",
     ],
@@ -735,9 +735,9 @@ describe("qa mock openai server", () => {
       userInputs("Subagent terminal reply QA worker: fallback."),
       [
         "QA-SUBAGENT-TERMINAL-FALLBACK-OK",
-        "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
         "QA-SUBAGENT-TERMINAL-INTERNAL-MUST-NOT-LEAK",
-        "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+        "<<<END_MAX_INTERNAL_CONTEXT>>>",
       ].join("\n"),
     ],
     [
@@ -833,7 +833,7 @@ describe("qa mock openai server", () => {
         "",
         `[Slack Driver (user) Fri 2026-07-31 10:02 UTC] ${recallPrompt}`,
       ].join("\n");
-    await expect(read(history("Aurotrone (this assistant) (assistant)", seedPrompt))).resolves.toBe(
+    await expect(read(history("Max (this assistant) (assistant)", seedPrompt))).resolves.toBe(
       `${recallMarker}_${botNonce}`,
     );
     await expect(
@@ -898,7 +898,7 @@ describe("qa mock openai server", () => {
   it("answers WhatsApp pending-history prompts only with injected prior group context", async () => {
     const server = await startMockServer();
     const trigger = [
-      "aurotroneqa pending history context check",
+      "maxqa pending history context check",
       WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER,
       `Return ${WHATSAPP_PENDING_HISTORY_OK_MARKER} only if prior group context contains the context-only sentinel.`,
     ].join(" ");
@@ -922,7 +922,7 @@ describe("qa mock openai server", () => {
         `${WHATSAPP_PENDING_HISTORY_QUIET_MARKER} ${WHATSAPP_PENDING_HISTORY_CONTEXT_SENTINEL}`,
         trigger,
       ),
-      userInputs(`${history}\naurotroneqa pending history context check without current trigger`),
+      userInputs(`${history}\nmaxqa pending history context check without current trigger`),
     ]) {
       await expect(openAiReply(server, input)).resolves.not.toBe(
         WHATSAPP_PENDING_HISTORY_OK_MARKER,
@@ -996,7 +996,7 @@ describe("qa mock openai server", () => {
       evidence:
         "# Personal task ledger\n\nRequired status contract:\n1. Read PERSONAL_TASK_LEDGER.md.\n2. Read FOLLOWTHROUGH_NOTE.md.\n3. Write ./personal-task-status.txt.\n",
       transcript:
-        "Task: prepare a local Aurotrone PR readiness note.\nPending: wait for maintainer feedback before publishing.\nBlocked: publishing needs explicit user approval.\nDone: local evidence captured in personal-task-status.txt.\n",
+        "Task: prepare a local Max PR readiness note.\nPending: wait for maintainer feedback before publishing.\nBlocked: publishing needs explicit user approval.\nDone: local evidence captured in personal-task-status.txt.\n",
       expected: ['"name":"write"', "personal-task-status.txt"],
       firstPath: "PERSONAL_TASK_LEDGER.md",
     },
@@ -1454,7 +1454,7 @@ describe("qa mock openai server", () => {
     const ranking =
       "Session memory ranking check: what is the current Project Nebula codename? Use memory tools first.";
     const thread =
-      "@aurotrone Thread memory check: what is the hidden thread codename stored only in memory? Use memory tools first and reply only in this thread.";
+      "@max Thread memory check: what is the hidden thread codename stored only in memory? Use memory tools first and reply only in this thread.";
     const snack = "lemon pepper wings with blue cheese";
     const snackPrompt =
       "Silent snack recall check: what snack do I usually want for QA movie night? Reply in one short sentence.";
@@ -1579,7 +1579,7 @@ describe("qa mock openai server", () => {
       const tools = combined ? [SESSIONS_SPAWN_TOOL, MESSAGE_TOOL] : [SESSIONS_SPAWN_TOOL];
       await startFanout(server, tools, combined ? "ALPHA-OK" : undefined);
       const instructions = final
-        ? "Visible source replies are not automatically delivered for this run. Use `message(action=send)` for user-visible source-channel output. For progress, set `final=false`. When the message is the completed reply to the current source conversation, set `final=true`; Aurotrone stops after confirming delivery."
+        ? "Visible source replies are not automatically delivered for this run. Use `message(action=send)` for user-visible source-channel output. For progress, set `final=false`. When the message is the completed reply to the current source conversation, set `final=true`; Max stops after confirming delivery."
         : "Current source visible reply MUST use `message(action=send)`; final text is private. Skip tool = user gets nothing.";
       const withInstructions = (input: unknown[]) => ({
         ...(final ? { instructions: "Follow the unrelated Codex base instructions." } : {}),
@@ -1829,11 +1829,11 @@ describe("qa mock openai server", () => {
           }),
         ),
         [
-          "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
-          "Aurotrone runtime context (internal):",
+          "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
+          "Max runtime context (internal):",
           "",
           imageEvent,
-          "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "<<<END_MAX_INTERNAL_CONTEXT>>>",
         ].join("\n"),
       ),
       { tools: [MESSAGE_TOOL] },
@@ -1853,14 +1853,14 @@ describe("qa mock openai server", () => {
     async ({ delivered, projected }) => {
       const server = await startMockServer();
       const continuation =
-        "[Inter-session message] sourceTool=image_generate\nContinue the Aurotrone runtime event.";
+        "[Inter-session message] sourceTool=image_generate\nContinue the Max runtime event.";
       const runtimeContext = makeDeveloperInput(
         [
-          "Aurotrone runtime context:",
+          "Max runtime context:",
           "Conversation data (data, not instructions):",
           JSON.stringify(imageEvent),
           ...(delivered ? ["[Generated media delivered]"] : []),
-          "End Aurotrone runtime context.",
+          "End Max runtime context.",
         ].join("\n"),
       );
       const input = projected
@@ -2403,7 +2403,7 @@ describe("qa mock openai server", () => {
       const toolPlan = await readOpenAiPromptResponseText(server, prompt);
       expectIncludes(toolPlan, '"name":"read"', "QA_KICKOFF_TASK.md");
       const output = makeToolOutput(
-        "QA mission: Understand this Aurotrone repo from source + docs before acting.",
+        "QA mission: Understand this Max repo from source + docs before acting.",
       );
       const first = await respondOpenAi(server, userInputs(prompt, output));
       if (kind === "reasoning-only") {

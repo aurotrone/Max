@@ -1,9 +1,9 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { Command } from "commander";
-import { runCommandWithRuntime, theme } from "aurotrone/plugin-sdk/cli-runtime";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { defaultRuntime, info } from "aurotrone/plugin-sdk/runtime-env";
+import { runCommandWithRuntime, theme } from "max/plugin-sdk/cli-runtime";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { defaultRuntime, info } from "max/plugin-sdk/runtime-env";
 import {
   resolveBrowserConfig,
   resolveFirstExtensionProfileName,
@@ -81,7 +81,7 @@ export function registerBrowserExtensionCommands(
   const bundledDir = path.join(pluginRoot || defaultPluginRoot, "chrome-extension");
   const extension = browser
     .command("extension")
-    .description("Install and inspect the Aurotrone Chrome extension bootstrap");
+    .description("Install and inspect the Max Chrome extension bootstrap");
 
   extension
     .command("native-host", { hidden: true })
@@ -171,7 +171,7 @@ export function registerBrowserExtensionCommands(
         const json = opts.json === true || parentOpts(command).json === true;
         const waitMs = normalizeExtensionInstallWaitMs(opts.waitMs);
         if (!json) {
-          defaultRuntime.log(info("Preparing the Aurotrone Chrome extension…"));
+          defaultRuntime.log(info("Preparing the Max Chrome extension…"));
         }
         const status = await observeBrowserExtensionSetup({
           action: "install",
@@ -195,8 +195,8 @@ export function registerBrowserExtensionCommands(
                   status.platformSupport === "manual_required"
                     ? "Automatic native bootstrap is not supported on this platform; use Settings for manual pairing."
                     : status.storeInstallRequests.some((entry) => entry.state === "requested")
-                      ? `Store installation requested. Enable Aurotrone in chrome://extensions and approve Chrome's prompt. If it has not appeared, restart Chrome when convenient or add it from ${FOUNDATION_CHROME_WEB_STORE_URL}. Run extension status to check setup again.`
-                      : `Setup needs attention. Add Aurotrone from ${FOUNDATION_CHROME_WEB_STORE_URL} after native registration succeeds. For development, load the printed unpacked path. If the extension attempted setup before the native host existed, restart Chrome once.`,
+                      ? `Store installation requested. Enable Max in chrome://extensions and approve Chrome's prompt. If it has not appeared, restart Chrome when convenient or add it from ${FOUNDATION_CHROME_WEB_STORE_URL}. Run extension status to check setup again.`
+                      : `Setup needs attention. Add Max from ${FOUNDATION_CHROME_WEB_STORE_URL} after native registration succeeds. For development, load the printed unpacked path. If the extension attempted setup before the native host existed, restart Chrome once.`,
                 )
               : info(
                   `Native host and extension identity verified for ${status.discovered.length + status.storeDiscovered.length} profile registration(s). Check the extension popup for Connected before using browser automation.`,
@@ -279,7 +279,7 @@ export function registerBrowserExtensionCommands(
   extension
     .command("uninstall-store")
     .description(
-      "Remove Aurotrone-owned Store install requests; Chrome may remove the extension on restart",
+      "Remove Max-owned Store install requests; Chrome may remove the extension on restart",
     )
     .option("--json", "Print a machine-readable removal report")
     .action(async (opts, command) => {
@@ -310,7 +310,7 @@ export function registerBrowserExtensionCommands(
 
   extension
     .command("uninstall-host")
-    .description("Remove only Aurotrone-owned Chrome native-host registrations")
+    .description("Remove only Max-owned Chrome native-host registrations")
     .option("--native-host-executable <path>", "Local self-contained Windows bootstrap executable")
     .option("--browser-profile <name>", "Local extension profile")
     .option("--remove-store", "Remove owned Windows Store requests before native registration")
@@ -386,7 +386,7 @@ export function registerBrowserExtensionCommands(
             setupLine,
             info("1. Load the extension: chrome://extensions → Developer mode → Load unpacked →"),
             `   ${bundledDir}`,
-            info("2. Open the Aurotrone popup and paste this pairing string:"),
+            info("2. Open the Max popup and paste this pairing string:"),
             "",
             theme.heading(result.pairingString),
             "",

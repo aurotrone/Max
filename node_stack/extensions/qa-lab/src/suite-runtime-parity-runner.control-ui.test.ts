@@ -158,7 +158,7 @@ describe("runtime parity Control UI ownership", () => {
           outputDir,
           providerMode: "mock-openai",
           scenarioIds: [scenario.id],
-          runtimePair: ["aurotrone", "codex"],
+          runtimePair: ["max", "codex"],
           evidenceMode: "slim",
           lab,
           startLab: async () => lab,
@@ -178,7 +178,7 @@ describe("runtime parity Control UI ownership", () => {
       );
       expect(
         mocks.runQaFlowSuiteStandard.mock.calls.map(([params]) => params.forcedRuntime),
-      ).toEqual(["aurotrone", "codex", "aurotrone", "codex"]);
+      ).toEqual(["max", "codex", "max", "codex"]);
       const evidence = result.evidence as QaEvidenceSummaryV3Json;
       const expectedStatus = retryStatus === "pass" ? "pass" : "fail";
       expect(result.scenarios[0]?.status).toBe(expectedStatus);
@@ -243,7 +243,7 @@ describe("runtime parity Control UI ownership", () => {
             acceptedRef: "qa/fixtures/acceptance",
             retryAcceptance: "selected-attempt",
             alternatives: [
-              { runtime: "aurotrone", runtimeVersion: "fixture-version" },
+              { runtime: "max", runtimeVersion: "fixture-version" },
               { runtime: "codex", runtimeVersion: "fixture-version" },
             ],
           },
@@ -271,7 +271,7 @@ describe("runtime parity Control UI ownership", () => {
       providerMode: "mock-openai",
       concurrency: 1,
       scenarioIds: ["runtime-channel", "runtime-channel"],
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       lab,
       startLab: async () => lab,
     });

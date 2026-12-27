@@ -8,11 +8,11 @@ import type {
   DatabaseFileIdentity,
   DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
 import {
-  hasActiveAurotroneAgentWriteReservation,
-  runAurotroneAgentPreparedWriteAdmission,
-} from "../../state/aurotrone-agent-write-admission.js";
+  hasActiveMaxAgentWriteReservation,
+  runMaxAgentPreparedWriteAdmission,
+} from "../../state/max-agent-write-admission.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import { SessionEntryChangedDuringReadError } from "./session-entry-read-errors.js";
 import { captureSessionEntryNativeMutationWitness } from "./session-entry-read-ordered.js";
@@ -53,7 +53,7 @@ export async function readSessionTranscriptCohort<T, R>(
     return prepared;
   };
   const admitted = <V>(run: (identity: DatabasePathIdentity, assertOwner: () => void) => V) =>
-    runAurotroneAgentPreparedWriteAdmission(
+    runMaxAgentPreparedWriteAdmission(
       async () => ({
         options: database,
         identity: await prepare(),
@@ -85,10 +85,10 @@ export async function readSessionTranscriptCohort<T, R>(
   for (let attempt = 0; ; attempt++) {
     let assertUnchanged: (currentIdentity: DatabasePathIdentity) => void;
     let value: T;
-    const writeReserved = hasActiveAurotroneAgentWriteReservation(database);
+    const writeReserved = hasActiveMaxAgentWriteReservation(database);
     if (
       attempt === 0 &&
-      !getAurotroneAgentDatabaseIfOpen(database)?.db.isTransaction &&
+      !getMaxAgentDatabaseIfOpen(database)?.db.isTransaction &&
       (!writeReserved || readBeforeWriteSettlement)
     ) {
       let optimistic:
@@ -106,7 +106,7 @@ export async function readSessionTranscriptCohort<T, R>(
         assertUnchanged = captureMutationWitness(identity, writeReserved);
         value = await read();
         assertActive();
-        if (writeReserved || hasActiveAurotroneAgentWriteReservation(database)) {
+        if (writeReserved || hasActiveMaxAgentWriteReservation(database)) {
           needsAdmittedValidation = true;
         } else {
           const currentIdentity = await prepare();

@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   SourceReplyDeliveryMode,
   TaskSuggestionDeliveryMode,
 } from "../auto-reply/get-reply-options.types.js";
 import type { InboundEventKind } from "../channels/inbound-event/kind.js";
 import { resolveMainSessionKey } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { writeJsonWithoutCharset } from "../infra/http-json.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
@@ -37,8 +37,8 @@ function readPositiveIntEnv(name: string, fallback: number): number {
 
 export function logMcpLoopbackTraffic(step: string, details: Record<string, unknown>): void {
   if (
-    !isTruthyEnvValue(process.env.AUROTRONE_CLI_BACKEND_LOG_OUTPUT) &&
-    !isTruthyEnvValue(process.env.AUROTRONE_LIVE_CLI_BACKEND_DEBUG)
+    !isTruthyEnvValue(process.env.MAX_CLI_BACKEND_LOG_OUTPUT) &&
+    !isTruthyEnvValue(process.env.MAX_LIVE_CLI_BACKEND_DEBUG)
   ) {
     return;
   }
@@ -52,7 +52,7 @@ type McpLoopbackRequestAuth = {
   boundClientGrant?: NonNullable<ReturnType<typeof resolveMcpLoopbackClientGrant>>;
 };
 
-function resolveScopedSessionKey(cfg: AurotroneConfig, rawSessionKey: string | undefined): string {
+function resolveScopedSessionKey(cfg: MaxConfig, rawSessionKey: string | undefined): string {
   const trimmed = normalizeOptionalString(rawSessionKey);
   return !trimmed || trimmed === "main" ? resolveMainSessionKey(cfg) : trimmed;
 }
@@ -102,7 +102,7 @@ function resolveMcpSender(params: {
     return { senderIsOwner: LOCAL_HOST.grant.owner };
   }
   const grantToken = authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length) : "";
-  const captureKey = normalizeOptionalString(getHeader(params.req, "x-aurotrone-cli-capture-key"));
+  const captureKey = normalizeOptionalString(getHeader(params.req, "x-max-cli-capture-key"));
   const clientGrant =
     grantToken && captureKey
       ? resolveMcpLoopbackClientGrant({
@@ -232,7 +232,7 @@ export function validateMcpLoopbackRequest(params: {
 }
 
 export function resolveMcpHttpBodyTimeoutMs(): number {
-  return readPositiveIntEnv("AUROTRONE_MCP_LOOPBACK_BODY_TIMEOUT_MS", DEFAULT_MCP_BODY_TIMEOUT_MS);
+  return readPositiveIntEnv("MAX_MCP_LOOPBACK_BODY_TIMEOUT_MS", DEFAULT_MCP_BODY_TIMEOUT_MS);
 }
 
 export function resolveMcpCliCaptureKey(
@@ -242,7 +242,7 @@ export function resolveMcpCliCaptureKey(
   if (auth.boundClientGrant || auth.boundSessionKey) {
     return auth.boundClientGrant?.captureKey;
   }
-  return normalizeOptionalString(getHeader(req, "x-aurotrone-cli-capture-key"));
+  return normalizeOptionalString(getHeader(req, "x-max-cli-capture-key"));
 }
 
 function normalizeMcpClientCapsHeader(value: string | undefined): string[] | undefined {
@@ -254,7 +254,7 @@ function normalizeMcpClientCapsHeader(value: string | undefined): string[] | und
 
 export function resolveMcpRequestContext(
   req: IncomingMessage,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   auth: McpLoopbackRequestAuth,
 ): McpLoopbackRequestContext {
   if (auth.boundClientGrant) {
@@ -285,27 +285,27 @@ export function resolveMcpRequestContext(
   }
   return {
     sessionKey: resolveScopedSessionKey(cfg, getHeader(req, "x-session-key")),
-    sessionId: normalizeOptionalString(getHeader(req, "x-aurotrone-session-id")),
+    sessionId: normalizeOptionalString(getHeader(req, "x-max-session-id")),
     messageProvider:
-      normalizeMessageChannel(getHeader(req, "x-aurotrone-message-channel")) ?? undefined,
-    clientCaps: normalizeMcpClientCapsHeader(getHeader(req, "x-aurotrone-client-caps")),
-    currentChannelId: normalizeOptionalString(getHeader(req, "x-aurotrone-current-channel-id")),
-    currentThreadTs: normalizeOptionalString(getHeader(req, "x-aurotrone-current-thread-ts")),
-    currentMessageId: normalizeOptionalString(getHeader(req, "x-aurotrone-current-message-id")),
+      normalizeMessageChannel(getHeader(req, "x-max-message-channel")) ?? undefined,
+    clientCaps: normalizeMcpClientCapsHeader(getHeader(req, "x-max-client-caps")),
+    currentChannelId: normalizeOptionalString(getHeader(req, "x-max-current-channel-id")),
+    currentThreadTs: normalizeOptionalString(getHeader(req, "x-max-current-thread-ts")),
+    currentMessageId: normalizeOptionalString(getHeader(req, "x-max-current-message-id")),
     currentConversationOrigin: "caller-token",
     currentInboundAudio: normalizeMcpBooleanHeader(
-      getHeader(req, "x-aurotrone-current-inbound-audio"),
+      getHeader(req, "x-max-current-inbound-audio"),
     ),
-    accountId: normalizeOptionalString(getHeader(req, "x-aurotrone-account-id")),
-    inboundEventKind: normalizeMcpInboundEventKind(getHeader(req, "x-aurotrone-inbound-event-kind")),
+    accountId: normalizeOptionalString(getHeader(req, "x-max-account-id")),
+    inboundEventKind: normalizeMcpInboundEventKind(getHeader(req, "x-max-inbound-event-kind")),
     sourceReplyDeliveryMode: normalizeMcpSourceReplyDeliveryMode(
-      getHeader(req, "x-aurotrone-source-reply-delivery-mode"),
+      getHeader(req, "x-max-source-reply-delivery-mode"),
     ),
     taskSuggestionDeliveryMode: normalizeMcpTaskSuggestionDeliveryMode(
-      getHeader(req, "x-aurotrone-task-suggestion-delivery-mode"),
+      getHeader(req, "x-max-task-suggestion-delivery-mode"),
     ),
     requireExplicitMessageTarget: normalizeMcpBooleanHeader(
-      getHeader(req, "x-aurotrone-require-explicit-message-target"),
+      getHeader(req, "x-max-require-explicit-message-target"),
     ),
     senderIsOwner: auth.senderIsOwner,
   };

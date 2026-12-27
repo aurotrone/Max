@@ -3,7 +3,7 @@ import {
   normalizeAgentId,
   normalizeAgentIdSelectorStrict,
   normalizeAgentIdStrict,
-} from "@aurotrone/normalization-core/agent-id";
+} from "@max/normalization-core/agent-id";
 import { describe, expect, it } from "vitest";
 
 describe("normalization-core/agent-id", () => {

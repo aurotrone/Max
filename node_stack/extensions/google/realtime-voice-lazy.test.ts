@@ -1,9 +1,9 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import googlePlugin from "./index.js";
 import { createMockRealtimeBridge } from "./realtime-voice-lazy.test-helpers.js";

@@ -1,25 +1,25 @@
 import type { MessageMetadata } from "@slack/types";
 import type { Block, ChatPostMessageResponse, KnownBlock, WebClient } from "@slack/web-api";
-import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "max/plugin-sdk/blob-runtime";
 import {
   extractErrorCode,
   PlatformMessageNotDispatchedError,
   readErrorName,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { logVerbose, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "max/plugin-sdk/outbound-media";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import { logVerbose, sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { formatSlackError, getSlackWebApiErrorData } from "./errors.js";
 import { buildSlackLiteralText } from "./literal-text.js";
 import {

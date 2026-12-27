@@ -83,7 +83,7 @@ describe("service reader settlement", () => {
         await fs.mkdir(path.dirname(entrypoint));
         await fs.writeFile(
           path.join(installRoot, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: "2026.9.4" }),
+          JSON.stringify({ name: "max", version: "2026.9.4" }),
         );
         await fs.writeFile(entrypoint, "// isolated ownership fixture\n");
         selectedCommand = { programArguments: [process.execPath, entrypoint, "gateway"] };
@@ -142,7 +142,7 @@ describe("maintenance inspection settlement", () => {
     for (const suffix of "HOME STATE_DIR CONFIG_PATH SUPERVISOR_MODE PROFILE SYSTEMD_UNIT LAUNCHD_LABEL WINDOWS_TASK_NAME".split(
       " ",
     )) {
-      vi.stubEnv(`AUROTRONE_${suffix}`, undefined);
+      vi.stubEnv(`MAX_${suffix}`, undefined);
     }
     vi.spyOn(serviceCommands, "maybeStopManagedServiceBeforeMutableUpdate").mockImplementation(
       boundary.inspect,
@@ -240,8 +240,8 @@ describe("maintenance inspection settlement", () => {
     "settles context inspection before publishing selected contexts (owned=$owned, $cleanupResult)",
     async ({ owned, cleanupResult }) => {
       const cleanup = pendingCleanup(cleanupResult);
-      const caller = { env: { AUROTRONE_STATE_DIR: "/synthetic/caller" }, config: {} };
-      const managed = { env: { AUROTRONE_STATE_DIR: "/synthetic/managed" }, config: {} };
+      const caller = { env: { MAX_STATE_DIR: "/synthetic/caller" }, config: {} };
+      const managed = { env: { MAX_STATE_DIR: "/synthetic/managed" }, config: {} };
       const inspected: PreManagedServiceStop = {
         stopped: false,
         inspected: owned,

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   isPendingBackgroundResultMessage,
   projectPlacedBackgroundResultMessage,
@@ -12,7 +12,7 @@ import {
 } from "../../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import { derivePromptTokens, normalizeUsage } from "../../agents/usage.js";
 import { projectModelContextMessages } from "../../shared/model-context-message.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { MAX_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../shared/transcript-only-max-assistant.js";
 import type {
   SessionParentForkDecision,
   ForkSessionFromParentTranscriptParams,
@@ -339,7 +339,7 @@ function findLastCompletedForkIndex(entries: readonly TranscriptEvent[]): number
     const message = isRecord(entry.message) ? entry.message : undefined;
     return (
       message?.role === "assistant" &&
-      message.provider !== AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER &&
+      message.provider !== MAX_TRANSCRIPT_ARTIFACT_PROVIDER &&
       !isPendingBackgroundResultMessage(message) &&
       message.stopReason !== "toolUse"
     );

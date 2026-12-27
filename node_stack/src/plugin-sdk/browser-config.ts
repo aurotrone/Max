@@ -1,6 +1,6 @@
 export {
   DEFAULT_BROWSER_DEFAULT_PROFILE_NAME,
-  DEFAULT_AUROTRONE_BROWSER_ENABLED,
+  DEFAULT_MAX_BROWSER_ENABLED,
   type ResolvedBrowserConfig,
   type ResolvedBrowserTabCleanupConfig,
 } from "./browser-profiles.js";

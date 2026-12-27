@@ -1,11 +1,11 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import {
   getLoadedChannelPlugin,
   resolveChannelApprovalAdapter,
 } from "../channels/plugins/index.js";
 import type { ExecApprovalForwardTarget } from "../config/types.approvals.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   buildApprovalResolvedReplyPayload,
   buildPluginApprovalResolvedReplyPayload,
@@ -111,7 +111,7 @@ function resolveApprovalRenderer(target: ExecApprovalForwardTarget) {
 }
 
 export function buildForwardedExecPendingPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   request: ExecApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -132,7 +132,7 @@ export function buildForwardedExecPendingPayload(params: {
 }
 
 export function buildForwardedExecResolvedPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolved: ExecApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {
@@ -148,7 +148,7 @@ export function buildForwardedExecResolvedPayload(params: {
 }
 
 export function buildForwardedPluginPendingPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   request: PluginApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -168,7 +168,7 @@ export function buildForwardedPluginPendingPayload(params: {
 }
 
 export function buildForwardedPluginResolvedPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolved: PluginApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {
@@ -177,7 +177,7 @@ export function buildForwardedPluginResolvedPayload(params: {
 }
 
 export function buildForwardedSystemAgentPendingPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   request: SystemAgentApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -189,7 +189,7 @@ export function buildForwardedSystemAgentPendingPayload(params: {
     approvalId: params.request.id,
     approvalSlug: params.request.id.slice(0, 8),
     text: [
-      "🛠️ Aurotrone change requires approval",
+      "🛠️ Max change requires approval",
       "Change:",
       formatFencedCodeBlock(request.request.description),
       ...(request.request.agentId ? [`Agent: ${request.request.agentId}`] : []),
@@ -204,7 +204,7 @@ export function buildForwardedSystemAgentPendingPayload(params: {
 }
 
 export function buildForwardedSystemAgentResolvedPayload(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   resolved: SystemAgentApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {
@@ -219,7 +219,7 @@ export function buildForwardedSystemAgentResolvedPayload(params: {
             approvalKind: "system-agent",
             approvalId: resolved.id,
             phase: "resolved",
-            title: "Aurotrone change",
+            title: "Max change",
             description: resolved.request?.description ?? null,
             metadata: [],
             commandText: resolved.request?.description ?? "",

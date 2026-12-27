@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeResolvedSecretInputString } from "../../../config/types.secrets.js";
 import {
   collectChannelDoctorCompatibilityMutations,
@@ -98,12 +98,12 @@ describe("channel doctor compatibility mutations", () => {
     async (warning) => {
       const cfg = { channels: { matrix: { enabled: true }, discord: { enabled: true } } };
       const alternateConfig = { ...cfg, channels: { ...cfg.channels, matrix: { enabled: false } } };
-      const matrixCleanup = vi.fn(({ cfg: currentCfg }: { cfg: AurotroneConfig }) =>
+      const matrixCleanup = vi.fn(({ cfg: currentCfg }: { cfg: MaxConfig }) =>
         warning
           ? { config: alternateConfig, changes: [], warnings: ["matrix warning"] }
           : { config: currentCfg, changes: ["matrix cleanup"] },
       );
-      const discordCleanup = vi.fn(({ cfg: currentCfg }: { cfg: AurotroneConfig }) => ({
+      const discordCleanup = vi.fn(({ cfg: currentCfg }: { cfg: MaxConfig }) => ({
         config: currentCfg,
         changes: ["discord cleanup"],
       }));
@@ -132,7 +132,7 @@ describe("channel doctor compatibility mutations", () => {
     async (source) => {
       const normalizeCompatibilityConfig = vi.fn(function (
         this: { groupModel: string },
-        { cfg }: { cfg: AurotroneConfig },
+        { cfg }: { cfg: MaxConfig },
       ) {
         return { config: cfg, changes: [this.groupModel] };
       });
@@ -148,7 +148,7 @@ describe("channel doctor compatibility mutations", () => {
         collectMutableAllowlistWarnings,
       });
       const cfg = createMatrixEnabledConfig();
-      const env = { AUROTRONE_HOME: "/tmp/aurotrone-test-home" };
+      const env = { MAX_HOME: "/tmp/max-test-home" };
       expect(await collectChannelDoctorCompatibilityMutations(cfg, { env })).toEqual([
         { config: cfg, changes: ["sender"] },
       ]);
@@ -172,7 +172,7 @@ describe("channel doctor compatibility mutations", () => {
         },
       },
       slack: {
-        normalizeCompatibilityConfig: ({ cfg: currentCfg }: { cfg: AurotroneConfig }) => ({
+        normalizeCompatibilityConfig: ({ cfg: currentCfg }: { cfg: MaxConfig }) => ({
           config: currentCfg,
           changes: ["slack"],
         }),
@@ -220,7 +220,7 @@ describe("channel doctor compatibility mutations", () => {
 
     const result = await collectChannelDoctorPreviewWarnings({
       cfg: cfg as never,
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(result).toEqual([
@@ -257,7 +257,7 @@ describe("channel doctor compatibility mutations", () => {
         slack: { accounts: { team: {} } },
       },
     };
-    const env = { AUROTRONE_HOME: "/tmp/aurotrone-test-home" };
+    const env = { MAX_HOME: "/tmp/max-test-home" };
     mockReadOnlyPlugins({
       matrix: { collectEmptyAllowlistExtraWarnings, shouldSkipDefaultEmptyGroupAllowlistWarning },
       slack: { collectEmptyAllowlistExtraWarnings },

@@ -57,7 +57,7 @@ describe("resolveNativeSkillsEnabled", () => {
     setActivePluginRegistry(createTestRegistry([]));
     const env = {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
     };
 
     const discordConfig = (enabled: boolean) => ({

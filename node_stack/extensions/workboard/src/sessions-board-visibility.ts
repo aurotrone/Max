@@ -1,10 +1,10 @@
-import type { WorkboardSessionFacts } from "@aurotrone/workboard-contract";
-import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createSessionHistoryVisibilityGuard } from "aurotrone/plugin-sdk/session-visibility";
+import type { WorkboardSessionFacts } from "@max/workboard-contract";
+import { resolveSessionAgentIdStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { createSessionHistoryVisibilityGuard } from "max/plugin-sdk/session-visibility";
 
 export async function resolveSessionsBoardToolReader(
-  context: AurotronePluginToolContext,
+  context: MaxPluginToolContext,
 ): Promise<(row: WorkboardSessionFacts) => Promise<boolean>> {
   const config = context.getRuntimeConfig?.() ?? context.runtimeConfig ?? context.config;
   const requesterSessionKey = context.sessionKey?.trim();

@@ -4,7 +4,7 @@ import {
   warnPluginSdkDeprecation,
   type AccountScopedConversationBindingRecord,
   type SessionBindingRecord,
-} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+} from "max/plugin-sdk/thread-bindings-session-runtime";
 
 type MatrixThreadBindingTargetKind = "subagent" | "acp" | "session";
 

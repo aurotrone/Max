@@ -1,10 +1,10 @@
 import { PassThrough } from "node:stream";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-test-api";
 import type { DiscordVoiceIngressContext } from "./ingress.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -69,7 +69,7 @@ defineDiscordVoiceTests((h) => {
       {
         itemId: "consult-after-recovery",
         callId: "consult-after-recovery",
-        name: "aurotrone_agent_consult",
+        name: "max_agent_consult",
         args: { question: "what changed?" },
       },
       h.realtimeSessionMock,

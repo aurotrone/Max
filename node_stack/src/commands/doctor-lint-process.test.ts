@@ -39,7 +39,7 @@ function reportingWorker(result: SpawnResult | Promise<SpawnResult> = workerResu
 function expectRefusal(reason: string) {
   expect(reason.length).toBeLessThanOrEqual(200);
   expect(stdout).toHaveBeenCalledExactlyOnceWith(report);
-  expect(stderr).toHaveBeenCalledExactlyOnceWith(`[aurotrone] Reason: ${reason}\n`);
+  expect(stderr).toHaveBeenCalledExactlyOnceWith(`[max] Reason: ${reason}\n`);
 }
 
 beforeEach(() => {
@@ -51,8 +51,8 @@ beforeEach(() => {
       allowGatewayActivation: false,
       serviceRepairPolicy: "external",
     }),
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_COMPATIBILITY_HOST_VERSION: undefined,
   })) {
     vi.stubEnv(key, value);
   }
@@ -197,7 +197,7 @@ it.each(["output-error", "caller-signal", "signal-barrier"] as const)(
     await expect(completion).resolves.toBe(2);
     expect(stdout).toHaveBeenCalledExactlyOnceWith(report);
     expect(stderr).toHaveBeenCalledExactlyOnceWith(
-      `[aurotrone] Reason: Doctor lint output-drain refused: ${failure}.\n`,
+      `[max] Reason: Doctor lint output-drain refused: ${failure}.\n`,
     );
   },
 );

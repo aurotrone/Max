@@ -1,4 +1,4 @@
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+import { textResult } from "max/plugin-sdk/tool-results";
 
 export function jsonActionResult(
   data: Record<string, unknown>,

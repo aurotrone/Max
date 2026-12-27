@@ -32,7 +32,7 @@ let bin: string;
 let output: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-upgrade-baselines-");
+  root = tempDirs.make("max-upgrade-baselines-");
   writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
   bin = path.join(root, "bin");
   output = path.join(root, "output");
@@ -160,7 +160,7 @@ const args = process.argv.slice(2);
 if (args[0] === "release") {
   console.log(JSON.stringify(releases.slice(0, Number(args[args.indexOf("--limit") + 1]))));
 } else {
-  assert.deepEqual(args, ["api", "--paginate", "--slurp", "repos/aurotrone/aurotrone/releases?per_page=100"]);
+  assert.deepEqual(args, ["api", "--paginate", "--slurp", "repos/max/Max/releases?per_page=100"]);
   const pages = [releases.slice(0, 100), releases.slice(100)].map(page => page.map(release => ({
     tag_name: release.tagName, published_at: release.publishedAt, prerelease: release.isPrerelease,
   })));
@@ -175,11 +175,11 @@ if (process.env.FAIL_API === "true") process.exit(75);
           {
             RELEASE_FIXTURE: file,
             FAIL_API: String(failApi),
-            FALLBACK_BASELINE: "aurotrone@2026.6.1",
+            FALLBACK_BASELINE: "max@2026.6.1",
             REQUESTED_BASELINES: "all-since-2026.6.1",
             CANDIDATE_VERSION: "2026.10.1",
             CANDIDATE_PUBLISHED: "false",
-            GITHUB_REPOSITORY: "aurotrone/aurotrone",
+            GITHUB_REPOSITORY: "max/Max",
             RUNNER_TEMP: root,
           },
           root,
@@ -197,7 +197,7 @@ if (process.env.FAIL_API === "true") process.exit(75);
           )
           .map((release) => release.tagName.slice(1));
         expect(readFileSync(output, "utf8")).toBe(
-          `baselines=${expected.map((version) => `aurotrone@${version}`).join(" ")}\nbaseline_scope=all-scenarios\nbaseline=aurotrone@2026.6.1\n`,
+          `baselines=${expected.map((version) => `max@${version}`).join(" ")}\nbaseline_scope=all-scenarios\nbaseline=max@2026.6.1\n`,
         );
       }
     },
@@ -222,7 +222,7 @@ if (process.env.FAIL_API === "true") process.exit(75);
       on: { workflow_dispatch: { inputs: { baselines: { default: string } } } };
     };
     const inputs = packageWorkflow.on.workflow_call.inputs;
-    const release = readWorkflow(".github/workflows/aurotrone-release-checks.yml") as {
+    const release = readWorkflow(".github/workflows/max-release-checks.yml") as {
       jobs: {
         package_acceptance_release_checks: {
           with: { published_upgrade_survivor_baselines: string };
@@ -286,7 +286,7 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
         PACKAGE_ACCEPTANCE_PACKAGE_SPEC: "",
         RUN_RELEASE_SOAK: "false",
         GITHUB_OUTPUT: profileOutput,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         FIXTURE_NPM_CALLS: calls,
       });
       const selected = readOutputs(profileOutput);
@@ -304,10 +304,10 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
     });
     const expanded = entrypoint === "update-migration" || standaloneSelectors.has(entrypoint);
     const expectedBaselines = expanded
-      ? "aurotrone@2026.9.2 aurotrone@2026.9.1 aurotrone@2026.8.35"
-      : `aurotrone@${entrypoint === "minimum" ? "2026.6.1" : "2026.7.1-2"}`;
+      ? "max@2026.9.2 max@2026.9.1 max@2026.8.35"
+      : `max@${entrypoint === "minimum" ? "2026.6.1" : "2026.7.1-2"}`;
     expect(readFileSync(output, "utf8")).toBe(
-      `baselines=${expectedBaselines}\nbaseline_scope=${expanded ? "legacy-operator-state" : "all-scenarios"}\nbaseline=aurotrone@2026.7.1-2\n`,
+      `baselines=${expectedBaselines}\nbaseline_scope=${expanded ? "legacy-operator-state" : "all-scenarios"}\nbaseline=max@2026.7.1-2\n`,
     );
     if (expanded) {
       const selected = readOutputs(output);
@@ -318,10 +318,10 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
             ...process.env,
             LANES: "update-migration",
             GROUP_SIZE: "1",
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: selected.baseline,
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: selected.baselines,
-            AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE: selected.baseline_scope,
-            AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "plugin-deps-cleanup legacy-operator-state",
+            MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: selected.baseline,
+            MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: selected.baselines,
+            MAX_UPGRADE_SURVIVOR_BASELINE_SCOPE: selected.baseline_scope,
+            MAX_UPGRADE_SURVIVOR_SCENARIOS: "plugin-deps-cleanup legacy-operator-state",
           },
         }),
       ) as Array<{
@@ -334,16 +334,16 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
           group.published_upgrade_survivor_scenarios,
         ]),
       ).toEqual([
-        ["aurotrone@2026.9.2", "legacy-operator-state"],
-        ["aurotrone@2026.9.1", "legacy-operator-state"],
-        ["aurotrone@2026.8.35", "legacy-operator-state"],
-        ["aurotrone@2026.7.1-2", "plugin-deps-cleanup"],
+        ["max@2026.9.2", "legacy-operator-state"],
+        ["max@2026.9.1", "legacy-operator-state"],
+        ["max@2026.8.35", "legacy-operator-state"],
+        ["max@2026.7.1-2", "plugin-deps-cleanup"],
       ]);
     }
     expect(readJsonLines(calls)).toEqual([
-      ["view", "aurotrone", "versions", "--json", "--silent", "--prefer-online"],
+      ["view", "max", "versions", "--json", "--silent", "--prefer-online"],
       ...(expanded
-        ? [["view", "aurotrone", "dist-tags", "--json", "--silent", "--prefer-online"]]
+        ? [["view", "max", "dist-tags", "--json", "--silent", "--prefer-online"]]
         : []),
     ]);
   });
@@ -421,17 +421,17 @@ console.log(JSON.stringify(process.argv[4] === "dist-tags"
       { versions: yearVersions("6.3 6.2") },
     ),
   ])("resolves $name", ({ expected, ...fixture }) => {
-    expect(resolveFixture(fixture)).toEqual(expected.map((version) => `aurotrone@${version}`));
+    expect(resolveFixture(fixture)).toEqual(expected.map((version) => `max@${version}`));
   });
 
   it.each<BaselineFixture & { error: string }>([
     ...[
       { requested: "2026.5.31" },
-      { fallback: "aurotrone@2026.5.31-beta.1" },
+      { fallback: "max@2026.5.31-beta.1" },
       { requested: "all-since-2026.5.31" },
     ].map((args) => ({
       args,
-      error: "Upgrade pre-June installs through Aurotrone 2026.9.5 and run Doctor first",
+      error: "Upgrade pre-June installs through Max 2026.9.5 and run Doctor first",
     })),
     unsupportedLine({}, "8.33 9.2", "npm latest must name a published stable version"),
     unsupportedLine({ latest: "2026.9.2", "extended-stable": "2026.8.99" }, "6.34 8.33 9.1 9.2"),

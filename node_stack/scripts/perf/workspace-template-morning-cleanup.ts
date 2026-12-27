@@ -82,10 +82,10 @@ export async function cleanupMorningWorktrees(params: {
 }
 
 export async function verifyMorningWorktreeCleanup(stateDir: string) {
-  const { resolveAurotroneStateSqlitePath } =
-    await import("../../src/state/aurotrone-state-db.paths.js");
+  const { resolveMaxStateSqlitePath } =
+    await import("../../src/state/max-state-db.paths.js");
   using db = new DatabaseSync(
-    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
+    resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: stateDir }),
     { readOnly: true },
   );
   const counts: Record<string, number> = {};

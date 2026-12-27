@@ -3,8 +3,8 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./path-resolve.js";
 import * as sqliteRead from "./sqlite-read.js";
@@ -19,8 +19,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 function root(location: "legacy-main" | "state-db" = "state-db") {
-  const stateDir = tempDirs.make("aurotrone-auth-scope-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = tempDirs.make("max-auth-scope-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   noteCommittedSharedAuthStoreOwnership({ location }, env);
   const agentDir = path.join(stateDir, "agents", "temporary", "agent");
   const run = <T>(fn: () => T | Promise<T>) => withAuthProfileStoreAgentDir(agentDir, stateDir, fn);
@@ -59,7 +59,7 @@ it.each(["fresh", "database-close", "owner-change"] as const)(
       expect(run).not.toHaveBeenCalled();
       await Promise.race([started.promise, first.then(() => assert.fail("Scope entered early"))]);
       if (mode === "database-close") {
-        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(owner.env));
+        await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(owner.env));
       } else if (mode === "owner-change") {
         noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" }, owner.env);
       }

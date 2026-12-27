@@ -6,9 +6,9 @@ import {
   readConfigFileSnapshot,
   readConfigFileSnapshotForWrite,
 } from "../config/config.js";
-import { withTempHome, writeAurotroneConfig } from "../config/test-helpers.js";
+import { withTempHome, writeMaxConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -20,7 +20,7 @@ import {
 const read = (file: string) => fs.readFile(file, "utf8");
 const readJson = async (file: string) => JSON.parse(await read(file));
 const migratedOtel = { enabled: false, endpoint: "http://collector.test:4317" };
-afterEach(closeAurotroneStateDatabaseForTest);
+afterEach(closeMaxStateDatabaseForTest);
 
 it.each(["include", "invalid", "doctor"] as const)(
   "preserves authored plugin scope during %s config repair",
@@ -29,7 +29,7 @@ it.each(["include", "invalid", "doctor"] as const)(
       const diagnostics = {
         otel: { enabled: true, endpoint: "http://collector.test:4317", protocol: "grpc" },
       };
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local", ...(scenario === "invalid" ? { port: "invalid" } : {}) },
         diagnostics: scenario === "include" ? { $include: "diagnostics.json" } : diagnostics,
         plugins: { entries: { canvas: { enabled: true, config: { host: { enabled: false } } } } },
@@ -83,8 +83,8 @@ it.each(["unchanged", "root edit", "include edit", "different profile"] as const
   "persists a prepared legacy plan only for its original source: %s",
   (scenario) =>
     withTempHome((home) =>
-      withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeAurotroneConfig(home, {
+      withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        const configPath = await writeMaxConfig(home, {
           gateway: { $include: "gateway.json" },
         });
         const includePath = path.join(path.dirname(configPath), "gateway.json");
@@ -109,7 +109,7 @@ it.each(["unchanged", "root edit", "include edit", "different profile"] as const
         } else if (scenario === "different profile") {
           const otherPath = path.join(path.dirname(configPath), "other.json");
           await fs.writeFile(otherPath, original);
-          await withEnvAsync({ AUROTRONE_CONFIG_PATH: otherPath }, async () => {
+          await withEnvAsync({ MAX_CONFIG_PATH: otherPath }, async () => {
             await expect(persist()).rejects.toThrow(/config path changed/);
           });
           expect(await read(otherPath)).toBe(original);

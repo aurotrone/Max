@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core/expect";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { sanitizeAgentRunTerminalReply } from "../../agents/agent-run-terminal-reply.js";
@@ -33,7 +33,7 @@ import {
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
-import type { AurotroneConfig, TypingMode } from "../../config/types.js";
+import type { MaxConfig, TypingMode } from "../../config/types.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import { diagnosticLogger } from "../../logging/diagnostic-runtime.js";
 import {
@@ -333,7 +333,7 @@ beforeEach(() => {
   state.getChannelPluginMock.mockReset();
   state.materializeMcpAppChannelPresentationMock.mockReset();
   parkedSteer.reset();
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
 });
 
 function createMinimalRun(params?: {
@@ -425,7 +425,7 @@ function createMinimalRun(params?: {
       },
       timeoutMs: 1_000,
       blockReplyBreak: "message_end",
-      skipProviderRuntimeHints: process.env.AUROTRONE_TEST_FAST === "1",
+      skipProviderRuntimeHints: process.env.MAX_TEST_FAST === "1",
       ...params?.runOverrides,
       config: params?.storePath
         ? { ...config, session: { ...config.session, store: params.storePath } }
@@ -1194,14 +1194,14 @@ describe("runReplyAgent active steering", () => {
       .filter((message) => message?.role === "user" && message.content === followupRun.prompt);
     expect(projectedUserRows).toHaveLength(1);
     expect(projectedUserRows[0]).toMatchObject({
-      __aurotrone: {
+      __max: {
         senderId: "user-42",
         senderName: "Ada",
         steerTargetRunId: "active-run",
       },
     });
     expect(recorder.getPersistedMessage?.()).toMatchObject({
-      __aurotrone: { steerTargetRunId: "active-run" },
+      __max: { steerTargetRunId: "active-run" },
     });
     active.complete();
   });
@@ -1418,7 +1418,7 @@ describe("runReplyAgent active steering", () => {
 
     await expect(run()).resolves.toMatchObject({
       isError: true,
-      text: "Aurotrone could not confirm that input. It was not sent again; check the conversation before retrying.",
+      text: "Max could not confirm that input. It was not sent again; check the conversation before retrying.",
     });
 
     expect(onAdopted).toHaveBeenCalledOnce();
@@ -1466,7 +1466,7 @@ describe("runReplyAgent active steering", () => {
     });
     await expect(run()).resolves.toMatchObject({
       isError: true,
-      text: "Aurotrone could not confirm that input. It was not sent again; check the conversation before retrying.",
+      text: "Max could not confirm that input. It was not sent again; check the conversation before retrying.",
     });
     await followupRun.controllerInput?.settlement.promise;
     const successor = createReplyOperation({
@@ -1571,7 +1571,7 @@ describe("runReplyAgent MCP App channel action", () => {
               label: "Weather app",
               action: {
                 type: "web-app",
-                url: "https://node.tailnet.ts.net/__aurotrone__/mcp-app#opaque-ticket",
+                url: "https://node.tailnet.ts.net/__max__/mcp-app#opaque-ticket",
               },
             },
           ],
@@ -1945,11 +1945,11 @@ describe("runReplyAgent pending final delivery capture", () => {
         entries: { ops: {}, worker: {} },
         defaults: { compaction: { memoryFlush: {} } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const sessionEntry = makeSessionEntry();
     const sessionStore = { main: sessionEntry };
     const storePath = join(
-      tempDirs.make("aurotrone-custom-default-agent-"),
+      tempDirs.make("max-custom-default-agent-"),
       "agents",
       "ops",
       "sessions",
@@ -2688,7 +2688,7 @@ describe("runReplyAgent typing", () => {
         "TypeError: The socket connection was closed unexpectedly. For more information, pass `verbose: true` in the second argument to fetch()",
       thrown: false,
       typingMode: "instant",
-      expected: ["Lost the connection to the AI service", "aurotrone logs --follow"],
+      expected: ["Lost the connection to the AI service", "max logs --follow"],
       hidden: "socket connection was closed unexpectedly",
     },
   ] as const)(
@@ -2720,7 +2720,7 @@ describe("runReplyAgent typing", () => {
     },
   );
   it("announces model fallback transitions across verbose levels", async () => {
-    const storeRoot = await mkdtemp(join(tmpdir(), "aurotrone-fallback-pin-"));
+    const storeRoot = await mkdtemp(join(tmpdir(), "max-fallback-pin-"));
     const storePath = join(storeRoot, "sessions.json");
     const cases = [
       { name: "verbose on", verbose: "on" as const },
@@ -2815,7 +2815,7 @@ describe("runReplyAgent typing", () => {
   });
 
   it("does not report an exhausted fallback candidate as a successful winner", async () => {
-    const root = await mkdtemp(join(tmpdir(), "aurotrone-exhausted-trace-"));
+    const root = await mkdtemp(join(tmpdir(), "max-exhausted-trace-"));
     const storePath = join(root, "sessions.json");
     const sessionFile = join(root, "session.jsonl");
     const runId = "run-exhausted-trace";
@@ -3660,7 +3660,7 @@ describe("runReplyAgent typing", () => {
         const primary =
           testCase.selectedFailure === "providerOverload"
             ? "The provider reported that lmstudio/gemma-4-e4b-it was too busy to respond."
-            : "Aurotrone couldn’t confirm a usable reply from lmstudio/gemma-4-e4b-it.";
+            : "Max couldn’t confirm a usable reply from lmstudio/gemma-4-e4b-it.";
         expect(payload?.text).toBe(
           `⚠️ ${primary} The backup model openai/gpt-5.5 returned no visible reply.`,
         );
@@ -4257,7 +4257,7 @@ describe("runReplyAgent typing", () => {
       },
     });
     const sessionStore = { main: sessionEntry };
-    const dir = await mkdtemp(join(tmpdir(), "aurotrone-agent-runner-cli-alias-"));
+    const dir = await mkdtemp(join(tmpdir(), "max-agent-runner-cli-alias-"));
     const storePath = join(dir, "sessions.json");
     await replaceSessionEntry({ storePath, sessionKey: "main" }, sessionEntry);
 

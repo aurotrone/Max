@@ -1,15 +1,15 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { isLockOwnerDefinitelyStale } from "../../infra/stale-lock-file.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
-  readAurotroneStateLease,
-  releaseAurotroneStateLeaseInTransaction,
+  readMaxStateLease,
+  releaseMaxStateLeaseInTransaction,
   stateLeaseWriteScope,
-} from "../../state/aurotrone-state-lease-store.js";
+} from "../../state/max-state-lease-store.js";
 import type { SandboxRegistryLock } from "./registry.kernel.js";
 
 function leaseIdentity({ containerName, owner }: SandboxRegistryLock) {
@@ -24,13 +24,13 @@ export function acquireSandboxRegistryLockInDatabase(
 ): boolean {
   const identity = leaseIdentity(lock);
   return withSqliteDatabaseWriteScope(db, [stateLeaseWriteScope(identity)], () => {
-    const current = readAurotroneStateLease(db, identity);
+    const current = readMaxStateLease(db, identity);
     if (current) {
       const payload = safeParseJsonRecord(current.payloadJson ?? "") ?? null;
       if (!isLockOwnerDefinitelyStale({ payload })) {
         return false;
       }
-      releaseAurotroneStateLeaseInTransaction(db, { ...identity, owner: current.owner });
+      releaseMaxStateLeaseInTransaction(db, { ...identity, owner: current.owner });
     }
     if (processStartTime === undefined) {
       processStartTime = getFileLockProcessStartTime(process.pid);
@@ -63,5 +63,5 @@ export function releaseSandboxRegistryLockInDatabase(
   db: EngineConnection,
   lock: SandboxRegistryLock,
 ): void {
-  releaseAurotroneStateLeaseInTransaction(db, leaseIdentity(lock));
+  releaseMaxStateLeaseInTransaction(db, leaseIdentity(lock));
 }

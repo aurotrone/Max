@@ -1,21 +1,21 @@
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
-import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
+import type { ChannelOutboundContext } from "max/plugin-sdk/channel-contract";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   listMessageReceiptPlatformIds,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { resolveTextChunksWithFallback } from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/channel-outbound";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
+import { resolveTextChunksWithFallback } from "max/plugin-sdk/reply-payload";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { convertMarkdownTables } from "max/plugin-sdk/text-chunking";
 import { getMattermostRuntime, getOptionalMattermostRuntime } from "../runtime.js";
 import { createMattermostAccountClient, resolveMattermostAccount } from "./accounts.js";
 import {
@@ -34,14 +34,14 @@ import {
   resolveInteractionCallbackUrl,
   setInteractionSecret,
 } from "./interactions.js";
-import { loadOutboundMediaFromUrl, type AurotroneConfig } from "./runtime-api.js";
+import { loadOutboundMediaFromUrl, type MaxConfig } from "./runtime-api.js";
 import { parseMattermostTarget, resolveMattermostOpaqueTarget } from "./target-resolution.js";
 
 type MattermostSendOpts = Pick<
   ChannelOutboundContext,
   "assertDirectAdapterHandoff" | "onPlatformSendDispatch" | "mediaAccess"
 > & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   botToken?: string;
   baseUrl?: string;
   accountId?: string;

@@ -32,7 +32,7 @@ async function captureForcedCodexCell(
 }
 
 describe("runtime parity forced runtime observer", () => {
-  it("ignores Codex mirror records and shared logs without an Aurotrone selection", async () => {
+  it("ignores Codex mirror records and shared logs without an Max selection", async () => {
     const cell = await captureForcedCodexCell(
       "forced-codex-embedded-runtime",
       {
@@ -42,7 +42,7 @@ describe("runtime parity forced runtime observer", () => {
         provider: "openai",
         api: "openai-responses",
         stopReason: "stop",
-        __aurotrone: { mirrorOrigin: "codex-app-server" },
+        __max: { mirrorOrigin: "codex-app-server" },
       },
       () => "[agent/embedded] fallback runner entered",
     );
@@ -51,12 +51,12 @@ describe("runtime parity forced runtime observer", () => {
     expect(cell.usageRuntimes).toEqual(["codex"]);
   });
 
-  it("fails a forced-Codex mock cell that selects the Aurotrone fallback", async () => {
+  it("fails a forced-Codex mock cell that selects the Max fallback", async () => {
     const cell = await captureForcedCodexCell(
-      "forced-codex-aurotrone-selection",
+      "forced-codex-max-selection",
       undefined,
       () =>
-        "agent harness selected requested=codex selected=aurotrone reason=plugin_declared_fallback_aurotrone",
+        "agent harness selected requested=codex selected=max reason=plugin_declared_fallback_max",
     );
 
     expect(cell.runtimeErrorClass).toBe("forced-codex-embedded-runtime");

@@ -1,12 +1,12 @@
-# Aurotrone Perplexity Plugin
+# Max Perplexity Plugin
 
-Official Aurotrone plugin for Perplexity.
+Official Max plugin for Perplexity.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/perplexity-plugin
-aurotrone gateway restart
+max plugins install @max/perplexity-plugin
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/tools/perplexity-search> for setup and configuration.
+See <https://docs.max.ai/tools/perplexity-search> for setup and configuration.

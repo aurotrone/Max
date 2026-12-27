@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, inject, it } from "vitest";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import { PROTOCOL_VERSION } from "../../../packages/gateway-protocol/src/version.js";
-import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import { createMaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { normalizeControlUiBuildInfo } from "../build-info-normalizers.ts";
 import {
@@ -21,7 +21,7 @@ const suite = createControlUiE2eSuite({
   async startServer() {
     const prebuilt = inject("controlUiE2ePrebuiltAssets");
     const currentBuild = prebuilt?.root ?? inject("controlUiE2eBuildRoot");
-    const gateway = await createAurotroneTestInstance({
+    const gateway = await createMaxTestInstance({
       name: "protocol-mismatch-recovery",
       ...(prebuilt ? { entrypoint: ["dist/index.js"] } : {}),
     });
@@ -68,7 +68,7 @@ const suite = createControlUiE2eSuite({
     }
   },
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 
 suite.define(() => {
@@ -109,7 +109,7 @@ suite.define(() => {
       });
       await page.goto(`${suite.server.baseUrl}/new`);
       await expect.poll(() => outcomes.map(({ ok }) => ok)).toEqual([false, true]);
-      await page.locator("aurotrone-app-shell").waitFor();
+      await page.locator("max-app-shell").waitFor();
       expect(connects).toMatchObject([
         { minProtocol: PROTOCOL_VERSION + 1, maxProtocol: PROTOCOL_VERSION + 1 },
         { minProtocol: PROTOCOL_VERSION, maxProtocol: PROTOCOL_VERSION },
@@ -121,8 +121,8 @@ suite.define(() => {
         reloadRequired: true,
       });
       expect(documents).toHaveLength(2);
-      expect(new URL(documents[1]!).searchParams.has("aurotrone_mount_recovery")).toBe(true);
-      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      expect(new URL(documents[1]!).searchParams.has("max_mount_recovery")).toBe(true);
+      expect(await page.locator("max-login-gate").count()).toBe(0);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveCurrentSessionAgentRuntimeMetadata } from "../agents/agent-runtime-metadata.js";
 import { prepareRuntimeAuthProfileStoreSnapshotReader } from "../agents/auth-profiles/runtime-snapshots.js";
 import { resolveModelContextTokenProjection } from "../agents/context.js";
@@ -6,7 +6,7 @@ import { resolveAutoAgentHarnessId } from "../agents/harness/support.js";
 import type { CliRuntimeAuthDirectories } from "../agents/model-runtime-aliases.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { projectWorkerPlacementAgentRuntime } from "./worker-environments/placement-session-runtime.js";
 
 type RuntimeSelection = {
@@ -30,7 +30,7 @@ function selectionKey(params: RuntimeSelection) {
 
 export function resolveSessionProjectedAutoRuntime(
   params: Pick<RuntimeSelection, "agentId" | "provider" | "model"> & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     sessionKey?: string;
   },
 ): string {
@@ -41,11 +41,11 @@ export function resolveSessionProjectedAutoRuntime(
       provider: params.provider,
       modelId: params.model,
       sessionKey: params.sessionKey,
-    }) ?? "aurotrone"
+    }) ?? "max"
   );
 }
 
-export function createSessionRuntimeResolution(cfg: AurotroneConfig) {
+export function createSessionRuntimeResolution(cfg: MaxConfig) {
   const metadata = new Map<string, ReturnType<typeof resolveCurrentSessionAgentRuntimeMetadata>>();
   const effective = new Map<string, string>();
   const placement = new Map<string, ReturnType<typeof projectWorkerPlacementAgentRuntime>>();

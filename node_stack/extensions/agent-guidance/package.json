@@ -1,13 +1,13 @@
 {
-  "name": "@aurotrone/agent-guidance",
+  "name": "@max/agent-guidance",
   "version": "2026.12.15",
   "private": true,
-  "description": "Shared instruction files for selected Aurotrone agents",
+  "description": "Shared instruction files for selected Max agents",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

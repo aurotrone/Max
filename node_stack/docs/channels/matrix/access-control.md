@@ -3,16 +3,16 @@ summary: "DM and room policy, allowlists, bot-to-bot traffic, and command author
 read_when:
   - Deciding who may DM the bot or talk to it in a Matrix room
   - Debugging a Matrix room where the bot stays silent
-  - Allowing traffic between two Aurotrone Matrix accounts
+  - Allowing traffic between two Max Matrix accounts
 title: "Matrix access control"
 sidebarTitle: "Access control"
 ---
 
-Who may reach Aurotrone through Matrix, which supplemental context it keeps, and which senders may run commands.
+Who may reach Max through Matrix, which supplemental context it keeps, and which senders may run commands.
 
 ## Bot-to-bot rooms
 
-By default, Matrix messages from other configured Aurotrone Matrix accounts are ignored. Use `allowBots` to intentionally allow inter-agent traffic:
+By default, Matrix messages from other configured Max Matrix accounts are ignored. Use `allowBots` to intentionally allow inter-agent traffic:
 
 ```json5
 {
@@ -33,8 +33,8 @@ By default, Matrix messages from other configured Aurotrone Matrix accounts are 
 - `allowBots: "mentions"` accepts those messages only when they visibly mention this bot in rooms; DMs are still allowed regardless.
 - `groups.<room>.allowBots` overrides the account-level setting for one room.
 - Accepted configured-bot messages use shared [bot loop protection](/channels/bot-loop-protection). Configure `channels.defaults.botLoopProtection`, then override per-account with `channels.matrix.botLoopProtection` or per-room with `channels.matrix.groups.<room>.botLoopProtection`.
-- Aurotrone still ignores messages from the same Matrix user ID to avoid self-reply loops.
-- Matrix has no native bot flag; Aurotrone treats "bot-authored" as "sent by another configured Matrix account on this Aurotrone gateway".
+- Max still ignores messages from the same Matrix user ID to avoid self-reply loops.
+- Matrix has no native bot flag; Max treats "bot-authored" as "sent by another configured Matrix account on this Max gateway".
 
 Use strict room allowlists and mention requirements when enabling bot-to-bot traffic in shared rooms.
 
@@ -81,13 +81,13 @@ To silence DMs entirely while keeping rooms working, set `dm.enabled: false`:
 }
 ```
 
-`dm.policy` and `dm.allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies); `groupPolicy`, `groupAllowFrom`, and `groups` follow [Groups](/channels/groups). Approve DM pairing codes with `aurotrone pairing approve matrix <CODE>`.
+`dm.policy` and `dm.allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies); `groupPolicy`, `groupAllowFrom`, and `groups` follow [Groups](/channels/groups). Approve DM pairing codes with `max pairing approve matrix <CODE>`.
 
-If an unapproved Matrix user keeps messaging before approval, Aurotrone reuses the same pending pairing code and may send a reminder reply after a short cooldown instead of minting a new code.
+If an unapproved Matrix user keeps messaging before approval, Max reuses the same pending pairing code and may send a reminder reply after a short cooldown instead of minting a new code.
 
 ## Slash commands
 
-Slash commands (`/new`, `/reset`, `/model`, `/agents`, `/session`, `/acp`, `/approve`, etc.) work directly in DMs. In rooms, Aurotrone also recognizes commands prefixed with the bot's own Matrix mention, so `@bot:server /new` triggers the command path without a custom mention regex - this keeps the bot responsive to the room-style `@mention /command` posts that Element and similar clients emit when a user tab-completes the bot before typing the command.
+Slash commands (`/new`, `/reset`, `/model`, `/agents`, `/session`, `/acp`, `/approve`, etc.) work directly in DMs. In rooms, Max also recognizes commands prefixed with the bot's own Matrix mention, so `@bot:server /new` triggers the command path without a custom mention regex - this keeps the bot responsive to the room-style `@mention /command` posts that Element and similar clients emit when a user tab-completes the bot before typing the command.
 
 Authorization rules still apply: command senders must satisfy the same DM or room allowlist/owner policies as plain messages.
 

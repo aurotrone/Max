@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as modelsConfigState from "../../agents/models-config-state.js";
 import { PreparedModelRuntimeOwnerNotPublishedError } from "../../agents/prepared-model-runtime.errors.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../../agents/simple-completion-selection.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginEntryConfig } from "../../config/types.plugins.js";
 import {
   onTrustedInternalDiagnosticEvent,
@@ -40,9 +40,9 @@ const cfg = {
       model: "openai/gpt-5.5",
     },
   },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
-function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): AurotroneConfig {
+function configWithPluginPolicy(pluginId: string, llm: PluginEntryConfig["llm"]): MaxConfig {
   return { ...cfg, plugins: { entries: { [pluginId]: { llm } } } };
 }
 
@@ -75,7 +75,7 @@ function primeCompletionMocks() {
     text: "isolated",
     provider: "openai",
     model: "gpt-5.5",
-    owner: { kind: "harness", id: "aurotrone" },
+    owner: { kind: "harness", id: "max" },
     usage: {
       input: 3,
       output: 2,
@@ -218,7 +218,7 @@ describe("runtime.llm.complete isolated agent runtime", () => {
       text: "isolated",
       execution: {
         mode: "isolated-agent-runtime",
-        owner: { kind: "harness", id: "aurotrone" },
+        owner: { kind: "harness", id: "max" },
       },
       usage: { inputTokens: 3, outputTokens: 2, totalTokens: 5 },
       audit: { caller: { kind: "plugin", id: "llm-task" } },

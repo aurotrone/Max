@@ -1,6 +1,6 @@
 import "./boot-capabilities.ts";
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
-import type { RouteLocation } from "@aurotrone/uirouter";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
+import type { RouteLocation } from "@max/uirouter";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
 import { isSettingsTakeover } from "../app-navigation.ts";
@@ -19,7 +19,7 @@ import { createAgentIdentityCapability } from "../lib/agents/identity.ts";
 import { createAgentCapability } from "../lib/agents/index.ts";
 import type { ChannelCapability, createChannelCapability } from "../lib/channels/index.ts";
 import { createRuntimeConfigCapability } from "../lib/config/runtime-config-capability.ts";
-import { landDueMemberOnNewSession } from "../lib/aurotrone-id/member-welcome.ts";
+import { landDueMemberOnNewSession } from "../lib/max-id/member-welcome.ts";
 import { createSessionCapability } from "../lib/sessions/index.ts";
 import { openPreferredApplicationSession } from "../lib/sessions/route-navigation.ts";
 import { parseAgentSessionKey } from "../lib/sessions/session-key.ts";
@@ -472,7 +472,7 @@ export function bootstrapApplication(
     const historyMode = samePage ? "replace" : requested;
     const navigationPromise = router.navigate(routeId, context, { history: historyMode }, location);
     void navigationPromise.catch((error: unknown) => {
-      console.error("[aurotrone] route navigation failed", error);
+      console.error("[max] route navigation failed", error);
     });
     return navigationPromise;
   };
@@ -593,7 +593,7 @@ export function bootstrapApplication(
         () => {
           let stopLanding: (() => void) | undefined;
           const start = () => {
-            if (!stopLanding && startsApplicationRouter && config.current.aurotroneIdEnabled) {
+            if (!stopLanding && startsApplicationRouter && config.current.maxIdEnabled) {
               stopLanding = landDueMemberOnNewSession(gateway, {
                 isDefaultLanding: async () =>
                   firstRunDefaultLanding &&
@@ -681,7 +681,7 @@ export function bootstrapApplication(
                   : isDefaultChatLanding(history.location(), basePath),
             }),
             (error) => {
-              console.error("[aurotrone] initial session location failed", error);
+              console.error("[max] initial session location failed", error);
             },
           );
         });

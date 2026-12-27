@@ -1,7 +1,7 @@
 export function createInstallGitCommitFixtureScript(source: "bundle" | "remote") {
   return `
     set -euo pipefail
-    source "$AUROTRONE_INSTALLER_SCRIPT"
+    source "$MAX_INSTALLER_SCRIPT"
     run_quiet_step() { shift; "$@"; }
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
@@ -36,7 +36,7 @@ export function createInstallGitCommitFixtureScript(source: "bundle" | "remote")
       fi
     fi
     GIT_UPDATE=0
-    GIT_TRACE_PACKET="$tmp/packets" checkout_git_aurotrone_ref "$repo" "$selected"
+    GIT_TRACE_PACKET="$tmp/packets" checkout_git_max_ref "$repo" "$selected"
     if [[ "${source}" == remote ]]; then
       grep -q 'fetch> have ' "$tmp/packets"
     fi
@@ -47,7 +47,7 @@ export function createInstallGitCommitFixtureScript(source: "bundle" | "remote")
     printf 'selected=%s kind=%s\\n' "$selected" "$GIT_REF_KIND"
     blob="$(git -C "$repo" rev-parse HEAD:state.txt)"
     for rejected in "$blob" 0000000000000000000000000000000000000001 'HEAD~1'; do
-      if (checkout_git_aurotrone_ref "$repo" "$rejected") >"$tmp/rejected.log" 2>&1; then
+      if (checkout_git_max_ref "$repo" "$rejected") >"$tmp/rejected.log" 2>&1; then
         cat "$tmp/rejected.log"
         echo "unexpectedly accepted $rejected"
         exit 1
@@ -88,7 +88,7 @@ export function createInstallGitTagPreferenceFixtureScript(scriptPath: string, s
       branch_head="$(git -C "$seed" rev-parse HEAD)"
       git -C "$seed" push -q origin "refs/heads/$ref"
       git clone -q "$remote" "$repo"
-      checkout_git_aurotrone_ref "$repo" "$ref"
+      checkout_git_max_ref "$repo" "$ref"
       selected="$(git -C "$repo" rev-parse HEAD)"
       printf 'selected=%s tag=%s branch=%s kind=%s\n' "$selected" "$tag_head" "$branch_head" "$GIT_REF_KIND"
       [[ "$selected" == "$tag_head" && "$selected" != "$branch_head" && "$GIT_REF_KIND" == "immutable" ]]
@@ -120,7 +120,7 @@ export function createInstallGitBranchFallbackFixtureScript(scriptPath: string, 
       branch_head="$(git -C "$seed" rev-parse HEAD)"
       git -C "$seed" push -q origin "refs/heads/$ref"
       git clone -q "$remote" "$repo"
-      checkout_git_aurotrone_ref "$repo" "$ref"
+      checkout_git_max_ref "$repo" "$ref"
       selected="$(git -C "$repo" rev-parse HEAD)"
       printf 'selected=%s branch=%s kind=%s\\n' "$selected" "$branch_head" "$GIT_REF_KIND"
       [[ "$selected" == "$branch_head" && "$GIT_REF_KIND" == "moving" ]]
@@ -156,7 +156,7 @@ export function createInstallGitUpdateFixtureScript(scriptPath: string, beforeUp
       stale_tracking="$(git -C "$repo" rev-parse refs/remotes/origin/main)"
       [[ "$base" == "$stale_tracking" ]]${beforeUpdate}
       GIT_UPDATE=1
-      checkout_git_aurotrone_ref "$repo" main
+      checkout_git_max_ref "$repo" main
       head="$(git -C "$repo" rev-parse HEAD)"
       tracking="$(git -C "$repo" rev-parse refs/remotes/origin/main)"
       remote_head="$(git --git-dir="$remote" rev-parse refs/heads/main)"
@@ -196,7 +196,7 @@ export function createInstallGitRebaseRecoveryFixtureScript(scriptPath: string) 
       expected_head="$(git -C "$repo" rev-parse HEAD)"
       expected_status="$(git -C "$repo" status --porcelain=v1 --untracked-files=all)"
       set +e
-      output="$(checkout_git_aurotrone_ref "$repo" main 2>&1)"
+      output="$(checkout_git_max_ref "$repo" main 2>&1)"
       status=$?
       set -e
       [[ "$status" -ne 0 ]]
@@ -250,7 +250,7 @@ HOOK
       expected_head="$(git -C "$repo" rev-parse HEAD)"
       expected_status="$(git -C "$repo" status --porcelain=v1 --untracked-files=all)"
       set +e
-      output="$(GIT_UPDATE=1 checkout_git_aurotrone_ref "$repo" main 2>&1)"
+      output="$(GIT_UPDATE=1 checkout_git_max_ref "$repo" main 2>&1)"
       status=$?
       set -e
       actual_head="$(git -C "$repo" rev-parse HEAD)"
@@ -296,13 +296,13 @@ ${setup}
 
       CLONE_MODE=success
       success_repo="$root/success"
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$success_repo" ${cloneOptions}
+      clone_git_checkout_transactionally https://example.invalid/max.git "$success_repo" ${cloneOptions}
       [[ -f "$success_repo/checkout.marker" ]]
 
       CLONE_MODE=failure
       failed_repo="$root/failure"
       set +e
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$failed_repo"
+      clone_git_checkout_transactionally https://example.invalid/max.git "$failed_repo"
       failure_status="$?"
       set -e
       [[ "$failure_status" -eq 42 ]]
@@ -314,10 +314,10 @@ ${setup}
       ALIAS_PATH="$root/alias"
       mkdir -p "$ALIAS_TARGET" "$ALIAS_REPLACEMENT"
       ln -s "$ALIAS_TARGET" "$ALIAS_PATH"
-      clone_git_checkout_transactionally https://example.invalid/aurotrone.git "$ALIAS_PATH"
+      clone_git_checkout_transactionally https://example.invalid/max.git "$ALIAS_PATH"
       [[ -f "$ALIAS_TARGET/checkout.marker" ]]
       [[ -z "$(ls -A "$ALIAS_REPLACEMENT")" ]]
-      [[ -z "$(find "$ALIAS_TARGET" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$ALIAS_TARGET" -maxdepth 1 -name '.max-clone.*' -print -quit)" ]]
 
       CLONE_MODE=concurrent
       CONCURRENT_REPO="$root/concurrent"
@@ -329,16 +329,16 @@ export function createInstallGitWorktreeFixtureScript(scriptPath: string, scenar
     set -euo pipefail
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
-    export HOME="$tmp/home" AUROTRONE_HOME="$tmp/home" AUROTRONE_PREFIX="$tmp/prefix" TMPDIR="$tmp"
-    export AUROTRONE_INSTALL_CLI_SH_NO_RUN=1 AUROTRONE_INSTALL_SH_NO_RUN=1 AUROTRONE_INSTALL_METHOD=npm
+    export HOME="$tmp/home" MAX_HOME="$tmp/home" MAX_PREFIX="$tmp/prefix" TMPDIR="$tmp"
+    export MAX_INSTALL_CLI_SH_NO_RUN=1 MAX_INSTALL_SH_NO_RUN=1 MAX_INSTALL_METHOD=npm
     export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL="$tmp/absent-gitconfig"
     mkdir -p "$HOME"
-    [[ "$AUROTRONE_INSTALL_CLI_SH_NO_RUN" == 1 && "$AUROTRONE_INSTALL_SH_NO_RUN" == 1 ]] || exit 1
+    [[ "$MAX_INSTALL_CLI_SH_NO_RUN" == 1 && "$MAX_INSTALL_SH_NO_RUN" == 1 ]] || exit 1
     curl() { echo 'unexpected fixture download' >&2; exit 97; }
     wget() { echo 'unexpected fixture download' >&2; exit 97; }
     npm() { echo 'unexpected fixture package install' >&2; exit 97; }
     pnpm() { echo 'unexpected fixture package install' >&2; exit 97; }
-    aurotrone() { echo 'unexpected fixture service or Doctor call' >&2; exit 97; }
+    max() { echo 'unexpected fixture service or Doctor call' >&2; exit 97; }
     source "${scriptPath}"
     trap 'rm -rf "$tmp"' EXIT
     seed="$tmp/seed"
@@ -356,7 +356,7 @@ export function createInstallGitWorktreeFixtureScript(scriptPath: string, scenar
     selected="$(git -C "$seed" rev-parse HEAD)"
     primary_head="$selected"
     primary_index="$(git -C "$seed" hash-object "$seed/.git/index")"
-    AUROTRONE_VERSION="$selected"
+    MAX_VERSION="$selected"
     GIT_UPDATE=1
     moving=0
     case "${scenario}" in
@@ -372,13 +372,13 @@ export function createInstallGitWorktreeFixtureScript(scriptPath: string, scenar
         git -C "$seed" remote add origin "$tmp/origin.git"
         ahead="$(printf 'remote\\n' | git -C "$seed" commit-tree 'HEAD^{tree}' -p HEAD)"
         git -C "$seed" push -q origin "$ahead:refs/heads/$branch"
-        AUROTRONE_VERSION="$branch"
+        MAX_VERSION="$branch"
         selected="$ahead"
         if [[ "${scenario}" == main-no-update ]]; then
           GIT_UPDATE=0
           selected="$primary_head"
         elif [[ "${scenario}" == latest ]]; then
-          AUROTRONE_VERSION=latest
+          MAX_VERSION=latest
         fi
         ;;
     esac
@@ -411,7 +411,7 @@ export function createInstallGitWorktreeFixtureScript(scriptPath: string, scenar
       printf 'console.log("fixture-cli");\\n' > "$repo/dist/entry.js"
     }
     set +e
-    (set -e; install_aurotrone_from_git "$repo"; printf '%s\\n' "$GIT_REF_KIND" > "$tmp/ref-kind") > "$tmp/install.log" 2>&1
+    (set -e; install_max_from_git "$repo"; printf '%s\\n' "$GIT_REF_KIND" > "$tmp/ref-kind") > "$tmp/install.log" 2>&1
     install_exit="$?"
     set -e
     cat "$tmp/install.log"
@@ -424,8 +424,8 @@ export function createInstallGitWorktreeFixtureScript(scriptPath: string, scenar
       if [[ "$moving" == 1 ]]; then
         [[ -z "$(git -C "$repo" symbolic-ref --quiet HEAD || true)" && "$(cat "$tmp/ref-kind")" == moving ]] || exit 1
       fi
-      wrapper="$PREFIX/bin/aurotrone"
-      [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/aurotrone"
+      wrapper="$PREFIX/bin/max"
+      [[ -x "$wrapper" ]] || wrapper="$HOME/.local/bin/max"
       [[ "$("$wrapper" --version)" == fixture-cli ]] || exit 1
       if declare -F preflight_fresh_git_disk_space >/dev/null; then
         available_disk_kib() { printf '1\\n'; }

@@ -4,18 +4,18 @@ import {
   createChannelIngressMonitor,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   formatErrorMessage,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginJsonValue } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { PluginJsonValue } from "max/plugin-sdk/plugin-entry";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getSlackRuntime } from "../runtime.js";
 import { parseSlackMessageEvent } from "../types.js";
 import type { SlackIngressTurnLifecycle } from "./ingress.types.js";
@@ -27,8 +27,8 @@ const SLACK_INGRESS_PAYLOAD_VERSION = 1;
 const SLACK_INGRESS_POLL_INTERVAL_MS = 1_000;
 const SLACK_BOLT_AUTHORIZATION_ERROR = "slack_bolt_authorization_error";
 
-const SLACK_INGRESS_LIFECYCLE_CONTEXT_KEY = "aurotroneIngressLifecycle";
-const SLACK_NATIVE_INGRESS_CONTEXT_KEY = "aurotroneSlackNativeIngress";
+const SLACK_INGRESS_LIFECYCLE_CONTEXT_KEY = "maxIngressLifecycle";
+const SLACK_NATIVE_INGRESS_CONTEXT_KEY = "maxSlackNativeIngress";
 const nativeIngress = Symbol("slack-native-ingress");
 
 type SlackIngressPayload = SlackIngressBody & { version: number };

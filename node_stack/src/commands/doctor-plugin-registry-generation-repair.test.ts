@@ -22,10 +22,10 @@ import {
 } from "../plugins/plugin-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { maybeRepairPluginRegistryState } from "./doctor-plugin-registry.js";
 
-const PACKAGE_NAME = "@proof/aurotrone-generation";
+const PACKAGE_NAME = "@proof/max-generation";
 const PLUGIN_ID = "generation-proof";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -46,7 +46,7 @@ function writeManaged(stateDir: string, version: string, generation = false): st
 }
 
 const repairParams = (stateDir: string) => ({
-  env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+  env: { ...process.env, MAX_STATE_DIR: stateDir },
   prompter: { shouldRepair: true },
   stateDir,
 });
@@ -64,18 +64,18 @@ function setInstallTimestamp(packageDir: string, timestamp: Date): void {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearLoadInstalledPluginIndexInstallRecordsCache();
 });
 
 it.each([false, true])(
   "does not restore repaired records (independent writer: %s)",
   async (independentWriter) => {
-    const stateDir = tempDirs.make("aurotrone-doctor-plugin-scope-");
+    const stateDir = tempDirs.make("max-doctor-plugin-scope-");
     const env = {
       ...process.env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: stateDir,
     };
     const removed = path.join(stateDir, "removed-plugin");
     await seedInstalledPluginIndex(
@@ -105,7 +105,7 @@ it.each([false, true])(
 it.each(["record", "recency"] as const)(
   "retires stale generations using %s authority",
   async (authority) => {
-    const stateDir = tempDirs.make("aurotrone-doctor-plugin-generation-");
+    const stateDir = tempDirs.make("max-doctor-plugin-generation-");
     const active = writeManaged(stateDir, "1.0.0", true);
     const stale = writeManaged(stateDir, "9.0.0");
     await seedInstalledPluginIndex(

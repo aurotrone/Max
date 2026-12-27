@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, AurotroneConfigInput } from "../../config/config.js";
+import type { MaxConfig, MaxConfigInput } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -79,7 +79,7 @@ vi.mock("../model-suppression.js", async (importOriginal) => {
     ) {
       return undefined;
     }
-    return `Unknown model: ${provider}/gpt-5.3-codex-spark. gpt-5.3-codex-spark is available only through ChatGPT/Codex OAuth. Sign in to OpenAI with ChatGPT in Aurotrone and use openai/gpt-5.3-codex-spark with that sign-in; OpenAI API-key auth cannot use this model.`;
+    return `Unknown model: ${provider}/gpt-5.3-codex-spark. gpt-5.3-codex-spark is available only through ChatGPT/Codex OAuth. Sign in to OpenAI with ChatGPT in Max and use openai/gpt-5.3-codex-spark with that sign-in; OpenAI API-key auth cannot use this model.`;
   }
   return {
     ...actual,
@@ -99,7 +99,7 @@ vi.mock("../prepared-model-runtime.js", async () => {
     await import("../../config/plugin-auto-enable.test-helpers.js");
   const createSnapshot = async (input: {
     agentDir: string;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     workspaceDir?: string;
   }) => {
     const config = input.config ?? {};
@@ -143,7 +143,7 @@ import { resolveModelAsync } from "./model.js";
 import {
   buildOpenAICodexForwardCompatExpectation,
   makeModel,
-  makeAurotroneConfigFixture,
+  makeMaxConfigFixture,
   mockDiscoveredModel,
   mockOpenAICodexTemplateModel,
   resetMockDiscoverModels,
@@ -164,7 +164,7 @@ async function resolveModelForTest(
   provider: string,
   modelId: string,
   agentDir = "/tmp/agent",
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ) {
   return resolveModelAsync(provider, modelId, agentDir, cfg, {
     runtimeHooks: createRuntimeHooks(),
@@ -176,12 +176,12 @@ const directRoute = { api: "openai-responses", baseUrl: "https://api.openai.com/
 const proxyRoute = { ...directRoute, baseUrl: "https://proxy.example/v1" };
 const codexRuntime = {
   agents: { defaults: { models: { [`openai/${spark}`]: { agentRuntime: { id: "codex" } } } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 function configWithProvider(
   provider: string,
-  overrides: NonNullable<NonNullable<AurotroneConfigInput["models"]>["providers"]>[string],
-): AurotroneConfig {
-  return makeAurotroneConfigFixture({
+  overrides: NonNullable<NonNullable<MaxConfigInput["models"]>["providers"]>[string],
+): MaxConfig {
+  return makeMaxConfigFixture({
     models: { providers: { [provider]: { models: [], ...overrides } } },
   });
 }
@@ -192,7 +192,7 @@ function mockSpark() {
     templateModel: { ...makeModel(spark), provider: "openai", ...directRoute },
   });
 }
-const resolveSpark = (cfg?: AurotroneConfig, provider = "openai") =>
+const resolveSpark = (cfg?: MaxConfig, provider = "openai") =>
   resolveModelForTest(provider, spark, "/tmp/agent", cfg);
 
 describe("resolveModel forward-compat errors and overrides", () => {
@@ -214,7 +214,7 @@ describe("resolveModel forward-compat errors and overrides", () => {
         cost: staleCost,
       };
       const providerConfig = { baseUrl: "https://models.example/v1", models: [model] };
-      const runtime: AurotroneConfig = { models: { providers: { [provider]: providerConfig } } };
+      const runtime: MaxConfig = { models: { providers: { [provider]: providerConfig } } };
       const source = {
         models: {
           providers: {
@@ -224,7 +224,7 @@ describe("resolveModel forward-compat errors and overrides", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig;
+      } as unknown as MaxConfig;
       const catalogModel = {
         ...model,
         id: modelId,
@@ -344,6 +344,6 @@ describe("resolveModel forward-compat errors and overrides", () => {
     expect(result.model).toBeUndefined();
     expect(result.error).toContain("Unknown model: ollama/gemma3:4b");
     expect(result.error).toContain("OLLAMA_API_KEY");
-    expect(result.error).toContain("docs.aurotrone.ai/providers/ollama");
+    expect(result.error).toContain("docs.max.ai/providers/ollama");
   });
 });

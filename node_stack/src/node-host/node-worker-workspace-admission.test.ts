@@ -64,9 +64,9 @@ async function runAdmissionProcess(
   timeoutMs = 10_000,
 ) {
   const env = { ...process.env };
-  delete env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS;
+  delete env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS;
   if (policy !== undefined) {
-    env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS = policy;
+    env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS = policy;
   }
   return await promisify(execFile)(
     process.execPath,
@@ -107,7 +107,7 @@ it.skipIf(process.platform === "win32")(
         JSON.stringify([ancestor]),
         `
         assert.equal(execFileSync(process.execPath,
-          ["-p", "process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS"],
+          ["-p", "process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS"],
           { encoding: "utf8" }).trim(), "undefined");
         const probe = await createNodeWorkerTempWorkspace(${options});
         const file = await probe.writeText("startup.txt", "private startup");
@@ -115,7 +115,7 @@ it.skipIf(process.platform === "win32")(
         assert.equal((await fs.stat(probe.dir)).mode & 0o777, 0o700);
         await probe.cleanup();
         // A later environment mutation cannot extend the admitted policy.
-        process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS =
+        process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS =
           ${JSON.stringify(JSON.stringify([ancestor, nested]))};
         await withNodeWorkerTempWorkspace(${options}, async (transfer) => {
           const file = await transfer.writeText("transfer.txt", "private transfer");
@@ -138,7 +138,7 @@ it.each(["invalid-json", "{}", '["/sandbox", 1]', '["relative"]', '["/tmp/.."]']
   "rejects malformed operator ancestry policy %s",
   async (policy) => {
     await expect(runAdmissionProcess(policy)).rejects.toThrow(
-      "AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS must be a JSON array of canonical absolute paths",
+      "MAX_NODE_TRUSTED_WRITABLE_ANCESTORS must be a JSON array of canonical absolute paths",
     );
   },
 );
@@ -150,7 +150,7 @@ it.skipIf(process.platform === "win32")(
     const ancestor = path.join(parent, "volume");
     const tempRoot = path.join(ancestor, "tmp");
     const nested = path.join(ancestor, "untrusted");
-    const stale = path.join(tempRoot, "aurotrone-terminal-upload-stale");
+    const stale = path.join(tempRoot, "max-terminal-upload-stale");
     const alias = path.join(parent, "alias");
     await fs.mkdir(stale, { recursive: true, mode: 0o700 });
     await fs.mkdir(nested, { mode: 0o770 });
@@ -162,15 +162,15 @@ it.skipIf(process.platform === "win32")(
     try {
       const strictCheck = `
         process.env.TMPDIR = ${JSON.stringify(tempRoot)};
-        process.env.AUROTRONE_STATE_DIR = ${JSON.stringify(path.join(ancestor, "state"))};
-        const { resolvePreferredAurotroneTmpDir } = await import(
-          ${JSON.stringify(new URL("../infra/tmp-aurotrone-dir.ts", import.meta.url).href)});
+        process.env.MAX_STATE_DIR = ${JSON.stringify(path.join(ancestor, "state"))};
+        const { resolvePreferredMaxTmpDir } = await import(
+          ${JSON.stringify(new URL("../infra/tmp-max-dir.ts", import.meta.url).href)});
         const { ensureTerminalUploadCleanup, stageTerminalUpload } = await import(
           ${JSON.stringify(new URL("../infra/terminal-file-upload.ts", import.meta.url).href)});
         const options = { preferredDir: ${JSON.stringify(path.join(tempRoot, "private"))},
           tmpdir: () => process.env.TMPDIR };
         const upload = { name: "upload.txt", contentBase64: Buffer.from("node upload").toString("base64") };
-        assert.throws(() => resolvePreferredAurotroneTmpDir(options), /is writable by group or others and has no sticky bit/);
+        assert.throws(() => resolvePreferredMaxTmpDir(options), /is writable by group or others and has no sticky bit/);
         await ensureTerminalUploadCleanup();
         assert.equal(await fs.readFile(${JSON.stringify(path.join(stale, "old.txt"))}, "utf8"), "expired upload");
         await assert.rejects(stageTerminalUpload(upload), /is writable by group or others and has no sticky bit/);
@@ -179,16 +179,16 @@ it.skipIf(process.platform === "win32")(
       await runAdmissionProcess(
         JSON.stringify([ancestor]),
         `
-        assert.equal(resolvePreferredAurotroneTmpDir(options), options.preferredDir);
+        assert.equal(resolvePreferredMaxTmpDir(options), options.preferredDir);
         await ensureTerminalUploadCleanup();
         await assert.rejects(fs.stat(${JSON.stringify(stale)}), { code: "ENOENT" });
         const uploaded = await stageTerminalUpload(upload);
         assert.equal(await fs.readFile(uploaded.path, "utf8"), "node upload");
         assert.equal((await fs.stat(uploaded.path)).mode & 0o777, 0o600);
-        process.env.AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS = ${JSON.stringify(JSON.stringify([ancestor, nested]))};
+        process.env.MAX_NODE_TRUSTED_WRITABLE_ANCESTORS = ${JSON.stringify(JSON.stringify([ancestor, nested]))};
         const nestedOptions = { preferredDir: ${JSON.stringify(path.join(nested, "private"))},
           tmpdir: () => ${JSON.stringify(nested)} };
-        assert.notEqual(resolvePreferredAurotroneTmpDir(nestedOptions), nestedOptions.preferredDir);
+        assert.notEqual(resolvePreferredMaxTmpDir(nestedOptions), nestedOptions.preferredDir);
       `,
         strictCheck,
       );

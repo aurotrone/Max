@@ -134,7 +134,7 @@ suite.define(() => {
       expect(await menu.locator(".chat-controls__speed-panel").count()).toBe(
         Number(supportsFastMode),
       );
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, menu, [trigger, slider], {
           animations: "disabled",
           animationFrameBeforeCapture: true,
@@ -188,7 +188,7 @@ suite.define(() => {
       sessionKey,
     );
 
-    const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+    const pane = page.locator('max-chat-pane[aria-hidden="false"]');
     const picker = pane.locator(".chat-controls__model-picker");
     await control(picker, "model-select").click();
     const toggle = picker.locator(".chat-controls__context-trigger");
@@ -373,7 +373,7 @@ suite.define(() => {
       sessionA,
     );
 
-    const activePane = main.locator('aurotrone-chat-pane[aria-hidden="false"]');
+    const activePane = main.locator('max-chat-pane[aria-hidden="false"]');
     const expectInheritedReasoning = async () => {
       const effort = control(activePane, "thinking-select");
       const slider = control(activePane, "thinking-slider");

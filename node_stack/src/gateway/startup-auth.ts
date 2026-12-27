@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   copyConfigResolutionFactsExcept,
   getConfigResolutionFacts,
 } from "../config/resolution-facts.js";
 import type { GatewayAuthConfig, GatewayTailscaleConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayPasswordSecretRefValue,
   resolveGatewayTokenSecretRefValue,
@@ -20,7 +20,7 @@ import {
 } from "./known-weak-gateway-secrets.js";
 
 const HOOKS_GATEWAY_AUTH_REUSE_WARNING =
-  "Security warning: hooks.token matches active Gateway shared-secret auth. Startup continues for compatibility; rotate hooks.token or Gateway auth. Run aurotrone security audit for a full report, and run aurotrone doctor --fix when the reused hooks.token is persisted in config.";
+  "Security warning: hooks.token matches active Gateway shared-secret auth. Startup continues for compatibility; rotate hooks.token or Gateway auth. Run max security audit for a full report, and run max doctor --fix when the reused hooks.token is persisted in config.";
 
 export function mergeGatewayTailscaleConfig(
   base?: GatewayTailscaleConfig,
@@ -50,7 +50,7 @@ function findActiveGatewaySharedSecret(auth: ResolvedGatewayAuth): string {
 }
 
 function warnHooksTokenReuseGatewayAuth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   auth: ResolvedGatewayAuth;
   warn?: (message: string) => void;
 }): void {
@@ -65,11 +65,11 @@ function warnHooksTokenReuseGatewayAuth(params: {
 }
 
 function hasGatewayTokenCandidate(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   authOverride?: GatewayAuthConfig;
 }): boolean {
-  const envToken = trimToUndefined(params.env.AUROTRONE_GATEWAY_TOKEN);
+  const envToken = trimToUndefined(params.env.MAX_GATEWAY_TOKEN);
   if (envToken) {
     return true;
   }
@@ -84,7 +84,7 @@ function hasGatewayTokenCandidate(params: {
 }
 
 export async function ensureGatewayStartupAuth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   authOverride?: GatewayAuthConfig;
   tailscaleOverride?: GatewayTailscaleConfig;
@@ -92,7 +92,7 @@ export async function ensureGatewayStartupAuth(params: {
   persist?: boolean;
   baseHash?: string;
 }): Promise<{
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   auth: ResolvedGatewayAuth;
   generatedToken?: string;
   persistedGeneratedToken: boolean;
@@ -117,7 +117,7 @@ export async function ensureGatewayStartupAuth(params: {
       mode: explicitMode,
       hasTokenOverride,
       hasPasswordOverride,
-      hasTokenFallback: Boolean(trimToUndefined(env.AUROTRONE_GATEWAY_TOKEN)),
+      hasTokenFallback: Boolean(trimToUndefined(env.MAX_GATEWAY_TOKEN)),
       hasPasswordFallback: Boolean(
         credentialPlan.envPassword ||
         credentialPlan.localPassword.value ||
@@ -130,7 +130,7 @@ export async function ensureGatewayStartupAuth(params: {
       mode: explicitMode,
       hasPasswordOverride,
       hasTokenOverride,
-      hasPasswordFallback: Boolean(trimToUndefined(env.AUROTRONE_GATEWAY_PASSWORD)),
+      hasPasswordFallback: Boolean(trimToUndefined(env.MAX_GATEWAY_PASSWORD)),
       hasTokenFallback: hasGatewayTokenCandidate({
         cfg: params.cfg,
         env,
@@ -187,7 +187,7 @@ export async function ensureGatewayStartupAuth(params: {
   }
 
   const generatedToken = crypto.randomBytes(24).toString("hex");
-  const nextCfg: AurotroneConfig = {
+  const nextCfg: MaxConfig = {
     ...params.cfg,
     gateway: {
       ...params.cfg.gateway,

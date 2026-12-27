@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { resolveAurotroneAgentSqlitePath } from "aurotrone/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+import { encodeMemoryEmbedding } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { resolveMaxAgentSqlitePath } from "max/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "max/plugin-sdk/sqlite-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -181,10 +181,10 @@ describe("memory rebuild cache reuse", () => {
 
   it.each(["incremental", "full"] as const)("bounds every %s cache transaction", async (mode) => {
     await fs.rm(path.join(fixture.paths.memory, "2026-01-12.md"));
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
-    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main" });
+    const open = sqliteRuntime.openMaxAgentSqliteWorkerStoreV2;
     const interceptedPaths: Array<string | undefined> = [];
-    vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
+    vi.spyOn(sqliteRuntime, "openMaxAgentSqliteWorkerStoreV2").mockImplementation(
       async (...args) => {
         const [options, source, worker] = args;
         if (

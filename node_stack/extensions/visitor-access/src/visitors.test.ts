@@ -54,7 +54,7 @@ describe("VisitorAccessService", () => {
       { github: "Visitor" },
       {
         ...fixture.authority,
-        signInUrl: "https://team.aurotrone.ai",
+        signInUrl: "https://team.max.ai",
       },
     );
 
@@ -65,7 +65,7 @@ describe("VisitorAccessService", () => {
       expiresAt: NOW + 14 * DAY_MS,
     });
     expect(result.text).toMatch(
-      /@Current-Visitor.*GitHub account 42.*2026-09-11T12:00:00\.000Z.*restricted guest.*first sign-in pending.*https:\/\/team\.aurotrone\.ai.*Team's existing login/,
+      /@Current-Visitor.*GitHub account 42.*2026-09-11T12:00:00\.000Z.*restricted guest.*first sign-in pending.*https:\/\/team\.max\.ai.*Team's existing login/,
     );
     expect(result.text).not.toContain(EMAIL);
     expect(result.details).not.toHaveProperty("email");
@@ -221,7 +221,7 @@ describe("VisitorAccessService", () => {
       delete fixture.store.withCurrent;
       const run = operation === "invite" ? fixture.invite : fixture.revoke;
       await expect(run({ github: "visitor" })).rejects.toThrow(
-        /Update Aurotrone before managing visitors/,
+        /Update Max before managing visitors/,
       );
 
       expect(fixture.fetcher).not.toHaveBeenCalled();

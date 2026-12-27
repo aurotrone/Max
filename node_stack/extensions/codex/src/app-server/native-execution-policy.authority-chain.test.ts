@@ -1,20 +1,20 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { Worker } from "node:worker_threads";
-import { createRequiredExecRuntimeContract } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createRequiredExecRuntimeContract } from "max/plugin-sdk/agent-runtime-test-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
+  closeMaxAgentDatabasesAsync,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
 import { prepareCodexNativeExecutionPolicy } from "./native-execution-policy.js";
@@ -30,7 +30,7 @@ it.each(["metadata during selection", "policy revoked", "session replaced"] as c
   "guards real exec dispatch after %s",
   async (change) => {
     const stateDir = tempDirs.make();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const target = {
       agentId: "main",
       sessionKey: "agent:main:authority-chain",
@@ -40,7 +40,7 @@ it.each(["metadata during selection", "policy revoked", "session replaced"] as c
       ...target,
       entry: { sessionId: "original", updatedAt: 1, execHost: "gateway" },
     });
-    await closeAurotroneAgentDatabasesAsync(stateDir);
+    await closeMaxAgentDatabasesAsync(stateDir);
 
     let publication: Promise<void> | undefined;
     // oxlint-disable-next-line typescript/unbound-method -- forwarding preserves the worker receiver.

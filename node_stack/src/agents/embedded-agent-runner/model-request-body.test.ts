@@ -1,7 +1,7 @@
 import crypto, { hash } from "node:crypto";
 import { syncBuiltinESMExports } from "node:module";
 import { serialize } from "node:v8";
-import { serializeModelRequestBody } from "@aurotrone/ai/internal/shared";
+import { serializeModelRequestBody } from "@max/ai/internal/shared";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { configureAiTransportHost, getAiTransportHost } from "../../../packages/ai/src/host.js";
@@ -326,7 +326,7 @@ it("encodes the final large provider body off-thread and shares its exact bytes 
   };
   const options = {
     apiKey: "synthetic-fixture-key",
-    aurotroneCodeModeToolSurface: true,
+    maxCodeModeToolSurface: true,
     onPayload: () => replacement,
   };
   const completed = createDeferred<DiagnosticEventPayload>();

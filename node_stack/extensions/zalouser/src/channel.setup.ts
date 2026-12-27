@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import type { ResolvedZalouserAccount } from "./accounts.js";
 import { zalouserSetupContract } from "./setup-core.js";
 import { zalouserSetupWizard } from "./setup-surface.js";

@@ -2,7 +2,7 @@ import { AsyncResource } from "node:async_hooks";
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { upsertSessionEntryCore as upsertEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
@@ -14,24 +14,24 @@ import {
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import {
   AGENT_DATABASE_MAINTENANCE_LEASE,
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../state/aurotrone-agent-db-lease.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesForTest as closeAgentHandles,
-  openAurotroneAgentDatabase as openAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveAurotroneAgentSqlitePath as resolveAgentPath,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest as closeAgentHandles,
+  openMaxAgentDatabase as openAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION,
+  resolveMaxAgentSqlitePath as resolveAgentPath,
+} from "../state/max-agent-db.js";
 import {
   readPersistedQuarantineRow as readQuarantine,
-  seedAurotroneDatabaseQuarantine as seedQuarantine,
-} from "../state/aurotrone-quarantine-store.test-support.js";
+  seedMaxDatabaseQuarantine as seedQuarantine,
+} from "../state/max-quarantine-store.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest as closeStateHandles,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest as closeStateHandles,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { recoverDoctorSessionSqliteTargets } from "./doctor-session-sqlite-recover-report.js";
 import { createDoctorSessionSqliteTargetReport } from "./doctor-session-sqlite-types.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -91,9 +91,9 @@ function expectDatabase(
 }
 
 function emptyStores(agentIds = ["main"], secretPath = "") {
-  const tempDir = autoCleanupTempDirs.make("aurotrone-doctor-session-sqlite-");
+  const tempDir = autoCleanupTempDirs.make("max-doctor-session-sqlite-");
   const stateDir = path.join(tempDir, secretPath, "state");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   for (const agentId of agentIds) {
     const sessionsDir = path.join(stateDir, "agents", agentId, "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
@@ -195,7 +195,7 @@ it("preserves the typed maintenance cause when import finalization fails", async
   closeAgentHandles();
   closeStateHandles();
   const openDatabase = nodeSqlite.openNodeSqliteDatabase;
-  const sharedPath = resolveAurotroneStateSqlitePath(store.env);
+  const sharedPath = resolveMaxStateSqlitePath(store.env);
   const sharedFileUri = nodeSqlite.resolveExistingSqliteFileUri(sharedPath);
   using spy = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
   spy.mockImplementation((file, options) => {
@@ -269,15 +269,15 @@ it("fences quarantine clearing and later recovery targets after an awaited repai
   const quarantineBefore = [sqlitePath, laterPath].map((databasePath) =>
     readQuarantine(databasePath, { env: store.env }),
   );
-  const agentMaintenance = await import("../state/aurotrone-agent-db-maintenance.js");
-  const migrate = agentMaintenance.migrateAurotroneAgentDatabaseForMaintenance;
-  const claimCompetingLease = AsyncResource.bind(claimAurotroneAgentDatabaseLease);
+  const agentMaintenance = await import("../state/max-agent-db-maintenance.js");
+  const migrate = agentMaintenance.migrateMaxAgentDatabaseForMaintenance;
+  const claimCompetingLease = AsyncResource.bind(claimMaxAgentDatabaseLease);
   let competingLeaseId: string | undefined;
   const repair = vi
-    .spyOn(agentMaintenance, "migrateAurotroneAgentDatabaseForMaintenance")
+    .spyOn(agentMaintenance, "migrateMaxAgentDatabaseForMaintenance")
     .mockImplementationOnce(async (options, maintenance) => {
       await migrate(options, maintenance);
-      const removed = openAurotroneStateDatabase({ env: store.env })
+      const removed = openMaxStateDatabase({ env: store.env })
         .db.prepare("DELETE FROM state_leases WHERE scope = ? AND lease_key = ?")
         .run(AGENT_DATABASE_MAINTENANCE_LEASE.scope, AGENT_DATABASE_MAINTENANCE_LEASE.key);
       expect(removed.changes).toBe(1);
@@ -313,7 +313,7 @@ it("fences quarantine clearing and later recovery targets after an awaited repai
   } finally {
     repair.mockRestore();
     if (competingLeaseId) {
-      releaseAurotroneAgentDatabaseLease(competingLeaseId, { env: store.env });
+      releaseMaxAgentDatabaseLease(competingLeaseId, { env: store.env });
     }
   }
 });
@@ -323,7 +323,7 @@ it.each(["newer schema", "mismatched older schema"] as const)(
   async (failure) => {
     const { sqlitePath, store } = await createImportedStoreForCompaction();
     createCanonicalCacheIndexDrift(sqlitePath);
-    const version = failure === "newer schema" ? AUROTRONE_AGENT_SCHEMA_VERSION + 1 : 1;
+    const version = failure === "newer schema" ? MAX_AGENT_SCHEMA_VERSION + 1 : 1;
     setSchemaVersions(sqlitePath, version, failure === "newer schema" ? version : 2);
     const before = fs.readFileSync(sqlitePath);
     const report = await runStore(store, "recover");
@@ -382,7 +382,7 @@ it("rejects stale secondary indexes before compacting and quarantines them in re
   const recovery = await runStore(store, "recover");
   expect(recovery.totals.issues).toBe(0);
   expect(recovery.targets[0]?.corruptRecovery?.movedFiles).toEqual(
-    expect.arrayContaining([expect.stringMatching(/aurotrone-agent\.sqlite\.corrupt-/u)]),
+    expect.arrayContaining([expect.stringMatching(/max-agent\.sqlite\.corrupt-/u)]),
   );
   expect(fs.existsSync(sqlitePath)).toBe(false);
 });
@@ -456,10 +456,10 @@ it.each(["dry-run", "sqlite-only", "directory"] as const)(
   "inspects %s stores without mutating them",
   async (kind) => {
     const legacy = kind !== "sqlite-only" ? createLegacyStore() : undefined;
-    const stateDir = legacy?.stateDir ?? autoCleanupTempDirs.make("aurotrone-doctor-inspection-");
+    const stateDir = legacy?.stateDir ?? autoCleanupTempDirs.make("max-doctor-inspection-");
     const storePath =
       legacy?.storePath ?? path.join(stateDir, "agents/main/sessions", "sessions.json");
-    const env = legacy?.env ?? { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = legacy?.env ?? { ...process.env, MAX_STATE_DIR: stateDir };
     if (kind === "sqlite-only") {
       await seedSession(env, storePath, "sqlite-session");
     }
@@ -501,7 +501,7 @@ it.each(["dry-run", "sqlite-only", "directory"] as const)(
 it("migrates a dormant historical agent database before all-agent import compaction", async () => {
   const agentIds = ["dormant", "current"];
   const { env } = emptyStores(agentIds);
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   expect(readAgentDatabaseDeletionSnapshot(env)?.retainedDeletions).toEqual({ status: "empty" });
   const dormantPath = createHistoricalV1({ agentId: "dormant", env });
   const currentPath = openAgentDatabase({ agentId: "current", env }).path;
@@ -525,9 +525,9 @@ it("migrates a dormant historical agent database before all-agent import compact
   expectDatabase(
     dormantPath,
     {
-      "PRAGMA user_version": [{ user_version: AUROTRONE_AGENT_SCHEMA_VERSION }],
+      "PRAGMA user_version": [{ user_version: MAX_AGENT_SCHEMA_VERSION }],
       "SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'": [
-        { schema_version: AUROTRONE_AGENT_SCHEMA_VERSION },
+        { schema_version: MAX_AGENT_SCHEMA_VERSION },
       ],
       "PRAGMA integrity_check": [{ integrity_check: "ok" }],
       "PRAGMA foreign_key_check": [],
@@ -539,7 +539,7 @@ it("migrates a dormant historical agent database before all-agent import compact
   );
   expectDatabase(currentPath, {
     "SELECT schema_version, updated_at FROM schema_meta WHERE meta_key = 'primary'": [
-      { schema_version: AUROTRONE_AGENT_SCHEMA_VERSION, updated_at: currentUpdatedAt },
+      { schema_version: MAX_AGENT_SCHEMA_VERSION, updated_at: currentUpdatedAt },
     ],
   });
 });
@@ -564,7 +564,7 @@ it("keeps mismatched older agent schema versions blocking during all-agent impor
   expect(manifest.failureReports).toBeDefined();
   const failureReport = failureMarkdown(report);
   expect(failureReport).toContain("sqlite_compact_failed");
-  expect(failureReport).toContain("aurotrone doctor --session-sqlite recover --github-issue");
+  expect(failureReport).toContain("max doctor --session-sqlite recover --github-issue");
   expect(failureReport).not.toContain("supersecret");
   expectDatabase(sqlitePath, {
     "PRAGMA user_version": [{ user_version: 1 }],
@@ -577,7 +577,7 @@ function createHistoricalV1(params: { agentId: string; env: NodeJS.ProcessEnv })
   using database = openSqlite(sqlitePath);
   database.exec(
     fs.readFileSync(
-      new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v1.sql", import.meta.url),
+      new URL("../../test/fixtures/sqlite/max-agent-schema-v1.sql", import.meta.url),
       "utf8",
     ),
   );

@@ -8,7 +8,7 @@ import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import type { TranscriptEvent } from "../../src/config/sessions/session-accessor.sqlite-contract.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort, requestProbeStatus } from "../lib/gateway-bench-probes.ts";
 import {
@@ -69,18 +69,18 @@ function internalPath(raw: string | undefined, label: string, existing: boolean)
   return actual;
 }
 const root = internalPath(values.root, "--root", values.mode === "run");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const markerPath = path.join(root, "session-lifecycle-fixture.json");
-const fixtureFormat = "aurotrone-session-lifecycle-boot-v1";
+const fixtureFormat = "max-session-lifecycle-boot-v1";
 const env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_PROFILE: "synthetic-session-lifecycle-boot",
-    AUROTRONE_LAUNCHD_LABEL: "dev.aurotrone.synthetic-session-lifecycle-boot",
-    AUROTRONE_SYSTEMD_UNIT: "aurotrone-synthetic-session-lifecycle-boot",
-    AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Synthetic Session Lifecycle Boot",
-    AUROTRONE_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_PROFILE: "synthetic-session-lifecycle-boot",
+    MAX_LAUNCHD_LABEL: "dev.max.synthetic-session-lifecycle-boot",
+    MAX_SYSTEMD_UNIT: "max-synthetic-session-lifecycle-boot",
+    MAX_WINDOWS_TASK_NAME: "Max Synthetic Session Lifecycle Boot",
+    MAX_SKIP_CHANNELS: "1",
     NODE_DISABLE_COMPILE_CACHE: "1",
     TMPDIR: path.join(root, "tmp"),
   },
@@ -108,13 +108,13 @@ if (values.mode === "seed") {
       entries: { "memory-core": { enabled: true } },
     },
     logging: { file: path.join(root, "gateway-file.log") },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   writeFileSync(configPath, JSON.stringify(config));
   process.env = env;
   const [agentDb, stateDb, { writeSessionEntry }, { appendTranscriptEventsInTransaction }] =
     await Promise.all([
-      import("../../src/state/aurotrone-agent-db.js"),
-      import("../../src/state/aurotrone-state-db.js"),
+      import("../../src/state/max-agent-db.js"),
+      import("../../src/state/max-state-db.js"),
       import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
       import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js"),
     ]);
@@ -135,7 +135,7 @@ if (values.mode === "seed") {
     for (const [agentIndex, agentId] of agentIds.entries()) {
       mkdirSync(path.join(root, "workspace", agentId));
       const options = { agentId, env };
-      agentDb.runAurotroneAgentWriteTransaction((database) => {
+      agentDb.runMaxAgentWriteTransaction((database) => {
         for (let index = agentIndex; index < sessions; index += agentCount) {
           const sessionKey = `agent:${agentId}:synthetic-lifecycle-${index}`;
           for (const generation of ["historical", "current"]) {
@@ -194,8 +194,8 @@ if (values.mode === "seed") {
       archivedTranscripts = result.archivedTranscripts;
     }
   } finally {
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    await agentDb.closeMaxAgentDatabasesAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
   }
   const summary = {
     format: fixtureFormat,

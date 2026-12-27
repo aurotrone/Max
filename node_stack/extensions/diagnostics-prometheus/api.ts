@@ -1,21 +1,21 @@
 export type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-export { isInternalDiagnosticEventMetadata } from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
+export { isInternalDiagnosticEventMetadata } from "max/plugin-sdk/diagnostic-runtime";
 export {
   emptyPluginConfigSchema,
-  type AurotronePluginApi,
-  type AurotronePluginHttpRouteHandler,
-  type AurotronePluginService,
-  type AurotronePluginServiceContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-export { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+  type MaxPluginApi,
+  type MaxPluginHttpRouteHandler,
+  type MaxPluginService,
+  type MaxPluginServiceContext,
+} from "max/plugin-sdk/plugin-entry";
+export { redactSensitiveText } from "max/plugin-sdk/logging-core";
 
 type PluginMetricsListener = Parameters<
   NonNullable<
     NonNullable<
-      import("aurotrone/plugin-sdk/plugin-entry").AurotronePluginServiceContext["internalDiagnostics"]
+      import("max/plugin-sdk/plugin-entry").MaxPluginServiceContext["internalDiagnostics"]
     >["onPluginMetrics"]
   >
 >[0];

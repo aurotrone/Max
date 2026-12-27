@@ -1,4 +1,4 @@
-import type { SessionsFilesAssetsResult } from "@aurotrone/gateway-protocol";
+import type { SessionsFilesAssetsResult } from "@max/gateway-protocol";
 import { describe, expect, it, vi } from "vitest";
 import { inspectHtmlPreviewSource, prepareHtmlPreviewAssets } from "./chat-html-preview-assets.ts";
 

@@ -15,22 +15,22 @@ import {
 } from "../infra/home-dir.js";
 import { parseTcpPort } from "../infra/tcp-port.js";
 import { resolveNewStateDir, resolveStateDir } from "./state-dir.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 export { resolveLegacyStateDirs, resolveNewStateDir, resolveStateDir } from "./state-dir.js";
 
 export function resolveIsNixMode(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.AUROTRONE_NIX_MODE === "1";
+  return env.MAX_NIX_MODE === "1";
 }
 
 export let isNixMode = resolveIsNixMode();
 
 export function resolveIsConfigReadOnly(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.AUROTRONE_CONFIG_READONLY === "1" || resolveIsNixMode(env);
+  return env.MAX_CONFIG_READONLY === "1" || resolveIsNixMode(env);
 }
-const CONFIG_FILENAME = "aurotrone.json";
+const CONFIG_FILENAME = "max.json";
 
 export function isNamedProfile(env: NodeJS.ProcessEnv = process.env): boolean {
-  const profile = env.AUROTRONE_PROFILE?.trim();
+  const profile = env.MAX_PROFILE?.trim();
   return Boolean(profile && profile.toLowerCase() !== "default");
 }
 
@@ -55,9 +55,9 @@ export function isDefaultStateDir(
   env: NodeJS.ProcessEnv = process.env,
   homedir: () => string = envHomedir(env),
 ): boolean {
-  const override = env.AUROTRONE_STATE_DIR?.trim();
+  const override = env.MAX_STATE_DIR?.trim();
   if (!override) {
-    return !normalizeProfileName(env.AUROTRONE_PROFILE);
+    return !normalizeProfileName(env.MAX_PROFILE);
   }
   const effectiveHomedir = () => resolveRequiredHomeDir(env, homedir);
   return (
@@ -73,7 +73,7 @@ export function resolveNativeServiceProfileConflict(
   if (platform !== "darwin" && platform !== "win32") {
     return null;
   }
-  const profile = env.AUROTRONE_PROFILE?.trim();
+  const profile = env.MAX_PROFILE?.trim();
   if (!profile || profile.toLowerCase() === "default") {
     return null;
   }
@@ -113,14 +113,14 @@ export function isDefaultInstallIdentity(
   }
   let canonicalStateDir: string;
   try {
-    canonicalStateDir = resolveProfileStateDir(env.AUROTRONE_PROFILE ?? "default", env, homedir);
+    canonicalStateDir = resolveProfileStateDir(env.MAX_PROFILE ?? "default", env, homedir);
   } catch {
     return false;
   }
   if (normalize(resolveStateDir(env, envHomedir(env))) !== normalize(canonicalStateDir)) {
     return false;
   }
-  if (!isNamedProfile(env) && !env.AUROTRONE_CONFIG_PATH?.trim()) {
+  if (!isNamedProfile(env) && !env.MAX_CONFIG_PATH?.trim()) {
     return true;
   }
   return (
@@ -139,9 +139,9 @@ export function allowsProcessHomeSessionScan(
 
 export function normalizeStateDirEnv(env: NodeJS.ProcessEnv = process.env): void {
   const effectiveHomedir = () => resolveRequiredHomeDir(env, envHomedir(env));
-  const aurotroneOverride = env.AUROTRONE_STATE_DIR?.trim();
-  if (aurotroneOverride) {
-    env.AUROTRONE_STATE_DIR = resolveUserPath(aurotroneOverride, env, effectiveHomedir);
+  const maxOverride = env.MAX_STATE_DIR?.trim();
+  if (maxOverride) {
+    env.MAX_STATE_DIR = resolveUserPath(maxOverride, env, effectiveHomedir);
   }
 }
 
@@ -149,7 +149,7 @@ export function resolveIncludeRoots(
   env: NodeJS.ProcessEnv = process.env,
   homedir: () => string = envHomedir(env),
 ): string[] {
-  const raw = env.AUROTRONE_INCLUDE_ROOTS?.trim();
+  const raw = env.MAX_INCLUDE_ROOTS?.trim();
   if (!raw) {
     return [];
   }
@@ -194,7 +194,7 @@ export function resolveConfigPath(
   stateDir?: string,
   homedir: () => string = envHomedir(env),
 ): string {
-  const override = env.AUROTRONE_CONFIG_PATH?.trim();
+  const override = env.MAX_CONFIG_PATH?.trim();
   if (override) {
     return resolveUserPath(override, env, homedir);
   }
@@ -217,7 +217,7 @@ export function pinRuntimePaths(env: NodeJS.ProcessEnv = process.env): {
 export function captureRuntimeStateEnvironment(): NodeJS.ProcessEnv {
   return {
     ...process.env,
-    AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR?.trim() || STATE_DIR,
+    MAX_STATE_DIR: process.env.MAX_STATE_DIR?.trim() || STATE_DIR,
   };
 }
 
@@ -242,7 +242,7 @@ export function resolveGatewayLockDirForCanonicalStateDir(
   stateDir: string,
   uid: number | undefined = typeof process.getuid === "function" ? process.getuid() : undefined,
 ): string {
-  const suffix = uid != null ? `aurotrone-${uid}` : "aurotrone";
+  const suffix = uid != null ? `max-${uid}` : "max";
   return path.join(stateDir, "tmp", suffix);
 }
 
@@ -254,7 +254,7 @@ export function resolveOAuthDir(
   env: NodeJS.ProcessEnv = process.env,
   stateDir: string = resolveStateDir(env, envHomedir(env)),
 ): string {
-  const override = env.AUROTRONE_OAUTH_DIR?.trim();
+  const override = env.MAX_OAUTH_DIR?.trim();
   if (override) {
     return resolveUserPath(override, env, envHomedir(env));
   }
@@ -288,10 +288,10 @@ export function parseGatewayPortEnvValue(raw: string | undefined): number | null
 }
 
 export function resolveGatewayPort(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): number {
-  const envPort = parseGatewayPortEnvValue(env.AUROTRONE_GATEWAY_PORT);
+  const envPort = parseGatewayPortEnvValue(env.MAX_GATEWAY_PORT);
   if (envPort !== null) {
     return envPort;
   }
@@ -299,6 +299,6 @@ export function resolveGatewayPort(
   if (typeof configPort === "number" && Number.isFinite(configPort) && configPort > 0) {
     return configPort;
   }
-  const profile = normalizeProfileName(env.AUROTRONE_PROFILE);
+  const profile = normalizeProfileName(env.MAX_PROFILE);
   return profile ? resolveProfileGatewayPort(profile) : DEFAULT_GATEWAY_PORT;
 }

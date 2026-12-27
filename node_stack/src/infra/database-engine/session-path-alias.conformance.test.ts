@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import type { executeAgentTurn } from "../../auto-reply/reply/agent-runner-execution.js";
 import { withFullRuntimeReplyConfig } from "../../auto-reply/reply/get-reply-fast-path.js";
@@ -9,7 +9,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { listSessionPendingInputs } from "../../config/sessions/session-accessor.pending-inputs.js";
 import { readSessionEntryInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDirectChatContext } from "../../gateway/server-chat.agent-events.test-helpers.js";
 import { successfulChatTurn } from "../../gateway/server-methods/chat-send-authority.test-support.js";
 import { handleChatSend } from "../../gateway/server-methods/chat-send-handler.js";
@@ -21,10 +21,10 @@ import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-ident
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -50,9 +50,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
           stateAlias,
           process.platform === "win32" ? "junction" : "dir",
         );
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateAlias);
-        const config: AurotroneConfig = withFullRuntimeReplyConfig({
-          ...JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8")),
+        vi.stubEnv("MAX_STATE_DIR", stateAlias);
+        const config: MaxConfig = withFullRuntimeReplyConfig({
+          ...JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH!, "utf8")),
           agents: {
             defaults: {
               model: { primary: "openai/gpt-4.1-mini" },
@@ -62,15 +62,15 @@ for (const engine of ["sqlite", "postgres"] as const) {
           },
           plugins: { enabled: false },
         });
-        fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+        fs.writeFileSync(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
         setRuntimeConfigSnapshot(config, config);
         await loadOrCreateProcessDeviceIdentityAsync();
-        const stateDatabase = withEngineStoreAdmission(() => openAurotroneStateDatabase());
-        withEngineStoreAdmission(() => openAurotroneAgentDatabase({ agentId: "main" }));
+        const stateDatabase = withEngineStoreAdmission(() => openMaxStateDatabase());
+        withEngineStoreAdmission(() => openMaxAgentDatabase({ agentId: "main" }));
         const scope = {
           agentId: "main",
           sessionKey: "agent:main:main",
-          storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+          storePath: resolveMaxAgentSqlitePath({ agentId: "main" }),
         };
         const context = createDirectChatContext({
           getRuntimeConfig: () => config,
@@ -81,7 +81,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
         const client: GatewayClient = createOperatorWsClient({
           connId: "state-alias-client",
           scopes: ["operator.read", "operator.write", "operator.admin"],
-          clientInfo: { id: "aurotrone-control-ui", mode: "webchat" },
+          clientInfo: { id: "max-control-ui", mode: "webchat" },
         });
         const params = {
           sessionKey: scope.sessionKey,

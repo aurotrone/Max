@@ -1,5 +1,5 @@
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import type { StoreWriterQueue } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import type { StoreWriterQueue } from "max/plugin-sdk/sqlite-runtime";
 import type { TelegramRuntime } from "./runtime.types.js";
 import { persistBindingMutation } from "./thread-bindings-persistence.js";
 import { resolveBindingKey } from "./thread-bindings-session.js";
@@ -18,7 +18,7 @@ type TelegramThreadBindingsState = {
   bindingsByAccountConversation: Map<string, TelegramThreadBindingRecord>;
 };
 
-const TELEGRAM_THREAD_BINDINGS_STATE_KEY = Symbol.for("aurotrone.telegramThreadBindingsState");
+const TELEGRAM_THREAD_BINDINGS_STATE_KEY = Symbol.for("max.telegramThreadBindingsState");
 let threadBindingsState: TelegramThreadBindingsState | undefined;
 
 export function getThreadBindingsState(): TelegramThreadBindingsState {

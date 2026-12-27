@@ -54,7 +54,7 @@ it.each([
             expect.objectContaining({
               requirement,
               message: expect.stringContaining("running Gateway is 2026.5.30"),
-              fixHint: "aurotrone gateway restart",
+              fixHint: "max gateway restart",
             }),
           ]
         : [],
@@ -64,7 +64,7 @@ it.each([
 
 type Drift = PluginVersionDriftReport["drifts"][number];
 const gatewayVersion = "2026.9.4";
-const packageName = "@aurotrone/whatsapp";
+const packageName = "@max/whatsapp";
 const target = { packageName, requestedTarget: gatewayVersion };
 function report(source: Drift["source"], targetResolution: Drift["targetResolution"]) {
   return findings({
@@ -79,7 +79,7 @@ function report(source: Drift["source"], targetResolution: Drift["targetResoluti
           gatewayVersion,
           source,
           packageName,
-          spec: source === "npm" ? "@aurotrone/whatsapp@2026.9.2" : "aurohub:@aurotrone/whatsapp",
+          spec: source === "npm" ? "@max/whatsapp@2026.9.2" : "aurohub:@max/whatsapp",
           targetResolution,
         },
       ],
@@ -97,8 +97,8 @@ it.each(["npm", "aurohub"] as const)("renders confirmed %s repair targets", (sou
       message: expect.stringContaining("confirmed plugin target is 2026.9.4"),
       fixHint:
         source === "npm"
-          ? "aurotrone gateway stop && aurotrone plugins update @aurotrone/whatsapp@2026.9.4 && aurotrone gateway start"
-          : "aurotrone gateway stop && aurotrone plugins update whatsapp && aurotrone gateway start",
+          ? "max gateway stop && max plugins update @max/whatsapp@2026.9.4 && max gateway start"
+          : "max gateway stop && max plugins update whatsapp && max gateway start",
     }),
   ]);
 });
@@ -120,5 +120,5 @@ it("reports incompatible targets without an install command", () => {
   });
   expect(result).toHaveLength(1);
   expect(result[0]?.message).toContain("requires plugin API >=2026.10.1");
-  expect(result[0]?.fixHint).not.toContain("aurotrone plugins update");
+  expect(result[0]?.fixHint).not.toContain("max plugins update");
 });

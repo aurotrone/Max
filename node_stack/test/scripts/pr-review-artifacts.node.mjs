@@ -536,7 +536,7 @@ ${invocation} || exit 1
       assert.doesNotMatch(supervised.stdout, /UNEXPECTED_GUARD/);
       assert.doesNotMatch(supervised.stderr, /Retaining the operation lock/);
       assert.equal(
-        git("for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks").toString(),
+        git("for-each-ref", "--format=%(refname)", "refs/max/pr-operation-locks").toString(),
         "",
       );
     }
@@ -554,7 +554,7 @@ function correctionFixture(t, incomingPaths = ["docs/incoming.md"]) {
     GIT_AUTHOR_EMAIL: "fixture@example.invalid",
     GIT_COMMITTER_NAME: "Fixture",
     GIT_COMMITTER_EMAIL: "fixture@example.invalid",
-    AUROTRONE_PR_GIT: "",
+    MAX_PR_GIT: "",
     GIT_EXEC: "",
   };
   const git = (args, input) =>
@@ -766,7 +766,7 @@ exec git "$@"
 `,
       { mode: 0o755 },
     );
-    const result = f.run("init", { AUROTRONE_PR_GIT: selectedGit });
+    const result = f.run("init", { MAX_PR_GIT: selectedGit });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /fixture changed-path failure/);
     assert.equal(existsSync(join(f.root, ".local/correction-review.json")), false);

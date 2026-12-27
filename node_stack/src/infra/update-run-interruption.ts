@@ -4,9 +4,9 @@ import {
 } from "../cli/daemon-cli/restart-health-deadline.js";
 import { INTERRUPTED_UPDATE_SETTLE_TIMEOUT_MS } from "../cli/daemon-cli/restart-health.constants.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runExistingMaxStateWriteTransaction } from "../state/max-state-db-existing-write.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { inspectUpdateRepairDriverAdmission } from "./update-repair-driver-admission.js";
 import { sendUpdateResultTelemetry } from "./update-result-telemetry.js";
 import type { UpdateRunLedgerOptions } from "./update-run-codec.js";
@@ -39,7 +39,7 @@ export function recordPostCoreUpdateEvidence(
   },
   options: UpdateRunLedgerOptions = {},
 ): void {
-  runExistingAurotroneStateWriteTransaction(
+  runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const run = readUpdateRunRecord(db, runId);
       if (
@@ -80,8 +80,8 @@ export async function reconcileInterruptedUpdateRuns(
   input: { env?: NodeJS.ProcessEnv; signal?: AbortSignal; candidate?: UpdateRunRecord } = {},
 ): Promise<UpdateRunRecord[]> {
   const env = { ...(input.env ?? process.env) };
-  const options = { env, path: resolveAurotroneStateSqlitePath(env) };
-  const context = captureAurotroneStateWorkerContext(options);
+  const options = { env, path: resolveMaxStateSqlitePath(env) };
+  const context = captureMaxStateWorkerContext(options);
   const expected =
     "candidate" in input
       ? input.candidate
@@ -143,16 +143,16 @@ export async function reconcileInterruptedUpdateRuns(
         ? ` Deadline timed-out after ${observed.timeout.elapsedMs} ms during ${observed.timeout.phase}.`
         : "") +
       (observed.cleanup === "unknown"
-        ? " Command cleanup failed: could not confirm that owned work stopped; cleanup outcome unknown. Check aurotrone update status before recovery."
+        ? " Command cleanup failed: could not confirm that owned work stopped; cleanup outcome unknown. Check max update status before recovery."
         : observed.cleanup === "pending"
           ? " Command cleanup is still pending; cleanup outcome unknown. Completion is not verified."
           : observed.verification
             ? " Installed and serving candidate verified."
             : managed
-              ? " Continuing without verified completion; will retry. Check aurotrone update status."
+              ? " Continuing without verified completion; will retry. Check max update status."
               : " No completed managed-service restart was recorded; checking skipped.") +
       (observed.channelWarnings?.length
-        ? ` Channel health warnings: ${observed.channelWarnings.join(", ")}. Run aurotrone channels status --probe.`
+        ? ` Channel health warnings: ${observed.channelWarnings.join(", ")}. Run max channels status --probe.`
         : "");
     const result = await persistInterruptedUpdateObservationAsync(
       context,
@@ -168,7 +168,7 @@ export async function reconcileInterruptedUpdateRuns(
       void sendUpdateResultTelemetry(result.updateResult, { env });
     }
     if (result?.accepted || observed.cleanup === "unknown") {
-      console.warn(`[aurotrone] ${detail}`);
+      console.warn(`[max] ${detail}`);
     }
     return result;
   };
@@ -189,7 +189,7 @@ export async function reconcileInterruptedUpdateRuns(
       })
       .catch(() => {
         console.warn(
-          "[aurotrone] Command cleanup outcome unknown; interrupted update cleanup could not be recorded. Check aurotrone update status before recovery.",
+          "[max] Command cleanup outcome unknown; interrupted update cleanup could not be recorded. Check max update status before recovery.",
         );
       });
   }

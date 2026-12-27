@@ -1,4 +1,4 @@
-import { GatewayProtocolRequestTimeoutError } from "@aurotrone/gateway-client/browser";
+import { GatewayProtocolRequestTimeoutError } from "@max/gateway-client/browser";
 import { flush } from "solid-js";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { retainGatewayResponsePayload } from "../../../../packages/gateway-client/src/protocol-request.js";

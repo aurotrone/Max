@@ -34,7 +34,7 @@ export async function admitNativeRestart(action) {
 }
 export async function nativeRestart(args) {
   args.assertCurrent();
-  assert.equal(args.env.AUROTRONE_PROFILE, "selected");
+  assert.equal(args.env.MAX_PROFILE, "selected");
   assert.equal(args.preserveDefinition, true);
   assert.equal(fs.readFileSync(path.join(root, "dist/entry.js"), "utf8"), "old runtime\n");
   if (mode === "begin-unjoined") {
@@ -58,11 +58,11 @@ export async function nativeRestart(args) {
 }
 const running = () => !fs.existsSync(path.join(root, "stopped"));
 export function readState(_service, options = {}) {
-  const sibling = options.env?.AUROTRONE_PROFILE === "sibling";
+  const sibling = options.env?.MAX_PROFILE === "sibling";
   const selectedRoot =
     ["disjoint", "sibling"].includes(mode) && !sibling ? path.join(root, "foreign") : root;
   return {
-    env: { ...process.env, AUROTRONE_PROFILE: sibling ? "sibling" : "selected" },
+    env: { ...process.env, MAX_PROFILE: sibling ? "sibling" : "selected" },
     command: {
       programArguments: [process.execPath, path.join(selectedRoot, "dist/entry.js"), "gateway"],
     },
@@ -89,7 +89,7 @@ export async function inspect() {
 }
 export async function stop(params) {
   assert.equal(params.expectedService.serviceUpdateVerdict.fingerprint, "original");
-  assert.equal(params.expectedService.serviceEnv.AUROTRONE_PROFILE, "selected");
+  assert.equal(params.expectedService.serviceEnv.MAX_PROFILE, "selected");
   event("stop");
   fs.writeFileSync(path.join(root, "stopped"), "stopped");
   if (partialStop || mode === "native-unjoined") {
@@ -198,7 +198,7 @@ const modules = new Map([
       `export { describeManagedGatewayBinding } from ${JSON.stringify(pathToFileURL(path.join(source, "src/daemon/managed-gateway-bindings.ts")).href + "?original")};
       export const discoverManagedGatewayBindings = async (env, options) => [
         ...(options?.includeInvoking ? [{env}] : []),
-        ...${JSON.stringify(mode === "sibling" ? [{ env: { AUROTRONE_PROFILE: "sibling" } }] : [])}
+        ...${JSON.stringify(mode === "sibling" ? [{ env: { MAX_PROFILE: "sibling" } }] : [])}
       ];`,
   ],
 ]);
@@ -214,7 +214,7 @@ if (
   const { applyCliProfileEnv } = await import(
     pathToFileURL(path.join(source, "src/cli/profile.ts")).href
   );
-  applyCliProfileEnv({ profile: process.env.AUROTRONE_PROFILE });
+  applyCliProfileEnv({ profile: process.env.MAX_PROFILE });
   const original = (name) =>
     JSON.stringify(pathToFileURL(path.join(source, `${name}.ts`)).href + "?original");
   modules.set(

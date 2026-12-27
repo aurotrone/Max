@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
-import { optionalFiniteNumberSchema, stringEnum } from "aurotrone/plugin-sdk/channel-actions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readFiniteNumberParam } from "aurotrone/plugin-sdk/param-readers";
-import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { optionalFiniteNumberSchema, stringEnum } from "max/plugin-sdk/channel-actions";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readFiniteNumberParam } from "max/plugin-sdk/param-readers";
+import type { AnyAgentTool, MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import type { Static } from "typebox";
 import { resolveDiffImageRenderOptions } from "./config.js";
@@ -113,12 +113,12 @@ const DiffsToolSchema = Type.Object(
 type DiffsToolParams = Static<typeof DiffsToolSchema>;
 
 export function createDiffsTool(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   store: DiffArtifactStore;
   defaults: DiffToolDefaults;
   viewerBaseUrl?: string;
   languagePackAvailable?: boolean;
-  context?: AurotronePluginToolContext;
+  context?: MaxPluginToolContext;
 }): AnyAgentTool {
   return {
     name: "diffs",
@@ -288,7 +288,7 @@ function requireRenderedHtml(html: string | undefined, target: DiffRenderTarget)
 }
 
 function buildArtifactContext(
-  context: AurotronePluginToolContext | undefined,
+  context: MaxPluginToolContext | undefined,
 ): DiffArtifactContext | undefined {
   if (!context) {
     return undefined;

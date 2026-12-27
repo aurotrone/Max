@@ -7,27 +7,27 @@ import {
 } from "../infra/host-env-security.js";
 import { containsEnvVarReference } from "./env-substitution.js";
 import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "./future-version-guard.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export function isConfigRuntimeEnvVarAllowed(key: string, value: string): boolean {
   const upperKey = key.toUpperCase();
   return (
     Boolean(value.trim()) &&
     upperKey !== ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV &&
-    upperKey !== "AUROTRONE_INCLUDE_ROOTS" &&
-    upperKey !== "AUROTRONE_CONFIG_READONLY" &&
-    upperKey !== "AUROTRONE_CONFIG_READONLY_NOTICE" &&
-    upperKey !== "AUROTRONE_DISABLE_GATEWAY_LOCAL_TERMINALS" &&
-    upperKey !== "AUROTRONE_DISABLE_CRON_HOST_EXECUTION" &&
-    upperKey !== "AUROTRONE_DEV_RELOAD_BUNDLED_PLUGINS" &&
-    upperKey !== "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR" &&
+    upperKey !== "MAX_INCLUDE_ROOTS" &&
+    upperKey !== "MAX_CONFIG_READONLY" &&
+    upperKey !== "MAX_CONFIG_READONLY_NOTICE" &&
+    upperKey !== "MAX_DISABLE_GATEWAY_LOCAL_TERMINALS" &&
+    upperKey !== "MAX_DISABLE_CRON_HOST_EXECUTION" &&
+    upperKey !== "MAX_DEV_RELOAD_BUNDLED_PLUGINS" &&
+    upperKey !== "MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR" &&
     !isDangerousHostEnvVarName(key) &&
     !isDangerousHostEnvOverrideVarName(key) &&
     !containsEnvVarReference(value)
   );
 }
 
-export function collectConfigRuntimeEnvVars(cfg?: AurotroneConfig): Record<string, string> {
+export function collectConfigRuntimeEnvVars(cfg?: MaxConfig): Record<string, string> {
   const envConfig = cfg?.env;
   if (!envConfig) {
     return {};

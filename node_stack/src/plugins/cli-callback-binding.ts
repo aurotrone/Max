@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import type { Argument, Command, Option } from "commander";
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import {

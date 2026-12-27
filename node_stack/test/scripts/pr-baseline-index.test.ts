@@ -37,7 +37,7 @@ os.execv(${JSON.stringify(binary)},[${JSON.stringify(binary)},*args])
     { mode: 0o755 },
   );
   return {
-    env: { AUROTRONE_PR_GIT: proxy },
+    env: { MAX_PR_GIT: proxy },
     calls: () =>
       readFileSync(calls, "utf8")
         .trim()

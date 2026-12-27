@@ -5,11 +5,11 @@ it("throws with path context when env-template SecretRef cannot resolve", async 
   await expect(
     resolveSetupSecretInputString({
       config: { secrets: { providers: { default: { source: "env" } } } },
-      value: "${AUROTRONE_GATEWAY_PASSWORD}",
+      value: "${MAX_GATEWAY_PASSWORD}",
       path: "gateway.auth.password",
       env: {},
     }),
   ).rejects.toThrow(
-    'gateway.auth.password: failed to resolve SecretRef "env:default:AUROTRONE_GATEWAY_PASSWORD"',
+    'gateway.auth.password: failed to resolve SecretRef "env:default:MAX_GATEWAY_PASSWORD"',
   );
 });

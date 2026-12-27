@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../helpers/temp-dir.js";
 
@@ -11,7 +11,7 @@ const BASH_PATH = process.platform === "darwin" ? "/bin/bash" : "bash";
 const tempDirs = createTempDirTracker();
 const sharedTempDirs = createTempDirTracker();
 
-const REPOSITORY = "aurotrone/aurotrone";
+const REPOSITORY = "max/Max";
 const VERIFIER_SHA = "c".repeat(40);
 const DEFAULT_INPUTS = {
   provider: "openai",
@@ -171,9 +171,9 @@ function createRepo(
     join(origin, "package.json"),
     `${JSON.stringify({ name: "x", version: options.version ?? "2026.7.1" }, null, 2)}\n`,
   );
-  mkdirSync(join(origin, "apps/macos/Sources/Aurotrone/Resources"), { recursive: true });
+  mkdirSync(join(origin, "apps/macos/Sources/Max/Resources"), { recursive: true });
   writeFileSync(
-    join(origin, "apps/macos/Sources/Aurotrone/Resources/Info.plist"),
+    join(origin, "apps/macos/Sources/Max/Resources/Info.plist"),
     plistFor("2026.7.1", options.plistBuildVersion ?? "2026070100"),
   );
   mkdirSync(join(origin, "docs/install"), { recursive: true });
@@ -315,8 +315,8 @@ function normalizedEvidence(options: {
       "203",
       1,
       1,
-      "Aurotrone Release Checks",
-      "aurotrone-release-checks.yml",
+      "Max Release Checks",
+      "max-release-checks.yml",
       "-release-checks-independent",
     ],
     [
@@ -324,8 +324,8 @@ function normalizedEvidence(options: {
       "207",
       1,
       2,
-      "Aurotrone Release Checks",
-      "aurotrone-release-checks.yml",
+      "Max Release Checks",
+      "max-release-checks.yml",
       "-release-checks-candidate",
     ],
     ...(npmTelegramRequired
@@ -341,7 +341,7 @@ function normalizedEvidence(options: {
           ],
         ] as const)
       : []),
-    ["productPerformance", "204", 3, 2, "Aurotrone Performance", "aurotrone-performance.yml", ""],
+    ["productPerformance", "204", 3, 2, "Max Performance", "max-performance.yml", ""],
   ] as const;
   const children = roles
     .filter(([role]) => !npmBetaCoverage || role !== "productPerformance")
@@ -391,7 +391,7 @@ function normalizedEvidence(options: {
     rerunGroup: "all",
     root,
     runReleaseSoak: soak,
-    schema: "aurotrone.release-validation-evidence/v4",
+    schema: "max.release-validation-evidence/v4",
     producerOnTrustedMainLineage: false,
     trustedWorkflowFullRef,
     trustedWorkflowRef,
@@ -454,7 +454,7 @@ if (
   (process.env.FAKE_QUALIFICATION_REUSE
     ? qualificationIndex < 0 || !isDeepStrictEqual(JSON.parse(process.argv[qualificationIndex + 1]), JSON.parse(process.env.FAKE_QUALIFICATION_REUSE))
     : qualificationIndex >= 0) ||
-  process.argv[repoIndex + 1] !== "aurotrone/aurotrone" ||
+  process.argv[repoIndex + 1] !== "max/Max" ||
   process.argv[trustedRefIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_REF ||
   process.argv[trustedFullRefIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_FULL_REF ||
   process.argv[trustedShaIndex + 1] !== process.env.FAKE_TRUSTED_WORKFLOW_SHA ||
@@ -472,7 +472,7 @@ if (fixture.exitCode) {
   process.stdout.write(
     \`\${fixture.rawOutput ?? JSON.stringify({
       error: fixture.error ?? "fixture validator rejection",
-      schema: "aurotrone.release-validation-evidence/v3",
+      schema: "max.release-validation-evidence/v3",
       valid: false,
     })}\\n\`,
   );
@@ -483,9 +483,9 @@ const record = fixture.record;
 const exact = record.root.targetSha === request.targetSha;
 const { classifyReleaseEvidenceComparison } = await import(${JSON.stringify(new URL("../../scripts/full-release-validation-policy.mjs", import.meta.url).href)});
 const { createReleaseEvidenceClient } = await import(${JSON.stringify(new URL("../../scripts/release-ci-summary.mjs", import.meta.url).href)});
-const client = createReleaseEvidenceClient("aurotrone/aurotrone");
+const client = createReleaseEvidenceClient("max/Max");
 const comparison = exact ? null : JSON.parse(readFileSync(join(process.env.FAKE_VALIDATOR_FIXTURES,
-  ("repos/aurotrone/aurotrone/compare/" + record.root.targetSha + "..." + request.targetSha).replaceAll(/[/?]/gu, "_") + ".json"), "utf8"));
+  ("repos/max/Max/compare/" + record.root.targetSha + "..." + request.targetSha).replaceAll(/[/?]/gu, "_") + ".json"), "utf8"));
 const delta = exact ? { policy: "exact-target-full-validation-v1", changedPaths: [] } : classifyReleaseEvidenceComparison(comparison, {
   baseSha: record.root.targetSha, targetSha: request.targetSha,
   version: request.validationInputs?.targetVersion ?? record.validationInputs?.targetVersion,
@@ -519,7 +519,7 @@ function setUpFixtures(runs: RunFixture[]): {
   writeFileSync(
     fixtureName(
       fixtures,
-      "repos/aurotrone/aurotrone/actions/workflows/full-release-validation.yml/runs",
+      "repos/max/Max/actions/workflows/full-release-validation.yml/runs",
     ),
     JSON.stringify({ workflow_runs: runs.map(({ runId }) => ({ id: Number(runId) })) }),
   );
@@ -691,7 +691,7 @@ function runResolver(args: {
           : "",
         FAKE_VERIFIER_SHA: verifierSha,
         GITHUB_OUTPUT: "",
-        AUROTRONE_RELEASE_CI_SUMMARY_VALIDATOR: args.validatorPath,
+        MAX_RELEASE_CI_SUMMARY_VALIDATOR: args.validatorPath,
         PATH: `${args.binDir}:${process.env.PATH}`,
       },
     },
@@ -860,7 +860,7 @@ describe("scripts/github/find-reusable-release-validation.sh", () => {
     const { priorSha } = getSharedRepo();
     const validationInputs = {
       ...DEFAULT_INPUTS,
-      npmTelegramPackageSpec: "aurotrone@2026.7.1",
+      npmTelegramPackageSpec: "max@2026.7.1",
     };
     const record = normalizedEvidence({ targetSha: priorSha, validationInputs, releaseProfile });
     for (const child of record.children) {

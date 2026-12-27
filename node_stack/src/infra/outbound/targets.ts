@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { mapAllowFromEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { mapAllowFromEntries } from "max/plugin-sdk/channel-config-helpers";
 import { resolveChannelAllowFrom } from "../../channels/account-resolution.js";
 import { hasConfiguredUnavailableCredentialStatus } from "../../channels/account-snapshot-fields.js";
 import { normalizeChatType, type ChatType } from "../../channels/chat-type.js";
@@ -11,7 +11,7 @@ import {
   resolveCommandOwnerEntryForAccount,
 } from "../../config/command-owner-selectors.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { channelRouteTargetsMatchExact } from "../../plugin-sdk/channel-route.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import { isSecretOwnerAvailable } from "../../secrets/runtime-degraded-state.js";
@@ -59,7 +59,7 @@ type ProactiveDeliveryPolicy = {
 };
 
 type ProactiveDeliveryParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   entry?: SessionEntry;
   policy?: ProactiveDeliveryPolicy;

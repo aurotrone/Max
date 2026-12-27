@@ -1,13 +1,13 @@
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runPluginSetupConfigMigrations } from "./setup-registry.js";
 
-function runMigration(config: AurotroneConfig) {
+function runMigration(config: MaxConfig) {
   return runPluginSetupConfigMigrations({
     env: {
       ...process.env,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
     },
     config,
   });
@@ -40,7 +40,7 @@ describe("bundled setup config migrations", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const before = structuredClone(config);
     const result = await runMigration(config);
 

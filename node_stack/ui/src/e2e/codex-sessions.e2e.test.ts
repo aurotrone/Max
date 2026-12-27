@@ -24,8 +24,8 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
-const catalogGroupingStorageKey = "aurotrone:sidebar:sessions:catalog-grouping";
-const collapsedSessionSectionsStorageKey = "aurotrone:sidebar:sessions:collapsed-sections";
+const catalogGroupingStorageKey = "max:sidebar:sessions:catalog-grouping";
+const collapsedSessionSectionsStorageKey = "max:sidebar:sessions:collapsed-sections";
 const catalogMethods = ["chat.metadata", "chat.startup", "sessions.catalog.list"];
 function makeNativeSession(
   threadId: string,
@@ -152,7 +152,7 @@ suite.define(() => {
             worktree: {
               id: "startup-phases",
               branch: "startup-phases",
-              repoRoot: "/workspace/aurotrone",
+              repoRoot: "/workspace/max",
             },
           },
         ),
@@ -164,7 +164,7 @@ suite.define(() => {
               [
                 makeHost("gateway:local", "Local Codex", [
                   makeNativeSession("thread-startup", "Trace startup labels to code paths", {
-                    cwd: "/workspace/aurotrone",
+                    cwd: "/workspace/max",
                   }),
                 ]),
               ],
@@ -176,7 +176,7 @@ suite.define(() => {
               [
                 makeHost("gateway:claude", "Local Claude", [
                   makeNativeSession("thread-claude", "Review the provider catalog UI", {
-                    cwd: "/workspace/aurotrone",
+                    cwd: "/workspace/max",
                     canArchive: false,
                   }),
                 ]),
@@ -266,11 +266,11 @@ suite.define(() => {
             makeCatalog("codex", "Codex", [
               makeHost("gateway:local", "Local Codex", [
                 makeNativeSession("thread-local", "Local planning session", {
-                  cwd: "/Users/dev/aurotrone",
+                  cwd: "/Users/dev/max",
                   createdActor: creator("profile-ada", "Ada"),
                 }),
                 makeNativeSession("thread-worktree", "Worktree fix session", {
-                  cwd: "/Users/dev/aurotrone/.claude/worktrees/fix-1",
+                  cwd: "/Users/dev/max/.claude/worktrees/fix-1",
                   createdActor: creator("profile-zoe", "Zoe"),
                 }),
                 makeNativeSession("thread-other", "Other project session", {
@@ -299,7 +299,7 @@ suite.define(() => {
       await expect
         .poll(() =>
           page.evaluate(() => {
-            const palette = document.getElementById("aurotrone-theme-palette-knot");
+            const palette = document.getElementById("max-theme-palette-knot");
             return (
               document.documentElement.dataset.theme === "openknot" &&
               document.documentElement.dataset.themeMode === "dark" &&
@@ -321,22 +321,22 @@ suite.define(() => {
       const projectHeads = section.locator("[data-session-catalog-project]");
       await expect.poll(() => projectHeads.count()).toBe(2);
       await expectListItems(localHostList, 2);
-      const aurotroneProject = section.locator(
-        '[data-session-catalog-project="project:/Users/dev/aurotrone"]',
+      const maxProject = section.locator(
+        '[data-session-catalog-project="project:/Users/dev/max"]',
       );
-      const aurotroneProjectItem = aurotroneProject.locator("..");
-      const aurotroneProjectList = aurotroneProjectItem.locator(":scope > [role=list]");
-      expect(await aurotroneProjectItem.getAttribute("role")).toBe("listitem");
-      expect(await aurotroneProjectList.getAttribute("aria-label")).toBe("Local Codex: aurotrone");
+      const maxProjectItem = maxProject.locator("..");
+      const maxProjectList = maxProjectItem.locator(":scope > [role=list]");
+      expect(await maxProjectItem.getAttribute("role")).toBe("listitem");
+      expect(await maxProjectList.getAttribute("aria-label")).toBe("Local Codex: max");
       expect(
-        await aurotroneProject.locator(".sidebar-session-catalog-project__label").textContent(),
-      ).toBe("aurotrone");
+        await maxProject.locator(".sidebar-session-catalog-project__label").textContent(),
+      ).toBe("max");
       expect(
-        await aurotroneProject.locator(".sidebar-session-catalog-project__count").textContent(),
+        await maxProject.locator(".sidebar-session-catalog-project__count").textContent(),
       ).toBe("2");
       const projectRows = section.locator(".sidebar-recent-session--catalog-project-child");
       await expect.poll(() => projectRows.count()).toBe(3);
-      await expectListItems(aurotroneProjectList, 2);
+      await expectListItems(maxProjectList, 2);
       const buildHostList = section.locator(
         '[data-session-catalog-host="node:build"] > .sidebar-session-catalog-host__sessions',
       );
@@ -353,7 +353,7 @@ suite.define(() => {
         ),
       ).toBe(1);
       const tone = await readTextTone(
-        aurotroneProject.locator(".sidebar-session-catalog-project__label"),
+        maxProject.locator(".sidebar-session-catalog-project__label"),
       );
       expect(tone.distanceToText).toBeLessThan(tone.distanceToMuted);
       expect(await projectLabel(section, "project:/Users/dev/other")).toBe("other");
@@ -379,24 +379,24 @@ suite.define(() => {
       await expect.poll(() => projectHeads.count()).toBe(2);
       expect(await readGrouping(page)).toBe("project");
 
-      await aurotroneProject.click();
-      await expect.poll(() => aurotroneProject.getAttribute("aria-expanded")).toBe("false");
+      await maxProject.click();
+      await expect.poll(() => maxProject.getAttribute("aria-expanded")).toBe("false");
       expect(await section.getByText("Local planning session", { exact: true }).count()).toBe(0);
       expect(await section.getByText("Worktree fix session", { exact: true }).count()).toBe(0);
       expect(await section.getByText("Other project session", { exact: true }).count()).toBe(1);
-      expect(await aurotroneProject.count()).toBe(1);
+      expect(await maxProject.count()).toBe(1);
       expect(
-        await aurotroneProject.locator(".sidebar-session-catalog-project__count").textContent(),
+        await maxProject.locator(".sidebar-session-catalog-project__count").textContent(),
       ).toBe("2");
       expect(
         await page.evaluate(
           (key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
           collapsedSessionSectionsStorageKey,
         ),
-      ).toContain("catalog-project:codex:gateway:local:project:/Users/dev/aurotrone");
+      ).toContain("catalog-project:codex:gateway:local:project:/Users/dev/max");
 
-      await aurotroneProject.click();
-      await expect.poll(() => aurotroneProject.getAttribute("aria-expanded")).toBe("true");
+      await maxProject.click();
+      await expect.poll(() => maxProject.getAttribute("aria-expanded")).toBe("true");
       expect(await section.getByText("Local planning session", { exact: true }).count()).toBe(1);
       expect(await section.getByText("Worktree fix session", { exact: true }).count()).toBe(1);
       expect(
@@ -404,7 +404,7 @@ suite.define(() => {
           (key) => JSON.parse(localStorage.getItem(key) ?? "[]"),
           collapsedSessionSectionsStorageKey,
         ),
-      ).not.toContain("catalog-project:codex:gateway:local:project:/Users/dev/aurotrone");
+      ).not.toContain("catalog-project:codex:gateway:local:project:/Users/dev/max");
     } finally {
       await page.close();
     }
@@ -558,7 +558,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await expandCodingSection(page);
       await page.getByText("External release check", { exact: true }).click();
-      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
+      const pane = page.locator("max-chat-pane.chat-pane-cache__pane--visible");
       await browserExpect(pane.getByText(/The publication check failed/)).toBeVisible();
       await pane.locator(".chat-activity-group__summary").click();
       await browserExpect(pane.locator(".chat-tool-msg-summary")).toHaveCount(5);
@@ -647,7 +647,7 @@ suite.define(() => {
     await expandCodingSection(page);
     await page.getByText("Release checklist", { exact: true }).click();
     const catalogPane = page
-      .locator("aurotrone-chat-pane.chat-pane-cache__pane--visible")
+      .locator("max-chat-pane.chat-pane-cache__pane--visible")
       .filter({ hasText: "prepare release" });
     await catalogPane.getByText("prepare release", { exact: true }).waitFor();
     await expect.poll(() => catalogPane.getByText(reason, { exact: true }).count()).toBe(1);

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { ProgressContinuationState } from "../../../channels/progress-continuation.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import type { AcceptedSessionSpawn } from "../../accepted-session-spawn.js";
 import type { OperationalRunInstanceRef } from "../../operational-run-instance.js";
 import { promoteFollowupYield } from "../completion/session-followup-completion.js";
@@ -110,7 +110,7 @@ export async function adoptSubagentRunForRequesterTurnInRuns(params: {
     },
     {
       runs: params.runs,
-      context: captureAurotroneStateWorkerContext(),
+      context: captureMaxStateWorkerContext(),
       assertCurrent: params.assertCurrent,
       onPublished: (postimages) => {
         const entry = postimages.get(params.expected.runId);
@@ -134,7 +134,7 @@ export async function commitRequesterTransfer(
   params: Parameters<RequesterInitialTransfer>[0],
   options: {
     runs: Map<string, SubagentRunRecord>;
-    stateContext: AurotroneStateWorkerContext;
+    stateContext: MaxStateWorkerContext;
     assertCurrent: () => void;
   },
 ): Promise<void> {

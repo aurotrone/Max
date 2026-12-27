@@ -1,4 +1,4 @@
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 
@@ -80,7 +80,7 @@ it("discovers explicit per-key programs independently of identical model availab
   ].entries()) {
     expect(results[index]?.providers.openai?.models.map(({ id }) => id)).toEqual(["gpt-6.1-sol"]);
     expect(results[index]?.outcomes?.[0]?.modelAccessPrograms).toEqual(
-      ["aurotrone", "codex"].map((runtimeId) => ({
+      ["max", "codex"].map((runtimeId) => ({
         modelId: "gpt-6.1-sol",
         runtimeId,
         api: "openai-responses",
@@ -91,7 +91,7 @@ it("discovers explicit per-key programs independently of identical model availab
     expect(results[index]?.outcomes?.[0]?.modelServiceTiers).toEqual([
       {
         modelId: "gpt-6.1-sol",
-        runtimeId: "aurotrone",
+        runtimeId: "max",
         api: "openai-responses",
         baseUrl: "https://api.openai.com/v1",
         serviceTiers: ["priority"],

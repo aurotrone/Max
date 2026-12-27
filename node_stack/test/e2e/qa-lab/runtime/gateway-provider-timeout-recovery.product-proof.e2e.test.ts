@@ -75,7 +75,7 @@ async function startControlledProvider() {
   };
 }
 
-describe.runIf(process.env.AUROTRONE_PROVIDER_TIMEOUT_RECOVERY_PROOF === "1")(
+describe.runIf(process.env.MAX_PROVIDER_TIMEOUT_RECOVERY_PROOF === "1")(
   "Gateway provider-timeout recovery product proof",
   () => {
     let provider: Awaited<ReturnType<typeof startControlledProvider>>;
@@ -118,8 +118,8 @@ describe.runIf(process.env.AUROTRONE_PROVIDER_TIMEOUT_RECOVERY_PROOF === "1")(
         transportBaseUrl: "http://127.0.0.1",
         controlUiEnabled: false,
         runtimeEnvPatch: {
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+          MAX_SKIP_CHANNELS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "1",
         },
         mutateConfig: (config) => {
           const providerConfig = config.models?.providers?.["mock-openai"];

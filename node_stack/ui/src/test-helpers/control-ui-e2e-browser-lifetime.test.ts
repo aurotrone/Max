@@ -20,7 +20,7 @@ it.skipIf(!canRunPlaywrightChromium(chromiumExecutablePath))(
   "shares Chromium across native projects while isolating clients and custom launches",
   (context) => {
     const run = (async () => {
-      // aurotrone-temp-dir: allow retain native-fork state if process-tree shutdown fails.
+      // max-temp-dir: allow retain native-fork state if process-tree shutdown fails.
       const root = await fs.realpath(
         await fs.mkdtemp(path.join(os.tmpdir(), "ui-browser-lifetime-")),
       );
@@ -65,7 +65,7 @@ suite.define(() => {
       await crashed.close();
       await crashCommand;
       const readCrash = () => {
-        const directory = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
+        const directory = process.env.MAX_UI_E2E_DIAGNOSTIC_DIR;
         const entry = fs.existsSync(directory) && fs.readdirSync(directory).find(name => name.startsWith("failure-chromium-"));
         return entry ? fs.readFileSync(directory + "/" + entry + "/failure.public.json", "utf8") : "";
       };
@@ -161,7 +161,7 @@ export default defineConfig({
           env: {
             PATH: process.env.PATH,
             PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: chromiumExecutablePath,
-            AUROTRONE_UI_E2E_DIAGNOSTIC_DIR: diagnosticDir,
+            MAX_UI_E2E_DIAGNOSTIC_DIR: diagnosticDir,
             NODE_DISABLE_COMPILE_CACHE: "1",
             CI: "1",
             NO_COLOR: "1",

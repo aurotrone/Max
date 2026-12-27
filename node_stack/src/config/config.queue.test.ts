@@ -37,7 +37,7 @@ describe("queue configuration", () => {
     };
     const result = validateConfigObjectWithPlugins(
       {
-        agents: { entries: { aurotrone: {} } },
+        agents: { entries: { max: {} } },
         messages: { queue },
         plugins: { enabled: false },
       },

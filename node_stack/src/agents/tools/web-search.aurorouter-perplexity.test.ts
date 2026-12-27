@@ -5,14 +5,14 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { createWebSearchTool } from "./web-search.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let listener: Awaited<ReturnType<typeof reserveTestPortListener>>;
-let config: AurotroneConfig;
+let config: MaxConfig;
 let baseUrl: string;
 let kind: string;
 let eligible: boolean;
@@ -94,12 +94,12 @@ const server = createServer((request, response) => {
 });
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-router-perplexity-",
+  state = await createMaxTestState({
+    prefix: "max-router-perplexity-",
     applyEnv: true,
     prepareProfileCatalog: false,
     env: {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../../extensions", import.meta.url)),
       AUROROUTER_API_KEY: undefined,
       PERPLEXITY_API_KEY: undefined,
       HTTP_PROXY: undefined,

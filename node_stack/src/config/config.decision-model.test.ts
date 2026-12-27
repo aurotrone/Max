@@ -3,12 +3,12 @@ import {
   getConfiguredDecisionProviderIds,
   resolveDecisionModelSetting,
 } from "../agents/decision-model-setting.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import type { MaxConfig } from "./types.max.js";
+import { MaxSchema } from "./zod-schema.js";
 
 describe("decision model configuration", () => {
   it("keeps decision routing independent of chat and utility models and preserves agent disablement", () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: {
@@ -23,7 +23,7 @@ describe("decision model configuration", () => {
         },
       },
     };
-    const parsed = AurotroneSchema.parse(config);
+    const parsed = MaxSchema.parse(config);
     expect(parsed.agents?.defaults?.decisionModel).toBe("typesafe/jev-latest");
     expect(resolveDecisionModelSetting(config)).toEqual({
       provider: "typesafe",

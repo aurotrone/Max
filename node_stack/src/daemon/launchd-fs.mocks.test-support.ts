@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { launchdTestState } from "./launchd-state.test-support.js";
 
@@ -10,8 +10,8 @@ vi.mock("node:fs/promises", async () => {
   return { ...wrapped, default: wrapped };
 });
 
-vi.mock("@aurotrone/fs-safe/advanced", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/advanced")>();
+vi.mock("@max/fs-safe/advanced", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/advanced")>();
   return {
     ...actual,
     readRegularFile: (params: Parameters<typeof actual.readRegularFile>[0]) =>

@@ -11,7 +11,7 @@ import {
   type RuntimeConfigWriteApplicationStatus,
 } from "../config/runtime-write-application.js";
 import * as configFileSource from "../config/source-file.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerPluginHttpRoute } from "../plugins/http-registry.js";
 import { commitConfigWithPendingPluginInstalls } from "../plugins/install-record-commit.js";
 import { getActivePluginRegistry } from "../plugins/runtime.js";
@@ -63,7 +63,7 @@ async function useGatewayGraphPluginRuntime(): Promise<void> {
   onTestFinished(() => runtimeLoader.mockRestore());
 }
 
-function enabledPlugins(ids: string[], previous: AurotroneConfig["plugins"] = {}) {
+function enabledPlugins(ids: string[], previous: MaxConfig["plugins"] = {}) {
   return {
     ...previous,
     enabled: true,
@@ -94,7 +94,7 @@ it(
   "hot-applies pending installs without restarting a sibling whose package metadata keys were reordered",
   { timeout: 120_000 },
   async () => {
-    const bundledRoot = tempDirs.make("aurotrone-cold-channel-");
+    const bundledRoot = tempDirs.make("max-cold-channel-");
     for (const channel of ["cold-chat", "sibling-chat"]) {
       const id = `${channel}-owner`;
       const pluginDir = path.join(bundledRoot, id);
@@ -103,10 +103,10 @@ it(
         name: id,
         type: "commonjs",
         main: "index.js",
-        aurotrone: { extensions: ["./index.js"], runtimeExtensions: ["./index.js"] },
-        peerDependencies: { aurotrone: ">=2026.1.1" },
+        max: { extensions: ["./index.js"], runtimeExtensions: ["./index.js"] },
+        peerDependencies: { max: ">=2026.1.1" },
       });
-      await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+      await writeJson(path.join(pluginDir, "max.plugin.json"), {
         id,
         channels: [channel],
         activation: { onStartup: true },
@@ -240,7 +240,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
     }
     const siblingPackagePath = path.join(bundledRoot, "sibling-chat-owner", "package.json");
     const siblingPackage = JSON.parse(await fs.readFile(siblingPackagePath, "utf8"));
-    siblingPackage.aurotrone = { runtimeExtensions: ["./index.js"], extensions: ["./index.js"] };
+    siblingPackage.max = { runtimeExtensions: ["./index.js"], extensions: ["./index.js"] };
     await writeJson(siblingPackagePath, siblingPackage);
     const persisted = JSON.parse(await fs.readFile(configPath, "utf8"));
     persisted.channels["cold-chat"] = { enabled: true, label: "installed setup" };
@@ -358,9 +358,9 @@ it.each([false, true])(
       teardownFails ? { serviceStopFailure: "rejection" } : undefined,
     );
     coordinator.channel = channelPlugin;
-    const pluginRoot = tempDirs.make("aurotrone-instance-binding-");
+    const pluginRoot = tempDirs.make("max-instance-binding-");
     await writeInstanceBindingProbePlugin(pluginRoot, coordinator.channelName, channelId);
-    const configPath = configurePluginGateway(tempDirs.make("aurotrone-bundled-empty-"), true);
+    const configPath = configurePluginGateway(tempDirs.make("max-bundled-empty-"), true);
     const config = loadGatewayTestConfig();
     config.plugins = {
       ...enabledPlugins(["instance-binding-probe"], config.plugins),

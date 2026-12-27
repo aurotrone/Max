@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { FinalizedRuntimeMsgContext } from "../templating.js";
 import { tryDispatchAcpReplyCore } from "./dispatch-acp.js";
 import type { ReplyDispatcher } from "./reply-dispatcher.types.js";
@@ -22,7 +22,7 @@ export async function runDispatch(params: {
   prepareAssistantTranscriptMessage?: Parameters<
     typeof tryDispatchAcpReplyCore
   >[0]["prepareAssistantTranscriptMessage"];
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   dispatcher?: ReplyDispatcher;
   shouldRouteToOriginating?: boolean;
   originatingChannel?: string;

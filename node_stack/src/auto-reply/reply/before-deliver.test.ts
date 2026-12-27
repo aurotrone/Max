@@ -19,9 +19,9 @@ import {
 import { preserveReplyPayloadMediaSelectionCore } from "../../infra/outbound/reply-media-entries.js";
 import type { OutboundPayloadPlan } from "../../infra/outbound/reply-payload-parts.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { settleReplyDispatcher } from "../dispatch-dispatcher.js";
 import { getReplyPayloadMetadata, setReplyPayloadMetadata } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
@@ -70,13 +70,13 @@ function sendFinal(
 }
 
 async function cleanupPendingFinal(tmpDir: string) {
-  await closeAurotroneAgentDatabasesAsync(tmpDir);
-  closeAurotroneAgentDatabasesForTest(tmpDir);
+  await closeMaxAgentDatabasesAsync(tmpDir);
+  closeMaxAgentDatabasesForTest(tmpDir);
   await fs.rm(tmpDir, { recursive: true, force: true });
 }
 
 async function makePendingFinalFixture() {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-dispatcher-pending-final-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-dispatcher-pending-final-"));
   const storePath = path.join(tmpDir, "sessions.json");
   const sessionKey = "agent:main:telegram:direct:123";
   await replaceSessionEntry(
@@ -398,8 +398,8 @@ describe("beforeDeliver in reply dispatcher", () => {
         dispatcher.sendFinalReply(fixture.payload);
         dispatcher.markComplete();
         const receipt = await dispatcher.waitForIdle();
-        await closeAurotroneAgentDatabasesAsync(fixture.tmpDir);
-        closeAurotroneAgentDatabasesForTest(fixture.tmpDir);
+        await closeMaxAgentDatabasesAsync(fixture.tmpDir);
+        closeMaxAgentDatabasesForTest(fixture.tmpDir);
         expect(
           (loadSessionEntry(fixture) as InternalSessionEntry)?.pendingFinalDelivery?.deliveries,
         ).toEqual([{ id: "delivery-1", state }]);

@@ -42,8 +42,8 @@ const BASELINE_BINDINGS = {
     "c2bc4b8a4ee3cf147115a044a9b72d6103103d789cb7a620e972f8c5a2ed2926",
   ],
   close: [
-    "aurotrone-state-db-m8z7pMTn.mjs",
-    "closeAurotroneStateDatabaseByPath",
+    "max-state-db-m8z7pMTn.mjs",
+    "closeMaxStateDatabaseByPath",
     "0efee81689942591023d3d68bc67cdab21a86c38bafc7bb275f03d4d62d3ce10",
   ],
   drain: [
@@ -52,7 +52,7 @@ const BASELINE_BINDINGS = {
     "aa27b41a8ee873d070aeca8a79f28439f82ac0d458b9016040ab07f89516d089",
   ],
   prepare: [
-    "aurotrone-state-db-readonly-Drry1uVZ.mjs",
+    "max-state-db-readonly-Drry1uVZ.mjs",
     "prepareSqliteReadOnlyLocationSync",
     "ef1269283c79aa4e5d2024e0e65d2c7ccfc2e510afefab2121acda57727f185d",
   ],
@@ -77,10 +77,10 @@ function context() {
     assert(path.isAbsolute(process.env[name] ?? ""), `Missing isolated ${name}`);
     return fs.realpathSync(process.env[name]);
   };
-  const root = get("AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT");
-  const artifacts = get("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
-  const stateDir = get("AUROTRONE_STATE_DIR");
-  const config = process.env.AUROTRONE_CONFIG_PATH;
+  const root = get("MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT");
+  const artifacts = get("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
+  const stateDir = get("MAX_STATE_DIR");
+  const config = process.env.MAX_CONFIG_PATH;
   assert(childOf(root, stateDir) && childOf(stateDir, config));
   const tempRoots = [get("TMPDIR"), get("XDG_CACHE_HOME")];
   assert(tempRoots.every((dir) => childOf(root, dir)));
@@ -90,7 +90,7 @@ function context() {
     stateDir,
     config,
     tempRoots,
-    stateDb: path.join(stateDir, "state/aurotrone.sqlite"),
+    stateDb: path.join(stateDir, "state/max.sqlite"),
     fixture: path.join(artifacts, "project-worktree-fixture.json"),
     importReceipt: path.join(artifacts, "project-worktree-import.json"),
   };
@@ -109,12 +109,12 @@ async function owners(ctx, packageRoot, baseline, bindingFile) {
       baseline ? "baseline-package-identity.json" : "installed-package-identity.json",
     ),
   );
-  const candidateCommit = process.env.AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_COMMIT;
+  const candidateCommit = process.env.MAX_UPGRADE_SURVIVOR_CANDIDATE_COMMIT;
   if (!baseline) {
     assert.match(candidateCommit ?? "", /^[a-f0-9]{40}$/u);
   }
   assert.equal(identity.buildInfo.commit, baseline ? BASELINE : candidateCommit);
-  assert.equal(fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")), identity.cli);
+  assert.equal(fs.realpathSync(path.join(packageRoot, "max.mjs")), identity.cli);
   let bindings = BASELINE_BINDINGS;
   let agentSchema = BASELINE_AGENT_SCHEMA;
   if (!baseline) {
@@ -127,7 +127,7 @@ async function owners(ctx, packageRoot, baseline, bindingFile) {
     assert.equal(approved.operations.open[1], "openNodeSqliteDatabase");
     assert.equal(approved.operations.prepare[1], "prepareSqliteReadOnlyLocationSync");
     assert.equal(
-      readJson(path.join(packageRoot, "package.json")).aurotrone.schemaVersions.agent,
+      readJson(path.join(packageRoot, "package.json")).max.schemaVersions.agent,
       approved.agentSchema,
     );
     bindings = approved.operations;
@@ -188,7 +188,7 @@ async function prepareSchema(ctx, packageRoot, bindings) {
       ["planConfig", "automatic-config-repair", "planAutomaticConfigRepair"],
       ["commitConfig", "automatic-config-repair", "commitAutomaticConfigRepair"],
       ["drain", "global-singleton", "drainGlobalSingletonLifecycleState"],
-      ["close", "aurotrone-state-db-cache", "closeAurotroneStateDatabaseByPathAsync"],
+      ["close", "max-state-db-cache", "closeMaxStateDatabaseByPathAsync"],
     ]) {
       doctorBindings[role] = await resolveWorkerCellFunctionBinding(
         owner.identity,
@@ -337,9 +337,9 @@ async function seed(ctx, packageRoot) {
     GIT_CONFIG_VALUE_0: "/dev/null",
     GIT_CONFIG_KEY_1: "commit.gpgsign",
     GIT_CONFIG_VALUE_1: "false",
-    GIT_AUTHOR_NAME: "Aurotrone Synthetic Proof",
+    GIT_AUTHOR_NAME: "Max Synthetic Proof",
     GIT_AUTHOR_EMAIL: "proof@example.invalid",
-    GIT_COMMITTER_NAME: "Aurotrone Synthetic Proof",
+    GIT_COMMITTER_NAME: "Max Synthetic Proof",
     GIT_COMMITTER_EMAIL: "proof@example.invalid",
   };
   Object.assign(process.env, gitEnv);

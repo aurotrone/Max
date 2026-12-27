@@ -17,22 +17,22 @@ it.each([false, true])(
     const home = path.join(f.env.HOME!, "pnpm");
     const globalRoot = path.join(home, "global/v11");
     const project = path.join(globalRoot, "active");
-    const activeRoot = path.join(project, "node_modules/aurotrone");
+    const activeRoot = path.join(project, "node_modules/max");
     await fs.mkdir(activeRoot, { recursive: true });
     await fs.writeFile(
       path.join(activeRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.11.5" }),
+      JSON.stringify({ name: "max", version: "2026.11.5" }),
     );
     await fs.writeFile(
       path.join(project, "package.json"),
-      JSON.stringify({ dependencies: { aurotrone: "2026.11.5" } }),
+      JSON.stringify({ dependencies: { max: "2026.11.5" } }),
     );
     await fs.writeFile(path.join(project, "pnpm-lock.yaml"), "lockfileVersion: 9\n");
     await fs.symlink(project, path.join(globalRoot, "hash-active"), "dir");
     const oldGlobal = foreign ? path.join(f.env.HOME!, "foreign/global/v11") : globalRoot;
     const retired = path.join(
       oldGlobal,
-      "active/node_modules/.pnpm/aurotrone@2026.8.35/node_modules/aurotrone",
+      "active/node_modules/.pnpm/max@2026.8.35/node_modules/max",
     );
     f.command.programArguments = ["/usr/bin/node", path.join(retired, "dist/index.js"), "gateway"];
     await fs.writeFile(f.sourcePath, buildSystemdUnit(f.command));

@@ -1,9 +1,9 @@
 export {
   dispatchChannelInboundTurn,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-export { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-export { resolveChunkMode } from "aurotrone/plugin-sdk/reply-runtime";
-export { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-export { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/channel-inbound";
+export { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+export { resolveChunkMode } from "max/plugin-sdk/reply-runtime";
+export { resolveAgentRoute } from "max/plugin-sdk/routing";
+export { recordDeliveredCommandExchange } from "max/plugin-sdk/session-transcript-runtime";
 export { deliverSlackSlashReplies, sanitizeSlackMonitorReplyPayload } from "./replies.js";

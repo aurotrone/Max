@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   resolveChannelDmPolicy,
   type ChannelDmAllowFromMode,
@@ -12,7 +12,7 @@ import {
 import { resolveChannelSchemaSelection } from "../config/channel-schema-selection.js";
 import { resolveLookupChildSchema } from "../config/schema.lookup.js";
 import { asSchemaObject, type ConfigJsonSchemaObject } from "../config/schema.shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginControlPlaneWorkspace } from "../plugins/control-plane-workspace.js";
 import type { PluginRegistrySnapshot } from "../plugins/plugin-registry-snapshot.js";
 import { inlineLocalSchemaRefs } from "../shared/json-schema-defaults.js";
@@ -29,7 +29,7 @@ type InboundPolicyMetadata = {
 };
 
 export async function loadInboundPolicyMetadata(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: {
     env: NodeJS.ProcessEnv;
     stateDir: string;
@@ -63,7 +63,7 @@ export async function loadInboundPolicyMetadata(
 }
 
 export function listConfiguredOpenInboundPolicyPaths(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   metadata: InboundPolicyMetadata = {},
 ): OpenInboundPolicy[] {
   const policies: OpenInboundPolicy[] = [];
@@ -91,7 +91,7 @@ function declaresPolicy(
 }
 
 export function visitConfiguredOpenInboundPolicies(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: InboundPolicyMetadata & {
     onOpenGroupPolicy: (path: string, record: Record<string, unknown>) => void;
     onOpenDmPolicy?: (path: string) => void;

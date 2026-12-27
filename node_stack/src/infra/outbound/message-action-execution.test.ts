@@ -1,9 +1,9 @@
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -88,7 +88,7 @@ describe("runMessageAction plugin dispatch", () => {
     });
 
     it("routes execution context ids into plugin handleAction", async () => {
-      const stateDir = path.join("/tmp", "aurotrone-plugin-dispatch-media-roots");
+      const stateDir = path.join("/tmp", "max-plugin-dispatch-media-roots");
       const expectedWorkspaceRoot = path.resolve(stateDir, "workspace-alpha");
       const context = {
         requesterAccountId: "ops",
@@ -106,7 +106,7 @@ describe("runMessageAction plugin dispatch", () => {
         },
       };
 
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         await runAction(
           "actionhub",
           "pin",
@@ -241,7 +241,7 @@ describe("runMessageAction plugin dispatch", () => {
         "poll",
         { target: "pollchat:123", ...pollFields, pollOption: [...pollFields.pollOption] },
         {
-          cfg: { channels: { pollchat: { botToken: "tok" } } } as AurotroneConfig,
+          cfg: { channels: { pollchat: { botToken: "tok" } } } as MaxConfig,
         },
       );
 
@@ -310,7 +310,7 @@ function runHostMediaAction(
       cfg: {
         tools: { allow: ["read"] },
         channels: { [channel]: { enabled: true }, ...policy },
-      } as AurotroneConfig,
+      } as MaxConfig,
       ...input,
     },
   );

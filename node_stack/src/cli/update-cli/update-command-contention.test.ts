@@ -13,8 +13,8 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import { classifyUpdateOutcome } from "../../shared/update-outcome-classification.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { VERSION } from "../../version.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import { updateFinalizeCommand } from "./update-command-finalize.js";
@@ -48,20 +48,20 @@ afterEach(cleanupUpdateCommandTest);
 function state() {
   fixture.serviceMutation.mockClear();
   fixture.root = dirs.make("update-contention-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", fixture.root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(fixture.root, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
-  vi.stubEnv("AUROTRONE_POST_CORE_UPDATE", undefined);
+  vi.stubEnv("MAX_STATE_DIR", fixture.root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(fixture.root, "max.json"));
+  vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+  vi.stubEnv("MAX_UPDATE_RUN_HANDOFF", undefined);
+  vi.stubEnv("MAX_POST_CORE_UPDATE", undefined);
   fs.writeFileSync(
     path.join(fixture.root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: VERSION }),
+    JSON.stringify({ name: "max", version: VERSION }),
   );
   const previous = createUpdateRun({ trigger: "cli" });
   finishUpdateRun(previous.runId, { status: "succeeded" });
   const before = getUpdateRun(previous.runId);
-  closeAurotroneStateDatabaseForTest();
-  return { filename: resolveAurotroneStateSqlitePath(), before };
+  closeMaxStateDatabaseForTest();
+  return { filename: resolveMaxStateSqlitePath(), before };
 }
 
 it.each(["update", "repair", "completion", "repair completion"] as const)(

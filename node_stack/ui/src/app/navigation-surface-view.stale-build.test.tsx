@@ -9,7 +9,7 @@ vi.mock("../components/sidebar-update-card.tsx", () => {
   );
 });
 
-describe("Aurotrone shell refresh notice", () => {
+describe("Max shell refresh notice", () => {
   it("still offers Reload when this tab's notice chunk is gone", async () => {
     const onRefresh = vi.fn(async () => false);
     const view = mountSolid(() => (
@@ -28,7 +28,7 @@ describe("Aurotrone shell refresh notice", () => {
       expect(button).toBeDefined();
       return button!;
     });
-    expect(view.container.textContent).toContain("Aurotrone was updated");
+    expect(view.container.textContent).toContain("Max was updated");
     reload.click();
     expect(onRefresh).toHaveBeenCalledOnce();
   });

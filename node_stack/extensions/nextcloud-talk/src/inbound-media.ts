@@ -1,14 +1,14 @@
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
-import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
+import { MediaFetchError } from "max/plugin-sdk/media-runtime";
 import {
   readProviderJsonResponse,
   readProviderTextResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
-import { ssrfPolicyFromPrivateNetworkOptIn } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter as containsControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
-import { fetchWithSsrFGuard, type AurotroneConfig, type PluginRuntime } from "../runtime-api.js";
+} from "max/plugin-sdk/provider-http";
+import { sanitizeUntrustedFileName } from "max/plugin-sdk/security-runtime";
+import { ssrfPolicyFromPrivateNetworkOptIn } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter as containsControlCharacter } from "max/plugin-sdk/string-normalization-runtime";
+import { fetchWithSsrFGuard, type MaxConfig, type PluginRuntime } from "../runtime-api.js";
 import { resolveNextcloudTalkApiCredentials } from "./api-credentials.js";
 import { releaseNextcloudTalkGuardedResponse } from "./guarded-response.js";
 import { normalizeNextcloudTalkAllowEntry, resolveNextcloudTalkAllowlistMatch } from "./policy.js";
@@ -77,7 +77,7 @@ export function isNextcloudTalkMediaSenderAllowed(params: {
 }
 
 export function resolveNextcloudTalkMediaMaxBytes(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   mediaMaxMb: number | undefined;
 }): number {

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 
 const mocks = vi.hoisted(() => ({
@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 // mock-isolation: explicit auto-enable results isolate effective-id selection from discovery.
 vi.mock("../config/plugin-auto-enable.js", () => ({
-  applyPluginAutoEnable: ({ config }: { config?: AurotroneConfig }) => ({
+  applyPluginAutoEnable: ({ config }: { config?: MaxConfig }) => ({
     config: config ?? {},
     changes: [],
     autoEnabledReasons: {},

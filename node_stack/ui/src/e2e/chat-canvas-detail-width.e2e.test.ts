@@ -21,7 +21,7 @@ suite.define(() => {
     const sessionKey = "agent:main:canvas-reader";
     const docId = "canvas-reader-checklist";
     const toolName = "render_canvas";
-    const entryUrl = "/__aurotrone__/canvas/documents/" + docId + "/index.html";
+    const entryUrl = "/__max__/canvas/documents/" + docId + "/index.html";
     const rawText = JSON.stringify({
       kind: "canvas",
       view: { id: docId, url: entryUrl },
@@ -87,7 +87,7 @@ suite.define(() => {
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await page
-          .locator(".chat-thread aurotrone-canvas-widget-view iframe")
+          .locator(".chat-thread max-canvas-widget-view iframe")
           .first()
           .contentFrame()
           .frameLocator("iframe")
@@ -102,7 +102,7 @@ suite.define(() => {
         await page
           .getByRole("button", { name: "Open tool details in side panel", exact: true })
           .click();
-        const panel = page.locator("aurotrone-chat-detail-panel").filter({ visible: true }).first();
+        const panel = page.locator("max-chat-detail-panel").filter({ visible: true }).first();
         const frame = panel.locator("iframe.chat-tool-card__preview-frame");
         const heading = frame
           .contentFrame()
@@ -141,7 +141,7 @@ suite.define(() => {
           const screenshot = await takeControlUiScreenshotFrame(page, panel, [heading], {
             animations: "disabled",
           });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await writeFile(
               path.join(suite.artifactDir, expanded ? "canvas-expanded.png" : "canvas-reader.png"),
               screenshot.png,
@@ -169,7 +169,7 @@ suite.define(() => {
               return geometry.panel - geometry.frame;
             })
             .toBeCloseTo(0, 0);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const screenshot = await takeControlUiScreenshotFrame(page, panel, [heading], {
               animations: "disabled",
             });

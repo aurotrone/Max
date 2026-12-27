@@ -3,18 +3,18 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { buffer as consumeBuffer } from "node:stream/consumers";
 import { Bot } from "grammy";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createEmptyPluginRegistry,
   mockPublishedModelRuntimeForTest,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   getSessionEntryAsync,
   listSessionEntriesAsync,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { TelegramCallbackMessageRuntime } from "./bot-handlers.callback-router-controls.js";
 import { createTelegramCallbackRouter } from "./bot-handlers.callback-router.js";
@@ -28,21 +28,21 @@ const TOKEN = "123456:loopback-token";
 const CHAT_ID = 1234;
 const PROVIDER = "ollama";
 const MODEL = "xentriom/gemma-4-12B-agentic-fable5-composer2.5-v2:latest";
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-telegram-model-loopback-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-telegram-model-loopback-");
 const callbackMocks = vi.hoisted(() => ({
   getRuntimeConfig:
-    vi.fn<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot").readRuntimeConfig>(),
+    vi.fn<typeof import("max/plugin-sdk/runtime-config-snapshot").readRuntimeConfig>(),
   buildModelsProviderData:
     vi.fn<
-      typeof import("aurotrone/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
+      typeof import("max/plugin-sdk/models-provider-runtime").buildPreparedModelsProviderData
     >(),
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: callbackMocks.getRuntimeConfig,
 }));
-vi.mock("aurotrone/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/models-provider-runtime")>()),
+vi.mock("max/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/models-provider-runtime")>()),
   buildPreparedModelsProviderData: callbackMocks.buildModelsProviderData,
 }));
 
@@ -129,7 +129,7 @@ async function withApi(
 }
 
 function configureRouter(apiRoot: string, storePath: string, steps: string[] = [], media = false) {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       defaults: {
         model: "anthropic/claude-opus-4-6",
@@ -303,8 +303,8 @@ describe("Telegram model callback loopback", () => {
           },
         });
         const actual = await vi.importActual<
-          typeof import("aurotrone/plugin-sdk/models-provider-runtime")
-        >("aurotrone/plugin-sdk/models-provider-runtime");
+          typeof import("max/plugin-sdk/models-provider-runtime")
+        >("max/plugin-sdk/models-provider-runtime");
         callbackMocks.buildModelsProviderData.mockImplementation(async (...args) => {
           callbackSteps.push("catalog");
           return actual.buildPreparedModelsProviderData(...args);

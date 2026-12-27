@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { emitChildProcessSpawnSample } from "../process/spawn-diagnostics.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -51,7 +51,7 @@ function createSession(deadlineOwnedByCaller = () => true, ready = true) {
     async () => ({ timeoutMs: 60_000, size: "fixture" }),
   );
   const requestArgs = vi.fn((file: string, { mode }: { mode: string }) => [mode, file]);
-  const env = { AUROTRONE_STATE_DIR: "/fixture/state" };
+  const env = { MAX_STATE_DIR: "/fixture/state" };
   const session = createSqliteReadOnlyWorkerSession({
     env,
     cwd: "/fixture/launch",
@@ -189,7 +189,7 @@ it.each([
       );
       expect((error as Error).message).toContain("/fixture/launch");
       expect((error as Error).message).not.toMatch(
-        /disk space|XDG_CACHE_HOME|AUROTRONE_STATE_DIR|--fixture-readonly-session/,
+        /disk space|XDG_CACHE_HOME|MAX_STATE_DIR|--fixture-readonly-session/,
       );
     }
     await session.close();
@@ -487,11 +487,11 @@ it.each([
   "makes natively spawned readers the preferred Linux OOM victim unless opted out (%s)",
   (optOut, adjusted) => {
     const platform = vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-    const previous = process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+    const previous = process.env.MAX_CHILD_OOM_SCORE_ADJ;
     if (optOut === undefined) {
-      delete process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+      delete process.env.MAX_CHILD_OOM_SCORE_ADJ;
     } else {
-      process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ = optOut;
+      process.env.MAX_CHILD_OOM_SCORE_ADJ = optOut;
     }
     const write = vi.spyOn(fs.promises, "writeFile").mockResolvedValue();
     const syncWrite = vi.spyOn(fs, "writeFileSync");
@@ -499,7 +499,7 @@ it.each([
     mock.spawn.mockReturnValueOnce(child);
     try {
       const session = createSqliteReadOnlyWorkerSession({
-        env: { AUROTRONE_STATE_DIR: "/fixture/state" },
+        env: { MAX_STATE_DIR: "/fixture/state" },
         cwd: "/fixture/launch",
         transport: { kind: "native" },
         argv: ["--fixture-readonly-session"],
@@ -523,9 +523,9 @@ it.each([
       syncWrite.mockRestore();
       platform.mockRestore();
       if (previous === undefined) {
-        delete process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ;
+        delete process.env.MAX_CHILD_OOM_SCORE_ADJ;
       } else {
-        process.env.AUROTRONE_CHILD_OOM_SCORE_ADJ = previous;
+        process.env.MAX_CHILD_OOM_SCORE_ADJ = previous;
       }
     }
   },

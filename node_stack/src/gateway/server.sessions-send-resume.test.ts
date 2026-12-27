@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -82,7 +82,7 @@ async function mockSubagentAnnounce() {
 
 async function arrangeAuthorityProof(
   name: string,
-  root = tempDirs.make(`aurotrone-resume-${name}-`),
+  root = tempDirs.make(`max-resume-${name}-`),
   expectsCompletionMessage = true,
 ) {
   const parent = "agent:main:main";
@@ -399,7 +399,7 @@ it.for(resumeChanges)("checks resume input custody after %s", async (scenario, {
 it.each(["explicit", "automatic"] as const)(
   "resumes a visible child with write-only operator authority (%s)",
   async (mode) => {
-    const root = tempDirs.make("aurotrone-parent-resume-gateway-");
+    const root = tempDirs.make("max-parent-resume-gateway-");
     const release = createDeferred();
     const started = createDeferred();
     using announce = await mockSubagentAnnounce();
@@ -422,7 +422,7 @@ it.each(["explicit", "automatic"] as const)(
             role: "assistant",
             content: text,
             stopReason: "stop",
-            __aurotrone: { runId },
+            __max: { runId },
           },
         });
         emitAgentEvent({

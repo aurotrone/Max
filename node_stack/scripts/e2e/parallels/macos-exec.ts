@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { clampTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { clampTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { run, warn } from "./host-command.ts";
 import type { CommandResult, RunOptions } from "./types.ts";
 

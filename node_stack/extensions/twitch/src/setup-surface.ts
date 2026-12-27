@@ -1,19 +1,19 @@
-import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import { getChatChannelMeta, type ChannelPlugin } from "aurotrone/plugin-sdk/core";
+import { normalizeOptionalAccountId } from "max/plugin-sdk/account-id";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import { getChatChannelMeta, type ChannelPlugin } from "max/plugin-sdk/core";
 import {
   formatDocsLink,
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
-  type AurotroneConfig,
+  type MaxConfig,
   type WizardPrompter,
   normalizeAccountId,
   patchTopLevelChannelConfigSection,
   createSetupTranslator,
   setSetupChannelEnabled,
   splitSetupEntries,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import {
   DEFAULT_ACCOUNT_ID,
   getAccountConfig,
@@ -43,7 +43,7 @@ function normalizeRequestedSetupAccountId(accountId: string): string {
   return normalized;
 }
 
-function resolveSetupAccountId(cfg: AurotroneConfig, requestedAccountId?: string): string {
+function resolveSetupAccountId(cfg: MaxConfig, requestedAccountId?: string): string {
   const requested = requestedAccountId?.trim();
   if (requested) {
     return normalizeRequestedSetupAccountId(requested);
@@ -54,10 +54,10 @@ function resolveSetupAccountId(cfg: AurotroneConfig, requestedAccountId?: string
 }
 
 export function setTwitchAccount(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   account: Partial<TwitchAccountConfig>,
   accountId: string = resolveSetupAccountId(cfg),
-): AurotroneConfig {
+): MaxConfig {
   const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
   const existing = getAccountConfig(cfg, resolvedAccountId);
   const merged: TwitchAccountConfig = {
@@ -127,7 +127,7 @@ async function promptRefreshCredential(params: {
 }
 
 function resolveTwitchGroupPolicy(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string,
 ): "open" | "allowlist" | "disabled" {
   const account = getAccountConfig(cfg, resolveSetupAccountId(cfg, accountId));
@@ -144,10 +144,10 @@ function resolveTwitchGroupPolicy(
 }
 
 function setTwitchGroupPolicy(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   policy: "open" | "allowlist" | "disabled",
   accountId?: string,
-): AurotroneConfig {
+): MaxConfig {
   const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
   const account = getAccountConfig(cfg, resolvedAccountId);
   if (!account) {
@@ -342,10 +342,10 @@ export const twitchSetupWizard: ChannelSetupWizard = {
       );
     }
 
-    const envToken = process.env.AUROTRONE_TWITCH_ACCESS_TOKEN?.trim();
+    const envToken = process.env.MAX_TWITCH_ACCESS_TOKEN?.trim();
 
     if (accountId === DEFAULT_ACCOUNT_ID && envToken && !account?.accessToken) {
-      async function configureWithEnvToken(): Promise<{ cfg: AurotroneConfig } | null> {
+      async function configureWithEnvToken(): Promise<{ cfg: MaxConfig } | null> {
         const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
         if (resolvedAccountId !== DEFAULT_ACCOUNT_ID) {
           return null;

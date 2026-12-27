@@ -1,6 +1,6 @@
-const INTERNAL_RUNTIME_CONTEXT_BEGIN = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>";
-const INTERNAL_RUNTIME_CONTEXT_END = "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
-const RUNTIME_CONTEXT_HEADER = "Aurotrone runtime context:";
+const INTERNAL_RUNTIME_CONTEXT_BEGIN = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>";
+const INTERNAL_RUNTIME_CONTEXT_END = "<<<END_MAX_INTERNAL_CONTEXT>>>";
+const RUNTIME_CONTEXT_HEADER = "Max runtime context:";
 
 export function isInternalRuntimeContextCarrierText(text: string) {
   const trimmed = text.trim();

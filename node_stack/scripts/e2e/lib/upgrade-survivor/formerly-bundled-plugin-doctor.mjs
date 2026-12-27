@@ -28,8 +28,8 @@ if (process.argv[2] === "--managed") {
 }
 
 const expectedVersion = process.argv[2];
-const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
-const artifactRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+const runtimeRoot = process.env.MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT;
+const artifactRoot = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
 assert(
   expectedVersion && runtimeRoot && artifactRoot,
   "Doctor proof requires candidate version and survivor roots",
@@ -37,18 +37,18 @@ assert(
 const proofRoot = fs.mkdtempSync(path.join(runtimeRoot, "formerly-bundled-doctor-"));
 const proofArtifacts = path.join(artifactRoot, path.basename(proofRoot));
 const home = path.join(proofRoot, "home");
-const stateDir = path.join(home, ".aurotrone");
-const configPath = path.join(stateDir, "aurotrone.json");
+const stateDir = path.join(home, ".max");
+const configPath = path.join(stateDir, "max.json");
 const workspace = path.join(proofRoot, "workspace");
 for (const directory of [stateDir, workspace, proofArtifacts]) {
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
 }
 const env = {
   ...createBuildSmokeEnv(home, process.env),
-  AUROTRONE_AGENT_DIR: path.join(stateDir, "agents", "main", "agent"),
-  AUROTRONE_TEST_WORKSPACE_DIR: workspace,
+  MAX_AGENT_DIR: path.join(stateDir, "agents", "main", "agent"),
+  MAX_TEST_WORKSPACE_DIR: workspace,
 };
-delete env.AUROTRONE_PROFILE;
+delete env.MAX_PROFILE;
 delete env.DISCORD_BOT_TOKEN;
 
 function writeJson(name, value) {
@@ -57,7 +57,7 @@ function writeJson(name, value) {
   });
 }
 
-function cli(name, args, { json = true, binary = "aurotrone" } = {}) {
+function cli(name, args, { json = true, binary = "max" } = {}) {
   console.log(`Formerly bundled Doctor proof: ${name}`);
   const result = spawnSync(binary, args, {
     cwd: workspace,
@@ -104,14 +104,14 @@ function assertInstalled(inventory) {
   return plugin;
 }
 
-const packageName = "@aurotrone/duckduckgo-plugin";
+const packageName = "@max/duckduckgo-plugin";
 const publishedVersion = "2026.8.1";
 assert.notEqual(
   expectedVersion,
   publishedVersion,
   "Doctor proof requires candidate and latest to differ",
 );
-const prepublishRoot = process.env.AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR;
+const prepublishRoot = process.env.MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR;
 assert(prepublishRoot, "Doctor proof requires the candidate plugin prepublish artifact");
 const manifest = readJson(path.join(prepublishRoot, "prepublish-plugin-registry.json"));
 const candidatePackage = manifest.packages.find((entry) => entry.name === packageName);
@@ -146,12 +146,12 @@ const registryLog = fs.openSync(
 );
 const registryEnv = {
   ...env,
-  AUROTRONE_NPM_REGISTRY_UPSTREAM: process.env.npm_config_registry || "https://registry.npmjs.org",
-  AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-  AUROTRONE_NPM_REGISTRY_PORT: "0",
+  MAX_NPM_REGISTRY_UPSTREAM: process.env.npm_config_registry || "https://registry.npmjs.org",
+  MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+  MAX_NPM_REGISTRY_PORT: "0",
 };
-registryEnv.AUROTRONE_NPM_REGISTRY_DIST_TAGS = `beta=${expectedVersion}`;
-delete registryEnv.AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM;
+registryEnv.MAX_NPM_REGISTRY_DIST_TAGS = `beta=${expectedVersion}`;
+delete registryEnv.MAX_NPM_REGISTRY_MERGE_UPSTREAM;
 let registry;
 const registryReady = Promise.withResolvers();
 const registryRun = runManagedCommand({
@@ -210,7 +210,7 @@ try {
   });
   const port = listener.address().port;
   await promisify(listener.close.bind(listener))();
-  env.AUROTRONE_GATEWAY_PORT = String(port);
+  env.MAX_GATEWAY_PORT = String(port);
   const config = {
     agents: { defaults: { workspace, model: { primary: "survivor/gpt-5.6-luna" } } },
     models: {
@@ -279,7 +279,7 @@ try {
   const payload = readJson(path.join(inspect.install.installPath, "package.json"));
   assert.equal(
     payload.name,
-    "@aurotrone/duckduckgo-plugin",
+    "@max/duckduckgo-plugin",
     "Doctor installed the wrong npm package",
   );
   assert.equal(
@@ -307,7 +307,7 @@ try {
     configPath,
     initialValidation: before,
     skippedInstallRejected: true,
-    repairCommand: ["aurotrone", "doctor", "--fix", "--non-interactive"],
+    repairCommand: ["max", "doctor", "--fix", "--non-interactive"],
     plugin: { id: plugin.id, version: plugin.version, origin: plugin.origin },
     install: { source: inspect.install.source, name: payload.name, version: payload.version },
     capabilityConsent: "trusted-official exemption; no operator acceptance recorded",

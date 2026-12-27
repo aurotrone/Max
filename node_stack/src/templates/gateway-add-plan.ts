@@ -8,7 +8,7 @@ import {
 } from "../agents/agent-scope-config.js";
 import { resolveCanonicalWorkspacePath } from "../agents/workspace-state-identity.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AuroHubFetchOptions } from "../infra/aurohub-client.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { isPathInside } from "../infra/path-guards.js";
@@ -66,7 +66,7 @@ async function selectNewWorkspace(
 }
 
 export async function selectTemplateAgentWorkspace(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
 ): Promise<string> {
   const existingAgentIds = listAgentIds(config);
@@ -91,7 +91,7 @@ export async function selectTemplateAgentWorkspace(
 }
 
 export type GatewayTemplateAddPlanningContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   deviceTimeZone?: string;
   sourceMcpServers:
     | Record<string, Record<string, unknown>>
@@ -158,7 +158,7 @@ export function projectGatewayTemplateAddPlan(
   plan: TemplateAddPlan,
   source: VerifiedTemplateSource,
   trust: Pick<AuroHubTemplateTrust, "trustWarning" | "riskAcknowledgementRequired">,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): TemplateLifecyclePlanResult {
   const pluginReviews = projectTemplatePluginCapabilityReviews(plan);
   return bindTemplateLifecycleTrust(

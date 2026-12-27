@@ -42,13 +42,13 @@ import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import {
   snapshotSourceFamily,
   writeUnreadableNewerStateSchema,
-} from "../state/aurotrone-database-preflight.test-support.js";
-import { createDanglingSkillWorkshopReviewIndex } from "../state/aurotrone-state-db-corruption.test-support.js";
+} from "../state/max-database-preflight.test-support.js";
+import { createDanglingSkillWorkshopReviewIndex } from "../state/max-state-db-corruption.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { doctorMaintenanceTestEnv } from "./doctor-maintenance.admission.test-support.js";
@@ -98,7 +98,7 @@ vi.mock("../cli/daemon-cli/restart-health.js", async (importOriginal) => ({
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 useDoctorMaintenanceRuntimeDirectory(() => {
-  mocks.nativeRuntimeDir = tempDirs.make("aurotrone-doctor-finish-runtime-");
+  mocks.nativeRuntimeDir = tempDirs.make("max-doctor-finish-runtime-");
   return mocks.nativeRuntimeDir;
 });
 let gatewayPort: TestPortClaim;
@@ -135,7 +135,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   try {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   } finally {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -180,7 +180,7 @@ async function runDoctorFinishForStoppedUnit(
     | "consumed"
     | "released-during-inspection" = "owned",
 ) {
-  const home = tempDirs.make("aurotrone-doctor-finish-");
+  const home = tempDirs.make("max-doctor-finish-");
   return await withEnvAsync(
     {
       ...doctorMaintenanceTestEnv,
@@ -194,8 +194,8 @@ async function runDoctorFinishForStoppedUnit(
         scenario === "gateway-lifecycle-contended" ||
         scenario === "legacy-gateway-lifecycle-contended";
       if (boundedInspection) {
-        openAurotroneStateDatabase();
-        closeAurotroneStateDatabaseForTest();
+        openMaxStateDatabase();
+        closeMaxStateDatabaseForTest();
       }
       let runId: string | undefined;
       if (continuation) {
@@ -215,9 +215,9 @@ async function runDoctorFinishForStoppedUnit(
           recordUpdateRunStep(runId, { step: "driver:identity-unavailable", status: "completed" });
         }
         recordUpdateRunStep(runId, { step: "finalize:repair-continuation", status: "completed" });
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", runId);
-        vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "1");
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", "0");
+        vi.stubEnv("MAX_UPDATE_RUN_ID", runId);
+        vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "1");
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", "0");
       }
       let assertCatalogUnchanged = () => {};
       let assertPreStopArtifactsUnchanged = () => {};
@@ -231,8 +231,8 @@ async function runDoctorFinishForStoppedUnit(
         if (lateRun) {
           finishUpdateRun(lateRun.runId, { status: "skipped" });
         }
-        const pathname = openAurotroneStateDatabase().path;
-        closeAurotroneStateDatabaseForTest();
+        const pathname = openMaxStateDatabase().path;
+        closeMaxStateDatabaseForTest();
         if (scenario === "gateway-lifecycle-contended") {
           using db = new DatabaseSync(pathname);
           const startedAt = getFileLockProcessStartTime(process.pid);
@@ -256,7 +256,7 @@ async function runDoctorFinishForStoppedUnit(
               },
               port: gatewayPort.port,
               mode: "supervised",
-              supervisor: { kind: "systemd", name: "aurotrone-gateway.service" },
+              supervisor: { kind: "systemd", name: "max-gateway.service" },
             }),
             now,
             now,
@@ -316,7 +316,7 @@ async function runDoctorFinishForStoppedUnit(
       const command = {
         programArguments: [
           process.execPath,
-          path.join(process.cwd(), "aurotrone.mjs"),
+          path.join(process.cwd(), "max.mjs"),
           "gateway",
           "--port",
           String(gatewayPort.port),
@@ -446,11 +446,11 @@ async function runDoctorFinishForStoppedUnit(
       const parentOwnsService =
         continuation === "own" || continuation?.includes("before-") === true;
       if (parentOwnsService) {
-        vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
+        vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
       }
       const { runtime, logs } = createCapturingTestRuntime();
-      const databasePath = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
+      const databasePath = path.join(home, ".max", "state", "max.sqlite");
       let competingMaintenance: ReturnType<typeof acquireGatewayStateOwnerFile> | undefined;
       let refusedMaintenance = false;
       if (scenario === "restoration-maintenance") {
@@ -468,7 +468,7 @@ async function runDoctorFinishForStoppedUnit(
                 competingMaintenance = acquireGatewayStateOwnerFile(databasePath, owner.lockPath, {
                   pid: process.ppid,
                   createdAt: new Date().toISOString(),
-                  configPath: path.join(home, ".aurotrone", "aurotrone.json"),
+                  configPath: path.join(home, ".max", "max.json"),
                   processNamespace: readGatewayLockProcessNamespace(),
                   role: "sqlite-maintenance",
                 });
@@ -493,7 +493,7 @@ async function runDoctorFinishForStoppedUnit(
                       pid: process.pid,
                       processNamespace: readGatewayLockProcessNamespace(),
                       createdAt: new Date().toISOString(),
-                      configPath: path.join(home, ".aurotrone", "aurotrone.json"),
+                      configPath: path.join(home, ".max", "max.json"),
                       role: "gateway",
                     },
                   }),
@@ -518,8 +518,8 @@ async function runDoctorFinishForStoppedUnit(
         await maintenance?.releaseState();
         await withEnvAsync(
           {
-            AUROTRONE_UPDATE_RUN_ID: runId,
-            AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+            MAX_UPDATE_RUN_ID: runId,
+            MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
           },
           async () => {
             const child = await beginDoctorMaintenance({
@@ -639,11 +639,11 @@ it.each([
 it.each(process.platform === "win32" ? ["0600"] : ["0600", "0444"])(
   "refuses offline Doctor repair of a newer schema without recommending repair or changing files (mode %s)",
   async (mode) => {
-    const stateDir = tempDirs.make("aurotrone-doctor-newer-schema-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    const databasePath = openAurotroneStateDatabase().path;
-    await closeAurotroneStateDatabaseAsync();
+    const stateDir = tempDirs.make("max-doctor-newer-schema-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+    const databasePath = openMaxStateDatabase().path;
+    await closeMaxStateDatabaseAsync();
     writeUnreadableNewerStateSchema(databasePath);
     fs.chmodSync(databasePath, Number.parseInt(mode, 8));
     const beforeMode = fs.statSync(databasePath).mode;

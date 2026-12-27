@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { resolveGatewayClientBootstrap } from "../gateway/client-bootstrap.js";
-import { AurotroneChannelBridge } from "./channel-bridge.js";
+import { MaxChannelBridge } from "./channel-bridge.js";
 import type { QueueEvent, SessionMessagePayload } from "./channel-shared.js";
 
 const startup = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ const SWEEP_INTERVAL_MS = 5 * ONE_MINUTE_MS;
 const APPROVAL_DEFAULT_TTL_MS = 30 * ONE_MINUTE_MS;
 
 type BridgeInternals = Pick<
-  AurotroneChannelBridge,
+  MaxChannelBridge,
   "handleClaudePermissionRequest" | "listPendingApprovals" | "respondToApproval" | "close" | "start"
 > & {
   queue: QueueEvent[];
@@ -81,7 +81,7 @@ const permissionRequest = {
 };
 
 function makeBridge(verbose = false): BridgeInternals {
-  const bridge = new AurotroneChannelBridge(
+  const bridge = new MaxChannelBridge(
     {},
     { claudeChannelMode: "off", verbose },
   ) as unknown as BridgeInternals;
@@ -174,7 +174,7 @@ test.each(["authentication", "shutdown"] as const)(
   },
 );
 
-describe("AurotroneChannelBridge", () => {
+describe("MaxChannelBridge", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(0);
@@ -213,7 +213,7 @@ describe("AurotroneChannelBridge", () => {
     await subject.handleSessionMessageEvent(reply);
     expect(notification).toHaveBeenCalledTimes(2);
     expect(writeSpy.mock.calls).toEqual([
-      ["aurotrone mcp: notification notifications/claude/channel/permission failed\n"],
+      ["max mcp: notification notifications/claude/channel/permission failed\n"],
     ]);
 
     await subject.handleSessionMessageEvent(reply);
@@ -279,8 +279,8 @@ describe("AurotroneChannelBridge", () => {
     await subject.dispatchGatewayEvent({ event: "exec.approval.requested", payload: {} });
 
     expect(writeSpy.mock.calls.map(([chunk]) => String(chunk))).toEqual([
-      "aurotrone mcp: gateway event exec.approval.requested failed\n",
-      "aurotrone mcp: gateway event exec.approval.requested error: Error: handler boom\n",
+      "max mcp: gateway event exec.approval.requested failed\n",
+      "max mcp: gateway event exec.approval.requested error: Error: handler boom\n",
     ]);
   });
 });

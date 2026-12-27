@@ -190,10 +190,10 @@ export function registerUnverifiedDefinitionRecoveryTests({
         expect(recorded?.origin.nextAction).toContain(
           "Your Gateway is still serving 2.0.0; nothing to restore.",
         );
-        expect(recorded?.origin.nextAction).toContain("then run `aurotrone update` again.");
+        expect(recorded?.origin.nextAction).toContain("then run `max update` again.");
         expect(recorded?.origin.nextAction).not.toContain("stop the Gateway");
       } else {
-        expect(recorded?.origin.nextAction).toContain("aurotrone update repair");
+        expect(recorded?.origin.nextAction).toContain("max update repair");
       }
       expect(recorded?.origin.nextAction).not.toMatch(/keep the gateway stopped/i);
       expect([
@@ -353,7 +353,7 @@ export function registerUnverifiedDefinitionRecoveryTests({
         status: "not-attempted",
         reason: migrated,
       });
-      expect(recorded?.origin.nextAction).toContain("aurotrone update repair");
+      expect(recorded?.origin.nextAction).toContain("max update repair");
       expect(recorded?.origin.nextAction).not.toContain("data at risk");
     },
   );
@@ -454,7 +454,7 @@ export function registerUnverifiedDefinitionRecoveryTests({
       await fs.writeFile(path.join(root, "dist/index.js"), "export {};\n");
       await fs.writeFile(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: mocks.version }),
+        JSON.stringify({ name: "max", version: mocks.version }),
       );
       params.root = root;
       params.result = {
@@ -470,7 +470,7 @@ export function registerUnverifiedDefinitionRecoveryTests({
       };
       if (producer !== "finalization") {
         const inspect = vi.spyOn(stateSchemas, "readUpdateStateSchemaVersions");
-        const database = path.join(env!.AUROTRONE_STATE_DIR!, "state/aurotrone.sqlite");
+        const database = path.join(env!.MAX_STATE_DIR!, "state/max.sqlite");
         inspect.mockResolvedValue([{ path: database, userVersion: 2 }]);
         if (producer === "inspection") {
           inspect.mockRejectedValue(new Error("Cannot inspect migrated state"));

@@ -2,9 +2,9 @@ import {
   hasNonEmptyString,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeSortedUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/string-coerce";
+import { normalizeSortedUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import type { NodePairingPendingRequest, PairedDeviceNode } from "../infra/device-pairing-node.js";
 import { projectNodePairing } from "../infra/device-pairing-node.records.js";
 import type { DevicePairingNodeSnapshot } from "../infra/device-pairing-read.types.js";
@@ -299,7 +299,7 @@ export async function readKnownNodeCatalog(
 
 export function withSshNodes(
   nodes: readonly NodeListNode[],
-  config: AurotroneConfig,
+  config: MaxConfig,
   ssh = config.gateway?.nodes?.ssh,
 ) {
   if (!ssh) {

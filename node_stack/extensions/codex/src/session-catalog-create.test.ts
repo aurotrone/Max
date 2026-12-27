@@ -1,8 +1,8 @@
 import {
   resolveAllowedModelRef,
   resolveDefaultModelForAgent,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveCodexCatalogCreateSession } from "./session-catalog-create.js";
 
@@ -42,7 +42,7 @@ describe("resolveCodexCatalogCreateSession", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(resolveCodexCatalogCreateSession(modelConfig, config, "main")).toEqual({
       model: "openai/gpt-6-astra",

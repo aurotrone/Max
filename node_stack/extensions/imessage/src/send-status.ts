@@ -1,4 +1,4 @@
-import type { ChannelGatewayContextV2 } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelGatewayContextV2 } from "max/plugin-sdk/channel-contract";
 import { normalizeIMessageAutomationError } from "./process-diagnostics.js";
 import { getOptionalIMessageRuntime } from "./runtime.js";
 

@@ -7,8 +7,8 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/e2e/lib/bun-global-install/ai-candidate.sh"
-PACKAGE_TGZ="${AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ:?set AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ}"
-ARTIFACT_DIR="${AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun-only.XXXXXX")}"
+PACKAGE_TGZ="${MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ:?set MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ}"
+ARTIFACT_DIR="${MAX_BUN_ONLY_SMOKE_ARTIFACT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/max-bun-only.XXXXXX")}"
 mkdir -p "$ARTIFACT_DIR"
 ARTIFACT_DIR="$(cd "$ARTIFACT_DIR" && pwd)"
 echo "Bun-only smoke artifacts: $ARTIFACT_DIR"
@@ -21,13 +21,13 @@ cd "$ROOT_DIR"
 mkdir -p "$ARTIFACT_DIR/pack"
 prepare_ai_candidate "$PACKAGE_TGZ" "$ARTIFACT_DIR/pack"
 if [[ "$REQUIRED_REGISTRY_PACKAGES" != '[]' ]]; then
-  echo 'Bun-only smoke requires a candidate containing bundled @aurotrone/ai.' >&2
+  echo 'Bun-only smoke requires a candidate containing bundled @max/ai.' >&2
   exit 1
 fi
 printf '' >"$ARTIFACT_DIR/sentinel-ledger.jsonl"
 "$BUN_BIN" "$ROOT_DIR/scripts/e2e/lib/bun-only-runtime/sentinel.mjs" \
   "$ARTIFACT_DIR/sentinel-bin" "$ARTIFACT_DIR/sentinel-ledger.jsonl"
-if [[ "${AUROTRONE_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE:-0}" == 1 ]]; then
+if [[ "${MAX_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE:-0}" == 1 ]]; then
   command -v unshare setpriv >/dev/null
 fi
 summary_env=()
@@ -39,11 +39,11 @@ harness_command=(env -i \
   "${summary_env[@]}" \
   PATH="$(dirname "$BUN_BIN"):/usr/sbin:/usr/bin:/sbin:/bin" \
   BUN_BIN="$BUN_BIN" \
-  AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ="$PACKAGE_TGZ" \
-  AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR="$ARTIFACT_DIR" \
-  AUROTRONE_BUN_ONLY_SMOKE_AI_PACKAGE_TGZ="$AI_PACKAGE_TGZ" \
+  MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ="$PACKAGE_TGZ" \
+  MAX_BUN_ONLY_SMOKE_ARTIFACT_DIR="$ARTIFACT_DIR" \
+  MAX_BUN_ONLY_SMOKE_AI_PACKAGE_TGZ="$AI_PACKAGE_TGZ" \
   "$BUN_BIN" "$ROOT_DIR/scripts/e2e/lib/bun-only-runtime/harness.mjs")
-if [[ "${AUROTRONE_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE:-0}" == 1 ]]; then
+if [[ "${MAX_BUN_ONLY_SMOKE_HIDE_SYSTEM_NODE:-0}" == 1 ]]; then
   exec sudo -n unshare --mount --propagation private -- bash -c '
     set -euo pipefail
     invoking_uid=$1

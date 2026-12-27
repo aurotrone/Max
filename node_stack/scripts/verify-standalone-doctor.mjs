@@ -24,7 +24,7 @@ try {
   const runtime = path.join(root, "runtime");
   execFileSync("/bin/cp", ["-cR", fs.realpathSync(source), runtime]);
   const manifest = JSON.parse(fs.readFileSync(path.join(runtime, "manifest.json"), "utf8"));
-  const executable = path.join(runtime, "aurotrone");
+  const executable = path.join(runtime, "max");
   const sandbox = path.join(root, "doctor.sb");
   fs.writeFileSync(
     sandbox,
@@ -61,7 +61,7 @@ ${
   );
   const workspace = path.join(root, "workspace");
   fs.mkdirSync(workspace);
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   fs.writeFileSync(
     config,
     JSON.stringify({
@@ -81,8 +81,8 @@ ${
     CFFIXED_USER_HOME: root,
     TMPDIR: root,
     PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: config,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: config,
   };
   const prefix = [
     "-D",
@@ -166,7 +166,7 @@ ${
   console.log(
     JSON.stringify({
       mode: manifest.mode,
-      commit: manifest.aurotrone.commit,
+      commit: manifest.max.commit,
       profile,
       denyLocalIpc,
       results,

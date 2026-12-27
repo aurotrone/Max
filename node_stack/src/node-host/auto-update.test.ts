@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
 import type { PreparedNodeRuntimeUpdate } from "./auto-update-install.js";
 import { pruneNodeRuntimeReleases, startNodeHostAutoUpdate } from "./auto-update.js";
 import { useNodeUpdateRuntime } from "./auto-update.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  config: {} as AurotroneConfig,
+  config: {} as MaxConfig,
   readConfig: vi.fn(),
   lstat: vi.fn(),
   packageRoot: vi.fn(),
@@ -34,8 +34,8 @@ vi.mock("../config/io.js", () => ({
   createConfigIO: () => ({ readConfigFileSnapshot: mocks.readConfig }),
 }));
 vi.mock("../config/paths.js", () => ({ resolveStateDir: () => "/synthetic-node-state" }));
-vi.mock("../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRoot: mocks.packageRoot,
+vi.mock("../infra/max-root.js", () => ({
+  resolveMaxPackageRoot: mocks.packageRoot,
 }));
 vi.mock("../infra/update-check.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/update-check.js")>()),
@@ -61,7 +61,7 @@ const candidate: PreparedNodeRuntimeUpdate = {
   version: "2026.9.18",
   runtimeRoot: "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity",
   packageRoot:
-    "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity/lib/node_modules/aurotrone",
+    "/synthetic-node-state/node-runtime/releases/2026.9.18-integrity/lib/node_modules/max",
   integrity: "sha512-synthetic-fixture",
 };
 const controllers: Array<ReturnType<typeof startNodeHostAutoUpdate>> = [];
@@ -128,8 +128,8 @@ function holdStage(stage: "download" | "preflight" | "idle", host: ReturnType<ty
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-09-18T12:00:00Z"));
-  vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", "");
-  vi.stubEnv("AUROTRONE_NO_RESPAWN", "");
+  vi.stubEnv("MAX_NO_AUTO_UPDATE", "");
+  vi.stubEnv("MAX_NO_RESPAWN", "");
   vi.resetAllMocks();
   mocks.config = {};
   mocks.readConfig.mockImplementation(async () => ({
@@ -137,7 +137,7 @@ beforeEach(() => {
     config: mocks.config,
   }));
   mocks.launcherChild.mockReturnValue(true);
-  mocks.packageRoot.mockResolvedValue("/synthetic-installed-aurotrone");
+  mocks.packageRoot.mockResolvedValue("/synthetic-installed-max");
   mocks.installKind.mockResolvedValue("package");
   mocks.discover.mockResolvedValue({ tag: "latest", version: candidate.version });
   mocks.lstat.mockRejectedValue(
@@ -192,7 +192,7 @@ describe("node auto-update controller", () => {
     ["startup check setting", true, "package", { update: { checkOnStart: false } }],
     ["dev channel", true, "package", { update: { channel: "dev" } }],
     ["extended-stable channel", true, "package", { update: { channel: "extended-stable" } }],
-  ] satisfies [string, boolean, string, AurotroneConfig][])(
+  ] satisfies [string, boolean, string, MaxConfig][])(
     "does not schedule updates for %s",
     async (_label, launcher, kind, config) => {
       mocks.launcherChild.mockReturnValue(launcher);
@@ -363,7 +363,7 @@ describe("node runtime release retention", () => {
       name.endsWith("-x") ? `${name.slice(0, -2)}-${hash}-${randomUUID()}` : `${name}-${hash}`,
     );
     for (const name of names) {
-      await fs.mkdir(path.join(releaseDir, name, "lib", "node_modules", "aurotrone"), {
+      await fs.mkdir(path.join(releaseDir, name, "lib", "node_modules", "max"), {
         recursive: true,
       });
     }
@@ -374,7 +374,7 @@ describe("node runtime release retention", () => {
     await link(`2026.9.18-${hash}`, "current");
     await link(`2026.8.1-${hash}`, "current.previous");
 
-    const running = path.join(releaseDir, `2026.9.17-${hash}`, "lib", "node_modules", "aurotrone");
+    const running = path.join(releaseDir, `2026.9.17-${hash}`, "lib", "node_modules", "max");
     expect((await pruneNodeRuntimeReleases(stateDir, running)).toSorted(byName)).toEqual(
       names.filter((_, index) => [0, 2, 3, 4].includes(index)).toSorted(byName),
     );

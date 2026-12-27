@@ -5,8 +5,8 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SkillResourceDelivery } from "../../../packages/gateway-protocol/src/schema/skill-resources.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import * as temporaryRoot from "../../infra/tmp-max-dir.js";
 import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
 import { prepareSkillBundle } from "../library/bundle.js";
@@ -47,7 +47,7 @@ async function writeSkill(name: string, content = markdown) {
   await fs.writeFile(path.join(directory, "SKILL.md"), content);
   return directory;
 }
-async function loadSnapshot(config?: AurotroneConfig) {
+async function loadSnapshot(config?: MaxConfig) {
   const entries = loadWorkspaceSkills(workspace, { workspaceOnly: true });
   return await buildSkillSnapshot(workspace, { entries, config });
 }
@@ -60,7 +60,7 @@ async function materialize(
   return resource;
 }
 const privateInputs = (prefix: string) =>
-  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temps.make(prefix));
+  vi.spyOn(temporaryRoot, "resolvePreferredMaxTmpDir").mockReturnValue(temps.make(prefix));
 const invalidBundle = (message: string | RegExp) => ({
   code: "INVALID_BUNDLE",
   message:
@@ -496,9 +496,9 @@ it
 );
 
 it.runIf(process.platform !== "win32").each([
-  ["bundled", "aurotrone-bundled"],
-  ["custodian", "aurotrone-custodian"],
-  ["bundled-plugin", "aurotrone-extra"],
+  ["bundled", "max-bundled"],
+  ["custodian", "max-custodian"],
+  ["bundled-plugin", "max-extra"],
 ] as const)(
   "delivers hardlinked %s skill resources with exact bytes and permissions",
   async (kind, source) => {
@@ -512,7 +512,7 @@ it.runIf(process.platform !== "win32").each([
     await fs.link(path.join(packageDir, "check.sh"), path.join(directory, "scripts/check.sh"));
     let baseDir = directory;
     if (kind === "bundled-plugin") {
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", packageDir);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", packageDir);
       baseDir = path.join(workspace, "plugin-skills", "shipped");
       await fs.mkdir(path.dirname(baseDir), { recursive: true });
       await fs.symlink(directory, baseDir);
@@ -538,10 +538,10 @@ it.runIf(process.platform !== "win32").each(["root", "file"] as const)(
   async (kind) => {
     const directory = await writeSkill("linked");
     const packageDir = temps.make("skill-package-");
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", packageDir);
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", packageDir);
     const entries = loadWorkspaceSkills(workspace, { workspaceOnly: true });
     const skill = entries[0]!.skill;
-    skill.source = "aurotrone-extra";
+    skill.source = "max-extra";
     if (kind === "root") {
       const alias = path.join(packageDir, "linked");
       await fs.symlink(directory, alias);
@@ -549,7 +549,7 @@ it.runIf(process.platform !== "win32").each(["root", "file"] as const)(
       skill.filePath = path.join(alias, "SKILL.md");
       await fs.link(skill.filePath, path.join(workspace, "cached.md"));
     } else {
-      vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", directory);
+      vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", directory);
       await fs.writeFile(path.join(workspace, "outside.txt"), "outside");
       await fs.symlink(path.join(workspace, "outside.txt"), path.join(directory, "alias.txt"));
     }

@@ -25,7 +25,7 @@ function required(name) {
 }
 
 function artifact(name) {
-  return path.join(required("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
+  return path.join(required("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT"), name);
 }
 
 function writeJson(name, data) {
@@ -44,16 +44,16 @@ function assessEligibility(candidateTarball) {
     process.stdout.write("0\n");
     return;
   }
-  const registryRoot = required("AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR");
+  const registryRoot = required("MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR");
   const registry = readJson(path.join(registryRoot, "prepublish-plugin-registry.json"));
-  const codex = registry.packages.find((entry) => entry.name === "@aurotrone/codex");
+  const codex = registry.packages.find((entry) => entry.name === "@max/codex");
   assert(codex, "retirement candidate omitted its Codex companion archive");
   assert.equal(codex.version, candidate.packageJson.version);
   assert.equal(path.basename(codex.tarball), codex.tarball);
   const archive = path.join(registryRoot, codex.tarball);
   assert.equal(createHash("sha256").update(fs.readFileSync(archive)).digest("hex"), codex.sha256);
   const manifest = JSON.parse(
-    execFileSync("tar", ["-xOf", archive, "package/aurotrone.plugin.json"], { encoding: "utf8" }),
+    execFileSync("tar", ["-xOf", archive, "package/max.plugin.json"], { encoding: "utf8" }),
   );
   assert(
     manifest.doctorContract?.stateMigrations?.some(
@@ -73,7 +73,7 @@ function assessEligibility(candidateTarball) {
 }
 
 function cli(args, label) {
-  const result = spawnSync("aurotrone", args, {
+  const result = spawnSync("max", args, {
     encoding: "utf8",
     timeout: 120_000,
     maxBuffer: 8 * 1024 * 1024,
@@ -87,7 +87,7 @@ function cli(args, label) {
 function rpc(method, params, label = method) {
   if (!gatewayAddressArgs) {
     const help = cli(["gateway", "call", "--help"], "gateway-call-help");
-    const url = `ws://127.0.0.1:${readTcpPortEnv("AUROTRONE_GATEWAY_PORT", 18789)}`;
+    const url = `ws://127.0.0.1:${readTcpPortEnv("MAX_GATEWAY_PORT", 18789)}`;
     gatewayAddressArgs = help.includes("--expect-url")
       ? ["--expect-url", url]
       : ["--url", url, "--token", required("GATEWAY_AUTH_TOKEN_REF")];
@@ -145,7 +145,7 @@ function runParent(phase, wait = true) {
 }
 
 function snapshot() {
-  const databasePath = path.join(required("AUROTRONE_STATE_DIR"), "state", "aurotrone.sqlite");
+  const databasePath = path.join(required("MAX_STATE_DIR"), "state", "max.sqlite");
   return readDatabase(databasePath, (db) => {
     const tasks = db
       .prepare(
@@ -176,7 +176,7 @@ function captureInventory(stage) {
   const fingerprint = (value) => createHash("sha256").update(value).digest("hex");
   try {
     const baseline = readJson(artifact("native-assignment-baseline.json"));
-    readDatabase(path.join(required("AUROTRONE_STATE_DIR"), "state", "aurotrone.sqlite"), (db) => {
+    readDatabase(path.join(required("MAX_STATE_DIR"), "state", "max.sqlite"), (db) => {
       const row = db
         .prepare(
           "SELECT value_json FROM plugin_state_entries WHERE plugin_id = 'codex' AND namespace = 'app-server-thread-bindings' AND entry_key = ?",
@@ -228,11 +228,11 @@ function captureInventory(stage) {
     });
     readDatabase(
       path.join(
-        required("AUROTRONE_STATE_DIR"),
+        required("MAX_STATE_DIR"),
         "agents",
         "native-proof",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       ),
       (sessions) => {
         const row = sessions
@@ -465,9 +465,9 @@ function history(label, retained) {
       content: message.content,
       timestamp: message.timestamp,
       idempotencyKey: message.idempotencyKey,
-      id: message["__aurotrone"]?.id,
-      mirrorIdentity: message["__aurotrone"]?.mirrorIdentity,
-      runId: message["__aurotrone"]?.runId,
+      id: message["__max"]?.id,
+      mirrorIdentity: message["__max"]?.mirrorIdentity,
+      runId: message["__max"]?.runId,
     });
     assert.deepEqual(
       result.messages.slice(0, retained.messages.length).map(stableMessage),
@@ -488,12 +488,12 @@ async function seed() {
     return value;
   });
   const coreVersion = cli(["--version"], "baseline-version").trim();
-  assert.match(coreVersion, /^Aurotrone 2026\.9\.4(?:\s|$)/u);
+  assert.match(coreVersion, /^Max 2026\.9\.4(?:\s|$)/u);
   const record = readPluginInstallRecords().codex;
   assert.equal(record?.source, "npm", "native writer plugin was not the published npm package");
   const installPath = record.installPath.replace(/^~(?=$|\/)/u, required("HOME"));
   const plugin = readJson(path.join(installPath, "package.json"));
-  assert.equal(plugin.name, "@aurotrone/codex");
+  assert.equal(plugin.name, "@max/codex");
   assert.equal(plugin.version, "2026.9.4");
   const integrity = record.integrity ?? record.npmIntegrity;
   assert(
@@ -518,7 +518,7 @@ async function seed() {
 function configure() {
   setPhase("seed-history");
   const ready = readJson(artifact("native-assignment-ready.json"));
-  const config = readJson(required("AUROTRONE_CONFIG_PATH"));
+  const config = readJson(required("MAX_CONFIG_PATH"));
   const set = (key, value) =>
     cli(["config", "set", key, JSON.stringify(value), "--strict-json"], `configure-${key}`);
   set("plugins.entries.codex", {
@@ -538,7 +538,7 @@ function configure() {
       "add",
       "native-proof",
       "--workspace",
-      path.join(required("AUROTRONE_TEST_WORKSPACE_DIR"), "native-proof"),
+      path.join(required("MAX_TEST_WORKSPACE_DIR"), "native-proof"),
       "--model",
       MODEL,
       "--non-interactive",
@@ -547,7 +547,7 @@ function configure() {
     "configure-native-agent",
   );
   set("agents.entries.native-proof.tools.exec.mode", "full");
-  const configured = readJson(required("AUROTRONE_CONFIG_PATH"));
+  const configured = readJson(required("MAX_CONFIG_PATH"));
   if (
     config.agents?.defaults?.systemAgent === undefined &&
     configured.agents?.defaults?.systemAgent !== undefined

@@ -1,4 +1,4 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { createEffect, onCleanup } from "solid-js";
 import type { SessionsListResult } from "../api/types.ts";
 import { readBootRecordProfileId } from "../app/boot-record.ts";

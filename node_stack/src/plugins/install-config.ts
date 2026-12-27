@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import type { PluginsInstallParams } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
-import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigValidationIssue, MaxConfig } from "../config/types.max.js";
 import { tryReadJsonSync } from "../infra/json-files.js";
 import { parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";
 import { resolveUserPath } from "../utils.js";
@@ -104,11 +104,11 @@ function isAllowedPluginRecoveryIssue(
 }
 
 function removeOwnedMissingPluginLoadPaths(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   issues: readonly ConfigValidationIssue[],
   ownedLoadPaths: ReadonlySet<string>,
   env: NodeJS.ProcessEnv,
-): AurotroneConfig {
+): MaxConfig {
   const missingPaths = new Set<string>();
   for (const issue of issues) {
     const missingPath = extractMissingPluginLoadPath(issue);
@@ -143,7 +143,7 @@ function removeOwnedMissingPluginLoadPaths(
 }
 
 async function resolveRequestedPluginInstallPaths(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   issues: readonly ConfigValidationIssue[],
   request: PluginInstallRequestContext,
   env: NodeJS.ProcessEnv,
@@ -183,16 +183,16 @@ async function resolveRequestedPluginInstallPaths(
 async function recoverPluginInstallConfig(
   request: PluginInstallRequestContext,
   snapshot: Awaited<ReturnType<typeof readConfigFileSnapshotForWrite>>["snapshot"],
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   if (resolvePluginInstallInvalidConfigPolicy(request) !== "allow-plugin-recovery") {
     throw new PluginInstallConfigError(
-      "Config invalid; run `aurotrone doctor --fix` before installing plugins.",
+      "Config invalid; run `max doctor --fix` before installing plugins.",
     );
   }
   const parsed = snapshot.parsed ?? {};
   if (!snapshot.exists || Object.keys(parsed).length === 0) {
     throw new PluginInstallConfigError(
-      "Config file could not be parsed; run `aurotrone doctor` to repair it.",
+      "Config file could not be parsed; run `max doctor` to repair it.",
     );
   }
   const ownedLoadPaths = await resolveRequestedPluginInstallPaths(
@@ -208,7 +208,7 @@ async function recoverPluginInstallConfig(
   ) {
     const pluginLabel = request.bundledPluginId ?? "the requested plugin";
     throw new PluginInstallConfigError(
-      `Config invalid outside the plugin recovery path for ${pluginLabel}; run \`aurotrone doctor --fix\` before reinstalling it.`,
+      `Config invalid outside the plugin recovery path for ${pluginLabel}; run \`max doctor --fix\` before reinstalling it.`,
     );
   }
   if (
@@ -216,7 +216,7 @@ async function recoverPluginInstallConfig(
     !supportsInstallConfigSingleTopLevelIncludeShape(isRecord(parsed) ? parsed.plugins : undefined)
   ) {
     throw new PluginInstallConfigError(
-      "Config plugin recovery uses an unsupported $include shape; use a single-file top-level plugins include or run `aurotrone doctor --fix` before reinstalling it.",
+      "Config plugin recovery uses an unsupported $include shape; use a single-file top-level plugins include or run `max doctor --fix` before reinstalling it.",
     );
   }
   return removeOwnedMissingPluginLoadPaths(
@@ -284,7 +284,7 @@ function readPluginInstallRecoveryMetadata(rootDir: string): {
   const manifest = loadPluginManifest(rootDir, false);
   const pluginId = manifest.ok ? manifest.manifest.id : undefined;
   const parsed = tryReadJsonSync<{
-    aurotrone?: {
+    max?: {
       install?: {
         allowInvalidConfigRecovery?: boolean;
       };
@@ -292,7 +292,7 @@ function readPluginInstallRecoveryMetadata(rootDir: string): {
   }>(packageJsonPath);
   return {
     ...(pluginId ? { pluginId } : {}),
-    allowInvalidConfigRecovery: parsed?.aurotrone?.install?.allowInvalidConfigRecovery === true,
+    allowInvalidConfigRecovery: parsed?.max?.install?.allowInvalidConfigRecovery === true,
   };
 }
 

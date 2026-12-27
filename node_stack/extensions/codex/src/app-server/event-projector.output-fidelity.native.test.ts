@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { requireArray, requireRecord } from "./event-projector.test-harness.js";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
@@ -24,7 +24,7 @@ it(
     const tempDirs = useAutoCleanupTempDirTracker(context.onTestFinished);
     const root = await fs.realpath(tempDirs.make("codex-output-fidelity-"));
     const native = await createCodexNativeTestState(root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("HOME", native.env.HOME);
     vi.stubEnv("CODEX_HOME", native.codexHome);
     const source = " \n" + "source transcript line\n".repeat(2_000).slice(0, 34_762) + "\n ";

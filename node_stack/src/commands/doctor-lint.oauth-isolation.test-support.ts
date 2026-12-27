@@ -5,11 +5,11 @@ import { saveMcpOAuthAccessTokenForTest } from "../agents/mcp-oauth.test-support
 import type { HealthCheck } from "../flows/health-checks.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { RuntimeEnv } from "../runtime.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { snapshotDoctorLintSqliteFamily } from "./doctor-lint.test-support.js";
 
@@ -17,12 +17,12 @@ export async function verifyDoctorLintOAuthStateIsolation(
   runtime: RuntimeEnv,
   installHealthChecks: (checks: HealthCheck[]) => void,
 ): Promise<void> {
-  await withAurotroneTestState({ prefix: "doctor-lint-oauth-" }, async (state) => {
+  await withMaxTestState({ prefix: "doctor-lint-oauth-" }, async (state) => {
     await state.writeConfig({});
     const identity = operatorMcpOAuthIdentity("oauth-proof", "https://mcp.example.test/rpc");
     await saveMcpOAuthAccessTokenForTest(identity, "stored-inspection-token-not-real");
-    const databasePath = resolveAurotroneStateSqlitePath(state.env);
-    await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    const databasePath = resolveMaxStateSqlitePath(state.env);
+    await closeMaxStateDatabaseByPathAsync(databasePath);
     const lock = openNodeSqliteDatabase(databasePath);
     try {
       lock.exec("BEGIN IMMEDIATE; ROLLBACK");
@@ -72,7 +72,7 @@ export async function verifyDoctorLintOAuthStateIsolation(
         lock.exec("ROLLBACK");
       }
       lock.close();
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     }
   });
 }
@@ -81,8 +81,8 @@ async function withDoctorLintOAuthWorker<T>(
   sourceDatabasePath: string,
   inspect: () => Promise<T>,
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext();
-  expect(context.admission.databasePath).toBe(resolveAurotroneStateSqlitePath(process.env));
+  const context = captureMaxStateWorkerContext();
+  expect(context.admission.databasePath).toBe(resolveMaxStateSqlitePath(process.env));
   expect(context.admission.databasePath).not.toBe(sourceDatabasePath);
-  return await runAurotroneStateWorkerOperation(context, inspect);
+  return await runMaxStateWorkerOperation(context, inspect);
 }

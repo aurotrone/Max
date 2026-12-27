@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NormalizedChromeMcpProfileOptions } from "./chrome-mcp-contracts.js";
 import { withChromeMcpLease } from "./chrome-mcp-routing.js";
@@ -9,13 +9,13 @@ import { closeChromeMcpSession, getChromeMcpPid } from "./chrome-mcp-session.js"
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn<(message: string) => void>() }));
 
-vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>()),
+vi.mock("max/plugin-sdk/logging-core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/logging-core")>()),
   createSubsystemLogger: () => ({ child: () => ({ warn }) }),
 }));
 
 describe("Chrome MCP subprocess startup diagnostics", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let profileName: string;
   let homeDir: string;
   let options: NormalizedChromeMcpProfileOptions;
@@ -30,7 +30,7 @@ describe("Chrome MCP subprocess startup diagnostics", () => {
   beforeEach(async () => {
     warn.mockClear();
     ownsDescendant = false;
-    state = await createAurotroneTestState({ prefix: "chrome-mcp-startup-" });
+    state = await createMaxTestState({ prefix: "chrome-mcp-startup-" });
     await state.writeConfig({ logging: { redactSensitive: "off" } });
     homeDir = os.homedir();
     profileName = path.join(homeDir, "profiles", "fixture-profile");

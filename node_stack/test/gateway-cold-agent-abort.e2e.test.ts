@@ -52,9 +52,9 @@ it(
             name: "cold-agent-abort",
             config,
             env: {
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-              AUROTRONE_SKIP_PROVIDERS: undefined,
-              AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_SKIP_PROVIDERS: undefined,
+              MAX_TEST_MINIMAL_GATEWAY: undefined,
             },
           },
           async (client) => {

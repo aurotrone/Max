@@ -2,13 +2,13 @@ import {
   compileAllowlist,
   resolveCompiledAllowlistMatch,
   type AllowlistMatch,
-} from "aurotrone/plugin-sdk/allow-from";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/allow-from";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   normalizeHyphenSlug,
   normalizeStringEntriesLower,
-} from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/string-normalization-runtime";
 import { parseSlackTarget } from "../target-parsing.js";
 
 const SLACK_SLUG_CACHE_MAX = 512;

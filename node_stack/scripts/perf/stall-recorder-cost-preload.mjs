@@ -80,7 +80,7 @@ if (interruptMode !== null) {
         const beat = Atomics.load(heartbeat, 0);
         row.captureRequest = Number(
           parameters?.expression?.startsWith(
-            'globalThis[Symbol.for("aurotrone.stallFlightRecorder.capture")]?.(',
+            'globalThis[Symbol.for("max.stallFlightRecorder.capture")]?.(',
           ) ?? false,
         );
         try {
@@ -272,7 +272,7 @@ if (isMainThread) {
   }
   setInterval(sample, 60_000).unref();
   process.on("message", (message) => {
-    if (message?.channel !== "aurotrone-gateway-bench-profile") {
+    if (message?.channel !== "max-gateway-bench-profile") {
       return;
     }
     if ((message.kind === "cpu" || message.kind === "heap") && message.action === "start") {

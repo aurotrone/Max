@@ -139,7 +139,7 @@ it("loads dictation and Talk relay errors only with their owners", async () => {
   registerChatComposerEnglish();
   expect(manager.t(dictationKey)).toBe("Dictation can’t use the Gateway’s audio format.");
   expect(manager.t(relayKey)).toBe(
-    "Talk ended because Aurotrone couldn’t tell which reply the audio belonged to.",
+    "Talk ended because Max couldn’t tell which reply the audio belonged to.",
   );
   expect(manager.t("chat.composer.dictationInterruptedRecovery")).toBe("Text kept in your draft.");
   expect(en.chat.composer).toBe(composer);
@@ -366,7 +366,7 @@ it.each([false, true])(
     registerTemplateCreatorEnglish();
     expect(manager.t("templatesDraft.title")).toBe("Create template");
     expect(manager.t("templatesDraft.sendFailed")).toBe(
-      "Aurotrone created a private draft but couldn’t confirm the request to start creating the Template. Select Retry to request a new draft.",
+      "Max created a private draft but couldn’t confirm the request to start creating the Template. Select Retry to request a new draft.",
     );
     expect(manager.t("templatesDraft.reviewTitle")).toBe("Vorlage prüfen");
     expect(manager.t("agentsHome.pinnedAgents")).toBe("Angeheftete Agenten");

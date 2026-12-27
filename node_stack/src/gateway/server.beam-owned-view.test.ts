@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { registerTestPlugin } from "aurotrone/plugin-sdk/plugin-test-contracts";
+import { expectDefined } from "@max/normalization-core/expect";
+import { createPluginStateKeyedStoreV2ForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { registerTestPlugin } from "max/plugin-sdk/plugin-test-contracts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import type {
   SessionsCatalogListResult,
@@ -16,7 +16,7 @@ import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import { loadAurotronePluginsAsync } from "../plugins/loader.js";
+import { loadMaxPluginsAsync } from "../plugins/loader.js";
 import { projectPluginContributions } from "../plugins/registry-contributions.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
@@ -106,12 +106,12 @@ test("HTTP Visitor publications are privately readable by their initial publishe
       });
     },
   });
-  const registry = await loadAurotronePluginsAsync({
+  const registry = await loadMaxPluginsAsync({
     config: fixture.config,
     env: {
       ...process.env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
     },
     onlyPluginIds: ["beam"],
     preferBuiltPluginArtifacts: false,
@@ -183,7 +183,7 @@ test("HTTP Visitor publications are privately readable by their initial publishe
         headers: {
           ...TRUSTED_BROWSER_HEADERS,
           "x-forwarded-user": name + "@example.test",
-          "x-aurotrone-scopes":
+          "x-max-scopes":
             name === "staff"
               ? "operator.write"
               : name === "reader"
@@ -462,12 +462,12 @@ test("preserves model admission and rolls back revoked owned Beam adoption", asy
       });
     },
   });
-  const registry = await loadAurotronePluginsAsync({
+  const registry = await loadMaxPluginsAsync({
     config,
     env: {
       ...process.env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(new URL("../../extensions/", import.meta.url)),
     },
     onlyPluginIds: ["beam"],
     preferBuiltPluginArtifacts: false,
@@ -555,7 +555,7 @@ test("preserves model admission and rolls back revoked owned Beam adoption", asy
             headers: {
               ...TRUSTED_BROWSER_HEADERS,
               "x-forwarded-user": "model-publisher@example.test",
-              "x-aurotrone-scopes": "operator.sessions.write",
+              "x-max-scopes": "operator.sessions.write",
               "content-type": "application/json",
             },
             body: JSON.stringify(body),

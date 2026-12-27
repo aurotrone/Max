@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import JSON5 from "json5";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   createTestRuntime,
@@ -49,7 +49,7 @@ function sourceMismatchConfig(
       secrets: {
         ...(options.defaults ? { defaults: { env: "shared" } } : {}),
         providers: {
-          shared: { source: "file", path: "/tmp/aurotrone-unused-secrets.json", mode: "json" },
+          shared: { source: "file", path: "/tmp/max-unused-secrets.json", mode: "json" },
         },
       },
     },
@@ -128,11 +128,11 @@ describe("config cli secrets integration", () => {
       await withConfig(JSON.stringify({ env: { vars } }), async ({ configPath }) => {
         for (const readPath of ["env", "env.vars", "env.vars.REDACTION_TEST_INLINE"]) {
           await run("get", readPath, "--json");
-          expect(logs.at(-1)).toContain("__AUROTRONE_REDACTED__");
+          expect(logs.at(-1)).toContain("__MAX_REDACTED__");
           expect(logs.at(-1)).not.toContain(vars.REDACTION_TEST_INLINE);
         }
         await run("get", "env.vars.REDACTION_TEST_INLINE");
-        expect(logs.at(-1)?.trim()).toBe("__AUROTRONE_REDACTED__");
+        expect(logs.at(-1)?.trim()).toBe("__MAX_REDACTED__");
         await run("get", "env.vars", "--json");
         const displayed = JSON.parse(logs.at(-1)!);
         await set(
@@ -148,11 +148,11 @@ describe("config cli secrets integration", () => {
   });
 
   it.each([
-    { name: "literal", token: "existing-gateway-token", redactedToken: "__AUROTRONE_REDACTED__" },
+    { name: "literal", token: "existing-gateway-token", redactedToken: "__MAX_REDACTED__" },
     {
       name: "store SecretRef",
-      token: { source: "store", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" } as const,
-      redactedToken: { source: "store", provider: "default", id: "__AUROTRONE_REDACTED__" },
+      token: { source: "store", provider: "default", id: "MAX_GATEWAY_TOKEN" } as const,
+      redactedToken: { source: "store", provider: "default", id: "__MAX_REDACTED__" },
     },
   ])(
     "preserves a $name credential in a redacted get/set round-trip",
@@ -160,7 +160,7 @@ describe("config cli secrets integration", () => {
       const gateway = { mode: "local", port: 18789, auth: { mode: "token", token } };
       await withConfig(JSON.stringify({ gateway }), async ({ configPath }) => {
         await run("get", "gateway", "--json");
-        const displayed = JSON.parse(logs.at(-1)!) as NonNullable<AurotroneConfig["gateway"]>;
+        const displayed = JSON.parse(logs.at(-1)!) as NonNullable<MaxConfig["gateway"]>;
         expect(displayed.auth?.token).toEqual(redactedToken);
 
         await set("gateway", JSON.stringify({ ...displayed, port: 19002 }), "--strict-json");
@@ -170,7 +170,7 @@ describe("config cli secrets integration", () => {
           port: 19002,
         });
         const before = read(configPath);
-        await set("gateway.auth.token", "__AUROTRONE_REDACTED__");
+        await set("gateway.auth.token", "__MAX_REDACTED__");
         expect(read(configPath)).toBe(before);
       });
     },
@@ -179,7 +179,7 @@ describe("config cli secrets integration", () => {
   it("rejects a redacted credential without an original value to preserve", async () => {
     const raw = '{"gateway":{"mode":"local","port":18789}}';
     await withConfig(raw, async ({ configPath }) => {
-      await reject(set("gateway.auth.token", "__AUROTRONE_REDACTED__"));
+      await reject(set("gateway.auth.token", "__MAX_REDACTED__"));
 
       expect(read(configPath)).toBe(raw);
       expect(errors.join("\n")).toContain("gateway.auth.token");
@@ -394,7 +394,7 @@ describe("config cli secrets integration", () => {
   });
 
   it("skips exec provider execution during dry-run by default", async () => {
-    await withExecDryRunConfigHarness("aurotrone-config-cli-int-exec-skip-", async (params) => {
+    await withExecDryRunConfigHarness("max-config-cli-int-exec-skip-", async (params) => {
       const before = read(params.configPath);
       await runConfigSet({
         cliOptions: {

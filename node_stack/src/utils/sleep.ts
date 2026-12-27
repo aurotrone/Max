@@ -1,5 +1,5 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { sleepWithAbort } from "@max/retry";
 import { createAbortError } from "../infra/abort-signal.js";
 
 export function sleep(ms: number, signal?: AbortSignal): Promise<void> {

@@ -9,8 +9,8 @@ import {
 } from "../memory-host-sdk/event-store.js";
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import * as pluginStateStore from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
   appendMemoryHostEvent,
   readMemoryHostEventRecords,
@@ -28,7 +28,7 @@ type EventReadOptions = Omit<
 
 async function eventFixture() {
   const workspaceDir = await createTempDir("memory-host-events-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: workspaceDir };
+  const env = { ...process.env, MAX_STATE_DIR: workspaceDir };
   const append = (event: string | Parameters<typeof appendMemoryHostEvent>[1]) =>
     appendMemoryHostEvent(workspaceDir, typeof event === "string" ? recall(event) : event, { env });
   const records = (options: EventReadOptions = {}) =>
@@ -68,7 +68,7 @@ afterEach(async () => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   setMaxMemoryHostEventsForTests(undefined);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -147,7 +147,7 @@ describe("memory host event journal helpers", () => {
   it("allocates unique sequences for concurrent appends and continues after reopen", async () => {
     const { append, stored } = await eventFixture();
     await Promise.all(Array.from({ length: 24 }, (_, index) => append(`event-${index + 1}`)));
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const entries = await stored();
     expect(entries.map((entry) => entry.value.sequence)).toEqual(
@@ -163,7 +163,7 @@ describe("memory host event journal helpers", () => {
     setMaxMemoryHostEventsForTests(1);
     await append("retained");
     const before = await stored();
-    const { db } = openAurotroneStateDatabase({ env });
+    const { db } = openMaxStateDatabase({ env });
     db.exec(`CREATE TRIGGER fail_memory_journal BEFORE INSERT ON plugin_state_entries
       WHEN NEW.namespace = 'memory-host.events'
       BEGIN SELECT RAISE(ABORT, 'injected journal write failure'); END`);
@@ -226,14 +226,14 @@ describe("memory host event journal helpers", () => {
 
 describe("createPersistentDedupe", () => {
   it("bounds non-finite persistent dedupe options", async () => {
-    const root = await createTempDir("aurotrone-dedupe-");
+    const root = await createTempDir("max-dedupe-");
     const dedupe = createPersistentDedupe({
       ttlMs: Number.NaN,
       memoryMaxSize: Number.NaN,
       pluginId: "test-persistent-dedupe",
       namespacePrefix: "test-bounds",
       stateMaxEntries: Number.NaN,
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, MAX_STATE_DIR: root },
     });
 
     const options = { namespace: "a", now: 100 };
@@ -246,14 +246,14 @@ describe("createPersistentDedupe", () => {
   });
 
   it("uses legacy JSON paths only as SQLite namespace identifiers", async () => {
-    const root = await createTempDir("aurotrone-legacy-dedupe-");
+    const root = await createTempDir("max-legacy-dedupe-");
     const legacyPath = path.join(root, "legacy.json");
     const dedupe = createPersistentDedupe({
       ttlMs: 10_000,
       memoryMaxSize: 100,
       fileMaxEntries: 1000,
       resolveFilePath: () => legacyPath,
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, MAX_STATE_DIR: root },
     });
 
     expect(await dedupe.checkAndRecord("sqlite-only", { namespace: "x" })).toBe(true);

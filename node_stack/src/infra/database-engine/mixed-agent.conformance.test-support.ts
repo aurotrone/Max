@@ -7,13 +7,13 @@ import { afterAll, beforeAll, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
-import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../../state/max-agent-db-lifecycle.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import type { DatabaseEngineId } from "./types.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 export const mixedAgentConnection = typeof configured === "string" ? configured : undefined;
 export const mixedAgentPairs = [
   { stateEngine: "sqlite", agentEngine: "sqlite" },
@@ -28,7 +28,7 @@ export function useMixedAgentPair(stateEngine: DatabaseEngineId, agentEngine: Da
   const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       try {
-        withEngineStoreAdmission(() => closeAurotroneAgentDatabases(root));
+        withEngineStoreAdmission(() => closeMaxAgentDatabases(root));
         await cleanupSessionStateForTest({ stateDir: root });
         if (mixedAgentConnection) {
           const client = new Client({ connectionString: mixedAgentConnection });
@@ -55,10 +55,10 @@ export function useMixedAgentPair(stateEngine: DatabaseEngineId, agentEngine: Da
   );
   beforeAll(async () => {
     root = dirs.make("mixed-agent-pair-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
     fs.writeFileSync(
-      process.env.AUROTRONE_CONFIG_PATH!,
+      process.env.MAX_CONFIG_PATH!,
       JSON.stringify(
         stateEngine === "postgres" || agentEngine === "postgres"
           ? {
@@ -76,8 +76,8 @@ export function useMixedAgentPair(stateEngine: DatabaseEngineId, agentEngine: Da
     await installGatewayDatabaseEngine();
   });
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", root);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   });
   return {
     get root() {

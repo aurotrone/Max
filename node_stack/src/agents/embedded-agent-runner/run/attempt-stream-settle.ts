@@ -4,8 +4,8 @@ import {
   PROVIDER_MODEL_INPUT,
   PROVIDER_STATE_SCOPE,
   PROVIDER_STATE_SOURCE,
-} from "@aurotrone/ai/provider-types";
-import { isAnthropicServerToolClearingEnabled } from "@aurotrone/ai/transports";
+} from "@max/ai/provider-types";
+import { isAnthropicServerToolClearingEnabled } from "@max/ai/transports";
 import type { ModelCompatConfig } from "../../../config/zod-schema.model-compat.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { withGuardedFetchBeforeRequest } from "../../../infra/net/fetch-request-authority.js";
@@ -21,7 +21,7 @@ import {
 } from "../../../shared/tool-grant.js";
 import { resolveAdmittedRunActiveAssertion } from "../../admitted-run-context.js";
 import type { AgentRunAttemptFailureSource } from "../../agent-run-terminal-outcome.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
 import type { NativeWebSearchToolPolicyParams } from "../../codex-native-web-search-core.js";
 import type { subscribeEmbeddedAgentSession } from "../../embedded-agent-subscribe.js";
 import { resolveImageSanitizationLimits } from "../../image-sanitization.js";
@@ -325,7 +325,7 @@ export async function settleEmbeddedAttemptStream(input: {
           !attempt.abortSignal?.aborted
         ) {
           try {
-            await sessionManager.appendCustomEntryAsync("aurotrone:prompt-error", {
+            await sessionManager.appendCustomEntryAsync("max:prompt-error", {
               timestamp: Date.now(),
               runId: attempt.runId,
               sessionId: attempt.sessionId,
@@ -473,7 +473,7 @@ export async function prepareEmbeddedAttemptTransport(input: {
       ? resolveUltrafastFallback({
           config: attempt.config,
           model: policyModel,
-          runtimeId: AUROTRONE_AGENT_RUNTIME_ID,
+          runtimeId: MAX_AGENT_RUNTIME_ID,
           params: resolvedExtraParams,
           authMode: selectedAuth?.selectedAuthMode,
         })
@@ -678,7 +678,7 @@ export async function prepareEmbeddedAttemptTransport(input: {
         !input.abortSignal.aborted &&
         recordServiceTier({
           modelId: model.id,
-          runtimeId: "aurotrone",
+          runtimeId: "max",
           api: model.api,
           baseUrl: model.baseUrl,
           ...observation,
@@ -761,7 +761,7 @@ export async function prepareEmbeddedAttemptTransport(input: {
   // explicitly before turning the level into provider-specific request fields.
   const configuredStream = session.agent.streamFn;
   session.agent.streamFn = wrapApiKey((model, context, options) => {
-    const providerOptions = { ...options, aurotroneThinkingExplicit: attempt.thinkingExplicit };
+    const providerOptions = { ...options, maxThinkingExplicit: attempt.thinkingExplicit };
     return configuredStream(model, context, providerOptions);
   });
   return {

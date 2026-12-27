@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { useSqliteWorkerFault } from "../../../../test/helpers/sqlite-worker-fault.js";
@@ -13,7 +13,7 @@ import * as sessionEntryReadRuntime from "../../../config/sessions/session-entry
 import { createGatewayRequestContext } from "../../../gateway/server-request-context.js";
 import { makeContextParams } from "../../../gateway/server-request-context.test-support.js";
 import { bindGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { createTestCheckpoint } from "../../entered-gate.test-support.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { mutateRequesterSettleWakeBatch } from "../registry/subagent-registry-requester-wake-mutation.js";
@@ -49,7 +49,7 @@ it.each(["subagent-completion", "subagent-completion-notice"] as const)(
         agentId: "main",
         sessionKey: input.subagent.requesterSessionKey,
         sessionId: "notice-retry-requester",
-        storePath: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json"),
+        storePath: path.join(process.env.MAX_STATE_DIR!, "sessions.json"),
       };
       await replaceSessionEntry(scope, {
         sessionId: scope.sessionId,
@@ -115,7 +115,7 @@ it.each(["hidden status", "visible notice"] as const)(
         agentId: "main",
         sessionKey: input.subagent.requesterSessionKey,
         sessionId: "paused-requester",
-        storePath: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json"),
+        storePath: path.join(process.env.MAX_STATE_DIR!, "sessions.json"),
       };
       await replaceSessionEntry(scope, {
         sessionId: scope.sessionId,
@@ -152,7 +152,7 @@ it.each(["hidden status", "visible notice"] as const)(
           kind: "settle",
           outcome: { delivered: false, path: "none", error: "requester failed" },
         },
-        captureAurotroneStateWorkerContext(),
+        captureMaxStateWorkerContext(),
         {},
       );
       try {
@@ -208,7 +208,7 @@ it.each([
         agentId: "main",
         sessionKey: input.subagent.requesterSessionKey,
         sessionId: "original-requester",
-        storePath: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json"),
+        storePath: path.join(process.env.MAX_STATE_DIR!, "sessions.json"),
       };
       await replaceSessionEntry(scope, {
         sessionId: scope.sessionId,
@@ -244,7 +244,7 @@ it.each([
           kind: "settle",
           outcome: { delivered: false, path: "none", error: "requester failed" },
         },
-        captureAurotroneStateWorkerContext(),
+        captureMaxStateWorkerContext(),
         {},
       );
       try {
@@ -304,7 +304,7 @@ it.each(["run replaced", "run retired", "gateway revoked"] as const)(
         agentId: "main",
         sessionKey: input.subagent.requesterSessionKey,
         sessionId: "legacy-requester",
-        storePath: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json"),
+        storePath: path.join(process.env.MAX_STATE_DIR!, "sessions.json"),
       };
       await replaceSessionEntry(scope, {
         sessionId: scope.sessionId,

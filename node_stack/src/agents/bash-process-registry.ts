@@ -1,8 +1,8 @@
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { addAbortListener } from "node:events";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SessionEventTarget } from "../auto-reply/reply/session-event-contract.js";
 import type { QueuedOperatorRecoverySource } from "../gateway/operator-run-recovery-source.codec.js";
 import type { EventSessionRoutingPolicy } from "../infra/event-session-routing.js";
@@ -40,7 +40,7 @@ function clampTtl(value: number | undefined) {
   return clampWithDefault(value, DEFAULT_JOB_TTL_MS, MIN_JOB_TTL_MS, MAX_JOB_TTL_MS);
 }
 
-const defaultJobTtlMs = clampTtl(readEnvInt("AUROTRONE_BASH_JOB_TTL_MS", "PI_BASH_JOB_TTL_MS"));
+const defaultJobTtlMs = clampTtl(readEnvInt("MAX_BASH_JOB_TTL_MS", "PI_BASH_JOB_TTL_MS"));
 
 export function resolveProcessCleanupMs(value?: number): number {
   return value === undefined ? defaultJobTtlMs : clampTtl(value);
@@ -896,7 +896,7 @@ function resetProcessRegistryForTests() {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.bashProcessRegistryTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.bashProcessRegistryTestApi")] =
     { resetProcessRegistryForTests };
 }
 

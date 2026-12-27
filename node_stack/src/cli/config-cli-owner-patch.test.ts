@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveConfigPath } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { withDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { bindConfigOwner } from "./config-cli-owner-patch.js";
@@ -9,11 +9,11 @@ import { bindConfigOwner } from "./config-cli-owner-patch.js";
 let lastCommitted: unknown;
 
 async function commitThroughOwner(
-  change: { previous: AurotroneConfig; next: AurotroneConfig },
+  change: { previous: MaxConfig; next: MaxConfig },
   owner: { hash?: string; config?: unknown } = {},
   patchResponse: Record<string, unknown> = {},
 ) {
-  const env = { AUROTRONE_CONFIG_PATH: path.resolve("synthetic-owner", "aurotrone.json") };
+  const env = { MAX_CONFIG_PATH: path.resolve("synthetic-owner", "max.json") };
   const sent: Record<string, unknown>[] = [];
   const requestOwner = async <R>(method: string, params: Record<string, unknown>): Promise<R> => {
     if (method !== "config.get") {
@@ -47,12 +47,12 @@ describe("bindConfigOwner", () => {
   });
 
   it("sends only the change, with array replacement and deletion as explicit intent", async () => {
-    const previous: AurotroneConfig = {
+    const previous: MaxConfig = {
       gateway: { reload: { mode: "hybrid" }, nodes: { commands: { allow: ["a", "b"] } } },
       agents: { entries: { main: { skills: ["notes"] } } },
       tools: { toolSearch: { include: [{ source: "mcp" }] } },
     };
-    const next: AurotroneConfig = {
+    const next: MaxConfig = {
       gateway: { reload: { mode: "off" }, nodes: { commands: { allow: ["b"] } } },
       agents: { entries: {} },
       tools: { toolSearch: false },

@@ -7,21 +7,21 @@ read_when:
 title: "Coming from BlueBubbles"
 ---
 
-BlueBubbles support was removed. Aurotrone supports iMessage only through the official `@aurotrone/imessage` plugin, which runs the [`imsg`](https://github.com/aurotrone/imsg) CLI on your Messages Mac. It needs no server, webhook, or port.
+BlueBubbles support was removed. Max supports iMessage only through the official `@max/imessage` plugin, which runs the [`imsg`](https://github.com/max/imsg) CLI on your Messages Mac. It needs no server, webhook, or port.
 
-This guide is the only supported migration path from `channels.bluebubbles` to `channels.imessage`. Aurotrone ignores a leftover `channels.bluebubbles` block. For the short version, see the [announcement](/announcements/bluebubbles-imessage).
+This guide is the only supported migration path from `channels.bluebubbles` to `channels.imessage`. Max ignores a leftover `channels.bluebubbles` block. For the short version, see the [announcement](/announcements/bluebubbles-imessage).
 
 <a id="migration-checklist" />
 <a id="what-imsg-does" />
 
 ## Before you start
 
-1. Install the plugin with `aurotrone plugins install @aurotrone/imessage` and check the [application result](/plugins/manage-plugins#apply-changes-and-inspect).
+1. Install the plugin with `max plugins install @max/imessage` and check the [application result](/plugins/manage-plugins#apply-changes-and-inspect).
 
 2. Install `imsg` on the Mac that runs Messages.app:
 
    ```bash
-   brew install aurotrone/tap/imsg
+   brew install max/tap/imsg
    brew update && brew upgrade imsg
    imsg --version
    ```
@@ -34,7 +34,7 @@ This guide is the only supported migration path from `channels.bluebubbles` to `
    imsg chats --limit 10 --json | jq -s
    imsg history --chat-id 42 --limit 10 --attachments --json | jq -s
    imsg watch --chat-id 42 --reactions --json
-   imsg send --chat-id 42 --text "Aurotrone imsg test"
+   imsg send --chat-id 42 --text "Max imsg test"
    imsg rpc --help
    ```
 
@@ -53,7 +53,7 @@ This guide is the only supported migration path from `channels.bluebubbles` to `
 5. Back up your config:
 
    ```bash
-   cp ~/.aurotrone/aurotrone.json ~/.aurotrone/aurotrone.json.bak
+   cp ~/.max/Max.json ~/.max/Max.json.bak
    ```
 
 Linux can inspect a copied `chat.db` but cannot send or watch live messages. Remote `imsg` v0.13.4 has two limits: poll votes must use `pollOptionId`, and attachment replies cannot target a nonzero message part index.
@@ -67,14 +67,14 @@ These keys move from `channels.bluebubbles` to `channels.imessage` with the same
 | `serverUrl`, `password`, webhook URLs | Removed. Drop them.                                                                                                                                                                                                                                                   |
 | `cliPath`                             | New. Path to `imsg` (default `imsg`). If the Gateway is not on the Messages Mac, use an absolute path to an SSH wrapper on the Gateway host.                                                                                                                          |
 | `dbPath`                              | New. Optional `chat.db` override; for SSH, an absolute path on the Messages Mac.                                                                                                                                                                                      |
-| `remoteHost`                          | New. Messages Mac as `host` or `user@host`. Simple SSH wrappers are detected automatically; set it for complex ones. Enables attachment transfer over SSH/SCP. If cleanup fails, Aurotrone warns and owner-only files can remain on the Mac.                           |
+| `remoteHost`                          | New. Messages Mac as `host` or `user@host`. Simple SSH wrappers are detected automatically; set it for complex ones. Enables attachment transfer over SSH/SCP. If cleanup fails, Max warns and owner-only files can remain on the Mac.                           |
 | `remoteAttachmentRoots`               | New. Only used with `remoteHost`.                                                                                                                                                                                                                                     |
 | `groupAllowFrom`                      | When unset, falls back to `allowFrom`. An explicit `[]` blocks all groups under `groupPolicy: "allowlist"`.                                                                                                                                                           |
 | `groups`                              | Copy `"*"` verbatim; re-key other entries by numeric `chat_id` ([Group registry footgun](#group-registry-footgun)). `requireMention`, `tools`, `toolsBySender`, and `systemPrompt` carry over.                                                                        |
 | `sendReadReceipts`                    | Default `true`. Needs the private API.                                                                                                                                                                                                                                |
 | `includeAttachments`                  | Off by default. Set it explicitly, or inbound photos and media are silently dropped.                                                                                                                                                                                  |
 | `mediaMaxMb`                          | Default 16 MB (BlueBubbles default was 8 MB).                                                                                                                                                                                                                         |
-| `coalesceSameSenderDms`               | Removed; do not migrate. `imsg` 0.13.1 and newer does this. `aurotrone doctor --fix` removes a stale iMessage key.                                                                                                                                                     |
+| `coalesceSameSenderDms`               | Removed; do not migrate. `imsg` 0.13.1 and newer does this. `max doctor --fix` removes a stale iMessage key.                                                                                                                                                     |
 | `enrichGroupParticipantsFromContacts` | Not needed; `imsg` supplies sender names.                                                                                                                                                                                                                             |
 | `actions.*`                           | Same toggles (`reactions`, `edit`, `unsend`, `reply`, `sendWithEffect`, `renameGroup`, `setGroupIcon`, `addParticipant`, `removeParticipant`, `leaveGroup`, `sendAttachment`) plus new `polls`. All default to enabled; private API actions still require the bridge. |
 
@@ -134,7 +134,7 @@ Drops are logged at `warn`:
 2. Set `channels.imessage.enabled: true`, let [hot reload](/gateway/configuration/hot-reload) apply it (or start the Gateway), and check the channel:
 
    ```bash
-   aurotrone channels status --probe --channel imessage   # expect "works"; --json shows privateApi.available: true
+   max channels status --probe --channel imessage   # expect "works"; --json shows privateApi.available: true
    ```
 
    If `privateApi.available` is `false`, see [Capability detection](/channels/imessage#private-api-actions). The check needs a reachable Gateway and an enabled account.
@@ -143,7 +143,7 @@ Drops are logged at `warn`:
 
 4. Test an allowed group separately; working DMs do not prove groups work. If it stays silent, look for the two `warn` lines above.
 
-5. From a paired DM, ask the agent to react, edit, unsend, reply, send a photo, and rename a group or change its participants. If an action throws `iMessage <action> requires the imsg private API bridge`, run `imsg launch` again and refresh with `aurotrone channels status --probe`.
+5. From a paired DM, ask the agent to react, edit, unsend, reply, send a photo, and rename a group or change its participants. If an action throws `iMessage <action> requires the imsg private API bridge`, run `imsg launch` again and refresh with `max channels status --probe`.
 
 6. Remove the BlueBubbles server and the `channels.bluebubbles` block.
 
@@ -161,7 +161,7 @@ Messages missed while the Gateway was down are recovered automatically, with a w
 
 ## No rollback channel
 
-There is no BlueBubbles runtime to switch back to. If verification fails, set `channels.imessage.enabled: false`, confirm the channel stopped with `aurotrone channels status`, fix the `imsg` problem, and retry. If automatic config reload is off, follow [manual application](/gateway/configuration/hot-reload).
+There is no BlueBubbles runtime to switch back to. If verification fails, set `channels.imessage.enabled: false`, confirm the channel stopped with `max channels status`, fix the `imsg` problem, and retry. If automatic config reload is off, follow [manual application](/gateway/configuration/hot-reload).
 
 To import the pre-June `imessage/reply-cache.jsonl` file, [upgrade through `2026.9.5`](/install/updating#upgrading-very-old-versions) and run its Doctor first. Current releases leave the old file untouched.
 

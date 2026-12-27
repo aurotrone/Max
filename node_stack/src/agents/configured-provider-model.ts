@@ -1,13 +1,13 @@
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { modelKey, stripRedundantProviderPrefix } from "../shared/model-key.js";
 
 type ConfiguredProviderModelParams = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   provider: string;
   model: string;
 };
@@ -17,7 +17,7 @@ type ConfiguredModelIdLookup = ConfiguredProviderModelParams & {
 };
 
 function findConfiguredModelProvider(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
 ): ModelProviderConfig | undefined {
   return provider.trim()
@@ -38,7 +38,7 @@ export function hasExactConfiguredProviderModel(params: ConfiguredProviderModelP
 // Resolved IDs can start with their own provider. Only a declared literal
 // owns the doubled key. Keep transport-added prefixes on the normal path.
 export function configuredModelKey(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   provider: string,
   model: string,
 ): string {
@@ -49,7 +49,7 @@ export function configuredModelKey(
 }
 
 export function hasConfiguredProviderModelRef(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   modelRef: string,
   allowShortened?: boolean,
 ): boolean {

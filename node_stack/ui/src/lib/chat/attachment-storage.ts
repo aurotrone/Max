@@ -11,7 +11,7 @@ export function isStoredAttachmentData(value: unknown): value is ArrayBuffer | B
 export function usesTemporaryWebKitStorage(): boolean {
   return (
     typeof window !== "undefined" &&
-    Reflect.get(window, "__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__") === true
+    Reflect.get(window, "__MAX_TEMPORARY_WEBKIT_STORAGE__") === true
   );
 }
 

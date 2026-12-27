@@ -2,8 +2,8 @@ import type {
   CliBackendExecuteContextV2,
   CliBackendToolPermissionResult,
   CliBackendUserInputQuestion,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { isRecord, truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/cli-backend";
+import { isRecord, truncateUtf16Safe } from "max/plugin-sdk/string-coerce-runtime";
 
 export function createClaudeCliUserInputAuthorizer(context: CliBackendExecuteContextV2) {
   const requests = new Map<string, Promise<CliBackendToolPermissionResult>>();
@@ -38,7 +38,7 @@ async function runClaudeUserInput(
   if (!parsed.ok) {
     return {
       behavior: "deny",
-      message: `Aurotrone rejected malformed Claude user questions: ${parsed.failure}. Correct the invalid field and retry AskUserQuestion.`,
+      message: `Max rejected malformed Claude user questions: ${parsed.failure}. Correct the invalid field and retry AskUserQuestion.`,
     };
   }
   const questions = parsed.questions;

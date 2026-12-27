@@ -2,7 +2,7 @@ import {
   normalizeOptionalString,
   normalizeOptionalLowercaseString,
   normalizeStringifiedEntries,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { formatDocsLink } from "../../packages/terminal-core/src/links.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
@@ -43,7 +43,7 @@ type SandboxExplainOptions = {
   json: boolean;
 };
 
-const SANDBOX_DOCS_URL = "https://docs.aurotrone.ai/cli/sandbox";
+const SANDBOX_DOCS_URL = "https://docs.max.ai/cli/sandbox";
 
 const resolveExplainChannelId = (candidate?: string | null): string | undefined =>
   normalizeAnyChannelId(candidate) ?? normalizeChatChannelId(candidate) ?? undefined;
@@ -64,7 +64,7 @@ export async function sandboxExplainCommand(
     const normalized = normalizeAgentIdStrict(requestedAgent);
     if (!normalized.ok) {
       throwExpectedCliError(
-        `Invalid --agent id. Run ${formatCliCommand("aurotrone agents list")} to see configured agents.`,
+        `Invalid --agent id. Run ${formatCliCommand("max agents list")} to see configured agents.`,
       );
     }
     requestedAgentId = resolveConfiguredAgentId(cfg, normalized.value);
@@ -380,7 +380,7 @@ export async function sandboxExplainCommand(
   }
   lines.push(
     "",
-    `${key("Docs:")} ${formatDocsLink("/cli/sandbox", "docs.aurotrone.ai/cli/sandbox")}`,
+    `${key("Docs:")} ${formatDocsLink("/cli/sandbox", "docs.max.ai/cli/sandbox")}`,
   );
 
   runtime.log(`${lines.join("\n")}\n`);

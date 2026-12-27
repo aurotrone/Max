@@ -2,7 +2,7 @@ import path from "node:path";
 import { z } from "zod";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import { DAEMON_RUNTIME_PIN_SCHEMA_VERSION } from "../daemon/runtime-pin-store.js";
-import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
+import type { MaxSchemaVersions } from "../state/max-schema-versions.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import { CLIENT_CREDENTIAL_SCHEMA_VERSION } from "./client-credential-schema.js";
 import { resolveUserPath } from "./home-dir.js";
@@ -19,8 +19,8 @@ export const UpdateStateSchemaVersionsSchema = z.array(
 );
 export type UpdateStateSchemaVersion = z.infer<typeof UpdateStateSchemaVersionsSchema>[number];
 export function resolveAgentDirOverrideDatabasePaths(env: NodeJS.ProcessEnv | undefined): string[] {
-  return [env?.AUROTRONE_AGENT_DIR, env?.PI_CODING_AGENT_DIR].flatMap((directory) =>
-    directory?.trim() ? [path.join(resolveUserPath(directory, env), "aurotrone-agent.sqlite")] : [],
+  return [env?.MAX_AGENT_DIR, env?.PI_CODING_AGENT_DIR].flatMap((directory) =>
+    directory?.trim() ? [path.join(resolveUserPath(directory, env), "max-agent.sqlite")] : [],
   );
 }
 
@@ -53,7 +53,7 @@ export function publishStateDatabaseVersions(
   if (legacy) {
     return versions;
   }
-  const clientPath = resolveClientCredentialStorePath({ AUROTRONE_STATE_DIR: input.stateDir });
+  const clientPath = resolveClientCredentialStorePath({ MAX_STATE_DIR: input.stateDir });
   return input.includeClientCredentialStoreVersion === false
     ? versions.filter(({ path: file }) => file !== clientPath)
     : versions;
@@ -65,9 +65,9 @@ export function resolveUpdateStateContentVersion(entry: UpdateStateSchemaVersion
 
 export function resolveUpdateStateTargetVersion(
   databasePath: string,
-  params: { sharedPath: string; candidateSchemaVersions?: AurotroneSchemaVersions },
+  params: { sharedPath: string; candidateSchemaVersions?: MaxSchemaVersions },
 ): number | undefined {
-  const env = { AUROTRONE_STATE_DIR: path.dirname(path.dirname(params.sharedPath)) };
+  const env = { MAX_STATE_DIR: path.dirname(path.dirname(params.sharedPath)) };
   if (databasePath === resolveClientCredentialStorePath(env)) {
     return CLIENT_CREDENTIAL_SCHEMA_VERSION;
   }
@@ -80,13 +80,13 @@ export function resolveUpdateStateTargetVersion(
 export function updateStateSchemaVersionsMatch(
   before: readonly UpdateStateSchemaVersion[],
   after: readonly UpdateStateSchemaVersion[],
-  params: { sharedPath: string; candidateSchemaVersions?: AurotroneSchemaVersions },
+  params: { sharedPath: string; candidateSchemaVersions?: MaxSchemaVersions },
 ): boolean {
   const clientPath = resolveClientCredentialStorePath({
-    AUROTRONE_STATE_DIR: path.dirname(path.dirname(params.sharedPath)),
+    MAX_STATE_DIR: path.dirname(path.dirname(params.sharedPath)),
   });
   const daemonPath = resolveDaemonRuntimePinStorePath({
-    AUROTRONE_STATE_DIR: path.dirname(path.dirname(params.sharedPath)),
+    MAX_STATE_DIR: path.dirname(path.dirname(params.sharedPath)),
   });
   const versions = new Map(
     after.map((entry) => [entry.path, resolveUpdateStateContentVersion(entry)]),
@@ -137,7 +137,7 @@ export function listIncompleteUpdateMigrations(
   params: {
     sharedPath: string;
     agentPaths: ReadonlySet<string>;
-    candidateSchemaVersions: AurotroneSchemaVersions;
+    candidateSchemaVersions: MaxSchemaVersions;
   },
 ): Array<{ path: string; expected: number; found: number | null }> {
   const { sharedPath, agentPaths, candidateSchemaVersions } = params;

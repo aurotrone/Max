@@ -26,7 +26,7 @@ import { isAbortError } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { GATEWAY_RESTART_REPLACEMENT_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { resolveEffectiveUpdateChannel, type UpdateChannel } from "../infra/update-channels.js";
 import type { DevUpdateTarget } from "../infra/update-dev-target.js";
 import { readBuiltGatewayBuildId } from "../infra/update-git-runtime.js";
@@ -37,7 +37,7 @@ import { finishUpdateRunRecord, type UpdateRunRecord } from "../infra/update-run
 import { createUpdateRunAsync } from "../infra/update-run-write.async.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { defaultRuntime } from "../runtime.js";
-import { releaseAurotroneStateDatabaseCustody } from "../state/aurotrone-state-db-cache.js";
+import { releaseMaxStateDatabaseCustody } from "../state/max-state-db-cache.js";
 import { scheduleAbsoluteDeadline } from "../utils/absolute-deadline.js";
 import { VERSION } from "../version.js";
 import { markForwarding } from "./attach-launcher.js";
@@ -57,7 +57,7 @@ import { localGitCommit, resolveTarget, resolveTargetKind } from "./target.js";
 const POLL_MS = 2_000;
 const RUN_DEADLINE_MS = PREPARE_DEADLINE_MS + 30 * 60_000;
 const UPDATE_TIMEOUT_MESSAGE =
-  "The update did not finish in time. Run `aurotrone update status` to see it.";
+  "The update did not finish in time. Run `max update status` to see it.";
 
 type ReleaseUpdateDeadline = { at: number; expired: Error };
 
@@ -128,7 +128,7 @@ export type ReleaseUpdateOptions = {
 
 function installedPackageRetry(root: string): string {
   const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
-  return formatCliCommand(`aurotrone update --tag ${quote(`file:${path.resolve(root)}`)}`);
+  return formatCliCommand(`max update --tag ${quote(`file:${path.resolve(root)}`)}`);
 }
 
 export async function tryAdoptInstalledPackageForGateway(opts: {
@@ -139,7 +139,7 @@ export async function tryAdoptInstalledPackageForGateway(opts: {
   if (trial?.phase === "pending") {
     return trial.runId;
   }
-  const runningRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+  const runningRoot = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
   if (!runningRoot) {
     return undefined;
   }
@@ -163,7 +163,7 @@ export async function waitForReleaseUpdateFailure(): Promise<string | undefined>
   for (;;) {
     const trial = await readTrial();
     if (!trial) {
-      return "The update trial is no longer available. Run `aurotrone update status` to see the result.";
+      return "The update trial is no longer available. Run `max update status` to see the result.";
     }
     if (trial.phase === "committed") {
       return undefined;
@@ -171,7 +171,7 @@ export async function waitForReleaseUpdateFailure(): Promise<string | undefined>
     if (trial.phase === "rolled-back") {
       const failure = `Update failed: ${trial.outcome?.reason ?? "new build failed to start"}`;
       if (trial.buildId) {
-        const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+        const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
         if (root && (await readBuiltGatewayBuildId(root)) === trial.buildId) {
           return `${failure}\nRun ${installedPackageRetry(root)} to retry this build.`;
         }
@@ -198,7 +198,7 @@ async function delegateInstalledPackageUpdate(
   if (!frontend) {
     return false;
   }
-  const launcher = path.join(resolvePrefix(), "aurotrone-launcher.mjs");
+  const launcher = path.join(resolvePrefix(), "max-launcher.mjs");
   await assertGlobalUpdateOwner({
     root: opts.runningRoot,
     installKind: "package",
@@ -209,7 +209,7 @@ async function delegateInstalledPackageUpdate(
     opts.json ? defaultRuntime.error(message) : defaultRuntime.log(message);
   if (order === -1) {
     notice(
-      `The managed Gateway is newer than this installed package. It was not downgraded. To try switching to ${frontend.version}, run: ${formatCliCommand(`aurotrone update --tag ${frontend.version}`)}`,
+      `The managed Gateway is newer than this installed package. It was not downgraded. To try switching to ${frontend.version}, run: ${formatCliCommand(`max update --tag ${frontend.version}`)}`,
     );
   }
   if (sameBuild || order === -1) {
@@ -222,7 +222,7 @@ async function delegateInstalledPackageUpdate(
   if (action && !installedTarget) {
     if (!sameBuild && order !== -1) {
       notice(
-        `CLI and active release have different or unknown builds. Run: ${formatCliCommand("aurotrone update")}`,
+        `CLI and active release have different or unknown builds. Run: ${formatCliCommand("max update")}`,
       );
     }
     return false;
@@ -230,14 +230,14 @@ async function delegateInstalledPackageUpdate(
   if (installedTarget) {
     if (rolledBackBuildId && rolledBackBuildId === frontend.buildId) {
       notice(
-        `Aurotrone ${frontend.version} rolled back. Run ${installedPackageRetry(frontend.root)} to retry this build.`,
+        `Max ${frontend.version} rolled back. Run ${installedPackageRetry(frontend.root)} to retry this build.`,
       );
       return false;
     }
     notice(
       action
-        ? `Applying the installed Aurotrone ${frontend.version} before starting the Gateway.`
-        : `Applying the installed Aurotrone ${frontend.version}. The selected Gateway release is ${frontend.selectedVersion} while checks run.`,
+        ? `Applying the installed Max ${frontend.version} before starting the Gateway.`
+        : `Applying the installed Max ${frontend.version}. The selected Gateway release is ${frontend.selectedVersion} while checks run.`,
     );
   }
   const tag = installedTarget ?? opts.tag;
@@ -255,7 +255,7 @@ async function delegateInstalledPackageUpdate(
     ...(opts.timeoutMs ? ["--timeout", String(Math.ceil(opts.timeoutMs / 1000))] : []),
   ];
   const preparationJson = Boolean(action && opts.json);
-  await releaseAurotroneStateDatabaseCustody();
+  await releaseMaxStateDatabaseCustody();
   const result = await runCommandWithTimeout(argv, {
     timeoutMs: opts.timeoutMs ?? RUN_DEADLINE_MS,
     stdinFileDescriptor: process.stdin.fd,
@@ -279,11 +279,11 @@ export async function tryRunSystemServicePackageUpdate(
     opts.dryRun ||
     opts.run ||
     opts.sourceUpdate ||
-    process.env.AUROTRONE_UPDATE_POST_CORE === "1"
+    process.env.MAX_UPDATE_POST_CORE === "1"
   ) {
     return false;
   }
-  const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+  const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
   const unit = root && (await findSystemServicePackageUnit(process.env, root));
   if (!root || !unit) {
     return false;
@@ -477,14 +477,14 @@ export async function runReleaseUpdateCli(opts: ReleaseUpdateOptions): Promise<v
     const noService = service?.installed === false && service.loadState.status === "not-loaded";
     defaultRuntime.log(
       noService
-        ? `Aurotrone ${record.after?.version} is prepared but not active: no Gateway service is installed. Start the Gateway with ${formatCliCommand("aurotrone gateway run")}, or stop and rerun it if it is already running.`
+        ? `Max ${record.after?.version} is prepared but not active: no Gateway service is installed. Start the Gateway with ${formatCliCommand("max gateway run")}, or stop and rerun it if it is already running.`
         : !opts.restart
-          ? `Aurotrone ${record.after?.version} is ready and starts the next time the Gateway starts.`
+          ? `Max ${record.after?.version} is ready and starts the next time the Gateway starts.`
           : followedActivation
-            ? "The CLI's update time limit ended, but the update is still switching to the new release and continues without the CLI. Run `aurotrone update status` to see the result."
+            ? "The CLI's update time limit ended, but the update is still switching to the new release and continues without the CLI. Run `max update status` to see the result."
             : expiredBeforeRestart
-              ? "The CLI's update time limit ended before requesting the Gateway restart; the update did not finish and the current version keeps serving. Run `aurotrone update status` to see the result."
-              : "The release is prepared, but the Gateway restart could not be confirmed. Run `aurotrone update status` to see the result.",
+              ? "The CLI's update time limit ended before requesting the Gateway restart; the update did not finish and the current version keeps serving. Run `max update status` to see the result."
+              : "The release is prepared, but the Gateway restart could not be confirmed. Run `max update status` to see the result.",
     );
   } else {
     const summary = renderUpdateRunSummary(record);
@@ -495,7 +495,7 @@ export async function runReleaseUpdateCli(opts: ReleaseUpdateOptions): Promise<v
         !opts.yes &&
         record.reason !== "interrupted" &&
         isTerminalInteractive() &&
-        process.env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1"
+        process.env.MAX_UPDATE_RUN_HANDOFF !== "1"
       ) {
         const { runInteractiveUpdateFailureAction } =
           await import("../cli/update-cli/update-command-report.js");
@@ -557,7 +557,7 @@ async function requestLocalGatewayRestart(
       method: "gateway.restart.request",
       params: { reason: "update.run" },
       timeoutMs: 30_000,
-      prepareDispatchCurrent: releaseAurotroneStateDatabaseCustody,
+      prepareDispatchCurrent: releaseMaxStateDatabaseCustody,
     });
     if (!response.ok) {
       throw new Error("The Gateway refused to restart into the prepared release.");
@@ -582,7 +582,7 @@ async function requestGatewayUpdate(
     ? {
         ...deadline,
         expired: new Error(
-          `Capability consent could not be confirmed before the update timeout. Run \`aurotrone update status\` before retrying. ${consentRetry.origin.nextAction ?? "Run `aurotrone update --accept-capabilities` to retry."}`,
+          `Capability consent could not be confirmed before the update timeout. Run \`max update status\` before retrying. ${consentRetry.origin.nextAction ?? "Run `max update --accept-capabilities` to retry."}`,
         ),
       }
     : deadline;
@@ -591,7 +591,7 @@ async function requestGatewayUpdate(
   if (!connection) {
     if (consentRetry) {
       throw new Error(
-        `Capability consent was not applied because the updated Gateway is no longer local. ${consentRetry.origin.nextAction ?? "Run `aurotrone update --accept-capabilities` against that installation to retry."}`,
+        `Capability consent was not applied because the updated Gateway is no longer local. ${consentRetry.origin.nextAction ?? "Run `max update --accept-capabilities` against that installation to retry."}`,
       );
     }
     return null;
@@ -617,14 +617,14 @@ async function requestGatewayUpdate(
           params.acceptCapabilities = opts.acceptCapabilities;
         }
       },
-      prepareDispatchCurrent: releaseAurotroneStateDatabaseCustody,
+      prepareDispatchCurrent: releaseMaxStateDatabaseCustody,
       assertDispatchCurrent: () => {
         if (opts.timeoutMs !== undefined) {
           params.timeoutMs = requireUpdateBudget(requestDeadline);
         }
         if (consentRetry && !supportsConsent) {
           throw new Error(
-            `Capability consent was not applied because the updated Gateway does not support it. ${consentRetry.origin.nextAction ?? "Run `aurotrone update --accept-capabilities` to retry."}`,
+            `Capability consent was not applied because the updated Gateway does not support it. ${consentRetry.origin.nextAction ?? "Run `max update --accept-capabilities` to retry."}`,
           );
         }
       },
@@ -671,7 +671,7 @@ async function followRun(
     }
     return trial === null ? "none" : (trial?.phase ?? "unreadable");
   };
-  const stopped = `Update ${runId} keeps running in the Gateway. Run ${formatCliCommand("aurotrone update status")} to see the result.`;
+  const stopped = `Update ${runId} keeps running in the Gateway. Run ${formatCliCommand("max update status")} to see the result.`;
   return await runWithSignalExitAbort({ reason: new Error(stopped) }, async (signal) => {
     while (remainingUpdateBudget(deadline) > 0) {
       try {
@@ -694,7 +694,7 @@ async function followRun(
             error.gatewayCode === "UNAVAILABLE" &&
             (error.retryable ||
               error.message ===
-                "AbortError: agent run aborted for restart: code=AUROTRONE_RESTART_ABORT"));
+                "AbortError: agent run aborted for restart: code=MAX_RESTART_ABORT"));
         if (!restarting) {
           throw error;
         }
@@ -703,7 +703,7 @@ async function followRun(
         const phase = await readTrialPhase();
         if (!rollback && lock?.dead && ["none", "committed", "rolled-back"].includes(phase)) {
           throw new Error(
-            `The Gateway exited while preparing update ${runId}. If it does not restart on its own, start it, then run ${formatCliCommand("aurotrone update status")}.`,
+            `The Gateway exited while preparing update ${runId}. If it does not restart on its own, start it, then run ${formatCliCommand("max update status")}.`,
             { cause: error },
           );
         }
@@ -781,7 +781,7 @@ async function updateWithoutGateway(
     await requestLocalGatewayRestart(deadline).catch((error: unknown) => {
       if (error === deadline.expired) {
         throw new Error(
-          "Plugin maintenance completed, but the Gateway restart could not be confirmed before the update timeout. Run `aurotrone update status` before retrying the restart.",
+          "Plugin maintenance completed, but the Gateway restart could not be confirmed before the update timeout. Run `max update status` before retrying the restart.",
         );
       }
       throw error;

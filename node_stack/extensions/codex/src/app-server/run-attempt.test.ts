@@ -1,30 +1,30 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { createMaxCodingTools } from "max/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   resolveActiveEmbeddedRunSessionId,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { replaceRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
-import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { replaceRuntimeAuthProfileStoreSnapshots } from "max/plugin-sdk/agent-runtime";
+import { openFileBackedSessionManagerForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
-import { registerMemoryCapability } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner, registerInternalHook } from "max/plugin-sdk/hook-runtime";
+import { registerMemoryCapability } from "max/plugin-sdk/memory-core-host-runtime-core";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "max/plugin-sdk/message-tool-delivery-hints";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "./app-inventory-cache.js";
 import { codexAppInventoryResponse } from "./app-inventory.test-helpers.js";
@@ -856,7 +856,7 @@ describe("runCodexAppServerAttempt", () => {
         });
         const environmentAddParams = getMockRequestParams(request, "environment/add");
         expect(nativeToolSurfaceEnabled).toBe(true);
-        expect(environmentAddParams?.environmentId).toMatch(/^aurotrone-sandbox-/);
+        expect(environmentAddParams?.environmentId).toMatch(/^max-sandbox-/);
         expect(environmentAddParams?.execServerUrl).toMatch(new RegExp("^ws://127[.]0[.]0[.]1:"));
         expect(startParams).toMatchObject({
           cwd: "/workspace",
@@ -912,7 +912,7 @@ describe("runCodexAppServerAttempt", () => {
     ]);
     expect(firstResponse).toMatchObject({
       success: false,
-      contentItems: [{ type: "inputText", text: "Unknown Aurotrone tool: python" }],
+      contentItems: [{ type: "inputText", text: "Unknown Max tool: python" }],
     });
     expect(replayedResponse).toEqual(firstResponse);
     expect((await readTranscriptMessagesByIdentity(params)).map((message) => message.role)).toEqual(
@@ -933,7 +933,7 @@ describe("runCodexAppServerAttempt", () => {
       toolCallId: "call-1",
       isError: true,
       result: {
-        content: [{ type: "text", text: "Unknown Aurotrone tool: python" }],
+        content: [{ type: "text", text: "Unknown Max tool: python" }],
       },
     });
     const toolPhases = eventsFor(onRunAgentEvent, "tool").map((event) => event.data?.phase);
@@ -954,7 +954,7 @@ describe("runCodexAppServerAttempt", () => {
       const run = runCodexAppServerAttempt(params);
       await finishRun(run, harness);
       const inputText = turnInput(harness.requests);
-      expect(inputText).toContain("Aurotrone delivery metadata:");
+      expect(inputText).toContain("Max delivery metadata:");
       expect(inputText).toContain(deliveryHint);
       expect(inputText).toContain("Current user request:\nhello");
       expect(inputText).not.toContain("Current user request:\nDelivery:");
@@ -1242,16 +1242,16 @@ describe("runCodexAppServerAttempt", () => {
     expect(registeredToolNames).toContain("message");
     expect(registeredToolNames).toContain("web_search");
     expect(normal.instructions).not.toContain(
-      "Deferred searchable Aurotrone dynamic tools available: aurotrone.web_search",
+      "Deferred searchable Max dynamic tools available: max.web_search",
     );
     expect(withWebSearch.instructions).toContain(
-      "Deferred searchable Aurotrone dynamic tools available: aurotrone.web_search.",
+      "Deferred searchable Max dynamic tools available: max.web_search.",
     );
     for (const bridge of [normal.bridge, withWebSearch.bridge, nextNormal.bridge]) {
       const webSearchSpec = flattenSpecsWithNamespace(bridge.specs).find(
         (tool) => tool.name === "web_search",
       );
-      expect(webSearchSpec).toMatchObject({ namespace: "aurotrone", deferLoading: true });
+      expect(webSearchSpec).toMatchObject({ namespace: "max", deferLoading: true });
     }
     expect(codexDynamicToolsFingerprint(withWebSearch.bridge.specs)).toBe(
       codexDynamicToolsFingerprint(normal.bridge.specs),
@@ -1428,7 +1428,7 @@ describe("runCodexAppServerAttempt", () => {
 
     const params = createRunParams();
     setCodexTestToolFactory(params, (options) => {
-      const tools = createAurotroneCodingTools(options).filter((tool) =>
+      const tools = createMaxCodingTools(options).filter((tool) =>
         ["read", "write", "edit", "apply_patch", "exec", "process", "progress_card"].includes(
           tool.name,
         ),
@@ -1513,7 +1513,7 @@ describe("runCodexAppServerAttempt", () => {
     expectEvent(onAgentEvent, "plan", {
       phase: "update",
       title: "Plan updated",
-      source: "aurotrone",
+      source: "max",
       explanation: "1/2 complete",
       steps: plan,
     });
@@ -1599,7 +1599,7 @@ describe("runCodexAppServerAttempt", () => {
     expectEvent(onAgentEvent, "plan", {
       phase: "update",
       title: "Plan updated",
-      source: "aurotrone",
+      source: "max",
       explanation: "Working results.",
       explanationFormat: "plain",
       steps: [],
@@ -1617,7 +1617,7 @@ describe("runCodexAppServerAttempt", () => {
     expectEvent(onAgentEvent, "plan", {
       phase: "update",
       title: "Plan updated",
-      source: "aurotrone",
+      source: "max",
       steps: [],
     });
     await emitItem(harness, "started", { type: "contextCompaction", id: "compact-3" });
@@ -1658,7 +1658,7 @@ describe("runCodexAppServerAttempt", () => {
     await attachSqliteSessionTarget(params, path.join(tempDir, "memory.sqlite"), "session-1");
     await appendSqliteHistoryMessage(params, {
       ...userMessage("previous visible request", 1),
-      __aurotrone: { upstreamUserText: privateText },
+      __max: { upstreamUserText: privateText },
     } as ReturnType<typeof userMessage>);
     const originalParse = JSON.parse;
     let privateParseBytes = 0;
@@ -1989,7 +1989,7 @@ describe("runCodexAppServerAttempt", () => {
 
     const inputText = turnInput(harness.requests);
     expect(requestMethods(harness.requests)).toContain("thread/start");
-    expect(inputText).toContain("Aurotrone assembled context for this turn:");
+    expect(inputText).toContain("Max assembled context for this turn:");
     expect(inputText).toContain(`[branchSummary]\n${summary}`);
     expect(inputText).not.toContain("discarded seed");
     expect(inputText).toContain(
@@ -2123,8 +2123,8 @@ describe("runCodexAppServerAttempt", () => {
     );
     const copilotMirrorMessage = {
       ...assistantMessage("copilot mirror context also matters", bindingUpdatedAt + 3_000),
-      __aurotrone: { mirrorIdentity: "copilot:assistant-1" },
-    } as ReturnType<typeof assistantMessage> & { __aurotrone: { mirrorIdentity: string } };
+      __max: { mirrorIdentity: "copilot:assistant-1" },
+    } as ReturnType<typeof assistantMessage> & { __max: { mirrorIdentity: string } };
     sessionManager.appendMessage(copilotMirrorMessage);
     const harness = createResumeHarness();
 
@@ -2136,7 +2136,7 @@ describe("runCodexAppServerAttempt", () => {
     await run;
     expect(harness.requests.map((request) => request.method)).toContain("thread/resume");
     const inputText = turnInput(harness.requests);
-    expect(inputText).toContain("Aurotrone assembled context for this turn:");
+    expect(inputText).toContain("Max assembled context for this turn:");
     expect(inputText).toContain("we were discussing the Sonnet leak screenshots");
     expect(inputText).toContain("David Ondrej was mentioned in that prior thread");
     expect(inputText).toContain("copilot mirror context also matters");
@@ -2215,7 +2215,7 @@ describe("runCodexAppServerAttempt", () => {
     await harness.completeTurn({ threadId: "thread-1", turnId: "turn-1" });
     expect((await run).attemptUsage?.total).toBe(294_000);
     const inputText = turnInput(harness.requests);
-    expect(inputText).not.toContain("[Aurotrone context handoff]");
+    expect(inputText).not.toContain("[Max context handoff]");
     expect(inputText).toContain("density anchor: keep going with the migration");
     expect(inputText).not.toContain("density block 0:");
     const binding = await readCodexAppServerBinding(sessionFile);
@@ -2274,7 +2274,7 @@ describe("runCodexAppServerAttempt", () => {
     const firstRun = runCodexAppServerAttempt(firstParams);
     await finishRun(firstRun, firstHarness, "thread-existing");
     const firstInputText = turnInput(firstHarness.requests);
-    expect(firstInputText).toContain("Aurotrone assembled context for this turn:");
+    expect(firstInputText).toContain("Max assembled context for this turn:");
     expect(firstInputText).toContain("we were discussing the Sonnet leak screenshots");
     expect(firstInputText).toContain("is the previous message trustworthy?");
     firstHarness.close();
@@ -2285,7 +2285,7 @@ describe("runCodexAppServerAttempt", () => {
     await finishRun(secondRun, secondHarness, "thread-existing");
     const secondInputText = turnInput(secondHarness.requests);
     expect(secondInputText).toContain("continue from there");
-    expect(secondInputText).not.toContain("Aurotrone assembled context for this turn:");
+    expect(secondInputText).not.toContain("Max assembled context for this turn:");
     expect(secondInputText).not.toContain("we were discussing the Sonnet leak screenshots");
     expect(secondInputText).not.toContain("is the previous message trustworthy?");
   });
@@ -2517,7 +2517,7 @@ describe("runCodexAppServerAttempt", () => {
     assert(systemPromptReport);
     expect(threadDeveloperInstructions).not.toContain(agentsGuidance);
     expect(collaborationInstructions).toBe("");
-    expect(threadDeveloperInstructions).toContain("Aurotrone Agent Soul");
+    expect(threadDeveloperInstructions).toContain("Max Agent Soul");
     expect(threadDeveloperInstructions).toContain("<AGENT_SOUL>");
     expect(threadDeveloperInstructions).toContain("</AGENT_SOUL>");
     expect(threadDeveloperInstructions).toContain(soulGuidance);
@@ -2525,7 +2525,7 @@ describe("runCodexAppServerAttempt", () => {
     expect(threadDeveloperInstructions).toContain(userProfile);
     expect(threadDeveloperInstructions).toContain("## Memory Recall");
     expect(threadDeveloperInstructions).toContain("MEMORY.md + memory/*.md");
-    expect(threadDeveloperInstructions).toContain("Aurotrone Workspace Memory");
+    expect(threadDeveloperInstructions).toContain("Max Workspace Memory");
     expect(threadDeveloperInstructions).toContain("memory_search");
     expect(threadDeveloperInstructions).toContain("memory_get");
     expect(threadDeveloperInstructions).toContain("`tool_search`");
@@ -2819,7 +2819,7 @@ describe("runCodexAppServerAttempt", () => {
     );
   });
 
-  it("keeps lightweight cron Codex turns out of Aurotrone bootstrap context", async () => {
+  it("keeps lightweight cron Codex turns out of Max bootstrap context", async () => {
     const { workspaceDir, params } = createRunFixture();
     const exactCommand =
       "Delivery: to send a message, use the `message` tool.\n\ncd /repo && ./scripts/run-cron";
@@ -2856,7 +2856,7 @@ describe("runCodexAppServerAttempt", () => {
 
   registerSettledFinalizationTests({ expectResumeRequest, writeExistingBinding });
 
-  it("keeps full exec Codex yolo when Aurotrone tool policy exists", async () => {
+  it("keeps full exec Codex yolo when Max tool policy exists", async () => {
     initializeGlobalHookRunner(
       createMockPluginRegistry([{ hookName: "before_tool_call", handler: vi.fn() }]),
     );
@@ -2921,7 +2921,7 @@ describe("runCodexAppServerAttempt", () => {
     const harness = createStartedThreadHarness();
 
     setCodexTestToolFactory(params, (options) => {
-      const tools = createAurotroneCodingTools(options).filter((tool) => tool.name === "read");
+      const tools = createMaxCodingTools(options).filter((tool) => tool.name === "read");
       for (const tool of tools) {
         tool.execute = executeRead;
       }
@@ -3700,7 +3700,7 @@ describe("runCodexAppServerAttempt", () => {
         role: "user" as const,
         content: prompt,
         timestamp: Date.now(),
-        __aurotrone: { senderId: sender.id, senderName: sender.name },
+        __max: { senderId: sender.id, senderName: sender.name },
       };
       params.userTurnTranscriptRecorder = createSteeringRecorder(
         message,
@@ -3731,7 +3731,7 @@ describe("runCodexAppServerAttempt", () => {
             request.params as {
               additionalContext?: Record<string, { kind: string; value: string }>;
             }
-          ).additionalContext?.aurotrone_current_sender,
+          ).additionalContext?.max_current_sender,
       ),
     ).toEqual([
       {
@@ -4344,10 +4344,10 @@ describe("runCodexAppServerAttempt", () => {
       true,
     );
     expect(payloads[offIndex]?.channelData).toEqual({
-      aurotroneProgressKind: "fast-mode-auto",
+      maxProgressKind: "fast-mode-auto",
     });
     expect(payloads[onIndex]?.channelData).toEqual({
-      aurotroneProgressKind: "fast-mode-auto",
+      maxProgressKind: "fast-mode-auto",
     });
     expect(fastProgressEventSummaries(onAgentEvent)).toEqual([
       "💨Fast: auto-off(34s>=30s)",

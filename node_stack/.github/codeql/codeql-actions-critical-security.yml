@@ -1,4 +1,4 @@
-name: aurotrone-codeql-actions-critical-security
+name: max-codeql-actions-critical-security
 
 disable-default-queries: true
 

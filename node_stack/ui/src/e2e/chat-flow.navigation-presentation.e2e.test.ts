@@ -67,14 +67,14 @@ suite.define(() => {
       (url) =>
         url.pathname === "/settings/profile" && url.hash === "#settings-profile-github-connections",
     );
-    await page.locator("aurotrone-profile-page").waitFor();
+    await page.locator("max-profile-page").waitFor();
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);
     await page.goBack();
     await link.waitFor();
     expect(page.url()).toBe(chat);
     await link.focus();
     await page.keyboard.press("Enter");
-    await page.locator("aurotrone-profile-page").waitFor();
+    await page.locator("max-profile-page").waitFor();
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentStart);
     await expect
       .poll(() => page.evaluate(() => document.activeElement?.closest(".chat-thread") == null))
@@ -147,7 +147,7 @@ suite.define(() => {
       title === "Design notes" ? "named.png" : "long.png",
     );
     expect(new URL(page.url()).pathname).toBe(controlUiSessionPath(current));
-    await expectCount(page.locator("aurotrone-chat-pane:visible"), 1);
+    await expectCount(page.locator("max-chat-pane:visible"), 1);
     const editor = page.locator("[data-composer-editor]");
     expect(await editor.textContent()).not.toContain(source);
     const message = (await field.inputValue()).trim();
@@ -306,7 +306,7 @@ suite.define(() => {
     });
 
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, "agent:main:session-a"));
-    const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+    const panes = page.locator("max-chat-pane.chat-split-view__pane");
     await expectCount(panes, 2, { timeout: 10_000 });
     await expect
       .poll(() =>
@@ -336,7 +336,7 @@ suite.define(() => {
         role: index % 2 === 0 ? "user" : "assistant",
         content: `${label} message ${index}: ${"wrapped transcript content ".repeat(8)}`,
         timestamp: 1_000 + index,
-        __aurotrone: { seq: index + 1 },
+        __max: { seq: index + 1 },
       }));
     const response = (sessionKey: string, transcript: unknown[]) => ({
       messages: transcript,
@@ -479,7 +479,7 @@ suite.define(() => {
     await composer.fill("Keep this draft while docking beside native controls");
     const originalComposer = await composer.elementHandle();
     await page.evaluate(() => {
-      document.documentElement.classList.add("aurotrone-native-macos");
+      document.documentElement.classList.add("max-native-macos");
       document.querySelector(".shell")?.classList.add("shell--nav-collapsed");
     });
     await expect
@@ -515,7 +515,7 @@ suite.define(() => {
     await filesTab.waitFor({ state: "detached" });
     await composer.fill("");
     await page.evaluate(() => {
-      document.documentElement.classList.remove("aurotrone-native-macos");
+      document.documentElement.classList.remove("max-native-macos");
       document.querySelector(".shell")?.classList.remove("shell--nav-collapsed");
     });
     await page.setViewportSize({ height: 900, width: 1100 });
@@ -524,7 +524,7 @@ suite.define(() => {
     await expect
       .poll(() => layout.evaluate((node) => node.closest(".agent-chat__composer-shell") == null))
       .toBe(true);
-    await page.locator("aurotrone-chat-pane").evaluate((pane) => {
+    await page.locator("max-chat-pane").evaluate((pane) => {
       Reflect.set(globalThis, "classicChatPane", pane);
     });
     const startupRequestsBeforeSplit = (await gateway.getRequests("chat.startup")).length;
@@ -534,12 +534,12 @@ suite.define(() => {
       .poll(async () => (await gateway.getRequests("chat.startup")).length)
       .toBeGreaterThan(startupRequestsBeforeSplit);
 
-    const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
+    const panes = page.locator("max-chat-pane.chat-split-view__pane");
     const headers = page.locator(".chat-pane__header");
     await expectCount(panes, 2);
     await panes.last().getByText("Split toolbar proof.").waitFor();
     await expectCount(
-      panes.last().locator('aurotrone-panel-loading-skeleton[data-panel-skeleton="chat"]'),
+      panes.last().locator('max-panel-loading-skeleton[data-panel-skeleton="chat"]'),
       0,
     );
     await gateway.resolveDeferred("chat.startup");
@@ -555,7 +555,7 @@ suite.define(() => {
         return visible.every(Boolean);
       })
       .toBe(true);
-    await expectCount(headers.first().locator("aurotrone-chat-header-session-menu"), 1);
+    await expectCount(headers.first().locator("max-chat-header-session-menu"), 1);
     await expectCount(page.locator(".chat-workspace-rail"), 0);
 
     const cells = page.locator(".chat-split-view__cell");
@@ -612,7 +612,7 @@ suite.define(() => {
     const targetHeader = headers.first();
     const headerGeometry = await headers.evaluateAll((nodes) =>
       nodes.map((header) => {
-        const owner = header.closest("aurotrone-chat-pane");
+        const owner = header.closest("max-chat-pane");
         const main = owner?.querySelector('[data-region="main"]:not([hidden])');
         const frame = header.closest(".sidebar-region__header");
         if (!main || !frame) {
@@ -711,7 +711,7 @@ suite.define(() => {
                 role: "assistant",
                 content: "Usage ready.",
                 model: "gateway-injected",
-                provider: "aurotrone",
+                provider: "max",
                 timestamp: Date.now() + 1,
                 usage: { cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
               },
@@ -854,10 +854,10 @@ suite.define(() => {
     ]);
     await page.addInitScript(
       ({ storageKey, entry }) => {
-        localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", "created");
+        localStorage.setItem("max:sidebar:sessions:sort-mode", "created");
         const settings = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
         localStorage.setItem(storageKey, JSON.stringify({ ...settings, railShortcuts: [entry] }));
-        localStorage.setItem("aurotrone:sidebar:sessions:sort-mode", "created");
+        localStorage.setItem("max:sidebar:sessions:sort-mode", "created");
       },
       {
         storageKey: controlUiBundledSettingsStorageKey(suite.server.baseUrl),
@@ -969,7 +969,7 @@ suite.define(() => {
     const list = tree.locator('xpath=ancestor::*[@role="list"][1]');
     await expectText(label, readableTitle);
     await page.waitForFunction((sessionKey) => {
-      const readiness = window.aurotroneControlUi?.snapshot();
+      const readiness = window.maxControlUi?.snapshot();
       return readiness?.routeReady === true && readiness.sessionKey === sessionKey;
     }, key);
     expect(await list.getAttribute("role")).toBe("list");

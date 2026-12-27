@@ -37,6 +37,6 @@ export function subscribeChatOutboxAttentionChanges(listener: (ownerKey: string)
 
 export function notifyChatOutboxAttentionChanges(ownerKey: string): void {
   notifyListeners(attentionListeners, ownerKey, (error) =>
-    console.error("[aurotrone] chat outbox attention listener failed", error),
+    console.error("[max] chat outbox attention listener failed", error),
   );
 }

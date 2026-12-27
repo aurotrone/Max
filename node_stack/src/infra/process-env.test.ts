@@ -10,20 +10,20 @@ const routingEnv = (keys: string) =>
   Object.fromEntries(keys.split(" ").map((key) => [key, `/fixture/${key}`]));
 
 it("applies only selected environment keys, preserving empty values and absence", () => {
-  vi.stubEnv("AUROTRONE_TEST_APPLY_ENV_EMPTY", "previous");
-  vi.stubEnv("AUROTRONE_TEST_APPLY_ENV_ABSENT", "previous");
-  vi.stubEnv("AUROTRONE_TEST_APPLY_ENV_OUTSIDE", "retained");
+  vi.stubEnv("MAX_TEST_APPLY_ENV_EMPTY", "previous");
+  vi.stubEnv("MAX_TEST_APPLY_ENV_ABSENT", "previous");
+  vi.stubEnv("MAX_TEST_APPLY_ENV_OUTSIDE", "retained");
   try {
     applyProcessEnvKeys(
-      new Set(["AUROTRONE_TEST_APPLY_ENV_EMPTY", "AUROTRONE_TEST_APPLY_ENV_ABSENT"]),
+      new Set(["MAX_TEST_APPLY_ENV_EMPTY", "MAX_TEST_APPLY_ENV_ABSENT"]),
       {
-        AUROTRONE_TEST_APPLY_ENV_EMPTY: "",
-        AUROTRONE_TEST_APPLY_ENV_OUTSIDE: "not selected",
+        MAX_TEST_APPLY_ENV_EMPTY: "",
+        MAX_TEST_APPLY_ENV_OUTSIDE: "not selected",
       },
     );
-    expect(process.env.AUROTRONE_TEST_APPLY_ENV_EMPTY).toBe("");
-    expect(process.env.AUROTRONE_TEST_APPLY_ENV_ABSENT).toBeUndefined();
-    expect(process.env.AUROTRONE_TEST_APPLY_ENV_OUTSIDE).toBe("retained");
+    expect(process.env.MAX_TEST_APPLY_ENV_EMPTY).toBe("");
+    expect(process.env.MAX_TEST_APPLY_ENV_ABSENT).toBeUndefined();
+    expect(process.env.MAX_TEST_APPLY_ENV_OUTSIDE).toBe("retained");
   } finally {
     vi.unstubAllEnvs();
   }
@@ -109,7 +109,7 @@ describe("resolveDiagnosticProcessEnv", () => {
     [
       "win32",
       "Path systemRoot windir comSpec pathExt systemDrive userProfile homeDrive homePath userName userDomain temp tmp appData localAppData programData allUsersProfile programFiles programFiles(x86) programW6432 commonProgramFiles commonProgramFiles(x86) commonProgramW6432 PSModuleAnalysisCachePath",
-      "PSModulePath AUROTRONE_GATEWAY_TOKEN https_proxy",
+      "PSModulePath MAX_GATEWAY_TOKEN https_proxy",
     ],
   ] as const)(
     "preserves only native %s routing, with original values and casing",

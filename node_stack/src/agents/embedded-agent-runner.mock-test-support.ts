@@ -41,7 +41,7 @@ export function installScriptedRunnerMocks(
     const ensure = async () => ({});
     // mock-isolation: synthetic routes must not regenerate shared provider configuration.
     vi.doMock("./models-config.js", () => ({
-      ensureAurotroneModelsJson: options.modelsConfig === "mock" ? vi.fn(ensure) : ensure,
+      ensureMaxModelsJson: options.modelsConfig === "mock" ? vi.fn(ensure) : ensure,
     }));
   }
   if (options.realHarness) {

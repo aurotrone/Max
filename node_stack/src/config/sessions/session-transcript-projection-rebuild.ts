@@ -18,7 +18,7 @@ import {
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import {
   createSessionTranscriptActiveFactsInserter,
   transcriptDependencyFactsProjectableSql,
@@ -55,13 +55,13 @@ import {
 } from "./transcript-tree.js";
 
 type TranscriptProjectionDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   | "session_windows"
   | "session_transcript_index_state"
   | "transcript_events"
   | "transcript_rewrite_watermarks"
 > & {
-  session_transcript_active_events: AurotroneAgentKyselyDatabase["session_transcript_active_events"] & {
+  session_transcript_active_events: MaxAgentKyselyDatabase["session_transcript_active_events"] & {
     rowid: Generated<number>;
   };
 };
@@ -565,7 +565,7 @@ function insertPreparedSessionTranscriptProjectionRows(
           () =>
             /* kysely-allow-raw: bounded numeric projection rows form the VALUES input to the conditional insert. */
             sql<
-              Omit<AurotroneAgentKyselyDatabase["session_transcript_active_events"], "session_id">
+              Omit<MaxAgentKyselyDatabase["session_transcript_active_events"], "session_id">
             >`(values ${sql.join(activeRows.map((row) => sql`(${row.activePosition}, ${row.contextEligible}, ${row.eventSeq}, ${row.messagePosition})`))})`,
         )
         .insertInto("session_transcript_active_events")

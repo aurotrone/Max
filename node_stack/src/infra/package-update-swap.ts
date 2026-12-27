@@ -95,7 +95,7 @@ async function swapStagedPackageDirectory(
 
   let backupRoot = path.join(
     targetLayout.globalRoot,
-    `.aurotrone.package-backup-${process.pid}-${Date.now()}`,
+    `.max.package-backup-${process.pid}-${Date.now()}`,
   );
   const databaseBackupRoot = backupRoot;
   let hadPackage = false;

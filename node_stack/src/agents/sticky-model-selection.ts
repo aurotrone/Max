@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { mutateConfigFileWithRetry } from "../config/config.js";
 import { resolveIsConfigReadOnly, resolveIsNixMode } from "../config/paths.js";
 import type { ModelSelectionScope } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runOutsidePluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -21,7 +21,7 @@ export type StickyModelSelectionPolicy = {
 };
 
 export function resolveStickyModelSelectionScope(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   scope?: ModelSelectionScope;
 }): ModelSelectionScope {
   return params.scope ?? params.cfg.agents?.defaults?.modelSelectionScope ?? "session";
@@ -29,7 +29,7 @@ export function resolveStickyModelSelectionScope(params: {
 
 export function resolveStickyModelSelectionPolicy(params: {
   canPersistConfig: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): StickyModelSelectionPolicy {
   const scope = resolveStickyModelSelectionScope(params);
   return { scope, target: params.canPersistConfig ? scope : "session" };
@@ -73,7 +73,7 @@ export function persistStickyModelSelectionBestEffort(params: {
     if (!warnedImmutableConfig) {
       warnedImmutableConfig = true;
       const reason = resolveIsNixMode()
-        ? "config is immutable in AUROTRONE_NIX_MODE"
+        ? "config is immutable in MAX_NIX_MODE"
         : "config is externally managed and immutable";
       log.warn(
         `skipped sticky model persistence agentId=${params.agentId} model=${params.model} reason=${reason}`,

@@ -3,10 +3,10 @@ import { TextDecoder } from "node:util";
 import {
   assertNoSymlinkParentsSync,
   readRegularFileSync,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { buildJsonPluginConfigSchema, definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/file-access-runtime";
+import { buildJsonPluginConfigSchema, definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const MAX_FILES = 8;
 const MAX_FILE_BYTES = 16 * 1024;

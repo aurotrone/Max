@@ -1,5 +1,5 @@
-import { asPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asPositiveInteger } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   isProtocolRecord,
   normalizeOptionalProtocolString,
@@ -423,23 +423,23 @@ export function readConnectPairingRequiredMessage(
 
 const PAIRING_APPROVAL_REMEDIATION =
   "Approve this request from the Gateway host: run " +
-  "`aurotrone devices approve --latest` there to preview the pending request, then run the printed " +
-  "`aurotrone devices approve <requestId>` command (add --url and --token/--password if that " +
+  "`max devices approve --latest` there to preview the pending request, then run the printed " +
+  "`max devices approve <requestId>` command (add --url and --token/--password if that " +
   "CLI needs them to reach the Gateway), or approve it in the Gateway's Control UI " +
   "(Settings -> Devices). Then reconnect.";
 const DEVICE_TOKEN_REMEDIATION =
-  "Rotate the paired-device token with `aurotrone devices rotate --device <deviceId> --role operator`, then reconnect. " +
+  "Rotate the paired-device token with `max devices rotate --device <deviceId> --role operator`, then reconnect. " +
   "If it doesn’t reconnect on its own, pair it again.";
 const SHARED_TOKEN_REMEDIATION =
   "Verify `gateway.remote.token` matches `gateway.auth.token`. If a paired-device token is stale, " +
-  "rotate it with `aurotrone devices rotate --device <deviceId> --role operator`, then reconnect.";
+  "rotate it with `max devices rotate --device <deviceId> --role operator`, then reconnect.";
 const SCOPE_MISMATCH_REMEDIATION =
-  "Review approved scopes with `aurotrone devices list`; if an upgrade is pending, preview it with " +
-  "`aurotrone devices approve --latest`, approve the printed request, then reconnect.";
+  "Review approved scopes with `max devices list`; if an upgrade is pending, preview it with " +
+  "`max devices approve --latest`, approve the printed request, then reconnect.";
 const RATE_LIMITED_REMEDIATION =
   "Wait for the temporary authentication lockout to expire, then retry.";
 const IDENTITY_PROXY_REMEDIATION =
-  "An identity-aware proxy rejected the WebSocket upgrade. Configure gateway.remote.edgeAuth for the configured Gateway origin, then reconnect. See https://docs.aurotrone.ai/gateway/remote#gateway-behind-an-identity-aware-proxy.";
+  "An identity-aware proxy rejected the WebSocket upgrade. Configure gateway.remote.edgeAuth for the configured Gateway origin, then reconnect. See https://docs.max.ai/gateway/remote#gateway-behind-an-identity-aware-proxy.";
 const CLOUDFLARE_ACCESS_REMEDIATION =
   "Cloudflare Access detected: configure its token header or service-token headers in gateway.remote.edgeAuth.";
 const IDENTITY_PROXY_HTTP_STATUSES = new Set([301, 302, 303, 307, 308, 401, 403]);

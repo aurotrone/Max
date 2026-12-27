@@ -8,8 +8,8 @@ import { createUpdateErrorFact } from "./update-failure-facts.js";
 import { UPDATE_STATE_INSPECTION_PROGRESS_PREFIX } from "./update-state-inspection-protocol.js";
 
 const privateRoot = "/synthetic/private operator";
-const stateDir = `${privateRoot}/.aurotrone`;
-const env = { HOME: privateRoot, AUROTRONE_STATE_DIR: stateDir };
+const stateDir = `${privateRoot}/.max`;
+const env = { HOME: privateRoot, MAX_STATE_DIR: stateDir };
 const errorFact = (error: Error) => createUpdateErrorFact("git update", error, env);
 
 function inspection(
@@ -18,7 +18,7 @@ function inspection(
   return createUpdateStateInspectionDiagnostics({
     operation: "State schema inspection",
     phase: "shared database discovery",
-    paths: [`${stateDir}/state/aurotrone.sqlite`],
+    paths: [`${stateDir}/state/max.sqlite`],
     ...overrides,
   });
 }
@@ -37,7 +37,7 @@ function progressChunk(value: object) {
 }
 
 it("reports the active worker step for SIGILL without blaming storage", () => {
-  const source = `${stateDir}/agents/main/agent/aurotrone-agent.sqlite`;
+  const source = `${stateDir}/agents/main/agent/max-agent.sqlite`;
   const diagnostics = inspection({
     phase: "pre-migration database backup",
     paths: [source],

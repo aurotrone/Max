@@ -2,16 +2,16 @@ import { once } from "node:events";
 import { writeFile } from "node:fs/promises";
 import { createServer as createNetServer } from "node:net";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished } from "vitest";
 import { buildMockOpenAiResponsesProvider } from "../../../src/gateway/test-openai-responses-model.ts";
 import { writeGatewayRestartIntentSync } from "../../../src/infra/restart-intent.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
 import { startGatewayRestartProvider } from "../../../test/helpers/gateway-restart-provider.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import { assertServedUi } from "./chat-lifecycle.test-support.ts";
@@ -21,7 +21,7 @@ import { startDisposableGatewayIngress } from "./gateway-fresh-visit-ingress.tes
 
 const controller = new AbortController();
 let provider: Awaited<ReturnType<typeof startGatewayRestartProvider>>;
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const suite = createControlUiE2eSuite({
   name: "Fresh visits during real Gateway maintenance",
@@ -38,19 +38,19 @@ const suite = createControlUiE2eSuite({
     provider = await startGatewayRestartProvider(controller.signal, { held: 1, execs: 0 });
     const model = buildMockOpenAiResponsesProvider(provider.baseUrl, "fixture-model");
     const modelRef = "openai/fixture-model";
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       reserveIdlePort: false,
       name: "fresh-visit-restart",
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         VITEST: undefined,
         NODE_ENV: undefined,
         NODE_OPTIONS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_SKIP_CRON: undefined,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_SKIP_CRON: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
         OPENAI_API_KEY: "synthetic-maintenance-fixture",
       },
       config: {
@@ -64,7 +64,7 @@ const suite = createControlUiE2eSuite({
             model: { primary: modelRef },
             models: {
               [modelRef]: {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             },
@@ -75,7 +75,7 @@ const suite = createControlUiE2eSuite({
           providers: {
             openai: {
               ...model.config,
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               request: { allowPrivateNetwork: true },
             },
           },
@@ -89,8 +89,8 @@ const suite = createControlUiE2eSuite({
         tools: { codeMode: false, exec: { host: "gateway", security: "full", ask: "off" } },
       },
     });
-    instance.env.AUROTRONE_NO_RESPAWN = "1";
-    for (const key of ["INVOCATION_ID", "SYSTEMD_EXEC_PID", "AUROTRONE_SUPERVISOR_MODE"]) {
+    instance.env.MAX_NO_RESPAWN = "1";
+    for (const key of ["INVOCATION_ID", "SYSTEMD_EXEC_PID", "MAX_SUPERVISOR_MODE"]) {
       delete instance.env[key];
     }
     ensureGatewayOwnerProfile("Synthetic maintainer", { env: instance.env });
@@ -152,11 +152,11 @@ suite.define(() => {
           );
           await waitForControlUiGatewayReady(page);
           await page
-            .locator("aurotrone-app-sidebar")
+            .locator("max-app-sidebar")
             .getByRole("link", { name: /Restart proof/ })
             .click();
           const url = page.url();
-          const shell = await page.locator("aurotrone-app-shell").elementHandle();
+          const shell = await page.locator("max-app-shell").elementHandle();
           const composer = page.getByRole("textbox", { name: "Chat composer", exact: true });
           const draft = "Keep this draft across the real Gateway restart.";
           await composer.fill(draft);
@@ -228,7 +228,7 @@ suite.define(() => {
           const url = suite.server.baseUrl + "new?view=retained";
           await page.addInitScript(() => {
             addEventListener(
-              "aurotrone-control-ui-rendered",
+              "max-control-ui-rendered",
               () => {
                 document.documentElement.dataset.proofRendered = "yes";
               },
@@ -240,9 +240,9 @@ suite.define(() => {
             { waitUntil: "domcontentloaded" },
           );
           expect(response?.status()).toBe(200);
-          await page.locator("aurotrone-app-shell").waitFor({ state: "attached" });
-          const shell = await page.locator("aurotrone-app-shell").elementHandle();
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          await page.locator("max-app-shell").waitFor({ state: "attached" });
+          const shell = await page.locator("max-app-shell").elementHandle();
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             const frame = await takeControlUiScreenshotFrame(page, page.locator("body"), [], {
               animations: "disabled",
             });
@@ -251,7 +251,7 @@ suite.define(() => {
               frame.png,
             );
           }
-          expect(await page.locator("#aurotrone-maintenance").count()).toBe(0);
+          expect(await page.locator("#max-maintenance").count()).toBe(0);
           await page.locator(".shell").waitFor({ state: "visible" });
           resumeAttempted = true;
           await client.request("gateway.suspend.resume", { suspensionId });
@@ -298,7 +298,7 @@ suite.define(() => {
         async ({ page }) => {
           await page.addInitScript(() => {
             addEventListener(
-              "aurotrone-control-ui-rendered",
+              "max-control-ui-rendered",
               () => {
                 document.documentElement.dataset.proofRendered = "yes";
               },
@@ -308,13 +308,13 @@ suite.define(() => {
           const url = ingress.baseUrl + "new?view=retained#draft";
           const response = await page.goto(url, { waitUntil: "domcontentloaded" });
           expect(response?.status(), JSON.stringify(ingress.diagnostics())).toBe(503);
-          expect(response?.headers()["x-aurotrone-proof-boundary"]).toBe("disposable-ingress");
+          expect(response?.headers()["x-max-proof-boundary"]).toBe("disposable-ingress");
           const title = page.getByRole("heading", {
-            name: "Aurotrone is temporarily unavailable",
+            name: "Max is temporarily unavailable",
             exact: true,
           });
           expect(await title.isVisible()).toBe(true);
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             const frame = await takeControlUiScreenshotFrame(page, page.locator("body"), [title], {
               animations: "disabled",
             });

@@ -19,7 +19,7 @@ vi.mock("../../scripts/lib/process-memory.mts", () => ({
   hasLinuxMemoryContainment: vi.fn(),
   readProcessCgroupV2Snapshot: vi.fn(),
 }));
-const unit = "aurotrone-check-00000000-0000-4000-8000-000000000000.scope";
+const unit = "max-check-00000000-0000-4000-8000-000000000000.scope";
 const group = "/user.slice/" + unit;
 const root = "/sys/fs/cgroup";
 const fields = {
@@ -45,7 +45,7 @@ function manager(delta: Partial<typeof fields> = {}) {
 }
 beforeEach(() => {
   vi.stubEnv(
-    "AUROTRONE_MANAGED_MEMORY_SCOPE",
+    "MAX_MANAGED_MEMORY_SCOPE",
     JSON.stringify({
       unit,
       maxBytes: 268435456,
@@ -84,7 +84,7 @@ afterEach(() => {
 });
 it("hands a scope only from the direct launcher to the measurement and its Gateway", () => {
   const receipt = { unit, maxBytes: 268435456, launcherPid: process.ppid };
-  vi.stubEnv("AUROTRONE_MANAGED_MEMORY_SCOPE", JSON.stringify(receipt));
+  vi.stubEnv("MAX_MANAGED_MEMORY_SCOPE", JSON.stringify(receipt));
   expect(JSON.parse(measurementMemoryScope()!)).toEqual({
     ...receipt,
     measurementPid: process.pid,
@@ -94,7 +94,7 @@ it("hands a scope only from the direct launcher to the measurement and its Gatew
     { ...receipt, measurementPid: process.ppid },
     { unit, maxBytes: 268435456 },
   ]) {
-    vi.stubEnv("AUROTRONE_MANAGED_MEMORY_SCOPE", JSON.stringify(stale));
+    vi.stubEnv("MAX_MANAGED_MEMORY_SCOPE", JSON.stringify(stale));
     expect(measurementMemoryScope()).toBeUndefined();
   }
 });
@@ -142,17 +142,17 @@ it
     "non-kernel mount",
   ])("refuses %s before the preload can retain memory", (reason) => {
   if (reason === "missing receipt") {
-    vi.stubEnv("AUROTRONE_MANAGED_MEMORY_SCOPE", "");
+    vi.stubEnv("MAX_MANAGED_MEMORY_SCOPE", "");
   }
   if (reason === "enclosing job receipt") {
     vi.stubEnv(
-      "AUROTRONE_MANAGED_MEMORY_SCOPE",
+      "MAX_MANAGED_MEMORY_SCOPE",
       JSON.stringify({ unit, maxBytes: 268435456, launcherPid: process.ppid }),
     );
   }
   if (reason === "other measurement") {
     vi.stubEnv(
-      "AUROTRONE_MANAGED_MEMORY_SCOPE",
+      "MAX_MANAGED_MEMORY_SCOPE",
       JSON.stringify({ unit, maxBytes: 268435456, measurementPid: process.pid }),
     );
   }

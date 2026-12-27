@@ -14,8 +14,8 @@ import {
 } from "./session-management.test-support.ts";
 
 const suite = createSessionManagementE2eSuite();
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-const stage = process.env.AUROTRONE_TOAST_PROOF_STAGE ?? "after";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
+const stage = process.env.MAX_TOAST_PROOF_STAGE ?? "after";
 const appearances = capture
   ? ([
       { theme: "auro", mode: "light" },
@@ -80,7 +80,7 @@ suite.define(() => {
             await row.click({ button: "right" });
             await openSessionMenuSubmenu(page, "Advanced");
             await openSessionMenuSubmenu(page, "Copy details");
-            const copyItem = page.locator("aurotrone-session-menu").getByRole("menuitem", {
+            const copyItem = page.locator("max-session-menu").getByRole("menuitem", {
               name: "Session ID",
               exact: true,
             });

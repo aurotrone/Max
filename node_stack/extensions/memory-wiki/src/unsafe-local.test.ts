@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { root as fsRoot } from "max/plugin-sdk/security-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryWikiTestHarness } from "./test-helpers.js";
 import { syncMemoryWikiUnsafeLocalSources as sync } from "./unsafe-local.js";
@@ -32,8 +32,8 @@ async function addNotes(file: string, note: string) {
   await fs.writeFile(
     file,
     (await read(file)).replace(
-      "<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
-      () => "<!-- aurotrone:human:start -->\n" + note + "\n<!-- aurotrone:human:end -->",
+      "<!-- max:human:start -->\n<!-- max:human:end -->",
+      () => "<!-- max:human:start -->\n" + note + "\n<!-- max:human:end -->",
     ),
   );
 }

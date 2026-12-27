@@ -1,12 +1,12 @@
 import {
   buildTemporalContextText,
   buildHarnessVisibleReplyGuidance,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { resolveCodexCyberAccessProgram } from "./access-program.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { codexSandboxPolicyForTurn, type CodexAppServerRuntimeOptions } from "./config.js";
@@ -43,7 +43,7 @@ type CodexCurrentSender = {
 
 function readCodexCurrentSender(params: CodexRunAttemptParams): CodexCurrentSender | undefined {
   const metadata = asOptionalRecord(
-    asOptionalRecord(params.userTurnTranscriptRecorder?.message)?.["__aurotrone"],
+    asOptionalRecord(params.userTurnTranscriptRecorder?.message)?.["__max"],
   );
   const fields = ["senderId", "senderName", "senderUsername"] as const;
   const recorded = fields.map((key) => normalizeOptionalString(metadata?.[key]));
@@ -67,7 +67,7 @@ export function buildCodexHistoryProvenancePrefix(
   const sender = readCodexCurrentSender(params);
   return sender?.id
     ? neutralizeCodexExplicitMentionSigils(
-        `[Aurotrone conversation info: sender=${JSON.stringify(sender)}]\n`,
+        `[Max conversation info: sender=${JSON.stringify(sender)}]\n`,
       )
     : undefined;
 }
@@ -121,13 +121,13 @@ export async function buildTurnStartParams(
     ...buildCodexTemporalAdditionalContext(params, {
       sessionStatusAvailable: options.sessionStatusAvailable === true,
     }),
-    aurotrone_active_computer: {
+    max_active_computer: {
       kind: "application",
       value:
         params.hostCapabilities.activeComputerContext?.() ??
         "Current active computer: active_node=unknown (host presence unavailable)",
     },
-    aurotrone_source_delivery: {
+    max_source_delivery: {
       kind: "application",
       value: [
         "Current source-delivery policy for this turn (replaces earlier source-delivery guidance):",
@@ -154,7 +154,7 @@ export async function buildTurnStartParams(
     },
   };
   if (currentSender) {
-    additionalContext.aurotrone_current_sender = {
+    additionalContext.max_current_sender = {
       kind: "untrusted",
       value: JSON.stringify({ sender: currentSender }),
     };
@@ -219,7 +219,7 @@ export function buildCodexTemporalAdditionalContext(
   options: { sessionStatusAvailable: boolean },
 ): NonNullable<CodexTurnStartParams["additionalContext"]> {
   return {
-    aurotrone_temporal_context: {
+    max_temporal_context: {
       kind: "application",
       value: buildTemporalContextText({
         userMessage: params.userTurnTranscriptRecorder?.message,
@@ -265,7 +265,7 @@ export function buildCodexParentLocalInstructions(
 }
 
 const CRON_COLLABORATION_INSTRUCTIONS = [
-  "This is an Aurotrone cron automation turn. Apply these instructions only to this scheduled job; ordinary chat turns should stay in Codex Default mode.",
+  "This is an Max cron automation turn. Apply these instructions only to this scheduled job; ordinary chat turns should stay in Codex Default mode.",
   "Execute the cron payload directly. If it asks you to run an exact command, run that command before doing any investigation, planning, memory review, or workspace bootstrap.",
   "Use context already provided by the runtime, but do not spend time loading or re-reading workspace bootstrap, memory, or project-doc files before executing the cron payload. Inspect those files only if the payload asks for them or the command fails and they are needed to diagnose it.",
   "Keep output concise and automation-oriented. Prefer the final command result or a short failure summary over status narration.",

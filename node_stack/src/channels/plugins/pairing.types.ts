@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { RuntimeEnv } from "../../runtime.js";
 
 export type ChannelPairingAdapter = {
@@ -9,7 +9,7 @@ export type ChannelPairingAdapter = {
     meta?: Record<string, string>;
   }) => string | null | undefined;
   notifyApproval?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     id: string;
     accountId?: string;
     meta?: Record<string, string>;

@@ -35,7 +35,7 @@ const chatAdd = { mode: "chat", source, agentId: "workflow-operator" };
 const sessionKey = "agent:workflow-operator:team-room";
 
 async function prepareDeferredAdd(surface: "card" | "detail") {
-  const toast = document.createElement("aurotrone-toast-host");
+  const toast = document.createElement("max-toast-host");
   document.body.append(toast);
   await toast.updateComplete;
   const fixture = createAddSurface(surface, { templatesEnabled: true });
@@ -475,7 +475,7 @@ describe("Template Add", () => {
 
     await vi.waitFor(() =>
       expect(detail.querySelector(".plugin-capabilities")?.textContent).toContain(
-        "@aurotrone/research",
+        "@max/research",
       ),
     );
     const selected = detail.querySelector(".plugin-capabilities");
@@ -487,11 +487,11 @@ describe("Template Add", () => {
         request.mock.calls.filter(([method]) => method === "templates.catalog.detail"),
       ).toEqual(details);
     });
-    setPackageName("@aurotrone/another-template");
+    setPackageName("@max/another-template");
 
     await vi.waitFor(() =>
       expect(request).toHaveBeenCalledWith("templates.catalog.detail", {
-        packageName: "@aurotrone/another-template",
+        packageName: "@max/another-template",
       }),
     );
     await vi.waitFor(() => expect(detail.querySelector(".plugin-capabilities")).toBeNull());
@@ -512,7 +512,7 @@ describe("Template Add", () => {
       "chat",
       expect.objectContaining({ pathname: "/chat/workflow-operator" }),
     );
-    setPackageName("@aurotrone/another-template");
+    setPackageName("@max/another-template");
     await waitForSolid(() => expect(find(".plugin-capabilities")).toBeNull());
     setPackageName(workflowOperator.packageName);
     await waitForSolid(() => expect(find(".plugin-capabilities")).not.toBeNull());

@@ -2,10 +2,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { LAUNCH_AGENT_ENV_FILE_HEADER } from "../daemon/launchd-env-wrapper.js";
 import { runGatewayServicesHealth } from "../flows/doctor-health-contribution-runners.gateway.js";
 import { prepareDoctorInteractiveMaintenance } from "../flows/doctor-health-startup.js";
@@ -31,10 +31,10 @@ vi.mock("../daemon/service.js", () => ({
 }));
 vi.mock("../daemon/launchd.js", async (importActual) => {
   const actual = await importActual<typeof import("../daemon/launchd.js")>();
-  mocks.findJobs = vi.fn(actual.findStaleAurotroneUpdateLaunchdJobs);
+  mocks.findJobs = vi.fn(actual.findStaleMaxUpdateLaunchdJobs);
   return {
     ...actual,
-    findStaleAurotroneUpdateLaunchdJobs: mocks.findJobs,
+    findStaleMaxUpdateLaunchdJobs: mocks.findJobs,
   };
 });
 vi.mock("../daemon/launchd-exec.js", async (importOriginal) => ({
@@ -42,8 +42,8 @@ vi.mock("../daemon/launchd-exec.js", async (importOriginal) => ({
   execLaunchctl: mocks.execLaunchctl,
 }));
 // mock-isolation: keep real service locks in this test invocation's temporary directory.
-vi.mock("../infra/tmp-aurotrone-dir.js", async () => ({
-  resolvePreferredAurotroneTmpDir: (await import("node:os")).tmpdir,
+vi.mock("../infra/tmp-max-dir.js", async () => ({
+  resolvePreferredMaxTmpDir: (await import("node:os")).tmpdir,
 }));
 // mock-isolation: foreign launchd inventory is a separate native boundary from env-file repair.
 vi.mock("./doctor-foreign-launchd-jobs.js", () => ({ noteMacForeignLaunchdJobs: async () => {} }));
@@ -76,15 +76,15 @@ it.each(["gateway", "node"])(
       gid: 1000,
       shell: "/bin/sh",
     });
-    const env = { HOME: home, AUROTRONE_PROFILE: "quoteproof" };
+    const env = { HOME: home, MAX_PROFILE: "quoteproof" };
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-    vi.stubEnv("AUROTRONE_HOME", undefined);
-    vi.stubEnv("AUROTRONE_PROFILE", "quoteproof");
-    vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", undefined);
-    const label = kind === "node" ? "ai.aurotrone.node.quoteproof" : "ai.aurotrone.quoteproof";
-    const directory = path.join(home, ".aurotrone-quoteproof", "service-env");
+    vi.stubEnv("MAX_STATE_DIR", undefined);
+    vi.stubEnv("MAX_CONFIG_PATH", undefined);
+    vi.stubEnv("MAX_HOME", undefined);
+    vi.stubEnv("MAX_PROFILE", "quoteproof");
+    vi.stubEnv("MAX_LAUNCHD_LABEL", undefined);
+    const label = kind === "node" ? "ai.max.node.quoteproof" : "ai.max.quoteproof";
+    const directory = path.join(home, ".max-quoteproof", "service-env");
     const file = path.join(directory, `${label}.env`);
     fs.mkdirSync(directory, { recursive: true });
     const before = `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport AWS_REGION='"us-east-1"'\nexport API_KEY='"synthetic-private-key"'\nexport UNRELATED='has "inner" quotes'\nexport MULTILINE='prefix\nexport INSIDE='\\''"keep"'\\''\nsuffix'\n`;
@@ -98,7 +98,7 @@ it.each(["gateway", "node"])(
       cfg: {},
       cfgForPersistence: {},
       configResult: { cfg: {} },
-      configPath: path.join(home, ".aurotrone-quoteproof", "aurotrone.json"),
+      configPath: path.join(home, ".max-quoteproof", "max.json"),
       sourceConfigValid: true,
       runtime: defaultRuntime,
       options: {},
@@ -143,7 +143,7 @@ it.each(["gateway", "node"])(
       file,
     ]);
     expect(JSON.stringify(mocks.note.mock.calls)).toContain(
-      `aurotrone --profile quoteproof ${kind} restart`,
+      `max --profile quoteproof ${kind} restart`,
     );
     expect(JSON.stringify(mocks.note.mock.calls)).not.toContain("synthetic-private-key");
     await noteMacGatewayPlatformWarnings({}, prompter, env);
@@ -156,7 +156,7 @@ it.each([
   { repair: true, yes: true },
 ])("reports ambiguous quote shapes without auto-approving them: %j", async (options) => {
   const home = tempDirs.make("doctor-env-quotes-");
-  const file = path.join(home, ".aurotrone", "service-env", "ai.aurotrone.gateway.env");
+  const file = path.join(home, ".max", "service-env", "ai.max.gateway.env");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const before = `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport API_KEY='"synthetic-private-key"'\n`;
   fs.writeFileSync(file, before, { mode: 0o600 });
@@ -173,8 +173,8 @@ it.each([
 
 it("does not overwrite service env changed while the operator considers the repair", async () => {
   const home = tempDirs.make("doctor-env-quotes-");
-  const directory = path.join(home, ".aurotrone", "service-env");
-  const file = path.join(directory, "ai.aurotrone.gateway.env");
+  const directory = path.join(home, ".max", "service-env");
+  const file = path.join(directory, "ai.max.gateway.env");
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(file, `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport AWS_REGION='"us-east-1"'\n`);
   const replacement = `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport AWS_REGION='eu-west-1'\n`;
@@ -187,15 +187,15 @@ it("does not overwrite service env changed while the operator considers the repa
   };
   await noteMacGatewayPlatformWarnings({}, prompter, { HOME: home });
   expect(fs.readFileSync(file, "utf8")).toBe(replacement);
-  expect(fs.readdirSync(directory)).toEqual(["ai.aurotrone.gateway.env"]);
+  expect(fs.readdirSync(directory)).toEqual(["ai.max.gateway.env"]);
   expect(JSON.stringify(mocks.note.mock.calls)).toContain("rerun doctor");
 });
 
 beforeEach(() => {
   vi.clearAllMocks();
   Object.defineProperty(process, "platform", { ...platformDescriptor, value: "darwin" });
-  vi.stubEnv("HOME", "/tmp/aurotrone-doctor-host");
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/tmp/aurotrone-doctor-host-state");
+  vi.stubEnv("HOME", "/tmp/max-doctor-host");
+  vi.stubEnv("MAX_STATE_DIR", "/tmp/max-doctor-host-state");
   vi.spyOn(fs, "existsSync").mockReturnValue(false);
   mocks.runExec.mockResolvedValue({ stdout: "", stderr: "" });
   mocks.readCommand.mockResolvedValue(null);
@@ -213,10 +213,10 @@ afterEach(() => {
 describe("macOS Gateway environment warnings", () => {
   it("prints clear unsetenv instructions for token override", async () => {
     mocks.runExec.mockImplementation(async (_command, [, name]) => ({
-      stdout: name === "AUROTRONE_GATEWAY_TOKEN" ? " \tlaunchctl-token\n" : " \n",
+      stdout: name === "MAX_GATEWAY_TOKEN" ? " \tlaunchctl-token\n" : " \n",
       stderr: "",
     }));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -233,21 +233,21 @@ describe("macOS Gateway environment warnings", () => {
     expect(title).toBe("Gateway (macOS)");
     expect(message).toContain("Host-wide launchctl gateway auth overrides detected");
     expect(message).toContain("Current managed Gateway installs do not need these values");
-    expect(message).toContain("launchctl unsetenv AUROTRONE_GATEWAY_TOKEN");
-    expect(message).not.toContain("AUROTRONE_GATEWAY_PASSWORD");
+    expect(message).toContain("launchctl unsetenv MAX_GATEWAY_TOKEN");
+    expect(message).not.toContain("MAX_GATEWAY_PASSWORD");
     expect(message).not.toContain("launchctl-token");
     expect(message).not.toContain("config-token");
   });
 
   it("treats SecretRef-backed credentials as configured", async () => {
     mocks.runExec.mockImplementation(async (_command, [, name]) => ({
-      stdout: name === "AUROTRONE_GATEWAY_PASSWORD" ? " \tlaunchctl-password\n" : " \n",
+      stdout: name === "MAX_GATEWAY_PASSWORD" ? " \tlaunchctl-password\n" : " \n",
       stderr: "",
     }));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
-          password: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_PASSWORD" },
+          password: { source: "env", provider: "default", id: "MAX_GATEWAY_PASSWORD" },
         },
       },
       secrets: {
@@ -261,15 +261,15 @@ describe("macOS Gateway environment warnings", () => {
 
     expect(mocks.note).toHaveBeenCalledTimes(1);
     const [message] = expectDefined<unknown[]>(mocks.note.mock.calls[0], "note call 0");
-    expect(message).toContain("AUROTRONE_GATEWAY_PASSWORD");
-    expect(message).not.toContain("AUROTRONE_GATEWAY_TOKEN");
+    expect(message).toContain("MAX_GATEWAY_PASSWORD");
+    expect(message).not.toContain("MAX_GATEWAY_TOKEN");
     expect(message).not.toContain("launchctl-password");
   });
 
   it("does nothing on non-darwin platforms", async () => {
     Object.defineProperty(process, "platform", { ...platformDescriptor, value: "linux" });
     mocks.runExec.mockResolvedValue({ stdout: "launchctl-token", stderr: "" });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -285,7 +285,7 @@ describe("macOS Gateway environment warnings", () => {
 
   it("bounds launchctl getenv calls and ignores timeout failures", async () => {
     mocks.runExec.mockRejectedValue(new Error("timed out"));
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -298,13 +298,13 @@ describe("macOS Gateway environment warnings", () => {
     expect(mocks.runExec).toHaveBeenNthCalledWith(
       1,
       "/bin/launchctl",
-      ["getenv", "AUROTRONE_GATEWAY_TOKEN"],
+      ["getenv", "MAX_GATEWAY_TOKEN"],
       { logOutput: false, timeoutMs: 5_000 },
     );
     expect(mocks.runExec).toHaveBeenNthCalledWith(
       2,
       "/bin/launchctl",
-      ["getenv", "AUROTRONE_GATEWAY_PASSWORD"],
+      ["getenv", "MAX_GATEWAY_PASSWORD"],
       { logOutput: false, timeoutMs: 5_000 },
     );
     expect(mocks.note).not.toHaveBeenCalled();
@@ -313,11 +313,11 @@ describe("macOS Gateway environment warnings", () => {
 
 describe("macOS stale updater warnings", () => {
   it("scans the installed service without caller state selectors", async () => {
-    vi.stubEnv("AUROTRONE_HOME", "/tmp/caller-home");
-    vi.stubEnv("AUROTRONE_PROFILE", "caller");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/caller.json");
+    vi.stubEnv("MAX_HOME", "/tmp/caller-home");
+    vi.stubEnv("MAX_PROFILE", "caller");
+    vi.stubEnv("MAX_CONFIG_PATH", "/tmp/caller.json");
     mocks.readCommand.mockResolvedValue({
-      programArguments: ["node", "aurotrone.mjs", "gateway"],
+      programArguments: ["node", "max.mjs", "gateway"],
       environment: { HOME: "/tmp/service-home" },
     });
     await collectGatewayPlatformWarnings({});
@@ -329,24 +329,24 @@ describe("macOS stale updater warnings", () => {
       Object.fromEntries(
         [
           "HOME",
-          "AUROTRONE_HOME",
-          "AUROTRONE_STATE_DIR",
-          "AUROTRONE_PROFILE",
-          "AUROTRONE_CONFIG_PATH",
+          "MAX_HOME",
+          "MAX_STATE_DIR",
+          "MAX_PROFILE",
+          "MAX_CONFIG_PATH",
         ].map((key) => [key, env?.[key]]),
       ),
     ).toEqual({
       HOME: "/tmp/service-home",
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: undefined,
-      AUROTRONE_PROFILE: undefined,
-      AUROTRONE_CONFIG_PATH: undefined,
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: undefined,
+      MAX_PROFILE: undefined,
+      MAX_CONFIG_PATH: undefined,
     });
   });
   it("uses service env for gateway platform stale updater warnings", async () => {
     const serviceEnv = {
-      AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
-      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
+      MAX_STATE_DIR: "/tmp/max-daemon",
+      MAX_LAUNCHD_LABEL: "ai.max.manual-update.gateway",
     };
     mocks.readCommand.mockResolvedValue({
       programArguments: ["/bin/node", "cli", "gateway"],
@@ -360,9 +360,9 @@ describe("macOS stale updater warnings", () => {
     expect(mocks.readCommand).toHaveBeenCalledTimes(1);
     expect(mocks.findJobs).toHaveBeenCalledWith(
       expect.objectContaining({
-        HOME: "/tmp/aurotrone-doctor-host",
-        AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
+        HOME: "/tmp/max-doctor-host",
+        MAX_STATE_DIR: "/tmp/max-daemon",
+        MAX_LAUNCHD_LABEL: "ai.max.manual-update.gateway",
       }),
     );
   });
@@ -371,8 +371,8 @@ describe("macOS stale updater warnings", () => {
     mocks.execLaunchctl.mockResolvedValue({
       code: 0,
       stdout: [
-        "- 127 ai.aurotrone.update.2026.5.12",
-        "- 0 ai.aurotrone.manual-update.1717168800",
+        "- 127 ai.max.update.2026.5.12",
+        "- 0 ai.max.manual-update.1717168800",
       ].join("\n"),
       stderr: "",
     });
@@ -382,11 +382,11 @@ describe("macOS stale updater warnings", () => {
     expect(mocks.execLaunchctl).toHaveBeenCalledWith(["list"]);
     const [message, title] = expectDefined<unknown[]>(mocks.note.mock.calls[0], "note call 0");
     expect(title).toBe("Gateway (macOS)");
-    expect(message).toContain("Stale Aurotrone updater launchd job(s) detected");
-    expect(message).toContain("ai.aurotrone.update.2026.5.12");
-    expect(message).toContain("ai.aurotrone.manual-update.1717168800");
+    expect(message).toContain("Stale Max updater launchd job(s) detected");
+    expect(message).toContain("ai.max.update.2026.5.12");
+    expect(message).toContain("ai.max.manual-update.1717168800");
     expect(message).toContain("launchctl remove <label>");
-    expect(message).toContain("aurotrone gateway restart");
+    expect(message).toContain("max gateway restart");
   });
 
   it.each(["exit", "reject"])(
@@ -405,7 +405,7 @@ describe("macOS stale updater warnings", () => {
       const [message, title] = expectDefined<unknown[]>(mocks.note.mock.calls[0], "note call 0");
       expect(title).toBe("Gateway (macOS)");
       expect(message).toBe(
-        `Could not inspect stale Aurotrone updater launchd jobs: ${failure === "exit" ? "launchctl list failed (exit 1): " : ""}Operation not permitted: [redacted-path]; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun aurotrone doctor.`,
+        `Could not inspect stale Max updater launchd jobs: ${failure === "exit" ? "launchctl list failed (exit 1): " : ""}Operation not permitted: [redacted-path]; interrupted-update leftovers were NOT checked. Check launchctl availability and rerun max doctor.`,
       );
     },
   );
@@ -415,14 +415,14 @@ describe("collectGatewayPlatformWarnings", () => {
   it.each([false, true])(
     "reports only the active state's launch-agent marker (present: %s)",
     async (activeMarkerExists) => {
-      const activeMarker = "/tmp/aurotrone-doctor-host-state/disable-launchagent";
-      const defaultMarker = "/tmp/aurotrone-doctor-host/.aurotrone/disable-launchagent";
+      const activeMarker = "/tmp/max-doctor-host-state/disable-launchagent";
+      const defaultMarker = "/tmp/max-doctor-host/.max/disable-launchagent";
       vi.mocked(fs.existsSync).mockImplementation(
         (candidate) =>
           candidate === defaultMarker || (candidate === activeMarker && activeMarkerExists),
       );
       mocks.readCommand.mockResolvedValue({
-        environment: { HOME: "/tmp/aurotrone-doctor-service" },
+        environment: { HOME: "/tmp/max-doctor-service" },
       });
 
       const warnings = await collectGatewayPlatformWarnings({});
@@ -449,7 +449,7 @@ describe("noteStartupOptimizationHints", () => {
 
   it("does not warn when the CLI compile cache is configured", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/var/tmp/aurotrone-compile-cache",
+      NODE_COMPILE_CACHE: "/var/tmp/max-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();
@@ -457,7 +457,7 @@ describe("noteStartupOptimizationHints", () => {
 
   it("warns when the CLI compile cache is under /tmp", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/max-compile-cache",
     });
 
     expect(mocks.note).toHaveBeenCalledTimes(1);
@@ -467,15 +467,15 @@ describe("noteStartupOptimizationHints", () => {
       [
         "- NODE_COMPILE_CACHE points to /tmp; use /var/tmp so cache survives reboots and warms startup reliably.",
         "- Optional cache for CLI commands only (not Gateway services):",
-        "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
-        "  mkdir -p /var/tmp/aurotrone-compile-cache",
+        "  export NODE_COMPILE_CACHE=/var/tmp/max-compile-cache",
+        "  mkdir -p /var/tmp/max-compile-cache",
       ].join("\n"),
     );
   });
 
   it("warns when compile cache is disabled via env override", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/var/tmp/aurotrone-compile-cache",
+      NODE_COMPILE_CACHE: "/var/tmp/max-compile-cache",
       NODE_DISABLE_COMPILE_CACHE: "1",
     });
 
@@ -485,8 +485,8 @@ describe("noteStartupOptimizationHints", () => {
       [
         "- NODE_DISABLE_COMPILE_CACHE is set; startup compile cache is disabled.",
         "- Optional cache for CLI commands only (not Gateway services):",
-        "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
-        "  mkdir -p /var/tmp/aurotrone-compile-cache",
+        "  export NODE_COMPILE_CACHE=/var/tmp/max-compile-cache",
+        "  mkdir -p /var/tmp/max-compile-cache",
         "  unset NODE_DISABLE_COMPILE_CACHE",
       ].join("\n"),
     );
@@ -496,7 +496,7 @@ describe("noteStartupOptimizationHints", () => {
     Object.defineProperty(process, "platform", { ...platformDescriptor, value: "win32" });
 
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/max-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();
@@ -507,7 +507,7 @@ describe("noteStartupOptimizationHints", () => {
     vi.mocked(os.totalmem).mockReturnValue(32 * 1024 ** 3);
 
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/max-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();

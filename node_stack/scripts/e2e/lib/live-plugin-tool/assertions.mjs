@@ -16,16 +16,16 @@ import {
 import { readPositiveIntEnv } from "../env-limits.mjs";
 import { readJson, writeJson } from "../fixtures/common.mjs";
 import {
-  resolveAurotroneConfigPath as configPath,
-  resolveAurotroneStateDir as stateDir,
-} from "../aurotrone-state-paths.mjs";
+  resolveMaxConfigPath as configPath,
+  resolveMaxStateDir as stateDir,
+} from "../max-state-paths.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 import { readTextFileTail, tailText } from "../text-file-utils.mjs";
 
 const command = process.argv[2];
 
 const agentTurnTimeoutSeconds = readPositiveIntEnv(
-  "AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS",
+  "MAX_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS",
   300,
 );
 const SCAN_CHUNK_BYTES = 64 * 1024;
@@ -33,13 +33,13 @@ const SCAN_CARRY_CHARS = 256;
 const SESSION_JSONL_LINE_MAX_BYTES = 1024 * 1024;
 const ERROR_DETAIL_TAIL_BYTES = 16 * 1024;
 const AGENT_OUTPUT_MAX_BYTES = readPositiveIntEnv(
-  "AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES",
+  "MAX_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES",
   1024 * 1024,
 );
 const SESSION_FILE_LIST_LIMIT = 20;
 const LIVE_PLUGIN_TOOL_SESSION_ID = "live-plugin-tool";
 const SESSION_SCAN_MAX_ENTRIES = readPositiveIntEnv(
-  "AUROTRONE_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES",
+  "MAX_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES",
   50_000,
 );
 
@@ -52,11 +52,11 @@ function requireEnv(name) {
 }
 
 function agentOutputPath() {
-  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH || "/tmp/aurotrone-agent.json";
+  return process.env.MAX_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH || "/tmp/max-agent.json";
 }
 
 function agentErrorPath() {
-  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH || "/tmp/aurotrone-agent.err";
+  return process.env.MAX_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH || "/tmp/max-agent.err";
 }
 
 function readNonEmptyString(value) {
@@ -216,7 +216,7 @@ function resultLinksToolCall(call, result, targetCallCount) {
 function matchesNestedToolEvidence(message, toolName, expected, dispatcherCalls) {
   if (
     message.role !== "custom" ||
-    message.customType !== "aurotrone.nested-tool.v1" ||
+    message.customType !== "max.nested-tool.v1" ||
     message.display !== true ||
     message.excludeFromContext !== true ||
     message.content !== ""
@@ -269,7 +269,7 @@ function dispatcherSelectsTool(input, toolSelectors) {
 
 function createToolEvidenceTracker(toolName, expected) {
   const toolNames = new Set([toolName, "exec", "wait"]);
-  const toolSelectors = new Set([toolName, `aurotrone:${requireEnv("PLUGIN_ID")}:${toolName}`]);
+  const toolSelectors = new Set([toolName, `max:${requireEnv("PLUGIN_ID")}:${toolName}`]);
   const calls = [];
   const dispatcherCalls = new Set();
   return {
@@ -455,8 +455,8 @@ function installRecords() {
 
 function pluginInstallPath() {
   const pluginId = requireEnv("PLUGIN_ID");
-  const inspect = fs.existsSync("/tmp/aurotrone-plugin-inspect.json")
-    ? readJson("/tmp/aurotrone-plugin-inspect.json")
+  const inspect = fs.existsSync("/tmp/max-plugin-inspect.json")
+    ? readJson("/tmp/max-plugin-inspect.json")
     : {};
   const record = installRecords()[pluginId] || inspect.install;
   if (!record) {
@@ -482,9 +482,9 @@ function writeFixture() {
     name: pluginName,
     version,
     dependencies: { slugify: "^1.6.6" },
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  writeJson(path.join(dir, "aurotrone.plugin.json"), {
+  writeJson(path.join(dir, "max.plugin.json"), {
     id: pluginId,
     name: "E2E Slug Tool",
     description: "Docker E2E plugin tool fixture",
@@ -549,7 +549,7 @@ function configure() {
         api: "openai-responses",
         baseUrl: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").trim(),
         apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         timeoutSeconds: agentTurnTimeoutSeconds,
         models: [
           {
@@ -576,7 +576,7 @@ function configure() {
         ...cfg.agents?.defaults?.models,
         [modelRef]: {
           ...cfg.agents?.defaults?.models?.[modelRef],
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { transport: "sse", openaiWsWarmup: false },
         },
       },
@@ -617,12 +617,12 @@ function assertInstalled() {
   }
   assertPathInside(npmRoot, slugifyPackageJson, "slugify dependency");
 
-  const list = readJson("/tmp/aurotrone-plugins-list.json");
+  const list = readJson("/tmp/max-plugins-list.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === pluginId);
   if (!plugin || plugin.enabled !== true || plugin.status !== "loaded") {
     throw new Error(`fixture plugin was not enabled+loaded: ${JSON.stringify(plugin)}`);
   }
-  const inspect = readJson("/tmp/aurotrone-plugin-inspect.json");
+  const inspect = readJson("/tmp/max-plugin-inspect.json");
   const toolNames = Array.isArray(inspect.tools)
     ? inspect.tools.flatMap((entry) => (Array.isArray(entry?.names) ? entry.names : []))
     : [];
@@ -655,7 +655,7 @@ function assertAgentTurn() {
   }
   const agentStateDir = path.join(stateDir(), "agents", "main");
   const sqliteScan = scanSqliteSessionTranscript(
-    path.join(agentStateDir, "agent", "aurotrone-agent.sqlite"),
+    path.join(agentStateDir, "agent", "max-agent.sqlite"),
     LIVE_PLUGIN_TOOL_SESSION_ID,
     toolName,
     expected,

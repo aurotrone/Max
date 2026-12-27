@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import {
   GATEWAY_CLIENT_IDS,
@@ -19,7 +19,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 const PLUGIN_ID = "blind-proof";
 const PROVIDER = "blindproof";
@@ -189,7 +189,7 @@ it.skipIf(process.platform === "win32")(
     const pluginDir = path.join(root, "plugins", PLUGIN_ID);
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },
@@ -213,7 +213,7 @@ it.skipIf(process.platform === "win32")(
     config.agents!.defaults!.workspace = workspaceDir;
     config.agents!.defaults!.models = {
       ...config.agents!.defaults!.models,
-      [TRIAL_REF]: { agentRuntime: { id: "aurotrone" } },
+      [TRIAL_REF]: { agentRuntime: { id: "max" } },
     };
     config.plugins = {
       allow: [PLUGIN_ID],
@@ -227,10 +227,10 @@ it.skipIf(process.platform === "win32")(
       codeMode: false,
       toolSearch: false,
     };
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "native-blind-proof",
       config,
-      env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+      env: { MAX_SKIP_PROVIDERS: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
       startTimeoutMs: 300_000,
     });
     onTestFinished(() => instance.cleanup());

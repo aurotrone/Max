@@ -201,11 +201,11 @@ function fixture(now: number) {
     deletions: number,
   ) => ({
     number,
-    owner: "aurotrone",
-    repo: "aurotrone",
+    owner: "max",
+    repo: "max",
     branch,
     title,
-    url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+    url: `https://github.com/max/Max/pull/${number}`,
     state,
     additions,
     deletions,
@@ -217,8 +217,8 @@ function fixture(now: number) {
         ...ready,
         pullRequests: [],
         branch: {
-          owner: "aurotrone",
-          repo: "aurotrone",
+          owner: "max",
+          repo: "max",
           branch: "design/control-ui-inventory",
           additions: 540,
           deletions: 22,
@@ -328,7 +328,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
   });
   await page.addInitScript(
     ({ gatewayUrl, mode }) => {
-      const key = `aurotrone.control.settings.v1:${gatewayUrl}`;
+      const key = `max.control.settings.v1:${gatewayUrl}`;
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, JSON.stringify({ gatewayUrl, themeMode: mode }));
       }
@@ -337,7 +337,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
   );
   const gateway = await installMockGateway(page, {
     sessionKey: "agent:lumen:inventory",
-    aurotroneIdEnabled: true,
+    maxIdEnabled: true,
     featureMethods: [
       ...defaultControlUiFeatureMethods,
       SESSION_PULL_REQUESTS_SUBSCRIBE_METHOD,
@@ -415,7 +415,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
 }
 
 async function settleRows(page: Page, withImages = true) {
-  const activity = page.locator("aurotrone-activity-page");
+  const activity = page.locator("max-activity-page");
   await activity.locator(".activity-feed__pr").first().waitFor();
   if (withImages) {
     await activity.locator(".activity-feed__thumb img").first().waitFor();
@@ -465,7 +465,7 @@ async function settleUsage(page: Page) {
 }
 
 async function capture(page: Page, name: string) {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
     return;
   }
   const frame = await takeControlUiScreenshotFrame(page, page.locator("main.content"), [], {
@@ -494,7 +494,7 @@ suite.define(() => {
       { locale: "en-US", serviceWorkers: "block", viewport: { width: 1280, height: 900 } },
       async ({ page }) => {
         const gateway = await openProfile(page, null, "dark");
-        const activity = page.locator("aurotrone-activity-page");
+        const activity = page.locator("max-activity-page");
         expect(await activity.locator(".page-title").textContent()).toBe("Activity");
         expect(await activity.locator(".page-subtitle").isVisible()).toBe(false);
         expect(await activity.locator(".activity-feed__people-trigger").textContent()).toBe(
@@ -572,7 +572,7 @@ suite.define(() => {
         expect(await note.textContent()).toBe("New activity since this recapRetry recap");
         const recentMeta = recent.locator(".activity-feed__session-meta");
         expect(await recentMeta.locator(".activity-feed__pr").textContent()).toContain(
-          "aurotrone#4807",
+          "max#4807",
         );
         expect(await recentMeta.textContent()).toContain("aws · linux-standard");
         expect(await recentMeta.textContent()).toContain("Ubuntu 24.04 · standard");

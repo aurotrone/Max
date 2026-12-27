@@ -1,10 +1,10 @@
 // oxfmt-ignore
 import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-harness.js";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { sleepWithAbort } from "@max/retry";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createAbortError } from "../infra/abort-signal.js";
-import * as agentDatabase from "../state/aurotrone-agent-execution.js";
+import * as agentDatabase from "../state/max-agent-execution.js";
 import { createTestCheckpoint } from "./entered-gate.test-support.js";
 import {
   getPreparedModelRuntimeSnapshot,
@@ -40,7 +40,7 @@ it.each([
     const entered = createTestCheckpoint<AbortSignal>();
     let failure!: Error;
     using preparation = vi
-      .spyOn(agentDatabase, "prepareAurotroneAgentDatabaseExecution")
+      .spyOn(agentDatabase, "prepareMaxAgentDatabaseExecution")
       .mockImplementationOnce(async (options, _assertCurrent, signal) => {
         if (!signal) {
           throw new Error("Startup database preparation needs an abort signal");
@@ -110,9 +110,9 @@ it("applies an auth removal that retires an owner during config database prepara
   expect(initial.createStores().authStorage.getAll()).not.toEqual({});
   const entered = createTestCheckpoint();
   const release = createDeferred();
-  const prepareDatabase = agentDatabase.prepareAurotroneAgentDatabaseExecution;
+  const prepareDatabase = agentDatabase.prepareMaxAgentDatabaseExecution;
   using preparation = vi
-    .spyOn(agentDatabase, "prepareAurotroneAgentDatabaseExecution")
+    .spyOn(agentDatabase, "prepareMaxAgentDatabaseExecution")
     .mockImplementationOnce(async (options, assertCurrent, signal) => {
       entered.resolve();
       await release.promise;

@@ -148,7 +148,7 @@ export async function openChromeMcpTab(
       );
     }
     const markerUrl = normalizedProfileOptions.browserUrl
-      ? `about:blank#aurotrone-${randomUUID()}`
+      ? `about:blank#max-${randomUUID()}`
       : undefined;
     const initialUrl = markerUrl ?? "about:blank";
     const result = await operation.callTool("new_page", {

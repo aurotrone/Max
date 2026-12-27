@@ -28,16 +28,16 @@ describe("plugin-sdk browser facades", () => {
 
     const browserProfiles = await import("./browser-profiles.js");
     const cfg = { enabled: true } as unknown as import("../config/config.js").BrowserConfig;
-    const rootConfig = { gateway: { port: 18789 } } as import("../config/config.js").AurotroneConfig;
+    const rootConfig = { gateway: { port: 18789 } } as import("../config/config.js").MaxConfig;
 
     expect(browserProfiles.resolveBrowserConfig(cfg, rootConfig)).toBe(resolvedConfig);
-    expect(browserProfiles.resolveProfile(resolvedConfig, "aurotrone")).toBe(resolvedProfile);
+    expect(browserProfiles.resolveProfile(resolvedConfig, "max")).toBe(resolvedProfile);
     expect(loadBundledPluginPublicSurfaceModuleSyncCore).toHaveBeenCalledWith({
       dirName: "browser",
       artifactBasename: "browser-profiles.js",
     });
     expect(resolveBrowserConfig).toHaveBeenCalledWith(cfg, rootConfig);
-    expect(resolveProfile).toHaveBeenCalledWith(resolvedConfig, "aurotrone");
+    expect(resolveProfile).toHaveBeenCalledWith(resolvedConfig, "max");
   });
 
   it("delegates browser control auth helpers to the browser facade", async () => {
@@ -62,7 +62,7 @@ describe("plugin-sdk browser facades", () => {
     const controlAuth = await import("./browser-control-auth.js");
     const cfg = {
       gateway: { auth: { token: "token-1" } },
-    } as import("../config/config.js").AurotroneConfig;
+    } as import("../config/config.js").MaxConfig;
     const env = {} as NodeJS.ProcessEnv;
 
     expect(controlAuth.resolveBrowserControlAuth(cfg, env)).toBe(resolvedAuth);

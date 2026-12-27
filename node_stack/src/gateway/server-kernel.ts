@@ -4,8 +4,8 @@ import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-run
 import { measureGatewayBootstrapStep } from "../cli/startup-trace.js";
 import { isNixMode, resolveIsConfigReadOnly } from "../config/paths.js";
 import { GatewayScheduler } from "../infra/gateway-scheduler.js";
-import { clearGatewayAgentCliShim } from "../infra/aurotrone-cli-shim.js";
-import { ensureAurotroneCliOnPath } from "../infra/path-env.js";
+import { clearGatewayAgentCliShim } from "../infra/max-cli-shim.js";
+import { ensureMaxCliOnPath } from "../infra/path-env.js";
 import { createSubsystemLogger, runtimeForLogger } from "../logging/subsystem.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { createLegacyPluginSdkReplyDispatch } from "../plugins/legacy-sdk-reply-dispatch.js";
@@ -93,12 +93,12 @@ function formatRuntimeGatewayAuthTokenWarning(): string {
     return `${base} Set gateway.auth.token in your external config source and redeploy.`;
   }
   if (!isNixMode) {
-    return `${base} Persist one with \`aurotrone config set gateway.auth.mode token\` and \`aurotrone config set gateway.auth.token <token>\`.`;
+    return `${base} Persist one with \`max config set gateway.auth.mode token\` and \`max config set gateway.auth.token <token>\`.`;
   }
   return [
     base,
-    "In Nix mode, set gateway.auth.token in your Nix-managed Aurotrone config and rebuild.",
-    "For the first-party Nix flow, see https://github.com/aurotrone/nix-aurotrone#quick-start and https://docs.aurotrone.ai/install/nix.",
+    "In Nix mode, set gateway.auth.token in your Nix-managed Max config and rebuild.",
+    "For the first-party Nix flow, see https://github.com/max/nix-max#quick-start and https://docs.max.ai/install/nix.",
   ].join(" ");
 }
 
@@ -152,7 +152,7 @@ async function createGatewayKernelWithSdkHost(
       () => import("../agents/prepared-model-runtime.js"),
     ),
   ]);
-  ensureAurotroneCliOnPath();
+  ensureMaxCliOnPath();
   const pluginMetadata = retainGatewayPluginMetadata(scheduler, async () => {
     cancelPreparedModelRuntimeRefresh();
   });

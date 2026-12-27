@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveSessionStoreKey } from "../gateway/session-store-key.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createCanonicalRepairFixture } from "./doctor-session-repair-fixture.test-support.js";
 
 type Target = Parameters<typeof persistSessionTranscriptTurn>[0] & {
@@ -34,7 +34,7 @@ async function expectMessage(target: Target, content: string) {
 it.each(["custom-main", "global"])(
   "preserves literal main rows and lineage beside the %s request destination",
   async (variant) => {
-    await withAurotroneTestState({ prefix: "doctor-stored-address-" }, async (state) => {
+    await withMaxTestState({ prefix: "doctor-stored-address-" }, async (state) => {
       const { cfg, scope, load, repair } = createCanonicalRepairFixture(state.stateDir, "work");
       if (variant === "global") {
         cfg.session = { store: cfg.session!.store, scope: "global" };
@@ -81,7 +81,7 @@ it.each(["custom-main", "global"])(
 );
 
 it("still repairs a removed default agent's legacy work address into the store owner", async () => {
-  await withAurotroneTestState({ prefix: "doctor-legacy-default-owner-" }, async (state) => {
+  await withMaxTestState({ prefix: "doctor-legacy-default-owner-" }, async (state) => {
     const { cfg, scope, load, insert, repair } = createCanonicalRepairFixture(
       state.stateDir,
       "work",

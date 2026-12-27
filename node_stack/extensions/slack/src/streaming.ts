@@ -1,8 +1,8 @@
 import type { AnyChunk, MessageMetadata } from "@slack/types";
 import type { WebClient, WebClientOptions } from "@slack/web-api";
 import type { ChatStreamer } from "@slack/web-api/dist/chat-stream.js";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { getSlackListenerWriteClient } from "./client.js";
 import { buildSlackMessageIdentityPayload } from "./post-message-identity.js";
 import type { SlackSendIdentity } from "./send.js";

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configForProviders, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import * as sourceProjection from "../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderResolveModelRoutesContext } from "../plugin-sdk/provider-model-types.js";
 import {
   createProviderModelRoutesResolver,
@@ -81,7 +81,7 @@ describe("provider model route adapter", () => {
         config: openaiConfig({
           baseUrl: "https://api.openai.com/v1",
           models: [],
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
         }),
         routeIntent: { runtimeId: "codex", authRequirement: "subscription", source },
       });
@@ -89,20 +89,20 @@ describe("provider model route adapter", () => {
         routeIntent:
           source === "explicit"
             ? { runtimeId: "codex", authRequirement: "subscription", source }
-            : { runtimeId: "aurotrone", source: "explicit" },
+            : { runtimeId: "max", source: "explicit" },
       });
     },
   );
 
   it("projects an explicit model runtime pin without treating the adapter as a pin", () => {
-    const config: AurotroneConfig = openaiConfig({
+    const config: MaxConfig = openaiConfig({
       baseUrl: "https://api.openai.com/v1",
       api: "openai-completions",
-      models: [modelDefinition("gpt-5.4-mini", { agentRuntime: { id: "aurotrone" } })],
+      models: [modelDefinition("gpt-5.4-mini", { agentRuntime: { id: "max" } })],
     });
     resolve({ provider: "openai", config, modelId: "gpt-5.4-mini" });
     expect(resolveModelRoutes.mock.calls[0]?.[0]).toMatchObject({
-      routeIntent: { runtimeId: "aurotrone", source: "explicit" },
+      routeIntent: { runtimeId: "max", source: "explicit" },
     });
   });
 
@@ -153,7 +153,7 @@ describe("provider model route adapter", () => {
           baseUrl: "https://acme.example.test/v1",
         }),
       ],
-    }) as unknown as AurotroneConfig;
+    }) as unknown as MaxConfig;
 
     resolveProviderModelRoutes({
       provider: "openai",
@@ -199,14 +199,14 @@ describe("provider model route adapter", () => {
       }),
     ).toEqual({
       kind: "routes",
-      defaultRuntimeId: "aurotrone",
+      defaultRuntimeId: "max",
       routes: [
         {
           api: "openai-responses",
           baseUrl: "https://model.example.test/v1",
           authRequirement: "api-key",
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone"] },
+          runtimePolicy: { compatibleIds: ["max"] },
         },
       ],
     });
@@ -313,7 +313,7 @@ describe("provider model route adapter", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig,
+      } as unknown as MaxConfig,
       surface: {
         normalizeModelCatalogId: ({ modelId }) =>
           modelId === "gpt-5.4-codex" ? "gpt-5.4" : modelId,
@@ -355,7 +355,7 @@ describe("provider model route adapter", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
 
     resolve({
       provider: "openai",

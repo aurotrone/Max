@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sendJsonNoStore } from "../infra/http-json.js";
 import { readPluginToolRefusedBeforeEntry } from "../plugins/plugin-instance-error.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -87,13 +87,13 @@ export async function handleToolsInvokeHttpRequest(
     const body = (bodyUnknown ?? {}) as ToolsInvokeInput;
 
     const messageChannel = normalizeMessageChannel(
-      getHeader(req, "x-aurotrone-message-channel") ?? "",
+      getHeader(req, "x-max-message-channel") ?? "",
     );
-    const accountId = normalizeOptionalString(getHeader(req, "x-aurotrone-account-id"));
-    const agentTo = normalizeOptionalString(getHeader(req, "x-aurotrone-message-to"));
-    const agentThreadId = normalizeOptionalString(getHeader(req, "x-aurotrone-thread-id"));
+    const accountId = normalizeOptionalString(getHeader(req, "x-max-account-id"));
+    const agentTo = normalizeOptionalString(getHeader(req, "x-max-message-to"));
+    const agentThreadId = normalizeOptionalString(getHeader(req, "x-max-thread-id"));
     const context = opts.resolveGatewayContext?.();
-    if ((requestAuth.authenticatedUserProfile || requestAuth.aurotroneIdPrincipal) && !context) {
+    if ((requestAuth.authenticatedUserProfile || requestAuth.maxIdPrincipal) && !context) {
       sendJson(res, 503, {
         error: { message: "Gateway context is unavailable; retry shortly.", type: "unavailable" },
       });
@@ -102,7 +102,7 @@ export async function handleToolsInvokeHttpRequest(
     const principal = {
       authenticatedUserProfile: requestAuth.authenticatedUserProfile,
       operatorRoleActor: requestAuth.operatorRoleActor,
-      aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+      maxIdPrincipal: requestAuth.maxIdPrincipal,
       operatorAccessAuthority,
     };
     const admitted = context
@@ -140,7 +140,7 @@ export async function handleToolsInvokeHttpRequest(
           agentThreadId,
           authenticatedUserProfile: requestAuth.authenticatedUserProfile,
           operatorRoleActor: requestAuth.operatorRoleActor,
-          aurotroneIdPrincipal: requestAuth.aurotroneIdPrincipal,
+          maxIdPrincipal: requestAuth.maxIdPrincipal,
           operatorScopes: client.connect.scopes,
           senderIsOwner: authority?.grant.owner,
           conversationReadOrigin: "direct-operator",

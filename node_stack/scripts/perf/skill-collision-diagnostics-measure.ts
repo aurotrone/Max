@@ -8,7 +8,7 @@ import { performance, PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as yieldTurn, setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { createSyntheticSourceInfo, type Skill } from "../../src/skills/loading/skill-contract.js";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
@@ -45,8 +45,8 @@ for (let root = 0; root < 40; root++) {
         description: `Synthetic ${root}`,
         baseDir,
         filePath,
-        source: "aurotrone-managed",
-        sourceInfo: createSyntheticSourceInfo(filePath, { source: "aurotrone-managed" }),
+        source: "max-managed",
+        sourceInfo: createSyntheticSourceInfo(filePath, { source: "max-managed" }),
         disableModelInvocation: false,
       },
     });
@@ -70,7 +70,7 @@ if (values.worker) {
   });
   const environment = {
     ...captureSkillsDiscoveryEnvironment(),
-    AUROTRONE_STATE_DIR: path.join(fixture, "state"),
+    MAX_STATE_DIR: path.join(fixture, "state"),
   };
   const input = {
     kind: "scan" as const,
@@ -89,7 +89,7 @@ if (values.worker) {
               pluginSkillRoots: [],
               roots: Array.from({ length: 40 }, (_, index) => ({
                 dir: path.join(fixture, String(index)),
-                source: "aurotrone-managed",
+                source: "max-managed",
                 tier: "managed" as const,
               })),
             },

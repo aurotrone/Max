@@ -54,7 +54,7 @@ async function nativeEntryBeforeSettlement(marker: string, operation: PromiseLik
 
 function fixture() {
   const stateDir = fs.realpathSync(dirs.make("update-schema-lifetime-"));
-  const file = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const file = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const writer = openNodeSqliteDatabase(file);
   writer.exec("PRAGMA user_version=3;");
@@ -92,7 +92,7 @@ it.each([
   "retains %s staging until command cleanup is %s",
   async (phase, settlement, expectedPhase) => {
     const { stateDir, file, writer } = fixture();
-    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const shared = path.join(stateDir, "state", "max.sqlite");
     fs.mkdirSync(path.dirname(shared));
     const registry = openNodeSqliteDatabase(shared);
     registry.exec("CREATE TABLE agent_databases(path TEXT); PRAGMA user_version=3;");
@@ -278,7 +278,7 @@ it.for(["timeout", "cancel", "read-failure", "close-failure"] as const)(
     const marker = path.join(stateDir, "native-read.json");
     const cache = path.join(stateDir, "cache");
     fs.mkdirSync(cache);
-    fs.mkdirSync(path.join(cache, "aurotrone"));
+    fs.mkdirSync(path.join(cache, "max"));
     const sentinel = path.join(cache, "unrelated.txt");
     fs.writeFileSync(sentinel, "preserved");
     const preload = path.join(stateDir, "native-fault.cjs");
@@ -341,7 +341,7 @@ it.for(["timeout", "cancel", "read-failure", "close-failure"] as const)(
       }
       const { pid } = JSON.parse(fs.readFileSync(marker, "utf8")) as { pid: number };
       expect(() => process.kill(pid, 0)).toThrow();
-      expect(fs.readdirSync(cache).toSorted()).toEqual(["aurotrone", "unrelated.txt"]);
+      expect(fs.readdirSync(cache).toSorted()).toEqual(["max", "unrelated.txt"]);
       expect(
         fs.readdirSync(
           resolvePrivateSqliteSnapshotStagingRoot({ ...process.env, XDG_CACHE_HOME: cache }),
@@ -389,7 +389,7 @@ function writeMetadataFault(root: string, target: string, block: boolean): strin
 }
 
 it.each(["", "-wal"])("keeps an unknown size when %s metadata cannot be read", async (suffix) => {
-  const root = dirs.make("aurotrone-metadata-unknown-");
+  const root = dirs.make("max-metadata-unknown-");
   const file = path.join(root, "database.sqlite");
   fs.writeFileSync(file, "database");
   const preload = writeMetadataFault(root, `${file}${suffix}`, false);
@@ -428,7 +428,7 @@ it.each([
   const metadata = phase === "metadata inventory";
   const database = metadata ? undefined : fixture();
   database?.writer.close();
-  const stateDir = database?.stateDir ?? dirs.make("aurotrone-metadata-progress-");
+  const stateDir = database?.stateDir ?? dirs.make("max-metadata-progress-");
   const file = database?.file ?? path.join(stateDir, "database.sqlite");
   if (metadata) {
     fs.writeFileSync(file, Buffer.alloc(4096));
@@ -459,8 +459,8 @@ it.each([
 it("cancels blocked sidecar metadata before candidate discovery and removes staging after child exit", async ({
   signal,
 }) => {
-  const root = dirs.make("aurotrone-metadata-cancel-");
-  const file = path.join(root, "state", "aurotrone.sqlite");
+  const root = dirs.make("max-metadata-cancel-");
+  const file = path.join(root, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(file));
   fs.writeFileSync(file, "database");
   const preload = writeMetadataFault(root, `${file}-wal`, true);

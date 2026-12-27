@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { extractQaContentText } from "./runtime-transcript.js";
 
 export const JSONL_REPLAY_NOT_RUN =
@@ -84,7 +84,7 @@ export function renderJsonlReplayMarkdownReport(report: {
 }): string {
   const totalTurns = report.transcripts.reduce((sum, entry) => sum + entry.userTurnCount, 0);
   const lines = [
-    "# Aurotrone JSONL Replay Report",
+    "# Max JSONL Replay Report",
     "",
     JSONL_REPLAY_NOT_RUN,
     "",

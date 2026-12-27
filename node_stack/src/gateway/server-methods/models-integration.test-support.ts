@@ -3,13 +3,13 @@ import type { Server } from "node:http";
 import { promisify } from "node:util";
 import { expect } from "vitest";
 import { listenLoopback as listenModelsEndpoint } from "../../../test/helpers/gateway-integration-fixtures.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../../state/max-state-db-contract.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   connectGatewayClient,
   disconnectGatewayClient,
@@ -18,18 +18,18 @@ import {
 
 export async function createModelsTestState(
   label: string,
-  options: Parameters<typeof createAurotroneTestState>[0] = {},
+  options: Parameters<typeof createMaxTestState>[0] = {},
 ) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     ...options,
     label,
     env: {
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_GMAIL_WATCHER: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       ...options.env,
     },
   });
@@ -37,7 +37,7 @@ export async function createModelsTestState(
 }
 
 export async function startModelsGateway(
-  state: AurotroneTestState,
+  state: MaxTestState,
   cfg: Parameters<typeof startGatewayWithClient>[0]["cfg"],
   token: string,
   options: Pick<Parameters<typeof startGatewayWithClient>[0], "hotReloadRecovery"> = {},
@@ -61,10 +61,10 @@ export async function startModelsGateway(
 }
 
 export function modelsTestConfig(
-  state: AurotroneTestState,
+  state: MaxTestState,
   token: string,
-  overrides: AurotroneConfig = {},
-): AurotroneConfig {
+  overrides: MaxConfig = {},
+): MaxConfig {
   return {
     plugins: { enabled: false },
     ...overrides,
@@ -107,7 +107,7 @@ export async function serveModelsEndpoint(server: Server, rejectErrors = false) 
   };
 }
 
-export async function writeAuthStoreExternally(state: AurotroneTestState, databasePath: string) {
+export async function writeAuthStoreExternally(state: MaxTestState, databasePath: string) {
   const result = await promisify(execFile)(
     resolveTestNodeExecPath(state.env),
     [
@@ -124,7 +124,7 @@ export async function writeAuthStoreExternally(state: AurotroneTestState, databa
               }
             `,
       databasePath,
-      String(AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),
+      String(MAX_SQLITE_BUSY_TIMEOUT_MS),
     ],
     { env: { ...state.env, NODE_OPTIONS: undefined } },
   );

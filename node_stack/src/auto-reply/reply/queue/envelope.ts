@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { HumanMention } from "@aurotrone/gateway-protocol";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { HumanMention } from "@max/gateway-protocol";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { MediaImageLayout } from "../../../agents/embedded-agent-runner/run/prompt-image-metadata.js";
 import { runAgentHarnessBeforeMessageWriteHook } from "../../../agents/harness/hook-helpers.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions.js";
@@ -151,7 +151,7 @@ export function buildCollectTranscriptInput(
       const block = renderCollectItemPrompt(item, index, sourceText);
       const sourceOffset = offset + 2 + buildCollectItemPrefix(item, index).length;
       const sourceEnd = sourceText.trimEnd().length;
-      for (const mention of message?.["__aurotrone"]?.humanMentions ?? []) {
+      for (const mention of message?.["__max"]?.humanMentions ?? []) {
         if (mention.end <= sourceEnd) {
           mentions.push({
             ...mention,

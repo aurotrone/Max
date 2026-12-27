@@ -78,7 +78,7 @@ flow:
             senderId: qa-driver
             senderName: QA Driver
             text:
-              expr: "`@aurotrone Cron failure repair QA check: owner ready. Reply exactly \\`${config.ownerMarker}\\`.`"
+              expr: "`@max Cron failure repair QA check: owner ready. Reply exactly \\`${config.ownerMarker}\\`.`"
         - call: waitForCondition
           args:
             - lambda:

@@ -28,11 +28,11 @@ function parseActiveManagedProxyLoopbackMode(
 }
 
 function readInheritedActiveManagedProxyLoopbackMode(): ActiveManagedProxyLoopbackMode | undefined {
-  if (process.env["AUROTRONE_PROXY_ACTIVE"] !== "1") {
+  if (process.env["MAX_PROXY_ACTIVE"] !== "1") {
     return undefined;
   }
   return (
-    parseActiveManagedProxyLoopbackMode(process.env["AUROTRONE_PROXY_LOOPBACK_MODE"]) ??
+    parseActiveManagedProxyLoopbackMode(process.env["MAX_PROXY_LOOPBACK_MODE"]) ??
     "gateway-only"
   );
 }

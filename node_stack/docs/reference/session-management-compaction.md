@@ -51,9 +51,9 @@ page that now holds the content.
 ## Troubleshooting checklist
 
 - **Session key wrong?** Start with [/concepts/session](/concepts/session) and confirm the `sessionKey` in `/status`.
-- **Store vs transcript mismatch?** Confirm the Gateway host and the store path from `aurotrone status`.
+- **Store vs transcript mismatch?** Confirm the Gateway host and the store path from `max status`.
 - **Compaction spam?** Check the model's context window (too small forces frequent compaction) and tool-result bloat (tune session pruning).
-- **Every prompt seems to overflow on a small local model?** Confirm the provider reports the correct model context window. Aurotrone can cap the effective reserve only when that window is known.
+- **Every prompt seems to overflow on a small local model?** Confirm the provider reports the correct model context window. Max can cap the effective reserve only when that window is known.
 - **Silent turns leaking?** Confirm the entire completed final trims to uppercase `NO_REPLY`. Lowercase, punctuation, quotes, JSON, and trailing tokens are visible text. A literal leading `NO_REPLY\n` removes only that control line and delivers the remaining text; see [Silent housekeeping](/reference/session-management-compaction/housekeeping#silent-housekeeping-no_reply).
 
 ## Related

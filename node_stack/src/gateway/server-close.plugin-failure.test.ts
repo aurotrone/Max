@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { runGatewayLoop } from "../cli/gateway-cli/run-loop.js";
 import {
@@ -23,7 +23,7 @@ import {
   runWithGatewayIndependentRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 import type { GatewayServer } from "./server-public.js";
 
@@ -76,11 +76,11 @@ it.each(["restart", "memory-and-plugin", "session-store"] as const)(
     try {
       let server: GatewayServer;
       if (mode === "restart") {
-        vi.stubEnv("AUROTRONE_NO_RESPAWN", undefined);
+        vi.stubEnv("MAX_NO_RESPAWN", undefined);
         for (const name of SUPERVISOR_HINT_ENV_VARS) {
           vi.stubEnv(name, undefined);
         }
-        vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
+        vi.stubEnv("MAX_SUPERVISOR_MODE", "external");
         const previousStops = new Set(process.listeners("SIGINT"));
         running = runGatewayLoop({
           lockPort: port,
@@ -123,7 +123,7 @@ it.each(["restart", "memory-and-plugin", "session-store"] as const)(
       const instance =
         mode === "restart" ? getPluginValueInstance(fixture.loadCallback(metadata)) : registered;
       assert(instance);
-      const database = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+      const database = openMaxStateDatabase({ env: fixture.state.env }).db;
       if (hasPluginFailure) {
         instance.lifecycle.onDispose(() => {
           pluginDisposed = true;

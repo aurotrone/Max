@@ -1,8 +1,8 @@
 ---
-summary: "Aurotrone initial access threats (AML.TA0004): T-ACCESS-001, T-ACCESS-002, T-ACCESS-003"
+summary: "Max initial access threats (AML.TA0004): T-ACCESS-001, T-ACCESS-002, T-ACCESS-003"
 title: "Initial access (AML.TA0004)"
 read_when:
-  - Reviewing initial access threats against an Aurotrone deployment
+  - Reviewing initial access threats against an Max deployment
   - Working on mitigations for T-ACCESS-001, T-ACCESS-002, T-ACCESS-003
 ---
 

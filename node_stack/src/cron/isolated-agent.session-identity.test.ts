@@ -112,7 +112,7 @@ describe("runCronIsolatedAgentTurn session identity", () => {
 
     const cfg = f.makeCfg(
       home,
-      path.join(home, ".aurotrone", "agents", "{agentId}", "sessions", "sessions.json"),
+      path.join(home, ".max", "agents", "{agentId}", "sessions", "sessions.json"),
       {
         agents: {
           defaults: {
@@ -134,7 +134,7 @@ describe("runCronIsolatedAgentTurn session identity", () => {
       agentId,
       sessionId: call.sessionId,
       sessionKey: call.sessionKey,
-      storePath: path.join(home, ".aurotrone", "agents", agentId, "sessions", "sessions.json"),
+      storePath: path.join(home, ".max", "agents", agentId, "sessions", "sessions.json"),
     });
   });
 
@@ -287,7 +287,7 @@ describe("runCronIsolatedAgentTurn session identity", () => {
     await runCronTurn(home, {
       jobPayload: {
         kind: "agentTurn",
-        message: "cd /srv/aurotrone && ./scripts/nightly-report.sh",
+        message: "cd /srv/max && ./scripts/nightly-report.sh",
       },
     });
 

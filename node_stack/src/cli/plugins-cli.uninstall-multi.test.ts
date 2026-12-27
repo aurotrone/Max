@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { installedPluginRoot } from "../plugin-sdk/test-helpers/bundled-plugin-paths.js";
 import { recordInstalledPluginIndexInstallOwner } from "../plugins/installed-plugin-index-install-owner.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
   applyPluginUninstallDirectoryRemovalMock,
   buildPluginSnapshotReportMock,
@@ -45,15 +45,15 @@ describe("plugins cli multi-package uninstall", () => {
       actual.planPluginUninstall(params as Parameters<typeof actual.planPluginUninstall>[0]),
     );
     configWriteMock.mockImplementation(async (config) => {
-      pluginCliConfigMock.mockReturnValue(config as AurotroneConfig);
+      pluginCliConfigMock.mockReturnValue(config as MaxConfig);
     });
   });
 
-  afterEach(() => closeAurotroneStateDatabaseForTest());
+  afterEach(() => closeMaxStateDatabaseForTest());
 
   it("deduplicates selected children and aliases by package owner", async () => {
     const packageInstallPath = installedPluginRoot(
-      tempDirs.make("aurotrone-cli-uninstall-multi-"),
+      tempDirs.make("max-cli-uninstall-multi-"),
       "pack",
     );
     await fs.mkdir(packageInstallPath, { recursive: true });
@@ -68,7 +68,7 @@ describe("plugins cli multi-package uninstall", () => {
     pluginCliConfigMock.mockReturnValue({
       plugins: { entries: { "pack/one": { enabled: true }, "pack/two": { enabled: true } } },
       channels: { first: { enabled: true }, second: { enabled: true }, unrelated: {} },
-    } as AurotroneConfig);
+    } as MaxConfig);
     setInstalledPluginIndexInstallRecords(installRecords);
     buildPluginSnapshotReportMock.mockReturnValue({
       plugins: [

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
-import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginRuntime, RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
+import { sleep } from "max/plugin-sdk/runtime-env";
 import { normalizeFaceTimeCallEvent } from "./call-events.js";
 import { resolveFaceTimeConfig, validateFaceTimeConfig, type FaceTimeConfig } from "./config.js";
 import { installFaceTimeDriver } from "./driver-setup.js";
@@ -60,7 +60,7 @@ const OUTBOUND_RECONCILE_DELAY_MS = 1_000;
 
 export async function createFaceTimeRuntime(params: {
   config: FaceTimeConfig;
-  fullConfig: AurotroneConfig;
+  fullConfig: MaxConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
   pluginRoot: string;

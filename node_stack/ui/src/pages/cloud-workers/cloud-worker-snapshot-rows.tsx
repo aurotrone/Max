@@ -352,7 +352,7 @@ export function CloudWorkerEnvironmentSheet(
           }
         >
           {setup()?.source === "script" ? (
-            <code>.aurotrone/worktree-setup.sh</code>
+            <code>.max/worktree-setup.sh</code>
           ) : setup()?.source === "devcontainer" ? (
             t("cloudWorkersPage.environments.devcontainer")
           ) : setup()?.source === "detected" ? (

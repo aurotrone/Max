@@ -36,7 +36,7 @@ describe("AuroHub browser sign-in", () => {
     expect(request.init()?.method).toBe("POST");
     expect(new Headers(request.init()?.headers).has("Authorization")).toBe(false);
     expect(request.body()).toEqual({
-      label: "Aurotrone Template publishing",
+      label: "Max Template publishing",
       site_url: baseUrl,
     });
   });

@@ -1,13 +1,13 @@
-import type { EventFrame, HelloOk } from "@aurotrone/gateway-protocol";
+import type { EventFrame, HelloOk } from "@max/gateway-protocol";
 import {
   isGatewayEventFrame,
   isGatewayResponseFrame,
   type GATEWAY_SERVER_CAPS,
-} from "@aurotrone/gateway-protocol/frame-guards";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { toStringifiedError } from "@aurotrone/normalization-core/stringified-error";
-import { resolveSleepDelayMs, RetrySupervisor, sleepWithAbort } from "@aurotrone/retry";
+} from "@max/gateway-protocol/frame-guards";
+import { asRecord } from "@max/normalization-core/record-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
+import { toStringifiedError } from "@max/normalization-core/stringified-error";
+import { resolveSleepDelayMs, RetrySupervisor, sleepWithAbort } from "@max/retry";
 import { GatewayEventListeners } from "./event-listeners.js";
 import {
   GatewayPendingRequests,

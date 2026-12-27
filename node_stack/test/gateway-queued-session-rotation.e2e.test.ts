@@ -4,7 +4,7 @@ import path from "node:path";
 import { text } from "node:stream/consumers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChatPendingInputsPage } from "../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { GatewayChatClient } from "../src/tui/gateway-chat.js";
 import { readRestartTrace, writeRestartPlugin } from "./gateway-restart.test-support.js";
 import {
@@ -13,15 +13,15 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 const TEST_TIMEOUT_MS = 150_000;
 const WAIT_OPTS = { timeout: 30_000, interval: 20 } as const;
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const cleanupDirs: string[] = [];
 const modelServers: Awaited<ReturnType<typeof startMockModelServer>>[] = [];
 
@@ -31,7 +31,7 @@ afterEach(async () => {
   await Promise.all(cleanupDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-function createQueuedRotationConfig(fixtureDir: string, baseUrl: string): AurotroneConfig {
+function createQueuedRotationConfig(fixtureDir: string, baseUrl: string): MaxConfig {
   const modelRef = "queued-rotation/queued-rotation";
   return {
     agents: {
@@ -39,7 +39,7 @@ function createQueuedRotationConfig(fixtureDir: string, baseUrl: string): Aurotr
         workspace: path.join(fixtureDir, "workspace"),
         model: { primary: modelRef },
         modelPolicy: { allow: [modelRef] },
-        models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [modelRef]: { agentRuntime: { id: "max" } } },
         skills: [],
         skipBootstrap: true,
       },
@@ -121,7 +121,7 @@ export default {
 const readTraceCount = async (tracePath: string) => (await readRestartTrace(tracePath)).length;
 
 async function startScenario(name: string, trace = false) {
-  const fixtureDir = await mkdtemp(path.join(tmpdir(), `aurotrone-${name}-`));
+  const fixtureDir = await mkdtemp(path.join(tmpdir(), `max-${name}-`));
   cleanupDirs.push(fixtureDir);
   const modelServer = await startMockModelServer();
   modelServers.push(modelServer);
@@ -140,11 +140,11 @@ async function startScenario(name: string, trace = false) {
       slots: { memory: "none" },
     };
   }
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name,
     gatewayToken: "secret-token",
     config,
-    env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_SKIP_PROVIDERS: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
   });
   instances.push(instance);
   await instance.startGateway();
@@ -167,19 +167,19 @@ describe("Gateway queued session rotation", () => {
       );
       const sessionKey = "agent:main:queued-rotation-e2e";
       try {
-        await send(sessionKey, "AUROTRONE_E2E_HELD_TURN", "queued-rotation-held");
+        await send(sessionKey, "MAX_E2E_HELD_TURN", "queued-rotation-held");
         await vi.waitFor(async () => {
           expect(modelServer.requests).toHaveLength(1);
           expect(await readTraceCount(tracePath)).toBe(1);
         }, WAIT_OPTS);
 
-        await send(sessionKey, "/new AUROTRONE_E2E_AFTER_RESET", "queued-rotation-reset");
+        await send(sessionKey, "/new MAX_E2E_AFTER_RESET", "queued-rotation-reset");
         await vi.waitFor(async () => {
           expect(modelServer.requests).toHaveLength(2);
           expect(await readTraceCount(tracePath)).toBe(2);
         }, WAIT_OPTS);
-        expect(JSON.stringify(modelServer.requests[0]?.body)).toContain("AUROTRONE_E2E_HELD_TURN");
-        expect(JSON.stringify(modelServer.requests[1]?.body)).toContain("AUROTRONE_E2E_AFTER_RESET");
+        expect(JSON.stringify(modelServer.requests[0]?.body)).toContain("MAX_E2E_HELD_TURN");
+        expect(JSON.stringify(modelServer.requests[1]?.body)).toContain("MAX_E2E_AFTER_RESET");
       } finally {
         await client.abortChat({ sessionKey }).catch(() => undefined);
         void client.stop();
@@ -195,10 +195,10 @@ describe("Gateway queued session rotation", () => {
       const { instance, client, modelServer, send } = await startScenario("followup-drain-restart");
       const sessionKey = "agent:main:followup-drain-restart-e2e";
       try {
-        await send(sessionKey, "AUROTRONE_E2E_HELD_BEFORE_RESTART", "followup-restart-held");
+        await send(sessionKey, "MAX_E2E_HELD_BEFORE_RESTART", "followup-restart-held");
         await vi.waitFor(() => expect(modelServer.requests).toHaveLength(1), WAIT_OPTS);
 
-        await send(sessionKey, "AUROTRONE_E2E_QUEUED_DURING_RESTART", "followup-restart-queued");
+        await send(sessionKey, "MAX_E2E_QUEUED_DURING_RESTART", "followup-restart-queued");
         await vi.waitFor(async () => {
           const history = (await client.loadHistory({ sessionKey })) as {
             pendingInputs?: ChatPendingInputsPage;

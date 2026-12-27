@@ -1,10 +1,10 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../infra/kysely-sync.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../../state/max-state-db.js";
 import { publishSubagentRunsAfterAtomicStore } from "./subagent-registry-state.js";
 import { bindSubagentRunRecord, rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import { writeSubagentRunValuesInDatabase } from "./subagent-registry.store.kernel.js";
@@ -57,11 +57,11 @@ export function createSubagentStoreRunFixture(
 }
 
 export function loadSubagentRegistryFromSqlite(
-  database: Pick<AurotroneStateDatabase, "db"> = openAurotroneStateDatabase(),
+  database: Pick<MaxStateDatabase, "db"> = openMaxStateDatabase(),
 ): Map<string, SubagentRunRecord> {
   const rows = executeSqliteQuerySync(
     database.db,
-    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(database.db)
+    getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "subagent_runs">>(database.db)
       .selectFrom("subagent_runs")
       .selectAll()
       .orderBy("created_at", "asc")
@@ -86,14 +86,14 @@ function writeFixture(runs: Map<string, SubagentRunRecord>, changedRunIds?: read
     const entry = runs.get(id);
     return entry ? [bindSubagentRunRecord(entry)] : [];
   });
-  runAurotroneStateWriteTransaction((database) => {
+  runMaxStateWriteTransaction((database) => {
     writeSubagentRunValuesInDatabase(
       database,
       values,
       changedRunIds ? ids.filter((id) => !runs.has(id)) : [],
     );
     if (!changedRunIds) {
-      const stateDb = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "subagent_runs">>(
+      const stateDb = getNodeSqliteKysely<Pick<MaxStateKyselyDatabase, "subagent_runs">>(
         database.db,
       );
       let deleteQuery = stateDb.deleteFrom("subagent_runs");

@@ -1,4 +1,4 @@
-import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
+import { sha256HexPrefixCore } from "@max/normalization-core/node-crypto";
 import { resolveNonNegativeIntegerOption } from "../../packages/normalization-core/src/number-coercion.js";
 import { wrapPluginStateError } from "../plugin-state/plugin-state-store.database.js";
 import {
@@ -6,8 +6,8 @@ import {
   createPluginStateKeyedStoreV2,
 } from "../plugin-state/plugin-state-store.js";
 import type { PluginStateKeyedStore } from "../plugin-state/plugin-state-store.types.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type {
   ClaimableDedupeOptions,
   PersistentDedupeOptions,
@@ -96,8 +96,8 @@ export function createPersistentStoreResolver(options: PersistentDedupeOptions) 
   return (namespace: string): CapturedPersistentStore => {
     let databasePath: string | undefined;
     try {
-      databasePath = resolveAurotroneStateSqlitePath(options.env ?? process.env);
-      const context = captureAurotroneStateWorkerContext({ path: databasePath, env: options.env });
+      databasePath = resolveMaxStateSqlitePath(options.env ?? process.env);
+      const context = captureMaxStateWorkerContext({ path: databasePath, env: options.env });
       const storeOptions = {
         namespace: hasPluginStateOptions(options)
           ? resolveStateNamespace(prefix, namespace)

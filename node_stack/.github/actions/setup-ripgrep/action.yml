@@ -24,7 +24,7 @@ runs:
             ;;
           *) echo "::error::ripgrep setup does not support $RUNNER_OS/$RUNNER_ARCH"; exit 1 ;;
         esac
-        install_dir="$(mktemp -d "$RUNNER_TEMP/aurotrone-ripgrep.XXXXXX")"
+        install_dir="$(mktemp -d "$RUNNER_TEMP/max-ripgrep.XXXXXX")"
         archive="$install_dir/ripgrep.tar.gz"
         # Retry stalled connections without shortening the budget for a progressing download.
         curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 120 \

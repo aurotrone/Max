@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { hasNonEmptyString as isNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { hasNonEmptyString as isNonEmptyString } from "@max/normalization-core/string-coerce";
 import { listAgentRoles } from "../agents/agent-roles.js";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
 import type { CommandContext } from "../auto-reply/reply/commands-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveExecModePolicy } from "../infra/exec-approvals.js";
 import {
   createCorePluginStateKeyedStore,
@@ -31,7 +31,7 @@ type RescuePendingOperation = {
 };
 
 type SystemAgentRescueMessageInput = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   command: CommandContext;
   commandBody: string;
   agentId?: string;
@@ -41,7 +41,7 @@ type SystemAgentRescueMessageInput = {
   assertCurrent?: () => void;
 };
 
-const SYSTEM_AGENT_COMMAND = "/aurotrone";
+const SYSTEM_AGENT_COMMAND = "/max";
 const RESCUE_PENDING_NAMESPACE = "rescue-pending";
 const RESCUE_PENDING_MAX_ENTRIES = 1_024;
 const RESCUE_PENDING_TTL_MS = 15 * 60_000;
@@ -93,7 +93,7 @@ async function runCapturedOperation(
     if (!(error instanceof SystemAgentOperationExitError)) {
       throw error;
     }
-    return [capture.read(), `Aurotrone operation exited with code ${error.code ?? 1}.`]
+    return [capture.read(), `Max operation exited with code ${error.code ?? 1}.`]
       .filter(Boolean)
       .join("\n\n");
   }
@@ -189,32 +189,32 @@ function buildAuditDetails(input: SystemAgentRescueMessageInput): Record<string,
 function formatUnsupportedRemoteOperation(operation: SystemAgentOperation): string | null {
   if (operation.kind === "open-tui") {
     return [
-      "Aurotrone rescue cannot open the local TUI from a message channel.",
-      "Use local `aurotrone` for agent handoff, or ask for status, doctor, config, gateway, agents, or models.",
+      "Max rescue cannot open the local TUI from a message channel.",
+      "Use local `max` for agent handoff, or ask for status, doctor, config, gateway, agents, or models.",
     ].join(" ");
   }
   if (operation.kind === "channel-setup") {
     return [
-      "Aurotrone rescue cannot host the interactive channel setup from a message channel.",
-      "Run `aurotrone setup` locally and say `connect " + operation.channel + "` instead.",
+      "Max rescue cannot host the interactive channel setup from a message channel.",
+      "Run `max setup` locally and say `connect " + operation.channel + "` instead.",
     ].join(" ");
   }
   if (operation.kind === "config-unset") {
     return [
-      "Aurotrone rescue cannot remove configuration settings.",
-      "Ask your regular agent to remove the setting, or run `aurotrone config unset <path>` locally.",
+      "Max rescue cannot remove configuration settings.",
+      "Ask your regular agent to remove the setting, or run `max config unset <path>` locally.",
     ].join(" ");
   }
   if (operation.kind === "doctor-fix") {
     return [
-      "Aurotrone rescue cannot run doctor repairs from a message channel because they can change the inference route powering this session.",
-      "On the machine running Aurotrone, with Aurotrone stopped, run `aurotrone doctor --fix`.",
+      "Max rescue cannot run doctor repairs from a message channel because they can change the inference route powering this session.",
+      "On the machine running Max, with Max stopped, run `max doctor --fix`.",
     ].join(" ");
   }
   if (operation.kind === "plugin-install") {
     return [
-      "Aurotrone rescue cannot install plugins from a message channel by default because plugin install downloads executable code.",
-      "Use local `aurotrone setup` or `aurotrone plugins install` instead.",
+      "Max rescue cannot install plugins from a message channel by default because plugin install downloads executable code.",
+      "Use local `max setup` or `max plugins install` instead.",
     ].join(" ");
   }
   return null;
@@ -234,7 +234,7 @@ export async function runSystemAgentRescueMessage(
   const agent = agentId ? resolveAgentEntry(cfg, agentId) : undefined;
   const sandboxMode = agent?.sandbox?.mode ?? cfg.agents?.defaults?.sandbox?.mode ?? "off";
   if (sandboxMode !== "off") {
-    return "Aurotrone rescue is blocked because Aurotrone sandboxing is active. Fix the install locally or disable sandboxing before using remote rescue.";
+    return "Max rescue is blocked because Max sandboxing is active. Fix the install locally or disable sandboxing before using remote rescue.";
   }
   const globalExec = cfg.tools?.exec;
   const inherited = resolveExecModePolicy({
@@ -249,13 +249,13 @@ export async function runSystemAgentRescueMessage(
     ask: scopedExec?.ask ?? inherited.ask,
   });
   if (effective.mode !== "full") {
-    return "Aurotrone rescue requires YOLO host posture with sandboxing off.";
+    return "Max rescue requires YOLO host posture with sandboxing off.";
   }
   if (!senderIsOwner) {
-    return "Aurotrone rescue only accepts commands from an Aurotrone owner.";
+    return "Max rescue only accepts commands from an Max owner.";
   }
   if (!isDirectMessage) {
-    return "Aurotrone rescue is restricted to owner DMs by default.";
+    return "Max rescue is restricted to owner DMs by default.";
   }
 
   const assertCurrent = () => {
@@ -278,7 +278,7 @@ export async function runSystemAgentRescueMessage(
     const operation = parsePendingOperation(await pendingStore.consume(pendingKey));
     assertCurrent();
     if (!operation) {
-      return "No pending Aurotrone rescue change is waiting for approval.";
+      return "No pending Max rescue change is waiting for approval.";
     }
     const unsupported = formatUnsupportedRemoteOperation(operation);
     if (unsupported) {
@@ -292,7 +292,7 @@ export async function runSystemAgentRescueMessage(
         deps: input.deps,
         beforePersistentApply: assertCurrent,
       },
-      "Aurotrone rescue change applied.",
+      "Max rescue change applied.",
     );
   }
 
@@ -300,8 +300,8 @@ export async function runSystemAgentRescueMessage(
     const pending = parsePendingOperation(await pendingStore.consume(pendingKey));
     assertCurrent();
     return pending
-      ? "Dropped the pending Aurotrone rescue change."
-      : "No pending Aurotrone rescue change is waiting for approval.";
+      ? "Dropped the pending Max rescue change."
+      : "No pending Max rescue change is waiting for approval.";
   }
 
   const operation = parseSystemAgentOperation(rescueMessage);
@@ -321,7 +321,7 @@ export async function runSystemAgentRescueMessage(
     if (nowMs === undefined || expiresAtMs === undefined) {
       await pendingStore.delete(pendingKey);
       assertCurrent();
-      return "Aurotrone rescue could not create a pending approval because the expiry clock is invalid.";
+      return "Max rescue could not create a pending approval because the expiry clock is invalid.";
     }
     const ttlMs = expiresAtMs - nowMs;
     await replaceCorePluginStateEntry(
@@ -336,7 +336,7 @@ export async function runSystemAgentRescueMessage(
     assertCurrent();
     return formatSystemAgentPersistentPlan(operation).replace(
       "Say yes to apply.",
-      "Reply /aurotrone yes to apply.",
+      "Reply /max yes to apply.",
     );
   }
 
@@ -345,6 +345,6 @@ export async function runSystemAgentRescueMessage(
   return await runCapturedOperation(
     operation,
     { approved: true, auditDetails: buildAuditDetails(input), deps: input.deps },
-    "Aurotrone listened, clicked a auro, and found nothing to change.",
+    "Max listened, clicked a auro, and found nothing to change.",
   );
 }

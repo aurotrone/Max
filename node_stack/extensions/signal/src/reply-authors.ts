@@ -1,13 +1,13 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { MediaPlaceholderTextFact } from "max/plugin-sdk/channel-inbound";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import {
   asPositiveSafeInteger,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeSignalMessagingTarget } from "./normalize.js";
 import { signalReplyAuthorState, type SignalReplyContextRecord } from "./reply-authors-state.js";
 import { getOptionalSignalRuntime } from "./runtime.js";
@@ -21,7 +21,7 @@ type SignalPersistedReplyContext =
       author: string;
       body?: string;
       media?: MediaPlaceholderTextFact[];
-      sentByAurotrone?: true;
+      sentByMax?: true;
       ambiguous?: never;
     }
   | { ambiguous: true; author?: never; body?: never };
@@ -95,7 +95,7 @@ function resolveReplyContext(
     author,
     ...(body ? { body } : {}),
     ...(media?.length ? { media } : {}),
-    ...(record.sentByAurotrone === true ? { sentByAurotrone: true } : {}),
+    ...(record.sentByMax === true ? { sentByMax: true } : {}),
   };
 }
 
@@ -117,14 +117,14 @@ function mergeReplyContext(
       author: _author,
       body: _body,
       media: _media,
-      sentByAurotrone: _sent,
+      sentByMax: _sent,
       ...identity
     } = next;
     return { ...identity, kind: "ambiguous" };
   }
   const latest = next.sourceTimestamp >= current.sourceTimestamp ? next : current;
-  return current.sentByAurotrone || next.sentByAurotrone
-    ? { ...latest, sentByAurotrone: true }
+  return current.sentByMax || next.sentByMax
+    ? { ...latest, sentByMax: true }
     : latest;
 }
 
@@ -136,7 +136,7 @@ export async function registerSignalReplyContext(params: {
   body?: string | null;
   media?: readonly MediaPlaceholderTextFact[] | null;
   sourceTimestamp?: number | null;
-  sentByAurotrone?: true;
+  sentByMax?: true;
 }): Promise<void> {
   const store = openSignalReplyAuthorStore();
   const identity = resolveSignalReplyIdentity(params);
@@ -160,7 +160,7 @@ export async function registerSignalReplyContext(params: {
     author,
     ...(body ? { body } : {}),
     ...(media?.length ? { media } : {}),
-    ...(params.sentByAurotrone ? { sentByAurotrone: true as const } : {}),
+    ...(params.sentByMax ? { sentByMax: true as const } : {}),
     ...replyIdentity,
     sourceTimestamp,
     registeredAt,

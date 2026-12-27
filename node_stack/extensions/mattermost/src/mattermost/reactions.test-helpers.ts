@@ -1,12 +1,12 @@
-import { requestUrl } from "aurotrone/plugin-sdk/test-env";
+import { requestUrl } from "max/plugin-sdk/test-env";
 import { expect, vi } from "vitest";
-import type { AurotroneConfig } from "../../runtime-api.js";
+import type { MaxConfig } from "../../runtime-api.js";
 
 let testConfigSequence = 0;
 
 export function createMattermostTestConfig(
   cacheKey = String(++testConfigSequence),
-): AurotroneConfig {
+): MaxConfig {
   return {
     channels: {
       mattermost: {

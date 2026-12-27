@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -13,10 +13,10 @@ import * as diagnostics from "../../infra/diagnostic-events.js";
 import * as gitWorker from "../../infra/git-worker.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
   type WorktreeAllocationGuard,
   withWorktreeAllocationLease,
@@ -47,8 +47,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     vi.restoreAllMocks();
     clearRuntimeConfigSnapshot();
     runLeaseTesting.resetForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   });
 });
@@ -66,9 +66,9 @@ describe("managed worktree cap eviction", () => {
   beforeEach(async () => {
     config.worktreeMaxCount = 1;
     repository = undefined;
-    root = tempDirs.make("aurotrone-worktree-eviction-");
+    root = tempDirs.make("max-worktree-eviction-");
     repoRoot = await initializeRepository(root);
-    env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
     service = new ManagedWorktreeService({ env, getConfig });
   });
 
@@ -88,7 +88,7 @@ describe("managed worktree cap eviction", () => {
   const create = (name: string, source = repoRoot, target = service) =>
     target.create({ repoRoot: source, name, baseRef: "HEAD" });
   const fixtures = (names: string[], options: Partial<Parameters<typeof materialize>[0]> = {}) =>
-    materialize({ env, repoRoot, stateDir: env.AUROTRONE_STATE_DIR!, names, now: 1, ...options });
+    materialize({ env, repoRoot, stateDir: env.MAX_STATE_DIR!, names, now: 1, ...options });
   const read = (directory: string, file = "README.md") =>
     fs.readFile(path.join(directory, file), "utf8");
   const absent = (directory: string) =>
@@ -100,7 +100,7 @@ describe("managed worktree cap eviction", () => {
   const liveIds = async (target = service) =>
     (await liveRecords(target)).map((record) => record.id);
   const leases = (id: string) =>
-    openAurotroneStateDatabase({ env })
+    openMaxStateDatabase({ env })
       .db.prepare("SELECT lease_key FROM state_leases WHERE scope = ?")
       .all(worktreeRunLeaseScope(id));
   const evict = (record: ManagedWorktreeRecord, guard: WorktreeAllocationGuard) =>
@@ -356,7 +356,7 @@ describe("managed worktree cap eviction", () => {
       withWorktreeAllocationLease({ env, signal: cancellation.signal }, (guard) =>
         evict(record, guard),
       ),
-    ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+    ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
     expect(cancellation.signal.aborted).toBe(true);
     expect(registry(record.id)?.removedAt).toEqual(expect.any(Number));
     await expect(fs.stat(record.path)).rejects.toMatchObject({ code: "ENOENT" });
@@ -645,7 +645,7 @@ describe("managed worktree cap eviction", () => {
     const replacement = await create("replacement");
     const archived = registry(dirty.id)!;
     expect(archived.removedAt).toEqual(expect.any(Number));
-    expect(archived.snapshotRef).toMatch(/^refs\/aurotrone\/snapshots\//);
+    expect(archived.snapshotRef).toMatch(/^refs\/max\/snapshots\//);
     await absent(dirty.path);
     expect(await git("show", `${archived.snapshotRef}:untracked.txt`)).toBe("unsaved new file");
 
@@ -732,7 +732,7 @@ describe("managed worktree cap eviction", () => {
       );
       expect(registry(active.id)?.removedAt).toBeUndefined();
       expect(await read(active.path)).toBe("base\n");
-      expect(await git("branch", "--list", "aurotrone/refused")).toBe("");
+      expect(await git("branch", "--list", "max/refused")).toBe("");
       expect(await service.listRegistryRecords()).toHaveLength(1);
     } finally {
       await lease.release();

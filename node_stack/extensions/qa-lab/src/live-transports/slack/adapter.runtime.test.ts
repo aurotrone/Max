@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQaBusState } from "../../bus-state.js";
 import type { QaChannelE2eDriver } from "../shared/channel-e2e.types.js";
@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({
   prepareFlow: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
+vi.mock("max/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/proxy-capture")>()),
   createDebugProxyCaptureReaderAsync: mocks.createCaptureReader,
 }));
 
@@ -47,7 +47,7 @@ vi.mock("./slack-live.observations.js", async (importOriginal) => ({
 }));
 
 vi.mock("./slack-plugin.runtime.js", async () => {
-  const runtime = await import("@aurotrone/slack/test-api.js");
+  const runtime = await import("@max/slack/test-api.js");
   return { loadSlackQaRuntime: () => runtime };
 });
 

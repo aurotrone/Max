@@ -31,7 +31,7 @@ const observed = vi.hoisted(() => ({
 }));
 
 vi.mock("../../infra/worker-task-capacity.js", async (importOriginal) => {
-  const { createWorkerComputeCapacity } = await import("@aurotrone/worker-runtime");
+  const { createWorkerComputeCapacity } = await import("@max/worker-runtime");
   const capacity = createWorkerComputeCapacity(1);
   return {
     ...(await importOriginal<typeof import("../../infra/worker-task-capacity.js")>()),
@@ -96,7 +96,7 @@ vi.mock("node:diagnostics_channel", async (importOriginal) => {
   return {
     ...actual,
     channel: (name: string | symbol) =>
-      name === "aurotrone.memory.critical" ? pressure : actual.channel(name),
+      name === "max.memory.critical" ? pressure : actual.channel(name),
   };
 });
 
@@ -180,15 +180,15 @@ vi.mock("../../infra/worker-task-pool.js", async (importOriginal) => {
   };
 });
 // mock-isolation: Observe custody without registering real database lifecycle resources.
-vi.mock("../../state/aurotrone-agent-db-resources.js", () => ({
+vi.mock("../../state/max-agent-db-resources.js", () => ({
   registerAgentDatabaseResourceReleaseHandler: () => {},
   matchesAgentDatabaseReadCandidatePath: (candidate: { path: string }, targetPath: string) =>
     candidate.path === targetPath,
-  registerAurotroneAgentDatabaseReadCandidateResource: (resource: Resource) => {
+  registerMaxAgentDatabaseReadCandidateResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },
-  registerAurotroneAgentDatabaseAsyncResource: (resource: Resource) => {
+  registerMaxAgentDatabaseAsyncResource: (resource: Resource) => {
     observed.resources.push(resource);
     return observed.unregister;
   },

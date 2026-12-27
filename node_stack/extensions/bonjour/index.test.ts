@@ -1,4 +1,4 @@
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ describe("bonjour plugin entry", () => {
       gatewayDirectReachable: true,
       sshPort: 22,
       tailnetDns: "dev.tailnet.ts.net",
-      cliPath: "/usr/local/bin/aurotrone",
+      cliPath: "/usr/local/bin/max",
       minimal: false,
     };
     await expect(
@@ -61,7 +61,7 @@ describe("bonjour plugin entry", () => {
 
     expect(mocks.advertiserModuleLoaded).toHaveBeenCalledTimes(1);
     expect(mocks.startGatewayBonjourAdvertiser).toHaveBeenCalledWith(
-      { ...advertisedOptions, instanceName: "Dev Box (Aurotrone)" },
+      { ...advertisedOptions, instanceName: "Dev Box (Max)" },
       api.logger,
     );
   });

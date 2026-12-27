@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   readDeferredPluginMigrations,
@@ -12,7 +12,7 @@ import {
   listSessionSqliteMigrationManifestPaths,
   readSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import {
   jsonl,
@@ -41,7 +41,7 @@ const resolvePlugin = (env: NodeJS.ProcessEnv) =>
   recordDeferredPluginMigrations({ env, pending: [], resolvedPluginIds: ["fixture-plugin"] });
 
 it("settles every receipt sharing an orphan archive after interrupted index publication", async () => {
-  await withAurotroneTestState({ label: "shared-orphan-settlement" }, async (state) => {
+  await withMaxTestState({ label: "shared-orphan-settlement" }, async (state) => {
     const { cfg, storePath } = await seedDeferredPluginSessionSource(state, "legacy-root");
     cfg.session = { store: storePath };
     cfg.agents = { entries: { main: {}, ops: {} } };
@@ -151,10 +151,10 @@ it("archives unindexed history pointer sidecars with their receipt-bound transcr
       history,
       jsonl({ type: "session", version: 3, id: "history" }, messageEvent("old", "user", "old")),
     );
-    fs.writeFileSync(trajectory, '{"traceSchema":"aurotrone-trajectory"}\n');
+    fs.writeFileSync(trajectory, '{"traceSchema":"max-trajectory"}\n');
     const pointerBytes = Buffer.from(
       JSON.stringify({
-        traceSchema: "aurotrone-trajectory-pointer",
+        traceSchema: "max-trajectory-pointer",
         schemaVersion: 1,
         sessionId: "history",
         runtimeFile: trajectory,

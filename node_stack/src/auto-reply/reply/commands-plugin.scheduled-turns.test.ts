@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { gateAgentToolExecution } from "../../agents/agent-tool-availability.js";
 import * as agentTools from "../../agents/agent-tools.async.js";
@@ -169,11 +169,11 @@ describe("requester-admitted scheduled commands", () => {
     });
   });
   it("stores only the tools the requester may call as the schedule's ceiling", async () => {
-    const original = agentTools.createAurotroneCodingToolsInternalAsync;
+    const original = agentTools.createMaxCodingToolsInternalAsync;
     const required = new Set(["automations", "sessions_spawn", "agents_wait"]);
     let refused: string | undefined;
     using _ = vi
-      .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
+      .spyOn(agentTools, "createMaxCodingToolsInternalAsync")
       .mockImplementation(async (...args) => {
         const surface = await original(...args);
         refused ??= surface.find((tool) => !required.has(tool.name))?.name;

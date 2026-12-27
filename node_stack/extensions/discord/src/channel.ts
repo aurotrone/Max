@@ -1,36 +1,36 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   buildLegacyDmAccountAllowlistAdapter,
   createAccountScopedAllowlistNameResolver,
   createNestedAllowlistOverrideResolver,
-} from "aurotrone/plugin-sdk/allowlist-config-edit";
-import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
+} from "max/plugin-sdk/allowlist-config-edit";
+import { createChatChannelPlugin, type ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { createChannelMessageAdapterFromOutbound } from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
 import {
   buildTokenChannelStatusSummary,
   PAIRING_APPROVED_MESSAGE,
   projectCredentialSnapshotFields,
   resolveConfiguredFromCredentialStatuses,
-} from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createChannelDirectoryAdapter,
   createRuntimeDirectoryLiveAdapter,
-} from "aurotrone/plugin-sdk/directory-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/directory-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
+} from "max/plugin-sdk/runtime-group-policy";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolveTargetsWithOptionalToken } from "aurotrone/plugin-sdk/target-resolver-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { resolveTargetsWithOptionalToken } from "max/plugin-sdk/target-resolver-runtime";
 import {
   listDiscordStartupAccountIds,
   resolveDiscordAccount,
@@ -110,7 +110,7 @@ const discordMessageAdapter = createChannelMessageAdapterFromOutbound({
 });
 
 async function sendDiscordHeartbeatTyping(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   accountId?: string | null;
   threadId?: string | number | null;
@@ -188,7 +188,7 @@ export const discordPlugin: ChannelPlugin<ResolvedDiscordAccount, DiscordProbe, 
         messageToolHints: () => [
           "- Discord mentions: use supported mention syntax: users `<@USER_ID>`, channels `<#CHANNEL_ID>`, and roles `<@&ROLE_ID>`. Plain `@name` text only pings when a configured `mentionAliases` entry rewrites it; do not use the legacy `<@!USER_ID>` nickname form.",
           "- Discord components: set `components` when sending messages to include buttons, selects, or v2 containers.",
-          "- Forms: add `components.modal` (title, fields). Aurotrone adds a trigger button and routes submissions as new messages.",
+          "- Forms: add `components.modal` (title, fields). Max adds a trigger button and routes submissions as new messages.",
         ],
       },
       messaging: {
@@ -398,7 +398,7 @@ export const discordPlugin: ChannelPlugin<ResolvedDiscordAccount, DiscordProbe, 
           if (!token) {
             return permissionError("Permissions: Discord bot token missing for permission audit.");
           }
-          const statusCfg: AurotroneConfig = {
+          const statusCfg: MaxConfig = {
             channels: {
               discord: {
                 accounts: {

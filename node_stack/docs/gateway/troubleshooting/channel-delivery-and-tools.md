@@ -13,11 +13,11 @@ read_when:
 If channel state is connected but message flow is dead, focus on policy, permissions, and channel specific delivery rules.
 
 ```bash
-aurotrone channels status --probe
-aurotrone pairing list --channel <channel> [--account <id>]
-aurotrone status --deep
-aurotrone logs --follow
-aurotrone config get channels
+max channels status --probe
+max pairing list --channel <channel> [--account <id>]
+max status --deep
+max logs --follow
+max config get channels
 ```
 
 Look for:
@@ -47,11 +47,11 @@ If a scheduled job did not run or deliver, inspect its state and run history,
 then its delivery destination:
 
 ```bash
-aurotrone automations status
-aurotrone automations list --all
-aurotrone automations show <jobId>
-aurotrone automations runs <jobId> --limit 20
-aurotrone logs --follow
+max automations status
+max automations list --all
+max automations show <jobId>
+max automations runs <jobId> --limit 20
+max logs --follow
 ```
 
 Check that scheduling is enabled and the job has a next run. Its own
@@ -61,7 +61,7 @@ only blank lines, comments, headings, fence markers, or empty checklist stubs;
 missing scratch does not skip the run.
 
 `cron: scheduler disabled; jobs will not run automatically` means the scheduler
-is disabled. `Automation migration is incomplete; run aurotrone doctor --fix`
+is disabled. `Automation migration is incomplete; run max doctor --fix`
 means Doctor still has work to finish before the converted job can run. A
 `cron: timer tick failed` error needs inspection of the accompanying runtime or
 storage error.
@@ -88,11 +88,11 @@ Related:
 If a node is paired but tools fail, isolate foreground, permission, and approval state.
 
 ```bash
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
-aurotrone approvals get --node <idOrNameOrIp>
-aurotrone logs --follow
-aurotrone status
+max nodes status
+max nodes describe --node <idOrNameOrIp>
+max approvals get --node <idOrNameOrIp>
+max logs --follow
+max status
 ```
 
 Look for:
@@ -126,11 +126,11 @@ Related:
 Use when browser tool actions fail even though the gateway itself is healthy.
 
 ```bash
-aurotrone browser status
-aurotrone browser start --browser-profile aurotrone
-aurotrone browser profiles
-aurotrone logs --follow
-aurotrone doctor
+max browser status
+max browser start --browser-profile max
+max browser profiles
+max logs --follow
+max doctor
 ```
 
 Look for:
@@ -148,11 +148,11 @@ Look for:
     - `browser.executablePath not found` → configured path is invalid.
     - `browser.cdpUrl must be http(s) or ws(s)` → the configured CDP URL uses an unsupported scheme such as `file:` or `ftp:`.
     - `browser.cdpUrl has invalid port` → the configured CDP URL has a bad or out-of-range port.
-    - `Playwright is not available in this gateway build; '<feature>' is unsupported.` → the current gateway install lacks the core browser runtime dependency; reinstall or update Aurotrone, then restart the gateway. ARIA snapshots and basic page screenshots can still work, but navigation, AI snapshots, CSS-selector element screenshots, and PDF export stay unavailable.
+    - `Playwright is not available in this gateway build; '<feature>' is unsupported.` → the current gateway install lacks the core browser runtime dependency; reinstall or update Max, then restart the gateway. ARIA snapshots and basic page screenshots can still work, but navigation, AI snapshots, CSS-selector element screenshots, and PDF export stay unavailable.
 
   </Accordion>
   <Accordion title="Chrome MCP / existing-session signatures">
-    - `Could not find DevToolsActivePort for chrome` → Chrome MCP existing-session could not attach to the selected browser data dir yet. Open the browser inspect page, enable remote debugging, keep the browser open, approve the first attach prompt, then retry. If signed-in state is not required, prefer the managed `aurotrone` profile.
+    - `Could not find DevToolsActivePort for chrome` → Chrome MCP existing-session could not attach to the selected browser data dir yet. Open the browser inspect page, enable remote debugging, keep the browser open, approve the first attach prompt, then retry. If signed-in state is not required, prefer the managed `max` profile.
     - `No browser tabs found for profile="user"` → the Chrome MCP attach profile has no open local Chrome tabs.
     - `Remote CDP for profile "<name>" is not reachable` → the configured remote CDP endpoint is not reachable from the gateway host.
     - `Browser attachOnly is enabled ... not reachable` or `Browser attachOnly is enabled and CDP websocket ... is not reachable` → attach-only profile has no reachable target, or the HTTP endpoint answered but the CDP WebSocket still could not be opened.
@@ -166,12 +166,12 @@ Look for:
     - `existing-session dialog handling does not support timeoutMs.` → dialog hooks on Chrome MCP profiles do not support timeout overrides.
     - `existing-session type does not support timeoutMs overrides.` → omit `timeoutMs` for `act:type` on `profile="user"` / Chrome MCP existing-session profiles, or use a managed/CDP browser profile when a custom timeout is required.
     - `response body is not supported for existing-session profiles yet.` → `responsebody` still requires a managed browser or raw CDP profile.
-    - Stale viewport / dark-mode / locale / offline overrides on attach-only or remote CDP profiles → run `aurotrone browser stop --browser-profile <name>` to close the active control session and release Playwright/CDP emulation state without restarting the whole gateway.
+    - Stale viewport / dark-mode / locale / offline overrides on attach-only or remote CDP profiles → run `max browser stop --browser-profile <name>` to close the active control session and release Playwright/CDP emulation state without restarting the whole gateway.
 
   </Accordion>
 </AccordionGroup>
 
 Related:
 
-- [Browser (Aurotrone-managed)](/tools/browser)
+- [Browser (Max-managed)](/tools/browser)
 - [Browser troubleshooting](/tools/browser/troubleshooting#linux)

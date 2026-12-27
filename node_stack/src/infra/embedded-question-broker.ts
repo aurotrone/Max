@@ -30,7 +30,7 @@ import {
 import type { GatewayScheduler } from "./gateway-scheduler.js";
 
 const EMBEDDED_SECRET_STORE_REQUEST_BLOCKER =
-  "Secret store requests need a running Gateway; ask the operator to run `aurotrone secrets store` or use the Control UI.";
+  "Secret store requests need a running Gateway; ask the operator to run `max secrets store` or use the Control UI.";
 
 type QuestionEvent =
   | { event: "question.requested"; payload: QuestionRequestedEvent }

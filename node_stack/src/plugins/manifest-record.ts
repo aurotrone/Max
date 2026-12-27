@@ -1,9 +1,9 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   normalizeOptionalTrimmedStringList,
   normalizeUniqueTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import type { PluginCandidate } from "./discovery.js";
@@ -16,7 +16,7 @@ import type {
 import { loadManifestThemeDefinitions } from "./manifest-theme-definitions.js";
 import type { PluginDiagnostic } from "./manifest-types.js";
 import {
-  type AurotronePackageManifest,
+  type MaxPackageManifest,
   type PluginManifest,
   type PluginManifestChannelConfig,
   type PluginManifestContracts,
@@ -156,7 +156,7 @@ function resolvePortablePluginIcons(params: {
 
 function mergePackageChannelMetaIntoChannelConfigs(params: {
   channelConfigs?: Record<string, PluginManifestChannelConfig>;
-  packageChannel?: AurotronePackageManifest["channel"];
+  packageChannel?: MaxPackageManifest["channel"];
 }): Record<string, PluginManifestChannelConfig> | undefined {
   const channelId = params.packageChannel?.id?.trim();
   if (
@@ -399,7 +399,7 @@ export function buildPluginManifestRecord(params: {
     generationOverlap: params.manifest.generationOverlap,
     autoEnableWhenConfiguredProviders: params.manifest.autoEnableWhenConfiguredProviders,
     legacyPluginIds: params.manifest.legacyPluginIds,
-    format: params.candidate.format ?? "aurotrone",
+    format: params.candidate.format ?? "max",
     bundleFormat: params.candidate.bundleFormat,
     kind: params.manifest.kind,
     memoryBackends: params.manifest.memoryBackends,

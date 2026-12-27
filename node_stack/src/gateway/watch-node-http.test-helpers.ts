@@ -16,7 +16,7 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { issueDevicePairSetupBootstrapToken } from "../infra/device-bootstrap.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -30,8 +30,8 @@ import {
   NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
   type DeviceBootstrapProfile,
 } from "../shared/device-bootstrap-profile.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import type { AuthRateLimiter } from "./auth-rate-limit.js";
 import { NodeRegistry } from "./node-registry.js";
@@ -59,7 +59,7 @@ export function registerWatchNodeFixtureCleanup(): void {
     }
     await withDevicePairingLock(async () => {});
     for (const databasePath of databasePaths) {
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
     }
     await tempDirs.cleanup();
     cleanups.length = 0;
@@ -71,7 +71,7 @@ export function registerWatchNodeFixtureCleanup(): void {
 export async function makeWatchNodeDir(prefix: string): Promise<string> {
   const baseDir = await tempDirs.make(prefix);
   databasePaths.add(
-    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: baseDir }),
+    resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: baseDir }),
   );
   return baseDir;
 }
@@ -84,7 +84,7 @@ export async function createWatchNodeFixture(
 ) {
   const baseDir = await makeWatchNodeDir(prefix);
   const identity = loadOrCreateDeviceIdentity({
-    env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
+    env: { ...process.env, MAX_STATE_DIR: baseDir },
   });
   const issued = await issueDevicePairSetupBootstrapToken({
     baseDir,
@@ -104,13 +104,13 @@ export async function startWatchNodeHttpRuntime(
   options?: {
     rateLimiter?: AuthRateLimiter;
     abortConnectResponse?: boolean;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     now?: () => number;
     onConnectResponseStart?: () => void;
     onPollReady?: (response: ServerResponse) => void;
   },
 ) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", baseDir);
+  vi.stubEnv("MAX_STATE_DIR", baseDir);
   const nodeRegistry = new NodeRegistry({
     resolveCurrentPairingState: async (nodeId) => {
       const state = resolveNodePairingState(await getPairedDevice(nodeId, baseDir));

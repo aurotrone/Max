@@ -10,7 +10,7 @@ vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 vi.mock("./sessions-shared.js", () => ({ sessionLog: { warn: vi.fn() } }));
 beforeEach(() => vi.resetAllMocks());
 const context = {} as GatewayRequestContext;
-const source = { env: { AUROTRONE_STATE_DIR: "/fixture/state" }, assertCurrent: vi.fn() };
+const source = { env: { MAX_STATE_DIR: "/fixture/state" }, assertCurrent: vi.fn() };
 
 it("warns and reloads only the catalog on uncertain registration, allowing explicit same-category repair", async () => {
   vi.mocked(ensureSessionGroupRegistered).mockRejectedValueOnce(new Error("catalog unavailable"));

@@ -132,7 +132,7 @@ async function measure(reader: string, phase: string, run: () => Promise<void>, 
   }
 }
 
-const dir = await fs.mkdtemp(path.join(tmpdir(), "aurotrone-codex-rollout-bench-"));
+const dir = await fs.mkdtemp(path.join(tmpdir(), "max-codex-rollout-bench-"));
 try {
   const sessionsRoot = path.join(dir, "sessions");
   const rollout = path.join(sessionsRoot, `rollout-${threadId}.jsonl`);

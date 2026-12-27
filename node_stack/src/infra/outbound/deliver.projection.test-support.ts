@@ -7,7 +7,7 @@ import {
   type ReplyPayload,
 } from "../../auto-reply/reply-payload.js";
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { PluginHookHandlerMap } from "../../plugins/hook-types.js";
 import { createHookRunner } from "../../plugins/hooks.js";
 import { addTestHook } from "../../plugins/hooks.test-fixtures.js";
@@ -21,7 +21,7 @@ import {
 import { createStructuredOutboundPayloadPlan } from "./payloads.js";
 
 type PreparationFixture = {
-  matrixChunkConfig: AurotroneConfig;
+  matrixChunkConfig: MaxConfig;
   matrixOutboundForTest: ChannelOutboundAdapter;
   setTestOutbound: (
     overrides: Partial<ChannelOutboundAdapter>,

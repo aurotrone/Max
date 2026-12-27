@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   resolvePrimaryStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveSelectedModelFallbacksOverride } from "../config/model-input.js";
 import {
   resolveCollapsedSessionAuthPinSource,
@@ -12,7 +12,7 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -244,7 +244,7 @@ export function clearAutoFallbackPrimaryProbeSelection(entry: SessionEntry): voi
 }
 
 export function resolveAgentExecutionContract(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId?: string | null,
 ): NonNullable<NonNullable<AgentDefaultsConfig["embeddedAgent"]>["executionContract"]> | undefined {
   const defaultContract = cfg?.agents?.defaults?.embeddedAgent?.executionContract;
@@ -256,14 +256,14 @@ export function resolveAgentExecutionContract(
   return agentContract ?? defaultContract;
 }
 
-export function isAgentToolRepeatGuardEnabled(cfg: AurotroneConfig | undefined, agentId?: string) {
+export function isAgentToolRepeatGuardEnabled(cfg: MaxConfig | undefined, agentId?: string) {
   const agentSetting =
     cfg && agentId ? resolveAgentConfig(cfg, agentId)?.tools?.loopDetection?.enabled : undefined;
   return (agentSetting ?? cfg?.tools?.loopDetection?.enabled) !== false;
 }
 
 export function resolveAgentExplicitModelPrimary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string | undefined {
   const raw = resolveAgentConfig(cfg, agentId)?.model;
@@ -271,7 +271,7 @@ export function resolveAgentExplicitModelPrimary(
 }
 
 export function resolveAgentEffectiveModelPrimary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string | undefined {
   return (
@@ -293,7 +293,7 @@ function updateAgentModelPrimary(
 export type AgentModelPrimaryWriteTarget = "agent" | "defaults";
 
 export function setAgentEffectiveModelPrimary(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   primary: string,
   options: { target?: AgentModelPrimaryWriteTarget; forceAgent?: boolean } = {},
@@ -322,7 +322,7 @@ export function setAgentEffectiveModelPrimary(
 }
 
 export function resolveAgentModelFallbacksOverride(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string[] | undefined {
   return resolveSelectedModelFallbacksOverride(
@@ -350,7 +350,7 @@ export type SubagentModelConfigSelectionResult = {
 };
 
 export function resolveSubagentModelConfigSelectionResult(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   agentConfigOverride?: Pick<AgentConfig, "model" | "subagents" | "runtime">;
 }): SubagentModelConfigSelectionResult | undefined {
@@ -372,7 +372,7 @@ export function resolveSubagentModelConfigSelectionResult(params: {
 }
 
 export function resolveSubagentModelFallbacksOverride(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string[] | undefined {
   const agentConfig = resolveAgentConfig(cfg, agentId);
@@ -388,7 +388,7 @@ export function resolveSubagentModelFallbacksOverride(
 }
 
 export function resolveSubagentSpawnModelFallbacksOverride(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
 ): string[] | undefined {
   const agentConfig = resolveAgentConfig(cfg, agentId);
@@ -400,7 +400,7 @@ export function resolveSubagentSpawnModelFallbacksOverride(
 }
 
 export function resolveRunModelFallbacksOverride(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   agentId?: string | null;
   sessionKey?: string | null;
 }): string[] | undefined {
@@ -420,7 +420,7 @@ export function resolveRunModelFallbacksOverride(params: {
 }
 
 export function resolveAgentIdByWorkspacePath(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspacePath: string,
 ): string | undefined {
   const normalizedWorkspacePath = resolveCanonicalWorkspacePath(workspacePath.replaceAll("\0", ""));

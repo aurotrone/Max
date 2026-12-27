@@ -23,7 +23,7 @@ beforeEach(() => {
   for (const key of ["TMPDIR", "TMP", "TEMP"]) {
     vi.stubEnv(key, temporary);
   }
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(Date.now() + 2 * 60 * 60 * 1_000);
 });
@@ -49,8 +49,8 @@ it.each([
   async (_name, uid, peerUid, captureUid, changed, removed) => {
     Object.defineProperty(process, "getuid", { configurable: true, value: () => uid });
     const roots = [
-      path.join(temporary, "aurotrone-plugin-build-retained"),
-      path.join(stateDir, "tmp", "aurotrone-model-catalog-retained"),
+      path.join(temporary, "max-plugin-build-retained"),
+      path.join(stateDir, "tmp", "max-model-catalog-retained"),
     ];
     for (const root of roots) {
       fs.mkdirSync(root, { mode: 0o700 });

@@ -11,11 +11,11 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 const timeout = (value?: string) =>
   resolveCliStartupBuildTimeoutMs(
-    value === undefined ? {} : { AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS: value },
+    value === undefined ? {} : { MAX_CLI_STARTUP_BUILD_TIMEOUT_MS: value },
   );
 
 function makeTempRoot(entry?: string): string {
-  const root = tempRoots.make("aurotrone-cli-startup-build-");
+  const root = tempRoots.make("max-cli-startup-build-");
   if (entry) {
     mkdirSync(path.join(root, "dist"));
     writeFileSync(path.join(root, "dist", entry), "export {};\n");
@@ -34,7 +34,7 @@ describe("ensure-cli-startup-build", () => {
     expect(
       ensureCliStartupBuild({
         rootDir,
-        env: { AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS: "invalid" },
+        env: { MAX_CLI_STARTUP_BUILD_TIMEOUT_MS: "invalid" },
         spawnSync: () => {
           throw new Error("unexpected build");
         },
@@ -46,7 +46,7 @@ describe("ensure-cli-startup-build", () => {
     const spawnSync = vi.fn(() => ({ status: 0 }));
     ensureCliStartupBuild({
       rootDir: makeTempRoot(),
-      env: { AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS: "1234" },
+      env: { MAX_CLI_STARTUP_BUILD_TIMEOUT_MS: "1234" },
       spawnSync,
       stdio: "pipe",
     });
@@ -77,7 +77,7 @@ describe("resolveCliStartupBuildTimeoutMs", () => {
     expect(timeout("4321")).toBe(4321);
 
     for (const raw of ["nope", "10m", "1e3", "0", "-1", "9007199254740992"]) {
-      expect(() => timeout(raw)).toThrow(`invalid AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS: ${raw}`);
+      expect(() => timeout(raw)).toThrow(`invalid MAX_CLI_STARTUP_BUILD_TIMEOUT_MS: ${raw}`);
     }
   });
 });

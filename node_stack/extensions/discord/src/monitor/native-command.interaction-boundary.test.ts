@@ -6,18 +6,18 @@ import {
   InteractionResponseType,
   InteractionType,
 } from "discord-api-types/v10";
-import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
-import { withRegisteredChannelIngress } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import * as commandStatus from "aurotrone/plugin-sdk/command-status-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as runtimeConfig from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
-import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import * as channelInbound from "max/plugin-sdk/channel-inbound";
+import { withRegisteredChannelIngress } from "max/plugin-sdk/channel-ingress-test-runtime";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import * as commandStatus from "max/plugin-sdk/command-status-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as runtimeConfig from "max/plugin-sdk/runtime-config-snapshot";
+import * as sessionStore from "max/plugin-sdk/session-store-runtime";
+import type * as SessionTranscriptRuntime from "max/plugin-sdk/session-transcript-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "max/plugin-sdk/session-transcript-runtime";
+import { closeMaxAgentDatabasesAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../channel.js";
 import {
@@ -39,7 +39,7 @@ import {
   createDiscordNativeCommand,
 } from "./native-command.js";
 
-vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SessionTranscriptRuntime>()),
   recordDeliveredCommandExchange: vi.fn(async () => ({ ok: true })),
 }));
@@ -52,13 +52,13 @@ const USER = "100000000000000004";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const root of tempDirs.dirs) {
-      await closeAurotroneAgentDatabasesAsync(root);
+      await closeMaxAgentDatabasesAsync(root);
     }
     cleanup();
   }),
 );
 
-function createConfig(): AurotroneConfig {
+function createConfig(): MaxConfig {
   return {
     commands: { allowFrom: { discord: [`user:${USER}`] } },
     agents: { defaults: { model: { primary: "test-provider/test-model" } } },
@@ -161,7 +161,7 @@ function createHarness(
     dispatch,
     session,
     patch,
-    replaceConfig: (next: AurotroneConfig) => {
+    replaceConfig: (next: MaxConfig) => {
       currentConfig = next;
     },
     replacePolicy: () => {
@@ -271,13 +271,13 @@ afterEach(() => vi.restoreAllMocks());
 it.for(["allowed", "denied"] as const)(
   "handles an archived native command source (%s)",
   async (access) => {
-    const storePath = join(tempDirs.make("aurotrone-discord-archived-"), "sessions.json");
-    const cfg: AurotroneConfig = {
+    const storePath = join(tempDirs.make("max-discord-archived-"), "sessions.json");
+    const cfg: MaxConfig = {
       ...createConfig(),
       commands: { allowFrom: { discord: [USER] } },
       session: { store: storePath },
     };
-    const denyCommands = (config: AurotroneConfig): AurotroneConfig => ({
+    const denyCommands = (config: MaxConfig): MaxConfig => ({
       ...config,
       commands: { allowFrom: { discord: ["100000000000000005"] } },
     });

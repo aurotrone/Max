@@ -8,7 +8,7 @@ type FailureContext = Partial<Record<FailureEvent, FailureHandler>> & { argv?: s
 type Invocation = { active?: FailureContext };
 
 const failureContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.cliFailureContext"),
+  Symbol.for("max.cliFailureContext"),
   () => new AsyncLocalStorage<Invocation>(),
 );
 
@@ -16,7 +16,7 @@ export const getCliFailureContext = () => failureContext.getStore()?.active;
 
 export function installProcessFailureListener(event: FailureEvent, handle: FailureHandler) {
   const registration = resolveGlobalSingleton(
-    Symbol.for(`aurotrone.processFailureListener.${event}`),
+    Symbol.for(`max.processFailureListener.${event}`),
     () => {
       const owner = {
         handle,

@@ -54,7 +54,7 @@ export function resolveCrossOsPackageSet(params: {
 export function resolveCrossOsRegistryDistTags(
   packages: ReturnType<typeof resolveCrossOsPackageSet>["packages"],
 ): string | undefined {
-  const rootVersion = packages.find((entry) => entry.name === "aurotrone")?.version;
+  const rootVersion = packages.find((entry) => entry.name === "max")?.version;
   const parsed = rootVersion ? parseReleaseVersion(rootVersion) : null;
   if (!parsed || classifyReleaseTrain(parsed) !== "extended-stable") {
     return undefined;
@@ -68,12 +68,12 @@ export function bindCrossOsCandidateRootPackage(
 ): CrossOsRegistryPackage[] {
   const inspectedCandidate = inspectNpmPackageTarball(candidate.tarballPath);
   if (
-    inspectedCandidate.packageJson.name !== "aurotrone" ||
+    inspectedCandidate.packageJson.name !== "max" ||
     inspectedCandidate.packageJson.version !== candidate.version
   ) {
     throw new Error("Candidate root tarball identity differs from the selected release candidate.");
   }
-  const artifactRoot = packages.find((entry) => entry.name === "aurotrone");
+  const artifactRoot = packages.find((entry) => entry.name === "max");
   if (artifactRoot) {
     const inspectedArtifactRoot = inspectNpmPackageTarball(artifactRoot.tarballPath);
     if (
@@ -84,15 +84,15 @@ export function bindCrossOsCandidateRootPackage(
     }
   }
   return [
-    ...packages.filter((entry) => entry.name !== "aurotrone"),
-    { name: "aurotrone", version: candidate.version, tarballPath: candidate.tarballPath },
+    ...packages.filter((entry) => entry.name !== "max"),
+    { name: "max", version: candidate.version, tarballPath: candidate.tarballPath },
   ].toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 export function omitCrossOsCandidateRootPackage(
   packages: CrossOsRegistryPackage[],
 ): CrossOsRegistryPackage[] {
-  return packages.filter((entry) => entry.name !== "aurotrone");
+  return packages.filter((entry) => entry.name !== "max");
 }
 
 export async function startCrossOsPackageRegistry(
@@ -116,11 +116,11 @@ export async function startCrossOsPackageRegistry(
     {
       env: {
         ...process.env,
-        AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-        AUROTRONE_NPM_REGISTRY_DIST_TAGS: resolveCrossOsRegistryDistTags(packages),
-        AUROTRONE_NPM_REGISTRY_PORT: "0",
-        AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "1",
-        AUROTRONE_NPM_REGISTRY_UPSTREAM: options.upstreamRegistry ?? "https://registry.npmjs.org",
+        MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+        MAX_NPM_REGISTRY_DIST_TAGS: resolveCrossOsRegistryDistTags(packages),
+        MAX_NPM_REGISTRY_PORT: "0",
+        MAX_NPM_REGISTRY_MERGE_UPSTREAM: "1",
+        MAX_NPM_REGISTRY_UPSTREAM: options.upstreamRegistry ?? "https://registry.npmjs.org",
       },
       stdio: ["ignore", log, log],
       detached: process.platform !== "win32",

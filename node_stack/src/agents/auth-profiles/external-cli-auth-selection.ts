@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCliRuntimeExecutionProvider } from "../model-runtime-aliases.js";
 import { resolveProviderIdForAuth } from "../provider-auth-aliases.js";
 import { CLAUDE_CLI_PROFILE_ID } from "./constants.js";
@@ -10,7 +10,7 @@ const CLAUDE_CLI_PROVIDER_ID = "claude-cli";
 
 export function resolveExternalCliAuthOverlayScopeFromSelection(params: {
   provider: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   modelId?: string;
   workspaceDir?: string;

@@ -1,8 +1,8 @@
 import type { CloudflareAccessCredentials } from "../../packages/gateway-client/src/cloudflare-access.js";
 import type { DesktopHostConfig } from "../config/types.desktop.js";
 import { createExecApprovalPolicySnapshot } from "../infra/exec-approvals.js";
-import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
-import type { AurotronePluginNodeHostCommandContext } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { MaxPluginNodeHostCommandContext } from "../plugins/types.node-host.js";
 import type { NodeHostClient, NodeInvokeResponder } from "./client.js";
 import {
   decodeClaudeCliNodeRunParams,
@@ -18,8 +18,8 @@ import type { SkillBinsProvider } from "./runtime-skill-bins.js";
 export type NodeHostInvokeRuntime = {
   claudePath?: string;
   signal?: AbortSignal;
-  pluginCommandIo?: AurotronePluginNodeHostCommandIo;
-  pluginCommandContext?: AurotronePluginNodeHostCommandContext;
+  pluginCommandIo?: MaxPluginNodeHostCommandIo;
+  pluginCommandContext?: MaxPluginNodeHostCommandContext;
   installedAppsSharingEnabled?: boolean;
   gatewayUrl?: string;
   gatewayTlsFingerprint?: string;

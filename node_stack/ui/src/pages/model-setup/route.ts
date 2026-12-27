@@ -1,5 +1,5 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
-import { definePage, redirect } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
+import { definePage, redirect } from "@max/uirouter";
 import { pathForRoute, routePageSpec } from "../../app-route-paths.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { modelProvidersFirstRun } from "../model-providers/route.ts";

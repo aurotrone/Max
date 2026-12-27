@@ -7,7 +7,7 @@ read_when:
 title: "Camera capture"
 ---
 
-Aurotrone supports camera capture for agent workflows on paired **iOS**, **Android**, **macOS**, and **Linux** nodes: capture a photo (`jpg`) or a short video clip (`mp4`, with optional audio) via Gateway `node.invoke`.
+Max supports camera capture for agent workflows on paired **iOS**, **Android**, **macOS**, and **Linux** nodes: capture a photo (`jpg`) or a short video clip (`mp4`, with optional audio) via Gateway `node.invoke`.
 
 When a capture request includes `deviceId`, an unknown ID fails instead of capturing from a different camera. Device IDs change when cameras reconnect; run `camera.list` to refresh them.
 
@@ -57,11 +57,11 @@ The iOS node only allows `camera.*` commands in the **foreground**. Background i
 The CLI helper writes decoded media to a temp file and prints the saved path.
 
 ```bash
-aurotrone nodes camera snap --node <id>                 # default: one node-selected photo
-aurotrone nodes camera snap --node <id> --facing front
-aurotrone nodes camera snap --node <id> --facing both   # front then back (2 saved paths)
-aurotrone nodes camera clip --node <id> --duration 10s
-aurotrone nodes camera clip --node <id> --no-audio
+max nodes camera snap --node <id>                 # default: one node-selected photo
+max nodes camera snap --node <id> --facing front
+max nodes camera snap --node <id> --facing both   # front then back (2 saved paths)
+max nodes camera clip --node <id> --duration 10s
+max nodes camera clip --node <id> --no-audio
 ```
 
 `--duration` accepts a bare number of milliseconds (`3000`) or a unit suffix
@@ -109,37 +109,37 @@ The Android node only allows `camera.*` commands in the **foreground**. Backgrou
 
 The macOS companion app exposes a checkbox:
 
-- **Settings → General → Allow Camera** (`aurotrone.cameraEnabled`).
+- **Settings → General → Allow Camera** (`max.cameraEnabled`).
   - Default: **off**.
   - When off: camera requests return `CAMERA_DISABLED: enable Camera in Settings`.
 
 ### CLI helper (node invoke)
 
-Use the main `aurotrone` CLI to invoke camera commands on the macOS node.
+Use the main `max` CLI to invoke camera commands on the macOS node.
 
 ```bash
-aurotrone nodes camera list --node <id>                     # list camera ids
-aurotrone nodes camera snap --node <id>                     # prints saved path
-aurotrone nodes camera snap --node <id> --max-width 1280
-aurotrone nodes camera snap --node <id> --delay-ms 2000
-aurotrone nodes camera snap --node <id> --device-id <id>
-aurotrone nodes camera clip --node <id> --duration 10s       # prints saved path
-aurotrone nodes camera clip --node <id> --device-id <id>
-aurotrone nodes camera clip --node <id> --no-audio
+max nodes camera list --node <id>                     # list camera ids
+max nodes camera snap --node <id>                     # prints saved path
+max nodes camera snap --node <id> --max-width 1280
+max nodes camera snap --node <id> --delay-ms 2000
+max nodes camera snap --node <id> --device-id <id>
+max nodes camera clip --node <id> --duration 10s       # prints saved path
+max nodes camera clip --node <id> --device-id <id>
+max nodes camera clip --node <id> --no-audio
 ```
 
-- `aurotrone nodes camera snap` defaults to `maxWidth=1600` unless overridden.
+- `max nodes camera snap` defaults to `maxWidth=1600` unless overridden.
 - `camera.snap` waits `delayMs` (default 2000ms, clamped to `[0, 10000]`) after warm-up/exposure settle before capturing.
 - Photo payloads are recompressed to keep base64 under 5MB.
 - Clips that would not fit the Gateway's 25 MiB result frame (about 18.75 MiB of MP4) fail with `UNAVAILABLE: camera.clip payload too large; reduce durationMs` and the node stays connected.
 
-If an external camera starts a photo session in portrait, Aurotrone switches to a matching landscape format when the camera offers one. `--max-width` only limits the returned JPEG width.
+If an external camera starts a photo session in portrait, Max switches to a matching landscape format when the camera offers one. `--max-width` only limits the returned JPEG width.
 
 ### macOS physical PTZ
 
 The Mac app supports PTZ on USB cameras with standard UVC absolute pan/tilt or zoom controls. It uses the same **Allow Camera** setting as capture. Other node platforms do not advertise these commands. PTZ moves the hardware; it does not transform captured images.
 
-Always pass an explicit `deviceId` returned by `camera.list`. Aurotrone never chooses a default camera for physical movement.
+Always pass an explicit `deviceId` returned by `camera.list`. Max never chooses a default camera for physical movement.
 
 - `camera.ptz.status` reads the current position without moving the camera. Request: `{ "deviceId": "<camera-id>" }`.
   - The response contains only executable `pan`, `tilt`, and `zoom` axes under `axes`.
@@ -169,13 +169,13 @@ Pan/tilt and zoom are separate hardware writes. If a write or the final status r
 }
 ```
 
-The allow entry does not widen an existing node approval. After the Mac reconnects and declares PTZ control, run `aurotrone nodes pending`, then `aurotrone nodes approve <requestId>`.
+The allow entry does not widen an existing node approval. After the Mac reconnects and declares PTZ control, run `max nodes pending`, then `max nodes approve <requestId>`.
 
 In the agent `nodes` tool, use `action: "camera_ptz"`, the selected Mac node, `deviceId`, and `ptzOperation: "status" | "set" | "move" | "home"`. Axis inputs are `panDegrees`, `tiltDegrees`, and `zoomPercent`.
 
 ## Linux node host
 
-The bundled Linux Node plugin adds camera capture to the CLI `aurotrone node` service. It works on a headless host and does not require the Linux desktop app.
+The bundled Linux Node plugin adds camera capture to the CLI `max node` service. It works on a headless host and does not require the Linux desktop app.
 
 Camera access defaults to off. Enable it under the plugin entry, then restart the node service so its Gateway advertisement is rebuilt:
 
@@ -215,7 +215,7 @@ An FFmpeg build without the required input or encoders returns `CAMERA_UNAVAILAB
 For _screen_ video (not camera), use the macOS companion:
 
 ```bash
-aurotrone nodes screen record --node <id> --duration 10s --fps 15   # prints saved path
+max nodes screen record --node <id> --duration 10s --fps 15   # prints saved path
 ```
 
 Requires macOS **Screen Recording** permission (TCC).

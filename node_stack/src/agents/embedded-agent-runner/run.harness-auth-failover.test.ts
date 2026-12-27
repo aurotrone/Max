@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { createApiKeyCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { prepareSharedAuthStoreOwnershipForNative } from "../auth-profiles/path-resolve.native.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -58,7 +58,7 @@ function prepareAuthFailoverRun(
         return {
           supported: false,
           reason: "native transport cannot reproduce authored requests",
-          fallbackRuntime: "aurotrone",
+          fallbackRuntime: "max",
         };
       }
       return provider === "openai" ? { supported: true, priority: 100 } : { supported: false };
@@ -101,12 +101,12 @@ function prepareAuthFailoverRun(
 }
 
 describe("native harness auth failover", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let guard: Awaited<ReturnType<typeof guardRunWorkspaceOwnership>>;
   beforeEach(async () => {
     resetSharedRunIntegrationHarnessMocks();
-    const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
-    state = await createAurotroneTestState({ label: "harness-auth-failover" });
+    const { createMaxTestState } = await import("../../test-utils/max-test-state.js");
+    state = await createMaxTestState({ label: "harness-auth-failover" });
     prepareSharedAuthStoreOwnershipForNative(state.env);
     guard = await guardRunWorkspaceOwnership(state);
     mockedBuildEmbeddedRunPayloads.mockReturnValue([{ text: "OK" }]);
@@ -309,7 +309,7 @@ describe("native harness auth failover", () => {
     "does not rotate or mark profiles for a %s local context timeout",
     async (surface) => {
       const runEmbeddedAgent = prepareAuthFailoverRun();
-      const { WorkerTaskError } = await import("@aurotrone/worker-runtime");
+      const { WorkerTaskError } = await import("@max/worker-runtime");
       const { ContextPreparationTimeoutError } =
         await import("../failover/local-preparation-error.js");
       const failure = new ContextPreparationTimeoutError(
@@ -374,7 +374,7 @@ describe("native harness auth failover", () => {
         expect.objectContaining({ profileId: failedProfile, reason: "auth" }),
       );
       expect(buildExternalRunFailureReply({ error: failure, message }).text).toBe(
-        "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
+        "⚠️ Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.",
       );
     },
   );

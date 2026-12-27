@@ -5,8 +5,8 @@ import { runInNewContext } from "node:vm";
 import { afterEach, expect, it } from "vitest";
 import { parse } from "yaml";
 import { PLUGIN_NPM_RELEASE_AUTHORITY_PATHS } from "../../scripts/lib/plugin-publication-candidates.ts";
-import { validateActiveExtendedStableLine } from "../../scripts/aurotrone-npm-extended-stable-release.mjs";
-import { resolveNpmCommandInvocation } from "../../scripts/aurotrone-npm-release-check.ts";
+import { validateActiveExtendedStableLine } from "../../scripts/max-npm-extended-stable-release.mjs";
+import { resolveNpmCommandInvocation } from "../../scripts/max-npm-release-check.ts";
 import { createStablePluginNpmBootstrapApproval } from "../../scripts/plugin-npm-bootstrap-approval.mjs";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import { requireNodeTool } from "../helpers/node-toolchain.js";
@@ -16,7 +16,7 @@ import { evaluateWorkflowRunner } from "./ci-workflow.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const workflowPath = ".github/workflows/plugin-npm-release.yml";
 const publicationRecoveryPath =
-  ".agents/skills/release-aurotrone-maintainer/references/publication-recovery.md";
+  ".agents/skills/release-max-maintainer/references/publication-recovery.md";
 const testNodeExecPath = resolveTestNodeExecPath();
 
 type Step = {
@@ -134,7 +134,7 @@ def git_output(_workspace, *args, **kwargs):
     return chr(10).join(f"{sha}{chr(9)}{ref}" for ref, sha in branches.items()
                         if any(fnmatch.fnmatchcase(ref, pattern) for pattern in args[3:]))
 def compare(args, **kwargs):
-    prefix = "repos/aurotrone/aurotrone/compare/"
+    prefix = "repos/max/Max/compare/"
     suffix = "?per_page=1&page=2"
     assert args[-1].startswith(prefix) and args[-1].endswith(suffix)
     base, tip = args[-1].removeprefix(prefix).removesuffix(suffix).split("...")
@@ -158,7 +158,7 @@ runpy.run_path(sys.argv[1], run_name="__main__")
     env: {
       PATH: process.env.PATH,
       GITHUB_WORKSPACE: cwd,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       WORKFLOW_SHA: "b".repeat(40),
       TOOLING_REACHABLE: "true",
       TOOLING_DESCENDANT_STATUS: "diverged",
@@ -173,7 +173,7 @@ runpy.run_path(sys.argv[1], run_name="__main__")
       SOURCE_REF: "a".repeat(40),
       NPM_DIST_TAG: "default",
       PUBLISH_SCOPE: "selected",
-      RELEASE_PLUGINS: "@aurotrone/example",
+      RELEASE_PLUGINS: "@max/example",
       ...env,
     },
   });
@@ -182,7 +182,7 @@ runpy.run_path(sys.argv[1], run_name="__main__")
 function runTrustedPublisherPreflightPolicy({
   branchTip = "a".repeat(40),
   npmDistTag = "default",
-  plugins = "@aurotrone/example",
+  plugins = "@max/example",
   publishScope = "selected",
   toolingReachable = true,
   workflowRef = `refs/tags/release-publish/${"b".repeat(12)}-123`,
@@ -228,7 +228,7 @@ function runStableBootstrapAdmission(
   const targetSha = "a".repeat(40);
   const branch = `release-publish/${toolingSha.slice(0, 12)}-123`;
   const approval = createStablePluginNpmBootstrapApproval({
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     parentRunId: "123",
     parentRunAttempt: 2,
     workflowBranch: branch,
@@ -240,7 +240,7 @@ function runStableBootstrapAdmission(
     releaseProfile: "stable",
     validationRunId: "456",
     validationRunAttempt: 3,
-    packages: ["@aurotrone/team-reports"],
+    packages: ["@max/team-reports"],
     ...overrides.input,
   });
   const approvalDir = join(root, "npm-stable-bootstrap-approval");
@@ -250,15 +250,15 @@ function runStableBootstrapAdmission(
     JSON.stringify({ ...approval, ...overrides.approval }),
   );
   const run = {
-    workflowName: "Aurotrone Release Publish",
+    workflowName: "Max Release Publish",
     headBranch: branch,
     headSha: toolingSha,
     event: "workflow_dispatch",
     status: "in_progress",
     conclusion: null,
     runAttempt: 2,
-    repository: "aurotrone/aurotrone",
-    path: `.github/workflows/aurotrone-release-publish.yml@refs/tags/${branch}`,
+    repository: "max/Max",
+    path: `.github/workflows/max-release-publish.yml@refs/tags/${branch}`,
     ...overrides.run,
   };
   const bin = join(root, "bin");
@@ -288,9 +288,9 @@ function runStableBootstrapAdmission(
       env: {
         PATH: `${bin}:${dirname(testNodeExecPath)}:/usr/bin:/bin`,
         RUNNER_TEMP: root,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_ACTOR: "github-actions[bot]",
-        PACKAGE_NAME: "@aurotrone/team-reports",
+        PACKAGE_NAME: "@max/team-reports",
         PACKAGE_VERSION: "2026.9.3",
         PUBLISH_TAG: "latest",
         RELEASE_TARGET_SHA: targetSha,
@@ -350,7 +350,7 @@ it.each([
   "creates bootstrap approval only with qualified evidence: %s",
   (_name, profile, distTag, evidenceMode, expected) => {
     const parent = parse(
-      readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"),
+      readFileSync(".github/workflows/max-release-publish.yml", "utf8"),
     ) as Workflow;
     for (const name of [
       "Prepare stable npm bootstrap approval",
@@ -366,7 +366,7 @@ it.each([
             tag: "v2026.9.3",
             npm_dist_tag: distTag,
             release_evidence_mode: evidenceMode,
-            publish_aurotrone_npm: false,
+            publish_max_npm: false,
             plugin_publish_scope: "selected",
           },
           needs: {
@@ -397,7 +397,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it.skipIf(process.platform === "win32").each([
-  ["package scope", { env: { PACKAGE_NAME: "@aurotrone/unselected" } }],
+  ["package scope", { env: { PACKAGE_NAME: "@max/unselected" } }],
   ["version", { env: { PACKAGE_VERSION: "2026.9.4" } }],
   ["selector", { env: { PUBLISH_TAG: "beta" } }],
   ["alpha", { env: { PACKAGE_VERSION: "2026.9.3-alpha.1", PUBLISH_TAG: "alpha" } }],
@@ -442,13 +442,13 @@ it("defers registry visibility only after a publish with a final parent verifier
   );
   expect(readback.run).toContain('--defer-visibility "$DEFER_VISIBILITY"');
   const parent = parse(
-    readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"),
+    readFileSync(".github/workflows/max-release-publish.yml", "utf8"),
   ) as Workflow;
   const dispatch = Object.values(parent.jobs ?? {})
     .flatMap((job) => job.steps ?? [])
     .find((candidate) => candidate.run?.includes("npm_args=("));
   expect(dispatch?.run).toContain(
-    'npm_args+=(-f defer_registry_verification="${PUBLISH_AUROTRONE_NPM}")',
+    'npm_args+=(-f defer_registry_verification="${PUBLISH_MAX_NPM}")',
   );
 });
 it("keeps push triggers aligned with npm publication authorities", () => {
@@ -504,7 +504,7 @@ it.each([
       "release-tooling-identity.mjs",
       "lib/record-shared.mjs",
       "lib/plain-gh.mjs",
-      "aurotrone-npm-extended-stable-release.mjs",
+      "max-npm-extended-stable-release.mjs",
       "plugin-sdk-api-release-evidence.mjs",
       "lib/release-version.mjs",
     ]) {
@@ -535,13 +535,13 @@ it.each([
 const fs = require("node:fs");
 const endpoint = process.argv[3];
 fs.appendFileSync(process.env.EVENTS, JSON.stringify({ command: "gh", endpoint }) + "\\n");
-if (endpoint === "repos/aurotrone/aurotrone/compare/${toolingSha}...main") {
+if (endpoint === "repos/max/Max/compare/${toolingSha}...main") {
   process.stdout.write(${JSON.stringify(JSON.stringify({ status: toolingTrusted ? "ahead" : "diverged" }))});
-} else if (endpoint === "repos/aurotrone/aurotrone/actions/runs/42") {
-  process.stdout.write(JSON.stringify({ id: 42, event: "workflow_dispatch", head_branch: "release-publish/bbbbbbbbbbbb-123", head_sha: "${toolingSha}", repository: { full_name: "aurotrone/aurotrone" }, run_attempt: 1, path: ".github/workflows/aurotrone-release-publish.yml@refs/tags/release-publish/bbbbbbbbbbbb-123", status: "in_progress", conclusion: null }));
-} else if (endpoint === "repos/aurotrone/aurotrone/git/ref/heads/extended-stable/2026.7.33") {
+} else if (endpoint === "repos/max/Max/actions/runs/42") {
+  process.stdout.write(JSON.stringify({ id: 42, event: "workflow_dispatch", head_branch: "release-publish/bbbbbbbbbbbb-123", head_sha: "${toolingSha}", repository: { full_name: "max/Max" }, run_attempt: 1, path: ".github/workflows/max-release-publish.yml@refs/tags/release-publish/bbbbbbbbbbbb-123", status: "in_progress", conclusion: null }));
+} else if (endpoint === "repos/max/Max/git/ref/heads/extended-stable/2026.7.33") {
   process.stdout.write(${JSON.stringify(JSON.stringify(currentRef))});
-} else if (endpoint === "repos/aurotrone/aurotrone/contents/package.json?ref=refs/heads/main") {
+} else if (endpoint === "repos/max/Max/contents/package.json?ref=refs/heads/main") {
   if (${mainApiUnavailable}) {
     process.stderr.write("fixture main API unavailable");
     process.exit(1);
@@ -591,7 +591,7 @@ fs.appendFileSync(process.env.EVENTS, JSON.stringify({ command: "npm", args, byt
           GITHUB_RUN_ID: "84",
           GITHUB_STEP_SUMMARY: stepSummary,
           NPM_ERROR_CODE: npmErrorCode ?? "",
-          PACKAGE_NAME: "@aurotrone/test-plugin",
+          PACKAGE_NAME: "@max/test-plugin",
           PATH: `${bin}:/usr/bin:/bin`,
           EVENTS: events,
           RUNNER_TEMP: root,
@@ -599,20 +599,20 @@ fs.appendFileSync(process.env.EVENTS, JSON.stringify({ command: "npm", args, byt
           PREPARED_NPM_ARTIFACT: "",
           PUBLISH_TAG: publishTag,
           PACKAGE_VERSION: "2026.7.33",
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           BYPASS_EXTENDED_STABLE_GUARD: "true",
           RELEASE_TARGET_SHA: targetSha,
-          AUROTRONE_RELEASE_TOOLING_REPOSITORY: "aurotrone/aurotrone",
-          AUROTRONE_RELEASE_TOOLING_FULL_REF: "refs/heads/main",
-          AUROTRONE_RELEASE_TOOLING_REF: "main",
-          AUROTRONE_RELEASE_TOOLING_SHA: toolingSha,
-          AUROTRONE_RELEASE_PUBLISH_RUN_ID: parentRunId,
-          AUROTRONE_RELEASE_PUBLISH_RUN_ATTEMPT: parentRunId ? "1" : "",
-          AUROTRONE_RELEASE_PUBLISH_REF: parentRunId ? "release-publish/bbbbbbbbbbbb-123" : "",
-          AUROTRONE_RELEASE_PUBLISH_FULL_REF: parentRunId
+          MAX_RELEASE_TOOLING_REPOSITORY: "max/Max",
+          MAX_RELEASE_TOOLING_FULL_REF: "refs/heads/main",
+          MAX_RELEASE_TOOLING_REF: "main",
+          MAX_RELEASE_TOOLING_SHA: toolingSha,
+          MAX_RELEASE_PUBLISH_RUN_ID: parentRunId,
+          MAX_RELEASE_PUBLISH_RUN_ATTEMPT: parentRunId ? "1" : "",
+          MAX_RELEASE_PUBLISH_REF: parentRunId ? "release-publish/bbbbbbbbbbbb-123" : "",
+          MAX_RELEASE_PUBLISH_FULL_REF: parentRunId
             ? "refs/tags/release-publish/bbbbbbbbbbbb-123"
             : "",
-          AUROTRONE_RELEASE_PUBLISH_PARENT_STATE_POLICY: parentRunId ? "active" : "",
+          MAX_RELEASE_PUBLISH_PARENT_STATE_POLICY: parentRunId ? "active" : "",
           NPM_TOKEN: "fixture-token-must-not-reach-npm",
           NODE_AUTH_TOKEN: "fixture-token-must-not-reach-npm",
         },
@@ -658,12 +658,12 @@ fs.appendFileSync(process.env.EVENTS, JSON.stringify({ command: "npm", args, byt
         expect(readFileSync(githubOutput, "utf8")).toContain("deferred_auth=true");
         expect(checkpoints).toEqual(["test-plugin-npm-oidc-deferred.json"]);
         expect(JSON.parse(readFileSync(join(root, checkpoints[0]!), "utf8"))).toMatchObject({
-          kind: "aurotrone-plugin-npm-deferred-auth",
+          kind: "max-plugin-npm-deferred-auth",
           reason: "npm-oidc-eneedauth",
           workflow: { runId: 84, runAttempt: 1 },
           parent: { runId: 42, runAttempt: 1 },
           sourceSha: targetSha,
-          package: { name: "@aurotrone/test-plugin", publishTag },
+          package: { name: "@max/test-plugin", publishTag },
           recovery: { publishScope: "selected", requiresParentPublication: false },
         });
         expect(readFileSync(stepSummary, "utf8")).toContain("Core publication may continue");
@@ -691,8 +691,8 @@ fs.appendFileSync(process.env.EVENTS, JSON.stringify({ command: "npm", args, byt
     });
     if (publishTag === "extended-stable") {
       expect(calls.slice(-3).map((call) => call.endpoint ?? call.command)).toEqual([
-        "repos/aurotrone/aurotrone/git/ref/heads/extended-stable/2026.7.33",
-        "repos/aurotrone/aurotrone/contents/package.json?ref=refs/heads/main",
+        "repos/max/Max/git/ref/heads/extended-stable/2026.7.33",
+        "repos/max/Max/contents/package.json?ref=refs/heads/main",
         "npm",
       ]);
     }
@@ -808,7 +808,7 @@ it.each([
   ],
   [
     "explicit plugin list",
-    { plugins: "@aurotrone/example" },
+    { plugins: "@max/example" },
     false,
     "without an explicit plugin list",
   ],
@@ -1027,7 +1027,7 @@ it("prepares and independently reads back immutable package evidence", () => {
     "${{ inputs.npm_dist_tag == 'extended-stable' && inputs.npm_dist_tag || '' }}";
   expect(
     step(parsed.jobs?.preview_plugin_pack, "Prepare immutable npm preflight artifact").env,
-  ).toMatchObject({ AUROTRONE_PLUGIN_NPM_PUBLISH_TAG: expectedOverride });
+  ).toMatchObject({ MAX_PLUGIN_NPM_PUBLISH_TAG: expectedOverride });
   const preflightCheckout = step(
     parsed.jobs?.preview_plugin_pack,
     "Checkout trusted packaging tooling",

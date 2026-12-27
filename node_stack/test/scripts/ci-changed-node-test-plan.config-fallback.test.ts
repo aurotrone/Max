@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createChangedExtensionConfigShards,
@@ -208,8 +208,8 @@ describe("CI changed Node test plan", () => {
           kind: "compact" as const,
           labels: ["blacksmith-8vcpu-ubuntu-2404"],
           text: [
-            "2026-09-26T00:00:00Z AUROTRONE_VITEST_MAX_WORKERS: 2",
-            `2026-09-26T00:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups(groups)}`,
+            "2026-09-26T00:00:00Z MAX_VITEST_MAX_WORKERS: 2",
+            `2026-09-26T00:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups(groups)}`,
             ...groups.flatMap((group, index) => [
               `2026-09-26T00:0${index * 4}:00Z [shard:${group.shard_name}] begin`,
               `2026-09-26T00:0${index * 4}:01Z [shard:${group.shard_name}] [test] inner parallelism 2`,
@@ -253,7 +253,7 @@ describe("CI changed Node test plan", () => {
       ),
     ).toBeLessThan(192);
     const otherWorkerKey = extensionTestPlan.createExtensionTestTimingKey(config, selected, {
-      AUROTRONE_VITEST_MAX_WORKERS: "8",
+      MAX_VITEST_MAX_WORKERS: "8",
     })!;
     costs.mockReturnValue({ [otherWorkerKey]: 500 });
     expect(
@@ -330,7 +330,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("keeps unowned root sources and dependency hubs away from unrelated directory tests", () => {
-    const cwd = argvTempDirs.make("aurotrone-ci-target-");
+    const cwd = argvTempDirs.make("max-ci-target-");
     mkdirSync(path.join(cwd, "src"));
     writeFileSync(path.join(cwd, "src/value.ts"), "export const value = 1;\n");
     writeFileSync(path.join(cwd, "src/unrelated.test.ts"), "export const unrelated = true;\n");

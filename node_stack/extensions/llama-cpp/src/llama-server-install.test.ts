@@ -4,9 +4,9 @@ import nodeFs from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import * as fileDurability from "@aurotrone/fs-safe/durability";
+import * as fileDurability from "@max/fs-safe/durability";
 import JSZip from "jszip";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import * as tar from "tar/raw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createClosedChunkStream } from "../../test-support/streaming-error-response.js";
@@ -19,15 +19,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("node:child_process", () => ({ execFile: mocks.execFile }));
-vi.mock("@aurotrone/fs-safe/durability", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/durability")>()),
+vi.mock("@max/fs-safe/durability", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/durability")>()),
 }));
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuard,
 }));
-vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
+vi.mock("max/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (name: string) => ({
@@ -208,8 +208,8 @@ function mockDownload(payload: Buffer): ReturnType<typeof vi.fn> {
 
 async function mockStreamingDownload() {
   const { fetchWithSsrFGuard } = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/ssrf-runtime")
-  >("aurotrone/plugin-sdk/ssrf-runtime");
+    typeof import("max/plugin-sdk/ssrf-runtime")
+  >("max/plugin-sdk/ssrf-runtime");
   const started = createDeferred<{
     body: ReadableStreamDefaultController<Uint8Array>;
     signal: AbortSignal;

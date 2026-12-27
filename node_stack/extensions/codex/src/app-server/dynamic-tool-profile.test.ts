@@ -40,8 +40,8 @@ it.each([
 ])("filters $name from the dynamic tool profile", (testCase) => {
   const tools = names(testCase.input).map((name) => ({ name }));
   const config = { codexDynamicToolsExclude: testCase.excludes };
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", testCase.privateQa ? "1" : undefined);
-  vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", testCase.privateQa ? "codex" : undefined);
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", testCase.privateQa ? "1" : undefined);
+  vi.stubEnv("MAX_QA_FORCE_RUNTIME", testCase.privateQa ? "codex" : undefined);
   const filtered = filterCodexDynamicTools(tools, config, {
     disabledNativeSurface:
       testCase.preserveShell === undefined ? undefined : { preserveShell: testCase.preserveShell },

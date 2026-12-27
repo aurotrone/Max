@@ -79,9 +79,9 @@ it("owns the model endpoint before authoring legacy operator configuration", asy
       [
         "-c",
         `set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 mock_openai_pid=""
-trap 'aurotrone_e2e_stop_process "$mock_openai_pid"' EXIT
+trap 'max_e2e_stop_process "$mock_openai_pid"' EXIT
 ${setup}
 phase() { shift; "$@"; }
 node() {
@@ -92,14 +92,14 @@ node() {
   test "$2" = seed-legacy-operator
   command node --input-type=module -e '
     import assert from "node:assert/strict";
-    const port = Number(process.env.AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT);
+    const port = Number(process.env.MAX_UPGRADE_SURVIVOR_MOCK_PORT);
     assert(port > 0 && port !== Number(process.env.COMPETITOR_PORT));
     const response = await fetch("http://127.0.0.1:" + port + "/v1/chat/completions", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ messages: [{ role: "user", content: "ownership proof" }] }),
     });
     assert.equal(response.status, 200);
-    assert.match(await response.text(), /AUROTRONE_E2E_OK/);
+    assert.match(await response.text(), /MAX_E2E_OK/);
     console.log("owned endpoint configured");
   '
 }
@@ -113,7 +113,7 @@ ${phases}
           ARTIFACT_ROOT: root,
           SCENARIO: "legacy-operator-state",
           COMPETITOR_PORT: String(address.port),
-          AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT: String(address.port),
+          MAX_UPGRADE_SURVIVOR_MOCK_PORT: String(address.port),
         },
       },
     );
@@ -159,7 +159,7 @@ plugin_registry_pid=synthetic
 NPM_CONFIG_REGISTRY=initial-registry
 manager_registry="$NPM_CONFIG_REGISTRY"
 ${routing}
-aurotrone_e2e_stop_process() { :; }
+max_e2e_stop_process() { :; }
 configure_plugin_registry() {
   NPM_CONFIG_REGISTRY="\${1:-candidate}-registry"
   printf 'registry=%s\\n' "$NPM_CONFIG_REGISTRY"
@@ -223,16 +223,16 @@ it.each([
   { scenario: "sqlite-volume", mode: "manual" },
   { scenario: "sqlite-volume", mode: "auto-auth" },
 ])("preserves all $scenario migration rows after $mode baseline setup", ({ scenario, mode }) => {
-  const root = tempDirs.make("aurotrone-survivor-baseline-order-");
+  const root = tempDirs.make("max-survivor-baseline-order-");
   const paths = readUpgradeSurvivorPaths(root, {
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
+    MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
   });
   if (scenario === "sqlite-volume") {
     mkdirSync(paths.packageRoot, { recursive: true });
     writeFileSync(
       path.join(paths.packageRoot, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: "2026.8.1",
         type: "module",
         exports: { "./plugin-sdk/cron-store-runtime": "./cron-store-runtime.js" },
@@ -250,7 +250,7 @@ it.each([
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   writeFileSync(
-    path.join(bin, "aurotrone"),
+    path.join(bin, "max"),
     '#!/usr/bin/env bash\nexec node --import "$TSX_IMPORT" "$PROBE_SCRIPT" "$@"\n',
     { mode: 0o755 },
   );
@@ -290,8 +290,8 @@ import fs from "node:fs";
 import path, { delimiter, join, resolve } from "node:path";
 import { assertSessionStoreMigrationComplete } from ${JSON.stringify(startupModule.href)};
 import { readLegacySessionStoreEntries } from ${JSON.stringify(legacyStoreModule.href)};
-const state = process.env.AUROTRONE_STATE_DIR;
-const volume = process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO === "sqlite-volume";
+const state = process.env.MAX_STATE_DIR;
+const volume = process.env.MAX_UPGRADE_SURVIVOR_SCENARIO === "sqlite-volume";
 const stores = volume
   ? ["agents/main/sessions/sessions.json", "agents/ops/sessions/sessions.json"]
   : ["agents/main/sessions/sessions.json"];
@@ -307,7 +307,7 @@ if (process.argv[2] === "startup") {
   fs.writeFileSync(process.env.PROBE_LIVE, "live");
 } else {
   assert.equal(process.argv[2], "update");
-  if (process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth") {
+  if (process.env.MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth") {
     assert.equal(fs.readFileSync(process.env.PROBE_READY, "utf8"), "ready");
     assert.equal(fs.existsSync(process.env.PROBE_LIVE), false, "baseline must be offline before specimens and initial update");
   }
@@ -340,20 +340,20 @@ if (process.argv[2] === "startup") {
   const phases = source.slice(boundary);
   const script = `${setup}
 trap - EXIT ERR INT TERM
-aurotrone_e2e_eval_test_state_from_b64() { :; }
-aurotrone_test_state_create() {
-  export AUROTRONE_STATE_DIR="$FIXTURE_HOME/.aurotrone"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
-  export AUROTRONE_TEST_WORKSPACE_DIR="$FIXTURE_HOME/workspace"
-  mkdir -p "$AUROTRONE_STATE_DIR" "$AUROTRONE_TEST_WORKSPACE_DIR"
-  cp "$AUTHORED_CONFIG" "$AUROTRONE_CONFIG_PATH"
+max_e2e_eval_test_state_from_b64() { :; }
+max_test_state_create() {
+  export MAX_STATE_DIR="$FIXTURE_HOME/.max"
+  export MAX_CONFIG_PATH="$MAX_STATE_DIR/max.json"
+  export MAX_TEST_WORKSPACE_DIR="$FIXTURE_HOME/workspace"
+  mkdir -p "$MAX_STATE_DIR" "$MAX_TEST_WORKSPACE_DIR"
+  cp "$AUTHORED_CONFIG" "$MAX_CONFIG_PATH"
 }
 getent() { printf 'fixture:x:1000:1000:fixture:%s:/bin/bash\n' "$FIXTURE_HOME"; }
 install_update_restart_systemctl_shim() { :; }
 
 assert_baseline_state() { :; }
 check_gateway_status() { :; }
-aurotrone_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
+max_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
 run_update_restart_probe_gateway() {
   node --import "$TSX_IMPORT" "$PROBE_SCRIPT" startup
 }
@@ -387,14 +387,14 @@ ${phases}
       PROBE_READY: path.join(root, "ready"),
       PROBE_LIVE: path.join(root, "live"),
       TSX_IMPORT: path.resolve("node_modules/tsx/dist/loader.mjs"),
-      AUROTRONE_TEST_STATE_FUNCTION_B64: "Og==",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.8.1",
-      AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
+      MAX_TEST_STATE_FUNCTION_B64: "Og==",
+      MAX_UPGRADE_SURVIVOR_BASELINE: "max@2026.8.1",
+      MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
       ...paths.env,
-      AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "12",
-      AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "3",
-      AUROTRONE_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS: "6",
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
+      MAX_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "12",
+      MAX_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION: "3",
+      MAX_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS: "6",
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
     },
   });
   expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -412,7 +412,7 @@ it.each(["2026.9.2", "2026.9.4"])("preserves Cron ownership on %s", (version) =>
   const artifacts = join(root, "artifacts");
   const workspace = join(root, "workspace");
   const state = join(root, "state");
-  const configPath = join(root, "aurotrone.json");
+  const configPath = join(root, "max.json");
   const ledgerPath = join(artifacts, "legacy-operator-baseline.json");
   mkdirSync(bin);
   mkdirSync(artifacts);
@@ -424,7 +424,7 @@ it.each(["2026.9.2", "2026.9.4"])("preserves Cron ownership on %s", (version) =>
       JSON.stringify({ status: "required" }),
     );
   }
-  const cliPath = join(bin, "aurotrone");
+  const cliPath = join(bin, "max");
   writeFileSync(
     cliPath,
     `#!${process.execPath}
@@ -433,9 +433,9 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const args = process.argv.slice(2);
-const configPath = process.env.AUROTRONE_CONFIG_PATH;
+const configPath = process.env.MAX_CONFIG_PATH;
 const cfg = JSON.parse(fs.readFileSync(configPath, "utf8"));
-const approvalPath = path.join(process.env.AUROTRONE_STATE_DIR, "exec-approvals.json");
+const approvalPath = path.join(process.env.MAX_STATE_DIR, "exec-approvals.json");
 if (args[0] === "--help") {
   process.stdout.write("  approvals Manage exec approvals\\n");
 } else if (args[0] === "setup" && args[1] === "--help") {
@@ -502,14 +502,14 @@ if (args[0] === "--help") {
       timeout: 10_000,
       env: {
         PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
-        AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION: version,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-        AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE: "baseline",
-        AUROTRONE_UPGRADE_SURVIVOR_MOCK_PORT: "44081",
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_TEST_WORKSPACE_DIR: workspace,
-        AUROTRONE_STATE_DIR: state,
+        MAX_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
+        MAX_UPGRADE_SURVIVOR_BASELINE_VERSION: version,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+        MAX_UPGRADE_SURVIVOR_ASSERT_STAGE: "baseline",
+        MAX_UPGRADE_SURVIVOR_MOCK_PORT: "44081",
+        MAX_CONFIG_PATH: configPath,
+        MAX_TEST_WORKSPACE_DIR: workspace,
+        MAX_STATE_DIR: state,
         GATEWAY_AUTH_TOKEN_REF: "survivor-test-token",
       },
     });

@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import { verifyPriorCiCancellation } from "../../scripts/pr-lib/merge-prior-ci-cancellation.mjs";
 
 const attemptAwareFailFast =
-  "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'aurotrone/aurotrone') }}";
+  "${{ github.event_name == 'pull_request' && (github.run_attempt != 1 || github.repository != 'max/Max') }}";
 
 const repositoryScopedFailFast =
-  "${{ github.event_name == 'pull_request' && github.repository != 'aurotrone/aurotrone' }}";
+  "${{ github.event_name == 'pull_request' && github.repository != 'max/Max' }}";
 
 function qualify(run: Record<string, unknown>, failFast: string | boolean = attemptAwareFailFast) {
   const failed = { id: 1, name: "failed", conclusion: "failure", steps: [] };
@@ -51,16 +51,16 @@ function qualify(run: Record<string, unknown>, failFast: string | boolean = atte
 }
 
 it.each([
-  ["historical canonical rerun", attemptAwareFailFast, 2, "aurotrone/aurotrone", true],
-  ["scoped canonical rerun", repositoryScopedFailFast, 2, "Aurotrone/Aurotrone", false],
-  ["historical canonical first attempt", attemptAwareFailFast, 1, "Aurotrone/Aurotrone", false],
-  ["historical fork first attempt", attemptAwareFailFast, 1, "example/aurotrone", true],
-  ["scoped fork first attempt", repositoryScopedFailFast, 1, "example/aurotrone", true],
-  ["missing attempt", attemptAwareFailFast, undefined, "example/aurotrone", false],
-  ["zero attempt", attemptAwareFailFast, 0, "example/aurotrone", false],
+  ["historical canonical rerun", attemptAwareFailFast, 2, "max/Max", true],
+  ["scoped canonical rerun", repositoryScopedFailFast, 2, "Max/Max", false],
+  ["historical canonical first attempt", attemptAwareFailFast, 1, "Max/Max", false],
+  ["historical fork first attempt", attemptAwareFailFast, 1, "example/max", true],
+  ["scoped fork first attempt", repositoryScopedFailFast, 1, "example/max", true],
+  ["missing attempt", attemptAwareFailFast, undefined, "example/max", false],
+  ["zero attempt", attemptAwareFailFast, 0, "example/max", false],
   ["missing repository", attemptAwareFailFast, 2, undefined, false],
-  ["malformed repository", attemptAwareFailFast, 2, "aurotrone", false],
-  ["arbitrary expression", "${{ github.run_attempt > 1 }}", 2, "aurotrone/aurotrone", false],
+  ["malformed repository", attemptAwareFailFast, 2, "max", false],
+  ["arbitrary expression", "${{ github.run_attempt > 1 }}", 2, "max/Max", false],
 ] as const)("qualifies %s", (_name, expression, attempt, repository, accepted) => {
   const invoke = () =>
     qualify(
@@ -86,7 +86,7 @@ it("refuses non-PR matrix cancellation", () => {
     qualify({
       event: "push",
       run_attempt: 2,
-      repository: { full_name: "example/aurotrone" },
+      repository: { full_name: "example/max" },
     }),
   ).toThrow("matrix cancellation requires the existing PR Node matrix owner");
 });

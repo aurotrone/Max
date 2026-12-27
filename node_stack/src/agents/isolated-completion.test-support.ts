@@ -107,12 +107,12 @@ vi.mock("./runtime-plan/prepare-auth.js", async () => {
   return { ...actual, prepareAgentRuntimeAuth: isolatedCompletionMocks.prepareAgentRuntimeAuth };
 });
 vi.mock("./cli-runner.runtime.js", () => ({ runCliAgent: isolatedCompletionMocks.runCliAgent }));
-vi.mock("@aurotrone/fs-safe/temp", () => ({
+vi.mock("@max/fs-safe/temp", () => ({
   withTempWorkspace: async (_options: unknown, run: (value: { dir: string }) => unknown) =>
     await run({ dir: "/tmp/isolated" }),
 }));
-vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: () => "/tmp",
+vi.mock("../infra/tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: () => "/tmp",
 }));
 
 const { runIsolatedCompletion } = await import("./isolated-completion.js");
@@ -232,9 +232,9 @@ export function resetIsolatedCompletionTestState(): void {
   mocks.resolveCliBackendConfig.mockReturnValue({ config: { command: "test-cli" } });
   mocks.resolveCliRuntimeCanonicalProvider.mockReturnValue(undefined);
   mocks.resolveAgentHarnessSelectionDecision.mockReturnValue({
-    policy: { runtime: "aurotrone" },
-    selectedHarnessId: "aurotrone",
-    selectedReason: "forced_aurotrone",
+    policy: { runtime: "max" },
+    selectedHarnessId: "max",
+    selectedReason: "forced_max",
     candidates: [],
     builtIn: true,
   });

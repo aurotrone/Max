@@ -25,7 +25,7 @@ import { getDefaultRedactPatterns } from "./redact.js";
 import { loggingState } from "./state.js";
 import { createSubsystemLogger, runtimeForLogger } from "./subsystem.js";
 
-const logPathTracker = createSuiteLogPathTracker("aurotrone-subsystem-log-");
+const logPathTracker = createSuiteLogPathTracker("max-subsystem-log-");
 
 function fileLogging(level: "info" | "warn" | "error" | "trace") {
   const file = logPathTracker.nextPath();
@@ -146,7 +146,7 @@ describe("createSubsystemLogger().isEnabled", () => {
   });
   it("records content-free Code Mode failure categories and correlation ids without a debug flag", async () => {
     const file = fileLogging("error");
-    vi.stubEnv("AUROTRONE_DEBUG_CODE_MODE", "0");
+    vi.stubEnv("MAX_DEBUG_CODE_MODE", "0");
     const marker = "synthetic-private-code-mode-content";
     const privateFields = {
       name: `${marker}-name`,
@@ -214,7 +214,7 @@ describe("createSubsystemLogger().isEnabled", () => {
     for (const record of records) {
       expect(record._meta).toMatchObject({
         name: '{"subsystem":"gateway/stack/nested"}',
-        parentNames: ["aurotrone"],
+        parentNames: ["max"],
       });
     }
   });
@@ -339,7 +339,7 @@ describe("createSubsystemLogger().isEnabled", () => {
   );
   it("redacts tokens at the subsystem error console sink (#73284)", () => {
     const secret = "abcdefghijklmnopqrstuvwxyz";
-    vi.stubEnv("AUROTRONE_TEST_CONSOLE", "1");
+    vi.stubEnv("MAX_TEST_CONSOLE", "1");
     applyLoggingConfig({
       level: "silent",
       consoleLevel: "error",

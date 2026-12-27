@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { z } from "zod";
 import type { UpdateRunRecord as PublicUpdateRunRecord } from "../../packages/gateway-protocol/src/schema/update-runs.js";
 import { classifyUpdateRunCause } from "./update-run-cause.js";
@@ -21,7 +21,7 @@ export function updateStepDiagnostics(
   const tails = [step.stdoutTail ?? "", stderr];
   if (
     !step.failureFacts?.length ||
-    !/^\[aurotrone\] (?:The CLI command failed\.|Reason: )/mu.test(stderr)
+    !/^\[max\] (?:The CLI command failed\.|Reason: )/mu.test(stderr)
   ) {
     return { tails };
   }
@@ -29,7 +29,7 @@ export function updateStepDiagnostics(
     step.failureFacts.flatMap((fact) => (fact.message ? [fact.message] : [])),
   );
   const reason =
-    /(?:^|\n)\[aurotrone\] Reason: ([\s\S]*?)(?=\n\[aurotrone\] (?:Debug: |Stack:|Try: |Help: |For help)|$)/u.exec(
+    /(?:^|\n)\[max\] Reason: ([\s\S]*?)(?=\n\[max\] (?:Debug: |Stack:|Try: |Help: |For help)|$)/u.exec(
       stderr,
     )?.[1];
   const reasonDetails = reason
@@ -49,8 +49,8 @@ export function updateStepDiagnostics(
       .split(/\r?\n/u)
       .filter(
         (line) =>
-          !/^\[aurotrone\] (?:The CLI command failed\.$|Debug: |Try: |Help: )/u.test(line) &&
-          !messages.has(line.replace(/^\[aurotrone\] Reason: /u, "").trim()),
+          !/^\[max\] (?:The CLI command failed\.$|Debug: |Try: |Help: )/u.test(line) &&
+          !messages.has(line.replace(/^\[max\] Reason: /u, "").trim()),
       )
       .join("\n");
   });

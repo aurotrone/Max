@@ -24,11 +24,11 @@ type RequestScope = {
 };
 
 const requestScope = resolveGlobalSingleton(
-  Symbol.for("aurotrone.nativeSubagentRequestScope"),
+  Symbol.for("max.nativeSubagentRequestScope"),
   () => new AsyncLocalStorage<RequestScope>(),
 );
 const runtimeGuard = resolveGlobalSingleton(
-  Symbol.for("aurotrone.nativeSubagentRuntimeGuard"),
+  Symbol.for("max.nativeSubagentRuntimeGuard"),
   () => new AsyncLocalStorage<RuntimeGuard>(),
 );
 

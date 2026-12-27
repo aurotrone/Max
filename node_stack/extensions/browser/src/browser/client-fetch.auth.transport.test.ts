@@ -4,9 +4,9 @@ import { resolveBrowserConfig } from "./config.js";
 
 type Auth = { token?: string; password?: string };
 const fixture = vi.hoisted(() => ({ configuredAuth: {} as Auth }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>();
+    await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>();
   return { ...actual, readRuntimeConfig: () => ({}) };
 });
 vi.mock("./control-auth.js", () => ({

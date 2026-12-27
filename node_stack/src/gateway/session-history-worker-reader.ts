@@ -1,6 +1,6 @@
 import { toUSVString } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionHistoryWorkerRequest,
   SessionHistoryWorkerResult,
@@ -205,10 +205,10 @@ export async function readSessionHistoryRequest(
     const { getCliSessionBinding } = await import("../config/sessions/cli-session-binding.js");
     const { readCronJobNamesInDatabase } = await import("../cron/store/job-name.kernel.js");
     const { resolveCronStoreSelectionInDatabase } = await import("../cron/store/paths.js");
-    const { runInScopedAurotroneAgentReadSnapshot } =
-      await import("../state/aurotrone-agent-db-readonly-scope.js");
-    const { withExistingAurotroneStateDatabaseReadOnly } =
-      await import("../state/aurotrone-state-db-readonly.js");
+    const { runInScopedMaxAgentReadSnapshot } =
+      await import("../state/max-agent-db-readonly-scope.js");
+    const { withExistingMaxStateDatabaseReadOnly } =
+      await import("../state/max-state-db-readonly.js");
     const { getUserProfileDisplaysNative } = await import("../state/user-profile-list.native.js");
     const { createCurrentUserProfileMessageProjector } =
       await import("./chat-display-projection.core.js");
@@ -220,7 +220,7 @@ export async function readSessionHistoryRequest(
     const { encodeChatHistoryResponsePage } = await import("./chat-history-response-page.js");
     let cli: Awaited<ReturnType<typeof prepareCliSessionHistoryReader>>;
     try {
-      const page = await runInScopedAurotroneAgentReadSnapshot(async () => {
+      const page = await runInScopedMaxAgentReadSnapshot(async () => {
         cli = getCliSessionBinding(request.params.entry, "claude-cli")?.sessionId
           ? await (
               await import("./cli-session-history.js")
@@ -238,7 +238,7 @@ export async function readSessionHistoryRequest(
       page.messages = await projectChatHistoryWithReplies(messages, (displayMessages) => {
         const profileIds = displayMessages.flatMap((message) => {
           const identity = readTranscriptSenderIdentity(
-            asOptionalRecord(message["__aurotrone"])?.senderIdentity,
+            asOptionalRecord(message["__max"])?.senderIdentity,
           );
           return message.role === "user" && identity?.type === "profile" ? [identity.id] : [];
         });
@@ -249,7 +249,7 @@ export async function readSessionHistoryRequest(
         const state = { path, env };
         const jobIds = [...new Set(readForwardedCronJobIds(displayMessages).map(toUSVString))];
         const names = jobIds.length
-          ? withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
+          ? withExistingMaxStateDatabaseReadOnly(({ db }) => {
               const selection = resolveCronStoreSelectionInDatabase(db, undefined, env);
               return selection.status === "ready"
                 ? readCronJobNamesInDatabase(db, jobIds, selection.storeKey)

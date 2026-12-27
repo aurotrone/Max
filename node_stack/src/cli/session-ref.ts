@@ -1,8 +1,8 @@
-import { isSensitiveUrlQueryParamName } from "@aurotrone/net-policy/redact-sensitive-url";
+import { isSensitiveUrlQueryParamName } from "@max/net-policy/redact-sensitive-url";
 import {
   type ControlUiSessionPathTarget,
   parseControlUiSessionPath,
-} from "@aurotrone/session-url-contract/parse";
+} from "@max/session-url-contract/parse";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { buildGatewayConnectionDetailsWithResolvers } from "../gateway/connection-details.js";
 import { normalizeWebSocketProtocol } from "../gateway/websocket-protocol.js";
@@ -194,7 +194,7 @@ function isSessionUrlInputCandidate(raw: string): boolean {
 
 function bareSessionOptionError(flag: string): Error {
   return new Error(
-    `Unsupported bare session URL option: ${sanitizeTerminalText(flag)}. Use \`aurotrone tui <url> --help\` for the full option list.`,
+    `Unsupported bare session URL option: ${sanitizeTerminalText(flag)}. Use \`max tui <url> --help\` for the full option list.`,
   );
 }
 
@@ -231,7 +231,7 @@ export function parseBareSessionInvocation(argv: readonly string[]) {
         continue;
       }
       throw new Error(
-        "Unexpected extra argument for bare session URL. Use `aurotrone tui <url> --help` for the full option list.",
+        "Unexpected extra argument for bare session URL. Use `max tui <url> --help` for the full option list.",
       );
     }
     const equalsIndex = arg.indexOf("=");

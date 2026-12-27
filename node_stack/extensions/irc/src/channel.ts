@@ -1,39 +1,39 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { formatNormalizedAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { formatNormalizedAllowFromEntries } from "max/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-contract";
-import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelOutboundAdapter } from "max/plugin-sdk/channel-contract";
+import { createChatChannelPlugin, type ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { identityEntryAuthenticationClassifier } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   createAccountStatusSink,
   createReplyToFanout,
   defineChannelMessageAdapter,
   runPassiveAccountLifecycle,
   type ChannelMessageSendTextContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   buildMutableAllowEntryDetector,
   collectStandardAllowlistLists,
   createAllowlistProviderOpenWarningCollector,
   createConditionalWarningCollector,
   createDangerousNameMatchingMutableAllowlistWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+} from "max/plugin-sdk/channel-policy";
+import { attachChannelToResult } from "max/plugin-sdk/channel-send-result";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
 import {
   createChannelDirectoryAdapter,
   createResolvedDirectoryEntriesLister,
-} from "aurotrone/plugin-sdk/directory-runtime";
+} from "max/plugin-sdk/directory-runtime";
 import {
   buildProbeChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   listIrcAccountIds,
   resolveDefaultIrcAccountId,
@@ -96,7 +96,7 @@ const sendFormattedIrcText: NonNullable<ChannelOutboundAdapter["sendFormattedTex
   ctx,
 ) => {
   const { chunkTextWithMode, resolveChunkMode, resolveTextChunkLimit } =
-    await import("aurotrone/plugin-sdk/reply-chunking");
+    await import("max/plugin-sdk/reply-chunking");
   const accountId = ctx.accountId ?? undefined;
   const textLimit =
     ctx.formatting?.textLimit ??

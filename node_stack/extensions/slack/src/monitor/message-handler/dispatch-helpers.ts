@@ -1,14 +1,14 @@
-import type { ChannelBotLoopProtectionFacts } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelBotLoopProtectionFacts } from "max/plugin-sdk/channel-inbound";
 import {
   resolveChannelProgressDraftConfig,
   resolveChannelProgressDraftMaxLines,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import type { ReplyDispatchKind, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import type { SlackAccountConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { mergePairLoopGuardConfig } from "max/plugin-sdk/pair-loop-guard-runtime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import type { ReplyDispatchKind, ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   prepareSlackReply,
   resolveSlackReplyBlocks,

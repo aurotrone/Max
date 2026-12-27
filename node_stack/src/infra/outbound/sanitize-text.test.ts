@@ -94,8 +94,8 @@ describe("sanitizeForPlainText", () => {
 });
 
 describe("stripInternalRuntimeScaffolding", () => {
-  const begin = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>";
-  const end = "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+  const begin = "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>";
+  const end = "<<<END_MAX_INTERNAL_CONTEXT>>>";
   const childBegin = "<<<BEGIN_UNTRUSTED_CHILD_RESULT>>>";
   const childEnd = "<<<END_UNTRUSTED_CHILD_RESULT>>>";
 

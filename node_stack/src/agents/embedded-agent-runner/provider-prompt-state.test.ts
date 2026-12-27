@@ -1,13 +1,13 @@
 import { deepStrictEqual } from "node:assert";
 import { hash } from "node:crypto";
-import { responsesPromptObserver } from "@aurotrone/ai/internal/openai";
-import * as cjk from "@aurotrone/normalization-core/cjk-chars";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { responsesPromptObserver } from "@max/ai/internal/openai";
+import * as cjk from "@max/normalization-core/cjk-chars";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   type Context,
   type Model,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareModelRequestBody } from "../../../packages/ai/src/transports/model-request-body.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -32,7 +32,7 @@ import {
 import { estimateProjectedRequestTokenPressure } from "./run/preemptive-compaction.js";
 import { applySessionForkRequest } from "./session-fork-request.js";
 
-vi.mock("@aurotrone/normalization-core/cjk-chars", async (importOriginal) => {
+vi.mock("@max/normalization-core/cjk-chars", async (importOriginal) => {
   const actual = await importOriginal<typeof cjk>();
   return { ...actual, estimateStringTokenPressure: vi.fn(actual.estimateStringTokenPressure) };
 });
@@ -122,7 +122,7 @@ describe("provider prompt state", () => {
       const messages = [historical, current, legacy, projectedTool];
       const pool = resolveGlobalSingleton<
         WorkerTaskPool<PromptPreparationTask, PromptPreparationResult>
-      >(Symbol.for("aurotrone.providerPromptHashPool"), () => {
+      >(Symbol.for("max.providerPromptHashPool"), () => {
         throw new Error("Expected provider prompt state to initialize its worker pool");
       });
       const worker = vi.spyOn(pool, "run");
@@ -370,7 +370,7 @@ describe("provider prompt state", () => {
     const entries = vi.spyOn(Array.prototype, "entries");
     const pool = resolveGlobalSingleton<
       WorkerTaskPool<PromptPreparationTask, PromptPreparationResult>
-    >(Symbol.for("aurotrone.providerPromptHashPool"), () => {
+    >(Symbol.for("max.providerPromptHashPool"), () => {
       throw new Error("Expected provider prompt state to initialize its worker pool");
     });
     const worker = vi.spyOn(pool, "run").mockResolvedValueOnce({

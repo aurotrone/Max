@@ -1,38 +1,38 @@
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { ChannelStatusIssue } from "aurotrone/plugin-sdk/channel-contract";
+import { listAgentIds, resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
+import type { ChannelStatusIssue } from "max/plugin-sdk/channel-contract";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   waitUntilAbort,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { isTrustedProxyAddress } from "aurotrone/plugin-sdk/core";
-import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { sendJsonNoStore as writeJsonResponse } from "aurotrone/plugin-sdk/http-response-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/channel-outbound";
+import { isTrustedProxyAddress } from "max/plugin-sdk/core";
+import { channelReadyPatch, channelStoppedPatch } from "max/plugin-sdk/gateway-runtime";
+import { sendJsonNoStore as writeJsonResponse } from "max/plugin-sdk/http-response-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
   readAccountStatusSnapshot,
   resolveEnabledConfiguredAccountId,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { filterStringEntries, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { boundedJsonUtf8Bytes } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { filterStringEntries, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { boundedJsonUtf8Bytes } from "max/plugin-sdk/text-utility-runtime";
 import {
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   registerPluginHttpRoute,
-} from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/webhook-ingress";
 import {
   runDetachedWebhookWork,
   sendHttpRequestRejection,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import { DEFAULT_ACCOUNT_ID } from "./accounts.js";
 import { A2A_CHANNEL_ID, a2aChannelSetupPlugin } from "./channel-base.js";
 import { dispatchA2aInbound } from "./inbound.js";
@@ -267,7 +267,7 @@ export const a2aChannelPlugin: ChannelPlugin<ResolvedA2aChannelAccount> = create
           );
           const instanceName =
             (agentIds[0] ? resolveAgentConfig(config, agentIds[0])?.name?.trim() : undefined) ||
-            "Aurotrone";
+            "Max";
           let advertisedOrigin = a2aConfig.advertisedUrl;
           if (advertisedOrigin == null) {
             const trustedProxies = runtime.config.current().gateway?.trustedProxies;
@@ -278,7 +278,7 @@ export const a2aChannelPlugin: ChannelPlugin<ResolvedA2aChannelAccount> = create
           }
           return {
             name: instanceName,
-            description: "Aurotrone agent gateway using the Agent2Agent protocol.",
+            description: "Max agent gateway using the Agent2Agent protocol.",
             supportedInterfaces: [
               {
                 url: `${advertisedOrigin.replace(/\/+$/, "")}/a2a/v1`,
@@ -296,8 +296,8 @@ export const a2aChannelPlugin: ChannelPlugin<ResolvedA2aChannelAccount> = create
             skills: agentIds.map((agentId) => ({
               id: agentId,
               name: agentId,
-              description: `Aurotrone agent ${agentId}.`,
-              tags: ["aurotrone"],
+              description: `Max agent ${agentId}.`,
+              tags: ["max"],
             })),
           };
         }

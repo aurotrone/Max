@@ -1,14 +1,14 @@
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { parseSecretRef } from "../../config/types.secrets.js";
 
-function hasConfiguredSkillApiKeyRef(config?: AurotroneConfig): boolean {
+function hasConfiguredSkillApiKeyRef(config?: MaxConfig): boolean {
   return Object.values(config?.skills?.entries ?? {}).some(
     (skillConfig) => parseSecretRef(skillConfig.apiKey) !== null,
   );
 }
 
-export function resolveSkillRuntimeConfig(config?: AurotroneConfig): AurotroneConfig | undefined {
+export function resolveSkillRuntimeConfig(config?: MaxConfig): MaxConfig | undefined {
   const runtimeConfig = getRuntimeConfigSnapshot();
   if (!runtimeConfig) {
     return config;

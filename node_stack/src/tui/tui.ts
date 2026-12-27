@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { Container, Loader, matchesKey, Text, TuiMainScreen } from "@earendil-works/pi-tui";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { classifyGatewayConnectFailure } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import type { CommandEntry } from "../../packages/gateway-protocol/src/index.js";
 import {
@@ -14,12 +14,12 @@ import {
 } from "../agents/agent-scope.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.shared.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type MaxConfig } from "../config/config.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
 import { throwSettledAggregate } from "../infra/error-graph-internal.js";
-import { resolveCurrentAurotroneCliInvocation } from "../infra/aurotrone-cli-invocation.js";
+import { resolveCurrentMaxCliInvocation } from "../infra/max-cli-invocation.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { registerUncaughtExceptionHandler } from "../infra/unhandled-rejections.js";
 import { setConsoleSubsystemFilter, withConsoleSubsystemsSuppressed } from "../logging/console.js";
@@ -102,7 +102,7 @@ type RunTuiOptions = TuiOptions & {
   submitBurstWindowMs?: number;
   onSubmitBurstCaptured?: (value: string) => void;
   boundGateway?: TuiBoundGateway;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   title?: string;
 };
 
@@ -139,7 +139,7 @@ export function resolveTuiSessionKey(params: {
 
 export function resolveTuiSessionSelection(params: {
   raw?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionScope: SessionScope;
   currentAgentId: string;
   sessionMainKey: string;
@@ -182,7 +182,7 @@ export function resolveTuiSessionSelection(params: {
 }
 
 export function resolveInitialTuiAgentId(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   fallbackAgentId?: string;
   initialSessionInput?: string;
   agentId?: string;
@@ -216,7 +216,7 @@ export function resolveInitialTuiAgentId(params: {
       tryResolveLegacyCompatibilityAgentId(params.cfg) ??
       resolveDefaultAgentId(params.cfg, {
         surface: "TUI startup",
-        hint: `Pass an agent-scoped --session key (e.g., '${formatCliCommand("aurotrone tui --session agent:agentname:main")}').`,
+        hint: `Pass an agent-scoped --session key (e.g., '${formatCliCommand("max tui --session agent:agentname:main")}').`,
       }),
   );
 }
@@ -479,7 +479,7 @@ async function runTuiUnlocked(
   const config =
     opts.config ??
     (await captureRuntimeConfigAsyncReader({ skipPluginValidation: !isLocalMode })());
-  const cliInvocation = resolveCurrentAurotroneCliInvocation([]);
+  const cliInvocation = resolveCurrentMaxCliInvocation([]);
   const resolveUsableCwd = () => tryProcessCwd() ?? cliInvocation.cwd;
   const initialSessionInput = (opts.session ?? "").trim();
   const sessionScope = config.session?.scope ?? "per-sender";
@@ -825,7 +825,7 @@ async function runTuiUnlocked(
     visibleEditorKey = nextKey;
     const sessionLabel = formatSessionKey(displayedSession);
     const agentLabel = formatAgentLabel(state.currentAgentId);
-    const title = opts.title ?? "aurotrone tui";
+    const title = opts.title ?? "max tui";
     const text = `${title} - ${client.connection.url} - agent ${agentLabel} - session ${sessionLabel}`;
     header.setText(theme.header(sanitizeRenderableLine(text)));
   };
@@ -957,7 +957,7 @@ async function runTuiUnlocked(
       return await work();
     } finally {
       if (!exitRequested) {
-        setConsoleSubsystemFilter(["__aurotrone_tui_quiet__"]);
+        setConsoleSubsystemFilter(["__max_tui_quiet__"]);
         tui.start();
         tui.setFocus(editor);
         updateHeaderAndEditor();
@@ -1249,7 +1249,7 @@ async function runTuiUnlocked(
         if (!isTuiTerminalLossError(err)) {
           shutdownError = toErrorObject(err, "TUI shutdown failed");
           try {
-            process.stderr.write(`aurotrone tui shutdown failed: ${formatTuiErrorMessage(err)}\n`);
+            process.stderr.write(`max tui shutdown failed: ${formatTuiErrorMessage(err)}\n`);
           } catch {}
         }
       },

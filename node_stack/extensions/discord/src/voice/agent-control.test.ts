@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { maybeControlDiscordVoiceAgentRun } from "./agent-control.js";
 
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   getSessionEntryAsync: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/realtime-voice", () => ({
+vi.mock("max/plugin-sdk/realtime-voice", () => ({
   controlRealtimeVoiceAgentRun: mocks.controlRealtimeVoiceAgentRun,
   shouldAutoControlRealtimeVoiceAgentText: mocks.shouldAutoControlRealtimeVoiceAgentText,
 }));
@@ -53,7 +53,7 @@ describe("maybeControlDiscordVoiceAgentRun", () => {
       active: false,
       mode: "cancel",
       sessionKey: "discord:g1:c1",
-      message: "There is no active Aurotrone run to cancel.",
+      message: "There is no active Max run to cancel.",
       speak: true,
       suppress: false,
     };
@@ -74,7 +74,7 @@ describe("maybeControlDiscordVoiceAgentRun", () => {
       active: true,
       mode: "cancel",
       sessionKey: "discord:g1:c1",
-      message: "Cancelled the active Aurotrone run.",
+      message: "Cancelled the active Max run.",
       speak: true,
       suppress: false,
     };
@@ -89,7 +89,7 @@ describe("maybeControlDiscordVoiceAgentRun", () => {
     ).resolves.toEqual({
       handled: true,
       result,
-      speakText: "Cancelled the active Aurotrone run.",
+      speakText: "Cancelled the active Max run.",
     });
     const overlay =
       await mocks.controlRealtimeVoiceAgentRun.mock.calls[0]![0].getToolAuthorityOverlayAsync();

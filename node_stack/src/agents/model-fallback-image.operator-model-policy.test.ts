@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { runWithImageModelFallback } from "./model-fallback-image.js";
 import { prepareOperatorModelPolicy } from "./operator-model-policy.js";
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   plugins: { enabled: false },
   agents: {
     entries: { main: {} },

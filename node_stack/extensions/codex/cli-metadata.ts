@@ -1,6 +1,6 @@
-import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
-export function registerCodexCliMetadata(api: AurotronePluginApi): void {
+export function registerCodexCliMetadata(api: MaxPluginApi): void {
   api.registerCli(
     async ({ program }) => {
       const { registerCodexSessionCli } = await import("./src/session-cli.js");

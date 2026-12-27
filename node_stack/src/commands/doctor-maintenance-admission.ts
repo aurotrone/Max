@@ -6,7 +6,7 @@ import { inspectUpdateRepairDriverAdmission } from "../infra/update-repair-drive
 import { recordUpdateRunRepairContinuation } from "../infra/update-run-ledger.js";
 import { createUpdateRunAdmissionReader } from "../infra/update-run-reader.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/max-state-db-doctor-schema.js";
 import type { DoctorMaintenanceParams } from "./doctor-maintenance-types.js";
 
 export function resolveDoctorUpdateAdmission(
@@ -49,7 +49,7 @@ export function resolveDoctorUpdateAdmission(
                   check: "update-driver-ancestry",
                   code: admission.reason,
                   message:
-                    "Process ancestry unavailable. Restore procfs visibility or install a compatible proc-safe helper. After the recorded driver exits, run aurotrone update repair.",
+                    "Process ancestry unavailable. Restore procfs visibility or install a compatible proc-safe helper. After the recorded driver exits, run max update repair.",
                 },
                 env,
               ),

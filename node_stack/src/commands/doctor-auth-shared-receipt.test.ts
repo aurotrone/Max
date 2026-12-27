@@ -3,23 +3,23 @@ import { afterEach, expect, it, vi } from "vitest";
 import { loadPersistedSharedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { deletePersistedAuthProfileStoreRaw } from "../agents/auth-profiles/sqlite.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   await state?.cleanup();
 });
 
@@ -29,7 +29,7 @@ it.each([
   ["state-db", "auth-profiles.json"],
   ["state-db", "auth.json"],
 ] as const)("recovers %s credentials after interrupted %s archival", async (location, filename) => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
   if (location === "state-db") {
     writeConfigMachineState("auth.sharedStore", { location }, { env: state.env });
   }
@@ -60,7 +60,7 @@ it.each([
     expect.stringContaining("simulated interruption after archive rename"),
   ]);
   expect(fs.existsSync(source)).toBe(false);
-  const db = openAurotroneStateDatabase({ env: state.env }).db;
+  const db = openMaxStateDatabase({ env: state.env }).db;
   expect(
     db.prepare("SELECT status FROM migration_sources WHERE source_path = ?").get(source),
   ).toEqual({ status: "imported" });

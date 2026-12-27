@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { render } from "@solidjs/web";
 import { createComponent, flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

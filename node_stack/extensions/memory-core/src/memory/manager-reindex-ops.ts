@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createSubsystemLogger,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { resolveEmbeddingInputFormatVersion } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveEmbeddingInputFormatVersion } from "max/plugin-sdk/memory-core-host-engine-indexing";
 import {
   MEMORY_CHUNKING_VERSION,
   type MemorySyncParams,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import { withMemoryWorkspaceLock } from "../memory-workspace-lock.js";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import { cleanupAgedMemoryReindexTempFiles, removeMemoryDatabaseFiles } from "./manager-db.js";

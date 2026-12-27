@@ -1,14 +1,14 @@
 import "./session-entry-patch-delivery.test-support.js";
 import { serialize } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import * as transfer from "../../infra/sqlite-worker-transfer.js";
-import { createAgentWorkerTestLoaders } from "../../state/aurotrone-agent-execution-operations.test-support.js";
-import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createAgentWorkerTestLoaders } from "../../state/max-agent-execution-operations.test-support.js";
+import type { AgentWorkerOperationContext } from "../../state/max-agent-operation-context.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildConversationIdentity } from "./conversation-identity.js";
 import { readConversation, registerConversationAddresses } from "./conversation-registry.js";
 import { resolveConversationRouteFingerprint } from "./conversation-route-fingerprint.js";
@@ -33,7 +33,7 @@ const { getSessionEntryPatchDelivery } =
   await import("./session-entry-patch-delivery.test-support.js");
 const delivery = getSessionEntryPatchDelivery();
 const withFixture = (run: (f: ReturnType<typeof fixture>) => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal" }, () => run(fixture()));
+  withMaxTestState({ scenario: "minimal" }, () => run(fixture()));
 
 const applyFields = (
   f: ReturnType<typeof fixture>,

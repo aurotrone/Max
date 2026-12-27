@@ -1,5 +1,5 @@
-import type { LiveModelCatalogFetchGuard } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { LiveModelCatalogFetchGuard } from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import { vi } from "vitest";
 import discoveryProvider from "../provider-discovery.js";
 
@@ -93,7 +93,7 @@ export async function buildOpenAICodexLiveProviderConfig(params: {
 }
 
 // mock-isolation: Catalog tests supply synthetic credentials and account metadata.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: mocks.resolveApiKeyForProvider,
   resolveProviderAuthProfileMetadataAsync: mocks.resolveProviderAuthProfileMetadata,
 }));

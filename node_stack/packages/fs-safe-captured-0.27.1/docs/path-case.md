@@ -6,7 +6,7 @@ cannot establish an answer. It does not infer a filesystem property from the
 operating system or cache its result.
 
 ```ts
-import { probePathCaseInsensitiveSync } from "@aurotrone/fs-safe/advanced";
+import { probePathCaseInsensitiveSync } from "@max/fs-safe/advanced";
 
 const insensitive = probePathCaseInsensitiveSync("/srv/data/future.json", {
   allowTemporaryProbe: false,

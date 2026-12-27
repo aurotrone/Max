@@ -5,8 +5,8 @@ import { expect, it, vi } from "vitest";
 import * as notes from "../../../packages/terminal-core/src/note.js";
 import { repairLegacySessionEntryStates } from "../../commands/doctor-session-delivery-state.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptMessageSync,
@@ -20,10 +20,10 @@ import { runSessionStartupMigration } from "./startup-migration-runtime.js";
 it.each(["startup", "doctor"] as const)(
   "%s retires only custody linked to the tombstoned generation, idempotently",
   async (mode) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const cfg = { agents: { entries: { guarded: {} } } };
       setRuntimeConfigSnapshot(cfg);
-      const database = openAurotroneAgentDatabase({ agentId: "guarded", env: state.env });
+      const database = openMaxAgentDatabase({ agentId: "guarded", env: state.env });
       const rows = ["matching", "newer", "new-delivery", "foreign-fence", "reused", "unlinked"].map(
         (kind) => {
           const sessionKey = `agent:guarded:${kind}`;
@@ -121,7 +121,7 @@ it.each(["startup", "doctor"] as const)(
 it.each(["startup", "doctor"] as const)(
   "%s settles every legacy tombstone shape and admits the preserved root",
   async (mode) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const shapes: Record<string, Record<string, unknown>> = {
         bare: {},
         continuation: {
@@ -173,7 +173,7 @@ it.each(["startup", "doctor"] as const)(
           ).ok,
         ).toBe(true);
         const transcript = loadTranscriptEventsSync({ ...scope, sessionId: agentId });
-        const database = openAurotroneAgentDatabase(scope);
+        const database = openMaxAgentDatabase(scope);
         const { recoveredSessionId, recoveredSessionKey, ...residue } = fields;
         const entry = {
           sessionId: agentId,
@@ -293,12 +293,12 @@ it.each(["startup", "doctor"] as const)(
 );
 
 it("preserves live claims and keeps a manual archive gated after recovery", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { guarded: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const scope = { agentId: "guarded", sessionKey: "agent:guarded:main", env: state.env };
     replaceSessionEntrySync(scope, { sessionId: "guarded", updatedAt: 42 });
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const raw = JSON.stringify({
       sessionId: "guarded",
       updatedAt: 42,

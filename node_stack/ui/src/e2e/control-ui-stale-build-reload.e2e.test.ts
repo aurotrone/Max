@@ -17,7 +17,7 @@ import { controlUiE2eBuiltModuleRequest } from "./control-ui-built-module.test-s
 import { createControlUiE2eContextOptions } from "./control-ui-e2e-suite.test-support.ts";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const useWebKit = process.env.AUROTRONE_CONTROL_UI_E2E_BROWSER === "webkit";
+const useWebKit = process.env.MAX_CONTROL_UI_E2E_BROWSER === "webkit";
 const { executablePath: chromiumExecutablePath, wsEndpoint: chromiumWsEndpoint } =
   inject("controlUiE2eChromium");
 const buildA = "stale-reload-build-a";
@@ -25,7 +25,7 @@ const buildB = "stale-reload-build-b";
 type BundledRoot = Extract<ControlUiRootState, { kind: "bundled" }>;
 
 it("reloads a stale document onto the current build when an unvisited lazy route is missing", async () => {
-  const fixture = tempDirs.make("aurotrone-stale-build-reload-");
+  const fixture = tempDirs.make("max-stale-build-reload-");
   const rootA = path.join(fixture, "build-a");
   const rootB = path.join(fixture, "build-b");
   await buildProductionControlUiE2e(rootA, buildA, { includeBootGroups: false });
@@ -114,7 +114,7 @@ it("reloads a stale document onto the current build when an unvisited lazy route
         pathname: "/activity",
         search: "?view=live",
       });
-      await page.locator("aurotrone-activity-page .activity-feed__toolbar").waitFor();
+      await page.locator("max-activity-page .activity-feed__toolbar").waitFor();
       await expectBuild(buildB);
       expect(requests.slice(requestStart)).toContainEqual({
         method: "GET",
@@ -125,7 +125,7 @@ it("reloads a stale document onto the current build when an unvisited lazy route
       const reloadUrl = new URL(documents[1]!);
       expect(reloadUrl.pathname).toBe("/activity");
       expect(reloadUrl.searchParams.get("view")).toBe("live");
-      expect(reloadUrl.searchParams.get("aurotrone_mount_recovery")).toMatch(/^\d+$/u);
+      expect(reloadUrl.searchParams.get("max_mount_recovery")).toMatch(/^\d+$/u);
       expect(await page.locator(".lazy-view-error").count()).toBe(0);
       expect(pageErrors.slice(postReloadErrors)).toEqual([]);
     } catch (error) {

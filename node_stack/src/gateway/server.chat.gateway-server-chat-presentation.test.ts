@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
@@ -129,10 +129,10 @@ describe("gateway server chat", () => {
     }));
     const publications = imageBlocks.map((image, index) => ({
       role: "assistant",
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
       content: [{ type: "text", text: "Sanitized publication." }, image],
-      aurotroneDeliveryMirror: { kind: "message-tool-source-reply", toolCallId: "different-call" },
+      maxDeliveryMirror: { kind: "message-tool-source-reply", toolCallId: "different-call" },
       timestamp: index + 3,
     }));
     const result = createGatewayHistoryMessageToolResult("reused-call", { ok: true }, 5);
@@ -168,7 +168,7 @@ describe("gateway server chat", () => {
       ),
       {
         ...createGatewayHistoryText("assistant", "Private old arguments.", 2),
-        aurotroneMessageToolMirror: { toolName: "message", toolCallId: "reused-call" },
+        maxMessageToolMirror: { toolName: "message", toolCallId: "reused-call" },
       },
       createGatewayHistoryDeliveryMirror("Published reply.", 3),
       {

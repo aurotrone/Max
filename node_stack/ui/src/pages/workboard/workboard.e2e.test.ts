@@ -1,4 +1,4 @@
-import type { WorkboardBoardSummary, WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardBoardSummary, WorkboardCard } from "@max/workboard-contract";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import {
@@ -47,7 +47,7 @@ async function chooseWorkboardDisplayOption(page: Page, option: string) {
 
 async function openWorkboardBoardPicker(page: Page) {
   await openWorkboardFilters(page);
-  const picker = page.locator("aurotrone-select-picker").filter({
+  const picker = page.locator("max-select-picker").filter({
     has: page.getByRole("button", { name: /^Filter by board:/u }),
   });
   await openPicker(picker);

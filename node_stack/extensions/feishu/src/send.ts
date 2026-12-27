@@ -1,10 +1,10 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
-import type { AurotroneConfig } from "../runtime-api.js";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { parseStrictNonNegativeInteger } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { convertMarkdownTables } from "max/plugin-sdk/text-chunking";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { resolveFeishuSenderName } from "./bot-sender-name.js";
@@ -212,7 +212,7 @@ function parseFeishuMessageItem(
 }
 
 export async function getMessageFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   accountId?: string;
 }): Promise<FeishuMessageInfo | null> {
@@ -272,7 +272,7 @@ type FeishuThreadMessageInfo = Pick<
 >;
 
 export async function listFeishuThreadMessages(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   threadId: string;
   currentMessageId?: string;
   rootMessageId?: string;
@@ -351,7 +351,7 @@ export async function listFeishuThreadMessages(params: {
 }
 
 type SendFeishuMessageParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   text: string;
   /** @internal */
@@ -407,7 +407,7 @@ export async function sendCardFeishu(params: SendFeishuCardParams): Promise<Feis
 }
 
 export async function editMessageFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   text?: string;
   card?: Record<string, unknown>;

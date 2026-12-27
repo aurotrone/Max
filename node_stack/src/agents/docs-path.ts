@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveSandboxPathMapping } from "./path-policy.js";
 import { resolveSandboxReferencePath } from "./sandbox/fs-bridge.js";
 import type { SandboxContext } from "./sandbox/types.js";
 
-export const AUROTRONE_DOCS_URL = "https://docs.aurotrone.ai";
-export const AUROTRONE_SOURCE_URL = "https://github.com/aurotrone/aurotrone";
+export const MAX_DOCS_URL = "https://docs.max.ai";
+export const MAX_SOURCE_URL = "https://github.com/max/Max";
 
-type ResolveAurotroneReferencePathParams = {
+type ResolveMaxReferencePathParams = {
   workspaceDir?: string;
   argv1?: string;
   cwd?: string;
@@ -17,8 +17,8 @@ type ResolveAurotroneReferencePathParams = {
   sandbox?: Pick<SandboxContext, "enabled" | "fsBridge"> | null;
 };
 
-export async function resolveAurotroneReferencePaths(
-  params: ResolveAurotroneReferencePathParams,
+export async function resolveMaxReferencePaths(
+  params: ResolveMaxReferencePathParams,
 ): Promise<{
   docsPath: string | null;
   sourcePath: string | null;
@@ -49,7 +49,7 @@ export async function resolveAurotroneReferencePaths(
       return null;
     }
   };
-  const packageRoot = await resolveAurotronePackageRoot(params);
+  const packageRoot = await resolveMaxPackageRoot(params);
   const workspaceDir = params.workspaceDir?.trim();
   return {
     docsPath:

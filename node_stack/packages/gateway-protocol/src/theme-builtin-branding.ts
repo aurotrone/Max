@@ -23,7 +23,7 @@ export function resolveThemeBranding(
   const mascot = source?.mascot ?? "auro";
   return {
     mascot,
-    brandName: source?.brandName ?? "Aurotrone",
+    brandName: source?.brandName ?? "Max",
     brandIcon: source?.brandIcon ?? (mascot === "auro" ? "auro" : "mark"),
     workingIndicator: source?.workingIndicator ?? (mascot === "auro" ? "auro" : "dots"),
     lobsterdex: source?.lobsterdex ?? true,

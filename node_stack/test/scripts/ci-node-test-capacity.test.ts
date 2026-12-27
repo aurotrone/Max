@@ -118,10 +118,10 @@ it.each([
     const job = selectedCliJob(family, targets);
     if (mode === "pinned") {
       delete job.groups[0]!.fallbackMaxWorkers;
-      job.groups[0]!.env = { AUROTRONE_VITEST_MAX_WORKERS: "2" };
+      job.groups[0]!.env = { MAX_VITEST_MAX_WORKERS: "2" };
     } else if (mode === "inherited") {
       delete job.groups[0]!.fallbackMaxWorkers;
-      job.env = { AUROTRONE_VITEST_MAX_WORKERS: "2" };
+      job.env = { MAX_VITEST_MAX_WORKERS: "2" };
     }
     const before = structuredClone(job);
     expect(
@@ -143,8 +143,8 @@ it.each<[string, Partial<CompactNodeTestShard>, Partial<Group>]>([
   ["explicit large anchor", {}, { runner: "blacksmith-32vcpu-ubuntu-2404" }],
   [
     "explicit wide group pin despite a narrow job cap",
-    { env: { AUROTRONE_VITEST_MAX_WORKERS: "2" } },
-    { env: { AUROTRONE_VITEST_MAX_WORKERS: "4" } },
+    { env: { MAX_VITEST_MAX_WORKERS: "2" } },
+    { env: { MAX_VITEST_MAX_WORKERS: "4" } },
   ],
   ["wider worker allowance", {}, { includePatterns: ["first", "second", "third"] }],
   ["whole-config inventory", {}, { includePatterns: undefined }],
@@ -158,7 +158,7 @@ it.each<[string, Partial<CompactNodeTestShard>, Partial<Group>]>([
   [
     "explicit wide worker pin despite a two-worker fallback",
     {},
-    { env: { AUROTRONE_VITEST_MAX_WORKERS: "4" } },
+    { env: { MAX_VITEST_MAX_WORKERS: "4" } },
   ],
 ])("retains 32-class capacity for %s", (_reason, jobOverrides, groupOverrides) => {
   const job = Object.assign(selectedCliJob(), jobOverrides);

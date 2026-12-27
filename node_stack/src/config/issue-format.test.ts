@@ -15,12 +15,12 @@ describe("config issue format", () => {
           pathSegments: ["agents", "list", 3, "tools", "profile"],
           message: 'Invalid input, got: "none"',
           line: 247,
-          sourceFile: "aurotrone.json",
+          sourceFile: "max.json",
         },
         "×",
         { normalizeRoot: true },
       ),
-    ).toBe('× aurotrone.json:247 — agents.list[3].tools.profile: Invalid input, got: "none"');
+    ).toBe('× max.json:247 — agents.list[3].tools.profile: Invalid input, got: "none"');
   });
 
   it("formats issue lines with and without markers", () => {

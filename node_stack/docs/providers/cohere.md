@@ -2,7 +2,7 @@
 summary: "Cohere setup (auth + model selection)"
 title: "Cohere"
 read_when:
-  - You want to use Cohere with Aurotrone
+  - You want to use Cohere with Max
   - You need the Cohere API key env var or CLI auth choice
 ---
 
@@ -14,7 +14,7 @@ and config; Cohere-specific values are below.
 | Property        | Value                                    |
 | --------------- | ---------------------------------------- |
 | Provider id     | `cohere`                                 |
-| Package         | `@aurotrone/cohere-provider`              |
+| Package         | `@max/cohere-provider`              |
 | Auth env var    | `COHERE_API_KEY`                         |
 | Onboarding flag | `--auth-choice cohere-api-key`           |
 | Direct CLI flag | `--cohere-api-key <key>`                 |

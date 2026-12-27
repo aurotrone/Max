@@ -4,10 +4,10 @@ import {
   createFakeThreadStartResponse,
   runFakeCodexAppServer,
 } from "../../../../scripts/e2e/lib/codex-app-server-fixture.mjs";
-const version = process.env.AUROTRONE_QA_CODEX_APP_SERVER_VERSION;
+const version = process.env.MAX_QA_CODEX_APP_SERVER_VERSION;
 let account;
 runFakeCodexAppServer({
-  requestLog: process.env.AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG,
+  requestLog: process.env.MAX_QA_CODEX_AUTH_APP_SERVER_LOG,
   logMode: "messages",
   handlers: {
     initialize: ({ sendResult }) =>
@@ -15,7 +15,7 @@ runFakeCodexAppServer({
         createFakeInitializeResponse({
           name: "isolated-codex-proof",
           version,
-          userAgent: `aurotrone/${version} (test)`,
+          userAgent: `max/${version} (test)`,
         }),
       ),
     "account/login/start": ({ params, sendResult }) => {

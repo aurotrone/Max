@@ -1,7 +1,7 @@
 import {
   emitTrustedDiagnosticEvent,
   waitForDiagnosticEventsDrained,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import { expect, test } from "vitest";
 import {
   collectTestMetrics,
@@ -59,7 +59,7 @@ test("exports the provider-reported response model on model.call spans only", as
 
   const spansNamed = (name: string) =>
     sdk.exporter.getFinishedSpans().filter((span) => span.name === name);
-  const calls = spansNamed("aurotrone.model.call");
+  const calls = spansNamed("max.model.call");
   expect(calls).toHaveLength(6);
   for (const span of calls.slice(0, 2)) {
     expect(span.attributes).toMatchObject({
@@ -77,7 +77,7 @@ test("exports the provider-reported response model on model.call spans only", as
   expect(String(redactedRequest)).not.toContain("MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBJKg");
   expect(calls[3]?.attributes["gen_ai.response.model"]).toBe(redactedRequest);
 
-  const usage = spansNamed("aurotrone.model.usage");
+  const usage = spansNamed("max.model.usage");
   expect(usage).toHaveLength(1);
   expect(usage[0]?.attributes).toMatchObject({ "gen_ai.request.model": "gpt-5.4" });
   expect(usage[0]?.attributes).not.toHaveProperty("gen_ai.response.model");

@@ -1,8 +1,8 @@
 import {
   resolveAcpSessionCwd,
   resolveAcpThreadSessionDetailLines,
-} from "@aurotrone/acp-core/runtime/session-identifiers";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/acp-core/runtime/session-identifiers";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveChannelDefaultBindingPlacement } from "../../../channels/conversation-resolution.js";
 import { getChannelPlugin, normalizeChannelId } from "../../../channels/plugins/index.js";
 import {

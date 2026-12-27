@@ -1,6 +1,6 @@
 import { parseDurationMs } from "../../cli/parse-duration.js";
 import type { SessionIdentityMutation } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { hasLiveAgentRunContext, listAgentRunsForSession } from "../../infra/agent-run-registry.js";
 import { KeyedAsyncQueue } from "../../plugin-sdk/keyed-async-queue.js";
 import type { createWorkerEnvironmentAccess } from "./environment-access.js";
@@ -34,7 +34,7 @@ export function createWorkerEnvironmentSessionAttachments(
   options: WorkerEnvironmentSessionAttachmentOptions & {
     store: WorkerEnvironmentStore;
     providerLifecycle: ReturnType<typeof createWorkerProviderLifecycle>;
-    getConfig: () => AurotroneConfig;
+    getConfig: () => MaxConfig;
     isStopping: () => boolean;
     now: () => number;
     warn: (message: string) => void;

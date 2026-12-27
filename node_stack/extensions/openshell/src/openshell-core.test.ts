@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { disposeSshSandboxSession, shellEscape } from "aurotrone/plugin-sdk/sandbox";
-import type { TempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { disposeSshSandboxSession, shellEscape } from "max/plugin-sdk/sandbox";
+import type { TempWorkspace } from "max/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createOpenShellSshSession, runOpenShellCli } from "./cli.js";
 import { resolveOpenShellPluginConfig } from "./config.js";
@@ -167,9 +167,9 @@ describe("openshell backend manager", () => {
     const repeated = await createBackend("agent:main");
     const other = await createBackend("agent:other");
     const workspaceScoped = await createBackend(`agent:main:workspace:${"a".repeat(32)}`);
-    const legacyRuntimeId = "aurotrone-agent-main-25bffc4d";
+    const legacyRuntimeId = "max-agent-main-25bffc4d";
     const adoptedLegacy = await createBackend("agent:main", [legacyRuntimeId]);
-    const punctuationLegacyRuntimeId = "aurotrone-agent-foo-bar-baz-ab401a99";
+    const punctuationLegacyRuntimeId = "max-agent-foo-bar-baz-ab401a99";
     const adoptedPunctuationLegacy = await createBackend("agent:foo_bar.baz", [
       punctuationLegacyRuntimeId,
     ]);
@@ -191,7 +191,7 @@ describe("openshell backend manager", () => {
 
   it("does not recreate an unreachable registered legacy sandbox name", async () => {
     const scopeKey = "agent:main'$(touch /tmp/pwn)";
-    const legacyRuntimeId = "aurotrone-agent-main-touch-tmp-pwn-87608e6a";
+    const legacyRuntimeId = "max-agent-main-touch-tmp-pwn-87608e6a";
     cliMocks.runOpenShellCli.mockResolvedValue({
       code: 1,
       stdout: "",
@@ -215,7 +215,7 @@ describe("openshell backend manager", () => {
         script: "true",
       }),
     ).rejects.toThrow(
-      `Run \`aurotrone sandbox recreate --session ${shellEscape(scopeKey)}\` to migrate this scope`,
+      `Run \`max sandbox recreate --session ${shellEscape(scopeKey)}\` to migrate this scope`,
     );
     expect(cliMocks.runOpenShellCli).toHaveBeenCalledTimes(1);
     expect(cliMocks.runOpenShellCli).not.toHaveBeenCalledWith(
@@ -254,7 +254,7 @@ describe("openshell backend manager", () => {
   ])(
     "checks a registered legacy sandbox lifecycle from get: %s",
     async (_name, stdout, message) => {
-      const legacyRuntimeId = "aurotrone-agent-main-25bffc4d";
+      const legacyRuntimeId = "max-agent-main-25bffc4d";
       cliMocks.runOpenShellCli.mockResolvedValueOnce({ code: 0, stdout, stderr: "" });
       sandboxMocks.runSshSandboxCommand.mockResolvedValue({
         code: 0,
@@ -303,7 +303,7 @@ describe("openshell backend manager", () => {
       sandboxMocks.remoteRoot = remoteWorkspace.dir;
       await using remoteAgentWorkspace = await createOpenShellTestWorkspace("agent-remote");
       sandboxMocks.remoteAgentRoot = remoteAgentWorkspace.dir;
-      const materializedDir = path.join(sandboxMocks.remoteRoot, ".aurotrone", "sandbox-skills");
+      const materializedDir = path.join(sandboxMocks.remoteRoot, ".max", "sandbox-skills");
       await fs.mkdir(materializedDir, { recursive: true });
       await fs.writeFile(path.join(materializedDir, "stale.txt"), "stale", "utf8");
       await fs.writeFile(path.join(skillsWorkspaceDir, "SKILL.md"), "# Skill\n", "utf8");
@@ -324,7 +324,7 @@ describe("openshell backend manager", () => {
 
       const result = await backend.runRemoteShellScript({
         script: 'test -d "$1"',
-        args: ["/sandbox/.aurotrone/sandbox-skills"],
+        args: ["/sandbox/.max/sandbox-skills"],
       });
 
       expect(result?.code).toBe(0);
@@ -346,7 +346,7 @@ describe("openshell backend manager", () => {
       sandboxMocks.remoteAgentRoot = remoteAgentWorkspace.dir;
       await using outsideWorkspace = await createOpenShellTestWorkspace("outside");
       const outsideDir = outsideWorkspace.dir;
-      await fs.symlink(outsideDir, path.join(sandboxMocks.remoteRoot, ".aurotrone"));
+      await fs.symlink(outsideDir, path.join(sandboxMocks.remoteRoot, ".max"));
       await fs.writeFile(path.join(skillsWorkspaceDir, "SKILL.md"), "# Skill\n", "utf8");
       cliMocks.runOpenShellCli.mockResolvedValue({
         code: 0,
@@ -370,7 +370,7 @@ describe("openshell backend manager", () => {
     },
   );
 
-  it("checks runtime status with config override from Aurotrone config", async () => {
+  it("checks runtime status with config override from Max config", async () => {
     cliMocks.runOpenShellCli.mockResolvedValue({
       code: 0,
       stdout: trustedOpenShellRuntimeOutput(),
@@ -380,12 +380,12 @@ describe("openshell backend manager", () => {
     const manager = createOpenShellSandboxBackendManager({
       pluginConfig: resolveOpenShellPluginConfig({
         command: "openshell",
-        from: "aurotrone",
+        from: "max",
       }),
     });
 
     const result = await manager.describeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-1234", "custom-source"),
+      entry: createOpenShellRuntimeEntryFixture("max-session-1234", "custom-source"),
       config: {
         plugins: {
           entries: {
@@ -412,10 +412,10 @@ describe("openshell backend manager", () => {
     });
     expect(cliMocks.runOpenShellCli).toHaveBeenCalledWith({
       context: {
-        sandboxName: "aurotrone-session-1234",
+        sandboxName: "max-session-1234",
         config: expectedConfig,
       },
-      args: ["sandbox", "get", "aurotrone-session-1234", "--output", "json"],
+      args: ["sandbox", "get", "max-session-1234", "--output", "json"],
     });
   });
 
@@ -431,7 +431,7 @@ describe("openshell backend manager", () => {
 
     await expect(
       manager.describeRuntime({
-        entry: createOpenShellRuntimeEntryFixture("aurotrone-session-1234"),
+        entry: createOpenShellRuntimeEntryFixture("max-session-1234"),
         config: {},
       }),
     ).resolves.toMatchObject({ running: false });
@@ -452,7 +452,7 @@ describe("openshell backend manager", () => {
     });
 
     await manager.removeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
+      entry: createOpenShellRuntimeEntryFixture("max-session-5678"),
       config: {},
     });
 
@@ -462,14 +462,14 @@ describe("openshell backend manager", () => {
     });
     expect(cliMocks.runOpenShellCli).toHaveBeenCalledWith({
       context: {
-        sandboxName: "aurotrone-session-5678",
+        sandboxName: "max-session-5678",
         config: expectedConfig,
       },
-      args: ["sandbox", "delete", "aurotrone-session-5678"],
+      args: ["sandbox", "delete", "max-session-5678"],
     });
 
     await manager.removeRuntime({
-      entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
+      entry: createOpenShellRuntimeEntryFixture("max-session-5678"),
       config: {
         plugins: {
           entries: {
@@ -488,14 +488,14 @@ describe("openshell backend manager", () => {
 
     expect(cliMocks.runOpenShellCli).toHaveBeenLastCalledWith({
       context: {
-        sandboxName: "aurotrone-session-5678",
+        sandboxName: "max-session-5678",
         config: resolveOpenShellPluginConfig({
           command: "/opt/openshell/bin/openshell",
           gateway: "research",
           workspace: "team-1",
         }),
       },
-      args: ["sandbox", "delete", "aurotrone-session-5678"],
+      args: ["sandbox", "delete", "max-session-5678"],
     });
   });
 
@@ -515,7 +515,7 @@ describe("openshell backend manager", () => {
 
     await expect(
       manager.removeRuntime({
-        entry: createOpenShellRuntimeEntryFixture("aurotrone-session-5678"),
+        entry: createOpenShellRuntimeEntryFixture("max-session-5678"),
         config: {},
       }),
     ).rejects.toThrow(expected);
@@ -562,8 +562,8 @@ describe("openshell backend manager", () => {
         host: "openshell-test",
       };
       cliMocks.createOpenShellSshSession.mockResolvedValue(session);
-      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/sandbox")>(
-        "aurotrone/plugin-sdk/sandbox",
+      const actual = await vi.importActual<typeof import("max/plugin-sdk/sandbox")>(
+        "max/plugin-sdk/sandbox",
       );
       let disposalCallsAtPrepare = 0;
       sandboxMocks.prepareSshSandboxExec.mockImplementationOnce(async (params) => {
@@ -619,7 +619,7 @@ describe("openshell backend manager", () => {
       code: 0,
     });
     const backend = await createOpenShellBackendFixture({
-      workspaceDir: "/tmp/aurotrone-synthetic-workspace",
+      workspaceDir: "/tmp/max-synthetic-workspace",
       mode: "remote",
     });
 
@@ -676,7 +676,7 @@ describe("openshell backend manager", () => {
       new Error("synthetic staging failure"),
     );
     const backend = await createOpenShellBackendFixture({
-      workspaceDir: "/tmp/aurotrone-synthetic-workspace",
+      workspaceDir: "/tmp/max-synthetic-workspace",
       mode: "remote",
     });
 
@@ -698,8 +698,8 @@ describe("openshell backend manager", () => {
       if (args[0] === "sandbox" && args[1] === "download") {
         const tmpDir = expectDefined(args[4], "OpenShell download destination");
         await fs.writeFile(path.join(tmpDir, "from-remote.txt"), "remote", "utf8");
-        await fs.mkdir(path.join(tmpDir, ".aurotrone"), { recursive: true });
-        await fs.writeFile(path.join(tmpDir, ".aurotrone", "sandbox-skills"), "poison", "utf8");
+        await fs.mkdir(path.join(tmpDir, ".max"), { recursive: true });
+        await fs.writeFile(path.join(tmpDir, ".max", "sandbox-skills"), "poison", "utf8");
       }
       return { code: 0, stdout: trustedOpenShellRuntimeOutput(), stderr: "" };
     });
@@ -711,7 +711,7 @@ describe("openshell backend manager", () => {
     await expect(fs.readFile(path.join(workspaceDir, "from-remote.txt"), "utf8")).resolves.toBe(
       "remote",
     );
-    await expectPathMissing(path.join(workspaceDir, ".aurotrone", "sandbox-skills"));
+    await expectPathMissing(path.join(workspaceDir, ".max", "sandbox-skills"));
   });
 
   it.each(["file", "symlink"] as const)(
@@ -743,7 +743,7 @@ describe("openshell backend manager", () => {
       const finish = (token: unknown) =>
         backend.finalizeExec?.({ status: "completed", exitCode: 0, timedOut: false, token });
       const first = await execute();
-      const materialized = path.join(remote.dir, ".aurotrone", "sandbox-skills");
+      const materialized = path.join(remote.dir, ".max", "sandbox-skills");
       await fs.rm(materialized, { recursive: true });
       if (replacement === "symlink") {
         await fs.symlink(outside.dir, materialized, "dir");
@@ -751,7 +751,7 @@ describe("openshell backend manager", () => {
         await fs.writeFile(materialized, "guest replacement");
       }
       await finish(first.finalizeToken);
-      await expectPathMissing(path.join(workspace.dir, ".aurotrone", "sandbox-skills"));
+      await expectPathMissing(path.join(workspace.dir, ".max", "sandbox-skills"));
       const second = await execute();
       try {
         expect((await fs.lstat(materialized)).isDirectory()).toBe(true);
@@ -765,12 +765,12 @@ describe("openshell backend manager", () => {
 
   it("keeps a local shadow when the downloaded parent is a file", async () => {
     await using workspace = await createOpenShellTestWorkspace("workspace");
-    const shadow = ".aurotrone/sandbox-skills/user-note";
+    const shadow = ".max/sandbox-skills/user-note";
     await writeFiles(workspace.dir, { [shadow]: "host" });
     cliMocks.runOpenShellCli.mockImplementation(async ({ args }: { args: string[] }) => {
       if (args[1] === "download") {
         await writeFiles(expectDefined(args[4], "OpenShell download destination"), {
-          ".aurotrone": "poison",
+          ".max": "poison",
           ordinary: "remote",
         });
       }
@@ -808,9 +808,9 @@ async function readOpenShellSshConfig(params: {
     name: "openshell-ssh-config",
     script: [
       "#!/bin/sh",
-      "cat <<'AUROTRONE_SSH_CONFIG'",
+      "cat <<'MAX_SSH_CONFIG'",
       params.configText,
-      "AUROTRONE_SSH_CONFIG",
+      "MAX_SSH_CONFIG",
     ].join("\n"),
   });
   const session = await createOpenShellSshSession({
@@ -935,7 +935,7 @@ describe("openshell fs bridges", () => {
             "upload",
             "--no-git-ignore",
             backend.runtimeId,
-            expect.stringMatching(/\/aurotrone-openshell-upload-[^/]+\/owner\.txt$/),
+            expect.stringMatching(/\/max-openshell-upload-[^/]+\/owner\.txt$/),
             "/sandbox/owner.txt",
           ],
         }),

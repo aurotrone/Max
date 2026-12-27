@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { createFixtureLifetime } from "../../../test/helpers/fixture-lifetime.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { spawnCommand } from "../../process/exec-spawn.js";
 import { gitBackupCommandRuntimeEntrypoint } from "../../snapshot/git-backup-command-runtime.test-support.js";
 import {
@@ -19,8 +19,8 @@ import {
   verifyGitBackupRef,
 } from "../../snapshot/git-backup.js";
 import { createStateDatabaseFixture } from "../../snapshot/git-backup.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { acquireGatewayLock } from "../gateway-lock.js";
 import { requireGitCommand } from "../git-exec.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
@@ -34,11 +34,11 @@ import { materializeDatabasePort } from "./port.worker.js";
 import { statePortProvider } from "./state-port.js";
 import { workboardPortProvider } from "./workboard-port.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 const authoredConfig = vi.hoisted(() => ({
-  config: undefined as AurotroneConfig | undefined,
+  config: undefined as MaxConfig | undefined,
   path: "",
 }));
 
@@ -114,9 +114,9 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
   const fixtureEnvironment = () => ({
     ...gitEnv,
     HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "0",
   });
 
   beforeAll(async () => {
@@ -129,10 +129,10 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
     );
     root = await fs.realpath(directories.make("git-postgres-"));
     stateDir = path.join(root, "state");
-    shared = path.join(stateDir, "state/aurotrone.sqlite");
-    agent = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+    shared = path.join(stateDir, "state/max.sqlite");
+    agent = path.join(stateDir, "agents/main/agent/max-agent.sqlite");
     workboard = path.join(stateDir, "plugins/workboard/workboard.sqlite");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       database: { engine: "postgres", postgres: { connection: fixtureConnection.href } },
       agents: { ownership: "explicit", entries: { main: { agentDir: path.dirname(agent) } } },
       plugins: {
@@ -145,9 +145,9 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
     installFixtureEnvironment();
     const stateDescriptor = await statePortProvider.loadDescriptor();
     const agentDescriptor = await agentPortProvider.loadDescriptor();
-    const stateSeed = `PRAGMA user_version=${AUROTRONE_STATE_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary','global',${AUROTRONE_STATE_SCHEMA_VERSION},NULL,NULL,1,1);
-      INSERT INTO config_machine_state VALUES ('state.schema.contentVersion','${AUROTRONE_STATE_SCHEMA_VERSION}',1);
+    const stateSeed = `PRAGMA user_version=${MAX_STATE_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary','global',${MAX_STATE_SCHEMA_VERSION},NULL,NULL,1,1);
+      INSERT INTO config_machine_state VALUES ('state.schema.contentVersion','${MAX_STATE_SCHEMA_VERSION}',1);
       INSERT INTO config_machine_state VALUES ('authProfiles.fixture','"synthetic-config-credential"',1);
       INSERT INTO config_machine_state VALUES ('ordinary.fixture','"retained"',1);
       INSERT INTO secret_store_entries VALUES ('team','','synthetic','synthetic-retained-secret','secret',1,1,NULL,NULL,NULL);
@@ -165,7 +165,7 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
             VALUES ('agent:main:main','session','{}',1);`,
       },
       ...["one", "two"].map((id) => ({
-        file: path.join(stateDir, `matrix/accounts/${id}/state/aurotrone.sqlite`),
+        file: path.join(stateDir, `matrix/accounts/${id}/state/max.sqlite`),
         descriptor: stateDescriptor,
         seed: stateSeed,
       })),
@@ -202,15 +202,15 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
       }
       using anchor = openNodeSqliteDatabase(file);
       anchor.exec(
-        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+    await fs.writeFile(env.MAX_CONFIG_PATH, JSON.stringify(config));
     authoredConfig.config = config;
-    authoredConfig.path = env.AUROTRONE_CONFIG_PATH;
+    authoredConfig.path = env.MAX_CONFIG_PATH;
     setRuntimeConfigSnapshot(config);
     installDatabaseEngineSelection(await resolveDatabaseEngineSelection(config, env));
   }, 120_000);
@@ -240,7 +240,7 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
 
   afterAll(async () => {
     await lifetime.cleanup();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     authoredConfig.config = undefined;
     resetDatabaseEngineSelectionForTest();
@@ -264,8 +264,8 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
               createStateDatabaseFixture(path.join(root, "mixed")),
             ).stateDir
           : stateDir;
-        const configPath = path.join(selectedState, "aurotrone.json");
-        const config: AurotroneConfig = {
+        const configPath = path.join(selectedState, "max.json");
+        const config: MaxConfig = {
           ...authoredConfig.config,
           ...(mixed
             ? {
@@ -281,9 +281,9 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
           ...process.env,
           ...gitEnv,
           HOME: root,
-          AUROTRONE_STATE_DIR: selectedState,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_TEST_RUNTIME_LOG: "1",
+          MAX_STATE_DIR: selectedState,
+          MAX_CONFIG_PATH: configPath,
+          MAX_TEST_RUNTIME_LOG: "1",
         };
         const owner = await withDatabaseEngineSelection(
           await resolveDatabaseEngineSelection(config),
@@ -375,7 +375,7 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
       await fs.writeFile(path.join(repositoryPath, file), "operator document\n");
     }
     await git(repositoryPath, ["add", "--", ...extras]);
-    await fs.rm(path.join(stateDir, "matrix/accounts/one/state/aurotrone.sqlite"));
+    await fs.rm(path.join(stateDir, "matrix/accounts/one/state/max.sqlite"));
     const previousAgentTree = await git(repositoryPath, ["rev-parse", "HEAD:agents/main"]);
     await client.query(`DROP SCHEMA "${namespaces.get(agent)}" CASCADE`);
     await client.query(
@@ -434,7 +434,7 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
       databases: [
         { path: shared, identity },
         {
-          path: path.join(stateDir, "matrix/accounts/two/state/aurotrone.sqlite"),
+          path: path.join(stateDir, "matrix/accounts/two/state/max.sqlite"),
           identity: { role: "generic", id: "retained-state" },
         },
       ],
@@ -456,7 +456,7 @@ describe.skipIf(!connection)("PostgreSQL Git backup discovery and verification",
     expect((await verify()).manifest).not.toHaveProperty("postgresSource");
     const legacyTarget = path.join(root, "legacy-restored.sqlite");
     await restore(legacyTarget);
-    expect(exportedRows(legacyTarget, "SELECT engine FROM aurotrone_engine_anchor")).toEqual([
+    expect(exportedRows(legacyTarget, "SELECT engine FROM max_engine_anchor")).toEqual([
       { engine: "postgres" },
     ]);
 

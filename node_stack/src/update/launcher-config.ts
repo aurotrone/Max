@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeHomeDirValue } from "@aurotrone/normalization-core/home-dir";
+import { normalizeHomeDirValue } from "@max/normalization-core/home-dir";
 import { applyCliProfileEnv, parseCliProfileArgs } from "../cli/profile.js";
 import { isNamedProfile, resolveConfigPath, resolveStateDir } from "../config/paths.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
 
 const SELECTOR =
-  /\b(?:AUROTRONE_(?:CONFIG_PATH|STATE_DIR|PROFILE|HOME)|HOME|USERPROFILE)\b|\$include/;
+  /\b(?:MAX_(?:CONFIG_PATH|STATE_DIR|PROFILE|HOME)|HOME|USERPROFILE)\b|\$include/;
 
 export function resolveLauncherConfig(): { config: string; stateDir: string } | undefined {
   const profile = parseCliProfileArgs(process.argv);
@@ -17,9 +17,9 @@ export function resolveLauncherConfig(): { config: string; stateDir: string } | 
     !(
       profile.profile ||
       isNamedProfile(env) ||
-      normalizeHomeDirValue(env.AUROTRONE_HOME) ||
-      env.AUROTRONE_STATE_DIR?.trim() ||
-      env.AUROTRONE_CONFIG_PATH?.trim()
+      normalizeHomeDirValue(env.MAX_HOME) ||
+      env.MAX_STATE_DIR?.trim() ||
+      env.MAX_CONFIG_PATH?.trim()
     )
   ) {
     return undefined;
@@ -29,13 +29,13 @@ export function resolveLauncherConfig(): { config: string; stateDir: string } | 
   }
   const selection = { config: resolveConfigPath(env), stateDir: resolveStateDir(env) };
   const pathsPinned =
-    path.isAbsolute(env.AUROTRONE_STATE_DIR?.trim() ?? "") &&
-    path.isAbsolute(env.AUROTRONE_CONFIG_PATH?.trim() ?? "");
+    path.isAbsolute(env.MAX_STATE_DIR?.trim() ?? "") &&
+    path.isAbsolute(env.MAX_CONFIG_PATH?.trim() ?? "");
   for (const file of [
     ...(pathsPinned ? [] : [selection.config]),
     path.join(selection.stateDir, ".env"),
     path.join(path.dirname(selection.config), ".env"),
-    path.join(resolveRequiredHomeDir(env, os.homedir), ".config", "aurotrone", "gateway.env"),
+    path.join(resolveRequiredHomeDir(env, os.homedir), ".config", "max", "gateway.env"),
   ]) {
     let text: string;
     try {

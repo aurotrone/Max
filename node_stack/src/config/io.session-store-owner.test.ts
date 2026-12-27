@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { prepareSessionStoreOwnershipForWrite } from "./io.session-store-owner.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 describe("session store ownership preparation", () => {
   it.each([
@@ -19,7 +19,7 @@ describe("session store ownership preparation", () => {
       },
     },
   ])("clears copied ownership without mutating the submitted config", ({ agents, expected }) => {
-    const targetConfig: AurotroneConfig = {
+    const targetConfig: MaxConfig = {
       session: { store: "/fixture/new-{agentId}/sessions.db" },
       agents,
     };

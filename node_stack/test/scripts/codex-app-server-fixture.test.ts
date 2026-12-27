@@ -12,10 +12,10 @@ function request(fixture: string, requests: unknown[]) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_QA_CODEX_APP_SERVER_VERSION: "0.153.0",
-      AUROTRONE_QA_CODEX_AUTH_APP_SERVER_LOG: log,
-      AUROTRONE_QA_CODEX_NATIVE_APPROVAL_LOG: log,
-      AUROTRONE_CODEX_MEDIA_PATH_APP_SERVER_LOG: log,
+      MAX_QA_CODEX_APP_SERVER_VERSION: "0.153.0",
+      MAX_QA_CODEX_AUTH_APP_SERVER_LOG: log,
+      MAX_QA_CODEX_NATIVE_APPROVAL_LOG: log,
+      MAX_CODEX_MEDIA_PATH_APP_SERVER_LOG: log,
     },
     input: requests.map((value) => JSON.stringify(value)).join("\n") + "\n",
   });

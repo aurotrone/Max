@@ -37,7 +37,7 @@ suite.define(() => {
         await page.locator(".activity-feed__people-trigger").click();
         const count = page.locator('[data-activity-person=""] .activity-feed__people-count');
         await page.locator('[data-activity-person=""]').waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const artifacts = createControlUiE2eArtifactDir("activity-people-readiness");
           const target = page.locator(".activity-feed__people-popover");
           const frame = await takeControlUiScreenshotFrame(page, target, [target], {

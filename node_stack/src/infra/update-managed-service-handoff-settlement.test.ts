@@ -15,8 +15,8 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const sameProcess = (pid: number, start: number | null) =>
   start !== null && getFileLockProcessStartTime(pid) === start;
 beforeEach(async () => {
-  vi.spyOn(await import("./tmp-aurotrone-dir.js"), "resolvePreferredAurotroneTmpDir").mockReturnValue(
-    roots.make("aurotrone-settlement-coordinator-"),
+  vi.spyOn(await import("./tmp-max-dir.js"), "resolvePreferredMaxTmpDir").mockReturnValue(
+    roots.make("max-settlement-coordinator-"),
   );
   vi.spyOn(
     await import("../daemon/systemd-scope.js"),
@@ -25,8 +25,8 @@ beforeEach(async () => {
     kind: "system",
     system: {
       scope: "system",
-      unitName: "aurotrone-gateway.service",
-      unitPath: "/etc/systemd/system/aurotrone-gateway.service",
+      unitName: "max-gateway.service",
+      unitPath: "/etc/systemd/system/max-gateway.service",
     },
   });
 });
@@ -38,7 +38,7 @@ afterEach(() => {
 it.runIf(process.platform === "linux").each(["SIGTERM", "success", "failed"] as const)(
   "requires physical helper settlement at the public replacement join (%s)",
   async (outcome) => {
-    const root = await fs.realpath(roots.make("aurotrone-settlement-"));
+    const root = await fs.realpath(roots.make("max-settlement-"));
     const socketPath = path.join(root, "updater.sock");
     const server = net.createServer();
     const connected = once(server, "connection");
@@ -81,8 +81,8 @@ socket.end(); process.disconnect?.(); process.stdin.destroy();
         argv1: updaterPath,
         env: {
           ...process.env,
-          AUROTRONE_STATE_DIR: root,
-          AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+          MAX_STATE_DIR: root,
+          MAX_CONFIG_PATH: path.join(root, "max.json"),
         },
         meta: {},
       });

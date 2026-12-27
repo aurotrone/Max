@@ -3,9 +3,9 @@ import "./attempt-spawn-workspace.tools-mock.test-support.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { findNormalizedProviderValue } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { vi } from "vitest";
 import type {
   ContextEngine,
@@ -57,7 +57,7 @@ type SubscribeEmbeddedAgentSessionFn =
 type GuardSessionManagerFn =
   typeof import("../../session-tool-result-guard-wrapper.js").guardSessionManager;
 type CreateCodingToolsFn = (
-  ...args: Parameters<typeof import("../../agent-tools.js").createAurotroneCodingToolsInternal>
+  ...args: Parameters<typeof import("../../agent-tools.js").createMaxCodingToolsInternal>
 ) => unknown;
 
 type BootstrapContext = {
@@ -118,7 +118,7 @@ const hoisted = vi.hoisted(() => {
     resolveSandboxContextMock: mock(),
     ensureGlobalUndiciEnvProxyDispatcherMock: mock(),
     ensureGlobalUndiciDispatcherStreamTimeoutsMock: mock(),
-    createAurotroneCodingToolsMock: vi.fn<CreateCodingToolsFn>(() => []),
+    createMaxCodingToolsMock: vi.fn<CreateCodingToolsFn>(() => []),
     subscribeEmbeddedAgentSessionMock: vi.fn<SubscribeEmbeddedAgentSessionFn>(() =>
       createSubscriptionMock(),
     ),
@@ -324,7 +324,7 @@ vi.mock("../context-engine-maintenance.js", () => ({
 }));
 
 vi.mock("../../docs-path.js", () => ({
-  resolveAurotroneReferencePaths: async () => ({ docsPath: undefined, sourcePath: undefined }),
+  resolveMaxReferencePaths: async () => ({ docsPath: undefined, sourcePath: undefined }),
 }));
 
 // mock-isolation: Attempt fixtures use in-memory settings without reading project or user settings.
@@ -429,7 +429,7 @@ vi.mock("../../cache-trace.js", () => ({
 
 // mock-isolation: Exercise attempt workspace routing without constructing unrelated tools.
 vi.mock("../../agent-tools.async.js", () => ({
-  createAurotroneCodingToolsInternalAsync: hoisted.createAurotroneCodingToolsMock,
+  createMaxCodingToolsInternalAsync: hoisted.createMaxCodingToolsMock,
 }));
 
 vi.mock("../../agent-bundle-mcp-tools.js", () => ({
@@ -487,7 +487,7 @@ vi.mock("../cache-ttl.js", () => ({
   appendCacheTtlTimestamp: (
     sessionManager: { appendCustomEntryAsync?: (customType: string, data: unknown) => void },
     data: unknown,
-  ) => sessionManager.appendCustomEntryAsync?.("aurotrone.cache-ttl", data),
+  ) => sessionManager.appendCustomEntryAsync?.("max.cache-ttl", data),
   isCacheTtlEligibleProvider: (provider?: string) => provider === "anthropic",
   readLastCacheTtlTimestamp: (...args: Parameters<typeof readMockSessionCacheTtlTimestamp>) =>
     readMockSessionCacheTtlTimestamp(...args),
@@ -618,7 +618,7 @@ export function resetEmbeddedAttemptHarness(
   hoisted.resolveSandboxContextMock.mockReset();
   hoisted.ensureGlobalUndiciEnvProxyDispatcherMock.mockReset();
   hoisted.ensureGlobalUndiciDispatcherStreamTimeoutsMock.mockReset();
-  hoisted.createAurotroneCodingToolsMock.mockReset().mockImplementation((...args: unknown[]) => {
+  hoisted.createMaxCodingToolsMock.mockReset().mockImplementation((...args: unknown[]) => {
     const options = args[0] as
       | {
           workspaceDir?: string;
@@ -850,8 +850,8 @@ export async function createContextEngineAttemptRunner(params: {
   trajectory?: boolean;
 }) {
   const { maintain: rawMaintain, ...contextEngineRest } = params.contextEngine;
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ctx-engine-workspace-"));
-  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ctx-engine-agent-"));
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-ctx-engine-workspace-"));
+  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-ctx-engine-agent-"));
   const sessionStore = path.join(workspaceDir, "sessions.json");
   params.tempPaths.push(workspaceDir, agentDir);
   const seedMessages: AgentMessage[] =
@@ -898,8 +898,8 @@ export async function createContextEngineAttemptRunner(params: {
 
   return await withEnvAsync(
     {
-      AUROTRONE_TRAJECTORY: params.trajectory === true ? undefined : "0",
-      AUROTRONE_TRAJECTORY_DIR: params.trajectory === true ? workspaceDir : undefined,
+      MAX_TRAJECTORY: params.trajectory === true ? undefined : "0",
+      MAX_TRAJECTORY_DIR: params.trajectory === true ? workspaceDir : undefined,
     },
     async () => {
       const attempt: Omit<EmbeddedRunAttemptParams, "admittedRunContext"> = {

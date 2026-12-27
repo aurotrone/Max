@@ -342,7 +342,7 @@ export async function measureRestoredAnthropicSession(options: {
   console.log(
     JSON.stringify({
       mode: "restored",
-      baselineDirectory: process.env.AUROTRONE_BENCH_BASELINE_DIR,
+      baselineDirectory: process.env.MAX_BENCH_BASELINE_DIR,
       initialMessages: 199,
       toolResultCharacters: toolText.length,
       toolResultBytes: Buffer.byteLength(toolText),

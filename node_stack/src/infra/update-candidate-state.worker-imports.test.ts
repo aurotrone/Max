@@ -56,7 +56,7 @@ it.each([undefined, "committed", "paired"])(
           stateDir,
           generationFormat,
         }),
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
         timeout: 30_000,
       },
     );

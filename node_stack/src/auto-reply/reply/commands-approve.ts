@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { readConversationBindingRouteFacts } from "../../channels/conversation-binding-route-facts.js";
 import {
   getChannelPlugin,
   resolveChannelApprovalCapability,
 } from "../../channels/plugins/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { canChannelEnforcePluginReviewerPolicy } from "../../infra/approval-channel-policy-support.js";
 import { isApprovalNotFoundError } from "../../infra/approval-errors.js";
@@ -33,7 +33,7 @@ type ApprovalCommandAuthorization = {
 };
 
 async function resolveApprovalCommandAuthorization(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string | null;
   accountId?: string | null;
   senderId?: string | null;
@@ -303,7 +303,7 @@ export async function handleApproveCommandFromContext(
     authorizations["system-agent"].authorized;
   const ownerOnlyResult = commandReply(
     parsed.id.startsWith("system-agent:") || !channelRefusedForOwner
-      ? "❌ Only the owner can approve Aurotrone changes in this chat."
+      ? "❌ Only the owner can approve Max changes in this chat."
       : "❌ Only the owner can approve requests in this chat. Ask an owner to review the pending request.",
   );
   const methods = approvalKinds.filter((approvalKind) => {
@@ -341,12 +341,12 @@ export async function handleApproveCommandFromContext(
           return blocked;
         }
         return commandReply(
-          "That approval is no longer available. Check the request in the Aurotrone app.",
+          "That approval is no longer available. Check the request in the Max app.",
         );
       }
       log.warn(`Approval submission failed: ${formatErrorMessage(error)}`);
       return commandReply(
-        "⚠️ Couldn't confirm that approval. Check the request in the Aurotrone app before trying again.",
+        "⚠️ Couldn't confirm that approval. Check the request in the Max app before trying again.",
       );
     }
   }

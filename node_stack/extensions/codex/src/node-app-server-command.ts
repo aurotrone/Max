@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { parse as parseToml } from "smol-toml";
 
 const PREFIX = "codex.app-server.stdio.v1";

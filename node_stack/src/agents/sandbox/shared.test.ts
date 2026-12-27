@@ -40,8 +40,8 @@ describe("buildSandboxContainerName", () => {
 
 describe("resolveSandboxWorkspaceLayoutPaths", () => {
   const sessionKey = "agent:poly:msteams:channel-1";
-  const workspaceA = "/tmp/aurotrone-customers/atica/agents/poly/workspace";
-  const workspaceB = "/tmp/aurotrone-customers/polytopic/agents/poly/workspace";
+  const workspaceA = "/tmp/max-customers/atica/agents/poly/workspace";
+  const workspaceB = "/tmp/max-customers/polytopic/agents/poly/workspace";
   const createLayout = (
     scope: "session" | "agent" | "shared",
     workspaceDir: string,
@@ -51,7 +51,7 @@ describe("resolveSandboxWorkspaceLayoutPaths", () => {
       cfg: {
         scope,
         workspaceAccess: "rw",
-        workspaceRoot: "/tmp/aurotrone-sandboxes",
+        workspaceRoot: "/tmp/max-sandboxes",
       },
       rawSessionKey: sessionKey,
       workspaceDir,
@@ -86,14 +86,14 @@ describe("resolveSandboxWorkspaceLayoutPaths", () => {
     (scope) => {
       const layoutForPrincipal = (sandboxPrincipalId: string) =>
         resolveSandboxWorkspaceLayoutPaths({
-          cfg: { scope, workspaceAccess: "ro", workspaceRoot: "/tmp/aurotrone-sandboxes" },
+          cfg: { scope, workspaceAccess: "ro", workspaceRoot: "/tmp/max-sandboxes" },
           rawSessionKey: `agent:shared:${sandboxPrincipalId}`,
           agentId: "shared",
           isolationSubject: { kind: "profile", profileId: sandboxPrincipalId },
           workspaceDir: workspaceA,
         });
       const containerNameFor = (scopeKey: string) =>
-        buildSandboxContainerName("aurotrone-sbx-", slugifySessionKey(scopeKey));
+        buildSandboxContainerName("max-sbx-", slugifySessionKey(scopeKey));
 
       const guestA = layoutForPrincipal("guest-a");
       const guestB = layoutForPrincipal("guest-b");

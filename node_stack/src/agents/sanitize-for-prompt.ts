@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 
 export function sanitizeForPromptLiteral(value: string): string {
   return value.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, "");
@@ -22,7 +22,7 @@ type PromptDataBlockParams = {
 };
 
 const PROMPT_DATA_STRUCTURAL_MARKUP_RES = [
-  /<(?=\s*\/?\s*(?:prompt-data|untrusted-text)|!--\s*\/?\s*aurotrone:)/giu,
+  /<(?=\s*\/?\s*(?:prompt-data|untrusted-text)|!--\s*\/?\s*max:)/giu,
   /<(?=<<[A-Z][A-Z0-9_]*(?:[ \t][^\n>]*)?>>>)/gu,
 ];
 const PROMPT_UNSAFE_EXCEPT_TAB_RE = /(?!\t)[\p{Cc}\p{Cf}\u2028\u2029]/gu;

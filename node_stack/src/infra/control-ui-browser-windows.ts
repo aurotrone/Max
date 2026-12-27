@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { runExec } from "../process/exec.js";
 import type {
   ControlUiBrowserDiscovery,
@@ -44,7 +44,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-public static class AurotroneBrowserAssociation {
+public static class MaxBrowserAssociation {
   [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
   private static extern int AssocQueryStringW(uint flags, uint str,
     string association, string extra, StringBuilder output, ref uint length);
@@ -58,7 +58,7 @@ public static class AurotroneBrowserAssociation {
   }
 }
 '@ -ErrorAction Stop
-$defaultPath = [AurotroneBrowserAssociation]::HtmlExecutable()
+$defaultPath = [MaxBrowserAssociation]::HtmlExecutable()
 $specs = ConvertFrom-Json '@BROWSERS@'
 $items = @(
   foreach ($spec in $specs) {

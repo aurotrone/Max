@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { getProviderEnvVarsCore } from "../secrets/provider-env-vars.js";
 import { classifyFailoverSignal } from "./failover/classify.js";
 
@@ -24,12 +24,12 @@ export function collectProviderApiKeys(
   const normalized = normalizeProviderId(provider);
   const base = PROVIDER_PREFIX_OVERRIDES[normalized] ?? normalized.toUpperCase().replace(/-/g, "_");
 
-  const forcedSingle = normalizeOptionalString(env[`AUROTRONE_LIVE_${base}_KEY`]);
+  const forcedSingle = normalizeOptionalString(env[`MAX_LIVE_${base}_KEY`]);
   if (forcedSingle) {
     return [forcedSingle];
   }
 
-  const listVar = normalized === "anthropic" ? "AUROTRONE_LIVE_ANTHROPIC_KEYS" : `${base}_API_KEYS`;
+  const listVar = normalized === "anthropic" ? "MAX_LIVE_ANTHROPIC_KEYS" : `${base}_API_KEYS`;
   const manifestEnvVars = options.providerEnvVars ?? getProviderEnvVarsCore(normalized);
   return normalizeUniqueTrimmedStringList([
     ...(env[listVar]?.split(KEY_SPLIT_RE) ?? []),

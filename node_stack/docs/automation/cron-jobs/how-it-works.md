@@ -14,7 +14,7 @@ How the Gateway scheduler runs a job, what it keeps between runs, and how a repe
 ## How automations work
 
 - Automations run **inside the Gateway process**, not inside the model. The Gateway must be running for schedules to fire.
-- Job definitions, runtime state, and run history persist in Aurotrone's shared SQLite state database, so restarts do not lose schedules.
+- Job definitions, runtime state, and run history persist in Max's shared SQLite state database, so restarts do not lose schedules.
 - A run-now request that targets the requesting conversation starts after that turn ends. Removing or disabling the job before launch stops it. Skipped runs and failures before agent execution add a notice with the reason and next step to the owning conversation.
 - A job targeting `session:<key>` waits for that conversation to be idle before it starts. While waiting it holds no run slot or condition check.
 - A started run finishes under the configuration it started with; reloads apply to the next run.
@@ -31,18 +31,18 @@ How the Gateway scheduler runs a job, what it keeps between runs, and how a repe
 - Up to eight jobs run at once. When all eight are busy and more are due, one more starts per queue drain if at least 1 GiB of memory is free (container limits count), up to 16. Condition checks do not use these slots.
 - A provider rate limit or overload can withhold the extra slots for that provider. Its jobs then wait without holding a slot; other providers and command or script jobs can still run. Each quiet minute restores one slot, a Gateway warning records each reduction, and a restart clears the backoff.
 - A timed job deferred before execution keeps its occurrence and retries after 30 seconds, doubling up to five minutes. Job state records the reason and next retry; the Automations page warns after five deferred attempts. The wait survives restarts.
-- If you drive `aurotrone agent` from system cron or another external scheduler, add a hard-kill escalation, for example `timeout -k 60 600 aurotrone agent ...`, or a systemd `SIGTERM` stop signal with `TimeoutStopSec`. Reusing a `--run-id` while the original run is active reports it as in-flight instead of starting a second run.
+- If you drive `max agent` from system cron or another external scheduler, add a hard-kill escalation, for example `timeout -k 60 600 max agent ...`, or a systemd `SIGTERM` stop signal with `TimeoutStopSec`. Reusing a `--run-id` while the original run is active reports it as in-flight instead of starting a second run.
 
 <AccordionGroup>
   <Accordion title="Isolated run hardening">
     - Isolated runs close tracked browser tabs and processes for their `cron:<jobId>` session and dispose bundled MCP runtimes on completion. Cleanup failures do not change the result.
     - An isolated run waits for its spawned subagents and receives authorized `github_publish` results in the same turn. It receives a background command's result only through `sessions_yield`. Commands still running at the end are listed in run diagnostics (read them with `process log`); `deleteAfterRun` stops them. After the run ends, new turns on its session are refused with `cron run has ended; inspect the result in its run record`.
     - Isolated runs with the self-cleanup grant can read scheduler status, their own job and its run history, and remove only their own job.
-    - If the first result is only an interim status (`on it`, `pulling everything together`) and no subagent owns the final answer, Aurotrone re-prompts once for the real result. Run totals include both prompts.
+    - If the first result is only an interim status (`on it`, `pulling everything together`) and no subagent owns the final answer, Max re-prompts once for the real result. Run totals include both prompts.
     - Execution denials (including node-host `UNAVAILABLE` wrappers around `SYSTEM_RUN_DENIED` or `INVALID_REQUEST`) are reported as failures, not green runs. Agent failures with no reply payload count as job errors.
     - On `timeoutSeconds`, the scheduler aborts the run, allows a short cleanup window, then force-clears the run's session ownership so queued chat work is not stuck.
     - For jobs with a time limit, isolated agent setup times out after 60 seconds, extended a minute at a time (up to four minutes) while the Gateway main thread is CPU-bound. A shorter job timeout wins. Memory checkpoints and compaction count as active work.
-    - A setup timeout starts with `cron: agent setup timed out before runner start`; a stall after runner entry starts with `cron: agent run stalled before execution start`. Check run history for a later attempt and use `aurotrone logs --follow` for the last phase.
+    - A setup timeout starts with `cron: agent setup timed out before runner start`; a stall after runner entry starts with `cron: agent run stalled before execution start`. Check run history for a later attempt and use `max logs --follow` for the last phase.
 
   </Accordion>
   <Accordion title="Run reconciliation">

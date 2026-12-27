@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import { createInternalHookEvent } from "../../internal-hooks.js";
 import handler, { flushSessionMemoryWritesForTest } from "./handler.js";
@@ -29,9 +29,9 @@ beforeEach(() => {
 async function saveMemory(
   params: { content?: string; agentId?: string; timeoutSeconds?: number } = {},
 ) {
-  const workspace = tempDirs.make("aurotrone-session-memory-slug-");
+  const workspace = tempDirs.make("max-session-memory-slug-");
   const agentId = params.agentId ?? "main";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: { workspace, userTimezone: "UTC", timeoutSeconds: params.timeoutSeconds },
       entries: { main: {}, [agentId]: { workspace } },
@@ -52,7 +52,7 @@ async function saveMemory(
   await withEnvAsync(
     {
       NODE_ENV: "production",
-      AUROTRONE_TEST_FAST: undefined,
+      MAX_TEST_FAST: undefined,
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,

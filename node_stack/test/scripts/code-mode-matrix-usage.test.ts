@@ -41,7 +41,7 @@ describe("matrix logical model accounting", () => {
     ].map<TimelineRow>((row, index) =>
       Object.assign(
         {
-          schemaVersion: "aurotrone.diagnostics.v1",
+          schemaVersion: "max.diagnostics.v1",
           pid: 123,
           provider: "fixture",
           type: "mark",
@@ -69,7 +69,7 @@ describe("matrix logical model accounting", () => {
   it("reads the canonical writer and metadata-only usage projection through final close", async () => {
     const file = path.join(tempDirs.make("matrix-model-accounting-writer-"), "timeline.jsonl");
     await withEnvAsync(
-      { AUROTRONE_DIAGNOSTICS: "timeline", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: file },
+      { MAX_DIAGNOSTICS: "timeline", MAX_DIAGNOSTICS_TIMELINE_PATH: file },
       async () => {
         for (const row of timeline().slice(0, -1)) {
           emitDiagnosticsTimelineEvent({
@@ -123,7 +123,7 @@ describe("matrix logical model accounting", () => {
     ]);
     expect(fs.readFileSync(file, "utf8")).not.toContain("private-");
     await withEnvAsync(
-      { AUROTRONE_DIAGNOSTICS: "timeline", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: file },
+      { MAX_DIAGNOSTICS: "timeline", MAX_DIAGNOSTICS_TIMELINE_PATH: file },
       async () => {
         emitTrustedDiagnosticEvent({ type: "model.usage", usage: { input: 1 } });
         flushDiagnosticsTimeline();
@@ -297,7 +297,7 @@ function database(
 
 function writeStore(root: string, agent: string, sessionKey: string, parentSessionKey?: string) {
   return database(
-    path.join(root, "agents", agent, "agent", "aurotrone-agent.sqlite"),
+    path.join(root, "agents", agent, "agent", "max-agent.sqlite"),
     `
       CREATE TABLE session_nodes(session_key TEXT PRIMARY KEY, entry_json TEXT);
       CREATE TABLE session_windows(session_id TEXT PRIMARY KEY, session_key TEXT, reason TEXT);
@@ -331,7 +331,7 @@ describe("matrix task billing", () => {
     const parentFile = writeStore(root, "qa", ROOT);
     writeStore(root, "worker", CHILD, ROOT);
     database(
-      path.join(root, "state", "aurotrone.sqlite"),
+      path.join(root, "state", "max.sqlite"),
       "CREATE TABLE subagent_runs(run_id TEXT, child_session_key TEXT, requester_session_key TEXT, requester_store_path TEXT, payload_json TEXT)",
       ["subagent_runs", "child-run", CHILD, ROOT, parentFile, terminalRunJson],
     );
@@ -365,7 +365,7 @@ describe("matrix task billing", () => {
           assistant({ stopReason: "error" }),
           { role: "toolResult", toolCallId: "failed-call", isError: true },
           assistant(),
-          { role: "assistant", provider: "aurotrone", model: "delivery-mirror" },
+          { role: "assistant", provider: "max", model: "delivery-mirror" },
         ],
         rootUsage: reportedUsage(2),
       }),

@@ -20,8 +20,8 @@ const boundary = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Capture lifetime callbacks without registering synthetic paths in the real agent database owner.
-vi.mock("../../state/aurotrone-agent-db-lifecycle.js", () => ({
-  registerAurotroneAgentDatabaseAsyncResource: (resource: AgentLifetimeResource) => {
+vi.mock("../../state/max-agent-db-lifecycle.js", () => ({
+  registerMaxAgentDatabaseAsyncResource: (resource: AgentLifetimeResource) => {
     boundary.agentResources.add(resource);
     return () => {
       boundary.beforeUnregister();
@@ -30,12 +30,12 @@ vi.mock("../../state/aurotrone-agent-db-lifecycle.js", () => ({
   },
 }));
 // mock-isolation: Exercise request retirement without opening the shared-state database or its process-wide cache.
-vi.mock("../../state/aurotrone-state-db-cache.js", () => ({
-  captureAurotroneStateDatabaseReadAdmission: () => ({
+vi.mock("../../state/max-state-db-cache.js", () => ({
+  captureMaxStateDatabaseReadAdmission: () => ({
     identity: { key: "synthetic-state" },
     assertCurrent: boundary.assertStateCurrent,
   }),
-  registerAurotroneStateDatabaseAsyncResource: (resource: LifetimeResource) => {
+  registerMaxStateDatabaseAsyncResource: (resource: LifetimeResource) => {
     boundary.stateResources.add(resource);
     return () => {
       boundary.beforeUnregister();
@@ -43,12 +43,12 @@ vi.mock("../../state/aurotrone-state-db-cache.js", () => ({
     };
   },
 }));
-vi.mock("../../state/aurotrone-state-db.paths.js", () => ({
-  resolveAurotroneStateSqlitePath: () => "/synthetic/shared.sqlite",
+vi.mock("../../state/max-state-db.paths.js", () => ({
+  resolveMaxStateSqlitePath: () => "/synthetic/shared.sqlite",
 }));
-vi.mock("../../state/aurotrone-agent-db-validation-cache.js", () => ({
-  adoptAurotroneAgentDatabaseValidation: boundary.native,
-  getAurotroneAgentDatabaseValidation: boundary.native,
+vi.mock("../../state/max-agent-db-validation-cache.js", () => ({
+  adoptMaxAgentDatabaseValidation: boundary.native,
+  getMaxAgentDatabaseValidation: boundary.native,
 }));
 vi.mock("../../infra/node-sqlite.js", () => ({
   openNodeSqliteDatabase: boundary.native,

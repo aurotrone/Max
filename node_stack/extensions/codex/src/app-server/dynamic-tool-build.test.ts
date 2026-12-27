@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import "./dynamic-tool-build.test-support.js";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import { expectDefined } from "@max/normalization-core";
+import { createMaxCodingTools, type AnyAgentTool } from "max/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   wrapToolWithBeforeToolCallHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ToolGrantOptions } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ToolGrantOptions } from "max/plugin-sdk/agent-harness-tool-runtime";
 import {
   createMockPluginRegistry,
   createOutboundTestPlugin,
@@ -19,15 +19,15 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
   withAdmittedSessionTurnForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { isCodexDynamicToolCallable } from "./dynamic-tool-availability.js";
 import { registerCodexCompletionCommandTest } from "./dynamic-tool-build.completion.test-support.js";
 import {
   disableCodexPluginThreadConfig,
   resolveCodexAppServerExecutionCwd,
-  resolveCodexExternalSandboxPolicyForAurotroneSandbox,
+  resolveCodexExternalSandboxPolicyForMaxSandbox,
   resolveCodexSandboxEnvironmentSelection,
   shouldEnableCodexAppServerNativeToolSurface,
 } from "./dynamic-tool-build.js";
@@ -39,7 +39,7 @@ import {
 } from "./host-capability.test-support.js";
 import { prepareTestNativeExecutionPolicy } from "./native-execution-policy.test-support.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   flattenCodexDynamicToolFunctions,
   type JsonObject,
 } from "./protocol.js";
@@ -63,7 +63,7 @@ let workspaceDir: string;
 let params: EmbeddedRunAttemptParams & ToolGrantOptions;
 const hostCapabilityClosers: Array<() => void> = [];
 
-type ToolOptions = Parameters<typeof createAurotroneCodingTools>[0];
+type ToolOptions = Parameters<typeof createMaxCodingTools>[0];
 const retainedOwnerConfig = {
   agents: {
     entries: {
@@ -114,7 +114,7 @@ function mockTools(names: string[] = [], extra: AnyAgentTool[] = []) {
 
 function realTools(...names: string[]) {
   setCodexTestToolFactory(params, (options) =>
-    createAurotroneCodingTools(options).filter((tool) => names.includes(tool.name)),
+    createMaxCodingTools(options).filter((tool) => names.includes(tool.name)),
   );
 }
 
@@ -201,10 +201,10 @@ it.each([true, false])("requires native paired-node execution: %s", async (nativ
   if (native) {
     await declareWebChatSource(params);
   }
-  const factory = vi.fn((options: Parameters<typeof createAurotroneCodingTools>[0]) =>
+  const factory = vi.fn((options: Parameters<typeof createMaxCodingTools>[0]) =>
     native
       ? [
-          ...createAurotroneCodingTools(options).filter((tool) => tool.name === "message"),
+          ...createMaxCodingTools(options).filter((tool) => tool.name === "message"),
           createRuntimeDynamicTool("paired_host_plugin"),
         ]
       : [createRuntimeDynamicTool("exec")],
@@ -234,7 +234,7 @@ it.each([true, false])("requires native paired-node execution: %s", async (nativ
         includeBaseCodingTools: false,
         includeShellTools: false,
         includeChannelTools: true,
-        includeAurotroneTools: true,
+        includeMaxTools: true,
         includePluginTools: true,
       },
     }),
@@ -362,13 +362,13 @@ it.each([
 it("maps sandbox exec-server cwd through the remote workspace mapping", () => {
   expect(
     resolveCodexAppServerExecutionCwd({
-      effectiveCwd: "/Users/kevinlin/code/aurotrone",
-      environment: { id: "sandbox-1", cwd: "/Users/kevinlin/code/aurotrone/sandbox" } as never,
+      effectiveCwd: "/Users/kevinlin/code/max",
+      environment: { id: "sandbox-1", cwd: "/Users/kevinlin/code/max/sandbox" } as never,
       nativeToolSurfaceEnabled: true,
-      localWorkspaceRoot: "/Users/kevinlin/code/aurotrone",
-      remoteWorkspaceRoot: "/home/oai/aurotrone-workspaces",
+      localWorkspaceRoot: "/Users/kevinlin/code/max",
+      remoteWorkspaceRoot: "/home/oai/max-workspaces",
     }),
-  ).toBe("/home/oai/aurotrone-workspaces/sandbox");
+  ).toBe("/home/oai/max-workspaces/sandbox");
 });
 
 it.each([true, false])("uses native images when native=%s", async (nativeToolSurfaceEnabled) => {
@@ -529,7 +529,7 @@ it.each(["searchable", "direct"] as const)(
   async (loading) => {
     params.config = { tools: { exec: { mode: "ask" } } };
     await declareWebChatSource(params);
-    realTools("aurotrone", "message", "session_status");
+    realTools("max", "message", "session_status");
 
     const tools = await buildTools({
       sandbox: null,
@@ -537,7 +537,7 @@ it.each(["searchable", "direct"] as const)(
     });
     expect(tools.map((tool) => tool.name).toSorted()).toEqual([
       "message",
-      "aurotrone",
+      "max",
       "session_status",
     ]);
     const bridge = createBridge(tools, {
@@ -546,8 +546,8 @@ it.each(["searchable", "direct"] as const)(
     });
 
     expect(bridge.specs).toContainEqual(
-      namespaceSpec(CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE, [
-        expect.objectContaining({ type: "function", name: "aurotrone" }),
+      namespaceSpec(CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE, [
+        expect.objectContaining({ type: "function", name: "max" }),
       ]),
     );
     expect(bridge.specs).toContainEqual(
@@ -557,7 +557,7 @@ it.each(["searchable", "direct"] as const)(
     expect(bridge.specs).toContainEqual(
       loading === "direct"
         ? ordinarySpec
-        : namespaceSpec("aurotrone", [
+        : namespaceSpec("max", [
             expect.objectContaining({ name: "session_status", deferLoading: true }),
           ]),
     );
@@ -579,15 +579,15 @@ it("offers a supplied scribe its exact tool names on Codex", async () => {
 it.each(["core policy", "Codex excludes", "turn allowlist"])(
   "denies real delegation via %s",
   async (policy) => {
-    params.config = policy === "core policy" ? { tools: { deny: ["aurotrone"] } } : {};
-    params.toolsAllow = policy === "turn allowlist" ? ["message"] : ["aurotrone", "message"];
+    params.config = policy === "core policy" ? { tools: { deny: ["max"] } } : {};
+    params.toolsAllow = policy === "turn allowlist" ? ["message"] : ["max", "message"];
     await declareWebChatSource(params);
-    realTools("aurotrone", "message");
+    realTools("max", "message");
 
     const tools = await buildTools({
       sandbox: null,
       isHostScopedToolActive: () => false,
-      pluginConfig: policy === "Codex excludes" ? { codexDynamicToolsExclude: ["aurotrone"] } : {},
+      pluginConfig: policy === "Codex excludes" ? { codexDynamicToolsExclude: ["max"] } : {},
     });
 
     expect(tools.map((tool) => tool.name)).toEqual(["message"]);
@@ -595,19 +595,19 @@ it.each(["core policy", "Codex excludes", "turn allowlist"])(
 );
 
 it.each([
-  ["active exact host scope", true, ["aurotrone"], ["aurotrone"]],
-  ["inactive host scope", false, ["aurotrone"], []],
-  ["a wider public allowlist", true, ["aurotrone", "read"], []],
+  ["active exact host scope", true, ["max"], ["max"]],
+  ["inactive host scope", false, ["max"], []],
+  ["a wider public allowlist", true, ["max", "read"], []],
 ] as const)(
   "limits host-tool exceptions to %s",
   async (_label, hostActive, toolsAllow, expected) => {
     params.toolsAllow = [...toolsAllow];
     setCodexTestToolFactory(params, () => [
-      { ...createRuntimeDynamicTool("aurotrone"), catalogMode: "direct-only" },
+      { ...createRuntimeDynamicTool("max"), catalogMode: "direct-only" },
     ]);
     const tools = await buildTools({
-      isHostScopedToolActive: (toolName) => hostActive && toolName === "aurotrone",
-      pluginConfig: { codexDynamicToolsExclude: ["aurotrone"] },
+      isHostScopedToolActive: (toolName) => hostActive && toolName === "max",
+      pluginConfig: { codexDynamicToolsExclude: ["max"] },
     });
     expect(tools.map((tool) => tool.name)).toEqual(expected);
   },
@@ -687,7 +687,7 @@ it.each([
   ["Podman", "bridge", "enabled"],
 ])("maps %s network %s into Codex external sandbox policy", (backendId, network, networkAccess) => {
   expect(
-    resolveCodexExternalSandboxPolicyForAurotroneSandbox({
+    resolveCodexExternalSandboxPolicyForMaxSandbox({
       enabled: true,
       backendId,
       docker: { network },
@@ -834,7 +834,7 @@ it("exposes pinned node shell tools for node-targeted Codex app-server runs", as
   expect(retainedTools.map((tool) => tool.name)).toEqual(["message", "node_exec"]);
 });
 
-it("restores the policy-filtered Aurotrone shell when a finite allowlist disables native Code Mode", async () => {
+it("restores the policy-filtered Max shell when a finite allowlist disables native Code Mode", async () => {
   const execTool = createRuntimeDynamicTool("exec");
   mockTools([], [execTool, ...["process", "message"].map(createRuntimeDynamicTool)]);
   params.toolsAllow = ["exec", "process", "message"];
@@ -853,7 +853,7 @@ it("restores the policy-filtered Aurotrone shell when a finite allowlist disable
   const bridge = createBridge(tools, { loading: "direct" });
   expect(bridge.specs).toContainEqual(
     namespaceSpec(
-      CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+      CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
       expect.arrayContaining(
         ["exec", "process", "node_exec"].map((name) => expect.objectContaining({ name })),
       ),
@@ -939,8 +939,8 @@ it.each([false, true])(
 );
 
 it("preserves turn taint across exposed Codex writes and edits after a network tool", async () => {
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
-  vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", "codex");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
+  vi.stubEnv("MAX_QA_FORCE_RUNTIME", "codex");
   await fs.mkdir(path.join(workspaceDir, "memory"), { recursive: true });
   let turnTainted = false;
   params.config = { tools: { fs: { workspaceOnly: true } } };
@@ -954,7 +954,7 @@ it("preserves turn taint across exposed Codex writes and edits after a network t
   });
   params.isTurnTainted = () => turnTainted;
   setCodexTestToolFactory(params, (options) => {
-    const filesystemTools = createAurotroneCodingTools(options).filter((tool) =>
+    const filesystemTools = createMaxCodingTools(options).filter((tool) =>
       ["write", "edit"].includes(tool.name),
     );
     const networkTool = wrapToolWithBeforeToolCallHook(
@@ -1092,14 +1092,14 @@ it("blocks a previously declared intent callback on the next admitted turn after
   await expect(call(nextTurn, "intent", args, "after-deny")).resolves.toMatchObject({
     success: false,
     contentItems: [
-      { type: "inputText", text: "Aurotrone tool is not available for this turn: intent" },
+      { type: "inputText", text: "Max tool is not available for this turn: intent" },
     ],
   });
 });
 
 it("enables gateway subagent binding for forced private QA Codex runs", async () => {
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
-  vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", "codex");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
+  vi.stubEnv("MAX_QA_FORCE_RUNTIME", "codex");
   const factory = mockTools(["sessions_spawn"]);
 
   const tools = await buildTools({ sandbox: null as never });
@@ -1160,7 +1160,7 @@ it.each([
 it.each(["text", "initial audio", "accepted audio steering"])(
   "applies inbound TTS to a final dynamic message for %s",
   async (input) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(tempDir, "state"));
     const synthesize = vi.fn(async (_request: { text: string }) => ({
       audioBuffer: Buffer.from("synthetic speech"),
       fileExtension: ".ogg",

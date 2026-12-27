@@ -59,10 +59,10 @@ it.each([
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-aurotrone-session-key": sessionKey,
-        "x-aurotrone-scopes": "operator.write",
+        "x-max-session-key": sessionKey,
+        "x-max-scopes": "operator.write",
       },
-      body: JSON.stringify({ model: "aurotrone", ...input }),
+      body: JSON.stringify({ model: "max", ...input }),
     });
     await expect(agentCommandMock.mock.results.at(-1)?.value).rejects.toThrow("is archived");
     expect(response.status).toBe(409);

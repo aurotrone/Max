@@ -291,7 +291,7 @@ describe("controlRealtimeVoiceAgentRun", () => {
       aborted: true,
       providerResult: {
         status: "cancelled",
-        message: "Cancelled the active Aurotrone run.",
+        message: "Cancelled the active Max run.",
       },
     });
     expect(deps.abortEmbeddedAgentRun).toHaveBeenCalledWith("session-active");
@@ -310,12 +310,12 @@ describe("controlRealtimeVoiceAgentRun", () => {
       },
       params: { sessionKey: "agent:main:discord:channel:1001", text: "what are you doing" },
       active: true,
-      message: "Aurotrone is running exec_command.",
+      message: "Max is running exec_command.",
     },
     {
       name: "ended run ignoring stale control progress",
       options: {},
-      params: { recentEvents: [progress("aurotrone_agent_control", "status")] },
+      params: { recentEvents: [progress("max_agent_control", "status")] },
       active: false,
       message: "I'm not working on an active request right now.",
     },
@@ -325,11 +325,11 @@ describe("controlRealtimeVoiceAgentRun", () => {
       params: {
         recentEvents: [
           progress("exec_command", "running"),
-          progress("aurotrone_agent_control", "status", 2),
+          progress("max_agent_control", "status", 2),
         ],
       },
       active: true,
-      message: "Aurotrone is working in exec_command (running).",
+      message: "Max is working in exec_command (running).",
     },
   ] as const)("reports $name", async ({ options, params, active, message }) => {
     const deps = createDeps(options);

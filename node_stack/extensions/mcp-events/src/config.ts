@@ -1,5 +1,5 @@
-import { resolvePinnedHostnameWithPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePinnedHostnameWithPolicy } from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as record } from "max/plugin-sdk/string-coerce-runtime";
 import { canonicalArguments } from "./protocol.js";
 
 export type McpEventsConfig = { callbackOrigin: string; maxPendingEvents: number };

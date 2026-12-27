@@ -15,13 +15,13 @@ it.skipIf(process.platform === "win32").for([
   "settles admitted cron work before $signal $mode restart",
   { timeout: 60_000 },
   async ({ signal, mode }, { signal: testSignal }) => {
-    const root = fixtures.make("aurotrone-forced-cron-");
+    const root = fixtures.make("max-forced-cron-");
     const { child, observed } = fixtures.start(
       gatewayDirectStopEntrypoints.forcedCronFixture,
       root,
       mode,
       testSignal,
-      { AUROTRONE_NO_RESPAWN: "1", TSX_DISABLE_CACHE: "1" },
+      { MAX_NO_RESPAWN: "1", TSX_DISABLE_CACHE: "1" },
       true,
     );
     const { closed, waitForOutput } = observed;

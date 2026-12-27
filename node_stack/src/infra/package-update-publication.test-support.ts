@@ -58,8 +58,8 @@ export function createPublicationTestFixture() {
     ({ root } = fixture.setup());
     const state = path.join(root, "state");
     fs.mkdirSync(state, { mode: 0o700 });
-    vi.stubEnv("AUROTRONE_STATE_DIR", state);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(state, "aurotrone.json"));
+    vi.stubEnv("MAX_STATE_DIR", state);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(state, "max.json"));
   });
   afterEach(async () => fixture.cleanup());
   return {

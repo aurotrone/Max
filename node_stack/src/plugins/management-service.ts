@@ -1,5 +1,5 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   PluginInspectSource,
   PluginsInspectResult,
@@ -8,7 +8,7 @@ import type {
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../config/io.plugin-metadata.js";
 import { resolveIsConfigReadOnly } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAuroHubBaseUrl } from "../infra/aurohub-client.js";
 import { fetchAuroHubPluginDetail } from "../infra/aurohub-plugin-catalog.js";
 import { resolvePluginActivationSourceConfig } from "./activation-source-config.js";
@@ -93,7 +93,7 @@ import { projectPluginInstallHealth } from "./status-snapshot.js";
 
 const AUROHUB_CATEGORY_BATCH_LIMIT = 200;
 
-function resolveManagedPluginMetadataParams(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+function resolveManagedPluginMetadataParams(config: MaxConfig, env: NodeJS.ProcessEnv) {
   const workspace = resolvePluginControlPlaneWorkspace({ config, env });
   return {
     config,
@@ -102,7 +102,7 @@ function resolveManagedPluginMetadataParams(config: AurotroneConfig, env: NodeJS
   };
 }
 
-export function resolveManagedPluginMetadata(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+export function resolveManagedPluginMetadata(config: MaxConfig, env: NodeJS.ProcessEnv) {
   const boot = getProcessGatewayPluginMetadataSnapshot();
   const candidate = getProcessPluginCache().desiredMetadata;
   return candidate && candidate.boot === boot
@@ -111,7 +111,7 @@ export function resolveManagedPluginMetadata(config: AurotroneConfig, env: NodeJ
 }
 
 export function loadFreshManagedPluginMetadata(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<PluginMetadataSnapshot> {
   const capturedEnv = cloneEnvWithPlatformSemantics(env);
@@ -131,7 +131,7 @@ export function loadFreshManagedPluginMetadata(
 }
 
 export async function refreshManagedPluginMetadata(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;
 }): Promise<PluginMetadataSnapshot> {
@@ -155,7 +155,7 @@ export async function refreshManagedPluginMetadata(params: {
 }
 
 export const resolveManagedPluginIconSources = withManagedPluginCache(
-  async (params: { config: AurotroneConfig; pluginId: string; env?: NodeJS.ProcessEnv }) => {
+  async (params: { config: MaxConfig; pluginId: string; env?: NodeJS.ProcessEnv }) => {
     const env = params.env ?? process.env;
     const metadata = resolveManagedPluginMetadata(params.config, env);
     return resolvePluginIconSources({ metadata, pluginId: params.pluginId, env });
@@ -164,7 +164,7 @@ export const resolveManagedPluginIconSources = withManagedPluginCache(
 
 export const resolveManagedPluginActivityIconSource = withManagedPluginCache(
   async (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     pluginId: string;
     toolName?: string;
     env?: NodeJS.ProcessEnv;
@@ -178,7 +178,7 @@ export { resolveManagedSetupCatalogIconUrl } from "./management-catalog.js";
 
 export const listManagedPlugins = withManagedPluginCache(
   async (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     env?: NodeJS.ProcessEnv;
     officialCatalog?: OfficialCatalogResult;
     metadata?: PluginMetadataSnapshot;
@@ -396,7 +396,7 @@ export const listManagedPlugins = withManagedPluginCache(
           source,
           params.cachedCatalogOnly,
         );
-        if (publisher && publisher !== "aurotrone") {
+        if (publisher && publisher !== "max") {
           toolBrandPluginIds.add(pluginId);
         }
       }),
@@ -523,7 +523,7 @@ export const listManagedPlugins = withManagedPluginCache(
 
 export const inspectManagedPlugin = withManagedPluginCache(
   async (params: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     pluginId?: string;
     aurohub?: { packageName: string; version?: string };
     env?: NodeJS.ProcessEnv;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import {
@@ -51,7 +51,7 @@ const imageBlocks = (artifactId: string) => [{ type: "image" as const, artifactI
 describe("session-delivery queue storage", () => {
   async function settleSessionDelivery(
     id: string,
-    queueContext: AurotroneStateWorkerContext,
+    queueContext: MaxStateWorkerContext,
   ): Promise<void> {
     const entry = await loadPending(id, queueContext);
     if (!entry) {
@@ -62,8 +62,8 @@ describe("session-delivery queue storage", () => {
   }
 
   function readSessionQueueStatus(tempDir: string, id: string): string | undefined {
-    const { db } = openAurotroneStateDatabase({
-      env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
+    const { db } = openMaxStateDatabase({
+      env: { ...process.env, MAX_STATE_DIR: tempDir },
     });
     const row = db
       .prepare("SELECT status FROM delivery_queue_entries WHERE queue_name = 'session' AND id = ?")

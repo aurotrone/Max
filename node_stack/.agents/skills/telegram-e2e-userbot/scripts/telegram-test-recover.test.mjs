@@ -24,7 +24,7 @@ async function fixture(context) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "telegram-recovery-test-"));
   const temp = path.join(root, "tmp");
   fs.mkdirSync(temp, { mode: 0o700 });
-  const directory = fs.mkdtempSync(path.join(temp, "aurotrone-tg-test-credential-"));
+  const directory = fs.mkdtempSync(path.join(temp, "max-tg-test-credential-"));
   const receipt = path.join(directory, "lease.json");
   const identity = {
     kind: "telegram-test-userbot",
@@ -91,9 +91,9 @@ async function fixture(context) {
             PATH: root + path.delimiter + process.env.PATH,
             HOME: process.env.HOME,
             TMPDIR: temp,
-            AUROTRONE_QA_CONVEX_SITE_URL: `http://127.0.0.1:${server.address().port}`,
-            AUROTRONE_QA_CONVEX_SECRET_CI: "synthetic",
-            AUROTRONE_QA_ALLOW_INSECURE_HTTP: "1",
+            MAX_QA_CONVEX_SITE_URL: `http://127.0.0.1:${server.address().port}`,
+            MAX_QA_CONVEX_SECRET_CI: "synthetic",
+            MAX_QA_ALLOW_INSECURE_HTTP: "1",
           },
         },
       );
@@ -207,7 +207,7 @@ for (const layout of [
       target = path.join(f.root, path.basename(f.directory));
       fs.renameSync(f.directory, target);
     } else if (layout === "linked-directory") {
-      target = path.join(f.temp, "aurotrone-tg-test-credential-link");
+      target = path.join(f.temp, "max-tg-test-credential-link");
       fs.symlinkSync(f.directory, target);
     } else if (layout === "linked-receipt") {
       const saved = path.join(f.root, "saved-receipt");

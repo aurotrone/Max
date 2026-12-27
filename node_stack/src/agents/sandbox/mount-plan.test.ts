@@ -27,7 +27,7 @@ vi.mock("./docker-mount-source.js", async (importOriginal) => {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 type MountInput = Parameters<typeof prepareSandboxMountPlan>[0];
-const skillsTarget = "/workspace/.aurotrone/sandbox-skills/skills";
+const skillsTarget = "/workspace/.max/sandbox-skills/skills";
 const skillsBind = `/host/materialized skills/skills:${skillsTarget}:ro,z`;
 let root: string;
 function bind(Source: string, Destination: string, RW = true) {
@@ -38,7 +38,7 @@ function namespaceBind(source: string, destination: string, writable = true) {
 }
 beforeEach(() => {
   vi.resetAllMocks();
-  root = fs.realpathSync(tempDirs.make("aurotrone-mount-plan-"));
+  root = fs.realpathSync(tempDirs.make("max-mount-plan-"));
   for (const subdir of [
     "empty",
     "agent/.agents/skills",
@@ -104,22 +104,22 @@ describe("managed mount plan", () => {
 
   it("allocates managed skill mount targets as the workspace host owner before engine create", async () => {
     const workspace = path.join(root, "agent");
-    fs.mkdirSync(path.join(workspace, ".aurotrone"), { mode: 0o750 });
+    fs.mkdirSync(path.join(workspace, ".max"), { mode: 0o750 });
     if (process.platform !== "win32") {
-      fs.chmodSync(path.join(workspace, ".aurotrone"), 0o750);
+      fs.chmodSync(path.join(workspace, ".max"), 0o750);
     }
-    fs.writeFileSync(path.join(workspace, ".aurotrone/project.json"), "preserved");
+    fs.writeFileSync(path.join(workspace, ".max/project.json"), "preserved");
     const plan = await prepare("rw", { workspaceSource: "managed-worktree" });
-    const target = path.join(workspace, ".aurotrone/sandbox-skills/skills");
+    const target = path.join(workspace, ".max/sandbox-skills/skills");
     expect(fs.statSync(target).uid).toBe(fs.statSync(workspace).uid);
     if (process.platform !== "win32") {
-      expect(fs.statSync(path.join(workspace, ".aurotrone")).mode & 0o777).toBe(0o750);
+      expect(fs.statSync(path.join(workspace, ".max")).mode & 0o777).toBe(0o750);
     }
-    expect(fs.readFileSync(path.join(workspace, ".aurotrone/project.json"), "utf8")).toBe(
+    expect(fs.readFileSync(path.join(workspace, ".max/project.json"), "utf8")).toBe(
       "preserved",
     );
     expect(plan.binds).toContain(skillsBind);
-    fs.rmSync(path.join(workspace, ".aurotrone/sandbox-skills"), { recursive: true });
+    fs.rmSync(path.join(workspace, ".max/sandbox-skills"), { recursive: true });
     const repaired = await prepare("rw", { workspaceSource: "managed-worktree" });
     expect(repaired.binds).toEqual(plan.binds);
     expect(fs.statSync(target).isDirectory()).toBe(true);
@@ -128,7 +128,7 @@ describe("managed mount plan", () => {
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "explains how to repair an inaccessible existing skills mountpoint",
     async () => {
-      const blocked = path.join(root, "agent/.aurotrone");
+      const blocked = path.join(root, "agent/.max");
       fs.mkdirSync(blocked, { mode: 0o700 });
       fs.chmodSync(blocked, 0o000);
       try {
@@ -160,7 +160,7 @@ describe("managed mount plan", () => {
         assertCurrent: () => authority.signal.throwIfAborted(),
       }),
     ).rejects.toThrow("workspace retired");
-    expect(fs.existsSync(path.join(root, "agent/.aurotrone"))).toBe(false);
+    expect(fs.existsSync(path.join(root, "agent/.max"))).toBe(false);
   });
 
   it.each([{}, { workspaceSource: "managed-worktree" }] as const)(
@@ -170,7 +170,7 @@ describe("managed mount plan", () => {
       fs.mkdirSync(outside);
       fs.symlinkSync(
         outside,
-        path.join(root, "agent/.aurotrone"),
+        path.join(root, "agent/.max"),
         process.platform === "win32" ? "junction" : "dir",
       );
       await expect(prepare("rw", overrides)).rejects.toThrow();
@@ -181,7 +181,7 @@ describe("managed mount plan", () => {
   it("pins writable ancestors of nested protected skill mounts so they cannot be renamed", async () => {
     const workspace = path.join(root, "agent");
     const plan = await prepare("rw", { workdir: "/srv/work/" });
-    for (const ancestor of [".agents", ".aurotrone", ".aurotrone/sandbox-skills"]) {
+    for (const ancestor of [".agents", ".max", ".max/sandbox-skills"]) {
       const stat = fs.lstatSync(path.join(workspace, ancestor));
       expect(stat.isDirectory()).toBe(true);
       expect(stat.uid).toBe(fs.statSync(workspace).uid);
@@ -191,13 +191,13 @@ describe("managed mount plan", () => {
     expect(index("/host/agent/.agents:/srv/work/.agents:z")).toBeLessThan(
       index("/host/agent/.agents/skills:/srv/work/.agents/skills:ro,z"),
     );
-    expect(index("/host/agent/.aurotrone:/srv/work/.aurotrone:z")).toBeLessThan(
-      index("/host/agent/.aurotrone/sandbox-skills:/srv/work/.aurotrone/sandbox-skills:z"),
+    expect(index("/host/agent/.max:/srv/work/.max:z")).toBeLessThan(
+      index("/host/agent/.max/sandbox-skills:/srv/work/.max/sandbox-skills:z"),
     );
     expect(
-      index("/host/agent/.aurotrone/sandbox-skills:/srv/work/.aurotrone/sandbox-skills:z"),
+      index("/host/agent/.max/sandbox-skills:/srv/work/.max/sandbox-skills:z"),
     ).toBeLessThan(
-      index("/host/materialized skills/skills:/srv/work/.aurotrone/sandbox-skills/skills:ro,z"),
+      index("/host/materialized skills/skills:/srv/work/.max/sandbox-skills/skills:ro,z"),
     );
     expect(plan.binds.filter((spec) => spec.endsWith(":/srv/work:z"))).toHaveLength(1);
   });
@@ -252,16 +252,16 @@ describe("managed mount plan", () => {
     });
     expect(plan.binds).toEqual([
       "/host/state/empty:/workspace:z",
-      "/host/state/empty/.aurotrone:/workspace/.aurotrone:z",
-      "/host/state/empty/.aurotrone/sandbox-skills:/workspace/.aurotrone/sandbox-skills:z",
+      "/host/state/empty/.max:/workspace/.max:z",
+      "/host/state/empty/.max/sandbox-skills:/workspace/.max/sandbox-skills:z",
       skillsBind,
       "/daemon/A:/data:ro",
       "/daemon/B :/data :rw",
     ]);
     await expectMounts(plan, [
       bind("/host/state/empty", "/workspace"),
-      bind("/host/state/empty/.aurotrone", "/workspace/.aurotrone"),
-      bind("/host/state/empty/.aurotrone/sandbox-skills", "/workspace/.aurotrone/sandbox-skills"),
+      bind("/host/state/empty/.max", "/workspace/.max"),
+      bind("/host/state/empty/.max/sandbox-skills", "/workspace/.max/sandbox-skills"),
       bind("/host/materialized skills/skills", skillsTarget, false),
       bind("/daemon/A", "/data", false),
       bind("/daemon/B ", "/data "),

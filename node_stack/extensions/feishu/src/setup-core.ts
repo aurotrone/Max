@@ -1,19 +1,19 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
 import {
   DEFAULT_ACCOUNT_ID,
   patchTopLevelChannelConfigSection,
   setSetupChannelEnabled,
   type ChannelSetupAdapter,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup";
+  type MaxConfig,
+} from "max/plugin-sdk/setup";
 import { resolveDefaultFeishuAccountId } from "./accounts.js";
 import type { FeishuConfig } from "./types.js";
 
 export function setFeishuNamedAccountEnabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   enabled: boolean,
-): AurotroneConfig {
+): MaxConfig {
   const feishuCfg = cfg.channels?.feishu as FeishuConfig | undefined;
   return patchTopLevelChannelConfigSection({
     cfg,

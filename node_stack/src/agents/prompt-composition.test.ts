@@ -30,7 +30,7 @@ describe("prompt composition invariants", () => {
     const turn = fixture.discordBoundary;
     const inboundBody = "Please summarize the deploy log.";
 
-    expect(turn.bodyPrompt).toContain("Discord channel metadata: ⟦aurotrone:ctx⟧");
+    expect(turn.bodyPrompt).toContain("Discord channel metadata: ⟦max:ctx⟧");
     expect(turn.bodyPrompt).toContain('"topic":"Deploy coordination"');
     expect(turn.bodyPrompt).not.toContain("EXTERNAL_UNTRUSTED_CONTENT");
     expect(countOccurrences(turn.bodyPrompt, inboundBody)).toBe(1);

@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth-profiles/store-runtime.js";
 import { resolveProviderIdForAuth } from "../agents/provider-auth-aliases.js";
 import { ensureModelSelectionRuntimePlugins } from "../commands/runtime-plugin-install.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveUtilityModelSeparationError } from "../config/utility-model-separation-migration.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -74,7 +74,7 @@ function assertUtilitySeparation(ctx: StageContext, modelTarget: "utility" | und
 export function selectSetupCredential(
   profiles: ProviderAuthResult["profiles"],
   modelRef: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ) {
   const provider = resolveProviderIdForAuth(parseInferenceRef(modelRef).provider, { config });
   return profiles.find(
@@ -86,7 +86,7 @@ export function selectSetupCredential(
 
 export async function isSetupCredentialReplacement(params: {
   provider: string;
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   agentDir: string;
 }): Promise<boolean> {
   const store = await loadAuthProfileStoreWithoutExternalProfilesAsync(params.agentDir);
@@ -115,7 +115,7 @@ export async function isSetupCredentialReplacement(params: {
 
 export async function saveSetupCredential(
   params: SaveSetupCredentialParams,
-): Promise<{ profile: ProviderAuthResult["profiles"][number]; config: AurotroneConfig }> {
+): Promise<{ profile: ProviderAuthResult["profiles"][number]; config: MaxConfig }> {
   const replacement = await isSetupCredentialReplacement({
     ...params,
     provider: params.profile.credential.provider,
@@ -182,7 +182,7 @@ async function stagePreparedCandidate(
   ctx: StageContext,
   params: {
     result: ProviderAuthResult;
-    config: AurotroneConfig;
+    config: MaxConfig;
     credentialState: "new" | "saved";
     choice?: ProviderAuthChoiceMetadata;
     provider?: ProviderPlugin;
@@ -238,12 +238,12 @@ async function stagePreparedCandidate(
     agentRuntimeId: params.agentRuntimeId ?? params.result.agentRuntimeId,
   });
   const agentRuntimeId =
-    preparedRuntime.agentRuntimeId ?? (preparedCodexSignIn ? "codex" : "aurotrone");
+    preparedRuntime.agentRuntimeId ?? (preparedCodexSignIn ? "codex" : "max");
   let preparedConfig =
     params.credentialState === "new" && agentRuntimeId === "codex"
       ? withCodexHomeScope(preparedRuntime.config, "agent")
       : preparedRuntime.config;
-  if (params.credentialState === "new" && agentRuntimeId !== "aurotrone") {
+  if (params.credentialState === "new" && agentRuntimeId !== "max") {
     throwIfSetupInferenceCancelled(ctx.params);
     const installed = await ensureModelSelectionRuntimePlugins({
       cfg: preparedConfig,
@@ -465,7 +465,7 @@ export async function stageProviderAuthCandidate(
     if (params.isRemoteProviderAuth ?? params.surface === "gateway") {
       return {
         error:
-          "For a custom provider, run aurotrone onboard --auth-choice custom-api-key on the Gateway host, then return here and refresh connections.",
+          "For a custom provider, run max onboard --auth-choice custom-api-key on the Gateway host, then return here and refresh connections.",
       };
     }
     if (!params.prompter) {

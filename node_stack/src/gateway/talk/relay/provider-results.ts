@@ -115,7 +115,7 @@ export function submitFinalProviderToolResult(params: {
       await params.session.bridge.submitToolResult(
         providerCallId,
         buildRealtimeVoiceAgentCancelProviderResult(
-          "Aurotrone cancelled this consult before completion. Do not restart it.",
+          "Max cancelled this consult before completion. Do not restart it.",
         ),
         suppressedToolResultOptions(params.session),
       );

@@ -5,12 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDoctorPrompter } from "../commands/doctor-prompter.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { initialDoctorHealthContribution } from "./doctor-health-contributions-selection.test-support.js";
 import { runDoctorLintChecks } from "./doctor-lint-flow.js";
@@ -26,11 +26,11 @@ let cloudRoot = "";
 let localRoot = "";
 
 beforeEach(() => {
-  home = tempDirs.make("aurotrone-doctor-onedrive-");
+  home = tempDirs.make("max-doctor-onedrive-");
   cloudRoot = path.join(home, "OneDrive");
   localRoot = path.join(home, "local");
   [cloudRoot, localRoot].forEach((directory) => fs.mkdirSync(directory));
-  for (const name of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
+  for (const name of ["HOME", "USERPROFILE", "MAX_HOME"]) {
     vi.stubEnv(name, home);
   }
   for (const name of ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"]) {
@@ -39,7 +39,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   vi.clearAllMocks();
   vi.unstubAllEnvs();
@@ -88,11 +88,11 @@ it.skipIf(process.platform !== "win32").each([
     if (!missing) {
       fs.mkdirSync(stateDir, { recursive: true });
     }
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
-    const configPath = path.join(home, "aurotrone.json");
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
+    const configPath = path.join(home, "max.json");
     fs.writeFileSync(configPath, `${JSON.stringify(cfg)}\n`);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const cloudVariable = placement === "business" ? "OneDriveCommercial" : "OneDrive";
     vi.stubEnv(cloudVariable, placement === "ambient-env-only" ? undefined : cloudRoot);
     const env = Object.freeze({ ...process.env });
@@ -104,8 +104,8 @@ it.skipIf(process.platform !== "win32").each([
     const databases = missing
       ? []
       : [
-          openAurotroneStateDatabase({ env }).path,
-          openAurotroneAgentDatabase({ agentId: "main", env }).path,
+          openMaxStateDatabase({ env }).path,
+          openMaxAgentDatabase({ agentId: "main", env }).path,
         ];
     const preservedFiles = [
       configPath,
@@ -158,7 +158,7 @@ it.skipIf(process.platform !== "win32").each([
         severity: "warning",
         path: missing ? stateDir : fs.realpathSync(stateDir),
         fixHint:
-          "Move AUROTRONE_STATE_DIR to local non-synced storage such as %USERPROFILE%\\.aurotrone.",
+          "Move MAX_STATE_DIR to local non-synced storage such as %USERPROFILE%\\.max.",
       });
     }
     const repair = await runDoctorHealthRepairs(

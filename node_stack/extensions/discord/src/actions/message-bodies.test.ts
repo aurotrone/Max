@@ -1,8 +1,8 @@
 import { createServer, type Server } from "node:http";
 import { text as readText } from "node:stream/consumers";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import type { DiscordConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import type { DiscordConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { discordMessageActions } from "../channel-actions.js";
@@ -18,7 +18,7 @@ const guildId = "323456789012345678";
 const threadId = "623456789012345678";
 const token = "synthetic-message-body-token";
 const attachment = { id: "423456789012345678", filename: "example.txt", size: 4 };
-const config = (overrides: DiscordConfig = {}): AurotroneConfig => ({
+const config = (overrides: DiscordConfig = {}): MaxConfig => ({
   channels: { discord: { token, groupPolicy: "open", ...overrides } },
 });
 const cfg = config();
@@ -359,7 +359,7 @@ describe("Discord action message bodies", () => {
     ] as const) {
       expect(result.content).toEqual([{ type: "text", text: JSON.stringify(payload) }]);
       expect(result.details).toEqual(payload);
-      expect(Reflect.get(result, Symbol.for("aurotrone.messageAction.appliedMutation"))).toEqual(
+      expect(Reflect.get(result, Symbol.for("max.messageAction.appliedMutation"))).toEqual(
         mutation,
       );
     }

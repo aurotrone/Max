@@ -3,18 +3,18 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import type { MaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
-  AurotroneAgentDatabaseExecution,
-} from "../state/aurotrone-agent-execution-contract.js";
-import type { AurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-async-lifecycle.js";
-import type { AurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
+  MaxAgentDatabaseExecution,
+} from "../state/max-agent-execution-contract.js";
+import type { MaxStateDatabaseAsyncResource } from "../state/max-state-db-async-lifecycle.js";
+import type { MaxStateReadContext } from "../state/max-state-worker-context.js";
 import { scheduleSqliteTrajectoryRuntimeRetention } from "./runtime-retention.js";
 
 const fixture = vi.hoisted(() => {
-  const agents: AurotroneAgentDatabaseAsyncResource[] = [];
-  const roots: AurotroneStateDatabaseAsyncResource[] = [];
+  const agents: MaxAgentDatabaseAsyncResource[] = [];
+  const roots: MaxStateDatabaseAsyncResource[] = [];
   const executionFailure = new Error("synthetic execution release failure");
   return {
     agents,
@@ -45,22 +45,22 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 // mock-isolation: Capture lifecycle callbacks without poisoning the real failed-close registries.
-vi.mock("../state/aurotrone-agent-db-resources.js", () => ({
-  registerAurotroneAgentDatabaseAsyncResource: (resource: AurotroneAgentDatabaseAsyncResource) => {
+vi.mock("../state/max-agent-db-resources.js", () => ({
+  registerMaxAgentDatabaseAsyncResource: (resource: MaxAgentDatabaseAsyncResource) => {
     fixture.agents.push(resource);
     return fixture.unregisterAgent;
   },
 }));
 // mock-isolation: Root cleanup custody is observed independently of the process-wide registry.
-vi.mock("../state/aurotrone-state-db-cache.js", () => ({
-  registerAurotroneStateDatabaseAsyncResource: (resource: AurotroneStateDatabaseAsyncResource) => {
+vi.mock("../state/max-state-db-cache.js", () => ({
+  registerMaxStateDatabaseAsyncResource: (resource: MaxStateDatabaseAsyncResource) => {
     fixture.roots.push(resource);
     return fixture.unregisterRoot;
   },
 }));
 // mock-isolation: No root database or schema admission is needed for this cleanup-only contract.
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateReadContext: (pathname: string): AurotroneStateReadContext => ({
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateReadContext: (pathname: string): MaxStateReadContext => ({
     admission: {
       databasePath: pathname,
       coordinationKey: pathname,
@@ -75,9 +75,9 @@ vi.mock("../state/aurotrone-state-worker-context.js", () => ({
   }),
 }));
 // mock-isolation: Native execution is never admitted; only its cleanup result is injected.
-vi.mock("../state/aurotrone-agent-execution.js", () => ({
-  captureAurotroneAgentDatabaseExecutionAsync:
-    async (): Promise<AurotroneAgentDatabaseExecution> => ({
+vi.mock("../state/max-agent-execution.js", () => ({
+  captureMaxAgentDatabaseExecutionAsync:
+    async (): Promise<MaxAgentDatabaseExecution> => ({
       agentId: "main",
       path: "unused-retention-execution",
       fileIdentity: undefined,
@@ -121,7 +121,7 @@ function createRequest(directory: string) {
   };
   return {
     identity,
-    options: { agentId: "main", path: pathname, env: { AUROTRONE_STATE_DIR: directory } },
+    options: { agentId: "main", path: pathname, env: { MAX_STATE_DIR: directory } },
     sessionId: "current",
     readRetentionPolicy: () => ({}),
     assertCurrent() {},

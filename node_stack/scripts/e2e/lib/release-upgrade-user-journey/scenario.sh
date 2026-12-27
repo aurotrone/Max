@@ -4,25 +4,25 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source scripts/e2e/lib/external-package-transition.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-aurotrone-release-upgrade-user-journey"
+export OPENAI_API_KEY="sk-max-release-upgrade-user-journey"
 CLICKCLACK_TEST_TOKEN="clickclack-release-upgrade-token"
 unset CLICKCLACK_BOT_TOKEN
 
 PORT="18789"
 MOCK_PORT="44210"
 CLICKCLACK_PORT="44211"
-SUCCESS_MARKER="AUROTRONE_E2E_OK_RELEASE_UPGRADE"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-release-upgrade-user-journey.XXXXXX")"
+SUCCESS_MARKER="MAX_E2E_OK_RELEASE_UPGRADE"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/max-release-upgrade-user-journey.XXXXXX")"
 LOG_DIR="$scenario_tmp/logs"
-if [ -n "${AUROTRONE_RELEASE_UPGRADE_ARTIFACT_DIR:-}" ]; then
-  LOG_DIR="$AUROTRONE_RELEASE_UPGRADE_ARTIFACT_DIR"
+if [ -n "${MAX_RELEASE_UPGRADE_ARTIFACT_DIR:-}" ]; then
+  LOG_DIR="$MAX_RELEASE_UPGRADE_ARTIFACT_DIR"
 fi
 mkdir -p "$LOG_DIR"
-aurotrone_release_scenario_logs \
+max_release_scenario_logs \
   BASELINE_INSTALL_LOG "$LOG_DIR/baseline-install.log" \
   CANDIDATE_INSTALL_LOG "$LOG_DIR/candidate-install.log" \
   DOCTOR_LOG "$LOG_DIR/doctor.log" \
@@ -44,14 +44,14 @@ CLICKCLACK_OUTBOUND_ERR="$LOG_DIR/clickclack-outbound.err"
 export SUCCESS_MARKER MOCK_REQUEST_LOG
 
 candidate_version="$(
-  tar -xOf "${AUROTRONE_CURRENT_PACKAGE_TGZ:?missing AUROTRONE_CURRENT_PACKAGE_TGZ}" package/package.json |
+  tar -xOf "${MAX_CURRENT_PACKAGE_TGZ:?missing MAX_CURRENT_PACKAGE_TGZ}" package/package.json |
     node -e 'let raw = ""; process.stdin.setEncoding("utf8"); process.stdin.on("data", (chunk) => { raw += chunk; }); process.stdin.on("end", () => { process.stdout.write(JSON.parse(raw).version); });'
 )"
-if [ -n "${AUROTRONE_RELEASE_UPGRADE_BASELINE_SPEC:-}" ]; then
-  BASELINE_SPEC="$AUROTRONE_RELEASE_UPGRADE_BASELINE_SPEC"
+if [ -n "${MAX_RELEASE_UPGRADE_BASELINE_SPEC:-}" ]; then
+  BASELINE_SPEC="$MAX_RELEASE_UPGRADE_BASELINE_SPEC"
 else
   BASELINE_SPEC="$(
-    aurotrone_e2e_run_script_entrypoint \
+    max_e2e_run_script_entrypoint \
       scripts/lib/release-upgrade-baseline \
       --candidate-version "$candidate_version"
   )"
@@ -61,9 +61,9 @@ mock_pid=""
 clickclack_pid=""
 gateway_pid=""
 cleanup() {
-  aurotrone_e2e_terminate_gateways "${gateway_pid:-}"
-  aurotrone_e2e_stop_process "${clickclack_pid:-}"
-  aurotrone_e2e_stop_process "${mock_pid:-}"
+  max_e2e_terminate_gateways "${gateway_pid:-}"
+  max_e2e_stop_process "${clickclack_pid:-}"
+  max_e2e_stop_process "${mock_pid:-}"
   rm -rf "$scenario_tmp"
 }
 trap cleanup EXIT
@@ -71,7 +71,7 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release upgrade user journey failed with exit code $status" >&2
-  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}" \
+  max_e2e_dump_logs "${MAX_RELEASE_DIAGNOSTIC_LOGS[@]}" \
     "$LOG_DIR/baseline-setup-onboard.json" \
     "$LOG_DIR/baseline-setup-plugin.json" \
     "$LOG_DIR/baseline-setup-model.json" \
@@ -80,13 +80,13 @@ dump_debug_logs() {
     "$LOG_DIR/transition/backup.err" \
     "$LOG_DIR/transition/doctor.log"
 }
-aurotrone_e2e_enable_failure_diagnostics
+max_e2e_enable_failure_diagnostics
 
 record_baseline_setup() {
   node - "$LOG_DIR/baseline-setup-$1.json" <<'NODE'
 const fs = require("node:fs");
 const path = require("node:path");
-const configPath = process.env.AUROTRONE_CONFIG_PATH ?? path.join(process.env.AUROTRONE_STATE_DIR ?? path.join(process.env.HOME, ".aurotrone"), "aurotrone.json");
+const configPath = process.env.MAX_CONFIG_PATH ?? path.join(process.env.MAX_STATE_DIR ?? path.join(process.env.HOME, ".max"), "max.json");
 const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
 fs.writeFileSync(process.argv[2], JSON.stringify({
   clickclackEnvPresent: Boolean(process.env.CLICKCLACK_BOT_TOKEN),
@@ -101,22 +101,22 @@ NODE
 }
 
 echo "Installing published baseline $BASELINE_SPEC..."
-if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g "$BASELINE_SPEC" --no-fund --no-audit >"$BASELINE_INSTALL_LOG" 2>&1; then
+if ! max_e2e_maybe_timeout "${MAX_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g "$BASELINE_SPEC" --no-fund --no-audit >"$BASELINE_INSTALL_LOG" 2>&1; then
   cat "$BASELINE_INSTALL_LOG" >&2 || true
   exit 1
 fi
-command -v aurotrone >/dev/null
-baseline_root="$(aurotrone_e2e_package_root)"
-baseline_entry="$(aurotrone_e2e_package_entrypoint "$baseline_root")"
+command -v max >/dev/null
+baseline_root="$(max_e2e_package_root)"
+baseline_entry="$(max_e2e_package_entrypoint "$baseline_root")"
 baseline_version="$(node -p 'require(process.argv[1]).version' "$baseline_root/package.json")"
-aurotrone_e2e_enable_aurotrone_cli_timeout
+max_e2e_enable_max_cli_timeout
 
-mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
-aurotrone_e2e_wait_mock_openai "$MOCK_PORT"
+mock_pid="$(max_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
+max_e2e_wait_mock_openai "$MOCK_PORT"
 
 start_clickclack_fixture "$CLICKCLACK_TEST_TOKEN"
 
-aurotrone_release_onboard "$PORT" aurotrone_e2e_run_command node "$baseline_entry" >"$ONBOARD_LOG" 2>&1
+max_release_onboard "$PORT" max_e2e_run_command node "$baseline_entry" >"$ONBOARD_LOG" 2>&1
 record_baseline_setup onboard
 
 plugin_dir="$(mktemp -d "$scenario_tmp/plugin.XXXXXX")"
@@ -128,8 +128,8 @@ node scripts/e2e/lib/release-scenarios/write-cli-plugin.mjs \
   "Release Upgrade Plugin" \
   release-upgrade \
   "release-upgrade-plugin:pong"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$plugin_dir" --force >"$PLUGIN_INSTALL_LOG" 2>&1
-aurotrone release-upgrade ping >"$PLUGIN_CLI_BEFORE_LOG" 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$plugin_dir" --force >"$PLUGIN_INSTALL_LOG" 2>&1
+max release-upgrade ping >"$PLUGIN_CLI_BEFORE_LOG" 2>&1
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains "$PLUGIN_CLI_BEFORE_LOG" "release-upgrade-plugin:pong"
 record_baseline_setup plugin
 
@@ -139,7 +139,7 @@ entry="$baseline_entry"
 if [ "$baseline_version" = "2026.9.2" ]; then
   node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai "$MOCK_PORT"
   record_baseline_setup model
-  aurotrone agent --local --agent main --session-id release-upgrade-retained \
+  max agent --local --agent main --session-id release-upgrade-retained \
     --message "Return marker ${SUCCESS_MARKER}_BASELINE" --thinking off --json \
     >"$LOG_DIR/baseline-agent.json" 2>"$LOG_DIR/baseline-agent.err"
   node scripts/e2e/lib/release-scenarios/assertions.mjs assert-agent-turn \
@@ -148,19 +148,19 @@ if [ "$baseline_version" = "2026.9.2" ]; then
 fi
 start_gateway "$LOG_DIR/baseline-gateway.log"
 stopped_pid="$gateway_pid"
-aurotrone_e2e_terminate_gateways "$gateway_pid"
+max_e2e_terminate_gateways "$gateway_pid"
 gateway_pid=""
-aurotrone_e2e_external_package_transition \
+max_e2e_external_package_transition \
   "$baseline_version" "$candidate_version" "$LOG_DIR/transition" "$stopped_pid"
-package_root="$(aurotrone_e2e_package_root)"
-entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
-aurotrone_e2e_enable_aurotrone_cli_timeout
+package_root="$(max_e2e_package_root)"
+entry="$(max_e2e_package_entrypoint "$package_root")"
+max_e2e_enable_max_cli_timeout
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-package-version "$package_root" "$candidate_version" candidate
 
 
 node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai "$MOCK_PORT"
 
-aurotrone agent --local \
+max agent --local \
   --agent main \
   --session-id release-upgrade-user-journey-agent \
   --message "Return marker $SUCCESS_MARKER" \
@@ -168,18 +168,18 @@ aurotrone agent --local \
   --json >"$AGENT_LOG" 2>&1
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-agent-turn "$SUCCESS_MARKER" "$AGENT_LOG" "$MOCK_REQUEST_LOG"
 
-aurotrone release-upgrade ping >"$PLUGIN_CLI_AFTER_LOG" 2>&1
+max release-upgrade ping >"$PLUGIN_CLI_AFTER_LOG" 2>&1
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains "$PLUGIN_CLI_AFTER_LOG" "release-upgrade-plugin:pong"
 
 clickclack_plugin_dir="$(mktemp -d "$scenario_tmp/clickclack-plugin.XXXXXX")"
 node scripts/e2e/lib/release-user-journey/write-clickclack-plugin.mjs "$clickclack_plugin_dir"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$clickclack_plugin_dir" --force >"$CLICKCLACK_PLUGIN_INSTALL_LOG" 2>&1
 export CLICKCLACK_BOT_TOKEN="$CLICKCLACK_TEST_TOKEN"
 node scripts/e2e/lib/release-user-journey/assertions.mjs configure-clickclack "http://127.0.0.1:$CLICKCLACK_PORT"
 
-aurotrone channels status --json >"$STATUS_JSON" 2>"$STATUS_ERR"
+max channels status --json >"$STATUS_JSON" 2>"$STATUS_ERR"
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-channel-configured clickclack "$STATUS_JSON"
-aurotrone message send \
+max message send \
   --channel clickclack \
   --target channel:general \
   --message "release upgrade outbound" \
@@ -187,14 +187,14 @@ aurotrone message send \
 node scripts/e2e/lib/release-user-journey/assertions.mjs assert-clickclack-state outbound "$CLICKCLACK_STATE" "release upgrade outbound"
 
 start_gateway "$GATEWAY_LOG"
-tar -xOf "$AUROTRONE_CURRENT_PACKAGE_TGZ" package/dist/build-info.json >"$LOG_DIR/candidate-build.json"
-aurotrone gateway status --require-rpc --json >"$LOG_DIR/serving-gateway.json"
+tar -xOf "$MAX_CURRENT_PACKAGE_TGZ" package/dist/build-info.json >"$LOG_DIR/candidate-build.json"
+max gateway status --require-rpc --json >"$LOG_DIR/serving-gateway.json"
 node scripts/e2e/lib/upgrade-survivor/assertions.mjs assert-status-json \
   "$LOG_DIR/serving-gateway.json" "$LOG_DIR/candidate-build.json"
-aurotrone sessions --json >"$LOG_DIR/sessions-after.json"
+max sessions --json >"$LOG_DIR/sessions-after.json"
 session_key="$(node scripts/e2e/lib/external-package-transition.mjs session-key \
   "$LOG_DIR/sessions-after.json" release-upgrade-user-journey-agent)"
-aurotrone gateway call chat.history --json \
+max gateway call chat.history --json \
   --params "{\"sessionKey\":\"$session_key\",\"limit\":20}" \
   >"$LOG_DIR/candidate-history.json"
 node scripts/e2e/lib/external-package-transition.mjs history \
@@ -202,7 +202,7 @@ node scripts/e2e/lib/external-package-transition.mjs history \
 if [ "$baseline_version" = "2026.9.2" ]; then
   session_key="$(node scripts/e2e/lib/external-package-transition.mjs session-key \
     "$LOG_DIR/sessions-after.json" release-upgrade-retained)"
-  aurotrone gateway call chat.history --json \
+  max gateway call chat.history --json \
     --params "{\"sessionKey\":\"$session_key\",\"limit\":20}" \
     >"$LOG_DIR/baseline-history-after.json"
   node scripts/e2e/lib/external-package-transition.mjs history \

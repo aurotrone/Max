@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { createComponent } from "solid-js";
 import { afterEach, beforeAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createChangeListeners } from "../../../../src/shared/listeners.js";
@@ -653,7 +653,7 @@ it.each(["notifications", "usage"] as const)(
         expect(view.querySelector("[data-settings-camera]")).toBeNull();
       } else {
         expect(view.textContent).toContain("Usage destination");
-        expect(view.querySelector("aurotrone-config-page")).toBeNull();
+        expect(view.querySelector("max-config-page")).toBeNull();
       }
     };
     try {

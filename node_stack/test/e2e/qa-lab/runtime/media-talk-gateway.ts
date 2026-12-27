@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createQaBusState,
   createQaChannelTransport,
@@ -121,7 +121,7 @@ async function createFixturePlugin(root: string) {
   const realtimeCallsPath = path.join(root, "realtime-calls.jsonl");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,
@@ -146,7 +146,7 @@ module.exports = {
       autoSelectOrder: 1,
       isConfigured: () => true,
       async synthesize(request) {
-        fs.appendFileSync(process.env.AUROTRONE_QA_SPEECH_CALLS_PATH, JSON.stringify({ text: request.text, target: request.target }) + "\\n");
+        fs.appendFileSync(process.env.MAX_QA_SPEECH_CALLS_PATH, JSON.stringify({ text: request.text, target: request.target }) + "\\n");
         return {
           audioBuffer: Buffer.from(${JSON.stringify(FIXTURE_WAV_BASE64)}, "base64"),
           fileExtension: ".wav",
@@ -160,7 +160,7 @@ module.exports = {
       label: "QA Realtime",
       isConfigured: () => true,
       async createBrowserSession(request) {
-        fs.appendFileSync(process.env.AUROTRONE_QA_REALTIME_CALLS_PATH, JSON.stringify({ tools: request.tools?.map((tool) => tool.name) ?? [] }) + "\\n");
+        fs.appendFileSync(process.env.MAX_QA_REALTIME_CALLS_PATH, JSON.stringify({ tools: request.tools?.map((tool) => tool.name) ?? [] }) + "\\n");
         return {
           provider: ${JSON.stringify(FIXTURE_REALTIME_PROVIDER_ID)},
           transport: "provider-websocket",
@@ -319,7 +319,7 @@ async function waitForWebchatAudio(params: {
 }
 
 async function runWebchatAutoTtsProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-webchat-tts-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-webchat-tts-"));
   const fixture = await createFixturePlugin(fixtureRoot);
   const mock = await startQaMockOpenAiServer();
   const gatewayOwner = createQaGatewayChild();
@@ -335,9 +335,9 @@ async function runWebchatAutoTtsProof(options: ProducerOptions): Promise<string>
       transportBaseUrl: "http://127.0.0.1",
       controlUiEnabled: true,
       runtimeEnvPatch: {
-        AUROTRONE_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
-        AUROTRONE_QA_REALTIME_CALLS_PATH: fixture.realtimeCallsPath,
-        AUROTRONE_TTS_PREFS: path.join(fixtureRoot, "tts-prefs.json"),
+        MAX_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
+        MAX_QA_REALTIME_CALLS_PATH: fixture.realtimeCallsPath,
+        MAX_TTS_PREFS: path.join(fixtureRoot, "tts-prefs.json"),
       },
       mutateConfig: (config) => {
         const withPlugin = withFixturePlugin(config, fixture.pluginDir, FIXTURE_PLUGIN_ID);
@@ -416,7 +416,7 @@ async function runWebchatAutoTtsProof(options: ProducerOptions): Promise<string>
 }
 
 async function runCodexInboundMessageAutoTtsProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-inbound-tts-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-codex-inbound-tts-"));
   const state = createQaBusState();
   const transport = createQaChannelTransport(state);
   const gatewayOwner = createQaGatewayChild();
@@ -441,8 +441,8 @@ async function runCodexInboundMessageAutoTtsProof(options: ProducerOptions): Pro
         transportBaseUrl: bus.baseUrl,
         controlUiEnabled: false,
         runtimeEnvPatch: {
-          AUROTRONE_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
-          AUROTRONE_TTS_PREFS: path.join(fixtureRoot, "tts-prefs.json"),
+          MAX_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
+          MAX_TTS_PREFS: path.join(fixtureRoot, "tts-prefs.json"),
         },
         mutateConfig: (config) => {
           const withPlugin = withFixturePlugin(config, fixture.pluginDir, FIXTURE_PLUGIN_ID);
@@ -667,7 +667,7 @@ async function waitForTalkIdle(gateway: Pick<QaGatewayChild, "call">) {
 }
 
 async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-active-talk-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-active-talk-"));
   const logPath = path.join(fixtureRoot, "gateway.jsonl");
   const fixture = await createFixturePlugin(fixtureRoot);
   const mock = await startQaMockOpenAiServer({ finalOnlyMarkerPauseMs: 60_000 });
@@ -683,8 +683,8 @@ async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<str
       transportBaseUrl: "http://127.0.0.1",
       controlUiEnabled: true,
       runtimeEnvPatch: {
-        AUROTRONE_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
-        AUROTRONE_QA_REALTIME_CALLS_PATH: fixture.realtimeCallsPath,
+        MAX_QA_SPEECH_CALLS_PATH: fixture.speechCallsPath,
+        MAX_QA_REALTIME_CALLS_PATH: fixture.realtimeCallsPath,
       },
       mutateConfig: (config) => {
         const withPlugin = withFixturePlugin(config, fixture.pluginDir, FIXTURE_PLUGIN_ID);
@@ -723,8 +723,8 @@ async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<str
     const tools = providerCalls[0]?.tools;
     if (
       !Array.isArray(tools) ||
-      !tools.includes("aurotrone_agent_consult") ||
-      !tools.includes("aurotrone_agent_control")
+      !tools.includes("max_agent_consult") ||
+      !tools.includes("max_agent_control")
     ) {
       throw new Error(
         `Talk provider did not receive consult/control tools: ${JSON.stringify(tools)}`,
@@ -733,7 +733,7 @@ async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<str
     const consultRequest = client.request("talk.client.toolCall", {
       sessionKey,
       callId: `qa-talk-${randomUUID()}`,
-      name: "aurotrone_agent_consult",
+      name: "max_agent_consult",
       args: { question: "final-only marker streaming qa check: inspect the active run" },
     });
     void consultRequest.catch(() => undefined);

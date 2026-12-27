@@ -4,13 +4,13 @@ import "./agent-select.tsx";
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-agent-select": AgentSelectElement;
+    "max-agent-select": AgentSelectElement;
   }
 }
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-agent-select": HTMLAttributes<AgentSelectElement> & {
+      "max-agent-select": HTMLAttributes<AgentSelectElement> & {
         name?: string;
         "prop:options": readonly AgentSelectOption[];
         "prop:triggerAttrs"?: AgentSelectElement["triggerAttrs"];

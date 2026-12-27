@@ -52,7 +52,7 @@ describe("Gateway isolated task quota recovery", () => {
     async (context) => {
       const fixture = await createQuotaResetFixture(context, {
         source: "wham",
-        runtime: "aurotrone",
+        runtime: "max",
         enableIsolatedTool: true,
         responseText: ISOLATED_TEXT,
       });
@@ -137,7 +137,7 @@ describe("Gateway isolated task quota recovery", () => {
     async (context) => {
       const fixture = await createQuotaResetFixture(context, {
         source: "wham",
-        runtime: "aurotrone",
+        runtime: "max",
         enableIsolatedTool: true,
         responseText: ISOLATED_TEXT,
         includeAlternateProfile: true,

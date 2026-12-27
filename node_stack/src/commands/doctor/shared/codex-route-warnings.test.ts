@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveAgentHarnessPolicy } from "../../../agents/harness/policy.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 // mock-isolation: Route warnings use synthetic profiles, never the operator's credential store.
 vi.mock("../../../agents/auth-profiles.js", () => ({
@@ -53,11 +53,11 @@ const MODEL_CATALOG_METADATA = {
   maxTokens: 4096,
 } satisfies Omit<ModelDefinitionConfig, "id">;
 
-function collectCodexRouteWarnings(cfg: AurotroneConfigWithLegacyRoster): string[] {
+function collectCodexRouteWarnings(cfg: MaxConfigWithLegacyRoster): string[] {
   return collectCodexRouteWarningsUnderTest({ cfg });
 }
 
-function maybeRepairCodexRoutes(cfg: AurotroneConfigWithLegacyRoster) {
+function maybeRepairCodexRoutes(cfg: MaxConfigWithLegacyRoster) {
   return maybeRepairCodexRoutesUnderTest({ cfg });
 }
 
@@ -65,12 +65,12 @@ function nativeParams(params: Record<string, unknown>) {
   return { params, agentRuntime: { id: "codex" } };
 }
 
-type Agents = NonNullable<AurotroneConfigWithLegacyRoster["agents"]>;
-type RouteFixture = Omit<AurotroneConfigWithLegacyRoster, "agents" | "models"> & {
+type Agents = NonNullable<MaxConfigWithLegacyRoster["agents"]>;
+type RouteFixture = Omit<MaxConfigWithLegacyRoster, "agents" | "models"> & {
   defaults?: Agents["defaults"];
   list?: Agents["list"];
   entries?: Agents["entries"];
-  providers?: NonNullable<AurotroneConfig["models"]>["providers"];
+  providers?: NonNullable<MaxConfig["models"]>["providers"];
 };
 function fixture({
   defaults,
@@ -78,7 +78,7 @@ function fixture({
   entries,
   providers,
   ...rest
-}: RouteFixture): AurotroneConfigWithLegacyRoster {
+}: RouteFixture): MaxConfigWithLegacyRoster {
   const agents = {
     ...(defaults !== undefined ? { defaults } : {}),
     ...(list ? { list } : {}),
@@ -94,12 +94,12 @@ function repairFixture(config: RouteFixture) {
   return maybeRepairCodexRoutes(fixture(config));
 }
 
-function computerUseConfig(computerUse: Record<string, unknown>): AurotroneConfig {
+function computerUseConfig(computerUse: Record<string, unknown>): MaxConfig {
   return { plugins: { entries: { codex: { enabled: true, config: { computerUse } } } } };
 }
 
 function openaiProvider(
-  overrides: Partial<NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]>,
+  overrides: Partial<NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string]>,
 ) {
   return { baseUrl: "https://proxy.example.test/v1", models: [], ...overrides };
 }
@@ -115,7 +115,7 @@ function expectModelRuntime(model: { agentRuntime?: { id?: string } } | undefine
 type AgentRuntime = ReturnType<typeof resolveAgentHarnessPolicy>["runtime"];
 
 function expectAgentRuntime(
-  config: AurotroneConfig,
+  config: MaxConfig,
   expected: AgentRuntime,
   options: { provider?: string; modelId?: string; agentId?: string } = {},
 ) {
@@ -175,7 +175,7 @@ describe("collectCodexRouteWarnings", () => {
     });
     expect(repaired.cfg.plugins?.entries?.codex?.config).toEqual({ appServer: { command } });
     expect(repaired.advisories.join("\n")).toContain(
-      "Custom Codex app-server command bypasses Aurotrone's managed exact-version binary.",
+      "Custom Codex app-server command bypasses Max's managed exact-version binary.",
     );
     expect(repaired.warnings.join("\n")).toContain("includes inline arguments");
     expect(repaired.advisories.join("\n")).toContain("agents.defaults.params.temperature");
@@ -300,7 +300,7 @@ describe("collectCodexRouteWarnings", () => {
       "normalized runtime agent id",
       {
         list: [
-          { id: "", model: "gpt-5.5", models: { [GPT]: { agentRuntime: { id: "aurotrone" } } } },
+          { id: "", model: "gpt-5.5", models: { [GPT]: { agentRuntime: { id: "max" } } } },
         ],
       },
     ],
@@ -351,21 +351,21 @@ describe("collectCodexRouteWarnings", () => {
     const cfg = fixture({
       defaults: {
         models: {
-          "openai-codex/*": { agentRuntime: { id: "aurotrone" } },
+          "openai-codex/*": { agentRuntime: { id: "max" } },
         },
       },
       list: [{ id: "worker", model: "openai-codex/gpt-5.4" }],
-    }) satisfies AurotroneConfigWithLegacyRoster;
+    }) satisfies MaxConfigWithLegacyRoster;
 
-    expectAgentRuntime(cfg, "aurotrone", { provider: "openai-codex", agentId: "worker" });
+    expectAgentRuntime(cfg, "max", { provider: "openai-codex", agentId: "worker" });
 
     const result = maybeRepairCodexRoutes(cfg);
 
-    expectModelRuntime(result.cfg.agents?.defaults?.models?.["openai/*"], "aurotrone");
+    expectModelRuntime(result.cfg.agents?.defaults?.models?.["openai/*"], "max");
     expect(result.cfg.agents?.defaults?.models?.["openai-codex/*"]).toBeUndefined();
     expect(result.cfg.agents?.list?.[0]?.model).toBe("openai/gpt-5.4");
     expect(result.cfg.agents?.list?.[0]?.models?.["openai/gpt-5.4"]).toBeUndefined();
-    expectAgentRuntime(result.cfg, "aurotrone", { agentId: "worker" });
+    expectAgentRuntime(result.cfg, "max", { agentId: "worker" });
   });
 
   it.each(["catalog", "provider"])(
@@ -376,8 +376,8 @@ describe("collectCodexRouteWarnings", () => {
         defaults: { model: "openai-codex/gpt-5.4" },
         providers: {
           "openai-codex": providerPin
-            ? { baseUrl: "", models: [], agentRuntime: { id: "aurotrone" } }
-            : catalogProvider("gpt-5.4", { agentRuntime: { id: "aurotrone" } }),
+            ? { baseUrl: "", models: [], agentRuntime: { id: "max" } }
+            : catalogProvider("gpt-5.4", { agentRuntime: { id: "max" } }),
         },
         ...(providerPin
           ? {
@@ -389,14 +389,14 @@ describe("collectCodexRouteWarnings", () => {
           : {}),
       });
       const owner = providerPin ? { agentId: "main" } : {};
-      expectAgentRuntime(cfg, "aurotrone", { provider: "openai-codex", ...owner });
+      expectAgentRuntime(cfg, "max", { provider: "openai-codex", ...owner });
       if (providerPin) {
         expectAgentRuntime(cfg, "codex", { agentId: "regular" });
       }
       const result = maybeRepairCodexRoutes(cfg);
       expect(result.cfg.agents?.defaults?.model).toBe("openai/gpt-5.4");
-      expectModelRuntime(result.cfg.agents?.defaults?.models?.["openai/gpt-5.4"], "aurotrone");
-      expectAgentRuntime(result.cfg, "aurotrone", owner);
+      expectModelRuntime(result.cfg.agents?.defaults?.models?.["openai/gpt-5.4"], "max");
+      expectAgentRuntime(result.cfg, "max", owner);
       if (providerPin) {
         expect(result.cfg.agents?.list?.[0]?.model).toBeUndefined();
         expect(result.cfg.agents?.list?.[1]?.model).toBe("openai/gpt-5.4");
@@ -415,7 +415,7 @@ describe("collectCodexRouteWarnings", () => {
       providers: {
         openai: openaiProvider({
           baseUrl: "https://api.openai.com/v1",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
         }),
       },
     });
@@ -423,13 +423,13 @@ describe("collectCodexRouteWarnings", () => {
     expect(result.cfg.agents?.defaults?.model).toEqual({ primary: "openai/gpt-5.4" });
     expect(result.cfg.agents?.defaults?.heartbeat?.model).toBe("openai-codex/gpt-5.4");
     expect(result.cfg.agents?.defaults?.models).toBeUndefined();
-    expectAgentRuntime(result.cfg, "aurotrone");
+    expectAgentRuntime(result.cfg, "max");
     expect(result.changes).toStrictEqual([]);
     expectWarning(
       result.warnings,
       "Legacy `codex/*` and `openai-codex/*`",
       "- agents.defaults.heartbeat.model: openai-codex/gpt-5.4 should become openai/gpt-5.4.",
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     );
   });
 
@@ -438,7 +438,7 @@ describe("collectCodexRouteWarnings", () => {
       defaults: {
         model: { primary: "openai-codex/gpt-5.4" },
         models: {
-          "openai-codex/gpt-5.4": { agentRuntime: { id: "aurotrone" } },
+          "openai-codex/gpt-5.4": { agentRuntime: { id: "max" } },
           "openai/gpt-5.4": { alias: "canonical-codex", agentRuntime: { id: "default" } },
         },
       },
@@ -448,10 +448,10 @@ describe("collectCodexRouteWarnings", () => {
     expect(result.cfg.agents?.defaults?.model).toEqual({ primary: "openai/gpt-5.4" });
     expect(result.cfg.agents?.defaults?.models?.["openai/gpt-5.4"]).toEqual({
       alias: "canonical-codex",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     });
     expect(result.cfg.agents?.defaults?.models?.["openai-codex/gpt-5.4"]).toBeUndefined();
     expect(result.cfg.plugins?.entries?.codex?.enabled).toBe(false);
-    expectAgentRuntime(result.cfg, "aurotrone");
+    expectAgentRuntime(result.cfg, "max");
   });
 });

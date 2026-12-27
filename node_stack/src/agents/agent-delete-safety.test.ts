@@ -4,17 +4,17 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { assertAgentSessionStoreDeletionSafe } from "./agent-delete-databases.js";
 import { findOverlappingWorkspaceAgentIds, isSharedAuthStoreOwner } from "./agent-delete-safety.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-function sessionConfig(store: string): AurotroneConfig {
+function sessionConfig(store: string): MaxConfig {
   return {
     agents: { ownership: "explicit", entries: { alpha: {}, ops: {} } },
     session: { store },
@@ -24,17 +24,17 @@ function sessionConfig(store: string): AurotroneConfig {
 it.each(["absent", "survivor-owned", "per-agent"])(
   "allows deletion with an %s session store",
   (kind) =>
-    withStateDirEnv("aurotrone-agent-delete-session-owner-", async ({ stateDir }) => {
+    withStateDirEnv("max-agent-delete-session-owner-", async ({ stateDir }) => {
       const sharedPath = path.join(stateDir, "shared.sqlite");
       const cfg = sessionConfig(
         kind === "per-agent"
-          ? path.join(stateDir, "agents", "{agentId}", "agent", "aurotrone-agent.sqlite")
+          ? path.join(stateDir, "agents", "{agentId}", "agent", "max-agent.sqlite")
           : sharedPath,
       );
       if (kind === "survivor-owned") {
-        openAurotroneAgentDatabase({ agentId: "ops", path: sharedPath });
+        openMaxAgentDatabase({ agentId: "ops", path: sharedPath });
       } else if (kind === "per-agent") {
-        openAurotroneAgentDatabase({ agentId: "alpha" });
+        openMaxAgentDatabase({ agentId: "alpha" });
       }
 
       await expect(assertAgentSessionStoreDeletionSafe(cfg, "alpha")).resolves.toBeUndefined();
@@ -42,10 +42,10 @@ it.each(["absent", "survivor-owned", "per-agent"])(
 );
 
 it.each([false, true])("rechecks foreign ownership with an absent registry: %s", (absentRegistry) =>
-  withStateDirEnv("aurotrone-agent-delete-owner-commit-", async ({ stateDir }) => {
+  withStateDirEnv("max-agent-delete-owner-commit-", async ({ stateDir }) => {
     const sharedPath = path.join(stateDir, "shared.sqlite");
     const cfg = sessionConfig(sharedPath);
-    openAurotroneAgentDatabase({ agentId: "ops", path: sharedPath });
+    openMaxAgentDatabase({ agentId: "ops", path: sharedPath });
     const options = absentRegistry ? { path: path.join(stateDir, "absent-state.sqlite") } : {};
     const admission = assertAgentSessionStoreDeletionSafe(cfg, "alpha", options);
     await expect(admission).resolves.toBeUndefined();
@@ -65,11 +65,11 @@ it.each([false, true])("rechecks foreign ownership with an absent registry: %s",
 );
 
 it("refuses a replaced session store after safety admission yields", () =>
-  withStateDirEnv("aurotrone-agent-delete-owner-replacement-", async ({ stateDir }) => {
+  withStateDirEnv("max-agent-delete-owner-replacement-", async ({ stateDir }) => {
     const sharedPath = path.join(stateDir, "shared.sqlite");
     const cfg = sessionConfig(sharedPath);
-    openAurotroneAgentDatabase({ agentId: "ops", path: sharedPath });
-    await closeAurotroneAgentDatabasesAsync();
+    openMaxAgentDatabase({ agentId: "ops", path: sharedPath });
+    await closeMaxAgentDatabasesAsync();
     const pending = assertAgentSessionStoreDeletionSafe(cfg, "alpha");
     const rejected = expect(pending).rejects.toThrow("changed during deletion planning");
     fs.renameSync(sharedPath, `${sharedPath}.captured`);
@@ -77,8 +77,8 @@ it("refuses a replaced session store after safety admission yields", () =>
     await rejected;
   }));
 
-const sharedAuthDbPath = path.join(os.tmpdir(), "shared-auth", "aurotrone-agent.sqlite");
-const otherAgentAuthDbPath = path.join(os.tmpdir(), "other-auth", "aurotrone-agent.sqlite");
+const sharedAuthDbPath = path.join(os.tmpdir(), "shared-auth", "max-agent.sqlite");
+const otherAgentAuthDbPath = path.join(os.tmpdir(), "other-auth", "max-agent.sqlite");
 
 it.each([
   ["legacy-main", sharedAuthDbPath, true],
@@ -90,7 +90,7 @@ it.each([
   ).toBe(expected);
 });
 it("detects another agent behind a dangling workspace symlink", () => {
-  const rootDir = tempDirs.make("aurotrone-agent-delete-alias-");
+  const rootDir = tempDirs.make("max-agent-delete-alias-");
   const workspaceDir = path.join(rootDir, "vanished-workspace");
   const workspaceAliasDir = path.join(rootDir, "workspace-alias");
   fs.symlinkSync(
@@ -98,7 +98,7 @@ it("detects another agent behind a dangling workspace symlink", () => {
     workspaceAliasDir,
     process.platform === "win32" ? "junction" : "dir",
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: {
         alpha: { workspace: workspaceAliasDir },

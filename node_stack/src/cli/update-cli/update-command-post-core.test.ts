@@ -27,16 +27,16 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const pluginUpdate = createPostCorePluginUpdateResult({ status: "ok", changed: true });
 
 afterEach(restoreMocksAndEnvs);
-const withTempDir = () => tempDirs.make("aurotrone-post-core-records-");
+const withTempDir = () => tempDirs.make("max-post-core-records-");
 
 describe("continuePostCoreUpdateInFreshProcess", () => {
   it.runIf(process.platform !== "win32").each([true, false])(
     "waits for a committed child's shutdown before returning its result (cooperative=%s)",
     async (cooperative) => {
-      vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", "stale-version");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL", "beta");
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH", "/tmp/stale-config.json");
-      vi.stubEnv("AUROTRONE_TEST_POST_CORE_UNRELATED", "preserved");
+      vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", "stale-version");
+      vi.stubEnv("MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL", "beta");
+      vi.stubEnv("MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH", "/tmp/stale-config.json");
+      vi.stubEnv("MAX_TEST_POST_CORE_UNRELATED", "preserved");
       const root = withTempDir();
       const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
       const stderr = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
@@ -45,7 +45,7 @@ describe("continuePostCoreUpdateInFreshProcess", () => {
       const argvPath = path.join(root, "argv.json");
       const handoffPath = path.join(root, "handoff-observation.json");
       const pluginInstallRecords: Record<string, PluginInstallRecord> = {
-        demo: { source: "npm", spec: "@aurotrone/demo@1.0.0" },
+        demo: { source: "npm", spec: "@max/demo@1.0.0" },
       };
       const preUpdateConfig = {
         sourceConfig: { gateway: { port: 18789 } },
@@ -70,17 +70,17 @@ process.once("SIGTERM", () => {
 });
 await fs.writeFile(${JSON.stringify(pidPath)}, String(process.pid));
 await fs.writeFile(${JSON.stringify(argvPath)}, JSON.stringify(process.argv.slice(2)));
-const resultDir = path.dirname(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH);
+const resultDir = path.dirname(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH);
 await fs.writeFile(${JSON.stringify(handoffPath)}, JSON.stringify({
   resultDir,
   mode: (await fs.stat(resultDir)).mode & 0o777,
   marker: JSON.parse(await fs.readFile(path.join(resultDir, "handoff.json"), "utf8")),
-  installRecords: await fs.readFile(process.env.AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH, "utf8"),
-  sourceConfig: await fs.readFile(process.env.AUROTRONE_UPDATE_POST_CORE_SOURCE_CONFIG_PATH, "utf8"),
-  compatHostVersion: process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION,
-  requestedChannel: process.env.AUROTRONE_UPDATE_POST_CORE_REQUESTED_CHANNEL ?? null,
+  installRecords: await fs.readFile(process.env.MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH, "utf8"),
+  sourceConfig: await fs.readFile(process.env.MAX_UPDATE_POST_CORE_SOURCE_CONFIG_PATH, "utf8"),
+  compatHostVersion: process.env.MAX_COMPATIBILITY_HOST_VERSION,
+  requestedChannel: process.env.MAX_UPDATE_POST_CORE_REQUESTED_CHANNEL ?? null,
 }));
-await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(pluginUpdate))});
+await fs.writeFile(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(pluginUpdate))});
 `,
       );
 
@@ -205,7 +205,7 @@ describe("readPostCorePluginInstallRecordsFile", () => {
     await fs.writeFile(filePath, raw, "utf-8");
 
     await expect(readPostCorePluginInstallRecordsFile(filePath)).rejects.toThrow(
-      `${reason}: ${filePath}. Run aurotrone doctor to inspect and repair plugin installation state.`,
+      `${reason}: ${filePath}. Run max doctor to inspect and repair plugin installation state.`,
     );
   });
 
@@ -214,7 +214,7 @@ describe("readPostCorePluginInstallRecordsFile", () => {
     const records = createPluginInstallRecordMap<PluginInstallRecord>();
     setPluginInstallRecordMapEntry(records, "__proto__", {
       source: "npm",
-      spec: "@aurotrone/demo@1.0.0",
+      spec: "@max/demo@1.0.0",
       futureMetadata: { retained: true },
     } as PluginInstallRecord);
     await writePostCorePluginInstallRecordsFile(filePath, records);
@@ -259,7 +259,7 @@ describe("shouldResumePostCoreUpdateInFreshProcess", () => {
   const unchangedGitResult = {
     status: "ok" as const,
     mode: "git" as const,
-    root: "/tmp/aurotrone",
+    root: "/tmp/max",
     before: { sha: "abc123", version: "1.2.3" },
     after: { sha: "abc123", version: "1.2.3" },
     steps: [],

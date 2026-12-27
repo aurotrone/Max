@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
   readRuntimeConfig,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { PluginCompatibilityNotice } from "../plugins/status-compatibility.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { runStatusJsonCommand } from "./status-json-command.ts";
@@ -89,7 +89,7 @@ vi.mock("./status-runtime-shared.ts", () => ({
 
 function createScan() {
   return createStatusScanResultFixture({
-    env: { AUROTRONE_STATE_DIR: "/tmp/status-json-runtime-state" },
+    env: { MAX_STATE_DIR: "/tmp/status-json-runtime-state" },
     cfg: { update: { channel: "stable" }, gateway: {} },
     sourceConfig: { gateway: {} },
     summary: { ok: true } as never,
@@ -151,12 +151,12 @@ describe("runStatusJsonCommand", () => {
   it("preserves the complete status JSON schema with optional sections", async () => {
     const scan = createScan();
     const update = {
-      root: "/tmp/aurotrone",
+      root: "/tmp/max",
       installKind: "git",
       packageManager: "npm",
       registry: { latestVersion: "1.2.3" },
       git: {
-        root: "/tmp/aurotrone",
+        root: "/tmp/max",
         sha: null,
         tag: null,
         branch: null,
@@ -184,7 +184,7 @@ describe("runStatusJsonCommand", () => {
     };
     scan.gatewayProbeAuthWarning = "warn";
     scan.configDiagnostics = {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       issues: [{ path: "gateway.port", message: "invalid" }],
     };
     scan.secretDiagnostics = ["diag"];
@@ -257,7 +257,7 @@ describe("runStatusJsonCommand", () => {
       nodeService: { label: "node", installed: true, loadedText: "loaded" },
       agents: { agents: [{ id: "main" }], defaultId: "main" },
       configDiagnostics: {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         issues: [{ path: "gateway.port", message: "invalid" }],
       },
       secretDiagnostics: ["diag"],
@@ -295,12 +295,12 @@ describe("runStatusJsonCommand", () => {
   });
 
   it("publishes full runtime policy before resolving explicit online usage", async () => {
-    const sourceConfig: AurotroneConfig = {
+    const sourceConfig: MaxConfig = {
       plugins: {
         entries: { codex: { enabled: true, config: { appServer: { homeScope: "agent" } } } },
       },
     };
-    const runtimeConfig: AurotroneConfig = { ...sourceConfig, gateway: { port: 18789 } };
+    const runtimeConfig: MaxConfig = { ...sourceConfig, gateway: { port: 18789 } };
     mocks.readConfigFileSnapshot.mockResolvedValueOnce({ runtimeConfig, sourceConfig });
     mocks.resolveStatusUsageSummary.mockImplementationOnce(async () => {
       expect(readRuntimeConfig().plugins).toEqual(sourceConfig.plugins);

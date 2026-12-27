@@ -1,10 +1,10 @@
 import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { SUPPORTED_NODE_VERSIONS } from "../../node-version.mjs";
 import type { GatewayDaemonRuntime } from "../commands/daemon-runtime.js";
-import { resolveBrewAurotronePath } from "../infra/brew.js";
+import { resolveBrewMaxPath } from "../infra/brew.js";
 import {
   GIT_RELEASE_LAUNCHER,
   resolveGitReleaseEntrypointForLauncher,
@@ -28,7 +28,7 @@ type GatewayProgramArgs = {
   workingDirectory?: string;
 };
 
-export const AUROTRONE_WRAPPER_ENV_KEY = "AUROTRONE_WRAPPER";
+export const MAX_WRAPPER_ENV_KEY = "MAX_WRAPPER";
 
 export type PlannedCliEntrypoint = { planned: string };
 
@@ -56,7 +56,7 @@ const canAccessEntrypoint = (candidate: string) =>
   );
 
 function buildNodeInstallEntrypointCandidates(root: string): string[] {
-  return ["aurotrone.mjs", "dist/entry.js", "dist/entry.mjs"].map((entry) => path.join(root, entry));
+  return ["max.mjs", "dist/entry.js", "dist/entry.mjs"].map((entry) => path.join(root, entry));
 }
 
 export function resolveNodeServiceEntrypoint(argv1 = process.argv[1]): Promise<string> {
@@ -78,9 +78,9 @@ async function resolveCliEntrypointPathForService(
   const normalized = path.resolve(argv1);
   const resolvedPath = await fs.realpath(normalized).catch(() => normalized);
   if (resolvedPath.includes(`${path.sep}.pnpm${path.sep}`)) {
-    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
+    const { resolveMaxPackageRoot } = await import("../infra/max-root.js");
     const { resolvePnpmGlobalInstallOwner } = await import("../infra/update-global.js");
-    const packageRoot = await resolveAurotronePackageRoot({ argv1: normalized });
+    const packageRoot = await resolveMaxPackageRoot({ argv1: normalized });
     const owner = packageRoot ? await resolvePnpmGlobalInstallOwner(packageRoot) : null;
     if (
       packageRoot &&
@@ -116,7 +116,7 @@ async function resolveCliEntrypointPathForService(
     }
     if (service === "node") {
       throw new Error(
-        `Cannot find built CLI launcher beside ${normalized}. Reinstall Aurotrone and retry.`,
+        `Cannot find built CLI launcher beside ${normalized}. Reinstall Max and retry.`,
       );
     }
     if (
@@ -178,7 +178,7 @@ function resolveRepoRootForDev(): string {
   return parts.slice(0, srcIndex).join(path.sep);
 }
 
-export async function resolveAurotroneWrapperPath(
+export async function resolveMaxWrapperPath(
   inputPath: string | undefined,
 ): Promise<string | undefined> {
   const trimmed = inputPath?.trim();
@@ -195,7 +195,7 @@ export async function resolveAurotroneWrapperPath(
   } catch (error) {
     const detail = error instanceof Error ? ` (${error.message})` : "";
     throw new Error(
-      `${AUROTRONE_WRAPPER_ENV_KEY} must point to an executable file: ${resolved}${detail}`,
+      `${MAX_WRAPPER_ENV_KEY} must point to an executable file: ${resolved}${detail}`,
       { cause: error },
     );
   }
@@ -212,7 +212,7 @@ async function resolveCliProgramArguments(params: {
   runtimePath?: string;
   wrapperPath?: string;
 }): Promise<GatewayProgramArgs> {
-  const wrapperPath = await resolveAurotroneWrapperPath(params.wrapperPath);
+  const wrapperPath = await resolveMaxWrapperPath(params.wrapperPath);
   if (wrapperPath) {
     return { programArguments: [wrapperPath, ...params.args] };
   }
@@ -227,7 +227,7 @@ async function resolveCliProgramArguments(params: {
   const runtimePath = params.runtimePath;
 
   if (params.runtime === "standalone") {
-    const invocation = resolveAurotroneCliInvocation({
+    const invocation = resolveMaxCliInvocation({
       execPath: runtimePath,
       entryPath: null,
       args: params.args,
@@ -277,7 +277,7 @@ async function resolveCliProgramArguments(params: {
       ...resolveRuntimeArgs(params.runtime),
       typeof params.cliEntrypoint === "object"
         ? cliEntrypointPath
-        : ((await resolveBrewAurotronePath(cliEntrypointPath)) ?? cliEntrypointPath),
+        : ((await resolveBrewMaxPath(cliEntrypointPath)) ?? cliEntrypointPath),
       ...params.args,
     ],
   };

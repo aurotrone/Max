@@ -5,7 +5,7 @@ use floating `main` resolution by default:
 
 ```bash
 gh workflow run maturity-scorecard.yml \
-  --repo aurotrone/aurotrone \
+  --repo max/Max \
   --ref main \
   -f ref=main \
   -f expected_sha='' \
@@ -14,7 +14,7 @@ gh workflow run maturity-scorecard.yml \
 ```
 
 Do not resolve `main` locally and pass that commit as both `ref` and
-`expected_sha` for an ordinary manual generation run. Aurotrone's `main` moves
+`expected_sha` for an ordinary manual generation run. Max's `main` moves
 quickly, so the caller-selected commit can become stale before validation. The
 workflow then correctly rejects publication when the pull request base contains
 newer maturity inputs, and QA never starts.

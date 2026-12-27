@@ -15,7 +15,7 @@ import {
   createChannelIngressDrain,
 } from "../channels/message/ingress-drain.js";
 import { createTestIngressQueue } from "../channels/message/ingress-drain.test-helpers.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
 import {
   createSubagentStopFixture,
   findSubagentSpawnReceipt,
@@ -186,7 +186,7 @@ it("bounds public child Stop while yielded queued-input cleanup remains pending"
         status: 200,
         body: { ok: true, killed: false },
       });
-      const persisted = await executeExistingAurotroneStateRead(
+      const persisted = await executeExistingMaxStateRead(
         { env: state.env },
         { type: "subagents.runs", scope: { kind: "ids", runIds: [child.runId] } },
       );

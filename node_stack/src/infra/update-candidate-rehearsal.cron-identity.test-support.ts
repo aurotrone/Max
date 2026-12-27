@@ -1,11 +1,11 @@
 import { DatabaseSync } from "node:sqlite";
-import { readCronDefaultStoreKeyInDatabase } from "../state/aurotrone-state-db-cron-identity-migration.js";
+import { readCronDefaultStoreKeyInDatabase } from "../state/max-state-db-cron-identity-migration.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 
 async function seedLegacyDatabase() {
   const input = JSON.parse(process.argv[3] ?? "null") as {
@@ -19,9 +19,9 @@ async function seedLegacyDatabase() {
   ) {
     throw new Error("Invalid cron identity seed input");
   }
-  const state = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: input.stateDir } });
+  const state = openMaxStateDatabase({ env: { MAX_STATE_DIR: input.stateDir } });
   const databasePath = state.path;
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   using database = new DatabaseSync(databasePath);
   database.exec(`DELETE FROM config_machine_state WHERE state_key IN
       ('cron.defaultStoreKey', 'state.schema.contentVersion');
@@ -36,12 +36,12 @@ async function seedLegacyDatabase() {
 
 async function runFirstPrivateAdmission() {
   const environment = process.env;
-  const initializationCronDefaultStoreKey = captureAurotroneStateWorkerContext({
+  const initializationCronDefaultStoreKey = captureMaxStateWorkerContext({
     env: environment,
   }).initializationCronDefaultStoreKey;
   try {
     const boundStoreKey = await withStateMigrationBackupForTest({ env: environment }, () => {
-      const state = openAurotroneStateDatabase({ env: environment });
+      const state = openMaxStateDatabase({ env: environment });
       return readCronDefaultStoreKeyInDatabase(state.db);
     });
     process.stdout.write(
@@ -51,7 +51,7 @@ async function runFirstPrivateAdmission() {
       })}\n`,
     );
   } finally {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   }
 }
 

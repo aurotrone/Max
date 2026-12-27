@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as securityRuntime from "aurotrone/plugin-sdk/security-runtime";
+import * as securityRuntime from "max/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { writeImportedSourcePage } from "./source-page-shared.js";
 import { buildSourcePage } from "./source-page.test-helpers.js";
@@ -110,10 +110,10 @@ describe("writeImportedSourcePage", () => {
       if (invalid !== "UTF-8") {
         const note = "DURABLE HUMAN ANNOTATION";
         existing = existing.replace(
-          "<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
+          "<!-- max:human:start -->\n<!-- max:human:end -->",
           invalid === "opening"
-            ? `${note}\n<!-- aurotrone:human:end -->`
-            : `<!-- aurotrone:human:start -->\n${note}`,
+            ? `${note}\n<!-- max:human:end -->`
+            : `<!-- max:human:start -->\n${note}`,
         );
         await fs.writeFile(target, existing, "utf8");
       }
@@ -135,7 +135,7 @@ describe("writeImportedSourcePage", () => {
       ).rejects.toThrow(
         invalid === "UTF-8"
           ? `Imported source file must be valid UTF-8: ${sourcePath}. Restore the source as valid UTF-8 and retry the sync.`
-          : /human Notes.*missing|missing.*human Notes|aurotrone:human:(start|end)/i,
+          : /human Notes.*missing|missing.*human Notes|max:human:(start|end)/i,
       );
       if (invalid === "UTF-8") {
         expect(buildRendered).not.toHaveBeenCalled();

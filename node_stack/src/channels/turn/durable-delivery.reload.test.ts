@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { persistPendingFinalDeliveryMarker } from "../../agents/pending-final-delivery-marker.js";
@@ -8,7 +8,7 @@ import { type ReplyInputLane, setReplyPayloadMetadata } from "../../auto-reply/r
 import { clearPendingFinalDeliveryAfterSuccess } from "../../auto-reply/reply/dispatch-from-config.pending-final.js";
 import { resolvePendingFinalDeliveryCompletion } from "../../auto-reply/reply/pending-final-delivery.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { TelegramAccountConfig } from "../../config/types.telegram.js";
 import * as deliveryAck from "../../infra/outbound/delivery-queue-ack.js";
 import {
@@ -47,12 +47,12 @@ vi.mock("../../utils/sleep.js", async (importOriginal) => ({
   sleep: vi.fn(async () => {}),
 }));
 
-const cfg: AurotroneConfig = { channels: { telegram: { enabled: true } } };
+const cfg: MaxConfig = { channels: { telegram: { enabled: true } } };
 const connectionReset = () => Object.assign(new Error("socket reset"), { code: "ECONNRESET" });
 
 function setConfig(
   registry: Parameters<typeof setPluginRuntimeLoadContext>[0],
-  config: AurotroneConfig,
+  config: MaxConfig,
 ) {
   setPluginRuntimeLoadContext(registry, {
     rawConfig: config,
@@ -71,7 +71,7 @@ async function replacementFixture(options?: {
   missingAdmissionConfig?: boolean;
 }) {
   const retired = new PluginInstance("discord");
-  const registryFor = (pluginId: string, plugin: unknown, config?: AurotroneConfig) =>
+  const registryFor = (pluginId: string, plugin: unknown, config?: MaxConfig) =>
     createTestRegistry([{ pluginId, source: "test", plugin }], config ? { config } : undefined);
   const old = registryFor(
     "discord",
@@ -142,7 +142,7 @@ async function replacementFixture(options?: {
     turn,
     current,
     publication,
-    setConfig: (config: AurotroneConfig) => setConfig(current, config),
+    setConfig: (config: MaxConfig) => setConfig(current, config),
     sendText,
     beforeSendAttempt,
     deliver,
@@ -152,7 +152,7 @@ async function replacementFixture(options?: {
 
 describe("final delivery after plugin replacement", () => {
   const state = installDeliveryQueueTmpDirHooks();
-  beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", state.tmpDir()));
+  beforeEach(() => vi.stubEnv("MAX_STATE_DIR", state.tmpDir()));
   afterEach(() => {
     resetPluginRuntimeStateForTest();
     vi.unstubAllEnvs();
@@ -311,7 +311,7 @@ describe("final delivery after plugin replacement", () => {
     async (source) => {
       const tool = source === "message tool";
       const fixture = await replacementFixture({ sameGeneration: tool });
-      const successorConfig: AurotroneConfig = { ...cfg, logging: { level: "debug" } };
+      const successorConfig: MaxConfig = { ...cfg, logging: { level: "debug" } };
       fixture.setConfig(successorConfig);
       const locator = {
         agentId: "main",
@@ -455,12 +455,12 @@ describe("final delivery after plugin replacement", () => {
 
   it("uses publication settings through prepared views and current policy for delivery", async () => {
     const { request, turn, setConfig: configure, deliver, sendText } = await replacementFixture();
-    const withPrefix = (config: AurotroneConfig) => ({
+    const withPrefix = (config: MaxConfig) => ({
       ...config,
       channels: { telegram: { ...config.channels?.telegram, responsePrefix: "[ACCOUNT]" } },
     });
     request.cfg = withPrefix(cfg);
-    const currentConfig: AurotroneConfig = {
+    const currentConfig: MaxConfig = {
       ...cfg,
       tools: { fs: { workspaceOnly: true } },
     };
@@ -493,8 +493,8 @@ type TelegramDispatchHttpFixture = {
       finalReply: { text: string };
       allowErrors: boolean;
       telegramCfg: TelegramAccountConfig;
-      cfg: AurotroneConfig;
-      onDispatch: (config: AurotroneConfig) => void;
+      cfg: MaxConfig;
+      onDispatch: (config: MaxConfig) => void;
     },
   ) => Promise<unknown>;
 };

@@ -18,16 +18,16 @@ import {
 } from "./update-run-record.js";
 
 export type UpdateRunNoticeKind = "ack" | "parking" | "activating" | "verifying" | "finished";
-const CONVERSATION_FAILED = "Aurotrone couldn’t finish the update.";
-const CONVERSATION_REPAIR_FAILED = "Aurotrone couldn’t finish the repair.";
-const CONVERSATION_ROLLBACK = "The update failed. Aurotrone returned to the previous version.";
-const CONVERSATION_ABANDONED = "Aurotrone marked an earlier interrupted update as handled.";
+const CONVERSATION_FAILED = "Max couldn’t finish the update.";
+const CONVERSATION_REPAIR_FAILED = "Max couldn’t finish the repair.";
+const CONVERSATION_ROLLBACK = "The update failed. Max returned to the previous version.";
+const CONVERSATION_ABANDONED = "Max marked an earlier interrupted update as handled.";
 const CONVERSATION_BUSY = "An earlier update is still blocking this request.";
 const CONVERSATION_NOT_STARTED = "The update didn’t start automatically.";
 const RELATIVE_UPDATES_LABEL = "Check Settings → Updates in the Control UI";
-const CHECK_UPDATES = " Check Settings → Updates in the Aurotrone app.";
+const CHECK_UPDATES = " Check Settings → Updates in the Max app.";
 const CHECK_WITH_OPERATOR = " Ask the Gateway operator to check its update status.";
-const CONVERSATION_NOT_UPDATED = "Aurotrone wasn’t updated.";
+const CONVERSATION_NOT_UPDATED = "Max wasn’t updated.";
 const CONVERSATION_PLUGIN_FAILURE = ", but plugin maintenance didn’t finish.";
 const CONVERSATION_PARTIAL = ", but some update work didn’t finish.";
 const VERSION_TOKEN = "[a-zA-Z0-9][a-zA-Z0-9.+-]{0,127}";
@@ -36,9 +36,9 @@ const DISPLAY_VERSION = new RegExp(`^${VERSION_TOKEN}$`, "u");
 export function renderUpdateAdmissionRefusal(reason: unknown): string | undefined {
   switch (reason) {
     case "host-owned-install":
-      return "The update didn’t start. Update Aurotrone through the app or deployment that manages this installation.";
+      return "The update didn’t start. Update Max through the app or deployment that manages this installation.";
     case "immutable-native-updater-required":
-      return "The update didn’t start. Ask the installation owner to run `aurotrone update` as root on the Gateway host, outside the Gateway service. Without explicitly enabled activation, the command prepares the release but doesn’t switch versions.";
+      return "The update didn’t start. Ask the installation owner to run `max update` as root on the Gateway host, outside the Gateway service. Without explicitly enabled activation, the command prepares the release but doesn’t switch versions.";
     default:
       return undefined;
   }
@@ -48,19 +48,19 @@ export function renderUpdateAdmissionRefusal(reason: unknown): string | undefine
 export function renderUpdateRequestRefusal(reason: string): string {
   switch (reason) {
     case "external-supervisor-update-required":
-      return "The update didn’t start. Use the service that manages this Gateway to update Aurotrone and restart the Gateway.";
+      return "The update didn’t start. Use the service that manages this Gateway to update Max and restart the Gateway.";
     case "restart-unavailable":
-      return "The Gateway can’t restart itself. Ask its operator to stop it, run `aurotrone update` on the Gateway host, and start it again.";
+      return "The Gateway can’t restart itself. Ask its operator to stop it, run `max update` on the Gateway host, and start it again.";
     case "container-image-install":
       return "This Gateway runs in a container. Update its image and redeploy it with the same state and configuration mounts.";
     case "unmanaged-package-install":
-      return "Aurotrone wasn’t updated. Use the installation’s original install method to update it.";
+      return "Max wasn’t updated. Use the installation’s original install method to update it.";
     case "package-update-requires-cli":
-      return "The update didn’t start from chat. Run `aurotrone update` through this installation’s package-manager launcher on the Gateway host.";
+      return "The update didn’t start from chat. Run `max update` through this installation’s package-manager launcher on the Gateway host.";
     case "owner_required":
-      return "Only the Aurotrone owner can start an update from chat. Ask the owner to update Aurotrone.";
+      return "Only the Max owner can start an update from chat. Ask the owner to update Max.";
     case "restart-disabled":
-      return "Updates from chat are disabled. Ask the Gateway operator to update Aurotrone.";
+      return "Updates from chat are disabled. Ask the Gateway operator to update Max.";
     case "update-target-campaign-mismatch":
       return "A scheduled update targets a different commit. Ask the Gateway operator to check the update target.";
     case "update-campaign-applying":
@@ -71,11 +71,11 @@ export function renderUpdateRequestRefusal(reason: string): string {
 }
 
 const CONVERSATION_SKIPPED = new Map<string, string>([
-  ["already-current", "Aurotrone is already up to date."],
-  ["still-starting", "Aurotrone is installed and still starting."],
+  ["already-current", "Max is already up to date."],
+  ["still-starting", "Max is installed and still starting."],
   [
     "gateway-readiness-unverified",
-    "Aurotrone is installed, but Gateway readiness hasn’t been confirmed.",
+    "Max is installed, but Gateway readiness hasn’t been confirmed.",
   ],
   ["managed-service-handoff-already-running", CONVERSATION_BUSY],
   ["managed-service-handoff-unavailable", CONVERSATION_NOT_STARTED],
@@ -84,7 +84,7 @@ const CONVERSATION_SKIPPED = new Map<string, string>([
     "managed-service-handoff-started",
     "The update was handed off, but the result isn’t confirmed yet.",
   ],
-  ["restart-health-pending", "Aurotrone hasn’t confirmed that the Gateway is ready yet."],
+  ["restart-health-pending", "Max hasn’t confirmed that the Gateway is ready yet."],
 ]);
 
 type UpdateRunNoticeOptions = {
@@ -136,16 +136,16 @@ export function renderUpdateRunConversationOutcome(
   const outcome =
     run.status === "succeeded"
       ? repair
-        ? `Aurotrone completed the repair${version ? ` for ${version}` : ""}.`
-        : `Aurotrone updated${version ? ` to ${version}` : ""}.`
+        ? `Max completed the repair${version ? ` for ${version}` : ""}.`
+        : `Max updated${version ? ` to ${version}` : ""}.`
       : (CONVERSATION_SKIPPED.get(run.reason ?? "") ?? CONVERSATION_NOT_UPDATED);
   if (run.status === "skipped" && run.reason === "managed-service-handoff-unavailable") {
     // Render only the supported update command shape, never prose or arbitrary shell arguments.
-    const command = /^aurotrone update(?: --channel ([a-z-]+))?$/u.exec(manualCommand ?? "");
+    const command = /^max update(?: --channel ([a-z-]+))?$/u.exec(manualCommand ?? "");
     const channel = command?.[1];
     if (command && (!channel || normalizeUpdateChannel(channel))) {
       return withDetails(
-        `${outcome} Run \`aurotrone update${channel ? ` --channel ${channel}` : ""}\` in a terminal on the Gateway host to continue.`,
+        `${outcome} Run \`max update${channel ? ` --channel ${channel}` : ""}\` in a terminal on the Gateway host to continue.`,
         "",
       );
     }
@@ -175,7 +175,7 @@ const CONVERSATION_SERVING = new RegExp(
   "u",
 );
 const CONVERSATION_SUCCESS = new RegExp(
-  `^Aurotrone (?:updated(?: to ${VERSION_TOKEN})?|completed the repair(?: for ${VERSION_TOKEN})?)\\.$`,
+  `^Max (?:updated(?: to ${VERSION_TOKEN})?|completed the repair(?: for ${VERSION_TOKEN})?)\\.$`,
   "u",
 );
 
@@ -194,7 +194,7 @@ function isUpdateRunConversationOutcome(text: string): boolean {
     outcome === "A previous update still holds this installation." ||
     (!partial &&
       (outcome === CONVERSATION_ABANDONED ||
-        outcome === "Aurotrone reconciled an abandoned update."))
+        outcome === "Max reconciled an abandoned update."))
   );
 }
 
@@ -218,8 +218,8 @@ export function isUpdateRunTerminalNoticeText(text: string): boolean {
     return true;
   }
   const currentText = text.replace(
-    "\nFor details, open Settings → Updates in the Control UI or run `aurotrone update status` in your terminal.",
-    "\nFor details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.",
+    "\nFor details, open Settings → Updates in the Control UI or run `max update status` in your terminal.",
+    "\nFor details, open Settings → Updates in the Max app or run `max update status` in your terminal.",
   );
   const summaryText = currentText.replace(/\nSettings changed:\n(?:- [^\n]+\n)+/u, "\n");
   const lines = summaryText.split("\n");
@@ -231,7 +231,7 @@ export function isUpdateRunTerminalNoticeText(text: string): boolean {
       (lines.length === 3 && lines[2] === UPDATE_RUN_DETAILS))
   ) {
     const headline = lines[0] ?? "";
-    if (/^⚠️ Aurotrone (?:updated(?: to .+)?|repair completed(?: for .+)?)\.$/u.test(headline)) {
+    if (/^⚠️ Max (?:updated(?: to .+)?|repair completed(?: for .+)?)\.$/u.test(headline)) {
       return true;
     }
     for (const skippedHeadline of SKIPPED_UPDATE_RUN_HEADLINES.values()) {
@@ -239,12 +239,12 @@ export function isUpdateRunTerminalNoticeText(text: string): boolean {
         return true;
       }
     }
-    return headline === "ℹ️ Aurotrone wasn't updated.";
+    return headline === "ℹ️ Max wasn't updated.";
   }
-  if (/^✅ Aurotrone (?:updated(?: to .+)?|repair completed(?: for .+)?)\.$/u.test(lines[0] ?? "")) {
+  if (/^✅ Max (?:updated(?: to .+)?|repair completed(?: for .+)?)\.$/u.test(lines[0] ?? "")) {
     const advice = lines
       .slice(
-        lines[0]?.startsWith("✅ Aurotrone repair completed") &&
+        lines[0]?.startsWith("✅ Max repair completed") &&
           lines[1]?.startsWith("Repaired update: ")
           ? 2
           : 1,
@@ -252,7 +252,7 @@ export function isUpdateRunTerminalNoticeText(text: string): boolean {
       .join("\n");
     return advice.startsWith("Next: ") || advice === UPDATE_RUN_DETAILS;
   }
-  const repairFailure = /^⚠️ Aurotrone (?:repair failed: .+|couldn't finish the repair)\.$/u.test(
+  const repairFailure = /^⚠️ Max (?:repair failed: .+|couldn't finish the repair)\.$/u.test(
     lines[0] ?? "",
   );
   if (
@@ -280,7 +280,7 @@ export function isUpdateRunTerminalNoticeText(text: string): boolean {
       return true;
     }
   }
-  if (summaryText === `ℹ️ Aurotrone abandoned update reconciled.\n${UPDATE_RUN_DETAILS}`) {
+  if (summaryText === `ℹ️ Max abandoned update reconciled.\n${UPDATE_RUN_DETAILS}`) {
     return true;
   }
   return (
@@ -309,10 +309,10 @@ export function renderUpdateRunNotice(
     return null;
   }
   if (kind === "ack") {
-    return "⬆️ Updating Aurotrone… You'll get a message here when it's done.";
+    return "⬆️ Updating Max… You'll get a message here when it's done.";
   }
   if (kind === "activating" || kind === "parking") {
-    return "⏳ Preparing to restart Aurotrone… The update is not complete yet.";
+    return "⏳ Preparing to restart Max… The update is not complete yet.";
   }
-  return "🔁 Checking that Aurotrone is ready…";
+  return "🔁 Checking that Max is ready…";
 }

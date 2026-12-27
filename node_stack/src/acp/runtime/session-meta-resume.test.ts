@@ -3,11 +3,11 @@ import { expect, it, vi } from "vitest";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
-import { migratePortableIdentityColumnsV22 } from "../../state/aurotrone-state-db-schema-v22-columns.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { migratePortableIdentityColumnsV22 } from "../../state/max-state-db-schema-v22-columns.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildAcpDatabaseSessionKey, upsertAcpSessionMetaRow } from "./session-meta-keys.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
 import { readAcpSessionCommand } from "./session-meta-read.worker.js";
@@ -33,7 +33,7 @@ function resume(db: EngineConnection, resumeSessionId: string, backendId?: strin
 
 it("matches migrated string identities using index searches, including malformed and non-string identities", () => {
   using db = new DatabaseSync(":memory:");
-  const schema = extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, "acp_sessions", {
+  const schema = extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, "acp_sessions", {
     endMarker: "CREATE TABLE IF NOT EXISTS acp_replay_sessions",
     includeEndMarker: false,
   });
@@ -82,8 +82,8 @@ it("matches migrated string identities using index searches, including malformed
 });
 
 it("adds resume indexes to populated same-version state without changing canonical rows", () =>
-  withAurotroneTestState({ scenario: "minimal", label: "acp-resume-index" }, async (state) => {
-    const initial = openAurotroneStateDatabase({ env: state.env });
+  withMaxTestState({ scenario: "minimal", label: "acp-resume-index" }, async (state) => {
+    const initial = openMaxStateDatabase({ env: state.env });
     upsertAcpSessionMetaRow(
       initial.db,
       row(
@@ -106,7 +106,7 @@ it("adds resume indexes to populated same-version state without changing canonic
       "DROP INDEX idx_acp_sessions_resume_agent; DROP INDEX idx_acp_sessions_resume_acpx",
     );
     await closeStateDatabaseForTest();
-    const reopened = openAurotroneStateDatabase({ env: state.env });
+    const reopened = openMaxStateDatabase({ env: state.env });
     expect(reopened.db.prepare("SELECT * FROM acp_sessions").all()).toEqual(rows);
     expect(reopened.db.prepare("PRAGMA user_version").get()).toEqual(version);
     expect(

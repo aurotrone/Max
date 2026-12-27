@@ -10,9 +10,9 @@ import {
 } from "../shared/update-outcome.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
+import type { DB } from "../state/max-state-db.generated.js";
 
 export async function noteStaleUpdateRuns(
   options: {
@@ -48,21 +48,21 @@ export async function noteStaleUpdateRuns(
 
 async function recordUpdateHistoryWarning(detail: string): Promise<void> {
   const [
-    { runExistingAurotroneStateWriteTransaction },
+    { runExistingMaxStateWriteTransaction },
     { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync, getNodeSqliteKysely },
     { decodeRun },
     { encodeRun },
     { updateRunLedgerSchema },
     { upsertStep },
   ] = await Promise.all([
-    import("../state/aurotrone-state-db-existing-write.js"),
+    import("../state/max-state-db-existing-write.js"),
     import("../infra/kysely-sync.js"),
     import("../infra/update-run-read.kernel.js"),
     import("../infra/update-run-codec.js"),
     import("../infra/update-run-write.js"),
     import("../infra/update-run-step-upsert.js"),
   ]);
-  runExistingAurotroneStateWriteTransaction(
+  runExistingMaxStateWriteTransaction(
     ({ db }) => {
       const latest = executeSqliteQueryTakeFirstSync(
         db,
@@ -121,7 +121,7 @@ async function inspectStaleUpdateRuns(
     note(sanitizeTerminalText(trial.outcome.reason), "Last Gateway update rollback");
   }
   const discovered = await withArtifactPreservingStateReads(() =>
-    withAurotroneStateDatabaseReadSnapshot(async () => {
+    withMaxStateDatabaseReadSnapshot(async () => {
       let candidate: UpdateRunRecord | undefined;
       if (options.migrateState !== false) {
         try {
@@ -172,7 +172,7 @@ async function inspectStaleUpdateRuns(
         ? "the recorded candidate has not been verified as installed and serving"
         : "the target build was not recorded, so current version equality cannot prove this update completed";
       note(
-        `Update ${run.runId} remains abandoned: ${reason}. Run \`aurotrone update repair\` to repair the installation and reconcile its history.`,
+        `Update ${run.runId} remains abandoned: ${reason}. Run \`max update repair\` to repair the installation and reconcile its history.`,
         "Update history",
       );
     }

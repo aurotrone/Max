@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { projectPreservedCatalogMessageForDisplay } from "../chat/session-catalog-display.js";
 import type {
   SessionActivitySummaryBatchInput,
@@ -12,7 +12,7 @@ import {
   isAssistantTextContentBlockType,
   readAssistantTextBlocksForPhase,
 } from "../shared/chat-message-content.js";
-import { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isTranscriptOnlyMaxAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { sanitizeAssistantPhasedContentBlocks } from "./chat-display-projection.commentary.js";
 import {
   createChatHistoryRecoveryProjection,
@@ -113,8 +113,8 @@ export function selectActivitySummaryBatch(params: {
   const projectRow = (row: Row) => {
     const { event, seq } = row;
     const message = activityMessage(row);
-    if (seq <= lastSeq && isTranscriptOnlyAurotroneAssistantMessage(message)) {
-      const mirror = asOptionalRecord(message?.aurotroneDeliveryMirror);
+    if (seq <= lastSeq && isTranscriptOnlyMaxAssistantMessage(message)) {
+      const mirror = asOptionalRecord(message?.maxDeliveryMirror);
       const id = mirror?.sourceAssistantMessageId ?? asOptionalRecord(event)?.parentId;
       const source = typeof id === "string" ? params.messageById(id) : undefined;
       if (source && source.seq < seq) {
@@ -177,7 +177,7 @@ export function selectActivitySummaryBatch(params: {
       entry = { role: message.role, progress: [] };
       entries.set(seq, entry);
     }
-    if (message.aurotroneStreamFallback) {
+    if (message.maxStreamFallback) {
       entry.progress.push(text);
     } else {
       entry.answer = text;

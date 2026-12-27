@@ -1,5 +1,5 @@
 ---
-summary: "Scaffold, build, validate, and pack an Aurotrone plugin with `aurotrone plugins init`"
+summary: "Scaffold, build, validate, and pack an Max plugin with `max plugins init`"
 title: "Author plugins"
 read_when:
   - You want to scaffold a tool, feature, or provider plugin
@@ -13,24 +13,24 @@ scaffolds they generate.
 ## Author
 
 ```bash
-aurotrone plugins init stock-quotes --name "Stock Quotes"
+max plugins init stock-quotes --name "Stock Quotes"
 cd stock-quotes
 npm run plugin:build
 npm run plugin:validate
 ```
 
 `plugins init` creates a minimal TypeScript tool plugin by default. The first
-argument is the plugin id; `--name` sets the display name. Aurotrone uses the
+argument is the plugin id; `--name` sets the display name. Max uses the
 id for the default output directory and package naming. Scoped tool and provider
-ids keep their npm scope: `@author/tools` creates `@author/aurotrone-plugin-tools`.
+ids keep their npm scope: `@author/tools` creates `@author/max-plugin-tools`.
 Tool scaffolds use
 `defineToolPlugin` and generate `package.json` scripts `plugin:build` and
-`plugin:validate` that build then call `aurotrone plugins build`/`validate`.
+`plugin:validate` that build then call `max plugins build`/`validate`.
 
 All three starters declare [`reload.turnHandover`](/plugins/sdk-runtime#reload-safe-plugins) so running turns can switch versions at the next model step. Remove it before adding in-memory state that later calls in the same turn need. Building an existing plugin does not opt it in.
 
 `plugins build` imports the built entry, reads its static tool metadata, writes
-`aurotrone.plugin.json`, and keeps `package.json`'s `aurotrone.extensions` aligned.
+`max.plugin.json`, and keeps `package.json`'s `max.extensions` aligned.
 `plugins validate` checks that the generated manifest, package metadata, and
 current entry export still agree. Pass `--json` for a machine-readable
 validation result. See [Tool Plugins](/plugins/tool-plugins) for the full
@@ -68,7 +68,7 @@ TypeScript 7.0.2 and set `rootDir` to `src`, keeping the compiled entry at
 Use `--type feature` for a typed backend operation, agent tool, native page,
 and composer replacement. Run `npm install`, `npm run build`, and
 `npm run validate` in the generated project. Its browser source is declared in
-`package.json.aurotrone.controlUi`; `plugins build` writes immutable bundled
+`package.json.max.controlUi`; `plugins build` writes immutable bundled
 assets and their manifest declaration.
 
 Plugin APIs are [experimental](/plugins/sdk-overview#api-stability). The
@@ -77,7 +77,7 @@ there is no Labs opt-in. Existing advanced opt-outs remain honored. See
 [Enable custom plugin UI](/plugins/feature-plugins#enable-custom-plugin-ui).
 
 `plugins validate` and `plugins pack` accept tool and feature entries, and native
-entries whose `aurotrone.plugin.json` is authored by hand (`definePluginEntry`,
+entries whose `max.plugin.json` is authored by hand (`definePluginEntry`,
 `defineChannelPluginEntry`, or a `register(api)` function). Native entries are
 checked without running `register`.
 
@@ -112,7 +112,7 @@ with their existing recovery guidance; rejected builds still exit with status `1
 ### Provider scaffold
 
 ```bash
-aurotrone plugins init acme-models --name "Acme Models" --type provider
+max plugins init acme-models --name "Acme Models" --type provider
 cd acme-models
 npm install
 npm run build
@@ -125,7 +125,7 @@ with API-key auth plumbing, a `npm run validate` script that runs
 `aurohub package validate`, AuroHub package metadata, and a manually
 dispatched GitHub Actions workflow for future trusted publishing via GitHub
 OIDC. Provider scaffolds do not generate skills and do not use
-`aurotrone plugins build`/`validate`; those commands are for the tool
+`max plugins build`/`validate`; those commands are for the tool
 scaffold's generated-metadata path.
 
 For scoped IDs such as `@acme/demo`, the plugin keeps its scoped ID and package

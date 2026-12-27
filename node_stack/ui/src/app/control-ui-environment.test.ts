@@ -19,11 +19,11 @@ import { createApplicationConfigCapability } from "./config.ts";
 import * as documentHead from "./control-ui-document-head.ts";
 
 const root = document.documentElement;
-const bootstrap = { basePath: "", assistantName: "Aurotrone", assistantAvatar: "O" };
+const bootstrap = { basePath: "", assistantName: "Max", assistantAvatar: "O" };
 const edge = { label: "edge", color: "amber" } as const;
 function icon(href: string, type: string) {
   const link = document.head.appendChild(document.createElement("link"));
-  link.id = type === "image/svg+xml" ? "aurotrone-favicon-svg" : "aurotrone-favicon-png";
+  link.id = type === "image/svg+xml" ? "max-favicon-svg" : "max-favicon-png";
   Object.assign(link, { rel: "icon", href, type });
   return link;
 }
@@ -51,7 +51,7 @@ afterEach(() => {
   document.body.replaceChildren();
   documentHead.controlUiDocumentHead().favicons.forEach((link) => link.remove());
   documentHead.initializeControlUiDocumentHead();
-  root.removeAttribute("data-aurotrone-environment");
+  root.removeAttribute("data-max-environment");
   root.style.removeProperty("--control-ui-environment-color");
   root.style.removeProperty("--control-ui-environment-ink");
   root.style.removeProperty("--control-ui-environment-amber");
@@ -62,7 +62,7 @@ afterEach(() => {
 setupSidebarTest();
 
 it("renders and clears environment presentation, including the sidebar badge and avatar ring", async () => {
-  document.title = "Aurotrone Control";
+  document.title = "Max Control";
   const favicon = icon("/favicon.svg", "image/svg+xml");
   const png = icon("/favicon-32.png", "image/png");
   documentHead.initializeControlUiDocumentHead();
@@ -73,14 +73,14 @@ it("renders and clears environment presentation, including the sidebar badge and
     ...createContext(
       createGateway(createTestGatewayClient(async () => ({}))),
       createSessions("main", []),
-      makeBootRoster({ agents: [{ id: "main", name: "Aurotrone" }] }),
+      makeBootRoster({ agents: [{ id: "main", name: "Max" }] }),
     ),
     get config() {
       cardEnvironment();
       return config;
     },
   };
-  const sidebarProps = document.createElement("aurotrone-app-sidebar") as AppSidebarElement;
+  const sidebarProps = document.createElement("max-app-sidebar") as AppSidebarElement;
   sidebarProps.sidebarAgentsMode = "chip";
   const host = new AppSidebarOwner(context, sidebarProps);
   const { container: sidebar } = mountSolid(() => renderSidebarAgentCard(host));
@@ -101,8 +101,8 @@ it("renders and clears environment presentation, including the sidebar badge and
   expect(favicon.href).toContain("data:image/svg+xml,");
   expect(decodeURIComponent(favicon.href)).toContain("#f59e0b");
   expect(png.type).toBe("image/svg+xml");
-  expect(document.title).toBe("Aurotrone Control · edge");
-  expect(root.hasAttribute("data-aurotrone-environment")).toBe(true);
+  expect(document.title).toBe("Max Control · edge");
+  expect(root.hasAttribute("data-max-environment")).toBe(true);
 
   await refresh(config);
   expect(config.current.environment).toBeNull();
@@ -113,8 +113,8 @@ it("renders and clears environment presentation, including the sidebar badge and
   ]);
   expectStyle("--control-ui-environment-color", "");
   expectStyle("--control-ui-environment-ink", "");
-  expect(document.title).toBe("Aurotrone Control");
-  expect(root.hasAttribute("data-aurotrone-environment")).toBe(false);
+  expect(document.title).toBe("Max Control");
+  expect(root.hasAttribute("data-max-environment")).toBe(false);
 });
 
 it("clears seam-only presentation when bootstrap becomes unset", async () => {
@@ -128,13 +128,13 @@ it("clears seam-only presentation when bootstrap becomes unset", async () => {
 });
 
 it("applies public document environment metadata before authenticated bootstrap", async () => {
-  root.setAttribute("data-aurotrone-environment", JSON.stringify({ label: "team", color: "amber" }));
-  document.title = "Aurotrone Control";
+  root.setAttribute("data-max-environment", JSON.stringify({ label: "team", color: "amber" }));
+  document.title = "Max Control";
 
   const config = createApplicationConfigCapability({ resourceBasePath: "" });
   await vi.dynamicImportSettled();
 
   expect(config.current.environment).toEqual({ label: "team", color: "amber" });
   expect(document.querySelector(".control-ui-environment-stripe")).not.toBeNull();
-  expect(document.title).toBe("Aurotrone Control · team");
+  expect(document.title).toBe("Max Control · team");
 });

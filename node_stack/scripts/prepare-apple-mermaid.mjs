@@ -159,7 +159,7 @@ if (cached?.key === key && outputHash && cached.outputHash === outputHash) {
 
 const source = new URL("../apps/shared/mermaid/assets/mermaid/", import.meta.url);
 const resources = new URL(
-  "../apps/shared/AurotroneKit/Sources/AurotroneChatUI/Resources/",
+  "../apps/shared/MaxKit/Sources/MaxChatUI/Resources/",
   import.meta.url,
 );
 const destination = new URL("Mermaid/", resources);

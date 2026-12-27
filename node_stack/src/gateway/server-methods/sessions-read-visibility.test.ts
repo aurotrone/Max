@@ -9,11 +9,11 @@ import {
 import { recordSessionParticipant } from "../../config/sessions/session-accessor.sqlite-participants.native.js";
 import * as sessionHistoryWorkers from "../../config/sessions/session-history-worker-runtime.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -36,8 +36,8 @@ setupGatewaySessionsHandlerTestHarness();
 afterEach(async () => {
   await disposeSessionReadContexts();
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
@@ -69,7 +69,7 @@ test("session-only roles filter people within readable sessions without exposing
   const client = identifiedClient(viewer);
   client.connect.scopes = ["operator.sessions.write"];
   for (const cap of ["view", "none", "write"] as const) {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         roles: {
           default: "limited",
@@ -221,7 +221,7 @@ test.each([
   "keeps the selected unscoped $sessionKey row's owner (transcript=$transcript)",
   async ({ sessionKey, transcript }) => {
     const ownerId = ensureProfileForEmail("aggregate-owner@example.test").id;
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { scope: "global" },
       agents: {
         entries: {
@@ -303,7 +303,7 @@ test.each([
 );
 
 test("a hidden-foreign role cannot discover sessions through search, batch previews, or exact resolve", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         default: "guest",
@@ -383,7 +383,7 @@ test("a hidden-foreign role cannot discover sessions through search, batch previ
 test.each(["research", "ops"] as const)(
   "searches an explicit global row using its selected owner for %s visibility",
   async (viewer) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { scope: "global" },
       agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
       gateway: {
@@ -475,7 +475,7 @@ test("sessions.describe preserves caller roles and sessions.get hides foreign dr
       ),
     ).toBe("inserted");
   }
-  const roleConfig = (others: "none" | "view" | "suggest" | "write"): AurotroneConfig => ({
+  const roleConfig = (others: "none" | "view" | "suggest" | "write"): MaxConfig => ({
     gateway: {
       roles: {
         default: "limited",

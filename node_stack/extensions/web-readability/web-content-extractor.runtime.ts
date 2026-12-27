@@ -1,11 +1,11 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   htmlToMarkdown,
   sanitizeHtml,
   stripInvisibleUnicode,
   type WebContentExtractionRequest,
   type WebContentExtractionResult,
-} from "aurotrone/plugin-sdk/web-content-extractor";
+} from "max/plugin-sdk/web-content-extractor";
 
 const READABILITY_MAX_HTML_CHARS = 1_000_000;
 const READABILITY_MAX_ESTIMATED_NESTING_DEPTH = 3_000;

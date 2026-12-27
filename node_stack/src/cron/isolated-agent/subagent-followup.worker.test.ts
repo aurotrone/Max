@@ -6,11 +6,11 @@ import { clearSubagentRunsReadCacheForTest } from "../../agents/subagents/regist
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import * as stateReads from "../../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { hasUnsettledCronDescendants } from "./run-subagent-registry.runtime.js";
 import { readDescendantSubagentFallbackReply } from "./subagent-followup.js";
 
@@ -18,10 +18,10 @@ const sessionKey = "agent:main:cron:worker-read:run:current";
 
 function withPersistedCronRuns<Args extends unknown[]>(run: (...args: Args) => Promise<void>) {
   return (...args: Args) =>
-    withAurotroneTestState(
-      { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+    withMaxTestState(
+      { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async () => {
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         clearSubagentRunsReadCacheForTest();
         try {
           await run(...args);
@@ -55,10 +55,10 @@ async function withPendingReply(
 ) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const execute = stateReads.executeExistingAurotroneStateRead;
+  const execute = stateReads.executeExistingMaxStateRead;
   let held = false;
   const readSpy = vi
-    .spyOn(stateReads, "executeExistingAurotroneStateRead")
+    .spyOn(stateReads, "executeExistingMaxStateRead")
     .mockImplementation(async (...args) => {
       const result = await execute(...args);
       if (!held && args[1].type === "subagents.sessionList") {
@@ -128,7 +128,7 @@ it.each(["close", "caller cancellation"] as const)(
   "refuses Cron fallback after %s during the worker read",
   withPersistedCronRuns(async (change) => {
     persistChild();
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const work = new AsyncWorkScope();
     await withPendingReply(async (release, pending) => {
       const outcome = pending.catch((error: unknown) => error);
@@ -138,7 +138,7 @@ it.each(["close", "caller cancellation"] as const)(
         release();
         expect(await outcome).toBe(reason);
       } else {
-        const closing = closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
+        const closing = closeMaxStateDatabaseByPathAsync(context.admission.databasePath);
         release();
         await closing;
         expect(await outcome).toMatchObject({

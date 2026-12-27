@@ -2,45 +2,45 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
 import {
   normalizeConfiguredMemoryExtraPaths,
   resolveMemoryHostAgentWorkspaceDir,
   resolveRememberAcrossConversations,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./config-utils.js";
 
 describe("resolveMemoryHostAgentWorkspaceDir", () => {
   it.each([
     { name: "profile alone", stateDir: undefined },
-    { name: "explicit profile state directory", stateDir: "/home/fixture/.aurotrone-work" },
+    { name: "explicit profile state directory", stateDir: "/home/fixture/.max-work" },
   ])("uses the active profile workspace with $name", ({ stateDir }) => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/fixture",
-        AUROTRONE_PROFILE: "work",
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_PROFILE: "work",
+        MAX_STATE_DIR: stateDir,
       }),
-    ).toBe(path.resolve("/home/fixture/.aurotrone-work/workspace"));
+    ).toBe(path.resolve("/home/fixture/.max-work/workspace"));
   });
 
   it("keeps the default agent workspace inside an overridden state directory", () => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/peter",
-        AUROTRONE_STATE_DIR: "/srv/aurotrone-scratch",
+        MAX_STATE_DIR: "/srv/max-scratch",
       }),
-    ).toBe("/srv/aurotrone-scratch/workspace");
+    ).toBe("/srv/max-scratch/workspace");
   });
 
   it("prefers an explicit workspace override to the state directory", () => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/peter",
-        AUROTRONE_STATE_DIR: "/srv/aurotrone-scratch",
-        AUROTRONE_WORKSPACE_DIR: "/srv/aurotrone-workspace",
+        MAX_STATE_DIR: "/srv/max-scratch",
+        MAX_WORKSPACE_DIR: "/srv/max-workspace",
       }),
-    ).toBe("/srv/aurotrone-workspace");
+    ).toBe("/srv/max-workspace");
   });
 
   it("keeps literal $ patterns in home when expanding tilde workspace paths", () => {
@@ -48,7 +48,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
       resolveMemoryHostAgentWorkspaceDir(
         { agents: { entries: { support: { workspace: "~/ws" } } } },
         "support",
-        { HOME: "/home/peter$&mall", AUROTRONE_HOME: "~/oc" },
+        { HOME: "/home/peter$&mall", MAX_HOME: "~/oc" },
       ),
     ).toBe(path.resolve("/home/peter$&mall/oc/ws"));
   });
@@ -66,19 +66,19 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
       workspaceDir: "~/workspace",
       expected: "workspace",
     },
-  ])("expands the $name against AUROTRONE_HOME", ({ stateDir, workspaceDir, expected }) => {
+  ])("expands the $name against MAX_HOME", ({ stateDir, workspaceDir, expected }) => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/fixture",
-        AUROTRONE_HOME: "~/aurotrone-home",
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_WORKSPACE_DIR: workspaceDir,
+        MAX_HOME: "~/max-home",
+        MAX_STATE_DIR: stateDir,
+        MAX_WORKSPACE_DIR: workspaceDir,
       }),
-    ).toBe(path.resolve("/home/fixture/aurotrone-home", expected));
+    ).toBe(path.resolve("/home/fixture/max-home", expected));
   });
 
   it.each([
-    { name: "default workspace", workspace: undefined, expected: ".aurotrone/workspace" },
+    { name: "default workspace", workspace: undefined, expected: ".max/workspace" },
     { name: "configured workspace", workspace: "~/notes", expected: "notes" },
   ])("uses the Termux home for the $name when HOME is unavailable", ({ workspace, expected }) => {
     const homedir = vi.spyOn(os, "homedir").mockReturnValue("/unexpected/os/home");
@@ -101,8 +101,8 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
   });
 
   it.each([
-    { agentId: "main", stateDir: undefined, expected: ".aurotrone/workspace" },
-    { agentId: "support", stateDir: undefined, expected: ".aurotrone/workspace-support" },
+    { agentId: "main", stateDir: undefined, expected: ".max/workspace" },
+    { agentId: "support", stateDir: undefined, expected: ".max/workspace-support" },
     { agentId: "main", stateDir: "~/state", expected: "state/workspace" },
     { agentId: "support", stateDir: "~/state", expected: "state/workspace-support" },
   ])(
@@ -115,10 +115,10 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
             { agents: { entries: { main: {}, support: {} } } },
             agentId,
             {
-              AUROTRONE_HOME: "~/oc",
-              AUROTRONE_STATE_DIR: stateDir,
+              MAX_HOME: "~/oc",
+              MAX_STATE_DIR: stateDir,
               VITEST: "1",
-              AUROTRONE_TEST_FAST: "1",
+              MAX_TEST_FAST: "1",
             },
           ),
         ).toBe(path.resolve("/home/fixture/oc", expected));
@@ -149,9 +149,9 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
             { agents: { entries: { main: {}, support: {} } } },
             agentId,
             {
-              AUROTRONE_HOME: "~/oc",
-              AUROTRONE_STATE_DIR: override === "state" ? absolute : "~/state",
-              AUROTRONE_WORKSPACE_DIR: override === "workspace" ? absolute : undefined,
+              MAX_HOME: "~/oc",
+              MAX_STATE_DIR: override === "state" ? absolute : "~/state",
+              MAX_WORKSPACE_DIR: override === "workspace" ? absolute : undefined,
             },
           ),
         ).toBe(expected);
@@ -163,7 +163,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
   );
 
   it("falls back to cwd when no home source is available", () => {
-    const expected = path.join(process.cwd(), ".aurotrone", "workspace");
+    const expected = path.join(process.cwd(), ".max", "workspace");
     const homedir = vi.spyOn(os, "homedir").mockImplementation(() => {
       throw new Error("fixture home unavailable");
     });
@@ -183,7 +183,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
     });
     try {
       expect(() => resolveMemoryHostAgentWorkspaceDir({}, "main", {})).toThrow(
-        "Unable to resolve an Aurotrone home: set AUROTRONE_HOME, HOME, or USERPROFILE",
+        "Unable to resolve an Max home: set MAX_HOME, HOME, or USERPROFILE",
       );
     } finally {
       cwd.mockRestore();
@@ -193,10 +193,10 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
 
   it("uses canonical workspaces even when only the legacy state directory exists", async () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "memory-host-state-"));
-    const cfg: AurotroneConfig = { agents: { entries: { main: {}, support: {} } } };
+    const cfg: MaxConfig = { agents: { entries: { main: {}, support: {} } } };
     const env = { HOME: home };
-    const legacy = path.join(home, ".aurotrone");
-    const current = path.join(home, ".aurotrone");
+    const legacy = path.join(home, ".max");
+    const current = path.join(home, ".max");
     try {
       await fs.mkdir(legacy);
       expect(resolveMemoryHostAgentWorkspaceDir(cfg, "support", env)).toBe(
@@ -209,7 +209,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
         resolveMemoryHostAgentWorkspaceDir(cfg, "support", {
           ...env,
           VITEST: "1",
-          AUROTRONE_TEST_FAST: "1",
+          MAX_TEST_FAST: "1",
         }),
       ).toBe(path.join(current, "workspace-support"));
       await fs.mkdir(current);
@@ -219,7 +219,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
       expect(
         resolveMemoryHostAgentWorkspaceDir(cfg, "support", {
           ...env,
-          AUROTRONE_STATE_DIR: path.join(home, "override"),
+          MAX_STATE_DIR: path.join(home, "override"),
         }),
       ).toBe(path.join(home, "override", "workspace-support"));
     } finally {
@@ -228,7 +228,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
   });
 
   it("preserves marked legacy default workspace inheritance", () => {
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       agents: {
         list: [{ id: "first" }, { id: "support", default: true }],
         defaults: { workspace: "~/shared" },
@@ -245,7 +245,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
 
   it.each<{
     name: string;
-    agents: NonNullable<AurotroneConfig["agents"]>;
+    agents: NonNullable<MaxConfig["agents"]>;
     expected: Record<string, string>;
   }>([
     {
@@ -267,7 +267,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
       expected: { main: "anonymous", support: "shared/support" },
     },
   ])("preserves $name", ({ agents, expected }) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { ...agents, defaults: { workspace: "~/shared" } },
     };
     for (const [agentId, relativePath] of Object.entries(expected)) {

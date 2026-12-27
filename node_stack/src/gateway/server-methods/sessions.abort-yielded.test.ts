@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import { useChatAbortRegistryFixture } from "./chat.abort-registry.test-support.js";
 import { writeFile } from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { resolveActiveEmbeddedRunOwner } from "../../agents/embedded-agent-runner/runs.js";
@@ -35,8 +35,8 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import { isPathInside } from "../../infra/path-guards.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { listRpcSourceEntries } from "../../sessions/session-controller.rpc-sources.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import { listAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.test-support.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import { listMaxAgentDatabasesForTest } from "../../state/max-agent-db.test-support.js";
 import { persistGatewaySessionLifecycleEvent } from "../session-lifecycle-state.js";
 import { handleChatAbortRequest } from "./chat-abort-handler.js";
 import {
@@ -118,12 +118,12 @@ it.each([
       expectsCompletionMessage: false,
     });
     const database = expectDefined(
-      listAurotroneAgentDatabasesForTest().find(
+      listMaxAgentDatabasesForTest().find(
         (item) => item.agentId === "broken" && isPathInside(fixture.stateDir, item.path),
       ),
       "sibling database",
     );
-    expect(await closeAurotroneAgentDatabaseByPathAsync(database.path, "broken")).toBe(true);
+    expect(await closeMaxAgentDatabaseByPathAsync(database.path, "broken")).toBe(true);
     await writeFile(database.path, "not a SQLite database");
     expect(() =>
       loadExactSessionEntryReadOnly({ storePath: brokenStore, sessionKey: brokenKey }),
@@ -424,12 +424,12 @@ it.each(["replaced", "unreadable"] as const)(
       });
     } else {
       const database = expectDefined(
-        listAurotroneAgentDatabasesForTest().find(
+        listMaxAgentDatabasesForTest().find(
           (item) => item.agentId === agentId && isPathInside(fixture.stateDir, item.path),
         ),
         "deleted agent database",
       );
-      expect(await closeAurotroneAgentDatabaseByPathAsync(database.path, agentId)).toBe(true);
+      expect(await closeMaxAgentDatabaseByPathAsync(database.path, agentId)).toBe(true);
       await writeFile(database.path, "not a SQLite database");
     }
     const respond = vi.fn();

@@ -1,8 +1,8 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { TranscriptDisplayPosition } from "../chat/transcript-display-position.js";
 import type { PendingTurnBoundary } from "../config/sessions/session-history-types.js";
 import { readSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import { isPendingAssistantError } from "./chat-display-projection.core.js";
 import {
   createCurrentUserProfileMessageProjector,
@@ -13,7 +13,7 @@ import { readChatHistoryReplyMessageId } from "./chat-history-reply-messages.js"
 import { isSilentChatTurnEnd } from "./chat-turn-visibility.js";
 import { resolveCurrentUserProfileDisplay } from "./current-user-profile-display.js";
 import {
-  attachAurotroneTranscriptMeta,
+  attachMaxTranscriptMeta,
   readTranscriptMessageIdempotencyKey,
 } from "./session-transcript-entry-message.js";
 import type { SubagentCoordinationDisplayResolver } from "./session-transcript-read.types.js";
@@ -24,8 +24,8 @@ export type SessionMessageProjectionState = {
 };
 
 function readTranscriptMessageSenderIsOwner(message: unknown): boolean | undefined {
-  const aurotrone = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
-  const value = aurotrone?.senderIsOwner;
+  const max = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
+  const value = max?.senderIsOwner;
   return typeof value === "boolean" ? value : undefined;
 }
 
@@ -56,7 +56,7 @@ export function projectSessionMessagePayload(params: {
   const idempotencyKey = readTranscriptMessageIdempotencyKey(params.message);
   const senderIsOwner = readTranscriptMessageSenderIsOwner(params.message);
   const messageRunId = readSessionTranscriptRunId(params.message) ?? params.runId;
-  const rawMessage = attachAurotroneTranscriptMeta(params.message, {
+  const rawMessage = attachMaxTranscriptMeta(params.message, {
     ...(messageRunId ? { runId: messageRunId } : {}),
     transcriptPosition: params.transcriptPosition,
     ...(params.messageId ? { id: params.messageId } : {}),
@@ -78,7 +78,7 @@ export function projectSessionMessagePayload(params: {
   if (
     (historyProjection && historyProjection.messages.length > 1) ||
     historyProjection?.messages.some(
-      (message) => asOptionalRecord(message.aurotroneStreamFallback)?.source === "segment",
+      (message) => asOptionalRecord(message.maxStreamFallback)?.source === "segment",
     )
   ) {
     return {
@@ -131,9 +131,9 @@ export function projectSessionMessagePayload(params: {
   if (
     readChatHistoryReplyMessageId(message) ||
     (messageRunId &&
-      isAurotroneDeliveryMirrorAssistantMessage(rawMessage) &&
+      isMaxDeliveryMirrorAssistantMessage(rawMessage) &&
       (params.sessionSnapshot?.hasActiveRun !== true ||
-        asOptionalRecord(message.aurotroneDeliveryMirror)?.final !== false))
+        asOptionalRecord(message.maxDeliveryMirror)?.final !== false))
   ) {
     return { projectionState, requiresHistoryReset: true };
   }

@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect } from "vitest";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import type { CronJobCreate } from "../../../src/cron/types.js";
 
 export async function createAccountOwnedScheduledJob(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   gatewayPort: number;
   agentId: string;
   accountId: string;

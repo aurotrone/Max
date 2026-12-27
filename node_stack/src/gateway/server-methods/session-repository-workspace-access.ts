@@ -11,7 +11,7 @@ import {
   captureSessionTarget,
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import {
@@ -109,7 +109,7 @@ export function deviceFolderFileUrlPath(
 export class DeviceFolderLiteralNameError extends Error {
   constructor(name: string, marker: keyof typeof LITERAL_NAME_REMEDIES = "@") {
     super(
-      `The device opened a different ${marker === "\\" ? "folder" : "file"} than ${name}. Update Aurotrone on the device, or ${LITERAL_NAME_REMEDIES[marker]}.`,
+      `The device opened a different ${marker === "\\" ? "folder" : "file"} than ${name}. Update Max on the device, or ${LITERAL_NAME_REMEDIES[marker]}.`,
     );
   }
 }
@@ -490,7 +490,7 @@ export async function resolveRepositoryWorkspaceAccess(
             sessionKey: loaded.canonicalKey,
             acquiring: true,
           });
-          unregister = registerAurotroneAgentDatabaseAsyncResource({
+          unregister = registerMaxAgentDatabaseAsyncResource({
             ...database,
             revoke: release,
             close: async () => release(),

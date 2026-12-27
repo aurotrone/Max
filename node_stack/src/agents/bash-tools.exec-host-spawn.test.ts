@@ -29,7 +29,7 @@ it.skipIf(process.platform === "win32")(
     vi.mocked(maybeWrapCommandWithShellSnapshot).mockImplementation(
       actual.maybeWrapCommandWithShellSnapshot,
     );
-    const home = tempDirs.make("aurotrone-snapshot-priority-");
+    const home = tempDirs.make("max-snapshot-priority-");
     const bin = path.join(home, "bin");
     fs.mkdirSync(bin);
     fs.writeFileSync(
@@ -39,8 +39,8 @@ it.skipIf(process.platform === "win32")(
     );
     fs.writeFileSync(path.join(home, ".bashrc"), 'eval "$(snapshot-hook)"\n');
     vi.stubEnv("HOME", home);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "1");
+    vi.stubEnv("MAX_STATE_DIR", path.join(home, "state"));
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "1");
     vi.stubEnv("PATH", bin + path.delimiter + process.env.PATH);
     const prepared = await prepareHostExecSpawn({
       command: "snapshot_hook_ready",
@@ -85,9 +85,9 @@ it.skipIf(Boolean(process.versions.bun))(
       expect(prepared.argv).toEqual([
         "/bin/bash",
         "-c",
-        'eval "unset AUROTRONE_EXEC_SCRIPT; ${AUROTRONE_EXEC_SCRIPT}"',
+        'eval "unset MAX_EXEC_SCRIPT; ${MAX_EXEC_SCRIPT}"',
       ]);
-      expect(prepared.env.AUROTRONE_EXEC_SCRIPT).toBe("printf synthetic");
+      expect(prepared.env.MAX_EXEC_SCRIPT).toBe("printf synthetic");
       expect(getMainThreadTaskName()).toBeUndefined();
       expect(monitor.drain().stalls).toContainEqual(
         expect.objectContaining({ task: "exec:spawn-prepare", elapsedMs: 1_200 }),

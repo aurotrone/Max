@@ -39,7 +39,7 @@ import {
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import type { ReplyOperation } from "../../sessions/session-controller.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { runMemoryFlushIfNeeded as runMemoryFlushIfNeededRaw } from "./agent-runner-memory.js";
 import {
   compactionConfig,
@@ -174,12 +174,12 @@ describe("runMemoryFlushIfNeeded", () => {
   }
 
   beforeAll(async () => {
-    // aurotrone-temp-dir: allow removal must await the agent database drain below
-    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-memory-unit-"));
+    // max-temp-dir: allow removal must await the agent database drain below
+    suiteRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-memory-unit-"));
   });
 
   afterAll(async () => {
-    await closeAurotroneAgentDatabasesAsync(suiteRoot);
+    await closeMaxAgentDatabasesAsync(suiteRoot);
     await fs.rm(suiteRoot, { recursive: true, force: true });
   });
 
@@ -231,9 +231,9 @@ describe("runMemoryFlushIfNeeded", () => {
 
   it.each([
     ["anthropic", undefined, undefined],
-    ["anthropic", "aurotrone", undefined],
+    ["anthropic", "max", undefined],
     ["acp-antigravity", undefined, "acp-antigravity"],
-    ["acp-antigravity", "aurotrone", undefined],
+    ["acp-antigravity", "max", undefined],
     ["acp-antigravity", "acp-antigravity", "acp-antigravity"],
   ] as const)(
     "selects a private flush on %s with explicit override %s and pin %s",

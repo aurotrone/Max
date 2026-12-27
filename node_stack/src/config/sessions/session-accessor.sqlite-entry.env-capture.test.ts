@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { patchSessionEntryCore } from "./session-accessor.sqlite-entry.js";
@@ -40,25 +40,25 @@ vi.mock("node:sqlite", () => ({
   },
 }));
 // mock-isolation: A native write must fail instead of opening the fixture's synthetic store.
-vi.mock("../../state/aurotrone-agent-db-transaction.js", () => ({
-  runAurotroneAgentWriteWithYieldingAdmission: () => {
+vi.mock("../../state/max-agent-db-transaction.js", () => ({
+  runMaxAgentWriteWithYieldingAdmission: () => {
     throw new Error("native entry writes are outside this worker environment-capture test");
   },
 }));
 // mock-isolation: Synthetic platform paths must never acquire real database owners.
-vi.mock("../../state/aurotrone-agent-db.js", () => ({
-  getAurotroneAgentDatabaseIfOpen: () => undefined,
-  isIncognitoAurotroneAgentSqlitePath: () => false,
-  resolveAurotroneAgentSqlitePath: (options: AurotroneAgentDatabaseOptions) =>
-    options.path ?? `${options.env?.AUROTRONE_STATE_DIR}/${options.agentId}.sqlite`,
+vi.mock("../../state/max-agent-db.js", () => ({
+  getMaxAgentDatabaseIfOpen: () => undefined,
+  isIncognitoMaxAgentSqlitePath: () => false,
+  resolveMaxAgentSqlitePath: (options: MaxAgentDatabaseOptions) =>
+    options.path ?? `${options.env?.MAX_STATE_DIR}/${options.agentId}.sqlite`,
 }));
 // mock-isolation: The capture producer reaches the worker boundary without acquiring real leases.
-vi.mock("../../state/aurotrone-agent-execution.js", () => ({
-  captureAurotroneAgentDatabaseExecution: () => ({ release: async () => {} }),
-  supportsAurotroneAgentDatabaseExecution: () => true,
+vi.mock("../../state/max-agent-execution.js", () => ({
+  captureMaxAgentDatabaseExecution: () => ({ release: async () => {} }),
+  supportsMaxAgentDatabaseExecution: () => true,
 }));
 vi.mock("../future-version-guard.js", () => ({
-  ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV: "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
+  ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV: "MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
 }));
 vi.mock("../paths.js", async () => ({
   resolveStateDir: (await import("../state-dir.js")).resolveStateDir,
@@ -90,15 +90,15 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const mixedCase = { key: "Aurotrone_State_Dir", readonlyKey: "Aurotrone_Config_Readonly" };
+const mixedCase = { key: "Max_State_Dir", readonlyKey: "Max_Config_Readonly" };
 
 it.each([
   { platform: "win32", ...mixedCase, input: "plain" },
   { platform: "win32", ...mixedCase, input: "precloned" },
   {
     platform: "linux",
-    key: "AUROTRONE_STATE_DIR",
-    readonlyKey: "AUROTRONE_CONFIG_READONLY",
+    key: "MAX_STATE_DIR",
+    readonlyKey: "MAX_CONFIG_READONLY",
     input: "plain",
   },
   { platform: "linux", ...mixedCase, input: "plain" },
@@ -110,12 +110,12 @@ it.each([
       [fixture.key]: root,
       [fixture.readonlyKey]: "1",
       HOME: home,
-      AUROTRONE_TEST_FAST: "1",
+      MAX_TEST_FAST: "1",
     };
     const env = fixture.input === "precloned" ? cloneEnvWithPlatformSemantics(rawEnv) : rawEnv;
     const scope = { agentId: "main", sessionKey: "agent:main:capture", env };
-    const caseSensitiveMiss = fixture.platform === "linux" && fixture.key !== "AUROTRONE_STATE_DIR";
-    const expectedRoot = caseSensitiveMiss ? path.join(home, ".aurotrone") : root;
+    const caseSensitiveMiss = fixture.platform === "linux" && fixture.key !== "MAX_STATE_DIR";
+    const expectedRoot = caseSensitiveMiss ? path.join(home, ".max") : root;
     const expectedReadonly = caseSensitiveMiss ? undefined : "1";
     const ready = createDeferredCore();
     boundary.ready = ready.promise;
@@ -127,22 +127,22 @@ it.each([
     try {
       const queued = boundary.queue.mock.calls[0]?.[0];
       expect(queued?.path).toBe(`${expectedRoot}/main.sqlite`);
-      expect(queued?.env?.AUROTRONE_STATE_DIR).toBe(expectedRoot);
-      expect(queued?.env?.AUROTRONE_CONFIG_READONLY).toBe(expectedReadonly);
+      expect(queued?.env?.MAX_STATE_DIR).toBe(expectedRoot);
+      expect(queued?.env?.MAX_CONFIG_READONLY).toBe(expectedReadonly);
       expect(env[fixture.key]).toBe(root);
       expect(Object.keys(env)).toEqual(Object.keys(rawEnv));
       expect(update).not.toHaveBeenCalled();
       expect(boundary.worker).not.toHaveBeenCalled();
       env[fixture.key] = "/synthetic/changed";
       env[fixture.readonlyKey] = "0";
-      scope.env = { AUROTRONE_STATE_DIR: "/synthetic/replaced" };
+      scope.env = { MAX_STATE_DIR: "/synthetic/replaced" };
       ready.resolve();
       await expect(write).resolves.toMatchObject({ sessionId: "session", label: "captured" });
       expect(boundary.worker).toHaveBeenCalledOnce();
       const committed = boundary.worker.mock.calls[0]?.[0].database;
       expect(committed?.path).toBe(`${expectedRoot}/main.sqlite`);
-      expect(committed?.env?.AUROTRONE_STATE_DIR).toBe(expectedRoot);
-      expect(committed?.env?.AUROTRONE_CONFIG_READONLY).toBe(expectedReadonly);
+      expect(committed?.env?.MAX_STATE_DIR).toBe(expectedRoot);
+      expect(committed?.env?.MAX_CONFIG_READONLY).toBe(expectedReadonly);
       expect(committed?.env).toBe(queued?.env);
       expect(boundary.maintain.mock.calls[0]?.[0].scope.env).toBe(queued?.env);
       expect(boundary.history.mock.calls[0]?.[0].env).toBe(queued?.env);

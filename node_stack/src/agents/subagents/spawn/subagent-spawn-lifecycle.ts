@@ -1,6 +1,6 @@
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { SubagentLifecycleHookRunner } from "../../../plugins/hooks.js";
 import { recordSessionCreated } from "../../../sessions/session-created.js";
 import { recordSessionParticipantBestEffort } from "../../../sessions/session-participant-recording.js";
@@ -9,7 +9,7 @@ import type { DeliveryContext } from "../../../utils/delivery-context.types.js";
 import type { SpawnSubagentMode } from "./subagent-spawn.types.js";
 
 export async function recordSubagentSessionSetup(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   childEntry?: SessionEntry;
   childSessionKey: string;
   childRunId: string;

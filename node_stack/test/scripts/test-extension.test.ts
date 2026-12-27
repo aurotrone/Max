@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { bundledPluginRoot } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledPluginRoot } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { parseCLI } from "vitest/node";
 import {
@@ -27,7 +27,7 @@ import {
   resolveExtensionTestPlan,
 } from "../../scripts/lib/extension-test-plan.mts";
 import { relativizeExtensionVitestArgs } from "../../scripts/lib/extension-vitest-paths.mts";
-import bunPin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
+import bunPin from "../../scripts/lib/max-bun.json" with { type: "json" };
 import type { VitestBatchRunParams } from "../../scripts/lib/vitest-batch-runner.mts";
 import {
   prepareVitestRuntime,
@@ -129,7 +129,7 @@ function controlledBatch() {
     });
   });
   const runPromise = runExtensionBatchPlan(concurrentPlan(), {
-    env: { AUROTRONE_EXTENSION_BATCH_PARALLEL: "2" },
+    env: { MAX_EXTENSION_BATCH_PARALLEL: "2" },
     runGroup,
     vitestArgs: ["--reporter=dot"],
   });
@@ -209,7 +209,7 @@ it("splits the IRC batch between persistence and channel owners without double c
 });
 
 posixIt("preserves newline and leading-space tokens in the tracked Git inventory", () => {
-  const root = tempDirs.make("aurotrone-extension-git-paths-");
+  const root = tempDirs.make("max-extension-git-paths-");
   const trackedPaths = [" extensions/example.test.ts", "extensions/example\npath.test.ts"];
   expect(spawnSync("git", ["init", "-q", "--initial-branch=main"], { cwd: root }).status).toBe(0);
   for (const trackedPath of trackedPaths) {
@@ -262,7 +262,7 @@ it("maps only exact tracked extension paths without reading extension directorie
 
 it("can fail safe to all extensions when the base revision is unavailable", () => {
   const extensionIds = listChangedExtensionIds({
-    base: "refs/heads/aurotrone-test-missing-base",
+    base: "refs/heads/max-test-missing-base",
     unavailableBaseBehavior: "all",
   });
 
@@ -339,7 +339,7 @@ it.each([0, 7])("runs bounded parallel groups and stops admission after exit %s"
     return;
   }
   const cachePaths = runGroup.mock.calls.map(([params]) =>
-    params.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH?.replaceAll("\\", "/"),
+    params.env?.MAX_VITEST_FS_MODULE_CACHE_PATH?.replaceAll("\\", "/"),
   );
   expect(new Set(cachePaths).size).toBe(3);
   expect(
@@ -350,14 +350,14 @@ it.each([0, 7])("runs bounded parallel groups and stops admission after exit %s"
 });
 
 posixIt("shares workers and reports both native batch outcomes", () => {
-  const root = realpathSync(tempDirs.make("aurotrone-batch-evidence-"));
+  const root = realpathSync(tempDirs.make("max-batch-evidence-"));
   const files = scriptFiles(root);
   files.linkModules();
   mkdirSync(path.join(root, "test"));
   const config = path.join(root, "vitest.config.mjs");
   writeFileSync(
     config,
-    `console.log("worker generation:", process[Symbol.for("aurotrone.vitest.compiled-subprocess-descriptor")].directory);
+    `console.log("worker generation:", process[Symbol.for("max.vitest.compiled-subprocess-descriptor")].directory);
 export default {root:${JSON.stringify(root)},test:{include:["test/*.test.mjs"],pool:"forks",maxWorkers:1,fileParallelism:false,fsModuleCache:false}};`,
   );
   for (const [name, body] of [
@@ -396,10 +396,10 @@ export default {root:${JSON.stringify(root)},test:{include:["test/*.test.mjs"],p
       encoding: "utf8",
       env: cleanRunnerEnv({
         CI: "1",
-        AUROTRONE_CI_TEST_RUNTIME: "node",
-        AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all",
-        AUROTRONE_EXTENSION_BATCH_PARALLEL: "1",
-        AUROTRONE_VITEST_MAX_WORKERS: "1",
+        MAX_CI_TEST_RUNTIME: "node",
+        MAX_CI_TEST_RUNTIME_POLICY: "dual-all",
+        MAX_EXTENSION_BATCH_PARALLEL: "1",
+        MAX_VITEST_MAX_WORKERS: "1",
       }),
     },
   );
@@ -429,8 +429,8 @@ export default {root:${JSON.stringify(root)},test:{include:["test/*.test.mjs"],p
 it("rejects malformed extension batch parallelism", () => {
   for (const value of ["nope", "2x", "0"]) {
     expect(() =>
-      resolveExtensionBatchParallelism(3, { AUROTRONE_EXTENSION_BATCH_PARALLEL: value }),
-    ).toThrow("AUROTRONE_EXTENSION_BATCH_PARALLEL must be a positive integer");
+      resolveExtensionBatchParallelism(3, { MAX_EXTENSION_BATCH_PARALLEL: value }),
+    ).toThrow("MAX_EXTENSION_BATCH_PARALLEL must be a positive integer");
   }
 });
 
@@ -459,7 +459,7 @@ it.each([
 ])(
   "runs installed Vitest without pnpm (pool: $pool, Maglev: $enableMaglev, owner-authorized real home: $realHomeReplay)",
   ({ enableMaglev, realHomeReplay, pool }) => {
-    const root = realpathSync(tempDirs.make("aurotrone-test-extension-native-"));
+    const root = realpathSync(tempDirs.make("max-test-extension-native-"));
     const files = scriptFiles(root);
     const home = path.join(root, "home");
     const bin = path.join(root, "bin");
@@ -515,7 +515,7 @@ export default {root:${JSON.stringify(root)},cacheDir:${JSON.stringify(path.join
     } satisfies VitestBatchRunParams;
     writeFileSync(
       entry,
-      `import {runVitestBatch} from ${JSON.stringify(path.join(process.cwd(), "scripts/lib/vitest-batch-runner.mts"))};process.exitCode=await runVitestBatch({...${JSON.stringify(params)},env:{...process.env,AUROTRONE_VITEST_ENABLE_MAGLEV:${JSON.stringify(enableMaglev ? "1" : "")}}});`,
+      `import {runVitestBatch} from ${JSON.stringify(path.join(process.cwd(), "scripts/lib/vitest-batch-runner.mts"))};process.exitCode=await runVitestBatch({...${JSON.stringify(params)},env:{...process.env,MAX_VITEST_ENABLE_MAGLEV:${JSON.stringify(enableMaglev ? "1" : "")}}});`,
     );
     const result = spawnSync(
       process.execPath,
@@ -525,11 +525,11 @@ export default {root:${JSON.stringify(root)},cacheDir:${JSON.stringify(path.join
         encoding: "utf8",
         env: {
           PATH: bin,
-          AUROTRONE_VITEST_RUNTIME: runtime,
+          MAX_VITEST_RUNTIME: runtime,
           HOME: home,
           USERPROFILE: home,
-          AUROTRONE_LIVE_TEST: realHomeReplay ? "1" : "0",
-          AUROTRONE_LIVE_USE_REAL_HOME: realHomeReplay ? "1" : "0",
+          MAX_LIVE_TEST: realHomeReplay ? "1" : "0",
+          MAX_LIVE_USE_REAL_HOME: realHomeReplay ? "1" : "0",
           TMPDIR: root,
           TMP: root,
           TEMP: root,
@@ -593,7 +593,7 @@ posixIt(
   "preserves wrapper termination when native Vitest exits cleanly after SIGTERM",
   ({ signal }) =>
     fixture.run(async () => {
-      const root = tempDirs.make("aurotrone-test-extension-signal-");
+      const root = tempDirs.make("max-test-extension-signal-");
       const config = path.join(root, "vitest.config.mjs");
       const entry = path.join(root, "batch.mts");
       const childPidPath = path.join(root, "child.pid");
@@ -716,14 +716,14 @@ it.each([
   vi.mocked(prepareVitestRuntime).mockClear();
   const result = await runExtensionBatchPlan(concurrentPlan(), {
     env: {
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: row.policy,
-      AUROTRONE_VITEST_RUNTIME: "bun",
-      AUROTRONE_EXTENSION_BATCH_PARALLEL: row.nodeCode === 7 ? "1" : "2",
+      MAX_CI_TEST_RUNTIME_POLICY: row.policy,
+      MAX_VITEST_RUNTIME: "bun",
+      MAX_EXTENSION_BATCH_PARALLEL: row.nodeCode === 7 ? "1" : "2",
     },
     vitestArgs: args,
     runGroup: async (invocation) => {
       calls.push(invocation);
-      const bun = invocation.env?.AUROTRONE_VITEST_RUNTIME === "bun";
+      const bun = invocation.env?.MAX_VITEST_RUNTIME === "bun";
       if (bun && row.policy === "dual-all") {
         expect(completedNode).toBe(3);
       }
@@ -735,8 +735,8 @@ it.each([
     },
   });
   expect(result).toBe(row.nodeCode || row.bunCode);
-  const node = calls.filter((call) => call.env?.AUROTRONE_VITEST_RUNTIME === "node");
-  const bun = calls.filter((call) => call.env?.AUROTRONE_VITEST_RUNTIME === "bun");
+  const node = calls.filter((call) => call.env?.MAX_VITEST_RUNTIME === "node");
+  const bun = calls.filter((call) => call.env?.MAX_VITEST_RUNTIME === "bun");
   expect(node.map((call) => call.config)).toEqual(
     row.policy === "bun-all" ? [] : row.nodeCode === 7 ? ["light"] : ["heavy", "middle", "light"],
   );
@@ -744,19 +744,19 @@ it.each([
     row.nodeCode === 7 ? [] : ["heavy", "middle", "light"],
   );
   for (const call of bun) {
-    expect(call.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).toMatch(/-bun$/u);
+    expect(call.env?.MAX_VITEST_FS_MODULE_CACHE_PATH).toMatch(/-bun$/u);
     expect(call.args.slice(-args.length)).toEqual(args);
     const sameOwner = node.find((entry) => entry.config === call.config);
     if (sameOwner) {
       expect(call.targets).toEqual(sameOwner.targets);
-      expect(call.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH).not.toBe(
-        sameOwner.env?.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH,
+      expect(call.env?.MAX_VITEST_FS_MODULE_CACHE_PATH).not.toBe(
+        sameOwner.env?.MAX_VITEST_FS_MODULE_CACHE_PATH,
       );
     }
   }
   expect(prepareVitestRuntime).toHaveBeenCalledOnce();
   expect(vi.mocked(prepareVitestRuntime).mock.calls[0]?.[1]).toMatchObject({
-    AUROTRONE_VITEST_RUNTIME: "node",
+    MAX_VITEST_RUNTIME: "node",
   });
 });
 
@@ -772,19 +772,19 @@ it.each([
     vi.mocked(prepareVitestRuntime).mockClear();
     expect(
       await runExtensionBatchPlan(concurrentPlan(), {
-        env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: policy, AUROTRONE_CI_TEST_RUNTIME: runtime },
+        env: { MAX_CI_TEST_RUNTIME_POLICY: policy, MAX_CI_TEST_RUNTIME: runtime },
         runGroup,
       }),
     ).toBe(0);
     expect(runGroup).toHaveBeenCalledTimes(expectedCalls);
     for (const [invocation] of runGroup.mock.calls) {
-      expect(invocation.env?.AUROTRONE_VITEST_RUNTIME).toBe(runtime);
+      expect(invocation.env?.MAX_VITEST_RUNTIME).toBe(runtime);
     }
     if (expectedCalls === 0) {
       expect(prepareVitestRuntime).not.toHaveBeenCalled();
     } else {
       expect(prepareVitestRuntime).toHaveBeenCalledOnce();
-      expect(vi.mocked(prepareVitestRuntime).mock.calls[0]?.[1]?.AUROTRONE_VITEST_RUNTIME).toBe(
+      expect(vi.mocked(prepareVitestRuntime).mock.calls[0]?.[1]?.MAX_VITEST_RUNTIME).toBe(
         runtime,
       );
     }
@@ -804,7 +804,7 @@ it("preserves Codex process bounds with release options", async () => {
 
   const { result, runGroup } = await runSelectedExtensions(["codex"], {
     vitestArgs: ["--retry", "1", `--exclude=${excluded}`],
-    env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" },
+    env: { MAX_CI_TEST_RUNTIME_POLICY: "node" },
   });
 
   expect(result).toBe(0);
@@ -839,7 +839,7 @@ it("runs every Matrix process chunk after an earlier chunk fails", async () => {
 
   const result = await runExtensionBatchPlan(
     resolveExtensionBatchPlan({ cwd: process.cwd(), extensionIds: ["matrix"] }),
-    { runGroup, env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" } },
+    { runGroup, env: { MAX_CI_TEST_RUNTIME_POLICY: "node" } },
   );
 
   expect(result).toBe(1);
@@ -849,7 +849,7 @@ it("runs every Matrix process chunk after an earlier chunk fails", async () => {
 it("keeps Matrix extension batch glob exclusions in one process", async () => {
   const { result, runGroup } = await runSelectedExtensions(["matrix"], {
     vitestArgs: ["--exclude=extensions/matrix/src/**"],
-    env: { AUROTRONE_CI_TEST_RUNTIME_POLICY: "node" },
+    env: { MAX_CI_TEST_RUNTIME_POLICY: "node" },
   });
 
   expect(result).toBe(0);
@@ -859,19 +859,19 @@ it("keeps Matrix extension batch glob exclusions in one process", async () => {
     targets: ["matrix/"],
     config: "test/vitest/vitest.database-worker-watch.config.ts",
     homeMode: "live-aware",
-    env: { AUROTRONE_VITEST_DATABASE_WORKER_WATCH_OWNER: extensionConfig("matrix") },
+    env: { MAX_VITEST_DATABASE_WORKER_WATCH_OWNER: extensionConfig("matrix") },
   });
-  expect(JSON.parse(invocation.env!.AUROTRONE_VITEST_DATABASE_WORKER_WATCH_TESTS!)).toEqual(
+  expect(JSON.parse(invocation.env!.MAX_VITEST_DATABASE_WORKER_WATCH_TESTS!)).toEqual(
     databaseWorkerExtensionTestFiles.filter((file) => file.startsWith("extensions/matrix/")),
   );
 });
 
 it("prepares the selected Telegram leaves before the aggregate", async () => {
   const include = "extensions/telegram/src/sticker-cache.selection.test.ts";
-  const includeFile = path.join(tempDirs.make("aurotrone-extension-selection-"), "include.json");
+  const includeFile = path.join(tempDirs.make("max-extension-selection-"), "include.json");
   writeFileSync(includeFile, JSON.stringify([include]));
   vi.mocked(prepareVitestRuntime).mockClear();
-  const env = { AUROTRONE_VITEST_INCLUDE_FILE: includeFile };
+  const env = { MAX_VITEST_INCLUDE_FILE: includeFile };
   const args = ["--watch"];
   const { result, runGroup } = await runSelectedExtensions(["telegram"], {
     env,
@@ -883,7 +883,7 @@ it("prepares the selected Telegram leaves before the aggregate", async () => {
   const [selections] = vi.mocked(prepareVitestRuntime).mock.calls[0]!;
   expect(resolveVitestPretestBuildMode(selections)).toBe("runtime");
   expect(firstInvocation(runGroup)).toMatchObject({
-    env: { AUROTRONE_VITEST_INCLUDE_FILE: includeFile },
+    env: { MAX_VITEST_INCLUDE_FILE: includeFile },
     homeMode: "live-aware",
     args: relativizeExtensionVitestArgs(args),
   });
@@ -910,10 +910,10 @@ it.each([
 it("reports single-plugin preparation rejection as infrastructure failure", () => {
   const result = runScriptResult(["firecrawl"], undefined, {
     ...process.env,
-    AUROTRONE_EXTENSION_BATCH_PARALLEL: "invalid",
+    MAX_EXTENSION_BATCH_PARALLEL: "invalid",
   });
 
-  expect(result.stderr).toContain("AUROTRONE_EXTENSION_BATCH_PARALLEL must be a positive integer");
+  expect(result.stderr).toContain("MAX_EXTENSION_BATCH_PARALLEL must be a positive integer");
   expect(result.status, result.stdout + result.stderr).toBe(2);
 });
 async function waitForProcessesExit(pids: number[], signal: AbortSignal): Promise<void> {

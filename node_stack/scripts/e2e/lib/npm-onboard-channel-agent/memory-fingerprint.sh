@@ -16,14 +16,14 @@ record_onboard_memory() {
 
   record_memory_step onboard "${onboard_args[@]}" --workspace "$workspace"
 
-  aurotrone config set models.providers.openai '{"baseUrl":"http://127.0.0.1:'"$MOCK_PORT"'/v1","api":"openai-responses","models":[],"request":{"allowPrivateNetwork":true}}' --strict-json
+  max config set models.providers.openai '{"baseUrl":"http://127.0.0.1:'"$MOCK_PORT"'/v1","api":"openai-responses","models":[],"request":{"allowPrivateNetwork":true}}' --strict-json
   mkdir -p "$workspace/memory"
   printf '%s\n' "$QA_MEMORY_NOTE" >"$workspace/memory/2026-12-01.md"
   record_memory_step index memory index --agent main
   record_memory_step status memory status --agent main --json
-  entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
-  gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-memory.log")"
-  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-memory.log" 300 "$PORT"
+  entry="$(max_e2e_package_entrypoint "$package_root")"
+  gateway_pid="$(max_e2e_start_gateway "$entry" "$PORT" "$scenario_tmp/gateway-memory.log")"
+  max_e2e_wait_gateway_ready "$gateway_pid" "$scenario_tmp/gateway-memory.log" 300 "$PORT"
   record_memory_step search-first memory search "$QA_MEMORY_NOTE" --agent main --json
   record_memory_step search-repeat memory search "$QA_MEMORY_NOTE" --agent main --json
 }

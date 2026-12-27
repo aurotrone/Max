@@ -13,13 +13,13 @@ import { createConfigIO } from "../../config/io.factory.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import { configWritePostCommitRollback } from "../../config/io.types.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { runWithLocalStateOwner } from "../../plugin-sdk/cli-state-owner.js";
 import { registerPluginCliCommandsFromValidatedConfig } from "../../plugins/cli.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -29,21 +29,21 @@ import { getDatabaseEngineSelection, withDatabaseEngineSelection } from "./conte
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 function readAnchor(pathname: string) {
   using anchor = openNodeSqliteDatabase(pathname, { readOnly: true });
   return {
-    identity: anchor.prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor").all(),
+    identity: anchor.prepare("SELECT store_id, engine, schema FROM max_engine_anchor").all(),
     tables: anchor
       .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name")
       .all(),
   };
 }
 
-function withDsn(database: AurotroneConfig["database"], id: string): AurotroneConfig["database"] {
+function withDsn(database: MaxConfig["database"], id: string): MaxConfig["database"] {
   return {
     ...database,
     postgres: {
@@ -53,29 +53,29 @@ function withDsn(database: AurotroneConfig["database"], id: string): AurotroneCo
   };
 }
 
-async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
+async function configWriteFixture(dsn = "MAX_CONFIG_WRITE_TEST_DSN") {
   const root = directories.make("config-write-postgres-");
   const foreignRoot = directories.make("config-write-foreign-");
-  const configPath = path.join(root, "aurotrone.json");
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  const configPath = path.join(root, "max.json");
+  const databasePath = path.join(root, "state", "max.sqlite");
   const schemaPrefix = `config_write_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     gateway: { mode: "local" },
     plugins: { enabled: false },
     database: withDsn({ engine: "postgres", postgres: { schemaPrefix } }, dsn),
   };
   const paths = {
     HOME: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: root,
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: configPath,
   };
   const env: NodeJS.ProcessEnv = { ...process.env, ...paths, [dsn]: connection };
   for (const [key, value] of Object.entries(paths)) {
     vi.stubEnv(key, value);
   }
   vi.stubEnv(dsn, undefined);
-  vi.stubEnv("AUROTRONE_CONFIG_WRITE_UNRESOLVED_DSN", undefined);
+  vi.stubEnv("MAX_CONFIG_WRITE_UNRESOLVED_DSN", undefined);
   resetDatabaseEngineSelectionForTest();
   resetConfigRuntimeState();
   await fs.writeFile(configPath, JSON.stringify(config));
@@ -85,9 +85,9 @@ async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
     (await client.query<T>(sql, values)).rows;
   const close = async () => {
     try {
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
-      await closeAurotroneStateDatabaseByPathAsync(
-        path.join(foreignRoot, "state", "aurotrone.sqlite"),
+      await closeMaxStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(
+        path.join(foreignRoot, "state", "max.sqlite"),
       );
       await dropPostgresTestSchemas(client, schemaPrefix);
     } finally {
@@ -110,9 +110,9 @@ async function configWriteFixture(dsn = "AUROTRONE_CONFIG_WRITE_TEST_DSN") {
   const openState = async () =>
     withDatabaseEngineSelection(await resolveDatabaseEngineSelection(config, env), async () => {
       const namespace = withEngineStoreAdmission(
-        () => getPostgresPhysicalFacts(openAurotroneStateDatabase({ env }).db)?.namespace,
+        () => getPostgresPhysicalFacts(openMaxStateDatabase({ env }).db)?.namespace,
       );
-      await closeAurotroneStateDatabaseByPathAsync(databasePath);
+      await closeMaxStateDatabaseByPathAsync(databasePath);
       return namespace;
     });
   return {
@@ -141,8 +141,8 @@ it.skipIf(!connection).each([false, true])(
     await f.own(async (assertCurrent) => {
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: f.foreignRoot,
-          AUROTRONE_CONFIG_PATH: path.join(f.foreignRoot, "aurotrone.json"),
+          MAX_STATE_DIR: f.foreignRoot,
+          MAX_CONFIG_PATH: path.join(f.foreignRoot, "max.json"),
         },
         async () => {
           const first = await f.io.writeConfigFile({
@@ -151,7 +151,7 @@ it.skipIf(!connection).each([false, true])(
           });
           expect(getDatabaseEngineSelection()).toBeUndefined();
           const anchor = readAnchor(f.databasePath);
-          expect(anchor.tables).toEqual([{ name: "aurotrone_engine_anchor" }]);
+          expect(anchor.tables).toEqual([{ name: "max_engine_anchor" }]);
           const namespace = anchor.identity[0]?.schema;
           assert(typeof namespace === "string");
           const metadata = await f.rows<{ value_json: string }>(
@@ -178,7 +178,7 @@ it.skipIf(!connection).each([false, true])(
               f.io.writeConfigFile({
                 ...first.persistedConfig,
                 gateway: { mode: "local", port: 19472 },
-                database: withDsn(f.config.database, "AUROTRONE_CONFIG_WRITE_UNRESOLVED_DSN"),
+                database: withDsn(f.config.database, "MAX_CONFIG_WRITE_UNRESOLVED_DSN"),
               }),
           );
           expect(await journal()).toMatchObject([{ rawHash: second.persistedHash }]);
@@ -196,7 +196,7 @@ it.skipIf(!connection).each([false, true])(
           expect(await journal()).toMatchObject([{ rawHash: first.persistedHash }]);
           expect(readAnchor(f.databasePath)).toEqual(anchor);
           await expect(
-            fs.stat(path.join(f.foreignRoot, "state", "aurotrone.sqlite")),
+            fs.stat(path.join(f.foreignRoot, "state", "max.sqlite")),
           ).rejects.toMatchObject({ code: "ENOENT" });
           expect(f.warn).not.toHaveBeenCalled();
         },
@@ -209,7 +209,7 @@ it.skipIf(!connection)(
   "accepts unresolved PostgreSQL config edits without creating native state",
   async () => {
     await using f = await configWriteFixture();
-    delete f.env.AUROTRONE_CONFIG_WRITE_TEST_DSN;
+    delete f.env.MAX_CONFIG_WRITE_TEST_DSN;
     await f.own(async () => {
       const written = await f.io.writeConfigFile({
         ...f.config,
@@ -235,12 +235,12 @@ it.skipIf(!connection)(
         ),
       ).rejects.toBe(refused);
       await expect(fs.stat(f.databasePath)).rejects.toMatchObject({ code: "ENOENT" });
-      f.env.AUROTRONE_CONFIG_WRITE_REPAIRED_DSN = connection;
+      f.env.MAX_CONFIG_WRITE_REPAIRED_DSN = connection;
       await f.io.writeConfigFile({
         ...written.persistedConfig,
-        database: withDsn(f.config.database, "AUROTRONE_CONFIG_WRITE_REPAIRED_DSN"),
+        database: withDsn(f.config.database, "MAX_CONFIG_WRITE_REPAIRED_DSN"),
       });
-      expect(readAnchor(f.databasePath).tables).toEqual([{ name: "aurotrone_engine_anchor" }]);
+      expect(readAnchor(f.databasePath).tables).toEqual([{ name: "max_engine_anchor" }]);
     });
   },
 );
@@ -287,7 +287,7 @@ it.skipIf(!connection).each([
         runtime,
         commandPath,
         startupPolicy: resolveCliStartupPolicy({
-          argv: ["node", "aurotrone", ...commandPath, ...flags],
+          argv: ["node", "max", ...commandPath, ...flags],
           commandPath,
           jsonOutputMode: false,
         }),
@@ -310,19 +310,19 @@ it.skipIf(!connection).each([
 it.skipIf(!connection)(
   "admits PostgreSQL from selected state dotenv before a cold local command observes config",
   async () => {
-    await using f = await configWriteFixture("AUROTRONE_CLI_OWNER_TEST_DSN");
+    await using f = await configWriteFixture("MAX_CLI_OWNER_TEST_DSN");
     const { root, configPath, databasePath, config, rows } = f;
     const raw = `${JSON.stringify(config)}\n`;
     await fs.writeFile(configPath, raw);
     await fs.writeFile(
       path.join(root, ".env"),
-      `AUROTRONE_CLI_OWNER_TEST_DSN=${JSON.stringify(connection)}\n`,
+      `MAX_CLI_OWNER_TEST_DSN=${JSON.stringify(connection)}\n`,
       { mode: 0o600 },
     );
     const namespace = await f.openState();
     assert(namespace);
     expect(getDatabaseEngineSelection()).toBeUndefined();
-    expect(process.env.AUROTRONE_CLI_OWNER_TEST_DSN).toBeUndefined();
+    expect(process.env.MAX_CLI_OWNER_TEST_DSN).toBeUndefined();
     const anchorBefore = readAnchor(databasePath);
     expect(anchorBefore.tables).not.toContainEqual({ name: "config_health_entries" });
 
@@ -337,7 +337,7 @@ it.skipIf(!connection)(
     const loaded = await runWithLocalStateOwner(operation);
     expect(loaded.database?.engine).toBe("postgres");
     expect(getDatabaseEngineSelection()).toBeUndefined();
-    await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    await closeMaxStateDatabaseByPathAsync(databasePath);
 
     const health = await rows<{ last_known_good_json: string }>(
       `SELECT last_known_good_json FROM "${namespace}".config_health_entries WHERE config_path = $1`,

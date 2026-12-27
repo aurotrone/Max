@@ -24,7 +24,7 @@ async function publishSystemAgentTerminal(status: "denied" | "expired" | "cancel
   return handleSystemAgentApprovalResolved;
 }
 
-describe("publishAppliedApprovalResolution for Aurotrone changes", () => {
+describe("publishAppliedApprovalResolution for Max changes", () => {
   it("leaves the denied chat outcome to the owner", async () => {
     expect(await publishSystemAgentTerminal("denied")).not.toHaveBeenCalled();
   });

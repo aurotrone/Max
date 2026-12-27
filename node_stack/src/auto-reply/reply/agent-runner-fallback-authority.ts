@@ -1,6 +1,6 @@
 import { resolveManifestModelCatalogProviderAliasMetadata } from "../../agents/embedded-agent-runner/model.manifest-alias.js";
 import type { ModelFallbackAttemptProvenance } from "../../agents/model-fallback.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ReplyOperation,
   ReplyToolAuthorityRoute,
@@ -10,7 +10,7 @@ export function bindReplyFallbackSteeringRoute(params: {
   operation: ReplyOperation | undefined;
   provenance: ModelFallbackAttemptProvenance;
   route: ReplyToolAuthorityRoute;
-  config: AurotroneConfig;
+  config: MaxConfig;
   workspaceDir?: string;
 }): void {
   const { operation, provenance, route } = params;

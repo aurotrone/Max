@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it } from "vitest";
 import { SessionManager } from "../agents/sessions/session-manager.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -250,10 +250,10 @@ async function appendWake(
   const messages = [
     {
       role: "user",
-      content: "Continue the Aurotrone runtime event.",
+      content: "Continue the Max runtime event.",
       timestamp,
       provenance,
-      __aurotrone: {
+      __max: {
         senderIsOwner: false,
         requesterOrigin: { messageProvider: "webchat", operatorProfileId: "owner-profile" },
       },

@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export async function commitNonInteractiveOnboardConfig(params: {
-  nextConfig: AurotroneConfig;
-  baseConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
+  baseConfig: MaxConfig;
   baseHash?: string;
   reset?: boolean;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { writeWizardConfigFile } = await import("../../wizard/setup.shared.js");
   return (
     await writeWizardConfigFile(params.nextConfig, {

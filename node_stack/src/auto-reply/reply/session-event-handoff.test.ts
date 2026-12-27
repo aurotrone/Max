@@ -23,7 +23,7 @@ import {
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import * as sessionReplacement from "../../config/sessions/session-accessor.sqlite-replacement-worker.js";
 import * as sessionEntryRead from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../../cron/scheduled-occurrence.test-support.js";
 import {
@@ -46,15 +46,15 @@ import {
 } from "../../infra/system-events.js";
 import * as gatewayWork from "../../process/gateway-work-admission.js";
 import { persistUserTurnTranscript } from "../../sessions/user-turn-transcript.persistence.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import { buildSessionEventContext } from "./session-event-context.js";
@@ -146,19 +146,19 @@ function enqueueCompletion(
 }
 
 async function withTargetFixture(
-  run: (fixture: AurotroneTestState & { storePath: string }) => Promise<void>,
+  run: (fixture: MaxTestState & { storePath: string }) => Promise<void>,
   options: { empty?: boolean; native?: boolean; allowDispatch?: boolean } = {},
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "session-event-target",
-      ...(options.native ? { env: { AUROTRONE_TEST_FAST: "0" } } : {}),
+      ...(options.native ? { env: { MAX_TEST_FAST: "0" } } : {}),
     },
     async (state) => {
       setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-      openAurotroneStateDatabase({ env: state.env });
+      openMaxStateDatabase({ env: state.env });
       if (!options.empty) {
-        const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
         writeSessionEntry(database, sessionKey, {
           sessionId: "original-session",
           lifecycleRevision: "original-revision",
@@ -183,7 +183,7 @@ async function withTargetFixture(
   );
 }
 
-type TargetFixture = AurotroneTestState & { storePath: string };
+type TargetFixture = MaxTestState & { storePath: string };
 const it = baseIt.extend<{
   state: TargetFixture;
   nativeState: TargetFixture;
@@ -335,7 +335,7 @@ describe("session event target custody", () => {
       scopes: ["operator.read" as const],
       sandbox: "required" as const,
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: { roles: { default: "guest", definitions: { guest } } },
     };
     const actor = { type: "human", source: "profile", id: profile.id } as const;
@@ -387,11 +387,11 @@ describe("session event target custody", () => {
     const runKey = `${baseKey}:run:original`;
     const captured = {
       agentId: "main",
-      env: { ...state.env, AUROTRONE_STATE_DIR: state.path("captured-state") },
+      env: { ...state.env, MAX_STATE_DIR: state.path("captured-state") },
       storePath: state.path("captured-sessions.sqlite"),
     };
     const replacement = { agentId: "main", env: state.env, storePath: state.storePath };
-    openAurotroneStateDatabase({ env: captured.env });
+    openMaxStateDatabase({ env: captured.env });
     for (const [scope, sessionId] of [
       [captured, "captured-session"],
       [replacement, "replacement-session"],
@@ -478,7 +478,7 @@ describe("session event target custody", () => {
   it("captures cold events across an empty usage refresh", async ({ coldState: { env } }) => {
     const { refreshCostUsageCacheForAgent } =
       await import("../../infra/session-cost-usage-aggregation.js");
-    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+    const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     using reader = interceptReadOwner(async (owner) => {
       expect(owner.source).toBeUndefined();
@@ -512,7 +512,7 @@ describe("session event target custody", () => {
       agents: { entries: { main: {} } },
       session: { store: storePath },
     });
-    openAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+    openMaxAgentDatabase({ agentId: "main", path: storePath, env: state.env });
     const originalLstat = fsSync.lstatSync;
     using platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     void platform;
@@ -621,7 +621,7 @@ describe("session event target custody", () => {
   it.for(["retained", "revoked", "already-revoked"] as const)(
     "does not prepare cold storage for %s work",
     async (kind, { emptyState: { env } }) => {
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+      const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
       const target = await captureTarget("main", sessionKey, { env });
       expect(target.sessionId).toBe("");
       await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
@@ -735,7 +735,7 @@ describe("session event target custody", () => {
         registerSessionBindingAdapter(adapter);
         onTestFinished(() => unregisterSessionBindingAdapter({ ...adapter, adapter }));
       }
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       writeSessionEntry(database, childKey, {
         sessionId: "child-session",
         updatedAt: 1,
@@ -780,7 +780,7 @@ describe("session event target custody", () => {
         }),
     );
     clearAgentRunContext(runId);
-    suppliedEnv.AUROTRONE_STATE_DIR = fixturePath("later-state");
+    suppliedEnv.MAX_STATE_DIR = fixturePath("later-state");
     const target = await targetPromise;
     toolsAllow.push("message");
     invocationActive = false;

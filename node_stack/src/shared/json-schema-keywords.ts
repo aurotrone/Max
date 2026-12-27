@@ -1,4 +1,4 @@
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 
 const schemaCombinatorKeywords = new Set(["allOf", "anyOf", "oneOf"]);
 const jsonSchemaTypes = new Set([

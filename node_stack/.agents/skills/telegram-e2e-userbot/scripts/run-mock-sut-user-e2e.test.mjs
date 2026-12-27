@@ -156,7 +156,7 @@ function assertStopped(pid) {
 }
 
 test("forwardBurst rejects a non-DM scenario before acquiring credentials", async (context) => {
-  // aurotrone-temp-dir: allow the CLI reads its scenario and loader from disk.
+  // max-temp-dir: allow the CLI reads its scenario and loader from disk.
   const root = temporary(context, "telegram-forward-burst-dm-");
   const scenario = path.join(root, "scenario.json");
   fs.writeFileSync(
@@ -236,7 +236,7 @@ test("value-taking options reject a missing value before acquiring credentials",
 
 test("config patches restart before releasing their scenario barrier", async (context) => {
   const temp = temporary(context, "telegram-config-patch-");
-  const configPath = path.join(temp, "aurotrone.json");
+  const configPath = path.join(temp, "max.json");
   fs.writeFileSync(configPath, JSON.stringify({ channels: { telegram: { historyLimit: 5 } } }));
   const calls = [];
   const restarted = { pid: 2 };
@@ -286,7 +286,7 @@ test("source Gateway selects the checkout's Telegram plugin entry over its built
   // Without this selection, Gateway startup runs dist/extensions/telegram whenever it exists.
   const sourcePaths = readPlugins(true).load?.paths;
   assert.deepEqual(sourcePaths, [path.join(repoRoot, "extensions", "telegram")]);
-  assert.equal(fs.existsSync(path.join(sourcePaths[0], "aurotrone.plugin.json")), true);
+  assert.equal(fs.existsSync(path.join(sourcePaths[0], "max.plugin.json")), true);
   assert.equal(Object.hasOwn(readPlugins(false), "load"), false);
 });
 
@@ -380,12 +380,12 @@ test("lease loss during blocked readiness stops the gateway before polling", asy
       PATH: "/safe/bin",
       TELEGRAM_BOT_TOKEN: "synthetic-bot-token",
       TELEGRAM_E2E_SUT_BOT_TOKEN: "synthetic-bot-token",
-      AUROTRONE_QA_CONVEX_SECRET_CI: "synthetic-broker-secret",
+      MAX_QA_CONVEX_SECRET_CI: "synthetic-broker-secret",
       GITHUB_TOKEN: "github-secret",
       TELEGRAM_E2E_STATE_DIR: "/private/lease",
       TELEGRAM_USER_DRIVER_STATE_DIR: "/private/lease/user-driver",
     },
-    configPath: path.join(path.dirname(fixture.wrapper), "aurotrone.json"),
+    configPath: path.join(path.dirname(fixture.wrapper), "max.json"),
     stateDir: path.join(path.dirname(fixture.wrapper), "state"),
   });
   ownChild(
@@ -409,9 +409,9 @@ test("lease loss during blocked readiness stops the gateway before polling", asy
   await currentTelegramRun().close();
   assert.deepEqual(gatewayEnv, {
     PATH: "/safe/bin",
-    AUROTRONE_CONFIG_PATH: path.join(path.dirname(fixture.wrapper), "aurotrone.json"),
-    AUROTRONE_STATE_DIR: path.join(path.dirname(fixture.wrapper), "state"),
-    OPENAI_API_KEY: "aurotrone-e2e-mock-key",
+    MAX_CONFIG_PATH: path.join(path.dirname(fixture.wrapper), "max.json"),
+    MAX_STATE_DIR: path.join(path.dirname(fixture.wrapper), "state"),
+    OPENAI_API_KEY: "max-e2e-mock-key",
   });
   assertStopped(poller);
   assert.equal(fs.existsSync(fixture.sideEffect), false);
@@ -488,7 +488,7 @@ test("successful command parents keep descendants lease-owned until cleanup", as
 });
 
 test("failed executable launches settle before credential release", async () => {
-  const result = await runCommand("/missing/aurotrone-telegram-executable", [], {
+  const result = await runCommand("/missing/max-telegram-executable", [], {
     cwd: process.cwd(),
     env: process.env,
     timeoutMs: 1_000,
@@ -510,7 +510,7 @@ test("command completion drains readiness stderr from an inherited pipe after pa
 
 test("failed direct probe launches settle before credential release", async () => {
   const probe = ownChild(
-    spawn("/missing/aurotrone-telegram-uv", [], {
+    spawn("/missing/max-telegram-uv", [], {
       detached: true,
       stdio: "ignore",
     }),

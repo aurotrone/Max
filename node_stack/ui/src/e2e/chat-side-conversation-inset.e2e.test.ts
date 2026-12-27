@@ -32,7 +32,7 @@ function history() {
           role: "user",
           content: "I can take the changelog pass after lunch.",
           timestamp: at(index),
-          __aurotrone: { senderId: "Colin", senderIdentity: colin, senderName: "Colin" },
+          __max: { senderId: "Colin", senderIdentity: colin, senderName: "Colin" },
         },
       ];
     }

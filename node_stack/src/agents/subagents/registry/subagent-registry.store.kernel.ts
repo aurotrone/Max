@@ -6,15 +6,15 @@ import { createSqliteSchemaEnsurer } from "../../../infra/sqlite-schema-ensure.j
 import { getAdmittedSqliteSchemaFacts } from "../../../infra/sqlite-schema-facts.js";
 import { parseAgentSessionKey } from "../../../routing/session-key.js";
 import { recordSessionStateEventsInDatabase } from "../../../sessions/session-state-events.kernel.js";
-import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db-contract.js";
-import { ensureColumn, readTableColumns } from "../../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../../state/aurotrone-state-schema.js";
+import type { MaxStateDatabase } from "../../../state/max-state-db-contract.js";
+import { ensureColumn, readTableColumns } from "../../../state/max-state-db-schema-helpers.js";
+import type { DB as MaxStateKyselyDatabase } from "../../../state/max-state-db.generated.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../../state/max-state-schema.js";
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunSqliteWriteRow } from "./subagent-registry.store.row.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
-type SubagentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
+type SubagentRegistryDatabase = Pick<MaxStateKyselyDatabase, "subagent_runs">;
 const MAX_SUBAGENT_UPSERT_ROWS = 128;
 const MAX_SUBAGENT_DELETE_ROWS = 16;
 const SUBAGENT_MAINTENANCE_INDEX_NAME = "idx_subagent_runs_maintenance_protected";
@@ -24,7 +24,7 @@ function getSubagentMaintenanceIndexSql(): string {
   if (cachedMaintenanceIndexSql !== undefined) {
     return cachedMaintenanceIndexSql;
   }
-  const contract = getCanonicalSqliteNamedIndexContracts(AUROTRONE_STATE_SCHEMA_SQL).find(
+  const contract = getCanonicalSqliteNamedIndexContracts(MAX_STATE_SCHEMA_SQL).find(
     (index) => index.name === SUBAGENT_MAINTENANCE_INDEX_NAME,
   );
   if (!contract) {
@@ -60,7 +60,7 @@ export function hasMaintenanceProtectedColumn(db: EngineConnection): boolean {
 }
 
 export function writeSubagentRunValuesInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   values: readonly SubagentRunSqliteWriteRow[],
   deleteRunIds: readonly string[],
   removal?: { reason: string; terminalRows?: ReadonlyMap<string, SubagentRunRecord> },

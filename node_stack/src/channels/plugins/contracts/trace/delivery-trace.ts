@@ -215,7 +215,7 @@ export function serializeDeliveryTrace(events: readonly TraceEvent[]): string {
   return `${lines.join("\n")}\n`;
 }
 
-const TRACE_UPDATE_ENV = "AUROTRONE_TRACE_UPDATE";
+const TRACE_UPDATE_ENV = "MAX_TRACE_UPDATE";
 
 export function expectDeliveryTraceMatchesGolden(params: {
   goldenUrl: URL;

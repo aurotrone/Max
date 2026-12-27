@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { buildSystemPromptRouteKey } from "./embedded-agent-runner/session-prompt-state.js";
 import { readSessionForkPin } from "./session-fork-run.js";
 import { withSessionState } from "./sessions/session-manager-fixtures.test-support.js";
@@ -18,7 +18,7 @@ describe("readSessionForkPin checkpoint custody", () => {
       try {
         await withSessionState("fork-pin-append", async ({ scope }) => {
           const writer = SessionManager.open(scope);
-          await writer.appendCustomEntryAsync("aurotrone.system-prompt", {
+          await writer.appendCustomEntryAsync("max.system-prompt", {
             routeKey: wireModel
               ? buildSystemPromptRouteKey({ ...model, ...endpoint, wireModel })
               : routeKey,
@@ -70,7 +70,7 @@ describe("readSessionForkPin checkpoint custody", () => {
           ).resolves.toBeUndefined();
         });
       } finally {
-        closeAurotroneAgentDatabasesForTest();
+        closeMaxAgentDatabasesForTest();
       }
     },
   );

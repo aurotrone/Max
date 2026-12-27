@@ -6,26 +6,26 @@ fi
 set -euo pipefail
 
 SCRIPT_ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROOT_DIR="${AUROTRONE_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
+ROOT_DIR="${MAX_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
 ROOT_DIR="$(cd "$ROOT_DIR" && pwd)"
-TRUSTED_HARNESS_DIR="${AUROTRONE_LIVE_DOCKER_TRUSTED_HARNESS_DIR:-$SCRIPT_ROOT_DIR}"
+TRUSTED_HARNESS_DIR="${MAX_LIVE_DOCKER_TRUSTED_HARNESS_DIR:-$SCRIPT_ROOT_DIR}"
 if [[ -z "$TRUSTED_HARNESS_DIR" || ! -d "$TRUSTED_HARNESS_DIR" ]]; then
   echo "ERROR: trusted live Docker harness directory not found: ${TRUSTED_HARNESS_DIR:-<empty>}." >&2
   exit 1
 fi
 TRUSTED_HARNESS_DIR="$(cd "$TRUSTED_HARNESS_DIR" && pwd)"
 source "$TRUSTED_HARNESS_DIR/scripts/lib/live-docker-auth.sh"
-IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
-LIVE_IMAGE_NAME="${AUROTRONE_LIVE_IMAGE:-${IMAGE_NAME}-live}"
-CONFIG_DIR="${AUROTRONE_CONFIG_DIR:-$HOME/.aurotrone}"
-WORKSPACE_DIR="${AUROTRONE_WORKSPACE_DIR:-$HOME/.aurotrone/workspace}"
-PROFILE_FILE="$(aurotrone_live_default_profile_file)"
-DEFAULT_PROVIDER="${AUROTRONE_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
-CLI_MODEL="${AUROTRONE_LIVE_CLI_BACKEND_MODEL:-}"
+IMAGE_NAME="${MAX_IMAGE:-max:local}"
+LIVE_IMAGE_NAME="${MAX_LIVE_IMAGE:-${IMAGE_NAME}-live}"
+CONFIG_DIR="${MAX_CONFIG_DIR:-$HOME/.max}"
+WORKSPACE_DIR="${MAX_WORKSPACE_DIR:-$HOME/.max/workspace}"
+PROFILE_FILE="$(max_live_default_profile_file)"
+DEFAULT_PROVIDER="${MAX_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
+CLI_MODEL="${MAX_LIVE_CLI_BACKEND_MODEL:-}"
 CLI_PROVIDER="${CLI_MODEL%%/*}"
-CLI_DISABLE_MCP_CONFIG="${AUROTRONE_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG:-}"
-CLI_AUTH_MODE="${AUROTRONE_LIVE_CLI_BACKEND_AUTH:-auto}"
-CLI_SETUP_TIMEOUT_SECONDS="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"
+CLI_DISABLE_MCP_CONFIG="${MAX_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG:-}"
+CLI_AUTH_MODE="${MAX_LIVE_CLI_BACKEND_AUTH:-auto}"
+CLI_SETUP_TIMEOUT_SECONDS="$(max_live_read_positive_int_env MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS 180)"
 DOCKER_EXTRA_ENV_FILES=()
 DOCKER_AUTH_PRESTAGED=0
 DOCKER_TRUSTED_HARNESS_CONTAINER_DIR="/trusted-harness"
@@ -45,13 +45,13 @@ case "$CLI_AUTH_MODE" in
   auto | api-key | subscription)
     ;;
   *)
-    echo "ERROR: AUROTRONE_LIVE_CLI_BACKEND_AUTH must be one of: auto, api-key, subscription." >&2
+    echo "ERROR: MAX_LIVE_CLI_BACKEND_AUTH must be one of: auto, api-key, subscription." >&2
     exit 1
     ;;
 esac
 
 if [[ "$CLI_AUTH_MODE" == "subscription" && "$CLI_PROVIDER" != "claude-cli" ]]; then
-  echo "ERROR: AUROTRONE_LIVE_CLI_BACKEND_AUTH=subscription is only supported for claude-cli." >&2
+  echo "ERROR: MAX_LIVE_CLI_BACKEND_AUTH=subscription is only supported for claude-cli." >&2
   exit 1
 fi
 
@@ -81,14 +81,14 @@ if [[ "$CLI_PROVIDER" == "claude-cli" && -z "$CLI_DISABLE_MCP_CONFIG" ]]; then
     CLI_DISABLE_MCP_CONFIG="0"
   fi
 fi
-export AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE:-0}"
-export AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE:-0}"
-export AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
+export MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE="${MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE:-0}"
+export MAX_LIVE_CLI_BACKEND_IMAGE_PROBE="${MAX_LIVE_CLI_BACKEND_IMAGE_PROBE:-0}"
+export MAX_LIVE_CLI_BACKEND_MCP_PROBE="${MAX_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
 
-aurotrone_live_init_temp_dirs
-aurotrone_live_init_cli_tools_dir
-aurotrone_live_init_cache_home_dir
-aurotrone_live_init_managed_home
+max_live_init_temp_dirs
+max_live_init_cli_tools_dir
+max_live_init_cache_home_dir
+max_live_init_managed_home
 
 if [[ "$CLI_PROVIDER" == "claude-cli" && "$CLI_AUTH_MODE" == "subscription" ]]; then
   CLAUDE_CREDS_FILE="$HOME/.claude/.credentials.json"
@@ -119,35 +119,35 @@ if [[ "$CLI_PROVIDER" == "claude-cli" && "$CLI_AUTH_MODE" == "subscription" ]]; 
     echo "  - CLAUDE_CODE_OAUTH_TOKEN from 'claude setup-token'." >&2
     exit 1
   fi
-  if [[ -z "${AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV:-}" ]]; then
+  if [[ -z "${MAX_LIVE_CLI_BACKEND_PRESERVE_ENV:-}" ]]; then
     if [[ "$CLAUDE_SUBSCRIPTION_AUTH_SOURCE" == "env-token" ]]; then
-      export AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV='["CLAUDE_CODE_OAUTH_TOKEN"]'
+      export MAX_LIVE_CLI_BACKEND_PRESERVE_ENV='["CLAUDE_CODE_OAUTH_TOKEN"]'
     else
-      export AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV="[]"
+      export MAX_LIVE_CLI_BACKEND_PRESERVE_ENV="[]"
     fi
   fi
-  if [[ "$AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV" == *ANTHROPIC_API_KEY* ]]; then
+  if [[ "$MAX_LIVE_CLI_BACKEND_PRESERVE_ENV" == *ANTHROPIC_API_KEY* ]]; then
     echo "ERROR: subscription auth smoke must not preserve Anthropic API-key env vars." >&2
     exit 1
   fi
-  if [[ "$CLAUDE_SUBSCRIPTION_AUTH_SOURCE" == "env-token" && "$AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV" != *CLAUDE_CODE_OAUTH_TOKEN* ]]; then
+  if [[ "$CLAUDE_SUBSCRIPTION_AUTH_SOURCE" == "env-token" && "$MAX_LIVE_CLI_BACKEND_PRESERVE_ENV" != *CLAUDE_CODE_OAUTH_TOKEN* ]]; then
     echo "ERROR: CLAUDE_CODE_OAUTH_TOKEN subscription smoke must preserve CLAUDE_CODE_OAUTH_TOKEN for the Gateway child process." >&2
     exit 1
   fi
-  export AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE:-0}"
-  export AUROTRONE_LIVE_CLI_BACKEND_RESUME_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_RESUME_PROBE:-1}"
-  export AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_IMAGE_PROBE:-0}"
-  export AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE="${AUROTRONE_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
+  export MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE="${MAX_LIVE_CLI_BACKEND_MODEL_SWITCH_PROBE:-0}"
+  export MAX_LIVE_CLI_BACKEND_RESUME_PROBE="${MAX_LIVE_CLI_BACKEND_RESUME_PROBE:-1}"
+  export MAX_LIVE_CLI_BACKEND_IMAGE_PROBE="${MAX_LIVE_CLI_BACKEND_IMAGE_PROBE:-0}"
+  export MAX_LIVE_CLI_BACKEND_MCP_PROBE="${MAX_LIVE_CLI_BACKEND_MCP_PROBE:-0}"
 fi
 
-aurotrone_live_init_profile_mount
+max_live_init_profile_mount
 
 ensure_live_build_extension() {
   local extension="$1"
-  local current="${AUROTRONE_DOCKER_BUILD_EXTENSIONS:-${AUROTRONE_EXTENSIONS:-}}"
+  local current="${MAX_DOCKER_BUILD_EXTENSIONS:-${MAX_EXTENSIONS:-}}"
   case " ${current//,/ } " in
     *" $extension "*) ;;
-    *) export AUROTRONE_DOCKER_BUILD_EXTENSIONS="${current:+$current }$extension" ;;
+    *) export MAX_DOCKER_BUILD_EXTENSIONS="${current:+$current }$extension" ;;
   esac
 }
 
@@ -155,7 +155,7 @@ if [[ "$CLI_PROVIDER" == "claude-cli" ]]; then
   ensure_live_build_extension anthropic
 fi
 
-aurotrone_live_collect_auth_for_providers "$CLI_PROVIDER"
+max_live_collect_auth_for_providers "$CLI_PROVIDER"
 if [[ "${CLAUDE_SUBSCRIPTION_AUTH_SOURCE:-}" == "env-token" ]]; then
   retained_auth_files=()
   for auth_file in ${AUTH_FILES[@]+"${AUTH_FILES[@]}"}; do
@@ -166,41 +166,41 @@ if [[ "${CLAUDE_SUBSCRIPTION_AUTH_SOURCE:-}" == "env-token" ]]; then
   done
   AUTH_FILES=(${retained_auth_files[@]+"${retained_auth_files[@]}"})
 fi
-aurotrone_live_finalize_auth_mounts
+max_live_finalize_auth_mounts
 
 read -r -d '' LIVE_TEST_CMD <<'EOF' || true
 set -euo pipefail
 [ -f "$HOME/.profile" ] && [ -r "$HOME/.profile" ] && source "$HOME/.profile" || true
 export NPM_CONFIG_PREFIX="${NPM_CONFIG_PREFIX:-$HOME/.npm-global}"
 export npm_config_prefix="$NPM_CONFIG_PREFIX"
-trusted_scripts_dir="${AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
+trusted_scripts_dir="${MAX_LIVE_DOCKER_SCRIPTS_DIR:-/src/scripts}"
 source "$trusted_scripts_dir/lib/live-docker-stage.sh"
 mkdir -p "$NPM_CONFIG_PREFIX" "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$COREPACK_HOME" "$NPM_CONFIG_CACHE" || true
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
-aurotrone_live_stage_mounted_auth
-provider="${AUROTRONE_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
-default_command="${AUROTRONE_DOCKER_CLI_BACKEND_COMMAND_DEFAULT:-}"
-docker_package="${AUROTRONE_DOCKER_CLI_BACKEND_NPM_PACKAGE:-}"
-binary_name="${AUROTRONE_DOCKER_CLI_BACKEND_BINARY_NAME:-}"
+max_live_stage_mounted_auth
+provider="${MAX_DOCKER_CLI_BACKEND_PROVIDER:-claude-cli}"
+default_command="${MAX_DOCKER_CLI_BACKEND_COMMAND_DEFAULT:-}"
+docker_package="${MAX_DOCKER_CLI_BACKEND_NPM_PACKAGE:-}"
+binary_name="${MAX_DOCKER_CLI_BACKEND_BINARY_NAME:-}"
 if [ -z "$binary_name" ] && [ -n "$default_command" ]; then
   binary_name="$(basename "$default_command")"
 fi
-if [ -z "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -n "$binary_name" ]; then
-  export AUROTRONE_LIVE_CLI_BACKEND_COMMAND="$NPM_CONFIG_PREFIX/bin/$binary_name"
+if [ -z "${MAX_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -n "$binary_name" ]; then
+  export MAX_LIVE_CLI_BACKEND_COMMAND="$NPM_CONFIG_PREFIX/bin/$binary_name"
 fi
-aurotrone_live_prepare_cli_backend \
-  "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:?missing CLI backend command}" \
-  "$docker_package" "$AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS"
-if [ -n "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -x "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" ]; then
-  echo "==> CLI backend binary: ${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}"
-  "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" -V || "${AUROTRONE_LIVE_CLI_BACKEND_COMMAND}" --version || true
+max_live_prepare_cli_backend \
+  "${MAX_LIVE_CLI_BACKEND_COMMAND:?missing CLI backend command}" \
+  "$docker_package" "$MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS"
+if [ -n "${MAX_LIVE_CLI_BACKEND_COMMAND:-}" ] && [ -x "${MAX_LIVE_CLI_BACKEND_COMMAND}" ]; then
+  echo "==> CLI backend binary: ${MAX_LIVE_CLI_BACKEND_COMMAND}"
+  "${MAX_LIVE_CLI_BACKEND_COMMAND}" -V || "${MAX_LIVE_CLI_BACKEND_COMMAND}" --version || true
 fi
 if [ "$provider" = "google-gemini-cli" ]; then
-  aurotrone_live_stage_gemini_auth
+  max_live_stage_gemini_auth
 fi
 if [ "$provider" = "claude-cli" ]; then
-  auth_mode="${AUROTRONE_LIVE_CLI_BACKEND_AUTH:-auto}"
+  auth_mode="${MAX_LIVE_CLI_BACKEND_AUTH:-auto}"
   if [ "$auth_mode" = "subscription" ]; then
     unset ANTHROPIC_API_KEY
     unset ANTHROPIC_API_KEY_OLD
@@ -232,18 +232,18 @@ NODE
     cat > "$NPM_CONFIG_PREFIX/bin/claude" <<WRAP
 #!/usr/bin/env bash
 script_dir="\$(CDPATH= cd -- "\$(dirname -- "\$0")" && pwd)"
-if [ -n "\${AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY:-}" ]; then
-  export ANTHROPIC_API_KEY="\${AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY}"
+if [ -n "\${MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY:-}" ]; then
+  export ANTHROPIC_API_KEY="\${MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY}"
 fi
-if [ -n "\${AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD:-}" ]; then
-  export ANTHROPIC_API_KEY_OLD="\${AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD}"
+if [ -n "\${MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD:-}" ]; then
+  export ANTHROPIC_API_KEY_OLD="\${MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD}"
 fi
 exec "\$script_dir/claude-real" "\$@"
 WRAP
     chmod +x "$NPM_CONFIG_PREFIX/bin/claude"
   fi
-  if [ -z "${AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV:-}" ]; then
-    export AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV='["ANTHROPIC_API_KEY","ANTHROPIC_API_KEY_OLD"]'
+  if [ -z "${MAX_LIVE_CLI_BACKEND_PRESERVE_ENV:-}" ]; then
+    export MAX_LIVE_CLI_BACKEND_PRESERVE_ENV='["ANTHROPIC_API_KEY","ANTHROPIC_API_KEY_OLD"]'
   fi
   if [ "$auth_mode" = "subscription" ]; then
     claude --version
@@ -285,14 +285,14 @@ WRAP
   fi
 fi
 tmp_dir="$(mktemp -d)"
-aurotrone_live_stage_workspace "$tmp_dir"
+max_live_stage_workspace "$tmp_dir"
 cd "$tmp_dir"
-aurotrone_live_run_staged_script scripts/test-live -- src/gateway/gateway-cli-backend.live.test.ts
+max_live_run_staged_script scripts/test-live -- src/gateway/gateway-cli-backend.live.test.ts
 EOF
 
-AUROTRONE_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"
-if aurotrone_live_uses_managed_bind_dirs; then
-  aurotrone_live_chown_bind_dirs_for_container_user \
+MAX_LIVE_DOCKER_REPO_ROOT="$ROOT_DIR" "$TRUSTED_HARNESS_DIR/scripts/test-live-build-docker.sh"
+if max_live_uses_managed_bind_dirs; then
+  max_live_chown_bind_dirs_for_container_user \
     "$LIVE_IMAGE_NAME" \
     "$DOCKER_USER" \
     "$CLI_TOOLS_DIR" \
@@ -313,69 +313,69 @@ fi
 echo "==> External auth dirs: ${AUTH_DIRS_CSV:-none}"
 echo "==> External auth files: ${AUTH_FILES_CSV:-none}"
 DOCKER_AUTH_ENV=(
-  -e AUROTRONE_LIVE_CLI_BACKEND_AUTH="$CLI_AUTH_MODE"
+  -e MAX_LIVE_CLI_BACKEND_AUTH="$CLI_AUTH_MODE"
 )
 if [[ "$CLI_PROVIDER" == "claude-cli" && "$CLI_AUTH_MODE" == "subscription" ]]; then
   DOCKER_AUTH_ENV+=(
     -e CLAUDE_CODE_OAUTH_TOKEN="${CLAUDE_CODE_OAUTH_TOKEN:-}"
-    -e AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV="$AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV"
+    -e MAX_LIVE_CLI_BACKEND_PRESERVE_ENV="$MAX_LIVE_CLI_BACKEND_PRESERVE_ENV"
   )
 else
   DOCKER_AUTH_ENV+=(
     -e ANTHROPIC_API_KEY
     -e ANTHROPIC_API_KEY_OLD
-    -e AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
-    -e AUROTRONE_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD="${ANTHROPIC_API_KEY_OLD:-}"
-    -e AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV="${AUROTRONE_LIVE_CLI_BACKEND_PRESERVE_ENV:-}"
+    -e MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
+    -e MAX_LIVE_CLI_BACKEND_ANTHROPIC_API_KEY_OLD="${ANTHROPIC_API_KEY_OLD:-}"
+    -e MAX_LIVE_CLI_BACKEND_PRESERVE_ENV="${MAX_LIVE_CLI_BACKEND_PRESERVE_ENV:-}"
   )
 fi
 
 DOCKER_RUN_ARGS=()
-aurotrone_live_init_docker_run_args DOCKER_RUN_ARGS "${AUROTRONE_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s}"
+max_live_init_docker_run_args DOCKER_RUN_ARGS "${MAX_LIVE_CLI_BACKEND_DOCKER_RUN_TIMEOUT:-2700s}"
 DOCKER_RUN_ARGS+=(--rm -t \
   -u "$DOCKER_USER" \
   --entrypoint bash \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e HOME=/home/node \
-  -e NODE_OPTIONS="$(aurotrone_live_container_node_options)" \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_VITEST_FS_MODULE_CACHE=0 \
-  -e AUROTRONE_DOCKER_AUTH_PRESTAGED="$DOCKER_AUTH_PRESTAGED" \
-  -e AUROTRONE_DOCKER_AUTH_DIRS_RESOLVED="$AUTH_DIRS_CSV" \
-  -e AUROTRONE_DOCKER_AUTH_FILES_RESOLVED="$AUTH_FILES_CSV" \
-  -e AUROTRONE_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts" \
-  -e AUROTRONE_LIVE_DOCKER_SOURCE_STAGE_MODE="${AUROTRONE_LIVE_DOCKER_SOURCE_STAGE_MODE:-copy}" \
-  -e AUROTRONE_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS="$CLI_SETUP_TIMEOUT_SECONDS" \
-  -e AUROTRONE_DOCKER_CLI_BACKEND_PROVIDER="$CLI_PROVIDER" \
-  -e AUROTRONE_DOCKER_CLI_BACKEND_COMMAND_DEFAULT="$CLI_DEFAULT_COMMAND" \
-  -e AUROTRONE_DOCKER_CLI_BACKEND_NPM_PACKAGE="$CLI_DOCKER_NPM_PACKAGE" \
-  -e AUROTRONE_DOCKER_CLI_BACKEND_BINARY_NAME="$CLI_DOCKER_BINARY_NAME" \
-  -e AUROTRONE_LIVE_TEST=1 \
-  -e AUROTRONE_LIVE_CLI_BACKEND=1 \
-  -e AUROTRONE_LIVE_CLI_BACKEND_DEBUG="${AUROTRONE_LIVE_CLI_BACKEND_DEBUG:-}" \
-  -e AUROTRONE_LIVE_CLI_BACKEND_ADVISORY="${AUROTRONE_LIVE_CLI_BACKEND_ADVISORY:-}" \
-  -e AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP="${AUROTRONE_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP:-}" \
-  -e AUROTRONE_CLI_BACKEND_LOG_OUTPUT="${AUROTRONE_CLI_BACKEND_LOG_OUTPUT:-}" \
-  -e AUROTRONE_TEST_CONSOLE="${AUROTRONE_TEST_CONSOLE:-}" \
-  -e AUROTRONE_LIVE_CLI_BACKEND_MODEL="$CLI_MODEL")
-aurotrone_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
+  -e NODE_OPTIONS="$(max_live_container_node_options)" \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_VITEST_FS_MODULE_CACHE=0 \
+  -e MAX_DOCKER_AUTH_PRESTAGED="$DOCKER_AUTH_PRESTAGED" \
+  -e MAX_DOCKER_AUTH_DIRS_RESOLVED="$AUTH_DIRS_CSV" \
+  -e MAX_DOCKER_AUTH_FILES_RESOLVED="$AUTH_FILES_CSV" \
+  -e MAX_LIVE_DOCKER_SCRIPTS_DIR="${DOCKER_TRUSTED_HARNESS_CONTAINER_DIR}/scripts" \
+  -e MAX_LIVE_DOCKER_SOURCE_STAGE_MODE="${MAX_LIVE_DOCKER_SOURCE_STAGE_MODE:-copy}" \
+  -e MAX_LIVE_CLI_BACKEND_SETUP_TIMEOUT_SECONDS="$CLI_SETUP_TIMEOUT_SECONDS" \
+  -e MAX_DOCKER_CLI_BACKEND_PROVIDER="$CLI_PROVIDER" \
+  -e MAX_DOCKER_CLI_BACKEND_COMMAND_DEFAULT="$CLI_DEFAULT_COMMAND" \
+  -e MAX_DOCKER_CLI_BACKEND_NPM_PACKAGE="$CLI_DOCKER_NPM_PACKAGE" \
+  -e MAX_DOCKER_CLI_BACKEND_BINARY_NAME="$CLI_DOCKER_BINARY_NAME" \
+  -e MAX_LIVE_TEST=1 \
+  -e MAX_LIVE_CLI_BACKEND=1 \
+  -e MAX_LIVE_CLI_BACKEND_DEBUG="${MAX_LIVE_CLI_BACKEND_DEBUG:-}" \
+  -e MAX_LIVE_CLI_BACKEND_ADVISORY="${MAX_LIVE_CLI_BACKEND_ADVISORY:-}" \
+  -e MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP="${MAX_LIVE_CLI_BACKEND_ALLOW_PROVIDER_SKIP:-}" \
+  -e MAX_CLI_BACKEND_LOG_OUTPUT="${MAX_CLI_BACKEND_LOG_OUTPUT:-}" \
+  -e MAX_TEST_CONSOLE="${MAX_TEST_CONSOLE:-}" \
+  -e MAX_LIVE_CLI_BACKEND_MODEL="$CLI_MODEL")
+max_live_append_default_env MAX_LIVE_CLI_BACKEND_ \
   COMMAND= ARGS= RESUME_ARGS= CLEAR_ENV=
-DOCKER_RUN_ARGS+=(-e AUROTRONE_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG="$CLI_DISABLE_MCP_CONFIG")
-aurotrone_live_append_default_env AUROTRONE_LIVE_CLI_BACKEND_ \
+DOCKER_RUN_ARGS+=(-e MAX_LIVE_CLI_BACKEND_DISABLE_MCP_CONFIG="$CLI_DISABLE_MCP_CONFIG")
+max_live_append_default_env MAX_LIVE_CLI_BACKEND_ \
   CACHE_PROBE= RESUME_PROBE= MODEL_SWITCH_PROBE= IMAGE_PROBE= MCP_PROBE= \
   MCP_SCHEMA_PROBE= IMAGE_ARG= IMAGE_MODE=
-aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
-aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_EXTRA_ENV_FILES
-aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
+max_live_append_array DOCKER_RUN_ARGS DOCKER_HOME_MOUNT
+max_live_append_array DOCKER_RUN_ARGS DOCKER_EXTRA_ENV_FILES
+max_live_append_array DOCKER_RUN_ARGS DOCKER_TRUSTED_HARNESS_MOUNT
 DOCKER_RUN_ARGS+=(\
   -v "$CACHE_HOME_DIR":/home/node/.cache \
   -v "$ROOT_DIR":/src:ro \
-  -v "$CONFIG_DIR":/home/node/.aurotrone \
-  -v "$WORKSPACE_DIR":/home/node/.aurotrone/workspace \
+  -v "$CONFIG_DIR":/home/node/.max \
+  -v "$WORKSPACE_DIR":/home/node/.max/workspace \
   -v "$CLI_TOOLS_DIR":/home/node/.npm-global)
-aurotrone_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
-aurotrone_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
-aurotrone_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
+max_live_append_array DOCKER_RUN_ARGS EXTERNAL_AUTH_MOUNTS
+max_live_append_array DOCKER_RUN_ARGS DOCKER_AUTH_ENV
+max_live_append_array DOCKER_RUN_ARGS PROFILE_MOUNT
 DOCKER_RUN_ARGS+=(\
   "$LIVE_IMAGE_NAME" \
   -lc "$LIVE_TEST_CMD")

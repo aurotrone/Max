@@ -26,21 +26,21 @@ import type {
 } from "./agent-deletion-worker-contract.js";
 import { agentProvenancePublication } from "./agent-provenance-publication.js";
 import { ensureAgentProvenanceSchema } from "./agent-provenance.schema.js";
-import { assertNoAurotroneAgentDatabaseLeases } from "./aurotrone-agent-db-lease.js";
-import { unregisterAurotroneAgentDatabases } from "./aurotrone-agent-db-registry.js";
-import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB } from "./aurotrone-state-db.generated.js";
-import { verifyAurotroneStateLeaseOwnership } from "./aurotrone-state-lease-storage.js";
-import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "./aurotrone-state-lease-worker.js";
-import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import { assertNoMaxAgentDatabaseLeases } from "./max-agent-db-lease.js";
+import { unregisterMaxAgentDatabases } from "./max-agent-db-registry.js";
+import type { MaxStateDatabase } from "./max-state-db-contract.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB } from "./max-state-db.generated.js";
+import { verifyMaxStateLeaseOwnership } from "./max-state-lease-storage.js";
+import { assertMaxStateLeaseWorkerOwnedInTransaction } from "./max-state-lease-worker.js";
+import type { MaxStateLeaseIdentity } from "./max-state-lease.types.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
 } from "./worker-operation-registry.js";
 
 export function assertAgentDeletionWorkerPredicate(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   predicate: AgentDeletionWorkerPredicate,
   currentJournal?: Pick<
     AgentDeletionJournalEntry,
@@ -63,7 +63,7 @@ export function assertAgentDeletionWorkerPredicate(
 }
 
 function assertTemplateInstall(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   predicate: Omit<AgentDeletionWorkerPredicate, "operationId">,
 ): void {
   if (
@@ -79,20 +79,20 @@ function assertTemplateInstall(
   }
 }
 
-function assertLeaseTarget(lease: AurotroneStateLeaseIdentity, agentId: string): void {
+function assertLeaseTarget(lease: MaxStateLeaseIdentity, agentId: string): void {
   if (lease.scope !== "core:agent-deletion" || lease.key !== agentId) {
     throw new Error("Agent deletion requires its original target lease");
   }
 }
 
 function assertLease(
-  database: AurotroneStateDatabase,
-  lease: AurotroneStateLeaseIdentity,
+  database: MaxStateDatabase,
+  lease: MaxStateLeaseIdentity,
   agentId: string,
   stage: "transaction" | "commit" = "transaction",
 ): void {
   assertLeaseTarget(lease, agentId);
-  assertAurotroneStateLeaseWorkerOwnedInTransaction(database.db, lease, "write", stage);
+  assertMaxStateLeaseWorkerOwnedInTransaction(database.db, lease, "write", stage);
 }
 
 function assertCurrent(
@@ -102,7 +102,7 @@ function assertCurrent(
   assertLeaseTarget(guard.lease, guard.predicate.agentId);
   const database = context.open();
   const verifyLease = () =>
-    verifyAurotroneStateLeaseOwnership({
+    verifyMaxStateLeaseOwnership({
       ...guard.lease,
       leaseLabel: "agent deletion",
       transaction: database.db,
@@ -119,7 +119,7 @@ function assertCurrent(
 function guarded<T>(
   guard: AgentDeletionWorkerGuard,
   context: WorkerWriteOperationContext,
-  mutate: (database: AurotroneStateDatabase) => T,
+  mutate: (database: MaxStateDatabase) => T,
   publication?: { journalChanged?: true; unregisterDatabases?: boolean },
 ): T {
   return context.write(
@@ -178,7 +178,7 @@ export const agentDeletionOperations = {
   "agentDeletion.begin": (
     input: {
       entry: Parameters<typeof beginAgentDeletionJournalInDatabase>[1];
-      lease: AurotroneStateLeaseIdentity;
+      lease: MaxStateLeaseIdentity;
       expectedTemplateInstall?: AgentDeletionWorkerPredicate["expectedTemplateInstall"];
       preserveDeleteFiles?: boolean;
       recoveryOperationId?: string;
@@ -235,7 +235,7 @@ export const agentDeletionOperations = {
     input: { agentId: string },
     context: WorkerWriteOperationContext,
   ) =>
-    assertNoAurotroneAgentDatabaseLeases(input.agentId, {
+    assertNoMaxAgentDatabaseLeases(input.agentId, {
       database: context.open(),
       ...context.stateOptions(),
     }),
@@ -244,7 +244,7 @@ export const agentDeletionOperations = {
     context: WorkerWriteOperationContext,
   ) =>
     guarded(input.guard, context, (database) =>
-      assertNoAurotroneAgentDatabaseLeases(input.guard.predicate.agentId, {
+      assertNoMaxAgentDatabaseLeases(input.guard.predicate.agentId, {
         database,
         ...context.stateOptions(),
       }),
@@ -288,7 +288,7 @@ export const agentDeletionOperations = {
       (database) => {
         const { agentId, operationId } = input.guard.predicate;
         if (input.unregisterDatabases) {
-          unregisterAurotroneAgentDatabases({ agentId, database, env: context.stateOptions().env });
+          unregisterMaxAgentDatabases({ agentId, database, env: context.stateOptions().env });
         }
         if (!completeAgentDeletionJournalInDatabase(database, agentId, operationId)) {
           throw new Error(`Failed to complete deletion journal for agent ${agentId}.`);
@@ -325,7 +325,7 @@ export const agentDeletionOperations = {
       (database) => {
         const { agentId, operationId } = input.guard.predicate;
         if (input.complete) {
-          unregisterAurotroneAgentDatabases({ agentId, database, env: context.stateOptions().env });
+          unregisterMaxAgentDatabases({ agentId, database, env: context.stateOptions().env });
         }
         const query = getNodeSqliteKysely<DB>(database.db);
         const paths = [

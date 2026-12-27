@@ -52,7 +52,7 @@ describe("update status read recovery", () => {
       expect(onCheckStatus).toHaveBeenCalledTimes(canCheckStatus ? 1 : 0);
       expect(onUpdateNow).not.toHaveBeenCalled();
       expect(container.textContent).not.toContain("Retry update");
-      expect(container.textContent).not.toContain("aurotrone triage");
+      expect(container.textContent).not.toContain("max triage");
     },
   );
 });

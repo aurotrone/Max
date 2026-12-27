@@ -46,10 +46,10 @@ export async function writePlugin(
   await fs.mkdir(root, { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: PLUGIN, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
+    JSON.stringify({ name: PLUGIN, version: "1.0.0", max: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(root, "aurotrone.plugin.json"),
+    path.join(root, "max.plugin.json"),
     JSON.stringify({
       id: PLUGIN,
       contracts: { tools: [TOOL] },
@@ -98,21 +98,21 @@ export async function definePluginReloadProductTest(
     childPid: number | undefined;
   }) => void,
 ) {
-  const databasePath = process.env.AUROTRONE_TEST_PRIVATE_HANDOFF_PATH;
+  const databasePath = process.env.MAX_TEST_PRIVATE_HANDOFF_PATH;
   if (databasePath) {
     assert.equal(
-      Reflect.get(globalThis, Symbol.for("aurotrone.test.privateHandoffGuard")),
+      Reflect.get(globalThis, Symbol.for("max.test.privateHandoffGuard")),
       databasePath,
     );
     assert.equal(path.resolve(databasePath), databasePath);
     assert.equal(fsSync.realpathSync(path.dirname(databasePath)), path.dirname(databasePath));
     const { resolveSecureTempRoot } = createRequire(import.meta.url)(
-      "@aurotrone/fs-safe/secure-temp-root",
-    ) as typeof import("@aurotrone/fs-safe/secure-temp-root");
+      "@max/fs-safe/secure-temp-root",
+    ) as typeof import("@max/fs-safe/secure-temp-root");
     assert.equal(
       resolveSecureTempRoot({
-        preferredDir: "/tmp/aurotrone",
-        fallbackPrefix: "aurotrone",
+        preferredDir: "/tmp/max",
+        fallbackPrefix: "max",
         skipPreferredOnWindows: true,
       }),
       path.dirname(databasePath),
@@ -167,7 +167,7 @@ export async function definePluginReloadProductTest(
       assertTestHomeSelection(env, "hermetic");
       if (process.platform === "win32") {
         const [{ isSupported }, { resolveManagedWindowsJobEntrypointUrl }] = await Promise.all([
-          import("@aurotrone/proc-safe/windows-job"),
+          import("@max/proc-safe/windows-job"),
           import("../../scripts/lib/managed-windows-job-entrypoint.mts"),
         ]);
         assert(

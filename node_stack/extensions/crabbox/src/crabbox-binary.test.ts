@@ -1,16 +1,16 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findCrabboxBinary, resolveCrabboxBinary } from "./crabbox-binary.js";
-import { resolveAurotroneRoot } from "./crabbox-worker-profile.js";
+import { resolveMaxRoot } from "./crabbox-worker-profile.js";
 
-const AUROTRONE_ROOT = path.resolve(path.sep, "workspace", "aurotrone");
-const SIBLING_BINARY = path.resolve(AUROTRONE_ROOT, "../crabbox/bin/crabbox");
+const MAX_ROOT = path.resolve(path.sep, "workspace", "max");
+const SIBLING_BINARY = path.resolve(MAX_ROOT, "../crabbox/bin/crabbox");
 const toolsDir = path.resolve(path.sep, "tools");
 const pathBinary = path.join(toolsDir, "crabbox");
 
 function discover(executables: string[], options: Parameters<typeof resolveCrabboxBinary>[0] = {}) {
   return {
-    aurotroneRoot: AUROTRONE_ROOT,
+    maxRoot: MAX_ROOT,
     pathEnv: toolsDir,
     isExecutable: (candidate: string) => executables.includes(candidate),
     ...options,
@@ -25,7 +25,7 @@ describe("Crabbox binary resolution", () => {
     expect(resolveCrabboxBinary(discover([], { explicit: explicitBinary }))).toBe(explicitBinary);
     expect(resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary]))).toBe(SIBLING_BINARY);
     expect(
-      resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary], { aurotroneRoot: undefined })),
+      resolveCrabboxBinary(discover([SIBLING_BINARY, pathBinary], { maxRoot: undefined })),
     ).toBe(pathBinary);
     expect(
       resolveCrabboxBinary(
@@ -46,7 +46,7 @@ describe("Crabbox binary resolution", () => {
     );
     const discovery = discover(executables, { platform: "win32" });
     expect(resolveCrabboxBinary(discovery)).toBe(`${SIBLING_BINARY}.exe`);
-    expect(resolveCrabboxBinary({ ...discovery, aurotroneRoot: undefined })).toBe(
+    expect(resolveCrabboxBinary({ ...discovery, maxRoot: undefined })).toBe(
       `${pathBinary}.exe`,
     );
   });
@@ -75,11 +75,11 @@ describe("Crabbox binary resolution", () => {
   });
 
   it("derives the package root from source and bundled plugin roots", () => {
-    expect(resolveAurotroneRoot(path.join(AUROTRONE_ROOT, "extensions", "crabbox"))).toBe(
-      AUROTRONE_ROOT,
+    expect(resolveMaxRoot(path.join(MAX_ROOT, "extensions", "crabbox"))).toBe(
+      MAX_ROOT,
     );
-    expect(resolveAurotroneRoot(path.join(AUROTRONE_ROOT, "dist", "extensions", "crabbox"))).toBe(
-      AUROTRONE_ROOT,
+    expect(resolveMaxRoot(path.join(MAX_ROOT, "dist", "extensions", "crabbox"))).toBe(
+      MAX_ROOT,
     );
   });
 });

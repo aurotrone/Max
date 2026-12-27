@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:http";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import {
@@ -16,7 +16,7 @@ import {
   respondJson,
 } from "./helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { readBody } from "./telegram-http.test-support.js";
 
@@ -138,12 +138,12 @@ it.skipIf(process.platform === "win32")(
     const apiRoot = await listenLoopback(botApi);
     const model = buildMockOpenAiResponsesProvider(`${origin}/v1`);
     const base = restartModelConfig(model, undefined);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "telegram-restart-shell-chain",
       signal,
       startTimeoutMs: 90_000,
       gracefulShutdownTimeoutMs: 60_000,
-      env: { ...restartEnv, AUROTRONE_NO_RESPAWN: "1", AUROTRONE_SKIP_CHANNELS: undefined },
+      env: { ...restartEnv, MAX_NO_RESPAWN: "1", MAX_SKIP_CHANNELS: undefined },
       config: {
         ...base,
         commands: { ownerAllowFrom: ["telegram:123"] },

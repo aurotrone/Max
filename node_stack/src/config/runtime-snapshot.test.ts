@@ -46,7 +46,7 @@ import {
   captureRuntimeConfig,
   projectConfigOntoRuntimeSourceSnapshot,
 } from "./runtime-source-projection.js";
-import type { AurotroneConfig as Config } from "./types.js";
+import type { MaxConfig as Config } from "./types.js";
 
 function resetRuntimeConfigState(): void {
   setRuntimeConfigSnapshotRefreshHandler(null);
@@ -696,11 +696,11 @@ it("captures a cold publication before queued source replacement", async () => {
 });
 
 const restartConfig = (value: string, ambient: string): Config => ({
-  env: { vars: { AUROTRONE_TEST_RESTART_VALUE: value, AUROTRONE_TEST_RESTART_AMBIENT: ambient } },
+  env: { vars: { MAX_TEST_RESTART_VALUE: value, MAX_TEST_RESTART_AMBIENT: ambient } },
 });
 it("applies config-owned value replacement after restart", async () => {
-  vi.stubEnv("AUROTRONE_TEST_RESTART_VALUE", undefined);
-  vi.stubEnv("AUROTRONE_TEST_RESTART_AMBIENT", "ambient");
+  vi.stubEnv("MAX_TEST_RESTART_VALUE", undefined);
+  vi.stubEnv("MAX_TEST_RESTART_AMBIENT", "ambient");
   const initial = restartConfig("first", "config-default");
   const start = (preserveExistingOwnership = false) => {
     const before = { ...process.env };
@@ -722,16 +722,16 @@ it("applies config-owned value replacement after restart", async () => {
   }).publish();
   publication.commit();
 
-  expect(process.env.AUROTRONE_TEST_RESTART_VALUE).toBe("second");
-  expect(process.env.AUROTRONE_TEST_RESTART_AMBIENT).toBe("ambient");
+  expect(process.env.MAX_TEST_RESTART_VALUE).toBe("second");
+  expect(process.env.MAX_TEST_RESTART_AMBIENT).toBe("ambient");
 });
 
 it("fences a late rollback while retaining the published environment for restart", () => {
-  vi.stubEnv("AUROTRONE_TEST_RESTART_VALUE", "first");
-  const initial = { env: { vars: { AUROTRONE_TEST_RESTART_VALUE: "first" } } };
-  const next = { env: { vars: { AUROTRONE_TEST_RESTART_VALUE: "second" } } };
+  vi.stubEnv("MAX_TEST_RESTART_VALUE", "first");
+  const initial = { env: { vars: { MAX_TEST_RESTART_VALUE: "first" } } };
+  const next = { env: { vars: { MAX_TEST_RESTART_VALUE: "second" } } };
   initializePublishedConfigRuntimeEnv(initial, {
-    ownedEnv: { AUROTRONE_TEST_RESTART_VALUE: "first" },
+    ownedEnv: { MAX_TEST_RESTART_VALUE: "first" },
   });
   const rollback = prepareConfigRuntimeEnv({
     previousConfig: initial,
@@ -741,8 +741,8 @@ it("fences a late rollback while retaining the published environment for restart
   clearRuntimeConfigSnapshot();
   rollback();
 
-  expect(process.env.AUROTRONE_TEST_RESTART_VALUE).toBe("second");
+  expect(process.env.MAX_TEST_RESTART_VALUE).toBe("second");
   const publication = prepareConfigRuntimeEnv({ previousConfig: next, nextConfig: {} }).publish();
   publication.commit();
-  expect(process.env.AUROTRONE_TEST_RESTART_VALUE).toBeUndefined();
+  expect(process.env.MAX_TEST_RESTART_VALUE).toBeUndefined();
 });

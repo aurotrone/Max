@@ -3,7 +3,7 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { createSessionGoal, updateSessionGoalStatus } from "../config/sessions/goals.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
@@ -12,14 +12,14 @@ it(
   "keeps ordinary chat independent, and resumes, clears, or finishes a goal on request",
   { timeout: 120_000 },
   async () => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "goal-tool-resume-clear",
         env: {
           ...KERNEL_TEST_ENV,
           VITEST: process.env.VITEST,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       },
       async () => {

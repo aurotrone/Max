@@ -88,7 +88,7 @@ export function applyControlUiFaviconImage(
   try {
     personalPreview = image ? rasterizeFavicon(image, shape, "", "") : null;
   } catch (error) {
-    console.warn("[aurotrone] favicon artwork could not be composed", error);
+    console.warn("[max] favicon artwork could not be composed", error);
     personalPreview = null;
   }
   faviconImage = personalPreview ? image : null;
@@ -173,18 +173,18 @@ export function syncControlUiFavicon(): void {
   for (const icon of controlUiDocumentHead().favicons) {
     if (!faviconImage && !baseSvg && !color) {
       faviconRequests.delete(icon);
-      if (icon.dataset.aurotroneOriginalFavicon) {
-        restoreFavicon(icon, JSON.parse(icon.dataset.aurotroneOriginalFavicon));
-        delete icon.dataset.aurotroneOriginalFavicon;
+      if (icon.dataset.maxOriginalFavicon) {
+        restoreFavicon(icon, JSON.parse(icon.dataset.maxOriginalFavicon));
+        delete icon.dataset.maxOriginalFavicon;
       }
       continue;
     }
-    icon.dataset.aurotroneOriginalFavicon ??= JSON.stringify([
+    icon.dataset.maxOriginalFavicon ??= JSON.stringify([
       icon.getAttribute("href"),
       icon.getAttribute("type"),
     ]);
     const original: [string | null, string | null] = JSON.parse(
-      icon.dataset.aurotroneOriginalFavicon,
+      icon.dataset.maxOriginalFavicon,
     );
     const image = faviconImage;
     const href = image?.src ?? baseSvg ?? original[0];
@@ -220,7 +220,7 @@ export function syncControlUiFavicon(): void {
           } else {
             restoreFavicon(icon, [href, type]);
           }
-          console.warn("[aurotrone] favicon status could not be composed", error);
+          console.warn("[max] favicon status could not be composed", error);
         }
       },
     );
@@ -366,7 +366,7 @@ function rasterizeAppleTouchIcon(image: HTMLImageElement): string | null {
     drawIconArtwork(context, image, size);
     return canvas.toDataURL("image/png");
   } catch (error) {
-    console.warn("[aurotrone] Apple touch icon could not be composed", error);
+    console.warn("[max] Apple touch icon could not be composed", error);
     return null;
   }
 }

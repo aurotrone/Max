@@ -1,5 +1,5 @@
-import { decisionBatchV1ToV2 } from "aurotrone/plugin-sdk/decisions";
-import type { DecisionBatch, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import { decisionBatchV1ToV2 } from "max/plugin-sdk/decisions";
+import type { DecisionBatch, DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createOnnxProvider, createPreparedOnnxProvider } from "./decisions.js";
 import { OnnxWorkerError } from "./protocol.js";
@@ -158,6 +158,6 @@ it.each(["canceled", "model-missing"] as const)("handles %s distinctly", async (
     await expect(outcome).rejects.toThrow("caller cancelled");
   } else {
     await expect(outcome).resolves.toEqual({ status: "unavailable", reason: "transport" });
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`aurotrone onnx verify ${model}`));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`max onnx verify ${model}`));
   }
 });

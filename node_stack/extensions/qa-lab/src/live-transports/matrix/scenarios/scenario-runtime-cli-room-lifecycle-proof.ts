@@ -1,6 +1,6 @@
-import { listSessionEntriesAsync } from "aurotrone/plugin-sdk/session-store-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { runMatrixQaAurotroneCli } from "./scenario-runtime-cli.js";
+import { listSessionEntriesAsync } from "max/plugin-sdk/session-store-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { runMatrixQaMaxCli } from "./scenario-runtime-cli.js";
 import { readMatrixQaGatewayMatrixAccount } from "./scenario-runtime-config.js";
 import { parseMatrixQaCliJson } from "./scenario-runtime-e2ee-cli-shared.js";
 import {
@@ -37,9 +37,9 @@ async function readMatrixRoomAccount(env: NodeJS.ProcessEnv, roomId: string, key
 
 export async function runMatrixQaCliRoomLifecycleProof(context: MatrixQaScenarioContext) {
   const env = context.gatewayRuntimeEnv;
-  const gatewayConfigPath = env?.AUROTRONE_CONFIG_PATH;
+  const gatewayConfigPath = env?.MAX_CONFIG_PATH;
   const sutAccountId = context.sutAccountId;
-  if (!gatewayConfigPath || !env.AUROTRONE_STATE_DIR || !sutAccountId) {
+  if (!gatewayConfigPath || !env.MAX_STATE_DIR || !sutAccountId) {
     throw new Error("Matrix QA did not supply an isolated Gateway config and state");
   }
 
@@ -89,7 +89,7 @@ export async function runMatrixQaCliRoomLifecycleProof(context: MatrixQaScenario
   process.stdout.write("MATRIX_LIFECYCLE_PROOF warm primary room verified\n");
 
   const send = async (message: string, channelArgs: string[]) => {
-    const cli = await runMatrixQaAurotroneCli({
+    const cli = await runMatrixQaMaxCli({
       env,
       args: [
         "message",

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, assert, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { createOperationalRunInstanceRef } from "../agents/admitted-run-context.js";
 import { log as runnerLog } from "../agents/embedded-agent-runner/logger.js";
@@ -26,7 +26,7 @@ import {
   retireSessionControllerInput,
 } from "../sessions/session-controller.mailbox.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as attemptRuntime from "./agent-harness-attempt-runtime.js";
 import {
   abortAgentHarnessRun as abortRun,
@@ -57,7 +57,7 @@ import {
   type EmbeddedRunAttemptParamsV2 as EmbeddedAttemptV2,
   type HarnessContextEngine,
 } from "./agent-harness-runtime.js";
-import type { AurotronePluginApi } from "./plugin-entry.js";
+import type { MaxPluginApi } from "./plugin-entry.js";
 import {
   runInHarnessToolAuthorityForTest,
   withAdmittedSessionTurnForTest,
@@ -266,7 +266,7 @@ describe("agent harness runtime SDK facade", () => {
     expectTypeOf<Native["thinkLevel"]>().toEqualTypeOf<AttemptV2["thinkLevel"] | undefined>();
     expectTypeOf<EmbeddedAttemptV2>().toMatchTypeOf<EmbeddedAttemptV3>();
     expectTypeOf<AgentHarnessV3>().toMatchTypeOf<
-      Parameters<AurotronePluginApi["registerAgentHarness"]>[0]
+      Parameters<MaxPluginApi["registerAgentHarness"]>[0]
     >();
     expectTypeOf<Parameters<AgentHarnessV3["runAttempt"]>[0]>().toEqualTypeOf<AttemptV3>();
     expectTypeOf<
@@ -277,7 +277,7 @@ describe("agent harness runtime SDK facade", () => {
   });
 
   it("preserves native payload and caller operation through admitted test authority", async () => {
-    await withAurotroneTestState({ label: "sdk-harness-authority" }, async (state) => {
+    await withMaxTestState({ label: "sdk-harness-authority" }, async (state) => {
       const identity = {
         sessionId: "sdk-native-authority",
         sessionKey: "agent:main:sdk-native-authority",
@@ -377,7 +377,7 @@ describe("agent harness runtime SDK facade", () => {
       runSideQuestion: async (_params: SideQuestion) => ({ text: "legacy" }),
     } satisfies AgentHarness).toMatchTypeOf<AgentHarness>();
     expectTypeOf<AgentHarnessV2>().toMatchTypeOf<AgentHarness>();
-    type RegistrationInput = Parameters<AurotronePluginApi["registerAgentHarness"]>[0];
+    type RegistrationInput = Parameters<MaxPluginApi["registerAgentHarness"]>[0];
     type LegacyRegistration = (AgentHarness | AgentHarnessV2) & { attemptContractVersion?: never };
     expectTypeOf<RegistrationInput>().toEqualTypeOf<LegacyRegistration | AgentHarnessV3>();
     expectTypeOf<AgentHarness>().toMatchTypeOf<RegistrationInput>();

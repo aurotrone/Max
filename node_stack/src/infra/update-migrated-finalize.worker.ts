@@ -37,13 +37,13 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
 import { defaultRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { installDatabaseProcessRole } from "./database-engine/admission-scope.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 import { closePostgresPool, preparePostgresPoolForUpdate } from "./postgres-sync/pool.js";
 import { resolveEnvironmentValue } from "./process-env.js";
 import { throwSqliteLifecycleErrors } from "./sqlite-lifecycle-errors.js";
@@ -126,7 +126,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
     if (typeof finishUpdateRun !== "function") {
       throw new Error("Update recovery writer is unavailable.");
     }
-    const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+    const root = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
     const early = root ? inspectEarlyGitReleaseSchemaChange(root) : null;
     if (early) {
       const { startEarlyGitReleaseRecovery } =
@@ -146,8 +146,8 @@ async function finalizeMigratedUpdate(): Promise<void> {
         doctorRetirementOnly: true,
         pluginCohortSettlement: true,
         gatewayRestartCompletion: true,
-        state: AUROTRONE_STATE_SCHEMA_VERSION,
-        agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+        state: MAX_STATE_SCHEMA_VERSION,
+        agent: MAX_AGENT_SCHEMA_VERSION,
       }),
     );
     return;
@@ -160,7 +160,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
     process.argv[2] === "--post-core"
   ) {
     await preparePostgresPoolForUpdate(
-      process.argv[2] === "--doctor" ? "aurotrone doctor --fix" : "aurotrone update repair",
+      process.argv[2] === "--doctor" ? "max doctor --fix" : "max update repair",
     );
   }
   const chunks: Buffer[] = [];
@@ -239,13 +239,13 @@ async function finalizeMigratedUpdate(): Promise<void> {
         const scratch = path.dirname(input.resultPath);
         const legacyManagedParent =
           input.params.result.before?.version === "2026.9.3" &&
-          admissionEnv.AUROTRONE_UPDATE_RUN_HANDOFF === "1" &&
-          admissionEnv.AUROTRONE_UPDATE_RUN_ID === runId &&
+          admissionEnv.MAX_UPDATE_RUN_HANDOFF === "1" &&
+          admissionEnv.MAX_UPDATE_RUN_ID === runId &&
           meta?.runId === runId &&
           meta.handoffId &&
           meta.root &&
           meta.root === resolveUpdateInstallRoot(input.params.result.root ?? input.params.root) &&
-          path.basename(scratch).startsWith("aurotrone-update-migrated-") &&
+          path.basename(scratch).startsWith("max-update-migrated-") &&
           path.basename(input.resultPath) === "result.json" &&
           ["TMPDIR", "TMP", "TEMP"].every(
             (name) => resolveEnvironmentValue(process.env, name) === scratch,
@@ -308,7 +308,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
 
 async function runDelegatedPostCore(input: DecodedUpdatePostCoreInput): Promise<void> {
   const resultPath = process.env[POST_CORE_UPDATE_RESULT_PATH_ENV]?.trim();
-  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (
     !resultPath ||
     !input.executor ||
@@ -507,7 +507,7 @@ function recordDriverHandoff(
     const adoptedAtMs = steps.find((step) => step.step === "driver:adopted")?.endedAtMs;
     const step = {
       name: "update-driver-handoff",
-      command: "aurotrone update",
+      command: "max update",
       cwd: result.root ?? "",
       durationMs: endedAtMs - startedAtMs,
       exitCode: 0,
@@ -561,7 +561,7 @@ async function finalizeInput(
   registerRun(run);
   if (input.bufferedSteps.length > 0) {
     const env = cloneEnvWithPlatformSemantics(run.env ?? process.env);
-    const context = captureAurotroneStateWorkerContext({ env });
+    const context = captureMaxStateWorkerContext({ env });
     const requester = run.requesterAuthority;
     const assertCurrent = () => {
       executorFence.assertCurrent();
@@ -640,7 +640,7 @@ void (async () => {
   for (const finalize of [
     finalizeMigratedUpdate,
     finalizeActiveDebugProxyCaptures,
-    closeAurotroneStateDatabaseAsync,
+    closeMaxStateDatabaseAsync,
     closeDefaultRetainedNativeWorkerSource,
   ]) {
     try {
@@ -648,7 +648,7 @@ void (async () => {
     } catch (error) {
       errors.push(error);
       if (
-        finalize === closeAurotroneStateDatabaseAsync ||
+        finalize === closeMaxStateDatabaseAsync ||
         finalize === closeDefaultRetainedNativeWorkerSource
       ) {
         databaseOwnersClosed = false;

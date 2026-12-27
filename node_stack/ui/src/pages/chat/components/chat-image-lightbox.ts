@@ -9,7 +9,7 @@ export function isImageLightboxEvent(event: Event): boolean {
   return event
     .composedPath()
     .some(
-      (target) => target instanceof HTMLElement && target.localName === "aurotrone-image-lightbox",
+      (target) => target instanceof HTMLElement && target.localName === "max-image-lightbox",
     );
 }
 

@@ -1,5 +1,5 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
-import { definePage } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
+import { definePage } from "@max/uirouter";
 import { routePageSpec } from "../../app-route-paths.ts";
 import type { SolidRouteProps } from "../../app-route-types.tsx";
 import type { ApplicationContext } from "../../app/context.ts";

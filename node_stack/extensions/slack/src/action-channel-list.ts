@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import type { SlackActionContext } from "./action-context.js";
 import {
@@ -19,7 +19,7 @@ import { slackContextTargetsMatch } from "./targets.js";
 
 export async function listSlackReadableConversations(params: {
   account: ResolvedSlackAccount;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   params: Record<string, unknown>;
   context?: SlackActionContext;
   readToken?: string;

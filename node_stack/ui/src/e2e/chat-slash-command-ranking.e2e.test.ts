@@ -35,7 +35,7 @@ async function installCommands(page: Page, commands: CommandEntry[], sessionId: 
   return installMockGateway(page, {
     methodResponses: {
       "chat.startup": {
-        agentsList: agentRoster({ main: "Aurotrone" }, "main", "agent"),
+        agentsList: agentRoster({ main: "Max" }, "main", "agent"),
         messages: [],
         metadata: { commands, models: [] },
         sessionId,
@@ -95,7 +95,7 @@ suite.define(() => {
     async (command) => {
       await withPage(async ({ page }) => {
         const messages = Array.from({ length: 160 }, (_, index) => ({
-          __aurotrone: { seq: index + 1 },
+          __max: { seq: index + 1 },
           role: index % 2 ? "assistant" : "user",
           content: `Export marker ${index + 1} ${"Synthetic detail. ".repeat(15)}`,
         }));
@@ -134,7 +134,7 @@ suite.define(() => {
         const pending = page.waitForEvent("download");
         await page.getByRole("button", { name: "Send message" }).click();
         const download = await pending;
-        expect(download.suggestedFilename()).toMatch(/^chat-Aurotrone-.+\.md$/);
+        expect(download.suggestedFilename()).toMatch(/^chat-Max-.+\.md$/);
         const stream = await download.createReadStream();
         assert(stream, "chat export did not provide a readable download");
         const markdown = await text(stream);
@@ -309,7 +309,7 @@ suite.define(() => {
         .poll(() =>
           names.evaluateAll((nodes) => nodes.slice(0, 3).map((node) => node.textContent?.trim())),
         )
-        .toEqual(["/pair", "/pair-device", "/aurotrone"]);
+        .toEqual(["/pair", "/pair-device", "/max"]);
 
       await polledAttribute(options.first(), "aria-selected").toBe("true");
       await composer.evaluate((textarea: HTMLTextAreaElement) => {

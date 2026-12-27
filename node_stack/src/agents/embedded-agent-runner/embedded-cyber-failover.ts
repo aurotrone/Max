@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { markFallbackCandidateSkipped } from "../fallback-skip-cache.js";
 import {
   OPENAI_CYBER_REFUSAL_FAILOVER_CODE,
@@ -22,7 +22,7 @@ const DEFAULT_EMBEDDED_CYBER_FAILOVER: EmbeddedCyberFailoverConfig = {
 };
 
 export function resolveEmbeddedCyberFailoverConfig(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
 ): EmbeddedCyberFailoverConfig {
   const configured = cfg?.agents?.defaults?.embeddedAgent?.cyberFailover;
   return {
@@ -38,7 +38,7 @@ const NON_FAILOVER_REFUSAL_CATEGORIES = new Set([
 ]);
 
 function readReplaySafeEmbeddedRefusal(result: EmbeddedAgentRunResult) {
-  return result.meta.agentMeta?.agentHarnessId === "aurotrone" && result.meta.replayInvalid !== true
+  return result.meta.agentMeta?.agentHarnessId === "max" && result.meta.replayInvalid !== true
     ? result.meta.agentMeta.providerRefusal
     : undefined;
 }

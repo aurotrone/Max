@@ -6,19 +6,19 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+SOURCE_ROOT="${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-build.sh"
 source "$ROOT_DIR/scripts/lib/docker-e2e-container.sh"
 
-IMAGE_NAME="${AUROTRONE_DOCKER_SELECTED_PLUGINS_E2E_IMAGE:-aurotrone-docker-selected-plugins-e2e:local}"
+IMAGE_NAME="${MAX_DOCKER_SELECTED_PLUGINS_E2E_IMAGE:-max-docker-selected-plugins-e2e:local}"
 DEPENDENCY_ONLY_IMAGE="${IMAGE_NAME}-dependency-only"
-CONTAINER_NAME="aurotrone-docker-selected-plugins-e2e-$$"
-SELECTED_PLUGINS="${AUROTRONE_DOCKER_SELECTED_PLUGINS:-slack,msteams clickclack,slack,whatsapp}"
-BUILD_GIT_COMMIT="${AUROTRONE_DOCKER_SELECTED_PLUGINS_E2E_GIT_COMMIT:-0123456789abcdef0123456789abcdef01234567}"
-BUILD_TIMESTAMP="${AUROTRONE_DOCKER_SELECTED_PLUGINS_E2E_BUILD_TIMESTAMP:-2026-07-10T12:34:56.000Z}"
-UNKNOWN_LOG="$(mktemp -t aurotrone-docker-selected-plugins-unknown.XXXXXX)"
-RUN_LOG="$(mktemp -t aurotrone-docker-selected-plugins-run.XXXXXX)"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_DOCKER_SELECTED_PLUGINS_RUN_TIMEOUT:-900s}"
+CONTAINER_NAME="max-docker-selected-plugins-e2e-$$"
+SELECTED_PLUGINS="${MAX_DOCKER_SELECTED_PLUGINS:-slack,msteams clickclack,slack,whatsapp}"
+BUILD_GIT_COMMIT="${MAX_DOCKER_SELECTED_PLUGINS_E2E_GIT_COMMIT:-0123456789abcdef0123456789abcdef01234567}"
+BUILD_TIMESTAMP="${MAX_DOCKER_SELECTED_PLUGINS_E2E_BUILD_TIMESTAMP:-2026-07-10T12:34:56.000Z}"
+UNKNOWN_LOG="$(mktemp -t max-docker-selected-plugins-unknown.XXXXXX)"
+RUN_LOG="$(mktemp -t max-docker-selected-plugins-run.XXXXXX)"
+DOCKER_COMMAND_TIMEOUT="${MAX_DOCKER_SELECTED_PLUGINS_RUN_TIMEOUT:-900s}"
 DEPENDENCY_ONLY_IMAGE_BUILT=0
 
 cleanup() {
@@ -30,22 +30,22 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [ "${AUROTRONE_SKIP_DOCKER_BUILD:-0}" = "1" ]; then
+if [ "${MAX_SKIP_DOCKER_BUILD:-0}" = "1" ]; then
   echo "Reusing selected-plugin image: $IMAGE_NAME"
   docker_e2e_docker_cmd image inspect "$IMAGE_NAME" >/dev/null
 else
   echo "Proving unknown selected plugins fail closed..."
   set +e
-  docker_e2e_timeout_cmd "${AUROTRONE_DOCKER_SELECTED_PLUGINS_BUILD_TIMEOUT:-3600s}" \
+  docker_e2e_timeout_cmd "${MAX_DOCKER_SELECTED_PLUGINS_BUILD_TIMEOUT:-3600s}" \
     env DOCKER_BUILDKIT=1 docker build \
     --target workspace-deps \
-    --build-arg AUROTRONE_EXTENSIONS=missing-plugin \
+    --build-arg MAX_EXTENSIONS=missing-plugin \
     -f "$SOURCE_ROOT/Dockerfile" \
     "$SOURCE_ROOT" >"$UNKNOWN_LOG" 2>&1
   unknown_status=$?
   set -e
   if [ "$unknown_status" -eq 0 ] || ! grep -Fq \
-    "unknown AUROTRONE_EXTENSIONS plugin id: missing-plugin" "$UNKNOWN_LOG"; then
+    "unknown MAX_EXTENSIONS plugin id: missing-plugin" "$UNKNOWN_LOG"; then
     echo "Unknown selected-plugin build did not fail closed as expected" >&2
     docker_e2e_print_log "$UNKNOWN_LOG"
     exit 1
@@ -54,7 +54,7 @@ else
   echo "Proving manifest ids and selected plugin dependencies remain stageable..."
   docker_build_run docker-selected-plugins-dependency-only \
     --target workspace-deps \
-    --build-arg AUROTRONE_EXTENSIONS=whatsapp,kimi \
+    --build-arg MAX_EXTENSIONS=whatsapp,kimi \
     -t "$DEPENDENCY_ONLY_IMAGE" \
     -f "$SOURCE_ROOT/Dockerfile" \
     "$SOURCE_ROOT"
@@ -62,13 +62,13 @@ else
   docker_e2e_docker_run_cmd run --rm \
     --entrypoint sh \
     "$DEPENDENCY_ONLY_IMAGE" \
-    -c 'test -f /out/extensions/whatsapp/package.json && test -f /out/extensions/kimi-coding/package.json && grep -qx kimi-coding /out/aurotrone-selected-plugin-dirs'
+    -c 'test -f /out/extensions/whatsapp/package.json && test -f /out/extensions/kimi-coding/package.json && grep -qx kimi-coding /out/max-selected-plugin-dirs'
 
   echo "Building selected-plugin runtime image: $IMAGE_NAME"
   docker_build_run docker-selected-plugins-build \
     --build-arg "GIT_COMMIT=$BUILD_GIT_COMMIT" \
-    --build-arg "AUROTRONE_BUILD_TIMESTAMP=$BUILD_TIMESTAMP" \
-    --build-arg "AUROTRONE_EXTENSIONS=$SELECTED_PLUGINS" \
+    --build-arg "MAX_BUILD_TIMESTAMP=$BUILD_TIMESTAMP" \
+    --build-arg "MAX_EXTENSIONS=$SELECTED_PLUGINS" \
     -t "$IMAGE_NAME" \
     -f "$SOURCE_ROOT/Dockerfile" \
     "$SOURCE_ROOT"
@@ -78,12 +78,12 @@ echo "Inspecting selected plugins from the final runtime image..."
 if ! docker_e2e_docker_run_cmd run --rm \
   --name "$CONTAINER_NAME" \
   --entrypoint bash \
-  -e "AUROTRONE_DOCKER_SELECTED_PLUGINS=$SELECTED_PLUGINS" \
-  -e "AUROTRONE_E2E_EXPECTED_GIT_COMMIT=$BUILD_GIT_COMMIT" \
-  -e "AUROTRONE_E2E_EXPECTED_BUILD_TIMESTAMP=$BUILD_TIMESTAMP" \
-  -v "$ROOT_DIR/scripts/e2e/lib/docker-selected-plugins:/aurotrone-e2e:ro" \
+  -e "MAX_DOCKER_SELECTED_PLUGINS=$SELECTED_PLUGINS" \
+  -e "MAX_E2E_EXPECTED_GIT_COMMIT=$BUILD_GIT_COMMIT" \
+  -e "MAX_E2E_EXPECTED_BUILD_TIMESTAMP=$BUILD_TIMESTAMP" \
+  -v "$ROOT_DIR/scripts/e2e/lib/docker-selected-plugins:/max-e2e:ro" \
   "$IMAGE_NAME" \
-  /aurotrone-e2e/scenario.sh >"$RUN_LOG" 2>&1; then
+  /max-e2e/scenario.sh >"$RUN_LOG" 2>&1; then
   echo "Selected-plugin Docker E2E failed" >&2
   docker_e2e_print_log "$RUN_LOG"
   exit 1

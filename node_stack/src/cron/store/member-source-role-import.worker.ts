@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { migrateCronMemberSourceRoleStandingGrantReferences } from "../../gateway/operator-approval-standing-grants.worker.js";
 import { operatorStandingGrantPublication } from "../../gateway/operator-approval-store.publication.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
@@ -9,12 +9,12 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { resolveCronJobGrantDefinitionRevision } from "./job-config-codec.js";
 import { importLegacyCronMemberSources } from "./member-source-role-import.js";
@@ -22,11 +22,11 @@ import { rowToCronJob } from "./row-codec.js";
 import type { CronRuntimeWorkerOperations } from "./runtime-worker.types.js";
 
 export function importLegacyCronMemberSourcesInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRuntimeWorkerOperations["cron.importLegacyMemberSources"]["input"],
 ): CronRuntimeWorkerOperations["cron.importLegacyMemberSources"]["output"] {
   requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const captured = operatorStandingGrantPublication.capture(db, () => importSources(db, input));
       const receipt = {

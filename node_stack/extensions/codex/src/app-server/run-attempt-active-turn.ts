@@ -5,11 +5,11 @@ import {
   formatErrorMessage,
   resolveAttemptFsWorkspaceOnly,
   setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
-import { composeSessionTranscriptWriteAssertion } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "max/plugin-sdk/agent-harness-session-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
+import { composeSessionTranscriptWriteAssertion } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { terminateCodexBackgroundTerminals } from "./attempt-client-cleanup.js";
 import { isTerminalTurnStatus } from "./attempt-notifications.js";
 import {
@@ -400,8 +400,8 @@ export function activateCodexAttemptTurn(
           content: result.images.length ? [{ type: "text", text }, ...result.images] : text,
           ...(result.images.length
             ? {
-                __aurotrone: {
-                  ...asOptionalRecord(Reflect.get(source, "__aurotrone")),
+                __max: {
+                  ...asOptionalRecord(Reflect.get(source, "__max")),
                   mediaImageBlockFactIndexes: result.imageFactIndexes,
                 },
               }

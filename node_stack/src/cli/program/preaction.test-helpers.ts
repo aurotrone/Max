@@ -15,7 +15,7 @@ export function registerNativeExecutorPreActionTests(
   mocks: { config: MockInstance; plugins: MockInstance; banner: MockInstance },
 ): void {
   async function runNativeExecutorPreAction(primary: string, action: string, args: string[]) {
-    const parser = new Command().name("aurotrone");
+    const parser = new Command().name("max");
     const invoke = vi.fn();
     parser
       .command(primary)
@@ -24,7 +24,7 @@ export function registerNativeExecutorPreActionTests(
       .option("--token <token>")
       .action(invoke);
     getHooks()(parser, "9.9.9-test");
-    process.argv = ["node", "aurotrone", primary, action, ...args];
+    process.argv = ["node", "max", primary, action, ...args];
     await parser.parseAsync(process.argv);
     expect(invoke).toHaveBeenCalledOnce();
   }

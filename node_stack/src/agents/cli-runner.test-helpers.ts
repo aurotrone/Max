@@ -24,9 +24,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { PluginRegistryInspectionResources } from "../plugins/registry-inspection-resources.js";
 import { retireInspectionInstances } from "../plugins/registry-inspection.test-support.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import { drainSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import {
@@ -75,7 +75,7 @@ export function createCliRepositorySkillFixture(dir: string, taskDir: string, ma
 }
 
 export function wrappedPluginSystemContext(text: string) {
-  return `---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
+  return `---\n\nMax plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
 }
 
 export function captureModelCallDiagnostics(runId: string) {
@@ -106,13 +106,13 @@ export function expectModelCallTypes(
 export function createTestMcpLoopbackServerConfig(port: number) {
   return {
     mcpServers: {
-      aurotrone: {
+      max: {
         type: "http",
         url: `http://127.0.0.1:${port}/mcp`,
         alwaysLoad: true,
         headers: {
-          Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-          "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+          Authorization: "Bearer ${MAX_MCP_TOKEN}",
+          "x-max-cli-capture-key": "${MAX_MCP_CLI_CAPTURE_KEY}",
         },
       },
     },
@@ -381,7 +381,7 @@ export function createCliRunnerPrepareFixture(
   const lifetime = createFixtureLifetime();
   const admissions: PreparedAgentRunAdmission[] = [];
   const tempDirs = new Set<string>();
-  const environment = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const environment = captureEnv(["MAX_STATE_DIR"]);
   let defaultSession:
     | { dir: string; sessionFile: string; sessionTarget: SessionTranscriptRuntimeTarget }
     | undefined;
@@ -390,14 +390,14 @@ export function createCliRunnerPrepareFixture(
   const createSession = () => {
     const dir =
       suiteSessionDirs?.make() ??
-      fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-prepare-")));
+      fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-cli-prepare-")));
     tempDirs.add(dir);
-    process.env.AUROTRONE_STATE_DIR = dir;
+    process.env.MAX_STATE_DIR = dir;
     const sessionTarget = {
       agentId: "main",
       sessionId: "session-test",
       sessionKey: "agent:main:main",
-      storePath: path.join(dir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
+      storePath: path.join(dir, "agents", "main", "agent", "max-agent.sqlite"),
     };
     databasePaths.add(sessionTarget.storePath);
     replaceSessionEntrySync(sessionTarget, { sessionId: sessionTarget.sessionId, updatedAt: 0 });
@@ -481,14 +481,14 @@ export function createCliRunnerPrepareFixture(
         }
       }
       for (const databasePath of databasePaths) {
-        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+        await closeMaxAgentDatabaseByPathAsync(databasePath);
       }
       databasePaths.clear();
       for (const dir of tempDirs) {
         closeAuthProfileReadPool({ kind: "root", rootPath: dir });
         if (!suiteSessionDirs) {
-          await closeAurotroneStateDatabaseByPathAsync(
-            resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+          await closeMaxStateDatabaseByPathAsync(
+            resolveMaxStateSqlitePath({ MAX_STATE_DIR: dir }),
           );
           fs.rmSync(dir, { recursive: true, force: true });
         }

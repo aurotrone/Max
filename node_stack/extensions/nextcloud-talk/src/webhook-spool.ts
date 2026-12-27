@@ -2,10 +2,10 @@ import {
   createChannelIngressMonitor,
   type ChannelIngressQueue,
   type ChannelIngressMonitorLifecycle,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolvePersistentDedupePluginStateNamespace } from "aurotrone/plugin-sdk/persistent-dedupe";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolvePersistentDedupePluginStateNamespace } from "max/plugin-sdk/persistent-dedupe";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   NEXTCLOUD_TALK_REPLAY_DEDUPE_MAX_ENTRIES,
   NEXTCLOUD_TALK_REPLAY_DEDUPE_NAMESPACE_PREFIX,

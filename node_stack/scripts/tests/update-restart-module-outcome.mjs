@@ -24,7 +24,7 @@ import {
 import { createDiskSwap } from "./update-restart-swap-fixture.mjs";
 
 const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const root = "/fixture/aurotrone";
+const root = "/fixture/max";
 const result = () => ({
   status: "ok",
   mode: "npm",
@@ -253,7 +253,7 @@ async function fixture({
     },
     readBuiltGatewayBuildId: async () => undefined,
     readActiveGatewayLockPort: async () => 19305,
-    resolveAurotroneStateSqlitePath: () => "/fixture/state.sqlite",
+    resolveMaxStateSqlitePath: () => "/fixture/state.sqlite",
     assertUpdateRecoveryAdmission: async () => {},
     readGatewayOwnerLease: async () => undefined,
   };
@@ -321,7 +321,7 @@ async function fixture({
     "../../shared/state-lease-loss",
     "../../shared/state-lease-loss-format",
     "../../shared/update-outcome",
-    "../../state/aurotrone-state-lease-error",
+    "../../state/max-state-lease-error",
     "../../infra/update-run-notice",
     "../quote-cli-arg",
     "../../infra/update-run-record",

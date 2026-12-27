@@ -1,4 +1,4 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import {
   formatThinkingLevels,
@@ -10,7 +10,7 @@ import { hasSessionAutoModelSelection } from "../../config/sessions/model-overri
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { resolveProviderModelProfilePolicy } from "../../plugins/provider-model-profiles.js";
 import { requireActivePluginRegistry } from "../../plugins/runtime.js";
@@ -87,7 +87,7 @@ import { prepareCommandModelCatalog } from "./model-selection-catalog.js";
 import type { AgentCommandOpts, AgentRunContext } from "./types.js";
 
 export async function resolveEmbeddedModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   opts: AgentCommandOpts;
   sessionEntry?: SessionEntry;
   sessionStore: Record<string, SessionEntry>;
@@ -585,7 +585,7 @@ export async function resolveEmbeddedModelSelection(params: {
       : params.configuredThinkingCatalog;
   if (
     params.pluginsEnabled &&
-    (primaryConfiguredThinkLevel !== "off" || thinkingRuntime !== "aurotrone")
+    (primaryConfiguredThinkLevel !== "off" || thinkingRuntime !== "max")
   ) {
     const { loadProviderScopedThinkingCatalog } = await import("../model-catalog.runtime.js");
     const runtimeCatalog = normalizeThinkingCatalogProviders(

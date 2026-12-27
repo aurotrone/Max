@@ -13,7 +13,7 @@ import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../../test-util
 const SERVICE_PORT = 29171;
 const CALLER_PORT = 29172;
 const CALLER_TOKEN = "test-token-own";
-const UNIT = "aurotrone-gateway.service";
+const UNIT = "max-gateway.service";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const target: SystemdServiceReadTarget = { scope: "system", unitName: UNIT, unitPath: "" };
 const statusProbes: Array<{ host: string; port: number; hasCallerToken: boolean }> = [];
@@ -124,7 +124,7 @@ async function mockSystemManager(serviceUser: string, home: string, programArgum
     }
     if (args.includes("GetUnit") || args.includes("LoadUnit")) {
       expect(args.at(-1)).toBe(UNIT);
-      return nativeExit(property("o", ["/org/freedesktop/systemd1/unit/aurotrone_2egateway"]));
+      return nativeExit(property("o", ["/org/freedesktop/systemd1/unit/max_2egateway"]));
     }
     const index = args.findIndex((arg) => /\.(Unit|Service)$/.test(arg));
     if (index < 0) {
@@ -141,14 +141,14 @@ async function mockSystemManager(serviceUser: string, home: string, programArgum
 }
 
 const clearedEnv = [
-  "AUROTRONE_HOME",
-  "AUROTRONE_PROFILE",
-  "AUROTRONE_SYSTEMD_UNIT",
-  "AUROTRONE_SERVICE_KIND",
-  "AUROTRONE_SUPERVISOR_MODE",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_GATEWAY_URL",
-  "AUROTRONE_LOG_FILE",
+  "MAX_HOME",
+  "MAX_PROFILE",
+  "MAX_SYSTEMD_UNIT",
+  "MAX_SERVICE_KIND",
+  "MAX_SUPERVISOR_MODE",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_GATEWAY_URL",
+  "MAX_LOG_FILE",
   "XDG_CONFIG_HOME",
   "XDG_DATA_HOME",
   "XDG_STATE_HOME",
@@ -162,17 +162,17 @@ it.skipIf(process.platform !== "linux").each([
 ])(
   "selects the status target for $name",
   async ({ foreign, profile }) => {
-    const home = dirs.make("aurotrone-status-");
-    const state = path.join(home, ".aurotrone");
-    const configPath = path.join(state, "aurotrone.json");
+    const home = dirs.make("max-status-");
+    const state = path.join(home, ".max");
+    const configPath = path.join(state, "max.json");
     const env = captureEnv([
       ...clearedEnv,
       "HOME",
       "USERPROFILE",
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_GATEWAY_PORT",
-      "AUROTRONE_GATEWAY_TOKEN",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_GATEWAY_PORT",
+      "MAX_GATEWAY_TOKEN",
     ]);
     onTestFinished(() => {
       env.restore();
@@ -186,10 +186,10 @@ it.skipIf(process.platform !== "linux").each([
     }
     setTestEnvValue("HOME", home);
     setTestEnvValue("USERPROFILE", home);
-    setTestEnvValue("AUROTRONE_STATE_DIR", state);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
-    setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(CALLER_PORT));
-    setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", CALLER_TOKEN);
+    setTestEnvValue("MAX_STATE_DIR", state);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_GATEWAY_PORT", String(CALLER_PORT));
+    setTestEnvValue("MAX_GATEWAY_TOKEN", CALLER_TOKEN);
     mockSystemAccountHome();
     vi.spyOn(os, "userInfo").mockReturnValue({
       username: "test-caller",
@@ -199,7 +199,7 @@ it.skipIf(process.platform !== "linux").each([
       shell: "/bin/sh",
     });
     if (profile) {
-      setTestEnvValue("AUROTRONE_PROFILE", profile);
+      setTestEnvValue("MAX_PROFILE", profile);
     }
     const { isDefaultInstallIdentity } = await import("../../config/paths.js");
     expect(isDefaultInstallIdentity()).toBe(profile === undefined);

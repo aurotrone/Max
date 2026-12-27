@@ -3,9 +3,9 @@ import { once } from "node:events";
 import { access, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { runUtf8CommandWithTimeout, signalProcessTree } from "aurotrone/plugin-sdk/process-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { runUtf8CommandWithTimeout, signalProcessTree } from "max/plugin-sdk/process-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import {
   buildCodexAppServerInitializeParams,
   readCodexVersionFromUserAgent,
@@ -97,7 +97,7 @@ export async function probeCodexAppServerHandshake(
   const deadline = performance.now() + timeoutMs;
   await assertProbeCanOverrideStorage(timeoutMs);
   const codexHome = await mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-codex-probe-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-codex-probe-"),
   );
   try {
     const remainingMs = deadline - performance.now();

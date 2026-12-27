@@ -54,13 +54,13 @@ export async function resolveInstallerTargetVersion(params: {
   if (resolvedVersion) {
     return resolvedVersion;
   }
-  const latestResult = await runCommand(npmCommand(), ["view", "aurotrone@latest", "version"], {
+  const latestResult = await runCommand(npmCommand(), ["view", "max@latest", "version"], {
     logPath: join(params.logsDir, `${params.suiteName}-latest-version.log`),
     timeoutMs: 2 * 60 * 1000,
   });
   const latestVersion = latestResult.stdout.trim();
   if (!latestVersion) {
-    throw new Error("npm view aurotrone@latest version did not return a version.");
+    throw new Error("npm view max@latest version did not return a version.");
   }
   return latestVersion;
 }
@@ -139,11 +139,11 @@ export function buildInstallerSmokeScript(
   const requestTimeoutSeconds = options.requestTimeoutSeconds ?? INSTALLER_REQUEST_TIMEOUT_SECONDS;
   if ((params.platform ?? process.platform) === "win32") {
     return `
-$installerPath = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "aurotrone-installer-" + [guid]::NewGuid().ToString("N") + ".ps1")
+$installerPath = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "max-installer-" + [guid]::NewGuid().ToString("N") + ".ps1")
 try {
   & curl.exe -fsSL --connect-timeout ${connectTimeoutSeconds} --max-time ${requestTimeoutSeconds} -o $installerPath '${powerShellSingleQuote(params.installerUrl)}'
   if ($LASTEXITCODE -ne 0) {
-    throw "curl.exe failed to download the Aurotrone installer (exit $LASTEXITCODE)"
+    throw "curl.exe failed to download the Max installer (exit $LASTEXITCODE)"
   }
   $content = [System.IO.File]::ReadAllText($installerPath, [System.Text.Encoding]::UTF8)
   & ([scriptblock]::Create($content)) -Tag '${powerShellSingleQuote(params.installTarget)}' -NoOnboard
@@ -159,7 +159,7 @@ try {
 
   return [
     "set -euo pipefail",
-    'installer_path="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer-XXXXXX")"',
+    'installer_path="$(mktemp "${TMPDIR:-/tmp}/max-installer-XXXXXX")"',
     "trap 'rm -f \"$installer_path\"' EXIT",
     `curl -fsSL --connect-timeout ${connectTimeoutSeconds} --max-time ${requestTimeoutSeconds} -o "$installer_path" '${shellEscapeForSh(params.installerUrl)}'`,
     `bash -- "$installer_path" --version '${shellEscapeForSh(params.installTarget)}' --no-onboard`,
@@ -220,8 +220,8 @@ if ($null -ne $npmCommand) {
   if (-not [string]::IsNullOrWhiteSpace($npmPrefix)) {
     $env:Path = "$npmPrefix;$env:Path"
     foreach ($candidate in @(
-      (Join-Path $npmPrefix 'aurotrone.cmd'),
-      (Join-Path $npmPrefix 'aurotrone.ps1')
+      (Join-Path $npmPrefix 'max.cmd'),
+      (Join-Path $npmPrefix 'max.ps1')
     )) {
       if (Test-Path -LiteralPath $candidate) {
         $commandPath = $candidate
@@ -231,7 +231,7 @@ if ($null -ne $npmCommand) {
   }
 }
 if ([string]::IsNullOrWhiteSpace($commandPath)) {
-  $cmd = Get-Command aurotrone -ErrorAction Stop
+  $cmd = Get-Command max -ErrorAction Stop
   $commandPath = $cmd.Source
 }
 if ($commandPath -match '(?i)\\.ps1$') {
@@ -241,7 +241,7 @@ if ($commandPath -match '(?i)\\.ps1$') {
   }
 }
 $version = (& $commandPath --version 2>&1 | Out-String).Trim()
-Write-Output "__AUROTRONE_PATH__=$commandPath"
+Write-Output "__MAX_PATH__=$commandPath"
 Write-Output $version
 if ('${expectedNeedle}'.Length -gt 0 -and $version -notmatch [regex]::Escape('${expectedNeedle}')) {
   throw "version mismatch: expected substring ${expectedNeedle}"
@@ -308,10 +308,10 @@ export async function verifyFreshShellCommand(params: {
       timeoutMs: 2 * 60 * 1000,
     });
     const cliPath = normalizeWindowsInstalledCliPath(
-      parseMarkerLine(result.stdout, "__AUROTRONE_PATH__=") ?? "",
+      parseMarkerLine(result.stdout, "__MAX_PATH__=") ?? "",
     );
     if (!cliPath) {
-      throw new Error("Failed to resolve installed aurotrone path from fresh Windows shell.");
+      throw new Error("Failed to resolve installed max path from fresh Windows shell.");
     }
     return {
       cliPath,
@@ -322,9 +322,9 @@ export async function verifyFreshShellCommand(params: {
   const script = [
     "set -euo pipefail",
     'if [ -f "$HOME/.bashrc" ]; then . "$HOME/.bashrc"; fi',
-    "command -v aurotrone >/dev/null 2>&1",
-    'printf "__AUROTRONE_PATH__=%s\\n" "$(command -v aurotrone)"',
-    "aurotrone --version",
+    "command -v max >/dev/null 2>&1",
+    'printf "__MAX_PATH__=%s\\n" "$(command -v max)"',
+    "max --version",
   ].join("\n");
   const result = await runPosixShellScript(script, {
     cwd: params.lane.homeDir,
@@ -332,10 +332,10 @@ export async function verifyFreshShellCommand(params: {
     logPath: params.logPath,
     timeoutMs: 2 * 60 * 1000,
   });
-  const cliPath = parseMarkerLine(result.stdout, "__AUROTRONE_PATH__=");
+  const cliPath = parseMarkerLine(result.stdout, "__MAX_PATH__=");
   const versionOutput = `${result.stdout}\n${result.stderr}`.trim();
   if (!cliPath) {
-    throw new Error("Failed to resolve installed aurotrone path from fresh POSIX shell.");
+    throw new Error("Failed to resolve installed max path from fresh POSIX shell.");
   }
   if (params.expectedNeedle && !versionOutput.includes(params.expectedNeedle)) {
     throw new Error(

@@ -10,7 +10,7 @@ export const modelRuntimeId = (option: ChatModelPickerOption) =>
   option.agentRuntimeId ??
   (option.agentRuntime === null
     ? null
-    : (option.agentRuntime ?? (option.provider === "claude-cli" ? "claude-cli" : "aurotrone")));
+    : (option.agentRuntime ?? (option.provider === "claude-cli" ? "claude-cli" : "max")));
 
 export function providerRuntimeOptions(
   options: ChatModelPickerOption[],
@@ -109,7 +109,7 @@ function ChatModelRuntimeControl(props: {
       >
         <For each={runtimes()}>
           {(runtime) => (
-            <aurotrone-tooltip
+            <max-tooltip
               prop:content={
                 blocked(runtime)
                   ? t("chat.modelControls.runtimeUnavailable")
@@ -134,7 +134,7 @@ function ChatModelRuntimeControl(props: {
               >
                 {presentation(runtime)?.label}
               </button>
-            </aurotrone-tooltip>
+            </max-tooltip>
           )}
         </For>
       </div>

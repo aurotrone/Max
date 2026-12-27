@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { bindThreadForSubagentSpawn } from "../agents/subagents/spawn/subagent-spawn-thread-binding.js";
 import { testing as sessionBindingTesting } from "../infra/outbound/session-binding-service.js";
@@ -7,7 +7,7 @@ import {
   resetPluginStateStoreForTests,
 } from "../plugin-sdk/plugin-state-test-runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { pluginInstanceInvocation } from "./plugin-instance-invocation.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { markPluginRegistryActive, markPluginRegistryRetired } from "./registry-lifecycle.js";
@@ -58,9 +58,9 @@ beforeAll(async () => {
 });
 
 async function createMatrixSpawnFixture() {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-matrix-binding-owner-",
+    prefix: "max-matrix-binding-owner-",
   });
   onTestFinished(() => state.cleanup());
   resetPluginStateStoreForTests();

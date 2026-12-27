@@ -32,7 +32,7 @@ vi.mock("./repository-github-identity.js", () => ({
 afterEach(() => vi.restoreAllMocks());
 const { fixture } = useRepositoryWorkspaceResultFixture();
 const refs = (root: string) =>
-  git(root, ["for-each-ref", "--format=%(refname) %(objectname)", "refs/aurotrone/"]);
+  git(root, ["for-each-ref", "--format=%(refname) %(objectname)", "refs/max/"]);
 
 it.each(["worker-turn", "remote-exec"] as const)(
   "%s settles its accepted disk turn without capturing a mirror",
@@ -265,11 +265,11 @@ it.each([
         argv.includes("update-ref") &&
         !argv.includes(artifact) &&
         typeof options !== "number" &&
-        options.input?.toString().includes("create refs/aurotrone/worker-results/")
+        options.input?.toString().includes("create refs/max/worker-results/")
       ) {
         childRoot = argv[argv.indexOf("-C") + 1];
         assert(childRoot);
-        expect(await refs(childRoot)).not.toContain("refs/aurotrone/worker-results/");
+        expect(await refs(childRoot)).not.toContain("refs/max/worker-results/");
         if (boundary === "checkpoint") {
           await changeAuthority();
         }

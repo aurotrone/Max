@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationSeconds,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   createDiagnosticToolExecutionLiveness,
   captureDiagnosticToolExecutionAwaiting,
@@ -576,7 +576,7 @@ export function createPendingBridgeStates(
     const isExec =
       request.method === "callValue" &&
       typeof request.args[0] === "string" &&
-      params.catalogProjection.byCallableName.get(request.args[0])?.id === "aurotrone:core:exec";
+      params.catalogProjection.byCallableName.get(request.args[0])?.id === "max:core:exec";
     const bridgeCall = isExec ? trackInFlightExecWork(invokeBridge) : invokeBridge();
     const completion = raceWithAbortSignal(bridgeCall, signal).catch(() => {
       reply.settle(false, BRIDGE_CLOSED_MESSAGE);

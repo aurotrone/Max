@@ -77,9 +77,9 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
     });
     const wss = new WebSocketServer({ server: listener });
     try {
-      const configPath = path.join(home.home, "aurotrone.json");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-      vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+      const configPath = path.join(home.home, "max.json");
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_GATEWAY_PORT", undefined);
       const refId = "GATEWAY_TEST_TOKEN";
       const token = "wire-test-token";
       await fs.writeFile(
@@ -243,12 +243,12 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
           sleep(1_000).then(() => "still following"),
         ]);
         expect(outcome).toBe(
-          `Error: Update ${peer.runId} keeps running in the Gateway. Run aurotrone update status to see the result.`,
+          `Error: Update ${peer.runId} keeps running in the Gateway. Run max update status to see the result.`,
         );
         const polls = peer.requests.length;
         await sleep(100);
         expect(peer.requests).toHaveLength(polls);
-        expect(log.mock.calls.flat().join("\n")).not.toContain("Aurotrone updated");
+        expect(log.mock.calls.flat().join("\n")).not.toContain("Max updated");
       } finally {
         peer.output.status = "succeeded";
         await update.catch(() => undefined);
@@ -269,7 +269,7 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
       },
       async (peer) => {
         await expect(peer.update()).rejects.toThrow(
-          "The update did not finish in time. Run `aurotrone update status` to see it.",
+          "The update did not finish in time. Run `max update status` to see it.",
         );
         expect(peer.requests).toEqual(["update.run"]);
         expect(peer.json).toEqual([]);
@@ -363,7 +363,7 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
                 } else {
                   expect(log).toHaveBeenCalledWith(`Update run: ${peer.runId}`);
                   expect(errorOutput).toHaveBeenCalledWith(
-                    expect.stringContaining("aurotrone update status"),
+                    expect.stringContaining("max update status"),
                   );
                 }
               } else {
@@ -433,7 +433,7 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
           },
         },
         async (peer) => {
-          peer.output.origin.nextAction = "Run `aurotrone update --accept-capabilities`.";
+          peer.output.origin.nextAction = "Run `max update --accept-capabilities`.";
           vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
           const deadline = Date.now() + 5_000;
           vi.spyOn(defaultRuntime, "log").mockImplementation((line) => {
@@ -479,7 +479,7 @@ export function registerReleaseUpdateGatewayTests(context: () => GatewayTestCont
             } else {
               const error = outcome.status === "rejected" ? outcome.reason : undefined;
               expect(String(error)).toContain("Capability consent could not be confirmed");
-              expect(String(error)).toContain("aurotrone update status` before retrying");
+              expect(String(error)).toContain("max update status` before retrying");
             }
             expect(peer.requests).toEqual([
               "update.run",

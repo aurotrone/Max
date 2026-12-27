@@ -74,7 +74,7 @@ export function publishImmutablePointer(
     return current;
   }
   const root = current.descriptor.root;
-  const temporary = path.join(root, `.aurotrone-current-${operation.operationId}`);
+  const temporary = path.join(root, `.max-current-${operation.operationId}`);
   const assertTarget = () => {
     if (
       directoryIdentity(generation.path) !== generation.identity ||

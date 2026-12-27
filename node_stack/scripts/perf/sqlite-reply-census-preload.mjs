@@ -18,13 +18,13 @@ if (isMainThread) {
       incoming?.channel === "team-shape-stress"
         ? {
             ...incoming,
-            channel: "aurotrone-gateway-bench-profile",
+            channel: "max-gateway-bench-profile",
             kind: "stress",
             profilePath: path.join(incoming.output, "sqlite-census"),
           }
         : incoming;
     if (
-      message?.channel !== "aurotrone-gateway-bench-profile" ||
+      message?.channel !== "max-gateway-bench-profile" ||
       !["cpu", "heap", "stress"].includes(message.kind)
     ) {
       return;

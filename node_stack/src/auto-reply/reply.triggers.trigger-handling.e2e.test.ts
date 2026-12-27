@@ -23,7 +23,7 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { registerInternalHook, unregisterInternalHook } from "../hooks/internal-hooks.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import { dispatchInboundMessage } from "./dispatch.js";
 import { registerGroupIntroPromptCases } from "./reply.triggers.group-intro-prompts.cases.js";
 import { registerTriggerHandlingUsageSummaryCases } from "./reply.triggers.trigger-handling.filters-usage-summary-current-model-provider.cases.js";
@@ -189,7 +189,7 @@ describe("trigger handling", () => {
     "acknowledges bare $command without invoking the model or loading startup memory",
     async ({ command, text, reset }) => {
       await withTempHome(async (home) => {
-        const memoryDir = join(home, "aurotrone", "memory");
+        const memoryDir = join(home, "max", "memory");
         const date = new Intl.DateTimeFormat("en-CA", { timeZone: TEST_TIME_ZONE });
         await fs.mkdir(memoryDir, { recursive: true });
         for (const daysAgo of [0, 1]) {
@@ -387,7 +387,7 @@ describe("trigger handling", () => {
                 openai: [TEST_PRIMARY_PROFILE_ID],
               },
             },
-            join(home, ".aurotrone", "agents", "main", "agent"),
+            join(home, ".max", "agents", "main", "agent"),
           );
           await seedTargetSession(storePath, targetSessionKey);
         } else {
@@ -506,7 +506,7 @@ describe("trigger handling", () => {
     await withTempHome(async (home) => {
       const markerPath = join(home, "custody.txt");
       await fs.writeFile(markerPath, "retained until close");
-      registerAurotroneAgentDatabaseAsyncResource({
+      registerMaxAgentDatabaseAsyncResource({
         agentId: "main",
         path: join(home, "custody.sqlite"),
         revoke: () => {},

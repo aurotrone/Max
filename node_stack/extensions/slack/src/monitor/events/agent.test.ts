@@ -1,25 +1,25 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { WebClient } from "@slack/web-api";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { PLUGIN_COMMAND_DISPATCH } from "aurotrone/plugin-sdk/plugin-command-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import type { PluginRuntime } from "max/plugin-sdk/channel-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { PLUGIN_COMMAND_DISPATCH } from "max/plugin-sdk/plugin-command-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import {
   getSessionEntry,
   normalizeSessionDeliveryState,
   prepareSessionEntryPatch as prepareStoredSessionEntryPatch,
   resolveStorePath,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSlackListenerWriteClient } from "../../client.js";
 import { appendSlackStream, markSlackStreamsStopped, startSlackStream } from "../../streaming.js";

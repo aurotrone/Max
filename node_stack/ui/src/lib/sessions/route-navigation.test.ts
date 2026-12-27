@@ -38,14 +38,14 @@ it("requires the destination face while preserving catalog identity", () => {
     face: "dashboard",
     fallbackAgentId: "main",
     sessionKey: buildCatalogSessionKey(catalogKey, "research"),
-    basePath: "/admin/aurotrone/",
+    basePath: "/admin/max/",
     mainKey: "workspace",
   });
 
   expect(target).toEqual({
-    href: "/admin/aurotrone/dashboard/research?catalog=claude&host=gateway%3Alocal&thread=thread-1",
+    href: "/admin/max/dashboard/research?catalog=claude&host=gateway%3Alocal&thread=thread-1",
     options: {
-      pathname: "/admin/aurotrone/dashboard/research",
+      pathname: "/admin/max/dashboard/research",
       search: "?catalog=claude&host=gateway%3Alocal&thread=thread-1",
     },
   });

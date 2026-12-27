@@ -1,6 +1,6 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as providerAuth from "aurotrone/plugin-sdk/provider-auth";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import * as providerAuth from "max/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexAuthProfileSelection } from "./app-server/auth-profile-selection.js";
 import { resolveCodexSupervisionAppServerRuntimeOptions } from "./app-server/config-runtime.js";

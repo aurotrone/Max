@@ -101,7 +101,7 @@ test("forwards activity data with sequencing and optional session context", () =
 });
 
 test("projects Tool Search names for live and history activity without changing outcomes or pairing", () => {
-  const args = { id: "aurotrone:core:exec", args: { command: "check-release" } };
+  const args = { id: "max:core:exec", args: { command: "check-release" } };
   const tool = { toolCallId: "release-check", name: "tool_call", args };
   expect(projectAgentToolActivity({ ...tool, phase: "start" })).toMatchObject({
     name: "exec",
@@ -187,7 +187,7 @@ test.each([
 ])("keeps recorded child failures with a $outcome wrapper", ({ outcome, hidden }) => {
   const runId = outcome === "other-run" ? "other" : outcome === "no-run" ? undefined : "run";
   const wrapper = call("wrapper", outcome === "no-call-id" ? undefined : "outer", {
-    __aurotrone: { runId },
+    __max: { runId },
   });
   const messages: HistoryMessage[] = outcome === "result-only" ? [] : [wrapper];
   if (outcome === "duplicate") {
@@ -202,7 +202,7 @@ test.each([
   if (outcome !== "missing") {
     messages.push(
       resultEntry("wrapper-result", outcome === "no-call-id" ? undefined : "outer", {
-        __aurotrone: { runId },
+        __max: { runId },
         isError: outcome === "failed",
         ...(outcome === "blocked" ? { details: { status: "approval-pending" } } : {}),
         ...(outcome === "execution-failed" ? { details: { status: "failed" } } : {}),
@@ -259,7 +259,7 @@ test.each([
   },
 ])("counts only $counted through nested hidden progress", ({ nested, counted }) => {
   const projected = projectAgentHistoryActivity([
-    call("outer", "outer", { __aurotrone: { runId: "run" } }),
+    call("outer", "outer", { __max: { runId: "run" } }),
     ...nested.map(([id, name, parent], index) =>
       nestedEntry(id, {
         afterEntryId: "outer-call",
@@ -268,7 +268,7 @@ test.each([
         toolName: name,
       }),
     ),
-    resultEntry("outer-result", "outer", { __aurotrone: { runId: "run" } }),
+    resultEntry("outer-result", "outer", { __max: { runId: "run" } }),
   ]);
   expect(
     projected.flatMap((entry) => entry.items.map((item) => [entry.messageId, item.toolCallId])),

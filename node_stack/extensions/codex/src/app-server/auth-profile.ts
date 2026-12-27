@@ -1,12 +1,12 @@
 import {
   embeddedAgentLog,
   resolveDefaultAgentDir,
-} from "aurotrone/plugin-sdk/agent-harness-registration";
+} from "max/plugin-sdk/agent-harness-registration";
 import {
   ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
+} from "max/plugin-sdk/provider-auth";
+import { resolveProviderIdForAuth } from "max/plugin-sdk/provider-auth-aliases";
 import {
   createCodexAuthProfileSelection,
   type CodexAppServerAuthProfileLookup,

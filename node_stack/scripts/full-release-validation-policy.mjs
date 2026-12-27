@@ -281,7 +281,7 @@ const LEGACY_CHILD_SPECS = Object.freeze([
   },
   {
     dispatchName: "Dispatch release checks",
-    displayName: "Aurotrone Release Checks",
+    displayName: "Max Release Checks",
     key: "releaseChecks",
     parentJobName: "Run release/live/Docker/QA validation",
     rerunGroups: [
@@ -295,7 +295,7 @@ const LEGACY_CHILD_SPECS = Object.freeze([
       "qa-live",
     ],
     suffix: "-release-checks",
-    workflow: "aurotrone-release-checks.yml",
+    workflow: "max-release-checks.yml",
   },
 ]);
 const CHILD_SPECS = Object.freeze([
@@ -337,21 +337,21 @@ const CHILD_SPECS = Object.freeze([
   },
   {
     dispatchName: "Dispatch release checks independent phase",
-    displayName: "Aurotrone Release Checks",
+    displayName: "Max Release Checks",
     key: "releaseChecksIndependent",
     parentJobName: "Run release checks independent validation",
     rerunGroups: ["all", "install-smoke", "live-e2e", "qa-parity", "qa-live"],
     suffix: "-release-checks-independent",
-    workflow: "aurotrone-release-checks.yml",
+    workflow: "max-release-checks.yml",
   },
   {
     dispatchName: "Dispatch release checks candidate phase",
-    displayName: "Aurotrone Release Checks",
+    displayName: "Max Release Checks",
     key: "releaseChecksCandidate",
     parentJobName: "Run release checks candidate validation",
     rerunGroups: ["all", "cross-os", "windows-node", "live-e2e", "package", "qualified-package"],
     suffix: "-release-checks-candidate",
-    workflow: "aurotrone-release-checks.yml",
+    workflow: "max-release-checks.yml",
   },
   {
     dispatchName: "Dispatch npm Telegram E2E",
@@ -363,13 +363,13 @@ const CHILD_SPECS = Object.freeze([
     workflow: "npm-telegram-beta-e2e.yml",
   },
   {
-    dispatchName: "Dispatch Aurotrone Performance",
-    displayName: "Aurotrone Performance",
+    dispatchName: "Dispatch Max Performance",
+    displayName: "Max Performance",
     key: "productPerformance",
     parentJobName: "Run product performance evidence",
     rerunGroups: ["all", "performance"],
     suffix: "",
-    workflow: "aurotrone-performance.yml",
+    workflow: "max-performance.yml",
   },
 ]);
 const UNPHASED_CHILD_SPECS = Object.freeze([
@@ -1552,7 +1552,7 @@ export function buildReleaseExecutionPlanArtifact({
     ...(coveragePolicy !== undefined ? { coveragePolicy } : {}),
     ...(childReuse !== undefined ? { childReuse: structuredClone(childReuse) } : {}),
     version: 1,
-    kind: "aurotrone.full-release-execution-plan",
+    kind: "max.full-release-execution-plan",
     parentRunId: String(expected.parentRunId),
     parentRunAttempt: normalizedParentRunAttempt,
     ...(sealParentRunAttempt === undefined
@@ -1659,7 +1659,7 @@ function validateCandidatePlanBinding(plan, expectedCandidateRequest) {
       throw new Error("Candidate package request changed the admitted frozen baselines");
     }
     if (
-      request.schema === "aurotrone.full-release-candidate-request/v3" &&
+      request.schema === "max.full-release-candidate-request/v3" &&
       request.upgradeBaseline !== baselines.upgradeBaseline
     ) {
       throw new Error("Candidate package request changed the admitted primary baseline");
@@ -1726,7 +1726,7 @@ export function validateReleaseExecutionPlanArtifact(payload, expected = {}) {
   }
   if (
     payload.version !== 1 ||
-    payload.kind !== "aurotrone.full-release-execution-plan" ||
+    payload.kind !== "max.full-release-execution-plan" ||
     !/^[1-9][0-9]*$/u.test(String(payload.parentRunId ?? "")) ||
     positiveInteger(payload.parentRunAttempt) === undefined ||
     (Object.hasOwn(payload, "sealParentRunAttempt") &&
@@ -1910,7 +1910,7 @@ export function planReleaseChildRerun({ childKey, jobs }) {
     return { failed, jobName: npmLeaf[0], mode: "single-job" };
   }
   if (failed.length !== 1) {
-    const gate = "aurotrone/ci-gate";
+    const gate = "max/ci-gate";
     const primary = failed.filter(
       (name) => name !== gate && name !== FULL_RELEASE_CHILD_EVIDENCE_JOB,
     );
@@ -2169,8 +2169,8 @@ export function buildReleaseStateArtifact({
     version: 2,
     kind:
       mode === "decision"
-        ? "aurotrone.full-release-decision"
-        : "aurotrone.full-release-diagnostic-drain",
+        ? "max.full-release-decision"
+        : "max.full-release-diagnostic-drain",
     mode,
     parentRunId: expected.parentRunId,
     parentRunAttempt: expected.parentRunAttempt,
@@ -2489,8 +2489,8 @@ export function validateReleaseStateArtifact(payload, expected, expectedMode) {
   const mode = expectedMode ?? payload.mode;
   const expectedKind =
     mode === "decision"
-      ? "aurotrone.full-release-decision"
-      : "aurotrone.full-release-diagnostic-drain";
+      ? "max.full-release-decision"
+      : "max.full-release-diagnostic-drain";
   if (
     payload.version !== 2 ||
     payload.mode !== mode ||

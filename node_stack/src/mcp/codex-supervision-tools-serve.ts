@@ -26,7 +26,7 @@ function requireCompleteCodexSupervisionToolSet(tools: readonly AnyAgentTool[]):
     return;
   }
   throw new Error(
-    `Codex supervision MCP could not load the official @aurotrone/codex plugin tools (missing: ${missing.join(", ") || "none"}). Install or update @aurotrone/codex, then enable Codex supervision.`,
+    `Codex supervision MCP could not load the official @max/codex plugin tools (missing: ${missing.join(", ") || "none"}). Install or update @max/codex, then enable Codex supervision.`,
   );
 }
 
@@ -35,7 +35,7 @@ export function createCodexSupervisionToolsMcpServer(params: {
   sdkResourceHost?: LegacyPluginSdkResourceHost;
 }): Server {
   requireCompleteCodexSupervisionToolSet(params.tools);
-  return createToolsMcpServer({ name: "aurotrone-codex-supervisor", ...params });
+  return createToolsMcpServer({ name: "max-codex-supervisor", ...params });
 }
 
 export async function serveCodexSupervisionToolsMcp(): Promise<void> {
@@ -62,10 +62,10 @@ export async function serveCodexSupervisionToolsMcp(): Promise<void> {
         ...(codexConfig.supervision as Record<string, unknown> | undefined),
       });
       supervision.enabled = true;
-      if (process.env.AUROTRONE_CODEX_SUPERVISOR_ALLOW_RAW_TRANSCRIPTS === "1") {
+      if (process.env.MAX_CODEX_SUPERVISOR_ALLOW_RAW_TRANSCRIPTS === "1") {
         supervision.allowRawTranscripts = true;
       }
-      if (process.env.AUROTRONE_CODEX_SUPERVISOR_ALLOW_WRITE_CONTROLS === "1") {
+      if (process.env.MAX_CODEX_SUPERVISOR_ALLOW_WRITE_CONTROLS === "1") {
         supervision.allowWriteControls = true;
       }
       const context = {

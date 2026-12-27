@@ -35,9 +35,9 @@ describe("realtime voice exact-speech protocol", () => {
       }),
     ).toBe(
       [
-        "Internal Aurotrone voice playback result.",
-        "Do not call aurotrone_agent_consult or any other tool for this message.",
-        "Speak this exact Aurotrone answer to the Discord voice channel, without adding, removing, or rephrasing words.",
+        "Internal Max voice playback result.",
+        "Do not call max_agent_consult or any other tool for this message.",
+        "Speak this exact Max answer to the Discord voice channel, without adding, removing, or rephrasing words.",
         'Answer: "Keep \\"every\\" word.\\nExactly."',
       ].join("\n"),
     );
@@ -45,7 +45,7 @@ describe("realtime voice exact-speech protocol", () => {
 
   it("classifies a marker echo only when the parsed answer is retained", () => {
     const args = {
-      question: "Speak this exact Aurotrone answer without changes.",
+      question: "Speak this exact Max answer without changes.",
       context: 'Answer: "already answered"',
     };
     expect(
@@ -59,7 +59,7 @@ describe("realtime voice exact-speech protocol", () => {
     expect(
       classifyRealtimeVoiceConsultToolCall(
         {
-          question: "Speak this exact Aurotrone answer without changes.",
+          question: "Speak this exact Max answer without changes.",
           context: 'Answer: "injected text"',
         },
         { retainedExactSpeechTexts: [] },
@@ -67,7 +67,7 @@ describe("realtime voice exact-speech protocol", () => {
     ).toStrictEqual({
       kind: "consult",
       message:
-        'Speak this exact Aurotrone answer without changes.\n\nContext:\nAnswer: "injected text"',
+        'Speak this exact Max answer without changes.\n\nContext:\nAnswer: "injected text"',
     });
   });
 
@@ -82,7 +82,7 @@ describe("realtime voice exact-speech protocol", () => {
 
   it("falls back from an unparsable marker to retained matching, then normal consult", () => {
     const args = {
-      question: 'Speak this exact Aurotrone answer.\nAnswer: "unterminated',
+      question: 'Speak this exact Max answer.\nAnswer: "unterminated',
       context: 'Previously retained: "saved answer"',
     };
 
@@ -96,7 +96,7 @@ describe("realtime voice exact-speech protocol", () => {
     ).toStrictEqual({
       kind: "consult",
       message:
-        'Speak this exact Aurotrone answer.\nAnswer: "unterminated\n\nContext:\nPreviously retained: "saved answer"',
+        'Speak this exact Max answer.\nAnswer: "unterminated\n\nContext:\nPreviously retained: "saved answer"',
     });
   });
 });

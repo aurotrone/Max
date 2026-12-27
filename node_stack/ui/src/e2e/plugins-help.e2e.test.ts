@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 import { config, configMocks, pluginResponses } from "./plugins-settings-admin.test-support.ts";
 
-const suite = createControlUiE2eSuite({ name: "Plugin Ask Aurotrone integration" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const suite = createControlUiE2eSuite({ name: "Plugin Ask Max integration" });
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const featureMethods = [
   "config.get",
   "config.schema",
@@ -16,13 +16,13 @@ const featureMethods = [
   "plugins.list",
   "plugins.inspect",
   "plugins.catalog.get",
-  "aurotrone.chat",
-  "aurotrone.chat.history",
+  "max.chat",
+  "max.chat.history",
 ];
 const sessionId = "plugin-help-existing-session";
 const chatResponses = {
-  "aurotrone.chat": { sessionId, reply: "Ready to help.", action: "none" },
-  "aurotrone.chat.history": {
+  "max.chat": { sessionId, reply: "Ready to help.", action: "none" },
+  "max.chat.history": {
     turns: [{ role: "assistant", text: "Existing conversation.", at: 1700000000000 }],
   },
 };
@@ -71,15 +71,15 @@ suite.define(() => {
           message: "Fixture URL write rejected",
         });
         await page
-          .locator("aurotrone-settings-save-indicator")
+          .locator("max-settings-save-indicator")
           .getByRole("status")
           .filter({ hasText: "Fixture URL write rejected" })
           .waitFor();
         expect(await input.inputValue()).toBe(editedUrl);
 
         await row.getByRole("button", { name: "Actions for Base URL", exact: true }).click();
-        await row.getByRole("menuitem", { name: "Ask Aurotrone", exact: true }).click();
-        const panel = page.locator("aurotrone-assistant-panel .assistant-panel");
+        await row.getByRole("menuitem", { name: "Ask Max", exact: true }).click();
+        const panel = page.locator("max-assistant-panel .assistant-panel");
         const composer = panel.locator("textarea");
         await expect.poll(() => composer.inputValue()).toContain("Explain Base URL");
         const draft = await composer.inputValue();
@@ -89,7 +89,7 @@ suite.define(() => {
           });
         }
         const userRequests = async () =>
-          (await gateway.getRequests("aurotrone.chat")).filter(
+          (await gateway.getRequests("max.chat")).filter(
             (request) => asRecord(request.params).message,
           );
         expect(await userRequests()).toHaveLength(0);
@@ -122,11 +122,11 @@ suite.define(() => {
   it("keeps the transcript flexible through protected setup answers and change history", async () => {
     await suite.withPage({ viewport: { width: 1440, height: 1000 } }, async ({ page }) => {
       const gateway = await installMockGateway(page, {
-        featureMethods: [...featureMethods, "aurotrone.changes.list"],
+        featureMethods: [...featureMethods, "max.changes.list"],
         methodResponses: {
           ...pluginResponses(),
           ...chatResponses,
-          "aurotrone.changes.list": {
+          "max.changes.list": {
             entries: [
               {
                 id: "config-audit:1",
@@ -146,7 +146,7 @@ suite.define(() => {
             .poll(async () => {
               const editor = await page.locator(".plugin-editor").boundingBox();
               const panel = await page
-                .locator("aurotrone-assistant-panel .assistant-panel")
+                .locator("max-assistant-panel .assistant-panel")
                 .boundingBox();
               return Boolean(editor && panel && editor.x + editor.width <= panel.x);
             })
@@ -172,34 +172,34 @@ suite.define(() => {
         expect(bounds.composerBottom, phase).toBeLessThanOrEqual(bounds.bottom + 1);
       };
       await page.goto(`${suite.server.baseUrl}settings/plugins/workboard?view=settings`);
-      const panel = page.locator("aurotrone-assistant-panel .assistant-panel");
+      const panel = page.locator("max-assistant-panel .assistant-panel");
       await page
         .getByRole("button", { name: "Actions for Refresh interval (minutes)", exact: true })
         .click();
       const setting = page.locator('[data-setting="refreshMinutes"]');
-      await setting.getByRole("menuitem", { name: "Ask Aurotrone", exact: true }).click();
+      await setting.getByRole("menuitem", { name: "Ask Max", exact: true }).click();
       await panel.getByText("Existing conversation.", { exact: true }).waitFor();
       const composer = panel.locator("textarea");
       await expect.poll(() => composer.isEnabled()).toBe(true);
       const surface = panel.locator(".custodian-surface");
       await expectTranscriptSpace(surface, "plugin");
-      await gateway.setMethodResponse("aurotrone.chat", {
-        ...chatResponses["aurotrone.chat"],
+      await gateway.setMethodResponse("max.chat", {
+        ...chatResponses["max.chat"],
         reply: "Complete this setup step.",
         sensitive: true,
       });
-      const requests = (await gateway.getRequests("aurotrone.chat")).length;
+      const requests = (await gateway.getRequests("max.chat")).length;
       await composer.press("Enter");
-      await gateway.waitForRequest("aurotrone.chat", { after: requests });
+      await gateway.waitForRequest("max.chat", { after: requests });
       const password = panel.locator('input[type="password"]');
       await password.waitFor();
       await page
         .getByRole("button", { name: "Actions for Refresh interval (minutes)", exact: true })
         .click();
-      await setting.getByRole("menuitem", { name: "Ask Aurotrone", exact: true }).click();
+      await setting.getByRole("menuitem", { name: "Ask Max", exact: true }).click();
       expect(await password.inputValue()).toBe("");
       await expectTranscriptSpace(surface, "pending");
-      await gateway.setMethodResponse("aurotrone.chat", chatResponses["aurotrone.chat"]);
+      await gateway.setMethodResponse("max.chat", chatResponses["max.chat"]);
       await password.fill("fixture-answer");
       await password.press("Enter");
       await expect.poll(() => composer.isEnabled()).toBe(true);
@@ -209,7 +209,7 @@ suite.define(() => {
       await expectTranscriptSpace(surface, "ready");
 
       await page.goto(`${suite.server.baseUrl}custodian`);
-      const pageSurface = page.locator("aurotrone-custodian-page .custodian-surface");
+      const pageSurface = page.locator("max-custodian-page .custodian-surface");
       await pageSurface.getByText("Existing conversation.", { exact: true }).waitFor();
       await expectTranscriptSpace(pageSurface, "no-plugin");
       await page.locator(".custodian__history-toggle").click();

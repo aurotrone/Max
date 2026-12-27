@@ -1,6 +1,6 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
 import { ExitError, type RuntimeEnv } from "../runtime.js";
 import type { DaemonSetupOutcome } from "./configure.daemon.js";
@@ -12,7 +12,7 @@ import { resolveLocalControlUiProbeLinks, waitForGatewayReachable } from "./onbo
 export type GatewayHealthCheckOutcome = "succeeded" | "failed" | "skipped";
 
 export async function runGatewayHealthCheck(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   port: number;
   daemonSetupOutcome?: DaemonSetupOutcome;
@@ -45,7 +45,7 @@ export async function runGatewayHealthCheck(params: {
           ? ["Continuing with the other configured remote credential."]
           : [
               "Health check skipped to avoid falling back to ambient credentials.",
-              `Fix the SecretRef, then run \`${formatCliCommand("aurotrone health")}\` again.`,
+              `Fix the SecretRef, then run \`${formatCliCommand("max health")}\` again.`,
             ]),
       ].join("\n"),
       "Gateway auth",
@@ -91,8 +91,8 @@ export async function runGatewayHealthCheck(params: {
     note(
       [
         "Docs:",
-        "https://docs.aurotrone.ai/gateway/health",
-        "https://docs.aurotrone.ai/gateway/troubleshooting",
+        "https://docs.max.ai/gateway/health",
+        "https://docs.max.ai/gateway/troubleshooting",
       ].join("\n"),
       "Health check help",
     );

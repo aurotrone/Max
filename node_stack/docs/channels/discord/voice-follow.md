@@ -46,7 +46,7 @@ How to make the bot follow people between Discord voice channels, plus voice con
 
 ## Configuration examples
 
-With no `voice.agentSession` block, each voice channel gets its own Aurotrone session. This is the default `agent-proxy` mode:
+With no `voice.agentSession` block, each voice channel gets its own Max session. This is the default `agent-proxy` mode:
 
 ```json5
 {
@@ -187,7 +187,7 @@ Voice log lines start with `discord voice:`. Read them as a timeline:
 | `realtime consult requested`, `agent turn answer` | The agent was asked, then answered                                                                                                                                |
 | `realtime exact speech queued` / `dequeued`       | An answer waited for playback to finish                                                                                                                           |
 | `realtime barge-in detected source=...`           | `speaker-start` is a Discord event; `active-speaker-audio` is real audio during playback                                                                          |
-| `realtime barge-in requested`                     | Aurotrone asked the provider to cancel or truncate the response                                                                                                    |
+| `realtime barge-in requested`                     | Max asked the provider to cancel or truncate the response                                                                                                    |
 | `realtime model interrupt ignored ...`            | Barge-in came before `minBargeInAudioEndMs` and was treated as echo                                                                                               |
 | `realtime audio playback stopped reason=...`      | Playback ended: `player-idle` (finished), `barge-in`, `provider-clear-audio`, `forced-agent-consult`, `stream-close`, `output-audio-overflow`, or `session-close` |
 | `realtime speaker turn closed`                    | `chunks=0` or `hasAudio=false` means no usable audio arrived; `interruptedPlayback=true` means the turn interrupted playback                                      |

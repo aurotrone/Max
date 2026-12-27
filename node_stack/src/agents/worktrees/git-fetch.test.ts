@@ -56,11 +56,11 @@ let clone: string,
   retired: string;
 beforeEach(async () => {
   vi.stubEnv("GIT_NO_LAZY_FETCH", "1");
-  const root = tempDirs.make("aurotrone-broken-tip-");
+  const root = tempDirs.make("max-broken-tip-");
   source = path.join(root, "source");
   clone = path.join(root, "clone");
   await git(root, ["init", "-b", "main", source]);
-  await config(source, "user.name", "Aurotrone Test");
+  await config(source, "user.name", "Max Test");
   await config(source, "user.email", "test@example.invalid");
   await config(source, "commit.gpgSign", "false");
   await config(source, "uploadpack.allowFilter", "true");

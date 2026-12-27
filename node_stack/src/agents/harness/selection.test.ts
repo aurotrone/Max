@@ -1,10 +1,10 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { Model } from "max/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import {
   listSessionPendingInputs,
@@ -15,7 +15,7 @@ import type {
   TranscriptEntryAnchor,
   TranscriptTurnAdmission,
 } from "../../config/sessions/transcript-entry-anchor.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import {
@@ -24,7 +24,7 @@ import {
 } from "../../infra/agent-run-registry.js";
 import { sha256HexPrefixCore } from "../../infra/crypto-digest.js";
 import { enableTurnObjectCensus, readTurnObjectCensus } from "../../infra/turn-object-census.js";
-import { createAurotroneCodingTools } from "../../plugin-sdk/agent-harness.js";
+import { createMaxCodingTools } from "../../plugin-sdk/agent-harness.js";
 import { createPluginRecord } from "../../plugins/loader-records.js";
 import { getActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -41,12 +41,12 @@ import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transc
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { exactToolGrant, projectToolGrant } from "../../shared/tool-grant.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../trajectory/runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "../../trajectory/runtime.js";
 import {
@@ -77,12 +77,12 @@ import {
   steerTestSessionTurn,
 } from "../embedded-agent-runner/runs.test-support.js";
 import { configFor, createPlatformAuthRoute } from "../model-auth.fixtures.test-support.js";
-import * as pluginTools from "../aurotrone-plugin-tools.js";
+import * as pluginTools from "../max-plugin-tools.js";
 import { createAgentRunRestartAbortError } from "../run-termination.js";
 import { makeAgentAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
 import {
-  createAurotroneOnlyToolConstructionPlan,
+  createMaxOnlyToolConstructionPlan,
   createPluginOnlyToolConstructionPlan,
 } from "../test-helpers/tool-construction-plan.js";
 import { createZeroUsageFixture } from "../test-helpers/usage-fixtures.js";
@@ -131,7 +131,7 @@ import type {
 } from "./types.js";
 
 const agentRunAttempt = vi.fn<AgentHarness["runAttempt"]>(async () =>
-  createAttemptResult("aurotrone"),
+  createAttemptResult("max"),
 );
 const compactAuthMocks = vi.hoisted(() => ({
   ensureAuthProfileStore: vi.fn(),
@@ -167,19 +167,19 @@ function createTranscriptRecorder(admission: TranscriptTurnAdmission): UserTurnT
   };
 }
 
-vi.mock("./builtin-aurotrone.js", () => ({
-  createAurotroneAgentHarness: (): AgentHarness => {
+vi.mock("./builtin-max.js", () => ({
+  createMaxAgentHarness: (): AgentHarness => {
     const harness: AgentHarness = {
-      id: "aurotrone",
-      label: "Aurotrone embedded agent",
-      contextEngineHostCapabilities: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST.capabilities,
+      id: "max",
+      label: "Max embedded agent",
+      contextEngineHostCapabilities: MAX_EMBEDDED_CONTEXT_ENGINE_HOST.capabilities,
       supports: () => ({ supported: true, priority: 0 }),
       runAttempt: agentRunAttempt,
     };
     builtInHarnesses.add(harness);
     return harness;
   },
-  isBuiltInAurotroneAgentHarness: (harness: AgentHarness) => builtInHarnesses.has(harness),
+  isBuiltInMaxAgentHarness: (harness: AgentHarness) => builtInHarnesses.has(harness),
 }));
 vi.mock("../model-auth.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../model-auth.js")>()),
@@ -211,14 +211,14 @@ vi.mock("../tools/gateway.js", () => ({ callGatewayTool: vi.fn() }));
 
 const mockCallGatewayTool = vi.mocked(callGatewayTool);
 
-const originalRuntime = process.env.AUROTRONE_AGENT_RUNTIME;
+const originalRuntime = process.env.MAX_AGENT_RUNTIME;
 const trajectoryTempDirs = createTempDirTracker();
-let generationState: AurotroneTestState;
+let generationState: MaxTestState;
 let selectionAdmission: PreparedAgentRunAdmission;
 let selectionAdmittedRunContext: AdmittedRunContext;
 
 beforeEach(async () => {
-  generationState = await createAurotroneTestState({
+  generationState = await createMaxTestState({
     label: "harness-model-generation",
     applyEnv: false,
   });
@@ -272,7 +272,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   vi.unstubAllEnvs();
   await closeStateDatabaseForTest();
   trajectoryTempDirs.cleanup();
@@ -290,20 +290,20 @@ afterEach(async () => {
   providerOwnerMocks.resolveProviderRefOwnership.mockReset();
   contextEngineTurnAttemptMocks.drainPendingContextEngineTurnsBeforeRun.mockReset();
   if (originalRuntime == null) {
-    delete process.env.AUROTRONE_AGENT_RUNTIME;
+    delete process.env.MAX_AGENT_RUNTIME;
   } else {
-    process.env.AUROTRONE_AGENT_RUNTIME = originalRuntime;
+    process.env.MAX_AGENT_RUNTIME = originalRuntime;
   }
   await generationState.cleanup();
 });
 
-function createAttemptParams(config?: AurotroneConfig): EmbeddedRunAttemptParams {
+function createAttemptParams(config?: MaxConfig): EmbeddedRunAttemptParams {
   return createHarnessAttemptParams(selectionAdmittedRunContext, config);
 }
 
 function createTranscriptSession(sessionId = "session-1") {
   return {
-    ...createTurnTarget("/tmp/aurotrone-agent.sqlite", sessionId),
+    ...createTurnTarget("/tmp/max-agent.sqlite", sessionId),
     generation: "generation-1",
   };
 }
@@ -378,7 +378,7 @@ function registerSuccessfulCodexHarness(): void {
   });
 }
 
-function groupSenderDenyAllConfig(): AurotroneConfig {
+function groupSenderDenyAllConfig(): MaxConfig {
   return {
     channels: {
       telegram: {
@@ -391,10 +391,10 @@ function groupSenderDenyAllConfig(): AurotroneConfig {
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-function groupDenyAllConfig(): AurotroneConfig {
+function groupDenyAllConfig(): MaxConfig {
   return {
     channels: {
       telegram: {
@@ -405,10 +405,10 @@ function groupDenyAllConfig(): AurotroneConfig {
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-function providerRuntimeConfig(provider: string, runtime: string): AurotroneConfig {
+function providerRuntimeConfig(provider: string, runtime: string): MaxConfig {
   return configFor(provider, "https://api.openai.com/v1", {
     agentRuntime: { id: runtime },
   });
@@ -418,7 +418,7 @@ function agentModelRuntimeConfig(
   modelRef: string,
   runtime: string,
   agentId?: string,
-): AurotroneConfig {
+): MaxConfig {
   if (agentId) {
     return {
       agents: {
@@ -427,7 +427,7 @@ function agentModelRuntimeConfig(
           [agentId]: { models: { [modelRef]: { agentRuntime: { id: runtime } } } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
   }
   return {
     agents: {
@@ -437,7 +437,7 @@ function agentModelRuntimeConfig(
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 const maybeCompactAgentHarnessSession = createHarnessCompactionFixture(() => ({
@@ -564,7 +564,7 @@ describe("runAgentHarnessAttempt", () => {
     registerHarness,
     agentRunAttempt,
     createBuiltInAttemptParams: () =>
-      createAttemptParams(providerRuntimeConfig("codex", "aurotrone")),
+      createAttemptParams(providerRuntimeConfig("codex", "max")),
   });
   registerSelectionQueueInputCases({ createAttemptParams });
 
@@ -653,7 +653,7 @@ describe("runAgentHarnessAttempt", () => {
   it.each(["workspace", "explicit cwd"] as const)(
     "binds native provenance to staged input before dispatch and preserves it on a suppressed retry (%s)",
     async (directorySource) => {
-      const root = trajectoryTempDirs.make("aurotrone-harness-staged-annotation-");
+      const root = trajectoryTempDirs.make("max-harness-staged-annotation-");
       const workspaceDir = path.join(root, "workspace");
       const cwd = directorySource === "explicit cwd" ? path.join(root, "worktree") : undefined;
       const target = {
@@ -741,7 +741,7 @@ describe("runAgentHarnessAttempt", () => {
               role: "user",
               content: "hello",
               idempotencyKey: "run-1:user",
-              __aurotrone: expect.objectContaining({ ...annotation, runId: "run-1" }),
+              __max: expect.objectContaining({ ...annotation, runId: "run-1" }),
             }),
           }),
         );
@@ -830,7 +830,7 @@ describe("runAgentHarnessAttempt", () => {
   it.each(["declared", "missing", "expanded"] as const)(
     "limits selected harness Full authority to its captured node commands (%s)",
     async (descriptor) => {
-      const root = trajectoryTempDirs.make("aurotrone-harness-node-authority-");
+      const root = trajectoryTempDirs.make("max-harness-node-authority-");
       const sessionTarget = {
         agentId: "main",
         sessionId: "session-1",
@@ -933,7 +933,7 @@ describe("runAgentHarnessAttempt", () => {
     let hostAuthorityActive = true;
     const finalizeSettledTurn = vi.fn<NonNullable<AgentHarness["finalizeSettledTurn"]>>(
       async ({ attempt, settledAttempt: _settledAttempt }) => {
-        hostAuthorityActive = isHostScopedAgentToolActive("aurotrone");
+        hostAuthorityActive = isHostScopedAgentToolActive("max");
         expect(attempt.operation).toBe("settled-tool-finalization");
         expect(attempt).not.toHaveProperty("hostCapabilities");
         expect(attempt).not.toHaveProperty("onSettledTurn");
@@ -1002,7 +1002,7 @@ describe("runAgentHarnessAttempt", () => {
     ).rejects.toThrow("Agent harness codex cannot safely finalize a settled tool turn");
   });
 
-  it("binds the host Aurotrone tool to the SDK construction path without leaking authority", async () => {
+  it("binds the host Max tool to the SDK construction path without leaking authority", async () => {
     const harnessId = "codex";
     let receivedPrivateAuthority = true;
     let hostScopeActive = false;
@@ -1014,11 +1014,11 @@ describe("runAgentHarnessAttempt", () => {
       );
       receivedPrivateAuthority = "systemAgentTool" in attemptParams;
       await Promise.resolve();
-      hostScopeActive = isHostScopedAgentToolActive("aurotrone");
-      toolNames = createAurotroneCodingTools({
-        config: { tools: { allow: ["read"], deny: ["aurotrone"], toolSearch: true } },
-        runtimeToolAllowlist: ["aurotrone"],
-        toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+      hostScopeActive = isHostScopedAgentToolActive("max");
+      toolNames = createMaxCodingTools({
+        config: { tools: { allow: ["read"], deny: ["max"], toolSearch: true } },
+        runtimeToolAllowlist: ["max"],
+        toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
       }).map((tool) => tool.name);
       return createAttemptResult(harnessId);
     });
@@ -1035,7 +1035,7 @@ describe("runAgentHarnessAttempt", () => {
       params,
       Object.fromEntries(privateHarnessParamCases.map(({ field, value }) => [field, value])),
     );
-    params.toolsAllow = ["aurotrone"];
+    params.toolsAllow = ["max"];
     params.systemAgentTool = { surface: "cli", proposalRef: {}, directiveRef: {} };
     params.sessionKey = "agent:main:private-projection";
 
@@ -1048,8 +1048,8 @@ describe("runAgentHarnessAttempt", () => {
     }
     expect(receivedPrivateAuthority).toBe(false);
     expect(hostScopeActive).toBe(true);
-    expect(toolNames).toEqual(["aurotrone"]);
-    expect(isHostScopedAgentToolActive("aurotrone")).toBe(false);
+    expect(toolNames).toEqual(["max"]);
+    expect(isHostScopedAgentToolActive("max")).toBe(false);
   });
 
   it.each(["active", "work ended", "restart"])(
@@ -1068,7 +1068,7 @@ describe("runAgentHarnessAttempt", () => {
         assertSourceCurrent: () => work.signal.throwIfAborted(),
       });
       selectionAdmittedRunContext = await selectionAdmission.admit("plugin-harness");
-      const tempDir = trajectoryTempDirs.make("aurotrone-harness-trajectory-");
+      const tempDir = trajectoryTempDirs.make("max-harness-trajectory-");
       const storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
       const sessionKey = "agent:main:main";
       await replaceSessionEntry(
@@ -1521,8 +1521,8 @@ describe("runAgentHarnessAttempt", () => {
     expect(receivedContextEngines).toEqual([undefined]);
   });
 
-  it("rejects broad allowlists for private Aurotrone authority", async () => {
-    const toolsAllow = ["aurotrone", "read"];
+  it("rejects broad allowlists for private Max authority", async () => {
+    const toolsAllow = ["max", "read"];
     const pluginRunAttempt = vi.fn<AgentHarness["runAttempt"]>(async () =>
       createAttemptResult("codex"),
     );
@@ -1536,13 +1536,13 @@ describe("runAgentHarnessAttempt", () => {
     params.systemAgentTool = { surface: "cli", proposalRef: {}, directiveRef: {} };
 
     await expect(runAgentHarnessAttempt(params)).rejects.toThrow(
-      'Aurotrone host authority requires toolsAllow: ["aurotrone"]',
+      'Max host authority requires toolsAllow: ["max"]',
     );
     expect(pluginRunAttempt).not.toHaveBeenCalled();
-    expect(isHostScopedAgentToolActive("aurotrone")).toBe(false);
+    expect(isHostScopedAgentToolActive("max")).toBe(false);
   });
 
-  it("keeps the host Aurotrone allowlist across global, agent, and sandbox deny-all policy", async () => {
+  it("keeps the host Max allowlist across global, agent, and sandbox deny-all policy", async () => {
     const received: Array<{
       toolsAllow: string[] | undefined;
       extraSystemPrompt: string | undefined;
@@ -1553,7 +1553,7 @@ describe("runAgentHarnessAttempt", () => {
       received.push({
         toolsAllow: attemptParams.toolsAllow,
         extraSystemPrompt: attemptParams.extraSystemPrompt,
-        hostScopeActive: isHostScopedAgentToolActive("aurotrone"),
+        hostScopeActive: isHostScopedAgentToolActive("max"),
         policyScope: attemptParams.pluginHarnessToolPolicyScope,
       });
       return createAttemptResult("codex");
@@ -1562,22 +1562,22 @@ describe("runAgentHarnessAttempt", () => {
       runAttempt: pluginRunAttempt,
     });
     const cases: Array<{
-      config: AurotroneConfig;
+      config: MaxConfig;
       agentId?: string;
       sessionKey?: string;
     }> = [
-      { config: { tools: { deny: ["*"] } } as AurotroneConfig },
+      { config: { tools: { deny: ["*"] } } as MaxConfig },
       {
         config: {
           agents: { entries: { worker: { tools: { deny: ["*"] } } } },
-        } as AurotroneConfig,
+        } as MaxConfig,
         agentId: "worker",
       },
       {
         config: {
           agents: { defaults: { sandbox: { mode: "all" } } },
           tools: { sandbox: { tools: { deny: ["*"] } } },
-        } as AurotroneConfig,
+        } as MaxConfig,
         sessionKey: "agent:main:session-1",
       },
     ];
@@ -1590,32 +1590,32 @@ describe("runAgentHarnessAttempt", () => {
       params.agentHarnessRuntimeOverride = "codex";
       params.agentId = testCase.agentId ?? "main";
       params.sessionKey = testCase.sessionKey;
-      params.toolsAllow = ["aurotrone"];
+      params.toolsAllow = ["max"];
       params.systemAgentTool = { surface: "cli", proposalRef: {}, directiveRef: {} };
       await runAgentHarnessAttempt(params);
     }
 
     expect(received).toEqual([
       {
-        toolsAllow: ["aurotrone"],
+        toolsAllow: ["max"],
         extraSystemPrompt: undefined,
         hostScopeActive: true,
         policyScope: "conversation",
       },
       {
-        toolsAllow: ["aurotrone"],
+        toolsAllow: ["max"],
         extraSystemPrompt: undefined,
         hostScopeActive: true,
         policyScope: "conversation",
       },
       {
-        toolsAllow: ["aurotrone"],
+        toolsAllow: ["max"],
         extraSystemPrompt: undefined,
         hostScopeActive: true,
         policyScope: "conversation",
       },
     ]);
-    expect(isHostScopedAgentToolActive("aurotrone")).toBe(false);
+    expect(isHostScopedAgentToolActive("max")).toBe(false);
   });
 
   it("unwraps sentinels only at the plugin harness handoff", async () => {
@@ -1674,7 +1674,7 @@ describe("runAgentHarnessAttempt", () => {
     expect(result.agentHarnessResultClassification).toBe("empty");
   });
 
-  it("surfaces an auto-selected plugin harness failure instead of replaying through Aurotrone", async () => {
+  it("surfaces an auto-selected plugin harness failure instead of replaying through Max", async () => {
     registerFailingCodexHarness();
 
     await expect(runAgentHarnessAttempt(createAttemptParams())).rejects.toThrow(
@@ -1712,7 +1712,7 @@ describe("runAgentHarnessAttempt", () => {
         harnessAuthProvider: "openai",
         deferredRouteSupport: {
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+          runtimePolicy: { compatibleIds: ["max", "codex"] },
         },
       },
     } as never;
@@ -1724,7 +1724,7 @@ describe("runAgentHarnessAttempt", () => {
       expect.objectContaining({
         modelProvider: expect.objectContaining({
           requestTransportOverrides: "none",
-          runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+          runtimePolicy: { compatibleIds: ["max", "codex"] },
           preparedAuth: { source: "harness" },
         }),
       }),
@@ -1745,13 +1745,13 @@ describe("runAgentHarnessAttempt", () => {
     expect(agentRunAttempt).not.toHaveBeenCalled();
   });
 
-  it("falls back to Aurotrone when the implicit OpenAI Codex harness is unavailable", async () => {
+  it("falls back to Max when the implicit OpenAI Codex harness is unavailable", async () => {
     expect(resolveAgentHarnessPolicy({ provider: "openai", modelId: "gpt-5.4" })).toEqual({
       runtime: "codex",
       runtimeSource: "implicit",
     });
     expect(resolveAvailableAgentHarnessPolicy({ provider: "openai", modelId: "gpt-5.4" })).toEqual({
-      runtime: "aurotrone",
+      runtime: "max",
       runtimeSource: "implicit",
     });
 
@@ -1768,7 +1768,7 @@ describe("runAgentHarnessAttempt", () => {
       modelId: "gpt-5.4",
     });
 
-    expect(result.sessionIdUsed).toBe("aurotrone");
+    expect(result.sessionIdUsed).toBe("max");
     expect(agentRunAttempt).toHaveBeenCalledTimes(1);
   });
 
@@ -1974,14 +1974,14 @@ describe("runAgentHarnessAttempt", () => {
     });
 
     const cases: Array<{
-      config?: AurotroneConfig;
+      config?: MaxConfig;
       conversationToolPolicy?: EmbeddedRunAttemptParams["conversationToolPolicy"];
       agentId?: string;
       sessionKey?: string;
       swarmCollector?: boolean;
     }> = [
       {},
-      { config: { tools: { profile: "coding" } } as AurotroneConfig },
+      { config: { tools: { profile: "coding" } } as MaxConfig },
       { config: { tools: { profile: "full" } } },
       { config: { tools: { profile: "messaging" } } },
       { config: { tools: { profile: "minimal" } } },
@@ -2019,16 +2019,16 @@ describe("runAgentHarnessAttempt", () => {
       { swarmCollector: false },
       { swarmCollector: true },
       { conversationToolPolicy: { deny: ["exec"] } },
-      { config: { tools: { deny: ["exec"] } } as AurotroneConfig },
+      { config: { tools: { deny: ["exec"] } } as MaxConfig },
       {
         config: {
           agents: { entries: { worker: { tools: { deny: ["exec"] } } } },
-        } as AurotroneConfig,
+        } as MaxConfig,
         agentId: "worker",
         sessionKey: "agent:worker:session-1",
       },
       {
-        config: { tools: { deny: ["exec"] } } as AurotroneConfig,
+        config: { tools: { deny: ["exec"] } } as MaxConfig,
         conversationToolPolicy: {},
       },
     ];
@@ -2213,7 +2213,7 @@ describe("runAgentHarnessAttempt", () => {
     const sessionKey = "agent:main:session-1";
     let identity: ReturnType<typeof getGatewayToolCallerIdentity>;
     using resolvePluginTools = vi
-      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
+      .spyOn(pluginTools, "resolveMaxPluginToolsForOptionsAsync")
       .mockResolvedValue([
         {
           ...createStubTool("file_fetch"),
@@ -2305,7 +2305,7 @@ describe("selectAgentHarness", () => {
   ] as const)(
     "keeps authored reasoning metadata and native controls on %s Codex",
     (_label, api, baseUrl, additionalRuntimes) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         models: {
           providers: {
             openai: {
@@ -2344,11 +2344,11 @@ describe("selectAgentHarness", () => {
         label: "Codex",
         supports: (ctx) =>
           ctx.modelProvider?.requestTransportOverrides === "present"
-            ? { supported: false, fallbackRuntime: "aurotrone" }
+            ? { supported: false, fallbackRuntime: "max" }
             : { supported: true },
         runAttempt: async () => createAttemptResult("codex"),
       });
-      for (const runtime of [undefined, "codex", "aurotrone"]) {
+      for (const runtime of [undefined, "codex", "max"]) {
         expect(
           selectAgentHarness({
             provider: "openai",
@@ -2367,7 +2367,7 @@ describe("selectAgentHarness", () => {
         }).modelProvider,
       ).toMatchObject({
         requestTransportOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone", "codex", ...additionalRuntimes] },
+        runtimePolicy: { compatibleIds: ["max", "codex", ...additionalRuntimes] },
       });
     },
   );
@@ -2398,13 +2398,13 @@ describe("selectAgentHarness", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(
       resolveAvailableAgentHarnessPolicy({ provider: "openai", modelId: "gpt-5.5", config }),
-    ).toEqual({ runtime: "aurotrone", runtimeSource: "implicit" });
+    ).toEqual({ runtime: "max", runtimeSource: "implicit" });
     expect(selectAgentHarness({ provider: "openai", modelId: "gpt-5.5", config }).id).toBe(
-      "aurotrone",
+      "max",
     );
     expect(() =>
       selectAgentHarness({
@@ -2437,13 +2437,13 @@ describe("selectAgentHarness", () => {
             api: "openai-responses",
             baseUrl: "https://api.openai.com/v1",
             requestTransportOverrides: "none",
-            runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+            runtimePolicy: { compatibleIds: ["max", "codex"] },
           },
           {
             api: "openai-completions",
             baseUrl: "https://api.openai.com/v1",
             requestTransportOverrides: "none",
-            runtimePolicy: { compatibleIds: ["aurotrone"] },
+            runtimePolicy: { compatibleIds: ["max"] },
           },
         ],
         ...pin,
@@ -2458,7 +2458,7 @@ describe("selectAgentHarness", () => {
       label: "Codex",
       supports: (ctx) =>
         ctx.modelProvider?.requestTransportOverrides === "present"
-          ? { supported: false, fallbackRuntime: "aurotrone" }
+          ? { supported: false, fallbackRuntime: "max" }
           : { supported: true },
       runAttempt: vi.fn(async () => createAttemptResult("codex")),
     });
@@ -2473,18 +2473,18 @@ describe("selectAgentHarness", () => {
         ],
         ...pin,
       }).id,
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("keeps private-QA forced Codex across prepared routes that declare fallback", () => {
-    vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
-    vi.stubEnv("AUROTRONE_QA_FORCE_RUNTIME", "codex");
+    vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
+    vi.stubEnv("MAX_QA_FORCE_RUNTIME", "codex");
     registerAgentHarness({
       id: "codex",
       label: "Codex",
       supports: (ctx) =>
         ctx.modelProvider?.requestTransportOverrides === "present"
-          ? { supported: false, fallbackRuntime: "aurotrone" }
+          ? { supported: false, fallbackRuntime: "max" }
           : { supported: true },
       runAttempt: vi.fn(async () => createAttemptResult("codex")),
     });
@@ -2608,7 +2608,7 @@ describe("selectAgentHarness", () => {
       compactSession({
         authProfileId: "deleted-profile",
         agentHarnessId: "codex",
-        config: agentModelRuntimeConfig("openai/gpt-5.5", "aurotrone"),
+        config: agentModelRuntimeConfig("openai/gpt-5.5", "max"),
       }),
     ).resolves.toEqual({ ok: true, compacted: false });
     expect(compact).toHaveBeenCalledTimes(1);
@@ -2693,7 +2693,7 @@ describe("selectAgentHarness", () => {
   });
 
   it("keeps auth-route rematerialization on the caller-owned prepared generation", async () => {
-    const cfg = {} as AurotroneConfig;
+    const cfg = {} as MaxConfig;
     const createStores = () => ({ authStorage: {} as never, modelRegistry: {} as never });
     const generationA = createModelGenerationFixture({
       agentDir: generationState.agentDir(),
@@ -2801,7 +2801,7 @@ describe("selectAgentHarness", () => {
     );
   });
 
-  it("does not compact a selected plugin harness through Aurotrone when the plugin has no compactor", async () => {
+  it("does not compact a selected plugin harness through Max when the plugin has no compactor", async () => {
     registerFailingCodexHarness();
 
     await expect(
@@ -2847,7 +2847,7 @@ describe("selectAgentHarness", () => {
     expect(compact).toHaveBeenCalledTimes(1);
   });
 
-  it("returns Aurotrone for an explicit provider-owned CLI runtime alias", () => {
+  it("returns Max for an explicit provider-owned CLI runtime alias", () => {
     const provider = "anthropic",
       modelId = "sonnet-4.6",
       alias = "claude-cli";
@@ -2857,7 +2857,7 @@ describe("selectAgentHarness", () => {
         modelId,
         agentHarnessRuntimeOverride: alias,
       }).id,
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("still throws MissingAgentHarnessError for an explicit CLI alias owned by another provider", () => {

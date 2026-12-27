@@ -23,12 +23,12 @@ async function sentEntries(logPath: string) {
 }
 
 it("keeps pasted /exit in chat and /stop shared", async ({ signal }) => {
-  const stateDir = tempDirs.make("aurotrone-tui-input-pty-");
+  const stateDir = tempDirs.make("max-tui-input-pty-");
   const fixture = await startTuiFixture({
     env: {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-      AUROTRONE_OFFLINE: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+      MAX_OFFLINE: "1",
     },
   });
   try {
@@ -61,9 +61,9 @@ for (const draft of ["First prompt for the new chat", "/tmp/window97-note.txt"])
   it(`keeps blocked prompt ${draft} in the newly created chat for the next Enter`, async ({
     signal,
   }) => {
-    const release = path.join(tempDirs.make("aurotrone-new-"), "release");
+    const release = path.join(tempDirs.make("max-new-"), "release");
     const fixture = await startTuiFixture({
-      env: { AUROTRONE_TUI_PTY_CREATE_RELEASE_PATH: release },
+      env: { MAX_TUI_PTY_CREATE_RELEASE_PATH: release },
     });
     try {
       await fixture.run.waitForOutput("local ready", 20_000);
@@ -92,11 +92,11 @@ for (const [draft, flush] of [
   ["/followup Keep these notes", "before"],
 ] as const) {
   it(`keeps "${draft}" when input flushes ${flush} reset finishes`, async ({ signal }) => {
-    const resetReleasePath = path.join(tempDirs.make("aurotrone-command-reset-"), "release");
+    const resetReleasePath = path.join(tempDirs.make("max-command-reset-"), "release");
     const fixture = await startTuiFixture({
       env: {
-        AUROTRONE_TUI_PTY_RESET_RELEASE_PATH: resetReleasePath,
-        AUROTRONE_TUI_PTY_SUBMIT_BURST_WINDOW_MS: "50",
+        MAX_TUI_PTY_RESET_RELEASE_PATH: resetReleasePath,
+        MAX_TUI_PTY_SUBMIT_BURST_WINDOW_MS: "50",
       },
     });
     const warning = "session change in progress; wait for /reset to finish";
@@ -142,7 +142,7 @@ for (const nativePaste of [false, true]) {
   it.skipIf(nativePaste && process.platform !== "darwin")(
     `TUI reset transition PTY (${input}) preserves overlapping input while /reset owns the terminal session transition`,
     async ({ signal }) => {
-      const tempDir = tempDirs.make("aurotrone-tui-reset-pty-");
+      const tempDir = tempDirs.make("max-tui-reset-pty-");
       const argv = resolveRuntimeWorkerArgv(pathToFileURL(await writeTuiPtyFixtureScript(tempDir)));
       const logPath = path.join(tempDir, "fixture-log.jsonl");
       const resetReleasePath = path.join(tempDir, "release-reset-session");
@@ -153,12 +153,12 @@ for (const nativePaste of [false, true]) {
       const run = await startRuntimePty(process.execPath, argv, {
         cwd: process.cwd(),
         env: {
-          AUROTRONE_THEME: "dark",
-          AUROTRONE_TUI_PTY_LOG_PATH: logPath,
-          AUROTRONE_TUI_PTY_RESET_RELEASE_PATH: resetReleasePath,
-          AUROTRONE_TUI_PTY_SUBMIT_BURST_WINDOW_MS: nativePaste ? undefined : "1000",
-          AUROTRONE_TUI_PTY_TYPE_CHUNK_SIZE: "1",
-          AUROTRONE_TUI_PTY_TYPE_DELAY_MS: "2",
+          MAX_THEME: "dark",
+          MAX_TUI_PTY_LOG_PATH: logPath,
+          MAX_TUI_PTY_RESET_RELEASE_PATH: resetReleasePath,
+          MAX_TUI_PTY_SUBMIT_BURST_WINDOW_MS: nativePaste ? undefined : "1000",
+          MAX_TUI_PTY_TYPE_CHUNK_SIZE: "1",
+          MAX_TUI_PTY_TYPE_DELAY_MS: "2",
           TERM_PROGRAM: nativePaste ? "iTerm.app" : undefined,
           NO_COLOR: undefined,
         },

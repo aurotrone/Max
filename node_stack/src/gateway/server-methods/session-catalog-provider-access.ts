@@ -1,10 +1,10 @@
-import { isControlUiReservedRouteSegment } from "@aurotrone/session-url-contract";
+import { isControlUiReservedRouteSegment } from "@max/session-url-contract";
 import {
   validateSessionCatalogShareRoute,
   type SessionCatalogShareRoute,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { allowsProcessHomeSessionScan } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { PluginInstanceUnavailableError } from "../../plugins/plugin-instance-error.js";
 import { getPluginValueInstance } from "../../plugins/plugin-instance-scope.js";
 import type { PluginInstanceConsumer } from "../../plugins/plugin-instance.types.js";
@@ -230,14 +230,14 @@ type ProviderCreateTargetResolution =
   | { ok: false; message: string };
 
 const providerCreateTargetsByConfig = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   WeakMap<SessionCatalogProvider, Map<string, ProviderCreateTargetResolution>>
 >();
 
 export function resolveProviderCreateTarget(
   provider: SessionCatalogProvider,
   agentId: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ProviderCreateTargetResolution {
   let byProvider = providerCreateTargetsByConfig.get(config);
   if (!byProvider) {

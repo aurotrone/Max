@@ -1,14 +1,14 @@
 import type { BotFullInfo, Message } from "grammy/types";
-import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { parseExecApprovalCommandText } from "max/plugin-sdk/approval-reply-runtime";
 import {
   listChatCommands,
   maybeResolveTextAlias,
   normalizeCommandBody,
-} from "aurotrone/plugin-sdk/command-auth-native";
+} from "max/plugin-sdk/command-auth-native";
 import {
   isAbortRequestText,
   isBtwRequestText,
-} from "aurotrone/plugin-sdk/command-primitives-runtime";
+} from "max/plugin-sdk/command-primitives-runtime";
 import { hasTelegramApprovalCallbackPrefix } from "./approval-callback-data.js";
 import {
   getCachedTelegramForumFlag,

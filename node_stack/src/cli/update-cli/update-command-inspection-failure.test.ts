@@ -6,13 +6,13 @@ import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js"
 import * as admission from "../../infra/update-run-recovery-admission.js";
 import { loadUpdateRecovery } from "../../infra/update-run-recovery.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withUpdateCommandTerminalResult } from "./update-command-terminal.js";
 import { withUpdateCommandRecoveryUnwind } from "./update-command-unwind.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -21,8 +21,8 @@ it.each(["recovered", "unreadable", "retained", "settlement-failed"] as const)(
   async (outcome) => {
     const root = dirs.make("update-inspection-failure-");
     const env = {
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
     };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
     const original = new Error(
@@ -86,7 +86,7 @@ it.each(["recovered", "unreadable", "retained", "settlement-failed"] as const)(
       expect(recorded).toMatchObject({
         status: "failed",
         reason: "update-failed",
-        origin: { nextAction: expect.stringContaining("aurotrone triage") },
+        origin: { nextAction: expect.stringContaining("max triage") },
         steps: expect.arrayContaining([
           expect.objectContaining({
             step: "requested",

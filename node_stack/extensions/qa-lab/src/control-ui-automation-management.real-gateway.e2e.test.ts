@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { GATEWAY_RESTART_RESUME_TEXT } from "aurotrone/plugin-sdk/qa-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { runQaGatewayFixture, stopQaGatewayFixture } from "aurotrone/plugin-sdk/test-env";
+import { GATEWAY_RESTART_RESUME_TEXT } from "max/plugin-sdk/qa-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { runQaGatewayFixture, stopQaGatewayFixture } from "max/plugin-sdk/test-env";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "../../../ui/src/e2e/control-ui-e2e-suite.test-support.ts";
@@ -99,7 +99,7 @@ function startGateway(
     repoRoot,
     command: {
       executablePath: process.execPath,
-      argsPrefix: [path.join(repoRoot, "aurotrone.mjs")],
+      argsPrefix: [path.join(repoRoot, "max.mjs")],
       cwd: repoRoot,
       usePackagedPlugins: false,
     },
@@ -107,7 +107,7 @@ function startGateway(
     providerBaseUrl,
     primaryModel: "mock-openai/gpt-5.6-luna",
     alternateModel: "mock-openai/gpt-5.6-luna-alt",
-    forcedRuntime: "aurotrone",
+    forcedRuntime: "max",
     transport,
     transportBaseUrl: "http://127.0.0.1",
     controlUiEnabled: false,
@@ -233,8 +233,8 @@ suite.define(() => {
           (message) => message.role === "user" && userMessageText(message) === prompt,
         );
         expect(originalMessage).toBeDefined();
-        const originalMetadata = isRecord(originalMessage?.["__aurotrone"])
-          ? originalMessage["__aurotrone"]
+        const originalMetadata = isRecord(originalMessage?.["__max"])
+          ? originalMessage["__max"]
           : undefined;
         expect(originalMetadata?.id).toEqual(expect.any(String));
         const before = (await readRawQaSessionStore({ gateway }))[sessionKey];
@@ -287,7 +287,7 @@ suite.define(() => {
           (message) => userMessageText(message) === prompt,
         );
         expect(originalMessages).toHaveLength(1);
-        expect(originalMessages[0]?.["__aurotrone"]).toMatchObject({
+        expect(originalMessages[0]?.["__max"]).toMatchObject({
           id: originalMetadata?.id,
         });
         expect(originalMessages[0]?.provenance).toMatchObject({ kind: "external_user" });
@@ -394,7 +394,7 @@ suite.define(() => {
         timeoutMs: 60_000,
       });
       const nonOwnerRefusal =
-        "Aurotrone did not run automations. It needs the Gateway owner's authority, and this turn does not run with it. Ask the Gateway owner to do it. Do not retry automations.";
+        "Max did not run automations. It needs the Gateway owner's authority, and this turn does not run with it. Ask the Gateway owner to do it. Do not retry automations.";
       expect(provider.toolAvailability.get(nonOwnerMarker)).toBe(true);
       expect(provider.results.get(nonOwnerMarker)).toBe(nonOwnerRefusal);
       expect(nonOwnerReply.text).toContain(nonOwnerRefusal);

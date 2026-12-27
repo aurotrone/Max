@@ -35,8 +35,8 @@ export default async function setup(project: TestProject) {
   if (available) {
     await assertUiE2ePreflight();
   }
-  const productionRoot = process.env.AUROTRONE_UI_E2E_PRODUCTION_ARTIFACT_ROOT;
-  const deploymentRoot = process.env.AUROTRONE_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT;
+  const productionRoot = process.env.MAX_UI_E2E_PRODUCTION_ARTIFACT_ROOT;
+  const deploymentRoot = process.env.MAX_UI_E2E_DEPLOYMENT_ARTIFACT_ROOT;
   const artifactRoot = productionRoot || deploymentRoot;
   if (artifactRoot) {
     const { buildId, version } = normalizeControlUiBuildInfo(
@@ -113,7 +113,7 @@ async function observeTargetCrashes(server: BrowserServer) {
         artifact ??= path.join(
           createControlUiE2eArtifactDir(
             "failure-chromium",
-            process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR?.trim() ||
+            process.env.MAX_UI_E2E_DIAGNOSTIC_DIR?.trim() ||
               path.resolve(import.meta.dirname, "../../.artifacts/control-ui-e2e-timeouts/local"),
           ),
           "failure.public.json",

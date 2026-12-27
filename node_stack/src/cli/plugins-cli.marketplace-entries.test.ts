@@ -68,10 +68,10 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtime = mocks.defaultRuntime;
 const loadFeed = mocks.loadConfiguredHostedOfficialExternalPluginCatalogEntries;
 const output = () => runtime.log.mock.calls.map(([value]) => String(value)).join("\n");
-const privateUrl = "https://user:secret@packages.acme.example/aurotrone/feed?token=leak#frag";
+const privateUrl = "https://user:secret@packages.acme.example/max/feed?token=leak#frag";
 const calendar = {
   name: "@acme/calendar",
-  aurotrone: { plugin: { id: "acme-calendar", label: "Acme Calendar" } },
+  max: { plugin: { id: "acme-calendar", label: "Acme Calendar" } },
 };
 async function marketplaceCommand(args: string[]) {
   const program = new Command();
@@ -94,8 +94,8 @@ afterEach(() => {
 });
 
 function timeline(): string {
-  const filename = path.join(tempDirs.make("aurotrone-marketplace-"), "timeline.jsonl");
-  vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", filename);
+  const filename = path.join(tempDirs.make("max-marketplace-"), "timeline.jsonl");
+  vi.stubEnv("MAX_DIAGNOSTICS_TIMELINE_PATH", filename);
   return filename;
 }
 async function expectTimeline(
@@ -197,7 +197,7 @@ describe("plugins marketplace entries", () => {
 
   it("bounds signed snapshot output and diagnostics", async () => {
     const filename = timeline();
-    vi.stubEnv("AUROTRONE_DIAGNOSTICS", "1");
+    vi.stubEnv("MAX_DIAGNOSTICS", "1");
     loadFeed.mockResolvedValue(
       feed({ source: "hosted-snapshot", url: privateUrl, entries: [calendar] }),
     );
@@ -259,7 +259,7 @@ describe("plugins marketplace refresh", () => {
     await refresh({
       expectedSha256: "feed-sha",
       feedProfile: "acme",
-      feedUrl: "https://override.example/aurotrone/feed?token=override-leak",
+      feedUrl: "https://override.example/max/feed?token=override-leak",
     });
     expect(output()).toContain("Marketplace catalog saved for the next Gateway start.");
     expect(output()).toContain("signed by acme-root-2026 (1/1)");
@@ -278,7 +278,7 @@ describe("plugins marketplace refresh", () => {
   it("rejects a pinned refresh when the feed falls back", async () => {
     loadFeed.mockResolvedValue({
       source: "bundled-fallback",
-      entries: [{ name: "@aurotrone/acpx" }],
+      entries: [{ name: "@max/acpx" }],
       error: "hosted catalog feed checksum mismatch: expected sha256:expected",
       metadata: {
         url: "https://aurohub.ai/v1/feeds/plugins",

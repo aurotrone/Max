@@ -46,7 +46,7 @@ suite.define(() => {
                     pluginId,
                     name: "Navigation icon fixture",
                     revision,
-                    entryUrl: `/__aurotrone__/plugins/control-ui/${pluginId}/${revision}/index.js`,
+                    entryUrl: `/__max__/plugins/control-ui/${pluginId}/${revision}/index.js`,
                     styles: [],
                     navigationIcon: icon,
                   },
@@ -71,7 +71,7 @@ suite.define(() => {
           await page.goto(`${suite.server.baseUrl}plugin?plugin=${pluginId}&id=artwork`);
           await gateway.waitForRequest("plugins.controlUi.report");
           await page.getByRole("heading", { name: "Artwork entry", exact: true }).waitFor();
-          const sidebar = page.locator("aurotrone-app-sidebar");
+          const sidebar = page.locator("max-app-sidebar");
           await sidebar
             .locator(".sidebar-rail")
             .getByRole("button", { name: "Pages", exact: true })
@@ -80,11 +80,11 @@ suite.define(() => {
           const link = (name: string) => pages.getByRole("link", { name, exact: true });
           await Promise.all(items.map(({ label }) => link(label).waitFor()));
 
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const highlighted = [link("Artwork entry"), link("Unknown entry")];
             const frame = await takeControlUiScreenshotFrame(
               page,
-              page.locator("aurotrone-app"),
+              page.locator("max-app"),
               [pages],
               { animations: "disabled", elements: [pages, ...highlighted] },
             );

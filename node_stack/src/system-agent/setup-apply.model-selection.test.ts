@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { buildAllowedModelSet } from "../agents/model-selection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { withEnv } from "../test-utils/env.js";
 import {
@@ -11,11 +11,11 @@ import {
 } from "./setup-model-selection.js";
 
 type Selection = Parameters<typeof applySystemAgentModelSelection>[0];
-type Agents = NonNullable<AurotroneConfig["agents"]>;
-function select(config: AurotroneConfig, options: Partial<Omit<Selection, "config">> = {}) {
+type Agents = NonNullable<MaxConfig["agents"]>;
+function select(config: MaxConfig, options: Partial<Omit<Selection, "config">> = {}) {
   return applySystemAgentModelSelection({ config, model: "openai/gpt-5.5", ...options });
 }
-function agentConfig(defaults: Agents["defaults"], entries: Agents["entries"]): AurotroneConfig {
+function agentConfig(defaults: Agents["defaults"], entries: Agents["entries"]): MaxConfig {
   return { agents: { defaults, entries } };
 }
 type Credential = Extract<AuthProfileCredential, { type: "api_key" | "token" }>;
@@ -24,12 +24,12 @@ const model = "openai/gpt-5.5";
 
 describe("projectSetupInferenceConfig", () => {
   it("retains confirmed embedding selections without adopting unrelated provider setup changes", () => {
-    const base: AurotroneConfig = {
+    const base: MaxConfig = {
       gateway: { port: 18789 },
       agents: { entries: { main: { workspace: "/original" } } },
     };
     const search = { provider: "local", local: { modelPath: "hf:example/embeddings.gguf" } };
-    const prepared: AurotroneConfig = {
+    const prepared: MaxConfig = {
       gateway: { port: 19999 },
       memory: { search },
       agents: {
@@ -64,8 +64,8 @@ describe("projectSetupInferenceConfig", () => {
     models: [],
   });
   const providers = (
-    entries: NonNullable<AurotroneConfig["models"]>["providers"],
-  ): AurotroneConfig => ({ models: { providers: entries } });
+    entries: NonNullable<MaxConfig["models"]>["providers"],
+  ): MaxConfig => ({ models: { providers: entries } });
 
   it.each<CredentialCase>([
     ["core no-auth marker", apiKeyCredential("custom-local", "custom-studio"), "custom-local"],
@@ -97,7 +97,7 @@ describe("projectSetupInferenceConfig", () => {
 
       const projected = withEnv(
         {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: fileURLToPath(
+          MAX_BUNDLED_PLUGINS_DIR: fileURLToPath(
             new URL("../../extensions/", import.meta.url),
           ),
         },
@@ -136,7 +136,7 @@ describe("applySystemAgentModelSelection", () => {
   });
 
   it("keeps provider-added first-run model metadata unrestricted", async () => {
-    const previousConfig: AurotroneConfig = { gateway: { mode: "local" } };
+    const previousConfig: MaxConfig = { gateway: { mode: "local" } };
     const cfg = await applySystemAgentModelSelection({
       config: {
         ...previousConfig,
@@ -144,7 +144,7 @@ describe("applySystemAgentModelSelection", () => {
       },
       previousConfig,
       model: "openai/gpt-6-astra",
-      agentRuntimeId: "aurotrone",
+      agentRuntimeId: "max",
       runtimeInDefaults: true,
     });
     const allowed = buildAllowedModelSet({ cfg, catalog: [], defaultProvider: "openai" });
@@ -152,12 +152,12 @@ describe("applySystemAgentModelSelection", () => {
     expect(cfg.agents?.defaults?.modelPolicy).toBeUndefined();
     expect(cfg.agents?.defaults?.models?.["openai/gpt-6-astra"]).toEqual({
       alias: "GPT",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     });
   });
 
   it("adds a utility without changing other bindings", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           systemAgent: { agentId: "main" },
@@ -241,7 +241,7 @@ describe("applySystemAgentModelSelection", () => {
   );
 
   it("keeps a newly approved model allowed when migrating a first-run legacy model map", async () => {
-    const previousConfig: AurotroneConfig = {
+    const previousConfig: MaxConfig = {
       agents: { defaults: { models: { "fixture/old": {} } } },
     };
     const cfg = await select(
@@ -252,7 +252,7 @@ describe("applySystemAgentModelSelection", () => {
           },
         },
       },
-      { previousConfig, model: "fixture/new", agentRuntimeId: "aurotrone", runtimeInDefaults: true },
+      { previousConfig, model: "fixture/new", agentRuntimeId: "max", runtimeInDefaults: true },
     );
     const allowed = buildAllowedModelSet({ cfg, catalog: [], defaultProvider: "fixture" });
     expect(allowed.allows({ provider: "fixture", model: "new" })).toBe(true);

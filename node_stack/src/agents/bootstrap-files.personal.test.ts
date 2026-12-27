@@ -2,26 +2,26 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { resolveBootstrapContextForRun } from "./bootstrap-files.js";
 import * as workspaceFiles from "./workspace-file-read.js";
 import { loadPersonalUserBootstrapFile } from "./workspace-personal-bootstrap.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     layout: "state-only",
     prefix: "bootstrap-people-state-",
   });
 });
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await state.cleanup();
 });
 describe("personal bootstrap", () => {

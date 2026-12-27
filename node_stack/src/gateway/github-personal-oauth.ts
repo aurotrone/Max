@@ -24,12 +24,12 @@ import {
   isRecoverableOAuthRefreshFailure,
 } from "../shared/oauth-refresh-outcome.js";
 import { createPendingPromiseTracker } from "../shared/pending-promises.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "../state/aurotrone-state-lease.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "../state/max-state-lease.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { observeUserGitHubConnectionAuthority } from "../state/user-github-connection-events.js";
 import {
   cancelUserGitHubAuthorizationSync,
@@ -61,9 +61,9 @@ const profileDir = (profileId: string) =>
   resolveManagedGitHubProfileDir({ agentId: "", scope: "personal", profileId });
 const withProfileLease = <T>(
   profileId: string,
-  run: (lease: AurotroneStateAsyncLeaseContext) => Promise<T>,
+  run: (lease: MaxStateAsyncLeaseContext) => Promise<T>,
 ) =>
-  withAurotroneStateLeaseAsync(
+  withMaxStateLeaseAsync(
     {
       scope: "personal-github-profile",
       key: profileId,
@@ -71,7 +71,7 @@ const withProfileLease = <T>(
       waitMs: 30000,
       heartbeat: "worker",
     },
-    captureAurotroneStateWorkerContext(),
+    captureMaxStateWorkerContext(),
     run,
   );
 
@@ -302,7 +302,7 @@ export function createPersonalGitHubOAuthLifecycle() {
     owner: string,
     id: string,
     operationId: string,
-    lease: AurotroneStateAsyncLeaseContext,
+    lease: MaxStateAsyncLeaseContext,
   ): Promise<void> => {
     const canonical = await readCanonicalUserGitHubConnectionAsync(owner);
     if (!canonical) {
@@ -506,7 +506,7 @@ export function createPersonalGitHubOAuthLifecycle() {
     for (const id of retirements) {
       await retire(id);
     }
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     if (
       connectionScan?.databasePath === databasePath &&
       connectionScan.current &&

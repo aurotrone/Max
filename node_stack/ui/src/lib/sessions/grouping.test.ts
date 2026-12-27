@@ -124,39 +124,39 @@ describe("groupSidebarSessionRows", () => {
   });
 
   it("buckets rows by work checkout and leaves checkout-less rows in their smart zones", () => {
-    const aurotrone = { name: "aurotrone", path: "/repos/aurotrone" };
+    const max = { name: "max", path: "/repos/max" };
     const sections = groupSidebarSessionRows(
       [
         { ...row({ key: "z-1" }), workContext: { name: "zulu", path: "/repos/zulu" } },
-        { ...row({ key: "oc-1" }), workContext: aurotrone, workSession: true },
+        { ...row({ key: "oc-1" }), workContext: max, workSession: true },
         row({ key: "thread" }),
-        { ...row({ key: "fork-1" }), workContext: { name: "aurotrone", path: "/forks/aurotrone" } },
+        { ...row({ key: "fork-1" }), workContext: { name: "max", path: "/forks/max" } },
         row({ key: "grp", kind: "group" }),
         { ...row({ key: "no-repo" }), workSession: true },
-        { ...row({ key: "oc-2", category: "Ignored" }), workContext: aurotrone },
+        { ...row({ key: "oc-2", category: "Ignored" }), workContext: max },
         {
           ...row({ key: "oc-wt" }),
-          workContext: { name: "c7c338", path: "/repos/aurotrone/.claude/worktrees/c7c338" },
+          workContext: { name: "c7c338", path: "/repos/max/.claude/worktrees/c7c338" },
         },
         {
           ...row({ key: "oc-slash" }),
-          workContext: { name: "aurotrone", path: "/repos/aurotrone/" },
+          workContext: { name: "max", path: "/repos/max/" },
         },
-        { ...row({ key: "pin", pinned: true }), workContext: aurotrone },
+        { ...row({ key: "pin", pinned: true }), workContext: max },
       ],
       { grouping: "project", knownGroups: ["Ignored"] },
     );
 
     expect(sections.map((section) => section.id)).toEqual([
       "pinned",
-      "project:/forks/aurotrone",
-      "project:/repos/aurotrone",
+      "project:/forks/max",
+      "project:/repos/max",
       "project:/repos/zulu",
       "ungrouped",
       "groups",
       "work",
     ]);
-    expect(sections[2]?.project).toEqual(aurotrone);
+    expect(sections[2]?.project).toEqual(max);
     expect(sections[2]?.rows.map((item) => item.key)).toEqual([
       "oc-1",
       "oc-2",

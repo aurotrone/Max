@@ -1,10 +1,10 @@
 ---
-summary: "Use Requesty's unified OpenAI-compatible router to access hundreds of models in Aurotrone"
+summary: "Use Requesty's unified OpenAI-compatible router to access hundreds of models in Max"
 title: "Requesty"
 read_when:
   - You want a single API key for many LLMs
-  - You want to sign in to Requesty from Aurotrone instead of pasting an API key
-  - You want to run models via Requesty in Aurotrone
+  - You want to sign in to Requesty from Max instead of pasting an API key
+  - You want to run models via Requesty in Max
 ---
 
 [Requesty](https://requesty.ai) routes requests to hundreds of models behind a
@@ -16,7 +16,7 @@ config; Requesty-specific values are below.
 | Property        | Value                                                |
 | --------------- | ---------------------------------------------------- |
 | Provider id     | `requesty`                                           |
-| Package         | Bundled with Aurotrone (no install step)              |
+| Package         | Bundled with Max (no install step)              |
 | Auth env var    | `REQUESTY_API_KEY`                                   |
 | Onboarding flag | `--auth-choice requesty-oauth` or `requesty-api-key` |
 | Direct CLI flag | `--requesty-api-key <key>`                           |
@@ -28,26 +28,26 @@ config; Requesty-specific values are below.
 ## Browser sign-in
 
 ```bash
-aurotrone onboard --auth-choice requesty-oauth
+max onboard --auth-choice requesty-oauth
 ```
 
 In the Control UI, open **Settings → Models → Connect** and choose
 **Requesty OAuth** instead.
 
-Aurotrone opens Requesty's sign-in page. After you approve access, it creates a
-Requesty API key named `Aurotrone (<hostname>)` and stores it in an Aurotrone
-auth profile. If you belong to more than one Requesty group, Aurotrone asks
+Max opens Requesty's sign-in page. After you approve access, it creates a
+Requesty API key named `Max (<hostname>)` and stores it in an Max
+auth profile. If you belong to more than one Requesty group, Max asks
 which group owns the key.
 
 Requesty returns the browser to `http://127.0.0.1:<port>/callback` on the
 computer that runs the Gateway. When your browser runs on another computer,
 that page fails to load: copy its address from the browser and paste it into
-Aurotrone to finish.
+Max to finish.
 
 To sign in on an existing install:
 
 ```bash
-aurotrone models auth login --provider requesty --method oauth
+max models auth login --provider requesty --method oauth
 ```
 
 If you omit `--method`, the CLI asks you to choose a method when the Gateway is
@@ -56,12 +56,12 @@ supply an existing key instead, use `--method api-key`.
 
 Each browser sign-in creates a new key. The login command above writes to
 `requesty:default` and leaves the primary model unchanged. Onboarding can bind
-the model to a different profile. Run `aurotrone models status` and check the
+the model to a different profile. Run `max models status` and check the
 profile after `@` in the model reference, such as `requesty:setup-<id>`. To
 replace that profile's key:
 
 ```bash
-aurotrone models auth paste-api-key --provider requesty --profile-id "<profile-id>"
+max models auth paste-api-key --provider requesty --profile-id "<profile-id>"
 ```
 
 This works with a running Gateway. To use browser sign-in for a named profile,
@@ -80,10 +80,10 @@ so a new account can send its first message before adding credit. Switch to a
 paid model for image input or a stronger model:
 
 ```bash
-aurotrone models set requesty/claude-sonnet-5-5
+max models set requesty/claude-sonnet-5-5
 ```
 
-Once a key is configured, Aurotrone queries
+Once a key is configured, Max queries
 `GET https://router.requesty.ai/v1/models/managed` with that key and publishes
 the managed policies your key can route to, with Requesty's live prices,
 context window, output limit, vision, and reasoning flags. Managed policies are
@@ -99,7 +99,7 @@ because that mode skips discovery.
 
 To pin a specific host (`vertex/claude-sonnet-4-6`,
 `bedrock/claude-sonnet-4-6`), add that id under
-`models.providers.requesty.models`; Aurotrone publishes authored rows alongside
+`models.providers.requesty.models`; Max publishes authored rows alongside
 the discovered policies.
 
 ## Behavior notes
@@ -109,14 +109,14 @@ the discovered policies.
   flags advertise them. `/think` levels are sent as `reasoning_effort` for
   models that report `supports_reasoning`.
 - **Gemini routes:** Gemini-backed refs stay on the proxy-Gemini replay path.
-  Aurotrone sanitizes Gemini thought signatures there but does not enable native
+  Max sanitizes Gemini thought signatures there but does not enable native
   Gemini replay validation.
-- **Prompt caching:** Aurotrone does not send Anthropic `cache_control` markers
+- **Prompt caching:** Max does not send Anthropic `cache_control` markers
   or enable Requesty's `auto_cache`. Caching is controlled by Requesty and the
   upstream provider. Discovered cache read and write rates are for usage
   accounting only.
 - **App attribution:** requests to `router.requesty.ai` carry
-  `HTTP-Referer: https://aurotrone.ai` and `X-Title: Aurotrone`. Custom headers
+  `HTTP-Referer: https://max.ai` and `X-Title: Max`. Custom headers
   you set elsewhere are preserved; these two are provider-owned.
 
 ## Troubleshooting
@@ -125,7 +125,7 @@ the discovered policies.
   `REQUESTY_API_KEY`; the list reflects what that key is approved to use.
 - If browser sign-in reports that your account is not in a group yet, wait a
   moment and sign in again, or use an API key.
-- If discovery fails, Aurotrone reports an unavailable catalog refresh and keeps
+- If discovery fails, Max reports an unavailable catalog refresh and keeps
   the static rows; a rejected key is reported as an authentication failure
   rather than an empty catalog.
 - If a policy you expect is missing, check the key's approved models and

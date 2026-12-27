@@ -1,12 +1,12 @@
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
 import { describe, expect, it } from "vitest";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { resolveTelegramDmHistoryLimit } from "./dm-history.js";
 import { normalizeCompatibilityConfig } from "./doctor-contract.js";
 
 const sentinel = Number.MAX_SAFE_INTEGER;
-function effectiveLimits(cfg: AurotroneConfig, accountId?: string) {
+function effectiveLimits(cfg: MaxConfig, accountId?: string) {
   const config: TelegramAccountConfig = accountId
     ? mergeTelegramAccountConfig(cfg, accountId)
     : (cfg.channels?.telegram ?? {});
@@ -19,7 +19,7 @@ function effectiveLimits(cfg: AurotroneConfig, accountId?: string) {
 
 describe("Telegram observed history and saved limits", () => {
   it("preserves sentinel overrides over disabled inherited windows", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       messages: { groupChat: { historyLimit: 0 } },
       channels: {
         telegram: {
@@ -42,7 +42,7 @@ describe("Telegram observed history and saved limits", () => {
   });
 
   it("preserves ordinary and disabled account/sender windows", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         telegram: {
           historyLimit: 5000,

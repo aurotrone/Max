@@ -93,7 +93,7 @@ it.each([null, "synthetic-native-token"])(
     });
     saveSettings({ ...previous, theme: "auro", themeMode: "system" }, { selectGateway: true });
     persistSessionToken(target, "synthetic-stored-token");
-    window["__AUROTRONE_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: target, token };
+    window["__MAX_NATIVE_CONTROL_AUTH__"] = { gatewayUrl: target, token };
     runtime = bootstrapApplication();
     expect(runtime.context.gateway.connection.token).toBe(token ?? "");
     expect(loadSettings(target)).toMatchObject({

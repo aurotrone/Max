@@ -1,5 +1,5 @@
-import { normalizeModelPricingProvider } from "@aurotrone/model-catalog-core/model-catalog-pricing";
-import { normalizeModelCatalogProviderId } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { normalizeModelPricingProvider } from "@max/model-catalog-core/model-catalog-pricing";
+import { normalizeModelCatalogProviderId } from "@max/model-catalog-core/model-catalog-refs";
 import { asSafeIntegerInRange } from "../../packages/normalization-core/src/number-coercion.js";
 import { omitUndefinedFields } from "../../packages/normalization-core/src/record-coerce.js";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";

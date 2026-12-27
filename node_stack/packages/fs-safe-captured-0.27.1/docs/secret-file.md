@@ -13,7 +13,7 @@ import {
   DEFAULT_SECRET_FILE_MAX_BYTES,
   PRIVATE_SECRET_DIR_MODE,
   PRIVATE_SECRET_FILE_MODE,
-} from "@aurotrone/fs-safe/secret";
+} from "@max/fs-safe/secret";
 ```
 
 ## When to use these vs `writeJson`
@@ -45,7 +45,7 @@ exist. An existing empty file is invalid and throws, as do unreadable,
 oversized, symlink, hardlink, and other validation failures.
 
 ```ts
-import { tryReadSecretFileSync } from "@aurotrone/fs-safe/secret";
+import { tryReadSecretFileSync } from "@max/fs-safe/secret";
 
 const token = tryReadSecretFileSync("/var/lib/app/auth.token", "auth token");
 if (token) {
@@ -125,7 +125,7 @@ Use the async strict reader when a service cannot start safely without the
 credential:
 
 ```ts
-import { readSecretFile } from "@aurotrone/fs-safe/secret";
+import { readSecretFile } from "@max/fs-safe/secret";
 
 const signingKey = await readSecretFile(
   "/var/lib/app/keys/webhook-signing.key",
@@ -179,7 +179,7 @@ removal, not atomic conditional unlink. A publication-verification failure
 after a completed write does not authorize deleting the published file.
 
 ```ts
-import { writeSecretFileAtomic } from "@aurotrone/fs-safe/secret";
+import { writeSecretFileAtomic } from "@max/fs-safe/secret";
 
 await writeSecretFileAtomic({
   rootDir: "/var/lib/app",
@@ -249,8 +249,8 @@ For example, two onboarding requests may race to install the first refresh
 token. Exactly one should win, and the loser must not overwrite it:
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { createSecretFileAtomic } from "@aurotrone/fs-safe/secret";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { createSecretFileAtomic } from "@max/fs-safe/secret";
 
 try {
   await createSecretFileAtomic({
@@ -299,7 +299,7 @@ await writeSecretFileAtomic({
 ### Compose with `withTimeout`
 
 ```ts
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 
 await withTimeout(
   writeSecretFileAtomic({ rootDir, filePath, content }),

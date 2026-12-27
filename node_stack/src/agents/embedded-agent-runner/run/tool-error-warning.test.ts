@@ -97,7 +97,7 @@ describe("embedded run tool warnings", () => {
       assistantTexts: ["Checked the page and recovered with final answer."],
       lastAssistant: makePayloadToolAssistant("browser", {
         action: "search",
-        query: "aurotrone docs",
+        query: "max docs",
       }),
       currentAssistant: makeStoppedAssistant("Checked the page and recovered with final answer."),
       lastToolError: { toolName: "browser", error: "connection timeout" },

@@ -15,13 +15,13 @@ export function ThemeBrandIcon(
     return branding.artwork?.icons?.[branding.brandIcon];
   };
   return (
-    <aurotrone-theme-brand-icon {...omit(props, "branding", "children")}>
+    <max-theme-brand-icon {...omit(props, "branding", "children")}>
       <Show when={artwork()} fallback={<Icon name="mark" />}>
         {(icon) => (
           <PluginThemeArtwork url={icon().url} class="brand-icon" fallback={<Icon name="mark" />} />
         )}
       </Show>
-    </aurotrone-theme-brand-icon>
+    </max-theme-brand-icon>
   );
 }
 

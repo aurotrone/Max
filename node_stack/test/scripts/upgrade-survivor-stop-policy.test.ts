@@ -35,7 +35,7 @@ function fixture() {
       owner,
     ]),
   );
-  const unit = join(home, ".config/systemd/user/aurotrone-gateway.service");
+  const unit = join(home, ".config/systemd/user/max-gateway.service");
   mkdirSync(join(home, ".config/systemd/user"), { recursive: true });
   const systemctl = (...args: string[]) => run(join(home, "bin/systemctl"), ["--user", ...args]);
   const manager = (...args: string[]) =>
@@ -44,7 +44,7 @@ function fixture() {
     writeFileSync(unit, `[Service]\nExecStart=${command}\nTimeoutStopSec=${seconds}\n${extra}`);
   const reload = () => expectStatus(systemctl("daemon-reload"));
   const show = (properties = "LoadState,TimeoutStopUSec") =>
-    systemctl("show", "aurotrone-gateway.service", "--no-page", "--property", properties);
+    systemctl("show", "max-gateway.service", "--no-page", "--property", properties);
   const execute = (_binary: string, args: string[]) => {
     expect(args).toEqual([join(home, "bin/systemd-fixture.mjs"), "stop-context"]);
     const result = manager("stop-context");
@@ -149,10 +149,10 @@ function runSupervisor(
       execPath: process.execPath,
       ...(withCwd ? { cwd: () => "/fixture" } : {}),
       env: {
-        AUROTRONE_SYSTEMCTL_SHIM_MANAGER_SCRIPT: join(f.home, "bin/systemd-fixture.mjs"),
-        AUROTRONE_SYSTEMCTL_SHIM_EXEC_START: "/usr/bin/true",
-        AUROTRONE_SYSTEMCTL_SHIM_DAEMON_LOG: "/fixture/log",
-        AUROTRONE_SYSTEMCTL_SHIM_MANAGER_ENV: "{}",
+        MAX_SYSTEMCTL_SHIM_MANAGER_SCRIPT: join(f.home, "bin/systemd-fixture.mjs"),
+        MAX_SYSTEMCTL_SHIM_EXEC_START: "/usr/bin/true",
+        MAX_SYSTEMCTL_SHIM_DAEMON_LOG: "/fixture/log",
+        MAX_SYSTEMCTL_SHIM_MANAGER_ENV: "{}",
       },
       hrtime: { bigint: () => 1n },
       exit,
@@ -234,7 +234,7 @@ describe.skipIf(process.platform === "win32")("survivor loaded stop policy", () 
     expect(loaded.status).toBe(0);
     expect(manager("stop-timeout-ms")).toMatchObject({ status: 0, stdout: value + "\n" });
     expect(
-      systemctl("show", "aurotrone-gateway.service", "--property=LoadState,TimeoutStopUSec").stdout,
+      systemctl("show", "max-gateway.service", "--property=LoadState,TimeoutStopUSec").stdout,
     ).toBe("LoadState=loaded\nTimeoutStopUSec=" + display + "\n");
   });
 
@@ -297,7 +297,7 @@ describe.skipIf(process.platform === "win32")("survivor loaded stop policy", () 
     "settles detached cgroup members after mixed-mode %s before releasing custody",
     (trigger) => {
       const f = fixture();
-      const controlGroup = "/aurotrone-gateway.service";
+      const controlGroup = "/max-gateway.service";
       const runtimePath = join(f.home, "bin/systemd-fixture-runtime.json");
       writeJson(runtimePath, { ...JSON.parse(readFileSync(runtimePath, "utf8")), controlGroup });
       f.writeUnit(30, "KillMode=mixed\n");
@@ -395,7 +395,7 @@ describe.skipIf(process.platform === "win32")("survivor loaded stop policy", () 
       const retired = runtime();
       expect(retired).toMatchObject({ pid: 0, groupPid: 0, supervisorPid: 0, stopFailed: true });
       writeJson(join(f.home, "bin/systemctl-shim-gateway.log.runtime.json"), retired);
-      const stopped = f.systemctl("stop", "aurotrone-gateway.service");
+      const stopped = f.systemctl("stop", "max-gateway.service");
       expect(stopped.status).toBe(1);
       expect(stopped.stderr).toContain("stop policy read failed");
     },
@@ -419,7 +419,7 @@ sendReceipt(${JSON.stringify(ready)}, "ready"); setInterval(() => {}, 1000);`,
       );
       f.writeUnit(330, "", `${JSON.stringify(process.execPath)} ${JSON.stringify(program)}`);
       try {
-        const started = f.systemctl("start", "aurotrone-gateway.service");
+        const started = f.systemctl("start", "max-gateway.service");
         expectStatus(started);
         await withinTest(receipts.waitFor(ready, "ready"), signal);
         const pid = Number(readFileSync(ready, "utf8"));
@@ -428,7 +428,7 @@ sendReceipt(${JSON.stringify(ready)}, "ready"); setInterval(() => {}, 1000);`,
           f.reload();
           expect(existsSync(f.unit + ".loaded-unit")).toBe(false);
         }
-        const stopped = f.systemctl("stop", "aurotrone-gateway.service");
+        const stopped = f.systemctl("stop", "max-gateway.service");
         expectStatus(stopped, removed ? 1 : 0);
         expect(runtime()).toMatchObject({
           pid: 0,
@@ -455,11 +455,11 @@ sendReceipt(${JSON.stringify(ready)}, "ready"); setInterval(() => {}, 1000);`,
             } catch {}
           }
           if (owned.supervisorPid || owned.groupPid) {
-            f.systemctl("stop", "aurotrone-gateway.service");
+            f.systemctl("stop", "max-gateway.service");
           }
           expect(runtime()).toMatchObject({ pid: 0, supervisorPid: 0, groupPid: 0 });
         } else {
-          f.systemctl("stop", "aurotrone-gateway.service");
+          f.systemctl("stop", "max-gateway.service");
         }
       }
     },

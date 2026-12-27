@@ -11,7 +11,7 @@ const suite = createNewSessionPageE2eSuite();
 const openPage = createPageOpener(suite);
 function setupCode(id: string, versionNote?: string) {
   const joinUrl = `https://gateway.example.com/j/${id}`;
-  const command = `aurotrone connect '${joinUrl}' --service`;
+  const command = `max connect '${joinUrl}' --service`;
   return {
     setupCode: "SYNTHETIC",
     joinUrl,
@@ -34,7 +34,7 @@ async function openConnection(scenario: ControlUiMockGatewayScenario) {
   await page.getByRole("button", { name: "Connect a device" }).click();
   const request = await gateway.waitForRequest("device.pair.setupCode");
   expect(request.params).toEqual({ includeQr: false, joinUrl: true });
-  const dialog = page.locator('aurotrone-modal-dialog[label="Connect a device"]');
+  const dialog = page.locator('max-modal-dialog[label="Connect a device"]');
   return { page, gateway, dialog };
 }
 

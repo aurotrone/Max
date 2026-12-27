@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveStateDir } from "../../config/paths.js";
 import { isContainerEnvironment } from "../../infra/container-environment.js";
 import { updateRepairRefusalNextAction } from "../../infra/update-preflight-details.js";
@@ -32,13 +32,13 @@ function describeUnverifiedDataAtRisk(params: {
   const installed = rolledBack ? result.before?.version : result.after?.version;
   const gateway =
     params.serviceRunning === true
-      ? `The Gateway is running${params.runningVersion ? ` Aurotrone ${params.runningVersion}` : ""}.`
+      ? `The Gateway is running${params.runningVersion ? ` Max ${params.runningVersion}` : ""}.`
       : params.serviceRunning === false
         ? "The Gateway is stopped."
         : "The Gateway was not observed after the failure.";
   const code = rolledBack
-    ? `The update was rolled back${installed ? `; Aurotrone ${installed} is installed` : ""}.`
-    : `${installed ? `Aurotrone ${installed} is installed; keep it` : "Keep the installed version"} and do not roll back code by hand.`;
+    ? `The update was rolled back${installed ? `; Max ${installed} is installed` : ""}.`
+    : `${installed ? `Max ${installed} is installed; keep it` : "Keep the installed version"} and do not roll back code by hand.`;
   const repair =
     params.dataAtRisk === "active-mutation"
       ? `Once the recorded processes have stopped, run \`${params.repair}\`.`
@@ -69,10 +69,10 @@ export function resolveUpdateResultNextAction(params: {
     isUpdateGatewayReadinessPending(result) &&
     !(result.recovery?.serviceRestartSafe === false && result.recovery.dataAtRisk)
   ) {
-    return `The readiness observation ended without confirmation. Leave the Gateway starting and keep recovery backups; check current progress with \`${formatCliCommand("aurotrone gateway status --deep", env)}\`.`;
+    return `The readiness observation ended without confirmation. Leave the Gateway starting and keep recovery backups; check current progress with \`${formatCliCommand("max gateway status --deep", env)}\`.`;
   }
   if (result.reason === "dirty") {
-    return `Local changes prevented this update before installation. Your checkout was preserved. Commit your changes and retry, or run \`${formatCliCommand("aurotrone triage", env)}\` for help.`;
+    return `Local changes prevented this update before installation. Your checkout was preserved. Commit your changes and retry, or run \`${formatCliCommand("max triage", env)}\` for help.`;
   }
   if (
     result.status === "skipped" &&
@@ -96,7 +96,7 @@ export function resolveUpdateResultNextAction(params: {
     if (refusalNextAction) {
       return refusalNextAction;
     }
-    const triageGuidance = `Run \`${formatCliCommand("aurotrone triage", env)}\` on this machine to open a coding agent that can diagnose and repair the installation.`;
+    const triageGuidance = `Run \`${formatCliCommand("max triage", env)}\` on this machine to open a coding agent that can diagnose and repair the installation.`;
     const doctorSettlement = result.steps.findLast(
       (step) => step.name === "doctor process settlement",
     );
@@ -113,7 +113,7 @@ export function resolveUpdateResultNextAction(params: {
         rollback?.status === "not-attempted" || rollback?.status === "failed"
           ? `Rollback ${rollback.status === "failed" ? "failed" : "not attempted"}: ${rollback.reason}. `
           : "";
-      return `${rollbackDetail}The installed Gateway is healthy and running on the retained state, but update maintenance is unfinished. Keep the recovery snapshots; stop the Gateway through its service owner first (\`${formatCliCommand("aurotrone gateway stop --force", env)}\` for the managed service), then run \`${formatCliCommand("aurotrone update repair", env)}\` to finish maintenance.`;
+      return `${rollbackDetail}The installed Gateway is healthy and running on the retained state, but update maintenance is unfinished. Keep the recovery snapshots; stop the Gateway through its service owner first (\`${formatCliCommand("max gateway stop --force", env)}\` for the managed service), then run \`${formatCliCommand("max update repair", env)}\` to finish maintenance.`;
     }
     if (
       result.reason === "update-failed" &&
@@ -121,19 +121,19 @@ export function resolveUpdateResultNextAction(params: {
       (result.failedStep?.name === "requested" ||
         result.failedStep?.name === "installation-inspection")
     ) {
-      return `Update stopped before staging. Retry the same update command. If the failure persists, run \`${formatCliCommand("aurotrone triage", env)}\` to inspect the recorded failure.`;
+      return `Update stopped before staging. Retry the same update command. If the failure persists, run \`${formatCliCommand("max triage", env)}\` to inspect the recorded failure.`;
     }
     if (result.reason === UPDATE_ACTIVATION_TIMEOUT_REASON) {
       return formatUpdateActivationTimeoutGuidance((command) => formatCliCommand(command, env));
     }
     if (result.reason === "rollback-project-changed") {
-      return `Other global packages changed after staging; automatic rollback was refused to preserve them. The new installation was left unchanged. Check \`${formatCliCommand("aurotrone gateway status --deep", env)}\` before restarting it. ${triageGuidance}`;
+      return `Other global packages changed after staging; automatic rollback was refused to preserve them. The new installation was left unchanged. Check \`${formatCliCommand("max gateway status --deep", env)}\` before restarting it. ${triageGuidance}`;
     }
     const hostLinkFailure = result.steps.some((step) =>
       step.failureFacts?.some((fact) => fact.code === "host-owned-plugin-link"),
     );
     const retentionGuidance = hostLinkFailure
-      ? `A dependency link reaches Aurotrone-owned files that cannot be safely retained. Keep source files and backups; inspect the link in the local error and follow https://docs.aurotrone.ai/cli/update#runtime-retention-failures. Do not skip runtime retention. After repairing the link, retry the update.`
+      ? `A dependency link reaches Max-owned files that cannot be safely retained. Keep source files and backups; inspect the link in the local error and follow https://docs.max.ai/cli/update#runtime-retention-failures. Do not skip runtime retention. After repairing the link, retry the update.`
       : undefined;
     const reason =
       result.recovery?.serviceRestartSafe === false ? result.recovery.reason : undefined;
@@ -151,16 +151,16 @@ export function resolveUpdateResultNextAction(params: {
             dataAtRisk,
             serviceRunning: params.serviceRunning,
             runningVersion,
-            repair: formatCliCommand("aurotrone update repair", env),
-            update: formatCliCommand("aurotrone update", env),
+            repair: formatCliCommand("max update repair", env),
+            update: formatCliCommand("max update", env),
           },
         )}`
       : servingVersion
         ? `Your Gateway is still serving ${servingVersion}; nothing to restore.${reason ? ` Restart remains unsafe (${reason}).` : ""}`
         : reason
           ? params.serviceRunning === true
-            ? `The gateway is running${runningVersion ? ` ${runningVersion}` : ""} but did not pass verification (${failure}). Run \`${formatCliCommand("aurotrone update repair", env)}\` and \`${formatCliCommand("aurotrone gateway status --deep", env)}\`.`
-            : `${params.serviceRunning === false ? "Managed gateway remains stopped because update recovery" : "Update recovery"} could not prove a runnable installation (${failure}). Run \`${formatCliCommand("aurotrone update repair", env)}\` and \`${formatCliCommand("aurotrone gateway status --deep", env)}\`.`
+            ? `The gateway is running${runningVersion ? ` ${runningVersion}` : ""} but did not pass verification (${failure}). Run \`${formatCliCommand("max update repair", env)}\` and \`${formatCliCommand("max gateway status --deep", env)}\`.`
+            : `${params.serviceRunning === false ? "Managed gateway remains stopped because update recovery" : "Update recovery"} could not prove a runnable installation (${failure}). Run \`${formatCliCommand("max update repair", env)}\` and \`${formatCliCommand("max gateway status --deep", env)}\`.`
           : "";
     const configRefusal = result.steps.findLast(
       (step) => step.name === "config-rollback",
@@ -187,7 +187,7 @@ export function resolveUpdateResultNextAction(params: {
               /\beacces\b/i.test(failedStep.stderrTail ?? ""))))) &&
       (params.environment?.container ?? isContainerEnvironment());
     const deployment = containerPackageFailure
-      ? `Detected ${foreignDestination ? "a foreign npm destination" : "package update permission failure"} inside a container. Pull or build an Aurotrone image with the target version, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`
+      ? `Detected ${foreignDestination ? "a foreign npm destination" : "package update permission failure"} inside a container. Pull or build an Max image with the target version, then recreate or redeploy the container with the same state/config mounts. In-container package changes are not durable.`
       : "";
     return [
       detail,
@@ -197,7 +197,7 @@ export function resolveUpdateResultNextAction(params: {
       dataAtRisk ? migrationRecovery : undefined,
       retentionGuidance,
       servingVersion && !hostLinkFailure
-        ? `Fix ${truncateUtf16Safe(result.reason ?? "the update failure", 240)} then run \`${formatCliCommand("aurotrone update", env)}\` again.`
+        ? `Fix ${truncateUtf16Safe(result.reason ?? "the update failure", 240)} then run \`${formatCliCommand("max update", env)}\` again.`
         : undefined,
       !servingVersion && !dataAtRisk && (reason || !detail) ? triageGuidance : undefined,
     ]
@@ -206,19 +206,19 @@ export function resolveUpdateResultNextAction(params: {
   }
   const command = (value: string) => formatCliCommand(value, env);
   if (result.reason === "not-git-install") {
-    return `This Aurotrone install isn't a git checkout, and the package manager couldn't be detected. Update via your package manager, then run \`${command("aurotrone doctor")}\` and \`${command("aurotrone gateway restart")}\`. Examples: \`npm i -g aurotrone@latest\` or \`pnpm add -g aurotrone@latest\`.`;
+    return `This Max install isn't a git checkout, and the package manager couldn't be detected. Update via your package manager, then run \`${command("max doctor")}\` and \`${command("max gateway restart")}\`. Examples: \`npm i -g max@latest\` or \`pnpm add -g max@latest\`.`;
   }
   if (result.status === "ok") {
     if (result.reason === "manual-gateway-start") {
-      return `To start the Gateway, run \`${command("aurotrone gateway start")}\`.`;
+      return `To start the Gateway, run \`${command("max gateway start")}\`.`;
     }
     if (result.recovery?.serviceRestartSafe === true && result.recovery.service === "healthy") {
-      return `Gateway recovery is healthy. Retained update warnings and backups need repair; run \`${command("aurotrone update repair")}\`.`;
+      return `Gateway recovery is healthy. Retained update warnings and backups need repair; run \`${command("max update repair")}\`.`;
     }
     if (params.restart === false && result.postUpdate?.plugins?.changed) {
-      return `Plugins updated; Gateway restart skipped (--no-restart). Run \`${command("aurotrone gateway restart")}\` to activate them in the running Gateway.`;
+      return `Plugins updated; Gateway restart skipped (--no-restart). Run \`${command("max gateway restart")}\` to activate them in the running Gateway.`;
     }
-    return `After confirming the update and your conversations are healthy, preview retained migration originals eligible for permanent cleanup with \`${command("aurotrone update cleanup --dry-run")}\` for state \`${params.environment?.stateDir ?? resolveStateDir(env)}\`. Before applying cleanup, stop the Gateway first (\`${command("aurotrone gateway stop --force")}\`). Use the same profile, state, and config settings.`;
+    return `After confirming the update and your conversations are healthy, preview retained migration originals eligible for permanent cleanup with \`${command("max update cleanup --dry-run")}\` for state \`${params.environment?.stateDir ?? resolveStateDir(env)}\`. Before applying cleanup, stop the Gateway first (\`${command("max gateway stop --force")}\`). Use the same profile, state, and config settings.`;
   }
   return undefined;
 }

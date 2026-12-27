@@ -1,5 +1,5 @@
 import { note as clackNote } from "@clack/prompts";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { iterateGraphemes, visibleWidth } from "./ansi.js";
 import { areNotesSuppressedInScope, resolveNoteOutput } from "./note-output.js";
 import { stylePromptTitle } from "./prompt-style.js";
@@ -141,7 +141,7 @@ function createNoteOutput(output: NodeJS.WriteStream, columns: number): NodeJS.W
 }
 
 function shouldSuppressNotes(): boolean {
-  return areNotesSuppressedInScope() || isSuppressedByEnv(process.env.AUROTRONE_SUPPRESS_NOTES);
+  return areNotesSuppressedInScope() || isSuppressedByEnv(process.env.MAX_SUPPRESS_NOTES);
 }
 
 export function noteCommandBlock(commands: string) {

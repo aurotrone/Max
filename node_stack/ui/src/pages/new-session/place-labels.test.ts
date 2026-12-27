@@ -66,10 +66,10 @@ describe("disambiguate", () => {
 
   it("uses parent folders, then full paths, for recent basename collisions", () => {
     const items: Array<{ folder: string; label: string }> = [
-      { folder: "/a/aurotrone", label: "aurotrone" },
-      { folder: "/b/aurotrone", label: "aurotrone" },
-      { folder: "/one/shared/aurotrone", label: "aurotrone · Mac Studio" },
-      { folder: "/two/shared/aurotrone", label: "aurotrone · Mac Studio" },
+      { folder: "/a/max", label: "max" },
+      { folder: "/b/max", label: "max" },
+      { folder: "/one/shared/max", label: "max · Mac Studio" },
+      { folder: "/two/shared/max", label: "max · Mac Studio" },
     ];
     expect(
       disambiguate(items, (item) => item.label, [
@@ -77,6 +77,6 @@ describe("disambiguate", () => {
         (item) => item.folder,
         (item) => item.folder,
       ]),
-    ).toEqual(["a", "b", "/one/shared/aurotrone", "/two/shared/aurotrone"]);
+    ).toEqual(["a", "b", "/one/shared/max", "/two/shared/max"]);
   });
 });

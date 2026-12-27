@@ -12,22 +12,22 @@ import { normalizeExecSafeBinProfilesInConfig } from "./normalize-exec-safe-bin.
 import { captureConfigResolutionFactsThroughRewrite } from "./resolution-facts.js";
 import { projectSkillWorkshopPluginPolicy } from "./skill-workshop-plugin-migration.js";
 import { normalizeTalkConfig } from "./talk.js";
-import type { AurotroneConfig, ResolvedSourceConfig, RuntimeConfig } from "./types.js";
+import type { MaxConfig, ResolvedSourceConfig, RuntimeConfig } from "./types.js";
 
 const PATH_VALUE_RE = /^~(?=$|[\\/])/;
 const PATH_KEY_RE = /(dir|path|paths|file|root|workspace)$/i;
 const PATH_LIST_KEYS = new Set(["paths", "pathPrepend"]);
 
-export function asResolvedSourceConfig(config: AurotroneConfig): ResolvedSourceConfig {
+export function asResolvedSourceConfig(config: MaxConfig): ResolvedSourceConfig {
   return config as ResolvedSourceConfig;
 }
 
-export function asRuntimeConfig(config: AurotroneConfig): RuntimeConfig {
+export function asRuntimeConfig(config: MaxConfig): RuntimeConfig {
   return config as RuntimeConfig;
 }
 
 export function materializeRuntimeConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: {
     env?: NodeJS.ProcessEnv;
     homedir?: () => string;

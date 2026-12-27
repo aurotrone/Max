@@ -7,11 +7,11 @@ import type {
   WAVersion,
   proto,
 } from "baileys";
-import { formatCliCommand, VERSION } from "aurotrone/plugin-sdk/cli-runtime";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
-import { danger, success, getChildLogger, toPinoLikeLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { ensureDir, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { formatCliCommand, VERSION } from "max/plugin-sdk/cli-runtime";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createNodeProxyAgent } from "max/plugin-sdk/fetch-runtime";
+import { danger, success, getChildLogger, toPinoLikeLogger } from "max/plugin-sdk/runtime-env";
+import { ensureDir, resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import {
   readCredsJsonRaw,
   restoreCredsFromBackupIfNeeded,
@@ -62,7 +62,7 @@ const LOGGED_OUT_STATUS = 401;
 const WHATSAPP_WEBSOCKET_PROXY_TARGET = "https://mmg.whatsapp.net/";
 const CREDS_FLUSH_TIMEOUT_MESSAGE =
   "Queued WhatsApp creds save did not finish before auth bootstrap; skipping repair and continuing with primary creds.";
-const AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV = "AUROTRONE_WHATSAPP_WEB_SOCKET_URL";
+const MAX_WHATSAPP_WEB_SOCKET_URL_ENV = "MAX_WHATSAPP_WEB_SOCKET_URL";
 const LIVE_WA_WEB_VERSION_TIMEOUT_MS = 10_000;
 
 async function rejectUnsafeWebCredsPath(authDir: string): Promise<void> {
@@ -100,7 +100,7 @@ function resolveWaWebSocketUrl(value: string | URL | undefined): string | URL | 
 }
 
 function resolveEnvWaWebSocketUrl(): string | undefined {
-  const value = resolveWaWebSocketUrl(process.env[AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV]);
+  const value = resolveWaWebSocketUrl(process.env[MAX_WHATSAPP_WEB_SOCKET_URL_ENV]);
   if (!value) {
     return undefined;
   }
@@ -108,10 +108,10 @@ function resolveEnvWaWebSocketUrl(): string | undefined {
   try {
     url = new URL(value);
   } catch {
-    throw new Error(`${AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV} must be a valid URL.`);
+    throw new Error(`${MAX_WHATSAPP_WEB_SOCKET_URL_ENV} must be a valid URL.`);
   }
   if (url.protocol !== "ws:" && url.protocol !== "wss:") {
-    throw new Error(`${AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV} must use ws:// or wss://.`);
+    throw new Error(`${MAX_WHATSAPP_WEB_SOCKET_URL_ENV} must use ws:// or wss://.`);
   }
   return url.toString();
 }
@@ -236,7 +236,7 @@ async function createWaSocketInternal(
     version,
     logger,
     printQRInTerminal: false,
-    browser: ["aurotrone", "cli", VERSION],
+    browser: ["max", "cli", VERSION],
     syncFullHistory: false,
     fireInitQueries: receiveMode !== "directory",
     markOnlineOnConnect: false,
@@ -340,7 +340,7 @@ async function createWaSocketInternal(
         if (status === LOGGED_OUT_STATUS) {
           console.error(
             danger(
-              `WhatsApp session logged out. Run: ${formatCliCommand("aurotrone channels login")}`,
+              `WhatsApp session logged out. Run: ${formatCliCommand("max channels login")}`,
             ),
           );
         }

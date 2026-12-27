@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { assertConfigWriteAllowedInCurrentMode } from "../config/config-write-guard.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import { parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";
@@ -84,7 +84,7 @@ type OnboardingPluginInstallParams = OnboardingPluginInstallOptions & {
 };
 
 function incompletePluginInstall(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   pluginId: string,
   status: Exclude<OnboardingPluginInstallResult["status"], "installed">,
   error?: string,
@@ -146,7 +146,7 @@ function resolveLocalPluginRoots(workspaceDir?: string): string[] {
   return roots;
 }
 
-function addPluginLoadPath(cfg: AurotroneConfig, pluginPath: string): AurotroneConfig {
+function addPluginLoadPath(cfg: MaxConfig, pluginPath: string): MaxConfig {
   const existing = cfg.plugins?.load?.paths ?? [];
   const merged = uniqueStrings([...existing, pluginPath]);
   return {
@@ -328,7 +328,7 @@ async function finishOnboardingPluginInstall(
   options: {
     pluginId: string;
     install?: Parameters<typeof recordPluginInstall>[1];
-    prepareConfig?: (cfg: AurotroneConfig) => AurotroneConfig | Promise<AurotroneConfig>;
+    prepareConfig?: (cfg: MaxConfig) => MaxConfig | Promise<MaxConfig>;
   },
 ): Promise<OnboardingPluginInstallResult> {
   const enableResult = enableExplicitlySelectedPluginInConfig(params.cfg, options.pluginId);
@@ -813,7 +813,7 @@ export async function ensureOnboardingPluginInstalled(
             ? parseRegistryNpmSpec(npmSpec)?.name
             : undefined,
           coreVersion: VERSION,
-          versionBoundToCore: entry.versionBoundToAurotrone,
+          versionBoundToCore: entry.versionBoundToMax,
         });
       } catch (error) {
         if (!(error instanceof NpmChannelResolutionError)) {
@@ -857,7 +857,7 @@ export async function ensureOnboardingPluginInstalled(
             ? parseAuroHubPluginSpec(source.spec)?.name
             : undefined,
           coreVersion: VERSION,
-          versionBoundToCore: entry.versionBoundToAurotrone,
+          versionBoundToCore: entry.versionBoundToMax,
         });
         return await installWithChannelFallback({
           installSpec: aurohubSpecs.installSpec,

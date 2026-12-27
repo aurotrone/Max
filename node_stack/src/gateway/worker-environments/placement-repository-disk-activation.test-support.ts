@@ -59,7 +59,7 @@ export async function repositoryActivationFixture(
   configureRepositoryDurability(options.workspaceDurability);
   const state = support.testState;
   state.nowMs = Date.now();
-  vi.stubEnv("AUROTRONE_STATE_DIR", state.root);
+  vi.stubEnv("MAX_STATE_DIR", state.root);
   vi.stubEnv("GIT_CONFIG_GLOBAL", os.devNull);
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
   onTestFinished(() => {
@@ -234,7 +234,7 @@ export async function repositoryActivationFixture(
       mode: "resume",
       deviceId: node.nodeId,
       displayName: "Synthetic activation node",
-      aurotroneVersion: build.aurotroneVersion,
+      maxVersion: build.maxVersion,
       nodeBootstrap: support.NODE_BOOTSTRAP,
       waitForDeviceId: async () => node.nodeId,
     }),

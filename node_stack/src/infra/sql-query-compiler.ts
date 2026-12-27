@@ -76,7 +76,7 @@ function postgresTypedArray(
   };
 }
 
-export class AurotronePostgresQueryCompiler extends PostgresQueryCompiler {
+export class MaxPostgresQueryCompiler extends PostgresQueryCompiler {
   protected override visitBinaryOperation(node: BinaryOperationNode): void {
     if (OperatorNode.is(node.operator) && node.operator.operator === "in") {
       const array = postgresTypedArray(node.rightOperand);
@@ -115,8 +115,8 @@ export class AurotronePostgresQueryCompiler extends PostgresQueryCompiler {
   }
 }
 
-export class AurotronePostgresDialect extends PostgresDialect {
-  override createQueryCompiler(): AurotronePostgresQueryCompiler {
-    return new AurotronePostgresQueryCompiler();
+export class MaxPostgresDialect extends PostgresDialect {
+  override createQueryCompiler(): MaxPostgresQueryCompiler {
+    return new MaxPostgresQueryCompiler();
   }
 }

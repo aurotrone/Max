@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   copyReplyPayloadMetadata,
   setReplyPayloadMetadata,
@@ -21,10 +21,10 @@ export function resolveAssistantReplySource(
   }
   const firstUser: PersistedUserTurnMessage = first;
   const lastUser: PersistedUserTurnMessage = last;
-  const firstTransport = asOptionalRecord(firstUser["__aurotrone"]?.transport);
-  const transport = asOptionalRecord(lastUser["__aurotrone"]?.transport);
-  const firstSender = asOptionalRecord(firstUser["__aurotrone"]?.senderIdentity);
-  const sender = asOptionalRecord(lastUser["__aurotrone"]?.senderIdentity);
+  const firstTransport = asOptionalRecord(firstUser["__max"]?.transport);
+  const transport = asOptionalRecord(lastUser["__max"]?.transport);
+  const firstSender = asOptionalRecord(firstUser["__max"]?.senderIdentity);
+  const sender = asOptionalRecord(lastUser["__max"]?.senderIdentity);
   if (
     (lastUser.provenance?.kind && lastUser.provenance.kind !== "external_user") ||
     transport?.channel !== "telegram" ||

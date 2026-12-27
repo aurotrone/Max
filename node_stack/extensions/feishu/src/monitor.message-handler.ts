@@ -3,11 +3,11 @@ import {
   joinChannelCommandSources,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { isRecord, readStringValue as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig, HistoryEntry, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
+} from "max/plugin-sdk/channel-inbound";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { isRecord, readStringValue as readString } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig, HistoryEntry, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import type { handleFeishuMessage } from "./bot.js";
 import {
   claimUnprocessedFeishuMessage,
@@ -29,7 +29,7 @@ import { createSequentialQueue } from "./sequential-queue.js";
 import { normalizeFeishuEventChatType } from "./types.js";
 
 type FeishuMessageReceiveHandlerContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelRuntime: PluginRuntime["channel"];
   accountId: string;
   runtime?: RuntimeEnv;

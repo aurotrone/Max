@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 import { resolveShardPlans, runShardPlans } from "../../scripts/ci-run-node-test-shard.mts";
@@ -220,17 +220,17 @@ describe("ci workflow guards", () => {
             "hosted selected plan",
           )),
           scopeEnv: {
-            AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: expectDefined(
+            MAX_CI_EFFECTIVE_RUNNER_BACKEND: expectDefined(
               admitted.outputs.effective_runner_backend,
               "admitted runner backend",
             ),
-            AUROTRONE_CI_TEST_RUNTIME_POLICY: "dual-all",
+            MAX_CI_TEST_RUNTIME_POLICY: "dual-all",
           },
         };
         const baseline = runCiManifestFixture(options);
         const routed = runCiManifestFixture({
           ...options,
-          scopeEnv: { ...options.scopeEnv, AUROTRONE_CI_BOAT_NODE_JOB_LIMIT: String(limit) },
+          scopeEnv: { ...options.scopeEnv, MAX_CI_BOAT_NODE_JOB_LIMIT: String(limit) },
         });
         expect(baseline.status, baseline.output).toBe(0);
         expect(routed.status, routed.output).toBe(0);
@@ -254,7 +254,7 @@ describe("ci workflow guards", () => {
           {
             eventName,
             runnerBackend: "boat",
-            headRepository: "aurotrone/aurotrone",
+            headRepository: "max/Max",
             additionalNeeds: {
               "check-plan": { outputs: routed.checkPlanOutputs, result: "success" },
               "build-artifacts": {
@@ -281,7 +281,7 @@ describe("ci workflow guards", () => {
         for (const row of rows) {
           const context = {
             ...planningContext("pull_request", admitted.outputs),
-            headRepository: "aurotrone/aurotrone",
+            headRepository: "max/Max",
             matrix: row,
           };
           const physical = evaluateWorkflowExpression(job["runs-on"], context);
@@ -292,7 +292,7 @@ describe("ci workflow guards", () => {
           expect(
             evaluateWorkflowExpression(job["runs-on"], {
               ...context,
-              headRepository: "fork/aurotrone",
+              headRepository: "fork/max",
             }),
           ).toBe("ubuntu-24.04");
           expect(
@@ -339,9 +339,9 @@ describe("ci workflow guards", () => {
         })),
         ...options,
         scopeEnv: {
-          AUROTRONE_CI_RUN_MACOS: "false",
-          AUROTRONE_CI_RUN_NATIVE_I18N: "false",
-          AUROTRONE_CI_RUN_UI_TESTS: "true",
+          MAX_CI_RUN_MACOS: "false",
+          MAX_CI_RUN_NATIVE_I18N: "false",
+          MAX_CI_RUN_UI_TESTS: "true",
           ...options.scopeEnv,
         },
       });
@@ -359,23 +359,23 @@ describe("ci workflow guards", () => {
       const forkProfile = runRunnerProfileFixture({
         configuredProfile: "hybrid",
         eventName,
-        headRepository: "contributor/aurotrone",
+        headRepository: "contributor/max",
         targetSupportsContract: true,
       });
       expect(forkProfile.status, forkProfile.output).toBe(0);
       const fork = manifestWithHostedNodeRows(nodeRows, {
         ...options,
         scopeEnv: {
-          AUROTRONE_CI_HEAD_REPOSITORY: "contributor/aurotrone",
-          AUROTRONE_CI_RUNNER_BACKEND: expectDefined(
+          MAX_CI_HEAD_REPOSITORY: "contributor/max",
+          MAX_CI_RUNNER_BACKEND: expectDefined(
             forkProfile.outputs.placement_runner_backend,
             "fork placement backend",
           ),
-          AUROTRONE_CI_RUNNER_PROFILE: expectDefined(
+          MAX_CI_RUNNER_PROFILE: expectDefined(
             forkProfile.outputs.runner_profile,
             "fork runner profile",
           ),
-          AUROTRONE_CI_NODE_RUNNER_BACKEND: expectDefined(
+          MAX_CI_NODE_RUNNER_BACKEND: expectDefined(
             forkProfile.outputs.node_runner_backend,
             "fork Node backend",
           ),
@@ -389,7 +389,7 @@ describe("ci workflow guards", () => {
         { ...fork.outputs, ...forkProfile.outputs },
         {
           eventName,
-          headRepository: "contributor/aurotrone",
+          headRepository: "contributor/max",
         },
       );
       expect(fork.outputs).toMatchObject({
@@ -414,7 +414,7 @@ describe("ci workflow guards", () => {
       const step = readCiWorkflow().jobs.preflight.steps.find(
         (candidate: WorkflowStep) => candidate.id === "hosted_health",
       );
-      const root = tempDirs.make("aurotrone-hosted-health-step-");
+      const root = tempDirs.make("max-hosted-health-step-");
       const helper = "scripts/lib/ci-hybrid-hosted-health.mts";
       mkdirSync(path.join(root, "scripts/lib"), { recursive: true });
       copyFileSync(helper, path.join(root, helper));
@@ -425,7 +425,7 @@ describe("ci workflow guards", () => {
         env: {
           GITHUB_OUTPUT: output,
           GITHUB_STEP_SUMMARY: summary,
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           GITHUB_RUN_ID: "1",
           GH_TOKEN: "",
         },
@@ -506,8 +506,8 @@ describe("ci workflow guards", () => {
           ],
           scopeEnv: {
             GITHUB_REF: ref,
-            AUROTRONE_CI_RUN_WINDOWS: String(windows),
-            AUROTRONE_CI_HOSTED_HEALTHY: "true",
+            MAX_CI_RUN_WINDOWS: String(windows),
+            MAX_CI_HOSTED_HEALTHY: "true",
           },
         });
         expect(manifest.status, manifest.output).toBe(0);
@@ -688,9 +688,9 @@ describe("ci workflow guards", () => {
   );
 
   it.each([
-    { repository: "aurotrone/aurotrone", ref: "refs/heads/main", expected: true },
-    { repository: "aurotrone/aurotrone", ref: "refs/heads/feature", expected: false },
-    { repository: "fork/aurotrone", ref: "refs/heads/main", expected: false },
+    { repository: "max/Max", ref: "refs/heads/main", expected: true },
+    { repository: "max/Max", ref: "refs/heads/feature", expected: false },
+    { repository: "fork/max", ref: "refs/heads/main", expected: false },
   ])(
     "gates only canonical main pushes admitted by CI ($repository $ref)",
     ({ repository, ref, expected }) => {
@@ -757,7 +757,7 @@ describe("ci workflow guards", () => {
       performance: true,
     },
   ])("selects owner/release coverage for $eventName $changedPaths", (fixture) => {
-    const performanceRoot = tempDirs.make("aurotrone-ci-performance-owner-");
+    const performanceRoot = tempDirs.make("max-ci-performance-owner-");
     mkdirSync(path.join(performanceRoot, "ui"));
     mkdirSync(path.join(performanceRoot, "src/gateway"), { recursive: true });
     writeFileSync(
@@ -803,8 +803,8 @@ describe("ci workflow guards", () => {
       ],
       scopeEnv: {
         GITHUB_REF: "refs/heads/main",
-        AUROTRONE_CI_RUN_UI_TESTS: "true",
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_RUN_UI_TESTS: "true",
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
       },
     });
     expect(manifest.status, manifest.output).toBe(0);
@@ -825,7 +825,7 @@ describe("ci workflow guards", () => {
         fixture.proof
           ? {
               check_name: "bundled-node-plan",
-              env: expect.objectContaining({ AUROTRONE_CI_TEST_PROOF_TIER: "true" }),
+              env: expect.objectContaining({ MAX_CI_TEST_PROOF_TIER: "true" }),
             }
           : { check_name: "changed-owner-plan" },
       ),
@@ -834,7 +834,7 @@ describe("ci workflow guards", () => {
     const workflow = readCiWorkflow();
     const context = {
       ...fixture,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runAttempt: 1,
       preflightOutputs: manifest.outputs,
       steps: {
@@ -907,9 +907,9 @@ describe("ci workflow guards", () => {
         hasSqliteSessionLifecycleAffectingChange,
       } from ${JSON.stringify(planner)};`,
       scopeEnv: {
-        AUROTRONE_CI_RUN_WINDOWS: "false",
-        AUROTRONE_CI_RUN_UI_TESTS: "false",
-        AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+        MAX_CI_RUN_WINDOWS: "false",
+        MAX_CI_RUN_UI_TESTS: "false",
+        MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
       },
     });
     expect(manifest.outputs.run_built_source_verifiers).toBe(String(selected));
@@ -970,7 +970,7 @@ describe("ci workflow guards", () => {
       "test/scripts/dist-artifact-ownership.test.ts",
       "test/scripts/write-plugin-sdk-entry-dts.test.ts",
       "test/scripts/write-unified-entry-dts.test.ts",
-      "test/scripts/check-aurotrone-package-tarball.test.ts",
+      "test/scripts/check-max-package-tarball.test.ts",
     ].map((file) => ({ file, output: null, build: true })),
   ])("admits only selected artifact owners for $file", (scenario) => {
     const { file, output, build } = scenario;
@@ -991,9 +991,9 @@ describe("ci workflow guards", () => {
         changedPaths,
         selectedTestTargets: [file],
         scopeEnv: {
-          AUROTRONE_CI_RUN_WINDOWS: "false",
-          AUROTRONE_CI_RUN_UI_TESTS: "false",
-          AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40),
+          MAX_CI_RUN_WINDOWS: "false",
+          MAX_CI_RUN_UI_TESTS: "false",
+          MAX_CI_WORKFLOW_REVISION: "a".repeat(40),
         },
       });
       expect(manifest.outputs.run_proof_tier).toBe("false");
@@ -1097,7 +1097,7 @@ describe("ci workflow guards", () => {
     if (fixture.allowed) {
       expect(readJsonOutput(manifest.outputs, "source_channel_test_env_json")).toEqual({
         NODE_OPTIONS: "--max-old-space-size=8192",
-        AUROTRONE_VITEST_MAX_WORKERS: "1",
+        MAX_VITEST_MAX_WORKERS: "1",
       });
     } else {
       expect(manifest.output).toContain(
@@ -1143,7 +1143,7 @@ describe("ci workflow guards", () => {
       ["github-hosted", 1],
       ["self-hosted", 4],
     ] as const) {
-      expect(evaluateWorkflow(runStep.env.AUROTRONE_VITEST_MAX_WORKERS, { runnerEnvironment })).toBe(
+      expect(evaluateWorkflow(runStep.env.MAX_VITEST_MAX_WORKERS, { runnerEnvironment })).toBe(
         workers,
       );
     }
@@ -1220,7 +1220,7 @@ describe("ci workflow guards", () => {
     const manifest = runBundledManifest({
       eventName: "pull_request",
       changedPaths: [changedPath],
-      scopeEnv: { AUROTRONE_CI_RUN_MACOS: "false", AUROTRONE_CI_RUN_MACOS_NODE: "false" },
+      scopeEnv: { MAX_CI_RUN_MACOS: "false", MAX_CI_RUN_MACOS_NODE: "false" },
     });
     expect(manifest.outputs.run_macos_node).toBe(String(selected));
     expect(readJsonOutput(manifest.outputs, "macos_node_matrix").include).toEqual(
@@ -1308,7 +1308,7 @@ describe("ci workflow guards", () => {
         );
       }
       expect(job.strategy["max-parallel"]).toBe(3);
-      expect(runStep.env.AUROTRONE_VITEST_MAX_WORKERS).toBe(2);
+      expect(runStep.env.MAX_VITEST_MAX_WORKERS).toBe(2);
       const cleanup = runBundledManifest({
         eventName: "pull_request",
         changedPaths: ["src/commands/cleanup-live-state.test.ts"],
@@ -1339,7 +1339,7 @@ describe("ci workflow guards", () => {
       buildImpact: true,
       uiE2e: true,
       distRequired: false,
-      nativePaths: ["apps/shared/AurotroneKit/Sources/AurotroneKit/Example.swift"],
+      nativePaths: ["apps/shared/MaxKit/Sources/MaxKit/Example.swift"],
       nativeChecks: { macos: true, ios: true, android: false },
     },
     {
@@ -1366,15 +1366,15 @@ describe("ci workflow guards", () => {
           ...nativePaths,
         ],
         scopeEnv: {
-          AUROTRONE_CI_RUN_UI_TESTS: String(uiE2e),
-          AUROTRONE_CI_RUN_MACOS: String(nativeChecks.macos),
-          AUROTRONE_CI_RUN_IOS_BUILD: String(nativeChecks.ios),
-          AUROTRONE_CI_RUN_ANDROID: String(nativeChecks.android),
+          MAX_CI_RUN_UI_TESTS: String(uiE2e),
+          MAX_CI_RUN_MACOS: String(nativeChecks.macos),
+          MAX_CI_RUN_IOS_BUILD: String(nativeChecks.ios),
+          MAX_CI_RUN_ANDROID: String(nativeChecks.android),
         },
         changedPlannerSource: `
         export const createChangedNodeTestShards = (_paths, options = {}) => {
           const { environment, ...volumeContext } = options.volumeContext;
-          if (environment.AUROTRONE_CI_TEST_RUNTIME_POLICY !== volumeContext.runtimePolicy) {
+          if (environment.MAX_CI_TEST_RUNTIME_POLICY !== volumeContext.runtimePolicy) {
             throw new Error("Volume environment must retain the planner runtime policy");
           }
           console.log("dedicated-coverage:" + JSON.stringify({ ...options, volumeContext }));
@@ -1481,7 +1481,7 @@ describe("ci workflow guards", () => {
       if (nodeRows.length) {
         expect(
           resolveShardPlans({
-            AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: nodeRows[0].groups_gzip_base64,
+            MAX_NODE_TEST_GROUPS_GZIP_BASE64: nodeRows[0].groups_gzip_base64,
           }).map(({ name }) => name),
         ).toEqual(["changed-boundary"]);
       }
@@ -1493,7 +1493,7 @@ describe("ci workflow guards", () => {
   it("resolves event-aware check and Node profiles independently of the author", () => {
     type ProfileOptions = Parameters<typeof runRunnerProfileFixture>[0];
     const currentPr = { eventName: "pull_request", targetSupportsContract: true } as const;
-    const fork = { ...currentPr, headRepository: "contributor/aurotrone" };
+    const fork = { ...currentPr, headRepository: "contributor/max" };
     const blacksmith = { configuredProfile: "blacksmith", targetSupportsContract: true };
     const manual = { ...blacksmith, eventName: "workflow_dispatch" } as const;
     function profile(name: string, expected: string, options: ProfileOptions) {
@@ -1553,7 +1553,7 @@ describe("ci workflow guards", () => {
       profile("noncanonical repository is hosted", "github", {
         ...blacksmith,
         eventName: "push",
-        repository: "fork/aurotrone",
+        repository: "fork/max",
       }),
       profile("frozen target without the marker keeps legacy dispatch behavior", "blacksmith", {
         ...manual,
@@ -1565,12 +1565,12 @@ describe("ci workflow guards", () => {
         {
           name: "returning-contributor fork",
           expected: "github",
-          headRepository: "fork/aurotrone",
+          headRepository: "fork/max",
         },
         {
           name: "returning-contributor fork retry",
           expected: "github",
-          headRepository: "fork/aurotrone",
+          headRepository: "fork/max",
           runAttempt: 2,
         },
         {
@@ -1579,7 +1579,7 @@ describe("ci workflow guards", () => {
           expectedNode: "runson",
           authorAssociation: "NONE",
         },
-        { name: "noncanonical repository", expected: "github", repository: "fork/aurotrone" },
+        { name: "noncanonical repository", expected: "github", repository: "fork/max" },
         { name: "push", expected: "hybrid", eventName: "push" as const },
         { name: "ordinary dispatch", expected: "github", eventName: "workflow_dispatch" as const },
         { name: "target without RunsOn contract", expected: "hybrid", targetSupportsRunson: false },
@@ -1632,7 +1632,7 @@ describe("ci workflow guards", () => {
     });
     expect(invalid.status).toBe(1);
     expect(invalid.output).toContain(
-      "AUROTRONE_CI_RUNNER_BACKEND must be github, hybrid, blacksmith, runson, or boat",
+      "MAX_CI_RUNNER_BACKEND must be github, hybrid, blacksmith, runson, or boat",
     );
 
     const workflow = readCiWorkflow();
@@ -1642,14 +1642,14 @@ describe("ci workflow guards", () => {
     expect(workflow.jobs.preflight.outputs.node_runner_backend).toBe(
       "${{ steps.runner_profile.outputs.node_runner_backend }}",
     );
-    expect(workflow.jobs.preflight["runs-on"]).toContain("vars.AUROTRONE_CI_RUNNER_BACKEND");
+    expect(workflow.jobs.preflight["runs-on"]).toContain("vars.MAX_CI_RUNNER_BACKEND");
 
     const dispatchManifest = runBundledManifest({
       eventName: "workflow_dispatch",
       historicalCompatibility: false,
       runnerBackend: "blacksmith",
       runnerProfile: "github",
-      scopeEnv: { AUROTRONE_CI_RUN_UI_TESTS: "true" },
+      scopeEnv: { MAX_CI_RUN_UI_TESTS: "true" },
     });
     expect(readJsonOutput(dispatchManifest.outputs, "ui_e2e_matrix").include).toHaveLength(13);
     expect(readJsonOutput(dispatchManifest.outputs, "qa_smoke_ci_matrix").include).toHaveLength(6);
@@ -1687,7 +1687,7 @@ describe("ci workflow guards", () => {
         workflowRevision: "b".repeat(40),
         admitted: false,
       },
-      { ...main, name: "main fork", repository: "fork/aurotrone", admitted: false },
+      { ...main, name: "main fork", repository: "fork/max", admitted: false },
       { ...main, name: "main reader", permission: "read", admitted: false },
       { ...main, name: "main permission failure", apiFailure: "permission", admitted: false },
       { ...main, name: "main historical", historicalTag: "v2026.8.1", admitted: false },
@@ -1710,7 +1710,7 @@ describe("ci workflow guards", () => {
       {
         name: "Boat fork",
         requestedProfile: "boat",
-        prRepository: "fork/aurotrone",
+        prRepository: "fork/max",
         admitted: false,
       },
       {
@@ -1723,7 +1723,7 @@ describe("ci workflow guards", () => {
       { name: "different checkout", githubSha: "b".repeat(40), admitted: false },
       { name: "different PR branch", prBranch: "other-branch", admitted: false },
       { name: "different base branch", prBase: "release", admitted: false },
-      { name: "different base repository", baseRepository: "fork/aurotrone", admitted: false },
+      { name: "different base repository", baseRepository: "fork/max", admitted: false },
       { name: "release scope", releaseScope: "npm-beta", admitted: false },
       { name: "historical target", historicalTag: "v2026.8.1", admitted: false },
       { name: "unsupported shape", ciShape: "other", admitted: false },
@@ -1731,24 +1731,24 @@ describe("ci workflow guards", () => {
       { name: "reader", permission: "read", admitted: false },
       { name: "closed PR", prState: "closed", admitted: false },
       { name: "moved PR head", prHead: "b".repeat(40), admitted: false },
-      { name: "fork PR", prRepository: "fork/aurotrone", admitted: false },
+      { name: "fork PR", prRepository: "fork/max", admitted: false },
       { name: "different workflow revision", workflowRevision: "b".repeat(40), admitted: false },
       { name: "ordinary dispatch", releaseGate: false, admitted: false },
-      { name: "noncanonical repository", repository: "fork/aurotrone", admitted: false },
+      { name: "noncanonical repository", repository: "fork/max", admitted: false },
       { name: "permission API failure", apiFailure: "permission", admitted: false },
       { name: "PR API failure", apiFailure: "pr", admitted: false },
     ];
-    const root = tempDirs.make("aurotrone-runson-dispatch-");
+    const root = tempDirs.make("max-runson-dispatch-");
     const bin = path.join(root, "bin");
     mkdirSync(bin);
     writeExecutable(path.join(bin, "gh"), [
       "#!/bin/sh",
       '[ "$1" = api ] || exit 64',
       'case "$2" in',
-      "  repos/aurotrone/aurotrone/collaborators/maintainer/permission)",
+      "  repos/max/Max/collaborators/maintainer/permission)",
       '    [ "$MOCK_API_FAILURE" != permission ] || exit 1',
       '    printf "%s\\n" "$MOCK_PERMISSION" ;;',
-      "  repos/aurotrone/aurotrone/pulls/123)",
+      "  repos/max/Max/pulls/123)",
       '    [ "$MOCK_API_FAILURE" != pr ] || exit 1',
       '    printf "%s\\n" "$MOCK_PR" ;;',
       "  *) exit 64 ;;",
@@ -1784,7 +1784,7 @@ describe("ci workflow guards", () => {
           HISTORICAL_TARGET_TAG: scenario.historicalTag ?? "",
           RELEASE_CANDIDATE_REF: scenario.candidateRef,
           TARGET_CONTEXT_REF: scenario.contextRef,
-          GITHUB_REPOSITORY: scenario.repository ?? "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: scenario.repository ?? "max/Max",
           GITHUB_OUTPUT: output,
           RUNNER_TEMP: root,
           RELEASE_GATE: String(scenario.releaseGate ?? true),
@@ -1796,10 +1796,10 @@ describe("ci workflow guards", () => {
           MOCK_PR: JSON.stringify({
             state: scenario.prState ?? "open",
             head: scenario.prHead ?? sha,
-            repository: scenario.prRepository ?? "aurotrone/aurotrone",
+            repository: scenario.prRepository ?? "max/Max",
             branch: scenario.prBranch ?? "qualification-branch",
             base: scenario.prBase ?? "main",
-            baseRepository: scenario.baseRepository ?? "aurotrone/aurotrone",
+            baseRepository: scenario.baseRepository ?? "max/Max",
             fullUi: "fullUi" in scenario && scenario.fullUi === true,
           }),
         },
@@ -1831,9 +1831,9 @@ describe("ci workflow guards", () => {
         changedPaths: ["VISION.md"],
         eventName: event,
         scopeEnv: {
-          AUROTRONE_CI_DOCS_ONLY: docsOnly,
-          AUROTRONE_CI_DOCS_CHANGED: "true",
-          AUROTRONE_CI_DOCS_ROOT_PROSE_ONLY: root,
+          MAX_CI_DOCS_ONLY: docsOnly,
+          MAX_CI_DOCS_CHANGED: "true",
+          MAX_CI_DOCS_ROOT_PROSE_ONLY: root,
         },
       });
       expect(result.outputs).toMatchObject({
@@ -1872,13 +1872,13 @@ describe("ci workflow guards", () => {
       eventName: "pull_request_target" as const,
       admitted: false,
     },
-    { repository: "contributor/aurotrone", admitted: false },
-    { repository: "aurotrone-other/aurotrone", admitted: false },
+    { repository: "contributor/max", admitted: false },
+    { repository: "max-other/max", admitted: false },
     { author: "vincentkoc", starter: "vincentkoc", runAttempt: 2, admitted: false },
     {
       author: "vincentkoc",
       starter: "vincentkoc",
-      headRepository: "fork/aurotrone",
+      headRepository: "fork/max",
       admitted: false,
     },
     { eventName: "workflow_dispatch" as const, admitted: false },
@@ -1953,7 +1953,7 @@ describe("ci workflow guards", () => {
     const workflow = readCiWorkflow();
     const context = {
       ...planningContext("pull_request"),
-      headRepository: "aurotrone/aurotrone",
+      headRepository: "max/Max",
       runnerBackend: "boat" as const,
       runnerEnvironment: "self-hosted" as const,
       preflightOutputs: {
@@ -1995,11 +1995,11 @@ describe("ci workflow guards", () => {
         "ubuntu-24.04",
       );
       const resources = requiredWorkflowStep(job.steps, "Configure Node test resources");
-      expect(evaluateWorkflowExpression(resources.env.AUROTRONE_NODE_TEST_CPU_BUDGET, row)).toBe(
+      expect(evaluateWorkflowExpression(resources.env.MAX_NODE_TEST_CPU_BUDGET, row)).toBe(
         cpu_budget,
       );
       expect(
-        evaluateWorkflowExpression(resources.env.AUROTRONE_NODE_TEST_CPU_BUDGET, {
+        evaluateWorkflowExpression(resources.env.MAX_NODE_TEST_CPU_BUDGET, {
           ...row,
           runAttempt: 2,
         }),
@@ -2042,7 +2042,7 @@ describe("ci workflow guards", () => {
       nodeRunnerBackend: "hybrid",
       changedPlannerSource: `export { createNodeWorkerE2eTestShards } from ${JSON.stringify(pathToFileURL(path.resolve("scripts/lib/ci-changed-node-test-plan.mts")).href)};`,
       targetFiles: [...NODE_WORKER_E2E_TEST_FILES],
-      scopeEnv: { AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
+      scopeEnv: { MAX_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
     });
     const rows = readJsonOutput(result.outputs, "checks_node_core_nondist_matrix").include;
     const workers = rows.filter((row: { check_name: string }) =>
@@ -2092,7 +2092,7 @@ describe("ci workflow guards", () => {
       runnerBackend: "hybrid",
       nodeRunnerBackend: "hybrid",
       nodeTestShards: routed,
-      scopeEnv: { AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
+      scopeEnv: { MAX_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
     });
     const rows = readJsonOutput(result.outputs, "checks_node_core_nondist_matrix").include;
     const hosted = expectDefined(
@@ -2128,7 +2128,7 @@ describe("ci workflow guards", () => {
       for (const releaseRunnerGroup of ["", "fixture-group"]) {
         const context = {
           eventName: "workflow_dispatch" as const,
-          repository: "aurotrone/aurotrone",
+          repository: "max/Max",
           dispatchId: "full-release-validation-fixture",
           releaseRunnerGroup,
           runAttempt,
@@ -2153,7 +2153,7 @@ describe("ci workflow guards", () => {
     const reporter = readCiWorkflow().jobs["pr-failure-report"];
     const context = {
       ...planningContext("pull_request"),
-      headRepository: "aurotrone/aurotrone",
+      headRepository: "max/Max",
       runnerBackend: "boat" as const,
       preflightResult: "failure",
       preflightOutputs: {
@@ -2183,7 +2183,7 @@ describe("ci workflow guards", () => {
     const manifest = requiredWorkflowStep(workflow.jobs.preflight.steps, "Build CI manifest");
     const context = {
       eventName: "workflow_dispatch" as const,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       runnerBackend: "hybrid" as const,
       requestedRunnerBackend: "boat" as const,
       ciShape: "main" as const,
@@ -2195,7 +2195,7 @@ describe("ci workflow guards", () => {
         changed_scope: { outputs: { run_macos: "false" } },
       },
     };
-    const appleScope = evaluateWorkflowExpression(manifest.env.AUROTRONE_CI_RUN_MACOS, context);
+    const appleScope = evaluateWorkflowExpression(manifest.env.MAX_CI_RUN_MACOS, context);
     expect(appleScope).toBe("true");
     expect(
       evaluateWorkflowExpression(workflow.jobs["build-artifacts"]["timeout-minutes"], context),
@@ -2206,7 +2206,7 @@ describe("ci workflow guards", () => {
       { steps: { ...context.steps, qualification_dispatch: { outputs: { eligible: "false" } } } },
     ]) {
       expect(
-        evaluateWorkflowExpression(manifest.env.AUROTRONE_CI_RUN_MACOS, { ...context, ...control }),
+        evaluateWorkflowExpression(manifest.env.MAX_CI_RUN_MACOS, { ...context, ...control }),
       ).toBe("false");
     }
     const backend = runAttempt === 1 ? "hybrid" : "github";
@@ -2218,12 +2218,12 @@ describe("ci workflow guards", () => {
       runnerBackend: backend,
       nodeRunnerBackend: backend,
       changedPaths: [".github/workflows/ci.yml"],
-      targetFiles: ["apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift"],
+      targetFiles: ["apps/macos/Sources/Max/NativeExecPolicyOwner.swift"],
       publishedDriverUpdateCapability: true,
       scopeEnv: {
-        AUROTRONE_CI_QUALIFICATION: "true",
-        AUROTRONE_CI_SHAPE: "main",
-        AUROTRONE_CI_RUN_MACOS: String(appleScope),
+        MAX_CI_QUALIFICATION: "true",
+        MAX_CI_SHAPE: "main",
+        MAX_CI_RUN_MACOS: String(appleScope),
         GITHUB_RUN_ATTEMPT: String(runAttempt),
       },
     });
@@ -2278,7 +2278,7 @@ describe("ci workflow guards", () => {
         },
       };
       const manifest = requiredWorkflowStep(workflow.jobs.preflight.steps, "Build CI manifest");
-      expect(evaluateWorkflowExpression(manifest.env.AUROTRONE_CI_RUNNER_BACKEND, context)).toBe(
+      expect(evaluateWorkflowExpression(manifest.env.MAX_CI_RUNNER_BACKEND, context)).toBe(
         "hybrid",
       );
       const health = workflow.jobs.preflight.steps.find(
@@ -2364,7 +2364,7 @@ describe("ci workflow guards", () => {
         qualification_runner_backend: "",
       });
       expect(
-        evaluateWorkflowExpression(manifest.env.AUROTRONE_CI_RUNNER_BACKEND, {
+        evaluateWorkflowExpression(manifest.env.MAX_CI_RUNNER_BACKEND, {
           ...context,
           runAttempt: 2,
           steps: { ...context.steps, runner_profile: { outputs: retry.outputs } },
@@ -2421,7 +2421,7 @@ describe("ci workflow guards", () => {
       "docs scope owner",
     );
     expect(evaluateWorkflowCondition(docsStep.if, context)).toBe(true);
-    const root = tempDirs.make("aurotrone-qualification-docs-");
+    const root = tempDirs.make("max-qualification-docs-");
     runGit(root, ["init", "--quiet"]);
     runGit(root, ["config", "user.name", "CI Fixture"]);
     runGit(root, ["config", "user.email", "ci-fixture@example.invalid"]);
@@ -2453,7 +2453,7 @@ describe("ci workflow guards", () => {
     const scopeEnv = Object.fromEntries(
       Object.entries(manifestStep.env)
         .filter(
-          ([key]) => key.startsWith("AUROTRONE_CI_RUN_") || key.startsWith("AUROTRONE_CI_DOCS_"),
+          ([key]) => key.startsWith("MAX_CI_RUN_") || key.startsWith("MAX_CI_DOCS_"),
         )
         .map(([key, expression]) => [
           key,
@@ -2468,7 +2468,7 @@ describe("ci workflow guards", () => {
       runnerProfile: "hybrid",
       nodeRunnerBackend: "hybrid",
       changedPaths,
-      scopeEnv: { ...scopeEnv, AUROTRONE_CI_QUALIFICATION: "true", AUROTRONE_CI_SHAPE: "default" },
+      scopeEnv: { ...scopeEnv, MAX_CI_QUALIFICATION: "true", MAX_CI_SHAPE: "default" },
     });
     expect(result.outputs).toMatchObject({
       docs_only: "true",
@@ -2502,8 +2502,8 @@ describe("ci workflow guards", () => {
         eventName: "workflow_dispatch",
         releaseGate: true,
         scopeEnv: {
-          AUROTRONE_CI_QUALIFICATION: "true",
-          AUROTRONE_CI_SHAPE: "main",
+          MAX_CI_QUALIFICATION: "true",
+          MAX_CI_SHAPE: "main",
           GITHUB_REF: "refs/heads/qualification-branch",
         },
       });
@@ -2569,7 +2569,7 @@ describe("ci workflow guards", () => {
           configs: ["fixture-bun.config.ts"],
           runner: "ubuntu-24.04",
         })),
-        scopeEnv: { AUROTRONE_CI_QUALIFICATION: "true", AUROTRONE_CI_SHAPE: "main" },
+        scopeEnv: { MAX_CI_QUALIFICATION: "true", MAX_CI_SHAPE: "main" },
       });
       expect(overCap.status).not.toBe(0);
       expect(overCap.output).toContain("exceeding limit 70");
@@ -2589,7 +2589,7 @@ describe("ci workflow guards", () => {
     };
     const manifest = runCiManifestFixture({
       ...fixture,
-      scopeEnv: { AUROTRONE_CI_HEAD_REPOSITORY: "" },
+      scopeEnv: { MAX_CI_HEAD_REPOSITORY: "" },
     });
     expect(manifest.status, manifest.output).toBe(0);
     expect(Number(manifest.outputs.hybrid_hosted_base_rows)).toBeGreaterThan(0);
@@ -2608,7 +2608,7 @@ describe("ci workflow guards", () => {
       rows.find((row) => row.runner === "runson-c8i-8xlarge"),
       "RunsOn cron row",
     );
-    expect(cron.env).toMatchObject({ AUROTRONE_VITEST_MAX_WORKERS: "2" });
+    expect(cron.env).toMatchObject({ MAX_VITEST_MAX_WORKERS: "2" });
     for (const [provider, runner] of [
       ["blacksmith", "blacksmith-32vcpu-ubuntu-2404"],
       ["github", "ubuntu-24.04"],
@@ -2643,10 +2643,10 @@ describe("ci workflow guards", () => {
     expect(noCron.status).not.toBe(0);
     expect(noCron.output).toContain("RunsOn qualification requires selected cron tests");
     const step = requiredWorkflowStep(readCiWorkflow().jobs.preflight.steps, "Build CI manifest");
-    expect(step.env.AUROTRONE_CI_RUNNER_PROFILE).toBe(
+    expect(step.env.MAX_CI_RUNNER_PROFILE).toBe(
       "${{ steps.runner_profile.outputs.runner_profile }}",
     );
-    expect(step.env.AUROTRONE_CI_NODE_RUNNER_BACKEND).toBe(
+    expect(step.env.MAX_CI_NODE_RUNNER_BACKEND).toBe(
       "${{ steps.runner_profile.outputs.node_runner_backend }}",
     );
   });
@@ -2664,7 +2664,7 @@ describe("ci workflow guards", () => {
         const profile = runRunnerProfileFixture({
           configuredProfile: runnerBackend,
           eventName: "pull_request",
-          headRepository: "contributor/aurotrone",
+          headRepository: "contributor/max",
           runAttempt,
           targetSupportsContract: true,
         });
@@ -2679,7 +2679,7 @@ describe("ci workflow guards", () => {
           ...plannerContext,
           runnerBackend,
           runAttempt,
-          headRepository: "contributor/aurotrone",
+          headRepository: "contributor/max",
           preflightOutputs: profile.outputs,
         };
         for (const name of [
@@ -2701,16 +2701,16 @@ describe("ci workflow guards", () => {
             eventName: "pull_request",
             changedPaths: ["src/owner.test.ts"],
             scopeEnv: {
-              AUROTRONE_CI_HEAD_REPOSITORY: fork.headRepository,
-              AUROTRONE_CI_RUNNER_BACKEND: expectDefined(
+              MAX_CI_HEAD_REPOSITORY: fork.headRepository,
+              MAX_CI_RUNNER_BACKEND: expectDefined(
                 profile.outputs.placement_runner_backend,
                 "placement runner backend",
               ),
-              AUROTRONE_CI_RUNNER_PROFILE: expectDefined(
+              MAX_CI_RUNNER_PROFILE: expectDefined(
                 profile.outputs.runner_profile,
                 "runner profile",
               ),
-              AUROTRONE_CI_NODE_RUNNER_BACKEND: expectDefined(
+              MAX_CI_NODE_RUNNER_BACKEND: expectDefined(
                 profile.outputs.node_runner_backend,
                 "Node runner backend",
               ),
@@ -2760,7 +2760,7 @@ describe("ci workflow guards", () => {
     "packs Node matrix rows and unpacks them in the shard runner ($mode, $eventName)",
     ({ mode, eventName }) => {
       const grouped = mode === "grouped";
-      const jobEnv = { AUROTRONE_VITEST_MAX_WORKERS: "1" };
+      const jobEnv = { MAX_VITEST_MAX_WORKERS: "1" };
       const groups = [
         {
           configs: ["test/vitest/vitest.unit-fast.config.ts"],
@@ -2775,7 +2775,7 @@ describe("ci workflow guards", () => {
         },
         {
           configs: ["test/vitest/vitest.infra.config.ts"],
-          env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+          env: { MAX_VITEST_MAX_WORKERS: "2" },
           requiresDist: false,
           runner: "ubuntu-24.04",
           shard_name: "core-runtime-infra-misc",
@@ -2788,8 +2788,8 @@ describe("ci workflow guards", () => {
           mode === "single-no-env"
             ? undefined
             : {
-                AUROTRONE_VITEST_MAX_WORKERS: "2",
-                AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: '["--shard=1/2"]',
+                MAX_VITEST_MAX_WORKERS: "2",
+                MAX_NODE_TEST_VITEST_ARGS_JSON: '["--shard=1/2"]',
               },
         includePatterns: firstGroup.includePatterns,
         shard_name: "core-unit-fast-1",
@@ -2866,21 +2866,21 @@ describe("ci workflow guards", () => {
       const job = readCiWorkflow().jobs["checks-node-core-test-nondist-shard"];
       const runStep = requiredWorkflowStep(job.steps, "Run Node test shard");
       expect(job.strategy["fail-fast"]).toBe(false);
-      expect(runStep.env).not.toHaveProperty("AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE");
+      expect(runStep.env).not.toHaveProperty("MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE");
       const context = {
         ...planningContext(eventName),
         matrix: row,
       };
       const packedEnv = evaluateWorkflowExpression(
-        runStep.env.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64,
+        runStep.env.MAX_NODE_TEST_GROUPS_GZIP_BASE64,
         context,
       );
       const legacyEnv = evaluateWorkflowExpression(
-        runStep.env.AUROTRONE_NODE_TEST_GROUPS_JSON,
+        runStep.env.MAX_NODE_TEST_GROUPS_JSON,
         context,
       );
       expect(legacyEnv).toBe("");
-      expect(evaluateWorkflowExpression(runStep.env.AUROTRONE_NODE_TEST_ENV_JSON, context)).toBe(
+      expect(evaluateWorkflowExpression(runStep.env.MAX_NODE_TEST_ENV_JSON, context)).toBe(
         JSON.stringify(grouped ? jobEnv : singleGroup.env),
       );
       const normalizeDefaults = (plans: ReturnType<typeof resolveShardPlans>) =>
@@ -2898,22 +2898,22 @@ describe("ci workflow guards", () => {
         );
       expect(
         normalizeDefaults(
-          resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: String(packedEnv) }),
+          resolveShardPlans({ MAX_NODE_TEST_GROUPS_GZIP_BASE64: String(packedEnv) }),
         ),
       ).toEqual(
         normalizeDefaults(
           resolveShardPlans(
             grouped
               ? {
-                  AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(projectedGroups),
+                  MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(projectedGroups),
                 }
               : {
-                  AUROTRONE_NODE_TEST_CONFIGS_JSON: JSON.stringify(singleGroup.configs),
-                  AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(singleGroup.env),
-                  AUROTRONE_NODE_TEST_INCLUDE_PATTERNS_JSON: JSON.stringify(
+                  MAX_NODE_TEST_CONFIGS_JSON: JSON.stringify(singleGroup.configs),
+                  MAX_NODE_TEST_ENV_JSON: JSON.stringify(singleGroup.env),
+                  MAX_NODE_TEST_INCLUDE_PATTERNS_JSON: JSON.stringify(
                     singleGroup.includePatterns,
                   ),
-                  AUROTRONE_VITEST_SHARD_NAME: singleGroup.shard_name,
+                  MAX_VITEST_SHARD_NAME: singleGroup.shard_name,
                 },
           ),
         ),
@@ -2929,7 +2929,7 @@ describe("ci workflow guards", () => {
     "packs flat manual Node rows without losing timing identity $timingKey (releaseGate=$releaseGate)",
     ({ timingKey, releaseGate }) => {
       const configs = ["test/vitest/vitest.unit-fast.config.ts"];
-      const env = { AUROTRONE_VITEST_MAX_WORKERS: "2" };
+      const env = { MAX_VITEST_MAX_WORKERS: "2" };
       const includePatterns = Array.from(
         { length: 6_000 },
         (_, index) =>
@@ -2941,7 +2941,7 @@ describe("ci workflow guards", () => {
         releaseGate,
         runnerProfile: "github",
         changedPaths: ["src/infra/manual-inventory/owner.ts"],
-        scopeEnv: { AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+        scopeEnv: { MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
         nodeTestShards: [
           {
             checkName: "checks-node-manual-inventory",
@@ -2968,7 +2968,7 @@ describe("ci workflow guards", () => {
         timeout_minutes: 20,
       });
       expect(
-        resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: row.groups_gzip_base64 }),
+        resolveShardPlans({ MAX_NODE_TEST_GROUPS_GZIP_BASE64: row.groups_gzip_base64 }),
       ).toEqual([
         {
           kind: "group",
@@ -3016,7 +3016,7 @@ describe("ci workflow guards", () => {
       [
         {
           configs: ["test/vitest/vitest.infra.config.ts"],
-          env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+          env: { MAX_VITEST_MAX_WORKERS: "2" },
           includePatterns: ["src/b.test.ts"],
           shard_name: "second",
         },
@@ -3025,7 +3025,7 @@ describe("ci workflow guards", () => {
     const poolStep = readCiWorkflow().jobs["checks-node-core-test-nondist-shard"].steps.find(
       (step: WorkflowStep) => step.id === "node-test-groups",
     );
-    const outputPath = path.join(tempDirs.make("aurotrone-node-group-pool-"), "output");
+    const outputPath = path.join(tempDirs.make("max-node-group-pool-"), "output");
     writeFileSync(outputPath, "");
     const pool = encodeNodeTestGroups(groups);
     const context = {
@@ -3058,12 +3058,12 @@ describe("ci workflow guards", () => {
       readCiWorkflow().jobs["checks-node-core-test-nondist-shard"].steps,
       "Run Node test shard",
     );
-    const encoded = evaluateWorkflowExpression(runStep.env.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64, {
+    const encoded = evaluateWorkflowExpression(runStep.env.MAX_NODE_TEST_GROUPS_GZIP_BASE64, {
       ...context,
       steps: { "node-test-groups": { outputs } },
     });
-    expect(resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: String(encoded) })).toEqual(
-      resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(groups[index]) }),
+    expect(resolveShardPlans({ MAX_NODE_TEST_GROUPS_GZIP_BASE64: String(encoded) })).toEqual(
+      resolveShardPlans({ MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(groups[index]) }),
     );
   });
 
@@ -3161,7 +3161,7 @@ describe("ci workflow guards", () => {
         changedPaths: ["src/auto-reply/full-plan.ts"],
         eventName,
         releaseGate,
-        scopeEnv: { AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+        scopeEnv: { MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
         nodeTestShards: createNodeTestShardBundles({
           compactMode: eventName === "pull_request" || releaseGate ? "pull-request" : undefined,
           includeProofTests: eventName !== "pull_request" && !releaseGate,
@@ -3193,9 +3193,9 @@ describe("ci workflow guards", () => {
             packed = encodeNodeTestGroups(groups);
           }
           const plans = resolveShardPlans({
-            AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: packed,
-            AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(row.groups),
-            AUROTRONE_NODE_TEST_CONFIGS_JSON: JSON.stringify(row.configs),
+            MAX_NODE_TEST_GROUPS_GZIP_BASE64: packed,
+            MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(row.groups),
+            MAX_NODE_TEST_CONFIGS_JSON: JSON.stringify(row.configs),
           });
           const observes = plans.some(
             (entry) =>
@@ -3234,7 +3234,7 @@ describe("ci workflow guards", () => {
       changedPaths: targets,
       selectedTestTargets: targets,
       nodeTestShards: volumeFullPlan(targets),
-      scopeEnv: { AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+      scopeEnv: { MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
       changedPlannerSource: `
         import { createChangedNodeTestShards as create } from ${JSON.stringify(planner)};
         export { hasQaSmokeAffectingChange, isCiDocumentationPath } from ${JSON.stringify(planner)};
@@ -3327,10 +3327,10 @@ describe("ci workflow guards", () => {
       const normalEnv = {
         CI: "true",
         GITHUB_ACTIONS: "true",
-        AUROTRONE_CI_TEST_RUNTIME_POLICY: policy,
-        AUROTRONE_VITEST_INCLUDE_FILE: "",
-        AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "",
-        AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: "[]",
+        MAX_CI_TEST_RUNTIME_POLICY: policy,
+        MAX_VITEST_INCLUDE_FILE: "",
+        MAX_VITEST_POST_SHARD_INCLUDE_FILE: "",
+        MAX_NODE_TEST_VITEST_ARGS_JSON: "[]",
       };
       const manifest = runBundledManifest({
         bunTestRuntime: true,
@@ -3340,7 +3340,7 @@ describe("ci workflow guards", () => {
         releaseGate: true,
         changedPaths: targets,
         selectedTestTargets: targets,
-        scopeEnv: { ...normalEnv, NODE_OPTIONS: "", AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+        scopeEnv: { ...normalEnv, NODE_OPTIONS: "", MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
         nodeTestShards: volumeFullPlan(targets, "blacksmith"),
         changedPlannerSource: `
           import { createChangedNodeTestShards as create } from ${JSON.stringify(planner)};
@@ -3385,11 +3385,11 @@ describe("ci workflow guards", () => {
         const env = {
           ...process.env,
           ...normalEnv,
-          AUROTRONE_CI_TEST_RUNTIME: undefined,
+          MAX_CI_TEST_RUNTIME: undefined,
           NODE_OPTIONS: "",
-          AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(row.env ?? {}),
-          AUROTRONE_NODE_TEST_TARGETS_JSON: JSON.stringify(rowTargets),
-          AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: packed,
+          MAX_NODE_TEST_ENV_JSON: JSON.stringify(row.env ?? {}),
+          MAX_NODE_TEST_TARGETS_JSON: JSON.stringify(rowTargets),
+          MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: packed,
         };
         const plans = resolveShardPlans(env);
         expect(plans.map((plan) => plan.kind)).toEqual(rowTargets.map(() => "target"));
@@ -3399,7 +3399,7 @@ describe("ci workflow guards", () => {
           return true;
         });
         try {
-          const scratchDir = tempDirs.make("aurotrone-direct-volume-");
+          const scratchDir = tempDirs.make("max-direct-volume-");
           const runChild = vi
             .fn<NonNullable<NonNullable<Parameters<typeof runShardPlans>[1]>["runChild"]>>()
             .mockResolvedValue(0);
@@ -3416,8 +3416,8 @@ describe("ci workflow guards", () => {
                 scratchDir,
                 env: {
                   ...env,
-                  AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: transport ?? undefined,
-                  ...(scenario ? { AUROTRONE_TEST_VOLUME_SCENARIO: "changed" } : {}),
+                  MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: transport ?? undefined,
+                  ...(scenario ? { MAX_TEST_VOLUME_SCENARIO: "changed" } : {}),
                 },
                 runChild,
               }),
@@ -3440,7 +3440,7 @@ describe("ci workflow guards", () => {
             rowTargets.flatMap((target) => runtimes.map(() => target)).toSorted(byText),
           );
           const bare = resolveShardPlans({
-            AUROTRONE_NODE_TEST_TARGETS_JSON: env.AUROTRONE_NODE_TEST_TARGETS_JSON,
+            MAX_NODE_TEST_TARGETS_JSON: env.MAX_NODE_TEST_TARGETS_JSON,
           });
           const unknown = await run(bare, false, null);
           expect(runChild.mock.calls).toEqual(calls);
@@ -3453,7 +3453,7 @@ describe("ci workflow guards", () => {
             ]),
           ]) {
             const ambiguous = await run(
-              resolveShardPlans({ ...env, AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: invalid }),
+              resolveShardPlans({ ...env, MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: invalid }),
               false,
               invalid,
             );
@@ -3490,7 +3490,7 @@ describe("ci workflow guards", () => {
           continue;
         }
         const environment = {
-          AUROTRONE_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
+          MAX_E2E_USE_PREBUILT_DIST: job.pretestBuildMode === "private-qa" ? "1" : "",
           ...job.env,
           ...group.env,
         };
@@ -3512,11 +3512,11 @@ describe("ci workflow guards", () => {
     const normalEnv = {
       CI: "true",
       GITHUB_ACTIONS: "true",
-      AUROTRONE_CI_TEST_RUNTIME: "node",
-      AUROTRONE_CI_TEST_RUNTIME_POLICY: "node",
-      AUROTRONE_VITEST_INCLUDE_FILE: "",
-      AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "",
-      AUROTRONE_NODE_TEST_VITEST_ARGS_JSON: "[]",
+      MAX_CI_TEST_RUNTIME: "node",
+      MAX_CI_TEST_RUNTIME_POLICY: "node",
+      MAX_VITEST_INCLUDE_FILE: "",
+      MAX_VITEST_POST_SHARD_INCLUDE_FILE: "",
+      MAX_NODE_TEST_VITEST_ARGS_JSON: "[]",
     };
     const manifest = runBundledManifest({
       nodeTestShards: fullPlan,
@@ -3524,7 +3524,7 @@ describe("ci workflow guards", () => {
       eventName: "pull_request",
       changedPaths: targets,
       selectedTestTargets: targets,
-      scopeEnv: { ...normalEnv, NODE_OPTIONS: "", AUROTRONE_CI_WORKFLOW_REVISION: "a".repeat(40) },
+      scopeEnv: { ...normalEnv, NODE_OPTIONS: "", MAX_CI_WORKFLOW_REVISION: "a".repeat(40) },
       changedPlannerSource: `
         import { createChangedNodeTestShards as create } from ${JSON.stringify(planner)};
         export { hasQaSmokeAffectingChange, isCiDocumentationPath } from ${JSON.stringify(planner)};
@@ -3567,11 +3567,11 @@ describe("ci workflow guards", () => {
         throw new Error("Missing pooled groups");
       }
       const plans = resolveShardPlans({
-        AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: row.groups_pool
+        MAX_NODE_TEST_GROUPS_GZIP_BASE64: row.groups_pool
           ? encodeNodeTestGroups(groups)
           : row.groups_gzip_base64,
-        AUROTRONE_NODE_TEST_GROUPS_JSON: JSON.stringify(groups),
-        AUROTRONE_NODE_TEST_CONFIGS_JSON: JSON.stringify(row.configs),
+        MAX_NODE_TEST_GROUPS_JSON: JSON.stringify(groups),
+        MAX_NODE_TEST_CONFIGS_JSON: JSON.stringify(row.configs),
       });
       if (plans.some((plan) => plan.kind === "group" && plan.plan.volume?.entries.length)) {
         runtimeRows.push({ row, plans });
@@ -3584,7 +3584,7 @@ describe("ci workflow guards", () => {
           expect(entry.config).toBe(databaseConfig);
           expect(entry.runtime).toBe("node");
           const environment = {
-            AUROTRONE_E2E_USE_PREBUILT_DIST: row.pretest_build_mode === "private-qa" ? "1" : "",
+            MAX_E2E_USE_PREBUILT_DIST: row.pretest_build_mode === "private-qa" ? "1" : "",
             ...row.env,
             ...plan.plan.env,
           };
@@ -3638,10 +3638,10 @@ describe("ci workflow guards", () => {
           const runChild = vi
             .fn<NonNullable<NonNullable<Parameters<typeof runShardPlans>[1]>["runChild"]>>()
             .mockImplementation(async (args, env) => {
-              expect(env.AUROTRONE_VITEST_MAX_WORKERS).toBe(String(workers));
-              expect(env.AUROTRONE_VITEST_WORKER_CACHE).toBe(warm ? "1" : undefined);
+              expect(env.MAX_VITEST_MAX_WORKERS).toBe(String(workers));
+              expect(env.MAX_VITEST_WORKER_CACHE).toBe(warm ? "1" : undefined);
               const files: string[] = JSON.parse(
-                readFileSync(env.AUROTRONE_VITEST_INCLUDE_FILE!, "utf8"),
+                readFileSync(env.MAX_VITEST_INCLUDE_FILE!, "utf8"),
               );
               for (const config of args.slice(
                 0,
@@ -3670,19 +3670,19 @@ describe("ci workflow guards", () => {
           }
           const code = await runShardPlans(admittedPlans, {
             concurrency: 1,
-            scratchDir: tempDirs.make("aurotrone-volume-runtime-"),
+            scratchDir: tempDirs.make("max-volume-runtime-"),
             env: {
               ...process.env,
               ...normalEnv,
-              AUROTRONE_E2E_USE_PREBUILT_DIST: row.pretest_build_mode === "private-qa" ? "1" : "",
+              MAX_E2E_USE_PREBUILT_DIST: row.pretest_build_mode === "private-qa" ? "1" : "",
               RUNNER_ENVIRONMENT: "self-hosted",
               FROZEN_TARGET: "false",
               NODE_OPTIONS: "--max-old-space-size=8192",
-              AUROTRONE_VITEST_MAX_WORKERS: "6",
-              AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "300000",
-              AUROTRONE_NODE_TEST_ENV_JSON: JSON.stringify(row.env ?? {}),
-              AUROTRONE_VITEST_WORKER_CACHE: warm ? "1" : undefined,
-              ...(scenario ? { AUROTRONE_TEST_VOLUME_SCENARIO: "different" } : {}),
+              MAX_VITEST_MAX_WORKERS: "6",
+              MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "300000",
+              MAX_NODE_TEST_ENV_JSON: JSON.stringify(row.env ?? {}),
+              MAX_VITEST_WORKER_CACHE: warm ? "1" : undefined,
+              ...(scenario ? { MAX_TEST_VOLUME_SCENARIO: "different" } : {}),
             },
             runChild,
           });
@@ -3729,7 +3729,7 @@ describe("ci workflow guards", () => {
     const groups = [
       {
         configs: ["test/vitest/vitest.infra.config.ts"],
-        env: { AUROTRONE_CI_TEST_GROUP: "legacy" },
+        env: { MAX_CI_TEST_GROUP: "legacy" },
         includePatterns: ["src/legacy.test.ts"],
         requiresDist: false,
         runner: "ubuntu-24.04",
@@ -3744,7 +3744,7 @@ describe("ci workflow guards", () => {
         {
           checkName: "bundled-node-plan",
           configs: ["test/vitest/vitest.infra.config.ts"],
-          env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+          env: { MAX_VITEST_MAX_WORKERS: "2" },
           includePatterns: ["src/legacy.test.ts"],
           requiresDist: false,
           runner: "ubuntu-24.04",
@@ -3758,7 +3758,7 @@ describe("ci workflow guards", () => {
     expect(rows).toEqual([expect.objectContaining({ check_name: "bundled-node-plan" })]);
     expect(rows[0]).not.toHaveProperty("groups_gzip_base64");
     expect(rows[0].includePatterns).toEqual(["src/legacy.test.ts"]);
-    expect(rows[0].env).toEqual({ AUROTRONE_VITEST_MAX_WORKERS: "2" });
+    expect(rows[0].env).toEqual({ MAX_VITEST_MAX_WORKERS: "2" });
 
     const grouped = runBundledManifest({
       historicalCompatibility: true,
@@ -3791,16 +3791,16 @@ describe("ci workflow guards", () => {
       matrix: row,
     };
     const packedEnv = evaluateWorkflowExpression(
-      runStep.env.AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64,
+      runStep.env.MAX_NODE_TEST_GROUPS_GZIP_BASE64,
       context,
     );
     const legacyEnv = evaluateWorkflowExpression(
-      runStep.env.AUROTRONE_NODE_TEST_GROUPS_JSON,
+      runStep.env.MAX_NODE_TEST_GROUPS_JSON,
       context,
     );
     expect(packedEnv).toBe("");
     expect(
-      resolveShardPlans({ AUROTRONE_NODE_TEST_GROUPS_JSON: String(legacyEnv) }).map((plan) =>
+      resolveShardPlans({ MAX_NODE_TEST_GROUPS_JSON: String(legacyEnv) }).map((plan) =>
         plan.kind === "group" ? plan.plan : plan,
       ),
     ).toEqual(row.groups);

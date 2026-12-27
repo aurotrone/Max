@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { createSubsystemLogger } from "../logging/subsystem.js";
@@ -71,7 +71,7 @@ export class PluginAdmittedWorkTimeoutError extends PluginAdmittedWorkDeferredEr
   ) {
     const ids = [...pluginIds].join(", ");
     super(
-      `plugin ${ids} admitted work did not settle within ${timeoutMs / 1_000}s; the previous plugin generation stays active, and new versions or config changes apply once that work finishes. For edited source at the same version, retry after that work or use \`aurotrone plugins reload ${[...pluginIds].join(" ")} --wait\` for a bounded 10-minute drain that blocks new agent runs. If an agent turn holds this plugin, end that turn first or use the plugins tool with action reloadAndResume; waiting inside the same turn cannot make progress.`,
+      `plugin ${ids} admitted work did not settle within ${timeoutMs / 1_000}s; the previous plugin generation stays active, and new versions or config changes apply once that work finishes. For edited source at the same version, retry after that work or use \`max plugins reload ${[...pluginIds].join(" ")} --wait\` for a bounded 10-minute drain that blocks new agent runs. If an agent turn holds this plugin, end that turn first or use the plugins tool with action reloadAndResume; waiting inside the same turn cannot make progress.`,
       instances,
       { cause },
     );
@@ -230,7 +230,7 @@ export function createPluginReloadCleanup({
   const runLifecycleHooks = async (
     registry: PluginRegistry,
     start: boolean,
-    config: AurotroneConfig,
+    config: MaxConfig,
     pluginIds: ReadonlySet<string> = changedPluginIds,
   ) => {
     const hooks = createHookRunner(
@@ -263,7 +263,7 @@ export function createPluginReloadCleanup({
     );
   };
   const prepareRegistrationFailureCleanup =
-    (config: AurotroneConfig) =>
+    (config: MaxConfig) =>
     (registry: PluginRegistry, record: PluginRegistry["plugins"][number]) => {
       const stopHooks = registry.typedHooks.filter(
         (hook) => hook.pluginId === record.id && hook.hookName === "gateway_stop",
@@ -277,7 +277,7 @@ export function createPluginReloadCleanup({
     };
   const retireUnpublished = async (
     registry: PluginRegistry,
-    config: AurotroneConfig,
+    config: MaxConfig,
     services: PluginServicesHandle | undefined,
   ) => {
     const errors: unknown[] = [];

@@ -1,11 +1,11 @@
-import { toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
-import { canonicalizeBase64, rawDataToString } from "aurotrone/plugin-sdk/realtime-voice-provider";
-import type { SpeechVoiceOption } from "aurotrone/plugin-sdk/speech";
+import { toStringifiedError } from "max/plugin-sdk/error-runtime";
+import { canonicalizeBase64, rawDataToString } from "max/plugin-sdk/realtime-voice-provider";
+import type { SpeechVoiceOption } from "max/plugin-sdk/speech";
 import {
   asOptionalRecord,
   normalizeOptionalString as trimToUndefined,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { XAI_BASE_URL } from "./model-definitions.js";
 import { XAI_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 import {
@@ -26,9 +26,9 @@ export async function listXaiTtsVoices(params: {
 }): Promise<SpeechVoiceOption[]> {
   const baseUrl = normalizeXaiTtsBaseUrl(params.baseUrl);
   const { assertOkOrThrowProviderError, readProviderJsonArrayFieldResponse } =
-    await import("aurotrone/plugin-sdk/provider-http");
+    await import("max/plugin-sdk/provider-http");
   const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("aurotrone/plugin-sdk/ssrf-runtime");
+    await import("max/plugin-sdk/ssrf-runtime");
   const { response, release } = await fetchWithSsrFGuard({
     url: `${baseUrl}/tts/voices`,
     init: {
@@ -368,9 +368,9 @@ export async function xaiTTS(request: XaiTtsRequest): Promise<Buffer> {
   const params = prepareXaiTtsRequest(request);
   const ttsBaseUrl = normalizeXaiTtsBaseUrl(params.baseUrl);
   const { assertOkOrThrowProviderError, postJsonRequest, readProviderBinaryResponse } =
-    await import("aurotrone/plugin-sdk/provider-http");
+    await import("max/plugin-sdk/provider-http");
   const { ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-    await import("aurotrone/plugin-sdk/ssrf-runtime");
+    await import("max/plugin-sdk/ssrf-runtime");
   const { response, release } = await postJsonRequest({
     url: `${ttsBaseUrl}/tts`,
     headers: new Headers({

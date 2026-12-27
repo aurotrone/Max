@@ -36,7 +36,7 @@ describe("classifyAttachmentBytes", () => {
   });
 
   it.each([
-    ["clean JSON", '{"name":"aurotrone","stars":1}', "application/json", "application/json"],
+    ["clean JSON", '{"name":"max","stars":1}', "application/json", "application/json"],
     ["an unpaired surrogate", "a,\ud800b", "text/plain", "text/csv"],
   ])("resolves UTF-16 BOM bytes with %s", async (_label, text, declaredMime, mime) => {
     const buffer = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]);

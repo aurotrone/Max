@@ -1,11 +1,11 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { codexNativeSubagentRunId } from "../app-server/native-subagent-assignment.js";
 import { codexNativeSubagentHistoryConnectionFingerprint } from "../app-server/native-subagent-history-owner.js";
 import { normalizeNativePendingAssignments } from "../app-server/native-subagent-pending-assignments.js";
@@ -15,7 +15,7 @@ import { readStoredCodexAppServerBinding } from "../app-server/session-binding-r
 
 const loadSessionStoreRuntime = createLazyRuntimeModule(async () => {
   const { getSessionEntryByIdAsync, resolveStorePath } =
-    await import("aurotrone/plugin-sdk/session-store-runtime");
+    await import("max/plugin-sdk/session-store-runtime");
   return { getSessionEntryByIdAsync, resolveStorePath };
 });
 const loadSessionBindingRecord = createLazyRuntimeModule(
@@ -258,7 +258,7 @@ export const codexNativeAssignmentRepair: PluginDoctorStateMigration = {
         warnings.push(...result.warnings);
       } catch {
         warnings.push(
-          "Codex native assignment bindings could not be repaired; preserved them for a later aurotrone doctor --fix pass.",
+          "Codex native assignment bindings could not be repaired; preserved them for a later max doctor --fix pass.",
         );
       }
     }

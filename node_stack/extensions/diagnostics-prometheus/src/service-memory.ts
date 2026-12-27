@@ -1,13 +1,13 @@
-import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
+import { asNonNegativeFiniteNumber as numericValue } from "max/plugin-sdk/number-runtime";
 import type { DiagnosticEventPayload } from "../api.js";
 import type { PrometheusMetricStore } from "./prometheus-metric-store.js";
 
 const WORKER_MEMORY_METRICS = [
-  ["heapUsed", "aurotrone_worker_heap_used_bytes", "heap usage"],
-  ["external", "aurotrone_worker_external_bytes", "external memory"],
+  ["heapUsed", "max_worker_heap_used_bytes", "heap usage"],
+  ["external", "max_worker_external_bytes", "external memory"],
   [
     "arrayBuffers",
-    "aurotrone_worker_array_buffers_bytes",
+    "max_worker_array_buffers_bytes",
     "ArrayBuffer memory (included in external)",
   ],
 ] as const;
@@ -15,22 +15,22 @@ const WORKER_MEMORY_METRICS = [
 const HEAP_HEADROOM_METRICS = [
   [
     "limit",
-    "aurotrone_heap_size_limit_bytes",
+    "max_heap_size_limit_bytes",
     "Smallest live isolate V8 heap limit by thread group.",
   ],
   [
     "usedRatio",
-    "aurotrone_heap_used_ratio",
+    "max_heap_used_ratio",
     "Largest live isolate used/limit ratio by thread group.",
   ],
   [
     "oldBytes",
-    "aurotrone_heap_old_generation_after_gc_bytes",
+    "max_heap_old_generation_after_gc_bytes",
     "Largest live isolate old_space plus large_object_space usage at its last observed major GC.",
   ],
   [
     "oldRatio",
-    "aurotrone_heap_old_generation_after_gc_ratio",
+    "max_heap_old_generation_after_gc_ratio",
     "Largest live isolate post-major-GC old-generation/heap-limit ratio by thread group.",
   ],
 ] as const;
@@ -97,48 +97,48 @@ function recordMemoryMetrics(
     memory.oldGenerationAfterGcBytes,
   );
   recordHeapHeadroom(store, "main", mainHeadroom);
-  store.clearGauges("aurotrone_process_anonymous_memory_bytes");
+  store.clearGauges("max_process_anonymous_memory_bytes");
   for (const [kind, field] of [
     ["rss", "anonymousRssBytes"],
     ["swap", "anonymousSwapBytes"],
   ] as const) {
     store.gauge(
-      "aurotrone_process_anonymous_memory_bytes",
+      "max_process_anonymous_memory_bytes",
       "Latest Linux process anonymous RSS and swap; includes managed heaps and buffers, not allocator totals.",
       { kind },
       numericValue(memory[field]),
     );
   }
-  store.clearGauges("aurotrone_worker_pool_admitted_tasks");
-  store.clearGauges("aurotrone_worker_pool_admitted_input_bytes");
+  store.clearGauges("max_worker_pool_admitted_tasks");
+  store.clearGauges("max_worker_pool_admitted_input_bytes");
   for (const { kind, tasks, inputBytes } of memory.workerPoolAdmission ?? []) {
     store.gauge(
-      "aurotrone_worker_pool_admitted_tasks",
+      "max_worker_pool_admitted_tasks",
       "Tasks charged to live main-isolate worker pool admission budgets, by worker kind.",
       { kind },
       tasks,
     );
     store.gauge(
-      "aurotrone_worker_pool_admitted_input_bytes",
+      "max_worker_pool_admitted_input_bytes",
       "Caller-supplied input bytes charged to live main-isolate worker pool admission budgets.",
       { kind },
       inputBytes,
     );
   }
   store.gauge(
-    "aurotrone_session_actor_replica_entries",
+    "max_session_actor_replica_entries",
     "Main-isolate session actor replica cells holding session or transcript data.",
     {},
     memory.sessionActorReplica?.entries,
   );
   store.gauge(
-    "aurotrone_session_actor_replica_estimated_bytes",
+    "max_session_actor_replica_estimated_bytes",
     "Estimated bytes charged to the main-isolate session actor replica cache budget.",
     {},
     memory.sessionActorReplica?.estimatedBytes,
   );
   store.gauge(
-    "aurotrone_sqlite_cached_statements",
+    "max_sqlite_cached_statements",
     "Prepared statements held in main-isolate SQLite Kysely statement caches.",
     {},
     memory.sqliteCachedStatements,
@@ -146,7 +146,7 @@ function recordMemoryMetrics(
   for (const message of memory.workerMessages ?? []) {
     const labels = { kind: message.kind, direction: message.direction };
     store.counterValue(
-      "aurotrone_worker_messages_total",
+      "max_worker_messages_total",
       "Messages crossing the Gateway main-thread worker boundary.",
       labels,
       message.messages,
@@ -161,14 +161,14 @@ function recordMemoryMetrics(
       },
     )) {
       store.counterValue(
-        "aurotrone_worker_message_payload_bytes_total",
+        "max_worker_message_payload_bytes_total",
         "Known worker payload bytes, excluding transport framing and unmeasured object graphs.",
         requestClass ? { ...labels, request_class: requestClass } : labels,
         bytes,
       );
     }
     store.counterValue(
-      "aurotrone_worker_message_unmeasured_total",
+      "max_worker_message_unmeasured_total",
       "Worker messages without a known payload size; these do not contribute to payload bytes.",
       labels,
       message.unmeasuredMessages,
@@ -177,7 +177,7 @@ function recordMemoryMetrics(
       for (const [component, sample] of Object.entries(components)) {
         const componentLabels = { request_class: requestClass, component };
         store.counterValue(
-          "aurotrone_worker_authority_component_sampled_bytes_total",
+          "max_worker_authority_component_sampled_bytes_total",
           "Sampled worker-to-main actor facts bytes; bounded marginal V8 sizes, one in 128 operations on average.",
           componentLabels,
           sample.bytes,
@@ -187,7 +187,7 @@ function recordMemoryMetrics(
           ["unmeasured", sample.unmeasured],
         ] as const) {
           store.counterValue(
-            "aurotrone_worker_authority_component_samples_total",
+            "max_worker_authority_component_samples_total",
             "Actor authority component samples; failed receipt attribution retains known bytes in receipt_other.",
             { ...componentLabels, result },
             count,
@@ -199,13 +199,13 @@ function recordMemoryMetrics(
   for (const reader of memory.sqliteReaderMetrics ?? []) {
     const labels = { reader_operation: reader.operation };
     store.counterValue(
-      "aurotrone_sqlite_reader_operations_total",
+      "max_sqlite_reader_operations_total",
       "Measured outer reader operations in direct workers, including failures and retired workers.",
       labels,
       reader.count,
     );
     store.counterValue(
-      "aurotrone_sqlite_reader_read_bytes_total",
+      "max_sqlite_reader_read_bytes_total",
       "Linux physical storage bytes read by outer reader operations, including sub-threshold reads.",
       labels,
       reader.readBytes,
@@ -214,13 +214,13 @@ function recordMemoryMetrics(
   for (const selection of memory.sessionRowSelections?.selections ?? []) {
     const labels = { kind: selection.kind, task: selection.task };
     store.counterValue(
-      "aurotrone_session_row_selections_total",
+      "max_session_row_selections_total",
       "Successful resident session-row selections by query shape and enclosing task.",
       labels,
       selection.calls,
     );
     store.counterValue(
-      "aurotrone_session_row_selection_rows_total",
+      "max_session_row_selection_rows_total",
       "Resident session rows returned by selections, before federation and visibility filtering.",
       labels,
       selection.rows,
@@ -230,7 +230,7 @@ function recordMemoryMetrics(
     for (const partition of memory.sessionRowSelections.partitions) {
       for (const outcome of ["hits", "misses"] as const) {
         store.counterValue(
-          "aurotrone_session_row_partition_cache_total",
+          "max_session_row_partition_cache_total",
           "Retained session-list partition lookups by outcome and enclosing selection task.",
           { task: partition.task, outcome: outcome === "hits" ? "hit" : "miss" },
           partition[outcome],
@@ -239,14 +239,14 @@ function recordMemoryMetrics(
     }
     for (const revision of memory.sessionRowSelections.partitionRevisions) {
       store.counterValue(
-        "aurotrone_session_row_partition_revisions_total",
+        "max_session_row_partition_revisions_total",
         "Session-list partition revisions by synchronous internal change scope; excludes initial partitions.",
         { reason: revision.reason },
         revision.changes,
       );
     }
     store.counterValue(
-      "aurotrone_session_row_selection_resets_total",
+      "max_session_row_selection_resets_total",
       "Broad session-row selection invalidations, including topology replacement and disposal.",
       {},
       memory.sessionRowSelections.resets,
@@ -254,14 +254,14 @@ function recordMemoryMetrics(
   }
   for (const worker of memory.workerLifecycle ?? []) {
     store.counterValue(
-      "aurotrone_worker_started_total",
+      "max_worker_started_total",
       "Worker isolates created by bounded script basename.",
       { script: worker.script },
       worker.started,
     );
     for (const { reason, count } of worker.retired) {
       store.counterValue(
-        "aurotrone_worker_retired_total",
+        "max_worker_retired_total",
         "Worker isolates confirmed exited by owner retirement reason.",
         { script: worker.script, reason },
         count,
@@ -272,14 +272,14 @@ function recordMemoryMetrics(
     const labels = { worker_class: worker.workerClass, script: worker.script };
     if (worker.tasksCompleted !== undefined) {
       store.counterValue(
-        "aurotrone_worker_tasks_completed_total",
+        "max_worker_tasks_completed_total",
         "Observed terminal task replies from pool workers, including handled failures.",
         labels,
         worker.tasksCompleted,
       );
     }
     store.gauge(
-      "aurotrone_worker_heap_used_high_water_bytes",
+      "max_worker_heap_used_high_water_bytes",
       "Largest observed worker heap usage, retained across worker retirement.",
       labels,
       worker.heapUsedHighWaterBytes,
@@ -287,19 +287,19 @@ function recordMemoryMetrics(
     for (const gc of worker.gc) {
       const gcLabels = { ...labels, kind: gc.kind };
       store.counterValue(
-        "aurotrone_worker_gc_duration_seconds_total",
+        "max_worker_gc_duration_seconds_total",
         "Observed worker garbage collection duration, retained across worker retirement.",
         gcLabels,
         gc.durationMs / 1000,
       );
       store.counterValue(
-        "aurotrone_worker_gc_collections_total",
+        "max_worker_gc_collections_total",
         "Observed worker garbage collections, retained across worker retirement.",
         gcLabels,
         gc.count,
       );
       store.counterValue(
-        "aurotrone_worker_gc_reclaimed_bytes_total",
+        "max_worker_gc_reclaimed_bytes_total",
         "Sum of positive heap usage decreases across observed worker garbage collections.",
         gcLabels,
         gc.reclaimedBytes,
@@ -307,7 +307,7 @@ function recordMemoryMetrics(
     }
   }
   if (memory.workerHeapTotalBytes === undefined || memory.workerHeapUsedBytes === undefined) {
-    store.clearGauges("aurotrone_memory_bytes");
+    store.clearGauges("max_memory_bytes");
   }
   for (const [kind, field] of [
     ["rss", "rssBytes"],
@@ -319,20 +319,20 @@ function recordMemoryMetrics(
     ["worker_heap_used", "workerHeapUsedBytes"],
   ] as const) {
     store.gauge(
-      "aurotrone_memory_bytes",
+      "max_memory_bytes",
       "Latest process memory usage by memory kind.",
       { kind },
       numericValue(memory[field]),
     );
   }
   for (const [name, field] of [
-    ["aurotrone_worker_count", "workerCount"],
-    ["aurotrone_worker_heap_sampled_count", "workerHeapSampledCount"],
+    ["max_worker_count", "workerCount"],
+    ["max_worker_heap_sampled_count", "workerHeapSampledCount"],
   ] as const) {
     store.clearGauges(name);
     store.gauge(name, "Worker isolate counts.", {}, numericValue(memory[field]));
   }
-  store.clearGauges("aurotrone_heap_space_bytes");
+  store.clearGauges("max_heap_space_bytes");
   for (const space of memory.heapSpaces ?? []) {
     for (const [stat, field] of [
       ["used", "space_used_size"],
@@ -341,7 +341,7 @@ function recordMemoryMetrics(
       ["physical", "physical_space_size"],
     ] as const) {
       store.gauge(
-        "aurotrone_heap_space_bytes",
+        "max_heap_space_bytes",
         "Latest main-isolate V8 heap space usage in bytes.",
         { space: space.space_name, stat },
         space[field],
@@ -349,8 +349,8 @@ function recordMemoryMetrics(
     }
   }
   const workers = new Map<string, WorkerMemoryTotals>();
-  store.clearGauges("aurotrone_code_mode_worker_heap_bytes");
-  store.clearGauges("aurotrone_code_mode_worker_memory_bytes");
+  store.clearGauges("max_code_mode_worker_heap_bytes");
+  store.clearGauges("max_code_mode_worker_memory_bytes");
   for (const worker of memory.workerHeaps ?? []) {
     if (worker.workerSlot !== undefined) {
       for (const [kind, value] of [
@@ -358,7 +358,7 @@ function recordMemoryMetrics(
         ["limit", worker.heapSizeLimitBytes],
       ] as const) {
         store.gauge(
-          "aurotrone_code_mode_worker_heap_bytes",
+          "max_code_mode_worker_heap_bytes",
           "Latest live Code Mode isolate heap usage and limit by reusable worker slot.",
           { slot: String(worker.workerSlot), kind },
           value,
@@ -369,7 +369,7 @@ function recordMemoryMetrics(
         ["array_buffers", worker.arrayBuffers],
       ] as const) {
         store.gauge(
-          "aurotrone_code_mode_worker_memory_bytes",
+          "max_code_mode_worker_memory_bytes",
           "Latest live Code Mode isolate external and ArrayBuffer memory (included in external) by reusable worker slot.",
           { slot: String(worker.workerSlot), kind },
           value,
@@ -408,12 +408,12 @@ function recordMemoryMetrics(
   for (const [, name] of WORKER_MEMORY_METRICS) {
     store.clearGauges(name);
   }
-  store.clearGauges("aurotrone_worker_heap_space_used_bytes");
+  store.clearGauges("max_worker_heap_space_used_bytes");
   for (const [script, totals] of workers) {
     recordHeapHeadroom(store, script, totals);
-    store.gauge("aurotrone_worker_count", "Worker isolate counts.", { script }, totals.count);
+    store.gauge("max_worker_count", "Worker isolate counts.", { script }, totals.count);
     store.gauge(
-      "aurotrone_worker_heap_sampled_count",
+      "max_worker_heap_sampled_count",
       "Worker isolate counts.",
       { script },
       totals.sampled,
@@ -428,7 +428,7 @@ function recordMemoryMetrics(
     }
     for (const [space, bytes] of totals.heapSpaces ?? []) {
       store.gauge(
-        "aurotrone_worker_heap_space_used_bytes",
+        "max_worker_heap_space_used_bytes",
         "Latest live Worker V8 heap space usage by bounded script basename.",
         { script, space },
         bytes,
@@ -436,7 +436,7 @@ function recordMemoryMetrics(
     }
   }
   store.histogram(
-    "aurotrone_memory_rss_bytes",
+    "max_memory_rss_bytes",
     "RSS memory sample distribution in bytes.",
     {},
     numericValue(memory.rssBytes),

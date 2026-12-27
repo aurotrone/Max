@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureModelCostPricing } from "../../model-catalog/usage-pricing.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
 import type { NormalizedUsage } from "../usage.js";
@@ -14,7 +14,7 @@ export async function mergeCompletedAgentUsage(params: {
   usage: UsageAccumulator;
   diagnosticUsage: UsageAccumulator;
   agentMetas: readonly (EmbeddedAgentMeta | undefined)[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir?: string;
 }) {
   let pricing: ReturnType<typeof captureModelCostPricing> | undefined;

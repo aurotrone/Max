@@ -5,7 +5,7 @@ import {
   filterStringEntries,
   isRecord as isObject,
   parseStrictInteger,
-} from "@aurotrone/normalization-core";
+} from "@max/normalization-core";
 import {
   formatDurationCompact,
   formatDurationPrecise,

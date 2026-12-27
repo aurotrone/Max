@@ -1,25 +1,25 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createAurotroneCodingTools as createRealAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { expectDefined } from "@max/normalization-core";
+import { createMaxCodingTools as createRealMaxCodingTools } from "max/plugin-sdk/agent-harness";
 import {
   type AnyAgentTool,
   type SandboxContext,
   wrapToolWithBeforeToolCallHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   createContractToolTerminalObserver,
   createOwnerBackedContractTool,
   gateAgentToolExecution,
   textToolResult,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCopilotTestHostCapabilities } from "./host-capability.test-support.js";
 import {
-  convertAurotroneToolToSdkToolForTest as toSdk,
+  convertMaxToolToSdkToolForTest as toSdk,
   createCopilotToolBridge as createBridge,
   makeInvocation,
   runSdkTool as invoke,
@@ -35,7 +35,7 @@ type Bridge = Awaited<ReturnType<typeof createBridge>>;
 type Attempt = NonNullable<BridgeInput["attemptParams"]>;
 
 function bridgeWithTools(tools: AnyAgentTool[], attemptParams: Attempt, input: BridgeInput = {}) {
-  return createBridge({ ...input, attemptParams, createAurotroneCodingTools: () => tools });
+  return createBridge({ ...input, attemptParams, createMaxCodingTools: () => tools });
 }
 
 function run(bridge: Bridge, name: string, args: unknown = {}) {
@@ -68,9 +68,9 @@ function makeTools(...names: string[]) {
 }
 
 async function captureOptions(input: BridgeInput, tools = [makeTool()]) {
-  const createAurotroneCodingTools = vi.fn((_options?: CopilotCodingToolsOptions) => tools);
-  await createBridge({ ...input, createAurotroneCodingTools });
-  return expectDefined(createAurotroneCodingTools.mock.calls[0]?.[0], "tool options");
+  const createMaxCodingTools = vi.fn((_options?: CopilotCodingToolsOptions) => tools);
+  await createBridge({ ...input, createMaxCodingTools });
+  return expectDefined(createMaxCodingTools.mock.calls[0]?.[0], "tool options");
 }
 
 function sdkToolNamed(bridge: Bridge, name: string) {
@@ -114,14 +114,14 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("createCopilotToolBridge", () => {
   it("returns empty arrays for unsupported providers without calling the seam", async () => {
-    const createAurotroneCodingTools = vi.fn(() => [makeTool()]);
+    const createMaxCodingTools = vi.fn(() => [makeTool()]);
 
-    const result = await createBridge({ createAurotroneCodingTools, modelProvider: "openai" });
+    const result = await createBridge({ createMaxCodingTools, modelProvider: "openai" });
 
     expect(result.codeModeEngaged).toBe(false);
     expect(result.promptToolPolicy.apply()).toEqual({ tools: [], callableToolNames: [] });
     expect(result.sourceTools).toEqual([]);
-    expect(createAurotroneCodingTools).toHaveBeenCalledTimes(0);
+    expect(createMaxCodingTools).toHaveBeenCalledTimes(0);
   });
 
   it("offers a supplied scribe its exact tool names on Copilot", async () => {
@@ -235,7 +235,7 @@ describe("createCopilotToolBridge", () => {
   });
 
   it("preserves turn taint across owner writes, edits, and patches after a network tool", async () => {
-    await withTempDir("aurotrone-copilot-memory-", async (workspaceDir) => {
+    await withTempDir("max-copilot-memory-", async (workspaceDir) => {
       await fs.mkdir(path.join(workspaceDir, "memory"));
       let turnTainted = false;
       const onToolOutcome = vi.fn<NonNullable<Attempt["onToolOutcome"]>>((outcome) => {
@@ -244,7 +244,7 @@ describe("createCopilotToolBridge", () => {
         }
       });
       const createTools = (options: CopilotCodingToolsOptions = {}) => [
-        ...createRealAurotroneCodingTools(options).filter((tool) =>
+        ...createRealMaxCodingTools(options).filter((tool) =>
           ["write", "edit", "apply_patch"].includes(tool.name),
         ),
         wrapToolWithBeforeToolCallHook(
@@ -280,7 +280,7 @@ describe("createCopilotToolBridge", () => {
             sessionKey: `agent:main:${sessionId}`,
             workspaceDir,
           },
-          createAurotroneCodingTools: createTools,
+          createMaxCodingTools: createTools,
         });
       const bridge = await createMemoryBridge("copilot-memory-session", () => turnTainted);
       await run(bridge, "write", { path: "memory/trusted.md", content: "owner note\n" });
@@ -349,7 +349,7 @@ describe("createCopilotToolBridge", () => {
     warn.mockRestore();
   });
 
-  it("forwards an explicit sandbox and spawnWorkspaceDir verbatim to createAurotroneCodingTools", async () => {
+  it("forwards an explicit sandbox and spawnWorkspaceDir verbatim to createMaxCodingTools", async () => {
     const sandbox = {
       enabled: true,
       workspaceAccess: "ro",
@@ -369,7 +369,7 @@ describe("createCopilotToolBridge", () => {
   });
 
   it("keeps session tool definitions while refusing conversation-policy-denied calls", async () => {
-    await withTempDir("aurotrone-copilot-policy-", async (workspaceDir) => {
+    await withTempDir("max-copilot-policy-", async (workspaceDir) => {
       const result = await createBridge({
         attemptParams: {
           config: coreToolFixtureConfig,
@@ -378,7 +378,7 @@ describe("createCopilotToolBridge", () => {
           sessionKey: "agent:agent-1:policy-session",
           workspaceDir,
         } as never,
-        createAurotroneCodingTools: createRealAurotroneCodingTools,
+        createMaxCodingTools: createRealMaxCodingTools,
         sessionId: "policy-session",
         sessionKey: "agent:agent-1:policy-session",
         workspaceDir,
@@ -419,7 +419,7 @@ describe("createCopilotToolBridge", () => {
   });
 
   it("enforces the retained sandbox owner's write deny before SDK tool execution", async () => {
-    await withTempDir("aurotrone-copilot-policy-owner-", async (workspaceDir) => {
+    await withTempDir("max-copilot-policy-owner-", async (workspaceDir) => {
       for (const sandboxAgentId of ["marketing", "main"]) {
         const sessionKey = "agent:marketing:policy-owner-test";
         const bridge = await createBridge({
@@ -436,7 +436,7 @@ describe("createCopilotToolBridge", () => {
             runId: `policy-owner-${sandboxAgentId}`,
             workspaceDir,
           },
-          createAurotroneCodingTools: createRealAurotroneCodingTools,
+          createMaxCodingTools: createRealMaxCodingTools,
           sessionKey,
           workspaceDir,
         });
@@ -578,7 +578,7 @@ describe("createCopilotToolBridge tool conversion", () => {
     );
   });
 
-  it("reports returned Aurotrone error results to both tool observers", async () => {
+  it("reports returned Max error results to both tool observers", async () => {
     const onAgentToolResult = vi.fn();
     const onToolCompleted = vi.fn();
     const sourceResult = {
@@ -617,8 +617,8 @@ describe("createCopilotToolBridge tool conversion", () => {
     const pending = executeCatalog({
       tool: target,
       toolName: "memory_forget",
-      toolId: "aurotrone:memory-lancedb:memory_forget",
-      source: "aurotrone",
+      toolId: "max:memory-lancedb:memory_forget",
+      source: "max",
       sourceName: "memory-lancedb",
       toolCallId: "catalog-forget-1",
       parentToolCallId: "tool-search-1",

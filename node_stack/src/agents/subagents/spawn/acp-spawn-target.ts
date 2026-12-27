@@ -1,7 +1,7 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { hasAcpAgentAllowlist, resolveAcpAgentPolicyError } from "../../../acp/policy.js";
 import { getAcpRuntimeBackend } from "../../../acp/runtime/registry.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   normalizeAgentIdSelectorStrict,
   normalizeOptionalAgentId,
@@ -25,7 +25,7 @@ type ResolvedAcpAgentTarget = {
 };
 
 function resolveAcpAgentTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   configAgentId?: string;
   agentBackend?: string;
@@ -44,7 +44,7 @@ function resolveAcpAgentTarget(params: {
 
 export function resolveTargetAcpAgentId(params: {
   requestedAgentId?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): ResolvedAcpAgentTarget | { ok: false; error: string } {
   const normalizedRequest =
     params.requestedAgentId === undefined
@@ -69,8 +69,8 @@ export function resolveTargetAcpAgentId(params: {
       return {
         ok: false,
         error:
-          `agentId "${requested}" is an Aurotrone config agent, not an ACP harness. ` +
-          'Use runtime="subagent" or omit runtime for Aurotrone config agents. ' +
+          `agentId "${requested}" is an Max config agent, not an ACP harness. ` +
+          'Use runtime="subagent" or omit runtime for Max config agents. ' +
           'Use runtime="acp" only with external ACP harness ids such as codex, claude, droid, gemini, or opencode, or configure agents.entries.*.runtime.type="acp" with runtime.acp.agent.',
       };
     }
@@ -88,14 +88,14 @@ export function resolveTargetAcpAgentId(params: {
   };
 }
 
-function isExplicitlyAllowedAcpAgent(cfg: AurotroneConfig, agentId: string): boolean {
+function isExplicitlyAllowedAcpAgent(cfg: MaxConfig, agentId: string): boolean {
   return (cfg.acp?.allowedAgents ?? []).some(
     (entry) => entry.trim() === "*" || normalizeOptionalAgentId(entry) === agentId,
   );
 }
 
 export function describeAcpSpawnTargetParameter(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   subagentRequesterId?: string,
   sender?: Omit<Parameters<typeof resolveAcpSenderSpawnError>[0], "targetAgentId" | "cwd">,
 ): string {

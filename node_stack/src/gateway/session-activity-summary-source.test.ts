@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import {
@@ -81,7 +81,7 @@ it("reuses complete actor context with the worker's byte bounds, anchors and rol
           type: "custom_message",
           id: "runtime-context",
           parentId: "model-snapshot",
-          customType: "aurotrone.runtime-context",
+          customType: "max.runtime-context",
           content: "Current synthetic runtime facts",
           display: false,
         },

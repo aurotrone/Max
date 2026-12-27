@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } fr
 import * as launchd from "../daemon/launchd-runtime.js";
 import { describeCompatibleGatewayCli } from "./doctor-maintenance-gateway-cli.js";
 
-const argv = ["node", "aurotrone.mjs", "--log-level", "debug", "doctor", "--fix", "--yes"];
+const argv = ["node", "max.mjs", "--log-level", "debug", "doctor", "--fix", "--yes"];
 
 describe("Doctor's newer-schema refusal on macOS", () => {
   let root: string;
@@ -18,10 +18,10 @@ describe("Doctor's newer-schema refusal on macOS", () => {
 
   beforeEach(async () => {
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-gateway-cli-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-gateway-cli-")),
     );
     const stateDir = path.join(root, "profile");
-    const database = path.join(stateDir, "state", "aurotrone.sqlite");
+    const database = path.join(stateDir, "state", "max.sqlite");
     await fs.mkdir(path.dirname(database), { recursive: true });
     {
       using db = new DatabaseSync(database);
@@ -29,22 +29,22 @@ describe("Doctor's newer-schema refusal on macOS", () => {
     }
     env = {
       HOME: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_PROFILE: "test-cli",
+      MAX_HOME: root,
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_PROFILE: "test-cli",
     };
     programArguments = [
       "/opt/gateway/bin/node",
       "--max-old-space-size=4096",
-      "/opt/gateway/My Install/aurotrone.mjs",
+      "/opt/gateway/My Install/max.mjs",
       "gateway",
       "run",
     ];
     serviceEnvironment = {
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-      AUROTRONE_PROFILE: "test-cli",
+      MAX_STATE_DIR: stateDir,
+      MAX_CONFIG_PATH: path.join(root, "max.json"),
+      MAX_PROFILE: "test-cli",
     };
     loaded = vi.spyOn(launchd, "readLoadedLaunchAgentState").mockResolvedValue({
       installed: true,
@@ -53,8 +53,8 @@ describe("Doctor's newer-schema refusal on macOS", () => {
       env: {},
       command: null,
       launchAgent: {
-        target: "gui/501/ai.aurotrone.test-cli",
-        sourcePath: path.join(root, "ai.aurotrone.test-cli.plist"),
+        target: "gui/501/ai.max.test-cli",
+        sourcePath: path.join(root, "ai.max.test-cli.plist"),
         program: programArguments[0]!,
         programArguments,
         environment: {},
@@ -73,12 +73,12 @@ describe("Doctor's newer-schema refusal on macOS", () => {
 
   it("names the running Gateway's CLI with the user's arguments", async () => {
     await expect(describeCompatibleGatewayCli(env, argv)).resolves.toBe(
-      "The local Gateway's CLI supports this database. Run: /opt/gateway/bin/node --max-old-space-size=4096 '/opt/gateway/My Install/aurotrone.mjs' --profile test-cli --log-level debug doctor --fix --yes",
+      "The local Gateway's CLI supports this database. Run: /opt/gateway/bin/node --max-old-space-size=4096 '/opt/gateway/My Install/max.mjs' --profile test-cli --log-level debug doctor --fix --yes",
     );
   });
 
   it("names nothing when the Gateway uses another profile", async () => {
-    serviceEnvironment.AUROTRONE_PROFILE = "other-profile";
+    serviceEnvironment.MAX_PROFILE = "other-profile";
     await expect(describeCompatibleGatewayCli(env, argv)).resolves.toBeUndefined();
   });
 

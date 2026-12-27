@@ -25,10 +25,10 @@ describe.skipIf(process.platform === "win32")("package-swap refusals", () => {
     ["untyped permissions", "global-install-failed"],
     ["untyped lease", "global-install-failed"],
   ] as const)("identifies %s without changing recovery evidence", async (failure, reason) => {
-    await withTestDir({ prefix: "aurotrone-refusal-report-" }, async (temporaryDir) => {
+    await withTestDir({ prefix: "max-refusal-report-" }, async (temporaryDir) => {
       const base = await fs.realpath(temporaryDir);
       const globalRoot = path.join(base, "prefix", "lib", "node_modules");
-      const packageRoot = path.join(globalRoot, "aurotrone");
+      const packageRoot = path.join(globalRoot, "max");
       const privateFile = path.join(base, "private-customer.example");
       await writePackageRoot(packageRoot, "1.0.0");
       await fs.writeFile(privateFile, "retained evidence", { mode: 0o600 });
@@ -40,7 +40,7 @@ describe.skipIf(process.platform === "win32")("package-swap refusals", () => {
         ...createNpmUpdateOptions(globalRoot),
         runStep: async ({ name, argv, cwd }) => {
           const prefix = stagedNpmPrefix(argv);
-          await writePackageRoot(path.join(prefix, "lib", "node_modules", "aurotrone"), "2.0.0");
+          await writePackageRoot(path.join(prefix, "lib", "node_modules", "max"), "2.0.0");
           return packageUpdateStepResult({ name, argv, cwd });
         },
         onTransaction: () => {

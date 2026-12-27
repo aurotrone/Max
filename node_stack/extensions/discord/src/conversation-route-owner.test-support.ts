@@ -1,4 +1,4 @@
-import { inspectConversationBindingAsync } from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import { inspectConversationBindingAsync } from "max/plugin-sdk/conversation-binding-inspection-runtime";
 import { prepareDiscordConversationRouteOwnersAsync } from "./conversation-route-owner.js";
 
 export async function inspectDiscordConversationRouteOwner(

@@ -24,7 +24,7 @@ function catalog(allowed = true) {
   fixture.entries = [
     {
       name: "@fixture/recovery",
-      aurotrone: {
+      max: {
         plugin: { id: "official-demo" },
         install: { npmSpec: "@fixture/recovery", allowInvalidConfigRecovery: allowed },
       },
@@ -88,10 +88,10 @@ it.each([
   ["file:", true],
 ] as const)("uses local recovery metadata through %s", (prefix, allowed) => {
   catalog();
-  const dir = tempDirs.make("aurotrone-local-recovery-");
+  const dir = tempDirs.make("max-local-recovery-");
   for (const [name, value] of Object.entries({
-    "package.json": { aurotrone: { install: { allowInvalidConfigRecovery: allowed } } },
-    "aurotrone.plugin.json": { id: "local-demo", configSchema: { type: "object" } },
+    "package.json": { max: { install: { allowInvalidConfigRecovery: allowed } } },
+    "max.plugin.json": { id: "local-demo", configSchema: { type: "object" } },
   })) {
     fs.writeFileSync(path.join(dir, name), JSON.stringify(value));
   }
@@ -125,10 +125,10 @@ it.skipIf(process.platform === "win32")(
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(
       path.join(dir, "package.json"),
-      JSON.stringify({ aurotrone: { install: { allowInvalidConfigRecovery: true } } }),
+      JSON.stringify({ max: { install: { allowInvalidConfigRecovery: true } } }),
     );
     fs.writeFileSync(
-      path.join(dir, "aurotrone.plugin.json"),
+      path.join(dir, "max.plugin.json"),
       JSON.stringify({ id: "local-demo", configSchema: { type: "object" } }),
     );
     const cwd = vi.spyOn(process, "cwd").mockReturnValue(root);

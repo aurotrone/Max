@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type { DiscordLivePolicyReader } from "./live-policy.js";
 import type {
   DiscordBuildInboundContext,
@@ -9,7 +9,7 @@ import type { ThreadBindingManager } from "./thread-bindings.js";
 
 export type DiscordCommandArgContext = {
   readPolicy?: DiscordLivePolicyReader;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   discordConfig: DiscordConfig;
   accountId: string;
   sessionPrefix: string;

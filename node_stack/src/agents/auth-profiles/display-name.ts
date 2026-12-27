@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { continueAuthProfileAuthorizationForDisplayName } from "./authorization-lifetime.js";
 import { normalizeAuthProfileCredential } from "./credential-normalize.js";
@@ -19,7 +19,7 @@ function isExternallyOwned(profileId: string, credential: AuthProfileCredential)
 }
 
 export function resolveAuthProfileDisplayNameTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   store: RuntimeAuthProfileStore;
   agentDir: string;
   profileId: string;

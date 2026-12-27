@@ -48,7 +48,7 @@ export function scopeControlUiHost(
         try {
           dispose();
         } catch (error) {
-          console.error("[aurotrone] plugin UI cleanup failed", error);
+          console.error("[max] plugin UI cleanup failed", error);
         }
       }
       disposers.clear();

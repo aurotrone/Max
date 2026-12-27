@@ -5,12 +5,12 @@
 ## Run it
 
 1. Build the Debug app (`mobilebuildmcp simulator build`). The probe exists only in DEBUG builds.
-2. One-time profile, Gateway stopped: `pnpm ios:behavior --setup` writes the `ios-ux` profile (loopback port 19061, token auth, model `mock-openai/gpt-5.6-luna`). It never touches `ios-sim` or `~/.aurotrone`.
+2. One-time profile, Gateway stopped: `pnpm ios:behavior --setup` writes the `ios-ux` profile (loopback port 19061, token auth, model `mock-openai/gpt-5.6-luna`). It never touches `ios-sim` or `~/.max`.
 3. Start two long-running services, the mock first. Wait for it to print its URL before starting the Gateway: `run-node` rebuilds `dist` when it is stale (any new commit), and a Gateway started during that rebuild exits with "Installation replaced".
 
    ```sh
-   AUROTRONE_BUILD_PRIVATE_QA=1 AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 node scripts/run-node.mjs qa mock-openai --port 44180
-   node aurotrone.mjs --profile ios-ux gateway --bind loopback
+   MAX_BUILD_PRIVATE_QA=1 MAX_ENABLE_PRIVATE_QA_CLI=1 node scripts/run-node.mjs qa mock-openai --port 44180
+   node max.mjs --profile ios-ux gateway --bind loopback
    ```
 
 4. `pnpm ios:behavior` pairs a fresh simulator through onboarding, runs every case three times, then deletes the simulator and prints a table. `--cases stream-turn,keyboard` and `--samples 1` narrow a run; `IOS_SIM=<udid>` reuses a simulator already paired with `ios-ux`.
@@ -66,11 +66,11 @@ Use realistic fixtures. `UXAGENT steps=<n> chunks=<n> interval=<ms>` makes the m
 
 `--sessions <key>[,<key>…]` uses existing chats wherever a case needs history, instead of seeding mock turns; samples take them in turn. To judge real conversations, copy a real profile's state to a scratch profile, point `--profile` and the paired simulator at it, and pass its long chats. Keep those copies and their screenshots out of git.
 
-No harness case covers the [sidebar session switch reported on a physical iPhone](https://github.com/aurotrone/aurotrone/issues/191478) yet. A blank caused by failed fixture tool calls is not evidence of that bug. Count `switch-session` as coverage only when it reproduces the blank on an affected build with working progress card calls.
+No harness case covers the [sidebar session switch reported on a physical iPhone](https://github.com/max/Max/issues/191478) yet. A blank caused by failed fixture tool calls is not evidence of that bug. Count `switch-session` as coverage only when it reproduces the blank on an affected build with working progress card calls.
 
 ## How it works
 
-- `ChatBehaviorProbe.swift` (AurotroneChatUI) runs only with `--aurotrone-behavior-probe` in a DEBUG build. It writes `Library/Caches/behavior-probe.jsonl` in the app container: each frame where something moved (window-space top and bottom of every tagged row, the live bubble and the composer), mounts, scroll phases, bubble body evaluations, and `send` / `keyboard-show` / `keyboard-hide` marks. "End in view" compares row bottoms with the composer top, not scroll metrics: `LazyVStack` content height is an estimate.
+- `ChatBehaviorProbe.swift` (MaxChatUI) runs only with `--max-behavior-probe` in a DEBUG build. It writes `Library/Caches/behavior-probe.jsonl` in the app container: each frame where something moved (window-space top and bottom of every tagged row, the live bubble and the composer), mounts, scroll phases, bubble body evaluations, and `send` / `keyboard-show` / `keyboard-hide` marks. "End in view" compares row bottoms with the composer top, not scroll metrics: `LazyVStack` content height is an estimate.
 - When a reply finishes, its final row replaces the live bubble; for one frame both exist and the outgoing bubble sits far below. The grader reads the final row as the bubble's continuation and ignores the outgoing one.
 - Motion is read on edges the reader can see: a row's top when it is on screen before and after, else its bottom. A reply taller than the screen can change height above the fold without the visible text moving. A teleport is a move of both edges by more than 400 pt, so a jump counts even when the row lands from off screen. A row off screen in both frames does not count: the latest turn is laid out eagerly, so its rows stay mounted above the fold and shift when a height below them changes.
 - In the iOS transcript `List`, the probe reports cell layouts that never reach the screen while a reply grows: a row moves 5–60 pt, then returns or unmounts within about 250 ms, while the recording shows the reply still. So `stream-turn` gates on the recording, and probe drift is reported only. Before trusting a new probe motion number, check the per-sample video (`<case>-<n>.mp4`). Decode native frames with `-fps_mode passthrough`, because resampling to a fixed rate drops short frames.

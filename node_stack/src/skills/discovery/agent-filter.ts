@@ -1,5 +1,5 @@
 import { resolveAgentEntry } from "../../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { normalizeSkillFilter } from "./filter.js";
 
 type AgentSkillsLimits = {
@@ -7,7 +7,7 @@ type AgentSkillsLimits = {
 };
 
 export function resolveEffectiveAgentSkillFilter(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId: string | undefined,
 ): string[] | undefined {
   if (!cfg) {
@@ -21,7 +21,7 @@ export function resolveEffectiveAgentSkillFilter(
 }
 
 export function resolveEffectiveAgentSkillsLimits(
-  cfg: AurotroneConfig | undefined,
+  cfg: MaxConfig | undefined,
   agentId: string | undefined,
 ): AgentSkillsLimits | undefined {
   if (!cfg || !agentId) {

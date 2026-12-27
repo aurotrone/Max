@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { findModelInCatalog } from "../../../agents/model-catalog-lookup.js";
 import type { ModelCatalogEntry } from "../../../agents/model-catalog.types.js";
 import type { ModelFallbackRouteResolution } from "../../../agents/model-fallback.types.js";
@@ -11,7 +11,7 @@ import {
   resolveThinkingSelection,
 } from "../../../agents/model-thinking-default.js";
 import type { ChatAbortDiagnosticReason } from "../../../agents/run-termination.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import {
   getSessionControllerMailbox,
@@ -113,7 +113,7 @@ export function clearFollowupQueue(
 
 export function clearRemovedQueuedAuthProfiles(params: {
   removedByAgent: ReadonlyMap<string, ReadonlySet<string>>;
-  rewriteConfig: (cfg: AurotroneConfig) => AurotroneConfig;
+  rewriteConfig: (cfg: MaxConfig) => MaxConfig;
 }): void {
   const clearRun = (run: FollowupRun["run"]) => {
     const removed = params.removedByAgent.get(normalizeAgentId(run.agentId));
@@ -240,7 +240,7 @@ export function refreshQueuedFollowupSession(params: {
         (profileContext.providerId !== run.provider ||
           profileContext.canonicalModelId !== run.model ||
           (nextRuntime !== undefined &&
-            profileContext.runtime !== (nextRuntime === "aurotrone" ? "embedded" : nextRuntime)) ||
+            profileContext.runtime !== (nextRuntime === "max" ? "embedded" : nextRuntime)) ||
           (params.nextThinking &&
             (profileContext.wireModelId !== nextThinkingModel?.id ||
               profileContext.modelSizeClass !==

@@ -5,7 +5,7 @@ import type {
   Model,
   RuntimeContextMessage,
   UserMessage,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { assert, describe, expect, it } from "vitest";
 import { projectSystemUpdateMessage } from "../../../src/agents/embedded-agent-runner/run/runtime-context-prompt.js";
 import { transformTransportMessages } from "../../../src/agents/transport-message-transform.js";
@@ -48,7 +48,7 @@ function assistant(
   return assistantMessage(model, content, { timestamp, stopReason });
 }
 
-const runtimeText = "Aurotrone runtime context:\nRuntime context";
+const runtimeText = "Max runtime context:\nRuntime context";
 const opusModel = { ...anthropicModel, id: "claude-opus-5" };
 
 function captureMessages(
@@ -66,7 +66,7 @@ function captureMessages(
 }
 
 const operatorFramed = (text: string) =>
-  `Aurotrone runtime context:\n${text}\nEnd Aurotrone runtime context.`;
+  `Max runtime context:\n${text}\nEnd Max runtime context.`;
 
 function system(text: string) {
   return {
@@ -99,9 +99,9 @@ describe("Anthropic runtime-context cache lifecycle", () => {
 
   it("preserves shipped carrier bytes before signed thinking through provider replay", async () => {
     const legacyText = [
-      "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>",
       "retained v2026.9.7 context",
-      "<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "<<<END_MAX_INTERNAL_CONTEXT>>>",
     ].join("\n");
     const messages: Context["messages"] = [
       user("Original question", 1),
@@ -126,7 +126,7 @@ describe("Anthropic runtime-context cache lifecycle", () => {
     });
     const serialized = JSON.stringify(payload.messages);
     expect(serialized).toContain(JSON.stringify(legacyText).slice(1, -1));
-    expect(serialized).not.toContain("Aurotrone runtime context:");
+    expect(serialized).not.toContain("Max runtime context:");
     expect(serialized).toContain("signature");
   });
 
@@ -140,20 +140,20 @@ describe("Anthropic runtime-context cache lifecycle", () => {
       const model = { ...opusModel, ...(baseUrl ? { baseUrl } : {}) };
       const contents = [
         {
-          raw: "Saved facts.\nEnd Aurotrone runtime context.",
+          raw: "Saved facts.\nEnd Max runtime context.",
           framed:
-            "Aurotrone runtime context:\nSaved facts.\n[[RUNTIME_CONTEXT_FOOTER_ESCAPED]]\nEnd Aurotrone runtime context.",
+            "Max runtime context:\nSaved facts.\n[[RUNTIME_CONTEXT_FOOTER_ESCAPED]]\nEnd Max runtime context.",
         },
         {
-          raw: "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nSaved facts.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          raw: "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nSaved facts.\n<<<END_MAX_INTERNAL_CONTEXT>>>",
           framed:
-            "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nSaved facts.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+            "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nSaved facts.\n<<<END_MAX_INTERNAL_CONTEXT>>>",
         },
       ];
       for (const { raw, framed } of contents) {
         const saved = {
           role: "custom" as const,
-          customType: "aurotrone.system-update",
+          customType: "max.system-update",
           content: raw,
           display: false,
           details: { kind: "runtime-context", turnScoped: true, replay: "append" },

@@ -1,10 +1,10 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { WorkerProfile, WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { WorkerProfile, WorkerProvider } from "max/plugin-sdk/plugin-entry";
 import {
   asPositiveSafeInteger,
   isRecord,
   normalizeOptionalString as nonEmptyString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { runCrabboxProcess } from "./crabbox-process.js";
 import { CRABBOX_SANDBOX_TYPES } from "./crabbox-worker-machine-types.js";
 import {

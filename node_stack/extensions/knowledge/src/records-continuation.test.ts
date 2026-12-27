@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { FeatureOutput } from "aurotrone/plugin-sdk/feature-contract";
-import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
+import type { FeatureOutput } from "max/plugin-sdk/feature-contract";
+import type { MaxPluginToolFactory } from "max/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import type { contract } from "./contract.js";
 import plugin from "./index.js";
@@ -11,11 +11,11 @@ import { sessionActions, storeFixture, toolContext, useTestTempDirs } from "./te
 const dirs = useTestTempDirs();
 
 it("registered inventory follows every returned offset through a large filtered store", async () => {
-  const factories = new Map<string, AurotronePluginToolFactory>();
+  const factories = new Map<string, MaxPluginToolFactory>();
   const f = await storeFixture(dirs.make("records-continuation-"), {
     extra: {
       ...sessionActions(),
-      registerTool(factory: AurotronePluginToolFactory, options: { name: string }) {
+      registerTool(factory: MaxPluginToolFactory, options: { name: string }) {
         factories.set(options.name, factory);
       },
     },

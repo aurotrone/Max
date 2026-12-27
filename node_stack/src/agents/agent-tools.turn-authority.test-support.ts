@@ -10,7 +10,7 @@ export async function expectOwnerGated(tools: readonly GateableTool[], ...names:
     await expectGated(
       tools,
       name,
-      `Aurotrone did not run ${name}. It needs the Gateway owner's authority`,
+      `Max did not run ${name}. It needs the Gateway owner's authority`,
     );
   }
 }

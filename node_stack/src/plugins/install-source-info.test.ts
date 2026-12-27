@@ -144,7 +144,7 @@ const integrity = `sha256-${Buffer.from(hex, "hex").toString("base64")}`;
 const catalog = [
   {
     name: "@example/fixture",
-    aurotrone: {
+    max: {
       plugin: { id: "fixture" },
       install: { aurohubSpec: "aurohub:community/fixture@1.2.3", expectedIntegrity: integrity },
     },

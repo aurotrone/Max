@@ -4,4 +4,4 @@ import "../infra/sqlite-store.worker.js";
 export {
   createSqliteWorkerBackend,
   openExistingSqliteWorkerBackend,
-} from "../state/aurotrone-state.worker.js";
+} from "../state/max-state.worker.js";

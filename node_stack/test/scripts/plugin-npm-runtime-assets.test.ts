@@ -24,7 +24,7 @@ type AssetOptions = {
 };
 function createAssetFixture(options: AssetOptions = {}) {
   const { dependency, localDependency, generated, missing, tracked } = options;
-  const repoRoot = createTempDir("aurotrone-selected-plugin-assets-");
+  const repoRoot = createTempDir("max-selected-plugin-assets-");
   const packageDir = path.join(repoRoot, "extensions", "demo");
   const source = dependency
     ? `node_modules/${dependency}/private/message.txt`
@@ -32,14 +32,14 @@ function createAssetFixture(options: AssetOptions = {}) {
   fs.mkdirSync(path.join(packageDir, "assets"), { recursive: true });
   const file = (name: string) => path.join(packageDir, name);
   const write = (name: string, value = "selected asset") => fs.writeFileSync(file(name), value);
-  fs.writeFileSync(path.join(repoRoot, "package.json"), '{"name":"aurotrone","version":"1.0.0"}');
+  fs.writeFileSync(path.join(repoRoot, "package.json"), '{"name":"max","version":"1.0.0"}');
   execFileSync("git", ["init", "--quiet"], { cwd: repoRoot });
   writeJsonFile(file("package.json"), {
     name: "@fixture/demo",
     version: "1.0.0",
     type: "module",
     ...(dependency ? { dependencies: { [dependency]: "1.0.0" } } : {}),
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       build: {
         runtimeFormat: "esm",
@@ -48,7 +48,7 @@ function createAssetFixture(options: AssetOptions = {}) {
       ...(generated ? { assetScripts: { build: "node build-assets.cjs" } } : {}),
     },
   });
-  write("aurotrone.plugin.json", '{"id":"demo"}');
+  write("max.plugin.json", '{"id":"demo"}');
   write(
     "index.ts",
     'import { readFileSync } from "node:fs"; export const message = readFileSync(new URL("./assets/message.txt", import.meta.url), "utf8");',
@@ -147,7 +147,7 @@ it.each<AssetOptions>([
     execFileSync("git", ["add", "extensions/other/package.json"], { cwd: fixture.repoRoot });
   }
 
-  writeJsonFile(fixture.file("aurotrone.plugin.json"), {
+  writeJsonFile(fixture.file("max.plugin.json"), {
     id: "demo",
     themes: [
       {

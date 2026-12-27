@@ -35,9 +35,9 @@ import {
 } from "../../test-helpers/plugins-e2e-fixtures.test-support.ts";
 const chromiumExecutablePath = resolvePlaywrightChromiumExecutablePath(chromium.executablePath());
 const chromiumAvailable = canRunPlaywrightChromium(chromiumExecutablePath);
-const allowMissingChromium = process.env.AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
+const allowMissingChromium = process.env.MAX_UI_E2E_ALLOW_MISSING_CHROMIUM === "1";
 const describeControlUiE2e = chromiumAvailable || !allowMissingChromium ? describe : describe.skip;
-const updateScreenshots = process.env.AUROTRONE_UPDATE_E2E_SCREENSHOTS === "1";
+const updateScreenshots = process.env.MAX_UPDATE_E2E_SCREENSHOTS === "1";
 const artifacts = new WeakMap<Page, string>();
 const mobileViewport = { height: 852, width: 393 };
 const desktopViewport = { height: 1000, width: 1440 };
@@ -59,7 +59,7 @@ const pluginMethods = [
 const workboardDisabled = {
   id: "workboard",
   name: "Workboard",
-  packageName: "@aurotrone/workboard",
+  packageName: "@max/workboard",
   description: "Dashboard workboard for agent-owned issues and sessions.",
   version: "2026.7.9",
   kind: ["productivity"],
@@ -90,7 +90,7 @@ const lobsterPlugin = {
   state: "not-installed",
   featured: true,
   order: 50,
-  install: { source: "aurohub", packageName: "@aurotrone/lobster" },
+  install: { source: "aurohub", packageName: "@max/lobster" },
 } satisfies PluginCatalogItem;
 
 const remoteIconPlugin = {
@@ -105,7 +105,7 @@ const remoteIconPlugin = {
   featured: true,
   order: 60,
   hasIcon: true,
-  install: { source: "aurohub", packageName: "@aurotrone/firecrawl" },
+  install: { source: "aurohub", packageName: "@max/firecrawl" },
 } satisfies PluginCatalogItem;
 
 const calendarPlugin = {
@@ -126,7 +126,7 @@ const calendarPlugin = {
 const telegramPlugin = {
   id: "telegram",
   name: "Telegram",
-  packageName: "@aurotrone/telegram",
+  packageName: "@max/telegram",
   description: "Chat with your agent from Telegram groups and direct messages.",
   version: "1.4.0",
   kind: ["channel"],
@@ -178,7 +178,7 @@ const installResult = {
 
 const installPolicyWarning = {
   installPolicyCode: "install_policy_warning_acknowledgement_required",
-  targetName: "@aurotrone/lobster",
+  targetName: "@max/lobster",
   targetType: "plugin",
   requestMode: "install",
   reason: "AuroScan found issues to review.",
@@ -252,7 +252,7 @@ const lobsterInspection = {
     installed: false,
     enabled: false,
   },
-  source: { kind: "npm", packageName: "@aurotrone/lobster" },
+  source: { kind: "npm", packageName: "@max/lobster" },
 } satisfies PluginsInspectResult;
 
 const calendarInspection = {
@@ -271,11 +271,11 @@ const matrixDetail = {
   detail: {
     origin: "aurohub",
     packageName: "matrix",
-    author: { handle: "aurotrone", displayName: "Aurotrone" },
+    author: { handle: "max", displayName: "Max" },
     topics: ["Matrix", "Messaging"],
     createdAt: 1_760_000_000_000,
     updatedAt: 1_780_000_000_000,
-    readme: "# Matrix\n\nConnect Aurotrone to Matrix rooms and direct messages.",
+    readme: "# Matrix\n\nConnect Max to Matrix rooms and direct messages.",
     compatibility: {
       minGatewayVersion: ">=2026.5.1",
       pluginApiRange: ">=2026.5.1",
@@ -308,7 +308,7 @@ const matrixDetail = {
     verification: {
       tier: "source-linked",
       summary: "Validated package structure and linked release source.",
-      sourceRepo: "aurotrone/aurotrone",
+      sourceRepo: "max/Max",
       sourceCommit: "abc123",
       sourcePath: "extensions/matrix",
       scanStatus: "clean",
@@ -316,7 +316,7 @@ const matrixDetail = {
     security: {
       status: "clean",
       verdict: "benign",
-      auditUrl: "https://aurohub.ai/aurotrone/plugins/matrix/security-audit",
+      auditUrl: "https://aurohub.ai/max/plugins/matrix/security-audit",
       summary: "Capabilities match the stated purpose.",
       guidance: "Review the access token before enabling.",
       checkedAt: 1_780_000_000_000,
@@ -353,7 +353,7 @@ const matrixNeedsSetup = {
   id: "matrix",
   name: "Matrix",
   packageName: "matrix",
-  description: "Connect Aurotrone to Matrix rooms and direct messages.",
+  description: "Connect Max to Matrix rooms and direct messages.",
   version: "2.1.0",
   kind: ["channel"],
   origin: "global",
@@ -417,7 +417,7 @@ const localOnlyDetail = {
   plugin: localOnlyDiscoveryPlugin,
   detail: {
     origin: "local",
-    packageName: "@aurotrone/local-calendar",
+    packageName: "@max/local-calendar",
     topics: [],
     configuration: [],
     mcpServers: [],
@@ -429,7 +429,7 @@ const localOnlyDetail = {
 const localCalendarDisabled = {
   id: "local-calendar",
   name: "Local Calendar",
-  packageName: "@aurotrone/local-calendar",
+  packageName: "@max/local-calendar",
   description: "Coordinate work using the included calendar plugin.",
   version: "1.0.0",
   kind: ["productivity"],
@@ -460,7 +460,7 @@ function configSnapshot(isWorkboardEnabled: boolean) {
     config,
     hash: isWorkboardEnabled ? "plugins-config-enabled" : "plugins-config-disabled",
     issues: [],
-    path: "/tmp/aurotrone-e2e/aurotrone.json",
+    path: "/tmp/max-e2e/max.json",
     raw: JSON.stringify(config, null, 2),
     resolved: config,
     sourceConfig: config,
@@ -680,7 +680,7 @@ export async function setupPluginPage(
 export async function setupPluginsE2e(): Promise<void> {
   if (!chromiumAvailable) {
     throw new Error(
-      `Playwright Chromium is not installed at ${chromiumExecutablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+      `Playwright Chromium is not installed at ${chromiumExecutablePath}. Run \`pnpm --dir ui exec playwright install chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
     );
   }
   server = await startControlUiE2eServer();

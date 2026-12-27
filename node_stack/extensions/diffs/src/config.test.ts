@@ -2,13 +2,13 @@ import fs from "node:fs";
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
 import { expect, it } from "vitest";
 import { diffsPluginConfigSchema, resolveDiffsPluginDefaults } from "./config.js";
 import { buildViewerUrl, normalizeViewerBaseUrl } from "./url.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../max.plugin.json", import.meta.url), "utf8"),
 ) as { configSchema: JsonSchemaObject };
 function parseData(value: unknown) {
   const parsed = diffsPluginConfigSchema.safeParse!(value);
@@ -43,8 +43,8 @@ it("keeps the runtime json schema in sync with the manifest config schema", () =
 
 it.each([
   ["javascript:alert(1)", "must use http or https"],
-  ["https://example.com/aurotrone?x=1", "must not include query/hash"],
-  ["https://example.com/aurotrone#frag", "must not include query/hash"],
+  ["https://example.com/max?x=1", "must not include query/hash"],
+  ["https://example.com/max#frag", "must not include query/hash"],
 ])("rejects invalid viewer base %s at both schema surfaces", (viewerBaseUrl, message) => {
   const value = { viewerBaseUrl };
   expect(validate(value)).toBe(false);
@@ -58,15 +58,15 @@ it.each([
 });
 
 it("preserves defaults and security for direct safeParse callers", () => {
-  expect(validate({ viewerBaseUrl: "https://example.com/aurotrone/" })).toBe(true);
+  expect(validate({ viewerBaseUrl: "https://example.com/max/" })).toBe(true);
   expect(
     parseData({
-      viewerBaseUrl: "https://example.com/aurotrone/",
+      viewerBaseUrl: "https://example.com/max/",
       defaults: { theme: "light", ttlSeconds: 21_600 },
       security: { allowRemoteViewer: true },
     }),
   ).toMatchObject({
-    viewerBaseUrl: "https://example.com/aurotrone",
+    viewerBaseUrl: "https://example.com/max",
     security: { allowRemoteViewer: true },
     defaults: {
       fontFamily: "Fira Code",

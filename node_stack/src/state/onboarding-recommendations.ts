@@ -9,10 +9,10 @@ import {
   type UpdatePendingOnboardingRecommendationsParams,
   type ClearPendingOnboardingRecommendationsParams,
 } from "./onboarding-recommendations.contract.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "./aurotrone-state-worker-store.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { executeMaxStateWorker } from "./max-state-worker-store.js";
 
 export type {
   OnboardingRecommendationMatch,
@@ -21,14 +21,14 @@ export type {
 
 export function createOnboardingRecommendationsStore(params: {
   workspaceDir: string;
-  database?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+  database?: Pick<MaxStateDatabaseOptions, "path" | "env">;
 }) {
   const { workspaceKey } = resolveWorkspaceStateIdentity(params.workspaceDir);
   const configKey = `${ONBOARDING_RECOMMENDATIONS_STATE_KEY_PREFIX}${workspaceKey}`;
   const database = params.database ?? {};
   return {
     read: async (): Promise<OnboardingRecommendationsRecord | null> => {
-      const result = await executeExistingAurotroneStateRead(database, {
+      const result = await executeExistingMaxStateRead(database, {
         type: "onboardingRecommendations.read",
         configKey,
       });
@@ -39,37 +39,37 @@ export function createOnboardingRecommendationsStore(params: {
     },
     writeOffer: (offer: WriteOnboardingRecommendationsOfferParams) => {
       const captured = prepareOnboardingRecommendationOffer(offer);
-      const context = captureAurotroneStateWorkerContext(database);
-      return executeAurotroneStateWorker(context, {
+      const context = captureMaxStateWorkerContext(database);
+      return executeMaxStateWorker(context, {
         type: "onboardingRecommendations.writeOffer",
         input: { workspaceKey, params: captured },
       });
     },
     acknowledge: (options: AcknowledgeOnboardingRecommendationsParams = {}) => {
-      const context = captureAurotroneStateWorkerContext(database);
+      const context = captureMaxStateWorkerContext(database);
       const captured = { ...options, nowMs: options.nowMs ?? Date.now() };
-      return executeAurotroneStateWorker(context, {
+      return executeMaxStateWorker(context, {
         type: "onboardingRecommendations.acknowledge",
         input: { workspaceKey, params: captured },
       });
     },
     updatePending: (options: UpdatePendingOnboardingRecommendationsParams) => {
       const captured = prepareOnboardingRecommendationPending(options);
-      const context = captureAurotroneStateWorkerContext(database);
-      return executeAurotroneStateWorker(context, {
+      const context = captureMaxStateWorkerContext(database);
+      return executeMaxStateWorker(context, {
         type: "onboardingRecommendations.updatePending",
         input: { workspaceKey, params: captured },
       });
     },
     clearPending: (options: ClearPendingOnboardingRecommendationsParams) => {
-      const context = captureAurotroneStateWorkerContext(database);
-      return executeAurotroneStateWorker(context, {
+      const context = captureMaxStateWorkerContext(database);
+      return executeMaxStateWorker(context, {
         type: "onboardingRecommendations.clearPending",
         input: { workspaceKey, params: options },
       });
     },
     clear: () => {
-      return executeAurotroneStateWorker(captureAurotroneStateWorkerContext(database), {
+      return executeMaxStateWorker(captureMaxStateWorkerContext(database), {
         type: "onboardingRecommendations.clear",
         input: { workspaceKey },
       });

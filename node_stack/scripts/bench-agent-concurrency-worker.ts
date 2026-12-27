@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type { SubagentRunRecord } from "../src/agents/subagents/registry/subagent-registry.types.js";
 import { listDirectoryTreeStrictSync } from "../src/infra/directory-walk.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../src/state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../src/state/max-state-db.generated.js";
 import {
   WORKER_RESULT_SENTINEL,
   type WorkerResult,
@@ -106,13 +106,13 @@ async function drainSpawnSampleActiveWork(
 async function resetRuntime(persist: boolean): Promise<void> {
   const [subagents, stateDb, agentDb] = await Promise.all([
     import("../src/agents/subagents/registry/subagent-registry.test-helpers.js"),
-    import("../src/state/aurotrone-state-db.js"),
-    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/max-state-db.js"),
+    import("../src/state/max-agent-db.js"),
   ]);
   await subagents.resetSubagentRegistryForTests({ persist });
   await Promise.all([
-    stateDb.closeAurotroneStateDatabaseAsync(),
-    agentDb.closeAurotroneAgentDatabasesAsync(),
+    stateDb.closeMaxStateDatabaseAsync(),
+    agentDb.closeMaxAgentDatabasesAsync(),
   ]);
 }
 
@@ -177,14 +177,14 @@ function createTerminalWaitBarrier() {
   };
 }
 
-type BenchmarkStateDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
+type BenchmarkStateDatabase = Pick<MaxStateKyselyDatabase, "subagent_runs">;
 
 async function readDurableRows() {
   const [{ executeSqliteQuerySync, getNodeSqliteKysely }, stateDb] = await Promise.all([
     import("../src/infra/kysely-sync.js"),
-    import("../src/state/aurotrone-state-db.js"),
+    import("../src/state/max-state-db.js"),
   ]);
-  const database = stateDb.openAurotroneStateDatabase();
+  const database = stateDb.openMaxStateDatabase();
   const db = getNodeSqliteKysely<BenchmarkStateDatabase>(database.db);
   return {
     path: database.path,
@@ -659,12 +659,12 @@ async function runScenario(
 
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-concurrency-worker-"));
-  const previousStateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-agent-concurrency-worker-"));
+  const previousStateDir = process.env.MAX_STATE_DIR;
   const previousNodeEnv = process.env.NODE_ENV;
   let result: WorkerResult | undefined;
   let failure: unknown;
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  process.env.MAX_STATE_DIR = stateDir;
   process.env.NODE_ENV = "test";
   let registryRuntime: BenchmarkRegistryRuntime | undefined;
   try {
@@ -706,9 +706,9 @@ async function main(): Promise<void> {
         failure ??= error;
       }
       if (previousStateDir === undefined) {
-        delete process.env.AUROTRONE_STATE_DIR;
+        delete process.env.MAX_STATE_DIR;
       } else {
-        process.env.AUROTRONE_STATE_DIR = previousStateDir;
+        process.env.MAX_STATE_DIR = previousStateDir;
       }
       if (previousNodeEnv === undefined) {
         delete process.env.NODE_ENV;

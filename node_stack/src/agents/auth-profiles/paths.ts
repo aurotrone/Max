@@ -2,7 +2,7 @@ import path from "node:path";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { resolveUserPath } from "../../utils.js";
 import { resolveSharedAuthStoreOwnershipAsync } from "./path-resolve.async.js";
 import { resolveOAuthRefreshLockPath, resolveSharedAuthStorePath } from "./path-resolve.js";
@@ -39,7 +39,7 @@ export function resolveAuthStorePathForDisplay(agentDir?: string): string {
   });
   prepareSharedAuthStoreOwnershipForNative();
   const localPath = agentDir
-    ? path.join(resolveUserPath(agentDir), "aurotrone-agent.sqlite")
+    ? path.join(resolveUserPath(agentDir), "max-agent.sqlite")
     : undefined;
   const selected = selectLocalDisplayPath(
     localPath,
@@ -53,9 +53,9 @@ export async function resolveAuthStorePathForDisplayAsync(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<string> {
   const capturedEnv = cloneEnvWithPlatformSemantics(env);
-  capturedEnv.AUROTRONE_STATE_DIR = resolveStateDir(capturedEnv);
+  capturedEnv.MAX_STATE_DIR = resolveStateDir(capturedEnv);
   const localPath = agentDir
-    ? path.join(resolveUserPath(agentDir, capturedEnv), "aurotrone-agent.sqlite")
+    ? path.join(resolveUserPath(agentDir, capturedEnv), "max-agent.sqlite")
     : undefined;
   const local = localPath
     ? await prepareAgentAuthProfileRowsRead({
@@ -72,7 +72,7 @@ export async function resolveAuthStorePathForDisplayAsync(
       }
       if (selected === undefined) {
         await resolveSharedAuthStoreOwnershipAsync(
-          captureAurotroneStateWorkerContext({ env: capturedEnv }),
+          captureMaxStateWorkerContext({ env: capturedEnv }),
         );
         selected = resolveSharedAuthStorePath(capturedEnv);
       }

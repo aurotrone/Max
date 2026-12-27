@@ -2,8 +2,8 @@ import { createServer } from "node:http";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import { disposeAllSessionMcpRuntimes } from "./agent-bundle-mcp-manager-api.js";
@@ -49,7 +49,7 @@ it.each([
 ] as const)(
   "scopes %s failures to their owner across sessions",
   async (_label, status, code, message, disabled, reason) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "aurorouter-failover",
         env: { AUROROUTER_API_KEY: undefined, OPENAI_API_KEY: undefined },
@@ -99,15 +99,15 @@ it.each([
         try {
           const model = "aurorouter/anthropic/claude-fixture";
           const fallback = "aurorouter/openai/gpt-fixture";
-          const cfg: AurotroneConfig = {
+          const cfg: MaxConfig = {
             agents: {
               entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
               defaults: {
                 skipBootstrap: true,
                 model: { primary: model, fallbacks: [fallback] },
                 models: {
-                  [model]: { agentRuntime: { id: "aurotrone" } },
-                  [fallback]: { agentRuntime: { id: "aurotrone" } },
+                  [model]: { agentRuntime: { id: "max" } },
+                  [fallback]: { agentRuntime: { id: "max" } },
                 },
               },
             },
@@ -116,7 +116,7 @@ it.each([
                 aurorouter: {
                   baseUrl: `http://127.0.0.1:${server.claim.port}/v1`,
                   apiKey: "synthetic-router-key",
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   api: "anthropic-messages",
                   models: [
                     { id: "anthropic/claude-fixture", api: "anthropic-messages" as const },

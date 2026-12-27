@@ -1,20 +1,20 @@
-import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import { streamSimple } from "max/plugin-sdk/llm";
 import type {
   ProviderThinkingProfile,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { buildOpenAICompatibleLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   resolveMergedModelProviderConfig,
   type ProviderCatalogContext,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
 import {
   normalizeOpenAICompatibleReasoningReplay,
   streamWithPayloadPatch,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { buildBasetenDecisionProvider } from "./decision-provider.js";
 import { BASETEN_DEEPSEEK_V41_FLASH_DEFAULT_THINKING_LEVEL } from "./model-profiles/deepseek-v4-1-flash.generated.js";
 import {
@@ -24,7 +24,7 @@ import {
   basetenChatTemplateProfile,
 } from "./models.js";
 import { applyBasetenSetupConfig } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { buildStaticBasetenProvider } from "./provider-catalog.js";
 import {
   BASETEN_FLASH_MODEL_ID,
@@ -189,7 +189,7 @@ export default defineSingleProviderPluginEntry({
           ctx.modelProfileDefaultThinkingLevel === "off" &&
           ctx.thinkingLevelMap?.off === null
         ) &&
-        ctx.agentRuntime === "aurotrone" &&
+        ctx.agentRuntime === "max" &&
         (ctx.api === undefined || ctx.api === null || ctx.api === "openai-completions") &&
         basetenProfileClass(ctx.provider, ctx.modelId, ctx.params?.canonicalModelId)
       ) {

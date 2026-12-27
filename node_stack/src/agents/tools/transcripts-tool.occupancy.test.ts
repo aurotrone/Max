@@ -4,12 +4,12 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { captureStdout } from "../../cli/program/program.test-helpers.js";
 import { registerTranscriptsCli } from "../../cli/program/register.transcripts.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sendAuthorizationRequest } from "../../gateway/server-methods.authorization.test-support.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { prepareUserProfileCatalogForTest } from "../../test-utils/user-profile-catalog.js";
 import { createTranscriptsAutoStartService } from "../../transcripts/auto-start.js";
 import { activeSessions } from "../../transcripts/capture-startup.js";
@@ -85,7 +85,7 @@ function harness() {
     channelId: "voice",
     whenOccupied: true,
   };
-  const service = (entries: AutoStarts = [entry], config: AurotroneConfig = {}) =>
+  const service = (entries: AutoStarts = [entry], config: MaxConfig = {}) =>
     f.service(entries, config);
   const run = (callback: (service: Service) => Promise<void>, instance = service()) =>
     f.scope(async () => {
@@ -102,7 +102,7 @@ function harness() {
     expect(activeSessions.get(request.session.sessionId)?.phase).toBe("active");
     return request;
   };
-  const tool = (agentId = "main", config: AurotroneConfig = {}) =>
+  const tool = (agentId = "main", config: MaxConfig = {}) =>
     f.tool({ config, agentId, caller: { kind: "operator", source: "local" } });
   return {
     ...f,
@@ -142,8 +142,8 @@ it("does not reopen a newest legacy capture or fall back to older generated hist
     await h.store.writeSession(session);
     await h.store.appendUtteranceForSession(session, { text: "Archived speech" });
   }
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await h.run(async (service) => {
     await service.start().settled;
     h.watches[0]!.onOccupied();
@@ -182,7 +182,7 @@ async function expectResumedMeetingReaders(original: TranscriptSessionDescriptor
 
   const cli = (...args: string[]) =>
     captureStdout(async () => {
-      const program = new Command().name("aurotrone");
+      const program = new Command().name("max");
       registerTranscriptsCli(program);
       await program.parseAsync(["transcripts", ...args], { from: "user" });
     });
@@ -202,7 +202,7 @@ it.each(["agent reassignment", "gateway restart"] as const)(
   async (change) => {
     const reassigned = change === "agent reassignment";
     const h = harness();
-    const configFor = (agentId: string): AurotroneConfig => ({
+    const configFor = (agentId: string): MaxConfig => ({
       agents: { entries: { "agent-a": {}, "agent-b": {} } },
       bindings: [{ agentId, match: { channel: "room", peer: { kind: "channel", id: "voice" } } }],
     });
@@ -224,8 +224,8 @@ it.each(["agent reassignment", "gateway restart"] as const)(
         const saved = await h.store.readSession(sessionId);
         if (!reassigned) {
           await vi.advanceTimersByTimeAsync(60_000);
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
         }
         const second = reassigned
           ? h.service([h.entry], configFor("agent-b"))

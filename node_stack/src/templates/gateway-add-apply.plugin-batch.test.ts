@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateLifecyclePlanResult } from "../../packages/gateway-protocol/src/schema/templates.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { createInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import * as leaseAcquisition from "../state/max-state-lease-acquisition.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { StatelessTemplateAddOptions } from "./add-stateless.js";
 import type { AuroHubTemplateTrust } from "./aurohub-source.js";
@@ -42,7 +42,7 @@ vi.mock("./add-stateless.js", () => ({ applyTemplateAddPlanStateless: mocks.appl
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -92,7 +92,7 @@ const projection = {
   configuredAccess,
   readiness: { ready: true, requirements: [] },
 } as unknown as TemplateLifecyclePlanResult;
-const config: AurotroneConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
+const config: MaxConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -114,10 +114,10 @@ beforeEach(() => {
 async function fixture() {
   const root = dirs.make("gateway-template-add-plugin-batch-");
   const env = {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  await fs.writeFile(env.MAX_CONFIG_PATH, JSON.stringify(config));
   const index = createInstalledPluginIndex({
     plugins: [],
     installRecords: { fixture: { source: "path", installPath: root, version: "1" } },
@@ -132,9 +132,9 @@ describe("Gateway Template Add activation policy", () => {
     await withEnvAsync(env, async () => {
       let pluginLeaseAcquisitions = 0;
       let migrationCommitted = false;
-      const acquire = leaseAcquisition.acquireAurotroneStateLease;
+      const acquire = leaseAcquisition.acquireMaxStateLease;
       const acquireSpy = vi
-        .spyOn(leaseAcquisition, "acquireAurotroneStateLease")
+        .spyOn(leaseAcquisition, "acquireMaxStateLease")
         .mockImplementation(async (params) => {
           if (params.label.includes("plugin lifecycle lease") && ++pluginLeaseAcquisitions === 2) {
             await recordDeferredPluginMigrations({
@@ -143,14 +143,14 @@ describe("Gateway Template Add activation policy", () => {
                 {
                   pluginId: "legacy-fixture",
                   reason: "Legacy config awaits plugin migration",
-                  command: "aurotrone doctor --fix",
+                  command: "max doctor --fix",
                   configPaths: [["legacyFixture"]],
                   validationExcludedPaths: [["legacyFixture"]],
                 },
               ],
             });
             await fs.writeFile(
-              env.AUROTRONE_CONFIG_PATH,
+              env.MAX_CONFIG_PATH,
               JSON.stringify({ ...config, legacyFixture: { value: "retained" } }),
             );
             migrationCommitted = true;
@@ -169,7 +169,7 @@ describe("Gateway Template Add activation policy", () => {
           ]);
           await options.prepareEffect?.();
           expect(options.getCurrentConfig?.()).toBeDefined();
-          expect(JSON.parse(await fs.readFile(env.AUROTRONE_CONFIG_PATH, "utf8"))).toMatchObject({
+          expect(JSON.parse(await fs.readFile(env.MAX_CONFIG_PATH, "utf8"))).toMatchObject({
             legacyFixture: { value: "retained" },
           });
           return {
@@ -183,10 +183,10 @@ describe("Gateway Template Add activation policy", () => {
       );
       try {
         const result = await applyTemplateAddForGateway({
-          source: { packageName: "@aurotrone/workflow-operator", version: "1.0.0" },
+          source: { packageName: "@max/workflow-operator", version: "1.0.0" },
           planIntegrity: projection.planIntegrity,
           getPlanningContext: async () => ({ config, sourceMcpServers: {} }),
-          policyConfig: { configPath: env.AUROTRONE_CONFIG_PATH, env },
+          policyConfig: { configPath: env.MAX_CONFIG_PATH, env },
           assertCurrent() {},
           reloadPlugins: async (_targets, options) => {
             options?.commitGuard?.();
@@ -227,14 +227,14 @@ describe("Gateway Template Add activation policy", () => {
       );
       await expect(
         applyTemplateAddForGateway({
-          source: { packageName: "@aurotrone/workflow-operator", version: "1.0.0" },
+          source: { packageName: "@max/workflow-operator", version: "1.0.0" },
           planIntegrity: projection.planIntegrity,
           getPlanningContext: async () => ({ config, sourceMcpServers: {} }),
-          policyConfig: { configPath: env.AUROTRONE_CONFIG_PATH, env },
+          policyConfig: { configPath: env.MAX_CONFIG_PATH, env },
           assertCurrent() {},
           reloadPlugins: async (_targets, options) => {
             await fs.writeFile(
-              env.AUROTRONE_CONFIG_PATH,
+              env.MAX_CONFIG_PATH,
               JSON.stringify({ ...config, plugins: { entries: { fixture: { enabled: false } } } }),
             );
             options?.commitGuard?.();

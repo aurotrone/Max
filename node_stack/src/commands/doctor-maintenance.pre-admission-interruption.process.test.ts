@@ -64,7 +64,7 @@ it.skipIf(process.platform === "win32").for([
         run: () => withCliProcessScope(() => withCliCommandCleanup(false, async cleanup => {
           try {
             await cleanup.pluginResources.run(() =>
-              program.parseAsync(["node", "aurotrone", "doctor", "--fix", "--non-interactive"]));
+              program.parseAsync(["node", "max", "doctor", "--fix", "--non-interactive"]));
           } finally {
             await closeCliResources(cleanup);
             await cleanup.pluginResources.release();
@@ -78,11 +78,11 @@ it.skipIf(process.platform === "win32").for([
           ...process.env,
           HOME: home,
           USERPROFILE: home,
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: path.join(home, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-          AUROTRONE_UPDATE_RUN_ID: undefined,
+          MAX_HOME: home,
+          MAX_STATE_DIR: path.join(home, "state"),
+          MAX_CONFIG_PATH: path.join(home, "max.json"),
+          MAX_UPDATE_IN_PROGRESS: undefined,
+          MAX_UPDATE_RUN_ID: undefined,
           VITEST: undefined,
           VITEST_POOL_ID: undefined,
           VITEST_WORKER_ID: undefined,

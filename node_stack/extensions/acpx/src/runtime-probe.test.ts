@@ -1,10 +1,10 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AcpRuntimeTurnResult } from "../runtime-api.js";
 import { renderAgentCommand, type AcpxAgentCommand } from "./command-line.js";
 import {
-  AUROTRONE_ACPX_LEASE_ID_ARG,
-  AUROTRONE_GATEWAY_INSTANCE_ID_ARG,
+  MAX_ACPX_LEASE_ID_ARG,
+  MAX_GATEWAY_INSTANCE_ID_ARG,
   readAcpxProcessLeaseIdentity,
 } from "./process-lease.js";
 import type { AcpxProcessSystemFixture } from "./process-reaper.test-support.js";
@@ -24,7 +24,7 @@ function makeProbeRuntime(
   leases: ReturnType<typeof makeLeaseStore>,
   cleanup?: AcpxProcessSystemFixture,
   command: AcpxAgentCommand = CODEX_ACP_WRAPPER_COMMAND,
-  wrapperRoot = "/tmp/aurotrone/acpx",
+  wrapperRoot = "/tmp/max/acpx",
 ) {
   return makeLeasedRuntime(makeEmptySessionStore(), leases, cleanup, command, wrapperRoot);
 }
@@ -51,9 +51,9 @@ describe("AcpxRuntime diagnostic probes", () => {
       },
       [
         String.raw`C:\Program Files\node.exe`,
-        String.raw`C:\Aurotrone State\acpx\codex-acp-wrapper.mjs`,
+        String.raw`C:\Max State\acpx\codex-acp-wrapper.mjs`,
       ],
-      String.raw`C:\Aurotrone State\acpx`,
+      String.raw`C:\Max State\acpx`,
     );
     let launchedCommand = "";
     probe.mockImplementation(async () => {
@@ -66,8 +66,8 @@ describe("AcpxRuntime diagnostic probes", () => {
     await runtime.doctor();
 
     expect(events).toEqual(["lease-saved", "probe-entered", "process-inspected"]);
-    expect(launchedCommand).toContain(AUROTRONE_ACPX_LEASE_ID_ARG);
-    expect(launchedCommand).toContain(`${AUROTRONE_GATEWAY_INSTANCE_ID_ARG} gateway-test`);
+    expect(launchedCommand).toContain(MAX_ACPX_LEASE_ID_ARG);
+    expect(launchedCommand).toContain(`${MAX_GATEWAY_INSTANCE_ID_ARG} gateway-test`);
     expect(Array.from(leaseStore.leases.values())).toEqual([
       expect.objectContaining({ rootPid: 0, state: "open" }),
     ]);
@@ -184,8 +184,8 @@ describe("AcpxRuntime diagnostic probes", () => {
       leaseId: "lease-live",
       gatewayInstanceId: "gateway-test",
       sessionKey: "agent:codex:acp:live",
-      wrapperRoot: "/tmp/aurotrone/acpx",
-      wrapperPath: "/tmp/aurotrone/acpx/codex-acp-wrapper.mjs",
+      wrapperRoot: "/tmp/max/acpx",
+      wrapperPath: "/tmp/max/acpx/codex-acp-wrapper.mjs",
       rootPid: 700,
       commandHash: "hash-live",
       startedAt: 1,
@@ -245,7 +245,7 @@ describe("AcpxRuntime diagnostic probes", () => {
     probe.mockImplementation(async () => {
       await observeLaunch(runtime);
       const command = runtimeCommand(runtime);
-      expect(command).toContain(AUROTRONE_ACPX_LEASE_ID_ARG);
+      expect(command).toContain(MAX_ACPX_LEASE_ID_ARG);
       throw new Error("probe launch state unknown");
     });
 
@@ -255,7 +255,7 @@ describe("AcpxRuntime diagnostic probes", () => {
       expect.objectContaining({
         gatewayInstanceId: "gateway-test",
         rootPid: 0,
-        sessionKey: "aurotrone:acpx:probe",
+        sessionKey: "max:acpx:probe",
         state: "open",
       }),
     ]);

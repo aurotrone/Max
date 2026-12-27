@@ -7,7 +7,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { chromium, type JSHandle, type Page } from "playwright";
 import { acquireGatewayE2ePortBlock } from "../src/gateway/test-helpers.listener.ts";
 import { createRedactingStreamWriter } from "../src/logging/redacting-stream.ts";
@@ -358,12 +358,12 @@ function presetButton(page: Page, name: "7d" | "30d") {
 }
 
 async function selectAgent(page: Page) {
-  const control = page.locator(".sessions-hub-header .agent-scope-control aurotrone-agent-select");
+  const control = page.locator(".sessions-hub-header .agent-scope-control max-agent-select");
   await control.getByRole("button", { name: "Agent" }).click();
   await page.getByText("Research", { exact: true }).filter({ visible: true }).last().click();
   await page.waitForFunction((agent) => {
     const picker = document.querySelector(
-      ".sessions-hub-header .agent-scope-control aurotrone-agent-select",
+      ".sessions-hub-header .agent-scope-control max-agent-select",
     ) as HTMLElement & { value?: string };
     return picker?.value === agent;
   }, USAGE_AGENT);
@@ -572,7 +572,7 @@ async function compareLocked(base: string, head: string | undefined, outParent: 
     const token = randomUUID();
     const port = claim.port;
     const origin = "http://127.0.0.1:" + port;
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     const results: Array<Record<string, unknown>> = [];
     const started = Promise.withResolvers<ChildProcess>();
     const abort = new AbortController();
@@ -652,17 +652,17 @@ async function compareLocked(base: string, head: string | undefined, outParent: 
         env: createGatewayBenchEnv(home, configPath, {
           startupTrace: false,
           caseEnv: {
-            AUROTRONE_STATE_DIR: stateDir,
+            MAX_STATE_DIR: stateDir,
             NODE_DISABLE_COMPILE_CACHE: "1",
             TZ: "UTC",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-            AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-            AUROTRONE_SKIP_CANVAS_HOST: "1",
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
-            AUROTRONE_USAGE_BENCH_COUNT_READS: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+            MAX_SKIP_CANVAS_HOST: "1",
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_SKIP_GMAIL_WATCHER: "1",
+            MAX_SKIP_PROVIDERS: "1",
+            MAX_USAGE_BENCH_COUNT_READS: "1",
           },
         }),
         signal: abort.signal,
@@ -725,7 +725,7 @@ async function compareLocked(base: string, head: string | undefined, outParent: 
         ({ key, value }) => {
           sessionStorage.setItem(key, value);
           localStorage.setItem(
-            "aurotrone:control-ui:community-invite:v3",
+            "max:control-ui:community-invite:v3",
             JSON.stringify({ dismissedAtMs: Date.now() }),
           );
         },

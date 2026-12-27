@@ -1,5 +1,5 @@
-import type { AcpSessionUpdateTag } from "@aurotrone/acp-core/runtime/types";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { AcpSessionUpdateTag } from "@max/acp-core/runtime/types";
+import type { MaxConfig } from "../../config/types.max.js";
 
 const ACP_TAG_VISIBILITY_DEFAULTS = {
   agent_message_chunk: true,
@@ -26,7 +26,7 @@ export type AcpProjectionSettings = {
   tagVisibility: Partial<Record<AcpSessionUpdateTag, boolean>>;
 };
 
-export function resolveAcpProjectionSettings(cfg: AurotroneConfig): AcpProjectionSettings {
+export function resolveAcpProjectionSettings(cfg: MaxConfig): AcpProjectionSettings {
   const stream = cfg.acp?.stream;
   return {
     deliveryMode: stream?.deliveryMode === "live" ? "live" : "final_only",

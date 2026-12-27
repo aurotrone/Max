@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import {
   resolveDateTimestampMs,
   resolveTimestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { listAgentIds } from "../../agents/agent-scope.js";
 import {
   captureSessionEventTargetForHost,
@@ -14,7 +14,7 @@ import { assertChannelEnabled } from "../../channels/account-config-enabled.js";
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import type { CliDeps } from "../../cli/deps.types.js";
 import { getRuntimeConfig } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { admitEventOccurrence } from "../../cron/event-occurrence-admission.js";
 import type {
   CronAgentAdmissionDisposition,
@@ -144,7 +144,7 @@ function createSessionKeyedHookDispatchQueue() {
 }
 
 async function validateHookAgentDeliveryAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   value: HookAgentDispatchPayload;
 }): Promise<HookAgentDispatchPayload> {
   if (params.value.delivery.mode !== "announce" || params.value.delivery.channel === "last") {
@@ -411,7 +411,7 @@ export function createGatewayHookDispatcher(params: {
         });
       }
     };
-    let dispatchCfg: AurotroneConfig;
+    let dispatchCfg: MaxConfig;
     try {
       dispatchCfg = getRuntimeConfig();
     } catch (err) {

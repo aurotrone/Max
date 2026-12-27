@@ -46,10 +46,10 @@ export async function buildBundleFixture(
   const archiveEntries = ["github-exec-launcher.mjs", "worker.mjs", "workspace-rsync-receiver.mjs"];
   if (options.packageShell) {
     await fs.mkdir(path.join(source, "dist"));
-    await write("aurotrone.mjs", "#!/usr/bin/env node\n", 0o700);
-    await write("package.json", '{"name":"aurotrone"}\n');
+    await write("max.mjs", "#!/usr/bin/env node\n", 0o700);
+    await write("package.json", '{"name":"max"}\n');
     await write("dist/worker.js", "export {};\n");
-    archiveEntries.push("dist/worker.js", "aurotrone.mjs", "package.json");
+    archiveEntries.push("dist/worker.js", "max.mjs", "package.json");
   }
   const manifest = await readWorkerBundleDirectoryManifest({
     root: source,
@@ -65,7 +65,7 @@ export async function buildBundleFixture(
     input: {
       gatewayNamespace: "gateway-test",
       ...(options.bundlePrewarm ? { bundlePrewarm: options.bundlePrewarm } : {}),
-      build: { bundleHash, aurotroneVersion: "2026.8.1", protocolFeatures: [] },
+      build: { bundleHash, maxVersion: "2026.8.1", protocolFeatures: [] },
       archive: { token: "A".repeat(43), sha256, bytes: archive.byteLength },
     },
   };

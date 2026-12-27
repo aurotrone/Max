@@ -14,11 +14,11 @@ const BASELINE_CHUNKS = {
   "project-registry-D_ymI9b-.mjs":
     "89ba1a94f0238ff7e5c9ca7d4b42bc2dcb7c666c042c67a3fb79a44a832713f5",
   "kysely-sync-CrjZjQJR.mjs": "529a18c25ace3d1e8d40a630f5ffb30857aa0684d54ae39f4f2518424ceae13b",
-  "aurotrone-state-db-DoQEJuhr.mjs":
+  "max-state-db-DoQEJuhr.mjs":
     "d3a52e65d0bca8993cbb6d48ae5d51e475e3aced8c7b9e15da77733f4fc8abcf",
-  "aurotrone-state-db-m8z7pMTn.mjs":
+  "max-state-db-m8z7pMTn.mjs":
     "0efee81689942591023d3d68bc67cdab21a86c38bafc7bb275f03d4d62d3ce10",
-  "aurotrone-state-db-cache-BXmHZWzx.mjs":
+  "max-state-db-cache-BXmHZWzx.mjs":
     "6e8c7fe9bb935220a23b2193b0132f2e3686b64941aebd233493464fb06a72a1",
 };
 const STAGES = new Set([
@@ -45,10 +45,10 @@ function context() {
     assert(value && path.isAbsolute(value), `${key} must be an isolated absolute path`);
     return fs.realpathSync(value);
   };
-  const root = required("AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT");
-  const artifacts = required("AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
-  const stateDir = required("AUROTRONE_STATE_DIR");
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const root = required("MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT");
+  const artifacts = required("MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT");
+  const stateDir = required("MAX_STATE_DIR");
+  const configPath = process.env.MAX_CONFIG_PATH;
   assert(
     configPath && childOf(stateDir, path.resolve(configPath)),
     "Config must belong to the scenario state",
@@ -65,7 +65,7 @@ function context() {
     stateDir,
     configPath,
     tempRoots,
-    databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
+    databasePath: path.join(stateDir, "state", "max.sqlite"),
     manifestPath: path.join(artifacts, "projects-inventory.json"),
   };
 }
@@ -124,11 +124,11 @@ async function artifactPreservingReader(ctx, stage, packageRoot) {
     ),
   );
   assert.equal(
-    fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")),
+    fs.realpathSync(path.join(packageRoot, "max.mjs")),
     identity.cli,
     "Snapshot package differs from the verified installed CLI",
   );
-  const symbol = "withExistingAurotroneStateDatabaseArtifactPreservingReadOnly";
+  const symbol = "withExistingMaxStateDatabaseArtifactPreservingReadOnly";
   const { createNativeTypeScriptParser } = await import("../../../lib/native-typescript.mts");
   const parser = createNativeTypeScriptParser({ cwd: packageRoot });
   let binding;
@@ -136,7 +136,7 @@ async function artifactPreservingReader(ctx, stage, packageRoot) {
     binding = await resolveWorkerCellFunctionBinding(
       identity,
       packageRoot,
-      "aurotrone-state-db-readonly",
+      "max-state-db-readonly",
       symbol,
       parser,
     );
@@ -219,7 +219,7 @@ async function seed(ctx, packageRoot) {
     "Seed requires the installed published package root",
   );
   const manifest = readJson(path.join(packageRoot, "package.json"));
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   assert.equal(manifest.version, "2026.9.4", "Fixture must be created by the published baseline");
   assert(!fs.existsSync(ctx.manifestPath), "Projects fixture was already seeded");
   for (const [file, expectedHash] of Object.entries(BASELINE_CHUNKS)) {
@@ -266,7 +266,7 @@ async function seed(ctx, packageRoot) {
     updated_at_ms: 1789430400000,
   };
   const load = (file) => import(pathToFileURL(path.join(packageRoot, "dist", file)).href);
-  const state = await load("aurotrone-state-db-m8z7pMTn.mjs");
+  const state = await load("max-state-db-m8z7pMTn.mjs");
   const { n: listProjectRegistry } = await load("project-registry-D_ymI9b-.mjs");
   const { i: getNodeSqliteKysely, n: executeSqliteQuerySync } = await load(
     "kysely-sync-CrjZjQJR.mjs",
@@ -280,7 +280,7 @@ async function seed(ctx, packageRoot) {
       "Expected only the configured workspace before fixture insertion",
     );
     assert.equal(initial[0].source, "workspace");
-    state.runAurotroneStateWriteTransaction(
+    state.runMaxStateWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(db, getNodeSqliteKysely(db).insertInto("projects").values(row));
       },
@@ -300,10 +300,10 @@ async function seed(ctx, packageRoot) {
     );
     assert.equal(inventory.find((project) => project.source === "workspace")?.repoRoot, workspace);
   } finally {
-    state.closeAurotroneStateDatabaseByPath(ctx.databasePath);
+    state.closeMaxStateDatabaseByPath(ctx.databasePath);
   }
   assert.equal(
-    state.isAurotroneStateDatabaseOpen(ctx.databasePath),
+    state.isMaxStateDatabaseOpen(ctx.databasePath),
     false,
     "Published fixture writer did not close",
   );

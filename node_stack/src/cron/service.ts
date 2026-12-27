@@ -7,17 +7,17 @@ import type {
 import { acceptsCronScriptPayload } from "./service/jobs.js";
 import type { CronListPageOptions } from "./service/list-page-types.js";
 import {
-  countAurotroneIdJobs,
-  matchesAurotroneIdJob,
-  type AurotroneIdScheduleLineage,
-} from "./service/aurotrone-id-impact.js";
+  countMaxIdJobs,
+  matchesMaxIdJob,
+  type MaxIdScheduleLineage,
+} from "./service/max-id-impact.js";
 import * as eventOps from "./service/ops-event.js";
 import * as lifecycleOps from "./service/ops-lifecycle.js";
 import * as mutationOps from "./service/ops-mutations.js";
 import * as readOps from "./service/ops-read.js";
 import * as runOps from "./service/ops-run.js";
 import * as streamOps from "./service/ops-stream.js";
-import { reauthorizeAurotroneIdJobs } from "./service/reauthorize-aurotrone-id.js";
+import { reauthorizeMaxIdJobs } from "./service/reauthorize-max-id.js";
 import type { OnExitRunOptions } from "./service/run-options.js";
 import {
   type CronAddOptions,
@@ -170,8 +170,8 @@ export class CronService implements CronServiceContract {
     return await mutationOps.removeAgentJobsTransactional(this.state, agentId, commit);
   }
 
-  async reauthorizeAurotroneIdJobs(jobs: CronReauthorization[], assertCurrent: () => void) {
-    return reauthorizeAurotroneIdJobs(this.state, jobs, assertCurrent);
+  async reauthorizeMaxIdJobs(jobs: CronReauthorization[], assertCurrent: () => void) {
+    return reauthorizeMaxIdJobs(this.state, jobs, assertCurrent);
   }
 
   async quiesceJobs(
@@ -230,11 +230,11 @@ export class CronService implements CronServiceContract {
     return this.state.deps.storeKey;
   }
 
-  async suspendAurotroneIdJobs(lineage: AurotroneIdScheduleLineage, assertCurrent: () => void) {
-    return await mutationOps.suspendAurotroneIdJobs(this.state, lineage, assertCurrent);
+  async suspendMaxIdJobs(lineage: MaxIdScheduleLineage, assertCurrent: () => void) {
+    return await mutationOps.suspendMaxIdJobs(this.state, lineage, assertCurrent);
   }
 
-  async stopAurotroneIdRuns(lineage: AurotroneIdScheduleLineage) {
+  async stopMaxIdRuns(lineage: MaxIdScheduleLineage) {
     const { stopWorkStartedBy } = await import("../gateway/chat-abort-stop-work.js");
     const { store, stopped } = this.state;
     if (!store || stopped || !hasCurrentCronStore(this.state)) {
@@ -245,15 +245,15 @@ export class CronService implements CronServiceContract {
     stopWorkStartedBy({
       stateIdentityKey: source.context.admission.identity.key,
       storeKey: source.storeKey,
-      scheduledJobs: store.jobs.filter((job) => matchesAurotroneIdJob(job, lineage) === true),
-      reason: "Aurotrone ID access removed.",
+      scheduledJobs: store.jobs.filter((job) => matchesMaxIdJob(job, lineage) === true),
+      reason: "Max ID access removed.",
     });
   }
 
-  openAuroIdResetImpact(lineage: AurotroneIdScheduleLineage) {
+  openAuroIdResetImpact(lineage: MaxIdScheduleLineage) {
     const { store, stopped } = this.state;
     return store && !stopped && hasCurrentCronStore(this.state)
-      ? countAurotroneIdJobs(store.jobs, lineage)
+      ? countMaxIdJobs(store.jobs, lineage)
       : null;
   }
 

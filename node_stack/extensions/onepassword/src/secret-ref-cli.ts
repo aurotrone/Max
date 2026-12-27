@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
 import {
   DEFAULT_SECRET_FILE_MAX_BYTES,
   tryReadSecretFileSync,
-} from "aurotrone/plugin-sdk/secret-file-runtime";
-import { createPluginSecretRefSetupCli } from "aurotrone/plugin-sdk/secret-ref-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/secret-file-runtime";
+import { createPluginSecretRefSetupCli } from "max/plugin-sdk/secret-ref-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { resolveTrustedOnePasswordCli } from "../onepassword-op-path.js";
 import { encodeOnePasswordSecretId } from "../onepassword-secret-id.js";
 
@@ -34,10 +34,10 @@ const onePasswordSecretRefSetupCli = createPluginSecretRefSetupCli({
   },
   normalizeSecretId: normalizeOnePasswordSecretId,
   defaultPlanPath: () =>
-    path.join(resolvePreferredAurotroneTmpDir(), `aurotrone-1password-secrets-${randomUUID()}.json`),
+    path.join(resolvePreferredMaxTmpDir(), `max-1password-secrets-${randomUUID()}.json`),
   beforeApplyCommands: [
-    "aurotrone plugins enable onepassword",
-    "aurotrone onepassword secretref status",
+    "max plugins enable onepassword",
+    "max onepassword secretref status",
   ],
 });
 
@@ -45,7 +45,7 @@ type CommandLike = Parameters<typeof onePasswordSecretRefSetupCli.registerSetupC
 
 type RegisterOnePasswordSecretRefCommandsParams = {
   command: CommandLike;
-  config: AurotroneConfig;
+  config: MaxConfig;
   tokenFile: string;
 };
 

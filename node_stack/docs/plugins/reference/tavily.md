@@ -7,15 +7,15 @@ title: "Tavily plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Adds agent-callable tools. Adds web search provider support.
 
 ## Distribution
 
-- Package: `@aurotrone/tavily-plugin`
-- Install route: npm or AuroHub: `@aurotrone/tavily-plugin`
+- Package: `@max/tavily-plugin`
+- Install route: npm or AuroHub: `@max/tavily-plugin`
 
 ## Surface
 

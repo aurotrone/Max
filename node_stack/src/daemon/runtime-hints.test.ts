@@ -10,15 +10,15 @@ describe("buildPlatformRuntimeLogHints", () => {
         platform: "darwin",
         env: {
           HOME: "/Users/test",
-          AUROTRONE_STATE_DIR: "/tmp/aurotrone-state",
-          AUROTRONE_LOG_PREFIX: "gateway",
+          MAX_STATE_DIR: "/tmp/max-state",
+          MAX_LOG_PREFIX: "gateway",
         },
-        systemdServiceName: "aurotrone-gateway",
-        windowsTaskName: "Aurotrone Gateway",
+        systemdServiceName: "max-gateway",
+        windowsTaskName: "Max Gateway",
       }),
     ).toEqual([
-      "Launchd stdout and stderr (if installed): /Users/test/Library/Logs/aurotrone/gateway.log",
-      "Restart attempts: /tmp/aurotrone-state/logs/gateway-restart.log",
+      "Launchd stdout and stderr (if installed): /Users/test/Library/Logs/max/gateway.log",
+      "Restart attempts: /tmp/max-state/logs/gateway-restart.log",
     ]);
   });
 
@@ -27,27 +27,27 @@ describe("buildPlatformRuntimeLogHints", () => {
       buildPlatformRuntimeLogHints({
         platform: "linux",
         env: {
-          AUROTRONE_STATE_DIR: "/tmp/aurotrone-state",
+          MAX_STATE_DIR: "/tmp/max-state",
         },
-        systemdServiceName: "aurotrone-gateway",
-        windowsTaskName: "Aurotrone Gateway",
+        systemdServiceName: "max-gateway",
+        windowsTaskName: "Max Gateway",
       }),
     ).toEqual([
-      "Logs: journalctl --user -u aurotrone-gateway.service -n 200 --no-pager",
-      "Restart attempts: /tmp/aurotrone-state/logs/gateway-restart.log",
+      "Logs: journalctl --user -u max-gateway.service -n 200 --no-pager",
+      "Restart attempts: /tmp/max-state/logs/gateway-restart.log",
     ]);
     expect(
       buildPlatformRuntimeLogHints({
         platform: "win32",
         env: {
-          AUROTRONE_STATE_DIR: "/tmp/aurotrone-state",
+          MAX_STATE_DIR: "/tmp/max-state",
         },
-        systemdServiceName: "aurotrone-gateway",
-        windowsTaskName: "Aurotrone Gateway",
+        systemdServiceName: "max-gateway",
+        windowsTaskName: "Max Gateway",
       }),
     ).toEqual([
-      'Logs: schtasks /Query /TN "Aurotrone Gateway" /V /FO LIST',
-      "Restart attempts: /tmp/aurotrone-state/logs/gateway-restart.log",
+      'Logs: schtasks /Query /TN "Max Gateway" /V /FO LIST',
+      "Restart attempts: /tmp/max-state/logs/gateway-restart.log",
     ]);
   });
 });
@@ -57,30 +57,30 @@ describe("buildPlatformServiceStartHints", () => {
     vi.stubGlobal("process", { ...process, platform: "darwin" });
     expect(
       buildPlatformServiceStartHints({
-        installHint: "aurotrone gateway install",
-        startCommand: "aurotrone gateway",
-        launchAgentPlistPath: "~/Library/LaunchAgents/com.aurotrone.gateway.plist",
-        systemdServiceName: "aurotrone-gateway",
-        windowsTaskName: "Aurotrone Gateway",
+        installHint: "max gateway install",
+        startCommand: "max gateway",
+        launchAgentPlistPath: "~/Library/LaunchAgents/com.max.gateway.plist",
+        systemdServiceName: "max-gateway",
+        windowsTaskName: "Max Gateway",
       }),
     ).toEqual([
-      "aurotrone gateway install",
-      "aurotrone gateway",
-      "launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.aurotrone.gateway.plist",
+      "max gateway install",
+      "max gateway",
+      "launchctl bootstrap gui/$UID ~/Library/LaunchAgents/com.max.gateway.plist",
     ]);
     vi.stubGlobal("process", { ...process, platform: "linux" });
     expect(
       buildPlatformServiceStartHints({
-        installHint: "aurotrone gateway install",
-        startCommand: "aurotrone gateway",
-        launchAgentPlistPath: "~/Library/LaunchAgents/com.aurotrone.gateway.plist",
-        systemdServiceName: "aurotrone-gateway",
-        windowsTaskName: "Aurotrone Gateway",
+        installHint: "max gateway install",
+        startCommand: "max gateway",
+        launchAgentPlistPath: "~/Library/LaunchAgents/com.max.gateway.plist",
+        systemdServiceName: "max-gateway",
+        windowsTaskName: "Max Gateway",
       }),
     ).toEqual([
-      "aurotrone gateway install",
-      "aurotrone gateway",
-      "systemctl --user start aurotrone-gateway.service",
+      "max gateway install",
+      "max gateway",
+      "systemctl --user start max-gateway.service",
     ]);
   });
 });

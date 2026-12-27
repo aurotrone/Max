@@ -59,7 +59,7 @@ export function createManagedHandoffMutationReader(
     db: HandoffDatabase,
     orphanCommand = false,
   ): boolean {
-    let marker = key.indexOf("/.aurotrone-update-child-");
+    let marker = key.indexOf("/.max-update-child-");
     while (marker >= 0) {
       const ancestorKey = key.slice(0, marker);
       const ancestor = row(db, ancestorKey);
@@ -73,12 +73,12 @@ export function createManagedHandoffMutationReader(
           return false;
         }
       }
-      marker = key.indexOf("/.aurotrone-update-child-", marker + 1);
+      marker = key.indexOf("/.max-update-child-", marker + 1);
     }
     return true;
   }
   function childAliases(key: string, db: HandoffDatabase): string[] {
-    const marker = "/.aurotrone-update-child-";
+    const marker = "/.max-update-child-";
     const index = key.lastIndexOf(marker);
     const childName = index < 0 ? "" : key.slice(index + marker.length);
     if (!/^[a-f0-9-]{36}-(?:lineage-[a-f0-9]{64}|command)$/.test(childName)) {

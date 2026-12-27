@@ -1,10 +1,10 @@
-import { createMigrationManualItem } from "aurotrone/plugin-sdk/migration";
-import type { MigrationItem } from "aurotrone/plugin-sdk/plugin-entry";
+import { createMigrationManualItem } from "max/plugin-sdk/migration";
+import type { MigrationItem } from "max/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   HERMES_TRANSPORTS,
   collectProviderModels,
@@ -218,7 +218,7 @@ export function providerManualItems(
         "transport",
         `${source}.transport`,
         `Hermes provider "${id}" uses unsupported transport "${transport}".`,
-        "Configure an equivalent Aurotrone provider plugin or API adapter manually.",
+        "Configure an equivalent Max provider plugin or API adapter manually.",
       );
     } else if (baseUrlConfig.unresolved) {
       add(
@@ -240,8 +240,8 @@ export function providerManualItems(
       add(
         "inline-key",
         `${source}.api_key`,
-        `Hermes provider "${id}" contains an inline API key that was not copied into Aurotrone config.`,
-        "Move the key to an environment variable or Aurotrone secret provider.",
+        `Hermes provider "${id}" contains an inline API key that was not copied into Max config.`,
+        "Move the key to an environment variable or Max secret provider.",
       );
     }
     if (headerConfig.blocked) {
@@ -271,7 +271,7 @@ export function providerManualItems(
       add(
         "extra-body",
         `${source}.extra_body`,
-        `Hermes provider "${id}" adds request body fields that Aurotrone cannot import generically.`,
+        `Hermes provider "${id}" adds request body fields that Max cannot import generically.`,
         "Configure an equivalent provider plugin or supported request option manually.",
       );
     }
@@ -281,7 +281,7 @@ export function providerManualItems(
         "key-env",
         `${source}.key_env`,
         `Hermes provider "${id}" references ${apiKeyEnv}, but that value was not present in the Hermes .env file.`,
-        "Configure an Aurotrone auth profile for this provider or expose the variable to the Aurotrone runtime.",
+        "Configure an Max auth profile for this provider or expose the variable to the Max runtime.",
       );
     }
   }

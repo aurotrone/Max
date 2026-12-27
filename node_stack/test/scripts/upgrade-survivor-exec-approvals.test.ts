@@ -14,22 +14,22 @@ function fixture(legacy = false) {
   const state = join(home, "state");
   const artifactRoot = join(home, "artifacts");
   const legacyPath = join(state, "exec-approvals.json");
-  const dbPath = join(state, "state", "aurotrone.sqlite");
+  const dbPath = join(state, "state", "max.sqlite");
   const env = {
     HOME: home,
     USERPROFILE: home,
-    AUROTRONE_HOME: home,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
-    AUROTRONE_TEST_WORKSPACE_DIR: join(home, "workspace"),
-    AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: legacy ? "legacy-operator-state" : "base",
-    AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifactRoot,
+    MAX_HOME: home,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: join(state, "max.json"),
+    MAX_TEST_WORKSPACE_DIR: join(home, "workspace"),
+    MAX_UPGRADE_SURVIVOR_SCENARIO: legacy ? "legacy-operator-state" : "base",
+    MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifactRoot,
   };
   const run = (command: string, stage = "survival") =>
     runProcess(
       process.execPath,
       [assertions, command],
-      { ...env, AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE: stage },
+      { ...env, MAX_UPGRADE_SURVIVOR_ASSERT_STAGE: stage },
       10_000,
     );
   const policy = {

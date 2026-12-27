@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { readProviderTextResponse } from "max/plugin-sdk/provider-http";
 import { z } from "zod";
 import { resolveQaConvexCredentialEnv } from "../../qa-credentials-bootstrap.runtime.js";
 import {
@@ -25,12 +25,12 @@ const DEFAULT_LEASE_TTL_MS = 20 * 60 * 1_000;
 const DEFAULT_CHUNKED_PAYLOAD_MAX_BYTES = 64 * 1024 * 1024;
 const DEFAULT_CHUNKED_PAYLOAD_MAX_CHUNKS = 4096;
 const CONVEX_BROKER_RESPONSE_MAX_BYTES = 1 * 1024 * 1024;
-const CHUNKED_PAYLOAD_MAX_BYTES_ENV = "AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_BYTES";
-const CHUNKED_PAYLOAD_MAX_CHUNKS_ENV = "AUROTRONE_QA_CREDENTIAL_PAYLOAD_MAX_CHUNKS";
+const CHUNKED_PAYLOAD_MAX_BYTES_ENV = "MAX_QA_CREDENTIAL_PAYLOAD_MAX_BYTES";
+const CHUNKED_PAYLOAD_MAX_CHUNKS_ENV = "MAX_QA_CREDENTIAL_PAYLOAD_MAX_CHUNKS";
 const RETRY_BACKOFF_MS = [500, 1_000, 2_000, 4_000, 5_000] as const;
 const HEARTBEAT_RETRY_DELAYS_MS = [1_000, 3_000, 5_000] as const;
 const RETRYABLE_ACQUIRE_CODES = new Set(["POOL_EXHAUSTED", "NO_CREDENTIAL_AVAILABLE"]);
-const CHUNKED_PAYLOAD_MARKER = "__aurotroneQaCredentialPayloadChunksV1";
+const CHUNKED_PAYLOAD_MARKER = "__maxQaCredentialPayloadChunksV1";
 
 const convexAcquireSuccessSchema = z.object({
   status: z.literal("ok"),
@@ -133,15 +133,15 @@ function normalizeQaCredentialRole(
 function resolveConvexAuthToken(env: NodeJS.ProcessEnv, role: QaCredentialRole): string {
   const token =
     role === "ci"
-      ? env.AUROTRONE_QA_CONVEX_SECRET_CI?.trim()
-      : env.AUROTRONE_QA_CONVEX_SECRET_MAINTAINER?.trim();
+      ? env.MAX_QA_CONVEX_SECRET_CI?.trim()
+      : env.MAX_QA_CONVEX_SECRET_MAINTAINER?.trim();
   if (token) {
     return token;
   }
   if (role === "ci") {
-    throw new Error("Missing AUROTRONE_QA_CONVEX_SECRET_CI for CI credential access.");
+    throw new Error("Missing MAX_QA_CONVEX_SECRET_CI for CI credential access.");
   }
-  throw new Error("Missing AUROTRONE_QA_CONVEX_SECRET_MAINTAINER for maintainer credential access.");
+  throw new Error("Missing MAX_QA_CONVEX_SECRET_MAINTAINER for maintainer credential access.");
 }
 
 function resolveConvexCredentialBrokerConfig(params: {
@@ -149,22 +149,22 @@ function resolveConvexCredentialBrokerConfig(params: {
   ownerId?: string;
   role: QaCredentialRole;
 }) {
-  const siteUrl = params.env.AUROTRONE_QA_CONVEX_SITE_URL?.trim();
+  const siteUrl = params.env.MAX_QA_CONVEX_SITE_URL?.trim();
   if (!siteUrl) {
-    throw new Error("Missing AUROTRONE_QA_CONVEX_SITE_URL for --credential-source convex.");
+    throw new Error("Missing MAX_QA_CONVEX_SITE_URL for --credential-source convex.");
   }
   const baseUrl = normalizeQaCredentialConvexSiteUrl({ raw: siteUrl, env: params.env });
   const endpointPrefix = normalizeQaCredentialEndpointPrefix({
-    value: params.env.AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX,
+    value: params.env.MAX_QA_CONVEX_ENDPOINT_PREFIX,
     fallback: QA_CREDENTIALS_DEFAULT_ENDPOINT_PREFIX,
     invalidAbsoluteMessage:
-      "AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX must be an absolute path like /qa-credentials/v1.",
+      "MAX_QA_CONVEX_ENDPOINT_PREFIX must be an absolute path like /qa-credentials/v1.",
     invalidSegmentsMessage:
-      "AUROTRONE_QA_CONVEX_ENDPOINT_PREFIX must not contain backslashes or .. path segments.",
+      "MAX_QA_CONVEX_ENDPOINT_PREFIX must not contain backslashes or .. path segments.",
   });
   const ownerId =
     params.ownerId?.trim() ||
-    params.env.AUROTRONE_QA_CREDENTIAL_OWNER_ID?.trim() ||
+    params.env.MAX_QA_CREDENTIAL_OWNER_ID?.trim() ||
     `qa-lab-${params.role}-${process.pid}-${randomUUID().slice(0, 8)}`;
   return {
     role: params.role,
@@ -172,22 +172,22 @@ function resolveConvexCredentialBrokerConfig(params: {
     authToken: resolveConvexAuthToken(params.env, params.role),
     leaseTtlMs: parsePositiveIntegerEnv(
       params.env,
-      "AUROTRONE_QA_CREDENTIAL_LEASE_TTL_MS",
+      "MAX_QA_CREDENTIAL_LEASE_TTL_MS",
       DEFAULT_LEASE_TTL_MS,
     ),
     heartbeatIntervalMs: parsePositiveIntegerEnv(
       params.env,
-      "AUROTRONE_QA_CREDENTIAL_HEARTBEAT_INTERVAL_MS",
+      "MAX_QA_CREDENTIAL_HEARTBEAT_INTERVAL_MS",
       DEFAULT_HEARTBEAT_INTERVAL_MS,
     ),
     acquireTimeoutMs: parsePositiveIntegerEnv(
       params.env,
-      "AUROTRONE_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS",
+      "MAX_QA_CREDENTIAL_ACQUIRE_TIMEOUT_MS",
       DEFAULT_ACQUIRE_TIMEOUT_MS,
     ),
     httpTimeoutMs: parsePositiveIntegerEnv(
       params.env,
-      "AUROTRONE_QA_CREDENTIAL_HTTP_TIMEOUT_MS",
+      "MAX_QA_CREDENTIAL_HTTP_TIMEOUT_MS",
       DEFAULT_HTTP_TIMEOUT_MS,
     ),
     payloadMaxBytes: parsePositiveIntegerEnv(
@@ -378,7 +378,7 @@ export async function acquireQaCredentialLease<TPayload>(
 ): Promise<QaCredentialLease<TPayload>> {
   let env = opts.env ?? process.env;
   opts.signal?.throwIfAborted();
-  const source = normalizeQaCredentialSource(opts.source ?? env.AUROTRONE_QA_CREDENTIAL_SOURCE);
+  const source = normalizeQaCredentialSource(opts.source ?? env.MAX_QA_CREDENTIAL_SOURCE);
   if (source === "env") {
     return {
       source: "env",
@@ -392,7 +392,7 @@ export async function acquireQaCredentialLease<TPayload>(
     };
   }
 
-  const role = normalizeQaCredentialRole(opts.role ?? env.AUROTRONE_QA_CREDENTIAL_ROLE, env);
+  const role = normalizeQaCredentialRole(opts.role ?? env.MAX_QA_CREDENTIAL_ROLE, env);
   if (role === "ci") {
     env = await resolveQaConvexCredentialEnv(env, opts);
   }

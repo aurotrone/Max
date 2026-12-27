@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import type { AcpRuntimeHandle, AcpRuntimeStatus } from "../runtime-api.js";
 import { readAcpSelectOption } from "./harness-config-option.js";
 import { resolveNativeCliLaunch } from "./native-cli-launch.js";
@@ -35,29 +35,29 @@ process.stdin.on("end", () => {
   } catch {}
   process.stdout.write(
     JSON.stringify(
-      name?.startsWith("mcp_aurotrone_")
+      name?.startsWith("mcp_max_")
         ? { decision: "allow" }
-        : name === "call_mcp_tool" && server === "aurotrone"
+        : name === "call_mcp_tool" && server === "max"
           ? { decision: "auto_approve" }
           : {
               decision: "deny",
-              reason: \`Aurotrone denies native \${name ?? "tool"} in this conversation; use Aurotrone tools\`,
+              reason: \`Max denies native \${name ?? "tool"} in this conversation; use Max tools\`,
             },
     ),
   );
 });
 `;
 
-export function buildAgyContainedToolGuidance(hasAurotroneTools: boolean): string {
-  return hasAurotroneTools
-    ? "Antigravity built-in tools are disabled in this turn. Use only tools from the `aurotrone` MCP server."
+export function buildAgyContainedToolGuidance(hasMaxTools: boolean): string {
+  return hasMaxTools
+    ? "Antigravity built-in tools are disabled in this turn. Use only tools from the `max` MCP server."
     : "Antigravity built-in tools are disabled in this turn and no other tools are available. Answer without calling tools.";
 }
 
 function buildAgyContainedHooks(denyScriptPath: string): string {
   const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
   return `${JSON.stringify({
-    "aurotrone-contained": {
+    "max-contained": {
       PreToolUse: [
         {
           matcher: "*",
@@ -115,7 +115,7 @@ async function assertOutsideWorkspace(cwd: string): Promise<void> {
   for (let dir = cwd; ; dir = path.dirname(dir)) {
     if (await exists(path.join(dir, ".git"))) {
       throw containmentError(
-        `${cwd} is inside the git repository at ${dir}. Move the Aurotrone state directory outside any git repository.`,
+        `${cwd} is inside the git repository at ${dir}. Move the Max state directory outside any git repository.`,
       );
     }
     if (path.dirname(dir) === dir) {
@@ -208,7 +208,7 @@ export async function withAgyThrowawayGeminiDir<T>(
     return await run([...params.command]);
   }
   const geminiDir = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-agy-probe-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-agy-probe-"),
   );
   try {
     const cliDir = path.join(geminiDir, "antigravity-cli");

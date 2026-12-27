@@ -4,12 +4,12 @@ import {
   resolveSessionTranscriptsDirForAgent,
   resolveSessionStorePathCore,
 } from "../config/sessions/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type RuntimeDirLabel = "Sessions dir" | "Session store dir" | "OAuth dir";
 
 export function resolveSessionRuntimeDirectories(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   homedir: () => string,
 ): Map<string, RuntimeDirLabel> {

@@ -6,16 +6,16 @@ import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-message-fixtures.js";
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  inspectAurotroneAgentDatabaseOwner,
-  listAurotroneRegisteredAgentDatabases,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  inspectMaxAgentDatabaseOwner,
+  listMaxRegisteredAgentDatabases,
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -47,7 +47,7 @@ const create = (
   value: SessionEntry,
   options?: Parameters<typeof createSessionEntryWithTranscript>[2],
 ) => createSessionEntryWithTranscript(scope, () => ({ ok: true, entry: value }), options);
-function expectEmpty(...states: AurotroneTestState[]) {
+function expectEmpty(...states: MaxTestState[]) {
   for (const state of states) {
     expect.soft(listDirectoryTreeStrictSync(state.stateDir)).toEqual([]);
   }
@@ -83,13 +83,13 @@ afterEach(async () => {
   for (const options of memoryOwners.splice(0)) {
     memorySessionActorOwners.closeDatabase(options);
   }
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   await explicit.cleanup();
   await ambient.cleanup();
 });
 
-let ambient: AurotroneTestState;
-let explicit: AurotroneTestState;
+let ambient: MaxTestState;
+let explicit: MaxTestState;
 const agentId = "secondary";
 const key = "agent:secondary:dashboard:incognito-fresh-session";
 const scopeFor = (env: NodeJS.ProcessEnv | undefined, keyValue = key, storePath?: string) => ({
@@ -100,8 +100,8 @@ const scopeFor = (env: NodeJS.ProcessEnv | undefined, keyValue = key, storePath?
 });
 
 beforeEach(async () => {
-  ambient = await createAurotroneTestState({ prefix: "session-creation-env-ambient-" });
-  explicit = await createAurotroneTestState({
+  ambient = await createMaxTestState({ prefix: "session-creation-env-ambient-" });
+  explicit = await createMaxTestState({
     prefix: "session-creation-env-explicit-",
     applyEnv: false,
   });
@@ -113,7 +113,7 @@ it.each(["ambient", "omitted", "sentinel", "durable"] as const)(
   async (variant) => {
     const state = variant === "ambient" ? ambient : explicit;
     const env = variant === "ambient" ? undefined : explicit.env;
-    const sentinel = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
+    const sentinel = resolveIncognitoMaxAgentSqlitePath({ agentId, env });
     const storePath =
       variant === "sentinel"
         ? sentinel
@@ -171,9 +171,9 @@ it.each(["ambient", "omitted", "sentinel", "durable"] as const)(
 );
 
 it.each([
-  ["default", undefined, "agents/secondary/agent/aurotrone-agent.sqlite", "secondary"],
+  ["default", undefined, "agents/secondary/agent/max-agent.sqlite", "secondary"],
   ["exact", "shared.sqlite", "shared.sqlite", "main"],
-  ["custom", "custom/sessions.json", "custom/aurotrone-agent.secondary.sqlite", "secondary"],
+  ["custom", "custom/sessions.json", "custom/max-agent.secondary.sqlite", "secondary"],
 ] as const)(
   "preserves durable physical ownership (%s store)",
   async (_variant, store, database, physicalOwner) => {
@@ -189,15 +189,15 @@ it.each([
       sessionFile: scope.sessionKey,
     });
 
-    expect(inspectAurotroneAgentDatabaseOwner(databasePath)).toEqual({
+    expect(inspectMaxAgentDatabaseOwner(databasePath)).toEqual({
       status: "owned",
       agentId: physicalOwner,
     });
-    expect(listAurotroneRegisteredAgentDatabases({ env: explicit.env })).toEqual([
+    expect(listMaxRegisteredAgentDatabases({ env: explicit.env })).toEqual([
       expect.objectContaining({ agentId: physicalOwner, path: databasePath }),
     ]);
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     expect(loadSessionEntry(scope)).toMatchObject(original);
     await expectHeader(scope, original.sessionId);
     expectEmpty(ambient);

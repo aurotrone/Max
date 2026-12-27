@@ -7,10 +7,10 @@ import { loggingState } from "../logging/state.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { defaultRuntime } from "../runtime.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { VERSION } from "../version.js";
 import { prepareGatewayServerBootstrap } from "./server-startup-bootstrap.js";
 
@@ -36,14 +36,14 @@ it.each([
 ])(
   "reports the bootstrap schema refusal before exit 78 (backend logs only: $backendLogsOnly, candidate: $updateCanary)",
   ({ backendLogsOnly, updateCanary }) =>
-    withAurotroneTestState({ label: "startup-schema-refusal" }, async (state) => {
+    withMaxTestState({ label: "startup-schema-refusal" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
-      const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+      const databasePath = openMaxStateDatabase({ env: state.env }).path;
       await writeConfigMachineStateAsync("startup.refusal.fixture", true, { env: state.env });
       await closeStateDatabaseForTest();
       {
         using database = new DatabaseSync(databasePath);
-        database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
+        database.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION + 1}`);
         database
           .prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
           .run("9999.1.1");
@@ -73,12 +73,12 @@ it.each([
         refusal = error;
       }
       expect(refusal).toBeInstanceOf(Error);
-      const facts = `uses schema ${AUROTRONE_STATE_SCHEMA_VERSION + 1}; this build supports ${AUROTRONE_STATE_SCHEMA_VERSION}; It was written by Aurotrone 9999.1.1; it is newer than this Gateway (${VERSION}).`;
+      const facts = `uses schema ${MAX_STATE_SCHEMA_VERSION + 1}; this build supports ${MAX_STATE_SCHEMA_VERSION}; It was written by Max 9999.1.1; it is newer than this Gateway (${VERSION}).`;
       await expect(handleGatewayStartupMaintenance(refusal)).rejects.toBe(exited);
       const output = runtimeError.mock.calls.flat().join("\n");
       expect(output).toContain("Gateway failed to start: Gateway refused startup");
       expect(output).toContain(facts);
-      expect(output).toContain("Refused by Aurotrone");
+      expect(output).toContain("Refused by Max");
       expect(output).toContain("Use the newer install that supports these schemas");
       expect(output).toContain("restore your pre-upgrade backup");
       expect(output).toContain("Parked the managed LaunchAgent.");

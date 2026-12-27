@@ -4,8 +4,8 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { runSqliteImmediateTransactionSync } from "max/plugin-sdk/sqlite-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
 import {

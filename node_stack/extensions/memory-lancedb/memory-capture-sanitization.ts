@@ -1,7 +1,7 @@
-import { BUNDLED_CHAT_CHANNEL_ENVELOPE_PREFIXES } from "aurotrone/plugin-sdk/chat-channel-ids";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
-import { escapeRegExp, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { BUNDLED_CHAT_CHANNEL_ENVELOPE_PREFIXES } from "max/plugin-sdk/chat-channel-ids";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "max/plugin-sdk/message-tool-delivery-hints";
+import { escapeRegExp, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 
 const MEDIA_NOTE_HEADER = /^\[media attached(?: \d+\/\d+)?: /;
 
@@ -12,11 +12,11 @@ export function dropMediaNoteLines(text: string): string {
     .join("\n");
 }
 
-const MARKER_HEADER_LINE_RE = /^[^\n]*⟦aurotrone:ctx⟧[ \t]*$/m;
+const MARKER_HEADER_LINE_RE = /^[^\n]*⟦max:ctx⟧[ \t]*$/m;
 const MARKER_JSON_BLOCK_RE =
-  /^[^\n]*⟦aurotrone:ctx⟧[ \t]*\n[ \t]*```json[ \t]*\n[\s\S]*?\n[ \t]*```[ \t]*\n?/gm;
+  /^[^\n]*⟦max:ctx⟧[ \t]*\n[ \t]*```json[ \t]*\n[\s\S]*?\n[ \t]*```[ \t]*\n?/gm;
 const LEADING_CHRONOLOGICAL_MARKER_HEADER_RE =
-  /^\s*[^\n]*chronological[^\n]*⟦aurotrone:ctx⟧[ \t]*(?:\n|$)/;
+  /^\s*[^\n]*chronological[^\n]*⟦max:ctx⟧[ \t]*(?:\n|$)/;
 
 const MESSAGE_TOOL_DELIVERY_HINT_RE = new RegExp(
   `^\\s*(?:${MESSAGE_TOOL_DELIVERY_HINTS.map(escapeRegExp).join("|")})\\s*$`,
@@ -42,7 +42,7 @@ const LEADING_CURRENT_MESSAGE_CONTEXT_RE = /^\s*Current message:[ \t]*(?:\n|$)/;
 const LEADING_CURRENT_MESSAGE_REPLY_LINE_RE = /^\s*\[Replying to:[^\n]{0,1000}\]\s*\n/;
 const LEADING_CURRENT_MESSAGE_ID_SENDER_RE = /^#\d+\s+[^\n:]{1,100}:\s*/;
 
-const CONTEXT_HEADER_RE = /^Context:[ \t]*⟦aurotrone:ctx⟧[ \t]*$/m;
+const CONTEXT_HEADER_RE = /^Context:[ \t]*⟦max:ctx⟧[ \t]*$/m;
 
 const ENVELOPE_JSON_LINE_RE =
   /^\s*\{\s*(?:\n\s*)?"(?:chat_id|message_id|reply_to_id|sender_id|conversation_label|conversation_info|sender_name|channel_id|channel_type|group_subject|group_channel|group_space|topic_id|thread_label)"\s*:/m;

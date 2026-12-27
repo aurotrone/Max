@@ -12,7 +12,7 @@ import {
   createTestConfigFileStore,
   createThrowingTestRuntime,
 } from "../commands/test-runtime-config-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
 import {
   readClientCredentialReceipt,
@@ -33,9 +33,9 @@ import type {
   MigrationProviderPlugin,
 } from "../plugins/types.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  registerAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
+  listMaxRegisteredAgentDatabases,
+  registerMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
 import { captureEnv } from "../test-utils/env.js";
 import { WizardNavigationError, type WizardPrompter, type WizardSelectParams } from "./prompts.js";
 
@@ -86,7 +86,7 @@ function importedCredential(database: string) {
 
 async function mutateConfig(
   ctx: MigrationProviderContext,
-  mutate: (draft: AurotroneConfig) => void,
+  mutate: (draft: MaxConfig) => void,
 ) {
   assert(ctx.configRuntime, "missing config runtime");
   await ctx.configRuntime.mutateConfigFile({
@@ -174,14 +174,14 @@ function provider(params: {
 }
 
 async function createImportFixture() {
-  const root = await fs.realpath(tempRoots.make("aurotrone-migration-transaction-"));
-  const stateDir = path.join(root, "aurotrone-state");
+  const root = await fs.realpath(tempRoots.make("max-migration-transaction-"));
+  const stateDir = path.join(root, "max-state");
   const workspace = path.join(stateDir, "workspace");
   const memoryFile = path.join(workspace, "MEMORY.md");
   const source = path.join(root, "source-memory.md");
   await fs.writeFile(source, "remember this\n", "utf8");
-  const currentConfig: { value: AurotroneConfig } = { value: {} };
-  process.env.AUROTRONE_STATE_DIR = stateDir;
+  const currentConfig: { value: MaxConfig } = { value: {} };
+  process.env.MAX_STATE_DIR = stateDir;
   mocks.provider = provider({ source });
   return {
     root,
@@ -213,7 +213,7 @@ async function createImportFixture() {
     memory: () => fs.readFile(memoryFile, "utf8"),
     cleaned: async () => {
       const entries = (await Promise.all([root, stateDir].map((dir) => fs.readdir(dir)))).flat();
-      expect(entries.filter((name) => name.startsWith(".aurotrone-migration-"))).toEqual([]);
+      expect(entries.filter((name) => name.startsWith(".max-migration-"))).toEqual([]);
     },
   };
 }
@@ -222,7 +222,7 @@ async function readImportReport(root: string): Promise<{
   report: MigrationApplyResult;
   journal: { status: string };
 }> {
-  const reportRoot = path.join(root, "aurotrone-state", "migration", "claude");
+  const reportRoot = path.join(root, "max-state", "migration", "claude");
   const [reportDir] = await fs.readdir(reportRoot);
   const read = async (file: string) =>
     JSON.parse(await fs.readFile(path.join(reportRoot, reportDir!, file), "utf8"));
@@ -230,7 +230,7 @@ async function readImportReport(root: string): Promise<{
 }
 
 beforeEach(async () => {
-  environment = captureEnv(["AUROTRONE_STATE_DIR"]);
+  environment = captureEnv(["MAX_STATE_DIR"]);
   fixture = await createImportFixture();
   mocks.canonicalMutateConfigFile.mockReset();
   const configFiles = createTestConfigFileStore();
@@ -253,13 +253,13 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  const [{ closeAurotroneAgentDatabasesForTest }, { closeAurotroneStateDatabaseForTest }] =
+  const [{ closeMaxAgentDatabasesForTest }, { closeMaxStateDatabaseForTest }] =
     await Promise.all([
-      import("../state/aurotrone-agent-db.js"),
-      import("../state/aurotrone-state-db.js"),
+      import("../state/max-agent-db.js"),
+      import("../state/max-state-db.js"),
     ]);
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   mocks.provider = undefined;
   environment.restore();
   tempRoots.cleanup();
@@ -309,7 +309,7 @@ it.each([true, false])(
         ).not.toBeNull();
       },
     });
-    const liveDatabase = path.join(root, "aurotrone-state/agents/main/agent/aurotrone-agent.sqlite");
+    const liveDatabase = path.join(root, "max-state/agents/main/agent/max-agent.sqlite");
     let admitted = false;
     mocks.runEmbedded.mockImplementation(async (params) => {
       await fixture.unpromoted();
@@ -319,13 +319,13 @@ it.each([true, false])(
         provider: "openai",
         model: "gpt-5.6-sol",
         sessionKey: expect.stringMatching(/^agent:main:setup-inference:/),
-        agentDir: expect.stringMatching(/\.aurotrone-migration-state-[^/]+\/agents\/main\/agent$/),
+        agentDir: expect.stringMatching(/\.max-migration-state-[^/]+\/agents\/main\/agent$/),
         authProfileStateMode: "read-only",
         preparedModelRuntimeMode: "isolated-read-only",
       });
       expect(params.agentHarnessRuntimeOverride).toBeUndefined();
       expect(resolveRunWorkspaceDir(params).agentId).toBe("main");
-      expect(importedCredential(path.join(params.agentDir!, "aurotrone-agent.sqlite"))).toEqual(
+      expect(importedCredential(path.join(params.agentDir!, "max-agent.sqlite"))).toEqual(
         credential,
       );
       await assertAgentHarnessRunAdmission(params);
@@ -359,7 +359,7 @@ it.each([true, false])(
       });
       expect(await fixture.memory()).toBe("remember this\n");
       expect(currentConfig.value.agents?.entries).toBeUndefined();
-      expect(JSON.stringify(currentConfig.value)).not.toContain(".aurotrone-migration-");
+      expect(JSON.stringify(currentConfig.value)).not.toContain(".max-migration-");
       expect(importedCredential(liveDatabase)).toEqual(credential);
     } else {
       await expect(imported).rejects.toThrow("Imported inference was not verified.");
@@ -396,14 +396,14 @@ it.each(["source", "target"] as const)(
 
 it("promotes while the live runtime state database changes during staged apply", async () => {
   const { root, currentConfig } = fixture;
-  const stateDir = path.join(root, "aurotrone-state");
-  const liveEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = path.join(root, "max-state");
+  const liveEnv = { ...process.env, MAX_STATE_DIR: stateDir };
   const runtimeDatabasePath = path.join(root, "runtime-agent.sqlite");
   let liveClientBytes: Buffer | undefined;
   fixture.install({
     mutateDuringApply: async (ctx) => {
       using stagedCredentials = openClientCredentialCustody(
-        { AUROTRONE_STATE_DIR: ctx.stateDir },
+        { MAX_STATE_DIR: ctx.stateDir },
         { migration: true, readOnly: true },
       );
       assert(stagedCredentials, "missing staged credential companion");
@@ -411,7 +411,7 @@ it("promotes while the live runtime state database changes during staged apply",
         phase: "complete",
         receipt: { source: { kind: "canonical", engine: "sqlite" }, legacyImports: {} },
       });
-      registerAurotroneAgentDatabase({
+      registerMaxAgentDatabase({
         agentId: "runtime",
         path: runtimeDatabasePath,
         env: liveEnv,
@@ -429,12 +429,12 @@ it("promotes while the live runtime state database changes during staged apply",
   });
   await expect(fixture.run()).resolves.toEqual({ kind: "no-imported-inference" });
   expect(await fixture.memory()).toBe("remember this\n");
-  expect(JSON.stringify(currentConfig.value)).not.toContain(".aurotrone-migration-");
+  expect(JSON.stringify(currentConfig.value)).not.toContain(".max-migration-");
   expect(mocks.verify).not.toHaveBeenCalled();
   expect(liveClientBytes).toBeDefined();
   expect(await fs.readFile(resolveClientCredentialStorePath(liveEnv))).toEqual(liveClientBytes);
   await fixture.cleaned();
-  expect(listAurotroneRegisteredAgentDatabases({ env: liveEnv })).toEqual(
+  expect(listMaxRegisteredAgentDatabases({ env: liveEnv })).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ agentId: "main" }),
       expect.objectContaining({ agentId: "runtime", path: runtimeDatabasePath }),
@@ -457,7 +457,7 @@ it.each([
     fixture.install({
       mutateDuringApply: async (ctx) => {
         using credentials = openClientCredentialCustody(
-          { AUROTRONE_STATE_DIR: ctx.stateDir },
+          { MAX_STATE_DIR: ctx.stateDir },
           { migration: true },
         );
         expect(credentials).toBeDefined();
@@ -519,7 +519,7 @@ it.each([
     await expect(fixture.run()).rejects.toThrow("unsupported staged client credentials");
     await fixture.unpromoted();
     await expect(
-      fs.access(path.join(root, "aurotrone-state", "client", "credentials.sqlite")),
+      fs.access(path.join(root, "max-state", "client", "credentials.sqlite")),
     ).rejects.toThrow();
     await fixture.cleaned();
   },
@@ -554,9 +554,9 @@ it("routes deferred writes through the canonical runtime and retries only failed
     { status: "warning" },
   ]);
   expect(initialReport.warnings?.join("\n")).toContain(
-    "Retry only those steps with aurotrone onboard --flow import --import-from claude",
+    "Retry only those steps with max onboard --flow import --import-from claude",
   );
-  expect(JSON.stringify(initialReport)).not.toContain(".aurotrone-migration-");
+  expect(JSON.stringify(initialReport)).not.toContain(".max-migration-");
   installDeferred(true).plan = plan;
   await expect(fixture.run()).resolves.toEqual({ kind: "no-imported-inference" });
   expect(plan).toHaveBeenCalledOnce();

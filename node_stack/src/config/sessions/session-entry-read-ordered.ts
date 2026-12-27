@@ -1,15 +1,15 @@
 import path from "node:path";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import {
   getSqliteDatabaseAdmissionIdentityForPath,
   readSqliteDatabaseWriteTokenForPath,
 } from "../../infra/sqlite-database-admission.js";
 import { readSqliteNativeMutationRevision } from "../../infra/sqlite-schema-facts.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseGenerationClaim } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { runAurotroneAgentWriteAdmissions } from "../../state/aurotrone-agent-write-admission.js";
+import { getMaxAgentDatabaseIfOpen } from "../../state/max-agent-db.js";
+import type { AgentDatabaseGenerationClaim } from "../../state/max-agent-execution-admission-contract.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { runMaxAgentWriteAdmissions } from "../../state/max-agent-write-admission.js";
 import type {
   SessionEntryReadScope,
   SessionEntryTargetPatchScope,
@@ -68,7 +68,7 @@ export async function readAdmittedSessionEntry(
 }
 
 export function createAdmittedSessionEntryCohortReader(params: {
-  execution: AurotroneAgentDatabaseExecution;
+  execution: MaxAgentDatabaseExecution;
   generation: AgentDatabaseGenerationClaim;
   database: PreparedSessionEntryWorkerRead["database"];
   identity: SessionEntryCohortReader["identity"];
@@ -178,7 +178,7 @@ export function createAdmittedSessionEntryCohortReader(params: {
         },
         {
           withAdmission: (run, signal) =>
-            runAurotroneAgentWriteAdmissions(
+            runMaxAgentWriteAdmissions(
               [database],
               async () => {
                 assertNativeCurrent = captureSessionEntryNativeMutationWitness([database]);
@@ -205,13 +205,13 @@ export function captureSessionEntryNativeMutationWitness(
   databases: readonly PreparedSessionEntryWorkerRead["database"][],
 ) {
   const sources = databases.map((database) => {
-    const native = getAurotroneAgentDatabaseIfOpen(database);
+    const native = getMaxAgentDatabaseIfOpen(database);
     return { database, native, revision: native && readSqliteNativeMutationRevision(native.db) };
   });
   return () => {
     for (const { database, native, revision } of sources) {
       if (
-        getAurotroneAgentDatabaseIfOpen(database) !== native ||
+        getMaxAgentDatabaseIfOpen(database) !== native ||
         (native &&
           (native.db.isTransaction ||
             revision === undefined ||
@@ -257,7 +257,7 @@ export async function withOrderedSessionEntriesInWorker<T>(
         }
       });
     }
-    return runAurotroneAgentWriteAdmissions(
+    return runMaxAgentWriteAdmissions(
       selected.map(({ database }) => database),
       async () => {
         const assertNativeCurrent = captureSessionEntryNativeMutationWitness(

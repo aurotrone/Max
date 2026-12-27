@@ -10,19 +10,19 @@ import { resolveGatewayStartupFailureExitCode } from "../cli/gateway-cli/startup
 import { testApi as configGuardTestApi } from "../cli/program/config-guard.js";
 import * as serviceInstallation from "../cli/run-main-service-installation.js";
 import { createGatewayDispatchStartupTrace } from "../cli/startup-trace.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runDoctorHealthFlow } from "../flows/doctor-health.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { getAurotroneAgentMigrationSchema } from "../state/aurotrone-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
-import { recordAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { getMaxAgentMigrationSchema } from "../state/max-agent-schema-history.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../state/max-agent-schema-v24.test-support.js";
+import { recordMaxDatabaseQuarantine } from "../state/max-quarantine-store.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveDatabasePath } from "../state/max-state-db.paths.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import * as schemaMigrations from "./doctor-schema-migrations.js";
@@ -46,32 +46,32 @@ afterEach(async () => {
 
 async function fixture(run: (pathname: string, home: string) => Promise<void>, version = 24) {
   await withDoctorConfigPreflightHome(async (home) => {
-    const stateDir = path.join(home, ".aurotrone");
-    await writeAurotroneConfig(home, {
+    const stateDir = path.join(home, ".max");
+    await writeMaxConfig(home, {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       meta: { migrations: { webhookListeners: true } },
       agents: { defaults: { workspace: path.join(home, "workspace") } },
     });
-    openAurotroneStateDatabase();
+    openMaxStateDatabase();
     await cleanupSessionStateForTest();
-    const pathname = path.join(stateDir, "agents", "aurotrone", "agent", "aurotrone-agent.sqlite");
+    const pathname = path.join(stateDir, "agents", "max", "agent", "max-agent.sqlite");
     await fs.mkdir(path.dirname(pathname), { recursive: true });
     {
       using db = new DatabaseSync(pathname);
       db.exec(
-        version === 24 ? AUROTRONE_AGENT_SCHEMA_V24_SQL : getAurotroneAgentMigrationSchema(version),
+        version === 24 ? MAX_AGENT_SCHEMA_V24_SQL : getMaxAgentMigrationSchema(version),
       );
       db.exec(`PRAGMA user_version=${version};
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
-        VALUES ('primary', 'agent', ${version}, 'aurotrone', 1, 1);
+        VALUES ('primary', 'agent', ${version}, 'max', 1, 1);
         INSERT INTO cache_entries (scope, key, value_json, updated_at)
         VALUES ('activation', 'canary', '"retained"', 1);`);
     }
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "aurotrone");
-    vi.stubEnv("AUROTRONE_SERVICE_KIND", "gateway");
+    vi.stubEnv("MAX_SERVICE_MARKER", "max");
+    vi.stubEnv("MAX_SERVICE_KIND", "gateway");
     vi.mocked(serviceInstallation.readOwnGatewayServiceCommand).mockResolvedValue({
-      programArguments: ["node", "aurotrone", "gateway"],
+      programArguments: ["node", "max", "gateway"],
     });
     await run(pathname, home);
   });
@@ -124,7 +124,7 @@ for (const method of ["prepare", "exec"]) {
 
 async function bootstrap() {
   configGuardTestApi.resetConfigGuardStateForTests();
-  const argv = ["node", "aurotrone", "gateway", "run"];
+  const argv = ["node", "max", "gateway", "run"];
   await withAgentDatabaseStartupAdmission(
     () =>
       withLiveStateReads(() =>
@@ -169,7 +169,7 @@ test("backs up and migrates a managed activation, preserving data and skipping r
     {
       using db = new DatabaseSync(pathname, { readOnly: true });
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+        user_version: MAX_AGENT_SCHEMA_VERSION,
       });
       expect(
         db.prepare("SELECT value_json FROM cache_entries WHERE scope='activation'").get(),
@@ -216,13 +216,13 @@ test("an update's Doctor pass migrates live stores without scanning them", async
     expect((await scans()).filter((location) => liveLocations.has(location))).toEqual([]);
     using db = new DatabaseSync(pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
   });
 }, 300_000);
 
 test("keeps an unrelated orphan session window through an automatic version migration without scanning", async () => {
-  const version = AUROTRONE_AGENT_SCHEMA_VERSION - 2;
+  const version = MAX_AGENT_SCHEMA_VERSION - 2;
   await fixture(async (pathname, home) => {
     {
       using db = new DatabaseSync(pathname);
@@ -240,7 +240,7 @@ test("keeps an unrelated orphan session window through an automatic version migr
     expect((await scans()).filter((location) => liveLocations.has(location))).toEqual([]);
     using db = new DatabaseSync(pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
     expect(db.prepare("SELECT session_id FROM session_windows").all()).toEqual([
       { session_id: "orphan" },
@@ -267,12 +267,12 @@ test("preserves and removes an orphan session window its automatic migration val
     {
       using db = new DatabaseSync(pathname, { readOnly: true });
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+        user_version: MAX_AGENT_SCHEMA_VERSION,
       });
       expect(db.prepare("SELECT session_id FROM session_windows").all()).toEqual([]);
     }
     const recovery = (await fs.readdir(path.dirname(pathname))).find((file) =>
-      file.startsWith("aurotrone-session-window-recovery-"),
+      file.startsWith("max-session-window-recovery-"),
     );
     expect(recovery).toBeDefined();
     using backup = new DatabaseSync(
@@ -287,7 +287,7 @@ test("preserves and removes an orphan session window its automatic migration val
 
 test("leaves a quarantined older store unmigrated for checked Doctor recovery", async () => {
   await fixture(async (pathname) => {
-    recordAurotroneDatabaseQuarantine(pathname, "corrupt index", {
+    recordMaxDatabaseQuarantine(pathname, "corrupt index", {
       env: process.env,
       assertCurrent() {},
     });
@@ -303,7 +303,7 @@ test("migrates a store that predates session windows on activation", async () =>
     await bootstrap();
     using db = new DatabaseSync(pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
   }, 13);
 });
@@ -311,7 +311,7 @@ test("migrates a store that predates session windows on activation", async () =>
 test("reads a healthy, cleanly closed agent store in place on activation instead of copying it", async () => {
   await fixture(async (pathname, home) => {
     await bootstrap();
-    await cleanupSessionStateForTest({ stateDir: path.join(home, ".aurotrone") });
+    await cleanupSessionStateForTest({ stateDir: path.join(home, ".max") });
     {
       using db = new DatabaseSync(pathname);
       expect(db.prepare("PRAGMA journal_mode=WAL").get()).toEqual({ journal_mode: "wal" });
@@ -334,7 +334,7 @@ it.each(["ordinary", "child", "newer", "corrupt", "foreign"])(
   async (kind) => {
     await fixture(async (pathname) => {
       if (kind === "ordinary") {
-        vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+        vi.stubEnv("MAX_SERVICE_MARKER", "");
       } else if (kind === "child") {
         vi.mocked(serviceInstallation.readOwnGatewayServiceCommand).mockResolvedValue(undefined);
       } else if (kind === "corrupt") {
@@ -343,7 +343,7 @@ it.each(["ordinary", "child", "newer", "corrupt", "foreign"])(
         using db = new DatabaseSync(pathname);
         db.exec(
           kind === "newer"
-            ? `PRAGMA user_version=${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`
+            ? `PRAGMA user_version=${MAX_AGENT_SCHEMA_VERSION + 1}`
             : "UPDATE schema_meta SET agent_id='foreign'",
         );
       }

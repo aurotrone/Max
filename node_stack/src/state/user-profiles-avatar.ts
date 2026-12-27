@@ -1,14 +1,14 @@
 import pLimit from "p-limit";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { WorkerTaskError } from "../infra/worker-task-pool.js";
-import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import { getExistingAurotroneStateSchemaPath } from "./aurotrone-state-db-schema-policy.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { getMaxDatabaseMaintenanceScope } from "./max-state-db-async-lifecycle.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import { getExistingMaxStateSchemaPath } from "./max-state-db-schema-policy.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
 import {
-  captureAurotroneStateReadContext,
-  captureAurotroneStateWorkerContext,
-} from "./aurotrone-state-worker-context.js";
+  captureMaxStateReadContext,
+  captureMaxStateWorkerContext,
+} from "./max-state-worker-context.js";
 import { isProfileDisplayRow } from "./user-profile-display-validation.js";
 import { onUserProfilesChanged, readUserProfileVersion } from "./user-profile-events.js";
 import { profileCatalogPath } from "./user-profile-identity.read.js";
@@ -102,14 +102,14 @@ async function readAvatar<T>(operation: (signal: AbortSignal) => Promise<T>): Pr
 
 export function createProfileAvatarReader(
   profileId: string,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): ProfileAvatarReader {
   const pathname = profileCatalogPath(options);
   const share = !(
     options.env ||
     options.database ||
-    getAurotroneDatabaseMaintenanceScope() ||
-    getExistingAurotroneStateSchemaPath()
+    getMaxDatabaseMaintenanceScope() ||
+    getExistingMaxStateSchemaPath()
   );
   const residentRevision = () =>
     share ? readResidentUserProfileRevision(profileId, pathname) : undefined;
@@ -120,11 +120,11 @@ export function createProfileAvatarReader(
   }
   let context = share
     ? undefined
-    : captureAurotroneStateWorkerContext({
+    : captureMaxStateWorkerContext({
         ...options,
         path: options.database?.path ?? pathname,
       });
-  const readContext = context ?? captureAurotroneStateReadContext(pathname);
+  const readContext = context ?? captureMaxStateReadContext(pathname);
   let inspection: Promise<PreparedProfileAvatar> | undefined;
   const reader: ProfileAvatarReader = {
     inspect() {
@@ -161,7 +161,7 @@ export function createProfileAvatarReader(
   };
   async function inspect(): Promise<PreparedProfileAvatar> {
     const captured = (context ??= {
-      ...captureAurotroneStateWorkerContext({ path: pathname }),
+      ...captureMaxStateWorkerContext({ path: pathname }),
       ...readContext,
     });
     const location = { path: captured.admission.databasePath, env: captured.environment };
@@ -169,7 +169,7 @@ export function createProfileAvatarReader(
       const revision = readUserProfileVersion();
       const row = residentRevision();
       const reply = await readAvatar((signal) =>
-        executeExistingAurotroneStateRead(
+        executeExistingMaxStateRead(
           location,
           { type: "userProfiles.avatar.inspect", profileId },
           { context: captured, current: true, signal },
@@ -194,7 +194,7 @@ export function createProfileAvatarReader(
           return undefined;
         }
         const result = await readAvatar((signal) =>
-          executeExistingAurotroneStateRead(
+          executeExistingMaxStateRead(
             location,
             {
               type: "userProfiles.avatar.read",
@@ -269,15 +269,15 @@ function requireAvatarProfile(profile: UserProfile | undefined, profileId: strin
 export async function adoptTailscaleProfileAvatar(
   profileId: string,
   profilePic: string | undefined,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ) {
-  const first = captureAurotroneStateWorkerContext({
+  const first = captureMaxStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { executeAurotroneStateWorker, runAurotroneStateWorkerOperation } =
-    await import("./aurotrone-state-worker-store.js");
-  const before = await executeAurotroneStateWorker(first, {
+  const { executeMaxStateWorker, runMaxStateWorkerOperation } =
+    await import("./max-state-worker-store.js");
+  const before = await executeMaxStateWorker(first, {
     type: "userProfiles.avatar.inspect",
     input: { profileId },
   });
@@ -286,14 +286,14 @@ export async function adoptTailscaleProfileAvatar(
     return initial;
   }
   const avatar = await fetchTailscaleAvatar(profilePic);
-  const context = captureAurotroneStateWorkerContext({
+  const context = captureMaxStateWorkerContext({
     ...options,
     path: first.admission.databasePath,
   });
   if (!avatar) {
     return requireAvatarProfile(
       (
-        await executeAurotroneStateWorker(context, {
+        await executeMaxStateWorker(context, {
           type: "userProfiles.avatar.inspect",
           input: { profileId },
         })
@@ -306,7 +306,7 @@ export async function adoptTailscaleProfileAvatar(
   let publication: ReturnType<typeof retainUserProfileMutationPublication> | undefined;
   let admission: ReturnType<typeof createSqliteWorkerOperationAdmission> | undefined;
   try {
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       async (scope) => {
         const receipt = await scope.execute({

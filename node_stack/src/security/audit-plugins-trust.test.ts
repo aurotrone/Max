@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { HookInstallRecord } from "../config/types.hooks.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import type { InstalledPluginIndex } from "../plugins/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { createPathResolutionEnv, withEnvAsync } from "../test-utils/env.js";
 import { collectPluginsTrustFindings } from "./audit-plugins-trust.js";
 
@@ -43,7 +43,7 @@ vi.mock("../infra/package-update-utils.js", async (importOriginal) => ({
 // mock-isolation: Use explicit fixture enablement without loading plugin runtime state.
 vi.mock("../plugins/config-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../plugins/config-state.js")>()),
-  normalizePluginsConfig: (config: AurotroneConfig["plugins"]) => ({
+  normalizePluginsConfig: (config: MaxConfig["plugins"]) => ({
     allow: config?.allow ?? [],
     deny: config?.deny ?? [],
     enabled: config?.enabled !== false,
@@ -85,7 +85,7 @@ describe("security audit install metadata findings", () => {
     return dir;
   };
 
-  const runInstallMetadataAudit = (cfg: AurotroneConfig, stateDir: string) =>
+  const runInstallMetadataAudit = (cfg: MaxConfig, stateDir: string) =>
     collectPluginsTrustFindings({ cfg, stateDir });
 
   const writeHookInstalls = (
@@ -93,7 +93,7 @@ describe("security audit install metadata findings", () => {
     installs: Record<string, HookInstallRecord>,
   ): void => {
     writeConfigMachineState("hooks.internal.installs", installs, {
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
     });
   };
 
@@ -127,15 +127,15 @@ describe("security audit install metadata findings", () => {
   };
 
   beforeAll(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-security-install-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-security-install-"));
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   });
 
   afterAll(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     if (fixtureRoot) {
       await fs.rm(fixtureRoot, { recursive: true, force: true });
     }
@@ -163,9 +163,9 @@ describe("security audit install metadata findings", () => {
       const stateDir = await makeTmpDir(name);
       const record = (packageName: string, integrity: string): HookInstallRecord => ({
         source: "npm",
-        spec: `@aurotrone/${packageName}${flags.pinned ? "@1.2.3" : ""}`,
+        spec: `@max/${packageName}${flags.pinned ? "@1.2.3" : ""}`,
         ...(flags.integrity ? { integrity } : {}),
-        ...(flags.resolved ? { resolvedSpec: `@aurotrone/${packageName}@1.2.3` } : {}),
+        ...(flags.resolved ? { resolvedSpec: `@max/${packageName}@1.2.3` } : {}),
         ...(flags.drift ? { resolvedVersion: "1.2.3" } : {}),
       });
       await writePluginIndexInstallRecords(stateDir, {
@@ -196,14 +196,14 @@ describe("security audit install metadata findings", () => {
     await writePluginIndexInstallRecords(stateDir, {
       "voice-call": {
         source: "npm",
-        spec: "@aurotrone/voice-call",
+        spec: "@max/voice-call",
         installPath: pluginPath,
         version: "0.9.0",
         resolvedVersion: "1.0.0",
       },
       "empty-version": {
         source: "npm",
-        spec: "@aurotrone/empty-version@1.0.0",
+        spec: "@max/empty-version@1.0.0",
         integrity: "sha512-empty",
         version: "1.0.0",
         resolvedVersion: "",
@@ -222,7 +222,7 @@ describe("security audit install metadata findings", () => {
           writeHookInstalls(stateDir, {
             "test-hooks": {
               source: "npm",
-              spec: "@aurotrone/test-hooks",
+              spec: "@max/test-hooks",
               integrity: " ",
               version: "2.0.0",
             },
@@ -246,20 +246,20 @@ describe("security audit install metadata findings", () => {
           ),
         );
         expect(findings.map(({ detail }) => detail)).toEqual([
-          "Unpinned plugin index install records:\n- voice-call (@aurotrone/voice-call)",
+          "Unpinned plugin index install records:\n- voice-call (@max/voice-call)",
           "Plugin index records missing integrity:\n- voice-call",
           "Detected plugin install metadata drift:\n- voice-call (recorded 1.0.0, installed 1.1.0)",
-          "Unpinned hook install records:\n- test-hooks (@aurotrone/test-hooks)",
+          "Unpinned hook install records:\n- test-hooks (@max/test-hooks)",
           "Hook install records missing integrity:\n- test-hooks",
           "Detected hook install metadata drift:\n- test-hooks (recorded 2.0.0, installed 2.1.0)",
         ]);
         expect(findings.map(({ remediation }) => remediation)).toEqual([
           "Pin install specs to exact versions (for example, `@scope/pkg@1.2.3`) for higher supply-chain stability.",
           "Reinstall or update plugins to refresh install metadata with resolved integrity hashes.",
-          "Run `aurotrone plugins update --all` (or reinstall affected plugins) to refresh install metadata.",
+          "Run `max plugins update --all` (or reinstall affected plugins) to refresh install metadata.",
           "Pin hook install specs to exact versions (for example, `@scope/pkg@1.2.3`) for higher supply-chain stability.",
           "Reinstall or update hooks to refresh install metadata with resolved integrity hashes.",
-          "Run `aurotrone hooks update --all` (or reinstall affected hooks) to refresh install metadata.",
+          "Run `max hooks update --all` (or reinstall affected hooks) to refresh install metadata.",
         ]);
       },
     );
@@ -302,7 +302,7 @@ describe("security audit install metadata findings", () => {
     const stateDir = await makeTmpDir("installed-plugin-debris");
     for (const name of [
       "live-plugin",
-      ".aurotrone-install-backups",
+      ".max-install-backups",
       "node_modules",
       "old-plugin.backup-20260502",
       "old-plugin.disabled.20260502",
@@ -316,7 +316,7 @@ describe("security audit install metadata findings", () => {
     const noAllowlist = requireInstallFinding(findings, "plugins.extensions_no_allowlist");
     expect(noAllowlist.detail).toContain("Found 1 extension(s)");
     expect(noAllowlist.remediation).toContain("also restricts bundled plugins");
-    expect(noAllowlist.remediation).toContain("aurotrone plugins list --enabled --verbose");
+    expect(noAllowlist.remediation).toContain("max plugins list --enabled --verbose");
 
     const toolsReachable = requireInstallFinding(
       findings,
@@ -324,26 +324,26 @@ describe("security audit install metadata findings", () => {
     );
     expect(toolsReachable.detail).toContain("Enabled extension plugins: live-plugin.");
     expect(findings.map((finding) => finding.detail).join("\n")).not.toContain(
-      ".aurotrone-install-backups",
+      ".max-install-backups",
     );
   });
 });
 
 describe("security audit extension tool reachability findings", () => {
   it("evaluates extension tool reachability findings", async () => {
-    const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-security-extensions-"));
+    const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-security-extensions-"));
     const home = path.join(fixtureRoot, "home");
     const stateDir = path.join(fixtureRoot, "shared-extensions-state");
-    const isolatedEnv = createPathResolutionEnv(home, { AUROTRONE_HOME: home });
+    const isolatedEnv = createPathResolutionEnv(home, { MAX_HOME: home });
     const scopedEnv = Object.fromEntries(
       [
         "HOME",
         "USERPROFILE",
         "HOMEDRIVE",
         "HOMEPATH",
-        "AUROTRONE_HOME",
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_BUNDLED_PLUGINS_DIR",
+        "MAX_HOME",
+        "MAX_STATE_DIR",
+        "MAX_BUNDLED_PLUGINS_DIR",
       ].map((key) => [key, isolatedEnv[key]]),
     );
     const homedirSpy = vi.spyOn(os, "homedir").mockReturnValue(home);
@@ -356,13 +356,13 @@ describe("security audit extension tool reachability findings", () => {
       await withEnvAsync(scopedEnv, async () => {
         const reachable = "plugins.tools_reachable_permissive_policy";
         const declared = ["some_plugin_tool"];
-        const allowed: AurotroneConfig = { plugins: { allow: ["some-plugin"] } };
-        const grouped: AurotroneConfig = {
+        const allowed: MaxConfig = { plugins: { allow: ["some-plugin"] } };
+        const grouped: MaxConfig = {
           ...allowed,
           tools: { profile: "coding", alsoAllow: ["group:plugins"] },
         };
         const cases: Array<
-          [string, AurotroneConfig, string[] | undefined, string | false, string?]
+          [string, MaxConfig, string[] | undefined, string | false, string?]
         > = [
           ["no allowlist", {}, declared, "plugins.extensions_no_allowlist"],
           ["permissive", allowed, declared, reachable],

@@ -5,7 +5,7 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import type { ChannelOutboundContext } from "../../channels/plugins/outbound.types.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as messageActionRunner from "../../infra/outbound/message-action-runner.js";
 import { STAGED_INPUT_GITIGNORE } from "../../media/staged-inputs.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
@@ -13,7 +13,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withTempDir } from "../../test-utils/temp-dir.js";
 import { createSandboxedReadTool } from "../agent-tools.read.js";
 import { createSandboxFsBridge } from "../sandbox/fs-bridge.js";
@@ -26,7 +26,7 @@ import { jsonResult } from "./common.js";
 import { createMessageTool } from "./message-tool-execution.js";
 
 const channel = "sandboxchat" as ChannelPlugin["id"];
-const cfg = { channels: { sandboxchat: { enabled: true } } } as AurotroneConfig;
+const cfg = { channels: { sandboxchat: { enabled: true } } } as MaxConfig;
 const runMessageAction = messageActionRunner.runMessageAction;
 
 beforeEach(() => {
@@ -128,7 +128,7 @@ it.each([
       return { channel, messageId: "sandbox-media-1" };
     });
     registerAttachmentPlugin({ sendMedia });
-    const config: AurotroneConfig = allowed
+    const config: MaxConfig = allowed
       ? cfg
       : { ...cfg, tools: { allow: ["message"], deny: ["read"] } };
     const tool = createMessageTool({
@@ -185,10 +185,10 @@ it.each([
 ] as const)("gates retained %s execute against a %s workspace owner", async (mediaKey, outcome) => {
   await withTempDir("message-tool-workspace-ready-", async (tempDir) => {
     const workspaceDir = await fs.realpath(tempDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(workspaceDir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(workspaceDir, "state"));
     const delivered: Record<string, unknown>[] = [];
     registerAttachmentActions(delivered);
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       ...cfg,
     };
@@ -260,7 +260,7 @@ it.each([
 });
 
 it.each(["none", "ro"] as const)("stages download-file into sandbox (%s)", async (wa) => {
-  await withAurotroneTestState({ layout: "state-only", prefix: "dl-sbx-" }, async (st) => {
+  await withMaxTestState({ layout: "state-only", prefix: "dl-sbx-" }, async (st) => {
     const dirs = [
       st.statePath("a"),
       st.statePath("b"),
@@ -305,7 +305,7 @@ it.each(["none", "ro"] as const)("stages download-file into sandbox (%s)", async
         handleAction: async () => reply(),
       },
     });
-    const sbx: AurotroneConfig = {
+    const sbx: MaxConfig = {
       ...cfg,
       agents: { defaults: { sandbox: { mode: "all", workspaceAccess: wa } } },
     };
@@ -325,7 +325,7 @@ it.each(["none", "ro"] as const)("stages download-file into sandbox (%s)", async
       JSON.stringify(await createSandboxedReadTool({ root, bridge: b }).execute("r", { path: p }));
     const res = await dl(dir, bridge);
     const staged = pathOf(res);
-    expect(staged).toMatch(/^media\/inbound\/aurotrone-staged-[\da-f-]+\/input-r\.pdf$/u);
+    expect(staged).toMatch(/^media\/inbound\/max-staged-[\da-f-]+\/input-r\.pdf$/u);
     expect(res.details).toMatchObject({ path: staged, media: { mediaUrl: staged } });
     expect(JSON.parse((res.content[0] as { text: string }).text)).toMatchObject({ path: staged });
     expect(await readStr(dir, bridge, staged)).toContain("[application/pdf]");

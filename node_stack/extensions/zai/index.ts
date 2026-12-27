@@ -1,30 +1,30 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import type {
   ProviderAuthContext,
   ProviderAuthResult,
   ProviderAuthMethod,
   ProviderAuthMethodNonInteractiveContext,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   applyAuthProfileConfig,
   buildApiKeyCredential,
   captureProviderApiKey,
   normalizeOptionalSecretInput,
   persistProviderApiKey,
-} from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+} from "max/plugin-sdk/provider-auth-api-key";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
 import {
   buildProviderReplayFamilyHooks,
   resolveFamilyForwardCompatModel,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   createPayloadPatchStreamWrapper,
   createToolStreamWrapper,
   defaultToolStreamExtraParams,
-} from "aurotrone/plugin-sdk/provider-stream-shared";
-import { fetchZaiUsage } from "aurotrone/plugin-sdk/provider-usage";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-stream-shared";
+import { fetchZaiUsage } from "max/plugin-sdk/provider-usage";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { detectZaiEndpoint, type ZaiEndpointId } from "./detect.js";
 import { buildZaiModelDefinition, resolveZaiBaseUrl } from "./model-definitions.js";
 import {
@@ -32,7 +32,7 @@ import {
   applyZaiProviderConnectionConfig,
   resolveZaiModelId,
 } from "./onboard.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { resolveThinkingProfile, resolveZaiReasoningEffort } from "./provider-policy-api.js";
 import { buildZaiVideoGenerationProvider } from "./video-generation-provider.js";
 

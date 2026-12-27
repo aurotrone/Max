@@ -127,11 +127,11 @@ describe("gateway-watch tmux wrapper", () => {
       args: ["gateway", "--force"],
       cwd: "/repo",
       nodePath: "/opt/node",
-      sessionName: "aurotrone-gateway-watch-main",
+      sessionName: "max-gateway-watch-main",
       ...overrides,
     });
   const expectTmux = (index: number, args: string[]) => expectSpawn(spawnSync, index, "tmux", args);
-  const mainSession = "aurotrone-gateway-watch-main";
+  const mainSession = "max-gateway-watch-main";
   const expectRemain = (index: number, session = mainSession) =>
     expectTmux(index, ["set-option", "-w", "-t", session, "remain-on-exit", "on"]);
   const expectPane = (
@@ -159,33 +159,33 @@ describe("gateway-watch tmux wrapper", () => {
   it("builds a login-shell command that runs the raw watcher in the repo", () => {
     const command = buildCommand({
       args: ["gateway", "--force", "--raw-stream-path", "a b.jsonl"],
-      cwd: "/repo with spaces/aurotrone",
+      cwd: "/repo with spaces/max",
       env: {
-        AUROTRONE_DEV_SOURCE_ROOT: "/selected checkout",
-        AUROTRONE_GATEWAY_PORT: "19001",
-        AUROTRONE_GATEWAY_RESTART_TRACE: "1",
-        AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-        AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR: "0",
-        AUROTRONE_PROFILE: "Dev Profile",
-        AUROTRONE_TRACE_SYNC_IO: "0",
+        MAX_DEV_SOURCE_ROOT: "/selected checkout",
+        MAX_GATEWAY_PORT: "19001",
+        MAX_GATEWAY_RESTART_TRACE: "1",
+        MAX_GATEWAY_STARTUP_TRACE: "1",
+        MAX_GATEWAY_WATCH_AUTO_DOCTOR: "0",
+        MAX_PROFILE: "Dev Profile",
+        MAX_TRACE_SYNC_IO: "0",
         SHELL: "/bin/zsh",
       },
     });
 
     expect(command).toContain("exec '/bin/zsh' -lc");
-    expect(command).toContain("/repo with spaces/aurotrone");
-    expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_TMUX_CHILD=1'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_SESSION=aurotrone-gateway-watch-main'");
+    expect(command).toContain("/repo with spaces/max");
+    expect(command).toContain("'MAX_GATEWAY_WATCH_TMUX_CHILD=1'");
+    expect(command).toContain("'MAX_GATEWAY_WATCH_SESSION=max-gateway-watch-main'");
     expect(command).toContain("'\\''-u'\\'' '\\''NO_COLOR'\\''");
     expect(command).toContain("'FORCE_COLOR=1'");
-    expect(command).toContain("'AUROTRONE_DEV_SOURCE_ROOT=/selected checkout'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_PORT=19001'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_RESTART_TRACE=1'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_STARTUP_TRACE=1'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR=0'");
-    expect(command).toContain("'AUROTRONE_PROFILE=Dev Profile'");
-    expect(command).toContain("'AUROTRONE_TRACE_SYNC_IO=0'");
-    expect(command).toContain("'\\''-u'\\'' '\\''AUROTRONE_SKIP_CHANNELS'\\''");
+    expect(command).toContain("'MAX_DEV_SOURCE_ROOT=/selected checkout'");
+    expect(command).toContain("'MAX_GATEWAY_PORT=19001'");
+    expect(command).toContain("'MAX_GATEWAY_RESTART_TRACE=1'");
+    expect(command).toContain("'MAX_GATEWAY_STARTUP_TRACE=1'");
+    expect(command).toContain("'MAX_GATEWAY_WATCH_AUTO_DOCTOR=0'");
+    expect(command).toContain("'MAX_PROFILE=Dev Profile'");
+    expect(command).toContain("'MAX_TRACE_SYNC_IO=0'");
+    expect(command).toContain("'\\''-u'\\'' '\\''MAX_SKIP_CHANNELS'\\''");
     expect(command).toContain("/opt/node");
     expect(command).toContain("scripts/watch-node.mjs");
     expect(command).toContain("gateway");
@@ -202,8 +202,8 @@ describe("gateway-watch tmux wrapper", () => {
     });
 
     expect(command).toContain("scripts/gateway-watch-tmux.mts");
-    expect(command).toContain("'\\''-u'\\'' '\\''AUROTRONE_DEV_SOURCE_ROOT'\\''");
-    expect(command).not.toContain("AUROTRONE_DEV_SOURCE_ROOT=");
+    expect(command).toContain("'\\''-u'\\'' '\\''MAX_DEV_SOURCE_ROOT'\\''");
+    expect(command).not.toContain("MAX_DEV_SOURCE_ROOT=");
     expect(command).toMatch(
       /gateway-watch-tmux\.mts.*handoff-managed-service.*&& exec.*scripts\/watch-node\.mjs/,
     );
@@ -227,7 +227,7 @@ describe("gateway-watch tmux wrapper", () => {
 
     const code = runHandoff({
       args: ["gateway", "--force", "--port", "18789", "--profile", "work"],
-      env: { AUROTRONE_GATEWAY_PORT: "19001", AUROTRONE_PROFILE: "main" },
+      env: { MAX_GATEWAY_PORT: "19001", MAX_PROFILE: "main" },
     });
 
     expect(code).toBe(0);
@@ -248,7 +248,7 @@ describe("gateway-watch tmux wrapper", () => {
       "stop",
     ]);
     expect(stopOptions).toMatchObject({
-      env: { AUROTRONE_GATEWAY_PORT: "18789" },
+      env: { MAX_GATEWAY_PORT: "18789" },
       stdio: "inherit",
     });
   });
@@ -260,7 +260,7 @@ describe("gateway-watch tmux wrapper", () => {
         explicit
           ? {
               args: ["gateway", "--force", "--port=19001"],
-              env: { AUROTRONE_GATEWAY_PORT: "18789" },
+              env: { MAX_GATEWAY_PORT: "18789" },
             }
           : { env: {} },
       ),
@@ -270,7 +270,7 @@ describe("gateway-watch tmux wrapper", () => {
   });
 
   it.each([
-    ["Compose port", { loaded: true }, { AUROTRONE_GATEWAY_PORT: "127.0.0.1:18789" }, 2],
+    ["Compose port", { loaded: true }, { MAX_GATEWAY_PORT: "127.0.0.1:18789" }, 2],
     ["unloaded service", { loaded: false }, {}, 1],
     ["disabled but running", { loaded: false, runtime: { status: "running" } }, {}, 2],
   ] as const)("handles %s during service handoff", (_label, service, env, calls) => {
@@ -300,9 +300,9 @@ describe("gateway-watch tmux wrapper", () => {
 
     expect(code).toBe(0);
     const command = spawnShellCommand(spawnSync);
-    expect(command).toContain("'AUROTRONE_RUN_NODE_CPU_PROF_DIR=.artifacts/gateway-watch-profiles'");
-    expect(command).toContain("'AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES=40'");
-    expect(command).toContain("'AUROTRONE_TRACE_SYNC_IO=0'");
+    expect(command).toContain("'MAX_RUN_NODE_CPU_PROF_DIR=.artifacts/gateway-watch-profiles'");
+    expect(command).toContain("'MAX_RUN_NODE_CPU_PROF_MAX_FILES=40'");
+    expect(command).toContain("'MAX_TRACE_SYNC_IO=0'");
     expect(command).not.toContain("--benchmark");
     expect(command).toContain("'gateway'");
     expect(command).toContain("'--force'");
@@ -314,16 +314,16 @@ describe("gateway-watch tmux wrapper", () => {
   it("preserves explicit sync I/O tracing in benchmark mode", () => {
     const code = run({
       args: ["gateway", "--force", "--benchmark"],
-      env: { AUROTRONE_TRACE_SYNC_IO: "1", SHELL: "/bin/zsh" },
+      env: { MAX_TRACE_SYNC_IO: "1", SHELL: "/bin/zsh" },
     });
 
     expect(code).toBe(0);
     const command = spawnShellCommand(spawnSync);
-    expect(command).toContain("'AUROTRONE_TRACE_SYNC_IO=1'");
+    expect(command).toContain("'MAX_TRACE_SYNC_IO=1'");
     expect(command).toContain(
-      "'AUROTRONE_RUN_NODE_OUTPUT_LOG=.artifacts/gateway-watch-profiles/gateway-watch-output.log'",
+      "'MAX_RUN_NODE_OUTPUT_LOG=.artifacts/gateway-watch-profiles/gateway-watch-output.log'",
     );
-    expect(command).toContain("'AUROTRONE_RUN_NODE_FILTER_SYNC_IO_STDERR=1'");
+    expect(command).toContain("'MAX_RUN_NODE_FILTER_SYNC_IO_STDERR=1'");
     expect(stderr.text()).toContain(
       "gateway:watch benchmark trace output: .artifacts/gateway-watch-profiles/gateway-watch-output.log",
     );
@@ -336,7 +336,7 @@ describe("gateway-watch tmux wrapper", () => {
 
     expect(code).toBe(0);
     const command = spawnShellCommand(spawnSync);
-    expect(command).toContain("'AUROTRONE_RUN_NODE_CPU_PROF_DIR=.artifacts/gateway-watch-profiles'");
+    expect(command).toContain("'MAX_RUN_NODE_CPU_PROF_DIR=.artifacts/gateway-watch-profiles'");
     expect(command).not.toContain("--benchmark-no-force");
     expect(command).toContain("'gateway'");
     expect(command).not.toContain("'--force'");
@@ -367,14 +367,14 @@ describe("gateway-watch tmux wrapper", () => {
     expect(code).toBe(0);
     if (action) {
       expect(
-        expectTmux(existing ? 5 : 6, [action, "-t", "aurotrone-gateway-watch-main"]).stdio,
+        expectTmux(existing ? 5 : 6, [action, "-t", "max-gateway-watch-main"]).stdio,
       ).toBe("inherit");
       if (!existing) {
         expect(stdout.text()).not.toContain("tmux attach -t");
       }
     } else {
       expect(spawnSync).toHaveBeenCalledTimes(6);
-      expect(stdout.text()).toContain("tmux attach -t aurotrone-gateway-watch-main");
+      expect(stdout.text()).toContain("tmux attach -t max-gateway-watch-main");
     }
   });
 
@@ -382,27 +382,27 @@ describe("gateway-watch tmux wrapper", () => {
     [["gateway", "--force"], {}, "main"],
     [
       ["gateway", "--force", "--port", "19001"],
-      { AUROTRONE_PROFILE: "Dev Profile" },
+      { MAX_PROFILE: "Dev Profile" },
       "dev-profile-19001",
     ],
     [["--dev", "gateway", "--port=18789"], {}, "dev"],
     [["gateway", "--dev", "--port=18789"], {}, "main"],
-    [["gateway", "--profile", "work", "--port=18789"], { AUROTRONE_PROFILE: "main" }, "work"],
-    [["gateway", "--force"], { AUROTRONE_GATEWAY_PORT: "127.0.0.1:18789" }, "main"],
-    [["gateway", "--force", "--port=19001"], { AUROTRONE_PROFILE: "dev" }, "dev-19001"],
+    [["gateway", "--profile", "work", "--port=18789"], { MAX_PROFILE: "main" }, "work"],
+    [["gateway", "--force"], { MAX_GATEWAY_PORT: "127.0.0.1:18789" }, "main"],
+    [["gateway", "--force", "--port=19001"], { MAX_PROFILE: "dev" }, "dev-19001"],
   ] as const)("respawns the selected profile/port session: %j %j", (args, env, suffix) => {
     spawnSync = vi.fn().mockReturnValue({ status: 0, stdout: "", stderr: "" });
-    const session = `aurotrone-gateway-watch-${suffix}`;
+    const session = `max-gateway-watch-${suffix}`;
     const code = run({
       args: [...args],
-      env: { AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR: "0", SHELL: "/bin/zsh", ...env },
+      env: { MAX_GATEWAY_WATCH_AUTO_DOCTOR: "0", SHELL: "/bin/zsh", ...env },
     });
     expect(code).toBe(0);
     expectRemain(1, session);
     const command = expectPane(2, "respawn-pane", session);
     expect(command).toContain("scripts/watch-node.mjs");
-    expect(command).toContain("AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR=0");
-    expect(command).toContain("AUROTRONE_SKIP_CHANNELS");
+    expect(command).toContain("MAX_GATEWAY_WATCH_AUTO_DOCTOR=0");
+    expect(command).toContain("MAX_SKIP_CHANNELS");
     expect(stderr.text()).toContain(`gateway:watch restarted in tmux session ${session}`);
   });
 
@@ -417,7 +417,7 @@ describe("gateway-watch tmux wrapper", () => {
 
     expect(code).toBe(0);
     expectRemain(1);
-    expect(expectTmux(2, ["kill-session", "-t", "aurotrone-gateway-watch-main"]).encoding).toBe(
+    expect(expectTmux(2, ["kill-session", "-t", "max-gateway-watch-main"]).encoding).toBe(
       "utf8",
     );
     expectPane(3, "new-session");
@@ -428,7 +428,7 @@ describe("gateway-watch tmux wrapper", () => {
   it("runs the raw foreground watcher when tmux mode is disabled", () => {
     spawnSync = vi.fn().mockReturnValue({ status: 0, stdout: "", stderr: "" });
 
-    const code = run({ env: { AUROTRONE_GATEWAY_WATCH_TMUX: "0" } });
+    const code = run({ env: { MAX_GATEWAY_WATCH_TMUX: "0" } });
 
     expect(code).toBe(0);
     expect(spawnSync).toHaveBeenCalledWith(
@@ -436,7 +436,7 @@ describe("gateway-watch tmux wrapper", () => {
       ["scripts/watch-node.mjs", "gateway", "--force"],
       {
         cwd: "/repo",
-        env: { AUROTRONE_GATEWAY_WATCH_TMUX: "0" },
+        env: { MAX_GATEWAY_WATCH_TMUX: "0" },
         stdio: "inherit",
       },
     );

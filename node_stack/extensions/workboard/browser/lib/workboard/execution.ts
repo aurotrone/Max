@@ -1,9 +1,9 @@
-import type { BoardGetParams, SessionsCreateResult } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams, SessionsCreateResult } from "@max/gateway-protocol";
 import {
   isRecord,
   normalizeOptionalString,
   truncateUtf16Safe,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { t } from "../../i18n/index.ts";
 import { replaceCard, workboardCardRunId, workboardCardSessionKey } from "./card-state.ts";
 import { runWorkboardCardMutation } from "./mutations.ts";

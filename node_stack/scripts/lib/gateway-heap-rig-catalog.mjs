@@ -3,7 +3,7 @@ import path from "node:path";
 
 const PLUGIN_ID = "heap-rig-catalog";
 
-const PLUGIN_SOURCE = `import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+const PLUGIN_SOURCE = `import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "heap-rig-catalog",
@@ -70,15 +70,15 @@ export async function configureHeapRigCatalog(config, root) {
     writeFile(
       path.join(pluginDir, "package.json"),
       JSON.stringify({
-        name: "@aurotrone/heap-rig-catalog",
+        name: "@max/heap-rig-catalog",
         private: true,
         version: "1.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.mjs"] },
+        max: { extensions: ["./index.mjs"] },
       }),
     ),
     writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: PLUGIN_ID,
         activation: { onStartup: true },

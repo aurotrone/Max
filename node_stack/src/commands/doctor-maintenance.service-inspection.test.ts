@@ -64,20 +64,20 @@ it.each([
     hint: "deployment owner",
   },
 ] as const)("preserves $reason from native probe through repair and status", async (scenario) => {
-  const home = tempDirs.make("aurotrone-service-inspection-");
+  const home = tempDirs.make("max-service-inspection-");
   mockProcessPlatform(scenario.platform);
   mockSystemAccountHome();
   for (const key of [
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_SUPERVISOR_MODE",
-    "AUROTRONE_SERVICE_REPAIR_POLICY",
-    "AUROTRONE_SERVICE_MARKER",
-    "AUROTRONE_SERVICE_KIND",
-    "AUROTRONE_LAUNCHD_LABEL",
-    "AUROTRONE_SYSTEMD_UNIT",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_PROFILE",
+    "MAX_SUPERVISOR_MODE",
+    "MAX_SERVICE_REPAIR_POLICY",
+    "MAX_SERVICE_MARKER",
+    "MAX_SERVICE_KIND",
+    "MAX_LAUNCHD_LABEL",
+    "MAX_SYSTEMD_UNIT",
     "DBUS_SESSION_BUS_ADDRESS",
     "SUDO_USER",
   ]) {
@@ -91,17 +91,17 @@ it.each([
     const unitDir = path.join(home, ".config/systemd/user");
     await fs.mkdir(unitDir, { recursive: true });
     await fs.writeFile(
-      path.join(unitDir, "aurotrone-gateway.service"),
-      "[Service]\nExecStart=/usr/bin/node /opt/aurotrone/aurotrone.mjs gateway\n",
+      path.join(unitDir, "max-gateway.service"),
+      "[Service]\nExecStart=/usr/bin/node /opt/max/Max.mjs gateway\n",
     );
   } else {
     const plistDir = path.join(home, "Library/LaunchAgents");
     await fs.mkdir(plistDir, { recursive: true });
     await fs.writeFile(
-      path.join(plistDir, "ai.aurotrone.gateway.plist"),
-      `<plist><dict><key>Label</key><string>ai.aurotrone.gateway</string>
+      path.join(plistDir, "ai.max.gateway.plist"),
+      `<plist><dict><key>Label</key><string>ai.max.gateway</string>
       <key>ProgramArguments</key><array><string>/usr/bin/node</string>
-      <string>/opt/aurotrone/aurotrone.mjs</string><string>gateway</string></array></dict></plist>`,
+      <string>/opt/max/Max.mjs</string><string>gateway</string></array></dict></plist>`,
     );
   }
   vi.mocked(execFileUtf8).mockImplementation(async (command, args) => {
@@ -131,7 +131,7 @@ it.each([
     await expect.soft(command).rejects.toMatchObject({ reason: scenario.reason });
   } else {
     await expect(command).resolves.toMatchObject({
-      programArguments: ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"],
+      programArguments: ["/usr/bin/node", "/opt/max/Max.mjs", "gateway"],
     });
   }
   const inspection = await maybeStopManagedServiceBeforeMutableUpdate({
@@ -155,7 +155,7 @@ it.each([
   });
   try {
     expect(maintenance).toBeDefined();
-    expect(maintenance?.warnings).toEqual([expect.stringContaining("aurotrone gateway stop")]);
+    expect(maintenance?.warnings).toEqual([expect.stringContaining("max gateway stop")]);
     expect(maintenance?.warnings?.[0]).toContain(scenario.message);
     await maintenance?.finish({});
   } finally {
@@ -185,10 +185,10 @@ it.each([
   expect.soft(output).not.toContain("systemctl not available");
   expect.soft(output).not.toContain("Service unit not found.");
   for (const hint of [
-    "AUROTRONE_SERVICE_REPAIR_POLICY=external",
+    "MAX_SERVICE_REPAIR_POLICY=external",
     "skips native maintenance inspection and service mutations",
     "Gateway/state coordinators and agent-database lease checks",
-    "https://docs.aurotrone.ai/gateway#existing-system-launchdaemons",
+    "https://docs.max.ai/gateway#existing-system-launchdaemons",
   ]) {
     expect.soft(output).toContain(hint);
   }

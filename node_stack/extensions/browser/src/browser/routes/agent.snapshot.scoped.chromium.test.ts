@@ -1,7 +1,7 @@
 import { createServer, type Server } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type { BrowserContext, Frame, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../../test-support/hanging-loopback-server.js";
@@ -64,7 +64,7 @@ const closeServer = (server: Server) =>
     server.close((error) => (error ? reject(error) : resolve()));
   });
 
-describe.runIf(process.env.AUROTRONE_BROWSER_SCOPED_REFS_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_SCOPED_REFS_E2E === "1")(
   "Chromium scoped snapshot-to-action routes",
   () => {
     let context: BrowserContext;
@@ -101,7 +101,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SCOPED_REFS_E2E === "1")(
         .poll(() =>
           page.evaluate(() =>
             Array.from(document.querySelectorAll("*")).some((element) =>
-              element.getAttributeNames().some((name) => name.startsWith("data-aurotrone-capture-")),
+              element.getAttributeNames().some((name) => name.startsWith("data-max-capture-")),
             ),
           ),
         )
@@ -115,7 +115,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SCOPED_REFS_E2E === "1")(
       });
       fixturePort = await listenOnLoopback(fixture);
       ({ context, page, cdpUrl, targetId } = await launchChromiumRoutePage(
-        path.join(tempDirs.make("aurotrone-scoped-refs-"), "profile"),
+        path.join(tempDirs.make("max-scoped-refs-"), "profile"),
         ["--site-per-process"],
       ));
       await page.goto(`http://127.0.0.1:${fixturePort}/`);
@@ -367,7 +367,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SCOPED_REFS_E2E === "1")(
             }
           });
           const observer = new MutationObserver(() => {
-            if (document.querySelector("#first[data-aurotrone-browser-ref]")) {
+            if (document.querySelector("#first[data-max-browser-ref]")) {
               document.querySelector("#second")?.remove();
               observer.disconnect();
             }

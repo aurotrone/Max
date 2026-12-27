@@ -1,5 +1,5 @@
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/core";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/core";
 import { buildChannelConfigSchema, WhatsAppConfigSchema } from "../config-api.js";
 
 const whatsAppChannelConfigUiHints = {

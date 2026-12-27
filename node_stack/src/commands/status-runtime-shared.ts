@@ -1,9 +1,9 @@
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatGatewayServiceInstallationDrift } from "../cli/daemon-cli/shared.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveNodeService } from "../daemon/node-service.js";
-import { AUROTRONE_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
+import { MAX_WRAPPER_ENV_KEY } from "../daemon/program-args.js";
 import { formatServiceLabel } from "../daemon/runtime-format.js";
 import { mergeGatewayServiceEnv } from "../daemon/service-env-merge.js";
 import {
@@ -17,7 +17,7 @@ import type { GatewayServiceLoadState, SystemdServiceReadTarget } from "../daemo
 import { readGatewayServiceState, resolveGatewayService } from "../daemon/service.js";
 import type { CallGatewayOptions } from "../gateway/call.js";
 import type { HeartbeatEventPayload } from "../infra/heartbeat-events.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { resolveCommandProcessSignal, withCommandProcessScope } from "../process/exec-spawn.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
@@ -31,8 +31,8 @@ import {
 } from "./status.gateway-probe-budget.js";
 
 export async function resolveStatusSecurityAudit(params: {
-  config: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig: MaxConfig;
   timeoutMs?: number;
 }) {
   const { runSecurityAudit } = await import("../security/audit.runtime.js");
@@ -51,7 +51,7 @@ export async function resolveStatusUsageSummary(params: StatusUsageSummaryOption
 }
 
 type StatusGatewayQuery = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   timeoutMs?: number;
   gatewayProbeDeadlineMs: number;
   callOverrides?: { url: string; token?: string; password?: string };
@@ -159,7 +159,7 @@ type ServiceStatusSummary = {
   label: string;
   installed: boolean | null;
   loadState: GatewayServiceLoadState;
-  managedByAurotrone: boolean;
+  managedByMax: boolean;
   externallyManaged: boolean;
   loadedText: string;
   runtime: GatewayServiceRuntime | undefined;
@@ -173,7 +173,7 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
   const fallbackLabel = serviceLabel === "gateway" ? "Daemon" : "Node";
   const activePackageRoot =
     serviceLabel === "gateway"
-      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
+      ? await resolveMaxPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] })
       : null;
   let summary: ServiceStatusSummary;
   try {
@@ -184,10 +184,10 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
           () => undefined,
         )
       : undefined;
-    const wrapperPath = state.command?.environment?.[AUROTRONE_WRAPPER_ENV_KEY]?.trim();
-    const managedByAurotrone = state.installed;
-    const externallyManaged = !managedByAurotrone && state.running;
-    const installed = managedByAurotrone || externallyManaged;
+    const wrapperPath = state.command?.environment?.[MAX_WRAPPER_ENV_KEY]?.trim();
+    const managedByMax = state.installed;
+    const externallyManaged = !managedByMax && state.running;
+    const installed = managedByMax || externallyManaged;
     const loadedText = externallyManaged
       ? "running (externally managed)"
       : state.loadState.status === "loaded"
@@ -199,7 +199,7 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
       label: formatServiceLabel(service.label, state.runtime),
       installed,
       loadState: state.loadState,
-      managedByAurotrone,
+      managedByMax,
       externallyManaged,
       loadedText,
       runtime: state.runtime,
@@ -218,14 +218,14 @@ async function buildDaemonStatusSummary(serviceLabel: "gateway" | "node", timeou
       label: fallbackLabel,
       installed: null,
       loadState: { status: "unknown", detail: String(error) },
-      managedByAurotrone: false,
+      managedByMax: false,
       externallyManaged: false,
       loadedText: "unknown",
       runtime: undefined,
     };
   }
   const runtime = summary.runtime?.inspectionFailure
-    ? { ...summary.runtime, detail: `${summary.runtime.detail}; retry with aurotrone status --deep` }
+    ? { ...summary.runtime, detail: `${summary.runtime.detail}; retry with max status --deep` }
     : summary.runtime;
   const loaded =
     summary.loadState.status === "unknown" ? null : summary.loadState.status === "loaded";
@@ -255,7 +255,7 @@ export async function reportStatusScanFailureUnlessInterrupted(
     return remaining;
   };
   const inspectInstallation = async () => {
-    const activeRoot = await resolveAurotronePackageRoot({
+    const activeRoot = await resolveMaxPackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       signal: resolveCommandProcessSignal(),
@@ -323,8 +323,8 @@ type StatusGatewayHealth = Awaited<ReturnType<typeof resolveStatusGatewayHealth>
 type StatusSecurityAudit = Awaited<ReturnType<typeof resolveStatusSecurityAudit>>;
 
 export async function resolveStatusRuntimeSnapshot(params: {
-  config: AurotroneConfig;
-  sourceConfig: AurotroneConfig;
+  config: MaxConfig;
+  sourceConfig: MaxConfig;
   timeoutMs?: number;
   gatewayProbeDeadlineMs: number;
   agentId?: string;
@@ -336,13 +336,13 @@ export async function resolveStatusRuntimeSnapshot(params: {
   includeSecurityAudit?: boolean;
   suppressHealthErrors?: boolean;
   resolveSecurityAudit?: (input: {
-    config: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
+    config: MaxConfig;
+    sourceConfig: MaxConfig;
     timeoutMs?: number;
   }) => Promise<StatusSecurityAudit>;
   resolveUsage?: (input: StatusUsageSummaryOptions) => Promise<StatusUsageSummary>;
   resolveHealth?: (input: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     timeoutMs?: number;
     gatewayProbeDeadlineMs: number;
   }) => Promise<StatusGatewayHealth>;

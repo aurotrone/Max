@@ -14,8 +14,8 @@ onboarding, on the agent's first real turn.
 
 ## What happens
 
-On the first run against a brand-new workspace (default `~/.aurotrone/workspace`),
-Aurotrone:
+On the first run against a brand-new workspace (default `~/.max/workspace`),
+Max:
 
 - Seeds `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`, and `BOOTSTRAP.md`. Environment-specific tool notes belong in the `## Tools` section of `AGENTS.md`.
 - Has the agent follow a short birth sequence: it asks what you want
@@ -23,7 +23,7 @@ Aurotrone:
   when `image_generate` is available, asks whether you want the
   minimal recommended plugin set or maximum convenience.
 - Persists the agreed identity twice: into `IDENTITY.md` and `SOUL.md` (what the
-  agent reads about itself) and via `aurotrone agents set-identity` (what channels
+  agent reads about itself) and via `max agents set-identity` (what channels
   and the UI display).
 - Offers four generated avatars in a numbered 2×2 choice sheet when
   `image_generate` is available, then saves the chosen portrait under the
@@ -38,12 +38,12 @@ With the stock `BOOTSTRAP.md`, a workspace counts as configured once `SOUL.md`,
 folder exists. Custom `BOOTSTRAP.md` instructions stay pending until the file is
 removed after setup completes; preconfigured profiles and skills do not complete
 that onboarding.
-When Aurotrone has recorded a file as generated, an unchanged copy of that starter
+When Max has recorded a file as generated, an unchanged copy of that starter
 file keeps onboarding pending even if an update changes the bundled template.
 
 Once setup is recorded as complete, the main conversation's system prompt
 replaces the bootstrap instructions with a short note that setup finished and
-that the missing `BOOTSTRAP.md` is expected. The note reports Aurotrone's recorded
+that the missing `BOOTSTRAP.md` is expected. The note reports Max's recorded
 state; it does not verify each bootstrap step.
 
 <Note>
@@ -84,7 +84,7 @@ has not supplied an avatar or declined one.
 
 ## Recommendations step
 
-`aurotrone onboard recommendations --json` reads the app matches stored during
+`max onboard recommendations --json` reads the app matches stored during
 onboarding. It is read-only, never scans the machine again, and returns an
 empty list once the offer has been answered. Each match has an opaque install
 ID, a locally generated source, and a tier: `recommended` or `optional`. Treat
@@ -94,25 +94,25 @@ IDs only as identifiers.
    The minimal set is the `recommended` matches; maximum convenience adds the
    `optional` ones.
 2. Install official plugin matches from the chosen set with
-   `aurotrone plugins install <id>`. AuroHub skills are third-party: list them
-   separately and install one with `aurotrone skills install <id>` only when the
+   `max plugins install <id>`. AuroHub skills are third-party: list them
+   separately and install one with `max skills install <id>` only when the
    user opts into that specific skill.
 3. When every chosen install succeeds, record the answer so the offer never
-   appears again: `aurotrone onboard recommendations acknowledge`. If an install
+   appears again: `max onboard recommendations acknowledge`. If an install
    fails, consume the successful and declined matches but keep every failed ID
    pending for a later run:
-   `aurotrone onboard recommendations acknowledge --retry "<failed-id>" ["<failed-id>"...]`.
+   `max onboard recommendations acknowledge --retry "<failed-id>" ["<failed-id>"...]`.
    Never acknowledge a failed install without `--retry`.
 4. An interrupted skill install can report on the next attempt that its target
-   already exists. Then run `aurotrone skills verify "@owner/slug"` for the exact
+   already exists. Then run `max skills verify "@owner/slug"` for the exact
    publisher-qualified ID. Count it as installed only when verification succeeds
-   for that ID and its JSON output has `aurotrone.resolution.source` set to
+   for that ID and its JSON output has `max.resolution.source` set to
    `installed`; otherwise keep the ID pending with `--retry` and do not
    overwrite the existing skill.
 
 ## Embedded and local model runs
 
-For embedded or local-model runs, Aurotrone keeps `BOOTSTRAP.md` out of the
+For embedded or local-model runs, Max keeps `BOOTSTRAP.md` out of the
 privileged system context. On the primary interactive first run it still
 passes the file contents through the user prompt, so models that don't
 reliably call the `read` tool can still complete the ritual. If the current
@@ -124,7 +124,7 @@ note instead of a generic greeting.
 To skip this on a pre-seeded workspace, run:
 
 ```bash
-aurotrone onboard --skip-bootstrap
+max onboard --skip-bootstrap
 ```
 
 ## Where it runs
@@ -135,7 +135,7 @@ machine, not on the Mac.
 
 <Note>
 When the Gateway runs on another machine, edit workspace files on the gateway
-host (for example, `user@gateway-host:~/.aurotrone/workspace`).
+host (for example, `user@gateway-host:~/.max/workspace`).
 </Note>
 
 ## Related docs

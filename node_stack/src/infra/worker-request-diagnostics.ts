@@ -19,7 +19,7 @@ import { workerScriptName } from "./worker-diagnostic-script.js";
 import type { WorkerRequestKind } from "./worker-request-kind.js";
 
 const workerStarts = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerStartObservation"),
+  Symbol.for("max.workerStartObservation"),
   () => new AsyncLocalStorage<(script: string) => void>(),
 );
 
@@ -60,7 +60,7 @@ export type WorkerRequestMetricsListener = (
 const SLOW_DELIVERY_MS = 1_000;
 
 const metricsListeners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerRequestMetricsListeners"),
+  Symbol.for("max.workerRequestMetricsListeners"),
   () => new Set<WorkerRequestMetricsListener>(),
 );
 
@@ -78,7 +78,7 @@ export type SqliteWorkerReservationObservation = {
 };
 
 const reservations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWorkerReservationObservation"),
+  Symbol.for("max.sqliteWorkerReservationObservation"),
   () => new AsyncLocalStorage<SqliteWorkerReservationObservation>(),
 );
 
@@ -92,7 +92,7 @@ export function withSqliteWorkerReservationObservation<T>(
 const detailedTiming = isDiagnosticFlagEnabled("sqlite.worker-timing");
 
 const queued = resolveGlobalSingleton(
-  Symbol.for("aurotrone.workerRequestQueueDepth"),
+  Symbol.for("max.workerRequestQueueDepth"),
   () => new Map<WorkerRequestKind, number>(),
 );
 

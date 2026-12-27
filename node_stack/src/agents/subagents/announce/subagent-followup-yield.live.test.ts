@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { isSilentReplyText } from "../../../auto-reply/tokens.js";
 import { isTruthyEnvValue } from "../../../infra/env.js";
@@ -17,7 +17,7 @@ import {
   successfulYields,
 } from "./subagent-challenges.live.test-support.js";
 
-const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.AUROTRONE_LIVE_SUBAGENT_E2E);
+const enabled = isLiveTestEnabled() && isTruthyEnvValue(process.env.MAX_LIVE_SUBAGENT_E2E);
 const describeLive = enabled ? describe : describe.skip;
 
 describeLive("watched child follow-up yield", () => {

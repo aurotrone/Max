@@ -8,11 +8,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { noteLegacyPluginSourceCaptures } from "../commands/doctor-plugin-source-captures.js";
 import * as temporaryDirectories from "../commands/doctor/shared/temporary-directories.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as census from "../infra/aurotrone-process-census.js";
+import * as census from "../infra/max-process-census.js";
 import * as stagingToken from "../infra/sqlite-staging-token.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { makePluginMetadataIndex } from "./current-plugin-metadata.test-support.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { capturePluginGenerationArtifact } from "./plugin-generation-artifact.js";
@@ -34,7 +34,7 @@ import { writeArtifact as write } from "./public-surface.test-support.js";
 const temp = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     clearPluginMetadataLifecycleCaches();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -63,7 +63,7 @@ function nativeFixture(bytes: string, state = stateDir, commit = true) {
 }
 
 function sourceWorker() {
-  return createPluginSourceCaptureRoot(stateDir, "aurotrone-model-catalog-");
+  return createPluginSourceCaptureRoot(stateDir, "max-model-catalog-");
 }
 
 function captureFixture() {
@@ -127,11 +127,11 @@ function cleanupStack(actions: Array<() => unknown>) {
 }
 
 async function duringMaintenance<T>(
-  run: (scope: ReturnType<typeof createAurotroneDatabaseMaintenanceScope>) => Promise<T>,
+  run: (scope: ReturnType<typeof createMaxDatabaseMaintenanceScope>) => Promise<T>,
 ) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const lease = acquireGatewayStateOwner({ databasePath: resolveAurotroneStateSqlitePath(env) });
-  const scope = createAurotroneDatabaseMaintenanceScope({
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
+  const lease = acquireGatewayStateOwner({ databasePath: resolveMaxStateSqlitePath(env) });
+  const scope = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: lease.assertCurrent,
     assertDatabaseAccess: lease.assertDatabaseAccess,
@@ -436,7 +436,7 @@ it.each([
     expectExists(directory);
     await resources.disposeAsync();
     expect(
-      fs.readdirSync(tmpdir()).filter((name) => name.startsWith("aurotrone-plugin-captures-")),
+      fs.readdirSync(tmpdir()).filter((name) => name.startsWith("max-plugin-captures-")),
     ).toEqual([]);
   },
 );
@@ -446,16 +446,16 @@ it("reclaims aged tokenless roots and retries locked roots", async () => {
   fs.mkdirSync(stateTemp);
   const create = (parent: string, name: string) =>
     path.dirname(write(path.join(parent, path.join(name, "source.js")), "payload"));
-  const old = create(tmpdir(), "aurotrone-plugin-build-old");
-  create(stateTemp, "aurotrone-model-catalog-old");
-  const busy = create(tmpdir(), "aurotrone-plugin-build-locked");
-  const tokened = create(tmpdir(), "aurotrone-plugin-build-owned");
+  const old = create(tmpdir(), "max-plugin-build-old");
+  create(stateTemp, "max-model-catalog-old");
+  const busy = create(tmpdir(), "max-plugin-build-locked");
+  const tokened = create(tmpdir(), "max-plugin-build-owned");
   fs.writeFileSync(path.join(tokened, "owner.sqlite"), "");
   const unrelated = create(tmpdir(), "unrelated");
-  const link = path.join(tmpdir(), "aurotrone-plugin-build-link");
+  const link = path.join(tmpdir(), "max-plugin-build-link");
   fs.symlinkSync(unrelated, link, "junction");
   advanceAge();
-  const fresh = create(tmpdir(), "aurotrone-plugin-build-fresh");
+  const fresh = create(tmpdir(), "max-plugin-build-fresh");
   fs.utimesSync(fresh, new Date(), new Date());
   const probe = interceptPluginCaptureReclamation(`
     import promises from 'node:fs/promises';
@@ -474,7 +474,7 @@ it("reclaims aged tokenless roots and retries locked roots", async () => {
   const retainedNames = () =>
     fs
       .readdirSync(tmpdir())
-      .filter((name) => name.startsWith("aurotrone-"))
+      .filter((name) => name.startsWith("max-"))
       .toSorted();
   expect(retainedNames()).toEqual(
     [fresh, busy, tokened, link].map((file) => path.basename(file)).toSorted(),
@@ -490,7 +490,7 @@ it.each(["managed", "fallback"] as const)(
   "reclaims only unreferenced native roots under maintenance while preserving live custody (%s)",
   async (location) => {
     const otherStateDir = temp.make("native-capture-other-state-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     if (location === "fallback") {
       const mkdir = fs.mkdirSync.bind(fs);
       const blocked = new Set(
@@ -503,7 +503,7 @@ it.each(["managed", "fallback"] as const)(
       );
     }
     const note = vi.spyOn(notes, "note").mockImplementation(() => {});
-    const inspectProcesses = vi.spyOn(census, "inspectOtherAurotroneProcesses");
+    const inspectProcesses = vi.spyOn(census, "inspectOtherMaxProcesses");
     vi.spyOn(temporaryDirectories, "inspectDoctorTemporaryDirectories").mockResolvedValue({
       directories: [],
       warnings: [],
@@ -525,7 +525,7 @@ it.each(["managed", "fallback"] as const)(
     fs.rmSync(path.join(path.dirname(path.dirname(tokenless.root.directory)), "owner.sqlite"));
     const live = nativeFixture("currently in use", stateDir, false);
     const other = nativeFixture("another state's payload", otherStateDir);
-    const unknown = path.join(tmpdir(), "aurotrone-plugin-captures-legacy");
+    const unknown = path.join(tmpdir(), "max-plugin-captures-legacy");
     fs.mkdirSync(unknown);
     const legacyToken = stagingToken.acquireSqliteStagingToken(unknown, "create");
     let legacyFile: string;

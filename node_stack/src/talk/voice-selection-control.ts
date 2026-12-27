@@ -35,7 +35,7 @@ type VoiceSelectionRun = {
 };
 
 const runs = resolveGlobalMap<string, VoiceSelectionRun>(
-  Symbol.for("aurotrone.realtimeVoiceSelectionRuns"),
+  Symbol.for("max.realtimeVoiceSelectionRuns"),
   "close-and-restart",
 );
 

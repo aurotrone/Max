@@ -1,11 +1,11 @@
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/core";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-harness-registration";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { AnyAgentTool } from "max/plugin-sdk/core";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { readStringParam } from "max/plugin-sdk/param-readers";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { resolveCodexAppServerFallbackApiKeyCacheKey } from "./app-server/auth-cache-key.js";
 import type { createCodexAuthProfileSelection } from "./app-server/auth-profile-selection.js";
@@ -130,7 +130,7 @@ type CodexSupervisionToolsOptions = {
   resolveRuntimeOptions: ReturnType<
     typeof createCodexAppServerConfig
   >["resolveCodexSupervisionAppServerRuntimeOptions"];
-  getRuntimeConfig?: () => AurotroneConfig | undefined;
+  getRuntimeConfig?: () => MaxConfig | undefined;
   senderIsOwner: boolean;
   assertInvocationCurrent?: () => void;
   env?: NodeJS.ProcessEnv;
@@ -283,7 +283,7 @@ type EndpointConnectionParams = {
   endpoint: NormalizedSupervisionEndpoint;
   pluginConfig: CodexPluginConfig;
   env: NodeJS.ProcessEnv;
-  runtimeConfig: AurotroneConfig | undefined;
+  runtimeConfig: MaxConfig | undefined;
   resolveAuthProfileId: CodexSupervisionToolsOptions["resolveAuthProfileId"];
   resolveRuntimeOptions: CodexSupervisionToolsOptions["resolveRuntimeOptions"];
 };
@@ -853,7 +853,7 @@ function withCurrentEndpointSet<T>(
 
 function idleContinuationError(threadId: string): Error {
   return new Error(
-    `Codex thread ${threadId} is idle. Continue it from Codex Sessions so Aurotrone can install the Codex harness approval and tool handlers before resume.`,
+    `Codex thread ${threadId} is idle. Continue it from Codex Sessions so Max can install the Codex harness approval and tool handlers before resume.`,
   );
 }
 
@@ -959,7 +959,7 @@ export function createCodexSupervisionTools(options: CodexSupervisionToolsOption
     {
       name: "codex_sessions_list",
       label: "Codex Sessions List",
-      description: "List Codex sessions visible to the Aurotrone supervisor.",
+      description: "List Codex sessions visible to the Max supervisor.",
       parameters: SessionsListParamsSchema,
       execute: async (_toolCallId, rawParams) => {
         const params = isRecord(rawParams) ? rawParams : {};

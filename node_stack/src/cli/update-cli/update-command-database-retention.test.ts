@@ -46,7 +46,7 @@ function captureExecution(root: string, env: NodeJS.ProcessEnv): MutableUpdateEx
     tag: "2.0.0",
     opts: { run: { runId: "snapshot-retention", env } },
     shouldRestart: true,
-    packageInstallSpec: "aurotrone@2.0.0",
+    packageInstallSpec: "max@2.0.0",
     managedServiceRootRedirect: null,
     recoveryState: { triageTarget: { env } },
     prepareMutableUpdate: async () => {},
@@ -56,11 +56,11 @@ function captureExecution(root: string, env: NodeJS.ProcessEnv): MutableUpdateEx
 async function captureEnvironment(stateDir: string) {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
   await fs.mkdir(stateDir, { recursive: true });
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
   return env;
 }
 
@@ -151,7 +151,7 @@ it.each([
     const fixture = await createPackageSwapFixture(base);
     const root = fixture.packageRoot;
     const stateDir = path.join(base, "state");
-    const source = path.join(stateDir, "state/aurotrone.sqlite");
+    const source = path.join(stateDir, "state/max.sqlite");
     const env = await captureEnvironment(stateDir);
     let snapshotPath = "";
     vi.spyOn(databaseBackup, "createUpdateDatabaseBackup").mockImplementation(async (input) => {

@@ -7,13 +7,13 @@ import * as deferredMigrations from "../infra/deferred-plugin-migrations.js";
 import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
 import { acquireStartupMigrationLeaseWithWait } from "../infra/startup-migration-checkpoint.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
-import * as stateReadOwner from "../state/aurotrone-state-db-readonly.js";
+import { withArtifactPreservingStateReads } from "../state/max-state-db-readonly.js";
+import * as stateReadOwner from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { createConfigIoContext } from "./io.context.js";
 import { createConfigIO } from "./io.factory.js";
 import {
@@ -29,8 +29,8 @@ import type { ConfigIoFactoryOptions } from "./io.types.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     clearPluginMetadataLifecycleCaches();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -49,7 +49,7 @@ function manifest(root: string) {
 }
 
 function clobberFiles(root: string) {
-  return fs.readdirSync(root).filter((name) => name.startsWith("aurotrone.json.clobbered."));
+  return fs.readdirSync(root).filter((name) => name.startsWith("max.json.clobbered."));
 }
 
 function expectUnchanged(root: string, configPath: string, original: string, backup?: string) {
@@ -73,8 +73,8 @@ const withPromises = (overrides: Partial<typeof fs.promises>) => ({
 function fixture(
   options: ConfigIoFactoryOptions | ((configPath: string) => ConfigIoFactoryOptions) = {},
 ) {
-  const root = tempDirs.make("aurotrone-prepared-config-recovery-");
-  const configPath = path.join(root, "aurotrone.json");
+  const root = tempDirs.make("max-prepared-config-recovery-");
+  const configPath = path.join(root, "max.json");
   const original = '{ "update": { "channel": "beta" } }\n';
   const backup = JSON.stringify({
     gateway: { mode: "local", port: 18720 },
@@ -83,8 +83,8 @@ function fixture(
   fs.writeFileSync(configPath, original);
   fs.writeFileSync(`${configPath}.bak`, backup);
   const env = createRecoveryConfigEnv(root, configPath, root);
-  const databasePath = openAurotroneStateDatabase({ env }).path;
-  closeAurotroneStateDatabaseForTest();
+  const databasePath = openMaxStateDatabase({ env }).path;
+  closeMaxStateDatabaseForTest();
   const io = createConfigIO({
     env,
     configPath,
@@ -144,7 +144,7 @@ describe("prepared config recovery", () => {
     const current = await withArtifactPreservingStateReads(() => io.readConfigFileSnapshot());
     clearPluginMetadataLifecycleCaches();
     const read = vi
-      .spyOn(stateReadOwner, "withExistingAurotroneStateDatabaseReadOnly")
+      .spyOn(stateReadOwner, "withExistingMaxStateDatabaseReadOnly")
       .mockImplementation(() => {
         throw new Error(
           "synchronous shared-state reads are unavailable on the Gateway main thread",
@@ -162,10 +162,10 @@ describe("prepared config recovery", () => {
   it.each(["sync", "async"] as const)(
     "prepares a canonical backup when migration metadata is unavailable (%s)",
     async (mode) => {
-      const root = tempDirs.make("aurotrone-backup-preparation-io-");
+      const root = tempDirs.make("max-backup-preparation-io-");
       const context = createConfigIoContext({
-        configPath: path.join(root, "aurotrone.json"),
-        env: { HOME: root, AUROTRONE_STATE_DIR: root },
+        configPath: path.join(root, "max.json"),
+        env: { HOME: root, MAX_STATE_DIR: root },
         observe: false,
       });
       const unavailable = Object.assign(new Error("migration metadata unavailable"), {
@@ -214,7 +214,7 @@ describe("prepared config recovery", () => {
       } else if (kind === "unparseable") {
         fs.writeFileSync(backupPath, bytes);
       } else {
-        io.env.AUROTRONE_CONFIG_READONLY = "1";
+        io.env.MAX_CONFIG_READONLY = "1";
       }
       const before = kind === "externally-owned" ? manifest(root) : undefined;
       await expect(prepare(io)).resolves.toBeNull();

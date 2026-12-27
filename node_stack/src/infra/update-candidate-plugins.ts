@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { parsePluginInstallRecordMap } from "../config/plugin-install-record-map.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   areBundledPluginsDisabled,
@@ -15,7 +15,7 @@ import {
 import { listBundledPluginMetadata } from "../plugins/bundled-plugin-metadata.js";
 import {
   discoverConfiguredPluginLoadPaths,
-  discoverAurotronePlugins,
+  discoverMaxPlugins,
   resolveBundledSourceCheckoutExtensionsDir,
   resolvePluginPackageEntries,
 } from "../plugins/discovery.js";
@@ -24,7 +24,7 @@ import { loadBundledPluginManifestRegistry } from "../plugins/manifest-registry-
 import { resolvePackageExtensionEntries } from "../plugins/manifest.js";
 import { pluginCacheRealpathSync } from "../plugins/plugin-cache-files.js";
 import type { ConfigMachineStateDatabase } from "../state/config-machine-state.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { ignoreMissingPath as ignoreMissingUpdateCandidateFile } from "./errno.js";
 import { resolveUserPath } from "./home-dir.js";
@@ -34,7 +34,7 @@ import {
   getNodeSqliteKysely,
 } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 import { isPathInside } from "./path-guards.js";
 import { resolveUpdateCandidatePluginPath } from "./update-candidate-paths.js";
 import type { UpdateCandidatePluginCodeLink } from "./update-candidate-plugin-code-links.js";
@@ -65,7 +65,7 @@ function bundledPluginRedirects(
     return redirects;
   }
   const sourceDir = sourceBundle ? sourceBundle.directory : resolveBundledPluginsDir(env);
-  const sourcePackageRoot = sourceDir && resolveAurotronePackageRootSync({ cwd: sourceDir });
+  const sourcePackageRoot = sourceDir && resolveMaxPackageRootSync({ cwd: sourceDir });
   const candidateDir = resolveBundledDirFromPackageRoot(candidateRoot);
   if (
     !sourceDir ||
@@ -82,7 +82,7 @@ function bundledPluginRedirects(
   ) {
     return redirects;
   }
-  const bundledEnv = { ...env, AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1" };
+  const bundledEnv = { ...env, MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1" };
   const candidates = new Map(
     loadBundledPluginManifestRegistry({ env: bundledEnv, bundledRoot: candidateDir }).plugins.map(
       (plugin) => [plugin.id, plugin],
@@ -107,7 +107,7 @@ function bundledPluginRedirects(
       if (!sourceRoot || !isPathInside(sourceReal, sourceRoot)) {
         continue;
       }
-      const manifest = { name: source.packageName, aurotrone: source.packageManifest };
+      const manifest = { name: source.packageName, max: source.packageManifest };
       const extensions = resolvePackageExtensionEntries(manifest);
       if (extensions.status !== "ok") {
         continue;
@@ -178,7 +178,7 @@ async function resolvePluginFilePackageRoot(file: string): Promise<string> {
 }
 
 type UpdateCandidatePluginProjectionParams = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   stateDir: string;
   targetStateDir: string;
   candidateRoot: string;
@@ -254,7 +254,7 @@ export async function prepareUpdateCandidatePlugins(
   const sourceRoot = path.resolve(params.stateDir);
   const targetStateDir = resolvePathViaExistingAncestorSync(path.resolve(params.targetStateDir));
   const shared =
-    params.sharedStateDatabasePath ?? path.join(targetStateDir, "state", "aurotrone.sqlite");
+    params.sharedStateDatabasePath ?? path.join(targetStateDir, "state", "max.sqlite");
   const copied = params.sharedStatePluginIndex ?? (await readCopiedPluginIndex(shared));
   const records = copied?.records ?? params.config.plugins?.installs ?? {};
   const resolve = (locator: string) => resolveUserPath(locator, params.env);
@@ -288,11 +288,11 @@ export async function prepareUpdateCandidatePlugins(
     sources.add(resolve(source));
   }
   const globalRoot = path.join(canonicalStateRoot, "extensions");
-  const discovered = discoverAurotronePlugins({
+  const discovered = discoverMaxPlugins({
     env: {
       ...params.env,
-      AUROTRONE_STATE_DIR: canonicalStateRoot,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: canonicalStateRoot,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     },
     installRecords: records,
   });
@@ -403,7 +403,7 @@ export async function copyUpdateCandidatePlugins(
   },
 ): Promise<Record<string, string>> {
   const targetStateDir = resolvePathViaExistingAncestorSync(path.resolve(params.targetStateDir));
-  const shared = path.join(targetStateDir, "state", "aurotrone.sqlite");
+  const shared = path.join(targetStateDir, "state", "max.sqlite");
   const copied = await readCopiedPluginIndex(shared);
   const rebase = (file: string) =>
     relocateRuntimePath(file, [

@@ -24,7 +24,7 @@ function packTarball(
 ) {
   const entries = {
     "package/package.json": JSON.stringify({ name: packageName, version: "1.0.0", ...manifest }),
-    "package/aurotrone.plugin.json": JSON.stringify({ id: "example" }),
+    "package/max.plugin.json": JSON.stringify({ id: "example" }),
     ...Object.fromEntries(Object.entries(files).map(([path, value]) => [`package/${path}`, value])),
   };
   return gzipSync(
@@ -37,7 +37,7 @@ function packTarball(
 
 function scan(
   files: Record<string, string>,
-  packageName = "@aurotrone/example",
+  packageName = "@max/example",
   manifest: Record<string, unknown> = {},
 ) {
   const tarball = packTarball(files, packageName, manifest);
@@ -79,14 +79,14 @@ it("scans extensionless and directories.bin executables", () => {
     ["payload", {}],
     ["tools/generate.txt", { directories: { bin: "tools" } }],
   ] as const) {
-    expectUnsafe({ [path]: SPAWN_SOURCE }, "@aurotrone/example", manifest);
+    expectUnsafe({ [path]: SPAWN_SOURCE }, "@max/example", manifest);
   }
 });
 
 it("does not carry source allowances into a dist artifact", () => {
   expectUnsafe(
     { "dist/daemon.js": SPAWN_SOURCE, "src/index.ts": "export const value = 1;\n" },
-    "@aurotrone/signal",
+    "@max/signal",
   );
 });
 
@@ -96,7 +96,7 @@ it("classifies reviewed findings by their file layout", () => {
       "dist/.setup/index.mjs": "export const value = 1;\n",
       "dist/mcp-proxy.mjs": SPAWN_SOURCE,
     },
-    "@aurotrone/acpx",
+    "@max/acpx",
   );
   expect(result.criticalFindingCount).toBe(1);
 });
@@ -106,13 +106,13 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("rejects publisher-built packs whose reviewed finding bytes drifted", async () => {
   const tooling = tempDirs.make("publisher-tooling-");
   mkdirSync(join(tooling, "scripts"));
-  const packer = `cp "${tooling}/$(basename "$4").tgz" "$AUROTRONE_PLUGIN_NPM_PACK_OUTPUT_DIR/"`;
+  const packer = `cp "${tooling}/$(basename "$4").tgz" "$MAX_PLUGIN_NPM_PACK_OUTPUT_DIR/"`;
   writeFileSync(join(tooling, "scripts/plugin-npm-publish.sh"), packer);
-  const name = "@aurotrone/openshell-sandbox";
+  const name = "@max/openshell-sandbox";
   const files = { "dist/.setup/worker-cli-AbCd1234.mjs": SPAWN_SOURCE };
   writeFileSync(join(tooling, "openshell.tgz"), packTarball(files, name));
   const sha256 = createHash("sha256").update(SPAWN_SOURCE).digest("hex");
-  const plan = [name, "@aurotrone/brave"].map((packageName) => ({
+  const plan = [name, "@max/brave"].map((packageName) => ({
     packageDir: packageName.includes("openshell") ? "openshell" : "brave",
     packageName,
     version: "1.0.0",

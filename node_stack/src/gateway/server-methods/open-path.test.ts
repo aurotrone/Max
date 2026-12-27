@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 it.each([
-  ["darwin", "/tmp/aurotrone.json", "open", ["/tmp/aurotrone.json"]],
+  ["darwin", "/tmp/max.json", "open", ["/tmp/max.json"]],
   [
     "win32",
     String.raw`C:\tmp\o'hai & calc.json`,

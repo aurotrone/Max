@@ -1,24 +1,24 @@
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
 import {
   createEmptyPluginRegistry,
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import {
   isControlCommandMessage,
   shouldComputeCommandAuthorized,
-} from "aurotrone/plugin-sdk/command-detection";
-import * as bindingRuntime from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { createInteractiveConversationBindingHelpers } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/command-detection";
+import * as bindingRuntime from "max/plugin-sdk/conversation-binding-runtime";
+import { createInteractiveConversationBindingHelpers } from "max/plugin-sdk/plugin-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withServer } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { createConfiguredFeishuRoute, createFeishuTestConfig } from "./bot.test-support.js";
 import { cardActionReplayGuard, resolvedCardActionChatTypes } from "./card-action-state.js";
 import { handleFeishuCardAction, type FeishuCardActionEvent } from "./card-action.js";
@@ -33,14 +33,14 @@ import { createFeishuThreadBindingManager } from "./thread-bindings.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("feishu-card-loopback-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("feishu-card-loopback-"));
   cardActionReplayGuard.clearMemory();
   resolvedCardActionChatTypes.clear();
   feishuDedupeState.reset();
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
@@ -111,7 +111,7 @@ it.each([false, true])(
         expect(environment.log.mock.calls.flat().join("\n")).not.toContain(
           "persistent state error",
         );
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         cardActionReplayGuard.clearMemory();
         await expect(click()).resolves.toBeUndefined();
         expect(await helpers.getCurrentConversationBinding()).toEqual(binding);
@@ -238,8 +238,8 @@ it.each(["http-error", "nonzero", "missing-data", "missing-type", "visibility-on
         });
       },
       async (origin) => {
-        const cfg: AurotroneConfig = {
-          session: { store: path.join(process.env.AUROTRONE_STATE_DIR!, "sessions.json") },
+        const cfg: MaxConfig = {
+          session: { store: path.join(process.env.MAX_STATE_DIR!, "sessions.json") },
           channels: {
             feishu: {
               defaultAccount: "selected",

@@ -16,9 +16,9 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 it.skipIf(process.platform === "win32")(
   "reports a removed runtime through route startup after native exec failure closes",
   async () => {
-    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-route-runtime-"));
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-route-runtime-"));
     const executable = process.execPath;
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_BINARY", "fixture-tailscale");
+    vi.stubEnv("MAX_TEST_TAILSCALE_BINARY", "fixture-tailscale");
     try {
       process.execPath = path.join(directory, "removed-node");
       await expect(claimTailscaleRoute("serve", 45000, 45001, () => {})).rejects.toMatchObject({

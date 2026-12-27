@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getEmbeddingProvider, listEmbeddingProviders } from "./embedding-provider-runtime.js";
 import { listRegisteredEmbeddingProviders } from "./embedding-providers.js";
 import type { MemoryEmbeddingProviderAdapter } from "./registry-contribution-types.js";
@@ -8,14 +8,14 @@ export function listRegisteredMemoryEmbeddingProviderAdapters(): MemoryEmbedding
 }
 
 export function listMemoryEmbeddingProviders(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): MemoryEmbeddingProviderAdapter[] {
   return listEmbeddingProviders(cfg);
 }
 
 export function getMemoryEmbeddingProvider(
   id: string,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): MemoryEmbeddingProviderAdapter | undefined {
   return getEmbeddingProvider(id, cfg);
 }

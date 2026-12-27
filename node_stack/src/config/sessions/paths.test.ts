@@ -24,7 +24,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "preserves parent normalization inside an expanded symlink target",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-link-parent-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-link-parent-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "agents", "main", "sessions");
       const siblingDir = path.join(root, "agents", "worker", "sessions");
@@ -48,7 +48,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "preserves lexical parent normalization before following links",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-path-parent-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-path-parent-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "sessions");
       const outside = path.join(root, "outside");
@@ -68,7 +68,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "resolves a sibling transcript once per call and observes changed symlinks",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sibling-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-sibling-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "agents", "main", "sessions");
       const siblingDir = path.join(root, "agents", "worker", "sessions");
@@ -115,12 +115,12 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   );
 
   it("re-roots foreign-root absolute paths when the file exists in the current sessions dir", async () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reroot-")));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-reroot-")));
     tempDirs.push(root);
     const sessionsDir = path.join(root, "agents", "main", "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
     fs.writeFileSync(path.join(sessionsDir, "sess-1.jsonl"), "{}\n", "utf8");
-    const foreign = "/nonexistent-old-root/.aurotrone/agents/main/sessions/sess-1.jsonl";
+    const foreign = "/nonexistent-old-root/.max/agents/main/sessions/sess-1.jsonl";
 
     const resolved = resolveSessionFilePathCore(
       "sess-1",
@@ -139,11 +139,11 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   });
 
   it("keeps foreign-root absolute paths when no local copy exists", async () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reroot-keep-")));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-reroot-keep-")));
     tempDirs.push(root);
     const sessionsDir = path.join(root, "agents", "main", "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
-    const foreign = "/nonexistent-old-root/.aurotrone/agents/main/sessions/sess-2.jsonl";
+    const foreign = "/nonexistent-old-root/.max/agents/main/sessions/sess-2.jsonl";
 
     const resolved = resolveSessionFilePathCore(
       "sess-2",
@@ -184,8 +184,8 @@ describe("resolveStorePath", () => {
     "keeps $prefix stores for $agentId anchored to state (custom=$customState, cwd=$cwd)",
     ({ prefix, agentId, expectedAgent, customState, cwd }) => {
       const home = path.join(path.parse(process.cwd()).root, "gateway-home");
-      const stateDir = path.join(home, customState ? "custom-state" : ".aurotrone");
-      const env = { HOME: home, ...(customState ? { AUROTRONE_STATE_DIR: stateDir } : {}) };
+      const stateDir = path.join(home, customState ? "custom-state" : ".max");
+      const env = { HOME: home, ...(customState ? { MAX_STATE_DIR: stateDir } : {}) };
       vi.spyOn(process, "cwd").mockReturnValue(
         cwd === "home" ? home : cwd === "state" ? stateDir : path.join(home, "app"),
       );
@@ -200,14 +200,14 @@ describe("resolveStorePath", () => {
       expect(store).toBe(path.join(stateDir, "agents", expectedAgent, "sessions", "sessions.json"));
       expect(resolveUnsuffixedSqliteTargetFromSessionStorePath(store)).toEqual({
         agentId: expectedAgent,
-        path: path.join(stateDir, "agents", expectedAgent, "agent", "aurotrone-agent.sqlite"),
+        path: path.join(stateDir, "agents", expectedAgent, "agent", "max-agent.sqlite"),
       });
     },
   );
 
   it("keeps a home-relative store independent of state and working directory", () => {
     const home = path.join(path.parse(process.cwd()).root, "gateway-home");
-    const env = { HOME: home, AUROTRONE_STATE_DIR: path.join(home, "custom-state") };
+    const env = { HOME: home, MAX_STATE_DIR: path.join(home, "custom-state") };
     vi.spyOn(process, "cwd").mockReturnValue(path.join(home, "app"));
     expect(resolveSessionStorePathCore("~/shared/sessions.json", { env })).toBe(
       path.join(home, "shared", "sessions.json"),
@@ -226,10 +226,10 @@ describe("resolveStorePath", () => {
   });
 
   it.each(["work", " WORK ", "work/team"])("resolves the default store for %s", (agentId) => {
-    const stateDir = path.join(path.parse(process.cwd()).root, "aurotrone-test-state");
+    const stateDir = path.join(path.parse(process.cwd()).root, "max-test-state");
     const env = {
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
     };
     const expected = path.join(
       stateDir,

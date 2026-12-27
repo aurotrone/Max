@@ -5,24 +5,24 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test-support.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { openAurotroneAgentDatabaseReadOnly as readAgent } from "./aurotrone-agent-db-readonly.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "./aurotrone-agent-db-schema-compatibility.js";
+import { openMaxAgentDatabaseReadOnly as readAgent } from "./max-agent-db-readonly.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "./max-agent-db-schema-compatibility.js";
 import {
-  closeAurotroneAgentDatabasesForTest as closeAgent,
-  openAurotroneAgentDatabase as openAgent,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+  closeMaxAgentDatabasesForTest as closeAgent,
+  openMaxAgentDatabase as openAgent,
+  MAX_AGENT_SCHEMA_VERSION,
+} from "./max-agent-db.js";
+import { MAX_AGENT_SCHEMA_SQL } from "./max-agent-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "./max-state-db-contract.js";
 import {
-  closeAurotroneStateDatabaseForTest as closeState,
-  openExistingAurotroneStateDatabaseReadOnly as readState,
-  openAurotroneStateDatabase as openState,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest as closeState,
+  openExistingMaxStateDatabaseReadOnly as readState,
+  openMaxStateDatabase as openState,
+} from "./max-state-db.js";
 import {
-  getAurotroneStateRuntimeSchema,
-  AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
-} from "./aurotrone-state-schema-compatibility.js";
+  getMaxStateRuntimeSchema,
+  MAX_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
+} from "./max-state-schema-compatibility.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 function closeDatabases() {
@@ -36,9 +36,9 @@ const voiceQuery = `SELECT key AS id FROM cache_entries WHERE scope = 'talk-clie
 const cases = [
   {
     role: "state",
-    version: AUROTRONE_STATE_SCHEMA_VERSION,
-    schema: () => getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
-    compatibility: AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
+    version: MAX_STATE_SCHEMA_VERSION,
+    schema: () => getMaxStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
+    compatibility: MAX_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
     indexes: [
       {
         name: "idx_worker_session_placements_environment",
@@ -58,8 +58,8 @@ const cases = [
   },
   {
     role: "agent",
-    version: AUROTRONE_AGENT_SCHEMA_VERSION,
-    schema: () => AUROTRONE_AGENT_SCHEMA_SQL,
+    version: MAX_AGENT_SCHEMA_VERSION,
+    schema: () => MAX_AGENT_SCHEMA_SQL,
     compatibility: AGENT_SCHEMA_COMPATIBILITY,
     indexes: [
       {
@@ -146,7 +146,7 @@ type IndexCase = (typeof cases)[number];
 function createFixture(testCase: IndexCase) {
   const options = {
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("sqlite-query-index-repair-") },
+    env: { MAX_STATE_DIR: tempDirs.make("sqlite-query-index-repair-") },
   };
   const open = () => (testCase.role === "state" ? openState(options) : openAgent(options));
   const database = open();
@@ -242,7 +242,7 @@ it("keeps legacy reads and writes safe while deletion avoids unrelated completio
   const testCase = cases[1];
   const { database } = createFixture(testCase);
   const pathname = database.path;
-  const previousSchema = AUROTRONE_AGENT_SCHEMA_SQL.replace(
+  const previousSchema = MAX_AGENT_SCHEMA_SQL.replace(
     /CREATE INDEX IF NOT EXISTS idx_agent_(?:session_input_completions_session_key|conversation_deliveries_source_session)\b[^;]*;/gu,
     "",
   );

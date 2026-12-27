@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AcpRuntimeEvent } from "@aurotrone/acp-core/runtime/types";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { AcpRuntimeEvent } from "@max/acp-core/runtime/types";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -120,7 +120,7 @@ let ws: WebSocket;
 installConnectedControlUiServerSuite((started) => {
   ws = started.ws;
 });
-const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-acp-completion-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "max-acp-completion-");
 
 function readTranscriptMessages(scope: Parameters<typeof loadTranscriptEventsSync>[0]) {
   return loadTranscriptEventsSync(scope).flatMap((event) => {

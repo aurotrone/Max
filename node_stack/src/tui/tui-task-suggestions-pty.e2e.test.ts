@@ -16,10 +16,10 @@ it.for(["accept", "dismiss"])(
   "does not reopen a task during pending %s after returning to its session",
   { timeout: TEST_TIMEOUT_MS },
   async (action, { signal }) => {
-    const tempDir = tempDirs.make("aurotrone-tui-task-action-");
+    const tempDir = tempDirs.make("max-tui-task-action-");
     const releasePath = path.join(tempDir, "release");
     const fixture = await startTuiFixture({
-      env: { AUROTRONE_TUI_PTY_TASK_RELEASE_PATH: releasePath },
+      env: { MAX_TUI_PTY_TASK_RELEASE_PATH: releasePath },
     });
     try {
       await fixture.run.waitForOutput("local ready", STARTUP_TIMEOUT_MS);

@@ -1,10 +1,10 @@
 import os from "node:os";
 import path from "node:path";
-import { resolveUserPath } from "aurotrone/plugin-sdk/account-resolution";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveUserPath } from "max/plugin-sdk/account-resolution";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { safeStat } from "max/plugin-sdk/path-existence-runtime";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export const REEF_DURABLE_LEGACY_FILENAMES = [
   "keys.json",
@@ -17,7 +17,7 @@ export const REEF_DURABLE_LEGACY_FILENAMES = [
 ] as const;
 
 export function resolveLegacyReefStateDir(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   homeDir?: string;
@@ -39,7 +39,7 @@ export function resolveLegacyReefStateDir(params: {
 }
 
 function resolveDefaultLegacyReefStateDir(homeDir = os.homedir()): string {
-  return path.join(homeDir, ".aurotrone", "data", "reef");
+  return path.join(homeDir, ".max", "data", "reef");
 }
 
 export const collectLegacyReefStateBackupResources: NonNullable<

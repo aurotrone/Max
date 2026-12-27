@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveStateDir } from "../config/paths.js";
 import type { downloadAuroHubPackageArchive } from "../infra/aurohub-artifacts.js";

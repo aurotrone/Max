@@ -29,9 +29,9 @@ export function testLinkPreview(
   overrides: Partial<ControlUiLinkReaderPreview> = {},
 ): ControlUiLinkReaderPreview {
   return {
-    url: "https://github.com/aurotrone/aurotrone/issues/99815",
+    url: "https://github.com/max/Max/issues/99815",
     title: "Keep hover previews reachable",
-    subtitle: "aurotrone/aurotrone #99815",
+    subtitle: "max/Max #99815",
     author: "octocat",
     updatedAt: "2026-07-05T09:55:00Z",
     badge: { label: "Open", tone: "positive" },

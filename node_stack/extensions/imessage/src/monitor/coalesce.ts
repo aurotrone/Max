@@ -1,5 +1,5 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { IMessageAttachment, IMessagePayload } from "./types.js";
 
 const MAX_COALESCED_TEXT_CHARS = 4000;

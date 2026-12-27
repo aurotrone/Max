@@ -46,7 +46,7 @@ function expectRedacted(run: () => unknown, expected: string) {
 
 beforeEach(() => {
   callGatewayMock.mockReset();
-  delete process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS;
+  delete process.env.MAX_ALLOW_INSECURE_PRIVATE_WS;
 });
 
 describe("session target parsing", () => {
@@ -102,7 +102,7 @@ describe("session target parsing", () => {
 describe("bare-root session URL options", () => {
   const target = "https://gateway.example/dashboard/main/movies-a1166b81";
   const value = "https://example.com/article";
-  const parse = (...args: string[]) => parseBareSessionInvocation(["node", "aurotrone", ...args]);
+  const parse = (...args: string[]) => parseBareSessionInvocation(["node", "max", ...args]);
 
   it.each([
     ["--message", value, target],
@@ -246,10 +246,10 @@ describe("session target resolution", () => {
       requestError("invalid sessions.resolve params: at root: unexpected property 'shortId'"),
       "This gateway predates short-link resolution; pass the full session key. Choose a full session key from that gateway's Control UI (https://gateway.example).",
     ],
-    [requestError("connect failed", "PAIRING_REQUIRED"), "aurotrone devices approve --latest"],
+    [requestError("connect failed", "PAIRING_REQUIRED"), "max devices approve --latest"],
     [
       requestError("connect failed", "AUTH_DEVICE_TOKEN_MISMATCH"),
-      "aurotrone devices rotate --device <deviceId> --role operator",
+      "max devices rotate --device <deviceId> --role operator",
     ],
     [
       new GatewayStoredDeviceAuthUnavailableError("No stored device auth"),

@@ -1,6 +1,6 @@
-import { clampThinkingLevel, type Model } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { describeVllmProviderDiscoveryContract } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { clampThinkingLevel, type Model } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { describeVllmProviderDiscoveryContract } from "max/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import vllmPlugin from "./index.js";
 

@@ -21,7 +21,7 @@ it.skipIf(process.platform === "win32").each(checkouts)(
     const remote = path.join(root, "remote.git");
     const checkout = path.join(root, "checkout");
     const env = Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !key.startsWith("AUROTRONE_")),
+      Object.entries(process.env).filter(([key]) => !key.startsWith("MAX_")),
     );
     env.GIT_AUTHOR_NAME = env.GIT_COMMITTER_NAME = "Survivor Fixture";
     env.GIT_AUTHOR_EMAIL = env.GIT_COMMITTER_EMAIL = "survivor@example.invalid";
@@ -39,7 +39,7 @@ it.skipIf(process.platform === "win32").each(checkouts)(
     for (const version of ["2026.11.1", "2026.11.5", "2026.11.12"]) {
       const blob = execFileSync("git", ["-C", remote, "hash-object", "-w", "--stdin"], {
         env,
-        input: JSON.stringify({ name: "aurotrone", version }),
+        input: JSON.stringify({ name: "max", version }),
         encoding: "utf8",
       }).trim();
       const tree = execFileSync("git", ["-C", remote, "mktree"], {
@@ -111,14 +111,14 @@ it.skipIf(process.platform === "win32").each(checkouts)(
     }
     const containerCheckout = containerSource
       .slice(containerStart, containerEnd)
-      .replaceAll("/tmp/aurotrone-source.git", path.join(checkout, ".git"));
+      .replaceAll("/tmp/max-source.git", path.join(checkout, ".git"));
     const prepare = source.slice(start, end);
     const host = {
       ...env,
       ROOT_DIR: checkout,
       source_git: path.join(checkout, ".git"),
       CANDIDATE_SPEC: candidate,
-      AUROTRONE_UPGRADE_SURVIVOR_GIT_BASELINE_SHA: kind === "tag" ? "v2026.11.5" : baseline,
+      MAX_UPGRADE_SURVIVOR_GIT_BASELINE_SHA: kind === "tag" ? "v2026.11.5" : baseline,
     };
     const result = spawnSync(
       "/bin/bash",
@@ -128,7 +128,7 @@ it.skipIf(process.platform === "win32").each(checkouts)(
         "-c",
         `${prepare}
 ${containerCheckout}
-AUROTRONE_UPGRADE_SURVIVOR_GIT_BASELINE_SHA="$baseline_sha"
+MAX_UPGRADE_SURVIVOR_GIT_BASELINE_SHA="$baseline_sha"
 git_release_checkout "$baseline_sha"
 git -C "$git_upstream" update-ref refs/heads/main "$CANDIDATE_SPEC"`,
       ],
@@ -191,7 +191,7 @@ printf '%s\\n' "\${DOCKER_E2E_RUN_RESOURCE_ARGS[@]}"`,
         PATH: process.env.PATH,
         SCENARIO: scenario,
         BASELINE_SPEC: "",
-        AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS: "4",
+        MAX_DOCKER_E2E_AVAILABLE_CPUS: "4",
       },
       encoding: "utf8",
       timeout: 5_000,

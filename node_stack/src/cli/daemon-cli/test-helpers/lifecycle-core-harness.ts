@@ -75,6 +75,6 @@ export function resetLifecycleServiceMocks() {
 
 export function stubEmptyGatewayEnv() {
   vi.unstubAllEnvs();
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
 }

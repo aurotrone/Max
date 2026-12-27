@@ -1,7 +1,7 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveBrewExecutable } from "../infra/brew.js";
 import { isContainerEnvironment } from "../infra/container-environment.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -56,7 +56,7 @@ const SKIP_REASON_LABELS = {
 } satisfies Record<SkillInstallSkipReason, string>;
 
 export async function setupSkills(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   workspaceDir: string,
   runtime: RuntimeEnv,
   prompter: WizardPrompter,
@@ -64,7 +64,7 @@ export async function setupSkills(
     nodeManager?: NodeManagerChoice;
     beforePersistentEffect?: () => Promise<void>;
   } = {},
-): Promise<AurotroneConfig> {
+): Promise<MaxConfig> {
   const report = buildWorkspaceSkillStatus(workspaceDir, { config: cfg });
   const eligible = report.skills.filter((s) => s.eligible);
   const unsupportedOs = report.skills.filter(
@@ -90,7 +90,7 @@ export async function setupSkills(
       skill.install.length > 0 &&
       skill.missing.bins.length > 0 &&
       skill.bundled &&
-      skill.source === "aurotrone-bundled",
+      skill.source === "max-bundled",
   );
   const readinessByKind = new Map<string, SkillInstallReadiness>();
   const resolveKindReadinessOnce = async (kind: string) => {
@@ -121,13 +121,13 @@ export async function setupSkills(
     }
   }
   const candidateInstallable = installable;
-  let next: AurotroneConfig = cfg;
+  let next: MaxConfig = cfg;
   if (candidateInstallable.length === 0 && missing.length === 0) {
     await prompter.note(
       [
         "No missing skill dependencies to install.",
-        `To inspect available skills, run: ${formatCliCommand("aurotrone skills list --verbose")}`,
-        `To check skill status, run: ${formatCliCommand("aurotrone skills check")}`,
+        `To inspect available skills, run: ${formatCliCommand("max skills list --verbose")}`,
+        `To check skill status, run: ${formatCliCommand("max skills check")}`,
       ].join("\n"),
       t("wizard.skills.allReadyTitle") ?? "All skills ready",
     );
@@ -239,7 +239,7 @@ export async function setupSkills(
         runtime.log(result.stdout.trim());
       }
       runtime.log(
-        `Tip: run \`${formatCliCommand("aurotrone doctor")}\` to review skills + requirements.`,
+        `Tip: run \`${formatCliCommand("max doctor")}\` to review skills + requirements.`,
       );
       runtime.log(t("wizard.skills.docsLine"));
     }

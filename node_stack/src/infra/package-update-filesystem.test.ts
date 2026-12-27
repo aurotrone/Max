@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -32,7 +32,7 @@ beforeEach(async () => {
   root = await fs.realpath(dirs.make("package-filesystem-"));
   source = path.join(root, "source");
   destination = path.join(root, "destination");
-  backup = path.join(root, ".aurotrone.backup");
+  backup = path.join(root, ".max.backup");
   marker = path.join(backup, "marker.txt");
   prototype = Object.getPrototypeOf(await fsSafeRoot(root)) as Root;
 });
@@ -355,7 +355,7 @@ it.each([
   { name: "ENOENT", refusal: errno("owner missing", "ENOENT") },
   { name: "false", refusal: false },
 ])("does not retire a backup after a one-shot $name ownership refusal", async ({ refusal }) => {
-  await writeFiles({ ".aurotrone.backup/a.txt": "first", ".aurotrone.backup/b.txt": "retained" });
+  await writeFiles({ ".max.backup/a.txt": "first", ".max.backup/b.txt": "retained" });
   let armed = false;
   let refusals = 0;
   __setFsSafeTestHooksForTest({
@@ -377,7 +377,7 @@ it.each([
   expect(refusals).toBe(1);
   await expectFile(path.join(backup, "b.txt"), "retained");
   await expectMissing(path.join(backup, "a.txt"));
-  await expectMissing(path.join(root, ".aurotrone-backup"));
+  await expectMissing(path.join(root, ".max-backup"));
 });
 
 it("retains delayed retirement for an ordinary backup removal I/O failure", async () => {
@@ -390,7 +390,7 @@ it("retains delayed retirement for an ordinary backup removal I/O failure", asyn
 
   expect(remove).toHaveBeenCalledOnce();
   expect(warning).toContain("for delayed cleanup");
-  await expectFile(path.join(root, ".aurotrone-backup", "marker.txt"), "old");
+  await expectFile(path.join(root, ".max-backup", "marker.txt"), "old");
   await expectMissing(backup);
 });
 
@@ -479,7 +479,7 @@ it.each(["backup", "parent"] as const)(
   "does not retire a replacement %s after the last owned rmdir fails",
   async (replacement) => {
     const retained = path.join(dirs.make("package-backup-retained-"), "original");
-    const retired = path.join(root, ".aurotrone-backup");
+    const retired = path.join(root, ".max-backup");
     await writeBackup("obsolete");
     const original = await fs.lstat(backup, { bigint: true });
     const rmdir = fs.rmdir.bind(fs);
@@ -489,7 +489,7 @@ it.each(["backup", "parent"] as const)(
         injections += 1;
         expect(await fs.readdir(backup)).toEqual([]);
         await fs.rename(replacement === "backup" ? backup : root, retained);
-        await writeFiles({ ".aurotrone.backup/sentinel.txt": "successor" });
+        await writeFiles({ ".max.backup/sentinel.txt": "successor" });
         throw errno("final backup removal failed", "EIO");
       }
       await rmdir(...args);
@@ -585,14 +585,14 @@ it.each([
   ["retained backup", "package path changed"],
   ["live parent", "package path changed"],
 ] as const)("stops Windows package rename retries when the %s changes", async (change, refusal) => {
-  const liveRoot = path.join(root, "live", "aurotrone");
+  const liveRoot = path.join(root, "live", "max");
   const backupRoot = path.join(root, "backup");
-  const stage = path.join(root, "stage", "aurotrone");
+  const stage = path.join(root, "stage", "max");
   const activation = change === "live parent";
   await writeFiles({
-    "live/aurotrone/marker.txt": "candidate",
+    "live/max/marker.txt": "candidate",
     "backup/marker.txt": "original",
-    "stage/aurotrone/marker.txt": "staged",
+    "stage/max/marker.txt": "staged",
   });
   const wait = restoreRenameRetryHarness();
   const rename = fs.rename.bind(fs);
@@ -717,7 +717,7 @@ it.each(["copy", "cleanup"] as const)(
       return copy.call(this, ...args);
     });
     vi.spyOn(prototype, "remove").mockImplementation(function (this: Root, relativePath, options) {
-      if (path.basename(relativePath).startsWith(".aurotrone-shim-stage-")) {
+      if (path.basename(relativePath).startsWith(".max-shim-stage-")) {
         cleanupAttempts += 1;
         // oxlint-disable-next-line typescript/only-throw-error -- An undefined cleanup failure must remain a failure.
         throw cleanupFailure;

@@ -1,12 +1,12 @@
 import type { SendHandle, Serializable } from "node:child_process";
 import { deserialize, serialize } from "node:v8";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { SpawnBrokerError } from "./protocol.js";
 
 const FRAME_BYTES = 1024 * 1024;
 export const MAX_PENDING_BYTES = 256 * 1024 * 1024;
 export const MAX_PENDING_MESSAGES = 1024;
-const FRAME_KIND = "aurotrone-spawn-broker-frame";
+const FRAME_KIND = "max-spawn-broker-frame";
 
 export class BrokerIpcAdmissionError extends SpawnBrokerError {}
 

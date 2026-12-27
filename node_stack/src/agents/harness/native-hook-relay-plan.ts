@@ -1,4 +1,4 @@
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   buildNativeHookRelayCommandWithStateDatabase,
   resolveNativeHookRelayCommandTimeoutMs,
@@ -29,7 +29,7 @@ export function buildNativeHookRelayCommandPlan(
     postToolUseToolNames?: readonly string[];
   },
 ): NativeHookRelayCommandPlan {
-  const stateDbPath = resolveAurotroneStateSqlitePath();
+  const stateDbPath = resolveMaxStateSqlitePath();
   const policy = params;
   const facts = new Map(
     NATIVE_HOOK_RELAY_EVENTS.map((event) => [

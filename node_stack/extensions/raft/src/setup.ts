@@ -1,14 +1,14 @@
-import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
+import { defineChannelSetupContract } from "max/plugin-sdk/channel-setup";
+import type { ChannelPlugin } from "max/plugin-sdk/core";
 import {
   createPatchedAccountSetupAdapter,
   createDetectedBinaryStatus,
   formatDocsLink,
   setSetupChannelEnabled,
   type ChannelSetupInput,
-} from "aurotrone/plugin-sdk/setup";
-import { detectBinary } from "aurotrone/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup";
+import { detectBinary } from "max/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   listRaftAccountIds,
   RAFT_CHANNEL_ID,

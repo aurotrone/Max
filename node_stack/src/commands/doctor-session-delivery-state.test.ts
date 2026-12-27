@@ -6,17 +6,17 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { listSessionEntriesCore } from "../config/sessions/session-accessor.js";
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.sqlite-exact-read.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   repairCanonicalSessionDeliveryStates,
   repairCanonicalSessionResolvedSkills,
@@ -26,8 +26,8 @@ import { rewriteDoctorSessionEntries } from "./doctor/shared/session-entry-rewri
 const tempDirs = createTempDirTracker();
 
 afterEach(() => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -37,7 +37,7 @@ function insertSessionRow(
   entry: Record<string, unknown>,
   agentId = "main",
 ): void {
-  const database = openAurotroneAgentDatabase({ agentId, env });
+  const database = openMaxAgentDatabase({ agentId, env });
   database.db
     .prepare(
       "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at, parent_session_key, spawned_by) VALUES (?, ?, ?, ?, ?, ?)",
@@ -77,7 +77,7 @@ function insertSessionRow(
 }
 
 function readEntryJson(env: NodeJS.ProcessEnv, sessionKey: string, agentId = "main"): string {
-  const database = openAurotroneAgentDatabase({ agentId, env });
+  const database = openMaxAgentDatabase({ agentId, env });
   const row = database.db
     .prepare("SELECT entry_json FROM session_nodes WHERE session_key = ?")
     .get(sessionKey) as { entry_json: string };
@@ -85,7 +85,7 @@ function readEntryJson(env: NodeJS.ProcessEnv, sessionKey: string, agentId = "ma
 }
 
 function makeEnv(prefix: string) {
-  return { ...process.env, AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make(prefix)) };
+  return { ...process.env, MAX_STATE_DIR: fs.realpathSync(tempDirs.make(prefix)) };
 }
 
 function expectReport(
@@ -109,8 +109,8 @@ describe("doctor canonical session delivery state", () => {
   it.each([undefined, "full"] as const)(
     "uses requested integrity coverage for delivery repairs (%s)",
     async (integrityCheck) => {
-      const env = makeEnv("aurotrone-delivery-integrity-");
-      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+      const env = makeEnv("max-delivery-integrity-");
+      const databasePath = resolveMaxAgentSqlitePath({ agentId: "main", env });
       const sessionKey = "agent:main:delivery-integrity";
       const entry = {
         sessionId: "delivery-integrity-session",
@@ -123,14 +123,14 @@ describe("doctor canonical session delivery state", () => {
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       {
         using database = new DatabaseSync(databasePath);
-        database.exec(AUROTRONE_AGENT_SCHEMA_SQL);
-        database.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
+        database.exec(MAX_AGENT_SCHEMA_SQL);
+        database.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION}`);
         database
           .prepare(
             `INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
              VALUES ('primary', 'agent', ?, 'main', 1, 1)`,
           )
-          .run(AUROTRONE_AGENT_SCHEMA_VERSION);
+          .run(MAX_AGENT_SCHEMA_VERSION);
         database
           .prepare(
             "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at, entry_valid) VALUES (?, ?, ?, ?, 1)",
@@ -201,16 +201,16 @@ describe("doctor canonical session delivery state", () => {
   );
 
   it("warns and skips an unmigrated agent database", async () => {
-    const env = makeEnv("aurotrone-delivery-legacy-schema-");
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    const env = makeEnv("max-delivery-legacy-schema-");
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     database.db.exec("PRAGMA user_version = 8;");
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     expectReport(await repairCanonicalSessionDeliveryStates({ apply: true, cfg: {}, env }), 0);
   });
 
   it("publishes repaired delivery accounts to the existing SQLite connection without aging sessions", async () => {
-    const env = makeEnv("aurotrone-delivery-warm-cache-");
+    const env = makeEnv("max-delivery-warm-cache-");
     const sessionKey = "agent:main:delivery-warm-cache";
     insertSessionRow(env, sessionKey, {
       sessionId: "delivery-warm-cache-session",
@@ -239,7 +239,7 @@ describe("doctor canonical session delivery state", () => {
   });
 
   it("migrates a copied realistic store without touching the source or canonical row bytes", async () => {
-    const sourceEnv = makeEnv("aurotrone-delivery-source-");
+    const sourceEnv = makeEnv("max-delivery-source-");
     const canonicalEntry = {
       sessionId: "canonical-session",
       updatedAt: 30,
@@ -292,12 +292,12 @@ describe("doctor canonical session delivery state", () => {
     insertSessionRow(sourceEnv, "agent:main:canonical", canonicalEntry);
     const canonicalJson = JSON.stringify(canonicalEntry);
     const sourceLegacyJson = readEntryJson(sourceEnv, "agent:main:legacy");
-    const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: sourceEnv });
-    closeAurotroneAgentDatabasesForTest();
+    const sourcePath = resolveMaxAgentSqlitePath({ agentId: "main", env: sourceEnv });
+    closeMaxAgentDatabasesForTest();
 
-    const copiedEnv = makeEnv("aurotrone-delivery-copy-");
-    openAurotroneStateDatabase({ env: copiedEnv });
-    const copiedPath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: copiedEnv });
+    const copiedEnv = makeEnv("max-delivery-copy-");
+    openMaxStateDatabase({ env: copiedEnv });
+    const copiedPath = resolveMaxAgentSqlitePath({ agentId: "main", env: copiedEnv });
     fs.mkdirSync(path.dirname(copiedPath), { recursive: true });
     fs.copyFileSync(sourcePath, copiedPath);
 
@@ -310,7 +310,7 @@ describe("doctor canonical session delivery state", () => {
       await repairCanonicalSessionDeliveryStates({ apply: true, cfg: {}, env: copiedEnv }),
       3,
     );
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     expect(listEntries(copiedEnv)).toHaveLength(4);
     expectReport(
       await repairCanonicalSessionDeliveryStates({ apply: true, cfg: {}, env: copiedEnv }),
@@ -356,24 +356,24 @@ describe("doctor canonical session delivery state", () => {
     });
     expect(readEntryJson(copiedEnv, "agent:main:canonical")).toBe(canonicalJson);
     expect(
-      openAurotroneAgentDatabase({ agentId: "main", env: copiedEnv })
+      openMaxAgentDatabase({ agentId: "main", env: copiedEnv })
         .db.prepare("SELECT channel, account_id FROM session_windows WHERE session_id = ?")
         .get("legacy-session"),
     ).toEqual({ channel: "telegram", account_id: "work" });
 
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     expect(readEntryJson(sourceEnv, "agent:main:legacy")).toBe(sourceLegacyJson);
   });
 });
 
 describe("doctor canonical session resolved skills", () => {
   it("refuses prepared repairs on a malformed excluded snapshot and retries in-process", async () => {
-    const env = makeEnv("aurotrone-skills-malformed-snapshot-");
+    const env = makeEnv("max-skills-malformed-snapshot-");
     const sessionKey = "agent:main:a-skills";
     const tombstoneKey = "agent:main:z-tombstone";
     insertSessionRow(env, sessionKey, { sessionId: "skills-session", updatedAt: 42 });
     insertSessionRow(env, tombstoneKey, { sessionId: "tombstone-session", updatedAt: 43 });
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     database.db
       .prepare("UPDATE session_nodes SET entry_json = '{}', entry_valid = 0 WHERE session_key = ?")
       .run(tombstoneKey);
@@ -434,7 +434,7 @@ describe("doctor canonical session resolved skills", () => {
   });
 
   it("repairs all agents without mutating dry-run rows or losing compact snapshots", async () => {
-    const env = makeEnv("aurotrone-skills-all-agents-");
+    const env = makeEnv("max-skills-all-agents-");
     const compactSnapshot = {
       prompt: "compact skill prompt",
       skills: [{ name: "demo" }],
@@ -458,7 +458,7 @@ describe("doctor canonical session resolved skills", () => {
         agentId,
       );
       if (agentId === "work") {
-        openAurotroneAgentDatabase({ agentId, env })
+        openMaxAgentDatabase({ agentId, env })
           .db.prepare(
             "INSERT INTO session_entry_snapshots (session_key, field, value_json) VALUES (?, 'skillsSnapshot', ?)",
           )
@@ -505,7 +505,7 @@ describe("doctor canonical session resolved skills", () => {
       expect(listEntries(env, agentId, false)[0]?.entry.skillsSnapshot).toEqual(compactSnapshot);
     }
 
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     for (const agentId of ["main", "work"]) {
       expect(listEntries(env, agentId, false)[0]?.entry.skillsSnapshot).toEqual(compactSnapshot);
     }

@@ -16,7 +16,7 @@ import {
 
 const lockedCodex = {
   agentHarnessId: "codex",
-  agentRuntimeOverride: "aurotrone",
+  agentRuntimeOverride: "max",
   modelSelectionLocked: true,
 };
 const cliBackend = (id = "claude-cli", command = "claude") => ({
@@ -34,7 +34,7 @@ const nativeTarget = {
 
 it.each([
   ["locked harness outranks override", lockedCodex, "codex"],
-  ["plugin owns override", { ...lockedCodex, pluginOwnerId: "model-owner" }, "aurotrone"],
+  ["plugin owns override", { ...lockedCodex, pluginOwnerId: "model-owner" }, "max"],
   [
     "default falls back to harness",
     { agentHarnessId: "codex-app-server", agentRuntimeOverride: "default" },
@@ -45,14 +45,14 @@ it.each([
 });
 
 it.each([
-  [undefined, { agentRuntimeOverride: "aurotrone" }, "aurotrone"],
+  [undefined, { agentRuntimeOverride: "max" }, "max"],
   ["anthropic", { ...lockedCodex, agentRuntimeOverride: "claude-cli" }, "codex"],
   ...[undefined, "codex", "claude-cli"].map(
     (agentHarnessId) =>
       [
         "openai",
         { ...lockedCodex, agentHarnessId, pluginOwnerId: "model-owner" },
-        "aurotrone",
+        "max",
       ] as const,
   ),
 ] as const)("preserves runtime ownership for %s / %j", (provider, entry, expected) => {
@@ -76,7 +76,7 @@ it.each([
 
 it.each([
   [["acp-opencode"], "acp-opencode"],
-  [["aurotrone"], undefined],
+  [["max"], undefined],
   [undefined, undefined],
 ] as const)(
   "honors cross-provider compatible IDs %j for an unloaded ACP runtime",
@@ -109,8 +109,8 @@ it.each([
 );
 
 it.each([
-  [["aurotrone", "fixture-native"], "fixture-native"],
-  [["aurotrone"], undefined],
+  [["max", "fixture-native"], "fixture-native"],
+  [["max"], undefined],
 ] as const)(
   "keeps a provider-approved override %j while its harness refuses or is unloaded",
   (compatibleIds, expected) => {

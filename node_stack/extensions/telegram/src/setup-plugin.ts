@@ -1,5 +1,5 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { getChatChannelMeta } from "aurotrone/plugin-sdk/channel-plugin-common";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { getChatChannelMeta } from "max/plugin-sdk/channel-plugin-common";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import type { ResolvedTelegramAccount } from "./accounts.js";
 import { telegramConfigAdapter } from "./config-adapter.js";

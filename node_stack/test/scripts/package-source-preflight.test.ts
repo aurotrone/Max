@@ -28,7 +28,7 @@ const changelog =
 
 function rootManifest(overrides: Record<string, unknown> = {}) {
   return aiManifest({
-    dependencies: { "@aurotrone/ai": "workspace:*", openai: "6.49.0" },
+    dependencies: { "@max/ai": "workspace:*", openai: "6.49.0" },
     ...overrides,
   });
 }
@@ -107,16 +107,16 @@ function workflowFixture(prefix: string) {
 }
 
 function runSourceRequirement(step: WorkflowStep, env: Record<string, string>) {
-  const f = workflowFixture("aurotrone-package-source-workflow-");
+  const f = workflowFixture("max-package-source-workflow-");
   const result = f.run(step, env, true);
   expect(result.status, result.stderr).toBe(0);
   return readFileSync(f.file("output"), "utf8").trim();
 }
 
 function runLiveArtifactTupleValidation(packageEnv: Record<string, string>) {
-  const workflow = readWorkflow(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml");
+  const workflow = readWorkflow(".github/workflows/max-live-and-e2e-checks-reusable.yml");
   const step = workflowStep(workflow, "validate_selected_ref", "Validate selected ref");
-  const f = workflowFixture("aurotrone-live-artifact-tuple-");
+  const f = workflowFixture("max-live-artifact-tuple-");
   const selectedSha = "a".repeat(40);
   f.executable(
     "git",
@@ -133,7 +133,7 @@ exit 64`,
     step,
     {
       INPUT_REF: "main",
-      PROVIDED_BARE_IMAGE: "ghcr.io/aurotrone/aurotrone:test",
+      PROVIDED_BARE_IMAGE: "ghcr.io/max/Max:test",
       SELECTED_SHA: selectedSha,
       SHARED_IMAGE_POLICY: "existing-only",
       TRUSTED_WORKFLOW_SHA: selectedSha,
@@ -146,9 +146,9 @@ exit 64`,
 }
 
 function createReleaseInputCapture() {
-  const workflow = readWorkflow(".github/workflows/aurotrone-release-checks.yml");
+  const workflow = readWorkflow(".github/workflows/max-release-checks.yml");
   const step = workflowStep(workflow, "resolve_target", "Capture selected inputs");
-  const f = workflowFixture("aurotrone-release-inputs-");
+  const f = workflowFixture("max-release-inputs-");
   const tooling = f.file("workflow");
   copyFrozenTargetTooling(tooling, [
     "scripts/plan-release-workflow-matrix.mjs",
@@ -189,7 +189,7 @@ function createReleaseInputCapture() {
 }
 
 it("validates selected split notes instead of accepting an index as package contents", () => {
-  const root = tempDirs.make("aurotrone-package-source-split-");
+  const root = tempDirs.make("max-package-source-split-");
   const file = (name: string) => path.join(root, name);
   mkdirSync(file("CHANGELOG"));
   writeFileSync(file("package.json"), rootManifest({ dependencies: {} }));
@@ -225,7 +225,7 @@ it("shares exact, workspace, private, and value-type dependency semantics with p
   ) =>
     validateBundledPackageDependencyAlignment({
       bundledDependencies,
-      bundledPackageLabel: "packed @aurotrone/ai",
+      bundledPackageLabel: "packed @max/ai",
       rootDependencies,
     });
   expect(
@@ -239,7 +239,7 @@ it("shares exact, workspace, private, and value-type dependency semantics with p
   ]);
 
   expect(() => align({ invalid: 123 }, { invalid: "123" })).toThrow(
-    "packed @aurotrone/ai dependency invalid must declare a string version",
+    "packed @max/ai dependency invalid must declare a string version",
   );
   expect(() => align({ invalid: "1.2.3" }, { invalid: 123 })).toThrow(
     "root package.json dependency invalid must declare a string version",
@@ -247,7 +247,7 @@ it("shares exact, workspace, private, and value-type dependency semantics with p
 });
 
 it("rejects conflicting bundled dependencies before setup and reads only the selected source", () => {
-  const root = tempDirs.make("aurotrone-package-source-dependencies-");
+  const root = tempDirs.make("max-package-source-dependencies-");
   writeFileSync(path.join(root, "package.json"), rootManifest({ dependencies: {} }));
   writeFileSync(path.join(root, "CHANGELOG.md"), changelog);
   const writePlugin = (id: string, metadata: unknown) => {
@@ -259,7 +259,7 @@ it("rejects conflicting bundled dependencies before setup and reads only the sel
   writePlugin("beta", { optionalDependencies: { shared: "2.0.0" } });
   writePlugin("external", {
     dependencies: { shared: "3.0.0" },
-    aurotrone: { build: { bundledDist: false } },
+    max: { build: { bundledDist: false } },
   });
   const git = (...args: string[]) => fixtureGit(root, ...args);
   git("init", "-q");
@@ -292,7 +292,7 @@ it("rejects conflicting bundled dependencies before setup and reads only the sel
 
 it("normalizes release-check package mode and guards the source resolver", () => {
   const runReleaseInputCapture = createReleaseInputCapture();
-  const { step, before } = jobSteps("aurotrone-release-checks", "prepare_release_package");
+  const { step, before } = jobSteps("max-release-checks", "prepare_release_package");
   const materialize = step("Materialize release package source");
   const preflight = step("Validate release package source metadata");
   const packageStep = step("Resolve release package artifact");
@@ -309,7 +309,7 @@ it("normalizes release-check package mode and guards the source resolver", () =>
       candidate_artifact_json,
     });
   expectMode({ releasePackageSpec: " \t " }, "source");
-  expectMode({ releasePackageSpec: "aurotrone@beta" }, "published", "aurotrone@beta");
+  expectMode({ releasePackageSpec: "max@beta" }, "published", "max@beta");
   expectMode({ candidateArtifactJson: " \t " }, "source");
   const artifactJson = '{"packagePublished":false,"packageArtifactId":"1"}';
   expectMode({ candidateArtifactJson: artifactJson }, "artifact", "", artifactJson);
@@ -329,7 +329,7 @@ it("normalizes release-check package mode and guards the source resolver", () =>
 
 it("resolves source requirements and orders preflight before setup", () => {
   const { step, before } = jobSteps(
-    "aurotrone-live-and-e2e-checks-reusable",
+    "max-live-and-e2e-checks-reusable",
     "prepare_docker_e2e_image",
   );
   const sourceRequirement = step("Resolve source package requirement");
@@ -337,7 +337,7 @@ it("resolves source requirements and orders preflight before setup", () => {
   const plannedPreflight = step("Validate Docker E2E package source metadata");
   const harnessSetup = step("Setup trusted release harness");
   const setup = step("Setup Node environment");
-  const pack = step("Pack Aurotrone package for Docker E2E");
+  const pack = step("Pack Max package for Docker E2E");
 
   const expectRequirement = (env: Record<string, string>, required: boolean) =>
     expect(runSourceRequirement(sourceRequirement, env)).toBe(`required=${required}`);
@@ -367,7 +367,7 @@ it("treats a whitespace-only artifact tuple as absent", () => {
 });
 
 it("records the ephemeral artifact name in summary and failure reports", async () => {
-  const reportDir = tempDirs.make("aurotrone-live-source-report-");
+  const reportDir = tempDirs.make("max-live-source-report-");
   await writeRunSummary(
     reportDir,
     {
@@ -376,8 +376,8 @@ it("records the ephemeral artifact name in summary and failure reports", async (
       status: "failed",
     },
     {
-      AUROTRONE_DOCKER_E2E_PACKAGE_ARTIFACT_NAME: "docker-e2e-package",
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
+      MAX_DOCKER_E2E_PACKAGE_ARTIFACT_NAME: "docker-e2e-package",
+      MAX_DOCKER_E2E_SELECTED_SHA: "a".repeat(40),
     },
   );
   const summary = JSON.parse(readFileSync(path.join(reportDir, "summary.json"), "utf8"));
@@ -403,7 +403,7 @@ it("guards install-smoke candidate packaging before its dependency install", () 
 });
 
 it("guards npm source producers with trusted tooling before Node setup", () => {
-  const { step, before } = jobSteps("aurotrone-npm-preflight", "prepare_aurotrone_npm");
+  const { step, before } = jobSteps("max-npm-preflight", "prepare_max_npm");
   const checkout = step("Checkout trusted package source preflight");
   const preflight = step("Validate npm package source metadata");
   const setup = step("Setup Node environment");
@@ -418,31 +418,31 @@ it("guards npm source producers with trusted tooling before Node setup", () => {
   before(checkout, preflight);
   before(preflight, setup, build);
   expect(build.run).toBe("pnpm build:package");
-  expect(build.env).toMatchObject({ AUROTRONE_ENFORCE_PLUGIN_SDK_DECLARATION_BUDGET: "1" });
+  expect(build.env).toMatchObject({ MAX_ENFORCE_PLUGIN_SDK_DECLARATION_BUDGET: "1" });
 });
 
 it.each([undefined, "2025-01-02T03:04:05.000Z"])(
   "uses the source commit time for npm release outputs unless overridden (%s)",
   (override) => {
-    const { step, before } = jobSteps("aurotrone-npm-preflight", "prepare_aurotrone_npm");
+    const { step, before } = jobSteps("max-npm-preflight", "prepare_max_npm");
     const identity = step("Resolve preflight build cache key");
     const cache = step("Restore preflight build outputs");
     const build = step("Build");
     const ui = step("Ensure Control UI release artifact");
     before(identity, cache, build, ui);
 
-    const f = workflowFixture("aurotrone-npm-build-identity-");
+    const f = workflowFixture("max-npm-build-identity-");
     writeFileSync(f.file("package.json"), rootManifest());
     const { git } = commitFixture(f.file());
     git("commit", "--amend", "--no-edit", "--date=2001-02-03T12:34:56-08:00");
     const expected =
       override ?? new Date(Number(git("show", "-s", "--format=%ct")) * 1000).toISOString();
-    const result = f.run(identity, { AUROTRONE_BUILD_TIMESTAMP: override, TZ: "Pacific/Honolulu" });
+    const result = f.run(identity, { MAX_BUILD_TIMESTAMP: override, TZ: "Pacific/Honolulu" });
     expect(result.status, result.stderr).toBe(0);
     const outputs = readOutputs(f.file("output"));
     const context = { steps: { preflight_cache_key: { outputs } } };
     for (const consumer of [build, ui]) {
-      expect(evaluateWorkflow(consumer.env?.AUROTRONE_BUILD_TIMESTAMP, context)).toBe(expected);
+      expect(evaluateWorkflow(consumer.env?.MAX_BUILD_TIMESTAMP, context)).toBe(expected);
     }
     expect(String(cache.with?.key)).toContain("steps.preflight_cache_key.outputs.timestamp");
   },

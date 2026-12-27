@@ -11,7 +11,7 @@ import { normalizeLegacyDeviceIdentity } from "./device-identity-legacy.js";
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 it("replays the shared Swift wire fixture through actual typed owner operations", () => {
-  const env = { AUROTRONE_STATE_DIR: directories.make("credential-wire-") };
+  const env = { MAX_STATE_DIR: directories.make("credential-wire-") };
   const material = normalizeLegacyDeviceIdentity({
     deviceId: "56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
     publicKey: "A6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
@@ -28,7 +28,7 @@ it("replays the shared Swift wire fixture through actual typed owner operations"
     fs
       .readFileSync(
         new URL(
-          "../../apps/shared/AurotroneKit/Tests/AurotroneNativeStateTests/Fixtures/ClientCredentials/operations.json",
+          "../../apps/shared/MaxKit/Tests/MaxNativeStateTests/Fixtures/ClientCredentials/operations.json",
           import.meta.url,
         ),
         "utf8",

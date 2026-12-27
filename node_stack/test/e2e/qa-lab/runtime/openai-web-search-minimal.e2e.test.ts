@@ -3,9 +3,9 @@ import { testing } from "../../../../scripts/e2e/lib/openai-web-search-minimal/c
 
 const GATEWAY_SCHEMA_ERROR = "provider rejected the request schema or tool payload";
 const GATEWAY_SCHEMA_GUIDANCE =
-  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Aurotrone app.";
+  "The AI service couldn't accept this request. Try a new conversation with /new, or choose another model in the Max app.";
 const GATEWAY_SCHEMA_DETAIL = String.raw`LLM request rejected: The following tools cannot be used with reasoning\.effort \'minimal\'\: web\_search\.`;
-const SUCCESS_MARKER = "AUROTRONE_SCHEMA_E2E_OK";
+const SUCCESS_MARKER = "MAX_SCHEMA_E2E_OK";
 
 describe("scripts/e2e/lib/openai-web-search-minimal/client.mjs", () => {
   it.each([GATEWAY_SCHEMA_ERROR, GATEWAY_SCHEMA_GUIDANCE, GATEWAY_SCHEMA_DETAIL])(

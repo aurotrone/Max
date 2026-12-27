@@ -1,7 +1,7 @@
 {
-  "name": "@aurotrone/bonjour",
+  "name": "@max/bonjour",
   "version": "2026.12.15",
-  "description": "Aurotrone Bonjour/mDNS gateway discovery",
+  "description": "Max Bonjour/mDNS gateway discovery",
   "type": "module",
   "bundleDependencies": [
     "@homebridge/ciao"
@@ -10,9 +10,9 @@
     "@homebridge/ciao": "1.3.12"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ]

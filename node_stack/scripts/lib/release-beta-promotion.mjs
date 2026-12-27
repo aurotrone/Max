@@ -125,16 +125,16 @@ export function assertReleaseVersionStamps(
       }
       expected.version = version;
       for (const [object, key] of [
-        [expected.devDependencies, "aurotrone"],
-        [expected.peerDependencies, "aurotrone"],
-        [expected.aurotrone?.compat, "pluginApi"],
+        [expected.devDependencies, "max"],
+        [expected.peerDependencies, "max"],
+        [expected.max?.compat, "pluginApi"],
       ]) {
         if (object?.[key] === ">=" + sourceVersion) {
           object[key] = ">=" + version;
         }
       }
-      if (expected.aurotrone?.build?.aurotroneVersion === sourceVersion) {
-        expected.aurotrone.build.aurotroneVersion = version;
+      if (expected.max?.build?.maxVersion === sourceVersion) {
+        expected.max.build.maxVersion = version;
       }
       if (JSON.stringify(expected) !== JSON.stringify(actual)) {
         throw new Error("beta-to-final package contains non-version changes: " + path);

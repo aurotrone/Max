@@ -6,7 +6,7 @@ import {
   createDeferred,
   withinTest,
 } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import * as lifecycleReads from "../../config/sessions/lifecycle-read.js";
 import {
   loadSessionEntry,
@@ -100,7 +100,7 @@ export function registerSessionInitializationAdmissionTests({
 }) {
   const makeScope = async (name: string, sessionKey = `agent:main:${name}`) => ({
     agentId: "main",
-    storePath: await makeStorePath(`aurotrone-${name}-`, "main"),
+    storePath: await makeStorePath(`max-${name}-`, "main"),
     sessionKey,
   });
   const seed = (scope: Scope, sessionId: string, lifecycleRevision: string) =>
@@ -194,7 +194,7 @@ export function registerSessionInitializationAdmissionTests({
         ...entry,
         initializationPending: true,
         templateInitialization: {
-          source: { packageName: "@aurotrone/admission-fixture", version: "1.0.0" },
+          source: { packageName: "@max/admission-fixture", version: "1.0.0" },
           agentConfig: {},
           workspaceIdentity: "verified-workspace",
         },
@@ -502,7 +502,7 @@ export function registerSessionInitializationAdmissionTests({
       expectedInterruption: true,
     },
   ])("$name", async ({ body, expectedInterruption }) => {
-    const storePath = await makeStorePath("aurotrone-rollover-revalidation-");
+    const storePath = await makeStorePath("max-rollover-revalidation-");
     const sessionKey = "agent:main:telegram:dm:rollover-revalidation";
     const staleSessionId = "stale-session-before-revalidation";
     const replacementSessionId = "fresh-replacement-before-revalidation";
@@ -618,7 +618,7 @@ export function registerSessionInitializationAdmissionTests({
       ctx: telegramTurn(sessionKey, body, "user-rollover-revalidation"),
       cfg: {
         session: { store: storePath, reset: { mode: "idle", idleMinutes: 1 } },
-      } as AurotroneConfig,
+      } as MaxConfig,
     });
     const replaceSession = runExclusiveSessionStoreWrite(storePath, async () => {
       await writeSessionStoreFast(storePath, {

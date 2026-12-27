@@ -2,18 +2,18 @@ import {
   WORKBOARD_STATUSES,
   type WorkboardCard,
   type WorkboardCardCursor,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import type { Command } from "commander";
-import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import { runWithLocalStateOwner } from "max/plugin-sdk/cli-state-owner";
 import {
   addGatewayClientOptions,
   callGatewayFromCli,
   parseTimeoutMsWithFallback,
   isImplicitLocalGatewayTargetFromCli,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { terminalText } from "max/plugin-sdk/terminal-safe-text";
 import { resolveWorkboardCardByIdOrPrefix } from "./card-lookup.js";
 import { redactClaimToken, redactDispatchResult } from "./card-redaction.js";
 import { compareCards } from "./store-card-helpers.js";
@@ -101,7 +101,7 @@ export function registerWorkboardCli(params: {
       params: input,
       target: "Workboard",
       ...options,
-      recoveryCommand: "aurotrone workboard list --json",
+      recoveryCommand: "max workboard list --json",
       runLocal: ({ assertCurrent }) =>
         params.withStore(async (store) => {
           assertCurrent();

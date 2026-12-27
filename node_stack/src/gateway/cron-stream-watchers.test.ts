@@ -26,7 +26,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveStreamStopReason } from "./cron-stream-watchers.js";
 import {
   createCronStreamWatcherFixture,
@@ -57,7 +57,7 @@ describe("cron stream watchers", () => {
         delete invalid.agentId;
       }
       const error =
-        repair === "owner" ? CRON_AGENT_SELECTION_REQUIRED_MESSAGE : "aurotrone doctor --fix";
+        repair === "owner" ? CRON_AGENT_SELECTION_REQUIRED_MESSAGE : "max doctor --fix";
       try {
         await expect(watchers.start(invalid)).rejects.toThrow(error);
         await watchers.start({ ...invalid, agentId: "ops", delivery: { mode: "none" } });
@@ -106,7 +106,7 @@ describe("cron stream watchers", () => {
   });
 
   it("withholds a stream source until its human owner is reassigned", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const missing = { ...job(), ownerProfileId: "removed-profile" };
       const owner = ensureProfileForEmail("stream-owner@example.test");
       const assigned = { ...missing, ownerProfileId: owner.id };

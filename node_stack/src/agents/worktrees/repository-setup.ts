@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { createCommandError } from "../../process/command-error.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
@@ -86,7 +86,7 @@ async function runSetupScript(
   params: CreateManagedWorktreeParams & WorktreeAllocationGuard,
 ): Promise<void> {
   const repoRoot = repository.sourceRoot;
-  const setupScript = path.join(repoRoot, ".aurotrone", "worktree-setup.sh");
+  const setupScript = path.join(repoRoot, ".max", "worktree-setup.sh");
   const stat = await fs.stat(setupScript).catch(() => undefined);
   if (!stat?.isFile() || (stat.mode & 0o111) === 0) {
     return;
@@ -122,8 +122,8 @@ async function runSetupScript(
           signal,
           killProcessTree: true,
           env: {
-            AUROTRONE_SOURCE_TREE_PATH: repoRoot,
-            AUROTRONE_WORKTREE_PATH: worktreePath,
+            MAX_SOURCE_TREE_PATH: repoRoot,
+            MAX_WORKTREE_PATH: worktreePath,
           },
         }),
       );
@@ -157,7 +157,7 @@ export async function materializeRepositoryWorktree(
   destination: Awaited<ReturnType<typeof prepareWorktreeDestination>>,
   worktreeId: string,
   reserveCheckout: () => Promise<void>,
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
 ): Promise<MaterializedRepositoryWorktree & { recipe?: ManagedTemplateRequest }> {
   const { root, worktreePath, branch } = destination;
   params.signal?.throwIfAborted();
@@ -208,7 +208,7 @@ export async function materializeRepositoryWorktree(
     params.runSetupScript === false
       ? undefined
       : await fs
-          .stat(path.join(repository.sourceRoot, ".aurotrone", "worktree-setup.sh"))
+          .stat(path.join(repository.sourceRoot, ".max", "worktree-setup.sh"))
           .catch(() => undefined);
   const runRepositorySetup = setupStat?.isFile() === true && (setupStat.mode & 0o111) !== 0;
   const onPromptReady =

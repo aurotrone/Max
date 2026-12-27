@@ -13,8 +13,8 @@ vi.mock("./status-database-engines.js", async (importOriginal) => ({
 }));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_PROFILE", undefined);
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+  vi.stubEnv("MAX_PROFILE", undefined);
+  vi.stubEnv("MAX_CONTAINER_HINT", undefined);
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -78,14 +78,14 @@ it.each([
     } else {
       expect(heartbeat).toBeUndefined();
     }
-    expect(rows.at(-1)).toBe("  Retry after startup: aurotrone status --deep");
+    expect(rows.at(-1)).toBe("  Retry after startup: max status --deep");
     expect(output).not.toContain("Fix reachability first");
   },
 );
 
 it("shows skipped audit text when fast status omits the security audit", async () => {
   expect(await report({ securityAudit: undefined })).toContain(
-    "Skipped in fast status. Full report: aurotrone security audit\nDeep check: aurotrone status --deep",
+    "Skipped in fast status. Full report: max security audit\nDeep check: max status --deep",
   );
 });
 
@@ -197,5 +197,5 @@ it("renders the recorded SQLite checkpoint warning in deep status", async () => 
   expect(output).toContain("frames 100/4000 checkpointed");
   expect(output).toContain("last complete 2026-09-13T11:00:00.000Z");
   expect(output).toContain("observed 2026-09-13T12:00:00.000Z");
-  expect(output).toContain("aurotrone gateway restart");
+  expect(output).toContain("max gateway restart");
 });

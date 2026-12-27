@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
 import { LruCache } from "../infra/lru-cache.js";
 import { buildLexicalIndex, readParameterText, tokenizeDocument } from "./tool-search-ranking.js";
 import type { ToolSearchCatalogEntry } from "./tool-search-types.js";
@@ -134,16 +134,16 @@ export function getToolSearchLexicalIndex(
 
 function toolSearchEntryText(entry: ToolSearchCatalogEntry): string {
   const schema =
-    entry.source === "aurotrone" ? getPublishedRuntimeToolInputSchema(entry.parameters) : undefined;
+    entry.source === "max" ? getPublishedRuntimeToolInputSchema(entry.parameters) : undefined;
   const key =
-    entry.source !== "aurotrone" || schema
+    entry.source !== "max" || schema
       ? `entry:${JSON.stringify([entry.name, entry.id, entry.label ?? "", entry.description, schema?.fingerprint])}`
       : undefined;
   const cached = key && lexicalData.get(key);
   if (cached && cached.kind === "entry") {
     return cached.text;
   }
-  const parameters = entry.source === "aurotrone" ? readParameterText(entry.parameters) : "";
+  const parameters = entry.source === "max" ? readParameterText(entry.parameters) : "";
   const text = [entry.name, entry.id, entry.label ?? "", entry.description, parameters]
     .filter(Boolean)
     .join(" ");

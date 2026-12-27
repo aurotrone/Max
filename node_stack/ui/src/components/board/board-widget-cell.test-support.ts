@@ -50,7 +50,7 @@ export function mountCell(
   } = {},
 ) {
   const { context, scopedSession, ...props } = options;
-  const cell = document.createElement("aurotrone-board-widget-cell");
+  const cell = document.createElement("max-board-widget-cell");
   Object.assign(cell, {
     widget,
     rect: { name: widget.name, x: 0, y: widget.position * 4, w: 6, h: widget.sizeH },

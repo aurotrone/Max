@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { createPluginStateSyncKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginStateSyncKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import {
@@ -16,7 +16,7 @@ const SELECTOR = "83eb5c1e-e408-4b64-9575-f8670287e294";
 let output = "";
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-crabbox-warm-cli-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-crabbox-warm-cli-"));
   vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     output += String(chunk);
     return true;
@@ -135,7 +135,7 @@ it.each(["scrubbing", "uncertain"] as const)(
 
     if (phase === "uncertain") {
       expectText(output, [
-        `aurotrone crabbox warm-images --recover ${SELECTOR} --acknowledge-provider-cleanup`,
+        `max crabbox warm-images --recover ${SELECTOR} --acknowledge-provider-cleanup`,
         "Stop the owning Gateway and capture processes",
         "chk_interrupted_a",
         "chk_interrupted_b",

@@ -19,12 +19,12 @@ const installed = "fixture-runtime-installed.json";
 const baseline = "fixture-runtime-baseline.json";
 const terminal = "fixture-runtime-terminal.json";
 const expectedPin = { revision: "fixture-absent", definition: null };
-const prefix = path.join(homedir(), ".aurotrone");
+const prefix = path.join(homedir(), ".max");
 const port = 18789;
 const reply = (value) => console.log(JSON.stringify(value));
 
 if (args[0] === "setup" && args[1] === "--terminal-path") {
-  const launcher = path.join(prefix, "bin/aurotrone");
+  const launcher = path.join(prefix, "bin/max");
   assert.deepEqual(args, ["setup", "--terminal-path", launcher]);
   const info = lstatSync(launcher);
   assert.ok(
@@ -39,10 +39,10 @@ if (args[0] === "setup" && args[1] === "--terminal-path") {
   assert.deepEqual(args, ["setup", "--baseline", "--json"]);
   assert.deepEqual(
     JSON.parse(readFileSync(terminal)),
-    { launcher: path.join(prefix, "bin/aurotrone") },
+    { launcher: path.join(prefix, "bin/max") },
     "each fresh setup attempt must qualify terminal exposure before baseline setup",
   );
-  const configPath = path.join(prefix, "aurotrone.json");
+  const configPath = path.join(prefix, "max.json");
   if (!existsSync(configPath)) {
     writeFileSync(configPath, JSON.stringify({ gateway: { mode: "local" } }));
   }
@@ -86,9 +86,9 @@ if (args[0] === "setup" && args[1] === "--terminal-path") {
       runtimeIntent: active
         ? { status: "known", revision: "fixture-bundled", definition: "fixture-service", pin: { runtime: "bun", path: bun } }
         : initialized ? { status: "known", ...expectedPin }
-          : { status: "migrationPending", nextStep: "run aurotrone doctor" },
+          : { status: "migrationPending", nextStep: "run max doctor" },
     },
-    config: { daemon: { path: path.join(prefix, "aurotrone.json") } },
+    config: { daemon: { path: path.join(prefix, "max.json") } },
     gateway: { port }, rpc: { ok: active },
     port: { port, status: active ? "busy" : "free", listeners: active ? [{ pid: 4100 }] : [] },
   });

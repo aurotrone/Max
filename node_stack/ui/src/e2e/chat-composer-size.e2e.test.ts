@@ -117,7 +117,7 @@ suite.define(() => {
       { viewport: { width: 900, height: 1000 }, colorScheme: "light" },
       async ({ page }) => {
         await installMockGateway(page, {
-          assistantName: "Aurotrone",
+          assistantName: "Max",
           historyMessages: [
             { role: "user", content: "Can you review the layout?", timestamp: 1000 },
             {
@@ -139,7 +139,7 @@ suite.define(() => {
         const model = composer.locator(".chat-composer-model-control");
         const height = () => composer.evaluate((element) => element.getBoundingClientRect().height);
         const capture = async (name: string) => {
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
             return;
           }
           const frame = await takeControlUiScreenshotFrame(page, composer, [editor, reply], {

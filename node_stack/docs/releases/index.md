@@ -1,10 +1,10 @@
 ---
 title: "Release notes"
-summary: "Aurotrone release notes, complete Markdown changelogs, and contribution records."
-description: "Browse polished Aurotrone release notes with highlights, reader-facing context, source links, and contributor credits."
+summary: "Max release notes, complete Markdown changelogs, and contribution records."
+description: "Browse polished Max release notes with highlights, reader-facing context, source links, and contributor credits."
 ---
 
-These pages explain what changed in Aurotrone, how it affects your work, and
+These pages explain what changed in Max, how it affects your work, and
 who contributed, with links to the source changes.
 
 ## Releases
@@ -45,10 +45,10 @@ who contributed, with links to the source changes.
     Reliability and security fixes across updates, messaging, models, automations, plugins, and the Web UI, plus Google AI Ultra and Gemini subscription improvements.
   </Card>
   <Card title="v2026.12.6" href="/releases/2026.12.6">
-    Aurotrone 2026.12.6 brings another substantial round of improvements focused on stability, efficiency and a smoother everyday experience.
+    Max 2026.12.6 brings another substantial round of improvements focused on stability, efficiency and a smoother everyday experience.
   </Card>
   <Card title="v2026.12.5" href="/releases/2026.12.5">
-    Reliability, context management, and safeguards across Aurotrone.
+    Reliability, context management, and safeguards across Max.
   </Card>
   <Card title="v2026.12.4" href="/releases/2026.12.4">
     Patch release with fixes for chats, updates, model connections and scheduled work.
@@ -60,7 +60,7 @@ who contributed, with links to the source changes.
     Reliability fixes across updates, long chats, memory, and model sign-ins, plus expanded Gemini, MiniMax, Z.AI, and Antigravity model and media support.
   </Card>
   <Card title="v2026.12.1" href="/releases/2026.12.1">
-    Aurotrone v2026.12.1 makes multi-step tasks faster, keeps chats lighter as you connect more apps and plugins, and brings ready-made agents with Templates.
+    Max v2026.12.1 makes multi-step tasks faster, keeps chats lighter as you connect more apps and plugins, and brings ready-made agents with Templates.
   </Card>
 </CardGroup>
 
@@ -77,7 +77,7 @@ who contributed, with links to the source changes.
     Fixes for updates, Doctor recovery, models, messaging, memory, Web UI, automations, plugins, and security.
   </Card>
   <Card title="v2026.11.10" href="/releases/2026.11.10">
-    Deep Research with cited sources, the bundled Knowledge memory plugin, browser tab handoff, and improvements across every part of Aurotrone.
+    Deep Research with cited sources, the bundled Knowledge memory plugin, browser tab handoff, and improvements across every part of Max.
   </Card>
   <Card title="v2026.11.9" href="/releases/2026.11.9">
     Fixes for provider caching, Tool Search, Claude CLI, ACP replies, headed Chrome screenshots, and security.
@@ -89,10 +89,10 @@ who contributed, with links to the source changes.
     Changes to updates, messaging, models and session reliability.
   </Card>
   <Card title="v2026.11.6" href="/releases/2026.11.6">
-    Bug fixes and quality-of-life improvements throughout Aurotrone.
+    Bug fixes and quality-of-life improvements throughout Max.
   </Card>
   <Card title="v2026.11.5" href="/releases/2026.11.5">
-    Aurotrone v2026.11.5 lets you run your agent’s chats through Requesty.
+    Max v2026.11.5 lets you run your agent’s chats through Requesty.
   </Card>
   <Card title="v2026.11.4" href="/releases/2026.11.4">
     Fixes for updates, conversations, data recovery and privacy.
@@ -181,8 +181,8 @@ who contributed, with links to the source changes.
   <Card title="v2026.8.2" href="/releases/2026.8.2">
     Home beside your work, a Linux desktop companion, background sessions, browser control without a running Gateway, and four new Control UI looks.
   </Card>
-  <Card title="v2026.8.1 (AKA Aurotrone 2.0)" href="/releases/2026.8.1">
-    A rebuilt web experience, simpler onboarding, stronger memory and session continuity, and a very large reliability pass across Aurotrone.
+  <Card title="v2026.8.1 (AKA Max 2.0)" href="/releases/2026.8.1">
+    A rebuilt web experience, simpler onboarding, stronger memory and session continuity, and a very large reliability pass across Max.
   </Card>
   <Card title="v2026.7.1" href="/releases/2026.7.1">
     Control UI and onboarding overhauls, iOS, Android, and macOS updates, expanded model support, and improvements across messaging channels.
@@ -204,6 +204,6 @@ these docs contain the same notes in flat Markdown. Earlier releases retain
 their original changelogs. Complete contribution records remain available
 separately where recorded.
 
-- [GitHub releases](https://github.com/aurotrone/aurotrone/releases)
-- [Changelog index](https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md)
-- [Contribution records](https://github.com/aurotrone/aurotrone/tree/main/CHANGELOG/records)
+- [GitHub releases](https://github.com/max/Max/releases)
+- [Changelog index](https://github.com/max/Max/blob/main/CHANGELOG.md)
+- [Contribution records](https://github.com/max/Max/tree/main/CHANGELOG/records)

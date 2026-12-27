@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { openPrivateNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { createPrivateSqliteTempDirectorySync } from "../../infra/sqlite-private-directory.js";
 import {
@@ -24,7 +24,7 @@ import {
 type StagedTranscriptRow = { seq: number; eventJson: string };
 
 export function withSqliteSessionImportStage<T>(run: (stage: SqliteSessionImportStage) => T): T {
-  const directory = createPrivateSqliteTempDirectorySync(os.tmpdir(), "aurotrone-session-import-");
+  const directory = createPrivateSqliteTempDirectorySync(os.tmpdir(), "max-session-import-");
   let database: DatabaseSync | undefined;
   try {
     const filename = path.join(directory, "transcripts.sqlite");

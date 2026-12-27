@@ -21,7 +21,7 @@ import {
 } from "../extensions/qa-lab/test-api.js";
 import type { CodeModeExecutorId } from "../src/agents/code-mode-executor-types.js";
 import type { AgentExecEnvelope } from "../src/commands/agent-exec-result.ts";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { requireOptionArgument } from "./lib/arg-utils.mts";
 import { summarizeGatewayMatrixOutcomes } from "./lib/code-mode-matrix-comparison.ts";
 import { createAgentExecMatrixConfig } from "./lib/code-mode-matrix-config.ts";
@@ -784,7 +784,7 @@ function verificationCode(cell: MatrixCell): string {
 
 function taskFixture(cell: MatrixCell): MatrixTaskFixture & { files: Record<string, string> } {
   const code = verificationCode({ ...cell, id: `${cell.task}-${cell.repetition}` });
-  const facts = { "facts.txt": `project=aurotrone\nverification_code=${code}\n` };
+  const facts = { "facts.txt": `project=max\nverification_code=${code}\n` };
   if (cell.task === "read") {
     return {
       expected: code,
@@ -926,8 +926,8 @@ async function buildMatrixCliArtifacts(repoRoot: string): Promise<void> {
       encoding: "utf8",
       env: {
         ...process.env,
-        AUROTRONE_BUILD_ALL_NO_PNPM: "1",
-        AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
+        MAX_BUILD_ALL_NO_PNPM: "1",
+        MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
       },
       maxBuffer: 8 * 1024 * 1024,
       timeout: 10 * 60 * 1_000,
@@ -1091,7 +1091,7 @@ async function prepareRuntimeEntrypoint(repoRoot: string, runtimeRoot: string) {
 
   const entries = await fs.readdir(physicalNodeModules, { withFileTypes: true });
   for (const entry of entries) {
-    if (entry.name.startsWith(".") || entry.name === "@aurotrone") {
+    if (entry.name.startsWith(".") || entry.name === "@max") {
       continue;
     }
     await fs.symlink(
@@ -1101,17 +1101,17 @@ async function prepareRuntimeEntrypoint(repoRoot: string, runtimeRoot: string) {
     );
   }
 
-  const overlayAurotrone = path.join(overlayNodeModules, "@aurotrone");
-  const physicalAurotrone = path.join(physicalNodeModules, "@aurotrone");
-  await fs.mkdir(overlayAurotrone);
-  for (const entry of await fs.readdir(physicalAurotrone, { withFileTypes: true })) {
+  const overlayMax = path.join(overlayNodeModules, "@max");
+  const physicalMax = path.join(physicalNodeModules, "@max");
+  await fs.mkdir(overlayMax);
+  for (const entry of await fs.readdir(physicalMax, { withFileTypes: true })) {
     const worktreePackage = path.join(repoRoot, "packages", entry.name);
     const target = (await pathIsDirectory(path.join(worktreePackage, "dist")))
       ? worktreePackage
-      : path.join(physicalAurotrone, entry.name);
+      : path.join(physicalMax, entry.name);
     await fs.symlink(
       target,
-      path.join(overlayAurotrone, entry.name),
+      path.join(overlayMax, entry.name),
       process.platform === "win32" ? "junction" : "dir",
     );
   }
@@ -1129,7 +1129,7 @@ export function buildCodeModeMatrixAgentEnv(
   baseEnv: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   const provider = model.slice(0, model.indexOf("/"));
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { allow: [provider], entries: { [provider]: { enabled: true } } },
   };
   return {
@@ -1137,7 +1137,7 @@ export function buildCodeModeMatrixAgentEnv(
     SystemRoot: baseEnv.SystemRoot,
     ...matrixProviderEnv(model, config, baseEnv),
     NODE_DISABLE_COMPILE_CACHE: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(runtimeCwd, "dist", "extensions"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(runtimeCwd, "dist", "extensions"),
   };
 }
 
@@ -1188,8 +1188,8 @@ async function executeAgentExec(params: {
       ...buildCodeModeMatrixAgentEnv(params.matrix.cell.model, runtime.cwd),
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_HOME: home,
-      AUROTRONE_STATE_DIR: params.stateDir,
+      MAX_HOME: home,
+      MAX_STATE_DIR: params.stateDir,
       TMPDIR: tmp,
       TEMP: tmp,
       TMP: tmp,
@@ -1256,7 +1256,7 @@ async function runMatrixCell(params: RunCellParams): Promise<CodeModeMatrixCellR
   }
   const root = params.keepState
     ? retainedRoot
-    : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-matrix-"));
+    : await fs.mkdtemp(path.join(os.tmpdir(), "max-code-mode-matrix-"));
   const stateDir = path.join(root, "state");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(stateDir, { recursive: true });
@@ -1627,7 +1627,7 @@ export async function runCodeModeModelMatrix(
 
   const runtimeRoot = deps.runCell
     ? undefined
-    : await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-code-mode-runtime-"));
+    : await fs.mkdtemp(path.join(os.tmpdir(), "max-code-mode-runtime-"));
   const abortController = new AbortController();
   const interrupt = () => abortController.abort(new Error("Code Mode matrix interrupted"));
   process.once("SIGINT", interrupt);

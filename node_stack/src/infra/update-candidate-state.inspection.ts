@@ -2,13 +2,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
+  getMaxDatabaseMaintenanceScope,
   maintenanceOwnerHasSourceCustody,
-} from "../state/aurotrone-state-maintenance-context.js";
+} from "../state/max-state-maintenance-context.js";
 import {
   runtimeProcessEntrypoints,
   SQLITE_READONLY_CHILD_ARG,
@@ -53,7 +53,7 @@ const WORKER_STARTUP_PHASES = new Map<unknown, string>([
 ]);
 
 export async function runUpdateStateInspectionWorker(params: {
-  input: { stateDir: string; config: AurotroneConfig; env?: NodeJS.ProcessEnv } & Record<
+  input: { stateDir: string; config: MaxConfig; env?: NodeJS.ProcessEnv } & Record<
     string,
     unknown
   >;
@@ -92,7 +92,7 @@ export async function runUpdateStateInspectionWorker(params: {
       ? [params.readOnlySource]
       : (params.sources ??
         (params.input.mode === "discover"
-          ? [path.resolve(params.input.stateDir, "state", "aurotrone.sqlite")]
+          ? [path.resolve(params.input.stateDir, "state", "max.sqlite")]
           : params.databases.map((database) => database.path))),
     retryAdvice: params.retryAdvice,
     onProgress: params.onProgress,
@@ -130,9 +130,9 @@ export async function runUpdateStateInspectionWorker(params: {
                 includeClientCredentialStoreVersion: true,
                 env: {
                   HOME: params.sourceEnv.HOME,
-                  AUROTRONE_HOME: params.sourceEnv.AUROTRONE_HOME,
+                  MAX_HOME: params.sourceEnv.MAX_HOME,
                   USERPROFILE: params.sourceEnv.USERPROFILE,
-                  AUROTRONE_AGENT_DIR: params.sourceEnv.AUROTRONE_AGENT_DIR,
+                  MAX_AGENT_DIR: params.sourceEnv.MAX_AGENT_DIR,
                   PI_CODING_AGENT_DIR: params.sourceEnv.PI_CODING_AGENT_DIR,
                 },
               }),
@@ -260,7 +260,7 @@ async function inspectUpdateDatabaseGenerations(
   paired: boolean,
   engine: "physical" | "sqlite" = "physical",
 ): Promise<import("./update-database-generations.js").UpdateDatabaseGenerationPair> {
-  const scope = getAurotroneDatabaseMaintenanceScope();
+  const scope = getMaxDatabaseMaintenanceScope();
   const maintenanceOwner =
     options.acquisition?.mode === "maintenance-owner" &&
     paths.every((pathname) => maintenanceOwnerHasSourceCustody(scope, pathname));

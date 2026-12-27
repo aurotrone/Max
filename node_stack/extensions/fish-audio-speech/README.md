@@ -1,11 +1,11 @@
 # Fish Audio speech plugin
 
-Official Aurotrone speech provider for Fish Audio's hosted S2.1 and Drama 3 APIs.
+Official Max speech provider for Fish Audio's hosted S2.1 and Drama 3 APIs.
 
 Install it with:
 
 ```bash
-aurotrone plugins install @aurotrone/fish-audio-speech
+max plugins install @max/fish-audio-speech
 ```
 
 The plugin id is `fish-audio-speech`; the speech provider and TTS config id
@@ -18,5 +18,5 @@ direction (`"drama-3-preview"` is still accepted). The default remains
 `s2.1-pro`. Natural-language directions such as `[calm, reassuring]` and paired
 tags such as `<whisper>...</whisper>` are passed through in the spoken text.
 
-See [Fish Audio](https://docs.aurotrone.ai/providers/fish-audio) for setup,
+See [Fish Audio](https://docs.max.ai/providers/fish-audio) for setup,
 models, voice selection, expressive tags, and local macOS MLX usage.

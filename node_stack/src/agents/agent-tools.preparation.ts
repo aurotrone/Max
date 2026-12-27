@@ -2,8 +2,8 @@ import type { createLocalBrowserLoopbackPreparation } from "./agent-tools.execut
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import type { listChannelAgentTools } from "./channel-tools.js";
 import type { createCoreCodingTools } from "./core-coding-tools.js";
-import type { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
-import type { ListedFactoryOptions } from "./aurotrone-tools.plugin-context.js";
+import type { resolveMaxPluginToolsForOptions } from "./max-plugin-tools.js";
+import type { ListedFactoryOptions } from "./max-tools.plugin-context.js";
 import type { PreparedToolConstruction } from "./tool-construction-preparation.js";
 
 export type CodingToolAssembly = Generator<
@@ -13,7 +13,7 @@ export type CodingToolAssembly = Generator<
   | {
       prepareBrowserLoopback: NonNullable<ReturnType<typeof createLocalBrowserLoopbackPreparation>>;
     }
-  | { pluginTools: Parameters<typeof resolveAurotronePluginToolsForOptions>[0] },
+  | { pluginTools: Parameters<typeof resolveMaxPluginToolsForOptions>[0] },
   AnyAgentTool[],
   AnyAgentTool[]
 >;
@@ -39,14 +39,14 @@ export async function prepareCodingToolAssemblyAsync(
       shared.assertCurrent();
       tools = listChannelAgentTools(step.value.channelTools);
     } else if ("pluginTools" in step.value) {
-      const { resolveAurotronePluginToolsForOptionsAsync } =
-        await import("./aurotrone-plugin-tools.js");
+      const { resolveMaxPluginToolsForOptionsAsync } =
+        await import("./max-plugin-tools.js");
       shared.assertCurrent();
-      tools = await resolveAurotronePluginToolsForOptionsAsync(step.value.pluginTools);
+      tools = await resolveMaxPluginToolsForOptionsAsync(step.value.pluginTools);
     } else {
-      const { createAurotroneToolsWithPreparation } = await import("./aurotrone-tools.js");
+      const { createMaxToolsWithPreparation } = await import("./max-tools.js");
       shared.assertCurrent();
-      tools = await createAurotroneToolsWithPreparation(step.value, shared);
+      tools = await createMaxToolsWithPreparation(step.value, shared);
     }
     shared.assertCurrent();
     step = assembly.next(tools);

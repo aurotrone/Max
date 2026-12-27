@@ -42,11 +42,11 @@ function main(argv = process.argv.slice(2)): number {
   if (options.format === "shell") {
     process.stdout.write(
       [
-        `AUROTRONE_IOS_VERSION=${version.canonicalVersion}`,
-        `AUROTRONE_APP_STORE_REVISION=${version.appStoreRevision ?? ""}`,
-        `AUROTRONE_APP_STORE_VERSION=${version.appStoreVersion ?? ""}`,
-        `AUROTRONE_MARKETING_VERSION=${version.marketingVersion}`,
-        `AUROTRONE_BUILD_VERSION=${version.buildVersion}`,
+        `MAX_IOS_VERSION=${version.canonicalVersion}`,
+        `MAX_APP_STORE_REVISION=${version.appStoreRevision ?? ""}`,
+        `MAX_APP_STORE_VERSION=${version.appStoreVersion ?? ""}`,
+        `MAX_MARKETING_VERSION=${version.marketingVersion}`,
+        `MAX_BUILD_VERSION=${version.buildVersion}`,
       ].join("\n") + "\n",
     );
   } else {

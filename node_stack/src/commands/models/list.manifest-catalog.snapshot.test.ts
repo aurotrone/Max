@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, assert, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { clearBundledDiscoveryModeMemo } from "../../plugins/bundled-discovery-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
@@ -15,7 +15,7 @@ import {
   mkdirSafeDir,
 } from "../../plugins/test-helpers/fs-fixtures.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import { withEnv } from "../../test-utils/env.js";
 import { loadStaticManifestCatalogRowsForList } from "./list.manifest-catalog.js";
 
@@ -31,7 +31,7 @@ const expectedRow = (provider: string, alias: boolean) => ({
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   tempRoots.cleanup();
 });
 
@@ -50,7 +50,7 @@ function prepareFixture() {
       ["disabled-owner", "disabled", bundled, "static"],
       ["refreshable-owner", "refreshable", bundled, "refreshable"],
       ["runtime-owner", "runtime", bundled, "runtime"],
-      ["workspace-owner", "workspace", path.join(workspaceDir, ".aurotrone/extensions"), "static"],
+      ["workspace-owner", "workspace", path.join(workspaceDir, ".max/extensions"), "static"],
     ] as const
   ).map(([pluginId, providerId, parent, discovery]) => {
     const rootDir = path.join(parent, pluginId);
@@ -74,7 +74,7 @@ function prepareFixture() {
       },
     });
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     models: { catalogRefresh: { enabled: false } },
     plugins: {
       entries: Object.fromEntries(
@@ -84,12 +84,12 @@ function prepareFixture() {
   };
   const env: NodeJS.ProcessEnv = {
     HOME: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "state/aurotrone.json"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+    MAX_HOME: path.join(root, "home"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "state/max.json"),
+    MAX_BUNDLED_PLUGINS_DIR: bundled,
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
     VITEST: "true",
   };
   const metadataSnapshot = loadPluginMetadataSnapshot({
@@ -99,7 +99,7 @@ function prepareFixture() {
     allowCurrent: false,
     preferPersisted: false,
   });
-  const manifests = new Set(fixtures.map((f) => path.join(f.rootDir, "aurotrone.plugin.json")));
+  const manifests = new Set(fixtures.map((f) => path.join(f.rootDir, "max.plugin.json")));
   function readRows(providerFilter?: string, config = cfg) {
     const opens = vi.spyOn(fs, "openSync");
     const reads = vi.spyOn(fs, "readFileSync");
@@ -121,11 +121,11 @@ function prepareFixture() {
 
 it("uses the explicit profile's allowlist instead of process compatibility policy", () => {
   const { cfg: baseConfig, env, workspaceDir, readRows } = prepareFixture();
-  const processEnv = { AUROTRONE_STATE_DIR: path.join(workspaceDir, "other-profile") };
+  const processEnv = { MAX_STATE_DIR: path.join(workspaceDir, "other-profile") };
   writeConfigMachineState("plugins.bundledDiscovery", "allowlist", { env });
   writeConfigMachineState("plugins.bundledDiscovery", "compat", { env: processEnv });
   clearBundledDiscoveryModeMemo();
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...baseConfig,
     plugins: { ...baseConfig.plugins, allow: ["unrelated-owner"] },
   };

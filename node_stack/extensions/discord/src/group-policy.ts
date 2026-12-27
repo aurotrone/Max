@@ -1,13 +1,13 @@
-import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelGroupContext } from "max/plugin-sdk/channel-contract";
 import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
   type GroupToolPolicyConfig,
   type ScopeTree,
-} from "aurotrone/plugin-sdk/channel-policy";
-import type { DiscordConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeAtHashSlug as normalizeDiscordSlug } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/channel-policy";
+import type { DiscordConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeAtHashSlug as normalizeDiscordSlug } from "max/plugin-sdk/string-normalization-runtime";
 import { resolveDiscordAccountConfig } from "./accounts.js";
 import {
   findDiscordChannelPolicyKey,

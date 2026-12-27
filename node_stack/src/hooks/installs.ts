@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { HookInstallRecord } from "../config/types.hooks.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 
 export type HookInstallUpdate = HookInstallRecord & { hookId: string };
 
@@ -15,7 +15,7 @@ export type HookInstallWriteReceipt = {
 };
 
 export function readHookInstalls(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Record<string, HookInstallRecord> {
   return (
     readConfigMachineState<Record<string, HookInstallRecord>>("hooks.internal.installs", options) ??
@@ -24,9 +24,9 @@ export function readHookInstalls(
 }
 
 export async function readHookInstallsAsync(
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<Record<string, HookInstallRecord>> {
-  const result = await executeExistingAurotroneStateRead(options, {
+  const result = await executeExistingMaxStateRead(options, {
     type: "hooks.internal.installs",
   });
   if (!result) {
@@ -38,7 +38,7 @@ export async function readHookInstallsAsync(
 
 export function recordHookInstall(
   update: HookInstallUpdate,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): HookInstallWriteReceipt {
   const { hookId, ...record } = update;
   let receipt: HookInstallWriteReceipt | undefined;
@@ -66,7 +66,7 @@ export function recordHookInstall(
 
 export function restoreHookInstallIfCurrent(
   receipt: HookInstallWriteReceipt,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): boolean {
   let restored = false;
   updateConfigMachineState<Record<string, HookInstallRecord>>(

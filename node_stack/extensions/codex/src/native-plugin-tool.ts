@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import type { AnyAgentTool } from "max/plugin-sdk/core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord as readRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import { readCodexPluginConfig } from "./app-server/config-parsing.js";
@@ -33,7 +33,7 @@ const CodexPluginsParamsSchema = Type.Object(
 
 type CodexPluginsToolOptions = {
   bindingStore: Pick<CodexAppServerBindingStore, "read" | "readAsync">;
-  context: AurotronePluginToolContext;
+  context: MaxPluginToolContext;
   getPluginConfig: () => unknown;
   request?: typeof codexControlRequest;
 };

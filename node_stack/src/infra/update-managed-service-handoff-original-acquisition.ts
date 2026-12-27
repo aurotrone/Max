@@ -68,7 +68,7 @@ export function createManagedHandoffOriginalAcquisition(deps: {
       !originalParent &&
       !legacyParent &&
       !transition &&
-      !root.includes("/.aurotrone-update-child-") &&
+      !root.includes("/.max-update-child-") &&
       action.kind === "update";
     if (originalUpdateOwner && action.kind === "update") {
       action = { ...action, mutationProtocol: "original-cancellation-v1" };
@@ -86,7 +86,7 @@ export function createManagedHandoffOriginalAcquisition(deps: {
     }
     const helper = processIdentity();
     const mutationOriginal =
-      !root.includes("/.aurotrone-update-child-") &&
+      !root.includes("/.max-update-child-") &&
       originalParent?.version === 2 &&
       originalParent.action.kind === "update" &&
       originalParent.action.mutationProtocol === "original-cancellation-v1"

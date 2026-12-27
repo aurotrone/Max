@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ApplicationContext } from "../../app/context.ts";
 import { configSnapshot } from "../../lib/config/config-snapshot.test-support.ts";

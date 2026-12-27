@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type {
-  AurotronePluginCommandDefinition,
+  MaxPluginCommandDefinition,
   PluginCommandContext,
-} from "aurotrone/plugin-sdk/core";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/core";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotronePluginApi } from "./api.js";
+import type { MaxPluginApi } from "./api.js";
 
 const pluginApiMocks = vi.hoisted(() => ({
   clearDeviceBootstrapTokens: vi.fn(async () => ({ removed: 2 })),
@@ -16,7 +16,7 @@ const pluginApiMocks = vi.hoisted(() => ({
     expiresAtMs: Date.now() + 10 * 60_000,
   })),
   revokeDeviceBootstrapToken: vi.fn(async () => ({ removed: true })),
-  resolvePreferredAurotroneTmpDir: vi.fn(() => path.join(os.tmpdir(), "aurotrone-device-pair-tests")),
+  resolvePreferredMaxTmpDir: vi.fn(() => path.join(os.tmpdir(), "max-device-pair-tests")),
   writeQrPngTempFile: vi.fn(async (dataValue: string, opts: { tmpRoot: string }) => {
     const dirPath = await fs.mkdtemp(path.join(opts.tmpRoot, "device-pair-qr-"));
     const filePath = path.join(dirPath, "pair-qr.png");
@@ -33,7 +33,7 @@ vi.mock("./api.js", async (importOriginal) => ({
   issueDeviceBootstrapToken: pluginApiMocks.issueDeviceBootstrapToken,
   listDevicePairing: vi.fn(async () => ({ pending: [] })),
   revokeDeviceBootstrapToken: pluginApiMocks.revokeDeviceBootstrapToken,
-  resolvePreferredAurotroneTmpDir: pluginApiMocks.resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir: pluginApiMocks.resolvePreferredMaxTmpDir,
   runPluginCommandWithTimeout: vi.fn(),
   writeQrPngTempFile: pluginApiMocks.writeQrPngTempFile,
 }));
@@ -51,14 +51,14 @@ type ManualPairing = NonNullable<
   NonNullable<PluginCommandContext["runtimeContext"]>["devicePairingV1"]
 >;
 type RegisterPairOptions = {
-  config?: AurotronePluginApi["config"];
-  runtime?: AurotronePluginApi["runtime"];
+  config?: MaxPluginApi["config"];
+  runtime?: MaxPluginApi["runtime"];
   pluginConfig?: Record<string, unknown>;
 };
 
 const gatewayAuth = { mode: "token" as const, token: "gateway-token" };
 function gatewayOptions(
-  gateway: NonNullable<AurotronePluginApi["config"]["gateway"]>,
+  gateway: NonNullable<MaxPluginApi["config"]["gateway"]>,
 ): RegisterPairOptions {
   return {
     config: { gateway: { auth: gatewayAuth, ...gateway } },
@@ -100,8 +100,8 @@ const SETUP_ADMIN_REQUIRED =
   "⚠️ Creating a device setup code requires operator.admin. Ask an administrator to create one.";
 const SECURE_URL_REQUIRED = "Tailscale and public mobile pairing require a secure gateway URL";
 
-function registerPairCommand(params: RegisterPairOptions = {}): AurotronePluginCommandDefinition {
-  let command: AurotronePluginCommandDefinition | undefined;
+function registerPairCommand(params: RegisterPairOptions = {}): MaxPluginCommandDefinition {
+  let command: MaxPluginCommandDefinition | undefined;
   registerDevicePair.register(
     createTestPluginApi({
       id: "device-pair",
@@ -109,7 +109,7 @@ function registerPairCommand(params: RegisterPairOptions = {}): AurotronePluginC
       source: "test",
       config: params.config ?? { gateway: { auth: gatewayAuth } },
       pluginConfig: { publicUrl: "wss://gateway.example.test", ...params.pluginConfig },
-      runtime: (params.runtime ?? {}) as AurotronePluginApi["runtime"],
+      runtime: (params.runtime ?? {}) as MaxPluginApi["runtime"],
       registerCommand: (nextCommand) => {
         command = nextCommand;
       },
@@ -160,7 +160,7 @@ type SendPayload = { to: string; text: string; mediaUrl?: string; [key: string]:
 function createChannelRuntime(
   channel: string,
   send: (payload: SendPayload) => Promise<unknown>,
-): AurotronePluginApi["runtime"] {
+): MaxPluginApi["runtime"] {
   return {
     channel: {
       outbound: {
@@ -168,7 +168,7 @@ function createChannelRuntime(
           id === channel ? { sendText: send, sendMedia: send } : undefined,
       },
     },
-  } as unknown as AurotronePluginApi["runtime"];
+  } as unknown as MaxPluginApi["runtime"];
 }
 
 function ipv4Interfaces(address: string): ReturnType<typeof os.networkInterfaces> {
@@ -205,20 +205,20 @@ function manualPairing(): ManualPairing {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_PORT", "18789");
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "");
+  vi.stubEnv("MAX_GATEWAY_PORT", "18789");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "");
   pluginApiMocks.issueDeviceBootstrapToken.mockResolvedValue({
     token: "boot-token",
     expiresAtMs: Date.now() + 10 * 60_000,
   });
-  await fs.mkdir(pluginApiMocks.resolvePreferredAurotroneTmpDir(), { recursive: true });
+  await fs.mkdir(pluginApiMocks.resolvePreferredMaxTmpDir(), { recursive: true });
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  await fs.rm(pluginApiMocks.resolvePreferredAurotroneTmpDir(), { recursive: true, force: true });
+  await fs.rm(pluginApiMocks.resolvePreferredMaxTmpDir(), { recursive: true, force: true });
 });
 
 afterAll(() => {
@@ -252,9 +252,9 @@ describe("device-pair /pair qr", () => {
     const text = requireText(result);
 
     expect(pluginApiMocks.issueDeviceBootstrapToken).toHaveBeenCalledWith(FULL_SETUP_REQUEST);
-    expect(text).toContain("Scan this QR code with the Aurotrone iOS app:");
+    expect(text).toContain("Scan this QR code with the Max iOS app:");
     expect(payload.mediaUrl).toBeUndefined();
-    expect(payload.channelData?.aurotronePairingQr).toEqual({
+    expect(payload.channelData?.maxPairingQr).toEqual({
       setupCode: expect.any(String),
       expiresAtMs: expect.any(Number),
     });
@@ -262,7 +262,7 @@ describe("device-pair /pair qr", () => {
     expect(text).toContain("- Security: single-use bootstrap token");
     expect(text).toContain("**Important:** Run `/pair cleanup` after pairing finishes.");
     expect(text).toContain("If this QR code leaks, run `/pair cleanup` immediately.");
-    expect(text).not.toContain("![Aurotrone pairing QR]");
+    expect(text).not.toContain("![Max pairing QR]");
   });
 
   it.each`
@@ -290,7 +290,7 @@ describe("device-pair /pair qr", () => {
     expect(sendMessage).toHaveBeenCalledTimes(1);
     const payload = sendMessage.mock.calls[0]![0];
     const caption = payload.text;
-    expect(caption).toContain("Scan this QR code with the Aurotrone iOS app:");
+    expect(caption).toContain("Scan this QR code with the Max iOS app:");
     expect(caption).toContain("IMPORTANT: After pairing finishes, run /pair cleanup.");
     expect(caption).toContain("If this QR code leaks, run /pair cleanup immediately.");
     const mediaUrl = requireText({ text: payload.mediaUrl });
@@ -346,7 +346,7 @@ describe("device-pair /pair qr", () => {
       await runPair(context, {
         runtime: {
           channel: { outbound: { loadAdapter } },
-        } as unknown as AurotronePluginApi["runtime"],
+        } as unknown as MaxPluginApi["runtime"],
       }),
     );
     expect(pluginApiMocks.writeQrPngTempFile).not.toHaveBeenCalled();
@@ -415,7 +415,7 @@ describe("device-pair /pair setup", () => {
   };
   const pub = (
     publicUrl: string,
-    gateway: NonNullable<AurotronePluginApi["config"]["gateway"]> = {},
+    gateway: NonNullable<MaxPluginApi["config"]["gateway"]> = {},
   ): RegisterPairOptions => ({
     ...gatewayOptions(gateway),
     pluginConfig: { publicUrl },
@@ -470,7 +470,7 @@ describe("device-pair /pair setup", () => {
     ${"external token owner"}                              | ${{}}                                                                                                            | ${{ channel: "telegram", gatewayClientScopes: undefined, senderIsOwner: true }}                           | ${["Pairing setup code generated."]}                                                                 | ${FULL_SETUP_REQUEST}    | ${undefined}                | ${undefined}                                | ${false}
     ${"bare secure URL"}                                   | ${pub("gateway.example.test:18789/setup", { tls: { enabled: true } })}                                           | ${{ gatewayClientScopes: ["operator.admin"] }}                                                            | ${["Gateway: wss://gateway.example.test:18789"]}                                                     | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
     ${"loopback"}                                          | ${pub("ws://127.0.0.1:18789")}                                                                                   | ${{}}                                                                                                     | ${["Gateway: ws://127.0.0.1:18789"]}                                                                 | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
-    ${"mdns"}                                              | ${pub("ws://aurotrone.local:18789")}                                                                              | ${{}}                                                                                                     | ${["Gateway: ws://aurotrone.local:18789"]}                                                            | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
+    ${"mdns"}                                              | ${pub("ws://max.local:18789")}                                                                              | ${{}}                                                                                                     | ${["Gateway: ws://max.local:18789"]}                                                            | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
     ${"IPv6 ULA"}                                          | ${pub("ws://[fc00::1]:18789")}                                                                                   | ${{}}                                                                                                     | ${["Gateway: ws://[fc00::1]:18789"]}                                                                 | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
     ${"IPv6 link-local lower"}                             | ${pub("ws://[fe80::1]:18789")}                                                                                   | ${{}}                                                                                                     | ${["Gateway: ws://[fe80::1]:18789"]}                                                                 | ${1}                     | ${undefined}                | ${undefined}                                | ${false}
     ${"IPv6 link-local upper"}                             | ${pub("ws://[febf::1]:18789")}                                                                                   | ${{}}                                                                                                     | ${["Gateway: ws://[febf::1]:18789"]}                                                                 | ${1}                     | ${undefined}                | ${undefined}                                | ${false}

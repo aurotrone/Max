@@ -16,7 +16,7 @@ suite.define(() => {
       async ({ page }) => {
         const localeLoad = await holdModuleResponse(page, /\/assets\/zh-CN-[^/]+\.js$/);
         await page.addInitScript(() => {
-          localStorage.setItem("aurotrone.i18n.locale", "zh-CN");
+          localStorage.setItem("max.i18n.locale", "zh-CN");
         });
         const welcome = await buildOnboardingWelcome({
           engine: {
@@ -32,10 +32,10 @@ suite.define(() => {
         });
         const gateway = await installMockGateway(page, {
           awaitInitialRoster: false,
-          featureMethods: ["aurotrone.chat", "aurotrone.chat.history"],
+          featureMethods: ["max.chat", "max.chat.history"],
           methodResponses: {
-            "aurotrone.chat.history": { turns: [] },
-            "aurotrone.chat": {
+            "max.chat.history": { turns: [] },
+            "max.chat": {
               sessionId: "locale-onboarding",
               reply: welcome.text,
               question: welcome.question,
@@ -57,10 +57,10 @@ suite.define(() => {
         });
         expect(connect.params).toMatchObject({ locale: "zh-CN" });
         await page
-          .getByRole("heading", { name: "你好，我是 Aurotrone — 我们来孵化你的智能体吧。" })
+          .getByRole("heading", { name: "你好，我是 Max — 我们来孵化你的智能体吧。" })
           .waitFor();
         await page.getByRole("radio", { name: /是的 — 开始设置/ }).click();
-        const answer = await gateway.waitForRequest("aurotrone.chat", { match: { message: "yes" } });
+        const answer = await gateway.waitForRequest("max.chat", { match: { message: "yes" } });
         expect(answer.params).toMatchObject({ message: "yes" });
       },
     );

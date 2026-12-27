@@ -7,43 +7,43 @@ title: "Policy plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Adds policy-backed doctor checks for workspace conformance.
 
 ## Distribution
 
-- Package: `@aurotrone/policy`
-- Install route: included in Aurotrone
+- Package: `@max/policy`
+- Install route: included in Max
 
 ## Surface
 
-- CLI commands: `aurotrone policy`
+- CLI commands: `max policy`
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 ## Behavior
 
-The Policy plugin contributes doctor health checks for policy-managed Aurotrone
+The Policy plugin contributes doctor health checks for policy-managed Max
 settings and governed workspace declarations. Policy currently covers channel
 conformance, governed tool metadata, MCP server posture, model-provider posture,
 private-network access posture, Gateway exposure posture, agent workspace/tool
 posture, configured global/per-agent tool posture, configured sandbox runtime
-posture, ingress/channel access posture, data-handling posture, and Aurotrone config secret
+posture, ingress/channel access posture, data-handling posture, and Max config secret
 provider/auth profile posture.
 
 Policy stores authored requirements in `policy.jsonc`, observes existing
-Aurotrone settings and workspace declarations as evidence, and reports drift
-through `aurotrone policy check` and `aurotrone doctor --lint`. A clean policy
+Max settings and workspace declarations as evidence, and reports drift
+through `max policy check` and `max doctor --lint`. A clean policy
 check emits policy, evidence, findings, and attestation hashes that operators
 can record for audit.
 
-`aurotrone policy check`, `watch`, and workspace-relative `compare` accept
+`max policy check`, `watch`, and workspace-relative `compare` accept
 `--agent <id>`. Explicit multi-agent fleets must select the workspace owner;
 the plugin does not infer one from roster order.
 
-`aurotrone policy compare --baseline <file>` compares one policy file to another
+`max policy compare --baseline <file>` compares one policy file to another
 policy file. It is config-level conformance only: it uses policy rule metadata
 to verify that the checked policy is not missing or weaker than the authored
 baseline, and it does not inspect runtime state, credentials, or secret values.
@@ -79,7 +79,7 @@ for its selector. Overlay rules are additional claims, so they do not weaken
 top-level policy and can produce their own findings when the same observed
 config violates both scopes.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->
 
 ## Related docs
 

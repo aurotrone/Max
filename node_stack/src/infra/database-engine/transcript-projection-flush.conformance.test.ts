@@ -17,7 +17,7 @@ import {
   createTranscriptEventInserter,
   TRANSCRIPT_INSERT_BATCH_SIZE,
 } from "../../config/sessions/transcript-payload.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
@@ -110,7 +110,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     useMixedAgentPair(engine, engine);
 
     function fixture(name: string) {
-      const database = openAurotroneAgentDatabase({ agentId: "main" });
+      const database = openMaxAgentDatabase({ agentId: "main" });
       const scope = {
         agentId: "main",
         storePath: database.path,
@@ -124,7 +124,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("flushes initialization payloads and projections once while preserving its three events", async () => {
       const seed = admit(() => fixture("initialization"));
       const f = createSessionActorWorkerFixture(seed, (options) =>
-        admit(() => openAurotroneAgentDatabase(options)),
+        admit(() => openMaxAgentDatabase(options)),
       );
       const timestamp = "2026-01-01T00:00:00.000Z";
       const events = [
@@ -211,7 +211,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         return fixtureState;
       });
       const f = createSessionActorWorkerFixture(seed, (options) =>
-        admit(() => openAurotroneAgentDatabase(options)),
+        admit(() => openMaxAgentDatabase(options)),
       );
       const plan = (id: string, role: string, content: string, now: number): SessionTurnPlan => ({
         agentId: "main",

@@ -135,7 +135,7 @@ export async function verifyUpdateFailureRecovery(params: {
           advisory: {
             kind: "recoverable-maintenance",
             message:
-              "Gateway recovery verification deferred because --no-restart leaves activation to the operator. Resolve the recorded update failure before restarting the Gateway through its service owner, then run aurotrone update status and aurotrone doctor.",
+              "Gateway recovery verification deferred because --no-restart leaves activation to the operator. Resolve the recorded update failure before restarting the Gateway through its service owner, then run max update status and max doctor.",
           },
         });
         return;
@@ -229,7 +229,7 @@ export async function verifyUpdateFailureRecovery(params: {
               });
       if (validation.ok && restartAttempted) {
         warnRecording(
-          `Gateway recovered on ${version}; ${result.reason ?? "update recovery"} remains unverified. Recovery artifacts and package backups were retained. Run aurotrone update repair.`,
+          `Gateway recovered on ${version}; ${result.reason ?? "update recovery"} remains unverified. Recovery artifacts and package backups were retained. Run max update repair.`,
         );
         if (result.reason === "service-definition-rollback-unverified") {
           result.status = "ok";

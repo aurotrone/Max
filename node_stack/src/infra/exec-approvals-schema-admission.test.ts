@@ -3,9 +3,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareExecutionIdentityContextAtAdmission } from "../audit/execution-identity.test-support.js";
 import { insertOperatorApproval } from "../gateway/operator-approval-store.js";
 import { listAgentProvenance } from "../state/agent-provenance.js";
-import * as state from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
+import * as state from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../state/max-state-worker-store.js";
 import { listProfiles } from "../state/user-profile-reads.js";
 import { commitExecAuthorizationLocked } from "./exec-approvals-authorization.js";
 import { currentPolicyExec } from "./exec-approvals-current-policy.test-support.js";
@@ -13,8 +13,8 @@ import { writeExecApprovalsConfigRow } from "./exec-approvals-sqlite.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await state.closeAurotroneStateDatabaseAsync();
-    state.closeAurotroneStateDatabaseForTest();
+    await state.closeMaxStateDatabaseAsync();
+    state.closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -54,7 +54,7 @@ async function useFeature(surface: Surface, env: NodeJS.ProcessEnv, id: string) 
     expect(result).toMatchObject({ outcome: "inserted" });
   } else {
     const binding = surface === "message binding";
-    const result = await executeAurotroneStateWorker(captureAurotroneStateWorkerContext({ env }), {
+    const result = await executeMaxStateWorker(captureMaxStateWorkerContext({ env }), {
       type: "audit.writer.process",
       input: [
         {
@@ -96,11 +96,11 @@ async function useFeature(surface: Surface, env: NodeJS.ProcessEnv, id: string) 
 it.each<Surface>(["roster", "profiles", "approval binding", "message progress", "message binding"])(
   "keeps prepared exec authority through the first %s operation after reopen",
   async (surface) => {
-    const root = tempDirs.make("aurotrone-exec-schema-admission-");
-    const env = { AUROTRONE_STATE_DIR: root };
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    const root = tempDirs.make("max-exec-schema-admission-");
+    const env = { MAX_STATE_DIR: root };
+    vi.stubEnv("MAX_STATE_DIR", root);
     writeExecApprovalsConfigRow({
-      db: state.openAurotroneStateDatabase({ env }).db,
+      db: state.openMaxStateDatabase({ env }).db,
       file: { version: 1, defaults: { security: "allowlist", ask: "on-miss" } },
     });
     if (surface === "message binding") {
@@ -121,8 +121,8 @@ it.each<Surface>(["roster", "profiles", "approval binding", "message progress", 
       );
     }
     await useFeature(surface, env, "prime");
-    await state.closeAurotroneStateDatabaseAsync();
-    const source = state.openAurotroneStateDatabase({ env });
+    await state.closeMaxStateDatabaseAsync();
+    const source = state.openMaxStateDatabase({ env });
     const before = source.db.prepare("PRAGMA schema_version").get();
     const assertCurrent = await commitExecAuthorizationLocked(
       currentPolicyExec("printf synthetic"),

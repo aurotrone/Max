@@ -13,7 +13,7 @@ const gatewayToken = "fixture-activation-token";
 
 it("seeds sibling-plugin agent defaults accepted by the current schema", () => {
   const root = fs.realpathSync(dirs.make("survivor-sibling-config-"));
-  const configPath = path.join(root, "state", "aurotrone.json");
+  const configPath = path.join(root, "state", "max.json");
   const seeded = spawnSync(
     resolveTestNodeExecPath(),
     [path.resolve("scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs"), "seed"],
@@ -23,10 +23,10 @@ it("seeds sibling-plugin agent defaults accepted by the current schema", () => {
         PATH: process.env.PATH,
         HOME: root,
         GATEWAY_AUTH_TOKEN_REF: gatewayToken,
-        AUROTRONE_STATE_DIR: path.dirname(configPath),
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: path.join(root, "artifacts"),
+        MAX_STATE_DIR: path.dirname(configPath),
+        MAX_CONFIG_PATH: configPath,
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: path.join(root, "artifacts"),
       },
     },
   );
@@ -44,10 +44,10 @@ it("requires installed Doctor evidence on activation and private evidence on leg
     PATH: process.env.PATH,
     HOME: root,
     GATEWAY_AUTH_TOKEN_REF: gatewayToken,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-    AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-    AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
+    MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+    MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
   };
   const node = resolveTestNodeExecPath();
   const fixture = path.resolve("scripts/e2e/lib/upgrade-survivor/custom-plugin-siblings.mjs");
@@ -56,7 +56,7 @@ it("requires installed Doctor evidence on activation and private evidence on leg
   expect(seeded.status, seeded.stderr).toBe(0);
   const receipt = path.join(artifacts, "update.json");
   const steps = [
-    { name: "aurotrone doctor", exitCode: 0 },
+    { name: "max doctor", exitCode: 0 },
     { name: "update-driver-handoff", exitCode: 0 },
   ];
   fs.writeFileSync(receipt, JSON.stringify({ status: "ok", steps }));
@@ -80,7 +80,7 @@ it("requires installed Doctor evidence on activation and private evidence on leg
   expect(check().stderr).toContain(
     "No custom plugin Doctor contract execution from the private update canary",
   );
-  const privateState = path.join(root, "aurotrone-update-canary-fixture");
+  const privateState = path.join(root, "max-update-canary-fixture");
   fs.cpSync(path.join(root, "custom-plugins"), privateState, { recursive: true });
   const privateDoctor = pathToFileURL(
     path.join(privateState, "memory", "doctor-contract-api.mjs"),
@@ -99,7 +99,7 @@ it("requires installed Doctor evidence on activation and private evidence on leg
       "gateway",
       "--update-canary",
     ],
-    { env: { ...env, AUROTRONE_STATE_DIR: privateState }, encoding: "utf8" },
+    { env: { ...env, MAX_STATE_DIR: privateState }, encoding: "utf8" },
   );
   expect(canary.status, canary.stderr).toBe(0);
   const legacy = check();
@@ -136,7 +136,7 @@ it("requires selected activation cleanup while preserving another engine and pro
   const root = fs.realpathSync(dirs.make("survivor-context-activation-"));
   const state = path.join(root, "state");
   const artifacts = path.join(root, "artifacts");
-  const databasePath = path.join(state, "state", "aurotrone.sqlite");
+  const databasePath = path.join(state, "state", "max.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.mkdirSync(artifacts);
   const database = new DatabaseSync(databasePath);
@@ -154,11 +154,11 @@ it("requires selected activation cleanup while preserving another engine and pro
     TMPDIR: root,
     GATEWAY_AUTH_TOKEN_REF: gatewayToken,
     NODE_OPTIONS: "--no-warnings",
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-    AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
-    AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
-    AUROTRONE_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION: "1",
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
+    MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: root,
+    MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: artifacts,
+    MAX_UPGRADE_SURVIVOR_CONTEXT_ACTIVATION: "1",
   };
   const seeded = spawnSync(node, [fixture, "seed"], { env, encoding: "utf8" });
   expect(seeded.status, seeded.stderr).toBe(0);
@@ -175,7 +175,7 @@ it("requires selected activation cleanup while preserving another engine and pro
        const registrations = [];
        plugin.register({
          registrationMode: 'full',
-         config: JSON.parse(fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, 'utf8')),
+         config: JSON.parse(fs.readFileSync(process.env.MAX_CONFIG_PATH, 'utf8')),
          registerContextEngine(id) { registrations.push(id); },
        });
        const seed = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(artifacts, "sibling-activation-seed.json"))}, 'utf8'));

@@ -31,15 +31,15 @@ function formatNpxCliCommand(
   args: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
-  const command = formatCliCommand(args ? `aurotrone ${args}` : "aurotrone", env);
-  return `npx ${command.replace(/^aurotrone\b/u, `aurotrone@${version}`)}`;
+  const command = formatCliCommand(args ? `max ${args}` : "max", env);
+  return `npx ${command.replace(/^max\b/u, `max@${version}`)}`;
 }
 
 export async function formatUserCliCommand(args = ""): Promise<string> {
   if (await isDisposableEntrypoint(process.argv[1] ?? "")) {
     return formatNpxCliCommand(VERSION, args);
   }
-  return formatCliCommand(args ? `aurotrone ${args}` : "aurotrone");
+  return formatCliCommand(args ? `max ${args}` : "max");
 }
 
 export class DurableServiceCliError extends Error {
@@ -48,7 +48,7 @@ export class DurableServiceCliError extends Error {
 
 function resolveDurableLayout(env: NodeJS.ProcessEnv) {
   const layout = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(resolveStateDir(env), "npm"));
-  const packageRoot = path.join(layout.globalRoot, "aurotrone");
+  const packageRoot = path.join(layout.globalRoot, "max");
   return { layout, packageRoot };
 }
 
@@ -58,7 +58,7 @@ export function resolveDurableServiceBinDir(
   options: { planned?: boolean } = {},
 ): string | undefined {
   const { binDir } = resolveDurableLayout(env).layout;
-  const launcher = path.join(binDir, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
+  const launcher = path.join(binDir, platform === "win32" ? "max.cmd" : "max");
   return options.planned || fsSync.existsSync(launcher) ? binDir : undefined;
 }
 
@@ -70,7 +70,7 @@ export type DurableServiceCliReplacement = {
 };
 
 async function collectDurableCopyErrors(packageRoot: string, version: string): Promise<string[]> {
-  const exists = await fs.access(path.join(packageRoot, "aurotrone.mjs")).then(
+  const exists = await fs.access(path.join(packageRoot, "max.mjs")).then(
     () => true,
     () => false,
   );
@@ -105,22 +105,22 @@ export async function resolveDurableServiceCli(
     return undefined;
   }
   const { layout, packageRoot } = resolveDurableLayout(env);
-  const [{ resolveAurotronePackageRoot }, { readPackageVersion }] = await Promise.all([
-    import("../infra/aurotrone-root.js"),
+  const [{ resolveMaxPackageRoot }, { readPackageVersion }] = await Promise.all([
+    import("../infra/max-root.js"),
     import("../infra/package-json.js"),
   ]);
-  const sourceRoot = await resolveAurotronePackageRoot({
+  const sourceRoot = await resolveMaxPackageRoot({
     argv1: await realpathOrResolve(entrypoint),
   });
   const version = sourceRoot ? await readPackageVersion(sourceRoot) : null;
   if (!sourceRoot || !version) {
-    throw new Error("Cannot determine the running Aurotrone version for service installation.");
+    throw new Error("Cannot determine the running Max version for service installation.");
   }
   if (!options.install) {
     const errors = await collectDurableCopyErrors(packageRoot, version);
     if (errors.length > 0) {
       throw new DurableServiceCliError(
-        `The background service's Aurotrone copy at ${packageRoot} cannot be reused (${errors.slice(0, 2).join("; ")}). Reinstall it with: ${formatNpxCliCommand(version, "gateway install --force", env)}`,
+        `The background service's Max copy at ${packageRoot} cannot be reused (${errors.slice(0, 2).join("; ")}). Reinstall it with: ${formatNpxCliCommand(version, "gateway install --force", env)}`,
       );
     }
   }
@@ -165,7 +165,7 @@ export async function installDurableServiceCli(params: {
   await fs.mkdir(prefix, { recursive: true });
   const { withFileLock } = await import("../infra/file-lock.js");
   await withFileLock(
-    path.join(prefix, ".aurotrone-service-install"),
+    path.join(prefix, ".max-service-install"),
     {
       retries: { retries: 600, factor: 1.2, minTimeout: 100, maxTimeout: 1_000 },
       stale: 30_000,
@@ -201,7 +201,7 @@ async function installUnderPackageLock(
         params.warn(warning);
       }
     } catch (error) {
-      params.warn(`Durable Aurotrone copy cleanup failed: ${String(error)}`);
+      params.warn(`Durable Max copy cleanup failed: ${String(error)}`);
     }
   };
   const beforeRecovery = async () => {
@@ -223,7 +223,7 @@ async function installUnderPackageLock(
     );
     if (!activation) {
       throw new Error(
-        "The service install finished without its mutation hook; the durable Aurotrone copy was not installed.",
+        "The service install finished without its mutation hook; the durable Max copy was not installed.",
       );
     }
     outcome = "installed";
@@ -235,11 +235,11 @@ async function installUnderPackageLock(
           params.warn(warning);
         }
       } catch (error) {
-        params.warn(`Durable Aurotrone copy cleanup failed: ${String(error)}`);
+        params.warn(`Durable Max copy cleanup failed: ${String(error)}`);
       }
     } else if (!settled && outcome === "failed" && replacesExisting && staged.published()) {
       params.warn(
-        `The service install failed without a settled service recovery, so the durable Aurotrone copy at ${replacement.packageRoot} was left as installed and the previous copy's backup was kept. Check the service, then rerun the install.`,
+        `The service install failed without a settled service recovery, so the durable Max copy at ${replacement.packageRoot} was left as installed and the previous copy's backup was kept. Check the service, then rerun the install.`,
       );
       await settle("retain");
     } else if (!settled) {
@@ -275,7 +275,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
   await fs.mkdir(replacement.globalRoot, { recursive: true });
   const prepared = createDeferredCore();
   const gate = createDeferredCore<boolean>();
-  const cancelled = new Error("Durable Aurotrone copy replacement cancelled before activation");
+  const cancelled = new Error("Durable Max copy replacement cancelled before activation");
   let transaction: PackageUpdateTransaction | undefined;
   type Identity = { dev: bigint; ino: bigint };
   let original: Identity | undefined;
@@ -290,7 +290,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
   let candidate: Identity | undefined;
   const failure = (step: { name: string; stderrTail?: string | null }) =>
     new Error(
-      `Cannot install durable Aurotrone ${replacement.version} for the background service: ${step.stderrTail || step.name}`,
+      `Cannot install durable Max ${replacement.version} for the background service: ${step.stderrTail || step.name}`,
     );
   const completed = runGlobalPackageUpdateSteps({
     installTarget: {
@@ -298,9 +298,9 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
       globalRoot: replacement.globalRoot,
       packageRoot: replacement.packageRoot,
     },
-    installSpec: `aurotrone@${replacement.version}`,
+    installSpec: `max@${replacement.version}`,
     requirePackageReplacement: true,
-    packageName: "aurotrone",
+    packageName: "max",
     packageRoot: replacement.packageRoot,
     validateCandidate: async (candidateRoot) => {
       candidate = identityOf(candidateRoot);
@@ -345,7 +345,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
       const live = identityOf(replacement.packageRoot);
       if (live === undefined ? baseline !== undefined : !sameIdentity(live, baseline)) {
         throw new Error(
-          `The durable Aurotrone copy at ${replacement.packageRoot} changed while this install waited to replace it, probably by another update; nothing was replaced. Rerun the install to replace it with Aurotrone ${replacement.version}.`,
+          `The durable Max copy at ${replacement.packageRoot} changed while this install waited to replace it, probably by another update; nothing was replaced. Rerun the install to replace it with Max ${replacement.version}.`,
         );
       }
     },
@@ -364,7 +364,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
     if (live && !owned.some((identity) => sameIdentity(live, identity))) {
       replacedByAnotherInstall = true;
       throw new Error(
-        `The durable Aurotrone copy at ${replacement.packageRoot} was replaced by another install before this failed install could restore it; keeping the current copy.`,
+        `The durable Max copy at ${replacement.packageRoot} was replaced by another install before this failed install could restore it; keeping the current copy.`,
       );
     }
   };
@@ -382,7 +382,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
       return await completed.then(
         () => [],
         (error: unknown) =>
-          error === cancelled ? [] : [`Durable Aurotrone staging cleanup failed: ${String(error)}`],
+          error === cancelled ? [] : [`Durable Max staging cleanup failed: ${String(error)}`],
       );
     },
     settle: async (decision: "restore" | "retain" | "retire"): Promise<string[]> => {
@@ -405,13 +405,13 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
         });
         if (replacedByAnotherInstall) {
           warnings.push(
-            `The durable Aurotrone copy at ${replacement.packageRoot} was replaced by another install before this failed install could restore it; keeping the current copy and the previous copy's backup at ${transaction.backupRoot}.`,
+            `The durable Max copy at ${replacement.packageRoot} was replaced by another install before this failed install could restore it; keeping the current copy and the previous copy's backup at ${transaction.backupRoot}.`,
           );
           return warnings;
         }
         if (restored && restored.exitCode !== 0) {
           warnings.push(
-            `Could not restore the previous durable Aurotrone copy: ${restored.stderrTail ?? restored.name}`,
+            `Could not restore the previous durable Max copy: ${restored.stderrTail ?? restored.name}`,
           );
         }
       }

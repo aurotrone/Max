@@ -1,6 +1,6 @@
 .shell--navigation-rail,
 .sidebar--rail {
-  --rail-radius: calc(18px * var(--aurotrone-corner-radius-scale));
+  --rail-radius: calc(18px * var(--max-corner-radius-scale));
   --rail-hairline: var(--shell-divider-color);
 }
 
@@ -64,11 +64,11 @@
 }
 
 .shell:not(.shell--nav-collapsed, .shell--settings) .sidebar-rail,
-.shell-nav:has(aurotrone-app-sidebar[data-peek]) .sidebar-rail {
+.shell-nav:has(max-app-sidebar[data-peek]) .sidebar-rail {
   border-inline-end-color: transparent;
 }
 
-:where(html:not(.aurotrone-native-macos, .aurotrone-native-desktop))
+:where(html:not(.max-native-macos, .max-native-desktop))
   .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
   .sidebar-rail {
     border-inline-end-color: transparent;
@@ -426,12 +426,12 @@
   padding-top: calc((44px - var(--rail-control-size)) / 2);
 }
 
-html.aurotrone-native-macos,
-html.aurotrone-native-desktop[data-native-platform="macos"] {
+html.max-native-macos,
+html.max-native-desktop[data-native-platform="macos"] {
   .shell:not(.shell--mobile-nav) .sidebar-rail {
-    padding-top: var(--aurotrone-native-titlebar-height, 52px);
+    padding-top: var(--max-native-titlebar-height, 52px);
     border-image: linear-gradient(
-        transparent var(--aurotrone-native-titlebar-height, 52px),
+        transparent var(--max-native-titlebar-height, 52px),
         var(--border) 0
       )
       0 1;
@@ -440,7 +440,7 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
   .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
     .shell-nav {
       border-image: linear-gradient(
-          transparent var(--aurotrone-native-titlebar-height, 52px),
+          transparent var(--max-native-titlebar-height, 52px),
           var(--resize-handle-rest-color) 0
         )
         0 1;
@@ -448,26 +448,26 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
 
     .sidebar {
       background: linear-gradient(
-        transparent var(--aurotrone-native-titlebar-height, 52px),
+        transparent var(--max-native-titlebar-height, 52px),
         var(--sidebar-bg) 0
       );
     }
   }
 }
 
-html.aurotrone-native-web-chrome:not(.aurotrone-native-macos):not([data-native-platform="macos"])
+html.max-native-web-chrome:not(.max-native-macos):not([data-native-platform="macos"])
   .shell:not(.shell--mobile-nav)
   .sidebar-rail {
   padding-top: calc((var(--rail-header-height) - var(--rail-control-size)) / 2);
 }
 
-html.aurotrone-native-web-chrome:not(.aurotrone-native-macos):not([data-native-platform="macos"])
+html.max-native-web-chrome:not(.max-native-macos):not([data-native-platform="macos"])
   .shell--settings:not(.shell--mobile-nav)
   .sidebar-rail {
-  padding-top: var(--aurotrone-native-titlebar-height, 52px);
+  padding-top: var(--max-native-titlebar-height, 52px);
 }
 
-html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-shell {
+html.max-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-shell {
   padding-top: 0 !important;
 }
 
@@ -494,7 +494,7 @@ html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-sh
     .sidebar-workspace-header__main,
     .sidebar-identity-card
   ) {
-  border-radius: calc(10px * var(--aurotrone-corner-radius-scale, 1));
+  border-radius: calc(10px * var(--max-corner-radius-scale, 1));
 }
 
 .shell--mobile-nav .sidebar-rail__pins {
@@ -543,7 +543,7 @@ html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-sh
       display: none;
     }
 
-    .shell-nav:has(aurotrone-app-sidebar[data-peek]) {
+    .shell-nav:has(max-app-sidebar[data-peek]) {
       clip-path: none;
       box-shadow: var(--shadow-lg);
 
@@ -559,7 +559,7 @@ html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-sh
   }
 }
 
-html.aurotrone-native-macos:not(.aurotrone-native-web-chrome)
+html.max-native-macos:not(.max-native-web-chrome)
   .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
   --shell-controls-width: 68px;
 }
@@ -715,7 +715,7 @@ html.aurotrone-native-macos:not(.aurotrone-native-web-chrome)
   background: var(--surface-selected-hover);
 }
 
-html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav) .sidebar-panel-header {
+html.max-native-web-chrome .shell:not(.shell--mobile-nav) .sidebar-panel-header {
   min-height: var(--rail-header-height);
   margin-inline: calc(-1 * var(--sidebar-pad-x));
   padding-left: max(
@@ -728,13 +728,13 @@ html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav) .sidebar-panel-h
   display: none;
 }
 
-html.aurotrone-native-macos:not(.aurotrone-native-web-chrome) {
+html.max-native-macos:not(.max-native-web-chrome) {
   .sidebar-session-toolbar__collapse {
     display: none;
   }
 }
 
-html.aurotrone-native-macos.aurotrone-native-web-chrome
+html.max-native-macos.max-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--embed, .shell--onboarding) {
   .sidebar {
     background: transparent;

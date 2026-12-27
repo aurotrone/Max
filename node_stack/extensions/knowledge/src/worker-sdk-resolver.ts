@@ -19,10 +19,10 @@ export function installWorkerSdkResolver(sdk: Record<string, string>): void {
   if (bun) {
     const paths = new Map(Object.entries(sdk).map(([name, url]) => [name, fileURLToPath(url)]));
     bun.plugin({
-      name: "aurotrone-plugin-sdk-alias",
+      name: "max-plugin-sdk-alias",
       setup(builder) {
         builder.onResolve(
-          { filter: /^aurotrone\/plugin-sdk(?:\/|$)/u, namespace: "file" },
+          { filter: /^max\/plugin-sdk(?:\/|$)/u, namespace: "file" },
           ({ path: specifier }) => {
             const target = paths.get(specifier);
             return target ? { path: target, namespace: "file" } : undefined;

@@ -14,7 +14,7 @@ on:
         default: ""
         type: string
       candidate_file_name:
-        default: aurotrone-candidate.tgz
+        default: max-candidate.tgz
         type: string
       native_systemd_mode:
         description: Native service scope (system proves the 2026.11.12 manual hop then candidate root updater)
@@ -48,7 +48,7 @@ on:
         required: true
         type: string
       candidate_file_name:
-        default: aurotrone-candidate.tgz
+        default: max-candidate.tgz
         type: string
       native_systemd_mode:
         type: choice
@@ -100,7 +100,7 @@ jobs:
         env:
           TARGET_CONTEXT_REF: ${{ inputs.target_context_ref }}
           QUALIFICATION_BASELINES_JSON: ${{ inputs.qualification_baselines_json }}
-          DRIVER_CACHE_MODE: ${{ github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && 'read-write' || 'restore' }}
+          DRIVER_CACHE_MODE: ${{ github.repository == 'max/Max' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && 'read-write' || 'restore' }}
         run: |
           node --input-type=module <<'NODE'
           import { execFileSync } from "node:child_process";
@@ -120,9 +120,9 @@ jobs:
             if (captured) args.push("--qualification-baselines-json", captured);
             const resolved = execFileSync(process.execPath, args, { encoding: "utf8" }).trim();
             const baseline = captured ? JSON.parse(resolved).upgradeBaseline : resolved;
-            version = baseline.replace(/^aurotrone@/u, "");
+            version = baseline.replace(/^max@/u, "");
           } else {
-            version = JSON.parse(execFileSync("npm", ["view", "aurotrone@latest", "version", "--json"], { encoding: "utf8" }));
+            version = JSON.parse(execFileSync("npm", ["view", "max@latest", "version", "--json"], { encoding: "utf8" }));
           }
           const parsed = parseReleaseVersion(version);
           const allowedTrains = frozenTarget ? ["stable", "extended-stable"] : ["stable"];
@@ -140,13 +140,13 @@ jobs:
           key: published-driver-update-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/e2e/Dockerfile') }}-${{ steps.driver.outputs.version }}
       - name: Prepare main published driver seed
         timeout-minutes: 3
-        if: inputs.native_systemd_mode != 'system' && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && steps.driver.outputs.cache-mode == 'read-write' && steps.driver_cache.outputs.cache-hit != 'true'
+        if: inputs.native_systemd_mode != 'system' && github.repository == 'max/Max' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && steps.driver.outputs.cache-mode == 'read-write' && steps.driver_cache.outputs.cache-hit != 'true'
         env:
           DRIVER_VERSION: ${{ steps.driver.outputs.version }}
         run: |
           set -euo pipefail
           source scripts/lib/docker-e2e-image.sh
-          image=$(docker_e2e_resolve_image aurotrone-published-driver-update-e2e)
+          image=$(docker_e2e_resolve_image max-published-driver-update-e2e)
           docker_e2e_build_or_reuse "$image" published-driver-update "$PWD/scripts/e2e/Dockerfile" "$PWD" bare
           mkdir -p ".cache/published-driver-install/$DRIVER_VERSION"
           chmod a+rwx ".cache/published-driver-install/$DRIVER_VERSION"
@@ -155,13 +155,13 @@ jobs:
             "$image" bash -c '
               set -euo pipefail
               prefix=$(mktemp -d)
-              npm install --global --prefix "$prefix" "aurotrone@$DRIVER_VERSION" --no-audit --no-fund
+              npm install --global --prefix "$prefix" "max@$DRIVER_VERSION" --no-audit --no-fund
               tar -cf /tmp/published-driver-cache/driver.tar.pending -C "$prefix" .
               mv /tmp/published-driver-cache/driver.tar.pending /tmp/published-driver-cache/driver.tar
             '
       - name: Save main published driver seed
         timeout-minutes: 2
-        if: inputs.native_systemd_mode != 'system' && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && steps.driver.outputs.cache-mode == 'read-write' && steps.driver_cache.outputs.cache-hit != 'true'
+        if: inputs.native_systemd_mode != 'system' && github.repository == 'max/Max' && github.ref == 'refs/heads/main' && contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && steps.driver.outputs.cache-mode == 'read-write' && steps.driver_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/published-driver-install/${{ steps.driver.outputs.version }}/driver.tar
@@ -178,14 +178,14 @@ jobs:
       - name: Verify candidate checksum
         env:
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
-          CANDIDATE_FILE_NAME: ${{ inputs.candidate_file_name || 'aurotrone-candidate.tgz' }}
+          CANDIDATE_FILE_NAME: ${{ inputs.candidate_file_name || 'max-candidate.tgz' }}
         run: |
           [[ "$CANDIDATE_FILE_NAME" =~ ^[a-zA-Z0-9._-]+\.tgz$ ]]
-          if [ "$CANDIDATE_FILE_NAME" != aurotrone-candidate.tgz ]; then
+          if [ "$CANDIDATE_FILE_NAME" != max-candidate.tgz ]; then
             mv ".artifacts/published-driver-package/$CANDIDATE_FILE_NAME" \
-              .artifacts/published-driver-package/aurotrone-candidate.tgz
+              .artifacts/published-driver-package/max-candidate.tgz
           fi
-          actual=$(sha256sum .artifacts/published-driver-package/aurotrone-candidate.tgz)
+          actual=$(sha256sum .artifacts/published-driver-package/max-candidate.tgz)
           test "${actual%% *}" = "$CANDIDATE_SHA256"
       - name: Update published driver to candidate
         if: inputs.native_systemd_mode != 'system'
@@ -193,10 +193,10 @@ jobs:
         env:
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
           DRIVER_VERSION: ${{ steps.driver.outputs.version }}
-          AUROTRONE_PUBLISHED_DRIVER_SCOPED_RESTORE: "1"
+          MAX_PUBLISHED_DRIVER_SCOPED_RESTORE: "1"
         run: |
           set -euo pipefail
-          package=.artifacts/published-driver-package/aurotrone-candidate.tgz
+          package=.artifacts/published-driver-package/max-candidate.tgz
           artifacts=.artifacts/published-driver-update
           mkdir -p "$artifacts"
           actual_sha256=$(sha256sum "$package")
@@ -213,7 +213,7 @@ jobs:
             exit 1
           fi
           cell_exit=0
-          AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS="$(nproc)" \
+          MAX_DOCKER_E2E_AVAILABLE_CPUS="$(nproc)" \
             timeout --signal=TERM --kill-after=15s "${remaining}s" \
               bash scripts/e2e/published-driver-update-docker.sh "$package" "$artifacts" "$DRIVER_VERSION" || cell_exit=$?
           if [ "$cell_exit" -eq 124 ] || [ "$cell_exit" -eq 137 ]; then
@@ -229,12 +229,12 @@ jobs:
         timeout-minutes: 20
         env:
           POSTGRES_SERVICE_ID: ${{ job.services.postgres.id }}
-          AUROTRONE_UPGRADE_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
+          MAX_UPGRADE_TEST_POSTGRES_DSN: postgresql://postgres@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/postgres
         run: |
           docker exec "$POSTGRES_SERVICE_ID" psql -U postgres -v ON_ERROR_STOP=1 \
             -c 'CREATE EXTENSION unaccent; CREATE EXTENSION pg_trgm; CREATE EXTENSION vector;'
           node scripts/e2e/lib/upgrade-survivor/published-driver-postgres.mjs \
-            .artifacts/published-driver-package/aurotrone-candidate.tgz .artifacts/published-driver-update/postgres
+            .artifacts/published-driver-package/max-candidate.tgz .artifacts/published-driver-update/postgres
       - name: Update published baseline under native systemd
         timeout-minutes: 25
         env:
@@ -253,7 +253,7 @@ jobs:
           cell_exit=0
           sudo env -i PATH="$PATH" "$(command -v node)" scripts/e2e/lib/upgrade-survivor/native-systemd.mjs \
             "${mode[@]}" \
-            "$PWD/.artifacts/published-driver-package/aurotrone-candidate.tgz" \
+            "$PWD/.artifacts/published-driver-package/max-candidate.tgz" \
             "$PWD/.artifacts/published-driver-update/native-systemd" || cell_exit=$?
           if [ -f .artifacts/published-driver-update/native-systemd/summary.json ]; then
             {
@@ -334,7 +334,7 @@ jobs:
           TARGET_CONTEXT_REF: ${{ inputs.target_context_ref }}
           BASELINE_SPEC: ${{ inputs.shell_installer_baseline }}
           CANDIDATE_SHA256: ${{ inputs.candidate_sha256 }}
-          CANDIDATE_FILE_NAME: ${{ inputs.candidate_file_name || 'aurotrone-candidate.tgz' }}
+          CANDIDATE_FILE_NAME: ${{ inputs.candidate_file_name || 'max-candidate.tgz' }}
           REGISTRY_IDENTITY_JSON: ${{ inputs.prepublish_plugin_registry_json }}
           SELECTED_SHA: ${{ inputs.shell_installer_ref }}
         run: |
@@ -347,9 +347,9 @@ jobs:
             import { readStandaloneInstaller } from "./scripts/lib/standalone-installers.mjs";
             process.stdout.write(readStandaloneInstaller("installer-source", "install.sh"));
           ' > "$installer"
-          candidate_version="$(tar -xOf "$package" package/package.json | jq -er 'select(.name == "aurotrone") | .version')"
+          candidate_version="$(tar -xOf "$package" package/package.json | jq -er 'select(.name == "max") | .version')"
           if [[ "$INSTALLER_SCENARIO" == resident ]]; then
-            if [[ "$candidate_version" == 2026.11.34 && "${TARGET_CONTEXT_REF#refs/heads/}" == extended-stable/2026.11.33 && "$BASELINE_SPEC" == aurotrone@2026.11.33 ]]; then
+            if [[ "$candidate_version" == 2026.11.34 && "${TARGET_CONTEXT_REF#refs/heads/}" == extended-stable/2026.11.33 && "$BASELINE_SPEC" == max@2026.11.33 ]]; then
               INSTALLER_SCENARIO=published-running
             else
               node --input-type=module -e '
@@ -365,10 +365,10 @@ jobs:
           if [[ -n "$REGISTRY_IDENTITY_JSON" ]]; then
             manifest_sha256="$(jq -er .prepublishPluginRegistryManifestSha256 <<< "$REGISTRY_IDENTITY_JSON")"
             registry_env=(
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR="$RUNNER_TEMP/shell-installer-registry"
-              AUROTRONE_DOCKER_E2E_SELECTED_SHA="$SELECTED_SHA"
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
-              AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$manifest_sha256"
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR="$RUNNER_TEMP/shell-installer-registry"
+              MAX_DOCKER_E2E_SELECTED_SHA="$SELECTED_SHA"
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION="$candidate_version"
+              MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256="$manifest_sha256"
             )
           fi
           sudo env -i PATH="$PATH" "${registry_env[@]}" bash scripts/e2e/install-cli-stopped-systemd.sh \

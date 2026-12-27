@@ -17,12 +17,12 @@ Debugging helpers for streaming output, gateway iteration, and startup profiling
 pnpm gateway:watch
 ```
 
-By default this starts or restarts a tmux session named `aurotrone-gateway-watch-<profile>`, for example `aurotrone-gateway-watch-main`. The session name gets a port suffix such as `aurotrone-gateway-watch-dev-19001` only when `AUROTRONE_GATEWAY_PORT` differs from the default port `18789`. It auto-attaches from interactive terminals. Non-interactive shells, CI, and agent exec calls stay detached and print attach instructions instead:
+By default this starts or restarts a tmux session named `max-gateway-watch-<profile>`, for example `max-gateway-watch-main`. The session name gets a port suffix such as `max-gateway-watch-dev-19001` only when `MAX_GATEWAY_PORT` differs from the default port `18789`. It auto-attaches from interactive terminals. Non-interactive shells, CI, and agent exec calls stay detached and print attach instructions instead:
 
 ```bash
-tmux attach -t aurotrone-gateway-watch-main
+tmux attach -t max-gateway-watch-main
 # Read recent output without attaching
-tmux capture-pane -ep -t aurotrone-gateway-watch-main -S -200
+tmux capture-pane -ep -t max-gateway-watch-main -S -200
 ```
 
 The pane uses tmux `remain-on-exit`, so startup failures stay available for attach or capture instead of deleting the session. Re-running `pnpm gateway:watch` respawns that pane.
@@ -36,25 +36,25 @@ node scripts/watch-node.mjs gateway --force
 Before watching the configured/default port, the tmux wrapper stops the active profile's installed Gateway service. This hands the port to the source watcher without launchd, systemd, or Scheduled Task respawning and replacing it. The service stays installed. Restore it after the watch session with:
 
 ```bash
-pnpm aurotrone gateway start
+pnpm max gateway start
 ```
 
-An explicit `--port` or `AUROTRONE_GATEWAY_PORT` can differ from the installed service's effective port. In that case the wrapper leaves the service running, so both Gateways can run side by side.
+An explicit `--port` or `MAX_GATEWAY_PORT` can differ from the installed service's effective port. In that case the wrapper leaves the service running, so both Gateways can run side by side.
 
 Foreground mode without tmux:
 
 ```bash
 pnpm gateway:watch:raw
 # or
-AUROTRONE_GATEWAY_WATCH_TMUX=0 pnpm gateway:watch
+MAX_GATEWAY_WATCH_TMUX=0 pnpm gateway:watch
 ```
 
-Raw mode does not manage the installed service. Run `pnpm aurotrone gateway stop` first when it uses the same port.
+Raw mode does not manage the installed service. Run `pnpm max gateway stop` first when it uses the same port.
 
 Keep tmux management but disable auto-attach:
 
 ```bash
-AUROTRONE_GATEWAY_WATCH_ATTACH=0 pnpm gateway:watch
+MAX_GATEWAY_WATCH_ATTACH=0 pnpm gateway:watch
 ```
 
 Profile watched Gateway CPU time when debugging startup/runtime hotspots:
@@ -63,20 +63,20 @@ Profile watched Gateway CPU time when debugging startup/runtime hotspots:
 pnpm gateway:watch --benchmark
 ```
 
-The watch wrapper consumes `--benchmark` before invoking the Gateway and writes V8 `.cpuprofile` files for the Gateway and workers that inherit profiling flags under `.artifacts/gateway-watch-profiles/aurotrone-gateway/`. Stop or restart the watched gateway to flush the current profile, then open it with Chrome DevTools or Speedscope:
+The watch wrapper consumes `--benchmark` before invoking the Gateway and writes V8 `.cpuprofile` files for the Gateway and workers that inherit profiling flags under `.artifacts/gateway-watch-profiles/max-gateway/`. Stop or restart the watched gateway to flush the current profile, then open it with Chrome DevTools or Speedscope:
 
 ```bash
-npx speedscope .artifacts/gateway-watch-profiles/aurotrone-gateway/*.cpuprofile
+npx speedscope .artifacts/gateway-watch-profiles/max-gateway/*.cpuprofile
 ```
 
 - `--benchmark-dir <path>`: write profiles somewhere else.
 - `--benchmark-no-force`: skip the default `--force` port cleanup and fail fast if the Gateway port is already in use.
 
-Benchmark mode suppresses sync-I/O trace spam by default. Set `AUROTRONE_TRACE_SYNC_IO=1` with `--benchmark` to get both CPU profiles and sync-I/O stack traces. In benchmark mode those trace blocks go to `gateway-watch-output.log` under the benchmark directory (filtered from the terminal pane). Normal Gateway logs stay visible.
+Benchmark mode suppresses sync-I/O trace spam by default. Set `MAX_TRACE_SYNC_IO=1` with `--benchmark` to get both CPU profiles and sync-I/O stack traces. In benchmark mode those trace blocks go to `gateway-watch-output.log` under the benchmark directory (filtered from the terminal pane). Normal Gateway logs stay visible.
 
-The tmux wrapper carries common non-secret runtime selectors into the pane, including `AUROTRONE_PROFILE`, `AUROTRONE_CONFIG_PATH`, `AUROTRONE_STATE_DIR`, `AUROTRONE_GATEWAY_PORT`, and `AUROTRONE_SKIP_CHANNELS`. Put provider credentials in your normal profile/config, or use raw foreground mode for one-off ephemeral secrets.
+The tmux wrapper carries common non-secret runtime selectors into the pane, including `MAX_PROFILE`, `MAX_CONFIG_PATH`, `MAX_STATE_DIR`, `MAX_GATEWAY_PORT`, and `MAX_SKIP_CHANNELS`. Put provider credentials in your normal profile/config, or use raw foreground mode for one-off ephemeral secrets.
 
-If the watched Gateway returns a startup error, the watcher runs `aurotrone doctor --fix --non-interactive` once and restarts the Gateway child. Set `AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR=0` to see the original startup failure without the dev-only repair pass.
+If the watched Gateway returns a startup error, the watcher runs `max doctor --fix --non-interactive` once and restarts the Gateway child. Set `MAX_GATEWAY_WATCH_AUTO_DOCTOR=0` to see the original startup failure without the dev-only repair pass.
 
 On Unix, if a native runner is terminated by a signal, the foreground command
 preserves that signal and stops instead of running doctor or restarting. This also applies
@@ -94,13 +94,13 @@ cleanup retains a signal outcome instead of reporting an acknowledged stop.
 
 The managed tmux pane defaults to colored Gateway logs. Set `FORCE_COLOR=0` when starting `pnpm gateway:watch` to disable ANSI output.
 
-The watcher restarts on build-relevant files under `src/`, extension source files, extension `package.json` and `aurotrone.plugin.json` metadata, `tsconfig.json`, `package.json`, and `tsdown.config.ts`. Extension metadata changes restart the gateway without forcing a rebuild. Source and config changes still rebuild `dist` first.
+The watcher restarts on build-relevant files under `src/`, extension source files, extension `package.json` and `max.plugin.json` metadata, `tsconfig.json`, `package.json`, and `tsdown.config.ts`. Extension metadata changes restart the gateway without forcing a rebuild. Source and config changes still rebuild `dist` first.
 
 Add gateway CLI flags after `gateway:watch` and they pass through on each restart. Re-running the same watch command respawns the named tmux pane. The raw watcher keeps a single-watcher lock so duplicate watcher parents are replaced instead of piling up.
 
 ## Dev profile + dev gateway (--dev)
 
-When you run `pnpm aurotrone`, `pnpm dev`, or a Gateway development runner from
+When you run `pnpm max`, `pnpm dev`, or a Gateway development runner from
 a checkout, the runner selects that checkout's plugins ahead of tracked global
 copies with the same id. Built plugin output remains preferred when available,
 including for separately published checkout plugins, Doctor contracts, and Doctor's
@@ -114,40 +114,40 @@ with an official-looking name. Explicit `plugins.load.paths` overrides still
 win. An alias of the same independently discovered bundled entry retains its
 bundled provenance. A different local copy remains untrusted.
 
-The runners supply the existing `AUROTRONE_DEV_SOURCE_ROOT` selector unless you
+The runners supply the existing `MAX_DEV_SOURCE_ROOT` selector unless you
 set it explicitly. When launching `node dist/entry.js` directly for debugging,
 set it to the running checkout root for the same duplicate-selection behavior.
 It does not add an unrelated checkout to trusted bundled discovery. Use
-`pnpm aurotrone plugins inspect <id> --json` to check the selected source and origin.
+`pnpm max plugins inspect <id> --json` to check the selected source and origin.
 
 Two **separate** `--dev` flags:
 
-- **Global `--dev` (profile):** isolates state under `~/.aurotrone-dev` and defaults the gateway port to `19001` (derived ports shift with it).
+- **Global `--dev` (profile):** isolates state under `~/.max-dev` and defaults the gateway port to `19001` (derived ports shift with it).
 - **`gateway --dev`:** tells the Gateway to auto-create a default config + workspace when missing (and skip bootstrap).
 
 Recommended flow (dev profile + dev bootstrap):
 
 ```bash
 pnpm gateway:dev
-AUROTRONE_PROFILE=dev aurotrone tui
+MAX_PROFILE=dev max tui
 ```
 
-Without a global install, run the CLI via `pnpm aurotrone ...`.
+Without a global install, run the CLI via `pnpm max ...`.
 
 What this does:
 
 1. **Profile isolation** (global `--dev`)
-   - `AUROTRONE_PROFILE=dev`
-   - `AUROTRONE_STATE_DIR=~/.aurotrone-dev`
-   - `AUROTRONE_CONFIG_PATH=~/.aurotrone-dev/aurotrone.json`
-   - `AUROTRONE_GATEWAY_PORT=19001` (browser/canvas ports shift accordingly)
+   - `MAX_PROFILE=dev`
+   - `MAX_STATE_DIR=~/.max-dev`
+   - `MAX_CONFIG_PATH=~/.max-dev/max.json`
+   - `MAX_GATEWAY_PORT=19001` (browser/canvas ports shift accordingly)
 
 2. **Dev bootstrap** (`gateway --dev`)
    - Writes a minimal config if missing (`gateway.mode=local`, bind loopback).
    - Sets `agents.defaults.workspace` to the dev workspace and `agents.defaults.skipBootstrap=true`.
    - Seeds the workspace files if missing: `AGENTS.md`, `SOUL.md`, `IDENTITY.md`, `USER.md`.
    - Default identity: **C3-PO** (protocol droid).
-   - `pnpm gateway:dev` also sets `AUROTRONE_SKIP_CHANNELS=1` to skip channel providers.
+   - `pnpm gateway:dev` also sets `MAX_SKIP_CHANNELS=1` to skip channel providers.
 
 All Gateways ignore ambient channel environment triggers by default. For this reason, credentials inherited from the launching shell do not connect to channel services without explicit intent. A `channels.<id>` configuration block still enables that channel and can use environment variables for its credentials. Pass `--ambient-channels` to restore ambient channel auto-configuration for that run. The `--dev-ambient-channels` flag remains as a deprecated alias.
 
@@ -161,7 +161,7 @@ pnpm gateway:dev:reset
 `--dev` is a **global** profile flag and gets eaten by some runners. If you need to spell it out, use the env var form:
 
 ```bash
-AUROTRONE_PROFILE=dev aurotrone gateway --dev --reset
+MAX_PROFILE=dev max gateway --dev --reset
 ```
 
 </Note>
@@ -172,14 +172,14 @@ AUROTRONE_PROFILE=dev aurotrone gateway --dev --reset
 If a non-dev gateway is already running (launchd or systemd), stop it first:
 
 ```bash
-aurotrone gateway stop
+max gateway stop
 ```
 
 </Tip>
 
 ## Raw stream logging
 
-Aurotrone can log the **raw assistant stream** before any filtering/formatting. This is the best way to see whether reasoning is arriving as plain text deltas (or as separate thinking blocks).
+Max can log the **raw assistant stream** before any filtering/formatting. This is the best way to see whether reasoning is arriving as plain text deltas (or as separate thinking blocks).
 
 Enable it via CLI:
 
@@ -190,17 +190,17 @@ pnpm gateway:watch --raw-stream
 Optional path override:
 
 ```bash
-pnpm gateway:watch --raw-stream --raw-stream-path ~/.aurotrone/logs/raw-stream.jsonl
+pnpm gateway:watch --raw-stream --raw-stream-path ~/.max/logs/raw-stream.jsonl
 ```
 
 Equivalent env vars:
 
 ```bash
-AUROTRONE_RAW_STREAM=1
-AUROTRONE_RAW_STREAM_PATH=~/.aurotrone/logs/raw-stream.jsonl
+MAX_RAW_STREAM=1
+MAX_RAW_STREAM_PATH=~/.max/logs/raw-stream.jsonl
 ```
 
-Default file: `~/.aurotrone/logs/raw-stream.jsonl`
+Default file: `~/.max/logs/raw-stream.jsonl`
 
 ### Safety notes
 
@@ -218,25 +218,25 @@ pnpm tsx scripts/bench-cli-startup.ts --preset real --case status --runs 3
 pnpm tsx scripts/bench-cli-startup.ts --preset real --cpu-prof-dir .artifacts/cli-cpu
 ```
 
-For one-off profiling through the normal source runner, set `AUROTRONE_RUN_NODE_CPU_PROF_DIR`:
+For one-off profiling through the normal source runner, set `MAX_RUN_NODE_CPU_PROF_DIR`:
 
 ```bash
-AUROTRONE_RUN_NODE_CPU_PROF_DIR=.artifacts/cli-cpu pnpm aurotrone status
+MAX_RUN_NODE_CPU_PROF_DIR=.artifacts/cli-cpu pnpm max status
 ```
 
-The source runner adds Node CPU profile flags and writes profiles under a command-specific subdirectory, such as `.artifacts/cli-cpu/aurotrone-status/`. Node names each `.cpuprofile` with its process ID and thread ID, so normal CLI respawns keep separate profiles. Workers that inherit the profiling flags also get distinct filenames. Profiles flush when their process or worker exits. Use this before adding temporary instrumentation to command code.
+The source runner adds Node CPU profile flags and writes profiles under a command-specific subdirectory, such as `.artifacts/cli-cpu/max-status/`. Node names each `.cpuprofile` with its process ID and thread ID, so normal CLI respawns keep separate profiles. Workers that inherit the profiling flags also get distinct filenames. Profiles flush when their process or worker exits. Use this before adding temporary instrumentation to command code.
 
-`AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES` keeps best-effort, per-command rotation before each launch. One launch can produce multiple profiles, so the limit can be exceeded until the next launch. Older flat `aurotrone-*.cpuprofile` files remain untouched.
+`MAX_RUN_NODE_CPU_PROF_MAX_FILES` keeps best-effort, per-command rotation before each launch. One launch can produce multiple profiles, so the limit can be exceeded until the next launch. Older flat `max-*.cpuprofile` files remain untouched.
 
 Some startup stalls look like synchronous filesystem or module-loader work. For those stalls, add Node's sync I/O trace flag through the source runner:
 
 ```bash
-AUROTRONE_TRACE_SYNC_IO=1 pnpm aurotrone gateway --force
+MAX_TRACE_SYNC_IO=1 pnpm max gateway --force
 ```
 
-`pnpm gateway:watch` leaves this flag disabled by default for the watched Gateway child. Set `AUROTRONE_TRACE_SYNC_IO=1` when you want sync I/O trace output in watch mode too.
+`pnpm gateway:watch` leaves this flag disabled by default for the watched Gateway child. Set `MAX_TRACE_SYNC_IO=1` when you want sync I/O trace output in watch mode too.
 
-For Gateway startup phase timings, set `AUROTRONE_GATEWAY_STARTUP_TRACE=1`.
+For Gateway startup phase timings, set `MAX_GATEWAY_STARTUP_TRACE=1`.
 Per-plugin `plugins.gateway-load.plugin.<id>` details separate config validation
 (`configValidationMs`), artifact selection and entry-path checks
 (`artifactPreparationMs`), source capture and module evaluation (`loadMs`), and
@@ -248,11 +248,11 @@ individual plugin loading begins.
 
 ## Plugin lifecycle trace
 
-Set `AUROTRONE_PLUGIN_LIFECYCLE_TRACE=1` for a phase-by-phase breakdown of plugin metadata, discovery, registry, runtime mirror, config mutation, and refresh work. Writes to stderr, so JSON command output stays parseable.
+Set `MAX_PLUGIN_LIFECYCLE_TRACE=1` for a phase-by-phase breakdown of plugin metadata, discovery, registry, runtime mirror, config mutation, and refresh work. Writes to stderr, so JSON command output stays parseable.
 Plugin load failures include their stack trace while this trace is enabled.
 
 ```bash
-AUROTRONE_PLUGIN_LIFECYCLE_TRACE=1 aurotrone plugins install tokenjuice --force
+MAX_PLUGIN_LIFECYCLE_TRACE=1 max plugins install tokenjuice --force
 ```
 
 ```text
@@ -261,12 +261,12 @@ AUROTRONE_PLUGIN_LIFECYCLE_TRACE=1 aurotrone plugins install tokenjuice --force
 [plugins:lifecycle] phase="registry refresh" ms=51.56 status=ok command="install" reason="source-changed"
 ```
 
-Use this before reaching for a CPU profiler. From a source checkout, measure the built runtime with `node dist/entry.js ...` after `pnpm build`. The `pnpm aurotrone ...` command also measures source-runner overhead.
+Use this before reaching for a CPU profiler. From a source checkout, measure the built runtime with `node dist/entry.js ...` after `pnpm build`. The `pnpm max ...` command also measures source-runner overhead.
 
 For synchronous module-load timings, use the shared diagnostics surface instead of a separate plugin-only environment switch:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=plugin.load-profile aurotrone plugins list
+MAX_DIAGNOSTICS=plugin.load-profile max plugins list
 ```
 
 ## Node and tsx startup errors
@@ -276,7 +276,7 @@ If a source-run command fails with `TypeError: __name is not a function`, captur
 Check that Node is a [supported version](/install/node).
 
 From a trusted source checkout, run `pnpm build` before comparing the failure with
-the built runtime through `pnpm aurotrone <command>`. The repository's typecheck
+the built runtime through `pnpm max <command>`. The repository's typecheck
 does not emit build output. Keep the failing command and version evidence in a
 bug report rather than applying a workaround from an old investigation.
 
@@ -308,7 +308,7 @@ Set breakpoints in `src/` TypeScript files. The debugger maps them to compiled J
 - **Rebuild and Debug Gateway** deletes `/dist` and runs a full `pnpm build` with source maps on every launch.
 - **Debug Gateway** can start/stop without affecting `/dist`, but you manage the build cycle in a separate terminal.
 - Edit `launch.json` `args` to debug other CLI subcommands.
-- You can use the built CLI for other tasks. One example is `dashboard --no-open`, if your debug session spawns a new auth token. Run it from another terminal with `node ./aurotrone.mjs`, or with an alias like `alias aurotrone-build="node $(pwd)/aurotrone.mjs"`.
+- You can use the built CLI for other tasks. One example is `dashboard --no-open`, if your debug session spawns a new auth token. Run it from another terminal with `node ./max.mjs`, or with an alias like `alias max-build="node $(pwd)/max.mjs"`.
 
 ## Runtime debug overrides
 
@@ -316,7 +316,7 @@ Set breakpoints in `src/` TypeScript files. The debugger maps them to compiled J
 
 ```text
 /debug show
-/debug set channels.whatsapp.responsePrefix="[aurotrone]"
+/debug set channels.whatsapp.responsePrefix="[max]"
 /debug unset channels.whatsapp.responsePrefix
 /debug reset
 ```

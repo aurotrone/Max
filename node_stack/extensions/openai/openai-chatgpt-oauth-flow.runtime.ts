@@ -1,10 +1,10 @@
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   ProviderAuthFailure,
   providerAuthFailureFromOAuthError,
   type ProviderAuthFailureReason,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   createOAuthLoginCancelledError,
   createOAuthRefreshError,
@@ -15,7 +15,7 @@ import {
   throwIfOAuthLoginAborted,
   withOAuthLoginAbort,
   type OAuthCredentials,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
 import {
   createOpenAISignInFailure,
   exchangeOpenAIAuthorizationCode,
@@ -26,11 +26,11 @@ import { OPENAI_CODEX_CLIENT_ID } from "./openai-oauth-http.runtime.js";
 const LOOPBACK_CALLBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 const loadOAuthCallbackRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/provider-auth-runtime"),
+  () => import("max/plugin-sdk/provider-auth-runtime"),
 );
 
 export function resolveOpenAICallbackHost(env: NodeJS.ProcessEnv = process.env): string {
-  const host = env.AUROTRONE_OAUTH_CALLBACK_HOST?.trim() || "localhost";
+  const host = env.MAX_OAUTH_CALLBACK_HOST?.trim() || "localhost";
   if (!LOOPBACK_CALLBACK_HOSTS.has(host)) {
     throw new Error("OpenAI Codex OAuth callback host must be localhost, 127.0.0.1, or ::1");
   }
@@ -107,7 +107,7 @@ export async function loginOpenAICodex(options: {
     state,
     id_token_add_organizations: "true",
     codex_cli_simplified_flow: "true",
-    originator: options.originator ?? "aurotrone",
+    originator: options.originator ?? "max",
   })) {
     url.searchParams.set(key, value);
   }

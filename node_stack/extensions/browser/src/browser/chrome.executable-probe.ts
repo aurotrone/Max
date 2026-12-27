@@ -1,9 +1,9 @@
 import { execFile, execFileSync } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { readDirectoryEntriesSync } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { readDirectoryEntriesSync } from "max/plugin-sdk/path-existence-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { buildChromeLaunchEnv } from "./chrome.launch-env.js";
 
 const execFileAsync = promisify(execFile);
@@ -114,11 +114,11 @@ function readWindowsBrowserVersion(executablePath: string): string | null {
       "-NoProfile",
       "-NonInteractive",
       "-Command",
-      "[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:AUROTRONE_BROWSER_EXECUTABLE_PATH).ProductVersion",
+      "[System.Diagnostics.FileVersionInfo]::GetVersionInfo($env:MAX_BROWSER_EXECUTABLE_PATH).ProductVersion",
     ],
     WINDOWS_FILE_METADATA_TIMEOUT_MS,
     undefined,
-    { AUROTRONE_BROWSER_EXECUTABLE_PATH: executablePath },
+    { MAX_BROWSER_EXECUTABLE_PATH: executablePath },
   );
   if (metadataVersion) {
     return metadataVersion.replace(/\s+/g, " ");

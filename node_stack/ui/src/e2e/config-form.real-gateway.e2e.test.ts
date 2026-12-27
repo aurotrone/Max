@@ -3,9 +3,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -18,7 +18,7 @@ import { waitForSettledFormControls } from "./settle.test-support.ts";
 
 const record = createRequireRecord("record", "expected-object-value");
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 const suite = createControlUiE2eSuite({
   name: "Advanced Config form with a real built Gateway",
   startServerBeforeBrowser: true,
@@ -31,10 +31,10 @@ const suite = createControlUiE2eSuite({
     ]) {
       expect((await readFile(file)).length, file).toBeGreaterThan(0);
     }
-    const owner = await createAurotroneTestInstance({
+    const owner = await createMaxTestInstance({
       name: "config-form-persistence",
       entrypoint: ["dist/index.js"],
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
       config: {
         gateway: {
           controlUi: { enabled: true, root: path.resolve("dist/control-ui") },
@@ -366,7 +366,7 @@ suite.define(() => {
         const external = await owner.cli(["config", "set", "logging.consoleLevel", "warn"]);
         expect(external.code, external.stderr).toBe(0);
         releaseHeldFrame();
-        const indicator = page.locator("aurotrone-settings-save-indicator");
+        const indicator = page.locator("max-settings-save-indicator");
         await expect.poll(() => indicator.textContent()).toContain("Settings changed elsewhere");
         expect(await cliJson(["config", "get", "logging.level", "--json"])).toBe("error");
         await indicator.getByRole("button", { name: "Reload", exact: true }).click();

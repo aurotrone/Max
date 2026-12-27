@@ -1,7 +1,7 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateIdentity, type Verdict } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";
@@ -138,7 +138,7 @@ describe("Reef worker outbound composition", () => {
     await expect(
       flow.send(
         "alice",
-        "mailto:review@example.org?next=https://github.com/aurotrone/aurotrone/blob/430f975aacee445525c4663aa88ed1590f2f08b1/README.md",
+        "mailto:review@example.org?next=https://github.com/max/Max/blob/430f975aacee445525c4663aa88ed1590f2f08b1/README.md",
         {
           messageId: id,
         },

@@ -17,12 +17,12 @@ configs. Select an `openai/gpt-*` model, enable
 `plugins.entries.codex.enabled`, and check whether `plugins.allow` excludes
 `codex`.
 
-**Aurotrone uses the built-in harness instead of Codex:** confirm the effective
+**Max uses the built-in harness instead of Codex:** confirm the effective
 route is an exact official HTTPS Platform Responses or ChatGPT Responses route,
 has no authored provider request override, and that the Codex plugin is installed
 and enabled. Affirmative reasoning support and native reasoning-effort metadata
 do not count as request overrides. Headers, request parameters, timeouts, and
-payload compatibility switches still do: Codex declares an Aurotrone fallback
+payload compatibility switches still do: Codex declares an Max fallback
 that preserves the exact request, including for explicit runtime selections.
 Other unsupported routes/authentication and missing explicit harnesses
 stop execution with an error. The `openai/gpt-*` prefix and `agentRuntime.id: "codex"` alone are not
@@ -32,16 +32,16 @@ execution proof; inspect the actual harness in the completed result. See
 **OpenAI Codex runtime falls back to the API-key path:** collect a redacted
 gateway excerpt that shows the model, runtime, selected provider, and
 failure. Ask affected collaborators to run this read-only command on their
-Aurotrone host:
+Max host:
 
 ```bash
 (
   pattern='openai/gpt-5\.[45]|openai[-]codex|agentRuntime(\.id)?|harnessRuntime|Runtime: OpenAI Codex|legacy OpenAI Codex prefix|candidateProvider[": ]+openai|status[": ]+401|Incorrect API key|No API key|api-key path|API-key path|OAuth'
 
-  if ls /tmp/aurotrone/aurotrone-*.log >/dev/null 2>&1; then
-    grep -E -i -n "$pattern" /tmp/aurotrone/aurotrone-*.log 2>/dev/null || true
+  if ls /tmp/max/Max-*.log >/dev/null 2>&1; then
+    grep -E -i -n "$pattern" /tmp/max/Max-*.log 2>/dev/null || true
   else
-    journalctl --user -u aurotrone-gateway --since today --no-pager 2>/dev/null \
+    journalctl --user -u max-gateway --since today --no-pager 2>/dev/null \
       | grep -E -i "$pattern" || true
   fi
 ) | sed -E \
@@ -60,14 +60,14 @@ Useful excerpts usually include `openai/gpt-6-astra` or `openai/gpt-5.6-luna`,
 `No API key` result. A corrected run should show the OpenAI OAuth path
 instead of a plain OpenAI API-key failure.
 
-**Legacy Codex model refs config remains:** run `aurotrone doctor --fix`.
+**Legacy Codex model refs config remains:** run `max doctor --fix`.
 Doctor rewrites legacy model refs to `openai/*`, removes stale session and
 whole-agent runtime pins, and preserves existing auth-profile overrides.
 
 **The app-server is rejected:** use Codex `0.149.0` or newer. Older, malformed,
 and unversioned servers are rejected. Newer semantic versions continue with a
 compatibility warning and normal runtime validation against the Codex version
-Aurotrone ships. Update or remove custom, remote, or desktop
+Max ships. Update or remove custom, remote, or desktop
 binary overrides that select another version.
 
 **`/codex status` cannot connect:** check that the `codex` plugin
@@ -75,7 +75,7 @@ is enabled, that `plugins.allow` includes it when an allowlist is
 configured, and that any custom `appServer.command`, `url`, `authToken`, or
 headers are valid.
 
-**An app-server message cannot be parsed:** Aurotrone recovers raw newlines inside
+**An app-server message cannot be parsed:** Max recovers raw newlines inside
 otherwise valid JSON strings. Invalid escapes or unescaped control characters
 produce a redacted warning, then decoding resumes with the next message on both
 Node and Bun. These invalid fragments do not consume the following valid message.
@@ -91,24 +91,24 @@ failed executable. Disabling the
 plugin through config reload retires its catalog refresh loop.
 
 Managed passive catalogs use the plugin's installed Codex package and do not fall back
-to macOS desktop app bundles. Aurotrone runs
+to macOS desktop app bundles. Max runs
 its launcher with the Gateway's interpreter so Codex selects the platform
 package matching that interpreter's architecture without a `node` PATH lookup.
 At debug or trace log level, `Codex app-server spawn` records the executable,
 launcher, and resolved native binary paths without arguments or credentials.
 Use `file <path>` on macOS to inspect the failing executable's architecture.
 Check the managed native binary with
-`aurotrone doctor --lint --only codex/managed-app-server --json`, including when
+`max doctor --lint --only codex/managed-app-server --json`, including when
 Codex is enabled only for its session catalog.
 
-Directories named `aurotrone-model-catalog-*` contain Aurotrone plugin source
+Directories named `max-model-catalog-*` contain Max plugin source
 captures, not native Codex sessions. Current captures are bounded by worker
 generations and retired with their workers. Doctor reports older captures
 outside managed custody with an offline cleanup command; it does not delete
 those legacy directories automatically.
 
 **The Codex app-server uses too much memory:** distinguish the two processes
-first. Aurotrone runs the local Codex app-server as a separate Rust child.
+first. Max runs the local Codex app-server as a separate Rust child.
 `NODE_OPTIONS=--max-old-space-size=...` changes only the Gateway's Node.js V8
 heap; it does not cap or enlarge Codex. Managed Gateway installs already choose
 an adaptive V8 heap, and raising it can leave less host memory for Codex. Use
@@ -116,7 +116,7 @@ an adaptive V8 heap, and raising it can leave less host memory for Codex. Use
 for Gateway pressure, and inspect host or container memory for the Codex child.
 
 Large catalog replies use a decoder worker in the Gateway. After a complete
-reply, Aurotrone releases that worker after one minute without further worker
+reply, Max releases that worker after one minute without further worker
 decoding. The native app-server connection and its warm conversation threads stay
 connected. A later large reply starts a new decoder, so its first response can
 take longer; small replies do not require a worker. Incomplete replies retain
@@ -127,7 +127,7 @@ inspection before model inference. For a deadline error, retry after host
 responsiveness recovers. For a permissions error, check access to `/proc` on
 Linux or `ps` on macOS.
 
-**A new turn fails during cleanup after a Gateway restart:** Aurotrone checks
+**A new turn fails during cleanup after a Gateway restart:** Max checks
 registered Codex processes before starting a replacement. Registrations for
 processes that have exited or whose PID has been reused are removed automatically,
 without scanning unrelated processes. Boot cleanup and new connections serialize
@@ -138,7 +138,7 @@ do not delete process registrations to bypass recovery.
 
 The bundled Codex has no heap or RSS limit and no configurable idle-unload
 delay. After the last client unsubscribes, an inactive thread can remain loaded
-for up to 30 minutes. Aurotrone independently keeps up to 64 idle conversation
+for up to 30 minutes. Max independently keeps up to 64 idle conversation
 threads subscribed on each Codex app-server for 30 minutes after their last
 activity. This preserves warm sessions and session-scoped approvals when several
 conversations alternate. Active turns and parents with unfinished native
@@ -179,9 +179,9 @@ is 10 seconds so Codex can finish its native refresh or fallback. A shorter
 override can interrupt that fallback and make native models unavailable.
 See [Codex model discovery](/plugins/codex-harness/model-discovery#model-discovery).
 
-**Codex plugin state has reached its row limit:** run `aurotrone doctor` to
-check for bindings left behind by deleted or expired Aurotrone sessions. Stop
-the Gateway, then run `aurotrone doctor --fix` to remove proven orphaned session
+**Codex plugin state has reached its row limit:** run `max doctor` to
+check for bindings left behind by deleted or expired Max sessions. Stop
+the Gateway, then run `max doctor --fix` to remove proven orphaned session
 bindings after session repair. Doctor preserves supervised bindings, active
 leases, ambiguous ownership, and bindings whose session store cannot be read.
 This cleanup does not delete native Codex thread history or managed-thread
@@ -194,20 +194,20 @@ and unsupported; prefer managed stdio or the local Unix control socket.
 
 **Native shell or patch tools are blocked with `Native hook relay
 unavailable`:** the Codex thread is still trying to use a native hook relay
-id that Aurotrone no longer has registered. This is a native Codex hook
+id that Max no longer has registered. This is a native Codex hook
 transport problem, not an ACP backend, provider, GitHub, or shell-command
 failure. Start a fresh session in the affected chat with `/new` or `/reset`,
 then retry a harmless command. If that works once but the next native tool
 call fails again, treat `/new` as a temporary workaround only: copy the
 prompt into a fresh session after restarting the Codex app-server or
-Aurotrone Gateway so old threads are dropped and native hook registrations
+Max Gateway so old threads are dropped and native hook registrations
 are recreated.
 
-**Codex tool calls create too many short-lived hook processes:** Aurotrone
+**Codex tool calls create too many short-lived hook processes:** Max
 installs the Codex `PreToolUse` relay only for `before_tool_call` hooks,
 trusted-tool policy and native execution custody. The retired
 `appServer.loopDetectionPreToolUseRelay` setting has no effect;
-`aurotrone doctor --fix` removes it.
+`max doctor --fix` removes it.
 
 **A non-Codex model uses the built-in harness:** expected unless provider
 or model runtime policy routes it to another harness. Plain non-OpenAI
@@ -233,7 +233,7 @@ request's retained images fit the relay limit.
 
 Retrying unchanged history, restarting the Gateway, or deleting downloaded image
 files does not shrink inline image data already in the native conversation. The
-Aurotrone `maxActiveTranscriptBytes` setting limits the size of the stored native
+Max `maxActiveTranscriptBytes` setting limits the size of the stored native
 transcript, which is checked when the thread is bound at startup; it is not a
 budget for a single inference request body. See
 [compaction ownership](/plugins/codex-harness/compaction#compaction-and-transcript-mirror).

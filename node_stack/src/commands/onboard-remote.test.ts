@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createWizardPrompter as createPrompter } from "../../test/helpers/auth-wizard.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import type { GatewayBonjourBeacon } from "../infra/bonjour-discovery.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -15,7 +15,7 @@ const replacementUrl = "wss://other.example/rpc";
 const remoteUrl = "wss://remote.example.com:18789";
 const INSECURE_WS_URL_MESSAGE =
   "Use wss:// for remote hosts, or ws://127.0.0.1/localhost via SSH tunnel. " +
-  "Break-glass: AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1 for trusted private networks.";
+  "Break-glass: MAX_ALLOW_INSECURE_PRIVATE_WS=1 for trusted private networks.";
 
 vi.mock("../infra/bonjour-discovery.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/bonjour-discovery.js")>()),
@@ -31,8 +31,8 @@ vi.mock("./onboard-helpers.js", () => ({
 }));
 
 function remoteConfig(
-  remote: NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>,
-): AurotroneConfig {
+  remote: NonNullable<NonNullable<MaxConfig["gateway"]>["remote"]>,
+): MaxConfig {
   return { gateway: { remote } };
 }
 
@@ -71,10 +71,10 @@ function urlText(
 }
 
 describe("promptRemoteGatewayConfig", () => {
-  const envSnapshot = captureEnv(["AUROTRONE_ALLOW_INSECURE_PRIVATE_WS", "AUROTRONE_GATEWAY_TOKEN"]);
+  const envSnapshot = captureEnv(["MAX_ALLOW_INSECURE_PRIVATE_WS", "MAX_GATEWAY_TOKEN"]);
 
   async function runRemotePrompt(params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     beacons?: GatewayBonjourBeacon[];
     connection?: "direct" | "ssh";
     text: WizardPrompter["text"];
@@ -102,7 +102,7 @@ describe("promptRemoteGatewayConfig", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     envSnapshot.restore();
-    delete process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS;
+    delete process.env.MAX_ALLOW_INSECURE_PRIVATE_WS;
     detectBinary.mockResolvedValue(false);
     discoverGatewayBeacons.mockResolvedValue([]);
     resolveWideAreaDiscoveryDomain.mockReturnValue(undefined);
@@ -164,7 +164,7 @@ describe("promptRemoteGatewayConfig", () => {
         sshIdentity: "/tmp/test-identity",
         sshHostKeyPolicy: "strict" as const,
       };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: { mode: "remote", remote: { ...remote, url: seededUrl ?? remote.url } },
       };
       detectBinary.mockResolvedValue(true);
@@ -340,10 +340,10 @@ describe("promptRemoteGatewayConfig", () => {
 
   it.each([
     [undefined, remoteUrl],
-    ["1", "ws://aurotrone-gateway.ai:18789"],
+    ["1", "ws://max-gateway.ai:18789"],
   ] as const)("validates remote WebSocket URLs with private-DNS opt-in %s", async (optIn, url) => {
     if (optIn) {
-      process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = optIn;
+      process.env.MAX_ALLOW_INSECURE_PRIVATE_WS = optIn;
     }
     const { next } = await runRemotePrompt({
       text: urlText((params) => {
@@ -371,11 +371,11 @@ describe("promptRemoteGatewayConfig", () => {
   });
 
   it("supports storing remote auth as an external env secret ref", async () => {
-    process.env.AUROTRONE_GATEWAY_TOKEN = "remote-token-value";
+    process.env.MAX_GATEWAY_TOKEN = "remote-token-value";
     const text = vi
       .fn<WizardPrompter["text"]>()
       .mockResolvedValueOnce(remoteUrl)
-      .mockResolvedValueOnce("AUROTRONE_GATEWAY_TOKEN");
+      .mockResolvedValueOnce("MAX_GATEWAY_TOKEN");
     const select = createSelectPrompter("ref", "env");
 
     const { next } = await runRemotePrompt({ text, confirm: false, overrides: { select } });
@@ -384,7 +384,7 @@ describe("promptRemoteGatewayConfig", () => {
     expect(next.gateway?.remote?.token).toEqual({
       source: "env",
       provider: "default",
-      id: "AUROTRONE_GATEWAY_TOKEN",
+      id: "MAX_GATEWAY_TOKEN",
     });
   });
 

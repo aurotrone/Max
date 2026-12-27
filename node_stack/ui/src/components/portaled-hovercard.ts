@@ -242,10 +242,10 @@ export function createPortaledHovercardOwner(
       const focusables = portal.focusables();
       const focused = event.composedPath()[0];
       if (event.key === "Tab" && focused instanceof HTMLElement) {
-        const tooltip = focused.closest<TooltipElement>("aurotrone-tooltip[open]");
+        const tooltip = focused.closest<TooltipElement>("max-tooltip[open]");
         if (tooltip) {
           const owned = focusables.filter(
-            (element) => element.closest("aurotrone-tooltip") === tooltip,
+            (element) => element.closest("max-tooltip") === tooltip,
           );
           const trigger = owned.findLast((element) => !tooltip.containsRichContent(element));
           const first = owned.find((element) => tooltip.containsRichContent(element));

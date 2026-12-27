@@ -40,11 +40,11 @@ function fixture(scenario = "same run") {
   );
   const mirror = {
     ...assistant,
-    api: "aurotrone-transcript",
+    api: "max-transcript",
     idempotencyKey: "source-reply",
-    provider: scenario === "foreign provider" ? "other" : "aurotrone",
+    provider: scenario === "foreign provider" ? "other" : "max",
     model: scenario === "ordinary assistant" ? "other" : "delivery-mirror",
-    __aurotrone: { runId: runIdFor("mirror") },
+    __max: { runId: runIdFor("mirror") },
   };
   const messages: [CommittedAgentMessage, CommittedAgentMessage] = [
     { ...toolResult, idempotencyKey: "worker-result" },

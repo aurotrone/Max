@@ -47,8 +47,8 @@ describe("runSystemAgentWithInference", () => {
   let configPath: string;
   beforeEach(async () => {
     home = await createTempHomeEnv("setup-cold-");
-    configPath = path.join(home.home, ".aurotrone", "aurotrone.json");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    configPath = path.join(home.home, ".max", "max.json");
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     await fs.writeFile(configPath, JSON.stringify({ plugins: { enabled: false } }));
     resetConfigRuntimeState();
     vi.resetAllMocks();
@@ -96,7 +96,7 @@ describe("runSystemAgentWithInference", () => {
     expect(vi.mocked(currentRuntime.exit).mock.calls).toEqual(json ? [] : [[1]]);
   });
 
-  it("lets interactive Aurotrone execution errors propagate", async () => {
+  it("lets interactive Max execution errors propagate", async () => {
     inferenceMocks.runSystemAgent.mockRejectedValue(new Error("interactive operation failed"));
 
     await expect(
@@ -127,7 +127,7 @@ describe("runSystemAgentWithInference", () => {
     await runSystemAgentWithInference({ input: pipe, output: pipe }, currentRuntime);
 
     expect(currentRuntime.error).toHaveBeenCalledWith(
-      "Aurotrone needs an interactive TTY. Use --message for one command.",
+      "Max needs an interactive TTY. Use --message for one command.",
     );
     expect(currentRuntime.exit).toHaveBeenCalledWith(1);
     expect(inferenceMocks.verifySetupInference).not.toHaveBeenCalled();
@@ -137,7 +137,7 @@ describe("runSystemAgentWithInference", () => {
     await runSystemAgentWithInference({ json: true, yes: true }, currentRuntime);
 
     expect(currentRuntime.log).toHaveBeenCalledWith(
-      expect.stringContaining('"error": "Aurotrone --yes requires --message'),
+      expect.stringContaining('"error": "Max --yes requires --message'),
     );
     expect(currentRuntime.error).not.toHaveBeenCalled();
     expect(requestExitAfterOneShotOutput).toHaveBeenCalledWith(currentRuntime, 1);
@@ -151,7 +151,7 @@ describe("runSystemAgentWithInference", () => {
     );
     await runSystemAgentWithInference({ json, message: "explain error:" }, currentRuntime);
     expect(json ? currentRuntime.log : currentRuntime.error).toHaveBeenCalledWith(
-      expect.stringContaining("Run `aurotrone onboard`"),
+      expect.stringContaining("Run `max onboard`"),
     );
     if (json) {
       expect(currentRuntime.log).toHaveBeenCalledWith(expect.stringContaining('"status": "auth"'));

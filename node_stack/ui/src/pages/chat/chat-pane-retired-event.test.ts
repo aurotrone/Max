@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { GatewaySessionRow } from "../../api/types.ts";
@@ -231,7 +231,7 @@ it("a cursor reset to a reset transcript hides earlier question summaries and no
   await expectRows(["notice", "before-reset"]);
 
   transcript = [
-    { role: "system", content: "", timestamp: 2_000, __aurotrone: { id: "r", kind: "reset" } },
+    { role: "system", content: "", timestamp: 2_000, __max: { id: "r", kind: "reset" } },
     { role: "user", content: "/reset", timestamp: 2_000 },
   ];
   await refreshPane(pane);

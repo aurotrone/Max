@@ -56,7 +56,7 @@ it.each<MentionCase>([
   [
     "Auro 🦋 ★ Bot",
     ["auro 🦋 ★ bot status", "auro🦋★bot status", "auro bot status"],
-    ["auro 🦋 🦋 ★ bot status", "aurotrone status", "@aurotrone status"],
+    ["auro 🦋 🦋 ★ bot status", "max status", "@max status"],
     [],
   ],
   [
@@ -85,11 +85,11 @@ it.each<MentionCase>([
 });
 
 it("keeps a slash command's line breaks and indentation when it strips mentions", () => {
-  const cfg = { messages: { groupChat: { mentionPatterns: ["@aurotrone"] } } };
-  expect(stripMentions("@aurotrone /loop 1h check these:\n- CI on main\n  - lint", {}, cfg)).toBe(
+  const cfg = { messages: { groupChat: { mentionPatterns: ["@max"] } } };
+  expect(stripMentions("@max /loop 1h check these:\n- CI on main\n  - lint", {}, cfg)).toBe(
     "/loop 1h check these:\n- CI on main\n  - lint",
   );
-  expect(stripMentions("@aurotrone   what changed\n since   yesterday?", {}, cfg)).toBe(
+  expect(stripMentions("@max   what changed\n since   yesterday?", {}, cfg)).toBe(
     "what changed since yesterday?",
   );
 });
@@ -107,7 +107,7 @@ it("does not turn punctuation attached to a mention into a command prefix", () =
 
 it("keeps explicit configured patterns on their existing regex flags", () => {
   const regexes = buildMentionRegexes({
-    messages: { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } },
+    messages: { groupChat: { mentionPatterns: ["\\bmax\\b"] } },
   });
   expect(regexes[0]?.flags).toBe("i");
 });

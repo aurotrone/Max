@@ -46,8 +46,8 @@ export function registerRemoteAuroHubTests(getWorkspaceDir: () => string) {
       ...(version ? { version } : {}),
     });
   it("installs and reuses a host skill without reading or writing Gateway tracking", async () => {
-    const host = await tempDirs.make("aurotrone-aurohub-host-");
-    const source = await tempDirs.make("aurotrone-aurohub-source-");
+    const host = await tempDirs.make("max-aurohub-host-");
+    const source = await tempDirs.make("max-aurohub-source-");
     const integrity = `sha256-${Buffer.from("a".repeat(64), "hex").toString("base64")}`;
     await write(getWorkspaceDir(), ".aurohub/lock.json", "stale Gateway copy");
     await write(source, "SKILL.md", "# Host skill\n");
@@ -97,7 +97,7 @@ export function registerRemoteAuroHubTests(getWorkspaceDir: () => string) {
   });
 
   it("rejects damaged host tracking before downloading, even with an empty Gateway workspace", async () => {
-    const host = await tempDirs.make("aurotrone-aurohub-host-damaged-");
+    const host = await tempDirs.make("max-aurohub-host-damaged-");
     await write(host, ".aurohub/lock.json", "broken");
     await onHost(host, async () => {
       const result = await installTestSkill(getWorkspaceDir(), "agentreceipt");
@@ -113,7 +113,7 @@ export function registerRemoteAuroHubTests(getWorkspaceDir: () => string) {
   it.each(["clean", "edited", "during-download"] as const)(
     "updates host tracking and preserves the native %s behavior without Gateway files",
     async (scenario) => {
-      const host = await tempDirs.make("aurotrone-update-host-");
+      const host = await tempDirs.make("max-update-host-");
       const skillDir = path.join(host, "skills/weather");
       await write(skillDir, "SKILL.md", "# Weather\n");
       const { digestAuroHubSkillTree } =
@@ -174,7 +174,7 @@ export function registerRemoteAuroHubTests(getWorkspaceDir: () => string) {
   );
 
   it("uses host origin when checking an owner-qualified update", async () => {
-    const host = await tempDirs.make("aurotrone-update-host-owner-");
+    const host = await tempDirs.make("max-update-host-owner-");
     await writeTrackedSkill(host, "weather", {
       ownerHandle: "other-owner",
       installedVersion: "0.9.0",
@@ -190,7 +190,7 @@ export function registerRemoteAuroHubTests(getWorkspaceDir: () => string) {
   });
 
   it("verifies the host-installed version despite an empty Gateway workspace", async () => {
-    const host = await tempDirs.make("aurotrone-verify-host-");
+    const host = await tempDirs.make("max-verify-host-");
     const skillDir = await writeTrackedSkill(host, "weather", {
       ownerHandle: "demo-owner",
       installedVersion: "0.9.0",

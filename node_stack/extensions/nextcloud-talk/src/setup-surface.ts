@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
-import { hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/routing";
+import { hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
 import {
   baseUrlTextInput,
   createStandardChannelSetupStatus,
@@ -8,8 +8,8 @@ import {
   setSetupChannelEnabled,
   createSetupTranslator,
   type ChannelSetupWizard,
-} from "aurotrone/plugin-sdk/setup";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/setup";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import {
   nextcloudTalkDmPolicy,

@@ -44,7 +44,7 @@ suite.define(() => {
                   {
                     value: "primary",
                     label: "Primary iMessage connection",
-                    hint: "The main iMessage connection for this Aurotrone gateway",
+                    hint: "The main iMessage connection for this Max gateway",
                   },
                   {
                     value: "another",
@@ -64,7 +64,7 @@ suite.define(() => {
         await page.locator(".channels-detail").getByRole("button", { name: "Run setup" }).click();
 
         const wizard = page.locator(".channels-wizard");
-        const picker = wizard.locator("aurotrone-select-picker");
+        const picker = wizard.locator("max-select-picker");
         await picker.locator(".picker-select__trigger").click();
         await expect
           .poll(() => picker.locator(".picker-select__trigger").getAttribute("aria-expanded"))

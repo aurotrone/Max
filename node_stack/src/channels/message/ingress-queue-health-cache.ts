@@ -1,9 +1,9 @@
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStatePathCacheInvalidation,
-} from "../../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStatePathCacheInvalidation,
+} from "../../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import type {
   ChannelIngressFailedHealth,
   ChannelIngressPressureSnapshot,
@@ -16,19 +16,19 @@ type HealthCache = {
 };
 
 const caches = resolveGlobalMap<string, HealthCache>(
-  Symbol.for("aurotrone.channelIngressHealth"),
+  Symbol.for("max.channelIngressHealth"),
   "close-and-restart",
 );
 
-registerAurotroneStateDatabaseAsyncResource({
+registerMaxStateDatabaseAsyncResource({
   async close() {
     caches.clear();
   },
 });
 
-registerAurotroneStatePathCacheInvalidation(caches);
+registerMaxStatePathCacheInvalidation(caches);
 
-export function channelIngressHealthCache(context: AurotroneStateWorkerContext): HealthCache {
+export function channelIngressHealthCache(context: MaxStateWorkerContext): HealthCache {
   const { coordinationKey, identity } = context.admission;
   let cache = caches.get(coordinationKey);
   if (!cache) {
@@ -38,6 +38,6 @@ export function channelIngressHealthCache(context: AurotroneStateWorkerContext):
   return cache;
 }
 
-export function invalidateChannelIngressHealth(context: AurotroneStateWorkerContext): void {
+export function invalidateChannelIngressHealth(context: MaxStateWorkerContext): void {
   caches.delete(context.admission.coordinationKey);
 }

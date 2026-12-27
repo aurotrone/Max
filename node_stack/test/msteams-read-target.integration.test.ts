@@ -13,7 +13,7 @@ import {
 } from "../src/cli/json-output-mode.js";
 import { registerMessageCommands } from "../src/cli/program/register.message.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { AurotroneConfig } from "../src/config/types.js";
+import type { MaxConfig } from "../src/config/types.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -131,7 +131,7 @@ async function createFixture(
   origin: "bundled" | "global" = "bundled",
   searchMatches = 1,
 ) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: {
       msteams: {
         enabled: true,
@@ -417,7 +417,7 @@ function expectGraphRequests(requests: GraphRequest[], action: Action, destinati
 describe("Teams message CLI", () => {
   async function runCli(args: string[], action: Action | "read", json = true) {
     const runtime = { log: vi.fn(), error: vi.fn() };
-    const command = new Command().name("aurotrone").exitOverride();
+    const command = new Command().name("max").exitOverride();
     registerMessageCommands(command, {
       programVersion: "test",
       messageChannelOptions: "msteams",
@@ -452,7 +452,7 @@ describe("Teams message CLI", () => {
     try {
       const argv = ["message", ...args, "--channel", "msteams", ...(json ? ["--json"] : [])];
       await withConsoleLogsRoutedToStderrForJson(
-        ["node", "aurotrone", ...argv],
+        ["node", "max", ...argv],
         async () => {
           applyResolvedCommandOutputMode(json);
           await command.parseAsync(argv, { from: "user" });

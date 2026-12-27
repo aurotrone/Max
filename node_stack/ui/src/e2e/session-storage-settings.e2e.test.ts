@@ -1,6 +1,6 @@
-import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
-import type { SessionsStorageStatusResult } from "@aurotrone/gateway-protocol";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS } from "@max/gateway-client/browser";
+import type { SessionsStorageStatusResult } from "@max/gateway-protocol";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { sessionStorageStatus } from "../pages/config/session-storage.test-support.ts";
@@ -204,7 +204,7 @@ suite.define(() => {
         expect(submittedConfig(firstSave)).toMatchObject({
           session: { maintenance: { coldStorage: { afterDays: 14 } } },
         });
-        const indicator = page.locator("aurotrone-settings-save-indicator");
+        const indicator = page.locator("max-settings-save-indicator");
         await expect
           .poll(() => page.clock.runFor(1_000).then(() => indicator.textContent()))
           .toContain("Apply changes");
@@ -294,11 +294,11 @@ suite.define(() => {
       });
       await run.click();
       const toast = page
-        .locator("aurotrone-toast-host")
+        .locator("max-toast-host")
         .getByRole("alert")
         .filter({ hasText: "Not enough disk space" });
       await toast.waitFor();
-      const settings = page.locator("aurotrone-session-storage-settings");
+      const settings = page.locator("max-session-storage-settings");
       expect(await settings.getByText("Not enough disk space").count()).toBe(0);
       expect(await toast.getByRole("button", { name: /details|retry/i }).count()).toBe(0);
       await page.clock.runFor(10_400);
@@ -345,7 +345,7 @@ suite.define(() => {
         maintenanceStatus({ running: true }),
       );
       await page.clock.runFor(DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS);
-      const toast = page.locator("aurotrone-toast-host").getByRole("alert");
+      const toast = page.locator("max-toast-host").getByRole("alert");
       await toast.filter({ hasText: "Refresh to check the current maintenance state." }).waitFor();
       await expectRow(page, "Background maintenance", "Running");
       expect(await button(page, "Running").isDisabled()).toBe(true);

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   copyInternalToolResultState,
   getInternalToolExecutionPreparer,
@@ -73,7 +73,7 @@ export function createSubscribedToolSearchExecutor(params: {
     const startOrder = nestedStartOrder++;
     const manager = params.sessionManager;
     const afterEntryId = manager.getAppendParentId();
-    if (toolParams.source === "aurotrone" && toolParams.sourceName === "core") {
+    if (toolParams.source === "max" && toolParams.sourceName === "core") {
       recordStructuredReplayTrustForToolCall(
         toolParams.toolCallId,
         // SAFETY: The catalog owner classified this registered instance as a native core tool.
@@ -85,7 +85,7 @@ export function createSubscribedToolSearchExecutor(params: {
       subscription.runToolLifecycle({
         toolName: toolParams.toolName,
         toolUsageId:
-          (toolParams.source === "aurotrone" || toolParams.source === "mcp") &&
+          (toolParams.source === "max" || toolParams.source === "mcp") &&
           !isCodeModeControlTool(toolParams.tool) &&
           !isToolUsageWrapper(toolParams.toolName)
             ? toolParams.toolId
@@ -204,7 +204,7 @@ export function createSubscribedToolSearchExecutor(params: {
                   manager,
                   toolParams.toolCallId,
                   result.details,
-                  toolParams.source === "aurotrone" &&
+                  toolParams.source === "max" &&
                     toolParams.sourceName === "core" &&
                     toolParams.toolName === "message",
                 );

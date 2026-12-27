@@ -7,7 +7,7 @@ import type {
   SessionEventReceipt,
   SessionEventTarget,
 } from "../../auto-reply/reply/session-event-contract.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DeferredHookWake } from "../../cron/wake-contract.js";
 import {
   claimSystemEventTurn,
@@ -31,7 +31,7 @@ const mocks = vi.hoisted(() => ({
     vi.fn<
       typeof import("../../auto-reply/reply/session-event-handoff.js").enqueueSessionEventForHost
     >(),
-  config: vi.fn<() => AurotroneConfig>(),
+  config: vi.fn<() => MaxConfig>(),
   defer: vi.fn<DeferredHookWake>(),
 }));
 // mock-isolation: Control ordinary-turn receipts at the HTTP adapter boundary, without model work.
@@ -44,7 +44,7 @@ vi.mock("../../config/io.js", () => ({ getRuntimeConfig: mocks.config }));
 
 const { createGatewayHookDispatcher, createGatewayHooksRequestHandler } =
   await import("./hooks.js");
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: { entries: { main: {} } },
   hooks: { enabled: true, token: "hook-secret" },
 };

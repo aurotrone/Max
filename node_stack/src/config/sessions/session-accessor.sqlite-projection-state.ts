@@ -1,9 +1,9 @@
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  deferAurotroneAgentPostCommitPublication,
-  type AurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  deferMaxAgentPostCommitPublication,
+  type MaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import type { MaterializedSessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
 import { readExactSessionEntryRowForCanonicalRepair } from "./session-accessor.sqlite-canonical-read.js";
@@ -46,7 +46,7 @@ type ProjectedLifecycleCommitOptions = Omit<ProjectedLifecycleCommitInput, "main
   removalPlans: MaterializedSessionStateDeletePlan[];
   resetScope: ResolvedSqliteReadScope;
   applyMaintenance: (
-    database: AurotroneAgentDatabase,
+    database: MaxAgentDatabase,
     postimages?: SessionEntryWritePostimages,
   ) => SessionEntryMaintenancePlan;
   postimages?: SessionEntryWritePostimages;
@@ -57,11 +57,11 @@ type ProjectedLifecycleCommitOptions = Omit<ProjectedLifecycleCommitInput, "main
     progressCardReset: boolean;
     projectionNeedsReconcile: boolean;
   }) => void;
-  afterUpsertsInTransaction?: (database: AurotroneAgentDatabase) => void;
+  afterUpsertsInTransaction?: (database: MaxAgentDatabase) => void;
 };
 
 function readProjectedRemovalEntry(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   projected: ProjectedLifecycleMutation["removals"][number],
   allowCanonicalRepair = false,
 ): { entry: SessionEntry; row?: ResolvedSessionEntryRow["row"] } | undefined {
@@ -77,7 +77,7 @@ function readProjectedRemovalEntry(
 }
 
 export function commitProjectedSessionEntryLifecycleMutationInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   options: ProjectedLifecycleCommitOptions,
 ): ProjectedLifecycleCommitResult {
   const { projected, removalPlans, materializationFailed } = options;
@@ -86,7 +86,7 @@ export function commitProjectedSessionEntryLifecycleMutationInDatabase(
   const publicShareRevokedKeys: string[] = [];
   if (
     projected.archiveRecovery?.databaseIdentity ===
-    readAurotroneAgentDatabaseIdentity(database).identity
+    readMaxAgentDatabaseIdentity(database).identity
   ) {
     pendingArchives = projected.archiveRecovery.pending;
   }
@@ -211,7 +211,7 @@ export function commitProjectedSessionEntryLifecycleMutationInDatabase(
     });
     if (resetBoundary?.context === "clear" && resolveSessionPublicShare(currentEntry)) {
       publicShareRevokedKeys.push(sessionKey);
-      deferAurotroneAgentPostCommitPublication(database, () => {
+      deferMaxAgentPostCommitPublication(database, () => {
         emitSessionLifecycleEvent({
           agentId: options.resetScope.agentId,
           sessionKey,
@@ -302,7 +302,7 @@ export function commitProjectedSessionEntryLifecycleMutationInDatabase(
 }
 
 export function commitPreparedSessionEntryLifecycleMutationInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: ProjectedLifecycleCommitInput,
   removalPlans: MaterializedSessionStateDeletePlan[],
   options?: Pick<

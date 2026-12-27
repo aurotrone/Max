@@ -39,9 +39,9 @@ it.each([{}, { channels: {} }, owners(), owners("*"), owners("telegram:*")])(
     expect(message).toContain("No channel command owner is configured.");
     expect(message).toContain("operator.admin");
     expect(message).toContain("no channel is required");
-    expect(message).toContain("aurotrone dashboard");
+    expect(message).toContain("max dashboard");
     expect(message).toContain("Settings > Profile > Your access > Request admin");
-    expect(message).toContain("aurotrone devices approve <requestId>");
+    expect(message).toContain("max devices approve <requestId>");
     expect(message).toContain("For external channels");
     expect(message).toContain("commands.ownerAllowFrom");
   },
@@ -55,17 +55,17 @@ it("explains opt-in owner bootstrap and setup for an already-approved sender", (
   expect(message).toContain("only when no command owner is configured");
   expect(message).toContain("Without --owner, approval grants DM access only");
   expect(message).toContain("For an existing channel sender");
-  expect(message).toContain(`aurotrone config set commands.ownerAllowFrom '["telegram:123456789"]'`);
+  expect(message).toContain(`max config set commands.ownerAllowFrom '["telegram:123456789"]'`);
 });
 
 it.skipIf(process.platform === "win32")(
   "quotes a sender id without overriding the selected profile",
   () =>
-    withEnv({ AUROTRONE_PROFILE: "owner-proof" }, () => {
+    withEnv({ MAX_PROFILE: "owner-proof" }, () => {
       const id = "@o'brien$(printf injected) --profile decoy:example.org";
       const hint = formatCommandOwnerHint({ cfg: {}, channel: "matrix", id });
       const command = hint.slice(hint.indexOf("`") + 1, hint.lastIndexOf("`"));
-      const shellCommand = command.replace(/^aurotrone /, "printf '%s\\n' ");
+      const shellCommand = command.replace(/^max /, "printf '%s\\n' ");
       const args = execFileSync("/bin/sh", ["-c", shellCommand], { encoding: "utf8" })
         .trim()
         .split("\n");
@@ -84,7 +84,7 @@ it.each<[Parameters<typeof formatCommandOwnerHint>[0], string]>([
       channel: "telegram",
       id: "123",
     },
-    `Ask the operator to run \`aurotrone config set commands.ownerAllowFrom '["slack:owner","telegram:123"]'\` in a terminal to make this sender a command owner.`,
+    `Ask the operator to run \`max config set commands.ownerAllowFrom '["slack:owner","telegram:123"]'\` in a terminal to make this sender a command owner.`,
   ],
   [
     { channel: "telegram", id: "123" },

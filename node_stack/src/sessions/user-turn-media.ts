@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 
 export const MEDIA_ONLY_USER_TEXT = "[User sent media without caption]";
 
@@ -7,7 +7,7 @@ export function hasPersistedMedia(message: unknown): boolean {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return false;
   }
-  const media = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.media;
+  const media = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.media;
   return (
     Array.isArray(media) &&
     media.some((entry) => {

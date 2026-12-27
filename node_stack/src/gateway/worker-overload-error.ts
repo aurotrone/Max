@@ -1,4 +1,4 @@
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import {
   ErrorCodes,
   errorShape,
@@ -19,12 +19,12 @@ export function transcriptWorkerMemoryErrorMessage(
   }
   switch (method) {
     case "sessions.search":
-      return "Aurotrone reached its memory limit while searching chats. Try more specific keywords or search fewer chats.";
+      return "Max reached its memory limit while searching chats. Try more specific keywords or search fewer chats.";
     case "sessions.usage":
     case "usage.cost":
-      return "Aurotrone reached its memory limit while reading usage. Narrow the date range and try again.";
+      return "Max reached its memory limit while reading usage. Narrow the date range and try again.";
     default:
-      return "Aurotrone reached its memory limit while reading chat history. Try a smaller history window if available.";
+      return "Max reached its memory limit while reading chat history. Try a smaller history window if available.";
   }
 }
 

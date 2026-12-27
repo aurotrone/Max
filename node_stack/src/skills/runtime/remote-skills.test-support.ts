@@ -6,7 +6,7 @@ type RemoteNodeSkillsTestApi = {
 
 function getTestApi(): RemoteNodeSkillsTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.remoteNodeSkillsTestApi")
+    Symbol.for("max.remoteNodeSkillsTestApi")
   ] as RemoteNodeSkillsTestApi;
 }
 

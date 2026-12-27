@@ -7,7 +7,7 @@ import type { HeapSpaceInfo } from "node:v8";
 import * as v8 from "node:v8";
 import { isMainThread } from "node:worker_threads";
 import { parseNodeOptionsEnvVar } from "../../node-runtime-env.mjs";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 
 export const DIAGNOSTIC_PROFILE_MAX_BYTES = 1024 * 1024;
 const ENGINE_NAMES = new Set([
@@ -177,7 +177,7 @@ function codeUrl(url: string, packageRoot: string | null): string | undefined {
   return /^(?:packages\/[a-zA-Z0-9_@.+-]+\/)?(?:src|dist)\/[a-zA-Z0-9_@./+-]+\.[cm]?js$/.test(
     relative,
   ) || /^(?:packages\/[a-zA-Z0-9_@.+-]+\/)?src\/[a-zA-Z0-9_@./+-]+\.ts$/.test(relative)
-    ? `aurotrone:${relative}`
+    ? `max:${relative}`
     : undefined;
 }
 
@@ -204,7 +204,7 @@ export function sanitizeDiagnosticProfileFrame(
         frame.functionName,
       ));
   const attribution =
-    url?.startsWith("node_modules/") && !(url.startsWith("node_modules/@aurotrone/") && safeName)
+    url?.startsWith("node_modules/") && !(url.startsWith("node_modules/@max/") && safeName)
       ? `[dep:${url.slice(13)}]`
       : frame.scriptId === "0" && frame.url === "" && frame.lineNumber < 0 && !engine
         ? "[native]"
@@ -284,7 +284,7 @@ export async function captureDiagnosticProfile<Profile, Result>(options: {
         throw new ProfileFailure("tracing-active");
       }
     };
-    packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+    packageRoot = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
     assertActive();
     if (inspector.url() || hasProfilerConflict()) {
       throw new ProfileFailure("conflict");

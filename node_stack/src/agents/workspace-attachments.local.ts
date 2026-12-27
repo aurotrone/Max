@@ -1,7 +1,7 @@
 import path from "node:path";
-import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
-import { classifyAttachmentBytes } from "@aurotrone/media-core/attachment-classify";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { readFileWindowFully } from "@max/fs-safe/advanced";
+import { classifyAttachmentBytes } from "@max/media-core/attachment-classify";
+import type { MaxConfig } from "../config/types.max.js";
 import { openLocalFileSafely } from "../infra/fs-safe.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { resolveFileExtractionLimits } from "../media-understanding/file-extraction-limits.js";
@@ -13,7 +13,7 @@ import { captureChannelReadScope } from "../shared/channel-read-authority.js";
 import { resolveMediaFactLocalRef } from "./embedded-agent-runner/run/images.media-refs.js";
 
 export type LocalAttachmentExecutionContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   readAllowed: boolean;
   maxChars: number;
 };

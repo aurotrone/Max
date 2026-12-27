@@ -242,7 +242,7 @@ it("snapshots executed arguments before result middleware can mutate them", asyn
 
 it.each([
   [
-    "coerces quoted scalars for a validated Aurotrone tool",
+    "coerces quoted scalars for a validated Max tool",
     undefined,
     { limit: 3, recursive: true },
   ],

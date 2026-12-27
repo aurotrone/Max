@@ -13,9 +13,9 @@ import {
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { resolveDeliveryQueueStateEnv } from "../delivery-queue-state-context.js";
 import {
@@ -141,8 +141,8 @@ function reconciledSent(messageId: string, sentAt = Date.now()) {
   };
 }
 async function closeConversationAgentDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 }
 describe("delivery-queue recovery", () => {
   const { tmpDir } = installDeliveryQueueTmpDirHooks();
@@ -330,7 +330,7 @@ describe("delivery-queue recovery", () => {
     const scope = {
       agentId: "main",
       storePath,
-      env: { ...process.env, AUROTRONE_STATE_DIR: tmpDir() },
+      env: { ...process.env, MAX_STATE_DIR: tmpDir() },
     };
     const delivery = await prepareConversationDelivery(
       scope,

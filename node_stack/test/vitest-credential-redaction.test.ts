@@ -4,8 +4,8 @@ import { redactCredentialText, redactDiagnostic } from "./vitest/credential-reda
 
 it("recognizes credential env names without hiding ordinary key fields", () => {
   for (const name of `FAL_KEY AZURE_SPEECH_KEY BYTEPLUS_ACCESS_KEY_ID
-      AUROTRONE_LIVE_R2_SECRET_ACCESS_KEY AUROTRONE_CLAUDE_CREDENTIALS_JSON
-      AUROTRONE_CODEX_AUTH_JSON CLAUDE_CODE_OAUTH_TOKEN GH_TOKEN OPENAI_API_KEY
+      MAX_LIVE_R2_SECRET_ACCESS_KEY MAX_CLAUDE_CREDENTIALS_JSON
+      MAX_CODEX_AUTH_JSON CLAUDE_CODE_OAUTH_TOKEN GH_TOKEN OPENAI_API_KEY
       APIKEY SOME_APIKEY EXAMPLE_KEYS EXAMPLE_CREDENTIAL EXAMPLE_TOKEN PASSWORD SESSION_COOKIE`.split(
     /\s+/u,
   )) {
@@ -31,7 +31,7 @@ it("redacts credential text without altering nonsecret fields", () => {
       "EXAMPLE_TOKEN: 'synthetic'",
       'PASSWD: "synthetic"',
       '"FAL_KEY": "synthetic"',
-      "AUROTRONE_CODEX_AUTH_JSON=synthetic\nNORMAL=visible",
+      "MAX_CODEX_AUTH_JSON=synthetic\nNORMAL=visible",
       '["apiKey", "synthetic"]',
       "[ 'sessionId', 'synthetic' ]",
     ].map((input) => redactedCase(input)),

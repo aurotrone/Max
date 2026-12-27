@@ -88,11 +88,11 @@ async function createFixture() {
   runGit(root, ["config", "user.name", "Locale Fixture"]);
   runGit(root, ["config", "user.email", "locale@example.invalid"]);
   put(root, "package.json", { type: "module" });
-  put(root, "extensions/example/aurotrone.plugin.json", { id: "example" });
+  put(root, "extensions/example/max.plugin.json", { id: "example" });
   put(root, "extensions/example/package.json", {
-    name: "@aurotrone/example",
+    name: "@max/example",
     type: "module",
-    aurotrone: {
+    max: {
       controlUi: "./browser/index.ts",
       build: { bundledDist: false },
       release: { publishToNpm: true },
@@ -220,8 +220,8 @@ it.each(["canonical", "metadata", "policy", "ownership"])(
       put(f.root, "scripts/control-ui-i18n.ts", "new generator policy");
     } else {
       put(f.root, "extensions/example/package.json", {
-        name: "@aurotrone/example",
-        aurotrone: { build: { bundledDist: false }, release: { publishToNpm: true } },
+        name: "@max/example",
+        max: { build: { bundledDist: false }, release: { publishToNpm: true } },
       });
     }
     commit(f.root, "canonical correction");

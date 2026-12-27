@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockClaudeManagedSettings } from "../../../test/helpers/claude-managed-settings.js";
 import { patchSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { testing as cliBackendsTesting } from "../cli-backends.test-support.js";
 import {
@@ -30,7 +30,7 @@ vi.mock("../sandbox.js", () => ({ ensureSandboxWorkspaceForSession: vi.fn(async 
 // mock-isolation: no global hook runner may observe or alter the prepared run.
 vi.mock("../../plugins/hook-runner-global.js", () => ({ getGlobalHookRunner: vi.fn(() => null) }));
 
-const attestNativeLogin: AurotroneConfig = {
+const attestNativeLogin: MaxConfig = {
   plugins: { entries: { anthropic: { config: { historyRecovery: { attestNativeLogin: true } } } } },
 };
 
@@ -92,9 +92,9 @@ describe("native Claude login history on preparation", () => {
   });
 
   async function prepareAfterTurn(
-    nextConfig: AurotroneConfig = attestNativeLogin,
+    nextConfig: MaxConfig = attestNativeLogin,
     expiresAt?: number,
-    firstConfig: AurotroneConfig = attestNativeLogin,
+    firstConfig: MaxConfig = attestNativeLogin,
   ) {
     const { dir, sessionTarget } = fixture.session;
     const runId = "native-history-run";

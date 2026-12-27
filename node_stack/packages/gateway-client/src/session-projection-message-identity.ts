@@ -1,5 +1,5 @@
-import { asNullableRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord as readRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 
 export type SessionMessageEnvelope = {
   afterSequence?: number | null;
@@ -29,7 +29,7 @@ export function readSessionMessageSequence(
   message: unknown,
   envelope?: SessionMessageEnvelope,
 ): number | null {
-  const metadata = readRecord(readRecord(message)?.["__aurotrone"]);
+  const metadata = readRecord(readRecord(message)?.["__max"]);
   return readPositiveSafeInteger(metadata?.seq) ?? readPositiveSafeInteger(envelope?.messageSeq);
 }
 
@@ -47,7 +47,7 @@ export function readSessionMessageIdentity(
   if (!record || !role) {
     return null;
   }
-  const metadata = readRecord(record["__aurotrone"]);
+  const metadata = readRecord(record["__max"]);
   const importedFrom = normalizeNullableString(metadata?.importedFrom);
   const cliSessionId = normalizeNullableString(metadata?.cliSessionId);
   const externalId = normalizeNullableString(metadata?.externalId);
@@ -69,7 +69,7 @@ export function readSessionMessageIdentity(
   const envelopeRunId = normalizeSessionProjectionRunId(envelope?.runId);
   const metadataRunId = normalizeSessionProjectionRunId(metadata?.runId);
   const fallbackRunId = normalizeSessionProjectionRunId(
-    readRecord(record.aurotroneStreamFallback)?.runId,
+    readRecord(record.maxStreamFallback)?.runId,
   );
   const mirroredMessage = normalizeNullableString(metadata?.mirrorOrigin) !== null;
   const isCliAssistant =
@@ -107,7 +107,7 @@ export function readAssistantStreamSegmentIdentity(
   if (normalizeNullableString(record?.role)?.toLowerCase() !== "assistant") {
     return undefined;
   }
-  const fallback = readRecord(record?.aurotroneStreamFallback);
+  const fallback = readRecord(record?.maxStreamFallback);
   const itemId = normalizeNullableString(fallback?.itemId);
   if (!itemId) {
     return undefined;
@@ -140,10 +140,10 @@ export function isLocallyOptimisticSessionMessage(message: unknown): boolean {
   if (role !== "user" && role !== "assistant") {
     return false;
   }
-  if (readRecord(record?.aurotroneStreamFallback)) {
+  if (readRecord(record?.maxStreamFallback)) {
     return false;
   }
-  const metadata = readRecord(record?.["__aurotrone"]);
+  const metadata = readRecord(record?.["__max"]);
   return !metadata || Object.keys(metadata).every((key) => key === "idempotencyKey");
 }
 
@@ -183,7 +183,7 @@ export function createSessionProjectionEntry(
   options?: { envelope?: SessionMessageEnvelope; live?: boolean; pendingRunId?: string | null },
 ): SessionProjectionEntry {
   const identity = readSessionMessageIdentity(message, options?.envelope);
-  const fallback = readRecord(readRecord(message)?.aurotroneStreamFallback);
+  const fallback = readRecord(readRecord(message)?.maxStreamFallback);
   const provisionalFallback = Boolean(
     fallback && identity?.role === "assistant" && !identity.id && identity.sequence === null,
   );

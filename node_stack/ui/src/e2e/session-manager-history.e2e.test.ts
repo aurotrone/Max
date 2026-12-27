@@ -12,7 +12,7 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) =>
     `Playwright Chromium is not installed or cannot start at ${executablePath}.`,
 });
-const captureProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 async function captureUiProof(page: Page, fileName: string) {
   if (!captureProof) {
@@ -116,10 +116,10 @@ suite.define(() =>
       await researchRow.waitFor({ state: "visible", timeout: 10_000 });
       await ui.button(researchRow, "Open session menu", false).click();
       await support.activateSelfRemovingControl(
-        ui.menuItem(page.locator("aurotrone-session-menu"), "Archive session", false),
+        ui.menuItem(page.locator("max-session-menu"), "Archive session", false),
       );
       const toast = page
-        .locator("aurotrone-toast-host .app-toast")
+        .locator("max-toast-host .app-toast")
         .filter({ hasText: "Session archived" });
       await toast.waitFor({ state: "visible", timeout: 10_000 });
       await ui.visible(ui.button(toast, "Undo", false));

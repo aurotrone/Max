@@ -17,8 +17,8 @@ describe("channel media artifact cache ownership", () => {
     "isolates an initially %s media artifact between operations while using current config",
     (initial) => {
       const channelId = `media-owner-${initial}`;
-      const firstRoot = tempDirs.make("aurotrone-media-owner-first-");
-      const secondRoot = tempDirs.make("aurotrone-media-owner-second-");
+      const firstRoot = tempDirs.make("max-media-owner-first-");
+      const secondRoot = tempDirs.make("max-media-owner-second-");
       const firstCache = createPluginCache();
       const secondCache = createPluginCache();
       const writeArtifact = (rootDir: string, marker: string) => {
@@ -42,9 +42,9 @@ describe("channel media artifact cache ownership", () => {
       ) =>
         withEnv(
           {
-            AUROTRONE_BUNDLED_PLUGINS_DIR: rootDir,
-            AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: rootDir,
+            MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
           },
           () =>
             withPluginCache(cache, () =>

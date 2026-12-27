@@ -123,7 +123,7 @@ describe("desktop panel presentation lifecycle", () => {
   });
 
   afterEach(async () => {
-    for (const panel of document.querySelectorAll("aurotrone-desktop-panel")) {
+    for (const panel of document.querySelectorAll("max-desktop-panel")) {
       await unmountPanel(panel);
     }
     for (const cleanup of restore.splice(0)) {

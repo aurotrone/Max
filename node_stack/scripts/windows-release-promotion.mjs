@@ -11,8 +11,8 @@ import {
   verifyReleaseWorkflowRun,
 } from "./release-tooling-identity.mjs";
 
-const INSTALLERS = ["AurotroneCompanion-Setup-arm64.exe", "AurotroneCompanion-Setup-x64.exe"];
-const MANIFEST = "AurotroneCompanion-SHA256SUMS.txt";
+const INSTALLERS = ["MaxCompanion-Setup-arm64.exe", "MaxCompanion-Setup-x64.exe"];
+const MANIFEST = "MaxCompanion-SHA256SUMS.txt";
 const WORKFLOW = ".github/workflows/windows-node-release.yml";
 const env = process.env;
 
@@ -37,7 +37,7 @@ function source() {
     "Windows approval requires exactly the two pinned installer digests.",
   );
   return {
-    repository: "aurotrone/aurotrone-windows-node",
+    repository: "max/Max-windows-node",
     tag: env.WINDOWS_NODE_TAG,
     installerDigests: Object.fromEntries(
       INSTALLERS.map((name) => [name, digests[name].toLowerCase()]),

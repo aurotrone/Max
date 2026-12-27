@@ -20,14 +20,14 @@ const turns = Number(values.turns);
 assert(Number.isSafeInteger(turns) && turns > 0);
 const stateDir = path.resolve(values["state-dir"]);
 await mkdir(stateDir, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
   await import("../../src/config/runtime-snapshot.js");
 const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
 const { stageSessionPendingInput, bindSessionPendingInputSources } =
   await import("../../src/config/sessions/session-accessor.pending-inputs.js");
-const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeMaxAgentDatabasesAsync } = await import("../../src/state/max-agent-db.js");
 const scope = {
   agentId: "main",
   sessionKey: "agent:main:pending-retention",
@@ -114,6 +114,6 @@ try {
   }
 } finally {
   timers.splice(0).forEach(clearTimeout);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   clearRuntimeConfigSnapshot();
 }

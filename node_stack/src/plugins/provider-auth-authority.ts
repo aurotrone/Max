@@ -1,6 +1,6 @@
 import type { ProviderCreateStreamFnContext } from "./provider-transport.types.js";
 
-const PROVIDER_AUTH_AUTHORITY = Symbol.for("aurotrone.providerAuthAuthority");
+const PROVIDER_AUTH_AUTHORITY = Symbol.for("max.providerAuthAuthority");
 
 type ProviderAuthAuthority = { [PROVIDER_AUTH_AUTHORITY]?: () => void };
 
@@ -24,7 +24,7 @@ export function assertProviderAuthAuthority(value: object | null | undefined): v
   getProviderAuthAuthority(value)?.();
 }
 
-const PROVIDER_REQUEST_AUTH = Symbol.for("aurotrone.providerRequestAuth");
+const PROVIDER_REQUEST_AUTH = Symbol.for("max.providerRequestAuth");
 type ProviderRequestAuth = {
   [PROVIDER_REQUEST_AUTH]?: ProviderCreateStreamFnContext["requestAuth"];
 };

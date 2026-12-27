@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import {
   normalizeOptionalLowercaseString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import { resolveStateDir } from "../config/state-dir.js";
 import { LEGACY_IMPLICIT_AGENT_ID } from "../routing/session-key.js";
@@ -111,7 +111,7 @@ function resolveExecApprovalsStateDir(env: NodeJS.ProcessEnv = process.env): {
   path: string;
   displayPath: string;
 } {
-  const override = env.AUROTRONE_STATE_DIR?.trim();
+  const override = env.MAX_STATE_DIR?.trim();
   if (override) {
     const resolved = resolveHomeRelativePath(override, { env });
     return {
@@ -122,7 +122,7 @@ function resolveExecApprovalsStateDir(env: NodeJS.ProcessEnv = process.env): {
   const stateDir = resolveStateDir(env);
   return {
     path: stateDir,
-    displayPath: env.AUROTRONE_HOME?.trim() ? stateDir : `~/${path.basename(stateDir)}`,
+    displayPath: env.MAX_HOME?.trim() ? stateDir : `~/${path.basename(stateDir)}`,
   };
 }
 
@@ -136,7 +136,7 @@ export function resolveExecApprovalsSocketPath(env: NodeJS.ProcessEnv = process.
 
 export function resolveExecApprovalsDisplayPath(env: NodeJS.ProcessEnv = process.env): string {
   const stateDir = resolveExecApprovalsStateDir(env).displayPath;
-  const locator = path.join("state", "aurotrone.sqlite#exec_approvals_config");
+  const locator = path.join("state", "max.sqlite#exec_approvals_config");
   return stateDir.startsWith("~/") ? `${stateDir}/${locator}` : path.join(stateDir, locator);
 }
 

@@ -1,7 +1,7 @@
 import path from "node:path";
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_CAPS,
   hasGatewayClientCap,
@@ -477,7 +477,7 @@ async function handleTranscriptUpdateBroadcast(
       message = stored.message;
       messageSeq = stored.seq;
       transcriptPosition = readTranscriptDisplayPosition(
-        asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.transcriptPosition,
+        asOptionalRecord(asOptionalRecord(message)?.["__max"])?.transcriptPosition,
       );
     } catch (error) {
       if (

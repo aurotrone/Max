@@ -1,14 +1,14 @@
 #!/bin/sh
 case "$0" in
   */tools/node/bin/node) root=${0%/tools/node/bin/node} ;;
-  */bin/aurotrone) root=${0%/bin/aurotrone} ;;
+  */bin/max) root=${0%/bin/max} ;;
   */operator-cli) root=${0%/operator-cli} ;;
-  */bun|*/second-bun|*/third-bun|*/aot-aurotrone|*/aot-next-aurotrone) root=${0%/*} ;;
+  */bun|*/second-bun|*/third-bun|*/aot-max|*/aot-next-max) root=${0%/*} ;;
   *) printf 'unexpected fixture launcher\n' >&2; exit 8 ;;
 esac
 printf '%s\n' "$0" >> "$root/executables"
 case "$*" in
-  *--version*) printf 'Aurotrone 2026.10.1\n' ;;
+  *--version*) printf 'Max 2026.10.1\n' ;;
   *'setup --terminal-path '*)
     if test -f "$root/path-reject"; then printf 'terminal fixture refusal\n' >&2; exit 1; fi
     printf '%s' "$PATH" > "$root/terminal-path"
@@ -29,7 +29,7 @@ case "$*" in
     if test -f "$root/replacement-launcher"; then
       replacement=$(mktemp "$root/launcher.XXXXXX") || exit 1
       if ! /bin/cp "$root/replacement-launcher" "$replacement" ||
-        ! chmod 700 "$replacement" || ! /bin/mv -f "$replacement" "$root/bin/aurotrone"; then
+        ! chmod 700 "$replacement" || ! /bin/mv -f "$replacement" "$root/bin/max"; then
         /bin/rm -f "$replacement"
         exit 1
       fi

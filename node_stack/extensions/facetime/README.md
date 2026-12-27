@@ -1,18 +1,18 @@
-# Aurotrone FaceTime
+# Max FaceTime
 
 Experimental FaceTime carrier plugin for a dedicated Apple Silicon
 Mac. The public setup, security, operation, and removal guides are:
 
-- <https://docs.aurotrone.ai/plugins/facetime>
-- <https://docs.aurotrone.ai/plugins/facetime-recovery>
+- <https://docs.max.ai/plugins/facetime>
+- <https://docs.max.ai/plugins/facetime-recovery>
 
 Install the plugin from npm. Its signed and notarized native helpers are released
-separately from `aurotrone/aurotrone-facetime`:
+separately from `max/Max-facetime`:
 
 ```bash
-aurotrone plugins install @aurotrone/facetime
-brew install aurotrone/tap/aurotrone-facetime
-aurotrone gateway restart
+max plugins install @max/facetime
+brew install max/tap/max-facetime
+max gateway restart
 ```
 
 ## Ownership boundaries
@@ -33,8 +33,8 @@ aurotrone gateway restart
   in-flight work on stop.
 - `src/audio-pump.ts` owns bounded native capture, SoX playback, and child
   teardown.
-- `aurotrone/aurotrone-facetime` owns the native process tap and injected helper.
-  This plugin validates native protocol version 1, the exact Aurotrone
+- `max/Max-facetime` owns the native process tap and injected helper.
+  This plugin validates native protocol version 1, the exact Max
   Foundation Developer ID identity, and Apple notarization before activation.
 - `src/talk-driver.ts` owns provider response/tool generations and exact agent
   consult cancellation.
@@ -73,7 +73,7 @@ tools, or modify TCC during automated validation.
 ## Native and licensing boundary
 
 The privileged driver script pins BlackHole v0.7.1 and its SHA-256, builds the
-renamed `AurotroneBridge.driver` in a root-only temporary directory, and accepts
+renamed `MaxBridge.driver` in a root-only temporary directory, and accepts
 no caller-built artifact, digest, or compiler path. Before compilation it
 requires the Xcode bundle at its actual filesystem path and its selected build tools to be
 Apple-signed, root-owned, and not group/world writable, then performs a
@@ -82,4 +82,4 @@ excluded from the package. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 The separately released Objective-C and Swift native sources, their adapted
 third-party notices, and their signing pipeline live in
-`aurotrone/aurotrone-facetime`.
+`max/Max-facetime`.

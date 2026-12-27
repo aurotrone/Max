@@ -5,8 +5,8 @@ import { getCommanderCommandPath } from "./program/commander-parse-facts.js";
 
 describe("argv-invocation", () => {
   it("resolves root help and empty command path", () => {
-    expect(resolveCliArgvInvocation(["node", "aurotrone", "--help"])).toEqual({
-      argv: ["node", "aurotrone", "--help"],
+    expect(resolveCliArgvInvocation(["node", "max", "--help"])).toEqual({
+      argv: ["node", "max", "--help"],
       commandPath: [],
       primary: null,
       hasHelpOrVersion: true,
@@ -16,9 +16,9 @@ describe("argv-invocation", () => {
 
   it("resolves command path and primary with root options", () => {
     expect(
-      resolveCliArgvInvocation(["node", "aurotrone", "--profile", "work", "gateway", "status"]),
+      resolveCliArgvInvocation(["node", "max", "--profile", "work", "gateway", "status"]),
     ).toEqual({
-      argv: ["node", "aurotrone", "--profile", "work", "gateway", "status"],
+      argv: ["node", "max", "--profile", "work", "gateway", "status"],
       commandPath: ["gateway", "status"],
       primary: "gateway",
       hasHelpOrVersion: false,
@@ -30,7 +30,7 @@ describe("argv-invocation", () => {
     ["skills", ["--agent", "verify"], ["skills"]],
     ["skills", ["--", "verify"], ["skills", "verify"]],
   ])("matches Commander for %s %j", async (rootName, args, expectedPath) => {
-    const program = new Command().name("aurotrone").enablePositionalOptions();
+    const program = new Command().name("max").enablePositionalOptions();
     const root = program.command(rootName).option("--agent <id>").option("--json");
     const child = root.command("verify");
     let parsedPath: string[] = [];
@@ -39,7 +39,7 @@ describe("argv-invocation", () => {
         parsedPath = getCommanderCommandPath(command);
       });
     }
-    const argv = ["node", "aurotrone", rootName, ...args];
+    const argv = ["node", "max", rootName, ...args];
 
     await program.parseAsync(argv);
 
@@ -50,7 +50,7 @@ describe("argv-invocation", () => {
   it.each([["help", "update", "cleanup"]])(
     "recognizes update help without promoting scoped version flags: %j",
     (...args) => {
-      expect(resolveCliArgvInvocation(["node", "aurotrone", ...args]).hasHelpOrVersion).toBe(true);
+      expect(resolveCliArgvInvocation(["node", "max", ...args]).hasHelpOrVersion).toBe(true);
     },
   );
 });

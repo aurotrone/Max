@@ -13,7 +13,7 @@ import type {
   CodexBindingStateStore,
   StoredCodexAppServerBinding,
 } from "../../extensions/codex/src/app-server/session-binding.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { SessionCatalogEntrySnapshot } from "../../src/plugins/session-catalog.js";
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "../lib/gateway-bench-profile.ts";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -64,12 +64,12 @@ if (!teamShape) {
     mkdirSync(path.join(stateDir, directory));
   }
 }
-const cfg: AurotroneConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
-const configPath = path.join(stateDir, "aurotrone.json");
+const cfg: MaxConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
+const configPath = path.join(stateDir, "max.json");
 writeFileSync(configPath, JSON.stringify(cfg));
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   TMPDIR: path.join(stateDir, "tmp"),
 };
 const profilePath = path.join(stateDir, "allocation.heapprofile");
@@ -337,9 +337,9 @@ try {
     inspector.disconnect();
   }
   if (teamShape) {
-    const agentDb = await import("../../src/state/aurotrone-agent-db.js");
-    const stateDb = await import("../../src/state/aurotrone-state-db.js");
-    await agentDb.closeAurotroneAgentDatabasesAsync();
-    await stateDb.closeAurotroneStateDatabaseAsync();
+    const agentDb = await import("../../src/state/max-agent-db.js");
+    const stateDb = await import("../../src/state/max-state-db.js");
+    await agentDb.closeMaxAgentDatabasesAsync();
+    await stateDb.closeMaxStateDatabaseAsync();
   }
 }

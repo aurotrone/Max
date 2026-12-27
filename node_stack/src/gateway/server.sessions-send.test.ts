@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareAgentRunTerminalReply } from "../agents/agent-run-terminal-reply.js";
@@ -10,7 +10,7 @@ import {
   patchSessionEntryCore,
   persistSessionTranscriptTurn,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { getGatewayContextResolver } from "../plugins/runtime/gateway-context-binding.js";
@@ -36,7 +36,7 @@ import {
 import { releaseGatewaySessionStoreFixture } from "./test/server-sessions-resources.test-helpers.js";
 import * as toolInvocation from "./tools-invoke-shared.js";
 
-const { createAurotroneTools } = await import("../agents/aurotrone-tools.js");
+const { createMaxTools } = await import("../agents/max-tools.js");
 
 installGatewayTestHooks({ scope: "suite" });
 
@@ -56,9 +56,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 const SESSION_SEND_E2E_TIMEOUT_MS = 10_000;
 const SESSION_SEND_DM_ROUTING_E2E_TIMEOUT_MS = 30_000;
-const allSessions: AurotroneConfig = { tools: { sessions: { visibility: "all" } } };
+const allSessions: MaxConfig = { tools: { sessions: { visibility: "all" } } };
 
-function withSessionStore(config: AurotroneConfig): AurotroneConfig {
+function withSessionStore(config: MaxConfig): MaxConfig {
   return { ...config, session: { ...config.session, store: testState.sessionStorePath } };
 }
 
@@ -70,10 +70,10 @@ function loadSession(sessionKey: string) {
   return loadSessionEntry({ sessionKey, storePath: testState.sessionStorePath });
 }
 
-function getSessionsSendTool(options?: Parameters<typeof createAurotroneTools>[0]) {
+function getSessionsSendTool(options?: Parameters<typeof createMaxTools>[0]) {
   const config = options?.config;
   return expectDefined(
-    createAurotroneTools(config ? { ...options, config: withSessionStore(config) } : options).find(
+    createMaxTools(config ? { ...options, config: withSessionStore(config) } : options).find(
       (candidate) => candidate.name === "sessions_send",
     ),
     "missing sessions_send tool",
@@ -97,10 +97,10 @@ function send(
   return getSessionsSendTool(options).execute("send-proof", { ...target, message, timeoutSeconds });
 }
 
-async function writeConfig(config: AurotroneConfig) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+async function writeConfig(config: MaxConfig) {
+  const configPath = process.env.MAX_CONFIG_PATH;
   if (!configPath) {
-    throw new Error("AUROTRONE_CONFIG_PATH missing in gateway test environment");
+    throw new Error("MAX_CONFIG_PATH missing in gateway test environment");
   }
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   await fs.writeFile(configPath, `${JSON.stringify(withSessionStore(config))}\n`, "utf-8");
@@ -170,7 +170,7 @@ function mockLifecycleReply(defaultSessionId: string, text: string, persistInput
 }
 
 beforeAll(async () => {
-  envSnapshot = captureEnv(["AUROTRONE_GATEWAY_PORT", "AUROTRONE_GATEWAY_TOKEN"]);
+  envSnapshot = captureEnv(["MAX_GATEWAY_PORT", "MAX_GATEWAY_TOKEN"]);
   const { approveDevicePairing } = await import("../infra/device-pairing-approval.js");
   const { requestDevicePairing } = await import("../infra/device-pairing.js");
   const { loadOrCreateDeviceIdentity, publicKeyRawBase64UrlFromPem } =
@@ -179,7 +179,7 @@ beforeAll(async () => {
   const pending = await requestDevicePairing({
     deviceId: identity.deviceId,
     publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-    clientId: "aurotrone-cli",
+    clientId: "max-cli",
     clientMode: "cli",
     role: "operator",
     scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],
@@ -191,8 +191,8 @@ beforeAll(async () => {
   testState.gatewayAuth = { mode: "token", token: gatewayToken };
   const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
   gatewayPort = portClaim.port;
-  process.env.AUROTRONE_GATEWAY_PORT = String(gatewayPort);
-  process.env.AUROTRONE_GATEWAY_TOKEN = gatewayToken;
+  process.env.MAX_GATEWAY_PORT = String(gatewayPort);
+  process.env.MAX_GATEWAY_TOKEN = gatewayToken;
   server = await startTestGatewayServer(portClaim);
   resolveGatewayContext = expectDefined(
     getGatewayContextResolver(expectDefined(getGatewayLifecycleRuntime(), "Gateway runtime")),
@@ -205,10 +205,10 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   testState.gatewayAuth = { mode: "token", token: gatewayToken };
-  process.env.AUROTRONE_GATEWAY_PORT = String(gatewayPort);
-  process.env.AUROTRONE_GATEWAY_TOKEN = gatewayToken;
+  process.env.MAX_GATEWAY_PORT = String(gatewayPort);
+  process.env.MAX_GATEWAY_TOKEN = gatewayToken;
   testState.sessionStorePath = path.join(
-    tempDirs.make("aurotrone-sessions-send-case-"),
+    tempDirs.make("max-sessions-send-case-"),
     "sessions.json",
   );
   await writeSessionStore({ entries: {} });
@@ -291,7 +291,7 @@ it(
   { timeout: SESSION_SEND_DM_ROUTING_E2E_TIMEOUT_MS },
   async () => {
     await runDirectSessionReplyScenario({
-      dir: tempDirs.make("aurotrone-direct-reply-"),
+      dir: tempDirs.make("max-direct-reply-"),
       resolveGatewayContext,
       sessionKey: "agent:main:feishu:work:dm:ou_reply_recipient",
       expectedAccountId: "work",
@@ -319,7 +319,7 @@ it(
   },
 );
 const sendDenied = "tools.agentToAgent.send";
-it.each<[string, AurotroneConfig["tools"], string[] | undefined, string | undefined]>([
+it.each<[string, MaxConfig["tools"], string[] | undefined, string | undefined]>([
   ["default cross-agent access", undefined, undefined, undefined],
   ["send-only, agent-scoped reads", { sessions: { visibility: "agent" } }, ["orion"], undefined],
   ["empty send list, broad reads", allSessions.tools, [], sendDenied],
@@ -339,7 +339,7 @@ it.each<[string, AurotroneConfig["tools"], string[] | undefined, string | undefi
 ])(
   "sessions_send enforces %s when targeting a configured agent main session by agentId",
   async (_name, tools, sendAllow, error) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...(tools ? { tools } : {}),
       agents: {
         ownership: "explicit",
@@ -430,7 +430,7 @@ it.each(["native", "owned", "foreign", "unowned", "replaced"] as const)(
       ownership === "unowned" ? undefined : ownership === "replaced" ? "plugin-b" : "plugin-a";
     const requester = "agent:main:main";
     const child = `agent:main:dashboard:plugin-followup-${ownership}`;
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       ...allSessions,
       gateway: { tools: { allow: ["sessions_send"] } },
     };

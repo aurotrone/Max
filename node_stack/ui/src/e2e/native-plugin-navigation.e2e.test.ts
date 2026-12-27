@@ -28,7 +28,7 @@ async function checkNavigation({ page }: { page: Page }, admin: boolean) {
       "plugins.controlUi.reload": catalog("workspace-default"),
     },
   });
-  await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+  await page.route("**/__max__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
     route.fulfill({
       status: 200,
       contentType: "text/javascript",
@@ -46,7 +46,7 @@ async function checkNavigation({ page }: { page: Page }, admin: boolean) {
   await expect
     .poll(() => page.evaluate(() => (window as NativePluginWindow).nativePluginProof))
     .toMatchObject({ mounts: 1, view: "second" });
-  const sidebar = page.locator("aurotrone-app-sidebar");
+  const sidebar = page.locator("max-app-sidebar");
   const pagesButton = sidebar
     .locator(".sidebar-rail")
     .getByRole("button", { name: "Pages", exact: true });
@@ -104,7 +104,7 @@ async function checkNavigation({ page }: { page: Page }, admin: boolean) {
     expect(await button("Reload plugin UI").count()).toBe(0);
     return;
   }
-  if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+  if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
     const dir = createControlUiE2eArtifactDir("customize");
     await page.screenshot({ path: `${dir}/workspace.png` });
   }
@@ -132,7 +132,7 @@ async function checkPhoneTitle({ page }: { page: Page }) {
       "plugins.controlUi.list": catalog("one"),
     },
   });
-  await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+  await page.route("**/__max__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
     route.fulfill({
       status: 200,
       contentType: "text/javascript",
@@ -142,7 +142,7 @@ async function checkPhoneTitle({ page }: { page: Page }) {
   await page.goto(`${suite.server.baseUrl}plugin?plugin=ui-fixture&id=proof`);
   await page.getByRole("heading", { name: "Fixture revision one", exact: true }).waitFor();
   await expect.poll(() => page.locator(".topbar-page-title").textContent()).toBe("UI fixture");
-  await expect.poll(() => page.title()).toBe("UI fixture — Aurotrone");
+  await expect.poll(() => page.title()).toBe("UI fixture — Max");
 }
 
 suite.define(() => {
@@ -164,7 +164,7 @@ suite.define(() => {
           "plugins.list": { plugins: [], diagnostics: [], mutationAllowed: true },
         },
       });
-      await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+      await page.route("**/__max__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
         route.fulfill({
           status: 200,
           contentType: "text/javascript",
@@ -213,11 +213,11 @@ suite.define(() => {
       async ({ page }) => {
         const gateway = await installMockGateway(page, {
           agentModel: null,
-          deferredMethods: ["aurotrone.setup.detect"],
+          deferredMethods: ["max.setup.detect"],
           operatorScopes: ["operator.admin"],
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "aurotrone.setup.detect",
+            "max.setup.detect",
             "plugins.controlUi.list",
             "plugins.controlUi.report",
           ],
@@ -226,7 +226,7 @@ suite.define(() => {
             "plugins.controlUi.report": { ok: true },
           },
         });
-        await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+        await page.route("**/__max__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
           route.fulfill({
             status: 200,
             contentType: "text/javascript",
@@ -252,7 +252,7 @@ suite.define(() => {
         const workspace = page.getByRole("heading", { name: "Fixture workspace", exact: true });
         const models = page.getByRole("heading", { name: "Models", exact: true });
         await workspace.or(models).first().waitFor();
-        if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+        if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
           const dir = createControlUiE2eArtifactDir("first-run");
           await page.screenshot({ path: `${dir}/setup.png` });
         }

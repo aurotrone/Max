@@ -1,10 +1,10 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
 import { findBundledChannelCatalogMetadata } from "../../channels/bundled-channel-catalog-read.js";
 import { getBundledChannelPlugin } from "../../channels/plugins/bundled.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginPackageChannelDoctorCapabilities } from "../../plugins/manifest.js";
 
 type OptionalDoctorFields =
@@ -71,7 +71,7 @@ type DoctorChannelAccountIds = {
 
 export async function resolveDoctorChannelAccountIds(
   channelName: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   configuredAccountIds: string[],
 ): Promise<DoctorChannelAccountIds | undefined> {
   const channelId = normalizeAnyChannelId(channelName);

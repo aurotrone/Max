@@ -1,11 +1,11 @@
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import { redactConfigObject } from "../../config/redact-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 
-let configFingerprints = new WeakMap<AurotroneConfig, string>();
+let configFingerprints = new WeakMap<MaxConfig, string>();
 
-export function fingerprintSkillSnapshotConfig(config: AurotroneConfig): string {
+export function fingerprintSkillSnapshotConfig(config: MaxConfig): string {
   const cached = configFingerprints.get(config);
   if (cached) {
     return cached;

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { defaultGatewayBindMode, resolveGatewayRequiredListenHosts } from "../gateway/net.js";
 import { isContainerEnvironment } from "../infra/container-environment.js";
 import { LOOPBACK_PORT_PROBE_HOSTS } from "../infra/ports-probe.js";
@@ -8,7 +8,7 @@ import type { GatewayServiceCommandConfig, GatewayServiceEnv } from "./service-t
 
 export async function resolveGatewayServiceProbeHosts(params: {
   env?: GatewayServiceEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   command?: GatewayServiceCommandConfig | null;
 }): Promise<readonly string[]> {
   const baseEnv = params.env ?? process.env;
@@ -25,7 +25,7 @@ export async function resolveGatewayServiceProbeHosts(params: {
         suppressFutureVersionWarning: true,
       })
       .readBestEffortConfig()
-      .catch((): AurotroneConfig => ({})));
+      .catch((): MaxConfig => ({})));
   const bindMode =
     cfg.gateway?.bind ?? defaultGatewayBindMode(cfg.gateway?.tailscale?.mode ?? "off");
   const bindHost =

@@ -35,7 +35,7 @@ const { SessionManager } = await import("../../src/agents/sessions/session-manag
 const { withSelectedTranscriptReader } =
   await import("../../src/agents/sessions/session-manager-reader.test-support.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-const { createAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { createMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 
 const sessionId = "fixture-cache-ttl-transcript-read";
 const scope = { agentId: "main", sessionId, sessionKey: `agent:main:${sessionId}`, storePath };
@@ -51,7 +51,7 @@ const keepWarm = {
 const turns = 340;
 const messageCount = turns * 5;
 const attempts = 32;
-const state = await createAurotroneTestState({
+const state = await createMaxTestState({
   label: "cache-ttl-transcript-read",
   scenario: "minimal",
 });
@@ -62,7 +62,7 @@ async function seed() {
     await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js");
   const { reconcileSessionTranscriptIndexInTransaction } =
     await import("../../src/config/sessions/session-transcript-index.js");
-  const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+  const { runMaxAgentWriteTransaction } = await import("../../src/state/max-agent-db.js");
   const time = new Date(timestamp).toISOString();
   const messages = Array.from({ length: turns }, (_turn, turn) => [
     { role: "user", content: `Read synthetic files ${turn}`, timestamp },
@@ -113,14 +113,14 @@ async function seed() {
     })),
     {
       type: "custom",
-      customType: "aurotrone.cache-ttl",
+      customType: "max.cache-ttl",
       id: "ttl",
       parentId: `row-${messages.length - 1}`,
       timestamp: time,
       data: { ...route, timestamp },
     },
   ]);
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     ({ db }) => reconcileSessionTranscriptIndexInTransaction(db, sessionId),
     { agentId: scope.agentId, path: storePath },
   );

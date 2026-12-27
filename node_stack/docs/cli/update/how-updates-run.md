@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "What happens during `aurotrone update`: channel switching, checks, the restart handoff, rollback, Git releases, and plugin sync"
+summary: "What happens during `max update`: channel switching, checks, the restart handoff, rollback, Git releases, and plugin sync"
 read_when:
   - You want to know what an update does before you run one
   - You are debugging a restart handoff or a control-plane update response
@@ -8,8 +8,8 @@ read_when:
 title: "How an update runs"
 ---
 
-What happens between `aurotrone update` and a verified Gateway. Flags, status
-fields, and reason codes are in the [`aurotrone update`](/cli/update) reference.
+What happens between `max update` and a verified Gateway. Flags, status
+fields, and reason codes are in the [`max update`](/cli/update) reference.
 Recovery after a failure is in [Repair and recovery](/cli/update/repair-and-recovery).
 
 ## What it does
@@ -21,11 +21,11 @@ Recovery after a failure is in [Repair and recovery](/cli/update/repair-and-reco
 | `stable`          | npm `latest`.                                                                                                                                                                                                                                                 |
 | `extended-stable` | Resolves the npm `extended-stable` selector, verifies the exact package, and installs that version. No fallback to another selector. Rejected for Git checkouts.                                                                                              |
 | `beta`            | npm dist-tag `beta`, or `latest` when beta is missing or older than stable.                                                                                                                                                                                   |
-| `dev`             | Creates or reuses a Git checkout and builds its first release. Default `~/aurotrone`, or `$AUROTRONE_HOME/aurotrone` when `AUROTRONE_HOME` is set. Override with `AUROTRONE_GIT_DIR`. The checkout stays the source; the CLI and service run the release launcher. |
+| `dev`             | Creates or reuses a Git checkout and builds its first release. Default `~/max`, or `$MAX_HOME/max` when `MAX_HOME` is set. Override with `MAX_GIT_DIR`. The checkout stays the source; the CLI and service run the release launcher. |
 
 Fresh clones are validated before use. If the destination is replaced during
 validation, the update stops without touching it. Choose an empty
-`AUROTRONE_GIT_DIR` and retry.
+`MAX_GIT_DIR` and retry.
 
 If the target equals the installed version and nothing else changes, plugin
 convergence still runs. When plugins and runtime artifacts are unchanged, the
@@ -64,36 +64,36 @@ Updates do not need model credentials.
 These are warnings, not failures:
 
 - Channel probe failures, stopped channels, and health collection timeouts.
-  Run `aurotrone channels status --probe` or `aurotrone health --json`.
+  Run `max channels status --probe` or `max health --json`.
 - Plugin activation or load failures when core checks pass.
 - A channel-only HTTP 503 when `/readyz` reports `coreReady: true`.
 - Doctor warnings, and failed cleanup of disposable copies, retired caches, or
-  Git upstream tracking. Run the warning's command or `aurotrone doctor --fix`.
+  Git upstream tracking. Run the warning's command or `max doctor --fix`.
 
 A Gateway still starting when the readiness allowance ends finishes `skipped`
 with reason `gateway-readiness-unverified` (or warning `still-starting`). The
 process keeps running and recovery backups are kept. Check it with
-`aurotrone gateway status --deep` before removing backups.
+`max gateway status --deep` before removing backups.
 
 ### Owed steps
 
 Some follow-up steps are not needed for the new version to run. When one fails
 and the update otherwise succeeds, the update records it as owed, prints a
-warning, and exits 0. `aurotrone update status` lists owed steps.
+warning, and exits 0. `max update status` lists owed steps.
 
 | Step id              | Fails when                                                                                               | Settled by                                                                                                                                                                                                                                                                                                |
 | -------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shell-completion`   | The completion cache or shell profile could not be refreshed.                                            | The next `aurotrone update`, or `aurotrone completion --install` for a slow-loading profile.                                                                                                                                                                                                                |
-| `service-definition` | The service installer failed, or the definition still points outside the installation.                   | After an update activates a new version (for a release update, once its Gateway is ready), a service that starts the updated installation, directly or through the release launcher; or `aurotrone update repair`. Non-default settings, such as a Windows task on interactive logon, do not keep it owed. |
-| `plugin-convergence` | Plugin sync, update, or repair threw before publishing changes. Plugins stay on their previous versions. | The next `aurotrone update` or `aurotrone update repair` when convergence completes.                                                                                                                                                                                                                        |
-| `post-plugin-doctor` | The updater failed around a started post-plugin Doctor.                                                  | An update that changes plugins and completes its Doctor, or `aurotrone update repair`.                                                                                                                                                                                                                     |
+| `shell-completion`   | The completion cache or shell profile could not be refreshed.                                            | The next `max update`, or `max completion --install` for a slow-loading profile.                                                                                                                                                                                                                |
+| `service-definition` | The service installer failed, or the definition still points outside the installation.                   | After an update activates a new version (for a release update, once its Gateway is ready), a service that starts the updated installation, directly or through the release launcher; or `max update repair`. Non-default settings, such as a Windows task on interactive logon, do not keep it owed. |
+| `plugin-convergence` | Plugin sync, update, or repair threw before publishing changes. Plugins stay on their previous versions. | The next `max update` or `max update repair` when convergence completes.                                                                                                                                                                                                                        |
+| `post-plugin-doctor` | The updater failed around a started post-plugin Doctor.                                                  | An update that changes plugins and completes its Doctor, or `max update repair`.                                                                                                                                                                                                                     |
 
 Migrations, config refusals, Doctor refusals, and readiness are never owed. A
 failed or rolled-back update owes nothing.
 
 A newly installed plugin with missing required settings is recorded disabled
 (and added to a non-empty `plugins.allow`). Set `plugins.entries.<id>.config`,
-then run `aurotrone plugins enable <id>`.
+then run `max plugins enable <id>`.
 
 <a id="durable-serving-recovery" />
 
@@ -114,7 +114,7 @@ snapshot directories with their size and removal command.
 
 Database restore needs proof that nothing else wrote the databases since
 capture. Any unaccounted change reports `state-migrated-no-rollback`, keeps the
-current databases, and names the snapshot directory and the `aurotrone doctor`
+current databases, and names the snapshot directory and the `max doctor`
 step. Migrated files move aside as `<database>.migrated-<runId>`.
 
 <a id="legacy-package-rollback" />
@@ -133,22 +133,22 @@ before a significant update.
 
 ## Restart handoff
 
-When an agent runs `aurotrone update` inside a systemd user service or macOS
+When an agent runs `max update` inside a systemd user service or macOS
 LaunchAgent Gateway, the CLI hands the update to a managed-service helper,
 prints the helper log path and follow-up commands, and exits with code `75`
 (`EX_TEMPFAIL`). That means the work was accepted, not finished. The helper
 stages and validates outside the service while the old Gateway serves, then
 stops it only at `activating`. Stopping the service can end the surrounding
-exec shell (SIGTERM, exit 143). Use the printed `aurotrone update status`
+exec shell (SIGTERM, exit 143). Use the printed `max update status`
 command for the result.
 
 Control-plane `update.run` uses the same detached updater for package and Git
 installs, including a foreground Gateway. Chat updates keep the requester's
 original grant: revoking it stops the pending update. The Gateway auto-updater
 needs a managed service; a foreground Gateway gets update hints only. Stop it,
-run `aurotrone update`, and start it again.
+run `max update`, and start it again.
 
-A Gateway with `AUROTRONE_NO_RESPAWN` outside the resident launcher refuses
+A Gateway with `MAX_NO_RESPAWN` outside the resident launcher refuses
 `update.run` and automatic updates with `restart-unavailable`. Relaunch without
 it, or update from a terminal.
 
@@ -172,17 +172,17 @@ Code updates don't need permission to rewrite the service definition. On Linux, 
 
 If the managed service's Node cannot run the target, the update refuses before
 staging and names the service Node path, version, and required range. Run
-`aurotrone doctor --fix` under a supported Node, or replace a saved pin with
-`aurotrone gateway install --force --runtime node --runtime-path /path/to/supported/node`.
+`max doctor --fix` under a supported Node, or replace a saved pin with
+`max gateway install --force --runtime node --runtime-path /path/to/supported/node`.
 A package update that refreshes the service and allows a restart can reuse a
-security-patched Node that Aurotrone's private installer already selected, when
+security-patched Node that Max's private installer already selected, when
 the updater runs it from the same installation and major version as the
 service. Explicit runtime pins, user-managed Node, previews, and `--no-restart`
 are unchanged. If a compatible Node is below the recommended patch level,
-upgrade it and restart affected processes; Aurotrone does not download a runtime
+upgrade it and restart affected processes; Max does not download a runtime
 just to clear the warning.
 Inspect drop-ins with `systemctl --user cat`. When a package install's Linux user
-unit has a description or directives Aurotrone does not manage, staging changes
+unit has a description or directives Max does not manage, staging changes
 only `ExecStart` and the warning lists the kept settings.
 
 ### When restart is skipped or fails
@@ -193,13 +193,13 @@ still replaced but the Gateway is not stopped; a package Gateway can restart
 itself when it sees new files. Git updates leave the new release pending for
 the next start.
 
-If another Aurotrone process holds state or an agent database, update Doctor
+If another Max process holds state or an agent database, update Doctor
 waits and prints the holder PID every 30 seconds. At the deadline it stops with
 `agent-database-lease-active` or a deferred-maintenance warning; let the process
-finish, then run `aurotrone update repair`.
+finish, then run `max update repair`.
 
 If the package was replaced and Doctor failed on a live foreground Gateway, stop
-that Gateway, then run `aurotrone update repair --yes --no-restart --json` from
+that Gateway, then run `max update repair --yes --no-restart --json` from
 the updated installation.
 
 ### Control-plane response shape
@@ -208,13 +208,13 @@ the updated installation.
 
 | Response                                                                                                                | Meaning                                                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ok: true`, `result.status: "skipped"`, `result.reason: "managed-service-handoff-started"`, `handoff.status: "started"` | The detached helper runs `aurotrone update --yes --json`. The update has not finished.                             |
-| `ok: false`, `result.reason: "managed-service-handoff-unavailable"`, `handoff.status: "unavailable"`                    | No safe service boundary (systemd needs `AUROTRONE_SYSTEMD_UNIT`). Run `handoff.command` from outside the Gateway. |
+| `ok: true`, `result.status: "skipped"`, `result.reason: "managed-service-handoff-started"`, `handoff.status: "started"` | The detached helper runs `max update --yes --json`. The update has not finished.                             |
+| `ok: false`, `result.reason: "managed-service-handoff-unavailable"`, `handoff.status: "unavailable"`                    | No safe service boundary (systemd needs `MAX_SYSTEMD_UNIT`). Run `handoff.command` from outside the Gateway. |
 | `ok: false`, `result.reason: "managed-service-handoff-failed"`                                                          | The helper could not start.                                                                                       |
 
 The restart `sentinel` can carry `stats.reason: "restart-health-pending"` until
-the helper verifies health, and carries `stats.runId`. `aurotrone status` and
-`aurotrone status --all` show an `Update restart` row while it is pending or
+the helper verifies health, and carries `stats.runId`. `max status` and
+`max status --all` show an `Update restart` row while it is pending or
 failed.
 
 ## Git checkout flow
@@ -236,13 +236,13 @@ failed.
     Selects the channel's tag or branch and fetches only the tracking remote. A failed fetch reports `fetch-failed`. Transient fetch errors retry after 1, 5, and 15 seconds. A verified release that already matches the target reports `already-current`.
   </Step>
   <Step id="build-a-candidate" title="Build the update">
-    Builds a detached release worktree at `<state>/git-install/releases/<id>/aurotrone` while the old Gateway serves. Dev replays local commits and can walk back up to 10 commits to find a buildable one. pnpm checkouts bootstrap `pnpm` through `corepack` when needed. Under Bun, the updater picks a compatible Node for pnpm and build scripts, checking later `PATH` entries and system installations when the first is incompatible; the Gateway stays on Bun. Out of disk space stops with `preflight-insufficient-space`. Set `AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0` to build type declarations, or `AUROTRONE_UPDATE_PREFLIGHT_LINT=1` to run lint.
+    Builds a detached release worktree at `<state>/git-install/releases/<id>/max` while the old Gateway serves. Dev replays local commits and can walk back up to 10 commits to find a buildable one. pnpm checkouts bootstrap `pnpm` through `corepack` when needed. Under Bun, the updater picks a compatible Node for pnpm and build scripts, checking later `PATH` entries and system installations when the first is incompatible; the Gateway stays on Bun. Out of disk space stops with `preflight-insufficient-space`. Set `MAX_RUN_NODE_SKIP_DTS_BUILD=0` to build type declarations, or `MAX_UPDATE_PREFLIGHT_LINT=1` to run lint.
   </Step>
   <Step id="validate-the-candidate" title="Check the update">
     Runs the checks described in [Validation and activation](#validation-and-activation). A failure leaves the old Gateway serving.
   </Step>
   <Step title="Activate and verify">
-    Checks that the service Node can run the release, then points `<state>/git-install/aurotrone` at it (a symlink, or a junction on Windows). The service and `aurotrone` on PATH start through `<state>/git-install/aurotrone-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending, however long that takes; `aurotrone update repair` leaves it pending and points to `aurotrone gateway start`.
+    Checks that the service Node can run the release, then points `<state>/git-install/max` at it (a symlink, or a junction on Windows). The service and `max` on PATH start through `<state>/git-install/max-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending, however long that takes; `max update repair` leaves it pending and points to `max gateway start`.
   </Step>
   <Step title="Sync plugins">
     Syncs plugins to the channel: bundled for dev, npm or AuroHub for stable and beta. A normal update runs it from the new release after the restarted Gateway is ready and reloads changed plugins without a restart when possible. A schema-compatible downgrade runs it before the restart. When `already-current`, it restarts if plugins changed, unless `--no-restart` is set. Changed plugins run a fresh Doctor.
@@ -260,7 +260,7 @@ leave a `.staging-*` directory under `releases/`; the first Gateway start after
 24 hours removes it.
 
 If the serving commit cannot be proven, the update fails with
-`git-release-fallback-unavailable`; run `aurotrone triage`, then `aurotrone update`,
+`git-release-fallback-unavailable`; run `max triage`, then `max update`,
 without restarting into the release link. A release that changed during the
 update fails with `git-release-selection-changed`. The `git-release-placement`
 note names the releases involved.
@@ -270,19 +270,19 @@ note names the releases involved.
 - Stable updates repair a configured official plugin that lost its install
   record during plugin maintenance. Unavailable targets are warnings.
 - Each updated plugin's settings migration runs. A failed migration keeps the
-  plugin's settings with a warning; run `aurotrone doctor --fix` to retry.
+  plugin's settings with a warning; run `max doctor --fix` to retry.
 - Eligible official release pins resume the catalog default after an update.
   Other pins, ranges, and explicit tags keep their selector.
 - Beta channel npm and AuroHub plugins take the newer of `beta` and `latest`.
 - Extended-stable installs official plugins at the exact core version.
-- A plugin whose `aurotrone.compat.pluginApi` or `aurotrone.install.minHostVersion`
+- A plugin whose `max.compat.pluginApi` or `max.install.minHostVersion`
   excludes the target records a notice; the core update continues.
 - An unreachable registry keeps the installed plugin and records
-  `plugin-target-unavailable`. Retry with `aurotrone plugins update <id>`.
+  `plugin-target-unavailable`. Retry with `max plugins update <id>`.
 - A pinned plugin artifact whose integrity differs from its install record is
   not installed. Reinstall it only after you verify it.
 - Each updated plugin's settings migration runs. A failed migration keeps the
-  plugin's settings with a warning; run `aurotrone doctor --fix` to retry.
+  plugin's settings with a warning; run `max doctor --fix` to retry.
 
 Plugin problems never fail a successful core update. JSON keeps `status: "ok"`
 with `postUpdate.plugins.status: "warning"`; follow
@@ -290,11 +290,11 @@ with `postUpdate.plugins.status: "warning"`; follow
 `postUpdate.plugins.status: "error"`: in-place updates exit nonzero, and the
 release updater records it on the run's `plugins` step and keeps the core
 result. For config conflicts,
-run `aurotrone plugins doctor` and `aurotrone doctor --fix`.
+run `max plugins doctor` and `max doctor --fix`.
 
 ## Package-manager installs
 
-npm global installs stage the package in a `.aurotrone.update-stage-*` directory
+npm global installs stage the package in a `.max.update-stage-*` directory
 inside the global `node_modules`, let its `preinstall` check Node, and verify the
 packaged `dist` before swapping it in. If an interrupted update leaves a stage,
 remove that exact directory only after no updater is running. An npm download
@@ -303,7 +303,7 @@ for the same version within the update deadline; other npm failures are not
 repeated.
 
 On Linux, a package service still starting the old package is staged onto the
-release launcher without a restart. If the user unit has settings Aurotrone does
+release launcher without a restart. If the user unit has settings Max does
 not manage, staging changes only `ExecStart` and the warning lists the kept
 settings.
 
@@ -314,39 +314,39 @@ the update deadline. Other npm failures are not repeated.
 pnpm and Bun on macOS and Linux stage their owning global project. Windows Bun
 updates are refused; use a [manual update](/install/updating#alternative-manual-npm-pnpm-or-bun).
 Switching a pnpm- or Bun-owned install to Git with `--channel dev`, or away from
-a pnpm or Bun link to a checkout, is refused. Use `aurotrone triage` to switch.
+a pnpm or Bun link to a checkout, is refused. Use `max triage` to switch.
 
 ### Replacing the package directory
 
 On macOS and Linux the swap is one atomic exchange (`renameat2` with
 `RENAME_EXCHANGE`, or `renamex_np` with `RENAME_SWAP`). The `package-swap`
 step reads `published by an atomic exchange (<tool>)`. Elsewhere, or when the
-exchange is unavailable, it uses two moves; between them `aurotrone` cannot start.
+exchange is unavailable, it uses two moves; between them `max` cannot start.
 
 If an updater dies between two moves, the old package is under
-`.aurotrone.package-backup-<pid>-<time>`. Check its `package.json` `version`,
-rename it back, and update again. The next `aurotrone update` or
-`aurotrone update repair` settles an interrupted journaled publication and records
+`.max.package-backup-<pid>-<time>`. Check its `package.json` `version`,
+rename it back, and update again. The next `max update` or
+`max update repair` settles an interrupted journaled publication and records
 `package-publication-recovery`, `interrupted-update-recovery`, or
 `interrupted-update-finalization`. When it cannot, it stops with
-`Update <id> has unfinished recovery` and names `aurotrone update repair`. See
+`Update <id> has unfinished recovery` and names `max update repair`. See
 [Unfinished publication and rollback](/cli/update/repair-and-recovery#unfinished-publication-and-rollback).
 
 A retained backup link the filesystem refuses to remove records
 `package-backup-retention`. Remove the link only: `rm <link>` without a trailing
 slash, or `rmdir <link>` on Windows.
 
-### Release directories on Aurotrone-owned prefixes
+### Release directories on Max-owned prefixes
 
 On macOS and Linux, the `install-cli.sh` prefix (`<prefix>/tools/node-v<version>`)
 and the service copy at `<state dir>/npm` keep each release in
-`releases/<release>`. The package path `lib/node_modules/aurotrone` is a link to
-the selected release, so updates and rollback are one rename. `aurotrone update status`
+`releases/<release>`. The package path `lib/node_modules/max` is a link to
+the selected release, so updates and rollback are one rename. `max update status`
 lists active and retained releases. If the layout cannot be used, the update
 falls back to the swap above with a warning. If a dead updater left
-`lib/node_modules/.aurotrone.release-link-*`, rename it onto
-`lib/node_modules/aurotrone`. If the service starts a path inside a release, run
-`aurotrone gateway install --force`.
+`lib/node_modules/.max.release-link-*`, rename it onto
+`lib/node_modules/max`. If the service starts a path inside a release, run
+`max gateway install --force`.
 
 ### Local packaged overrides
 
@@ -362,7 +362,7 @@ directory's `update-recovery/` folder and replays them on the built Git
 worktree. Remove the bundle manually after you check the update:
 
 ```bash
-aurotrone update --channel dev --reapply-local-overrides
+max update --channel dev --reapply-local-overrides
 ```
 
 Replay needs the new package's baseline to match. A conflict keeps the whole set
@@ -372,6 +372,6 @@ instead.
 
 ## Related
 
-- [`aurotrone update`](/cli/update)
+- [`max update`](/cli/update)
 - [Repair and recovery](/cli/update/repair-and-recovery)
 - [Updating](/install/updating)

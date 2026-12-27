@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import type {
   OpenKeyedStoreOptions,
@@ -33,13 +33,13 @@ const { createMemoryRuntime, configureMemoryCoreState } = await vi.importActual<
   }),
 );
 
-export function createGatewayMemoryCloseRegistryFactory(config: AurotroneConfig) {
+export function createGatewayMemoryCloseRegistryFactory(config: MaxConfig) {
   const workerApi = resolveBundledPluginPublicModulePath({
     pluginId: "memory-core",
     artifactBasename: "worker-api.js",
   });
-  deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
-  setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.dirname(path.dirname(workerApi)));
+  deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
+  setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", path.dirname(path.dirname(workerApi)));
   const env = { ...process.env };
   const registry = (close: () => Promise<void>, beforeEmbedBatch?: () => Promise<void>) => {
     const builder = createPluginRegistry({

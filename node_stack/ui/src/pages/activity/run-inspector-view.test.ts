@@ -133,8 +133,8 @@ it("tells readers they can still view the receipts already shown when a later pa
 });
 
 it.each([
-  ["unknown", "Aurotrone doesn’t have enough verified evidence to classify this result."],
-  ["unsupported", "Aurotrone can’t assess identity coverage for this result."],
+  ["unknown", "Max doesn’t have enough verified evidence to classify this result."],
+  ["unsupported", "Max can’t assess identity coverage for this result."],
 ] as const)("describes %s coverage in both the summary and the selected receipt", (state, copy) => {
   const result = structuredClone(presentResult);
   result.coverage.state = state;

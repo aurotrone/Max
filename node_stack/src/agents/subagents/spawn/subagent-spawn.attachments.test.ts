@@ -23,7 +23,7 @@ let stateDirOverride = "";
 let subagentSpawnModule: Awaited<ReturnType<typeof loadSubagentSpawnModuleForTest>>;
 const tempDirs: string[] = [];
 function tempDir(label: string) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-subagent-${label}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `max-subagent-${label}-`));
   tempDirs.push(dir);
   return dir;
 }
@@ -40,7 +40,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   workspaceDirOverride = tempDir("attachments");
   stateDirOverride = tempDir("attachment-state");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDirOverride);
+  vi.stubEnv("MAX_STATE_DIR", stateDirOverride);
   configOverride = createSubagentSpawnTestConfig(workspaceDirOverride);
   await subagentSpawnModule.resetSubagentRegistryForTests();
   callGatewayMock.mockClear();
@@ -161,7 +161,7 @@ it("renders sandbox paths from the reserved read-only mount", async () => {
     throw new Error("attachment materialization failed");
   }
   expect(result.systemPromptSuffix).toContain(
-    `/aurotrone/attachments/${result.attachmentId}/receipt.jpg`,
+    `/max/attachments/${result.attachmentId}/receipt.jpg`,
   );
   expect(result.systemPromptSuffix).not.toContain(workspaceDirOverride);
 });
@@ -198,7 +198,7 @@ it("renders an instruction-shaped filename inside prompt data", async () => {
 
 it("stages and removes only host-owned attachments despite a symlinked workspace parent", async () => {
   const escapedDir = tempDir("attachment-escape");
-  const attachmentParent = path.join(workspaceDirOverride, ".aurotrone");
+  const attachmentParent = path.join(workspaceDirOverride, ".max");
   fs.mkdirSync(attachmentParent, { recursive: true });
   fs.symlinkSync(escapedDir, path.join(attachmentParent, "attachments"));
   fs.writeFileSync(path.join(escapedDir, "sentinel.txt"), "must-survive");

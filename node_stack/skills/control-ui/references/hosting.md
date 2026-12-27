@@ -6,7 +6,7 @@ do not have identical routing.
 
 ## Local or direct Gateway
 
-Prefer `aurotrone dashboard` on the Gateway host. It creates a short-lived local
+Prefer `max dashboard` on the Gateway host. It creates a short-lived local
 bootstrap URL and binds the browser to durable device identity. Do not paste or
 log bootstrap credentials.
 
@@ -16,7 +16,7 @@ access needs both:
 - the Gateway Control UI/WebSocket listener; and
 - the separate widget sandbox listener, normally the Gateway port plus one.
 
-When the browser reaches the Gateway host directly, Aurotrone can derive the
+When the browser reaches the Gateway host directly, Max can derive the
 sandbox origin by substituting the sandbox port. A custom `mcp.apps.sandboxPort`
 changes that listener. The sandbox listener is shared by dashboard HTML frames
 and enabled MCP Apps, but it never serves the authenticated Control UI.
@@ -26,11 +26,11 @@ and enabled MCP Apps, but it never serves the authenticated Control UI.
 Use managed Tailscale Serve for browser access:
 
 ```bash
-aurotrone gateway --tailscale serve
+max gateway --tailscale serve
 ```
 
 Serve keeps the Gateway on loopback and publishes the Control UI and WebSocket
-over HTTPS. With `gateway.auth.allowTailscale: true`, Aurotrone can accept a
+over HTTPS. With `gateway.auth.allowTailscale: true`, Max can accept a
 verified Serve identity for Control UI authentication. The browser still needs
 device identity. Externally managed Serve routes are generic trusted-proxy
 ingress and do not inherit managed Serve authentication semantics.
@@ -113,7 +113,7 @@ not board storage.
 
 Further reading:
 
-- [Control UI](https://docs.aurotrone.ai/web/control-ui)
-- [Session Dashboards](https://docs.aurotrone.ai/web/dashboards)
-- [Tailscale](https://docs.aurotrone.ai/gateway/tailscale)
-- [MCP Apps](https://docs.aurotrone.ai/cli/mcp/apps) (MCP Apps sandbox listener)
+- [Control UI](https://docs.max.ai/web/control-ui)
+- [Session Dashboards](https://docs.max.ai/web/dashboards)
+- [Tailscale](https://docs.max.ai/gateway/tailscale)
+- [MCP Apps](https://docs.max.ai/cli/mcp/apps) (MCP Apps sandbox listener)

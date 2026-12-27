@@ -6,15 +6,15 @@ import nodeModule from "node:module";
 import path from "node:path";
 import { text } from "node:stream/consumers";
 import type { FetchLike } from "@modelcontextprotocol/client";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { OAuthCredential } from "./auth-profiles/types.js";
 
 const PLUGIN_ID = "mcp-proof-owner";
 const PROVIDER_ID = "mcp-proof-provider";
 const EXTERNAL_PROFILE = `${PROVIDER_ID}:external`;
 const STORED_PROFILE = `${PROVIDER_ID}:stored`;
-const OBSERVER_CHANNEL = "aurotrone.test.mcpAuthIntegrationObserver";
-type HookContext = { config?: AurotroneConfig; agentDir?: string };
+const OBSERVER_CHANNEL = "max.test.mcpAuthIntegrationObserver";
+type HookContext = { config?: MaxConfig; agentDir?: string };
 type ProviderEvent = { kind: string; owner: string };
 type ProviderObservation = ProviderEvent & { context?: HookContext };
 const providerEvents: ProviderEvent[] = [];
@@ -60,7 +60,7 @@ function writeProvider(root: string, owner: string, tokenUrl: string, enabled = 
   const credentialPath = path.join(root, `external-${owner}.txt`);
   fs.writeFileSync(credentialPath, "first");
   fs.writeFileSync(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
@@ -117,7 +117,7 @@ module.exports = {
 };
 `,
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: [PLUGIN_ID],
       load: { paths: [source] },
@@ -327,7 +327,7 @@ async function runExternalScenario(root: string): Promise<void> {
 
 async function runRefreshScenario(root: string): Promise<void> {
   authRuntimeEntered = true;
-  const { filterStringRecord } = await import("@aurotrone/normalization-core/record-coerce");
+  const { filterStringRecord } = await import("@max/normalization-core/record-coerce");
   const { saveAuthProfileStore } = await import("./auth-profiles/store-runtime.js");
   const { loadPersistedAuthProfileStore } = await import("./auth-profiles/persisted.js");
   const { resolveMcpBearerBundleConfig, withMcpAuthProfileBearer } =
@@ -582,12 +582,12 @@ async function main(): Promise<void> {
     try {
       if (authRuntimeEntered) {
         const { closeAuthProfileReadPool } = await import("./auth-profiles/sqlite.js");
-        const { closeAurotroneAgentDatabasesForTest } =
-          await import("../state/aurotrone-agent-db.js");
-        const { closeAurotroneStateDatabaseForTest } = await import("../state/aurotrone-state-db.js");
+        const { closeMaxAgentDatabasesForTest } =
+          await import("../state/max-agent-db.js");
+        const { closeMaxStateDatabaseForTest } = await import("../state/max-state-db.js");
         closeAuthProfileReadPool();
-        closeAurotroneAgentDatabasesForTest();
-        closeAurotroneStateDatabaseForTest();
+        closeMaxAgentDatabasesForTest();
+        closeMaxStateDatabaseForTest();
       }
     } finally {
       observer.unsubscribe(observe);

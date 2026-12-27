@@ -41,7 +41,7 @@ it.each([
         });
       } else {
         expect(payload?.text).toBe(
-          "The model provider rejected your API key. Check or replace the key Aurotrone uses.",
+          "The model provider rejected your API key. Check or replace the key Max uses.",
         );
         expect(payload?.presentation).toBeUndefined();
       }

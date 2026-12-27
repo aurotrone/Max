@@ -4,12 +4,12 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { vi } from "vitest";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { withRestoredMocks } from "../../test-utils/vitest-spies.js";
 import { retainSessionListForegroundWork } from "../session-projection-work.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -46,13 +46,13 @@ export const projectsHandlers: typeof registeredProjectsHandlers = {
 export async function initializeRepository(
   root: string,
   name = "registered",
-  originUrl = "https://github.com/aurotrone/aurotrone.git",
+  originUrl = "https://github.com/max/Max.git",
 ): Promise<string> {
   const repo = path.join(root, name);
   await fs.mkdir(repo, { recursive: true });
   await execFileAsync("git", ["init", "-b", "main", repo]);
-  await execFileAsync("git", ["-C", repo, "config", "user.name", "Aurotrone Tests"]);
-  await execFileAsync("git", ["-C", repo, "config", "user.email", "tests@aurotrone.invalid"]);
+  await execFileAsync("git", ["-C", repo, "config", "user.name", "Max Tests"]);
+  await execFileAsync("git", ["-C", repo, "config", "user.email", "tests@max.invalid"]);
   await execFileAsync("git", ["-C", repo, "remote", "add", "origin", originUrl]);
   await fs.writeFile(path.join(repo, "README.md"), "registered\n");
   await execFileAsync("git", ["-C", repo, "add", "README.md"]);
@@ -68,7 +68,7 @@ export async function invokeProjectMethod(
   profileId?: string,
   handlers = projectsHandlers,
   projection?: SessionRowProjection,
-  getConfig: () => AurotroneConfig = () => cfg as AurotroneConfig,
+  getConfig: () => MaxConfig = () => cfg as MaxConfig,
   lifetime: { signal?: AbortSignal; hasCurrentClientAuthority?: () => boolean } = {},
 ) {
   const capture: {
@@ -109,6 +109,6 @@ export async function invokeProjectMethod(
   }
 }
 
-export function withProjectState(run: (state: AurotroneTestState) => Promise<void>) {
-  return withAurotroneTestState({ layout: "state-only", prefix: "projects-rpc-" }, run);
+export function withProjectState(run: (state: MaxTestState) => Promise<void>) {
+  return withMaxTestState({ layout: "state-only", prefix: "projects-rpc-" }, run);
 }

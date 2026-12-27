@@ -21,7 +21,7 @@ import { createApplicationOverlays } from "./overlays.ts";
 await vi.hoisted(async () => {
   vi.resetModules();
   const { normalizeControlUiBuildInfo: normalize } = await import("../build-info-normalizers.ts");
-  vi.stubGlobal("AUROTRONE_CONTROL_UI_BUILD_INFO", normalize({ version: "1.0.0", buildId: "test" }));
+  vi.stubGlobal("MAX_CONTROL_UI_BUILD_INFO", normalize({ version: "1.0.0", buildId: "test" }));
 });
 vi.mock("../lib/toast.ts", () => ({ showToast: vi.fn() }));
 type Overlays = ReturnType<typeof createApplicationOverlays>;
@@ -93,9 +93,9 @@ describe("Control UI refresh nudge", () => {
     stubGatewayStoreTestGlobals();
     vi.stubGlobal("location", new URL(page));
     if (devProxy) {
-      vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
+      vi.stubGlobal("MAX_UI_DEV_GATEWAY", {
         gatewayUrl,
-        proxyPath: "/__aurotrone_dev_gateway__/fixture",
+        proxyPath: "/__max_dev_gateway__/fixture",
       });
     }
     const store = createGatewayStoreTestStore();
@@ -265,10 +265,10 @@ describe("application approval overlays", () => {
     { family: "exec", kind: "exec", request: { command: "echo approved" } },
     { family: "plugin", kind: "plugin", request: { title: "Plugin action" } },
     {
-      family: "aurotrone",
+      family: "max",
       kind: "system-agent",
       request: {
-        title: "Aurotrone change",
+        title: "Max change",
         description: "Set a test port",
         command: "Set a test port",
         proposalHash: "a".repeat(64),
@@ -642,7 +642,7 @@ describe("application approval overlays", () => {
     },
   );
 
-  it("resolves Aurotrone changes through unified human approval", async () => {
+  it("resolves Max changes through unified human approval", async () => {
     const request = successfulRequest();
     const { harness, overlays } = fixture(request);
 

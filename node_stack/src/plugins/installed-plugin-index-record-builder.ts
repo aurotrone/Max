@@ -1,6 +1,6 @@
 import path from "node:path";
-import { normalizeOptionalString as normalizeStringField } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString as normalizeStringField } from "@max/normalization-core/string-coerce";
+import { normalizeSortedUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { getPluginInstallRecordMapEntry } from "../config/plugin-install-record-map.js";
 import {
   isPluginCandidateInstallOwnerAmbiguous,
@@ -269,7 +269,7 @@ export function buildInstalledPluginIndexRecords(params: {
       contributions: buildContributionInfo(record),
       compat: collectPluginManifestCompatCodes(record),
     };
-    if (record.format && record.format !== "aurotrone") {
+    if (record.format && record.format !== "max") {
       indexRecord.format = record.format;
     }
     if (record.bundleFormat) {

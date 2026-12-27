@@ -8,7 +8,7 @@ title: "Doctor"
 sidebarTitle: "Doctor"
 ---
 
-`aurotrone doctor` is the repair and migration tool for Aurotrone. It fixes stale config/state, checks health, and provides actionable repair steps.
+`max doctor` is the repair and migration tool for Max. It fixes stale config/state, checks health, and provides actionable repair steps.
 
 This page is an index. Doctor is documented on seven pages, one per reader job.
 Open the page that matches your task.
@@ -113,5 +113,5 @@ still resolves. Each entry points at the page that now holds the content.
 
 - [Gateway runbook](/gateway)
 - [Gateway troubleshooting](/gateway/troubleshooting)
-- [`aurotrone status`](/cli/status) — local diagnosis and channel checks
+- [`max status`](/cli/status) — local diagnosis and channel checks
 - [Configuration reference](/gateway/configuration-reference) — core config keys, defaults, and links to subsystem references

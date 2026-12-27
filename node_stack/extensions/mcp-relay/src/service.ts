@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import type { GatewayControlUiIngressFactoryV2 } from "aurotrone/plugin-sdk/gateway-ingress";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { WebSocket, type RawData } from "aurotrone/plugin-sdk/websocket-runtime";
+import type { GatewayControlUiIngressFactoryV2 } from "max/plugin-sdk/gateway-ingress";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { WebSocket, type RawData } from "max/plugin-sdk/websocket-runtime";
 import { ownsGrant, relayPrincipalForDisplay, type RelayCaller } from "./caller.js";
 import type { GatewayRequest } from "./gateway-request.js";
 import {
@@ -75,7 +75,7 @@ export class RelayService {
     if (!options.controlUiIngress) {
       throw new RelayError(
         "unavailable",
-        "Update Aurotrone to enable principal-bound MCP and Control UI access.",
+        "Update Max to enable principal-bound MCP and Control UI access.",
       );
     }
     this.#ingress = options.controlUiIngress;
@@ -193,7 +193,7 @@ export class RelayService {
     if (!(await this.#options.state.revoke(grantId))) {
       throw new RelayError(
         "not_found",
-        "Grant not found. Run aurotrone mcp-relay grants and use a listed grant ID.",
+        "Grant not found. Run max mcp-relay grants and use a listed grant ID.",
       );
     }
     this.#ui?.revoke(grantId);
@@ -333,7 +333,7 @@ export class RelayService {
     if (!this.#ready || !this.#socket) {
       throw new RelayError(
         "unavailable",
-        "The relay is disconnected. Check aurotrone mcp-relay status, then try again.",
+        "The relay is disconnected. Check max mcp-relay status, then try again.",
       );
     }
   }
@@ -370,7 +370,7 @@ export class RelayService {
       if (!current()) {
         throw new RelayError(
           "unavailable",
-          "The relay disconnected. Check aurotrone mcp-relay status and try again.",
+          "The relay disconnected. Check max mcp-relay status and try again.",
         );
       }
     };
@@ -615,7 +615,7 @@ export class RelayService {
           reject(
             new RelayError(
               "timeout",
-              "The relay did not respond. Check aurotrone mcp-relay status before trying again.",
+              "The relay did not respond. Check max mcp-relay status before trying again.",
             ),
           );
         },
@@ -637,7 +637,7 @@ export class RelayService {
       pending.reject(
         new RelayError(
           "unavailable",
-          "The relay disconnected. Check aurotrone mcp-relay status and try again.",
+          "The relay disconnected. Check max mcp-relay status and try again.",
         ),
       );
     }
@@ -660,7 +660,7 @@ export class RelayService {
       if (typeof grantId !== "string" || !state.authorize(grantId, scheduler.now())) {
         throw new RelayError(
           "grant_revoked",
-          "This connection was revoked. Run aurotrone mcp-relay pair and connect again.",
+          "This connection was revoked. Run max mcp-relay pair and connect again.",
         );
       }
       const assertAuthority = () => {
@@ -717,7 +717,7 @@ export class RelayService {
     ) {
       throw new RelayError(
         "not_found",
-        "That pairing code is unknown, expired, or already used. Run aurotrone mcp-relay pair again.",
+        "That pairing code is unknown, expired, or already used. Run max mcp-relay pair again.",
       );
     }
     return {};

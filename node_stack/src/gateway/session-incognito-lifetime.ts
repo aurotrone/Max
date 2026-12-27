@@ -12,7 +12,7 @@ import type { InternalSessionEntry as SessionEntry } from "../config/sessions/ty
 import type { GatewayScheduler, GatewayScheduledJob } from "../infra/gateway-scheduler.js";
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
 import { resolveIncognitoSessionExpiresAt } from "../shared/incognito-session-key.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import type { GatewayPostReadySidecarHandle } from "./server-startup-sidecar-scheduler.js";
 
@@ -161,7 +161,7 @@ export function startIncognitoSessionLifetime(params: {
 }): GatewayPostReadySidecarHandle {
   const env = {
     ...(params.env ?? process.env),
-    AUROTRONE_STATE_DIR: resolveStateDir(params.env ?? process.env),
+    MAX_STATE_DIR: resolveStateDir(params.env ?? process.env),
   };
   const retained = new Map<MemoryOwner, GatewayPostReadySidecarHandle>();
   const stopping = new Set<Promise<void>>();
@@ -178,7 +178,7 @@ export function startIncognitoSessionLifetime(params: {
       .list()
       .filter(
         (owner) =>
-          owner.path === resolveIncognitoAurotroneAgentSqlitePath({ agentId: owner.agentId, env }),
+          owner.path === resolveIncognitoMaxAgentSqlitePath({ agentId: owner.agentId, env }),
       );
     for (const [owner, sidecar] of retained) {
       if (!owners.includes(owner)) {

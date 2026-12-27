@@ -1,19 +1,19 @@
 import { DatabaseSync } from "node:sqlite";
 import { vi } from "vitest";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
-import type { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
-import type { DomainScope } from "../state/aurotrone-state-worker-store.types.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
+import type { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
+import type { DomainScope } from "../state/max-state-worker-store.types.js";
 import { isSqliteLockError } from "./sqlite-error-diagnostics.js";
 import type { createSqliteWorkerOperationAdmission } from "./sqlite-worker-operation-admission.js";
 
 type Admit = Parameters<typeof createSqliteWorkerOperationAdmission>[0];
-type Run = typeof runAurotroneStateWorkerOperation;
-type CommandProbe = <Key extends keyof AurotroneStateWorkerOperations>(
-  command: { type: Key; input: AurotroneStateWorkerOperations[Key]["input"] },
+type Run = typeof runMaxStateWorkerOperation;
+type CommandProbe = <Key extends keyof MaxStateWorkerOperations>(
+  command: { type: Key; input: MaxStateWorkerOperations[Key]["input"] },
   options: Parameters<DomainScope["execute"]>[1],
   scope: DomainScope,
   context: Parameters<Run>[0],
-) => Promise<AurotroneStateWorkerOperations[Key]["output"]>;
+) => Promise<MaxStateWorkerOperations[Key]["output"]>;
 
 export const sqliteWorkerOwnerProbe = {
   writerLock(path: string) {
@@ -55,12 +55,12 @@ export const sqliteWorkerOwnerProbe = {
   },
 
   command(
-    module: { runAurotroneStateWorkerOperation: Run },
+    module: { runMaxStateWorkerOperation: Run },
     intercept: CommandProbe,
     options: { once?: boolean; original?: Run } = {},
   ) {
-    const run = options.original ?? module.runAurotroneStateWorkerOperation;
-    const spy = vi.spyOn(module, "runAurotroneStateWorkerOperation");
+    const run = options.original ?? module.runMaxStateWorkerOperation;
+    const spy = vi.spyOn(module, "runMaxStateWorkerOperation");
     return spy[options.once ? "mockImplementationOnce" : "mockImplementation"](
       (context, operation, runOptions) =>
         run(

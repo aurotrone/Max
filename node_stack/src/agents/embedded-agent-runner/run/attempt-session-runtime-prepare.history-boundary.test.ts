@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
 import { resolveConversationCapabilityProfile } from "../../conversation-capability-profile.js";
@@ -42,7 +42,7 @@ const sessionIds = new Set<string>();
 afterEach(() => clearEmbeddedSessionPromptStates([...sessionIds]));
 
 const isCheckpoint = (entry: SessionEntry) =>
-  entry.type === "custom" && entry.customType === "aurotrone.system-prompt";
+  entry.type === "custom" && entry.customType === "max.system-prompt";
 const hasCompaction = (manager: SessionManager) =>
   manager.getBranch().some((entry) => entry.type === "compaction");
 

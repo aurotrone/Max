@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthToken } from "../gateway/auth-token-resolution.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { resolveDefaultSecretProviderAlias } from "../secrets/ref-contract.js";
 
 export async function preserveGatewayAuthTokenForService(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   token: string;
   assertCurrent?: () => void;
@@ -41,8 +41,8 @@ export async function preserveGatewayAuthTokenForService(params: {
   }
   const { stat } = await import("node:fs/promises");
   const { randomUUID } = await import("node:crypto");
-  const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
-  const databasePath = resolveAurotroneStateSqlitePath(params.env);
+  const { resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js");
+  const databasePath = resolveMaxStateSqlitePath(params.env);
   const existing = await stat(databasePath).catch(ignoreMissingPath);
   let backupPath: string | undefined;
   if (existing) {
@@ -55,7 +55,7 @@ export async function preserveGatewayAuthTokenForService(params: {
     }));
   }
   const id = await writeSecretStoreEntryForConfigRef({
-    baseName: "AUROTRONE_GATEWAY_TOKEN",
+    baseName: "MAX_GATEWAY_TOKEN",
     value: params.token,
     updatedBy: "doctor",
     database,
@@ -65,7 +65,7 @@ export async function preserveGatewayAuthTokenForService(params: {
 }
 
 export async function resolveGatewayAuthTokenForService(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   options: { allowExecSecretRefs?: boolean } = {},
 ): Promise<{ token?: string; unavailableReason?: string }> {

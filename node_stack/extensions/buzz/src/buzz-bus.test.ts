@@ -1,5 +1,5 @@
 import { compareEvents, nip19, type Event } from "nostr-tools";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("nostr-tools", async (importOriginal) => {
@@ -36,7 +36,7 @@ const {
 
 const BUZZ_RICH_MESSAGE_KIND = 40_002;
 const ROOM_TAG = ["h", CHANNEL_ID];
-const REPO_TAG = ["repo", "https://github.com/aurotrone/aurotrone"];
+const REPO_TAG = ["repo", "https://github.com/max/Max"];
 
 beforeEach(() => {
   relayMocks.auth.mockResolvedValue("ok");
@@ -236,7 +236,7 @@ describe("Buzz profile lifecycle", () => {
       const onMessage = vi.fn(async () => await dispatchCleanup.promise);
       const onProfileResult = vi.fn();
       const bus = await startTestBus({
-        profileName: "Aurotrone",
+        profileName: "Max",
         onMessage,
         onProfilePublished: onProfileResult,
         onProfileError: onProfileResult,

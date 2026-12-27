@@ -1,4 +1,4 @@
-import type { DiscordGuildEntry, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DiscordGuildEntry, MaxConfig } from "max/plugin-sdk/config-contracts";
 import { inspectDiscordAccount } from "./account-inspect.js";
 import { listDiscordAccountIds } from "./accounts.js";
 import { DISCORD_DIRECTORY_LOOKUP_TIMEOUT_MS } from "./api.js";
@@ -12,7 +12,7 @@ type GuildScope = {
   path: string;
 };
 
-export function namedGuildRules(cfg: AurotroneConfig): GuildScope[] {
+export function namedGuildRules(cfg: MaxConfig): GuildScope[] {
   const discord = cfg.channels?.discord;
   const rules: GuildScope[] = [];
   const add = (guilds: Record<string, DiscordGuildEntry> | undefined, accountKey?: string) => {
@@ -49,7 +49,7 @@ export function guildIdGuidance(path: string, doctorFixCommand: string): string 
 }
 
 export async function collectDiscordGuildCollisionWarnings(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ) {
   const rules = namedGuildRules(cfg);
@@ -73,7 +73,7 @@ export async function collectDiscordGuildCollisionWarnings(
       if (!account.token) {
         throw new Error("Discord token unavailable");
       }
-      const { createNonExitingRuntime } = await import("aurotrone/plugin-sdk/runtime-env");
+      const { createNonExitingRuntime } = await import("max/plugin-sdk/runtime-env");
       const { resolveDiscordRestFetch } = await import("./monitor/rest-fetch.js");
       guilds = await listGuilds(
         account.token,

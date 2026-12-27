@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MessageActionResult } from "../../infra/outbound/message-action-contracts.js";
 import {
   resolveOutboundSessionRoute,
@@ -11,9 +11,9 @@ import {
 import { buildChannelOutboundSessionRoute } from "../../plugin-sdk/thread-aware-outbound-session-route.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { finalizeAgentToolAvailability } from "../agent-tool-availability.js";
 import type { AgentToolGatewayRequestCaller } from "./in-process-gateway.js";
@@ -42,7 +42,7 @@ const config = {
   agents: { ownership: "explicit", entries: { main: {} } },
   session: { mainKey: "main", scope: "per-sender" },
   tools: { sessions: { visibility: "all" } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 type GatewayRequest = Parameters<AgentToolGatewayRequestCaller>[0];
 
@@ -115,7 +115,7 @@ function postedResult(
 }
 
 describe("message send with run", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let targetSessionKey: string;
   const callGateway = vi.fn().mockImplementation(async (request: GatewayRequest) => {
     if (request.method === "sessions.resolve") {
@@ -192,7 +192,7 @@ describe("message send with run", () => {
   const executeRun = async (
     opts: {
       sessionsSendCallable?: boolean;
-      sessionsSendConfig?: AurotroneConfig;
+      sessionsSendConfig?: MaxConfig;
       signal?: AbortSignal;
     } = {},
   ) => {
@@ -219,7 +219,7 @@ describe("message send with run", () => {
 
   beforeEach(async () => {
     mocks.dispatch.mockReset();
-    state = await createAurotroneTestState({ scenario: "minimal" });
+    state = await createMaxTestState({ scenario: "minimal" });
     setRuntimeConfigSnapshot(config);
     setActivePluginRegistry(exactSlackRegistry());
     callGateway.mockClear();
@@ -272,7 +272,7 @@ describe("message send with run", () => {
         dmScope: "per-peer",
         identityLinks: { alex: ["slack:U1", "telegram:42"] },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await replaceSessionEntry(
       { agentId: "main", sessionKey: "agent:main:direct:alex" },
       { sessionId: "linked-session", updatedAt: Date.now() },
@@ -285,7 +285,7 @@ describe("message send with run", () => {
         dmScope: "per-account-channel-peer",
         identityLinks: { u1: ["slack:U1", "slack:U2"] },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await replaceSessionEntry(
       { agentId: "main", sessionKey: "agent:main:slack:default:direct:u1" },
       { sessionId: "canonical-session", updatedAt: Date.now() },
@@ -295,7 +295,7 @@ describe("message send with run", () => {
 
   it("refuses a direct chat whose session other accounts share", async () => {
     const scoped = (dmScope: "per-channel-peer" | "per-account-channel-peer") =>
-      ({ ...config, session: { ...config.session, dmScope } }) satisfies AurotroneConfig;
+      ({ ...config, session: { ...config.session, dmScope } }) satisfies MaxConfig;
     for (const sessionKey of ["agent:main:slack:direct:u1", "agent:main:slack:default:direct:u1"]) {
       await replaceSessionEntry(
         { agentId: "main", sessionKey },

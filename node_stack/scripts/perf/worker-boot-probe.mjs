@@ -16,7 +16,7 @@ process.stderr.write = (chunk, ...args) => {
   return stderrWrite(chunk, ...args);
 };
 const paths = {};
-const workspace = process.env.AUROTRONE_BOOT_WORKSPACE;
+const workspace = process.env.MAX_BOOT_WORKSPACE;
 for (const [prefix, api] of Object.entries({ fs, promises: fsp })) {
   for (const name of [
     "access",
@@ -62,7 +62,7 @@ for (const [prefix, api] of Object.entries({ fs, promises: fsp })) {
 syncBuiltinESMExports();
 process.once("exit", () =>
   write(
-    process.env.AUROTRONE_BOOT_FS_COUNTS,
+    process.env.MAX_BOOT_FS_COUNTS,
     JSON.stringify({
       counts,
       phaseCounts,

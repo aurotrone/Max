@@ -7,15 +7,15 @@ title: "Firecrawl plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Adds agent-callable tools. Adds web fetch provider support. Adds web search provider support.
 
 ## Distribution
 
-- Package: `@aurotrone/firecrawl-plugin`
-- Install route: npm or AuroHub: `@aurotrone/firecrawl-plugin`
+- Package: `@max/firecrawl-plugin`
+- Install route: npm or AuroHub: `@max/firecrawl-plugin`
 
 ## Surface
 

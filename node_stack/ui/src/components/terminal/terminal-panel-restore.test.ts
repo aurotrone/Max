@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
-import type { TerminalAttachResult } from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { TerminalAttachResult } from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.ts";
 import { refreshControlUiServiceWorker } from "../../app/sw-refresh.runtime.ts";
@@ -25,15 +25,15 @@ import {
   terminalOpenResult,
   type CreateGhosttyTerminalMock,
 } from "./terminal-panel.test-support.ts";
-import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
+import type { MaxTerminalPanel } from "./terminal-panel.ts";
 vi.mock("../../app/sw-refresh.runtime.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../app/sw-refresh.runtime.ts")>()),
   refreshControlUiServiceWorker: vi.fn(async () => false),
 }));
-const STORAGE_KEY = "aurotrone.terminal.sessions.v1";
+const STORAGE_KEY = "max.terminal.sessions.v1";
 const createTerminal: CreateGhosttyTerminalMock = vi.fn();
 const PANEL_TAG = defineTestTerminalPanelElement(createTerminal);
-const mounted: AurotroneTerminalPanel[] = [];
+const mounted: MaxTerminalPanel[] = [];
 const terminals: ReturnType<typeof createTerminalController>[] = [];
 const releaseResponses: Array<() => void> = [];
 let verifyDisposal = false;
@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 function mountPanel(
   client: TerminalGatewayClient,
-  props: Partial<AurotroneTerminalPanel> = {},
+  props: Partial<MaxTerminalPanel> = {},
   open = true,
 ) {
   const panel = mount(PANEL_TAG, { client, available: true, ...props }, open);
@@ -82,7 +82,7 @@ function attachResult(sessionId: string, buffer = "ready") {
 }
 const savedIds = () => JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]") as string[];
 
-function updatePanel(panel: AurotroneTerminalPanel, props: Partial<AurotroneTerminalPanel>) {
+function updatePanel(panel: MaxTerminalPanel, props: Partial<MaxTerminalPanel>) {
   Object.assign(panel, props);
   return panel.updateComplete;
 }
@@ -307,7 +307,7 @@ describe("restore", () => {
       const panel = mountPanel(gateway.client);
       const first = await waitForAttach(gateway, 0, signal);
       window.dispatchEvent(
-        new CustomEvent("aurotrone:terminal-toggle", {
+        new CustomEvent("max:terminal-toggle", {
           detail: { open: true, terminalSessionId: "session-b" },
         }),
       );
@@ -493,7 +493,7 @@ describe("pending cancellation", () => {
       await vi.dynamicImportSettled();
       if (!page) {
         window.dispatchEvent(
-          new CustomEvent("aurotrone:terminal-toggle", {
+          new CustomEvent("max:terminal-toggle", {
             detail: {
               open: true,
               ...(kind === "attach" ? { terminalSessionId: "pending-session" } : {}),
@@ -588,7 +588,7 @@ describe("pending cancellation", () => {
       await waitForFast(() => expect(openCount).toBe(pendingOpenIndex));
       if (transition === "queued attach") {
         window.dispatchEvent(
-          new CustomEvent("aurotrone:terminal-toggle", {
+          new CustomEvent("max:terminal-toggle", {
             detail: { open: true, terminalSessionId: "queued-session" },
           }),
         );
@@ -613,7 +613,7 @@ describe("pending cancellation", () => {
         { sessionId: transition === "reconnect" ? "healthy" : "queued-session" },
       ]);
       expect(panel.querySelector(".tp-error")).toBeNull();
-      expect(JSON.parse(sessionStorage.getItem("aurotrone.terminal.sessions.v1") ?? "[]")).toEqual(
+      expect(JSON.parse(sessionStorage.getItem("max.terminal.sessions.v1") ?? "[]")).toEqual(
         transition === "reconnect"
           ? ["healthy"]
           : healthy

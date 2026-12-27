@@ -13,7 +13,7 @@ import { extractChangelogSection } from "../../scripts/lib/mobile-changelog.ts";
 import { installIosFixtureCleanup, writeIosFixture } from "./ios-version.test-support.ts";
 
 installIosFixtureCleanup();
-const unreleased = "# Aurotrone iOS Changelog\n\n## Unreleased\n\n";
+const unreleased = "# Max iOS Changelog\n\n## Unreleased\n\n";
 const fixture = (packageVersion: string) => writeIosFixture({ packageVersion, changelog: "" });
 const release = (releaseVersion: string, appStoreRevision?: number) =>
   resolveIosVersion(".", { releaseVersion, appStoreRevision });
@@ -86,7 +86,7 @@ describe("release note extraction", () => {
   it("extracts markdown bodies without the version heading", () => {
     expect(
       extractChangelogSection(
-        `# Aurotrone iOS Changelog\n\n## 2026.4.6 - 2026-04-06\n\nLine one.\n\n## 2026.4.5\n`,
+        `# Max iOS Changelog\n\n## 2026.4.6 - 2026-04-06\n\nLine one.\n\n## 2026.4.5\n`,
         "2026.4.6",
       ),
     ).toBe("Line one.");

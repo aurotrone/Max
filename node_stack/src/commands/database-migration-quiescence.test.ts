@@ -87,7 +87,7 @@ function prepared(extra = {}) {
 }
 function run<T>(callback: (scope: GatewayMigrationQuiescenceScope) => Promise<T>) {
   return withGatewayMigrationQuiescence({
-    env: { AUROTRONE_STATE_DIR: directory, AUROTRONE_GATEWAY_URL: "ws://unselected.invalid" },
+    env: { MAX_STATE_DIR: directory, MAX_GATEWAY_URL: "ws://unselected.invalid" },
     signal: outer.signal,
     assertCurrent() {},
     requestId,
@@ -103,7 +103,7 @@ beforeEach(() => {
   mocks.workerUrl = undefined;
   directory = fs.mkdtempSync(path.join(os.tmpdir(), "migration-quiescence-"));
   ownerPath = path.join(directory, "owner.lock");
-  const configPath = path.join(directory, "aurotrone.json");
+  const configPath = path.join(directory, "max.json");
   fs.writeFileSync(configPath, "{}");
   fs.writeFileSync(ownerPath, JSON.stringify({ ...owner, configPath, stateDir: directory }));
   mocks.paths.mockReturnValue({

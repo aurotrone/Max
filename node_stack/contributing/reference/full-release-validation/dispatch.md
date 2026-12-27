@@ -133,7 +133,7 @@ Q="<full-tooling-sha>"
 Q_REF="release-publish/${Q:0:12}-<decimal-id>"
 DIST_TAG=beta
 RELEASE_CANDIDATE_BRANCH=""
-REPO=repos/aurotrone/aurotrone
+REPO=repos/max/Max
 
 [[ "$C" =~ ^[0-9a-f]{40}$ && "$Q" =~ ^[0-9a-f]{40}$ &&
    "$Q_REF" =~ ^release-publish/${Q:0:12}-[1-9][0-9]*$ &&
@@ -142,7 +142,7 @@ REPO=repos/aurotrone/aurotrone
   exit 1
 }
 gh api --method POST -H "X-GitHub-Api-Version: 2026-03-10" \
-  "$REPO/actions/workflows/aurotrone-npm-release.yml/dispatches" \
+  "$REPO/actions/workflows/max-npm-release.yml/dispatches" \
   -f "ref=$Q_REF" -f "inputs[tag]=$C" -F 'inputs[preflight_only]=true' \
   -f "inputs[npm_dist_tag]=$DIST_TAG" \
   -f "inputs[release_candidate_branch]=$RELEASE_CANDIDATE_BRANCH" \
@@ -155,18 +155,18 @@ in Actions before retrying. Inspect the exact attempt (initially `1`):
 ```bash
 RUN="<npm-producer-run-id>"
 ATTEMPT=1
-API="repos/aurotrone/aurotrone/actions/runs/$RUN/attempts/$ATTEMPT"
+API="repos/max/Max/actions/runs/$RUN/attempts/$ATTEMPT"
 gh api "$API" --jq '{path, event, display_title, head_branch, head_sha, run_attempt, status, conclusion,
-  preflight: [.referenced_workflows[]? | select(.path | contains("/aurotrone-npm-preflight.yml@"))]}'
+  preflight: [.referenced_workflows[]? | select(.path | contains("/max-npm-preflight.yml@"))]}'
 gh api --paginate "$API/jobs?per_page=100" --jq '
   .jobs[] | select(.name | endswith(" / Check npm release source") or
                           endswith(" / Prepare publishable npm package")) |
   [.name, .run_attempt, .head_sha, .status, .conclusion, .html_url] | @tsv'
 ```
 
-For standalone, match `aurotrone-npm-release.yml`, the `[C] preflight parent=manual/1`
+For standalone, match `max-npm-release.yml`, the `[C] preflight parent=manual/1`
 title, and Q's ref and SHA. For FRV, match `full-release-artifacts.yml` and the
-admitted child. Both callers must show Aurotrone's reusable `aurotrone-npm-preflight.yml`
+admitted child. Both callers must show Max's reusable `max-npm-preflight.yml`
 at Q. Record hosted source and package build success once **both** jobs show the
 expected attempt, Q, and `completed / success`.
 With older candidates, the current workflow runs the full source check in
@@ -250,7 +250,7 @@ still qualify normally, but it will not be eligible for the
 If that procedure is needed, select and verify the exact publication source
 before admission; it cannot be added to an existing run.
 
-The helper obtains P admission through `aurotrone-release-prepare.yml`, then
+The helper obtains P admission through `max-release-prepare.yml`, then
 creates immutable `release-ci/*` at Q. Never create it or assemble admission
 manually. `--dry-run` previews the tuple, not hosted admission or success.
 
@@ -271,7 +271,7 @@ manually. `--dry-run` previews the tuple, not hosted admission or success.
 | Failed plan-cache restoration | FRV `43743742888`, attempt `2`                                                          |
 | Hosted-controls fix           | `d7ee885db8f7b831761ef8be7676fc9d0b6e6ad6`                                              |
 | Source admission              | `npm-stable-v1`; stable/all-group with soak                                             |
-| Primary baseline              | `aurotrone@2026.11.3`                                                                    |
+| Primary baseline              | `max@2026.11.3`                                                                    |
 | Survivors                     | `2026.11.2`, `2026.11.3`, `2026.6.34`, `2026.9.37`; `all-scenarios` / `reported-issues` |
 
 The fix proves neither deployable P/Q nor child eligibility. Keep C frozen;

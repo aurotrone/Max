@@ -1,4 +1,4 @@
-name: aurotrone-codeql-mcp-process-runtime-boundary-critical-quality
+name: max-codeql-mcp-process-runtime-boundary-critical-quality
 
 disable-default-queries: true
 

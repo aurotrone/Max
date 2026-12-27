@@ -38,7 +38,7 @@ import { sourceFact } from "./full-release-validation-state.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const emptyWaiverSource = JSON.stringify({
-  schema: "aurotrone.release-validation-waivers/v1",
+  schema: "max.release-validation-waivers/v1",
   waivers: [],
 });
 
@@ -142,9 +142,9 @@ function controllerClient(
 }
 
 async function withFastPolling<T>(run: () => Promise<T>, reconcileTimeoutMs?: string) {
-  vi.stubEnv("AUROTRONE_FRV_POLL_MS", "1");
+  vi.stubEnv("MAX_FRV_POLL_MS", "1");
   if (reconcileTimeoutMs) {
-    vi.stubEnv("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", reconcileTimeoutMs);
+    vi.stubEnv("MAX_FRV_RECONCILE_TIMEOUT_MS", reconcileTimeoutMs);
   }
   try {
     return await run();
@@ -889,9 +889,9 @@ describe("FRV continuation preflight", () => {
   );
 
   it("explains the failed CI workload and required gate without admitting a narrow retry", () => {
-    const jobs = [job("checks-ui (3/3)", "failure"), job("aurotrone/ci-gate", "failure")];
+    const jobs = [job("checks-ui (3/3)", "failure"), job("max/ci-gate", "failure")];
     expect(() => planReleaseChildRerun({ childKey: "normalCi", jobs })).toThrow(
-      /1 primary failure: checks-ui \(3\/3\) -> aurotrone\/ci-gate must be recomputed.*refusing a multi-job rerun.*fresh all-group FRV/,
+      /1 primary failure: checks-ui \(3\/3\) -> max\/ci-gate must be recomputed.*refusing a multi-job rerun.*fresh all-group FRV/,
     );
     expect(() =>
       planReleaseChildRerun({
@@ -1566,7 +1566,7 @@ describe("FRV same-parent recovery", () => {
             expect(sha).toBe(currentPlan.workflowSha);
             expect(sourcePath).toBe("scripts/lib/release-validation-waivers.json");
             return JSON.stringify({
-              schema: "aurotrone.release-validation-waivers/v1",
+              schema: "max.release-validation-waivers/v1",
               waivers: granted ? [grant] : [],
             });
           },
@@ -1811,12 +1811,12 @@ describe("FRV same-parent recovery", () => {
         expect.arrayContaining([
           expect.stringContaining("normalCi run 101 attempt 1 completed failure"),
           expect.stringContaining(
-            "normalCi run 101 attempt 2 started https://github.com/aurotrone/aurotrone/actions/runs/101/attempts/2",
+            "normalCi run 101 attempt 2 started https://github.com/max/Max/actions/runs/101/attempts/2",
           ),
           expect.stringContaining("waiting for normalCi run 101 attempt 2 in_progress"),
           expect.stringContaining("waiting for parent 77 attempt 1 in_progress"),
           expect.stringContaining(
-            "parent 77 attempt 2 started https://github.com/aurotrone/aurotrone/actions/runs/77/attempts/2",
+            "parent 77 attempt 2 started https://github.com/max/Max/actions/runs/77/attempts/2",
           ),
           expect.stringContaining("parent 77 attempt 2 completed success"),
         ]),
@@ -2281,8 +2281,8 @@ describe("FRV same-parent recovery", () => {
         getReleaseEvidenceClient: preflightMethods([], () => ({})).getReleaseEvidenceClient,
       };
       vi.useFakeTimers();
-      vi.stubEnv("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", "100");
-      vi.stubEnv("AUROTRONE_FRV_POLL_MS", "50");
+      vi.stubEnv("MAX_FRV_RECONCILE_TIMEOUT_MS", "100");
+      vi.stubEnv("MAX_FRV_POLL_MS", "50");
       try {
         const inspection = inspectContinuation(plan([selected]), client);
         const result =
@@ -2322,7 +2322,7 @@ describe("FRV same-parent recovery", () => {
         attempt === 2 ? [job("test", "failure"), job("test", "failure")] : [job("test")],
     };
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_FRV_RECONCILE_TIMEOUT_MS", "10");
+    vi.stubEnv("MAX_FRV_RECONCILE_TIMEOUT_MS", "10");
     try {
       const operationDeadline = Date.now() + 5;
       const result = expect(
@@ -3401,7 +3401,7 @@ describe("FRV watch", () => {
             expect(sha).toBe(immutable.workflowSha);
             expect(sourcePath).toBe("scripts/lib/release-validation-waivers.json");
             return JSON.stringify({
-              schema: "aurotrone.release-validation-waivers/v1",
+              schema: "max.release-validation-waivers/v1",
               waivers: ["waived", "wrong-version waiver"].includes(kind)
                 ? [
                     {

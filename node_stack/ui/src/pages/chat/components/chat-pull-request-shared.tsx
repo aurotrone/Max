@@ -105,11 +105,11 @@ export function StatusWarning(props: {
       <Show
         when={props.text}
         fallback={
-          <aurotrone-tooltip content={message()}>
+          <max-tooltip content={message()}>
             <span class="chat-pr__warning" role="img" aria-label={message()}>
               <Icon name="alertTriangle" />
             </span>
-          </aurotrone-tooltip>
+          </max-tooltip>
         }
       >
         <span class="chat-pr__stale">

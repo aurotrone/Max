@@ -5,12 +5,12 @@ import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.j
 import * as configModule from "../config/config.js";
 import { readConfigFileSnapshot, transformConfigFile } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { beginGatewayBootLifecycle } from "../infra/gateway-boot-lifecycle.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { UpdateRequesterRevokedError } from "../infra/update-requester-authority.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -36,7 +36,7 @@ const discordEntry = {
 describe("doctor config persistence", () => {
   afterEach(() => {
     noteMock.mockClear();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   });
 
   it.each([
@@ -114,7 +114,7 @@ describe("doctor config persistence", () => {
     "refuses retired $name inputs before include repair or backup recovery",
     async ({ name, channels, fields }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           channels: { $include: "./channels.json" },
           gateway: { mode: "local" },
           plugins: { enabled: false },
@@ -136,7 +136,7 @@ describe("doctor config persistence", () => {
         expect(failure).toHaveProperty(
           "message",
           expect.stringContaining(
-            `Install Aurotrone ${name === "Discord" ? "2026.9.7" : "2026.9.5"}`,
+            `Install Max ${name === "Discord" ? "2026.9.7" : "2026.9.5"}`,
           ),
         );
         for (const field of fields) {
@@ -175,7 +175,7 @@ describe("doctor config persistence", () => {
     },
   ])("keeps canonical $name settings eligible for Doctor", async ({ channels }) => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         channels,
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -189,8 +189,8 @@ describe("doctor config persistence", () => {
     "publishes Teams webhook completion after included settings (%s)",
     async (scenario) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined }, async () => {
-          const configPath = await writeAurotroneConfig(home, {
+        await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: undefined }, async () => {
+          const configPath = await writeMaxConfig(home, {
             agents: { entries: { main: {} } },
             channels: { msteams: { $include: "./teams.json" } },
             gateway: { mode: "local" },
@@ -270,9 +270,9 @@ describe("doctor config persistence", () => {
     async ({ config, key }) => {
       await withDoctorConfigPreflightHome(async (home) => {
         await withEnvAsync(
-          { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+          { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_UPDATE_IN_PROGRESS: "1" },
           async () => {
-            const configPath = await writeAurotroneConfig(home, {
+            const configPath = await writeMaxConfig(home, {
               channels: { $include: "./channels.json" },
               gateway: { mode: "local" },
               plugins: { enabled: false },
@@ -286,7 +286,7 @@ describe("doctor config persistence", () => {
 
             const preparing = prepareDoctorContext(configPath);
             await expect(preparing).rejects.toThrow(key);
-            await expect(preparing).rejects.toThrow("Install Aurotrone 2026.9.5");
+            await expect(preparing).rejects.toThrow("Install Max 2026.9.5");
             await expect(fs.readFile(configPath, "utf8")).resolves.toBe(rootRaw);
             await expect(fs.readFile(includePath, "utf8")).resolves.toBe(includeRaw);
             await expect(fs.readFile(`${configPath}.bak`, "utf8")).resolves.toBe(backupRaw);
@@ -299,9 +299,9 @@ describe("doctor config persistence", () => {
   it("preserves browser references across authorized successive writes and environment rotation", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync(
-        { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", BROWSER_BIN: "/opt/example/browser-planning" },
+        { MAX_DISABLE_BUNDLED_PLUGINS: "1", BROWSER_BIN: "/opt/example/browser-planning" },
         async () => {
-          const configPath = await writeAurotroneConfig(home, {
+          const configPath = await writeMaxConfig(home, {
             agents: { entries: { main: {} } },
             browser: { $include: "./browser.json" },
             messages: { queue: { allowCollaborativeSteering: true } },
@@ -389,8 +389,8 @@ describe("doctor config persistence", () => {
     "migrates a published $shape config without flattening includes (authority=$authority)",
     async ({ shape, authority }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-          const configPath = await writeAurotroneConfig(home, {
+        await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+          const configPath = await writeMaxConfig(home, {
             agents: { $include: "./agents.json5" },
             messages: { queue: { allowCollaborativeSteering: true } },
             gateway: { mode: "local" },
@@ -523,8 +523,8 @@ describe("doctor config persistence", () => {
     "writes a nested agent repair to its fragment and preserves both ancestor files (authority=$authority, refusal=$refusal)",
     async ({ authority, refusal }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-          const configPath = await writeAurotroneConfig(home, {
+        await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+          const configPath = await writeMaxConfig(home, {
             agents: { entries: { main: { $include: "./config/main-parent.json5" } } },
             messages: { queue: { allowCollaborativeSteering: true } },
             gateway: { mode: "local" },
@@ -592,8 +592,8 @@ describe("doctor config persistence", () => {
 
   it("creates a missing config using its recorded missing-file revision", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeAurotroneConfig(home, {});
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        const configPath = await writeMaxConfig(home, {});
         await fs.unlink(configPath);
         await using ctx = await prepareDoctorContext(configPath);
         expect(ctx.configResult.referenceSource).toBeUndefined();
@@ -618,9 +618,9 @@ describe("doctor config persistence", () => {
     "reports the %s refusal without publishing repairs or changing files",
     async (refusal) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
           const included = refusal === "include-ownership";
-          const configPath = await writeAurotroneConfig(
+          const configPath = await writeMaxConfig(
             home,
             included
               ? {

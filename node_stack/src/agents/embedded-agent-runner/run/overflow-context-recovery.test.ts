@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import { makeUserMessage } from "../../../../test/helpers/user-message.js";
 import type { SessionTranscriptRuntimeTarget } from "../../../config/sessions/session-accessor.types.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../../context-engine/host-compat.js";
 import { buildContextEngineRuntimeSettings } from "../../../context-engine/runtime-settings.js";
 import type { ContextEngine } from "../../../context-engine/types.js";
 import { getAgentRunLifecycleGeneration } from "../../../infra/agent-run-registry.js";
@@ -99,12 +99,12 @@ async function withRecovery(
         model: "fixture-model",
         authProfileIdSource: "auto",
       },
-      harnessRuntime: "aurotrone",
+      harnessRuntime: "max",
       thinkLevel: "off",
       resolveContextEnginePluginId: () => undefined,
       buildRuntimeSettings: ({ tokenBudget, degradedReason }) =>
         buildContextEngineRuntimeSettings({
-          contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+          contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
           promptTokenBudget: tokenBudget,
           degradedReason,
         }),

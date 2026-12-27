@@ -1,4 +1,4 @@
-import { trySafeFileURLToPath } from "@aurotrone/fs-safe/advanced";
+import { trySafeFileURLToPath } from "@max/fs-safe/advanced";
 import { splitMediaFromOutput } from "../../media/parse.js";
 import {
   parseInlineDirectives,

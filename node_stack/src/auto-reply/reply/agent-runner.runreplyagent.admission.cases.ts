@@ -13,9 +13,9 @@ import {
 } from "../../sessions/session-controller.js";
 import { captureSessionControllerSettlement } from "../../sessions/session-controller.lifecycle.js";
 import * as controllerMailbox from "../../sessions/session-controller.mailbox.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import type { TemplateContext } from "../templating.js";
 import type { ReplyPayload } from "../types.js";
 import type { InternalGetReplyOptions } from "./get-reply.types.js";
@@ -180,10 +180,10 @@ export function registerReplyAdmissionCases({
       const fixture: Awaited<ReturnType<AdmissionFixture["makeSessionFixture"]>> =
         storage === "incognito"
           ? await (async () => {
-              const state = await createAurotroneTestState({ label: "reply-admission-incognito" });
+              const state = await createMaxTestState({ label: "reply-admission-incognito" });
               onTestFinished(() => state.cleanup());
               await captureRuntimeConfigAsyncReader()();
-              const storePath = resolveIncognitoAurotroneAgentSqlitePath({
+              const storePath = resolveIncognitoMaxAgentSqlitePath({
                 agentId: "main",
                 env: state.env,
               });

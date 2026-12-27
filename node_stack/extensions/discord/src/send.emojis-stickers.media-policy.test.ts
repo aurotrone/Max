@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { uploadEmojiDiscord, uploadStickerDiscord } from "./send.emojis-stickers.js";
 import { makeDiscordRest, requestBody, type MockCallSource } from "./send.test-harness.js";
@@ -11,7 +11,7 @@ const PNG_BYTES = Buffer.from(
   "base64",
 );
 
-const cfg = { channels: { discord: { token: "tok" } } } as AurotroneConfig;
+const cfg = { channels: { discord: { token: "tok" } } } as MaxConfig;
 
 describe("guild asset uploads enforce the sender-scoped media policy", () => {
   let tmpDir: string;
@@ -30,7 +30,7 @@ describe("guild asset uploads enforce the sender-scoped media policy", () => {
   const sticker = (mediaUrl: string) => ({ ...asset(mediaUrl), description: "sticker", tags: "x" });
 
   beforeAll(async () => {
-    const defaultRoot = resolvePreferredAurotroneTmpDir();
+    const defaultRoot = resolvePreferredMaxTmpDir();
     await fs.mkdir(defaultRoot, { recursive: true });
     tmpDir = await fs.realpath(await fs.mkdtemp(path.join(defaultRoot, "discord-media-policy-")));
     senderRoot = path.join(tmpDir, "sender-workspace");

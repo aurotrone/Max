@@ -1,8 +1,8 @@
-import { AGENT_MODEL_CONFIG_KEYS } from "@aurotrone/model-catalog-core/configured-model-refs";
+import { AGENT_MODEL_CONFIG_KEYS } from "@max/model-catalog-core/configured-model-refs";
 import {
   normalizeConfiguredProviderCatalogModelId,
   type ManifestModelIdNormalizationProvider,
-} from "@aurotrone/model-catalog-core/provider-model-id-normalization";
+} from "@max/model-catalog-core/provider-model-id-normalization";
 import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
 import { isRecord } from "../utils.js";
 import {
@@ -11,7 +11,7 @@ import {
   normalizeAgentModelSelectionForConfig,
   toAgentModelListLike,
 } from "./model-input.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const MEDIA_MODEL_KEYS = ["image", "video", "music"] as const;
 
@@ -203,21 +203,21 @@ function normalizeProviderCatalogs(
 }
 
 export function normalizeSubmittedConfigModelRefs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   modelIdNormalizationPolicies?: ModelIdNormalizationPolicySource,
   options: { normalizeProviderCatalogs?: boolean } = {},
-): AurotroneConfig {
+): MaxConfig {
   let next = cfg;
   const agents = normalizeAgentScopes(cfg.agents);
   if (agents !== cfg.agents) {
-    next = { ...next, agents: agents as AurotroneConfig["agents"] };
+    next = { ...next, agents: agents as MaxConfig["agents"] };
   }
   const models =
     options.normalizeProviderCatalogs === false
       ? cfg.models
       : normalizeProviderCatalogs(cfg.models, modelIdNormalizationPolicies);
   if (models !== cfg.models) {
-    next = { ...next, models: models as AurotroneConfig["models"] };
+    next = { ...next, models: models as MaxConfig["models"] };
   }
   return next;
 }

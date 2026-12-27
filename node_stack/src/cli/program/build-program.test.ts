@@ -67,7 +67,7 @@ describe("buildProgram", () => {
       outputError,
     });
     program.command("probe").action(() => {});
-    process.argv = ["node", "aurotrone", "probe", "--wat"];
+    process.argv = ["node", "max", "probe", "--wat"];
     try {
       await expectCommanderExit(program.parseAsync(process.argv), 1);
     } finally {

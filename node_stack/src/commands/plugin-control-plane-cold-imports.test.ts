@@ -3,7 +3,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import * as cold from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { buildAuthChoiceGroups, formatAuthChoiceChoicesForCli } from "./auth-choice-options.js";
 import { listManifestInstalledChannelIds } from "./channel-setup/trusted-catalog.js";
 
@@ -13,7 +13,7 @@ vi.mock("../agents/sandbox/docker.js", () => ({
   execDockerRaw: vi.fn(async () => ({ code: 0, stdout: "", stderr: "" })),
 }));
 
-const makeTempDir = () => tempDirs.make("aurotrone-command-cold-imports");
+const makeTempDir = () => tempDirs.make("max-command-cold-imports");
 
 function metadataFixture() {
   const plugin = cold.createColdPluginFixture({ rootDir: makeTempDir() });
@@ -29,9 +29,9 @@ afterEach(() => {
 });
 
 it.each([true, false])("audits setup warnings with enabled=%s", async (enabled) => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_BUNDLED_PLUGINS_DIR: undefined },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_BUNDLED_PLUGINS_DIR: undefined },
     },
     async (state) => {
       const checkId = "channels.cold-channel.setup_warning";

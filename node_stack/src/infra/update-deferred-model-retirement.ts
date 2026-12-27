@@ -53,7 +53,7 @@ export function recordUpdateModelRetirement(
   }
   const detail =
     status === "deferred"
-      ? "Model retirement repair deferred until plugin package convergence: the updating parent still owns plugin installation. Run aurotrone update repair after the package update finishes."
+      ? "Model retirement repair deferred until plugin package convergence: the updating parent still owns plugin installation. Run max update repair after the package update finishes."
       : "Deferred model retirement repair completed after plugin convergence.";
   recordUpdateRunStep(
     run.runId,

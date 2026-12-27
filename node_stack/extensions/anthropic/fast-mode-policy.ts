@@ -3,8 +3,8 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   supportsClaudeFastMode,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
-import type { ProviderFastModePolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
+} from "max/plugin-sdk/claude-model-runtime";
+import type { ProviderFastModePolicyContext } from "max/plugin-sdk/provider-model-types";
 import { CLAUDE_CLI_BACKEND_ID } from "./cli-constants.js";
 
 export type AnthropicServiceTier = "auto" | "standard_only";
@@ -55,7 +55,7 @@ export function resolveAnthropicFastModePlan(
     context.provider.trim().toLowerCase() !== "anthropic" ||
     (context.runtimeId !== undefined &&
       context.runtimeId !== "auto" &&
-      context.runtimeId !== "aurotrone")
+      context.runtimeId !== "max")
   ) {
     return undefined;
   }

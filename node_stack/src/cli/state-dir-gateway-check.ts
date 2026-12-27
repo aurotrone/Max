@@ -1,6 +1,6 @@
 import path from "node:path";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayNativeServiceIdentityConflict,
   resolveGatewaySystemdServiceNameCandidates,
@@ -29,7 +29,7 @@ export type CliGatewayStateDirOutcome =
   | { kind: "refuse"; message: string };
 
 export const GATEWAY_SERVICE_PATHS_UNVERIFIED =
-  "Installed Gateway service state and config paths could not be verified. Inspect the service environment with `aurotrone gateway status --deep` before repairing plugin state.";
+  "Installed Gateway service state and config paths could not be verified. Inspect the service environment with `max gateway status --deep` before repairing plugin state.";
 
 export async function inspectInstalledGatewayStatePaths(
   timeoutMs = STATE_DIR_CHECK_TIMEOUT_MS,
@@ -38,9 +38,9 @@ export async function inspectInstalledGatewayStatePaths(
 > {
   try {
     const serviceEnv = { ...process.env };
-    delete serviceEnv.AUROTRONE_STATE_DIR;
-    delete serviceEnv.AUROTRONE_CONFIG_PATH;
-    delete serviceEnv.AUROTRONE_HOME;
+    delete serviceEnv.MAX_STATE_DIR;
+    delete serviceEnv.MAX_CONFIG_PATH;
+    delete serviceEnv.MAX_HOME;
     const command = await resolveGatewayService().readCommand(serviceEnv, {
       timeoutMs,
       requireEffective: true,
@@ -51,7 +51,7 @@ export async function inspectInstalledGatewayStatePaths(
     const environment = command.environment;
     if (
       !environment ||
-      !["AUROTRONE_STATE_DIR", "AUROTRONE_HOME", "HOME", "USERPROFILE"].some((key) =>
+      !["MAX_STATE_DIR", "MAX_HOME", "HOME", "USERPROFILE"].some((key) =>
         environment[key]?.trim(),
       )
     ) {
@@ -81,7 +81,7 @@ export function compareCliGatewayStateDirs(params: {
   const cliConfigPath = resolveIdentityPathViaExistingAncestorSync(params.cliConfigPath);
   const gatewayStateDir = resolveIdentityPathViaExistingAncestorSync(params.gatewayStateDir);
   const gatewayConfigPath = resolveIdentityPathViaExistingAncestorSync(
-    params.gatewayConfigPath ?? path.join(gatewayStateDir, "aurotrone.json"),
+    params.gatewayConfigPath ?? path.join(gatewayStateDir, "max.json"),
   );
   const differences = [
     path.relative(cliStateDir, gatewayStateDir) !== "" &&
@@ -103,7 +103,7 @@ export function compareCliGatewayStateDirs(params: {
     kind: "refuse",
     message: [
       `No credentials or configuration were written. CLI and ${params.source} use different ${detail}.`,
-      `Fix: run AUROTRONE_STATE_DIR=${quoteCliArg(gatewayStateDir)} AUROTRONE_CONFIG_PATH=${quoteCliArg(gatewayConfigPath)} ${params.command ?? "aurotrone configure"}.`,
+      `Fix: run MAX_STATE_DIR=${quoteCliArg(gatewayStateDir)} MAX_CONFIG_PATH=${quoteCliArg(gatewayConfigPath)} ${params.command ?? "max configure"}.`,
       params.source === "live Gateway"
         ? "To write another local store intentionally, stop the running Gateway first."
         : "To write another local store intentionally, uninstall or reconfigure the divergent Gateway service first.",
@@ -118,7 +118,7 @@ export function compareCliGatewayStateDirs(params: {
 
 export async function checkCliGatewayStateDir(params: {
   command: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): Promise<CliGatewayStateDirOutcome> {
   const signal = getAsyncWorkSignal();
   const cliStateDir = resolveStateDir(process.env);
@@ -171,8 +171,8 @@ export async function checkCliGatewayStateDir(params: {
     const conflict = resolveGatewayNativeServiceIdentityConflict(process.env);
     const selectorValue = conflict && process.env[conflict.envKey]?.trim();
     const selectsLegacyUnit =
-      conflict?.envKey === "AUROTRONE_SYSTEMD_UNIT" &&
-      resolveGatewaySystemdServiceNameCandidates(process.env.AUROTRONE_PROFILE).some(
+      conflict?.envKey === "MAX_SYSTEMD_UNIT" &&
+      resolveGatewaySystemdServiceNameCandidates(process.env.MAX_PROFILE).some(
         (name) => selectorValue === name || selectorValue === `${name}.service`,
       );
     const redirectingSelector =

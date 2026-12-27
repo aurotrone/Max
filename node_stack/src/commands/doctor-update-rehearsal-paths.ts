@@ -1,7 +1,7 @@
 import { lstatSync, type Stats } from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   assertUpdateCandidatePluginCodeLink,
   type UpdateCandidatePluginCodeLink,
@@ -9,7 +9,7 @@ import {
 
 export function refuseRehearsal(detail: string): never {
   throw new Error(
-    `Legacy update rehearsal was refused: ${detail}. Run npx aurotrone@latest update from a terminal for a protected update.`,
+    `Legacy update rehearsal was refused: ${detail}. Run npx max@latest update from a terminal for a protected update.`,
   );
 }
 

@@ -39,7 +39,7 @@ fallback chain are tried instead.
 
 Behavior notes:
 
-- Legacy `tts.<provider>` keys inside plugin config (`openai`, `elevenlabs`, `microsoft`, `edge`) are repaired by `aurotrone doctor --fix`; committed config should use `tts.providers.<provider>`.
+- Legacy `tts.<provider>` keys inside plugin config (`openai`, `elevenlabs`, `microsoft`, `edge`) are repaired by `max doctor --fix`; committed config should use `tts.providers.<provider>`.
 - Doctor can rename `voice` to `speakerVoice` for OpenAI and Microsoft, or `voiceId` to `speakerVoiceId` for ElevenLabs. When both keys are present, Doctor keeps both so an environment variable can still select a different voice.
 - If Doctor asks you to review a voice, compare global TTS, the Voice Call defaults and the number's settings before editing. Native calls can use `voice` while ElevenLabs streaming uses `voiceId`. Check both playback paths before removing either value.
 - Core TTS is used when Twilio media streaming is enabled; otherwise calls fall back to provider-native voices.

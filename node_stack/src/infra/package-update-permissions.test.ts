@@ -17,9 +17,9 @@ import { updateRunStepsFromResultStep } from "./update-run-step.js";
 it.each(["EACCES", "EPERM"])(
   "reports npm %s with its directory and owner without retrying",
   async (code) => {
-    await withTestDir({ prefix: "aurotrone-permission-outcome-" }, async (base) => {
+    await withTestDir({ prefix: "max-permission-outcome-" }, async (base) => {
       const globalRoot = path.join(base, "lib", "node_modules");
-      const packageRoot = path.join(globalRoot, "aurotrone");
+      const packageRoot = path.join(globalRoot, "max");
       await writePackageRoot(packageRoot, "1.0.0");
       const runStep = vi.fn(async ({ name, argv }: { name: string; argv: string[] }) => ({
         name,
@@ -31,8 +31,8 @@ it.each(["EACCES", "EPERM"])(
       }));
       const result = await runGlobalPackageUpdateSteps({
         installTarget: createNpmTarget(globalRoot),
-        installSpec: "aurotrone@2.0.0",
-        packageName: "aurotrone",
+        installSpec: "max@2.0.0",
+        packageName: "max",
         runCommand: createRootRunner(globalRoot),
         runStep,
         timeoutMs: 1000,
@@ -44,7 +44,7 @@ it.each(["EACCES", "EPERM"])(
           ? "owner unavailable"
           : `UID ${(await fs.stat(globalRoot)).uid}`,
       );
-      expect(result.failedStep?.stderrTail).toContain("rerun `aurotrone update`");
+      expect(result.failedStep?.stderrTail).toContain("rerun `max update`");
       expect(result.failedStep?.failureFacts).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ code: "global-install-permission-denied" }),
@@ -52,7 +52,7 @@ it.each(["EACCES", "EPERM"])(
       );
       expect(runStep).toHaveBeenCalledOnce();
       expect(result.recovery).toEqual({ serviceRestartSafe: true, version: "1.0.0" });
-      expect(await fs.readdir(globalRoot)).toEqual(["aurotrone"]);
+      expect(await fs.readdir(globalRoot)).toEqual(["max"]);
     });
   },
 );
@@ -60,16 +60,16 @@ it.each(["EACCES", "EPERM"])(
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "refuses an unwritable global directory before staging",
   async () => {
-    await withTestDir({ prefix: "aurotrone-permission-preflight-" }, async (base) => {
+    await withTestDir({ prefix: "max-permission-preflight-" }, async (base) => {
       const globalRoot = path.join(base, "lib", "node_modules");
-      await writePackageRoot(path.join(globalRoot, "aurotrone"), "1.0.0");
+      await writePackageRoot(path.join(globalRoot, "max"), "1.0.0");
       const runStep = vi.fn();
       await fs.chmod(globalRoot, 0o555);
       try {
         const result = await runGlobalPackageUpdateSteps({
           installTarget: createNpmTarget(globalRoot),
-          installSpec: "aurotrone@2.0.0",
-          packageName: "aurotrone",
+          installSpec: "max@2.0.0",
+          packageName: "max",
           runCommand: createRootRunner(globalRoot),
           runStep,
           timeoutMs: 1000,
@@ -78,7 +78,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
         expect(result.failedStep?.stderrTail).toContain(globalRoot);
         expect(result.failedStep?.stderrTail).toContain("chmod u+rwx");
         expect(runStep).not.toHaveBeenCalled();
-        expect(await fs.readdir(globalRoot)).toEqual(["aurotrone"]);
+        expect(await fs.readdir(globalRoot)).toEqual(["max"]);
       } finally {
         await fs.chmod(globalRoot, 0o755);
       }
@@ -97,10 +97,10 @@ it.each([
   [undefined, "causes"],
   [undefined, "private-prose"],
 ] as const)("retains sanitized local exceptions (%s, %s)", async (code, kind) => {
-  await withTestDir({ prefix: "aurotrone-validating-error-" }, async (base) => {
+  await withTestDir({ prefix: "max-validating-error-" }, async (base) => {
     const globalRoot = path.join(base, "lib/node_modules");
-    const packageRoot = path.join(globalRoot, "aurotrone");
-    const env = { HOME: "/Users/Private Operator", AUROTRONE_STATE_DIR: path.join(base, "state") };
+    const packageRoot = path.join(globalRoot, "max");
+    const env = { HOME: "/Users/Private Operator", MAX_STATE_DIR: path.join(base, "state") };
     await writePackageRoot(packageRoot, "1.0.0");
     const original = Object.assign(
       new Error(
@@ -138,14 +138,14 @@ it.each([
       kind === "stage" ? vi.spyOn(fs, "mkdtemp").mockRejectedValue(original) : undefined;
     const result = await runGlobalPackageUpdateSteps({
       installTarget: createNpmTarget(globalRoot),
-      installSpec: "aurotrone@2.0.0",
-      packageName: "aurotrone",
+      installSpec: "max@2.0.0",
+      packageName: "max",
       runCommand: createRootRunner(globalRoot),
       timeoutMs: 1000,
       env,
       runStep: async (step) => {
         await writePackageRoot(
-          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/aurotrone"),
+          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/max"),
           "2.0.0",
         );
         return packageUpdateStepResult(step);
@@ -198,7 +198,7 @@ it.each([
     if (code || kind === "text-only") {
       expect(result.reason).toBe("global-install-permission-denied");
       expect(failed.stderrTail).toContain(
-        kind === "dest" ? "rerun `aurotrone update`" : "denied path",
+        kind === "dest" ? "rerun `max update`" : "denied path",
       );
       if (kind === "dest" && process.platform !== "win32") {
         expect(failed.stderrTail).toContain("chmod u+rwx");

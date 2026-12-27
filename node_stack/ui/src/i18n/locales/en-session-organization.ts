@@ -46,11 +46,11 @@ const enSessionOrganization = {
     deleteAllArchived: "Delete all archived…",
     deleteAllArchivedTitle: "Delete {count} archived sessions?",
     deleteArchivedListMissing:
-      "Aurotrone couldn’t load the list of archived sessions, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
+      "Max couldn’t load the list of archived sessions, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
     deleteArchivedListStalled:
-      "Aurotrone couldn’t load the next page of archived sessions, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
+      "Max couldn’t load the next page of archived sessions, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
     deleteArchivedListIncomplete:
-      "Aurotrone couldn’t list every archived session, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
+      "Max couldn’t list every archived session, so it didn’t delete any. To try again, choose Delete all archived in Filters.",
     archivedOnlyTooltip: sharedSessions.archivedOnlyTooltip,
     minutesPlaceholder: "min",
     searchPlaceholder: "Search sessions…",
@@ -168,7 +168,7 @@ const enSessionOrganization = {
     lifecycleIdentityRequired: sharedSessions.lifecycleIdentityRequired,
     stopCloudWorkerConfirmAction: sharedSessions.stopCloudWorkerConfirmAction,
     stopCloudWorkerStale:
-      "The connection changed, so Aurotrone didn’t send the stop request for “{session}”. Try again if the stop option is still available.",
+      "The connection changed, so Max didn’t send the stop request for “{session}”. Try again if the stop option is still available.",
     archiveSessionTitle: "Also archive nested sessions?",
     archiveSessionNestedOne:
       "“{session}” has 1 directly nested session. If you archive only this session, that nested session moves to the top level.",
@@ -183,7 +183,7 @@ const enSessionOrganization = {
     archiveGroupSessionOther: "{count} sessions",
     archiveGroupEmpty: "There are no unarchived sessions in this group.",
     archiveGroupListFailed:
-      "Aurotrone couldn’t load every session in this group, so it didn’t archive any. Choose Archive all again.",
+      "Max couldn’t load every session in this group, so it didn’t archive any. Choose Archive all again.",
     automationPauseArchiveOne: "This session’s automations will pause.",
     automationPauseArchiveOther:
       "Automations are bound to {count} of these conversations. Archiving a conversation pauses its automations.",
@@ -204,7 +204,7 @@ const enSessionOrganization = {
     archiveRunningSessionConfirm:
       "Active work in this session stops. Other sessions aren’t archived.",
     archiveTreeChanged:
-      "Aurotrone couldn’t verify which sessions to archive. This attempt didn’t archive any. Open the menu and try again.",
+      "Max couldn’t verify which sessions to archive. This attempt didn’t archive any. Open the menu and try again.",
     sessionMovedToTopLevel: "Session moved to top level",
     moveFrom: "From",
     moveServerCloud: "Server & cloud",
@@ -225,7 +225,7 @@ const enSessionOrganization = {
     moveSessionTitle: sharedSessions.moveSessionTitle,
     moveSessionDescription: "Choose where “{session}” should continue.",
     moveSessionNoReplayWarning:
-      "Aurotrone safely reconciles the current workspace before moving. Active work is never replayed.",
+      "Max safely reconciles the current workspace before moving. Active work is never replayed.",
     moveSessionActiveRunWarning:
       "The active reply will be interrupted. Partial output is not replayed on the destination.",
     moveSessionAction: "Move session",
@@ -318,7 +318,7 @@ const enSessionOrganization = {
     permissionReason: "Restore access to the worktree’s files before retrying.",
     retryCleanup: "Retry cleanup",
     confirmRetryCleanup:
-      "{reason}\n\nAurotrone deletes this worktree only after saving a safety snapshot.",
+      "{reason}\n\nMax deletes this worktree only after saving a safety snapshot.",
     willRetryAfter: "Will retry after {time}",
     restore: "Restore",
     snapshotAndDelete: "Snapshot and delete",
@@ -326,7 +326,7 @@ const enSessionOrganization = {
     copyPath: "Copy path",
     copyBranch: "Copy branch name",
     confirmDeleteCheckout: "Snapshot and delete this worktree?",
-    confirmDeleteBody: "Aurotrone saves a safety snapshot first.",
+    confirmDeleteBody: "Max saves a safety snapshot first.",
     confirmForceDeleteTitle: "Delete without a snapshot?",
     confirmForceDelete: "Snapshot failed: {error}\n\nUncommitted changes are lost.",
   },

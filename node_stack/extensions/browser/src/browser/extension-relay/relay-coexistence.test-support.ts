@@ -1,10 +1,10 @@
 import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { acquireTestPortBlock, withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { acquireTestPortBlock, withEnvAsync, withTempDir } from "max/plugin-sdk/test-env";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { relayTestKey } from "../../../chrome-extension/relay-key.test-support.js";
 import { stopBrowserControlService } from "../../control-service.js";
 import { runExtensionRelayDaemon } from "../relay-daemon.js";
@@ -203,7 +203,7 @@ export async function withConnectedDaemon(
         }
       };
       await withEnvAsync(
-        { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_OAUTH_DIR: credentials },
+        { MAX_STATE_DIR: stateDir, MAX_OAUTH_DIR: credentials },
         runConnected,
       );
     });

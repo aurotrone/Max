@@ -1,4 +1,4 @@
-import type { AurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { MaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import type {
   SqliteSessionGenerationClaim,
   SqliteSessionGenerationComparison,
@@ -55,7 +55,7 @@ export type SessionComparisonClaim = {
 };
 
 export type SessionClaim = Omit<SessionComparisonClaim, "generations"> & {
-  databaseIdentity: AurotroneAgentDatabaseIdentity;
+  databaseIdentity: MaxAgentDatabaseIdentity;
   generations: SqliteSessionGenerationClaim[];
   nodeArtifactFingerprint: string;
 };

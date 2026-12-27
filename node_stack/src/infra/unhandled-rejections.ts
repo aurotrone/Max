@@ -1,6 +1,6 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { installProcessFailureListener } from "../cli/failure-context.js";
 import { exitAfterSignalExitBarriers } from "../cli/signal-exit-barrier.js";
 import { restoreRuntimeTerminalState } from "../runtime.js";
@@ -22,8 +22,8 @@ export { isTransientNetworkError } from "./retryable-network-errors.js";
 
 type ErrorHandler = (error: unknown) => boolean;
 
-const HANDLERS_GLOBAL_KEY = Symbol.for("aurotrone.unhandledRejection.handlers");
-const EXCEPTION_HANDLERS_GLOBAL_KEY = Symbol.for("aurotrone.uncaughtException.handlers");
+const HANDLERS_GLOBAL_KEY = Symbol.for("max.unhandledRejection.handlers");
+const EXCEPTION_HANDLERS_GLOBAL_KEY = Symbol.for("max.uncaughtException.handlers");
 function createErrorHandlerRegistry(globalKey: symbol, failureMessage: string) {
   const handlers = resolveGlobalSingleton(globalKey, () => new Set<ErrorHandler>());
   return {
@@ -50,11 +50,11 @@ function createErrorHandlerRegistry(globalKey: symbol, failureMessage: string) {
 
 const rejectionRegistry = createErrorHandlerRegistry(
   HANDLERS_GLOBAL_KEY,
-  "[aurotrone] Unhandled rejection handler failed:",
+  "[max] Unhandled rejection handler failed:",
 );
 const exceptionRegistry = createErrorHandlerRegistry(
   EXCEPTION_HANDLERS_GLOBAL_KEY,
-  "[aurotrone] Uncaught exception handler failed:",
+  "[max] Uncaught exception handler failed:",
 );
 
 const FATAL_ERROR_CODES = new Set([
@@ -266,7 +266,7 @@ const exitWithTerminalRestore = (
   exitCode = 1,
 ) => {
   for (const message of runFatalErrorHooks({ reason: hookReason, error })) {
-    console.error("[aurotrone]", message);
+    console.error("[max]", message);
   }
   restoreRuntimeTerminalState(reason, { resumeStdinIfPaused: false });
   exitAfterSignalExitBarriers(exitCode, reason);
@@ -278,19 +278,19 @@ function handleUnhandledRejection(reason: unknown): void {
   }
 
   if (isAbortError(reason)) {
-    console.warn("[aurotrone] Suppressed AbortError:", formatUncaughtError(reason));
+    console.warn("[max] Suppressed AbortError:", formatUncaughtError(reason));
     return;
   }
 
   const code = extractErrorCodeWithCause(reason);
   if (code !== undefined && FATAL_ERROR_CODES.has(code)) {
-    console.error("[aurotrone] FATAL unhandled rejection:", formatUncaughtError(reason));
+    console.error("[max] FATAL unhandled rejection:", formatUncaughtError(reason));
     exitWithTerminalRestore("fatal unhandled rejection", reason, "fatal_unhandled_rejection");
     return;
   }
 
   if (code !== undefined && CONFIG_ERROR_CODES.has(code)) {
-    console.error("[aurotrone] CONFIGURATION ERROR - requires fix:", formatUncaughtError(reason));
+    console.error("[max] CONFIGURATION ERROR - requires fix:", formatUncaughtError(reason));
     const exitCode = code === INVALID_CONFIG_ERROR_CODE ? EXIT_CONFIG_ERROR : 1;
     exitWithTerminalRestore("configuration error", reason, "configuration_error", exitCode);
     return;
@@ -298,13 +298,13 @@ function handleUnhandledRejection(reason: unknown): void {
 
   if (isTransientUnhandledRejectionError(reason)) {
     console.warn(
-      "[aurotrone] Non-fatal unhandled rejection (continuing):",
+      "[max] Non-fatal unhandled rejection (continuing):",
       formatUncaughtError(reason),
     );
     return;
   }
 
-  console.error("[aurotrone] Unhandled promise rejection:", formatUncaughtError(reason));
+  console.error("[max] Unhandled promise rejection:", formatUncaughtError(reason));
   exitWithTerminalRestore("unhandled rejection", reason, "unhandled_rejection");
 }
 

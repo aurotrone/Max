@@ -51,7 +51,7 @@ function setTty(value: boolean) {
 const decisions = () => mocks.call.mock.calls.map(([, params]) => params.decision);
 const output = () => mocks.log.mock.calls.map(([line]) => line).join("\n");
 
-describe("aurotrone pair", () => {
+describe("max pair", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.call.mockResolvedValue(request);
@@ -60,7 +60,7 @@ describe("aurotrone pair", () => {
   it("shows who is asking and approves only after the operator agrees", async () => {
     setTty(true);
     mocks.prompt.mockResolvedValue(true);
-    vi.stubEnv("AUROTRONE_PROFILE", "work");
+    vi.stubEnv("MAX_PROFILE", "work");
     await run("work:abcd-efgh");
     vi.unstubAllEnvs();
     expect(mocks.call).toHaveBeenCalledWith("device.pair.code", { code: "ABCDEFGH" });

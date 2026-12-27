@@ -13,8 +13,8 @@ function installSkillLibraryMock(
   seed: ReturnType<typeof buildSkillLibraryMock>,
   models: ModelCatalogEntry[],
 ): void {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     return;
   }

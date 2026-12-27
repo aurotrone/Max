@@ -11,10 +11,10 @@ Status: production-ready via WhatsApp Web (Baileys). The Gateway owns the linked
 
 ### Install
 
-`aurotrone onboard`, `aurotrone channels add --channel whatsapp`, and `aurotrone channels login --channel whatsapp` offer to install the plugin when it is missing. To install it yourself from AuroHub (use `npm:@aurotrone/whatsapp` for npm):
+`max onboard`, `max channels add --channel whatsapp`, and `max channels login --channel whatsapp` offer to install the plugin when it is missing. To install it yourself from AuroHub (use `npm:@max/whatsapp` for npm):
 
 ```bash
-aurotrone plugins install @aurotrone/whatsapp
+max plugins install @max/whatsapp
 ```
 
 ### Quick setup
@@ -40,7 +40,7 @@ aurotrone plugins install @aurotrone/whatsapp
   <Step title="Link WhatsApp (QR)">
 
 ```bash
-aurotrone channels login --channel whatsapp
+max channels login --channel whatsapp
 ```
 
     Login is QR-only. On remote or headless hosts, plan how to get the live QR to the phone first; relayed QRs can expire in transit.
@@ -48,7 +48,7 @@ aurotrone channels login --channel whatsapp
     Add `--account work` to link a specific account. To use an existing auth directory, run this before login:
 
 ```bash
-aurotrone channels add --channel whatsapp --account work --auth-dir /path/to/wa-auth
+max channels add --channel whatsapp --account work --auth-dir /path/to/wa-auth
 ```
 
   </Step>
@@ -56,7 +56,7 @@ aurotrone channels add --channel whatsapp --account work --auth-dir /path/to/wa-
   <Step title="Start the gateway">
 
 ```bash
-aurotrone gateway
+max gateway
 ```
 
   </Step>
@@ -67,8 +67,8 @@ aurotrone gateway
     and approve the sender, or use the CLI:
 
 ```bash
-aurotrone pairing list whatsapp
-aurotrone pairing approve whatsapp <CODE>
+max pairing list whatsapp
+max pairing approve whatsapp <CODE>
 ```
 
     Requests expire after 1 hour; at most 3 can be pending per account.
@@ -94,10 +94,10 @@ aurotrone pairing approve whatsapp <CODE>
 
 ## Call the current requester with MeowCaller (experimental)
 
-The `whatsapp_call` tool uses [MeowCaller](https://github.com/purpshell/meowcaller) to call the verified WhatsApp requester of the current turn and play an Aurotrone TTS message. You cannot give it a destination number, and it refuses turns without a verified requester. Calls are one-to-one outbound audio, capped at 60 seconds of audio; each call ends within 115-175 seconds.
+The `whatsapp_call` tool uses [MeowCaller](https://github.com/purpshell/meowcaller) to call the verified WhatsApp requester of the current turn and play an Max TTS message. You cannot give it a destination number, and it refuses turns without a verified requester. Calls are one-to-one outbound audio, capped at 60 seconds of audio; each call ends within 115-175 seconds.
 
 <Warning>
-MeowCaller is experimental, has no tagged release, and needs its own linked-device session on the same WhatsApp account; it cannot reuse the plugin's credentials. Scan with the identity used by Aurotrone. It cannot call itself, so use a dedicated Aurotrone number to call your personal number.
+MeowCaller is experimental, has no tagged release, and needs its own linked-device session on the same WhatsApp account; it cannot reuse the plugin's credentials. Scan with the identity used by Max. It cannot call itself, so use a dedicated Max number to call your personal number.
 </Warning>
 
 <Steps>
@@ -112,7 +112,7 @@ MeowCaller is experimental, has no tagged release, and needs its own linked-devi
     Until [MeowCaller PR #7](https://github.com/purpshell/meowcaller/pull/7) merges, build the reviewed branch:
 
 ```bash
-git clone --branch feat/send-only-notify https://github.com/aurotrone/meowcaller.git
+git clone --branch feat/send-only-notify https://github.com/max/meowcaller.git
 cd meowcaller
 git checkout 752050471fc2bf7a8cdfbf7dbd3cd4e865d85d3f
 mkdir -p "$HOME/.local/bin"
@@ -128,7 +128,7 @@ go build -o "$HOME/.local/bin/meowcaller" ./cmd/meowcaller
     The `whatsapp_call` status action reports the state directory and pairing command for each account (a PowerShell command on Windows). For the default account:
 
 ```bash
-state_dir="$HOME/.aurotrone/credentials/whatsapp-calls/default"
+state_dir="$HOME/.max/credentials/whatsapp-calls/default"
 mkdir -p "$state_dir"
 chmod 700 "$state_dir"
 meowcaller pair --store "$state_dir/wa-voip.db"
@@ -331,9 +331,9 @@ WhatsApp shows a typing indicator while an automatic turn runs, unless typing is
 
 - **Accounts:** IDs come from `channels.whatsapp.accounts`. The default account is `default` if present, otherwise the first ID alphabetically.
 - **Inheritance:** named accounts resolve settings from the account, then `accounts.default`, then the channel root. The default account's `authDir`, `enabled`, `name`, and `selfChatMode` are not inherited.
-- **Credentials:** stored in `~/.aurotrone/credentials/whatsapp/<accountId>/creds.json` (backup: `creds.json.bak`) unless you set `authDir`.
-- **Legacy credentials:** `aurotrone doctor --fix` moves default auth from `~/.aurotrone/credentials/` into the account directory and keeps `.migrated` backups. If current and legacy credentials differ, Doctor warns and changes neither. If Doctor asks you to upgrade the host, update Aurotrone core and retry.
-- **Logout:** `aurotrone channels logout --channel whatsapp [--account <id>]` stops the listener and clears its auth state. `aurotrone channels remove --channel whatsapp` stops the listener, then disables or deletes the config. Credential directories outside the managed account tree are left in place.
+- **Credentials:** stored in `~/.max/credentials/whatsapp/<accountId>/creds.json` (backup: `creds.json.bak`) unless you set `authDir`.
+- **Legacy credentials:** `max doctor --fix` moves default auth from `~/.max/credentials/` into the account directory and keeps `.migrated` backups. If current and legacy credentials differ, Doctor warns and changes neither. If Doctor asks you to upgrade the host, update Max core and retry.
+- **Logout:** `max channels logout --channel whatsapp [--account <id>]` stops the listener and clears its auth state. `max channels remove --channel whatsapp` stops the listener, then disables or deletes the config. Credential directories outside the managed account tree are left in place.
 
 ## Tools, actions, and config writes
 
@@ -347,37 +347,37 @@ Access denials appear in Gateway logs as `Inbound message blocked (reason=...)`,
 
 <AccordionGroup>
   <Accordion title="Not linked (QR required)">
-    Run `aurotrone channels login --channel whatsapp`, then `aurotrone channels status`.
+    Run `max channels login --channel whatsapp`, then `max channels status`.
   </Accordion>
 
   <Accordion title="Linked but disconnected / reconnect loop">
 
     ```bash
-    aurotrone channels status --probe
-    aurotrone doctor
-    aurotrone logs --follow
-    aurotrone gateway status
+    max channels status --probe
+    max doctor
+    max logs --follow
+    max gateway status
     ```
 
     If the loop persists after host connectivity and timing are fixed, back up the account auth directory and re-link:
 
     ```bash
-    cp -a ~/.aurotrone/credentials/whatsapp/<accountId> \
-      ~/.aurotrone/credentials/whatsapp/<accountId>.bak
-    aurotrone channels logout --channel whatsapp --account <accountId>
-    aurotrone channels login --channel whatsapp --account <accountId>
+    cp -a ~/.max/credentials/whatsapp/<accountId> \
+      ~/.max/credentials/whatsapp/<accountId>.bak
+    max channels logout --channel whatsapp --account <accountId>
+    max channels login --channel whatsapp --account <accountId>
     ```
 
-    If `~/.aurotrone/logs/whatsapp-health.log` says `Gateway inactive` while status shows healthy, run `aurotrone doctor`. On Linux, remove any crontab entries for the retired `~/.aurotrone/bin/ensure-whatsapp.sh` script with `crontab -e`.
+    If `~/.max/logs/whatsapp-health.log` says `Gateway inactive` while status shows healthy, run `max doctor`. On Linux, remove any crontab entries for the retired `~/.max/bin/ensure-whatsapp.sh` script with `crontab -e`.
 
   </Accordion>
 
   <Accordion title="Connection remains locked after a crash">
-    WhatsApp reports `whatsapp_connection_owner_busy` when a stale `<authDir>.lock` remains. `aurotrone doctor` identifies it but never removes it, even with `--fix`.
+    WhatsApp reports `whatsapp_connection_owner_busy` when a stale `<authDir>.lock` remains. `max doctor` identifies it but never removes it, even with `--fix`.
 
     1. Stop every process using that auth directory, on every host, and disable automatic restarts.
     2. Move only the `.lock` file Doctor reported out of the auth directory. Leave credentials unchanged. If you cannot confirm everything stopped, leave the lock.
-    3. Start one Gateway and run `aurotrone channels status --probe`. Re-linking is not needed.
+    3. Start one Gateway and run `max channels status --probe`. Re-linking is not needed.
 
   </Accordion>
 
@@ -394,7 +394,7 @@ Access denials appear in Gateway logs as `Inbound message blocked (reason=...)`,
   </Accordion>
 
   <Accordion title="Group messages unexpectedly ignored">
-    Check in this order: `groupPolicy`, `groupAllowFrom`/`allowFrom`, `groups` entries (when present, unlisted groups are dropped; add the JID or `groups["*"]`), mention gating, and duplicate keys in `aurotrone.json` (later entries win).
+    Check in this order: `groupPolicy`, `groupAllowFrom`/`allowFrom`, `groups` entries (when present, unlisted groups are dropped; add the JID or `groups["*"]`), mention gating, and duplicate keys in `max.json` (later entries win).
   </Accordion>
 
   <Accordion title="Bun runtime warning">

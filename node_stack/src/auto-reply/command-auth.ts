@@ -1,7 +1,7 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveChannelAllowFrom } from "../channels/account-resolution.js";
 import {
   getLoadedChannelPluginById,
@@ -10,7 +10,7 @@ import {
 import type { ChannelId } from "../channels/plugins/types.public.js";
 import { normalizeAnyChannelId } from "../channels/registry.js";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readCommandSenderAdmission } from "../gateway/operator-admission.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
@@ -52,7 +52,7 @@ export type CommandAuthorization = {
 
 type CommandAuthorizationParams = {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   commandAuthorized: boolean;
 };
 
@@ -228,7 +228,7 @@ function describeAllowFromResolutionError(err: unknown): string {
 }
 
 function resolveFallbackAllowFrom(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerId?: ChannelId;
   accountId?: string | null;
 }): Array<string | number> {
@@ -430,7 +430,7 @@ function resolveCommandAuthorizationState(
 function retainCommandAuthorization(
   params: CommandAuthorizationParams,
   prepared: CommandAuthorizationPreparation | undefined,
-  readConfig: () => AurotroneConfig,
+  readConfig: () => MaxConfig,
 ): CommandAuthorization {
   const captured = { ...params, ctx: { ...params.ctx }, cfg: readConfig() };
   const { authorization, prepared: admitted } = resolveCommandAuthorizationState(

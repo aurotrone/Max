@@ -1,7 +1,7 @@
 import type {
   GatewaySessionMessageSubscription,
   GatewaySessionMessageSubscriptionOptions,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { canSubscribeSessionApprovals } from "../app/session-approval-access.ts";
 import { areUiSessionKeysEquivalent } from "../lib/sessions/session-key.ts";
 import {

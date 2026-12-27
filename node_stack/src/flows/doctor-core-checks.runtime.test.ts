@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { collectGatewayHealthFindings } from "../commands/doctor-gateway-health.js";
 import { createSqliteWalHealth } from "../commands/sqlite-wal-health.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createCoreHealthChecks } from "./doctor-core-checks.js";
 import { exitCodeFromFindings } from "./doctor-lint-flow.js";
@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => {
     container: vi.fn(() => false),
     serviceState: vi.fn(),
     nodeInfo: vi.fn<typeof import("../daemon/runtime-paths.js").resolveNodeRuntimeInfo>(),
-    gatewayService: vi.fn(() => ({ label: "aurotrone-gateway" })),
+    gatewayService: vi.fn(() => ({ label: "max-gateway" })),
     providers: vi.fn((): Array<Record<string, unknown>> => []),
     defaultModel: vi.fn(() => ({ provider: "openai", model: "gpt-5.5" })),
     metadataScopes: [] as AsyncDisposable[],
@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
       readPreparedModelCatalog: handles.catalog,
     },
     "../agents/agent-bundle-mcp-tools.js": { createBundleMcpToolRuntime: handles.mcpRuntime },
-    "../agents/agent-tools.js": { createAurotroneCodingTools: handles.codingTools },
+    "../agents/agent-tools.js": { createMaxCodingTools: handles.codingTools },
     "../gateway/call.js": {
       buildGatewayProbeConnectionDetails: handles.connectionDetails,
       callGateway: handles.callGateway,
@@ -106,7 +106,7 @@ const { collectRuntimeToolSchemaFindings: inspectSchemas } =
 const objectSchema = { type: "object", properties: {} };
 const arraySchema = { type: "array", items: { type: "number" } };
 const runtime = { log() {}, error() {}, exit() {} };
-const localConfig: AurotroneConfig = { gateway: { mode: "local" } };
+const localConfig: MaxConfig = { gateway: { mode: "local" } };
 const invalidMcpSchema = 'tools[0].inputSchema.type: Invalid input: expected "object"';
 
 function agentConfig(...ids: string[]) {
@@ -117,7 +117,7 @@ function agentConfig(...ids: string[]) {
   };
 }
 
-function gatewayHealth(cfg: AurotroneConfig = localConfig) {
+function gatewayHealth(cfg: MaxConfig = localConfig) {
   return collectGatewayHealthFindings({ cfg });
 }
 
@@ -156,7 +156,7 @@ function mcpConfig(serverName = "fuzzplugin") {
   return mcpServers({ [serverName]: { command: "node", args: ["fuzzplugin-mcp.mjs"] } });
 }
 
-function mcpServers(servers: NonNullable<AurotroneConfig["mcp"]>["servers"]) {
+function mcpServers(servers: NonNullable<MaxConfig["mcp"]>["servers"]) {
   return { mcp: { servers } };
 }
 
@@ -261,8 +261,8 @@ describe("doctor runtime tool schema checks", () => {
         runtime: { log() {}, error() {}, exit() {} },
         env: {
           ...process.env,
-          AUROTRONE_UPDATE_IN_PROGRESS: inProgress,
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_UPDATE_IN_PROGRESS: inProgress,
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
         },
         cfg: {
           agents: { entries: { alpha: {}, beta: {} } },
@@ -284,7 +284,7 @@ describe("doctor runtime tool schema checks", () => {
             severity: "warning",
             path: `mcp.servers.${serverName}`,
             message: expect.stringContaining(
-              "aurotrone doctor --lint --only core/doctor/runtime-tool-schemas",
+              "max doctor --lint --only core/doctor/runtime-tool-schemas",
             ),
           }),
         ),
@@ -396,7 +396,7 @@ describe("doctor runtime tool schema checks", () => {
         severity: "info",
         path: "mcp.servers.authenticated",
         message: expect.stringContaining("OAuth may rotate external credentials"),
-        fixHint: expect.stringContaining("aurotrone mcp probe"),
+        fixHint: expect.stringContaining("max mcp probe"),
       }),
     ]);
     expectBundleCall({ excludeServerNames: new Set(["authenticated"]) });
@@ -449,7 +449,7 @@ describe("doctor runtime tool schema checks", () => {
   });
 });
 
-function runningService(executable = "aurotrone") {
+function runningService(executable = "max") {
   return {
     installed: true,
     loadState: { status: "loaded" },
@@ -476,7 +476,7 @@ describe("doctor gateway runtime checks", () => {
     mocks.callGateway.mockReset().mockResolvedValue({ degradedSecretOwners: [] });
     mocks.credentialsRequired.mockReset().mockReturnValue(false);
     mocks.serviceState.mockReset().mockResolvedValue(runningService());
-    mocks.gatewayService.mockReset().mockReturnValue({ label: "aurotrone-gateway" });
+    mocks.gatewayService.mockReset().mockReturnValue({ label: "max-gateway" });
   });
 
   it("projects SecretRef and SQLite warnings from one authenticated read-only status RPC", async () => {
@@ -522,7 +522,7 @@ describe("doctor gateway runtime checks", () => {
 
     const findings = await collectGatewayHealthFindings({
       cfg,
-      configPath: "/tmp/selected-aurotrone.json",
+      configPath: "/tmp/selected-max.json",
     });
 
     expect(mocks.callGateway).toHaveBeenCalledExactlyOnceWith({
@@ -531,7 +531,7 @@ describe("doctor gateway runtime checks", () => {
       timeoutMs: 3000,
       sharedStateMode: "read-only",
       config: cfg,
-      configPath: "/tmp/selected-aurotrone.json",
+      configPath: "/tmp/selected-max.json",
       tlsFingerprint: "sha256:test-doctor-fingerprint",
       preauthHandshakeTimeoutMs: 1200,
     });
@@ -540,13 +540,13 @@ describe("doctor gateway runtime checks", () => {
         message: expect.stringContaining("cold account:discord:ops"),
         path: "channels.discord.accounts.ops.token",
         target: "account:discord:ops",
-        fixHint: expect.stringContaining("aurotrone secrets reload"),
+        fixHint: expect.stringContaining("max secrets reload"),
       }),
       findingMatching("gateway-health", "warning", {
         message: expect.stringContaining("stale capability:tts"),
         path: "tts.providers.elevenlabs.apiKey",
         target: "capability:tts",
-        fixHint: expect.stringContaining("aurotrone secrets reload"),
+        fixHint: expect.stringContaining("max secrets reload"),
       }),
       findingMatching("gateway-health", "warning", {
         message: expect.stringContaining("provider:vault"),
@@ -555,7 +555,7 @@ describe("doctor gateway runtime checks", () => {
       }),
       findingMatching("gateway-health", "warning", {
         message: expect.stringContaining("SQLite WAL: checkpoint blocked"),
-        fixHint: expect.stringContaining("aurotrone status --deep"),
+        fixHint: expect.stringContaining("max status --deep"),
       }),
     ]);
     expect(findings[1]?.message).toContain("tts.providers.elevenlabs.voiceId");
@@ -584,7 +584,7 @@ describe("doctor gateway runtime checks", () => {
       credentialsRequired: false,
       message: "Gateway status could not be inspected: connect ECONNREFUSED 127.0.0.1:5829",
       fixHint:
-        "Inspect the service with `aurotrone gateway status --deep`, or run `aurotrone doctor` for guided checks.",
+        "Inspect the service with `max gateway status --deep`, or run `max doctor` for guided checks.",
     },
   ])("reports $label from exactly one sanitized status attempt", async (entry) => {
     mocks.callGateway.mockRejectedValueOnce(entry.error);
@@ -641,7 +641,7 @@ describe("doctor gateway runtime checks", () => {
       findingMatching("gateway-health", "warning", {
         message: expect.stringContaining("intentionally skipped"),
         fixHint:
-          "Rerun `aurotrone doctor --lint --only core/doctor/gateway-health --allow-exec` to permit configured secret execution.",
+          "Rerun `max doctor --lint --only core/doctor/gateway-health --allow-exec` to permit configured secret execution.",
       }),
     ]);
     expectNoText(findings, "PRIVATE_REF_ID");
@@ -679,17 +679,17 @@ describe("doctor gateway runtime checks", () => {
     [
       "missing",
       "Gateway service is not installed.",
-      "Run `aurotrone gateway install` to install the service.",
+      "Run `max gateway install` to install the service.",
     ],
     [
       "unloaded",
       "Gateway service is installed but not loaded.",
-      "Start the installed service with `aurotrone gateway start`.",
+      "Start the installed service with `max gateway start`.",
     ],
     [
       "unconfirmed",
       "Gateway service runtime is unknown, not running.",
-      "Run `aurotrone gateway status --deep` to inspect the service before choosing a recovery action.",
+      "Run `max gateway status --deep` to inspect the service before choosing a recovery action.",
     ],
   ])("reports actionable advice for a %s local gateway daemon", async (state, message, fixHint) => {
     const installed = state !== "missing";
@@ -708,7 +708,7 @@ describe("doctor gateway runtime checks", () => {
         severity: "warning",
         message,
         path: installed ? "/tmp/gateway.service" : "gateway.mode",
-        target: "aurotrone-gateway",
+        target: "max-gateway",
         fixHint,
       },
     ]);
@@ -747,7 +747,7 @@ describe("doctor gateway runtime checks", () => {
     },
   );
 
-  it("skips host-service findings for a container without an Aurotrone service", async () => {
+  it("skips host-service findings for a container without an Max service", async () => {
     mocks.container.mockReturnValue(true);
 
     expect(await inspectDaemon({ cfg: localConfig })).toEqual([]);

@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   type ResponsesInputItem,
   QA_STRANDED_FINAL_RECOVERY_PROMPT_RE,
@@ -276,7 +276,7 @@ export function buildAssistantText(input: ResponsesInputItem[], body: Record<str
     const handoff = /tool continuity check/i.test(prompt)
       ? "Protocol note: model switch handoff confirmed. "
       : "";
-    return `${handoff}QA mission: understand this Aurotrone repo from source + docs before acting. ${previousCode ? `${previousCode} ` : ""}${code ?? ""}`.trim();
+    return `${handoff}QA mission: understand this Max repo from source + docs before acting. ${previousCode ? `${previousCode} ` : ""}${code ?? ""}`.trim();
   }
   if (/repo contract followthrough check/i.test(allInputText)) {
     const repoEvidenceText = [scenarioToolOutput, allInputText].filter(Boolean).join("\n");

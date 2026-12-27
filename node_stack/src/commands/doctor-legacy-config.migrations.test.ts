@@ -2,7 +2,7 @@
 import { mockPluginProviders, useDoctorLegacyConfigFixture } from "./doctor/shared/legacy-config-fixture.test-support.js";
 import { describe, expect, it } from "vitest";
 import { listAgentEntries } from "../agents/agent-roster.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import {
   createPluginMetadataSnapshot,
   makeRegistry,
@@ -52,7 +52,7 @@ describe("normalizeCompatibilityConfigValues", () => {
   ) =>
     repairStaleAgentModelRefs(config, {
       ...options,
-      env: { AUROTRONE_STATE_DIR: fixture.oauthDir },
+      env: { MAX_STATE_DIR: fixture.oauthDir },
     });
 
   it("drops reserved MCP server names without touching sibling servers", async () => {
@@ -114,7 +114,7 @@ describe("normalizeCompatibilityConfigValues", () => {
           plugin: {
             ...createChannelTestPluginBase({ id: "undeclared-demo", label: "Undeclared Demo" }),
             setup: {
-              applyAccountConfig: ({ cfg }: { cfg: AurotroneConfig }) => cfg,
+              applyAccountConfig: ({ cfg }: { cfg: MaxConfig }) => cfg,
             },
           },
         },

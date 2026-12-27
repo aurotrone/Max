@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -27,7 +27,7 @@ import type { SessionTranscriptAnchorFacts } from "../../config/sessions/session
 import { isSessionTranscriptProjectionUnavailableError } from "../../config/sessions/session-transcript-projection-error.js";
 import { startSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { measureDiagnosticsTimelineSpan } from "../../infra/diagnostics-timeline.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { resolveMissingAgentHarnessSessionError } from "../../sessions/agent-harness-session-key.js";
@@ -63,10 +63,10 @@ import { resolveSessionNativeRuntimeRestriction } from "./sessions-patch-model-s
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 export async function prepareChatSendSessionEntry(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayRequestHandlerOptions["client"];
   agentId: string;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
 }): Promise<{ entry: SessionEntry; assertSkillSelection: () => void }> {
   const { cfg, client, agentId, getRuntimeConfig } = params;
   const creationError = authorizeGatewaySessionCreation({ cfg, client, agentId });
@@ -164,7 +164,7 @@ async function loadChatSendSessionContext(params: {
     },
   );
   assertConfigCurrent();
-  const preparationFor = (config: AurotroneConfig) =>
+  const preparationFor = (config: MaxConfig) =>
     chatSendPreparationConfig(
       config,
       requestedAgentId,
@@ -181,7 +181,7 @@ async function loadChatSendSessionContext(params: {
   const expectedSessionRoutingContract = normalizeOptionalString(p.expectedSessionRoutingContract);
   const expectedLeafEntryId =
     p.expectedLeafEntryId === null ? null : normalizeOptionalString(p.expectedLeafEntryId);
-  const sessionRoutingChanged = (candidateConfig: AurotroneConfig) =>
+  const sessionRoutingChanged = (candidateConfig: MaxConfig) =>
     expectedSessionRoutingContract !== undefined &&
     expectedSessionRoutingContract.toLowerCase() !== resolveSessionRoutingContract(candidateConfig);
   return {
@@ -344,7 +344,7 @@ function assertCurrentChatSendSession(
 
 export function withCurrentChatSendSession<T>(params: {
   session: PreparedChatSendSession;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   includeMembership: boolean;
   includeActivePath?: boolean;
   consume: Parameters<typeof withGatewaySessionEntry<T>>[2];
@@ -472,7 +472,7 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
     return undefined;
   }
   const restrictionFor = (
-    config: AurotroneConfig,
+    config: MaxConfig,
     selectedEntry: Parameters<typeof resolveSessionNativeRuntimeRestriction>[0]["entry"],
     model: NonNullable<typeof resolvedSessionModel>,
     persistedEntry?: SessionEntry,
@@ -539,7 +539,7 @@ export async function prepareChatSendNativeRuntimeRestriction(params: {
   const inheritsParentModel =
     configuredModel?.provider !== resolvedSessionModel.provider ||
     configuredModel.model !== resolvedSessionModel.model;
-  const currentModelFor = (config: AurotroneConfig) =>
+  const currentModelFor = (config: MaxConfig) =>
     inheritsParentModel ? resolvedSessionModel : resolveSessionModelRef(config, undefined, agentId);
   const preparedRestriction = await prepareSessionCapabilityRead(() => {
     const currentConfig = context.getRuntimeConfig();

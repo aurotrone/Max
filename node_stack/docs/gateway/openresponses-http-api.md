@@ -8,7 +8,7 @@ title: "OpenResponses API"
 
 The Gateway can serve an OpenResponses-compatible `POST /v1/responses` endpoint. It is **disabled by default** and shares its port with the Gateway (WS + HTTP multiplex): `http://<gateway-host>:<port>/v1/responses`.
 
-Requests run as a normal Gateway agent run (same codepath as `aurotrone agent`), so routing, permissions, and config match your Gateway.
+Requests run as a normal Gateway agent run (same codepath as `max agent`), so routing, permissions, and config match your Gateway.
 
 Enable or disable with `gateway.http.endpoints.responses.enabled`. When enabled, the same compatibility surface also serves `GET /v1/models`, `GET /v1/models/{id}`, and `POST /v1/embeddings`.
 
@@ -18,16 +18,16 @@ Enable or disable with `gateway.http.endpoints.responses.enabled`. When enabled,
 
 Operational behavior matches [OpenAI Chat Completions](/gateway/openai-http-api):
 
-- Auth path matches `gateway.auth.mode`: shared-secret (`token`/`password`) uses `Authorization: Bearer <token-or-password>`; trusted-proxy uses identity-aware proxy headers (same-host loopback proxies need `gateway.auth.trustedProxy.allowLoopback = true`, with a same-host direct fallback via `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD` when no `Forwarded`/`X-Forwarded-*`/`X-Real-IP` header is present); `none` on private ingress needs no auth header. See [Trusted proxy auth](/gateway/trusted-proxy-auth).
+- Auth path matches `gateway.auth.mode`: shared-secret (`token`/`password`) uses `Authorization: Bearer <token-or-password>`; trusted-proxy uses identity-aware proxy headers (same-host loopback proxies need `gateway.auth.trustedProxy.allowLoopback = true`, with a same-host direct fallback via `gateway.auth.password` / `MAX_GATEWAY_PASSWORD` when no `Forwarded`/`X-Forwarded-*`/`X-Real-IP` header is present); `none` on private ingress needs no auth header. See [Trusted proxy auth](/gateway/trusted-proxy-auth).
 - Treat the endpoint as full operator access to the gateway instance.
-- Shared-secret auth modes ignore a narrower bearer-declared `x-aurotrone-scopes` and restore the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Each turn on this endpoint is admitted as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring.
-- Trusted identity-bearing HTTP modes (trusted-proxy, or `gateway.auth.mode="none"`) honor `x-aurotrone-scopes` when present, otherwise fall back to the operator default scope set. Owner semantics are lost only when the caller explicitly narrows scopes and omits `operator.admin`.
-- Select agents with `model: "aurotrone"`, `"aurotrone/default"`, `"aurotrone/<agentId>"`, or the `x-aurotrone-agent-id` header.
-- Use `x-aurotrone-model` to override the selected agent's backend model (requires `operator.admin` on identity-bearing auth paths).
-- Use `x-aurotrone-session-key` for explicit session routing (rejected with `400 invalid_request_error` if it uses a reserved namespace: `subagent:`, `cron:`, `acp:`).
-- Use `x-aurotrone-message-channel` for a non-default synthetic ingress channel context.
+- Shared-secret auth modes ignore a narrower bearer-declared `x-max-scopes` and restore the full default operator scope set: `operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`. Each turn on this endpoint is admitted as the Gateway owner, with the same grant as a Control UI turn signed in with that token: owner-only tools, GitHub PR actions and skill authoring.
+- Trusted identity-bearing HTTP modes (trusted-proxy, or `gateway.auth.mode="none"`) honor `x-max-scopes` when present, otherwise fall back to the operator default scope set. Owner semantics are lost only when the caller explicitly narrows scopes and omits `operator.admin`.
+- Select agents with `model: "max"`, `"max/default"`, `"max/<agentId>"`, or the `x-max-agent-id` header.
+- Use `x-max-model` to override the selected agent's backend model (requires `operator.admin` on identity-bearing auth paths).
+- Use `x-max-session-key` for explicit session routing (rejected with `400 invalid_request_error` if it uses a reserved namespace: `subagent:`, `cron:`, `acp:`).
+- Use `x-max-message-channel` for a non-default synthetic ingress channel context.
 
-For the shared explanation of agent-target models, `aurotrone/default`, embeddings pass-through, and backend model overrides, see [OpenAI Chat Completions](/gateway/openai-http-api#agent-first-model-contract).
+For the shared explanation of agent-target models, `max/default`, embeddings pass-through, and backend model overrides, see [OpenAI Chat Completions](/gateway/openai-http-api#agent-first-model-contract).
 
 See [Operator scopes](/gateway/operator-scopes) and [Security](/gateway/security).
 
@@ -48,17 +48,17 @@ stream. Retry the request after the delay.
 
 If the request includes an OpenResponses `user` string, the Gateway derives a stable session key from it so repeated calls can share an agent session.
 
-`previous_response_id` reuses the earlier response's session when the request stays within the same agent/user/requested-session scope (matched by auth subject, agent id, and `x-aurotrone-session-key`).
+`previous_response_id` reuses the earlier response's session when the request stays within the same agent/user/requested-session scope (matched by auth subject, agent id, and `x-max-session-key`).
 
 Continuation mappings survive Gateway restarts in the shared state database's core keyed store (`core:openresponses`, namespace `response-sessions`) for up to 30 days, capped at the newest 5,000 responses across the Gateway. This matches the default session maintenance age and count; it does not extend the lifetime of the underlying session or transcript. Mappings contain only response/session identifiers, the auth subject (an installation-keyed bearer HMAC or verified proxy identity), agent and requested-session scope, and store-managed timestamps. No response content is copied, and no separate table or schema migration is required. The keyed store rejects expired mappings immediately on lookup and removes expired rows in bounded batches on subsequent writes to that namespace. Idle Gateways do not run a plugin-state expiry sweep; expired mappings remain unavailable even before their rows are removed. If continuity persistence fails after an otherwise successful run, the endpoint returns HTTP `500` or a streaming `response.failed`, rather than reporting a success whose response ID cannot be continued.
 
 An unknown, expired, evicted, or out-of-scope `previous_response_id` returns the same HTTP `400` with `invalid_request_error`, including when `stream: true`. To recover, resend the full input history and omit `previous_response_id`; the Gateway never silently starts a new conversation for an unresolved continuation. Responses issued before this storage change cannot be recovered after the old Gateway exits.
 
-Incognito responses never create continuation mappings. Continue them explicitly with the same `x-aurotrone-session-key` while the Incognito session is alive; using their response ID returns the same `400` as an unknown ID.
+Incognito responses never create continuation mappings. Continue them explicitly with the same `x-max-session-key` while the Incognito session is alive; using their response ID returns the same `400` as an unknown ID.
 
 ### Explicit incognito session continuation
 
-Explicitly selecting or continuing an incognito conversation with `x-aurotrone-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-aurotrone-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
+Explicitly selecting or continuing an incognito conversation with `x-max-session-key` (the `sessionKey` override) requires effective `operator.admin` authority. This rule follows authority, not ingress: it denies both trusted-proxy callers without owner/admin authority and private `gateway.auth.mode="none"` callers that explicitly narrow `x-max-scopes` below admin (for example, to `operator.write`). Either receives HTTP `403` with a `forbidden` error. A profile-less private no-auth caller on this path gets `missing scope: operator.admin`; for a profile-backed caller, the response hides the private target with this error shape (where `<sessionKey>` is the requested override):
 
 ```json
 {
@@ -69,7 +69,7 @@ Explicitly selecting or continuing an incognito conversation with `x-aurotrone-s
 }
 ```
 
-Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-aurotrone-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
+Owner/admin callers keep explicit incognito session continuation. A private no-auth request without `x-max-scopes` receives the default operator scopes, including `operator.admin`, and is therefore treated as owner/admin. Reserved internal namespace overrides (`subagent:`, `cron:`, `acp:`) remain a separate validation failure and still return HTTP `400` with `invalid_request_error`.
 
 ## Request shape
 
@@ -248,7 +248,7 @@ Defaults when omitted:
 | `images.maxRedirects`    | 3         |
 | `images.timeoutMs`       | 10s       |
 
-HEIC/HEIF `input_image` sources are normalized to JPEG before provider delivery through the shared Aurotrone image processor (Rastermill), which falls back to a system converter (`sips`, ImageMagick, GraphicsMagick, or ffmpeg) for formats needing external codec support.
+HEIC/HEIF `input_image` sources are normalized to JPEG before provider delivery through the shared Max image processor (Rastermill), which falls back to a system converter (`sips`, ImageMagick, GraphicsMagick, or ffmpeg) for formats needing external codec support.
 
 Security note: URL allowlists are enforced before fetch and on redirect hops. Allowlisting a hostname does not bypass private/internal IP blocking. For internet-exposed gateways, apply network egress controls in addition to app-level guards. See [Security](/gateway/security).
 
@@ -268,13 +268,13 @@ Failed agent runs, including whole-agent timeouts, return a failed response. Str
 
 A reply that ends because the agent reached its output-token budget is returned with `status: "incomplete"` and `incomplete_details: { "reason": "max_output_tokens" }`, and its final message item carries `status: "incomplete"`. Streaming emits these fields on the terminal `response.incomplete` event, so clients dispatching by event type also observe the truncation. This mirrors the `finish_reason: "length"` projection on `/v1/chat/completions`.
 
-When an output-limit stop leaves no visible answer after tool work, Aurotrone may recover a summary without tools. That recovery preserves the summary and cut-off warning but records an `incomplete_turn` failure with the original `length` stop reason. Responses returns `status: "failed"` with an incomplete assistant output item (HTTP `500` for JSON, `response.failed` for SSE); Chat Completions returns an error whose message includes the recovered text. Both use the error code `incomplete_turn`. A recovered summary does not certify that the interrupted task finished. Summary recovery after a normally completed turn remains successful.
+When an output-limit stop leaves no visible answer after tool work, Max may recover a summary without tools. That recovery preserves the summary and cut-off warning but records an `incomplete_turn` failure with the original `length` stop reason. Responses returns `status: "failed"` with an incomplete assistant output item (HTTP `500` for JSON, `response.failed` for SSE); Chat Completions returns an error whose message includes the recovered text. Both use the error code `incomplete_turn`. A recovered summary does not certify that the interrupted task finished. Summary recovery after a normally completed turn remains successful.
 
 Disconnecting the HTTP client cancels active source-URL downloads and the agent run. If cancellation happens while preparing input, the Gateway releases that download and does not start another input download or the agent run. This applies to both streaming and non-streaming requests. If the Gateway itself cancels the agent run while the client is still connected, the request returns a failed response (HTTP `500` when not streaming) with the message `agent run was cancelled`, not a provider timeout.
 
 ## Usage
 
-`usage` is populated when the underlying provider reports token counts. Aurotrone normalizes common OpenAI-style aliases before those counters reach downstream status/session surfaces, including `input_tokens` / `output_tokens` and `prompt_tokens` / `completion_tokens`.
+`usage` is populated when the underlying provider reports token counts. Max normalizes common OpenAI-style aliases before those counters reach downstream status/session surfaces, including `input_tokens` / `output_tokens` and `prompt_tokens` / `completion_tokens`.
 
 If a response ends before complete usage arrives, JSON responses and terminal streaming resources omit `usage` instead of presenting zero or provisional counts as complete. Stream completion does not depend on a usage report arriving.
 
@@ -296,9 +296,9 @@ Non-streaming:
 curl -sS http://127.0.0.1:18789/v1/responses \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-aurotrone-agent-id: main' \
+  -H 'x-max-agent-id: main' \
   -d '{
-    "model": "aurotrone",
+    "model": "max",
     "input": "hi"
   }'
 ```
@@ -309,9 +309,9 @@ Streaming:
 curl -N http://127.0.0.1:18789/v1/responses \
   -H 'Authorization: Bearer YOUR_TOKEN' \
   -H 'Content-Type: application/json' \
-  -H 'x-aurotrone-agent-id: main' \
+  -H 'x-max-agent-id: main' \
   -d '{
-    "model": "aurotrone",
+    "model": "max",
     "stream": true,
     "input": "hi"
   }'

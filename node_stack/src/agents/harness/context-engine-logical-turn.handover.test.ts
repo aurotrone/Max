@@ -13,7 +13,7 @@ const config = { plugins: { slots: { contextEngine: engineId } } };
 const identity = { runId: "handover-run", sessionId: "handover-session" };
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("context-engine-handover-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("context-engine-handover-"));
   await resetContextEngineRuntimeQuarantineForTests();
 });
 afterEach(async () => {

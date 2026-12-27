@@ -1,10 +1,10 @@
 import {
   decodeNodePtyResumeParams,
   decodeNodePtyStartParams,
-  type AurotronePluginNodeHostCommandIo,
+  type MaxPluginNodeHostCommandIo,
   runNodePtyCommand,
   validateClaudeSessionId,
-} from "aurotrone/plugin-sdk/node-host";
+} from "max/plugin-sdk/node-host";
 import { resolveClaudeTerminalExecutable } from "./session-catalog-executable.js";
 import { isResumableClaudeSource } from "./session-catalog-shared.js";
 import type { ClaudeSessionCatalogSession } from "./session-catalog-types.js";
@@ -59,7 +59,7 @@ export async function readClaudeSession(paramsJSON?: string | null): Promise<str
 
 export async function resumeClaudeSession(
   paramsJSON: string | null | undefined,
-  io: AurotronePluginNodeHostCommandIo | undefined,
+  io: MaxPluginNodeHostCommandIo | undefined,
 ): Promise<string> {
   if (!io) {
     throw new Error("Claude terminal command requires duplex transport");
@@ -87,7 +87,7 @@ export async function resumeClaudeSession(
 
 export async function startClaudeSession(
   paramsJSON: string | null | undefined,
-  io: AurotronePluginNodeHostCommandIo | undefined,
+  io: MaxPluginNodeHostCommandIo | undefined,
 ): Promise<string> {
   if (!io) {
     throw new Error("Claude terminal command requires duplex transport");

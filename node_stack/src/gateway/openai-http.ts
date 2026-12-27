@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
+import { STREAM_ERROR_FALLBACK_TEXT } from "@max/ai/internal/shared";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { avoidTrailingHighSurrogateBreak } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { avoidTrailingHighSurrogateBreak } from "@max/normalization-core/utf16-slice";
 import type { ChatCompletionChunk } from "openai/resources/chat/completions.js";
 import { z } from "zod";
 import type { ClientToolDefinition } from "../agents/command/shared-types.js";
@@ -388,7 +388,7 @@ export async function handleOpenAiHttpRequest(
   }
   const stream = payload.stream === true;
   const streamIncludeUsage = stream && payload.stream_options?.include_usage === true;
-  const model = payload.model ?? "aurotrone";
+  const model = payload.model ?? "max";
   const user = payload.user;
   let responseFormat: Record<string, unknown> | undefined;
   try {
@@ -448,7 +448,7 @@ export async function handleOpenAiHttpRequest(
     client: createSyntheticPluginRuntimeClient({
       authenticatedUserProfile: handled.requestAuth.authenticatedUserProfile,
       operatorRoleActor: handled.requestAuth.operatorRoleActor,
-      aurotroneIdPrincipal: handled.requestAuth.aurotroneIdPrincipal,
+      maxIdPrincipal: handled.requestAuth.maxIdPrincipal,
     }),
     agentId,
   });
@@ -565,7 +565,7 @@ export async function handleOpenAiHttpRequest(
           return;
         }
 
-        const content = text || (toolCalls ? "" : "No response from Aurotrone.");
+        const content = text || (toolCalls ? "" : "No response from Max.");
         sendJson(res, 200, {
           id: runId,
           object: "chat.completion",

@@ -24,8 +24,8 @@ vi.mock("../process/spawn-utils.js", async (importOriginal) => ({
 describe.skipIf(process.platform === "win32")("shell snapshot cache", () => {
   beforeEach(() => {
     vi.stubEnv("HOME", "/synthetic/snapshot-home");
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/snapshot-state");
-    vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "1");
+    vi.stubEnv("MAX_STATE_DIR", "/synthetic/snapshot-state");
+    vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "1");
     vi.clearAllMocks();
   });
 

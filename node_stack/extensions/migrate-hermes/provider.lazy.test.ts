@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { summarizeMigrationItems } from "aurotrone/plugin-sdk/migration";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { summarizeMigrationItems } from "max/plugin-sdk/migration";
 import type {
   MigrationPlan,
   MigrationProviderContext,
   MigrationProviderPlugin,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
 import { expect, it, vi } from "vitest";
 import type { applyHermesPlan } from "./apply.js";
 import pluginEntry from "./index.js";

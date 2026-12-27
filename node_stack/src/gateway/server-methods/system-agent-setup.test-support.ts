@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Compile } from "typebox/compile";
 import { expect } from "vitest";
 import type {
@@ -67,7 +67,7 @@ export function startActivation(
   sessionId: string,
   modelRef = "example/model",
 ) {
-  return invoke("aurotrone.setup.activate.start", context, {
+  return invoke("max.setup.activate.start", context, {
     sessionId,
     kind: "codex-cli",
     modelRef,

@@ -5,9 +5,9 @@ import { writeArtifacts as writeTree } from "./public-surface.test-support.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fixtures.js";
 
 const fixtureTempDirs: string[] = [];
-const fixtureRoot = makeTrackedTempDir("aurotrone-plugin-graceful", fixtureTempDirs);
+const fixtureRoot = makeTrackedTempDir("max-plugin-graceful", fixtureTempDirs);
 let tempDirIndex = 0;
-const { loadAurotronePlugins, clearPluginLoaderCache } = await import("./loader.test-fixtures.js");
+const { loadMaxPlugins, clearPluginLoaderCache } = await import("./loader.test-fixtures.js");
 const validationState = { status: "error", failurePhase: "validation" } as const;
 
 afterAll(() => cleanupTrackedTempDirs(fixtureTempDirs));
@@ -26,7 +26,7 @@ function writePlugin(
     params.configSchemaJson ?? JSON.stringify(params.configSchema ?? { type: "object" });
   writeTree(dir, {
     [filename]: params.body ?? `module.exports = { id: ${JSON.stringify(id)}, register() {} };`,
-    "aurotrone.plugin.json": `{"id":${JSON.stringify(id)},"configSchema":${configSchemaJson}}`,
+    "max.plugin.json": `{"id":${JSON.stringify(id)},"configSchema":${configSchemaJson}}`,
   });
   return { id, file: path.join(dir, filename) };
 }
@@ -34,11 +34,11 @@ function writePlugin(
 async function loadPlugins(
   plugins: ReturnType<typeof writePlugin>[],
   warnings?: string[],
-  previousRegistry?: NonNullable<Parameters<typeof loadAurotronePlugins>[0]>["previousRegistry"],
+  previousRegistry?: NonNullable<Parameters<typeof loadMaxPlugins>[0]>["previousRegistry"],
 ) {
   clearPluginLoaderCache();
   const allow = plugins.map(({ id }) => id);
-  return loadAurotronePlugins({
+  return loadMaxPlugins({
     cache: false,
     previousRegistry,
     config: {
@@ -162,6 +162,6 @@ it("logs a startup summary grouped by failure phase", async () => {
   const summary = warnings.find((warning) => warning.includes("failed to initialize"));
   expect(summary).toContain("register: warn-register");
   expect(summary).toContain("validation: warn-validation");
-  expect(summary).toContain("aurotrone plugins inspect <id> --runtime --json");
-  expect(summary).toContain("aurotrone plugins list");
+  expect(summary).toContain("max plugins inspect <id> --runtime --json");
+  expect(summary).toContain("max plugins list");
 });

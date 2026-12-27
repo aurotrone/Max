@@ -1,5 +1,5 @@
-import { createDefaultWorkboardSessionsBoardSpec } from "@aurotrone/workboard-contract";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createDefaultWorkboardSessionsBoardSpec } from "@max/workboard-contract";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   filterReadableSessionFacts,
@@ -11,8 +11,8 @@ import {
 import { facts } from "./sessions-board.test-support.js";
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   createSubsystemLogger: () => ({ warn }),
 }));
 beforeEach(() => warn.mockClear());

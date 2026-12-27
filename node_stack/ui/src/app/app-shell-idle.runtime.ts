@@ -20,7 +20,7 @@ export function connectShellIdle(
   const stopFavicon = connectControlUiFavicon(
     host.element,
     context,
-    () => host.queryRenderedElements("aurotrone-chat-pane"),
+    () => host.queryRenderedElements("max-chat-pane"),
     startedAt,
   );
   const { router, gateway, basePath, resourceBasePath, preload: warmRoute } = context;
@@ -28,11 +28,11 @@ export function connectShellIdle(
   const outlet = () => host.routeOutlet;
   const transcriptsReady = () => {
     const panes = host
-      .queryRenderedElements("aurotrone-chat-pane")
+      .queryRenderedElements("max-chat-pane")
       .filter((pane) => pane.presented && pane.visuallyPresented);
     const routeId = context.router.getState().matches[0]?.routeId;
     const pluginsReady = host
-      .queryRenderedElements("aurotrone-plugin-page")
+      .queryRenderedElements("max-plugin-page")
       .every((page) => !context.plugins.isLoading(page.pluginId ?? ""));
     return (
       pluginsReady &&
@@ -45,7 +45,7 @@ export function connectShellIdle(
     );
   };
   const descriptor = document
-    .getElementById("aurotrone-navigation-preloads")
+    .getElementById("max-navigation-preloads")
     ?.getAttribute("content");
   const base = new URL(`${resourceBasePath.replace(/\/$/u, "")}/`, location.origin);
   const visitedOrWarmed = new Set<string>();

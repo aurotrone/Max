@@ -1,10 +1,10 @@
-import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "max/plugin-sdk/concurrency-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginServiceContextV2,
+  MaxPluginApi,
+  MaxPluginServiceContextV2,
   PluginServiceSchedulerV1,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   publishSessionCatalogHost,
   sessionCatalogPaging,
@@ -12,9 +12,9 @@ import {
   type SessionCatalogProvider,
   type SessionCatalogSession,
   type SessionCatalogSourceProfileRelation,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { prepareSessionCatalogGitHubLinker } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { prepareSessionCatalogGitHubLinker } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { observeCatalogRefresh } from "./catalog-refresh-diagnostics.js";
 import { sessionShareNodeBinding } from "./config.js";
 import {
@@ -120,10 +120,10 @@ function bindSession(
   };
 }
 
-export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatalogProvider {
+export function createSessionShareCatalog(api: MaxPluginApi): SessionCatalogProvider {
   const snapshots = new Map<string, NodeSnapshot>();
   const publicationGuards = new WeakMap<SessionCatalogHost, () => void>();
-  let context: AurotronePluginServiceContextV2 | undefined;
+  let context: MaxPluginServiceContextV2 | undefined;
   let nextWarningAt = 0;
   const refreshes = createPermitPool(MAX_REFRESHES);
   const bindingFor = (nodeId: string) =>
@@ -170,7 +170,7 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
     node.connectedAtMs === entry.node.connectedAtMs &&
     selectNodeCommands(node).catalog === selectNodeCommands(entry.node).catalog;
 
-  function refresh(entry: NodeSnapshot, owner: AurotronePluginServiceContextV2) {
+  function refresh(entry: NodeSnapshot, owner: MaxPluginServiceContextV2) {
     if (entry.pending) {
       return;
     }
@@ -310,7 +310,7 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
               : {
                   code: "NODE_INVOKE_FAILED",
                   message:
-                    "Cannot refresh Aurotrone sessions. Check the paired node's session-share configuration and connection.",
+                    "Cannot refresh Max sessions. Check the paired node's session-share configuration and connection.",
                 };
         } finally {
           releasePermit?.();
@@ -546,8 +546,8 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
   }
 
   return {
-    id: "aurotrone",
-    label: "Aurotrone sessions",
+    id: "max",
+    label: "Max sessions",
     supportsProcessHomeIsolation: true,
     audience: "session-viewers",
     requiresFreshList: true,
@@ -563,7 +563,7 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
         if (api.runtime.config.current() !== config) {
           return [];
         }
-        throw new Error("Cannot discover Aurotrone session sources. Refresh the catalog to retry.");
+        throw new Error("Cannot discover Max session sources. Refresh the catalog to retry.");
       }
       query.signal?.throwIfAborted();
       if (api.runtime.config.current() !== config) {
@@ -603,7 +603,7 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
     },
     async read(request) {
       if (!request.hostId.startsWith("node:") || !request.hostId.slice(5)) {
-        throw new Error("Select a paired node host to read an Aurotrone session");
+        throw new Error("Select a paired node host to read an Max session");
       }
       const nodeId = request.hostId.slice(5);
       const node = (await api.runtime.nodes.list()).nodes.find(
@@ -612,7 +612,7 @@ export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatal
       );
       if (!node) {
         throw new Error(
-          "Aurotrone session node is unavailable. Reconnect it and refresh the catalog.",
+          "Max session node is unavailable. Reconnect it and refresh the catalog.",
         );
       }
       const commands = selectNodeCommands(node);

@@ -1,9 +1,9 @@
-import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { isNonSecretApiKeyMarker } from "max/plugin-sdk/provider-auth-markers";
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-model-metadata";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import { projectOpenAIAccountModels } from "./account-models.js";
 import {
   isOpenAICodexBaseUrl,
@@ -12,7 +12,7 @@ import {
 } from "./base-url.js";
 import { OPENAI_CHAT_LATEST_MODEL_ID } from "./model-route-contract.js";
 import type { OpenAILiveProviderCatalog } from "./model-service-tiers.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { discoverOpenAIPlatformModelCapabilities } from "./platform-access-programs.js";
 
 const PROVIDER_ID = "openai";
@@ -69,7 +69,7 @@ export async function buildOpenAILiveProviderConfig(
     return { provider: fallback };
   }
   const { buildLiveModelProviderConfig, LiveModelCatalogHttpError } =
-    await import("aurotrone/plugin-sdk/provider-catalog-live-runtime");
+    await import("max/plugin-sdk/provider-catalog-live-runtime");
   const rejectionScope =
     params.apiKey && !params.discoveryApiKey && isNonSecretApiKeyMarker(params.apiKey)
       ? "catalog"

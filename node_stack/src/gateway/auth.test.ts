@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { makeNetworkInterfacesSnapshot } from "../test-helpers/network-interfaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createGatewayAuthRateLimiter, type AuthRateLimiter } from "./auth-rate-limit.js";
@@ -22,7 +22,7 @@ import {
 } from "./auth.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 import { hasForwardedRequestHeaders, isLocalDirectRequest } from "./net.js";
-import { setAurotroneIdTunnelPrincipalResolver } from "./aurotrone-id/tunnel-principal.js";
+import { setMaxIdTunnelPrincipalResolver } from "./max-id/tunnel-principal.js";
 
 function createSingleAttemptLimiter() {
   return createGatewayAuthRateLimiter(
@@ -119,7 +119,7 @@ describe("HTTP shared-secret fields", () => {
     "x-custom-user",
     "x-custom-proof",
   ])("never grants direct-local password fallback with identity header %s", async (header) => {
-    setRuntimeConfigSnapshot({ gateway: { aurotroneId: { enabled: true } } });
+    setRuntimeConfigSnapshot({ gateway: { maxId: { enabled: true } } });
     await expect(
       authorizeHttpGatewayConnect({
         auth: {
@@ -140,7 +140,7 @@ describe("HTTP shared-secret fields", () => {
     clearRuntimeConfigSnapshot();
   });
 
-  it("keeps loopback identity headers out of attribution while Aurotrone ID is off", async () => {
+  it("keeps loopback identity headers out of attribution while Max ID is off", async () => {
     clearRuntimeConfigSnapshot();
     await expect(
       authorizeHttpGatewayConnect({
@@ -211,12 +211,12 @@ describe("gateway auth", () => {
   it("treats env-template auth secrets as SecretRefs instead of plaintext", () => {
     const auth = resolveGatewayAuth({
       authConfig: {
-        token: "${AUROTRONE_GATEWAY_TOKEN}",
-        password: "${AUROTRONE_GATEWAY_PASSWORD}",
+        token: "${MAX_GATEWAY_TOKEN}",
+        password: "${MAX_GATEWAY_PASSWORD}",
       },
       env: {
-        AUROTRONE_GATEWAY_TOKEN: "env-token",
-        AUROTRONE_GATEWAY_PASSWORD: "env-password",
+        MAX_GATEWAY_TOKEN: "env-token",
+        MAX_GATEWAY_PASSWORD: "env-password",
       } as NodeJS.ProcessEnv,
     });
 
@@ -803,7 +803,7 @@ describe("trusted-proxy auth", () => {
   it("rejects trusted-proxy mode with an environment token", () => {
     const resolved = resolveGatewayAuth({
       authConfig: { mode: "trusted-proxy", trustedProxy },
-      env: { AUROTRONE_GATEWAY_TOKEN: "shared-secret" },
+      env: { MAX_GATEWAY_TOKEN: "shared-secret" },
     });
     expect(resolved.mode).toBe("trusted-proxy");
     expect(resolved.token).toBe("shared-secret");
@@ -939,7 +939,7 @@ describe("trusted-proxy auth", () => {
 it.each(["ready", "mode", "roles", "user-header", "jwt-header"] as const)(
   "shares complete person ingress eligibility: %s",
   (change) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         roles: {
           default: "writer",
@@ -988,23 +988,23 @@ it.each([undefined, "https://linked-auro.example.test"])(
   async (origin) => {
     const peerKey = `iroh:${"ef".repeat(32)}`;
     const principal = { kind: "owner" as const, peerKey };
-    setAurotroneIdTunnelPrincipalResolver(async () => principal);
+    setMaxIdTunnelPrincipalResolver(async () => principal);
     const req = request({ host: "linked-auro.example.test", ...(origin ? { origin } : {}) });
-    markGatewayIngressTransport(req, { kind: "aurotrone-id-tunnel", peerKey, clientIp: "fd69::1" });
+    markGatewayIngressTransport(req, { kind: "max-id-tunnel", peerKey, clientIp: "fd69::1" });
     try {
       await expect(authorizeAvatar(req)).resolves.toMatchObject({
         ok: true,
         method: "trusted-proxy",
-        aurotroneId: principal,
+        maxId: principal,
       });
     } finally {
-      setAurotroneIdTunnelPrincipalResolver(undefined);
+      setMaxIdTunnelPrincipalResolver(undefined);
     }
   },
 );
 
 it("allows owner ingress with definitions alone but refuses it with a named-role default", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         definitions: {

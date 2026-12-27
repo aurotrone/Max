@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApprovalResolveResult } from "../../packages/gateway-protocol/src/index.js";
 import { resolveApprovalOverGateway } from "./approval-gateway-resolver.js";

@@ -1,17 +1,17 @@
 import type { Message } from "grammy/types";
-import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { ChannelIngressContextBinding } from "max/plugin-sdk/channel-ingress-runtime";
 import type {
   DmPolicy,
-  AurotroneConfig,
+  MaxConfig,
   TelegramAccountConfig,
   TelegramGroupConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/config-contracts";
 import {
   readChannelAllowFromStore,
   upsertChannelPairingRequest,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/conversation-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { resolveTelegramDmAllow } from "./access-groups.js";
 import { resolveTelegramAccount } from "./accounts.js";
 import {
@@ -50,7 +50,7 @@ export type TelegramEventAuthorizationMode =
 
 export interface TelegramHandlerAuthorization {
   resolveTelegramEventAuthorizationContext: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     chatId: number;
     isGroup: boolean;
     senderId?: string;
@@ -409,7 +409,7 @@ type TelegramEventAuthorizationContext = Awaited<
   ReturnType<typeof resolveTelegramGroupAllowFromContext>
 > & {
   commandAuthorizedByConfig: boolean;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   telegramCfg: TelegramAccountConfig;
   allowFrom?: Array<string | number>;
   dmPolicy: DmPolicy;

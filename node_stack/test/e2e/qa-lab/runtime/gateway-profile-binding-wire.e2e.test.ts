@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildQaGatewayConfig,
   startQaMockOpenAiServer,
   type MockOpenAiRequestSnapshot,
 } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { MODEL_REF, PROOF_TIMEOUT_MS } from "./cloud-worker-midturn-loss-fixture.js";
 import { startHeldResponsesProvider } from "./held-responses-provider.js";
@@ -35,9 +35,9 @@ async function history(client: SkillLibraryWireClient, sessionKey: string) {
   ).messages;
 }
 
-async function expectAurotroneRuntime(client: SkillLibraryWireClient, key: string) {
+async function expectMaxRuntime(client: SkillLibraryWireClient, key: string) {
   await expect(client.request("sessions.describe", { key })).resolves.toMatchObject({
-    session: { key, agentRuntime: { id: "aurotrone" } },
+    session: { key, agentRuntime: { id: "max" } },
   });
 }
 
@@ -69,7 +69,7 @@ async function expectHistory(
 async function runProfileWireProof<P extends WireProvider>(
   startProvider: () => Promise<P>,
   proof: (fixture: {
-    instance: AurotroneTestInstance;
+    instance: MaxTestInstance;
     provider: P;
     admin: SkillLibraryWireClient;
     alice: SkillLibraryWireClient;
@@ -99,12 +99,12 @@ async function runProfileWireProof<P extends WireProvider>(
         "TEMP",
         "LANG",
         "LC_ALL",
-        "AUROTRONE_GATEWAY_PORT",
-        "AUROTRONE_GATEWAY_URL",
-        "AUROTRONE_SKIP_GMAIL_WATCHER",
-        "AUROTRONE_SKIP_CRON",
-        "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-        "AUROTRONE_SKIP_CANVAS_HOST",
+        "MAX_GATEWAY_PORT",
+        "MAX_GATEWAY_URL",
+        "MAX_SKIP_GMAIL_WATCHER",
+        "MAX_SKIP_CRON",
+        "MAX_SKIP_BROWSER_CONTROL_SERVER",
+        "MAX_SKIP_CANVAS_HOST",
       ]);
       for (const key of Object.keys(instance.env)) {
         if (!childEnvKeys.has(key)) {
@@ -114,7 +114,7 @@ async function runProfileWireProof<P extends WireProvider>(
       provider = await startProvider();
       const authConfig = JSON.parse(
         await fs.readFile(instance.configPath, "utf8"),
-      ) as AurotroneConfig;
+      ) as MaxConfig;
       const config = buildQaGatewayConfig({
         bind: "loopback",
         gatewayPort: instance.port,
@@ -127,7 +127,7 @@ async function runProfileWireProof<P extends WireProvider>(
         controlUiEnabled: false,
         enabledPluginIds: ["openai"],
       });
-      config.agents!.defaults!.models![MODEL_REF]!.agentRuntime = { id: "aurotrone" };
+      config.agents!.defaults!.models![MODEL_REF]!.agentRuntime = { id: "max" };
       config.gateway = authConfig.gateway;
       config.tools = { ...config.tools, codeMode: false, exec: { mode: "full" } };
       await instance.state.writeConfig(config);
@@ -181,7 +181,7 @@ async function runProfileWireProof<P extends WireProvider>(
             cwd: instance.state.workspaceDir,
           });
           for (const client of [alice, bob]) {
-            await expectAurotroneRuntime(client, key);
+            await expectMaxRuntime(client, key);
             expect(await history(client, key)).toEqual([]);
           }
           return key;
@@ -299,7 +299,7 @@ describe("profile binding through an authenticated child Gateway", () => {
                 expect.objectContaining({ requestKind: "tool-continuation", outcome: "success" }),
               ]),
             );
-            await expectAurotroneRuntime(alice, key);
+            await expectMaxRuntime(alice, key);
           };
 
           const unchangedWrongAccount = await rejectTurn("PROFILE-WRONG-ACCOUNT", bobId);
@@ -347,7 +347,7 @@ describe("profile binding through an authenticated child Gateway", () => {
           await expectHistory(alice, key, [
             { role: "user", text: expect.stringContaining(message) },
           ]);
-          await expectAurotroneRuntime(alice, key);
+          await expectMaxRuntime(alice, key);
           const committed = await history(alice, key);
           await alice.close();
 
@@ -385,7 +385,7 @@ describe("profile binding through an authenticated child Gateway", () => {
           expect(provider.requests).toHaveLength(1);
           expect(JSON.stringify(provider.requests[0])).toContain(message);
           expect(await history(reconnected, key)).toEqual(terminalHistory);
-          await expectAurotroneRuntime(reconnected, key);
+          await expectMaxRuntime(reconnected, key);
         },
       );
     },

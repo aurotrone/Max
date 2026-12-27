@@ -68,8 +68,8 @@ function countFileSystemCalls() {
 }
 const fixture = path.resolve(values.fixture);
 const home = path.join(fixture, "home");
-const workspace = path.join(home, ".aurotrone/workspace");
-const project = path.join(home, ".aurotrone/projects/project");
+const workspace = path.join(home, ".max/workspace");
+const project = path.join(home, ".max/projects/project");
 const bundled = path.join(fixture, "release/skills");
 const roots = [path.join(home, ".agents/skills"), bundled, path.join(workspace, "skills")];
 const skillCount = 96;
@@ -107,10 +107,10 @@ assert(Number.isSafeInteger(iterations) && iterations > 0);
 for (const [key, value] of Object.entries({
   HOME: home,
   USERPROFILE: home,
-  AUROTRONE_HOME: home,
-  AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
-  AUROTRONE_BUNDLED_SKILLS_DIR: bundled,
-  AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(fixture, "plugins"),
+  MAX_HOME: home,
+  MAX_STATE_DIR: path.join(home, ".max"),
+  MAX_BUNDLED_SKILLS_DIR: bundled,
+  MAX_BUNDLED_PLUGINS_DIR: path.join(fixture, "plugins"),
 })) {
   process.env[key] = value;
 }

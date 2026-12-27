@@ -17,7 +17,7 @@ import {
 } from "../agents/auth-profiles/store-runtime.js";
 import type { AuthProfileCredential } from "../agents/auth-profiles/types.js";
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { warnModelAccountConnectDeprecation } from "../plugins/compat/model-account-connect-deprecation.js";
 import {
@@ -26,8 +26,8 @@ import {
 } from "../plugins/personal-account-auth.js";
 import { runProviderPluginAuthMethodUnpersisted } from "../plugins/provider-auth-method.js";
 import { runOutsideAsyncWorkScope } from "../shared/async-work-scope.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import {
   clearUserProfileAuthLinkAsync,
@@ -88,7 +88,7 @@ function matchesLiteralCredential(
 async function resolveOwnedAccountProvider(
   owner: string,
   authProfileId: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<string> {
   return requireOwnedAccountProvider(
     await readUserModelAccountSummaryAsync({ profileId: owner, authProfileId }, { context }),
@@ -105,10 +105,10 @@ function requireOwnedAccountProvider(account: nativeAccounts.UserModelAccount | 
 }
 
 async function resolveLinkableAuthProfileProvider(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   owner: string,
   authProfileId: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<string | undefined> {
   if (isUserModelAuthProfileId(authProfileId)) {
     return resolveOwnedAccountProvider(owner, authProfileId, context);
@@ -120,7 +120,7 @@ async function resolveLinkableAuthProfileProvider(
   return store.profiles[authProfileId]?.provider ?? cfg.auth?.profiles?.[authProfileId]?.provider;
 }
 
-function resolveSharedAuthProfileProvider(cfg: AurotroneConfig, authProfileId: string) {
+function resolveSharedAuthProfileProvider(cfg: MaxConfig, authProfileId: string) {
   const store = ensureAuthProfileStoreWithoutExternalProfiles(resolveSharedMainAuthAgentDir(), {
     readOnly: true,
   });
@@ -137,7 +137,7 @@ function requireLinkableProvider(provider: string | undefined, authProfileId: st
 }
 
 export function createModelAccountConnectService(options: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   onChanged?: () => void;
 }) {
   const stopSignInChanges = options.onChanged
@@ -250,7 +250,7 @@ export function createModelAccountConnectService(options: {
     target: string,
   ): Promise<UsersLinkAuthProfileResult> => {
     assertRunning(action);
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const previous = [...operations.values()];
     return retainWrite(async () => {
       const provider =
@@ -412,7 +412,7 @@ export function createModelAccountConnectService(options: {
       cursor?: string,
     ): Promise<UsersListModelAccountsResult> {
       assertRunning(action);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const linksCurrent = captureUserProfileModelAccountLinksAuthority(
         context.admission,
         action.owner,
@@ -470,7 +470,7 @@ export function createModelAccountConnectService(options: {
       methodId: string,
     ): Promise<UsersAuthConnectStartResult> {
       assertRunning(action);
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       for (const operation of operations.values()) {
         snapshot(operation);
       }

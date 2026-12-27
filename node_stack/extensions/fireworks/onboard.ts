@@ -1,4 +1,4 @@
-import { createDefaultModelsConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
+import { createDefaultModelsConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
 import {
   buildFireworksCatalogModels,
   buildFireworksProvider,

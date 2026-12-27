@@ -1,14 +1,14 @@
-import type { AurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { MaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  joinAurotroneStateDatabaseBorrowers,
-  releaseAurotroneStateDatabaseCustody,
-} from "../state/aurotrone-state-db-cache.js";
+  joinMaxStateDatabaseBorrowers,
+  releaseMaxStateDatabaseCustody,
+} from "../state/max-state-db-cache.js";
 import type { GatewayLockRole } from "./gateway-lock-payload.js";
 import type { GatewayOwnerLease } from "./gateway-owner-lease.js";
 
 export async function drainGatewayLockResources(
   lease: GatewayOwnerLease | undefined,
-  maintenance: Pick<AurotroneDatabaseMaintenanceScope, "close"> | undefined,
+  maintenance: Pick<MaxDatabaseMaintenanceScope, "close"> | undefined,
   role: GatewayLockRole,
 ): Promise<void> {
   if (role !== "gateway") {
@@ -16,7 +16,7 @@ export async function drainGatewayLockResources(
     await maintenance?.close();
     return;
   }
-  await joinAurotroneStateDatabaseBorrowers();
+  await joinMaxStateDatabaseBorrowers();
   await maintenance?.close();
-  await releaseAurotroneStateDatabaseCustody(lease?.release);
+  await releaseMaxStateDatabaseCustody(lease?.release);
 }

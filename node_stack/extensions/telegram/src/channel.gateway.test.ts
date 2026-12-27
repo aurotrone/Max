@@ -2,13 +2,13 @@ import path from "node:path";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { getOrCreateAccountThrottler, releaseAccountThrottler } from "./account-throttler.js";
@@ -39,7 +39,7 @@ vi.mock(import("./monitor.js"), async (importOriginal) => ({
   ...(await importOriginal()),
   monitorTelegramProvider,
 }));
-let testState: AurotroneTestState;
+let testState: MaxTestState;
 
 const startupBotInfo: TelegramBotInfo = { ...telegramBotInfoForTest, id: 123456 };
 
@@ -57,16 +57,16 @@ function installTelegramRuntime() {
 function createTelegramConfig(
   accountId = "default",
   telegramOverrides: Record<string, unknown> = {},
-): AurotroneConfig {
+): MaxConfig {
   const account = { botToken: "123456:bad-token", ...telegramOverrides };
   return {
     channels: {
       telegram: accountId === "default" ? account : { accounts: { [accountId]: account } },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-function accountContext(cfg: AurotroneConfig, accountId = "default", abortSignal?: AbortSignal) {
+function accountContext(cfg: MaxConfig, accountId = "default", abortSignal?: AbortSignal) {
   return createStartAccountContext({
     account: telegramPlugin.config.resolveAccount(cfg, accountId),
     cfg,
@@ -100,7 +100,7 @@ function failProbe() {
   probeTelegram.mockResolvedValue({ ok: false, status: 500, error: "Bad Gateway", elapsedMs: 12 });
   monitorTelegramProvider.mockResolvedValue(undefined);
 }
-const multiAgentConfig: AurotroneConfig = {
+const multiAgentConfig: MaxConfig = {
   agents: { ownership: "explicit", entries: { main: {}, ops: {}, research: {} } },
   ...createTelegramConfig(),
 };
@@ -123,7 +123,7 @@ function latestMonitorOptions(): {
 beforeEach(async () => {
   vi.useRealTimers();
   resetPluginStateStoreForTests();
-  testState = await createAurotroneTestState({ label: "telegram-channel" });
+  testState = await createMaxTestState({ label: "telegram-channel" });
 });
 
 afterEach(async () => {
@@ -192,7 +192,7 @@ describe("telegramPlugin gateway startup", () => {
   ])("starts a multi-agent account with routed owner $owner", async ({ owner, accountPattern }) => {
     installTelegramRuntime();
     failProbe();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...multiAgentConfig,
       bindings: [{ agentId: owner, match: { channel: "telegram", accountId: accountPattern } }],
     };
@@ -266,7 +266,7 @@ describe("telegramPlugin gateway startup", () => {
     installTelegramRuntime();
     const refreshedBotInfo = {
       ...startupBotInfo,
-      username: "fresh_aurotrone_bot",
+      username: "fresh_max_bot",
       has_topics_enabled: true,
     };
     await cacheBotInfo();
@@ -373,7 +373,7 @@ describe("telegramPlugin gateway startup", () => {
     });
 
     const token = "123456:bad-token";
-    const accounts = (ops: string | undefined, other?: string): AurotroneConfig => ({
+    const accounts = (ops: string | undefined, other?: string): MaxConfig => ({
       channels: {
         telegram: {
           accounts: {
@@ -457,7 +457,7 @@ describe("telegramPlugin gateway startup", () => {
     const stateDir = testState.stateDir;
     const runtime = installTelegramRuntime();
     const remaining = { tokenFile: path.join(stateDir, "missing-token"), name: "Ops" };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         telegram: {
           botToken: "root-token",

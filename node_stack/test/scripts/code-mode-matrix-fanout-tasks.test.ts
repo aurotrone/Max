@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { createFanoutMatrixFixture } from "../../scripts/lib/code-mode-matrix-fanout-tasks.js";
 import type { MatrixPerformanceEvaluation } from "../../scripts/lib/code-mode-matrix-performance-types.js";
@@ -28,7 +28,7 @@ type ToolFactory = {
 
 it("scores child submissions and rejects incorrect, missing, excessive, and premature fanout evidence", async () => {
   const fixture = createFanoutMatrixFixture("fanout-dependency", 2);
-  const workspace = tempDirs.make("aurotrone-fanout-fixture-");
+  const workspace = tempDirs.make("max-fanout-fixture-");
   const receiptsPath = path.join(workspace, "receipts.jsonl");
   const entry = path.join(workspace, "fixture.mjs");
   await fs.writeFile(entry, fixture.pluginSource!);

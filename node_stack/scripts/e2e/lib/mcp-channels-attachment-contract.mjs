@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
 const CANONICAL_SEEDED_ATTACHMENT = {
-  type: "aurotrone_media",
+  type: "max_media",
   media: {
     url: "media://inbound/seeded-image.png",
     contentType: "image/png",

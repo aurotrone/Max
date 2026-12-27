@@ -1,8 +1,8 @@
 import {
   createPluginSetupWizardStatus,
   createQueuedWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { DEFAULT_ACCOUNT_ID, type AurotroneConfig } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { DEFAULT_ACCOUNT_ID, type MaxConfig } from "max/plugin-sdk/setup";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { whatsappSetupPlugin } from "./channel.setup.js";
@@ -27,9 +27,9 @@ const hoisted = vi.hoisted(() => ({
     async () => "not-linked",
   ),
   resolveWhatsAppAuthDir: vi.fn<
-    (params: { cfg: AurotroneConfig; accountId: string }) => { authDir: string }
+    (params: { cfg: MaxConfig; accountId: string }) => { authDir: string }
   >(() => ({
-    authDir: "/tmp/aurotrone-whatsapp-test",
+    authDir: "/tmp/max-whatsapp-test",
   })),
 }));
 
@@ -74,7 +74,7 @@ describe("whatsapp setup wizard", () => {
     hoisted.readWebAuthState.mockReset().mockResolvedValue("not-linked");
     hoisted.resolveWhatsAppAuthDir
       .mockReset()
-      .mockReturnValue({ authDir: "/tmp/aurotrone-whatsapp-test" });
+      .mockReturnValue({ authDir: "/tmp/max-whatsapp-test" });
   });
 
   it("applies owner allowlist when forceAllowFrom is enabled", async () => {

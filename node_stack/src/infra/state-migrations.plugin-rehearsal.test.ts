@@ -2,15 +2,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contract-registry.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  prepareAurotroneStateDatabaseSchema,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  prepareMaxStateDatabaseSchema,
+} from "../state/max-state-db.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -24,8 +24,8 @@ import { buildUpdateDoctorEnv } from "./update-runner-doctor.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   clearPluginDoctorContractRegistryCache();
   await waitForPluginCacheRetirement();
 });
@@ -51,7 +51,7 @@ it.each(["automatic", "post-session"] as const)(
         allowGatewayActivation: false,
         serviceRepairPolicy: "external",
       }),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const phase = runner === "post-session" ? "after-session-repair" : undefined;
     const paths: string[] = [];
@@ -62,7 +62,7 @@ it.each(["automatic", "post-session"] as const)(
       fs.mkdirSync(pluginRoot, { recursive: true });
       fs.writeFileSync(path.join(pluginRoot, "index.cjs"), "module.exports = {};\n");
       fs.writeFileSync(
-        path.join(pluginRoot, "aurotrone.plugin.json"),
+        path.join(pluginRoot, "max.plugin.json"),
         JSON.stringify({
           id: pluginId,
           configSchema: {},
@@ -103,10 +103,10 @@ it.each(["automatic", "post-session"] as const)(
       `,
       );
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { allow: ["external-owner", "inside-owner", "undeclared-owner"], load: { paths } },
     };
-    await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
+    await prepareMaxStateDatabaseSchema({ env }, "doctor");
     await recordDeferredPluginMigrations({
       env,
       pending: [
@@ -114,7 +114,7 @@ it.each(["automatic", "post-session"] as const)(
           pluginId: "external-owner",
           requiresStateMigration: true,
           reason: "state import pending",
-          command: "aurotrone update repair",
+          command: "max update repair",
         },
       ],
     });
@@ -149,7 +149,7 @@ it.each(["automatic", "post-session"] as const)(
     expect(contracts.applyCompatibilityMigrations(config).changes).toContain(
       "external-owner config repaired",
     );
-    delete env.AUROTRONE_SKIP_CHANNELS;
+    delete env.MAX_SKIP_CHANNELS;
     const live = await run();
     expect(fs.readFileSync(external, "utf8")).toBe("mutated live source");
     expect(live.notices ?? []).toEqual([]);

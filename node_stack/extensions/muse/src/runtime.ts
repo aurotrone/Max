@@ -8,8 +8,8 @@ import {
   spawnMspConnection,
   type SpawnedMspConnection,
 } from "@muse-code/sdk";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import musePackage from "../package.json" with { type: "json" };
 
 export type MuseOpenSession = {
@@ -250,7 +250,7 @@ export class MusePool {
     signal.addEventListener("abort", abort, { once: true });
     try {
       const host = await handshake.initialize({
-        clientInfo: { name: "aurotrone", version: musePackage.version },
+        clientInfo: { name: "max", version: musePackage.version },
         capabilities: { userInputDialogs: false },
       });
       signal.throwIfAborted();

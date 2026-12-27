@@ -20,11 +20,11 @@ import { readTextFileBounded, readTextFileTail } from "../text-file-utils.mjs";
 const command = process.argv[2];
 const ERROR_DETAIL_TAIL_BYTES = 16 * 1024;
 const JSON_ARTIFACT_MAX_BYTES = readPositiveIntEnv(
-  "AUROTRONE_NPM_ONBOARD_JSON_ARTIFACT_MAX_BYTES",
+  "MAX_NPM_ONBOARD_JSON_ARTIFACT_MAX_BYTES",
   1024 * 1024,
 );
 const STATUS_TEXT_MAX_BYTES = readPositiveIntEnv(
-  "AUROTRONE_NPM_ONBOARD_STATUS_TEXT_MAX_BYTES",
+  "MAX_NPM_ONBOARD_STATUS_TEXT_MAX_BYTES",
   1024 * 1024,
 );
 const ansiEscapePattern = new RegExp(String.raw`\u001b\[[0-?]*[ -/]*[@-~]`, "g");
@@ -42,7 +42,7 @@ function stripAnsi(text) {
 }
 
 const statusSectionTitles = new Set([
-  "aurotrone status",
+  "max status",
   "overview",
   "plugin compatibility",
   "model selection",
@@ -82,11 +82,11 @@ function extractStatusSection(text, title) {
 
 function assertOnboardState() {
   const home = process.argv[3];
-  const stateDir = path.join(home, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(home, ".max");
+  const configPath = path.join(stateDir, "max.json");
 
   if (!fs.existsSync(configPath)) {
-    throw new Error("onboard did not write aurotrone.json");
+    throw new Error("onboard did not write max.json");
   }
   assertNoLegacyPrimaryAuthRows(stateDir);
   const authStoreText = readCanonicalAuthProfileStoreText(stateDir);
@@ -96,13 +96,13 @@ function assertOnboardState() {
   assertOpenAiEnvAuthProfileStore(authStoreText, {
     envRefMessage: "auth profile did not persist OPENAI_API_KEY env ref",
     rawKeyMessage: "auth profile persisted the raw OpenAI test key",
-    rawKeyNeedle: "sk-aurotrone-npm-onboard-e2e",
+    rawKeyNeedle: "sk-max-npm-onboard-e2e",
   });
 }
 
 function configureMockModel() {
   const mockPort = parseMockOpenAiPort(process.argv[3]);
-  const configPath = path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(process.env.HOME, ".max", "max.json");
   const cfg = readJson(configPath);
   applyMockOpenAiModelConfig(cfg, { mockPort });
   fs.writeFileSync(configPath, `${JSON.stringify(cfg, null, 2)}\n`);
@@ -112,7 +112,7 @@ function assertMockModelConfig() {
   const mockPort = parseMockOpenAiPort(process.argv[3]);
   const expectedModelRef = "openai/gpt-5.6-luna";
   const expectedBaseUrl = `http://127.0.0.1:${mockPort}/v1`;
-  const configPath = path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(process.env.HOME, ".max", "max.json");
   const cfg = readJson(configPath);
   const provider = cfg.models?.providers?.openai;
   if (provider?.baseUrl !== expectedBaseUrl) {
@@ -123,7 +123,7 @@ function assertMockModelConfig() {
   if (provider?.api !== "openai-responses") {
     throw new Error(`mock OpenAI api was not preserved; got ${provider?.api}`);
   }
-  if (provider?.agentRuntime?.id !== "aurotrone") {
+  if (provider?.agentRuntime?.id !== "max") {
     throw new Error(`mock OpenAI runtime was not preserved; got ${provider?.agentRuntime?.id}`);
   }
   for (const [label, agent] of [
@@ -137,14 +137,14 @@ function assertMockModelConfig() {
         `mock ${label} model was not preserved; expected ${expectedModelRef}, got ${model}`,
       );
     }
-    if (runtime !== "aurotrone") {
+    if (runtime !== "max") {
       throw new Error(`mock ${label} runtime was not preserved; got ${runtime}`);
     }
   }
 }
 
 function readTeamSecretStoreValue(stateDir, name) {
-  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), { readOnly: true });
+  const db = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), { readOnly: true });
   try {
     return db
       .prepare(
@@ -159,8 +159,8 @@ function readTeamSecretStoreValue(stateDir, name) {
 function assertChannelConfig() {
   const channel = process.argv[3];
   const expectedTokens = process.argv.slice(4);
-  const stateDir = path.join(process.env.HOME, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(process.env.HOME, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const configText = readTextFileBounded(configPath, "config", JSON_ARTIFACT_MAX_BYTES, {
     tailBytes: ERROR_DETAIL_TAIL_BYTES,
   });
@@ -243,7 +243,7 @@ function assertStatusSurfaces() {
 function assertAgentTurn() {
   const marker = process.argv[3];
   const logPath = process.argv[4];
-  assertAgentReplyContainsMarker(marker, "/tmp/aurotrone-agent.combined");
+  assertAgentReplyContainsMarker(marker, "/tmp/max-agent.combined");
   assertOpenAiRequestLogUsed(logPath);
 }
 

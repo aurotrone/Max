@@ -1,14 +1,14 @@
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
 import {
   MediaFetchError,
   parseMediaContentLength,
   readResponseTextSnippet,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { shouldSuppressGoogleChatManualExecApprovalFollowupText } from "./approval-card-actions.js";
 import { getGoogleChatAccessToken } from "./auth.js";

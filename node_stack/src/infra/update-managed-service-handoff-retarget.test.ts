@@ -35,8 +35,8 @@ const action = {
   phase: "reserved",
   lifetime: {
     kind: "native",
-    unit: "aurotrone-gateway.service",
-    scope: "aurotrone-triage-test.scope",
+    unit: "max-gateway.service",
+    scope: "max-triage-test.scope",
     placement: { kind: "pending" },
   },
 } as const;
@@ -536,8 +536,8 @@ unix("reclaims a dead legacy process at managed admission and cleans up on cance
   const { createManagedHandoffLeaseStore, resolveManagedUpdateLeaseDatabasePath } =
     await import("./update-managed-service-handoff-lease.js");
   const { to } = fixture();
-  const tmpDirOwner = await import("./tmp-aurotrone-dir.js");
-  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+  const tmpDirOwner = await import("./tmp-max-dir.js");
+  vi.spyOn(tmpDirOwner, "resolvePreferredMaxTmpDir").mockReturnValue(
     path.join(path.dirname(to), "coordinator"),
   );
   const store = createManagedHandoffLeaseStore();
@@ -561,8 +561,8 @@ unix("reclaims a dead legacy process at managed admission and cleans up on cance
         restartDrainTimeoutMs: 300_000,
         parentPid: process.pid,
         execPath: process.execPath,
-        argv1: "/unused/aurotrone.mjs",
-        env: { AUROTRONE_STATE_DIR: to },
+        argv1: "/unused/max.mjs",
+        env: { MAX_STATE_DIR: to },
         handoffId: identity.handoffId,
         meta: {},
       });

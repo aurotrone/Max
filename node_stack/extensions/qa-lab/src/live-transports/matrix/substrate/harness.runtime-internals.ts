@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { fetchHealthUrl } from "../../../docker-runtime.js";
 
 const MATRIX_QA_DEFAULT_IMAGE =
@@ -102,7 +102,7 @@ export async function waitForReachableMatrixBaseUrl(params: {
 }
 
 export async function writeMatrixQaHarnessFiles(params: { outputDir: string }) {
-  const image = process.env.AUROTRONE_QA_MATRIX_TUWUNEL_IMAGE?.trim() || MATRIX_QA_DEFAULT_IMAGE;
+  const image = process.env.MAX_QA_MATRIX_TUWUNEL_IMAGE?.trim() || MATRIX_QA_DEFAULT_IMAGE;
   const registrationToken = `matrix-qa-${randomUUID()}`;
   const serverName = MATRIX_QA_DEFAULT_SERVER_NAME;
   const composeFile = path.join(params.outputDir, "docker-compose.matrix-qa.yml");

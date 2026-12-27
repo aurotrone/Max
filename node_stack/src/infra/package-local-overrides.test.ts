@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writePackageDistInventory } from "../../scripts/lib/package-dist-inventory.ts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -22,7 +22,7 @@ let distPath: string;
 let indexPath: string;
 
 beforeEach(async () => {
-  base = dirs.make("aurotrone-package-local-overrides-");
+  base = dirs.make("max-package-local-overrides-");
   packageRoot = path.join(base, "package");
   distPath = path.join(packageRoot, "dist");
   indexPath = path.join(distPath, "index.js");
@@ -104,7 +104,7 @@ function onDistInspection(action: () => Promise<void>, afterStaging = false) {
     const result = await realpath(...args);
     if (!changed && String(args[0]) === distPath) {
       const entries = afterStaging ? await fs.readdir(distPath).catch(() => [] as string[]) : [];
-      if (!afterStaging || entries.some((entry) => entry.startsWith(".aurotrone-override-next-"))) {
+      if (!afterStaging || entries.some((entry) => entry.startsWith(".max-override-next-"))) {
         changed = true;
         await action();
       }
@@ -116,7 +116,7 @@ function onDistInspection(action: () => Promise<void>, afterStaging = false) {
 
 it("rejects recovery roots inside the package being updated", async () => {
   await writeLocal();
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(packageRoot, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(packageRoot, "state"));
   await expect(inspect()).rejects.toThrow(
     "local override recovery root must be outside package root",
   );
@@ -314,7 +314,7 @@ it("captures and reapplies locally added files excluded from package files", asy
   const writePackageJson = (version: string) =>
     fs.writeFile(
       path.join(packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version, files }),
+      JSON.stringify({ name: "max", version, files }),
       "utf8",
     );
   await writePackageJson("1.0.0");
@@ -369,7 +369,7 @@ async function checkConcurrentChange(
         if (
           !change.mock.calls.length &&
           operation === "remove" &&
-          path.basename(target).startsWith(".aurotrone-override-previous-")
+          path.basename(target).startsWith(".max-override-previous-")
         ) {
           await change();
         }
@@ -386,7 +386,7 @@ async function checkConcurrentChange(
   await expectContent(indexPath, bytes);
   if (phase === "replacement") {
     expect(
-      (await fs.readdir(distPath)).filter((entry) => entry.startsWith(".aurotrone-override-")),
+      (await fs.readdir(distPath)).filter((entry) => entry.startsWith(".max-override-")),
     ).toEqual([]);
   }
 }

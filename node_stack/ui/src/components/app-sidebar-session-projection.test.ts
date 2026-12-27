@@ -121,11 +121,11 @@ function projectionInput(
 
 it("uses the displayed project-group order without counting a collapsed slice as a lost page", () => {
   const crabbox = { kind: "workspace", name: "Crabbox", path: "/repo/Crabbox" } as const;
-  const aurotrone = { kind: "workspace", name: "Aurotrone", path: "/repo/Aurotrone" } as const;
+  const max = { kind: "workspace", name: "Max", path: "/repo/Max" } as const;
   const rows = [
-    sessionRow("oc-review", { workContext: aurotrone, category: "Review" }),
+    sessionRow("oc-review", { workContext: max, category: "Review" }),
     sessionRow("cb-review", { workContext: crabbox, category: "Review" }),
-    sessionRow("oc-direct", { workContext: aurotrone }),
+    sessionRow("oc-direct", { workContext: max }),
   ];
   const result = project(rows, {
     grouping: "project",
@@ -395,7 +395,7 @@ it("clears held narration when the user disables live activity", () => {
 });
 
 it("never leaks a held backing-work subtitle into a catalog display that omits one", () => {
-  const running = runningRow({ workSession: true, subtitle: "~/Projects/aurotrone" });
+  const running = runningRow({ workSession: true, subtitle: "~/Projects/max" });
   project([running]);
   expect(subtitle(running, { hasDisplay: true })).toEqual({
     subtitle: undefined,

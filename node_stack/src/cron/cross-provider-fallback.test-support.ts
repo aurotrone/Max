@@ -57,7 +57,7 @@ export function loopbackProviderConfig(baseUrl: string) {
   return {
     api: "openai-responses" as const,
     baseUrl,
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     models: [
       {
         id: "gpt-4.1",
@@ -73,7 +73,7 @@ export function loopbackProviderConfig(baseUrl: string) {
 }
 
 export const loopbackModelRuntime = {
-  agentRuntime: { id: "aurotrone" },
+  agentRuntime: { id: "max" },
   params: { transport: "sse" },
 };
 

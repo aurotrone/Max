@@ -1,5 +1,5 @@
 import { expect, it, type Mock } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { DeviceIdentity } from "../infra/device-identity.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
@@ -10,10 +10,10 @@ type DeviceAuthLookupMock = Mock<(...args: unknown[]) => DeviceAuthEntry | null>
 
 export function registerGatewayCallLocalBackendAuthTests(fixture: {
   callGateway: typeof CallGateway;
-  setGatewayConfig: (gateway: NonNullable<AurotroneConfig["gateway"]>) => void;
+  setGatewayConfig: (gateway: NonNullable<MaxConfig["gateway"]>) => void;
   setGatewayNetworkDefaults: () => void;
   setLocalLoopbackGatewayConfig: () => void;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   getClientOptions: () => GatewayClientOptions | null;
   getDeviceIdentity: () => DeviceIdentity;
   loadOrCreateDeviceIdentityMock: Mock;
@@ -49,7 +49,7 @@ export function registerGatewayCallLocalBackendAuthTests(fixture: {
       });
       await expect(
         fixture.callGateway({ method: "sessions.create", sharedStateMode }),
-      ).rejects.toThrow(/device identity.*aurotrone doctor --fix/is);
+      ).rejects.toThrow(/device identity.*max doctor --fix/is);
       expect(getOptions()).toBeNull();
     },
   );

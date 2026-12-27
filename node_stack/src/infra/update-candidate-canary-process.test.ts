@@ -21,7 +21,7 @@ function createChild() {
 }
 
 beforeEach(() => {
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(root).href);
+  vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL(root).href);
   mocks.spawn.mockImplementation(() => {
     const child = createChild();
     queueMicrotask(() => {

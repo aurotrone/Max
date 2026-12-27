@@ -116,7 +116,7 @@ afterEach(async () => {
   unsubscribeAll();
   vi.restoreAllMocks();
   vi.clearAllTimers();
-  await requestResult(indexedDB.deleteDatabase("aurotrone-control-ui"));
+  await requestResult(indexedDB.deleteDatabase("max-control-ui"));
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });

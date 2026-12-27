@@ -7,10 +7,10 @@ import { runSessionColdStorageMaintenance } from "../config/sessions/session-col
 import * as indexes from "../config/sessions/session-transcript-reconcile.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import * as admission from "../state/agent-database-admission.js";
-import * as agentDb from "../state/aurotrone-agent-db.js";
-import { listAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.test-support.js";
+import * as agentDb from "../state/max-agent-db.js";
+import { listMaxAgentDatabasesForTest } from "../state/max-agent-db.test-support.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import * as reads from "./server-methods/sessions-read-cache.test-support.js";
 import * as backfill from "./session-row-backfill.test-support.js";
@@ -32,7 +32,7 @@ it("serves cold previews without restoring history or mutating metadata", ({
   signal,
   onTestFinished,
 }) => {
-  const run = withAurotroneTestState({ scenario: "minimal" }, async () => {
+  const run = withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const scope = { agentId: "main", sessionKey: "agent:main:recovered", sessionId: "recovered" };
@@ -55,7 +55,7 @@ it("serves cold previews without restoring history or mutating metadata", ({
         }),
       ).resolves.toEqual({ archivedTranscripts: 1, externalizedTranscripts: 0 });
     }
-    const database = agentDb.openAurotroneAgentDatabase(scope);
+    const database = agentDb.openMaxAgentDatabase(scope);
     const archive = readSessionColdTranscript(database.db, scope.sessionId);
     expect(archive).toBeDefined();
     const originalEntry = sessions.loadSessionEntry(scope);
@@ -111,7 +111,7 @@ it("serves cold previews without restoring history or mutating metadata", ({
 });
 
 it("keeps projection reads outside borrowed startup admission and admits completed recovery", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: {
         entries: { main: {}, worker: {} },
@@ -120,8 +120,8 @@ it("keeps projection reads outside borrowed startup admission and admits complet
     };
     const { query } = seedProjectionRow("recovering", {}, "worker");
     const { query: unaffected } = seedProjectionRow("unchanged");
-    const path = agentDb.resolveAurotroneAgentSqlitePath({ agentId: query.agentId });
-    agentDb.closeAurotroneAgentDatabaseByPath(path, query.agentId);
+    const path = agentDb.resolveMaxAgentSqlitePath({ agentId: query.agentId });
+    agentDb.closeMaxAgentDatabaseByPath(path, query.agentId);
     const refusal = admission.createAgentDatabaseInspectionRefusal({
       agentId: query.agentId,
       paths: [path],
@@ -137,7 +137,7 @@ it("keeps projection reads outside borrowed startup admission and admits complet
       expect(projection.capture(query)).toBeUndefined();
       await projection.ensureMaterialized();
       expect(projection.snapshot(query).row).toBeNull();
-      expect(listAurotroneAgentDatabasesForTest().some((db) => db.path === path)).toBe(false);
+      expect(listMaxAgentDatabasesForTest().some((db) => db.path === path)).toBe(false);
       projection.snapshot(unaffected);
       beforeRecovery = projection.materializedCount;
     });

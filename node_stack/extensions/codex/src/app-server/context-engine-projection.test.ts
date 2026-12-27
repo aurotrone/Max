@@ -2,7 +2,7 @@ import {
   buildSessionContext,
   IMAGE_BLOCK_TOKENS,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-core";
+} from "max/plugin-sdk/agent-core";
 import { describe, expect, it } from "vitest";
 import { makeTextToolResult } from "../../../test-support/message-fixtures.test-support.js";
 import {
@@ -29,7 +29,7 @@ function senderAttributedTextMessage(
 ) {
   return {
     ...textMessage("user", text),
-    __aurotrone: sender,
+    __max: sender,
   };
 }
 
@@ -569,7 +569,7 @@ describe("projectContextEngineAssemblyForCodex", () => {
   });
 
   it("preserves the request and hook context when non-history text overflows the limit", () => {
-    const before = "Aurotrone assembled context for this turn:\n<conversation_context>\n";
+    const before = "Max assembled context for this turn:\n<conversation_context>\n";
     const context = `recent context ${"c".repeat(800)} historical tail`;
     const request = "\n</conversation_context>\n\nCurrent user request:\nkeep this request";
     const hookAppend = "\n\nhook context survives";
@@ -685,7 +685,7 @@ describe("projectContextEngineAssemblyForCodex", () => {
   });
 
   it("never splits a UTF-16 surrogate pair at the truncation boundary", async () => {
-    const before = `Aurotrone assembled context for this turn:\n${"H".repeat(300)}`;
+    const before = `Max assembled context for this turn:\n${"H".repeat(300)}`;
     const context = "older context ".repeat(20);
     const prompt = `\u{1F600}${"U".repeat(60)}`;
     const after = `\n</conversation_context>\n\nCurrent user request:\n${prompt}`;

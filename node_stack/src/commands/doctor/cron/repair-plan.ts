@@ -27,19 +27,19 @@ export function formatUnresolvedPromptAdvisory(
       ? [
           `${pluralize(names.length, "isolated automation")} ${singular ? "describes" : "describe"} a shell command in the agent prompt but ${singular ? "lacks" : "lack"} shell/process tool access${formatJobNameList(names)}.`,
           "- This is not the supported shell-tool prompt shape, so doctor cannot prove the job will execute the requested command.",
-          '- Recreate it as a command automation (`aurotrone automations add ... --command "<shell>"`) or grant explicit shell/process tool access before relying on it.',
+          '- Recreate it as a command automation (`max automations add ... --command "<shell>"`) or grant explicit shell/process tool access before relying on it.',
         ]
       : [
           `${pluralize(names.length, "isolated automation")} ${singular ? "drives" : "drive"} shell/process tools from the agent prompt and ${singular ? "keeps" : "keep"} running as-is${formatJobNameList(names)}.`,
           "- This is a supported shape, not a legacy store row, so the doctor fix path cannot convert it and the finding is informational only.",
-          '- For a run without a model, recreate it as a command automation (`aurotrone automations add ... --command "<shell>"`).',
+          '- For a run without a model, recreate it as a command automation (`max automations add ... --command "<shell>"`).',
         ]
   ).join("\n");
 }
 
 export function legacyCronAuthorityAdvisories(normalized: NormalizeCronStoreJobsResult) {
   const reauthorize =
-    "Review the complete tool cap and explicitly reauthorize it from a trusted operator shell: `aurotrone automations edit <id> --tools <tool,...>`, or recreate the job from a fresh authenticated creator turn.";
+    "Review the complete tool cap and explicitly reauthorize it from a trusted operator shell: `max automations edit <id> --tools <tool,...>`, or recreate the job from a fresh authenticated creator turn.";
   return [
     {
       jobs: normalized.legacyScheduledToolPolicyJobs,
@@ -81,7 +81,7 @@ export function legacyCronAuthorityAdvisories(normalized: NormalizeCronStoreJobs
         message: `${reason}: ${enabled} enabled, ${disabled} disabled. Jobs: ${jobList}.`,
         details: { jobs },
         fixHint: [
-          "Review the jobs with `aurotrone automations list --all`.",
+          "Review the jobs with `max automations list --all`.",
           disabled > 0 && "Leave disabled jobs unchanged unless needed again.",
           explanation ??
             "Doctor does not infer tool authority from delivery or current configuration.",

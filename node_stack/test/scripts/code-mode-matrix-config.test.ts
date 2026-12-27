@@ -7,7 +7,7 @@ import {
 import { createGatewayMatrixFixture } from "../../scripts/lib/code-mode-matrix-gateway-fixtures.js";
 import { createMatrixPerformanceFixture } from "../../scripts/lib/code-mode-matrix-performance-fixtures.js";
 import { findLegacyConfigIssues } from "../../src/config/legacy.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { validateConfigObjectRaw } from "../../src/config/validation-core.js";
 
 const MODEL = "anthropic/claude-sonnet-5-5";
@@ -69,7 +69,7 @@ it.each([
     fastModeDefault: false,
     thinkingDefault: "low",
     models: {
-      [MODEL]: { agentRuntime: { id: "aurotrone" }, params: { fastMode: false, thinking: "low" } },
+      [MODEL]: { agentRuntime: { id: "max" }, params: { fastMode: false, thinking: "low" } },
     },
   });
   if (configPatch) {
@@ -118,7 +118,7 @@ it.each([
       },
     },
   },
-] satisfies AurotroneConfig[])("rejects fixture-owned activation overrides: %j", (configPatch) => {
+] satisfies MaxConfig[])("rejects fixture-owned activation overrides: %j", (configPatch) => {
   for (const mode of ["direct", "auto", "code"] as const) {
     expect(() =>
       createGatewayMatrixConfig({
@@ -157,7 +157,7 @@ it("keeps agent-exec model metadata valid without legacy allowlist migration", (
   const config = currentConfig(createAgentExecMatrixConfig(MODEL, "low"));
   expect(config.agents.defaults.modelPolicy).toEqual({ allow: [MODEL] });
   expect(config.agents.defaults.models[MODEL]).toMatchObject({
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
     params: { fastMode: false, thinking: "low" },
   });
 });

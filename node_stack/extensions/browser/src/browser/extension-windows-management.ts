@@ -1,4 +1,4 @@
-import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "max/plugin-sdk/process-runtime";
 import {
   parseWindowsManagementResponse,
   WINDOWS_MANAGEMENT_LIMIT,
@@ -26,7 +26,7 @@ export async function runWindowsManagement(
   }
   options.signal?.throwIfAborted();
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(NODE_|AUROTRONE_)/i.test(key)),
+    Object.entries(process.env).filter(([key]) => !/^(NODE_|MAX_)/i.test(key)),
   );
   const result = await runCommandBuffered([executable, "--manage"], {
     baseEnv: env,

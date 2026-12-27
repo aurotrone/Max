@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import {
@@ -7,7 +7,7 @@ import {
   appendTranscriptMessages,
   loadTranscriptEvents,
 } from "../../config/sessions/session-accessor.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
 import {
   historyPayload,
@@ -20,7 +20,7 @@ function withHistory(
   id: string,
   run: (scope: Awaited<ReturnType<typeof seedHistorySession>>) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async () => {
+  return withMaxTestState({ scenario: "minimal" }, async () => {
     await captureRuntimeConfigAsyncReader()();
     await run(await seedHistorySession(id));
   });
@@ -73,7 +73,7 @@ const signedText = (id: string, text: string, phase: string) => ({
 });
 const oversizedReference = (extra: Record<string, unknown> = {}) =>
   expect.objectContaining({
-    __aurotrone: expect.objectContaining({ truncated: true, reason: "oversized", ...extra }),
+    __max: expect.objectContaining({ truncated: true, reason: "oversized", ...extra }),
   });
 
 it("keeps the requested text cap when catching up from a cursor", async () => {
@@ -113,7 +113,7 @@ it("opts into smaller tool previews without changing text, paging, or full outpu
         expect.objectContaining({
           toolCallId: `call-${index}`,
           content: textContent(text.slice(0, 2_000)),
-          __aurotrone: expect.objectContaining({ truncated: true, reason: "display-cap" }),
+          __max: expect.objectContaining({ truncated: true, reason: "display-cap" }),
         }),
       ),
       ...["user", "assistant"].map((role) =>
@@ -287,7 +287,7 @@ it("replaces an indivisible source row with a fetchable reference across anchore
     const truncated = await getMessage({ messageId: "sibling-group", maxChars: 1000 });
     expect(truncated).toMatchObject({
       ok: true,
-      message: { __aurotrone: { truncated: true, reason: "display-cap" } },
+      message: { __max: { truncated: true, reason: "display-cap" } },
     });
     expect(JSON.stringify(truncated.message)).toContain("Short final answer");
     const expected = ["Before the sibling group", "sibling-group", "After the sibling group"];
@@ -329,7 +329,7 @@ it("keeps a 5 MB tool result out of history while its reference returns every by
       const page = await history({ ...selector, maxChars: 500_000 });
       expect(bytes(page)).toBeLessThan(1_000_000);
       expect(page.messages).toMatchObject([
-        { toolCallId: "large-call", __aurotrone: { id: "large-result", truncated: true } },
+        { toolCallId: "large-call", __max: { id: "large-result", truncated: true } },
       ]);
     }
     const getMessage = createHistoryRequest("chat.message.get", scope.sessionKey, context);
@@ -352,12 +352,12 @@ it("keeps recovery lookahead beyond the default response target on older pages",
         row("failed", "assistant", [], {
           stopReason: "error",
           errorMessage: "The selected model is unavailable.",
-          __aurotrone: { runId: "recovered-run" },
+          __max: { runId: "recovered-run" },
         }),
         ...progress,
         row("answer", "assistant", "Recovered answer", {
           stopReason: "stop",
-          __aurotrone: { runId: "recovered-run" },
+          __max: { runId: "recovered-run" },
         }),
       ],
     });
@@ -365,7 +365,7 @@ it("keeps recovery lookahead beyond the default response target on older pages",
 
     const older = await request({ offset: progress.length + 1, limit: 1 });
     expect(older).toMatchObject({
-      messages: [{ role: "user", __aurotrone: { id: "question" } }],
+      messages: [{ role: "user", __max: { id: "question" } }],
       hasMore: false,
     });
   });

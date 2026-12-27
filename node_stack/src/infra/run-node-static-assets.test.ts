@@ -25,7 +25,7 @@ describe("run-node static asset freshness", () => {
       await setupStampedProject(tmp, {
         files: {
           [DIFFS_PACKAGE]: JSON.stringify({
-            aurotrone: {
+            max: {
               build: {
                 staticAssets: [
                   {
@@ -68,11 +68,11 @@ describe("run-node static asset freshness", () => {
       await setupStampedProject(tmp, {
         files: {
           [DIFFS_PACKAGE]:
-            '{"aurotrone":{"build":{"staticAssets":[{"source":"./assets/viewer-runtime.js","output":"assets/viewer-runtime.js"}]}}}\n',
+            '{"max":{"build":{"staticAssets":[{"source":"./assets/viewer-runtime.js","output":"assets/viewer-runtime.js"}]}}}\n',
           ...(mode === "disabled"
             ? {
                 [DIFFS_VIEWER_RUNTIME_SOURCE]: "export {};\n",
-                [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"aurotrone":{"extensions":["./index.js"]}}\n',
+                [DIST_RUNTIME_EXTENSION_PACKAGE]: '{"max":{"extensions":["./index.js"]}}\n',
               }
             : {}),
           [RUNTIME_POSTBUILD_STAMP]: '{"head":"abc123","inputsClean":true}\n',
@@ -81,7 +81,7 @@ describe("run-node static asset freshness", () => {
       expect(
         resolveRuntimePostBuildRequirement(
           createBuildRequirementDeps(tmp, {
-            env: mode === "disabled" ? { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } : {},
+            env: mode === "disabled" ? { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } : {},
           }),
         ),
       ).toEqual({ shouldSync: false, reason: "clean" });

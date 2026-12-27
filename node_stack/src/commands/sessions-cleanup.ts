@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { visibleWidth } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText, terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { getTerminalTableWidth, renderTable } from "../../packages/terminal-core/src/table.js";
@@ -13,7 +13,7 @@ import {
   type SessionsCleanupResult,
 } from "../config/sessions.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewayMutationFallback } from "../gateway/call-mutation-fallback.js";
 import {
   buildGatewayConnectionDetails,
@@ -135,7 +135,7 @@ function renderAppliedResult(
 
 async function maybeRunGatewayCleanup(
   opts: SessionsCleanupOptions,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   signal: AbortSignal | undefined,
 ): Promise<{ delegated: true; result: SessionsCleanupResult } | { delegated: false }> {
   if (opts.store !== undefined || opts.dryRun) {

@@ -1,11 +1,11 @@
 import {
   resolveRecommendedStarterModel,
   runLiveProviderCatalog,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { resolveClaudeModelIdentity } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { resolveClaudeModelIdentity } from "max/plugin-sdk/provider-model-shared";
 import { VERCEL_AI_GATEWAY_BASE_URL, vercelAiGatewayFetchGuard } from "./models.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildStaticVercelAiGatewayProvider,
   buildVercelAiGatewayProvider,
@@ -64,7 +64,7 @@ export default defineSingleProviderPluginEntry({
         // model. Only the selected Opus contract owns this profile default.
         resolveClaudeModelIdentity({ id: ctx.modelId, params: ctx.params }) ===
           resolveClaudeModelIdentity({ id: ctx.modelId }) &&
-        ctx.agentRuntime === "aurotrone" &&
+        ctx.agentRuntime === "max" &&
         ctx.api === "anthropic-messages" &&
         (baseUrl === VERCEL_AI_GATEWAY_BASE_URL ||
           baseUrl === `${VERCEL_AI_GATEWAY_BASE_URL}/v1`) &&

@@ -3,14 +3,14 @@ import {
   type AcpSessionRecord,
   type InspectAgentModelsOptions,
 } from "acpx/runtime";
-import type { ModelCatalogEntry } from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { ModelCatalogEntry } from "max/plugin-sdk/agent-runtime";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { readAcpSelectOption } from "./harness-config-option.js";
 
 export async function inspectNativeModelCatalog(
   agent: string,
   options: InspectAgentModelsOptions & { signal: AbortSignal },
-  normalizeLevel: AurotronePluginApi["runtime"]["agent"]["normalizeThinkingLevel"],
+  normalizeLevel: MaxPluginApi["runtime"]["agent"]["normalizeThinkingLevel"],
 ): Promise<ModelCatalogEntry[]> {
   const provider = `acp-${agent}`;
   const { agentCommand, signal: generation, timeoutMs = 120_000, ...environment } = options;

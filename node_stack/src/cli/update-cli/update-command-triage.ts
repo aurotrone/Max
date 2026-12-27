@@ -104,7 +104,7 @@ export async function prepareUpdateCommandFailureTriage(
     if (
       rollbackCompleted &&
       (mode !== "interactive" ||
-        target.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" ||
+        target.env.MAX_UPDATE_RUN_HANDOFF === "1" ||
         error.result.steps.some((step) => step.termination === "signal"))
     ) {
       return exitCliAfterOutput(defaultRuntime, error.exitCode);
@@ -120,7 +120,7 @@ export async function prepareUpdateCommandFailureTriage(
             ...(target.failureResult ? { result: target.failureResult } : {}),
             error: formatErrorMessage(error),
           };
-      if (target.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1") {
+      if (target.env.MAX_UPDATE_RUN_HANDOFF === "1") {
         try {
           const meta = await readControlPlaneUpdateSentinelMeta(target.env);
           if (!meta?.triageContextPath) {
@@ -132,7 +132,7 @@ export async function prepareUpdateCommandFailureTriage(
           });
           defaultRuntime.error(
             `To start a repair agent, run ${formatInstallationTargetCommand(
-              ["aurotrone", "triage", "--run", "--update-result", updateResultPath],
+              ["max", "triage", "--run", "--update-result", updateResultPath],
               resolveInstallationTarget(target.env),
               { env: target.env },
             )}`,

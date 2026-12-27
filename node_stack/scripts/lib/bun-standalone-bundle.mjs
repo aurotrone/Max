@@ -92,7 +92,7 @@ export async function finalizeStandaloneModules(options, result, build, parse, {
           pending.push(target);
           if (opaqueRequire) {
             roots.add(target);
-            const reference = `aurotrone:standalone-require/${path.relative(options.outdir, target).split(path.sep).join("/")}`;
+            const reference = `max:standalone-require/${path.relative(options.outdir, target).split(path.sep).join("/")}`;
             requireTargets.set(reference, inputPath(target));
             edits.push([argument.start, argument.end, JSON.stringify(reference)]);
           }
@@ -104,7 +104,7 @@ export async function finalizeStandaloneModules(options, result, build, parse, {
         if (artifacts.has(target) && !/\.[cm]?js$/.test(target)) {
           let name;
           do {
-            name = `__aurotroneStandaloneAsset${assetIndex++}`;
+            name = `__maxStandaloneAsset${assetIndex++}`;
           } while (contents.includes(name));
           assetPaths.add(inputPath(target));
           assetImports.push(`import ${name} from ${JSON.stringify(literal)};`);

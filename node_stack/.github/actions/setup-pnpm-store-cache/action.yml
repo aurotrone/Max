@@ -68,7 +68,7 @@ runs:
 
         requested_node="${REQUESTED_NODE_VERSION:-${NODE_VERSION:-}}"
         source "$GITHUB_ACTION_PATH/ensure-node.sh"
-        aurotrone_ensure_node "$requested_node"
+        max_ensure_node "$requested_node"
         package_manager="$(node "$GITHUB_ACTION_PATH/check-pnpm-version.mjs" --package-json "$PACKAGE_MANAGER_FILE")"
         echo "package-manager=$package_manager" >> "$GITHUB_OUTPUT"
 
@@ -80,7 +80,7 @@ runs:
         set -euo pipefail
         # Restore the configured root before pnpm runs. Its versioned content
         # directory and authenticated bootstrap archives share one payload.
-        store_path="${PNPM_CONFIG_STORE_DIR:-$GITHUB_WORKSPACE/.cache/aurotrone-pnpm-store}"
+        store_path="${PNPM_CONFIG_STORE_DIR:-$GITHUB_WORKSPACE/.cache/max-pnpm-store}"
         store_path="$(node -p 'require("node:path").resolve(process.argv[1])' "$store_path")"
         mkdir -p "$store_path"
         echo "PNPM_CONFIG_STORE_DIR=$store_path" >> "$GITHUB_ENV"
@@ -128,7 +128,7 @@ runs:
         if [[ -z "${PNPM_HOME:-}" ]]; then
           # System Corepack directories may be read-only to the runner user.
           # Private shims also use PATH's selected Node on Windows images.
-          PNPM_HOME="$(node -e 'const fs = require("node:fs"); const path = require("node:path"); const os = require("node:os"); process.stdout.write(fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), "aurotrone-pnpm-bin-")))')"
+          PNPM_HOME="$(node -e 'const fs = require("node:fs"); const path = require("node:path"); const os = require("node:os"); process.stdout.write(fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || os.tmpdir(), "max-pnpm-bin-")))')"
         fi
         mkdir -p "$PNPM_HOME"
         corepack enable --install-directory "$PNPM_HOME"

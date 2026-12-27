@@ -1,9 +1,9 @@
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import type { Model, ModelRequestHeaders } from "../llm/types.js";
 import {
   listKnownProviderAuthEnvVarNamesRuntime as listKnownProviderEnvApiKeyNames,
-  listAurotronePluginManifestMetadataRuntime as listAurotronePluginManifestMetadata,
+  listMaxPluginManifestMetadataRuntime as listMaxPluginManifestMetadata,
 } from "../plugins/plugin-metadata-snapshot-required.js";
 import { getCurrentPluginMetadataSnapshotRuntime } from "../plugins/plugin-metadata-snapshot.runtime.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -87,7 +87,7 @@ function listKnownNonSecretApiKeyMarkers(cache: MarkerCache) {
             (p) => !snapshot.byPluginId.has(p.id),
           ),
         ].flatMap((p) => (p.origin === "bundled" ? (p.nonSecretAuthMarkers ?? []) : []))
-      : listAurotronePluginManifestMetadata().flatMap(({ origin, manifest }) =>
+      : listMaxPluginManifestMetadata().flatMap(({ origin, manifest }) =>
           origin === "bundled" || origin === "source"
             ? normalizeTrimmedStringList(manifest.nonSecretAuthMarkers)
             : [],

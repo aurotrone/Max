@@ -51,7 +51,7 @@ it.each([false, true])("refreshes resumed CLI dates (private: %s)", async (priva
 
 it("keeps a transient session notice at the top of the native user prompt", () => {
   const session = { mode: "reuse", sessionId: "native-session" } as const;
-  const note = "[Aurotrone: Messages occurred outside this Claude session.]";
+  const note = "[Max: Messages occurred outside this Claude session.]";
   const prompt = "Read the latest token.";
   const expected = `${note}\n\n${prompt}`;
   const { renderPrompt: render } = buildCliCurrentPrompt({}, session, {
@@ -93,7 +93,7 @@ it("keeps literal human copies while carrying full inbound context privately", (
 });
 
 const runtimeFacts = "Runtime: session=agent:main:private-probe | channel=cli";
-const systemPrompt = `${stable}\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\n${runtimeFacts}\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->`;
+const systemPrompt = `${stable}\n<!-- MAX-RELOCATABLE-BOUNDARY -->\n${runtimeFacts}\n<!-- /MAX-RELOCATABLE-BOUNDARY -->`;
 
 it("preserves private Runtime facts when optional turn context fails", async () => {
   vi.spyOn(media, "buildMediaTaskRuntimeContext").mockRejectedValueOnce(new Error("unavailable"));

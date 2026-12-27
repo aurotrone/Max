@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createDeferredCore } from "../shared/deferred.js";
 import type {
   NativeWorkerResourceOwner,
@@ -43,7 +43,7 @@ export function createNativeWorkerResource(
            process.exit(0);
          });
          setTimeout(() => process.exit(97), ${lateAttachment === true ? 40_000 : 12_000}).unref();
-         const bootstrapKeys = ["AUROTRONE_SPAWN_RESOURCE_ENDPOINT", "AUROTRONE_SPAWN_RESOURCE_SECRET", "AUROTRONE_SPAWN_RESOURCE_GENERATION"];
+         const bootstrapKeys = ["MAX_SPAWN_RESOURCE_ENDPOINT", "MAX_SPAWN_RESOURCE_SECRET", "MAX_SPAWN_RESOURCE_GENERATION"];
          process.stdout.write(JSON.stringify(bootstrapKeys.filter(key => Object.hasOwn(process.env, key))) + "\\n");`;
     const owned = spawn(process.execPath, ["--eval", script], { stdio: "pipe", windowsHide: true });
     child = owned;

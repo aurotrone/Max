@@ -10,7 +10,7 @@ Session pruning trims **old tool results** from the model's context. It reduces 
 
 <Info>
 Your full history is preserved. Client-side pruning keeps a stable projected view
-in memory and records it in the hidden `aurotrone.cache-ttl` transcript marker so
+in memory and records it in the hidden `max.cache-ttl` transcript marker so
 the same view can be restored after a Gateway restart. Original tool-result
 entries are not rewritten.
 </Info>
@@ -32,15 +32,15 @@ The request's provider, endpoint, and authentication determine where it runs.
 ### Direct Anthropic API-key requests
 
 For provider `anthropic` with the `anthropic-messages` API, API-key authentication,
-and the default endpoint or `api.anthropic.com`, Aurotrone delegates pruning to
+and the default endpoint or `api.anthropic.com`, Max delegates pruning to
 Anthropic's [server-side tool-result clearing](https://platform.claude.com/docs/en/build-with-claude/context-editing).
-Aurotrone opens no new client-side pruning rounds, and the server clears old
+Max opens no new client-side pruning rounds, and the server clears old
 results before the model sees them. Projections made earlier in the same session
 (for example on a proxy route, or restored from the transcript marker) still
 replay unchanged. Full local history is retained. `ttl` does
 not gate this path.
 
-Aurotrone derives the request parameters without adding config options:
+Max derives the request parameters without adding config options:
 
 | Parameter           | Value                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------- |
@@ -58,7 +58,7 @@ settings do not change the server's clearing policy.
 
 Clearing invalidates the prompt cache from the first cleared result;
 `clear_at_least` prevents a clearing event that would remove too few tokens to
-justify the new cache write. When clearing occurs, Aurotrone logs this info line:
+justify the new cache write. When clearing occurs, Max logs this info line:
 
 ```text
 [anthropic] server-side context edit: cleared N tool results (M input tokens)
@@ -128,7 +128,7 @@ Explicit `agents.defaults.contextPruning.mode` remains authoritative. These
 pruning defaults apply only to Anthropic-family auth; other providers keep
 pruning off unless configured. Job cadence is stored once at provisioning;
 changing auth or provider later does not rewrite the job. Edit it with
-`aurotrone automations edit <job-id> --every <duration>`.
+`max automations edit <job-id> --every <duration>`.
 
 The seeded `ttl` applies to client-side pruning. Direct Anthropic API-key requests
 use the token thresholds above while retaining the same initial job cadence.

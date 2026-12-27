@@ -13,7 +13,7 @@ function inspect(options: {
   expectedDigest?: string;
   linuxLibc?: "gnu" | "musl";
 }) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cua-artifacts-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-cua-artifacts-"));
   onTestFinished(() => fs.rmSync(root, { recursive: true, force: true }));
   const version = "0.20.0";
   const nativeFile = "libcua_driver_sdk.so";
@@ -43,7 +43,7 @@ function inspect(options: {
 }
 
 it.each([
-  [{ omitPlatformPackage: true }, "PACKAGE_MISSING", "Reinstall Aurotrone on this node host"],
+  [{ omitPlatformPackage: true }, "PACKAGE_MISSING", "Reinstall Max on this node host"],
   [{ platformVersion: "0.19.3" }, "VERSION_MISMATCH", "resolved @trycua/cua-driver@0.20.0"],
   [{ expectedDigest: "0".repeat(64) }, "DIGEST_MISMATCH", "do not run or replace"],
   [{ linuxLibc: "musl" }, "PLATFORM_UNSUPPORTED", "glibc-based Linux"],

@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Compile } from "typebox/compile";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import { WizardNextResultSchema } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred, withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import type { ModelsAuthLoginFlowOptions } from "../../commands/models/auth.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderAuthChoiceMetadata } from "../../plugins/provider-auth-choices.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
 import { createWizardSessionTracker } from "../server-wizard-sessions.js";
@@ -119,7 +119,7 @@ function holdAdmission() {
   return { release };
 }
 
-function harness(config: AurotroneConfig = {}) {
+function harness(config: MaxConfig = {}) {
   const tracker = createWizardSessionTracker();
   sessions.add(tracker);
   const controller = new AbortController();
@@ -334,7 +334,7 @@ describe("models.authLogin ownership", () => {
   it.for(["cancel", "choose another model"] as const)(
     "does not activate the sign-in model if the operator chooses to %s during discovery",
     async (action, { signal }) => {
-      const config: AurotroneConfig = {};
+      const config: MaxConfig = {};
       const h = harness(config);
       const listingStarted = createDeferred();
       const releaseListing = gate();

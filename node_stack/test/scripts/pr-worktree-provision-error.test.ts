@@ -4,15 +4,15 @@ import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatProvisionError } from "../../scripts/pr-lib/worktree-provision-error.mjs";
 import { markSqliteNativeOpenFailure } from "../../src/infra/sqlite-error-diagnostics.js";
-import { markAurotroneStateDatabaseFailure } from "../../src/state/aurotrone-state-db-failure.js";
-import { AurotroneStateLeaseAcquisitionError } from "../../src/state/aurotrone-state-lease-error.js";
+import { markMaxStateDatabaseFailure } from "../../src/state/max-state-db-failure.js";
+import { MaxStateLeaseAcquisitionError } from "../../src/state/max-state-lease-error.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { createMainRefreshFixture } from "./pr-main-refresh.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const unavailable = "Provisioning failed; diagnostic unavailable.";
 const storage = (cause: unknown) =>
-  new AurotroneStateLeaseAcquisitionError(
+  new MaxStateLeaseAcquisitionError(
     "managed worktree allocation lease",
     { kind: "store-unavailable", reason: "storage-error" },
     cause,
@@ -27,11 +27,11 @@ describe("native PR provisioning diagnostics", () => {
       errno: -5,
     });
     markSqliteNativeOpenFailure(leaf);
-    markAurotroneStateDatabaseFailure(leaf, "/fixture/refused.sqlite");
+    markMaxStateDatabaseFailure(leaf, "/fixture/refused.sqlite");
     const out = render(storage(leaf));
     expect(out.outcome).toEqual({ kind: "store-unavailable", reason: "storage-error" });
     const root = out.error.nodes[out.error.root];
-    expect(root.leaseCode).toBe("AUROTRONE_STATE_LEASE_STORAGE_FAILED");
+    expect(root.leaseCode).toBe("MAX_STATE_LEASE_STORAGE_FAILED");
     expect(out.error.nodes[root.cause.ref]).toMatchObject({
       code: "ERR_SQLITE_ERROR",
       errcode: 266,
@@ -45,9 +45,9 @@ describe("native PR provisioning diagnostics", () => {
     { outcome: { kind: "held", holder: { owner: "fixture-owner", epoch: 7 } }, code: "HELD" },
     { outcome: { kind: "aborted", reason: "caller-signal", elapsedMs: 23 }, code: "ABORTED" },
   ] as const)("retains $outcome.kind acquisition outcomes", ({ outcome, code }) => {
-    const out = render(new AurotroneStateLeaseAcquisitionError("lease", outcome));
+    const out = render(new MaxStateLeaseAcquisitionError("lease", outcome));
     expect(out.outcome).toEqual(outcome);
-    expect(out.error.nodes[0].code).toBe(`AUROTRONE_STATE_LEASE_${code}`);
+    expect(out.error.nodes[0].code).toBe(`MAX_STATE_LEASE_${code}`);
   });
 
   it("never serializes arbitrary thrown objects, metadata or coercion hooks", () => {
@@ -73,7 +73,7 @@ describe("native PR provisioning diagnostics", () => {
     expect(text).toContain("***");
     expect(formatProvisionError("Authorization: Bearer " + credential)).not.toContain(credential);
     const outcome = { kind: "held", holder: { owner: "api_key=" + credential, epoch: 7 } } as const;
-    const held = render(new AurotroneStateLeaseAcquisitionError("lease", outcome));
+    const held = render(new MaxStateLeaseAcquisitionError("lease", outcome));
     expect(held.outcome.holder.owner).not.toContain(credential);
   });
 
@@ -116,7 +116,7 @@ describe("native PR provisioning diagnostics", () => {
   ] as const)(
     "reports a lock-check $fault without provisioning a checkout",
     ({ fault, status, signal }) => {
-      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-lock-diagnostic-"), {
+      const f = createMainRefreshFixture(tempDirs.make("max-pr-lock-diagnostic-"), {
         precreateWorktree: false,
       });
       const preload = join(f.root, "lock-check-fault.mjs");
@@ -163,22 +163,22 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
       expect(existsSync(f.worktree)).toBe(false);
       expect(f.git(f.canonical, "rev-parse", "refs/heads/temp/pr-42")).toBe(f.main);
       expect(result.stderr).toContain("Released the operation lock for PR #42 after exit code 1");
-      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
     },
   );
 
   it.skipIf(process.platform === "win32")(
     "reports the real native storage failure, keeps its exit status, and releases the drained lock",
     () => {
-      const f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-diagnostic-"), {
+      const f = createMainRefreshFixture(tempDirs.make("max-pr-diagnostic-"), {
         precreateWorktree: false,
       });
-      f.env.AUROTRONE_STATE_DIR = join(f.root, "state");
-      f.env.AUROTRONE_CONFIG_PATH = join(f.root, "config.json");
-      writeFileSync(f.env.AUROTRONE_CONFIG_PATH, "{}\n");
+      f.env.MAX_STATE_DIR = join(f.root, "state");
+      f.env.MAX_CONFIG_PATH = join(f.root, "config.json");
+      writeFileSync(f.env.MAX_CONFIG_PATH, "{}\n");
       const state = join(f.canonical, ".local", "pr-state", "state");
       mkdirSync(state, { recursive: true });
-      const database = join(state, "aurotrone.sqlite");
+      const database = join(state, "max.sqlite");
       const corrupt = "private fixture: not a SQLite database\n";
       writeFileSync(database, corrupt);
       const result = f.run("review-init");
@@ -193,13 +193,13 @@ if (process.argv[1]?.endsWith('/worktree-provision.mts')) {
         expect.objectContaining({ code: "ERR_SQLITE_ERROR", errcode: 26 }),
       );
       expect(out.error.nodes).not.toContainEqual(
-        expect.objectContaining({ code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED" }),
+        expect.objectContaining({ code: "MAX_STATE_LEASE_STORAGE_FAILED" }),
       );
       expect(readFileSync(database, "utf8")).toBe(corrupt);
       expect(existsSync(f.worktree)).toBe(false);
       expect(f.git(f.canonical, "rev-parse", "refs/heads/temp/pr-42")).toBe(f.main);
       expect(result.stderr).toContain("Released the operation lock for PR #42 after exit code 1");
-      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/max/pr-operation-locks")).toBe("");
     },
   );
 });

@@ -1,7 +1,7 @@
 import { SdkErrorCode, type Client, type Tool } from "@modelcontextprotocol/client";
 import type { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import type { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import type { createPermitPool } from "max/plugin-sdk/concurrency-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
 import type { CdpActionTimeouts } from "./cdp.js";
 
 export type ChromeMcpStructuredPage = {

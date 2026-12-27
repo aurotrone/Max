@@ -24,7 +24,7 @@ it.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
   "confirms process-group retirement completed before the deadline while the Node host was blocked",
   async ({ signal }) => {
     mockProcessPlatform("darwin");
-    const root = tempDirs.make("aurotrone-retirement-dispatch-");
+    const root = tempDirs.make("max-retirement-dispatch-");
     const input = path.join(root, "observe.json");
     const receipt = path.join(root, "retired.json");
     const observer = spawn(
@@ -126,7 +126,7 @@ it.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
         command: process.execPath,
         args: ["-e", "process.stdout.write('finished\\n')"],
         cwd: root,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
         stdinMode: "pipe-closed",
         oomScoreWrapperSelected: false,
       });

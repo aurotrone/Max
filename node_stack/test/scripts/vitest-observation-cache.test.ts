@@ -40,7 +40,7 @@ function fixture() {
   const root = workspace("vitest-observation-cache-");
   const env: NodeJS.ProcessEnv = {
     CI: "1",
-    AUROTRONE_VITEST_OBSERVATION_DIR: path.join(root, "capture"),
+    MAX_VITEST_OBSERVATION_DIR: path.join(root, "capture"),
   };
   return {
     config: "test/vitest/vitest.unit-fast.config.ts",
@@ -60,7 +60,7 @@ function visitInAnotherProcess(spec: ReturnType<typeof fixture>, joined = true) 
     createNodeEvalArgs(`
 import { createVitestCacheSlots } from ${JSON.stringify(owner)};
 await createVitestCacheSlots()(${JSON.stringify(spec)}, async ({ env }) => {
-  process.stdout.write(JSON.stringify(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR ?? null));
+  process.stdout.write(JSON.stringify(env.MAX_VITEST_OBSERVATION_CACHE_DIR ?? null));
   return { groupJoined: ${JSON.stringify(joined)} };
 });
 `),
@@ -83,7 +83,7 @@ it.skipIf(process.platform === "win32")(
     fs.mkdirSync(path.join(persistentRoot, "vitest-cache-0"), { recursive: true });
     let directory = "";
     await createVitestCacheSlots(process.platform, spec.cwd)(spec, async ({ env }) => {
-      directory = env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR!;
+      directory = env.MAX_VITEST_OBSERVATION_CACHE_DIR!;
       expect(directory).toBeTruthy();
       expect(path.isAbsolute(directory)).toBe(true);
       expect(directory.startsWith(spec.cwd + path.sep)).toBe(true);
@@ -97,9 +97,9 @@ it.skipIf(process.platform === "win32")(
           () => false,
         ),
       ).toEqual([]);
-      expect(env.AUROTRONE_VITEST_OBSERVATION_DIR).toBe(spec.env.AUROTRONE_VITEST_OBSERVATION_DIR);
+      expect(env.MAX_VITEST_OBSERVATION_DIR).toBe(spec.env.MAX_VITEST_OBSERVATION_DIR);
       writeNativeRecord(directory, "previous native record");
-      const transformDirectory = path.resolve(spec.cwd, env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH!);
+      const transformDirectory = path.resolve(spec.cwd, env.MAX_VITEST_FS_MODULE_CACHE_PATH!);
       fs.mkdirSync(transformDirectory, { recursive: true });
       fs.writeFileSync(path.join(transformDirectory, "old-transform"), "old");
       expect(pruneFsModuleCache(persistentRoot, 0).removedFiles).toBeGreaterThan(0);
@@ -107,7 +107,7 @@ it.skipIf(process.platform === "win32")(
       expect(
         visitInAnotherProcess({
           ...spec,
-          env: { ...spec.env, AUROTRONE_VITEST_OBSERVATION_CACHE_DIR: directory },
+          env: { ...spec.env, MAX_VITEST_OBSERVATION_CACHE_DIR: directory },
         }),
       ).toBeNull();
       expect(fs.readFileSync(nativeRecord(directory), "utf8")).toBe("previous native record");
@@ -137,10 +137,10 @@ fs.mkdirSync(".cache");
 let directory;
 await createVitestCacheSlots()({
   config: "test/vitest/vitest.unit-fast.config.ts", watchMode: false,
-  env: { CI: "1", AUROTRONE_VITEST_OBSERVATION_DIR: path.resolve("capture") },
+  env: { CI: "1", MAX_VITEST_OBSERVATION_DIR: path.resolve("capture") },
   cacheAssignment: { kind: "scheduler", root: path.resolve(".cache/transforms") },
 }, async ({ env }) => {
-  directory = env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR;
+  directory = env.MAX_VITEST_OBSERVATION_CACHE_DIR;
   fs.mkdirSync(path.join(directory, "vitest", "fixture"), { recursive: true });
   fs.writeFileSync(path.join(directory, "vitest", "fixture", "dependencies.json"), "active record");
   fs.writeFileSync(path.join(directory, "optimizer-state"), "retained");
@@ -178,7 +178,7 @@ it.skipIf(process.platform === "win32").each(["root", "config", "parent", "proje
     fs.writeFileSync(record, "unowned record");
     const env: NodeJS.ProcessEnv = { CI: "1" };
     await createVitestCacheSlots(process.platform, spec.cwd)({ ...spec, env }, async (assigned) => {
-      const directory = assigned.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR!;
+      const directory = assigned.env.MAX_VITEST_OBSERVATION_CACHE_DIR!;
       fs.mkdirSync(directory, { recursive: true });
       if (position === "root") {
         fs.renameSync(path.join(spec.cwd, ".cache"), path.join(spec.cwd, "original-cache"));
@@ -212,7 +212,7 @@ it.skipIf(process.platform === "win32").each(["root", "config", "parent", "proje
       spec,
       async (assigned) => ({
         groupJoined: true,
-        directory: assigned.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR,
+        directory: assigned.env.MAX_VITEST_OBSERVATION_CACHE_DIR,
       }),
     );
     expect(result.directory).toBeUndefined();
@@ -227,10 +227,10 @@ it.each(["windows", "watch", "caller", "disabled", "native-records", "local"])(
     const spec = fixture();
     const env: NodeJS.ProcessEnv = {
       ...spec.env,
-      AUROTRONE_VITEST_OBSERVATION_CACHE_DIR: "/unowned-capture",
+      MAX_VITEST_OBSERVATION_CACHE_DIR: "/unowned-capture",
     };
     if (mode === "native-records") {
-      delete env.AUROTRONE_VITEST_OBSERVATION_DIR;
+      delete env.MAX_VITEST_OBSERVATION_DIR;
     }
     if (mode === "local") {
       delete env.CI;
@@ -249,11 +249,11 @@ it.each(["windows", "watch", "caller", "disabled", "native-records", "local"])(
       },
       async (assigned) => ({
         groupJoined: true,
-        directory: assigned.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR,
+        directory: assigned.env.MAX_VITEST_OBSERVATION_CACHE_DIR,
       }),
     );
     expect(result.directory).toBeUndefined();
-    expect(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR).toBe("/unowned-capture");
+    expect(env.MAX_VITEST_OBSERVATION_CACHE_DIR).toBe("/unowned-capture");
   },
 );
 
@@ -293,14 +293,14 @@ import { createVitestCacheSlots } from ${JSON.stringify(owner)};
 let cacheDirectory;
 for (const name of ["seed", "first", "second"]) {
   await createVitestCacheSlots()({ ...${JSON.stringify(spec)}, env: name === "seed" ? { CI: "1" } : ${JSON.stringify(spec.env)} }, async ({ env }) => {
-    assert.ok(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR, "capture must retain its owned directory");
-    cacheDirectory ??= env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR;
-    assert.equal(env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR, cacheDirectory);
+    assert.ok(env.MAX_VITEST_OBSERVATION_CACHE_DIR, "capture must retain its owned directory");
+    cacheDirectory ??= env.MAX_VITEST_OBSERVATION_CACHE_DIR;
+    assert.equal(env.MAX_VITEST_OBSERVATION_CACHE_DIR, cacheDirectory);
     const context = await createVitest("test", {
       root: ${JSON.stringify(root)}, config: false, watch: false, globals: true,
       pool: "threads", maxWorkers: 1, experimental: { recordDependencies: name !== "seed" },
-      fsModuleCache: true, fsModuleCachePath: env.AUROTRONE_VITEST_FS_MODULE_CACHE_PATH,
-    }, { cacheDir: env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR });
+      fsModuleCache: true, fsModuleCachePath: env.MAX_VITEST_FS_MODULE_CACHE_PATH,
+    }, { cacheDir: env.MAX_VITEST_OBSERVATION_CACHE_DIR });
     try {
       await context.start([name + ".test.js"]);
       if (name !== "seed") {

@@ -15,9 +15,9 @@ let home: string;
 beforeEach(() => {
   home = dirs.make("update-service-install-root-");
   vi.stubEnv("HOME", home);
-  vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", undefined);
-  vi.stubEnv("AUROTRONE_HOME", undefined);
+  vi.stubEnv("MAX_STATE_DIR", undefined);
+  vi.stubEnv("MAX_CONFIG_PATH", undefined);
+  vi.stubEnv("MAX_HOME", undefined);
   mockSystemAccountHome();
 });
 
@@ -28,7 +28,7 @@ async function writeInstall(root: string, version: string) {
   await fs.writeFile(path.join(root, "dist", "index.js"), "export {};\n");
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version }),
+    JSON.stringify({ name: "max", version }),
   );
 }
 
@@ -47,10 +47,10 @@ function stoppedService(root: string): GatewayServiceState {
 }
 
 async function pnpmStoreLayout() {
-  const store = path.join(home, "pnpm-home", "store", "v11", "links", "@", "aurotrone");
-  const previous = path.join(store, "2026.11.4", "hash-a", "node_modules", "aurotrone");
-  const next = path.join(store, "2026.11.5", "hash-b", "node_modules", "aurotrone");
-  const entry = path.join(home, "pnpm-home", "global", "v11", "group", "node_modules", "aurotrone");
+  const store = path.join(home, "pnpm-home", "store", "v11", "links", "@", "max");
+  const previous = path.join(store, "2026.11.4", "hash-a", "node_modules", "max");
+  const next = path.join(store, "2026.11.5", "hash-b", "node_modules", "max");
+  const entry = path.join(home, "pnpm-home", "global", "v11", "group", "node_modules", "max");
   await writeInstall(previous, "2026.11.4");
   await writeInstall(next, "2026.11.5");
   await fs.mkdir(path.dirname(entry), { recursive: true });
@@ -80,7 +80,7 @@ itOnPosix.each([
     if (change === "old store pruned") {
       await fs.rm(path.dirname(path.dirname(layout.previous)), { recursive: true });
     } else if (change === "another installation") {
-      const elsewhere = path.join(home, "elsewhere", "aurotrone");
+      const elsewhere = path.join(home, "elsewhere", "max");
       await writeInstall(elsewhere, "2026.11.5");
       state.command = stoppedService(elsewhere).command;
     } else if (change === "an edited definition") {
@@ -106,15 +106,15 @@ itOnPosix.each([
 
 itOnPosix.each([
   ["package", "unknown", true, undefined],
-  ["package", "unknown", false, "/etc/systemd/user/aurotrone-gateway.service"],
+  ["package", "unknown", false, "/etc/systemd/user/max-gateway.service"],
   ["git", "unknown", true, undefined],
   ["package", "writable", false, undefined],
 ] as const)(
   "a %s update plan with a %s service definition previews the staging refusal: %s (%s)",
   async (updateInstallKind, kind, refused, sourcePath) => {
-    const root = path.join(home, "npm", "lib", "node_modules", "aurotrone");
+    const root = path.join(home, "npm", "lib", "node_modules", "max");
     await writeInstall(root, "2026.11.4");
-    const dropIn = path.join(home, ".config/systemd/user/aurotrone-gateway.service.d/50-x.conf");
+    const dropIn = path.join(home, ".config/systemd/user/max-gateway.service.d/50-x.conf");
     const state = stoppedService(await fs.realpath(root));
     if (sourcePath && state.command) {
       state.command.sourcePath = sourcePath;

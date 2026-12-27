@@ -1,7 +1,7 @@
 import {
   isRecord,
   normalizeOptionalString as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { QaParitySuiteSummary } from "./agentic-parity-report.js";
 import {
   getQaNativeWorkspaceBehavior,
@@ -125,7 +125,7 @@ export function buildQaToolCoverageReport(params: {
       const codexRuntimeToolName = group.scenarios
         .map(readScenarioCodexRuntimeToolName)
         .find(Boolean);
-      const aurotroneCalls = summarizeRuntimeToolCalls(result, "aurotrone", runtimeToolName);
+      const maxCalls = summarizeRuntimeToolCalls(result, "max", runtimeToolName);
       const codexCalls = summarizeRuntimeToolCalls(result, "codex", codexRuntimeToolName);
       return Object.assign(
         { tool: group.tool },
@@ -141,12 +141,12 @@ export function buildQaToolCoverageReport(params: {
           fixtureCount: group.scenarios.length,
           scenarios: group.scenarios.map((scenario) => scenario.id),
           sourcePaths: group.scenarios.map((scenario) => scenario.sourcePath),
-          aurotrone: result ? cellStatus(result.cells.aurotrone) : ("not-run" as const),
+          max: result ? cellStatus(result.cells.max) : ("not-run" as const),
           codex: result ? cellStatus(result.cells.codex) : ("not-run" as const),
           drift: result?.drift ?? ("not-run" as const),
-          aurotroneToolCalls: aurotroneCalls.total,
+          maxToolCalls: maxCalls.total,
           codexToolCalls: codexCalls.total,
-          aurotroneSuccessfulToolCalls: aurotroneCalls.successful,
+          maxSuccessfulToolCalls: maxCalls.successful,
           codexSuccessfulToolCalls: codexCalls.successful,
         },
         tracking ? { tracking } : {},
@@ -168,14 +168,14 @@ export function buildQaToolCoverageReport(params: {
           if (row.drift === "not-run") {
             return `${row.tool} drift=not-run`;
           }
-          if (row.aurotrone !== "pass" || row.codex !== "pass") {
-            return `${row.tool} status aurotrone=${row.aurotrone} codex=${row.codex}`;
+          if (row.max !== "pass" || row.codex !== "pass") {
+            return `${row.tool} status max=${row.max} codex=${row.codex}`;
           }
           if (row.drift === "failure-mode") {
             return `${row.tool} drift=failure-mode${row.details ? ` (${row.details})` : ""}`;
           }
-          if (row.runtimeToolName && row.aurotroneSuccessfulToolCalls === 0) {
-            return `${row.tool} missing successful aurotrone tool call/result ${row.runtimeToolName}`;
+          if (row.runtimeToolName && row.maxSuccessfulToolCalls === 0) {
+            return `${row.tool} missing successful max tool call/result ${row.runtimeToolName}`;
           }
           const codexRuntimeToolName = row.codexRuntimeToolName ?? row.runtimeToolName;
           if (codexRuntimeToolName && row.codexSuccessfulToolCalls === 0) {
@@ -195,10 +195,10 @@ export function buildQaToolCoverageReport(params: {
     reportOnlyTools: rows.length - requiredTools,
     trackedTools: rows.filter((row) => Boolean(row.tracking)).length,
     nativeWorkspaceTools: rows.filter((row) => row.bucket === "codex-native-workspace").length,
-    dynamicIntegrationTools: rows.filter((row) => row.bucket === "aurotrone-dynamic-integration")
+    dynamicIntegrationTools: rows.filter((row) => row.bucket === "max-dynamic-integration")
       .length,
     searchableDynamicTools: rows.filter(
-      (row) => row.capabilityLayer === "aurotrone-dynamic-searchable",
+      (row) => row.capabilityLayer === "max-dynamic-searchable",
     ).length,
     optionalTools: rows.filter((row) => row.bucket === "optional-profile-or-plugin").length,
     passingTools: evaluated ? requiredTools - failures.length : 0,
@@ -211,7 +211,7 @@ export function buildQaToolCoverageReport(params: {
 
 export function renderQaToolCoverageMarkdownReport(report: QaToolCoverageReport): string {
   const lines = [
-    `# Aurotrone Runtime Tool Coverage — ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
+    `# Max Runtime Tool Coverage — ${report.runtimePair[0]} vs ${report.runtimePair[1]}`,
     "",
     `- Generated at: ${report.generatedAt}`,
     `- Mode: ${report.evaluated ? "runtime summary" : "catalog inventory"}`,
@@ -220,14 +220,14 @@ export function renderQaToolCoverageMarkdownReport(report: QaToolCoverageReport)
     `- Report-only tools: ${report.reportOnlyTools}`,
     `- Tracked issue rows: ${report.trackedTools}`,
     `- Codex-native workspace tools: ${report.nativeWorkspaceTools}`,
-    `- Aurotrone dynamic integration tools: ${report.dynamicIntegrationTools}`,
+    `- Max dynamic integration tools: ${report.dynamicIntegrationTools}`,
     `- Searchable/deferred dynamic tools: ${report.searchableDynamicTools}`,
     `- Optional/profile/plugin-dependent tools: ${report.optionalTools}`,
     `- Passing tools: ${report.passingTools}`,
     `- Failing tools: ${report.failingTools}`,
     `- Verdict: ${report.pass ? "pass" : "fail"}`,
     "",
-    "| Tool | Bucket | Expected layer | Capability layer | Required | Fixtures | Aurotrone | Codex | Drift | Codex default impact | QA impact | Action | Tracking |",
+    "| Tool | Bucket | Expected layer | Capability layer | Required | Fixtures | Max | Codex | Drift | Codex default impact | QA impact | Action | Tracking |",
     "| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- | --- | --- | --- |",
   ];
 
@@ -239,7 +239,7 @@ export function renderQaToolCoverageMarkdownReport(report: QaToolCoverageReport)
       row.capabilityLayer,
       row.required ? "yes" : "no",
       row.fixtureCount.toString(),
-      row.aurotrone,
+      row.max,
       row.codex,
       row.drift,
       row.codexDefaultImpact ?? "",

@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
 import {
   listAgentSessionMcpRuntimeIds,
   retireSessionMcpRuntimeForAgentDeletion,
@@ -16,7 +16,7 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntrySummariesInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { parseAgentSessionKey, toAgentStoreSessionKey } from "../../routing/session-key.js";
 import {
   collectActiveAgentSessionWorkAdmissions,
@@ -40,7 +40,7 @@ import type { GatewayRequestContext } from "./types.js";
 
 export async function drainAgentDeletionRuns(
   agentId: string,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   context: GatewayRequestContext,
   assertDeletionCurrent: () => void,
 ): Promise<void> {

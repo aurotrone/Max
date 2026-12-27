@@ -1,5 +1,5 @@
-import type { GoogleChatConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import type { GoogleChatConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { afterEach, expect, it } from "vitest";
 import { inspectGoogleChatAccount } from "./accounts.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "./approval-card-actions.js";
 import { googlechatPlugin } from "./channel.js";
 
-const channelConfig = (googlechat: GoogleChatConfig): AurotroneConfig => ({
+const channelConfig = (googlechat: GoogleChatConfig): MaxConfig => ({
   channels: { googlechat },
 });
 const missingRef = { source: "env", provider: "default", id: "MISSING_GOOGLECHAT" } as const;
@@ -57,12 +57,12 @@ it("keeps read-only accessors from resolving service account SecretRefs", () => 
       providers: {
         missing: {
           source: "file",
-          path: "/tmp/aurotrone-missing-google-chat-service-account",
+          path: "/tmp/max-missing-google-chat-service-account",
           mode: "singleValue",
         },
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 
   const params = { cfg, accountId: "default" };
   expect({

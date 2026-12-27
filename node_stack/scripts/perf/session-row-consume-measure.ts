@@ -8,7 +8,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { SubagentRunReadRecord } from "../../src/agents/subagents/registry/subagent-registry-read.types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { MaterializedRow, Row } from "../../src/gateway/session-row-projection-record.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -56,8 +56,8 @@ registerHooks({
 });
 const stateDir = path.resolve(".local/buf517/owner-state");
 mkdirSync(stateDir, { recursive: true });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 const [
   records,
   { createSessionRowProjectionContext },
@@ -76,7 +76,7 @@ const sessions = 10_000;
 const anchor = Date.UTC(2026, 9, 27);
 const actualNow = Date.now;
 Date.now = () => anchor;
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     entries: Object.fromEntries(Array.from({ length: agents }, (_, i) => [`synthetic-${i}`, {}])),
     defaults: { model: "fixture/model" },

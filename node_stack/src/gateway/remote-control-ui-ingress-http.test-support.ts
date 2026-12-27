@@ -1,6 +1,6 @@
 import { assert, expect, it } from "vitest";
-import { formatIrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { formatIrohEndpointKey } from "../../packages/max-id-protocol/src/index.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { dispatchGatewayMethod } from "../plugin-sdk/gateway-method-runtime.js";
 import type {
   GatewayControlUiIngressFactoryV2,
@@ -9,8 +9,8 @@ import type {
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
-import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
+import { linkedAuro } from "./max-id/max-id.test-support.js";
+import { setMaxIdTunnelPrincipalLookup } from "./max-id/tunnel-principal.js";
 import { TEAM_ROLES, TRUSTED_PROXY } from "./remote-control-ui-ingress.integration.test-support.js";
 import { createIngressPerson } from "./remote-control-ui-mcp-relay.test-support.js";
 import { captureGatewayIngressPersonPrincipal } from "./remote-ingress-principal-admission.js";
@@ -25,7 +25,7 @@ export function defineIdMemberPluginHttpTests(
     foreignSessionKey: string;
     configureAuth: (
       auth: ResolvedGatewayAuth,
-      roles: NonNullable<AurotroneConfig["gateway"]>["roles"],
+      roles: NonNullable<MaxConfig["gateway"]>["roles"],
     ) => Promise<void>;
   },
 ) {
@@ -92,7 +92,7 @@ export function defineIdMemberPluginHttpTests(
             "tunnel",
           ),
         ).toMatchObject({ ok: true });
-        setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+        setMaxIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
         const source = await auro.authority.resolvePeer(peerKey);
         assert(source, "Missing signed ID member");
         binding = await factory.bindPrincipal({
@@ -102,7 +102,7 @@ export function defineIdMemberPluginHttpTests(
           principal: captureGatewayIngressPersonPrincipal({
             connect: gatewayConnect(["operator.read"]),
             authenticatedUserProfile: gatewayProfile(profile.id),
-            internal: { authenticatedOperator: true, aurotroneIdPrincipal: source },
+            internal: { authenticatedOperator: true, maxIdPrincipal: source },
           }),
         });
         const listParams = {
@@ -174,7 +174,7 @@ export function defineIdMemberPluginHttpTests(
       } finally {
         await binding?.close();
         await local?.close();
-        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
         pluginRegistry.httpRoutes.length = 0;
         pluginRegistry.controlUiDescriptors.length = 0;
         setActivePluginRegistry(previousRegistry ?? createEmptyPluginRegistry());

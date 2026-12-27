@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createCronRegressionState,
@@ -9,9 +9,9 @@ import {
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { AgentHarnessPreflightError } from "../../agents/harness/errors.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import * as definitionHash from "../definition-hash.js";
@@ -43,7 +43,7 @@ const runtimeStoreFixtures = setupCronRegressionFixtures({ prefix: "cron-runtime
 
 function trackCronRowReads() {
   return trackSqliteStatementExecutions(
-    requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
+    requireNativeSqliteDatabase(openMaxStateDatabase().db),
     ["jobs", "authorities"] as const,
     (sql) => {
       if (sql.includes('from "cron_jobs"')) {
@@ -169,7 +169,7 @@ describe("cron runtime row publication", () => {
     }));
     jobs.push({ ...jobs[0]!, id: "replacement-\ufffd" });
     await saveCronStore(storePath, { version: 1, jobs });
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     const storeKey = cronStoreKey(storePath);
     database
       .prepare(
@@ -219,7 +219,7 @@ describe("cron runtime row publication", () => {
     const reads = trackCronRowReads();
     let committed: string[];
     try {
-      const result = runAurotroneStateWriteTransaction(({ db }) =>
+      const result = runMaxStateWriteTransaction(({ db }) =>
         mutateCronRuntimeRowsInDatabase({
           database: db,
           storeKey,
@@ -301,7 +301,7 @@ describe("cron runtime row publication", () => {
     const emptyReads = trackCronRowReads();
     try {
       expect(
-        runAurotroneStateWriteTransaction(({ db }) =>
+        runMaxStateWriteTransaction(({ db }) =>
           mutateCronRuntimeRowsInDatabase({
             database: db,
             storeKey,
@@ -331,7 +331,7 @@ describe("cron runtime row publication", () => {
       startedAtMs: now,
     });
     const reads = trackCronRowReads();
-    const handle = runAurotroneStateWriteTransaction(({ db }) =>
+    const handle = runMaxStateWriteTransaction(({ db }) =>
       claimCronRunReceiptInDatabaseForTest({
         database: db,
         prepared,
@@ -339,7 +339,7 @@ describe("cron runtime row publication", () => {
     );
     try {
       const readFacts = () =>
-        readCronRunReceiptCurrentFactsInDatabase(openAurotroneStateDatabase().db, {
+        readCronRunReceiptCurrentFactsInDatabase(openMaxStateDatabase().db, {
           type: "cron.currentReceipt",
           handle,
           includeJob: true,
@@ -347,7 +347,7 @@ describe("cron runtime row publication", () => {
         });
       expect(readFacts().receipt?.receiptId).toBe(handle.receiptId);
       expect(reads.rowCounts.jobs).toBeLessThanOrEqual(2);
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("UPDATE cron_jobs SET job_json = '{}' WHERE store_key = ? AND job_id = ?")
         .run(handle.storeKey, job.id);
       expect(readFacts().job).toBeUndefined();

@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { WebSocket, type ClientOptions } from "ws";
 import { identityRepeatedTurnEntrypoint } from "../../../../extensions/qa-lab/src/agent-run-identity-runtime.test-support.js";
 import {
@@ -235,11 +235,11 @@ function assertSharedOwnerGatewayIdentityProjection(result: AuditRunInspectResul
 }
 
 function findLocalRunId(gateway: QaGatewayChild) {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -266,11 +266,11 @@ function findLocalRunId(gateway: QaGatewayChild) {
 }
 
 function inspectExecutionIdentityStorage(gateway: QaGatewayChild) {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -290,13 +290,13 @@ function inspectExecutionIdentityStorage(gateway: QaGatewayChild) {
 }
 
 function inspectPersistedSessionCreator(gateway: QaGatewayChild, sessionKey: string) {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   const agentId = sessionKey.split(":")[1];
   if (!stateDir || !agentId) {
     throw new Error("QA Gateway did not expose the session creator database owner");
   }
   const database = new DatabaseSync(
-    path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"),
     { readOnly: true },
   );
   try {
@@ -342,11 +342,11 @@ async function runLocalTurn(gateway: QaGatewayChild, message: string) {
 }
 
 function findRunExecutions(gateway: QaGatewayChild, runId: string) {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -392,7 +392,7 @@ async function runRepeatedIngressTurns(
     delete env.NODE_OPTIONS;
     delete env.NODE_PATH;
     delete env.NODE_V8_COVERAGE;
-    delete env.AUROTRONE_DEV_SOURCE_ROOT;
+    delete env.MAX_DEV_SOURCE_ROOT;
     const child = spawn(process.execPath, [...resolveRuntimeWorkerArgv(childUrl), sessionId], {
       cwd: repoRoot,
       env,

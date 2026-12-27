@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { GoogleChatConfigSchema } from "../../../config/zod-schema.providers-googlechat.js";
 import {
   collectOpenPolicyAllowFromWarnings,
@@ -44,7 +44,7 @@ describe("doctor open-policy allowFrom repair", () => {
       channels: {
         qqbot: {
           dmPolicy: "open",
-          allowFrom: ["aurotrone:approval-disabled"],
+          allowFrom: ["max:approval-disabled"],
           accounts: {
             work: {
               dmPolicy: "open",
@@ -53,7 +53,7 @@ describe("doctor open-policy allowFrom repair", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
 
     const first = maybeRepairOpenPolicyAllowFrom(config);
     const second = maybeRepairOpenPolicyAllowFrom(first.config);
@@ -65,12 +65,12 @@ describe("doctor open-policy allowFrom repair", () => {
   it("formats open-policy wildcard warnings", () => {
     const warnings = collectOpenPolicyAllowFromWarnings({
       changes: ['- channels.signal.allowFrom: set to ["*"] (required by dmPolicy="open")'],
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
 
     expect(warnings).toEqual([
       '- channels.signal.allowFrom: set to ["*"] (required by dmPolicy="open")',
-      '- Run "aurotrone doctor --fix" to add missing allowFrom wildcards.',
+      '- Run "max doctor --fix" to add missing allowFrom wildcards.',
     ]);
   });
 });

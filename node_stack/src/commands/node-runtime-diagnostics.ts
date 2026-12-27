@@ -11,7 +11,7 @@ import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
 import { resolveGatewayService } from "../daemon/service.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { detectRuntime } from "../infra/runtime-guard.js";
 
 const CHECK_ID = "core/doctor/node-runtime";
@@ -26,7 +26,7 @@ export async function collectNodeRuntimeFindings(
     const securityWarning = failure ? null : formatNodeSecurityWarning(cliRuntime.version);
     if (failure || securityWarning) {
       const installOwner = await readInstallOwner(
-        await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
+        await resolveMaxPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
       );
       findings.push({
         checkId: CHECK_ID,
@@ -78,7 +78,7 @@ export async function collectNodeRuntimeFindings(
               : [
                   ...(runtime.capabilityError ? [runtime.capabilityError] : []),
                   formatUnsupportedNodeVersionMessage(runtime.version),
-                  "After switching Node, refresh a managed Gateway with `aurotrone gateway install --force`; for an externally managed service, have its deployment owner update the launcher.",
+                  "After switching Node, refresh a managed Gateway with `max gateway install --force`; for an externally managed service, have its deployment owner update the launcher.",
                 ].join("\n"),
         });
       }
@@ -89,7 +89,7 @@ export async function collectNodeRuntimeFindings(
       severity: "warning",
       source: "gateway-service",
       message: "The recorded Gateway service Node runtime could not be inspected.",
-      fixHint: "Run `aurotrone gateway status --deep` and check access to its recorded executable.",
+      fixHint: "Run `max gateway status --deep` and check access to its recorded executable.",
     });
   }
   return findings;

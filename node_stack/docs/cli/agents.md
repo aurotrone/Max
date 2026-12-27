@@ -1,50 +1,50 @@
 ---
-summary: "CLI reference for `aurotrone agents` (roles, teams, workspaces, routing, and identity)"
+summary: "CLI reference for `max agents` (roles, teams, workspaces, routing, and identity)"
 read_when:
   - You want multiple isolated agents (workspaces + routing + auth)
   - You want to create an agent from a role or set up a coordinated team
 title: "Agents"
 ---
 
-# `aurotrone agents`
+# `max agents`
 
-Manage isolated agents (workspaces + auth + routing). Running `aurotrone agents` with no subcommand is equivalent to `aurotrone agents list`.
+Manage isolated agents (workspaces + auth + routing). Running `max agents` with no subcommand is equivalent to `max agents list`.
 
 Creation summaries strip terminal escape sequences and show embedded newlines,
 tabs, and carriage returns as `\n`, `\t`, and `\r`. Workspace paths and other
 values in saved configuration and `--json` output retain their original contents.
 
-Agent ids that select an already-configured agent (`aurotrone agents` subcommands and
-`--agent` on `aurotrone agent`, `skills`, `sessions cleanup` and
+Agent ids that select an already-configured agent (`max agents` subcommands and
+`--agent` on `max agent`, `skills`, `sessions cleanup` and
 `secrets configure`) accept surrounding whitespace and ASCII case differences only. An id that would need
 characters dropped, replaced, or truncated is rejected instead of targeting another
-agent. `aurotrone agents add` still maps a new display name to a fresh id.
+agent. `max agents add` still maps a new display name to a fresh id.
 
 ## Reserved agent IDs
 
-`aurotrone` and `crestodian` are reserved system-agent IDs (case-insensitive). A display name such as `Aurotrone` is fine when the agent's ID is different.
+`max` and `crestodian` are reserved system-agent IDs (case-insensitive). A display name such as `Max` is fine when the agent's ID is different.
 
-A configured agent with a reserved ID conflicts with managed setup, and for the `aurotrone` ID the setup helper is omitted. Full Access and tool allowlists do not resolve the conflict. To fix it, move the agent to a non-reserved ID while preserving its workspace, sessions, database, channel bindings, and credentials. There is no automatic rename: changing only the config key or deleting and recreating the agent does not keep history. Back up the affected state first.
+A configured agent with a reserved ID conflicts with managed setup, and for the `max` ID the setup helper is omitted. Full Access and tool allowlists do not resolve the conflict. To fix it, move the agent to a non-reserved ID while preserving its workspace, sessions, database, channel bindings, and credentials. There is no automatic rename: changing only the config key or deleting and recreating the agent does not keep history. Back up the affected state first.
 
-The `aurotrone` setup tool manages only the Gateway hosting the conversation. It does not select another Gateway by node or host. `/aurotrone` rescue accepts supported commands, not free-form setup instructions, and cannot enable a missing tool from free-form text.
+The `max` setup tool manages only the Gateway hosting the conversation. It does not select another Gateway by node or host. `/max` rescue accepts supported commands, not free-form setup instructions, and cannot enable a missing tool from free-form text.
 
 ## Examples
 
 ```bash
-aurotrone agents list
-aurotrone agents list --bindings
-aurotrone agents add work --workspace ~/.aurotrone/workspace-work
-aurotrone agents add work --workspace ~/.aurotrone/workspace-work --bind telegram:*
-aurotrone agents add ops --workspace ~/.aurotrone/workspace-ops --bind telegram:ops --non-interactive
-aurotrone agents add research --role researcher --non-interactive
-aurotrone agents team create --non-interactive
-aurotrone agents bindings
-aurotrone agents bind --agent work --bind telegram:ops
-aurotrone agents unbind --agent work --bind telegram:ops
-aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity
-aurotrone agents set-identity --agent main --avatar avatars/aurotrone.png
-aurotrone agents render-Avatar design.json --out ~/.aurotrone/workspace/avatars/Avatar.svg
-aurotrone agents delete work
+max agents list
+max agents list --bindings
+max agents add work --workspace ~/.max/workspace-work
+max agents add work --workspace ~/.max/workspace-work --bind telegram:*
+max agents add ops --workspace ~/.max/workspace-ops --bind telegram:ops --non-interactive
+max agents add research --role researcher --non-interactive
+max agents team create --non-interactive
+max agents bindings
+max agents bind --agent work --bind telegram:ops
+max agents unbind --agent work --bind telegram:ops
+max agents set-identity --workspace ~/.max/workspace --from-identity
+max agents set-identity --agent main --avatar avatars/max.png
+max agents render-Avatar design.json --out ~/.max/workspace/avatars/Avatar.svg
+max agents delete work
 ```
 
 ## Command surface
@@ -53,7 +53,7 @@ aurotrone agents delete work
 
 Options: `--json`, `--bindings` (include full routing rules, not only per-agent counts/summaries).
 
-- In a multi-agent roster, the default badge and JSON `isDefault` use `agents.defaults.systemAgent.agentId`. Without it, every entry reports `isDefault: false`; set one with `aurotrone config set agents.defaults.systemAgent.agentId <id>` or the Control UI's **Set default** action.
+- In a multi-agent roster, the default badge and JSON `isDefault` use `agents.defaults.systemAgent.agentId`. Without it, every entry reports `isDefault: false`; set one with `max config set agents.defaults.systemAgent.agentId <id>` or the Control UI's **Set default** action.
 - Provider rows show local account status, with account display names beside account IDs. A wildcard includes each known account once. Stored bindings with an omitted or blank account id refer to the literal `default` account. Use `--json --bindings` to include provider rows in JSON.
 - An agent whose database belongs to another agent appears as **degraded**, with the reason and repair guidance; healthy agents keep serving. Follow [Doctor's database recovery guidance](/gateway/doctor/state-and-sessions), then restart the Gateway.
 - Identity fields saved in config take precedence. Unset fields, unsupported avatar values, and unreadable local images fall back to `IDENTITY.md` in the agent's workspace.
@@ -67,11 +67,11 @@ Basic non-interactive creation uses the local Gateway while it is running and ne
 - `--workspace`, `--model`, `--agent-dir`, `--bind`, and `--non-interactive` select the non-interactive path, which requires an agent name and, unless `--role` is supplied, `--workspace`.
 - `--json` alone keeps the guided wizard interactive: prompts go to stderr and stdout gets one JSON summary. Non-interactive `--json` reports normalized agent IDs without extra stdout messages.
 - If a requested binding belongs to another agent, non-interactive creation keeps the new agent and any non-conflicting bindings but exits `1`. Resolve the named conflicts with `agents bind` and `agents unbind`.
-- `main` is an ordinary agent id. Recreating it after another agent owns the installation can require `aurotrone doctor --fix` first.
+- `main` is an ordinary agent id. Recreating it after another agent owns the installation can require `max doctor --fix` first.
 - Interactive mode offers optional auth copying from a source agent (default: **Skip copying auth profiles**), with confirmation. Only portable static credentials (`api_key` and static `token` profiles) are copied unless a credential sets `copyToAgents: false`; OAuth refresh-token profiles are copied only when a provider sets `copyToAgents: true`. Shared OAuth stays available without copying; sign in separately for an agent-local OAuth profile.
 - An id whose deletion has finished can be recreated. An id whose deletion cleanup is still pending is refused until cleanup finishes.
 - Retained and held agent databases stay out of Gateway startup, runtime discovery, and update migrations; requests to a held agent return restoration guidance while healthy agents stay available.
-- `agents add` can restore a retained or held agent database: it verifies ownership and backs up and migrates an older SQLite schema (stop the Gateway first). A failed restoration leaves the database held; run `aurotrone doctor --fix` for guidance.
+- `agents add` can restore a retained or held agent database: it verifies ownership and backs up and migrates an older SQLite schema (stop the Gateway first). A failed restoration leaves the database held; run `max doctor --fix` for guidance.
 - With PostgreSQL agent storage, a retained local anchor must match an initialized server namespace, or creation refuses before changing anything. Restore a matching backup, or follow the [manual discard procedure](/gateway/postgresql#recover-a-retained-agent-store) if the history is intentionally gone. A failed first creation can be retried normally; an incomplete anchor left by an older version needs the same recovery.
 
 #### Role templates
@@ -90,11 +90,11 @@ program in `workspace/AGENTS.md`. Available roles:
 
 A role seeds `AGENTS.md`, `SOUL.md`, and a complete `IDENTITY.md`; `USER.md` uses the standard template. Existing workspace files are kept. The role's name, emoji, theme, and delegation settings are saved in agent config, no `BOOTSTRAP.md` is created, and skills are unchanged. A standalone chief of staff targets the standard specialist ids; use `agents team create` to create and wire all four.
 
-- An explicit display name (for example “QA Writer” with id `qa-writer` through Ask Aurotrone) replaces the role's default name and keeps its emoji, theme, and instructions.
+- An explicit display name (for example “QA Writer” with id `qa-writer` through Ask Max) replaces the role's default name and keeps its emoji, theme, and instructions.
 - Unknown roles are rejected with the available role names.
 - A workspace with an unfinished bootstrap cannot adopt a role; files and config stay unchanged. Complete its bootstrap or choose a new workspace.
 
-With Templates enabled, the equivalent is `aurotrone templates add docs/reference/templates/roles/<role>` from a source checkout; see [Template preview and consent](/cli/templates#inspect-and-preview).
+With Templates enabled, the equivalent is `max templates add docs/reference/templates/roles/<role>` from a source checkout; see [Template preview and consent](/cli/templates#inspect-and-preview).
 
 ### `agents team create`
 
@@ -108,8 +108,8 @@ Creates a chief of staff (`coordinator`) plus `researcher`, `writer`, and `revie
 templates. Each workspace lives at `<workspace-root>/<agentId>` (default root: the installation's default workspace directory). `--prefix editorial` produces `editorial-coordinator`, `editorial-researcher`, `editorial-writer`, and `editorial-reviewer`, and also prefixes a custom `--coordinator` id. If any resulting id exists, the command reports the conflicts and adds no agents. Existing agents, including an implicit `main`, stay in place.
 
 ```bash
-aurotrone agents team create --prefix editorial --workspace-root ~/agents --non-interactive --json
-aurotrone agent --agent editorial-coordinator --message "Research this topic and draft a brief."
+max agents team create --prefix editorial --workspace-root ~/agents --non-interactive --json
+max agent --agent editorial-coordinator --message "Research this topic and draft a brief."
 ```
 
 The coordinator's `subagents.allowAgents` names the three specialists and `delegationMode` is `"prefer"`. Specialists get `subagents.allowAgents: []` and instructions to return results without further delegation. Global delegation defaults and tool policy are unchanged. See [Team preset](/concepts/multi-agent#team-preset).
@@ -137,57 +137,57 @@ Options: `--agent <id>`, `--workspace <dir>`, `--identity-file <path>`, `--from-
 
 Options: `--out <path>` (required, `.svg` or `.png`), `--json`.
 
-Validates a versioned Avatar design JSON file (or `-` for standard input) against Aurotrone's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-Avatar` skill uses this command to preview and apply custom Avatar avatars for agents and [Templates](/cli/templates).
+Validates a versioned Avatar design JSON file (or `-` for standard input) against Max's bounded SVG shape allowlist and writes a deterministic 256×256 `.svg` or transparent `.png` without network access or Gateway configuration. Use `--json` to return `{ id, name, description, out, format, bytes }`. In chat, the bundled `create-Avatar` skill uses this command to preview and apply custom Avatar avatars for agents and [Templates](/cli/templates).
 
 ### `agents delete <id>`
 
 Options: `--force`, `--json`.
 
-- Pass the `id` from `aurotrone agents list --json`. Deletion ignores case and surrounding whitespace. It rejects input that would require dropping, replacing, or truncating characters, even with `--force`.
+- Pass the `id` from `max agents list --json`. Deletion ignores case and surrounding whitespace. It rejects input that would require dropping, replacing, or truncating characters, even with `--force`.
 - The only configured agent cannot be deleted.
 - Without `--force`, interactive confirmation is required (fails in a non-TTY session; re-run with `--force`).
 - Workspace, agent state, and session transcript directories move to Trash, not hard-deleted. If any paths still exist, the confirmation lists them first.
 - An agent that is no longer in config but still has a registered database (for example, after its directory was deleted by hand) can be deleted the same way. This removes the registration and stops Doctor's `Skipped missing registered agent database` warning. An id with no config entry, deletion record, or registration is reported as not found.
-- When the Gateway is reachable, deletion runs through the Gateway and the CLI waits for its result. If the configured local Gateway cannot be reached, the CLI deletes locally and removes the agent's scheduled jobs; if local Gateway credentials are unavailable, it deletes locally but warns that cron cleanup was skipped. A remote Gateway or an `AUROTRONE_GATEWAY_URL` override (including loopback SSH tunnels) never falls back locally: restore the connection or run the command on the Gateway host.
+- When the Gateway is reachable, deletion runs through the Gateway and the CLI waits for its result. If the configured local Gateway cannot be reached, the CLI deletes locally and removes the agent's scheduled jobs; if local Gateway credentials are unavailable, it deletes locally but warns that cron cleanup was skipped. A remote Gateway or an `MAX_GATEWAY_URL` override (including loopback SSH tunnels) never falls back locally: restore the connection or run the command on the Gateway host.
 - Gateway deletion stops new sessions, turns, and automations for the agent, cancels its active turns, background commands, and terminals, and waits for them to finish. Other agents keep working. If a run does not stop within 15 seconds, deletion reports its session ID and keeps the agent; wait for that run to end, then retry. Active MCP views also keep deletion pending; close them and retry. Interrupted deletions resume after a Gateway restart.
 - An id with pending deletion cleanup refuses new session writes and workspace, agent-directory, or session-store relocation until cleanup finishes.
 - If Trash is unavailable or session-store cleanup fails, the agent is removed from config but its files and pending cleanup are kept. Gateway deletion returns `UNAVAILABLE` with `removed` and `failed` details (and `purgeFailed: true` for session-store failures); offline `--json` reports the same outcomes. Resolve the reported error, then retry the same command.
 - Gateway `agents.delete` with `deleteFiles: false` keeps the database, workspace, and transcript directories but still retires session entries. Deleting or deleted agents appear under `agentDeletions` in detailed readiness responses and do not fail readiness.
-- On installations that have not migrated shared auth yet, the legacy owner cannot be deleted. Run `aurotrone doctor --fix` first.
+- On installations that have not migrated shared auth yet, the legacy owner cannot be deleted. Run `max doctor --fix` first.
 - An agent that owns a session database still used by another configured agent cannot be deleted, even when retaining files. Keep that owner configured; moving shared history to another owner is not currently supported.
 - Deletion removes only bindings that target the deleted agent, not the channel accounts they routed. Surviving account-wide or channel-wide bindings keep routing; a surviving peer binding covers only that peer. If one agent remains, routing falls back to it. Otherwise unbound traffic is left undispatched unless `agents.defaults.systemAgent.agentId`, a legacy owner, or a caller-supplied owner catches it. Channels that retry inbound messages (Telegram, for example) may deliver a queued message after rebinding; see [routing retry limits](/concepts/multi-agent#routing-rules).
-- To retire the agent's bot too, remove its channel account first, naming a surviving agent: `aurotrone channels remove --agent <surviving-agent-id> --channel <channel> --account <id> --delete`. Without `--agent`, a multi-agent config with no fallback owner fails with `AgentSelectionRequiredError`. Skip this if another agent still uses that account.
+- To retire the agent's bot too, remove its channel account first, naming a surviving agent: `max channels remove --agent <surviving-agent-id> --channel <channel> --account <id> --delete`. Without `--agent`, a multi-agent config with no fallback owner fails with `AgentSelectionRequiredError`. Skip this if another agent still uses that account.
 - A workspace shared with another agent (same path, parent, or child) is kept, and `--json` reports `workspaceRetained`, `workspaceRetainedReason`, and `workspaceSharedWith`. Directories holding another agent's registered database are also kept. Symlinks resolve by their real target, so a dangling link cannot select an unrelated directory.
 
 ## Routing bindings
 
 Use routing bindings to pin inbound channel traffic to a specific agent.
 
-If you also want different visible skills per agent, configure `agents.defaults.skills` and `agents.entries.*.skills` in `aurotrone.json`. See [Skills config](/tools/skills-config) and [Configuration reference](/gateway/config-agents/workspace-and-bootstrap#agents-defaults-skills).
+If you also want different visible skills per agent, configure `agents.defaults.skills` and `agents.entries.*.skills` in `max.json`. See [Skills config](/tools/skills-config) and [Configuration reference](/gateway/config-agents/workspace-and-bootstrap#agents-defaults-skills).
 
 List bindings:
 
 ```bash
-aurotrone agents bindings
-aurotrone agents bindings --agent work
-aurotrone agents bindings --json
+max agents bindings
+max agents bindings --agent work
+max agents bindings --json
 ```
 
 Add bindings:
 
 ```bash
-aurotrone agents bind --agent work --bind telegram:ops --bind discord:guild-a
+max agents bind --agent work --bind telegram:ops --bind discord:guild-a
 ```
 
 You can also add bindings when creating an agent:
 
 ```bash
-aurotrone agents add work --workspace ~/.aurotrone/workspace-work --bind telegram:* --bind discord:*
+max agents add work --workspace ~/.max/workspace-work --bind telegram:* --bind discord:*
 ```
 
-If you omit `accountId` (`--bind <channel>`), Aurotrone resolves it from plugin setup hooks, forced account binding, or the channel's configured account count.
+If you omit `accountId` (`--bind <channel>`), Max resolves it from plugin setup hooks, forced account binding, or the channel's configured account count.
 
-If you omit `--agent` for `bind` or `unbind`, Aurotrone targets the current default agent.
+If you omit `--agent` for `bind` or `unbind`, Max targets the current default agent.
 
 ### `--bind` format
 
@@ -202,22 +202,22 @@ If you omit `--agent` for `bind` or `unbind`, Aurotrone targets the current defa
 - A stored binding without `accountId` matches the literal `default` account key only.
 - `accountId: "*"` is the channel-wide fallback (all accounts) and is less specific than an explicit account binding.
 - Binding conflicts, duplicate detection, and removal compare normalized account IDs, just like message routing; account ID casing does not create a separate route.
-- If the same agent already has a matching channel binding without `accountId`, and you later bind with an explicit or resolved `accountId`, Aurotrone upgrades that existing binding in place instead of adding a duplicate.
+- If the same agent already has a matching channel binding without `accountId`, and you later bind with an explicit or resolved `accountId`, Max upgrades that existing binding in place instead of adding a duplicate.
 
 Examples:
 
 ```bash
 # match all accounts on the channel
-aurotrone agents bind --agent work --bind telegram:*
+max agents bind --agent work --bind telegram:*
 
 # match a specific account
-aurotrone agents bind --agent work --bind telegram:ops
+max agents bind --agent work --bind telegram:ops
 
 # initial channel-only binding
-aurotrone agents bind --agent work --bind telegram
+max agents bind --agent work --bind telegram
 
 # later upgrade to account-scoped binding
-aurotrone agents bind --agent work --bind telegram:alerts
+max agents bind --agent work --bind telegram:alerts
 ```
 
 After the upgrade, routing for that binding is scoped to `telegram:alerts`. If you also want default-account routing, add it explicitly (for example `--bind telegram:default`).
@@ -225,15 +225,15 @@ After the upgrade, routing for that binding is scoped to `telegram:alerts`. If y
 Remove bindings:
 
 ```bash
-aurotrone agents unbind --agent work --bind telegram:ops
-aurotrone agents unbind --agent work --all
+max agents unbind --agent work --bind telegram:ops
+max agents unbind --agent work --all
 ```
 
 ## Identity files
 
 Each agent workspace can include an `IDENTITY.md` at the workspace root:
 
-- Example path: `~/.aurotrone/workspace/IDENTITY.md`
+- Example path: `~/.max/workspace/IDENTITY.md`
 - `set-identity --from-identity` reads from the workspace root (or an explicit `--identity-file`).
 - Identity files must be valid UTF-8. Invalid encoding fails the import without changing the saved identity.
 
@@ -246,27 +246,27 @@ Avatar paths resolve relative to the workspace root and cannot escape it, even t
 - `--agent` or `--workspace` selects the target agent. If `--workspace` matches more than one agent, the command fails and asks you to pass `--agent`.
 - `--workspace` and `--identity-file` only select the agent or identity file; they do not change `agents.entries.*.workspace`. Blank values are rejected; other paths keep leading and trailing whitespace, so quote them.
 - In `--json`, `workspace` is the resolved identity directory (`null` when identity comes only from flags) and `storedWorkspace` is the agent's saved workspace.
-- Relocate an existing agent with `aurotrone config set agents.entries.<id>.workspace <dir>`, then follow the CLI restart hint and confirm with `aurotrone agents list`.
+- Relocate an existing agent with `max config set agents.entries.<id>.workspace <dir>`, then follow the CLI restart hint and confirm with `max agents list`.
 - Local workspace-relative avatar image files are limited to 2 MB. HTTP(S) URLs and `data:` URIs are not checked against the local file-size limit.
 - When no explicit identity fields are provided, the command reads identity data from `IDENTITY.md`.
 
 Load from `IDENTITY.md`:
 
 ```bash
-aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity
+max agents set-identity --workspace ~/.max/workspace --from-identity
 ```
 
 Override fields explicitly:
 
 ```bash
-aurotrone agents set-identity --agent main --name "Aurotrone" --emoji "🦞" --avatar avatars/aurotrone.png
+max agents set-identity --agent main --name "Max" --emoji "🦞" --avatar avatars/max.png
 ```
 
 Relocate the stored workspace:
 
 ```bash
-aurotrone config set agents.entries.work.workspace ~/.aurotrone/workspace-work
-aurotrone agents list
+max config set agents.entries.work.workspace ~/.max/workspace-work
+max agents list
 ```
 
 Config sample:
@@ -277,10 +277,10 @@ Config sample:
     entries: {
       main: {
         identity: {
-          name: "Aurotrone",
+          name: "Max",
           theme: "space mascot",
           emoji: "🦞",
-          avatar: "avatars/aurotrone.png",
+          avatar: "avatars/max.png",
         },
       },
     },

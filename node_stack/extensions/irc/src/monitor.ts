@@ -1,35 +1,35 @@
 import {
   logInboundDrop,
   createChannelInboundEnvelopeBuilderAsync,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { channelIngressRoutes } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { channelIngressRoutes } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   bindIngressLifecycleToReplyOptions,
   resolveChannelStreamingBlockEnabled,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import { resolveLoggerBackedRuntime } from "aurotrone/plugin-sdk/extension-shared";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import { resolveLoggerBackedRuntime } from "max/plugin-sdk/extension-shared";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 import {
   deliverFormattedTextWithAttachments,
   type OutboundReplyPayload,
-} from "aurotrone/plugin-sdk/reply-payload";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+} from "max/plugin-sdk/reply-payload";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 import {
   GROUP_POLICY_BLOCKED_LABEL,
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/runtime-group-policy";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringEntries,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import { resolveIrcAccount } from "./accounts.js";
 import { connectIrcClient, type IrcClient } from "./client.js";
 import { buildIrcConnectOptions } from "./connect-options.js";

@@ -1,22 +1,22 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import type { PluginCapabilityCatalogHostContext } from "max/plugin-sdk/plugin-entry";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import type {
   SpeechProviderConfig,
   SpeechProviderOverrides,
   SpeechProviderPlugin,
-} from "aurotrone/plugin-sdk/speech-core";
+} from "max/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "aurotrone/plugin-sdk/speech-provider";
+} from "max/plugin-sdk/speech-provider";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   normalizeOptionalString as trimToUndefined,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { MINIMAX_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const DEFAULT_MINIMAX_TTS_BASE_URL = "https://api.minimax.io";
@@ -59,7 +59,7 @@ type MinimaxTtsProviderOverrides = Partial<
   >
 >;
 
-function resolveConfiguredPortalTtsBaseUrl(cfg: AurotroneConfig | undefined): string | undefined {
+function resolveConfiguredPortalTtsBaseUrl(cfg: MaxConfig | undefined): string | undefined {
   const portalBaseUrl = trimToUndefined(
     cfg?.models?.providers?.[MINIMAX_PORTAL_PROVIDER_ID]?.baseUrl,
   );
@@ -74,7 +74,7 @@ function resolveMinimaxDirectTtsApiKey(configApiKey?: string): string | undefine
   );
 }
 
-function normalizeMinimaxProviderConfig(rawConfig: Record<string, unknown>, cfg?: AurotroneConfig) {
+function normalizeMinimaxProviderConfig(rawConfig: Record<string, unknown>, cfg?: MaxConfig) {
   const providers = asOptionalRecord(rawConfig.providers);
   const raw = asOptionalRecord(providers?.minimax);
   return {
@@ -112,7 +112,7 @@ function normalizeMinimaxPitch(value: unknown): number | undefined {
   return pitch !== undefined ? Math.trunc(pitch) : undefined;
 }
 
-function readMinimaxProviderConfig(config: SpeechProviderConfig, cfg?: AurotroneConfig) {
+function readMinimaxProviderConfig(config: SpeechProviderConfig, cfg?: MaxConfig) {
   return normalizeMinimaxProviderConfig(
     { providers: { minimax: { ...config, apiKey: trimToUndefined(config.apiKey) } } },
     cfg,
@@ -226,7 +226,7 @@ export function buildMinimaxSpeechProvider({
       const config = readMinimaxProviderConfig(req.providerConfig, req.cfg);
       const overrides = readMinimaxOverrides(req.providerOverrides);
       const { resolveProviderAuthProfileApiKey } =
-        await import("aurotrone/plugin-sdk/provider-auth");
+        await import("max/plugin-sdk/provider-auth");
       const apiKey = resolveSpeechProviderApiKey(
         config.apiKey,
         config.apiKey
@@ -242,9 +242,9 @@ export function buildMinimaxSpeechProvider({
       }
       const safeTimeoutMs = resolveTimerTimeoutMs(req.timeoutMs, 1);
       const { assertOkOrThrowProviderError, readProviderJsonObjectResponse } =
-        await import("aurotrone/plugin-sdk/provider-http");
+        await import("max/plugin-sdk/provider-http");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("aurotrone/plugin-sdk/ssrf-runtime");
+        await import("max/plugin-sdk/ssrf-runtime");
       const { assertMinimaxBaseResp, normalizeMinimaxHexAudio } =
         await import("./media-provider-runtime.js");
       // Keep file metadata and the voice-note decoder aligned with the requested audio bytes.
@@ -290,7 +290,7 @@ export function buildMinimaxSpeechProvider({
         await release();
       }
       if (req.target === "voice-note") {
-        const { transcodeAudioBufferToOpus } = await import("aurotrone/plugin-sdk/media-runtime");
+        const { transcodeAudioBufferToOpus } = await import("max/plugin-sdk/media-runtime");
         const opusBuffer = await transcodeAudioBufferToOpus({
           audioBuffer,
           inputExtension: outputFormat,

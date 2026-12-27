@@ -62,7 +62,7 @@ const enPluginManagement = {
     },
   },
   custodian: {
-    pluginPlaceholder: "Ask Aurotrone about {plugin}",
+    pluginPlaceholder: "Ask Max about {plugin}",
     pluginIntroTitle: "Ask about {plugin}",
     pluginStarterPurpose: "What does it do?",
     pluginStarterTools: "What tools does it have?",
@@ -71,25 +71,25 @@ const enPluginManagement = {
     pluginPromptTools: "What tools does {plugin} provide?",
     pluginPromptSetup: "How do I set up {plugin}?",
     pluginHelpQuestion: "Explain {setting}",
-    pluginHelpFailed: "Couldn’t prepare your question. Try Ask Aurotrone again.",
+    pluginHelpFailed: "Couldn’t prepare your question. Try Ask Max again.",
     pluginHelpUnset: "Not set",
     pluginHelpValue: "Current value: {value}",
-    title: "Aurotrone",
+    title: "Max",
     subtitleCaretaker: "System setup and care.",
     exitSetup: "Exit setup",
     hatchDraft: "Wake up, my friend!",
-    placeholder: "Message Aurotrone…",
+    placeholder: "Message Max…",
     sensitivePlaceholder: "Enter sensitive value…",
     sensitiveReply: "Sensitive reply sent",
     cancel: "Cancel",
     send: "Send",
-    thinking: "Aurotrone is thinking",
+    thinking: "Max is thinking",
     earlier: "Earlier",
     requestFailed: "Couldn’t get a reply. Try again.",
     sessionRestarted: "{error} Your next message will use a new session.",
     accessRequired:
-      "This browser doesn’t have admin access. Reconnect with admin access to set up Aurotrone.",
-    adminAccessRequired: "You need admin access to set up Aurotrone.",
+      "This browser doesn’t have admin access. Reconnect with admin access to set up Max.",
+    adminAccessRequired: "You need admin access to set up Max.",
     autoSetup: {
       title: "AI setup",
       connecting: "Connecting your AI…",
@@ -111,7 +111,7 @@ const enPluginManagement = {
       reviewPermissions: "Review permissions",
       failed: "Couldn’t finish AI setup. Try again.",
       safety:
-        "Aurotrone can take actions using the permissions and services you enable. Review prompts and only connect tools you trust.",
+        "Max can take actions using the permissions and services you enable. Review prompts and only connect tools you trust.",
     },
     history: {
       button: "History",
@@ -123,7 +123,7 @@ const enPluginManagement = {
       loadMore: "Load more",
       loadingMore: "Loading more…",
       changedPaths: "Changed paths ({count})",
-      invalidEdit: "Aurotrone couldn’t validate the settings at the time.",
+      invalidEdit: "Max couldn’t validate the settings at the time.",
       opaqueChange: "Formatting or comments changed without visible configuration path changes.",
       sources: {
         systemAgent: "system-agent",
@@ -142,9 +142,9 @@ const enPluginManagement = {
       channelDegraded: "There’s a problem with {channel}. Ask what happened.",
       channelFallback: "A channel",
       dismiss: "Dismiss this update",
-      channelSetupTitle: "Reach Aurotrone outside this app",
+      channelSetupTitle: "Reach Max outside this app",
       channelSetupBody:
-        "The web app already works. Add a channel only if you want to message Aurotrone from another service.",
+        "The web app already works. Add a channel only if you want to message Max from another service.",
       channelSetupAction: "Set up a channel",
       channelSetupDismiss: "Keep using the web app",
       channelStatusErrorTitle: "Couldn’t check channel status",
@@ -166,8 +166,8 @@ const enPluginManagement = {
         "Couldn’t load the published example. Reopen the example in AuroHub to try again.",
     },
     compatibilityDeprecatedDated:
-      "Uses older Aurotrone APIs. Migration date: {date}. Check for a plugin update.",
-    compatibilityDeprecatedUndated: "Uses older Aurotrone APIs. Check for a plugin update.",
+      "Uses older Max APIs. Migration date: {date}. Check for a plugin update.",
+    compatibilityDeprecatedUndated: "Uses older Max APIs. Check for a plugin update.",
     compatibilityDetails: "Details",
     compatibilityApis: "APIs to update",
     installProgress: {
@@ -235,7 +235,7 @@ const enPluginManagement = {
       permissions: "Permissions",
       actions: "Actions for {name}",
       reset: "Reset value",
-      ask: "Ask Aurotrone",
+      ask: "Ask Max",
     },
     credentials: {
       stored: "••••••••",
@@ -275,15 +275,15 @@ const enPluginManagement = {
         stale: { title: "Secret reference changed" },
         inspect: {
           title: "Secret reference unavailable",
-          description: "Aurotrone couldn’t read the reference for this credential.",
+          description: "Max couldn’t read the reference for this credential.",
         },
       },
       unresolved:
         "This reference is currently unresolved. The configured source must provide the secret before the plugin can use it.",
       invalidStored:
-        "Aurotrone can’t use the saved value. Enter a new value or use a secret reference.",
+        "Max can’t use the saved value. Enter a new value or use a secret reference.",
       stale: "Configuration changed. Reload this reference before editing it.",
-      saveFailed: "Aurotrone couldn’t confirm the save. Your draft is still here.",
+      saveFailed: "Max couldn’t confirm the save. Your draft is still here.",
       referenceSaveRejected: {
         title: "The Gateway rejected the save.",
         description: "Your draft is still here. Check the reference settings or cancel.",
@@ -297,7 +297,7 @@ const enPluginManagement = {
         description: "Close this dialog to review the recovery instructions in Settings.",
       },
       referenceDiscardReadFailed: {
-        title: "Aurotrone couldn’t reload the configuration.",
+        title: "Max couldn’t reload the configuration.",
         description: "Your draft is still here. Try Cancel again.",
       },
     },
@@ -377,7 +377,7 @@ const enPluginManagement = {
         name: "Transcripts",
         description: "Capture or import transcripts from supported sources.",
       },
-      migrationProviders: { name: "Migration", description: "Bring supported data into Aurotrone." },
+      migrationProviders: { name: "Migration", description: "Bring supported data into Max." },
     },
     breadcrumb: "Breadcrumb",
     settingsDescription: "Manage plugin settings and access.",
@@ -404,7 +404,7 @@ const enPluginManagement = {
       signOutConfirmTitle: "Sign out of {name}?",
       signOutUnavailable: "Couldn’t open sign-out. Your account is still signed in. Try again.",
       signOutConfirmMessage:
-        "Aurotrone removes the saved sign-in for {name}. Its tools stop working until you sign in again.",
+        "Max removes the saved sign-in for {name}. Its tools stop working until you sign in again.",
       configure: "Configure",
       configureCredential: "Configure {name}",
       connect: "Sign in",
@@ -413,9 +413,9 @@ const enPluginManagement = {
         "This sign-in session is no longer available. Check the plugin’s connection status before signing in again.",
     },
     schemaUnavailable:
-      "Aurotrone can’t show advanced plugin settings because it doesn’t know which fields to display.",
+      "Max can’t show advanced plugin settings because it doesn’t know which fields to display.",
     pluginNotFound:
-      "Aurotrone couldn’t find this plugin. Check the installed list in Settings → Plugins.",
+      "Max couldn’t find this plugin. Check the installed list in Settings → Plugins.",
     promptContextAccess: "Modify prompts",
     promptContextAccessDescription:
       "Allows this plugin to add or change the context and instructions sent to the model, which can influence its responses. Only allow this for plugins you trust.",
@@ -451,7 +451,7 @@ const enPluginManagement = {
     detailSettings: "Settings",
     detailTools: "Tools",
     toolBlockUnavailable:
-      "Aurotrone couldn’t change this tool setting because it couldn’t read the list of blocked tools.",
+      "Max couldn’t change this tool setting because it couldn’t read the list of blocked tools.",
     toolBlockHint:
       "Turn off a tool to block it for all agents. Turning it on does not override other tool rules.",
     allowTool: "Allow {name}",
@@ -506,15 +506,15 @@ const enPluginManagement = {
     removeDefaultModelWarning:
       "Your default model, {model}, will stay selected but won’t be available after removal. Choose another model in Models first.",
     removeModelCheckUnavailable:
-      "Aurotrone couldn’t check if your default model will still work after removal. Your saved selection won’t change. Select Choose another model to review it in Models.",
+      "Max couldn’t check if your default model will still work after removal. Your saved selection won’t change. Select Choose another model to review it in Models.",
     chooseAnotherModel: "Choose another model",
     cancel: "Cancel",
     installSaved: "Installation of {name} was saved. {error}",
     installSavedNotApplied:
-      "Installation of {name} was saved, but the Gateway has not applied it. {error} Fix the reported problem, then run aurotrone plugins reload {name}.",
+      "Installation of {name} was saved, but the Gateway has not applied it. {error} Fix the reported problem, then run max plugins reload {name}.",
     runtimeFailurePhase: "Runtime phase: {phase}.",
     working: "Working…",
-    optionalCapability: "Optional Aurotrone capability.",
+    optionalCapability: "Optional Max capability.",
     enabled: "Enabled",
     disabled: "Disabled",
     enabling: "Enabling",
@@ -548,9 +548,9 @@ const enPluginManagement = {
       "Plugin availability changed. Refresh the catalog to see its current state.",
     installDestinationChanged:
       "The connection or admin changed. Install the plugin again to request a new review.",
-    installPausedByUpdate: "Paused while Aurotrone updates",
+    installPausedByUpdate: "Paused while Max updates",
     installBlockedByUpdate:
-      "Aurotrone is updating. Try installing the plugin when the update finishes.",
+      "Max is updating. Try installing the plugin when the update finishes.",
   },
 } satisfies TranslationMap;
 

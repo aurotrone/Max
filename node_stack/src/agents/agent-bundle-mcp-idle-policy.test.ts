@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
   createGatewaySchedulerClock,
@@ -13,7 +13,7 @@ type RuntimeParams = Parameters<
   ReturnType<typeof createSessionMcpRuntimeManager>["getOrCreate"]
 >[0];
 
-function idleConfig(sessionIdleTtlMs?: number): AurotroneConfig {
+function idleConfig(sessionIdleTtlMs?: number): MaxConfig {
   return {
     plugins: { enabled: false },
     mcp: {

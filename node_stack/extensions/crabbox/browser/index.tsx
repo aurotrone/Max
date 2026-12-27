@@ -5,7 +5,7 @@ import {
   defineControlUiPlugin,
   type ControlUiHost,
   type ControlUiView,
-} from "aurotrone/plugin-sdk/control-ui";
+} from "max/plugin-sdk/control-ui";
 import { untrack, createSignal, For, onSettled, Show } from "solid-js";
 import {
   leaseView,

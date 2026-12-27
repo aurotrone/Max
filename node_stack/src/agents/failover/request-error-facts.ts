@@ -1,5 +1,5 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import type { MaxConfig } from "../../config/types.max.js";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import {
   extractErrorHttpStatus,
@@ -22,7 +22,7 @@ import { renderRateLimitResetCopy, resolveProviderRequestFailureCopy } from "./u
 export function resolveReplyFailoverFacts(
   error: unknown,
   message: string,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ) {
   const failover = isFailoverError(error) ? error : undefined;
   const requested = failover?.requested;

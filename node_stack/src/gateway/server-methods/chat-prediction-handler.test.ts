@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -9,9 +9,9 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { setRpcSourceProjectSessionActive } from "../../sessions/session-controller.rpc-sources.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as terminalLifecycle from "../chat-abort-lifecycle-internal.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
@@ -29,7 +29,7 @@ beforeEach(() => complete.mockReset().mockResolvedValue("What should I try next?
 
 async function fixture(enabled: boolean) {
   const feature = { enabled };
-  const cfg: AurotroneConfig = rolePolicyConfig();
+  const cfg: MaxConfig = rolePolicyConfig();
   cfg.gateway = {
     ...cfg.gateway,
     controlUi: { experimental: { composerPredictions: feature } },
@@ -84,7 +84,7 @@ async function withPredictionTest(
   run: (f: Awaited<ReturnType<typeof fixture>>) => Promise<void>,
   enabled = true,
 ) {
-  await withAurotroneTestState(testState, async () => {
+  await withMaxTestState(testState, async () => {
     try {
       await run(await fixture(enabled));
     } finally {

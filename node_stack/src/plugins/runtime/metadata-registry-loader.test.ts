@@ -6,7 +6,7 @@ import { loadPluginMetadataRegistrySnapshot } from "./metadata-registry-loader.j
 
 const loadConfigMock = vi.fn();
 const applyPluginAutoEnableMock = vi.fn();
-const loadAurotronePluginsMock = vi.fn();
+const loadMaxPluginsMock = vi.fn();
 
 vi.mock("../../config/config.js", () => ({
   getRuntimeConfig: () => loadConfigMock(),
@@ -18,9 +18,9 @@ vi.mock("../../config/plugin-auto-enable.js", () => ({
 }));
 
 vi.mock("../loader.js", () => ({
-  loadAurotronePlugins: (...args: unknown[]) => loadAurotronePluginsMock(...args),
+  loadMaxPlugins: (...args: unknown[]) => loadMaxPluginsMock(...args),
   loadPluginRegistryHandle: (options: Record<string, unknown> = {}) =>
-    loadAurotronePluginsMock({ ...options, activate: false }),
+    loadMaxPluginsMock({ ...options, activate: false }),
 }));
 
 vi.mock("../../agents/agent-scope.js", () => ({
@@ -53,8 +53,8 @@ const defaultLoadOptions = {
 };
 
 function expectLoadOptions(overrides: Partial<PluginLoadOptions> = {}): PluginLoadOptions {
-  expect(loadAurotronePluginsMock).toHaveBeenCalledTimes(1);
-  const options = loadAurotronePluginsMock.mock.calls[0]?.[0];
+  expect(loadMaxPluginsMock).toHaveBeenCalledTimes(1);
+  const options = loadMaxPluginsMock.mock.calls[0]?.[0];
   expect(options).toMatchObject({ ...defaultLoadOptions, ...overrides });
   expect(options.logger).toBeDefined();
   return options as PluginLoadOptions;
@@ -64,20 +64,20 @@ describe("loadPluginMetadataRegistrySnapshot", () => {
   beforeEach(() => {
     loadConfigMock.mockReset().mockReturnValue(config);
     applyPluginAutoEnableMock.mockReset();
-    loadAurotronePluginsMock.mockReset();
+    loadMaxPluginsMock.mockReset();
     applyPluginAutoEnableMock.mockImplementation((params: { config: unknown }) => ({
       config: params.config,
       changes: [],
       autoEnabledReasons: {},
     }));
-    loadAurotronePluginsMock.mockReturnValue({ plugins: [], diagnostics: [] });
+    loadMaxPluginsMock.mockReturnValue({ plugins: [], diagnostics: [] });
   });
 
   it("defaults to a non-activating validate snapshot", () => {
     loadPluginMetadataRegistrySnapshot({
       config,
       activationSourceConfig: { plugins: { allow: ["demo"] } },
-      env: { HOME: "/tmp/aurotrone-home" } as NodeJS.ProcessEnv,
+      env: { HOME: "/tmp/max-home" } as NodeJS.ProcessEnv,
       workspaceDir: "/workspace",
       onlyPluginIds: ["demo"],
     });
@@ -85,7 +85,7 @@ describe("loadPluginMetadataRegistrySnapshot", () => {
     expectLoadOptions({
       activationSourceConfig: { plugins: { allow: ["demo"] } },
       workspaceDir: "/workspace",
-      env: { HOME: "/tmp/aurotrone-home" },
+      env: { HOME: "/tmp/max-home" },
       onlyPluginIds: ["demo"],
     });
   });

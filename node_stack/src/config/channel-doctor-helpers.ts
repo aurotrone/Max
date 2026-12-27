@@ -3,7 +3,7 @@ import { mergeDeep } from "../infra/deep-merge.js";
 import { resolveChannelAccountKey } from "../routing/account-lookup.js";
 import { asObjectRecord, type RetiredChannelKeyRemoval } from "./channel-compat-normalization.js";
 import { normalizeChannelConfigEntries } from "./channel-config-normalization.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export {
   normalizeChannelAccounts,
@@ -58,12 +58,12 @@ function stripRetiredKeys(params: {
 }
 
 export function stripRetiredChannelKeys(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   keys: ReadonlySet<string>;
   scope: "recursive" | "root-and-accounts";
   onRemove?: (removed: RetiredChannelKeyRemoval) => void;
-}): { config: AurotroneConfig; changed: boolean } {
+}): { config: MaxConfig; changed: boolean } {
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const entry = asObjectRecord(channels?.[params.channelId]);
   if (!entry) {
@@ -83,7 +83,7 @@ export function stripRetiredChannelKeys(params: {
           config: {
             ...params.cfg,
             channels: { ...channels, [params.channelId]: stripped.value },
-          } as AurotroneConfig,
+          } as MaxConfig,
           changed: true,
         }
       : { config: params.cfg, changed: false };
@@ -106,11 +106,11 @@ export function stripRetiredChannelKeys(params: {
 }
 
 export function materializeInheritedAccountStreaming(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   accountsBefore: Record<string, unknown> | null;
   changes: string[];
-}): AurotroneConfig {
+}): MaxConfig {
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const entry = asObjectRecord(channels?.[params.channelId]);
   const accounts = asObjectRecord(entry?.accounts);
@@ -164,6 +164,6 @@ export function materializeInheritedAccountStreaming(params: {
           ...channels,
           [params.channelId]: { ...entry, accounts: nextAccounts },
         },
-      } as AurotroneConfig)
+      } as MaxConfig)
     : params.cfg;
 }

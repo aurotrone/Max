@@ -5,11 +5,11 @@ import { readPluginInstallIndex } from "../plugin-index-sqlite.mjs";
 import { hasExpectedPluginUninstallConfigState } from "../plugin-uninstall-assertions.mjs";
 
 function stateDir() {
-  return process.env.AUROTRONE_STATE_DIR || path.join(process.env.HOME ?? "", ".aurotrone");
+  return process.env.MAX_STATE_DIR || path.join(process.env.HOME ?? "", ".max");
 }
 
 function configPath() {
-  return process.env.AUROTRONE_CONFIG_PATH || path.join(stateDir(), "aurotrone.json");
+  return process.env.MAX_CONFIG_PATH || path.join(stateDir(), "max.json");
 }
 
 function resolveRecordedPath(value) {
@@ -59,7 +59,7 @@ function assertMarketplaceState() {
   assert(expectedMarketplacePlugin, "missing expected marketplace plugin");
   assert(installPathFile, "missing install path file");
 
-  const databasePath = path.join(stateDir(), "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir(), "state", "max.sqlite");
   assert(fs.existsSync(databasePath), `canonical plugin index database missing: ${databasePath}`);
   const index = readPluginInstallIndex({ stateDir: stateDir(), configPath: configPath() });
   const record = index.installRecords?.[pluginId];

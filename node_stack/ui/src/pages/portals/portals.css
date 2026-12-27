@@ -3,14 +3,14 @@ main.content:where(.content--portals-page) {
   flex-direction: column;
 }
 
-main.content:where(.content--portals-page) > aurotrone-router-outlet,
-aurotrone-portals-page:not([embedded]) {
+main.content:where(.content--portals-page) > max-router-outlet,
+max-portals-page:not([embedded]) {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
 }
 
-main.content:where(.content--portals-page) > aurotrone-router-outlet {
+main.content:where(.content--portals-page) > max-router-outlet {
   margin-top: 0;
 }
 
@@ -22,8 +22,8 @@ main.content:where(.content--portals-page) .portals-empty {
   flex: 1 1 auto;
 }
 
-aurotrone-portals-page:not([embedded]) > .portals-empty,
-aurotrone-portals-page:not([embedded]) > .portals-layout {
+max-portals-page:not([embedded]) > .portals-empty,
+max-portals-page:not([embedded]) > .portals-layout {
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
@@ -241,7 +241,7 @@ main.content:where(.content--portal-expanded) {
   padding: 0;
 }
 
-aurotrone-portals-page:not([embedded]) > .portals-layout--expanded {
+max-portals-page:not([embedded]) > .portals-layout--expanded {
   max-width: none;
   padding-inline: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -341,7 +341,7 @@ aurotrone-portals-page:not([embedded]) > .portals-layout--expanded {
   font-size: var(--control-ui-text-sm);
 }
 
-aurotrone-portals-page[embedded],
+max-portals-page[embedded],
 .portals-embedded {
   min-width: 0;
   min-height: 0;
@@ -360,7 +360,7 @@ aurotrone-portals-page[embedded],
 .portals-embedded .portals-preview__frame,
 .portals-embedded .portals-preview__notice,
 .portals-embedded .portals-preview__state,
-aurotrone-portals-page[embedded] .portals-empty {
+max-portals-page[embedded] .portals-empty {
   flex: 1;
   min-height: 0;
 }

@@ -25,7 +25,7 @@ assert(values["state-dir"], "--state-dir is required");
 const root = path.resolve(values["state-dir"]);
 const entry = fileURLToPath(import.meta.url);
 const owner = fileURLToPath(
-  new URL("../../src/state/aurotrone-state-schema-preflight.ts", import.meta.url),
+  new URL("../../src/state/max-state-schema-preflight.ts", import.meta.url),
 );
 const loader = fileURLToPath(new URL("../tsx.mjs", import.meta.url));
 const count = (raw: string | undefined, label: string) =>
@@ -120,8 +120,8 @@ globalThis.__measureStateReadiness = function(operation) {
   }
 };
 registerHooks({ load(url, context, nextLoad) {
-  if (process.env.READINESS_SEED_SCHEMA === '1' && url === ${JSON.stringify(new URL("../../src/state/aurotrone-state-schema.ts", import.meta.url).href)}) {
-    return { format: 'module', shortCircuit: true, source: 'export const AUROTRONE_STATE_SCHEMA_SQL = ' + ${JSON.stringify(JSON.stringify(priorSchema))} + ';' };
+  if (process.env.READINESS_SEED_SCHEMA === '1' && url === ${JSON.stringify(new URL("../../src/state/max-state-schema.ts", import.meta.url).href)}) {
+    return { format: 'module', shortCircuit: true, source: 'export const MAX_STATE_SCHEMA_SQL = ' + ${JSON.stringify(JSON.stringify(priorSchema))} + ';' };
   }
   if (!url.startsWith('file:') || fileURLToPath(url) !== ${JSON.stringify(owner)}) return nextLoad(url, context);
   let source = fs.readFileSync(process.env.READINESS_ARM === 'baseline' ? ${JSON.stringify(baseline)} : ${JSON.stringify(owner)}, 'utf8');
@@ -258,15 +258,15 @@ registerHooks({ load(url, context, nextLoad) {
 } else {
   const env = {
     ...process.env,
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
   };
   Object.assign(process.env, env);
-  const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-    await import("../../src/state/aurotrone-state-db.js");
+  const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+    await import("../../src/state/max-state-db.js");
   if (values.mode === "seed") {
-    writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}\n");
-    const state = openAurotroneStateDatabase({ env });
+    writeFileSync(env.MAX_CONFIG_PATH, "{}\n");
+    const state = openMaxStateDatabase({ env });
     const payload = Buffer.alloc(1024 * 1024, 120);
     const rows = count(values.gib, "gib") * 1024;
     const insert = state.db.prepare(
@@ -288,13 +288,13 @@ registerHooks({ load(url, context, nextLoad) {
     let agentBytes = 0;
     if (Number(values.gib) >= 14) {
       const {
-        openAurotroneAgentDatabase,
-        runAurotroneAgentWriteTransaction,
-        closeAurotroneAgentDatabasesAsync,
-      } = await import("../../src/state/aurotrone-agent-db.js");
+        openMaxAgentDatabase,
+        runMaxAgentWriteTransaction,
+        closeMaxAgentDatabasesAsync,
+      } = await import("../../src/state/max-agent-db.js");
       const agentOptions = { agentId: "synthetic", env };
-      const agent = openAurotroneAgentDatabase(agentOptions);
-      runAurotroneAgentWriteTransaction(() => {
+      const agent = openMaxAgentDatabase(agentOptions);
+      runMaxAgentWriteTransaction(() => {
         const node = agent.db.prepare(
           "INSERT INTO session_nodes(session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES(?,?,?,1,1)",
         );
@@ -317,17 +317,17 @@ registerHooks({ load(url, context, nextLoad) {
       });
       const eventRows = count(values["agent-gib"], "agent-gib") * 1024;
       for (let offset = 0; offset < eventRows; offset += 64) {
-        runAurotroneAgentWriteTransaction(() => {
+        runMaxAgentWriteTransaction(() => {
           for (let i = offset; i < Math.min(offset + 64, eventRows); i++) {
             event.run(`synthetic-${i % 3000}`, Math.floor(i / 3000) + 1, eventPayload);
           }
         }, agentOptions);
         agent.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       }
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       agentBytes = statSync(agent.path).size;
       writeFileSync(
-        env.AUROTRONE_CONFIG_PATH,
+        env.MAX_CONFIG_PATH,
         JSON.stringify({
           agents: {
             entries: { synthetic: {} },
@@ -336,7 +336,7 @@ registerHooks({ load(url, context, nextLoad) {
         }),
       );
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     record({
       phase: "seed",
       bytes: statSync(state.path).size,
@@ -347,12 +347,12 @@ registerHooks({ load(url, context, nextLoad) {
       node: process.version,
     });
   } else if (values.mode === "reseal") {
-    openAurotroneStateDatabase({ env });
-    await closeAurotroneStateDatabaseAsync();
+    openMaxStateDatabase({ env });
+    await closeMaxStateDatabaseAsync();
     record({ phase: "reseal" });
   } else {
-    const { assertAurotroneDatabasesReady } =
-      await import("../../src/state/aurotrone-database-preflight.js");
+    const { assertMaxDatabasesReady } =
+      await import("../../src/state/max-database-preflight.js");
     const { withLiveStateReads } =
       await import("../../src/state/artifact-preserving-state-reads.js");
     let counters;
@@ -360,9 +360,9 @@ registerHooks({ load(url, context, nextLoad) {
     const cpu = process.cpuUsage();
     const started = performance.now();
     await withLiveStateReads(() =>
-      assertAurotroneDatabasesReady({
+      assertMaxDatabasesReady({
         env,
-        config: JSON.parse(readFileSync(env.AUROTRONE_CONFIG_PATH, "utf8")),
+        config: JSON.parse(readFileSync(env.MAX_CONFIG_PATH, "utf8")),
         operation: "gateway-startup",
         onAgentInspection(stats) {
           counters = stats;
@@ -378,6 +378,6 @@ registerHooks({ load(url, context, nextLoad) {
       counters,
       load,
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }

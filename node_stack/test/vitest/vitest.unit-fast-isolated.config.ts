@@ -15,7 +15,7 @@ export function createUnitFastIsolatedVitestConfig(
   options: { argv?: string[] } = {},
 ) {
   const sharedTest = sharedVitestConfig.test ?? {};
-  const selectedPatterns = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const selectedPatterns = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const discoveryPatterns =
     selectedPatterns ?? narrowIncludePatternsForCli(unitTestIncludePatterns, options.argv);
   const isolatedTestFiles = getUnitFastIsolatedTestFiles(discoveryPatterns);

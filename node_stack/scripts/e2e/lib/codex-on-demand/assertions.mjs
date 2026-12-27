@@ -18,8 +18,8 @@ import {
 import { assertCodexReleasePackageContract } from "../codex-release-package-assertions.mjs";
 
 const cfg = readJson(configPath());
-const onboard = readJson("/tmp/aurotrone-onboard.json");
-const inspect = readJson("/tmp/aurotrone-codex-inspect.json");
+const onboard = readJson("/tmp/max-onboard.json");
+const inspect = readJson("/tmp/max-codex-inspect.json");
 const records = readInstallRecords();
 const codexRecord = records.codex;
 if (onboard.ok !== true || onboard.mode !== "local" || onboard.authChoice !== "openai-api-key") {
@@ -34,8 +34,8 @@ if (!codexRecord) {
 if (codexRecord.source !== "npm") {
   throw new Error(`expected npm codex install record, got ${codexRecord.source}`);
 }
-if (!codexRecord.spec?.includes("@aurotrone/codex")) {
-  throw new Error(`expected @aurotrone/codex install spec, got ${codexRecord.spec}`);
+if (!codexRecord.spec?.includes("@max/codex")) {
+  throw new Error(`expected @max/codex install spec, got ${codexRecord.spec}`);
 }
 
 const npmRoot = managedNpmRoot();
@@ -47,14 +47,14 @@ assertPathInside(npmRoot, installPath, "codex install path");
 
 const codexPackageJson = path.join(installPath, "package.json");
 if (!fs.existsSync(codexPackageJson)) {
-  throw new Error(`missing npm-installed @aurotrone/codex package: ${codexPackageJson}`);
+  throw new Error(`missing npm-installed @max/codex package: ${codexPackageJson}`);
 }
 const codexPackage = readJson(codexPackageJson);
-if (codexPackage.name !== "@aurotrone/codex") {
+if (codexPackage.name !== "@max/codex") {
   throw new Error(`unexpected codex package name: ${codexPackage.name}`);
 }
 
-const npmProjectRoot = npmProjectRootForInstalledPackage(installPath, "@aurotrone/codex");
+const npmProjectRoot = npmProjectRootForInstalledPackage(installPath, "@max/codex");
 const openAiCodexPackageJson = findPackageJson("@openai/codex", [
   installPath,
   npmProjectRoot,
@@ -70,7 +70,7 @@ assertCodexReleasePackageContract({
   managedRoot: npmRoot,
 });
 
-const list = readJson("/tmp/aurotrone-plugins-list.json");
+const list = readJson("/tmp/max-plugins-list.json");
 const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
 if (!plugin || plugin.enabled !== true || plugin.status !== "loaded") {
   throw new Error(`codex plugin was not enabled+loaded: ${JSON.stringify(plugin)}`);
@@ -108,5 +108,5 @@ if (!authRaw) {
 assertOpenAiEnvAuthProfileStore(authRaw, {
   envRefMessage: "auth profile did not persist OPENAI_API_KEY env ref",
   rawKeyMessage: "auth profile persisted the raw OpenAI test key",
-  rawKeyNeedle: "sk-aurotrone-codex-on-demand-e2e",
+  rawKeyNeedle: "sk-max-codex-on-demand-e2e",
 });

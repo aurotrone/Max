@@ -1,7 +1,7 @@
-import type { TranscriptsStatusResult } from "@aurotrone/gateway-protocol";
-import { jsonSchemaValuesEqual } from "@aurotrone/normalization-core/json-schema";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { TranscriptsStatusResult } from "@max/gateway-protocol";
+import { jsonSchemaValuesEqual } from "@max/normalization-core/json-schema";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { JSX } from "@solidjs/web";
 import { Errored, For, Loading, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { TRANSCRIPT_SOURCE_LOCATOR_FIELDS } from "../../../../src/plugins/manifest-contract-keys.js";
@@ -466,7 +466,7 @@ export function MeetingCaptureSettings(props: SettingsProps) {
     );
   }
   return (
-    <aurotrone-meeting-capture-settings>
+    <max-meeting-capture-settings>
       <SettingsPage>
         <div class="settings-stack" id={COMMUNICATION_SETTINGS_TARGET_IDS.meetingCapture}>
           <SettingsSection
@@ -625,6 +625,6 @@ export function MeetingCaptureSettings(props: SettingsProps) {
           {props.buildEditor?.()}
         </SettingsDisclosure>
       </div>
-    </aurotrone-meeting-capture-settings>
+    </max-meeting-capture-settings>
   );
 }

@@ -394,7 +394,7 @@ export function selectSreBaseline(
   };
   if (
     !isRecord(source) ||
-    source.format !== "aurotrone-team-stress-v1" ||
+    source.format !== "max-team-stress-v1" ||
     !isRecord(source.options)
   ) {
     return reject("expected a team-stress campaign");
@@ -602,7 +602,7 @@ export async function stressBuildDigest(
         const rootPackage =
           workspacePath !== undefined &&
           target === "" &&
-          path.basename(relative) === "aurotrone" &&
+          path.basename(relative) === "max" &&
           path.basename(path.dirname(relative)) === "node_modules";
         if (
           (path.isAbsolute(link) && !(workspacePath && process.platform === "win32")) ||
@@ -714,7 +714,7 @@ export function comparisonProblem(
   } catch {
     return "missing or unreadable fault evidence";
   }
-  if (!isRecord(evidence) || evidence.format !== "aurotrone-team-sre-faults-v1") {
+  if (!isRecord(evidence) || evidence.format !== "max-team-sre-faults-v1") {
     return "invalid fault evidence";
   }
   return (
@@ -781,7 +781,7 @@ async function freePort(excluded: Set<number>) {
 
 async function command(args: string[], logPath: string, memoryLimitBytes?: number) {
   const env = { ...process.env };
-  delete env.AUROTRONE_MANAGED_MEMORY_SCOPE;
+  delete env.MAX_MANAGED_MEMORY_SCOPE;
   const fd = openSync(logPath, "wx", 0o600);
   try {
     const exit = await runManagedCommand({
@@ -890,7 +890,7 @@ Without --base, run candidate once per mode. See team-shape-stress.md.`);
   const comparisonIssues: Record<string, string> = {};
   const baselineIssues: Record<string, string> = {};
   const manifest = {
-    format: "aurotrone-team-stress-v1",
+    format: "max-team-stress-v1",
     harnessSourceTree,
     comparisonIssues,
     baselineIssues,
@@ -902,7 +902,7 @@ Without --base, run candidate once per mode. See team-shape-stress.md.`);
     builds,
     hostFingerprint: machine
       ? createHash("sha256")
-          .update(`aurotrone:team-stress:v1\0${process.arch}\0${machine}`)
+          .update(`max:team-stress:v1\0${process.arch}\0${machine}`)
           .digest("hex")
       : null,
     node: process.version,

@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { readRestartSentinelRowSync } from "./restart-sentinel-store.js";
 
-const storeModulePath = createRequire(import.meta.url).resolve("@aurotrone/fs-safe/store");
+const storeModulePath = createRequire(import.meta.url).resolve("@max/fs-safe/store");
 
 export function managedServiceStateUpdateScript(statePath: string, update: string): string {
   return `await require(${JSON.stringify(storeModulePath)}).jsonStore({
@@ -13,7 +13,7 @@ export function managedServiceStateUpdateScript(statePath: string, update: strin
 }
 
 export function readRestartSentinelPayload(env: NodeJS.ProcessEnv): unknown {
-  const pathname = resolveAurotroneStateSqlitePath(env);
+  const pathname = resolveMaxStateSqlitePath(env);
   if (!fs.existsSync(pathname)) {
     return null;
   }

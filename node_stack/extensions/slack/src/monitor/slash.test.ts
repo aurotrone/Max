@@ -1,22 +1,22 @@
 import path from "node:path";
 import { WebClient } from "@slack/web-api";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { ChannelIngressContextBinding } from "max/plugin-sdk/channel-ingress-runtime";
 import {
   consumeChannelAdmissionEvidence,
   createChannelAdmissionAudit,
   createHostChannelInboundEventContextBuilder,
   createHostChannelIngressRuntime,
   readChannelContextAdmissionEvidence,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { getSlackRuntime } from "../runtime.js";
 import {
@@ -323,7 +323,7 @@ describe("slack slash command session metadata", () => {
       await import("./message-handler/prepare.test-helpers.js");
     const { createSlackCommandHandler } = await import("./slash.js");
     const storePath = path.join(tempDirs.make(), "sessions.sqlite");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: storePath },
       channels: { slack: { dmPolicy: "open", allowFrom: ["*"] } },
     };
@@ -348,7 +348,7 @@ describe("slack slash command session metadata", () => {
         }),
       },
     });
-    const reloaded: AurotroneConfig = {
+    const reloaded: MaxConfig = {
       ...cfg,
       channels: { slack: { ...cfg.channels?.slack, textChunkLimit: 24 } },
     };
@@ -384,7 +384,7 @@ describe("slack slash command session metadata", () => {
       channelName: "directmessage",
       resolveChannelName: async () => ({ name: "directmessage", type: "im" }),
     });
-    const sourceCfg: AurotroneConfig = {
+    const sourceCfg: MaxConfig = {
       ...harness.ctx.cfg,
       channels: { slack: { dmPolicy: "open", allowFrom: ["*"] } },
     };
@@ -397,8 +397,8 @@ describe("slack slash command session metadata", () => {
     const runtimeCfg = {
       ...sourceCfg,
       session: { dmScope: "per-channel-peer" },
-    } as AurotroneConfig;
-    resolveAgentRouteMock.mockImplementation((params: { cfg: AurotroneConfig }) => ({
+    } as MaxConfig;
+    resolveAgentRouteMock.mockImplementation((params: { cfg: MaxConfig }) => ({
       agentId: "main",
       accountId: "acct",
       sessionKey:
@@ -415,7 +415,7 @@ describe("slack slash command session metadata", () => {
       "agent:main:main",
       "agent:main:slack:direct:U1",
     ]);
-    const disabled: AurotroneConfig = {
+    const disabled: MaxConfig = {
       ...runtimeCfg,
       channels: { slack: { dmPolicy: "disabled" } },
     };

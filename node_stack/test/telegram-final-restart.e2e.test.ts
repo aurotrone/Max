@@ -7,7 +7,7 @@ import {
 } from "./helpers/gateway-integration-fixtures.js";
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { readBody } from "./telegram-http.test-support.js";
 
 it(
@@ -105,14 +105,14 @@ it(
       reasoning: false,
       toolProfile: "minimal",
     });
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "telegram-final-restart",
       signal,
       startTimeoutMs: 90_000,
       env: {
-        AUROTRONE_SKIP_CHANNELS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_CHANNELS: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       config: {
         ...model,
@@ -140,7 +140,7 @@ it(
         models: {
           ...model.models,
           providers: {
-            fixture: { ...model.models?.providers?.fixture, agentRuntime: { id: "aurotrone" } },
+            fixture: { ...model.models?.providers?.fixture, agentRuntime: { id: "max" } },
           },
         },
       },

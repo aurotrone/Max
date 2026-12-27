@@ -1,5 +1,5 @@
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createStaticModelIdMatcher } from "../agents/embedded-agent-runner/model.static-id.js";
 import {
@@ -11,7 +11,7 @@ import {
   prepareConfiguredRuntimeModels,
 } from "../agents/prepared-model-runtime.configured.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "./plugin-metadata.test-support.js";
 import {
@@ -42,7 +42,7 @@ function catalogReader(metadata: RuntimeParams["metadataSnapshot"]) {
     read(
       preparedStaticProviderCatalog: RuntimeParams["preparedStaticProviderCatalog"],
       configuredModelRefs: RuntimeParams["configuredModelRefs"],
-      config: AurotroneConfig = {},
+      config: MaxConfig = {},
     ) {
       return prepareConfiguredRuntimeModels({
         config,
@@ -138,7 +138,7 @@ it("shares a workspace catalog across configured and implicit agent reads", asyn
       ];
     }),
   );
-  const config: AurotroneConfig = { agents: { entries: agents } };
+  const config: MaxConfig = { agents: { entries: agents } };
   const prepared = await prepareImplicitProviderStaticCatalog({
     config,
     env: {},

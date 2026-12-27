@@ -1,4 +1,4 @@
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
 import { createMemo, Show } from "solid-js";
 import { formatDateTimeMs, formatRelativeTimestamp } from "../lib/format.ts";
 import { i18nRevision } from "../lib/reactive/i18n.ts";
@@ -19,7 +19,7 @@ export function RelativeTime(props: { timestampMs?: number | null; class?: strin
     };
   });
   return (
-    <aurotrone-relative-time class={props.class}>
+    <max-relative-time class={props.class}>
       <Show when={time()}>
         {(current) => (
           <time datetime={current().datetime} title={current().title}>
@@ -27,14 +27,14 @@ export function RelativeTime(props: { timestampMs?: number | null; class?: strin
           </time>
         )}
       </Show>
-    </aurotrone-relative-time>
+    </max-relative-time>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-relative-time": HTMLAttributes<HTMLElement>;
+      "max-relative-time": HTMLAttributes<HTMLElement>;
     }
   }
 }

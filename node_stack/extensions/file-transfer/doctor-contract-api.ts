@@ -1,4 +1,4 @@
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function hasLegacyPositivePolicy(value: unknown): boolean {
   const config = asNullableRecord(value);
@@ -23,7 +23,7 @@ export const legacyConfigRules = [
   {
     path: ["plugins", "entries", "file-transfer", "config"],
     message:
-      'File-transfer permissions need review and remain inactive. Run "aurotrone file-transfer approvals migrate".',
+      'File-transfer permissions need review and remain inactive. Run "max file-transfer approvals migrate".',
     match: hasLegacyPositivePolicy,
   },
 ];

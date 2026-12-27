@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import asyncFs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { loadExactSessionEntry } from "../config/sessions/session-accessor.sqlite-entry.js";
 import * as durability from "../infra/directory-durability.js";
 import { readMigrationArtifactIdentity } from "../infra/session-sqlite-migration-artifact.js";
 import * as readers from "../infra/session-sqlite-migration-readers.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/max-agent-db-registry-listing.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -38,7 +38,7 @@ const {
 } = useDoctorSessionSqliteTestFixture();
 
 async function cleanupRecovery(store: TestStore, cfg = {}) {
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   return retireSessionSqliteRecovery({
     env: store.env,
     preview: await inspectSessionSqliteRecovery({ cfg, env: store.env }),
@@ -55,8 +55,8 @@ it("preserves shared database bytes without creating a WAL when custom restore r
   fs.unlinkSync(store.trajectoryPath);
   fs.unlinkSync(store.unreferencedJsonlPath);
   store.stateDir = store.tempDir;
-  store.env.AUROTRONE_STATE_DIR = store.stateDir;
-  process.env.AUROTRONE_STATE_DIR = store.stateDir;
+  store.env.MAX_STATE_DIR = store.stateDir;
+  process.env.MAX_STATE_DIR = store.stateDir;
   const cfg = { session: { store: store.storePath } };
   const imported = await runPublic(store, "import");
   expect(imported).toMatchObject({ exitCode: 0, report: { totals: { importedEntries: 1 } } });
@@ -64,9 +64,9 @@ it("preserves shared database bytes without creating a WAL when custom restore r
     status: "complete",
     totals: { removedFiles: 2 },
   });
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   invalidateRegisteredAgentDatabasesMemo({ env: store.env });
-  const shared = resolveAurotroneStateSqlitePath(store.env);
+  const shared = resolveMaxStateSqlitePath(store.env);
   const readArtifacts = () =>
     [shared, `${shared}-wal`].map((file) =>
       fs.existsSync(file) ? fs.readFileSync(file) : undefined,

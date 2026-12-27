@@ -22,20 +22,20 @@ import {
   type BackupRunRecord,
   type BackupRunFreshness,
 } from "./backup-run-records.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { withExistingMaxStateDatabaseReadOnly } from "./max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath } from "./max-state-db.paths.js";
 
 const mocks = vi.hoisted(() => ({ note: vi.fn() }));
 const roots = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     try {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     } finally {
       vi.restoreAllMocks();
@@ -49,13 +49,13 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note })
 
 type Outcome = Parameters<typeof recordBackupRunOutcome>[0];
 async function fixture(stubEnv = false, bootstrap = true) {
-  const root = roots.make("aurotrone-backup-runs-test-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const root = roots.make("max-backup-runs-test-");
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   if (bootstrap) {
-    runAurotroneStateWriteTransaction(() => undefined, { env });
+    runMaxStateWriteTransaction(() => undefined, { env });
   }
   if (stubEnv) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   }
   return {
     env,
@@ -128,7 +128,7 @@ async function checkHint(
 describe("backup run records", () => {
   it("discovers native absolute archive parents without requiring them to exist", async () => {
     const { env, record } = await fixture();
-    const parent = path.join(path.dirname(resolveAurotroneStateSqlitePath(env)), "archives");
+    const parent = path.join(path.dirname(resolveMaxStateSqlitePath(env)), "archives");
     for (const [kind, archivePath] of [
       ["archive", path.join(parent, "first.tar.gz")],
       ["archive", path.join(parent, "second.tar.gz")],
@@ -264,12 +264,12 @@ describe("backup run records", () => {
     await record(ok);
     await saveSchedule(job);
     await checkHint(env, undefined, 1_300, cfg);
-    await checkHint(env, "aurotrone storage test archive", 1_301, cfg);
+    await checkHint(env, "max storage test archive", 1_301, cfg);
     await record({ ...ok, target: "elsewhere", createdAt: 1_250 });
     await record({ ...ok, status: "failed", error: "disk unavailable", createdAt: 1_200 });
     await checkHint(
       env,
-      /archive failed: disk unavailable.*aurotrone storage test archive/su,
+      /archive failed: disk unavailable.*max storage test archive/su,
       1_250,
       cfg,
     );
@@ -287,12 +287,12 @@ describe("backup run records", () => {
       status: "ok",
       createdAt: 7,
     } as const;
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     requireNodeSqlite();
     const sql = observeMainThreadSql();
     try {
       const pending = recordBackupRunOutcome({ env: mutableEnv, ...snapshot });
-      mutableEnv.AUROTRONE_STATE_DIR = otherEnv.AUROTRONE_STATE_DIR;
+      mutableEnv.MAX_STATE_DIR = otherEnv.MAX_STATE_DIR;
       await pending;
       const [first, second] = await Promise.all([
         readBackupRunFreshness(env),
@@ -304,7 +304,7 @@ describe("backup run records", () => {
     } finally {
       sql.restore();
     }
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(await readBackupRunFreshness(env)).toMatchObject({
       latest: snapshot,
       latestOk: { archivePath: "/backups/snapshot" },
@@ -348,7 +348,7 @@ describe("backup run records", () => {
         latest: { createdAt: 2, status: "failed" },
         latestOk: { createdAt: 1, status: "ok" },
       });
-      const rows = withExistingAurotroneStateDatabaseReadOnly(
+      const rows = withExistingMaxStateDatabaseReadOnly(
         ({ db }) =>
           db
             .prepare("SELECT created_at, status FROM backup_runs ORDER BY created_at ASC")
@@ -368,10 +368,10 @@ describe("backup run records", () => {
 
   it("treats an older same-version database without backup_runs as no recorded backups", async () => {
     const { env } = await fixture();
-    withExistingAurotroneStateDatabaseReadOnly(() => undefined, { env });
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
-    const pathname = resolveAurotroneStateSqlitePath(env);
+    withExistingMaxStateDatabaseReadOnly(() => undefined, { env });
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
+    const pathname = resolveMaxStateSqlitePath(env);
     fsSync.renameSync(pathname, `${pathname}.seed`);
     fsSync.copyFileSync(`${pathname}.seed`, pathname);
     const { DatabaseSync } = await import("node:sqlite");
@@ -391,7 +391,7 @@ describe("backup run records", () => {
     realpath.mockRestore();
     await record({ archivePath: "/backups/failed.tar.gz", status: "failed" });
     expect(await readBackupRunFreshness(env)).toEqual({});
-    await expect(fs.access(resolveAurotroneStateSqlitePath(env))).rejects.toMatchObject({
+    await expect(fs.access(resolveMaxStateSqlitePath(env))).rejects.toMatchObject({
       code: "ENOENT",
     });
     const formatTimeAgo = (ageMs: number) => `${ageMs / 3_600_000}h ago`;
@@ -409,7 +409,7 @@ describe("backup run records", () => {
     expect(statusValue({ latest: failed })).toBe("last attempt failed 72h ago (archive)");
     await checkHint(env, "No successful backup is recorded.");
 
-    runAurotroneStateWriteTransaction(() => undefined, { env });
+    runMaxStateWriteTransaction(() => undefined, { env });
     vi.spyOn(Date, "now").mockReturnValue(1_000);
     await record({ archivePath: "/backup", kind: "git", createdAt: 1 });
     await checkHint(env);

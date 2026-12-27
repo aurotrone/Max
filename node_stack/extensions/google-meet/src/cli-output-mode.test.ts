@@ -5,22 +5,22 @@ const isMachineOutput = GOOGLE_MEET_CLI_DESCRIPTOR.machineOutput;
 
 describe("Google Meet CLI output mode", () => {
   it("detects session status as default JSON output", () => {
-    expect(isMachineOutput({ argv: ["node", "aurotrone", "googlemeet", "status"] })).toBe(true);
+    expect(isMachineOutput({ argv: ["node", "max", "googlemeet", "status"] })).toBe(true);
   });
 
   it("does not classify human setup output", () => {
-    expect(isMachineOutput({ argv: ["node", "aurotrone", "googlemeet", "setup"] })).toBe(false);
+    expect(isMachineOutput({ argv: ["node", "max", "googlemeet", "setup"] })).toBe(false);
   });
 
   it("accepts post-root options and detects dry-run exports", () => {
     expect(
       isMachineOutput({
-        argv: ["node", "aurotrone", "googlemeet", "--log-level", "debug", "join"],
+        argv: ["node", "max", "googlemeet", "--log-level", "debug", "join"],
       }),
     ).toBe(true);
     expect(
       isMachineOutput({
-        argv: ["node", "aurotrone", "googlemeet", "export", "--dry-run"],
+        argv: ["node", "max", "googlemeet", "export", "--dry-run"],
       }),
     ).toBe(true);
   });

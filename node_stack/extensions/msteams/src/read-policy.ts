@@ -1,7 +1,7 @@
-import { ToolAuthorizationError } from "aurotrone/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+import { ToolAuthorizationError } from "max/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 import { isDangerousNameMatchingEnabled, resolveDefaultGroupPolicy } from "../runtime-api.js";
 import {
   resolveDefaultMSTeamsAccountId,
@@ -33,11 +33,11 @@ function sameAccount(ctx: MSTeamsReadContext): boolean {
   return requester !== undefined && requester === requested;
 }
 
-function resolveReadPolicyAccountId(cfg: AurotroneConfig, ctx?: MSTeamsReadContext): string {
+function resolveReadPolicyAccountId(cfg: MaxConfig, ctx?: MSTeamsReadContext): string {
   return normalizeOptionalString(ctx?.accountId) ?? resolveDefaultMSTeamsAccountId(cfg);
 }
 
-function resolveReadPolicyConfig(cfg: AurotroneConfig, accountId: string): AurotroneConfig {
+function resolveReadPolicyConfig(cfg: MaxConfig, accountId: string): MaxConfig {
   return withAccountScopedMSTeamsConfig({
     cfg,
     accountId,
@@ -73,7 +73,7 @@ function normalizeUserTarget(target: string): string {
 }
 
 async function resolveDmTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   target: string,
   directOperator = false,
@@ -120,7 +120,7 @@ async function resolveDmTarget(
   }
 }
 
-function resolveMSTeamsReadGroupPolicy(cfg: AurotroneConfig) {
+function resolveMSTeamsReadGroupPolicy(cfg: MaxConfig) {
   const teams = cfg.channels?.msteams;
   return teams ? (teams.groupPolicy ?? resolveDefaultGroupPolicy(cfg) ?? "allowlist") : "disabled";
 }
@@ -140,7 +140,7 @@ function isStableGraphChannelTarget(target: string): boolean {
   );
 }
 
-function hasMutableChannelConfig(cfg: AurotroneConfig): boolean {
+function hasMutableChannelConfig(cfg: MaxConfig): boolean {
   const teams = cfg.channels?.msteams?.teams ?? {};
   return Object.entries(teams).some(([teamKey, teamConfig]) => {
     if (teamKey !== "*" && !isStableChannelKey(teamKey)) {
@@ -153,7 +153,7 @@ function hasMutableChannelConfig(cfg: AurotroneConfig): boolean {
 }
 
 async function resolveConfiguredBotFrameworkTeamKey(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   graphTeamId: string,
 ): Promise<string | undefined> {
@@ -182,7 +182,7 @@ async function resolveConfiguredBotFrameworkTeamKey(
 }
 
 async function resolveStableChannelTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   target: string,
 ): Promise<string | undefined> {
@@ -203,7 +203,7 @@ async function resolveStableChannelTarget(
 }
 
 async function resolveAllowedChannelTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   target: string,
 ): Promise<string | undefined> {
@@ -246,7 +246,7 @@ async function resolveAllowedChannelTarget(
 }
 
 async function isMappedChannelAllowed(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   teamId: string,
   conversationId: string,
@@ -282,13 +282,13 @@ async function isMappedChannelAllowed(
   }
 }
 
-function bothUnknownScopesAllowed(cfg: AurotroneConfig): boolean {
+function bothUnknownScopesAllowed(cfg: MaxConfig): boolean {
   const teams = cfg.channels?.msteams;
   return resolveMSTeamsReadGroupPolicy(cfg) === "open" && (teams?.dmPolicy ?? "pairing") === "open";
 }
 
 export async function assertMSTeamsReadTargetAllowed(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: MSTeamsReadContext;
   target: string;
 }): Promise<string> {
@@ -340,7 +340,7 @@ export async function assertMSTeamsReadTargetAllowed(params: {
 }
 
 export async function assertMSTeamsTeamEnumerationAllowed(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx?: MSTeamsReadContext;
   teamId: string;
 }): Promise<string> {
@@ -355,7 +355,7 @@ export async function assertMSTeamsTeamEnumerationAllowed(params: {
     cfg: teams,
     teamId: params.teamId,
     teamName: params.teamId,
-    conversationId: "__aurotrone_all_channels__",
+    conversationId: "__max_all_channels__",
     allowNameMatching: isDangerousNameMatchingEnabled(teams),
   });
   const stableTeamId = isStableGraphTeamId(params.teamId)
@@ -379,7 +379,7 @@ export async function assertMSTeamsTeamEnumerationAllowed(params: {
   }
   const allowed =
     (directRoute.allowlistConfigured ? directRoute.allowed : groupPolicy === "open") ||
-    (await isMappedChannelAllowed(cfg, accountId, stableTeamId, "__aurotrone_all_channels__"));
+    (await isMappedChannelAllowed(cfg, accountId, stableTeamId, "__max_all_channels__"));
   if (!allowed) {
     throw new ToolAuthorizationError(
       "Microsoft Teams channel list requires access to every channel in the team.",

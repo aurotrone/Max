@@ -1,4 +1,4 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams } from "@max/gateway-protocol";
 import { createMemo, lazy, type Element } from "solid-js";
 import { PanelLoadingSkeleton } from "../../components/solid/panel-loading-skeleton.tsx";
 import type { BoardViewCallbacks } from "../../lib/board/provider.ts";
@@ -15,7 +15,7 @@ export const BoardView = lazy(() => import("../../components/board/board-view.ts
 });
 
 export type BoardSessionSurfaceProps = {
-  onViewRef?: (element: HTMLElementTagNameMap["aurotrone-board-view"]) => void | (() => void);
+  onViewRef?: (element: HTMLElementTagNameMap["max-board-view"]) => void | (() => void);
   controls?: Element;
   active: PresentationValue;
   session: BoardGetParams;
@@ -34,7 +34,7 @@ export function BoardSessionSurface(props: BoardSessionSurfaceProps) {
     equals: (previous, next) =>
       previous.sessionKey === next.sessionKey && previous.agentId === next.agentId,
   });
-  const boardRef = elementRef((element: HTMLElementTagNameMap["aurotrone-board-view"]) =>
+  const boardRef = elementRef((element: HTMLElementTagNameMap["max-board-view"]) =>
     props.onViewRef?.(element),
   );
   return (

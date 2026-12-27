@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import type { PanelTabStripTab } from "./panel-tab-strip-types.ts";
 
-export const PANEL_HOSTED_TABS_CHANGE_EVENT = "aurotrone:panel-hosted-tabs-change";
+export const PANEL_HOSTED_TABS_CHANGE_EVENT = "max:panel-hosted-tabs-change";
 
 const hostedTabsChangeKeys = new WeakMap<HTMLElement, string>();
 

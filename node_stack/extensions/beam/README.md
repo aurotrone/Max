@@ -11,11 +11,11 @@ returns to that conversation if the viewer still has access.
 
 ## Get started
 
-Beam ships with Aurotrone and is disabled by default. Enable it on the receiving
+Beam ships with Max and is disabled by default. Enable it on the receiving
 Gateway:
 
 ```bash
-aurotrone plugins enable beam
+max plugins enable beam
 ```
 
 If the Gateway is offline, start it after enabling Beam. The sender needs a
@@ -24,12 +24,12 @@ before sending it. Conversation text is preserved,
 including any secrets it contains. Snapshots provide conversation context
 without access to the source computer or its tools.
 
-See the [Beam guide](https://docs.aurotrone.ai/plugins/beam) for sender setup,
+See the [Beam guide](https://docs.max.ai/plugins/beam) for sender setup,
 authentication, visibility, and optional mirroring.
 
 ## Package the native cleaner
 
-Aurotrone's release packager stages the six cleaner executables listed in
+Max's release packager stages the six cleaner executables listed in
 `beamNativeRelease` in this plugin's `package.json`. It verifies each gzip
 archive and its executable against their pinned sizes and SHA-256 digests.
 The installed plugin selects its platform's executable when outbound cleaning
@@ -43,7 +43,7 @@ node extensions/beam/scripts/package-cleaners.mjs --prefetch
 
 Copy the complete `.artifacts/beam-cleaners/<version>/` directory to the
 same location in the packaging checkout. The normal npm package cache must
-also contain the dependency metadata and tarballs required by Aurotrone's
+also contain the dependency metadata and tarballs required by Max's
 packager. Run the release packaging command with `npm_config_offline=true`.
 A missing or changed cleaner archive stops packaging before npm writes its
 tarball.

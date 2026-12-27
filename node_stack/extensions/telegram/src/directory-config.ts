@@ -1,12 +1,12 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-core";
-import { mapAllowFromEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createResolvedDirectoryEntriesLister } from "aurotrone/plugin-sdk/directory-config-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-core";
+import { mapAllowFromEntries } from "max/plugin-sdk/channel-config-helpers";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
+import { createResolvedDirectoryEntriesLister } from "max/plugin-sdk/directory-config-runtime";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { resolveDefaultTelegramAccountSelection } from "./account-selection.js";
 
 function resolveTelegramDirectoryConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId?: string | null,
 ): TelegramAccountConfig {
   const resolvedAccountId = accountId?.trim()

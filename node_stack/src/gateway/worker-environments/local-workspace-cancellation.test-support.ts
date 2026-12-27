@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
@@ -183,9 +183,9 @@ export async function proveStoppedSandboxAuthority(
   testSignal?: AbortSignal,
 ) {
   const [state, lease, paths, users, auth, server, cfg, workspaces, backends] = await Promise.all([
-    import("../../test-utils/aurotrone-test-state.js"),
+    import("../../test-utils/max-test-state.js"),
     import("../../infra/gateway-state-owner.js"),
-    import("../../state/aurotrone-state-db.paths.js"),
+    import("../../state/max-state-db.paths.js"),
     import("../../state/user-profile-writes.js"),
     import("../operator-run-authority.js"),
     import("../server-plugin-in-process-dispatch.test-support.js"),
@@ -193,9 +193,9 @@ export async function proveStoppedSandboxAuthority(
     import("../../agents/workspace-sandbox.js"),
     import("../../agents/sandbox/backend.js"),
   ]);
-  await state.withAurotroneTestState({ scenario: "minimal" }, async ({ configPath }) => {
+  await state.withMaxTestState({ scenario: "minimal" }, async ({ configPath }) => {
     const gateway = lease.acquireGatewayStateOwner({
-      databasePath: paths.resolveAurotroneStateSqlitePath(),
+      databasePath: paths.resolveMaxStateSqlitePath(),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -205,7 +205,7 @@ export async function proveStoppedSandboxAuthority(
       },
     });
     try {
-      const config: import("../../config/types.aurotrone.js").AurotroneConfig = {
+      const config: import("../../config/types.max.js").MaxConfig = {
         worktreeAcceleration: false,
         agents: {
           defaults: {

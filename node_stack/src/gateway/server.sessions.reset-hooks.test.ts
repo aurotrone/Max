@@ -11,7 +11,7 @@ import {
   captureSessionTarget,
 } from "../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import { createRequestGate } from "./server-methods.request-gate.test-support.js";
 import { testState, writeSessionStore } from "./test-helpers.js";
 import {
@@ -67,7 +67,7 @@ function expectStringValue(value: unknown, label: string): string {
 async function withGlobalAgentSessionStore(run: (storePath: string) => Promise<void>) {
   const { dir } = await createSessionStoreDir();
   const storeTemplate = path.join(dir, "agents", "{agentId}", "sessions", "sessions.json");
-  const configPath = expectStringValue(process.env.AUROTRONE_CONFIG_PATH, "AUROTRONE_CONFIG_PATH");
+  const configPath = expectStringValue(process.env.MAX_CONFIG_PATH, "MAX_CONFIG_PATH");
   const { clearRuntimeConfigSnapshot } = await import("../config/config.js");
   testState.sessionStorePath = storeTemplate;
   testState.sessionConfig = { scope: "global" };
@@ -303,7 +303,7 @@ test("sessions.reset of an incognito session broadcasts a delete, not a reset", 
   await createSessionStoreDir();
   const location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
   };
   const sessionKey = "agent:main:dashboard:incognito-chat";
   const scope = { agentId: "main", storePath: location.path, sessionKey };

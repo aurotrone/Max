@@ -1,4 +1,4 @@
-import { stripChannelTargetPrefix } from "aurotrone/plugin-sdk/channel-core";
+import { stripChannelTargetPrefix } from "max/plugin-sdk/channel-core";
 import { normalizeTwitchChannel } from "./utils/twitch.js";
 
 function parseTwitchMessagingTarget(target: string) {

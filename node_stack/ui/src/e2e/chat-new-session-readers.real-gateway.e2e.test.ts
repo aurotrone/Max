@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import type {
   GatewayFrame,
@@ -6,7 +6,7 @@ import type {
   ResponseFrame,
 } from "../../../packages/gateway-protocol/src/schema/frames.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { openChatDetails } from "./chat-details.test-support.ts";
 import { listenChatProvider, startChatGatewayServer } from "./chat-gateway-server.test-support.ts";
@@ -17,7 +17,7 @@ import {
   createControlUiE2eSuite,
 } from "./control-ui-e2e-suite.test-support.ts";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const suite = createControlUiE2eSuite({
   name: "A brand-new chat through a real Gateway",
   startServerBeforeBrowser: true,

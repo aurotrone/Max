@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
 import type {
   SessionCatalogTranscriptItem,
   SessionsCatalogReadResult,
 } from "../../packages/gateway-protocol/src/schema/sessions-catalog.js";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import { catalogDisplayFacts, catalogItemTextPrefix } from "../chat/session-catalog-display.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentMessage } from "../plugin-sdk/agent-core.js";
 import { withSessionTranscriptWrite } from "../plugin-sdk/session-transcript-lock-runtime.js";
 
@@ -24,7 +24,7 @@ type SessionCatalogHistory = {
 const SESSION_CATALOG_HISTORY_IMPORT_PAGE_LIMIT = 50;
 
 type ImportedCatalogMessage = Extract<AgentMessage, { role: "user" | "assistant" }> & {
-  __aurotrone: Record<string, unknown>;
+  __max: Record<string, unknown>;
 };
 
 function importedSessionCatalogMessage(params: {
@@ -43,7 +43,7 @@ function importedSessionCatalogMessage(params: {
       role: "user",
       content: text,
       timestamp,
-      __aurotrone: {
+      __max: {
         mirrorOrigin: `${params.catalogId}-catalog-import`,
         catalogDisplay: catalogDisplayFacts(params.item),
       },
@@ -56,7 +56,7 @@ function importedSessionCatalogMessage(params: {
       params.catalogId,
       params.item.model ?? "native-history",
     ),
-    __aurotrone: { catalogDisplay: catalogDisplayFacts(params.item) },
+    __max: { catalogDisplay: catalogDisplayFacts(params.item) },
   };
 }
 
@@ -188,7 +188,7 @@ export async function importSessionCatalogHistory(params: {
   sessionKey: string;
   agentId: string;
   cwd?: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   continuationNotice?: string;
   commitGuard?: () => void;
 }): Promise<void> {
@@ -225,7 +225,7 @@ export async function importSessionCatalogHistory(params: {
           ...sessionCatalogAssistantMessage(
             notice,
             fallbackTimestamp + items.length,
-            "aurotrone",
+            "max",
             "session-catalog",
           ),
           idempotencyKey: `${params.catalogId}-catalog:${params.threadId}:continuation-notice`,
@@ -245,7 +245,7 @@ export async function preserveSessionCatalogHistory(params: {
   sessionId: string;
   sessionKey: string;
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   notice: string;
   commitGuard?: () => void;
 }): Promise<{ importedItems: number }> {
@@ -260,7 +260,7 @@ export async function preserveSessionCatalogHistory(params: {
         ...sessionCatalogAssistantMessage(
           params.notice,
           fallbackTimestamp,
-          "aurotrone",
+          "max",
           "session-catalog",
         ),
         idempotencyKey: "catalog-preservation:notice",

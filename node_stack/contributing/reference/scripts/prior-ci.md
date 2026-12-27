@@ -21,7 +21,7 @@ the historical tested commit. For attributed pre-existing failures only, it also
 accepts repository write access plus active organization membership and the
 actual writer's live `always`/`pull_requests_only` bypass of every effective
 repository-owned CI-only ruleset. The ruleset must contain only GitHub Actions
-`aurotrone/ci-gate`; mixed review/security policy cannot delegate this exception.
+`max/ci-gate`; mixed review/security policy cannot delegate this exception.
 Policy and grants are rechecked after CI/security inspection and retained with
 the existing outcome. Scoped land authority includes this inherited-failure
 exception; the confirmed-operator flag records that scope without asserting that
@@ -42,12 +42,12 @@ permission to change credentials.
 Repository write access, organization membership, CI bypass, release environment
 approval, and production deployment authority remain separate capabilities.
 The original conflict-resolution route permits only
-pending/skipped `aurotrone/ci-gate`. An explicitly approved `pre-existing-failure`
+pending/skipped `max/ci-gate`. An explicitly approved `pre-existing-failure`
 attribution instead binds the current failed attempt, effective gate check-run,
 tested merge/base, unchanged failure inputs, and inspected qualification artifacts.
 Planned PR jobs finish after sibling failures; cancelled coverage stays unrun.
 
-Read `pr-failure-report` or `aurotrone/ci-gate`: **pre-existing** with matching signatures needs no further attribution; for job-name-only **pre-existing**, check the failing tests against main before attributing the failure.
+Read `pr-failure-report` or `max/ci-gate`: **pre-existing** with matching signatures needs no further attribution; for job-name-only **pre-existing**, check the failing tests against main before attributing the failure.
 
 Historical cancelled runs retain their tested cancellation policy and require
 complete job and cancellation accounting.
@@ -83,7 +83,7 @@ observations and reconciliation; the [protected REST PUT](github-transport.md#oc
 dispatch. The existing retained outcome owns `priorCiAdmin` evidence and retains
 its baseline/prior head and tested merge objects. Exact PR/policy facts and the
 landing-parent audit still apply; active prior-CI admission may accept verified
-forward-main movement under the [merge admission contract](merge-admission.md). See the [landing workflow](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/aurotrone-pr-maintainer/references/landing.md#explicit-prior-ci-admin-landing)
+forward-main movement under the [merge admission contract](merge-admission.md). See the [landing workflow](https://github.com/max/Max/blob/main/.agents/skills/max-pr-maintainer/references/landing.md#explicit-prior-ci-admin-landing)
 for the evidence fields and supported policy limits.
 
 ## Artifact-build failure with successful primary CI

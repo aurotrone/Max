@@ -71,7 +71,7 @@ function fixture(guestPlatform: "win32" | "linux" = "win32") {
           environmentId: "environment-one",
           sessionId: "session-one",
           generation: 1,
-          argv: ["aurotrone-internal-workspace-quiescence", workspaceDir],
+          argv: ["max-internal-workspace-quiescence", workspaceDir],
           quiescence: operation,
         },
         workspaceDir,
@@ -81,7 +81,7 @@ function fixture(guestPlatform: "win32" | "linux" = "win32") {
       signal,
     );
   const readLease = () => {
-    const storage = path.join(home, ".aurotrone-worker", "quiescence");
+    const storage = path.join(home, ".max-worker", "quiescence");
     const key = createHash("sha256").update(workspaceDir).digest("hex");
     if (guestPlatform === "linux") {
       const lease = path.join(storage, key + "." + nonce + ".json");

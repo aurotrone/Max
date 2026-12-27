@@ -33,7 +33,7 @@ export function buildContinueInTerminalCommand(params: {
     }
     return {
       ok: true,
-      command: `aurotrone resume --handoff ${encodeResumeHandoff({ sessionKey: qualifiedKey, gatewayUrl })}`,
+      command: `max resume --handoff ${encodeResumeHandoff({ sessionKey: qualifiedKey, gatewayUrl })}`,
       qualifiedSessionKey: qualifiedKey,
     };
   } catch {

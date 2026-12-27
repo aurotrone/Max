@@ -58,9 +58,9 @@ async function post(
 ) {
   const res = await fetch(`http://127.0.0.1:${port}/v1/${endpoint}`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-aurotrone-scopes": "operator.write" },
+    headers: { "content-type": "application/json", "x-max-scopes": "operator.write" },
     body: JSON.stringify({
-      model: "aurotrone",
+      model: "max",
       ...(endpoint === "responses"
         ? { input: "hi" }
         : { messages: [{ role: "user", content: "hi" }], stream_options: { include_usage: true } }),

@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolvePluginInstallPreflight } from "../cli/plugins-install-preflight.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { installPluginFromGitSpec } from "./git-install.js";
 import {
   requestDeferredPluginInstall,
@@ -20,7 +20,7 @@ import { writeArtifacts } from "./public-surface.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
 describe("git install target ownership", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let sourceSeed: string;
   let sourceDir: string;
   let spec: string;
@@ -34,8 +34,8 @@ describe("git install target ownership", () => {
   const head = (dir = sourceDir) => git(dir, "rev-parse", "HEAD");
   async function commitPlugin(pluginId: string, version: string, root = sourceDir) {
     writeArtifacts(root, {
-      "package.json": { name: "git-fixture", version, aurotrone: { extensions: ["index.js"] } },
-      "aurotrone.plugin.json": { id: pluginId, configSchema: { type: "object", properties: {} } },
+      "package.json": { name: "git-fixture", version, max: { extensions: ["index.js"] } },
+      "max.plugin.json": { id: pluginId, configSchema: { type: "object", properties: {} } },
       "index.js": `export default ${JSON.stringify(version)};\n`,
     });
     await git(root, "add", ".");
@@ -53,15 +53,15 @@ describe("git install target ownership", () => {
   const read = (root: string, name: string) => fs.readFile(path.join(root, name), "utf8");
 
   beforeAll(async () => {
-    sourceSeed = tempDirs.make("aurotrone-git-install-seed-");
+    sourceSeed = tempDirs.make("max-git-install-seed-");
     await git(sourceSeed, "init", "--initial-branch=main");
-    await git(sourceSeed, "config", "user.name", "Aurotrone Test");
-    await git(sourceSeed, "config", "user.email", "test@aurotrone.invalid");
+    await git(sourceSeed, "config", "user.name", "Max Test");
+    await git(sourceSeed, "config", "user.email", "test@max.invalid");
     await commitPlugin("demo", "1.0.0", sourceSeed);
   });
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "git-install-target" });
+    state = await createMaxTestState({ label: "git-install-target" });
     vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
     sourceDir = state.path("source");
     await fs.cp(sourceSeed, sourceDir, { recursive: true });
@@ -168,7 +168,7 @@ describe("git install target ownership", () => {
     expect.soft(await head(installed.targetDir)).toBe(installed.git.commit);
     await expect.soft(fs.readFile(markerPath, "utf8")).resolves.toBe(operatorNote);
     await expect
-      .soft(read(installed.targetDir, "aurotrone.plugin.json"))
+      .soft(read(installed.targetDir, "max.plugin.json"))
       .resolves.toContain('"id":"demo"');
   });
 

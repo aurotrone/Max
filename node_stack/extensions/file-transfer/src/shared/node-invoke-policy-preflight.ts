@@ -1,8 +1,8 @@
 import type {
-  AurotronePluginNodeInvokePolicyContext,
-  AurotronePluginNodeInvokePolicyResult,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginNodeInvokePolicyContext,
+  MaxPluginNodeInvokePolicyResult,
+} from "max/plugin-sdk/plugin-entry";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { bindFileTransferAudit } from "./audit-context.js";
 import { appendFileTransferAudit, type FileTransferAuditOp } from "./audit.js";
 import { DIR_FETCH_MAX_ENTRIES } from "./dir-fetch-limits.js";
@@ -73,7 +73,7 @@ function* dirFetchPolicyPaths(entries: readonly string[]): Generator<string, voi
 }
 
 export async function validateDirFetchEntries(input: {
-  ctx: AurotronePluginNodeInvokePolicyContext;
+  ctx: MaxPluginNodeInvokePolicyContext;
   op: FileTransferAuditOp;
   authorization: GrantedAuthorization;
   requestedPath: string;
@@ -81,7 +81,7 @@ export async function validateDirFetchEntries(input: {
   entries: unknown;
   startedAt: number;
   phase: "preflight" | "archive";
-}): Promise<AurotronePluginNodeInvokePolicyResult | null> {
+}): Promise<MaxPluginNodeInvokePolicyResult | null> {
   const nodeDisplayName = input.ctx.node?.displayName;
   const audit = bindFileTransferAudit(
     { op: input.op, nodeId: input.ctx.nodeId, nodeDisplayName, requestedPath: input.requestedPath },
@@ -198,7 +198,7 @@ export function policyDeniedResult(input: {
   code: string;
   message: string;
   details?: Record<string, unknown>;
-}): AurotronePluginNodeInvokePolicyResult {
+}): MaxPluginNodeInvokePolicyResult {
   return {
     ok: false,
     code: input.code,
@@ -216,18 +216,18 @@ type PreflightResult =
     }
   | {
       ok: false;
-      result: AurotronePluginNodeInvokePolicyResult;
+      result: MaxPluginNodeInvokePolicyResult;
       canonicalChanged?: false;
     }
   | {
       ok: false;
-      result: AurotronePluginNodeInvokePolicyResult;
+      result: MaxPluginNodeInvokePolicyResult;
       canonicalChanged: true;
       canonicalPath: string;
     };
 
 async function invokePreflight(input: {
-  ctx: AurotronePluginNodeInvokePolicyContext;
+  ctx: MaxPluginNodeInvokePolicyContext;
   op: FileTransferAuditOp;
   params: Record<string, unknown>;
   requestedPath: string;
@@ -328,14 +328,14 @@ async function invokePreflight(input: {
 }
 
 export async function validateCanonicalAuthorization(input: {
-  ctx: AurotronePluginNodeInvokePolicyContext;
+  ctx: MaxPluginNodeInvokePolicyContext;
   op: FileTransferAuditOp;
   kind: FilePolicyKind;
   authorization: GrantedAuthorization;
   requestedPath: string;
   canonicalPath: string;
   startedAt: number;
-}): Promise<AurotronePluginNodeInvokePolicyResult | null> {
+}): Promise<MaxPluginNodeInvokePolicyResult | null> {
   const nodeDisplayName = input.ctx.node?.displayName;
   const audit = bindFileTransferAudit(
     { op: input.op, nodeId: input.ctx.nodeId, nodeDisplayName, requestedPath: input.requestedPath },
@@ -399,7 +399,7 @@ export async function validateCanonicalAuthorization(input: {
 }
 
 export async function runPathPreflight(input: {
-  ctx: AurotronePluginNodeInvokePolicyContext;
+  ctx: MaxPluginNodeInvokePolicyContext;
   op: FileTransferAuditOp;
   kind: FilePolicyKind;
   authorization: GrantedAuthorization;
@@ -408,7 +408,7 @@ export async function runPathPreflight(input: {
   startedAt: number;
 }): Promise<
   | { ok: true; canonicalPath: string; binding: PathBinding }
-  | { ok: false; result: AurotronePluginNodeInvokePolicyResult }
+  | { ok: false; result: MaxPluginNodeInvokePolicyResult }
 > {
   const expectedCanonicalPath =
     input.authorization.source === "literal"

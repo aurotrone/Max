@@ -7,7 +7,7 @@ import {
   setDiagnosticsEnabledForProcess,
 } from "../infra/diagnostic-events.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createPluginGatewayMethodDescriptor } from "./methods/descriptor.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { dispatchAuthorizationRequest } from "./server-methods.authorization.test-support.js";
@@ -20,7 +20,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each([false, true])(
   "attributes pre-handler Workboard waits and preserves failure=%s",
   async (fails) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const sessionKey = "agent:main:private-fixture";
       ensureSessionEntrySync(
         { agentId: "main", sessionKey },

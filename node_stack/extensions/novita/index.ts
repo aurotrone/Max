@@ -1,8 +1,8 @@
-import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
-import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { readConfiguredProviderCatalogEntries } from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "max/plugin-sdk/provider-model-shared";
+import { buildProviderToolCompatFamilyHooks } from "max/plugin-sdk/provider-tools";
+import manifest from "./max.plugin.json" with { type: "json" };
 import { buildNovitaVideoGenerationProvider } from "./video-generation-provider.js";
 
 const PROVIDER_ID = "novita";
@@ -10,7 +10,7 @@ const PROVIDER_ID = "novita";
 export default defineSingleProviderPluginEntry({
   id: PROVIDER_ID,
   name: "NovitaAI Provider",
-  description: "Official Aurotrone NovitaAI provider plugin",
+  description: "Official Max NovitaAI provider plugin",
   manifest,
   provider: {
     label: "NovitaAI",

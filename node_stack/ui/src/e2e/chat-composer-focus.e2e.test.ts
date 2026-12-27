@@ -55,7 +55,7 @@ async function openAgentPicker(page: Page) {
     },
   });
   await page.goto(`${suite.server.baseUrl}new?agent=main`);
-  const picker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
+  const picker = page.locator(".new-session-page__select--agent max-agent-select");
   return {
     picker,
     trigger: picker.locator(".agent-select__trigger"),
@@ -259,8 +259,8 @@ suite.define(() => {
       await composer.waitFor({ state: "visible" });
 
       for (const [label, selector] of [
-        ["Browser", "aurotrone-browser-panel"],
-        ["Desktop", "aurotrone-desktop-panel"],
+        ["Browser", "max-browser-panel"],
+        ["Desktop", "max-desktop-panel"],
       ] as const) {
         await openChatSidePanelType(page, label);
         const panel = page.locator(selector);

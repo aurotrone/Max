@@ -1,10 +1,10 @@
 import "../../test/dom.setup.ts";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createDefaultWorkboardSessionsBoardSpec,
   patchWorkboardSessionsBoardSpec,
-} from "@aurotrone/workboard-contract";
-import type { ControlUiSessionListResult } from "aurotrone/plugin-sdk/control-ui";
+} from "@max/workboard-contract";
+import type { ControlUiSessionListResult } from "max/plugin-sdk/control-ui";
 import { expect, onTestFinished, vi } from "vitest";
 import type { AgentsListResult } from "../../api/types.ts";
 import { createWorkboardCapability } from "../../lib/workboard/capability.ts";
@@ -115,7 +115,7 @@ export async function mountSessionsBoardPage(sessions = createDefaultWorkboardSe
       return { groups: [{ name: "Design", position: 0 }] };
     }
     if (method === "projects.list") {
-      return { projects: [{ id: "aurotrone", displayName: "Aurotrone", source: "registered" }] };
+      return { projects: [{ id: "max", displayName: "Max", source: "registered" }] };
     }
     if (method === "gateway.identity.get") {
       return { deviceId: "gateway-one" };

@@ -5,11 +5,11 @@ import {
   type DeliveryTraceInStep,
   type DeliveryTraceScenarioName,
   type WireRecorder,
-} from "aurotrone/plugin-sdk/channel-contract-testing";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { chunkMarkdownTextWithMode, resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/channel-contract-testing";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { chunkMarkdownTextWithMode, resolveChunkMode } from "max/plugin-sdk/reply-chunking";
+import { convertMarkdownTables } from "max/plugin-sdk/text-chunking";
 import { it } from "vitest";
 import { createMSTeamsReplyDispatcher } from "./reply-dispatcher.js";
 import { setMSTeamsRuntime } from "./runtime.js";
@@ -140,7 +140,7 @@ function setupMSTeamsTrace(recorder: WireRecorder, traceCase: MSTeamsTraceCase) 
     conversationRef: {
       activityId: "inbound-activity",
       user: { id: "29:trace-user", name: "Trace User" },
-      agent: { id: "28:trace-bot", name: "Aurotrone" },
+      agent: { id: "28:trace-bot", name: "Max" },
       conversation: {
         id: traceCase.conversationId,
         conversationType: traceCase.conversationType,

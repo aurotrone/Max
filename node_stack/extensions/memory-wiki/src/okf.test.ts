@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { describe, expect, it } from "vitest";
 import { parseWikiMarkdown, renderWikiMarkdown } from "./markdown.js";
@@ -233,8 +233,8 @@ describe("importMemoryWikiOkfBundle", () => {
 
   it("preserves generated human Notes across unchanged and changed producer imports", async () => {
     const { run, page, read, write } = await createImport("notes-okf");
-    const start = "<!-- aurotrone:human:start -->";
-    const end = "<!-- aurotrone:human:end -->";
+    const start = "<!-- max:human:start -->";
+    const end = "<!-- max:human:end -->";
     const emptyBlock = `${start}\n${end}`;
     const cases = ["\n", "\r\n"].flatMap((newline) =>
       [false, true].flatMap((openFence) =>
@@ -304,7 +304,7 @@ describe("importMemoryWikiOkfBundle", () => {
       const refreshed = await read(pagePath);
       expect(refreshed).toContain("Updated producer body.");
       expect(refreshed).toContain(
-        "## Notes\n<!-- aurotrone:human:start -->\n<!-- aurotrone:human:end -->",
+        "## Notes\n<!-- max:human:start -->\n<!-- max:human:end -->",
       );
       expect(refreshed).not.toContain(legacy);
     },

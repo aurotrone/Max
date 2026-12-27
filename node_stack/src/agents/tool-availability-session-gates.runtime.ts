@@ -1,7 +1,7 @@
 import { normalizeChatType } from "../channels/chat-type.js";
 import { conversationIdentityFromSessionEntry } from "../config/sessions/conversation-identity.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getSessionEntryAsync } from "../plugin-sdk/session-store-runtime-internal.js";
 import {
   deliveryContextFromSession,
@@ -12,7 +12,7 @@ import {
 import { resolveCliBackendConfig } from "./cli-backends.js";
 import { detectNodeClaudePlacement } from "./cli-runner/prepare-claude.js";
 import { selectAgentHarness } from "./harness/selection.js";
-import { agentHarnessExposesAurotroneTools } from "./harness/tool-surface.js";
+import { agentHarnessExposesMaxTools } from "./harness/tool-surface.js";
 import {
   isCliRuntimeAliasForProvider,
   resolveCliRuntimeExecutionProvider,
@@ -25,7 +25,7 @@ import type { ToolAvailabilityBlock } from "./tool-availability-explanation.js";
 import { resolveStaticToolInventoryRuntimeModelContext } from "./tools-effective-inventory.js";
 
 export function resolveRunToolSurfaceBlock(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey?: string;
   provider: string;
@@ -57,8 +57,8 @@ export function resolveRunToolSurfaceBlock(params: {
     if (!cliBackend?.bundleMcp) {
       return {
         stage: "harness",
-        detail: `The ${cliProvider} CLI backend does not expose Aurotrone tools.`,
-        fix: "Use a model route that runs on the Aurotrone harness, or a CLI backend with bundled MCP.",
+        detail: `The ${cliProvider} CLI backend does not expose Max tools.`,
+        fix: "Use a model route that runs on the Max harness, or a CLI backend with bundled MCP.",
       };
     }
     if (
@@ -70,7 +70,7 @@ export function resolveRunToolSurfaceBlock(params: {
     ) {
       return {
         stage: "harness",
-        detail: `The ${cliProvider} CLI backend runs on a paired node, where Aurotrone tools are not exposed.`,
+        detail: `The ${cliProvider} CLI backend runs on a paired node, where Max tools are not exposed.`,
         fix: "Run this session on the Gateway host.",
       };
     }
@@ -82,11 +82,11 @@ export function resolveRunToolSurfaceBlock(params: {
       agentId: params.agentId,
       sessionKey: params.sessionKey,
     });
-    if (!agentHarnessExposesAurotroneTools(harness.id)) {
+    if (!agentHarnessExposesMaxTools(harness.id)) {
       return {
         stage: "harness",
-        detail: `The ${harness.id} harness does not expose Aurotrone tools.`,
-        fix: "Use a model route that runs on the Aurotrone harness.",
+        detail: `The ${harness.id} harness does not expose Max tools.`,
+        fix: "Use a model route that runs on the Max harness.",
       };
     }
   }
@@ -107,7 +107,7 @@ export function resolveRunToolSurfaceBlock(params: {
 }
 
 export async function prepareSessionToolGates(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   sessionKey: string;
 }) {

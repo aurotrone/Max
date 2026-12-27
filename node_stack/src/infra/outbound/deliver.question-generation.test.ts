@@ -3,17 +3,17 @@ import path from "node:path";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
+} from "@max/normalization-core/error-coercion";
 import {
   createQuestionReactionTargetStore,
   questionGatewayRuntime as runtime,
-} from "aurotrone/plugin-sdk/question-gateway-runtime";
+} from "max/plugin-sdk/question-gateway-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelOutboundAdapter } from "../../channels/plugins/types.public.js";
 import { QuestionManager } from "../../gateway/question-manager.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { getDeliveryQueueEntryStatus } from "../delivery-queue-sqlite.test-support.js";
 import {
@@ -304,7 +304,7 @@ describe("outbound custody reply loss", () => {
     "does not replay a committed %s or release unacknowledged media",
     async (phase) => {
       const stateDir = fixtures.tmpDir();
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const artifact = await createArtifact(stateDir, "txt");
       installCustodyMatrixPlugin(matrixOutboundForQueueTest);
       if (phase === "pre-send fallback") {
@@ -340,7 +340,7 @@ describe("outbound custody reply loss", () => {
       });
       const committedArtifact = committedPaths[0]!;
       expect(send).toHaveBeenCalledTimes(phase === "pre-send fallback" ? 0 : 1);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(
         getDeliveryQueueEntryStatus(OUTBOUND_DELIVERY_QUEUE_NAME, id, stateDir),
       ).toBeUndefined();
@@ -352,7 +352,7 @@ describe("outbound custody reply loss", () => {
 
   it("retains committed claim custody and media until a later explicit recovery", async () => {
     const stateDir = fixtures.tmpDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const id = "cron-direct-delivery:v1:claim-reply-loss";
     const artifact = await createArtifact(stateDir, "ogg");
     installCustodyMatrixPlugin(matrixOutboundForQueueTest);
@@ -387,7 +387,7 @@ describe("outbound custody reply loss", () => {
     const committedClaim = await loseReply(reply, outcome);
     expect(committedClaim).toEqual(expect.any(String));
     expect(sendMatrix).not.toHaveBeenCalled();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const retained = readQueuedEntry(stateDir, id);
     expect(retained).toEqual({
       ...before,

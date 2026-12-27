@@ -1,6 +1,6 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { DEFAULT_RESET_TRIGGERS } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isResetAuthorizedForContext } from "../command-auth.js";
 import { projectChannelCommandText, readChannelCommandSource } from "../command-source.js";
 import { normalizeCommandBody } from "../commands-registry.js";
@@ -22,7 +22,7 @@ type ResolvedSessionResetCommand = {
 
 type SessionResetCommandContext = {
   ctx: MsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   isGroup: boolean;
 };

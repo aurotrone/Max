@@ -1,14 +1,14 @@
 import { readFile } from "node:fs/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { transcribeAudioFile } from "aurotrone/plugin-sdk/media-understanding-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { transcribeAudioFile } from "max/plugin-sdk/media-understanding-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { createDiscordRecordingFixture } from "./transcripts-recording.test-support.js";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
-function mediaConfig(audio: { enabled?: boolean; maxBytes?: number }): AurotroneConfig {
+function mediaConfig(audio: { enabled?: boolean; maxBytes?: number }): MaxConfig {
   return {
     channels: { discord: { token: "test-token", voice: { enabled: true } } },
     commands: { ownerAllowFrom: ["discord:100000000000000001"] },
@@ -88,7 +88,7 @@ defineDiscordVoiceTests((harness) => {
   });
 
   it("keeps the admitted speaker's upload cap when overlapping speech begins after a reload", async () => {
-    const transcriptionConfig = (maxBytes: number): AurotroneConfig => ({
+    const transcriptionConfig = (maxBytes: number): MaxConfig => ({
       ...mediaConfig({ maxBytes }),
       tools: {
         media: {

@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { BoundedSerialQueue } from "../shared/bounded-serial-queue.js";
 
 export function voiceTranscriptEventId(voiceSessionId: string, entryId: string): string {
@@ -28,7 +28,7 @@ export function buildPersistedVoiceMessage(params: {
     provider: params.provider,
     model: "realtime-voice",
     stopReason: "stop",
-    ...(params.providerOwned ? { __aurotrone: { voiceTranscript: "provider-owned" } } : {}),
+    ...(params.providerOwned ? { __max: { voiceTranscript: "provider-owned" } } : {}),
     timestamp: params.timestamp,
     provenance,
   };

@@ -1,6 +1,6 @@
 import { assert, expect } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { selectSessionArtifacts } from "../session-artifact-read.js";
 import type { prepareSessionMutationFacts } from "../session-sharing-preparation.js";
 import { resolveSessionStoreIdentity } from "../session-store-key.js";
@@ -47,7 +47,7 @@ export function withArtifactFixtureReader(
   };
 }
 
-export function runtimeContext(config: AurotroneConfig) {
+export function runtimeContext(config: MaxConfig) {
   setRuntimeConfigSnapshot(config);
   return { getRuntimeConfig: () => config };
 }
@@ -87,7 +87,7 @@ export function assistantFileMessage(params: {
         title: params.title,
       },
     ],
-    __aurotrone: {
+    __max: {
       seq: params.seq ?? 2,
       ...(params.runId ? { runId: params.runId } : {}),
     },
@@ -101,7 +101,7 @@ export function resultImageMessage() {
       { type: "text", text: "see attached" },
       { type: "image", data: "aGVsbG8=", mimeType: "image/png", alt: "result.png" },
     ],
-    __aurotrone: { seq: 2 },
+    __max: { seq: 2 },
   };
 }
 

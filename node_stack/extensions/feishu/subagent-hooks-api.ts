@@ -1,11 +1,11 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 
 const loadFeishuSubagentHooksModule = createLazyRuntimeModule(
   () => import("./src/subagent-hooks.js"),
 );
 
-export function registerFeishuSubagentHooks(api: AurotronePluginApi): void {
+export function registerFeishuSubagentHooks(api: MaxPluginApi): void {
   api.on("subagent_delivery_target", async (event) => {
     const { handleFeishuSubagentDeliveryTarget } = await loadFeishuSubagentHooksModule();
     return handleFeishuSubagentDeliveryTarget(event);

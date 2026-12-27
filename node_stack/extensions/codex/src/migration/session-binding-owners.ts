@@ -2,15 +2,15 @@ import path from "node:path";
 import {
   listAgentIds,
   resolveSessionAgentIdsStrict,
-} from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { canonicalPathFromExistingAncestor } from "aurotrone/plugin-sdk/file-access-runtime";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/agent-scope-runtime";
+import { canonicalPathFromExistingAncestor } from "max/plugin-sdk/file-access-runtime";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import type {
   PluginDoctorStateMigration,
   Utf8InputError,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { resolveStorePath } from "max/plugin-sdk/session-store-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   readLegacySessionIndex,
   resolveLegacySessionFileLocator,

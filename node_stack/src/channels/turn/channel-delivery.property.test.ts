@@ -21,7 +21,7 @@ import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.
 import { createCtx, expectDispatched } from "./run-channel-turn.delivery.test-helpers.js";
 import type { ChannelTurnDeliveryAdapter } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-channel-delivery-property-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-channel-delivery-property-");
 
 afterEach(resetGlobalHookRunner);
 

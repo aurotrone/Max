@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, vi } from "vitest";
 import { buildFullReleaseCandidateRequest } from "../../scripts/full-release-candidate-contract.mjs";
 import {
@@ -145,10 +145,10 @@ export function trustedMainPackageFixture({
     event: "workflow_dispatch",
     head_branch: workflowRef,
     head_sha: workflowSha,
-    html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${runId}`,
+    html_url: `https://github.com/max/Max/actions/runs/${runId}`,
     id: Number(runId),
     path: parentPath,
-    repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
     run_attempt: 1,
     status: "completed",
   };
@@ -185,10 +185,10 @@ export function trustedMainPackageFixture({
     event: "workflow_dispatch",
     head_branch: workflowRef,
     head_sha: workflowSha,
-    html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${childRunId}`,
+    html_url: `https://github.com/max/Max/actions/runs/${childRunId}`,
     id: Number(childRunId),
-    path: ".github/workflows/aurotrone-release-checks.yml",
-    repository: { full_name: "aurotrone/aurotrone" },
+    path: ".github/workflows/max-release-checks.yml",
+    repository: { full_name: "max/Max" },
     run_attempt: 1,
     status: "completed",
     triggering_actor: { login: "github-actions[bot]" },
@@ -234,7 +234,7 @@ export function trustedMainPackageFixture({
       throw new Error("historical fixture must not request candidate qualification admission");
     },
     verifyReceiptRecoveryAuthority(producer: Parameters<typeof verifyReceiptRecoveryAuthority>[1]) {
-      return verifyReceiptRecoveryAuthority("aurotrone/aurotrone", producer);
+      return verifyReceiptRecoveryAuthority("max/Max", producer);
     },
     revalidateQualificationAdmissionAuthority: () => {
       throw new Error("historical fixture must not request candidate admission authority");
@@ -261,7 +261,7 @@ export function trustedMainPackageFixture({
       expect(jobId).toBe(parentJob.id);
       return [
         `TARGET_SHA: ${targetSha}`,
-        `Dispatched aurotrone-release-checks.yml: ${childRun.html_url} (attempt ${childRun.run_attempt})`,
+        `Dispatched max-release-checks.yml: ${childRun.html_url} (attempt ${childRun.run_attempt})`,
       ].join("\n");
     },
     getParentJobs(requestedRunId: string) {
@@ -346,7 +346,7 @@ function trustedMainFullFixture(targetSha?: string) {
       const index = jobs.findIndex((job) => job.id === jobId);
       const child = expectDefined(children[index], "dispatch child");
       const run = expectDefined(runs[index], "child run");
-      return `TARGET_SHA: ${fixture.targetSha}\n-f publish_reports=false\nDispatched ${child.workflow}: https://github.com/aurotrone/aurotrone/actions/runs/${run.id} (attempt 1)`;
+      return `TARGET_SHA: ${fixture.targetSha}\n-f publish_reports=false\nDispatched ${child.workflow}: https://github.com/max/Max/actions/runs/${run.id} (attempt 1)`;
     }),
     getParentJobs: vi.fn((runId: string) =>
       runId === fixture.runId
@@ -419,12 +419,12 @@ export function trustedMainNpmFixture(
     evidenceReuse: { requested: false },
     expected: {
       candidateRequest: buildFullReleaseCandidateRequest({
-        repository: "aurotrone/aurotrone",
+        repository: "max/Max",
         targetSha: fixture.targetSha,
         toolingSha: fixture.workflowSha,
         releaseProfile,
         releaseSoak: !beta,
-        upgradeSurvivorBaseline: "aurotrone@latest",
+        upgradeSurvivorBaseline: "max@latest",
         upgradeSurvivorBaselines: "",
         upgradeSurvivorScenarios: "",
         allowFrozenTargetScenarioOmissions: false,
@@ -434,7 +434,7 @@ export function trustedMainNpmFixture(
       }),
       parentRunAttempt: 1,
       parentRunId: fixture.runId,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       targetSha: fixture.targetSha,
       workflowRef: "main",
       workflowSha: fixture.workflowSha,
@@ -466,7 +466,7 @@ export function trustedMainNpmFixture(
               jobs: composite.jobs,
               observedRunAttempts: [1],
               plannedRunAttempt: 1,
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               runId: child.runId,
               triggeringActor: "github-actions[bot]",
             },

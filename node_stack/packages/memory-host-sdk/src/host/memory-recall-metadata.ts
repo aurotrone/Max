@@ -4,7 +4,7 @@ import {
   getNodeSqliteKysely,
   isPostgresSqlConnection,
   type EngineConnection,
-} from "./aurotrone-runtime-kysely.js";
+} from "./max-runtime-kysely.js";
 import type { MemoryEntryProvenance, MemoryOriginClass, MemorySessionKind } from "./types.js";
 
 type MemoryRecallMetadataDatabase = {

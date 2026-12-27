@@ -27,14 +27,14 @@ import {
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { IncognitoSessionSyncAccessError } from "../../state/incognito-session-error.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/max-agent-db.paths.js";
 import { warnSessionPersistenceDeprecation } from "./session-persistence-deprecation.js";
 
 export type SessionManagerMemoryBinding = Readonly<{
   kind: "memory";
   authority: SessionActorStorageAuthority;
-  database: Readonly<AurotroneAgentDatabaseOptions & { agentId: string; path: string }>;
+  database: Readonly<MaxAgentDatabaseOptions & { agentId: string; path: string }>;
   target: SessionTranscriptRuntimeTarget;
   getMemoryIncarnation(): string | undefined;
   acquire(create: boolean, lifetime?: SessionActorLifetime): Promise<SessionActor | undefined>;
@@ -46,7 +46,7 @@ export type ActiveSessionManagerMemoryBinding = SessionManagerMemoryBinding & {
 };
 
 const managerBindings = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionManagerMemoryBindings"),
+  Symbol.for("max.sessionManagerMemoryBindings"),
   () => new WeakMap<object, SessionManagerMemoryBinding>(),
 );
 const activeMemoryBindings = new AsyncLocalStorage<

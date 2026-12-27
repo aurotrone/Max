@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { createQueueTestRun } from "../auto-reply/reply/queue.test-helpers.js";
 import { enqueueFollowupRun } from "../auto-reply/reply/queue/enqueue.js";
@@ -9,7 +9,7 @@ import {
   loadTranscriptEventsSync,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
@@ -26,16 +26,16 @@ import {
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import { retainGatewayOperatorRun } from "./operator-run-cancellation.js";
@@ -56,8 +56,8 @@ import { claimRpcSourceForTest } from "./test-helpers.rpc-source.js";
 async function withCancellationFixture(
   run: (fixture: Awaited<ReturnType<typeof createCancellationFixture>>) => Promise<void>,
 ): Promise<void> {
-  await withAurotroneTestState({ label: "operator-run-cancellation" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "operator-run-cancellation" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
     };
     await state.writeConfig(cfg);
@@ -79,7 +79,7 @@ function cancellationCase<T>(
   return (value: T) => withCancellationFixture((fixture) => run(fixture, value));
 }
 
-async function createCancellationFixture(cfg: AurotroneConfig, stateDir: string) {
+async function createCancellationFixture(cfg: MaxConfig, stateDir: string) {
   const profile = ensureProfileForEmail("guest-cancellation@example.test");
   const stopController = new AbortController();
   const scope = {
@@ -289,10 +289,10 @@ describe("operator access cancellation", () => {
     cancellationCase(async (f, kind) => {
       const profile = ensureProfileForEmail("run-policy@example.test");
       setUserProfileRole(profile.id, "worker");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...f.context.getRuntimeConfig(),
         gateway: {
-          aurotroneId: { enabled: kind !== "profile" },
+          maxId: { enabled: kind !== "profile" },
           roles: {
             ...(kind === "member" ? {} : { default: "worker" }),
             definitions: {
@@ -302,7 +302,7 @@ describe("operator access cancellation", () => {
           },
         },
       };
-      const principal: AurotroneIdTunnelPrincipal | undefined =
+      const principal: MaxIdTunnelPrincipal | undefined =
         kind === "profile"
           ? undefined
           : {
@@ -311,17 +311,17 @@ describe("operator access cancellation", () => {
               authority: { auroId: "run-auro", rootPub: "root", listedSeq: 1 },
             };
       if (principal?.kind === "member") {
-        linkAurotroneIdUserProfile(
+        linkMaxIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+        setMaxIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       }
-      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      setMaxIdTunnelPrincipalLookup(() => principal);
       try {
         const origin = await recoveryFixture(f.stateDir, profile.id, {
           config,
-          aurotroneIdPrincipal: principal,
+          maxIdPrincipal: principal,
           scopes: ["operator.write"],
         });
         const request = await origin.restore();
@@ -342,7 +342,7 @@ describe("operator access cancellation", () => {
           invalidateOperatorRolePolicy(profile.id, { roleOnly: true });
           expect(retained.authority!.signal?.aborted).not.toBe(true);
           if (kind === "owner") {
-            setAurotroneIdTunnelPrincipalLookup(() => undefined);
+            setMaxIdTunnelPrincipalLookup(() => undefined);
           }
           await f.settle();
           run.expectCurrent();
@@ -353,8 +353,8 @@ describe("operator access cancellation", () => {
           request.release();
         }
       } finally {
-        setAurotroneIdTunnelPrincipalLookup(undefined);
-        setAurotroneIdMemberAccountLookup(undefined);
+        setMaxIdTunnelPrincipalLookup(undefined);
+        setMaxIdMemberAccountLookup(undefined);
       }
     }),
   );
@@ -363,7 +363,7 @@ describe("operator access cancellation", () => {
     await withCancellationFixture(async (f) => {
       const profile = ensureProfileForEmail("plugin-request@example.test");
       setUserProfileRole(profile.id, "worker");
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway: {
           roles: {
             default: "worker",

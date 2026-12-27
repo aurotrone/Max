@@ -29,7 +29,7 @@ The [rc.14 changelog](https://github.com/solidjs/solid/blob/8d23a5a13b23f8bfd5f0
 - **Error rendering must not republish unchanged state.** Setting an existing error flag in the fallback can invalidate the same render in a loop. Publish only the transition into the error state; retain explicit reset on a new binding.
 - **Teardown releases resources without publishing state.** Keep signal updates in live error/visibility handlers; cleanup only aborts work and releases resources.
 - **RPC fixtures must return fresh snapshots.** Reusing and mutating objects already passed into a store bypasses reactive updates. Clone mock responses when simulating later JSON replies, as the snapshot polling test does.
-- **Binding slots were renamed.** `BindingSlot` replaces `AttributeSlot` without an alias and restricts fill output types. Aurotrone currently uses neither API.
+- **Binding slots were renamed.** `BindingSlot` replaces `AttributeSlot` without an alias and restricts fill output types. Max currently uses neither API.
 
 ### rc.16 upgrade
 
@@ -40,8 +40,8 @@ The [rc.16 changelogs](https://github.com/solidjs/solid/tree/b0ad1df505b835058a4
 - **Deferred reads declare lag.** `createDeferred` suspends for its first answer, then keeps the previous answer during refetch without holding unrelated rendering. `isPending` still reports the refetch. Adopt only where stale presentation is intended.
 - **Held errors land with held values.** Until that commit, ordinary readers and `Errored` retain the previous frame; `latest` can expose the proposed error. `untrack` does not turn an unresolved read into a fallback.
 - **Loading resets consume values.** Use `on={identity()}`; an accessor passed as `on` never reads its dependency. Refresh a derived store at its root, then read the nested value after settlement.
-- **Providers own subtree state.** The cheatsheet now recommends provider-created state for portable request isolation; module scope is shared by server requests. Aurotrone's plain TypeScript domain owners retain their existing authority and lifetime.
-- **Binding slots are removed.** `BindingSlot`, `SlotOutput`, `SlotError`, and the frames `bind` entry are gone. Aurotrone uses none of them; ordinary slots remain.
+- **Providers own subtree state.** The cheatsheet now recommends provider-created state for portable request isolation; module scope is shared by server requests. Max's plain TypeScript domain owners retain their existing authority and lifetime.
+- **Binding slots are removed.** `BindingSlot`, `SlotOutput`, `SlotError`, and the frames `bind` entry are gone. Max uses none of them; ordinary slots remain.
 
 ### rc.18 upgrade
 
@@ -77,7 +77,7 @@ The [rc.17 and rc.18 changelogs](https://github.com/solidjs/solid/tree/225014bf8
 ## Testing and tooling
 
 - **Wait for the committed preference receipt.** Preference writes adopt the returned config revision without another `config.get`. Wait for the acknowledged config and retired pending intent; preserve contrast, selection, and reconnect assertions.
-- **Wait for lazy hooks.** Reading `window.aurotroneControlUi` starts its load. Wait for the hook to become ready rather than throwing on an empty first read.
+- **Wait for lazy hooks.** Reading `window.maxControlUi` starts its load. Wait for the hook to become ready rather than throwing on an empty first read.
 - **Chunk fixtures target emitted implementations.** A `.ts` re-export facade may disappear from source maps after a TSX port. Lazy-load fault injection must resolve the emitted implementation.
 - **Mock every exercised RPC with its real result shape.** An empty `{}` is not a valid Meetings summary and can send the retained view into its error state. Hold generation until the scenario supplies its typed result; don't add production guards for invalid test responses.
 - **Runner failures:** follow [discovery and runners](testing.md#discovery-and-runners) for WebKit mid-run dependency reloads (including apparent `@solidjs/signals` import failures), scoped TSX transforms protecting Gateway database workers, one Solid graph per worker, and `.test.tsx` discovery.

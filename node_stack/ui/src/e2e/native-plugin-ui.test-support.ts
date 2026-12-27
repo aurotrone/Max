@@ -49,7 +49,7 @@ export function catalog(revision: string) {
     pluginId,
     name: "UI fixture",
     revision,
-    entryUrl: `/__aurotrone__/plugins/control-ui/${pluginId}/${revision}/index.js`,
+    entryUrl: `/__max__/plugins/control-ui/${pluginId}/${revision}/index.js`,
     styles: [],
   };
   return { revision, diagnostics: [], plugins: [plugin] };

@@ -4,8 +4,8 @@ import type {
   TranscriptsExportResult,
   TranscriptsGetResult,
   TranscriptsListResult,
-} from "@aurotrone/gateway-protocol";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-protocol";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { createLoadingBoundary } from "@solidjs/signals";
 import {
   action,
@@ -748,7 +748,7 @@ export function MeetingsPage(props: { routeSearch?: string }) {
 
   const activeReaderTask = () => (readerTab() === "summary" ? summaryTask : readerTask);
   return (
-    <aurotrone-meetings-page>
+    <max-meetings-page>
       <TranscriptsView
         onLibraryRow={(selector, row) => {
           libraryRows.set(selector, row);
@@ -823,6 +823,6 @@ export function MeetingsPage(props: { routeSearch?: string }) {
         onReaderTab={(tab) => navigate({ tab: tab === "text" ? "transcript" : "summary" })}
         onDownload={(format) => void download(format)}
       />
-    </aurotrone-meetings-page>
+    </max-meetings-page>
   );
 }

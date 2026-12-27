@@ -30,7 +30,7 @@ describe("Template Add CLI through the Gateway owner", () => {
       gateway: { ...fixture.config.gateway, controlUi: { experimental: { templates: true } } },
     };
     fixture.config = config;
-    await writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+    await writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
     vi.spyOn(defaultRuntime, "exit").mockImplementation(() => {});
     vi.spyOn(defaultRuntime, "error").mockImplementation(() => {});
     vi.spyOn(defaultRuntime, "log").mockImplementation(() => {});

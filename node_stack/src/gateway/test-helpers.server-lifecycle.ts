@@ -5,12 +5,12 @@ import {
   setPreRestartDeferralCheck,
 } from "../infra/restart.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { drainAurotroneAgentWriteQueuesForTest } from "../state/aurotrone-agent-write-admission.test-support.js";
+import { drainMaxAgentWriteQueuesForTest } from "../state/max-agent-write-admission.test-support.js";
 
 export async function resetGatewayLifecycleTestState(
   phase: "prepare" | "cleanup" | "runtime",
 ): Promise<void> {
-  await drainAurotroneAgentWriteQueuesForTest();
+  await drainMaxAgentWriteQueuesForTest();
   resetGatewaySuspendCoordinatorForLifecycleRestart();
   resetGatewayRestartStateForInProcessRestart();
   if (phase !== "runtime") {

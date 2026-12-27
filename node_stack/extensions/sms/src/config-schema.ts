@@ -4,9 +4,9 @@ import {
   buildMultiAccountChannelSchema,
   DmPolicySchema,
   requireOpenAllowFrom,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { requireChannelOpenAllowFrom } from "aurotrone/plugin-sdk/extension-shared";
-import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-config-schema";
+import { requireChannelOpenAllowFrom } from "max/plugin-sdk/extension-shared";
+import { buildSecretInputSchema } from "max/plugin-sdk/secret-input";
 import { z } from "zod";
 
 const SecretInputSchema = buildSecretInputSchema();
@@ -94,7 +94,7 @@ export const SmsChannelConfigSchema = buildChannelConfigSchema(SmsConfigSchema, 
     "accounts.*.allowFrom.*": { presentation: "phone-number" },
     textChunkLimit: {
       label: "SMS Text Chunk Limit",
-      help: "Maximum characters per outbound SMS chunk before Aurotrone splits long replies.",
+      help: "Maximum characters per outbound SMS chunk before Max splits long replies.",
     },
   },
 });

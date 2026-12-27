@@ -11,18 +11,18 @@ import { getFreePort } from "./src/browser/test-port.js";
 async function releaseEntry(name: string, { deselected = false } = {}) {
   const prefix = await fs.mkdtemp(path.join(os.tmpdir(), "native-host-release-"));
   onTestFinished(() => fs.rm(prefix, { recursive: true, force: true }));
-  const root = path.join(prefix, "releases", "selected", "aurotrone");
+  const root = path.join(prefix, "releases", "selected", "max");
   const browser = path.join(root, "dist", "extensions", "browser");
   const entry = path.join(browser, name);
   await fs.mkdir(browser, { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
-  const current = path.join(prefix, "releases", "current", "aurotrone");
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max","type":"module"}');
+  const current = path.join(prefix, "releases", "current", "max");
   await fs.mkdir(current, { recursive: true });
-  await fs.writeFile(path.join(current, "package.json"), '{"name":"aurotrone","type":"module"}');
-  await fs.symlink(deselected ? current : root, path.join(prefix, "aurotrone"));
+  await fs.writeFile(path.join(current, "package.json"), '{"name":"max","type":"module"}');
+  await fs.symlink(deselected ? current : root, path.join(prefix, "max"));
   await fs.copyFile(new URL(name, import.meta.url), entry);
   await fs.symlink(new URL("./src", import.meta.url), path.join(browser, "src"));
-  const env = { ...process.env, AUROTRONE_STATE_DIR: prefix, AUROTRONE_OAUTH_DIR: prefix };
+  const env = { ...process.env, MAX_STATE_DIR: prefix, MAX_OAUTH_DIR: prefix };
   const leases = path.join(prefix, "releases", ".leases", "selected");
   const launch = (...args: string[]) =>
     spawn(

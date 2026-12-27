@@ -4,12 +4,12 @@ import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation
 import { captureGitHubPublicationWorkerReceipt } from "./github-publication-receipts.js";
 import type { PublicationMutationResult } from "./github-publication-worker.types.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "./max-state-db.js";
 
 export function captureGitHubPublicationMutation(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   write: () => PublicationMutationResult,
 ) {
   return captureGitHubPublicationWorkerReceipt(sqlPublicationAnchor(database.db), () => {
@@ -19,11 +19,11 @@ export function captureGitHubPublicationMutation(
 }
 
 export function commitGitHubPublicationBookkeeping(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   operation: string,
   write: () => PublicationMutationResult,
 ) {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const receipt = captureGitHubPublicationMutation(database, write);
       deferSqliteWorkerCommitReceipt(sqlPublicationAnchor(db), receipt);

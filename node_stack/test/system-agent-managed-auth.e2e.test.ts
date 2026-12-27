@@ -10,9 +10,9 @@ import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../src/utils/message
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 it("opens New Agent through the real Gateway and runner using a protected provider key", async () => {
@@ -44,7 +44,7 @@ it("opens New Agent through the real Gateway and runner using a protected provid
       });
     });
   });
-  let instance: AurotroneTestInstance | undefined;
+  let instance: MaxTestInstance | undefined;
   let client: GatewayClient | undefined;
   await runQaGatewayFixture(
     async () => {
@@ -53,13 +53,13 @@ it("opens New Agent through the real Gateway and runner using a protected provid
         provider.listen(0, "127.0.0.1", resolve);
       });
       const port = (provider.address() as AddressInfo).port;
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "system-agent-managed-auth",
         env: {
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_TEST_FAST: "1",
-          AUROTRONE_SECRET_SENTINELS: "1",
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_FAST: "1",
+          MAX_SECRET_SENTINELS: "1",
           OPENAI_API_KEY: undefined,
           OPENAI_OAUTH_TOKEN: undefined,
           ANTHROPIC_API_KEY: undefined,
@@ -121,7 +121,7 @@ it("opens New Agent through the real Gateway and runner using a protected provid
 
       const sessionId = randomUUID();
       const result = await client.request(
-        "aurotrone.chat",
+        "max.chat",
         { sessionId, welcomeVariant: "new-agent" },
         { timeoutMs: 60_000 },
       );
@@ -138,7 +138,7 @@ it("opens New Agent through the real Gateway and runner using a protected provid
       ]);
 
       const reply = await client.request(
-        "aurotrone.chat",
+        "max.chat",
         { sessionId, message: "Please reply with OK and make no changes." },
         { timeoutMs: 60_000 },
       );
@@ -155,11 +155,11 @@ it("opens New Agent through the real Gateway and runner using a protected provid
       });
       expect(rotation).toMatchObject({ ok: true, reloaded: true });
       await expect(
-        client.request("aurotrone.chat", { sessionId, message: "Reply with OK again." }),
+        client.request("max.chat", { sessionId, message: "Reply with OK again." }),
       ).rejects.toThrow("The verified inference route changed");
       expect(requests).toHaveLength(2);
       const freshSessionId = randomUUID();
-      const fresh = await client.request("aurotrone.chat", {
+      const fresh = await client.request("max.chat", {
         sessionId: freshSessionId,
         welcomeVariant: "new-agent",
       });

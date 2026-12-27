@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { runCommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { z } from "zod";
 import type { DifferentialStep } from "./release-differential.js";
 
@@ -76,8 +76,8 @@ export async function runOnboardDoctorLane(
           ["bash", "scripts/e2e/npm-onboard-channel-agent-docker.sh"],
           {
             ...env,
-            AUROTRONE_CURRENT_PACKAGE_TGZ: tarball,
-            AUROTRONE_QA_ONBOARD_FINGERPRINT: receipt,
+            MAX_CURRENT_PACKAGE_TGZ: tarball,
+            MAX_QA_ONBOARD_FINGERPRINT: receipt,
             DOCKER_E2E_HARNESS_ROOT_DIR: repoRoot,
           },
           repoRoot,
@@ -94,7 +94,7 @@ export async function runOnboardDoctorLane(
         scratch,
         600_000,
       );
-      const root = path.join(scratch, "node_modules", "aurotrone");
+      const root = path.join(scratch, "node_modules", "max");
       await run(
         "doctor",
         [

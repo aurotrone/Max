@@ -1,21 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 let { clearPluginDoctorContractRegistryCache } =
   await import("../plugins/doctor-contract-registry.test-fixtures.js");
 let { writePersistedInstalledPluginIndex } =
   await import("../plugins/installed-plugin-index-store-write.js");
 let { EMPTY_LEGACY_SESSION_SURFACES } = await import("../plugins/legacy-session-surfaces.types.js");
 let pluginSetupModule = await import("../plugins/plugin-setup-module.js");
-let { closeAurotroneAgentDatabasesAsync } = await import("../state/aurotrone-agent-db-lifecycle.js");
-let { closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js");
-let stateDatabase = await import("../state/aurotrone-state-db.js");
-let { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+let { closeMaxAgentDatabasesAsync } = await import("../state/max-agent-db-lifecycle.js");
+let { closeMaxAgentDatabasesForTest } = await import("../state/max-agent-db.js");
+let stateDatabase = await import("../state/max-state-db.js");
+let { resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js");
 let { withStateMigrationBackupForTest } =
-  await import("../state/aurotrone-state-schema.test-support.js");
+  await import("../state/max-state-schema.test-support.js");
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 let { readDeferredPluginMigrations, recordDeferredPluginMigrations } =
   await import("./deferred-plugin-migrations.js");
@@ -30,8 +30,8 @@ let { byId, createMigrationFixture, writeFixtureFile } =
   await import("./state-migrations.shard-fixture.test-support.js");
 
 async function reloadStateDirFixtureGraph() {
-  await closeAurotroneAgentDatabasesAsync();
-  await stateDatabase.closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await stateDatabase.closeMaxStateDatabaseAsync();
   vi.resetModules();
   ({ clearPluginDoctorContractRegistryCache } =
     await import("../plugins/doctor-contract-registry.test-fixtures.js"));
@@ -39,12 +39,12 @@ async function reloadStateDirFixtureGraph() {
     await import("../plugins/installed-plugin-index-store-write.js"));
   ({ EMPTY_LEGACY_SESSION_SURFACES } = await import("../plugins/legacy-session-surfaces.types.js"));
   pluginSetupModule = await import("../plugins/plugin-setup-module.js");
-  ({ closeAurotroneAgentDatabasesAsync } = await import("../state/aurotrone-agent-db-lifecycle.js"));
-  ({ closeAurotroneAgentDatabasesForTest } = await import("../state/aurotrone-agent-db.js"));
-  stateDatabase = await import("../state/aurotrone-state-db.js");
-  ({ resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js"));
+  ({ closeMaxAgentDatabasesAsync } = await import("../state/max-agent-db-lifecycle.js"));
+  ({ closeMaxAgentDatabasesForTest } = await import("../state/max-agent-db.js"));
+  stateDatabase = await import("../state/max-state-db.js");
+  ({ resolveMaxStateSqlitePath } = await import("../state/max-state-db.paths.js"));
   ({ withStateMigrationBackupForTest } =
-    await import("../state/aurotrone-state-schema.test-support.js"));
+    await import("../state/max-state-schema.test-support.js"));
   ({ readDeferredPluginMigrations, recordDeferredPluginMigrations } =
     await import("./deferred-plugin-migrations.js"));
   ({ expectBlockedTailInPlanOrder, expectPlanReceiptDescriptorsToMatch } =
@@ -66,7 +66,7 @@ function pluginConfig(
   id: string,
   root?: string,
   entry: { enabled: boolean; config?: Record<string, unknown> } = { enabled: true },
-): AurotroneConfig {
+): MaxConfig {
   return { plugins: { ...(root ? { load: { paths: [root] } } : {}), entries: { [id]: entry } } };
 }
 
@@ -75,10 +75,10 @@ function writePlugin(
   id: string,
   actions: ActionFixture[],
   sessionIds?: string[],
-  packageInfo = { name: `@aurotrone/${id}`, version: "0.0.0-test" },
+  packageInfo = { name: `@max/${id}`, version: "0.0.0-test" },
 ) {
   fs.mkdirSync(root, { recursive: true });
-  writeJson(path.join(root, "aurotrone.plugin.json"), {
+  writeJson(path.join(root, "max.plugin.json"), {
     id,
     configSchema: {},
     doctorContract: {
@@ -89,7 +89,7 @@ function writePlugin(
   writeJson(path.join(root, "package.json"), {
     ...packageInfo,
     type: "commonjs",
-    aurotrone: { extensions: ["./index.cjs"] },
+    max: { extensions: ["./index.cjs"] },
   });
   fs.writeFileSync(path.join(root, "index.cjs"), "module.exports = {};\n");
   fs.writeFileSync(
@@ -123,7 +123,7 @@ type ActionFixture = [
 const tempDirs = createTrackedTempDirs();
 
 async function makeFixture() {
-  const root = await tempDirs.make("aurotrone-doctor-caller-execution-");
+  const root = await tempDirs.make("max-doctor-caller-execution-");
   const fixture = createMigrationFixture(root, {
     copied: false,
     bundledPluginsDir: path.resolve("extensions"),
@@ -137,10 +137,10 @@ async function makeFixture() {
 }
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await stateDatabase.closeAurotroneStateDatabaseAsync();
-  stateDatabase.closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await stateDatabase.closeMaxStateDatabaseAsync();
+  stateDatabase.closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.restoreAllMocks();
 });
@@ -162,7 +162,7 @@ describe("legacy state migration caller plugin execution", () => {
       const pluginRoot = path.join(bundledRoot, "surprise-owner");
       const mutationPath = path.join(fixture.root, "unplanned-migration-ran");
       fs.mkdirSync(pluginRoot, { recursive: true });
-      writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
+      writeJson(path.join(pluginRoot, "max.plugin.json"), {
         id: "surprise-owner",
         configSchema: { type: "object", additionalProperties: false, properties: {} },
         doctorContract: {
@@ -189,7 +189,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
 `
           : `throw new Error(${JSON.stringify(loadFailure)});\n`,
       );
-      fixture.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledRoot;
+      fixture.env.MAX_BUNDLED_PLUGINS_DIR = bundledRoot;
 
       const plan = await fixture.plan({ candidate: { root: candidateRoot, version: "test" } });
       const plannedSources = manifestIds.map((id) => ({
@@ -207,7 +207,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
         refusal: { code: "blocked-by-prior-refusal" },
       });
 
-      const cfg: AurotroneConfig = runtimeIds ? {} : { agents: { entries: { main: {} } } };
+      const cfg: MaxConfig = runtimeIds ? {} : { agents: { entries: { main: {} } } };
       const legacyAgentFile = path.join(fixture.stateDir, "agent", "settings.json");
       if (!runtimeIds) {
         writeJson(fixture.configPath, cfg);
@@ -227,7 +227,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
             pluginId: "surprise-owner",
             requiresStateMigration: true,
             reason: loadFailure,
-            command: "aurotrone update repair",
+            command: "max update repair",
           },
         ]);
         expect(result.completedPluginIds ?? []).not.toContain("surprise-owner");
@@ -273,7 +273,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
     const mutationPath = path.join(fixture.stateDir, "external-plugin-migrated");
     const postSessionPath = path.join(fixture.stateDir, "external-plugin-session-migrated");
     const legacyAgentDir = path.join(fixture.stateDir, "agent");
-    fixture.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+    fixture.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
     writeFixtureFile(path.join(legacyAgentDir, "settings.json"), "{}\n");
     writeFixtureFile(path.join(legacyAgentDir, "bin", "rg"), "legacy binary");
     const targetBin = path.join(fixture.stateDir, "agents", "main", "agent", "bin");
@@ -359,7 +359,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
 
   it("persists a contract failure first discovered in post-session repair and settles it on retry", async () => {
     const fixture = await makeFixture();
-    fixture.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+    fixture.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
     const pluginId = "post-session-owner";
     const pluginRoot = path.join(fixture.root, pluginId);
     const source = path.join(fixture.stateDir, "pending-plugin-state");
@@ -394,7 +394,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
       {
         pluginId,
         reason: loadFailure,
-        command: "aurotrone update repair",
+        command: "max update repair",
         requiresStateMigration: true,
         configPaths: [["plugins", "entries", pluginId, "config"]],
       },
@@ -427,7 +427,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
       const fixture = await makeFixture();
       fs.unlinkSync(path.join(fixture.root, "extensions"));
       const legacyStateDir = legacyRoot
-        ? path.join(fixture.homeDir, ".aurotrone")
+        ? path.join(fixture.homeDir, ".max")
         : fixture.stateDir;
       const pluginId = "relocated-owner";
       const pluginRoot = fromInstallIndex
@@ -455,7 +455,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
           },
           { stateDir: legacyStateDir },
         );
-        await stateDatabase.closeAurotroneStateDatabaseAsync();
+        await stateDatabase.closeMaxStateDatabaseAsync();
       }
       const actions: ActionFixture[] = [
         ["relocated-action", markerPath, "migrated relocated action", { phase }],
@@ -477,29 +477,29 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
         ...pluginConfig(pluginId),
         agents: { entries: { main: {} } },
       };
-      writeJson(legacyRoot ? path.join(legacyStateDir, "aurotrone.json") : fixture.configPath, cfg);
+      writeJson(legacyRoot ? path.join(legacyStateDir, "max.json") : fixture.configPath, cfg);
       const env: NodeJS.ProcessEnv = {
         ...fixture.env,
-        AUROTRONE_HOME: fixture.homeDir,
-        AUROTRONE_TEST_FAST: "0",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_HOME: fixture.homeDir,
+        MAX_TEST_FAST: "0",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       };
       if (legacyRoot) {
-        delete env.AUROTRONE_STATE_DIR;
-        delete env.AUROTRONE_HOME;
-        delete env.AUROTRONE_CONFIG_PATH;
+        delete env.MAX_STATE_DIR;
+        delete env.MAX_HOME;
+        delete env.MAX_CONFIG_PATH;
       }
       if (historicalSchema) {
-        const databasePath = resolveAurotroneStateSqlitePath({
+        const databasePath = resolveMaxStateSqlitePath({
           ...env,
-          AUROTRONE_STATE_DIR: legacyStateDir,
+          MAX_STATE_DIR: legacyStateDir,
         });
         fs.mkdirSync(path.dirname(databasePath), { recursive: true });
         const database = new DatabaseSync(databasePath);
         try {
           database.exec(
             fs.readFileSync(
-              new URL("../../test/fixtures/sqlite/aurotrone-state-schema-v1.sql", import.meta.url),
+              new URL("../../test/fixtures/sqlite/max-state-schema-v1.sql", import.meta.url),
               "utf8",
             ),
           );
@@ -522,8 +522,8 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
       }
       clearPluginDoctorContractRegistryCache();
       if (legacyRoot && fromInstallIndex) {
-        const prepare = stateDatabase.prepareAurotroneStateDatabaseSchema;
-        vi.spyOn(stateDatabase, "prepareAurotroneStateDatabaseSchema").mockImplementation(
+        const prepare = stateDatabase.prepareMaxStateDatabaseSchema;
+        vi.spyOn(stateDatabase, "prepareMaxStateDatabaseSchema").mockImplementation(
           (options, mode) =>
             withStateMigrationBackupForTest(options ?? {}, () => prepare(options, mode)),
         );
@@ -606,7 +606,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
 
   it("retains pending inputs when an installed plugin is disabled after detection", async () => {
     const fixture = await makeFixture();
-    fixture.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+    fixture.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
     const pluginId = "paused-owner";
     const pluginRoot = path.join(fixture.root, pluginId);
     const sourcePath = path.join(fixture.stateDir, "pending-owner-source.json");
@@ -624,7 +624,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
     const pending = {
       pluginId,
       reason: "Package convergence was deferred.",
-      command: "aurotrone update repair",
+      command: "max update repair",
       configPaths: [["plugins", "entries", pluginId, "config"]],
     };
     await recordDeferredPluginMigrations({ env: fixture.env, pending: [pending] });
@@ -637,7 +637,7 @@ export const stateMigrations = ${JSON.stringify(runtimeIds)}.map((id) => ({
     expect(detected.pluginPlans?.hasLegacy).toBe(true);
     const disabledConfig = pluginConfig(pluginId, pluginRoot, { enabled: false, config: settings });
     fs.writeFileSync(fixture.configPath, JSON.stringify(disabledConfig));
-    const migrate = (config: AurotroneConfig) =>
+    const migrate = (config: MaxConfig) =>
       runLegacyStateMigrations({
         detected,
         config,

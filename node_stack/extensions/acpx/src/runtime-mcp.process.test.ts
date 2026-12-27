@@ -6,8 +6,8 @@ import {
   createFileSessionStore,
   type AcpSessionStore,
 } from "acpx/runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { withServer } from "max/plugin-sdk/test-env";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import {
   copyNodeExecutable,
@@ -31,7 +31,7 @@ function turnLoopback() {
     stdio: {
       command: process.execPath,
       args: ["loopback-stdio-bridge.js"],
-      env: { AUROTRONE_MCP_TOKEN: "turn" },
+      env: { MAX_MCP_TOKEN: "turn" },
     },
     toolNames: [],
   };
@@ -77,16 +77,16 @@ async function expectSessionStatus(runtime: AcpxRuntime, handle: RuntimeHandle) 
   expect((await runtime.getStatus({ handle })).backendSessionId).toBe(handle.backendSessionId);
 }
 
-it.each([process.platform === "win32" ? "bridge" : "env-bridge", "catalog", "aurotrone-direct"])(
+it.each([process.platform === "win32" ? "bridge" : "env-bridge", "catalog", "max-direct"])(
   "scopes MCP at the real ACP boundary across reconnect (%s)",
   async (scenario) => {
     const bridge = scenario === "bridge" || scenario === "env-bridge";
     const catalog = scenario === "catalog";
-    const agent = scenario === "aurotrone-direct" ? "aurotrone" : "fixture";
-    await withAurotroneTestState({ label: "acpx-mcp-process" }, async (state) => {
+    const agent = scenario === "max-direct" ? "max" : "fixture";
+    await withMaxTestState({ label: "acpx-mcp-process" }, async (state) => {
       const directory = path.join(state.root, "peer");
       await fs.mkdir(directory);
-      const wrapper = path.join(state.root, "aurotrone.mjs");
+      const wrapper = path.join(state.root, "max.mjs");
       await fs.writeFile(
         wrapper,
         `process.argv.splice(2, 1); await import(${JSON.stringify(new URL("../../../test/fixtures/acp/owner-agent.mjs", import.meta.url).href)});`,
@@ -95,7 +95,7 @@ it.each([process.platform === "win32" ? "bridge" : "env-bridge", "catalog", "aur
       const bridgeCommand = [process.execPath, wrapper, "acp", directory];
       const command =
         scenario === "env-bridge"
-          ? ["env", "AUROTRONE_HIDE_BANNER=1", ...bridgeCommand]
+          ? ["env", "MAX_HIDE_BANNER=1", ...bridgeCommand]
           : bridge
             ? bridgeCommand
             : directCommand;
@@ -106,7 +106,7 @@ it.each([process.platform === "win32" ? "bridge" : "env-bridge", "catalog", "aur
             sessionStore: store,
             agentRegistry: createAgentRegistry({ overrides: { [agent]: configuredCommand } }),
             pluginToolsMcpBridgeEnabled: true,
-            aurotroneToolsMcpBridgeEnabled: true,
+            maxToolsMcpBridgeEnabled: true,
             mcpServers: mcpServers(),
           }),
         );
@@ -128,7 +128,7 @@ it.each([process.platform === "win32" ? "bridge" : "env-bridge", "catalog", "aur
             handles.map((handle) => promptJson(runtime, handle, "show context", handle.agentId!)),
           );
           for (const result of results) {
-            // Classic sessions get Aurotrone tool servers only from a turn's own grant.
+            // Classic sessions get Max tool servers only from a turn's own grant.
             expect(reconnected ? result.loadedMcpServers : result.mcpServers).toEqual(
               bridge || catalog ? [] : mcpServers().filter(({ name }) => name === "user-server"),
             );
@@ -159,19 +159,19 @@ it.each([
   ["claude", ["--persist-on-prompt", "@agentclientprotocol/claude-agent-acp"]],
   ["claude bun wrapper", ["--persist-on-prompt"]],
   ["no reload", ["--no-session-load"]],
-  ["aurotrone bridge", []],
+  ["max bridge", []],
 ] as const)(
-  "attaches each classic turn's own Aurotrone tool servers (%s)",
+  "attaches each classic turn's own Max tool servers (%s)",
   async (transport, args) => {
     await withProcessRuntime(
       "acpx-turn-tools",
       async ({ create, state, directory }) => {
         const runtime = create({
           pluginToolsMcpBridgeEnabled: true,
-          aurotroneToolsMcpBridgeEnabled: true,
+          maxToolsMcpBridgeEnabled: true,
           mcpServers: mcpServers(),
         });
-        const wrapper = path.join(state.root, "aurotrone.mjs");
+        const wrapper = path.join(state.root, "max.mjs");
         await fs.writeFile(
           wrapper,
           `process.argv.splice(2, process.argv.indexOf("acp") - 1); await import(${JSON.stringify(new URL("../../../test/fixtures/acp/owner-agent.mjs", import.meta.url).href)});`,
@@ -190,7 +190,7 @@ it.each([
         }
         // A launch-time override (such as a Codex model) lives only in the recorded command.
         const agentCommand =
-          transport === "aurotrone bridge"
+          transport === "max bridge"
             ? [
                 process.execPath,
                 wrapper,
@@ -226,7 +226,7 @@ it.each([
                   stdio: {
                     command: process.execPath,
                     args: ["loopback-stdio-bridge.js"],
-                    env: { AUROTRONE_MCP_TOKEN: grant(tools, index) },
+                    env: { MAX_MCP_TOKEN: grant(tools, index) },
                   },
                   toolNames: [],
                 };
@@ -238,8 +238,8 @@ it.each([
         };
         const servers = (index: number) =>
           [
-            ["aurotrone-plugin-tools", "plugin"],
-            ["aurotrone-tools", "aurotrone"],
+            ["max-plugin-tools", "plugin"],
+            ["max-tools", "max"],
           ].map(([name, tools]) =>
             transport === "http"
               ? {
@@ -252,7 +252,7 @@ it.each([
                   name,
                   command: process.execPath,
                   args: ["loopback-stdio-bridge.js"],
-                  env: [{ name: "AUROTRONE_MCP_TOKEN", value: grant(tools!, index) }],
+                  env: [{ name: "MAX_MCP_TOKEN", value: grant(tools!, index) }],
                 },
           );
         const userServer = mcpServers().filter(({ name }) => name === "user-server");
@@ -260,7 +260,7 @@ it.each([
           const first = await turn("one", 1);
           const second = await turn("two", 2);
           expect(first.mcpServers).toEqual(
-            transport === "aurotrone bridge"
+            transport === "max bridge"
               ? []
               : claude
                 ? [...userServer, ...servers(1)]
@@ -268,12 +268,12 @@ it.each([
           );
           expect(second.history).toEqual(["one", "two"]);
           expect(second.argv).toContain("--launch-override");
-          if (transport === "no reload" || transport === "aurotrone bridge") {
+          if (transport === "no reload" || transport === "max bridge") {
             expect(requested).toEqual([]);
             expect(second.loadedMcpServers).toBeUndefined();
             return;
           }
-          expect(requested).toEqual(["plugin", "aurotrone", "plugin", "aurotrone"]);
+          expect(requested).toEqual(["plugin", "max", "plugin", "max"]);
           if (claude) {
             expect(first.loadedMcpServers).toBeUndefined();
           } else {
@@ -297,7 +297,7 @@ it("does not replace an exact Claude resume target before its first prompt", asy
   await withProcessRuntime(
     "acpx-turn-tools-exact",
     async ({ create }) => {
-      const runtime = create({ aurotroneToolsMcpBridgeEnabled: true });
+      const runtime = create({ maxToolsMcpBridgeEnabled: true });
       const target = { ...fixtureSession("turn-tools-exact"), agentId: "main" };
       const handle = await runtime.ensureSession(target);
       const originalId = handle.backendSessionId;
@@ -335,7 +335,7 @@ it("keeps changed session settings after a turn reattaches its tools", async () 
   await withProcessRuntime(
     "acpx-turn-tools-controls",
     async ({ create }) => {
-      const runtime = create({ aurotroneToolsMcpBridgeEnabled: true });
+      const runtime = create({ maxToolsMcpBridgeEnabled: true });
       const handle = await runtime.ensureSession({
         ...fixtureSession("turn-tools-controls"),
         agentId: "main",
@@ -359,7 +359,7 @@ it("keeps changed session settings after a turn reattaches its tools", async () 
           tone: "brief",
           currentModelId: "selected",
           controlsAfterLoad: expect.arrayContaining(["tone:brief", "model:selected"]),
-          loadedMcpServers: [expect.objectContaining({ name: "aurotrone-tools" })],
+          loadedMcpServers: [expect.objectContaining({ name: "max-tools" })],
         });
       } finally {
         await runtime.close({ handle, reason: "test-complete", discardPersistentState: true });
@@ -373,7 +373,7 @@ it("keeps a chosen session mode when it reattaches turn tools", async () => {
   await withProcessRuntime(
     "acpx-turn-tools-mode",
     async ({ create }) => {
-      const runtime = create({ aurotroneToolsMcpBridgeEnabled: true });
+      const runtime = create({ maxToolsMcpBridgeEnabled: true });
       const handle = await runtime.ensureSession({
         ...fixtureSession("turn-tools-mode"),
         agentId: "main",
@@ -390,7 +390,7 @@ it("keeps a chosen session mode when it reattaches turn tools", async () => {
         });
         expect(result.status).toBe("completed");
         expect(JSON.parse(text)).toMatchObject({ history: ["one"], mode: "review" });
-        expect(openToolLoopback).toHaveBeenCalledWith({ tools: "aurotrone" });
+        expect(openToolLoopback).toHaveBeenCalledWith({ tools: "max" });
       } finally {
         await runtime.close({ handle, reason: "test-complete", discardPersistentState: true });
       }
@@ -401,7 +401,7 @@ it("keeps a chosen session mode when it reattaches turn tools", async () => {
 
 it("forgets a oneshot record's turn tools once it closes", async () => {
   await withProcessRuntime("acpx-turn-tools-close", async ({ create }) => {
-    const runtime = create({ aurotroneToolsMcpBridgeEnabled: true });
+    const runtime = create({ maxToolsMcpBridgeEnabled: true });
     const attachments: ReadonlySet<string> = Reflect.get(runtime, "turnToolAttachments");
     const handle = await runtime.ensureSession({
       ...fixtureSession("turn-tools-close", "oneshot"),

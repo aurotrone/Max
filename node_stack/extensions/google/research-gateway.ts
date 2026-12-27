@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import {
   isSessionAccessRefreshingError,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import {
   executeGoogleResearch,
   parseGoogleResearchInput,
@@ -26,7 +26,7 @@ const bindingKey = (handle: GoogleResearchHandle) =>
     .digest("hex");
 
 export async function handleGoogleResearch(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   options: GatewayRequestHandlerOptions,
 ) {
   const { params, respond, sessionAccessAuthority: authority } = options;

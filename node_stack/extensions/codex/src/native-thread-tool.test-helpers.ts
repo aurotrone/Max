@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import type { Mock } from "vitest";
 import { ensureCodexAppServerClientRuntime } from "./app-server/client-runtime.js";
 import type { CodexAppServerClient } from "./app-server/client.js";
@@ -46,7 +46,7 @@ export function wrapCodexNativeThreadToolRequest(
 export async function withCodexNativeThreadToolFixture(
   run: (fixture: CodexNativeThreadToolFixture) => void | Promise<void>,
 ): Promise<void> {
-  await withTempDir("aurotrone-codex-threads-", async (root) => {
+  await withTempDir("max-codex-threads-", async (root) => {
     const sessionFile = path.join(root, "sessions", "session-id.jsonl");
     await fs.mkdir(path.dirname(sessionFile), { recursive: true });
     await fs.writeFile(sessionFile, "");
@@ -68,8 +68,8 @@ export async function withCodexNativeThreadToolFixture(
       await run({ root, sessionFile, client });
     } finally {
       client.close();
-      await closeAurotroneAgentDatabasesAsync(root);
-      closeAurotroneAgentDatabasesForTest(root);
+      await closeMaxAgentDatabasesAsync(root);
+      closeMaxAgentDatabasesForTest(root);
     }
   });
 }

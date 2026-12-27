@@ -1,6 +1,6 @@
 import { symlinkSync } from "node:fs";
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
@@ -60,7 +60,7 @@ export function createPrereleaseFixtures() {
           GITHUB_EVENT_NAME: eventName,
           GITHUB_OUTPUT: outputPath,
           PHASE: phase,
-          AUROTRONE_CI_TEST_RUNTIME_POLICY: runtimePolicy,
+          MAX_CI_TEST_RUNTIME_POLICY: runtimePolicy,
         },
       });
       return { result, output: readWorkflowOutputs(outputPath) };

@@ -1,9 +1,9 @@
 import {
   createChannelProgressDraftCompositor,
   resolveChannelPreviewStreamMode,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import type { MarkdownTableMode, MSTeamsConfig, ReplyPayload } from "../runtime-api.js";
 import { formatMSTeamsMarkdown } from "./format.js";
 import { flattenInformativeStatus } from "./informative-status.js";

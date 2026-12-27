@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import * as tar from "tar/raw";
 import { expect, it as baseIt, vi } from "vitest";
 import { CONFIG_AUDIT_MAX_ENTRIES, CONFIG_AUDIT_SCOPE } from "../config/io.audit.js";
 import {
-  closeAurotroneStateDatabase,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabase,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import {
   inspectDatabase,
   isolateBackupScratch,
@@ -32,7 +32,7 @@ function auditRecord(key: string, value: string, ts = "2026-07-01T00:00:00.000Z"
     ts,
     source: "config-io",
     event: "config.write",
-    argv: ["aurotrone", "config", "set", key, value],
+    argv: ["max", "config", "set", key, value],
     execArgv: [],
   };
 }
@@ -45,7 +45,7 @@ function migrateAudit(stateDir: string) {
   return migrateLegacyAuditLogs({ detected: detectAudit(stateDir), stateDir });
 }
 
-const it = baseIt.extend<{ state: AurotroneTestState }>({
+const it = baseIt.extend<{ state: MaxTestState }>({
   state: async ({ task: _task }, use) =>
     withBackupFixture({}, async (state) => {
       await isolateBackupScratch(state);
@@ -53,12 +53,12 @@ const it = baseIt.extend<{ state: AurotroneTestState }>({
         await use(state);
       } finally {
         vi.restoreAllMocks();
-        closeAurotroneStateDatabase();
+        closeMaxStateDatabase();
       }
     }),
 });
 
-function writeAudit(state: AurotroneTestState, record: ReturnType<typeof auditRecord>) {
+function writeAudit(state: MaxTestState, record: ReturnType<typeof auditRecord>) {
   return state.writeText(auditPath, `${JSON.stringify(record)}\n`);
 }
 
@@ -69,7 +69,7 @@ function archiveEntry(entries: string[], suffix: string) {
   );
 }
 
-async function captureBackup(state: AurotroneTestState) {
+async function captureBackup(state: MaxTestState) {
   const extractDir = state.path("extract");
   await fs.mkdir(extractDir);
   const result = await createBackupArchive({
@@ -78,7 +78,7 @@ async function captureBackup(state: AurotroneTestState) {
     nowMs: Date.UTC(2026, 4, 9, 8, 15, 0),
   });
   const entries = await listArchiveEntries(result.archivePath);
-  const databaseEntry = archiveEntry(entries, "/state/state/aurotrone.sqlite");
+  const databaseEntry = archiveEntry(entries, "/state/state/max.sqlite");
   await tar.x({ file: result.archivePath, cwd: extractDir });
   return { result, entries, extractDir, databasePath: path.join(extractDir, databaseEntry) };
 }
@@ -107,7 +107,7 @@ it("refuses a legacy audit write lease when preserving source artifacts", async 
 it("replaces legacy audit raw archives with sanitized restorable snapshots", async ({ state }) => {
   const marker = "audit-value-7f3c";
   await state.writeText(rawAuditPath, `${JSON.stringify(auditRecord("token", marker))}\n`);
-  const { db } = openAurotroneStateDatabase({ env: state.env });
+  const { db } = openMaxStateDatabase({ env: state.env });
   db.prepare(
     `INSERT INTO diagnostic_events (scope, event_key, payload_json, created_at, sequence)
          VALUES ('migration.legacy-audit-raw', 'checkpoint', '{}', 1, 1)`,
@@ -119,7 +119,7 @@ it("replaces legacy audit raw archives with sanitized restorable snapshots", asy
   const archivedRaw = await fs.readFile(path.join(extractDir, rawEntry), "utf8");
   expect(archivedRaw).not.toContain(marker);
   expect(JSON.parse(archivedRaw.trim())).toMatchObject({
-    argv: ["aurotrone", "config", "set", "token", "***"],
+    argv: ["max", "config", "set", "token", "***"],
   });
   expectNoArchivedCheckpoints(databasePath);
 });
@@ -143,7 +143,7 @@ it.for(["completed", "quarantined"])(
     if (shape === "quarantined") {
       expect(retainedBytes.toString()).toContain(marker);
     }
-    const { db } = openAurotroneStateDatabase({ env: state.env });
+    const { db } = openMaxStateDatabase({ env: state.env });
     expect(db.prepare(checkpointCountSql).get()).toEqual({ count: 1 });
 
     const { result, entries, extractDir, databasePath } = await captureBackup(state);
@@ -215,7 +215,7 @@ it.for(["lease-duration overrun", "concurrent audit migration", "identical later
     const records = createSqliteAuditRecordStore({
       scope: CONFIG_AUDIT_SCOPE,
       maxEntries: CONFIG_AUDIT_MAX_ENTRIES,
-      env: { ...state.env, AUROTRONE_STATE_DIR: restoredStateDir },
+      env: { ...state.env, MAX_STATE_DIR: restoredStateDir },
     }).entries();
     const expected = scenario === "identical later append" ? [record, record] : [record];
     expect(new Set(records.map((entry) => entry.key)).size).toBe(expected.length);
@@ -232,7 +232,7 @@ it("fails closed after bounded retries when the legacy source keeps changing", a
   const originalSnapshot = snapshots.createVerifiedSqliteSnapshot;
   let snapshotAttempts = 0;
   vi.spyOn(snapshots, "createVerifiedSqliteSnapshot").mockImplementation(async (params) => {
-    if (params.sourcePath === state.statePath("state/aurotrone.sqlite")) {
+    if (params.sourcePath === state.statePath("state/max.sqlite")) {
       snapshotAttempts += 1;
       await fs.appendFile(
         sourcePath,

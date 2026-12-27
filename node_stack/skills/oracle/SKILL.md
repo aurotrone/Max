@@ -4,7 +4,7 @@ description: "Oracle CLI second-model review/debug/refactor/design with selected
 homepage: https://askoracle.dev
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🧿",
         "requires": { "bins": ["oracle"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "node",
               "kind": "node",
-              "package": "@aurotrone/oracle",
+              "package": "@max/oracle",
               "bins": ["oracle"],
               "label": "Install oracle (node)",
             },
@@ -47,7 +47,7 @@ Recommended defaults:
 
 - Help:
   - `oracle --help`
-  - If the binary isn't installed: `npx -y @aurotrone/oracle --help` (avoid `pnpx` here; sqlite bindings).
+  - If the binary isn't installed: `npx -y @max/oracle --help` (avoid `pnpx` here; sqlite bindings).
 
 - Preview (no tokens):
   - `oracle --dry-run summary -p "<task>" --file "src/**" --file "!**/*.test.*"`

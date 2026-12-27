@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { sendAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { expectRejectedOnce } from "../server-methods.request-gate.test-support.js";
 import { ensureSessionGroupCatalog, readSessionGroupCatalog } from "../session-group-catalog.js";
@@ -7,7 +7,7 @@ import { putSessionGroups, updateSessionGroupDefaults } from "../session-groups.
 import { flushPendingSessionsChangedEvents } from "./session-change-event.js";
 
 it("adds empty groups concurrently without replacing existing groups, defaults, or order", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const sectionOrder = ["work", "category:Existing", "groups"];
     await putSessionGroups({ cfg: {}, names: ["Existing"], sectionOrder });
     await updateSessionGroupDefaults("Existing", { cwd: state.workspaceDir, worktree: true });
@@ -77,7 +77,7 @@ it.each([
   ["operator.sessions.write", false],
   ["operator.admin", true],
 ] as const)("requires broad write authority (%s)", async (scope, allowed) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     await ensureSessionGroupCatalog();
     const response = await sendAuthorizationRequest(
       "sessions.groups.create",

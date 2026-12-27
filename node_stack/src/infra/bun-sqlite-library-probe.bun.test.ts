@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
-it.runIf(process.env.AUROTRONE_TEST_BUN_LAUNCHER === "1" && process.platform === "darwin")(
+it.runIf(process.env.MAX_TEST_BUN_LAUNCHER === "1" && process.platform === "darwin")(
   "probes SQLite without executing the caller's Bun preload",
   () => {
     const root = temp.make("sqlite-probe-bun-config-");

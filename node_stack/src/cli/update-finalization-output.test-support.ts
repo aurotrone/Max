@@ -10,7 +10,7 @@ import { finalizationFixtureClockUrl as fixtureClockUrl } from "./update-finaliz
 await import(fixtureClockUrl);
 const require = createRequire(import.meta.url);
 const root = process.env.HOME!;
-await writeFixtureJson(path.join(root, "package.json"), { name: "aurotrone", version: "2026.9.4" });
+await writeFixtureJson(path.join(root, "package.json"), { name: "max", version: "2026.9.4" });
 const [runtimeProcessEntrypointsJson, scenario, ...args] = process.argv.slice(2);
 const borrowed = scenario?.startsWith("borrowed-");
 const repairDeadline = scenario?.startsWith("repair-deadline");
@@ -23,7 +23,7 @@ process.stdin.on('end', () => process.exit(0));
 `;
 if (scenario === "completion-hang") {
   await fs.writeFile(
-    path.join(root, "aurotrone.mjs"),
+    path.join(root, "max.mjs"),
     `import { writeFileSync } from 'node:fs';
 writeFileSync(${JSON.stringify(path.join(root, "completion.pid"))}, String(process.pid));
 process.on('SIGTERM', () => {}); setTimeout(() => process.exit(0), 10_000);`,
@@ -75,11 +75,11 @@ export async function doctorCommand() {
   ]);
   using custody = await retainUpdateDoctorProcesses();
   const run = async () => {
-  if (process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== '0') {
+  if (process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION !== '0') {
     throw new Error('Update Doctor unexpectedly allowed gateway activation');
   }
-  ${repairDeadline ? `if ((await fs.readFile(${JSON.stringify(path.join(process.env.AUROTRONE_STATE_DIR!, "managed-service-state"))}, 'utf8')) !== 'stopped') throw new Error('Doctor ran before the parent parked its service');` : ""}
-  intro('Aurotrone doctor');
+  ${repairDeadline ? `if ((await fs.readFile(${JSON.stringify(path.join(process.env.MAX_STATE_DIR!, "managed-service-state"))}, 'utf8')) !== 'stopped') throw new Error('Doctor ran before the parent parked its service');` : ""}
+  intro('Max doctor');
   note('Doctor panel diagnostic', 'Repair');
   if (!process.argv.includes('--no-workspace-suggestions')) note('Doctor workspace diagnostic', 'Workspace');
   console.log('Doctor console diagnostic');
@@ -100,8 +100,8 @@ export async function doctorCommand() {
   ${scenario === "doctor-error" ? "throw new Error('Doctor repair failed');" : ""}
   ${
     scenario === "doctor-warning"
-      ? `await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,
-        JSON.stringify({status:'ok', warnings:['Optional probe failed; run aurotrone doctor after updating.']}));`
+      ? `await fs.writeFile(process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH,
+        JSON.stringify({status:'ok', warnings:['Optional probe failed; run max doctor after updating.']}));`
       : ""
   }
   };
@@ -120,10 +120,10 @@ async function triageCommand() {
   if (contextIndex < 0) throw new Error('Missing update failure artifact');
   await fs.readFile(process.argv[contextIndex + 1], 'utf8');
   ${scenario === "plugin-error" ? "await new Promise(resolve => setTimeout(resolve, 11_000));" : ""}
-  const promptPath = path.join(process.env.AUROTRONE_STATE_DIR, 'logs', 'support', 'triage-fixture-prompt.md');
+  const promptPath = path.join(process.env.MAX_STATE_DIR, 'logs', 'support', 'triage-fixture-prompt.md');
   await fs.mkdir(path.dirname(promptPath), { recursive: true });
   await fs.writeFile(promptPath, 'Synthetic update failure debugging prompt.\\n');
-  const suggestedCommands = ['aurotrone triage --run'];
+  const suggestedCommands = ['max triage --run'];
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify({ promptPath, bundlePath: null, bundleError: null, findings: { error: 0, warning: 0, info: 0 }, detectedAgents: [], suggestedCommands }));
   } else {
@@ -135,10 +135,10 @@ async function triageCommand() {
 try {
   if (process.argv[2] === 'doctor') await doctorCommand();
   else if (process.argv.slice(2).join(' ') === 'config validate --json') {
-    if (process.env.AUROTRONE_UPDATE_IN_PROGRESS !== '0') {
+    if (process.env.MAX_UPDATE_IN_PROGRESS !== '0') {
       throw new Error('Config validation must use strict mode');
     }
-    console.log(JSON.stringify({ valid: true, path: process.env.AUROTRONE_CONFIG_PATH, warnings: [] }));
+    console.log(JSON.stringify({ valid: true, path: process.env.MAX_CONFIG_PATH, warnings: [] }));
   }
   else if (process.argv[2] === 'triage') await triageCommand();
   else throw new Error('Unexpected installed CLI command: ' + process.argv[2]);
@@ -160,10 +160,10 @@ function override(relative: string, source: string) {
   return stub(relative, `export * from ${original(relative)};\n${source}`);
 }
 override(
-  "../infra/tmp-aurotrone-dir.ts",
+  "../infra/tmp-max-dir.ts",
   `
-import { resolvePreferredAurotroneTmpDir as resolveOriginal } from ${original("../infra/tmp-aurotrone-dir.ts")};
-export const resolvePreferredAurotroneTmpDir = (options = {}) => resolveOriginal({
+import { resolvePreferredMaxTmpDir as resolveOriginal } from ${original("../infra/tmp-max-dir.ts")};
+export const resolvePreferredMaxTmpDir = (options = {}) => resolveOriginal({
   ...options, preferredDir: ${JSON.stringify(path.join(root, "runtime"))},
   tmpdir: () => ${JSON.stringify(root)},
 });`,
@@ -216,9 +216,9 @@ export const createUpdateConfigSnapshot = async () => { advanceFinalizationFixtu
       : "export const createUpdateConfigSnapshot = async () => {};",
 );
 override(
-  "../infra/aurotrone-root.ts",
-  `import { resolveAurotronePackageRoot as resolveRoot } from ${original("../infra/aurotrone-root.ts")};
-export const resolveAurotronePackageRoot = (options) => resolveRoot(
+  "../infra/max-root.ts",
+  `import { resolveMaxPackageRoot as resolveRoot } from ${original("../infra/max-root.ts")};
+export const resolveMaxPackageRoot = (options) => resolveRoot(
   options.moduleUrl === ${JSON.stringify(sourceUrl("./update-cli/shared.ts"))}
     ? { ...options, moduleUrl: ${JSON.stringify(pathToFileURL(installedEntry).href)} }
     : options,
@@ -394,13 +394,13 @@ const { isCommandJsonOutputMode } = await import("./program/json-mode.js");
 if (scenario === "human-recovery-plugin-error" || scenario === "borrowed-output") {
   mock.timers.enable({ apis: ["setTimeout"] });
 }
-process.argv = [process.execPath, path.join(root, "aurotrone.mjs"), ...args];
+process.argv = [process.execPath, path.join(root, "max.mjs"), ...args];
 enableConsoleCapture();
 const run = () =>
   withConsoleLogsRoutedToStderrForJson(
     process.argv,
     async () => {
-      const program = new Command().name("aurotrone");
+      const program = new Command().name("max");
       program.hook("preAction", (_root, command) => {
         applyResolvedCommandOutputMode(isCommandJsonOutputMode(command));
       });

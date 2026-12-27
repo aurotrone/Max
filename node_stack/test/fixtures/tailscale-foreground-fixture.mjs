@@ -22,7 +22,7 @@ if (JSON.stringify(args) === JSON.stringify(serveArgs)) {
     if (error) {
       throw error;
     }
-    const marker = process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER;
+    const marker = process.env.MAX_TEST_TAILSCALE_FIXTURE_MARKER;
     if (marker) {
       writeFileSync(marker, "ready");
     }

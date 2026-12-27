@@ -10,7 +10,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI Model providers studio-shaped data mocked Gateway E2E",
   startServerBeforeBrowser: true,
 });
-const recordVisuals = process.env.AUROTRONE_UI_E2E_RECORD === "1";
+const recordVisuals = process.env.MAX_UI_E2E_RECORD === "1";
 
 suite.define(() => {
   it("shows plan headroom per provider and leaves local usage to the Usage page", async () => {
@@ -49,7 +49,7 @@ suite.define(() => {
         expect(await page.locator(".provider-list--quiet").count()).toBe(0);
         expect(
           await page.locator('[data-provider-id="anthropic"] .provider-row__meta').textContent(),
-        ).toContain("Account access managed outside Aurotrone");
+        ).toContain("Account access managed outside Max");
         expect(
           await page
             .locator('[data-provider-id="github-copilot"] .model-providers__profile-copy strong')

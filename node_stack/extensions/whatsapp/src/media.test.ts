@@ -2,19 +2,19 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { captureEnv, mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { captureEnv, mockPinnedHostnameResolution } from "max/plugin-sdk/test-env";
 import {
   createGrayscaleAlphaPngBuffer,
   createSolidPngBuffer,
-} from "aurotrone/plugin-sdk/test-fixtures";
-import { withMockedWindowsPlatform, withRestoredMocks } from "aurotrone/plugin-sdk/test-node-mocks";
+} from "max/plugin-sdk/test-fixtures";
+import { withMockedWindowsPlatform, withRestoredMocks } from "max/plugin-sdk/test-node-mocks";
 import {
   LocalMediaAccessError,
   loadWebMedia,
   loadWebMediaRaw,
-} from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/web-media";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 let fixtureRoot = "";
@@ -39,7 +39,7 @@ async function expectLocalMediaAccessCode(promise: Promise<unknown>, code: strin
 
 beforeAll(async () => {
   fixtureRoot = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-media-test-"),
+    path.join(resolvePreferredMaxTmpDir(), "max-media-test-"),
   );
   largeJpegBuffer = await fs.readFile("test/fixtures/media/roof-camera-sky.jpg");
   largeJpegFile = await writeTempFile(largeJpegBuffer, ".jpg");
@@ -59,12 +59,12 @@ afterEach(() => {
 
 describe("web media loading", () => {
   beforeAll(() => {
-    stateDirSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    process.env.AUROTRONE_STATE_DIR = path.join(
+    stateDirSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    process.env.MAX_STATE_DIR = path.join(
       path.parse(os.tmpdir()).root,
       "var",
       "lib",
-      "aurotrone-media-state-test",
+      "max-media-state-test",
     );
   });
 
@@ -158,7 +158,7 @@ describe("local media root guard", () => {
   ])("$name", async ({ persistent }) => {
     const file = await fs.realpath(tinyPngFile);
     const actualLstatSync = fsSync.lstatSync;
-    const realTmpRoot = resolvePreferredAurotroneTmpDir();
+    const realTmpRoot = resolvePreferredMaxTmpDir();
     let unknownInspections = 0;
 
     await withMockedWindowsPlatform(async () => {
@@ -204,7 +204,7 @@ describe("local media root guard", () => {
     expect(result.kind).toBe("image");
   });
 
-  it("allows default Aurotrone state workspace and sandbox roots", async () => {
+  it("allows default Max state workspace and sandbox roots", async () => {
     const stateDir = resolveStateDir();
     const readFile = vi.fn(async () => Buffer.from("generated-media"));
     for (const relative of ["workspace/tmp/render.bin", "sandboxes/session-1/frame.bin"]) {

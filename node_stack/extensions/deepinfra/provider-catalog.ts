@@ -1,10 +1,10 @@
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   buildSingleProviderApiKeyCatalog,
   type ProviderCatalogContext,
   type ProviderCatalogResult,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import { DEEPINFRA_BASE_URL } from "./media-models.js";
 import { discoverDeepInfraModels } from "./provider-models.js";
 

@@ -1,6 +1,6 @@
-import { runAgentHarnessGatewayQuestion } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingAuthority } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runAgentHarnessGatewayQuestion } from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingAuthority } from "max/plugin-sdk/agent-harness-session-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAsyncGate as pause } from "../../../test-support/async-gate.test-support.js";
 import { registerCodexSteeringConfirmationCases } from "./attempt-steering.confirmation.test-support.js";
@@ -447,7 +447,7 @@ describe("Codex app-server steering queue", () => {
 
     expect(settled).not.toHaveBeenCalled();
     expect(queue.confirmConsumed("unrelated-user-message")).toBe(false);
-    expect(queue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(true);
+    expect(queue.confirmConsumed("max:turn-1:steer:1")).toBe(true);
     await delivery;
     expect(request).toHaveBeenCalledWith(
       "turn/steer",
@@ -460,7 +460,7 @@ describe("Codex app-server steering queue", () => {
           { type: "text", text: "updated second", text_elements: [] },
           { type: "image", url: `data:image/png;base64,${image.data}` },
         ],
-        clientUserMessageId: "aurotrone:turn-1:steer:1",
+        clientUserMessageId: "max:turn-1:steer:1",
       },
       steerRequestOptions,
     );
@@ -529,7 +529,7 @@ describe("Codex app-server steering queue", () => {
       await finished.promise;
       expect(request).not.toHaveBeenCalled();
       expect(onQueueAccepted).toHaveBeenCalledExactlyOnceWith(false);
-      expect(queue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(false);
+      expect(queue.confirmConsumed("max:turn-1:steer:1")).toBe(false);
     } finally {
       queue.cancel();
       finished.resolve(prepared);
@@ -582,7 +582,7 @@ describe("Codex app-server steering queue", () => {
     }
     expect(dispatched.accepted).not.toHaveBeenCalled();
 
-    expect(queue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(true);
+    expect(queue.confirmConsumed("max:turn-1:steer:1")).toBe(true);
     await dispatched.pending;
     expect(dispatched.accepted).toHaveBeenCalledWith(true);
 
@@ -608,7 +608,7 @@ describe("Codex app-server steering queue", () => {
     expect(queue.getAcceptedMessages()).toEqual([
       { role: "user", content: [{ type: "text", text: "on the wire" }], timestamp: 1 },
     ]);
-    expect(queue.confirmConsumed("aurotrone:turn-1:steer:1")).toBe(false);
+    expect(queue.confirmConsumed("max:turn-1:steer:1")).toBe(false);
     expect(queue.getAcceptedMessages()).toHaveLength(1);
     accepted.resolve();
     await tick();

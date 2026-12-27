@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import {
   currentPluginWorkPendingReplacements,
   currentPluginWorkHoldsPendingReplacement,

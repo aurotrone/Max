@@ -36,9 +36,9 @@ const mocks = vi.hoisted(() => ({
   check: vi.fn(),
   attach: vi.fn(),
 }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRoot: async () => mocks.root,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRoot: async () => mocks.root,
 }));
 vi.mock("../infra/install-owner.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/install-owner.js")>()),
@@ -84,14 +84,14 @@ afterEach(async () => {
 });
 
 it("restores an empty launcher when resuming a pending app trial", async () => {
-  state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-publish-app-"));
-  const env = { ...process.env, AUROTRONE_STATE_DIR: state };
+  state = await fs.mkdtemp(path.join(os.tmpdir(), "max-publish-app-"));
+  const env = { ...process.env, MAX_STATE_DIR: state };
   const prefix = resolvePrefix(env);
-  mocks.root = path.join(state, "runtime/new-build/lib/node_modules/aurotrone");
-  const serving = path.join(state, "runtime/old-build/lib/node_modules/aurotrone");
-  const release = path.join(prefix, "releases/new-build/aurotrone");
+  mocks.root = path.join(state, "runtime/new-build/lib/node_modules/max");
+  const serving = path.join(state, "runtime/old-build/lib/node_modules/max");
+  const release = path.join(prefix, "releases/new-build/max");
   await Promise.all([serving, release].map((dir) => fs.mkdir(dir, { recursive: true })));
-  await fs.symlink(path.relative(prefix, serving), path.join(prefix, "aurotrone"));
+  await fs.symlink(path.relative(prefix, serving), path.join(prefix, "max"));
   const pending: Trial = {
     v: 2,
     runId: "f3b0dfd0-263f-4ed5-b809-fab5661ad036",
@@ -127,20 +127,20 @@ async function publishTrial(env: NodeJS.ProcessEnv) {
 }
 
 async function seedPublication(converted = false) {
-  state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-publish-app-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", state);
-  vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
+  state = await fs.mkdtemp(path.join(os.tmpdir(), "max-publish-app-"));
+  vi.stubEnv("MAX_STATE_DIR", state);
+  vi.stubEnv("MAX_LAUNCHER_IPC", "");
   const env = process.env;
   const prefix = resolvePrefix(env);
-  mocks.root = path.join(state, "runtime", mocks.buildId, "lib/node_modules/aurotrone");
+  mocks.root = path.join(state, "runtime", mocks.buildId, "lib/node_modules/max");
   const serving = converted
-    ? path.join(prefix, "releases/old-build/aurotrone")
-    : path.join(state, "old/aurotrone");
+    ? path.join(prefix, "releases/old-build/max")
+    : path.join(state, "old/max");
   await fs.mkdir(mocks.root, { recursive: true });
   await fs.writeFile(path.join(mocks.root, "package.json"), "{}");
   await fs.mkdir(serving, { recursive: true });
   await fs.mkdir(prefix, { recursive: true });
-  await fs.symlink(serving, path.join(prefix, "aurotrone"));
+  await fs.symlink(serving, path.join(prefix, "max"));
   mocks.check.mockResolvedValue({ ok: true });
   mocks.attach.mockResolvedValue({ previous: path.relative(prefix, serving) });
   return { env, prefix };
@@ -148,12 +148,12 @@ async function seedPublication(converted = false) {
 
 it("keeps a newer serving release instead of arming its bundled build", async () => {
   const { env, prefix } = await seedPublication();
-  const serving = await fs.realpath(path.join(prefix, "aurotrone"));
+  const serving = await fs.realpath(path.join(prefix, "max"));
   await fs.writeFile(path.join(serving, "package.json"), JSON.stringify({ version: shift(1) }));
 
   await expect(publishAppRelease(env)).resolves.toEqual({ phase: "kept" });
   expect(await readTrial(prefix)).toBeNull();
-  expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(serving);
+  expect(await fs.realpath(path.join(prefix, "max"))).toBe(serving);
   await expect(fs.stat(path.join(prefix, "releases/new-build"))).rejects.toThrow();
   expect(mocks.check).not.toHaveBeenCalled();
   expect(mocks.attach).not.toHaveBeenCalled();
@@ -165,7 +165,7 @@ it.each([
   ["an older version", () => shift(-1)],
 ])("hands off when the serving release has %s", async (_label, version) => {
   const { env, prefix } = await seedPublication();
-  const serving = await fs.realpath(path.join(prefix, "aurotrone"));
+  const serving = await fs.realpath(path.join(prefix, "max"));
   await fs.writeFile(path.join(serving, "package.json"), JSON.stringify({ version: version() }));
 
   const pending = await publishTrial(env);
@@ -202,7 +202,7 @@ it("publishes the same app release after an interrupted copy", async () => {
 
   await expect(publishAppRelease(env)).resolves.toMatchObject({ phase: "pending" });
   expect(copy).toHaveBeenCalledTimes(2);
-  expect(await fs.readdir(path.join(prefix, "releases/new-build/aurotrone"))).toEqual([
+  expect(await fs.readdir(path.join(prefix, "releases/new-build/max"))).toEqual([
     "package.json",
   ]);
 });
@@ -246,7 +246,7 @@ async function seedDirectAppGateway() {
   const { env, prefix } = await seedPublication(true);
   const stateDir = path.dirname(prefix);
   vi.stubEnv("HOME", stateDir);
-  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "org.aurotrone.test-launcher");
+  vi.stubEnv("MAX_LAUNCHD_LABEL", "org.max.test-launcher");
   vi.spyOn(supervision, "assertGatewayServiceMutationAllowed").mockImplementation(() => {});
   vi.spyOn(launchdSystem, "assertNoSystemLaunchDaemonOwnership").mockResolvedValue();
   const trial = { ...(await publishTrial(env)), phase: "restoring" } as const;
@@ -257,9 +257,9 @@ async function seedDirectAppGateway() {
   await fs.writeFile(direct, "");
   const plistPath = resolveLaunchAgentPlistPath(env);
   const environment = {
-    AUROTRONE_SERVICE_MARKER: "aurotrone",
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "custom.json"),
+    MAX_SERVICE_MARKER: "max",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "custom.json"),
   };
   const savedScope = { kind: "gateway", env: { ...env, ...environment } } as const;
   await fs.mkdir(path.dirname(plistPath), { recursive: true });
@@ -271,10 +271,10 @@ async function seedDirectAppGateway() {
     fs.writeFile(
       plistPath,
       buildLaunchAgentPlist({
-        label: env.AUROTRONE_LAUNCHD_LABEL!,
+        label: env.MAX_LAUNCHD_LABEL!,
         programArguments,
         workingDirectory,
-        environment: { ...environment, AUROTRONE_SQLITE_LIBRARY: sqliteLibrary },
+        environment: { ...environment, MAX_SQLITE_LIBRARY: sqliteLibrary },
         stdoutPath: "/dev/null",
         stderrPath: "/dev/null",
       }),
@@ -327,12 +327,12 @@ it.runIf(process.platform === "darwin").each(["service", "shell"] as const)(
     });
     await writeCommand(programArguments);
     vi.spyOn(supervision, "resolveGatewayServiceMutationError").mockReturnValue(null);
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", undefined);
+    vi.stubEnv("MAX_GATEWAY_PORT", undefined);
     let stagedNode: string | undefined;
     let enabled = false;
     vi.spyOn(launchdExec, "execLaunchctl").mockImplementation(async ([command]) => {
       if (command === "print-disabled") {
-        const stdout = `"${env.AUROTRONE_LAUNCHD_LABEL}" => ${enabled ? "enabled" : "disabled"}`;
+        const stdout = `"${env.MAX_LAUNCHD_LABEL}" => ${enabled ? "enabled" : "disabled"}`;
         return { code: 0, stdout, stderr: "", termination: "exit" };
       }
       if (command === "enable" || command === "disable") {
@@ -363,7 +363,7 @@ it.runIf(process.platform === "darwin").each(["service", "shell"] as const)(
       expect(output).toHaveBeenLastCalledWith(
         expect.objectContaining({
           ok: false,
-          error: expect.stringContaining("cannot run Aurotrone"),
+          error: expect.stringContaining("cannot run Max"),
         }),
       );
     }
@@ -411,7 +411,7 @@ it.runIf(process.platform === "darwin")(
     await writeCommand([resolveTestNodeExecPath(), direct, "gateway"]);
     const checkout = path.join(stateDir, "checkout");
     await fs.mkdir(checkout);
-    const slot = path.join(prefix, "aurotrone");
+    const slot = path.join(prefix, "max");
     await fs.unlink(slot);
     await fs.symlink(checkout, slot);
     const install = vi.spyOn(launchdInstall, "installLaunchAgent").mockResolvedValue({ plistPath });
@@ -559,14 +559,14 @@ it.runIf(process.platform === "darwin").each([
       await expect(force()).resolves.toBe(true);
       expect(probe).toHaveBeenCalledWith(
         stable,
-        expect.objectContaining({ AUROTRONE_SQLITE_LIBRARY: library }),
+        expect.objectContaining({ MAX_SQLITE_LIBRARY: library }),
       );
     } else {
-      vi.stubEnv("AUROTRONE_SQLITE_LIBRARY", library);
+      vi.stubEnv("MAX_SQLITE_LIBRARY", library);
       const stage = () => stageGatewayBunLaunchAgent({ env, runtimePath: stable });
       vi.spyOn(runtimePaths, "resolvePinnedDaemonRuntimePath").mockImplementation(
         async (runtime, _, serviceEnv) => {
-          if (serviceEnv.AUROTRONE_SQLITE_LIBRARY !== library) {
+          if (serviceEnv.MAX_SQLITE_LIBRARY !== library) {
             throw new Error("Unsupported saved SQLite library");
           }
           return runtime;
@@ -597,7 +597,7 @@ it.runIf(process.platform === "darwin").each([
     const saved = await readLaunchAgentProgramArgumentsFromFile(plistPath);
     expect(saved?.programArguments).toEqual(args(stable, launcher));
     if (entry !== "forced direct") {
-      expect(saved?.environment?.AUROTRONE_SQLITE_LIBRARY).toBe(library);
+      expect(saved?.environment?.MAX_SQLITE_LIBRARY).toBe(library);
     }
     expect(readDaemonRuntimePin(savedScope, saved).pin).toEqual({ runtime: "bun", path: stable });
   },
@@ -615,7 +615,7 @@ it("opens no store when publishing for an already-converted service", async () =
     .mockRejectedValue(new Error("Unexpected worker store open during publication"));
   await expect(publishAppRelease(env)).resolves.toMatchObject({ phase: "pending" });
   expect(mocks.check).toHaveBeenCalledExactlyOnceWith(
-    path.join(prefix, "releases", "new-build", "aurotrone"),
+    path.join(prefix, "releases", "new-build", "max"),
     process.execPath,
     env,
     45 * 60_000,

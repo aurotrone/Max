@@ -1,5 +1,5 @@
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import type { SessionParticipantProjection } from "./session-membership-facts.types.js";
 
 type ParticipantRead = (
@@ -25,7 +25,7 @@ export function readPreparedSessionParticipants(
   if (!preparedRead || database.isTransaction) {
     return undefined;
   }
-  const identity = findAurotroneAgentDatabaseIdentity({ db: database })?.identity;
+  const identity = findMaxAgentDatabaseIdentity({ db: database })?.identity;
   if (identity === undefined) {
     return undefined;
   }

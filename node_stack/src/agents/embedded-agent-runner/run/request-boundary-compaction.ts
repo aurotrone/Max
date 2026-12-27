@@ -1,8 +1,8 @@
-import { hasMutableModelPayloadHook } from "@aurotrone/ai/internal/model-request-body";
-import { isToolChoiceCacheNeutral, resolveCompactionThreshold } from "@aurotrone/ai/internal/shared";
-import { resolveCompletionTokenReservation } from "@aurotrone/ai/transports";
-import { hasRuntimeContextMarker, type Context, type Model } from "@aurotrone/llm-core";
-import { estimateStringTokenPressure } from "@aurotrone/normalization-core/cjk-chars";
+import { hasMutableModelPayloadHook } from "@max/ai/internal/model-request-body";
+import { isToolChoiceCacheNeutral, resolveCompactionThreshold } from "@max/ai/internal/shared";
+import { resolveCompletionTokenReservation } from "@max/ai/transports";
+import { hasRuntimeContextMarker, type Context, type Model } from "@max/llm-core";
+import { estimateStringTokenPressure } from "@max/normalization-core/cjk-chars";
 import { consumeAgentCoreStream } from "../../../../packages/agent-core/src/runtime-deps.js";
 import { captureSessionModelContextView } from "../../../config/sessions/session-model-context-view.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../../../config/sessions/transcript-write-context-store.js";
@@ -336,8 +336,8 @@ export function createRequestBoundaryCompaction(params: {
         assembledView?.isCurrent(manager, (id) => {
           const entry = manager[sessionManagerReadTranscriptEntry](id);
           return entry?.type === "custom" &&
-            (entry.customType === "aurotrone.system-prompt" ||
-              entry.customType === "aurotrone.cache-ttl")
+            (entry.customType === "max.system-prompt" ||
+              entry.customType === "max.cache-ttl")
             ? entry.parentId
             : undefined;
         });

@@ -32,14 +32,14 @@ type AgentHarnessPreparedEnvironment = Readonly<{
 
 type AgentHarnessToolSurfaceOptions = Omit<
   NonNullable<
-    Parameters<(typeof import("../agent-tools.js"))["createAurotroneCodingToolsAsync"]>[0]
+    Parameters<(typeof import("../agent-tools.js"))["createMaxCodingToolsAsync"]>[0]
   >,
   "operationalRunInstance"
 >;
 
 type AgentHarnessModelExecutionBinder = (
   model:
-    | (import("@aurotrone/model-catalog-core/model-catalog-refs").ProviderModelRef & {
+    | (import("@max/model-catalog-core/model-catalog-refs").ProviderModelRef & {
         cyberAccessProgram?: import("../../../packages/gateway-protocol/src/schema/sessions-row.js").CyberAccessProgram;
       })
     | undefined,

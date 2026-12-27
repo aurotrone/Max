@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId, Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   onInternalDiagnosticEvent,
@@ -14,7 +14,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import * as logging from "../../logging/logger.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type {
   SqliteSessionArtifactPreparationDiagnostics,
   SqliteSessionReclamationDiagnostics,
@@ -52,8 +52,8 @@ function writer(env: NodeJS.ProcessEnv, agentId = "main") {
 }
 
 async function withFileLog(run: (env: NodeJS.ProcessEnv) => Promise<void>) {
-  return withAurotroneTestState(
-    { scenario: "minimal", env: { AUROTRONE_TEST_FILE_LOG: "1" } },
+  return withMaxTestState(
+    { scenario: "minimal", env: { MAX_TEST_FILE_LOG: "1" } },
     async (state) => {
       const logPath = state.path("sqlite-write.log");
       logging.setLoggerOverride({ level: "warn", file: logPath });
@@ -75,15 +75,15 @@ async function withFileLog(run: (env: NodeJS.ProcessEnv) => Promise<void>) {
 test.each([undefined, "agent:main:dashboard:incognito-root"])(
   "keeps an explicit incognito root outside the ambient root (key: %s)",
   async (sessionKey) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const root = state.path("captured-root");
-      const storePath = path.join(root, "agents/main/agent/incognito-aurotrone-agent.sqlite");
+      const storePath = path.join(root, "agents/main/agent/incognito-max-agent.sqlite");
       const scope = { agentId: "main", storePath, sessionKey, sessionId: "captured-session" };
       const resolved = resolveSqliteReadScope(scope);
       expect(resolved).toMatchObject({
         agentId: "main",
         path: storePath,
-        env: { AUROTRONE_STATE_DIR: root },
+        env: { MAX_STATE_DIR: root },
       });
       expect(await prepareSqliteTranscriptReadScope(scope)).toMatchObject(resolved);
       expect(() => resolveSqliteReadScope({ ...scope, env: state.env })).toThrow(
@@ -264,11 +264,11 @@ test.each(["ok", "error"] as const)(
 );
 
 test("captures fast writer failure without error payloads or identities", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     let clock = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
     const events: unknown[] = [];
-    const diagnostics = channel("aurotrone.session.write");
+    const diagnostics = channel("max.session.write");
     const collect = (event: unknown) => events.push(event);
     const result = { payload: "synthetic-private-writer-result" };
     const failure = new Error("synthetic-private-writer-error");
@@ -293,7 +293,7 @@ test("captures fast writer failure without error payloads or identities", async 
         },
       ]);
       expect(JSON.stringify(events)).not.toContain("synthetic-private");
-      expect(JSON.stringify(events)).not.toContain(state.env.AUROTRONE_STATE_DIR);
+      expect(JSON.stringify(events)).not.toContain(state.env.MAX_STATE_DIR);
     } finally {
       diagnostics.unsubscribe(collect);
     }
@@ -303,7 +303,7 @@ test("captures fast writer failure without error payloads or identities", async 
 });
 
 test("slow writer failure separates waiting and execution", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     let clock = 0;
     const wallStart = Date.now();
     vi.spyOn(performance, "now").mockImplementation(() => clock);

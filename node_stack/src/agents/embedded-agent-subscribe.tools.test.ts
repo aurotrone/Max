@@ -172,7 +172,7 @@ describe("tool errors", () => {
       capabilities: ["screenRecording"],
       state: "restart-required",
     };
-    const cause = Object.assign(new Error("Restart Aurotrone"), { details: { permissionMissing } });
+    const cause = Object.assign(new Error("Restart Max"), { details: { permissionMissing } });
     const result = buildToolLifecycleErrorResult(new Error("Screenshot unavailable", { cause }));
     expect(result.details.permissionMissing).toEqual(permissionMissing);
   });
@@ -224,8 +224,8 @@ describe("extractToolResultText", () => {
 
   it("normalizes top-level CLI result arrays and objects", () => {
     expectText([
-      { type: "web_search_result", title: "Aurotrone", url: "https://example.com" },
-    ]).toContain('"title":"Aurotrone"');
+      { type: "web_search_result", title: "Max", url: "https://example.com" },
+    ]).toContain('"title":"Max"');
     expectText([{ type: "text", text: "hello" }]).toBe("hello");
     expectText({ type: "web_search_tool_result_error", error_code: "unavailable" }).toContain(
       '"error_code":"unavailable"',

@@ -1,5 +1,5 @@
 import { channel } from "node:diagnostics_channel";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { getPreparedModelCatalogWorkerPoolSnapshot } from "../../agents/prepared-model-catalog-worker.js";
 import { registerPreparedModelRuntimePublicationListener } from "../../agents/prepared-model-runtime.publication-events.js";
@@ -41,7 +41,7 @@ export async function waitForCatalogPublication<T>(params: {
 
 export function observeCatalogWorkerTasks() {
   let completedTasks = 0;
-  const tasks = channel("aurotrone.worker.task");
+  const tasks = channel("max.worker.task");
   const record = (message: unknown) => {
     if (
       isRecord(message) &&

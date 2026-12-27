@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createSubagentRunRecord } from "../../agents/subagent-test-fixtures.test-helpers.js";
 import { isClaimedByLiveRequesterTurn } from "../../agents/subagents/registry/subagent-requester-turn-liveness.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getAgentRunLifecycleGeneration } from "../../infra/agent-run-registry.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { registerChatAbortController } from "../chat-abort.js";
 import { prepareAgentSession } from "../server-methods/agent-session-prepare.js";
 import { prepareAgentRequestPreflight } from "./agent-request-preflight.js";
@@ -27,7 +27,7 @@ it.each([
 ] as const)(
   "keeps requester custody through $layout storage and $admission admission",
   ({ layout, admission }) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "beta";
       const sessionKey = "agent:beta:requester";
       const sessionId = "native-requester-session";
@@ -38,9 +38,9 @@ it.each([
           : path.join(state.sessionsDir(agentId), "sessions.json");
       const physicalStore =
         layout === "custom"
-          ? state.path("custom", "aurotrone-agent.beta.sqlite")
-          : state.statePath("agents", agentId, "agent", "aurotrone-agent.sqlite");
-      const cfg: AurotroneConfig = {
+          ? state.path("custom", "max-agent.beta.sqlite")
+          : state.statePath("agents", agentId, "agent", "max-agent.sqlite");
+      const cfg: MaxConfig = {
         agents: { entries: { alpha: {}, beta: {} } },
         ...(layout === "custom" && { session: { store: logicalStore } }),
       };

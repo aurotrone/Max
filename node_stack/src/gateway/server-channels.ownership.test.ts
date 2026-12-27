@@ -5,21 +5,21 @@ import type { ChannelGatewayContext } from "../channels/plugins/types.adapters.j
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { applyLegacyDoctorMigrations } from "../commands/doctor/shared/legacy-config-compat.js";
 import { coerceConfig } from "../config/io.read-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import { resolveAgentRoute } from "../routing/resolve-route.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { startChannelHealthMonitor } from "./channel-health-monitor.js";
 import { channelReadyPatch } from "./channel-status-patches.js";
 import type { ChannelManager } from "./server-channels.js";
 import { createTestChannelManager, waitForAbort } from "./server-channels.test-support.js";
 
-async function start(cfg: AurotroneConfig) {
-  const state = await createAurotroneTestState({ label: "channel-ownership" });
+async function start(cfg: MaxConfig) {
+  const state = await createMaxTestState({ label: "channel-ownership" });
   const previousRegistry = getActivePluginRegistry();
   const registry = createEmptyPluginRegistry();
   let manager: ChannelManager | undefined;
@@ -51,7 +51,7 @@ async function start(cfg: AurotroneConfig) {
   setActivePluginRegistry(registry);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   await state.writeConfig(cfg);
-  const runtimeConfig = JSON.parse(await readFile(state.configPath, "utf8")) as AurotroneConfig;
+  const runtimeConfig = JSON.parse(await readFile(state.configPath, "utf8")) as MaxConfig;
   manager = createTestChannelManager({
     getRuntimeConfig: () => runtimeConfig,
     getPluginRegistry: () => registry,
@@ -115,7 +115,7 @@ it.each([
         surface: "configRepair",
       }),
     });
-    const { manager, started } = await start(repaired.next as AurotroneConfig);
+    const { manager, started } = await start(repaired.next as MaxConfig);
     expect(manager.getRuntimeSnapshot().channelAccounts.discord?.default).toMatchObject({
       running: true,
       connected: true,

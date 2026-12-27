@@ -7,7 +7,7 @@ import {
 } from "./channel-config-metadata.js";
 import { resolveChannelSchemaSelection } from "./channel-schema-selection.js";
 import { getRuntimeConfig, readConfigFileSnapshot } from "./config.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./config.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./config.js";
 import { resolveConfigWidePluginManifestRegistry } from "./io.plugin-metadata.js";
 import {
   buildConfigRedactionHints,
@@ -17,12 +17,12 @@ import {
 
 export function buildRuntimeConfigSchemaFromRegistry(
   registry: PluginManifestRegistry,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ConfigSchemaResponse {
   return buildConfigSchemaCore(collectRuntimeSchemaMetadata(registry, config));
 }
 
-function collectRuntimeSchemaMetadata(registry: PluginManifestRegistry, config: AurotroneConfig) {
+function collectRuntimeSchemaMetadata(registry: PluginManifestRegistry, config: MaxConfig) {
   return {
     plugins: collectPluginSchemaMetadataCore(registry),
     channels: collectChannelSchemaMetadataCore(
@@ -33,7 +33,7 @@ function collectRuntimeSchemaMetadata(registry: PluginManifestRegistry, config: 
 }
 
 let gatewaySchemaCache: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginRegistryVersion: number;
   metadata: ReturnType<typeof collectRuntimeSchemaMetadata>;
   response?: ConfigSchemaResponse;
@@ -44,7 +44,7 @@ export function invalidateGatewayRuntimeConfigSchema(): void {
   gatewaySchemaCache = null;
 }
 
-function loadGatewaySchemaMetadata(config: AurotroneConfig) {
+function loadGatewaySchemaMetadata(config: MaxConfig) {
   const pluginRegistryVersion = getActivePluginRegistryVersion();
   if (
     gatewaySchemaCache?.config === config &&
@@ -86,7 +86,7 @@ export async function readBestEffortRuntimeConfigSchema(prepared?: {
       resolveConfigWidePluginManifestRegistry({ config, env: process.env });
     return buildRuntimeConfigSchemaFromRegistry(registry, config);
   }
-  const config: AurotroneConfig = { agents: { entries: { main: {} } }, plugins: { enabled: true } };
+  const config: MaxConfig = { agents: { entries: { main: {} } }, plugins: { enabled: true } };
   const registry = snapshot.issues.some((issue) => issue.errorCode === "CONFIG_SOURCE_INVALID")
     ? (await import("../plugins/manifest-registry-build.js")).loadBundledPluginManifestRegistry()
     : resolveConfigWidePluginManifestRegistry({ config, env: process.env });

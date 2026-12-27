@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type CodexThreadItem } from "./protocol.js";
 
 export function readCodexWebSearchResults(

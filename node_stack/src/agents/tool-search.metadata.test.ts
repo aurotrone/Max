@@ -1,5 +1,5 @@
-import * as normalization from "@aurotrone/normalization-core";
-import { expectDefined } from "@aurotrone/normalization-core";
+import * as normalization from "@max/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { mcpTool, pluginTool, resultText as modelText } from "./code-mode.test-support.js";
 import { boundToolResult } from "./embedded-agent-runner/tool-result-bound.js";

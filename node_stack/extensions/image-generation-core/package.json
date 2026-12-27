@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/image-generation-core",
+  "name": "@max/image-generation-core",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone image generation runtime package",
+  "description": "Max image generation runtime package",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   }
 }

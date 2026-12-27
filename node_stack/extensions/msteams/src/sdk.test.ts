@@ -1,5 +1,5 @@
 import type { ClientOptions, RequestContext } from "@microsoft/teams.common";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startMSTeamsQaBotFrameworkServer } from "./qa/bot-framework-server.js";
 import { sendMSTeamsActivityWithReference } from "./sdk-proactive.js";
@@ -19,7 +19,7 @@ function federatedCredentials(
   return { type: "federated", appId: "test-app-id", tenantId: "test-tenant", ...options };
 }
 
-const privateQaRuntimeSymbol = Symbol.for("aurotrone.msteams.privateQaRuntime");
+const privateQaRuntimeSymbol = Symbol.for("max.msteams.privateQaRuntime");
 const privateQaBotToken = [
   Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url"),
   Buffer.from(JSON.stringify({ appid: "test-app-id", tid: "test-tenant" })).toString("base64url"),
@@ -32,8 +32,8 @@ const { readSecretFile } = vi.hoisted(() => ({
     .mockResolvedValue("-----BEGIN RSA PRIVATE KEY-----\nfake-key\n-----END RSA PRIVATE KEY-----"),
 }));
 
-vi.mock("aurotrone/plugin-sdk/secret-file", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/secret-file")>();
+vi.mock("max/plugin-sdk/secret-file", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/secret-file")>();
   return {
     ...actual,
     readSecretFile,
@@ -89,7 +89,7 @@ describe("createMSTeamsApp", () => {
   });
 
   it("passes the complete private QA bootstrap into the SDK App", async () => {
-    vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
+    vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
     vi.stubEnv("CLIENT_SECRET", "ambient-private-qa-secret");
     (
       globalThis as typeof globalThis & {
@@ -145,7 +145,7 @@ describe("createMSTeamsApp", () => {
       revokeAt: "accepted",
     },
   ] as const)("$name", async ({ revokeAt }) => {
-    vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
+    vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
     vi.stubEnv("CLIENT_SECRET", "ambient-private-qa-secret");
     const tokenStarted = createDeferred<void>();
     const releaseToken = createDeferred<void>();
@@ -194,7 +194,7 @@ describe("createMSTeamsApp", () => {
         app,
         {
           serviceUrl: "https://smba.trafficmanager.net/qa",
-          agent: { id: "test-app-id", name: "Aurotrone QA", role: "bot" },
+          agent: { id: "test-app-id", name: "Max QA", role: "bot" },
           user: { id: "qa-driver" },
           conversation: {
             id: "19:qa-primary@thread.tacv2",
@@ -322,13 +322,13 @@ describe("createMSTeamsApp", () => {
     );
   });
 
-  it("preserves both Teams SDK and Aurotrone User-Agent fragments", async () => {
+  it("preserves both Teams SDK and Max User-Agent fragments", async () => {
     const app = await createMSTeamsApp(secretCredentials);
     const headers = (
       app as unknown as { client?: { options?: { headers?: Record<string, string> } } }
     ).client?.options?.headers;
 
-    expect(headers?.["User-Agent"]).toMatch(/^teams\.ts\[apps\]\/\S+ Aurotrone\/\S+$/);
+    expect(headers?.["User-Agent"]).toMatch(/^teams\.ts\[apps\]\/\S+ Max\/\S+$/);
   });
 
   it("bounds Teams SDK API requests", async () => {

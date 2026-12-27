@@ -1,7 +1,7 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import { mergeReefRejectionNotice } from "./trust-store-format.js";
 import type { InboxEntry, ReefDeliveryRejection, ReefRejectionNoticeState } from "./types.js";
 

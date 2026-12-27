@@ -60,7 +60,7 @@ suite.define(() => {
       await gateway.waitForRequest("sessions.dispatch");
       await waitForCommittedChatRoute(page);
       const artifacts =
-        process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+        process.env.MAX_CAPTURE_UI_PROOF === "1"
           ? createControlUiE2eArtifactDir(`cloud-first-send-${outcome}`)
           : undefined;
       const capture = async (name: string) => {

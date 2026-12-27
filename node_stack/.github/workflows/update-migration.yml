@@ -40,7 +40,7 @@ concurrency:
 jobs:
   update_migration:
     name: Update migration matrix
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     uses: ./.github/workflows/package-acceptance.yml
     with:
       workflow_ref: ${{ inputs.workflow_ref || 'main' }}

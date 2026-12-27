@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveAgentConfig } from "../agents/agent-scope-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -19,7 +19,7 @@ import { SILENT_REPLY_TOKEN } from "./tokens.js";
 export type { GroupThreadTurn } from "./group-thread-context.js";
 
 const activeThreads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.groupThreadRuns"),
+  Symbol.for("max.groupThreadRuns"),
   () => new Set<string>(),
 );
 const log = createSubsystemLogger("group-threads");
@@ -29,7 +29,7 @@ const MAX_DIGEST_CHARS = 16_000;
 type RoundReply = GroupThreadParticipant & { text: string; replied: boolean };
 
 export async function runGroupThread<T>(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   group: ResolvedGroupThreadConfig;
   channel: string;
   accountId?: string;

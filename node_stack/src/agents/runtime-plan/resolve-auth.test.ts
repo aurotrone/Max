@@ -1,4 +1,4 @@
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { aroundEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
@@ -106,7 +106,7 @@ describe("resolvePreparedRuntimeModelAuth", () => {
   );
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_TEST_MISSING_PREPARED_AUTH", "");
+    vi.stubEnv("MAX_TEST_MISSING_PREPARED_AUTH", "");
   });
 
   it("removes profile and selection state after a Platform key is resolved", () => {
@@ -207,7 +207,7 @@ describe("resolvePreparedRuntimeModelAuth", () => {
         keyRef: {
           source: "env",
           provider: "default",
-          id: "AUROTRONE_TEST_MISSING_PREPARED_AUTH",
+          id: "MAX_TEST_MISSING_PREPARED_AUTH",
         },
       },
       [backupId]: apiKey("backup-key"),

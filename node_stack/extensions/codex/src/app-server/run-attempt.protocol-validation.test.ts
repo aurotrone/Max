@@ -1,13 +1,13 @@
 import { symlink } from "node:fs/promises";
 import path from "node:path";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   loadUserTurnTranscriptRecorderFactoryForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "max/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "max/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { CODEX_TURN_START_TEXT_INPUT_MAX_CHARS } from "./context-engine-projection.js";
@@ -88,10 +88,10 @@ it("forks a sender-attributed turn through a database alias using exact submitte
     const sentText = sentInput
       .flatMap((item) => (item.type === "text" ? [item.text] : []))
       .join("\n");
-    expect(sentText).toContain('[Aurotrone conversation info: sender={"id":"profile-fork-test"');
+    expect(sentText).toContain('[Max conversation info: sender={"id":"profile-fork-test"');
     expect(sentText).toContain(params.prompt);
     await vi.waitFor(() => {
-      expect(recorder.getPersistedMessage?.()?.["__aurotrone"]?.mirrorIdentity).toBe(
+      expect(recorder.getPersistedMessage?.()?.["__max"]?.mirrorIdentity).toBe(
         "turn-1:prompt",
       );
     });

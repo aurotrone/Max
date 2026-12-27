@@ -1,16 +1,16 @@
 import type { messagingApi } from "@line/bot-sdk";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   fetchWithTimeout,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithRuntimeDispatcherOrMockedGlobal } from "aurotrone/plugin-sdk/runtime-fetch";
-import { asSafeIntegerInRange, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-http";
+import { fetchWithRuntimeDispatcherOrMockedGlobal } from "max/plugin-sdk/runtime-fetch";
+import { asSafeIntegerInRange, isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { runChannelProbe } from "max/plugin-sdk/text-utility-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { resolveLineChannelAccessToken } from "./channel-access-token.js";
 import type { LineMessageQuota, LineProbeResult, LineProbeWebhookState } from "./types.js";
@@ -91,7 +91,7 @@ async function readLineWebhookState(
 }
 
 export async function readLineAccountMessageQuota(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): Promise<LineMessageQuota | undefined> {
   try {

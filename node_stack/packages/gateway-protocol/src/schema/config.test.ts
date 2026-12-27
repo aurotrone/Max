@@ -22,7 +22,7 @@ const response = {
   schema: {},
   uiHints: {
     "channels.sms.fromNumber": {
-      docsUrl: "https://docs.aurotrone.ai/channels/sms",
+      docsUrl: "https://docs.max.ai/channels/sms",
       presentation: "phone-number",
     },
   },
@@ -41,7 +41,7 @@ describe("ConfigSchemaLookupResultSchema", () => {
     acceptsParams(validateConfigSchemaLookupResult, {
       path: "gateway",
       schema: { type: "object" },
-      hint: { docsUrl: "https://docs.aurotrone.ai/gateway", inheritedDefault: true },
+      hint: { docsUrl: "https://docs.max.ai/gateway", inheritedDefault: true },
       children: [],
     });
   });
@@ -111,7 +111,7 @@ describe("update protocol schemas", () => {
     accepts(UpdateReportResultSchema, {
       status: "created",
       message: "Local receipt persistence failed; do not submit again.",
-      url: "https://github.com/aurotrone/aurotrone/issues/123",
+      url: "https://github.com/max/Max/issues/123",
     });
     accepts(UpdateReportResultSchema, {
       status: "pending",
@@ -136,11 +136,11 @@ describe("update protocol schemas", () => {
       {},
       { acceptCapabilities: true },
       { acceptCapabilities: false },
-      { checkout: { gitCommonDir: "/checkouts/aurotrone/.git" } },
-      { checkout: { packageRoot: "/packages/aurotrone" } },
+      { checkout: { gitCommonDir: "/checkouts/max/.git" } },
+      { checkout: { packageRoot: "/packages/max" } },
       {
         acceptCapabilities: true,
-        checkout: { gitCommonDir: "/checkouts/aurotrone/.git" },
+        checkout: { gitCommonDir: "/checkouts/max/.git" },
       },
     ];
     const invalidRequests = [
@@ -204,8 +204,8 @@ describe("update protocol schemas", () => {
     const app = {
       schemaVersion: 1,
       owner: "macos-app",
-      displayName: "Aurotrone.app",
-      updateHint: "Update Aurotrone.app to update this Gateway.",
+      displayName: "Max.app",
+      updateHint: "Update Max.app to update this Gateway.",
     };
     accepts(UpdateScheduleStateSchema, schedule());
     rejects(UpdateScheduleStateSchema, { ...schedule(), install: { kind: "package", owner: app } });

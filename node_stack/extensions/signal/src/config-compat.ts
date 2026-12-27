@@ -1,7 +1,7 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
-import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-resolution";
+import type { ChannelDoctorConfigMutation } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccountKey } from "./account-selection.js";
 import type { SignalTransportConfig } from "./account-types.js";
 import {
@@ -23,15 +23,15 @@ import {
 } from "./transport-url.js";
 
 const PENDING_LEGACY_TRANSPORT_WARNING =
-  "- channels.signal: legacy auto transport is ambiguous while its endpoint is unavailable; bring the endpoint online and rerun aurotrone doctor --fix, or replace the retired fields with an explicit account-owned transport in aurotrone.json.";
+  "- channels.signal: legacy auto transport is ambiguous while its endpoint is unavailable; bring the endpoint online and rerun max doctor --fix, or replace the retired fields with an explicit account-owned transport in max.json.";
 const PENDING_LEGACY_INVALID_URL_WARNING =
-  "- channels.signal: legacy httpUrl is invalid; keep the current config, correct httpUrl, then run aurotrone doctor --fix.";
+  "- channels.signal: legacy httpUrl is invalid; keep the current config, correct httpUrl, then run max doctor --fix.";
 const PENDING_LEGACY_INVALID_HOST_WARNING =
-  "- channels.signal: legacy httpHost is invalid; keep the current config, correct httpHost, then run aurotrone doctor --fix.";
+  "- channels.signal: legacy httpHost is invalid; keep the current config, correct httpHost, then run max doctor --fix.";
 const PENDING_LEGACY_INVALID_PORT_WARNING =
-  "- channels.signal: legacy httpPort must be an integer between 1 and 65535; correct httpPort, then run aurotrone doctor --fix.";
+  "- channels.signal: legacy httpPort must be an integer between 1 and 65535; correct httpPort, then run max doctor --fix.";
 const PENDING_LEGACY_CONTAINER_ACCOUNT_WARNING =
-  "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun aurotrone doctor --fix.";
+  "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun max doctor --fix.";
 
 type DetectTransport = (params: {
   url: string;
@@ -316,9 +316,9 @@ function shouldMaterializeTransport(entries: Record<string, unknown>[], index: n
 }
 
 export function clearLegacySignalTransportFieldsForAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
-}): AurotroneConfig {
+}): MaxConfig {
   const next = structuredClone(params.cfg);
   const signal = next.channels?.signal as unknown;
   if (!isRecord(signal)) {
@@ -347,7 +347,7 @@ export function clearLegacySignalTransportFieldsForAccount(params: {
   return next;
 }
 
-function hasContainerTransportWithoutEffectiveAccount(cfg: AurotroneConfig): boolean {
+function hasContainerTransportWithoutEffectiveAccount(cfg: MaxConfig): boolean {
   const signal = cfg.channels?.signal as unknown;
   if (!isRecord(signal)) {
     return false;
@@ -394,13 +394,13 @@ function hasContainerTransportWithoutEffectiveAccount(cfg: AurotroneConfig): boo
 }
 
 function pendingSignalTransportMigration(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   warning: string,
 ): ChannelDoctorConfigMutation {
   return { config: cfg, changes: [], warnings: [warning] };
 }
 
-function prepareLegacySignalTransportMigration(cfg: AurotroneConfig):
+function prepareLegacySignalTransportMigration(cfg: MaxConfig):
   | ChannelDoctorConfigMutation
   | {
       signal: Record<string, unknown>;
@@ -432,7 +432,7 @@ function prepareLegacySignalTransportMigration(cfg: AurotroneConfig):
   ) {
     return pendingSignalTransportMigration(
       cfg,
-      "- channels.signal: invalid transport.socketPath configuration; correct the socket path and remove conflicting HTTP or receiveMode on-start options, then run aurotrone doctor --fix.",
+      "- channels.signal: invalid transport.socketPath configuration; correct the socket path and remove conflicting HTTP or receiveMode on-start options, then run max doctor --fix.",
     );
   }
   const migrationEntries = entries.filter((_, index) => shouldMaterializeTransport(entries, index));
@@ -455,7 +455,7 @@ function prepareLegacySignalTransportMigration(cfg: AurotroneConfig):
 }
 
 function finishLegacySignalTransportMigration(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   entries: Record<string, unknown>[],
   resolvedTransports: Array<SignalTransportConfig | undefined>,
 ): ChannelDoctorConfigMutation {
@@ -568,7 +568,7 @@ function finishLegacySignalTransportMigration(
 }
 
 export async function migrateLegacySignalTransportConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   detect?: DetectTransport;
 }): Promise<ChannelDoctorConfigMutation> {
   const prepared = prepareLegacySignalTransportMigration(params.cfg);
@@ -614,7 +614,7 @@ export async function migrateLegacySignalTransportConfig(params: {
 }
 
 export function migrateLegacySignalTransportConfigSync(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ChannelDoctorConfigMutation {
   const prepared = prepareLegacySignalTransportMigration(cfg);
   if ("config" in prepared) {

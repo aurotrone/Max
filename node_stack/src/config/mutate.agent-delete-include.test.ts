@@ -8,7 +8,7 @@ import { replaceConfigFile } from "./mutate.js";
 import { resetConfigRuntimeState } from "./runtime-snapshot.js";
 
 describe("agent deletion through a whole-map entries include", () => {
-  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-agent-delete-include-" });
+  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-agent-delete-include-" });
 
   beforeAll(async () => {
     await suiteRootTracker.setup();
@@ -24,8 +24,8 @@ describe("agent deletion through a whole-map entries include", () => {
 
   it("removes the entry from the include and leaves the root config unchanged", async () => {
     const home = await suiteRootTracker.make("whole-map-entries-delete");
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-    const entriesPath = path.join(home, ".aurotrone", "entries.json5");
+    const configPath = path.join(home, ".max", "max.json");
+    const entriesPath = path.join(home, ".max", "entries.json5");
     await fs.mkdir(path.dirname(configPath), { recursive: true });
     const rootRaw = JSON.stringify({
       agents: { ownership: "explicit", entries: { $include: "./entries.json5" } },
@@ -40,7 +40,7 @@ describe("agent deletion through a whole-map entries include", () => {
       }),
     );
     const configIO = createConfigIO({
-      env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath },
+      env: { ...process.env, MAX_CONFIG_PATH: configPath },
       observe: false,
       pluginValidation: "skip",
     });

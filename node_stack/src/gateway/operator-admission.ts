@@ -1,5 +1,5 @@
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { ErrorCodes } from "../../packages/gateway-protocol/src/gateway-error-codes.js";
 import type { ErrorShape } from "../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
@@ -25,7 +25,7 @@ import {
 } from "../auto-reply/command-owner-facts.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isAbortError } from "../infra/abort-signal.js";
 import {
   isPairedDeviceTokenIdentityCurrent,
@@ -64,17 +64,17 @@ import { gatewayPersonPrincipalAuthError, type ResolvedGatewayAuth } from "./aut
 import { prepareChannelOperatorAuthority } from "./channel-operator-authority.js";
 import type { CronAuthenticatedChannelRequester } from "./cron-creator-authority-grant.types.js";
 import {
-  isAurotroneIdBrowserDevice,
+  isMaxIdBrowserDevice,
   prepareDeviceTokenBindingLookup,
-} from "./aurotrone-id/device-token-binding.js";
+} from "./max-id/device-token-binding.js";
 import {
   browserChannelGuard,
-  isAurotroneIdScheduledPrincipalCurrent,
-  isAurotroneIdTunnelPrincipalCurrent,
-  readAurotroneIdTunnelPrincipal,
-  aurotroneIdSubjectRolePolicy,
-  prepareAurotroneIdTunnelPrincipalLookup,
-} from "./aurotrone-id/tunnel-principal.js";
+  isMaxIdScheduledPrincipalCurrent,
+  isMaxIdTunnelPrincipalCurrent,
+  readMaxIdTunnelPrincipal,
+  maxIdSubjectRolePolicy,
+  prepareMaxIdTunnelPrincipalLookup,
+} from "./max-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   resolvePreparedGatewayOperatorAccessAuthority,
@@ -190,14 +190,14 @@ type Facts = (
       kind: "recorded";
       snapshot: Pick<
         AdmittedRunOperatorAuthority,
-        "profileId" | "aurotroneIdPrincipal" | "scopes" | "gatewayAccessGrant"
+        "profileId" | "maxIdPrincipal" | "scopes" | "gatewayAccessGrant"
       > & { assignedRole: string | null; githubLogin?: string | null };
     }
   | { kind: "live"; authority: AdmittedRunOperatorAuthority }
   | { kind: "person"; snapshot: { profileId: string }; operation?: "activity-summary" }
 ) & { agentId?: string; originStartGrant?: AdmittedRunOperatorAuthority["originStartGrant"] };
 type PreparedOperatorAdmission = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   context: OperatorAdmissionContext;
   identity: PreparedUserProfileIdentity | undefined;
   paired: PairedDevice | null | undefined;
@@ -207,7 +207,7 @@ type PreparedOperatorAdmission = {
     | undefined;
   channel:
     | {
-        isCurrent: (config: AurotroneConfig) => boolean;
+        isCurrent: (config: MaxConfig) => boolean;
         identity?: UserChannelIdentity;
         operatorProfile: {
           profileId: string;
@@ -281,12 +281,12 @@ export async function prepareOperatorAdmission(
     const gateway = facts.kind === "gateway" ? facts.snapshot : undefined;
     const principal =
       facts.kind === "live"
-        ? facts.authority.aurotroneIdPrincipal
+        ? facts.authority.maxIdPrincipal
         : facts.kind === "recorded"
-          ? facts.snapshot.aurotroneIdPrincipal
-          : gateway?.aurotroneIdPrincipal;
+          ? facts.snapshot.maxIdPrincipal
+          : gateway?.maxIdPrincipal;
     if (principal && !browserChannelGuard(principal)) {
-      await prepareAurotroneIdTunnelPrincipalLookup().catch(() => {
+      await prepareMaxIdTunnelPrincipalLookup().catch(() => {
         throw new GatewayOperatorAccessUnavailableError();
       });
     }
@@ -297,7 +297,7 @@ export async function prepareOperatorAdmission(
         })
       : undefined;
     const browserPeerKey =
-      principal && gateway && paired && isAurotroneIdBrowserDevice(paired)
+      principal && gateway && paired && isMaxIdBrowserDevice(paired)
         ? await prepareDeviceTokenBindingLookup()
             .then((lookup) => lookup(paired.deviceId, "operator"))
             .catch(() => {
@@ -409,12 +409,12 @@ export type ChannelSenderFacts = Readonly<
   UserChannelIdentity & { authentication: "verified" | "asserted" }
 >;
 
-const isChannelOwner = (config: AurotroneConfig, sender: UserChannelIdentity) =>
+const isChannelOwner = (config: MaxConfig, sender: UserChannelIdentity) =>
   isConfiguredCommandOwner(config, { ...sender, channel: sender.channelId });
 
 export async function prepareChannelSenderAdmission(
   { authentication, ...principal }: ChannelSenderFacts,
-  getConfig: () => AurotroneConfig,
+  getConfig: () => MaxConfig,
 ) {
   const verified = authentication === "verified";
   const requester = verified ? await prepareUserChannelIdentityAuthority(principal) : undefined;
@@ -430,7 +430,7 @@ export async function prepareChannelSenderAdmission(
   };
 }
 
-export function decideChannelOwnerPrincipal(config: AurotroneConfig, sender: UserChannelIdentity) {
+export function decideChannelOwnerPrincipal(config: MaxConfig, sender: UserChannelIdentity) {
   return isChannelOwner(config, sender)
     ? {
         profileId: GATEWAY_OWNER_PROFILE_ID,
@@ -444,7 +444,7 @@ export function decideChannelOwnerPrincipal(config: AurotroneConfig, sender: Use
 }
 
 export const readIngressSenderAdmission = (
-  config: AurotroneConfig,
+  config: MaxConfig,
   opts: { messageChannel?: string; accountId?: string; senderId?: string | null },
 ) => ({
   grant: decideTurnGrant(
@@ -491,8 +491,8 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
   const snapshot = facts.kind === "live" ? facts.authority : facts.snapshot;
   const gateway = facts.kind === "gateway" ? facts.snapshot : undefined;
   const principal =
-    live?.aurotroneIdPrincipal ??
-    (facts.kind === "recorded" ? facts.snapshot.aurotroneIdPrincipal : gateway?.aurotroneIdPrincipal);
+    live?.maxIdPrincipal ??
+    (facts.kind === "recorded" ? facts.snapshot.maxIdPrincipal : gateway?.maxIdPrincipal);
   const device = gateway?.device ?? live?.device;
   const publicKey = paired && sha256Hex(paired.publicKey);
   const capturedSharedGeneration = gateway?.sharedGeneration ?? live?.sharedGeneration;
@@ -505,23 +505,23 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
       }
     }
     if (principal) {
-      if (config.gateway?.aurotroneId?.enabled === false) {
+      if (config.gateway?.maxId?.enabled === false) {
         throw new OperatorRefusalError("sign-in-ended");
       }
       try {
         if (
           !browserChannelGuard(principal) &&
-          readAurotroneIdTunnelPrincipal(principal.peerKey) === null
+          readMaxIdTunnelPrincipal(principal.peerKey) === null
         ) {
-          if (config.gateway?.aurotroneId?.enabled) {
+          if (config.gateway?.maxId?.enabled) {
             throw new GatewayOperatorAccessUnavailableError();
           }
           throw new OperatorRefusalError("sign-in-ended");
         }
         const current =
           facts.originStartGrant === "operator.cron"
-            ? isAurotroneIdScheduledPrincipalCurrent(principal)
-            : isAurotroneIdTunnelPrincipalCurrent(principal);
+            ? isMaxIdScheduledPrincipalCurrent(principal)
+            : isMaxIdTunnelPrincipalCurrent(principal);
         if (current === null) {
           throw new GatewayOperatorAccessUnavailableError();
         }
@@ -712,7 +712,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
           : resolvePreparedGatewayOperatorAccessAuthority(
               { ...profile, role: profile.assignedRole, isCurrent: () => true },
               config,
-              { aurotroneIdPrincipal: principal, grant: gateway ? gateway.grant : grant },
+              { maxIdPrincipal: principal, grant: gateway ? gateway.grant : grant },
             );
       access?.assertCurrent();
       if (access) {
@@ -721,7 +721,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
     }
     const role = structuredClone(
       profile
-        ? aurotroneIdSubjectRolePolicy(principal, () =>
+        ? maxIdSubjectRolePolicy(principal, () =>
             resolveOperatorRolePolicyForAssignment(
               profileId,
               profile.assignedRole,
@@ -765,7 +765,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
     const authority = createAdmittedRunOperatorAuthority({
       profileId,
       canonicalIdentity: identity ? { profileId } : null,
-      aurotroneIdPrincipal: principal,
+      maxIdPrincipal: principal,
       device:
         live?.device ??
         (device && paired && publicKey ? { deviceId: device.deviceId, key: publicKey } : undefined),
@@ -802,7 +802,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
       readCurrentRoleFacts: () => ({
         assignedRole: profile?.assignedRole ?? issuedFacts?.assignedRole ?? null,
         githubLogin: profile?.githubLogin ?? issuedFacts?.githubLogin ?? null,
-        aurotroneIdAccountIds: profile?.aurotroneIdAccountIds ?? issuedFacts?.aurotroneIdAccountIds,
+        maxIdAccountIds: profile?.maxIdAccountIds ?? issuedFacts?.maxIdAccountIds,
         policy: role,
       }),
     });
@@ -831,7 +831,7 @@ export function decideOperatorAdmission(facts: Facts, prepared: PreparedOperator
 }
 
 export async function admitScheduledRequesterGrant(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   requester:
     | { kind: "channel"; requester: CronAuthenticatedChannelRequester; profileId?: string }

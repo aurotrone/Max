@@ -3,8 +3,8 @@ import { once } from "node:events";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import type { GatewayClient } from "../src/gateway/client.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
@@ -19,9 +19,9 @@ import {
 } from "./helpers/gateway-restart-budget.js";
 import { startGatewayRestartProvider } from "./helpers/gateway-restart-provider.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 import { awaitGateBeforeSettlement, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "./helpers/temp-dir.js";
@@ -51,7 +51,7 @@ it.skipIf(process.platform !== "linux")(
     const beforeExit = <T>(pending: Promise<T>, closed: Promise<unknown>, message: string) =>
       withinTest(awaitGateBeforeSettlement(pending, closed, message), signal);
     const provider = await startGatewayRestartProvider(signal);
-    let instance: AurotroneTestInstance | undefined;
+    let instance: MaxTestInstance | undefined;
     let client: GatewayClient | undefined;
     let nativeDeadline: NodeJS.Timeout | undefined;
     await runQaGatewayFixture(
@@ -77,7 +77,7 @@ it.skipIf(process.platform !== "linux")(
         );
         const model = buildMockOpenAiResponsesProvider(provider.baseUrl, "gpt-5.6-luna");
         const modelRef = `openai/${model.modelId}`;
-        instance = await createAurotroneTestInstance({
+        instance = await createMaxTestInstance({
           name: "restart-handoff",
           signal,
           startTimeoutMs: 120_000,
@@ -99,7 +99,7 @@ it.skipIf(process.platform !== "linux")(
                 model: { primary: modelRef },
                 models: {
                   [modelRef]: {
-                    agentRuntime: { id: "aurotrone" },
+                    agentRuntime: { id: "max" },
                     params: { transport: "sse", openaiWsWarmup: false },
                   },
                 },
@@ -110,7 +110,7 @@ it.skipIf(process.platform !== "linux")(
               providers: {
                 openai: {
                   ...model.config,
-                  agentRuntime: { id: "aurotrone" },
+                  agentRuntime: { id: "max" },
                   request: { allowPrivateNetwork: true },
                 },
               },
@@ -127,19 +127,19 @@ it.skipIf(process.platform !== "linux")(
             tools: { codeMode: false, exec: { host: "gateway", security: "full", ask: "off" } },
           },
           env: {
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
             VITEST: undefined,
             NODE_ENV: undefined,
             NODE_OPTIONS: undefined,
-            AUROTRONE_NO_RESPAWN: "1",
-            AUROTRONE_SKIP_PROVIDERS: undefined,
-            AUROTRONE_SKIP_CRON: undefined,
-            AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+            MAX_NO_RESPAWN: "1",
+            MAX_SKIP_PROVIDERS: undefined,
+            MAX_SKIP_CRON: undefined,
+            MAX_BUNDLED_PLUGINS_DIR: undefined,
+            MAX_DISABLE_BUNDLED_PLUGINS: undefined,
             OPENAI_API_KEY: "synthetic-restart-handoff",
-            AUROTRONE_SYSTEMD_UNIT: "restart-handoff.service",
+            MAX_SYSTEMD_UNIT: "restart-handoff.service",
             INVOCATION_ID: randomUUID().replaceAll("-", ""),
-            AUROTRONE_TEST_SUPERVISOR_STOP_MS: String(NATIVE_STOP_MS),
+            MAX_TEST_SUPERVISOR_STOP_MS: String(NATIVE_STOP_MS),
           },
         });
         await instance.startGateway();
@@ -211,7 +211,7 @@ it.skipIf(process.platform !== "linux")(
         const rows = journal(instance.logs()).filter(
           (row) => row.at >= signaledAt && row.at <= exitedAt,
         );
-        const agentPath = path.join(instance.state.agentDir(), "aurotrone-agent.sqlite");
+        const agentPath = path.join(instance.state.agentDir(), "max-agent.sqlite");
         const cleanReceipts = rows
           .filter(
             (row) => row.path === agentPath && row.message.includes("clean-close receipt: clean"),
@@ -233,7 +233,7 @@ it.skipIf(process.platform !== "linux")(
         const agentWal = `${agentPath}-wal`;
         expect(existsSync(agentWal) ? statSync(agentWal).size : 0).toBe(0);
         const shared = openNodeSqliteDatabase(
-          instance.state.statePath("state", "aurotrone.sqlite"),
+          instance.state.statePath("state", "max.sqlite"),
           { readOnly: true },
         );
         const agent = openNodeSqliteDatabase(agentPath, { readOnly: true });

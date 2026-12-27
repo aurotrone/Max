@@ -17,14 +17,14 @@ function runProxyInstallCa(args: string[], certDir: string) {
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_DEBUG_PROXY_CERT_DIR: certDir,
+      MAX_DEBUG_PROXY_CERT_DIR: certDir,
     },
   });
 }
 
 describe("scripts/proxy-install-ca.mts", () => {
   it("rejects unknown arguments before creating the debug proxy CA", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-proxy-install-ca-");
+    const root = makeTempDir(tempDirs, "max-proxy-install-ca-");
     const certDir = join(root, "certs");
     const result = runProxyInstallCa(["--print-onli"], certDir);
 
@@ -38,7 +38,7 @@ describe("scripts/proxy-install-ca.mts", () => {
   });
 
   it("prints usage without creating the debug proxy CA", () => {
-    const root = makeTempDir(tempDirs, "aurotrone-proxy-install-ca-");
+    const root = makeTempDir(tempDirs, "max-proxy-install-ca-");
     const certDir = join(root, "certs");
     const result = runProxyInstallCa(["--help"], certDir);
 

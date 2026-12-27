@@ -1,20 +1,20 @@
-import { getAgentWorkspaceAccess } from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { formatErrorMessage, readErrorName } from "aurotrone/plugin-sdk/error-runtime";
-import { classifyMemoryMultimodalPath } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { getAgentWorkspaceAccess } from "max/plugin-sdk/agent-workspace-runtime";
+import { formatErrorMessage, readErrorName } from "max/plugin-sdk/error-runtime";
+import { classifyMemoryMultimodalPath } from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createSubsystemLogger,
   resolveUserPath,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   readMemoryFile,
   MEMORY_SEARCH_DEADLINE_CONTROL,
   type MemoryReadResult,
   type MemorySearchManager,
   type MemorySearchResult,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { WorkerTaskError } from "aurotrone/plugin-sdk/process-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
-import { uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { WorkerTaskError } from "max/plugin-sdk/process-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
+import { uniqueValues } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveActiveMemoryRecallSources } from "./active-memory-session-sources.js";
 import { mergeHybridResults, selectHybridSearchResults } from "./hybrid.js";
 import { tokenizeFtsQuery } from "./keyword-query.js";
@@ -375,7 +375,7 @@ export abstract class MemorySearchOrchestration extends MemorySearchRetrieval {
           shouldRepairConfiguration ||
           (searchSyncEnabled &&
             indexIdentity.status === "mismatched" &&
-            indexIdentity.owner === "aurotrone" &&
+            indexIdentity.owner === "max" &&
             indexIdentity.versionOrder === "older" &&
             !(opts?.lexicalOnly && indexIdentity.code === "embedding_weights")));
       const shouldUpgradeProviderKey =
@@ -405,7 +405,7 @@ export abstract class MemorySearchOrchestration extends MemorySearchRetrieval {
         shouldRepairIdentity || shouldUpgradeProviderKey ? refreshSearchIdentity() : indexIdentity;
       const formatUpgradePendingKeywordOnly = (state: MemoryIndexIdentityState): boolean =>
         state.status === "mismatched" &&
-        state.owner === "aurotrone" &&
+        state.owner === "max" &&
         state.versionOrder === "older" &&
         (state.chunkingVersionOnly === true || state.lexicalCompatible === true) &&
         this.fts.enabled &&
@@ -519,7 +519,7 @@ export abstract class MemorySearchOrchestration extends MemorySearchRetrieval {
                 operation: "query",
                 providerId: semanticProvider.id,
                 cause: new Error(
-                  `query embedding has ${queryVec.length} dimensions, but the memory index expects ${dimensions}; rebuild with aurotrone memory index --force --agent ${this.agentId}`,
+                  `query embedding has ${queryVec.length} dimensions, but the memory index expects ${dimensions}; rebuild with max memory index --force --agent ${this.agentId}`,
                 ),
               });
             }

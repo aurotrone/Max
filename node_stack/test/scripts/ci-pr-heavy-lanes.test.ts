@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { runCiManifestFixture } from "./ci-workflow-manifest.test-support.js";
 
@@ -13,8 +13,8 @@ it("does not budget a disabled PR screenshot request", () => {
     const result = manifest({
       runnerProfile: "hybrid",
       eventName: "pull_request",
-      changedPaths: ["apps/android/app/src/main/java/ai/aurotrone/app/MainActivity.kt"],
-      scopeEnv: { AUROTRONE_CI_RUN_ANDROID_SCREENSHOTS: hint },
+      changedPaths: ["apps/android/app/src/main/java/ai/max/app/MainActivity.kt"],
+      scopeEnv: { MAX_CI_RUN_ANDROID_SCREENSHOTS: hint },
     });
     expect(result.outputs.run_android_screenshots).toBe("false");
     return result.outputs;

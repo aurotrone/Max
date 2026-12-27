@@ -29,7 +29,7 @@ export async function writeWhatsAppQaWorkspaceFixture(
     fileName: string;
   },
 ) {
-  const fixtureDir = path.join(context.gatewayWorkspaceDir, ".aurotrone", "qa-whatsapp-media");
+  const fixtureDir = path.join(context.gatewayWorkspaceDir, ".max", "qa-whatsapp-media");
   await fs.mkdir(fixtureDir, { recursive: true });
   const filePath = path.join(fixtureDir, params.fileName);
   await fs.writeFile(filePath, params.buffer);

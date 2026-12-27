@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Agent, getGlobalDispatcher, setGlobalDispatcher } from "undici";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import {
   GATEWAY_TEST_ENV_KEYS,
@@ -32,10 +32,10 @@ describe("gateway network runtime", () => {
       deleteTestEnvValue(key);
     }
     ({ tempHome } = await setupGatewayTempHome({
-      prefix: "aurotrone-gw-network-home-",
+      prefix: "max-gw-network-home-",
       minimalGateway: true,
     }));
-    setTestEnvValue("AUROTRONE_GATEWAY_TOKEN", token);
+    setTestEnvValue("MAX_GATEWAY_TOKEN", token);
   });
 
   afterEach(async () => {
@@ -49,12 +49,12 @@ describe("gateway network runtime", () => {
     }
   });
 
-  async function writeConfig(gateway: AurotroneConfig["gateway"]) {
-    const configPath = path.join(tempHome, ".aurotrone", "aurotrone.json");
+  async function writeConfig(gateway: MaxConfig["gateway"]) {
+    const configPath = path.join(tempHome, ".max", "max.json");
     const raw = `${JSON.stringify({ gateway }, null, 2)}\n`;
     await fs.mkdir(path.dirname(configPath), { recursive: true });
     await fs.writeFile(configPath, raw, { mode: 0o600 });
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
     return { configPath, raw };
   }
 

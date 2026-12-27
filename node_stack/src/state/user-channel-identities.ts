@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeSortedUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { Check } from "typebox/value";
 import { z } from "zod";
 import {
@@ -18,13 +18,13 @@ import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import type { GatewayAccessGrantRef } from "../plugins/gateway-access-policy.types.js";
 import { updateConfigMachineStateInDatabase } from "./config-machine-state-write.js";
 import { readConfigMachineStateRowInDatabase } from "./config-machine-state.js";
-import { isStateSchemaVersionAtLeast } from "./aurotrone-state-db-admission.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { isStateSchemaVersionAtLeast } from "./max-state-db-admission.js";
+import { withExistingMaxStateDatabaseReadOnly } from "./max-state-db-readonly.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "./aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "./max-state-db.js";
 import { parseUserChannelAuthorizationReference } from "./user-channel-authorization-reference.js";
 import {
   publishUserProfileAliasChange,
@@ -34,7 +34,7 @@ import {
 import { selectStoredGitHubIdentities } from "./user-profile-github-identity.js";
 import { assertProfilesAreNotInvitePlaceholders } from "./user-profile-invite-placeholder.js";
 import { publishUserProfilesChange } from "./user-profile-list.js";
-import { openAuroIdProfileProvider } from "./user-profile-aurotrone-id.types.js";
+import { openAuroIdProfileProvider } from "./user-profile-max-id.types.js";
 import {
   requireResolvedUserProfileMetadataById,
   selectResolvedUserProfileMetadataById,
@@ -254,11 +254,11 @@ function publishIdentityChange(db: EngineConnection, profileId: string, subject:
 export function linkUserChannelIdentity(
   profileId: string,
   identity: UserChannelIdentity,
-  options: AurotroneStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
+  options: MaxStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
 ): UserChannelIdentityLink {
   const subject = userChannelIdentitySubject(identity);
   ensureUserProfilesSchema(options);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const profile = requirePerson(db, profileId);
       const existing = selectLink(db, subject);
@@ -291,11 +291,11 @@ export function linkUserChannelIdentity(
 export function unlinkUserChannelIdentity(
   profileId: string,
   identity: UserChannelIdentity,
-  options: AurotroneStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
+  options: MaxStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
 ): boolean {
   const subject = userChannelIdentitySubject(identity);
   ensureUserProfilesSchema(options);
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const profile = requirePerson(db, profileId);
       const existing = selectLink(db, subject);
@@ -393,7 +393,7 @@ export function resolveUserChannelIdentityInDatabase(
           .where("profile_id", "=", profile.id)
           .where("canonical_login", "is", null),
       ).rows;
-      const aurotroneIdAccountIds = providerIdentities
+      const maxIdAccountIds = providerIdentities
         .filter((row) => row.provider === openAuroIdProfileProvider)
         .map((row) => row.subject);
       const providerLogins = providerIdentities
@@ -412,7 +412,7 @@ export function resolveUserChannelIdentityInDatabase(
         identity: nativeIdentity,
         ...(authorization ? { authorization } : {}),
         profileId: profile.id,
-        ...(aurotroneIdAccountIds.length ? { aurotroneIdAccountIds } : {}),
+        ...(maxIdAccountIds.length ? { maxIdAccountIds } : {}),
         displayName: profile.display_name,
         role: profile.role ?? null,
         emails,
@@ -431,9 +431,9 @@ export function resolveUserChannelIdentityInDatabase(
 
 export function resolveUserChannelIdentity(
   identity: UserChannelIdentity,
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): UserChannelIdentityAuthorityFacts | undefined {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) => resolveUserChannelIdentityInDatabase(db, identity),
     options,
   );

@@ -12,7 +12,7 @@ Manifest fields that describe the models a provider plugin exposes: which shorth
 
 ## modelSupport reference
 
-Use `modelSupport` when Aurotrone should infer your provider plugin from shorthand model ids like `gpt-6-astra` or `claude-sonnet-4.6` before plugin runtime loads.
+Use `modelSupport` when Max should infer your provider plugin from shorthand model ids like `gpt-6-astra` or `claude-sonnet-4.6` before plugin runtime loads.
 
 ```json
 {
@@ -37,7 +37,7 @@ Precedence:
 
 ## modelCatalog reference
 
-Use `modelCatalog` for provider model metadata that Aurotrone should read before loading plugin runtime: catalog rows, aliases, suppressions, and discovery mode.
+Use `modelCatalog` for provider model metadata that Max should read before loading plugin runtime: catalog rows, aliases, suppressions, and discovery mode.
 
 ```json
 {
@@ -145,7 +145,7 @@ Manifests do not author recommendations: `recommendedModels` is ignored. See the
 | `maxTokens`                 | `number`                                                       | Maximum output tokens when known.                                           |
 | `thinkingLevelMap`          | `Record<string, string \| null>`                               | Per-thinking-level model-id or param overrides.                             |
 | `cost`                      | `object`                                                       | USD per million tokens, including optional `tieredPricing`.                 |
-| `compat`                    | `object`                                                       | Compatibility flags matching Aurotrone model config.                         |
+| `compat`                    | `object`                                                       | Compatibility flags matching Max model config.                         |
 | `inference`                 | `object`                                                       | [Task-specific inference metadata](#task-specific-inference-metadata).      |
 | `upstreamModel`             | `string`                                                       | `provider/model` ref of the same upstream model in another bundled catalog. |
 | `family`                    | `string`                                                       | [Model family](#model-family); overrides the provider `family`.             |
@@ -172,7 +172,7 @@ A suppression applies only when your plugin owns the provider or declares it as 
 | `when.baseUrlHosts`        | `string[]` | Provider base URL hosts required for the suppression to apply.                              |
 | `when.providerConfigApiIn` | `string[]` | Exact provider-config `api` values required for the suppression to apply.                   |
 
-Declare a retirement only from affirmative provider evidence, never from a failed or empty discovery request. Scope account-route retirements with `when.baseUrlHosts` so other endpoints are untouched; malformed or empty scopes are ignored. Runtime blocks the retired route, and [`aurotrone doctor --fix`](/cli/doctor) replaces or removes saved references, keeping applicable account pins. Ordinary suppression and `deprecated` status do not trigger that repair. Manifest changes apply after a Gateway restart or plugin metadata reload.
+Declare a retirement only from affirmative provider evidence, never from a failed or empty discovery request. Scope account-route retirements with `when.baseUrlHosts` so other endpoints are untouched; malformed or empty scopes are ignored. Runtime blocks the retired route, and [`max doctor --fix`](/cli/doctor) replaces or removes saved references, keeping applicable account pins. Ordinary suppression and `deprecated` status do not trigger that repair. Manifest changes apply after a Gateway restart or plugin metadata reload.
 
 ### models.dev hydration
 
@@ -208,7 +208,7 @@ Before deploying, run `pnpm catalog:compare-released --check --candidate <next> 
 `family` names who develops a model, using the provider id of that developer's own catalog: `anthropic` for Claude, `openai` for GPT, `google` for Gemini, and `moonshot` for Kimi. Every route serving the same model reports the same family, so `github-copilot/claude-opus-5.5` is `anthropic`. Values are lowercase, hyphen-separated tokens of at most 64 characters; malformed values are dropped.
 
 - Declare the provider `family` only when one developer makes every model in the catalog. Otherwise declare it per row or leave it out.
-- Aurotrone never infers a family from a model id or name.
+- Max never infers a family from a model id or name.
 - `family` is catalog metadata, not a `models.providers` config field. A configured model moved to another API or endpoint loses it.
 - Provider plugins can set it from their own authoritative metadata.
 
@@ -306,7 +306,7 @@ Source fields:
 
 How a price is chosen:
 
-- A declared policy enables only its declared sources. Without a policy, publication tries the provider's models.dev entry, then LiteLLM. The models.dev entry is the one named by `modelCatalog.modelsDev` or `modelsDev.provider`, otherwise the Aurotrone provider id.
+- A declared policy enables only its declared sources. Without a policy, publication tries the provider's models.dev entry, then LiteLLM. The models.dev entry is the one named by `modelCatalog.modelsDev` or `modelsDev.provider`, otherwise the Max provider id.
 - A gateway with `passthroughProviderModel` uses its own named price list first, such as a `kilo` or `vercel` models.dev entry, then the vendor's catalog row, then the vendor's standalone price.
 - With `priceAs`, usage is estimated at the vendor's API rates even when the CLI is billed through a subscription.
 - Each price is a complete schedule. Base rates and context tiers are never combined across sources, and time-based overrides are not represented.
@@ -314,8 +314,8 @@ How a price is chosen:
 - If a declared source cannot be fetched, is malformed, or has no usable prices, publication stops and the previous hosted catalog stays.
 - Operator-configured rates are unchanged.
 
-### Aurotrone Provider Index
+### Max Provider Index
 
-The compiled Aurotrone Provider Index is retired. Model metadata comes from plugin manifests, provider discovery, and the hosted catalog, with configured overrides on top. See [Model listing](/cli/models#list). Install hints for external plugins come from the official plugin catalog and `package.json#aurotrone.install`.
+The compiled Max Provider Index is retired. Model metadata comes from plugin manifests, provider discovery, and the hosted catalog, with configured overrides on top. See [Model listing](/cli/models#list). Install hints for external plugins come from the official plugin catalog and `package.json#max.install`.
 
-Capability lists such as `speechProviders`, `mediaUnderstandingProviders`, `imageGenerationProviders`, and `tools` are read only under `contracts`. `aurotrone doctor --fix` moves these legacy top-level keys into `contracts.*`.
+Capability lists such as `speechProviders`, `mediaUnderstandingProviders`, `imageGenerationProviders`, and `tools` are read only under `contracts`. `max doctor --fix` moves these legacy top-level keys into `contracts.*`.

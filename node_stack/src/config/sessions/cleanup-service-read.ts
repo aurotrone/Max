@@ -2,7 +2,7 @@ import {
   assertExistingDatabaseIdentity,
   type DatabaseFileIdentity,
 } from "../../infra/sqlite-worker-identity.js";
-import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { isIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { shouldPreserveSessionCleanupEntry } from "./cleanup-service-read.policy.js";
 import type {
   SessionCleanupReadInput,
@@ -35,7 +35,7 @@ export function withSessionCleanupStore<T>(
 ): Promise<T> {
   const env = captureSessionTranscriptStorageEnvironment(process.env);
   const path = resolveUnsuffixedSqliteTargetFromSessionStorePath(target.storePath).path;
-  if (isIncognitoAurotroneAgentSqlitePath(path, { agentId: target.agentId, env })) {
+  if (isIncognitoMaxAgentSqlitePath(path, { agentId: target.agentId, env })) {
     return withMemorySessionCleanupStore(
       target,
       { agentId: target.agentId, path, env },

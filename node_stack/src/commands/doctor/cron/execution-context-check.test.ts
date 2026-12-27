@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../../../config/sessions/types.js";
 import type { GatewayOperatorRoleDefinition } from "../../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { CronStoredJob } from "../../../cron/types.js";
 import type { PluginDoctorCronJob } from "../../../plugins/doctor-contract-module.js";
 
@@ -30,9 +30,9 @@ vi.mock("../../../config/sessions/session-entry-read-runtime.js", async (importO
   readSessionEntryReadOnlyInWorker: mocks.readSession,
 }));
 
-vi.mock("../../../state/aurotrone-state-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../../state/aurotrone-state-db-readonly.js")>()),
-  executeExistingAurotroneStateRead: async (_options: unknown, command: { profileId: string }) => ({
+vi.mock("../../../state/max-state-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../state/max-state-db-readonly.js")>()),
+  executeExistingMaxStateRead: async (_options: unknown, command: { profileId: string }) => ({
     type: "userProfiles.reconcile",
     profile: mocks.profiles.has(command.profileId)
       ? { id: command.profileId, role: mocks.profiles.get(command.profileId) }
@@ -79,7 +79,7 @@ const member: GatewayOperatorRoleDefinition = {
   agents: "*",
   scopes: ["operator.write"],
 };
-const roleConfig: AurotroneConfig = {
+const roleConfig: MaxConfig = {
   gateway: {
     roles: {
       default: "member",
@@ -94,7 +94,7 @@ const roleConfig: AurotroneConfig = {
 
 const profileActor = { type: "human", source: "profile", id: "profile-1" } as const;
 
-async function noteText(cfg: AurotroneConfig): Promise<string | null> {
+async function noteText(cfg: MaxConfig): Promise<string | null> {
   await noteScheduledContextReport({ cfg });
   return mocks.note.mock.calls[0]?.[0] ?? null;
 }
@@ -216,7 +216,7 @@ it.each([
       },
     }),
   ];
-  const text = await noteText(cfg as AurotroneConfig);
+  const text = await noteText(cfg as MaxConfig);
   expect(text).toContain(ownerTools);
   expect(text?.includes("Doctor could not verify it")).toBe(unverified);
 });

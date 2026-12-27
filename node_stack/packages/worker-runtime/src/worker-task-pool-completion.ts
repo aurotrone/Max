@@ -1,5 +1,5 @@
 import { channel as createDiagnosticsChannel } from "node:diagnostics_channel";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type { WorkerComputePermit } from "./worker-task-capacity.js";
 import { workerTaskRetirementError, workerTaskUnavailableError } from "./worker-task-error.js";
 import type { WorkerPoolMemoryBudget } from "./worker-task-host.js";
@@ -7,7 +7,7 @@ import { finishWorkerTaskWaits } from "./worker-task-pool-memory.js";
 import { joinOwnedWorkerTasks } from "./worker-task-pool-owned.js";
 import type { Task, WorkerTaskPoolDispatch } from "./worker-task-pool.types.js";
 
-const taskDiagnostics = createDiagnosticsChannel("aurotrone.worker.task");
+const taskDiagnostics = createDiagnosticsChannel("max.worker.task");
 
 export type WorkerTaskCompletion<Input, Output> = {
   preparationCleanups: Map<Task<Input, Output>, Promise<void>>;

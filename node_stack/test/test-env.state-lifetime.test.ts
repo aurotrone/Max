@@ -8,26 +8,26 @@ import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { listAurotroneRegisteredAgentDatabases } from "../src/state/aurotrone-agent-db-registry-listing.js";
-import { closeAurotroneStateDatabaseByPath } from "../src/state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
+import { listMaxRegisteredAgentDatabases } from "../src/state/max-agent-db-registry-listing.js";
+import { closeMaxStateDatabaseByPath } from "../src/state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../src/state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../src/state/max-state-db.paths.js";
 import { captureFullEnv, setTestEnvValue, withPathResolutionEnv } from "../src/test-utils/env.js";
 import { cleanupTempDirs, makeTempDir } from "./helpers/temp-dir.js";
 import { installTestEnv } from "./test-env.js";
 
 const require = createRequire(import.meta.url);
-const pathsModule = path.resolve(import.meta.dirname, "../src/state/aurotrone-state-db.paths.ts");
+const pathsModule = path.resolve(import.meta.dirname, "../src/state/max-state-db.paths.ts");
 const tempDirs = new Set<string>();
 const cleanups: Array<() => void> = [];
 let sandbox: string;
-const homeScope = () => [process.env.HOME, process.env.AUROTRONE_TEST_HOME];
+const homeScope = () => [process.env.HOME, process.env.MAX_TEST_HOME];
 
 async function installOwnedEnv() {
   const testEnv = await installTestEnv({ mode: "hermetic" });
-  const databasePath = resolveAurotroneStateSqlitePath();
+  const databasePath = resolveMaxStateSqlitePath();
   cleanups.push(() => {
-    closeAurotroneStateDatabaseByPath(databasePath);
+    closeMaxStateDatabaseByPath(databasePath);
     testEnv.cleanup();
   });
   return { ...testEnv, databasePath };
@@ -36,7 +36,7 @@ async function installOwnedEnv() {
 beforeEach(() => {
   const snapshot = captureFullEnv();
   cleanups.push(() => snapshot.restore());
-  sandbox = makeTempDir(tempDirs, "aurotrone-test-state-lifetime-");
+  sandbox = makeTempDir(tempDirs, "max-test-state-lifetime-");
   vi.spyOn(os, "tmpdir").mockReturnValue(sandbox);
   setTestEnvValue("VITEST_WORKER_ID", "7");
 });
@@ -52,7 +52,7 @@ afterEach(() => {
 it("does not reuse a legacy database in a recycled PID namespace", async () => {
   const legacyPath = path.join(
     sandbox,
-    `aurotrone-test-state/${process.pid}-7/state/aurotrone.sqlite`,
+    `max-test-state/${process.pid}-7/state/max.sqlite`,
   );
   fs.mkdirSync(path.dirname(legacyPath), { recursive: true });
   const legacy = new DatabaseSync(legacyPath);
@@ -60,9 +60,9 @@ it("does not reuse a legacy database in a recycled PID namespace", async () => {
   legacy.close();
   const legacyBytes = fs.readFileSync(legacyPath);
   const testEnv = await installOwnedEnv();
-  expect(listAurotroneRegisteredAgentDatabases()).toEqual([]);
-  const database = openAurotroneStateDatabase();
-  expect(database.path).toBe(path.join(testEnv.tempHome, ".aurotrone", "state", "aurotrone.sqlite"));
+  expect(listMaxRegisteredAgentDatabases()).toEqual([]);
+  const database = openMaxStateDatabase();
+  expect(database.path).toBe(path.join(testEnv.tempHome, ".max", "state", "max.sqlite"));
 
   cleanups.pop()?.();
   expect(fs.existsSync(testEnv.tempHome)).toBe(false);
@@ -74,33 +74,33 @@ it("owns distinct nested and subsequent generations and restores the caller's st
   const callerState = path.join(sandbox, "caller-state");
   fs.mkdirSync(callerState);
   fs.writeFileSync(path.join(callerState, "keep"), "caller-owned");
-  setTestEnvValue("AUROTRONE_STATE_DIR", callerState);
+  setTestEnvValue("MAX_STATE_DIR", callerState);
   const callerHome = homeScope();
   const outer = await installOwnedEnv();
-  const outerDatabase = openAurotroneStateDatabase();
-  expect(resolveAurotroneStateSqlitePath()).toBe(outer.databasePath);
-  expect(openAurotroneStateDatabase()).toBe(outerDatabase);
+  const outerDatabase = openMaxStateDatabase();
+  expect(resolveMaxStateSqlitePath()).toBe(outer.databasePath);
+  expect(openMaxStateDatabase()).toBe(outerDatabase);
   const nestedHome = makeTempDir(tempDirs, "nested-home-", sandbox);
   withPathResolutionEnv(nestedHome, {}, () => {
-    expect(resolveAurotroneStateSqlitePath()).toBe(
-      path.join(nestedHome, ".aurotrone", "state", "aurotrone.sqlite"),
+    expect(resolveMaxStateSqlitePath()).toBe(
+      path.join(nestedHome, ".max", "state", "max.sqlite"),
     );
   });
-  expect(resolveAurotroneStateSqlitePath()).toBe(outer.databasePath);
+  expect(resolveMaxStateSqlitePath()).toBe(outer.databasePath);
 
   const inner = await installOwnedEnv();
   expect(inner.databasePath).not.toBe(outer.databasePath);
-  expect(openAurotroneStateDatabase().path).toBe(inner.databasePath);
+  expect(openMaxStateDatabase().path).toBe(inner.databasePath);
   cleanups.pop()?.();
   expect(fs.existsSync(inner.tempHome)).toBe(false);
   expect(fs.existsSync(inner.databasePath)).toBe(false);
   expect(homeScope()).toEqual([outer.tempHome, outer.tempHome]);
-  expect(openAurotroneStateDatabase()).toBe(outerDatabase);
+  expect(openMaxStateDatabase()).toBe(outerDatabase);
 
   cleanups.pop()?.();
   expect(fs.existsSync(outer.databasePath)).toBe(false);
   expect(homeScope()).toEqual(callerHome);
-  expect(process.env.AUROTRONE_STATE_DIR).toBe(callerState);
+  expect(process.env.MAX_STATE_DIR).toBe(callerState);
   const next = await installOwnedEnv();
   expect([outer.databasePath, inner.databasePath]).not.toContain(next.databasePath);
   expect(fs.readFileSync(path.join(callerState, "keep"), "utf8")).toBe("caller-owned");
@@ -109,12 +109,12 @@ it("owns distinct nested and subsequent generations and restores the caller's st
 it("shares the owned path across module reloads, inherited workers, and subprocesses", async () => {
   const testEnv = await installOwnedEnv();
   const freshPaths = await vi.importActual<
-    typeof import("../src/state/aurotrone-state-db.paths.js")
-  >("../src/state/aurotrone-state-db.paths.js?lifetime");
-  expect(freshPaths.resolveAurotroneStateSqlitePath()).toBe(testEnv.databasePath);
+    typeof import("../src/state/max-state-db.paths.js")
+  >("../src/state/max-state-db.paths.js?lifetime");
+  expect(freshPaths.resolveMaxStateSqlitePath()).toBe(testEnv.databasePath);
   const source = `
-      import { resolveAurotroneStateSqlitePath } from ${JSON.stringify(pathToFileURL(pathsModule).href)};
-      process.stdout.write(resolveAurotroneStateSqlitePath());
+      import { resolveMaxStateSqlitePath } from ${JSON.stringify(pathToFileURL(pathsModule).href)};
+      process.stdout.write(resolveMaxStateSqlitePath());
     `;
   const childPath = execFileSync(
     process.execPath,
@@ -126,8 +126,8 @@ it("shares the owned path across module reloads, inherited workers, and subproce
   const worker = new Worker(
     `require(${JSON.stringify(require.resolve("tsx/cjs"))});
        const { parentPort } = require("node:worker_threads");
-       const { resolveAurotroneStateSqlitePath } = require(${JSON.stringify(pathsModule)});
-       parentPort.postMessage(resolveAurotroneStateSqlitePath());`,
+       const { resolveMaxStateSqlitePath } = require(${JSON.stringify(pathsModule)});
+       parentPort.postMessage(resolveMaxStateSqlitePath());`,
     { eval: true, execArgv: [], env: { ...process.env, VITEST_WORKER_ID: "8" } },
   );
   try {

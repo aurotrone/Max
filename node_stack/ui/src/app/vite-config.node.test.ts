@@ -60,7 +60,7 @@ vi.mock("vite", async (importOriginal) => {
 });
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const baseLocaleId = "\0virtual:aurotrone-control-ui-locale/fr";
+const baseLocaleId = "\0virtual:max-control-ui-locale/fr";
 const commit = "0123456789abcdef0123456789abcdef01234567";
 const buildInfo = {
   version: "2026.7.10",
@@ -232,7 +232,7 @@ it.each([
           },
         });
       } else if (sample.saved) {
-        window.localStorage.setItem("aurotrone.i18n.locale", sample.saved);
+        window.localStorage.setItem("max.i18n.locale", sample.saved);
       }
     },
   });
@@ -425,7 +425,7 @@ it("keeps small CSS and measured startup assets compressed, excluding deferred r
   const html = `
     <script type="module" src="./assets/entry.js"></script>
     <link rel="modulepreload" href="/control/assets/runtime.js">
-    <template data-aurotrone-route-preloads="chat">
+    <template data-max-route-preloads="chat">
       <link rel="modulepreload" href="./assets/chat.js">
     </template>`;
   const startupAssets = new Set(
@@ -506,7 +506,7 @@ it("precompresses small chat boot chunks without adding sidecars for optional ch
 it("uses the supplied artifact identity without reading Git metadata", () => {
   childProcessMocks.execFileSync.mockClear();
   const config = controlUiViteConfig({ command: "serve", buildInfo });
-  expect(config.define?.["globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO"]).toBe(
+  expect(config.define?.["globalThis.MAX_CONTROL_UI_BUILD_INFO"]).toBe(
     JSON.stringify(buildInfo),
   );
   expect(childProcessMocks.execFileSync).not.toHaveBeenCalled();
@@ -519,7 +519,7 @@ it.each(["", "1"])(
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
-    const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-watcher-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "max-ui-watcher-"));
     onTestFinished(() => rm(root, { recursive: true, force: true }));
     const config = controlUiViteConfig({ command: "serve", buildInfo: resolveBuildInfo() });
     const server = await createServer({
@@ -541,7 +541,7 @@ it.each(["", "1"])(
 it("embeds one canonical artifact identity from explicit build inputs", () => {
   expect(
     resolveBuildInfo({
-      env: { GIT_COMMIT: commit, AUROTRONE_BUILD_TIMESTAMP: "2026-07-10T12:34:56Z" },
+      env: { GIT_COMMIT: commit, MAX_BUILD_TIMESTAMP: "2026-07-10T12:34:56Z" },
       readGitCommit: () => {
         throw new Error("Explicit identity must not read HEAD");
       },
@@ -618,13 +618,13 @@ it.each([
 });
 
 it.each([
-  ["release", { AUROTRONE_CONTROL_UI_RELEASE_BUILD: "1" }, true, "release-"],
-  ["generic selector", { AUROTRONE_VERSION: "latest" }, false, ""],
-  ["blank explicit id", { AUROTRONE_CONTROL_UI_BUILD_ID: "   " }, false, ""],
+  ["release", { MAX_CONTROL_UI_RELEASE_BUILD: "1" }, true, "release-"],
+  ["generic selector", { MAX_VERSION: "latest" }, false, ""],
+  ["blank explicit id", { MAX_CONTROL_UI_BUILD_ID: "   " }, false, ""],
 ] as const)("builds canonical identity with %s", (_name, env, release, marker) => {
   expect(
     resolveBuildInfo({
-      env: { ...env, AUROTRONE_BUILD_TIMESTAMP: "2026-07-10T13:14:15.000Z" },
+      env: { ...env, MAX_BUILD_TIMESTAMP: "2026-07-10T13:14:15.000Z" },
       readGitCommit: () => "a".repeat(40),
       readGitBranch: () => "release/2026.7.10",
       readGitDirty: () => false,
@@ -637,11 +637,11 @@ it.each([
 });
 
 it.each([
-  ["AUROTRONE_CONTROL_UI_RELEASE_BUILD", "true", "must be 1 when set"],
+  ["MAX_CONTROL_UI_RELEASE_BUILD", "true", "must be 1 when set"],
   ["GITHUB_SHA", "bad", "must be a full 40-character hexadecimal SHA"],
   ["GIT_COMMIT", "deadbeef", "must be a full 40-character hexadecimal SHA"],
   [
-    "AUROTRONE_BUILD_TIMESTAMP",
+    "MAX_BUILD_TIMESTAMP",
     "2026-07-10 12:34:56",
     "must be a valid UTC ISO-8601 timestamp ending in Z",
   ],
@@ -694,7 +694,7 @@ it("keeps namespace URLs in one immutable locale generation across rebuilds", as
           build: {
             write: false,
             rolldownOptions: {
-              input: "virtual:aurotrone-control-ui-locale/fr",
+              input: "virtual:max-control-ui-locale/fr",
               output: { codeSplitting: controlUiCodeSplitting },
             },
           },
@@ -835,7 +835,7 @@ it("shares chat keys with locales that translate different pages", async () => {
             for (const locale of ["fr", "de"]) {
               const generated = await load.call(
                 { addWatchFile: vi.fn(), emitFile } as never,
-                `\0virtual:aurotrone-control-ui-locale/${locale}`,
+                `\0virtual:max-control-ui-locale/${locale}`,
                 {} as never,
               );
               if (typeof generated !== "string") {
@@ -866,12 +866,12 @@ it("shares chat keys with locales that translate different pages", async () => {
 it("defers page and config-hint translations until their namespace loads", async () => {
   const { load, resolveId } = await localeHooks();
   const resolve = (id: string) => resolveId.call({} as never, id, undefined, {} as never);
-  const baseId = "virtual:aurotrone-control-ui-locale/fr";
-  const configHintsId = "virtual:aurotrone-control-ui-locale-config-hints/fr";
+  const baseId = "virtual:max-control-ui-locale/fr";
+  const configHintsId = "virtual:max-control-ui-locale-config-hints/fr";
   const resolvedBase = await resolve(baseId);
   expect(resolvedBase).toBe(`\0${baseId}`);
   expect(await resolve(configHintsId)).toBe(`\0${configHintsId}`);
-  const activityId = "virtual:aurotrone-control-ui-locale-namespace/fr/activity";
+  const activityId = "virtual:max-control-ui-locale-namespace/fr/activity";
   expect(await resolve(activityId)).toBe(`\0${activityId}`);
   expect(await resolve(`${baseId}/../../secret`)).toBeNull();
   const addWatchFile = vi.fn();

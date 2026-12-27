@@ -1,4 +1,4 @@
-name: aurotrone-codeql-memory-runtime-boundary-critical-quality
+name: max-codeql-memory-runtime-boundary-critical-quality
 
 disable-default-queries: true
 

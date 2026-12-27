@@ -25,9 +25,9 @@ it.each([true, false])(
     };
     fixture.state.sidebarLayout = openSlot({ columns: [] }, "detail");
     await fixture.renderPanels();
-    const region = fixture.mount.querySelector("aurotrone-chat-sidebar-region");
+    const region = fixture.mount.querySelector("max-chat-sidebar-region");
     expect(region?.readPanelHost("detail")).toBe(
-      fixture.mount.querySelector("aurotrone-chat-detail-panel"),
+      fixture.mount.querySelector("max-chat-detail-panel"),
     );
     const tab = () => fixture.mount.querySelector('.side-panel__header [role="tab"]');
     await waitForSolid(() => expect(tab()?.textContent).toContain("Excalidraw"));

@@ -5,10 +5,10 @@ import { createServer, type ServerResponse } from "node:http";
 import { createConnection, createServer as createIpcServer, Socket } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, inject, it, vi } from "vitest";
 import type { TranscriptsGetResult } from "../../packages/gateway-protocol/src/schema/transcripts.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { buildMockOpenAiResponsesProvider } from "../../src/gateway/test-openai-responses-model.js";
 import { createTestPluginServiceScheduler } from "../../src/plugin-sdk/plugin-test-api.js";
 import { resolveRelativeBundledPluginPublicModuleId } from "../../src/test-utils/bundled-plugin-public-surface.js";
@@ -80,25 +80,25 @@ it("fences late Discord STT through the model-selected plugin instance", async (
     throw new Error("transcriptCapturePorts requires distinct integer gateway and provider ports");
   }
   const enabledFlags = [
-    "AUROTRONE_TEST_MINIMAL_GATEWAY",
-    "AUROTRONE_SKIP_GMAIL_WATCHER",
-    "AUROTRONE_SKIP_CRON",
-    "AUROTRONE_SKIP_CANVAS_HOST",
-    "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
+    "MAX_TEST_MINIMAL_GATEWAY",
+    "MAX_SKIP_GMAIL_WATCHER",
+    "MAX_SKIP_CRON",
+    "MAX_SKIP_CANVAS_HOST",
+    "MAX_SKIP_BROWSER_CONTROL_SERVER",
   ];
   const clearedFlags = [
-    "AUROTRONE_BUILD_PRIVATE_QA",
-    "AUROTRONE_QA_FORCE_RUNTIME",
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_PROVIDERS",
+    "MAX_BUILD_PRIVATE_QA",
+    "MAX_QA_FORCE_RUNTIME",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_PROVIDERS",
   ];
-  const env = captureEnv(["NODE_ENV", ...enabledFlags, ...clearedFlags, "AUROTRONE_GATEWAY_PORT"]);
+  const env = captureEnv(["NODE_ENV", ...enabledFlags, ...clearedFlags, "MAX_GATEWAY_PORT"]);
   const isolated = await withIsolatedTestHome({ mode: "hermetic" });
-  const stateDir = path.join(isolated.tempHome, ".aurotrone");
+  const stateDir = path.join(isolated.tempHome, ".max");
   const workspace = path.join(isolated.tempHome, "workspace");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   let gateway:
     | Awaited<
         ReturnType<typeof import("../../src/gateway/test-helpers.e2e.js").startGatewayWithClient>
@@ -112,8 +112,8 @@ it("fences late Discord STT through the model-selected plugin instance", async (
   const errors: unknown[] = [];
   const deniedConnections: string[] = [];
   let providerPort: number | undefined;
-  deleteTestEnvValue("AUROTRONE_GATEWAY_PORT");
-  const selectedGatewayPort = () => ports?.gateway ?? Number(process.env.AUROTRONE_GATEWAY_PORT);
+  deleteTestEnvValue("MAX_GATEWAY_PORT");
+  const selectedGatewayPort = () => ports?.gateway ?? Number(process.env.MAX_GATEWAY_PORT);
   // oxlint-disable-next-line typescript/unbound-method
   const originalConnect = Socket.prototype.connect;
   const socketFence = vi.spyOn(Socket.prototype, "connect").mockImplementation(function (
@@ -198,15 +198,15 @@ it("fences late Discord STT through the model-selected plugin instance", async (
     for (const key of enabledFlags) {
       setTestEnvValue(key, "1");
     }
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
     await Promise.all([
       fs.mkdir(workspace, { recursive: true }),
       fs.mkdir(stateDir, { recursive: true }),
     ]);
     const ipcPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\aurotrone-capture-${randomUUID()}`
+        ? `\\\\.\\pipe\\max-capture-${randomUUID()}`
         : path.join(isolated.tempHome, "capture.sock");
     await new Promise<void>((resolve, reject) => {
       ipcServer.once("error", reject);
@@ -252,11 +252,11 @@ it("fences late Discord STT through the model-selected plugin instance", async (
     });
     const testApiPath = fileURLToPath(new URL(testApiId, import.meta.url));
     const discordPluginDir = path.dirname(testApiPath);
-    const [{ createPluginModuleLoader }, { resolveAurotroneDevSourceRoot }] = await Promise.all([
+    const [{ createPluginModuleLoader }, { resolveMaxDevSourceRoot }] = await Promise.all([
       import("../../src/plugins/loader-module-runtime.js"),
       import("../../src/plugins/dev-source-root.js"),
     ]);
-    const devSourceRoot = resolveAurotroneDevSourceRoot();
+    const devSourceRoot = resolveMaxDevSourceRoot();
     const loadDiscordModule = createPluginModuleLoader({
       devSourceRoot,
       loaderFilename: path.join(discordPluginDir, "index.ts"),
@@ -292,8 +292,8 @@ it("fences late Discord STT through the model-selected plugin instance", async (
       await import("../../src/config/sessions/store-writer-state.js");
     const { drainSessionStoreWriterQueuesForTest } =
       await import("../../src/config/sessions/store-writer-state.test-support.js");
-    const { closeAurotroneStateDatabaseByPathAsync } =
-      await import("../../src/state/aurotrone-state-db-cache.js");
+    const { closeMaxStateDatabaseByPathAsync } =
+      await import("../../src/state/max-state-db-cache.js");
     const { activeSessions } = await import("../../src/transcripts/capture-startup.js");
     const ownedCaptures = () =>
       [...activeSessions.values()].filter(
@@ -312,8 +312,8 @@ it("fences late Discord STT through the model-selected plugin instance", async (
         async () => {
           clearSessionStoreCacheForTest();
           await preparedTest.resetPreparedModelRuntimeSnapshotsForTest();
-          await closeAurotroneStateDatabaseByPathAsync(
-            path.join(stateDir, "state", "aurotrone.sqlite"),
+          await closeMaxStateDatabaseByPathAsync(
+            path.join(stateDir, "state", "max.sqlite"),
           );
           resetConfigOverrides();
           configState.clearRuntimeConfigSnapshot();
@@ -322,7 +322,7 @@ it("fences late Discord STT through the model-selected plugin instance", async (
       );
     resetConfigOverrides();
     const token = "synthetic-gateway-capture-token";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       skills: { load: { watch: false } },
       agents: {
         ownership: "explicit",
@@ -337,7 +337,7 @@ it("fences late Discord STT through the model-selected plugin instance", async (
           model: { primary: provider.modelRef, fallbacks: [] },
           models: {
             [provider.modelRef]: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { transport: "sse", openaiWsWarmup: false },
             },
           },

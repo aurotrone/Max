@@ -877,7 +877,7 @@ describe("node worker tunnel manager", () => {
         rawManifest: raw,
         root: localPath,
       };
-      const remoteManifests = path.join(remoteHome, ".aurotrone-worker", "manifests");
+      const remoteManifests = path.join(remoteHome, ".max-worker", "manifests");
       await fs.mkdir(remoteManifests, { recursive: true });
       await fs.writeFile(path.join(remoteManifests, `${manifestRef.slice(7)}.json`), raw);
       const nodeTransport = transport();

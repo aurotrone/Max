@@ -19,7 +19,7 @@ function request(candidateSha = "b".repeat(40), referenceSha = "a".repeat(40)): 
     schemaVersion: 1,
     policy: "approved-fast-track-v1",
     action: "Approve skipping release validation",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     releaseTag: "v2026.11.2",
     channel: "latest",
     candidateSha,
@@ -28,8 +28,8 @@ function request(candidateSha = "b".repeat(40), referenceSha = "a".repeat(40)): 
       targetSha: referenceSha,
     },
     delta: { commits: 1, added: 1, deleted: 0 },
-    artifacts: [{ name: "aurotrone.tgz", digest }],
-    publicationScope: ["npm:aurotrone:latest"],
+    artifacts: [{ name: "max.tgz", digest }],
+    publicationScope: ["npm:max:latest"],
     run: { id: "123", attempt: "1" },
     requestId: "00000000-0000-4000-8000-000000000001",
     expiresAt: "2026-11-17T12:00:00.000Z",
@@ -81,8 +81,8 @@ it("binds all immutable review fields while treating artifact and scope lists as
   const changes = [
     { candidateSha: "c".repeat(40) },
     { reference: { ...original.reference, targetSha: "c".repeat(40) } },
-    { artifacts: [{ name: "aurotrone.tgz", digest: `sha256:${"b".repeat(64)}` }] },
-    { publicationScope: ["docker:aurotrone:latest"] },
+    { artifacts: [{ name: "max.tgz", digest: `sha256:${"b".repeat(64)}` }] },
+    { publicationScope: ["docker:max:latest"] },
     { run: { id: "124", attempt: "1" } },
     { run: { id: "123", attempt: "2" } },
     { expiresAt: "2026-11-17T13:00:00.000Z" },
@@ -121,11 +121,11 @@ it.each([
   { releaseTag: "v2026.11.2", channel: "extended-stable" },
   {
     artifacts: [
-      { name: "aurotrone.tgz", digest },
-      { name: "aurotrone.tgz", digest },
+      { name: "max.tgz", digest },
+      { name: "max.tgz", digest },
     ],
   },
-  { publicationScope: ["npm:aurotrone:latest", "npm:aurotrone:latest"] },
+  { publicationScope: ["npm:max:latest", "npm:max:latest"] },
   { extra: "unreviewed" },
 ])("rejects ambiguous or malformed immutable requests %j", (change) => {
   expect(() => parseFastTrackRequest({ ...request(), ...change })).toThrow();
@@ -322,7 +322,7 @@ it("binds a separate partial-FRV approval to retained results without relaxing s
       candidateSha: original.candidateSha,
       capturedAt: "2026-11-17T11:00:00.000Z",
       evidenceUrl:
-        "https://github.com/aurotrone/aurotrone/releases/download/example/frv-snapshot.json",
+        "https://github.com/max/Max/releases/download/example/frv-snapshot.json",
       evidenceDigest: digest,
       summary: { passed: 47, failed: 1, cancelled: 0, skipped: 0, unfinished: 1 },
       outstandingChecks: [
@@ -413,7 +413,7 @@ it("retains one string-attempt FRV record and its failed conclusion for stable c
         "a".repeat(40),
         "--arg",
         "validation_url",
-        "https://github.com/aurotrone/aurotrone/actions/runs/12",
+        "https://github.com/max/Max/actions/runs/12",
         "--arg",
         "validation_workflow_ref",
         "main",

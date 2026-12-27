@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { registerAgentHarness } from "../agents/harness/registry.js";
 import type { SessionEntry } from "../config/sessions.js";
@@ -60,7 +60,7 @@ test("sessions.dispatch admits the runtime offered after a repository child's pa
     {
       key: childKey,
       parentSessionKey: parentKey,
-      repository: { url: "https://github.com/aurotrone/aurotrone" },
+      repository: { url: "https://github.com/max/Max" },
     },
     { client },
   );
@@ -83,7 +83,7 @@ test("sessions.dispatch admits the runtime offered after a repository child's pa
     modelProvider: "parent-api",
     model: "worker-model",
     modelOverrideSource: "inherited",
-    agentRuntime: { id: "aurotrone", cloudPlacementSupported: true },
+    agentRuntime: { id: "max", cloudPlacementSupported: true },
   });
   const dispatch = vi
     .fn<NonNullable<GatewayRequestContext["workerPlacementDispatchService"]>["dispatch"]>()

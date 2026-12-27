@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import type { ControlUiGitHubPreviewIdentity } from "./preview-contract.js";
 import { loadControlUiGitHubPreview } from "./preview.js";
@@ -39,8 +39,8 @@ export function coauthorTrailers(...authors: [string, number][]) {
   return [{ commit: { message } }];
 }
 
-export function previewTarget(number: number, kind: "issue" | "pull" = "issue", repo = "aurotrone") {
-  return { kind, number, owner: "aurotrone", repo };
+export function previewTarget(number: number, kind: "issue" | "pull" = "issue", repo = "max") {
+  return { kind, number, owner: "max", repo };
 }
 
 export function pngResponse(bytes = [137, 80, 78, 71]) {
@@ -73,11 +73,11 @@ export function previewPayload(overrides: Record<string, unknown> = {}): Record<
     state: "closed",
     title: "fix(agents): derive conversation scope from trusted group facts",
     updated_at: "2026-07-04T09:53:55Z",
-    base: { repo: { url: "https://api.github.com/repos/aurotrone/aurotrone" } },
-    repository_url: "https://api.github.com/repos/aurotrone/aurotrone",
+    base: { repo: { url: "https://api.github.com/repos/max/Max" } },
+    repository_url: "https://api.github.com/repos/max/Max",
     user: {
       avatar_url: "https://avatars.githubusercontent.com/u/58493?v=4",
-      login: "aurotrone",
+      login: "max",
     },
     ...overrides,
   };
@@ -101,7 +101,7 @@ export function conditionalPreviewFixture(
     repository?: (readCount: number) => Response;
   } = {},
 ) {
-  const state = { item: 1, commits: 1, avatar: 1, login: "aurotrone", unavailable: false };
+  const state = { item: 1, commits: 1, avatar: 1, login: "max", unavailable: false };
   let repositoryReads = 0;
   const avatars: string[] = [];
   const itemHeaders: (string | null)[] = [];
@@ -115,7 +115,7 @@ export function conditionalPreviewFixture(
       }
       return pngResponse([state.avatar]);
     }
-    if (url.endsWith("/repos/aurotrone/aurotrone")) {
+    if (url.endsWith("/repos/max/Max")) {
       return options.repository?.(++repositoryReads) ?? publicRepository();
     }
     const commits = url.includes("/commits");

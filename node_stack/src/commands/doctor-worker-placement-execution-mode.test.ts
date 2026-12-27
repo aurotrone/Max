@@ -14,13 +14,13 @@ import { runLegacyStateMigrationSteps } from "../infra/state-migrations.steps.js
 import type { LegacyStateMigrationInvocationPurpose } from "../infra/state-migrations.types.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   hasWorkerPlacementExecutionModeWork,
   migrateWorkerPlacementExecutionMode,
@@ -54,19 +54,19 @@ const STATES: readonly State[] = [
   "failed",
 ];
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal" });
+  state = await createMaxTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await state?.cleanup();
 });
 
 function db() {
-  return openAurotroneStateDatabase({ env: state.env }).db;
+  return openMaxStateDatabase({ env: state.env }).db;
 }
 
 function seed(
@@ -180,7 +180,7 @@ function preludeSteps(invocationPurpose: LegacyStateMigrationInvocationPurpose) 
     mode: "doctor",
     invocationPurpose,
     config: {},
-    configPath: path.join(state.stateDir, "aurotrone.json"),
+    configPath: path.join(state.stateDir, "max.json"),
     configIncludedPaths: [],
     stateDir: state.stateDir,
     env: state.env,
@@ -444,7 +444,7 @@ describe("Doctor worker placement execution mode migration", () => {
         },
       });
     const warning =
-      "Left worker placements on provider(s) legacy at execution_mode worker-turn: the provider is not installed or does not support remote-exec, which Aurotrone sessions now require. Update or enable the provider plugin and run aurotrone doctor --fix again, or move those sessions to the Gateway or another device.";
+      "Left worker placements on provider(s) legacy at execution_mode worker-turn: the provider is not installed or does not support remote-exec, which Max sessions now require. Update or enable the provider plugin and run max doctor --fix again, or move those sessions to the Gateway or another device.";
 
     expect(await migrate()).toEqual({
       changes: [

@@ -110,7 +110,7 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
   ]);
   const scrub = captureCalls[0];
   expect(scrub?.argv).toContain("--script-stdin");
-  const home = tempDirs.make("aurotrone-crabbox-warm-scrub-");
+  const home = tempDirs.make("max-crabbox-warm-scrub-");
   const at = (relative: string) => path.join(home, relative);
   const bin = at("bin");
   const workdir = at("crabbox-workdir");
@@ -122,18 +122,18 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
   const scrubInput = String(scrub?.options.input).replace('"/tmp"', JSON.stringify(fixedTmp));
   const retained = [
     ".npm/cached-package",
-    ".aurotrone-worker/bundle-hash/index.js",
-    ".aurotrone-worker/git-seeds/gateway/seed/file",
+    ".max-worker/bundle-hash/index.js",
+    ".max-worker/git-seeds/gateway/seed/file",
     "tmp/unrelated/keep",
     "crabbox-workdir/.npmrc",
     ".gitconfig",
   ].map(at);
   const removed = [
-    ".aurotrone/cloud-workers",
-    ".aurotrone-worker/workspaces",
+    ".max/cloud-workers",
+    ".max-worker/workspaces",
     "crabbox-workdir/.crabbox/env",
-    "tmp/aurotrone-setup-egress.fixture",
-    "fixed-tmp/aurotrone-setup-egress.fixed",
+    "tmp/max-setup-egress.fixture",
+    "fixed-tmp/max-setup-egress.fixed",
     "crabbox-workdir/.crabbox/scripts",
   ].map(at);
   const write = (file: string, contents = "synthetic retained bytes") => {
@@ -141,7 +141,7 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
     fs.writeFileSync(file, contents);
   };
   fs.mkdirSync(bin);
-  const runtimeNode = at(".aurotrone-worker/runtime-node/node");
+  const runtimeNode = at(".max-worker/runtime-node/node");
   fs.mkdirSync(path.dirname(runtimeNode), { recursive: true });
   fs.symlinkSync(process.execPath, runtimeNode);
   fs.writeFileSync(path.join(bin, "node"), "#!/bin/sh\nexit 97\n", { mode: 0o700 });
@@ -154,9 +154,9 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
   }
   write(egressEnvFile, "SETUP_TOKEN=synthetic-sentinel");
   write(scrubScript, scrubInput);
-  const runtime = at(`.aurotrone-worker/node-runtimes/${"a".repeat(64)}`);
+  const runtime = at(`.max-worker/node-runtimes/${"a".repeat(64)}`);
   fs.mkdirSync(runtime, { recursive: true });
-  const state = at(`.aurotrone/cloud-workers/${LEASE_ID}`);
+  const state = at(`.max/cloud-workers/${LEASE_ID}`);
   fs.mkdirSync(state, { recursive: true });
   fs.symlinkSync(runtime, path.join(state, "runtime"));
   const node =
@@ -165,11 +165,11 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
           process.execPath,
           [
             "-e",
-            'process.title = "aurotrone-node"; process.stdout.write("ready"); setInterval(() => {}, 60000);',
+            'process.title = "max-node"; process.stdout.write("ready"); setInterval(() => {}, 60000);',
           ],
           {
             cwd: runtime,
-            env: { ...process.env, AUROTRONE_STATE_DIR: state },
+            env: { ...process.env, MAX_STATE_DIR: state },
             detached: true,
             stdio: ["ignore", "pipe", "ignore"],
           },
@@ -238,10 +238,10 @@ it.each([
   ["SIGKILL", "ESRCH"],
   ["mismatch", ""],
 ])("scrubs stale node PIDs but refuses live mismatches (%s %s)", (failure, code) => {
-  const home = tempDirs.make("aurotrone-crabbox-scrub-race-");
-  const state = path.join(home, ".aurotrone/cloud-workers/worker");
-  const runtime = path.join(home, ".aurotrone-worker/node-runtimes/runtime");
-  const runtimeNode = path.join(home, ".aurotrone-worker/runtime-node/node");
+  const home = tempDirs.make("max-crabbox-scrub-race-");
+  const state = path.join(home, ".max/cloud-workers/worker");
+  const runtime = path.join(home, ".max-worker/node-runtimes/runtime");
+  const runtimeNode = path.join(home, ".max-worker/runtime-node/node");
   const tmp = path.join(home, "tmp");
   for (const directory of [state, runtime, path.dirname(runtimeNode), tmp]) {
     fs.mkdirSync(directory, { recursive: true });
@@ -263,7 +263,7 @@ fs.readFileSync = (file, ...args) => {
   if (file === "/proc/424242/stat") return "424242 (node) S 1 424242";
   if (file === "/proc/424242/environ") {
     fail("environ");
-    return ${JSON.stringify(`AUROTRONE_STATE_DIR=${state}`)};
+    return ${JSON.stringify(`MAX_STATE_DIR=${state}`)};
   }
   return read(file, ...args);
 };

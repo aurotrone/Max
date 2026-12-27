@@ -3,18 +3,18 @@ import fsp from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { parseTcpPort } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { fetchConfiguredLocalOriginWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime-internal";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import {
   DEFAULT_LLAMA_CPP_CONTEXT_SIZE,
   DEFAULT_LLAMA_CPP_EMBEDDING_CACHE_FILE,
@@ -389,8 +389,8 @@ export async function ensureLlamaCppModel(params: {
       }
       if (!params.download) {
         const repair = resolveLlamaCppMediaArtifact(localSource)
-          ? " Run aurotrone models auth login --provider llama-cpp --method local-media to download and verify the missing or invalid artifact."
-          : " Run aurotrone models auth login --provider llama-cpp --method local to download and verify the model.";
+          ? " Run max models auth login --provider llama-cpp --method local-media to download and verify the missing or invalid artifact."
+          : " Run max models auth login --provider llama-cpp --method local to download and verify the model.";
         const problem = exists
           ? `Model file is damaged or incomplete at ${destination}.`
           : `Model is not cached at ${destination}.`;
@@ -734,7 +734,7 @@ export async function prepareManagedLlamaServer(params: {
           let recovery = recoveries.get(key);
           if (!recovery) {
             recovery = (async () => {
-              const { reapOrphanedProcesses } = await import("aurotrone/plugin-sdk/process-runtime");
+              const { reapOrphanedProcesses } = await import("max/plugin-sdk/process-runtime");
               await reapOrphanedProcesses({
                 command,
                 cwd,

@@ -67,7 +67,7 @@ describe("zaloPlugin pairing.notifyApproval", () => {
       "token-beta",
       {
         chat_id: "paired-user",
-        text: "✅ Aurotrone access approved. Send a message to start chatting.",
+        text: "✅ Max access approved. Send a message to start chatting.",
       },
       fetcher,
       undefined,

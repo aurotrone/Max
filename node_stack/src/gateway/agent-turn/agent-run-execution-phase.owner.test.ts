@@ -1,5 +1,5 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
@@ -32,7 +32,7 @@ import {
   rpcSourceTesting,
 } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { classifySessionStateActor } from "../../sessions/session-state-events.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { isWebchatClient } from "../../utils/message-channel.js";
 import { readGatewayAccessRevision } from "../gateway-access-revision.js";
 import { createChatAbortContext } from "../server-methods/chat.abort.test-helpers.js";
@@ -84,7 +84,7 @@ vi.mock("../../agents/command/runtime-loaders.js", async (importOriginal) => ({
 
 describe("startAgentRunExecution Gateway ownership", () => {
   it("reads the workspace after resuming from a retired same-session preparation", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const execution = createExecution();
       const sessionKey = "agent:main:resumed-workspace";
       execution.params.resolvedSessionKey = sessionKey;

@@ -1,5 +1,5 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { SessionActivitySummary as ActivitySummaryView } from "../../packages/gateway-protocol/src/schema/sessions-activity-summary.js";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import { isDefinitiveRunLifecycle } from "../agents/agent-run-terminal-outcome.js";
@@ -19,7 +19,7 @@ import {
 import { applySessionEntryOperation } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
 import { computeBackoff } from "../infra/backoff.js";
@@ -131,7 +131,7 @@ export type SessionActivitySummaryService = {
 
 export function createSessionActivitySummaries(deps: {
   scheduler: GatewayScheduler;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   resolveGatewayContext?: GatewayContextResolver;
   getSessionRowProjection?: () => SessionRowProjection | undefined;
   onChanged: (target: ActivitySummaryTarget & { storePath: string }) => void;

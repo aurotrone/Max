@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { loadChatHistory } from "../../ui/src/pages/chat/chat-history.ts";
@@ -52,7 +52,7 @@ test("reconnects over the Gateway with legacy and compact cursor envelopes", asy
   });
   await appendTranscriptMessage(scope, {
     eventId: "next-assistant",
-    message: { role: "assistant", content: "Reply", __aurotrone: { runId: "loopback-run" } },
+    message: { role: "assistant", content: "Reply", __max: { runId: "loopback-run" } },
   });
   const subscribe = async (ws: typeof legacy.ws) => {
     const result = await rpcReq(ws, "sessions.messages.subscribe", {

@@ -285,7 +285,7 @@ describe("question response custody through reply adoption", () => {
             });
             expect(result).toMatchObject({
               isError: true,
-              text: "Aurotrone could not confirm that input. It was not sent again; check the conversation before retrying.",
+              text: "Max could not confirm that input. It was not sent again; check the conversation before retrying.",
             });
           }
           expect(adopted).toHaveBeenCalledOnce();

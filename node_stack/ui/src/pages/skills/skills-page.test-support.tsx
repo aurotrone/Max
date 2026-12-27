@@ -1,5 +1,5 @@
-import type { SkillsLibraryListResult } from "@aurotrone/gateway-protocol";
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import type { SkillsLibraryListResult } from "@max/gateway-protocol";
+import { createRouter, definePage } from "@max/uirouter";
 import { Show, createSignal, flush } from "solid-js";
 import { onTestFinished, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -157,7 +157,7 @@ export function mountSkills(
   nextReport = null;
   return {
     get page() {
-      return mounted.container.querySelector<HTMLElement>("aurotrone-skills-page")!;
+      return mounted.container.querySelector<HTMLElement>("max-skills-page")!;
     },
     container: mounted.container,
     connection,

@@ -1,7 +1,7 @@
 ---
-summary: "Use Xiaomi MiMo pay-as-you-go and Token Plan models with Aurotrone"
+summary: "Use Xiaomi MiMo pay-as-you-go and Token Plan models with Max"
 read_when:
-  - You want Xiaomi MiMo models in Aurotrone
+  - You want Xiaomi MiMo models in Max
   - You need Xiaomi MiMo auth or Token Plan setup
 title: "Xiaomi MiMo"
 ---
@@ -15,7 +15,7 @@ and config; Xiaomi-specific values are below.
 | Property         | Value                                                                                                                                              |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Provider ids     | `xiaomi` (pay-as-you-go, `sk-...` keys), `xiaomi-token-plan` (Token Plan, `tp-...` keys)                                                           |
-| Package          | `@aurotrone/xiaomi-provider`                                                                                                                        |
+| Package          | `@max/xiaomi-provider`                                                                                                                        |
 | Auth env vars    | `XIAOMI_API_KEY`, `XIAOMI_TOKEN_PLAN_API_KEY`                                                                                                      |
 | Onboarding flags | `--auth-choice xiaomi-api-key`, `--auth-choice xiaomi-token-plan-cn`, `--auth-choice xiaomi-token-plan-sgp`, `--auth-choice xiaomi-token-plan-ams` |
 | Direct CLI flags | `--xiaomi-api-key <key>`, `--xiaomi-token-plan-api-key <key>`                                                                                      |
@@ -134,11 +134,11 @@ message and optional style guidance as a `user` message.
 
 Built-in voices: `mimo_default`, `default_zh`, `default_en`, `Mia`, `Chloe`,
 `Milo`, `Dean`. The preset-voice model `mimo-v2.5-tts` uses `audio.voice`, so
-Aurotrone sends `speakerVoice` for that model.
+Max sends `speakerVoice` for that model.
 
 The voicedesign model `mimo-v2.5-tts-voicedesign` generates the voice from a
 natural-language style prompt instead of a preset voice id. Set `style` to the
-voice description; Aurotrone sends it as the `user` message, sends the spoken
+voice description; Max sends it as the `user` message, sends the spoken
 text as the `assistant` message, and omits `audio.voice` for this model.
 
 ```json5
@@ -157,5 +157,5 @@ text as the `assistant` message, and omits `audio.voice` for this model.
 ```
 
 For channels that request a voice-note synthesis target (Discord, Feishu,
-Matrix, Telegram, and WhatsApp), Aurotrone transcodes Xiaomi output to 48kHz
+Matrix, Telegram, and WhatsApp), Max transcodes Xiaomi output to 48kHz
 mono Opus with `ffmpeg` before delivery.

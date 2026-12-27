@@ -1,7 +1,7 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { getConfiguredDecisionProviderIds } from "../agents/decision-model-setting.js";
 import { collectConfiguredAgentHarnessRuntimes } from "../agents/harness-runtimes.js";
@@ -38,7 +38,7 @@ import {
 } from "./plugin-auto-enable.materialize.js";
 import type { PluginAutoEnableCandidate } from "./plugin-auto-enable.types.js";
 import { resolveConfiguredTalkRealtimeProviderId } from "./talk.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 const EMPTY_PLUGIN_MANIFEST_REGISTRY: PluginManifestRegistry = {
   plugins: [],
@@ -59,7 +59,7 @@ function resolveAutoEnableProviderPluginIds(
   return Object.fromEntries(entries);
 }
 
-function collectConfiguredProviderIds(cfg: AurotroneConfig, modelRefs: ReadonlySet<string>) {
+function collectConfiguredProviderIds(cfg: MaxConfig, modelRefs: ReadonlySet<string>) {
   const ids = new Set(
     Object.keys(asOptionalObjectRecord(cfg.models?.providers) ?? {}).map(normalizeProviderId),
   );
@@ -80,7 +80,7 @@ function collectConfiguredProviderIds(cfg: AurotroneConfig, modelRefs: ReadonlyS
   return ids;
 }
 
-function hasPluginOwnedToolConfig(cfg: AurotroneConfig, plugin: PluginManifestRecord): boolean {
+function hasPluginOwnedToolConfig(cfg: MaxConfig, plugin: PluginManifestRecord): boolean {
   const entry = cfg.plugins?.entries?.[plugin.id];
   const pluginConfig = entry?.config;
   if (isNativeSessionCatalogOptOutOnly(plugin.id, entry) || !isRecord(pluginConfig)) {
@@ -113,7 +113,7 @@ function resolvePluginIdForConfiguredWebProvider(
   )?.id;
 }
 
-function hasConfiguredPluginConfigEntry(cfg: AurotroneConfig): boolean {
+function hasConfiguredPluginConfigEntry(cfg: MaxConfig): boolean {
   return Object.values(asOptionalObjectRecord(cfg.plugins?.entries) ?? {}).some(
     (entry) => isRecord(entry) && isRecord(entry.config),
   );
@@ -134,7 +134,7 @@ function toolPolicyReferencesBrowser(value: unknown): boolean {
   );
 }
 
-function hasBrowserSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
+function hasBrowserSetupAutoEnableRelevantConfig(cfg: MaxConfig): boolean {
   if (cfg.browser?.enabled === false || cfg.plugins?.entries?.browser?.enabled === false) {
     return false;
   }
@@ -147,7 +147,7 @@ function hasBrowserSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean 
   );
 }
 
-function hasAcpxSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
+function hasAcpxSetupAutoEnableRelevantConfig(cfg: MaxConfig): boolean {
   if (cfg.plugins?.entries?.acpx?.enabled === false || !isRecord(cfg.acp)) {
     return false;
   }
@@ -160,7 +160,7 @@ function hasAcpxSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
 }
 
 function resolveRelevantSetupAutoEnablePluginIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   registry: PluginManifestRegistry,
   env: NodeJS.ProcessEnv,
 ): string[] {
@@ -190,7 +190,7 @@ function resolveRelevantSetupAutoEnablePluginIds(
     .toSorted((left, right) => left.localeCompare(right));
 }
 
-export function hasSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean {
+export function hasSetupAutoEnableRelevantConfig(cfg: MaxConfig): boolean {
   return (
     hasConfiguredPluginConfigEntry(cfg) ||
     hasBrowserSetupAutoEnableRelevantConfig(cfg) ||
@@ -199,7 +199,7 @@ export function hasSetupAutoEnableRelevantConfig(cfg: AurotroneConfig): boolean 
 }
 
 export async function preparePluginAutoEnableSetup(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
   assertCurrent?: () => void;
@@ -219,7 +219,7 @@ export async function preparePluginAutoEnableSetup(params: {
   });
 }
 
-function hasPluginAllowlistWithMaterialEntries(cfg: AurotroneConfig): boolean {
+function hasPluginAllowlistWithMaterialEntries(cfg: MaxConfig): boolean {
   if (!Array.isArray(cfg.plugins?.allow) || cfg.plugins.allow.length === 0) {
     return false;
   }
@@ -227,7 +227,7 @@ function hasPluginAllowlistWithMaterialEntries(cfg: AurotroneConfig): boolean {
   return entries !== undefined && Object.values(entries).some(hasMaterialPluginEntryConfig);
 }
 
-function hasConfiguredPluginProviders(cfg: AurotroneConfig): boolean {
+function hasConfiguredPluginProviders(cfg: MaxConfig): boolean {
   const webSearch = cfg.tools?.web?.search;
   return (
     getConfiguredDecisionProviderIds(cfg).length > 0 ||
@@ -245,7 +245,7 @@ function hasConfiguredPluginProviders(cfg: AurotroneConfig): boolean {
   );
 }
 
-function configMayNeedPluginManifestRegistry(cfg: AurotroneConfig): boolean {
+function configMayNeedPluginManifestRegistry(cfg: MaxConfig): boolean {
   if (cfg.plugins?.enabled === false) {
     return false;
   }
@@ -264,14 +264,14 @@ function configMayNeedPluginManifestRegistry(cfg: AurotroneConfig): boolean {
 }
 
 export function configMayNeedPluginAutoEnable(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
   return resolvePluginAutoEnableReadiness(cfg, env).mayNeedAutoEnable;
 }
 
 export function resolvePluginAutoEnableReadiness(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   discovery?: PluginDiscoveryResult,
   ambientEnvTriggers?: AmbientEnvTriggerPolicy,
@@ -465,7 +465,7 @@ export function resolveConfiguredPluginAutoEnableCandidates(
 }
 
 export function resolvePluginAutoEnableManifestRegistry(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   manifestRegistry?: PluginManifestRegistry;
 }): PluginManifestRegistry {

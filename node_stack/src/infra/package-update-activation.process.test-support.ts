@@ -122,7 +122,7 @@ await withOriginalExecutor(async (executor) => {
     previous: await createPackageIntegrityReader().tree(liveRoot),
     launchers: [
       {
-        name: "aurotrone",
+        name: "max",
         previous: encodePackageActivationLauncher(
           await createPackageIntegrityReader().launcher(launcher),
         ),

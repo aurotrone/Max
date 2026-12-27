@@ -1,4 +1,4 @@
-import type { RouteMatch } from "@aurotrone/uirouter";
+import type { RouteMatch } from "@max/uirouter";
 import { Match, Show, Switch } from "solid-js";
 import { bootComposerElement, retireBootComposer } from "../../app/boot-composer.ts";
 import { HomeSessionUnavailable } from "../../components/home-session-unavailable.tsx";
@@ -110,7 +110,7 @@ export function ChatRouteView(props: { data?: unknown; presented?: boolean }) {
       </Match>
       <Match when={session()}>
         {(data) => (
-          <aurotrone-chat-page prop:data={data()} prop:presented={props.presented !== false} />
+          <max-chat-page prop:data={data()} prop:presented={props.presented !== false} />
         )}
       </Match>
     </Switch>
@@ -137,7 +137,7 @@ export function ChatRouteView(props: { data?: unknown; presented?: boolean }) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-chat-page": HTMLAttributes<HTMLElement> &
+      "max-chat-page": HTMLAttributes<HTMLElement> &
         ElementProperties<Pick<ChatPageProps, "data" | "presented">>;
     }
   }

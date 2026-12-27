@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import {
   readLatestUserMarker,
   writeOpenAiResponsesItem,
@@ -24,8 +24,8 @@ import {
 } from "./gateway-node-mcp.test-support.js";
 
 const LIVE_ENABLED =
-  process.env.AUROTRONE_LIVE_TEST === "1" &&
-  process.env.AUROTRONE_LIVE_CODEX_NODE_EXEC_TIMEOUT === "1";
+  process.env.MAX_LIVE_TEST === "1" &&
+  process.env.MAX_LIVE_CODEX_NODE_EXEC_TIMEOUT === "1";
 const MODEL_REF = "openai/gpt-5.6-luna";
 const TURN_TIMEOUT_MS = 15 * 60_000;
 const START_TIMEOUT_MS = 3 * 60_000;
@@ -163,7 +163,7 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
     { timeout: 20 * 60_000 },
     async ({ signal }) => {
       const repoRoot = process.cwd();
-      const root = tempDirs.make("aurotrone-codex-node-exec-timeout-");
+      const root = tempDirs.make("max-codex-node-exec-timeout-");
       const gatewayParent = path.join(root, "gateway");
       const nodeHome = path.join(root, "node-home");
       const nodeState = path.join(root, "node-state");
@@ -188,8 +188,8 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
         [
           'import fs from "node:fs";',
           'import path from "node:path";',
-          "const home = process.env.AUROTRONE_HOME;",
-          'if (!home) throw new Error("Node fixture omitted AUROTRONE_HOME");',
+          "const home = process.env.MAX_HOME;",
+          'if (!home) throw new Error("Node fixture omitted MAX_HOME");',
           "const [marker, duration] = process.argv.slice(2);",
           "const startedAtMs = Date.now();",
           "const started = performance.now();",
@@ -210,7 +210,7 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
           "}",
         ].join("\n"),
       );
-      const nodeConfig: AurotroneConfig = {
+      const nodeConfig: MaxConfig = {
         gateway: { mode: "local" },
         plugins: { enabled: false },
         tools: { exec: { mode: "full" } },
@@ -295,7 +295,7 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
             primaryModel: MODEL_REF,
             alternateModel: MODEL_REF,
             enabledPluginIds: ["codex"],
-            runtimeEnvPatch: { OPENAI_API_KEY: "node-exec-fixture", AUROTRONE_SKIP_CHANNELS: "1" },
+            runtimeEnvPatch: { OPENAI_API_KEY: "node-exec-fixture", MAX_SKIP_CHANNELS: "1" },
             mutateConfig: (cfg) => ({
               ...cfg,
               agents: {
@@ -344,12 +344,12 @@ describe.skipIf(!LIVE_ENABLED)("Codex node_exec live timeout ownership", () => {
             home: nodeHome,
             tempDir: nodeTemp,
             extra: {
-              AUROTRONE_HOME: nodeHome,
-              AUROTRONE_STATE_DIR: nodeState,
-              AUROTRONE_CONFIG_PATH: nodeConfigPath,
-              AUROTRONE_GATEWAY_TOKEN: gateway.token,
-              AUROTRONE_SKIP_CHANNELS: "1",
-              AUROTRONE_SKIP_PROVIDERS: "1",
+              MAX_HOME: nodeHome,
+              MAX_STATE_DIR: nodeState,
+              MAX_CONFIG_PATH: nodeConfigPath,
+              MAX_GATEWAY_TOKEN: gateway.token,
+              MAX_SKIP_CHANNELS: "1",
+              MAX_SKIP_PROVIDERS: "1",
             },
           });
           expect(nodeEnv).not.toHaveProperty("OPENAI_API_KEY");

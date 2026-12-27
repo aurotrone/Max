@@ -32,9 +32,9 @@ import { getUpdateRun } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { registerUpdateCli } from "../update-cli.js";
 import * as shared from "./shared.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -49,16 +49,16 @@ vi.mock("./shared.js", async (original) => ({
 vi.mock("./update-command-finalize.js", () => ({ updateFinalizeCommand: mocks.finalize }));
 
 const fixtures = createPackageActivationLifetimeFixture();
-let state: AurotroneTestState;
+let state: MaxTestState;
 let root: string;
 let env: KillSweepChildEnv;
 beforeEach(async () => {
   vi.clearAllMocks();
   ({ root, childGuardEnv: env } = fixtures.setup());
   vi.mocked(runtimeWorker.resolveRuntimeWorkerUrl).mockRestore();
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "publication-kill",
-    env: { AUROTRONE_UPDATE_RUN_ID: undefined },
+    env: { MAX_UPDATE_RUN_ID: undefined },
   });
   await state.writeConfig({ plugins: { enabled: false } });
   for (const output of ["error", "writeJson", "log"] as const) {
@@ -78,9 +78,9 @@ afterEach(async () => {
 });
 
 type Killed = Awaited<ReturnType<typeof runSwitch>>;
-const anchored = (name: string) => `lib/node_modules/.aurotrone.package-activation/${name}`;
+const anchored = (name: string) => `lib/node_modules/.max.package-activation/${name}`;
 const waiting = `rename ${anchored("candidate")} -> ${anchored("previous")}`;
-const displaced = `rename lib/node_modules/aurotrone -> ${anchored("previous")}`;
+const displaced = `rename lib/node_modules/max -> ${anchored("previous")}`;
 const read = (slot: string) =>
   openPackageActivationJournal(resolvePackageActivationAnchor(slot), { readOnly: true }).read();
 
@@ -98,8 +98,8 @@ async function settleByNextUpdate(killed: Killed) {
   expect((await nextUpdate(killed.slot)).packageActivationSteps).toBeUndefined();
   expect(() => assertNoPendingPackageActivation(killed.slot)).not.toThrow();
   expect(fs.existsSync(resolvePackageActivationAnchor(killed.slot))).toBe(false);
-  expect(fs.realpathSync(path.join(killed.prefix, "bin", "aurotrone"))).toBe(
-    path.join(killed.slot, "aurotrone.mjs"),
+  expect(fs.realpathSync(path.join(killed.prefix, "bin", "max"))).toBe(
+    path.join(killed.slot, "max.mjs"),
   );
   const warning = step?.warnings?.[0] ?? "";
   return {
@@ -124,7 +124,7 @@ async function killAfter(tools: KillSweepTools, pick: (labels: string[]) => numb
   return killed;
 }
 function relinkLauncher(killed: Killed) {
-  const launcher = path.join(killed.prefix, "bin", "aurotrone");
+  const launcher = path.join(killed.prefix, "bin", "max");
   fs.renameSync(launcher, `${launcher}.old`);
   fs.symlinkSync(fs.readlinkSync(`${launcher}.old`), launcher);
 }
@@ -240,7 +240,7 @@ describe.skipIf(process.platform === "win32")("next update after a killed public
           fs.chmodSync(databasePath, 0o600);
         }
         await expect(nextUpdate(killed.slot)).rejects.toThrow(
-          /lease database identity changed.*reinstall aurotrone with your package manager/u,
+          /lease database identity changed.*reinstall max with your package manager/u,
         );
         expect(packageVersion(killed.slot)).toBe("2026.11.3");
         expect(() => assertNoPendingPackageActivation(killed.slot)).toThrow();
@@ -275,7 +275,7 @@ describe.skipIf(process.platform === "win32")("next update after a killed public
       await change(killed);
       await refuses();
     };
-  const unresumable = "cannot be resumed.*reinstall aurotrone with your package manager.*Cause: ";
+  const unresumable = "cannot be resumed.*reinstall max with your package manager.*Cause: ";
   it.runIf(expectedPathExchangeRoute).each<{
     name: string;
     refusal: RegExp;
@@ -294,7 +294,7 @@ describe.skipIf(process.platform === "win32")("next update after a killed public
       name: "the installed package changed",
       refusal: new RegExp(`${unresumable}Package publication object changed`, "u"),
       control: then((killed) =>
-        fs.appendFileSync(path.join(killed.slot, "aurotrone.mjs"), "// edit\n"),
+        fs.appendFileSync(path.join(killed.slot, "max.mjs"), "// edit\n"),
       ),
     },
     {

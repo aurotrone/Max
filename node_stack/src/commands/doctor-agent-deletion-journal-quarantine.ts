@@ -26,20 +26,20 @@ import {
 } from "../state/agent-deletion-journal.js";
 import { parseAgentDeletionDatabasePaths } from "../state/agent-deletion-journal.read.js";
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
-import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
-import { createAgentSchemaInspectionWorker } from "../state/aurotrone-agent-schema-inspection-worker.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentDatabaseDiscoveryPaths } from "../state/max-agent-db-discovery-paths.js";
+import { createMaxAgentDatabasePathMatcher } from "../state/max-agent-db.paths.js";
+import { createAgentSchemaInspectionWorker } from "../state/max-agent-schema-inspection-worker.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 
-type JournalDatabase = Pick<AurotroneStateDatabase, "db" | "path">;
+type JournalDatabase = Pick<MaxStateDatabase, "db" | "path">;
 
 export function readAgentDeletionJournalRecoverySource(database: JournalDatabase) {
   const db = database.db;
@@ -91,7 +91,7 @@ export async function quarantineAgentDeletionJournal(params: {
   const { env } = params;
   const signal = resolveSqliteInspectionSignal();
   signal?.throwIfAborted();
-  const source = (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const source = (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     readAgentDeletionJournalRecoverySource,
     { env },
   )) ?? {
@@ -105,7 +105,7 @@ export async function quarantineAgentDeletionJournal(params: {
   }
   let held = source.missing ? [...params.inventory] : [...source.held];
   if (source.missing && source.held.length === 0) {
-    const samePath = createAurotroneAgentDatabasePathMatcher();
+    const samePath = createMaxAgentDatabasePathMatcher();
     const remaining: HeldAgentDatabase[] = [];
     await using reader = createAgentSchemaInspectionWorker();
     for (const target of held) {
@@ -120,7 +120,7 @@ export async function quarantineAgentDeletionJournal(params: {
             pathname: target.path,
             agentId: target.agentId,
             env,
-            supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+            supportedVersion: MAX_AGENT_SCHEMA_VERSION,
             inspectOwnership: true,
             inspectEmptyStore: true,
           };
@@ -152,7 +152,7 @@ export async function quarantineAgentDeletionJournal(params: {
   }
   for (const row of source.invalid) {
     const paths = new Set([
-      ...resolveAurotroneAgentDatabaseDiscoveryPaths({
+      ...resolveMaxAgentDatabaseDiscoveryPaths({
         agentDir: row.agent_dir,
         agentId: row.agent_id,
         env,
@@ -184,7 +184,7 @@ export async function quarantineAgentDeletionJournal(params: {
         .map((pathname) => ({ agentId: row.agent_id, path: pathname })),
     );
   }
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const assertCurrent = () => {
     signal?.throwIfAborted();
     maintenance?.assertAdmission();
@@ -206,7 +206,7 @@ export async function quarantineAgentDeletionJournal(params: {
         archive,
         JSON.stringify(
           {
-            source: resolveAurotroneStateSqlitePath(env),
+            source: resolveMaxStateSqlitePath(env),
             reason: source.missing ? "missing deletion journal" : "unusable deletion journal",
             journal: source.invalid.filter((row) => normalizeAgentId(row.agent_id) === agentId),
             held: held.filter((target) => normalizeAgentId(target.agentId) === agentId),
@@ -226,7 +226,7 @@ export async function quarantineAgentDeletionJournal(params: {
       archives.push(archive);
     } catch (error) {
       warnings.push(
-        `Warning: Could not save deletion recovery receipt ${archive}: ${formatErrorMessage(error)}. Original journal records remain in place and stores remain held; repair the recovery directory, then run aurotrone doctor --fix.`,
+        `Warning: Could not save deletion recovery receipt ${archive}: ${formatErrorMessage(error)}. Original journal records remain in place and stores remain held; repair the recovery directory, then run max doctor --fix.`,
       );
     }
   }
@@ -234,7 +234,7 @@ export async function quarantineAgentDeletionJournal(params: {
   if (warnings.length > 0) {
     held.push(...params.inventory);
   }
-  const remaining = runAurotroneStateWriteTransaction(
+  const remaining = runMaxStateWriteTransaction(
     (database) => {
       assertCurrent();
       if (!isDeepStrictEqual(readAgentDeletionJournalRecoverySource(database), source)) {

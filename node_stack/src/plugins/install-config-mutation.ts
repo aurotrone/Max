@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   hashConfigIncludeRaw,
   readConfigIncludeFileWithGuards,
@@ -14,12 +14,12 @@ import {
 import type { ConfigWriteOptions } from "../config/io.js";
 import { containsConfigIncludeDirective } from "../config/io.read-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { composeConfigWriteAssertions } from "../config/write-authority.js";
 import { parseJsonWithJson5Fallback } from "../utils/parse-json-compat.js";
 
 export type ConfigSnapshotForInstallPersist = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   baseHash: string | undefined;
   writeOptions: Pick<
     ConfigWriteOptions,

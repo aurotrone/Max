@@ -1,7 +1,7 @@
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 
 export async function withMaintenance<T>(run: () => Promise<T>) {
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => {},
   });

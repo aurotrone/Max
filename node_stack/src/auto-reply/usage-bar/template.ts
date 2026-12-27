@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, resolve } from "node:path";
-import { root } from "@aurotrone/fs-safe/root";
-import { watch, type WatchSubscription } from "@aurotrone/fs-safe/watch";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord as isPlainObject } from "@aurotrone/normalization-core/record-coerce";
+import { root } from "@max/fs-safe/root";
+import { watch, type WatchSubscription } from "@max/fs-safe/watch";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { isRecord as isPlainObject } from "@max/normalization-core/record-coerce";
 import { createDedupeCache } from "../../infra/dedupe.js";
 import { expandHomePrefix } from "../../infra/home-dir.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -26,7 +26,7 @@ function usageSegments() {
 }
 
 const DEFAULT_USAGE_BAR_TEMPLATE: UsageBarTemplate = {
-  schema: "aurotrone.usageBar.v1",
+  schema: "max.usageBar.v1",
   scales: {
     braille: "⠐⡀⡄⡆⡇⣇⣧⣷⣿",
     block: "░▏▎▍▌▋▊▉█",
@@ -235,7 +235,7 @@ async function clearUsageBarTemplateCacheForTest(): Promise<void> {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.usageBarTemplateTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.usageBarTemplateTestApi")] = {
     clearUsageBarTemplateCacheForTest,
   };
 }

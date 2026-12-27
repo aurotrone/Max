@@ -41,11 +41,11 @@ import {
   collectInstalledPackageErrors,
   normalizeInstalledBinaryVersion,
   resolvePublishedInstallSourceVerification,
-} from "./aurotrone-npm-postpublish-verify.ts";
-import { assertPreparedAurotroneAiDependency } from "./aurotrone-npm-prepublish-verify.ts";
-import { parseNpmPackJsonOutput, type NpmPackResult } from "./aurotrone-npm-release-check.ts";
-import type * as AurotronePrepack from "./aurotrone-prepack.ts";
-import type * as AurotronePackage from "./package-aurotrone-for-docker.mts";
+} from "./max-npm-postpublish-verify.ts";
+import { assertPreparedMaxAiDependency } from "./max-npm-prepublish-verify.ts";
+import { parseNpmPackJsonOutput, type NpmPackResult } from "./max-npm-release-check.ts";
+import type * as MaxPrepack from "./max-prepack.ts";
+import type * as MaxPackage from "./package-max-for-docker.mts";
 import { resolvePnpmRunner } from "./pnpm-runner.mts";
 import { sparkleBuildFloorsFromShortVersion, type SparkleBuildFloors } from "./sparkle-build.ts";
 import { buildCmdExeCommandLine, resolveWindowsCmdExePath } from "./windows-cmd-helpers.mjs";
@@ -55,7 +55,7 @@ type ReleaseCheckExecOptions = ExecFileSyncOptions & {
 };
 
 export const RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV =
-  "AUROTRONE_RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR";
+  "MAX_RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR";
 
 type ReleaseCheckCommandInvocation = {
   command: string;
@@ -87,15 +87,15 @@ const SAFE_UNIX_SMOKE_PATH = "/usr/bin:/bin";
 const DEFAULT_RELEASE_CHECK_COMMAND_TIMEOUT_MS = 5 * 60 * 1000;
 const DEFAULT_RELEASE_CHECK_COMMAND_MAX_BUFFER_BYTES = 100 * 1024 * 1024;
 const PACKAGE_TARBALL_VERIFIER_PATH = fileURLToPath(
-  new URL("./check-aurotrone-package-tarball.mjs", import.meta.url),
+  new URL("./check-max-package-tarball.mjs", import.meta.url),
 );
 export const MAX_CRITICAL_PLUGIN_SDK_ENTRYPOINT_BYTES = 2 * 1024 * 1024;
 const CRITICAL_PLUGIN_SDK_SIZE_CHECK_SPECIFIERS = [
-  "aurotrone/plugin-sdk/core",
-  "aurotrone/plugin-sdk/provider-entry",
-  "aurotrone/plugin-sdk/runtime",
+  "max/plugin-sdk/core",
+  "max/plugin-sdk/provider-entry",
+  "max/plugin-sdk/runtime",
 ] as const;
-const CRITICAL_PLUGIN_SDK_IMPORT_SMOKE_SPECIFIERS = ["aurotrone/plugin-sdk/core"] as const;
+const CRITICAL_PLUGIN_SDK_IMPORT_SMOKE_SPECIFIERS = ["max/plugin-sdk/core"] as const;
 export const PACKED_CLI_SMOKE_COMMANDS = [
   ["--help"],
   ["onboard", "--help"],
@@ -169,7 +169,7 @@ export function runReleaseCheckCommand(
     maxBuffer:
       options.maxBuffer ??
       readPositiveEnvInt(
-        "AUROTRONE_RELEASE_CHECK_COMMAND_MAX_BUFFER_BYTES",
+        "MAX_RELEASE_CHECK_COMMAND_MAX_BUFFER_BYTES",
         process.env,
         DEFAULT_RELEASE_CHECK_COMMAND_MAX_BUFFER_BYTES,
       ),
@@ -178,7 +178,7 @@ export function runReleaseCheckCommand(
     timeout:
       options.timeoutMs ??
       readPositiveEnvInt(
-        "AUROTRONE_RELEASE_CHECK_COMMAND_TIMEOUT_MS",
+        "MAX_RELEASE_CHECK_COMMAND_TIMEOUT_MS",
         process.env,
         DEFAULT_RELEASE_CHECK_COMMAND_TIMEOUT_MS,
       ),
@@ -297,7 +297,7 @@ function runPack(packDestination: string, cwd?: string): NpmPackResult[] {
   const raw = execPnpm(["pack", "--json", "--pack-destination", packDestination], {
     cwd,
     encoding: "utf8",
-    env: { ...process.env, AUROTRONE_PREPACK_PREPARED: "1" },
+    env: { ...process.env, MAX_PREPACK_PREPARED: "1" },
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: 1024 * 1024 * 100,
   });
@@ -308,20 +308,20 @@ async function packRootPackage(packDestination: string): Promise<string> {
   // Supplied-tarball tooling must not load the source packer's lifecycle or signal handlers.
   const { collectPreparedPrepackErrorsFromDisk, resolvePrepackAllowUnreleasedChangelog } =
     (await importToolingTypeScript(
-      new URL("./aurotrone-prepack.ts", import.meta.url).href,
+      new URL("./max-prepack.ts", import.meta.url).href,
       import.meta.url,
-    )) as typeof AurotronePrepack;
+    )) as typeof MaxPrepack;
   const errors = collectPreparedPrepackErrorsFromDisk();
   if (errors.length > 0) {
     throw new Error(
       `release-check: prepared artifact validation failed:\n- ${errors.join("\n- ")}`,
     );
   }
-  const { packAurotronePackageForDocker } = (await importToolingTypeScript(
-    new URL("./package-aurotrone-for-docker.mts", import.meta.url).href,
+  const { packMaxPackageForDocker } = (await importToolingTypeScript(
+    new URL("./package-max-for-docker.mts", import.meta.url).href,
     import.meta.url,
-  )) as typeof AurotronePackage;
-  return await packAurotronePackageForDocker(process.cwd(), packDestination, {
+  )) as typeof MaxPackage;
+  return await packMaxPackageForDocker(process.cwd(), packDestination, {
     allowUnreleasedChangelog: resolvePrepackAllowUnreleasedChangelog(),
   });
 }
@@ -375,13 +375,13 @@ export function resolveReleaseCheckLocalPackageTarballs(
     .map((entry) => resolve(resolvedDir, entry.name))
     .toSorted((left, right) => left.localeCompare(right));
   const aiTarballs = tarballs.filter(
-    (tarballPath) => localPackageNameForTarball(tarballPath) === "@aurotrone/ai",
+    (tarballPath) => localPackageNameForTarball(tarballPath) === "@max/ai",
   );
   const gatewayProtocolTarballs = tarballs.filter(
-    (tarballPath) => localPackageNameForTarball(tarballPath) === "@aurotrone/gateway-protocol",
+    (tarballPath) => localPackageNameForTarball(tarballPath) === "@max/gateway-protocol",
   );
   const gatewayClientTarballs = tarballs.filter(
-    (tarballPath) => localPackageNameForTarball(tarballPath) === "@aurotrone/gateway-client",
+    (tarballPath) => localPackageNameForTarball(tarballPath) === "@max/gateway-client",
   );
   const recognizedTarballs =
     aiTarballs.length + gatewayProtocolTarballs.length + gatewayClientTarballs.length;
@@ -392,15 +392,15 @@ export function resolveReleaseCheckLocalPackageTarballs(
   }
   const expectedAiTarballs = requiresAi ? 1 : 0;
   const aiTarballRequirement = requiresAi
-    ? "exactly one @aurotrone/ai tarball"
-    : "no @aurotrone/ai tarballs";
+    ? "exactly one @max/ai tarball"
+    : "no @max/ai tarballs";
   if (
     aiTarballs.length !== expectedAiTarballs ||
     gatewayProtocolTarballs.length > 1 ||
     gatewayClientTarballs.length > 1
   ) {
     throw new Error(
-      `release-check: ${RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV} must contain ${aiTarballRequirement}, at most one @aurotrone/gateway-protocol tarball, and at most one @aurotrone/gateway-client tarball; found ${aiTarballs.length}, ${gatewayProtocolTarballs.length}, and ${gatewayClientTarballs.length}.`,
+      `release-check: ${RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV} must contain ${aiTarballRequirement}, at most one @max/gateway-protocol tarball, and at most one @max/gateway-client tarball; found ${aiTarballs.length}, ${gatewayProtocolTarballs.length}, and ${gatewayClientTarballs.length}.`,
     );
   }
   return tarballs;
@@ -410,19 +410,19 @@ function rootPackageRequiresLocalAiTarball(): boolean {
   const packageJson = JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
     dependencies?: Record<string, unknown>;
   };
-  return typeof packageJson.dependencies?.["@aurotrone/ai"] === "string";
+  return typeof packageJson.dependencies?.["@max/ai"] === "string";
 }
 
 function localPackageNameForTarball(tarballPath: string): string | undefined {
   const filename = basename(tarballPath);
-  if (/^aurotrone-ai(?:-.+)?\.tgz$/.test(filename)) {
-    return "@aurotrone/ai";
+  if (/^max-ai(?:-.+)?\.tgz$/.test(filename)) {
+    return "@max/ai";
   }
-  if (/^aurotrone-gateway-protocol(?:-.+)?\.tgz$/.test(filename)) {
-    return "@aurotrone/gateway-protocol";
+  if (/^max-gateway-protocol(?:-.+)?\.tgz$/.test(filename)) {
+    return "@max/gateway-protocol";
   }
-  if (/^aurotrone-gateway-client(?:-.+)?\.tgz$/.test(filename)) {
-    return "@aurotrone/gateway-client";
+  if (/^max-gateway-client(?:-.+)?\.tgz$/.test(filename)) {
+    return "@max/gateway-client";
   }
   return undefined;
 }
@@ -463,11 +463,11 @@ export function writePackedTarballInstallManifest(
     packageName: localPackageNameForTarball(localPackageTarballPath),
     tarballPath: localPackageTarballPath,
   }));
-  const aiTarballs = localPackages.filter(({ packageName }) => packageName === "@aurotrone/ai");
+  const aiTarballs = localPackages.filter(({ packageName }) => packageName === "@max/ai");
   const expectedAiTarballs = requiresAi ? 1 : 0;
   const aiTarballRequirement = requiresAi
-    ? "exactly one @aurotrone/ai tarball"
-    : "no @aurotrone/ai tarballs";
+    ? "exactly one @max/ai tarball"
+    : "no @max/ai tarballs";
   if (aiTarballs.length !== expectedAiTarballs) {
     throw new Error(
       `release-check: packed install requires ${aiTarballRequirement}; found ${aiTarballs.length}.`,
@@ -488,7 +488,7 @@ export function writePackedTarballInstallManifest(
   if (Object.keys(dependencies).length !== localPackages.length) {
     throw new Error("release-check: packed install received duplicate local package tarballs.");
   }
-  dependencies.aurotrone = pathToFileURL(tarballPath).href;
+  dependencies.max = pathToFileURL(tarballPath).href;
   mkdirSync(prefixDir, { recursive: true });
   writeFileSync(
     join(prefixDir, "package.json"),
@@ -513,7 +513,7 @@ function installPackedTarball(
   execNpm(createPackedTarballInstallArgs(prefixDir), {
     cwd,
     encoding: "utf8",
-    env: { ...process.env, AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
+    env: { ...process.env, MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1" },
     stdio: "inherit",
   });
 }
@@ -526,7 +526,7 @@ export function resolvePackedInstalledBinaryPath(
     prefixDir,
     "node_modules",
     ".bin",
-    platform === "win32" ? "aurotrone.cmd" : "aurotrone",
+    platform === "win32" ? "max.cmd" : "max",
   );
 }
 
@@ -566,7 +566,7 @@ export function createPackedCliSmokeEnv(
       ? `${nodeBinDir};${windowsRoot}\\System32;${windowsRoot}`
       : `${nodeBinDir}:${SAFE_UNIX_SMOKE_PATH}`;
   const homeDir = overrides.HOME ?? env.HOME ?? env.USERPROFILE ?? "";
-  const stateDir = overrides.AUROTRONE_STATE_DIR;
+  const stateDir = overrides.MAX_STATE_DIR;
 
   return {
     ...Object.fromEntries(
@@ -584,11 +584,11 @@ export function createPackedCliSmokeEnv(
     AWS_EC2_METADATA_DISABLED: "true",
     AWS_SHARED_CREDENTIALS_FILE: homeDir ? join(homeDir, ".aws", "credentials") : undefined,
     AWS_CONFIG_FILE: homeDir ? join(homeDir, ".aws", "config") : undefined,
-    AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
-    AUROTRONE_NO_ONBOARD: "1",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_SUPPRESS_NOTES: "1",
-    ...(typeof stateDir === "string" ? { AUROTRONE_STATE_DIR: stateDir } : {}),
+    MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+    MAX_NO_ONBOARD: "1",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_SUPPRESS_NOTES: "1",
+    ...(typeof stateDir === "string" ? { MAX_STATE_DIR: stateDir } : {}),
   };
 }
 
@@ -599,8 +599,8 @@ export function createPackedCompletionSmokeEnv(
   return {
     ...env,
     ...overrides,
-    AUROTRONE_SUPPRESS_NOTES: "1",
-    AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+    MAX_SUPPRESS_NOTES: "1",
+    MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
     [COMPLETION_SKIP_PLUGIN_COMMANDS_ENV]: "1",
   };
 }
@@ -627,7 +627,7 @@ export function collectPackedInstalledPackageVerificationErrors(params: {
     normalizeInstalledBinaryVersion(params.installedBinaryVersion) !== params.expectedVersion
   ) {
     errors.push(
-      `installed aurotrone binary version mismatch: expected ${params.expectedVersion}, found ${params.installedBinaryVersion || "<missing>"}.`,
+      `installed max binary version mismatch: expected ${params.expectedVersion}, found ${params.installedBinaryVersion || "<missing>"}.`,
     );
   }
   return errors;
@@ -665,21 +665,21 @@ export function createPackedPluginSdkTypescriptSmokeProject(params: {
   progressConsumerOnly?: boolean;
 }): void {
   const dependencies: Record<string, string> = {
-    aurotrone: params.packageSpec,
+    max: params.packageSpec,
     // Strict declaration checking needs the release-declared ws types; without
     // them skipLibCheck:false reports TS7016 before the __exportAll TS2304.
     "@types/ws": "8.18.1",
     typescript: "7.0.2",
   };
   if (params.aiPackageSpec) {
-    dependencies["@aurotrone/ai"] = params.aiPackageSpec;
+    dependencies["@max/ai"] = params.aiPackageSpec;
   }
   mkdirSync(join(params.consumerDir, "src"), { recursive: true });
   writeFileSync(
     join(params.consumerDir, "package.json"),
     `${JSON.stringify(
       {
-        name: "aurotrone-plugin-sdk-type-smoke",
+        name: "max-plugin-sdk-type-smoke",
         private: true,
         type: "module",
         dependencies,
@@ -733,7 +733,7 @@ function runPackedPluginSdkTypescriptSmoke(
   localPackageTarballs: string[],
 ): void {
   const aiTarball = localPackageTarballs.find(
-    (localPackageTarball) => localPackageNameForTarball(localPackageTarball) === "@aurotrone/ai",
+    (localPackageTarball) => localPackageNameForTarball(localPackageTarball) === "@max/ai",
   );
   for (const target of [
     {
@@ -777,8 +777,8 @@ function runPackedPluginSdkTypescriptSmoke(
 }
 
 export function writePackedBundledPluginActivationConfig(homeDir: string): void {
-  const configPath = join(homeDir, ".aurotrone", "aurotrone.json");
-  mkdirSync(join(homeDir, ".aurotrone"), { recursive: true });
+  const configPath = join(homeDir, ".max", "max.json");
+  mkdirSync(join(homeDir, ".max"), { recursive: true });
   writeFileSync(
     configPath,
     `${JSON.stringify(
@@ -786,7 +786,7 @@ export function writePackedBundledPluginActivationConfig(homeDir: string): void 
         agents: {
           defaults: {
             models: {
-              "openai/*": { agentRuntime: { id: "aurotrone" } },
+              "openai/*": { agentRuntime: { id: "max" } },
             },
           },
         },
@@ -819,7 +819,7 @@ export function createPackedBundledPluginActivationSmokeEnv(
   const homeDir = join(tmpRoot, "activation-home");
   return createPackedCliSmokeEnv(env, {
     HOME: homeDir,
-    AUROTRONE_STATE_DIR: join(homeDir, ".aurotrone"),
+    MAX_STATE_DIR: join(homeDir, ".max"),
   });
 }
 
@@ -832,7 +832,7 @@ function runPackedBundledPluginActivationSmoke(packageRoot: string, tmpRoot: str
   runReleaseCheckCommand(
     {
       command: process.execPath,
-      args: [join(packageRoot, "aurotrone.mjs"), ...PACKED_BUNDLED_RUNTIME_DEPS_REPAIR_ARGS],
+      args: [join(packageRoot, "max.mjs"), ...PACKED_BUNDLED_RUNTIME_DEPS_REPAIR_ARGS],
     },
     {
       cwd: packageRoot,
@@ -841,7 +841,7 @@ function runPackedBundledPluginActivationSmoke(packageRoot: string, tmpRoot: str
     },
   );
   runReleaseCheckCommand(
-    { command: process.execPath, args: [join(packageRoot, "aurotrone.mjs"), "plugins", "doctor"] },
+    { command: process.execPath, args: [join(packageRoot, "max.mjs"), "plugins", "doctor"] },
     {
       cwd: packageRoot,
       stdio: "inherit",
@@ -859,7 +859,7 @@ function runPackedCliSmoke(params: {
   const binaryPath = resolvePackedInstalledBinaryPath(params.prefixDir);
   const env = createPackedCliSmokeEnv(process.env, {
     HOME: params.homeDir,
-    AUROTRONE_STATE_DIR: params.stateDir,
+    MAX_STATE_DIR: params.stateDir,
   });
   const windowsRoot = env.SystemRoot ?? env.WINDIR ?? "C:\\Windows";
   const trustedCmdPath = join(windowsRoot, "System32", "cmd.exe");
@@ -884,7 +884,7 @@ function runPackedCliSmoke(params: {
 }
 
 function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: string): void {
-  const tmpRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-pack-smoke-"));
+  const tmpRoot = mkdtempSync(join(tmpdir(), "max-release-pack-smoke-"));
   try {
     const expectedVersion = (
       JSON.parse(readFileSync(resolve("package.json"), "utf8")) as {
@@ -900,10 +900,10 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
       tarballDir: process.env[RELEASE_CHECK_LOCAL_PACKAGE_TARBALL_DIR_ENV],
     });
     const aiTarball = localPackageTarballs.find(
-      (localPackageTarball) => localPackageNameForTarball(localPackageTarball) === "@aurotrone/ai",
+      (localPackageTarball) => localPackageNameForTarball(localPackageTarball) === "@max/ai",
     );
     if (aiTarball) {
-      assertPreparedAurotroneAiDependency({
+      assertPreparedMaxAiDependency({
         aiManifest: JSON.parse(
           execFileSync("tar", ["-xOf", aiTarball, "package/package.json"], {
             encoding: "utf8",
@@ -916,7 +916,7 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
     // Separately published core packages must not conceal a missing root dependency.
     installPackedTarball(prefixDir, tarballPath, tmpRoot, aiTarball ? [aiTarball] : []);
 
-    const packageRoot = join(prefixDir, "node_modules", "aurotrone");
+    const packageRoot = join(prefixDir, "node_modules", "max");
     verifyPackedInstalledPackage({
       expectedVersion,
       packageRoot,
@@ -945,7 +945,7 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
         stdio: "inherit",
         env: {
           ...process.env,
-          AUROTRONE_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
+          MAX_DISABLE_BUNDLED_ENTRY_SOURCE_FALLBACK: "1",
         },
       },
     );
@@ -953,14 +953,14 @@ function runPackedBundledChannelEntrySmoke(tarballPath: string, packedRoot: stri
     runReleaseCheckCommand(
       {
         command: process.execPath,
-        args: [join(packageRoot, "aurotrone.mjs"), ...PACKED_COMPLETION_SMOKE_ARGS],
+        args: [join(packageRoot, "max.mjs"), ...PACKED_COMPLETION_SMOKE_ARGS],
       },
       {
         cwd: packageRoot,
         stdio: "inherit",
         env: createPackedCompletionSmokeEnv(process.env, {
           HOME: homeDir,
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
         }),
       },
     );
@@ -983,8 +983,8 @@ export function collectForbiddenPackPaths(paths: Iterable<string>): string[] {
     .filter(
       (path) =>
         isLegacyPluginDependencyInstallStagePath(path) ||
-        /(^|\/)\.aurotrone-runtime-deps-[^/]+(\/|$)/u.test(path) ||
-        path.endsWith("/.aurotrone-runtime-deps-stamp.json"),
+        /(^|\/)\.max-runtime-deps-[^/]+(\/|$)/u.test(path) ||
+        path.endsWith("/.max-runtime-deps-stamp.json"),
     )
     .toSorted((left, right) => left.localeCompare(right));
 }
@@ -1094,7 +1094,7 @@ export function collectAppcastSparkleVersionErrors(xml: string): string[] {
   return errors;
 }
 
-// Critical functions that channel extension plugins import from aurotrone/plugin-sdk.
+// Critical functions that channel extension plugins import from max/plugin-sdk.
 // If any are missing from the compiled output, plugins crash at runtime (#27569).
 const requiredPluginSdkExports = [
   "isDangerousNameMatchingEnabled",
@@ -1172,7 +1172,7 @@ export function collectCriticalPluginSdkEntrypointSizeFindings(rootDir = process
   const errors: string[] = [];
   const violations: { file: string; title: string; message: string }[] = [];
   for (const specifier of CRITICAL_PLUGIN_SDK_SIZE_CHECK_SPECIFIERS) {
-    const subpath = specifier.slice("aurotrone/plugin-sdk/".length);
+    const subpath = specifier.slice("max/plugin-sdk/".length);
     const relativePath = `dist/plugin-sdk/${subpath}.js`;
     const filePath = resolve(rootDir, relativePath);
     if (!existsSync(filePath)) {
@@ -1220,7 +1220,7 @@ async function main() {
   );
   checkValidationErrors("skill shell script permission", collectSkillShellScriptExecutableErrors());
   checkBundledExtensionMetadata();
-  const temporaryDir = mkdtempSync(join(tmpdir(), "aurotrone-release-check-"));
+  const temporaryDir = mkdtempSync(join(tmpdir(), "max-release-check-"));
   try {
     const tarballPath = values.tarball
       ? resolve(values.tarball)
@@ -1245,7 +1245,7 @@ async function main() {
     const packedRoot = join(packedDir, "package");
     const rootPackage = JSON.parse(readFileSync(resolve("package.json"), "utf8"));
     const packedPackage = JSON.parse(readFileSync(join(packedRoot, "package.json"), "utf8"));
-    if (packedPackage.name !== "aurotrone" || packedPackage.version !== rootPackage.version) {
+    if (packedPackage.name !== "max" || packedPackage.version !== rootPackage.version) {
       throw new Error("release-check: prepared tarball does not match the target package version.");
     }
     await verifyPackedContents(results, packedRoot, tarballPath);

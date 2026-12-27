@@ -1,6 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { isDeepStrictEqual } from "node:util";
-import { sha256StableValue } from "@aurotrone/normalization-core/node-crypto";
+import { sha256StableValue } from "@max/normalization-core/node-crypto";
 import { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
 import { CHAT_MESSAGE_MAX_CHARS } from "../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import type { ChatHistoryCursorResult } from "../../packages/gateway-protocol/src/schema/logs-chat.js";
@@ -8,7 +8,7 @@ import { missingMessageBoundarySeparator } from "../agents/cli-output-records.js
 import type { GatewayClient } from "../gateway/client.js";
 
 type GatewayTranscriptMessage = {
-  __aurotrone?: {
+  __max?: {
     id?: string;
     kind?: string;
     truncated?: boolean;
@@ -79,7 +79,7 @@ function extractReplayChunks(message: GatewayTranscriptMessage): ReplayChunk[] {
 }
 
 function needsFullText(message: GatewayTranscriptMessage): boolean {
-  const meta = message["__aurotrone"];
+  const meta = message["__max"];
   return meta?.truncated === true && !meta.truncatedField;
 }
 
@@ -96,7 +96,7 @@ type ReplayPage = {
 
 function replayPageContents(page: ReplayPage) {
   const messages = page.messages?.map((message) => {
-    const kind = message["__aurotrone"]?.kind;
+    const kind = message["__max"]?.kind;
     const marker = message.role === "system" && (kind === "compaction" || kind === "reset");
     return marker || needsFullText(message) ? { ...message, timestamp: undefined } : message;
   });
@@ -161,11 +161,11 @@ export async function readSessionReplayChunks(gateway: GatewayClient, sessionKey
       page = first;
     }
     const rows = (page.messages ?? []).filter((m) => m.role === "user" || m.role === "assistant");
-    const references = new Set(rows.filter(needsFullText).map((m) => m["__aurotrone"]?.id));
+    const references = new Set(rows.filter(needsFullText).map((m) => m["__max"]?.id));
     const emitted = new Set<string>();
     const chunks: ReplayChunk[] = [];
     for (let message of rows) {
-      const id = message["__aurotrone"]?.id;
+      const id = message["__max"]?.id;
       if (id && references.has(id)) {
         if (emitted.has(id)) {
           continue;

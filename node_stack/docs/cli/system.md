@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone system` (system events, heartbeat, presence)"
+summary: "CLI reference for `max system` (system events, heartbeat, presence)"
 read_when:
   - You want to enqueue a system event without creating a cron job
   - You need the compatibility controls for migrated heartbeat jobs
@@ -7,7 +7,7 @@ read_when:
 title: "System"
 ---
 
-# `aurotrone system`
+# `max system`
 
 System-level helpers for the Gateway: enqueue system events, control migrated
 monitor jobs through legacy interfaces, and view presence.
@@ -27,11 +27,11 @@ All `system` subcommands use Gateway RPC and accept the shared client flags:
 ## Common commands
 
 ```bash
-aurotrone system event --text "Check for urgent follow-ups" --mode now
-aurotrone system event --text "Check for urgent follow-ups" --url ws://127.0.0.1:18789 --token "$AUROTRONE_GATEWAY_TOKEN"
-aurotrone system heartbeat enable
-aurotrone system heartbeat last
-aurotrone system presence
+max system event --text "Check for urgent follow-ups" --mode now
+max system event --text "Check for urgent follow-ups" --url ws://127.0.0.1:18789 --token "$MAX_GATEWAY_TOKEN"
+max system heartbeat enable
+max system heartbeat last
+max system presence
 ```
 
 ## `system event`
@@ -53,12 +53,12 @@ A one-shot reminder can receive the event even if it must wait for its active
 hours. If another reminder can run before that window opens, it can receive the
 notice instead. When both one-shots must wait, the one whose window opens first
 can receive the notice even if it was due later. A reminder with an empty window
-(equal start and end) cannot. Aurotrone skips recurring reminders whose schedules
+(equal start and end) cannot. Max skips recurring reminders whose schedules
 miss their active hours. When the schedule and active hours use different time
-zones, Aurotrone checks up to 366 upcoming active windows for a scheduled run.
+zones, Max checks up to 366 upcoming active windows for a scheduled run.
 This can cover several years for monthly reminders. It accounts for seasonal
 clock changes, scheduled seconds and the reminder’s stagger delay.
-For interval reminders, Aurotrone checks both the original
+For interval reminders, Max checks both the original
 schedule and the next run. It can still assign the event to a reminder if only
 the original schedule fits. If a delay shifts every later run outside the
 window, the event can wait indefinitely.
@@ -86,7 +86,7 @@ async-task completion back to the channel that started it. Prefer an
 agent-qualified key. For example, if the `ops` agent is configured:
 
 ```bash
-aurotrone system event --text "Deploy finished" --session-key agent:ops:main --mode now
+max system event --text "Deploy finished" --session-key agent:ops:main --mode now
 ```
 
 A targeted event stays with the selected session. Events assigned to another
@@ -117,7 +117,7 @@ Flags:
 
 These compatibility controls do not affect unrelated automations and do not
 recreate deleted jobs. If no converted/default job remains, use ordinary
-`aurotrone automations` commands or run Doctor to finish a pending migration.
+`max automations` commands or run Doctor to finish a pending migration.
 
 ## `system presence`
 

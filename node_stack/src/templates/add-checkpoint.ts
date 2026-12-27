@@ -4,7 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { root as fsSafeRoot } from "../infra/fs-safe.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
 import type { AuroHubCoordinate } from "./aurohub-source.js";
@@ -120,7 +120,7 @@ export async function configuredSourceIntegrity(plan: TemplateAddPlan): Promise<
 }
 
 export async function readTemplateMainSession(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   assertCurrent: () => void,
 ) {
@@ -135,7 +135,7 @@ export async function readTemplateMainSession(
 }
 
 export async function isRetainedTemplateInitialization(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   source: AuroHubCoordinate,
   assertCurrent: () => void,
@@ -148,7 +148,7 @@ export async function isRetainedTemplateInitialization(
 }
 
 export async function readRetainedTemplateInitialization(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   workspace: string,
   source: AuroHubCoordinate,

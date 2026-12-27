@@ -1,6 +1,6 @@
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import type { SessionEntryCurrentPreparation } from "max/plugin-sdk/plugin-state-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   readBrowserDashboardDefinition,
   sameBrowserDashboardDefinition,

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import { isTranscriptArtifactText } from "../media-understanding/transcription-text.js";
 import { acquirePluginCapabilityProviders } from "../plugins/capability-provider-acquisition.js";
@@ -56,7 +56,7 @@ export type TranscriptsRuntimeContext = {
   agentId?: string;
   caller?: TranscriptToolCaller;
   assertCallerActive?: () => void;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   stateDir: string;
   logger: TranscriptsLogger;
 };

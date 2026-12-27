@@ -4,13 +4,13 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { threadId } from "node:worker_threads";
 
-const directory = process.env.AUROTRONE_LAZY_IMPORT_TRACE_DIR;
+const directory = process.env.MAX_LAZY_IMPORT_TRACE_DIR;
 if (!directory) {
-  throw new Error("AUROTRONE_LAZY_IMPORT_TRACE_DIR is required");
+  throw new Error("MAX_LAZY_IMPORT_TRACE_DIR is required");
 }
 mkdirSync(directory, { recursive: true });
 const events = [];
-const key = Symbol.for("aurotrone.lazy-import-trace");
+const key = Symbol.for("max.lazy-import-trace");
 const trace = {
   phase: "startup",
   events,
@@ -37,7 +37,7 @@ const trace = {
   },
 };
 globalThis[key] = trace;
-const access = 'globalThis[Symbol.for("aurotrone.lazy-import-trace")]';
+const access = 'globalThis[Symbol.for("max.lazy-import-trace")]';
 function featureFor(specifier) {
   if (specifier.includes("mcp-transport-config")) {
     return undefined;

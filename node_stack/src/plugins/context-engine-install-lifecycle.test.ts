@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { loadAurotronePlugins } from "./loader.js";
+import { loadMaxPlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -25,7 +25,7 @@ afterEach(() => {
 afterAll(cleanupPluginLoaderFixturesForTest);
 beforeEach(() => {
   useNoBundledPlugins();
-  vi.stubEnv("AUROTRONE_STATE_DIR", makePluginLoaderTempDir());
+  vi.stubEnv("MAX_STATE_DIR", makePluginLoaderTempDir());
 });
 
 function enginePlugin(id: string, engineId?: string, dir?: string, body?: string) {
@@ -36,7 +36,7 @@ function enginePlugin(id: string, engineId?: string, dir?: string, body?: string
     body: body ?? 'throw new Error("slot selection must not import runtime");',
   });
   if (engineId) {
-    writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
+    writeFixtureJson(plugin.dir, "max.plugin.json", {
       id,
       kind: "context-engine",
       contextEngineIds: [engineId],
@@ -51,7 +51,7 @@ function workspacePlugin(workspace: string, id: string, engineId?: string, regis
   const plugin = enginePlugin(
     id,
     engineId,
-    path.join(workspace, ".aurotrone", "extensions", id),
+    path.join(workspace, ".max", "extensions", id),
     `require("node:fs").writeFileSync(${JSON.stringify(marker)}, "loaded");
 module.exports = { id: ${JSON.stringify(id)}, ${registration ? 'kind: "context-engine",' : ""} register(api) { ${registration} } };`,
   );
@@ -67,7 +67,7 @@ function engineRegistration(id: string, addition: string) {
   }));`;
 }
 
-function metadata(config: AurotroneConfig) {
+function metadata(config: MaxConfig) {
   return loadPluginMetadataSnapshot({ config, allowCurrent: false, preferPersisted: false });
 }
 
@@ -78,7 +78,7 @@ it.each([false, true])(
       { id: "vendor-plugin", engineId: "canonical-engine" },
       ...(hasDeclaredOwner ? [{ id: "owner-a", engineId: "vendor-plugin" }] : []),
     ].map(({ id, engineId }) => enginePlugin(id, engineId));
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: plugins.map((plugin) => plugin.id),
         load: { paths: plugins.map((plugin) => plugin.file) },
@@ -94,7 +94,7 @@ it.each([false, true])(
 
 it("repairs a mixed-case legacy plugin-ID slot before runtime import", async () => {
   const plugin = enginePlugin("MiXeD-demo", "canonical-engine");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       allow: ["mixed-demo"],
       load: { paths: [plugin.file] },
@@ -111,7 +111,7 @@ it.each(["unapproved", "reassigned", "enabled", "allowlisted", "denied", "disabl
     const workspaceDir = makePluginLoaderTempDir();
     const plugin = workspacePlugin(workspaceDir, "new-owner", "existing-engine");
     const incidental = workspacePlugin(workspaceDir, "existing-engine");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         slots: { memory: "none", contextEngine: "existing-engine" },
         ...(["enabled", "denied", "disabled"].includes(policy)
@@ -122,7 +122,7 @@ it.each(["unapproved", "reassigned", "enabled", "allowlisted", "denied", "disabl
         ...(policy === "reassigned" ? { entries: { "old-owner": { enabled: true } } } : {}),
       },
     };
-    const registry = loadAurotronePlugins({ config, workspaceDir, cache: false });
+    const registry = loadMaxPlugins({ config, workspaceDir, cache: false });
     try {
       const record = registry.plugins.find((entry) => entry.id === plugin.id);
       expect(record?.origin).toBe("workspace");
@@ -143,7 +143,7 @@ it.each(["unapproved", "denied", "disabled", "excluded", "approved"] as const)(
     const markers = ["approved-owner", "other-owner"].map(
       (id) => workspacePlugin(workspaceDir, id, "shared-engine").marker,
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         slots: { memory: "none", contextEngine: "shared-engine" },
         entries: {
@@ -155,13 +155,13 @@ it.each(["unapproved", "denied", "disabled", "excluded", "approved"] as const)(
       },
     };
     if (policy === "approved") {
-      expect(() => loadAurotronePlugins({ config, workspaceDir, cache: false })).toThrow(
+      expect(() => loadMaxPlugins({ config, workspaceDir, cache: false })).toThrow(
         'Context engine "shared-engine" has ambiguous declared owners: approved-owner, other-owner',
       );
       expect(markers.map((marker) => fs.existsSync(marker))).toEqual([false, false]);
       return;
     }
-    const registry = loadAurotronePlugins({ config, workspaceDir, cache: false });
+    const registry = loadMaxPlugins({ config, workspaceDir, cache: false });
     try {
       expect(registry.plugins.find((plugin) => plugin.id === "approved-owner")?.status).toBe(
         "loaded",
@@ -188,7 +188,7 @@ it.each(["unapproved", "denied", "disabled", "excluded"] as const)(
       engineRegistration("existing-engine", "existing-engine-used"),
     );
     const claimant = workspacePlugin(workspaceDir, "new-owner", "existing-engine");
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         slots: { memory: "none", contextEngine: "existing-engine" },
         ...(policy === "disabled" ? { allow: ["new-owner"] } : {}),
@@ -200,7 +200,7 @@ it.each(["unapproved", "denied", "disabled", "excluded"] as const)(
         ...(policy === "denied" ? { deny: ["new-owner"] } : {}),
       },
     };
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       config,
       workspaceDir,
       cache: false,
@@ -234,7 +234,7 @@ it.each(["broken", "missing"] as const)(
     const { loadGatewayStartupPluginPlan } = await import("./gateway-startup-plugin-loader.js");
     const { planPluginUninstall } = await import("./uninstall.js");
     const stateDir = makePluginLoaderTempDir();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const imported = path.join(stateDir, "runtime-imported");
     const plugin = enginePlugin(
       "vendor-plugin",
@@ -245,7 +245,7 @@ module.exports = { id: "vendor-plugin", kind: "context-engine", register(api) {
   ${engineRegistration("canonical-engine", "custom-engine-used")}
 } };`,
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: [plugin.id],
         entries: { [plugin.id]: { enabled: true } },
@@ -261,7 +261,7 @@ module.exports = { id: "vendor-plugin", kind: "context-engine", register(api) {
 
     const configPath = path.join(stateDir, "selected-config.json");
     fs.writeFileSync(configPath, JSON.stringify(selected));
-    const persisted: AurotroneConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    const persisted: MaxConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
     clearPluginMetadataLifecycleCaches();
     const fresh = metadata(persisted);
     const plan = loadGatewayStartupPluginPlan({
@@ -272,7 +272,7 @@ module.exports = { id: "vendor-plugin", kind: "context-engine", register(api) {
     expect(plan.pluginIds).toContain(plugin.id);
     expect(plan.pluginIds).not.toContain("canonical-engine");
     expect(fs.existsSync(imported)).toBe(false);
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       config: persisted,
       onlyPluginIds: [...plan.pluginIds],
       runtimeSideEffects: true,

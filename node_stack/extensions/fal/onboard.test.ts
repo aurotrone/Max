@@ -1,11 +1,11 @@
 import {
-  type AurotroneConfig,
+  type MaxConfig,
   resolveAgentModelPrimaryValue,
-} from "aurotrone/plugin-sdk/provider-onboard";
+} from "max/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { applyFalConfig } from "./onboard.js";
 
-const emptyCfg: AurotroneConfig = {};
+const emptyCfg: MaxConfig = {};
 
 describe("applyFalConfig", () => {
   it("writes the default image model to mediaModels.image (the key the runtime reads)", () => {
@@ -24,7 +24,7 @@ describe("applyFalConfig", () => {
           mediaModels: { image: { primary: "other-provider/custom-model" } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = applyFalConfig(cfg);
 

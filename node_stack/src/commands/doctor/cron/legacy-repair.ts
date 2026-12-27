@@ -1,11 +1,11 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
 } from "../../../../packages/normalization-core/src/string-coerce.js";
 import { tryResolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import {
   CronJobsStoreChangedError,
   loadCronJobsStoreWithConfigJobs,
@@ -29,7 +29,7 @@ import { listRetiredCronStateFiles } from "../../../infra/state-migrations.retir
 import { listExistingRetiredStateFiles } from "../../../infra/state-migrations.retired-files.js";
 import { backupLegacyStateSource } from "../../../infra/state-migrations.source-backup.js";
 import { parseAgentSessionKey } from "../../../routing/session-key.js";
-import { captureAurotroneStateReadContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateReadContext } from "../../../state/max-state-worker-context.js";
 import { shortenHomePath } from "../../../utils.js";
 import type { DoctorMaintenancePending } from "../../doctor-maintenance-pending.js";
 import { countLabel as pluralize } from "../../doctor-state-integrity-format.js";
@@ -70,8 +70,8 @@ export type LegacyCronRepairResult = {
   codexRuntimePolicyTargets?: CronCodexRuntimePolicyTarget[];
 };
 
-export function readLegacyCronStorePath(cfg: AurotroneConfig): string | undefined {
-  return (cfg.cron as (NonNullable<AurotroneConfig["cron"]> & { store?: string }) | undefined)
+export function readLegacyCronStorePath(cfg: MaxConfig): string | undefined {
+  return (cfg.cron as (NonNullable<MaxConfig["cron"]> & { store?: string }) | undefined)
     ?.store;
 }
 
@@ -91,7 +91,7 @@ function projectCronOwner(
 }
 
 export async function loadLegacyCronRepairState(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   storePath?: string;
   env?: NodeJS.ProcessEnv;
   onlyIfLegacyDetected?: boolean;
@@ -258,7 +258,7 @@ export async function applyLegacyCronStoreRepair(
         (cause) => cause instanceof CronJobsStoreChangedError,
       );
       const failure = snapshotChanged
-        ? `Cron store at ${shortenHomePath(state.storePath)} changed while doctor was waiting, so no rows were rewritten; re-run ${formatCliCommand("aurotrone doctor --fix")} to repair from a fresh snapshot.`
+        ? `Cron store at ${shortenHomePath(state.storePath)} changed while doctor was waiting, so no rows were rewritten; re-run ${formatCliCommand("max doctor --fix")} to repair from a fresh snapshot.`
         : `Failed writing migrated cron store at ${shortenHomePath(state.storePath)}: ${errorMessage(err)}`;
       return { changes, warnings: [...warnings, failure] };
     }
@@ -299,7 +299,7 @@ export async function applyLegacyCronStoreRepair(
       warnings.push(
         archiveResult.deferred
           ? archiveResult.reason
-          : `Migrated quarantined automations to SQLite but could not archive the legacy cron file at ${shortenHomePath(state.legacyQuarantine.path)}: ${archiveResult.reason}. Remove it manually or rerun ${formatCliCommand("aurotrone doctor --fix")} to retry.`,
+          : `Migrated quarantined automations to SQLite but could not archive the legacy cron file at ${shortenHomePath(state.legacyQuarantine.path)}: ${archiveResult.reason}. Remove it manually or rerun ${formatCliCommand("max doctor --fix")} to retry.`,
       );
     }
   }
@@ -321,7 +321,7 @@ export async function applyLegacyCronStoreRepair(
 }
 
 export async function repairLegacyCronStoreWithoutPrompt(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   migrateCodexModelRefs?: boolean;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
 }): Promise<LegacyCronRepairResult> {
@@ -360,7 +360,7 @@ export async function repairLegacyCronStoreWithoutPrompt(params: {
 }
 
 export async function migrateRetiredCronState(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<LegacyCronRepairResult> {
   const env = params.env ?? process.env;
@@ -368,7 +368,7 @@ export async function migrateRetiredCronState(params: {
   const storePath = resolveCronJobsStorePath(readLegacyCronStorePath(params.cfg), env);
   const candidates = await listRetiredCronStateFiles(storePath);
   const statePath = candidates[1]!;
-  const source = captureAurotroneStateReadContext();
+  const source = captureMaxStateReadContext();
   const assertCurrent = () => {
     source.admission.assertCurrent();
     source.maintenanceScope?.assertDatabaseAccess(source.admission.databasePath);
@@ -384,7 +384,7 @@ export async function migrateRetiredCronState(params: {
       source: jobsSource,
       label: "legacy cron jobs",
       parse: (bytes) => parseLegacyCronJobs(bytes, backups.get(statePath)?.bytes),
-      recoveryInstructions: `Recover job definitions from ${jobsSource.backupPath} with aurotrone automations add.`,
+      recoveryInstructions: `Recover job definitions from ${jobsSource.backupPath} with max automations add.`,
       result,
       commit: async (legacy) => {
         result.warnings.push(...legacy.warnings);
@@ -432,7 +432,7 @@ export async function migrateRetiredCronState(params: {
 }
 
 export async function collectCronCodexRuntimePolicyTargetsReadOnly(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<{ targets: CronCodexRuntimePolicyTarget[]; warnings: string[] }> {
   const storePath = resolveCronJobsStorePath(
     normalizeOptionalString(readLegacyCronStorePath(params.cfg)),
@@ -455,9 +455,9 @@ export async function collectCronCodexRuntimePolicyTargetsReadOnly(params: {
 }
 
 export async function checkDoctorPreflightCronPending(params: {
-  selectionConfig: AurotroneConfig;
-  repairConfig: AurotroneConfig;
-  migrationConfig: AurotroneConfig;
+  selectionConfig: MaxConfig;
+  repairConfig: MaxConfig;
+  migrationConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<DoctorMaintenancePending> {
   if (
@@ -483,9 +483,9 @@ export async function checkDoctorPreflightCronPending(params: {
 }
 
 type CronCodexModelRefsAfterConfigWriteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   migrateCodexModelRefs: boolean;
-  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
+  retiredModelRefConfig?: Pick<MaxConfig, "agents" | "models">;
   modelReplacements?: readonly import("../shared/model-replacement.js").DoctorModelReplacement[];
   authProfileIdMap?: ReadonlyMap<string, string>;
   blockedModelIdentities?: ReadonlySet<LegacyCodexModelIdentity>;
@@ -558,7 +558,7 @@ export async function repairCronCodexModelRefsAfterConfigWrite(
 }
 
 export async function canonicalizeCronModelReplacementAliases(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   modelReplacements: readonly import("../shared/model-replacement.js").DoctorModelReplacement[];
   env?: NodeJS.ProcessEnv;
 }): Promise<LegacyCronRepairResult> {

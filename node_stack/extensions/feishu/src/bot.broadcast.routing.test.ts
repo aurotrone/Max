@@ -3,8 +3,8 @@ import {
   resolveRuntimeConversationBindingRoute,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
-} from "aurotrone/plugin-sdk/conversation-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/conversation-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import { describe, expect, it } from "vitest";
 import { createRuntimeEnv, setupFeishuBroadcastTestHarness } from "./bot.broadcast.test-support.js";
 

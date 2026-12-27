@@ -85,7 +85,7 @@ function write(root: string, relative: string, content: string) {
   return target;
 }
 
-function createCheckout(prefix = "aurotrone-dist-owner-") {
+function createCheckout(prefix = "max-dist-owner-") {
   const root = fs.realpathSync(fixture.createTempDir(prefix));
   write(root, "package.json", '{"type":"module"}');
   write(root, "pnpm-workspace.yaml", "packages: []\n");
@@ -250,8 +250,8 @@ async function runWithProcesses(
         env: {
           ...process.env,
           CI: "false",
-          AUROTRONE_LINT_TOOL: "oxlint",
-          AUROTRONE_ALLOW_LIVE_DIST_BUILD: "1",
+          MAX_LINT_TOOL: "oxlint",
+          MAX_ALLOW_LIVE_DIST_BUILD: "1",
           ...(resourceOwner
             ? { TMPDIR: resourceOwner.root, TMP: resourceOwner.root, TEMP: resourceOwner.root }
             : {}),
@@ -329,7 +329,7 @@ describe("native check launchers in paths with spaces", () => {
     "joins $script children before releasing artifacts (exit $exitCode)",
     async ({ script, exitCode }, { signal }) => {
       await withProcesses(async ({ pause, start }) => {
-        const root = createCheckout("aurotrone check launchers ");
+        const root = createCheckout("max check launchers ");
         installScripts(
           root,
           [
@@ -340,7 +340,7 @@ describe("native check launchers in paths with spaces", () => {
           ],
           {
             compiler: false,
-            dependencies: ["tsx", "@aurotrone/fs-safe", "json5", "p-map", "@aurotrone/proc-safe"],
+            dependencies: ["tsx", "@max/fs-safe", "json5", "p-map", "@max/proc-safe"],
           },
         );
         const compiler = script === "run-tsgo-core-test-shards.mts";
@@ -615,7 +615,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
         const { runNodeMain } = await import(${JSON.stringify(sourceScript("run-node.mts"))});
         process.exitCode = await runNodeMain({
           cwd: process.cwd(), args: ['artifact-fixture'],
-          env: { ...process.env, AUROTRONE_FORCE_BUILD: '0', AUROTRONE_BUILD_PRIVATE_QA: '0' },
+          env: { ...process.env, MAX_FORCE_BUILD: '0', MAX_BUILD_PRIVATE_QA: '0' },
         });
       `,
       );
@@ -759,7 +759,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
         const root = groups
           ? createDeclarationFixture(
               groups,
-              path.join(fs.realpathSync(fixture.createTempDir("aurotrone-dist-owner-")), "Project"),
+              path.join(fs.realpathSync(fixture.createTempDir("max-dist-owner-")), "Project"),
             ).root
           : createCheckout();
         if (!groups) {
@@ -819,7 +819,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
             bin: process.execPath,
             args: ['--import', ${JSON.stringify(pathToFileURL(hook).href)}, ...distArtifactEntryArgs(${JSON.stringify(path.join(root, "scripts", script))})],
             // Use the synthetic declaration fixture's existing heap budget with real plans.
-            env: { ...process.env, AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB: '1024' },
+            env: { ...process.env, MAX_TSDOWN_MAX_OLD_SPACE_MB: '1024' },
             requireProcessTreeExit: true,
           }));
         `,
@@ -1056,7 +1056,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
       const root = createCheckout();
       installScripts(root, ["run-tsgo-core-test-shards.mts", "run-tsgo.mts"], {
         compiler: false,
-        dependencies: ["@aurotrone/fs-safe"],
+        dependencies: ["@max/fs-safe"],
       });
       fs.unlinkSync(path.join(root, "scripts/tsx.mjs"));
       const compiler = executable(
@@ -1101,7 +1101,7 @@ describe.skipIf(process.platform === "win32")("dist artifact ownership", () => {
           "prepare-extension-package-boundary-artifacts.mts",
           "compile-extension-boundary.mts",
         ],
-        { dependencies: ["tsx", "@aurotrone/fs-safe", "json5"] },
+        { dependencies: ["tsx", "@max/fs-safe", "json5"] },
       );
       write(root, "tsconfig.json", "{}");
       write(

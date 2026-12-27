@@ -11,9 +11,9 @@ it.runIf(process.platform === "darwin")(
   "resolves supported Node shims and reports failed probe reasons",
   { timeout: 180_000 },
   () => {
-    const root = tempDirs.make("aurotrone-protocol-plugin-");
+    const root = tempDirs.make("max-protocol-plugin-");
     const node = fs.realpathSync(process.execPath);
-    const pkg = path.join(root, "apps/shared/AurotroneKit");
+    const pkg = path.join(root, "apps/shared/MaxKit");
     const write = (file: string, content: string, mode = 0o644) => {
       const target = path.join(root, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -23,21 +23,21 @@ it.runIf(process.platform === "darwin")(
     const shell = (file: string, body: string) => write(file, `#!/bin/sh\n${body}\n`, 0o755);
     copy("node-version.mjs");
     copy("cli-root-options.mjs");
-    copy("apps/shared/AurotroneKit/Plugins/GenerateGatewayProtocol/plugin.swift");
+    copy("apps/shared/MaxKit/Plugins/GenerateGatewayProtocol/plugin.swift");
     write(
-      "apps/shared/AurotroneKit/Package.swift",
+      "apps/shared/MaxKit/Package.swift",
       `// swift-tools-version: 6.0
 import PackageDescription
 let package = Package(
-    name: "AurotroneKit",
+    name: "MaxKit",
     targets: [
-        .target(name: "AurotroneProtocol", plugins: ["GenerateGatewayProtocol"]),
+        .target(name: "MaxProtocol", plugins: ["GenerateGatewayProtocol"]),
         .plugin(name: "GenerateGatewayProtocol", capability: .buildTool()),
     ])
 `,
     );
     write(
-      "apps/shared/AurotroneKit/Sources/AurotroneProtocol/Consumer.swift",
+      "apps/shared/MaxKit/Sources/MaxProtocol/Consumer.swift",
       "public let generatorRuntime = generatedBy\n",
     );
     write(

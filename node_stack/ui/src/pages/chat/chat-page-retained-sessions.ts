@@ -26,7 +26,7 @@ import {
 import type { ChatSplitLayout, ChatSplitPane } from "./split-layout-types.ts";
 import { findPane, visiblePanesOf } from "./split-layout.ts";
 
-export const QUEUED_EDIT_RETENTION_CHANGE_EVENT = "aurotrone:queued-edit-retention-change";
+export const QUEUED_EDIT_RETENTION_CHANGE_EVENT = "max:queued-edit-retention-change";
 
 const RETAINED_SESSIONS_PER_PANE = 3;
 const SESSION_NAVIGATION_PREVIEW_TIMEOUT_MS = 5_000;

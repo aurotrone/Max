@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { bindUserTurnTranscriptAnnotation } from "../../sessions/user-turn-transcript-annotation.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import {
   loadSessionEntry,
   loadTranscriptEvents,
@@ -26,7 +26,7 @@ afterEach(async () => {
     receipt.finish("interrupted", "failed");
     await receipt.settled?.();
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 });
 
 async function commitMirroredInput() {
@@ -82,7 +82,7 @@ async function commitMirroredInput() {
   );
   const transcript = await loadTranscriptEvents(scope);
   recorder.finishPendingInput?.("interrupted", "failed");
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   rotateAgentEventLifecycleGeneration();
   const replay = async (message: PersistedUserTurnMessage = original) => {
     const receipt = await stageSessionPendingInput(scope, {
@@ -127,19 +127,19 @@ it("replays a committed native prompt without duplicating the mirrored input", a
 it("still rejects changed completion content and requester facts against a native prompt", async () => {
   const { scope, original, transcript, replay } = await commitMirroredInput();
   const requesterOrigin = expectDefined(
-    original["__aurotrone"]?.requesterOrigin,
+    original["__max"]?.requesterOrigin,
     "requester origin",
   );
   const changed: PersistedUserTurnMessage[] = [
     { ...original, content: "Different result" },
     {
       ...original,
-      __aurotrone: {
-        ...original["__aurotrone"],
+      __max: {
+        ...original["__max"],
         requesterOrigin: { ...requesterOrigin, operatorProfileId: "other" },
       },
     },
-    { ...original, __aurotrone: { ...original["__aurotrone"], unexpected: "extra metadata" } },
+    { ...original, __max: { ...original["__max"], unexpected: "extra metadata" } },
   ];
   for (const message of changed) {
     await expect(replay(message)).rejects.toThrow(/conflicts|does not match/);

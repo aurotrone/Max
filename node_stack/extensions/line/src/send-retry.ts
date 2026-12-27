@@ -1,10 +1,10 @@
 import { HTTPFetchError } from "@line/bot-sdk";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { collectErrorGraphCandidates, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { collectErrorGraphCandidates, extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   classifyTransientNetworkErrorCode,
   createChannelApiRetryRunner,
-} from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/retry-runtime";
 import { readLineAccountMessageQuota } from "./probe.js";
 
 export function findLineHttpError(error: unknown): HTTPFetchError | undefined {
@@ -79,7 +79,7 @@ export const runLinePushWithRetries: typeof runLinePushAttempts = (fn, label) =>
 
 export async function explainLineRefusal(params: {
   error: unknown;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): Promise<{ retryable: boolean | undefined; reason: string }> {
   const retryable = resolveLineNonDispatchRetryable(params.error);

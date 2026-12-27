@@ -34,7 +34,7 @@ import { createPluginToolsMcpHandlers } from "../mcp/plugin-tools-handlers.js";
 import { getInProcessGatewayRequestContext } from "../plugins/runtime/gateway-request-scope.js";
 import { projectSkillsPromptCatalog } from "../skills/loading/skill-prompt-catalog.js";
 import { prepareSkillResourceDelivery } from "../skills/runtime/resources.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../state/max-agent-db-resources.js";
 import { buildMcpToolSchema } from "./mcp-http.schema.js";
 import type { NodeRegistry, NodeSession } from "./node-registry.js";
 import {
@@ -71,7 +71,7 @@ export async function prepareNodeClaudeSkillRuntime(
     target.kind === "node" ? gateway?.nodeRegistry.get(target.placement.nodeId) : undefined;
   if (!gateway || !node || !node.caps.includes(NODE_CLAUDE_SKILLS_CAPABILITY)) {
     throw new Error(
-      "Paired node needs claude-cli-skills-v1. Upgrade Aurotrone on the paired node, restart its node host, and retry this turn.",
+      "Paired node needs claude-cli-skills-v1. Upgrade Max on the paired node, restart its node host, and retry this turn.",
     );
   }
   const assertRun = resolveAdmittedRunActiveAssertion(run.admittedRunContext, signal);
@@ -118,7 +118,7 @@ export async function prepareNodeClaudeSkillRuntime(
                 before?.execNode === after?.execNode &&
                 before?.execCwd === after?.execCwd,
             });
-            unregisterSource = registerAurotroneAgentDatabaseAsyncResource({
+            unregisterSource = registerMaxAgentDatabaseAsyncResource({
               agentId: owner.source.agentId,
               path: owner.source.path,
               revoke: () => {

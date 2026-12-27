@@ -1,14 +1,14 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import {
   classifySilentReplyConversationType,
   resolveSilentReplyPolicyFromPolicies,
   type SilentReplyConversationType,
   type SilentReplyPolicy,
 } from "../shared/silent-reply-policy.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function resolveSilentReplySettings(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string;
   surface?: string;
   conversationType?: SilentReplyConversationType;

@@ -1,5 +1,5 @@
 import { Text } from "@codemirror/state";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createRoot } from "solid-js";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
@@ -347,7 +347,7 @@ describe.each(["chat", "new-session"] as const)(
       const clipboard = new DataTransfer();
       clipboard.setData("text/plain", "@Alex");
       clipboard.setData(
-        "application/x-aurotrone-mentions",
+        "application/x-max-mentions",
         JSON.stringify([mention("alex-one", 0, 5)]),
       );
       const paste = () =>
@@ -395,7 +395,7 @@ describe.each(["chat", "new-session"] as const)(
       const clipboard = new DataTransfer();
       clipboard.setData("text/plain", "@Alex");
       clipboard.setData(
-        "application/x-aurotrone-mentions",
+        "application/x-max-mentions",
         JSON.stringify([mention("alex-one", 0, 5)]),
       );
       input.dispatchEvent(
@@ -426,7 +426,7 @@ describe.each(["chat", "new-session"] as const)(
           }),
         );
         metadataReads = reads.mock.calls.filter(
-          ([type]) => type === "application/x-aurotrone-mentions",
+          ([type]) => type === "application/x-max-mentions",
         ).length;
       } finally {
         reads.mockRestore();
@@ -477,7 +477,7 @@ describe.each(["chat", "new-session"] as const)(
       selectComposerInput(input, text.length, text.length);
       const clipboard = new DataTransfer();
       clipboard.setData("text/plain", text);
-      clipboard.setData("application/x-aurotrone-mentions", JSON.stringify(six));
+      clipboard.setData("application/x-max-mentions", JSON.stringify(six));
       content.dispatchEvent(
         new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard }),
       );

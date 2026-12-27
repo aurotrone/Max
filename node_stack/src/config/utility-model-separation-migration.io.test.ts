@@ -1,27 +1,27 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveConfiguredModelRef } from "../agents/model-selection-resolve.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createConfigIO } from "./io.js";
 import { findLegacyConfigIssues } from "./legacy.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 import { materializeUtilityModelSeparation } from "./utility-model-separation-migration.js";
 import { localProvider as providerFixture } from "./utility-model-separation.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 const localProvider = (...ids: string[]) => ({
   ...providerFixture(...ids),
   api: "openai-completions" as const,
 });
 
-function legacyConfig(workspace: string): AurotroneConfig {
+function legacyConfig(workspace: string): MaxConfig {
   return {
     agents: {
       defaults: { utilityModel: "local-fixture/small" },
@@ -34,12 +34,12 @@ function legacyConfig(workspace: string): AurotroneConfig {
 
 function configIO(home: string, env: NodeJS.ProcessEnv = {}) {
   return createConfigIO({
-    configPath: path.join(home, "aurotrone.json"),
+    configPath: path.join(home, "max.json"),
     env: {
       HOME: home,
-      AUROTRONE_STATE_DIR: path.join(home, "state"),
+      MAX_STATE_DIR: path.join(home, "state"),
       NODE_ENV: "test",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       ...env,
     },
     homedir: () => home,
@@ -49,10 +49,10 @@ function configIO(home: string, env: NodeJS.ProcessEnv = {}) {
 }
 
 function fixture() {
-  const home = tempDirs.make("aurotrone-utility-separation-");
+  const home = tempDirs.make("max-utility-separation-");
   return {
     home,
-    configPath: path.join(home, "aurotrone.json"),
+    configPath: path.join(home, "max.json"),
     config: legacyConfig(path.join(home, "workspace")),
     io: configIO(home),
   };
@@ -122,7 +122,7 @@ describe("utility model separation persistence", () => {
         config.meta = { migrations: { utilityModelSeparation: true } };
       }
       await fs.writeFile(configPath, JSON.stringify(config));
-      const resolve = (cfg: AurotroneConfig) =>
+      const resolve = (cfg: MaxConfig) =>
         resolveConfiguredModelRef({
           cfg,
           agentId: "main",
@@ -163,7 +163,7 @@ describe("utility model separation persistence", () => {
       providers.openai = localProvider("gpt-6-astra");
     }
     await fs.writeFile(configPath, JSON.stringify(previous));
-    const candidate: AurotroneConfig = {
+    const candidate: MaxConfig = {
       ...previous,
       models: {
         providers:

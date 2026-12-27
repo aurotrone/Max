@@ -42,11 +42,11 @@ function sha256(value: string): string {
 }
 
 function findApprovalRunId(gateway: QaGatewayChild, approvalId: string): string {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -75,11 +75,11 @@ function findApprovalRunId(gateway: QaGatewayChild, approvalId: string): string 
 }
 
 function assertNoGenericApprovalDuplicate(gateway: QaGatewayChild): void {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {
@@ -107,11 +107,11 @@ function assertNoGenericApprovalDuplicate(gateway: QaGatewayChild): void {
 }
 
 function readApprovalToolCallRef(gateway: QaGatewayChild, approvalId: string): string {
-  const stateDir = gateway.runtimeEnv.AUROTRONE_STATE_DIR;
+  const stateDir = gateway.runtimeEnv.MAX_STATE_DIR;
   if (!stateDir) {
     throw new Error("QA Gateway did not expose its isolated state directory");
   }
-  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"), {
     readOnly: true,
   });
   try {

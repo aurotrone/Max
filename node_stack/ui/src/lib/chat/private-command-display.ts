@@ -1,4 +1,4 @@
-import type { SessionProjectionEntry } from "@aurotrone/gateway-client/browser";
+import type { SessionProjectionEntry } from "@max/gateway-client/browser";
 import {
   readPrivateCommandDisplay,
   removePrivateCommandDisplay,

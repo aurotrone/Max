@@ -1,13 +1,13 @@
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
 import {
   clampPercent,
   fetchJson,
   type ProviderUsageSnapshot,
-} from "aurotrone/plugin-sdk/provider-usage";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-usage";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { parseGoogleOauthApiKey } from "./oauth-token-shared.js";
 
 const log = createSubsystemLogger("google/plan-usage");

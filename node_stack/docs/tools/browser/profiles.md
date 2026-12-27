@@ -1,5 +1,5 @@
 ---
-summary: "The built-in aurotrone, user, and chrome profiles, signing in to sites, the Control UI Browser panel, and Browser handoff (Take control)"
+summary: "The built-in max, user, and chrome profiles, signing in to sites, the Control UI Browser panel, and Browser handoff (Take control)"
 title: "Browser profiles"
 read_when:
   - You are choosing between the managed browser and a signed-in Chrome session
@@ -8,25 +8,25 @@ read_when:
   - You are using the Browser panel in the Control UI or taking manual control from the agent
 ---
 
-- `aurotrone`: managed, isolated browser (no extension required).
+- `max`: managed, isolated browser (no extension required).
 - `user`: built-in Chrome DevTools MCP attach profile for your **real
   signed-in Chrome** session. Chrome shows a blocking "Allow remote debugging?"
-  prompt the first time Aurotrone attaches, so someone must be at the computer.
+  prompt the first time Max attaches, so someone must be at the computer.
 - `chrome`: built-in [Chrome extension](/tools/chrome-extension) profile for
   your **real signed-in Chrome** session. Works from a phone with nobody at the
-  desk because it drives tabs through the Aurotrone browser extension instead of
+  desk because it drives tabs through the Max browser extension instead of
   the remote-debugging port, so there is no "Allow remote debugging?" prompt.
 
 For agent browser tool calls:
 
-- Default: use the isolated `aurotrone` browser.
+- Default: use the isolated `max` browser.
 - Prefer `profile="chrome"` (extension) when existing logged-in sessions matter
   and the user is **away from the computer** (Telegram, WhatsApp, etc.).
 - Prefer `profile="user"` (Chrome MCP) when existing logged-in sessions matter
   and the user is **at the computer** to approve the attach prompt.
 - `profile` is the explicit override when you want a specific browser mode.
 
-Set `browser.defaultProfile: "aurotrone"` if you want managed mode by default.
+Set `browser.defaultProfile: "max"` if you want managed mode by default.
 
 Status and profile listing are passive: they never start a browser, attach Chrome
 MCP, or open a CDP WebSocket. Use `browser start` or an explicit browser action
@@ -35,14 +35,14 @@ explicit tab enumeration; locally owned relays report their current tab metadata
 Live readiness and graphics inspection are available through `browser doctor --deep`.
 
 <a id="isolation-guarantees" />
-The managed `aurotrone` profile uses a dedicated user data directory that never
+The managed `max` profile uses a dedicated user data directory that never
 touches your personal browser profile, and dedicated CDP ports that avoid `9222`
 so it does not collide with dev workflows.
 
 ## Sign in to sites
 
 <a id="manual-login-recommended" />
-When a site requires login, sign in manually in the host browser's `aurotrone`
+When a site requires login, sign in manually in the host browser's `max`
 profile. Automated logins often trigger anti-bot defenses and can lock the
 account. For an owner-authorized task, the agent may use owner-supplied
 credentials through browser form fills. Keep credentials out of chat and
@@ -65,17 +65,17 @@ data directory across shell/full distributions. See
 
 On the browser host, set `browser.headless` to `false`. If the selected profile
 has its own `headless` value, set that to `false` too. Remove a
-`AUROTRONE_BROWSER_HEADLESS=1` override from the Gateway process environment, or
+`MAX_BROWSER_HEADLESS=1` override from the Gateway process environment, or
 set it to `0`; it takes precedence over config. Do not pass `start --headless`.
 
 Stop an already-running browser before starting it in headed mode. For the
-default `aurotrone` profile without a per-profile override:
+default `max` profile without a per-profile override:
 
 ```bash
-aurotrone browser stop
-aurotrone config set browser.headless false
-aurotrone browser start
-aurotrone browser open https://x.com
+max browser stop
+max config set browser.headless false
+max browser start
+max browser open https://x.com
 ```
 
 Sign in through the visible window. For a non-default profile, put
@@ -86,12 +86,12 @@ switching between headed and headless modes of the same full browser. Do not use
 ### Passkeys in headless browsers
 
 Chrome's invisible passkey dialog can block clicks and key presses in headless
-mode. Aurotrone dismisses modal passkey requests in headless Chromium so the site
+mode. Max dismisses modal passkey requests in headless Chromium so the site
 can offer another sign-in method, such as a password or one-time code. Passkey
 autofill requests and headed browsers keep Chrome's normal behavior.
 
 Use a headed profile to sign in with a passkey or security key. If a page already
-requested a passkey before Aurotrone connected, navigate to the same URL to reload
+requested a passkey before Max connected, navigate to the same URL to reload
 it. Attached and remote browsers must report their headless launch flags; a
 failed detection is logged. `existing-session` profiles are unchanged.
 
@@ -129,7 +129,7 @@ the configured default routing.
 
 The chat side panel shows only this session's tabs: tabs its agent or panel
 opened, plus tabs its conversation used. Other sessions' tabs and tabs opened
-outside Aurotrone stay hidden. The Browser dock outside a chat session lists
+outside Max stay hidden. The Browser dock outside a chat session lists
 every tab. Tabs opened from a session's panel belong to that session and follow
 the existing session tab cleanup: they close when the session is reset or
 deleted, with idle and per-session limits controlled by `browser.tabCleanup`.
@@ -141,7 +141,7 @@ In managed Chromium with Playwright, tabs the agent opens start muted. Tabs
 you open in the panel start unmuted. Select the speaker to change a tab’s sound
 without switching tabs. It replaces the site icon while the tab is muted or
 playing audio or video. On a quiet tab, hover over the icon or use the keyboard
-to reveal the control. Tabs already open when Aurotrone connects keep their own
+to reveal the control. Tabs already open when Max connects keep their own
 sound controls.
 
 The panel fits the viewport of an isolated, locally managed browser to its size.
@@ -191,7 +191,7 @@ Gateway host; it is not available for node-routed browsers.
 
 - **Agent actions pause cleanly:** While your Control UI connection holds
   control of that browser, browser input from anyone else (the agent's browser
-  tool, the `aurotrone browser` CLI, and other Control UI windows) is refused at
+  tool, the `max browser` CLI, and other Control UI windows) is refused at
   the route boundary. The agent's browser tool reports that browser input is
   paused while you have control, and its turn continues instead of crashing.
 - **In-flight actions and observation continue:** An input action that had
@@ -207,7 +207,7 @@ You can open `chrome://settings` (for example `chrome://settings/payments`) and
 `chrome://password-manager` from the panel's address bar to add a payment card
 or manage saved passwords yourself. They always open in a new tab, and only
 your authenticated Control UI connection can list, view, or use them. The
-agent's browser tool, the `aurotrone browser` CLI, and other Gateway clients
+agent's browser tool, the `max browser` CLI, and other Gateway clients
 cannot open, list, read, capture, or interact with these pages, including while
 you have one open. Other `chrome://` pages stay blocked for everyone.
 
@@ -231,11 +231,11 @@ original call and result.
 The panel's address bar opens web addresses and searches everything else.
 An `http(s)://` URL, or a host with a dot, a port, `localhost` or an IPv6
 address, opens as an address, even when its path or query contains spaces.
-Other text, such as words with spaces or a single word like `aurotrone`,
+Other text, such as words with spaces or a single word like `max`,
 opens a Google search. For a single name such as `devbox`, the address bar
 also offers **Go to `https://devbox/`** to open it as an address instead. None
 of the browsers the panel drives exposes its own default search engine to
-Aurotrone. Addresses without a scheme open over
+Max. Addresses without a scheme open over
 `https://`; other schemes such as `javascript:` or `file:` are not opened,
 and the address bar says so.
 
@@ -249,7 +249,7 @@ launch cannot contain that tab. The panel shows **Start browser** instead.
 Click **Start browser** to launch the browser and show its current tabs.
 
 For local `attachOnly` CDP profiles on macOS and Linux, direct preview screenshots
-preserve the active Chrome tab when Aurotrone can verify that the attached browser
+preserve the active Chrome tab when Max can verify that the attached browser
 is running with a visible window. Headless browsers and browsers whose mode cannot
 be verified keep the existing activation behavior so screenshots remain reliable.
 Explicit tab-focus actions still activate the requested tab.

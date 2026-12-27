@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetGlobalHookRunner } from "../../plugins/hook-runner-global.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
@@ -182,7 +182,7 @@ describe("requester-admitted scheduled commands across a Gateway restart", () =>
       expect(fixture.scheduledResults[1]).toMatchObject({
         status: "error",
         error: expect.stringMatching(
-          /^Aurotrone did not (start this request|run this automation)\./,
+          /^Max did not (start this request|run this automation)\./,
         ),
         executionStarted: false,
       });

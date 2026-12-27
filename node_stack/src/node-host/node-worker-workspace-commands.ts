@@ -124,7 +124,7 @@ export async function readWorkspaceManifest(
   const raw = await fs.readFile(
     path.join(
       homeDir,
-      ".aurotrone-worker",
+      ".max-worker",
       "manifests",
       `${manifestRef.slice("sha256:".length)}.json`,
     ),

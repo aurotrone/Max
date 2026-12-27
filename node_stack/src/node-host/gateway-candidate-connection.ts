@@ -47,11 +47,11 @@ type GatewayCandidateConnectionParams = {
 };
 
 export function formatGatewayCandidateUrl(gateway: NodeHostGatewayConfig): string {
-  if (gateway.kind === "aurotrone-id") {
-    if (!gateway.aurotroneId) {
-      throw new Error("Aurotrone ID node target is missing");
+  if (gateway.kind === "max-id") {
+    if (!gateway.maxId) {
+      throw new Error("Max ID node target is missing");
     }
-    return `aurotrone-id://${gateway.aurotroneId.v === 2 ? encodeURIComponent(gateway.aurotroneId.auroId) : gateway.aurotroneId.pin.auro_id}`;
+    return `max-id://${gateway.maxId.v === 2 ? encodeURIComponent(gateway.maxId.auroId) : gateway.maxId.pin.auro_id}`;
   }
   const host = gateway.host ?? "127.0.0.1";
   const urlHost =

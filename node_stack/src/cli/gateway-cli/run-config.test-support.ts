@@ -5,10 +5,10 @@ import { createTestConfigSnapshot } from "../../commands/test-runtime-config-hel
 import type {
   ConfigFileSnapshot,
   ConfigValidationIssue,
-  AurotroneConfig,
+  MaxConfig,
 } from "../../config/types.js";
 import type { GatewayServerOptions } from "../../gateway/server-public.js";
-import { AurotroneStateOwnershipMetadataError } from "../../infra/sqlite-lifecycle-errors.js";
+import { MaxStateOwnershipMetadataError } from "../../infra/sqlite-lifecycle-errors.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import type { GatewayLoopParams } from "./run-cleanup-receipt.test-support.js";
 
@@ -24,7 +24,7 @@ export function failedGatewayRunConfigSnapshot(
   return {
     exists: true,
     valid: false,
-    path: "/tmp/aurotrone-test-missing-config.json",
+    path: "/tmp/max-test-missing-config.json",
     config: {},
     sourceConfig: {},
     parsed: null,
@@ -61,14 +61,14 @@ export function gatewayRunReadFailures(): ReadFailureFixture[] {
     },
     {
       label: "restart ownership refusal",
-      failure: new AurotroneStateOwnershipMetadataError("/synthetic/state.sqlite", "invalid"),
+      failure: new MaxStateOwnershipMetadataError("/synthetic/state.sqlite", "invalid"),
       stage: "runtime",
       expected: { message: "__exit__:78" },
     },
   ];
 }
 export function completeGatewayRunSnapshot(
-  config: AurotroneConfig,
+  config: MaxConfig,
   overrides: Partial<ConfigFileSnapshot> = {},
 ) {
   return {
@@ -92,14 +92,14 @@ export function registerGatewayRunConfigGuardTests({
 }) {
   it.each([19772, undefined])("refreshes the configured restart port (%s)", async (nextPort) => {
     await withEnvAsync(
-      { AUROTRONE_GATEWAY_PORT: undefined, AUROTRONE_PROFILE: undefined },
+      { MAX_GATEWAY_PORT: undefined, MAX_PROFILE: undefined },
       async () => {
         configState.snapshot = completeGatewayRunSnapshot({
           gateway: { mode: "local", port: 19771 },
         });
         runGatewayLoop.mockImplementationOnce(async (params: GatewayLoopParams) => {
           await params.start();
-          process.env.AUROTRONE_GATEWAY_PORT = "19771";
+          process.env.MAX_GATEWAY_PORT = "19771";
           configState.snapshot = completeGatewayRunSnapshot({
             gateway: { mode: "local", port: nextPort },
           });
@@ -148,7 +148,7 @@ export function registerGatewayRunConfigGuardTests({
   it.each([null, "raw", "path"] as const)("guards invalid-config dev reset: %s", async (change) => {
     const { clearGatewayRunConfigEnvironment, prepareGatewayRunBootstrap, recheckGatewayRunReset } =
       await import("./pre-bootstrap.js");
-    const env = { AUROTRONE_SERVICE_MARKER: undefined, AUROTRONE_PROFILE: "dev" };
+    const env = { MAX_SERVICE_MARKER: undefined, MAX_PROFILE: "dev" };
     await withEnvAsync(env, async () => {
       clearGatewayRunConfigEnvironment();
       const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };

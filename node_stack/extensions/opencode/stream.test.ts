@@ -1,17 +1,17 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   type AssistantMessage,
   type AssistantMessageEvent,
-} from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { makeAgentAssistantMessage, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { makeAgentAssistantMessage, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
 function toolCallMessage(
   name: string,
-  argumentsValue: Record<string, unknown> = { query: "Aurotrone" },
+  argumentsValue: Record<string, unknown> = { query: "Max" },
 ): AssistantMessage {
   return makeAgentAssistantMessage({
     provider: "opencode",
@@ -124,8 +124,8 @@ describe("OpenCode stream adapter", () => {
   });
 
   it("aliases the reserved web_search function across OpenCode Responses requests", async (context) => {
-    const existingAlias = "aurotrone_web_search";
-    const wireAlias = "aurotrone_web_search_2";
+    const existingAlias = "max_web_search";
+    const wireAlias = "max_web_search_2";
     const wireArguments = { options: [{ key: "region", value: "us" }] };
     const restoredArguments = { options: { region: "us" } };
     const producerContent = callContent(wireAlias, wireArguments);
@@ -197,7 +197,7 @@ describe("OpenCode stream adapter", () => {
   });
 
   it("does not restore an unaliased OpenCode Responses function name", async () => {
-    const existingAlias = "aurotrone_web_search";
+    const existingAlias = "max_web_search";
     const payload = { tools: functions(existingAlias) };
     const fixture = streamFixture((source) => source.end(toolCallMessage(existingAlias)));
     const stream = await runFixture(fixture, payload);

@@ -64,7 +64,7 @@ type ParkedGoal = {
 };
 
 const { goalStarters, parkedGoals, commandInputs, resultRuns } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.goalContinuation"),
+  Symbol.for("max.goalContinuation"),
   () => ({
     goalStarters: new Map<string, AdmittedRunOperatorAuthority>(),
     parkedGoals: new Map<string, ParkedGoal>(),
@@ -151,7 +151,7 @@ function isGoalContinuationCurrent(
     goal.status === "active" &&
     !entry.abortedLastRun &&
     (entry.agentHarnessId === undefined ||
-      entry.agentHarnessId === "aurotrone" ||
+      entry.agentHarnessId === "max" ||
       (entry.agentHarnessId === "codex" &&
         (continuation.workerGoal === true || continuation.localCodexGoal === true))),
   );

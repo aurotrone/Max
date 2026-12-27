@@ -2,7 +2,7 @@ import fs, { copyFileSync, existsSync, renameSync } from "node:fs";
 import path from "node:path";
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   SqliteWorkerError,
@@ -12,11 +12,11 @@ import {
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as sqliteWorkerStore from "../../infra/sqlite-worker-store.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import * as executions from "../../state/aurotrone-agent-execution.js";
-import * as workerPublications from "../../state/aurotrone-agent-worker-store.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import * as executions from "../../state/max-agent-execution.js";
+import * as workerPublications from "../../state/max-agent-worker-store.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -27,7 +27,7 @@ import {
 } from "../../state/user-model-accounts.js";
 import { ensureGatewayOwnerProfile } from "../../state/user-profiles.js";
 import { withEnv } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./path-resolve.js";
 import { loadPersistedAuthProfileStore as readPersistedStore } from "./persisted.js";
@@ -100,11 +100,11 @@ function seedSnapshot(current: AuthProfileStore, agentDir?: string, inherited?: 
     agentDir,
   );
 }
-const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
-  withAurotroneTestState({ scenario: "minimal" }, run);
+const withState = (run: Parameters<typeof withMaxTestState>[1]) =>
+  withMaxTestState({ scenario: "minimal" }, run);
 
 async function prepareCredentialReader(env: NodeJS.ProcessEnv, agentDir?: string) {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const reader = agentDir
     ? await sqliteRead.prepareAgentAuthProfileRowsRead({
         databasePath: resolveAuthProfileDatabasePath(agentDir),
@@ -145,7 +145,7 @@ it("updates a cold auth owner without synchronous legacy-source probes", async (
   await withState(async (state) => {
     const agentDir = state.agentDir("child");
     save(makeStore({ selected: "synthetic-before" }), agentDir);
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     const exists = vi.spyOn(fs, "existsSync");
     expect(await update({ profiles: { selected: "synthetic-after" } }, agentDir)).toMatchObject({
       profiles: { selected: credential("synthetic-after") },
@@ -352,7 +352,7 @@ it("rejects a native auth owner before initializing its state directory", async 
         stateDir: refusedRoot,
         sharedStoreWrite: true,
         assertEnvironment(env) {
-          expect(env.AUROTRONE_STATE_DIR).toBe(refusedRoot);
+          expect(env.MAX_STATE_DIR).toBe(refusedRoot);
           throw new Error("synthetic native owner revoked");
         },
       }),
@@ -378,14 +378,14 @@ it.for(["local", "legacy-shared"] as const)(
         },
         { env: state.env },
       );
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       const databasePath = resolveAuthProfileDatabasePath(agentDir);
       const reservation = reserveAuthProfileUsagePreparation([
-        resolveAurotroneStateSqlitePath(state.env),
+        resolveMaxStateSqlitePath(state.env),
       ]);
       const captured = createTestCheckpoint();
-      const capture = executions.captureAurotroneAgentDatabaseExecutionAsync;
-      vi.spyOn(executions, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+      const capture = executions.captureMaxAgentDatabaseExecutionAsync;
+      vi.spyOn(executions, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
         async (...args) => {
           const execution = await capture(...args);
           captured.resolve();
@@ -421,23 +421,23 @@ it.each(["stale", "newer-write", "rebound-owner"])(
     await withState(async (state) => {
       const agentDir = state.agentDir("child");
       seedSnapshot(makeStore({ selected: "synthetic-before" }), agentDir);
-      const capture = executions.captureAurotroneAgentDatabaseExecutionAsync;
+      const capture = executions.captureMaxAgentDatabaseExecutionAsync;
       let execution: Awaited<ReturnType<typeof capture>> | undefined;
-      vi.spyOn(executions, "captureAurotroneAgentDatabaseExecutionAsync").mockImplementation(
+      vi.spyOn(executions, "captureMaxAgentDatabaseExecutionAsync").mockImplementation(
         async (...args) => {
           execution = await capture(...args);
           return execution;
         },
       );
-      const publish = workerPublications.executeAurotroneAgentWorkerPublication;
-      vi.spyOn(workerPublications, "executeAurotroneAgentWorkerPublication").mockImplementation(
+      const publish = workerPublications.executeMaxAgentWorkerPublication;
+      vi.spyOn(workerPublications, "executeMaxAgentWorkerPublication").mockImplementation(
         async (...args) => {
           await publish(...args);
           if (scenario === "newer-write") {
             save(makeStore({ selected: "synthetic-newer" }), agentDir);
           }
           if (scenario === "rebound-owner") {
-            withEnv({ AUROTRONE_STATE_DIR: path.join(state.stateDir, "rebound") }, () => {
+            withEnv({ MAX_STATE_DIR: path.join(state.stateDir, "rebound") }, () => {
               noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
               setSnapshot(makeStore({ selected: "synthetic-rebound" }), agentDir);
             });

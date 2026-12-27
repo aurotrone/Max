@@ -4,11 +4,11 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "max/plugin-sdk/channel-secret-basic-runtime";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
 import { QA_CHILD_STDOUT_MAX_BYTES } from "./child-output.js";
 import { runQaScenarioCommandLifecycle } from "./test-file-scenario-command-lifecycle.js";
 
@@ -404,7 +404,7 @@ export async function createQaGatewayProcessBoundaryController(params: {
     const sandboxFilePath = path.join(controlDir, `sandbox-${generation}.json`);
     const envKeys = normalizeEnvKeys([
       ...forwardedEnvKeys.filter((key) => spawnParams.env[key] !== undefined),
-      "AUROTRONE_QA_SUT_PREENTRY_STOP",
+      "MAX_QA_SUT_PREENTRY_STOP",
     ]);
     const command: QaGatewayProcessCommand = {
       version: PROCESS_BOUNDARY_VERSION,
@@ -424,11 +424,11 @@ export async function createQaGatewayProcessBoundaryController(params: {
       commandSha256,
       env: {
         ...spawnParams.env,
-        AUROTRONE_QA_SUT_BOUNDARY_COMMAND_FILE: commandFilePath,
-        AUROTRONE_QA_SUT_BOUNDARY_COMMAND_SHA256: commandSha256,
-        AUROTRONE_QA_SUT_BOUNDARY_GENERATION: generation,
-        AUROTRONE_QA_SUT_BOUNDARY_IDENTITY_FILE: identityFilePath,
-        AUROTRONE_QA_SUT_BOUNDARY_SANDBOX_FILE: sandboxFilePath,
+        MAX_QA_SUT_BOUNDARY_COMMAND_FILE: commandFilePath,
+        MAX_QA_SUT_BOUNDARY_COMMAND_SHA256: commandSha256,
+        MAX_QA_SUT_BOUNDARY_GENERATION: generation,
+        MAX_QA_SUT_BOUNDARY_IDENTITY_FILE: identityFilePath,
+        MAX_QA_SUT_BOUNDARY_SANDBOX_FILE: sandboxFilePath,
       },
       generation,
       identityFilePath,
@@ -669,7 +669,7 @@ export function assertQaGatewayCredentialLeaseQuarantine(
   lease: { leaseTtlMs: number; source: string },
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  if (!env.AUROTRONE_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR?.trim() || lease.source !== "convex") {
+  if (!env.MAX_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR?.trim() || lease.source !== "convex") {
     return;
   }
   if (lease.leaseTtlMs < QA_GATEWAY_PROCESS_BOUNDARY_MIN_QUARANTINE_TTL_MS) {
@@ -680,7 +680,7 @@ export function assertQaGatewayCredentialLeaseQuarantine(
 }
 
 export async function shouldRetainQaGatewayCredentialLease(env: NodeJS.ProcessEnv = process.env) {
-  const evidenceDir = env.AUROTRONE_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR?.trim();
+  const evidenceDir = env.MAX_QA_TELEGRAM_SUT_PROCESS_BOUNDARY_DIR?.trim();
   if (!evidenceDir || !path.isAbsolute(evidenceDir)) {
     return false;
   }

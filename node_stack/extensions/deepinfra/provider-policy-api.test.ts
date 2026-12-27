@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-types";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-types";
 import { describe, expect, it } from "vitest";
 import { normalizeConfig, resolveModelProfileClasses } from "./provider-policy-api.js";
 
@@ -11,7 +11,7 @@ describe("deepinfra provider policy public artifact", () => {
       runtime: "embedded",
       classes: ["other"],
     } as const;
-    const classes = ["other", "aurotrone:deepinfra-anthropic"];
+    const classes = ["other", "max:deepinfra-anthropic"];
     expect(resolveModelProfileClasses(ctx)).toEqual(classes);
     expect(resolveModelProfileClasses({ ...ctx, classes })).toBe(classes);
     expect(resolveModelProfileClasses({ ...ctx, provider: "proxy" })).toBeUndefined();

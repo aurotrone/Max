@@ -578,7 +578,7 @@ function Region(props: RegionProps, host: RegionElement) {
   listen(document, "focusin", trackFocus, options);
   listen(
     window,
-    "aurotrone:native-close-focused-panel",
+    "max:native-close-focused-panel",
     (event) => {
       void closeFocusedPanel(event);
     },
@@ -611,7 +611,7 @@ function Region(props: RegionProps, host: RegionElement) {
 }
 
 export const ChatSidebarRegion = defineSolidBridge<RegionProps, RegionMethods>(
-  "aurotrone-chat-sidebar-region",
+  "max-chat-sidebar-region",
   Region,
   {
     properties: {
@@ -663,6 +663,6 @@ export const ChatSidebarRegion = defineSolidBridge<RegionProps, RegionMethods>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-sidebar-region": RegionElement;
+    "max-chat-sidebar-region": RegionElement;
   }
 }

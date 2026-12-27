@@ -1,14 +1,14 @@
 import syncFs from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { withContendedConfigMutation } from "../../test/helpers/config-mutation-lock.js";
 import * as config from "../config/config.js";
 import { listConfiguredMcpServers, mcpConfigInternal } from "../config/mcp-config.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest as closeState } from "../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createEnteredGate } from "./entered-gate.test-support.js";
@@ -67,11 +67,11 @@ it.aroundEach((run) =>
       }
     },
     {
-      prefix: "aurotrone-mcp-config-oauth-",
+      prefix: "max-mcp-config-oauth-",
       skipSessionCleanup: true,
       env: {
-        AUROTRONE_CONFIG_PATH: undefined,
-        AUROTRONE_STATE_DIR: (home) => path.join(home, ".aurotrone"),
+        MAX_CONFIG_PATH: undefined,
+        MAX_STATE_DIR: (home) => path.join(home, ".max"),
       },
     },
   ),
@@ -79,7 +79,7 @@ it.aroundEach((run) =>
 it.each(["keep", "replace"] as const)(
   "keeps MCP mutation ownership off the host with %s custody",
   async (ending) => {
-    const databasePath = resolveAurotroneStateSqlitePath();
+    const databasePath = resolveMaxStateSqlitePath();
     const owner = acquireGatewayStateOwner({
       databasePath,
       payload: {
@@ -218,18 +218,18 @@ it.each([
     const identities = seedOAuthState();
     const kept = new Set<string>(retained);
     const authored = JSON.parse(await fs.readFile(configPath, "utf8"));
-    authored.messages = { responsePrefix: "${AUROTRONE_TEST_MCP_PREFIX}" };
-    vi.stubEnv("AUROTRONE_TEST_MCP_PREFIX", "before-lock");
+    authored.messages = { responsePrefix: "${MAX_TEST_MCP_PREFIX}" };
+    vi.stubEnv("MAX_TEST_MCP_PREFIX", "before-lock");
     const raw = JSON.stringify(authored);
     await fs.writeFile(configPath, raw);
     const result = await withContendedConfigMutation(configPath, mutate, async () => {
       expect(await fs.readFile(configPath, "utf8")).toBe(raw);
-      vi.stubEnv("AUROTRONE_TEST_MCP_PREFIX", "after-lock");
+      vi.stubEnv("MAX_TEST_MCP_PREFIX", "after-lock");
     });
 
     expect(result.ok).toBe(true);
     expect(JSON.parse(await fs.readFile(configPath, "utf8")).messages.responsePrefix).toBe(
-      "${AUROTRONE_TEST_MCP_PREFIX}",
+      "${MAX_TEST_MCP_PREFIX}",
     );
     expect(await config.readConfigFileSnapshot()).toMatchObject({
       valid: true,

@@ -58,7 +58,7 @@ export function McpAppCatalog(props: {
     );
   const revealed = createMemo((previous = false) => previous || visible());
   return (
-    <aurotrone-mcp-app-catalog
+    <max-mcp-app-catalog
       ref={(element) => (host = element)}
       surface={surface() === "global" ? undefined : surface()}
     >
@@ -87,6 +87,6 @@ export function McpAppCatalog(props: {
           </Loading>
         </Errored>
       </Show>
-    </aurotrone-mcp-app-catalog>
+    </max-mcp-app-catalog>
   );
 }

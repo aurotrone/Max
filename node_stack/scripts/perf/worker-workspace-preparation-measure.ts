@@ -8,7 +8,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { WorkerProviderPreparedIntent } from "../../src/gateway/worker-environments/preparation-identity.js";
 import type { WorkerProvider } from "../../src/plugins/types.js";
 
@@ -31,23 +31,23 @@ const trackedFiles = execFileSync("git", ["ls-tree", "-r", "--format=x", values.
   .trim()
   .split("\n").length;
 mkdirSync(root, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const config: AurotroneConfig = {
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+const config: MaxConfig = {
   agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
   cloudWorkers: { profiles: { bench: { provider: "bench", settings: {} } } },
 };
 const [runtimeConfig, database, stores, placementsModule, intentsModule, lifecycle] =
   await Promise.all([
     import("../../src/config/runtime-snapshot.js"),
-    import("../../src/state/aurotrone-state-db.js"),
+    import("../../src/state/max-state-db.js"),
     import("../../src/gateway/worker-environments/store.js"),
     import("../../src/gateway/worker-environments/placement-store.js"),
     import("../../src/gateway/worker-environments/provider-intent.js"),
     import("../../src/shared/global-singleton.js"),
   ]);
 runtimeConfig.setRuntimeConfigSnapshot(config);
-const db = database.openAurotroneStateDatabase();
+const db = database.openMaxStateDatabase();
 const store = await stores.createWorkerEnvironmentStore({ database: db });
 const placements = placementsModule.createWorkerSessionPlacementStore({ database: db });
 const artifacts = {
@@ -55,7 +55,7 @@ const artifacts = {
   enabledPluginIds: [],
   workerBundleHash: "b".repeat(64),
   workerArchiveSha256: "c".repeat(64),
-  aurotroneVersion: "2026.12.6",
+  maxVersion: "2026.12.6",
   protocolFeatures: [],
 };
 const unexpectedProvision = async (): Promise<never> => {
@@ -103,13 +103,13 @@ globalThis.fetch = async (input, init) => {
   }
 };
 const phases: unknown[] = [];
-const stages = channel("aurotrone.gateway.request.stages");
+const stages = channel("max.gateway.request.stages");
 const observe = (event: unknown) => phases.push(event);
 stages.subscribe(observe);
 const request = {
   repository: {
     agentId: "main",
-    url: "https://github.com/aurotrone/aurotrone.git",
+    url: "https://github.com/max/Max.git",
     baseCommit: values.commit,
   },
   executionMode: "worker-turn" as const,
@@ -172,7 +172,7 @@ try {
           sharedHost: false,
           bootstrapReceipt: {
             bundleHash: artifacts.workerBundleHash,
-            aurotroneVersion: artifacts.aurotroneVersion,
+            maxVersion: artifacts.maxVersion,
             protocolFeatures: [],
           },
           credential: {
@@ -256,6 +256,6 @@ try {
   globalThis.fetch = originalFetch;
   stages.unsubscribe(observe);
   await store.close();
-  await database.closeAurotroneStateDatabaseAsync();
+  await database.closeMaxStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

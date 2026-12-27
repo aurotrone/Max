@@ -1,12 +1,12 @@
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { GetReplyOptions, MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { GetReplyOptions, MsgContext } from "max/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignalInboundEntry } from "./event-handler.control-lane.js";
 import type { SignalIngressLifecycle } from "./event-handler.types.js";
@@ -28,8 +28,8 @@ vi.mock("../send.js", () => ({
 }));
 
 // mock-isolation: Shared helper preserves real exports while isolating worker-backed dispatch.
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   const { signalInboundTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   const mocked = await signalInboundTestModule(actual, recordMock, async (resolved) => {
@@ -52,8 +52,8 @@ vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
+vi.mock("max/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/conversation-runtime")>();
   const { signalConversationTestModule } =
     await import("./event-handler.inbound-context.test-support.js");
   const mocked = signalConversationTestModule(actual, recordMock);
@@ -100,7 +100,7 @@ function waitForDispatch(count: number) {
   return started.promise;
 }
 
-function createHandler(debounceMs: number, config?: AurotroneConfig) {
+function createHandler(debounceMs: number, config?: MaxConfig) {
   pendingDebounceMs = Math.max(pendingDebounceMs, debounceMs);
   const dmPolicy = "allowlist";
   const allowFrom = ["+15550001111"];
@@ -214,7 +214,7 @@ describe("Signal active-run control lane", () => {
   });
 
   it("updates Signal batching while keeping stop on the immediate control lane", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       messages: { inbound: { debounceMs: 0 } },
       channels: { signal: { dmPolicy: "allowlist", allowFrom: ["+15550001111"] } },
     };

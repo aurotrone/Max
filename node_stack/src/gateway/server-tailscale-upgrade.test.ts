@@ -26,13 +26,13 @@ describe("managed Tailscale upgrade", () => {
     const fixture = fileURLToPath(
       new URL("../../test/fixtures/tailscale-legacy-route-fixture.mjs", import.meta.url),
     );
-    const marker = path.join(tempDirs.make("aurotrone-tailscale-upgrade-"), "state");
+    const marker = path.join(tempDirs.make("max-tailscale-upgrade-"), "state");
     await symlink(fixture, path.join(path.dirname(marker), "tailscale"));
     await writeFile(marker, JSON.stringify(config));
     vi.stubEnv("PATH", `${path.dirname(marker)}${path.delimiter}${process.env.PATH ?? ""}`);
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_BINARY", fixture);
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER", marker);
-    vi.stubEnv("AUROTRONE_TEST_TAILSCALE_FIXTURE_MODE", mode);
+    vi.stubEnv("MAX_TEST_TAILSCALE_BINARY", fixture);
+    vi.stubEnv("MAX_TEST_TAILSCALE_FIXTURE_MARKER", marker);
+    vi.stubEnv("MAX_TEST_TAILSCALE_FIXTURE_MODE", mode);
     vi.stubEnv("VITEST", process.env.VITEST ?? "true");
     return marker;
   };
@@ -105,7 +105,7 @@ describe("managed Tailscale upgrade", () => {
     async (mode) => {
       const marker = await installFixture({}, mode);
       const claimsPath = path.join(path.dirname(marker), "claims.jsonl");
-      vi.stubEnv("AUROTRONE_TEST_TAILSCALE_FIXTURE_CLAIMS", claimsPath);
+      vi.stubEnv("MAX_TEST_TAILSCALE_FIXTURE_CLAIMS", claimsPath);
       const readClaims = async () =>
         (await readFile(claimsPath, "utf8"))
           .trim()

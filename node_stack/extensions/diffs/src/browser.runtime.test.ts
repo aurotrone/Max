@@ -2,19 +2,19 @@ import fs from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
 import type {
   PluginBlobEntry,
   PluginBlobStoreWithReceipts,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { createMockServerResponse } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerDiffsPlugin } from "./plugin.js";
 import { createTempDiffRoot } from "./test-helpers.js";
@@ -29,7 +29,7 @@ const toolContext = {
   messageChannel: "discord",
   agentAccountId: "default",
 };
-const browserConfig: AurotroneConfig = { browser: { executablePath: process.execPath } };
+const browserConfig: MaxConfig = { browser: { executablePath: process.execPath } };
 
 let PlaywrightDiffScreenshotter: typeof import("./browser.runtime.js").PlaywrightDiffScreenshotter;
 type ScreenshotParams = Parameters<
@@ -62,7 +62,7 @@ describe("PlaywrightDiffScreenshotter", () => {
       "process.platform descriptor",
     );
     ({ PlaywrightDiffScreenshotter } = await import("./browser.runtime.js"));
-    ({ rootDir, cleanup: cleanupRootDir } = await createTempDiffRoot("aurotrone-diffs-browser-"));
+    ({ rootDir, cleanup: cleanupRootDir } = await createTempDiffRoot("max-diffs-browser-"));
     outputPath = path.join(rootDir, "preview.png");
     launchMock.mockReset();
     playwrightExecutablePathMock.mockReset().mockReturnValue(path.join(rootDir, "chromium"));
@@ -102,7 +102,7 @@ describe("PlaywrightDiffScreenshotter", () => {
     Object.defineProperty(process, "platform", { ...originalPlatform, value: "win32" });
     for (const [key, value] of Object.entries({
       PATH: "",
-      AUROTRONE_BROWSER_EXECUTABLE_PATH: "",
+      MAX_BROWSER_EXECUTABLE_PATH: "",
       BROWSER_EXECUTABLE_PATH: "",
       PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: "",
       LOCALAPPDATA: " ",
@@ -137,7 +137,7 @@ describe("PlaywrightDiffScreenshotter", () => {
     "renders with Playwright-only installation when full Chromium is present=%s",
     async (hasFullChromium) => {
       vi.stubEnv("PATH", "");
-      vi.stubEnv("AUROTRONE_BROWSER_EXECUTABLE_PATH", "");
+      vi.stubEnv("MAX_BROWSER_EXECUTABLE_PATH", "");
       vi.stubEnv("BROWSER_EXECUTABLE_PATH", "");
       vi.stubEnv("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH", "");
       const managedPath = path.join(rootDir, "playwright", "chromium", "chrome");
@@ -188,11 +188,11 @@ describe("PlaywrightDiffScreenshotter", () => {
   });
 
   it("uses explicit tool config for viewer links and screenshot browser selection", async () => {
-    const processConfig: AurotroneConfig = {
+    const processConfig: MaxConfig = {
       gateway: { publicOrigin: "https://process.example" },
       browser: { executablePath: path.join(rootDir, "unavailable-browser") },
     };
-    const explicitConfig: AurotroneConfig = {
+    const explicitConfig: MaxConfig = {
       gateway: { publicOrigin: "https://explicit.example" },
       browser: { executablePath: process.execPath },
     };
@@ -262,9 +262,9 @@ function createRegistrationHarness(
 ) {
   let config = initialConfig;
   const registered: {
-    tool?: Parameters<AurotronePluginApi["registerTool"]>[0];
-    toolOptions?: Parameters<AurotronePluginApi["registerTool"]>[1];
-    httpHandler?: Parameters<AurotronePluginApi["registerHttpRoute"]>[0]["handler"];
+    tool?: Parameters<MaxPluginApi["registerTool"]>[0];
+    toolOptions?: Parameters<MaxPluginApi["registerTool"]>[1];
+    httpHandler?: Parameters<MaxPluginApi["registerHttpRoute"]>[0]["handler"];
   } = {};
   const on = vi.fn();
   const blobStore = createMemoryBlobStore();
@@ -295,7 +295,7 @@ function createRegistrationHarness(
   return {
     on,
     toolOptions: registered.toolOptions,
-    setConfig: (next: AurotroneConfig) => {
+    setConfig: (next: MaxConfig) => {
       config = next;
     },
     get: async (viewerPath: string, headers?: IncomingMessage["headers"]) => {
@@ -305,7 +305,7 @@ function createRegistrationHarness(
       );
       return res;
     },
-    render: async (context: AurotronePluginToolContext = toolContext) => {
+    render: async (context: MaxPluginToolContext = toolContext) => {
       const tool = expectDefined(registration(context), "diffs tool for context");
       if (Array.isArray(tool)) {
         throw new Error("expected one registered diffs tool");
@@ -328,7 +328,7 @@ const STARTUP_DIFFS_DEFAULTS = {
   lineSpacing: 2,
 };
 
-function createRuntimeConfig(config: Record<string, unknown>): AurotroneConfig {
+function createRuntimeConfig(config: Record<string, unknown>): MaxConfig {
   return {
     gateway: { port: 18789, bind: "loopback" },
     plugins: { entries: { diffs: { config } } },
@@ -338,7 +338,7 @@ function createRuntimeConfig(config: Record<string, unknown>): AurotroneConfig {
 describe("diffs plugin registration", () => {
   it("uses live runtime tool config through the registered tool factory", async () => {
     const startupConfig = {
-      viewerBaseUrl: "https://startup.example.com/aurotrone",
+      viewerBaseUrl: "https://startup.example.com/max",
       defaults: STARTUP_DIFFS_DEFAULTS,
     };
     const { render, get, setConfig } = createRegistrationHarness(startupConfig);

@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTROL_UI_BASE_PATH_ATTRIBUTE } from "../../../src/gateway/control-ui-contract.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -103,12 +103,12 @@ describe("bootstrapApplication", () => {
   it("owns native health reporting across startup and stop", async () => {
     window.history.replaceState({}, "", "/focus/terminal");
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneGateways: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxGateways: { postMessage } } });
     const changed = vi.fn();
-    window.addEventListener("aurotrone:native-gateway-health-changed", changed);
+    window.addEventListener("max:native-gateway-health-changed", changed);
     const runtime = bootstrapApplication();
     const startGateway = vi.spyOn(runtime.context.gateway, "start").mockImplementation(() => {
-      expect(Reflect.get(window, "__AUROTRONE_NATIVE_GATEWAY_HEALTH__")).toEqual({
+      expect(Reflect.get(window, "__MAX_NATIVE_GATEWAY_HEALTH__")).toEqual({
         gatewayUrl: runtime.context.gateway.connection.gatewayUrl,
         health: "unknown",
       });
@@ -119,20 +119,20 @@ describe("bootstrapApplication", () => {
       expect(changed).toHaveBeenCalledOnce();
       expect(postMessage).not.toHaveBeenCalled();
       runtime.stop();
-      expect(Reflect.get(window, "__AUROTRONE_NATIVE_GATEWAY_HEALTH__")).toMatchObject({
+      expect(Reflect.get(window, "__MAX_NATIVE_GATEWAY_HEALTH__")).toMatchObject({
         health: "unknown",
       });
     } finally {
       runtime.stop();
-      window.removeEventListener("aurotrone:native-gateway-health-changed", changed);
-      Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_GATEWAY_HEALTH__");
+      window.removeEventListener("max:native-gateway-health-changed", changed);
+      Reflect.deleteProperty(window, "__MAX_NATIVE_GATEWAY_HEALTH__");
     }
   });
 
   it("starts native notifications before Gateway use", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
-    vi.stubGlobal("__AUROTRONE_NATIVE_NOTIFICATIONS__", { permission: "notDetermined" });
+    vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
+    vi.stubGlobal("__MAX_NATIVE_NOTIFICATIONS__", { permission: "notDetermined" });
     const runtime = openAt("/focus/terminal");
     const startGateway = vi.spyOn(runtime.context.gateway, "start").mockImplementation(() => {
       expect(runtime.context.nativeNotifications?.snapshot.permission).toBe("notDetermined");
@@ -146,7 +146,7 @@ describe("bootstrapApplication", () => {
   it("does not install native notification listeners when stop wins startup", async () => {
     window.history.replaceState({}, "", "/focus/terminal");
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { maxNotifications: { postMessage } } });
     const runtime = bootstrapApplication();
     const starting = runtime.start();
     runtime.stop();
@@ -234,7 +234,7 @@ describe("bootstrapApplication", () => {
       client,
       hello: {
         auth: { role: "operator", scopes: ["operator.admin"] },
-        features: { methods: ["aurotrone.setup.detect"] },
+        features: { methods: ["max.setup.detect"] },
         snapshot: {
           sessionDefaults: { defaultAgentId: "main", modelConfigured: false },
         },
@@ -321,15 +321,15 @@ describe("bootstrapApplication", () => {
     );
     saveSession("agent:main:main");
     document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, "");
-    const runtime = openAt("/__aurotrone__/new");
+    const runtime = openAt("/__max__/new");
 
     try {
       await runtime.start();
 
-      expect(runtime.context.basePath).toBe("/__aurotrone__");
+      expect(runtime.context.basePath).toBe("/__max__");
       expect(runtime.context.resourceBasePath).toBe("");
       expect(runtime.router.getState().matches[0]?.routeId).toBe("new-session");
-      expect(window.location.pathname).toBe("/__aurotrone__/new");
+      expect(window.location.pathname).toBe("/__max__/new");
     } finally {
       runtime.stop();
       if (previousResourceBasePath === null) {
@@ -344,16 +344,16 @@ describe("bootstrapApplication", () => {
   });
 
   it("rewrites the released terminal query at the application boundary", async () => {
-    window.history.replaceState({}, "", "/aurotrone/?view=terminal&keep=yes#pane");
+    window.history.replaceState({}, "", "/max/?view=terminal&keep=yes#pane");
     const replaceState = vi.spyOn(window.history, "replaceState");
     const runtime = bootstrapApplication();
     const routerStart = vi.spyOn(runtime.router, "start");
     expect(`${window.location.pathname}${window.location.search}${window.location.hash}`).toBe(
-      "/aurotrone/focus/terminal?keep=yes#pane",
+      "/max/focus/terminal?keep=yes#pane",
     );
     expect(runtime.focusLocation).toEqual({
       status: "valid",
-      basePath: "/aurotrone",
+      basePath: "/max",
       target: { kind: "terminal" },
     });
     await runtime.start();

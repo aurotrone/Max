@@ -1,4 +1,4 @@
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
 import {
   resolveSqliteReadScope,
   toDatabaseOptions,
@@ -20,10 +20,10 @@ import { withSqliteDatabaseWriteScope } from "../infra/sqlite-database-admission
 import { assertSqliteJsonlReadBudget } from "../infra/sqlite-jsonl-budget.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
-import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../state/max-agent-db.js";
 import { TRAJECTORY_RUNTIME_CAPTURE_MAX_BYTES } from "./paths.js";
 import {
   hasTrajectoryArchiveState,
@@ -49,7 +49,7 @@ export type {
 } from "./runtime-store.contract.js";
 
 type SqliteTrajectoryRuntimeDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "trajectory_runtime_events" | "session_windows"
 >;
 
@@ -61,7 +61,7 @@ type SqliteTrajectoryRuntimeEventRow = {
 };
 
 type TrajectoryRuntimeAppendResult = {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   receipt: {
     kind: "trajectory-runtime-append";
     sessionId: string;
@@ -71,13 +71,13 @@ type TrajectoryRuntimeAppendResult = {
 
 type TrajectoryRuntimeWriter = (
   label: string,
-  write: (database: AurotroneAgentDatabase) => TrajectoryRuntimeAppendResult,
+  write: (database: MaxAgentDatabase) => TrajectoryRuntimeAppendResult,
   receipt?: TrajectoryRuntimeAppendResult["receipt"],
 ) => TrajectoryRuntimeAppendResult;
 
 export function appendSqliteTrajectoryRuntimeEventsWithWriter(
   input: SqliteTrajectoryRuntimeAppend,
-  sourceDatabase: AurotroneAgentDatabase,
+  sourceDatabase: MaxAgentDatabase,
   write: TrajectoryRuntimeWriter,
 ) {
   const { sessionId } = input;
@@ -286,12 +286,12 @@ export function loadSqliteTrajectoryRuntimeEventRowsSync(
       ? (source.owner.readStorage(session.sessionKey, query, source.authority) ?? [])
       : [];
   }
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     (database) => {
       const db = getTrajectoryKysely(database.db);
       if (!isPostgresSqlConnection(database.db)) {
         const logged = readTrajectoryLogRows(
-          readAurotroneAgentDatabaseIdentity(database).canonicalPath,
+          readMaxAgentDatabaseIdentity(database).canonicalPath,
           scope,
         );
         if (logged) {
@@ -389,7 +389,7 @@ function getTrajectoryKysely(database: EngineConnection) {
 }
 
 function prepareSqliteTrajectoryRuntimeWindow(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   input: {
     maxRuntimeBytes: number;

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listAgentEntries } from "../agents/agent-scope-config.js";
@@ -9,7 +9,7 @@ import * as embeddedAgent from "../agents/embedded-agent.js";
 import * as configModule from "../config/config.js";
 import { createSnapshot } from "../config/mutate.test-support.js";
 import type { CliSessionBinding } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   cleanupSystemAgentSession,
   createSystemAgentSession,
@@ -82,28 +82,28 @@ function turnParams(
   return { input, surface: "gateway", approvalArmed: false, session, ...overrides };
 }
 
-const defaultConfig = (model = "openai/gpt-5.5"): AurotroneConfig => ({
+const defaultConfig = (model = "openai/gpt-5.5"): MaxConfig => ({
   agents: { defaults: { model } },
 });
-type Agents = NonNullable<AurotroneConfig["agents"]>;
+type Agents = NonNullable<MaxConfig["agents"]>;
 type Agent = NonNullable<Agents["entries"]>[string];
 function ownerConfig(
   agentDir: string,
   model: Agent["model"],
   defaults: Agents["defaults"] = {},
   extra: Partial<Agent> = {},
-): AurotroneConfig {
+): MaxConfig {
   return { agents: { defaults, entries: { ops: { agentDir, model, ...extra } } } };
 }
 
-function configSnapshot(config: AurotroneConfig) {
+function configSnapshot(config: MaxConfig) {
   return {
     ...createSnapshot({ sourceConfig: config, hash: "hash" }),
     raw: JSON.stringify(config),
   };
 }
 
-async function createVerifiedSession(config: AurotroneConfig = defaultConfig()) {
+async function createVerifiedSession(config: MaxConfig = defaultConfig()) {
   const fixture = await pluginMetadataSnapshot!.run(
     () => createSystemAgentVerifiedInferenceTestFixture(config),
     config,
@@ -151,8 +151,8 @@ beforeAll(() => {
 
 beforeEach(() => {
   restoreCliBackendFixture = installSystemAgentClaudeCliBackendTestFixture();
-  stateDir = tempDirs.make("aurotrone-turn-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-turn-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 });
 
 afterEach(() => {
@@ -176,20 +176,20 @@ describe("runSystemAgentTurn", () => {
           model: "openai/gpt-5.5",
           timeoutSeconds: 600,
           models: {
-            "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } },
+            "openai/gpt-5.5": { agentRuntime: { id: "max" } },
           },
         },
       },
       auth: {
         profiles: { "openai:p2": { provider: "openai", mode: "api_key" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const binding = await pluginMetadataSnapshot!.run(
-      () => createSystemAgentSelectedProfileTestBinding(verifiedConfig, "openai:p2", "aurotrone"),
+      () => createSystemAgentSelectedProfileTestBinding(verifiedConfig, "openai:p2", "max"),
       verifiedConfig,
     );
     const session = createSystemAgentSession(binding);
-    let currentConfig: AurotroneConfig = verifiedConfig;
+    let currentConfig: MaxConfig = verifiedConfig;
     const runEmbeddedAgent = mocks.runEmbeddedAgent;
     vi.spyOn(configModule, "readConfigFileSnapshot").mockImplementation(async () =>
       configSnapshot(currentConfig),
@@ -231,7 +231,7 @@ describe("runSystemAgentTurn", () => {
               ? { utilityModel: "openai/gpt-5.5" }
               : { model: { primary: "openai/gpt-5.5" } },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const fixture = await createVerifiedSession(config);
       const first = createSystemAgentSession(fixture.binding);
       const second = createSystemAgentSession(fixture.binding);
@@ -257,8 +257,8 @@ describe("runSystemAgentTurn", () => {
       const [firstCall, secondCall, resumedCall] = mocks.runEmbeddedAgent.mock.calls.map(
         ([params]) => params,
       );
-      expect(firstCall?.sessionKey).toBe(`agent:aurotrone:${first.sessionId}`);
-      expect(secondCall?.sessionKey).toBe(`agent:aurotrone:${second.sessionId}`);
+      expect(firstCall?.sessionKey).toBe(`agent:max:${first.sessionId}`);
+      expect(secondCall?.sessionKey).toBe(`agent:max:${second.sessionId}`);
       expect(resumedCall?.sessionKey).toBe(firstCall?.sessionKey);
       expect(resumedCall?.sessionManager).toBe(first.sessionManager);
       expect(resumedCall?.extraSystemPrompt).toBe(firstCall?.extraSystemPrompt);
@@ -296,7 +296,7 @@ describe("runSystemAgentTurn", () => {
         {
           model: { primary: "anthropic/claude-global" },
           systemAgent: { agentId: "ops" },
-          models: { "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } } },
+          models: { "openai/gpt-5.4": { agentRuntime: { id: "max" } } },
         },
         embedded
           ? {
@@ -310,7 +310,7 @@ describe("runSystemAgentTurn", () => {
               }
             : {},
       );
-      config.agents!.entries!.aurotrone = {
+      config.agents!.entries!.max = {
         params: { temperature: 1.7 },
         tools: { allow: ["exec"] },
       };
@@ -321,7 +321,7 @@ describe("runSystemAgentTurn", () => {
       const call = expectDefined((embedded ? sdk : cli).mock.calls[0]?.[0], "missing runner call");
       expect(embedded ? cli : sdk).not.toHaveBeenCalled();
       expect(call).toMatchObject({
-        agentId: "aurotrone",
+        agentId: "max",
         provider: embedded ? "openai" : "claude-cli",
         model: embedded ? "gpt-5.4" : "claude-opus-4-8",
         agentDir,
@@ -329,7 +329,7 @@ describe("runSystemAgentTurn", () => {
       expect(call.authProfileId).toBe(
         canonical ? undefined : embedded ? "openai:ops" : "claude-cli:ops",
       );
-      expect(expectDefined(call.systemAgentTool, "missing Aurotrone tool").proposalRef).toBe(
+      expect(expectDefined(call.systemAgentTool, "missing Max tool").proposalRef).toBe(
         session.proposalRef,
       );
       if (embedded) {
@@ -338,31 +338,31 @@ describe("runSystemAgentTurn", () => {
           systemAgentTool: { agentId: "ops", operatorApprovalOnly: true },
           authProfileIdSource: "user",
           agentHarnessRuntimeOverride: "codex",
-          sandboxSessionKey: "agent:aurotrone:main",
-          toolsAllow: ["aurotrone"],
-          toolExecutionAllow: ["aurotrone"],
+          sandboxSessionKey: "agent:max:main",
+          toolsAllow: ["max"],
+          toolExecutionAllow: ["max"],
           disableMessageTool: true,
         });
         expect(sdk.mock.calls[0]?.[0].agentHarnessId).toBeUndefined();
         expect(
-          listAgentEntries(call.config ?? {}).find((agent) => agent.id === "aurotrone"),
+          listAgentEntries(call.config ?? {}).find((agent) => agent.id === "max"),
         ).toEqual({
-          id: "aurotrone",
+          id: "max",
           params: { temperature: 0.2 },
           tools: { allow: ["read"], deny: ["exec"] },
         });
       } else {
         expect(call).toMatchObject({
-          runtimePolicySessionKey: "agent:aurotrone:main",
+          runtimePolicySessionKey: "agent:max:main",
           ...cliIsolation,
         });
-        expect(call).toHaveProperty("cliToolAvailability", { native: [], openAuro: ["aurotrone"] });
+        expect(call).toHaveProperty("cliToolAvailability", { native: [], openAuro: ["max"] });
         expect(call.toolsAllow).toBeUndefined();
       }
     },
   );
 
-  it("rejects an always-on CLI backend before launching Aurotrone", async () => {
+  it("rejects an always-on CLI backend before launching Max", async () => {
     cliBackendsTesting.setDepsForTest({
       resolveRuntimeCliBackends: () => [
         {
@@ -386,11 +386,11 @@ describe("runSystemAgentTurn", () => {
 
     expect(failure).toBeInstanceOf(SystemAgentInferenceUnavailableError);
     expect((failure as Error).message).toContain("Select a compatible model/runtime route");
-    expect((failure as Error).message).not.toContain("aurotrone onboard");
+    expect((failure as Error).message).not.toContain("max onboard");
     expect((failure as SystemAgentInferenceUnavailableError).failures).toEqual([
       expect.objectContaining({
         message: expect.stringContaining(
-          "CLI backend google-gemini-cli cannot enforce Aurotrone's exact tool availability",
+          "CLI backend google-gemini-cli cannot enforce Max's exact tool availability",
         ),
       }),
     ]);
@@ -408,7 +408,7 @@ describe("runSystemAgentTurn", () => {
         authEpochVersion: 1,
         authEpoch: "auth-epoch",
         cwdHash: "cwd-hash",
-        mcpResumeHash: "aurotrone-mcp-resume",
+        mcpResumeHash: "max-mcp-resume",
       };
       const runCliAgent = mockCliRunner(binding);
       const { session } = await createVerifiedSession(config);
@@ -462,7 +462,7 @@ describe("runSystemAgentTurn", () => {
     async (drift) => {
       const agentDir = path.join(stateDir, "ops-agent");
       const cliModel = "claude-cli/claude-opus-4-8@claude-cli:ops";
-      const config: AurotroneConfig =
+      const config: MaxConfig =
         drift === "embedded-route" ? ownerConfig(agentDir, cliModel) : defaultConfig(cliModel);
       if (drift === "executable-policy") {
         config.tools = { exec: { mode: "full" } };
@@ -518,7 +518,7 @@ describe("runSystemAgentTurn", () => {
     const runEmbeddedAgent = vi.fn();
     const readConfigFileSnapshot = vi.fn(async () => configSnapshot(defaultConfig()));
     const unverifiedSession = {
-      sessionId: "aurotrone-unverified",
+      sessionId: "max-unverified",
       proposalRef: {},
     } as unknown as SystemAgentSession;
 
@@ -526,7 +526,7 @@ describe("runSystemAgentTurn", () => {
     vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(runEmbeddedAgent);
     vi.spyOn(configModule, "readConfigFileSnapshot").mockImplementation(readConfigFileSnapshot);
     await expect(runSystemAgentTurn(turnParams(unverifiedSession))).rejects.toMatchObject({
-      message: expect.stringContaining("aurotrone onboard"),
+      message: expect.stringContaining("max onboard"),
     });
     expect(readConfigFileSnapshot).not.toHaveBeenCalled();
     expect(runCliAgent).not.toHaveBeenCalled();

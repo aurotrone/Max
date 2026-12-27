@@ -1,6 +1,6 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { loadBundledCapabilityRuntimeRegistry } from "../bundled-capability-runtime.js";
-import { discoverAurotronePlugins } from "../discovery.js";
+import { discoverMaxPlugins } from "../discovery.js";
 import { loadPluginManifestRegistryCore } from "../manifest-registry.js";
 import { resolveBundledExplicitProviderContractsFromPublicArtifacts } from "../provider-contract-public-artifacts.js";
 import type { ProviderPlugin, WebFetchProviderPlugin, WebSearchProviderPlugin } from "../types.js";
@@ -129,7 +129,7 @@ function loadScopedCapabilityRuntimeRegistryEntries<T>(params: {
   capabilityLabel: string;
   loadEntries: (registry: BundledCapabilityRuntimeRegistry) => T[];
 }): T[] {
-  const discovery = discoverAurotronePlugins({});
+  const discovery = discoverMaxPlugins({});
   const registry = loadBundledCapabilityRuntimeRegistry({
     pluginIds: [params.pluginId],
     pluginSdkResolution: "dist",

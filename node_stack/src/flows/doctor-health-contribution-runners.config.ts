@@ -108,7 +108,7 @@ export async function runWriteConfigHealth(
     noteDoctorRepairResult(renamedSessions);
     if (renamedCron.warnings.length > 0 || renamedSessions.warnings.length > 0) {
       throw new Error(
-        "Provider references could not be fully repaired. Config was preserved; rerun aurotrone doctor --fix.",
+        "Provider references could not be fully repaired. Config was preserved; rerun max doctor --fix.",
       );
     }
     const migration = applyProviderRenames(ctx.cfg, providerRenames);
@@ -430,8 +430,8 @@ export async function runWriteConfigHealth(
           [
             "The config changed after Doctor prepared these repairs.",
             stagedWriteCommitted
-              ? 'Earlier config fixes were saved; the remaining fixes were not written. Rerun "aurotrone doctor" to review the current config.'
-              : 'These config fixes were not written. Rerun "aurotrone doctor" to review repairs for the current config.',
+              ? 'Earlier config fixes were saved; the remaining fixes were not written. Rerun "max doctor" to review the current config.'
+              : 'These config fixes were not written. Rerun "max doctor" to review repairs for the current config.',
           ].join("\n"),
           "Doctor warnings",
         );
@@ -453,7 +453,7 @@ export async function runWriteConfigHealth(
         note(
           [
             `Doctor could not apply config fixes: ${error.message}`,
-            `${unpersistedLine} Repair ${error.ownedConfigPath} in ${includedFile} by hand, then rerun "aurotrone doctor --fix" for the remaining changes.`,
+            `${unpersistedLine} Repair ${error.ownedConfigPath} in ${includedFile} by hand, then rerun "max doctor --fix" for the remaining changes.`,
           ].join("\n"),
           "Doctor warnings",
         );
@@ -467,7 +467,7 @@ export async function runWriteConfigHealth(
           [
             "Doctor could not apply config fixes: the repaired config still fails validation.",
             ...issueLines,
-            `${unpersistedLine} Fix the value(s) above in ${shortenHomePath(ctx.configPath)} by hand, then rerun "aurotrone doctor --fix".`,
+            `${unpersistedLine} Fix the value(s) above in ${shortenHomePath(ctx.configPath)} by hand, then rerun "max doctor --fix".`,
           ].join("\n"),
           "Doctor warnings",
         );
@@ -484,7 +484,7 @@ export async function runWriteConfigHealth(
           stagedWriteCommitted
             ? "Earlier config fixes were saved; the remaining config repairs were not written."
             : "Doctor left the config unchanged, preserving any retained legacy owner for a later repair.",
-          'Resolve the reported Gateway or cron-store condition, then rerun "aurotrone doctor --fix".',
+          'Resolve the reported Gateway or cron-store condition, then rerun "max doctor --fix".',
         ].join("\n"),
         "Doctor warnings",
       );
@@ -603,7 +603,7 @@ export async function collectWriteConfigHealthFindings(
       checkId: "core/doctor/write-config",
       severity: "warning",
       message: isNixMode
-        ? "Doctor config writes are disabled because Aurotrone is running in Nix mode."
+        ? "Doctor config writes are disabled because Max is running in Nix mode."
         : "Doctor config writes are disabled because config is externally managed.",
       ...(configPath ? { path: configPath } : {}),
       requirement: "mutable-config-write-path",

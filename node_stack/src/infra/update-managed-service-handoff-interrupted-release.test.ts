@@ -15,8 +15,8 @@ import { createUpdateRun, recordUpdateRunPhase } from "./update-run-ledger.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-interrupted-release-")));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-interrupted-release-")));
+  vi.stubEnv("MAX_STATE_DIR", path.join(dir, "state"));
 });
 afterEach(async () => {
   await closeStateDatabaseForTest();
@@ -93,8 +93,8 @@ describe.skipIf(process.platform === "win32")(
     });
 
     it("continues with the run's target after pnpm replaced the versioned root", async () => {
-      const oldRoot = path.join(dir, "v11", "a", "node_modules", "aurotrone");
-      const newRoot = path.join(dir, "v11", "b", "node_modules", "aurotrone");
+      const oldRoot = path.join(dir, "v11", "a", "node_modules", "max");
+      const newRoot = path.join(dir, "v11", "b", "node_modules", "max");
       await writePackageRoot(oldRoot, "2026.11.3");
       await writePackageRoot(newRoot, "2026.12.1");
       const originalIdentity = packageActivationIdentity(oldRoot, true);

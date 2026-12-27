@@ -1,6 +1,6 @@
-import type { DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
+import type { DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { getPreparedPluginSecretInput } from "max/plugin-sdk/secret-input-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { runtimeConfig } from "./config.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./transport.test-support.js";
 
 // mock-isolation: the hosted plugin key comes from a fixture, not host secret state.
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: vi.fn(),
 }));
 
@@ -18,7 +18,7 @@ const { batch, input, response, result } = mixedFixture;
 const localUrl = "http://127.0.0.1:8009";
 const kev = (value: object) => ({ ...value, model: "kev-latest" });
 
-function registered(config: AurotroneConfig) {
+function registered(config: MaxConfig) {
   return registeredPreparedDecisionProvider(() => config);
 }
 const plugin = (config: Record<string, unknown> = {}) =>

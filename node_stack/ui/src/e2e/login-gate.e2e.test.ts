@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { BrowserContextOptions, Page } from "playwright";
 import { assert, expect, it } from "vitest";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
@@ -19,7 +19,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   trackBrowserContexts: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 async function newPage(options: BrowserContextOptions = {}) {
   const context = await suite.newBrowserContext({
@@ -37,11 +37,11 @@ const authRequiredError = {
 
 async function expectReconnecting(page: Page) {
   await expect
-    .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
+    .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().gatewayPhase))
     .toBe("reconnecting");
   expect(await page.locator("#control-ui-main").getAttribute("inert")).toBeNull();
-  expect(await page.locator("aurotrone-router-outlet").getAttribute("inert")).toBeNull();
-  expect(await page.locator("aurotrone-router-outlet").getAttribute("aria-disabled")).toBeNull();
+  expect(await page.locator("max-router-outlet").getAttribute("inert")).toBeNull();
+  expect(await page.locator("max-router-outlet").getAttribute("aria-disabled")).toBeNull();
 }
 
 suite.define(() => {
@@ -91,7 +91,7 @@ suite.define(() => {
       })
       .toBe(true);
     expect((await recovery.getByRole("heading").textContent())?.trim()).toBe("Still connecting");
-    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+    expect(await page.locator("max-login-gate").count()).toBe(0);
     expect(await gateway.getRequests("connect")).toHaveLength(0);
 
     const retryHealthResponse = page.waitForResponse("**/healthz");
@@ -102,13 +102,13 @@ suite.define(() => {
     await page.clock.runFor(1_000);
     expect(await recovery.isVisible()).toBe(true);
     expect(await gateway.getRequests("connect")).toHaveLength(0);
-    expect(await page.locator("aurotrone-app-shell").count()).toBe(1);
+    expect(await page.locator("max-app-shell").count()).toBe(1);
 
     await page.clock.runFor(1_000);
     await gateway.waitForRequest("connect");
     await page.clock.runFor(1);
-    await page.locator("aurotrone-app-shell").waitFor();
-    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+    await page.locator("max-app-shell").waitFor();
+    expect(await page.locator("max-login-gate").count()).toBe(0);
     expect(await gateway.getRequests("connect")).toHaveLength(1);
   });
 
@@ -137,7 +137,7 @@ suite.define(() => {
     await gateway.rejectDeferred("connect", mismatch);
     await reloaded;
     await expect.poll(() => documents.length).toBe(2);
-    expect(new URL(documents[1]!).searchParams.has("aurotrone_mount_recovery")).toBe(true);
+    expect(new URL(documents[1]!).searchParams.has("max_mount_recovery")).toBe(true);
 
     await gateway.waitForRequest("connect");
     await page.clock.install();
@@ -148,12 +148,12 @@ suite.define(() => {
       "Incompatible versions",
     );
     expect(await failure.locator(".login-gate__failure-summary").textContent()).toBe(
-      "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen Aurotrone.",
+      "Couldn’t connect because this page and the Gateway use incompatible versions. Choose Refresh page or reopen Max.",
     );
     expect(await failure.locator(".login-gate__failure-steps li").allTextContents()).toEqual([
-      "If you manage this Gateway, run aurotrone dashboard on the computer running Aurotrone to reopen its Control UI.",
+      "If you manage this Gateway, run max dashboard on the computer running Max to reopen its Control UI.",
       "If you use pnpm ui:dev, restart it from a checkout that matches the Gateway’s version, then reload the page.",
-      "If you manage the Gateway and haven’t restarted it since updating Aurotrone, restart it now.",
+      "If you manage the Gateway and haven’t restarted it since updating Max, restart it now.",
     ]);
     const refresh = failure.locator(".login-gate__failure-refresh");
     expect(await refresh.isVisible()).toBe(true);
@@ -172,9 +172,9 @@ suite.define(() => {
     await expect.poll(() => documents.length).toBe(3);
     await gateway.waitForRequest("connect");
     await gateway.resolveDeferred("connect");
-    const shell = page.locator("aurotrone-app-shell");
+    const shell = page.locator("max-app-shell");
     await shell.waitFor();
-    await expect.poll(() => page.locator("aurotrone-login-gate").count()).toBe(0);
+    await expect.poll(() => page.locator("max-login-gate").count()).toBe(0);
     const after = await takeControlUiScreenshotFrame(page, shell, [page.locator(".shell")], {
       animations: "disabled",
     });
@@ -185,7 +185,7 @@ suite.define(() => {
     const page = await newPage();
     await page.addInitScript(() => {
       sessionStorage.setItem(
-        "aurotrone.controlUi.staleChunkReloadBuildId",
+        "max.controlUi.staleChunkReloadBuildId",
         JSON.stringify({ buildId: "replacement-build", at: Date.now() }),
       );
     });
@@ -201,7 +201,7 @@ suite.define(() => {
     await expect.poll(async () => (await gateway.getRequests("connect")).length).toBe(2);
     await gateway.rejectDeferred("connect", {
       code: "UNAVAILABLE",
-      message: "protocol mismatch: Aurotrone updated; reload this page to continue",
+      message: "protocol mismatch: Max updated; reload this page to continue",
       details: {
         code: ConnectErrorDetailCodes.PROTOCOL_MISMATCH,
         gatewayBuildId: "replacement-build",
@@ -213,12 +213,12 @@ suite.define(() => {
     await expect
       .poll(() =>
         page.evaluate(() => {
-          return window.aurotroneControlUi?.snapshot().gatewayPhase;
+          return window.maxControlUi?.snapshot().gatewayPhase;
         }),
       )
       .toBe("reload-required");
-    await page.getByRole("button", { name: /Aurotrone was updated/u }).waitFor();
-    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+    await page.getByRole("button", { name: /Max was updated/u }).waitFor();
+    expect(await page.locator("max-login-gate").count()).toBe(0);
   });
 
   it("keeps offline session actions and layout controls available while reconnecting", async () => {
@@ -265,7 +265,7 @@ suite.define(() => {
     await gateway.setOnline(false);
 
     await expectReconnecting(page);
-    const outlet = page.locator("aurotrone-router-outlet");
+    const outlet = page.locator("max-router-outlet");
     expect(await outlet.getAttribute("aria-disabled")).toBeNull();
     expect(await header.isVisible()).toBe(true);
 
@@ -296,7 +296,7 @@ suite.define(() => {
     await sideHeader.waitFor({ state: "hidden" });
     await gateway.setOnline(true);
     await expect
-      .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
+      .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().gatewayPhase))
       .toBe("connected");
     await actions.waitFor();
     await actions.click();
@@ -314,13 +314,13 @@ suite.define(() => {
     const gateway = await installMockGateway(page);
 
     await page.goto(new URL("settings/talk", suite.server.baseUrl).href);
-    await page.locator("aurotrone-app-shell").waitFor();
-    await page.locator("aurotrone-config-page .content-header").waitFor();
+    await page.locator("max-app-shell").waitFor();
+    await page.locator("max-config-page .content-header").waitFor();
     await gateway.deferNext("connect");
     await gateway.closeLatest(1012, "test reconnect");
 
     await expectReconnecting(page);
-    expect(await page.locator("aurotrone-config-page .content-header").isVisible()).toBe(true);
+    expect(await page.locator("max-config-page .content-header").isVisible()).toBe(true);
   });
 
   it("retries pending pairing and enters the app after approval without clicks", async () => {
@@ -360,15 +360,15 @@ suite.define(() => {
     expect(await failure.getByRole("button", { name: "Check now", exact: true }).isEnabled()).toBe(
       true,
     );
-    expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+    expect(await page.locator("max-app-shell").count()).toBe(0);
 
     await gateway.deferNext("connect");
     await gateway.rejectDeferred("connect", pairingError);
     await gateway.waitForRequest("connect", { after: 2 });
     expect(await failure.isVisible()).toBe(true);
     await gateway.resolveDeferred("connect");
-    await page.locator("aurotrone-app-shell").waitFor();
-    expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+    await page.locator("max-app-shell").waitFor();
+    expect(await page.locator("max-login-gate").count()).toBe(0);
   });
 
   it.each(["rejected", "expired"])(
@@ -418,15 +418,15 @@ suite.define(() => {
       await page.getByRole("button", { name: "Request again", exact: true }).click();
       await gateway.waitForRequest("connect", { after: 1 });
       await gateway.resolveDeferred("connect");
-      await page.locator("aurotrone-app-shell").waitFor();
+      await page.locator("max-app-shell").waitFor();
     },
   );
 
   it("retires the static startup fallback after rendering auth-required guidance", async () => {
     const page = await newPage();
     await page.addInitScript(() => {
-      window.addEventListener("aurotrone-control-ui-rendered", () => {
-        const key = "aurotrone.control-ui-e2e.render-count";
+      window.addEventListener("max-control-ui-rendered", () => {
+        const key = "max.control-ui-e2e.render-count";
         const count = Number.parseInt(sessionStorage.getItem(key) ?? "0", 10);
         sessionStorage.setItem(key, String(count + 1));
       });
@@ -443,12 +443,12 @@ suite.define(() => {
     await page.clock.runFor(12_001);
 
     expect(await authRequired.isVisible()).toBe(true);
-    expect(await page.locator("#aurotrone-mount-fallback").isHidden()).toBe(true);
+    expect(await page.locator("#max-mount-fallback").isHidden()).toBe(true);
     expect((await page.locator("body").getAttribute("class")) ?? "").not.toContain(
-      "aurotrone-mount-fallback-active",
+      "max-mount-fallback-active",
     );
     expect(
-      await page.evaluate(() => sessionStorage.getItem("aurotrone.control-ui-e2e.render-count")),
+      await page.evaluate(() => sessionStorage.getItem("max.control-ui-e2e.render-count")),
     ).toBe("1");
   });
 
@@ -595,7 +595,7 @@ suite.define(() => {
       const priorConnects = await gateway.deferNext("connect");
       await page.getByRole("button", { name: "Connect", exact: true }).click();
       await gateway.waitForRequest("connect", { after: priorConnects });
-      expect(await page.locator("aurotrone-chat-page").count()).toBe(0);
+      expect(await page.locator("max-chat-page").count()).toBe(0);
 
       const help = page.locator(".login-gate__help");
       expect(await help.evaluate((element) => element.tagName)).toBe("DETAILS");
@@ -604,7 +604,7 @@ suite.define(() => {
       expect(await page.locator(".login-gate__steps").isVisible()).toBe(false);
       chatModule.release();
       await page.evaluate(`import(${JSON.stringify(chatModuleUrl)}).then(() => undefined)`);
-      await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().booted === true);
+      await page.waitForFunction(() => window.maxControlUi?.snapshot().booted === true);
       await help.locator("summary").click();
       expect(await page.locator(".login-gate__steps").isVisible()).toBe(true);
     } finally {
@@ -640,7 +640,7 @@ suite.define(() => {
             }
           }
         }
-        const app = document.querySelector("aurotrone-app");
+        const app = document.querySelector("max-app");
         const gate = app?.querySelector<HTMLElement>(".login-gate");
         if (!app || !gate) {
           throw new Error("Missing production login gate wrapper");
@@ -681,7 +681,7 @@ suite.define(() => {
             requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
           });
           return {
-            height: document.querySelector("aurotrone-app")!.getBoundingClientRect().height,
+            height: document.querySelector("max-app")!.getBoundingClientRect().height,
             bottomInset: document.documentElement.style.getPropertyValue(
               "--shell-safe-area-bottom",
             ),

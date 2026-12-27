@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
 import { afterEach, describe, expect, it } from "vitest";
 import { convertToLlm } from "../../packages/agent-core/src/harness/messages.js";
 import { convertResponsesMessages } from "../../packages/ai/src/transports/openai-responses-replay-messages-internal.js";
@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeTextToolResult } from "../../test/helpers/text-tool-result.js";
 import { makeUserMessage } from "../../test/helpers/user-message.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createAurotroneReadTool } from "./agent-tools.read.js";
+import { createMaxReadTool } from "./agent-tools.read.js";
 import { buildExecForegroundResult } from "./bash-tools.exec-support.js";
 import { createPromptCacheRequestObserver } from "./embedded-agent-runner/prompt-cache-request-observer.js";
 import { guardSessionManager } from "./session-tool-result-guard-wrapper.js";
@@ -60,15 +60,15 @@ describe("installSessionToolResultGuard", () => {
       const { sm } = setup({
         runId: "synthetic-run",
         beforeMessageWriteHook: ({ message }) => {
-          expect(message).toMatchObject({ __aurotrone: { runId: "synthetic-run" } });
+          expect(message).toMatchObject({ __max: { runId: "synthetic-run" } });
           return { message: { ...message, content: [{ type: "text", text: "transcript-only" }] } };
         },
       });
       sm.appendMessage(live);
-      expect(live).toMatchObject({ __aurotrone: { runId: "synthetic-run" } });
+      expect(live).toMatchObject({ __max: { runId: "synthetic-run" } });
       expect(live.content).toEqual(originalContent);
       expect(messages(sm)[0]).toMatchObject({
-        __aurotrone: { runId: "synthetic-run" },
+        __max: { runId: "synthetic-run" },
         content: [{ type: "text", text: "transcript-only" }],
       });
     },
@@ -77,7 +77,7 @@ describe("installSessionToolResultGuard", () => {
   it.each(["appendMessage", "appendMessageAsync"] as const)(
     "keeps guarded live continuation and cold replay append-only through %s",
     async (append) => {
-      await withEnvAsync({ AUROTRONE_PROMPT_CACHE_ASSERT: "1" }, async () => {
+      await withEnvAsync({ MAX_PROMPT_CACHE_ASSERT: "1" }, async () => {
         const { sm } = setup({ runId: "synthetic-run" });
         const live = [makeUserMessage("Read the fixture", 1), call(), result("fixture result")];
         for (const message of live) {
@@ -128,7 +128,7 @@ describe("installSessionToolResultGuard", () => {
     (role) => {
       const replay = Object.freeze({
         ...(role === "assistant" ? call() : result("recorded result")),
-        __aurotrone: Object.freeze({ runId: "recorded-run" }),
+        __max: Object.freeze({ runId: "recorded-run" }),
       });
       const before = structuredClone(replay);
       const projected: AgentMessage[] = [];
@@ -188,7 +188,7 @@ describe("installSessionToolResultGuard", () => {
 
   it("marks an exec output file cut at its limit as partial", () => {
     const outputFile = {
-      path: "/tmp/aurotrone-exec-1.log",
+      path: "/tmp/max-exec-1.log",
       bytes: 64,
       limitReached: true,
       write() {},
@@ -366,7 +366,7 @@ describe("installSessionToolResultGuard", () => {
     async (fileName, text) => {
       const workspace = tempDirs.make("tool-result-fidelity-");
       await fs.writeFile(path.join(workspace, fileName), text);
-      const read = createAurotroneReadTool(createReadTool(workspace));
+      const read = createMaxReadTool(createReadTool(workspace));
       const output = await read.execute("call_1", { path: fileName });
       const sm = guardSessionManager(SessionManager.inMemory(), {
         config: { logging: { redactPatterns: ["fixture-token-[a-z0-9]+"] } },

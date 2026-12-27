@@ -11,8 +11,8 @@ const spawnMock = vi.hoisted(() => vi.fn());
 const ensurePortAvailableMock = vi.hoisted(() => vi.fn());
 const subsystemWarnMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => ({
@@ -22,8 +22,8 @@ vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   ensurePortAvailableMock.mockImplementation(actual.ensurePortAvailable);
   return {
     ...actual,
@@ -32,7 +32,7 @@ vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
 });
 
 // mock-isolation: Keep process owners and worker runtimes out of this daemon fixture.
-vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ spawnOomScoreAdjusted: spawnMock }));
+vi.mock("max/plugin-sdk/process-runtime", () => ({ spawnOomScoreAdjusted: spawnMock }));
 
 function createMockChild() {
   return Object.assign(new EventEmitter(), {
@@ -136,10 +136,10 @@ describe("spawnSignalDaemon", () => {
   });
 
   it("expands home-relative configPath before passing it to signal-cli", () => {
-    startDaemon({ configPath: "~/.aurotrone/signal-cli" });
+    startDaemon({ configPath: "~/.max/signal-cli" });
     expect(spawnMock.mock.calls[0]?.[1].slice(0, 2)).toEqual([
       "--config",
-      path.join(os.homedir(), ".aurotrone/signal-cli"),
+      path.join(os.homedir(), ".max/signal-cli"),
     ]);
   });
 
@@ -153,8 +153,8 @@ describe("spawnSignalDaemon", () => {
       SIGNAL_CLI_USER_AGENT: "Signal-Android/9.0.0",
     };
     const secrets = {
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
-      AUROTRONE_HOOK_TOKEN: "synthetic-hook-token",
+      MAX_GATEWAY_TOKEN: "synthetic-gateway-token",
+      MAX_HOOK_TOKEN: "synthetic-hook-token",
       OP_CONNECT_TOKEN: "synthetic-connect-token",
       OPENAI_API_KEY: "synthetic-provider-key",
     };
@@ -191,7 +191,7 @@ describe("spawnSignalDaemon", () => {
       HTTPS_PROXY: "http://synthetic-user:synthetic-pass@proxy.invalid:3128",
       no_proxy: "synthetic-internal.invalid",
       SSL_CERT_FILE: "/srv/synthetic-ca/bundle.pem",
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
+      MAX_GATEWAY_TOKEN: "synthetic-gateway-token",
     });
     startFresh();
     startFresh();
@@ -201,7 +201,7 @@ describe("spawnSignalDaemon", () => {
     expect(subsystem).toBe("signal/daemon");
     expect(message).toContain("HTTPS_PROXY, SSL_CERT_FILE, no_proxy");
     expect(message).not.toContain("synthetic-");
-    expect(message).not.toContain("AUROTRONE_GATEWAY_TOKEN");
+    expect(message).not.toContain("MAX_GATEWAY_TOKEN");
     const env = spawnMock.mock.calls[0]?.[2]?.env as NodeJS.ProcessEnv;
     expect(env).not.toHaveProperty("HTTPS_PROXY");
     expect(env).not.toHaveProperty("SSL_CERT_FILE");
@@ -210,7 +210,7 @@ describe("spawnSignalDaemon", () => {
   it("stays quiet when no proxy or CA variables are set", async () => {
     const startFresh = await freshDaemonEnvironment({
       HTTPS_PROXY: " ",
-      AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
+      MAX_GATEWAY_TOKEN: "synthetic-gateway-token",
     });
     startFresh();
     expect(subsystemWarnMock).not.toHaveBeenCalled();

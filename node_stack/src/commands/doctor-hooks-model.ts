@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 type HooksModelIssue = {
   kind: "unresolved" | "not-allowed" | "not-in-catalog";
   model: string;
 };
 
-export async function collectHooksModelIssues(cfg: AurotroneConfig): Promise<HooksModelIssue[]> {
+export async function collectHooksModelIssues(cfg: MaxConfig): Promise<HooksModelIssue[]> {
   const model = cfg.hooks?.gmail?.model;
   if (!model?.trim()) {
     return [];

@@ -1,5 +1,5 @@
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/channel-core";
 
 const observedGroupHistoryHint = {
   help: "Automatic observed-message context uses a default of 50 and a maximum of 200 messages; 0 disables automatic injection. The JSON integer maximum selects the 50-message default. Chat history trimming separately counts user turns, where 0 means no trimming. The observed-message cap does not rewrite saved values.",
@@ -60,7 +60,7 @@ export const slackChannelConfigUiHints = {
       "progress.nativeTaskCards":
         'Slack native task-card progress updates when channels.slack.streaming.mode="progress", progress.style="card", and streaming.nativeTransport is enabled. Set false to fall back to the Block Kit progress card. Default: true.',
     },
-    progress: { labels: "aurotrone" },
+    progress: { labels: "max" },
   }),
   "streaming.progress.toolProgress": {
     label: "Slack Progress Tool Lines",
@@ -96,19 +96,19 @@ export const slackChannelConfigUiHints = {
   },
   relay: {
     label: "Slack Relay Mode",
-    help: 'Relay-delivered Slack events. Use with mode="relay" when aurotrone-slack-router owns the Slack Socket Mode connection.',
+    help: 'Relay-delivered Slack events. Use with mode="relay" when max-slack-router owns the Slack Socket Mode connection.',
   },
   "relay.url": {
     label: "Slack Relay URL",
-    help: "Full websocket URL for aurotrone-slack-router. Include the route path, for example ws://127.0.0.1:8081/gateway/ws.",
+    help: "Full websocket URL for max-slack-router. Include the route path, for example ws://127.0.0.1:8081/gateway/ws.",
   },
   "relay.authToken": {
     label: "Slack Relay Auth Token",
-    help: "Bearer token used by this gateway to authenticate its reverse websocket connection to aurotrone-slack-router.",
+    help: "Bearer token used by this gateway to authenticate its reverse websocket connection to max-slack-router.",
   },
   "relay.gatewayId": {
     label: "Slack Relay Gateway ID",
-    help: "Destination id that aurotrone-slack-router uses when routing user-group mentions to this gateway.",
+    help: "Destination id that max-slack-router uses when routing user-group mentions to this gateway.",
   },
   botToken: {
     label: "Slack Bot Token",
@@ -156,7 +156,7 @@ export const slackChannelConfigUiHints = {
   },
   "execApprovals.approvers": {
     label: "Slack Exec Approval Approvers",
-    help: "Slack user IDs allowed to approve exec requests for this workspace account. Use Slack user IDs or user targets such as `U123`, `user:U123`, or `<@U123>`. If you leave this unset, Aurotrone falls back to commands.ownerAllowFrom when possible.",
+    help: "Slack user IDs allowed to approve exec requests for this workspace account. Use Slack user IDs or user targets such as `U123`, `user:U123`, or `<@U123>`. If you leave this unset, Max falls back to commands.ownerAllowFrom when possible.",
   },
   "execApprovals.agentFilter": {
     label: "Slack Exec Approval Agent Filter",

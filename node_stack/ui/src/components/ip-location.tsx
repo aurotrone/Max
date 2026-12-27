@@ -1,4 +1,4 @@
-import { sleepWithAbort } from "@aurotrone/retry";
+import { sleepWithAbort } from "@max/retry";
 import { createMemo, Loading, onCleanup, Show } from "solid-js";
 import { lookupClientGeolocation, type ClientGeolocation } from "../lib/geolocation-lookup.ts";
 import { Icon } from "./solid/icon.tsx";
@@ -35,7 +35,7 @@ export function IpLocation(props: { ip?: string }) {
   const label = () =>
     [location()?.city, location()?.region ?? location()?.country].filter(Boolean).join(", ");
   return (
-    <aurotrone-ip-location ref={(element) => (host = element)} style="display: contents">
+    <max-ip-location ref={(element) => (host = element)} style="display: contents">
       <Loading on={ip()} fallback={null}>
         <Show when={label()}>
           <span class="activity-feed__device-location">
@@ -57,6 +57,6 @@ export function IpLocation(props: { ip?: string }) {
           </span>
         </Show>
       </Loading>
-    </aurotrone-ip-location>
+    </max-ip-location>
   );
 }

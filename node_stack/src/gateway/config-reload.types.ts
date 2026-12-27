@@ -1,15 +1,15 @@
 import type { ConfigWriteNotification } from "../config/io.js";
 import type { RuntimeConfigSnapshotRefreshOptions } from "../config/runtime-snapshot.js";
 import type { RuntimeConfigWriteApplicationClaim } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { GatewayReloadPlan } from "./config-reload-plan.js";
 import type { GatewayHotReloadApplication } from "./config-reload-status.types.js";
 
 export type GatewayConfigReloadCandidate = {
-  config: AurotroneConfig;
-  compareConfig: AurotroneConfig;
+  config: MaxConfig;
+  compareConfig: MaxConfig;
   persistedHash: ConfigFileSnapshot["hash"];
   origin: "write" | "file";
   afterWrite?: ConfigWriteNotification["afterWrite"];
@@ -29,11 +29,11 @@ export type GatewayConfigReloadTransactionOwnership = {
     run: (ownership: GatewayConfigReloadTransactionOwnership) => Promise<T>,
   ) => Promise<T>;
   assertInvokerOwned?: () => void;
-  markRuntimeCommitted: (runtimeConfig: AurotroneConfig, plan: GatewayReloadPlan) => void;
+  markRuntimeCommitted: (runtimeConfig: MaxConfig, plan: GatewayReloadPlan) => void;
   commitRuntimeEnv: () => void;
   publishRuntimeEnv: () => void;
   rollbackRuntimeEnv: () => void;
-  reapplyRuntimeOverlays: (config: AurotroneConfig) => AurotroneConfig;
+  reapplyRuntimeOverlays: (config: MaxConfig) => MaxConfig;
   runtimeEnv?: NonNullable<ConfigWriteNotification["preparedCandidate"]>["runtimeEnv"];
   runtimeRefresh?: RuntimeConfigSnapshotRefreshOptions;
 };
@@ -42,8 +42,8 @@ export type PluginInstallRecords = Record<string, PluginInstallRecord>;
 
 export type GatewayConfigReloaderOptions = {
   scheduler: GatewayScheduler;
-  initialConfig: AurotroneConfig;
-  initialCompareConfig?: AurotroneConfig;
+  initialConfig: MaxConfig;
+  initialCompareConfig?: MaxConfig;
   initialSnapshotRawHash: string | null;
   initialAuthoredConfig: unknown;
   initialIncludedPaths?: readonly string[];
@@ -53,36 +53,36 @@ export type GatewayConfigReloaderOptions = {
   onWatcherReady?: () => void;
   onReloadEnabledChange?: (enabled: boolean) => void;
   prepareConfigCandidate?: (params: {
-    runtimeConfig: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
-    previousSourceConfig: AurotroneConfig;
+    runtimeConfig: MaxConfig;
+    sourceConfig: MaxConfig;
+    previousSourceConfig: MaxConfig;
   }) => Promise<{
-    runtimeConfig: AurotroneConfig;
-    compareConfig: AurotroneConfig;
+    runtimeConfig: MaxConfig;
+    compareConfig: MaxConfig;
     runtimeEnv?: NonNullable<ConfigWriteNotification["preparedCandidate"]>["runtimeEnv"];
-    reapplyRuntimeOverlays?: (config: AurotroneConfig) => AurotroneConfig;
-    reapplyCompareOverlays?: (config: AurotroneConfig) => AurotroneConfig;
+    reapplyRuntimeOverlays?: (config: MaxConfig) => MaxConfig;
+    reapplyCompareOverlays?: (config: MaxConfig) => MaxConfig;
   }>;
   readSnapshot: typeof import("../config/io.js").readConfigFileSnapshotForRuntimeTransaction;
   onConfigCandidateObserved?: () => void;
-  onConfigChange?: (plan: GatewayReloadPlan, nextConfig: AurotroneConfig) => void | Promise<void>;
+  onConfigChange?: (plan: GatewayReloadPlan, nextConfig: MaxConfig) => void | Promise<void>;
   onConfigApplied?: GatewayConfigReloaderOptions["onConfigChange"];
-  onRuntimeConfigCommitted?: (plan: GatewayReloadPlan, nextConfig: AurotroneConfig) => void;
+  onRuntimeConfigCommitted?: (plan: GatewayReloadPlan, nextConfig: MaxConfig) => void;
   onConfigRevisionApplied?: (hash: string) => void;
   hasOutstandingGatewayRestart?: () => boolean;
   onConfigAccepted?: (
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     ownership: GatewayConfigReloadTransactionOwnership,
-    sourceConfig: AurotroneConfig,
+    sourceConfig: MaxConfig,
     acceptance: {
       runtimeApplied: boolean;
       publishSource?: () => Promise<void>;
     },
   ) => void | Promise<void>;
   onEffectiveConfigUnchanged?: (
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     ownership: GatewayConfigReloadTransactionOwnership,
-    sourceConfig: AurotroneConfig,
+    sourceConfig: MaxConfig,
   ) => Promise<{
     rollback: () => Promise<void>;
     commit?: () => void;
@@ -97,9 +97,9 @@ export type GatewayConfigReloaderOptions = {
   ) => Promise<void | GatewayHotReloadApplication>;
   onHotReload: (
     plan: GatewayReloadPlan,
-    nextConfig: AurotroneConfig,
+    nextConfig: MaxConfig,
     ownership: GatewayConfigReloadTransactionOwnership,
-    sourceConfig: AurotroneConfig,
+    sourceConfig: MaxConfig,
   ) => Promise<GatewayHotReloadApplication>;
   onRestart: (
     ...args: Parameters<GatewayConfigReloaderOptions["onHotReload"]>

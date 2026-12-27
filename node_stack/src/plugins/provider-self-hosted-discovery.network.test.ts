@@ -35,7 +35,7 @@ function stubFetch(
     lookupMock.mockResolvedValue([{ address, family: address.includes(":") ? 6 : 4 }]);
   }
   const fetch = vi.fn(run);
-  vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+  vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
     Agent,
     EnvHttpProxyAgent,
     ProxyAgent,

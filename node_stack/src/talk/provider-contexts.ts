@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   RealtimeVoiceAgentConsultRunner,
   RealtimeVoiceAudioFormat,
@@ -10,7 +10,7 @@ import type {
 } from "./provider-types.js";
 
 export type RealtimeVoiceProviderResolveConfigContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   rawConfig: RealtimeVoiceProviderConfig;
   agentId?: string;
   surface?: "browser-session" | "gateway-relay" | "bridge";
@@ -19,13 +19,13 @@ export type RealtimeVoiceProviderResolveConfigContext = {
 };
 
 export type RealtimeVoiceProviderConfiguredContext = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   providerConfig: RealtimeVoiceProviderConfig;
 };
 
 export type RealtimeVoiceBridgeCreateRequest = RealtimeVoiceBridgeCallbacks & {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   providerConfig: RealtimeVoiceProviderConfig;
   audioFormat?: RealtimeVoiceAudioFormat;
@@ -38,7 +38,7 @@ export type RealtimeVoiceBridgeCreateRequest = RealtimeVoiceBridgeCallbacks & {
 };
 
 export type RealtimeVoiceBrowserSessionCreateRequest = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   providerConfig: RealtimeVoiceProviderConfig;
   instructions?: string;
   tools?: RealtimeVoiceTool[];

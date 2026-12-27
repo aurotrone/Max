@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { resolveExpiresAtMsFromDurationMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveExpiresAtMsFromDurationMs } from "@max/normalization-core/number-coercion";
 import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
@@ -344,7 +344,7 @@ export function buildHeadlessExecApprovalDeniedMessage(params: {
     '- set tools.exec.mode="full" and align host approvals to security="full" and ask="off" for trusted local automation',
     "- keep allowlist mode and add an explicit allowlist entry for this command",
     approvalSurfaceFix,
-    `Tip: run "aurotrone doctor" and "aurotrone approvals get ${approvalTarget}" to inspect the effective policy.`,
+    `Tip: run "max doctor" and "max approvals get ${approvalTarget}" to inspect the effective policy.`,
   ].join("\n");
 }
 

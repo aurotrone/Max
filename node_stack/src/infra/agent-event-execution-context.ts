@@ -29,7 +29,7 @@ type ExecutionContext = {
 
 export function getAgentEventExecutionContext() {
   return resolveGlobalSingleton(
-    Symbol.for("aurotrone.agentEvents.executionContext"),
+    Symbol.for("max.agentEvents.executionContext"),
     () => new AsyncLocalStorage<ExecutionContext>(),
   );
 }

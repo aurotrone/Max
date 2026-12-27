@@ -55,7 +55,7 @@ async function traceProbeFrames(page: Page, success: boolean) {
     window.fetch = async (...args) => {
       const response = await originalFetch(...args);
       if (
-        new Headers(args[1]?.headers).get("X-Aurotrone-Reachability-Probe") === "1" &&
+        new Headers(args[1]?.headers).get("X-Max-Reachability-Probe") === "1" &&
         (expectSuccess ? response.ok : response.status === 503)
       ) {
         requestAnimationFrame(() => {
@@ -97,7 +97,7 @@ async function installChunkFailure(
   let recoveryProbeCount = 0;
   let documentAvailable = options.automaticReload === true;
   await page.route("**/*", async (route) => {
-    if (route.request().headers()["x-aurotrone-reachability-probe"] !== "1") {
+    if (route.request().headers()["x-max-reachability-probe"] !== "1") {
       await route.fallback();
       return;
     }
@@ -146,7 +146,7 @@ async function retryThroughReload(
 const systemBusyness = {
   name: "System busyness",
   label: "System busyness",
-  tag: "aurotrone-debug-overlay-content",
+  tag: "max-debug-overlay-content",
   modulePath: "ui/src/pages/debug/debug-overlay-content.ts",
   dock: undefined,
   frame: (page: Page) => page.locator(".debug-overlay"),
@@ -158,7 +158,7 @@ const systemBusyness = {
   },
   ready: (page: Page) =>
     page
-      .locator('aurotrone-debug-overlay-content .debug-overlay__section[aria-busy="false"]')
+      .locator('max-debug-overlay-content .debug-overlay__section[aria-busy="false"]')
       .first(),
 };
 
@@ -166,7 +166,7 @@ const dockedCases = [
   {
     name: "Home",
     label: "Assistant sidebar",
-    tag: "aurotrone-assistant-panel-content",
+    tag: "max-assistant-panel-content",
     modulePath: "ui/src/components/assistant-panel-content-solid.tsx",
     dock: "right" as const,
     frame: (page: Page) => page.locator(".assistant-panel"),
@@ -175,7 +175,7 @@ const dockedCases = [
       await page.locator(".sidebar-footer-bar__home").click();
     },
     ready: (page: Page) =>
-      page.locator("aurotrone-assistant-panel .agent-chat__composer-combobox textarea"),
+      page.locator("max-assistant-panel .agent-chat__composer-combobox textarea"),
   },
   systemBusyness,
 ];
@@ -187,7 +187,7 @@ async function installDockedScenario(
 ) {
   if (dock) {
     await page.addInitScript((side) => {
-      const key = "aurotrone.custodian.panel.v1";
+      const key = "max.custodian.panel.v1";
       if (!localStorage.getItem(key)) {
         localStorage.setItem(
           key,
@@ -223,7 +223,7 @@ async function installDockedScenario(
   const composer = page.locator(
     route === "new"
       ? ".new-session-page__message"
-      : "aurotrone-chat-page .agent-chat__composer-combobox textarea",
+      : "max-chat-page .agent-chat__composer-combobox textarea",
   );
   await composer.fill("Keep working");
   return composer;
@@ -251,7 +251,7 @@ suite.define(() => {
         }
         await failed;
         await page
-          .locator(files ? "aurotrone-chat-files-panel" : ".new-session-page__environment-list")
+          .locator(files ? "max-chat-files-panel" : ".new-session-page__environment-list")
           .waitFor();
         expect(await composer.inputValue()).toBe("Keep working");
         expect(documents()).toBe(0);
@@ -292,7 +292,7 @@ suite.define(() => {
       await gateway.waitForRequest("connect", { after: connectCount });
       await gateway.resolveDeferred("connect");
       await waitForControlUiGatewayReady(page);
-      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      expect(await page.locator("max-login-gate").count()).toBe(0);
     });
   });
 
@@ -318,7 +318,7 @@ suite.define(() => {
       expect(documentRequests()).toBe(1);
 
       await retryThroughReload(page, error, failure);
-      await page.locator("aurotrone-terminal-panel .tp-header").waitFor();
+      await page.locator("max-terminal-panel .tp-header").waitFor();
 
       await expect.poll(failure.chunkDocumentCount).toBe(2);
       expect(new URL(page.url()).pathname).toBe(failedPathname);
@@ -336,14 +336,14 @@ suite.define(() => {
           async (held) => {
             const composer = await installDockedScenario(page, undefined, route);
             expect(
-              await page.evaluate(() => customElements.get("aurotrone-debug-overlay") === undefined),
+              await page.evaluate(() => customElements.get("max-debug-overlay") === undefined),
             ).toBe(true);
             expect(held.requests()).toBe(0);
             await systemBusyness.open(page);
             await held.request;
             const frame = page.locator(".debug-overlay");
             await frame.waitFor();
-            expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+            expect(await page.locator("max-modal-dialog").count()).toBe(0);
             await composer.fill("Still editable during the outer load");
             await button(frame, "Minimize system busyness").click();
             await expect
@@ -352,14 +352,14 @@ suite.define(() => {
             await composer.press("Escape");
             expect(await frame.isVisible()).toBe(true);
             held.release();
-            await page.locator("aurotrone-debug-overlay .debug-overlay--minimized").waitFor();
+            await page.locator("max-debug-overlay .debug-overlay--minimized").waitFor();
             expect(await composer.inputValue()).toBe("Still editable during the outer load");
             await button(frame, "Expand system busyness").click();
             await systemBusyness.ready(page).waitFor();
             await button(frame, "Minimize system busyness").click();
             await button(frame, "Close").press("Escape");
             await frame.waitFor({ state: "hidden" });
-            expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+            expect(await page.locator("max-modal-dialog").count()).toBe(0);
           },
         );
       });
@@ -409,7 +409,7 @@ suite.define(() => {
             await testCase.open(page);
             await held.request;
             const frame = testCase.frame(page);
-            expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+            expect(await page.locator("max-modal-dialog").count()).toBe(0);
             await frame.getByRole("status", { name: "Loading…", exact: true }).first().waitFor();
             expect(await frame.getAttribute("aria-label")).toBe(testCase.label);
             const loadingBounds = await frame.boundingBox();
@@ -444,7 +444,7 @@ suite.define(() => {
             await testCase.ready(page).waitFor();
             await expect.poll(() => frame.boundingBox()).toEqual(loadingBounds);
             expect(await composer.inputValue()).toBe("Keep working while the panel loads");
-            expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+            expect(await page.locator("max-modal-dialog").count()).toBe(0);
           },
         );
       });
@@ -471,7 +471,7 @@ suite.define(() => {
         await waitForControlUiGatewayReady(page);
       } else {
         await error.waitFor();
-        expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
+        expect(await page.locator("max-modal-dialog").count()).toBe(0);
         expect(await error.textContent()).toContain(testCase.label);
         expect(await error.textContent()).toContain("Failed to fetch dynamically imported module");
         expect(await testCase.close(page).isVisible()).toBe(true);
@@ -483,7 +483,7 @@ suite.define(() => {
       }
       await testCase.ready(page).waitFor();
       expect(failure.chunkDocumentCount()).toBe(2);
-      expect(await page.locator(".lazy-view-error, aurotrone-modal-dialog").count()).toBe(0);
+      expect(await page.locator(".lazy-view-error, max-modal-dialog").count()).toBe(0);
       expect(await composer.inputValue()).toBe("Keep working");
       if (!testCase.dock) {
         await page.reload();
@@ -510,20 +510,20 @@ suite.define(() => {
           expect(response?.status()).toBe(200);
           await page.locator(".sidebar-rail").waitFor({ state: "attached" });
           await held.request;
-          const element = page.locator("aurotrone-macos-titlebar-controls");
+          const element = page.locator("max-macos-titlebar-controls");
           expect(await element.count()).toBe(0);
           expect(
             await page.evaluate(
-              () => customElements.get("aurotrone-macos-titlebar-controls") === undefined,
+              () => customElements.get("max-macos-titlebar-controls") === undefined,
             ),
           ).toBe(true);
           await page.evaluate(() => {
             window.dispatchEvent(
-              new CustomEvent("aurotrone:native-history-state", {
+              new CustomEvent("max:native-history-state", {
                 detail: { canGoBack: true, canGoForward: false },
               }),
             );
-            window.dispatchEvent(new CustomEvent("aurotrone:native-toggle-sidebar"));
+            window.dispatchEvent(new CustomEvent("max:native-toggle-sidebar"));
           });
           await expect
             .poll(() => page.locator(".shell").getAttribute("class"))
@@ -563,7 +563,7 @@ suite.define(() => {
       });
       expect(response?.status()).toBe(200);
       await page.locator(".sidebar-rail").waitFor({ state: "attached" });
-      const error = await expectRealChunkFailure(page, "aurotrone-macos-titlebar-controls");
+      const error = await expectRealChunkFailure(page, "max-macos-titlebar-controls");
       await expect.poll(failure.probeCount).toBeGreaterThanOrEqual(1);
       expect(failure.chunkDocumentCount()).toBe(1);
       await expect.poll(completedProbeFrames).toBeGreaterThanOrEqual(1);

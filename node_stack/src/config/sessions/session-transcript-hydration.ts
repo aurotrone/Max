@@ -1,4 +1,4 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import {
   getSqliteDatabaseAdmissionSourceForPath,
@@ -11,8 +11,8 @@ import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
 import {
   assertAgentDatabaseTerminalOpenAllowed,
   revalidateAgentDatabaseTerminalOpenAsync,
-} from "../../state/aurotrone-agent-db-terminal.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+} from "../../state/max-agent-db-terminal.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { observeSessionTranscriptDatabase } from "./prepared-session-store.js";
 import {
   prepareSqliteTranscriptReadScope,
@@ -236,7 +236,7 @@ export function prepareSessionTranscriptHydration(
     const resolvedScope = await prepareSqliteTranscriptReadScope(target, signal);
     signal?.throwIfAborted();
     const options = toDatabaseOptions(resolvedScope);
-    const databasePath = resolveAurotroneAgentSqlitePath(options);
+    const databasePath = resolveMaxAgentSqlitePath(options);
     await revalidateAgentDatabaseTerminalOpenAsync(
       databasePath,
       () => signal?.throwIfAborted(),
@@ -271,7 +271,7 @@ export function prepareSessionTranscriptHydration(
     readOwnedSessionTranscriptState(target) ??
     (resolved?.sessionKey
       ? readSessionActorTranscriptStateFromReplica({
-          path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
+          path: resolveMaxAgentSqlitePath(toDatabaseOptions(resolved)),
           sessionId: resolved.sessionId,
           sessionKey: resolved.sessionKey,
         })
@@ -352,7 +352,7 @@ export function prepareSessionTranscriptHydration(
     reuse?: SessionTranscriptHydrationReuse,
   ): Promise<PreparedSessionTranscriptHydration> => {
     const resolved = input.resolvedScope;
-    const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved));
+    const databasePath = resolveMaxAgentSqlitePath(toDatabaseOptions(resolved));
     observeSessionTranscriptDatabase(selectedTarget, databasePath);
     const retained = input.compaction ? undefined : retainedRead(input.transcript, resolved);
     if (retained) {

@@ -64,10 +64,10 @@ export async function ensureContainerImage(engine: SandboxContainerEngine, image
   if (image === DEFAULT_SANDBOX_IMAGE) {
     const setup =
       engine.id === "docker"
-        ? "Run aurotrone doctor --fix to build it before enabling Docker sandboxing"
+        ? "Run max doctor --fix to build it before enabling Docker sandboxing"
         : `Build it with podman build -t ${image} -f scripts/docker/sandbox/Dockerfile . before enabling container sandboxing`;
     throw new Error(
-      `${missingImage} ${setup}. The default image includes python3 for sandbox write/edit helpers; Aurotrone will not substitute plain debian:trixie-slim.`,
+      `${missingImage} ${setup}. The default image includes python3 for sandbox write/edit helpers; Max will not substitute plain debian:trixie-slim.`,
     );
   }
   throw new Error(`${missingImage} Build or pull it first.`);

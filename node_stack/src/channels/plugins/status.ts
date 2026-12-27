@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../../config/types.max.js";
 import { inspectChannelAccount } from "../account-inspection.js";
 import { describeChannelAccount, resolveChannelAccount } from "../account-resolution.js";
 import {
@@ -18,7 +18,7 @@ import type { ChannelAccountSnapshot } from "./types.public.js";
 
 type ChannelAccountSnapshotParams<ResolvedAccount> = {
   plugin: ChannelPlugin<ResolvedAccount, unknown, unknown, 1 | 2>;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   runtime?: ChannelAccountSnapshot;
   probe?: unknown;

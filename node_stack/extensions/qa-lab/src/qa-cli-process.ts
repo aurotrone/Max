@@ -1,6 +1,6 @@
 import path from "node:path";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import {
   appendQaChildOutput,
   createQaChildOutputCapture,
@@ -64,7 +64,7 @@ export async function runQaCli(
       .join("\n");
     error = new QaSuiteInfraError(
       "qa_cli_timeout",
-      `qa cli timed out: aurotrone ${args.join(" ")}${diagnostics ? `\n${diagnostics}` : ""}`,
+      `qa cli timed out: max ${args.join(" ")}${diagnostics ? `\n${diagnostics}` : ""}`,
     );
   } else if (result.code !== 0) {
     error = new Error(`qa cli failed (${result.code ?? "unknown"}): ${diagnostic("stderr")}`);

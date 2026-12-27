@@ -4,21 +4,21 @@ import {
   mergeAllowlist,
   patchAllowlistUsersInConfigEntries,
   summarizeMapping,
-} from "aurotrone/plugin-sdk/allow-from";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
-import { resolveChannelMediaLimit } from "aurotrone/plugin-sdk/media-store";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
-import { normalizeMainKey } from "aurotrone/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { warn, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/allow-from";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
+import { resolveChannelMediaLimit } from "max/plugin-sdk/media-store";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { resolveTextChunkLimit } from "max/plugin-sdk/reply-chunking";
+import { normalizeMainKey } from "max/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { warn, type RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "aurotrone/plugin-sdk/runtime-group-policy";
-import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-group-policy";
+import { normalizeStringEntries } from "max/plugin-sdk/string-coerce-runtime";
 import {
   resolveSlackAccountAllowFrom,
   resolveSlackAccountDmPolicy,
@@ -42,7 +42,7 @@ import { formatSlackChannelResolved, formatSlackUserResolved } from "./provider-
 import { createSlackSystemEventRouteResolver } from "./system-event-session.js";
 
 type SlackRuntimePolicyContext = ReturnType<typeof resolveSlackMonitorPolicy> & {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   installationIdentity: SlackInstallationIdentity;
   accountId: string;
   teamId: string;
@@ -57,7 +57,7 @@ type SlackRuntimePolicyContext = ReturnType<typeof resolveSlackMonitorPolicy> & 
 };
 
 export function resolveSlackMonitorPolicy(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   accountId: string,
   runtime?: RuntimeEnv,
 ) {
@@ -110,7 +110,7 @@ export function createSlackRuntimeContextReader<T extends SlackRuntimePolicyCont
   const readConfig = createRuntimeConfigReader(ctx.cfg);
   let current:
     | {
-        cfg: AurotroneConfig;
+        cfg: MaxConfig;
         identity: SlackInstallationIdentity;
         pending: Promise<T>;
       }

@@ -2,7 +2,7 @@ import os from "node:os";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { execFileUtf8 } from "./exec-file.js";
 
 function resolveLoginctlUser(env: Record<string, string | undefined>): string | null {

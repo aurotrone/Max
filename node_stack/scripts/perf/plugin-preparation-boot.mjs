@@ -136,7 +136,7 @@ function sampleBoot(child) {
     };
     const onMessage = (message) => {
       if (
-        message?.channel === "aurotrone.plugin-preparation-boot" &&
+        message?.channel === "max.plugin-preparation-boot" &&
         message.snapshot?.pid === child.pid
       ) {
         finish(undefined, message.snapshot);
@@ -146,7 +146,7 @@ function sampleBoot(child) {
     const timer = setTimeout(() => finish(new Error("Readiness accounting timed out")), 10_000);
     child.on("message", onMessage);
     child.once("exit", onExit);
-    child.send({ channel: "aurotrone.plugin-preparation-boot", action: "sample" }, (error) => {
+    child.send({ channel: "max.plugin-preparation-boot", action: "sample" }, (error) => {
       if (error) {
         finish(error);
       }
@@ -174,9 +174,9 @@ const env = createGatewayBenchEnv(home, configPath, {
     TMPDIR: tmp,
     TMP: tmp,
     TEMP: tmp,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_PLUGIN_BOOT_OUTPUT: output,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_PLUGIN_BOOT_OUTPUT: output,
     NODE_DISABLE_COMPILE_CACHE: "1",
   },
 });
@@ -254,7 +254,7 @@ try {
   }
   const shutdown = await stopGatewayGracefully(child, 30_000);
   result = {
-    format: "aurotrone-plugin-preparation-boot-v1",
+    format: "max-plugin-preparation-boot-v1",
     entry,
     entrySha256: createHash("sha256").update(readFileSync(entry)).digest("hex"),
     fixtureSha256: createHash("sha256").update(readFileSync(values.plugins)).digest("hex"),

@@ -1,5 +1,5 @@
-export const BROWSER_NATIVE_HOST_NAME = "ai.aurotrone.browser_bootstrap";
-export const BROWSER_NATIVE_HOST_DESCRIPTION = "Aurotrone browser extension bootstrap";
+export const BROWSER_NATIVE_HOST_NAME = "ai.max.browser_bootstrap";
+export const BROWSER_NATIVE_HOST_DESCRIPTION = "Max browser extension bootstrap";
 export const NATIVE_HOST_MANIFEST_KEYS = [
   "name",
   "description",

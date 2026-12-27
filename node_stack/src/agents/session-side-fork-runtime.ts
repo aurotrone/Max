@@ -3,7 +3,7 @@ import {
   recordReplyUsageState,
 } from "../auto-reply/reply/reply-usage-state.js";
 import type { SessionEntry as StoredSessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { emitTrustedDiagnosticEvent, isDiagnosticsEnabled } from "../infra/diagnostic-events.js";
 import type { Model } from "../llm/types.js";
 import { resolveModelCostConfig } from "../model-catalog/usage-pricing.js";
@@ -46,7 +46,7 @@ import type { SessionForkRequester } from "./session-fork-requester.js";
 import { hasBillableUsage, toDiagnosticUsage, type NormalizedUsage } from "./usage.js";
 
 export async function prepareSideForkRuntimeAuth(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   model: Model;
   agentId?: string;
   agentDir: string;
@@ -69,7 +69,7 @@ export async function prepareSideForkRuntimeAuth(params: {
     authProfileId: params.authProfileId,
     authProfileIdSource: params.authProfileIdSource,
     inheritedAuthDir: params.inheritedAuthDir,
-    pluginHarnessOwnsTransport: Boolean(params.harnessId && params.harnessId !== "aurotrone"),
+    pluginHarnessOwnsTransport: Boolean(params.harnessId && params.harnessId !== "max"),
   });
   const authParams = {
     provider: model.provider,
@@ -228,7 +228,7 @@ export async function resolveRuntimeModel(params: {
     skipAgentDiscovery: true,
     allowBundledStaticCatalogFallback: true,
     preferBundledStaticCatalogTransport: Boolean(
-      params.harnessId && params.harnessId !== "aurotrone",
+      params.harnessId && params.harnessId !== "max",
     ),
   });
   let model = resolution.model;
@@ -303,10 +303,10 @@ export type SessionSideForkParams = Omit<
   | "prepareIsolatedSideQuestion"
 > & {
   agentId: string;
-  /** Owner label for the Aurotrone fork run (for example `btw` or `plugin:<id>`). */
+  /** Owner label for the Max fork run (for example `btw` or `plugin:<id>`). */
   owner: string;
   /**
-   * User message the Aurotrone fork appends to the session history. A `sideQuestion` is wrapped as a
+   * User message the Max fork appends to the session history. A `sideQuestion` is wrapped as a
    * /btw question, with the prompt of the session's in-progress run as reference text.
    */
   prompt: string | { sideQuestion: string };

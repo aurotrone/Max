@@ -12,7 +12,7 @@ describe("tryOutputPrecomputedCommandHelp", () => {
   ])("renders unambiguous help $args", async ({ args, commandName }) => {
     const output = vi.fn(() => true);
     await expect(
-      runWithPrecomputedHelpMocks(tryOutputPrecomputedCommandHelp, ["node", "aurotrone", ...args], {
+      runWithPrecomputedHelpMocks(tryOutputPrecomputedCommandHelp, ["node", "max", ...args], {
         outputPrecomputedCommandHelpText: output,
         env: {},
       }),
@@ -36,7 +36,7 @@ describe("tryOutputPrecomputedCommandHelp", () => {
   ])("defers unsupported or ambiguous help $args", async ({ args }) => {
     const output = vi.fn(() => true);
     await expect(
-      runWithPrecomputedHelpMocks(tryOutputPrecomputedCommandHelp, ["node", "aurotrone", ...args], {
+      runWithPrecomputedHelpMocks(tryOutputPrecomputedCommandHelp, ["node", "max", ...args], {
         outputPrecomputedCommandHelpText: output,
         env: {},
       }),

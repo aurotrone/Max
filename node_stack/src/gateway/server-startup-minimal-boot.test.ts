@@ -52,7 +52,7 @@ it.for(["default", "split", "profile"] as const)(
   async (selection, { signal }) => {
     const port = await getFreePort();
     await using state = await createStartupTestState("gateway-bootstrap-ambient-default", {
-      AUROTRONE_GATEWAY_RESTART_TRACE: "0",
+      MAX_GATEWAY_RESTART_TRACE: "0",
     });
     await state.writeConfig({
       gateway: { auth },
@@ -60,18 +60,18 @@ it.for(["default", "split", "profile"] as const)(
       plugins: {},
     });
     state.applyEnv();
-    vi.stubEnv("AUROTRONE_STATE_DIR", undefined);
+    vi.stubEnv("MAX_STATE_DIR", undefined);
     if (selection !== "default") {
       const configPath =
         selection === "split"
-          ? state.path("custom-config", "aurotrone.json")
-          : path.join(state.home, ".aurotrone-work", "aurotrone.json");
+          ? state.path("custom-config", "max.json")
+          : path.join(state.home, ".max-work", "max.json");
       if (selection === "profile") {
-        vi.stubEnv("AUROTRONE_PROFILE", "work");
+        vi.stubEnv("MAX_PROFILE", "work");
       }
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await fs.rename(state.configPath, configPath);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
     }
     const configDir = resolveConfigDir();
 
@@ -127,11 +127,11 @@ it.for(["default", "split", "profile"] as const)(
       expect(bootstrap.ambientEnvTriggers).toBe("suppress");
       expect(resolveConfigDir()).toBe(configDir);
       if (selection !== "default") {
-        expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
+        expect(process.env.MAX_STATE_DIR).toBeUndefined();
       }
       vi.stubEnv(
-        "AUROTRONE_CONFIG_PATH",
-        `/tmp/aurotrone-bootstrap-missing-${process.pid}-${Date.now()}.json`,
+        "MAX_CONFIG_PATH",
+        `/tmp/max-bootstrap-missing-${process.pid}-${Date.now()}.json`,
       );
       expect(readLoggingConfig()).toMatchObject({ level: "debug" });
     } finally {
@@ -141,7 +141,7 @@ it.for(["default", "split", "profile"] as const)(
       publish.mockRestore();
       if (selection === "profile") {
         await cleanupSessionStateForTest({
-          stateDir: path.join(state.home, ".aurotrone-work"),
+          stateDir: path.join(state.home, ".max-work"),
         });
       }
     }
@@ -154,12 +154,12 @@ it(
   async () => {
     const port = await getFreePort();
     await using state = await createStartupTestState("gateway-minimal-boot-smoke", {
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
-      AUROTRONE_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
     });
     const timelinePath = state.path("gateway-startup.jsonl");
-    state.envVars.AUROTRONE_DIAGNOSTICS = "1";
-    state.envVars.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH = timelinePath;
+    state.envVars.MAX_DIAGNOSTICS = "1";
+    state.envVars.MAX_DIAGNOSTICS_TIMELINE_PATH = timelinePath;
     await state.writeConfig({
       gateway: { auth, controlUi: { enabled: false }, port },
     });

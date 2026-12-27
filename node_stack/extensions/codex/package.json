@@ -1,15 +1,15 @@
 {
-  "name": "@aurotrone/codex",
+  "name": "@max/codex",
   "version": "2026.12.15",
-  "description": "Aurotrone Codex app-server harness and native session supervision plugin.",
+  "description": "Max Codex app-server harness and native session supervision plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "@openai/codex": "0.179.0",
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "acorn": "8.19.0",
     "semver": "7.8.6",
     "smol-toml": "1.9.1",
@@ -21,15 +21,15 @@
     "acorn"
   ],
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/codex",
-      "npmSpec": "@aurotrone/codex",
+      "aurohubSpec": "aurohub:@max/codex",
+      "npmSpec": "@max/codex",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.5.1-beta.1",
       "requiredPlatformPackages": [
@@ -45,7 +45,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "workerEntries": [
         "./stdio.worker.ts",
         "./catalog-page.worker.ts",

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import * as directoryObservation from "../infra/owned-directory-observation.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import * as admission from "../infra/sqlite-worker-operation-admission.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { readAuthProfileAuthorizationLifetime } from "./auth-profiles/authorization-lifetime.js";
 import { retainAuthProfileAuthorizationObservation } from "./auth-profiles/authorization-observation.js";
@@ -348,14 +348,14 @@ it("records an upgrade copy's authorization as the live databases it is publishe
     const agentDir = (stateDir: string) => path.join(stateDir, "agents", "main", "agent");
     const live = await root.capture("shared", agentDir(root.stateDir), true);
     live.dispose();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxAgentDatabasesForTest();
     clearRuntimeAuthProfileStoreSnapshots();
     const shadow = path.join(root.stateDir, ".upgrade-test", "state");
     for (const dir of ["agents", "state"]) {
       fs.cpSync(path.join(root.stateDir, dir), path.join(shadow, dir), { recursive: true });
     }
-    await withEnvAsync({ AUROTRONE_STATE_DIR: shadow }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: shadow }, async () => {
       const copy = await captureAuth({
         profileId: "shared",
         agentDir: agentDir(shadow),

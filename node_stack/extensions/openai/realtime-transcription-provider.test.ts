@@ -46,13 +46,13 @@ vi.mock("../../packages/gateway-client/src/websocket.js", () => ({
 }));
 
 // mock-isolation: Transcription transport tests supply synthetic credentials without opening host auth storage.
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
+vi.mock("max/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: providerAuthMocks.isProviderAuthProfileConfigured,
   isProviderAuthProfileConfiguredAsync: providerAuthMocks.isProviderAuthProfileConfiguredAsync,
   resolveProviderAuthProfileApiKey: providerAuthMocks.resolveProviderAuthProfileApiKey,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: ssrfMocks.fetchWithSsrFGuard,
 }));
 
@@ -158,12 +158,12 @@ describe("buildOpenAIRealtimeTranscriptionProvider", () => {
         model: " gpt-4o-mini-transcribe ",
         sttModel: "whisper-1",
         language: " de ",
-        prompt: " Aurotrone ",
+        prompt: " Max ",
         vadThreshold: 0,
         silenceDurationMs: 0,
         prefixPaddingMs: 0,
       },
-      transcription: { model: "gpt-4o-mini-transcribe", language: "de", prompt: "Aurotrone" },
+      transcription: { model: "gpt-4o-mini-transcribe", language: "de", prompt: "Max" },
       threshold: 0,
       silence: 0,
     },
@@ -409,7 +409,7 @@ describe("buildOpenAIRealtimeTranscriptionProvider", () => {
         apiKey: "sk-test", // pragma: allowlist secret
         language: "en",
         model: "gpt-4o-transcribe",
-        prompt: "expect Aurotrone product names",
+        prompt: "expect Max product names",
         silenceDurationMs: 900,
         vadThreshold: 0.45,
       },
@@ -434,7 +434,7 @@ describe("buildOpenAIRealtimeTranscriptionProvider", () => {
             transcription: {
               model: "gpt-4o-transcribe",
               language: "en",
-              prompt: "expect Aurotrone product names",
+              prompt: "expect Max product names",
             },
             turn_detection: {
               type: "server_vad",

@@ -32,7 +32,7 @@ function execute(options: Parameters<typeof createWebSearchTool>[0] = {}) {
   return createWebSearchTool({
     config: { tools: { web: { search: { provider: "brave" } } } },
     ...options,
-  })?.execute("call-search", { query: "aurotrone" }, undefined);
+  })?.execute("call-search", { query: "max" }, undefined);
 }
 
 const metadata = (provider: string) => ({
@@ -104,7 +104,7 @@ it("returns typed unavailability for only the isolated search provider", async (
 
 async function executeOutput(output: unknown) {
   mocks.runWebSearch.mockResolvedValueOnce({ provider: "mock", result: output });
-  return createWebSearchTool({ config: {} })?.execute("call-search", { query: "aurotrone" });
+  return createWebSearchTool({ config: {} })?.execute("call-search", { query: "max" });
 }
 
 async function rawText(data: unknown) {

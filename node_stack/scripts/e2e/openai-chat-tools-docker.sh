@@ -8,17 +8,17 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
-aurotrone_resolve_frozen_session_cold_storage_contract "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
+max_resolve_frozen_session_cold_storage_contract "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-openai-chat-tools-e2e" AUROTRONE_OPENAI_CHAT_TOOLS_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_OPENAI_CHAT_TOOLS_E2E_SKIP_BUILD:-0}"
-PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_OPENAI_CHAT_TOOLS_PORT 18789)"
-TIMEOUT_SECONDS="$(docker_e2e_read_positive_int_env AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS 180)"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-openai-chat-tools-e2e" MAX_OPENAI_CHAT_TOOLS_E2E_IMAGE)"
+SKIP_BUILD="${MAX_OPENAI_CHAT_TOOLS_E2E_SKIP_BUILD:-0}"
+PORT="$(docker_e2e_read_tcp_port_env MAX_OPENAI_CHAT_TOOLS_PORT 18789)"
+TIMEOUT_SECONDS="$(docker_e2e_read_positive_int_env MAX_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS 180)"
 MAX_BODY_BYTES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES 1048576
+  docker_e2e_read_positive_int_env MAX_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES 1048576
 )"
 TOKEN="openai-chat-tools-e2e-$$"
-PROFILE_FILE="${AUROTRONE_OPENAI_CHAT_TOOLS_PROFILE_FILE:-${AUROTRONE_TESTBOX_PROFILE_FILE:-$HOME/.aurotrone-testbox-live.profile}}"
+PROFILE_FILE="${MAX_OPENAI_CHAT_TOOLS_PROFILE_FILE:-${MAX_TESTBOX_PROFILE_FILE:-$HOME/.max-testbox-live.profile}}"
 if [ ! -f "$PROFILE_FILE" ] && [ -f "$HOME/.profile" ]; then
   PROFILE_FILE="$HOME/.profile"
 fi
@@ -53,7 +53,7 @@ if [ -z "$OPENAI_API_KEY_VALUE" ]; then
 fi
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" openai-chat-tools "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "" "$SKIP_BUILD"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 openai-chat-tools empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 openai-chat-tools empty)"
 
 PROFILE_MOUNT=()
 if [ -f "$PROFILE_FILE" ] && [ -r "$PROFILE_FILE" ]; then
@@ -69,14 +69,14 @@ echo "Running OpenAI Chat Completions tools Docker E2E..."
 echo "Profile file: $PROFILE_STATUS"
 docker_e2e_run_logged_with_harness openai-chat-tools \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e "AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE=$AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE" \
+  -e "MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE=$MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE" \
   -e OPENAI_API_KEY \
   -e OPENAI_BASE_URL \
-  -e "AUROTRONE_GATEWAY_TOKEN=$TOKEN" \
-  -e "AUROTRONE_OPENAI_CHAT_TOOLS_MODEL=${AUROTRONE_OPENAI_CHAT_TOOLS_MODEL:-openai/gpt-5.4-mini}" \
-  -e "AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS=$TIMEOUT_SECONDS" \
-  -e "AUROTRONE_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES=$MAX_BODY_BYTES" \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_GATEWAY_TOKEN=$TOKEN" \
+  -e "MAX_OPENAI_CHAT_TOOLS_MODEL=${MAX_OPENAI_CHAT_TOOLS_MODEL:-openai/gpt-5.4-mini}" \
+  -e "MAX_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS=$TIMEOUT_SECONDS" \
+  -e "MAX_OPENAI_CHAT_TOOLS_MAX_BODY_BYTES=$MAX_BODY_BYTES" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   -e "PORT=$PORT" \
   ${PROFILE_MOUNT[@]+"${PROFILE_MOUNT[@]}"} \
   "$IMAGE_NAME" \

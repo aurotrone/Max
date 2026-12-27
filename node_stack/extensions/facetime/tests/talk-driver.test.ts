@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   mocks,
@@ -399,7 +399,7 @@ describe("FaceTime talk driver lifecycle", () => {
   it("combines custom instructions with workspace identity and agent proxy policy", async () => {
     mocks.bridge.connect.mockResolvedValue();
     mocks.resolveAgentContext.mockResolvedValue(
-      "Agent context: shared voice agent context.\n\nAurotrone realtime voice profile context:\n\n### IDENTITY.md\nName: Tide",
+      "Agent context: shared voice agent context.\n\nMax realtime voice profile context:\n\n### IDENTITY.md\nName: Tide",
     );
     await startReadyFaceTimeTalkDriver(
       startParams({

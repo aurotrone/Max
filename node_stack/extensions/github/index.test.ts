@@ -1,15 +1,15 @@
-import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { dispatchGatewayMethod } from "max/plugin-sdk/gateway-method-runtime";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ControlUiGitHubPreview } from "./api.js";
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
-vi.mock("aurotrone/plugin-sdk/gateway-method-runtime", () => ({
+vi.mock("max/plugin-sdk/gateway-method-runtime", () => ({
   dispatchGatewayMethod: vi.fn(),
 }));
 

@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveManifestProviderAuthChoices } from "../plugins/provider-auth-choices.js";
 import { resolveProviderAuthAliasMap } from "./provider-auth-aliases.js";
 
@@ -14,7 +14,7 @@ function normalizeProviderIdForAuth(
 
 export function buildProviderAuthRecoveryHint(params: {
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   includeEnvVar?: boolean;
@@ -26,13 +26,13 @@ export function buildProviderAuthRecoveryHint(params: {
       normalized && normalizeProviderIdForAuth(candidate.providerId, aliases) === normalized,
   );
   const loginCommand = choice
-    ? formatCliCommand(`aurotrone models auth login --provider ${normalized}`)
+    ? formatCliCommand(`max models auth login --provider ${normalized}`)
     : undefined;
   const parts: string[] = [];
   if (loginCommand) {
     parts.push(`Run \`${loginCommand}\``);
   }
-  parts.push(`\`${formatCliCommand("aurotrone configure")}\``);
+  parts.push(`\`${formatCliCommand("max configure")}\``);
   if (params.includeEnvVar) {
     parts.push("set an API key env var");
   }

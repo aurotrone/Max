@@ -15,7 +15,7 @@ import {
   getRuntimeConfigCapture,
 } from "../../config/runtime-config-capture-state.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
@@ -53,7 +53,7 @@ function nativeModel(base: ModelCatalogEntry, nativeRuntime: string, windowId: s
   });
 }
 function projectorFor(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: ModelCatalogSnapshot,
   extra: Partial<Parameters<typeof createModelCatalogDecisions>[0]>,
   provider?: string,
@@ -102,8 +102,8 @@ function pickerConfig(
   ref: string,
   runtime: string,
   pickerRuntimes: string[],
-  modelPolicy?: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["modelPolicy"],
-): AurotroneConfig {
+  modelPolicy?: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["modelPolicy"],
+): MaxConfig {
   return {
     agents: {
       defaults: {
@@ -117,7 +117,7 @@ function pickerConfig(
 }
 
 function preparePicker(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: ModelCatalogSnapshot,
   extra: Partial<Parameters<typeof createModelCatalogDecisions>[0]>,
   provider?: string,
@@ -151,7 +151,7 @@ it("isolates configured picker metadata for literal provider-prefixed IDs", asyn
         api: "openai-completions" as const,
         models: ids.map((id) => modelDefinition(id)),
       };
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         models: { providers: { lab } },
         agents: {
           defaults: {
@@ -237,7 +237,7 @@ it.each([false, true, "revoked"] as const)(
           contextWindow: 8192,
           contextTokens: 2048,
         }));
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { workspace: state.workspaceDir, model: `${provider}/model-0` } },
           models: {
             providers: {
@@ -392,12 +392,12 @@ it("bounds configured-row indexing through hydrated implicit OpenAI picker reads
           availability: true,
           evidence: "provider-config",
           selectedCredential: { source: "direct", provider: "openai", requirement: "api-key" },
-          routeResolution: { kind: "routes", defaultRuntimeId: "aurotrone" },
+          routeResolution: { kind: "routes", defaultRuntimeId: "max" },
           selectedRoute: {
             api: "openai-completions",
             baseUrl: "http://127.0.0.1:9/v1",
             authRequirement: "api-key",
-            runtimePolicy: { compatibleIds: ["aurotrone"] },
+            runtimePolicy: { compatibleIds: ["max"] },
           },
         });
       }
@@ -405,7 +405,7 @@ it("bounds configured-row indexing through hydrated implicit OpenAI picker reads
         expect(row).toMatchObject({
           provider: "openai",
           available: true,
-          agentRuntime: { id: "aurotrone", source: "implicit" },
+          agentRuntime: { id: "max", source: "implicit" },
         });
       }
       expect(prepared.read()).toEqual(first);
@@ -421,9 +421,9 @@ it("bounds configured-row indexing through hydrated implicit OpenAI picker reads
       agentEnv: "main",
       env: {
         ...WITHOUT_OPENAI_ENV_AUTH,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_BUILD_PRIVATE_QA: undefined,
-        AUROTRONE_QA_FORCE_RUNTIME: undefined,
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_BUILD_PRIVATE_QA: undefined,
+        MAX_QA_FORCE_RUNTIME: undefined,
       },
     },
   );
@@ -447,8 +447,8 @@ it.each(["selected", "alternative"] as const)(
         const cfg = pickerConfig(
           state.workspaceDir,
           `${provider}/model`,
-          alternative ? nativeRuntime : "aurotrone",
-          alternative ? ["aurotrone"] : [],
+          alternative ? nativeRuntime : "max",
+          alternative ? ["max"] : [],
         );
         const snapshot: ModelCatalogSnapshot = {
           entries: [alternative ? native : host, donor],
@@ -466,7 +466,7 @@ it.each(["selected", "alternative"] as const)(
           .models.find((entry) => entry.provider === provider && entry.id === host.id);
         const choice = alternative ? row?.runtimeChoices?.[0] : row;
         expect(choice).toMatchObject({
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           reasoning: true,
           thinkingLevels: ["low", "high", "ultra"].map((id) => ({ id, label: id })),
           thinkingDefault: "high",
@@ -484,7 +484,7 @@ it.each(["selected", "alternative"] as const)(
 );
 
 it.each([true, false])(
-  "isolates an Aurotrone alternative from native-first metadata (host donor: %s)",
+  "isolates an Max alternative from native-first metadata (host donor: %s)",
   async (hostDonor) => {
     await withModelsListState(
       async (state) => {
@@ -494,7 +494,7 @@ it.each([true, false])(
           state.workspaceDir,
           `${provider}/model`,
           nativeRuntime,
-          ["aurotrone"],
+          ["max"],
           {
             allow: [`${provider}/manual`],
           },
@@ -522,7 +522,7 @@ it.each([true, false])(
         });
         expect(row?.runtimeChoices).toHaveLength(1);
         const choice = row?.runtimeChoices?.[0];
-        expect(choice).toMatchObject({ agentRuntime: { id: "aurotrone" }, available: true });
+        expect(choice).toMatchObject({ agentRuntime: { id: "max" }, available: true });
         if (hostDonor) {
           expect(choice).toMatchObject({
             contextWindow: 32_000,
@@ -546,7 +546,7 @@ it.each([true, false])(
         const scopedRow = scoped.read().models.find((entry) => entry.id === "model");
         expect(scopedRow).toMatchObject({ manualSelectionAllowed: false });
         expect(scopedRow?.runtimeChoices?.[0]).toMatchObject({
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           available: true,
           manualSelectionAllowed: false,
         });
@@ -567,11 +567,11 @@ it.each(["alternatives", "base-only", "matching-base"] as const)(
         const id = "gpt-5.6-sol";
         const ref = `${provider}/${id}`;
         const hasAlternatives = scenario === "alternatives";
-        const scopedRuntime = scenario === "matching-base" ? "aurotrone" : "codex";
+        const scopedRuntime = scenario === "matching-base" ? "max" : "codex";
         const cfg = pickerConfig(
           state.workspaceDir,
           ref,
-          "aurotrone",
+          "max",
           hasAlternatives ? ["codex"] : [],
         );
         cfg.agents!.entries = {
@@ -604,7 +604,7 @@ it.each(["alternatives", "base-only", "matching-base"] as const)(
           expect(row).not.toHaveProperty("defaultModelRuntimes");
         } else {
           expect(row?.defaultModelRuntimes).toMatchObject({
-            base: { agentRuntime: { id: "aurotrone" }, available: true },
+            base: { agentRuntime: { id: "max" }, available: true },
             alternatives: hasAlternatives
               ? [{ agentRuntime: { id: "codex" }, available: true }]
               : [],
@@ -647,8 +647,8 @@ it.each([
       async (state) => {
         const model = "gpt-5.6-sol";
         const selectable = provider === "openai";
-        const cfg = pickerConfig(state.workspaceDir, `${provider}/${model}`, "aurotrone", [
-          "aurotrone",
+        const cfg = pickerConfig(state.workspaceDir, `${provider}/${model}`, "max", [
+          "max",
           runtime,
           runtime,
           "missing-runtime",
@@ -695,7 +695,7 @@ it.each([
           provider,
           id: model,
           name: "Shared Model",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
         });
         expect(rows[0]?.runtimeChoices?.map((choice) => choice.agentRuntime.id)).toEqual([
           runtime,
@@ -747,7 +747,7 @@ it.each([
         expect(loadModelCatalog).not.toHaveBeenCalled();
         expect(loadGatewayModelCatalogSnapshot).not.toHaveBeenCalled();
         expect(cfg.agents?.defaults?.models?.[`${provider}/${model}`]?.agentRuntime?.id).toBe(
-          "aurotrone",
+          "max",
         );
       },
       { agentEnv: "main", env: WITHOUT_OPENAI_ENV_AUTH },

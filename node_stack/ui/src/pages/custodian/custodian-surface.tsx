@@ -8,7 +8,7 @@ import { OptionCard } from "../../components/option-card.tsx";
 import { Icon } from "../../components/solid/icon.tsx";
 import { PanelRefreshStatus } from "../../components/solid/panel-refresh-status.tsx";
 import { WizardStepControls } from "../../components/wizard-step-controls.tsx";
-import "../../components/aurotrone-mascot.tsx";
+import "../../components/max-mascot.tsx";
 import { registerPluginManagementEnglish } from "../../i18n/locales/en-plugin-management.ts";
 import type { MessageGroup as MessageGroupData } from "../../lib/chat/chat-types.ts";
 import { resolveMessageDisplayMarkdown } from "../../lib/chat/message-display.ts";
@@ -404,7 +404,7 @@ function CustodianSurfaceView(props: CustodianSurfaceProps, host: CustodianSurfa
           {alertCard()}
           <Show when={!store().autoSetup.blocksGreeting || store().autoSetup.dismissed}>
             <div class="custodian__setup-state" role="alert">
-              <aurotrone-mascot mood="idle" prop:size={props.compact ? 72 : 96} />
+              <max-mascot mood="idle" prop:size={props.compact ? 72 : 96} />
               <h2>{t("modelSetup.required.title")}</h2>
               <p>{t("modelSetup.required.body")}</p>
               <div class="custodian__setup-actions">
@@ -509,7 +509,7 @@ function CustodianSurfaceView(props: CustodianSurfaceProps, host: CustodianSurfa
           <Show when={ownerSending()}>
             <div class="chat-group assistant custodian__thinking-row" role="status">
               <div class="chat-avatar assistant custodian__mascot-avatar" aria-hidden="true">
-                <aurotrone-mascot mood="thinking" prop:size={26} />
+                <max-mascot mood="thinking" prop:size={26} />
               </div>
               <div class="chat-group-messages custodian__thinking">
                 <span />
@@ -617,7 +617,7 @@ function CustodianSurfaceView(props: CustodianSurfaceProps, host: CustodianSurfa
 }
 
 export const CustodianSurface = defineSolidBridge<CustodianSurfaceProps>(
-  "aurotrone-custodian-surface",
+  "max-custodian-surface",
   CustodianSurfaceView,
   {
     propertyChanged: (host, key) => {
@@ -639,6 +639,6 @@ export const CustodianSurface = defineSolidBridge<CustodianSurfaceProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-custodian-surface": CustodianSurfaceElement;
+    "max-custodian-surface": CustodianSurfaceElement;
   }
 }

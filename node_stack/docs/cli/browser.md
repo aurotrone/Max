@@ -1,15 +1,15 @@
 ---
-summary: "CLI reference for `aurotrone browser` (lifecycle, profiles, tabs, actions, state, and debugging)"
+summary: "CLI reference for `max browser` (lifecycle, profiles, tabs, actions, state, and debugging)"
 read_when:
-  - You use `aurotrone browser` and want examples for common tasks
+  - You use `max browser` and want examples for common tasks
   - You want to control a browser running on another machine via a node host
   - You want to attach to your local signed-in Chrome via Chrome MCP
 title: "Browser"
 ---
 
-# `aurotrone browser`
+# `max browser`
 
-Manage Aurotrone's browser control surface and run browser actions: lifecycle, profiles, tabs, snapshots, screenshots, navigation, input, state emulation, and debugging.
+Manage Max's browser control surface and run browser actions: lifecycle, profiles, tabs, snapshots, screenshots, navigation, input, state emulation, and debugging.
 
 Related: [Browser tool](/tools/browser)
 
@@ -19,11 +19,11 @@ Related: [Browser tool](/tools/browser)
 - `--token <token>`: Gateway token (if required).
 - `--timeout <ms>`: request timeout in ms (default: `30000`).
 - `--expect-final`: wait for a final Gateway response.
-- `--browser-profile <name>`: choose a browser profile (default: `aurotrone`, or `browser.defaultProfile`).
+- `--browser-profile <name>`: choose a browser profile (default: `max`, or `browser.defaultProfile`).
 - `--json`: machine-readable output (where supported). This is a browser-level option, so
   place it before the subcommand for an unambiguous form, such as
-  `aurotrone browser --json status`. Trailing placement such as
-  `aurotrone browser status --json` also works when the selected child command does not
+  `max browser --json status`. Trailing placement such as
+  `max browser status --json` also works when the selected child command does not
   define its own `--json`.
 
 With `--json`, local action-input, state, and viewport validation refusals write one JSON error document to
@@ -48,10 +48,10 @@ Gateway transport, allowing browser timeout diagnostics to reach the caller.
 ## Quick start (local)
 
 ```bash
-aurotrone browser profiles
-aurotrone browser --browser-profile aurotrone start
-aurotrone browser --browser-profile aurotrone open https://example.com
-aurotrone browser --browser-profile aurotrone snapshot
+max browser profiles
+max browser --browser-profile max start
+max browser --browser-profile max open https://example.com
+max browser --browser-profile max snapshot
 ```
 
 Agents can run the same readiness check with `browser({ action: "doctor" })`.
@@ -63,10 +63,10 @@ If `start` fails with `not reachable after start`, troubleshoot CDP readiness fi
 Minimal sequence:
 
 ```bash
-aurotrone browser --browser-profile aurotrone doctor
-aurotrone browser --browser-profile aurotrone start
-aurotrone browser --browser-profile aurotrone tabs
-aurotrone browser --browser-profile aurotrone open https://example.com
+max browser --browser-profile max doctor
+max browser --browser-profile max start
+max browser --browser-profile max tabs
+max browser --browser-profile max open https://example.com
 ```
 
 Detailed guidance: [Browser troubleshooting](/tools/browser/troubleshooting#cdp-startup-failure-vs-navigation-ssrf-block)
@@ -74,28 +74,28 @@ Detailed guidance: [Browser troubleshooting](/tools/browser/troubleshooting#cdp-
 ## Lifecycle
 
 ```bash
-aurotrone browser status
-aurotrone browser doctor
-aurotrone browser doctor --deep
-aurotrone browser start
-aurotrone browser start --headless
-aurotrone browser stop
-aurotrone browser --browser-profile aurotrone reset-profile   # moves the profile's browser data to Trash
+max browser status
+max browser doctor
+max browser doctor --deep
+max browser start
+max browser start --headless
+max browser stop
+max browser --browser-profile max reset-profile   # moves the profile's browser data to Trash
 ```
 
 - `doctor --deep` adds a live snapshot check: useful when basic CDP readiness is green but you want proof the current tab can be inspected.
 - For a running local managed profile, `status` and `doctor` report cached
   graphics diagnostics from Chrome: hardware/software classification, renderer,
   backend, device/driver, feature and disabled-status details, and accelerated
-  video capabilities. `aurotrone browser --json status` returns the full structured payload.
+  video capabilities. `max browser --json status` returns the full structured payload.
   Passive status never launches Chrome just to collect these facts.
-- `stop` closes the active control session and clears temporary emulation overrides. This applies even to `attachOnly` and remote CDP profiles, where Aurotrone did not launch the browser process itself. For local managed profiles, `stop` also stops the spawned browser process.
-- `start --headless` applies only to that start request, and only when Aurotrone launches a local managed browser. It does not rewrite `browser.headless` or profile config, and is a no-op for an already-running browser.
-- Local managed profiles run headless by default on every platform. `AUROTRONE_BROWSER_HEADLESS=0`, `browser.headless=false`, or `browser.profiles.<name>.headless=false` explicitly requests a visible browser; Linux then needs `DISPLAY` or `WAYLAND_DISPLAY`. Externally owned browsers keep their current mode.
+- `stop` closes the active control session and clears temporary emulation overrides. This applies even to `attachOnly` and remote CDP profiles, where Max did not launch the browser process itself. For local managed profiles, `stop` also stops the spawned browser process.
+- `start --headless` applies only to that start request, and only when Max launches a local managed browser. It does not rewrite `browser.headless` or profile config, and is a no-op for an already-running browser.
+- Local managed profiles run headless by default on every platform. `MAX_BROWSER_HEADLESS=0`, `browser.headless=false`, or `browser.profiles.<name>.headless=false` explicitly requests a visible browser; Linux then needs `DISPLAY` or `WAYLAND_DISPLAY`. Externally owned browsers keep their current mode.
 
 ## If the command is missing
 
-If `aurotrone browser` is an unknown command, check `plugins.allow` in `~/.aurotrone/aurotrone.json`. When `plugins.allow` is present, you can list the bundled browser plugin explicitly:
+If `max browser` is an unknown command, check `plugins.allow` in `~/.max/Max.json`. When `plugins.allow` is present, you can list the bundled browser plugin explicitly:
 
 ```json5
 {
@@ -118,27 +118,27 @@ Related: [Browser tool](/tools/browser/setup#missing-browser-command-or-tool)
 
 Profiles are named browser routing configs:
 
-- `aurotrone` (default): launches or attaches to a dedicated Aurotrone-managed Chrome instance (isolated user data dir).
+- `max` (default): launches or attaches to a dedicated Max-managed Chrome instance (isolated user data dir).
 - `user`: controls your existing signed-in Chrome session via Chrome DevTools MCP.
 - custom CDP profiles: point at a local or remote CDP endpoint.
 
 ```bash
-aurotrone browser profiles
-aurotrone browser system-profiles
-aurotrone browser system-profiles --browser brave
-aurotrone browser import-profile --browser chrome --system Default --into imported
-aurotrone browser import-profile --system "Profile 1" --into work --domains google.com,youtube.com
-aurotrone browser create-profile --name work --color "#FF5A36"
-aurotrone browser create-profile --name chrome-live --driver existing-session
-aurotrone browser create-profile --name remote --cdp-url https://browser-host.example.com
-aurotrone browser delete-profile --name work
+max browser profiles
+max browser system-profiles
+max browser system-profiles --browser brave
+max browser import-profile --browser chrome --system Default --into imported
+max browser import-profile --system "Profile 1" --into work --domains google.com,youtube.com
+max browser create-profile --name work --color "#FF5A36"
+max browser create-profile --name chrome-live --driver existing-session
+max browser create-profile --name remote --cdp-url https://browser-host.example.com
+max browser delete-profile --name work
 ```
 
-Use a specific profile with `--browser-profile <name>` on any subcommand, for example `aurotrone browser --browser-profile work tabs`.
+Use a specific profile with `--browser-profile <name>` on any subcommand, for example `max browser --browser-profile work tabs`.
 
 Automatic local profile creation skips CDP ports already occupied by another process. The check does not reserve the port; browser launch still checks availability. Explicit ports and CDP URLs remain unchanged.
 
-On macOS, `system-profiles` lists real Chrome, Brave, Edge, or Chromium profiles available on the host. `import-profile` decrypts their cookies after one macOS Keychain/Touch ID consent prompt and injects them into a fresh Aurotrone-managed profile. It imports cookies only. Local storage and IndexedDB are unchanged. Some Google sessions use device-bound session credentials (DBSC) and can still require re-authentication after import.
+On macOS, `system-profiles` lists real Chrome, Brave, Edge, or Chromium profiles available on the host. `import-profile` decrypts their cookies after one macOS Keychain/Touch ID consent prompt and injects them into a fresh Max-managed profile. It imports cookies only. Local storage and IndexedDB are unchanged. Some Google sessions use device-bound session credentials (DBSC) and can still require re-authentication after import.
 
 Newer macOS versions can also ask whether the Gateway's Node process may access the browser's data. Until someone answers that prompt on the Gateway host, system-profile discovery and import time out while the rest of the Gateway keeps running.
 
@@ -148,11 +148,11 @@ System-profile import is enabled by default. Set `browser.allowSystemProfileImpo
 
 ### Cookie sync to a remote Gateway
 
-`import-profile` targets a managed profile on the same host. When your Aurotrone Gateway and agent browser run on a separate computer, use `cookie-sync` instead. It decrypts cookies on this Mac and pushes them into a managed profile on that remote Gateway over the operator connection:
+`import-profile` targets a managed profile on the same host. When your Max Gateway and agent browser run on a separate computer, use `cookie-sync` instead. It decrypts cookies on this Mac and pushes them into a managed profile on that remote Gateway over the operator connection:
 
 ```bash
-aurotrone browser cookie-sync --domains github.com,news.ycombinator.com --into work
-aurotrone browser --url wss://gateway.example.com cookie-sync --domains github.com --into work --watch
+max browser cookie-sync --domains github.com,news.ycombinator.com --into work
+max browser --url wss://gateway.example.com cookie-sync --domains github.com --into work --watch
 ```
 
 - `--domains` is required. Cookie sync copies live session cookies, so it never sends an unrestricted cookie jar. A missing or empty allowlist is a hard error.
@@ -166,21 +166,21 @@ The macOS app exposes the same capability under **Dashboard → Settings → Thi
 ## Chrome extension relay
 
 ```bash
-aurotrone browser extension path
-aurotrone browser extension setup --action inspect --json
-aurotrone browser extension setup --action install --json
-aurotrone browser extension setup --action verify --browser-profile chrome --json
-aurotrone browser extension install
-aurotrone browser extension install --no-store
-aurotrone browser extension install --json --wait-ms 60000
-aurotrone browser extension status
-aurotrone browser extension status --json
-aurotrone browser extension uninstall-host
-aurotrone browser extension uninstall-store
-aurotrone browser extension pair
-aurotrone browser extension pair --gateway-url wss://gateway.example.com
-aurotrone browser extension cdp
-aurotrone browser extension cdp --json
+max browser extension path
+max browser extension setup --action inspect --json
+max browser extension setup --action install --json
+max browser extension setup --action verify --browser-profile chrome --json
+max browser extension install
+max browser extension install --no-store
+max browser extension install --json --wait-ms 60000
+max browser extension status
+max browser extension status --json
+max browser extension uninstall-host
+max browser extension uninstall-store
+max browser extension pair
+max browser extension pair --gateway-url wss://gateway.example.com
+max browser extension cdp
+max browser extension cdp --json
 ```
 
 - `extension setup` is the shared host-local controller for CLI, TUI, and native
@@ -194,11 +194,11 @@ aurotrone browser extension cdp --json
   browsers need an existing user-data directory. On macOS, setup then requests
   the official Store installation in Google Chrome for all profiles in that directory.
   Chrome discovers this at startup. Fully quit and reopen Chrome when convenient,
-  then approve or enable Aurotrone. The command never restarts Chrome or bypasses
+  then approve or enable Max. The command never restarts Chrome or bypasses
   approval. For other browsers and platforms,
-  [add Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig).
+  [add Max from the Chrome Web Store](https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig).
   Linux supports automatic native pairing. Windows uses the self-contained
-  `Aurotrone.BrowserBootstrap.exe` from the packaged CLI or Windows companion.
+  `Max.BrowserBootstrap.exe` from the packaged CLI or Windows companion.
   A portable/local installer can pass `--native-host-executable <absolute-path>`
   to `extension setup --action install` or `extension install`. Setup checks owned
   context/ACLs and actual framed subprocess responses before user-level registry
@@ -215,12 +215,12 @@ aurotrone browser extension cdp --json
   fields (`enabled`, `awaitingApproval`), approved unpacked IDs and paths, and
   native-host registration health. Local installation status does not prove a
   live relay connection. JSON output never includes a pairing string or relay key.
-- `extension uninstall-host` removes only verified Aurotrone-owned native-host
+- `extension uninstall-host` removes only verified Max-owned native-host
   manifests and launchers. It does not remove the extension from Chrome. On
   Windows it delegates to the same registration service; `--remove-store` removes
   verified owned Store requests first. `--native-host-executable` and
   `--browser-profile` select the same explicit local context for status/removal.
-- `extension uninstall-store` removes only Aurotrone-owned macOS Chrome Store
+- `extension uninstall-store` removes only Max-owned macOS Chrome Store
   requests (macOS only). Windows uses `uninstall-host --remove-store` rather than
   a separate Store writer. Chrome may remove an externally installed extension at its next
   startup. Native-host registration and the development copy remain intact.
@@ -239,9 +239,9 @@ aurotrone browser extension cdp --json
 
 Automatic local bootstrap connects through the local Gateway's exact
 `/browser/extension` route so the first authenticated extension connection
-starts the lazy browser-control service. Keep `aurotrone gateway run` or the
+starts the lazy browser-control service. Keep `max gateway run` or the
 managed Gateway service running. No separate browser request or prewarm is
-needed. Local Aurotrone and mcporter calls still use the profile relay port
+needed. Local Max and mcporter calls still use the profile relay port
 reported by `extension pair` or `extension cdp` after that wakeup. Browser-node
 pairings continue to use the relay on the browser-node host, while explicit
 `--gateway-url` pairings remain direct-remote and manual-only.
@@ -252,9 +252,9 @@ the host-local `/extension` relay URL. With the native host installed,
 **Automatic local setup** enabled, and an extension build that supports relay
 wake-up, reconnecting can start a standalone relay on the saved pairing's
 configured port. This does not start Gateway browser control: authenticated CDP
-clients can use the standalone relay without a Gateway, but `aurotrone browser`
+clients can use the standalone relay without a Gateway, but `max browser`
 actions still require one. For source-checkout testing, load the managed unpacked
-copy from the same Aurotrone installation.
+copy from the same Max installation.
 
 `extension cdp --legacy-bearer` is a temporary migration escape hatch. It
 prints the old Bearer header with a warning only while
@@ -277,15 +277,15 @@ retries alone cannot recover that existing process.
 ## Tabs
 
 ```bash
-aurotrone browser tabs
-aurotrone browser tab             # current tab
-aurotrone browser tab new --label docs
-aurotrone browser tab label t1 docs
-aurotrone browser tab select 2
-aurotrone browser tab close 2
-aurotrone browser open https://docs.aurotrone.ai --label docs
-aurotrone browser focus docs
-aurotrone browser close t1
+max browser tabs
+max browser tab             # current tab
+max browser tab new --label docs
+max browser tab label t1 docs
+max browser tab select 2
+max browser tab close 2
+max browser open https://docs.max.ai --label docs
+max browser focus docs
+max browser close t1
 ```
 
 `tabs` returns `suggestedTargetId` first, then the stable `tabId` (such as `t1`), the optional label, and the raw `targetId`. Pass `suggestedTargetId` back into `focus`, `close`, snapshots, and actions. Assign a label with `open --label`, `tab new --label`, or `tab label`. Labels, tab ids, raw target ids, and unique target-id prefixes are all accepted. The request field is still named `targetId` for compatibility, but it accepts any of these tab references.
@@ -299,25 +299,25 @@ Profiles configured with `driver: "extension"` can additionally return a numeric
 `webExtensionTabId`. It is scoped to the current browser runtime and is intended
 only for calls into Chrome's WebExtensions API. It can change after the browser
 or extension reconnects and is omitted for other drivers or when extension
-metadata is unavailable. Do not pass it to Aurotrone browser commands; keep using
+metadata is unavailable. Do not pass it to Max browser commands; keep using
 `suggestedTargetId` or `tabId` there.
 
-Raw target ids are volatile diagnostic handles, not durable agent memory. Chromium can replace the underlying raw target during a navigation or form submit. Aurotrone then keeps the stable `tabId` or label attached to the replacement tab, when it can prove the match. Prefer `suggestedTargetId`.
+Raw target ids are volatile diagnostic handles, not durable agent memory. Chromium can replace the underlying raw target during a navigation or form submit. Max then keeps the stable `tabId` or label attached to the replacement tab, when it can prove the match. Prefer `suggestedTargetId`.
 
 ## Snapshot / screenshot / actions
 
 Snapshot:
 
 ```bash
-aurotrone browser snapshot
-aurotrone browser snapshot --urls
-aurotrone browser snapshot --format aria --limit 200
-aurotrone browser snapshot --interactive --compact --depth 6
-aurotrone browser snapshot --efficient
-aurotrone browser snapshot --labels
-aurotrone browser snapshot --selector "#main" --interactive
-aurotrone browser snapshot --frame "iframe#main" --interactive
-aurotrone browser snapshot --out snapshot.txt
+max browser snapshot
+max browser snapshot --urls
+max browser snapshot --format aria --limit 200
+max browser snapshot --interactive --compact --depth 6
+max browser snapshot --efficient
+max browser snapshot --labels
+max browser snapshot --selector "#main" --interactive
+max browser snapshot --frame "iframe#main" --interactive
+max browser snapshot --out snapshot.txt
 ```
 
 Snapshot formats, flags, and ref behavior: [Snapshots and refs](/tools/browser-control#snapshots-and-refs).
@@ -329,10 +329,10 @@ pair rather than returning a broken character; the result remains truncated.
 Screenshot:
 
 ```bash
-aurotrone browser screenshot
-aurotrone browser screenshot --full-page
-aurotrone browser screenshot --ref e12
-aurotrone browser screenshot --labels
+max browser screenshot
+max browser screenshot --full-page
+max browser screenshot --ref e12
+max browser screenshot --labels
 ```
 
 - `--full-page` is for page captures only. It cannot be combined with `--ref` or `--element`.
@@ -344,22 +344,22 @@ aurotrone browser screenshot --labels
 Navigate/click/type (ref-based UI automation):
 
 ```bash
-aurotrone browser navigate https://example.com
-aurotrone browser click <ref>
-aurotrone browser click <ref> --double
-aurotrone browser click-coords 120 340
-aurotrone browser type <ref> "hello"
-aurotrone browser press Enter
-aurotrone browser hover <ref>
-aurotrone browser scrollintoview <ref>
-aurotrone browser drag <startRef> <endRef>
-aurotrone browser select <ref> OptionA OptionB
-aurotrone browser fill --fields '[{"ref":"1","value":"Ada"}]'
-aurotrone browser wait --text "Done"
-aurotrone browser wait "#main" --url "**/dash" --load networkidle --fn "window.ready===true"
-aurotrone browser evaluate --fn '(el) => el.textContent' --ref <ref>
-aurotrone browser evaluate --fn 'const title = document.title; return title;'
-aurotrone browser evaluate --timeout-ms 30000 --fn 'async () => { await window.ready; return true; }'
+max browser navigate https://example.com
+max browser click <ref>
+max browser click <ref> --double
+max browser click-coords 120 340
+max browser type <ref> "hello"
+max browser press Enter
+max browser hover <ref>
+max browser scrollintoview <ref>
+max browser drag <startRef> <endRef>
+max browser select <ref> OptionA OptionB
+max browser fill --fields '[{"ref":"1","value":"Ada"}]'
+max browser wait --text "Done"
+max browser wait "#main" --url "**/dash" --load networkidle --fn "window.ready===true"
+max browser evaluate --fn '(el) => el.textContent' --ref <ref>
+max browser evaluate --fn 'const title = document.title; return title;'
+max browser evaluate --timeout-ms 30000 --fn 'async () => { await window.ready; return true; }'
 ```
 
 `click`, `type`, and other actions take a `ref` from `snapshot`, such as a
@@ -370,25 +370,25 @@ reliable target. Wait options: [Wait power-ups](/tools/browser-control#wait-powe
 
 `press` accepts named keys and shortcuts such as `Escape`, `Control+Shift+T`, and `Control++`. Common `Esc`, `Return`, `Del`, `Ctrl`, and `Cmd` aliases are normalized.
 
-For managed browser profiles, `select` preserves option values exactly. Quote empty or whitespace-sensitive values, such as `aurotrone browser select <ref> ""` or `aurotrone browser select <ref> " padded "`.
+For managed browser profiles, `select` preserves option values exactly. Quote empty or whitespace-sensitive values, such as `max browser select <ref> ""` or `max browser select <ref> " padded "`.
 
 `evaluate --fn` accepts a function source, an expression, or a statement body. Statement bodies are wrapped as async functions, so use `return` for the value you want back. Use `--timeout-ms` when the page-side function may need longer than the default evaluate timeout. `browser.evaluateEnabled=false` (default: `true`) disables both `evaluate` and `wait --fn`.
 
-Action responses return the current raw `targetId` after action-triggered page replacement when Aurotrone can prove the replacement tab. Scripts should still store and pass `suggestedTargetId`/labels for long-lived workflows.
+Action responses return the current raw `targetId` after action-triggered page replacement when Max can prove the replacement tab. Scripts should still store and pass `suggestedTargetId`/labels for long-lived workflows.
 
 Batch actions:
 
 ```bash
-aurotrone browser batch --actions '[{"kind":"wait","timeMs":500},{"kind":"click","ref":"12"},{"kind":"type","ref":"23","text":"hello"}]'
-aurotrone browser batch --actions-file plan.json
-aurotrone browser batch --actions-file - --continue
+max browser batch --actions '[{"kind":"wait","timeMs":500},{"kind":"click","ref":"12"},{"kind":"type","ref":"23","text":"hello"}]'
+max browser batch --actions-file plan.json
+max browser batch --actions-file - --continue
 ```
 
-`aurotrone browser batch` sends a `kind="batch"` `/act` request with nested `BrowserActRequest` actions (`wait`, `click`, `type`, `evaluate`, ...) — not `open`/`navigate`/`snapshot`/`screenshot`, which are CLI subcommands, not `/act` kinds. `--continue` sets `stopOnError=false` (default stops on first error). `--target-id` scopes the whole batch to one tab. A failed nested action makes the command exit nonzero. Use `--json` to retain the ordered `results` response. See [Browser batch CLI](/tools/browser-control#browser-batch-cli) for the full contract (ref lifecycle, target id conflicts, error summary). `batch` is not supported on `profile="user"` / existing-session profiles.
+`max browser batch` sends a `kind="batch"` `/act` request with nested `BrowserActRequest` actions (`wait`, `click`, `type`, `evaluate`, ...) — not `open`/`navigate`/`snapshot`/`screenshot`, which are CLI subcommands, not `/act` kinds. `--continue` sets `stopOnError=false` (default stops on first error). `--target-id` scopes the whole batch to one tab. A failed nested action makes the command exit nonzero. Use `--json` to retain the ordered `results` response. See [Browser batch CLI](/tools/browser-control#browser-batch-cli) for the full contract (ref lifecycle, target id conflicts, error summary). `batch` is not supported on `profile="user"` / existing-session profiles.
 
 If navigation or a closed page stops the batch, text output reports the action number and skipped count. Take a fresh snapshot before continuing with dependent actions.
 
-`--actions-file` and `--actions-file -` stdin input are capped at 1,000,000 bytes. Split larger plans into multiple `aurotrone browser batch` commands.
+`--actions-file` and `--actions-file -` stdin input are capped at 1,000,000 bytes. Split larger plans into multiple `max browser batch` commands.
 
 `fill --fields-file`, `batch --actions-file`, and batch stdin require valid UTF-8.
 Malformed bytes are rejected before any browser action runs. Save the input as
@@ -404,11 +404,11 @@ Files, dialogs, state emulation, cookies, storage, and debugging commands: [Brow
 Use the built-in `user` profile, or create your own `existing-session` profile:
 
 ```bash
-aurotrone browser --browser-profile user tabs
-aurotrone browser create-profile --name chrome-live --driver existing-session
-aurotrone browser create-profile --name brave-live --driver existing-session --user-data-dir "~/Library/Application Support/BraveSoftware/Brave-Browser"
-aurotrone browser create-profile --name chrome-port --driver existing-session --cdp-url http://127.0.0.1:9222
-aurotrone browser --browser-profile chrome-live tabs
+max browser --browser-profile user tabs
+max browser create-profile --name chrome-live --driver existing-session
+max browser create-profile --name brave-live --driver existing-session --user-data-dir "~/Library/Application Support/BraveSoftware/Brave-Browser"
+max browser create-profile --name chrome-port --driver existing-session --cdp-url http://127.0.0.1:9222
+max browser --browser-profile chrome-live tabs
 ```
 
 The default existing-session path is host-only Chrome MCP auto-connect. If the browser is already running with a DevTools endpoint, pass `--cdp-url` so Chrome MCP attaches to that endpoint instead. For Docker, Browserless, or other remote setups where Chrome MCP semantics are not needed, use a CDP profile instead.

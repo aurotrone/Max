@@ -80,7 +80,7 @@ describe("uninstallCommand", () => {
       await expectFailure({ all: true });
       expectDataPreserved();
       expect(cleanupCommandLogMessages(runtime)).not.toContain(
-        "CLI removal instructions: https://docs.aurotrone.ai/install/uninstall",
+        "CLI removal instructions: https://docs.max.ai/install/uninstall",
       );
       if (failure === "nix") {
         expect(gatewayService.stop).not.toHaveBeenCalled();
@@ -123,13 +123,13 @@ describe("uninstallCommand", () => {
 
   it("preserves workspace dirs during state-only uninstall", async () => {
     await runUninstall({ state: true, dryRun: true });
-    expect(cleanupCommandLogMessages(runtime).join("\n")).toContain("aurotrone backup create");
+    expect(cleanupCommandLogMessages(runtime).join("\n")).toContain("max backup create");
     expect(removeStateAndLinkedPaths).toHaveBeenCalledWith(
       expect.any(Object),
       runtime,
       expect.objectContaining({
         dryRun: true,
-        preservePaths: ["/tmp/.aurotrone/workspace"],
+        preservePaths: ["/tmp/.max/workspace"],
         preserveDefaultWorkspaces: true,
         removeCompletionHooks: true,
       }),
@@ -145,17 +145,17 @@ describe("uninstallCommand", () => {
 
     expect(removeStateAndLinkedPaths).toHaveBeenCalledOnce();
     expect(removePath).toHaveBeenCalledWith(
-      "/Applications/Aurotrone.app",
+      "/Applications/Max.app",
       runtime,
       expect.any(Object),
     );
   });
 
   it("fails when workspace cleanup returns failures", async () => {
-    removeWorkspaceDirs.mockResolvedValueOnce(["/tmp/.aurotrone/workspace"]);
+    removeWorkspaceDirs.mockResolvedValueOnce(["/tmp/.max/workspace"]);
     await expectFailure({ workspace: true });
     expect(cleanupCommandErrorMessages(runtime)).toContain(
-      "Workspace cleanup incomplete: /tmp/.aurotrone/workspace",
+      "Workspace cleanup incomplete: /tmp/.max/workspace",
     );
   });
 

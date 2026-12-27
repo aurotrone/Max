@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
@@ -19,12 +19,12 @@ vi.mock("node:fs", async (importOriginal) => {
 
 const root = new URL("../../", import.meta.url);
 const baseSource = "src/agents/model-profiles/base.yml";
-const manifestSource = "extensions/synthetic/aurotrone.plugin.json";
+const manifestSource = "extensions/synthetic/max.plugin.json";
 const cacheSource = "extensions/synthetic/model-profiles/cache.yml";
 const thinkingSource = "extensions/synthetic/model-profiles/thinking.yml";
 const provider = "synthetic-chat";
-const cacheClass = "aurotrone:synthetic-cache";
-const thinkingClass = "aurotrone:synthetic-thinking";
+const cacheClass = "max:synthetic-cache";
+const thinkingClass = "max:synthetic-thinking";
 const cache = [
   "FAST",
   cacheSource,
@@ -44,7 +44,7 @@ function resource(name: string) {
   return {
     apiVersion: "agentprofiles.io/v2",
     kind: "AgentProfile",
-    metadata: { namespace: "aurotrone", name },
+    metadata: { namespace: "max", name },
   };
 }
 
@@ -55,7 +55,7 @@ function common(defaults: Record<string, unknown>) {
 function leaf(name: string, classId: string, defaults: Record<string, unknown>) {
   return {
     ...resource(name),
-    extends: "aurotrone/base",
+    extends: "max/base",
     appliesTo: {
       providers: [provider],
       runtimes: ["embedded"],
@@ -67,7 +67,7 @@ function leaf(name: string, classId: string, defaults: Record<string, unknown>) 
 }
 
 const baseSpec = {
-  "aurotrone.ai": {
+  "max.ai": {
     schemaVersion: 1,
     embedded: { chat: { defaults: { tools: { toolSearch: { enabled: true, mode: "tools" } } } } },
   },
@@ -198,7 +198,7 @@ it.each([
     const chat = { ...profile.spec.common?.behavior?.chat, ...fields };
     put(source, { ...profile, spec: { ...profile.spec, common: { behavior: { chat } } } });
     await expect(generateModelProfileModules()).rejects.toThrow(
-      `${error ?? "Unsupported built-in chat behavior or ancestry"}: aurotrone/${profile.metadata.name}`,
+      `${error ?? "Unsupported built-in chat behavior or ancestry"}: max/${profile.metadata.name}`,
     );
   },
 );
@@ -217,9 +217,9 @@ it("rejects compact presets that would be ignored on a built-in leaf", async () 
   const source = "extensions/openai/model-profiles/gpt-5.yml";
   const profile = parseAgentProfileV2Yaml(readFileSync(new URL(source, root), "utf8"));
   const base = parseAgentProfileV2Yaml(readFileSync(new URL(baseSource, root), "utf8"));
-  put(source, { ...profile, spec: { ...profile.spec, "aurotrone.ai": base.spec["aurotrone.ai"] } });
+  put(source, { ...profile, spec: { ...profile.spec, "max.ai": base.spec["max.ai"] } });
   await expect(generateModelProfileModules()).rejects.toThrow(
-    "Only aurotrone/base can declare compact Tool Search defaults",
+    "Only max/base can declare compact Tool Search defaults",
   );
 });
 
@@ -227,9 +227,9 @@ it("requires the OpenAI GPT child to inherit the shared prompt", async () => {
   files.clear();
   const source = "extensions/openai/model-profiles/gpt-5.yml";
   const profile = parseAgentProfileV2Yaml(readFileSync(new URL(source, root), "utf8"));
-  put(source, { ...profile, extends: "aurotrone/base" });
+  put(source, { ...profile, extends: "max/base" });
   await expect(generateModelProfileModules()).rejects.toThrow(
-    "Unsupported built-in chat behavior or ancestry: aurotrone/openai-gpt-5",
+    "Unsupported built-in chat behavior or ancestry: max/openai-gpt-5",
   );
 });
 
@@ -448,8 +448,8 @@ it("requires direct inheritance even when an intermediate profile resolves", asy
   put(cacheSource, { ...cacheLeaf, extends: undefined });
   await expect(generateModelProfileModules([cache])).rejects.toThrow("profile fallback");
   const parent = "extensions/synthetic/model-profiles/parent.yml";
-  put(parent, { ...resource("parent"), extends: "aurotrone/base", spec: { common: common({}) } });
-  put(cacheSource, { ...cacheLeaf, extends: "aurotrone/parent" });
+  put(parent, { ...resource("parent"), extends: "max/base", spec: { common: common({}) } });
+  put(cacheSource, { ...cacheLeaf, extends: "max/parent" });
   await expect(generateModelProfileModules([["PARENT", parent], cache])).rejects.toThrow(
     "profile fallback",
   );
@@ -466,7 +466,7 @@ it("rejects a fallback that would overwrite another host profile", async () => {
 it("publishes a defaults-named fallback beside a manifest binding", async () => {
   const scalar = "extensions/synthetic/model-profiles/defaults.yml";
   put(scalar, cacheLeaf);
-  put("extensions/synthetic/package.json", { aurotrone: { extensions: ["./index.ts"] } });
+  put("extensions/synthetic/package.json", { max: { extensions: ["./index.ts"] } });
   const plugin = { ...manifest, providerCatalogEntry: "./catalog.ts" };
   put(manifestSource, {
     ...plugin,
@@ -505,7 +505,7 @@ export const FAST_CACHE_RETENTION = "short" as const;
     `// Generated by node scripts/generate-model-profile-base.mjs.
 export const PROVIDER_MANIFEST_MODEL_DEFAULTS = [
   {
-    profileId: "aurotrone/synthetic-thinking",
+    profileId: "max/synthetic-thinking",
     pluginId: "synthetic",
     providerCatalogEntry: "./catalog.ts",
     packagedProviderCatalogEntry: "./dist/catalog.js",

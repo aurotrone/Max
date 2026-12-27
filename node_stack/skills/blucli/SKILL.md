@@ -4,7 +4,7 @@ description: "BluOS CLI (blu) for discovery, playback, grouping, and volume."
 homepage: https://blucli.sh
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🫐",
         "requires": { "bins": ["blu"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "go",
               "kind": "go",
-              "module": "github.com/aurotrone/blucli/cmd/blu@latest",
+              "module": "github.com/max/blucli/cmd/blu@latest",
               "bins": ["blu"],
               "label": "Install blucli (go)",
             },

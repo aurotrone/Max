@@ -86,10 +86,10 @@ for (const directory of ["home", "state", "tmp", "repo"]) {
 }
 Object.assign(process.env, {
   HOME: path.join(scratch, "home"),
-  AUROTRONE_HOME: path.join(scratch, "home"),
-  AUROTRONE_STATE_DIR: path.join(scratch, "state"),
+  MAX_HOME: path.join(scratch, "home"),
+  MAX_STATE_DIR: path.join(scratch, "state"),
   TMPDIR: path.join(scratch, "tmp"),
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
   GIT_CONFIG_GLOBAL: "/dev/null",
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_TERMINAL_PROMPT: "0",
@@ -207,7 +207,7 @@ const catalog = prepareCodeModeNodeCatalog({
   catalog: Array.from({ length: 160 }, (_, index) => ({
     name: `tool_${index}`,
     callableName: `tool_${index}`,
-    source: "aurotrone",
+    source: "max",
     description: "Synthetic tool metadata ".repeat(8),
   })),
   namespaces: [],
@@ -358,7 +358,7 @@ try {
   }
   await census("after-work");
   const pressureAt = performance.now();
-  channel("aurotrone.memory.critical").publish({});
+  channel("max.memory.critical").publish({});
   await waitForNoWorkers();
   report.events.push({
     label: "pressure-eviction",

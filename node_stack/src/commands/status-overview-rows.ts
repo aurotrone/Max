@@ -100,7 +100,7 @@ function buildStatusDegradationRows(
   if (failed.length > 0) {
     addWarning(
       "Plugins not loaded",
-      `${failed.join(", ")} · data kept; retried on next start · run ${formatCliCommand("aurotrone doctor")}`,
+      `${failed.join(", ")} · data kept; retried on next start · run ${formatCliCommand("max doctor")}`,
     );
   }
   const reload = summary.pluginReload;
@@ -249,7 +249,7 @@ export function buildStatusCommandOverviewRows(params: {
   }
   const updatesDisabled =
     params.surface.cfg.update?.checkOnStart === false ||
-    isTruthyEnvValue(params.env.AUROTRONE_NO_AUTO_UPDATE) ||
+    isTruthyEnvValue(params.env.MAX_NO_AUTO_UPDATE) ||
     resolveIsNixMode(params.env);
   const doNotTrack = params.env.DO_NOT_TRACK?.trim().toLowerCase();
   const telemetryValue = updatesDisabled
@@ -375,7 +375,7 @@ export function buildStatusAllOverviewRows(params: {
     ],
     middleRows: [
       ...(params.updateRows ?? []),
-      { Item: "Security", Value: `Run: ${formatCliCommand("aurotrone security audit --deep")}` },
+      { Item: "Security", Value: `Run: ${formatCliCommand("max security audit --deep")}` },
       ...buildStatusDegradationRows(params.summary),
     ],
     agentsValue: `${params.agentStatus.agents.length} total · ${params.agentStatus.bootstrapPendingCount} bootstrapping · ${countActiveStatusAgents({ agentStatus: params.agentStatus })} active · ${params.agentStatus.totalSessions} sessions`,

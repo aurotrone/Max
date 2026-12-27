@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { loadPersistedPluginModelCatalogs } from "../agents/plugin-model-catalog-execution.js";
 import { preparePluginModelCatalogSave } from "../agents/plugin-model-catalog-save.js";
@@ -39,14 +39,14 @@ const turnBoundary = vi.hoisted(() => ({
   afterPrepare: undefined as (() => void | Promise<void>) | undefined,
   afterCommit: undefined as (() => void) | undefined,
 }));
-vi.mock("../state/aurotrone-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/aurotrone-agent-execution.js")>();
+vi.mock("../state/max-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/max-agent-execution.js")>();
   return {
     ...actual,
-    captureAurotroneAgentDatabaseExecutionAsync: async (
-      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecutionAsync>
-    ): ReturnType<typeof actual.captureAurotroneAgentDatabaseExecutionAsync> => {
-      const owner = await actual.captureAurotroneAgentDatabaseExecutionAsync(...args);
+    captureMaxAgentDatabaseExecutionAsync: async (
+      ...args: Parameters<typeof actual.captureMaxAgentDatabaseExecutionAsync>
+    ): ReturnType<typeof actual.captureMaxAgentDatabaseExecutionAsync> => {
+      const owner = await actual.captureMaxAgentDatabaseExecutionAsync(...args);
       return {
         ...owner,
         get fileIdentity() {

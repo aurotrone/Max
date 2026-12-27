@@ -1,8 +1,8 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { raceWithTimeout } from "@max/retry";
 import type { ThinkingCatalogEntry, ThinkLevel } from "../../auto-reply/thinking.shared.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveProviderModelProfilePolicy } from "../../plugins/provider-model-profiles.js";
 import { findModelInCatalog, prepareModelRunCapabilities } from "../model-catalog-lookup.js";
@@ -19,7 +19,7 @@ import { resolveCandidateAgentRuntime } from "../thinking-runtime.js";
 export type RunEntryCandidateRoute = { kind: "cli"; backend: string } | { kind: "embedded" };
 
 export function resolveRunEntryCliRuntime(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string;
   model: string;
   agentId: string;
@@ -87,7 +87,7 @@ const CANDIDATE_CATALOG_WAIT_MS = 5_000;
 const log = createSubsystemLogger("agents/run-entry");
 
 export function createRunEntryCandidatePlanner(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requested: { provider: string; model: string };
   agentId: string;
   sessionKey?: string;
@@ -133,7 +133,7 @@ export function createRunEntryCandidatePlanner(params: {
     if (
       thinking?.loadCatalog &&
       (configuredLevel !== "off" ||
-        runtime !== "aurotrone" ||
+        runtime !== "max" ||
         !findModelInCatalog(catalog ?? [], provider, model))
     ) {
       const key = `${provider}/${model}\0${runtime}`;
@@ -191,7 +191,7 @@ export function createRunEntryCandidatePlanner(params: {
       thinkingCatalog: catalog,
       thinkLevel:
         !row &&
-        runtime === "aurotrone" &&
+        runtime === "max" &&
         configuredLevel !== undefined &&
         (provider !== params.requested.provider || model !== params.requested.model)
           ? configuredLevel

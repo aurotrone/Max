@@ -1,7 +1,7 @@
 import "./system-agent.mocks.test-support.js";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
@@ -64,10 +64,10 @@ const waitOneTask = () =>
   });
 
 async function makeVerificationContext() {
-  const stateDir = systemAgentTempDirs.make("aurotrone-setup-verification-");
-  const configPath = path.join(stateDir, "aurotrone.json");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  const stateDir = systemAgentTempDirs.make("max-setup-verification-");
+  const configPath = path.join(stateDir, "max.json");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   fs.writeFileSync(configPath, "{}\n");
   const snapshot = await configModule.readConfigFileSnapshot();
   setRuntimeConfigAppliedHash(hashRuntimeConfigValue(snapshot.sourceConfig));
@@ -85,7 +85,7 @@ async function runSensitiveChannelSetup(_channel: string, prompter: WizardPrompt
 
 function stubEngineOverview() {
   return vi.spyOn(SystemAgentChatEngine.prototype, "loadOverview").mockResolvedValue({
-    config: { path: "/tmp/aurotrone.json", exists: true, valid: true, issues: [], hash: null },
+    config: { path: "/tmp/max.json", exists: true, valid: true, issues: [], hash: null },
     agents: [],
     defaultAgentId: "main",
     defaultModel: "openai/gpt-5.5",
@@ -97,13 +97,13 @@ function stubEngineOverview() {
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: true },
     references: {
-      docsUrl: "https://docs.aurotrone.ai",
-      sourceUrl: "https://github.com/aurotrone/aurotrone",
+      docsUrl: "https://docs.max.ai",
+      sourceUrl: "https://github.com/max/Max",
     },
   } as never);
 }
 
-describe("aurotrone.setup", () => {
+describe("max.setup", () => {
   it.each([undefined, false, true])(
     "uses verified client locality for custom auth (%s)",
     async (isLocalClient) => {
@@ -115,7 +115,7 @@ describe("aurotrone.setup", () => {
       const { wizardSessions, context } = makeWizardContext();
       const { calls, respond } = makeRespond();
       const sessionId = `custom-auth-${String(isLocalClient)}`;
-      await systemAgentHandler("aurotrone.setup.auth.start")({
+      await systemAgentHandler("max.setup.auth.start")({
         params: {
           sessionId,
           authChoice: "custom-api-key",
@@ -149,8 +149,8 @@ describe("aurotrone.setup", () => {
     const result = { ok: true, modelRef: "openai/fixture", latencyMs: 1, lines: [] };
     setupInferenceMocks.activateSetupInference.mockResolvedValue(result);
     const { calls, respond } = makeRespond();
-    const pending = systemAgentHandler("aurotrone.setup.activate")({
-      req: { type: "req", id: "setup-completion", method: "aurotrone.setup.activate" },
+    const pending = systemAgentHandler("max.setup.activate")({
+      req: { type: "req", id: "setup-completion", method: "max.setup.activate" },
       params: { kind: "claude-cli" },
       client: null,
       isWebchatConnect: () => false,
@@ -175,7 +175,7 @@ describe("aurotrone.setup", () => {
 
     try {
       const { calls, respond } = makeRespond();
-      await systemAgentHandler("aurotrone.setup.activate")({
+      await systemAgentHandler("max.setup.activate")({
         params: { kind: "claude-cli" },
         respond,
       } as never);
@@ -186,7 +186,7 @@ describe("aurotrone.setup", () => {
           payload: undefined,
           error: {
             code: "UNAVAILABLE",
-            message: "Aurotrone setup is already in progress; try again when it finishes.",
+            message: "Max setup is already in progress; try again when it finishes.",
             details: { code: "SETUP_ADMISSION_BUSY" },
             retryable: true,
           },
@@ -199,12 +199,12 @@ describe("aurotrone.setup", () => {
   });
 
   it.each([
-    ["aurotrone.setup.activate.start" as const, { sessionId: "busy-activation", kind: "codex-cli" }],
+    ["max.setup.activate.start" as const, { sessionId: "busy-activation", kind: "codex-cli" }],
     [
-      "aurotrone.setup.auth.start" as const,
+      "max.setup.auth.start" as const,
       { sessionId: "busy-auth", authChoice: "github-copilot" },
     ],
-    ["aurotrone.setup.prepare.start" as const, { sessionId: "busy-prepare", authChoice: "ollama" }],
+    ["max.setup.prepare.start" as const, { sessionId: "busy-prepare", authChoice: "ollama" }],
   ])("rejects %s before creating a wizard session when setup is busy", async (method, params) => {
     const ownerStartedGate = createEnteredGate();
     const owner = setupAdmission.runExclusiveSystemAgentSetupActivation(ownerStartedGate.wait);
@@ -221,7 +221,7 @@ describe("aurotrone.setup", () => {
           payload: undefined,
           error: {
             code: "UNAVAILABLE",
-            message: "Aurotrone setup is already in progress; try again when it finishes.",
+            message: "Max setup is already in progress; try again when it finishes.",
             details: { code: "SETUP_ADMISSION_BUSY" },
             retryable: true,
           },
@@ -235,7 +235,7 @@ describe("aurotrone.setup", () => {
   });
 });
 
-describe("aurotrone.chat", () => {
+describe("max.chat", () => {
   let pendingDiscovery: Promise<void> | undefined;
 
   afterEach(async () => {
@@ -259,7 +259,7 @@ describe("aurotrone.chat", () => {
       ok: false,
       error: {
         code: "UNAVAILABLE",
-        message: "Aurotrone requires working inference: no configured model",
+        message: "Max requires working inference: no configured model",
         details: {
           code: "system_agent_inference_unavailable",
         },
@@ -284,7 +284,7 @@ describe("aurotrone.chat", () => {
         },
       },
     });
-    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("aurotrone-worker-probe-"));
+    vi.stubEnv("MAX_STATE_DIR", systemAgentTempDirs.make("max-worker-probe-"));
     let captured: SystemAgentWorkerRunTarget | undefined;
     vi.spyOn(workerConversation, "runSystemAgentWorkerConversation").mockImplementationOnce(
       async ({ worker }) => {
@@ -326,7 +326,7 @@ describe("aurotrone.chat", () => {
         profiles: { dedicated: { provider: "device", settings } },
       },
     });
-    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("aurotrone-worker-chat-"));
+    vi.stubEnv("MAX_STATE_DIR", systemAgentTempDirs.make("max-worker-chat-"));
     vi.spyOn(configModule, "getRuntimeConfig").mockImplementation(context.getRuntimeConfig);
     const nodeSandbox = { backendId: "node" } as SandboxContext;
     const prepareSandbox = vi.fn(async (_params: SessionPlacementSandboxParams) => ({
@@ -424,12 +424,12 @@ describe("aurotrone.chat", () => {
     "returns unchecked discovery through selected-agent detection after %s metadata",
     (metadataCommand) => {
       pendingDiscovery = (async () => {
-        const stateDir = systemAgentTempDirs.make("aurotrone-native-catalog-consent-");
-        const configPath = path.join(stateDir, "aurotrone.json");
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+        const stateDir = systemAgentTempDirs.make("max-native-catalog-consent-");
+        const configPath = path.join(stateDir, "max.json");
+        vi.stubEnv("MAX_STATE_DIR", stateDir);
+        vi.stubEnv("MAX_CONFIG_PATH", configPath);
         const io = configModule.createConfigIO({
-          env: { ...process.env, AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_STATE_DIR: stateDir },
+          env: { ...process.env, MAX_CONFIG_PATH: configPath, MAX_STATE_DIR: stateDir },
           homedir: () => stateDir,
         });
         await io.writeConfigFile(
@@ -460,7 +460,7 @@ describe("aurotrone.chat", () => {
           async (params) => detectSetupInference(params?.agentId),
         );
         const { calls, respond } = makeRespond();
-        await systemAgentHandler("aurotrone.setup.detect")({
+        await systemAgentHandler("max.setup.detect")({
           params: { agentId: "research" },
           respond,
         } as never);
@@ -496,7 +496,7 @@ describe("aurotrone.chat", () => {
     });
     const activeAtResponse: number[] = [];
 
-    const pending = systemAgentHandler("aurotrone.setup.detect")({
+    const pending = systemAgentHandler("max.setup.detect")({
       params: { agentId: "research" },
       respond: () => {
         activeAtResponse.push(systemAgentLane().activeCount);
@@ -544,7 +544,7 @@ describe("aurotrone.chat", () => {
     }
     const { calls, respond } = makeRespond();
 
-    await systemAgentHandler("aurotrone.setup.verify")({ params: {}, respond, context } as never);
+    await systemAgentHandler("max.setup.verify")({ params: {}, respond, context } as never);
 
     expect(calls).toEqual([
       {
@@ -657,7 +657,7 @@ describe("aurotrone.chat", () => {
         },
       );
       const { calls, respond } = makeRespond();
-      const pending = systemAgentHandler("aurotrone.setup.activate")({
+      const pending = systemAgentHandler("max.setup.activate")({
         params: { kind: "codex-cli" },
         respond,
       } as never);
@@ -668,7 +668,7 @@ describe("aurotrone.chat", () => {
         await waitOneTask();
         expect(calls).toEqual([]);
         expect(systemAgentLane().activeCount).toBe(0);
-        await systemAgentHandler("aurotrone.setup.verify")({
+        await systemAgentHandler("max.setup.verify")({
           params: { agentId: "research" },
           respond: () => {},
           context: await makeVerificationContext(),
@@ -731,7 +731,7 @@ describe("aurotrone.chat", () => {
       const { calls, respond } = makeRespond();
       const activeAtResponse: number[] = [];
 
-      const pending = systemAgentHandler("aurotrone.setup.activate")({
+      const pending = systemAgentHandler("max.setup.activate")({
         params: {
           kind: "api-key",
           agentId: "research",
@@ -946,8 +946,8 @@ describe("aurotrone.chat", () => {
     );
     const invoke = async (params: Record<string, unknown>) => {
       const { calls, respond } = makeRespond();
-      await systemAgentHandler("aurotrone.chat.history")({
-        req: { type: "req", id: "system-agent-history", method: "aurotrone.chat.history" },
+      await systemAgentHandler("max.chat.history")({
+        req: { type: "req", id: "system-agent-history", method: "max.chat.history" },
         params,
         respond,
       } as never);
@@ -969,8 +969,8 @@ describe("aurotrone.chat", () => {
       createDeferred<Awaited<ReturnType<typeof transcriptStoreMocks.readTranscriptTailAsync>>>();
     transcriptStoreMocks.readTranscriptTailAsync.mockReturnValueOnce(read.promise);
     const { calls, respond } = makeRespond();
-    const pending = systemAgentHandler("aurotrone.chat.history")({
-      req: { type: "req", id: "system-agent-history-read", method: "aurotrone.chat.history" },
+    const pending = systemAgentHandler("max.chat.history")({
+      req: { type: "req", id: "system-agent-history-read", method: "max.chat.history" },
       params: {},
       respond,
     } as never);
@@ -988,7 +988,7 @@ describe("aurotrone.chat", () => {
       verifiedInference: requireVerifiedInferenceFixture(),
       runAgentTurn: async () => {
         throw new SystemAgentInferenceUnavailableError("agent-turn", [
-          new Error("workspace owner aurotrone is missing from the roster"),
+          new Error("workspace owner max is missing from the roster"),
         ]);
       },
     });
@@ -1002,7 +1002,7 @@ describe("aurotrone.chat", () => {
       ok: false,
       error: {
         code: "UNAVAILABLE",
-        message: expect.stringContaining("workspace owner aurotrone is missing from the roster"),
+        message: expect.stringContaining("workspace owner max is missing from the roster"),
         details: { code: "system_agent_session_invalidated" },
       },
     });

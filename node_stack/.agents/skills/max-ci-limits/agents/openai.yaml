@@ -1,0 +1,4 @@
+interface:
+  display_name: "Max CI Limits"
+  short_description: "Tune Max CI fanout and runner budgets"
+  default_prompt: "Use $max-ci-limits to inspect Max CI pressure, tune runner-registration fanout safely, and document the exact validation before landing."

@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasSymbolicLinkInDirectoryPath } from "../infra/session-sqlite-migration-manifest.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { resolveDatabasePath } from "../state/max-state-db.paths.js";
 import { collectUpdateCleanupInventoryAsync } from "./doctor-session-sqlite-recovery-inventory.js";
 import { RecoveryInventoryScan } from "./recovery-inventory-scan.js";
 import type { RecoveryCleanupArtifact } from "./update-cleanup-types.js";
@@ -24,7 +24,7 @@ function group(): UsageGroup {
 }
 
 export async function collectRecoveryDiskUsage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const scan = new RecoveryInventoryScan();
@@ -93,6 +93,6 @@ export function formatRecoveryDiskUsage(usage: RecoveryDiskUsage): string {
   return [
     `${usage.incomplete ? "Incomplete estimate (observed bytes only; eligibility may be unverified): " : ""}${counts(usage.total)}`,
     ...Object.entries(usage.byKind).map(([kind, value]) => `${kind}: ${counts(value)}`),
-    "Inspect: aurotrone update cleanup --dry-run. Logical bytes are not physical space reclaimed.",
+    "Inspect: max update cleanup --dry-run. Logical bytes are not physical space reclaimed.",
   ].join("\n");
 }

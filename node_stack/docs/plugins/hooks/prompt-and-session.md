@@ -19,7 +19,7 @@ describes one attempt's output: `assistantTexts` can be empty and `lastAssistant
 absent, so the event does not prove a successful final answer.
 
 To confirm the effective session model, inspect runtime registrations, then use
-`aurotrone sessions` or the Gateway session/status surfaces. To debug provider
+`max sessions` or the Gateway session/status surfaces. To debug provider
 payloads, start the Gateway with `--raw-stream` and `--raw-stream-path <path>`,
 which write raw model stream events to a jsonl file.
 
@@ -158,7 +158,7 @@ system prompt or change `toolsAllow`. The host discards enrichment that is stale
 when the handler finishes.
 
 Published plugins that use this option must set `package.json`
-`aurotrone.compat.pluginApi` to a range beginning with the first Aurotrone version
+`max.compat.pluginApi` to a range beginning with the first Max version
 they build against for this contract. Otherwise an older host may run the handler
 as an ordinary pre-policy hook.
 
@@ -211,7 +211,7 @@ Return `{ outcome: "block", reason, message? }` to stop the run. `reason` is
 internal and `message` is the user-facing replacement. Only `pass` and `block`
 outcomes are supported; other shapes are rejected.
 
-When a run is blocked, Aurotrone stores only the replacement text and non-sensitive
+When a run is blocked, Max stores only the replacement text and non-sensitive
 metadata such as the blocking plugin id and timestamp. The original user text is
 not kept in the transcript or future context. Block reasons are kept out of
 transcript, history, broadcast, log, and diagnostics payloads, so report a safe
@@ -228,7 +228,7 @@ gate is saved in chat history but excluded from model context.
 | `ctx.jobId`                                                  | Originating cron job id when the emitter supplies it. Not part of the `before_tool_call` tool context.                                                                    |
 | `ctx.inputProvenance`                                        | Host-classified origin of the turn's input; see below.                                                                                                                    |
 | `ctx.channel`, `ctx.messageProvider`                         | Provider surface, such as `discord` or `telegram`.                                                                                                                        |
-| `ctx.channelId`                                              | Conversation target identifier when Aurotrone can derive one.                                                                                                              |
+| `ctx.channelId`                                              | Conversation target identifier when Max can derive one.                                                                                                              |
 | `ctx.senderId`                                               | Channel-scoped sender ID, such as a Feishu `open_id` or Discord user ID.                                                                                                  |
 | `ctx.chatId`                                                 | Transport-native conversation ID, such as a Feishu or Telegram `chat_id`.                                                                                                 |
 | `ctx.channelContext.sender.id`, `ctx.channelContext.chat.id` | The same IDs, in channel-owned objects that plugins can extend.                                                                                                           |
@@ -254,7 +254,7 @@ Core defines only the nested `id` fields. Channel plugins can augment
 fields through the inbound helper:
 
 ```ts
-declare module "aurotrone/plugin-sdk/channel-inbound" {
+declare module "max/plugin-sdk/channel-inbound" {
   interface PluginHookChannelSenderContext {
     unionId?: string;
     userId?: string;
@@ -282,7 +282,7 @@ buildChannelInboundEventContext({
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `event.skillsUsed`      | Skills invoked by command or read from disk, each with `name`, `source` (`bundled`, `workspace`, or `unknown`), and `activation` (`command` or `read`).                   |
 | `event.modelIterations` | Number of model calls, when reported. Otherwise count assistant messages in `event.messages`.                                                                             |
-| `ctx.toolNames`         | Aurotrone tools the model could call after policy. Excludes runtime-native tools such as the Codex shell. Absent for runtimes that cannot report it, such as CLI backends. |
+| `ctx.toolNames`         | Max tools the model could call after policy. Excludes runtime-native tools such as the Codex shell. Absent for runtimes that cannot report it, such as CLI backends. |
 | `ctx.completedTurn`     | `{ sessionId, entryId }` of the final transcript entry, when recorded. Pass it as `through` to `api.runtime.subagent.runForkedTurn` to review the turn in the background. |
 | `ctx.turnTainted`       | `true`: a network-marked tool result or inherited taint was observed. `false`: tracked, none so far. `"unknown"` or missing: not measured.                                |
 
@@ -348,7 +348,7 @@ the embedded runner allows at most three.
 #### Presentation on an accepted final
 
 When `event.supportsFinalPresentation === true`, a handler can return
-`{ finalPresentation: MessagePresentation }` with or without an action. Aurotrone
+`{ finalPresentation: MessagePresentation }` with or without an action. Max
 attaches it to the accepted final reply; it does not send a message or force
 finalization. Compute it from this invocation's candidate answer, and do not use a
 session-keyed or run-keyed map, because a run can contain several attempts.
@@ -368,7 +368,7 @@ Conversation access and prompt mutation have separate permission gates; see
 ### Final model request policy
 
 `before_model_request` is an awaited policy hook on the last step before a model sees
-a request. Its returned payload is what Aurotrone sends.
+a request. Its returned payload is what Max sends.
 
 | Where it runs                                                                  | When                                                                                                                 |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -390,7 +390,7 @@ The event is `{ runtime, requestKind, payload, provider, model, messages, contex
 | `runtime`      | `"embedded"` or `"cli"`.                                                                                                                                                                                                           |
 | `requestKind`  | `"turn"` (including steered CLI input), `"compaction"`, or `"side_question"` (side question or session fork). Treat an unknown kind like `"turn"`.                                                                                 |
 | `payload`      | Embedded: the provider-specific request body. CLI: `{ prompt, prependContext?, appendContext? }`, plus `images` (image content blocks with optional `displayName`) on native harnesses that accept inline images.                  |
-| `messages`     | Detached copy of the model-facing history with host metadata such as `__aurotrone.senderIsOwner` and input `provenance`. On CLI runs the current user message is last. Use this metadata, not message text, to decide sender trust. |
+| `messages`     | Detached copy of the model-facing history with host metadata such as `__max.senderIsOwner` and input `provenance`. On CLI runs the current user message is last. Use this metadata, not message text, to decide sender trust. |
 | `contextSpans` | Optional ranges of quoted conversation data in embedded system updates and serialized compaction history. Each has `containerText` and UTF-16 `start` (inclusive) and `end` (exclusive) offsets.                                   |
 
 Return `{ payload }` to replace the request, or nothing to send it unchanged. In-place
@@ -419,7 +419,7 @@ its own failures and return nothing.
 
 The hook is off by default, including for bundled plugins. Without
 `plugins.entries.<id>.hooks.allowModelRequest: true` the registration is ignored, and
-Gateway startup logs and `aurotrone plugins inspect <id> --runtime --json` name the
+Gateway startup logs and `max plugins inspect <id> --runtime --json` name the
 missing key:
 
 ```json5
@@ -458,7 +458,7 @@ redact it on write with `tool_result_persist` or `before_message_write`.
 The top-level aliases `api.registerSessionExtension(...)` and
 `api.enqueueNextTurnInjection(...)` still work but are deprecated.
 
-**Next-turn injections.** Aurotrone drains them before prompt hooks on embedded, CLI, and
+**Next-turn injections.** Max drains them before prompt hooks on embedded, CLI, and
 harness runtimes. It drops expired entries and entries whose plugin is inactive or has
 prompt injection disabled. `idempotencyKey` deduplicates unexpired pending entries for the
 same plugin and session and can be reused after consumption. Consumption is not proof that
@@ -473,7 +473,7 @@ unscoped `sessionKey`, such as `global`, when multiple agents are configured.
   stored in the session returns the original `runId`, or
   `{ steered: false, reason: "duplicate" }`. Treat a duplicate as done; do not enqueue
   fallback guidance. A rejected attempt does not reserve the key.
-- It requires a guarded (V2) runtime, such as the built-in Aurotrone runtime or Codex.
+- It requires a guarded (V2) runtime, such as the built-in Max runtime or Codex.
   Copilot and other V1 runtimes return
   `{ steered: false, reason: "active runtime does not support guarded steering" }`.
 - It requires `plugins.entries.<id>.hooks.allowPromptModification` (on unless set to

@@ -1,11 +1,11 @@
-import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
-import type { AurotronePluginGatewayEvents, PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createAsyncLock } from "max/plugin-sdk/async-lock-runtime";
+import type { MaxPluginGatewayEvents, PluginRuntime } from "max/plugin-sdk/core";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import type {
   SessionDiscussionInfo,
   SessionDiscussionProvider,
-} from "aurotrone/plugin-sdk/session-discussion";
+} from "max/plugin-sdk/session-discussion";
 import { resolveClickClackAccountAsync } from "../accounts.js";
 import { createClickClackClient, type ClickClackClient } from "../http-client.js";
 import { findClickClackWorkspace } from "../resolve.js";
@@ -94,7 +94,7 @@ export class ClickClackDiscussionService {
   }
 
   async bindGatewayEvents(
-    gatewayEvents: Pick<AurotronePluginGatewayEvents, "onSessionsChanged"> | undefined,
+    gatewayEvents: Pick<MaxPluginGatewayEvents, "onSessionsChanged"> | undefined,
     scheduler: PluginServiceSchedulerV1,
   ): Promise<void> {
     if (this.#cleanupPromise) {

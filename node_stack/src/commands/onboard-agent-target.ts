@@ -16,7 +16,7 @@ import {
 } from "../config/model-input.js";
 import type { OptionalBootstrapFileName } from "../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { applyPrimaryModel } from "../plugins/provider-model-primary.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -40,7 +40,7 @@ function splitAgentModelDefaults<
   };
 }
 
-export function resolveOnboardingAgentTarget(config: AurotroneConfig, explicitAgentId?: string) {
+export function resolveOnboardingAgentTarget(config: MaxConfig, explicitAgentId?: string) {
   const agentId = normalizeAgentId(
     explicitAgentId ?? tryResolveLegacyCompatibilityAgentId(config) ?? resolveSoleAgentId(config),
   );
@@ -51,12 +51,12 @@ export function resolveOnboardingAgentTarget(config: AurotroneConfig, explicitAg
   };
 }
 
-export function resolveSystemAgentOnboardingTarget(config: AurotroneConfig): OnboardingAgentTarget {
+export function resolveSystemAgentOnboardingTarget(config: MaxConfig): OnboardingAgentTarget {
   return resolveOnboardingAgentTarget(config, config.agents?.defaults?.systemAgent?.agentId);
 }
 
 export function resolveOnboardingSetupTarget(
-  config: AurotroneConfig,
+  config: MaxConfig,
   pendingAgent?: { name: string; workspaceDir: string },
 ): OnboardingAgentTarget {
   if (config.agents?.ownership === "explicit") {
@@ -93,11 +93,11 @@ export async function ensureOnboardingAgentWorkspace(
 }
 
 function replaceOnboardingAgentEntry(
-  config: AurotroneConfig,
-  updated: AurotroneConfig,
+  config: MaxConfig,
+  updated: MaxConfig,
   target: OnboardingAgentTarget,
   nextEntry: AgentEntryConfig,
-): AurotroneConfig {
+): MaxConfig {
   const entries = listAgentEntries(config);
   const index = entries.findIndex((entry) => normalizeAgentId(entry.id) === target.agentId);
   const nextEntries = [...entries];
@@ -117,10 +117,10 @@ function replaceOnboardingAgentEntry(
 }
 
 export function applyOnboardingWorkspace(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
   workspace: string,
-): AurotroneConfig {
+): MaxConfig {
   const entry = resolveMutableAgentEntry(config, target.agentId);
   if (entry?.workspace !== undefined || (config.agents?.ownership === "explicit" && entry)) {
     return replaceOnboardingAgentEntry(config, config, target, { ...entry, workspace });
@@ -135,10 +135,10 @@ export function applyOnboardingWorkspace(
 }
 
 export function applyOnboardingPrimaryModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
   model: string,
-): AurotroneConfig {
+): MaxConfig {
   const entry = resolveMutableAgentEntry(config, target.agentId);
   if (entry?.model === undefined && config.agents?.ownership !== "explicit") {
     return applyPrimaryModel(config, model);
@@ -163,10 +163,10 @@ export function applyOnboardingPrimaryModel(
 }
 
 export function applyOnboardingUtilityModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
   model: string,
-): AurotroneConfig {
+): MaxConfig {
   const primary = normalizeAgentModelRefForConfig(model);
   const entry = resolveMutableAgentEntry(config, target.agentId);
   const writesDefaults =
@@ -183,9 +183,9 @@ export function applyOnboardingUtilityModel(
 }
 
 export function prepareAgentModelDefaults(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
-): AurotroneConfig {
+): MaxConfig {
   const entry = resolveMutableAgentEntry(config, target.agentId);
   return {
     ...config,
@@ -200,10 +200,10 @@ export function prepareAgentModelDefaults(
 }
 
 export function applyAgentModelDefaults(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
-  mutate: (config: AurotroneConfig) => AurotroneConfig,
-): AurotroneConfig {
+  mutate: (config: MaxConfig) => MaxConfig,
+): MaxConfig {
   return projectAgentModelDefaults(
     config,
     target,
@@ -212,10 +212,10 @@ export function applyAgentModelDefaults(
 }
 
 export function projectAgentModelDefaults(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: OnboardingAgentTarget,
-  updated: AurotroneConfig,
-): AurotroneConfig {
+  updated: MaxConfig,
+): MaxConfig {
   const entry = resolveMutableAgentEntry(config, target.agentId);
   if (!entry && config.agents?.ownership !== "explicit") {
     return updated;

@@ -2,7 +2,7 @@ import type {
   AcpRuntime,
   AcpRuntimeHandle,
   AcpRuntimeTurnResult,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { consumeAcpTurnStream } from "./manager.turn-stream.js";

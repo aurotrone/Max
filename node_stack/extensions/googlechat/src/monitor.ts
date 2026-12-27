@@ -1,4 +1,4 @@
-import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "max/plugin-sdk/agent-scope-runtime";
 import {
   createChannelPartialDeliveryError,
   formatInboundMediaUnavailableText,
@@ -6,17 +6,17 @@ import {
   createChannelInboundEnvelopeBuilderAsync,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundMediaInput,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
-import { parseDateStringTimestampMs as resolveGoogleChatTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { channelBlockedPatch, channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
+import { MediaFetchError } from "max/plugin-sdk/media-runtime";
+import { parseDateStringTimestampMs as resolveGoogleChatTimestampMs } from "max/plugin-sdk/number-runtime";
+import { mergePairLoopGuardConfig } from "max/plugin-sdk/pair-loop-guard-runtime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveWebhookPath } from "max/plugin-sdk/webhook-ingress";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import {
   deleteGoogleChatMessage,
@@ -80,7 +80,7 @@ async function processGoogleChatEvent(
   event: GoogleChatEvent,
   target: WebhookTarget,
   turnAdoptionLifecycle?: GoogleChatIngressLifecycle,
-  config: AurotroneConfig = target.config,
+  config: MaxConfig = target.config,
 ): Promise<void> {
   const eventType = event.type ?? event.eventType;
   if (eventType === "CARD_CLICKED") {
@@ -317,7 +317,7 @@ async function processGoogleChatEvent(
         const agent = resolveAgentConfig(config, agentId);
         botName = agent?.name?.trim()
           ? agent.name.trim()
-          : agent?.identity?.name?.trim() || "Aurotrone";
+          : agent?.identity?.name?.trim() || "Max";
       }
       const result = await sendGoogleChatMessage({
         account,

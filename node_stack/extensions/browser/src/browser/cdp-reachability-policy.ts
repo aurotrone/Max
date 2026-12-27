@@ -1,5 +1,5 @@
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeHostname } from "aurotrone/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { normalizeHostname } from "max/plugin-sdk/security-runtime";
 import type { ResolvedBrowserProfile } from "./config.js";
 import { BrowserProfileUnavailableError } from "./errors.js";
 import { getBrowserProfileCapabilities } from "./profile-capabilities.js";
@@ -53,7 +53,7 @@ export function resolveCdpReachabilityPolicy(
   ssrfPolicy: SsrFPolicy = {},
 ): SsrFPolicy {
   const capabilities = getBrowserProfileCapabilities(profile);
-  if (!capabilities.isRemote && profile.cdpIsLoopback && profile.driver === "aurotrone") {
+  if (!capabilities.isRemote && profile.cdpIsLoopback && profile.driver === "max") {
     return withExactHostnamePolicy({ allowPrivateNetwork: true }, profile.cdpHost);
   }
   return withCdpControlHostname(profile, ssrfPolicy, capabilities.isRemote);
@@ -72,6 +72,6 @@ export function assertChromeMcpCdpTransportAllowed(
     return;
   }
   throw new BrowserProfileUnavailableError(
-    `Browser profile "${profile.name}" uses Chrome MCP with an explicit CDP endpoint, but the active Browser CDP policy requires Aurotrone to pin the approved endpoint. Chrome MCP cannot carry that pinned transport across its subprocess boundary. Use driver "aurotrone" for guarded CDP endpoints, or remove cdpUrl and browserUrl/wsEndpoint mcpArgs from this existing-session profile so Chrome MCP attaches to a host-local Chrome profile.`,
+    `Browser profile "${profile.name}" uses Chrome MCP with an explicit CDP endpoint, but the active Browser CDP policy requires Max to pin the approved endpoint. Chrome MCP cannot carry that pinned transport across its subprocess boundary. Use driver "max" for guarded CDP endpoints, or remove cdpUrl and browserUrl/wsEndpoint mcpArgs from this existing-session profile so Chrome MCP attaches to a host-local Chrome profile.`,
   );
 }

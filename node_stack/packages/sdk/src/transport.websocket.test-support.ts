@@ -1,7 +1,7 @@
 import { once } from "node:events";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { PROTOCOL_VERSION } from "@aurotrone/gateway-protocol/version";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { PROTOCOL_VERSION } from "@max/gateway-protocol/version";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { WebSocket, WebSocketServer } from "ws";
 
 type Request = { id: string; method: string; params: Record<string, unknown> };

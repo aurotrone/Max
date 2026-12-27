@@ -20,11 +20,11 @@ vi.mock("./infra/git-commit.js", async (importOriginal) => ({
 const exit = vi.fn<typeof process.exit>();
 const output = vi.fn<typeof console.log>();
 const previousExitCode = process.exitCode;
-const argv = ["node", "aurotrone", "--version"];
+const argv = ["node", "max", "--version"];
 
 beforeEach(() => {
   process.exitCode = undefined;
-  vi.stubEnv("AUROTRONE_CONTAINER", undefined);
+  vi.stubEnv("MAX_CONTAINER", undefined);
   vi.spyOn(process, "exit").mockImplementation(exit);
   vi.spyOn(console, "log").mockImplementation(output.mockReset());
 });
@@ -41,18 +41,18 @@ afterEach(() => {
 
 it("skips host handling when container-targeted", () => {
   expect(
-    tryHandleRootVersionFastPath(["node", "aurotrone", "--container", "demo", "--version"]),
+    tryHandleRootVersionFastPath(["node", "max", "--container", "demo", "--version"]),
   ).toBe(false);
 
-  vi.stubEnv("AUROTRONE_CONTAINER", "demo");
+  vi.stubEnv("MAX_CONTAINER", "demo");
   expect(tryHandleRootVersionFastPath(argv)).toBe(false);
   expect(resolveCommitHash).not.toHaveBeenCalled();
   expect(output).not.toHaveBeenCalled();
 });
 
 it.each([
-  ["abc1234", undefined, "Aurotrone 9.9.9-test (abc1234)"],
-  [null, undefined, "Aurotrone 9.9.9-test"],
+  ["abc1234", undefined, "Max 9.9.9-test (abc1234)"],
+  [null, undefined, "Max 9.9.9-test"],
   [null, "pretty", undefined],
   [null, "json", undefined],
 ] as const)("handles commit %s with %s diagnostics", async (commit, consoleStyle, expected) => {

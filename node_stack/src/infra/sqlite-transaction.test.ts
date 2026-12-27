@@ -93,7 +93,7 @@ function expectObserverFailure(error: unknown, primary: unknown, observer: Error
   expect(error.errors[1]).toBe(observer);
 }
 
-it.each([String.raw`C:\Aurotrone\agent.sqlite`, String.raw`\\Server\Share\agent.sqlite`])(
+it.each([String.raw`C:\Max\agent.sqlite`, String.raw`\\Server\Share\agent.sqlite`])(
   "services a held write lock across native namespace aliases of %s",
   async (plain) => {
     const filename = resources.file();

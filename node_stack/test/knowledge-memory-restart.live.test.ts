@@ -10,13 +10,13 @@ import type { GatewayClient } from "../src/gateway/client.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
 import { RETAINED_PLUGIN_STATE_NAMESPACE_PREFIX } from "../src/plugin-state/plugin-state-store.kernel.js";
-import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../src/state/max-state-db.paths.js";
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
-const model = process.env.AUROTRONE_LIVE_KNOWLEDGE_RESTART_MODEL;
-const native = process.env.AUROTRONE_LIVE_KNOWLEDGE_RESTART_RUNTIME === "claude-cli";
+const model = process.env.MAX_LIVE_KNOWLEDGE_RESTART_MODEL;
+const native = process.env.MAX_LIVE_KNOWLEDGE_RESTART_RUNTIME === "claude-cli";
 const memoryFiles = {
   "MEMORY.md":
     "# Memory\n\n- The Harbor Lane project ships its first public beta on 2027-02-15.\n- Priya Natarajan owns the Harbor Lane billing integration.\n- The team prefers Postgres over MySQL for new services because of its JSON support.\n",
@@ -39,14 +39,14 @@ it.skipIf(!isLiveTestEnabled() || !model || process.platform === "win32")(
   "continues a checkpointed Memory import after a Gateway crash without another start",
   { timeout: 600_000 },
   async ({ signal }) => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "knowledge-memory-restart-live",
       signal,
       startTimeoutMs: 120_000,
       stopTimeoutMs: 10_000,
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
         ...(native ? { HOME: process.env.HOME } : {}),
         OPENAI_API_KEY: process.env.OPENAI_API_KEY,
         OPENAI_BASE_URL: process.env.OPENAI_BASE_URL,
@@ -56,8 +56,8 @@ it.skipIf(!isLiveTestEnabled() || !model || process.platform === "win32")(
     const base = `http://127.0.0.1:${instance.port}`;
     const selected = Object.entries(memoryFiles);
     const expected = selected.map(([file]) => file);
-    const progressDb = resolveAurotroneStateSqlitePath({
-      AUROTRONE_STATE_DIR: instance.stateDir,
+    const progressDb = resolveMaxStateSqlitePath({
+      MAX_STATE_DIR: instance.stateDir,
     });
     let browser: Browser | undefined;
     let observer: GatewayClient | undefined;

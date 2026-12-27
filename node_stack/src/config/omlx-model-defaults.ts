@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { modelTransportRoutesMatch } from "../agents/model-compat-catalog.js";
 import type { ModelDefinitionConfig } from "./types.models.js";
 

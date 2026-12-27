@@ -117,7 +117,7 @@ describe("executeAgentTurn: session state", () => {
     const staleEntry: SessionEntry = {
       sessionId: "session",
       updatedAt: 1,
-      agentRuntimeOverride: "aurotrone",
+      agentRuntimeOverride: "max",
     };
     const result = await executeAgentTurn({
       ...createRunAgentTurnParams(followupRun),

@@ -1,4 +1,4 @@
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardCard } from "@max/workboard-contract";
 import type { Locator } from "playwright";
 
 export const expectedMobileScrollGeometry = {

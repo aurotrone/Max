@@ -1,6 +1,6 @@
 # Microsoft Speech
 
-Give Aurotrone a voice through Microsoft's online Edge speech service. This
+Give Max a voice through Microsoft's online Edge speech service. This
 plugin provides neural text-to-speech without an API key, including voice
 selection and adjustments to speaking rate and pitch.
 
@@ -8,10 +8,10 @@ selection and adjustments to speaking rate and pitch.
 
 Set `tts.provider` to `microsoft` and configure a voice under
 `tts.providers.microsoft`. Set `tts.auto` to `always` for automatic spoken
-replies, or try `/tts audio Hello from Aurotrone` for a one-off reply.
+replies, or try `/tts audio Hello from Max` for a one-off reply.
 
 The service requires network access and is best-effort, without a published SLA.
 Use the separate Azure Speech plugin when you need an Azure Speech resource.
 
-See [speech configuration](https://docs.aurotrone.ai/tools/tts/configuration) for
+See [speech configuration](https://docs.max.ai/tools/tts/configuration) for
 the Microsoft preset and voice options.

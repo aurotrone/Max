@@ -2,11 +2,11 @@ import type * as Lark from "@larksuiteoapi/node-sdk";
 import {
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/error-runtime";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { cleanupAmbientCommentTypingReaction } from "./comment-reaction.js";
 import {
@@ -218,7 +218,7 @@ function resolveDriveCommentParams<
     file_type?: CommentFileType;
     comment_id?: string;
   },
->(params: T, context: AurotronePluginToolContext): T & { file_type: CommentFileType } {
+>(params: T, context: MaxPluginToolContext): T & { file_type: CommentFileType } {
   const { action } = params;
   const delivery = context.deliveryContext;
   const ambient =
@@ -500,7 +500,7 @@ export async function deliverCommentThreadText(
   };
 }
 
-export function registerFeishuDriveTools(api: AurotronePluginApi) {
+export function registerFeishuDriveTools(api: MaxPluginApi) {
   registerFeishuTool(api, {
     family: "drive",
     name: "feishu_drive",

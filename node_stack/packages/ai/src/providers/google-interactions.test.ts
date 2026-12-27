@@ -389,7 +389,7 @@ describe("google-interactions provider", () => {
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
     expect(headers.get("authorization")).toBe("Bearer plan-token");
     expect(headers.get("content-type")).toBe("application/json");
-    expect(headers.get("user-agent")).toMatch(/^aurotrone\/\S+$/);
+    expect(headers.get("user-agent")).toMatch(/^max\/\S+$/);
     expect(headers.get("x-trace")).toBe("keep");
     for (const name of ["x-goog-api-key", "x-goog-user-project", "dpop"]) {
       expect(headers.has(name)).toBe(false);
@@ -918,7 +918,7 @@ describe("google-interactions provider", () => {
           : streamGoogleInteractions(makeInteractionsModel(provider), basicContext, {})
       ).result();
       expect(capturedHeaders).toBeDefined();
-      expect(new Headers(capturedHeaders).get("x-goog-api-client")).toMatch(/^aurotrone\//u);
+      expect(new Headers(capturedHeaders).get("x-goog-api-client")).toMatch(/^max\//u);
       expect(new Headers(capturedHeaders).get("x-goog-api-key")).toBe(
         geminiKey || "google-fallback-key",
       );
@@ -1269,7 +1269,7 @@ describe("google-interactions provider", () => {
     const result = await interactionResult("test-api-key");
 
     expect(result.stopReason).toBe("error");
-    expect(result.errorMessage).toBe("Aurotrone transport error: malformed_streaming_fragment");
+    expect(result.errorMessage).toBe("Max transport error: malformed_streaming_fragment");
     expect(result).not.toHaveProperty("cause");
     expect(result).not.toHaveProperty("errorBody");
     expect(diagnostics).toContainEqual([

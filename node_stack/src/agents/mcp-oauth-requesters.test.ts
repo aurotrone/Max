@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   operatorMcpOAuthIdentity,
   requesterMcpOAuthStoreKeyPrefix,
@@ -21,12 +21,12 @@ import { withMcpOAuthProviderForTest } from "./mcp-oauth.test-support.js";
 
 const REMOTE_IDENTITY = operatorMcpOAuthIdentity("Remote Docs", "https://mcp.example.com/mcp");
 const requesterTest = (name: string, run: () => Promise<void>) =>
-  it(name, () => withMcpOAuthTempHome(run, "aurotrone-mcp-oauth-requesters-"));
-const sql = (query: string) => openAurotroneStateDatabase().db.prepare(query);
+  it(name, () => withMcpOAuthTempHome(run, "max-mcp-oauth-requesters-"));
+const sql = (query: string) => openMaxStateDatabase().db.prepare(query);
 
 async function reopenState() {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 }
 
 vi.mock("@modelcontextprotocol/client", async (importOriginal) => ({

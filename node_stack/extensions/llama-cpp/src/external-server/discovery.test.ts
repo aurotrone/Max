@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { ProviderCatalogContext } from "max/plugin-sdk/plugin-entry";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import { withServer } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { llamaCppProviderDiscovery } from "../../provider-discovery.js";
 import { LLAMA_APP_SERVER } from "./defaults.js";

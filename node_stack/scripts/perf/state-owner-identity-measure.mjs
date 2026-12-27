@@ -48,16 +48,16 @@ const hooks = registerHooks({
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/state-owner-identity-"));
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   HOME: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
 });
 const { acquireGatewayStateOwner, captureGatewayStateOwner, captureStateDatabaseAccess } =
   await import("../../src/infra/gateway-state-owner.ts");
 const { defaultPayload } = await import("../../src/infra/gateway-state-owner-record.ts");
 const { captureSessionStoreReadCandidate, assertSessionStoreReadCandidate } =
   await import("../../src/config/sessions/session-store-read-candidates.ts");
-const databasePath = path.join(root, "state", "aurotrone.sqlite");
+const databasePath = path.join(root, "state", "max.sqlite");
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 fs.writeFileSync(databasePath, "synthetic identity only");
 const owner = acquireGatewayStateOwner({
@@ -73,7 +73,7 @@ try {
     ? []
     : Array.from({ length: 64 }, () => captureGatewayStateOwner(databasePath));
   const candidates = Array.from({ length: values["live-owner"] ? 0 : 40 }, (_, index) => {
-    const pathname = path.join(root, "agents", `agent-${index}`, "aurotrone-agent.sqlite");
+    const pathname = path.join(root, "agents", `agent-${index}`, "max-agent.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     fs.writeFileSync(pathname, "synthetic identity only");
     return captureSessionStoreReadCandidate(pathname);

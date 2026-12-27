@@ -6,8 +6,8 @@ import {
 } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import * as sessionReads from "../../../config/sessions/session-entry-read-runtime.js";
-import * as paths from "../../../state/aurotrone-agent-db.paths.js";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import * as paths from "../../../state/max-agent-db.paths.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   combinePreparedNativeSessionBindingAuthority,
   createNativeSessionBindingAuthority,
@@ -22,12 +22,12 @@ afterEach(() => {
 });
 
 async function createIncognitoBinding(previousSessionId?: string) {
-  const { env, cleanup } = await createAurotroneTestState({ scenario: "minimal" });
+  const { env, cleanup } = await createMaxTestState({ scenario: "minimal" });
   onTestFinished(cleanup);
   const scope = { agentId: "main", sessionKey: "agent:main:dashboard:incognito-test", env };
   const entry = { sessionId: "current", previousSessionId, updatedAt: 1 };
   await replaceSessionEntry(scope, entry);
-  const read = { ...scope, storePath: paths.resolveIncognitoAurotroneAgentSqlitePath(scope) };
+  const read = { ...scope, storePath: paths.resolveIncognitoMaxAgentSqlitePath(scope) };
   return { scope, entry, read };
 }
 
@@ -61,7 +61,7 @@ it("keeps the incognito source incarnation across a durable lineage wait", async
   const { scope, entry, read: native } = await createIncognitoBinding();
   const durable = { ...scope, sessionKey: "agent:main:durable-custody" };
   replaceSessionEntrySync(durable, { sessionId: "durable", updatedAt: 1 });
-  const storePath = paths.resolveAurotroneAgentSqlitePath(durable);
+  const storePath = paths.resolveMaxAgentSqlitePath(durable);
   await using gate = bindingGate();
   const read = sessionReads.withSessionEntriesFromStoresInWorker;
   vi.spyOn(sessionReads, "withSessionEntriesFromStoresInWorker").mockImplementationOnce(

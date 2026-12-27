@@ -13,12 +13,12 @@ export function createNodeUpdateProofPlugin(root, { legacy = false } = {}) {
     fs.writeFileSync(path.join(directory, name), `${JSON.stringify(value, null, 2)}\n`);
   };
   writeJson("package.json", {
-    name: "@aurotrone-test/node-update-proof",
+    name: "@max-test/node-update-proof",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.mjs"] },
+    max: { extensions: ["./index.mjs"] },
   });
-  writeJson("aurotrone.plugin.json", {
+  writeJson("max.plugin.json", {
     id,
     name: "Node update proof",
     categories: ["developer-tools"],

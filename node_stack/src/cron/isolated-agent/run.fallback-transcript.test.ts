@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDueIsolatedJob } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { persistAuthProfileBatch } from "../../agents/auth-profiles/upsert-with-lock.js";
@@ -12,7 +12,7 @@ import { toErrorObject } from "../../infra/errors.js";
 import { readTranscriptMessages } from "../../sessions/user-turn-transcript.test-support.js";
 import { readModelFallbackNotice } from "../../shared/model-fallback-notice.js";
 import { restoreTimersAndMocks } from "../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../scheduled-occurrence.test-support.js";
 import "./run-executor.runtime.js";
 import "./run-embedded.runtime.js";
@@ -21,7 +21,7 @@ import { runCronIsolatedAgentTurn } from "./run.js";
 afterEach(restoreTimersAndMocks);
 
 it("continues one cron user turn when the primary times out after provider dispatch", () =>
-  withAurotroneTestState({ label: "cron-fallback-transcript" }, async (state) => {
+  withMaxTestState({ label: "cron-fallback-transcript" }, async (state) => {
     await mkdir(state.agentDir(), { recursive: true });
     await writeFile(
       path.join(state.agentDir(), "settings.json"),
@@ -45,7 +45,7 @@ it("continues one cron user turn when the primary times out after provider dispa
       order: { "mock-openai": ["mock-openai:cron-fixture"] },
     };
     const modelConfig = (): AgentModelEntryConfig => ({
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       params: { transport: "sse", openaiWsWarmup: false },
     });
     config.agents = {
@@ -133,7 +133,7 @@ it("continues one cron user turn when the primary times out after provider dispa
     const messages = await readTranscriptMessages({
       sessionId: result.sessionId!,
       sessionKey: result.sessionKey!,
-      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "max-agent.sqlite"),
     });
     const userMessages = messages.filter((entry) => entry.role === "user");
     expect(userMessages).toHaveLength(1);

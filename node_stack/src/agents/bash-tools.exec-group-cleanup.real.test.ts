@@ -25,8 +25,8 @@ import { createProcessTool } from "./bash-tools.process.js";
 const nativeIdentity = vi.hoisted(
   (): { observe?: () => void; reject?: (pid: number) => void } => ({}),
 );
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/proc-safe/identity")>();
+vi.mock("@max/proc-safe/identity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/proc-safe/identity")>();
   return {
     ...actual,
     readProcessIdentity: (...args: Parameters<typeof actual.readProcessIdentity>) => {
@@ -119,10 +119,10 @@ async function waitFor(check: () => boolean, timeoutMs = 5_000): Promise<boolean
 
 function testEnv(cwd: string, serviceMarker?: string) {
   return {
-    AUROTRONE_SERVICE_MARKER: serviceMarker,
-    AUROTRONE_STATE_DIR: path.join(cwd, "state"),
-    AUROTRONE_HOME: cwd,
-    AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+    MAX_SERVICE_MARKER: serviceMarker,
+    MAX_STATE_DIR: path.join(cwd, "state"),
+    MAX_HOME: cwd,
+    MAX_EXEC_SHELL_SNAPSHOT: "0",
     SHELL: "/bin/sh",
   };
 }
@@ -807,7 +807,7 @@ it.skipIf(process.platform === "win32")(
     const command = [
       "pgrep -f selfmatch7c1e >/dev/null && echo pgrep=found || echo pgrep=clear",
       "echo ps=$(sh -c 'ps -A -ww -o args=; :' selfmatch7c1e | grep -c '[s]elfmatch7c1e')",
-      "echo inherited=$(sh -c 'echo ${AUROTRONE_EXEC_SCRIPT-unset}')",
+      "echo inherited=$(sh -c 'echo ${MAX_EXEC_SCRIPT-unset}')",
       "exit 3",
     ].join("\n");
     for (const [shell, pty] of [

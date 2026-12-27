@@ -6,10 +6,10 @@ read_when:
   - You are building a plugin that needs before_tool_call, before_agent_reply, message hooks, or lifecycle hooks
   - You need to block, rewrite, or require approval for tool calls from a plugin
   - You are deciding between internal hooks and plugin hooks
-  - You are projecting Aurotrone cron wakes into an external host scheduler
+  - You are projecting Max cron wakes into an external host scheduler
 ---
 
-Plugin hooks let a native Aurotrone plugin observe or change agent runs, tool
+Plugin hooks let a native Max plugin observe or change agent runs, tool
 calls, message delivery, and lifecycle events. Register a typed handler with
 `api.on("hook_name", handler)` and return the result documented for that hook.
 
@@ -42,11 +42,11 @@ Create a local `hook-demo` directory with these files:
   "name": "hook-demo",
   "version": "1.0.0",
   "type": "module",
-  "aurotrone": { "extensions": ["./index.ts"] }
+  "max": { "extensions": ["./index.ts"] }
 }
 ```
 
-```json aurotrone.plugin.json
+```json max.plugin.json
 {
   "id": "hook-demo",
   "name": "Hook Demo",
@@ -56,7 +56,7 @@ Create a local `hook-demo` directory with these files:
 ```
 
 ```typescript index.ts
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "hook-demo",
@@ -81,11 +81,11 @@ process. Link and enable the directory (`--force` acknowledges installing from
 a local source):
 
 ```bash
-aurotrone plugins install --link ./hook-demo --force
-aurotrone plugins enable hook-demo
+max plugins install --link ./hook-demo --force
+max plugins enable hook-demo
 ```
 
-Grant this plugin access to conversation hooks in `aurotrone.json`:
+Grant this plugin access to conversation hooks in `max.json`:
 
 ```json
 {
@@ -104,7 +104,7 @@ Merge that entry into your existing config, then let the default hybrid reload
 mode apply it and inspect:
 
 ```bash
-aurotrone plugins inspect hook-demo --runtime --json
+max plugins inspect hook-demo --runtime --json
 ```
 
 Send `hook-demo-check` as a normal chat message. Expect `Hook is working.`; other
@@ -119,7 +119,7 @@ the field is only the sender's raw text.
 
 Hook registration does not bypass plugin loading rules. The plugin must be
 loaded and enabled; `plugins.enabled`, `plugins.allow`, and `plugins.deny` still
-apply. Run `aurotrone plugins reload <id>` after changing plugin code. With the default hybrid
+apply. Run `max plugins reload <id>` after changing plugin code. With the default hybrid
 reload mode, hook policy changes hot-reload the existing plugin runtime.
 
 - Non-bundled plugins need conversation access for
@@ -182,7 +182,7 @@ plugin instance and reruns registration with the new settings.
 
 The catalog is the registration API, not a promise that every runtime emits
 every hook. For example, `before_agent_run` is implemented by the embedded and
-CLI runners and by Gateway admission for Aurotrone worker turns. Workers with the
+CLI runners and by Gateway admission for Max worker turns. Workers with the
 `worker-turn-admission-v1` capability report their final system prompt after
 completing host runtime facts and skill references. The Gateway supplies its
 authoritative prepared triggering prompt, history, channel, account, sender, and
@@ -211,7 +211,7 @@ Check `api.runtime.capabilities?.includes("channel-ingress-transform-v1")`
 before registering `before_channel_ingress`. A plugin that requires pre-storage
 privacy must refuse unsupported hosts and verify that its handler is registered;
 an absent or permission-blocked handler does not protect intake. Existing
-`aurotrone plugins inspect <id> --runtime --json` reports registered `typedHooks`.
+`max plugins inspect <id> --runtime --json` reports registered `typedHooks`.
 
 The handler receives `{ event }` and `{ channelId, accountId, signal }`. `event`
 is the provider's raw transport value, not a normalized chat message. Validate
@@ -239,7 +239,7 @@ hooks, which cannot protect the raw durable ingress payload.
 
 | Symptom                                    | Check                                                                                                                                                                                                                                                          |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plugin loads but the handler never runs    | Use `api.on` for typed names, inspect `aurotrone plugins inspect <id> --runtime --json`, and check diagnostics for blocked registrations. Runtime inspection loads the plugin in the inspecting process; use `aurotrone plugins reload <id>` after code changes. |
+| Plugin loads but the handler never runs    | Use `api.on` for typed names, inspect `max plugins inspect <id> --runtime --json`, and check diagnostics for blocked registrations. Runtime inspection loads the plugin in the inspecting process; use `max plugins reload <id>` after code changes. |
 | Conversation hook is blocked               | Set `plugins.entries.<id>.hooks.allowConversationAccess: true`; for prompt hooks, also check that `allowPromptModification` is not `false`. These keys belong under `hooks`, not the plugin's `config`.                                                        |
 | `before_model_request` never runs          | Set `plugins.entries.<id>.hooks.allowModelRequest: true` in addition to the conversation and prompt permissions. The hook is off by default.                                                                                                                   |
 | Hook works for one runtime or trigger only | Check the runtime boundary and `eligibleTriggers`. Missing context fields are not proof of a different sender, agent, or authorization state.                                                                                                                  |

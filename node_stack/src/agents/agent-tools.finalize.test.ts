@@ -1,7 +1,7 @@
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import * as toolSchema from "@aurotrone/ai/internal/tool-schema";
-import * as normalization from "@aurotrone/normalization-core";
-import * as normalizationCrypto from "@aurotrone/normalization-core/node-crypto";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import * as toolSchema from "@max/ai/internal/tool-schema";
+import * as normalization from "@max/normalization-core";
+import * as normalizationCrypto from "@max/normalization-core/node-crypto";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";

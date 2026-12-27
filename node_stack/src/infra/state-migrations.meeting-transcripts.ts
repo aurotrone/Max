@@ -4,9 +4,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { ensureMeetingTranscriptsSchema } from "../transcripts/sqlite-schema.js";
 import {
   safeTranscriptPathSegment,
@@ -59,7 +59,7 @@ function finishPendingMigration(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db: database }) => {
       const db = migrationDb(database);
       executeSqliteQuerySync(
@@ -87,7 +87,7 @@ function finishPendingMigration(params: {
           .where("id", "=", params.runId),
       );
     },
-    { env: { ...params.env, AUROTRONE_STATE_DIR: params.stateDir } },
+    { env: { ...params.env, MAX_STATE_DIR: params.stateDir } },
     { operationLabel: "meeting-transcripts.legacy-import.finish" },
   );
 }
@@ -135,8 +135,8 @@ function readPendingImportRuns(params: {
   stateDir: string;
   sourceRoot: string;
 }): PendingImportRun[] {
-  const database = openAurotroneStateDatabase({
-    env: { ...params.env, AUROTRONE_STATE_DIR: params.stateDir },
+  const database = openMaxStateDatabase({
+    env: { ...params.env, MAX_STATE_DIR: params.stateDir },
   });
   const db = migrationDb(database.db);
   const rows = executeSqliteQuerySync(
@@ -246,7 +246,7 @@ async function resumePendingImports(params: {
               ...run.canonicalRelativeDirs,
               ...(await listCanonicalMeetingTranscriptExportDirs({
                 rootDir: params.sourceRoot,
-                env: { ...params.env, AUROTRONE_STATE_DIR: params.stateDir },
+                env: { ...params.env, MAX_STATE_DIR: params.stateDir },
               })),
             ]),
           ];
@@ -333,7 +333,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
   try {
     lock = await acquireGatewayLock({
       allowInTests: true,
-      env: { ...env, AUROTRONE_STATE_DIR: params.stateDir },
+      env: { ...env, MAX_STATE_DIR: params.stateDir },
       role: "sqlite-maintenance",
       timeoutMs: 5_000,
     });
@@ -362,9 +362,9 @@ export async function migrateLegacyMeetingTranscripts(params: {
     result = await lock.run(async () => {
       fsSync.mkdirSync(params.stateDir, { recursive: true });
       await validateMeetingTranscriptRoot(detected.sourceDir, { allowMissing: true });
-      const databaseOptions = { env: { ...env, AUROTRONE_STATE_DIR: params.stateDir } };
+      const databaseOptions = { env: { ...env, MAX_STATE_DIR: params.stateDir } };
       ensureMeetingTranscriptsSchema(databaseOptions);
-      const repaired = runAurotroneStateWriteTransaction(
+      const repaired = runMaxStateWriteTransaction(
         ({ db: database }) => {
           const db = migrationDb(database);
           const rows = executeSqliteQuerySync(
@@ -421,7 +421,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
       const sessionRelativeDirs = await listLegacyMeetingTranscriptSessionDirs(detected.sourceDir);
       const sessionRelativeDirSet = new Set(sessionRelativeDirs);
       const detectionState = await readMeetingTranscriptMigrationDetectionState({
-        env: { ...env, AUROTRONE_STATE_DIR: params.stateDir },
+        env: { ...env, MAX_STATE_DIR: params.stateDir },
       });
       const legacyRelativeDirs: string[] = [];
       const partialRelativeDirs: string[] = [];
@@ -463,7 +463,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
         );
       }
       for (const snapshot of snapshots) {
-        const database = openAurotroneStateDatabase(databaseOptions);
+        const database = openMaxStateDatabase(databaseOptions);
         const existing = executeSqliteQueryTakeFirstSync(
           database.db,
           migrationDb(database.db)
@@ -521,7 +521,7 @@ export async function migrateLegacyMeetingTranscripts(params: {
       const archiveRoot = resolveArchiveRoot(detected.sourceDir, now);
       const canonicalRelativeDirs = await listCanonicalMeetingTranscriptExportDirs({
         rootDir: detected.sourceDir,
-        env: { ...env, AUROTRONE_STATE_DIR: params.stateDir },
+        env: { ...env, MAX_STATE_DIR: params.stateDir },
       });
       insertMeetingTranscriptSnapshots({
         snapshots,

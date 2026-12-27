@@ -1,4 +1,4 @@
-import { resolvePositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolvePositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { readResponseBodySnippet } from "../infra/http-error-body.js";
 import {
   postJsonRequest,
@@ -89,7 +89,7 @@ export async function minimaxUnderstandImage(params: {
       defaultHeaders: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "MM-API-Source": "Aurotrone",
+        "MM-API-Source": "Max",
       },
       request: params.request,
       provider: params.provider ?? "minimax",

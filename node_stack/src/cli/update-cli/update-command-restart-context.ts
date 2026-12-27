@@ -1,5 +1,5 @@
 import { isRestartEnabled } from "../../config/commands.flags.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import {
   readDaemonRuntimePin,
   withDaemonRuntimePinMigration,
@@ -91,7 +91,7 @@ export async function prepareUpdateRestart(
         !serviceUpdateVerdict.refreshDefinition &&
         serviceState.running &&
         serviceState.runtime?.pid &&
-        process.env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1" &&
+        process.env.MAX_UPDATE_RUN_HANDOFF !== "1" &&
         !gatewayMaintenanceBlock(serviceState, params.result.root ?? params.root)
       ) {
         gitReleaseRestartMode = "native";
@@ -121,7 +121,7 @@ export async function prepareUpdateRestart(
       } else if (serviceUpdateVerdict.kind === "foreign") {
         serviceMutationAllowed = false;
         serviceMutationSkipMessage =
-          "Gateway service management skipped: the service belongs to a different Aurotrone installation and was left untouched.";
+          "Gateway service management skipped: the service belongs to a different Max installation and was left untouched.";
       } else if (
         !skipLegacyServiceRestart &&
         (useInstalledState
@@ -182,7 +182,7 @@ export async function prepareUpdateRestart(
         serviceStartRefused = true;
         gatewayServiceEnv = serviceStateReadEnv;
         serviceMutationAllowed = false;
-        serviceMutationSkipMessage = `SERVICE-DEFINITION: ${refusal.message} The updated installation is kept; after resolving the service hold, run \`${formatCliCommand("aurotrone gateway start", serviceStateReadEnv)}\`. Gateway readiness remains unverified.`;
+        serviceMutationSkipMessage = `SERVICE-DEFINITION: ${refusal.message} The updated installation is kept; after resolving the service hold, run \`${formatCliCommand("max gateway start", serviceStateReadEnv)}\`. Gateway readiness remains unverified.`;
       } else if (params.preManagedServiceStop?.stopped) {
         const message =
           err instanceof GatewayServiceUpdateOwnershipError
@@ -193,7 +193,7 @@ export async function prepareUpdateRestart(
         serviceMutationAllowed = false;
         serviceMutationSkipMessage =
           "Code update completed; gateway service management skipped because its current ownership could not be inspected. " +
-          "Run `aurotrone gateway status --deep` before restarting it manually.";
+          "Run `max gateway status --deep` before restarting it manually.";
       }
     }
   }

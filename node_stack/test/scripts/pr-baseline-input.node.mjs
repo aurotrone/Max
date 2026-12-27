@@ -176,8 +176,8 @@ function fixture(t) {
     TMPDIR: scratch,
   };
   delete env.NODE_OPTIONS;
-  delete env.AUROTRONE_PR_LIFETIME_FILE;
-  delete env.AUROTRONE_PR_LIFETIME_ANCESTORS;
+  delete env.MAX_PR_LIFETIME_FILE;
+  delete env.MAX_PR_LIFETIME_ANCESTORS;
   const git = (args) => execFileSync("git", args, { cwd: root, env, encoding: "utf8" }).trim();
   git(["init", "-q"]);
   git(["config", "commit.gpgsign", "false"]);
@@ -205,7 +205,7 @@ if args and args[0]=='hash-object':
   if not os.path.exists(os.environ['INPUT_NOTIFY']):
    sys.stderr.write('owner notification could not progress during Git input\\n');sys.exit(95)
  if os.environ.get('INPUT_LIFETIME'):
-  probe=os.open(os.environ['AUROTRONE_PR_LIFETIME_FILE'],os.O_RDWR)
+  probe=os.open(os.environ['MAX_PR_LIFETIME_FILE'],os.O_RDWR)
   try:
    try: fcntl.flock(probe,fcntl.LOCK_EX|fcntl.LOCK_NB)
    except BlockingIOError: pass
@@ -247,7 +247,7 @@ os.execv(${JSON.stringify(realGit)},[${JSON.stringify(realGit)},*args])
     let childArgs = args;
     const options = {
       ...env,
-      AUROTRONE_PR_GIT: proxy,
+      MAX_PR_GIT: proxy,
       INPUT_EXPECTED_OID: oid(bytes),
       ...overrides,
     };
@@ -264,11 +264,11 @@ os.execv(${JSON.stringify(realGit)},[${JSON.stringify(realGit)},*args])
       if (lifetime) {
         const file = join(root, ".local", "lifetime");
         writeFileSync(file, "", { mode: 0o600 });
-        options.AUROTRONE_PR_LIFETIME_FILE = file;
+        options.MAX_PR_LIFETIME_FILE = file;
         options.NODE_OPTIONS = `--require=${lifetimePreload}`;
         options.INPUT_LIFETIME = "1";
         setup.push(
-          "fd=os.open(os.environ['AUROTRONE_PR_LIFETIME_FILE'],os.O_RDWR)",
+          "fd=os.open(os.environ['MAX_PR_LIFETIME_FILE'],os.O_RDWR)",
           "fcntl.flock(fd,fcntl.LOCK_SH)",
           "os.dup2(fd,7)",
           "os.set_inheritable(7,True)",
@@ -397,7 +397,7 @@ test("captured input forwards successful Git diagnostics", posix, (t) => {
 test("captured input preserves spawn and Git failures", posix, (t) => {
   const f = fixture(t);
   for (const [overrides, message] of [
-    [{ AUROTRONE_PR_GIT: join(f.root, "missing-git") }, /ENOENT/],
+    [{ MAX_PR_GIT: join(f.root, "missing-git") }, /ENOENT/],
     [{ INPUT_GIT_FAILURE: "1" }, /fixture Git hash failure/],
   ]) {
     const result = f.run(Buffer.from("failure\n"), overrides);
@@ -417,7 +417,7 @@ test("captured-input errors retain native process diagnostics", posix, async (t)
     const anchor = f.git(["rev-parse", "HEAD"]);
     const env = {
       ...f.env,
-      AUROTRONE_PR_GIT: f.proxy,
+      MAX_PR_GIT: f.proxy,
       ...(removeProxy
         ? { INPUT_REMOVE_PROXY: "1" }
         : failure === "input"

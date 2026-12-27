@@ -1,3 +1,3 @@
 export function channelDocsUrl(channelId: string): string {
-  return `https://docs.aurotrone.ai/channels/${encodeURIComponent(channelId)}`;
+  return `https://docs.max.ai/channels/${encodeURIComponent(channelId)}`;
 }

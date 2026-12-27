@@ -1,7 +1,7 @@
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import type {
-  AurotronePluginNodeHostCommandContext,
-  AurotronePluginNodeWorkspaceLease,
+  MaxPluginNodeHostCommandContext,
+  MaxPluginNodeWorkspaceLease,
 } from "../plugins/types.node-host.js";
 
 export async function withNodeHostPluginInvocation<T>(
@@ -10,11 +10,11 @@ export async function withNodeHostPluginInvocation<T>(
     sessionKey,
     signal,
   }: {
-    context?: AurotronePluginNodeHostCommandContext;
+    context?: MaxPluginNodeHostCommandContext;
     sessionKey?: string | null;
     signal?: AbortSignal;
   },
-  operation: (context: AurotronePluginNodeHostCommandContext | undefined) => Promise<T>,
+  operation: (context: MaxPluginNodeHostCommandContext | undefined) => Promise<T>,
 ): Promise<T> {
   const acquireManagedWorkspace = context?.acquireManagedWorkspace;
   const acquireManagedWorkspaceAsync = context?.acquireManagedWorkspaceAsync;
@@ -29,7 +29,7 @@ export async function withNodeHostPluginInvocation<T>(
       throw new Error("node placement workspace invocation authority is closed");
     }
   };
-  const bindWorkspace = (workspace: AurotronePluginNodeWorkspaceLease, key: string) => {
+  const bindWorkspace = (workspace: MaxPluginNodeWorkspaceLease, key: string) => {
     const environment = workspace.processEnvironment;
     return environment
       ? {
@@ -79,7 +79,7 @@ export async function withNodeHostPluginInvocation<T>(
                 ) => {
                   warnPluginSdkDeprecation({
                     family: "node-host-sync-workspace",
-                    method: "AurotronePluginNodeHostCommandContext.acquireManagedWorkspace",
+                    method: "MaxPluginNodeHostCommandContext.acquireManagedWorkspace",
                     replacement: "await context.acquireManagedWorkspaceAsync()",
                   });
                   assertCurrent(request.sessionKey);

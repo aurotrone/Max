@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import { collectDiscordSecurityAuditFindings } from "./security-audit.js";
@@ -13,7 +13,7 @@ const { readChannelAllowFromStoreMock } = vi.hoisted(() => ({
   readChannelAllowFromStoreMock: vi.fn(async () => [] as string[]),
 }));
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", () => ({
+vi.mock("max/plugin-sdk/conversation-runtime", () => ({
   readChannelAllowFromStore: readChannelAllowFromStoreMock,
 }));
 
@@ -22,7 +22,7 @@ function guildConfig(guild: Guild, key = "team-space"): DiscordAccountConfig {
 }
 
 async function collectFindings(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   config: DiscordAccountConfig;
   accountId?: string;
   orderedAccountIds?: string[];

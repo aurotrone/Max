@@ -1,6 +1,6 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isTranscriptArtifactProvider } from "../../../../packages/agent-core/src/harness/session/transcript-model.js";
 import { isLegacyCodexProviderId } from "../../../../src/config/legacy-codex-provider.js";
 import { messageSubagentCompletions } from "../../../../src/shared/subagent-completion.js";
@@ -252,7 +252,7 @@ type RunTimingOptions = {
 };
 
 function recordedOutputTime(message: unknown) {
-  const time = asRecord(asRecord(message)?.["__aurotrone"])?.recordTimestampMs;
+  const time = asRecord(asRecord(message)?.["__max"])?.recordTimestampMs;
   return typeof time === "number" && Number.isFinite(time) ? time : undefined;
 }
 

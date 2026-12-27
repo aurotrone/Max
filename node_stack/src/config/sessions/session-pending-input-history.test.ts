@@ -1,15 +1,15 @@
 import fs from "node:fs";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import {
   observeHostDataSql,
   trackSqliteStatementExecutions,
 } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { MAX_PAYLOAD_BYTES } from "../../gateway/payload-limits.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   listSessionPendingInputs,
   readSessionPendingInput,
@@ -30,8 +30,8 @@ import {
 import * as historyRuntime from "./session-transcript-worker-runtime.js";
 
 it("skips covered empty history and reads a newly staged input after its owner commits", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:resident-pending-history",
@@ -40,7 +40,7 @@ it("skips covered empty history and reads a newly staged input after its owner c
       env,
     };
     writeSessionEntry(database, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
-    const identity = readAurotroneAgentDatabaseIdentity(database);
+    const identity = readMaxAgentDatabaseIdentity(database);
     if (typeof identity.identity !== "string") {
       throw new Error("Pending history fixture requires a durable database");
     }
@@ -98,7 +98,7 @@ it("skips covered empty history and reads a newly staged input after its owner c
 });
 
 it("reuses the admitted physical owner for repeated pending history reads", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope, database } = createPendingHistoryFixture("prepared-pending-history");
     await listSessionPendingInputs(scope);
     const stat = vi.spyOn(fs, "statSync");
@@ -117,7 +117,7 @@ it("reuses the admitted physical owner for repeated pending history reads", asyn
 });
 
 it("serves empty pending history from its counted snapshot in one data read", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope, database } = createPendingHistoryFixture("empty-pending-history");
     const counter = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
@@ -134,7 +134,7 @@ it("serves empty pending history from its counted snapshot in one data read", as
 });
 
 it("bounds materialized pending pages by bytes without truncating input or skipping its cursor", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope } = createPendingHistoryFixture("pending-history-bytes");
     const content = "x".repeat(Math.floor(MAX_PAYLOAD_BYTES / 2));
     const receipts: SessionPendingInputReceipt[] = [];
@@ -172,7 +172,7 @@ it("bounds materialized pending pages by bytes without truncating input or skipp
 it.each(["context", "id"] as const)(
   "reads %s in one statement and includes later committed inputs",
   async (mode) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { scope, database } = createPendingHistoryFixture("pending-context");
       let inputId = "not-yet-written";
       const read = () => {
@@ -220,7 +220,7 @@ it.each(["context", "id"] as const)(
 );
 
 it("reads pending history and exact messages without caller-thread data SQL", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope, database } = createPendingHistoryFixture(
       "pending-history",
       "pending-history-session",
@@ -289,7 +289,7 @@ it("reads pending history and exact messages without caller-thread data SQL", as
 });
 
 it("reads all unowned durable FIFO inputs after a crash or graceful shutdown", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope, database } = createPendingHistoryFixture("graceful-input-queue");
     const crashed = expectDefined(
       await stageSessionPendingInput(

@@ -1,5 +1,5 @@
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { extractErrorCode } from "max/plugin-sdk/security-runtime";
 import { resolveProfile, type ResolvedBrowserProfile } from "../config.js";
 import {
   getProfileLifecycle,
@@ -25,7 +25,7 @@ type PendingRelayEnsure = {
 const pendingRelayEnsures = new WeakMap<ProfileRuntimeState, PendingRelayEnsure>();
 
 export const EXTENSION_PAIRING_HINT =
-  "Run `aurotrone browser extension install`, load the printed unpacked directory once, and wait for automatic setup.";
+  "Run `max browser extension install`, load the printed unpacked directory once, and wait for automatic setup.";
 
 function applyInternalRelayToken(
   state: BrowserServerState,

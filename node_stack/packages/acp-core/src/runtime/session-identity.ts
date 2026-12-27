@@ -1,5 +1,5 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString as normalizeText } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString as normalizeText } from "@max/normalization-core/string-coerce";
 import type { SessionAcpIdentity, SessionAcpIdentitySource, SessionAcpMeta } from "../types.js";
 import type { AcpRuntimeHandle, AcpRuntimeStatus } from "./types.js";
 

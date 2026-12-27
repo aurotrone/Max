@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 
 export const RETIRED_MATRIX_STATE_FILENAMES: ReadonlySet<string> = new Set([
   "thread-bindings.json",
@@ -19,10 +19,10 @@ export async function assertMatrixSupportedStateRoot(rootDir: string): Promise<v
 }
 
 export const RETIRED_MATRIX_STATE_REMEDIATION =
-  'Install Aurotrone 2026.9.5, run "aurotrone doctor --fix", and start the Matrix channel once to migrate it, then upgrade to latest.';
+  'Install Max 2026.9.5, run "max doctor --fix", and start the Matrix channel once to migrate it, then upgrade to latest.';
 
 export function describeRetiredMatrixState(filePath: string): string {
-  return `Retired pre-July Matrix state at ${filePath} was left unchanged. ${RETIRED_MATRIX_STATE_REMEDIATION} See https://docs.aurotrone.ai/channels/matrix-migration.`;
+  return `Retired pre-July Matrix state at ${filePath} was left unchanged. ${RETIRED_MATRIX_STATE_REMEDIATION} See https://docs.max.ai/channels/matrix-migration.`;
 }
 
 export async function assertMatrixSupportedStateFile(filePath: string): Promise<void> {

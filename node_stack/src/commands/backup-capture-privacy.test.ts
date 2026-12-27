@@ -6,10 +6,10 @@ import { createBackupArchive } from "../infra/backup-create.js";
 import { isolatedBackupCase, listArchiveEntries } from "../infra/backup-create.test-support.js";
 import { createGitBackup } from "../snapshot/git-backup.js";
 import { createLocalSqliteSnapshotProvider } from "../snapshot/local-repository.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { MAX_STATE_SCHEMA_SQL } from "../state/max-state-schema.js";
 import { backupGitCreateCommand } from "./backup-git.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import { backupSqliteCreateCommand } from "./backup-sqlite.js";
@@ -17,8 +17,8 @@ import { verifyBackupArchive } from "./backup-verify.js";
 import { backupCreateCommand } from "./backup.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
-const markerName = ".aurotrone-private-update-capture";
-const validMarker = "aurotrone-private-update-capture-v1\n";
+const markerName = ".max-private-update-capture";
+const validMarker = "max-private-update-capture-v1\n";
 
 async function linkDirectory(target: string, alias: string) {
   await fs.symlink(target, alias, process.platform === "win32" ? "junction" : "dir");
@@ -32,9 +32,9 @@ async function writeFiles(directory: string, files: Record<string, string>) {
 }
 
 function createDatabase(databasePath: string, role: "global" | "agent" = "global") {
-  const version = role === "global" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION;
+  const version = role === "global" ? MAX_STATE_SCHEMA_VERSION : MAX_AGENT_SCHEMA_VERSION;
   const db = new DatabaseSync(databasePath);
-  db.exec(role === "global" ? AUROTRONE_STATE_SCHEMA_SQL : AUROTRONE_AGENT_SCHEMA_SQL);
+  db.exec(role === "global" ? MAX_STATE_SCHEMA_SQL : MAX_AGENT_SCHEMA_SQL);
   db.exec(`PRAGMA user_version=${version}`);
   db.prepare(
     "INSERT INTO schema_meta(meta_key,role,schema_version,agent_id,created_at,updated_at) VALUES('primary',?,?,?,1,1)",
@@ -52,7 +52,7 @@ describe("private update capture exclusion", () => {
     entries: Record<string, { workspace?: string; agentDir?: string }>,
   ) {
     await fs.writeFile(
-      path.join(stateDir, "aurotrone.json"),
+      path.join(stateDir, "max.json"),
       JSON.stringify({ agents: { ownership: "explicit", entries } }),
     );
   }
@@ -62,9 +62,9 @@ describe("private update capture exclusion", () => {
       layout: "home",
       scenario: "empty",
       prefix: "backup-capture-privacy-",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     })(async (state, ...args: Args) => {
-      state.envVars.AUROTRONE_HOME = undefined;
+      state.envVars.MAX_HOME = undefined;
       state.applyEnv();
       home = state.home;
       stateDir = state.stateDir;
@@ -140,7 +140,7 @@ describe("private update capture exclusion", () => {
       await fs.writeFile(configPath, "{}");
       const captureAlias = owner + ".update-captures";
       await linkDirectory(target, captureAlias);
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(captureAlias, "config.json"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(captureAlias, "config.json"));
       await expect(
         backupCreateCommand(createTestRuntime(), { output, onlyConfig: true, verify: true }),
       ).rejects.toThrow("Private update captures are excluded from backups and support exports.");
@@ -199,7 +199,7 @@ describe("private update capture exclusion", () => {
       await fs.rename(otherState, `${otherState}-renamed`);
       await writeFiles(healthy, {
         "healthy.txt": "ordinary workspace bytes",
-        "manifest.json": '{"schema":"aurotrone.update-capture.v1"}',
+        "manifest.json": '{"schema":"max.update-capture.v1"}',
       });
       const alias = path.join(home, "artifact-alias");
       await linkDirectory(moved, alias);
@@ -371,11 +371,11 @@ describe("private update capture exclusion", () => {
       const marker = path.join(marked, markerName);
       const databasePath = path.join(
         target,
-        role === "global" ? "aurotrone.sqlite" : "aurotrone-agent.sqlite",
+        role === "global" ? "max.sqlite" : "max-agent.sqlite",
       );
       createDatabase(databasePath, role === "global" ? "global" : "agent");
       const alias =
-        role === "global" ? path.join(marked, "aurotrone.sqlite") : path.join(marked, "agent");
+        role === "global" ? path.join(marked, "max.sqlite") : path.join(marked, "agent");
       await fs.symlink(
         role === "global" ? databasePath : target,
         alias,
@@ -388,7 +388,7 @@ describe("private update capture exclusion", () => {
         },
       });
       for (const key of ["GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"]) {
-        vi.stubEnv(key, "Aurotrone Test");
+        vi.stubEnv(key, "Max Test");
       }
       for (const key of ["GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"]) {
         vi.stubEnv(key, "test@example.invalid");

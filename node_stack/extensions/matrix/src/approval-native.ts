@@ -2,22 +2,22 @@ import {
   createChannelApprovalCapability,
   createApproverRestrictedNativeApprovalCapabilityAsync,
   splitChannelApprovalCapability,
-} from "aurotrone/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+} from "max/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-adapter-runtime";
 import {
   createChannelNativeOriginTargetResolverAsync,
   resolveApprovalRequestSessionConversation,
-} from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import type { ChannelApprovalCapability } from "aurotrone/plugin-sdk/channel-contract";
+} from "max/plugin-sdk/approval-runtime";
+import type { ChannelApprovalCapability } from "max/plugin-sdk/channel-contract";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalStringifiedId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getMatrixApprovalAuthApprovers, matrixApprovalAuth } from "./approval-auth.js";
 import { isMatrixApprovalReactionAuthorizedSender } from "./approval-reaction-auth.js";
 import {

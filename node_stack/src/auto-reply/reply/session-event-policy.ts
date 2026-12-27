@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { resolveAgentEntry } from "../../agents/agent-scope-config.js";
 import { resolveModelProviderAuthConfig } from "../../agents/model-auth-provider-route.js";
 import { buildAllowedModelSet } from "../../agents/model-selection-shared.js";
@@ -15,7 +15,7 @@ import { getRuntimeConfigCapture } from "../../config/runtime-config-capture-sta
 import { getRuntimeConfigSnapshotMetadata } from "../../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { SessionWorkStartChangedError } from "../../config/sessions/work-start-error.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCronJobToolPolicyContext } from "../../cron/execution-context-admission.js";
 import { resolveCronRunToolsAllow } from "../../cron/tools-allow.js";
 import type { CronStoredJob } from "../../cron/types.js";
@@ -31,7 +31,7 @@ type PolicySelection = Omit<
 const MAX_CONFIG_READMISSION_ATTEMPTS = 2;
 
 export function captureSessionEventConfigPolicy(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   job?: CronStoredJob,
 ) {
@@ -59,7 +59,7 @@ export function captureSessionEventConfigPolicy(
         checkedPublication = publication;
       }
     },
-    assertCurrent(current: AurotroneConfig, routeChannels: Array<string | undefined>) {
+    assertCurrent(current: MaxConfig, routeChannels: Array<string | undefined>) {
       const currentPublication = getRuntimeConfigSnapshotMetadata();
       if (started || (current === checkedConfig && currentPublication === checkedPublication)) {
         return;
@@ -77,14 +77,14 @@ export function captureSessionEventConfigPolicy(
 }
 
 export function captureSessionEventConfigRelevance(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   job: CronStoredJob | undefined,
   selection?: PolicySelection,
 ) {
   const captured = captureRuntimeConfig(config);
   const runtimeOwnsMcpServers =
-    selection?.agentRuntime === "aurotrone" && selection.cliExecution === false;
+    selection?.agentRuntime === "max" && selection.cliExecution === false;
   const creatorChannel =
     job &&
     resolveScheduledToolCallerContext({
@@ -107,7 +107,7 @@ export function captureSessionEventConfigRelevance(
     !selection ||
     normalizeProviderId(provider) === normalizeProviderId(selection.provider) ||
     normalizeProviderId(provider) === authProvider;
-  const profileIds = (value: AurotroneConfig) =>
+  const profileIds = (value: MaxConfig) =>
     new Set(
       Object.entries(value.auth?.profiles ?? {})
         .filter(([id, profile]) => {
@@ -121,15 +121,15 @@ export function captureSessionEventConfigRelevance(
         .map(([id]) => id),
     );
   const capturedProfileIds = selection ? profileIds(captured) : new Set<string>();
-  const sameModelPolicy = (before: AurotroneConfig, after: AurotroneConfig) => {
-    const policy = (value: AurotroneConfig) => [
+  const sameModelPolicy = (before: MaxConfig, after: MaxConfig) => {
+    const policy = (value: MaxConfig) => [
       value.agents?.defaults?.modelPolicy,
       resolveAgentEntry(value, agentId)?.modelPolicy,
     ];
     if (!selection || isDeepStrictEqual(policy(before), policy(after))) {
       return true;
     }
-    const allows = (cfg: AurotroneConfig) =>
+    const allows = (cfg: MaxConfig) =>
       buildAllowedModelSet({
         cfg,
         agentId,
@@ -138,7 +138,7 @@ export function captureSessionEventConfigRelevance(
       }).allows(selection);
     return allows(before) === allows(after);
   };
-  return (current: AurotroneConfig, routeChannels: Array<string | undefined>) => {
+  return (current: MaxConfig, routeChannels: Array<string | undefined>) => {
     const channels = [
       ...new Set([creatorChannel, ...routeChannels].filter((id): id is string => Boolean(id))),
     ];
@@ -158,7 +158,7 @@ export function captureSessionEventConfigRelevance(
         meta: _meta,
         plugins: _plugins,
         ...global
-      }: AurotroneConfig,
+      }: MaxConfig,
       profiles: ReadonlySet<string>,
     ) => ({
       ...global,
@@ -248,7 +248,7 @@ export function captureSessionEventConfigRelevance(
           : channels.includes(tokens[1]))
       );
     };
-    const projectFacts = (value: AurotroneConfig, profiles: ReadonlySet<string>) => {
+    const projectFacts = (value: MaxConfig, profiles: ReadonlySet<string>) => {
       const facts = serializeConfigResolutionFacts(value);
       return (
         facts && {
@@ -257,7 +257,7 @@ export function captureSessionEventConfigRelevance(
         }
       );
     };
-    const pair = (value: AurotroneConfig, profiles: ReadonlySet<string>) => {
+    const pair = (value: MaxConfig, profiles: ReadonlySet<string>) => {
       const source = getRuntimeConfigCapture(value)?.source ?? value;
       return {
         runtime: project(value, profiles),

@@ -11,9 +11,9 @@ const fixture = vi.hoisted(() => ({
   buildId: "2026.9.1-runtime-b",
   build: vi.fn(),
 }));
-vi.mock("../infra/aurotrone-root.js", () => ({
-  resolveAurotronePackageRoot: async () => fixture.root,
-  resolveAurotronePackageRootSync: () => fixture.root,
+vi.mock("../infra/max-root.js", () => ({
+  resolveMaxPackageRoot: async () => fixture.root,
+  resolveMaxPackageRootSync: () => fixture.root,
 }));
 vi.mock("../infra/control-ui-assets.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/control-ui-assets.js")>()),
@@ -35,7 +35,7 @@ import { makeMockHttpResponse } from "./test-http-response.js";
 const buildResult = { code: 0, termination: "exit" };
 const assetId = (buildId: string) => `${buildId}-${"a".repeat(64)}`;
 const at = (...parts: string[]) => path.join(fixture.root, ...parts);
-const macRoot = () => at("Aurotrone.app", "Contents", "Resources", "control-ui");
+const macRoot = () => at("Max.app", "Contents", "Resources", "control-ui");
 
 async function requestIndex(root: ControlUiRootState) {
   const response = makeMockHttpResponse();
@@ -52,7 +52,7 @@ async function writeUi(root: string, buildId: string) {
   await fs.writeFile(path.join(root, "assets/startup.js"), "export {};");
   await fs.writeFile(
     path.join(root, "index.html"),
-    `<html data-aurotrone-control-ui-build-id="${assetId(buildId)}"><script src="./assets/startup.js"></script></html>`,
+    `<html data-max-control-ui-build-id="${assetId(buildId)}"><script src="./assets/startup.js"></script></html>`,
   );
 }
 
@@ -70,10 +70,10 @@ function createLifecycle(override?: string) {
 beforeEach(async () => {
   fixture.buildId = "2026.9.1-runtime-b";
   fixture.root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-identity-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-ui-identity-")),
   );
   fixture.selectedRoot = at("dist", "control-ui");
-  vi.stubEnv("AUROTRONE_STATE_DIR", at("state"));
+  vi.stubEnv("MAX_STATE_DIR", at("state"));
   await fs.mkdir(at("ui"));
   await fs.mkdir(at("scripts"));
   await fs.writeFile(at("ui", "vite.config.ts"), "export {};");
@@ -165,7 +165,7 @@ test.each([
     if (failed) {
       expect(lifecycle.state).toEqual({ kind: "failed" });
       for (const message of brokenMac
-        ? [fixture.selectedRoot, "Reinstall Aurotrone"]
+        ? [fixture.selectedRoot, "Reinstall Max"]
         : ["expected 2026.9.1-runtime-b"]) {
         expect(warn).toHaveBeenCalledWith(expect.stringContaining(message));
       }

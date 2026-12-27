@@ -1,4 +1,4 @@
-import type { SkillsWorkshopReadResult } from "@aurotrone/gateway-protocol";
+import type { SkillsWorkshopReadResult } from "@max/gateway-protocol";
 import { createMemo, createSignal, onSettled } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationContext } from "../../app/context.ts";
@@ -687,8 +687,8 @@ export function SkillWorkshopPage() {
     };
   });
   return (
-    <aurotrone-skill-workshop-page>
+    <max-skill-workshop-page>
       <SkillWorkshopView view={view} reads={{ listRequest, list, viewerRequest, viewer }} />
-    </aurotrone-skill-workshop-page>
+    </max-skill-workshop-page>
   );
 }

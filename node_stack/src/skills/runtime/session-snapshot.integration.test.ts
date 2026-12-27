@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { finalizeAgentToolAvailability } from "../../agents/agent-tool-availability.js";
@@ -12,11 +12,11 @@ import { createReplySessionEntryHandle } from "../../auto-reply/reply/session-en
 import { ensureSkillSnapshot } from "../../auto-reply/reply/session-updates.js";
 import { stripRuntimeOnlySessionSkillsFields } from "../../config/sessions/store-entry-shape.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createSkillEntry } from "../loading/skill-entry-metadata.js";
 import { loadSkillRootRecords } from "../loading/skill-root-loader.js";
@@ -37,12 +37,12 @@ import { resolveReusableWorkspaceSkillSnapshot } from "./session-snapshot.js";
 
 const names = (skills?: ReadonlyArray<{ name: string }>) => skills?.map(({ name }) => name);
 const resolution = (s: SkillSnapshot) => [s.prompt, s.resolvedSkills, s.discoverySkills];
-const missingTool = { metadata: '{"aurotrone":{"requires":{"bins":["fixture-missing-tool"]}}}' };
+const missingTool = { metadata: '{"max":{"requires":{"bins":["fixture-missing-tool"]}}}' };
 const temps = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     try {
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       cleanup();
     } finally {
@@ -53,15 +53,15 @@ const temps = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function fixture() {
-  const root = temps.make("aurotrone-async-skills-");
+  const root = temps.make("max-async-skills-");
   const workspaceDir = path.join(root, "workspace");
   for (const [key, value] of Object.entries({
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_BUNDLED_SKILLS_DIR: path.join(root, "bundled-skills"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled-plugins"),
+    MAX_HOME: root,
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_BUNDLED_SKILLS_DIR: path.join(root, "bundled-skills"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled-plugins"),
     PATH: path.join(root, "bin"),
   })) {
     vi.stubEnv(key, value);
@@ -75,7 +75,7 @@ async function fixture() {
   await write("probe", "Requires a local tool", missingTool);
   const visibleFile = path.join(workspaceDir, "skills", "visible", "SKILL.md");
   await write("visible", "Original instructions");
-  const config: AurotroneConfig = { plugins: { enabled: false } };
+  const config: MaxConfig = { plugins: { enabled: false } };
   const params = { workspaceDir, config, watch: false as const };
   const resolve = (
     options: Partial<Parameters<typeof resolveReusableWorkspaceSkillSnapshot>[0]> = {},
@@ -200,7 +200,7 @@ it.each([
 
 it("does not revive an ineligible source during cold snapshot hydration", async () => {
   await params.write("env-probe", "Environment prerequisite", {
-    metadata: '{"aurotrone":{"requires":{"env":["W8_SKILL_ENV_FIXTURE"]}}}',
+    metadata: '{"max":{"requires":{"env":["W8_SKILL_ENV_FIXTURE"]}}}',
   });
   vi.stubEnv("W8_SKILL_ENV_FIXTURE", "fixture");
   const original = await params.build();
@@ -263,7 +263,7 @@ it.each([false, true])(
 );
 
 it("discovers newly installed dependencies for fresh sessions without rewriting active snapshots", async () => {
-  vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+  vi.stubEnv("MAX_TEST_FAST", "0");
   params.config.skills = { load: { watch: false }, limits: { maxSkillsInPrompt: 1 } };
   const sessionStore: Record<string, SessionEntry> = {};
   const sessionKey = "agent:main:before-install";
@@ -284,7 +284,7 @@ it("discovers newly installed dependencies for fresh sessions without rewriting 
     expectDefined(sessionStore[sessionKey], "original session"),
   );
   for (const fast of ["0", "1"]) {
-    vi.stubEnv("AUROTRONE_TEST_FAST", fast);
+    vi.stubEnv("MAX_TEST_FAST", fast);
     const hydrated = await prepare(sessionKey);
     expect(hydrated.skillsSnapshot?.prompt).toBe(original.skillsSnapshot?.prompt);
     expect(names(hydrated.skillsSnapshot?.resolvedSkills)).toEqual(["visible"]);
@@ -302,7 +302,7 @@ it.each([
 ] as const)(
   "preserves concurrent reply state (first turn %s, handle %s, warm %s)",
   async (isFirstTurnInSession, useHandle, warm) => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "0");
+    vi.stubEnv("MAX_TEST_FAST", "0");
     params.config.skills = { load: { watch: false } };
     const sessionKey = "agent:main:main";
     let sessionEntry: SessionEntry = {

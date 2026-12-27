@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runDaemonRestart } from "../cli/daemon-cli/lifecycle.js";
 import * as configModule from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
 import { SystemAgentInferenceUnavailableError } from "./inference-error.js";
@@ -54,11 +54,11 @@ const verifiedConfig = {
   agents: {
     defaults: {
       model: "openai/gpt-5.5",
-      models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
+      models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } },
     },
   },
-} satisfies AurotroneConfig;
-const changedConfig: AurotroneConfig = {
+} satisfies MaxConfig;
+const changedConfig: MaxConfig = {
   agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
 };
 
@@ -129,7 +129,7 @@ describe("runSystemAgent", () => {
     ]) {
       await expect(
         runSystemAgent(withoutBinding({ ...common, ...options }), runtime),
-      ).rejects.toMatchObject({ message: expect.stringContaining("aurotrone onboard") });
+      ).rejects.toMatchObject({ message: expect.stringContaining("max onboard") });
     }
 
     expect(loadOverview).not.toHaveBeenCalled();
@@ -149,11 +149,11 @@ describe("runSystemAgent", () => {
 
     expect(runDaemonRestart).not.toHaveBeenCalled();
     expect(onReady).not.toHaveBeenCalled();
-    expect(lines.join("\n")).toContain("[aurotrone] planner: openai/gpt-5.5");
-    expect(lines.join("\n")).toContain("[aurotrone] interpreted: restart gateway");
+    expect(lines.join("\n")).toContain("[max] planner: openai/gpt-5.5");
+    expect(lines.join("\n")).toContain("[max] interpreted: restart gateway");
     expect(lines.join("\n")).toContain("Plan: restart the Gateway. Say yes to apply.");
     expect(lines.indexOf("Default model: openai/gpt-5.5")).toBeLessThan(
-      lines.findIndex((line) => line.includes("[aurotrone] planner:")),
+      lines.findIndex((line) => line.includes("[max] planner:")),
     );
   });
 
@@ -259,7 +259,7 @@ describe("runSystemAgent", () => {
     } else {
       await expect(run).rejects.toThrow("exit 1");
       expect(lines.join("\n")).toContain(
-        "Aurotrone needs an interactive TTY. Use --message for one command.",
+        "Max needs an interactive TTY. Use --message for one command.",
       );
     }
     expect(runInteractiveTui).toHaveBeenCalledTimes(isTTY ? 1 : 0);

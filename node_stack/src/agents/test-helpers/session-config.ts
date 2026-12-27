@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export function createPerSenderSessionConfig(
-  overrides: Partial<NonNullable<AurotroneConfig["session"]>> = {},
-): NonNullable<AurotroneConfig["session"]> {
+  overrides: Partial<NonNullable<MaxConfig["session"]>> = {},
+): NonNullable<MaxConfig["session"]> {
   return {
     mainKey: "main",
     scope: "per-sender",

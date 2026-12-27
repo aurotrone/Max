@@ -1,5 +1,5 @@
 import type { PackageManifest } from "./manifest.js";
-import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
+import { validateMaxPackageInstallCompatibility } from "./package-compat.js";
 import { hasRunnableInstalledNpmPayload } from "./update-config.js";
 
 export async function canRetainInstalledNpmPayload(params: {
@@ -9,10 +9,10 @@ export async function canRetainInstalledNpmPayload(params: {
   manifest: PackageManifest | undefined;
 }): Promise<boolean> {
   if (
-    validateAurotronePackageInstallCompatibility({
+    validateMaxPackageInstallCompatibility({
       currentHostVersion: params.currentHostVersion,
       pluginId: params.pluginId,
-      packageMetadata: params.manifest?.aurotrone,
+      packageMetadata: params.manifest?.max,
       allowLegacyBareSemver: true,
     }) !== null
   ) {

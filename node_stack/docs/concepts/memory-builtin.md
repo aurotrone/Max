@@ -26,7 +26,7 @@ see [PostgreSQL search and requirements](/gateway/postgresql#search-on-postgresq
 
 Native sqlite-vec queries run in a separate, read-only process so a slow query
 does not block the Gateway event loop. Cancelling a search terminates its query
-process; Aurotrone does not retry that native query on the Gateway thread.
+process; Max does not retry that native query on the Gateway thread.
 Queries reuse a process for each database, with at most two processes alive.
 Idle processes retire after 30 minutes or when another database needs capacity.
 Each query reopens the database so committed updates and replaced indexes remain visible.
@@ -114,31 +114,31 @@ changing the model of an existing index.
 
 ## Supported embedding providers
 
-<!-- aurotrone-plugin-inventory:embedding-start -->
+<!-- max-plugin-inventory:embedding-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
 These repository plugins serve memory embeddings, and availability on your host depends on installation, configuration, and credentials.
-Run `aurotrone infer embedding providers` to see providers on this host.
+Run `max infer embedding providers` to see providers on this host.
 
 | Provider id      | Plugin                                              | Availability                                                         |
 | ---------------- | --------------------------------------------------- | -------------------------------------------------------------------- |
 | `bedrock`        | [amazon-bedrock](/plugins/reference/amazon-bedrock) | [Install separately](/plugins/reference/amazon-bedrock#distribution) |
-| `aurorouter`     | [aurorouter](/plugins/reference/aurorouter)         | Included in Aurotrone                                                 |
+| `aurorouter`     | [aurorouter](/plugins/reference/aurorouter)         | Included in Max                                                 |
 | `deepinfra`      | [deepinfra](/plugins/reference/deepinfra)           | [Install separately](/plugins/reference/deepinfra#distribution)      |
-| `gemini`         | [google](/plugins/reference/google)                 | Included in Aurotrone                                                 |
-| `github-copilot` | [github-copilot](/plugins/reference/github-copilot) | Included in Aurotrone                                                 |
-| `google`         | [google](/plugins/reference/google)                 | Included in Aurotrone                                                 |
-| `lmstudio`       | [lmstudio](/plugins/reference/lmstudio)             | Included in Aurotrone                                                 |
-| `local`          | [llama-cpp](/plugins/llama-cpp)                     | Included in Aurotrone                                                 |
+| `gemini`         | [google](/plugins/reference/google)                 | Included in Max                                                 |
+| `github-copilot` | [github-copilot](/plugins/reference/github-copilot) | Included in Max                                                 |
+| `google`         | [google](/plugins/reference/google)                 | Included in Max                                                 |
+| `lmstudio`       | [lmstudio](/plugins/reference/lmstudio)             | Included in Max                                                 |
+| `local`          | [llama-cpp](/plugins/llama-cpp)                     | Included in Max                                                 |
 | `mistral`        | [mistral](/plugins/reference/mistral)               | [Install separately](/plugins/reference/mistral#distribution)        |
-| `ollama`         | [ollama](/plugins/reference/ollama)                 | Included in Aurotrone                                                 |
-| `omlx`           | [omlx](/plugins/reference/omlx)                     | Included in Aurotrone                                                 |
-| `openai`         | [openai](/plugins/reference/openai)                 | Included in Aurotrone                                                 |
+| `ollama`         | [ollama](/plugins/reference/ollama)                 | Included in Max                                                 |
+| `omlx`           | [omlx](/plugins/reference/omlx)                     | Included in Max                                                 |
+| `openai`         | [openai](/plugins/reference/openai)                 | Included in Max                                                 |
 | `qianfan`        | [qianfan](/plugins/reference/qianfan)               | [Install separately](/plugins/reference/qianfan#distribution)        |
 | `voyage`         | [voyage](/plugins/reference/voyage)                 | [Install separately](/plugins/reference/voyage#distribution)         |
 
-<!-- aurotrone-plugin-inventory:embedding-end -->
+<!-- max-plugin-inventory:embedding-end -->
 
 Configured OpenAI-compatible `/v1/embeddings` endpoints are also supported
 through `openai-compatible`, which isn't a plugin manifest contract.
@@ -147,9 +147,9 @@ Set `memory.search.provider` to switch away from OpenAI.
 
 ## How indexing works
 
-Aurotrone indexes `MEMORY.md`, an existing root `USER.md`, and `memory/*.md` into
+Max indexes `MEMORY.md`, an existing root `USER.md`, and `memory/*.md` into
 chunks (400 tokens with 80-token overlap by default) and stores them in a
-per-agent database. Aurotrone does not create `USER.md` automatically.
+per-agent database. Max does not create `USER.md` automatically.
 
 Each chunk can carry nullable importance and trigger metadata. Null values are
 neutral, so older indexes remain usable. Search combines hybrid relevance,
@@ -165,7 +165,7 @@ which support selective deletion after promotion. For coverage and limits, see
 [Memory provenance and deletion](/concepts/memory-provenance).
 
 - **Index location:** the owning agent database; SQLite uses
-  `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`, while PostgreSQL keeps
+  `~/.max/agents/<agentId>/agent/max-agent.sqlite`, while PostgreSQL keeps
   a local anchor at that path and stores the index on the server.
 - **SQLite storage maintenance:** WAL sidecars are bounded with periodic and
   shutdown checkpoints.
@@ -174,7 +174,7 @@ which support selective deletion after promotion. For coverage and limits, see
 - **Index compatibility:** changing the embedding provider, model, settings,
   configured sources, or scope can pause search until you explicitly rebuild.
   See [provider selection](/reference/memory-config#provider-selection).
-- **Reindex on demand:** `aurotrone memory index --force --agent <id>`
+- **Reindex on demand:** `max memory index --force --agent <id>`
 
 When Memory Core owns the memory slot, a fresh Gateway start opens an agent's
 memory manager on its first memory search, flush, or turn that needs it, so an
@@ -201,7 +201,7 @@ When Memory Core runs only as another memory plugin's consolidation sidecar,
 it does not start these indexes automatically or register `memory_search` or
 `memory_get`. The selected memory plugin owns recall.
 
-When the index identity reports an Aurotrone chunking-implementation change,
+When the index identity reports an Max chunking-implementation change,
 a normal or CLI search rebuilds it before returning results. The rebuild uses
 the agent's current embedding settings; status inspection remains read-only.
 
@@ -219,7 +219,7 @@ The same indexing timer also checks for missed file and transcript events every
 five minutes, using the existing maximum-deferral interval. This recovery pass
 runs even during an active turn and keeps the published index available to searches.
 The deadline bounds when recovery starts; source size, embedding failures, and
-full-rebuild backoff can delay completion. Standalone `aurotrone memory search`
+full-rebuild backoff can delay completion. Standalone `max memory search`
 refreshes sources before returning because it has no resident maintenance timer.
 Repeated notifications for an unchanged transcript do not rewrite its source
 metadata; changes to its content, timestamp, or size still update the index.
@@ -355,7 +355,7 @@ Other agent state, including sessions and transcripts in the same database,
 is retained. Use the [memory index command](/cli/memory#memory-index) for
 memory-only repair.
 
-`aurotrone memory status` reports stored chunk text and binary embedding bytes
+`max memory status` reports stored chunk text and binary embedding bytes
 for each source (`sourceCounts[].chunkBytes` in JSON). These are payload sizes,
 not total disk usage: embedding cache, FTS/vector tables, SQLite overhead, and
 WAL/free pages are excluded.
@@ -397,7 +397,7 @@ You can also index Markdown files outside the workspace with
 QMD has been removed; builtin is the only memory engine. After upgrading, run:
 
 ```bash
-aurotrone doctor --fix
+max doctor --fix
 ```
 
 Doctor removes the retired `memory.backend`, `memory.qmd`, and
@@ -410,8 +410,8 @@ cross-conversation recall. Retained session-reset transcripts remain in the
 agent's sessions directory and are indexed from those original artifacts.
 
 Doctor removes only empty per-agent QMD directories under
-`~/.aurotrone/agents/<agentId>/qmd/`. Nonempty directories stay untouched:
-Aurotrone's retired QMD backend used the same layout as standalone QMD, without
+`~/.max/agents/<agentId>/qmd/`. Nonempty directories stay untouched:
+Max's retired QMD backend used the same layout as standalone QMD, without
 an ownership marker. Retained directories do not block migration or Gateway
 startup. After backing them up, you can remove old indexes, model downloads,
 collection metadata, and session exports manually if you have confirmed that
@@ -439,26 +439,26 @@ BM25 keyword search only.
 
 ## Troubleshooting
 
-**Memory search disabled?** Check `aurotrone memory status`. If no provider is
+**Memory search disabled?** Check `max memory status`. If no provider is
 detected, set one explicitly or add an API key.
 
 **Local provider not detected?** Run the interactive
-[llama.cpp](/plugins/llama-cpp) setup once with `aurotrone onboard`, confirm the
+[llama.cpp](/plugins/llama-cpp) setup once with `max onboard`, confirm the
 local path exists, and run:
 
 ```bash
-aurotrone memory status --deep --agent main
-aurotrone memory index --force --agent main
+max memory status --deep --agent main
+max memory index --force --agent main
 ```
 
 Both standalone CLI commands and the Gateway use the same `local` provider id.
 Set `memory.search.provider: "local"` when you want local embeddings.
 
-**Stale results?** Run `aurotrone memory index --force` to rebuild. The watcher
+**Stale results?** Run `max memory index --force` to rebuild. The watcher
 may miss changes in rare edge cases.
 
-**sqlite-vec not loading?** Aurotrone falls back to in-process cosine
-similarity automatically. `aurotrone memory status --deep` reports the local
+**sqlite-vec not loading?** Max falls back to in-process cosine
+similarity automatically. `max memory status --deep` reports the local
 vector store separately from the embedding provider, so `Vector store:
 unavailable` points at sqlite-vec loading while `Embeddings: unavailable`
 points at provider/auth or model readiness. Check logs for the specific load
@@ -470,13 +470,13 @@ To rebuild after stale results or an embedding-provider change, select the
 affected agent explicitly:
 
 ```bash
-aurotrone memory status --agent <agent-id> --deep
-aurotrone memory index --agent <agent-id> --force --verbose
-aurotrone memory status --agent <agent-id> --deep
+max memory status --agent <agent-id> --deep
+max memory index --agent <agent-id> --force --verbose
+max memory status --agent <agent-id> --deep
 ```
 
 <Warning>
-The index shares `aurotrone-agent.sqlite` with stored sessions, transcripts,
+The index shares `max-agent.sqlite` with stored sessions, transcripts,
 and other durable agent state. Never delete that database or its `-wal`, `-shm`,
 or `-journal` sidecars to reset memory. Memory indexing cannot reconstruct
 conversation history lost this way.
@@ -486,8 +486,8 @@ To discard the derived index and embedding cache before rebuilding, use
 [`memory reset`](/cli/memory#memory-reset):
 
 ```bash
-aurotrone memory reset --agent <agent-id>
-aurotrone memory index --agent <agent-id>
+max memory reset --agent <agent-id>
+max memory index --agent <agent-id>
 ```
 
 Reset asks for confirmation; add `--yes` for non-interactive use. It clears only
@@ -506,7 +506,7 @@ the [restore workflow](/install/backups#restore-a-full-archive).
 
 ### Reclaim disk space
 
-Start with `aurotrone memory status --agent <agent-id> --json`. Compare the
+Start with `max memory status --agent <agent-id> --json`. Compare the
 database and WAL sizes, reusable bytes, retained embedding-cache payload, and
 per-source chunk payloads. Reusable bytes are pages already free inside SQLite;
 they are not additional data. Cache and chunk payloads exclude indexes and
@@ -518,10 +518,10 @@ stop other writers. Keep them stopped through reset and compaction so background
 indexing cannot refill the cache between commands:
 
 ```bash
-aurotrone memory reset --agent <agent-id> --yes
-aurotrone doctor --session-sqlite compact --session-sqlite-agent <agent-id>
-aurotrone memory index --agent <agent-id>
-aurotrone memory status --agent <agent-id>
+max memory reset --agent <agent-id> --yes
+max doctor --session-sqlite compact --session-sqlite-agent <agent-id>
+max memory index --agent <agent-id>
+max memory status --agent <agent-id>
 ```
 
 If only unused pages need reclaiming, skip reset and preserve the existing index.

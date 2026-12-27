@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { SessionManager } from "../src/agents/sessions/session-manager.js";
 import { upsertSessionEntryCore } from "../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { anthropicTextTurn } from "./anthropic-text-turn.test-support.js";
 import {
@@ -14,9 +14,9 @@ import {
   readRequestText,
 } from "./helpers/gateway-integration-fixtures.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const MODEL_REF = "preflight-proof/preflight-proof";
 const SESSION_KEY = "agent:main:active-context-preflight";
@@ -24,7 +24,7 @@ const SUPERSEDED_MARKER = "SUPERSEDED_HISTORY_MARKER";
 const SUMMARY_MARKER = "ACTIVE_SUMMARY_MARKER";
 const REPLY_MARKER = "ACTIVE_CONTEXT_REPLY_COMPLETED";
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const modelServers: Awaited<ReturnType<typeof startMockModelServer>>[] = [];
 
 afterEach(async () => {
@@ -38,15 +38,15 @@ it(
   async () => {
     const modelServer = await startMockModelServer();
     modelServers.push(modelServer);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "active-context-preflight",
       config: createTestConfig(modelServer.baseUrl),
-      env: { AUROTRONE_SKIP_PROVIDERS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+      env: { MAX_SKIP_PROVIDERS: undefined, MAX_TEST_MINIMAL_GATEWAY: undefined },
     });
     instances.push(instance);
 
     const sessionId = randomUUID();
-    const storePath = path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite");
+    const storePath = path.join(instance.state.agentDir("main"), "max-agent.sqlite");
     const scope = {
       agentId: "main",
       sessionId,
@@ -112,13 +112,13 @@ it(
   },
 );
 
-function createTestConfig(baseUrl: string): AurotroneConfig {
+function createTestConfig(baseUrl: string): MaxConfig {
   return {
     plugins: { slots: { memory: "none" } },
     agents: {
       defaults: {
         model: { primary: MODEL_REF },
-        models: { [MODEL_REF]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [MODEL_REF]: { agentRuntime: { id: "max" } } },
         skipBootstrap: true,
         skills: [],
       },

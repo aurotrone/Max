@@ -29,9 +29,9 @@ export {
   resolvePathPrefixSync,
   sameFileIdentity,
   tempFile,
-} from "@aurotrone/fs-safe/advanced";
-export { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
-export { inspectPathPermissions } from "@aurotrone/fs-safe/permissions";
+} from "@max/fs-safe/advanced";
+export { readFileWindowFully } from "@max/fs-safe/advanced";
+export { inspectPathPermissions } from "@max/fs-safe/permissions";
 export { writeFileWindowFully } from "../infra/file-descriptor.js";
 export { describeRootFileOpenFailure, openRootFile } from "../infra/boundary-file-read.js";
 export {
@@ -46,10 +46,10 @@ export const removePathWithinRoot: (params: {
   recursive?: boolean;
   force?: boolean;
 }) => Promise<void> = removePathWithinRootCore;
-export { basenameFromMediaSource, safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
+export { basenameFromMediaSource, safeFileURLToPath } from "@max/fs-safe/advanced";
 export { isPathInside, isPathStrictlyInside } from "../infra/path-guards.js";
 export { getFileWatchCapacityCode } from "../infra/fs-watch-errors.js";
-export type { Root as ObservationRoot } from "@aurotrone/fs-safe/root";
+export type { Root as ObservationRoot } from "@max/fs-safe/root";
 export {
   watch,
   type WatchEntry,
@@ -58,7 +58,7 @@ export {
   type WatchOptions,
   type WatchScope,
   type WatchSubscription,
-} from "@aurotrone/fs-safe/watch";
+} from "@max/fs-safe/watch";
 export {
   resolveFsObservationMode,
   resolveFsObservationIntervalMs,
@@ -69,7 +69,7 @@ export {
   readObservationSnapshot,
   ObservationSampleCloseError,
 } from "../infra/fs-observation-snapshot.js";
-export { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+export { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 export { readFileRangeAsync } from "../config/sessions/file-range.js";
 export { createStagedInputPathMatcher } from "../media/staged-inputs.js";
 export {

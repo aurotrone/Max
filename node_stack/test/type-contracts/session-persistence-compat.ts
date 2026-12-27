@@ -2,16 +2,16 @@ import type {
   ExtensionAPI,
   SessionEntry as TranscriptSessionEntry,
   SessionManager,
-} from "aurotrone/plugin-sdk/agent-sessions";
-import type { ProviderReplaySessionState as CoreReplayState } from "aurotrone/plugin-sdk/core";
-import type { ProviderReplaySessionState as PluginReplayState } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/agent-sessions";
+import type { ProviderReplaySessionState as CoreReplayState } from "max/plugin-sdk/core";
+import type { ProviderReplaySessionState as PluginReplayState } from "max/plugin-sdk/plugin-entry";
 import type {
   getSessionEntry,
   patchSessionEntry,
   SessionEntry,
   updateSessionStoreEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import type { TranscriptEntryAnchor } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-store-runtime";
+import type { TranscriptEntryAnchor } from "max/plugin-sdk/session-transcript-runtime";
 import { expectTypeOf } from "vitest";
 
 type IdWriter =

@@ -5,8 +5,8 @@ import { withWorktreeAllocationLease } from "../agents/worktrees/allocation.js";
 import { reservePendingWorktree } from "../agents/worktrees/pending-slots.js";
 import { insertRegistryWorktree } from "../agents/worktrees/registry.js";
 import { makeWorktreeRecord } from "../agents/worktrees/service.test-support.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import {
@@ -33,7 +33,7 @@ describe("backup managed workspaces", () => {
   it.each([1, 17])(
     "backs up pre-Doctor state without rewriting schema %s",
     backupCase({ prefix: "backup-worktree-upgrade-" })(async (state, schemaVersion) => {
-      const databasePath = resolveAurotroneStateSqlitePath(state.env);
+      const databasePath = resolveMaxStateSqlitePath(state.env);
       const live = state.statePath("checkouts", "live");
       const removed = state.statePath("checkouts", "removed");
       await mkdirs(path.dirname(databasePath), live, removed);
@@ -94,8 +94,8 @@ describe("backup managed workspaces", () => {
       await fs.writeFile(includePath, JSON.stringify({ identity: { name: "Kept" } }));
       await fs.writeFile(path.join(credentials, "credential.txt"), "synthetic credential\n");
       Object.assign(state.envVars, {
-        AUROTRONE_INCLUDE_ROOTS: oldRoot,
-        AUROTRONE_OAUTH_DIR: credentials,
+        MAX_INCLUDE_ROOTS: oldRoot,
+        MAX_OAUTH_DIR: credentials,
       });
       state.applyEnv();
       await state.writeConfig({
@@ -105,8 +105,8 @@ describe("backup managed workspaces", () => {
         },
         worktreeRoot: state.statePath("custom-checkouts"),
       });
-      const agentPath = path.join(protectedAgent, "aurotrone-agent.sqlite");
-      openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+      const agentPath = path.join(protectedAgent, "max-agent.sqlite");
+      openMaxAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
       for (const [id, root] of [
         ["old", oldRoot],
         ["custom", customRoot],

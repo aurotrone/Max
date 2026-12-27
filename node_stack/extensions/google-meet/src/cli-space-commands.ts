@@ -71,7 +71,7 @@ function writeGoogleMeetCreateOutput(
   }
   const joinedSessionId = payload.joined ? payload.join?.session?.id : undefined;
   writeStdoutLine(
-    joinedSessionId ? "joined: %s" : "joined: no (run `aurotrone googlemeet join %s`)",
+    joinedSessionId ? "joined: %s" : "joined: no (run `max googlemeet join %s`)",
     joinedSessionId ?? payload.meetingUri,
   );
 }

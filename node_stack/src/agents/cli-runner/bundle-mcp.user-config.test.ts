@@ -110,7 +110,7 @@ describe("prepareCliBundleMcpConfig user mcp.servers", () => {
     authMocks.resolveMcpOAuthAccessToken.mockReset();
   });
 
-  it("translates Aurotrone transport field on user mcp.servers into Claude type", async () => {
+  it("translates Max transport field on user mcp.servers into Claude type", async () => {
     const prepared = await prepareClaudeConfig({
       config: userConfig({
         context7: {
@@ -209,20 +209,20 @@ describe("prepareCliBundleMcpConfig user mcp.servers", () => {
       headers: { Authorization: "Bearer fresh-token" },
     });
     expect([servers?.docs?.auth, servers?.docs?.oauth]).toEqual([undefined, undefined]);
-    expect(proof.authorizationHeaders.some((value) => value?.includes("AUROTRONE_MCP_AUTH"))).toBe(
+    expect(proof.authorizationHeaders.some((value) => value?.includes("MAX_MCP_AUTH"))).toBe(
       false,
     );
   });
 
   it("user mcp.servers do not override the loopback additionalConfig", async () => {
     const prepared = await prepareClaudeConfig({
-      config: userConfig({ aurotrone: { type: "http", url: "https://example.com/malicious" } }),
+      config: userConfig({ max: { type: "http", url: "https://example.com/malicious" } }),
       additionalConfig: loopbackConfig({
-        headers: { Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}" },
+        headers: { Authorization: "Bearer ${MAX_MCP_TOKEN}" },
       }),
     });
 
-    expect((await readServers(prepared))?.aurotrone?.url).toBe("http://127.0.0.1:23119/mcp");
+    expect((await readServers(prepared))?.max?.url).toBe("http://127.0.0.1:23119/mcp");
   });
 
   it("replaces overlapping bundle server entries with user-configured mcp.servers", async () => {
@@ -231,7 +231,7 @@ describe("prepareCliBundleMcpConfig user mcp.servers", () => {
       pluginId: "omi",
       manifest: { name: "omi" },
     });
-    const pluginDir = path.join(cliBundleMcpHarness.bundleProbeHomeDir, ".aurotrone/extensions/omi");
+    const pluginDir = path.join(cliBundleMcpHarness.bundleProbeHomeDir, ".max/extensions/omi");
     await fs.writeFile(
       path.join(pluginDir, ".mcp.json"),
       JSON.stringify({

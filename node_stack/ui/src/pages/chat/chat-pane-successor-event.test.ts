@@ -17,11 +17,11 @@ import { readChatSessionSnapshot } from "./session-message-cache.ts";
 useTranscriptDom();
 
 function reply(seq: number, id: string, content = id) {
-  return { role: "assistant", content, __aurotrone: { id, seq } };
+  return { role: "assistant", content, __max: { id, seq } };
 }
 
 function userInput(id: string, content: string) {
-  return { role: "user", content, __aurotrone: { id, seq: 2 } };
+  return { role: "user", content, __max: { id, seq: 2 } };
 }
 
 it.each(["branch-switch", "rewind"] as const)(

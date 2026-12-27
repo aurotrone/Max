@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { SessionBindingRecord } from "aurotrone/plugin-sdk/conversation-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { SessionBindingRecord } from "max/plugin-sdk/conversation-runtime";
 import {
   deriveLastRoutePolicy,
   isAcpSessionKey,
@@ -9,7 +9,7 @@ import {
   type ResolvedAgentRoute,
   type RoutePeer,
   resolveAgentIdFromSessionKey,
-} from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/routing";
 
 export function buildDiscordRoutePeer(params: {
   isDirectMessage: boolean;
@@ -27,7 +27,7 @@ export function buildDiscordRoutePeer(params: {
 }
 
 export function resolveDiscordConversationRoute(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   defaultAgentId?: string;
   accountId?: string | null;
   guildId?: string | null;

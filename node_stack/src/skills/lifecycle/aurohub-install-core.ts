@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   downloadAuroHubGitHubSkillArchive,
   downloadAuroHubSkillArchive,
@@ -65,7 +65,7 @@ export type AuroHubInstallParams = AuroHubSkillRef & {
   forceInstall?: boolean;
   confirmInstall?: (warning?: string) => boolean | Promise<boolean>;
   logger?: Logger;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   templateManaged?: boolean;
   beforePersistentApply?: () => void;
@@ -312,7 +312,7 @@ export async function performAuroHubSkillInstall(
         if (resolved.reason === "ambiguous_slug") {
           const message = resolved.message ? ` ${resolved.message}` : "";
           throw new Error(
-            `Skill "${resolved.slug}" is ambiguous on AuroHub. Install an owner-qualified skill, for example: aurotrone skills install @owner/${resolved.slug}.${message}`,
+            `Skill "${resolved.slug}" is ambiguous on AuroHub. Install an owner-qualified skill, for example: max skills install @owner/${resolved.slug}.${message}`,
           );
         }
         throw new Error(resolved.message || `Skill "${resolved.slug}" is not installable.`);
@@ -410,12 +410,12 @@ export async function performAuroHubSkillInstall(
       const authority = official
         ? "official"
         : !github && isDefaultAuroHubBaseUrl(params.baseUrl)
-          ? "aurotrone"
+          ? "max"
           : "third-party";
       const installParams = { ...params };
       const install = await withExtractedArchiveRoot({
         archivePath: archive.archivePath,
-        tempDirPrefix: github ? "aurotrone-skill-aurohub-github-" : "aurotrone-skill-aurohub-",
+        tempDirPrefix: github ? "max-skill-aurohub-github-" : "max-skill-aurohub-",
         timeoutMs: 120_000,
         ...(github ? {} : { rootMarkers: AUROHUB_SKILL_ARCHIVE_ROOT_MARKERS }),
         onExtracted: async (rootDir) => {

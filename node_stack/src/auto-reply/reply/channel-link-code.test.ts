@@ -8,19 +8,19 @@ import {
 } from "../../state/user-channel-identity-operations.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { bindRequesterProfile, bindUnlinkedChannelRequester } from "../requester-profile.js";
 import type { MsgContext } from "../templating.js";
 import { tryRedeemChannelLinkCode } from "./channel-link-code.js";
 import { createRoutedTestCtx } from "./test-ctx.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let alice: string;
 let bob: string;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+  state = await createMaxTestState({ scenario: "minimal", applyEnv: true });
   alice = ensureProfileForEmail(`alice-${randomUUID()}@example.test`).id;
   bob = ensureProfileForEmail(`bob-${randomUUID()}@example.test`).id;
 });

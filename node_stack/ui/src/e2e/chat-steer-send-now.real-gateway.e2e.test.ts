@@ -7,7 +7,7 @@ import { writeToolCallResponse } from "../../../src/gateway/gateway-provider-fix
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -18,7 +18,7 @@ import { assertServedUi, chatControls, pairFixture } from "./chat-lifecycle.test
 import { callGateway, createChatGatewayInstance } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const enabled = process.env.AUROTRONE_STEER_NOW_PROOF;
+const enabled = process.env.MAX_STEER_NOW_PROOF;
 const sessionKey = "agent:main:steer-send-now";
 const prompt = "Check the sample project, then wait for my correction.";
 const correction = "Focus on the startup error first.";
@@ -107,7 +107,7 @@ async function startProvider() {
 }
 
 describe.skipIf(!enabled)("Task proof: Steer through a real Gateway", () => {
-  let instance: AurotroneTestInstance;
+  let instance: MaxTestInstance;
   let provider: Awaited<ReturnType<typeof startProvider>>;
   const suite = createControlUiE2eSuite({
     name: "Steer real Gateway",
@@ -166,7 +166,7 @@ describe.skipIf(!enabled)("Task proof: Steer through a real Gateway", () => {
                 const wire = observeBackgroundWorkRpc(page, signal);
                 await page.addInitScript(() =>
                   localStorage.setItem(
-                    "aurotrone:control-ui:community-invite:v3",
+                    "max:control-ui:community-invite:v3",
                     JSON.stringify({ dismissedAtMs: 1770000000000 }),
                   ),
                 );

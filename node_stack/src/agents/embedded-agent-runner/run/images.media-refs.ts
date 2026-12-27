@@ -1,4 +1,4 @@
-import { trySafeFileURLToPath } from "@aurotrone/fs-safe/advanced";
+import { trySafeFileURLToPath } from "@max/fs-safe/advanced";
 import {
   isImageMediaFact,
   normalizeMediaFacts,
@@ -23,14 +23,14 @@ export type MediaImageRef = MediaFileRef & {
   workspaceDir?: string;
 };
 
-export function isAurotroneCliImageCachePath(filePath: string): boolean {
+export function isMaxCliImageCachePath(filePath: string): boolean {
   const parts = filePath.replaceAll("\\", "/").split("/");
   return parts.some((part, index) => {
-    if (part === ".aurotrone-cli-images") {
+    if (part === ".max-cli-images") {
       return true;
     }
     const parent = parts[index - 1] ?? "";
-    return part === "aurotrone-cli-images" && /^aurotrone(?:-\d+)?$/.test(parent);
+    return part === "max-cli-images" && /^max(?:-\d+)?$/.test(parent);
   });
 }
 
@@ -72,7 +72,7 @@ export function mediaFactToImageRef(fact: MediaFact, factIndex: number): MediaIm
     return undefined;
   }
   const usableRef =
-    localRef && !isAurotroneCliImageCachePath(localRef.resolved) ? localRef : undefined;
+    localRef && !isMaxCliImageCachePath(localRef.resolved) ? localRef : undefined;
   return {
     ...(usableRef ?? { raw: identity ?? "", type: "path", resolved: identity ?? "" }),
     aliases: [fact.path, fact.url, usableRef?.resolved].filter((value): value is string =>

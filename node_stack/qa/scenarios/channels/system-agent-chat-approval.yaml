@@ -1,4 +1,4 @@
-title: Aurotrone change approved from the requesting chat
+title: Max change approved from the requesting chat
 
 scenario:
   id: system-agent-chat-approval
@@ -8,7 +8,7 @@ scenario:
       - agent-runtime.delegated-tool-access
     secondary:
       - channels.qa-channel-outbound
-  objective: Verify a restricted channel turn that asks Aurotrone for a config change receives the approval in the same chat and applies it after a /approve reply.
+  objective: Verify a restricted channel turn that asks Max for a config change receives the approval in the same chat and applies it after a /approve reply.
   gatewayConfigPatch:
     commands:
       ownerAllowFrom: [qa-channel:alice]
@@ -21,15 +21,15 @@ scenario:
           tools:
             exec:
               mode: ask
-            alsoAllow: [aurotrone]
+            alsoAllow: [max]
   successCriteria:
     - The delegated config change posts an approval prompt with an /approve reply in the requesting conversation.
     - A command-authorized non-owner's /approve is refused and leaves the change pending and unapplied.
-    - The owner's /approve reply resolves the pending Aurotrone change from chat.
+    - The owner's /approve reply resolves the pending Max change from chat.
     - The Gateway config shows the approved change and the agent finishes its turn with one visible reply.
   docsRefs:
     - contributing/channels/qa-channel.md
-    - docs/cli/aurotrone.md
+    - docs/cli/max.md
   codeRefs:
     - src/gateway/server-methods/system-agent-approval.ts
     - src/infra/exec-approval-forwarder.ts
@@ -41,12 +41,12 @@ scenario:
       requiredProviderMode: mock-openai
       requiredProvider: mock-openai
       conversationId: qa-system-agent-chat-approval
-      prompt: "@aurotrone tool search qa check target=aurotrone aurotrone_fixture=logging-level-info. Call the aurotrone tool exactly once, then reply exactly: QA-SYSTEM-AGENT-CHAT-APPROVAL-OK."
+      prompt: "@max tool search qa check target=max max_fixture=logging-level-info. Call the max tool exactly once, then reply exactly: QA-SYSTEM-AGENT-CHAT-APPROVAL-OK."
       expectedMarker: QA-SYSTEM-AGENT-CHAT-APPROVAL-OK
 
 flow:
   steps:
-    - name: approves a delegated Aurotrone change from the requesting chat
+    - name: approves a delegated Max change from the requesting chat
       actions:
         - assert:
             expr: "env.providerMode === 'mock-openai'"
@@ -109,7 +109,7 @@ flow:
             - ref: state
             - lambda:
                 params: [candidate]
-                expr: "candidate.direction === 'outbound' && candidate.conversation.id === conversation.id && String(candidate.text ?? '').includes('Only the owner can approve Aurotrone changes')"
+                expr: "candidate.direction === 'outbound' && candidate.conversation.id === conversation.id && String(candidate.text ?? '').includes('Only the owner can approve Max changes')"
             - 60000
         - set: levelAfterNonOwner
           value:

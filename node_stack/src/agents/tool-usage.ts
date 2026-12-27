@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { sanitizeServerName, TOOL_NAME_SEPARATOR } from "./agent-bundle-mcp-names.js";
 import { readToolResultStatus, resolveToolResultFailureKind } from "./tool-result-error.js";
 
@@ -103,7 +103,7 @@ export function createToolUsageCatalogResolver(catalog: readonly ToolUsageCatalo
     if (isToolUsageWrapper(entry.name)) {
       continue;
     }
-    const eligible = entry.id.startsWith("aurotrone:") || entry.id.startsWith("mcp:");
+    const eligible = entry.id.startsWith("max:") || entry.id.startsWith("mcp:");
     if (eligible) {
       ids.add(entry.id);
     }

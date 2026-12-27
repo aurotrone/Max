@@ -23,10 +23,10 @@ describe("Telegram formatting", () => {
       "https://gateway.example/control/settings/model-providers#agents.defaults.model.fallbacks";
     expect(
       markdownToTelegramHtml(
-        `> OpenAI reported a billing problem with the account Aurotrone uses. Send /model to choose another model, or [set up a fallback model](<${url}>).`,
+        `> OpenAI reported a billing problem with the account Max uses. Send /model to choose another model, or [set up a fallback model](<${url}>).`,
       ),
     ).toBe(
-      `<blockquote>OpenAI reported a billing problem with the account Aurotrone uses. Send /model to choose another model, or <a href="${url}">set up a fallback model</a>.</blockquote>`,
+      `<blockquote>OpenAI reported a billing problem with the account Max uses. Send /model to choose another model, or <a href="${url}">set up a fallback model</a>.</blockquote>`,
     );
   });
 

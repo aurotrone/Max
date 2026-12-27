@@ -14,7 +14,7 @@ async function resolveWithForwardingFrontends(
   managers: Array<"npm" | "bun" | "pnpm">,
   options: { pnpmLayout?: "isolated" | "direct"; pnpmForwards?: boolean } = {},
 ) {
-  const base = dirs.make("aurotrone-package-frontend-");
+  const base = dirs.make("max-package-frontend-");
   const stateDir = path.join(base, "state");
   const bunInstall = path.join(base, "bun");
   const npmPrefix = path.join(base, "npm-prefix");
@@ -25,19 +25,19 @@ async function resolveWithForwardingFrontends(
       : path.join(base, "pnpm", "global", "5", "node_modules");
   const pnpmInstall = path.join(base, "pnpm-install");
   const roots = {
-    npm: path.join(resolveNpmGlobalPrefixLayoutFromPrefix(npmPrefix).globalRoot, "aurotrone"),
-    bun: path.join(bunInstall, "install", "global", "node_modules", "aurotrone"),
+    npm: path.join(resolveNpmGlobalPrefixLayoutFromPrefix(npmPrefix).globalRoot, "max"),
+    bun: path.join(bunInstall, "install", "global", "node_modules", "max"),
     pnpm:
       pnpmLayout === "isolated"
-        ? path.join(pnpmGlobalRoot, "abc123", "node_modules", "aurotrone")
-        : path.join(pnpmGlobalRoot, "aurotrone"),
+        ? path.join(pnpmGlobalRoot, "abc123", "node_modules", "max")
+        : path.join(pnpmGlobalRoot, "max"),
   };
   const gitInstall = path.join(stateDir, "git-install");
-  const releaseRoot = path.join(gitInstall, "releases", "2026.12.11", "aurotrone");
+  const releaseRoot = path.join(gitInstall, "releases", "2026.12.11", "max");
   await fs.mkdir(releaseRoot, { recursive: true });
   await fs.symlink(
-    path.join("releases", "2026.12.11", "aurotrone"),
-    path.join(gitInstall, "aurotrone"),
+    path.join("releases", "2026.12.11", "max"),
+    path.join(gitInstall, "max"),
   );
   const launcher = path.join(gitInstall, GIT_RELEASE_LAUNCHER);
   await fs.writeFile(launcher, "");
@@ -46,7 +46,7 @@ async function resolveWithForwardingFrontends(
     await fs.mkdir(pnpmInstall, { recursive: true });
     await fs.writeFile(
       path.join(pnpmInstall, "package.json"),
-      JSON.stringify({ dependencies: { aurotrone: "2026.12.16" } }),
+      JSON.stringify({ dependencies: { max: "2026.12.16" } }),
     );
     await fs.symlink(pnpmInstall, path.join(pnpmGlobalRoot, "abc123"), "junction");
   }
@@ -57,10 +57,10 @@ async function resolveWithForwardingFrontends(
   await fs.writeFile(otherLauncher, "");
   for (const manager of managers) {
     const target = manager === "pnpm" && options.pnpmForwards === false ? otherLauncher : launcher;
-    await fs.writeFile(path.join(roots[manager], ".aurotrone-launcher"), `${target}\n`);
+    await fs.writeFile(path.join(roots[manager], ".max-launcher"), `${target}\n`);
   }
   const result = await withEnvAsync(
-    { AUROTRONE_STATE_DIR: stateDir, BUN_INSTALL: bunInstall, BUN_INSTALL_GLOBAL_DIR: undefined },
+    { MAX_STATE_DIR: stateDir, BUN_INSTALL: bunInstall, BUN_INSTALL_GLOBAL_DIR: undefined },
     () =>
       resolveServingPackageFrontend(releaseRoot, 1000, async (argv) => ({
         code: 0,

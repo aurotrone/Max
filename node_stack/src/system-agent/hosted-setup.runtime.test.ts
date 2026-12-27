@@ -28,7 +28,7 @@ import {
   createAmbientVerifiedBinding,
   SystemAgentChatEngine,
   advanceGatewayWizardToSecretStorage,
-  type AurotroneConfig,
+  type MaxConfig,
   type WizardPrompter,
 } from "./chat-engine.test-support.js";
 import { ChatWizardHost } from "./chat-wizard-host.js";
@@ -39,11 +39,11 @@ function createEngine(options: ConstructorParameters<typeof SystemAgentChatEngin
   return createChatEngine({ runAgentTurn: async () => null, ...options });
 }
 
-const changedInferenceConfig: AurotroneConfig = {
+const changedInferenceConfig: MaxConfig = {
   agents: { defaults: { model: { primary: "anthropic/claude-opus-4-8" } } },
 };
 
-async function useVerifiedConfig(config: AurotroneConfig) {
+async function useVerifiedConfig(config: MaxConfig) {
   const fixture = await createInferenceConfigFixture(config);
   const { snapshot } = fixture;
   mocks.readConfigFileSnapshot.mockImplementation(fixture.read);
@@ -57,36 +57,36 @@ async function useVerifiedConfig(config: AurotroneConfig) {
 }
 
 function useConfigWriter() {
-  mocks.writeWizardConfigFile.mockImplementation(async (config: AurotroneConfig) =>
+  mocks.writeWizardConfigFile.mockImplementation(async (config: MaxConfig) =>
     hostedConfigFiles.write(config),
   );
 }
 
 function installAudit() {
-  return vi.spyOn(audit, "appendSystemAgentAuditEntry").mockResolvedValue("state/aurotrone.sqlite");
+  return vi.spyOn(audit, "appendSystemAgentAuditEntry").mockResolvedValue("state/max.sqlite");
 }
 
-function setupSnapshot(config: AurotroneConfig, hash: string) {
+function setupSnapshot(config: MaxConfig, hash: string) {
   return { exists: true, valid: true, hash, config, sourceConfig: config };
 }
 
-function useSetupConfig(config: AurotroneConfig, hash: string) {
+function useSetupConfig(config: MaxConfig, hash: string) {
   mocks.readSetupConfigFileSnapshot.mockResolvedValue(setupSnapshot(config, hash));
 }
 
 function useGatewayConfig() {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     ...structuredClone(sharedVerifiedInferenceConfig),
     gateway: { mode: "local" },
   };
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "");
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "");
+  vi.stubEnv("MAX_GATEWAY_TOKEN", "");
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", "");
   useSetupConfig(config, "gateway-base-hash");
   useConfigWriter();
   return config;
 }
 
-function channelConfig(): AurotroneConfig {
+function channelConfig(): MaxConfig {
   return {
     agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
     auth: { profiles: { "openai:main": { provider: "openai", mode: "api_key" } } },
@@ -94,12 +94,12 @@ function channelConfig(): AurotroneConfig {
   };
 }
 
-type ChannelArgs = [AurotroneConfig, unknown, WizardPrompter, SetupChannelsOptions];
-type ChatSetupArgs = [AurotroneConfig, WizardPrompter, SetupChannelsOptions];
+type ChannelArgs = [MaxConfig, unknown, WizardPrompter, SetupChannelsOptions];
+type ChatSetupArgs = [MaxConfig, WizardPrompter, SetupChannelsOptions];
 type SkillsArgs = Parameters<typeof import("../commands/onboard-skills.js").setupSkills>;
 type SearchArgs = Parameters<typeof import("../flows/search-setup.js").runSearchSetupFlow>;
 
-function useChannelSetup(setup: (...args: ChatSetupArgs) => Promise<AurotroneConfig>) {
+function useChannelSetup(setup: (...args: ChatSetupArgs) => Promise<MaxConfig>) {
   mocks.setupChannels.mockImplementation((...[config, , prompter, options]: ChannelArgs) =>
     setup(config, prompter, options),
   );
@@ -145,7 +145,7 @@ describe("SystemAgentChatEngine runtime", () => {
   );
 
   it("hosts the real skills setup flow and guards installs plus the final config write", async () => {
-    const baseConfig: AurotroneConfig = {
+    const baseConfig: MaxConfig = {
       agents: { defaults: { workspace: "/tmp/skills-workspace" } },
     };
     const appendAuditEntry = installAudit();
@@ -175,7 +175,7 @@ describe("SystemAgentChatEngine runtime", () => {
   });
 
   it("hosts search setup as question cards and keeps gateway credentials out of model history", async () => {
-    const baseConfig: AurotroneConfig = {};
+    const baseConfig: MaxConfig = {};
     const appendAuditEntry = installAudit();
     useSetupConfig(baseConfig, "search-base-hash");
     mocks.runSearchSetupFlow.mockImplementation(
@@ -232,7 +232,7 @@ describe("SystemAgentChatEngine runtime", () => {
     expect(portStep.text).toContain(
       "changing the Gateway port, bind address, or auth credential requires a Gateway restart",
     );
-    expect(portStep.text).toContain("sign in to Aurotrone again with the new address or credential");
+    expect(portStep.text).toContain("sign in to Max again with the new address or credential");
     expect(portStep.text).toContain("Gateway port");
 
     expect(storageStep.sensitive).not.toBe(true);
@@ -292,15 +292,15 @@ describe("SystemAgentChatEngine runtime", () => {
   });
 
   it("keeps remote Gateway mode guidance-only", async () => {
-    const baseConfig: AurotroneConfig = { gateway: { mode: "remote" } };
+    const baseConfig: MaxConfig = { gateway: { mode: "remote" } };
     useSetupConfig(baseConfig, "remote-gateway-hash");
     const engine = createEngine({ surface: "gateway" });
 
     const reply = await engine.handle("configure gateway");
 
     expect(reply.text).toContain("manages only a local Gateway");
-    expect(reply.text).toContain("`aurotrone onboard` for fresh setup");
-    expect(reply.text).toContain("`aurotrone configure` for the mode question");
+    expect(reply.text).toContain("`max onboard` for fresh setup");
+    expect(reply.text).toContain("`max configure` for the mode question");
     expect(reply.text).not.toContain("Gateway port");
     expect(mocks.writeWizardConfigFile).not.toHaveBeenCalled();
   });
@@ -319,7 +319,7 @@ describe("SystemAgentChatEngine runtime", () => {
       const stopped = await engine.handle(`configure ${target}`);
       expect(stopped.text).toContain("Sensitive input is not accepted");
       expect(stopped.text).toContain(
-        `Say \`open ${target} wizard\` to open the masked terminal wizard, or run \`aurotrone configure --section ${section}\` later.`,
+        `Say \`open ${target} wizard\` to open the masked terminal wizard, or run \`max configure --section ${section}\` later.`,
       );
       expect(stopped.sensitive).toBeUndefined();
       expect(stopped.wizardInputPending).toBeUndefined();
@@ -330,7 +330,7 @@ describe("SystemAgentChatEngine runtime", () => {
   );
 
   it("reports a failed hosted search-provider install without writing or auditing", async () => {
-    const baseConfig: AurotroneConfig = {};
+    const baseConfig: MaxConfig = {};
     const appendAuditEntry = installAudit();
     useSetupConfig(baseConfig, "search-base-hash");
     mocks.runSearchSetupFlow.mockResolvedValue({
@@ -355,7 +355,7 @@ describe("SystemAgentChatEngine runtime", () => {
     mocks.readSetupConfigFileSnapshot.mockResolvedValue({
       exists: true,
       valid: false,
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       hash: "invalid-hash",
       config: {},
       sourceConfig: {},
@@ -365,8 +365,8 @@ describe("SystemAgentChatEngine runtime", () => {
 
     const reply = await engine.handle("connect telegram");
 
-    expect(reply.text).toContain("machine running Aurotrone");
-    expect(reply.text).toContain("aurotrone doctor --fix");
+    expect(reply.text).toContain("machine running Max");
+    expect(reply.text).toContain("max doctor --fix");
     expect(reply.text).toContain("remaining validation errors");
     expect(reply.text).not.toContain("repairs it");
   });
@@ -427,7 +427,7 @@ describe("SystemAgentChatEngine runtime", () => {
         };
       });
       mocks.writeWizardConfigFile.mockImplementation(
-        async (config: AurotroneConfig, opts: { baseHash?: string }) => {
+        async (config: MaxConfig, opts: { baseHash?: string }) => {
           if (revisionConflict && opts.baseHash !== currentHash) {
             throw new Error("configuration changed during channel setup");
           }
@@ -476,7 +476,7 @@ describe("hosted channel post-write hooks", () => {
     useTempStateDir();
     await using bootCache = createPluginCache({ kind: "process" });
     const metadataSnapshot = createEmptyPluginMetadataSnapshot();
-    const nextConfig: AurotroneConfig = { channels: { signal: { enabled: true } } };
+    const nextConfig: MaxConfig = { channels: { signal: { enabled: true } } };
     bindPluginMetadataSnapshotCache(metadataSnapshot, bootCache);
     const pluginRegistry = createEmptyPluginRegistry();
     const bootInstance = new PluginInstance("gateway-boot");
@@ -498,7 +498,7 @@ describe("hosted channel post-write hooks", () => {
     const hook = {
       channel: "signal",
       accountId: "default",
-      run: async ({ cfg }: { cfg: AurotroneConfig }) => {
+      run: async ({ cfg }: { cfg: MaxConfig }) => {
         expect(hasPluginLifecycleLease()).toBe(false);
         expect(cfg).toEqual(nextConfig);
         events.push("after-write");
@@ -521,7 +521,7 @@ describe("hosted channel post-write hooks", () => {
       });
       return nextConfig;
     });
-    mocks.writeWizardConfigFile.mockImplementation(async (config: AurotroneConfig) => {
+    mocks.writeWizardConfigFile.mockImplementation(async (config: MaxConfig) => {
       recordPhase("write");
       expect(config).toEqual(nextConfig);
       return hostedConfigFiles.write(config);
@@ -575,7 +575,7 @@ describe("hosted channel post-write hooks", () => {
     });
     mocks.setupChannels.mockImplementation(
       async (
-        _config: AurotroneConfig,
+        _config: MaxConfig,
         _runtime: unknown,
         _prompter: WizardPrompter,
         options: { onPostWriteHook?: (value: typeof hook) => void },

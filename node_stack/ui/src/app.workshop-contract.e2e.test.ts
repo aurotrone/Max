@@ -1,4 +1,4 @@
-import type { SkillsWorkshopListResult, SkillWorkshopChange } from "@aurotrone/gateway-protocol";
+import type { SkillsWorkshopListResult, SkillWorkshopChange } from "@max/gateway-protocol";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "./e2e/control-ui-e2e-suite.test-support.ts";
@@ -146,10 +146,10 @@ const historyMessages = [
         text: '💾 Learned: updated `deploy-staging`; created `release-notes`. Say "undo" to revert this skill change.',
       },
     ],
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
     timestamp,
-    aurotroneDeliveryMirror: {
+    maxDeliveryMirror: {
       kind: "plugin-notice",
       pluginId: "skill-workshop",
       type: "skills-changed",
@@ -162,7 +162,7 @@ const historyMessages = [
         ],
       },
     },
-    __aurotrone: { id: "persisted-workshop-notice", seq: 3 },
+    __max: { id: "persisted-workshop-notice", seq: 3 },
   },
 ];
 
@@ -489,7 +489,7 @@ suite.define(() => {
         filePath: "SKILL.md",
         versionId: archivedVersionId,
       });
-      const workshop = page.locator("aurotrone-skill-workshop-page");
+      const workshop = page.locator("max-skill-workshop-page");
       expect(await workshop.getByRole("button", { name: /^(Archive|Restore|Undo)$/ }).count()).toBe(
         0,
       );

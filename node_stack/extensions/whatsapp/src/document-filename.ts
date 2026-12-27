@@ -1,4 +1,4 @@
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
 
 export function resolveWhatsAppDocumentFileName(params: {
   fileName?: string;

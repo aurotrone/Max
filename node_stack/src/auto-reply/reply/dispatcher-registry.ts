@@ -5,7 +5,7 @@ type TrackedDispatcher = {
 };
 
 const activeDispatchers = resolveGlobalSet<TrackedDispatcher>(
-  Symbol.for("aurotrone.activeReplyDispatchers"),
+  Symbol.for("max.activeReplyDispatchers"),
   "close-only",
 );
 

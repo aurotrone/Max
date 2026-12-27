@@ -1,13 +1,13 @@
 import {
   normalizeOptionalString,
   resolvePrimaryStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveAgentRunCwd } from "../agents/agent-scope-config.js";
 import { resolveAgentConfig, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { AGENT_LANE_SUBAGENT } from "../agents/lanes.js";
 import { parseModelRef } from "../agents/model-selection-normalize.js";
 import { resolveConfiguredThinkingDefault } from "../agents/model-thinking-default.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSubagentSessionKey } from "../sessions/session-key-utils.js";
 import {
   normalizeMode,
@@ -22,7 +22,7 @@ import {
 import { getAcpRuntimeBackend, isAcpRuntimeBackendHealthy } from "./runtime/registry.js";
 
 export function resolveRunnableConfiguredAcpTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   turn: { acpTurnSource?: "manual_spawn"; lane?: string; sessionKey?: string },
 ): ConfiguredAcpTarget | undefined {
@@ -52,7 +52,7 @@ export function resolveRunnableConfiguredAcpTarget(
 }
 
 export function resolveConfiguredAcpAgentTarget(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   overrides: { mode?: string; cwd?: string; backend?: string } = {},
 ): ConfiguredAcpTarget {

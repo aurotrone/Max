@@ -22,7 +22,7 @@ const eventTypes = new Set([
   "custom_message",
   "custom",
 ]);
-const customTypes = new Set(["aurotrone.runtime-context", "aurotrone.cache-ttl"]);
+const customTypes = new Set(["max.runtime-context", "max.cache-ttl"]);
 const messageRoles = new Set(["user", "assistant", "toolResult", "system"]);
 
 function discriminator(token: JsonPredicateToken | undefined, values: ReadonlySet<string>) {
@@ -62,7 +62,7 @@ export function deriveTranscriptPredicateFields(eventJson: string): TranscriptPr
 export function assertTranscriptNavigationValid(valid: number | undefined): void {
   if (valid === 0) {
     throw new Error(
-      "malformed JSON in transcript navigation; run aurotrone doctor to inspect the agent database",
+      "malformed JSON in transcript navigation; run max doctor to inspect the agent database",
     );
   }
 }

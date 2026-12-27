@@ -2,7 +2,7 @@ import {
   asObjectRecord,
   type PluginDoctorStateMigration,
   type PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+} from "max/plugin-sdk/runtime-doctor-migrations";
 
 export * from "./config-doctor-api.js";
 
@@ -11,7 +11,7 @@ function* legacyOffsets(context: PluginDoctorStateMigrationContext) {
   const read = context.readPluginStateEntriesInKeyRange;
   if (!read) {
     throw new Error(
-      "Update Aurotrone before inspecting Telegram SQLite offsets, then run aurotrone doctor --fix.",
+      "Update Max before inspecting Telegram SQLite offsets, then run max doctor --fix.",
     );
   }
   let after: string | undefined;
@@ -29,7 +29,7 @@ function* legacyOffsets(context: PluginDoctorStateMigrationContext) {
         (value.version === 2 && value.botId !== null && typeof value.botId !== "string")
       ) {
         throw new Error(
-          `Telegram offset for account "${entry.key}" is malformed; restore its known-good state backup, then run aurotrone doctor --fix.`,
+          `Telegram offset for account "${entry.key}" is malformed; restore its known-good state backup, then run max doctor --fix.`,
         );
       }
       return [
@@ -75,7 +75,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       const batches = [...legacyOffsets(context)];
       for (const rows of batches) {
         if (!context.repairPluginStateEntries) {
-          throw new Error("Update Aurotrone to repair Telegram SQLite offsets.");
+          throw new Error("Update Max to repair Telegram SQLite offsets.");
         }
         const repaired = await context.repairPluginStateEntries(offsetNamespace, rows);
         result.changes.push(

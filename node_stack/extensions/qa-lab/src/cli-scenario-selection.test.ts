@@ -6,8 +6,8 @@ const { runQaProfileCommand, runQaSuiteCommand } = vi.hoisted(() => ({
   runQaSuiteCommand: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 
@@ -118,7 +118,7 @@ describe.each(["suite", "profile"] as const)("%s scenario selection", (lane) => 
     stderrWrite.mockRestore();
   });
 
-  const suiteArgs = ["node", "aurotrone", "qa"].concat(
+  const suiteArgs = ["node", "max", "qa"].concat(
     lane === "suite" ? ["suite"] : ["run", "--qa-profile", "selection-profile"],
     ["--provider-mode", "mock-openai", "--model", "mock-openai/gpt-5.6-luna"],
   );

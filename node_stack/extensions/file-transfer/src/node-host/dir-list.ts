@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   asPositiveFiniteNumber,
   parseStrictNonNegativeInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import { mimeFromExtension } from "../shared/mime.js";
 import type { PathBinding } from "../shared/path-binding.js";
 import { listCanonicalDirectory } from "./dir-list-worker.js";

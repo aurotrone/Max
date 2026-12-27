@@ -11,12 +11,12 @@ afterEach(() => {
 });
 
 describe("resolveSafeExternalUrl", () => {
-  const baseHref = "https://aurotrone.ai/chat";
+  const baseHref = "https://max.ai/chat";
 
   it.each([
     ["https://example.com/a.png?x=1#y", "https://example.com/a.png?x=1#y"],
-    ["/assets/pic.png", "https://aurotrone.ai/assets/pic.png"],
-    ["blob:https://aurotrone.ai/abc-123", "blob:https://aurotrone.ai/abc-123"],
+    ["/assets/pic.png", "https://max.ai/assets/pic.png"],
+    ["blob:https://max.ai/abc-123", "blob:https://max.ai/abc-123"],
     ["data:image/png;base64,iVBORw0KGgo=", null],
     ["javascript:alert(1)", null],
     ["file:///tmp/x.png", null],

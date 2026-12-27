@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
 import { transcribeWhatsAppAudioMessage } from "./audio-preflight.js";
@@ -14,9 +14,9 @@ vi.mock("./audio-preflight.js", async (importOriginal) => ({
   transcribeWhatsAppAudioMessage: vi.fn(),
 }));
 
-const mentionConfig = { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } };
+const mentionConfig = { groupChat: { mentionPatterns: ["\\bmax\\b"] } };
 const allowlist = { groupPolicy: "allowlist", groups: { "registered@g.us": {} } } as const;
-const openConfig: AurotroneConfig = {
+const openConfig: MaxConfig = {
   channels: { whatsapp: { groupPolicy: "open" } },
   messages: mentionConfig,
 };
@@ -26,7 +26,7 @@ const transcribe = vi.mocked(transcribeWhatsAppAudioMessage);
 function message(
   conversationId = "1203630@g.us",
   accountId = "default",
-  body = "@aurotrone hello",
+  body = "@max hello",
   senderE164 = "+15550000002",
 ) {
   return createTestWebInboundMessage({
@@ -99,7 +99,7 @@ describe("WhatsApp group admission", () => {
 
   it("warns once per account and group without disclosing message or sender", async () => {
     const warn = vi.fn();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { entries: { main: { identity: { name: "Auro" } } } },
       channels: { whatsapp: { groups: { "*": {} }, accounts: { work: { groups: { "*": {} } } } } },
     };
@@ -148,7 +148,7 @@ describe("WhatsApp group admission", () => {
       expect(fixture.warn).not.toHaveBeenCalled();
       expect(fixture.processMock).not.toHaveBeenCalled();
     } finally {
-      transcript.resolve("aurotrone please summarize the thread");
+      transcript.resolve("max please summarize the thread");
       await handling;
     }
     expect(fixture.processMock).toHaveBeenCalledExactlyOnceWith(

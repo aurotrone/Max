@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { preserveLegacyDesktopStreamOptOut } from "./device-pairing-node-desktop-migration.js";
 import { withPairedDeviceRecords, listApprovedPairedDeviceRoles } from "./device-pairing.js";
 import {
@@ -31,7 +31,7 @@ type LegacyNodePairingMigrationResult = {
 
 export async function migrateLegacyNodePairingStore(params?: {
   baseDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   log?: { info: (message: string) => void; warn: (message: string) => void };
 }): Promise<LegacyNodePairingMigrationResult | null> {
   const { pendingPath, pairedPath } = resolvePairingPaths(params?.baseDir, "nodes");

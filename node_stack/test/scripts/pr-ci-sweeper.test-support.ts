@@ -107,7 +107,7 @@ export function fakeGithub(options: {
   return { github, calls };
 }
 
-export const context = { repo: { owner: "aurotrone", repo: "aurotrone" } };
+export const context = { repo: { owner: "max", repo: "max" } };
 
 export function recordingCore() {
   const logs: string[] = [];

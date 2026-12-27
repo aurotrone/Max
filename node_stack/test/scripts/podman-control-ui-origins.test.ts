@@ -18,20 +18,20 @@ function runPodman(
   python = true,
   publishHost = "127.0.0.1",
 ) {
-  const root = tempDirs.make("aurotrone-podman-origins-");
+  const root = tempDirs.make("max-podman-origins-");
   const { config, command, run } = podmanFixture(root, python ? ["python3"] : []);
-  const configPath = path.join(config, "aurotrone.json");
+  const configPath = path.join(config, "max.json");
   const cliCalls = path.join(root, "cli-calls");
   fs.mkdirSync(config, { recursive: true, mode: 0o700 });
   fs.writeFileSync(configPath, input, { mode: 0o640 });
   fs.chmodSync(configPath, 0o640);
-  fs.writeFileSync(path.join(config, ".env"), "AUROTRONE_GATEWAY_TOKEN=fixture-token\n", {
+  fs.writeFileSync(path.join(config, ".env"), "MAX_GATEWAY_TOKEN=fixture-token\n", {
     mode: 0o600,
   });
   const containerCalls = path.join(root, "container-calls");
   command("podman", 'printf "%s\\n" "$*" >> "$CONTAINER_CALLS"');
   command(
-    "aurotrone",
+    "max",
     `printf '%s\\n' "$*" >> "$CLI_CALLS"
 case "$*" in
   'config get gateway.bind') echo lan ;;
@@ -39,10 +39,10 @@ case "$*" in
 esac`,
   );
   const result = run(podmanEntrypoints[operation], {
-    AUROTRONE_PODMAN_GATEWAY_HOST_PORT: "43123",
+    MAX_PODMAN_GATEWAY_HOST_PORT: "43123",
     CLI_CALLS: cliCalls,
     CONTAINER_CALLS: containerCalls,
-    AUROTRONE_PODMAN_PUBLISH_HOST: publishHost,
+    MAX_PODMAN_PUBLISH_HOST: publishHost,
   });
   expect(result.status, result.stderr).toBe(0);
   expect(fs.readdirSync(config).filter((name) => name.startsWith(".config.tmp."))).toEqual([]);
@@ -124,7 +124,7 @@ it.each(["127.0.0.1", "192.0.2.1"])(
     const fixture = runPodman("sync", configJson({}), true, publishHost);
     expect(fixture.containerCalls).toContain(`-p ${publishHost}:43123:18789`);
     expect(fixture.containerCalls).toContain(
-      `-e AUROTRONE_CONTAINER_PUBLISHED_GATEWAY_PORT=${publishHost}:43123`,
+      `-e MAX_CONTAINER_PUBLISHED_GATEWAY_PORT=${publishHost}:43123`,
     );
   },
 );

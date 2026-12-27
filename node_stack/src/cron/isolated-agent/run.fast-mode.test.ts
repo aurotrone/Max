@@ -223,7 +223,7 @@ describe("runCronIsolatedAgentTurn invocation ownership", () => {
   });
 
   it("serializes overlapping persistent-session invocations and releases their contexts independently", async () => {
-    process.env.AUROTRONE_TEST_FAST = "1";
+    process.env.MAX_TEST_FAST = "1";
     h.resolveCronSessionMock.mockImplementation(() => h.makeCronSession());
     const invocationRunIds: string[] = [];
     const runnerEvents: string[] = [];

@@ -287,9 +287,9 @@ describe("CronService failure alerts", () => {
           mode === "webhook"
             ? ["Cause: model_not_found", `Last error: ${error}`]
             : [
-                "Aurotrone couldn’t use this automation’s model.",
+                "Max couldn’t use this automation’s model.",
                 "In Automations, check this automation’s model and choose an available one.",
-                "Aurotrone couldn't confirm whether a message was delivered.",
+                "Max couldn't confirm whether a message was delivered.",
               ];
         expect(alert.text).toBe(['Automation "Weekly report" failed', ...lines].join("\n"));
         expect(cron.getJob(job.id)?.state.lastErrorReason).toBe("model_not_found");
@@ -300,17 +300,17 @@ describe("CronService failure alerts", () => {
     [
       "auth_permanent",
       "Automation owner access was revoked.",
-      "Aurotrone didn’t have the access this automation needed.",
+      "Max didn’t have the access this automation needed.",
     ],
     [
       "session_expired",
       "CLI backend cannot resume from the stored checkpoint.",
-      "Aurotrone couldn’t continue the session this automation uses.",
+      "Max couldn’t continue the session this automation uses.",
     ],
     [
       "empty_response",
       "CLI backend returned an empty response.",
-      "Aurotrone didn’t get a reply from this run.",
+      "Max didn’t get a reply from this run.",
     ],
   ] as const)("does not assume a provider cause for %s", (reason, error, explanation) =>
     withAlerts(async ({ cron, addJob, runJob, sendCronFailureAlert }) => {
@@ -354,7 +354,7 @@ describe("CronService failure alerts", () => {
         expect(enqueueSessionEvent).toHaveBeenCalledExactlyOnceWith(
           [
             '⚠️ Automation "One-time report" failed.',
-            "Aurotrone didn’t have the access this automation needed.",
+            "Max didn’t have the access this automation needed.",
             "Check automation history for details.",
             "This one-time run has ended.",
           ].join("\n"),
@@ -380,7 +380,7 @@ describe("CronService failure alerts", () => {
           "Cause: auth_permanent",
           "Last error: Automation owner access was revoked.",
           AUTH_INVALID_TOKEN_USER_TEXT,
-          "Aurotrone will check again on a later scheduled run.",
+          "Max will check again on a later scheduled run.",
         ].join("\n"),
       );
     }));
@@ -410,10 +410,10 @@ describe("CronService failure alerts", () => {
           expect(enqueueSessionEvent).toHaveBeenCalledExactlyOnceWith(
             [
               '⚠️ Automation "Private report" failed.',
-              "Aurotrone didn’t have the access this automation needed.",
+              "Max didn’t have the access this automation needed.",
               "Check automation history for details.",
               ...(oneShot ? ["This one-time run has ended."] : []),
-              "Your model provider needs a new login. Send /login openai from a private chat or the Aurotrone app.",
+              "Your model provider needs a new login. Send /login openai from a private chat or the Max app.",
             ].join("\n"),
             expect.objectContaining({ skipRepairAfterPost: true }),
           );
@@ -461,10 +461,10 @@ describe("CronService failure alerts", () => {
             routed
               ? 'Automation "Private report" failed'
               : '⚠️ Automation "Private report" failed.',
-            "Aurotrone didn’t have the access this automation needed.",
+            "Max didn’t have the access this automation needed.",
             "Check automation history for details.",
             ...(oneShot ? ["This one-time run has ended."] : []),
-            "Check or replace the provider’s API key under Models in the Aurotrone app.",
+            "Check or replace the provider’s API key under Models in the Max app.",
           ].join("\n");
           if (routed) {
             expect(enqueueSessionEvent).not.toHaveBeenCalled();
@@ -496,7 +496,7 @@ describe("CronService failure alerts", () => {
         expect(alertCallArg(sendCronFailureAlert).payload).toEqual({
           text: [
             'Automation "Private report" failed',
-            "Aurotrone didn’t have the access this automation needed.",
+            "Max didn’t have the access this automation needed.",
             "Check automation history for details.",
           ].join("\n"),
         });
@@ -506,7 +506,7 @@ describe("CronService failure alerts", () => {
   it.each([
     [
       "model_not_found",
-      "Aurotrone couldn’t use this automation’s model.",
+      "Max couldn’t use this automation’s model.",
       "choose an available model",
     ],
     [
@@ -563,7 +563,7 @@ describe("CronService failure alerts", () => {
       "format",
       true,
       "Synthetic accepted request ended without a visible assistant reply",
-      "Aurotrone couldn’t get a usable reply.",
+      "Max couldn’t get a usable reply.",
       "Check automation history for details.",
     ],
   ] as const)(
@@ -645,7 +645,7 @@ describe("CronService failure alerts", () => {
       });
       expect(cron.getJob(job.id)?.state.lastErrorReason).toBeUndefined();
       expect(alertCallArg(sendCronFailureAlert).text).toBe(
-        "Automation “Completed report” finished, but Aurotrone couldn’t deliver the result.\nCheck automation history for details.",
+        "Automation “Completed report” finished, but Max couldn’t deliver the result.\nCheck automation history for details.",
       );
     }));
 
@@ -680,17 +680,17 @@ describe("CronService failure alerts", () => {
         });
         const recovery =
           latest === "key"
-            ? ["Check or replace the provider’s API key under Models in the Aurotrone app."]
+            ? ["Check or replace the provider’s API key under Models in the Max app."]
             : latest === "missing-account"
               ? [
-                  "Check or add a provider account under Models in the Aurotrone app.",
+                  "Check or add a provider account under Models in the Max app.",
                   "This automation is still scheduled.",
                 ]
               : [];
         expect(alertCallArg(sendCronFailureAlert).payload.text).toBe(
           [
             'Automation "Access report" failed 2 times in a row',
-            "Latest run: Aurotrone didn’t have the access this automation needed.",
+            "Latest run: Max didn’t have the access this automation needed.",
             "Check automation history for details.",
             ...recovery,
           ].join("\n"),
@@ -730,7 +730,7 @@ describe("CronService failure alerts", () => {
             ...(mode === "webhook"
               ? ["Cause: model_not_found", `Last error: ${error}`]
               : [
-                  "Aurotrone couldn’t use this automation’s model.",
+                  "Max couldn’t use this automation’s model.",
                   "In Automations, check this automation’s model and choose an available one.",
                 ]),
           ].join("\n"),
@@ -740,7 +740,7 @@ describe("CronService failure alerts", () => {
 
   it.each([
     [true, "This run sent a message to Telegram."],
-    [undefined, "Aurotrone couldn't confirm whether a message reached Telegram."],
+    [undefined, "Max couldn't confirm whether a message reached Telegram."],
     [false, "No message from this run reached Telegram."],
   ] as const)("sends one bounded alert for delivered=%s", (delivered, line) =>
     withAlerts(async ({ addJob, runJob, sendCronFailureAlert }) => {
@@ -972,9 +972,9 @@ describe("CronService failure alerts", () => {
       expect(enqueueSessionEvent).toHaveBeenCalledExactlyOnceWith(
         [
           'Automation "Private report" failed',
-          "Aurotrone couldn’t sign in to the model provider.",
-          "Check the provider account under Models in the Aurotrone app.",
-          "Aurotrone will check again on a later scheduled run.",
+          "Max couldn’t sign in to the model provider.",
+          "Check the provider account under Models in the Max app.",
+          "Max will check again on a later scheduled run.",
         ].join("\n"),
         expect.objectContaining({ sessionKey, skipRepairAfterPost: true }),
       );
@@ -1202,7 +1202,7 @@ describe("CronService failure alerts", () => {
           await cron.run(job.id, "force");
 
           const alert = alertCallArg(sendCronFailureAlert);
-          expect(alert.text).toContain("Aurotrone didn’t have the access this automation needed.");
+          expect(alert.text).toContain("Max didn’t have the access this automation needed.");
           expect(alert.text).toContain("Send /login openai");
           if (oneShot) {
             expect(cron.getJob(job.id)?.enabled).toBe(false);
@@ -1243,7 +1243,7 @@ describe("CronService failure alerts", () => {
 
           await runJob(job, 1);
           expect(alertCallArg(sendCronFailureAlert).text).toBe(
-            `Automation "closed detail alert" failed\n${expected}\nAurotrone couldn't confirm whether a message was delivered.`,
+            `Automation "closed detail alert" failed\n${expected}\nMax couldn't confirm whether a message was delivered.`,
           );
         },
         {

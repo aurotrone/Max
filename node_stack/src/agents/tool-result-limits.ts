@@ -77,7 +77,7 @@ export function toolResultFitsBudget(text: string, budget?: ToolResultBudget): b
 type ToolResultDelivery = "direct" | "value";
 
 const toolResultDelivery = resolveGlobalSingleton(
-  Symbol.for("aurotrone.toolResultDelivery"),
+  Symbol.for("max.toolResultDelivery"),
   () => new AsyncContext<ToolResultDelivery>(Symbol("toolResultDelivery")),
 );
 

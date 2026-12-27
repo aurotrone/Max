@@ -2,13 +2,13 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectBytesEqual } from "../../../test/helpers/file-snapshots.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../../infra/runtime-process-entrypoints.js";
 import { withSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -16,16 +16,16 @@ import { resolveInstalledPluginIndexPolicyHash } from "../../plugins/installed-p
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import "../../templates/tool-policy-runtime.js";
 import { connectUserModelAccount } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { ensureAuthProfileStoreWithoutExternalProfiles } from "../auth-profiles/store-runtime.js";
 import { withAuthProfileStoreAgentDir } from "../auth-profiles/store.js";
 import { resolveModelPluginMetadataSnapshot } from "../model-discovery-context.js";
@@ -53,10 +53,10 @@ vi.mock("node:child_process", async (importOriginal) => {
   return { ...mocked, default: mocked };
 });
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let auth: ReturnType<typeof guardModelFixtureAuth>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "model-generation",
     env: { CODEX_HOME: undefined },
   });
@@ -75,7 +75,7 @@ function generationFixture(
   options: Omit<
     Parameters<typeof createModelGenerationFixture>[0],
     "agentDir" | "workspaceDir" | "config"
-  > & { config?: AurotroneConfig },
+  > & { config?: MaxConfig },
 ) {
   return createModelGenerationFixture({
     agentDir: state.agentDir(),
@@ -377,7 +377,7 @@ describe("model runtime generation scope", () => {
   });
 
   it("preserves metadata compatibility for mutable-scope discovery", async () => {
-    const config = { plugins: { enabled: false } } satisfies AurotroneConfig;
+    const config = { plugins: { enabled: false } } satisfies MaxConfig;
     await state.writeConfig(config);
     await captureRuntimeConfigAsyncReader()();
     const generation = generationFixture({
@@ -410,8 +410,8 @@ describe("model runtime generation scope", () => {
         },
       },
     });
-    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
-    await closeAurotroneStateDatabaseAsync();
+    const databasePath = openMaxStateDatabase({ env: state.env }).path;
+    await closeMaxStateDatabaseAsync();
     const preparedPaths: Array<string | null> = [];
     const execPaths: Array<string | null> = [];
     const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
@@ -503,7 +503,7 @@ describe("model runtime generation scope", () => {
     const result = await resolveGeneration(generation);
 
     expect(result.model).toBeUndefined();
-    expect(result.error).toContain("aurotrone doctor --fix");
+    expect(result.error).toContain("max doctor --fix");
     expect(result.error).toContain("current-model");
   });
 
@@ -531,7 +531,7 @@ describe("model runtime generation scope", () => {
     });
 
     expect(resolution.model).toBeUndefined();
-    expect(resolution.error).toContain("aurotrone doctor --fix");
+    expect(resolution.error).toContain("max doctor --fix");
     expect(resolution.error).toContain("current-model");
   });
 
@@ -644,7 +644,7 @@ describe("model runtime generation scope", () => {
   );
 
   it("keeps concurrent prepared generations isolated across awaited runtime hooks", async () => {
-    const config = {} satisfies AurotroneConfig;
+    const config = {} satisfies MaxConfig;
     let arrivals = 0;
     const { promise: gate, resolve: release } = createDeferred();
     const prepareDynamicModel = async () => {
@@ -686,7 +686,7 @@ describe("model runtime generation scope", () => {
   });
 
   it("keeps metadata-only prepared generations from borrowing current runtime hooks", async () => {
-    const config = {} satisfies AurotroneConfig;
+    const config = {} satisfies MaxConfig;
     const generationA = generationFixture({
       config,
       label: "a",

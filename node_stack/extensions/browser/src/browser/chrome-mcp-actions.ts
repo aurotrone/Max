@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DEFAULT_REQUEST_TIMEOUT_MSEC } from "@modelcontextprotocol/client";
-import { detectMime } from "aurotrone/plugin-sdk/media-mime";
-import { addTimerTimeoutGraceMs } from "aurotrone/plugin-sdk/number-runtime";
+import { detectMime } from "max/plugin-sdk/media-mime";
+import { addTimerTimeoutGraceMs } from "max/plugin-sdk/number-runtime";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   withTempDownloadPath,
   withTempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { resolveBrowserNavigationTimeoutMs } from "./act-policy.js";
 import {
   rethrowChromeMcpDocumentError,
@@ -338,7 +338,7 @@ export async function takeChromeMcpScreenshotOnTarget(
   target: ChromeMcpPinnedTarget,
 ): Promise<Buffer> {
   return await withTempDownloadPath(
-    { prefix: "aurotrone-chrome-mcp", fileName: "screenshot" },
+    { prefix: "max-chrome-mcp", fileName: "screenshot" },
     async (filePath) => {
       const format = params.format ?? "png";
       const documentUid = target.assertDocumentAllowed
@@ -487,7 +487,7 @@ export async function uploadChromeMcpFile(
     }
     await withTempWorkspace(
       {
-        rootDir: resolvePreferredAurotroneTmpDir(),
+        rootDir: resolvePreferredMaxTmpDir(),
         prefix: "upload-",
       },
       async (workspace) => {

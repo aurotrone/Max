@@ -9,7 +9,7 @@ function codeModeWaitRunUnavailableMessage(ctx: ToolSearchToolContext): string {
   const processTool =
     !ctx.toolExecutionAllow || isToolExecutionAllowed(ctx.toolExecutionAllow, "process")
       ? getPreparedCodeModeCatalogBindings(entries).find(
-          ({ entry }) => entry.id === "aurotrone:core:process",
+          ({ entry }) => entry.id === "max:core:process",
         )
       : undefined;
   return (

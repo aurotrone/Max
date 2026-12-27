@@ -20,7 +20,7 @@ vi.mock("./control-ui-database.runtime.ts", async (importOriginal) => ({
 }));
 
 beforeEach(async () => {
-  vi.stubGlobal("__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__", server.browser === "webkit");
+  vi.stubGlobal("__MAX_TEMPORARY_WEBKIT_STORAGE__", server.browser === "webkit");
   const name = `outbox-quota:${crypto.randomUUID()}`;
   const opening = indexedDB.open(name, 1);
   opening.addEventListener("upgradeneeded", () => {
@@ -76,7 +76,7 @@ async function count() {
 it.each(server.browser === "webkit" ? [true] : [false, true])(
   "scans without getAll and preserves attachment bytes (temporary storage: %s)",
   async (temporary) => {
-    vi.stubGlobal("__AUROTRONE_TEMPORARY_WEBKIT_STORAGE__", temporary);
+    vi.stubGlobal("__MAX_TEMPORARY_WEBKIT_STORAGE__", temporary);
     await seed([3, 4]);
     vi.spyOn(IDBObjectStore.prototype, "getAll").mockImplementation(() => {
       throw new Error("Quota accounting must not load every payload");

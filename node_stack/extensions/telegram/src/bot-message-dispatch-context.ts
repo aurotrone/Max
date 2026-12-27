@@ -1,5 +1,5 @@
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { resolveTelegramAccount } from "./accounts.js";
 import { withTelegramApiErrorLogging } from "./api-logging.js";

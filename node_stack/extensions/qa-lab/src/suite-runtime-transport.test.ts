@@ -11,8 +11,8 @@ function createMessages(state = createQaBusState()) {
     outbound: (text: string, extra: Partial<Parameters<typeof state.addOutboundMessage>[0]> = {}) =>
       state.addOutboundMessage({
         to: "dm:qa-operator",
-        senderId: "aurotrone",
-        senderName: "Aurotrone QA",
+        senderId: "max",
+        senderName: "Max QA",
         text,
         ...extra,
       }),
@@ -60,7 +60,7 @@ describe("qa suite transport helpers", () => {
 
     outbound("current scenario reply", { to: "channel:qa-room" });
     await expect(waitForNoOutbound(state, 1, { sinceIndex })).rejects.toThrow(
-      "expected no outbound messages, saw 1: channel:qa-room:aurotrone:current scenario reply",
+      "expected no outbound messages, saw 1: channel:qa-room:max:current scenario reply",
     );
   });
 

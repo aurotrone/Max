@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTestDir } from "./test-helpers/temp-dir.js";
 import { withEnv } from "./test-utils/env.js";
@@ -18,7 +18,7 @@ import {
 } from "./utils.js";
 
 it("ensureDir creates nested directories", async () => {
-  await withTestDir({ prefix: "aurotrone-test-" }, async (tmp) => {
+  await withTestDir({ prefix: "max-test-" }, async (tmp) => {
     const target = path.join(tmp, "nested", "dir");
     await ensureDir(target);
     expect(fs.existsSync(target)).toBe(true);
@@ -63,14 +63,14 @@ it.each([
   expect(normalizeE164(input)).toBe(expected);
 });
 
-const customConfig = { AUROTRONE_PROFILE: "work", AUROTRONE_CONFIG_PATH: "~/custom/c.json" };
+const customConfig = { MAX_PROFILE: "work", MAX_CONFIG_PATH: "~/custom/c.json" };
 it.each<[NodeJS.ProcessEnv, string]>([
-  [{}, ".aurotrone"],
-  [{ AUROTRONE_PROFILE: " work " }, ".aurotrone-work"],
-  [{ AUROTRONE_PROFILE: "Default" }, ".aurotrone"],
-  [{ AUROTRONE_PROFILE: "bad profile" }, ".aurotrone"],
+  [{}, ".max"],
+  [{ MAX_PROFILE: " work " }, ".max-work"],
+  [{ MAX_PROFILE: "Default" }, ".max"],
+  [{ MAX_PROFILE: "bad profile" }, ".max"],
   [customConfig, "custom"],
-  [{ ...customConfig, AUROTRONE_STATE_DIR: "~/state" }, "state"],
+  [{ ...customConfig, MAX_STATE_DIR: "~/state" }, "state"],
 ])("resolves config root for %j", (overrides, directory) => {
   const home = path.resolve("config-dir-home");
   const selected = resolveConfigDir({ HOME: home, ...overrides }, () => home);
@@ -79,49 +79,49 @@ it.each<[NodeJS.ProcessEnv, string]>([
 
 it("re-pins the exported configuration root after startup environment selection", () => {
   const original = CONFIG_DIR;
-  const selected = path.resolve("/tmp/aurotrone-selected-config-root");
+  const selected = path.resolve("/tmp/max-selected-config-root");
   try {
-    expect(pinConfigDir({ AUROTRONE_STATE_DIR: selected })).toBe(selected);
+    expect(pinConfigDir({ MAX_STATE_DIR: selected })).toBe(selected);
     expect(CONFIG_DIR).toBe(selected);
   } finally {
-    pinConfigDir({ AUROTRONE_STATE_DIR: original });
+    pinConfigDir({ MAX_STATE_DIR: original });
   }
 });
 const displayHome = path.resolve("/h");
 it.each([
   [shortenHomePath, "undefined", `${displayHome}/c`, "~/c"],
-  [shortenHomeInString, displayHome, `config: ${displayHome}/c`, "config: $AUROTRONE_HOME/c"],
+  [shortenHomeInString, displayHome, `config: ${displayHome}/c`, "config: $MAX_HOME/c"],
 ] as const)("%s selects display prefix for %s", (shorten, home, input, expected) => {
-  withEnv({ AUROTRONE_HOME: home, HOME: displayHome }, () => {
+  withEnv({ MAX_HOME: home, HOME: displayHome }, () => {
     expect(shorten(input)).toBe(expected);
   });
 });
 
 it("escapes terminal path displays without changing raw home shortening", () => {
   const home = path.resolve("terminal-home");
-  withEnv({ AUROTRONE_HOME: home }, () => {
+  withEnv({ MAX_HOME: home }, () => {
     const value = path.join(
       home,
       "café\u001b[31m\u001b]8;;https://example.invalid\u0007link\u001b]8;;\u0007\u009b2J\nfile",
     );
-    expect(displayPath(value)).toBe(`$AUROTRONE_HOME${path.sep}cafélink\\nfile`);
-    expect(shortenHomePath(value)).toBe(value.replace(home, "$AUROTRONE_HOME"));
+    expect(displayPath(value)).toBe(`$MAX_HOME${path.sep}cafélink\\nfile`);
+    expect(shortenHomePath(value)).toBe(value.replace(home, "$MAX_HOME"));
   });
 });
 
 it.skipIf(process.platform === "win32").each([
   [shortenHomePath, "/h/a/w", "/h/a/w"],
   [shortenHomePath, "/h/A\\w", "/h/A\\w"],
-  [shortenHomePath, "/h/A/w\\x", "$AUROTRONE_HOME/w\\x"],
+  [shortenHomePath, "/h/A/w\\x", "$MAX_HOME/w\\x"],
   [shortenHomeInString, "config: /h/a/c", "config: /h/a/c"],
 ] as const)("%s respects POSIX boundaries: %s", (shorten, input, expected) => {
-  withEnv({ AUROTRONE_HOME: "/h/A", HOME: "/home/other" }, () => {
+  withEnv({ MAX_HOME: "/h/A", HOME: "/home/other" }, () => {
     expect(shorten(input)).toBe(expected);
   });
 });
 
 it.skipIf(process.platform !== "win32")("shortenHomePath: relative Windows paths", () => {
-  withEnv({ AUROTRONE_HOME: process.cwd() }, () => {
+  withEnv({ MAX_HOME: process.cwd() }, () => {
     expect(shortenHomePath(`relative${path.sep}workspace`)).toBe(`relative${path.sep}workspace`);
   });
 });
@@ -137,21 +137,21 @@ it
     ["at file:///h/a.js:5:3", "at file://~/a.js:5:3"],
     ["see /var/log/c.log", "see /var/log/c.log", "/"],
   ])("shortens diagnostic component boundaries: %s", (input, expected = input, home = "/h") => {
-  withEnv({ AUROTRONE_HOME: undefined, HOME: home }, () => {
+  withEnv({ MAX_HOME: undefined, HOME: home }, () => {
     expect(shortenHomeInString(input)).toBe(expected);
   });
 });
 it.skipIf(process.platform !== "win32").each([true, false])(
   "shortens Windows aliases (extended: %s)",
   async (extended) => {
-    await withTestDir({ prefix: "aurotrone-home-display-" }, async (home) => {
+    await withTestDir({ prefix: "max-home-display-" }, async (home) => {
       const workspace = path.join(home, "workspace");
       await fs.promises.mkdir(workspace);
       const alias = extended ? `\\\\?\\${workspace.toUpperCase()}` : home.toUpperCase();
       expect(fs.statSync(alias).isDirectory()).toBe(true);
-      withEnv({ AUROTRONE_HOME: home }, () => {
+      withEnv({ MAX_HOME: home }, () => {
         expect(extended ? shortenHomePath(alias) : shortenHomeInString(`config: ${alias}\\c`)).toBe(
-          extended ? `$AUROTRONE_HOME${path.sep}WORKSPACE` : "config: $AUROTRONE_HOME\\c",
+          extended ? `$MAX_HOME${path.sep}WORKSPACE` : "config: $MAX_HOME\\c",
         );
       });
     });

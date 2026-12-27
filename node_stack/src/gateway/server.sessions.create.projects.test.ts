@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import { captureMethodCall } from "../../test/helpers/capture-method-call.js";
 import { withinTest } from "../../test/helpers/promise.js";
@@ -34,9 +34,9 @@ import { captureSessionControllerSettlement } from "../sessions/session-controll
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { resolveLeastPrivilegeOperatorScopesForMethod } from "./method-scopes.js";
@@ -109,8 +109,8 @@ afterEach(async () => {
   ]) {
     mock.mockReset();
   }
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
@@ -185,7 +185,7 @@ function createRemoteSession(context: Record<string, unknown>, params: Record<st
   return createSession(
     {
       message: "Inspect the remote project",
-      projectGitUrl: "https://github.com/aurotrone/aurotrone.git",
+      projectGitUrl: "https://github.com/max/Max.git",
       ...params,
     },
     { ...controlUiClient, context },
@@ -207,7 +207,7 @@ test.for([
       vi.stubEnv("GITHUB_TOKEN", "");
     }
     const { storePath, projectRoot, project, materialization, materializationStarted } =
-      await remoteProjectFixture(`aurotrone-remote-${mode}-`, {
+      await remoteProjectFixture(`max-remote-${mode}-`, {
         sandboxed,
         alias: ready,
         recordInput: ready,
@@ -243,7 +243,7 @@ test.for([
         ready
           ? {
               ...(attachments ? { attachments } : {}),
-              projectGitUrl: "git@github.com:Aurotrone/Aurotrone.git",
+              projectGitUrl: "git@github.com:Max/Max.git",
               ...(worktree
                 ? { worktree: true, worktreeName: "remote-startup", worktreeBaseRef: baseRef }
                 : {}),
@@ -265,7 +265,7 @@ test.for([
         expect(created?.entry).not.toHaveProperty("pendingWorktree");
         expect(readEntry(storePath, key)).toMatchObject({
           sessionId,
-          pendingProjectGitUrl: "https://github.com/aurotrone/aurotrone.git",
+          pendingProjectGitUrl: "https://github.com/max/Max.git",
           ...(worktree ? { pendingWorktree: { baseRef } } : {}),
         });
         await withinTest(materializationStarted.promise, testSignal);
@@ -369,7 +369,7 @@ test.for([
         expect(dispatchInboundMessageMock).not.toHaveBeenCalled();
         expect(readEntry(storePath, key)).toMatchObject({
           sessionId,
-          pendingProjectGitUrl: "https://github.com/aurotrone/aurotrone.git",
+          pendingProjectGitUrl: "https://github.com/max/Max.git",
         });
         expect(readEntry(storePath, key)?.projectId).toBe(undefined);
         expect(chatRunState!.runs.get(runId)?.abortMarker).toBeDefined();
@@ -473,7 +473,7 @@ test.for([
           for (const entry of [entryAfterCreation, entryAfterFailure, readEntry(storePath, key)]) {
             expect(entry).toMatchObject({
               sessionId,
-              pendingProjectGitUrl: "https://github.com/aurotrone/aurotrone.git",
+              pendingProjectGitUrl: "https://github.com/max/Max.git",
             });
           }
 
@@ -510,11 +510,11 @@ test.for([
 test.for([false, true])(
   "concurrent sends retain one bound worktree after deferred setup (abort first=%s)",
   async (abortFirst, { signal }) => {
-    const root = tempDirs.make("aurotrone-session-worktree-concurrent-");
+    const root = tempDirs.make("max-session-worktree-concurrent-");
     const workspace = await initializeRepository(root, "workspace");
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
-    const marker = path.join(workspace, ".aurotrone", "worktree-setup.sh");
+    const marker = path.join(workspace, ".max", "worktree-setup.sh");
     await fs.mkdir(path.dirname(marker));
     await fs.writeFile(marker, "", { mode: 0o755 });
     const setup = createEnteredGate();
@@ -619,18 +619,18 @@ test.for([false, true])(
 );
 
 test("sessions.create rejects conflicting, unsupported, and invalid remote project preparation before admission", async () => {
-  const root = tempDirs.make("aurotrone-session-remote-project-invalid-");
+  const root = tempDirs.make("max-session-remote-project-invalid-");
   const workspace = await initializeRepository(root, "workspace");
   testState.agentConfig = { workspace };
   await createSessionStoreDir();
-  const validRemote = "https://github.com/aurotrone/aurotrone.git";
+  const validRemote = "https://github.com/max/Max.git";
   const existing = await createSession({ key: "agent:main:existing-project-session" });
 
   for (const params of [
     { message: "Start", projectGitUrl: validRemote, projectId: "workspace:main" },
     { message: "Start", projectGitUrl: validRemote, cwd: workspace },
     { message: "Start", projectGitUrl: "file:///tmp/untrusted-project" },
-    { message: "Start", projectGitUrl: "https://token@github.com/aurotrone/aurotrone.git" },
+    { message: "Start", projectGitUrl: "https://token@github.com/max/Max.git" },
     { key: existing?.key, message: "Start", projectGitUrl: validRemote },
   ]) {
     const created = await directSessionReq(
@@ -649,7 +649,7 @@ test("sessions.create rejects conflicting, unsupported, and invalid remote proje
 });
 
 test("chat.send visibly rejects corrupt persisted project intent without default-workspace dispatch", async () => {
-  const root = tempDirs.make("aurotrone-session-remote-project-corrupt-");
+  const root = tempDirs.make("max-session-remote-project-corrupt-");
   testState.agentConfig = { workspace: await initializeRepository(root, "workspace") };
   const { storePath } = await createSessionStoreDir();
   const created = await createSession({ key: "agent:main:corrupt-project-session" });
@@ -658,7 +658,7 @@ test("chat.send visibly rejects corrupt persisted project intent without default
   expect(entry).toBeDefined();
   await replaceSessionEntry(
     { agentId: "main", sessionKey, storePath },
-    { ...entry!, pendingProjectGitUrl: "https://token@github.com/aurotrone/aurotrone.git" },
+    { ...entry!, pendingProjectGitUrl: "https://token@github.com/max/Max.git" },
   );
   const broadcast = vi.fn();
   const context = { broadcast };
@@ -685,7 +685,7 @@ test("chat.send visibly rejects corrupt persisted project intent without default
 });
 
 test("sessions.create isolates a remote project outside a sandboxed agent workspace", async () => {
-  const root = tempDirs.make("aurotrone-session-remote-project-sandbox-");
+  const root = tempDirs.make("max-session-remote-project-sandbox-");
   const workspace = await initializeRepository(root, "workspace");
   const outside = await initializeRepository(root, "outside");
   testState.agentConfig = { workspace, sandbox: { mode: "all" } };
@@ -727,7 +727,7 @@ test("sessions.create isolates a remote project outside a sandboxed agent worksp
 test.each(["workspace", "registered"])(
   "sessions.create starts in a sandboxed %s project through a workspace alias",
   async (kind) => {
-    const root = tempDirs.make("aurotrone-session-workspace-project-");
+    const root = tempDirs.make("max-session-workspace-project-");
     const workspace = path.join(root, "workspace");
     const alias = path.join(root, "workspace-alias");
     await fs.mkdir(workspace);
@@ -758,7 +758,7 @@ test.each(["workspace", "registered"])(
 
 test("sessions.create with an empty message preserves its owned checkout above the 100 cleanup target", async () => {
   await withSessionTestState(
-    { layout: "state-only", prefix: "aurotrone-session-worktree-target-" },
+    { layout: "state-only", prefix: "max-session-worktree-target-" },
     async (state) => {
       const workspace = await initializeRepository(state.root, "workspace");
       const projectRoot = await initializeRepository(state.root, "project");
@@ -865,7 +865,7 @@ test.each([
 });
 
 test("sessions.create reports an unavailable registered project with truthful recovery guidance", async () => {
-  const root = tempDirs.make("aurotrone-session-stale-project-");
+  const root = tempDirs.make("max-session-stale-project-");
   const repo = await initializeRepository(root, "project");
   const project = await registerProjectRegistry({ path: repo });
   await fs.rm(repo, { recursive: true, force: true });
@@ -938,7 +938,7 @@ test.each([
   "repository setup requires creation and worker dispatch authority ($sourceIngress, $scope, sandboxed: $sandboxed, remote: $remote)",
   async ({ sourceIngress, scope, sandboxed, remote }) => {
     await withSessionTestState(
-      { layout: "state-only", prefix: "aurotrone-repository-setup-" },
+      { layout: "state-only", prefix: "max-repository-setup-" },
       async ({ stateDir, workspaceDir }) => {
         testState.agentConfig = {
           workspace: workspaceDir,
@@ -1160,7 +1160,7 @@ test.each(
   async ({ source, scope, allowed, explicit }) => {
     const initialized = source === "checkpoint";
     await withSessionTestState(
-      { layout: "state-only", prefix: "aurotrone-repository-child-" },
+      { layout: "state-only", prefix: "max-repository-child-" },
       async (state) => {
         const workspace = path.join(state.root, "non-git");
         await fs.mkdir(workspace);

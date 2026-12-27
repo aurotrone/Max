@@ -1,39 +1,39 @@
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { buildDmGroupAccountAllowlistAdapter } from "aurotrone/plugin-sdk/allowlist-config-edit";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { buildDmGroupAccountAllowlistAdapter } from "max/plugin-sdk/allowlist-config-edit";
 import {
   createChatChannelPlugin,
   type ChannelPlugin,
   type PluginRuntime,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   createReplyToFanout,
   defineChannelMessageAdapter,
   resolveOutboundSendDep,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
-import { attachChannelToResult } from "aurotrone/plugin-sdk/channel-send-result";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "max/plugin-sdk/channel-pairing";
+import { attachChannelToResult } from "max/plugin-sdk/channel-send-result";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
 import {
   chunkText,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "aurotrone/plugin-sdk/reply-chunking";
-import { buildOutboundBaseSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/reply-chunking";
+import { buildOutboundBaseSessionKey } from "max/plugin-sdk/routing";
 import {
   buildBaseChannelStatusSummary,
   collectStatusIssuesFromLastError,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
+} from "max/plugin-sdk/status-helpers";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import {
   resolveSignalAccount,
   resolveSignalReplyToMode,

@@ -25,10 +25,10 @@ it.each([false, true])(
     await page.viewport(native ? 820 : 836, 1180);
     if (native) {
       const snapshot = createNativeDeviceSettingsSnapshot();
-      vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
+      vi.stubGlobal("__MAX_NATIVE_DEVICE_SETTINGS__", snapshot);
       vi.stubGlobal("webkit", {
         messageHandlers: {
-          aurotroneDeviceSettings: {
+          maxDeviceSettings: {
             postMessage: async ({ type }: { type: string }) =>
               type === "chrome-extension-setup" ? createChromeExtensionSetupResult() : snapshot,
           },

@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { assertMatrixQaCliBackupRestoreFailed } from "./scenario-runtime-e2ee-destructive-recovery.js";
 import { mutateMatrixQaCliStateLoss } from "./scenario-runtime-e2ee-state.js";
@@ -38,7 +38,7 @@ const storageMetadataRuntime = vi.hoisted(() => ({
     return {
       namespace: "storage-meta",
       maxEntries: 10,
-      env: { ...process.env, AUROTRONE_STATE_DIR: storageRootDir },
+      env: { ...process.env, MAX_STATE_DIR: storageRootDir },
     };
   },
 }));
@@ -56,7 +56,7 @@ vi.mock("../substrate/e2ee-client.js", () => ({
     openMatrixRecoveryKeyStoreOptions: (storageRootDir: string) => ({
       namespace: "recovery-key",
       maxEntries: 10,
-      env: { ...process.env, AUROTRONE_STATE_DIR: storageRootDir },
+      env: { ...process.env, MAX_STATE_DIR: storageRootDir },
     }),
   }),
 }));
@@ -201,7 +201,7 @@ it("awaits target room sync before sending", async () => {
   });
   const context = createMatrixQaE2eeTestContext({
     gatewayStateDir: "/tmp/unused-gateway-state",
-    gatewayRuntimeEnv: { AUROTRONE_CONFIG_PATH: "/tmp/unused-gateway-config" },
+    gatewayRuntimeEnv: { MAX_CONFIG_PATH: "/tmp/unused-gateway-config" },
     waitGatewayAccountReady: async (accountId) => {
       order.push(`reload:${accountId}`);
     },

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createAgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import type { ExecApprovalRecord } from "../exec-approval-manager.js";
 import { createOperatorApprovalSessionEventRuntime } from "../operator-approval-session-events.js";
@@ -47,7 +47,7 @@ function client(profileId: string, scopes = ["operator.approvals"]) {
     authenticatedUserProfile: { profileId, displayName: null, hasAvatar: false, updatedAt: 0 },
   } as GatewayClient;
 }
-function roleConfig(cap: "invited" | "view" | "suggest" | "write" = "invited"): AurotroneConfig {
+function roleConfig(cap: "invited" | "view" | "suggest" | "write" = "invited"): MaxConfig {
   return {
     agents: { entries: { main: {} } },
     gateway: {

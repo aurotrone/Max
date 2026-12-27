@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import { selectConversationRowsFromDatabase } from "./session-accessor.sqlite-conversation-read.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
@@ -17,7 +17,7 @@ import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function readSessionSourceChecks(
   request: SessionExactEntriesWorkerInput,
-  capturedDatabase?: AurotroneAgentReadOnlyDatabase,
+  capturedDatabase?: MaxAgentReadOnlyDatabase,
 ): SessionExactEntriesWorkerResult {
   const { readDatabase, snapshot } = createSessionEntryReadScope(capturedDatabase);
   const result = readDatabase(
@@ -50,7 +50,7 @@ export function readSessionSourceChecks(
 export function readSessionSourceValidation(
   database: Parameters<typeof readExactSessionEntryRowValidated>[0],
   sources: SessionEntryPatchCommit["sources"],
-  identity = readAurotroneAgentDatabaseIdentity(database).identity,
+  identity = readMaxAgentDatabaseIdentity(database).identity,
   entries?: ReadonlyMap<string, SessionEntry | undefined>,
 ): SessionSourceValidation {
   const validation: SessionSourceValidation = { conversationMatches: [] };

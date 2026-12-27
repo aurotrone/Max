@@ -11,9 +11,9 @@ import {
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -37,7 +37,7 @@ const correction = "Leave setup unresolved and draft the release notes instead."
 const jobs = new Map(
   ids.map((id) => [id, { stage: 0, ready: false, effects: 0, checks: 0, modelRequests: 0 }]),
 );
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let origin: string;
 let lease: Awaited<ReturnType<typeof reserveTestPortListener>>;
 function tool(
@@ -227,9 +227,9 @@ const suite = createControlUiE2eSuite({
   async startServer() {
     lease = await reserveTestPortListener({ offsets: [0], createListener: () => upstream });
     origin = "http://127.0.0.1:" + lease.claim.port;
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "required-human-action",
-      env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
+      env: { MAX_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
       config: stampConfigWriteMetadata(
         {
           gateway: { controlUi: { enabled: true } },

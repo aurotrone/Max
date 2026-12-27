@@ -53,7 +53,7 @@ export function summarizeGatewayModuleLoads(text, root) {
   return { files: modules.size, groups: Object.fromEntries(groups) };
 }
 
-const output = process.env.AUROTRONE_BENCH_MODULE_COUNTS;
+const output = process.env.MAX_BENCH_MODULE_COUNTS;
 if (output) {
   module.registerHooks({
     load(url, context, next) {

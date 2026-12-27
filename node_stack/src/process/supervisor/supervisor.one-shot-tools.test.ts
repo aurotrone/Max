@@ -32,7 +32,7 @@ vi.mock("./index.js", () => ({
 
 let runExecProcess: typeof import("../../agents/bash-tools.exec-runtime.js").runExecProcess;
 let createProcessSupervisor: typeof import("./supervisor.js").createProcessSupervisor;
-let createAurotroneCodingTools: typeof import("../../agents/agent-tools.js").createAurotroneCodingTools;
+let createMaxCodingTools: typeof import("../../agents/agent-tools.js").createMaxCodingTools;
 let supervisor: ReturnType<typeof createProcessSupervisor>;
 let scopeKey: string;
 const generationCleanups: Array<(reason: string) => Promise<void>> = [];
@@ -49,7 +49,7 @@ async function expectPending(promise: Promise<unknown>) {
 }
 
 function prepareOneShotTools() {
-  createAurotroneCodingTools({
+  createMaxCodingTools({
     config: { plugins: { enabled: false } },
     sessionKey: scopeKey,
     workspaceDir: "/workspace",
@@ -61,7 +61,7 @@ function prepareOneShotTools() {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeAurotroneTools: false,
+      includeMaxTools: false,
       includePluginTools: false,
     },
   });
@@ -74,7 +74,7 @@ describe("one-shot tool-generation process cleanup", () => {
   beforeAll(async () => {
     vi.resetModules();
     ({ createProcessSupervisor } = await import("./supervisor.js"));
-    ({ createAurotroneCodingTools } = await import("../../agents/agent-tools.js"));
+    ({ createMaxCodingTools } = await import("../../agents/agent-tools.js"));
     ({ runExecProcess } = await import("../../agents/bash-tools.exec-runtime.js"));
   });
 

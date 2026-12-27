@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import type { SessionActivitySummaryService } from "./session-activity-summaries.js";
@@ -11,7 +11,7 @@ import {
   target,
 } from "./session-activity-summaries.test-support.js";
 
-function request(cfg: AurotroneConfig) {
+function request(cfg: MaxConfig) {
   const ensure = vi.fn<SessionActivitySummaryService["ensure"]>(async () => ({
     state: "unavailable",
   }));
@@ -30,7 +30,7 @@ function request(cfg: AurotroneConfig) {
 }
 
 it("prepares activity-summary sharing facts without synchronous request-thread filesystem work", async () => {
-  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  const cfg: MaxConfig = { agents: { entries: { main: {} } } };
   const state = await createActivityRecapSessionFixture(cfg);
   try {
     const rpc = request(cfg);

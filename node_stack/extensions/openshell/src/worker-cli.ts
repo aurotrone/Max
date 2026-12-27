@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { Command } from "commander";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "aurotrone/plugin-sdk/config-mutation";
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/config-mutation";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { z } from "zod";
 import { buildOpenShellBaseArgv } from "./cli.js";
 import { resolveOpenShellPluginConfig } from "./config.js";
@@ -26,7 +26,7 @@ type WorkerOptions = {
   apply?: boolean;
 };
 
-function requireWorker(config: AurotroneConfig) {
+function requireWorker(config: MaxConfig) {
   const plugin = resolveOpenShellPluginConfig(config.plugins?.entries?.openshell?.config);
   if (!plugin.worker || plugin.providers.length === 0) {
     throw new Error(
@@ -67,7 +67,7 @@ async function readPairingTarget(file: string | undefined): Promise<string | und
   }
 }
 
-async function runOpenShellWorker(config: AurotroneConfig, sandbox: string, options: WorkerOptions) {
+async function runOpenShellWorker(config: MaxConfig, sandbox: string, options: WorkerOptions) {
   const { plugin, worker } = requireWorker(config);
   requireName(sandbox);
   const target = await readPairingTarget(options.targetFile);
@@ -176,9 +176,9 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
       "--no-tty",
       "--no-login-shell",
       "--env",
-      "AUROTRONE_STATE_DIR=" + worker.stateDir,
+      "MAX_STATE_DIR=" + worker.stateDir,
       "--env",
-      "AUROTRONE_CONFIG_PATH=" + path.posix.join(worker.stateDir, "aurotrone.json"),
+      "MAX_CONFIG_PATH=" + path.posix.join(worker.stateDir, "max.json"),
       "--",
       worker.nodeCommand,
       "node",
@@ -216,7 +216,7 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
   const inference: unknown = previous?.settings?.inference;
   if (inference !== undefined && inference !== "gateway") {
     throw new Error(
-      `That profile uses worker-local inference (settings.inference ${JSON.stringify(inference)}), which Aurotrone sessions no longer support. Remove its settings.inference or set it to "gateway", or choose a new profile name; existing placements are not rewritten.`,
+      `That profile uses worker-local inference (settings.inference ${JSON.stringify(inference)}), which Max sessions no longer support. Remove its settings.inference or set it to "gateway", or choose a new profile name; existing placements are not rewritten.`,
     );
   }
   if (
@@ -243,7 +243,7 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
       'const fs = require("node:fs"); const path = require("node:path");',
       'const {workspace, stateDir} = JSON.parse(fs.readFileSync(0, "utf8"));',
       "(" + OPEN_SHELL_AGENT_WORKSPACE_CHECK + ")(workspace.remoteRoot, stateDir);",
-      'const file = path.join(stateDir, "aurotrone.json"); const stat = fs.lstatSync(file);',
+      'const file = path.join(stateDir, "max.json"); const stat = fs.lstatSync(file);',
       'if (!stat.isFile() || stat.isSymbolicLink() || (stat.mode & 0o077) || stat.uid !== process.getuid()) throw new Error("Unsafe node configuration");',
       'const cfg = JSON.parse(fs.readFileSync(file, "utf8"));',
       'if (cfg.agents?.entries?.[workspace.agentId]?.workspace !== workspace.remoteRoot || cfg.plugins?.entries?.["file-transfer"]?.enabled !== true) throw new Error("Start the node with this agentWorkspace configuration first");',
@@ -312,7 +312,7 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
             }
           : {}),
         model: worker.model.provider + "/" + worker.model.id,
-        next: "Use this model's non-secret metadata and the Aurotrone runtime on the Gateway. Device pairing, current availability, worker capability, and model admission are checked at dispatch. The device identity was read inside the selected sandbox; broker egress remains the OpenShell deployment trust contract.",
+        next: "Use this model's non-secret metadata and the Max runtime on the Gateway. Device pairing, current availability, worker capability, and model admission are checked at dispatch. The device identity was read inside the selected sandbox; broker egress remains the OpenShell deployment trust contract.",
       },
       null,
       2,
@@ -320,7 +320,7 @@ async function configureWorkerProfile(sandbox: string, options: WorkerOptions) {
   );
 }
 
-export function registerOpenShellWorkerCli(program: Command, config: AurotroneConfig) {
+export function registerOpenShellWorkerCli(program: Command, config: MaxConfig) {
   const worker = program
     .command("openshell")
     .description("Manage OpenShell brokered workers")
@@ -377,7 +377,7 @@ export function registerOpenShellWorkerCli(program: Command, config: AurotroneCo
     .description("Run a dedicated brokered node; stops the entire sandbox on exit or cancellation")
     .option(
       "--target-file <path>",
-      "Private local file containing a single-use Aurotrone join URL or setup code; never put it in argv",
+      "Private local file containing a single-use Max join URL or setup code; never put it in argv",
     )
     .action((sandbox: string, options: WorkerOptions) =>
       runOpenShellWorker(config, sandbox, options),

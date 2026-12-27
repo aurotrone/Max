@@ -4,7 +4,7 @@ description: "Capture frames or clips from RTSP/ONVIF cameras and local webcams,
 homepage: https://camsnap.ai
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📸",
         "requires": { "bins": ["camsnap"] },
@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/camsnap",
+              "formula": "max/tap/camsnap",
               "bins": ["camsnap"],
               "label": "Install camsnap (brew)",
             },

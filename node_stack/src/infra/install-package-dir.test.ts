@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { runCommandWithTimeout, type SpawnResult } from "../process/exec.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { expectedNpmCommand } from "../test-utils/npm-command.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
@@ -74,7 +74,7 @@ async function expectText(directory: string, expected: string, name = "marker.tx
 
 describe("installPackageDir", () => {
   const fixtureRootTracker = createSuiteTempRootTracker({
-    prefix: "aurotrone-install-package-dir-",
+    prefix: "max-install-package-dir-",
   });
   async function createFixture(name: string) {
     await fixtureRootTracker.setup();
@@ -199,16 +199,16 @@ describe("installPackageDir", () => {
       });
       await expectText(targetDir, "old");
       await expect(
-        listMatchingDirs(installBaseDir, ".aurotrone-install-stage-"),
+        listMatchingDirs(installBaseDir, ".max-install-stage-"),
       ).resolves.toHaveLength(0);
       if (phase === "backup") {
         await expectText(targetDir, "keep me", "local.txt");
         await expect(
-          fs.readdir(path.join(installBaseDir, ".aurotrone-install-backups")),
+          fs.readdir(path.join(installBaseDir, ".max-install-backups")),
         ).resolves.toHaveLength(0);
       } else {
         await expect(
-          listMatchingDirs(installBaseDir, ".aurotrone-install-backups"),
+          listMatchingDirs(installBaseDir, ".max-install-backups"),
         ).resolves.toHaveLength(0);
       }
     },
@@ -381,11 +381,11 @@ describe("installPackageDir", () => {
       }
       await expectText(targetDir, "old");
       await expect(
-        listMatchingDirs(installBaseDir, ".aurotrone-install-stage-"),
+        listMatchingDirs(installBaseDir, ".max-install-stage-"),
       ).resolves.toHaveLength(0);
       await expect(listMatchingDirs(installBaseDir, ".fs-safe-move-")).resolves.toHaveLength(0);
       await expect(
-        fs.readdir(path.join(installBaseDir, ".aurotrone-install-backups")),
+        fs.readdir(path.join(installBaseDir, ".max-install-backups")),
       ).resolves.toHaveLength(0);
     } finally {
       release.resolve();
@@ -511,7 +511,7 @@ describe("installPackageDir", () => {
           "Install base directory changed before backup cleanup; leaving backup in place.",
         );
         await expect(
-          fs.readdir(path.join(preservedInstallRoot, ".aurotrone-install-backups")),
+          fs.readdir(path.join(preservedInstallRoot, ".max-install-backups")),
         ).resolves.toHaveLength(1);
       } else {
         expect(rebound).toBe(true);
@@ -532,7 +532,7 @@ describe("installPackageDir", () => {
   it("stages a host-package junction without Windows symbolic-link privileges", async () => {
     const { fixtureRoot, sourceDir, targetDir } = await createSourceFixture();
     const hostRoot = path.join(fixtureRoot, "host");
-    const link = path.join(sourceDir, "node_modules", "aurotrone");
+    const link = path.join(sourceDir, "node_modules", "max");
     await fs.mkdir(hostRoot);
     await fs.mkdir(path.dirname(link), { recursive: true });
     await fs.symlink(hostRoot, link, "junction");
@@ -574,7 +574,7 @@ describe("installPackageDir", () => {
     });
 
     expect(result).toEqual({ ok: true });
-    const installed = path.join(targetDir, "node_modules", "aurotrone");
+    const installed = path.join(targetDir, "node_modules", "max");
     expect((await fs.lstat(installed)).isSymbolicLink()).toBe(true);
     expect(await fs.realpath(installed)).toBe(await fs.realpath(hostRoot));
   });
@@ -591,7 +591,7 @@ describe("installPackageDir", () => {
       }
       await expectMissingPath(path.join(cwd, ".npmrc"));
       await expect(
-        listMatchingEntries(cwd, ".aurotrone-install-hidden-npmrc-"),
+        listMatchingEntries(cwd, ".max-install-hidden-npmrc-"),
       ).resolves.toHaveLength(1);
       return npmSuccess;
     });
@@ -599,7 +599,7 @@ describe("installPackageDir", () => {
     expect(await installPackageDir(options)).toEqual({ ok: true });
     await expectText(targetDir, npmrcContent, ".npmrc");
     await expect(
-      listMatchingEntries(targetDir, ".aurotrone-install-hidden-npmrc-"),
+      listMatchingEntries(targetDir, ".max-install-hidden-npmrc-"),
     ).resolves.toHaveLength(0);
   });
 
@@ -653,7 +653,7 @@ describe("installPackageDir", () => {
     async (failure) => {
       const { sourceDir, targetDir, options } = await createNpmFixture({
         dependencies: { bad: "workspace:^" },
-        devDependencies: { aurotrone: "2026.6.1" },
+        devDependencies: { max: "2026.6.1" },
       });
 
       const originalManifest = await fs.readFile(path.join(sourceDir, "package.json"));
@@ -685,7 +685,7 @@ describe("installPackageDir", () => {
         requestDeferredPackageDirInstall({
           ...options,
           mode: "update",
-          omitAurotroneHostDependency: true,
+          omitMaxHostDependency: true,
           afterCopy: (dir: string) => {
             stagedDir = dir;
           },
@@ -753,7 +753,7 @@ describe("installPackageDir", () => {
         await expectText(originalBackup, "old");
       });
     } finally {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
     }
   });
 });

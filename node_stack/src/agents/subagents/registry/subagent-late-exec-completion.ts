@@ -25,7 +25,7 @@ import {
 } from "../../../sessions/session-controller.mailbox.js";
 import { resolvePendingInputEndCause } from "../../../sessions/user-turn-transcript-processing.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import { isInternalMessageChannel } from "../../../utils/message-channel.js";
 import { wrapPromptDataBlock } from "../../sanitize-for-prompt.js";
 import { reserveSubagentControllerSource } from "../announce/subagent-announce-controller-source.js";
@@ -72,7 +72,7 @@ async function updateLateExecCompletion(
   update: (entry: SubagentRunRecord) => SubagentRunRecord["lateExecCompletion"],
   assertCurrent: () => void,
 ) {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   return mutateSubagentRuns(
     [observed.runId],
     (rows) => {
@@ -120,7 +120,7 @@ export async function bindLateExecCompletion(params: {
     return undefined;
   }
 
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const startedAt = Date.now();
   const current = () => getCurrentSubagentRunOwner(subagentRuns, source);
   const deadline = () => (current()?.execution.endedAt ?? startedAt) + SESSION_DELIVERY_DEADLINE_MS;
@@ -177,7 +177,7 @@ export async function bindLateExecCompletion(params: {
             report = {
               runId: continuationRunId,
               pendingMessage: [
-                "[Subagent Context] The same task completed after the earlier failure. Review the corrected result below; this is not a new assignment. Keep the result in this parent session. If the current conversation is the Aurotrone chat and your permitted message tool can reply to it, report the reviewed outcome with a final reply to the current chat, without a channel or target. Do not send this correction elsewhere.",
+                "[Subagent Context] The same task completed after the earlier failure. Review the corrected result below; this is not a new assignment. Keep the result in this parent session. If the current conversation is the Max chat and your permitted message tool can reply to it, report the reviewed outcome with a final reply to the current chat, without a channel or target. Do not send this correction elsewhere.",
                 wrapPromptDataBlock({ label: "Task", text: entry.task }),
                 wrapPromptDataBlock({ label: "Report", text: answer.text }),
               ].join("\n"),
@@ -298,7 +298,7 @@ export async function deliverLateExecCompletion(
   if (!gateway) {
     return;
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   delivering.add(observed.runId);
   let parentCurrent: TranscriptLease | undefined;
   let childCurrent: TranscriptLease | undefined;

@@ -205,7 +205,7 @@ it("keeps Anthropic runtime choices under one provider tab", async () => {
     modelOptions: [
       option("anthropic", "claude-opus-4-8", { agentRuntimeId: "claude-cli" }),
       option("claude-cli", "claude-haiku-5-5"),
-      option("anthropic", "claude-sonnet-5-5", { agentRuntimeId: "aurotrone" }),
+      option("anthropic", "claude-sonnet-5-5", { agentRuntimeId: "max" }),
     ],
     selectedModelValue: "anthropic/claude-opus-4-8",
     triggerModelLabel: "claude-opus-4-8",
@@ -260,7 +260,7 @@ it("keeps Default beside pinned runtime choices and clears both pins", async () 
     option("openai", id, {
       isDefault,
       commitValue: isDefault ? "" : `openai/${id}`,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     }),
     option("openai", id, { label: `${id} codex`, agentRuntime: "codex", runtimeOverride: "codex" }),
   ];

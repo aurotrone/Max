@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { dispatchInboundMessageWithRoutedChannelDispatcher } from "../auto-reply/dispatch.js";
@@ -268,7 +268,7 @@ export function registerGatewayApprovalEventCases({
   it("keeps webchat diagnostics approvals as direct pasteable followups", async () => {
     prepareDiagnosticsExport(
       JSON.stringify({
-        path: "/tmp/aurotrone-diagnostics.zip",
+        path: "/tmp/max-diagnostics.zip",
         bytes: 1234,
         manifest: {
           privacy: {
@@ -285,7 +285,7 @@ export function registerGatewayApprovalEventCases({
     );
 
     const result = await runGatewayAllowlist({
-      command: "aurotrone gateway diagnostics export --json",
+      command: "max gateway diagnostics export --json",
       trigger: "diagnostics",
       approvalFollowupMode: "direct",
       approvalFollowup,
@@ -297,7 +297,7 @@ export function registerGatewayApprovalEventCases({
     expect(readFollowupTarget()).toMatchObject({ direct: true });
     const followupText = requireSentFollowupText();
     expect(followupText).toContain("Diagnostics export created.");
-    expect(followupText).toContain("Path: /tmp/aurotrone-diagnostics.zip");
+    expect(followupText).toContain("Path: /tmp/max-diagnostics.zip");
     expect(followupText).toContain("Size: 1234 bytes");
     expect(followupText).toContain("Privacy:\n- payload-free: yes\n- raw logs included: no");
     expect(followupText).toContain("- Logs keep operational summaries.");

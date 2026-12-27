@@ -1,16 +1,16 @@
 import type {
   ImageGenerationProvider,
   ImageGenerationRequest,
-} from "aurotrone/plugin-sdk/image-generation";
+} from "max/plugin-sdk/image-generation";
 import type {
   UnifiedModelCatalogEntry,
   UnifiedModelCatalogProviderContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   type AuroRouterCapabilityOffer,
   fetchAuroRouterCapabilityOffers,

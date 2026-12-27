@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT_DIR/scripts/lib/sqlite-macos.json"
 ARCH="${1:-}"
 DESTINATION="${2:-}"
-DEPLOYMENT_TARGET="${AUROTRONE_MACOS_DEPLOYMENT_TARGET:-15.0}"
+DEPLOYMENT_TARGET="${MAX_MACOS_DEPLOYMENT_TARGET:-15.0}"
 [[ "$DEPLOYMENT_TARGET" =~ ^[0-9]+\.[0-9]+$ ]] || {
   echo "ERROR: Invalid SQLite macOS deployment target" >&2; exit 2;
 }
@@ -22,7 +22,7 @@ CACHE_DIR="$ROOT_DIR/apps/macos/.build/sqlite/$VERSION"
 ARCHIVE="${URL##*/}"
 SOURCE_DIR="${ARCHIVE%.zip}"
 mkdir -p "$CACHE_DIR"
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-sqlite.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/max-sqlite.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 actual=""

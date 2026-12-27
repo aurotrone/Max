@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { withEnv } from "../../test-utils/env.js";
 import { setRuntimeAuthProfileStoreSnapshot } from "./runtime-snapshots.js";
 import {
@@ -30,7 +30,7 @@ try {
     agentDir,
     profiles: [{ profileId: "local", credential: { ...credential, key: "original-local" } }],
   });
-  withEnv({ AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: undefined }, () => {
+  withEnv({ MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: undefined }, () => {
     setRuntimeAuthProfileStoreSnapshot(loadAuthProfileStoreWithoutExternalProfiles());
     setRuntimeAuthProfileStoreSnapshot(
       loadAuthProfileStoreWithoutExternalProfiles(agentDir),
@@ -49,6 +49,6 @@ try {
   process.chdir(laterCwd);
   await preparing;
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

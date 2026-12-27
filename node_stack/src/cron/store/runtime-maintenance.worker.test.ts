@@ -2,23 +2,23 @@ import { expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { readSqliteDatabaseWriteRevision } from "../../infra/sqlite-database-admission.js";
 import { runWithSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { maintainCronRunHistoryInWorker } from "./runtime-maintenance.worker.js";
 
 const day = 24 * 60 * 60_000;
 const nowMs = 10 * day;
-type Database = ReturnType<typeof openAurotroneStateDatabase>;
+type Database = ReturnType<typeof openMaxStateDatabase>;
 function withHistory(
   run: (db: Database, sweep: () => ReturnType<typeof maintainCronRunHistoryInWorker>) => void,
 ) {
-  return withAurotroneTestState(
+  return withMaxTestState(
     { layout: "state-only", prefix: "cron-history-" },
     async ({ stateDir }) => {
-      const db = openAurotroneStateDatabase();
+      const db = openMaxStateDatabase();
       run(db, () =>
-        runWithSqliteWorkerStateContext({ environment: { AUROTRONE_STATE_DIR: stateDir } }, () =>
+        runWithSqliteWorkerStateContext({ environment: { MAX_STATE_DIR: stateDir } }, () =>
           maintainCronRunHistoryInWorker(db, { snapshot: { nowMs, protectedJobIds: [] } }),
         ),
       );

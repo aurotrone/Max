@@ -1,11 +1,11 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
 type AgentResult = { payloads: Array<{ text: string }> };
 
 const cancelledResult = {
   status: "cancelled",
-  message: "Aurotrone cancelled this consult before completion. Do not restart it.",
+  message: "Max cancelled this consult before completion. Do not restart it.",
 };
 
 defineDiscordVoiceTests(
@@ -45,7 +45,7 @@ defineDiscordVoiceTests(
             {
               itemId: `item-${callId}`,
               callId,
-              name: "aurotrone_agent_consult",
+              name: "max_agent_consult",
               args: { question: "shared question" },
             },
             source.session,

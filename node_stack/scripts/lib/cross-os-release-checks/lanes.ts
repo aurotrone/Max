@@ -88,7 +88,7 @@ import {
   runDashboardSmoke,
   runModelsSet,
   runOnboard,
-  runAurotrone,
+  runMax,
   startGateway,
   waitForGateway,
 } from "./runtime.ts";
@@ -135,8 +135,8 @@ export async function runFreshLane(params: LaneBaseParams & { build: CandidateBu
 
     await installLaneCompanions({ ...params, lane, env });
 
-    const authoredConfigPath = join(lane.stateDir, "aurotrone.json");
-    const nestedPluginPath = "~/.aurotrone/wiki";
+    const authoredConfigPath = join(lane.stateDir, "max.json");
+    const nestedPluginPath = "~/.max/wiki";
     const agent = await runPackagedGatewaySmoke({
       ...params,
       lane,
@@ -262,7 +262,7 @@ export async function runUpgradeLane(
     );
     const runUpdate = () =>
       withNpmDiagnostics(lane.homeDir, updateLogPath, updateEnv, () =>
-        runAurotrone({
+        runMax({
           lane,
           env: updateEnv,
           args: updateArgs,
@@ -370,7 +370,7 @@ export async function runUpgradeLane(
       })
     ) {
       await runTimedLanePhase(lane, "update-status", () =>
-        runAurotrone({
+        runMax({
           lane,
           env: updateEnv,
           args: ["update", "status", "--json"],
@@ -465,7 +465,7 @@ async function verifyPreparedReleaseActivation(params: {
   runId: string;
   logPath: string;
 }) {
-  const residentRoot = join(params.lane.stateDir, "git-install", "aurotrone");
+  const residentRoot = join(params.lane.stateDir, "git-install", "max");
   let lastRun: { runId?: unknown; phase?: unknown; status?: unknown } | undefined;
   const deadline = performance.now() + 5 * 60_000;
   for (let attempt = 0; attempt < 150; attempt += 1) {
@@ -475,7 +475,7 @@ async function verifyPreparedReleaseActivation(params: {
     }
     const status = await runCommand(
       process.execPath,
-      [join(residentRoot, "aurotrone.mjs"), "update", "status", "--json"],
+      [join(residentRoot, "max.mjs"), "update", "status", "--json"],
       {
         cwd: params.lane.homeDir,
         env: params.env,
@@ -506,7 +506,7 @@ async function verifyPreparedReleaseActivation(params: {
   const packageRoot = realpathSync(residentRoot);
   return {
     ...readInstalledMetadataFromPackageRoot(packageRoot),
-    cliPath: join(packageRoot, "aurotrone.mjs"),
+    cliPath: join(packageRoot, "max.mjs"),
   };
 }
 
@@ -850,7 +850,7 @@ export async function runDevUpdateSuite(
       args: ["update", "--channel", "dev", "--yes", "--json"],
       env: {
         ...buildRealUpdateEnv(env),
-        AUROTRONE_UPDATE_DEV_TARGET_REF: verificationRef,
+        MAX_UPDATE_DEV_TARGET_REF: verificationRef,
       },
       cwd: lane.homeDir,
       logPath: join(params.logsDir, "dev-update.log"),
@@ -861,7 +861,7 @@ export async function runDevUpdateSuite(
     const updatedShell = await verifyFreshShellCommand({
       lane,
       env,
-      expectedNeedle: "Aurotrone",
+      expectedNeedle: "Max",
       logPath: join(params.logsDir, "dev-update-shell.log"),
     });
 
@@ -988,14 +988,14 @@ async function runInstalledGatewaySmoke(
 }
 
 function createLaneState(name: string): LaneState {
-  const createdRootDir = mkdtempSync(join(tmpdir(), `aurotrone-${name}-`));
+  const createdRootDir = mkdtempSync(join(tmpdir(), `max-${name}-`));
   const rootDir =
     process.platform === "darwin" || process.platform === "win32"
       ? realpathSync.native(createdRootDir)
       : createdRootDir;
   const prefixDir = join(rootDir, "prefix");
   const homeDir = join(rootDir, "home");
-  const stateDir = join(homeDir, ".aurotrone");
+  const stateDir = join(homeDir, ".max");
   const appDataDir = process.platform === "win32" ? join(homeDir, "AppData", "Roaming") : stateDir;
   mkdirSync(prefixDir, { recursive: true });
   mkdirSync(homeDir, { recursive: true });
@@ -1029,11 +1029,11 @@ function buildLaneEnv(
     USERPROFILE: lane.homeDir,
     APPDATA: lane.appDataDir,
     LOCALAPPDATA: join(lane.homeDir, "AppData", "Local"),
-    AUROTRONE_HOME: lane.homeDir,
-    AUROTRONE_STATE_DIR: lane.stateDir,
-    AUROTRONE_CONFIG_PATH: join(lane.stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1",
+    MAX_HOME: lane.homeDir,
+    MAX_STATE_DIR: lane.stateDir,
+    MAX_CONFIG_PATH: join(lane.stateDir, "max.json"),
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: "1",
     NPM_CONFIG_PREFIX: lane.prefixDir,
     PATH: `${binDirForPrefix(lane.prefixDir)}${process.platform === "win32" ? ";" : ":"}${process.env.PATH ?? ""}`,
     [providerMeta.secretEnv]: providerSecretValue,
@@ -1066,12 +1066,12 @@ function buildInstallerEnv(
     USERPROFILE: lane.homeDir,
     APPDATA: lane.appDataDir,
     LOCALAPPDATA: localAppData,
-    AUROTRONE_HOME: lane.homeDir,
-    AUROTRONE_STATE_DIR: lane.stateDir,
-    AUROTRONE_CONFIG_PATH: join(lane.stateDir, "aurotrone.json"),
-    AUROTRONE_DISABLE_BONJOUR: "1",
-    AUROTRONE_NO_ONBOARD: "1",
-    AUROTRONE_NO_PROMPT: "1",
+    MAX_HOME: lane.homeDir,
+    MAX_STATE_DIR: lane.stateDir,
+    MAX_CONFIG_PATH: join(lane.stateDir, "max.json"),
+    MAX_DISABLE_BONJOUR: "1",
+    MAX_NO_ONBOARD: "1",
+    MAX_NO_PROMPT: "1",
     CI: "1",
     NODE_OPTIONS: "--max-old-space-size=8192",
     [providerMeta.secretEnv]: providerSecretValue,
@@ -1097,14 +1097,14 @@ export function resolveManagedGatewayInstallerEnv(params: {
     LOCALAPPDATA: hostEnv.LOCALAPPDATA,
   };
   const isolatedIdentityKeys = new Set([
-    "AUROTRONE_HOME",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_WINDOWS_TASK_NAME",
-    "AUROTRONE_TASK_SCRIPT_NAME",
-    "AUROTRONE_TASK_SCRIPT",
-    "AUROTRONE_SERVICE_KIND",
+    "MAX_HOME",
+    "MAX_PROFILE",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_WINDOWS_TASK_NAME",
+    "MAX_TASK_SCRIPT_NAME",
+    "MAX_TASK_SCRIPT",
+    "MAX_SERVICE_KIND",
   ]);
   for (const key of Object.keys(env)) {
     if (isolatedIdentityKeys.has(key.toUpperCase())) {
@@ -1140,12 +1140,12 @@ export function assertManagedGatewayInstallerHostAvailable(params: {
   pathExists?: (path: string) => boolean;
 }): void {
   const pathExists = params.pathExists ?? existsSync;
-  const occupiedStateDirs = [".aurotrone", ".aurotrone"]
+  const occupiedStateDirs = [".max", ".max"]
     .map((name) => join(params.accountHome, name))
     .filter((path) => pathExists(path));
   if (params.serviceInstalled || occupiedStateDirs.length > 0) {
     throw new Error(
-      "Managed installer service checks require a pristine host account with no Aurotrone service or state.",
+      "Managed installer service checks require a pristine host account with no Max service or state.",
     );
   }
 }
@@ -1158,7 +1158,7 @@ type ManagedGatewayInstallerHostLease = {
 export function acquireManagedGatewayInstallerHostLease(
   accountHome: string,
 ): ManagedGatewayInstallerHostLease {
-  const lockDir = join(accountHome, ".aurotrone-release-check.lock");
+  const lockDir = join(accountHome, ".max-release-check.lock");
   try {
     mkdirSync(lockDir);
   } catch (error) {
@@ -1244,8 +1244,8 @@ async function cleanupManagedGatewayInstallerHost(params: {
 
   if (serviceRemoved) {
     try {
-      rmSync(join(params.accountHome, ".aurotrone"), { recursive: true, force: true });
-      rmSync(join(params.accountHome, ".aurotrone"), { recursive: true, force: true });
+      rmSync(join(params.accountHome, ".max"), { recursive: true, force: true });
+      rmSync(join(params.accountHome, ".max"), { recursive: true, force: true });
     } catch (error) {
       cleanupErrors.push(error instanceof Error ? error : new Error(formatError(error)));
     }

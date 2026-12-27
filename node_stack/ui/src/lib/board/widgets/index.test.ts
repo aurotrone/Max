@@ -16,7 +16,7 @@ describe("plugin board widget registry", () => {
     ];
     expect(getPluginWidgetKindContribution("session:progress", active)).toMatchObject({
       kind: "session:progress",
-      tagName: "aurotrone-session-progress-widget",
+      tagName: "max-session-progress-widget",
     });
     expect(getPluginWidgetKindContribution("session:progress", [])).toBeNull();
     expect(
@@ -28,7 +28,7 @@ describe("plugin board widget registry", () => {
     expect(getPluginWidgetKindContribution("unknown:card", active)).toBeNull();
     expect(pluginIdForWidgetKind("workboard:card")).toBe("workboard");
     expect(getPluginWidgetKindContribution("session:report", active)).toMatchObject({
-      tagName: "aurotrone-report-widget",
+      tagName: "max-report-widget",
       previewSafe: true,
     });
   });

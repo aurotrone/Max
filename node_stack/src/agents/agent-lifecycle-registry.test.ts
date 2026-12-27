@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearCronJobActive, markCronJobActive } from "../cron/active-jobs.js";
 import { registerActiveCronTaskRun } from "../cron/service/active-run-cancellation.js";
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
@@ -26,26 +26,26 @@ import { agentProvenancePublication } from "../state/agent-provenance-publicatio
 import { recordAgentProvenance } from "../state/agent-provenance.js";
 import { recordAgentProvenanceInDatabase } from "../state/agent-provenance.kernel.js";
 import {
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../state/aurotrone-agent-db-lease.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
 import {
-  recordAurotroneStateDatabaseOpenFailure,
-  requireAurotroneStateDatabaseIdentity,
-} from "../state/aurotrone-state-db-cache.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+  recordMaxStateDatabaseOpenFailure,
+  requireMaxStateDatabaseIdentity,
+} from "../state/max-state-db-cache.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import * as stateReads from "../state/aurotrone-state-read-operation.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import * as stateReads from "../state/max-state-read-operation.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -114,9 +114,9 @@ function interceptWorker(
   commandType: () => string | undefined,
   hooks: { before?: () => void; after?: () => void; failure?: string },
 ) {
-  const runWorker = stateWorker.runAurotroneStateWorkerOperation;
+  const runWorker = stateWorker.runMaxStateWorkerOperation;
   return vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation((context, run, workerOptions) => {
       let selected = false;
       const createAdmission = workerOptions?.createAdmission;
@@ -159,11 +159,11 @@ function interceptWorker(
 
 function createOptions() {
   const stateDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-delete-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "max-agent-delete-")),
   );
   tempDirs.push(stateDir);
-  const stateOptions = { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
-  openAurotroneStateDatabase(stateOptions);
+  const stateOptions = { env: { ...process.env, MAX_STATE_DIR: stateDir } };
+  openMaxStateDatabase(stateOptions);
   return stateOptions;
 }
 
@@ -204,8 +204,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   for (const dir of tempDirs.splice(0)) {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -213,7 +213,7 @@ afterEach(async () => {
 });
 
 describe("agent lifecycle registry", () => {
-  it.each(["aurotrone", "crestodian"])(
+  it.each(["max", "crestodian"])(
     "rejects deletion authority for system agent %s",
     async (agentId) => {
       const original = beginAgentDeletionJournal(
@@ -238,7 +238,7 @@ describe("agent lifecycle registry", () => {
     expect(preparedBlocked()).toBe(false);
     const rollback = new Error("rollback authority changes");
     expect(() =>
-      runAurotroneStateWriteTransaction((database) => {
+      runMaxStateWriteTransaction((database) => {
         recordAgentProvenanceInDatabase(database.db, {
           agentId: "main",
           createdVia: "operator",
@@ -264,8 +264,8 @@ describe("agent lifecycle registry", () => {
     expect(blocked()).toBe(false);
     expect(preparedBlocked()).toBe(false);
     expect(matchesAgentLifecycleBinding(config, binding, options)).toBe(true);
-    recordAurotroneStateDatabaseOpenFailure(
-      openAurotroneStateDatabase(options).path,
+    recordMaxStateDatabaseOpenFailure(
+      openMaxStateDatabase(options).path,
       new Error("synthetic terminal failure"),
     );
     expect(preparedBlocked).toThrow();
@@ -275,9 +275,9 @@ describe("agent lifecycle registry", () => {
     "revokes only the captured agent's cron runs after deletion journal %s",
     async (outcome) => {
       const otherOptions = createOptions();
-      const identity = requireAurotroneStateDatabaseIdentity(openAurotroneStateDatabase(options)).key;
-      const otherIdentity = requireAurotroneStateDatabaseIdentity(
-        openAurotroneStateDatabase(otherOptions),
+      const identity = requireMaxStateDatabaseIdentity(openMaxStateDatabase(options)).key;
+      const otherIdentity = requireMaxStateDatabaseIdentity(
+        openMaxStateDatabase(otherOptions),
       ).key;
       const cleanups: Array<() => void> = [];
       const admit = (jobId: string, agentId: string, stateIdentityKey: string) => {
@@ -322,7 +322,7 @@ describe("agent lifecycle registry", () => {
   );
 
   it("publishes committed deletion facts and revokes cleanup even when replies are lost", async () => {
-    const identity = requireAurotroneStateDatabaseIdentity(openAurotroneStateDatabase(options)).key;
+    const identity = requireMaxStateDatabaseIdentity(openMaxStateDatabase(options)).key;
     const cron = activeCronRun("lost-delete-reply", "main", identity, "lost-delete-run");
     const changes: unknown[] = [];
     const unsubscribe = sessionChanges.subscribe((change) => {
@@ -348,7 +348,7 @@ describe("agent lifecycle registry", () => {
         const deletion = await begin(createEntry());
         changes.length = 0;
         failCommand = "agentDeletion.fencePaths";
-        const databasePaths = [path.join(options.env.AUROTRONE_STATE_DIR, "owned.sqlite")];
+        const databasePaths = [path.join(options.env.MAX_STATE_DIR, "owned.sqlite")];
         await expect(deletion.fenceDatabasePaths(databasePaths)).rejects.toThrow(
           "synthetic reply lost",
         );
@@ -370,10 +370,10 @@ describe("agent lifecycle registry", () => {
 
   it("does not recreate a missing mandatory deletion journal while reading authority", () => {
     expect(journal()).toBeUndefined();
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     database.db.exec("DROP TABLE agent_deletion_journal");
-    expect(() => journal()).toThrow("Agent deletion journal missing; run aurotrone doctor --fix");
-    runAurotroneStateWriteTransaction((current) => {
+    expect(() => journal()).toThrow("Agent deletion journal missing; run max doctor --fix");
+    runMaxStateWriteTransaction((current) => {
       expect(isAgentDeletionBlocked("main", options, current.db)).toBe(false);
       expect(tableExists(current.db, "agent_deletion_journal")).toBe(false);
     }, options);
@@ -390,7 +390,7 @@ describe("agent lifecycle registry", () => {
     let retainedGuard: (() => boolean) | undefined;
     let retainedPreparedGuard: (() => boolean) | undefined;
     const preparedBlocked = prepareAgentDeletionBlocked("main", options);
-    await withAurotroneStateDatabaseReadSnapshot(async () => {
+    await withMaxStateDatabaseReadSnapshot(async () => {
       retainedGuard = AsyncLocalStorage.bind(blocked);
       retainedPreparedGuard = AsyncLocalStorage.bind(preparedBlocked);
       expect(blocked()).toBe(false);
@@ -422,7 +422,7 @@ describe("agent lifecycle registry", () => {
     await withAgentDeletion(async (begin) => {
       const entry = createEntry();
       const deletion = await begin(entry);
-      const effectPath = path.join(options.env.AUROTRONE_STATE_DIR, "cleanup-effect");
+      const effectPath = path.join(options.env.MAX_STATE_DIR, "cleanup-effect");
       const writeEffect = () => {
         deletion.assertCurrentFinal();
         fs.writeFileSync(effectPath, "cleanup accepted");
@@ -437,7 +437,7 @@ describe("agent lifecycle registry", () => {
           deleteAgentDeletionJournalInDatabase(database, "main", operationId, false),
       ];
       for (const mutation of mutate) {
-        expect(runAurotroneStateWriteTransaction(mutation, options)).toBe(true);
+        expect(runMaxStateWriteTransaction(mutation, options)).toBe(true);
         withoutHostSqlSync(() => {
           expect(writeEffect).toThrow("no longer owns");
         });
@@ -445,7 +445,7 @@ describe("agent lifecycle registry", () => {
         beginAgentDeletionJournal({ ...entry, operationId, deleteFiles: true }, options);
       }
       expect(() =>
-        runAurotroneStateWriteTransaction((database) => {
+        runMaxStateWriteTransaction((database) => {
           handoffAgentDeletionJournalInDatabase(database, "main", operationId, "rolled-back");
           throw new Error("rollback journal change");
         }, options),
@@ -461,10 +461,10 @@ describe("agent lifecycle registry", () => {
     async (change) => {
       await withAgentDeletion(async (begin) => {
         const deletion = await begin(createEntry());
-        const execute = stateWorker.runAurotroneStateWorkerOperation;
+        const execute = stateWorker.runMaxStateWorkerOperation;
         const gate = createEnteredGate();
         const heldRead = vi
-          .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+          .spyOn(stateWorker, "runMaxStateWorkerOperation")
           .mockImplementationOnce(async (...args) => {
             const authority = await execute(...args);
             await gate.hold();
@@ -481,7 +481,7 @@ describe("agent lifecycle registry", () => {
           } else {
             const operationId = deletion.entry.operationId;
             expect(
-              runAurotroneStateWriteTransaction((database) => {
+              runMaxStateWriteTransaction((database) => {
                 if (change === "handoff") {
                   return handoffAgentDeletionJournalInDatabase(
                     database,
@@ -510,21 +510,21 @@ describe("agent lifecycle registry", () => {
   it("preserves recovery holds through rollback and failed completion, then transfers protection to retained deletion", async () => {
     const held = ["worker", "kept"].map((agentId) => ({
       agentId,
-      path: openAurotroneAgentDatabase({ ...options, agentId }).path,
+      path: openMaxAgentDatabase({ ...options, agentId }).path,
     }));
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     const originalBytes = held.map((target) => fs.readFileSync(target.path));
-    runAurotroneStateWriteTransaction((database) => {
+    runMaxStateWriteTransaction((database) => {
       database.db.exec("DROP TABLE agent_deletion_journal");
       reconstructAgentDeletionJournal(database, held);
     }, options);
-    const readHolds = () => readAgentDeletionRecoveryHolds(openAurotroneStateDatabase(options));
+    const readHolds = () => readAgentDeletionRecoveryHolds(openMaxStateDatabase(options));
     const target = held[0]!;
     const entry = {
       agentId: target.agentId,
       agentDir: path.dirname(target.path),
-      workspaceDir: path.join(options.env.AUROTRONE_STATE_DIR, "workspace-worker"),
-      sessionsDir: path.join(options.env.AUROTRONE_STATE_DIR, "agents", target.agentId, "sessions"),
+      workspaceDir: path.join(options.env.MAX_STATE_DIR, "workspace-worker"),
+      sessionsDir: path.join(options.env.MAX_STATE_DIR, "agents", target.agentId, "sessions"),
       databasePaths: [target.path],
       deleteFiles: false,
     };
@@ -538,8 +538,8 @@ describe("agent lifecycle registry", () => {
     expect(journal(target.agentId)).toBeUndefined();
     expect(readHolds()).toEqual(held);
     expect(blocked(target.agentId)).toBe(false);
-    const leaseId = claimAurotroneAgentDatabaseLease({ ...target, ...options });
-    releaseAurotroneAgentDatabaseLease(leaseId, options, "read-only");
+    const leaseId = claimMaxAgentDatabaseLease({ ...target, ...options });
+    releaseMaxAgentDatabaseLease(leaseId, options, "read-only");
     expect(readHolds()).toEqual(held);
 
     {
@@ -556,7 +556,7 @@ describe("agent lifecycle registry", () => {
     expect(readHolds()).toEqual(held.slice(1));
     expect(journal(target.agentId)).toMatchObject({ cleanupCompleted: true, deleteFiles: false });
     expect(() =>
-      openAurotroneAgentDatabase({ ...options, agentId: target.agentId, path: target.path }),
+      openMaxAgentDatabase({ ...options, agentId: target.agentId, path: target.path }),
     ).toThrow("deleted");
     expect(held.map((store) => fs.readFileSync(store.path))).toEqual(originalBytes);
   });
@@ -565,11 +565,11 @@ describe("agent lifecycle registry", () => {
     "captures without host SQL and follows committed lifecycle receipts with provenance table %s",
     async (provenanceTable) => {
       if (provenanceTable === "absent") {
-        openAurotroneStateDatabase(options).db.exec("DROP TABLE agent_provenance");
+        openMaxStateDatabase(options).db.exec("DROP TABLE agent_provenance");
         await closeStateDatabaseForTest();
-        openAurotroneStateDatabase(options);
+        openMaxStateDatabase(options);
       }
-      let config: AurotroneConfig = { agents: { entries: { main: {} } } };
+      let config: MaxConfig = { agents: { entries: { main: {} } } };
       const capture = () =>
         withoutHostSql(async () => {
           const binding = await captureAgentLifecycleBinding(() => config, "MAIN", options);
@@ -597,7 +597,7 @@ describe("agent lifecycle registry", () => {
       };
       const legacy = await capture();
       expect(legacy).toEqual({ agentId: "main", provenance: null });
-      expect(tableExists(openAurotroneStateDatabase(options).db, "agent_provenance")).toBe(
+      expect(tableExists(openMaxStateDatabase(options).db, "agent_provenance")).toBe(
         provenanceTable === "present",
       );
       assertMatches(legacy, true);
@@ -619,7 +619,7 @@ describe("agent lifecycle registry", () => {
       const mutableOptions = { env: { ...options.env } };
       const otherEnv = {
         ...options.env,
-        AUROTRONE_STATE_DIR: path.join(options.env.AUROTRONE_STATE_DIR, "other-state"),
+        MAX_STATE_DIR: path.join(options.env.MAX_STATE_DIR, "other-state"),
       };
       recordAgentDatabaseAdmissions(
         [
@@ -638,7 +638,7 @@ describe("agent lifecycle registry", () => {
           mutableBinding,
           mutableOptions,
         );
-        mutableOptions.env.AUROTRONE_STATE_DIR = otherEnv.AUROTRONE_STATE_DIR;
+        mutableOptions.env.MAX_STATE_DIR = otherEnv.MAX_STATE_DIR;
         mutableBinding.provenance!.createdAtMs = 99;
         expect(await originalCapture).toEqual(recreated);
         expect(await originalMatch).toBe(true);
@@ -655,7 +655,7 @@ describe("agent lifecycle registry", () => {
       );
       assertMatches(recreated, false);
       expect(await matchesAgentLifecycleBindingAsync(() => config, recreated, options)).toBe(false);
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (current) => deleteAgentDeletionJournalInDatabase(current, "main", "owner-deletion", false),
         options,
       );
@@ -674,7 +674,7 @@ describe("agent lifecycle registry", () => {
     { domain: "deletion", publication: agentDeletionJournalPublication },
   ])("keeps a late lifecycle reply fenced after unknown $domain facts", async ({ publication }) => {
     const config = { agents: { entries: { main: {} } } };
-    const identity = requireAurotroneStateDatabaseIdentity(openAurotroneStateDatabase(options)).key;
+    const identity = requireMaxStateDatabaseIdentity(openMaxStateDatabase(options)).key;
     const binding = await captureAgentLifecycleBinding(() => config, "main", options);
     expect(binding).toBeDefined();
     const publishUnknown = (source: string | symbol) => {
@@ -685,9 +685,9 @@ describe("agent lifecycle registry", () => {
       expect(matchesAgentLifecycleBinding(config, binding!, options)).toBe(true);
       publishUnknown(identity);
       expect(matchesAgentLifecycleBinding(config, binding!, options)).toBe(false);
-      const startRead = stateReads.startAurotroneStateReadOperation;
+      const startRead = stateReads.startMaxStateReadOperation;
       using _ = vi
-        .spyOn(stateReads, "startAurotroneStateReadOperation")
+        .spyOn(stateReads, "startMaxStateReadOperation")
         .mockImplementation((command, selection) =>
           startRead(command, selection).then((reply) => {
             if (command.type === "agentLifecycle.read") {
@@ -762,7 +762,7 @@ describe("agent lifecycle registry", () => {
   );
 
   it("retains pre-resolved cleanup targets when recovery claims the journal", async () => {
-    const databasePath = path.join(options.env.AUROTRONE_STATE_DIR, "recovery-agent.sqlite");
+    const databasePath = path.join(options.env.MAX_STATE_DIR, "recovery-agent.sqlite");
     const cleanupPaths = (
       [
         ["/real", "target", 1],

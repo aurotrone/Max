@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "../../gateway/operator-role-enforcement.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 
-export async function isSharedGatewayForCliLogin(config: AurotroneConfig): Promise<boolean> {
+export async function isSharedGatewayForCliLogin(config: MaxConfig): Promise<boolean> {
   const gateway = config.gateway;
   if (
     gateway?.mode === "remote" ||
@@ -36,7 +36,7 @@ export async function showModelsAuthScopeNote(
         ? "Scope: Shared credentials for every inheriting agent"
         : "Scope: System / agent",
       sharedCredentials ? `Credential owner: ${agentId}` : `Agent: ${agentId}`,
-      "Location: the machine running Aurotrone",
+      "Location: the machine running Max",
       "Personal model accounts are managed in Settings → Profile → Connected accounts.",
     ].join("\n"),
     "Provider sign-in",

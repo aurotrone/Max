@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getQaBusState,
@@ -12,7 +12,7 @@ import { createMessageTool } from "../src/agents/tools/message-tool-execution.js
 import { buildThreadingToolContext } from "../src/auto-reply/reply/agent-runner-utils.js";
 import { resolveReplyToMode } from "../src/auto-reply/reply/reply-threading.js";
 import * as bootstrapRegistry from "../src/channels/plugins/bootstrap-registry.js";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
 import {
   mintMessageActionTurnCapability,
@@ -22,7 +22,7 @@ import { createStartAccountContext } from "../src/plugin-sdk/test-helpers/start-
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { createRuntimeChannel } from "../src/plugins/runtime/runtime-channel.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -52,7 +52,7 @@ async function withQaMessageTool(
     baseUrl: string;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ prefix: "message-tool-qa-target-" }, async (state) => {
+  await withMaxTestState({ prefix: "message-tool-qa-target-" }, async (state) => {
     const busState = createQaBusState();
     const bus = await startQaBusServer({ state: busState });
     const controller = new AbortController();
@@ -68,7 +68,7 @@ async function withQaMessageTool(
         channels: {
           "qa-channel": { baseUrl: bus.baseUrl, accounts: { secondary: {} } },
         },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       setRuntimeConfigSnapshot(config);
       setActivePluginRegistry(
         createTestRegistry([
@@ -310,7 +310,7 @@ describe("QA message-tool current conversation delivery", () => {
           accountId,
           conversation: inbound.conversation,
           text: "edited",
-          reactions: [expect.objectContaining({ emoji: "white_check_mark", senderId: "aurotrone" })],
+          reactions: [expect.objectContaining({ emoji: "white_check_mark", senderId: "max" })],
         });
         expect(edited?.threadId).toBe(threadId);
         expect(snapshot.messages).toEqual(

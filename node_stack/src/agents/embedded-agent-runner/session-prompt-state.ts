@@ -1,7 +1,7 @@
-import { stripSystemPromptCacheBoundary } from "@aurotrone/ai/internal/shared";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stripSystemPromptCacheBoundary } from "@max/ai/internal/shared";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeTranscriptJsonValue } from "../../config/sessions/transcript-json-normalize.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
 import type { ToolResultMessage } from "../../llm/types.js";
@@ -219,7 +219,7 @@ export async function prepareSessionToolUsageRanking(params: {
 }): Promise<ToolUsageRankingSnapshot | undefined> {
   const historyId = resolvePromptHistoryId(params);
   const markerIndex = params.entries.findLastIndex(
-    (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
+    (entry) => entry.type === "custom" && entry.customType === "max.system-prompt",
   );
   const marker = params.entries[markerIndex];
   const data = marker?.type === "custom" && isRecord(marker.data) ? marker.data : undefined;
@@ -517,7 +517,7 @@ export function prepareSessionPublicationToolListing(
 }
 
 const reportedToolDefinitionDrift = resolveGlobalSingleton(
-  Symbol.for("aurotrone.embeddedSessionToolDefinitionDrift"),
+  Symbol.for("max.embeddedSessionToolDefinitionDrift"),
   () => new Map<string, Set<string>>(),
 );
 
@@ -792,7 +792,7 @@ type SessionPromptSeriesInput = {
 export function resolveSessionSystemPromptSeries(params: SessionPromptSeriesInput) {
   const historyId = resolvePromptHistoryId(params);
   const markerIndex = params.entries.findLastIndex(
-    (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
+    (entry) => entry.type === "custom" && entry.customType === "max.system-prompt",
   );
   const afterCheckpoint = params.entries.slice(markerIndex + 1);
   const checkpoint = params.entries[markerIndex];
@@ -963,7 +963,7 @@ export async function retireSessionSystemPrompt(
   state.systemPrompt = undefined;
   state.pendingSystemPrompt = undefined;
   state.systemPromptRouteKey = routeKey;
-  await appendEntry("aurotrone.system-prompt", { restart: true, routeKey });
+  await appendEntry("max.system-prompt", { restart: true, routeKey });
 }
 
 export async function persistSessionSystemPrompt(
@@ -994,7 +994,7 @@ export async function persistSessionSystemPrompt(
   ) {
     try {
       await appendEntry(
-        "aurotrone.system-prompt",
+        "max.system-prompt",
         toolSurface
           ? {
               ...snapshot,
@@ -1022,13 +1022,13 @@ export async function persistSessionSystemPrompt(
 
 const MAX_SESSION_PROMPT_STATES = 64;
 const MAX_ACTIVE_PROJECT_KEYS = 4;
-const SESSION_PROMPT_STATES_KEY = Symbol.for("aurotrone.embeddedSessionPromptStates");
+const SESSION_PROMPT_STATES_KEY = Symbol.for("max.embeddedSessionPromptStates");
 const sessionPromptStates = resolveGlobalSingleton(
   SESSION_PROMPT_STATES_KEY,
   () => new Map<string, EmbeddedSessionPromptState>(),
 );
 const sessionActiveProjects = resolveGlobalSingleton(
-  Symbol.for("aurotrone.embeddedSessionActiveProjects"),
+  Symbol.for("max.embeddedSessionActiveProjects"),
   () => new Map<string, string[]>(),
 );
 
@@ -1144,7 +1144,7 @@ export async function persistToolResultProjections(
   }
   let committedCheckpoint: CacheTtlCheckpoint | null = null;
   try {
-    await appendEntry("aurotrone.cache-ttl", { ...cacheTouch, ...marker });
+    await appendEntry("max.cache-ttl", { ...cacheTouch, ...marker });
     committedCheckpoint = checkpoint;
   } finally {
     state.cacheTtlCheckpoint = committedCheckpoint;

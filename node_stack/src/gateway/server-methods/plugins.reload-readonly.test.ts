@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { resolvePluginArtifactDeclaredSurface } from "../../plugins/capability-artifact.js";
 import { resolvePluginCapabilityConsent } from "../../plugins/capability-consent.js";
@@ -9,21 +9,21 @@ import type { PluginLifecycleRuntimeApply } from "../../plugins/lifecycle.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { pluginMutationHandlers } from "./plugins-mutations.js";
 
-const readOnlyModes = ["AUROTRONE_CONFIG_READONLY", "AUROTRONE_NIX_MODE"] as const;
+const readOnlyModes = ["MAX_CONFIG_READONLY", "MAX_NIX_MODE"] as const;
 
 it.each([
-  { mode: "AUROTRONE_CONFIG_READONLY", kind: "discovered", method: "plugins.reload" },
-  { mode: "AUROTRONE_NIX_MODE", kind: "accepted", method: "plugins.reload" },
+  { mode: "MAX_CONFIG_READONLY", kind: "discovered", method: "plugins.reload" },
+  { mode: "MAX_NIX_MODE", kind: "accepted", method: "plugins.reload" },
   ...readOnlyModes.map((mode) => ({
     mode,
     kind: "consent write" as const,
     method: "plugins.reload" as const,
   })),
-  ...[undefined, "AUROTRONE_CONFIG_READONLY"].map((mode) => ({
+  ...[undefined, "MAX_CONFIG_READONLY"].map((mode) => ({
     mode,
     kind: "accepted" as const,
     method: "plugins.refresh" as const,
@@ -32,10 +32,10 @@ it.each([
   "$method preserves root include config under $mode ($kind)",
   async ({ mode, kind, method }) => {
     const reload = method === "plugins.reload";
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "readonly-plugin-reload",
-        env: { AUROTRONE_CONFIG_READONLY: undefined, AUROTRONE_NIX_MODE: undefined },
+        env: { MAX_CONFIG_READONLY: undefined, MAX_NIX_MODE: undefined },
       },
       async (state) => {
         const pluginId = "readonly-reload";

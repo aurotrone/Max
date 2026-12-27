@@ -78,7 +78,7 @@ describe("parseIMessageNotification", () => {
         attachments: [
           {
             original_path:
-              "/Users/aurotrone/Library/Messages/Attachments/AA/BB/link.pluginPayloadAttachment",
+              "/Users/max/Library/Messages/Attachments/AA/BB/link.pluginPayloadAttachment",
             mime_type: null,
             missing: false,
             transfer_name: "link.pluginPayloadAttachment",

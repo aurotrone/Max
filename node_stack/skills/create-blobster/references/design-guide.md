@@ -1,6 +1,6 @@
 # Avatar Design Guide
 
-`aurotrone agents render-Avatar <design> --out <path>` compiles a versioned JSON design into Aurotrone's canonical 256×256 static Avatar SVG (`viewBox="-12 -18 144 144"`) or rasterizes it to a transparent 256×256 PNG. The renderer supplies the fixed lobster anatomy, MIT license metadata, body clip path, shell highlight, and eyes automatically.
+`max agents render-Avatar <design> --out <path>` compiles a versioned JSON design into Max's canonical 256×256 static Avatar SVG (`viewBox="-12 -18 144 144"`) or rasterizes it to a transparent 256×256 PNG. The renderer supplies the fixed lobster anatomy, MIT license metadata, body clip path, shell highlight, and eyes automatically.
 
 ## Fixed Lobster Geometry & Canvas
 
@@ -62,7 +62,7 @@ All five keys in `layers` are required strings (use `""` for unused layers):
 
 ## Reference Layer Fragments
 
-Adapted from Aurotrone's MIT reference fixtures:
+Adapted from Max's MIT reference fixtures:
 
 - **Apron & pocket (`shell_overlay`):**
   ```xml

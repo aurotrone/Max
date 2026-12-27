@@ -1,9 +1,9 @@
-import { isBillingErrorMessage } from "aurotrone/plugin-sdk/test-live";
+import { isBillingErrorMessage } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { createXSearchTool } from "./x-search.js";
 
 const liveEnabled =
-  process.env.AUROTRONE_LIVE_TEST === "1" && (process.env.XAI_API_KEY ?? "").trim().length > 0;
+  process.env.MAX_LIVE_TEST === "1" && (process.env.XAI_API_KEY ?? "").trim().length > 0;
 
 const describeLive = liveEnabled ? describe : describe.skip;
 
@@ -33,7 +33,7 @@ describeLive("xai x_search live", () => {
     let result: Awaited<ReturnType<typeof tool.execute>>;
     try {
       result = await tool.execute("x-search:live", {
-        query: "Aurotrone from:aurotrone",
+        query: "Max from:max",
         to_date: "2026-03-28",
       });
     } catch (error) {

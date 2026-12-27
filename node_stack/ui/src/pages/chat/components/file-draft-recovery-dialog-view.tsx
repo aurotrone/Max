@@ -47,7 +47,7 @@ export function FileDraftRecoveryDialog(props: {
     }
   };
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       prop:initialFocus={() => keepButton}
       label={t("chat.detailPanel.draftRecovery.review")}
       description={t("chat.detailPanel.draftRecovery.description")}
@@ -135,7 +135,7 @@ export function FileDraftRecoveryDialog(props: {
           }}
         </For>
         {error() ? <p role="alert">{error()}</p> : undefined}
-        <aurotrone-modal-actions class="exec-approval-actions">
+        <max-modal-actions class="exec-approval-actions">
           <button
             ref={(element) => {
               keepButton = element;
@@ -147,8 +147,8 @@ export function FileDraftRecoveryDialog(props: {
           >
             {t("chat.detailPanel.draftRecovery.keep")}
           </button>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </section>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

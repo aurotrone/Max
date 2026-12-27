@@ -14,7 +14,7 @@ test("every saved welcome title starts with one lobster before its localized wor
     const { title } = firstRunWelcomeCopy(locale, "Auro");
     expect(title, locale).toMatch(/^🦞 (?!🦞)\S/u);
   }
-  expect(firstRunWelcomeCopy("ja-JP", "Auro").title).toBe("🦞 Aurotrone へようこそ");
+  expect(firstRunWelcomeCopy("ja-JP", "Auro").title).toBe("🦞 Max へようこそ");
 });
 
 const card: AuroHubRecommendation = {
@@ -29,7 +29,7 @@ const card: AuroHubRecommendation = {
 test("the prompt asks for the localized, named welcome verbatim, not the matched inventory", () => {
   const copy = firstRunWelcomeCopy("es", "Ada");
   expect(copy.intro).toBe(
-    "Hola, soy Ada, tu agente de Aurotrone. Puedo ayudarte directamente o crear otros agentes para ti.",
+    "Hola, soy Ada, tu agente de Max. Puedo ayudarte directamente o crear otros agentes para ti.",
   );
   const matched = firstRunWelcomePrompt(copy, true);
   expect(matched).toMatch(/verbatim/i);
@@ -57,7 +57,7 @@ test.each([
     const message = makeAgentAssistantMessage({ content: [{ type: "text", text }] });
     const result = withFirstRunWelcomeCards(message, "Aquí están:", [card]);
     expect(result.content).toBe(message.content);
-    expect(message).not.toHaveProperty("aurotroneDisplayContent");
+    expect(message).not.toHaveProperty("maxDisplayContent");
     expect(result.content).toEqual([{ type: "text", text }]);
     expect(readAssistantDisplayContent(result)).toEqual(
       anchored

@@ -135,7 +135,7 @@ describe("AppSidebar catalog event refresh", () => {
     const request = createGatewayRequestMock().mockRejectedValue(
       new GatewayRequestError({
         code: "UNAVAILABLE",
-        message: "Agent has not completed startup inspection. Run aurotrone doctor --fix.",
+        message: "Agent has not completed startup inspection. Run max doctor --fix.",
         retryable: true,
         retryAfterMs: 250,
         details: { code: "agent-database-inspection-pending", agentId: "main" },
@@ -153,7 +153,7 @@ describe("AppSidebar catalog event refresh", () => {
     request.mockRejectedValue(
       new GatewayRequestError({
         code: "UNAVAILABLE",
-        message: "Inspection failed. Run aurotrone doctor --fix.",
+        message: "Inspection failed. Run max doctor --fix.",
         retryable: false,
         details: { code: "agent-database-inspection-failed", agentId: "main" },
       }),
@@ -162,7 +162,7 @@ describe("AppSidebar catalog event refresh", () => {
     await settleLitElement(sidebar);
     expect(sidebar.textContent).not.toContain("Starting up");
     expect(sidebar.querySelector(".sidebar-session-catalog-error")?.textContent).toContain(
-      "Inspection failed. Run aurotrone doctor --fix.",
+      "Inspection failed. Run max doctor --fix.",
     );
   });
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createNonExitingRuntime, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { expectDefined } from "@max/normalization-core";
+import { createNonExitingRuntime, defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as browserCliSharedModule from "../browser-cli-shared.js";
 import {
@@ -76,7 +76,7 @@ describe("browser action input batch command", () => {
 
       const hint = capture.runtimeLogs.join("\n");
       const command = expectDefined(
-        hint.match(/Use (aurotrone browser .+) to continue\./)?.[1],
+        hint.match(/Use (max browser .+) to continue\./)?.[1],
         "modal recovery command",
       );
       const replay = command

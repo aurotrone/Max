@@ -58,9 +58,9 @@ function nextAuthIdentityPath(prefix: string): string {
   const poolId = process.env.VITEST_POOL_ID ?? "0";
   const fileName =
     prefix + "-" + String(process.pid) + "-" + poolId + "-" + String(authIdentityPathSeq++);
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR must be set by the gateway test hooks");
+    throw new Error("MAX_STATE_DIR must be set by the gateway test hooks");
   }
   return path.join(stateDir, "test-device-identities", fileName, "client", "credentials.sqlite");
 }
@@ -118,9 +118,9 @@ export const originForPort = (port: number) => `http://127.0.0.1:${port}`;
 
 export function restoreGatewayToken(prevToken: string | undefined) {
   if (prevToken === undefined) {
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_TOKEN;
   } else {
-    process.env.AUROTRONE_GATEWAY_TOKEN = prevToken;
+    process.env.MAX_GATEWAY_TOKEN = prevToken;
   }
 }
 
@@ -167,9 +167,9 @@ export { createSignedDevice } from "./request-frame.test-support.js";
 
 export function resolveGatewayTokenOrEnv(): string {
   const configured = (testState.gatewayAuth as { token?: unknown } | undefined)?.token;
-  const token = typeof configured === "string" ? configured : process.env.AUROTRONE_GATEWAY_TOKEN;
+  const token = typeof configured === "string" ? configured : process.env.MAX_GATEWAY_TOKEN;
   if (typeof token !== "string") {
-    throw new Error("expected gateway token in test state or AUROTRONE_GATEWAY_TOKEN");
+    throw new Error("expected gateway token in test state or MAX_GATEWAY_TOKEN");
   }
   return token;
 }
@@ -257,7 +257,7 @@ export async function startRateLimitedTokenServerWithPairedDeviceToken() {
   const { server, ws, port, prevToken } = await startServerWithClient(undefined, {
     controlUiEnabled: true,
   });
-  const deviceIdentityPath = nextAuthIdentityPath("aurotrone-auth-rate-limit");
+  const deviceIdentityPath = nextAuthIdentityPath("max-auth-rate-limit");
   try {
     const { deviceToken } = await ensurePairedDeviceTokenForCurrentIdentity(ws, deviceIdentityPath);
 
@@ -273,7 +273,7 @@ export async function startRateLimitedTokenServerWithPairedDeviceToken() {
 
 export async function ensurePairedDeviceTokenForCurrentIdentity(
   ws: WebSocket,
-  deviceIdentityPath = nextAuthIdentityPath("aurotrone-auth-device"),
+  deviceIdentityPath = nextAuthIdentityPath("max-auth-device"),
 ) {
   if (!(await connectReq(ws, { token: "secret", deviceIdentityPath })).ok) {
     await approvePendingPairingIfNeeded();

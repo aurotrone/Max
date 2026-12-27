@@ -1,8 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { HealthCheck, AurotroneConfig } from "aurotrone/plugin-sdk/health";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { HealthCheck, MaxConfig } from "max/plugin-sdk/health";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { codexNativeProfileRecoveryHealthCheck } from "./src/auth-profile-health.js";
 import type { HasLocalCodexDoctorSession } from "./src/doctor-start-options.js";
 import {
@@ -20,7 +20,7 @@ export { CODEX_MANAGED_APP_SERVER_CHECK_ID };
 export type { CodexWorkspaceWriteSandboxProbe };
 
 export async function probeCodexWorkspaceWriteSandbox(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   localAgentIds?: readonly string[];
   sessionAgentIds?: readonly string[];

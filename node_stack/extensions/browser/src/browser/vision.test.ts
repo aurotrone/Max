@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { describeBrowserScreenshot, neutralizeMediaDirectives } from "./vision.js";
 
@@ -12,12 +12,12 @@ const { describeImage, normalize, save } = vi.hoisted(() => ({
   normalize: vi.fn(),
   save: vi.fn(),
 }));
-vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>()),
+vi.mock("max/plugin-sdk/media-understanding-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-understanding-runtime")>()),
   describeImageFile: describeImage,
 }));
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-runtime")>()),
   saveMediaBuffer: save,
 }));
 vi.mock("./screenshot.js", async (importOriginal) => ({

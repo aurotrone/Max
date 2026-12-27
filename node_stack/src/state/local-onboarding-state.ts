@@ -1,6 +1,6 @@
 import path from "node:path";
-import { normalizeAgentIdStrict } from "@aurotrone/normalization-core/agent-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeAgentIdStrict } from "@max/normalization-core/agent-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { readConfigMachineStateAsync } from "./config-machine-state-async.js";
 import { updateConfigMachineState } from "./config-machine-state-write.js";
 import { readConfigMachineState } from "./config-machine-state.js";
@@ -9,15 +9,15 @@ import {
   normalizeLocalOnboardingState,
   type LocalOnboardingState,
 } from "./local-onboarding-state-shared.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 
 export type { LocalOnboardingState } from "./local-onboarding-state-shared.js";
 
 export function readLocalOnboardingState(
   configPath: string,
-  database: AurotroneStateDatabaseOptions = {},
+  database: MaxStateDatabaseOptions = {},
 ): LocalOnboardingState | undefined {
   return normalizeLocalOnboardingState(
     readConfigMachineState(localOnboardingStateKey(configPath), database),
@@ -27,8 +27,8 @@ export function readLocalOnboardingState(
 
 export function readLocalOnboardingStateForConfig(
   configPath: string,
-  config: Pick<AurotroneConfig, "wizard">,
-  database: AurotroneStateDatabaseOptions = {},
+  config: Pick<MaxConfig, "wizard">,
+  database: MaxStateDatabaseOptions = {},
 ): LocalOnboardingState | undefined {
   const securityAcknowledgedAt = config.wizard?.securityAcknowledgedAt?.trim();
   if (!securityAcknowledgedAt) {
@@ -47,7 +47,7 @@ export function beginLocalOnboarding(params: {
   expectedRunId?: string;
   runId: string;
   nowMs?: number;
-  database?: AurotroneStateDatabaseOptions;
+  database?: MaxStateDatabaseOptions;
 }): LocalOnboardingState {
   const securityAcknowledgedAt = params.securityAcknowledgedAt.trim();
   if (!securityAcknowledgedAt) {
@@ -85,8 +85,8 @@ export function beginLocalOnboarding(params: {
 
 export async function readLocalOnboardingStateForConfigAsync(
   configPath: string,
-  config: Pick<AurotroneConfig, "wizard">,
-  database: AurotroneStateDatabaseOptions = {},
+  config: Pick<MaxConfig, "wizard">,
+  database: MaxStateDatabaseOptions = {},
 ): Promise<LocalOnboardingState | undefined> {
   const securityAcknowledgedAt = config.wizard?.securityAcknowledgedAt?.trim();
   if (!securityAcknowledgedAt) {
@@ -104,9 +104,9 @@ export async function completeLocalOnboarding(params: {
   runId: string;
   nowMs?: number;
 }): Promise<boolean> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   return (
-    (await runAurotroneStateWorkerOperation(
+    (await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "localOnboarding.complete", input: params }),
       { existingOnly: true },

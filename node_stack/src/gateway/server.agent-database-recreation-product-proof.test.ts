@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import type { AgentsDeleteResult } from "../../packages/gateway-protocol/src/schema/agents-models-skills.js";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
@@ -35,15 +35,15 @@ import type {
 import { registerMemoryCapability } from "../plugins/memory-state.js";
 import { runPluginCleanup } from "../plugins/plugin-instance-scope.js";
 import { disposePluginRegistryInstances, requireActivePluginRegistry } from "../plugins/runtime.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesForTest,
-  inspectAurotroneAgentDatabaseOwner,
-  listAurotroneRegisteredAgentDatabases,
-} from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesForTest,
+  inspectMaxAgentDatabaseOwner,
+  listMaxRegisteredAgentDatabases,
+} from "../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -93,12 +93,12 @@ describe("agent database recreation product proof", () => {
     async () => {
       const token = "agent-database-recreation-product-proof-token";
       testState.sessionStorePath = path.join(
-        process.env.AUROTRONE_STATE_DIR!,
+        process.env.MAX_STATE_DIR!,
         "external",
         "agents",
         "{agentId}",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       );
       await writeConfigFile({ ...loadConfig(), session: { store: testState.sessionStorePath } });
       const portClaim = await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] });
@@ -118,7 +118,7 @@ describe("agent database recreation product proof", () => {
         });
 
         const workspace = path.join(
-          process.env.AUROTRONE_STATE_DIR ?? process.cwd(),
+          process.env.MAX_STATE_DIR ?? process.cwd(),
           "workspace-recreated-agent",
         );
         const created = await client.request<{ agentId: string; ok: true }>("agents.create", {
@@ -132,7 +132,7 @@ describe("agent database recreation product proof", () => {
           ).resolves.toMatchObject({ key });
         }
         await expectSessionListPages(client);
-        expect(listAurotroneRegisteredAgentDatabases({ env: process.env })).toEqual(
+        expect(listMaxRegisteredAgentDatabases({ env: process.env })).toEqual(
           expect.arrayContaining([
             expect.objectContaining({
               agentId: AGENT_ID,
@@ -206,7 +206,7 @@ describe("agent database recreation product proof", () => {
 
           const staleAgentId = "shared-path-retired-agent";
           const survivorDir = resolveAgentDir(loadConfig(), AGENT_ID);
-          const survivorPath = path.join(survivorDir, "aurotrone-agent.sqlite");
+          const survivorPath = path.join(survivorDir, "max-agent.sqlite");
           const survivorStore = createAuthProfileStoreFixture({
             "fixture:survivor": createApiKeyCredential(
               "fixture",
@@ -225,7 +225,7 @@ describe("agent database recreation product proof", () => {
             sessionId: survivorSessionId,
             updatedAt: 1,
           });
-          await closeAurotroneAgentDatabaseByPathAsync(survivorPath, AGENT_ID);
+          await closeMaxAgentDatabaseByPathAsync(survivorPath, AGENT_ID);
           const survivorIdentity = await fs.stat(survivorPath, { bigint: true });
           const survivorInput = {
             database: { agentId: AGENT_ID, path: survivorPath, readAuthStore: true },
@@ -243,8 +243,8 @@ describe("agent database recreation product proof", () => {
               JSON.parse(readAuthProfileJsonCellText(parentReader.db, "store", "agent") ?? "null");
             expect(readParentStore()).toEqual(survivorStore);
             expect(loadSessionEntryReadOnly(survivorSession)?.sessionId).toBe(survivorSessionId);
-            registerAurotroneAgentDatabase({ agentId: staleAgentId, path: survivorPath });
-            expect(listAurotroneRegisteredAgentDatabases()).toEqual(
+            registerMaxAgentDatabase({ agentId: staleAgentId, path: survivorPath });
+            expect(listMaxRegisteredAgentDatabases()).toEqual(
               expect.arrayContaining([
                 expect.objectContaining({ agentId: AGENT_ID, path: survivorPath }),
                 expect.objectContaining({ agentId: staleAgentId, path: survivorPath }),
@@ -256,7 +256,7 @@ describe("agent database recreation product proof", () => {
               agentDir: survivorDir,
               workspaceDir: workspace,
               sessionsDir: path.join(
-                process.env.AUROTRONE_STATE_DIR!,
+                process.env.MAX_STATE_DIR!,
                 "agents",
                 staleAgentId,
                 "sessions",
@@ -285,12 +285,12 @@ describe("agent database recreation product proof", () => {
             expect(JSON.parse(survivorReplacement.authStore ?? "null")).toEqual(survivorStore);
             expect(loadSessionEntryReadOnly(survivorSession)?.sessionId).toBe(survivorSessionId);
             expect((await fs.stat(survivorPath, { bigint: true })).ino).toBe(survivorIdentity.ino);
-            expect(inspectAurotroneAgentDatabaseOwner(survivorPath)).toEqual({
+            expect(inspectMaxAgentDatabaseOwner(survivorPath)).toEqual({
               agentId: AGENT_ID,
               status: "owned",
             });
             expect(
-              listAurotroneRegisteredAgentDatabases().filter((entry) => entry.path === survivorPath),
+              listMaxRegisteredAgentDatabases().filter((entry) => entry.path === survivorPath),
             ).toEqual([expect.objectContaining({ agentId: AGENT_ID, path: survivorPath })]);
             expect(readAgentDeletionJournal(staleAgentId)).toMatchObject({
               cleanupCompleted: true,
@@ -332,11 +332,11 @@ describe("agent database recreation product proof", () => {
           dev: originalIdentity.dev,
           ino: originalIdentity.ino,
         });
-        expect(inspectAurotroneAgentDatabaseOwner(databasePath)).toEqual({
+        expect(inspectMaxAgentDatabaseOwner(databasePath)).toEqual({
           agentId: AGENT_ID,
           status: "owned",
         });
-        expect(listAurotroneRegisteredAgentDatabases({ env: process.env })).toEqual(
+        expect(listMaxRegisteredAgentDatabases({ env: process.env })).toEqual(
           expect.arrayContaining([
             expect.objectContaining({ agentId: AGENT_ID, path: databasePath }),
           ]),
@@ -346,8 +346,8 @@ describe("agent database recreation product proof", () => {
           await disconnectGatewayClient(client);
         }
         await server.close({ reason: "agent database recreation product proof complete" });
-        closeAurotroneAgentDatabasesForTest();
-        closeAurotroneStateDatabaseForTest();
+        closeMaxAgentDatabasesForTest();
+        closeMaxStateDatabaseForTest();
       }
     },
   );
@@ -359,13 +359,13 @@ describe("agent deletion product proof with a state dir outside home and the tem
     { timeout: 180_000 },
     async () => {
       const realTmp = await fs.realpath(os.tmpdir());
-      const tmpOverride = await fs.mkdtemp(path.join(realTmp, "aurotrone-tmp-override-"));
-      const stateDir = await fs.mkdtemp(path.join(realTmp, "aurotrone-external-state-"));
+      const tmpOverride = await fs.mkdtemp(path.join(realTmp, "max-tmp-override-"));
+      const stateDir = await fs.mkdtemp(path.join(realTmp, "max-external-state-"));
       const token = "agent-delete-external-state-dir-token";
       try {
         await withEnvAsync(
           {
-            AUROTRONE_STATE_DIR: stateDir,
+            MAX_STATE_DIR: stateDir,
             TMPDIR: tmpOverride,
             TMP: tmpOverride,
             TEMP: tmpOverride,
@@ -397,7 +397,7 @@ describe("agent deletion product proof with a state dir outside home and the tem
                 key: `agent:${EXTERNAL_STATE_AGENT_ID}:main`,
               });
               await client.request("secrets.reload", {});
-              const databasePath = resolveAurotroneAgentSqlitePath({
+              const databasePath = resolveMaxAgentSqlitePath({
                 agentId: EXTERNAL_STATE_AGENT_ID,
                 env: process.env,
               });
@@ -432,8 +432,8 @@ describe("agent deletion product proof with a state dir outside home and the tem
               const memoryClient = client;
               const result = await withEnvAsync(
                 {
-                  AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-                  AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+                  MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+                  MAX_BUNDLED_PLUGINS_DIR: undefined,
                 },
                 async () => {
                   try {
@@ -472,7 +472,7 @@ describe("agent deletion product proof with a state dir outside home and the tem
                       });
                     expect(memoryCloses).toBe(1);
                     expect(survivor.manager!.status().dbPath).toBe(
-                      resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+                      resolveMaxAgentSqlitePath({ agentId: "main" }),
                     );
                     return deleted;
                   } finally {
@@ -505,8 +505,8 @@ describe("agent deletion product proof with a state dir outside home and the tem
           },
         );
       } finally {
-        closeAurotroneAgentDatabasesForTest();
-        closeAurotroneStateDatabaseForTest();
+        closeMaxAgentDatabasesForTest();
+        closeMaxStateDatabaseForTest();
         await fs.rm(stateDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
         await fs.rm(tmpOverride, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
       }

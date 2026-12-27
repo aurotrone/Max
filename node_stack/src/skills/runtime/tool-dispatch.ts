@@ -27,7 +27,7 @@ import {
   type CronCreatorToolAllowlistEntry,
 } from "../../agents/tools/cron-tool.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { GATEWAY_OWNER_ONLY_CORE_TOOLS } from "../../security/dangerous-tools.js";
@@ -51,7 +51,7 @@ type SkillDispatchMessageContext = {
 
 export async function resolveSkillDispatchTools(params: {
   message: SkillDispatchMessageContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir?: string;
   sessionEntry?: SessionEntry;
@@ -67,7 +67,7 @@ export async function resolveSkillDispatchTools(params: {
   };
   requesterOrigin?: RequesterOrigin;
 }): Promise<AnyAgentTool[]> {
-  const { createAurotroneToolsAsync } = await import("../../agents/aurotrone-tools.js");
+  const { createMaxToolsAsync } = await import("../../agents/max-tools.js");
   const channel =
     resolveGatewayMessageChannel(params.message.surface) ??
     resolveGatewayMessageChannel(params.message.provider);
@@ -151,7 +151,7 @@ export async function resolveSkillDispatchTools(params: {
       }
     : undefined;
   let messageToolAvailable = true;
-  const tools = await createAurotroneToolsAsync({
+  const tools = await createMaxToolsAsync({
     retainUnavailableMessageTool: true,
     onMessageToolAvailability: (available) => {
       messageToolAvailable = available;

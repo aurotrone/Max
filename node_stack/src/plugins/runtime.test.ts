@@ -48,7 +48,7 @@ async function waitForCleanupSignal(signal: Promise<void>, label: string): Promi
 function createCleanupDatabase() {
   const db = new DatabaseSync(":memory:");
   const nativeState = resolveGlobalSingleton(
-    Symbol.for("aurotrone.test.actualPluginCleanupDatabase"),
+    Symbol.for("max.test.actualPluginCleanupDatabase"),
     (): { database?: DatabaseSync; resets: number } => ({ resets: 0 }),
     (state) => {
       if (state.database?.isOpen) {

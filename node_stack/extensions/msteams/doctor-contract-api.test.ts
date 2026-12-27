@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "max/plugin-sdk/file-access-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   legacyConfigRules,
@@ -50,13 +50,13 @@ describe("msteams doctor state migration", () => {
   beforeEach(async () => {
     resetPluginStateStoreForTests();
     stateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-doctor-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-msteams-doctor-")),
     );
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });
@@ -161,7 +161,7 @@ describe("msteams doctor state migration", () => {
       });
       await expect(fs.readFile(filePath, "utf8")).resolves.toBe(original);
       await expect(
-        fs.access(path.join(stateDir, "state", "aurotrone.sqlite")),
+        fs.access(path.join(stateDir, "state", "max.sqlite")),
       ).rejects.toMatchObject({
         code: "ENOENT",
       });

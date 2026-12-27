@@ -18,7 +18,7 @@ afterEach(() => {
 
 it("does not signal a retired child when secret delivery fails after close", async () => {
   setPlatform("win32");
-  vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
+  vi.stubEnv("MAX_SERVICE_MARKER", "");
   const { child, killMock, emitClose } = createStubChild();
   const deliveryError = new Error("secret delivery failed after child close");
   const secretStream = new Writable({

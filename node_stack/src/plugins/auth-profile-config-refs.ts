@@ -1,9 +1,9 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function rewritePluginAuthProfileRefs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   profileIdMap: ReadonlyMap<string, string>,
 ): boolean {
   let changed = false;

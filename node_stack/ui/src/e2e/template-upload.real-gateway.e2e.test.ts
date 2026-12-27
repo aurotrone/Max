@@ -2,12 +2,12 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import * as tar from "tar/raw";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -18,7 +18,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-let instance: AurotroneTestInstance | undefined;
+let instance: MaxTestInstance | undefined;
 const suite = createControlUiE2eSuite({
   name: "Template upload with a real built Gateway",
   startServerBeforeBrowser: true,
@@ -107,7 +107,7 @@ suite.define(() => {
       JSON.stringify({
         name: "@proof/upload-proof",
         version: "0.1.0",
-        aurotrone: { template: "AURO.md" },
+        max: { template: "AURO.md" },
       }),
     );
     await writeFile(

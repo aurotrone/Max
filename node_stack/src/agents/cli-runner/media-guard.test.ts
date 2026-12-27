@@ -37,7 +37,7 @@ describe("paired-node media guard", () => {
     vi.spyOn(nodeRuntime, "invokeNodeClaudeCliRun").mockImplementation(invokeNode);
     const context = buildPreparedCliRunContext({
       sessionEntry: {
-        sessionId: "aurotrone-session",
+        sessionId: "max-session",
         updatedAt: 1,
         execHost: "node",
         execNode: "node-a",

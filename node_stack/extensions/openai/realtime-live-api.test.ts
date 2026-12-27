@@ -1,5 +1,5 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { RealtimeVoiceGatewayControl } from "aurotrone/plugin-sdk/realtime-voice";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { RealtimeVoiceGatewayControl } from "max/plugin-sdk/realtime-voice";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { publicDelegation } from "./realtime-quicksilver-events.test-support.js";
 import { OPENAI_QUICKSILVER_PROGRESS_INSTRUCTIONS } from "./realtime-quicksilver-instructions.js";

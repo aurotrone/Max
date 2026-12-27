@@ -4,7 +4,7 @@ import {
   createAuthProfileStoreFixture,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveDefaultModelAuthStatus,
   resolveDefaultModelCatalogFacts,
@@ -22,8 +22,8 @@ const prompter = makePrompter({ note });
 
 function modelConfig(
   model: string | { primary: string },
-  providers?: NonNullable<AurotroneConfig["models"]>["providers"],
-): AurotroneConfig {
+  providers?: NonNullable<MaxConfig["models"]>["providers"],
+): MaxConfig {
   return {
     agents: { defaults: { model } },
     ...(providers ? { models: { providers } } : {}),
@@ -80,7 +80,7 @@ describe("warnIfModelConfigLooksOff", () => {
         expect(note).not.toHaveBeenCalled();
       } else {
         expect(note).toHaveBeenCalledWith(
-          'No auth configured for provider "anthropic". The agent may fail until credentials are added. Run `aurotrone models auth login --provider anthropic`, `aurotrone configure`, or set an API key env var.',
+          'No auth configured for provider "anthropic". The agent may fail until credentials are added. Run `max models auth login --provider anthropic`, `max configure`, or set an API key env var.',
           "Model check",
         );
       }
@@ -99,7 +99,7 @@ describe("warnIfModelConfigLooksOff", () => {
     await warnIfModelConfigLooksOff(config, prompter);
 
     expect(note).toHaveBeenCalledWith(
-      'No auth configured for provider "openai". The agent may fail until credentials are added. Run `aurotrone models auth login --provider openai`, `aurotrone configure`, or set an API key env var.',
+      'No auth configured for provider "openai". The agent may fail until credentials are added. Run `max models auth login --provider openai`, `max configure`, or set an API key env var.',
       "Model check",
     );
   });
@@ -117,7 +117,7 @@ describe("warnIfModelConfigLooksOff", () => {
       env: { OPENAI_API_KEY: "api-key" },
     });
     const warning = note.mock.calls.flatMap(([message]) => message).join("\n");
-    expect(warning).toContain("aurotrone models auth login --provider openai");
+    expect(warning).toContain("max models auth login --provider openai");
     expect(warning).not.toContain("set an API key env var");
 
     useSubscription();

@@ -11,7 +11,7 @@ const temp = useAutoCleanupTempDirTracker(afterAll);
 const read = (file: string) => fs.readFile(file, "utf8");
 let directory: string;
 beforeAll(async () => {
-  directory = temp.make("aurotrone-command-settlement-");
+  directory = temp.make("max-command-settlement-");
   const owner = stripNodeTypeScriptTypes(await read("src/process/exec-termination.ts")).replace(
     /from "(\.\.?\/[^"\n]+)"/g,
     'from "./dependencies.mjs"',
@@ -26,7 +26,7 @@ beforeAll(async () => {
     /from "([^"\n]+)"/g,
     (_match, specifier: string) =>
       `from ${JSON.stringify(
-        specifier === "../infra/abort-signal.js" || specifier === "@aurotrone/retry"
+        specifier === "../infra/abort-signal.js" || specifier === "@max/retry"
           ? "./retry.mjs"
           : import.meta.resolve(specifier),
       )}`,

@@ -1,11 +1,11 @@
-import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/model-ref-parse";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
+import { findNormalizedProviderValue } from "max/plugin-sdk/model-ref-parse";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { resolveSecretInputString } from "max/plugin-sdk/secret-input";
+import { getPreparedPluginSecretInput } from "max/plugin-sdk/secret-input-runtime";
 import { providerBaseUrl, runtimeConfig, type RuntimeConfig } from "./config.js";
 
 export function resolveRuntimeConfig(
-  snapshot: ReturnType<AurotronePluginApi["runtime"]["config"]["current"]>,
+  snapshot: ReturnType<MaxPluginApi["runtime"]["config"]["current"]>,
 ): RuntimeConfig {
   const configured = snapshot.plugins?.entries?.typesafe?.config;
   const provider = findNormalizedProviderValue(snapshot.models?.providers, "typesafe");

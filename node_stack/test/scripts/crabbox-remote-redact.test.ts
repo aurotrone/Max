@@ -14,7 +14,7 @@ afterEach(() => cleanupTempDirs(tempDirs));
 function fixture(profile?: string) {
   const home = makeTempDir(tempDirs, "crabbox-remote-redact-");
   if (profile !== undefined) {
-    writeFileSync(join(home, ".aurotrone-testbox-live.profile"), profile);
+    writeFileSync(join(home, ".max-testbox-live.profile"), profile);
   }
   return {
     home,
@@ -88,7 +88,7 @@ describe("crabbox remote stream redaction", () => {
     const profilePath = join(home, "custom profile");
     writeFileSync(profilePath, `export FAL_KEY='${sentinel}'\n`);
     const result = run(`process.stdout.write(${JSON.stringify(sentinel)});`, {
-      AUROTRONE_TESTBOX_PROFILE_FILE: profilePath,
+      MAX_TESTBOX_PROFILE_FILE: profilePath,
     });
 
     expect(result.status).toBe(0);

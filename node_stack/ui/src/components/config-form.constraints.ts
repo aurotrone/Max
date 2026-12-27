@@ -1,11 +1,11 @@
 import {
   isJsonSchemaValueValid as isSupportedConfigValueValid,
   jsonSchemaValuesEqual as configValuesEqual,
-} from "@aurotrone/normalization-core/json-schema";
+} from "@max/normalization-core/json-schema";
 import {
   asFiniteNumber as finiteNumber,
   asSafeIntegerInRange,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   arrayItemSchema,
   collectAllOfSchemas,

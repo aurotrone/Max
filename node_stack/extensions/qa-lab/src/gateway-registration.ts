@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { QA_SESSION_OBSERVER_HEADER } from "./providers/shared/session-observer-registry.js";
 import { createQaLabWebSearchProvider } from "./qa-web-search-provider.js";
 import { createStaticSshWorkerProvider } from "./static-ssh-worker-provider.js";
@@ -15,7 +15,7 @@ export const qaLabGatewayDefinition = {
   id: "qa-lab",
   name: "QA Lab",
   description: "Private QA automation harness and debugger UI",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     api.registerGatewayMethod(
       "qa-lab.update.trial",
       async ({ respond }) => {
@@ -32,7 +32,7 @@ export const qaLabGatewayDefinition = {
           return;
         }
         const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedOrigin } =
-          await import("aurotrone/plugin-sdk/ssrf-runtime");
+          await import("max/plugin-sdk/ssrf-runtime");
         const { response, release } = await fetchWithSsrFGuard({
           url: sessionObserverUrl,
           policy: ssrfPolicyFromHttpBaseUrlAllowedOrigin(sessionObserverUrl),

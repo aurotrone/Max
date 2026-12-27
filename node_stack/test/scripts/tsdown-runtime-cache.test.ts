@@ -19,8 +19,8 @@ it("reuses packages across QA modes while rebuilding changed inputs, corrupt out
   let root = createTempDir("tsdown-runtime-cache-");
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   vi.spyOn(process, "cwd").mockImplementation(() => root);
-  vi.stubEnv("AUROTRONE_RUN_NODE_SKIP_DTS_BUILD", "1");
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "0");
+  vi.stubEnv("MAX_RUN_NODE_SKIP_DTS_BUILD", "1");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "0");
   const cache = createTempDir("tsdown-runtime-cache-store-");
   vi.stubEnv("BUILD_ALL_CACHE_ROOT", cache);
   const names = ["a", "b", "copied"];
@@ -110,7 +110,7 @@ it("reuses packages across QA modes while rebuilding changed inputs, corrupt out
   fs.cpSync(previousRoot, root, { recursive: true });
   fs.writeFileSync(path.join(root, "shared.ts"), "changed shared input");
   fs.writeFileSync(copySource(), "changed license");
-  vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "1");
+  vi.stubEnv("MAX_BUILD_PRIVATE_QA", "1");
   const second = select();
   expect(second.configs.map((config) => config.outDir)).toEqual([
     "packages/a/dist",
@@ -136,7 +136,7 @@ it("leaves direct builds and declaration configurations with the compiler", () =
   const config: UserConfig = { entry: { index: "index.ts" }, dts: false };
   expect(cacheTsdownRuntimeConfigs([config])).toEqual([config]);
   vi.stubEnv(TSDOWN_CACHE_PENDING_ENV, "unused");
-  vi.stubEnv("AUROTRONE_RUN_NODE_SKIP_DTS_BUILD", "1");
+  vi.stubEnv("MAX_RUN_NODE_SKIP_DTS_BUILD", "1");
   const declaration = { ...config, dts: true };
   expect(cacheTsdownRuntimeConfigs([declaration])).toEqual([declaration]);
 });

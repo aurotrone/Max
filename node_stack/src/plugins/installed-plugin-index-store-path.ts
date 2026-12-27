@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   hasActivePluginInstallRoots,
   resolveActivePluginInstallRoots,
@@ -18,10 +18,10 @@ export type InstalledPluginIndexStoreOptions = {
 function resolveStoreEnv(options: InstalledPluginIndexStoreOptions): NodeJS.ProcessEnv {
   const env = options.env ?? process.env;
   if (options.stateDir) {
-    return { ...env, AUROTRONE_STATE_DIR: options.stateDir };
+    return { ...env, MAX_STATE_DIR: options.stateDir };
   }
   if (hasActivePluginInstallRoots()) {
-    return { ...env, AUROTRONE_STATE_DIR: resolveActivePluginInstallRoots(env).stateDir };
+    return { ...env, MAX_STATE_DIR: resolveActivePluginInstallRoots(env).stateDir };
   }
   return env;
 }
@@ -32,12 +32,12 @@ export function resolveInstalledPluginIndexStorePath(
   if (options.filePath) {
     return options.filePath;
   }
-  return resolveAurotroneStateSqlitePath(resolveStoreEnv(options));
+  return resolveMaxStateSqlitePath(resolveStoreEnv(options));
 }
 
 export function resolveInstalledPluginIndexStateDatabaseOptions(
   options: InstalledPluginIndexStoreOptions = {},
-): AurotroneStateDatabaseOptions {
+): MaxStateDatabaseOptions {
   if (options.filePath) {
     return {
       ...(options.env ? { env: options.env } : {}),
@@ -59,5 +59,5 @@ export function resolveLegacyInstalledPluginIndexStorePath(
 }
 
 export function legacyInstalledPluginIndexUnsupportedMessage(sourcePath: string): string {
-  return `Plugin install index ${sourcePath} uses a retired JSON format and was left unchanged. Run aurotrone doctor --fix to archive the original bytes in the retired-state recovery archive and continue.`;
+  return `Plugin install index ${sourcePath} uses a retired JSON format and was left unchanged. Run max doctor --fix to archive the original bytes in the retired-state recovery archive and continue.`;
 }

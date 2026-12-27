@@ -40,10 +40,10 @@ export async function cleanupCronTestRun(params: {
   testState.cronEnabled = undefined;
   testState.cronTriggersEnabled = undefined;
   if (params.prevSkipCron === undefined) {
-    delete process.env.AUROTRONE_SKIP_CRON;
+    delete process.env.MAX_SKIP_CRON;
     return;
   }
-  process.env.AUROTRONE_SKIP_CRON = params.prevSkipCron;
+  process.env.MAX_SKIP_CRON = params.prevSkipCron;
 }
 
 export function makeCronJob(name: string, overrides: Partial<CronJobCreate> = {}): CronJobCreate {

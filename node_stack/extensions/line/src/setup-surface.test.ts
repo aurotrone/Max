@@ -1,11 +1,11 @@
-import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createStartAccountContext } from "max/plugin-sdk/channel-test-helpers";
 import {
   createPluginSetupWizardConfigure,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, ResolvedLineAccount } from "../api.js";
+import type { MaxConfig, ResolvedLineAccount } from "../api.js";
 import { linePlugin } from "./channel.js";
 import { lineGatewayAdapter } from "./gateway.js";
 import { stubLineApiFetch } from "./probe.test-support.js";
@@ -28,10 +28,10 @@ const credentials = (token = "token", secret = "secret") => ({
   channelAccessToken: token,
   channelSecret: secret,
 });
-const lineConfig = (line: NonNullable<AurotroneConfig["channels"]>["line"]): AurotroneConfig => ({
+const lineConfig = (line: NonNullable<MaxConfig["channels"]>["line"]): MaxConfig => ({
   channels: { line },
 });
-const identity = { userId: "U123", displayName: "Aurotrone" };
+const identity = { userId: "U123", displayName: "Max" };
 const stubBot = () => stubLineApiFetch(Response.json(identity), Response.json({ type: "none" }));
 describe("line setup wizard", () => {
   it("configures token and secret for the default account", async () => {

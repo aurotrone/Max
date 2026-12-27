@@ -58,7 +58,7 @@ function mockCiaoService() {
 
 vi.mock("@homebridge/ciao/native.js", () => ({ getResponder }));
 // mock-isolation: Test callback registration without installing process handlers or SDK runtime state.
-vi.mock("aurotrone/plugin-sdk/runtime", () => ({
+vi.mock("max/plugin-sdk/runtime", () => ({
   registerUncaughtExceptionHandler,
   registerUnhandledRejectionHandler,
 }));
@@ -67,7 +67,7 @@ const { startGatewayBonjourAdvertiser } = await import("./advertiser.js");
 
 afterAll(() => {
   vi.doUnmock("@homebridge/ciao/native.js");
-  vi.doUnmock("aurotrone/plugin-sdk/runtime");
+  vi.doUnmock("max/plugin-sdk/runtime");
   vi.resetModules();
 });
 
@@ -95,7 +95,7 @@ describe("gateway bonjour advertiser", () => {
   beforeEach(() => {
     vi.stubEnv("VITEST", undefined);
     vi.stubEnv("NODE_ENV", "development");
-    vi.stubEnv("AUROTRONE_MDNS_HOSTNAME", "test-host");
+    vi.stubEnv("MAX_MDNS_HOSTNAME", "test-host");
     service = mockCiaoService();
   });
 
@@ -114,10 +114,10 @@ describe("gateway bonjour advertiser", () => {
     await startAdvertiser({
       gatewayDirectReachable: true,
       tailnetDns: "host.tailnet.ts.net",
-      cliPath: "/opt/homebrew/bin/aurotrone",
+      cliPath: "/opt/homebrew/bin/max",
     });
     expect(serviceOptions()).toMatchObject({
-      type: "aurotrone-gw",
+      type: "max-gw",
       port: 18789,
       domain: "local",
       hostname: "test-host",
@@ -127,7 +127,7 @@ describe("gateway bonjour advertiser", () => {
         gatewayDirectReachable: "1",
         sshPort: "2222",
         tailnetDns: "host.tailnet.ts.net",
-        cliPath: "/opt/homebrew/bin/aurotrone",
+        cliPath: "/opt/homebrew/bin/max",
         transport: "gateway",
       },
     });
@@ -138,7 +138,7 @@ describe("gateway bonjour advertiser", () => {
 
   it("omits cliPath and sshPort in minimal mode", async () => {
     await startAdvertiser({
-      cliPath: "/opt/homebrew/bin/aurotrone",
+      cliPath: "/opt/homebrew/bin/max",
       tailnetDns: "host.tailnet.ts.net",
       gatewayDirectReachable: true,
       minimal: true,
@@ -174,7 +174,7 @@ describe("gateway bonjour advertiser", () => {
     ["Fly", undefined, false, true, false],
     ["container opt-in", "0", true, false, true],
   ] as const)("applies %s discovery policy", async (_, disabled, docker, fly, enabled) => {
-    vi.stubEnv("AUROTRONE_DISABLE_BONJOUR", disabled);
+    vi.stubEnv("MAX_DISABLE_BONJOUR", disabled);
     vi.stubEnv("FLY_MACHINE_ID", fly ? "machine" : undefined);
     vi.stubEnv("FLY_APP_NAME", fly ? "app" : undefined);
     vi.spyOn(fs, "existsSync").mockImplementation((path) => docker && path === "/.dockerenv");
@@ -235,7 +235,7 @@ describe("gateway bonjour advertiser", () => {
     await startAdvertiser();
     await Promise.resolve();
     expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-      `bonjour: advertise failed (gateway fqdn=aurotrone-gw.local. host=test-host port=18789 state=unannounced): ${formatted}`,
+      `bonjour: advertise failed (gateway fqdn=max-gw.local. host=test-host port=18789 state=unannounced): ${formatted}`,
     );
   });
 
@@ -305,9 +305,9 @@ describe("gateway bonjour advertiser", () => {
       service.serviceState = state;
       await vi.advanceTimersByTimeAsync(60_000);
     }
-    service.listeners.get("name-change")?.("test-host (Aurotrone) (2)");
+    service.listeners.get("name-change")?.("test-host (Max) (2)");
     service.listeners.get("hostname-change")?.("test-host-(2)");
-    expectWarnContaining('name conflict resolved; newName="test-host (Aurotrone) (2)"');
+    expectWarnContaining('name conflict resolved; newName="test-host (Max) (2)"');
     expectWarnContaining('hostname conflict resolved; newHostname="test-host-(2)"');
     expectCalledOnce(createService, service.advertise);
     expect(service.destroy).not.toHaveBeenCalled();
@@ -319,13 +319,13 @@ describe("gateway bonjour advertiser", () => {
 
   it.each([
     ["Mac.localdomain", "Mac"],
-    ["My_Lobster Host", "aurotrone"],
+    ["My_Lobster Host", "max"],
   ])("normalizes system hostname %s for DNS", async (raw, hostname) => {
-    vi.stubEnv("AUROTRONE_MDNS_HOSTNAME", undefined);
+    vi.stubEnv("MAX_MDNS_HOSTNAME", undefined);
     vi.spyOn(os, "hostname").mockReturnValue(raw);
     await startAdvertiser();
     expect(serviceOptions()).toMatchObject({
-      name: `${hostname} (Aurotrone)`,
+      name: `${hostname} (Max)`,
       domain: "local",
       hostname,
       txt: { lanHost: `${hostname}.local` },
@@ -336,7 +336,7 @@ describe("gateway bonjour advertiser", () => {
     ["ASCII", "a".repeat(64), "a".repeat(63)],
     ["UTF-8", "你".repeat(21), "你".repeat(21)],
   ])("keeps %s hostname and service labels within DNS byte limits", async (_, raw, expected) => {
-    vi.stubEnv("AUROTRONE_MDNS_HOSTNAME", raw);
+    vi.stubEnv("MAX_MDNS_HOSTNAME", raw);
     await startAdvertiser();
     const { name, hostname } = serviceOptions();
     expect(hostname).toBe(expected);

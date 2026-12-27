@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
 import {
@@ -31,7 +31,7 @@ it(
     const tempDirs = useAutoCleanupTempDirTracker(context.onTestFinished);
     const root = await fs.realpath(tempDirs.make("codex-shared-git-policy-"));
     const native = await createCodexNativeTestState(root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("HOME", native.env.HOME);
     vi.stubEnv("CODEX_HOME", native.codexHome);
     const port = await listenForNativeResponses(context, (request, response) => {

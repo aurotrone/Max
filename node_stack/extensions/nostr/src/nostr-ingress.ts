@@ -4,9 +4,9 @@ import {
   createChannelIngressMonitor,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   inspectNostrIngressEvent,
   migrateNostrLegacyRecentEventIds,

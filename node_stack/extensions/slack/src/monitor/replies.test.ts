@@ -1,6 +1,6 @@
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { createReplyDispatcher } from "max/plugin-sdk/reply-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendMock = vi.fn();
@@ -16,12 +16,12 @@ const messageHookRunner = vi.hoisted(() => ({
   runMessageSent: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/hook-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/hook-runtime")>()),
+vi.mock("max/plugin-sdk/hook-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/hook-runtime")>()),
   triggerInternalHook,
 }));
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>()),
   getGlobalHookRunner: () => messageHookRunner,
 }));
 
@@ -54,7 +54,7 @@ const refreshAction = {
   elements: [
     {
       type: "button",
-      action_id: "aurotrone:reply_button",
+      action_id: "max:reply_button",
       text: { type: "plain_text", text: "Refresh" },
       value: "refresh",
     },
@@ -316,7 +316,7 @@ describe("deliverReplies identity passthrough", () => {
             type: "button",
             value: "refresh",
             style: "primary",
-            action_id: "aurotrone:reply_button:1:1",
+            action_id: "max:reply_button:1:1",
           },
         ],
       },
@@ -331,7 +331,7 @@ describe("deliverReplies identity passthrough", () => {
       cfg: { channels: { slack: {} } },
       accountId: "work",
       identity: { username: "Bot", iconEmoji: ":chart_with_upwards_trend:" },
-      metadata: { event_type: "aurotrone_test", event_payload: { source: "chart" } },
+      metadata: { event_type: "max_test", event_payload: { source: "chart" } },
       eventScope: { teamId: "T1", client: { chat: { postMessage: vi.fn() } } as never },
       mediaMaxBytes: 1024,
     };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { repairHooksTokenReuseGatewayAuth } from "./hooks-token-reuse-repair.js";
 
 const ROTATED_HOOKS_TOKEN = "rotated-hooks-token-1234567890";
@@ -7,19 +7,19 @@ const SHARED_TOKEN = "shared-gateway-token-1234567890";
 const hooks = (token = SHARED_TOKEN, enabled = true) => ({ enabled, token });
 const envProvider = { default: { source: "env" as const } };
 
-function repair(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
+function repair(cfg: MaxConfig, env: NodeJS.ProcessEnv = {}) {
   return repairHooksTokenReuseGatewayAuth(cfg, env, () => ROTATED_HOOKS_TOKEN);
 }
 function authConfig(
-  auth: NonNullable<AurotroneConfig["gateway"]>["auth"],
-  secrets: AurotroneConfig["secrets"] = { providers: envProvider },
-): AurotroneConfig {
+  auth: NonNullable<MaxConfig["gateway"]>["auth"],
+  secrets: MaxConfig["secrets"] = { providers: envProvider },
+): MaxConfig {
   return { secrets, gateway: { auth }, hooks: hooks() };
 }
 
 describe("repairHooksTokenReuseGatewayAuth", () => {
   it("rotates hooks.token when it reuses active gateway token auth from env", async () => {
-    const result = await repair({ hooks: hooks() }, { AUROTRONE_GATEWAY_TOKEN: SHARED_TOKEN });
+    const result = await repair({ hooks: hooks() }, { MAX_GATEWAY_TOKEN: SHARED_TOKEN });
 
     expect(result.config.hooks?.token).toBe(ROTATED_HOOKS_TOKEN);
     expect(result.changes).toContain(
@@ -70,11 +70,11 @@ describe("repairHooksTokenReuseGatewayAuth", () => {
 
   it("does not rotate disabled hooks or distinct hook tokens", async () => {
     const gateway = { auth: { mode: "token" as const, token: SHARED_TOKEN } };
-    const disabled = { gateway, hooks: hooks(SHARED_TOKEN, false) } satisfies AurotroneConfig;
+    const disabled = { gateway, hooks: hooks(SHARED_TOKEN, false) } satisfies MaxConfig;
     const distinct = {
       gateway,
       hooks: hooks("distinct-hooks-token-1234567890"),
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     await expect(repair(disabled)).resolves.toEqual({ config: disabled, changes: [] });
     await expect(repair(distinct)).resolves.toEqual({ config: distinct, changes: [] });

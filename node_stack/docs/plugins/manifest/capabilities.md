@@ -12,12 +12,12 @@ Manifest fields that declare what a plugin owns and when the activation planner 
 
 ## contracts reference
 
-Use `contracts` only for static capability ownership that Aurotrone can read without importing the plugin runtime. Each list is an optional `string[]`.
+Use `contracts` only for static capability ownership that Max can read without importing the plugin runtime. Each list is an optional `string[]`.
 
 ```json
 {
   "contracts": {
-    "agentToolResultMiddleware": ["aurotrone", "codex"],
+    "agentToolResultMiddleware": ["max", "codex"],
     "trustedToolPolicies": ["workflow-budget"],
     "externalAuthProviders": ["acme-ai"],
     "embeddingProviders": ["openai-compatible"],
@@ -62,7 +62,7 @@ Use `contracts` only for static capability ownership that Aurotrone can read wit
 | `workerProfileSuggestions`                                                         | Worker provider ids with a [profile suggestion artifact](/plugins/manifest#cloud-worker-profile-suggestions).                 |
 | `storageProviders`                                                                 | Storage transport ids registered with `api.registerStorageProvider(...)`, selected by named storage locations.                |
 | `usageProviders`                                                                   | Provider ids whose `resolveUsageAuth` and `fetchUsageSnapshot` hooks this plugin owns. Both hooks are required.               |
-| `migrationProviders`                                                               | Import provider ids for [`aurotrone migrate`](/cli/migrate).                                                                   |
+| `migrationProviders`                                                               | Import provider ids for [`max migrate`](/cli/migrate).                                                                   |
 | `gatewayMethodDispatch`                                                            | Only `"authenticated-request"`. See [Gateway method dispatch](#gateway-method-dispatch).                                      |
 | `commandRuntimeCapabilities`                                                       | Capabilities a command may request: `subagents` and `scheduledTurns`.                                                         |
 | `sessionScheduledTurns`                                                            | Scheduled command turns the plugin may request; currently `requester-command`.                                                |
@@ -133,7 +133,7 @@ A route stays reachable while Gateway root-work admission is closed only if it a
 
 `contracts.selectDictationOnInstall` takes one ID from the plugin's `contracts.realtimeTranscriptionProviders`, for example `["parakeet-local"]`. Approving a fresh, direct install that enables the plugin sets `talk.transcription.provider` for chat dictation. Live Talk, Voice Call, and voice notes keep their settings, and updates or re-enabling leave later choices alone. Selection does not mean the provider is ready.
 
-To request a one-time model and runtime download, also set `"downloadDictationModelOnInstall": ["parakeet-local"]` and use the `voice` category. Declare an optional `dictationInstallRequest` object in the config schema with three required strings: `id`, `provider`, and `version`. Aurotrone writes it with the selection.
+To request a one-time model and runtime download, also set `"downloadDictationModelOnInstall": ["parakeet-local"]` and use the `voice` category. Declare an optional `dictationInstallRequest` object in the config schema with three required strings: `id`, `provider`, and `version`. Max writes it with the selection.
 
 Before downloading, use `api.runtime.config.mutateConfigFile` to remove the matching request from `plugins.entries.<id>.config`. Act only after that write succeeds, for the declared provider and matching `api.version`. Discard stale requests, and never infer download consent from the selected provider.
 
@@ -145,7 +145,7 @@ The grant applies only to the approved install. A workspace plugin, a load path 
 
 ### Code Mode executors
 
-`contracts.codeModeExecutors` declares the executor supplied by the plugin's `code-mode-executor-api` artifact, which exports `codeModeExecutor` using the `aurotrone/plugin-sdk/code-mode-executor-runtime` contract. Plugins currently implement `quickjs`; core owns `node`. A selected bundled executor stays available when plugins are globally disabled or an allowlist omits it, but not when its owner is denied or disabled. External executors follow the full plugin policy. See [Code Mode executors](/tools/code-mode/executors).
+`contracts.codeModeExecutors` declares the executor supplied by the plugin's `code-mode-executor-api` artifact, which exports `codeModeExecutor` using the `max/plugin-sdk/code-mode-executor-runtime` contract. Plugins currently implement `quickjs`; core owns `node`. A selected bundled executor stays available when plugins are globally disabled or an allowlist omits it, but not when its owner is denied or disabled. External executors follow the full plugin policy. See [Code Mode executors](/tools/code-mode/executors).
 
 ## Decision models reference
 
@@ -178,7 +178,7 @@ Each entry requires a provider ID, model ID, and display name. Users select it a
 
 `decisionModels` stay local to the installed manifest. To publish a bundled plugin's fixed Decision models in the hosted catalog, declare them under `modelCatalog.providers` with `inference.chat: false` and an `inference.decision` block, and leave `modelCatalog.discovery` unset; see [task-specific inference metadata](/plugins/manifest/models#task-specific-inference-metadata).
 
-Optional `capabilities` describe provider support. They do not prove readiness or raise Aurotrone's own limits. Omitted limits are not advertised.
+Optional `capabilities` describe provider support. They do not prove readiness or raise Max's own limits. Omitted limits are not advertised.
 
 | Field                                                                       | Accepted value                                                                                                                                           |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -192,7 +192,7 @@ Other malformed or unknown fields are ignored individually.
 
 ## Tool metadata reference
 
-`contracts.tools` declares ownership. `toolMetadata` declares when a tool is available, so Aurotrone can avoid loading the plugin only to have its factory return `null`. Without it, Aurotrone loads the plugin whenever tool policy matches.
+`contracts.tools` declares ownership. `toolMetadata` declares when a tool is available, so Max can avoid loading the plugin only to have its factory return `null`. Without it, Max loads the plugin whenever tool policy matches.
 
 ```json
 {
@@ -238,11 +238,11 @@ Other malformed or unknown fields are ignored individually.
 | `loading`          | `"always"` keeps the schema loaded when [Tool Search](/tools/tool-search#plugin-tools-that-stay-loaded) or Code Mode defers the rest. Default `"deferred"`. Mark only the most-used tools: plugins share one size budget equally, filled in `contracts.tools` order. |
 | `policyOperations` | Extra plugin-local operation IDs of a [grouped feature tool](/plugins/feature-plugins#define-operations-once). Profiles and plugin groups include them; an exact tool-name policy grants only the matching operation.                                                |
 
-For tools from the plugin's `mcpServers`, use the exact name the server advertises as the key. They need no `contracts.tools` entry. In Code Mode they stay in the guest catalog regardless of `loading`. `aurotrone plugins build` preserves these hints.
+For tools from the plugin's `mcpServers`, use the exact name the server advertises as the key. They need no `contracts.tools` entry. In Code Mode they stay in the guest catalog regardless of `loading`. `max plugins build` preserves these hints.
 
 ## activation reference
 
-Use `activation` to tell Aurotrone when to load the plugin. It is planner metadata only and does not replace `register(...)`. Prefer fields that already describe ownership, such as `providers`, `channels`, `commandAliases`, `setup.providers`, `cliBackends`, or `contracts`, and add `activation` only for triggers they cannot express.
+Use `activation` to tell Max when to load the plugin. It is planner metadata only and does not replace `register(...)`. Prefer fields that already describe ownership, such as `providers`, `channels`, `commandAliases`, `setup.providers`, `cliBackends`, or `contracts`, and add `activation` only for triggers they cannot express.
 
 ```json
 {

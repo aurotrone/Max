@@ -162,7 +162,7 @@ function BoardWidgetCellContent(
         refreshFrame: () => props.callbacks?.frameLoadFailed,
         reportContentHeight: (name, height) => props.callbacks?.reportContentHeight(name, height),
         scrollBy: (deltaY) =>
-          host.closest("aurotrone-board-view")?.scrollBy({ top: deltaY, behavior: "auto" }),
+          host.closest("max-board-view")?.scrollBy({ top: deltaY, behavior: "auto" }),
         resolveFrameUrl: () => props.widgetFrameUrl,
         widget: () => props.widget,
       });
@@ -682,7 +682,7 @@ function BoardWidgetCellContent(
 }
 
 export const BoardWidgetCell = defineSolidBridge<BoardWidgetCellProps, BoardWidgetCellMethods>(
-  "aurotrone-board-widget-cell",
+  "max-board-widget-cell",
   BoardWidgetCellContent,
   {
     properties: {

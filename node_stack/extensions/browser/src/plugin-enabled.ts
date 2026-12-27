@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizePluginsConfig,
   resolveEffectiveEnableState,
-} from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/plugin-config-runtime";
 import { loadBrowserConfigForRuntimeRefresh } from "./browser/config-refresh-source.js";
 
-export function resolveBrowserPluginEnableState(cfg: AurotroneConfig) {
+export function resolveBrowserPluginEnableState(cfg: MaxConfig) {
   return resolveEffectiveEnableState({
     id: "browser",
     origin: "bundled",
@@ -25,17 +25,17 @@ export async function describeBrowserControlUnavailable(
       return "browser control disabled: browser.enabled=false. Set browser.enabled=true.";
     }
     const { getPluginRuntimeGatewayRequestScope } =
-      await import("aurotrone/plugin-sdk/plugin-runtime");
+      await import("max/plugin-sdk/plugin-runtime");
     const record = getPluginRuntimeGatewayRequestScope()?.pluginRegistry?.plugins.find(
       (plugin) => plugin.id === "browser",
     );
     if (record?.status === "error") {
       const phase = record.failurePhase ? ` during ${record.failurePhase}` : "";
-      return `browser control disabled: browser plugin failed${phase}: ${record.error ?? "no error detail recorded"}. Run \`aurotrone doctor\` and check the Gateway logs.`;
+      return `browser control disabled: browser plugin failed${phase}: ${record.error ?? "no error detail recorded"}. Run \`max doctor\` and check the Gateway logs.`;
     }
     reason = record?.status === "disabled" ? (record.activationReason ?? record.error) : undefined;
   }
-  const enable = "Run `aurotrone plugins enable browser`.";
+  const enable = "Run `max plugins enable browser`.";
   switch (reason) {
     case "not in allowlist":
       return `browser control disabled: "browser" is not in plugins.allow. Add "browser" to the existing plugins.allow list. ${enable}`;
@@ -46,6 +46,6 @@ export async function describeBrowserControlUnavailable(
     case "disabled in config":
       return `browser control disabled: plugins.entries.browser.enabled=false. ${enable}`;
     default:
-      return `browser control disabled: ${reason ?? "no availability reason was recorded"}. Run \`aurotrone doctor\` and check the Gateway logs.`;
+      return `browser control disabled: ${reason ?? "no availability reason was recorded"}. Run \`max doctor\` and check the Gateway logs.`;
   }
 }

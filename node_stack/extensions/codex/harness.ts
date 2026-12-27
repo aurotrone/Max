@@ -1,16 +1,16 @@
-import { resolveAgentHarnessRouteRejection } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { resolveAgentHarnessRouteRejection } from "max/plugin-sdk/agent-harness-registration";
 import type {
   AgentHarnessV3,
   AgentHarnessCompactParams,
   AgentHarnessNativeCompaction,
   AgentHarnessNativeCompactionParams,
   ContextEngineHostCapability,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CODEX_NATIVE_TOOL_REQUIREMENTS,
   CODEX_TOOL_POLICY_SAFE_DENY_NAMES,
@@ -54,7 +54,7 @@ const loadAccessProgram = createLazyRuntimeModule(
   () => import("./src/app-server/access-program.js"),
 );
 const loadSimpleCompletionRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/simple-completion-runtime"),
+  () => import("max/plugin-sdk/simple-completion-runtime"),
 );
 const loadIsolatedCompletion = createLazyRuntimeModule(
   () => import("./src/app-server/isolated-completion.js"),
@@ -90,14 +90,14 @@ function requireCodexCompactionCapabilities<T extends AgentHarnessCompactParams>
     typeof capabilities.retainSourceAuthority !== "function"
   ) {
     throw new Error(
-      "This host did not provide compaction source authority. Update Aurotrone before compacting this session.",
+      "This host did not provide compaction source authority. Update Max before compacting this session.",
     );
   }
   capabilities.assertActive();
   return { ...params, hostCapabilities: capabilities };
 }
 const SHARED_CODEX_APP_SERVER_CLIENT_DISPOSER = codexBuildSymbol(
-  "aurotrone.codexAppServerClientDisposer",
+  "max.codexAppServerClientDisposer",
 );
 const CODEX_APP_SERVER_CONTEXT_ENGINE_HOST_CAPABILITIES = [
   "bootstrap",
@@ -115,7 +115,7 @@ type CodexAppServerAgentHarnessOptions = {
   providerIds?: Iterable<string>;
   pluginConfig?: unknown;
   resolvePluginConfig?: () => unknown;
-  resolveConfig?: () => AurotroneConfig | undefined;
+  resolveConfig?: () => MaxConfig | undefined;
   runtime?: PluginRuntime;
   bindingStore: CodexAppServerBindingStore;
   sessionCatalogControlFactory?: CodexSessionCatalogControlFactory;
@@ -149,7 +149,7 @@ export function createCodexAppServerAgentHarness(
     (registrationAppServer?.transport ?? "stdio") !== "stdio" ||
     registrationAppServer?.workerHostedCloud === true ||
     Boolean(
-      registrationAppServer?.command?.trim() || process.env.AUROTRONE_CODEX_APP_SERVER_BIN?.trim(),
+      registrationAppServer?.command?.trim() || process.env.MAX_CODEX_APP_SERVER_BIN?.trim(),
     ) ||
     hasManagedCodexAppServerBinary()
       ? { supported: true as const, priority: 100 }
@@ -175,7 +175,7 @@ export function createCodexAppServerAgentHarness(
       >
     | undefined;
   let disposed = false;
-  const resolveAttemptPluginConfig = (config: AurotroneConfig | undefined) =>
+  const resolveAttemptPluginConfig = (config: MaxConfig | undefined) =>
     resolvePluginConfigObject(config, "codex") ??
     options.resolvePluginConfig?.() ??
     options.pluginConfig;
@@ -474,7 +474,7 @@ export function createCodexAppServerAgentHarness(
     },
     runIsolatedCompletionV2: async (params) => {
       const { resolveMergedModelProviderConfig } =
-        await import("aurotrone/plugin-sdk/provider-catalog-shared");
+        await import("max/plugin-sdk/provider-catalog-shared");
       if (
         resolveMergedModelProviderConfig(params.config, params.provider)?.auth === "native-command"
       ) {
@@ -490,7 +490,7 @@ export function createCodexAppServerAgentHarness(
     },
     runIsolatedCompletion: async (params) => {
       const { resolveMergedModelProviderConfig } =
-        await import("aurotrone/plugin-sdk/provider-catalog-shared");
+        await import("max/plugin-sdk/provider-catalog-shared");
       if (
         resolveMergedModelProviderConfig(params.config, params.provider)?.auth === "native-command"
       ) {

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractOriginalFilename } from "aurotrone/plugin-sdk/media-runtime";
-import { createTempHomeEnv, type TempHomeEnv } from "aurotrone/plugin-sdk/test-env";
+import { extractOriginalFilename } from "max/plugin-sdk/media-runtime";
+import { createTempHomeEnv, type TempHomeEnv } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { BROWSER_PROXY_MAX_FILE_BYTES as MAX_FILE_BYTES } from "../browser-proxy-envelope.js";
 import { persistBrowserProxyResultFiles } from "./proxy-files.js";
@@ -18,7 +18,7 @@ describe("persistBrowserProxyResultFiles", () => {
   let tempHome: TempHomeEnv;
 
   beforeEach(async () => {
-    tempHome = await createTempHomeEnv("aurotrone-browser-proxy-files-");
+    tempHome = await createTempHomeEnv("max-browser-proxy-files-");
   });
 
   afterEach(() => tempHome.restore());
@@ -28,7 +28,7 @@ describe("persistBrowserProxyResultFiles", () => {
     await expect(persisting).rejects.toBeInstanceOf(Error);
     await expect(persisting).rejects.toThrow(new Error(message));
     await expect(
-      fs.stat(path.join(tempHome.home, ".aurotrone", "media", "browser")),
+      fs.stat(path.join(tempHome.home, ".max", "media", "browser")),
     ).rejects.toHaveProperty("code", "ENOENT");
   }
 
@@ -41,7 +41,7 @@ describe("persistBrowserProxyResultFiles", () => {
     await persistBrowserProxyResultFiles(result, [file(sourcePath, contents, "application/pdf")]);
 
     const savedPath = result.download.path;
-    expect(path.dirname(savedPath)).toBe(path.join(tempHome.home, ".aurotrone", "media", "browser"));
+    expect(path.dirname(savedPath)).toBe(path.join(tempHome.home, ".max", "media", "browser"));
     expect(extractOriginalFilename(savedPath)).toBe(expectedFilename);
     expect(result.download.suggestedFilename).toBe("website-title.pdf");
     await expect(fs.readFile(savedPath, "utf8")).resolves.toBe(contents);

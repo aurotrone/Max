@@ -1,5 +1,5 @@
-import type { SystemInfoResult } from "@aurotrone/gateway-protocol";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { SystemInfoResult } from "@max/gateway-protocol";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   formatNodeSecurityWarning,
   parseNodeReleaseVersion,
@@ -264,7 +264,7 @@ export class SidebarGatewayHealth {
     const entries: SidebarAttentionItem[] = [];
     const canAsk = canCallGatewayMethod(
       this.sources.gateway.snapshot,
-      "aurotrone.chat",
+      "max.chat",
       "operator.admin",
     );
     const add = (

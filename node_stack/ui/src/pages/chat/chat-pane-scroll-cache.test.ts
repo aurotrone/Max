@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { flush } from "../../test-helpers/solid-settle.ts";
 import { createRefreshChatPane } from "./chat-pane-history.test-support.ts";
@@ -29,7 +29,7 @@ async function mountSession(paneId: string, sessionKey: string) {
   state.chatMessages = Array.from({ length: 12 }, (_, index) => ({
     role: index % 2 ? "assistant" : "user",
     content: `Message ${index}`,
-    __aurotrone: { id: `${sessionKey}:${index}` },
+    __max: { id: `${sessionKey}:${index}` },
   }));
   pane.render();
   const props = expectDefined(pane.chatProps, "pane transcript props");

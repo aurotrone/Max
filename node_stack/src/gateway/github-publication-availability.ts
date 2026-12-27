@@ -22,14 +22,14 @@ import {
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { CapturedSessionEntryReadSource } from "../config/sessions/session-entry-read-source.types.js";
 import type { SessionEntrySnapshotField } from "../config/sessions/session-entry-snapshot-values.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createStaleWhileRevalidateCache } from "../infra/stale-while-revalidate-cache.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { prepareMaxAgentDatabaseRegistrySnapshotRead } from "../state/max-agent-db-registry-listing.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "../state/max-agent-db-resources.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   getSessionRepositoryWorkspaceStore,
   type PreparedRepositoryWorkspace,
@@ -149,7 +149,7 @@ export async function prepareGitHubPublicationSession(
   sessionKey: string,
   options: {
     agentId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     assertCurrent?: () => void;
     target?: AgentRunSessionTarget;
     fields?: readonly (keyof NonNullable<PublicationSessionRead["entry"]>)[];
@@ -205,7 +205,7 @@ export async function prepareGitHubPublicationSession(
     const { path: sourcePath, agentId: sourceAgentId } = source;
     const databaseIdentity = `file:${source.databaseIdentity}`;
     if (isArtifactPreservingStateRead()) {
-      assertSourcePublication = prepareAurotroneAgentDatabaseRegistrySnapshotRead({}, (mutation) =>
+      assertSourcePublication = prepareMaxAgentDatabaseRegistrySnapshotRead({}, (mutation) =>
         mutation.sources.every(
           (registered) =>
             (registered.path !== sourcePath &&
@@ -214,10 +214,10 @@ export async function prepareGitHubPublicationSession(
             (mutation.kind === "upsert" &&
               registered.agentId === sourceAgentId &&
               registered.identity === databaseIdentity &&
-              registered.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION),
+              registered.schemaVersion === MAX_AGENT_SCHEMA_VERSION),
         ),
       ).assertCurrent;
-      releaseSource = registerAurotroneAgentDatabaseReadCandidateResource({
+      releaseSource = registerMaxAgentDatabaseReadCandidateResource({
         path: sourcePath,
         revoke: retire,
         close: async () => retire(),
@@ -308,7 +308,7 @@ export async function readGitHubPublicationWorktreeOwner(
     allowExistingPullRequest?: boolean;
   },
 ) {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const session = await prepareGitHubPublicationSession(params.sessionKey, {
     agentId: params.agentId,
     assertCurrent: () => context.admission.assertCurrent(),
@@ -360,7 +360,7 @@ export async function prepareGitHubPublicationWorkspaceOwner(
     allowExistingPullRequest?: boolean;
   } = {},
 ) {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const assertCurrent = () => {
     context.admission.assertCurrent();
     options.assertCurrent?.();
@@ -538,7 +538,7 @@ export async function qualifyGitHubPublicationSource(
     return requirePublicationSessionOwner(session, readSession(), true);
   };
   try {
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const initial = checkSession();
     context.admission.assertCurrent();
     if (initial.entry.archivedAt !== undefined) {

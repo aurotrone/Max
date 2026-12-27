@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   GATEWAY_CLIENT_IDS,
@@ -99,7 +99,7 @@ function createClient() {
           rpcSetVersion: WORKER_RPC_SET_VERSION,
           handshake: {
             bundleHash: "a".repeat(64),
-            aurotroneVersion: "test",
+            maxVersion: "test",
             protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
           },
           sessionId: "session-1",

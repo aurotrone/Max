@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import OpenAI from "openai";
 import { expect, it } from "vitest";
 import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import type { GatewayClient } from "../src/gateway/client.js";
 import { redactSecrets } from "../src/logging/redact.js";
 import { acquireGatewayTestClient } from "./helpers/gateway-client.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 type Completion = {
   status: string;
@@ -20,30 +20,30 @@ type Completion = {
   };
 };
 
-it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_AGENTS_API !== "1")(
+it.skipIf(!isLiveTestEnabled() || process.env.MAX_LIVE_AGENTS_API !== "1")(
   "continues, transfers files, restarts, stops and resets a hosted Agents API session",
   async (ctx) => {
     const apiKey = process.env.OPENAI_API_KEY;
-    const model = process.env.AUROTRONE_LIVE_AGENTS_API_MODEL?.trim();
+    const model = process.env.MAX_LIVE_AGENTS_API_MODEL?.trim();
     if (!apiKey || !model) {
-      ctx.skip("Set OPENAI_API_KEY and AUROTRONE_LIVE_AGENTS_API_MODEL for hosted Agents API proof");
+      ctx.skip("Set OPENAI_API_KEY and MAX_LIVE_AGENTS_API_MODEL for hosted Agents API proof");
       return;
     }
     const sdk = new OpenAI({ apiKey, baseURL: null, maxRetries: 0, timeout: 60_000 });
     const profile = "agentsapi-live-" + randomUUID();
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
-      entrypoint: ["aurotrone.mjs", "--profile", profile],
+      entrypoint: ["max.mjs", "--profile", profile],
       state: { layout: "split" },
       env: {
         OPENAI_API_KEY: apiKey,
         OPENAI_BASE_URL: undefined,
         OPENAI_API_BASE: undefined,
-        AUROTRONE_AGENT_RUNTIME: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_AGENT_RUNTIME: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
       },
       startTimeoutMs: 120_000,
       stopTimeoutMs: 30_000,
@@ -268,7 +268,7 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_AGENTS_API !== "1")
       failures.push(error);
     }
     try {
-      const databasePath = path.join(instance.stateDir, "state/aurotrone.sqlite");
+      const databasePath = path.join(instance.stateDir, "state/max.sqlite");
       try {
         const database = new DatabaseSync(databasePath, { readOnly: true });
         try {

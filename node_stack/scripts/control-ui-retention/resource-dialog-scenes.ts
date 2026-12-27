@@ -22,7 +22,7 @@ import { baseScenario, type Scene } from "../control-ui-parity/scenarios.ts";
 const chat = {
   route: "chat",
   path: `/chat?session=${sessionKey}`,
-  ready: "aurotrone-chat-pane",
+  ready: "max-chat-pane",
 } as const;
 const models = {
   route: "model-providers",
@@ -117,7 +117,7 @@ export const resourceDialogScenes: Scene[] = [
       await page.context().grantPermissions(["camera"]);
       await page.getByRole("button", { name: "Add attachment", exact: true }).click();
       await page.getByRole("menuitem", { name: "Take photo", exact: true }).click();
-      const camera = page.locator("aurotrone-chat-camera-capture");
+      const camera = page.locator("max-chat-camera-capture");
       const capture = camera.getByRole("button", { name: "Capture", exact: true });
       await expect.poll(() => capture.isEnabled()).toBe(true);
       const firstStream = await camera
@@ -228,10 +228,10 @@ export const resourceDialogScenes: Scene[] = [
         .getByRole("button", { name: "Actions for Review release notes", exact: true })
         .click();
       await page
-        .locator("aurotrone-chat-header-session-menu")
+        .locator("max-chat-header-session-menu")
         .getByText("Move to cloud…", { exact: true })
         .click();
-      await page.locator('aurotrone-modal-dialog [data-value="device:runner"]').waitFor();
+      await page.locator('max-modal-dialog [data-value="device:runner"]').waitFor();
     },
   },
   {
@@ -269,7 +269,7 @@ export const resourceDialogScenes: Scene[] = [
         .locator(".agent-file-actions")
         .getByRole("button", { name: "Preview", exact: true })
         .click();
-      await page.locator("aurotrone-modal-dialog .md-preview-dialog__reader").waitFor();
+      await page.locator("max-modal-dialog .md-preview-dialog__reader").waitFor();
       await page.locator(".md-preview-expand-btn").click();
       await page.locator(".md-preview-dialog__panel.fullscreen").waitFor();
     },
@@ -316,7 +316,7 @@ export const resourceDialogScenes: Scene[] = [
   {
     route: "plugin-settings",
     path: "/settings/plugins/workboard?view=settings",
-    ready: "aurotrone-plugin-settings-editor",
+    ready: "max-plugin-settings-editor",
     id: "dialog-plugin-credential",
     label: "Plugin secret reference editor",
     scenario: {
@@ -413,7 +413,7 @@ export const resourceDialogScenes: Scene[] = [
       },
     },
     prepare: async (page) => {
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       await pane.getByRole("button", { name: "Add attachment", exact: true }).click();
       const menu = pane.locator(".agent-chat__capability-menu");
       await menu.getByRole("menuitem", { name: "Skills", exact: true }).click();

@@ -1,9 +1,9 @@
 import { afterEach, vi } from "vitest";
 
 const DEBUG_PROXY_ENV_KEYS = [
-  "AUROTRONE_DEBUG_PROXY_ENABLED",
-  "AUROTRONE_DEBUG_PROXY_SESSION_ID",
-  "AUROTRONE_STATE_DIR",
+  "MAX_DEBUG_PROXY_ENABLED",
+  "MAX_DEBUG_PROXY_SESSION_ID",
+  "MAX_STATE_DIR",
 ] as const;
 
 type DebugProxyEnvKey = (typeof DEBUG_PROXY_ENV_KEYS)[number];
@@ -33,15 +33,15 @@ export function installDebugProxyTestResetHooks() {
 
   afterEach(async () => {
     const { closeDebugProxyCaptureStore, finalizeDebugProxyCaptureAsync } =
-      await import("aurotrone/plugin-sdk/proxy-capture");
-    const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
-      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
+      await import("max/plugin-sdk/proxy-capture");
+    const { closeMaxStateDatabaseAsync, closeMaxStateDatabaseForTest } =
+      await import("max/plugin-sdk/sqlite-runtime-testing");
     const errors: unknown[] = [];
     for (const cleanup of [
       finalizeDebugProxyCaptureAsync,
       closeDebugProxyCaptureStore,
-      closeAurotroneStateDatabaseAsync,
-      closeAurotroneStateDatabaseForTest,
+      closeMaxStateDatabaseAsync,
+      closeMaxStateDatabaseForTest,
     ]) {
       try {
         await cleanup();

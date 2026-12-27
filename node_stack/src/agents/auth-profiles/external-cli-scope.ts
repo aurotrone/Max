@@ -1,10 +1,10 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../../config/model-input.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { listAgentEntries } from "../agent-scope-config.js";
 
 export type ExternalCliAuthScope = {
@@ -70,7 +70,7 @@ function addExternalCliRuntimeScopeFromModelMap(
 }
 
 export function resolveExternalCliAuthScopeFromConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): ExternalCliAuthScope | undefined {
   const providerIds = new Set<string>();
   const profileIds = new Set<string>();

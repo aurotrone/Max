@@ -1,5 +1,5 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { isGatewayProtocolResponseError } from "../../../packages/gateway-client/src/protocol-request.js";
 import {
   classifyGatewayConnectFailure,
@@ -7,7 +7,7 @@ import {
   readConnectErrorDetailCode,
 } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import type { HelloOk } from "../../../packages/gateway-protocol/src/schema/frames.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { resolveGatewayProbeTarget } from "../../gateway/probe-target.js";
 import type { GatewayProbeAuthSummary, GatewayProbeServerSummary } from "../../gateway/probe.js";
 import { isGatewayTransportError } from "../../gateway/transport-error.js";
@@ -111,7 +111,7 @@ export async function probeGatewayStatus(opts: {
   localPortOverride?: number;
   token?: string;
   password?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   tlsFingerprint?: string;
   timeoutMs: number;
   signal?: AbortSignal;
@@ -187,12 +187,12 @@ export async function probeGatewayStatus(opts: {
           configuredRemote:
             !opts.urlOverride &&
             opts.localPortOverride === undefined &&
-            opts.url !== process.env.AUROTRONE_GATEWAY_URL?.trim() &&
+            opts.url !== process.env.MAX_GATEWAY_URL?.trim() &&
             resolveGatewayProbeTarget(opts.config ?? {}).mode === "remote",
           ...(opts.urlOverride ||
           (opts.localPortOverride === undefined &&
             (resolveGatewayProbeTarget(opts.config ?? {}).mode === "remote" ||
-              opts.url === process.env.AUROTRONE_GATEWAY_URL?.trim()))
+              opts.url === process.env.MAX_GATEWAY_URL?.trim()))
             ? { originScopedDeviceAuth: true }
             : {}),
           ...(opts.config ? { config: opts.config } : {}),

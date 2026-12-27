@@ -1,14 +1,14 @@
 import type { Command } from "commander";
-import { inheritOptionFromParent } from "aurotrone/plugin-sdk/cli-runtime";
-import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { inheritOptionFromParent } from "max/plugin-sdk/cli-runtime";
+import { parseStrictFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import {
   filterStringRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   parseBooleanValue,
   readNonBlankString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { registerBrowserResizeCommand } from "./browser-cli-resize.js";
 import {
   BROWSER_TAB_REFERENCE_HELP,

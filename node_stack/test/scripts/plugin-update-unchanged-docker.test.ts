@@ -5,8 +5,8 @@ import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { loadInstalledPluginIndex } from "../../src/plugins/installed-plugin-index.js";
 import { createInstalledPluginOwnershipResolver } from "../../src/plugins/installed-plugin-package-ownership.js";
-import { closeAurotroneStateDatabaseByPath } from "../../src/state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPath } from "../../src/state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../src/state/max-state-db.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const CORRUPT_UPDATE_DOCKER_SCRIPT = "scripts/e2e/update-corrupt-plugin-docker.sh";
@@ -17,20 +17,20 @@ const PLUGIN_INDEX_MODULE_URL = pathToFileURL(
 ).href;
 
 function seedInstallState(root: string, initialized: boolean) {
-  const stateDir = path.join(root, ".aurotrone");
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const stateDir = path.join(root, ".max");
+  const configPath = path.join(stateDir, "max.json");
   const env = {
     ...process.env,
     HOME: root,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_VERSION: "2026.8.1",
+    MAX_CONFIG_PATH: configPath,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_VERSION: "2026.8.1",
     VITEST: "true",
   };
   if (initialized) {
-    const database = openAurotroneStateDatabase({ env });
-    closeAurotroneStateDatabaseByPath(database.path);
+    const database = openMaxStateDatabase({ env });
+    closeMaxStateDatabaseByPath(database.path);
   }
   execFileSync("node", [PLUGIN_UPDATE_PROBE_SCRIPT, "seed"], {
     encoding: "utf8",
@@ -41,7 +41,7 @@ function seedInstallState(root: string, initialized: boolean) {
 }
 
 function runPolicyProbe(allow: unknown, codexEnabled = false) {
-  const root = tempDirs.make("aurotrone-plugin-update-probe-");
+  const root = tempDirs.make("max-plugin-update-probe-");
   const payloadPath = path.join(root, "payload.json");
   writeFileSync(
     payloadPath,
@@ -63,7 +63,7 @@ function runProbeFileStatus(command: string, filePath: string, ...args: string[]
 }
 
 function runCorruptUpdateDockerBaseline(env: Record<string, string>) {
-  const root = tempDirs.make("aurotrone-corrupt-update-docker-");
+  const root = tempDirs.make("max-corrupt-update-docker-");
   const binDir = path.join(root, "bin");
   const dockerArgsPath = path.join(root, "docker-args");
   const packagePath = path.join(root, "candidate.tgz");
@@ -84,8 +84,8 @@ fi
     env: {
       ...process.env,
       DOCKER_ARGS_PATH: dockerArgsPath,
-      AUROTRONE_CURRENT_PACKAGE_TGZ: packagePath,
-      AUROTRONE_SKIP_DOCKER_BUILD: "1",
+      MAX_CURRENT_PACKAGE_TGZ: packagePath,
+      MAX_SKIP_DOCKER_BUILD: "1",
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
       ...env,
     },
@@ -94,7 +94,7 @@ fi
   return {
     baseline: dockerArgs
       .split("\n")
-      .find((entry) => entry.startsWith("AUROTRONE_UPDATE_CORRUPT_PLUGIN_BASELINE=")),
+      .find((entry) => entry.startsWith("MAX_UPDATE_CORRUPT_PLUGIN_BASELINE=")),
     result,
   };
 }
@@ -102,7 +102,7 @@ fi
 it.each([false, true])(
   "preserves plugin ownership with initialized state=%s",
   async (initialized) => {
-    const root = tempDirs.make("aurotrone-plugin-update-seed-");
+    const root = tempDirs.make("max-plugin-update-seed-");
     const { configPath, env, stateDir } = seedInstallState(root, initialized);
     const config = JSON.parse(readFileSync(configPath, "utf8")) as {
       plugins?: Record<string, unknown>;
@@ -121,7 +121,7 @@ it.each([false, true])(
     const persisted = readPluginInstallIndex({ configPath, stateDir });
 
     if (!initialized) {
-      expect(() => openAurotroneStateDatabase({ env })).toThrow(
+      expect(() => openMaxStateDatabase({ env })).toThrow(
         "Unrecognized native bootstrap database",
       );
       expect(readPluginInstallIndex({ configPath, stateDir })).toEqual(persisted);
@@ -129,8 +129,8 @@ it.each([false, true])(
       return;
     }
 
-    const database = openAurotroneStateDatabase({ env });
-    closeAurotroneStateDatabaseByPath(database.path);
+    const database = openMaxStateDatabase({ env });
+    closeMaxStateDatabaseByPath(database.path);
     const liveIndex = loadInstalledPluginIndex({ config, env, stateDir });
     expect(
       createInstalledPluginOwnershipResolver(liveIndex, env).resolvePackage("lossless-auro"),
@@ -155,7 +155,7 @@ it.each([
     "Unexpected npm download/reinstall path",
   ],
 ])("assert-output %s", (_name, prefix, suffix, error) => {
-  const root = tempDirs.make("aurotrone-plugin-update-probe-");
+  const root = tempDirs.make("max-plugin-update-probe-");
   const logPath = path.join(root, "plugin-update-output.log");
   writeFileSync(logPath, `${prefix}\n${"filler line\n".repeat(12 * 1024)}${suffix}`, "utf8");
 
@@ -173,8 +173,8 @@ it.each([
 
 it("keeps a historical override out of the same-schema repair lane", () => {
   const result = runCorruptUpdateDockerBaseline({
-    AUROTRONE_UPDATE_CORRUPT_PLUGIN_BASELINE: "aurotrone@2026.9.2",
-    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.9.2",
+    MAX_UPDATE_CORRUPT_PLUGIN_BASELINE: "max@2026.9.2",
+    MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "max@2026.9.2",
   });
   expect(result.result.status, result.result.stderr).toBe(0);
   expect(result.baseline).toBeUndefined();

@@ -32,9 +32,9 @@ type ModalDialogMethods = {
   getOverlayContainer(): HTMLElement | null;
 };
 
-export type AurotroneModalDialog = SolidBridgeElement<ModalDialogProperties, ModalDialogMethods>;
+export type MaxModalDialog = SolidBridgeElement<ModalDialogProperties, ModalDialogMethods>;
 
-type ModalDialogAttributes = SolidJSX.HTMLAttributes<AurotroneModalDialog> & {
+type ModalDialogAttributes = SolidJSX.HTMLAttributes<MaxModalDialog> & {
   label: string;
   manual?: boolean;
   "native-browser-backdrop"?: boolean;
@@ -47,7 +47,7 @@ type ModalDialogAttributes = SolidJSX.HTMLAttributes<AurotroneModalDialog> & {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-modal-dialog": ModalDialogAttributes;
+      "max-modal-dialog": ModalDialogAttributes;
     }
   }
 }
@@ -56,8 +56,8 @@ type ModalState = {
   policy?: ModalPolicy;
   returnTarget?: { value: HTMLElement | null };
 };
-const states = new WeakMap<AurotroneModalDialog, ModalState>();
-function stateFor(host: AurotroneModalDialog): ModalState {
+const states = new WeakMap<MaxModalDialog, ModalState>();
+function stateFor(host: MaxModalDialog): ModalState {
   let state = states.get(host);
   if (!state) {
     state = {};
@@ -78,12 +78,12 @@ function setModalLayer(host: HTMLElement, open: boolean) {
   }
   if (wasOpen !== layers.size > 0) {
     doc.defaultView?.dispatchEvent(
-      new CustomEvent("aurotrone:native-modal-state", { detail: { open: layers.size > 0 } }),
+      new CustomEvent("max:native-modal-state", { detail: { open: layers.size > 0 } }),
     );
   }
 }
 
-function acquirePresentation(host: AurotroneModalDialog): () => void {
+function acquirePresentation(host: MaxModalDialog): () => void {
   const doc = host.ownerDocument;
   const releaseScrollLockStyles = retainShadowStyles(doc, [modalScrollLockStyles]);
   let locks = scrollLocks.get(doc);
@@ -111,7 +111,7 @@ function acquirePresentation(host: AurotroneModalDialog): () => void {
 
 function restoreFocus(target: HTMLElement) {
   focusProgrammatically(target, { preventScroll: true });
-  target.dispatchEvent(new Event("aurotrone:restore-focus"));
+  target.dispatchEvent(new Event("max:restore-focus"));
 }
 
 function isInert(target: Element): boolean {
@@ -137,7 +137,7 @@ type ModalPolicy = {
   disconnect(): void;
 };
 
-function createModalPolicy(host: AurotroneModalDialog): ModalPolicy {
+function createModalPolicy(host: MaxModalDialog): ModalPolicy {
   let dialog!: HTMLDialogElement;
   let mounted = false;
   let disposed = false;
@@ -496,7 +496,7 @@ function createModalPolicy(host: AurotroneModalDialog): ModalPolicy {
 }
 
 export const ModalDialog = defineSolidBridge<ModalDialogProperties, ModalDialogMethods>(
-  "aurotrone-modal-dialog",
+  "max-modal-dialog",
   (props, host) => {
     const policy = createModalPolicy(host);
     return (
@@ -570,10 +570,10 @@ export const ModalDialog = defineSolidBridge<ModalDialogProperties, ModalDialogM
   },
 );
 
-export const AurotroneModalDialog = ModalDialog.Element;
+export const MaxModalDialog = ModalDialog.Element;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-modal-dialog": AurotroneModalDialog;
+    "max-modal-dialog": MaxModalDialog;
   }
 }

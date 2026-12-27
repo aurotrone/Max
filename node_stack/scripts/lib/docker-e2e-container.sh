@@ -64,7 +64,7 @@ docker_e2e_docker_cmd() {
 }
 
 docker_e2e_docker_run_cmd() {
-  docker_e2e_docker_with_timeout "${DOCKER_COMMAND_TIMEOUT:-${AUROTRONE_DOCKER_E2E_RUN_TIMEOUT:-3600s}}" "$@"
+  docker_e2e_docker_with_timeout "${DOCKER_COMMAND_TIMEOUT:-${MAX_DOCKER_E2E_RUN_TIMEOUT:-3600s}}" "$@"
 }
 
 docker_e2e_docker_with_timeout() {
@@ -116,7 +116,7 @@ docker_e2e_settle_container_cidfile() {
 }
 
 docker_e2e_resource_limits_disabled() {
-  case "${AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS:-}" in
+  case "${MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS:-}" in
     1 | true | TRUE | yes | YES | on | ON)
       return 0
       ;;
@@ -134,7 +134,7 @@ docker_e2e_resource_value_disabled() {
 }
 
 docker_e2e_detect_available_cpus() {
-  local available="${1:-${AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS:-}}"
+  local available="${1:-${MAX_DOCKER_E2E_AVAILABLE_CPUS:-}}"
   if [ -n "$available" ]; then
     printf '%s\n' "$available"
     return 0
@@ -183,7 +183,7 @@ docker_e2e_run_arg_present() {
 
 docker_e2e_resolve_pids_limit() {
   local pids_limit="$1"
-  local env_name="${2:-AUROTRONE_DOCKER_E2E_PIDS_LIMIT}"
+  local env_name="${2:-MAX_DOCKER_E2E_PIDS_LIMIT}"
   if [[ ! "$pids_limit" =~ ^[0-9]+$ ]] || (( 10#$pids_limit < 1 )); then
     echo "invalid $env_name: $pids_limit" >&2
     return 2
@@ -198,9 +198,9 @@ docker_e2e_docker_run_resource_args() {
     return 0
   fi
 
-  local memory="${AUROTRONE_DOCKER_E2E_MEMORY:-8g}"
-  local cpus="${AUROTRONE_DOCKER_E2E_CPUS:-16}"
-  local pids_limit="${AUROTRONE_DOCKER_E2E_PIDS_LIMIT:-2048}"
+  local memory="${MAX_DOCKER_E2E_MEMORY:-8g}"
+  local cpus="${MAX_DOCKER_E2E_CPUS:-16}"
+  local pids_limit="${MAX_DOCKER_E2E_PIDS_LIMIT:-2048}"
 
   if ! docker_e2e_resource_value_disabled "$memory" && ! docker_e2e_run_arg_present --memory "$@"; then
     DOCKER_E2E_RUN_RESOURCE_ARGS+=(--memory "$memory")
@@ -248,10 +248,10 @@ docker_e2e_run_env_present() {
 
 
 docker_e2e_append_update_check_suppression() {
-  if docker_e2e_run_env_present AUROTRONE_NO_AUTO_UPDATE "$@"; then
+  if docker_e2e_run_env_present MAX_NO_AUTO_UPDATE "$@"; then
     return 0
   fi
-  DOCKER_E2E_RUN_RESOURCE_ARGS+=(-e AUROTRONE_NO_AUTO_UPDATE=1)
+  DOCKER_E2E_RUN_RESOURCE_ARGS+=(-e MAX_NO_AUTO_UPDATE=1)
 }
 
 docker_e2e_container_running() {
@@ -269,7 +269,7 @@ docker_e2e_wait_for_proof() {
   local container_name="$1"
   local attempts="$2"
   for _ in $(seq 1 "$attempts"); do
-    if docker exec "$container_name" test -f /tmp/aurotrone-proof-ready; then
+    if docker exec "$container_name" test -f /tmp/max-proof-ready; then
       return 0
     fi
     if [ "$(docker inspect --format '{{.State.Running}}' "$container_name")" != "true" ]; then

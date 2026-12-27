@@ -64,8 +64,8 @@ const extensions = { test: { root, dir: path.join(root, "extensions"), include: 
 const original = [
   '// Preserve candidate bytes, including CRLF.\\r\\nexport const nativeFiles = ' + JSON.stringify([excluded[1]]) + ';\\r\\nexport default ' + JSON.stringify(plugins) + ';\\r\\n',
   'import fs from "node:fs";\\nconst config = ' + JSON.stringify(extensions) + ';\\n' +
-    'if (process.env.AUROTRONE_VITEST_INCLUDE_FILE) {\\n' +
-    '  config.test.include = JSON.parse(fs.readFileSync(process.env.AUROTRONE_VITEST_INCLUDE_FILE, "utf8"))\\n' +
+    'if (process.env.MAX_VITEST_INCLUDE_FILE) {\\n' +
+    '  config.test.include = JSON.parse(fs.readFileSync(process.env.MAX_VITEST_INCLUDE_FILE, "utf8"))\\n' +
     '    .map(pattern => pattern.slice("extensions/".length));\\n}\\nexport default config;\\n',
 ].map(source => Buffer.from(source));
 if (!mode) {
@@ -124,14 +124,14 @@ assert.deepEqual(await discover(configs[1]), [excluded[2], extensionOutsideSelec
 await validateTestExclusions({ paths: excluded, configs, cwd: root });
 
 const selectedExtension = [{ config: configs[1], includePatterns: [excluded[2]] }];
-const inheritedIncludeFile = process.env.AUROTRONE_VITEST_INCLUDE_FILE;
+const inheritedIncludeFile = process.env.MAX_VITEST_INCLUDE_FILE;
 await validateTestExclusions({ paths: [excluded[2]], configs: selectedExtension, cwd: root });
 const rejectsExclusion = (file, selectedConfigs = configs) => assert.rejects(
   () => validateTestExclusions({ paths: [file], configs: selectedConfigs, cwd: root }),
   error => error instanceof Error && error.message.includes(file),
 );
 await rejectsExclusion(extensionOutsideSelection, selectedExtension);
-assert.equal(process.env.AUROTRONE_VITEST_INCLUDE_FILE, inheritedIncludeFile);
+assert.equal(process.env.MAX_VITEST_INCLUDE_FILE, inheritedIncludeFile);
 
 for (const invalid of ["src/plugins/missing.test.ts", outsideSelection]) {
   await rejectsExclusion(invalid);
@@ -210,7 +210,7 @@ console.log("exact exclusions and restoration verified");
     );
     const result = await runNodeScript(
       probe,
-      { ...process.env, NODE_OPTIONS: "", NODE_PATH: "", AUROTRONE_VITEST_INCLUDE_FILE: "" },
+      { ...process.env, NODE_OPTIONS: "", NODE_PATH: "", MAX_VITEST_INCLUDE_FILE: "" },
       DEFAULT_VITEST_TEST_TIMEOUT_MS,
       { cwd: root, requireProcessTreeExit: process.platform !== "win32" },
     );

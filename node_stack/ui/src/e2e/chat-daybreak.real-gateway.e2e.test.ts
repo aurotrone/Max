@@ -5,16 +5,16 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { zstdDecompressSync } from "node:zlib";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.js";
 import type { ModelCatalogResult, SessionsListResult } from "../api/types.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -27,7 +27,7 @@ import { rasterizeProofAnnotations } from "../test-helpers/proof-annotations.ts"
 import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-let owner: AurotroneTestInstance;
+let owner: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const call = <T = unknown>(method: string, params: Record<string, unknown>) =>
   client.request<T>(method, params);
@@ -40,7 +40,7 @@ const unentitledKey = "sk-synthetic-unentitled-fixture";
 const held = new Map<number, ServerResponse>();
 let holdNext = false;
 let inferenceRequests = 0;
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const proof: Record<string, unknown> = {
   externalIO: "synthetic authenticated catalog and Responses fixture",
   productionEntitlement: false,
@@ -163,13 +163,13 @@ const localDispatcher = new undici.Agent();
 globalThis.fetch = (input, init) => { const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url); if (url.hostname === "chatgpt.com" || url.hostname === "api.openai.com") { const local = "http://127.0.0.1:PORT" + url.pathname + url.search; const { dispatcher, ...localInit } = init ?? {}; return original(typeof input === "string" || input instanceof URL ? local : new Request(local, input), { ...localInit, dispatcher: localDispatcher }); } if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return original(input, { ...init, dispatcher: localDispatcher }); throw new Error("External network forbidden in Daybreak fixture: " + url.hostname); };
 // Cover native dispatcher fetch as well as global fetch; no provider I/O leaves the fixture.
 globalThis.fetch.mock = {};
-globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalThis.fetch };
+globalThis.__MAX_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalThis.fetch };
 `.replace("PORT", String(provider.claim.port)),
     );
     const gatePlugin = path.join(dir, "preparation-gate");
     await mkdir(gatePlugin);
     await writeFile(
-      path.join(gatePlugin, "aurotrone.plugin.json"),
+      path.join(gatePlugin, "max.plugin.json"),
       JSON.stringify({
         id: "daybreak-proof-gate",
         activation: { onStartup: true },
@@ -182,7 +182,7 @@ globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalTh
         name: "daybreak-proof-gate",
         version: "0.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       }),
     );
     await writeFile(
@@ -197,11 +197,11 @@ globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalTh
       });
     } };`,
     );
-    owner = await createAurotroneTestInstance({
+    owner = await createMaxTestInstance({
       name: "daybreak-real-gateway",
       entrypoint: ["dist/index.js"],
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         VITEST: undefined,
         NODE_OPTIONS: (process.env.NODE_OPTIONS ?? "") + " --require=" + preload,
       },
@@ -223,7 +223,7 @@ globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalTh
             utilityModel: "",
             models: {
               "openai/gpt-6.1-sol": {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse" },
               },
             },
@@ -922,7 +922,7 @@ suite.define(() => {
         await picker.locator("summary").click();
         const before = receipts.length;
         const notice = page.getByText(
-          "This model doesn’t support the previous access level. Aurotrone switched to standard.",
+          "This model doesn’t support the previous access level. Max switched to standard.",
           { exact: true },
         );
         const previousNotices = await notice.count();

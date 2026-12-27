@@ -3,7 +3,7 @@ import {
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { omitNullRequestHeaders } from "../../packages/llm-core/src/utils/request-headers.js";
 import { recordObservedProviderAuthResolution } from "../agents/model-auth-failure-provenance.js";
 import type {
@@ -103,7 +103,7 @@ export type ProviderOperationDeadline = {
 };
 
 type ProviderOperationClock = { epochAtMs: number; monotonicAtMs: number };
-const providerOperationClocksKey = Symbol.for("aurotrone.providerOperationDeadlineClocks");
+const providerOperationClocksKey = Symbol.for("max.providerOperationDeadlineClocks");
 let providerOperationClocks: WeakMap<ProviderOperationDeadline, ProviderOperationClock> | undefined;
 
 function resolveProviderOperationClocks() {

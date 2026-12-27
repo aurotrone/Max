@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeBaseConfigSchemaResponse } from "./schema-base.js";
 import { MarkdownConfigSchema } from "./zod-schema.core.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 import { GroupChatSchema } from "./zod-schema.messages.js";
 
 describe("config schema regressions", () => {
@@ -14,33 +14,33 @@ describe("config schema regressions", () => {
   });
 
   it("accepts string-array media provider options", () => {
-    const providerOptions = { deepgram: { keyterm: ["Aurotrone", "Deepgram"] } };
+    const providerOptions = { deepgram: { keyterm: ["Max", "Deepgram"] } };
     const media = {
       audio: { providerOptions },
       models: [{ provider: "deepgram", model: "nova-3", providerOptions }],
     };
 
-    expect(AurotroneSchema.parse({ tools: { media } }).tools?.media).toEqual(media);
+    expect(MaxSchema.parse({ tools: { media } }).tools?.media).toEqual(media);
   });
 
   it("rejects invalid cron.sessionRetention durations", () => {
-    expect(() => AurotroneSchema.parse({ cron: { sessionRetention: "abc" } })).toThrow(
+    expect(() => MaxSchema.parse({ cron: { sessionRetention: "abc" } })).toThrow(
       /sessionRetention|duration/i,
     );
   });
 
   it("round-trips desktop host config and rejects unsafe or unknown fields", () => {
     const host = { enabled: true, managed: true, port: 5901, passwordFile: "/run/vnc/passwd" };
-    expect(AurotroneSchema.parse({ desktop: { host } }).desktop).toStrictEqual({ host });
+    expect(MaxSchema.parse({ desktop: { host } }).desktop).toStrictEqual({ host });
     expect(
-      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, port: 0 } } }).success,
+      MaxSchema.safeParse({ desktop: { host: { enabled: true, port: 0 } } }).success,
     ).toBe(false);
     expect(
-      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, passwordFile: "relative" } } })
+      MaxSchema.safeParse({ desktop: { host: { enabled: true, passwordFile: "relative" } } })
         .success,
     ).toBe(false);
     expect(
-      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, manageServer: true } } })
+      MaxSchema.safeParse({ desktop: { host: { enabled: true, manageServer: true } } })
         .success,
     ).toBe(false);
   });
@@ -48,7 +48,7 @@ describe("config schema regressions", () => {
   it("round-trips the Templates Labs visibility setting", () => {
     for (const templates of [true, false]) {
       expect(
-        AurotroneSchema.parse({ gateway: { controlUi: { experimental: { templates } } } }).gateway
+        MaxSchema.parse({ gateway: { controlUi: { experimental: { templates } } } }).gateway
           ?.controlUi?.experimental?.templates,
       ).toBe(templates);
     }

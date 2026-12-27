@@ -1,4 +1,4 @@
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { createSignal } from "solid-js";
 import type { GatewayBrowserClient, GatewayHelloOk } from "../../api/gateway.ts";
 import { createShellConfigFixture } from "../../app/app-host.test-support.ts";
@@ -59,7 +59,7 @@ export function createPage(
     hello,
     snapshot,
     setProps,
-    page: view.container.querySelector("aurotrone-plugin-page")!,
+    page: view.container.querySelector("max-plugin-page")!,
     notify: () => {
       publish(snapshot);
       flush();

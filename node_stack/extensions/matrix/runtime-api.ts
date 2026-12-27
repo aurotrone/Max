@@ -1,4 +1,4 @@
-import { chunkTextForOutbound as chunkTextForOutboundSdk } from "aurotrone/plugin-sdk/text-chunking";
+import { chunkTextForOutbound as chunkTextForOutboundSdk } from "max/plugin-sdk/text-chunking";
 
 export {
   type MatrixResolvedStringField,
@@ -37,7 +37,7 @@ export {
   ssrfPolicyFromDangerouslyAllowPrivateNetwork,
   type LookupFn,
   type SsrFPolicy,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 export {
   setMatrixThreadBindingIdleTimeoutBySessionKey,
   setMatrixThreadBindingIdleTimeoutBySessionKeyAsync,
@@ -45,16 +45,16 @@ export {
   setMatrixThreadBindingMaxAgeBySessionKeyAsync,
 } from "./src/matrix/thread-bindings-shared.js";
 export { setMatrixRuntime } from "./src/runtime.js";
-export { writeJsonFileAtomically } from "aurotrone/plugin-sdk/json-store";
+export { writeJsonFileAtomically } from "max/plugin-sdk/json-store";
 export type {
   ChannelDirectoryEntry,
   ChannelMessageActionContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-export { formatZonedTimestamp } from "aurotrone/plugin-sdk/time-runtime";
-export type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
-export type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-export type { WizardPrompter } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/channel-contract";
+export type { MaxConfig } from "max/plugin-sdk/config-contracts";
+export { formatZonedTimestamp } from "max/plugin-sdk/time-runtime";
+export type { PluginRuntime, RuntimeLogger } from "max/plugin-sdk/plugin-runtime";
+export type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+export type { WizardPrompter } from "max/plugin-sdk/setup";
 
 export function chunkTextForOutbound(text: string, limit: number): string[] {
   if (text.length === 0 || limit <= 0) {

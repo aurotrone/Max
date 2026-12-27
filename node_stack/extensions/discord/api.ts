@@ -37,7 +37,7 @@ export {
   normalizeDiscordMessagingTarget,
   normalizeDiscordOutboundTarget,
 } from "./src/normalize.js";
-export { resolveOpenProviderRuntimeGroupPolicy as resolveDiscordRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
+export { resolveOpenProviderRuntimeGroupPolicy as resolveDiscordRuntimeGroupPolicy } from "max/plugin-sdk/runtime-group-policy";
 export { collectDiscordStatusIssues } from "./src/status-issues.js";
 
 export {
@@ -124,7 +124,7 @@ export {
 } from "./src/monitor/timeouts.js";
 
 /**
- * @deprecated Shipped `@aurotrone/discord/api` compatibility only. Use native
+ * @deprecated Shipped `@max/discord/api` compatibility only. Use native
  * `AbortSignal.any` after filtering optional signals. Removal with the next
  * plugin-SDK major.
  */

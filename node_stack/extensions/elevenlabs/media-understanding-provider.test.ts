@@ -1,9 +1,9 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   capturePluginRegistration,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

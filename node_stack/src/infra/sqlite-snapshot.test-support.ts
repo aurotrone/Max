@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { syncDirectory } from "@aurotrone/fs-safe/durability";
+import { syncDirectory } from "@max/fs-safe/durability";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { createPrivateSqliteDirectory } from "./sqlite-private-directory.js";
 import { createVerifiedSqliteSnapshot } from "./sqlite-snapshot.js";
 
-type Publisher = typeof import("@aurotrone/fs-safe/durability").publishFileExclusive;
+type Publisher = typeof import("@max/fs-safe/durability").publishFileExclusive;
 export type PublicationFixture = (
   options: Parameters<Publisher>[0],
   publish: Publisher,
@@ -25,7 +25,7 @@ export function useSnapshotFixture(defaults: Partial<SnapshotOptions> = {}) {
   const directories = useAutoCleanupTempDirTracker(afterEach);
   const paths = { sourcePath: "", targetPath: "", tempDir: "" };
   beforeEach(async () => {
-    paths.tempDir = directories.make("aurotrone-sqlite-snapshot-");
+    paths.tempDir = directories.make("max-sqlite-snapshot-");
     if (process.platform === "win32") {
       paths.tempDir = path.join(paths.tempDir, "private");
       await createPrivateSqliteDirectory(paths.tempDir);

@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
+import type { UsersMentionableResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GATEWAY_STARTUP_ADMISSION_WAIT_MS } from "../../../packages/gateway-protocol/src/startup-unavailable.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -203,7 +203,7 @@ describe("command palette people mentions", () => {
       "agent:main:dashboard:mentioned",
       f.context.gateway.snapshot.client,
     );
-    expect(retained?.message?.["__aurotrone"].humanMentions).toEqual(expected);
+    expect(retained?.message?.["__max"].humanMentions).toEqual(expected);
     expect(f.context.navigateAndWait).not.toHaveBeenCalled();
     expect(f.palette.isOpen).toBe(false);
     f.palette.openPalette();
@@ -436,7 +436,7 @@ describe("command palette people mentions", () => {
         await waitForSolid(() =>
           expect(f.query(".palette-session-settings")?.matches(":popover-open")).toBe(true),
         );
-        const agent = f.query("aurotrone-agent-select")!;
+        const agent = f.query("max-agent-select")!;
         await agent.updateComplete;
         expect(agent.value).toBe("main");
         agent.querySelector<HTMLButtonElement>(".agent-select__trigger")!.click();

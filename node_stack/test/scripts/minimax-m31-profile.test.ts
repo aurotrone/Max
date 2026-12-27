@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { streamSimpleAnthropic } from "@max/ai/internal/anthropic";
+import { expectDefined } from "@max/normalization-core";
 import { parseAgentProfileV2Yaml } from "agentprofiles";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
@@ -18,7 +18,7 @@ import { loadBundledPluginFacade } from "../../src/test-utils/bundled-plugin-pub
 
 const flashId = "MiniMax-M3.1-Flash";
 const previewId = "MiniMax-M3.1-Flash-Preview";
-const profileId = "aurotrone/minimax-m31-flash";
+const profileId = "max/minimax-m31-flash";
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 
 afterEach(() => vi.unstubAllGlobals());
@@ -55,7 +55,7 @@ async function expectPayload(
     const stream = await wrapped(
       {
         ...model,
-        api: hook === "wrapStreamFn" ? "anthropic-messages" : "aurotrone-provider-simple:synthetic",
+        api: hook === "wrapStreamFn" ? "anthropic-messages" : "max-provider-simple:synthetic",
       },
       { messages: [{ role: "user", content: "Hello", timestamp: 0 }] },
       {
@@ -89,7 +89,7 @@ it("carries the actual Flash profile through catalog, host selection, and both r
   const yaml = parseAgentProfileV2Yaml(
     fs.readFileSync(path.join(repoRoot, "extensions/minimax/model-profiles/m31-flash.yml"), "utf8"),
   );
-  expect(yaml.extends).toBe("aurotrone/base");
+  expect(yaml.extends).toBe("max/base");
   expect(yaml.appliesTo).toEqual({
     providers: ["minimax"],
     runtimes: ["embedded"],
@@ -101,10 +101,10 @@ it("carries the actual Flash profile through catalog, host selection, and both r
   const providerPolicySource = { providers: providers.map((provider) => ({ provider })) };
   for (const [providerId, modelId, expectedProfileId] of [
     ["minimax", flashId, profileId],
-    ["minimax", previewId, "aurotrone/base"],
-    ["minimax-portal", flashId, "aurotrone/base"],
-    ["minimax-cn", flashId, "aurotrone/base"],
-    ["minimax-portal-cn", flashId, "aurotrone/base"],
+    ["minimax", previewId, "max/base"],
+    ["minimax-portal", flashId, "max/base"],
+    ["minimax-cn", flashId, "max/base"],
+    ["minimax-portal-cn", flashId, "max/base"],
   ] as const) {
     const provider = requireRegisteredProvider(providers, providerId);
     const china = providerId.endsWith("-cn");
@@ -151,7 +151,7 @@ it("carries the actual Flash profile through catalog, host selection, and both r
         provider: providerId,
         modelId,
         wireModelId: row.id,
-        runtime: "aurotrone",
+        runtime: "max",
       });
       const resolved = preparedModelProfile.modelProfile.resolved;
       expect(resolved.profileId).toBe(expectedProfileId);
@@ -162,14 +162,14 @@ it("carries the actual Flash profile through catalog, host selection, and both r
         expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
           profileId,
           inherited: false,
-          packIdentity: "aurotrone/built-in",
+          packIdentity: "max/built-in",
         });
       }
       const params = {
         provider: providerId,
         model: modelId,
         catalog: [model],
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         preparedModelProfile,
         providerPolicySource,
       };

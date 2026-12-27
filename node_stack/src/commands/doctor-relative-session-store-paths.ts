@@ -6,12 +6,12 @@ import {
 } from "../config/sessions/session-sqlite-target-paths.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { LegacyStateMigrationMode } from "../infra/state-migrations.types.js";
 import { isUpdateRehearsalReadOnlyPath } from "../infra/update-rehearsal-paths.js";
 
 export function resolveDoctorAgentMigrationTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   options: {
     registeredDatabases: readonly { agentId: string; path: string }[];
@@ -69,7 +69,7 @@ function registeredRelativeStoreBase(
 }
 
 export function resolveRelativeSessionStoreMigrationTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: NodeJS.ProcessEnv,
   registered: readonly { agentId: string; path: string }[],
 ) {

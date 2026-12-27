@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,7 +32,7 @@ import type {
   ChannelMessageToolDiscovery,
   ChannelMessageToolSchemaContribution,
 } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { settlePreparedMessageToolCatalog } from "../../plugins/prepared-message-tool-catalog.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -235,7 +235,7 @@ describe("message tool discovery cache stability", () => {
       ]),
       channel("qa-unrelated", ["event-create"], { unrelatedLabel: Type.Optional(Type.String()) }),
     ];
-    const discoverBindings = (bindings: AurotroneConfig["bindings"], orderedChannels = channels) =>
+    const discoverBindings = (bindings: MaxConfig["bindings"], orderedChannels = channels) =>
       resolveMessageToolDiscoveryAsync({
         cfg: { bindings },
         agentId: "main",
@@ -248,7 +248,7 @@ describe("message tool discovery cache stability", () => {
     for (const field of ["pollId", "eventName", "ballotLabel", "unrelatedLabel", "presentation"]) {
       expect(single.schema.properties).not.toHaveProperty(field);
     }
-    const bindings: AurotroneConfig["bindings"] = [
+    const bindings: MaxConfig["bindings"] = [
       { agentId: "main", match: { channel: "qa-secondary", accountId: "*" } },
       { agentId: "other", match: { channel: "qa-unrelated" } },
     ];
@@ -320,7 +320,7 @@ describe("message tool discovery without a current channel", () => {
 });
 
 describe("scheduled account discovery", () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     bindings: [
       { agentId: "main", match: { channel: "slack" } },
       { agentId: "main", match: { channel: "telegram" } },

@@ -64,7 +64,7 @@ function formatUnverifiedUpdateRunAncestry(record: UpdateRunRecord): string {
   const pids = recordedUpdateRunDrivers(record)
     .map((driver) => driver.pid)
     .join(", ");
-  return `Update ${record.runId} was inherited by this process, but this host could not read this process's ancestry to verify that its live driver (PID ${pids}) started it, so it was not treated as a continuation. This is a process-inspection failure, not evidence of another update. Restore process inspection (on Linux, readable /proc/<pid>/stat or a compatible proc-safe native helper), wait for the recorded driver to exit, then run \`aurotrone update repair\`.`;
+  return `Update ${record.runId} was inherited by this process, but this host could not read this process's ancestry to verify that its live driver (PID ${pids}) started it, so it was not treated as a continuation. This is a process-inspection failure, not evidence of another update. Restore process inspection (on Linux, readable /proc/<pid>/stat or a compatible proc-safe native helper), wait for the recorded driver to exit, then run \`max update repair\`.`;
 }
 
 export type UpdateRepairDriverAdmission =

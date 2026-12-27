@@ -5,7 +5,7 @@ import { collectShellCompletionCommandTree } from "./completion-command-tree.js"
 describe("shell completion command tree", () => {
   it("retains hidden value consumption and inherited-choice shadowing", () => {
     const program = new Command()
-      .name("aurotrone")
+      .name("max")
       .addOption(new Option("-p, --profile <name>").choices(["parent"]));
     program
       .command("child")

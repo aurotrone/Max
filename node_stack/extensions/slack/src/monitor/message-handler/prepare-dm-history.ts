@@ -1,9 +1,9 @@
-import { formatInboundEnvelope } from "aurotrone/plugin-sdk/channel-inbound";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatInboundEnvelope } from "max/plugin-sdk/channel-inbound";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolvePromptHistoryLimit } from "max/plugin-sdk/number-runtime";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { resolveSlackMessageText } from "../block-text.js";
 import type { SlackMonitorContext } from "../context.js";
@@ -34,7 +34,7 @@ export async function resolveSlackDmHistoryContext(params: {
   limit: number;
   eventScope?: SlackEventScope;
   envelopeOptions: ReturnType<
-    typeof import("aurotrone/plugin-sdk/channel-inbound").resolveEnvelopeFormatOptions
+    typeof import("max/plugin-sdk/channel-inbound").resolveEnvelopeFormatOptions
   >;
 }): Promise<{ body: string | undefined; inboundHistory: SlackDmHistoryEntry[] | undefined }> {
   const maxMessages = params.limit;

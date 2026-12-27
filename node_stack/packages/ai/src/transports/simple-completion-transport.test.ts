@@ -1,5 +1,5 @@
-import { createAssistantMessageEventStream } from "@aurotrone/llm-core";
-import type { Api, Model, StreamFn } from "@aurotrone/llm-core";
+import { createAssistantMessageEventStream } from "@max/llm-core";
+import type { Api, Model, StreamFn } from "@max/llm-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiRegistry, type ApiRegistry } from "../api-registry.js";
 import { configureAiTransportHost, getAiTransportHost } from "../host.js";
@@ -45,7 +45,7 @@ function makeChatGPTModel(baseUrl: string) {
 // mock-isolation: Exercise simple-completion routing without creating live provider transports.
 vi.mock("./provider-transport-stream.js", () => ({
   buildTransportAwareSimpleStreamFn: buildStream,
-  createAurotroneTransportStreamFnForModel: createStream,
+  createMaxTransportStreamFnForModel: createStream,
   createTransportAwareStreamFnForModel: createTransportStream,
   prepareTransportAwareSimpleModel: prepareTransportModel,
   resolveTransportAwareSimpleApi: resolveTransportApi,
@@ -281,7 +281,7 @@ describe("prepareModelForSimpleCompletion", () => {
     const result = prepare({ model });
 
     const expectedApi =
-      "aurotrone-provider-stream:llama-cpp:qwen3-0.6b:openai-completions:local%3A%2F%2Fllama-cpp";
+      "max-provider-stream:llama-cpp:qwen3-0.6b:openai-completions:local%3A%2F%2Fllama-cpp";
     expect(resolveStream).toHaveBeenCalledWith(
       expect.objectContaining({
         provider: "llama-cpp",
@@ -315,8 +315,8 @@ describe("prepareModelForSimpleCompletion", () => {
           },
     );
     const api = vertex
-      ? "aurotrone-anthropic-vertex-simple:https%3A%2F%2Fus-central1-aiplatform.googleapis.com"
-      : "aurotrone-openai-responses-transport";
+      ? "max-anthropic-vertex-simple:https%3A%2F%2Fus-central1-aiplatform.googleapis.com"
+      : "max-openai-responses-transport";
     resolveStream.mockReturnValueOnce(undefined);
     if (!vertex) {
       buildStream.mockReturnValueOnce("transport-stream");
@@ -345,7 +345,7 @@ describe("prepareModelForSimpleCompletion", () => {
 
     resolveStream.mockReturnValueOnce(undefined);
     createStream.mockReturnValueOnce("codex-transport-stream");
-    resolveTransportApi.mockReturnValueOnce("aurotrone-openai-chatgpt-responses-transport");
+    resolveTransportApi.mockReturnValueOnce("max-openai-chatgpt-responses-transport");
 
     const result = prepare({ model });
 
@@ -355,13 +355,13 @@ describe("prepareModelForSimpleCompletion", () => {
     );
     expect(registerApi).toHaveBeenCalledWith(
       apiRegistry,
-      "aurotrone-openai-chatgpt-responses-transport",
+      "max-openai-chatgpt-responses-transport",
       "codex-transport-stream",
     );
     expect(result).toEqual({
       ...model,
       baseUrl: expectedBaseUrl,
-      api: "aurotrone-openai-chatgpt-responses-transport",
+      api: "max-openai-chatgpt-responses-transport",
     });
     expect(prepareTransportModel).not.toHaveBeenCalled();
   });

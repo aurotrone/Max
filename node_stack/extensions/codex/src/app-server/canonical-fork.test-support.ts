@@ -3,15 +3,15 @@ import path from "node:path";
 import {
   loadCodexBundleMcpThreadConfig,
   type EmbeddedRunAttemptParamsV2,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { upsertSessionUpstreamLinkAsync } from "aurotrone/plugin-sdk/session-catalog";
-import { getSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { createStageTimingTracker } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
+import { upsertSessionUpstreamLinkAsync } from "max/plugin-sdk/session-catalog";
+import { getSessionEntry, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "max/plugin-sdk/session-transcript-runtime";
+import { createStageTimingTracker } from "max/plugin-sdk/time-runtime";
 import { continueLocalCodexSession } from "../session-catalog-adoption.js";
 import { createCodexSessionCatalogControl } from "../session-catalog-control.js";
 import { registerCodexSessionCatalog } from "../session-catalog.js";
@@ -56,7 +56,7 @@ export async function createCanonicalForkFixture(params: {
   runtime: PluginRuntime;
   workspaceDir: string;
   agentDir: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   loading?: "searchable" | "direct";
   directToolEndpoint?: string;
   codexPlugins?: CodexPluginConfig["codexPlugins"];
@@ -185,7 +185,7 @@ export async function createCanonicalForkFixture(params: {
           ...home.appServer,
           start: {
             ...home.appServer.start,
-            env: { ...home.appServer.start.env, AUROTRONE_TEST_TURN_CONNECTION: "1" },
+            env: { ...home.appServer.start.env, MAX_TEST_TURN_CONNECTION: "1" },
           },
         }
       : home.appServer;

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { COMMAND_PALETTE_OPEN_EVENT } from "../components/command-palette-contract.ts";
 import {
   BROWSER_PANEL_TOGGLE_EVENT,
@@ -13,8 +13,8 @@ import {
 } from "../components/panel-toggle-contract.ts";
 import { getSafeSessionStorage } from "../local-storage.ts";
 
-const STORAGE_KEY = "aurotrone:lazy-event";
-export const SHELL_APPROVALS_OPEN_EVENT = "aurotrone:approvals-open";
+const STORAGE_KEY = "max:lazy-event";
+export const SHELL_APPROVALS_OPEN_EVENT = "max:approvals-open";
 const eventTypes = [
   COMMAND_PALETTE_OPEN_EVENT,
   DEBUG_OVERLAY_REQUEST_EVENT,

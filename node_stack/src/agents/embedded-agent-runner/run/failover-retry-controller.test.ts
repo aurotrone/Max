@@ -228,7 +228,7 @@ it("does not announce or schedule a retry after the reply watchdog stops the ope
   const abort = new AbortController();
   const error = Object.assign(new Error("Reply operation stalled"), {
     name: "AbortError",
-    code: "AUROTRONE_SESSION_WATCHDOG",
+    code: "MAX_SESSION_WATCHDOG",
   });
   controller = createRetryController({ runParams: { abortSignal: abort.signal } });
   abort.abort(error);

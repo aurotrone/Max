@@ -1,14 +1,14 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveUserTimezone } from "../agents/date-time.js";
 import { resolveAgentTimeoutMs } from "../agents/timeout.js";
 import { enqueueSessionEventForHost } from "../auto-reply/reply/session-event-handoff.js";
 import type { CliDeps } from "../cli/deps.types.js";
 import { resolveControlUiAutomationRunUrl } from "../config/control-ui-link-base.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { redactCronCommandSummaryForExternalDelivery } from "../cron/command-output-summary.js";
 import { commitCronConversationResult } from "../cron/conversation-result.js";
@@ -64,7 +64,7 @@ type CronLogger = {
 
 type CronAgentResolver = (requested?: string | null) => {
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 };
 
 type CronFailureAlertParams = Parameters<
@@ -83,7 +83,7 @@ type GatewayCronFailureRepairDeps = {
 };
 
 export function createGatewayCronFailureRepair(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   resolveGatewayContext: GatewayContextResolver | undefined,
 ): GatewayCronFailureRepairDeps {
   return {
@@ -232,7 +232,7 @@ function resolveCronCompletionWebhook(delivery: CronJob["delivery"]): string | u
 function appendCronFailureAlertDetails(
   message: string,
   runAtMs: number | undefined,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): string {
   let text = message;
   if (typeof runAtMs === "number" && Number.isFinite(runAtMs)) {
@@ -254,7 +254,7 @@ function cronErrorWithoutProviderDetails(text: string, agentTurn: boolean): stri
 }
 
 const CRON_ALERT_GUIDANCE_LINE =
-  /^(?:Next run: |Aurotrone will check again |Your model provider needs a new login\. |Couldn't sign in to the AI service\.)/u;
+  /^(?:Next run: |Max will check again |Your model provider needs a new login\. |Couldn't sign in to the AI service\.)/u;
 
 function cronAlertWithoutProviderDetails(text: string, agentTurn: boolean): string {
   const stripped = stripProviderErrorDetails(text);

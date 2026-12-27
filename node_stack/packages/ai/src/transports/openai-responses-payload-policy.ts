@@ -1,9 +1,9 @@
-import { resolveModelServiceTierContextTokens } from "@aurotrone/model-catalog-core/model-catalog-types";
+import { resolveModelServiceTierContextTokens } from "@max/model-catalog-core/model-catalog-types";
 import {
   normalizeFastMode,
   normalizeOptionalLowercaseString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { supportsOpenAIReasoningEffort } from "../providers/openai-reasoning-effort.js";
 import { readSerializedModelRequestProperty } from "./model-request-body.js";
 import { OPENAI_RESPONSES_APIS } from "./openai-responses-contracts.js";
@@ -79,7 +79,7 @@ export function isOpenAIResponsesApi(api: string | null | undefined): boolean {
 }
 
 function isPlatformResponsesApi(api: string | undefined): boolean {
-  return api === "openai-responses" || api === "aurotrone-openai-responses-transport";
+  return api === "openai-responses" || api === "max-openai-responses-transport";
 }
 
 export function resolveOpenAIResponsesProfileCachePolicy(
@@ -147,12 +147,12 @@ function resolveOpenAIResponsesPayloadCapabilities(model: OpenAIResponsesPayload
       (isOpenAIProvider && platformResponses) ||
       (isOpenAIProvider &&
         (api === "openai-chatgpt-responses" ||
-          api === "aurotrone-openai-chatgpt-responses-transport") &&
+          api === "max-openai-chatgpt-responses-transport") &&
         endpointClass === "openai"),
     allowsResponsesStore:
       supportsResponsesStoreField &&
       api !== "openai-chatgpt-responses" &&
-      api !== "aurotrone-openai-chatgpt-responses-transport" &&
+      api !== "max-openai-chatgpt-responses-transport" &&
       provider !== undefined &&
       OPENAI_RESPONSES_PROVIDERS.has(provider) &&
       usesKnownNativeOpenAIEndpoint,

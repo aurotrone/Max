@@ -28,7 +28,7 @@ const REDIRECT_URI = `http://localhost:${CALLBACK_PORT}${CALLBACK_PATH}`;
 const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000;
 
 function resolveCallbackHost(env: NodeJS.ProcessEnv = process.env): string {
-  const host = env.AUROTRONE_OAUTH_CALLBACK_HOST?.trim() || DEFAULT_CALLBACK_HOST;
+  const host = env.MAX_OAUTH_CALLBACK_HOST?.trim() || DEFAULT_CALLBACK_HOST;
   if (!LOOPBACK_CALLBACK_HOSTS.has(host)) {
     throw new Error("Anthropic OAuth callback host must be localhost, 127.0.0.1, or ::1");
   }

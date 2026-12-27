@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { annotateInterSessionPromptText } from "../sessions/input-provenance.js";
@@ -98,7 +98,7 @@ it("normalizes media references while preserving Unicode and delimiter modes", (
   const unicode = "雪😀\ud800x\udc00\u0085\u200b\u2028Z";
   const reference = ` /tmp/a\r\nb\rc\nd\te\u0000f\u001fg\u007fh/${unicode}/${INTERNAL_RUNTIME_CONTEXT_BEGIN}/${INTERNAL_RUNTIME_CONTEXT_END}.png `;
   const normalized = `/tmp/a b c d e f g h/${unicode}/${INTERNAL_RUNTIME_CONTEXT_BEGIN}/${INTERNAL_RUNTIME_CONTEXT_END}.png`;
-  const protectedReference = `/tmp/a b c d e f g h/${unicode}/[[AUROTRONE_INTERNAL_CONTEXT_BEGIN]]/[[AUROTRONE_INTERNAL_CONTEXT_END]].png`;
+  const protectedReference = `/tmp/a b c d e f g h/${unicode}/[[MAX_INTERNAL_CONTEXT_BEGIN]]/[[MAX_INTERNAL_CONTEXT_END]].png`;
   const mediaUrls = [reference, normalized];
   const protectedPrompt = renderEvents([completionEvent("result", { mediaUrls })]);
 

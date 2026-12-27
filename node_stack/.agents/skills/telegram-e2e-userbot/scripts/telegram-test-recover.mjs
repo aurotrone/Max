@@ -40,7 +40,7 @@ function requireOwnedPath(file, directory, privateMode = true) {
 function validateRetainedLayout() {
   if (
     path.dirname(leaseDir) !== fs.realpathSync(os.tmpdir()) ||
-    !path.basename(leaseDir).startsWith("aurotrone-tg-test-credential-")
+    !path.basename(leaseDir).startsWith("max-tg-test-credential-")
   ) {
     throw new Error(
       "Recovery requires an owned Telegram lease directory in the configured temporary root.",

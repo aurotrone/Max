@@ -1,29 +1,29 @@
 import { channel } from "node:diagnostics_channel";
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId } from "node:worker_threads";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import { withSqliteReaderOwner } from "../../infra/sqlite-reader-lifecycle.js";
 import { getChildLogger } from "../../logging/logger.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { assertAgentSessionWriteAdmission } from "../../sessions/session-agent-work-admission.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  withAurotroneAgentDatabaseRuntime,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseWriteTiming } from "../../state/aurotrone-agent-write-admission-state.js";
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  withMaxAgentDatabaseRuntime,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseWriteTiming } from "../../state/max-agent-write-admission-state.js";
 import {
   type AgentBackgroundWriteBudget,
-  runAurotroneAgentPathWriteAdmission,
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../../state/aurotrone-agent-write-admission.js";
-import { isStateRuntimeSchemaReadyAtPath } from "../../state/aurotrone-state-db-admission.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  runMaxAgentPathWriteAdmission,
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../../state/max-agent-write-admission.js";
+import { isStateRuntimeSchemaReadyAtPath } from "../../state/max-state-db-admission.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { pickConfigEnvValues } from "../config-env-values.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../paths.js";
@@ -78,12 +78,12 @@ export {
 
 const SQLITE_SESSION_SLOW_WRITE_MS = 1_000;
 const SQLITE_SESSION_WRITE_ERROR_MAX_CHARS = 2_048;
-const sessionWriteDiagnostics = channel("aurotrone.session.write");
+const sessionWriteDiagnostics = channel("max.session.write");
 const writeEnvironmentKeys = [
   ...stateDirectoryEnvironmentKeys,
-  "AUROTRONE_SUPERVISOR_MODE",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_CONFIG_READONLY",
+  "MAX_SUPERVISOR_MODE",
+  "MAX_CONFIG_PATH",
+  "MAX_CONFIG_READONLY",
 ];
 
 export function transcriptWriteScopeIsCurrent(
@@ -107,8 +107,8 @@ export function transcriptWriteScopeIsCurrent(
 }
 
 export function withSqliteSessionDatabase<T>(
-  options: AurotroneAgentDatabaseOptions,
-  operation: (database: AurotroneAgentDatabase) => T,
+  options: MaxAgentDatabaseOptions,
+  operation: (database: MaxAgentDatabase) => T,
   assertCurrent?: () => void,
   diagnostics?: SqliteSessionDatabaseAdmissionDiagnostics,
 ): T | Promise<T> {
@@ -122,22 +122,22 @@ export function withSqliteSessionDatabase<T>(
       }
     : undefined;
   const admittedOperation = finishAdmission
-    ? (database: AurotroneAgentDatabase) => {
+    ? (database: MaxAgentDatabase) => {
         finishAdmission();
         return operation(database);
       }
     : operation;
   try {
-    if (getAurotroneAgentDatabaseIfOpen(options)) {
+    if (getMaxAgentDatabaseIfOpen(options)) {
       if (diagnostics) {
         diagnostics.admissionMode = "cached";
       }
-      return admittedOperation(openAurotroneAgentDatabase(options));
+      return admittedOperation(openMaxAgentDatabase(options));
     }
     if (diagnostics) {
       diagnostics.admissionMode = "async";
     }
-    const result = withAurotroneAgentDatabaseRuntime(options, admittedOperation, assertCurrent);
+    const result = withMaxAgentDatabaseRuntime(options, admittedOperation, assertCurrent);
     return finishAdmission ? result.finally(finishAdmission) : result;
   } catch (error) {
     finishAdmission?.();
@@ -183,7 +183,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
   const databaseOptions = toDatabaseOptions(scope);
   assertAgentSessionWriteAdmission(databaseOptions, scope.agentId);
   const timing: AgentDatabaseWriteTiming = { operationLabel: operation };
-  const storePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const storePath = resolveMaxAgentSqlitePath(databaseOptions);
   const startedAt = performance.now();
   const timingFields = (completedAt: number) => ({
     pid: process.pid,
@@ -233,7 +233,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
       { operation, ownerKind: isMainThread ? "main" : "worker", actorId: threadId },
       () =>
         writer === "worker"
-          ? runAurotroneAgentWorkerWrite(
+          ? runMaxAgentWorkerWrite(
               databaseOptions,
               admitted,
               timing,
@@ -244,7 +244,7 @@ export async function runExclusiveSqliteSessionWrite<T>(
                   ? "background"
                   : undefined,
             )
-          : runAurotroneAgentWriteAdmission(
+          : runMaxAgentWriteAdmission(
               databaseOptions,
               admitted,
               writer === "foreground-reentrant",
@@ -287,7 +287,7 @@ export function resolveSqliteTranscriptArchiveDirectory(
   scope: Pick<ResolvedSqliteReadScope, "agentId" | "env" | "ownerStorePath" | "path">,
 ): string {
   const storePath =
-    scope.ownerStorePath ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope));
+    scope.ownerStorePath ?? resolveMaxAgentSqlitePath(toDatabaseOptions(scope));
   return resolveSessionArtifactDirectory(storePath);
 }
 
@@ -339,19 +339,19 @@ export function resolveSqliteWriteAdmissionScope(
   return {
     agentId,
     env: effectiveEnv,
-    path: target?.path ?? resolveAurotroneAgentSqlitePath({ agentId, env: effectiveEnv }),
+    path: target?.path ?? resolveMaxAgentSqlitePath({ agentId, env: effectiveEnv }),
     ...(target?.shared ? { shared: true } : {}),
   };
 }
 
 export function captureSqliteSessionWriteEnvironment(source = process.env): NodeJS.ProcessEnv {
   const env = pickConfigEnvValues(source, writeEnvironmentKeys);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  if (isStateRuntimeSchemaReadyAtPath(resolveAurotroneStateSqlitePath(env))) {
+  env.MAX_STATE_DIR = resolveStateDir(env);
+  if (isStateRuntimeSchemaReadyAtPath(resolveMaxStateSqlitePath(env))) {
     return env;
   }
   const initializationEnv = cloneEnvWithPlatformSemantics(source);
-  initializationEnv.AUROTRONE_STATE_DIR = env.AUROTRONE_STATE_DIR;
+  initializationEnv.MAX_STATE_DIR = env.MAX_STATE_DIR;
   return initializationEnv;
 }
 
@@ -374,7 +374,7 @@ export function withPreparedSqliteScope<T>(
     return run(resolveSqliteScope(captured, undefined, target), false);
   }
   if (reserveSharedWrite && target?.shared) {
-    return runAurotroneAgentPathWriteAdmission(
+    return runMaxAgentPathWriteAdmission(
       target.path,
       async (_identity, assertCurrent) => {
         const prepared = await prepareSqliteScopeTarget(captured, signal);
@@ -396,11 +396,11 @@ export function captureLifecycleDatabaseScope<T extends ResolvedSqliteReadScope>
   scope: T,
 ): T & { env: NodeJS.ProcessEnv; path: string } {
   const env = { ...(scope.env ?? process.env) };
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   return {
     ...scope,
     env,
-    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions({ ...scope, env })),
+    path: resolveMaxAgentSqlitePath(toDatabaseOptions({ ...scope, env })),
   };
 }
 
@@ -408,6 +408,6 @@ export function formatLegacySqliteSessionMarkerForScope(scope: ResolvedTranscrip
   return formatSqliteSessionFileMarker({
     agentId: scope.agentId,
     sessionId: scope.sessionId,
-    storePath: scope.path ?? resolveAurotroneAgentSqlitePath(toDatabaseOptions(scope)),
+    storePath: scope.path ?? resolveMaxAgentSqlitePath(toDatabaseOptions(scope)),
   });
 }

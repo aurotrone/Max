@@ -1,4 +1,4 @@
-import { normalizeChannelDmPolicy } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { normalizeChannelDmPolicy } from "max/plugin-sdk/channel-config-helpers";
 import {
   buildMentionRegexes,
   formatMediaPlaceholderText,
@@ -15,26 +15,26 @@ import {
   type BuiltChannelInboundEventContext,
   type ChannelInboundMediaInput,
   type MediaPlaceholderTextFact,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressContextBinding,
   type ChannelIngressIdentityDescriptor,
   type ResolvedChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { resolveChannelGroupPolicy } from "aurotrone/plugin-sdk/channel-policy";
-import { hasControlCommand } from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveChannelContextVisibilityMode } from "aurotrone/plugin-sdk/context-visibility-runtime";
-import type { ConfiguredBindingRouteResult } from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import { resolveChannelGroupPolicy } from "max/plugin-sdk/channel-policy";
+import { hasControlCommand } from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveChannelContextVisibilityMode } from "max/plugin-sdk/context-visibility-runtime";
+import type { ConfiguredBindingRouteResult } from "max/plugin-sdk/conversation-runtime";
 import {
   buildInboundHistoryFromEntries,
   createChannelHistoryWindow,
-} from "aurotrone/plugin-sdk/reply-history";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeOptionalString, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/reply-history";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
+import { normalizeOptionalString, uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { resolveIMessageDirectChatService } from "../chat-context.js";
 import { resolveIMessageConversationRoute } from "../conversation-route.js";
 import { resolveIMessageGroupSystemPrompt } from "../group-policy.js";
@@ -292,7 +292,7 @@ type IMessageInboundDecision =
   | IMessageInboundDispatchDecision;
 
 export async function resolveIMessageInboundDecision(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   message: IMessagePayload;
   opts?: Pick<MonitorIMessageOpts, "requireMention">;
@@ -753,7 +753,7 @@ export async function resolveIMessageInboundDecision(params: {
 }
 
 export async function buildIMessageInboundContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountService: IMessageService | undefined;
   decision: IMessageInboundDispatchDecision;
   message: IMessagePayload;

@@ -1,11 +1,11 @@
-import { isFutureDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { isFutureDateTimestampMs } from "@max/normalization-core/number-coercion";
 import { isActiveEmbeddedRunId } from "../agents/embedded-agent-runner/runs.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { SqliteSessionMutationConflictError } from "../config/sessions/session-mutation-conflict-error.js";
 import { reconcileSubagentArchivePage } from "../config/sessions/session-subagent-archive.js";
 import { resolveAllAgentSessionStoreTargetsAsync } from "../config/sessions/targets-runtime.js";
 import { pruneRegisteredAgentToolUsage } from "../config/sessions/tool-usage.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   hasAgentRunContextExecutionOwner,
   sweepStaleRunContexts,
@@ -128,7 +128,7 @@ export function startGatewayMaintenanceTimers(params: {
   agentRunSeq: Map<string, number>;
   nodeSendToSession: (sessionKey: string, event: string, payload: unknown) => void;
   isNixMode?: boolean;
-  getRuntimeConfig: () => AurotroneConfig;
+  getRuntimeConfig: () => MaxConfig;
   runDeliveryQueueMediaGc?: () => Promise<unknown>;
 }): {
   stopPeriodicTasks: () => Promise<void>;
@@ -156,7 +156,7 @@ export function startGatewayMaintenanceTimers(params: {
   let periodicTasksStopPromise: Promise<void> | undefined;
   let subagentArchiveSweep:
     | {
-        cfg: AurotroneConfig;
+        cfg: MaxConfig;
         stores: Awaited<ReturnType<typeof resolveAllAgentSessionStoreTargetsAsync>>;
         storeIndex: number;
         cursor?: string;

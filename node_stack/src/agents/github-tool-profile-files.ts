@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root as fsRoot } from "@aurotrone/fs-safe/root";
-import { readSecretFileSync } from "@aurotrone/fs-safe/secret";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { root as fsRoot } from "@max/fs-safe/root";
+import { readSecretFileSync } from "@max/fs-safe/secret";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { parseDocument, stringify as stringifyYaml } from "yaml";
 import { hasErrnoCode } from "../infra/errno.js";
 import {

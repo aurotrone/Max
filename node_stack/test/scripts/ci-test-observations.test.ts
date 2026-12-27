@@ -173,9 +173,9 @@ describe("CI observation export", () => {
               configFiles: [path.join(directory, "companion.config.ts")],
               configuration,
               env: {
-                AUROTRONE_VITEST_OBSERVATION_DIR: directory,
-                AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY: "1",
-                AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG: path.relative(process.cwd(), configFile),
+                MAX_VITEST_OBSERVATION_DIR: directory,
+                MAX_VITEST_OBSERVATION_AUDIT_ONLY: "1",
+                MAX_VITEST_OBSERVATION_AUDIT_CONFIG: path.relative(process.cwd(), configFile),
               },
             }),
           ).toBeUndefined();
@@ -190,10 +190,10 @@ describe("CI observation export", () => {
             GITHUB_REPOSITORY: "example/project",
             GITHUB_RUN_ID: "100",
             GITHUB_RUN_ATTEMPT: "2",
-            AUROTRONE_VITEST_OBSERVATION_DIR: directory,
-            AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY: auditOnly ? "1" : undefined,
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG: auditOnly
+            MAX_VITEST_OBSERVATION_DIR: directory,
+            MAX_VITEST_INCLUDE_FILE: includeFile,
+            MAX_VITEST_OBSERVATION_AUDIT_ONLY: auditOnly ? "1" : undefined,
+            MAX_VITEST_OBSERVATION_AUDIT_CONFIG: auditOnly
               ? path.relative(process.cwd(), configFile)
               : undefined,
           },
@@ -276,9 +276,9 @@ describe("CI observation export", () => {
           configuration: { ...settings, include: [selected] },
           graphConfiguration: { files: [configFile, setupFile], settings: graphSettings },
           env: {
-            AUROTRONE_VITEST_OBSERVATION_DIR: directory,
-            AUROTRONE_VITEST_INCLUDE_FILE: includeFile,
-            AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: includeFile,
+            MAX_VITEST_OBSERVATION_DIR: directory,
+            MAX_VITEST_INCLUDE_FILE: includeFile,
+            MAX_VITEST_POST_SHARD_INCLUDE_FILE: includeFile,
             ...env,
           },
         })!;
@@ -306,7 +306,7 @@ describe("CI observation export", () => {
       for (const changed of [
         capture("first", { ...settings, pool: "forks" }),
         capture("first", { ...settings, alias: { ...settings.alias, find: /^different$/u } }),
-        capture("first", settings, { AUROTRONE_TEST_WORKERS: "2" }),
+        capture("first", settings, { MAX_TEST_WORKERS: "2" }),
       ]) {
         expect(changed.preExecution.graphInputs).not.toEqual(first.preExecution.graphInputs);
       }
@@ -333,7 +333,7 @@ describe("CI observation export", () => {
         cacheDirectory: directory,
         configFiles: [],
         configuration: {},
-        env: { AUROTRONE_VITEST_OBSERVATION_DIR: directory },
+        env: { MAX_VITEST_OBSERVATION_DIR: directory },
       });
       const events = receipts({ interrupted: true }).map((line) => {
         const match = /\[vitest:(\w+)\] (.*)/u.exec(line)!;
@@ -356,7 +356,7 @@ describe("CI observation export", () => {
         cacheDirectory: directory,
         configFiles: [],
         configuration: {},
-        env: { AUROTRONE_VITEST_OBSERVATION_DIR: directory },
+        env: { MAX_VITEST_OBSERVATION_DIR: directory },
       });
       expect(() => unavailable!.record(events[0]!.kind, events[0]!.value)).not.toThrow();
       expect(readFileSync(path.join(directory, "observations.json"), "utf8")).toBe(snapshot);
@@ -472,7 +472,7 @@ describe("CI observation export", () => {
           cacheDirectory: directory,
           configFiles: [],
           configuration: {},
-          env: { AUROTRONE_VITEST_OBSERVATION_DIR: directory },
+          env: { MAX_VITEST_OBSERVATION_DIR: directory },
         })!;
         const events = receipts().map((line) => {
           const match = /\[vitest:(\w+)\] (.*)/u.exec(line)!;
@@ -615,7 +615,7 @@ describe("CI observation export", () => {
           cacheDirectory: directory,
           configFiles: [],
           configuration: {},
-          env: { AUROTRONE_VITEST_OBSERVATION_DIR: directory, GITHUB_JOB: job },
+          env: { MAX_VITEST_OBSERVATION_DIR: directory, GITHUB_JOB: job },
         })!;
         capture.record("inventory", { ...events[0]!.value, files });
         const target = path.join(directory, "observations.json");
@@ -872,7 +872,7 @@ export function compactTestObservations(observations) {
         cacheDirectory: directory,
         configFiles: [],
         configuration: {},
-        env: { AUROTRONE_VITEST_OBSERVATION_DIR: directory },
+        env: { MAX_VITEST_OBSERVATION_DIR: directory },
       })!;
       const events = receipts().map((line) => {
         const match = /\[vitest:(\w+)\] (.*)/u.exec(line)!;

@@ -30,20 +30,20 @@ describe("resolve_pr_gates_remote_mode", () => {
       mode: "azure",
       hosted: undefined,
       code: 1,
-      output: "Unsupported AUROTRONE_PR_GATES_REMOTE=azure",
+      output: "Unsupported MAX_PR_GATES_REMOTE=azure",
     },
     ...["local", "boat", "testbox", "crabbox-aws", "github"].map((mode) => ({
       mode,
       hosted: "1",
       code: 2,
-      output: "conflicts with AUROTRONE_TESTBOX=1",
+      output: "conflicts with MAX_TESTBOX=1",
     })),
   ])("resolves gate mode $mode with hosted=$hosted", ({ mode, hosted, code, output }) => {
     const result = runGatesBash(
       hosted === "1" && mode ? "prepare_gates 424242" : "resolve_pr_gates_remote_mode",
       {
         gatesOnly: true,
-        env: { AUROTRONE_PR_GATES_REMOTE: mode, AUROTRONE_TESTBOX: hosted },
+        env: { MAX_PR_GATES_REMOTE: mode, MAX_TESTBOX: hosted },
       },
     );
     expect(result.status).toBe(code);
@@ -59,7 +59,7 @@ describe("scripts/pr prepare mode preflight", () => {
   itPosix(
     "rejects invalid gate modes before prepare observations, locks, or evidence retirement",
     () => {
-      const root = tempDirs.make("aurotrone-pr-gate-preflight-");
+      const root = tempDirs.make("max-pr-gate-preflight-");
       const components = copyPrWrapperSources(root);
       linkPrWrapperDependencies(root);
       const bin = join(root, "bin");
@@ -115,7 +115,7 @@ describe("scripts/pr prepare mode preflight", () => {
         expect(existsSync(ghCalls)).toBe(false);
         expect(readFileSync(evidence, "utf8")).toBe("previous exact-head proof\n");
         expect(readdirSync(evidenceRoot)).toEqual(originalArtifacts);
-        expect(git("for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks")).toBe(
+        expect(git("for-each-ref", "--format=%(refname)", "refs/max/pr-operation-locks")).toBe(
           "",
         );
       };
@@ -141,13 +141,13 @@ describe("scripts/pr prepare mode preflight", () => {
           {
             mode: "github",
             hosted: "1",
-            diagnostic: "conflicts with AUROTRONE_TESTBOX=1",
+            diagnostic: "conflicts with MAX_TESTBOX=1",
             status: 2,
           },
           {
             mode: "unsupported",
             hosted: "",
-            diagnostic: "Unsupported AUROTRONE_PR_GATES_REMOTE",
+            diagnostic: "Unsupported MAX_PR_GATES_REMOTE",
             status: 1,
           },
         ]) {
@@ -156,8 +156,8 @@ describe("scripts/pr prepare mode preflight", () => {
             encoding: "utf8",
             env: {
               ...env,
-              AUROTRONE_PR_GATES_REMOTE: scenario.mode,
-              AUROTRONE_TESTBOX: scenario.hosted,
+              MAX_PR_GATES_REMOTE: scenario.mode,
+              MAX_TESTBOX: scenario.hosted,
               PR_TEST_GH_CALLS: ghCalls,
             },
           });

@@ -15,7 +15,7 @@ describe("disk-space helpers", () => {
   });
 
   it("reads disk space from the nearest existing ancestor", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-disk-space-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-disk-space-"));
     try {
       const statfs = vi.spyOn(fs, "statfsSync").mockReturnValue(
         statfsFixture({
@@ -40,13 +40,13 @@ describe("disk-space helpers", () => {
   });
 
   it("refuses package staging sized from the target's unpacked size", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-disk-space-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-disk-space-"));
     try {
       const statfs = vi.spyOn(fs, "statfsSync");
       const unpacked = 100 * 1024 * 1024;
       statfs.mockReturnValue(statfsFixture({ bavail: 256, bsize: 1024 * 1024 }));
       expect(describePackageStagingShortfall(tempDir, unpacked)).toBe(
-        `Update refused: 256 MiB free on the volume holding ${tempDir}; this package update needs about 440 MiB. Free 184 MiB there, then retry aurotrone update. No changes were made.`,
+        `Update refused: 256 MiB free on the volume holding ${tempDir}; this package update needs about 440 MiB. Free 184 MiB there, then retry max update. No changes were made.`,
       );
       statfs.mockReturnValue(statfsFixture({ bavail: 440, bsize: 1024 * 1024 }));
       expect(describePackageStagingShortfall(tempDir, unpacked)).toBeNull();

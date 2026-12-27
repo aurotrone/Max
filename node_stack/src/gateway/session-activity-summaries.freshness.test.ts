@@ -1,4 +1,4 @@
-import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
+import { STREAM_ERROR_FALLBACK_TEXT } from "@max/ai/internal/shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as utilityCompletion from "../agents/utility-completion.js";
 import { INTERNAL_WAKE_TRANSCRIPT_PROMPTS } from "../auto-reply/heartbeat.js";
@@ -13,10 +13,10 @@ import { persistSessionTranscriptTurn } from "../config/sessions/session-accesso
 import { appendTranscriptEvent } from "../config/sessions/session-accessor.transcript.js";
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
 import { transcriptMessage } from "../config/sessions/transcript-message.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 import {
   createSessionActivitySummaries,
   type SessionActivitySummaryService,
@@ -36,8 +36,8 @@ import { listSessionFixture } from "./session-list.test-support.js";
 import type { defaultCompleteModel } from "./session-observer-model.js";
 import * as observerModel from "./session-observer-model.js";
 
-let testState: AurotroneTestState;
-let cfg: AurotroneConfig;
+let testState: MaxTestState;
+let cfg: MaxConfig;
 let service: SessionActivitySummaryService;
 const recap = "Completed the requested work.";
 const complete = vi.fn<typeof defaultCompleteModel>();
@@ -157,7 +157,7 @@ it.each([false, true])("counts a linked signed tool reply once (rewrite %s)", as
     transcriptMessage("message-3", null, {
       role: "assistant",
       content,
-      ...(rewrite ? { aurotroneDisplayContent: [...content, attachment] } : {}),
+      ...(rewrite ? { maxDisplayContent: [...content, attachment] } : {}),
     }),
   ]);
   await ensure();
@@ -186,7 +186,7 @@ it.each([true, false])("filters a split no_r reply (heartbeat %s)", async (poll)
 
 it("keeps an unresolved run failure before a new user turn", async () => {
   await append([
-    transcriptMessage("failed", null, { ...streamFailure, __aurotrone: { runId: "failed-run" } }),
+    transcriptMessage("failed", null, { ...streamFailure, __max: { runId: "failed-run" } }),
     transcriptMessage("question", "failed", { role: "user", content: "Gate hours?" }),
     transcriptMessage("reply", "question", { role: "assistant", content: "Open until six." }),
   ]);
@@ -220,9 +220,9 @@ it("recaps the final answer without progress or the failed attempt it replaces",
 const delivery = (id: string, parent: string, content = "Outcome 3") =>
   transcriptMessage(id, parent, {
     role: "assistant",
-    provider: "aurotrone",
+    provider: "max",
     model: "delivery-mirror",
-    aurotroneDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "message-3" },
+    maxDeliveryMirror: { kind: "channel-final", sourceAssistantMessageId: "message-3" },
     content,
   });
 
@@ -263,7 +263,7 @@ it("counts a linked image caption once even when the copy arrives later", async 
     transcriptMessage("message-3", null, {
       role: "assistant",
       content: "Outcome 3",
-      __aurotrone: { media: [{ path: "media://inbound/booking", contentType: "image/png" }] },
+      __max: { media: [{ path: "media://inbound/booking", contentType: "image/png" }] },
     }),
   ]);
   await ensure();

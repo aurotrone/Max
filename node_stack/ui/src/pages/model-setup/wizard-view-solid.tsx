@@ -39,7 +39,7 @@ const WizardStepControls = lazy(() => import("../../components/wizard-step-contr
 });
 
 export type WizardViewProps = {
-  onDialogRef?: (element: import("../../components/modal-dialog.tsx").AurotroneModalDialog) => void;
+  onDialogRef?: (element: import("../../components/modal-dialog.tsx").MaxModalDialog) => void;
   mode: "auth" | "prepare" | "activate";
   state: ModelSetupWizardState;
   busy?: boolean;
@@ -134,7 +134,7 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
   };
   return (
     <Show when={displayPhase() !== "idle"}>
-      <aurotrone-modal-dialog
+      <max-modal-dialog
         prop:initialFocus={initialFocus}
         ref={(element) => props.onDialogRef?.(element)}
         label={t(copy().dialog)}
@@ -396,7 +396,7 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                 recovery() === "open-settings"
               }
             >
-              <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+              <max-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
                 <button type="button" class="btn" onClick={() => props.onClose()}>
                   {t("common.close")}
                 </button>
@@ -417,10 +417,10 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                         : "modelSetup.wizard.startAgain",
                   )}
                 </button>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </Show>
             <Show when={displayPhase() === "done"}>
-              <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+              <max-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
                 <button
                   ref={autofocusRef}
                   type="button"
@@ -449,11 +449,11 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                     </button>
                   )}
                 </Show>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </Show>
           </Show>
         </div>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </Show>
   );
 }

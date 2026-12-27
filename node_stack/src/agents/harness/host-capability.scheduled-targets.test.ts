@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
-import { createAurotroneOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import { createAdmittedHostCapabilityTestFixture } from "./host-capability.test-support.js";
 
 const mocks = vi.hoisted(() => ({
@@ -57,7 +57,7 @@ async function readBoardThroughHost(targets?: {
       sessionKey: RUN_KEY,
       runSessionKey: RUN_KEY,
       runtimeToolAllowlist: ["dashboard"],
-      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+      toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
     })) ?? [];
   const dashboard = tools.find((tool) => tool.name === "dashboard");
   expect(dashboard).toBeDefined();

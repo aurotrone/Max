@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sameFileIdentity, type ExactFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { fileStore } from "@aurotrone/fs-safe/store";
-import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
-import { maxBytesForKind, type MediaKind } from "@aurotrone/media-core/constants";
-import { extensionForMime, normalizeMimeType } from "@aurotrone/media-core/mime";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { raceWithTimeout } from "@aurotrone/retry";
+import { sameFileIdentity, type ExactFileIdentity } from "@max/fs-safe/advanced";
+import { fileStore } from "@max/fs-safe/store";
+import { withTempWorkspace } from "@max/fs-safe/temp";
+import { maxBytesForKind, type MediaKind } from "@max/media-core/constants";
+import { extensionForMime, normalizeMimeType } from "@max/media-core/mime";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { raceWithTimeout } from "@max/retry";
 import { createAbortError, racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { copyFileHandle } from "../infra/file-descriptor.js";
 import { openLocalFileSafely } from "../infra/fs-safe.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { runBestEffortCleanup } from "../infra/non-fatal-cleanup.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { bindCommandStdinFile, openCommandStdinFile } from "../process/command-stdin-file.js";
 import { createPermitPool } from "../shared/permit-pool.js";
@@ -558,7 +558,7 @@ export async function resolvePlaybackTranscode(
     }
     const outputBuffer = await withTempWorkspace(
       {
-        rootDir: resolvePreferredAurotroneTmpDir(),
+        rootDir: resolvePreferredMaxTmpDir(),
         prefix: "playback-transcode-",
       },
       async (workspace) => {

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { normalizeToolParameterSchema } from "@aurotrone/ai/internal/tool-schema";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { normalizeToolParameterSchema } from "@max/ai/internal/tool-schema";
+import { expectDefined } from "@max/normalization-core";
 import { Check } from "typebox/value";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { loadCodexDynamicToolBuildTestFixture } from "../extensions/codex/test-api.js";
@@ -12,7 +12,7 @@ import {
   makeCall,
   user,
 } from "../packages/agent-core/src/agent-loop.test-support.js";
-import { createAurotroneReadTool } from "../src/agents/agent-tools.read.js";
+import { createMaxReadTool } from "../src/agents/agent-tools.read.js";
 import { resolveTurnToolSurface } from "../src/agents/agent-tools.turn-authority.js";
 import { testing as cliBackends } from "../src/agents/cli-backends.test-support.js";
 import {
@@ -36,8 +36,8 @@ import { admissionFixture } from "../src/agents/harness/host-capability.shard.te
 import { createAgentHarnessPromptToolPolicy } from "../src/agents/harness/prompt-tool-policy.js";
 import { createPreparedAgentHarnessToolSurfaceRuntime } from "../src/agents/harness/tool-surface-runtime.js";
 import { MemoryScribeWork, wrapReadSourceCapture } from "../src/agents/knowledge-memory-scribe.js";
-import * as pluginTools from "../src/agents/aurotrone-plugin-tools.js";
-import * as toolFactory from "../src/agents/aurotrone-tools.js";
+import * as pluginTools from "../src/agents/max-plugin-tools.js";
+import * as toolFactory from "../src/agents/max-tools.js";
 import { holdParticipationTool } from "../src/agents/participation-access-hold.js";
 import { requestParticipationToolAccess } from "../src/agents/participation-access-request.js";
 import { createSandboxFsBridge } from "../src/agents/sandbox/fs-bridge.js";
@@ -58,7 +58,7 @@ import {
 import { prepareAgentToolSurfacePresentation } from "../src/agents/tool-surface-model-plan.js";
 import { selectAlwaysLoadedPluginToolNames } from "../src/agents/tool-surface-plan.js";
 import * as inProcessGateway from "../src/agents/tools/in-process-gateway.js";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -71,7 +71,7 @@ import * as mcp from "../src/gateway/mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "../src/gateway/mcp-http.js";
 import { readMcpPayload } from "../src/gateway/mcp-http.test-support.js";
 import { createPluginStateRuntimeStores } from "../src/plugin-state/plugin-state-store.js";
-import { loadAurotronePlugins } from "../src/plugins/loader.js";
+import { loadMaxPlugins } from "../src/plugins/loader.js";
 import { resolveMemoryAudienceFromEntry } from "../src/plugins/memory-audience.js";
 import { resetPluginRuntimeStateForTest } from "../src/plugins/runtime.js";
 import { shareVitestModuleGraphWithBundledPlugin } from "../src/plugins/test-helpers/vitest-plugin-host-graph.js";
@@ -91,7 +91,7 @@ const progress = "knowledge_memory_import_progress";
 
 it("prioritizes correction alongside new saves and their supporting reads", async () => {
   const { f } = await register();
-  vi.stubEnv("AUROTRONE_STATE_DIR", f.stateDir);
+  vi.stubEnv("MAX_STATE_DIR", f.stateDir);
   onTestFinished(() => {
     vi.unstubAllEnvs();
   });
@@ -121,7 +121,7 @@ it("prioritizes correction alongside new saves and their supporting reads", asyn
 async function openImport(text: string) {
   const f = await register();
   const workspace = f.f.root;
-  vi.stubEnv("AUROTRONE_STATE_DIR", f.f.stateDir);
+  vi.stubEnv("MAX_STATE_DIR", f.f.stateDir);
   onTestFinished(() => {
     vi.unstubAllEnvs();
   });
@@ -676,7 +676,7 @@ it("keeps a completion authored alongside the last page pending until a later re
   );
   await f.tool(progress, { operation: "check" });
   const read = wrapReadSourceCapture(
-    createAurotroneReadTool(createReadTool(workspace), { cwd: workspace }),
+    createMaxReadTool(createReadTool(workspace), { cwd: workspace }),
     workspace,
     (readPage) => work.observe({ completed: [], readPage }),
   );
@@ -766,7 +766,7 @@ it("refreshes the checked hash when MEMORY.md changes before the final page", as
   await read.execute("original", { path: "MEMORY.md" });
   await writeFile(path.join(workspace, "MEMORY.md"), "Routine check started.");
   const inventory = await f.tool(progress, { operation: "check" });
-  expect(inventory.nextAction).toContain("Call Aurotrone’s read tool");
+  expect(inventory.nextAction).toContain("Call Max’s read tool");
   const [file] = inventory.files;
   await writeFile(path.join(workspace, file.path), "Routine check finished.");
   const page = await read.execute("edited", { path: file.path });
@@ -817,7 +817,7 @@ it("discards the receipt when a recheck finds MEMORY.md missing", async () => {
   expect(restored.files).toEqual([file]);
   expect(await f.tool(progress, complete)).toMatchObject({
     completed: [],
-    nextAction: expect.stringContaining("Call Aurotrone’s read tool"),
+    nextAction: expect.stringContaining("Call Max’s read tool"),
   });
 });
 
@@ -825,7 +825,7 @@ it.each([false, true])(
   "imports a daily note through its native sandbox grant (bound=%s)",
   async (bound) => {
     const f = await register();
-    vi.stubEnv("AUROTRONE_STATE_DIR", f.f.stateDir);
+    vi.stubEnv("MAX_STATE_DIR", f.f.stateDir);
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
@@ -839,7 +839,7 @@ it.each([false, true])(
     const file = { path: note, sha256: createHash("sha256").update(source).digest("hex") };
     await mkdir(path.join(guest, "memory"), { recursive: true });
     await writeFile(path.join(guest, note), source);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: { workspace, sandbox: { mode: "all" } },
         entries: {
@@ -862,7 +862,7 @@ it.each([false, true])(
       resetPluginRuntimeStateForTest();
       restore();
     });
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       config: cfg,
       workspaceDir: workspace,
       onlyPluginIds: ["knowledge"],
@@ -1078,9 +1078,9 @@ it.each([history, revision, undefined])(
       ],
     });
     onTestFinished(() => cliBackends.resetDepsForTest());
-    const buildTools = toolFactory.createAurotroneToolsAsync;
+    const buildTools = toolFactory.createMaxToolsAsync;
     const catalog = vi
-      .spyOn(toolFactory, "createAurotroneToolsAsync")
+      .spyOn(toolFactory, "createMaxToolsAsync")
       .mockImplementation(async (...args) => [
         ...(await buildTools(...args)).filter((tool) => tool.name === "sessions_spawn"),
         ...tools.filter((tool) => tool.name === history),
@@ -1134,7 +1134,7 @@ it.each([history, revision, undefined])(
     expectDefined(
       captureCliMcpStartup(
         ordinary,
-        names.map((name) => "mcp__aurotrone__" + name),
+        names.map((name) => "mcp__max__" + name),
         native,
       ),
       "observed startup",
@@ -1365,7 +1365,7 @@ it("persists observed listing activity through the plugin-harness tool surface",
             };
     });
   const pluginResolve = vi
-    .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
+    .spyOn(pluginTools, "resolveMaxPluginToolsForOptionsAsync")
     .mockImplementation(async ({ options }) => {
       f.context.toolBindings = options?.toolBindings;
       return f.registeredTools();

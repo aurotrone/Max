@@ -88,7 +88,7 @@ describe("configured UI development Gateway", () => {
       }
       response.setHeader("Content-Type", "application/json");
       response.setHeader("Set-Cookie", [
-        "fixture=opaque; Path=/__aurotrone__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict",
+        "fixture=opaque; Path=/__max__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict",
         "other=opaque; Path=/api/demo/; HttpOnly",
       ]);
       response.end(JSON.stringify({ owner: "gateway", path: request.url }));
@@ -114,7 +114,7 @@ describe("configured UI development Gateway", () => {
         upstream.listen(0, "127.0.0.1");
         await once(upstream, "listening");
         const upstreamUrl = `http://127.0.0.1:${(upstream.address() as AddressInfo).port}`;
-        vi.stubEnv("AUROTRONE_UI_DEV_GATEWAY_URL", upstreamUrl);
+        vi.stubEnv("MAX_UI_DEV_GATEWAY_URL", upstreamUrl);
         const config = controlUiViteConfig({ command: "serve" });
         for (const options of Object.values(config.server?.proxy ?? {})) {
           if (typeof options === "string") {
@@ -162,7 +162,7 @@ describe("configured UI development Gateway", () => {
           server: { ...config.server, port: 0, watch: null },
         });
         const gateway = createControlUiDevGateway(upstreamUrl)!.gateway;
-        vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", gateway);
+        vi.stubGlobal("MAX_UI_DEV_GATEWAY", gateway);
         const httpServer = server.httpServer!;
         const listening = once(httpServer, "listening");
         httpServer.listen(0, "127.0.0.1");
@@ -189,7 +189,7 @@ describe("configured UI development Gateway", () => {
           origin: uiOrigin,
         });
         expect(response.headers.getSetCookie()).toEqual([
-          `fixture=opaque; Path=${gateway.proxyPath}/__aurotrone__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict`,
+          `fixture=opaque; Path=${gateway.proxyPath}/__max__/plugins/control-ui/demo/; HttpOnly; Secure; SameSite=Strict`,
           `other=opaque; Path=${gateway.proxyPath}/api/demo/; HttpOnly`,
         ]);
         const plugin = await fetch(
@@ -311,23 +311,23 @@ describe("configured UI development Gateway", () => {
   });
 
   it("keeps logical Gateway identity while translating its resource base and socket", () => {
-    const configured = createControlUiDevGateway("https://gateway.example/aurotrone/")!.gateway;
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", configured);
+    const configured = createControlUiDevGateway("https://gateway.example/max/")!.gateway;
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", configured);
     vi.stubGlobal("location", new URL("http://localhost:5173/"));
-    expect(configured.gatewayUrl).toBe("wss://gateway.example/aurotrone");
-    expect(isConfiguredUiDevGateway("wss://gateway.example/aurotrone/")).toBe(true);
-    expect(isConfiguredUiDevGateway("wss://other.example/aurotrone")).toBe(false);
+    expect(configured.gatewayUrl).toBe("wss://gateway.example/max");
+    expect(isConfiguredUiDevGateway("wss://gateway.example/max/")).toBe(true);
+    expect(isConfiguredUiDevGateway("wss://other.example/max")).toBe(false);
     expect(hasSameOriginGatewayTransport(configured.gatewayUrl)).toBe(true);
-    expect(hasSameOriginGatewayTransport("wss://other.example/aurotrone")).toBe(false);
+    expect(hasSameOriginGatewayTransport("wss://other.example/max")).toBe(false);
     expect(gatewayWebSocketTransportUrl(configured.gatewayUrl)).toBe(
-      `ws://localhost:5173${configured.proxyPath}/aurotrone`,
+      `ws://localhost:5173${configured.proxyPath}/max`,
     );
-    expect(gatewayWebSocketTransportUrl("wss://other.example/aurotrone")).toBe(
-      "wss://other.example/aurotrone",
+    expect(gatewayWebSocketTransportUrl("wss://other.example/max")).toBe(
+      "wss://other.example/max",
     );
-    expect(uiDevGatewayResourceBasePath()).toBe(`${configured.proxyPath}/aurotrone`);
-    const asset = uiDevGatewayResourceUrl("https://gateway.example/aurotrone/avatar/main?v=2");
-    expect(asset).toBe(`${configured.proxyPath}/aurotrone/avatar/main?v=2`);
+    expect(uiDevGatewayResourceBasePath()).toBe(`${configured.proxyPath}/max`);
+    const asset = uiDevGatewayResourceUrl("https://gateway.example/max/avatar/main?v=2");
+    expect(asset).toBe(`${configured.proxyPath}/max/avatar/main?v=2`);
     expect(uiDevGatewayResourceUrl(asset)).toBe(asset);
     expect(uiDevGatewayResourceUrl("https://other.example/avatar/main")).toBe(
       "https://other.example/avatar/main",
@@ -345,22 +345,22 @@ describe("configured UI development Gateway", () => {
     "http://localhost:18789?token=credential",
     "http://localhost:18789#token=credential",
   ])("rejects an invalid or credential-bearing dev target without echoing it (%#)", (target) => {
-    expect(() => createControlUiDevGateway(target)).toThrow(/AUROTRONE_UI_DEV_GATEWAY_URL/);
+    expect(() => createControlUiDevGateway(target)).toThrow(/MAX_UI_DEV_GATEWAY_URL/);
     expect(() => createControlUiDevGateway(target)).not.toThrow(target);
   });
 
   it("does not enable the transport in bundled builds or unconfigured development", () => {
-    vi.stubEnv("AUROTRONE_UI_DEV_GATEWAY_URL", "http://localhost:18789");
+    vi.stubEnv("MAX_UI_DEV_GATEWAY_URL", "http://localhost:18789");
     vi.stubEnv("NODE_ENV", "development");
     const bundled = controlUiViteConfig({ command: "build" });
     expect(bundled.server?.proxy).toBeUndefined();
-    expect(bundled.define?.["globalThis.AUROTRONE_UI_DEV_SERVER"]).toBe("false");
-    vi.stubEnv("AUROTRONE_UI_DEV_GATEWAY_URL", "");
+    expect(bundled.define?.["globalThis.MAX_UI_DEV_SERVER"]).toBe("false");
+    vi.stubEnv("MAX_UI_DEV_GATEWAY_URL", "");
     vi.stubEnv("NODE_ENV", "production");
     const development = controlUiViteConfig({ command: "serve" });
     expect(development.server?.proxy).toBeUndefined();
-    expect(development.define?.["globalThis.AUROTRONE_UI_DEV_SERVER"]).toBe("true");
-    vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", undefined);
+    expect(development.define?.["globalThis.MAX_UI_DEV_SERVER"]).toBe("true");
+    vi.stubGlobal("MAX_UI_DEV_GATEWAY", undefined);
     expect(gatewayWebSocketTransportUrl("ws://localhost:18789")).toBe("ws://localhost:18789");
     expect(uiDevGatewayResourceUrl("/avatar/main")).toBe("/avatar/main");
   });

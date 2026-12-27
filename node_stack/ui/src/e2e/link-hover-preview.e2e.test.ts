@@ -13,7 +13,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 
 const suite = createControlUiE2eSuite({ name: "Link hover previews" });
 const url = "https://example.com/field-guide";
-const repositoryUrl = "https://github.com/aurotrone/aurotrone";
+const repositoryUrl = "https://github.com/max/Max";
 const pullUrl = `${repositoryUrl}/pull/42`;
 const readerMethods = [...defaultControlUiFeatureMethods, "forge.preview", "forge.detail"];
 const historyMessages = [
@@ -21,17 +21,17 @@ const historyMessages = [
   {
     role: "assistant",
     content:
-      "Start with the [Field guide](https://example.com/field-guide) for a practical introduction.\n\nExplore the [Aurotrone repository](https://github.com/aurotrone/aurotrone). The [project update](https://github.com/aurotrone/aurotrone/pull/42) has the implementation details.\n\nYou can also read the [reference notes](https://example.org/notes).",
+      "Start with the [Field guide](https://example.com/field-guide) for a practical introduction.\n\nExplore the [Max repository](https://github.com/max/Max). The [project update](https://github.com/max/Max/pull/42) has the implementation details.\n\nYou can also read the [reference notes](https://example.org/notes).",
     timestamp: 2000,
   },
 ];
 const preview = {
-  title: "Aurotrone field guide",
+  title: "Max field guide",
   description:
     "A practical introduction to your personal assistant. Explore the guide, follow the examples, and make it your own.",
   imageDataUrl:
     "data:image/png;base64," +
-    readFileSync("docs/assets/aurotrone-hero-dark.png").toString("base64"),
+    readFileSync("docs/assets/max-hero-dark.png").toString("base64"),
   faviconDataUrl:
     "data:image/png;base64," + readFileSync("ui/public/favicon-32.png").toString("base64"),
 };
@@ -46,7 +46,7 @@ async function assertBounds(card: Locator, width: number, height: number, checkL
 }
 function hasGuideTooltip(page: Page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll("aurotrone-tooltip")].some(
+    [...document.querySelectorAll("max-tooltip")].some(
       (element) => element.content === "Guide details",
     ),
   );
@@ -69,7 +69,7 @@ function fallbackCase(route: string, href: string, reader = false, input = "poin
   return {
     route,
     routeId: route === "chat" ? "chat" : "about",
-    selector: `${route === "chat" ? ".chat-group.assistant a" : "aurotrone-about-page nav a"}[href="${href}"]`,
+    selector: `${route === "chat" ? ".chat-group.assistant a" : "max-about-page nav a"}[href="${href}"]`,
     reader,
     input,
   };
@@ -80,14 +80,14 @@ async function prepareFallbackLink(link: Locator) {
   expect(
     await link.evaluate(
       (anchor) =>
-        getComputedStyle(anchor.closest("aurotrone-link-reader-hovercard-provider")!).display,
+        getComputedStyle(anchor.closest("max-link-reader-hovercard-provider")!).display,
     ),
   ).toBe("contents");
 }
 async function expectProviderUnloaded(page: Page) {
   expect(
     await page.evaluate(
-      () => customElements.get("aurotrone-link-reader-hovercard-provider") === undefined,
+      () => customElements.get("max-link-reader-hovercard-provider") === undefined,
     ),
   ).toBe(true);
 }
@@ -174,7 +174,7 @@ suite.define(() => {
         expect(await card.count()).toBe(0);
         expect(await hasGuideTooltip(page)).toBe(false);
         expect(await link.evaluate((element) => element === document.activeElement)).toBe(true);
-        const repository = page.getByRole("link", { name: "Aurotrone repository", exact: true });
+        const repository = page.getByRole("link", { name: "Max repository", exact: true });
         await hoverPreview(repository, card, preview.title, true);
         expect(await card.locator("a").getAttribute("href")).toBe(repositoryUrl);
         expect(await card.locator(".link-hovercard__identity").textContent()).toContain(
@@ -218,7 +218,7 @@ suite.define(() => {
   });
 
   it.each([
-    fallbackCase("settings/about", "https://docs.aurotrone.ai"),
+    fallbackCase("settings/about", "https://docs.max.ai"),
     fallbackCase("chat", url),
     fallbackCase("chat", pullUrl, true),
     fallbackCase("chat", pullUrl, true, "focus"),
@@ -268,7 +268,7 @@ suite.define(() => {
 
   it("preserves detail-only, internal, session, file and explicit external-panel links", () =>
     suite.withPage({}, async ({ page }) => {
-      const commitUrl = "https://github.com/aurotrone/aurotrone/commit/" + "a".repeat(40);
+      const commitUrl = "https://github.com/max/Max/commit/" + "a".repeat(40);
       const gateway = await openPreviewPage(page, {
         historyMessages: [
           {
@@ -324,8 +324,8 @@ suite.define(() => {
       const originalControl = await control.elementHandle();
       await control.hover();
       await page.evaluate(async () => {
-        await customElements.whenDefined("aurotrone-link-reader-hovercard-provider");
-        await document.querySelector("aurotrone-link-reader-hovercard-provider")?.updateComplete;
+        await customElements.whenDefined("max-link-reader-hovercard-provider");
+        await document.querySelector("max-link-reader-hovercard-provider")?.updateComplete;
       });
       await page.clock.runFor(400);
       expect(

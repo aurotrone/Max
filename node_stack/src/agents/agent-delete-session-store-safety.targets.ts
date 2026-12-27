@@ -4,7 +4,7 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { listSqliteTargetCandidatePathsForSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { expandHomePrefix, resolveRequiredHomeDir, resolveUserPath } from "../infra/home-dir.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -23,7 +23,7 @@ function captureCandidates(stores: readonly string[]) {
 }
 
 export function prepareAgentSessionStoreDeletionSafety(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId: string,
   environment: NodeJS.ProcessEnv,
 ): AgentDeletionSessionStoreSafetyInput {

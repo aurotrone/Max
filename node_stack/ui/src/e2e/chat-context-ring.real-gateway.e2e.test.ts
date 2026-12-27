@@ -2,7 +2,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Page, WebSocketRoute } from "playwright";
 import { expect, it } from "vitest";
 import { appendTranscriptMessages } from "../../../src/config/sessions/session-accessor.ts";
@@ -12,7 +12,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../../test/helpers/openai-responses-sse.ts";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -339,7 +339,7 @@ const firstPaint = (page: Page) =>
       }),
   );
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let provider: Awaited<ReturnType<typeof startScriptedProvider>>;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 const suite = createControlUiE2eSuite({
@@ -361,7 +361,7 @@ const suite = createControlUiE2eSuite({
           models: [
             { id: "long", name: "Long context", contextWindow: 1_000_000, maxTokens: 8_192 },
           ],
-          defaults: { workspace: "${AUROTRONE_WORKSPACE_DIR}" },
+          defaults: { workspace: "${MAX_WORKSPACE_DIR}" },
           config: {
             update: { checkOnStart: false },
             tools: {
@@ -374,7 +374,7 @@ const suite = createControlUiE2eSuite({
         }),
       [() => provider.stop()],
       (gateway) => {
-        gateway.env.AUROTRONE_WORKSPACE_DIR = gateway.state.path("public-workspace");
+        gateway.env.MAX_WORKSPACE_DIR = gateway.state.path("public-workspace");
       },
     );
     instance = server.instance;
@@ -607,7 +607,7 @@ suite.define(() => {
 
         await measure("session-switch", async () => {
           await page
-            .locator(`aurotrone-app-sidebar [data-session-key="${beta.key}"]`)
+            .locator(`max-app-sidebar [data-session-key="${beta.key}"]`)
             .first()
             .click();
           await expect.poll(() => new URL(page.url()).pathname).toContain("ring-beta");
@@ -674,7 +674,7 @@ suite.define(() => {
         };
         await heldOpen("return-remount", false, async () => {
           await page
-            .locator(`aurotrone-app-sidebar [data-session-key="${alpha.key}"]`)
+            .locator(`max-app-sidebar [data-session-key="${alpha.key}"]`)
             .first()
             .click();
           await expect.poll(() => new URL(page.url()).pathname).toContain("ring-alpha");

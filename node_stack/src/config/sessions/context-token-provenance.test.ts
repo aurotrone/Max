@@ -32,7 +32,7 @@ it("rejects a locked window owned by a different model", () => {
 it.each([
   [
     "current resolution for a different producer",
-    { agentHarnessId: "aurotrone" },
+    { agentHarnessId: "max" },
     1_000_000,
     1_000_000,
   ],
@@ -40,7 +40,7 @@ it.each([
   ["rejected legacy resolution", { contextTokensSource: "resolved" }, undefined, undefined],
   [
     "rejected resolution from another harness",
-    { contextTokensSource: "resolved-v1", agentHarnessId: "aurotrone" },
+    { contextTokensSource: "resolved-v1", agentHarnessId: "max" },
     undefined,
     undefined,
   ],
@@ -82,14 +82,14 @@ it("keeps a narrower budget owned by the serving runtime", () => {
     ...entry,
     modelProvider: budgetSelection.provider,
     model: budgetSelection.model,
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     contextTokens: 200_000,
     contextTokensSource: "runtime" as const,
   };
   const contextTokens = resolveProjectedSessionContextTokens({
     entry: runtimeEntry,
     ...budgetSelection,
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     resolvedContextTokens: 262_144,
   });
   expect(contextTokens).toBe(200_000);

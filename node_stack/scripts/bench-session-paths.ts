@@ -2,26 +2,26 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import { normalizeAgentId } from "../src/routing/session-key.js";
-import { resolveAurotroneAgentSqlitePath } from "../src/state/aurotrone-agent-db.paths.js";
-import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../src/state/max-agent-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../src/state/max-state-db.paths.js";
 
-type Options = Parameters<typeof resolveAurotroneAgentSqlitePath>[0];
+type Options = Parameters<typeof resolveMaxAgentSqlitePath>[0];
 
 function baseline(options: Options): string {
   const agentId = normalizeAgentId(options.agentId);
   return path.resolve(
     options.path ??
       path.join(
-        path.dirname(path.dirname(resolveAurotroneStateSqlitePath(options.env ?? process.env))),
+        path.dirname(path.dirname(resolveMaxStateSqlitePath(options.env ?? process.env))),
         "agents",
         agentId,
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       ),
   );
 }
 
-const env = { AUROTRONE_STATE_DIR: path.join(os.tmpdir(), "aurotrone-path-bench") };
+const env = { MAX_STATE_DIR: path.join(os.tmpdir(), "max-path-bench") };
 const scans = 50;
 let checksum = 0;
 
@@ -39,18 +39,18 @@ console.log(JSON.stringify({ node: process.version, platform: process.platform, 
 for (const agents of [1, 8, 512]) {
   const rows = Array.from({ length: 4428 }, (_, i) => ({ agentId: `bench-${i % agents}`, env }));
   for (const row of rows) {
-    assert.equal(resolveAurotroneAgentSqlitePath(row), baseline(row));
+    assert.equal(resolveMaxAgentSqlitePath(row), baseline(row));
   }
   measure(baseline, rows);
-  measure(resolveAurotroneAgentSqlitePath, rows);
+  measure(resolveMaxAgentSqlitePath, rows);
   const before: number[] = [];
   const after: number[] = [];
   for (let sample = 0; sample < 7; sample++) {
     if (sample % 2 === 0) {
       before.push(measure(baseline, rows));
-      after.push(measure(resolveAurotroneAgentSqlitePath, rows));
+      after.push(measure(resolveMaxAgentSqlitePath, rows));
     } else {
-      after.push(measure(resolveAurotroneAgentSqlitePath, rows));
+      after.push(measure(resolveMaxAgentSqlitePath, rows));
       before.push(measure(baseline, rows));
     }
   }

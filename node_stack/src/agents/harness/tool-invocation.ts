@@ -1,5 +1,5 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { asNonArrayRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { asNonArrayRecord, isRecord } from "@max/normalization-core/record-coerce";
 import type { AgentToolResult } from "../../../packages/agent-core/src/types.js";
 import type { AgentToolResultMiddlewareEvent } from "../../plugins/agent-tool-result-middleware-types.js";
 import { classifyAgentToolSource } from "../../plugins/tool-metadata.js";
@@ -62,7 +62,7 @@ export async function runAgentHarnessToolInvocation<TResult>(params: {
     const tool = params.tool;
     if (!tool) {
       throw new Error(
-        params.unavailableToolMessage ?? `Aurotrone tool is unavailable: ${params.call.toolName}`,
+        params.unavailableToolMessage ?? `Max tool is unavailable: ${params.call.toolName}`,
       );
     }
     if (readToolExecutionRefusal(tool.execute)?.pureGate === true) {
@@ -82,7 +82,7 @@ export async function runAgentHarnessToolInvocation<TResult>(params: {
         const prepared = params.prepareArguments(toolArgs, Boolean(prepare));
         preparedArgs = isPromiseLike(prepared) ? await prepared : prepared;
       }
-      if (params.validateArguments && classifyAgentToolSource(tool).source === "aurotrone") {
+      if (params.validateArguments && classifyAgentToolSource(tool).source === "max") {
         preparedArgs = coerceToolExecutionArguments(tool, tool.parameters, preparedArgs);
       }
       const executionArguments = isRecord(preparedArgs) ? preparedArgs : initialArguments;

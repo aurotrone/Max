@@ -16,14 +16,14 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   }),
 );
 async function withRestartSentinelStateDir(run: () => Promise<void>) {
-  await withEnvAsync({ AUROTRONE_STATE_DIR: tempDirs.make("handoff-sentinel-") }, run);
+  await withEnvAsync({ MAX_STATE_DIR: tempDirs.make("handoff-sentinel-") }, run);
 }
 
 describe("managed handoff sentinel owner", () => {
   const handoff = {
     handoffId: "managed-handoff",
     runId: "managed-run",
-    root: "/fixture/aurotrone",
+    root: "/fixture/max",
   };
   const handoffPayload = {
     kind: "update" as const,
@@ -38,7 +38,7 @@ describe("managed handoff sentinel owner", () => {
     ...handoff,
     fallbackPayload: handoffPayload,
     reason: "managed-service-handoff-failed",
-    triageHint: "Run aurotrone update repair",
+    triageHint: "Run max update repair",
     serviceKind: "launchd",
     handoffFailure: "candidate failed",
   };
@@ -65,7 +65,7 @@ describe("managed handoff sentinel owner", () => {
       expect(recorded.kind).toBe("recorded");
       expect(recorded.sentinel?.payload).toMatchObject({
         status: "error",
-        doctorHint: "Run aurotrone update repair",
+        doctorHint: "Run max update repair",
         stats: {
           reason: "candidate-doctor-failed",
           steps: [{ name: "service-restore", command: "launchd", log: { exitCode: 0 } }],

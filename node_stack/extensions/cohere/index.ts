@@ -1,17 +1,17 @@
 import {
   buildManifestModelProviderConfig,
   readManifestProviderDefaultModelRef,
-} from "aurotrone/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
-import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
+} from "max/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "max/plugin-sdk/provider-entry";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { createProviderConnectionPresetAppliers } from "max/plugin-sdk/provider-onboard";
+import { buildProviderStreamFamilyHooks } from "max/plugin-sdk/provider-stream-family";
 import {
   asOptionalObjectRecord,
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/string-coerce-runtime";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const COHERE_MANIFEST_CATALOG = manifest.modelCatalog.providers.cohere;
 

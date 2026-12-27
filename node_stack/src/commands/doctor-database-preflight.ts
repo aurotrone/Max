@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   collectNestedErrorCandidates,
   extractErrorCode,
-} from "@aurotrone/normalization-core/error-coercion";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/error-coercion";
+import type { MaxConfig } from "../config/types.max.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { classifyGatewayStorageFailure } from "../infra/sqlite-error-diagnostics.js";
@@ -14,12 +14,12 @@ import type { PreparedAgentDatabaseMigrationDiscovery } from "../infra/state-mig
 import { DoctorUnreadableStateDatabaseError } from "../infra/state-repair-message.js";
 import { isUpdateRehearsalReadOnlyPath } from "../infra/update-rehearsal-paths.js";
 import { shellEscape } from "../shared/shell-quote.js";
-import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxDatabaseSchemaPreflight } from "../state/max-database-preflight.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import { resolveRelativeSessionStoreMigrationTargets } from "./doctor-relative-session-store-paths.js";
 
-export type DoctorDatabasePreflight = AurotroneDatabaseSchemaPreflight & {
+export type DoctorDatabasePreflight = MaxDatabaseSchemaPreflight & {
   verifiedSnapshots?: readonly BackupSqliteSnapshotFact[];
   agentDatabaseMigrationDiscovery?: PreparedAgentDatabaseMigrationDiscovery;
   agentDatabaseRecoveryConfigValid?: boolean;
@@ -33,14 +33,14 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
     !collectNestedErrorCandidates(error).some(
       (cause) =>
         cause instanceof DoctorUnreadableStateDatabaseError ||
-        extractErrorCode(cause) === "AUROTRONE_STATE_LEASE_STORAGE_FAILED" ||
+        extractErrorCode(cause) === "MAX_STATE_LEASE_STORAGE_FAILED" ||
         classifyGatewayStorageFailure(cause) === "SQLITE_READONLY" ||
         isPermissionFailure(cause),
     )
   ) {
     return undefined;
   }
-  const databasePath = resolveAurotroneStateSqlitePath();
+  const databasePath = resolveMaxStateSqlitePath();
   let target = databasePath;
   try {
     for (target of resolveSqliteDatabaseFilePaths(databasePath)) {
@@ -53,7 +53,7 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
       }
     }
     target = path.dirname(databasePath);
-    const probe = path.join(target, `.aurotrone-write-probe-${randomUUID()}`);
+    const probe = path.join(target, `.max-write-probe-${randomUUID()}`);
     const descriptor = fs.openSync(probe, "wx", 0o600);
     try {
       fs.closeSync(descriptor);
@@ -64,7 +64,7 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
     if (isPermissionFailure(cause)) {
       const quotedTarget = shellEscape(target);
       return new Error(
-        `State storage is not writable at ${target} (database: ${databasePath}). Fix ownership and permissions for the user running Aurotrone (for example: sudo chown "$(id -u):$(id -g)" ${quotedTarget}); the database and sidecars need read/write access and parent directories need write/search access. Or remount the volume writable. If the file or directory is immutable, clear its immutable flag (on macOS: chflags nouchg ${quotedTarget}). Then rerun aurotrone doctor. For read-only diagnostics, use aurotrone doctor --lint.`,
+        `State storage is not writable at ${target} (database: ${databasePath}). Fix ownership and permissions for the user running Max (for example: sudo chown "$(id -u):$(id -g)" ${quotedTarget}); the database and sidecars need read/write access and parent directories need write/search access. Or remount the volume writable. If the file or directory is immutable, clear its immutable flag (on macOS: chflags nouchg ${quotedTarget}). Then rerun max doctor. For read-only diagnostics, use max doctor --lint.`,
         { cause: error },
       );
     }
@@ -75,7 +75,7 @@ export function diagnoseDoctorStateStorageFailure(error: unknown): Error | undef
 export async function prepareDoctorDatabasePreflight(
   options: {
     scope?: "state";
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     verifyCurrentSchemaShape?: boolean;
     preserveSourceArtifacts?: true;
     skipCorruptAgentStores?: true;
@@ -86,7 +86,7 @@ export async function prepareDoctorDatabasePreflight(
     await readConfigSnapshotForEngineSelection();
   }
   const { scope, preserveSourceArtifacts } = options;
-  const databasePreflight = await import("../state/aurotrone-database-preflight.js");
+  const databasePreflight = await import("../state/max-database-preflight.js");
   const [
     { createConfigIO },
     targets,
@@ -96,7 +96,7 @@ export async function prepareDoctorDatabasePreflight(
     import("../config/io.js"),
     import("../config/sessions/targets.js"),
     import("../agents/agent-scope-config.js"),
-    import("../state/aurotrone-state-db-doctor-schema.js"),
+    import("../state/max-state-db-doctor-schema.js"),
   ]);
   const snapshot =
     scope === "state" || options.cfg
@@ -109,7 +109,7 @@ export async function prepareDoctorDatabasePreflight(
   const cfg =
     scope === "state" ? undefined : (options.cfg ?? snapshot?.sourceConfig ?? snapshot?.config);
   let agentDatabaseMigrationDiscovery: PreparedAgentDatabaseMigrationDiscovery | undefined;
-  const databaseSchemas = await databasePreflight.preflightAurotroneDatabaseSchemas({
+  const databaseSchemas = await databasePreflight.preflightMaxDatabaseSchemas({
     env: process.env,
     scope,
     openStateSchemaReadAdmission: openDoctorStateSchemaReadAdmission,
@@ -121,7 +121,7 @@ export async function prepareDoctorDatabasePreflight(
           configuredAgentDatabaseTargets: (registered) => [
             ...listAgentIds(cfg).map((agentId) => ({
               agentId,
-              path: path.join(resolveAgentDir(cfg, agentId), "aurotrone-agent.sqlite"),
+              path: path.join(resolveAgentDir(cfg, agentId), "max-agent.sqlite"),
             })),
             ...resolveRelativeSessionStoreMigrationTargets(cfg, process.env, registered).filter(
               (target) => !isUpdateRehearsalReadOnlyPath(target.path, process.env),
@@ -137,7 +137,7 @@ export async function prepareDoctorDatabasePreflight(
       : {}),
   });
   if (databaseSchemas.incompatible.length > 0) {
-    throw new databasePreflight.AurotroneDatabaseSchemaPreflightError(databaseSchemas.incompatible, {
+    throw new databasePreflight.MaxDatabaseSchemaPreflightError(databaseSchemas.incompatible, {
       operation: "doctor",
     });
   }
@@ -148,7 +148,7 @@ export async function prepareDoctorDatabasePreflight(
     throw new DoctorUnreadableStateDatabaseError(
       unreadableStateDatabase.path,
       unreadableStateDatabase.reason,
-      { cause: databasePreflight.getAurotroneDatabaseReadinessFailure(unreadableStateDatabase) },
+      { cause: databasePreflight.getMaxDatabaseReadinessFailure(unreadableStateDatabase) },
     );
   }
   return {

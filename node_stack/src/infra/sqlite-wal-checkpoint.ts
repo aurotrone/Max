@@ -43,7 +43,7 @@ export type SqliteWalCheckpointSnapshot = {
 };
 export type SqliteWalCheckpointObservation = SqliteWalCheckpointSnapshot & { databasePath: string };
 const checkpointListeners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWalCheckpointListeners"),
+  Symbol.for("max.sqliteWalCheckpointListeners"),
   () => new Set<(observation: SqliteWalCheckpointObservation) => void>(),
 );
 
@@ -130,7 +130,7 @@ function readCheckpointResult(row: Record<string, SQLOutputValue> | undefined) {
 
 const MAX_RECENT_CHECKPOINTS = 32;
 const recentCheckpoints = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteRecentCheckpoints"),
+  Symbol.for("max.sqliteRecentCheckpoints"),
   () => [] as { start: number; end: number }[],
 );
 
@@ -173,7 +173,7 @@ export function truncateSqliteWal(database: DatabaseSync, sqlitePath: string): v
   }
   if (busy !== 0) {
     throw new SqliteWalCheckpointBusyError(
-      `SQLite checkpoint remained busy for ${sqlitePath}. Stop Aurotrone and retry.`,
+      `SQLite checkpoint remained busy for ${sqlitePath}. Stop Max and retry.`,
     );
   }
 }

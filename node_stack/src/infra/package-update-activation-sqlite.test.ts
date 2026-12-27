@@ -26,12 +26,12 @@ afterEach(async () => {
 
 it
   .skipIf(process.platform === "win32")
-  .each(["AUROTRONE_SQLITE_LIBRARY", "HOMEBREW_PREFIX"] as const)(
+  .each(["MAX_SQLITE_LIBRARY", "HOMEBREW_PREFIX"] as const)(
   "retains admitted %s selection in the helper and clean-shell receipt command",
   async (key) => {
     const { root, childGuardEnv } = fixture.setup();
     const library = path.join(root, "operator's custom $sqlite", "libsqlite3.dylib");
-    const env = { [key]: key === "AUROTRONE_SQLITE_LIBRARY" ? library : root };
+    const env = { [key]: key === "MAX_SQLITE_LIBRARY" ? library : root };
     const probe = vi
       .spyOn(runtimePaths, "resolveBunRuntimeInfo")
       .mockImplementation(async (_runtime, actualEnv) => ({
@@ -44,7 +44,7 @@ it
       }));
     fs.writeFileSync(
       path.join(root, "sealed.mjs"),
-      "console.log(JSON.stringify({library:process.env.AUROTRONE_SQLITE_LIBRARY,args:process.argv.slice(2)}));\n",
+      "console.log(JSON.stringify({library:process.env.MAX_SQLITE_LIBRARY,args:process.argv.slice(2)}));\n",
     );
     const runtime = { ...capturePackageActivationRuntime("bun", process.execPath), env };
     const prepared = await fixture.prepare(undefined, undefined, runtime);
@@ -54,8 +54,8 @@ it
     expect(descriptor).not.toHaveProperty("sqliteLibraryPath");
     expect(descriptor).not.toHaveProperty("env");
     const command = readPackageActivationReceipt(prepared.packageRoot)?.recoveryCommand;
-    expect(command).toMatch(/^AUROTRONE_SQLITE_LIBRARY=/);
-    expect(command).toContain(`AUROTRONE_SQLITE_LIBRARY=${quoteCliArg(library)} `);
+    expect(command).toMatch(/^MAX_SQLITE_LIBRARY=/);
+    expect(command).toContain(`MAX_SQLITE_LIBRARY=${quoteCliArg(library)} `);
     const result = spawnSync("/bin/sh", ["-c", command!], {
       env: childGuardEnv({}),
       encoding: "utf8",
@@ -86,7 +86,7 @@ it("refuses unsafe recovery discovery with the exact retained library input", as
   });
   const probe = vi.spyOn(runtimeGuard, "isCurrentRuntimeSupported").mockResolvedValue(false);
   await expect(assertPackageActivationRecoveryRuntime(helper)).rejects.toThrow(
-    `Retry with AUROTRONE_SQLITE_LIBRARY=${quoteCliArg(library)}.`,
+    `Retry with MAX_SQLITE_LIBRARY=${quoteCliArg(library)}.`,
   );
   expect(probe).toHaveBeenCalledOnce();
   expect(process.env).toEqual({});

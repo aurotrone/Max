@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { GatewayBrowserClient } from "../api/gateway.ts";
@@ -97,8 +97,8 @@ function link(sidebar: Sidebar, entry: string) {
   return rail(sidebar, entry)!.querySelector<HTMLAnchorElement>("a")!;
 }
 function tooltip() {
-  return document.body.querySelector<HTMLElementTagNameMap["aurotrone-tooltip"]>(
-    ":scope > aurotrone-tooltip",
+  return document.body.querySelector<HTMLElementTagNameMap["max-tooltip"]>(
+    ":scope > max-tooltip",
   )!;
 }
 function railOrder(sidebar: Sidebar) {

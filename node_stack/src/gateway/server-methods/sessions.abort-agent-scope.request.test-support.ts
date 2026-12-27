@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { flushPendingSessionsChangedEvents } from "./session-change-event.js";
 import { sessionAbortHandlers } from "./sessions-abort.js";

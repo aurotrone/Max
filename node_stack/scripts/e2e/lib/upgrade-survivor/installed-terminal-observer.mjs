@@ -29,10 +29,10 @@ import {
   readWorkerCellPackageIdentity,
 } from "./worker-cell-package.mjs";
 
-const specPath = process.env.AUROTRONE_INSTALLED_TERMINAL_OBSERVER;
+const specPath = process.env.MAX_INSTALLED_TERMINAL_OBSERVER;
 const historicalHasherSha256 = "27908b03b67e1b9a820228dd69a1938eef0a1444f1d5ad2d4239010fb140b3c7";
 const hasherRelativePath = "dist/infra/package-update-integrity-hasher.worker.js";
-const heartbeatRelativePath = "dist/state/aurotrone-state-lease-heartbeat.worker.js";
+const heartbeatRelativePath = "dist/state/max-state-lease-heartbeat.worker.js";
 const closedEntryPaths = {
   "sqlite-session": "dist/infra/sqlite-readonly-location.worker.js",
   "finalizer-check": "dist/infra/update-migrated-finalize.worker.js",
@@ -446,13 +446,13 @@ function closedLaunchEnvironment(data, role) {
   }
   const keys = Object.keys(env).filter((key) => env[key] !== undefined);
   if (role === "finalizer-check") {
-    return keys.length === 1 && keys[0] === "AUROTRONE_CLI" && env.AUROTRONE_CLI === "1";
+    return keys.length === 1 && keys[0] === "MAX_CLI" && env.MAX_CLI === "1";
   }
   const allowed =
     role === "sqlite-session"
       ? [
-          "AUROTRONE_STATE_DIR",
-          "AUROTRONE_SUPERVISOR_MODE",
+          "MAX_STATE_DIR",
+          "MAX_SUPERVISOR_MODE",
           "NODE_COMPILE_CACHE",
           "NODE_DISABLE_COMPILE_CACHE",
         ]
@@ -465,8 +465,8 @@ function closedLaunchEnvironment(data, role) {
           "TMP",
           "TMPDIR",
           "HOMEBREW_PREFIX",
-          "AUROTRONE_SQLITE_LIBRARY",
-          "AUROTRONE_CLI",
+          "MAX_SQLITE_LIBRARY",
+          "MAX_CLI",
         ];
   return keys.every((key) => allowed.includes(key));
 }
@@ -533,7 +533,7 @@ function publishedEnvironment(options, spec, progress = false) {
         !progress ||
         key !== "NODE_OPTIONS" ||
         value !== `--import=${fileURLToPath(import.meta.url)}` ||
-        env.AUROTRONE_INSTALLED_TERMINAL_OBSERVER !== specPath
+        env.MAX_INSTALLED_TERMINAL_OBSERVER !== specPath
       ) {
         return undefined;
       }
@@ -555,7 +555,7 @@ function isHeartbeatPackageRoot(root, spec) {
     typeof spec.root === "string" &&
     path.resolve(root) === root &&
     (root === spec.root ||
-      /^\.aurotrone\.update-stage-[^/]+\/lib\/node_modules\/aurotrone$/u.test(
+      /^\.max\.update-stage-[^/]+\/lib\/node_modules\/max$/u.test(
         path.relative(path.dirname(spec.root), root),
       ))
   );
@@ -866,7 +866,7 @@ function install(spec) {
       entry = fs.realpathSync(entry);
       assert.equal(
         entry,
-        path.join(spec.root, "aurotrone.mjs"),
+        path.join(spec.root, "max.mjs"),
         "Installed launcher does not select the admitted package",
       );
     }
@@ -878,7 +878,7 @@ function install(spec) {
       return;
     }
     const relativeEntry = path.relative(root, entry);
-    if (relativeEntry !== "aurotrone.mjs" && !relativeEntry.startsWith(`dist${path.sep}`)) {
+    if (relativeEntry !== "max.mjs" && !relativeEntry.startsWith(`dist${path.sep}`)) {
       return;
     }
     assert.equal(fs.realpathSync(entry), entry);
@@ -971,10 +971,10 @@ function install(spec) {
       if (!workerData || Object.keys(workerData).length !== 1) {
         return undefined;
       }
-      cache = publishedCacheScope(workerData.aurotroneCompileCacheDirectory, spec);
+      cache = publishedCacheScope(workerData.maxCompileCacheDirectory, spec);
       if (
         !cache ||
-        path.dirname(path.dirname(cache.directory)) !== path.join(cache.base, "aurotrone") ||
+        path.dirname(path.dirname(cache.directory)) !== path.join(cache.base, "max") ||
         !/^[A-Za-z0-9._-]+$/u.test(path.basename(path.dirname(cache.directory))) ||
         !/^(?:[a-f0-9]{16}|\d+-\d+|no-package-json|build-[A-Za-z0-9._-]+)$/u.test(
           path.basename(cache.directory),
@@ -1196,7 +1196,7 @@ function install(spec) {
     }
     const role =
       values.length === 3 &&
-      values[1] === "--aurotrone-sqlite-readonly-child" &&
+      values[1] === "--max-sqlite-readonly-child" &&
       values[2] === "session"
         ? "sqlite-session"
         : values.length === 2 && values[1] === "--check"
@@ -1837,7 +1837,7 @@ function readObservation(directory, spec = {}) {
       const contract = packageContract?.closedEntries?.find((item) => item.role === entry.role);
       const mode =
         entry?.role === "sqlite-session"
-          ? ["--aurotrone-sqlite-readonly-child", "session"]
+          ? ["--max-sqlite-readonly-child", "session"]
           : ["--check"];
       const qualifiedPackage = qualifiedPackageEntry(entry, row);
       const boundPackageEntry =
@@ -2039,7 +2039,7 @@ function readObservation(directory, spec = {}) {
           entry.cache &&
           recordedCache(entry.cache) &&
           path.dirname(path.dirname(entry.cache.directory)) ===
-            path.join(entry.cache.base, "aurotrone")));
+            path.join(entry.cache.base, "max")));
     const before = handoff && BigInt(nativeExit.time) < BigInt(handoff.time);
     if (
       publishedWorker &&

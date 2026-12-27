@@ -3,8 +3,8 @@ import {
   replaceChannelCommandSource,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { decodeHtmlEntities } from "aurotrone/plugin-sdk/html-entity-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { decodeHtmlEntities } from "max/plugin-sdk/html-entity-runtime";
 
 export function htmlCommandSourceToPlainText(source: ChannelCommandSource): ChannelCommandSource {
   let result = replaceChannelCommandSource(source, /<[^>]*>/g, () => " ");

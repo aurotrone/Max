@@ -1,6 +1,6 @@
 import type { Model } from "../../../llm/types.js";
 import { resolveProviderPolicySurface } from "../../../plugins/provider-public-artifacts.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agent-runtime-id.js";
 import { resolveAuthoredModelContextTokens } from "../../context-resolution.js";
 import { AgentHarnessPreflightError } from "../../harness/errors.js";
 import type { AgentHarnessPreparedModelProvider } from "../../harness/selection-decision.js";
@@ -82,7 +82,7 @@ export function resolveEmbeddedRunEffectiveModel(
           }),
         );
   const authoredContextTokenCap =
-    params.pinnedHarnessId || params.agentHarnessId === AUROTRONE_AGENT_RUNTIME_ID
+    params.pinnedHarnessId || params.agentHarnessId === MAX_AGENT_RUNTIME_ID
       ? undefined
       : resolveAuthoredModelContextTokens({
           cfg: params.runParams.config,

@@ -3,7 +3,7 @@ import {
   parseStrictInteger,
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import { normalizeBrowserTimerDelayMs } from "../timer-delay.js";
 
 function routeNumberReader(parse: (value: unknown) => number | undefined, description: string) {

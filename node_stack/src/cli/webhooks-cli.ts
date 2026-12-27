@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { danger } from "../globals.js";
 import { type GmailRunOptions, runGmailService, runGmailSetup } from "../hooks/gmail-ops.js";
@@ -27,8 +27,8 @@ function addGmailDeliveryOptions(command: Command, defaults = false): Command {
       defaults ? DEFAULT_GMAIL_SUBSCRIPTION : undefined,
     )
     .option("--label <label>", "Gmail label to watch", defaults ? DEFAULT_GMAIL_LABEL : undefined)
-    .option("--hook-url <url>", "Aurotrone hook URL")
-    .option("--hook-token <token>", "Aurotrone hook token")
+    .option("--hook-url <url>", "Max hook URL")
+    .option("--hook-token <token>", "Max hook token")
     .option("--push-token <token>", "Push token for gog watch serve")
     .option(
       "--bind <host>",
@@ -79,7 +79,7 @@ export function registerWebhooksCli(program: Command) {
   addGmailDeliveryOptions(
     gmail
       .command("setup")
-      .description("Configure Gmail watch + Pub/Sub + Aurotrone hooks")
+      .description("Configure Gmail watch + Pub/Sub + Max hooks")
       .requiredOption("--account <email>", "Gmail account to watch")
       .option("--project <id>", "GCP project id (OAuth client owner)")
       .option("--topic <name>", "Pub/Sub topic name", DEFAULT_GMAIL_TOPIC),
@@ -91,7 +91,7 @@ export function registerWebhooksCli(program: Command) {
       const account = normalizeOptionalString(opts.account) ?? "";
       if (!account) {
         throwExpectedCliError(
-          `--account is required. Example: ${formatCliCommand("aurotrone webhooks gmail setup --account default")}.`,
+          `--account is required. Example: ${formatCliCommand("max webhooks gmail setup --account default")}.`,
         );
       }
       const common = parseGmailCommonOptions(opts);

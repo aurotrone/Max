@@ -1,14 +1,14 @@
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { extractErrorCode, formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   createMemorySearchDeadlineControl,
   type MemorySearchDeadlineControl,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   listMemoryCorpusSupplements,
   type MemoryCorpusSearchResult,
-} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/memory-core-host-runtime-core";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { isMemoryEmbeddingBillingInactiveError } from "./memory/manager-embedding-errors.js";
 import { createPausedDeadline } from "./memory/paused-deadline.js";
 import {

@@ -56,7 +56,7 @@ Native runtime selection and sending can offer **Continue for this session** whe
 administrator explicitly chooses the native agent's own permissions. This
 combines the optional sandbox opt-out with Full access and consent bound to that
 chat and runtime. Optional native tool and workspace restrictions are then
-delegated to the native agent; Aurotrone-hosted tools keep their existing policy.
+delegated to the native agent; Max-hosted tools keep their existing policy.
 If setup already remembered consent for that runtime on the chat's owning agent,
 the administrator can recover without another prompt. Otherwise, both ordinary
 agent chats and global chats require explicit confirmation.
@@ -78,8 +78,8 @@ execution placement remain independently enforced. See
 For ordinary `session` scope, `/new` and `/reset` reset conversation context
 under the same session key; they do not remove the existing container or its
 sandbox workspace. The next turn can reuse both. To replace the container, use
-`aurotrone sandbox recreate --session "<scope key>"` with the key from
-`aurotrone sandbox list`; host-backed workspace files remain. Managed project
+`max sandbox recreate --session "<scope key>"` with the key from
+`max sandbox list`; host-backed workspace files remain. Managed project
 sessions instead retire their runtimes on reset (see
 [Workspace access](/gateway/sandboxing/workspace-access#managed-project-workspaces)).
 
@@ -98,7 +98,7 @@ When original Guest access is revoked, registered background commands retain tha
 access dependency and are cancelled even after their foreground turn finishes.
 Closing the browser or stopping one turn does not revoke this retained access.
 
-Aurotrone also stops and verifies a Docker or Podman container when it created
+Max also stops and verifies a Docker or Podman container when it created
 that container under the original access and every use has remained with the
 same original invitation and profile. Multiple connections and sessions can
 share that private container. Revoking one device or source preserves it while
@@ -124,7 +124,7 @@ trusted profile workspace automatically.
 
 Non-shared runtime identity also includes the resolved agent workspace path. This prevents co-hosted workspaces that reuse the same agent or session keys from sharing Docker, browser, SSH, OpenShell, or plugin-provided sandbox state. `shared` scope intentionally remains workspace-independent.
 
-The first use after upgrading from an older release creates non-shared runtimes and sandbox workspaces under the workspace-qualified identity. Existing non-shared runtimes are not adopted; this is an intentional one-time reset. They can age out through configured prune settings or be removed with `aurotrone sandbox recreate`; the next use provisions the current identity.
+The first use after upgrading from an older release creates non-shared runtimes and sandbox workspaces under the workspace-qualified identity. Existing non-shared runtimes are not adopted; this is an intentional one-time reset. They can age out through configured prune settings or be removed with `max sandbox recreate`; the next use provisions the current identity.
 
 **Backend** controls which runtime executes sandboxed tools. Docker and Podman share `agents.defaults.sandbox.docker`; SSH-specific config lives under `agents.defaults.sandbox.ssh`; OpenShell-specific config lives under `plugins.entries.openshell.config`; Crabbox lease settings live under `plugins.entries.crabbox.config.sandbox` (see [Crabbox backend](/gateway/sandboxing/crabbox-backend)).
 

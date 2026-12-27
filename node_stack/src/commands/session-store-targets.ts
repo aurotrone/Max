@@ -8,7 +8,7 @@ import {
   type SessionStoreTarget,
 } from "../config/sessions.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 
@@ -63,11 +63,11 @@ export function resolveExplicitSessionStorePath(params: {
       applicationTables.length > 0 &&
       !applicationTables.some((row) => row.name === "schema_meta")
     ) {
-      throw new Error("the SQLite file has application tables but no Aurotrone schema metadata");
+      throw new Error("the SQLite file has application tables but no Max schema metadata");
     }
   } catch (error) {
     throw new Error(
-      `Session store target is not a session store: ${displayTarget}. ${formatErrorMessage(error)}. Pass a legacy store selector or SQLite target reported by aurotrone sessions or aurotrone status.`,
+      `Session store target is not a session store: ${displayTarget}. ${formatErrorMessage(error)}. Pass a legacy store selector or SQLite target reported by max sessions or max status.`,
       { cause: error },
     );
   } finally {
@@ -77,7 +77,7 @@ export function resolveExplicitSessionStorePath(params: {
 }
 
 export function resolveCommandSessionStoreTargets(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   opts: SessionStoreSelectionOptions;
 }): SessionStoreTarget[] {
   try {

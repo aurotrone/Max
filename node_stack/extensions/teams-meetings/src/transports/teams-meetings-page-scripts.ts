@@ -1,18 +1,18 @@
-import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 import { TEAMS_MEETING_SELECTORS } from "./teams-meetings-selectors.js";
 import { teamsMeetingStatusPrelude } from "./teams-meetings-status-prejoin-source.js";
 import { normalizeTeamsMeetingUrlForReuse } from "./teams-meetings-urls.js";
 
 export const teamsMeetingPageScripts = MeetingPlatformAdapter.createPageScripts({
   platform: {
-    audioOutputElementIdPrefix: "aurotrone-teams-audio-output-",
+    audioOutputElementIdPrefix: "max-teams-audio-output-",
     manualActionReasonPrefix: "teams",
     displayName: "Teams",
     globals: {
-      audioOutputs: "__aurotroneTeamsAudioOutputs",
-      captionArchive: "__aurotroneTeamsCaptionArchive",
-      captions: "__aurotroneTeamsCaptions",
-      meeting: "__aurotroneTeamsMeeting",
+      audioOutputs: "__maxTeamsAudioOutputs",
+      captionArchive: "__maxTeamsCaptionArchive",
+      captions: "__maxTeamsCaptions",
+      meeting: "__maxTeamsMeeting",
     },
   },
   normalizeUrl: normalizeTeamsMeetingUrlForReuse,

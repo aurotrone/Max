@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolveStateDir } from "../config/paths.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
@@ -161,7 +161,7 @@ export async function auditSystemdUnit(
   const directives = readUnitDirectives(content);
   const nodeService =
     (resolveManagedGatewayServiceCommand(command ?? null)?.environment ?? env)
-      .AUROTRONE_SERVICE_KIND === "node";
+      .MAX_SERVICE_KIND === "node";
   if (definitionDrift && !definitionDriftError) {
     try {
       const definitions = new Map([[unitPath, directives]]);
@@ -359,7 +359,7 @@ export async function auditSystemdUnit(
       );
     } else if (needsSettings && !upstream.length) {
       advice.push(
-        "Agent exec resource isolation needs Delegate=yes and DelegateSubgroup=gateway (systemd 254+). Run aurotrone doctor --fix for a managed unit, or inspect custom unit and drop-in policy; the Gateway continues without cgroup isolation.",
+        "Agent exec resource isolation needs Delegate=yes and DelegateSubgroup=gateway (systemd 254+). Run max doctor --fix for a managed unit, or inspect custom unit and drop-in policy; the Gateway continues without cgroup isolation.",
       );
     }
     issues.push({
@@ -397,7 +397,7 @@ export async function auditSystemdUnit(
     ) {
       issues.push({
         code: SYSTEMD_SERVICE_AUDIT_CODES.systemdUserManagerStopTimeout,
-        message: `Host shutdown or reboot limits the Gateway drain to ${hostTimeout / 1_000}s; set TimeoutStopSec=90 or longer in /etc/systemd/system/${managerUnit}.d/zz-aurotrone-stop-timeout.conf (330 preserves the full drain). Reinstalling the Gateway cannot change this host setting.`,
+        message: `Host shutdown or reboot limits the Gateway drain to ${hostTimeout / 1_000}s; set TimeoutStopSec=90 or longer in /etc/systemd/system/${managerUnit}.d/zz-max-stop-timeout.conf (330 preserves the full drain). Reinstalling the Gateway cannot change this host setting.`,
         detail: `${managerUnit}: ${hostTimeout / 1_000}s (system manager)`,
         level: "recommended",
         repair: "host",
@@ -466,8 +466,8 @@ async function auditSystemdUnitBackup(unitPath: string, issues: ServiceConfigIss
         const normalizedKey = key.toUpperCase();
         if (
           value &&
-          (normalizedKey === "AUROTRONE_GATEWAY_TOKEN" ||
-            normalizedKey === "AUROTRONE_GATEWAY_PASSWORD")
+          (normalizedKey === "MAX_GATEWAY_TOKEN" ||
+            normalizedKey === "MAX_GATEWAY_PASSWORD")
         ) {
           embeddedKeys.add(normalizedKey);
         }

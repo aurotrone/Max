@@ -54,8 +54,8 @@ export function formatLegacyAuditMoveWarning(
 ): string {
   const command =
     process.platform === "win32"
-      ? `& { $previous=$env:AUROTRONE_STATE_DIR; try { $env:AUROTRONE_STATE_DIR=${quotePowerShellArg(stateDir)}; aurotrone doctor --fix } finally { $env:AUROTRONE_STATE_DIR=$previous } }`
-      : `env AUROTRONE_STATE_DIR=${quoteCliArg(stateDir)} aurotrone doctor --fix`;
+      ? `& { $previous=$env:MAX_STATE_DIR; try { $env:MAX_STATE_DIR=${quotePowerShellArg(stateDir)}; max doctor --fix } finally { $env:MAX_STATE_DIR=$previous } }`
+      : `env MAX_STATE_DIR=${quoteCliArg(stateDir)} max doctor --fix`;
   return `Skipped legacy audit migration: the filesystem rejects native no-replace rename and hard links (${error.code}). Could not move ${error.sourcePath}; preserved the audit inode without copying. After restoring hard-link support (or moving the complete state directory to a compatible filesystem with the Gateway and all CLI writers stopped), run: ${command}. Other repairs can continue.`;
 }
 

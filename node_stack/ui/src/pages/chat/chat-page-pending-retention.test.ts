@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { createRouter } from "@max/uirouter";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { GatewaySessionRow } from "../../api/types.ts";
@@ -62,14 +62,14 @@ it.each(["admission", "rollback"] as const)(
     Object.assign(context, { basePath: "", router, navigate: vi.fn(), replace: vi.fn() });
     await context.agents.ensureList();
     const container = document.body.appendChild(createApplicationContextProvider(context));
-    const page = Object.assign(document.createElement("aurotrone-chat-page"), {
+    const page = Object.assign(document.createElement("max-chat-page"), {
       data: { sessionKey: previousKey },
     });
     container.append(page);
     try {
       await settleChatPage(page);
       const previousPane = expectDefined(
-        page.querySelector<ChatPaneElement>("aurotrone-chat-pane"),
+        page.querySelector<ChatPaneElement>("max-chat-pane"),
         "previous pane",
       );
       const visible = () => page.querySelector(".chat-pane-cache__pane--visible");
@@ -111,7 +111,7 @@ it.each(["admission", "rollback"] as const)(
           outcome === "admission" ? greeting : "Previous transcript",
         ),
       );
-      const panes = [...page.querySelectorAll<ChatPaneElement>("aurotrone-chat-pane")];
+      const panes = [...page.querySelectorAll<ChatPaneElement>("max-chat-pane")];
       expect.soft(panes.find((pane) => pane.sessionKey === previousKey)).toBe(previousPane);
       expectPrevious(outcome === "admission");
       expect.soft(panes).toHaveLength(outcome === "admission" ? 2 : 1);

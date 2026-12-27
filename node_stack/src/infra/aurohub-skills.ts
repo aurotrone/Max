@@ -1,6 +1,6 @@
-import type { SkillsDetailResult } from "@aurotrone/gateway-protocol";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { SkillsDetailResult } from "@max/gateway-protocol";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import type {
   SkillsSearchParams,

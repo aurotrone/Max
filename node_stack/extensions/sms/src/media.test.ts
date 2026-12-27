@@ -4,18 +4,18 @@ import {
   MediaFetchError,
   saveRemoteMedia as saveRemoteMediaForTest,
   type unlinkIfExists as unlinkIfExistsType,
-} from "aurotrone/plugin-sdk/media-runtime";
-import type { HostedOutboundMediaMetaRecord } from "aurotrone/plugin-sdk/outbound-media";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/media-runtime";
+import type { HostedOutboundMediaMetaRecord } from "max/plugin-sdk/outbound-media";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/security-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
-import type { loadWebMedia as loadWebMediaType } from "aurotrone/plugin-sdk/web-media";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { SsrFBlockedError } from "max/plugin-sdk/security-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
+import type { loadWebMedia as loadWebMediaType } from "max/plugin-sdk/web-media";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   materializeSmsInboundMedia,
@@ -85,19 +85,19 @@ const TWILIO_MMS_FILENAME_CASES = [
   ["video/webm", ".webm"],
 ] as const;
 
-vi.mock("aurotrone/plugin-sdk/web-media", () => ({
+vi.mock("max/plugin-sdk/web-media", () => ({
   loadWebMedia: loadWebMediaMock,
 }));
 vi.mock("./credential-availability.js", () => ({ assertSmsCredentialOwnerAvailable }));
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-runtime")>()),
   unlinkIfExists: unlinkIfExistsMock,
 }));
 
 const testStateEnv: NodeJS.ProcessEnv = {
   ...process.env,
-  AUROTRONE_STATE_DIR: fs.mkdtempSync(
-    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-sms-media-"),
+  MAX_STATE_DIR: fs.mkdtempSync(
+    path.join(resolvePreferredMaxTmpDir(), "max-sms-media-"),
   ),
 };
 
@@ -291,11 +291,11 @@ describe("SMS outbound hosted media", () => {
       expect(publicUrl.searchParams.get("upstream-token")).toBe("keep");
       expect(publicUrl.hash).toBe("");
       const tokenEntry = [...publicUrl.searchParams.entries()].find(([key]) =>
-        key.startsWith("__aurotrone_mms_token_"),
+        key.startsWith("__max_mms_token_"),
       );
-      const id = tokenEntry?.[0].slice("__aurotrone_mms_token_".length);
+      const id = tokenEntry?.[0].slice("__max_mms_token_".length);
       expect(id).toMatch(/^[a-f0-9]{24}$/u);
-      expect(publicUrl.searchParams.get(`__aurotrone_mms_token_${id}`)).toMatch(/^[a-f0-9]{48}$/u);
+      expect(publicUrl.searchParams.get(`__max_mms_token_${id}`)).toMatch(/^[a-f0-9]{48}$/u);
 
       const internalUrl = `/internal/sms${publicUrl.search}`;
       const getResponse = createMockResponse();
@@ -368,7 +368,7 @@ describe("SMS outbound hosted media", () => {
     const handled = await tryHandleHostedSmsMediaRequest(
       {
         method: "GET",
-        url: `/internal${"/".repeat(100_000)}sms?__aurotrone_mms_token_${"a".repeat(24)}=wrong`,
+        url: `/internal${"/".repeat(100_000)}sms?__max_mms_token_${"a".repeat(24)}=wrong`,
       } as never,
       response.res as never,
     );
@@ -380,10 +380,10 @@ describe("SMS outbound hosted media", () => {
   it("rejects hosted media requests with the wrong token", async () => {
     const hostedUrl = await preparePhotoUrl();
     const tokenEntry = [...hostedUrl.searchParams.entries()].find(([key]) =>
-      key.startsWith("__aurotrone_mms_token_"),
+      key.startsWith("__max_mms_token_"),
     );
-    const id = tokenEntry?.[0].slice("__aurotrone_mms_token_".length) ?? "";
-    const tokenParam = `__aurotrone_mms_token_${id}`;
+    const id = tokenEntry?.[0].slice("__max_mms_token_".length) ?? "";
+    const tokenParam = `__max_mms_token_${id}`;
     hostedUrl.searchParams.set(tokenParam, "wrong");
     const chunkStore = openKeyedStore.mock.results[1]?.value;
     if (!chunkStore) {
@@ -413,7 +413,7 @@ describe("SMS outbound hosted media", () => {
         | PluginStateKeyedStore<HostedOutboundMediaMetaRecord>
         | undefined;
       const entry = (await metadataStore?.entries())?.find(({ value }) =>
-        hostedUrl.searchParams.has(`__aurotrone_mms_token_${value.id}`),
+        hostedUrl.searchParams.has(`__max_mms_token_${value.id}`),
       );
       if (!metadataStore || !entry) {
         throw new Error("expected hosted media metadata");
@@ -441,7 +441,7 @@ describe("SMS outbound hosted media", () => {
       tryHandleHostedSmsMediaRequest(
         {
           method: "GET",
-          url: `/internal/sms?__aurotrone_mms_token_${firstId}=first&__aurotrone_mms_token_${secondId}=second`,
+          url: `/internal/sms?__max_mms_token_${firstId}=first&__max_mms_token_${secondId}=second`,
         } as never,
         response.res as never,
       ),
@@ -1018,7 +1018,7 @@ describe("SMS inbound MMS materialization", () => {
   });
 
   it("follows Twilio's media redirect to its CDN without the Twilio credentials", async () => {
-    const state = await createAurotroneTestState({ label: "sms-inbound-media-redirect" });
+    const state = await createMaxTestState({ label: "sms-inbound-media-redirect" });
     const hops: Array<{ host: string; authorization: string | null }> = [];
     try {
       const result = await materializeSmsInboundMedia({

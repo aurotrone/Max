@@ -1,16 +1,16 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { postRawWebhook } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { normalizeVoiceCallConfig, type VoiceCallConfig } from "./config.js";
 import { CallManager } from "./manager.js";
@@ -145,7 +145,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.restoreAllMocks();
 });
@@ -165,7 +165,7 @@ function eventFacts(id: string, overrides: Record<string, unknown> = {}) {
 }
 
 async function rawCallRows(storePath: string) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: storePath };
+  const env = { ...process.env, MAX_STATE_DIR: storePath };
   const rows = [];
   for (const [namespace, maxEntries] of [
     ["call-record-events", 1_100],
@@ -229,7 +229,7 @@ describe("Mock webhook caller facts over HTTP and SQLite", () => {
       { storePath, preserveActive: true },
     );
 
-    await closeAurotroneStateDatabaseByPathAsync(path.join(storePath, "state", "aurotrone.sqlite"));
+    await closeMaxStateDatabaseByPathAsync(path.join(storePath, "state", "max.sqlite"));
     await withWebhook(
       async ({ manager, send }) => {
         expect(manager.getActiveCalls()).toHaveLength(retained.length);

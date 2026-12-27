@@ -1,6 +1,6 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
-import { ProviderHttpError } from "aurotrone/plugin-sdk/provider-http";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
+import { ProviderHttpError } from "max/plugin-sdk/provider-http";
 import {
   buildUnsupportedSearchFilterResponse,
   externalContentStamp,
@@ -15,20 +15,20 @@ import {
   withSelfHostedWebSearchEndpoint,
   withTrustedWebSearchEndpoint,
   writeCachedSearchPayload,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
-import { normalizeSecretInput } from "aurotrone/plugin-sdk/secret-input";
-import { resolveReadOnlyEnvSecretRef } from "aurotrone/plugin-sdk/secret-ref-readonly";
+} from "max/plugin-sdk/provider-web-search";
+import { resolveProviderWebSearchPluginConfig } from "max/plugin-sdk/provider-web-search-config-contract";
+import { normalizeSecretInput } from "max/plugin-sdk/secret-input";
+import { resolveReadOnlyEnvSecretRef } from "max/plugin-sdk/secret-ref-readonly";
 import {
   assertHttpUrlTargetsPrivateNetwork,
   isBlockedHostnameOrIp,
   isPrivateIpAddress,
   resolvePinnedHostnameWithPolicy,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const SEARXNG_BASE_URL_ENV_VAR = "SEARXNG_BASE_URL";
 const SEARXNG_BASE_URL_PATH = "plugins.entries.searxng.config.webSearch.baseUrl";
@@ -53,7 +53,7 @@ function normalizeBaseUrl(value: unknown): string | undefined {
   return normalizeSecretInput(value)?.replace(/\/+$/u, "") || undefined;
 }
 
-function resolveSearxngBaseUrl(config?: AurotroneConfig): string | undefined {
+function resolveSearxngBaseUrl(config?: MaxConfig): string | undefined {
   const webSearch = resolveProviderWebSearchPluginConfig(config, "searxng");
   const resolved = resolveReadOnlyEnvSecretRef({
     value: webSearch?.baseUrl,
@@ -122,7 +122,7 @@ async function validateSearxngBaseUrl(
 }
 
 export async function runSearxngSearch(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   query: string;
   count?: number;
   categories?: string;

@@ -8,14 +8,14 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-BASE_IMAGE="$(docker_e2e_resolve_image "aurotrone-browser-plugin-profiles-base-e2e" AUROTRONE_BROWSER_PLUGIN_PROFILES_BASE_IMAGE)"
-IMAGE_NAME="${AUROTRONE_BROWSER_PLUGIN_PROFILES_IMAGE:-aurotrone-browser-plugin-profiles-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}}"
-CONTAINER_NAME="aurotrone-browser-plugin-profiles-e2e-$$"
+BASE_IMAGE="$(docker_e2e_resolve_image "max-browser-plugin-profiles-base-e2e" MAX_BROWSER_PLUGIN_PROFILES_BASE_IMAGE)"
+IMAGE_NAME="${MAX_BROWSER_PLUGIN_PROFILES_IMAGE:-max-browser-plugin-profiles-e2e:${MAX_DOCKER_ALL_LANE_NAME:-local}}"
+CONTAINER_NAME="max-browser-plugin-profiles-e2e-$$"
 BUILD_DIR=""
 PORT="18789"
 TOKEN="browser-plugin-profiles-token"
 PROFILE="qa-browser"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_BROWSER_PLUGIN_PROFILES_DOCKER_TIMEOUT:-1200s}"
+DOCKER_COMMAND_TIMEOUT="${MAX_BROWSER_PLUGIN_PROFILES_DOCKER_TIMEOUT:-1200s}"
 PLAYWRIGHT_CORE_VERSION="$(
   node -p 'require(process.argv[1]).dependencies["playwright-core"]' \
     "$ROOT_DIR/extensions/browser/package.json"
@@ -31,11 +31,11 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-if [ "${AUROTRONE_BROWSER_PLUGIN_PROFILES_SKIP_BUILD:-0}" = "1" ]; then
+if [ "${MAX_BROWSER_PLUGIN_PROFILES_SKIP_BUILD:-0}" = "1" ]; then
   docker_e2e_docker_cmd image inspect "$IMAGE_NAME" >/dev/null
 else
   docker_e2e_build_or_reuse "$BASE_IMAGE" browser-plugin-profiles-base
-  BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-browser-plugin-profiles-build.XXXXXX")"
+  BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/max-browser-plugin-profiles-build.XXXXXX")"
   cat >"$BUILD_DIR/Dockerfile" <<EOF
 FROM $BASE_IMAGE
 USER root
@@ -52,35 +52,35 @@ EOF
     -t "$IMAGE_NAME" -f "$BUILD_DIR/Dockerfile" "$BUILD_DIR"
 fi
 
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 browser-plugin-profiles empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 browser-plugin-profiles empty)"
 docker_e2e_harness_mount_args
 docker_e2e_docker_cmd run -d \
   "${DOCKER_E2E_HARNESS_ARGS[@]}" \
   --name "$CONTAINER_NAME" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e AUROTRONE_DISABLE_BONJOUR=1 \
-  -e AUROTRONE_GATEWAY_TOKEN="$TOKEN" \
-  -e AUROTRONE_SKIP_CANVAS_HOST=1 \
-  -e AUROTRONE_SKIP_CHANNELS=1 \
-  -e AUROTRONE_SKIP_CRON=1 \
-  -e AUROTRONE_SKIP_GMAIL_WATCHER=1 \
-  -e AUROTRONE_SKIP_PROVIDERS=1 \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e MAX_DISABLE_BONJOUR=1 \
+  -e MAX_GATEWAY_TOKEN="$TOKEN" \
+  -e MAX_SKIP_CANVAS_HOST=1 \
+  -e MAX_SKIP_CHANNELS=1 \
+  -e MAX_SKIP_CRON=1 \
+  -e MAX_SKIP_GMAIL_WATCHER=1 \
+  -e MAX_SKIP_PROVIDERS=1 \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing test state}\"
-aurotrone_e2e_write_state_env
-source /tmp/aurotrone-test-state-env
-test -z \"\${AUROTRONE_EAGER_BROWSER_CONTROL_SERVER:-}\"
-entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
+source scripts/lib/max-e2e-instance.sh
+max_e2e_eval_test_state_from_b64 \"\${MAX_TEST_STATE_SCRIPT_B64:?missing test state}\"
+max_e2e_write_state_env
+source /tmp/max-test-state-env
+test -z \"\${MAX_EAGER_BROWSER_CONTROL_SERVER:-}\"
+entry=\"\$(max_e2e_resolve_entrypoint)\"
 node \"\$entry\" config set browser.enabled true >/dev/null
 node \"\$entry\" config set browser.noSandbox true >/dev/null
 node \"\$entry\" config set browser.ssrfPolicy.allowedHostnames '[\"127.0.0.1\"]' --strict-json >/dev/null
-aurotrone_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/browser-plugin-profiles-gateway.log" >/dev/null
+max_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/browser-plugin-profiles-gateway.log" >/dev/null
 
 if ! docker_e2e_wait_container_bash "$CONTAINER_NAME" 240 0.5 \
-  "source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_probe_tcp 127.0.0.1 $PORT"; then
+  "source scripts/lib/max-e2e-instance.sh; max_e2e_probe_tcp 127.0.0.1 $PORT"; then
   echo "Packaged browser Gateway failed to become ready" >&2
   docker_e2e_tail_container_file_if_running \
     "$CONTAINER_NAME" "/tmp/browser-plugin-profiles-gateway.log" 160
@@ -94,7 +94,7 @@ if docker_e2e_docker_cmd exec "$CONTAINER_NAME" \
 fi
 
 if [ -z "$BUILD_DIR" ]; then
-  BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-browser-plugin-profiles-run.XXXXXX")"
+  BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/max-browser-plugin-profiles-run.XXXXXX")"
 fi
 LIFECYCLE_SCRIPT="$BUILD_DIR/profile-lifecycle.sh"
 cat >"$LIFECYCLE_SCRIPT" <<'CONTAINER'
@@ -102,9 +102,9 @@ set -euo pipefail
 PORT="$1"
 TOKEN="$2"
 PROFILE="$3"
-source /tmp/aurotrone-test-state-env
-source scripts/lib/aurotrone-e2e-instance.sh
-entry="$(aurotrone_e2e_resolve_entrypoint)"
+source /tmp/max-test-state-env
+source scripts/lib/max-e2e-instance.sh
+entry="$(max_e2e_resolve_entrypoint)"
 base=(--url "ws://127.0.0.1:$PORT" --token "$TOKEN" --json)
 browser() { node "$entry" browser "${base[@]}" "$@"; }
 profile() { node "$entry" browser "${base[@]}" --browser-profile "$PROFILE" "$@"; }
@@ -194,13 +194,13 @@ node /tmp/assert-tab-isolation.mjs "$entry" "$PORT" "$PROFILE"
 profile stop >/tmp/profile-stopped-final.json
 for _ in $(seq 1 80); do
   if ! kill -0 "$BROWSER_PID" 2>/dev/null &&
-    ! aurotrone_e2e_probe_tcp 127.0.0.1 "$CDP_PORT" 2>/dev/null; then
+    ! max_e2e_probe_tcp 127.0.0.1 "$CDP_PORT" 2>/dev/null; then
     break
   fi
   sleep 0.25
 done
 ! kill -0 "$BROWSER_PID" 2>/dev/null
-! aurotrone_e2e_probe_tcp 127.0.0.1 "$CDP_PORT" 2>/dev/null
+! max_e2e_probe_tcp 127.0.0.1 "$CDP_PORT" 2>/dev/null
 profile status >/tmp/profile-closed.json
 node -e 'const d=JSON.parse(require("node:fs").readFileSync(process.argv[1])); if (d.running || d.cdpReady) throw new Error("browser remained open after stop")' \
   /tmp/profile-closed.json

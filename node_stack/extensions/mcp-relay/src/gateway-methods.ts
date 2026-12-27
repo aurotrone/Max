@@ -1,11 +1,11 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { consentAuthority, relayCaller, relayPrincipalForDisplay } from "./caller.js";
 import { RelayError, safeError } from "./protocol.js";
 import type { RelayService } from "./service.js";
 
 export function registerMcpRelayGatewayMethods(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   getService: () => RelayService | undefined,
 ): void {
   for (const operation of [
@@ -129,7 +129,7 @@ export function registerMcpRelayGatewayMethods(
   }
 }
 
-export function registerMcpRelayConnectRoute(api: AurotronePluginApi, relayUrl: string): void {
+export function registerMcpRelayConnectRoute(api: MaxPluginApi, relayUrl: string): void {
   const base = api.config.gateway?.controlUi?.basePath?.trim().replace(/^\/+|\/+$/gu, "");
   const basePath = base ? `/${base}` : "";
   for (const path of new Set(["/mcp-relay/connect", `${basePath}/mcp-relay/connect`])) {

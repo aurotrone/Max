@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isSystemAgentOnlyCodexDynamicToolAllowlist } from "./dynamic-tool-profile.js";
 import type {
@@ -40,7 +40,7 @@ export function resolveCodexDynamicToolDirectNames(
 ): string[] {
   return [
     ...(hostSystemAgentActive && isSystemAgentOnlyCodexDynamicToolAllowlist(params.toolsAllow)
-      ? ["aurotrone"]
+      ? ["max"]
       : []),
     ...(registeredTools.some((tool) => tool.name === "message") ? ["message"] : []),
   ];

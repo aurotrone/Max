@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getAdmittedRunDelegatedAuthority } from "../agents/admitted-run-context.js";
 import {
@@ -28,7 +28,7 @@ let cron: CronService;
 let storePath: string;
 
 const { logger, makeStorePath } = setupCronServiceSuite({
-  prefix: "aurotrone-cron-channel-requester-",
+  prefix: "max-cron-channel-requester-",
 });
 
 beforeEach(async () => {

@@ -1,13 +1,13 @@
-# Aurotrone GMI Cloud Provider
+# Max GMI Cloud Provider
 
-Official Aurotrone provider plugin for hosted GMI Cloud models through an
+Official Max provider plugin for hosted GMI Cloud models through an
 OpenAI-compatible API.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/gmi-provider
-aurotrone gateway restart
+max plugins install @max/gmi-provider
+max gateway restart
 ```
 
 Configure a GMI Cloud API key, then select models with refs such as

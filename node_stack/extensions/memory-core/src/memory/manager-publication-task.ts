@@ -1,4 +1,4 @@
-import type { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+import type { ensureMemoryIndexSchema } from "max/plugin-sdk/memory-core-host-engine-schema";
 import type { MemoryDatabaseAdmission } from "./manager-database-admission.js";
 import type {
   MemoryEmbeddingCacheRetireCursor,

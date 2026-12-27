@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { AgentRunAttemptTerminal } from "../agents/agent-run-terminal-outcome.js";
 import type { AgentHarnessAttemptParamsV2 } from "../agents/harness/types.js";
@@ -16,7 +16,7 @@ import { AuthStorage, ModelRegistry } from "../agents/sessions/index.js";
 import type { ThinkLevel } from "../auto-reply/thinking.shared.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import {
   normalizeSupportDiagnosticErrorCode,
   redactSupportDiagnosticLine,
@@ -25,7 +25,7 @@ import {
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { buildStatusText } from "./status-text.js";
 
 const requireHost = createRequire(import.meta.url);
@@ -166,11 +166,11 @@ async function describeMuseAttemptFailure(
 it("uses the same accepted Muse profile default for status and the bound MSP session", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const binaryPath = fileURLToPath(
       new URL("../../extensions/muse/src/test-support/fake-muse.mjs", import.meta.url),
     );
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: {
         enabled: true,
         allow: ["meta", "muse"],
@@ -220,7 +220,7 @@ it("uses the same accepted Muse profile default for status and the bound MSP ses
         policy: registration.provider,
       });
       expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
-        profileId: "aurotrone/meta-muse-spark-1-3",
+        profileId: "max/meta-muse-spark-1-3",
         selection: { source: "model" },
       });
       const input = {

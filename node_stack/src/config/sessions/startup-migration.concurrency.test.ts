@@ -5,23 +5,23 @@ import type { MessagePort, Worker, WorkerOptions } from "node:worker_threads";
 import { afterEach, expect, it, vi, type MockInstance } from "vitest";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import { createDeferredCore, type Deferred } from "../../shared/deferred.js";
-import { hasPersistedAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-canonical-validation-receipt.js";
-import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../../state/aurotrone-agent-db-lease-inspection.js";
-import * as lifecycle from "../../state/aurotrone-agent-db-lifecycle.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { hasAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import { hasPersistedMaxAgentCanonicalValidation } from "../../state/max-agent-canonical-validation-receipt.js";
+import { assertNoMaxAgentDatabaseLeasesReadOnly } from "../../state/max-agent-db-lease-inspection.js";
+import * as lifecycle from "../../state/max-agent-db-lifecycle.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { hasMaxAgentCanonicalValidation } from "../../state/max-agent-db-validation-cache.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
+import type { MaxConfig } from "../types.max.js";
 import { ensureSessionEntrySync } from "./session-accessor.sqlite-initial-entry.js";
 import { hasPendingCanonicalSessionValidation } from "./session-canonical-validation.js";
 import { runSessionStartupMigration } from "./startup-migration-runtime.js";
@@ -74,10 +74,10 @@ afterEach(async () => {
   observer.workers.clear();
 });
 
-function seedFleet(state: AurotroneTestState, invalidFirst = false) {
+function seedFleet(state: MaxTestState, invalidFirst = false) {
   const { env } = state;
   const agentIds = Array.from({ length: 5 }, (_, index) => `fleet-${index}`);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: { sessionStore: { agentId: agentIds[0] } },
@@ -92,20 +92,20 @@ function seedFleet(state: AurotroneTestState, invalidFirst = false) {
       );
     }
     if (index === 0 && invalidFirst) {
-      openAurotroneAgentDatabase({ agentId, env })
+      openMaxAgentDatabase({ agentId, env })
         .db.prepare("UPDATE session_nodes SET parent_session_key = ?")
         .run(`agent:${agentId}:changed`);
     }
     expect(
-      hasPersistedAurotroneAgentCanonicalValidation(openAurotroneAgentDatabase({ agentId, env })),
+      hasPersistedMaxAgentCanonicalValidation(openMaxAgentDatabase({ agentId, env })),
     ).toBe(false);
   }
-  closeAurotroneAgentDatabasesForTest(env.AUROTRONE_STATE_DIR);
+  closeMaxAgentDatabasesForTest(env.MAX_STATE_DIR);
   for (const agentId of agentIds) {
-    revokeSqliteDatabaseAdmissionsForPath(resolveAurotroneAgentSqlitePath({ agentId, env }));
+    revokeSqliteDatabaseAdmissionsForPath(resolveMaxAgentSqlitePath({ agentId, env }));
   }
   const log = { info: vi.fn(), warn: vi.fn() };
-  const shared = openAurotroneStateDatabase({ env });
+  const shared = openMaxStateDatabase({ env });
   type Startup = Parameters<typeof runSessionStartupMigration>[0];
   return {
     ...state,
@@ -119,15 +119,15 @@ function seedFleet(state: AurotroneTestState, invalidFirst = false) {
         .all(agentId),
     start: (ids?: string[], handoffDatabase?: Startup["handoffDatabase"]) =>
       runSessionStartupMigration({ cfg, env, log, agentIds: ids && new Set(ids), handoffDatabase }),
-    closeShared: () => closeAurotroneStateDatabaseByPathAsync(shared.path),
+    closeShared: () => closeMaxStateDatabaseByPathAsync(shared.path),
     assertNoLeases: () =>
-      expect(assertNoAurotroneAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined(),
+      expect(assertNoMaxAgentDatabaseLeasesReadOnly({ env })).resolves.toBeUndefined(),
   };
 }
 
 type Fleet = ReturnType<typeof seedFleet>;
 function withFleet(run: (fleet: Fleet) => Promise<void>, invalidFirst = false) {
-  return withAurotroneTestState({ scenario: "minimal" }, (state) =>
+  return withMaxTestState({ scenario: "minimal" }, (state) =>
     run(seedFleet(state, invalidFirst)),
   );
 }
@@ -135,7 +135,7 @@ function withFleet(run: (fleet: Fleet) => Promise<void>, invalidFirst = false) {
 it("preserves native lock classification after canonical worker cleanup", () =>
   withFleet(async (state) => {
     const agentId = state.agentIds[0]!;
-    const pathname = resolveAurotroneAgentSqlitePath({ agentId, env: state.env });
+    const pathname = resolveMaxAgentSqlitePath({ agentId, env: state.env });
     const preload = await state.writeText(
       "canonical-lock.cjs",
       `
@@ -274,10 +274,10 @@ it("reuses two workers while closing each database task before runtime handoff",
   withFleet(async (state) => {
     const { agentIds, start } = state;
     const gate = gateFirstCertificationPerTask();
-    const resources: Parameters<typeof lifecycle.registerAurotroneAgentDatabaseAsyncResource>[0][] =
+    const resources: Parameters<typeof lifecycle.registerMaxAgentDatabaseAsyncResource>[0][] =
       [];
-    const register = lifecycle.registerAurotroneAgentDatabaseAsyncResource;
-    vi.spyOn(lifecycle, "registerAurotroneAgentDatabaseAsyncResource").mockImplementation(
+    const register = lifecycle.registerMaxAgentDatabaseAsyncResource;
+    vi.spyOn(lifecycle, "registerMaxAgentDatabaseAsyncResource").mockImplementation(
       (resource) => {
         if (resource.agentId === agentIds[0]) {
           resources.push(resource);
@@ -289,9 +289,9 @@ it("reuses two workers while closing each database task before runtime handoff",
     const handoffWaves = [createDeferredCore(), createDeferredCore()];
     const startup = start(undefined, async ({ agentId }) => {
       expect(state.leases(agentId)).toEqual([]);
-      const proof = withAurotroneAgentDatabaseReadOnly(
+      const proof = withMaxAgentDatabaseReadOnly(
         (database) => ({
-          ready: hasAurotroneAgentCanonicalValidation(database),
+          ready: hasMaxAgentCanonicalValidation(database),
           pending: hasPendingCanonicalSessionValidation(database),
           rows: database.db.prepare("SELECT COUNT(*) AS count FROM session_nodes").get()?.count,
         }),
@@ -355,9 +355,9 @@ it("drains sibling startup work and the worker pool before closing cold database
     state.cfg.session = { mainKey: "primary" };
     const startupAgents = agentIds.slice(0, 3);
     const gate = gateFirstCertificationPerTask();
-    const closeDatabase = lifecycle.closeAurotroneAgentDatabaseByPathAsync;
+    const closeDatabase = lifecycle.closeMaxAgentDatabaseByPathAsync;
     const coldCloses: [string, boolean][] = [];
-    vi.spyOn(lifecycle, "closeAurotroneAgentDatabaseByPathAsync").mockImplementation((...args) => {
+    vi.spyOn(lifecycle, "closeMaxAgentDatabaseByPathAsync").mockImplementation((...args) => {
       coldCloses.push([args[0], [...observer.workers].every((worker) => worker.threadId === -1)]);
       return closeDatabase(...args);
     });
@@ -375,7 +375,7 @@ it("drains sibling startup work and the worker pool before closing cold database
       expect(coldCloses.toSorted(([a], [b]) => a.localeCompare(b))).toEqual(
         startupAgents
           .toSorted()
-          .map((agentId) => [resolveAurotroneAgentSqlitePath({ agentId, env: state.env }), true]),
+          .map((agentId) => [resolveMaxAgentSqlitePath({ agentId, env: state.env }), true]),
       );
       await state.assertNoLeases();
     } finally {
@@ -388,9 +388,9 @@ it("stops fleet admission on refusal and drains an already-started sibling befor
   withFleet(async (state) => {
     const { agentIds, start } = state;
     const gate = gateFirstCertificationPerTask();
-    const closeDatabase = lifecycle.closeAurotroneAgentDatabaseByPathAsync;
+    const closeDatabase = lifecycle.closeMaxAgentDatabaseByPathAsync;
     const close = vi
-      .spyOn(lifecycle, "closeAurotroneAgentDatabaseByPathAsync")
+      .spyOn(lifecycle, "closeMaxAgentDatabaseByPathAsync")
       .mockImplementation((...args) => {
         expect([...observer.workers].every((worker) => worker.threadId === -1)).toBe(true);
         return closeDatabase(...args);

@@ -8,7 +8,7 @@ import { createAgentHarnessHostCapabilities } from "../../agents/harness/host-ca
 import { projectEffectiveExecPolicy } from "../../agents/session-permission-exec-mode.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -18,9 +18,9 @@ import {
 } from "../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../talk/client-voice-session.test-support.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
   captureGatewayDeviceRevocation,
@@ -42,8 +42,8 @@ const model = vi.hoisted(() => ({ run: vi.fn() }));
 vi.mock("../../agents/embedded-agent.js", () => ({ runEmbeddedAgent: model.run }));
 
 describe("authenticated Talk permission parity", () => {
-  let state: AurotroneTestState;
-  let config: AurotroneConfig;
+  let state: MaxTestState;
+  let config: MaxConfig;
   const sessionKey = "agent:main:permission-parity";
   let sessionTarget: PreparedTalkSessionTarget;
   let voiceSessionId: string;
@@ -111,7 +111,7 @@ describe("authenticated Talk permission parity", () => {
   }
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({ label: "voice-permission-parity", applyEnv: true });
+    state = await createMaxTestState({ label: "voice-permission-parity", applyEnv: true });
     config = {
       agents: {
         defaults: { model: "anthropic/claude-opus-4-6" },
@@ -151,7 +151,7 @@ describe("authenticated Talk permission parity", () => {
       deviceId: "owner-reviewer",
       scopes: ["operator.read", "operator.write"],
     });
-    const cfg: AurotroneConfig = { ...config, commands: { ownerAllowFrom: ["configured-owner"] } };
+    const cfg: MaxConfig = { ...config, commands: { ownerAllowFrom: ["configured-owner"] } };
     const cwd = path.join(state.workspaceDir, "task-worktree");
     await fs.mkdir(cwd, { recursive: true });
     await writeSession({

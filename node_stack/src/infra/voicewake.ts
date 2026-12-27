@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   readVoiceWakeMachineState,
   writeConfigMachineStateAsync,
@@ -8,7 +8,7 @@ type VoiceWakeConfig = {
   triggers: string[];
 };
 
-const DEFAULT_TRIGGERS = ["aurotrone", "claude", "computer"];
+const DEFAULT_TRIGGERS = ["max", "claude", "computer"];
 const VOICEWAKE_TRIGGERS_STATE_KEY = "voicewake.triggers";
 
 function sanitizeTriggers(triggers: unknown): string[] {
@@ -19,7 +19,7 @@ function sanitizeTriggers(triggers: unknown): string[] {
 }
 
 function stateDatabaseOptions(stateDir?: string) {
-  return stateDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } } : {};
+  return stateDir ? { env: { ...process.env, MAX_STATE_DIR: stateDir } } : {};
 }
 
 export function defaultVoiceWakeTriggers() {

@@ -18,16 +18,16 @@ import fs, {
 import { Socket } from "node:net";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveAurotroneCliInvocation } from "./cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "./cli-invocation.mjs";
 
-const CHILD_ARGUMENT = "--aurotrone-node-host-child";
-const MANAGED_CHILD_ARGUMENT = "--aurotrone-node-host-managed-child";
-const RESUME_CHILD_ARGUMENT = "--aurotrone-node-host-resume-child";
-const PIPE_CHILD_ARGUMENT = "--aurotrone-node-host-pipe-child";
-const MANAGED_PIPE_CHILD_ARGUMENT = "--aurotrone-node-host-managed-pipe-child";
-const CHANNEL_MARKER = Symbol.for("aurotrone.node-host.launcher-channel");
-const CHILD_MARKER = Symbol.for("aurotrone.node-host.launcher-child");
-const MANAGED_STATE_MARKER = Symbol.for("aurotrone.node-host.managed-state-path");
+const CHILD_ARGUMENT = "--max-node-host-child";
+const MANAGED_CHILD_ARGUMENT = "--max-node-host-managed-child";
+const RESUME_CHILD_ARGUMENT = "--max-node-host-resume-child";
+const PIPE_CHILD_ARGUMENT = "--max-node-host-pipe-child";
+const MANAGED_PIPE_CHILD_ARGUMENT = "--max-node-host-managed-pipe-child";
+const CHANNEL_MARKER = Symbol.for("max.node-host.launcher-channel");
+const CHILD_MARKER = Symbol.for("max.node-host.launcher-child");
+const MANAGED_STATE_MARKER = Symbol.for("max.node-host.managed-state-path");
 const RESTART_INTERVAL_MS = 12 * 60 * 60 * 1_000;
 const READY_TIMEOUT_MS = 5 * 60 * 1_000;
 const ROOT_VALUE_FLAGS = new Set(["--profile", "--log-level", "--container"]);
@@ -127,7 +127,7 @@ function parseInvocation(args, env) {
       return null;
     }
     const [flag, ...parts] = arg.split("=");
-    if (flag === "--container" || normalize(env.AUROTRONE_CONTAINER)) {
+    if (flag === "--container" || normalize(env.MAX_CONTAINER)) {
       return null;
     }
     if (ROOT_VALUE_FLAGS.has(flag)) {
@@ -166,8 +166,8 @@ function parseInvocation(args, env) {
 
 function readPackage(packageRoot) {
   const manifest = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8"));
-  if (manifest.name !== "aurotrone" || typeof manifest.version !== "string") {
-    throw new Error("The selected node runtime is not an Aurotrone package.");
+  if (manifest.name !== "max" || typeof manifest.version !== "string") {
+    throw new Error("The selected node runtime is not an Max package.");
   }
   return manifest;
 }
@@ -179,17 +179,17 @@ function resolveManagedRuntime(runtimeRoot, runtimeDirectory, expectedVersion) {
     throw new Error("The selected node runtime is outside the managed releases directory.");
   }
   const packageRoot = [
-    path.join(resolved, "lib", "node_modules", "aurotrone"),
-    path.join(resolved, "node_modules", "aurotrone"),
+    path.join(resolved, "lib", "node_modules", "max"),
+    path.join(resolved, "node_modules", "max"),
   ].find((candidate) => existsSync(path.join(candidate, "package.json")));
   if (!packageRoot || !realpathSync(packageRoot).startsWith(`${resolved}${path.sep}`)) {
-    throw new Error("The selected node runtime has no private Aurotrone package.");
+    throw new Error("The selected node runtime has no private Max package.");
   }
   const manifest = readPackage(packageRoot);
   if (expectedVersion && manifest.version !== expectedVersion) {
     throw new Error("The selected node runtime version changed before activation.");
   }
-  for (const filename of ["aurotrone.mjs", "node-host-launcher.mjs"]) {
+  for (const filename of ["max.mjs", "node-host-launcher.mjs"]) {
     if (!existsSync(path.join(packageRoot, filename))) {
       throw new Error(`The selected node runtime is missing ${filename}.`);
     }
@@ -204,7 +204,7 @@ function resolveManagedRuntime(runtimeRoot, runtimeDirectory, expectedVersion) {
     runtimeRoot: resolved,
     packageRoot,
     manifest,
-    entryPath: path.join(packageRoot, "aurotrone.mjs"),
+    entryPath: path.join(packageRoot, "max.mjs"),
   };
 }
 
@@ -226,8 +226,8 @@ function resolveCurrentRuntime(runtimeDirectory) {
 }
 
 function assertCompatibleSchemas(previous, candidate) {
-  const before = previous.aurotrone?.schemaVersions;
-  const after = candidate.aurotrone?.schemaVersions;
+  const before = previous.max?.schemaVersions;
+  const after = candidate.max?.schemaVersions;
   if (
     !before ||
     !after ||
@@ -275,7 +275,7 @@ function claimActivation(runtimeDirectory) {
     } catch (error) {
       if (error.code !== "ENOENT") {
         process.stderr.write(
-          `aurotrone: could not release node activation lock: ${error.message}\n`,
+          `max: could not release node activation lock: ${error.message}\n`,
         );
       }
     }
@@ -341,7 +341,7 @@ function activateRuntime(currentPath, runtimeRoot) {
     } catch (error) {
       // The new selector is committed; a later activation can clean up the backup.
       process.stderr.write(
-        `aurotrone: could not remove the previous node selector: ${error.message}\n`,
+        `max: could not remove the previous node selector: ${error.message}\n`,
       );
     }
   } finally {
@@ -350,7 +350,7 @@ function activateRuntime(currentPath, runtimeRoot) {
     } catch (error) {
       if (error.code !== "ENOENT") {
         process.stderr.write(
-          `aurotrone: could not remove the staged node selector at ${temporary}: ${error.message}\n`,
+          `max: could not remove the staged node selector at ${temporary}: ${error.message}\n`,
         );
       }
     }
@@ -390,11 +390,11 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
       const onDisconnect = () =>
         fail(new Error("Saved node resume owner disconnected before handoff."));
       const onMessage = (message) => {
-        if (message?.type !== "aurotrone.node.resume-commit" || message.deviceId !== deviceId) {
+        if (message?.type !== "max.node.resume-commit" || message.deviceId !== deviceId) {
           return;
         }
         process.off("message", onMessage);
-        process.send({ type: "aurotrone.node.resume-committed", deviceId }, (error) => {
+        process.send({ type: "max.node.resume-committed", deviceId }, (error) => {
           if (error) {
             fail(error);
             return;
@@ -405,7 +405,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
       };
       process.on("message", onMessage);
       process.once("disconnect", onDisconnect);
-      process.send({ type: "aurotrone.node.resume-ready", deviceId }, (error) => {
+      process.send({ type: "max.node.resume-ready", deviceId }, (error) => {
         if (error) {
           fail(error);
         }
@@ -459,8 +459,8 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
   }
   const {
     resolveNodeHostLauncherStateDir,
-    compareAurotroneReleaseVersions,
-    resolveAurotroneStateSqlitePath,
+    compareMaxReleaseVersions,
+    resolveMaxStateSqlitePath,
     watchNodeHostParentStdin,
     holdPackageReleaseLease,
   } = await import(
@@ -470,14 +470,14 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
   if (!stateDir) {
     return false;
   }
-  const statePath = resolveAurotroneStateSqlitePath({
+  const statePath = resolveMaxStateSqlitePath({
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
   });
   const compareVersions = (left, right) => {
-    const compared = compareAurotroneReleaseVersions(left, right);
+    const compared = compareMaxReleaseVersions(left, right);
     if (compared === null) {
-      throw new Error("The node runtime package has an invalid Aurotrone release version.");
+      throw new Error("The node runtime package has an invalid Max release version.");
     }
     return compared;
   };
@@ -508,7 +508,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
   } catch (error) {
     if (error.code !== "ENOENT") {
       process.stderr.write(
-        `aurotrone: ignoring an invalid managed node runtime: ${error.message}\n`,
+        `max: ignoring an invalid managed node runtime: ${error.message}\n`,
       );
     }
   }
@@ -558,7 +558,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
           candidate = next;
         } catch (error) {
           process.stderr.write(
-            `aurotrone: staged node runtime changed before restart: ${error.message}\n`,
+            `max: staged node runtime changed before restart: ${error.message}\n`,
           );
           pending = undefined;
           releaseActivation?.();
@@ -572,7 +572,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
       const pipeTransport =
         process.platform !== "win32" &&
         !process.versions.bun &&
-        selected.manifest.aurotrone?.nodeLauncherTransport === "byte-pipe-v1";
+        selected.manifest.max?.nodeLauncherTransport === "byte-pipe-v1";
       const childArgument = pipeTransport ? PIPE_CHILD_ARGUMENT : CHILD_ARGUMENT;
       const managedArgument = pipeTransport ? MANAGED_PIPE_CHILD_ARGUMENT : MANAGED_CHILD_ARGUMENT;
       const childArguments = selected.runtimeRoot ? [managedArgument, statePath] : [childArgument];
@@ -582,7 +582,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
       let readyTimer;
       let readyKillTimer;
       const result = await new Promise((resolve, reject) => {
-        const childInvocation = resolveAurotroneCliInvocation({
+        const childInvocation = resolveMaxCliInvocation({
           entryPath: selected.entryPath,
           execArgv: childExecArgv,
           args: [...childArguments, ...restartArgs],
@@ -598,7 +598,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
           readyTimer = setTimeout(() => {
             candidateFailed = true;
             process.stderr.write(
-              "aurotrone: updated node did not reconnect within five minutes; restoring the previous runtime.\n",
+              "max: updated node did not reconnect within five minutes; restoring the previous runtime.\n",
             );
             child.kill("SIGTERM");
             readyKillTimer = setTimeout(() => child.kill("SIGKILL"), 30_000);
@@ -611,7 +611,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
             return;
           }
           if (
-            message.type === "aurotrone.node.bootstrap" &&
+            message.type === "max.node.bootstrap" &&
             !ready &&
             !candidateFailed &&
             !stoppingSignal
@@ -626,11 +626,11 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
               )
             ) {
               bootstrap = { execArgv: message.execArgv, env: message.env };
-              messages.send({ type: "aurotrone.node.bootstrap-result", ok: true }, () => {});
+              messages.send({ type: "max.node.bootstrap-result", ok: true }, () => {});
             }
             return;
           }
-          if (message.type === "aurotrone.node.restart-args") {
+          if (message.type === "max.node.restart-args") {
             if (
               Array.isArray(message.argv) &&
               message.argv.every((arg) => typeof arg === "string") &&
@@ -643,7 +643,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
             return;
           }
           if (
-            message.type === "aurotrone.node.ready" &&
+            message.type === "max.node.ready" &&
             message.version === selected.manifest.version &&
             !ready &&
             !candidateFailed &&
@@ -654,11 +654,11 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
               try {
                 activateRuntime(currentPath, candidate.runtimeRoot);
                 process.stderr.write(
-                  `aurotrone: node auto-update activated ${candidate.manifest.version}\n`,
+                  `max: node auto-update activated ${candidate.manifest.version}\n`,
                 );
               } catch (error) {
                 process.stderr.write(
-                  `aurotrone: could not record the updated node runtime: ${error.message}. The connected candidate will keep running, but its selection was not persisted; the next launch may use the previous runtime.\n`,
+                  `max: could not record the updated node runtime: ${error.message}. The connected candidate will keep running, but its selection was not persisted; the next launch may use the previous runtime.\n`,
                 );
               }
               // Authenticated readiness already admits work; persistence failure cannot revoke it.
@@ -670,7 +670,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
             ready = true;
             return;
           }
-          if (message.type !== "aurotrone.node.restart") {
+          if (message.type !== "max.node.restart") {
             return;
           }
           let claimed;
@@ -693,11 +693,11 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
             pending = next;
             releaseActivation = claimed;
             lastAcceptedRestartAt = performance.now();
-            messages.send({ type: "aurotrone.node.restart-result", ok: true }, () => {});
+            messages.send({ type: "max.node.restart-result", ok: true }, () => {});
           } catch (error) {
             claimed?.();
             messages.send(
-              { type: "aurotrone.node.restart-result", ok: false, error: error.message },
+              { type: "max.node.restart-result", ok: false, error: error.message },
               () => {},
             );
           }
@@ -726,7 +726,7 @@ export async function runNodeHostLauncher({ entryPath, packageRoot }) {
       }
       if (candidate && !ready) {
         process.stderr.write(
-          "aurotrone: updated node failed to reconnect; restarting the previous runtime.\n",
+          "max: updated node failed to reconnect; restarting the previous runtime.\n",
         );
         pending = undefined;
         releaseActivation?.();

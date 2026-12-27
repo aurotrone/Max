@@ -1,4 +1,4 @@
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import {
   hasConfiguredDiscordChannels,
   isDiscordGroupAllowedByPolicy,

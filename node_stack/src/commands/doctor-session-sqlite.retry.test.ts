@@ -48,7 +48,7 @@ it.each([
           "shadow",
           "one",
           "user",
-          "hello\n\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nold context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+          "hello\n\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nold context\n<<<END_MAX_INTERNAL_CONTEXT>>>",
         ],
         ["abandoned", "shadow", "assistant", "old answer"],
         ["visible", "one", "user", "hello"],

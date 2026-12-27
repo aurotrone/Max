@@ -2,7 +2,7 @@ import {
   MermaidTransientError,
   renderMermaidSvg,
   type MermaidTheme,
-} from "@aurotrone/mermaid-renderer";
+} from "@max/mermaid-renderer";
 import type { JSX as SolidJSX } from "@solidjs/web";
 import {
   createEffect,
@@ -32,8 +32,8 @@ registerEnglishCatalog(registerCodeBlocksEnglish);
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-image-lightbox": HTMLAttributes<HTMLElementTagNameMap["aurotrone-image-lightbox"]> &
-        Properties<HTMLElementTagNameMap["aurotrone-image-lightbox"]> & {
+      "max-image-lightbox": HTMLAttributes<HTMLElementTagNameMap["max-image-lightbox"]> &
+        Properties<HTMLElementTagNameMap["max-image-lightbox"]> & {
           "onImage-lightbox-close"?: () => void;
         };
     }
@@ -240,7 +240,7 @@ function MermaidContent(props: MermaidProps, host: MermaidElement) {
           </pre>
         </Show>
         <Show when={expanded() && imageUrl()}>
-          <aurotrone-image-lightbox
+          <max-image-lightbox
             prop:src={imageUrl()}
             prop:imageTitle={imageTitle()}
             prop:imageDescription={imageDescription()}
@@ -343,7 +343,7 @@ function MermaidContent(props: MermaidProps, host: MermaidElement) {
   );
 }
 
-export const Mermaid = defineSolidBridge<MermaidProps>("aurotrone-mermaid", MermaidContent, {
+export const Mermaid = defineSolidBridge<MermaidProps>("max-mermaid", MermaidContent, {
   properties: { source: { default: "", attribute: false } },
 });
 
@@ -353,14 +353,14 @@ export function mountMermaidBlocks(root: Element): boolean {
     ? [root]
     : root.querySelectorAll(".markdown-mermaid");
   for (const block of blocks) {
-    if (block.querySelector("aurotrone-mermaid")) {
+    if (block.querySelector("max-mermaid")) {
       continue;
     }
     const code = block.querySelector("pre code");
     if (!code) {
       continue;
     }
-    const diagram = document.createElement("aurotrone-mermaid");
+    const diagram = document.createElement("max-mermaid");
     diagram.source = code.textContent ?? "";
     block.replaceChildren(diagram);
     mounted = true;
@@ -370,6 +370,6 @@ export function mountMermaidBlocks(root: Element): boolean {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-mermaid": MermaidElement;
+    "max-mermaid": MermaidElement;
   }
 }

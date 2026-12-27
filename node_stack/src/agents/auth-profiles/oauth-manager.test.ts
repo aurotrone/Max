@@ -2,15 +2,15 @@ import "./external-auth.test-support.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_DATE_TIMESTAMP_MS } from "@max/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   hasSqliteWorkerOutcomeUnknown,
   SqliteWorkerError,
 } from "../../infra/sqlite-worker-contract.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import {
   connectUserModelAccount,
   readSelectedUserModelAccount,
@@ -54,7 +54,7 @@ vi.mock("../../infra/gateway-lock.js", async (importOriginal) => {
   return {
     ...actual,
     readActiveGatewayLockIdentity: async ({ env }: { env: NodeJS.ProcessEnv }) =>
-      gatewayOwner.pid && env.AUROTRONE_STATE_DIR === gatewayOwner.stateDir
+      gatewayOwner.pid && env.MAX_STATE_DIR === gatewayOwner.stateDir
         ? { pid: gatewayOwner.pid, port: 18789, createdAt: "" }
         : undefined,
   };
@@ -127,7 +127,7 @@ async function withOAuthTempRoot(
 ): Promise<void> {
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   tempDirs.push(tempRoot);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: tempRoot }, async () => await run(tempRoot));
+  await withEnvAsync({ MAX_STATE_DIR: tempRoot }, async () => await run(tempRoot));
 }
 
 async function withOAuthAgentDirs(
@@ -137,7 +137,7 @@ async function withOAuthAgentDirs(
   await withOAuthTempRoot(prefix, async (tempRoot) => {
     const mainAgentDir = path.join(tempRoot, "agents", "main", "agent");
     const agentDir = path.join(tempRoot, "agents", "sub", "agent");
-    await withEnvAsync({ AUROTRONE_AGENT_DIR: mainAgentDir }, async () => {
+    await withEnvAsync({ MAX_AGENT_DIR: mainAgentDir }, async () => {
       await fs.mkdir(agentDir, { recursive: true });
       await fs.mkdir(mainAgentDir, { recursive: true });
       await run({ mainAgentDir, agentDir });
@@ -158,7 +158,7 @@ afterEach(async () => {
   for (const stateDir of tempDirs) {
     await cleanupSessionStateForTest({ stateDir });
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
@@ -168,7 +168,7 @@ describe("createOAuthManager", () => {
     await withOAuthAgentDirs("oauth-manager-personal-", async ({ mainAgentDir, agentDir }) => {
       const cfg = {
         models: { providers: { [provider]: { auth: "oauth", baseUrl: "", models: [] } } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const credential = expired({ provider, accountId: "acct-personal" });
       const { authProfileId: profileId } = connect(credential);
       const refreshed = rotated({ provider, accountId: "acct-personal" });
@@ -727,11 +727,11 @@ describe("credentials owned by a running Gateway", () => {
       saveCredential(profileId, credential, mainAgentDir);
       const refreshCredential = vi.fn(async () => rotated());
       gatewayOwner.pid = process.pid + 1;
-      gatewayOwner.stateDir = process.env.AUROTRONE_STATE_DIR;
+      gatewayOwner.stateDir = process.env.MAX_STATE_DIR;
       const manager = createTestManager({ refreshCredential });
 
       const result = redirected
-        ? withEnvAsync({ AUROTRONE_STATE_DIR: path.join(mainAgentDir, "exec-state") }, () =>
+        ? withEnvAsync({ MAX_STATE_DIR: path.join(mainAgentDir, "exec-state") }, () =>
             withAuthProfileStoreAgentDir(mainAgentDir, gatewayOwner.stateDir!, () =>
               resolve(manager, profileId, credential, mainAgentDir),
             ),

@@ -16,8 +16,8 @@ let destination: string;
 let fixture: ReturnType<typeof installedProcSafe>;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const version = "0.1.0";
-const procSafe = "@aurotrone/proc-safe";
-const platformName = `@aurotrone/proc-safe-freebsd-${process.arch}`;
+const procSafe = "@max/proc-safe";
+const platformName = `@max/proc-safe-freebsd-${process.arch}`;
 const nativeMetadata = (pin: string) => JSON.stringify({ name: platformName, version: pin });
 const supportsPosixFiles = process.platform !== "win32";
 const runtimeBytes = Buffer.from("export const fixture = true;\n");
@@ -85,7 +85,7 @@ function installedProcSafe() {
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(tempDirs.make("aurotrone-native-stage-"));
+  root = fs.realpathSync(tempDirs.make("max-native-stage-"));
   destination = path.join(root, "handoff");
   const runtime = path.join(root, "managed-handoff-runtime.mjs");
   write(runtime, runtimeBytes);

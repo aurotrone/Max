@@ -9,7 +9,7 @@ import { withWorktreePreparationTiming } from "../../agents/worktrees/preparatio
 import * as diagnostics from "../../infra/diagnostic-events.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { startChatSendDiagnostics } from "../server-methods/chat-send-diagnostics.js";
 import { prepareSandboxCheckpointFixture } from "./local-workspace-incremental.test-support.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
@@ -447,7 +447,7 @@ export async function proveWarmWorkspaceReuseFailure(
   } else if (failure === "cancel") {
     await expect(
       prepareSandboxCheckpointFixture(owner, undefined, cancellation.signal),
-    ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED" });
+    ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED" });
     expect(quiesce).not.toHaveBeenCalled();
   } else {
     await expect(prepareSandboxCheckpointFixture(owner)).rejects.toThrow(
@@ -475,7 +475,7 @@ export async function proveWarmWorkspaceConflictRecovery(owner: LocalWorkspaceOw
   expect((await readLocalWorkspaceProjection(owner.worktree.id))?.pending_ref).toBeTruthy();
   await expectText(projection, "source.txt", "guest conflict\n");
   await expectText(canonical, "source.txt", "human conflict\n");
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await expect(prepareSandboxCheckpointFixture(owner)).rejects.toThrow("conflict");
   await expectText(projection, "source.txt", "guest conflict\n");
   await expectText(canonical, "source.txt", "human conflict\n");
@@ -506,7 +506,7 @@ export async function proveColdPreparationCapacityIsolation(
     import("../../agents/sandbox/local-workspace.js"),
     import("../../agents/sandbox/config.js"),
     import("./local-workspace-template.js"),
-    import("../../state/aurotrone-state-lease.js"),
+    import("../../state/max-state-lease.js"),
     import("../../agents/worktrees/capacity-contract.js"),
     import("../../agents/worktrees/run-end-lifecycle.js"),
     import("../../agents/worktrees/registry.js"),
@@ -557,7 +557,7 @@ export async function proveColdPreparationCapacityIsolation(
   try {
     await gate.waitForEntry(preparing, "Cold preparation never started", signal);
     const contend = (scope: string, key: string) =>
-      leases.withAurotroneStateLeaseAsync(
+      leases.withMaxStateLeaseAsync(
         { scope, key, leaseMs: 60_000, waitMs: 0 },
         captureWorktreeRunEndContext(process.env),
         async () => {},

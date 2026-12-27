@@ -6,7 +6,7 @@ export type ResolvedBrowserProfileConfig = {
   userDataDir?: string;
   mcpCommand?: string;
   mcpArgs?: string[];
-  driver?: "aurotrone" | "existing-session";
+  driver?: "max" | "existing-session";
   headless?: boolean;
   executablePath?: string;
   attachOnly?: boolean;
@@ -56,7 +56,7 @@ export type ResolvedBrowserProfile = {
   cdpIsLoopback: boolean;
   userDataDir?: string;
   color: string;
-  driver: "aurotrone" | "existing-session";
+  driver: "max" | "existing-session";
   headless?: boolean;
   attachOnly: boolean;
 };

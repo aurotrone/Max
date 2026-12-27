@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it("explains the local pairing read when the Gateway is unreachable", async () => {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "devices-list-offline",
     reserveIdlePort: false,
-    entrypoint: ["aurotrone.mjs"],
+    entrypoint: ["max.mjs"],
   });
   try {
     const result = await instance.cli(["devices", "list", "--timeout", "2000"]);

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { assertOperatorModelAllowed } from "../agents/admitted-run-context.js";
 import {
   resolveAgentDir,
@@ -16,7 +16,7 @@ import type { AgentWaitResult } from "../agents/run-wait.types.js";
 import { resolveSessionModelRef } from "../agents/session-model-ref.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
 import { matchesSessionGeneration } from "../config/sessions/session-delivery-generation.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { resolveConversationAccessAllowed } from "../plugins/hook-policy-decisions.js";
 import { compileModelAllowlist, type CompiledModelAllowlist } from "../plugins/model-allowlist.js";
@@ -64,7 +64,7 @@ type PluginSubagentOverridePolicy = CompiledModelAllowlist & {
 export type PluginSubagentOverridePolicies = Record<string, PluginSubagentOverridePolicy>;
 
 export function resolvePluginSubagentOverridePolicies(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
 ): PluginSubagentOverridePolicies {
   const normalized = normalizePluginsConfig(cfg.plugins);
   const policies: PluginSubagentOverridePolicies = {};
@@ -105,7 +105,7 @@ function resolveFallbackModelOverridePolicy(params: {
   if (!policy?.allowModelOverride) {
     throw new Error(
       `plugin "${pluginId}" is not trusted for fallback provider/model override requests. ` +
-        "See https://docs.aurotrone.ai/plugins/sdk-runtime#api-runtime-subagent and search for: " +
+        "See https://docs.max.ai/plugins/sdk-runtime#api-runtime-subagent and search for: " +
         "plugins.entries.<id>.subagent.allowModelOverride",
     );
   }
@@ -230,7 +230,7 @@ export function createGatewaySubagentRuntime(
     if (!context) {
       throw new Error("Plugin session fork requires an active Gateway binding.");
     }
-    const assertConversationAccess = (cfg: AurotroneConfig) => {
+    const assertConversationAccess = (cfg: MaxConfig) => {
       const loaded = getActivePluginRegistry()?.plugins.find((plugin) => plugin.id === pluginId);
       const origin = scope?.pluginOrigin ?? loaded?.origin ?? "config";
       if (

@@ -3,7 +3,7 @@ import {
   normalizeStringEntries,
   normalizeUniqueStringEntries,
   normalizeUniqueTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 
 export function findPathKey(env: Record<string, string | undefined>): string {
   if ("PATH" in env) {

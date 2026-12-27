@@ -13,10 +13,10 @@ import { captureStalledGatewayStartup } from "../infra/gateway-startup-owner.js"
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import * as processes from "../shared/pid-alive.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { stopStalledGatewayStartup } from "./schtasks-process.js";
 
 const directories = useAutoCleanupTempDirTracker(afterAll);
@@ -40,7 +40,7 @@ async function spawnFixture() {
 }
 
 beforeAll(async () => {
-  env = { AUROTRONE_STATE_DIR: directories.make("stalled-gateway-") };
+  env = { MAX_STATE_DIR: directories.make("stalled-gateway-") };
   holder = await spawnFixture();
   unrelated = await spawnFixture();
   const identity = processes.getFileLockProcessStartTime(holder.pid!);
@@ -50,7 +50,7 @@ beforeAll(async () => {
   startTime = identity;
   startupAt = Date.now() - 300_001;
   custody = acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(env),
+    databasePath: resolveMaxStateSqlitePath(env),
     payload: {
       pid: holder.pid!,
       ownerId: "stalled-owner",
@@ -58,7 +58,7 @@ beforeAll(async () => {
       processNamespace: readGatewayLockProcessNamespace(),
       role: "gateway",
       createdAt: new Date(startupAt).toISOString(),
-      configPath: path.join(env.AUROTRONE_STATE_DIR!, "aurotrone.json"),
+      configPath: path.join(env.MAX_STATE_DIR!, "max.json"),
     },
   });
   holder.once("exit", () => custody.release());
@@ -81,7 +81,7 @@ it("names the overdue startup PID, phase, age, and stop command despite a fresh 
   await expect(contender).rejects.toThrow(
     `Gateway pid ${holder.pid} has been stuck in startup for 300 s`,
   );
-  await expect(contender).rejects.toThrow("aurotrone gateway stop");
+  await expect(contender).rejects.toThrow("max gateway stop");
   expect(() => custody.assertCurrent()).not.toThrow();
 });
 
@@ -111,11 +111,11 @@ it("terminates only the exact stuck holder and confirms exit and state lock rele
 it.skipIf(process.platform === "win32").each(["SIGTERM", "SIGKILL"] as const)(
   "confirms exit and lock release when the holder is reaped before %s",
   async (failSignal) => {
-    const raceEnv = { AUROTRONE_STATE_DIR: directories.make("stalled-gateway-race-") };
+    const raceEnv = { MAX_STATE_DIR: directories.make("stalled-gateway-race-") };
     const raceHolder = await spawnFixture();
     const raceStartTime = processes.getFileLockProcessStartTime(raceHolder.pid!)!;
     const raceCustody = acquireGatewayStateOwner({
-      databasePath: resolveAurotroneStateSqlitePath(raceEnv),
+      databasePath: resolveMaxStateSqlitePath(raceEnv),
       payload: {
         pid: raceHolder.pid!,
         ownerId: "stalled-race-owner",
@@ -123,7 +123,7 @@ it.skipIf(process.platform === "win32").each(["SIGTERM", "SIGKILL"] as const)(
         processNamespace: readGatewayLockProcessNamespace(),
         role: "gateway",
         createdAt: new Date(Date.now() - 300_001).toISOString(),
-        configPath: path.join(raceEnv.AUROTRONE_STATE_DIR!, "aurotrone.json"),
+        configPath: path.join(raceEnv.MAX_STATE_DIR!, "max.json"),
       },
     });
     const stalled = await captureStalledGatewayStartup(raceEnv);
@@ -161,10 +161,10 @@ it("checks an overdue listening Gateway from another process without copying sha
   signal,
 }) => {
   const root = directories.make("listening-gateway-");
-  const ownerEnv = { AUROTRONE_STATE_DIR: root, HOME: root, AUROTRONE_HOME: root };
-  const databasePath = resolveAurotroneStateSqlitePath(ownerEnv);
-  openAurotroneStateDatabase({ env: ownerEnv });
-  closeAurotroneStateDatabaseForTest();
+  const ownerEnv = { MAX_STATE_DIR: root, HOME: root, MAX_HOME: root };
+  const databasePath = resolveMaxStateSqlitePath(ownerEnv);
+  openMaxStateDatabase({ env: ownerEnv });
+  closeMaxStateDatabaseForTest();
   const owner = "listening-owner";
   const coordinator = acquireGatewayStateOwner({
     databasePath,
@@ -174,7 +174,7 @@ it("checks an overdue listening Gateway from another process without copying sha
       startTime: processes.getFileLockProcessStartTime(process.pid)!,
       createdAt: new Date(Date.now() - 300_001).toISOString(),
       startupPhase: "starting",
-      configPath: path.join(root, "aurotrone.json"),
+      configPath: path.join(root, "max.json"),
       role: "gateway",
       processNamespace: readGatewayLockProcessNamespace(),
       machineIdentity: readProcessMachineIdentity(),
@@ -202,12 +202,12 @@ it("checks an overdue listening Gateway from another process without copying sha
       const observed = { syncSpawns: 0, snapshotDirectories: 0 };
       const spawn = cp.spawnSync;
       cp.spawnSync = (...args) => {
-        if (args[1]?.includes("--aurotrone-sqlite-readonly-child") && args[1]?.includes("sync")) observed.syncSpawns++;
+        if (args[1]?.includes("--max-sqlite-readonly-child") && args[1]?.includes("sync")) observed.syncSpawns++;
         return spawn(...args);
       };
       const mkdtemp = fs.mkdtempSync;
       fs.mkdtempSync = (prefix, ...args) => {
-        if (String(prefix).includes("aurotrone-sqlite-readonly-v2-")) observed.snapshotDirectories++;
+        if (String(prefix).includes("max-sqlite-readonly-v2-")) observed.snapshotDirectories++;
         return mkdtemp(prefix, ...args);
       };
       syncBuiltinESMExports();
@@ -235,6 +235,6 @@ it("checks an overdue listening Gateway from another process without copying sha
   } finally {
     await lease.release();
     coordinator.release();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
   }
 });

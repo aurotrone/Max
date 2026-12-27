@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { makeDoctorIo, makeDoctorPrompts } from "./doctor-gateway-runtime.test-utils.js";
@@ -11,12 +11,12 @@ export function registerDoctorGatewayTokenRepairTests({
   runRepair,
   setupGatewayTokenRepairScenario,
 }: {
-  runRepair: (config: AurotroneConfig) => Promise<void>;
+  runRepair: (config: MaxConfig) => Promise<void>;
   setupGatewayTokenRepairScenario: () => void;
 }) {
   it("reports skipped token preservation without a TTY even with --yes", async () => {
     Object.defineProperty(process.stdin, "isTTY", { value: false, configurable: true });
-    await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "env-token" }, async () => {
+    await withEnvAsync({ MAX_GATEWAY_TOKEN: "env-token" }, async () => {
       setupGatewayTokenRepairScenario();
       const runtime = makeDoctorIo();
       await maybeRepairGatewayServiceConfig(
@@ -56,15 +56,15 @@ export function registerDoctorGatewayTokenRepairTests({
   it.each(["ordinary", "post-commit"] as const)(
     "stops service repair after a %s token persistence error",
     async (kind) => {
-      await withEnvAsync({ AUROTRONE_GATEWAY_TOKEN: "env-token" }, async () => {
+      await withEnvAsync({ MAX_GATEWAY_TOKEN: "env-token" }, async () => {
         setupGatewayTokenRepairScenario();
-        const cfg: AurotroneConfig = { gateway: {} };
+        const cfg: MaxConfig = { gateway: {} };
         const runtime = makeDoctorIo();
         const cause = new Error("token persistence failed");
         const failure =
           kind === "post-commit"
             ? new ConfigWritePostCommitError({
-                configPath: "/tmp/aurotrone.json",
+                configPath: "/tmp/max.json",
                 rollbackStatus: "not-restored",
                 cause,
               })

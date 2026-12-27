@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveUserPath } from "../../../utils.js";
 import { resolveSandboxRuntimeStatusAsync } from "../../sandbox/runtime-status.js";
 import { resolveSpawnSandboxError } from "../../spawn-plan.js";
@@ -6,7 +6,7 @@ import { resolveSenderRestrictedSpawnError } from "../../spawn-requester-policy.
 import type { SpawnedToolContext } from "../../spawned-context.js";
 
 export async function resolveAcpSpawnRuntimePolicyError(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   requesterAgentId: string;
   requesterSessionKey?: string;
   requesterSandboxed?: boolean;

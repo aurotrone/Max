@@ -1,17 +1,17 @@
 import { createRequire } from "node:module";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodexPluginConfig } from "./config-contracts.js";
 import { probeCodexNativeAuth } from "./native-auth.js";
 
 const run = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: run,
 }));
 
 const appServer = { command: "native-codex-fixture", homeScope: "user" as const };
-const configFor = (options: CodexPluginConfig["appServer"]): AurotroneConfig => ({
+const configFor = (options: CodexPluginConfig["appServer"]): MaxConfig => ({
   plugins: { entries: { codex: { config: { appServer: options } } } },
 });
 const config = configFor(appServer);
@@ -52,7 +52,7 @@ describe("Codex native login discovery", () => {
     const env = {
       CODEX_HOME: "/fixture/native-home",
       CODEX_API_KEY: "must-be-cleared",
-      AUROTRONE_CODEX_APP_SERVER_ARGS:
+      MAX_CODEX_APP_SERVER_ARGS:
         "-c 'cli_auth_credentials_store=\"keyring\"' app-server --listen stdio:// --config='log_dir=\"app-server\"' --enable fixture_feature",
     };
     expect(
@@ -107,7 +107,7 @@ describe("Codex native login discovery", () => {
     expect(
       await probeCodexNativeAuth({
         config,
-        env: { AUROTRONE_CODEX_APP_SERVER_ARGS: "app-server proxy --sock /fixture/server.sock" },
+        env: { MAX_CODEX_APP_SERVER_ARGS: "app-server proxy --sock /fixture/server.sock" },
       }),
     ).toBeUndefined();
     expect(run).not.toHaveBeenCalled();

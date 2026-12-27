@@ -1,17 +1,17 @@
 {
-  "name": "@aurotrone/file-transfer",
+  "name": "@max/file-transfer",
   "version": "2026.12.15",
-  "description": "Aurotrone file transfer plugin (file_fetch, dir_list, dir_fetch, file_write)",
+  "description": "Max file transfer plugin (file_fetch, dir_list, dir_fetch, file_write)",
   "type": "module",
   "dependencies": {
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "minimatch": "10.2.6",
     "typebox": "1.4.5"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],

@@ -1,7 +1,7 @@
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import { readFileWindowFully, safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { detectMime, kindFromMime } from "@aurotrone/media-core/mime";
+import { readFileWindowFully, safeFileURLToPath } from "@max/fs-safe/advanced";
+import { detectMime, kindFromMime } from "@max/media-core/mime";
 import { startsWithSvgRootElement } from "../../packages/gateway-protocol/src/svg-image.js";
 import { relativePathInsideSandboxRoot, resolveSandboxPathMapping } from "../agents/path-policy.js";
 import { FsSafeError, openLocalFileSafely } from "../infra/fs-safe.js";

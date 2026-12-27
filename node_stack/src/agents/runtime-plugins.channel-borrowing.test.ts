@@ -1,14 +1,14 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { activatePluginRegistry } from "../plugins/loader-shared.js";
-import { acquirePluginRegistryForInspection, loadAurotronePlugins } from "../plugins/loader.js";
+import { acquirePluginRegistryForInspection, loadMaxPlugins } from "../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -42,7 +42,7 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 it.each(["direct-loader-successor", "prepared"] as const)(
   "revokes borrowed channel methods and read grants through %s without retiring the lender",
   async (producer) => {
-    const root = tempDirs.make("aurotrone-channel-borrowing-");
+    const root = tempDirs.make("max-channel-borrowing-");
     const bundledDir = path.join(root, "bundled");
     const workspaceDir = path.join(root, "workspace");
     const channel = writePlugin({
@@ -67,11 +67,11 @@ it.each(["direct-loader-successor", "prepared"] as const)(
       filename: "index.cjs",
       registration: "",
     });
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-    const config: AurotroneConfig = {
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledDir);
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", undefined);
+    const config: MaxConfig = {
       agents: { defaults: { model: "fixture/gateway" } },
       plugins: {
         allow: [channelId, freshId],
@@ -89,7 +89,7 @@ it.each(["direct-loader-successor", "prepared"] as const)(
       preferBuiltPluginArtifacts: true,
       runtimeOptions: { allowGatewaySubagentBinding: true },
     };
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       ...options,
       onlyPluginIds: [channelId],
       activate: false,

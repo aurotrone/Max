@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@aurotrone/fs-safe/advanced";
-import type { MovePathPublicationReceipt } from "@aurotrone/fs-safe/atomic";
+import { assertDirectoryIdentitySync, readDirectoryIdentity } from "@max/fs-safe/advanced";
+import type { MovePathPublicationReceipt } from "@max/fs-safe/atomic";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
@@ -35,7 +35,7 @@ const INSTALL_BASE_CHANGED_ABORT_WARNING =
 const INSTALL_BASE_CHANGED_BACKUP_WARNING =
   "Install base directory changed before backup cleanup; leaving backup in place.";
 const STAGED_NPM_PROJECT_CONFIG_NAME = ".npmrc";
-const STAGED_NPM_PROJECT_CONFIG_PREFIX = ".aurotrone-install-hidden-npmrc-";
+const STAGED_NPM_PROJECT_CONFIG_PREFIX = ".max-install-hidden-npmrc-";
 
 type HiddenProjectConfigFile = {
   hiddenDir: string;
@@ -127,9 +127,9 @@ type PackageDirInstallTransactionRequest = {
   prepareSettlement?: () => void | Promise<void>;
 };
 
-const PACKAGE_DIR_INSTALL_TRANSACTION = Symbol.for("aurotrone.packageDirInstallTransaction");
+const PACKAGE_DIR_INSTALL_TRANSACTION = Symbol.for("max.packageDirInstallTransaction");
 const PACKAGE_DIR_INSTALL_TRANSACTION_REQUEST = Symbol.for(
-  "aurotrone.packageDirInstallTransactionRequest",
+  "max.packageDirInstallTransactionRequest",
 );
 
 export function requestDeferredPackageDirInstall<T extends object>(
@@ -203,7 +203,7 @@ export async function installPackageDir<
   hasDeps: boolean;
   prepareOnly?: boolean;
   publishDependenciesOnly?: boolean;
-  omitAurotroneHostDependency?: boolean;
+  omitMaxHostDependency?: boolean;
   sourceHardlinks?: InstallSourceHardlinks;
   depsLogMessage: string;
   afterCopy?: (installedDir: string) => void | Promise<void>;
@@ -530,7 +530,7 @@ export async function installPackageDir<
     try {
       const restoreManifest = await sanitizeManifestForNpmInstall(
         stageDir,
-        params.omitAurotroneHostDependency === true,
+        params.omitMaxHostDependency === true,
       );
       let npmFailure: string | undefined;
       try {

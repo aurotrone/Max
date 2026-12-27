@@ -5,7 +5,7 @@ import {
   getResolvedConfigEnvSecretRef,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { maybeRepairOpenAICodexAuthConfig } from "./doctor-auth-flat-profiles.js";
 
 it.each([false, true])(
@@ -19,7 +19,7 @@ it.each([false, true])(
       },
       { TELEGRAM_BOT_TOKEN_FAKE_A: "synthetic-telegram-token" },
       { onResolvedEnvSecretRef: (id, path) => refs.set(path, id) },
-    ) as AurotroneConfig;
+    ) as MaxConfig;
     setConfigResolutionFacts(cfg, createConfigResolutionFacts([], new Map(), undefined, refs));
 
     const repaired = maybeRepairOpenAICodexAuthConfig(cfg);

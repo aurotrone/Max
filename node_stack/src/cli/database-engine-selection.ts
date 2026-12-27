@@ -132,7 +132,7 @@ export async function prepareCliDatabaseEngine(argv: string[]): Promise<boolean>
       getFlagValue(argv, "--client-credentials") !== undefined
     ) {
       command = "doctor explicit-store";
-    } else if (process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH?.trim()) {
+    } else if (process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH?.trim()) {
       command = "doctor update";
     } else if (hasFlag(argv, "--post-upgrade")) {
       command = "doctor post-upgrade";
@@ -186,7 +186,7 @@ export async function prepareCliDatabaseEngine(argv: string[]): Promise<boolean>
       runtime: defaultRuntime,
       runDoctor: async () => {
         snapshot = await prepareDoctorEngineSelection({
-          argv: ["node", "aurotrone", "doctor", "--fix"],
+          argv: ["node", "max", "doctor", "--fix"],
           snapshot,
           readSnapshot,
         });
@@ -236,7 +236,7 @@ export async function prepareCliDatabaseEngine(argv: string[]): Promise<boolean>
       const details = formatInvalidConfigDetails(snapshot.issues);
       throw createInvalidConfigError(
         snapshot.path,
-        `${details}\nCopy \`${sanitizeTerminalText(parseErrorPath)}\` to a private location outside the state directory before editing it, then run \`${formatCliCommand("aurotrone config validate")}\` and retry the backup.`,
+        `${details}\nCopy \`${sanitizeTerminalText(parseErrorPath)}\` to a private location outside the state directory before editing it, then run \`${formatCliCommand("max config validate")}\` and retry the backup.`,
       );
     }
   }

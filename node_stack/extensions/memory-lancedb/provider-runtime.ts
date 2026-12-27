@@ -1,7 +1,7 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { MemoryPluginCapability } from "max/plugin-sdk/memory-host-core";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import type { MemoryConfig } from "./config.js";
 import { type Embeddings, MemoryRecallEmbeddingError } from "./embeddings.js";
 import type { MemoryDB } from "./lancedb-store.js";
@@ -270,7 +270,7 @@ export function createLanceDbMemoryProviderRuntime(
             return {
               status: "degraded",
               message:
-                "The last memory embedding request failed. Check the Gateway log. If credential resolution failed, run aurotrone secrets reload, then retry memory search.",
+                "The last memory embedding request failed. Check the Gateway log. If credential resolution failed, run max secrets reload, then retry memory search.",
               details: failure ? { ...details, embeddingFailedAtMs: failure.atMs } : details,
             };
           }

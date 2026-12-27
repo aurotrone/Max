@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
 import {
   renderPresentationForDelivery,
   type MessagePresentation,
-} from "aurotrone/plugin-sdk/interactive-runtime";
+} from "max/plugin-sdk/interactive-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 
 const mocks = vi.hoisted(() => ({
   sendAdaptiveCardMSTeams: vi.fn(),
@@ -24,13 +24,13 @@ vi.mock("./send.js", () => ({
 import { msteamsPlugin } from "./channel.js";
 import { msteamsOutbound } from "./outbound.js";
 
-const cfg: AurotroneConfig = { channels: { msteams: { appId: "resolved-app-id" } } };
+const cfg: MaxConfig = { channels: { msteams: { appId: "resolved-app-id" } } };
 const defaultTarget = { cfg, to: "conversation:abc" };
 const sendResult = (messageId: string, conversationId = "conv-1") => ({
   messageId,
   conversationId,
 });
-const accountConfig = (account: string): AurotroneConfig => ({
+const accountConfig = (account: string): MaxConfig => ({
   channels: {
     msteams: { defaultAccount: account, accounts: { [account]: { appId: "support-app" } } },
   },
@@ -65,7 +65,7 @@ describe("msteamsOutbound cfg threading", () => {
   });
 
   it("caps lightweight and runtime outbound at 4000 characters", () => {
-    const configuredCfg: AurotroneConfig = {
+    const configuredCfg: MaxConfig = {
       channels: { msteams: { appId: "resolved-app-id", textChunkLimit: 6000 } },
     };
     const params = { cfg: configuredCfg, fallbackLimit: 6000 };

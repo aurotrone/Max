@@ -68,8 +68,8 @@ async function recoverRemovalWithAllocation(params: {
   if (
     !record ||
     ![
-      `refs/aurotrone/snapshots/${params.id}`,
-      `refs/aurotrone/snapshots/clean-v1/${params.id}`,
+      `refs/max/snapshots/${params.id}`,
+      `refs/max/snapshots/clean-v1/${params.id}`,
     ].includes(record.snapshotRef ?? "")
   ) {
     throw preserved("Recovery requires an ordinary removal snapshot");
@@ -81,7 +81,7 @@ async function recoverRemovalWithAllocation(params: {
   ) {
     throw preserved("Worktree repository identity changed");
   }
-  const pendingRef = `refs/aurotrone/removals/${record.id}`;
+  const pendingRef = `refs/max/removals/${record.id}`;
   const removalRefs = [record.snapshotRef!, pendingRef, `refs/heads/${record.branch}`];
   const assertDirectRefFiles = () => {
     for (const ref of removalRefs) {

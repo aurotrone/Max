@@ -1,8 +1,8 @@
-import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
-import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { jsonResponse, mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
+import type { ImageGenerationRequest } from "max/plugin-sdk/image-generation";
+import * as providerAuthRuntime from "max/plugin-sdk/provider-auth-runtime";
+import * as providerHttp from "max/plugin-sdk/provider-http";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
+import { jsonResponse, mockPinnedHostnameResolution } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { googleImageGenerationProvider } from "./image-generation-provider.js";
 

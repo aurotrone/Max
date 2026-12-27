@@ -1,5 +1,5 @@
 export const PROJECT_MOVE_HANDOFF_NAME = "Conversation move";
-export const SESSIONS_YIELD_MARKER = "aurotrone.sessions_yield";
+export const SESSIONS_YIELD_MARKER = "max.sessions_yield";
 
 export function buildSessionToolHandoffNotice(name: string): string {
   return `${name} handed off; resume with its result in this same conversation.`;
@@ -10,7 +10,7 @@ export function buildSessionsYieldContextMessage(
   options?: { nativeInterruptMarker?: boolean },
 ) {
   const nativeInterruptNote = options?.nativeInterruptMarker
-    ? " This was an agent-requested pause, not a user interruption. If Codex recorded a <turn_aborted> marker for this yield, its user-interruption wording describes Aurotrone's turn/interrupt mechanism, not a user request to stop or cancel the task. Continue the pending task when the expected follow-up arrives."
+    ? " This was an agent-requested pause, not a user interruption. If Codex recorded a <turn_aborted> marker for this yield, its user-interruption wording describes Max's turn/interrupt mechanism, not a user request to stop or cancel the task. Continue the pending task when the expected follow-up arrives."
     : "";
   return {
     customType: SESSIONS_YIELD_MARKER,

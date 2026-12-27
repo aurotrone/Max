@@ -76,7 +76,7 @@ concurrency:
 jobs:
   resolve-base:
     if: >-
-      github.repository == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
       (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     outputs:
@@ -157,7 +157,7 @@ jobs:
             ui/src/i18n/.i18n/catalog-fallbacks.json
             extensions/**/i18n/.i18n/*
             extensions/**/i18n/locales/translated.json
-            extensions/*/aurotrone.plugin.json
+            extensions/*/max.plugin.json
           invalidation-paths: &control-ui-invalidation-paths |
             ui/src/i18n/locales/*.ts
             ui/src/i18n/locales/en.ts
@@ -177,7 +177,7 @@ jobs:
             extensions/active-memory/control-ui.presentation.json
             extensions/memory-wiki/control-ui.presentation.json
             extensions/*/package.json
-            extensions/*/aurotrone.plugin.json
+            extensions/*/max.plugin.json
             extensions/**/*.ts
             extensions/**/*.tsx
             :(exclude,glob)extensions/**/*.test.ts
@@ -241,17 +241,17 @@ jobs:
 
       - name: Refresh locale translations
         env:
-          OPENAI_API_KEY: ${{ secrets.AUROTRONE_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
-          AUROTRONE_CONTROL_UI_I18N_PROVIDER: openai
-          AUROTRONE_CONTROL_UI_I18N_MODEL: ${{ secrets.AUROTRONE_I18N_MODEL }}
-          AUROTRONE_I18N_FALLBACK_MODEL: ${{ secrets.AUROTRONE_I18N_FALLBACK_MODEL }}
-          AUROTRONE_CONTROL_UI_I18N_THINKING: low
-          AUROTRONE_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
+          OPENAI_API_KEY: ${{ secrets.MAX_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          MAX_CONTROL_UI_I18N_PROVIDER: openai
+          MAX_CONTROL_UI_I18N_MODEL: ${{ secrets.MAX_I18N_MODEL }}
+          MAX_I18N_FALLBACK_MODEL: ${{ secrets.MAX_I18N_FALLBACK_MODEL }}
+          MAX_CONTROL_UI_I18N_THINKING: low
+          MAX_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
           FULL_REFRESH: ${{ inputs.full_refresh || false }}
           LOCALE: ${{ matrix.locale }}
         run: |
           set -euo pipefail
-          if [[ -z "${OPENAI_API_KEY}" || -z "${AUROTRONE_CONTROL_UI_I18N_MODEL}" || -z "${AUROTRONE_I18N_FALLBACK_MODEL}" ]]; then
+          if [[ -z "${OPENAI_API_KEY}" || -z "${MAX_CONTROL_UI_I18N_MODEL}" || -z "${MAX_I18N_FALLBACK_MODEL}" ]]; then
             echo "Translation API key and private primary/fallback model secrets are required." >&2
             exit 1
           fi
@@ -329,17 +329,17 @@ jobs:
 
       - name: Finalize control UI generated artifacts
         env:
-          OPENAI_API_KEY: ${{ secrets.AUROTRONE_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
-          AUROTRONE_CONTROL_UI_I18N_PROVIDER: openai
-          AUROTRONE_CONTROL_UI_I18N_MODEL: ${{ secrets.AUROTRONE_I18N_MODEL }}
-          AUROTRONE_I18N_FALLBACK_MODEL: ${{ secrets.AUROTRONE_I18N_FALLBACK_MODEL }}
-          AUROTRONE_CONTROL_UI_I18N_THINKING: low
-          AUROTRONE_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
+          OPENAI_API_KEY: ${{ secrets.MAX_DOCS_I18N_OPENAI_API_KEY || secrets.OPENAI_API_KEY }}
+          MAX_CONTROL_UI_I18N_PROVIDER: openai
+          MAX_CONTROL_UI_I18N_MODEL: ${{ secrets.MAX_I18N_MODEL }}
+          MAX_I18N_FALLBACK_MODEL: ${{ secrets.MAX_I18N_FALLBACK_MODEL }}
+          MAX_CONTROL_UI_I18N_THINKING: low
+          MAX_CONTROL_UI_I18N_AUTH_OPTIONAL: "0"
           FULL_REFRESH: ${{ inputs.full_refresh || false }}
           INVALIDATED_LOCALES: ${{ steps.locale_memory.outputs.invalidated }}
         run: |
           set -euo pipefail
-          if [[ -z "${OPENAI_API_KEY}" || -z "${AUROTRONE_CONTROL_UI_I18N_MODEL}" || -z "${AUROTRONE_I18N_FALLBACK_MODEL}" ]]; then
+          if [[ -z "${OPENAI_API_KEY}" || -z "${MAX_CONTROL_UI_I18N_MODEL}" || -z "${MAX_I18N_FALLBACK_MODEL}" ]]; then
             echo "Translation API key and private primary/fallback model secrets are required." >&2
             exit 1
           fi

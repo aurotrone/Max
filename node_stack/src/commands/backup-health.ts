@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { summarizeBackupSchedules } from "../cron/backup-command.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store/paths.js";
 import { loadCronJobsStoreWithConfigJobsReadOnly } from "../cron/store/read-only.js";
@@ -44,14 +44,14 @@ function buildBackupDoctorHint(freshness: BackupRunFreshness): string | null {
     latestOk
       ? "The newest successful backup is more than 14 days old."
       : "No successful backup is recorded.",
-    `Create one now with ${formatCliCommand("aurotrone backup create")}.`,
-    `Schedule versioned backups with ${formatCliCommand("aurotrone backup enable --repository <dir>")}.`,
+    `Create one now with ${formatCliCommand("max backup create")}.`,
+    `Schedule versioned backups with ${formatCliCommand("max backup enable --repository <dir>")}.`,
   ].join("\n");
 }
 
 export async function noteBackupDoctorHint(
   env: NodeJS.ProcessEnv,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ): Promise<void> {
   const runs = await readBackupRuns(env);
   const hint = buildBackupDoctorHint(summarizeBackupFreshness(runs));
@@ -86,7 +86,7 @@ export async function noteBackupDoctorHint(
             ? terminalText`The newest successful offsite backup to ${schedule.target} is older than three scheduled intervals.`
             : terminalText`No successful offsite backup to ${schedule.target} is recorded.`;
         return [
-          `${reason}\nCheck the destination with ${formatCliCommand(terminalText`aurotrone storage test ${schedule.target}`)}.`,
+          `${reason}\nCheck the destination with ${formatCliCommand(terminalText`max storage test ${schedule.target}`)}.`,
         ];
       }),
     );

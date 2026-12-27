@@ -1,4 +1,4 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import type { ChatPendingInputsPage } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import {
   readPluginNoticeData,
@@ -7,9 +7,9 @@ import {
 import { readRunFailureNotice } from "../../../../src/shared/run-failure-notice.js";
 import { readSkillWorkshopChangeNotice } from "../../../../src/shared/skill-workshop-change-notice.js";
 import {
-  isAurotroneAutomationResultMessage,
-  isAurotroneDeliveryMirrorAssistantMessage,
-} from "../../../../src/shared/transcript-only-aurotrone-assistant.js";
+  isMaxAutomationResultMessage,
+  isMaxDeliveryMirrorAssistantMessage,
+} from "../../../../src/shared/transcript-only-max-assistant.js";
 import { t } from "../../i18n/index.ts";
 import { registerChatMessageMetadataEnglish } from "../../i18n/locales/en-chat-message-metadata.ts";
 import { registerChatSessionEnglish } from "../../i18n/locales/en-chat-session.ts";
@@ -50,7 +50,7 @@ export function createSubmittedModelNoticeProjector() {
   let hasConversation = false;
   const project = (item: Extract<ChatItem, { kind: "message" }>): ChatItem | undefined => {
     const raw = asRecord(item.message);
-    const metadata = asRecord(raw?.["__aurotrone"]);
+    const metadata = asRecord(raw?.["__max"]);
     if (metadata?.kind === "reset") {
       previous = undefined;
       hasConversation = false;
@@ -119,11 +119,11 @@ export function projectChatSystemNotice(
   const readMessage = () => normalized ?? safeNormalizeMessage(item.message);
   if (
     raw?.role === "assistant" &&
-    raw.provider === "aurotrone" &&
+    raw.provider === "max" &&
     typeof raw.responseId === "string" &&
     raw.responseId.startsWith("github-publication:")
   ) {
-    const status = raw.aurotroneGitHubPublicationStatus;
+    const status = raw.maxGitHubPublicationStatus;
     const text = extractTextCached(item.message)?.trim() ?? "";
     if (
       !text ||
@@ -196,7 +196,7 @@ export function projectChatSystemNotice(
       ];
     }
   }
-  if (raw?.role === "custom" && raw.customType === "aurotrone.project-move") {
+  if (raw?.role === "custom" && raw.customType === "max.project-move") {
     const project = asRecord(raw.details)?.projectName;
     if (typeof project === "string") {
       return [
@@ -255,14 +255,14 @@ export function projectChatSystemNotice(
   if (runError) {
     return notice(readMessage()?.timestamp ?? 0, { text: runError.summary, runError });
   }
-  const noticeKey = raw?.idempotencyKey ?? asRecord(raw?.["__aurotrone"])?.idempotencyKey;
-  const mirror = isAurotroneDeliveryMirrorAssistantMessage(item.message);
+  const noticeKey = raw?.idempotencyKey ?? asRecord(raw?.["__max"])?.idempotencyKey;
+  const mirror = isMaxDeliveryMirrorAssistantMessage(item.message);
   if (mirror && typeof noticeKey === "string" && noticeKey.startsWith("restart-sentinel-notice:")) {
     const outcome = readNoticeContent().restartNotice(extractTextCached(item.message) ?? "");
     return outcome ? notice(readMessage()?.timestamp ?? 0, outcome) : [];
   }
   const automationKey =
-    typeof noticeKey === "string" && isAurotroneAutomationResultMessage(item.message)
+    typeof noticeKey === "string" && isMaxAutomationResultMessage(item.message)
       ? noticeKey
       : undefined;
   if (automationKey || (mirror && readPluginNoticeData(item.message, "cron", "system-notice"))) {
@@ -273,7 +273,7 @@ export function projectChatSystemNotice(
       text.endsWith("Check automation history, resolve the cause, then run it again.");
     if (mirror || missedRun || automationKey?.startsWith("cron-failure-alert:")) {
       return notice(readMessage()?.timestamp ?? 0, {
-        ...readNoticeContent().automationAlert(text, asRecord(raw?.aurotroneAutomation)?.jobId),
+        ...readNoticeContent().automationAlert(text, asRecord(raw?.maxAutomation)?.jobId),
         startsTurn: true,
       });
     }
@@ -363,7 +363,7 @@ export function projectChatSystemNotice(
     return pendingItems;
   }
   const plugin = sourceTool?.startsWith("plugin:") ? sourceTool.slice("plugin:".length) : undefined;
-  const steering = plugin ? asRecord(asRecord(raw?.["__aurotrone"])?.pluginSteering) : null;
+  const steering = plugin ? asRecord(asRecord(raw?.["__max"])?.pluginSteering) : null;
   const name =
     typeof steering?.pluginName === "string" && steering.pluginName.trim()
       ? steering.pluginName

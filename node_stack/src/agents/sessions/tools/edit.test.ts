@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasErrnoCode } from "../../../infra/errno.js";
@@ -31,7 +31,7 @@ describe("edit tool", () => {
   });
 
   async function createTempFile(content: string | Buffer) {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-edit-tool-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-edit-tool-"));
     tool = createEditTool(tmpDir);
     const filePath = path.join(tmpDir, "demo.txt");
     await fs.writeFile(filePath, content, "utf-8");

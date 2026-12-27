@@ -74,7 +74,7 @@ inside the lease making its own API calls needs a separate protected route.
 For an exclusively owned coordinator-backed Linux lease, use the host CLI:
 
 ```sh
-aurotrone crabbox run --id <lease-id> --model <provider/model> -- <command> <args>
+max crabbox run --id <lease-id> --model <provider/model> -- <command> <args>
 ```
 
 Run from the credential-owning host and the local project directory that owns
@@ -98,7 +98,7 @@ copy a key into the box. Ordinary tool `exec` and `background` do not acquire
 this model grant. Cancellation revokes access before cleanup; if settlement is
 uncertain, inspect the named session and remote process before reusing the lease.
 This path needs no Gateway restart or persistent egress setting. See the
-[setup, runnable example, and recovery guide](https://docs.aurotrone.ai/gateway/secrets/secret-store-and-egress#model-credentials-for-crabbox-commands).
+[setup, runnable example, and recovery guide](https://docs.max.ai/gateway/secrets/secret-store-and-egress#model-credentials-for-crabbox-commands).
 
 ## Follow-ups and cleanup
 

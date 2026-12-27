@@ -1,4 +1,4 @@
-import type { TranscriptStartRequest } from "aurotrone/plugin-sdk/transcripts";
+import type { TranscriptStartRequest } from "max/plugin-sdk/transcripts";
 import { afterEach, vi } from "vitest";
 import {
   discordVoiceTranscriptsSourceProvider,

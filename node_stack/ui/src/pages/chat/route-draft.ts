@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import {
   SESSION_COMPOSER_FOCUS_PARAM,
   SESSION_DASHBOARD_EXPANDED_PARAM,

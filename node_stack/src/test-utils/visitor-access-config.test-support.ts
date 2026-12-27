@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export function createVisitorAccessPluginConfig(
   accountId: string,
   appId: string,
   apiToken: string,
-): NonNullable<AurotroneConfig["plugins"]> {
+): NonNullable<MaxConfig["plugins"]> {
   return {
     allow: ["visitor-access"],
     slots: { memory: "none" },

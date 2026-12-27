@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolvePreauthHandshakeTimeoutMs } from "../../../packages/gateway-client/src/timeouts.js";
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import { GATEWAY_STARTUP_PENDING_CLOSE_CAUSE } from "../../../packages/gateway-protocol/src/startup-unavailable.js";
@@ -20,7 +20,7 @@ import {
 } from "../ingress-attribution.js";
 import { isLoopbackAddress } from "../net.js";
 import { clearNodeWakeState } from "../node-wake-state.js";
-import { recordAurotroneIdTunnelConnection } from "../aurotrone-id/tunnel-connections.js";
+import { recordMaxIdTunnelConnection } from "../max-id/tunnel-connections.js";
 import {
   indexPluginNodeCapabilitySurfaces,
   reconcileClientPluginNodeCapabilities,
@@ -353,7 +353,7 @@ export function attachGatewayConnection(params: AttachGatewayConnectionParams) {
     lastHandshakePhase === "ws_upgrade_started" &&
     !hasReceivedPreauthFrame &&
     lastFrameType === undefined &&
-    normalizeLowercaseStringOrEmpty(requestUserAgent).startsWith("aurotrone/") &&
+    normalizeLowercaseStringOrEmpty(requestUserAgent).startsWith("max/") &&
     isLoopbackAddress(remoteAddr);
 
   const handleSocketClose = async (code: number, reason: Buffer) => {
@@ -551,10 +551,10 @@ export function attachGatewayConnection(params: AttachGatewayConnectionParams) {
     next.connectionSignal = connectionController.signal;
     client = next;
     clients.add(next);
-    if (next.internal?.aurotroneIdPeerKey) {
-      recordAurotroneIdTunnelConnection(
+    if (next.internal?.maxIdPeerKey) {
+      recordMaxIdTunnelConnection(
         next.connId,
-        next.internal.aurotroneIdPeerKey,
+        next.internal.maxIdPeerKey,
         connectionController.signal,
       );
     }

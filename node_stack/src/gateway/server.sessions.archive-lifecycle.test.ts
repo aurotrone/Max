@@ -996,8 +996,8 @@ test.each([true, false])(
     const sleeper = `${JSON.stringify(process.execPath)} -e 'setTimeout(() => {}, 60000)'`;
     const pids = await withEnvAsync(
       {
-        AUROTRONE_SERVICE_MARKER: "archive-test",
-        AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+        MAX_SERVICE_MARKER: "archive-test",
+        MAX_EXEC_SHELL_SNAPSHOT: "0",
         SHELL: "/bin/sh",
       },
       async () => {

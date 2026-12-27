@@ -416,7 +416,7 @@ describe("browser Talk provider item ordering", () => {
       itemId: null,
       itemStatus: null,
       callId: "consult-1",
-      name: "aurotrone_agent_consult",
+      name: "max_agent_consult",
       arguments: JSON.stringify({ question: "check status" }),
     });
     item(call.peer, "u1", "user", null);

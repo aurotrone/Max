@@ -10,7 +10,7 @@ function runInstallerVersionSelection(
   runner: string,
   options: { target?: string; versions?: string[]; previous?: string; skipPrevious?: boolean },
 ) {
-  const root = tempDirs.make("aurotrone-install-previous-");
+  const root = tempDirs.make("max-install-previous-");
   const binDir = path.join(root, "bin");
   const callsFile = path.join(root, "calls.jsonl");
   mkdirSync(binDir);
@@ -45,11 +45,11 @@ process.stdout.write(process.env[args.includes("versions") ? "FIXTURE_VERSIONS" 
       FIXTURE_TARGET: options.target ?? "2026.7.1",
       FIXTURE_VERSIONS: JSON.stringify(options.versions ?? []),
       OPENAI_API_KEY: "fixture-api-key",
-      AUROTRONE_E2E_MODELS: "openai",
-      AUROTRONE_INSTALL_TAG: options.target ?? "2026.7.1",
-      [`AUROTRONE_INSTALL_${runner.toUpperCase()}_PREVIOUS`]: options.previous ?? "",
-      [`AUROTRONE_INSTALL_${runner.toUpperCase()}_SKIP_PREVIOUS`]: options.skipPrevious ? "1" : "0",
-      AUROTRONE_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
+      MAX_E2E_MODELS: "openai",
+      MAX_INSTALL_TAG: options.target ?? "2026.7.1",
+      [`MAX_INSTALL_${runner.toUpperCase()}_PREVIOUS`]: options.previous ?? "",
+      [`MAX_INSTALL_${runner.toUpperCase()}_SKIP_PREVIOUS`]: options.skipPrevious ? "1" : "0",
+      MAX_INSTALL_SMOKE_HEARTBEAT_INTERVAL: "0",
     },
   });
   const calls = readFileSync(callsFile, "utf8")
@@ -67,7 +67,7 @@ describe.each(["e2e", "smoke"])("%s installer upgrade baseline", (runner) => {
       versions: [previous, target, "2026.8.1"],
     });
     expect(result.status, result.stderr).toBe(fixtureStop);
-    expect(result.calls).toContainEqual(["install", "-g", `aurotrone@${previous}`]);
+    expect(result.calls).toContainEqual(["install", "-g", `max@${previous}`]);
   });
   it("rejects a missing predecessor before installing", () => {
     const result = runInstallerVersionSelection(runner, { versions: ["2026.7.1"] });
@@ -76,13 +76,13 @@ describe.each(["e2e", "smoke"])("%s installer upgrade baseline", (runner) => {
     expect(result.calls.every(([command]) => command === "view")).toBe(true);
   });
   it.each([
-    ["explicit baseline", { previous: "2026.6.1" }, ["install", "-g", "aurotrone@2026.6.1"]],
+    ["explicit baseline", { previous: "2026.6.1" }, ["install", "-g", "max@2026.6.1"]],
     ["skips preinstallation for a fresh install", { skipPrevious: true }, ["installer"]],
   ] as const)("uses %s without querying the version history", (_name, options, expected) => {
     const result = runInstallerVersionSelection(runner, options);
     expect(result.status, result.stderr).toBe(fixtureStop);
     expect(result.calls).toEqual([
-      ["view", runner === "e2e" ? "aurotrone@2026.7.1" : "aurotrone", "version"],
+      ["view", runner === "e2e" ? "max@2026.7.1" : "max", "version"],
       expected,
     ]);
   });

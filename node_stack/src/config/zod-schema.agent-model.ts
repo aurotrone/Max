@@ -1,4 +1,4 @@
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import { z } from "zod";
 
 export const DecisionModelSchema = z

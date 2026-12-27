@@ -22,7 +22,7 @@ it.each([
     await Promise.all([
       fs.writeFile(
         path.join(root, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.9.4" }),
+        JSON.stringify({ name: "max", version: "2026.9.4" }),
       ),
       fs.writeFile(
         path.join(dist, "build-info.json"),

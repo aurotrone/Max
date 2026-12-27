@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const workflow = parse(
-  readFileSync(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml", "utf8"),
+  readFileSync(".github/workflows/max-live-and-e2e-checks-reusable.yml", "utf8"),
 ) as { jobs: Record<string, { steps: { name?: string; run?: string }[] }> };
 const step = workflow.jobs.prepare_docker_e2e_image?.steps.find(
   (entry) => entry.name === "Plan Docker E2E images",
@@ -26,7 +26,7 @@ function runPlanningStep(
   mode: "prepare" | "release" | "targeted" | "build-only",
   upgradeSurvivorScenarios = mode === "targeted" ? "" : "reported-issues",
 ) {
-  const root = tempDirs.make("aurotrone-candidate-plan-");
+  const root = tempDirs.make("max-candidate-plan-");
   const output = join(root, "github-output");
   symlinkSync(resolve("."), join(root, ".release-harness"), "dir");
   execFileSync("bash", ["--noprofile", "--norc", "-c", planningScript], {
@@ -44,10 +44,10 @@ function runPlanningStep(
       PACKAGE_ONLY: String(mode === "build-only"),
       BIND_PREPARED_PACKAGE: String(mode === "build-only"),
       RELEASE_TEST_PROFILE: releaseProfile,
-      AUROTRONE_DOCKER_ALL_TIMINGS: "0",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "",
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: upgradeSurvivorScenarios,
+      MAX_DOCKER_ALL_TIMINGS: "0",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPEC: "",
+      MAX_UPGRADE_SURVIVOR_BASELINE_SPECS: "",
+      MAX_UPGRADE_SURVIVOR_SCENARIOS: upgradeSurvivorScenarios,
     },
   });
   return {
@@ -99,12 +99,12 @@ describe("shared release candidate preparation", () => {
   it("keeps targeted execution limited to the selected lane and its packages", () => {
     const { plan } = runPlanningStep("full", "targeted");
     expect(plan.lanes.map((lane) => lane.name)).toEqual(["npm-onboard-channel-agent"]);
-    expect(plan.requiredPrepublishPluginPackages).toEqual(["@aurotrone/codex"]);
+    expect(plan.requiredPrepublishPluginPackages).toEqual(["@max/codex"]);
   });
 
   it("prepares the default non-soak survivor companion packages", () => {
     const { plan } = runPlanningStep("beta", "prepare", "");
 
-    expect(plan.requiredPrepublishPluginPackages).toContain("@aurotrone/duckduckgo-plugin");
+    expect(plan.requiredPrepublishPluginPackages).toContain("@max/duckduckgo-plugin");
   });
 });

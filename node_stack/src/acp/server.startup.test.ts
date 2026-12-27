@@ -6,8 +6,8 @@ import {
   type AnyMessage,
   type JsonRpcId,
 } from "@agentclientprotocol/sdk";
-import type { AcpSessionStore } from "@aurotrone/acp-core/session";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { AcpSessionStore } from "@max/acp-core/session";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { resolveGatewayClientBootstrap } from "../gateway/client-bootstrap.js";
@@ -48,8 +48,8 @@ const sessionInfo = (sessionId: string, title: string) => ({
   update: { sessionUpdate: "session_info_update" as const, title },
 });
 
-vi.mock("@aurotrone/acp-core/session", async (original) => {
-  const actual = await original<typeof import("@aurotrone/acp-core/session")>();
+vi.mock("@max/acp-core/session", async (original) => {
+  const actual = await original<typeof import("@max/acp-core/session")>();
   return {
     ...actual,
     createInMemorySessionStore: (
@@ -91,8 +91,8 @@ vi.mock("../logging/console.js", async (original) => ({
   routeLogsToStderr: () => state.logs(),
 }));
 // mock-isolation: observe shutdown ownership without closing a real process-wide state database.
-vi.mock("../state/aurotrone-state-db.js", () => ({
-  closeAurotroneStateDatabaseAsync: () => state.closeDb(),
+vi.mock("../state/max-state-db.js", () => ({
+  closeMaxStateDatabaseAsync: () => state.closeDb(),
 }));
 // mock-isolation: startup wiring must not open a persistent SQLite event ledger.
 vi.mock("./event-ledger.js", () => ({ createSqliteAcpEventLedger: () => ({}) }));
@@ -306,8 +306,8 @@ it("contains rejected gateway event handling with verbose logging", async () => 
       state.gateway?.onEvent?.({ event: "chat" });
       await vi.waitFor(() =>
         expect(writes).toEqual([
-          "aurotrone acp: gateway event chat failed\n",
-          "aurotrone acp: gateway event chat error: handler boom\n",
+          "max acp: gateway event chat failed\n",
+          "max acp: gateway event chat error: handler boom\n",
         ]),
       );
     },
@@ -338,11 +338,11 @@ it("shuts down when buffered pre-hello ACP input exceeds its limit", async () =>
 });
 
 it("closes the real SQLite handle only after SDK and Gateway transport teardown", async () => {
-  const db = await vi.importActual<typeof import("../state/aurotrone-state-db.js")>(
-    "../state/aurotrone-state-db.js",
+  const db = await vi.importActual<typeof import("../state/max-state-db.js")>(
+    "../state/max-state-db.js",
   );
-  const handle = db.openAurotroneStateDatabase();
-  state.closeDb.mockImplementation(() => db.closeAurotroneStateDatabaseAsync());
+  const handle = db.openMaxStateDatabase();
+  state.closeDb.mockImplementation(() => db.closeMaxStateDatabaseAsync());
   const gate = createDeferred();
   state.stop.mockImplementation(() => gate.promise);
   try {
@@ -361,11 +361,11 @@ it("closes the real SQLite handle only after SDK and Gateway transport teardown"
       await closed;
       expect(state.closeDb).toHaveBeenCalledOnce();
       expect(handle.db.isOpen).toBe(false);
-      expect(db.isAurotroneStateDatabaseOpen()).toBe(false);
+      expect(db.isMaxStateDatabaseOpen()).toBe(false);
     });
   } finally {
     gate.resolve();
-    await db.closeAurotroneStateDatabaseAsync();
+    await db.closeMaxStateDatabaseAsync();
   }
 });
 

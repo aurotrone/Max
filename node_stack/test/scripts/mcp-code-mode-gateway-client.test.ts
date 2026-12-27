@@ -292,15 +292,15 @@ describe("MCP code-mode gateway Docker client fetch helper", () => {
       ["TIMEOUT_MS", "1e3"],
       ["BODY_MAX_BYTES", "1000ms"],
     ]) {
-      const key = `AUROTRONE_MCP_CODE_MODE_CLIENT_${name}`;
+      const key = `MAX_MCP_CODE_MODE_CLIENT_${name}`;
       expect(() => readMcpCodeModeClientFetchLimits({ [key]: value })).toThrow(
         `invalid ${key}: ${value}`,
       );
     }
     expect(
       readMcpCodeModeClientFetchLimits({
-        AUROTRONE_MCP_CODE_MODE_CLIENT_BODY_MAX_BYTES: "4096",
-        AUROTRONE_MCP_CODE_MODE_CLIENT_TIMEOUT_MS: "120000",
+        MAX_MCP_CODE_MODE_CLIENT_BODY_MAX_BYTES: "4096",
+        MAX_MCP_CODE_MODE_CLIENT_TIMEOUT_MS: "120000",
       }),
     ).toEqual({
       bodyMaxBytes: 4096,

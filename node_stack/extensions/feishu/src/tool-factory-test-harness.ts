@@ -1,8 +1,8 @@
-import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginToolContext } from "max/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "../runtime-api.js";
 
 type ToolContextLike = Pick<
-  AurotronePluginToolContext,
+  MaxPluginToolContext,
   "agentAccountId" | "config" | "runtimeConfig"
 >;
 
@@ -41,10 +41,10 @@ function asToolLike(tool: unknown, fallbackName?: string): ToolLike {
   };
 }
 
-export function createToolFactoryHarness(cfg: AurotronePluginApi["config"]) {
+export function createToolFactoryHarness(cfg: MaxPluginApi["config"]) {
   const registered: RegisteredTool[] = [];
 
-  const api: Pick<AurotronePluginApi, "config" | "logger" | "registerTool"> = {
+  const api: Pick<MaxPluginApi, "config" | "logger" | "registerTool"> = {
     config: cfg,
     logger: {
       info: () => {},
@@ -77,7 +77,7 @@ export function createToolFactoryHarness(cfg: AurotronePluginApi["config"]) {
   };
 
   return {
-    api: api as AurotronePluginApi,
+    api: api as MaxPluginApi,
     resolveTool,
     registered,
   };

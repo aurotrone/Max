@@ -1,5 +1,5 @@
-import { createAsyncLock } from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { createAsyncLock } from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   resolveDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,

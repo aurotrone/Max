@@ -45,12 +45,12 @@ export function resolvePluginMetadataSnapshotRequiredRuntime(
   return reader(params);
 }
 
-export function listAurotronePluginManifestMetadataRuntime(
-  env?: Parameters<MetadataPolicyReaders["listAurotronePluginManifestMetadata"]>[0],
-): ReturnType<MetadataPolicyReaders["listAurotronePluginManifestMetadata"]> {
+export function listMaxPluginManifestMetadataRuntime(
+  env?: Parameters<MetadataPolicyReaders["listMaxPluginManifestMetadata"]>[0],
+): ReturnType<MetadataPolicyReaders["listMaxPluginManifestMetadata"]> {
   const reader =
-    snapshotReaderSlot.listAurotronePluginManifestMetadata ??
-    loadRequiredSnapshotReaders().listAurotronePluginManifestMetadata;
+    snapshotReaderSlot.listMaxPluginManifestMetadata ??
+    loadRequiredSnapshotReaders().listMaxPluginManifestMetadata;
   return reader(env);
 }
 

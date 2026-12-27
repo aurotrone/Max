@@ -1,6 +1,6 @@
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { OperatorScope } from "../gateway/operator-scopes.js";
 import type {
   PluginConversationBinding,
@@ -51,7 +51,7 @@ export type PluginCommandContext = {
   sessionId?: string;
   sessionTarget?: SessionTranscriptRuntimeTarget;
   /**
-   * Deprecated transcript locator for the active Aurotrone session when available.
+   * Deprecated transcript locator for the active Max session when available.
    *
    * SQLite-backed sessions use a `sqlite:<agentId>:<sessionId>:<storePath>`
    * marker, not a filesystem path. Use session id/key plus transcript-runtime
@@ -62,7 +62,7 @@ export type PluginCommandContext = {
   sessionFile?: string;
   args?: string;
   commandBody: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   from?: string;
   to?: string;
   accountId?: string;
@@ -105,8 +105,8 @@ type PluginCommandHandler = (
 ) => PluginCommandResult | Promise<PluginCommandResult>;
 
 export const AGENT_PROMPT_SURFACE_KINDS = [
-  "aurotrone_main",
-  /** @deprecated Use aurotrone_main. */
+  "max_main",
+  /** @deprecated Use max_main. */
   "pi_main",
   "codex_app_server",
   "cli_backend",
@@ -125,7 +125,7 @@ export type AgentPromptGuidance = string | AgentPromptGuidanceEntry;
 
 export type PluginCommandRuntimeCapability = "subagents" | "models" | "scheduledTurns";
 
-export type AurotronePluginCommandDefinition = {
+export type MaxPluginCommandDefinition = {
   name: string;
   nativeNames?: Partial<Record<string, string>> & { default?: string };
   nativeProgressMessages?: Partial<Record<string, string>> & {

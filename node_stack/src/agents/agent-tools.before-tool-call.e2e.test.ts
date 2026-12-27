@@ -1,8 +1,8 @@
 import os from "node:os";
 import path from "node:path";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { GatewayClientRequestError } from "../gateway/client.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import {
@@ -51,7 +51,7 @@ vi.mock("./tools/gateway.js", () => ({
 }));
 
 const mockGetGlobalHookRunner = vi.mocked(getGlobalHookRunner);
-const hookRunnerGlobalStateKey = Symbol.for("aurotrone.plugins.hook-runner-global-state");
+const hookRunnerGlobalStateKey = Symbol.for("max.plugins.hook-runner-global-state");
 
 function setGlobalHookRunnerForTest(hookRunner: HookRunner | null): void {
   const hookRunnerGlobalState = globalThis as Record<
@@ -436,10 +436,10 @@ describe("before_tool_call diagnostics behavior", () => {
     };
   }
 
-  const workspaceDir = path.join("/tmp", "aurotrone-skill-usage");
+  const workspaceDir = path.join("/tmp", "max-skill-usage");
   const workspaceSkillDir = path.join(workspaceDir, ".agents", "skills", "demo-skill");
   const workspaceSkillFile = path.join(workspaceSkillDir, "SKILL.md");
-  const homeSkillDir = path.join(os.homedir(), ".aurotrone", "skills", "home-skill");
+  const homeSkillDir = path.join(os.homedir(), ".max", "skills", "home-skill");
   const homeSkillFile = path.join(homeSkillDir, "SKILL.md");
   const remoteSkillFile = "node://node-1/skills/remote-skill/SKILL.md";
   const skillReadCases: Array<{
@@ -489,11 +489,11 @@ describe("before_tool_call diagnostics behavior", () => {
           description: "Home skill",
           filePath: homeSkillFile,
           baseDir: homeSkillDir,
-          source: "aurotrone-managed",
+          source: "max-managed",
         },
-        "/tmp/aurotrone-workspace",
+        "/tmp/max-workspace",
       ),
-      params: { path: "~/.aurotrone/skills/home-skill/SKILL.md" },
+      params: { path: "~/.max/skills/home-skill/SKILL.md" },
       expected: { skillName: "home-skill", skillSource: "workspace" },
       privateFile: homeSkillFile,
       forbidden: [homeSkillFile, os.homedir()],
@@ -505,7 +505,7 @@ describe("before_tool_call diagnostics behavior", () => {
         description: "Remote skill",
         filePath: remoteSkillFile,
         baseDir: "node://node-1/skills/remote-skill",
-        source: "aurotrone-node",
+        source: "max-node",
       }),
       params: { path: remoteSkillFile },
       expected: { skillName: "remote-skill" },
@@ -517,14 +517,14 @@ describe("before_tool_call diagnostics behavior", () => {
         workspaceDir: "/workspace",
         skillUsagePaths: [
           {
-            readPath: "/workspace/.aurotrone/sandbox-skills/skills/demo/SKILL.md",
+            readPath: "/workspace/.max/sandbox-skills/skills/demo/SKILL.md",
             skillFile: "/agent-workspace/skills/demo/SKILL.md",
             skillName: "demo",
             skillSource: "workspace",
           },
         ],
       },
-      params: { path: ".aurotrone/sandbox-skills/skills/demo/SKILL.md" },
+      params: { path: ".max/sandbox-skills/skills/demo/SKILL.md" },
       expected: { skillName: "demo", skillSource: "workspace" },
       privateFile: "/agent-workspace/skills/demo/SKILL.md",
       forbidden: ["/agent-workspace/skills/demo/SKILL.md"],
@@ -594,7 +594,7 @@ describe("before_tool_call diagnostics behavior", () => {
   );
 
   it("emits skill usage diagnostics for command-dispatched skill tools", async () => {
-    const skillBaseDir = path.join("/tmp", "aurotrone-skill-command", "skills", "matrix-profile");
+    const skillBaseDir = path.join("/tmp", "max-skill-command", "skills", "matrix-profile");
     const skillFilePath = path.join(skillBaseDir, "SKILL.md");
     const execute = vi.fn().mockResolvedValue({ content: [{ type: "text", text: "sent" }] });
     const tool = wrapToolWithBeforeToolCallHook(asAgentTool({ name: "message", execute }), {
@@ -914,7 +914,7 @@ describe("before_tool_call requireApproval handling", () => {
   });
 
   it("passes host-derived apply_patch paths to before_tool_call hooks", async () => {
-    const cwd = path.join("/tmp", "aurotrone-hooks");
+    const cwd = path.join("/tmp", "max-hooks");
     const patch = [
       "*** Begin Patch",
       "*** Add File: src/new.ts",
@@ -1120,7 +1120,7 @@ describe("before_tool_call requireApproval handling", () => {
   });
 
   it("recomputes host-derived paths after trusted policy param rewrites", async () => {
-    const cwd = path.join("/tmp", "aurotrone-hooks");
+    const cwd = path.join("/tmp", "max-hooks");
     const originalPatch = [
       "*** Begin Patch",
       "*** Add File: src/old.ts",
@@ -1250,7 +1250,7 @@ describe("before_tool_call requireApproval handling", () => {
     mockCallGateway.mockResolvedValueOnce({ id: "server-id", status: "accepted" });
     mockCallGateway.mockResolvedValueOnce({ id: "server-id", decision: "deny" });
 
-    const result = await requestApproval({ toolName: "web_search", params: { query: "Aurotrone" } });
+    const result = await requestApproval({ toolName: "web_search", params: { query: "Max" } });
 
     expect(result.blocked).toBe(true);
     expect(result).toHaveProperty("disposition", "blocked");
@@ -1526,7 +1526,7 @@ describe("before_tool_call tool content private-data capture", () => {
     }
   }
 
-  function configWithToolContent(): AurotroneConfig {
+  function configWithToolContent(): MaxConfig {
     return {
       diagnostics: {
         enabled: true,

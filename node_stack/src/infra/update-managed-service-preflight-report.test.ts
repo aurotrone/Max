@@ -7,16 +7,16 @@ it.each([
   ["inside-gateway-service", "independent terminal outside the service"],
   [
     "service-membership-unverified",
-    "aurotrone gateway stop && aurotrone update --yes && aurotrone gateway start",
+    "max gateway stop && max update --yes && max gateway start",
   ],
   ["inside-gateway-process-tree", "a terminal outside the Gateway process tree"],
   ["service-not-offline", "Stop it through its service owner"],
   ["service-definition-not-writable", "writable service definition"],
-  ["service-context-changed", "Retry aurotrone update"],
+  ["service-context-changed", "Retry max update"],
 ])("reports the managed-service refusal %s without private diagnostics", async (code, guidance) => {
   const step = {
     name: "managed-service-preflight",
-    command: "aurotrone update",
+    command: "max update",
     cwd: "/Users/Fixture Person/private-install",
     durationMs: 0,
     exitCode: 1,

@@ -42,7 +42,7 @@ export function resolveParticipationSpawnError(
     request.mode === "session" ||
     !localPlacement
   ) {
-    return "Participating inputs may only spawn hidden, Gateway-local Aurotrone helpers without thread binding.";
+    return "Participating inputs may only spawn hidden, Gateway-local Max helpers without thread binding.";
   }
   const root = ceiling.source.root;
   if (

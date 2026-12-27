@@ -29,13 +29,13 @@ import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import type { ReplyOperation } from "../sessions/session-controller.contracts.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  getAurotroneAgentDatabaseIfOpen,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabaseByPath,
+  getMaxAgentDatabaseIfOpen,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { consultRealtimeVoiceAgent } from "./agent-consult-runtime.js";
 import { controlTalkAgentRun } from "./agent-run-control.js";
@@ -51,8 +51,8 @@ const engine = process.argv[2];
 Error.stackTraceLimit = 30;
 assert(engine === "postgres" || engine === "sqlite");
 assert.equal(threadId, 0);
-const connection = process.env.AUROTRONE_TEST_TALK_ENTRY_PG_CONNECTION;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const connection = process.env.MAX_TEST_TALK_ENTRY_PG_CONNECTION;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(connection);
 assert(stateDir);
 installDatabaseProcessRole("gateway");
@@ -63,12 +63,12 @@ installDatabaseEngineSelection({
 const config = { agents: { ownership: "explicit" as const, entries: { warm: {}, cold: {} } } };
 setRuntimeConfigSnapshot(config);
 
-const agentPaths = ["warm", "cold"].map((agentId) => resolveAurotroneAgentSqlitePath({ agentId }));
+const agentPaths = ["warm", "cold"].map((agentId) => resolveMaxAgentSqlitePath({ agentId }));
 try {
-  const state = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+  const state = withEngineStoreAdmission(() => openMaxStateDatabase());
   withEngineStoreAdmission(() => {
-    const warm = openAurotroneAgentDatabase({ agentId: "warm" });
-    closeAurotroneAgentDatabaseByPath(warm.path);
+    const warm = openMaxAgentDatabase({ agentId: "warm" });
+    closeMaxAgentDatabaseByPath(warm.path);
   });
   const assertSqlBoundary = () => {
     const query = () => state.db.prepare("SELECT 1").get();
@@ -79,7 +79,7 @@ try {
     }
   };
   assertSqlBoundary();
-  assert.equal(existsSync(resolveAurotroneAgentSqlitePath({ agentId: "cold" })), false);
+  assert.equal(existsSync(resolveMaxAgentSqlitePath({ agentId: "cold" })), false);
   for (const agentId of ["warm", "cold"]) {
     const sessionKey = `agent:${agentId}:voice-regression`;
     let committedSource: CapturedSessionEntryReadSource | undefined;
@@ -143,14 +143,14 @@ try {
     let ackedRunId: string | undefined;
     let releaseConsultRun: (() => void) | undefined;
     try {
-      assert.equal(getAurotroneAgentDatabaseIfOpen({ agentId }), undefined);
+      assert.equal(getMaxAgentDatabaseIfOpen({ agentId }), undefined);
       await talkClientHandlers[method]!({
         req: { type: "req", id: rpcCallId, method },
         params: {
           sessionKey,
           ...(agentId === "warm" ? { voiceSessionId } : {}),
           callId: rpcCallId,
-          name: "aurotrone_agent_consult",
+          name: "max_agent_consult",
           args: { question: "What is on my calendar?" },
         },
         context,
@@ -174,7 +174,7 @@ try {
           ackedRunId = (result as { runId?: string }).runId;
         },
       });
-      assert.equal(getAurotroneAgentDatabaseIfOpen({ agentId }), undefined);
+      assert.equal(getMaxAgentDatabaseIfOpen({ agentId }), undefined);
       assert(
         typeof ackedRunId === "string" && ackedRunId.startsWith("talk-"),
         "talk.client.toolCall must acknowledge a runId",
@@ -190,7 +190,7 @@ try {
           assertCurrent: () => sessionTarget.assertCurrent(config),
         },
       });
-      assert.equal(getAurotroneAgentDatabaseIfOpen({ agentId }), undefined);
+      assert.equal(getMaxAgentDatabaseIfOpen({ agentId }), undefined);
       assert.deepEqual(resolveClientVoiceRunBinding(ackedRunId), {
         agentId,
         sessionKey,
@@ -313,20 +313,20 @@ try {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();
     try {
-      for (const pathname of [resolveAurotroneStateSqlitePath(), ...agentPaths]) {
+      for (const pathname of [resolveMaxStateSqlitePath(), ...agentPaths]) {
         if (!existsSync(pathname)) {
           continue;
         }
         using anchor = openNodeSqliteDatabase(pathname, { readOnly: true });
         const hasAnchor = anchor
           .prepare(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'aurotrone_engine_anchor'",
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'max_engine_anchor'",
           )
           .get();
         if (!hasAnchor) {
           continue;
         }
-        const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
+        const row = anchor.prepare("SELECT schema FROM max_engine_anchor").get();
         if (typeof row?.schema === "string") {
           await client.query(
             `DROP SCHEMA IF EXISTS ${client.escapeIdentifier(row.schema)} CASCADE`,

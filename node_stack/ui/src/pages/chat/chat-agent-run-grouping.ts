@@ -1,5 +1,5 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import type { ChatItem, MessageGroup, SystemEventGroup } from "../../lib/chat/chat-types.ts";
 import {

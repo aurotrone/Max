@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   isToolCallContentType,
   isToolResultContentType,
@@ -117,7 +117,7 @@ export function buildOversizedHistoryPlaceholder(message?: unknown): Record<stri
   const entry = asOptionalRecord(message) ?? {};
   const role = typeof entry.role === "string" ? entry.role : "assistant";
   const timestamp = typeof entry.timestamp === "number" ? entry.timestamp : Date.now();
-  const metadata = asOptionalRecord(entry["__aurotrone"]) ?? {};
+  const metadata = asOptionalRecord(entry["__max"]) ?? {};
   const toolIdentity = Object.fromEntries(
     ["toolCallId", "tool_call_id", "toolUseId", "tool_use_id", "toolName", "tool_name", "name"]
       .filter((key) => typeof entry[key] === "string")
@@ -137,7 +137,7 @@ export function buildOversizedHistoryPlaceholder(message?: unknown): Record<stri
     content: [{ type: "text", text: CHAT_HISTORY_OVERSIZED_PLACEHOLDER }],
     ...toolIdentity,
     ...(isError !== undefined ? { isError } : {}),
-    __aurotrone: {
+    __max: {
       ...(metadata.toolOutput ? { toolOutput: metadata.toolOutput } : {}),
       ...(metadataId ? { id: metadataId } : {}),
       ...(typeof metadata.runId === "string" ? { runId: metadata.runId } : {}),

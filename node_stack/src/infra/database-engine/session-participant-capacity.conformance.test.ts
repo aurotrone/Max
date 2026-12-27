@@ -4,8 +4,8 @@ import { recordSessionParticipant } from "../../config/sessions/session-accessor
 import { MAX_SESSION_PARTICIPANTS } from "../../config/sessions/session-entry-provenance.js";
 import { participantIdentityNamespace } from "../../config/sessions/session-participant-identity.js";
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { ensureSessionParticipantsSchema } from "../../state/max-agent-session-participants-schema.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -14,7 +14,7 @@ import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
 function participantSession(sessionId: string) {
-  const { db, path: storePath } = openAurotroneAgentDatabase({ agentId: "main" });
+  const { db, path: storePath } = openMaxAgentDatabase({ agentId: "main" });
   const scope = { agentId: "main", storePath, sessionKey: `agent:main:${sessionId}` };
   replaceSessionEntrySync(scope, { sessionId, updatedAt: 1 });
   return {

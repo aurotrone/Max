@@ -60,14 +60,14 @@ export function createModelSetupDetectRequest(options: {
     const hello = options.getHello();
     const params = agentId ? { agentId } : {};
     const detection = captureModelSetupResult(client, () =>
-      client.request<SystemAgentSetupDetectResult>("aurotrone.setup.detect", params, {
+      client.request<SystemAgentSetupDetectResult>("max.setup.detect", params, {
         timeoutMs: MODEL_SETUP_DETECT_TIMEOUT_MS,
         signal,
       }),
     );
     if (withOptions) {
       void client
-        .request<SystemAgentSetupDetectResult>("aurotrone.setup.options", params, {
+        .request<SystemAgentSetupDetectResult>("max.setup.options", params, {
           timeoutMs: MODEL_SETUP_DETECT_TIMEOUT_MS,
           signal,
         })
@@ -92,7 +92,7 @@ export function createModelSetupVerifyRequest() {
     client
       ? captureModelSetupResult(client, () =>
           client.request<SystemAgentSetupVerifyResult>(
-            "aurotrone.setup.verify",
+            "max.setup.verify",
             { ...(agentId ? { agentId } : {}), ...(modelTarget ? { modelTarget } : {}) },
             { timeoutMs: MODEL_SETUP_VERIFY_TIMEOUT_MS, signal },
           ),

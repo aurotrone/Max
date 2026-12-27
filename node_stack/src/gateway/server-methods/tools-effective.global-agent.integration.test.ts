@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { installGatewayTestHooks, testState, writeSessionStore } from "../test-helpers.js";
 import { getGatewayConfigModule, sessionStoreEntry } from "../test/server-sessions.test-helpers.js";
@@ -43,9 +43,9 @@ describe("tools.effective global agent integration", () => {
   }
 
   async function seedStores(global = true) {
-    const stateDir = process.env.AUROTRONE_STATE_DIR;
+    const stateDir = process.env.MAX_STATE_DIR;
     if (!stateDir) {
-      throw new Error("AUROTRONE_STATE_DIR is required");
+      throw new Error("MAX_STATE_DIR is required");
     }
     const dir = path.join(stateDir, "session-stores", `tools-effective-${global}-${Date.now()}`);
     const storeTemplate = path.join(dir, "{agentId}", "sessions.json");

@@ -33,7 +33,7 @@ const ui = {
   submit: '.wizard-step__form button[type="submit"]',
   password: 'input[type="password"]',
   alert: '[role="alert"]',
-  host: "aurotrone-model-accounts",
+  host: "max-model-accounts",
 };
 
 const connected: UsersAuthConnectStatusResult = {
@@ -605,12 +605,12 @@ it("polls one authorization at a time and uses its recorded outcome", async () =
 it.each([
   {
     outcome: "exchange",
-    alert: "Aurotrone couldn’t finish the provider sign-in. Use Add account to start a new attempt.",
+    alert: "Max couldn’t finish the provider sign-in. Use Add account to start a new attempt.",
   },
   {
     outcome: "identity",
     alert:
-      "Aurotrone couldn’t verify the account for this provider. Use Add account to start a new sign-in.",
+      "Max couldn’t verify the account for this provider. Use Add account to start a new sign-in.",
   },
   { outcome: "deadline", alert: null },
 ] as const)("stops polling on $outcome without inventing expiry", async ({ outcome, alert }) => {

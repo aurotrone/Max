@@ -493,7 +493,7 @@ describe("qa confidence report", () => {
             scenarioId: "plugin-hook-health-sentinel",
             drift: "none",
             cells: {
-              aurotrone: { status: "pass", sentinelFindings: [] },
+              max: { status: "pass", sentinelFindings: [] },
               codex: {
                 status: "pass",
                 sentinelFindings: [
@@ -630,9 +630,9 @@ describe("qa confidence report", () => {
       transcriptPath: "complete.jsonl",
       userTurnCount: 1,
       drift: ["none"],
-      cells: { aurotrone: [{}], codex: [{}] },
+      cells: { max: [{}], codex: [{}] },
     };
-    const empty = { ...full, userTurnCount: 0, drift: [], cells: { aurotrone: [], codex: [] } };
+    const empty = { ...full, userTurnCount: 0, drift: [], cells: { max: [], codex: [] } };
     const mismatch = "runtime cell counts do not match userTurnCount";
     const replayCase = (row: object, reason: string) => [[full, row], reason] as const;
     for (const [transcripts, expectedDetail, expectedPass = false] of [
@@ -642,11 +642,11 @@ describe("qa confidence report", () => {
       ...[
         undefined,
         empty.cells,
-        { aurotrone: [], codex: [{}] },
-        { aurotrone: [{}], codex: [] },
-        { aurotrone: [{}], codex: [{}, {}] },
+        { max: [], codex: [{}] },
+        { max: [{}], codex: [] },
+        { max: [{}], codex: [{}, {}] },
       ].map((cells) => replayCase({ ...full, cells }, mismatch)),
-      ...[undefined, { aurotrone: [{}], codex: [] }, { aurotrone: [], codex: [{}] }].map((cells) =>
+      ...[undefined, { max: [{}], codex: [] }, { max: [], codex: [{}] }].map((cells) =>
         replayCase({ ...empty, cells }, mismatch),
       ),
       ...[undefined, null, -1, 1.5, "1"].map((userTurnCount) =>
@@ -698,7 +698,7 @@ describe("qa confidence report", () => {
     const cell = { status: "pass", toolCalls: [], finalText: "Replayed curated turn 1." };
     await writeJson(artifact, {
       transcripts: [
-        { userTurnCount: 1, drift: ["none"], cells: { aurotrone: [cell], codex: [cell] } },
+        { userTurnCount: 1, drift: ["none"], cells: { max: [cell], codex: [cell] } },
       ],
     });
 
@@ -718,7 +718,7 @@ describe("qa confidence report", () => {
         {
           transcriptPath: "curated.jsonl",
           userTurnCount: 2,
-          cells: { aurotrone: [{}, {}], codex: [{}, {}] },
+          cells: { max: [{}, {}], codex: [{}, {}] },
           drift: ["none", "tool-result-shape"],
           firstDriftAtTurn: 2,
         },

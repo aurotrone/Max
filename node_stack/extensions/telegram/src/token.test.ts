@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "aurotrone/plugin-sdk/temp-path";
-import { withEnv } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/temp-path";
+import { withEnv } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { telegramSetupPlugin } from "../setup-plugin-api.js";
 import { inspectTelegramAccount } from "./account-inspect.js";
@@ -18,8 +18,8 @@ const config = telegramSetupPlugin.config;
 let workspace: TempWorkspaceSync | undefined;
 function createTokenFile(fileName: string, contents: string): string {
   workspace ??= tempWorkspaceSync({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-telegram-token-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-telegram-token-",
   });
   const tokenFile = path.join(workspace.dir, fileName);
   fs.writeFileSync(tokenFile, contents, "utf-8");
@@ -57,9 +57,9 @@ it("stops duplicate-token inspection at the requested owner and observes later c
   });
 });
 function telegramConfig(
-  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"],
-  secrets?: AurotroneConfig["secrets"],
-): AurotroneConfig {
+  telegram: NonNullable<MaxConfig["channels"]>["telegram"],
+  secrets?: MaxConfig["secrets"],
+): MaxConfig {
   return { channels: { telegram }, ...(secrets ? { secrets } : {}) };
 }
 
@@ -269,7 +269,7 @@ describe("resolveTelegramToken", () => {
   ] satisfies Array<
     [
       NonNullable<Parameters<typeof telegramConfig>[0]>["botToken"],
-      AurotroneConfig["secrets"],
+      MaxConfig["secrets"],
       string | RegExp,
     ]
   >)("resolves or rejects SecretRef %j", (botToken, secrets, expected) => {

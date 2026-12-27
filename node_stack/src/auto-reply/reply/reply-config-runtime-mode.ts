@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
-const replyConfigRuntimeModes = new WeakMap<AurotroneConfig, "fast" | "full">();
+const replyConfigRuntimeModes = new WeakMap<MaxConfig, "fast" | "full">();
 
-export function markReplyConfigRuntimeMode<T extends AurotroneConfig>(
+export function markReplyConfigRuntimeMode<T extends MaxConfig>(
   config: T,
   runtimeMode: "fast" | "full",
 ): T {
@@ -10,9 +10,9 @@ export function markReplyConfigRuntimeMode<T extends AurotroneConfig>(
   return config;
 }
 
-export function isCompleteReplyConfig(config: unknown): config is AurotroneConfig {
+export function isCompleteReplyConfig(config: unknown): config is MaxConfig {
   return Boolean(
-    config && typeof config === "object" && replyConfigRuntimeModes.has(config as AurotroneConfig),
+    config && typeof config === "object" && replyConfigRuntimeModes.has(config as MaxConfig),
   );
 }
 
@@ -20,6 +20,6 @@ export function usesFullReplyRuntime(config: unknown): boolean {
   if (!config || typeof config !== "object") {
     return false;
   }
-  const mode = replyConfigRuntimeModes.get(config as AurotroneConfig);
+  const mode = replyConfigRuntimeModes.get(config as MaxConfig);
   return mode === "full";
 }

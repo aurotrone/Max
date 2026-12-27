@@ -16,10 +16,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     readRuntimeConfig: mocks.loadConfig,
@@ -32,7 +32,7 @@ vi.mock("./config.js", () => ({
   resolveBrowserConfig: vi.fn(() => ({
     enabled: true,
     controlPort: 18791,
-    profiles: { aurotrone: { cdpPort: 18800 } },
+    profiles: { max: { cdpPort: 18800 } },
   })),
 }));
 

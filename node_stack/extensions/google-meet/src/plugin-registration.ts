@@ -1,15 +1,15 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { callMeetingToolGateway } from "aurotrone/plugin-sdk/meeting-plugin-entry";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { callMeetingToolGateway } from "max/plugin-sdk/meeting-plugin-entry";
 import type {
-  AurotronePluginApi,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  MaxPluginApi,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord as asParamRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { GoogleMeetBrowserManualActionError } from "./browser-manual-action-error.js";
 import { resolveGoogleMeetGatewayOperationTimeoutMs, type GoogleMeetConfig } from "./config.js";
 import { normalizeMode, normalizeTransport } from "./join-options.js";
@@ -27,7 +27,7 @@ const loadGoogleMeetNodeInvokePolicyModule = createLazyRuntimeModule(
   () => import("./node-invoke-policy.js"),
 );
 const loadGoogleMeetGatewayRuntimeModule = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/gateway-runtime"),
+  () => import("max/plugin-sdk/gateway-runtime"),
 );
 
 type GoogleMeetGatewayErrorCode = NonNullable<
@@ -135,7 +135,7 @@ export async function callGoogleMeetGatewayFromTool(params: {
   config: GoogleMeetConfig;
   action: keyof typeof googleMeetGatewayMethods;
   raw: Record<string, unknown>;
-  runtime?: AurotronePluginApi["runtime"];
+  runtime?: MaxPluginApi["runtime"];
 }): Promise<unknown> {
   return await callMeetingToolGateway({
     method: googleMeetGatewayMethods[params.action],
@@ -160,7 +160,7 @@ export function keepTrustedToolAgentId(
 }
 
 export async function createGoogleMeetRuntime(params: {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   config: GoogleMeetConfig;
 }): Promise<GoogleMeetRuntime> {
   const { GoogleMeetRuntime } = await import("./runtime.js");
@@ -174,13 +174,13 @@ export async function createGoogleMeetRuntime(params: {
 
 export function createLazyGoogleMeetNodeInvokePolicy(
   config: GoogleMeetConfig,
-): AurotronePluginNodeInvokePolicy {
-  let policyPromise: Promise<AurotronePluginNodeInvokePolicy> | undefined;
+): MaxPluginNodeInvokePolicy {
+  let policyPromise: Promise<MaxPluginNodeInvokePolicy> | undefined;
   return {
     commands: [GOOGLE_MEET_NODE_COMMAND],
     dangerous: true,
     async handle(ctx) {
-      let policy: AurotronePluginNodeInvokePolicy;
+      let policy: MaxPluginNodeInvokePolicy;
       try {
         policyPromise ??= loadGoogleMeetNodeInvokePolicyModule().then((module) =>
           module.createGoogleMeetChromeNodeInvokePolicy(config),

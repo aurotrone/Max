@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import YAML from "yaml";
 import {
@@ -482,7 +482,7 @@ describe("qa coverage report", () => {
     });
 
     expect(report).toContain(
-      "- Suite command: `pnpm aurotrone qa suite --scenario control-ui-chat-flow-playwright`",
+      "- Suite command: `pnpm max qa suite --scenario control-ui-chat-flow-playwright`",
     );
     expect(report).toContain(
       "  - execution: playwright ui/src/e2e/chat-flow.messaging.e2e.test.ts",
@@ -501,7 +501,7 @@ describe("qa coverage report", () => {
     });
 
     expect(report).toContain(
-      "- Suite command: `pnpm aurotrone qa suite --scenario instruction-followthrough-repo-contract`",
+      "- Suite command: `pnpm max qa suite --scenario instruction-followthrough-repo-contract`",
     );
     expect(report).not.toContain("--channel-driver live --channel qa-channel");
   });
@@ -516,7 +516,7 @@ describe("qa coverage report", () => {
     const matches = findQaScenarioMatches(readQaScenarioPack().scenarios, scenarioId);
     const report = renderQaScenarioMatchesMarkdownReport({ query: scenarioId, matches });
 
-    expect(report).toContain(`- Suite command: \`pnpm aurotrone qa suite ${expectedArgs}\``);
+    expect(report).toContain(`- Suite command: \`pnpm max qa suite ${expectedArgs}\``);
   });
 
   it("groups commands by compatible provider mode while preserving the live default", () => {
@@ -560,10 +560,10 @@ describe("qa coverage report", () => {
     });
 
     for (const scenario of scenarios.slice(0, 3)) {
-      expect(report).toContain(`\`pnpm aurotrone qa suite --scenario ${scenario.id}\``);
+      expect(report).toContain(`\`pnpm max qa suite --scenario ${scenario.id}\``);
     }
     expect(report).toContain(
-      "`pnpm aurotrone qa suite --model 'test-provider/test-model' --scenario model-lane-3 --scenario model-lane-4`",
+      "`pnpm max qa suite --model 'test-provider/test-model' --scenario model-lane-3 --scenario model-lane-4`",
     );
   });
 
@@ -606,9 +606,9 @@ describe("qa coverage report", () => {
     });
 
     expect(report).toContain("- Suite commands:");
-    expect(report).toContain("  - flow: `pnpm aurotrone qa suite --scenario flow-proof`");
+    expect(report).toContain("  - flow: `pnpm max qa suite --scenario flow-proof`");
     expect(report).toContain(
-      "  - playwright: `pnpm aurotrone qa suite --scenario playwright-proof`",
+      "  - playwright: `pnpm max qa suite --scenario playwright-proof`",
     );
   });
 
@@ -798,7 +798,7 @@ describe("qa coverage report", () => {
         scenarioWithCoverage({
           primary: [TEST_EXECUTABLE_COVERAGE_ID],
           executionKind: "playwright",
-          executionPath: "../outside-aurotrone.test.ts",
+          executionPath: "../outside-max.test.ts",
         }),
       ],
     });

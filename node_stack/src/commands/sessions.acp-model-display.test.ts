@@ -5,21 +5,21 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { enforceSqliteSessionHistoryDiskBudget } from "../config/sessions/session-history-eviction.js";
 import { resolveMaintenanceConfig } from "../config/sessions/store-maintenance-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { sessionsCommand } from "./sessions.js";
 import { createCapturingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const model = "gpt-5.3-codex";
 const modelProvider = "microsoft-foundry";
 const modelRef = `${modelProvider}/${model}`;
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: {
     ownership: "explicit",
     entries: { copilot: {}, reviewer: {} },
     defaults: {
       model: { primary: modelRef },
-      models: { [modelRef]: { agentRuntime: { id: "aurotrone" } } },
+      models: { [modelRef]: { agentRuntime: { id: "max" } } },
     },
   },
 };
@@ -33,12 +33,12 @@ const acpRow = (agentId: string) => ({
 });
 
 it("keeps each selected owner's metadata and rejects a replaced lifecycle", () =>
-  withAurotroneTestState({ label: "acp-sessions", layout: "state-only" }, async (state) => {
+  withMaxTestState({ label: "acp-sessions", layout: "state-only" }, async (state) => {
     setRuntimeConfigSnapshot(cfg);
     const owners = ["copilot", "reviewer"].map((agentId) => ({
       agentId,
       sessionKey: `agent:${agentId}:acp:current-session`,
-      storePath: path.join(state.agentDir(agentId), "aurotrone-agent.sqlite"),
+      storePath: path.join(state.agentDir(agentId), "max-agent.sqlite"),
     }));
     const writeSession = (owner: (typeof owners)[number], sessionId = `${owner.agentId}-session`) =>
       replaceSessionEntrySync(owner, {
@@ -81,7 +81,7 @@ it("keeps each selected owner's metadata and rejects a replaced lifecycle", () =
         model,
         modelProvider,
         acpRuntime: false,
-        agentRuntime: { id: "aurotrone", source: "model" },
+        agentRuntime: { id: "max", source: "model" },
       });
     } finally {
       const maintenance = resolveMaintenanceConfig();

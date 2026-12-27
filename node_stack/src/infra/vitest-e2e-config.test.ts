@@ -28,7 +28,7 @@ describe("e2e vitest config", () => {
     expect(normalizeConfigPath(config?.runner)).toBe("test/non-isolated-runner.ts");
     expect(normalizeConfigPaths(config?.setupFiles)).toEqual([
       "test/setup.ts",
-      "test/setup-aurotrone-runtime.ts",
+      "test/setup-max-runtime.ts",
     ]);
   });
 
@@ -51,9 +51,9 @@ describe("e2e vitest config", () => {
 
   it("serializes default e2e runs while preserving explicit worker overrides", () => {
     expect(createE2EVitestConfig({}).test?.maxWorkers).toBe(1);
-    expect(createE2EVitestConfig({ AUROTRONE_E2E_WORKERS: "4" }).test?.maxWorkers).toBe(4);
-    expect(createE2EVitestConfig({ AUROTRONE_E2E_WORKERS: "99" }).test?.maxWorkers).toBe(16);
-    expect(createE2EVitestConfig({ AUROTRONE_E2E_WORKERS: "0" }).test?.maxWorkers).toBe(1);
-    expect(createE2EVitestConfig({ AUROTRONE_E2E_WORKERS: "invalid" }).test?.maxWorkers).toBe(1);
+    expect(createE2EVitestConfig({ MAX_E2E_WORKERS: "4" }).test?.maxWorkers).toBe(4);
+    expect(createE2EVitestConfig({ MAX_E2E_WORKERS: "99" }).test?.maxWorkers).toBe(16);
+    expect(createE2EVitestConfig({ MAX_E2E_WORKERS: "0" }).test?.maxWorkers).toBe(1);
+    expect(createE2EVitestConfig({ MAX_E2E_WORKERS: "invalid" }).test?.maxWorkers).toBe(1);
   });
 });

@@ -24,7 +24,7 @@ export function registerRunMainTimelineTests({
   ])(
     "preserves %s %s config ownership when startup tracing is enabled",
     async (command, subcommand) => {
-      const root = tempDirs.make("aurotrone-node-timeline-");
+      const root = tempDirs.make("max-node-timeline-");
       const timelinePath = path.join(root, "timeline.jsonl");
       if (command === "node") {
         tryRouteCliMock.mockResolvedValueOnce(true);
@@ -36,9 +36,9 @@ export function registerRunMainTimelineTests({
       });
       try {
         await withEnvAsync(
-          { AUROTRONE_DIAGNOSTICS: "", AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath },
+          { MAX_DIAGNOSTICS: "", MAX_DIAGNOSTICS_TIMELINE_PATH: timelinePath },
           async () => {
-            await runCli(["node", "aurotrone", command, subcommand]);
+            await runCli(["node", "max", command, subcommand]);
           },
         );
         if (command === "gateway") {

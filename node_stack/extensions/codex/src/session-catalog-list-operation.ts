@@ -1,14 +1,14 @@
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type {
   SessionCatalogEntrySnapshot,
   SessionCatalogProvider,
-} from "aurotrone/plugin-sdk/session-catalog";
-import { publishSessionCatalogHost } from "aurotrone/plugin-sdk/session-catalog-paging";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/session-catalog";
+import { publishSessionCatalogHost } from "max/plugin-sdk/session-catalog-paging";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
 import { withTimeout } from "./app-server/timeout.js";
 import { CodexCatalogLoadingError } from "./session-catalog-availability.js";
@@ -41,7 +41,7 @@ import { CodexCatalogVisiblePage } from "./session-catalog-visible-page.js";
 
 const loadCatalogAdoption = createLazyRuntimeModule(() => import("./session-catalog-adoption.js"));
 const loadSessionCatalog = createLazyRuntimeModule(async () => {
-  const { sessionCatalogAdoptedSourceKey } = await import("aurotrone/plugin-sdk/session-catalog");
+  const { sessionCatalogAdoptedSourceKey } = await import("max/plugin-sdk/session-catalog");
   return { sessionCatalogAdoptedSourceKey };
 });
 const loadNodeAdoption = createLazyRuntimeModule(
@@ -54,7 +54,7 @@ const loadNodeContinue = createLazyRuntimeModule(
 type ListParams = {
   agentId?: string;
   bindingStore: CodexAppServerBindingStore;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime: PluginRuntime;
   control: CodexSessionCatalogControlFactory;
   query?: CodexSessionCatalogParams;

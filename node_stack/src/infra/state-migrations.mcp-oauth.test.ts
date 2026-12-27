@@ -7,12 +7,12 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
 import { clearMcpOAuthCredentials } from "../agents/mcp-oauth.js";
 import * as pidAlive from "../shared/pid-alive.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import {
   executeSqliteQuerySync,
@@ -33,7 +33,7 @@ import {
 import { resolveLegacyMigrationSourceKey } from "./state-migrations.receipts.js";
 
 type MigrationDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "mcp_oauth_stores" | "migration_sources"
 >;
 type LegacySource = { fileName?: string; value?: unknown; bytes?: Buffer };
@@ -42,8 +42,8 @@ const DEFAULT_FILE_NAME = "server-0123456789abcdef.json";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -52,12 +52,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 let env: NodeJS.ProcessEnv;
 let stateDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-mcp-oauth-migration-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  stateDir = tempDirs.make("max-mcp-oauth-migration-");
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
 });
 
 function database() {
-  return openAurotroneStateDatabase({ env }).db;
+  return openMaxStateDatabase({ env }).db;
 }
 const sql = () => getNodeSqliteKysely<MigrationDatabase>(database());
 
@@ -283,8 +283,8 @@ it.each(["publication-error", "result-delivery-error", "native-exit"] as const)(
         return migrated;
       });
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
     }
     expect(fs.existsSync(sourcePath)).toBe(false);
     expect(stored().tokens).toEqual(validStore().tokens);
@@ -309,8 +309,8 @@ it.each(["publication-error", "result-delivery-error", "native-exit"] as const)(
       expect(result.changes).toEqual([]);
       expect(await fsp.readFile(claimPath)).toEqual(bytes);
       deleteCanonical();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       await observingImport(sourcePath, "observe", async (retryObservation) => {
         const retry = await migrate();
         expect(retry.warnings).toEqual([]);
@@ -369,7 +369,7 @@ it("does not resurrect retired JSON after an explicit logout", async () => {
   const identity = operatorMcpOAuthIdentity("Remote Docs", "https://mcp.example.com/mcp");
   const storeKey = identity.storeKey;
   const sourcePath = await writeLegacy({ fileName: `${storeKey}.json` });
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
 
   await clearMcpOAuthCredentials(identity);
   expect(stored(storeKey)).toEqual({ credentialState: "cleared" });
@@ -428,7 +428,7 @@ it.skipIf(process.platform === "win32").each([
 ])("rejects a symlinked legacy directory %s", async (timing, warning) => {
   const sourceDir = path.join(stateDir, "mcp-oauth");
   const displacedDir = `${sourceDir}.displaced`;
-  const externalDir = tempDirs.make("aurotrone-mcp-oauth-external-");
+  const externalDir = tempDirs.make("max-mcp-oauth-external-");
   const externalSource = path.join(externalDir, DEFAULT_FILE_NAME);
   await fsp.writeFile(externalSource, JSON.stringify(validStore()));
   const atLock = timing === "at the lock boundary";
@@ -530,7 +530,7 @@ it.each([
       : kind === "duplicate"
         ? "source and interrupted claim both exist"
         : kind === "busy"
-          ? "Aurotrone state database is busy"
+          ? "Max state database is busy"
           : "Failed reading legacy MCP OAuth store";
   expect(result.warnings[0]).toContain(warning);
   expectFiles([sourcePath], kind === "changed" ? [`${sourcePath}.doctor-importing`] : []);
@@ -578,7 +578,7 @@ it("reports a stale sidecar without unlinking a replacement-prone path", async (
   await fsp.writeFile(lockPath, raw);
   const result = await migrate();
   expect(result.changes).toEqual([]);
-  expect(result.warnings[0]).toContain("Verify no older Aurotrone process is running");
+  expect(result.warnings[0]).toContain("Verify no older Max process is running");
   expectFiles([sourcePath], [`${sourcePath}.doctor-importing`]);
   expect([storeRow(), receipt()]).toEqual([undefined, undefined]);
   expect(await fsp.readFile(lockPath, "utf8")).toBe(raw);

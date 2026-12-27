@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect } from "vitest";
 import { acquireGatewayTestClient } from "../../../../test/helpers/gateway-client.js";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import type { GatewayClient } from "../../../gateway/client.js";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../../utils/message-channel.js";
 
 export type AgentPayload = {
@@ -28,10 +28,10 @@ type LiveSubagentModelConfig =
       provider: "google";
       requiredEnv: "GEMINI_API_KEY" | "GOOGLE_API_KEY";
     };
-type LiveSubagentModelProviders = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>;
+type LiveSubagentModelProviders = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>;
 
 export function resolveLiveSubagentModelConfig(): LiveSubagentModelConfig {
-  const modelKey = process.env.AUROTRONE_LIVE_SUBAGENT_E2E_MODEL?.trim() || "openai/gpt-5.6-luna";
+  const modelKey = process.env.MAX_LIVE_SUBAGENT_E2E_MODEL?.trim() || "openai/gpt-5.6-luna";
   if (modelKey.startsWith("ollama/")) {
     return { modelKey, provider: "ollama" };
   }
@@ -57,19 +57,19 @@ export function liveSubagentConfig(
   port: number,
   token: string,
   options?: {
-    queue?: NonNullable<AurotroneConfig["messages"]>["queue"];
+    queue?: NonNullable<MaxConfig["messages"]>["queue"];
     toolAllow?: string[];
   },
-): AurotroneConfig {
+): MaxConfig {
   const providerConfig = resolveLiveSubagentModelConfig();
   const modelId = modelKey.replace(/^(openai|google|ollama)\//u, "");
   const providers: LiveSubagentModelProviders = {};
   if (providerConfig.provider === "ollama") {
     providers.ollama = {
       api: "ollama" as const,
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       baseUrl:
-        process.env.AUROTRONE_LIVE_SUBAGENT_E2E_OLLAMA_BASE_URL?.trim() || "http://127.0.0.1:11434",
+        process.env.MAX_LIVE_SUBAGENT_E2E_OLLAMA_BASE_URL?.trim() || "http://127.0.0.1:11434",
       apiKey: "ollama-local",
       timeoutSeconds: 300,
       models: [
@@ -77,7 +77,7 @@ export function liveSubagentConfig(
           id: modelId,
           name: modelId,
           api: "ollama" as const,
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           input: ["text" as const],
           reasoning: false,
           contextWindow: 32_768,
@@ -90,7 +90,7 @@ export function liveSubagentConfig(
   } else if (providerConfig.provider === "google") {
     providers.google = {
       api: "google-generative-ai" as const,
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       baseUrl: "https://generativelanguage.googleapis.com/v1beta",
       apiKey: {
         source: "env" as const,
@@ -103,7 +103,7 @@ export function liveSubagentConfig(
           id: modelId,
           name: modelId,
           api: "google-generative-ai" as const,
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           input: ["text" as const],
           reasoning: true,
           contextWindow: 1_048_576,
@@ -115,7 +115,7 @@ export function liveSubagentConfig(
   } else {
     providers.openai = {
       api: "openai-responses" as const,
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       apiKey: {
         source: "env" as const,
         provider: "default" as const,
@@ -128,7 +128,7 @@ export function liveSubagentConfig(
           id: modelId,
           name: modelId,
           api: "openai-responses" as const,
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           input: ["text" as const],
           reasoning: true,
           contextWindow: 1_047_576,
@@ -155,7 +155,7 @@ export function liveSubagentConfig(
       defaults: {
         workspace,
         model: { primary: modelKey },
-        models: { [modelKey]: { agentRuntime: { id: "aurotrone" }, params: { maxTokens: 1024 } } },
+        models: { [modelKey]: { agentRuntime: { id: "max" }, params: { maxTokens: 1024 } } },
         sandbox: { mode: "off" },
         subagents: {
           allowAgents: ["*"],
@@ -213,20 +213,20 @@ export function createLiveSubagentState(
   label: string,
   env: Record<string, string | undefined> = {},
 ) {
-  return createAurotroneTestState({
+  return createMaxTestState({
     label,
     layout: "split",
     env: {
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_CRON: "1",
-      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-      AUROTRONE_SKIP_CANVAS_HOST: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_PLUGIN_CATALOG_PATHS: undefined,
-      AUROTRONE_PLUGINS_PATHS: undefined,
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_CRON: "1",
+      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+      MAX_SKIP_CANVAS_HOST: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_PLUGIN_CATALOG_PATHS: undefined,
+      MAX_PLUGINS_PATHS: undefined,
       ...env,
     },
   });

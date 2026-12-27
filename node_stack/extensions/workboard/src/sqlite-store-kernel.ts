@@ -3,11 +3,11 @@ import {
   type WorkboardCard,
   type WorkboardMetadata,
   type WorkboardExecution,
-} from "@aurotrone/workboard-contract";
+} from "@max/workboard-contract";
 import {
   runEngineStoreReadSnapshot,
   type DatabaseEngineInput,
-} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+} from "max/plugin-sdk/database-engine-worker-runtime";
 import {
   assertTransactionUsable,
   executeSqliteQueryTakeFirstSync,
@@ -18,7 +18,7 @@ import {
   type SqliteWorkerTransactionOptions,
   type SynchronousSqliteCallback,
   sqliteStringSet,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import { definedFields } from "../record-fields.js";
 import type {
   PersistedWorkboardAttachment,

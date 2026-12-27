@@ -31,8 +31,8 @@ function fixture() {
       HOME: root,
       TMPDIR: root,
       NODE_OPTIONS: "--no-warnings",
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: path.join(state, "max.json"),
     },
   };
 }
@@ -51,7 +51,7 @@ it("observes the refused notice without another service-manager command", () => 
   const specPath = path.join(f.root, "observer.json");
   const paramsPath = path.join(f.root, "handoff.json");
   const helper = path.join(f.root, "helper.cjs");
-  const stateDatabasePath = path.join(f.state, "aurotrone.sqlite");
+  const stateDatabasePath = path.join(f.state, "max.sqlite");
   const logPath = path.join(f.root, "helper.log");
   const noticeReceipt = path.join(f.root, "notice-receipt.json");
   const preservedNotice = path.join(f.root, "refused-notice.json");
@@ -71,7 +71,7 @@ it("observes the refused notice without another service-manager command", () => 
     runId: "run",
     handoffId: "handoff",
     action: "update",
-    commandArgv: [node, path.join(f.root, "aurotrone.mjs"), "update"],
+    commandArgv: [node, path.join(f.root, "max.mjs"), "update"],
     stateDatabasePath,
     logPath,
   });
@@ -107,7 +107,7 @@ it("observes the refused notice without another service-manager command", () => 
     ["--import", path.join(owner, "older-runtime-recovery-observer.mjs"), helper, paramsPath],
     {
       ...f.env,
-      AUROTRONE_SURVIVOR_OLDER_RUNTIME: specPath,
+      MAX_SURVIVOR_OLDER_RUNTIME: specPath,
     },
     10_000,
   );
@@ -130,7 +130,7 @@ it.each(["available", "unavailable", "published-failure"])(
     ] as const) {
       fs.mkdirSync(path.join(root, "dist/cli"), { recursive: true });
       writeJson(path.join(root, "package.json"), {
-        name: "aurotrone",
+        name: "max",
         type: "module",
         version: "2026.10.9",
       });
@@ -139,12 +139,12 @@ it.each(["available", "unavailable", "published-failure"])(
         buildId,
         commit: "a".repeat(40),
       });
-      fs.writeFileSync(path.join(root, "aurotrone.mjs"), "");
+      fs.writeFileSync(path.join(root, "max.mjs"), "");
       fs.writeFileSync(path.join(root, "dist/cli/daemon-cli.js"), "export {};\n");
     }
     fs.writeFileSync(
       path.join(baseline, "dist/cli/daemon-cli.js"),
-      `globalThis[Symbol.for('aurotrone.workerCpuSources')] = {};
+      `globalThis[Symbol.for('max.workerCpuSources')] = {};
        ${publishedFailure ? `process.stderr.write(${JSON.stringify(privateData)}); throw new Error(${JSON.stringify(secret)});` : ""}
        export {};\n`,
     );
@@ -163,7 +163,7 @@ it.each(["available", "unavailable", "published-failure"])(
       import { fail } from './failing-worker-fixture.mjs';
       async function startManagedServiceUpdateHandoff() {
         setInterval(() => {}, 1000);
-        if (globalThis[Symbol.for('aurotrone.workerCpuSources')]) {
+        if (globalThis[Symbol.for('max.workerCpuSources')]) {
           throw new Error('Published runtime contaminated the candidate process');
         }
         try { fail(); } catch (cause) {
@@ -178,7 +178,7 @@ it.each(["available", "unavailable", "published-failure"])(
       path.join(candidate, "dist/failing-worker-fixture.mjs"),
       `export function fail() { throw new Error(${JSON.stringify(privateData)}); }\n`,
     );
-    writeJson(f.env.AUROTRONE_CONFIG_PATH, { gateway: {}, plugins: { enabled: false } });
+    writeJson(f.env.MAX_CONFIG_PATH, { gateway: {}, plugins: { enabled: false } });
     const daemonLog = path.join(f.root, "gateway.log");
     writeJson(`${daemonLog}.runtime.json`, { pid: process.pid });
     const driverError = path.join(f.run.directory, "driver.err");
@@ -197,8 +197,8 @@ it.each(["available", "unavailable", "published-failure"])(
       {
         ...f.env,
         NODE_OPTIONS: "",
-        AUROTRONE_TEST_WORKSPACE_DIR: path.join(f.root, "workspace"),
-        AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: daemonLog,
+        MAX_TEST_WORKSPACE_DIR: path.join(f.root, "workspace"),
+        MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: daemonLog,
       },
       10_000,
     );
@@ -233,19 +233,19 @@ it.skipIf(process.platform === "win32")(
     fs.mkdirSync(path.join(harness, "scripts/e2e/lib"), { recursive: true });
     fs.symlinkSync(owner, path.join(harness, "scripts/e2e/lib/upgrade-survivor"), "dir");
     fs.writeFileSync(
-      path.join(harness, "scripts/lib/aurotrone-e2e-instance.sh"),
+      path.join(harness, "scripts/lib/max-e2e-instance.sh"),
       `
-    aurotrone_e2e_eval_test_state_from_b64() { :; }
-    aurotrone_test_state_create() { :; }
-    aurotrone_e2e_install_package() {
+    max_e2e_eval_test_state_from_b64() { :; }
+    max_test_state_create() { :; }
+    max_e2e_install_package() {
       "$FIXTURE_NODE" -e 'console.error(process.env.FIXTURE_SECRET); process.exit(23)' >"$1" 2>&1
     }
   `,
     );
     const script = fs
       .readFileSync(path.join(owner, "installed-recovery.sh"), "utf8")
-      .replaceAll("/tmp/aurotrone-release-harness", harness)
-      .replace("/tmp/aurotrone-installed-recovery", path.join(f.root, "runtime"));
+      .replaceAll("/tmp/max-release-harness", harness)
+      .replace("/tmp/max-installed-recovery", path.join(f.root, "runtime"));
     const result = runProcess(
       "/bin/bash",
       ["-c", script],
@@ -254,9 +254,9 @@ it.skipIf(process.platform === "win32")(
         PATH: `${path.dirname(node)}${path.delimiter}${process.env.PATH ?? ""}`,
         FIXTURE_NODE: node,
         FIXTURE_SECRET: secret,
-        AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: f.artifacts,
-        AUROTRONE_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT: "older-runtime",
-        AUROTRONE_TEST_STATE_FUNCTION_B64: "fixture",
+        MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT: f.artifacts,
+        MAX_UPGRADE_SURVIVOR_INSTALLED_RECOVERY_CUT: "older-runtime",
+        MAX_TEST_STATE_FUNCTION_B64: "fixture",
       },
       10_000,
     );

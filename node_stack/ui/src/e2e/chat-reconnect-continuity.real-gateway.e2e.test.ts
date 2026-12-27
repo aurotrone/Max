@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, Page, WebSocketRoute } from "playwright";
 import { expect, it, vi } from "vitest";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import {
@@ -44,7 +44,7 @@ type Frame = {
   };
 };
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
 
@@ -175,7 +175,7 @@ suite.define(() => {
 
       await page.addInitScript(
         (key) => localStorage.setItem(key, '{"dismissedAtMs":1770000000000}'),
-        "aurotrone:control-ui:community-invite",
+        "max:control-ui:community-invite",
       );
       const link = await controlBrowserLink(page);
       const { sent, response } = link;
@@ -268,7 +268,7 @@ suite.define(() => {
           expect(partials?.[0]).toMatchObject({
             content: [{ type: "text", text: opening + offlineTail }],
             idempotencyKey: `${runId}:assistant`,
-            aurotroneAbort: { aborted: true, origin: "rpc", runId },
+            maxAbort: { aborted: true, origin: "rpc", runId },
           });
         },
         { timeout: 15_000 },
@@ -388,7 +388,7 @@ suite.define(() => {
     const partial = "I am drafting the summary.";
     const replied = "The agenda is ready.";
     const last = "Here are your action items.";
-    const dir = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1" ? suite.artifactDir : undefined;
+    const dir = process.env.MAX_CAPTURE_UI_PROOF === "1" ? suite.artifactDir : undefined;
     const viewport = { width: 1280, height: 900 };
     await client.request("sessions.create", { key, agentId: "main", label: "Meeting notes" });
     await suite.withPage(

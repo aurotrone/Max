@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone workboard` cards, dispatch, and worker runs"
+summary: "CLI reference for `max workboard` cards, dispatch, and worker runs"
 read_when:
   - You want to inspect or create Workboard cards from the terminal
   - You want to dispatch Workboard worker runs from the CLI
@@ -7,27 +7,27 @@ read_when:
 title: "Workboard CLI"
 ---
 
-`aurotrone workboard` is the terminal surface for the bundled [Workboard plugin](/plugins/workboard). It lets an operator list cards, create a card, inspect one card, and ask the running Gateway to dispatch ready work into subagent worker runs.
+`max workboard` is the terminal surface for the bundled [Workboard plugin](/plugins/workboard). It lets an operator list cards, create a card, inspect one card, and ask the running Gateway to dispatch ready work into subagent worker runs.
 
 Enable the plugin before using the command:
 
 ```bash
-aurotrone plugins enable workboard
+max plugins enable workboard
 ```
 
 Enablement applies to a running Gateway automatically; otherwise it takes
 effect at the next Gateway start. Starting worker runs needs a running Gateway
-(`aurotrone workboard dispatch`); offline commands like `list` read the store
+(`max workboard dispatch`); offline commands like `list` read the store
 directly.
 
 ## Usage
 
 ```bash
-aurotrone workboard list [--board <id>] [--status <status>] [--include-archived] [--json]
-aurotrone workboard create <title...> [--notes <text>] [--status <status>] [--priority <priority>] [--agent <id>] [--board <id>] [--labels <items>] [--json]
-aurotrone workboard show <id> [--json]
-aurotrone workboard move <id> --status <status> [--json]
-aurotrone workboard dispatch [--board <id>] [--max-starts <count>] [--admin] [--url <url>] [--token <token>] [--timeout <ms>] [--json]
+max workboard list [--board <id>] [--status <status>] [--include-archived] [--json]
+max workboard create <title...> [--notes <text>] [--status <status>] [--priority <priority>] [--agent <id>] [--board <id>] [--labels <items>] [--json]
+max workboard show <id> [--json]
+max workboard move <id> --status <status> [--json]
+max workboard dispatch [--board <id>] [--max-starts <count>] [--admin] [--url <url>] [--token <token>] [--timeout <ms>] [--json]
 ```
 
 The command uses the same plugin-owned SQLite database as the dashboard and Workboard agent tools. When a local Gateway owns the state directory, commands route through that Gateway before opening the store. With the Gateway stopped, commands acquire exclusive offline ownership and close the store before releasing it. An unavailable, older, or rejecting live Gateway never triggers a local write fallback; fix its connection or stop it through its service owner and retry. Card ids are UUIDs. Commands that accept a card id also accept an unambiguous id prefix. The compact text output shows the first 8 characters.
@@ -37,9 +37,9 @@ Valid `status` values: `triage`, `backlog`, `todo`, `scheduled`, `ready`, `runni
 ## `list`
 
 ```bash
-aurotrone workboard list
-aurotrone workboard list --board default --status ready
-aurotrone workboard list --json
+max workboard list
+max workboard list --board default --status ready
+max workboard list --json
 ```
 
 Text output is compact:
@@ -64,8 +64,8 @@ Compact text output hides archived cards by default so the CLI matches `/workboa
 ## `create`
 
 ```bash
-aurotrone workboard create "Fix stale worker heartbeat" --priority high --labels bug,workboard
-aurotrone workboard create "Write Workboard docs" --status ready --agent docs-agent --board docs --notes "Cover CLI, slash command, dispatch, and SQLite state."
+max workboard create "Fix stale worker heartbeat" --priority high --labels bug,workboard
+max workboard create "Write Workboard docs" --status ready --agent docs-agent --board docs --notes "Cover CLI, slash command, dispatch, and SQLite state."
 ```
 
 | Flag                    | Purpose                                 |
@@ -83,8 +83,8 @@ aurotrone workboard create "Write Workboard docs" --status ready --agent docs-ag
 ## `show`
 
 ```bash
-aurotrone workboard show 7f4a2c10
-aurotrone workboard show 7f4a2c10 --json
+max workboard show 7f4a2c10
+max workboard show 7f4a2c10 --json
 ```
 
 Text output prints the compact card line and notes. JSON output returns the full card record, including execution metadata, attempts, comments, links, proof, artifacts, worker logs, protocol state, diagnostics, and automation metadata.
@@ -96,8 +96,8 @@ result.
 ## `move`
 
 ```bash
-aurotrone workboard move 7f4a2c10 --status review
-aurotrone workboard move 7f4a2c10 --status done --json
+max workboard move 7f4a2c10 --status review
+max workboard move 7f4a2c10 --status done --json
 ```
 
 `move` changes the card's status using the same manual-operator path as dragging a card in the dashboard. It accepts a full card id or an unambiguous prefix. Active dependency and schedule holds still apply. Operators may move a claimed card without its agent claim token. Claim tokens remain scoped to agent-tool mutations, and JSON output redacts them.
@@ -108,11 +108,11 @@ the Gateway is running and exclusive offline ownership when it is stopped.
 ## `dispatch`
 
 ```bash
-aurotrone workboard dispatch
-aurotrone workboard dispatch --json
-aurotrone workboard dispatch --max-starts 10
-aurotrone workboard dispatch --admin
-aurotrone workboard dispatch --url http://127.0.0.1:18789 --token "$AUROTRONE_GATEWAY_TOKEN"
+max workboard dispatch
+max workboard dispatch --json
+max workboard dispatch --max-starts 10
+max workboard dispatch --admin
+max workboard dispatch --url http://127.0.0.1:18789 --token "$MAX_GATEWAY_TOKEN"
 ```
 
 `dispatch` selects the active Gateway before opening local Workboard state. Implicit local requests use the owner-bound `workboard.cards.dispatch.owner` RPC. That method uses the same subagent runtime as the dashboard dispatch action. Ready cards therefore become task-tracked worker runs with linked session keys. `--max-starts` uses `workboard.cards.dispatchWithOptions.owner` for the implicit local Gateway. Older Gateways or Workboard plugins without owner routing refuse before starting workers; explicit remote targets retain the existing `workboard.cards.dispatch` and `workboard.cards.dispatchWithOptions` contracts. Restart the Gateway after upgrading, before you use the flag. Cards with an assigned agent use agent-scoped subagent session keys. Unassigned cards keep an unscoped subagent key, so the Gateway's configured default agent is preserved.
@@ -155,7 +155,7 @@ a separate worker-log entry for this failure.
 
 If the card's fixed worker session is archived, dispatch refuses before claiming
 the card, leaves its retry budget unchanged, and records recovery guidance in the
-card's worker log and dispatch result. Run `aurotrone sessions delete <worker key>`
+card's worker log and dispatch result. Run `max sessions delete <worker key>`
 so the next dispatch starts a fresh worker, or restore the session to continue it.
 The diagnostic includes the exact worker key. Dispatch does not change the session.
 
@@ -210,7 +210,7 @@ Slash command dispatch also uses the Gateway subagent runtime. It follows the sa
 
 The CLI dispatch path normally requests Gateway `operator.write` and `operator.read` scopes. Workspace-bound cards run directly in an exact configured agent workspace. A worktree request is narrowed to that directory, so the host does not materialize repository-controlled code. The selected worker must have writable, non-shared Docker sandbox access to that exact workspace, a live container hash matching the requested mounts and policy, and no host escape capability. Pass `--admin` to explicitly request `operator.admin`, allow another host checkout, and use normal managed-worktree setup. The connection fails if that scope is not approved for the client. A read-only Gateway token can inspect Workboard data through read methods, but it cannot create cards or dispatch workers. Workspace limits do not otherwise change manual card movement for callers with Workboard mutation permission.
 
-Local `list`, `create`, `show`, and `move` commands operate on the local Aurotrone state directory used by the current profile. Use `--dev` or `--profile <name>` on the top-level `aurotrone` command when you need a different state root.
+Local `list`, `create`, `show`, and `move` commands operate on the local Max state directory used by the current profile. Use `--dev` or `--profile <name>` on the top-level `max` command when you need a different state root.
 
 ## Troubleshooting
 
@@ -219,7 +219,7 @@ Local `list`, `create`, `show`, and `move` commands operate on the local Aurotro
 Check that the plugin is enabled for the same profile and state root:
 
 ```bash
-aurotrone plugins inspect workboard --runtime --json
+max plugins inspect workboard --runtime --json
 ```
 
 If the dashboard shows cards but the CLI does not, check that both commands use the same `--dev` or `--profile` setting.
@@ -229,18 +229,18 @@ If the dashboard shows cards but the CLI does not, check that both commands use 
 Start or restart the Gateway:
 
 ```bash
-aurotrone gateway restart
-aurotrone gateway status --deep
+max gateway restart
+max gateway status --deep
 ```
 
-Then retry `aurotrone workboard dispatch`. Data-only fallback is useful for local state cleanup, but worker runs need a live Gateway.
+Then retry `max workboard dispatch`. Data-only fallback is useful for local state cleanup, but worker runs need a live Gateway.
 
 ### Dispatch starts nothing
 
 Check for at least one `ready` card without an active claim:
 
 ```bash
-aurotrone workboard list --status ready
+max workboard list --status ready
 ```
 
 Cards can also be skipped when the same owner already holds as many active cards as the board allows. Move completed work to `done`, release stale claims through the Workboard tools, raise the board's `maxActivePerOwner`, or run dispatch again after the active worker finishes.

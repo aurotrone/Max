@@ -105,7 +105,7 @@ suite.define(() => {
               .filter({ hasText: "Could not read the sharing roster" });
             await error.waitFor();
             const falseEmpty = await empty.count();
-            if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+            if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
               const frame = await takeControlUiScreenshotFrame(page, surface, [error], {
                 animations: "disabled",
               });

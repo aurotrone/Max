@@ -64,12 +64,12 @@ describe("restart startup progress", () => {
     inspectPortUsage.mockResolvedValue({
       port: 18789,
       status: "busy",
-      listeners: [{ pid: 8000, commandLine: "aurotrone-gateway" }],
+      listeners: [{ pid: 8000, commandLine: "max-gateway" }],
       hints: [],
     });
     readActiveGatewayLockIdentity.mockResolvedValue({ pid: 8000, port: 18789, startTime: 123 });
     callGateway.mockRejectedValue(
-      new Error("gateway install changed; run: aurotrone gateway restart"),
+      new Error("gateway install changed; run: max gateway restart"),
     );
     const health = await waitForGatewayHealthyRestart({
       service: makeGatewayService({ status: "stopped" }),
@@ -97,7 +97,7 @@ describe("restart startup progress", () => {
     );
     inspectPortUsage.mockResolvedValueOnce(portUsage([{ pid }])).mockResolvedValue(portUsage());
     callGateway.mockRejectedValue(
-      new Error("gateway install changed; run: aurotrone gateway restart"),
+      new Error("gateway install changed; run: max gateway restart"),
     );
     const result = await waitForGatewayHealthyRestart({
       service,
@@ -402,7 +402,7 @@ describe("restart startup progress", () => {
         service,
         port: 18789,
         requireOwnedListener: true,
-        env: updateInProgress ? { AUROTRONE_UPDATE_IN_PROGRESS: "1" } : {},
+        env: updateInProgress ? { MAX_UPDATE_IN_PROGRESS: "1" } : {},
       });
       expect(health).toMatchObject({
         healthy: expected === "healthy",
@@ -419,7 +419,7 @@ describe("restart startup progress", () => {
           `still starting after ${Math.round(elapsedMs / 1000)}s`,
         );
         expect(message.failMessage).toContain(phase ?? "startup migration");
-        expect(message.failMessage).toContain("aurotrone gateway status --deep");
+        expect(message.failMessage).toContain("max gateway status --deep");
       }
     },
   );

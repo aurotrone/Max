@@ -18,23 +18,23 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { prepareSkillLibraryBundle } from "../skills/library/bundle.js";
 import { ensureSkillLibrarySchema } from "../skills/library/store.js";
 import { captureDatabaseArtifact } from "../snapshot/database-backup.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   bindSessionRepositoryWorkspaceBaseInDatabase,
   acceptSessionRepositoryWorkspaceCheckpointInDatabase,
   createSessionRepositoryWorkspaceInDatabase,
 } from "../state/session-repository-workspaces.kernel.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { restoreSessionDependencies } from "./database-restore-session-dependencies.js";
 
 it("restores a sealed missing retained owner through the offline command without reviving credentials", async () => {
-  const state = await createAurotroneTestState({ layout: "state-only", scenario: "minimal" });
+  const state = await createMaxTestState({ layout: "state-only", scenario: "minimal" });
   try {
     const profile = {
       provider: "synthetic",
@@ -59,8 +59,8 @@ it("restores a sealed missing retained owner through the offline command without
       leaseId: "original-lease",
       identity: { diskId: "original-disk" },
     };
-    let database = openAurotroneStateDatabase({ env: state.env });
-    const environment = runAurotroneStateWriteTransaction(
+    let database = openMaxStateDatabase({ env: state.env });
+    const environment = runMaxStateWriteTransaction(
       () => {
         const kernel = createWorkerEnvironmentStoreKernel(database, () => 1000);
         kernel.createIntent({
@@ -120,7 +120,7 @@ it("restores a sealed missing retained owner through the offline command without
     );
     const placements = createWorkerSessionPlacementStore({ database, now: () => 1000 });
 
-    const workspace = runAurotroneStateWriteTransaction(
+    const workspace = runMaxStateWriteTransaction(
       ({ db }) => {
         const created = createSessionRepositoryWorkspaceInDatabase(
           db,
@@ -142,7 +142,7 @@ it("restores a sealed missing retained owner through the offline command without
           {
             workspaceId: based.workspaceId,
             expectedRevision: based.revision,
-            checkpointRef: "refs/aurotrone/worker-results/initial",
+            checkpointRef: "refs/max/worker-results/initial",
             manifestHash: "sha256:" + "b".repeat(64),
           },
           1000,
@@ -183,7 +183,7 @@ it("restores a sealed missing retained owner through the offline command without
       patch: { activeOwnerEpoch: environment.ownerEpoch },
       repositoryDiskWorkspaceId: workspace.workspaceId,
     });
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -200,7 +200,7 @@ it("restores a sealed missing retained owner through the offline command without
       "---\nname: recovery\ndescription: Recovery instructions\n---\n# Preserve original disk\n";
     const skill = prepareSkillLibraryBundle([{ path: "SKILL.md", content }]);
     ensureSkillLibrarySchema({ database, env: state.env }, () => {});
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const query = getNodeSqliteKysely<DB>(db);
         executeSqliteQuerySync(
@@ -246,13 +246,13 @@ it("restores a sealed missing retained owner through the offline command without
         ],
       },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const input = state.path("retained-bundle");
     await fs.mkdir(path.join(input, "skill-revision"), { recursive: true });
     await fs.writeFile(path.join(input, "skill-revision/SKILL.md"), content);
-    await fs.copyFile(state.statePath("state/aurotrone.sqlite"), path.join(input, "shared.sqlite"));
-    database = openAurotroneStateDatabase({ env: state.env });
-    runAurotroneStateWriteTransaction(
+    await fs.copyFile(state.statePath("state/max.sqlite"), path.join(input, "shared.sqlite"));
+    database = openMaxStateDatabase({ env: state.env });
+    runMaxStateWriteTransaction(
       ({ db }) => {
         const query = getNodeSqliteKysely<DB>(db);
         executeSqliteQuerySync(
@@ -274,9 +274,9 @@ it("restores a sealed missing retained owner through the offline command without
       },
       { database },
     );
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await fs.copyFile(
-      state.statePath("state/aurotrone.sqlite"),
+      state.statePath("state/max.sqlite"),
       path.join(input, "expected.sqlite"),
     );
     const request = JSON.stringify({
@@ -309,7 +309,7 @@ it("restores a sealed missing retained owner through the offline command without
       executionReady: false,
       retainedOwner: { environmentId, workspaceId: workspace.workspaceId },
     });
-    database = openAurotroneStateDatabase({ env: state.env });
+    database = openMaxStateDatabase({ env: state.env });
     expect(findWorkerEnvironment(database.db, environmentId)).toMatchObject({
       resourceReceipt: receipt,
       retention: { runtimeReady: false },
@@ -317,7 +317,7 @@ it("restores a sealed missing retained owner through the offline command without
       sshEndpoint: null,
     });
     expect(findCredential(database.db, environmentId)).toBeUndefined();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     await expect(restoreSessionDependencies({ input, sha256 })).rejects.toThrow(
       "selection changed",
     );

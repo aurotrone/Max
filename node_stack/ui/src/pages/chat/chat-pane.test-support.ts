@@ -166,7 +166,7 @@ export function nativeHistoryMessage(seq: number, text = `message ${seq}`) {
   return {
     role: seq % 2 === 0 ? "assistant" : "user",
     content: [{ type: "text", text }],
-    __aurotrone: { seq },
+    __max: { seq },
   };
 }
 
@@ -199,7 +199,7 @@ export function createTestChatPane(
   const context = createSessionContext(client, params.sessions);
   // SAFETY: TestChatPane declares the protected controller surface forwarded by the test host.
   const pane = createPaneTestHost(
-    "aurotrone-chat-runtime-test",
+    "max-chat-runtime-test",
     ChatPaneRuntime,
   ) as unknown as TestChatPane;
   Object.defineProperty(pane, "isConnected", {
@@ -360,5 +360,5 @@ class RenderTestChatPane extends ChatPaneRuntime {
 }
 
 export function createRenderTestChatPane() {
-  return createPaneTestHost("aurotrone-chat-render-regression", RenderTestChatPane);
+  return createPaneTestHost("max-chat-render-regression", RenderTestChatPane);
 }

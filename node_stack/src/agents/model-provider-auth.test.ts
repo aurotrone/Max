@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type { ModelAuthAvailabilityResolver } from "./model-auth-availability.js";
 
@@ -45,7 +45,7 @@ vi.mock("./auth-profiles.js", () => ({
 const { createProviderAuthChecker } = await import("./model-provider-auth.js");
 const { prepareRuntimeAvailableProviderAuth: prepareAuth } =
   await vi.importActual<typeof import("./model-auth-runtime.js")>("./model-auth-runtime.js");
-function managedConfig(apiKey: ModelProviderConfig["apiKey"]): AurotroneConfig {
+function managedConfig(apiKey: ModelProviderConfig["apiKey"]): MaxConfig {
   const provider: ModelProviderConfig = {
     api: "openai-completions",
     apiKey,

@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { runGatewayCronSessionEvent } from "../../gateway/server-cron-event-dispatch.js";
 import { acquireStateDatabaseSchemaLease } from "../../infra/gateway-state-owner.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import * as profileReads from "../../state/user-profile-reads.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import { resolveCronRunErrorReason } from "../run-error-reason.js";
 import { TEST_SCHEDULED_OCCURRENCE } from "../scheduled-occurrence.test-support.js";
@@ -93,7 +93,7 @@ describe("resolveTransientCronRetryDecision", () => {
   );
 
   it("emits only a plain alert when the automation's human owner is missing", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const job = makeJob("at");
       job.ownerProfileId = "removed-profile";
       job.owner = { sessionKey: "agent:main:owner" };
@@ -115,7 +115,7 @@ describe("resolveTransientCronRetryDecision", () => {
   });
 
   it("keeps a due one-shot pending while its owner profile store is unavailable", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const job = makeJob("at");
       job.ownerProfileId = ensureProfileForEmail("scheduled-owner@example.test").id;
       const runIsolatedAgentJob = vi.fn(async () => ({ status: "ok" as const }));
@@ -124,7 +124,7 @@ describe("resolveTransientCronRetryDecision", () => {
       using _ = vi
         .spyOn(profileReads, "prepareCurrentUserProfileIdentity")
         .mockImplementationOnce(async (...args) => {
-          const maintenance = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath());
+          const maintenance = acquireStateDatabaseSchemaLease(resolveMaxStateSqlitePath());
           try {
             return await readProfile(...args);
           } finally {

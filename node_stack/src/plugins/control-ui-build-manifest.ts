@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err } from "@aurotrone/normalization-core/result";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err } from "@max/normalization-core/result";
 import { normalizeManifestControlUi } from "./manifest-setup-normalizers.js";
 import { controlUiSource } from "./package-manifest.js";
 import {
@@ -17,7 +17,7 @@ export function loadPluginControlUiDeclaration(params: {
   rejectHardlinks: boolean;
   rootRealPath?: string;
 }): ReturnType<typeof normalizeManifestControlUi> {
-  const relativePath = "dist/aurotrone.plugin.json";
+  const relativePath = "dist/max.plugin.json";
   if (
     !pluginCacheLstatSync(path.join(params.rootDir, relativePath)) ||
     !pluginCacheLstatSync(path.join(params.rootDir, "package.json"))

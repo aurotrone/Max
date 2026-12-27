@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { waitForGate } from "./entered-gate.test-support.js";
 
@@ -50,7 +50,7 @@ function aliasSnapshot(provider: string, aliases: Record<string, string>) {
 }
 
 function selectModel(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: string,
   model: string,
   overrides: Partial<

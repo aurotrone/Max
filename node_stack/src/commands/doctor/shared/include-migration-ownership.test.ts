@@ -5,8 +5,8 @@ import { createSuiteTempRootTracker } from "../../../test-helpers/temp-dir.js";
 import { classifyOtelGrpcMigrationOwnership } from "./include-migration-ownership.js";
 
 describe("include migration ownership", () => {
-  const configDir = path.resolve("/tmp/aurotrone-config");
-  const configPath = path.join(configDir, "aurotrone.json");
+  const configDir = path.resolve("/tmp/max-config");
+  const configPath = path.join(configDir, "max.json");
   const classifyOtelOwnership = (
     includeProvenance: NonNullable<
       Parameters<typeof classifyOtelGrpcMigrationOwnership>[0]["snapshot"]["includeProvenance"]
@@ -32,7 +32,7 @@ describe("include migration ownership", () => {
     ).toEqual({ kind: "direct" });
   });
 
-  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-include-ownership-" });
+  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-include-ownership-" });
 
   beforeAll(() => suiteRootTracker.setup());
   afterAll(() => suiteRootTracker.cleanup());
@@ -42,7 +42,7 @@ describe("include migration ownership", () => {
     { name: "internal file is eligible for automatic repair", external: false },
   ])("$name", async ({ external }) => {
     const home = await suiteRootTracker.make(external ? "symlink-external" : "internal-file");
-    const realConfigDir = path.join(home, ".aurotrone");
+    const realConfigDir = path.join(home, ".max");
     await fs.mkdir(realConfigDir, { recursive: true });
     const targetPath = path.join(realConfigDir, "diagnostics.json5");
     if (external) {
@@ -56,7 +56,7 @@ describe("include migration ownership", () => {
     }
 
     expect(
-      classifyOtelOwnership([include(targetPath)], path.join(realConfigDir, "aurotrone.json")),
+      classifyOtelOwnership([include(targetPath)], path.join(realConfigDir, "max.json")),
     ).toEqual(
       external
         ? { kind: "manual", targetPaths: [targetPath] }

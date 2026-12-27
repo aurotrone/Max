@@ -1,6 +1,6 @@
 /// <reference lib="es2024.collection" />
 
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { resolveSessionDisplayKind } from "../session-display.ts";
 import { sessionActorGroupId } from "./catalog-project-grouping.ts";

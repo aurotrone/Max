@@ -45,10 +45,10 @@ import { createSystemPackageOwnershipInspection } from "../../infra/update-syste
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  AUROTRONE_STATE_SCHEMA_VERSION,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  type AurotroneSchemaVersions,
-} from "../../state/aurotrone-schema-versions.js";
+  MAX_STATE_SCHEMA_VERSION,
+  MAX_AGENT_SCHEMA_VERSION,
+  type MaxSchemaVersions,
+} from "../../state/max-schema-versions.js";
 import { resolveGitReleaseCheckout, retireStandaloneGitWrapper } from "../../update/git-wrapper.js";
 import {
   ensureGitCheckout,
@@ -190,7 +190,7 @@ export async function inspectGitDryRunTargetSchemaVersions(params: {
   releaseTag?: string;
 }): Promise<{
   version?: string;
-  schemaVersions?: AurotroneSchemaVersions;
+  schemaVersions?: MaxSchemaVersions;
   nodeEngine?: string | null;
   metadataUnreadable?: string;
   failureCode?: "target-git-cache-stale";
@@ -359,8 +359,8 @@ export async function updateGitInstall(params: {
           params.devTarget?.mode === "detached" &&
           params.devTarget.cursor &&
           target.schemaVersions &&
-          (target.schemaVersions.state > AUROTRONE_STATE_SCHEMA_VERSION ||
-            target.schemaVersions.agent > AUROTRONE_AGENT_SCHEMA_VERSION)
+          (target.schemaVersions.state > MAX_STATE_SCHEMA_VERSION ||
+            target.schemaVersions.agent > MAX_AGENT_SCHEMA_VERSION)
         ) {
           throw new UpdatePreMutationError(
             "requires-release-trial",
@@ -403,7 +403,7 @@ export async function updateGitInstall(params: {
       defaultRuntime.error(`Warning: ${warning}`);
       steps.push({
         name: "git-release-cli",
-        command: "point `aurotrone` on PATH at the release launcher",
+        command: "point `max` on PATH at the release launcher",
         cwd: checkoutRoot,
         durationMs: 0,
         exitCode: 0,
@@ -467,7 +467,7 @@ export async function exposeGlobalPackageThroughRelease(
   const stage = `${packageRoot}.release-${process.pid}`;
   const backup = path.join(
     path.dirname(packageRoot),
-    `.aurotrone.package-backup-${process.pid}-${Date.now()}`,
+    `.max.package-backup-${process.pid}-${Date.now()}`,
   );
   let moved = false;
   try {
@@ -475,10 +475,10 @@ export async function exposeGlobalPackageThroughRelease(
       await fs.mkdir(path.join(stage, "dist"), { recursive: true });
       await fs.writeFile(
         path.join(stage, "package.json"),
-        `${JSON.stringify({ name: "aurotrone", private: true, type: "module", bin: { aurotrone: "aurotrone.mjs" } })}\n`,
+        `${JSON.stringify({ name: "max", private: true, type: "module", bin: { max: "max.mjs" } })}\n`,
       );
       await fs.writeFile(path.join(stage, "dist", "index.js"), contents);
-      await fs.writeFile(path.join(stage, "aurotrone.mjs"), contents, { mode: 0o755 });
+      await fs.writeFile(path.join(stage, "max.mjs"), contents, { mode: 0o755 });
       await fs.rename(packageRoot, backup);
       moved = true;
       await fs.rename(stage, packageRoot);
@@ -486,7 +486,7 @@ export async function exposeGlobalPackageThroughRelease(
       await fs.unlink(backup).catch(() => {});
     } else {
       await fs.writeFile(stage, contents, { mode: 0o755 });
-      await fs.rename(stage, path.join(packageRoot, "aurotrone.mjs"));
+      await fs.rename(stage, path.join(packageRoot, "max.mjs"));
     }
     return undefined;
   } catch (error) {
@@ -494,6 +494,6 @@ export async function exposeGlobalPackageThroughRelease(
       await fs.rename(backup, packageRoot).catch(() => {});
     }
     await fs.rm(stage, { recursive: true, force: true }).catch(() => {});
-    return `${packageRoot} could not start ${launcher} (${String(error)}); \`aurotrone\` on PATH still starts the previous build.`;
+    return `${packageRoot} could not start ${launcher} (${String(error)}); \`max\` on PATH still starts the previous build.`;
   }
 }

@@ -1,8 +1,8 @@
-import type { DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { DecisionProviderContextV2 } from "max/plugin-sdk/decisions";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 
-vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("max/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: () => ({ revision: 1 }),
 }));
 

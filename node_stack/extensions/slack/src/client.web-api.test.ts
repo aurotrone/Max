@@ -1,5 +1,5 @@
 import { WebClient, type WebClientOptions } from "@slack/web-api";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { withServer } from "max/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createSlackLookupClient,
@@ -19,8 +19,8 @@ beforeEach(() => {
     "http_proxy",
     "NO_PROXY",
     "no_proxy",
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_PROXY_CA_FILE",
+    "MAX_PROXY_ACTIVE",
+    "MAX_PROXY_CA_FILE",
   ]) {
     vi.stubEnv(key, undefined);
   }

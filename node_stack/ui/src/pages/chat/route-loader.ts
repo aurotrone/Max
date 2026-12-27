@@ -1,5 +1,5 @@
-import type { RouteLoaderOptions, RouteLocation, RouteMatch } from "@aurotrone/uirouter";
-import { notFound } from "@aurotrone/uirouter";
+import type { RouteLoaderOptions, RouteLocation, RouteMatch } from "@max/uirouter";
+import { notFound } from "@max/uirouter";
 import { INTERNAL_SESSION_PATH_PARAM } from "../../app-route-paths.ts";
 import { pathForSession } from "../../app-session-path-builder.ts";
 import { sessionRefFromPath, type SessionPathTarget } from "../../app-session-route-paths.ts";

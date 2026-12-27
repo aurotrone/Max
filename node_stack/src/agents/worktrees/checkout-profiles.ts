@@ -1,8 +1,8 @@
-import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
+import { containsAsciiControlCharacter } from "@max/normalization-core/string-normalization";
 import type { WorktreeFilesystemOptions } from "./filesystem-backend.types.js";
 import { requireGit, requireGitBuffer } from "./git.js";
 
-const PROFILE_DIRECTORY = ".aurotrone/worktree-profiles";
+const PROFILE_DIRECTORY = ".max/worktree-profiles";
 const PROFILE_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const PROFILE_MAX_BYTES = 64 * 1024;
 

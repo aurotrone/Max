@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 
 export function buildSummaryCheckpointPrompt(sections: {
   introduction: string;

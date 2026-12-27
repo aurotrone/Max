@@ -3,7 +3,7 @@ import {
   flatMapRetainedOperation,
   mapRetainedOperation,
   type RetainedOperation,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { SqliteSnapshotCleanupError } from "./sqlite-lifecycle-errors.js";
 import { retainSnapshotWork } from "./sqlite-readonly-location-cleanup.js";
@@ -35,7 +35,7 @@ type SnapshotLifecycle = {
 };
 
 const snapshotFlights = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteSnapshotFlights"),
+  Symbol.for("max.sqliteSnapshotFlights"),
   () => ({
     unscoped: new Map<string, SnapshotFlight>(),
     scoped: new WeakMap<object, Map<string, SnapshotFlight>>(),

@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
 import { captureRequesterOrigin } from "../../agents/requester-origin.js";
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { buildPersistedUserTurnMessage } from "../../sessions/user-turn-transcript.message.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import {
   stageSessionPendingInput,
@@ -19,7 +19,7 @@ afterEach(async () => {
     receipt.finish("interrupted", "failed");
     await receipt.settled?.();
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 });
 
 it("preserves pre-normalization requester hashes without reviving unfinished input", async () => {
@@ -54,8 +54,8 @@ it("preserves pre-normalization requester hashes without reviving unfinished inp
     };
     const first = await stage({
       ...message,
-      __aurotrone: {
-        ...message["__aurotrone"],
+      __max: {
+        ...message["__max"],
         requesterOrigin: {
           ...origin,
           messageProvider: undefined,
@@ -80,15 +80,15 @@ it("preserves pre-normalization requester hashes without reviving unfinished inp
     first.finish("interrupted", "failed");
     await first.settled?.();
     rotateAgentEventLifecycleGeneration();
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await expect(stage({ ...message, content: "Changed worker result" })).rejects.toThrow(
       /conflicts with the accepted input/,
     );
     await expect(
       stage({
         ...message,
-        __aurotrone: {
-          ...message["__aurotrone"],
+        __max: {
+          ...message["__max"],
           requesterOrigin: { ...origin, operatorProfileId: "different-requester" },
         },
       }),

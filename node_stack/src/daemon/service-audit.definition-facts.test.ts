@@ -63,21 +63,21 @@ async function auditGatewayServiceConfig(
 ) {
   const env = {
     ...options.env,
-    AUROTRONE_STATE_DIR: options.env.AUROTRONE_STATE_DIR ?? runtimePinStateDir,
+    MAX_STATE_DIR: options.env.MAX_STATE_DIR ?? runtimePinStateDir,
   };
   await seedCompletedRuntimePinMigration(env);
   return inspectGatewayServiceConfig({ platform: "linux", ...options, env });
 }
 
 const staleServiceEnvironment = {
-  AUROTRONE_SERVICE_MARKER: "aurotrone",
-  AUROTRONE_SERVICE_KIND: "gateway",
-  AUROTRONE_SERVICE_VERSION: "2026.7.1-2",
+  MAX_SERVICE_MARKER: "max",
+  MAX_SERVICE_KIND: "gateway",
+  MAX_SERVICE_VERSION: "2026.7.1-2",
 };
 
 const drift = (kind: string, key: string, fields = {}) =>
   expect.objectContaining({ kind, key, ...fields });
-const programArguments = ["/usr/bin/node", "/opt/aurotrone/index.js", "gateway"];
+const programArguments = ["/usr/bin/node", "/opt/max/index.js", "gateway"];
 const plistValue = (xml: string, key: string, tag: string, value: string | number | undefined) =>
   xml.replace(
     new RegExp(`<key>${key}</key>\\s*<${tag}>[^<]*</${tag}>`, "u"),
@@ -85,14 +85,14 @@ const plistValue = (xml: string, key: string, tag: string, value: string | numbe
   );
 function launchdFixture() {
   const home = dirs.make("definition-facts-launchd-");
-  const env = { HOME: home, AUROTRONE_STATE_DIR: path.join(home, "state") };
+  const env = { HOME: home, MAX_STATE_DIR: path.join(home, "state") };
   const { stdoutPath } = resolveGatewaySupervisorLogPaths(env);
   return {
     env,
     sourcePath: resolveLaunchAgentPlistPath(env),
     plist: {
-      label: "ai.aurotrone.gateway",
-      comment: "Aurotrone Gateway",
+      label: "ai.max.gateway",
+      comment: "Max Gateway",
       stdoutPath,
       stderrPath: stdoutPath,
     },
@@ -105,7 +105,7 @@ async function systemdFixture(
   environment: Record<string, string> = {},
 ) {
   const home = dirs.make("definition-facts-systemd-");
-  const sourcePath = path.join(home, ".config/systemd/user/aurotrone-gateway.service");
+  const sourcePath = path.join(home, ".config/systemd/user/max-gateway.service");
   const command = {
     programArguments,
     environment: {
@@ -169,7 +169,7 @@ it.each(["drop-in-dependency", "description"])(
     const fixture = await systemdFixture(
       (unit) =>
         description
-          ? unit.replace("Description=Aurotrone Gateway", "Description=operator-secret")
+          ? unit.replace("Description=Max Gateway", "Description=operator-secret")
           : unit,
       kind === "drop-in-dependency"
         ? "[Unit]\nAfter=network-online.target operator-secret\n"
@@ -314,13 +314,13 @@ it.each([
       programArguments: wrapped
         ? [
             "/bin/sh",
-            resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway"),
-            resolveLaunchAgentEnvFilePath(env, "ai.aurotrone.gateway"),
+            resolveLaunchAgentEnvWrapperPath(env, "ai.max.gateway"),
+            resolveLaunchAgentEnvFilePath(env, "ai.max.gateway"),
             ...command.programArguments,
           ]
         : command.programArguments,
       ...(customized === "WorkingDirectory" ? { workingDirectory: "/operator/workspace" } : {}),
-      comment: customized === "Comment" ? "Operator service" : "Aurotrone Gateway",
+      comment: customized === "Comment" ? "Operator service" : "Max Gateway",
     });
     original = plistValue(original, "ExitTimeOut", "integer", seconds);
     original = plistValue(original, "ThrottleInterval", "integer", throttle ?? 10);
@@ -381,9 +381,9 @@ it.each([
 
 it("preserves custom Scheduled Task retry policy despite stale service metadata", async () => {
   const home = dirs.make("definition-facts-task-");
-  const env = { USERPROFILE: home, AUROTRONE_STATE_DIR: home, USERNAME: "fixture" };
+  const env = { USERPROFILE: home, MAX_STATE_DIR: home, USERNAME: "fixture" };
   const command = {
-    programArguments: ["node", "C:\\aurotrone\\index.js", "gateway"],
+    programArguments: ["node", "C:\\max\\index.js", "gateway"],
     environment: staleServiceEnvironment,
   };
   const xml = buildScheduledTaskXml({
@@ -403,7 +403,7 @@ it("preserves custom Scheduled Task retry policy despite stale service metadata"
   expect(native.task).toHaveBeenCalledExactlyOnceWith([
     "/Query",
     "/TN",
-    "Aurotrone Gateway",
+    "Max Gateway",
     "/XML",
   ]);
 });
@@ -412,7 +412,7 @@ it("reports failed native task inspection independently from legacy issues", asy
   native.task.mockResolvedValue({ code: 1, stdout: "", stderr: "operator-secret" });
   const result = await auditGatewayServiceConfig({
     env: { USERPROFILE: dirs.make("definition-facts-task-unavailable-") },
-    command: { programArguments: ["node", "C:\\aurotrone\\index.js", "gateway"] },
+    command: { programArguments: ["node", "C:\\max\\index.js", "gateway"] },
     platform: "win32",
   });
   expect(result.issues).toEqual([]);
@@ -424,7 +424,7 @@ it("skips the task definition audit when only the Startup-folder login item exis
   native.taskExists.mockReturnValue(false);
   const result = await auditGatewayServiceConfig({
     env: { USERPROFILE: dirs.make("definition-facts-startup-only-") },
-    command: { programArguments: ["node", "C:\\aurotrone\\index.js", "gateway"] },
+    command: { programArguments: ["node", "C:\\max\\index.js", "gateway"] },
     platform: "win32",
   });
   expect(result.definitionDriftError).toBeUndefined();
@@ -493,9 +493,9 @@ it("accepts retained heap aliases, custom environment and owned environment rege
     ],
     environment: {
       ...fixture.command.environment,
-      AUROTRONE_SERVICE_MANAGED_ENV_KEYS: "MANAGED_SETTING",
+      MAX_SERVICE_MANAGED_ENV_KEYS: "MANAGED_SETTING",
       MANAGED_SETTING: "old",
-      AUROTRONE_GATEWAY_PORT: "1234",
+      MAX_GATEWAY_PORT: "1234",
     },
   };
   const result = await auditGatewayServiceConfig({
@@ -510,7 +510,7 @@ it("accepts retained heap aliases, custom environment and owned environment rege
         "--port",
         "4321",
       ],
-      environment: { ...fixture.command.environment, AUROTRONE_GATEWAY_PORT: "4321" },
+      environment: { ...fixture.command.environment, MAX_GATEWAY_PORT: "4321" },
     },
   });
   expect(result.definitionDrift).toBeUndefined();
@@ -524,7 +524,7 @@ it("allows the installer to replace a macOS Node runtime and retire the legacy C
   };
   const replacementEnvironment = { ...environment, PATH: "/new/node/bin:/usr/bin:/bin" };
   const command = {
-    programArguments: ["/old/node/bin/node", "/opt/aurotrone/index.js", "gateway"],
+    programArguments: ["/old/node/bin/node", "/opt/max/index.js", "gateway"],
     environment: { ...environment, NODE_EXTRA_CA_CERTS: "/etc/ssl/cert.pem" },
     sourcePath,
   };
@@ -537,7 +537,7 @@ it("allows the installer to replace a macOS Node runtime and retire the legacy C
     platform: "darwin",
     expectedServicePath: replacementEnvironment.PATH,
     expectedCommand: {
-      programArguments: ["/new/node/bin/node", "/opt/aurotrone/index.js", "gateway"],
+      programArguments: ["/new/node/bin/node", "/opt/max/index.js", "gateway"],
       environment: { ...replacementEnvironment, NODE_USE_SYSTEM_CA: "1" },
     },
   });
@@ -570,11 +570,11 @@ it.each([
     const findings: ServiceDefinitionDrift[] = [];
     auditGatewayInstallPreservation(
       {
-        programArguments: [executable ?? "/old/bin/node", "/opt/aurotrone/index.js", "gateway"],
+        programArguments: [executable ?? "/old/bin/node", "/opt/max/index.js", "gateway"],
         environment: { PATH: currentPath },
       },
       {
-        programArguments: ["/new/bin/node", "/opt/aurotrone/index.js", "gateway"],
+        programArguments: ["/new/bin/node", "/opt/max/index.js", "gateway"],
         environment: { PATH: nextPath },
       },
       "darwin",
@@ -609,7 +609,7 @@ it("bounds environment diffs and redacts nonnumeric timeout values", () => {
     programArguments,
     environment: {
       PATH: `/usr/bin:${"/long-directory".repeat(100)}\nforged diagnostic`,
-      AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS: "operator-secret",
+      MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS: "operator-secret",
     },
   };
   const findings: ServiceDefinitionDrift[] = [];
@@ -628,11 +628,11 @@ it("bounds environment diffs and redacts nonnumeric timeout values", () => {
 });
 
 it("reports a missing managed value when no drop-in supplies it", async () => {
-  const key = "AUROTRONE_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS";
+  const key = "MAX_TELEGRAM_SPOOLED_HANDLER_TIMEOUT_MS";
   const fixture = await systemdFixture();
   const managedDefinition = {
     ...fixture.command,
-    environment: { ...fixture.command.environment, AUROTRONE_SERVICE_MANAGED_ENV_KEYS: key },
+    environment: { ...fixture.command.environment, MAX_SERVICE_MANAGED_ENV_KEYS: key },
   };
   const result = await auditGatewayServiceConfig({
     ...fixture,
@@ -667,16 +667,16 @@ it.each(["legacy-wrapper", "malformed-args", "wrapper", "metadata"])(
           kind === "malformed-args"
             ? [
                 "/bin/sh",
-                resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway"),
+                resolveLaunchAgentEnvWrapperPath(env, "ai.max.gateway"),
                 command.programArguments[0]!,
                 ...command.programArguments,
               ]
             : command.programArguments,
-        comment: kind === "metadata" ? "operator-private" : "Aurotrone Gateway",
+        comment: kind === "metadata" ? "operator-private" : "Max Gateway",
       }),
     );
     if (kind !== "metadata") {
-      const wrapperPath = resolveLaunchAgentEnvWrapperPath(env, "ai.aurotrone.gateway");
+      const wrapperPath = resolveLaunchAgentEnvWrapperPath(env, "ai.max.gateway");
       await fs.mkdir(path.dirname(wrapperPath), { recursive: true });
       await fs.writeFile(
         wrapperPath,
@@ -697,7 +697,7 @@ it.each(["legacy-wrapper", "malformed-args", "wrapper", "metadata"])(
       expect(result.issues).toContainEqual(
         expect.objectContaining({
           code: "launchd-env-file-argument",
-          message: expect.stringContaining("aurotrone gateway install --force"),
+          message: expect.stringContaining("max gateway install --force"),
         }),
       );
       return;
@@ -729,23 +729,23 @@ it.each([
   const home = dirs.make("rewrite-task-preservation-");
   const env = {
     USERPROFILE: home,
-    AUROTRONE_STATE_DIR: home,
+    MAX_STATE_DIR: home,
     USERNAME: "fixture",
   };
   const environment: Record<string, string> = { ...staleServiceEnvironment };
   if (releasedWaiting) {
-    environment.AUROTRONE_SERVICE_VERSION = "2026.9.3";
+    environment.MAX_SERVICE_VERSION = "2026.9.3";
   }
   if (kind === "path") {
     environment.PATH = "C:\\operator-private";
   }
   const command = {
-    programArguments: ["node", "C:\\aurotrone\\index.js", "gateway"],
+    programArguments: ["node", "C:\\max\\index.js", "gateway"],
     environment,
   };
   const scriptPath = resolveTaskScriptPath(env);
   const hiddenPath = resolveTaskLauncherScriptPath(
-    { AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
+    { MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
     scriptPath,
   );
   const script =
@@ -754,7 +754,7 @@ it.each([
     (kind === "script" ? "echo operator-private\r\n" : "");
   const launcher =
     (releasedWaiting
-      ? `' Aurotrone Gateway (v2026.9.3)\r\nWScript.Quit CreateObject("WScript.Shell").Run("""${scriptPath.replaceAll('"', '""')}""", 0, True)\r\n`
+      ? `' Max Gateway (v2026.9.3)\r\nWScript.Quit CreateObject("WScript.Shell").Run("""${scriptPath.replaceAll('"', '""')}""", 0, True)\r\n`
       : buildHiddenLauncherScript({ scriptPath, taskSupervisor: true })) +
     (kind === "inactive-launcher" || kind === "released-waiting-custom"
       ? 'WScript.Echo "operator-private"\r\n'
@@ -767,7 +767,7 @@ it.each([
     code: 0,
     stderr: "",
     stdout: buildScheduledTaskXml({
-      taskDescription: kind === "metadata" ? "operator-private" : "Aurotrone Gateway",
+      taskDescription: kind === "metadata" ? "operator-private" : "Max Gateway",
       taskUser: "fixture",
       interactive: true,
       launchPath:
@@ -780,7 +780,7 @@ it.each([
     platform: "win32",
     expectedCommand: {
       ...command,
-      environment: { ...environment, AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
+      environment: { ...environment, MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1" },
     },
   });
   if (["released-waiting", "missing-launcher", "inactive-launcher", "script"].includes(kind)) {

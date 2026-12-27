@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { getRepositoryIntegration } from "../../plugins/repository-integration-runtime.js";
 import type { WorkerProviderPreparedIntent } from "./preparation-identity.js";
 import {
@@ -58,7 +58,7 @@ export function isSupersededPresenceReserve(
 
 export type PreparedPoolPresenceOptions = {
   store: WorkerEnvironmentStore;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   prepareIntent: (
     profileId: string,
     options: {

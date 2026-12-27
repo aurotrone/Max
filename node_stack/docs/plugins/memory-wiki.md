@@ -14,7 +14,7 @@ the active memory plugin (`memory-core`, Honcho, and others), which keeps owning
 recall and indexing.
 
 ```bash
-aurotrone plugins enable memory-wiki
+max plugins enable memory-wiki
 ```
 
 Enablement applies to a running Gateway automatically. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
@@ -39,15 +39,15 @@ configuration validation rejects it with `unsafe-local`. See [Per-agent vaults](
 
 Bridge mode can index exported memory artifacts (`indexMemoryRoot`), daily notes
 (`indexDailyNotes`), and memory event logs (`followMemoryEvents`). It skips symlinked source
-paths. With `bridge.readMemoryArtifacts` on, `aurotrone wiki status`, `aurotrone wiki doctor`, and
-`aurotrone wiki bridge import` go through the running Gateway.
+paths. With `bridge.readMemoryArtifacts` on, `max wiki status`, `max wiki doctor`, and
+`max wiki bridge import` go through the running Gateway.
 
-If bridge mode reports zero exported artifacts, run `aurotrone wiki doctor`, then confirm that the
+If bridge mode reports zero exported artifacts, run `max wiki doctor`, then confirm that the
 active memory plugin supports public artifacts.
 
 Bridge and unsafe-local sources must be valid UTF-8. A source with malformed bytes fails to import,
 and its existing wiki page is kept. Back up the file, convert a copy to UTF-8 using its original
-encoding, then retry `aurotrone wiki bridge import` or `aurotrone wiki unsafe-local import`.
+encoding, then retry `max wiki bridge import` or `max wiki unsafe-local import`.
 
 ## Vault layout
 
@@ -64,7 +64,7 @@ encoding, then retry `aurotrone wiki bridge import` or `aurotrone wiki unsafe-lo
   reports/
   _attachments/
   _views/
-  .aurotrone-wiki/
+  .max-wiki/
 ```
 
 - `sources/`: imported raw material and bridge/unsafe-local-backed pages
@@ -78,7 +78,7 @@ Managed content stays inside generated blocks. Human note blocks are preserved a
 ## Open Knowledge Format imports
 
 ```bash
-aurotrone wiki okf import ./bundles/ga4
+max wiki okf import ./bundles/ga4
 ```
 
 This imports an unpacked Open Knowledge Format bundle into pages under `concepts/`.
@@ -89,7 +89,7 @@ This imports an unpacked Open Knowledge Format bundle into pages under `concepts
 - Internal OKF links become wiki links and `relationships` entries with `kind: okf-link`. Broken links, external links, and links in code are left unchanged.
 
 Keep handwritten notes in the page's `## Notes` slot, between
-`<!-- aurotrone:human:start -->` and `<!-- aurotrone:human:end -->`. Re-import preserves that block and
+`<!-- max:human:start -->` and `<!-- max:human:end -->`. Re-import preserves that block and
 can replace any text outside it. If a marker is missing, restore it before retrying the import.
 
 ## Structured claims and evidence
@@ -167,13 +167,13 @@ claims:
 
 Compile turns wiki pages into the snapshot used by search, prompt supplements, and dashboards. Source
 edits and vault restores take effect only after the next compile. With `ingest.autoCompile` on, changed
-imports trigger it; otherwise run `aurotrone wiki compile`. If you compile in a separate process after
+imports trigger it; otherwise run `max wiki compile`. If you compile in a separate process after
 rolling back a vault, also reload the plugin.
 
 Compile keeps existing indexes and dashboard notes when it cannot read their files, and reports the
 error. Fix the filesystem error and compile again.
 
-`aurotrone wiki chatgpt rollback` preserves pages you edited after the import in a recovery directory and
+`max wiki chatgpt rollback` preserves pages you edited after the import in a recovery directory and
 reports them. You can retry an interrupted rollback. It does not protect against power loss or programs
 that still hold a deleted page open.
 
@@ -193,7 +193,7 @@ With `render.createDashboards` enabled, compile maintains dashboards under `repo
 | `reports/provenance-coverage.md`    | evidence class coverage                            |
 | `reports/privacy-review.md`         | non-public privacy tiers needing review before use |
 
-To rebuild a missing dashboard, run `aurotrone wiki compile`. This does not restore notes or metadata from
+To rebuild a missing dashboard, run `max wiki compile`. This does not restore notes or metadata from
 the deleted file.
 
 Compile sets `pageType`, `id`, and `title` on each report, keeps a nonblank `status` or uses `active`, and
@@ -256,7 +256,7 @@ With Knowledge selected as the memory engine, **Browse Knowledge** and **Search 
 the wiki.
 
 Each dashboard shows at most the newest 2,500 cards. If the tab says the dashboards are rebuilding, reload it
-shortly. If it says a compile is required, run `aurotrone wiki compile`, then reload.
+shortly. If it says a compile is required, run `max wiki compile`, then reload.
 
 The UI uses the Gateway methods `wiki.overview`, `wiki.get`, and `wiki.importInsights`.
 
@@ -280,13 +280,13 @@ Put config under `plugins.entries.memory-wiki.config`:
           vaultMode: "isolated",
           vault: {
             scope: "global",
-            path: "~/.aurotrone/wiki/main",
+            path: "~/.max/wiki/main",
             renderMode: "obsidian",
           },
           obsidian: {
             enabled: true,
             useOfficialCli: true,
-            vaultName: "Aurotrone Wiki",
+            vaultName: "Max Wiki",
           },
           bridge: {
             enabled: false,
@@ -338,10 +338,10 @@ Put config under `plugins.entries.memory-wiki.config`:
 | `render.createBacklinks`                   | default `true`                                 | generate related blocks from saved data                                                    |
 | `render.createDashboards`                  | default `true`                                 | generate dashboard pages                                                                   |
 
-The state directory is `~/.aurotrone`, or `AUROTRONE_STATE_DIR` when set.
+The state directory is `~/.max`, or `MAX_STATE_DIR` when set.
 
 If your config still contains `ingest.maxConcurrentJobs`, `ingest.allowUrlIngest`,
-`render.preserveHumanBlocks`, or `obsidian.openAfterWrites`, run `aurotrone doctor --fix` to remove them. The
+`render.preserveHumanBlocks`, or `obsidian.openAfterWrites`, run `max doctor --fix` to remove them. The
 wiki's behavior does not change.
 
 ### Bridge page visibility in a shared vault
@@ -360,7 +360,7 @@ separate the whole wiki.
 ### Per-agent vaults
 
 Set `vault.scope` to `agent` to give every agent a separate wiki. `vault.path` becomes a parent directory, and
-Aurotrone appends the normalized agent id:
+Max appends the normalized agent id:
 
 ```json5
 {
@@ -371,7 +371,7 @@ Aurotrone appends the normalized agent id:
       authInheritance: { agentId: "support" },
     },
     entries: {
-      support: { workspace: "~/.aurotrone/workspace" },
+      support: { workspace: "~/.max/workspace" },
       marketing: {},
     },
   },
@@ -384,7 +384,7 @@ Aurotrone appends the normalized agent id:
           vaultMode: "bridge",
           vault: {
             scope: "agent",
-            path: "~/.aurotrone/wiki",
+            path: "~/.max/wiki",
           },
           bridge: {
             enabled: true,
@@ -397,7 +397,7 @@ Aurotrone appends the normalized agent id:
 }
 ```
 
-This resolves to `~/.aurotrone/wiki/support` and `~/.aurotrone/wiki/marketing`.
+This resolves to `~/.max/wiki/support` and `~/.max/wiki/marketing`.
 
 Agent tools, prompt digests, and wiki results in `memory_search` / `memory_get` use the active agent's vault.
 CLI calls use the configured default agent unless you pass `--agent <agentId>`. Gateway calls in a multi-agent
@@ -454,17 +454,17 @@ Builtin memory handles recall, and `memory-wiki` compiles entities, claims, dash
 ## CLI
 
 ```bash
-aurotrone wiki status
-aurotrone wiki doctor
-aurotrone wiki init
-aurotrone wiki ingest ./notes/alpha.md
-aurotrone wiki compile
-aurotrone wiki lint
-aurotrone wiki search "alpha"
-aurotrone wiki get entity.alpha
-aurotrone wiki apply synthesis "Alpha Summary" --body "..." --source-id source.alpha
-aurotrone wiki bridge import
-aurotrone wiki obsidian status
+max wiki status
+max wiki doctor
+max wiki init
+max wiki ingest ./notes/alpha.md
+max wiki compile
+max wiki lint
+max wiki search "alpha"
+max wiki get entity.alpha
+max wiki apply synthesis "Alpha Summary" --body "..." --source-id source.alpha
+max wiki bridge import
+max wiki obsidian status
 ```
 
 See [CLI: wiki](/cli/wiki) for the full command reference, including `wiki okf import`, `wiki apply metadata`,

@@ -1,5 +1,5 @@
 import MarkdownIt, { type MarkdownIt as MarkdownItParser } from "markdown-it";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   isCollection,
   isMap,

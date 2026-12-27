@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveConfigWidePluginMetadataSnapshot as resolveMetadata } from "../config/io.plugin-metadata.js";
 import type { ConfigReplaceInput } from "../config/mutate.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { setGatewayPluginMetadataSnapshot as setMetadata } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot as currentMetadata } from "./current-plugin-metadata-state.js";
@@ -55,18 +55,18 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   cleanupTrackedTempDirs(roots);
   vi.unstubAllEnvs();
 });
 
 function isolateWorkspace(root: string, configPath?: string) {
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   if (configPath) {
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
   }
 }
 
@@ -78,13 +78,13 @@ function workspace(
   const pluginRoot = options.installed
     ? resolvePluginInstallDir(name, path.join(root, "state", "extensions"))
     : path.join(root, "plugin");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const fixture = coldFixture(pluginRoot, name, options);
   isolateWorkspace(root, configPath);
   return { root, pluginRoot, configPath, fixture };
 }
 
-function pluginConfig(pluginRoot: string, pluginId: string, enabled: boolean): AurotroneConfig {
+function pluginConfig(pluginRoot: string, pluginId: string, enabled: boolean): MaxConfig {
   return { plugins: { load: { paths: [pluginRoot] }, entries: { [pluginId]: { enabled } } } };
 }
 
@@ -93,17 +93,17 @@ const pathInstall = (pluginRoot: string) => ({
   sourcePath: pluginRoot,
   installPath: pluginRoot,
 });
-const inventory = async (config: AurotroneConfig) => (await listManagedPlugins({ config })).plugins;
+const inventory = async (config: MaxConfig) => (await listManagedPlugins({ config })).plugins;
 const listedPlugin = (id: string, fields = {}) => expect.objectContaining({ id, ...fields });
 
 async function persistIndex(
-  config: AurotroneConfig,
+  config: MaxConfig,
   installRecords: NonNullable<Parameters<typeof loadIndex>[0]>["installRecords"],
 ) {
   await writeIndex(loadIndex({ config, env: process.env, installRecords }));
 }
 
-async function useRealConfigFile(configPath: string, config: AurotroneConfig) {
+async function useRealConfigFile(configPath: string, config: MaxConfig) {
   const raw = JSON.stringify(config);
   fs.writeFileSync(configPath, raw);
   const actual = await vi.importActual<typeof import("../config/config.js")>("../config/config.js");
@@ -112,7 +112,7 @@ async function useRealConfigFile(configPath: string, config: AurotroneConfig) {
   return { raw, actual };
 }
 
-function publishMetadata(config: AurotroneConfig) {
+function publishMetadata(config: MaxConfig) {
   const boot = resolveMetadata({
     config,
     env: process.env,
@@ -145,7 +145,7 @@ function coldFixture(
 
 function mockConfigFile(
   configPath: string,
-  initial: AurotroneConfig,
+  initial: MaxConfig,
   options: { error?: Error; receipt?: boolean } = {},
 ) {
   let current = initial;
@@ -183,12 +183,12 @@ it("refreshes foreign install facts and requires live authority before publishin
   } = workspace("external-candidate", { capabilities: true });
   const loadPath = path.join(root, "configured-plugins");
   mkdirSafeDir(loadPath);
-  const config: AurotroneConfig = { plugins: { load: { paths: [loadPath] } } };
+  const config: MaxConfig = { plugins: { load: { paths: [loadPath] } } };
   await writeIndex(loadIndex({ config, env: process.env, candidates: [], installRecords: {} }));
   const boot = publishMetadata(config);
   expect(await inventory(config)).not.toContainEqual(listedPlugin(id));
 
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE config_machine_state SET value_json = json_set(value_json, '$.index.installRecords', json(?)) WHERE state_key = 'plugins.installedIndex'",
     ).run(JSON.stringify({ [id]: pathInstall(pluginRoot) }));
@@ -240,12 +240,12 @@ it("removes an npm-pack plugin from management inventory without replacing Gatew
     configPath,
     fixture: { pluginId: id },
   } = workspace("tgz-visible", { installed: true, capabilities: true });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { entries: { [id]: { enabled: true } } },
   };
   const installRecord = {
     source: "npm",
-    spec: "@example/aurotrone-cold-control-plane@1.0.0",
+    spec: "@example/max-cold-control-plane@1.0.0",
     sourcePath: path.join(root, `${id}.tgz`),
     installPath: pluginRoot,
     artifactKind: "npm-pack",
@@ -274,10 +274,10 @@ it("toggles a listed secondary-workspace plugin without a system owner", async (
   const root = makeTrackedTempDir("managed-workspace-inventory", roots);
   const mainWorkspace = path.join(root, "main");
   const secondaryWorkspace = path.join(root, "secondary");
-  const pluginRoot = path.join(secondaryWorkspace, ".aurotrone", "extensions", "workspace-memory");
+  const pluginRoot = path.join(secondaryWorkspace, ".max", "extensions", "workspace-memory");
   const { pluginId: id } = coldFixture(pluginRoot, "workspace-memory", { kind: "memory" });
   isolateWorkspace(root);
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: {
@@ -287,7 +287,7 @@ it("toggles a listed secondary-workspace plugin without a system owner", async (
     },
     plugins: { entries: { [id]: { enabled: false } } },
   };
-  const currentConfig = mockConfigFile(path.join(root, "aurotrone.json"), config);
+  const currentConfig = mockConfigFile(path.join(root, "max.json"), config);
   const boot = publishMetadata(config);
   expect(await inventory(config)).toContainEqual(
     listedPlugin(id, { installed: true, enabled: false }),
@@ -323,9 +323,9 @@ it.each([true, false])("keeps config bytes for repeated enabled=%s requests", as
 it("preserves env references across management capability consent", async () => {
   const { pluginRoot, configPath, fixture } = workspace("consent-env");
   fs.writeFileSync(fixture.runtimeSource, 'module.exports = { id: "consent-env", register() {} };');
-  vi.stubEnv("AUROTRONE_TEST_CONSENT_PREFIX", "before-consent");
-  const config: AurotroneConfig = {
-    messages: { responsePrefix: "${AUROTRONE_TEST_CONSENT_PREFIX}" },
+  vi.stubEnv("MAX_TEST_CONSENT_PREFIX", "before-consent");
+  const config: MaxConfig = {
+    messages: { responsePrefix: "${MAX_TEST_CONSENT_PREFIX}" },
     ...pluginConfig(pluginRoot, fixture.pluginId, false),
   };
   const { raw, actual } = await useRealConfigFile(configPath, config);
@@ -338,7 +338,7 @@ it("preserves env references across management capability consent", async () => 
     onCapabilityConsent: async (review) => {
       consentCalls += 1;
       await Promise.resolve();
-      vi.stubEnv("AUROTRONE_TEST_CONSENT_PREFIX", "after-consent");
+      vi.stubEnv("MAX_TEST_CONSENT_PREFIX", "after-consent");
       expect(fs.readFileSync(configPath, "utf8")).toBe(raw);
       return { reviewToken: review.reviewToken };
     },
@@ -346,7 +346,7 @@ it("preserves env references across management capability consent", async () => 
   expect(consentCalls).toBe(1);
   expect(result.status).toBe("committed");
   expect(JSON.parse(fs.readFileSync(configPath, "utf8"))).toMatchObject({
-    messages: { responsePrefix: "${AUROTRONE_TEST_CONSENT_PREFIX}" },
+    messages: { responsePrefix: "${MAX_TEST_CONSENT_PREFIX}" },
     plugins: { entries: { [fixture.pluginId]: { enabled: true } } },
   });
   const fresh = await actual.readConfigFileSnapshot();
@@ -361,9 +361,9 @@ it.each(["config-write", "none"] as const)(
   async (failure) => {
     const root = makeTrackedTempDir("managed-install-inventory", roots);
     const stateDir = path.join(root, "state");
-    const configPath = path.join(stateDir, "aurotrone.json");
+    const configPath = path.join(stateDir, "max.json");
     isolateWorkspace(root);
-    const config: AurotroneConfig = {};
+    const config: MaxConfig = {};
     await writeIndex(loadIndex({ config, candidates: [], installRecords: {} }));
     const boot = resolveMetadata({ config, allowCurrent: false });
     setMetadata(boot, { config });

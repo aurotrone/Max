@@ -60,13 +60,13 @@ function role(command) {
   if (args.some((arg) => /^npm(?:\s|$)/u.test(arg))) {
     return "npm";
   }
-  if (args.includes("doctor") || args[0]?.startsWith("aurotrone-doctor")) {
+  if (args.includes("doctor") || args[0]?.startsWith("max-doctor")) {
     return "doctor";
   }
-  if (args.includes("gateway") || args[0]?.startsWith("aurotrone-gateway")) {
+  if (args.includes("gateway") || args[0]?.startsWith("max-gateway")) {
     return "gateway";
   }
-  if (args.includes("update") || args[0]?.startsWith("aurotrone-update")) {
+  if (args.includes("update") || args[0]?.startsWith("max-update")) {
     return "updater";
   }
   return "child";
@@ -99,7 +99,7 @@ async function copyFiles(pid) {
       filesComplete = false;
       continue;
     }
-    if (!/\/aurotrone-update-canary-[^/]+\/\.plugin-copy-[^/]+(?:\/|$)/u.test(target)) {
+    if (!/\/max-update-canary-[^/]+\/\.plugin-copy-[^/]+(?:\/|$)/u.test(target)) {
       continue;
     }
     copying = true;

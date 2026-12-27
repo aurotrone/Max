@@ -1,19 +1,19 @@
 {
-  "name": "@aurotrone/tencent-provider",
+  "name": "@max/tencent-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone Tencent Cloud provider plugin (TokenHub + Token Plan)",
+  "description": "Max Tencent Cloud provider plugin (TokenHub + Token Plan)",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "setupEntry": "./setup-api.ts",
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/tencent-provider",
-      "npmSpec": "@aurotrone/tencent-provider",
+      "aurohubSpec": "aurohub:@max/tencent-provider",
+      "npmSpec": "@max/tencent-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.9"
     },
@@ -21,7 +21,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {
@@ -31,6 +31,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   }
 }

@@ -4,37 +4,37 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
 
 dump_debug_logs() {
   local status="$1"
   echo "release plugin marketplace failed with exit code $status" >&2
-  aurotrone_e2e_dump_logs \
-    /tmp/aurotrone-release-plugin-marketplace-install.log \
-    /tmp/aurotrone-release-plugin-marketplace-onboard.log \
-    /tmp/aurotrone-release-plugin-marketplace-list.json \
-    /tmp/aurotrone-release-plugin-marketplace-install-plugin.log \
-    /tmp/aurotrone-release-plugin-marketplace-cli-v1.log \
-    /tmp/aurotrone-release-plugin-marketplace-update-dry-run.log \
-    /tmp/aurotrone-release-plugin-marketplace-cli-after-dry-run.log \
-    /tmp/aurotrone-release-plugin-marketplace-update.log \
-    /tmp/aurotrone-release-plugin-marketplace-cli-v2.log \
-    /tmp/aurotrone-release-plugin-marketplace-uninstall.log \
-    /tmp/aurotrone-release-plugin-marketplace-cli-after-uninstall.log
+  max_e2e_dump_logs \
+    /tmp/max-release-plugin-marketplace-install.log \
+    /tmp/max-release-plugin-marketplace-onboard.log \
+    /tmp/max-release-plugin-marketplace-list.json \
+    /tmp/max-release-plugin-marketplace-install-plugin.log \
+    /tmp/max-release-plugin-marketplace-cli-v1.log \
+    /tmp/max-release-plugin-marketplace-update-dry-run.log \
+    /tmp/max-release-plugin-marketplace-cli-after-dry-run.log \
+    /tmp/max-release-plugin-marketplace-update.log \
+    /tmp/max-release-plugin-marketplace-cli-v2.log \
+    /tmp/max-release-plugin-marketplace-uninstall.log \
+    /tmp/max-release-plugin-marketplace-cli-after-uninstall.log
 }
-aurotrone_e2e_enable_failure_diagnostics
+max_e2e_enable_failure_diagnostics
 
-aurotrone_e2e_install_package /tmp/aurotrone-release-plugin-marketplace-install.log
-command -v aurotrone >/dev/null
-aurotrone_e2e_enable_aurotrone_cli_timeout
+max_e2e_install_package /tmp/max-release-plugin-marketplace-install.log
+command -v max >/dev/null
+max_e2e_enable_max_cli_timeout
 
-aurotrone_release_onboard "" aurotrone >/tmp/aurotrone-release-plugin-marketplace-onboard.log 2>&1
+max_release_onboard "" max >/tmp/max-release-plugin-marketplace-onboard.log 2>&1
 
 marketplace_root="$HOME/.claude/plugins/marketplaces/release-fixture-marketplace"
 marketplace_assertions="scripts/e2e/lib/release-plugin-marketplace/lifecycle-assertions.mjs"
-install_path_file="/tmp/aurotrone-release-plugin-marketplace-install-path.txt"
+install_path_file="/tmp/max-release-plugin-marketplace-install-path.txt"
 mkdir -p "$HOME/.claude/plugins" "$marketplace_root/.claude-plugin"
 node scripts/e2e/lib/release-scenarios/write-cli-plugin.mjs \
   "$marketplace_root/plugins/release-marketplace-plugin" \
@@ -58,10 +58,10 @@ node scripts/e2e/lib/release-scenarios/write-marketplace.mjs \
   release-marketplace-plugin \
   release-marketplace-other
 
-aurotrone plugins marketplace list release-fixtures --json >/tmp/aurotrone-release-plugin-marketplace-list.json
-node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/aurotrone-release-plugin-marketplace-list.json release-marketplace-plugin
+max plugins marketplace list release-fixtures --json >/tmp/max-release-plugin-marketplace-list.json
+node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/max-release-plugin-marketplace-list.json release-marketplace-plugin
 
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install release-marketplace-plugin@release-fixtures --force >/tmp/aurotrone-release-plugin-marketplace-install-plugin.log 2>&1
+max_e2e_fixture_plugin_command max -- plugins install release-marketplace-plugin@release-fixtures --force >/tmp/max-release-plugin-marketplace-install-plugin.log 2>&1
 node "$marketplace_assertions" \
   assert-marketplace-state \
   release-marketplace-plugin \
@@ -69,8 +69,8 @@ node "$marketplace_assertions" \
   release-fixtures \
   release-marketplace-plugin \
   "$install_path_file"
-aurotrone release-market ping >/tmp/aurotrone-release-plugin-marketplace-cli-v1.log 2>&1
-node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/aurotrone-release-plugin-marketplace-cli-v1.log "release-marketplace-plugin:v1"
+max release-market ping >/tmp/max-release-plugin-marketplace-cli-v1.log 2>&1
+node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/max-release-plugin-marketplace-cli-v1.log "release-marketplace-plugin:v1"
 
 node scripts/e2e/lib/release-scenarios/write-cli-plugin.mjs \
   "$marketplace_root/plugins/release-marketplace-plugin" \
@@ -80,10 +80,10 @@ node scripts/e2e/lib/release-scenarios/write-cli-plugin.mjs \
   "Release Marketplace Plugin" \
   release-market \
   "release-marketplace-plugin:v2"
-aurotrone plugins update release-marketplace-plugin --dry-run >/tmp/aurotrone-release-plugin-marketplace-update-dry-run.log 2>&1
+max plugins update release-marketplace-plugin --dry-run >/tmp/max-release-plugin-marketplace-update-dry-run.log 2>&1
 node "$marketplace_assertions" \
   assert-update-log \
-  /tmp/aurotrone-release-plugin-marketplace-update-dry-run.log \
+  /tmp/max-release-plugin-marketplace-update-dry-run.log \
   "Would update release-marketplace-plugin: 0.0.1 -> 0.0.2."
 node "$marketplace_assertions" \
   assert-marketplace-state \
@@ -92,12 +92,12 @@ node "$marketplace_assertions" \
   release-fixtures \
   release-marketplace-plugin \
   "$install_path_file"
-aurotrone release-market ping >/tmp/aurotrone-release-plugin-marketplace-cli-after-dry-run.log 2>&1
-node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/aurotrone-release-plugin-marketplace-cli-after-dry-run.log "release-marketplace-plugin:v1"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins update release-marketplace-plugin >/tmp/aurotrone-release-plugin-marketplace-update.log 2>&1
+max release-market ping >/tmp/max-release-plugin-marketplace-cli-after-dry-run.log 2>&1
+node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/max-release-plugin-marketplace-cli-after-dry-run.log "release-marketplace-plugin:v1"
+max_e2e_fixture_plugin_command max -- plugins update release-marketplace-plugin >/tmp/max-release-plugin-marketplace-update.log 2>&1
 node "$marketplace_assertions" \
   assert-update-log \
-  /tmp/aurotrone-release-plugin-marketplace-update.log \
+  /tmp/max-release-plugin-marketplace-update.log \
   "Updated release-marketplace-plugin: 0.0.1 -> 0.0.2."
 node "$marketplace_assertions" \
   assert-marketplace-state \
@@ -106,8 +106,8 @@ node "$marketplace_assertions" \
   release-fixtures \
   release-marketplace-plugin \
   "$install_path_file"
-aurotrone release-market ping >/tmp/aurotrone-release-plugin-marketplace-cli-v2.log 2>&1
-node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/aurotrone-release-plugin-marketplace-cli-v2.log "release-marketplace-plugin:v2"
+max release-market ping >/tmp/max-release-plugin-marketplace-cli-v2.log 2>&1
+node scripts/e2e/lib/release-scenarios/assertions.mjs assert-file-contains /tmp/max-release-plugin-marketplace-cli-v2.log "release-marketplace-plugin:v2"
 
 sentinel_plugin_id="release-marketplace-other"
 sentinel_path="$marketplace_root/plugins/$sentinel_plugin_id"
@@ -117,12 +117,12 @@ node "$marketplace_assertions" \
   "$sentinel_plugin_id" \
   "$sentinel_path" \
   "$install_path_file"
-aurotrone plugins uninstall release-marketplace-plugin --force >/tmp/aurotrone-release-plugin-marketplace-uninstall.log 2>&1
+max plugins uninstall release-marketplace-plugin --force >/tmp/max-release-plugin-marketplace-uninstall.log 2>&1
 node "$marketplace_assertions" \
   assert-update-log \
-  /tmp/aurotrone-release-plugin-marketplace-uninstall.log \
+  /tmp/max-release-plugin-marketplace-uninstall.log \
   "Removed: plugin settings, install record, allowlist entry, denylist entry, load path, directory."
-if aurotrone release-market ping >/tmp/aurotrone-release-plugin-marketplace-cli-after-uninstall.log 2>&1; then
+if max release-market ping >/tmp/max-release-plugin-marketplace-cli-after-uninstall.log 2>&1; then
   echo "release-market CLI should be gone after uninstall" >&2
   exit 1
 fi

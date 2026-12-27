@@ -1,13 +1,13 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { once } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   signalProcessTree,
   spawnTerminalPty,
   type TerminalPtyHandle,
-} from "aurotrone/plugin-sdk/process-runtime";
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/process-runtime";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 
 const SANDBOX_CHILD_TERM_GRACE_MS = 1_000;
 const SANDBOX_CHILD_REAP_TIMEOUT_MS = 4_500;
@@ -67,7 +67,7 @@ export async function spawnSandboxChild(params: SandboxChildStartParams): Promis
     });
   if (!command) {
     await finalize("failed", null).catch(params.onFinalizeError);
-    throw new Error("Aurotrone sandbox exec spec did not provide a command.");
+    throw new Error("Max sandbox exec spec did not provide a command.");
   }
   let child: ChildProcessWithoutNullStreams | undefined;
   let pty: TerminalPtyHandle | undefined;

@@ -1,7 +1,7 @@
 import {
   asOptionalObjectRecord as readObjectRecord,
   asOptionalRecord as readRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   isSilentAssistantTranscriptMessage,
   parseAssistantTextSignature,
@@ -51,7 +51,7 @@ export function projectAssistantCommentaryFallbacks(
   ) {
     return { fallbacks: [], message };
   }
-  const transcriptMeta = readRecord(entry["__aurotrone"]);
+  const transcriptMeta = readRecord(entry["__max"]);
   const commentaryBlocks = new Set<unknown>(readAssistantTextBlocksForPhase(entry, "commentary"));
   const transcriptId =
     typeof transcriptMeta?.id === "string"
@@ -146,13 +146,13 @@ export function projectAssistantCommentaryFallbacks(
           role: "assistant",
           content,
           ...(typeof entry.timestamp === "number" ? { timestamp: entry.timestamp } : {}),
-          aurotroneStreamFallback: {
+          maxStreamFallback: {
             replacementText: projected.text,
             source: "segment",
             itemId,
             ...(endLine > startLine ? { startLine, endLine } : {}),
           },
-          ...(projectedMeta ? { __aurotrone: projectedMeta } : {}),
+          ...(projectedMeta ? { __max: projectedMeta } : {}),
         },
       ];
     },

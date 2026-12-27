@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -37,7 +37,7 @@ import {
 import { prepareSharedNativeLoginAuth } from "./run/auth-plan.js";
 
 export function resolveCompactionRuntimeSelection(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider?: string | null;
   modelId?: string | null;
   authProfileId?: string | null;
@@ -106,7 +106,7 @@ export function resolveCompactionRuntimeSelection(params: {
     attemptNativeHarnessCompaction: Boolean(
       selectedRuntime &&
       selectedRuntime !== "auto" &&
-      selectedRuntime !== "aurotrone" &&
+      selectedRuntime !== "max" &&
       (!isOpenAIProvider(provider) || target.nativeHarnessCompaction === true),
     ),
     runtimePolicySessionKey,
@@ -129,7 +129,7 @@ export function resolveCompactionRuntimeSelection(params: {
 }
 
 export async function prepareCompactionHarnessAuth(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider: string;
   metadataProvider?: string;
   modelId: string;

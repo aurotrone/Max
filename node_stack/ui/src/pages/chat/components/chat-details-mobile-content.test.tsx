@@ -27,7 +27,7 @@ function details(overrides: Partial<ChatDetailsProps> = {}): ChatDetailsProps {
   };
 }
 
-async function settle(element: HTMLElementTagNameMap["aurotrone-chat-details-mobile-host-content"]) {
+async function settle(element: HTMLElementTagNameMap["max-chat-details-mobile-host-content"]) {
   await element.updateComplete;
   flush();
 }
@@ -142,7 +142,7 @@ async function mountMobileHost(value: ChatDetailsProps) {
     destination: { area: "details" },
     navigate,
   });
-  const element = document.createElement("aurotrone-chat-details-mobile-host-content");
+  const element = document.createElement("max-chat-details-mobile-host-content");
   element.details = value;
   element.host = host;
   element.presented = true;
@@ -308,15 +308,15 @@ it("routes current mobile PRs to Checks and rejects hidden or superseded navigat
   const destination = navigate.mock.calls[0]![0];
   expect(destination.page?.details).toEqual({
     kind: "pull-request",
-    id: "aurotrone/aurotrone#103469",
+    id: "max/Max#103469",
   });
   expect(destination.backTo).toEqual({ area: "details" });
   await show(destination);
   await vi.dynamicImportSettled();
   await settle(element);
   expect(query(".chat-pr-mobile__diff")?.textContent).toContain("+1,234−2,000");
-  expect(query("aurotrone-chat-ci-details")).toBeNull();
-  expect(query("aurotrone-chat-ci-automation")).toBeNull();
+  expect(query("max-chat-ci-details")).toBeNull();
+  expect(query("max-chat-ci-automation")).toBeNull();
 
   rootRow.click();
   expect(navigate).toHaveBeenCalledOnce();
@@ -325,24 +325,24 @@ it("routes current mobile PRs to Checks and rejects hidden or superseded navigat
   const checks = navigate.mock.calls[1]![0];
   expect(checks.page?.details).toEqual({
     kind: "pull-request-checks",
-    id: "aurotrone/aurotrone#103469",
+    id: "max/Max#103469",
   });
   expect(checks.backTo).toBe(destination);
   await show(checks);
   const checksPage = query('[data-details-page="pull-request-checks"]')!;
   expect(checksPage.hidden).toBe(false);
   await waitForSolid(() =>
-    expect(checksPage.querySelector("aurotrone-chat-ci-details")).not.toBeNull(),
+    expect(checksPage.querySelector("max-chat-ci-details")).not.toBeNull(),
   );
-  const checksOwner = checksPage.querySelector("aurotrone-chat-ci-details");
-  expect(query("aurotrone-chat-ci-automation")).toBeNull();
+  const checksOwner = checksPage.querySelector("max-chat-ci-details");
+  expect(query("max-chat-ci-automation")).toBeNull();
   rootRow.click();
   expect(navigate).toHaveBeenCalledTimes(2);
 
   await show(destination);
   expect(checksPage.hidden).toBe(true);
-  expect(checksPage.querySelector("aurotrone-chat-ci-details")).toBe(checksOwner);
-  expect(query("aurotrone-chat-ci-automation")).toBeNull();
+  expect(checksPage.querySelector("max-chat-ci-details")).toBe(checksOwner);
+  expect(query("max-chat-ci-automation")).toBeNull();
   const staleChecks = button("Checks");
   element.details = details({ pullRequests: [pullRequest({ title: "Replacement PR" })] });
   staleChecks.click();

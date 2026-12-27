@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -152,7 +152,7 @@ describe("sidebar owner filter", () => {
     const scope = gatewayCredentialScope(gatewayUrl);
     const rememberProfile = (profileId: string | null) =>
       localStorage.setItem(
-        `aurotrone.control.bootRecord.v1:${scope}`,
+        `max.control.bootRecord.v1:${scope}`,
         JSON.stringify(makeBootRecord(scope, { recoveryScope: "scope-ada", profileId })),
       );
     const hello = {

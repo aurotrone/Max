@@ -19,7 +19,7 @@ it("refills the pinned preparation after its managed seed checkout is removed an
     return requireGit(root, ["rev-parse", "HEAD"]);
   };
   const worktrees = new ManagedWorktreeService({
-    env: { AUROTRONE_STATE_DIR: f.root },
+    env: { MAX_STATE_DIR: f.root },
     getConfig: () => ({ worktreeRoot: path.join(f.root, "managed-worktrees") }),
   });
   const seed = await worktrees.create({

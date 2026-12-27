@@ -2,11 +2,11 @@ import path from "node:path";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   normalizeUniqueStringEntries,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import { normalizePluginCliRegistrationMetadata } from "../cli/program/command-descriptor-utils.js";
 import {
   NODE_EXEC_APPROVALS_COMMANDS,
@@ -34,17 +34,17 @@ import type { PluginRecord } from "./registry-types.js";
 import { getGatewayContextResolver } from "./runtime/gateway-request-scope.js";
 import { hasKind } from "./slots.js";
 import type {
-  AurotroneGatewayDiscoveryService,
-  AurotronePluginCliRegistrationOptions,
-  AurotronePluginCliRegistrar,
-  AurotronePluginCommandDefinition,
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-  AurotronePluginReloadRegistration,
-  AurotronePluginSecurityAuditCollector,
-  AurotronePluginService,
-  AurotronePluginServiceV2,
-  AurotronePluginServiceV3,
+  MaxGatewayDiscoveryService,
+  MaxPluginCliRegistrationOptions,
+  MaxPluginCliRegistrar,
+  MaxPluginCommandDefinition,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+  MaxPluginReloadRegistration,
+  MaxPluginSecurityAuditCollector,
+  MaxPluginService,
+  MaxPluginServiceV2,
+  MaxPluginServiceV3,
 } from "./types.js";
 
 function isOfficialCodexPluginRecord(
@@ -53,14 +53,14 @@ function isOfficialCodexPluginRecord(
   if (record.id !== "codex" || record.origin !== "global") {
     return false;
   }
-  if (record.packageName === "@aurotrone/codex") {
+  if (record.packageName === "@max/codex") {
     return true;
   }
   const sourcePath = path
     .normalize(record.rootDir ?? record.source)
     .split(path.sep)
     .join("/");
-  return sourcePath.includes("/node_modules/@aurotrone/codex");
+  return sourcePath.includes("/node_modules/@max/codex");
 }
 
 export function canClaimReservedCommandOwnership(
@@ -126,8 +126,8 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerCli = (
     record: PluginRecord,
-    registrar: AurotronePluginCliRegistrar,
-    opts?: AurotronePluginCliRegistrationOptions,
+    registrar: MaxPluginCliRegistrar,
+    opts?: MaxPluginCliRegistrationOptions,
   ) => {
     const metadata = normalizePluginCliRegistrationMetadata(opts, (message) =>
       reportRegistrationError(record, message),
@@ -166,8 +166,8 @@ export function createOperationRegistrars(state: PluginRegistryState) {
     );
   };
 
-  const registerReload = (record: PluginRecord, registration: AurotronePluginReloadRegistration) => {
-    const normalized: AurotronePluginReloadRegistration = {
+  const registerReload = (record: PluginRecord, registration: MaxPluginReloadRegistration) => {
+    const normalized: MaxPluginReloadRegistration = {
       restartPrefixes: normalizeStringEntries(registration.restartPrefixes),
       hotPrefixes: normalizeStringEntries(registration.hotPrefixes),
       noopPrefixes: normalizeStringEntries(registration.noopPrefixes),
@@ -196,7 +196,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerNodeHostCommand = (
     record: PluginRecord,
-    nodeCommand: AurotronePluginNodeHostCommand,
+    nodeCommand: MaxPluginNodeHostCommand,
   ) => {
     const command = nodeCommand.command.trim();
     if (!command) {
@@ -233,7 +233,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerNodeInvokePolicy = (
     record: PluginRecord,
-    policy: AurotronePluginNodeInvokePolicy,
+    policy: MaxPluginNodeInvokePolicy,
     pluginConfig?: Record<string, unknown>,
   ) => {
     const commands = normalizeUniqueStringEntries(
@@ -280,7 +280,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerSecurityAuditCollector = (
     record: PluginRecord,
-    collector: AurotronePluginSecurityAuditCollector,
+    collector: MaxPluginSecurityAuditCollector,
   ) => {
     registry.securityAuditCollectors.push(
       createRegistration(record, {
@@ -375,7 +375,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerService = (
     record: PluginRecord,
-    service: AurotronePluginService | AurotronePluginServiceV2 | AurotronePluginServiceV3,
+    service: MaxPluginService | MaxPluginServiceV2 | MaxPluginServiceV3,
   ) => {
     const id = resolveServiceRegistrationId(record, service, "service");
     if (!id) {
@@ -396,7 +396,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerGatewayDiscoveryService = (
     record: PluginRecord,
-    service: AurotroneGatewayDiscoveryService,
+    service: MaxGatewayDiscoveryService,
   ) => {
     const id = resolveServiceRegistrationId(record, service, "gateway discovery service");
     if (!id) {
@@ -411,7 +411,7 @@ export function createOperationRegistrars(state: PluginRegistryState) {
 
   const registerCommand = (
     record: PluginRecord,
-    callerCommand: AurotronePluginCommandDefinition,
+    callerCommand: MaxPluginCommandDefinition,
   ) => {
     const command = snapshotPluginCommandRuntimeCapabilities(callerCommand);
     const name = command.name.trim();

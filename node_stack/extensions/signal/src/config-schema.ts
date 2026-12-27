@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-resolution";
 import {
   buildChannelConfigSchema,
   buildChannelReactionShape,
@@ -10,10 +10,10 @@ import {
   ExecutableTokenSchema,
   ReplyToModeSchema,
   refineChannelDmPolicy,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/core";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "max/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "max/plugin-sdk/core";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { resolveSignalAccountEntry } from "./account-selection.js";
 import { LEGACY_SIGNAL_TRANSPORT_FIELDS } from "./legacy-transport.js";
@@ -45,11 +45,11 @@ const signalChannelConfigUiHints = {
   "accounts.*.reactionAllowlist.*": { presentation: "phone-number" },
   "implicitMentions.quotedBot": {
     label: "Activate on Signal Quote Replies",
-    help: "Count replies quoting a confirmed Aurotrone send in the same Signal group as mentions for the default account (off by default).",
+    help: "Count replies quoting a confirmed Max send in the same Signal group as mentions for the default account (off by default).",
   },
   "accounts.*.implicitMentions.quotedBot": {
     label: "Activate on Signal Quote Replies",
-    help: "Count replies quoting a confirmed Aurotrone send in the same Signal group as mentions for this account (off by default).",
+    help: "Count replies quoting a confirmed Max send in the same Signal group as mentions for this account (off by default).",
   },
   transport: {
     label: "Signal Transport",
@@ -57,7 +57,7 @@ const signalChannelConfigUiHints = {
   },
   "transport.kind": {
     label: "Signal Transport Kind",
-    help: "Use managed-native to let Aurotrone start signal-cli, external-native for an existing native daemon, or container for signal-cli-rest-api.",
+    help: "Use managed-native to let Max start signal-cli, external-native for an existing native daemon, or container for signal-cli-rest-api.",
   },
   "transport.configPath": {
     label: "Signal CLI Config Path",
@@ -85,7 +85,7 @@ const SignalTransportUrlSchema = z
   );
 
 function projectSignalConfigForUpdateValidation(value: unknown): unknown {
-  if (process.env.AUROTRONE_UPDATE_IN_PROGRESS !== "1" || !isRecord(value)) {
+  if (process.env.MAX_UPDATE_IN_PROGRESS !== "1" || !isRecord(value)) {
     return value;
   }
   const next = { ...value };

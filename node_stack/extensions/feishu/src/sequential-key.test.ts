@@ -1,4 +1,4 @@
-import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
+import { isControlCommandMessage } from "max/plugin-sdk/command-detection";
 import { describe, expect, it } from "vitest";
 import type { FeishuMessageEvent } from "./bot.js";
 import { createFeishuTestEvent } from "./bot.test-support.js";
@@ -76,7 +76,7 @@ describe("getFeishuSequentialKey", () => {
     const event = createTextEvent("");
     event.message.chat_type = "group";
     event.message.content = "";
-    event.message.mentions = [{ key: "@_bot_1", id: { open_id: "ou_bot_1" }, name: "Aurotrone" }];
+    event.message.mentions = [{ key: "@_bot_1", id: { open_id: "ou_bot_1" }, name: "Max" }];
 
     expect(key(event, { botOpenId: "ou_bot_1" })).toBe("feishu:default:oc_dm_chat");
   });

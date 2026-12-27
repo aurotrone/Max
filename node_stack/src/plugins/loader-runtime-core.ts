@@ -7,7 +7,7 @@ import { resolvePluginCandidateInstallOwner } from "./candidate-install-owner.js
 import type { PluginCapabilityCatalogHostContext } from "./capability-catalog-context.types.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
-import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverMaxPlugins, type PluginDiscoveryResult } from "./discovery.js";
 import { artifactKey } from "./installs.js";
 import { isCachedPluginRegistryLoad } from "./loader-cache.js";
 import {
@@ -166,10 +166,10 @@ function bindRuntimeLoadContext(
   );
 }
 
-export function loadAurotronePluginsCore(
-  ...args: Parameters<typeof loadAurotronePluginsSteps>
+export function loadMaxPluginsCore(
+  ...args: Parameters<typeof loadMaxPluginsSteps>
 ): PluginRegistry {
-  const steps = loadAurotronePluginsSteps(...args);
+  const steps = loadMaxPluginsSteps(...args);
   let step = steps.next();
   while (!step.done) {
     step = steps.next();
@@ -177,7 +177,7 @@ export function loadAurotronePluginsCore(
   return step.value;
 }
 
-export function* loadAurotronePluginsSteps(
+export function* loadMaxPluginsSteps(
   options: PluginLoadOptions,
   nativeBindings: NativePluginLoadBindings,
   overrides?: InternalPluginLoadOverrides,
@@ -308,7 +308,7 @@ export function* loadAurotronePluginsSteps(
           diagnostics: [],
         }
       : (options.discovery ??
-        discoverAurotronePlugins({
+        discoverMaxPlugins({
           workspaceDir: options.workspaceDir,
           extraPaths: context.normalized.loadPaths,
           env: context.env,
@@ -613,7 +613,7 @@ export function* loadAurotronePluginsSteps(
         logger.warn(
           `[plugins] ${failedPlugins.length} plugin(s) failed to initialize (${formatPluginFailureSummary(
             failedPlugins,
-          )}). Run 'aurotrone plugins inspect <id> --runtime --json' for runtime diagnostics and 'aurotrone plugins list' for registry state. After fixing plugin code or load paths, run 'aurotrone plugins reload <id>' to retry.`,
+          )}). Run 'max plugins inspect <id> --runtime --json' for runtime diagnostics and 'max plugins list' for registry state. After fixing plugin code or load paths, run 'max plugins reload <id>' to retry.`,
         );
       }
     }

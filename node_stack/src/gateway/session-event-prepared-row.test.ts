@@ -11,7 +11,7 @@ import { MAX_SESSION_ROW_FACTS_KEYS } from "../config/sessions/session-transcrip
 import { createMainThreadStallMonitor, getMainThreadTaskName } from "../infra/main-thread-stall.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createLifecycleEventBroadcastHandler } from "./server-session-lifecycle-events.js";
 import {
   drainSessionEventPublications,
@@ -742,7 +742,7 @@ it("rejects asynchronous prepared consumers", async () => {
 });
 
 it("keeps prepared exact rows and ancestors inside the synchronous publication", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const parentKey = "agent:main:event-parent";
@@ -782,10 +782,10 @@ it("keeps prepared exact rows and ancestors inside the synchronous publication",
 });
 
 it("resolves each requester once per ancestor walk during event publication", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       scenario: "minimal",
-      env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
+      env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
     },
     async () => {
       const cfg = { agents: { entries: { main: {} } } };

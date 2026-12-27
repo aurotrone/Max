@@ -1,4 +1,4 @@
-import { consumeResponseBytes } from "@aurotrone/normalization-core";
+import { consumeResponseBytes } from "@max/normalization-core";
 
 type ResponseTextLimitOptions = {
   maxBytes: number;

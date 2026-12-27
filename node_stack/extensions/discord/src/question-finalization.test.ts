@@ -6,9 +6,9 @@ const hoisted = vi.hoisted(() => ({
     | { finalize: (statusLine: string) => void | Promise<void>; deliveryId: string }
     | undefined,
 }));
-vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("max/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("max/plugin-sdk/question-gateway-runtime")>();
   return {
     ...original,
     questionGatewayRuntime: {

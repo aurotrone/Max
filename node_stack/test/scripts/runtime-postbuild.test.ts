@@ -4,7 +4,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { isPathInside } from "@max/fs-safe/path";
 import { create as createTar } from "tar/raw";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { createNativeTypeScriptParser } from "../../scripts/lib/native-typescript.mts";
@@ -95,9 +95,9 @@ function assetPackage(
   options: { name?: string; entry?: string; external?: boolean; dependency?: string } = {},
 ) {
   return JSON.stringify({
-    name: options.name ?? "@aurotrone/diffs",
+    name: options.name ?? "@max/diffs",
     ...(options.dependency ? { dependencies: { [options.dependency]: "1.0.0" } } : {}),
-    aurotrone: {
+    max: {
       ...(options.external ? {} : { extensions: [options.entry ?? "./index.ts"] }),
       build: {
         staticAssets: [{ source, output }],
@@ -108,7 +108,7 @@ function assetPackage(
 }
 
 async function runtimeFixture(files: Record<string, string>) {
-  const rootDir = createTempDir("aurotrone-runtime-postbuild-");
+  const rootDir = createTempDir("max-runtime-postbuild-");
   const distDir = path.join(rootDir, "dist");
   await fs.mkdir(distDir, { recursive: true });
   await writeFiles(distDir, files);
@@ -162,7 +162,7 @@ async function writeExportHtmlBuildFixture(rootDir: string): Promise<void> {
 
 describe("runtime postbuild static assets", () => {
   it("closes private CLI diagnostic imports without adding public-build companions", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-cli-");
+    const rootDir = createTempDir("max-runtime-postbuild-cli-");
     writeUpdateCompatibilityBuildFixture(rootDir);
     const companions = [
       "cli-process-diagnostics.test-support.cjs",
@@ -177,7 +177,7 @@ describe("runtime postbuild static assets", () => {
     }
     const params = {
       rootDir,
-      env: { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" },
+      env: { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" },
       timings: false,
     };
     runRuntimePostBuild(params);
@@ -212,13 +212,13 @@ describe("runtime postbuild static assets", () => {
       "src/hooks/bundled/session-memory/HOOK.md": "---\nname: session-memory\n---\n",
       "dist/bundled/session-memory/handler.js": "export default () => {};\n",
     });
-    f.build({ env: { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } });
+    f.build({ env: { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } });
     expect(f.read("dist/bundled/session-memory/HOOK.md")).toContain("name: session-memory");
     expect(f.read("dist/bundled/session-memory/handler.js")).toBe("export default () => {};\n");
   });
 
   it("ships the PostgreSQL schema read by the packaged Logbook port descriptor", async () => {
-    const rootDir = createTempDir("aurotrone-logbook-port-assets-");
+    const rootDir = createTempDir("max-logbook-port-assets-");
     const pluginPath = "extensions/logbook";
     const schemaPath = `${pluginPath}/src/logbook-schema.postgres.sql`;
     for (const relativePath of [`${pluginPath}/package.json`, schemaPath]) {
@@ -242,17 +242,17 @@ describe("runtime postbuild static assets", () => {
     { name: "isolated external build", params: { includeExternalPlugins: true }, included: true },
     {
       name: "Docker-selected build",
-      params: { env: { AUROTRONE_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external-demo" } },
+      params: { env: { MAX_INTERNAL_DOCKER_BUILD_PLUGIN_IDS: "external-demo" } },
       included: true,
     },
   ])("$name handles external plugin assets", async ({ params, included }) => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-");
+    const rootDir = createTempDir("max-runtime-postbuild-");
     const packageDir = path.join(rootDir, "extensions/external-demo");
     await writeText(
       packageDir,
       "package.json",
       assetPackage("./assets/runtime.js", "assets/runtime.js", {
-        name: "@aurotrone/external-demo",
+        name: "@max/external-demo",
         external: true,
       }),
     );
@@ -287,7 +287,7 @@ describe("runtime postbuild static assets", () => {
         "extensions/diffs/package.json": assetPackage(`./${source}`, output, {
           dependency,
         }),
-        "extensions/diffs/aurotrone.plugin.json": '{"id":"diffs"}\n',
+        "extensions/diffs/max.plugin.json": '{"id":"diffs"}\n',
       });
       if (dependency) {
         for (const base of local ? ["", "extensions/diffs/"] : [""]) {
@@ -324,7 +324,7 @@ describe("runtime postbuild static assets", () => {
   it.each(["cwd", "rootDir"])(
     "writes every phase beneath the %s caller root",
     async (selection) => {
-      const rootDir = createTempDir("aurotrone-runtime-postbuild-cwd-");
+      const rootDir = createTempDir("max-runtime-postbuild-cwd-");
       const rejected =
         selection === "rootDir"
           ? [createTempDir("rejected-cwd-"), createTempDir("rejected-repo-")]
@@ -337,8 +337,8 @@ describe("runtime postbuild static assets", () => {
           ? { rootDir, cwd: rejected[0], repoRoot: rejected[1] }
           : { cwd: rootDir }),
         env: {
-          AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
-          AUROTRONE_CONTROL_UI_BUILD_ID: "source-runtime-build",
+          MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0",
+          MAX_CONTROL_UI_BUILD_ID: "source-runtime-build",
         },
         timings: false,
       });
@@ -368,7 +368,7 @@ describe("runtime postbuild static assets", () => {
   );
 
   it("validates every postbuild root before running any phase", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-roots-");
+    const rootDir = createTempDir("max-runtime-postbuild-roots-");
     const distFile = path.join(rootDir, "dist", "keep.js");
     const targetDir = path.join(rootDir, "gateway-runtime");
     await fs.mkdir(path.dirname(distFile), { recursive: true });
@@ -388,7 +388,7 @@ describe("runtime postbuild static assets", () => {
     const output = "assets/viewer-runtime.js";
     const f = buildFixture({
       "dist/extensions/diffs/index.js": "export default {};\n",
-      "dist/extensions/diffs/aurotrone.plugin.json": '{"id":"diffs"}\n',
+      "dist/extensions/diffs/max.plugin.json": '{"id":"diffs"}\n',
       "dist/extensions/diffs/package.json": assetPackage(`./${output}`, output, {
         entry: "./index.js",
       }),
@@ -404,7 +404,7 @@ describe("runtime postbuild static assets", () => {
     const f = buildFixture({
       "extensions/diffs/package.json": assetPackage(`./${output}`, output),
     });
-    f.build({ env: { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" }, warn });
+    f.build({ env: { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" }, warn });
     expect(warn).not.toHaveBeenCalled();
     await expectPathMissing(f.file(`dist/extensions/diffs/${output}`));
   });
@@ -412,7 +412,7 @@ describe("runtime postbuild static assets", () => {
   it.each([{ rootPresent: false, output: "extensions" }])(
     "skips overlay assets with rootPresent=$rootPresent and output=$output",
     async ({ output }) => {
-      const rootDir = createTempDir("aurotrone-runtime-postbuild-");
+      const rootDir = createTempDir("max-runtime-postbuild-");
       await writeText(rootDir, "extensions/demo/assets/viewer.js", "viewer\n");
       copyStaticExtensionAssetsToRuntimeOverlay({
         rootDir,
@@ -425,7 +425,7 @@ describe("runtime postbuild static assets", () => {
   );
 
   it("warns when a runtime overlay static asset source is missing", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-");
+    const rootDir = createTempDir("max-runtime-postbuild-");
     const warn = vi.fn();
     await fs.mkdir(path.join(rootDir, "dist-runtime", "extensions"), { recursive: true });
 
@@ -449,7 +449,7 @@ describe("runtime postbuild static assets", () => {
   });
 
   it("refuses to rewrite stable aliases through a symlinked dist root", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-symlink-");
+    const rootDir = createTempDir("max-runtime-postbuild-symlink-");
     const targetDir = path.join(rootDir, "gateway-dist");
     await fs.mkdir(targetDir, { recursive: true });
     const hashedFile = path.join(targetDir, "runtime-model-auth.runtime-XyZ987.js");
@@ -649,15 +649,15 @@ describe("runtime postbuild static assets", () => {
   });
 
   it("keeps every recorded previous-release lazy import loadable after replacement", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-update-compat-");
+    const rootDir = createTempDir("max-runtime-postbuild-update-compat-");
     writeUpdateCompatibilityBuildFixture(rootDir);
-    postbuild(rootDir, { env: { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } });
+    postbuild(rootDir, { env: { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" } });
 
     for (const release of previousReleaseInventory.releases) {
       for (const chunk of release.chunks) {
         const loaded = await load(rootDir, `dist/${chunk.path}`);
         for (const { exported, origin } of chunk.exports) {
-          if (origin.module === "@aurotrone/fs-safe/path" && origin.symbol === "isPathInside") {
+          if (origin.module === "@max/fs-safe/path" && origin.symbol === "isPathInside") {
             // This bridge re-exports the dependency itself, not a fixture stub.
             expect(loaded[exported]).toBe(isPathInside);
             continue;
@@ -676,7 +676,7 @@ describe("runtime postbuild static assets", () => {
   });
 
   it("keeps the 2026.9.1 Git updater restart import loadable after dist replacement", async () => {
-    const rootDir = createTempDir("aurotrone-runtime-postbuild-old-updater-");
+    const rootDir = createTempDir("max-runtime-postbuild-old-updater-");
     await writeText(rootDir, "package.json", '{"type":"module"}');
     const distDir = path.join(rootDir, "dist");
     const ownerPath = path.join(distDir, "update-command-service-command.mjs");
@@ -717,7 +717,7 @@ describe("runtime postbuild static assets", () => {
   it.each(["shared-DTaQo6Hi.js"])(
     "preserves the old updater node-runner ABI through %s",
     async (chunk) => {
-      const rootDir = createTempDir("aurotrone-runtime-postbuild-");
+      const rootDir = createTempDir("max-runtime-postbuild-");
       const runner = path.join(rootDir, "dist/cli/update-cli/node-runner.js");
       await fs.mkdir(path.dirname(runner), { recursive: true });
       await fs.writeFile(runner, nodeRunnerFixture);
@@ -819,7 +819,7 @@ describe("previous release update compatibility", () => {
     const root = createTempDir("update-compat-import-graph-");
     writeMany(root, {
       "package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: identity.version,
         type: "module",
       }),
@@ -1292,7 +1292,7 @@ describe("previous release update compatibility", () => {
       throw new Error("fixture registry server did not start");
     }
     const port = fsSync.readFileSync(portFile, "utf8");
-    return { child, url: `http://127.0.0.1:${port}/aurotrone.tgz` };
+    return { child, url: `http://127.0.0.1:${port}/max.tgz` };
   }
 
   function runInventoryCli(
@@ -1306,7 +1306,7 @@ describe("previous release update compatibility", () => {
     const callsFile = path.join(root, "calls.json");
     const stub = path.join(bin, "npm.cjs");
     writeMany(root, {
-      "package.json": JSON.stringify({ aurotrone: { schemaVersions: { state: 1, agent: 1 } } }),
+      "package.json": JSON.stringify({ max: { schemaVersions: { state: 1, agent: 1 } } }),
       "bin/npm.cjs": [
         `#!${testNodeExecPath}`,
         'const fs = require("node:fs");',
@@ -1351,9 +1351,9 @@ describe("previous release update compatibility", () => {
       const packageDir = path.join(root, version);
       writeMany(packageDir, {
         "package.json": JSON.stringify({
-          name: "aurotrone",
+          name: "max",
           version,
-          aurotrone: { schemaVersions: { state: 1, agent: 1 } },
+          max: { schemaVersions: { state: 1, agent: 1 } },
         }),
         "dist/build-info.json": JSON.stringify({
           version,
@@ -1388,9 +1388,9 @@ describe("previous release update compatibility", () => {
     const version = "2026.9.4";
     writeMany(root, {
       "package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version,
-        aurotrone: { schemaVersions: { state: 1, agent: 1 } },
+        max: { schemaVersions: { state: 1, agent: 1 } },
       }),
       "dist/build-info.json": JSON.stringify({ version, buildId: version, commit: "0".repeat(40) }),
       "dist/entry.js": "export {};\n",
@@ -1430,9 +1430,9 @@ describe("previous release update compatibility", () => {
     const version = "2026.9.4";
     writeMany(root, {
       "package/package.json": JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version,
-        aurotrone: { schemaVersions: { state: 1, agent: 1 } },
+        max: { schemaVersions: { state: 1, agent: 1 } },
       }),
       "package/dist/build-info.json": JSON.stringify({
         version,
@@ -1441,14 +1441,14 @@ describe("previous release update compatibility", () => {
       }),
       "package/dist/entry.js": "export {};\n",
     });
-    const archive = path.join(root, "aurotrone.tgz");
+    const archive = path.join(root, "max.tgz");
     await createTar({ cwd: root, file: archive, gzip: true }, ["package"]);
     const registryIntegrity = `sha512-${createHash("sha512").update(fsSync.readFileSync(archive)).digest("base64")}`;
     const fixture = serveTarball(archive, 1);
     try {
       const output = path.join(root, "inventory.json");
-      const integrityArgs = ["view", `aurotrone@${version}`, "dist.integrity", "--json"];
-      const tarballArgs = ["view", `aurotrone@${version}`, "dist.tarball", "--json"];
+      const integrityArgs = ["view", `max@${version}`, "dist.integrity", "--json"];
+      const tarballArgs = ["view", `max@${version}`, "dist.tarball", "--json"];
       const { result, calls } = runInventoryCli(
         ["--registry-release", version, "--output", output],
         [
@@ -1457,7 +1457,7 @@ describe("previous release update compatibility", () => {
         ],
       );
       expect(result.status, result.stderr).toBe(0);
-      expect(result.stderr).toContain("Retrying aurotrone@2026.9.4 registry tarball download");
+      expect(result.stderr).toContain("Retrying max@2026.9.4 registry tarball download");
       expect(calls).toEqual([integrityArgs, tarballArgs]);
       expect(readUpdateCompatibilityInventory(output).releases).toMatchObject([
         { version, integrity: registryIntegrity, chunks: [] },
@@ -1486,7 +1486,7 @@ describe("previous release update compatibility", () => {
       ["--check", "--output", output],
       [
         {
-          args: ["view", "aurotrone", "dist-tags", "--json"],
+          args: ["view", "max", "dist-tags", "--json"],
           value: { latest: "2026.9.3", beta: "2026.9.2" },
         },
       ],
@@ -1507,7 +1507,7 @@ describe("previous release update compatibility", () => {
     (npmVersion) => {
       const output = writeWindowInventory(createTempDir("update-compat-tag-coverage-"));
       const tags = { latest: "2026.9.3", beta: "2026.9.2" };
-      const npmArgs = ["view", "aurotrone", "dist-tags", "--json"];
+      const npmArgs = ["view", "max", "dist-tags", "--json"];
       const { result, calls, root } = runInventoryCli(
         ["--check", "--output", output],
         [{ args: npmArgs, value: npmVersion === "npm 12" ? [tags] : tags }],
@@ -1532,8 +1532,8 @@ describe("previous release update compatibility", () => {
         ...(extendedStable ? { "extended-stable": extendedStable } : {}),
       };
       const expectedCalls = [
-        ["view", "aurotrone", "dist-tags", "--json"],
-        ["view", `aurotrone@${missing}`, "aurotrone.schemaVersions", "--json"],
+        ["view", "max", "dist-tags", "--json"],
+        ["view", `max@${missing}`, "max.schemaVersions", "--json"],
       ];
       const { result, calls } = runInventoryCli(
         ["--check", "--output", output],
@@ -1559,8 +1559,8 @@ describe("previous release update compatibility", () => {
     { state: 1, agent: 2 },
   ])("accounts for newer-schema npm tags without requiring a downgrade bridge: %j", (schemas) => {
     const output = writeWindowInventory(createTempDir("update-compat-newer-tag-"));
-    const npmArgs = ["view", "aurotrone", "dist-tags", "--json"];
-    const schemaArgs = ["view", "aurotrone@2026.10.1-beta.1", "aurotrone.schemaVersions", "--json"];
+    const npmArgs = ["view", "max", "dist-tags", "--json"];
+    const schemaArgs = ["view", "max@2026.10.1-beta.1", "max.schemaVersions", "--json"];
     const { result, calls } = runInventoryCli(
       ["--check", "--output", output],
       [
@@ -1582,7 +1582,7 @@ describe("previous release update compatibility", () => {
     },
   ])("refuses an absent or invalid $invalid dist-tag", ({ tags, invalid }) => {
     const output = writeWindowInventory(createTempDir("update-compat-invalid-tags-"));
-    const npmArgs = ["view", "aurotrone", "dist-tags", "--json"];
+    const npmArgs = ["view", "max", "dist-tags", "--json"];
     const { result, calls } = runInventoryCli(
       ["--check", "--output", output],
       [{ args: npmArgs, value: tags }],

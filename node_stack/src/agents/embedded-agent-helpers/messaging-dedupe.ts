@@ -1,8 +1,8 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
-export const deliveredMessageTextKey = Symbol.for("aurotrone.messageDelivery.deliveredText");
-export const progressPostKey = Symbol.for("aurotrone.messageDelivery.progressPost");
-const progressSendKey = Symbol.for("aurotrone.messageDelivery.progressSend");
+export const deliveredMessageTextKey = Symbol.for("max.messageDelivery.deliveredText");
+export const progressPostKey = Symbol.for("max.messageDelivery.progressPost");
+const progressSendKey = Symbol.for("max.messageDelivery.progressSend");
 export type ProgressPost = {
   text: string;
   normalized: string;

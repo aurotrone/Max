@@ -8,7 +8,7 @@ describe("status cold imports", () => {
     vi.doUnmock("../agents/model-auth-label.js");
     vi.doUnmock("../daemon/service.js");
     vi.doUnmock("../daemon/node-service.js");
-    vi.doUnmock("../infra/aurotrone-root.js");
+    vi.doUnmock("../infra/max-root.js");
     vi.resetModules();
   });
 
@@ -25,9 +25,9 @@ describe("status cold imports", () => {
       ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
       resolveNodeService: () => createMockGatewayService({ label: "node" }),
     }));
-    vi.doMock("../infra/aurotrone-root.js", async (importOriginal) => ({
-      ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-      resolveAurotronePackageRoot: async () => null,
+    vi.doMock("../infra/max-root.js", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+      resolveMaxPackageRoot: async () => null,
     }));
 
     const { resolveStatusRuntimeSnapshot } = await import("./status-runtime-shared.js");

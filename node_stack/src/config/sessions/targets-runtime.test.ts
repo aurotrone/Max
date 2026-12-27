@@ -6,13 +6,13 @@ import * as worker from "../../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import * as admission from "../../state/agent-database-admission.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import * as execution from "../../state/aurotrone-agent-execution.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import * as execution from "../../state/max-agent-execution.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
@@ -23,8 +23,8 @@ import {
   resolveExistingAgentSessionStoreTargetsAsync as existingTargets,
 } from "./targets-runtime.js";
 
-type Entries = NonNullable<AurotroneConfig["agents"]>["entries"];
-const config = (entries: Entries, store?: string): AurotroneConfig => ({
+type Entries = NonNullable<MaxConfig["agents"]>["entries"];
+const config = (entries: Entries, store?: string): MaxConfig => ({
   agents: { ownership: "explicit", defaults: { sessionStore: { agentId: "main" } }, entries },
   ...(store ? { session: { store } } : {}),
 });
@@ -36,7 +36,7 @@ const write = (agentId: string, scope: Omit<Scope, "agentId" | "sessionKey">) =>
   );
 
 it("does not discover a nested native database as another agent's session store", async () => {
-  await withAurotroneTestState({ label: "native-directory-discovery" }, async (state) => {
+  await withMaxTestState({ label: "native-directory-discovery" }, async (state) => {
     const agentDir = state.statePath("agents", "archive", "agent");
     const cfg = config({ main: { agentDir } });
     for (const agentId of ["main", "retired"]) {
@@ -45,12 +45,12 @@ it("does not discover a nested native database as another agent's session store"
         storePath: state.statePath("agents", agentId, "sessions", "sessions.json"),
       });
     }
-    openAurotroneAgentDatabase({
+    openMaxAgentDatabase({
       agentId: "main",
       env: state.env,
-      path: state.statePath("agents", "archive", "agent", "aurotrone-agent.sqlite"),
+      path: state.statePath("agents", "archive", "agent", "max-agent.sqlite"),
     });
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    await closeMaxAgentDatabasesAsync(state.stateDir);
     const targets = await allTargets(cfg, state);
     expect(targets.map((target) => target.agentId).toSorted()).toEqual(["main", "retired"]);
     const sessions = state.statePath("agents", "archive", "sessions");
@@ -70,7 +70,7 @@ it("does not discover a nested native database as another agent's session store"
 });
 
 it("discovers committed owners and stores without executing host SQL", async () => {
-  await withAurotroneTestState({ label: "target-discovery-worker" }, async (state) => {
+  await withMaxTestState({ label: "target-discovery-worker" }, async (state) => {
     const storePath = state.path("shared.sqlite");
     const cfg = config({ main: {}, ops: {} }, storePath);
     const existing = () => existingTargets(cfg, "ops");
@@ -88,7 +88,7 @@ it("discovers committed owners and stores without executing host SQL", async () 
 it.for(["canonical", "refused unsuffixed", "refused suffixed"] as const)(
   "discovers healthy stores while a refused agent's native database open is pending (%s)",
   async (layout, { signal }) => {
-    await withAurotroneTestState({ label: "target-discovery-pending-open" }, async (state) => {
+    await withMaxTestState({ label: "target-discovery-pending-open" }, async (state) => {
       const storePath = layout === "canonical" ? undefined : state.statePath("shared.json");
       const cfg = config({ slow: {}, main: {}, ...(storePath ? { fresh: {} } : {}) }, storePath);
       const discover = () => allTargets(cfg, state);
@@ -103,7 +103,7 @@ it.for(["canonical", "refused unsuffixed", "refused suffixed"] as const)(
           env: state.env,
         });
       }
-      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      await closeMaxAgentDatabasesAsync(state.stateDir);
       const dbScope = { agentId: "slow", env: state.env };
       const db = resolveSqliteTargetFromSessionStorePath(targets[0]!.storePath, dbScope).path;
       const refusal = admission.createAgentDatabaseInspectionRefusal({
@@ -125,13 +125,13 @@ it.for(["canonical", "refused unsuffixed", "refused suffixed"] as const)(
         refusal,
         { env: state.env, assertCurrent() {} },
         async () => {
-          await execution.prepareAurotroneAgentDatabaseExecution({ ...dbScope, path: db }, () => {});
+          await execution.prepareMaxAgentDatabaseExecution({ ...dbScope, path: db }, () => {});
           expect(await discover()).toEqual(expect.arrayContaining(targets));
         },
       );
       try {
         await withinTest(entered.promise, signal);
-        expect(execution.getPendingAurotroneAgentDatabasePreparation(db)).toBeDefined();
+        expect(execution.getPendingMaxAgentDatabasePreparation(db)).toBeDefined();
         expect(await withinTest(discover(), signal)).toEqual(targets.slice(1));
         expect(fs.existsSync(state.statePath("shared.fresh.sqlite"))).toBe(false);
       } finally {
@@ -148,17 +148,17 @@ it.for(["canonical", "refused unsuffixed", "refused suffixed"] as const)(
 it("prepares a healthy custom agent while a sibling database is still opening", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ label: "startup-migration-pending-sibling" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ label: "startup-migration-pending-sibling" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: { ownership: "explicit", entries: { healthy: {}, slow: {} } },
     };
     setRuntimeConfigSnapshot(cfg);
     for (const agentId of ["healthy", "slow"]) {
       await write(agentId, { env: state.env });
     }
-    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    await closeMaxAgentDatabasesAsync(state.stateDir);
     const dbScope = { agentId: "slow", env: state.env };
-    const db = state.statePath("agents", "slow", "agent", "aurotrone-agent.sqlite");
+    const db = state.statePath("agents", "slow", "agent", "max-agent.sqlite");
     const refusal = admission.createAgentDatabaseInspectionRefusal({
       agentId: "slow",
       paths: [db],
@@ -177,7 +177,7 @@ it("prepares a healthy custom agent while a sibling database is still opening", 
     const opening = admission.preparePendingAgentDatabase(
       refusal,
       { env: state.env, assertCurrent() {} },
-      () => execution.prepareAurotroneAgentDatabaseExecution({ ...dbScope, path: db }, () => {}),
+      () => execution.prepareMaxAgentDatabaseExecution({ ...dbScope, path: db }, () => {}),
     );
     let migration: Promise<void> | undefined;
     try {

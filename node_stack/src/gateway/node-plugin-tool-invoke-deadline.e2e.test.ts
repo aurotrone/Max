@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
+import { resolveMaxPluginToolsForOptions } from "../agents/max-plugin-tools.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
@@ -71,7 +71,7 @@ it(
     });
     const node = await connectGatewayClient({
       url: `ws://127.0.0.1:${port}`,
-      token: process.env.AUROTRONE_GATEWAY_TOKEN,
+      token: process.env.MAX_GATEWAY_TOKEN,
       deviceIdentity: identity,
       role: "node",
       clientName: GATEWAY_CLIENT_NAMES.NODE_HOST,
@@ -85,7 +85,7 @@ it(
         }
       },
     });
-    const gatewayUrlEnv = captureEnv(["AUROTRONE_GATEWAY_URL"]);
+    const gatewayUrlEnv = captureEnv(["MAX_GATEWAY_URL"]);
 
     try {
       await node.request("node.pluginTools.update", {
@@ -99,10 +99,10 @@ it(
           },
         ],
       });
-      setTestEnvValue("AUROTRONE_GATEWAY_URL", `ws://127.0.0.1:${port}`);
+      setTestEnvValue("MAX_GATEWAY_URL", `ws://127.0.0.1:${port}`);
 
       const config = { plugins: { enabled: false } };
-      const tool = resolveAurotronePluginToolsForOptions({
+      const tool = resolveMaxPluginToolsForOptions({
         resolvedConfig: config,
         options: {
           config,

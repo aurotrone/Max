@@ -4,14 +4,14 @@ import {
   SESSION_ARCHIVE_ZSTD_SUFFIX,
 } from "../config/sessions/archive-compression.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
-import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/aurotrone-agent-db-lease.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import { SESSION_TRANSCRIPT_ARCHIVES_TABLE } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import { agentEngineInput } from "../state/max-agent-db-engine.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../state/max-agent-db-lease.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/max-agent-db-maintenance-authority.js";
+import { retainMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import { SESSION_TRANSCRIPT_ARCHIVES_TABLE } from "../state/max-agent-session-transcript-archive-schema.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db.js";
 import { sha256Hex } from "./crypto-digest.js";
 import {
   clearNodeSqliteKyselyCacheForDatabase,
@@ -51,7 +51,7 @@ export const MEDIA_ARCHIVE_VERIFICATION_KEY = "media-transcript-archive-verifica
 export { recoverPendingTranscriptArchivePublication } from "./state-migrations.transcript-archive-publication.js";
 
 type TranscriptArchiveMigrationDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "schema_meta" | "session_transcript_archives"
 >;
 
@@ -340,7 +340,7 @@ export async function migrateCanonicalTranscriptArchives(
         return result;
       },
       {
-        busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+        busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
         databaseLabel: params.pathname,
         operationLabel,
       },
@@ -582,7 +582,7 @@ export async function prepareCanonicalTranscriptArchiveMigrations(
         transformLine: transformMediaArchiveContent,
       });
     if (agentEngineInput()) {
-      const retained = retainAurotroneAgentDatabaseReadOnly({
+      const retained = retainMaxAgentDatabaseReadOnly({
         agentId: target.agentId,
         path: target.realPath,
       });

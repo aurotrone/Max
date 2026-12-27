@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { confirm } from "@clack/prompts";
-import type { Result } from "@aurotrone/normalization-core/result";
+import type { Result } from "@max/normalization-core/result";
 import { stylePromptMessage } from "../../packages/terminal-core/src/prompt-style.js";
 import { createAgentCleanupScope } from "../agents/run-cleanup-timeout.js";
 import { callGatewayFromCliWithTransport } from "../cli/gateway-rpc.js";
@@ -20,7 +20,7 @@ import {
   resolveInstallationTarget,
   type InstallationTarget,
 } from "../infra/installation-target-context.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { createProcessSignalBridge } from "../infra/process-signal-bridge.js";
 import { acceptTriageContinuation } from "../infra/triage-continuation.js";
 import type { UpdateRepairValidation } from "../infra/update-repair-protocol.js";
@@ -301,7 +301,7 @@ async function runTriage(
     if (!isCurrent()) {
       return;
     }
-    const file = path.join(outputDir, `aurotrone-triage-prompt-${now}-${process.pid}.md`);
+    const file = path.join(outputDir, `max-triage-prompt-${now}-${process.pid}.md`);
     await fs.mkdir(outputDir, { recursive: true, mode: 0o700 });
     await fs.writeFile(file, prompt, { encoding: "utf8", mode: 0o600 });
     promptArtifact = { ok: true, value: file };
@@ -351,9 +351,9 @@ async function runTriage(
   const failureArgs = updateResultPath ? ["--update-result", updateResultPath] : [];
   const handoffCommands = {
     external,
-    embedded: format(["aurotrone", "triage", "--run", ...failureArgs]),
+    embedded: format(["max", "triage", "--run", ...failureArgs]),
     retry: format([
-      "aurotrone",
+      "max",
       "triage",
       ...(handoffAgent ? ["--agent", handoffAgent] : []),
       ...failureArgs,
@@ -388,7 +388,7 @@ async function runTriage(
     canStartAgent &&
     options.recovery !== undefined;
   const agentLabel = runEmbedded
-    ? "the embedded Aurotrone agent using your configured model"
+    ? "the embedded Max agent using your configured model"
     : handoff?.agent;
   if (needsConfirmation) {
     runtime.log(`Agent: ${agentLabel}. This will use your own account/tokens.`);
@@ -538,7 +538,7 @@ async function runTriage(
   }
 
   const { runUpdateRepairLoop } = await import("../infra/update-repair-agent.js");
-  const installRoot = await resolveAurotronePackageRoot({
+  const installRoot = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -546,7 +546,7 @@ async function runTriage(
     return;
   }
   if (!installRoot) {
-    throw new Error("Cannot locate the Aurotrone installation; use a suggested handoff command.");
+    throw new Error("Cannot locate the Max installation; use a suggested handoff command.");
   }
   const failedResult =
     updateFailure && "result" in updateFailure ? updateFailure.result : undefined;
@@ -602,7 +602,7 @@ async function runTriage(
         };
       } catch (error) {
         signal.throwIfAborted();
-        const summary = `${updateFailure ? "Update resolution checks" : "Doctor checks"} unavailable: ${triageCollectionError(error, redaction)}${updateFailure ? " Next step: run `aurotrone update status --json`, then `aurotrone update repair`." : ""}`;
+        const summary = `${updateFailure ? "Update resolution checks" : "Doctor checks"} unavailable: ${triageCollectionError(error, redaction)}${updateFailure ? " Next step: run `max update status --json`, then `max update repair`." : ""}`;
         return {
           ok: false,
           score: Number.MIN_SAFE_INTEGER,
@@ -618,11 +618,11 @@ async function runTriage(
   if (result.status === "unavailable") {
     if (result.reason === "exec-denied-by-policy") {
       throw new Error(
-        "The operator's policy denies unattended repair (exec-denied-by-policy). Use `aurotrone triage` for an external handoff.",
+        "The operator's policy denies unattended repair (exec-denied-by-policy). Use `max triage` for an external handoff.",
       );
     }
     throw new Error(
-      `Embedded agent unavailable: ${result.reason}. Run \`aurotrone onboard\` or use a suggested handoff command.`,
+      `Embedded agent unavailable: ${result.reason}. Run \`max onboard\` or use a suggested handoff command.`,
     );
   }
   for (const attempt of result.attempts) {

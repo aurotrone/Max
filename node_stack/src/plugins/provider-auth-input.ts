@@ -1,12 +1,12 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   normalizeOptionalLowercaseString,
   normalizeStringifiedOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope-config.js";
 import { isMalformedApiKeyInput } from "../agents/auth-profiles/credential-state.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { normalizeSecretInput } from "../utils/normalize-secret-input.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
@@ -50,7 +50,7 @@ export const validateApiKeyInput = (value: string) => {
     return "Required";
   }
   if (isMalformedApiKeyInput(normalized)) {
-    return "Paste the API key value, not an Aurotrone onboarding command.";
+    return "Paste the API key value, not an Max onboarding command.";
   }
   return undefined;
 };
@@ -112,7 +112,7 @@ export async function ensureApiKeyFromOptionEnvOrPrompt(
 }
 
 export async function ensureApiKeyFromEnvOrPrompt(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   provider: string;

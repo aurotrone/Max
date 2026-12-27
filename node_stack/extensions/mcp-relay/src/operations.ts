@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
-import { isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildTimeoutAbortSignal } from "max/plugin-sdk/extension-shared";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
+import { isRecord, readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import type { GatewayRequest } from "./gateway-request.js";
 import { RelayError, truncateText } from "./protocol.js";
 
@@ -74,7 +74,7 @@ function title(session: Session): string {
 
 function sessionRow(value: unknown): Session {
   if (!isRecord(value) || typeof value.key !== "string" || typeof value.agentId !== "string") {
-    throw new RelayError("unavailable", "Conversation details are unavailable. Retry in Aurotrone.");
+    throw new RelayError("unavailable", "Conversation details are unavailable. Retry in Max.");
   }
   return {
     key: value.key,
@@ -95,13 +95,13 @@ function sessionRow(value: unknown): Session {
 async function listAgents(request: GatewayRequest) {
   const result = await request("agents.list", {});
   if (!isRecord(result) || !Array.isArray(result.agents)) {
-    throw new RelayError("unavailable", "Agent status is unavailable. Retry in Aurotrone.");
+    throw new RelayError("unavailable", "Agent status is unavailable. Retry in Max.");
   }
   return {
     defaultId: readStringValue(result.defaultId),
     agents: result.agents.map((agent: unknown) => {
       if (!isRecord(agent) || typeof agent.id !== "string") {
-        throw new RelayError("unavailable", "Agent status is unavailable. Retry in Aurotrone.");
+        throw new RelayError("unavailable", "Agent status is unavailable. Retry in Max.");
       }
       return { id: agent.id, name: truncateText(readStringValue(agent.name) ?? agent.id) };
     }),
@@ -112,7 +112,7 @@ function messageId(value: unknown): string | undefined {
   if (!isRecord(value)) {
     return undefined;
   }
-  const metadata = isRecord(value["__aurotrone"]) ? value["__aurotrone"] : undefined;
+  const metadata = isRecord(value["__max"]) ? value["__max"] : undefined;
   return typeof metadata?.id === "string"
     ? metadata.id
     : typeof value.id === "string"
@@ -124,7 +124,7 @@ function conversationMessage(value: unknown): HistoryMessage | undefined {
   if (!isRecord(value) || (value.role !== "user" && value.role !== "assistant")) {
     return undefined;
   }
-  const metadata = isRecord(value["__aurotrone"]) ? value["__aurotrone"] : undefined;
+  const metadata = isRecord(value["__max"]) ? value["__max"] : undefined;
   const text =
     typeof value.content === "string"
       ? value.content
@@ -147,7 +147,7 @@ function conversationMessage(value: unknown): HistoryMessage | undefined {
   if (!id || !timestamp) {
     throw new RelayError(
       "unavailable",
-      "This conversation is missing message metadata. Open it in Aurotrone and retry.",
+      "This conversation is missing message metadata. Open it in Max and retry.",
     );
   }
   return {
@@ -176,7 +176,7 @@ function historyPage(value: unknown): {
   if (!Array.isArray(value.messages)) {
     throw new RelayError(
       "unavailable",
-      "Conversation history is unavailable. Open it in Aurotrone and retry.",
+      "Conversation history is unavailable. Open it in Max and retry.",
     );
   }
   return {
@@ -203,7 +203,7 @@ export function createOperations({
         includeDerivedTitles: true,
       });
     } catch (error) {
-      const { isGatewayClientRequestError } = await import("aurotrone/plugin-sdk/gateway-runtime");
+      const { isGatewayClientRequestError } = await import("max/plugin-sdk/gateway-runtime");
       if (
         !isGatewayClientRequestError(error) ||
         !["FORBIDDEN", "INVALID_REQUEST"].includes(error.gatewayCode)
@@ -246,7 +246,7 @@ export function createOperations({
       }
       throw new RelayError(
         "unavailable",
-        "Conversation history is unavailable. Open it in Aurotrone and retry.",
+        "Conversation history is unavailable. Open it in Max and retry.",
       );
     }
   }
@@ -267,7 +267,7 @@ export function createOperations({
       if (!isRecord(result)) {
         throw new RelayError(
           "unavailable",
-          "Run status is unavailable. Open the conversation in Aurotrone.",
+          "Run status is unavailable. Open the conversation in Max.",
         );
       }
       const terminalTimeout =
@@ -285,7 +285,7 @@ export function createOperations({
           ...base,
           status: "failed",
           error:
-            "The agent run failed. Open the conversation in Aurotrone to inspect the error and retry.",
+            "The agent run failed. Open the conversation in Max to inspect the error and retry.",
         };
       }
       if (result.status === "timeout" || result.status === "pending") {
@@ -294,7 +294,7 @@ export function createOperations({
       if (result.status !== "ok") {
         throw new RelayError(
           "unavailable",
-          "Run status is unavailable. Open the conversation in Aurotrone.",
+          "Run status is unavailable. Open the conversation in Max.",
         );
       }
       const terminal = isRecord(result.terminalReply) ? result.terminalReply : undefined;
@@ -351,7 +351,7 @@ export function createOperations({
         if (!isRecord(result) || !Array.isArray(result.sessions)) {
           throw new RelayError(
             "unavailable",
-            "Conversation listing is unavailable. Retry in Aurotrone.",
+            "Conversation listing is unavailable. Retry in Max.",
           );
         }
         return {
@@ -385,7 +385,7 @@ export function createOperations({
           if (!anchor && tail.hasMore) {
             throw new RelayError(
               "unavailable",
-              "The latest conversation page has no message anchor. Open it in Aurotrone and retry.",
+              "The latest conversation page has no message anchor. Open it in Max and retry.",
             );
           }
           page = anchor ? await readHistory(session, { messageId: anchor, limit }, request) : tail;
@@ -438,12 +438,12 @@ export function createOperations({
           if (!isRecord(accepted) || typeof accepted.key !== "string") {
             throw new RelayError(
               "unavailable",
-              "Conversation creation did not return a conversation ID. Check Aurotrone before trying again.",
+              "Conversation creation did not return a conversation ID. Check Max before trying again.",
             );
           }
           if (accepted.runStarted === false || accepted.runError !== undefined) {
             const error =
-              "The conversation was created, but the message did not start. Open it in Aurotrone and retry there.";
+              "The conversation was created, but the message did not start. Open it in Max and retry there.";
             if (typeof accepted.runId === "string" && accepted.runId) {
               return {
                 conversationId: accepted.key,
@@ -454,7 +454,7 @@ export function createOperations({
             }
             throw new RelayError(
               "unavailable",
-              `Conversation ${accepted.key} was created, but the message did not start. Open it in Aurotrone and retry there.`,
+              `Conversation ${accepted.key} was created, but the message did not start. Open it in Max and retry there.`,
             );
           }
           resolvedConversationId = accepted.key;
@@ -462,7 +462,7 @@ export function createOperations({
         if (!isRecord(accepted) || typeof accepted.runId !== "string" || !accepted.runId) {
           throw new RelayError(
             "unavailable",
-            "The Gateway did not return a run ID. Check the conversation in Aurotrone before sending again.",
+            "The Gateway did not return a run ID. Check the conversation in Max before sending again.",
           );
         }
         return await observeRun(resolvedConversationId, accepted.runId, waitMs, request, true);
@@ -497,7 +497,7 @@ export function createOperations({
         if (signal?.aborted) {
           throw new RelayError(
             "timeout",
-            "This request reached its time limit. Check the conversation in Aurotrone before retrying.",
+            "This request reached its time limit. Check the conversation in Max before retrying.",
           );
         }
         throw error;

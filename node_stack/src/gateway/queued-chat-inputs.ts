@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { captureOwedRequesterTarget, wakeOwedExec } from "../agents/bash-tools.exec-notify.js";
 import { readMessageClientSources } from "../chat/message-client-source.js";
 import { readTranscriptSenderIdentity } from "../chat/sender-identity.js";
@@ -168,11 +168,11 @@ export async function continueSessionQueuedInputs(
         });
         return undefined;
       }
-      if (message["__aurotrone"]?.activeSteer) {
+      if (message["__max"]?.activeSteer) {
         await failQueuedInput(target, row, assertCurrent, "restart-unrecoverable");
         return undefined;
       }
-      const sender = readTranscriptSenderIdentity(message["__aurotrone"]?.senderIdentity);
+      const sender = readTranscriptSenderIdentity(message["__max"]?.senderIdentity);
       if (readMessageClientSources(message).some(isBrowserCopilotClient)) {
         throw new Error("Browser-bound queued input requires a fresh browser send");
       }
@@ -242,23 +242,23 @@ export async function continueSessionQueuedInputs(
                 sessionKey: target.sessionKey,
                 sessionId: target.sessionId,
                 idempotencyKey: row.run_id,
-                deliver: message["__aurotrone"]?.chatSendDelivery?.deliver,
-                originatingChannel: message["__aurotrone"]?.chatSendDelivery?.originatingChannel,
-                originatingTo: message["__aurotrone"]?.chatSendDelivery?.originatingTo,
-                originatingAccountId: message["__aurotrone"]?.chatSendDelivery?.originatingAccountId,
-                originatingThreadId: message["__aurotrone"]?.chatSendDelivery?.originatingThreadId,
-                thinking: message["__aurotrone"]?.chatSendRuntime?.thinking,
-                fastMode: message["__aurotrone"]?.chatSendRuntime?.fastMode,
-                fastAutoOnSeconds: message["__aurotrone"]?.chatSendRuntime?.fastAutoOnSeconds,
-                timeoutMs: message["__aurotrone"]?.chatSendRuntime?.timeoutMs,
-                replyToId: normalizeOptionalString(message["__aurotrone"]?.replyToId),
+                deliver: message["__max"]?.chatSendDelivery?.deliver,
+                originatingChannel: message["__max"]?.chatSendDelivery?.originatingChannel,
+                originatingTo: message["__max"]?.chatSendDelivery?.originatingTo,
+                originatingAccountId: message["__max"]?.chatSendDelivery?.originatingAccountId,
+                originatingThreadId: message["__max"]?.chatSendDelivery?.originatingThreadId,
+                thinking: message["__max"]?.chatSendRuntime?.thinking,
+                fastMode: message["__max"]?.chatSendRuntime?.fastMode,
+                fastAutoOnSeconds: message["__max"]?.chatSendRuntime?.fastAutoOnSeconds,
+                timeoutMs: message["__max"]?.chatSendRuntime?.timeoutMs,
+                replyToId: normalizeOptionalString(message["__max"]?.replyToId),
                 message:
                   extractTextFromChatContent(message.content, { joinWith: "\n" }) ||
                   MEDIA_ONLY_USER_TEXT,
-                ...(message["__aurotrone"]?.suppressCommandInterpretation === true
+                ...(message["__max"]?.suppressCommandInterpretation === true
                   ? { suppressCommandInterpretation: true }
                   : {}),
-                ...(message["__aurotrone"]?.widgetPrompt === true ? { widgetPrompt: true } : {}),
+                ...(message["__max"]?.widgetPrompt === true ? { widgetPrompt: true } : {}),
                 queueMode: "followup",
               },
               {

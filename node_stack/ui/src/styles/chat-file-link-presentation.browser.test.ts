@@ -38,7 +38,7 @@ const LINK_FORMS = (
   [
     ["issue", "issue", "#123309", "then follow-up tracked in ", true],
     ["pull", "pull", "#3434", "then the fix is in ", true],
-    ["repository-ref", "pull", "aurotrone/aurotrone#3434", "then see ", false],
+    ["repository-ref", "pull", "max/Max#3434", "then see ", false],
     ["bare-url", "", "text.css", "then the owning rule lives at ", true],
     ["authored", "", "the sibling chip rule", "then see ", false],
   ] as const
@@ -55,7 +55,7 @@ const LINK_FORMS = (
 const githubMarkup = LINK_FORMS.map(
   ({ className, kind, id, label, lead }) => `
     <div class="chat-text" id="column-${id}">Reproduce the failing run and read the notes
-      first, ${lead}<a id="${id}" class="${className}" ${kind ? `data-github-kind="${kind}"` : ""} href="https://github.com/aurotrone/aurotrone"
+      first, ${lead}<a id="${id}" class="${className}" ${kind ? `data-github-kind="${kind}"` : ""} href="https://github.com/max/Max"
       >${label}</a> before landing the fix.</div>`,
 ).join("");
 
@@ -420,8 +420,8 @@ fixture.describe("chat GitHub link presentation", () => {
 
 const HEADING_LINKS = `
   <a class="markdown-file-link" data-file-kind="code" data-file-path="src/app.ts">app.ts:366</a>
-  <a class="markdown-github-link markdown-github-item" data-github-kind="pull" href="https://github.com/aurotrone/aurotrone/pull/1">aurotrone/aurotrone#1</a>
-  <a class="markdown-github-link" href="https://github.com/aurotrone">github.com/aurotrone</a>
+  <a class="markdown-github-link markdown-github-item" data-github-kind="pull" href="https://github.com/max/Max/pull/1">max/Max#1</a>
+  <a class="markdown-github-link" href="https://github.com/max">github.com/max</a>
   <a href="https://example.com"><img class="markdown-link-favicon is-loaded" width="16" height="16" alt="">example</a>
 `;
 

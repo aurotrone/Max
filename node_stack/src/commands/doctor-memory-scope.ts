@@ -1,5 +1,5 @@
 import { listAgentIds, resolveAgentDir, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type MemoryDoctorAgentScope = {
   agentId: string;
@@ -7,7 +7,7 @@ export type MemoryDoctorAgentScope = {
   workspaceDir: string;
 };
 
-export function resolveMemoryDoctorAgentScopes(cfg: AurotroneConfig): MemoryDoctorAgentScope[] {
+export function resolveMemoryDoctorAgentScopes(cfg: MaxConfig): MemoryDoctorAgentScope[] {
   return listAgentIds(cfg).map((agentId) => ({
     agentId,
     agentDir: resolveAgentDir(cfg, agentId),

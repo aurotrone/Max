@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { ConfigUiHints } from "../../api/types.ts";
 import {
   isSettingsNavigationRouteVisible,
@@ -43,7 +43,7 @@ const preparedSectionsBySchema = new WeakMap<
   JsonSchema,
   {
     hints: ConfigUiHints;
-    aurotroneIdEnabled: boolean;
+    maxIdEnabled: boolean;
     sections: Map<
       string,
       { schema: JsonSchema; tiers: ReturnType<typeof splitConfigSchemaByTier> }
@@ -68,7 +68,7 @@ function visibleSectionSchema(routeId: string, sectionSchema: JsonSchema): JsonS
 
 export function findSettingsSearchBlocks(params: {
   query: string;
-  aurotroneIdEnabled?: boolean;
+  maxIdEnabled?: boolean;
   schema: unknown;
   value: Record<string, unknown> | null;
   uiHints: ConfigUiHints;
@@ -131,13 +131,13 @@ export function findSettingsSearchBlocks(params: {
     return matches;
   }
   let prepared = preparedSectionsBySchema.get(schema);
-  const aurotroneIdEnabled = params.aurotroneIdEnabled === true;
+  const maxIdEnabled = params.maxIdEnabled === true;
   if (
     !prepared ||
     prepared.hints !== params.uiHints ||
-    prepared.aurotroneIdEnabled !== aurotroneIdEnabled
+    prepared.maxIdEnabled !== maxIdEnabled
   ) {
-    prepared = { hints: params.uiHints, aurotroneIdEnabled, sections: new Map() };
+    prepared = { hints: params.uiHints, maxIdEnabled, sections: new Map() };
     preparedSectionsBySchema.set(schema, prepared);
   }
   const value = params.value ?? {};
@@ -159,7 +159,7 @@ export function findSettingsSearchBlocks(params: {
           ? setupVisibleSchema(rawSectionSchema)
           : visibleSectionSchema(routeId, rawSectionSchema),
         key,
-        aurotroneIdEnabled,
+        maxIdEnabled,
       );
       section = {
         schema: sectionSchema,

@@ -1,4 +1,4 @@
-import { normalizeToolParameterSchema } from "@aurotrone/ai/internal/tool-schema";
+import { normalizeToolParameterSchema } from "@max/ai/internal/tool-schema";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { describe, expect, it } from "vitest";

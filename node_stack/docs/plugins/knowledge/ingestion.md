@@ -70,7 +70,7 @@ what was saved.
 
 ### Scheduled ingestion
 
-`knowledge-automation` sets up recurring ingestion through Aurotrone
+`knowledge-automation` sets up recurring ingestion through Max
 [automations](/automation) that run in a retained owner-delegated session, and
 verifies a complete scheduled run. For built-in sources, use
 [scribes](/plugins/knowledge/scribes).

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { RUNTIME_CONTEXT_FOOTER, RUNTIME_CONTEXT_HEADER } from "@aurotrone/llm-core/types";
+import { RUNTIME_CONTEXT_FOOTER, RUNTIME_CONTEXT_HEADER } from "@max/llm-core/types";
 import { afterAll, afterEach, beforeEach, expect } from "vitest";
 import { CHECKPOINT_INSTRUCTION_MARKER } from "../src/agents/sessions/compaction/checkpoint.js";
 import { checkpointText } from "../src/agents/sessions/compaction/checkpoint.test-support.js";
@@ -149,13 +149,13 @@ export function webFetchDirectoryChange(previous: WireRequest, current: WireRequ
       `Deferred tools: ${names.filter((name) => name !== "web_fetch").join(", ")}`,
     );
     const documentationCheck =
-      "A missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check `session_status` with `capabilities=true`, then ";
+      "A missing tool is this session's limit, not Max's. Before saying Max cannot do something, check `session_status` with `capabilities=true`, then ";
     return {
       directorySystem: normalized,
       system:
         count === 1
           ? normalized.replace(
-              `${documentationCheck}the docs index https://docs.aurotrone.ai/llms.txt.`,
+              `${documentationCheck}the docs index https://docs.max.ai/llms.txt.`,
               `${documentationCheck}the local docs.`,
             )
           : normalized,
@@ -307,13 +307,13 @@ const STEP_EVIDENCE: Partial<Record<TurnKind, (requests: WireRequest[], api: Api
 
 export function usePrefixRandomizedJourney(defaultSeeds: string) {
   const createFixture = useRuntimeProofFixture(afterEach);
-  const seeds = (process.env.AUROTRONE_PREFIX_RANDOM_SEEDS ?? defaultSeeds).split(",").map(Number);
+  const seeds = (process.env.MAX_PREFIX_RANDOM_SEEDS ?? defaultSeeds).split(",").map(Number);
   const completed = new Set<number>();
   const matched = new Set<string>();
   let surface: Api | undefined;
   afterAll(() => {
     const overridden =
-      process.env.AUROTRONE_PREFIX_RANDOM_SEEDS || process.env.AUROTRONE_PREFIX_RANDOM_JOURNEY;
+      process.env.MAX_PREFIX_RANDOM_SEEDS || process.env.MAX_PREFIX_RANDOM_JOURNEY;
     if (surface && !overridden && completed.size === seeds.length) {
       const known = SILENT_MERGE_APIS.has(surface) ? [SILENT_MERGE] : [];
       expect(known.filter((owner) => !matched.has(owner))).toEqual([]);
@@ -321,18 +321,18 @@ export function usePrefixRandomizedJourney(defaultSeeds: string) {
   });
   let assertSetting: string | undefined;
   beforeEach(() => {
-    assertSetting = process.env.AUROTRONE_PROMPT_CACHE_ASSERT;
-    process.env.AUROTRONE_PROMPT_CACHE_ASSERT = "0";
+    assertSetting = process.env.MAX_PROMPT_CACHE_ASSERT;
+    process.env.MAX_PROMPT_CACHE_ASSERT = "0";
   });
   afterEach(() => {
-    process.env.AUROTRONE_PROMPT_CACHE_ASSERT = assertSetting;
+    process.env.MAX_PROMPT_CACHE_ASSERT = assertSetting;
   });
   const runJourney = async (api: Api, seed: number, { toolSearch = true } = {}) => {
     surface = api;
-    const journey = process.env.AUROTRONE_PREFIX_RANDOM_JOURNEY
-      ? (process.env.AUROTRONE_PREFIX_RANDOM_JOURNEY.split(",") as TurnKind[])
+    const journey = process.env.MAX_PREFIX_RANDOM_JOURNEY
+      ? (process.env.MAX_PREFIX_RANDOM_JOURNEY.split(",") as TurnKind[])
       : randomJourney(seed);
-    const fixture = await createFixture(`aurotrone-prefix-random-${api}-${seed}-`, TOKEN, "1");
+    const fixture = await createFixture(`max-prefix-random-${api}-${seed}-`, TOKEN, "1");
     const TARGET = `agent:main:prefix-randomized-target-${seed}`;
     const SENDER = `agent:main:prefix-randomized-sender-${seed}`;
     const target: Array<{ step: number; kind: TurnKind; request: WireRequest; model: string }> = [];
@@ -450,13 +450,13 @@ export function usePrefixRandomizedJourney(defaultSeeds: string) {
       };
       const alternateRef = `${alternate.providerId}/${alternateModel}`;
       const runtime = fakeTransportRuntime(api);
-      transportEnv = captureEnv([...Object.keys(runtime.env), "AUROTRONE_TEST_FAST"]);
+      transportEnv = captureEnv([...Object.keys(runtime.env), "MAX_TEST_FAST"]);
       for (const [key, value] of Object.entries(runtime.env)) {
         setTestEnvValue(key, value);
       }
-      setTestEnvValue("AUROTRONE_TEST_FAST", "0");
-      deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
-      deleteTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR");
+      setTestEnvValue("MAX_TEST_FAST", "0");
+      deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
+      deleteTestEnvValue("MAX_BUNDLED_PLUGINS_DIR");
       await fs.writeFile(path.join(fixture.workspaceDir, "AGENTS.md"), "# Rules\n- Be brief.\n");
       await fs.writeFile(path.join(fixture.workspaceDir, "notes.txt"), "alpha\nbeta\n");
       await fs.writeFile(

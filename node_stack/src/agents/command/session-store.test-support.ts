@@ -7,8 +7,8 @@ import {
   patchSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesForTest } from "../../state/max-agent-db.js";
 import type { EmbeddedAgentRunResult } from "../embedded-agent-runner/types.js";
 import { updateSessionStoreAfterAgentRun as updateSessionStoreAfterAgentRunBase } from "./session-store.js";
 
@@ -17,15 +17,15 @@ export async function withTempSessionStore<T>(
 ): Promise<T> {
   const lifetime = createFixtureLifetime();
   onTestFinished(() => lifetime.cleanup());
-  const dir = lifetime.createTempDir("aurotrone-session-store-");
+  const dir = lifetime.createTempDir("max-session-store-");
   try {
     return await lifetime.run(async () => {
       try {
         return await run({ dir, storePath: path.join(dir, "sessions.json") });
       } finally {
         await lifetime.verifyCleanup(async () => {
-          await closeAurotroneAgentDatabasesAsync();
-          closeAurotroneAgentDatabasesForTest();
+          await closeMaxAgentDatabasesAsync();
+          closeMaxAgentDatabasesForTest();
         });
       }
     });
@@ -71,7 +71,7 @@ export async function updateSessionStoreAfterAgentRun(
   await updateSessionStoreAfterAgentRunBase({
     ...params,
     agentId: params.agentId ?? "main",
-    agentDir: params.agentDir ?? "/tmp/aurotrone-session-store-test-agent",
+    agentDir: params.agentDir ?? "/tmp/max-session-store-test-agent",
   });
 }
 

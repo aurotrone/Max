@@ -1,5 +1,5 @@
-import { defineStableChannelIngressIdentity } from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { defineStableChannelIngressIdentity } from "max/plugin-sdk/channel-ingress-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 export const twitchUserIdentity = defineStableChannelIngressIdentity({
   key: "sender-id",

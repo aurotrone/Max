@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isStringArray } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../shared/node-desktop-stream.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveDatabasePath } from "../state/max-state-db.paths.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import {
@@ -27,7 +27,7 @@ const MIGRATION_ID = "node-desktop-stream-pairing-defaults-v1";
 
 export function preserveLegacyDesktopStreamOptOut(
   device: PairedDevice,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   now: number,
 ): boolean {
   const commands = cfg.gateway?.nodes?.commands;
@@ -73,18 +73,18 @@ export function preserveLegacyDesktopStreamOptOut(
 }
 
 export async function migrateLegacyDesktopStreamOptOuts(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   baseDir?: string,
 ): Promise<number> {
   return await withDevicePairingLock(async () => {
     return withEngineStoreAdmission(() => {
-      const options = baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {};
+      const options = baseDir ? { env: { ...process.env, MAX_STATE_DIR: baseDir } } : {};
       if (isArtifactPreservingStateRead("agent", resolveDatabasePath(options))) {
         throw new Error(
           "Programming error: shared-state write during artifact-preserving inspection.",
         );
       }
-      const database = openAurotroneStateDatabase(options);
+      const database = openMaxStateDatabase(options);
       const receipt = executeSqliteQueryTakeFirstSync(
         database.db,
         getNodeSqliteKysely<Pick<DB, "migration_runs">>(database.db)
@@ -100,7 +100,7 @@ export async function migrateLegacyDesktopStreamOptOuts(
           "Desktop approval migration receipt is incomplete; existing approvals remain unchanged.",
         );
       }
-      return runAurotroneStateWriteTransaction(
+      return runMaxStateWriteTransaction(
         ({ db }) => {
           const now = Date.now();
           const state = readDevicePairingStoreStateFromDatabase(db);

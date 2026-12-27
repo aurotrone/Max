@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { configFor, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
@@ -40,7 +40,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const gatewaySuite = installConnectedSessionStoreGatewaySuite("aurotrone-gw-session-", {
+const gatewaySuite = installConnectedSessionStoreGatewaySuite("max-gw-session-", {
   client: { id: "gateway-client", version: "1.0.0", platform: "test", mode: "backend" },
 });
 
@@ -351,7 +351,7 @@ describe("gateway server agent", () => {
     }
     await storeDeviceAuthToken({ deviceId: identity.deviceId, ...token });
     const provenance = stamped ? { kind: "external_user" } : undefined;
-    const request = withEnvAsync({ AUROTRONE_SHELL: undefined }, () =>
+    const request = withEnvAsync({ MAX_SHELL: undefined }, () =>
       callGatewayFromCliWithTransport(
         "agent",
         {
@@ -420,7 +420,7 @@ describe("gateway server agent", () => {
       sessionTarget("sess-main-offloaded-media", String(call.sessionKey)),
     );
     expect(pending.items).toHaveLength(1);
-    expect(pending.items[0]?.message["__aurotrone"]?.media).toEqual(
+    expect(pending.items[0]?.message["__max"]?.media).toEqual(
       expect.arrayContaining([expect.objectContaining({ url: media?.[0]?.url })]),
     );
     const inboundAfter = await listInboundMedia();

@@ -46,7 +46,7 @@ type ProvisionOptions = NonNullable<Parameters<WorkerProvider["provision"]>[2]>;
 
 it("uses the real provider lifecycle and authorized private Git transport for presence demand", async () => {
   const git = await gitFixture({ setupRecipe: false });
-  vi.stubEnv("AUROTRONE_STATE_DIR", pool.root);
+  vi.stubEnv("MAX_STATE_DIR", pool.root);
   pool.config.agents = { entries: { main: {} } };
   setRuntimeConfigSnapshot(pool.config);
   const metadata = {

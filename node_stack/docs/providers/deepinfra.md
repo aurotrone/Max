@@ -1,8 +1,8 @@
 ---
-summary: "Use DeepInfra's unified API to access the most popular open source and frontier models in Aurotrone"
+summary: "Use DeepInfra's unified API to access the most popular open source and frontier models in Max"
 read_when:
   - You want a single API key for the top open source LLMs
-  - You want to run models via DeepInfra's API in Aurotrone
+  - You want to run models via DeepInfra's API in Max
 title: "DeepInfra"
 ---
 
@@ -14,7 +14,7 @@ and config; DeepInfra-specific values are below.
 | Property        | Value                                                   |
 | --------------- | ------------------------------------------------------- |
 | Provider id     | `deepinfra`                                             |
-| Package         | `@aurotrone/deepinfra-provider`                          |
+| Package         | `@max/deepinfra-provider`                          |
 | Auth env var    | `DEEPINFRA_API_KEY` (Dashboard / Keys on deepinfra.com) |
 | Onboarding flag | `--auth-choice deepinfra-api-key`                       |
 | Direct CLI flag | `--deepinfra-api-key <key>`                             |
@@ -24,7 +24,7 @@ and config; DeepInfra-specific values are below.
 
 ## Surfaces
 
-| Surface                  | Default model                      | Aurotrone config/tool                                  |
+| Surface                  | Default model                      | Max config/tool                                  |
 | ------------------------ | ---------------------------------- | ----------------------------------------------------- |
 | Chat / model provider    | `deepseek-ai/DeepSeek-V4-Flash`    | `agents.defaults.model`                               |
 | Image generation/editing | `black-forest-labs/FLUX-1-schnell` | `image_generate`, `agents.defaults.mediaModels.image` |
@@ -35,7 +35,7 @@ and config; DeepInfra-specific values are below.
 | Memory embeddings        | `BAAI/bge-m3`                      | `memory.search.provider: "deepinfra"`                 |
 
 With `DEEPINFRA_API_KEY` set, chat, image, and video catalogs refresh live from
-`https://api.deepinfra.com/v1/openai/models?sort_by=aurotrone&filter=with_meta`
+`https://api.deepinfra.com/v1/openai/models?sort_by=max&filter=with_meta`
 (cached five minutes). Discovery adds selectable models (`image-gen` and
 `video-gen` types for media); per-surface defaults stay as above. Other
 surfaces use static catalogs. Reranking, classification, object detection, and
@@ -43,7 +43,7 @@ other DeepInfra model types are not registered.
 
 Video generation uses the async endpoint
 `https://api.deepinfra.com/v1/openai/videos` (submit, then poll) and honors a
-configured `baseUrl`. `aurotrone doctor --fix` migrates `nativeBaseUrl` or
+configured `baseUrl`. `max doctor --fix` migrates `nativeBaseUrl` or
 `/v1/inference` values on `api.deepinfra.com` to `baseUrl`; custom native
 endpoints get a doctor notice and need a manual OpenAI-compatible `baseUrl`.
 Video generation fails with an actionable error, before sending a request,
@@ -57,7 +57,7 @@ Any model on deepinfra.com works as `deepinfra/<provider>/<model>`, for example
 `deepinfra/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B`,
 `deepinfra/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B`, or
 `deepinfra/Qwen/Qwen3-Max`. Use `/models deepinfra` or
-`aurotrone models list --provider deepinfra` for the current list.
+`max models list --provider deepinfra` for the current list.
 
 Without credentials, the bundled catalog is used without fetching. With
 credentials, live discovery does not append bundled models missing from the
@@ -65,7 +65,7 @@ response, and a successful empty response clears discovered chat models. A
 failed request marks chat discovery unavailable and keeps the last successful
 catalog for the same configuration and credentials. (The plugin's public
 `buildDeepInfraProvider` API keeps an advisory default that retains bundled
-choices on failure; Aurotrone's registered catalog hook uses
+choices on failure; Max's registered catalog hook uses
 `discoveryMode: "strict"`.)
 
 ## Thinking
@@ -78,11 +78,11 @@ Off support is model-specific.
 
 ## Prompt caching
 
-On `https://api.deepinfra.com/v1/openai`, Aurotrone sends a stable
+On `https://api.deepinfra.com/v1/openai`, Max sends a stable
 `prompt_cache_key` (an explicit request cache key, else the session ID) to
 improve automatic prefix cache reuse. `cacheRetention: "none"` suppresses the
 hint but does not disable DeepInfra's automatic cache. Custom endpoints keep
-their configured behavior. Aurotrone does not enable paid cache retention. See
+their configured behavior. Max does not enable paid cache retention. See
 [DeepInfra prompt caching](https://docs.deepinfra.com/chat/prompt-caching).
 
 ## Price estimates

@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { hydrateSessionStoreSkillPromptRefs } from "../config/sessions/skill-prompt-blobs.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { expandHomePrefix, resolveOsHomeDir } from "../infra/home-dir.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { decodeXml } from "../shared/xml.js";
 import { resolveBundledSkillsDir } from "../skills/loading/bundled-dir.js";
 import { resolveConfigDir, shortenHomePath } from "../utils.js";
@@ -41,7 +41,7 @@ function resolveSessionSnapshotBundledSkillsDir(): string | undefined {
   if (resolved) {
     return resolved;
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -124,13 +124,13 @@ function isWindowsAbsolutePath(value: string): boolean {
 }
 function isBundledRuntimeSkillsPath(beforeSkillRoot: readonly string[]): boolean {
   const lower = beforeSkillRoot.map((segment) => segment.toLowerCase());
-  const aurotroneIndex = lower.lastIndexOf("aurotrone");
+  const maxIndex = lower.lastIndexOf("max");
   return (
     lower.some(
       (segment) =>
-        segment === "dist-runtime" || segment === "node_modules" || segment.startsWith("aurotrone@"),
+        segment === "dist-runtime" || segment === "node_modules" || segment.startsWith("max@"),
     ) ||
-    (aurotroneIndex > 0 && ["tmp", "temp"].includes(lower[aurotroneIndex - 1]!))
+    (maxIndex > 0 && ["tmp", "temp"].includes(lower[maxIndex - 1]!))
   );
 }
 function extractBundledSkillRelativeSegments(cachedPath: string): string[] | undefined {
@@ -240,7 +240,7 @@ function loadSessionStoreForSnapshotScan(storePath: string): Record<string, Sess
 }
 
 type SessionSnapshotScanOptions = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 };
 

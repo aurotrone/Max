@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -385,7 +385,7 @@ it("lets only a direct owner turn create a top-level worker as the user and exch
         ? { kind: "external_user" }
         : { kind: "external_user", sourceTool: "sessions_send" },
     );
-    expect(entry["__aurotrone"]).toMatchObject({
+    expect(entry["__max"]).toMatchObject({
       senderIdentity: { type: "profile", id: owner?.id },
     });
     expect(entry.senderLabel).toBeUndefined();

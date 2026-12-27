@@ -187,7 +187,7 @@ function createHttpCaptureEventBase(params: {
   return {
     sessionId: params.settings.sessionId,
     ts: Date.now(),
-    sourceScope: "aurotrone",
+    sourceScope: "max",
     sourceProcess: params.settings.sourceProcess,
     protocol: params.transport ?? params.url.protocol,
     direction: params.direction,
@@ -225,7 +225,7 @@ export function initializeDebugProxyCapture(
     id: settings.sessionId,
     startedAt: Date.now(),
     mode,
-    sourceScope: "aurotrone",
+    sourceScope: "max",
     sourceProcess: settings.sourceProcess,
     proxyUrl: settings.proxyUrl,
   });
@@ -535,7 +535,7 @@ function captureOwnedWsEvent(
     {
       sessionId: settings.sessionId,
       ts: Date.now(),
-      sourceScope: "aurotrone",
+      sourceScope: "max",
       sourceProcess: settings.sourceProcess,
       ...url,
       direction: params.direction,
@@ -641,7 +641,7 @@ export async function initializeDebugProxyCaptureAsync(
     id: settings.sessionId,
     startedAt: Date.now(),
     mode,
-    sourceScope: "aurotrone" as const,
+    sourceScope: "max" as const,
     sourceProcess: settings.sourceProcess,
     proxyUrl: settings.proxyUrl,
   };

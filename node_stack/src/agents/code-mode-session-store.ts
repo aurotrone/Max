@@ -11,7 +11,7 @@ import {
 import { runWithMainThreadTask } from "../infra/main-thread-stall.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { registerAurotroneAgentDatabaseSyncResource } from "../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseSyncResource } from "../state/max-agent-db-resources.js";
 import { stringifyCodeModeJsonSafe } from "./code-mode-json.js";
 import {
   CODE_MODE_STORE_CUSTOM_TYPE as CUSTOM_TYPE,
@@ -53,7 +53,7 @@ const replaySnapshots = resolveGlobalSingleton<{
   entries: Map<string, ReplaySnapshot>;
   unsubscribe: (() => void) | undefined;
 }>(
-  Symbol.for("aurotrone.codeModeReplaySnapshots"),
+  Symbol.for("max.codeModeReplaySnapshots"),
   () => ({
     entries: new Map<string, ReplaySnapshot>(),
     unsubscribe: undefined,
@@ -118,7 +118,7 @@ function replayAdmitted(
       }
     }
   });
-  const unregister = registerAurotroneAgentDatabaseSyncResource({
+  const unregister = registerMaxAgentDatabaseSyncResource({
     agentId: binding.database.agentId,
     path: binding.database.path,
     revoke: () => discardReplaySnapshot(key),

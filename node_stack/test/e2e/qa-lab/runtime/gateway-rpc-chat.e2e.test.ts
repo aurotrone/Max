@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, onTestFailed, vi } from "vitest";
 import { z } from "zod";
 import { isInternalRuntimeContextCarrierText } from "../../../../extensions/qa-lab/api.js";
@@ -469,7 +469,7 @@ describe("Gateway chat RPCs", () => {
           agents.ownership = "explicit";
           agents.entries = { main: {}, work: {} };
           for (const model of Object.values(agents.defaults?.models ?? {})) {
-            model.agentRuntime = { id: "aurotrone" };
+            model.agentRuntime = { id: "max" };
           }
           config.session = { ...config.session, scope: "global" };
           return config;

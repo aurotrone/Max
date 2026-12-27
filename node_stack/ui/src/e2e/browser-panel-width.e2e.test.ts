@@ -71,7 +71,7 @@ suite.define(() => {
           expect
             .soft(
               await page
-                .locator("aurotrone-tooltip")
+                .locator("max-tooltip")
                 .filter({ hasText: "https://example.com/docs" })
                 .count(),
             )

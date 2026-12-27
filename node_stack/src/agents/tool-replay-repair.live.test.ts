@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import { expectDefined } from "@max/normalization-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import { SessionManager } from "max/plugin-sdk/agent-sessions";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { discoverAuthStorageFacts, discoverModelsAsync } from "./agent-model-discovery.js";
@@ -17,14 +17,14 @@ import {
   resolveLiveCredentialPrecedence,
 } from "./live-test-helpers.js";
 import { getApiKeyForModelCore, requireApiKey } from "./model-auth.js";
-import { ensureAurotroneModelsJson } from "./models-config.js";
+import { ensureMaxModelsJson } from "./models-config.js";
 import { transformTransportMessages } from "./transport-message-transform.js";
 
 const LIVE = isLiveTestEnabled();
 const REQUIRE_PROFILE_KEYS = isLiveProfileKeyModeEnabled();
 const DEFAULT_TARGET_MODEL_REFS = "openai/gpt-5.6-luna,google/gemini-3-flash-preview";
 const TARGET_MODEL_REFS = parseTargetModelRefs(
-  process.env.AUROTRONE_LIVE_TOOL_REPLAY_REPAIR_MODELS ?? DEFAULT_TARGET_MODEL_REFS,
+  process.env.MAX_LIVE_TOOL_REPLAY_REPAIR_MODELS ?? DEFAULT_TARGET_MODEL_REFS,
 );
 const describeLive = LIVE ? describe : describe.skip;
 
@@ -73,7 +73,7 @@ function parseTargetModelRefs(raw: string | undefined): TargetModelRef[] {
     const modelId = rest.join("/").trim();
     if (!provider?.trim() || !modelId) {
       throw new Error(
-        `Invalid AUROTRONE_LIVE_TOOL_REPLAY_REPAIR_MODELS entry: ${JSON.stringify(ref)}`,
+        `Invalid MAX_LIVE_TOOL_REPLAY_REPAIR_MODELS entry: ${JSON.stringify(ref)}`,
       );
     }
     refs.push({ ref, provider: provider.trim(), modelId });
@@ -220,7 +220,7 @@ function isKnownLiveBlocker(errorMessage: string): boolean {
 
 async function prepareLiveTarget(target: TargetModelRef) {
   const cfg = await readLiveTestConfig();
-  await ensureAurotroneModelsJson(cfg);
+  await ensureMaxModelsJson(cfg);
 
   const agentDir = resolveDefaultAgentDir(cfg);
   const { authStorage } = await discoverAuthStorageFacts(agentDir);

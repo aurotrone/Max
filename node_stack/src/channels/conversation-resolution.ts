@@ -1,8 +1,8 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+} from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveTargetPrefixedChannel,
   stripOutboundTargetKindPrefix,
@@ -42,7 +42,7 @@ type ConversationResolution = {
 };
 
 export type ResolveCommandConversationResolutionInput = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   plugin?: ChannelPlugin;
   channel?: string | null;
   accountId?: string | null;
@@ -60,7 +60,7 @@ export type ResolveCommandConversationResolutionInput = {
 };
 
 type ResolveInboundConversationResolutionInput = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string | null;
   accountId?: string | null;
   to?: string | null;

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { sameFileContentsSync } from "@aurotrone/fs-safe/advanced";
+import { sameFileContentsSync } from "@max/fs-safe/advanced";
 import { isSessionArchiveArtifactName } from "../config/sessions/artifacts.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { assertAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-maintenance.js";
-import { readExistingAgentSchemaMeta } from "../state/aurotrone-agent-db-schema-helpers.js";
-import { assertSupportedAgentMigrationSchemas } from "../state/aurotrone-agent-db-session-migrations.js";
-import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
+import { assertMaxAgentDatabaseOwner } from "../state/max-agent-db-maintenance.js";
+import { readExistingAgentSchemaMeta } from "../state/max-agent-db-schema-helpers.js";
+import { assertSupportedAgentMigrationSchemas } from "../state/max-agent-db-session-migrations.js";
+import type { MaxStateLeaseContext } from "../state/max-state-lease.js";
 import { sameFileMutationFingerprint } from "./file-descriptor.js";
 import { FsSafeError } from "./fs-safe.js";
 import {
@@ -94,13 +94,13 @@ function assertEqualFileSets(copy: Target, owner: Target): void {
   }
 }
 
-function checkpoint(target: Target, maintenance: AurotroneStateLeaseContext): void {
+function checkpoint(target: Target, maintenance: MaxStateLeaseContext): void {
   maintenance.assertOwned();
   const database = openNodeSqliteDatabase(
     resolveExistingSqliteFileUri(fs.realpathSync.native(target.path)),
   );
   try {
-    assertAurotroneAgentDatabaseOwner(database, { agentId: target.agentId, pathname: target.path });
+    assertMaxAgentDatabaseOwner(database, { agentId: target.agentId, pathname: target.path });
     assertSupportedAgentMigrationSchemas(database, target.path, readSqliteUserVersion(database));
     maintenance.assertOwned();
     truncateSqliteWal(database, target.path);
@@ -149,7 +149,7 @@ export function hasMisplacedAgentDatabaseCopies(targets: readonly Target[]): boo
 
 export function recoverMisplacedAgentDatabaseCopies(params: {
   targets: readonly Target[];
-  maintenance: AurotroneStateLeaseContext;
+  maintenance: MaxStateLeaseContext;
 }): Map<string, Recovery> {
   const metadata = readTargetOwnerMetadata(params.targets);
   const results = new Map<string, Recovery>();
@@ -177,7 +177,7 @@ export function recoverMisplacedAgentDatabaseCopies(params: {
       const recovery = moveSqliteFilesAside(target.path, () => params.maintenance.assertOwned());
       results.set(target.path, {
         recovered: true,
-        warning: `Recovered agent ${target.agentId}: ${target.path} was a byte-identical copy of agent ${ownerId}'s database. Preserved the copy at ${recovery.movedFiles.join(", ")}. Agent ${target.agentId} can start with a fresh database. Run aurotrone doctor --fix to verify repairs.`,
+        warning: `Recovered agent ${target.agentId}: ${target.path} was a byte-identical copy of agent ${ownerId}'s database. Preserved the copy at ${recovery.movedFiles.join(", ")}. Agent ${target.agentId} can start with a fresh database. Run max doctor --fix to verify repairs.`,
       });
     } catch (error) {
       results.set(target.path, {

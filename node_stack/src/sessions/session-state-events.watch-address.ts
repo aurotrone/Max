@@ -1,5 +1,5 @@
-import { isValidAgentId } from "@aurotrone/normalization-core/agent-id";
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+import { isValidAgentId } from "@max/normalization-core/agent-id";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 
 export function sessionStateWatchAgentId(sessionKey: string): string | undefined {
   const parsed = parseAgentSessionKeyParts(sessionKey);

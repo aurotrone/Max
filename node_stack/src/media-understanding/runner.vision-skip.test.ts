@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { hasAvailableAuthForProvider as checkAvailableAuth } from "../agents/model-auth.js";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import type { MediaUnderstandingModelConfig } from "../config/types.tools.js";
 import { readImageMetadataFromHeader } from "../media/image-header-metadata.js";
@@ -70,7 +70,7 @@ async function withImageFixture<T>(run: (fixture: ImageFixture) => Promise<T>): 
   let result: { value: T } | undefined;
   await withMediaFixture(
     {
-      filePrefix: "aurotrone-image",
+      filePrefix: "max-image",
       extension: "png",
       mediaType: "image/png",
       fileContents: Buffer.from("image"),
@@ -95,7 +95,7 @@ function imageModel(id: string): ModelDefinitionConfig {
 }
 
 function activateProvider(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   provider: MediaUnderstandingProvider,
   pluginId = provider.id,
 ) {
@@ -163,10 +163,10 @@ function imageProvider(
   return { id, capabilities: ["image"], describeImage };
 }
 
-function imageConfig(models: MediaUnderstandingModelConfig[]): AurotroneConfig {
+function imageConfig(models: MediaUnderstandingModelConfig[]): MaxConfig {
   return { tools: { media: { models } } };
 }
-function configuredProvider(id: string, baseUrl: string, apiKey?: string): AurotroneConfig {
+function configuredProvider(id: string, baseUrl: string, apiKey?: string): MaxConfig {
   return { models: { providers: { [id]: { baseUrl, apiKey, models: [] } } } };
 }
 const describeSentinel = () =>
@@ -233,7 +233,7 @@ describe("automatic media selection", () => {
     "auto-selects hookless image providers from %s",
     async (source) => {
       const provider = "selection-image";
-      const cfg: AurotroneConfig = {};
+      const cfg: MaxConfig = {};
       if (source === "config") {
         cfg.models = mediaModels(provider, "vision", ["text", "image"]);
       } else {
@@ -511,7 +511,7 @@ it("skips malformed image defaults and runs providerless fallbacks on their conf
 it("routes legacy MiniMax chat models through VLM despite catalog image input", async () => {
   catalog = [catalogModel("minimax-portal", "MiniMax-M2.7", "MiniMax M2.7")];
   vi.stubEnv("MINIMAX_API_KEY", "test-minimax-key");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     models: {
       providers: {
         "minimax-portal": {
@@ -540,11 +540,11 @@ it("passes workspace and agent context to auth and writable catalog reads", asyn
   hasAvailableAuthForProvider.mockClear();
   const scope = {
     agentId: "vision-agent",
-    agentDir: "/tmp/aurotrone-agent",
-    workspaceDir: "/tmp/aurotrone-workspace",
+    agentDir: "/tmp/max-agent",
+    workspaceDir: "/tmp/max-workspace",
   };
   await hasAvailableAuthForProvider.withImplementation(
-    async (params) => params.workspaceDir === "/tmp/aurotrone-workspace",
+    async (params) => params.workspaceDir === "/tmp/max-workspace",
     async () => {
       const result = await runImage({
         cfg: {},
@@ -556,8 +556,8 @@ it("passes workspace and agent context to auth and writable catalog reads", asyn
       expect(hasAvailableAuthForProvider).toHaveBeenCalledWith(
         expect.objectContaining({
           provider: "workspace-vision",
-          agentDir: "/tmp/aurotrone-agent",
-          workspaceDir: "/tmp/aurotrone-workspace",
+          agentDir: "/tmp/max-agent",
+          workspaceDir: "/tmp/max-workspace",
         }),
       );
       expect(loadModelCatalog).toHaveBeenCalledWith({ config: {}, ...scope });
@@ -601,7 +601,7 @@ describe("image resizing", () => {
     imagePolicy
       .mockReset()
       .mockResolvedValue(options.policy ?? { maxSidePx: 1600, preferredSidePx: 1400 });
-    const root = tempDirs.make("aurotrone-image-resize-");
+    const root = tempDirs.make("max-image-resize-");
     const attachmentPath = path.join(root, options.fileName ?? "phone.png");
     await fs.writeFile(attachmentPath, source);
     const cache = new MediaAttachmentCache(
@@ -694,10 +694,10 @@ describe("image resizing", () => {
 describe("apply registry lifetime", () => {
   const activeModel = { provider: "usage-proxy", model: "gpt-5.4" };
   const registryBuild = vi.fn();
-  const visionConfig: AurotroneConfig = {
+  const visionConfig: MaxConfig = {
     models: mediaModels(activeModel.provider, activeModel.model, ["text", "image"]),
   };
-  function configWithModels(capabilities?: ("image" | "audio" | "video")[]): AurotroneConfig {
+  function configWithModels(capabilities?: ("image" | "audio" | "video")[]): MaxConfig {
     return {
       ...visionConfig,
       ...(capabilities
@@ -713,7 +713,7 @@ describe("apply registry lifetime", () => {
       ],
     };
   }
-  const apply = (ctx: MsgContext, cfg: AurotroneConfig) =>
+  const apply = (ctx: MsgContext, cfg: MaxConfig) =>
     applyMediaUnderstanding({ ctx, cfg, activeModel });
   const breakRegistry = () =>
     registryBuild.mockImplementation(() => {

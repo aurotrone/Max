@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { setReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
@@ -18,9 +18,9 @@ import { createPendingFinalFixture } from "../../infra/outbound/delivery-queue.t
 import { createStructuredOutboundPayloadPlan } from "../../infra/outbound/payloads.js";
 import { peekSystemEvents, resetSystemEventsForTest } from "../../infra/system-events.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { dispatchRoutedChannelTurn } from "./lifecycle.js";
 import type { ChannelTurnDeliveryAdapter } from "./types.js";
@@ -53,7 +53,7 @@ vi.mock("../../config/sessions/transcript.js", async (importOriginal) => ({
 }));
 
 describe("final delivery custody end to end", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-final-custody-e2e-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-final-custody-e2e-");
   let storePath: string;
   const sessionKey = "agent:main:telegram:direct:chat-1";
   const route = { channel: "telegram", accountId: "default" };
@@ -249,8 +249,8 @@ describe("final delivery custody end to end", () => {
     expect(nextTurn).toHaveBeenCalledOnce();
     expectNoExtraMessage();
 
-    await closeAurotroneAgentDatabasesAsync(path.dirname(storePath));
-    closeAurotroneAgentDatabasesForTest(path.dirname(storePath));
+    await closeMaxAgentDatabasesAsync(path.dirname(storePath));
+    closeMaxAgentDatabasesForTest(path.dirname(storePath));
     await settleDurableDelivery(completion, { platformSendStarted: true });
     await freshTurn();
     expect(entry()?.pendingFinalDelivery).toEqual(recorded);

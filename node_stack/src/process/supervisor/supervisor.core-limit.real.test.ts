@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform !== "linux")(
   "disables agent and descendant cores without changing Gateway helper limits or argv0",
   async () => {
-    const directory = tempDirs.make("aurotrone-core-limit-");
+    const directory = tempDirs.make("max-core-limit-");
     const source = `
       import { readFileSync } from "node:fs";
       ${await serviceChildHostTransportPrelude(directory)}
@@ -51,7 +51,7 @@ it.skipIf(process.platform !== "linux")(
         "-e",
         source,
       ],
-      { env: { ...process.env, AUROTRONE_SERVICE_MARKER: "core-limit-fixture" }, timeout: 30_000 },
+      { env: { ...process.env, MAX_SERVICE_MARKER: "core-limit-fixture" }, timeout: 30_000 },
     );
     const observed = JSON.parse(stdout.trim());
     expect(observed.before).toEqual(["1048576", "1048576"]);

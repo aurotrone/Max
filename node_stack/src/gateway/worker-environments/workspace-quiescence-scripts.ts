@@ -11,7 +11,7 @@ const os = require("node:os");
 const path = require("node:path");
 const root = fs.realpathSync(process.argv[1]);
 const workspaceKey = crypto.createHash("sha256").update(root).digest("hex");
-const leaseDirectory = path.join(os.homedir(), ".aurotrone-worker", "quiescence");
+const leaseDirectory = path.join(os.homedir(), ".max-worker", "quiescence");
 const windowsLeaseDatabasePath = path.join(leaseDirectory, "windows-shared-host.sqlite");`;
 const REMOTE_QUIESCENCE_CONTEXT_JS = String.raw`const childProcess = require("node:child_process");
 ${QUIESCENCE_CONTEXT_JS}`;

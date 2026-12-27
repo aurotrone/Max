@@ -111,7 +111,7 @@ export async function prepareLiveCredentialProducer(
   }
   await fixture.setSessionOwner(self.profile.id);
   const fallbackEnv =
-    kind === "live-fallback" ? captureEnv(["AUROTRONE_GATEWAY_PASSWORD"]) : undefined;
+    kind === "live-fallback" ? captureEnv(["MAX_GATEWAY_PASSWORD"]) : undefined;
   return {
     send: (params) => operator.request("chat.send", params),
     revoke: async () => {
@@ -184,7 +184,7 @@ export async function prepareLiveCredentialProducer(
         case "live-fallback": {
           const before = resolveGatewayAuthForConfig({ config: fixture.config }).password;
           assert(before && fixture.config.gateway?.auth?.password === undefined);
-          setTestEnvValue("AUROTRONE_GATEWAY_PASSWORD", randomUUID());
+          setTestEnvValue("MAX_GATEWAY_PASSWORD", randomUUID());
           expect(resolveGatewayAuthForConfig({ config: fixture.config }).password).not.toBe(before);
         }
       }

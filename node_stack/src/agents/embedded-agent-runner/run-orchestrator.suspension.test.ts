@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAssistantMessageEventStream, type Context } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream, type Context } from "max/plugin-sdk/llm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -14,17 +14,17 @@ import {
   loadSessionEntryReadOnly as loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
+import { hasMaxAgentDatabaseAsyncResources } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import {
   runWithDeferredSessionSuspension,
   suspendSession,
@@ -67,7 +67,7 @@ beforeAll(async () => {
   vi.doUnmock("../runtime-plan/build.js");
   vi.doUnmock("../../plugins/provider-runtime.js");
   vi.doUnmock("../../plugins/provider-hook-runtime.js");
-  vi.doMock("../models-config.js", () => ({ ensureAurotroneModelsJson: vi.fn() }));
+  vi.doMock("../models-config.js", () => ({ ensureMaxModelsJson: vi.fn() }));
   vi.doMock("./model.js", async (importOriginal) => {
     const { AuthStorage, ModelRegistry } = await import("../sessions/index.js");
     return {
@@ -115,8 +115,8 @@ async function joinSuspensionWrites() {
 }
 
 async function closeAgentDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 }
 
 const expectAbsent = async (file: string) => expect(fs.access(file)).rejects.toThrow();
@@ -125,30 +125,30 @@ afterEach(async () => {
   await joinSuspensionWrites();
   await closeAgentDatabases();
   for (const root of tempRoots.dirs) {
-    await closeAurotroneStateDatabaseByPathAsync(
-      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: path.join(root, "final") }),
+    await closeMaxStateDatabaseByPathAsync(
+      resolveMaxStateSqlitePath({ MAX_STATE_DIR: path.join(root, "final") }),
     );
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   expect(
-    hasAurotroneAgentDatabaseAsyncResources(),
+    hasMaxAgentDatabaseAsyncResources(),
     "fixture workers must settle before root deletion",
   ).toBe(false);
   tempRoots.cleanup();
 });
 
 afterAll(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 async function createRun(sessionPersistence?: "durable" | "detached", agentId = "research") {
-  const root = tempRoots.make("aurotrone-suspension-boundary-");
+  const root = tempRoots.make("max-suspension-boundary-");
   const stateDir = path.join(root, "final");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const agentDir = path.join(root, "staged", "agents", agentId, "agent");
   const workspaceDir = path.join(root, "workspace");
   await fs.mkdir(agentDir, { recursive: true });
@@ -186,7 +186,7 @@ async function createRun(sessionPersistence?: "durable" | "detached", agentId = 
   return {
     params,
     scope,
-    database: path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
+    database: path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite"),
     seed: (entry: Parameters<typeof upsertSessionEntryCore>[1] = {}) =>
       upsertSessionEntryCore(scope, { sessionId, updatedAt: 1, ...entry }),
     expectNoAgent: () => expectAbsent(path.join(stateDir, "agents")),
@@ -573,8 +573,8 @@ describe("embedded run detached session metadata", () => {
   });
 
   it.each([
-    ["aurotrone", true],
-    ["aurotrone", false],
+    ["max", true],
+    ["max", false],
     ["codex", true],
     ["codex", false],
   ] as const)(

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { buildInventory } from "../fixtures/model-profile-parity/inventory.mjs";
 
-const source = "extensions/demo/aurotrone.plugin.json";
+const source = "extensions/demo/max.plugin.json";
 
 it("keeps task routes separate from aliases, discovery, auth and media registrations", () => {
   const manifest = {
@@ -289,7 +289,7 @@ it("keeps standalone declarations and excludes private data from coverage JSON",
         },
       },
       {
-        source: "extensions/other/aurotrone.plugin.json",
+        source: "extensions/other/max.plugin.json",
         manifest: {
           id: "other",
           setup: { providers: [{ id: "remote", authMethods: ["local"], envVars: [hidden] }] },

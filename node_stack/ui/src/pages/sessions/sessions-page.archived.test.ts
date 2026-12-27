@@ -252,13 +252,13 @@ describe("sessions page archived deletion", () => {
   it.each([
     [
       "missing page",
-      "Aurotrone couldn’t load the list of archived sessions, so it didn’t delete any.",
+      "Max couldn’t load the list of archived sessions, so it didn’t delete any.",
     ],
     [
       "stalled page",
-      "Aurotrone couldn’t load the next page of archived sessions, so it didn’t delete any.",
+      "Max couldn’t load the next page of archived sessions, so it didn’t delete any.",
     ],
-    ["incomplete list", "Aurotrone couldn’t list every archived session, so it didn’t delete any."],
+    ["incomplete list", "Max couldn’t list every archived session, so it didn’t delete any."],
     ["request error", "List unavailable"],
   ] as const)(
     "explains %s before confirming or deleting archived sessions",

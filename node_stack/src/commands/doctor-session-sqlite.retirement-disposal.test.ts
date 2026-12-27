@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import * as replaceFile from "@aurotrone/fs-safe/atomic";
+import * as replaceFile from "@max/fs-safe/atomic";
 import { expect, it, vi } from "vitest";
 import { SessionManager } from "../agents/sessions/session-manager.js";
 import { readSessionTranscriptHistoryEventPage as historyPage } from "../config/sessions/session-accessor.sqlite-history-events.js";
@@ -20,8 +20,8 @@ import * as sqliteReaders from "../infra/session-sqlite-migration-readers.js";
 import { readMainDatabasePosixLocks } from "../infra/sqlite-posix-locks.test-support.js";
 import * as sqlitePrivateDirectory from "../infra/sqlite-private-directory.js";
 import * as windowsPrivateDirectory from "../infra/windows-private-directory.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { runOutsideAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { runOutsideMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireRecovery as retire } from "./doctor-session-sqlite.fixtures.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -37,8 +37,8 @@ import {
 } from "./doctor-session-sqlite.test-support.js";
 import { withDoctorSqliteMaintenanceLock } from "./doctor-sqlite-maintenance-lock.js";
 
-vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/atomic")>()),
+vi.mock("@max/fs-safe/atomic", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/atomic")>()),
 }));
 
 const { createLegacyStore, createVerifiedRecoveryStore } = useDoctorSessionSqliteTestFixture();
@@ -246,7 +246,7 @@ it("refuses retirement while a peer maintenance operation holds the selected sta
     operation: "fixture import",
     run: async () => {
       await expect(
-        runOutsideAurotroneDatabaseMaintenanceScope(() => retire(store, confirm, preview)),
+        runOutsideMaxDatabaseMaintenanceScope(() => retire(store, confirm, preview)),
       ).rejects.toThrow("without an active schema lease or maintenance scope");
     },
   });
@@ -273,7 +273,7 @@ it.each([
   } else {
     expect(move).toBeDefined();
   }
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const result = await retire(store);
   expect(result.totals.removedFiles).toBe(0);
   if (move) {
@@ -388,7 +388,7 @@ it("retires verified originals after remount while preserving current SQLite and
   const store = transcriptStore(
     message(
       "original-only",
-      "hello\n\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nretired context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>",
+      "hello\n\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nretired context\n<<<END_MAX_INTERNAL_CONTEXT>>>",
     ),
     message("user-1", "hello"),
     {
@@ -432,7 +432,7 @@ it("retires verified originals after remount while preserving current SQLite and
     content: "history written after the upgrade",
     timestamp: Date.now(),
   });
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const sqlitePath = imported.targets[0]!.sqlitePath;
   const databaseBefore = fs.readFileSync(sqlitePath);
   expectMissing(`${sqlitePath}-wal`, `${sqlitePath}-shm`);

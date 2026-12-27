@@ -51,7 +51,7 @@ describe("swarm scheduler", () => {
     scheduler = await import("./swarm-scheduler.js");
     ({ enqueueSwarmRun } = await import("./swarm-scheduler.lifecycle.test-support.js"));
     ({ PluginRuntimeCloseRetainedError } = await import("../../../plugins/runtime-close-error.js"));
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
   });
 
   afterEach(async () => {

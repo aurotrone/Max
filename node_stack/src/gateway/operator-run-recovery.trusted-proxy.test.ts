@@ -1,11 +1,11 @@
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
@@ -26,10 +26,10 @@ import {
 import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-generation.js";
 
 type TrustedProxyConfig = NonNullable<
-  NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["trustedProxy"]
+  NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>["trustedProxy"]
 >;
 
-function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): AurotroneConfig {
+function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): MaxConfig {
   return {
     gateway: {
       auth: {
@@ -46,7 +46,7 @@ function proxyConfig(trustedProxy: Partial<TrustedProxyConfig> = {}): AurotroneC
   };
 }
 
-function proxyGeneration(config: AurotroneConfig) {
+function proxyGeneration(config: MaxConfig) {
   return resolveSharedGatewaySessionGeneration(
     resolveGatewayAuthForConfig({ config }),
     config.gateway?.trustedProxies,
@@ -55,11 +55,11 @@ function proxyGeneration(config: AurotroneConfig) {
 
 function withSavedProxySource(
   run: (params: {
-    changeConfig: (next: AurotroneConfig) => void;
+    changeConfig: (next: MaxConfig) => void;
     restoreSaved: () => ReturnType<typeof restoreGatewayQueuedOperatorRecovery>;
   }) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     const profile = ensureProfileForEmail("proxy-automation@example.test");
     const config = proxyConfig();
     setRuntimeConfigSnapshot(config);
@@ -104,7 +104,7 @@ function withSavedProxySource(
 
 describe("saved proxy-authenticated operator sources", () => {
   it("admits operator work after authenticating a mixed-case email allowlist", () =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = proxyConfig({ allowUsers: ["Nick@Example.com"], allowLoopback: true });
       config.gateway!.trustedProxies = ["127.0.0.1"];
       config.gateway!.auth!.identityScopes = { "nick@example.com": ["operator.admin"] };
@@ -175,7 +175,7 @@ it.each([
 ] as const)(
   "refuses $savedFormat password-fallback starts after the credential is $change without cancelling admitted work",
   async ({ change, savedFormat }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const config = proxyConfig();
       config.gateway!.auth!.password = "fixture-original-password";
       setRuntimeConfigSnapshot(config);

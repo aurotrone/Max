@@ -1,15 +1,15 @@
 import { randomBytes } from "@noble/hashes/utils.js";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeAurotroneStateDatabaseAsync,
+  closeMaxStateDatabaseAsync,
   observeHostDataSql,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateIdentity, signReceipt } from "../protocol/index.js";
 import {
@@ -31,7 +31,7 @@ const key = reefReplayStoreKey("alice", id);
 
 function fixture(maxEntries = REEF_REPLAY_MAX_ENTRIES) {
   const stateDir = temp.make("reef-replay-");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const runtime = createRuntime(env);
   const options = {
     namespace: REEF_REPLAY_NAMESPACE,
@@ -71,7 +71,7 @@ describe("Reef replay worker ownership", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.mocked(randomBytes).mockReset();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
   });
 

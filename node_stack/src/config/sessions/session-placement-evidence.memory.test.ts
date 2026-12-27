@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "./session-actor-storage-binding.js";
 import { readPlacementSessionIdentityEvidence } from "./session-placement-evidence.js";
@@ -10,7 +10,7 @@ const memoryIO = await vi.hoisted(
 vi.mock("node:sqlite", memoryIO.sqlite("Memory placement evidence opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Memory placement evidence allocated a worker"));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-placement-evidence" };
+const env = { MAX_STATE_DIR: "/synthetic/memory-placement-evidence" };
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 afterEach(() => {
@@ -19,10 +19,10 @@ afterEach(() => {
 });
 
 it("resolves current and ambiguous memory identities without creating missing owners", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   const location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   const owner = memorySessionActorOwners.get(location);
   const keyFor = (name: string) => `agent:main:dashboard:incognito-${name}`;
@@ -68,7 +68,7 @@ it("resolves current and ambiguous memory identities without creating missing ow
     expect(memorySessionActorOwners.list()).toEqual([owner]);
     owner.closeSession(unique!);
     expect(await read([probes[2]!])).toEqual([absent]);
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/synthetic/another-placement-root");
+    vi.stubEnv("MAX_STATE_DIR", "/synthetic/another-placement-root");
     expect(await read([probes[0]!])).toEqual([absent]);
     expect(memorySessionActorOwners.list()).toEqual([owner]);
   } finally {

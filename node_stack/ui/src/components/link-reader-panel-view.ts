@@ -17,7 +17,7 @@ import linkReaderContentStyles from "./link-reader-content.css?inline";
 import linkReaderPanelStyles from "./link-reader-panel.css?inline";
 
 export const linkReaderPanelLayout = createDockPanelLayout({
-  storageKey: "aurotrone.link-reader.panel.v1",
+  storageKey: "max.link-reader.panel.v1",
   minHeight: 240,
   minWidth: 300,
   defaultDock: "right",
@@ -29,7 +29,7 @@ export const linkReaderPanelLayout = createDockPanelLayout({
 export const linkReaderViewStyles = `
 ${nativePanelTabStripCss}
 ${nativeDockPanelCss}
-:where(aurotrone-link-reader-panel) {
+:where(max-link-reader-panel) {
 ${linkReaderPanelStyles}
 ${linkReaderContentStyles}
 }

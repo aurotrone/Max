@@ -3,12 +3,12 @@ import type {
   buildMultimodalChunkForIndexing,
   listMemoryFiles,
 } from "./internal.js";
-import type { ResolvedMemorySearchConfig } from "./aurotrone-runtime-agent.js";
-import type { AurotroneConfig } from "./aurotrone-runtime-config.js";
+import type { ResolvedMemorySearchConfig } from "./max-runtime-agent.js";
+import type { MaxConfig } from "./max-runtime-config.js";
 import type { readMemoryFile } from "./read-file.js";
 
 type WorkspaceFileMode = NonNullable<
-  NonNullable<AurotroneConfig["agents"]>["defaults"]
+  NonNullable<MaxConfig["agents"]>["defaults"]
 >["workspaceFileMode"];
 
 type MemoryFileMetadata = {

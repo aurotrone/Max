@@ -2,7 +2,7 @@ import {
   createAdmittedRunOperatorAuthority,
   type AdmittedRunOperatorAuthority,
 } from "../agents/admitted-run-context.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   intersectOperatorScopes,
   operatorScopeSatisfied,
@@ -39,7 +39,7 @@ export type RestoredGatewayOperatorAuthority = {
   release: () => void;
 };
 
-type RestoredOperatorAdmission = RestoredGatewayOperatorAuthority & { config: AurotroneConfig };
+type RestoredOperatorAdmission = RestoredGatewayOperatorAuthority & { config: MaxConfig };
 
 type QueuedRecoveryParams = {
   source: unknown;

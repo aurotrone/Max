@@ -1,8 +1,8 @@
 import type {
   ChannelBotLoopProtectionConfig,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import type { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import type { tryReadSecretFileSync } from "max/plugin-sdk/secret-file-runtime";
 import type { ClickClackAccountConfigInput, ClickClackConfigInput } from "./config-schema.js";
 
 export type ClickClackGroupConfig = NonNullable<ClickClackAccountConfigInput["groups"]>[string];
@@ -14,8 +14,8 @@ export type ClickClackAccountConfig = Omit<
   token?: unknown;
 };
 
-export type CoreConfig = AurotroneConfig & {
-  channels?: AurotroneConfig["channels"] & {
+export type CoreConfig = MaxConfig & {
+  channels?: MaxConfig["channels"] & {
     clickclack?: Omit<ClickClackConfigInput, "token" | "accounts"> & {
       token?: unknown;
       accounts?: Record<string, Partial<ClickClackAccountConfig>>;

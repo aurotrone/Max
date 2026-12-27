@@ -224,7 +224,7 @@ export function verifyPriorCiSecurityMainSources(proof, main) {
     "protected publisher source identities are required",
   );
   const output = execFileSync(
-    process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git",
+    process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git",
     ["--no-lazy-fetch", "ls-tree", "-r", "-z", main, "--", ...sources.map((source) => source.path)],
     { encoding: "utf8", env: { ...process.env, GIT_NO_LAZY_FETCH: "1" } },
   );
@@ -260,7 +260,7 @@ export async function verifyPriorCiSecurity({
   const [statuses, pullRequest] = await readTogether([latestStatuses(statusPath), read(pullPath)]);
   const snapshot = statusSnapshot(statuses);
   const combined = statuses.find(
-    (status) => status.id === statusId && status.context === "aurotrone/ci-gate",
+    (status) => status.id === statusId && status.context === "max/ci-gate",
   );
   const runPrefix = `https://github.com/${repository}/actions/runs/`;
   const runId =
@@ -375,7 +375,7 @@ export async function verifyPriorCiSecurity({
   const membershipApi = {
     request: async (path) => {
       requireEvidence(
-        path.startsWith(`/orgs/${owner}/teams/aurotrone-secops/memberships/`),
+        path.startsWith(`/orgs/${owner}/teams/max-secops/memberships/`),
         "security admission only reads this repository’s SecOps membership",
       );
       return read(path);

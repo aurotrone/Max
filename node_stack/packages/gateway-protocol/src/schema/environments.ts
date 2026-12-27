@@ -60,8 +60,8 @@ export const RuntimeTargetIssueSchema = Type.Union([
   closedObject({
     code: Type.Literal("update-required"),
     action: Type.Literal("update-and-reconnect"),
-    updateCommand: Type.Literal("aurotrone update"),
-    headlessReconnectCommand: Type.Literal("aurotrone node restart"),
+    updateCommand: Type.Literal("max update"),
+    headlessReconnectCommand: Type.Literal("max node restart"),
   }),
   closedObject({
     code: Type.Literal("worker-host-unavailable"),

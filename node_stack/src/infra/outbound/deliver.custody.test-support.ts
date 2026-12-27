@@ -69,7 +69,7 @@ export function useOutboundRuntime() {
 
 export function useOutboundFixture() {
   const { tmpDir } = installDeliveryQueueTmpDirHooks();
-  beforeEach(() => vi.stubEnv("AUROTRONE_STATE_DIR", tmpDir()));
+  beforeEach(() => vi.stubEnv("MAX_STATE_DIR", tmpDir()));
   return { ...useOutboundRuntime(), tmpDir };
 }
 

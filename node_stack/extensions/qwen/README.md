@@ -1,12 +1,12 @@
-# Aurotrone Qwen Cloud Provider
+# Max Qwen Cloud Provider
 
-Official Aurotrone provider plugin for Qwen Cloud.
+Official Max provider plugin for Qwen Cloud.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/qwen-provider
-aurotrone gateway restart
+max plugins install @max/qwen-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/qwen> for setup and configuration.
+See <https://docs.max.ai/providers/qwen> for setup and configuration.

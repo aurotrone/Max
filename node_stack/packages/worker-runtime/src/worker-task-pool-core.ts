@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { channel } from "node:diagnostics_channel";
 import { availableParallelism } from "node:os";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createRetainedOperation, type RetainedOperation } from "./retained-operation.js";
 import type { WorkerLifecycle } from "./worker-lifecycle.js";
 import { enqueueWorkerTask, WorkerTaskAdmission } from "./worker-task-admission.js";
@@ -60,7 +60,7 @@ import type {
 } from "./worker-task-pool.types.js";
 
 const runInWorkerPoolContext = AsyncLocalStorage.snapshot();
-const memoryPressure = channel("aurotrone.memory.critical");
+const memoryPressure = channel("max.memory.critical");
 
 type WorkerReply<Output> = { status: "ok"; value: Output } | { status: "failed"; error: string };
 export class WorkerTaskPoolCore<Input, Output> {

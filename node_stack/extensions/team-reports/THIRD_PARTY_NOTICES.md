@@ -3,12 +3,12 @@
 ## Carapace
 
 The report styles in `src/render/styles.ts` and the crab artwork in
-`assets/crab.avif` are adapted from [Carapace](https://github.com/aurotrone/carapace/tree/v0.6.2).
-Its [license](https://github.com/aurotrone/carapace/blob/v0.6.2/LICENSE) follows.
+`assets/crab.avif` are adapted from [Carapace](https://github.com/max/carapace/tree/v0.6.2).
+Its [license](https://github.com/max/carapace/blob/v0.6.2/LICENSE) follows.
 
 MIT License
 
-Copyright (c) 2026 aurotrone
+Copyright (c) 2026 max
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

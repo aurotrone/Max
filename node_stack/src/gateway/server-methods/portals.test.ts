@@ -4,7 +4,7 @@ import type {
   PortalSummary,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveCoreOperatorGatewayMethodScope } from "../methods/core-method-policy.js";
 import type { GatewayPortalService } from "../portals/portal-service.js";
 import { requestText, usePortalHarness } from "../portals/portal.test-support.js";
@@ -24,8 +24,8 @@ const publicPortal = {
 };
 const portal = {
   ...publicPortal,
-  tokenQuery: `aurotrone_portal=${"a".repeat(64)}`,
-  url: `http://127.0.0.1:43123/?aurotrone_portal=${"a".repeat(64)}`,
+  tokenQuery: `max_portal=${"a".repeat(64)}`,
+  url: `http://127.0.0.1:43123/?max_portal=${"a".repeat(64)}`,
 } satisfies PortalOpenResult;
 
 function createService(overrides: Partial<GatewayPortalService>): GatewayPortalService {
@@ -45,7 +45,7 @@ function createService(overrides: Partial<GatewayPortalService>): GatewayPortalS
 function harness(
   service?: GatewayPortalService,
   scopes = ["operator.admin"],
-  config: AurotroneConfig = { tools: { profile: "full" } },
+  config: MaxConfig = { tools: { profile: "full" } },
   internal?: GatewayClient["internal"],
 ) {
   const broadcast = vi.fn();
@@ -82,7 +82,7 @@ describe("portal gateway methods", () => {
       [["operator.admin"], { profile: "full", deny: ["group:ui"] }],
       [["operator.admin"], { allow: ["exec"] }],
       [["operator.admin"], { gatewayPolicy: { allow: ["portal"], actions: { portal: ["list"] } } }],
-    ] satisfies Array<[string[], NonNullable<AurotroneConfig["tools"]>]>) {
+    ] satisfies Array<[string[], NonNullable<MaxConfig["tools"]>]>) {
       const response = await harness(service, scopes, { tools }).invoke("portal.open", {
         port: target.port,
       });
@@ -125,7 +125,7 @@ describe("portal gateway methods", () => {
 
   it("uses Gateway-wide policy for sessionless host opens on a multi-agent Gateway", async () => {
     const { service } = makeService();
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: { alpha: { tools: { deny: ["portal"] } }, beta: {} },

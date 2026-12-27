@@ -1,5 +1,5 @@
 ---
-summary: "Connect Aurotrone agents to Buzz rooms."
+summary: "Connect Max agents to Buzz rooms."
 read_when:
   - You are installing, configuring, or auditing the buzz plugin
 title: "Buzz plugin reference"
@@ -7,15 +7,15 @@ title: "Buzz plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Connect Aurotrone agents to Buzz rooms.
+Connect Max agents to Buzz rooms.
 
 ## Distribution
 
-- Package: `@aurotrone/buzz`
-- Install route: npm or AuroHub: `@aurotrone/buzz`
+- Package: `@max/buzz`
+- Install route: npm or AuroHub: `@max/buzz`
 
 ## Surface
 

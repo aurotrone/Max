@@ -1,6 +1,6 @@
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentMessage } from "../../types.js";
 import type { SessionTreeEntry } from "../types.js";
 import {
@@ -13,7 +13,7 @@ import {
 export { createToolCallOccurrenceQueue } from "./tool-pairing-facts.js";
 
 const TOOL_CALL_TYPES = new Set(["toolCall", "toolUse", "functionCall"]);
-export const SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY = "aurotroneSyntheticMissingToolResult";
+export const SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY = "maxSyntheticMissingToolResult";
 const STOPPED_RUN_TOOL_RESULT_TAIL =
   " Commands it was still waiting on were ended, and no result was recorded for this call, so whether it took effect is unknown. Check current state before relying on it. Do not resume the stopped work unless a newer message asks for it.";
 export const STOPPED_RUN_TOOL_RESULT_TEXT = {
@@ -27,7 +27,7 @@ export function isStoppedRunToolResultText(text: string): boolean {
   return STOPPED_RUN_TOOL_RESULT_TEXTS.has(text);
 }
 export const LEGACY_MISSING_TOOL_RESULT_TEXT =
-  "[aurotrone] missing tool result in session history; inserted synthetic error result for transcript repair.";
+  "[max] missing tool result in session history; inserted synthetic error result for transcript repair.";
 
 type ToolCallOccurrence = {
   contentIndex: number;

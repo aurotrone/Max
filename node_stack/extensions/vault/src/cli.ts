@@ -1,10 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
-import { createPluginSecretRefSetupCli } from "aurotrone/plugin-sdk/secret-ref-runtime";
-import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import type { MaxConfig } from "max/plugin-sdk/plugin-entry";
+import { createPluginSecretRefSetupCli } from "max/plugin-sdk/secret-ref-runtime";
+import { pathExists } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { parseVaultSecretId } from "../vault-secret-id.js";
 
 const VAULT_PROVIDER_ALIAS = "vault";
@@ -23,14 +23,14 @@ const vaultSecretRefSetupCli = createPluginSecretRefSetupCli({
     return value;
   },
   defaultPlanPath: () =>
-    path.join(resolvePreferredAurotroneTmpDir(), `aurotrone-vault-secrets-${process.pid}.json`),
+    path.join(resolvePreferredMaxTmpDir(), `max-vault-secrets-${process.pid}.json`),
 });
 
 type CommandLike = Parameters<typeof vaultSecretRefSetupCli.registerSetupCommand>[0];
 
 type RegisterVaultCommandsParams = {
   program: CommandLike;
-  config: AurotroneConfig;
+  config: MaxConfig;
 };
 
 type StatusOptions = {
@@ -68,7 +68,7 @@ export function registerVaultCommands(params: RegisterVaultCommandsParams): void
         config,
         options.providerAlias,
       );
-      const authMethod = normalizeOptionalString(process.env.AUROTRONE_VAULT_AUTH_METHOD) ?? "token";
+      const authMethod = normalizeOptionalString(process.env.MAX_VAULT_AUTH_METHOD) ?? "token";
       const result = {
         providerAlias,
         provider,
@@ -76,13 +76,13 @@ export function registerVaultCommands(params: RegisterVaultCommandsParams): void
         vaultAddr: normalizeOptionalString(process.env.VAULT_ADDR),
         authMethod,
         authMount:
-          normalizeOptionalString(process.env.AUROTRONE_VAULT_AUTH_MOUNT) ??
+          normalizeOptionalString(process.env.MAX_VAULT_AUTH_MOUNT) ??
           (authMethod === "kubernetes" ? "kubernetes" : "jwt"),
-        authRole: normalizeOptionalString(process.env.AUROTRONE_VAULT_AUTH_ROLE),
-        hasJwtFile: Boolean(normalizeOptionalString(process.env.AUROTRONE_VAULT_JWT_FILE)),
+        authRole: normalizeOptionalString(process.env.MAX_VAULT_AUTH_ROLE),
+        hasJwtFile: Boolean(normalizeOptionalString(process.env.MAX_VAULT_JWT_FILE)),
         hasVaultTokenFile: Boolean(normalizeOptionalString(process.env.VAULT_TOKEN_FILE)),
-        kvMount: normalizeOptionalString(process.env.AUROTRONE_VAULT_KV_MOUNT) ?? "secret",
-        kvVersion: normalizeOptionalString(process.env.AUROTRONE_VAULT_KV_VERSION) ?? "2",
+        kvMount: normalizeOptionalString(process.env.MAX_VAULT_KV_MOUNT) ?? "secret",
+        kvVersion: normalizeOptionalString(process.env.MAX_VAULT_KV_VERSION) ?? "2",
         hasVaultToken: Boolean(normalizeOptionalString(process.env.VAULT_TOKEN)),
       };
       if (options.json) {
@@ -108,7 +108,7 @@ export function registerVaultCommands(params: RegisterVaultCommandsParams): void
       writeLine(`VAULT_TOKEN_FILE: ${result.hasVaultTokenFile ? "set" : "not set"}`);
       writeLine(`Auth mount: ${result.authMount}`);
       writeLine(`Auth role: ${result.authRole ?? "not set"}`);
-      writeLine(`AUROTRONE_VAULT_JWT_FILE: ${result.hasJwtFile ? "set" : "not set"}`);
+      writeLine(`MAX_VAULT_JWT_FILE: ${result.hasJwtFile ? "set" : "not set"}`);
       writeLine(`KV mount: ${result.kvMount}`);
       writeLine(`KV version: ${result.kvVersion}`);
     });

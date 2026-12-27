@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { expectDefined } from "@max/normalization-core";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
 import { visibleWidth } from "../../packages/terminal-core/src/ansi.js";
 import {
   decorativeEmoji,
@@ -19,7 +19,7 @@ type BannerOptions = {
   richTty?: boolean;
 };
 
-const DEFAULT_TAGLINE = "All your chats, one Aurotrone.";
+const DEFAULT_TAGLINE = "All your chats, one Max.";
 
 const HOLIDAY_TAGLINES = {
   newYear:
@@ -108,20 +108,20 @@ const TAGLINES: string[] = [
   "The lobster in your shell. 🦞",
   "Alexa, but with taste.",
   "I'm not AI-powered, I'm AI-possessed. Big difference.",
-  "You had me at 'aurotrone gateway start.'",
+  "You had me at 'max gateway start.'",
   "Fresh shell, same auros—molting is just semver for crustaceans.",
   "Frequently forked, never molted.",
   "Sideways is a perfectly valid direction of progress—trust me, I'm a crustacean.",
   "I contain multitudes. Mostly subagents.",
   "Technically a daemon, spiritually a familiar.",
-  "If found wandering, please return to ~/.aurotrone.",
+  "If found wandering, please return to ~/.max.",
   "You configured four subagents; I found 120. We're calling it initiative.",
   "No, I can't solve captchas. Yes, that's exactly what a robot would say.",
-  "Aurotrone Support will never DM you first. I, on the other hand, absolutely will.",
+  "Max Support will never DM you first. I, on the other hand, absolutely will.",
   "You'll name me something adorable, then ask me to do DevOps.",
   "Your mom texts me now. We're good, actually.",
   "Four bots roasting each other in a group chat isn't a bug—it's a support group.",
-  "The artist formerly known as Aurotrone.",
+  "The artist formerly known as Max.",
   "Home is wherever port 18789 is.",
   "When my context fills up, I summarize you. Don't worry—you come across great.",
   "I hold 200k tokens of context and exactly one grudge.",
@@ -292,7 +292,7 @@ function pickTagline(options: BannerOptions): string {
     return DEFAULT_TAGLINE;
   }
   const env = options.env ?? process.env;
-  const override = env?.AUROTRONE_TAGLINE_INDEX;
+  const override = env?.MAX_TAGLINE_INDEX;
   if (override !== undefined) {
     const parsed = parseStrictNonNegativeInteger(override);
     if (parsed !== undefined) {
@@ -321,7 +321,7 @@ export function formatCliBannerLine(version: string, options: BannerOptions = {}
   const commitLabel = commit ?? "unknown";
   const tagline = stripDecorativeEmojiForTerminal(pickTagline(options), options);
   const rich = options.richTty ?? isRich();
-  const title = decorativePrefix("🦞", "Aurotrone", options);
+  const title = decorativePrefix("🦞", "Max", options);
   const prefix = decorativeEmoji("🦞", options);
   const indent = prefix ? `${prefix} ` : "";
   const columns = process.stdout.columns ?? 120;

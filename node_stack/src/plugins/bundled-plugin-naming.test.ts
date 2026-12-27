@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { expect, it } from "vitest";
 import { listGitTrackedFiles } from "../test-utils/repo-files.js";
 import type { PackageManifest, PluginManifest } from "./manifest.js";
@@ -19,7 +19,7 @@ const ALLOWED_PACKAGE_SUFFIXES = [
 
 function readBundledPluginRecords() {
   const files = listGitTrackedFiles({
-    pathspecs: ["extensions/*/package.json", "extensions/*/aurotrone.plugin.json"],
+    pathspecs: ["extensions/*/package.json", "extensions/*/max.plugin.json"],
   });
   if (!files) {
     throw new Error("Bundled naming checks require a Git checkout");
@@ -28,13 +28,13 @@ function readBundledPluginRecords() {
   return [...metadata]
     .flatMap((file) => {
       const dir = /^extensions\/([^/]+)\/package\.json$/u.exec(file)?.[1];
-      return dir && metadata.has(`extensions/${dir}/aurotrone.plugin.json`) ? [dir] : [];
+      return dir && metadata.has(`extensions/${dir}/max.plugin.json`) ? [dir] : [];
     })
     .toSorted()
     .flatMap((dirName) => {
       const rootDir = path.join(EXTENSIONS_ROOT, dirName);
       const packagePath = path.join(rootDir, "package.json");
-      const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+      const manifestPath = path.join(rootDir, "max.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as PluginManifest;
       const pkg = JSON.parse(fs.readFileSync(packagePath, "utf8")) as PackageManifest;
       const manifestId = normalizeOptionalString(manifest.id);
@@ -48,8 +48,8 @@ function readBundledPluginRecords() {
           dirName,
           packageName,
           manifestId,
-          installNpmSpec: normalizeOptionalString(pkg.aurotrone?.install?.npmSpec),
-          channelId: normalizeOptionalString(pkg.aurotrone?.channel?.id),
+          installNpmSpec: normalizeOptionalString(pkg.max?.install?.npmSpec),
+          channelId: normalizeOptionalString(pkg.max?.channel?.id),
         },
       ];
     });
@@ -59,7 +59,7 @@ it.each<[string, (record: ReturnType<typeof readBundledPluginRecords>[number]) =
   [
     "package names stay anchored to the plugin id with an approved suffix",
     ({ packageName, manifestId }) =>
-      ALLOWED_PACKAGE_SUFFIXES.some((suffix) => packageName === `@aurotrone/${manifestId}${suffix}`),
+      ALLOWED_PACKAGE_SUFFIXES.some((suffix) => packageName === `@max/${manifestId}${suffix}`),
   ],
   [
     "directories match the plugin id unless explicitly allowlisted",

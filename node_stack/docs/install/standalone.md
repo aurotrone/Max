@@ -1,13 +1,13 @@
 ---
-summary: "Build a standalone Aurotrone executable with Bun and a companion runtime directory"
+summary: "Build a standalone Max executable with Bun and a companion runtime directory"
 read_when:
-  - You want to build or package Aurotrone as a standalone executable
+  - You want to build or package Max as a standalone executable
   - You need the standalone output or macOS signing contract
   - You are comparing JIT, bytecode, and experimental AOT builds
 title: "Standalone builds"
 ---
 
-The standalone builder packages Aurotrone and Bun into one executable, with a
+The standalone builder packages Max and Bun into one executable, with a
 companion `runtime/` directory for native libraries, plugins, and other resources.
 This is also called a **fat binary** build. It runs without a separate Node or Bun
 installation, but the executable and its sidecar must stay together.
@@ -16,22 +16,22 @@ Use this path to prepare application or deployment artifacts from a source
 checkout. For a normal CLI installation, start with [Install](/install).
 
 For a manually enabled, unsigned macOS 27-only CI artifact, see
-[Experimental AOT Actions builds](https://github.com/aurotrone/aurotrone/blob/main/contributing/install/standalone-aot-actions.md). This experiment
+[Experimental AOT Actions builds](https://github.com/max/Max/blob/main/contributing/install/standalone-aot-actions.md). This experiment
 does not replace the Mac app release or qualify macOS 15 support.
 
 ## Build the default JIT executable
 
 Use the repository's pinned package manager and the production Bun pin in
-`scripts/lib/aurotrone-bun.json`. Install dependencies and finish the runtime build
+`scripts/lib/max-bun.json`. Install dependencies and finish the runtime build
 before compiling the standalone executable:
 
 ```bash
 pnpm install
 pnpm build
-scripts/stage-aurotrone-bun.sh ./standalone-compiler darwin arm64
+scripts/stage-max-bun.sh ./standalone-compiler darwin arm64
 ./standalone-compiler/bin/bun scripts/build-bun-standalone.mjs ./standalone-jit
-./standalone-jit/aurotrone --version
-./standalone-jit/aurotrone --help
+./standalone-jit/max --version
+./standalone-jit/max --help
 ```
 
 This example targets Apple silicon. The builder supports macOS and Linux hosts;
@@ -40,7 +40,7 @@ where the result will run; choose a matching pinned Bun artifact. The staging he
 verifies the download's checksums and Bun identity. Use a fresh output directory
 for each build so an earlier runtime snapshot cannot leak into the result.
 
-The manifest reads the Aurotrone version and commit from `dist/build-info.json`.
+The manifest reads the Max version and commit from `dist/build-info.json`.
 Rerun `pnpm build` after source changes; changing the checkout alone does not update
 the identity of an existing runtime build.
 
@@ -60,22 +60,22 @@ export map or executable can be published.
 
 On macOS, the builder uses `scripts/build-mac-sqlite.sh` and the pin in
 `scripts/lib/sqlite-macos.json` to include `runtime/lib/libsqlite3.dylib` for the
-target architecture. It respects `AUROTRONE_MACOS_DEPLOYMENT_TARGET` (default
+target architecture. It respects `MAX_MACOS_DEPLOYMENT_TARGET` (default
 `15.0`). Standalone builds prefer this library before host discovery; an explicit
-`AUROTRONE_SQLITE_LIBRARY` remains an override. Homebrew is not required to run
+`MAX_SQLITE_LIBRARY` remains an override. Homebrew is not required to run
 the artifact. See [SQLite library selection](/install/bun-compatibility#sqlite-library-selection).
 
 The build produces exactly these deliverables:
 
 ```text
 standalone-jit/
-├── aurotrone
+├── max
 ├── runtime/
 └── manifest.json
 ```
 
 Move or distribute the complete directory. `runtime/` is resolved relative to
-the executable; moving only `aurotrone` leaves required resources behind.
+the executable; moving only `max` leaves required resources behind.
 
 Embedded routing and file metadata are decoded on demand. Unused module aliases
 stay in immutable embedded text instead of being expanded into lookup objects
@@ -109,7 +109,7 @@ follows the current canary and keeps no support for older ones. Selecting `--com
 capability stops with a diagnostic; it does not silently fall back to JIT or
 bytecode. An AOT artifact needs its own runtime and signing qualification.
 
-AOT artifacts select the `embedded-aot` [runtime execution profile](https://github.com/aurotrone/aurotrone/blob/main/contributing/concepts/runtime-profiles.md).
+AOT artifacts select the `embedded-aot` [runtime execution profile](https://github.com/max/Max/blob/main/contributing/concepts/runtime-profiles.md).
 Host Code Mode using the Node executor, QA expressions, and plugins fetched after
 the build run interpreted. Each feature emits one performance notice per process;
 use a JIT build for full speed. Fetched CJS/TypeScript plugins load from disk
@@ -119,7 +119,7 @@ interpreted plugins; virtual SDK paths do not contain readable source files.
 AOT builds enable `compile.allowCodeFromDisk` so installed plugins, their disk workers, and dynamic sibling imports can run interpreted.
 Missing runtime modules and
 builds with `--disallow-code-generation-from-strings=strict` still report actionable
-guidance. Guest runtimes keep their own qualification requirements; Aurotrone
+guidance. Guest runtimes keep their own qualification requirements; Max
 does not silently switch executors.
 
 The sidecar retains the canonical worker deployment archive for transfer to paired
@@ -178,7 +178,7 @@ do not match their declared types. Type errors still stop compilation.
 AOT-only options apply to either input mode:
 
 - Every AOT build keeps Bun's script runner, its interpreter, and the password,
-  TOML, YAML, JSON5, and JSONC APIs. Aurotrone re-runs its own executable for the
+  TOML, YAML, JSON5, and JSONC APIs. Max re-runs its own executable for the
   SQLite check, npm, and transferred workers, and Bun leaves that runner out of AOT
   executables unless it is named in `compile.trim.allow`. Code loaded after
   compilation, such as fetched plugins, cannot keep these features itself. Bun
@@ -239,7 +239,7 @@ Both output directories must be fresh, separate, and outside each other. The
 builder compiles both executables before publishing either output. The support
 artifact has `mode: "jit"` and `build.flavor: "support"`; the AOT artifact has
 `mode: "aot"` and `build.flavor: "standard"`. Compare `build.id`,
-`aurotrone.commit`, `build.pluginSetSha256`, and `build.moduleGraphSha256` before
+`max.commit`, `build.pluginSetSha256`, and `build.moduleGraphSha256` before
 reproducing an issue. Matching a version string alone is insufficient.
 
 `--support-output` accepts emitted-JavaScript AOT (`--compile-aot`). It rejects
@@ -251,7 +251,7 @@ target, and compilation options. Source AOT also includes recorded original and
 transformed source inputs and checkout-relative build contexts. Independent builds
 of identical prepared inputs share that identity; changing compiled code or native
 resources invalidates it.
-For reproducible preparation, set the same `AUROTRONE_BUILD_TIMESTAMP` when running
+For reproducible preparation, set the same `MAX_BUILD_TIMESTAMP` when running
 `pnpm build` in each checkout. Local cache freshness stamps are omitted from the
 standalone runtime. Retained plugin-loader bytes and free CommonJS `__dirname` /
 `__filename` references use relocated runtime paths instead of staging directory
@@ -271,7 +271,7 @@ reproduction state and launch the entry recorded in `build.debugEntry`:
 ```
 
 The debug entry starts the selected source runtime with its build facts and
-defaults to its bundled SQLite library, while preserving `AUROTRONE_SQLITE_LIBRARY`
+defaults to its bundled SQLite library, while preserving `MAX_SQLITE_LIBRARY`
 overrides. Its bootstrap preload survives normal startup respawns. If a respawn
 starts a new inspector listener, attach to the child's reported URL. Keep
 `debug/` together with the companion; it is intentionally excluded from support
@@ -317,12 +317,12 @@ Set `EMBEDDED_PLUGIN_IDS` to the comma-separated IDs for the complete embedded
 set, including required core plugins. The list is
 independent of `--bytecode` or `--compile-aot`. Duplicate IDs are collapsed;
 unknown IDs and empty list elements fail before the runtime snapshot is copied.
-IDs come from `aurotrone.plugin.json`, which can differ from the source directory
+IDs come from `max.plugin.json`, which can differ from the source directory
 name. The selected plugins must already be present in `dist/extensions`; run
 `pnpm build` first.
 
 Selected plugins follow the normal discovery entry contract. A plugin without
-`package.json` or an `aurotrone.extensions` declaration uses its default index
+`package.json` or an `max.extensions` declaration uses its default index
 entry. Invalid or empty declarations still fail, and runtime and setup entries
 must be present in the compiled image.
 
@@ -340,7 +340,7 @@ by retained code stay. Discovery sees only the selected set as bundled.
 Chunk selection resolves relative references against the declared package files,
 so unrelated files on the build host do not change the selected graph.
 Official channel and provider catalogs keep offering omitted plugins for installation,
-and configuration references receive the normal `aurotrone plugins install`
+and configuration references receive the normal `max plugins install`
 guidance. On-demand installs use the normal plugin installer and configured state
 directory; they do not modify the executable or its sidecar. Cached help for the
 full build is discarded so help reflects the selected artifact. The package-manager
@@ -360,7 +360,7 @@ runtime in `runtime/npm/` is retained regardless of the plugin selection.
 | `mode`          | `jit`, `bytecode`, or `aot`.                                                                                                                     |
 | `target`        | `platform` and `arch` for the compiled executable.                                                                                               |
 | `bun`           | Compiler `version`, `revision`, `commit`, and `executableSha256`.                                                                                |
-| `aurotrone`      | Aurotrone `version` and source `commit`.                                                                                                          |
+| `max`      | Max `version` and source `commit`.                                                                                                          |
 | `executable`    | Relative `path`, `sizeBytes`, and `sha256`.                                                                                                      |
 | `runtime`       | Relative `path`, `sizeBytes`, `sha256`, `fileCount`, `symlinkCount`, resource `categories`, and `sidecarPlugins`.                                |
 | `embedded`      | Counts for `workers`, `plugins`, `modules`, and `inlineWorkers`.                                                                                 |
@@ -430,28 +430,28 @@ exercise native plugin loading. See [macOS signing](/platforms/mac/signing).
 
 The Tauri companion in `apps/linux` can embed a prebuilt AOT standalone artifact
 on glibc Linux x64/arm64 or Apple silicon macOS. Its build input defaults to
-`AUROTRONE_DESKTOP_RUNTIME=jit`; select AOT explicitly:
+`MAX_DESKTOP_RUNTIME=jit`; select AOT explicitly:
 
 ```sh
 cd apps/linux/src-tauri
-AUROTRONE_DESKTOP_RUNTIME=aot \
-AUROTRONE_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
+MAX_DESKTOP_RUNTIME=aot \
+MAX_DESKTOP_AOT_ARTIFACT=/absolute/path/to/standalone-aot \
   pnpm dlx @tauri-apps/cli@2.11.4 build --bundles app \
   --config '{"bundle":{"createUpdaterArtifacts":false}}'
 ```
 
 This command packages a macOS Tauri app. Linux builds use `--bundles deb,appimage`
-with the [AppImage preparation steps](https://github.com/aurotrone/aurotrone/blob/main/apps/linux/README.md#packaging).
+with the [AppImage preparation steps](https://github.com/max/Max/blob/main/apps/linux/README.md#packaging).
 The normal app workflow never builds the AOT compiler. Produce and qualify the
 standalone artifact separately, then supply the directory containing its
-`manifest.json`, executable, and `runtime/` sidecar. Its Aurotrone version and
+`manifest.json`, executable, and `runtime/` sidecar. Its Max version and
 target must match the app build. Keep the recorded source and compiler identity;
 a matching version number alone does not establish qualification.
 
 The desktop manifest embeds the standalone facts alongside `runtime.flavor` and
 an inventory of the staged files. Seeding verifies those bytes; launch selection,
 CLI installation, and Gateway activation follow that manifest. Changing the
-input back to `jit` packages the pinned Bun and matching Aurotrone package. After
+input back to `jit` packages the pinned Bun and matching Max package. After
 updating an existing app, use **Use bundled runtime…** to activate its runtime.
 The service and CLI retain their current selection until that action succeeds.
 
@@ -473,7 +473,7 @@ adoption is a separate reviewed app change; all current app defaults remain JIT.
 Install a complete standalone artifact as the managed Gateway runtime with:
 
 ```sh
-./standalone-aot/aurotrone gateway install --runtime standalone --runtime-path /absolute/path/to/standalone-aot/aurotrone
+./standalone-aot/max gateway install --runtime standalone --runtime-path /absolute/path/to/standalone-aot/max
 ```
 
 The service launches `<executable> gateway ...` directly. It does not add a loose
@@ -491,11 +491,11 @@ reference it. Desktop applications own this handoff for their bundled artifacts.
 ### Artifact replacement
 
 The standalone executable is not a package-manager or git installation.
-`aurotrone update` refuses to modify it and displays a next step: update the owning
+`max update` refuses to modify it and displays a next step: update the owning
 desktop application, or rebuild and replace the standalone output.
-The generated `runtime/aurotrone-install-owner.json` marker uses the existing
+The generated `runtime/max-install-owner.json` marker uses the existing
 install-owner contract. Gateway/UI update requests follow the same boundary,
-automatic package updates are disabled, and `aurotrone update status` can still
+automatic package updates are disabled, and `max update status` can still
 report the host-managed installation.
 
 Desktop packaging owns seeding the artifact, signing it, and replacing the
@@ -576,7 +576,7 @@ hashes. Installed plugins keep their normal filesystem admission and loading
 rules and live in the configured state directory.
 
 Standalone builds retain Jiti and its lazy Babel transformer in one host-owned package under
-`runtime/node_modules/@aurotrone/plugin-loader/`. The package loads only when a
+`runtime/node_modules/@max/plugin-loader/`. The package loads only when a
 plugin needs source transformation.
 Native plugin loading leaves Jiti and Babel uninitialized. The `pluginLoader`
 resource category includes the bundle, package metadata, and license.
@@ -603,13 +603,13 @@ Documentation, source maps, and TypeScript declarations are excluded from this c
 Installed plugins resolve host SDK imports to the embedded image through the
 existing native plugin resolvers; host SDK JavaScript is not restored on disk.
 
-An installed plugin's `aurotrone` peer can point to another copy of the same
+An installed plugin's `max` peer can point to another copy of the same
 standalone artifact, such as the desktop bundle before its runtime is seeded.
 Peer admission compares the source commit, version, executable digest, and
 sidecar digest from the two manifests. It remains read-only; the running image
 supplies the SDK. Installing or explicitly repairing plugins rebinds their peer
 links to the selected runtime. If the original copy is removed or a new build is
-selected, run `aurotrone doctor --fix` with the selected runtime before loading
+selected, run `max doctor --fix` with the selected runtime before loading
 those plugins. Loose Node and Bun installations still require the selected host
 package path to match.
 
@@ -621,7 +621,7 @@ Private `docs/internal/` content and the root documentation authoring instructio
 
 Bundled hook handlers and plugin helper programs use the executable's embedded
 child entrypoints. Browser scripts and HTML export scripts remain physical assets
-because they run in the browser rather than the Aurotrone process.
+because they run in the browser rather than the Max process.
 
 The resource policy is declarative and derived from the compiled dependency
 graph. Runtime traces verify the exercised paths; they are not a frozen list of
@@ -636,12 +636,12 @@ Native dependencies must match the target platform and architecture. A
 standalone build does not make an arbitrary plugin portable, provide a signing
 identity, install a service, or migrate user state during compilation.
 
-The executable is an Aurotrone launcher, not a general-purpose Bun CLI. The
+The executable is an Max launcher, not a general-purpose Bun CLI. The
 builder embeds known worker and child programs. Plugins that use
 `process.execPath` to run arbitrary scripts or Bun flags need a separate runtime
 or their own standalone integration and qualification.
 
-The shared `cli-invocation.mjs` module owns Aurotrone CLI launch arguments for
+The shared `cli-invocation.mjs` module owns Max CLI launch arguments for
 startup respawns, native hook relays, ACP and TUI launches, update helpers, and service launchers. A standalone invocation
 passes CLI arguments directly to the executable, including root options such as
 `--profile`; it does not prepend a script path or interpreter flags. A loose
@@ -660,7 +660,7 @@ are manual because their resource cost is too high for routine PR checks.
 
 For each production-pinned JIT and bytecode artifact:
 
-1. Record compiler revision and checksum, Aurotrone commit, output sizes and
+1. Record compiler revision and checksum, Max commit, output sizes and
    hashes, and the mode-specific signing entitlements.
 2. Use isolated HOME, configuration, state, workspace, and temporary directories.
    Pass the same explicit `--profile <isolated-name>` on every CLI launch,
@@ -681,7 +681,7 @@ For each production-pinned JIT and bytecode artifact:
    Include a real Codex-backed reply and a tool-using turn. Verify the tool's
    result and observe the native hook child running `<executable> hooks relay`
    without a loose entry script. Reuse native Codex login with
-   `appServer.homeScope: "user"`; keep Aurotrone state isolated and do not copy
+   `appServer.homeScope: "user"`; keep Max state isolated and do not copy
    credentials into the artifact or test state.
 4. Run the signed functional campaign with only the declared entitlements.
    Remove each declared entitlement in a separate negative control and record

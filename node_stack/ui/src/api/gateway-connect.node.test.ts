@@ -5,7 +5,7 @@ import {
   GATEWAY_CLIENT_CAPS,
   MIN_CLIENT_PROTOCOL_VERSION,
   PROTOCOL_VERSION,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { describe, expect, it, vi } from "vitest";
 import * as nodes from "../lib/nodes/index.ts";
 import {
@@ -134,7 +134,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       nativeConnectAuth: async ({ nonce, signedAt, signal }) => {
         signal?.addEventListener("abort", () => client.start(), { once: true });
         return {
-          client: { id: "aurotrone-macos", mode: "ui", platform: "darwin", version: "test" },
+          client: { id: "max-macos", mode: "ui", platform: "darwin", version: "test" },
           scopes: ["operator.read"],
           auth: { deviceToken: "native-device-token" },
           device: { id: "native-device", publicKey: "test", signature: "test", nonce, signedAt },
@@ -530,14 +530,14 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
 
   it("does not advertise compact progress from browser-copilot", async () => {
     const { connectFrame } = await startConnect(
-      createClient({ clientName: "aurotrone-browser-copilot" }),
+      createClient({ clientName: "max-browser-copilot" }),
     );
-    expect(connectFrame.params.client.id).toBe("aurotrone-browser-copilot");
+    expect(connectFrame.params.client.id).toBe("max-browser-copilot");
     expect(connectFrame.params.caps).not.toContain(GATEWAY_CLIENT_CAPS.COMPACT_TOOL_EVENTS);
   });
 
   it("keeps compact events but omits inline video in a native dashboard", async () => {
-    Object.assign(window, { __AUROTRONE_NATIVE_WEB_CHROME__: true });
+    Object.assign(window, { __MAX_NATIVE_WEB_CHROME__: true });
     const { connectFrame } = await startConnect(createClient());
     expect(connectFrame.params.caps).toContain(GATEWAY_CLIENT_CAPS.COMPACT_TOOL_EVENTS);
     expect(connectFrame.params.caps).not.toContain(GATEWAY_CLIENT_CAPS.SESSION_EDITOR_INLINE_VIDEO);
@@ -547,7 +547,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
     "does not advertise browser-only capabilities from native %s",
     async (platform) => {
       Object.assign(window, {
-        __AUROTRONE_NATIVE_EMBED__: { platform, formFactor: "phone" },
+        __MAX_NATIVE_EMBED__: { platform, formFactor: "phone" },
       });
       const { connectFrame } = await startConnect(createClient({ token: "shared-auth-token" }));
 
@@ -565,7 +565,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       url: "ws://127.0.0.1:18789",
       includeSessionMessageBodies: true,
       nativeConnectAuth: async ({ nonce, signedAt }) => ({
-        client: { id: "aurotrone-macos", mode: "ui", platform: "darwin", version: "test" },
+        client: { id: "max-macos", mode: "ui", platform: "darwin", version: "test" },
         scopes: ["operator.read"],
         auth: { deviceToken: "native-device-token" },
         device: { id: "native-device", publicKey: "test", signature: "test", nonce, signedAt },
@@ -581,7 +581,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       GATEWAY_CLIENT_CAPS.ROSTER_MESSAGE_BODIES_OPTIONAL,
     );
     expect(connectFrame.params).not.toHaveProperty("includeSessionMessageBodies");
-    expect(connectFrame.params.client.id).toBe("aurotrone-macos");
+    expect(connectFrame.params.client.id).toBe("max-macos");
     expect(connectFrame.params.auth).toEqual({ deviceToken: "native-device-token" });
   });
 

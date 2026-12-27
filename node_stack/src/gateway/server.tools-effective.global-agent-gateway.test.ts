@@ -12,10 +12,10 @@ import {
 const { openClient } = setupGatewaySessionsTestHarness();
 
 test("tools.effective rejects a mismatched configured agent for a non-global session key", async () => {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const configPath = process.env.MAX_CONFIG_PATH;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!configPath || !stateDir) {
-    throw new Error("AUROTRONE_CONFIG_PATH and AUROTRONE_STATE_DIR are required");
+    throw new Error("MAX_CONFIG_PATH and MAX_STATE_DIR are required");
   }
   const dir = path.join(stateDir, "session-stores", `tools-effective-nonglobal-${Date.now()}`);
   const storePath = path.join(dir, "sessions.json");

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { root } from "aurotrone/plugin-sdk/security-runtime";
+import type { root } from "max/plugin-sdk/security-runtime";
 import { vi } from "vitest";
 
 type GuardedRoot = Awaited<ReturnType<typeof root>>;

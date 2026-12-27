@@ -7,8 +7,8 @@ import { DatabaseSync } from "node:sqlite";
 import { types } from "node:util";
 import { deserialize } from "node:v8";
 import { MessagePort, Worker } from "node:worker_threads";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type WorkerInferenceStartParams,
@@ -21,12 +21,12 @@ import { collectErrorGraphCandidates } from "../../infra/errors.js";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { claimMaxStateOwnership } from "../../state/max-state-ownership-operations.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import type { WorkerConnectionIdentity, WorkerInferenceExecutor } from "./connection-identity.js";
 import { createWorkerConnectionIdentity } from "./connection-identity.test-support.js";
@@ -99,15 +99,15 @@ function createSink() {
 
 describe("worker inference SQLite store", async () => {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let nowMs: number;
   let store: WorkerInferenceStore;
 
   beforeEach(async () => {
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-inference-store-"));
+    vi.stubEnv("MAX_SUPERVISOR_MODE", "");
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-inference-store-"));
     nowMs = 1_000;
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     await initializeStore();
   });
 
@@ -124,16 +124,16 @@ describe("worker inference SQLite store", async () => {
   }
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
     vi.unstubAllEnvs();
   });
 
   async function reopenStore(): Promise<WorkerInferenceStore> {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     return createWorkerInferenceStore({ path: database.path, now: () => nowMs });
   }
 
@@ -196,11 +196,11 @@ describe("worker inference SQLite store", async () => {
   it("retains process ownership checks when the captured environment permits writes", async () => {
     const options = {
       path: database.path,
-      env: { AUROTRONE_STATE_DIR: root, AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { MAX_STATE_DIR: root, MAX_SUPERVISOR_MODE: "external" },
     };
-    claimAurotroneStateOwnership("inference-owner", options);
-    expect(openAurotroneStateDatabase(options)).toBe(database);
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
+    claimMaxStateOwnership("inference-owner", options);
+    expect(openMaxStateDatabase(options)).toBe(database);
+    vi.stubEnv("MAX_SUPERVISOR_MODE", "external");
     await expect(
       createWorkerInferenceStore({ path: database.path }).recoverPending(PROVIDER_ERROR),
     ).rejects.toThrow("is externally supervised by inference-owner");
@@ -707,15 +707,15 @@ describe("worker inference SQLite store", async () => {
     "prunes %s terminal turns by UTF-8 maxBytes and retains exact replay",
     async (encoding) => {
       if (encoding !== "UTF-8") {
-        await closeAurotroneStateDatabaseAsync();
-        closeAurotroneStateDatabaseForTest();
+        await closeMaxStateDatabaseAsync();
+        closeMaxStateDatabaseForTest();
         const databasePath = path.join(root, "encoded.sqlite");
         const seed = new DatabaseSync(databasePath);
         seed.exec(
           `PRAGMA encoding = '${encoding}'; CREATE TABLE encoding_seed (id INTEGER); DROP TABLE encoding_seed;`,
         );
         seed.close();
-        database = openAurotroneStateDatabase({ path: databasePath });
+        database = openMaxStateDatabase({ path: databasePath });
         await initializeStore();
       }
       expect(database.db.prepare("PRAGMA encoding").get()?.encoding).toBe(encoding);

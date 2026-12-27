@@ -9,14 +9,14 @@ import {
 
 const CONTROL_JOBS = new Set([
   "pr-failure-report",
-  "aurotrone/ci-gate",
+  "max/ci-gate",
   "Seal full release child evidence",
 ]);
 
 export async function reportPrFailures(options) {
   const { repository, headRepository, runId, runAttempt, headSha, token } = options;
   if (
-    repository !== "aurotrone/aurotrone" ||
+    repository !== "max/Max" ||
     !/^[\w.-]+\/[\w.-]+$/u.test(headRepository) ||
     !/^[a-f0-9]{40}$/u.test(headSha) ||
     ![runId, runAttempt, options.pullRequestNumber].every(
@@ -133,18 +133,18 @@ export function formatFailureReport(report, { repository, runId }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const options = {
     repository: process.env.GITHUB_REPOSITORY ?? "",
-    headRepository: process.env.AUROTRONE_CI_PR_HEAD_REPOSITORY ?? "",
+    headRepository: process.env.MAX_CI_PR_HEAD_REPOSITORY ?? "",
     runId: Number(process.env.GITHUB_RUN_ID),
     runAttempt: Number(process.env.GITHUB_RUN_ATTEMPT),
-    pullRequestNumber: Number(process.env.AUROTRONE_CI_PR_NUMBER),
-    headSha: process.env.AUROTRONE_CI_PR_HEAD_SHA ?? "",
+    pullRequestNumber: Number(process.env.MAX_CI_PR_NUMBER),
+    headSha: process.env.MAX_CI_PR_HEAD_SHA ?? "",
     token: process.env.GITHUB_TOKEN ?? "",
-    preflightResult: process.env.AUROTRONE_CI_PREFLIGHT_RESULT,
-    securityFastResult: process.env.AUROTRONE_CI_SECURITY_FAST_RESULT,
+    preflightResult: process.env.MAX_CI_PREFLIGHT_RESULT,
+    securityFastResult: process.env.MAX_CI_SECURITY_FAST_RESULT,
     jobResults: undefined,
   };
   try {
-    options.jobResults = JSON.parse(process.env.AUROTRONE_CI_JOB_RESULTS_JSON ?? "null");
+    options.jobResults = JSON.parse(process.env.MAX_CI_JOB_RESULTS_JSON ?? "null");
   } catch {
     console.warn("::warning::Invalid prerequisite results; enumerating CI jobs");
   }

@@ -1,4 +1,4 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import { captureEnvironmentKey, resolveEnvironmentKey } from "../shared/environment-key.js";
 import type {
   ProviderResolveSyntheticAuthContext,

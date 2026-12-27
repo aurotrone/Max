@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
 import type { SessionEntry } from "../../config/sessions.js";
@@ -17,9 +17,9 @@ import {
 import { listSessionStateEventsSince } from "../../sessions/session-state-events.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { sessionDeliveryChannel } from "../../utils/delivery-context.read.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import type { MsgContext } from "../templating.js";
@@ -67,7 +67,7 @@ vi.mock("../../agents/prepared-model-catalog.js", () => ({
 }));
 // mock-isolation: Use a synthetic workspace inventory without reading operator workspace files.
 vi.mock("../../agents/workspace.js", () => ({
-  DEFAULT_AGENT_WORKSPACE_DIR: "/tmp/aurotrone-workspace",
+  DEFAULT_AGENT_WORKSPACE_DIR: "/tmp/max-workspace",
   ensureAgentWorkspace: mocks.ensureAgentWorkspace,
 }));
 registerGetReplyRuntimeOverrides(mocks);
@@ -107,7 +107,7 @@ function expectNativePayload(reply: Awaited<ReturnType<typeof getReplyFromConfig
 }
 
 describe("getReplyFromConfig fast test bootstrap", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let storePath: string;
   const config = (model = "openai/gpt-5.5") =>
     markCompleteReplyConfig({
@@ -140,9 +140,9 @@ describe("getReplyFromConfig fast test bootstrap", () => {
     ({ runPreparedReply: runPreparedReplyMock } = await import("./get-reply-run.js"));
   });
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "fast-reply",
-      env: { AUROTRONE_TEST_FAST: "1" },
+      env: { MAX_TEST_FAST: "1" },
     });
     storePath = path.join(state.sessionsDir("main"), "sessions.json");
     expect(
@@ -160,7 +160,7 @@ describe("getReplyFromConfig fast test bootstrap", () => {
         resolvedThinkLevel?: string;
         resolveDefaultThinkingLevel: () => Promise<string | undefined>;
       }) => ({
-        text: `Aurotrone\nThink: ${status.resolvedThinkLevel ?? (await status.resolveDefaultThinkingLevel()) ?? "off"}`,
+        text: `Max\nThink: ${status.resolvedThinkLevel ?? (await status.resolveDefaultThinkingLevel()) ?? "off"}`,
       }),
     );
     mocks.handleCommands.mockImplementation(
@@ -218,7 +218,7 @@ describe("getReplyFromConfig fast test bootstrap", () => {
   });
 
   it("returns a clean rejection when session bootstrap rejects a locked reset", async () => {
-    vi.stubEnv("AUROTRONE_ALLOW_SLOW_REPLY_TESTS", "1");
+    vi.stubEnv("MAX_ALLOW_SLOW_REPLY_TESTS", "1");
     mocks.initSessionState.mockRejectedValueOnce(
       new ModelSelectionLockedError(MODEL_SELECTION_LOCKED_RESET_MESSAGE),
     );
@@ -256,7 +256,7 @@ describe("getReplyFromConfig fast test bootstrap", () => {
     const cfg = config();
     expectNativePayload(
       await getReplyFromConfig(nativeCtx("/status"), undefined, cfg),
-      "Aurotrone\nThink: xhigh",
+      "Max\nThink: xhigh",
     );
     const persisted = readSession();
     expect(persisted).not.toHaveProperty("channel");

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { listWholeConfigSplitFiles } from "../../scripts/lib/ci-node-test-inventory.mts";
 import type { NodeTestShard } from "../../scripts/lib/ci-node-test-plan.mts";
@@ -271,7 +271,7 @@ it("fits measured release work without changing coverage or worker contracts", a
     groupsOf(jobs)
       .flatMap((group) => {
         const { configs, env, pretestBuildMode, requiresDist, runner } = group;
-        const workerKey = "AUROTRONE_VITEST_MAX_WORKERS";
+        const workerKey = "MAX_VITEST_MAX_WORKERS";
         const workers = String(Math.min(2, Number(env?.[workerKey] ?? 2)));
         const sortedEnv = Object.entries({ ...env, [workerKey]: workers }).toSorted(
           ([left], [right]) => left.localeCompare(right),
@@ -301,7 +301,7 @@ it("fits measured release work without changing coverage or worker contracts", a
     expect(row.planConcurrency).toBe(1);
     expect(row.predictedSeconds).toBeLessThanOrEqual(720);
     for (const group of row.groups!) {
-      expect(Number(group.env?.AUROTRONE_VITEST_MAX_WORKERS)).toBeLessThanOrEqual(2);
+      expect(Number(group.env?.MAX_VITEST_MAX_WORKERS)).toBeLessThanOrEqual(2);
       expect(group.timing_key).toMatch(/^release-full-/u);
     }
   }

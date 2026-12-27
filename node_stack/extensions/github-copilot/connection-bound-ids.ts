@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function looksLikeConnectionBoundId(id: string): boolean {
   if (id.length < 24) {

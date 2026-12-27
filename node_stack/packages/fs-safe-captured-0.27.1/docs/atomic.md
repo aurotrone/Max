@@ -1,6 +1,6 @@
 # Atomic writes
 
-`@aurotrone/fs-safe/atomic` re-exports the lower-level helpers that `root()`'s write methods are built on. Reach for them when you have a path you trust and want sibling-temp + rename without setting up a `Root`, or when you need finer control over `fsync`, mode preservation, or pre-rename hooks.
+`@max/fs-safe/atomic` re-exports the lower-level helpers that `root()`'s write methods are built on. Reach for them when you have a path you trust and want sibling-temp + rename without setting up a `Root`, or when you need finer control over `fsync`, mode preservation, or pre-rename hooks.
 
 ```ts
 import {
@@ -9,7 +9,7 @@ import {
   writeTextAtomic,
   replaceDirectoryAtomic,
   movePathWithCopyFallback,
-} from "@aurotrone/fs-safe/atomic";
+} from "@max/fs-safe/atomic";
 ```
 
 ## `replaceFileAtomic` / `replaceFileAtomicSync`
@@ -44,7 +44,7 @@ colon remains visible and is rejected as a filesystem namespace alias before
 I/O; malformed namespace-drive spellings remain rejected.
 
 ```ts
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 
 await replaceFileAtomic({
   filePath: "/srv/workspace/state.json",
@@ -324,7 +324,7 @@ created entry. Despite the historical name, replacing an existing target is a
 guarded two-rename protocol, not an atomic directory exchange.
 
 ```ts
-import { replaceDirectoryAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceDirectoryAtomic } from "@max/fs-safe/atomic";
 
 await replaceDirectoryAtomic({
   stagedDir: "/srv/workspace/staging/snapshot-2026-05-05",
@@ -402,7 +402,7 @@ pre-publication hook and staging-prefix options. Use `replaceFileAtomic()` when
 you need mode preservation or a custom copy-fallback policy.
 
 ```ts
-import { writeTextAtomic } from "@aurotrone/fs-safe/atomic";
+import { writeTextAtomic } from "@max/fs-safe/atomic";
 
 await writeTextAtomic("/srv/workspace/rendered.md", rendered, {
   mode: 0o600,
@@ -463,7 +463,7 @@ followed, including when the referent is absent; only a source proven to be a
 directory is dereferenced for the destination-descendant guard.
 
 ```ts
-import { movePathWithCopyFallback } from "@aurotrone/fs-safe/atomic";
+import { movePathWithCopyFallback } from "@max/fs-safe/atomic";
 
 await movePathWithCopyFallback({
   from: "/srv/cache/blob.bin",

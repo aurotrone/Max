@@ -2,14 +2,14 @@ import {
   createEmptyPluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createInteractiveConversationBindingHelpers } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-test-helpers";
+import { getSessionBindingService } from "max/plugin-sdk/conversation-binding-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createInteractiveConversationBindingHelpers } from "max/plugin-sdk/plugin-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createRuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { handleFeishuMessage } from "./bot.js";
 import { cardActionReplayGuard, resolvedCardActionChatTypes } from "./card-action-state.js";
@@ -93,7 +93,7 @@ const buttonEvent = (index: number, overrides: Partial<FeishuCardActionEvent> = 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
 let bindingManager: ReturnType<typeof createFeishuThreadBindingManager> | undefined;
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("feishu-card-action-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("feishu-card-action-"));
   vi.clearAllMocks();
   getChat.mockReset().mockResolvedValue({ code: 0, data: { chat_type: "group" } });
   createClient.mockReset().mockReturnValue({ im: { chat: { get: getChat } } });
@@ -106,7 +106,7 @@ afterEach(async () => {
   vi.useRealTimers();
   bindingManager?.stop();
   bindingManager = undefined;
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
@@ -176,7 +176,7 @@ it.each(["cancel", "approval", "invalid"])(
     await dispatch(event);
     const effect = kind === "approval" ? sendCard : sendMessage;
     expect(effect).toHaveBeenCalledTimes(1);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cardActionReplayGuard.clearMemory();
     await dispatch(event);
     expect(effect).toHaveBeenCalledTimes(1);
@@ -363,7 +363,7 @@ it("allows failed direct sends to retry and persists only successful completion"
   await expect(dispatch(event)).rejects.toThrow("send failed");
   await dispatch(event);
   expect(sendMessage).toHaveBeenCalledTimes(2);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   cardActionReplayGuard.clearMemory();
   await dispatch(event);
   expect(sendMessage).toHaveBeenCalledTimes(2);

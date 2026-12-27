@@ -1,5 +1,5 @@
 ---
-summary: "Advanced setup and development workflows for Aurotrone"
+summary: "Advanced setup and development workflows for Max"
 read_when:
   - Setting up a new machine
   - You want "latest + greatest" without breaking your personal setup
@@ -15,14 +15,14 @@ For onboarding details, see [Onboarding](/start/onboarding#cli-onboarding).
 
 Pick a setup workflow based on how often you want updates and whether you want to run the Gateway yourself:
 
-- **Tailoring lives outside the repo:** keep your config and workspace in `~/.aurotrone/aurotrone.json` and `~/.aurotrone/workspace/` so repo updates don't touch them.
+- **Tailoring lives outside the repo:** keep your config and workspace in `~/.max/Max.json` and `~/.max/workspace/` so repo updates don't touch them.
 - **Stable workflow (recommended for most):** install the macOS app and let it run the bundled Gateway.
 - **Bleeding edge workflow (dev):** run the Gateway yourself via `pnpm gateway:watch`, then let the macOS app attach in Local mode.
 
 ## Prereqs (from source)
 
 - Node 24.24.0+ LTS or Node 26.15.1+ (recommended)
-- `pnpm` required for source checkouts. Aurotrone loads bundled plugins from the
+- `pnpm` required for source checkouts. Max loads bundled plugins from the
   `extensions/*` pnpm workspace packages in dev mode, so root `npm install` does
   not prepare the full source tree.
 - Docker (optional; only for containerized setup/e2e - see [Docker](/install/docker))
@@ -45,51 +45,51 @@ those trees. If an older checkout pruned plugin-local dependencies, run
 
 If you want "100% tailored to me" _and_ easy updates, keep your customization in:
 
-- **Config:** `~/.aurotrone/aurotrone.json` (JSON/JSON5-ish)
-- **Workspace:** `~/.aurotrone/workspace` (skills, prompts, memories; make it a private git repo)
+- **Config:** `~/.max/Max.json` (JSON/JSON5-ish)
+- **Workspace:** `~/.max/workspace` (skills, prompts, memories; make it a private git repo)
 
 Bootstrap the config/workspace folders once, without running the full onboarding wizard:
 
 ```bash
-aurotrone setup --baseline
+max setup --baseline
 ```
 
 No global install yet? Run it from this repo instead:
 
 ```bash
-pnpm aurotrone setup --baseline
+pnpm max setup --baseline
 ```
 
-(Bare `aurotrone setup`, without `--baseline`, opens an interactive Aurotrone chat on a configured system and falls through to guided onboarding on a fresh one. See [Setup CLI](/cli/setup) for the full routing order.)
+(Bare `max setup`, without `--baseline`, opens an interactive Max chat on a configured system and falls through to guided onboarding on a fresh one. See [Setup CLI](/cli/setup) for the full routing order.)
 
 ## Run the Gateway from this repo
 
 After `pnpm build`, you can run the packaged CLI directly:
 
 ```bash
-node aurotrone.mjs gateway --port 18789 --verbose
+node max.mjs gateway --port 18789 --verbose
 ```
 
 ## Stable workflow (macOS app first)
 
-1. Install + launch **Aurotrone.app** (menu bar).
+1. Install + launch **Max.app** (menu bar).
 2. Complete the onboarding/permissions checklist (TCC prompts).
 3. Check that Gateway is **Local** and running (the app manages it).
 4. Link surfaces (example: WhatsApp):
 
 ```bash
-aurotrone channels login
+max channels login
 ```
 
 5. Sanity check:
 
 ```bash
-aurotrone health
+max health
 ```
 
 If onboarding is not available in your build:
 
-- Run `aurotrone setup`, then `aurotrone channels login`, then start the Gateway manually (`aurotrone gateway`).
+- Run `max setup`, then `max channels login`, then start the Gateway manually (`max gateway`).
 
 ## Bleeding edge workflow (Gateway in a terminal)
 
@@ -107,39 +107,39 @@ If you also want the macOS app on the bleeding edge:
 
 ```bash
 pnpm install
-# First run only (or after resetting local Aurotrone config/workspace)
-pnpm aurotrone setup
+# First run only (or after resetting local Max config/workspace)
+pnpm max setup
 pnpm gateway:watch
 ```
 
 What `gateway:watch` does:
 
 - It starts or restarts the Gateway watch process in a named tmux session,
-  `aurotrone-gateway-watch-main`, and auto-attaches from interactive terminals.
+  `max-gateway-watch-main`, and auto-attaches from interactive terminals.
 - Non-interactive shells stay detached and print
-  `tmux attach -t aurotrone-gateway-watch-main`. Run
-  `AUROTRONE_GATEWAY_WATCH_ATTACH=0 pnpm gateway:watch` to keep an interactive
+  `tmux attach -t max-gateway-watch-main`. Run
+  `MAX_GATEWAY_WATCH_ATTACH=0 pnpm gateway:watch` to keep an interactive
   run detached, or `pnpm gateway:watch:raw` for foreground watch mode.
 - It stops the active profile's installed Gateway service before it takes over
   that service's configured or default port. This prevents the service
   supervisor from replacing the source process. The service stays installed.
-  Run `pnpm aurotrone gateway start` when you finish watching.
+  Run `pnpm max gateway start` when you finish watching.
 - The tmux pane remains available after a startup failure, so another terminal
   or agent can attach to it or capture its logs.
 - It reloads on relevant source, config, and bundled-plugin metadata changes.
 - If the watched Gateway exits during startup, `gateway:watch` runs
-  `aurotrone doctor --fix --non-interactive` once and retries. Set
-  `AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR=0` to disable that dev-only repair pass.
+  `max doctor --fix --non-interactive` once and retries. Set
+  `MAX_GATEWAY_WATCH_AUTO_DOCTOR=0` to disable that dev-only repair pass.
 
-The source runner (`pnpm aurotrone ...`) needs a writable checkout when it prepares build artifacts. To query an installed release, use its installed `aurotrone` command or run `node aurotrone.mjs ...` from the root of that built release.
+The source runner (`pnpm max ...`) needs a writable checkout when it prepares build artifacts. To query an installed release, use its installed `max` command or run `node max.mjs ...` from the root of that built release.
 
-`pnpm aurotrone ...` reuses the existing `dist` when its recorded build-input bytes still match, even if Git marks those inputs dirty, so a second source command in the same checkout does not replace the build a running source Gateway executes. Changed inputs still rebuild, and a foreground Gateway from that checkout then exits on installation replacement.
+`pnpm max ...` reuses the existing `dist` when its recorded build-input bytes still match, even if Git marks those inputs dirty, so a second source command in the same checkout does not replace the build a running source Gateway executes. Changed inputs still rebuild, and a foreground Gateway from that checkout then exits on installation replacement.
 
-TypeScript rebuilds triggered by `pnpm aurotrone ...` or `pnpm gateway:watch` preserve existing `dist/control-ui` assets. When the Gateway starts, it rebuilds missing, incomplete, or stale bundled UI assets before serving them. UI builds replace `dist/control-ui` only after the complete bundle passes validation, so a failed build leaves the previous bundle in place. If a build is killed while swapping in its output, the next build restores the previous bundle first. Headless commands do not rebuild the UI. Run `pnpm ui:build` after `ui/` changes, or use `pnpm ui:dev` while developing the Control UI.
+TypeScript rebuilds triggered by `pnpm max ...` or `pnpm gateway:watch` preserve existing `dist/control-ui` assets. When the Gateway starts, it rebuilds missing, incomplete, or stale bundled UI assets before serving them. UI builds replace `dist/control-ui` only after the complete bundle passes validation, so a failed build leaves the previous bundle in place. If a build is killed while swapping in its output, the next build restores the previous bundle first. Headless commands do not rebuild the UI. Run `pnpm ui:build` after `ui/` changes, or use `pnpm ui:dev` while developing the Control UI.
 
 ### 2) Point the macOS app at your running Gateway
 
-In **Aurotrone.app**:
+In **Max.app**:
 
 - Connection Mode: **Local**
   The app will attach to the running gateway on the configured port.
@@ -150,7 +150,7 @@ In **Aurotrone.app**:
 - Or via CLI:
 
 ```bash
-aurotrone health
+max health
 ```
 
 ### Common footguns
@@ -161,35 +161,35 @@ aurotrone health
   For developer workers, use the intended executable's absolute path for both
   `--version` and `exec`, and confirm the worker's startup version. A package
   manifest or a version check in another shell does not identify a running worker.
-  Aurotrone's [managed Codex app-server](/plugins/codex-harness/app-server-transport#app-server-transport)
+  Max's [managed Codex app-server](/plugins/codex-harness/app-server-transport#app-server-transport)
   has a separate pinned-version contract; do not change that pin or your model/auth
   settings to fix developer CLI selection. If the installed workspace package and
   native executable disagree with the lockfile, repair the install with `pnpm install`
   rather than editing `node_modules`.
 - **Where state lives:**
-  - Channel/provider state: `~/.aurotrone/credentials/`
-  - Model auth profiles: SQLite auth stores (shared: `~/.aurotrone/state/aurotrone.sqlite`; agent-local: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`)
-  - Sessions and transcripts: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
-  - Legacy/archive session artifacts: `~/.aurotrone/agents/<agentId>/sessions/`
+  - Channel/provider state: `~/.max/credentials/`
+  - Model auth profiles: SQLite auth stores (shared: `~/.max/state/max.sqlite`; agent-local: `~/.max/agents/<agentId>/agent/max-agent.sqlite`)
+  - Sessions and transcripts: `~/.max/agents/<agentId>/agent/max-agent.sqlite`
+  - Legacy/archive session artifacts: `~/.max/agents/<agentId>/sessions/`
   - Logs: `logs/` under the selected state directory (see [log locations](/gateway/logging#where-logs-live))
 
 ## Credential storage map
 
 Use this when debugging auth or deciding what to back up:
 
-- **WhatsApp**: `~/.aurotrone/credentials/whatsapp/<accountId>/creds.json`
+- **WhatsApp**: `~/.max/credentials/whatsapp/<accountId>/creds.json`
 - **Telegram bot token**: config/env or `channels.telegram.tokenFile` (regular file only; symlinks rejected)
 - **Discord bot token**: config/env or SecretRef (env/file/exec/store providers)
 - **Slack tokens**: config/env (`channels.slack.*`)
-- **Pairing allowlists**: shared database (by default, `~/.aurotrone/state/aurotrone.sqlite`), scoped by channel and account; see [Pairing state](/channels/pairing#where-the-state-lives) and [PostgreSQL operator guide](/gateway/postgresql)
+- **Pairing allowlists**: shared database (by default, `~/.max/state/max.sqlite`), scoped by channel and account; see [Pairing state](/channels/pairing#where-the-state-lives) and [PostgreSQL operator guide](/gateway/postgresql)
 - **Model auth profiles**: shared and agent-local SQLite auth stores; see [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) for inheritance and legacy shared-store relocation
-- **File-backed secrets payload (optional)**: `~/.aurotrone/secrets.json`
-- **Legacy OAuth import**: `~/.aurotrone/credentials/oauth.json`
+- **File-backed secrets payload (optional)**: `~/.max/secrets.json`
+- **Legacy OAuth import**: `~/.max/credentials/oauth.json`
   More detail: [Security](/gateway/security/secrets-and-storage#credential-storage-map).
 
 ## Updating (without wrecking your setup)
 
-- Keep `~/.aurotrone/workspace` and `~/.aurotrone/` as "your stuff"; don't put personal prompts/config into the `aurotrone` repo.
+- Keep `~/.max/workspace` and `~/.max/` as "your stuff"; don't put personal prompts/config into the `max` repo.
 - Updating source: `git pull` + `pnpm install` + keep using `pnpm gateway:watch`.
 
 ## Linux (systemd user service)
@@ -210,5 +210,5 @@ user service (no lingering needed). See [Gateway runbook](/gateway) for the syst
 - [Gateway runbook](/gateway) (flags, supervision, ports)
 - [Gateway configuration](/gateway/configuration) (config schema + examples)
 - [Discord](/channels/discord) and [Telegram](/channels/telegram) (reply tags + replyToMode settings)
-- [Aurotrone assistant setup](/start/aurotrone)
+- [Max assistant setup](/start/max)
 - [macOS app](/platforms/macos) (gateway lifecycle)

@@ -1,21 +1,21 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
 const LIVE = isLiveTestEnabled();
 const VYDRA_API_KEY = process.env.VYDRA_API_KEY?.trim() ?? "";
-const ENABLE_VYDRA_VIDEO_LIVE = process.env.AUROTRONE_LIVE_VYDRA_VIDEO === "1";
-const LIVE_IMAGE_MODEL = process.env.AUROTRONE_LIVE_VYDRA_IMAGE_MODEL?.trim() || "grok-imagine";
-const LIVE_VIDEO_MODEL = process.env.AUROTRONE_LIVE_VYDRA_VIDEO_MODEL?.trim() || "veo3";
+const ENABLE_VYDRA_VIDEO_LIVE = process.env.MAX_LIVE_VYDRA_VIDEO === "1";
+const LIVE_IMAGE_MODEL = process.env.MAX_LIVE_VYDRA_IMAGE_MODEL?.trim() || "grok-imagine";
+const LIVE_VIDEO_MODEL = process.env.MAX_LIVE_VYDRA_VIDEO_MODEL?.trim() || "veo3";
 const LIVE_KLING_IMAGE_URL =
-  process.env.AUROTRONE_LIVE_VYDRA_KLING_IMAGE_URL?.trim() ||
+  process.env.MAX_LIVE_VYDRA_KLING_IMAGE_URL?.trim() ||
   "https://v3b.fal.media/files/b/0a90ee31/VHtWK5BZMa-XoT6gahJKS_077.png";
 const LIVE_KLING_VIDEO_URL =
-  process.env.AUROTRONE_LIVE_VYDRA_KLING_VIDEO_URL?.trim() ||
+  process.env.MAX_LIVE_VYDRA_KLING_VIDEO_URL?.trim() ||
   "https://v3b.fal.media/files/b/0a90edae/3nvl30ic9g2otKRcOV5nO_output.mp4";
 const VYDRA_KLING_TIMEOUT_MS = 12 * 60_000;
 
@@ -51,7 +51,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
       model: LIVE_IMAGE_MODEL,
       prompt: "Create a minimal flat orange square centered on a white background.",
       cfg: { plugins: { enabled: true } } as never,
-      agentDir: "/tmp/aurotrone-live-vydra-image",
+      agentDir: "/tmp/max-live-vydra-image",
     });
 
     expect(result.images.length).toBeGreaterThan(0);
@@ -65,7 +65,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
     expect(voices?.some((voice) => voice.id === "21m00Tcm4TlvDq8ikWAM")).toBe(true);
 
     const result = await provider.synthesize({
-      text: "Aurotrone integration test OK.",
+      text: "Max integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: VYDRA_API_KEY },
       target: "audio-file",
@@ -88,7 +88,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
         prompt:
           "A tiny paper diorama city at sunrise with slow cinematic camera motion and no text.",
         cfg: { plugins: { enabled: true } } as never,
-        agentDir: "/tmp/aurotrone-live-vydra-video",
+        agentDir: "/tmp/max-live-vydra-video",
       });
 
       expect(result.videos.length).toBeGreaterThan(0);
@@ -108,7 +108,7 @@ describe.skipIf(!LIVE || !VYDRA_API_KEY)("vydra live", () => {
         model: "kling",
         prompt: "Animate the character using the movement in the reference video.",
         cfg: { plugins: { enabled: true } } as never,
-        agentDir: "/tmp/aurotrone-live-vydra-kling",
+        agentDir: "/tmp/max-live-vydra-kling",
         inputImages: [{ url: LIVE_KLING_IMAGE_URL }],
         inputVideos: [{ url: LIVE_KLING_VIDEO_URL }],
         timeoutMs: VYDRA_KLING_TIMEOUT_MS,

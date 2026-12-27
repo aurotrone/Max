@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-types";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-types";
 import { describe, expect, it, vi } from "vitest";
 import { parseAnthropicModelRef } from "./claude-model-refs.js";
 import {
@@ -35,7 +35,7 @@ function createModel(id: string, name: string): ModelDefinitionConfig {
 }
 
 function apiKeyDefaults(
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]> = {},
   ordered = false,
 ) {
   return applyConfigDefaults({
@@ -127,7 +127,7 @@ describe("anthropic provider policy public artifact", () => {
         },
       };
       const config = { agents: { defaults } };
-      const env = { ANTHROPIC_API_KEY: "fixture", AUROTRONE_CACHE_RETENTION: "long" };
+      const env = { ANTHROPIC_API_KEY: "fixture", MAX_CACHE_RETENTION: "long" };
       const seeded = apply({ config, env });
       expect(seeded.agents?.defaults?.models).toEqual({
         [primary]: { params: { cacheRetention: "none" } },
@@ -147,9 +147,9 @@ describe("anthropic provider policy public artifact", () => {
     }
   });
 
-  const modelProfileId = "aurotrone/anthropic-opus-sonnet-5";
+  const modelProfileId = "max/anthropic-opus-sonnet-5";
   const opus55Default = {
-    modelProfileId: "aurotrone/anthropic-opus-5-5",
+    modelProfileId: "max/anthropic-opus-5-5",
     modelProfileDefaultThinkingLevel: "medium",
   } as const;
 
@@ -157,7 +157,7 @@ describe("anthropic provider policy public artifact", () => {
     "keeps the ordinary high default and full ladder for Claude %s 5",
     (family) => {
       const modelId = `claude-${family}-5`;
-      const input = { provider: "anthropic", agentRuntime: "aurotrone", modelId };
+      const input = { provider: "anthropic", agentRuntime: "max", modelId };
       const legacy = resolveThinkingProfile(input);
       const levels = ["off", "minimal", "low", "medium", "high", "xhigh", "adaptive", "max"];
       expect(legacy).toStrictEqual({ levels: levels.map((id) => ({ id })), defaultLevel: "high" });
@@ -198,7 +198,7 @@ describe("anthropic provider policy public artifact", () => {
       const params = Object.freeze({ canonicalModelId });
       const input = Object.freeze({
         provider: "anthropic",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         modelId,
         params,
       });
@@ -224,7 +224,7 @@ describe("anthropic provider policy public artifact", () => {
   ])("keeps native policy for %s with 5.0 metadata %s", (modelId, canonicalModelId) => {
     const input = {
       provider: "anthropic",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       modelId,
       params: { canonicalModelId },
     };
@@ -242,7 +242,7 @@ describe("anthropic provider policy public artifact", () => {
       expect(
         resolveThinkingProfile({
           provider: "anthropic",
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           modelId: "claude-opus-5",
           params: { canonicalModelId },
           modelProfileId,
@@ -255,7 +255,7 @@ describe("anthropic provider policy public artifact", () => {
   it.each(["opus", "sonnet"])("keeps the bare %s alias on Claude 5.5", (family) => {
     const input = {
       provider: "anthropic",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       modelProfileDefaultThinkingLevel: "low" as const,
     };
     expect(resolveThinkingProfile({ ...input, modelId: family })).toStrictEqual(
@@ -272,7 +272,7 @@ describe("anthropic provider policy public artifact", () => {
           provider: "anthropic",
           modelId: "deployment",
           params: { canonicalModelId: "anthropic/CLAUDE.OPUS.5.5" },
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           api: "anthropic-messages",
           baseUrl,
         };
@@ -298,7 +298,7 @@ describe("anthropic provider policy public artifact", () => {
       provider: "anthropic",
       modelId: "deployment",
       params: { canonicalModelId: "anthropic/CLAUDE.SONNET.5.5" },
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     };
     const legacy = resolveThinkingProfile(input);
     expect(legacy).toEqual({
@@ -326,7 +326,7 @@ describe("anthropic provider policy public artifact", () => {
     ({ disabledThinking, xhighEffort, defaultLevel }) => {
       const profile = resolveThinkingProfile({
         provider: "anthropic",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         modelId: "deployment",
         params: {
           canonicalModelId: "anthropic/claude-opus-4-8",
@@ -349,14 +349,14 @@ describe("anthropic provider policy public artifact", () => {
   );
 
   it.each([
-    ["anthropic", "aurotrone", "claude-opus-4-6", "adaptive"],
-    ["anthropic", "aurotrone", "claude-opus-4-7", "off"],
-    ["anthropic", "aurotrone", "claude-opus-4-8", "off"],
+    ["anthropic", "max", "claude-opus-4-6", "adaptive"],
+    ["anthropic", "max", "claude-opus-4-7", "off"],
+    ["anthropic", "max", "claude-opus-4-8", "off"],
     ["anthropic", "claude-cli", "claude-opus-4-8", "off"],
-    ["anthropic", "aurotrone", "claude-opus-5", "high"],
-    ["anthropic", "aurotrone", "claude-sonnet-5", "high"],
-    ["anthropic", "aurotrone", "claude-opus-5-1", "high"],
-    ["anthropic", "aurotrone", "claude-sonnet-5-50", "high"],
+    ["anthropic", "max", "claude-opus-5", "high"],
+    ["anthropic", "max", "claude-sonnet-5", "high"],
+    ["anthropic", "max", "claude-opus-5-1", "high"],
+    ["anthropic", "max", "claude-sonnet-5-50", "high"],
     ["anthropic", "claude-cli", "claude-opus-5", "high"],
     ["anthropic", "claude-cli", "claude-sonnet-5", "high"],
     ["anthropic", undefined, "claude-opus-5", "high"],
@@ -366,14 +366,14 @@ describe("anthropic provider policy public artifact", () => {
     ["anthropic", "claude-cli", "claude-opus-5-5", "medium"],
     ["anthropic", undefined, "claude-opus-5-5", "medium"],
     ["claude-cli", "claude-cli", "claude-opus-5-5", "medium"],
-    ["amazon-bedrock", "aurotrone", "us.anthropic.claude-opus-5-5-v1:0", undefined],
+    ["amazon-bedrock", "max", "us.anthropic.claude-opus-5-5-v1:0", undefined],
     ["anthropic", "claude-cli", "claude-sonnet-5-5", "high"],
     ["anthropic", undefined, "claude-sonnet-5-5", "high"],
     ["claude-cli", "claude-cli", "claude-sonnet-5-5", "high"],
     ["anthropic", "claude-cli", "claude-haiku-5-5", "medium"],
     ["anthropic", undefined, "claude-haiku-5-5", "medium"],
     ["claude-cli", "claude-cli", "claude-haiku-5-5", "medium"],
-    ["amazon-bedrock", "aurotrone", "us.anthropic.claude-haiku-5-5-v1:0", undefined],
+    ["amazon-bedrock", "max", "us.anthropic.claude-haiku-5-5-v1:0", undefined],
   ] as const)(
     "keeps %s/%s/%s on its existing default",
     (provider, agentRuntime, modelId, expected) => {
@@ -393,7 +393,7 @@ describe("anthropic provider policy public artifact", () => {
       provider: "anthropic",
       modelId: "deployment",
       params: { canonicalModelId: "anthropic/CLAUDE.HAIKU.5.5" },
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
     };
     const legacy = resolveThinkingProfile(input);
     expect(legacy).toEqual({
@@ -428,7 +428,7 @@ describe("anthropic provider policy public artifact", () => {
       resolveThinkingProfile({
         provider,
         modelId,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         modelProfileId,
         modelProfileDefaultThinkingLevel: "high",
       }),
@@ -444,7 +444,7 @@ it.each([
   ["api_key", 1_800_000],
   ["oauth", 3_600_000],
 ] as const)("resolves %s proactive cadence without writing retired config", (mode, cadence) => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     auth: { profiles: { "anthropic:default": { provider: "anthropic", mode } } },
     agents: { defaults: {} },
   };

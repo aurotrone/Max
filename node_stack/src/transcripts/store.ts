@@ -3,7 +3,7 @@ import path from "node:path";
 import {
   parseDateStringTimestampMs,
   timestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { TranscriptUtterance as ProjectedTranscriptUtterance } from "../../packages/gateway-protocol/src/schema/transcripts.js";
 import { sha256File, sha256Hex } from "../infra/crypto-digest.js";
 import { ignoreMissingPath } from "../infra/errno.js";
@@ -12,13 +12,13 @@ import {
   getSqliteDatabaseAdmissionIdentityForPath,
   readSqliteDatabaseWriteTokenForPath,
 } from "../infra/sqlite-database-admission.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "../state/max-state-lease.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
 import {
   isCaseSensitiveDirectory,
   legacyTranscriptSessionSelector,
@@ -73,7 +73,7 @@ let transcriptListCache:
 
 export function createTranscriptsStore(stateDir: string): TranscriptsStore {
   return new TranscriptsStore(path.join(stateDir, "transcripts"), {
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
 }
 
@@ -81,7 +81,7 @@ export class TranscriptsStore {
   constructor(
     private readonly exportRootDir: string,
     private readonly databaseOptions: Pick<
-      AurotroneStateDatabaseOptions,
+      MaxStateDatabaseOptions,
       "env" | "path" | "readOnly"
     > = {},
   ) {}
@@ -92,7 +92,7 @@ export class TranscriptsStore {
 
   private async readWorker<Key extends keyof TranscriptReadRequests>(
     type: Key,
-    request: AurotroneStateWorkerOperations[Key]["input"],
+    request: MaxStateWorkerOperations[Key]["input"],
   ): Promise<TranscriptReadRequests[Key]["output"]> {
     return createTranscriptStoreOperation(this.databaseOptions).read(type, request);
   }
@@ -154,7 +154,7 @@ export class TranscriptsStore {
     exportedHashes: Readonly<Record<string, string>>,
     removedExports: ReadonlySet<string>,
     operation: TranscriptStoreOperation,
-    lease?: AurotroneStateAsyncLeaseContext,
+    lease?: MaxStateAsyncLeaseContext,
   ): Promise<void> {
     const input = {
       session: { sessionId: session.sessionId, startedAt: session.startedAt },
@@ -172,7 +172,7 @@ export class TranscriptsStore {
     session: TranscriptSessionDescriptor,
     sessionDir: string,
     operation: TranscriptStoreOperation,
-    lease?: AurotroneStateAsyncLeaseContext,
+    lease?: MaxStateAsyncLeaseContext,
   ): Promise<void> {
     let entries;
     try {
@@ -201,7 +201,7 @@ export class TranscriptsStore {
       const stat = await fs.lstat(filePath);
       if (stat.isSymbolicLink() || !stat.isFile()) {
         throw new Error(
-          `legacy transcript artifacts require migration before writing ${sessionDir}; run aurotrone doctor --fix`,
+          `legacy transcript artifacts require migration before writing ${sessionDir}; run max doctor --fix`,
         );
       }
       const actualHash = await sha256File(filePath);
@@ -211,7 +211,7 @@ export class TranscriptsStore {
       expectedHashes ??= await this.expectedExportHashes(session, operation);
       if (expectedHashes[canonicalName] !== actualHash) {
         throw new Error(
-          `legacy transcript artifacts require migration before writing ${sessionDir}; run aurotrone doctor --fix`,
+          `legacy transcript artifacts require migration before writing ${sessionDir}; run max doctor --fix`,
         );
       }
       repairedHashes[canonicalName] = actualHash;
@@ -293,7 +293,7 @@ export class TranscriptsStore {
   summaryScope(session: TranscriptSessionDescriptor): string {
     return JSON.stringify([
       path.resolve(
-        this.databaseOptions.path ?? resolveAurotroneStateSqlitePath(this.databaseOptions.env),
+        this.databaseOptions.path ?? resolveMaxStateSqlitePath(this.databaseOptions.env),
       ),
       session.sessionId,
       session.startedAt,
@@ -597,7 +597,7 @@ export class TranscriptsStore {
     if (operation.databaseOptions.readOnly) {
       throw new Error("State lease acquisition requires writable storage");
     }
-    return await withAurotroneStateLeaseAsync(
+    return await withMaxStateLeaseAsync(
       {
         scope: "meeting-transcript.export",
         key: transcriptSessionExportKey(session),

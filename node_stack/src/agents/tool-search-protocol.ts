@@ -26,7 +26,7 @@ export type ToolSearchMode = "tools" | "directory";
 export type ToolSearchRequest =
   | { kind: "single"; search: { query: string; limit: number } }
   | { kind: "batch"; searches: Array<{ query: string; limit: number }> };
-export type CatalogSource = "aurotrone" | "mcp" | "client";
+export type CatalogSource = "max" | "mcp" | "client";
 export type CatalogVisibilityOptions = {
   includeMcp?: boolean;
   allowedIds?: { has(id: string): boolean };

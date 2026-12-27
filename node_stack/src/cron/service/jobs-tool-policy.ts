@@ -148,7 +148,7 @@ export function canRetainCronRecipientSource(
 
 export function cronOwnerDeviceSource(job: CronStoredJob) {
   const snapshot = job.operatorSource?.source.snapshot;
-  return snapshot?.aurotroneIdPrincipal?.authority &&
+  return snapshot?.maxIdPrincipal?.authority &&
     snapshot.sourceIngress === "control-ui" &&
     !snapshot.participationCeiling &&
     !job.useTransferredOwnerAccount &&
@@ -256,12 +256,12 @@ export function reconcileCronOperatorSource(params: {
     source &&
     (captured || previous?.executionRevision === executionRevision) &&
     (job.payload.kind === "agentTurn" ||
-      (source.snapshot.aurotroneIdPrincipal !== undefined &&
+      (source.snapshot.maxIdPrincipal !== undefined &&
         (job.payload.kind === "script" || job.schedule.kind === "stream"))) &&
     job.owner?.sessionKey === source.sessionKey &&
     ((job.scheduledToolPolicy?.mode === "account" &&
       job.scheduledToolPolicy.ownerSessionKey === source.sessionKey) ||
-      (source.snapshot.aurotroneIdPrincipal !== undefined &&
+      (source.snapshot.maxIdPrincipal !== undefined &&
         job.schedule.kind === "stream" &&
         job.payload.kind === "command")) &&
     tryResolveCronJobEffectiveAgentId(job, params.defaultAgentId) === source.agentId &&

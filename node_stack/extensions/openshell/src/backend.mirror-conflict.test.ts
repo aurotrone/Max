@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   cliMocks,
@@ -22,7 +22,7 @@ beforeAll(installOpenShellBackendMocks);
 afterAll(uninstallOpenShellBackendMocks);
 beforeEach(resetOpenShellBackendMocks);
 
-it.runIf(process.platform !== "win32").each([".aurotrone/sandbox-skills", "nested/agent"])(
+it.runIf(process.platform !== "win32").each([".max/sandbox-skills", "nested/agent"])(
   "keeps a host write to %s during mirror publication",
   async (shadow) => {
     await using host = await createOpenShellTestWorkspace("host");
@@ -89,8 +89,8 @@ it.runIf(process.platform !== "win32").each([false, true])(
     await writeFiles(host.dir, {
       "dir/a": "base",
       "local-delete": "base",
-      ".aurotrone/cache.txt": "base",
-      ".aurotrone/sandbox-skills/note.txt": "protected host note",
+      ".max/cache.txt": "base",
+      ".max/sandbox-skills/note.txt": "protected host note",
     });
     const backend = await createOpenShellBackendFixture({ workspaceDir: host.dir, mode: "mirror" });
     const spec = await backend.buildExecSpec({ command: "true", env: {}, usePty: false });
@@ -100,7 +100,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
       "dir/c": "sandbox new",
       ...(overlap ? { "dir/a": "sandbox" } : {}),
     });
-    await fs.rm(path.join(remote.dir, ".aurotrone"), { recursive: true });
+    await fs.rm(path.join(remote.dir, ".max"), { recursive: true });
     const publication = backend.finalizeExec?.({
       status: "completed",
       exitCode: 0,
@@ -126,9 +126,9 @@ it.runIf(process.platform !== "win32").each([false, true])(
       "dir/a": "host",
       "dir/b": "host new",
       "dir/c": "sandbox new",
-      ".aurotrone/sandbox-skills/note.txt": "protected host note",
+      ".max/sandbox-skills/note.txt": "protected host note",
     });
     await expectPathMissing(path.join(host.dir, "local-delete"));
-    await expectPathMissing(path.join(host.dir, ".aurotrone/cache.txt"));
+    await expectPathMissing(path.join(host.dir, ".max/cache.txt"));
   },
 );

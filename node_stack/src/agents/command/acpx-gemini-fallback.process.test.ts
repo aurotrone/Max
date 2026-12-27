@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { readAgentRunTerminalOutcome } from "../../channels/turn/agent-run-terminal-outcome.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { shouldCompact } from "../../plugin-sdk/agent-core.js";
 import { readModelFallbackNotice } from "../../shared/model-fallback-notice.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { useNativeProcessFixture } from "../harness/acp-native-process.test-support.js";
 import type { AgentCommandOpts } from "./types.js";
 
@@ -40,7 +40,7 @@ const nativeGeminiId = "fixture-existing-gemini";
 const contextBudget = 100_000;
 const caller = "Keep this caller instruction exactly once.";
 
-async function runCommand(cfg: AurotroneConfig, opts: AgentCommandOpts) {
+async function runCommand(cfg: MaxConfig, opts: AgentCommandOpts) {
   setRuntimeConfigSnapshot(cfg);
   const result = await agentCommandFromSystem(
     {
@@ -64,12 +64,12 @@ async function runCommand(cfg: AurotroneConfig, opts: AgentCommandOpts) {
   return result;
 }
 
-it.for(["auto", "aurotrone/gpt-5"] as const)(
+it.for(["auto", "max/gpt-5"] as const)(
   "keeps %s, native bindings and compaction separate across ACP to Gemini fallback",
   { timeout: 60_000 },
   async (modelProfile, { signal }) => {
-    await withAurotroneTestState(
-      { label: "acpx-gemini-fallback", env: { AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1" } },
+    await withMaxTestState(
+      { label: "acpx-gemini-fallback", env: { MAX_SKIP_ACPX_RUNTIME_PROBE: "1" } },
       async (state) => {
         const target = {
           agentId: "main",
@@ -79,12 +79,12 @@ it.for(["auto", "aurotrone/gpt-5"] as const)(
         };
         const entry: SessionEntry = { sessionId: target.sessionId, updatedAt: Date.now() };
         await upsertSessionEntry({ ...target, entry });
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             entries: { main: {} },
             defaults: {
               workspace: state.workspaceDir,
-              modelProfile: "aurotrone/gpt-5",
+              modelProfile: "max/gpt-5",
               model: { primary: `google/${geminiModel}` },
               models: {
                 [`google/${geminiModel}`]: { agentRuntime: { id: "google-gemini-cli" } },
@@ -183,7 +183,7 @@ for (const item of [
                 (await getSessionEntryAsync(target))?.cliSessionBindings?.["google-gemini-cli"]
                   ?.sessionId,
               ).toBe(nativeGeminiId);
-              const selected: AurotroneConfig = {
+              const selected: MaxConfig = {
                 ...cfg,
                 agents: { ...cfg.agents, entries: { main: { modelProfile } } },
               };
@@ -228,7 +228,7 @@ for (const item of [
                 ).toHaveLength(2);
                 // Auto selects the instruction-free base profile; explicit selection must arrive exactly once.
                 expect(prompt.split("<persona_latch>")).toHaveLength(
-                  index === 0 || modelProfile === "aurotrone/gpt-5" ? 2 : 1,
+                  index === 0 || modelProfile === "max/gpt-5" ? 2 : 1,
                 );
                 expect(prompt).not.toContain("/compact");
                 if (index === 1) {
@@ -301,7 +301,7 @@ for (const item of [
                 }),
               ).toBe(true);
               expect(peer.history[0]?.split("<persona_latch>")).toHaveLength(
-                modelProfile === "aurotrone/gpt-5" ? 2 : 1,
+                modelProfile === "max/gpt-5" ? 2 : 1,
               );
               expect(peer.history).not.toContain("/compact");
               expect(peer.compactSettings).toBeUndefined();

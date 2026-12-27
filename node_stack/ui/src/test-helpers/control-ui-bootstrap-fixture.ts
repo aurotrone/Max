@@ -19,7 +19,7 @@ type BootstrapFixtureScenario = Pick<
   | "terminalEnabled"
   | "cliAgentsEnabled"
   | "pluginAssetsRequireAuth"
-  | "aurotroneIdEnabled"
+  | "maxIdEnabled"
   | "audioRecordingsEnabled"
 > & {
   bootstrapPreferences?: ControlUiBootstrapConfig["preferences"];
@@ -35,14 +35,14 @@ export function buildControlUiMockBootstrapConfig(
   return {
     preferences: normalizedScenario.bootstrapPreferences,
     pluginAssetsRequireAuth: normalizedScenario.pluginAssetsRequireAuth,
-    aurotroneIdEnabled: normalizedScenario.aurotroneIdEnabled,
+    maxIdEnabled: normalizedScenario.maxIdEnabled,
     audioRecordingsEnabled: normalizedScenario.audioRecordingsEnabled,
     pluginFrameGrants: (normalizedScenario.pluginAssetsRequireAuth
       ? (nativeCatalog?.plugins ?? [])
       : []
     ).map(({ pluginId }) => ({
       pluginId,
-      path: `/__aurotrone__/plugins/control-ui/${encodeURIComponent(pluginId)}/`,
+      path: `/__max__/plugins/control-ui/${encodeURIComponent(pluginId)}/`,
       match: "prefix",
     })),
     allowExternalEmbedUrls: false,

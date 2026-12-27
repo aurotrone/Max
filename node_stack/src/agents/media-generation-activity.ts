@@ -32,7 +32,7 @@ type MediaProgressDraft = {
   undelivered: boolean;
 };
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.mediaGenerationOperations"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.mediaGenerationOperations"), () => ({
   operations: new Map<string, MediaGenerationOperation>(),
   producedRetainers: new WeakMap<MediaGenerationOperation, () => Promise<void>>(),
   active: new Map<string, { sessionKey: string; agentId?: string; generation: string }>(),

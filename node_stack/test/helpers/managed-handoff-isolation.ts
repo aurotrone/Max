@@ -9,9 +9,9 @@ import { threadId } from "node:worker_threads";
 import {
   isPathInsideWithRealpath,
   normalizeWindowsPathForComparison,
-} from "@aurotrone/fs-safe/path";
+} from "@max/fs-safe/path";
 
-type SecureTempResolver = typeof import("@aurotrone/fs-safe/secure-temp-root").resolveSecureTempRoot;
+type SecureTempResolver = typeof import("@max/fs-safe/secure-temp-root").resolveSecureTempRoot;
 type Binding = Readonly<{
   directory: string;
   databasePath: string;
@@ -36,13 +36,13 @@ type BunBindingRuntime = {
 };
 
 const helperUrl = import.meta.url;
-const sharedRoots = new Set(["/tmp/aurotrone", "/private/tmp/aurotrone"]);
+const sharedRoots = new Set(["/tmp/max", "/private/tmp/max"]);
 const comparisonPath = (value: string) =>
   process.platform === "win32" ? normalizeWindowsPathForComparison(value) : value;
 const forbiddenBindingRoots = new Set(
   [
     ...sharedRoots,
-    path.join(tmpdir(), process.getuid ? `aurotrone-${process.getuid()}` : "aurotrone"),
+    path.join(tmpdir(), process.getuid ? `max-${process.getuid()}` : "max"),
   ].map(comparisonPath),
 );
 
@@ -158,10 +158,10 @@ export function installManagedHandoffTestBinding(binding: Binding) {
     const bun = (globalThis as typeof globalThis & { Bun: BunBindingRuntime }).Bun;
     let resolving = false;
     bun.plugin({
-      name: "aurotrone-managed-handoff-test-binding",
+      name: "max-managed-handoff-test-binding",
       setup(builder) {
         builder.onResolve(
-          { filter: /^@aurotrone\/fs-safe\/(?:temp|secure-temp-root)$/u, namespace: "file" },
+          { filter: /^@max\/fs-safe\/(?:temp|secure-temp-root)$/u, namespace: "file" },
           ({ path: specifier, importer, kind }) => {
             if (resolving) {
               return undefined;
@@ -188,8 +188,8 @@ export function installManagedHandoffTestBinding(binding: Binding) {
       resolve(specifier, context, nextResolve) {
         const original = nextResolve(specifier, context);
         if (
-          specifier !== "@aurotrone/fs-safe/temp" &&
-          specifier !== "@aurotrone/fs-safe/secure-temp-root"
+          specifier !== "@max/fs-safe/temp" &&
+          specifier !== "@max/fs-safe/secure-temp-root"
         ) {
           return original;
         }
@@ -201,12 +201,12 @@ export function installManagedHandoffTestBinding(binding: Binding) {
     });
   }
   const temp = createRequire(import.meta.url)(
-    "@aurotrone/fs-safe/secure-temp-root",
-  ) as typeof import("@aurotrone/fs-safe/secure-temp-root");
+    "@max/fs-safe/secure-temp-root",
+  ) as typeof import("@max/fs-safe/secure-temp-root");
   assert.equal(
     temp.resolveSecureTempRoot({
-      preferredDir: "/tmp/aurotrone",
-      fallbackPrefix: "aurotrone",
+      preferredDir: "/tmp/max",
+      fallbackPrefix: "max",
       skipPreferredOnWindows: true,
     }),
     binding.directory,
@@ -221,11 +221,11 @@ export function resolveManagedHandoffTestTempRoot(
 ) {
   const perUserLeaseRoot = path.join(
     (options.tmpdir ?? tmpdir)(),
-    process.getuid ? `aurotrone-${process.getuid()}` : "aurotrone",
+    process.getuid ? `max-${process.getuid()}` : "max",
   );
   if (
     options.preferredDir === undefined
-      ? options.fallbackPrefix !== "aurotrone"
+      ? options.fallbackPrefix !== "max"
       : !forbiddenBindingRoots.has(comparisonPath(options.preferredDir)) &&
         comparisonPath(options.preferredDir) !== comparisonPath(perUserLeaseRoot)
   ) {

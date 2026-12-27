@@ -8,14 +8,14 @@ import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
 } from "../plugins/runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { sendCronAnnouncePayloadStrict } from "./delivery.js";
 import { cronJobReadView } from "./job-read-view.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
 
 it("reports delivery of the latest announcement recovered after the run finished", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const registry = captureActivePluginRegistrySnapshot();
     const runStartedAt = Date.now();
     const target = { channel: "matrix", to: "!room:example" };
@@ -58,7 +58,7 @@ it("reports delivery of the latest announcement recovered after the run finished
     });
     const cron = new CronService(deps);
     try {
-      vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+      vi.stubEnv("MAX_TEST_FAST", "1");
       await cron.start();
       const job = await cron.add(
         cronTestInput({ delivery: { mode: "announce", ...target }, failureAlert: false }),

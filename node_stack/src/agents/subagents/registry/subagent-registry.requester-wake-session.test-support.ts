@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
-import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type MaxConfig } from "../../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../../config/io.js";
 import {
   loadExactSessionEntryReadOnly,
@@ -12,7 +12,7 @@ import type { GatewayRequestContext } from "../../../gateway/server-methods/type
 import { createGatewayRequestContext } from "../../../gateway/server-request-context.js";
 import { makeContextParams } from "../../../gateway/server-request-context.test-support.js";
 import type { onAgentEvent } from "../../../infra/agent-events.js";
-import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../../test-utils/max-test-state.js";
 import type { AcceptedSessionSpawn } from "../../accepted-session-spawn.js";
 import { maybeSpawnVisibleSession } from "../../tools/sessions-spawn-visible.js";
 import type { maybeWakeRequesterAfterAllChildrenSettled } from "../announce/subagent-announce.requester-settle-wake.js";
@@ -85,7 +85,7 @@ export type RequesterWakeFixture = ReturnType<typeof createRequesterWakeSessionF
   requesterSessionKey: string;
   createGatewayContext: typeof createGatewayContext;
   getFixture: () => {
-    testState: AurotroneTestState;
+    testState: MaxTestState;
     sessionStore: Record<string, SessionStoreEntry>;
     sessionStorePath: string;
   };
@@ -198,7 +198,7 @@ export async function prepareLargeRequesterWakeFixture(
   nested: boolean,
 ) {
   vi.setSystemTime(100_000);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     ...getRuntimeConfig(),
     logging: { audit: { enabled: true, executionIdentity: true } },
   };

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import type { LegacyMainSessionMigrationResult } from "../config/sessions/legacy-main-session-migration.contract.js";
 import { FsSafeError, type ReadResult } from "../infra/fs-safe.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 
 const identityStat = statSync(new URL(import.meta.url));
 
@@ -81,8 +81,8 @@ vi.mock("../cron/default-proactive-job.js", async (importOriginal) => ({
 }));
 
 // mock-isolation: Workspace/config unit cases do not own a real SQLite worker or creation store.
-vi.mock("../state/aurotrone-agent-execution.js", () => ({
-  prepareAurotroneAgentDatabaseExecution: async () => {},
+vi.mock("../state/max-agent-execution.js", () => ({
+  prepareMaxAgentDatabaseExecution: async () => {},
 }));
 
 vi.mock("../infra/database-engine/context.js", async (importOriginal) => ({
@@ -94,7 +94,7 @@ vi.mock("../config/sessions/targets.js", async (importOriginal) => ({
   resolveConfiguredAgentDatabaseTargets: mocks.configuredTargets,
 }));
 // mock-isolation: Store facts are external I/O; this suite proves creation's effect boundary.
-vi.mock("../state/aurotrone-agent-schema-inspection-worker.js", () => ({
+vi.mock("../state/max-agent-schema-inspection-worker.js", () => ({
   createAgentSchemaInspectionWorker: () => ({
     inspect: mocks.inspectRetainedStore,
     [Symbol.asyncDispose]: async () => {},
@@ -155,7 +155,7 @@ function expectError(reason: string, name = "researcher", doctor = false) {
     {
       status: "error",
       reason,
-      ...(doctor ? { message: expect.stringContaining("aurotrone doctor --fix") } : {}),
+      ...(doctor ? { message: expect.stringContaining("max doctor --fix") } : {}),
     },
   );
 }
@@ -223,14 +223,14 @@ describe("createAgent", () => {
         mocks.inspectRetainedStore.mockResolvedValue({ version: 0 });
       } else {
         mocks.inspectRetainedStore.mockResolvedValue({
-          version: AUROTRONE_AGENT_SCHEMA_VERSION,
+          version: MAX_AGENT_SCHEMA_VERSION,
           agentSchemaMeta:
             kind === "empty"
               ? null
               : {
                   agentId: "another-agent",
                   role: "agent",
-                  schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+                  schemaVersion: MAX_AGENT_SCHEMA_VERSION,
                 },
         });
       }
@@ -238,7 +238,7 @@ describe("createAgent", () => {
       expect(result).toMatchObject({ status: "error", reason: "already-exists" });
       expect("message" in result && result.message).toEqual(expect.stringContaining(anchor));
       expect("message" in result && result.message).toEqual(
-        expect.stringContaining("aurotrone backup restore"),
+        expect.stringContaining("max backup restore"),
       );
       expect(mocks.ensureAgentWorkspace).not.toHaveBeenCalled();
       expect(mocks.mkdir).not.toHaveBeenCalled();
@@ -258,7 +258,7 @@ describe("createAgent", () => {
         mocks.inspectRetainedStore.mockRejectedValue(cause);
       } else {
         mocks.inspectRetainedStore.mockResolvedValue({
-          version: AUROTRONE_AGENT_SCHEMA_VERSION,
+          version: MAX_AGENT_SCHEMA_VERSION,
           ...(kind === "reason" ? { reason: cause.message } : { failure: cause }),
         });
       }
@@ -269,7 +269,7 @@ describe("createAgent", () => {
       expect(message).toContain(cause.message);
       expect(message).toContain("database.postgres.connection");
       expect(message).toContain(
-        "If the server is correct and this store's namespace is gone, see https://docs.aurotrone.ai/gateway/postgresql#recover-a-retained-agent-store.",
+        "If the server is correct and this store's namespace is gone, see https://docs.max.ai/gateway/postgresql#recover-a-retained-agent-store.",
       );
       expect(message).not.toMatch(/backup restore|move this anchor|sidecars/);
       expect(mocks.ensureAgentWorkspace).not.toHaveBeenCalled();
@@ -290,11 +290,11 @@ describe("createAgent", () => {
     ]);
     if (kind === "retained") {
       mocks.inspectRetainedStore.mockResolvedValue({
-        version: AUROTRONE_AGENT_SCHEMA_VERSION,
+        version: MAX_AGENT_SCHEMA_VERSION,
         agentSchemaMeta: {
           agentId: "researcher",
           role: "agent",
-          schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+          schemaVersion: MAX_AGENT_SCHEMA_VERSION,
         },
       });
     }
@@ -304,7 +304,7 @@ describe("createAgent", () => {
   it("returns validation errors before mutation", async () => {
     await expectError("invalid-name", "  ");
     await expectError("invalid-name", "###");
-    for (const name of ["Aurotrone", "crestodian"]) {
+    for (const name of ["Max", "crestodian"]) {
       await expectError("reserved-id", name);
     }
     expect(mocks.transformConfigFileWithRetry).not.toHaveBeenCalled();

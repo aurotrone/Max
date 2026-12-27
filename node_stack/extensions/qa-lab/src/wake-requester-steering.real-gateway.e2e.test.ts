@@ -1,8 +1,8 @@
 import { once } from "node:events";
 import { createServer } from "node:http";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it } from "vitest";
 import { closeQaHttpServer, startQaBusServer } from "./bus-server.js";
 import { createQaBusState } from "./bus-state.js";
@@ -164,7 +164,7 @@ it.skipIf(process.platform === "win32").each([
       repoRoot,
       providerBaseUrl: `${hold.baseUrl}/v1`,
       providerMode: "mock-openai",
-      forcedRuntime: "aurotrone",
+      forcedRuntime: "max",
       transport,
       transportBaseUrl: bus.baseUrl,
       controlUiEnabled: false,

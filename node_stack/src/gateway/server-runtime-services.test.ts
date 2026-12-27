@@ -56,8 +56,8 @@ describe("server-runtime-services", () => {
   const createBroker = useSpawnBrokerTestFixture(afterEach);
   beforeEach(() => {
     vi.useRealTimers();
-    vi.stubEnv("AUROTRONE_SKIP_CHANNELS", "");
-    vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", "");
+    vi.stubEnv("MAX_SKIP_CHANNELS", "");
+    vi.stubEnv("MAX_SKIP_PROVIDERS", "");
     resetGatewayWorkAdmission();
     resetRuntimeServiceMocks();
   });
@@ -76,7 +76,7 @@ describe("server-runtime-services", () => {
     }
   });
 
-  it.each(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"])(
+  it.each(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"])(
     "keeps channel health recovery disabled when %s suppresses startup",
     (envKey) => {
       vi.stubEnv(envKey, "1");
@@ -439,7 +439,7 @@ describe("server-runtime-services", () => {
     const { services } = activateScheduledServicesForTest({ log });
     await vi.dynamicImportSettled();
     expect(hoisted.recoverPendingDeliveries).toHaveBeenCalledOnce();
-    expect(recoveryLog.warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(recoveryLog.warn).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     await vi.advanceTimersByTimeAsync(15_000);
     expect(hoisted.countPendingDeliveryQueueEntries).toHaveBeenCalledOnce();
     expect(hoisted.recoverPendingDeliveries).toHaveBeenCalledOnce();

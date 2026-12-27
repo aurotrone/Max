@@ -69,7 +69,7 @@ async function prepareLocalReply(
         role: "assistant",
         content: text,
         ...(transcript === "message-tool"
-          ? { aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true } }
+          ? { maxDeliveryMirror: { kind: "message-tool-source-reply", final: true } }
           : {}),
       },
       runId,

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { Command } from "commander";
 import { afterAll, afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setTestEnvValue, withEnvAsync } from "../test-utils/env.js";
 import {
@@ -33,7 +33,7 @@ import {
 } from "./cli-registry-loader.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
-import { loadAurotronePluginCliRegistry } from "./loader.js";
+import { loadMaxPluginCliRegistry } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -50,7 +50,7 @@ import { resolvePluginRuntimeLoadContext } from "./runtime/load-context.resolve.
 async function withCommandFixture(
   run: (fixture: {
     program: Command;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     configPath: string;
     loaded: string;
     registered: string;
@@ -85,7 +85,7 @@ module.exports = { id: "memory-cli", register(api) {
     registration:
       'api.registerCli(({ program }) => program.command("other"), { commands: ["other"] });',
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { allow: [memory.id, other.id], load: { paths: [memory.dir, other.dir] } },
   };
   writeJson(configPath, cfg);
@@ -108,7 +108,7 @@ it("applies machine-output metadata to lazy placeholders", () =>
     expect(
       isCommandJsonOutputMode(child(program, "memory"), [
         "node",
-        "aurotrone",
+        "max",
         "memory",
         "--machine",
       ]),
@@ -124,7 +124,7 @@ it("eagerly registers roots missing from lazy descriptors", () =>
       expect(
         isCommandJsonOutputMode(child(program, "memory"), [
           "node",
-          "aurotrone",
+          "max",
           "memory",
           "--machine",
         ]),
@@ -142,7 +142,7 @@ it("does not import full runtime for an unowned primary", () =>
 
 it("preserves a pinned config instead of replacing it with the registration read", () =>
   withCommandFixture(async ({ program, loaded }) => {
-    const active: AurotroneConfig = { plugins: { enabled: false } };
+    const active: MaxConfig = { plugins: { enabled: false } };
     setRuntimeConfigSnapshot(active, active);
     expect(await registerCli(program)).toBe(active);
     expect(fs.existsSync(loaded)).toBe(false);
@@ -179,16 +179,16 @@ const requiredLabel = stringConfigSchema("label", { required: ["label"] });
 async function nodesProgram(...args: string[]) {
   const program = new Command().exitOverride();
   configureProgramHelp(program, { programVersion: "fixture" });
-  await registerNodesCli(program, ["node", "aurotrone", "nodes", ...args]);
+  await registerNodesCli(program, ["node", "max", "nodes", ...args]);
   return program;
 }
 
 async function configuredProgram(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: ReturnType<typeof cliEnv>,
   options: NonNullable<Parameters<typeof registerCli>[1]>,
 ) {
-  writeJson(env.AUROTRONE_CONFIG_PATH, cfg);
+  writeJson(env.MAX_CONFIG_PATH, cfg);
   setRuntimeConfigSnapshot(cfg, cfg);
   const program = new Command();
   await withEnvAsync(env, () => registerCli(program, { env, ...options }));
@@ -199,7 +199,7 @@ function helpPlugin(root: string, id: string, body: string, registration: string
   const plugin = writePlugin({ id, dir: path.join(root, id), filename: "index.cjs", body });
   writeJson(path.join(plugin.dir, "package.json"), {
     name: id,
-    aurotrone: { extensions: ["./index.cjs"] },
+    max: { extensions: ["./index.cjs"] },
   });
   fs.writeFileSync(
     path.join(plugin.dir, "cli-metadata.cjs"),
@@ -244,14 +244,14 @@ module.exports = { id: "unrelated-help", register(api) {
 } };`,
     `  api.registerCli(() => {}, { commands: ["unrelated"] });`,
   );
-  writeJson(env.AUROTRONE_CONFIG_PATH, {
+  writeJson(env.MAX_CONFIG_PATH, {
     plugins: {
       load: { paths: [plugin.dir, unrelated.dir] },
       allow: [plugin.id, unrelated.id],
       entries: { [plugin.id]: { enabled }, [unrelated.id]: { enabled: true } },
     },
   });
-  await withEnvAsync({ ...env, AUROTRONE_HOME: root }, async () => {
+  await withEnvAsync({ ...env, MAX_HOME: root }, async () => {
     const helpProgram = await nodesProgram("--help");
     const help = child(helpProgram, "nodes").helpInformation();
     expect(help.includes("Fixture widget commands")).toBe(enabled);
@@ -295,17 +295,17 @@ module.exports = { id: "unrelated-help", register(api) {
 });
 
 it.each(["alpha", undefined])("validates beta-first workspaces for owner %s", async (owner) => {
-  const { root, env } = createCliFixture("AUROTRONE_HOME");
+  const { root, env } = createCliFixture("MAX_HOME");
   for (const id of ["alpha", "beta"]) {
     writePlugin({
       id,
-      dir: path.join(root, id, ".aurotrone", "extensions", id),
+      dir: path.join(root, id, ".max", "extensions", id),
       filename: "index.cjs",
       registration: `require("node:fs").writeFileSync(${JSON.stringify(path.join(root, `${id}-registered`))}, api.registrationMode); api.registerCli(({program}) => program.command(${JSON.stringify(id)}), { descriptors: [{ name: ${JSON.stringify(id)}, description: "Workspace", hasSubcommands: false }] });`,
       configSchema: stringConfigSchema("label", { additionalProperties: false }),
     });
   }
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       entries: Object.fromEntries(
@@ -315,7 +315,7 @@ it.each(["alpha", undefined])("validates beta-first workspaces for owner %s", as
     },
     plugins: { allow: ["alpha", "beta"], entries: { beta: { config: { label: "valid" } } } },
   };
-  writeJson(env.AUROTRONE_CONFIG_PATH, cfg);
+  writeJson(env.MAX_CONFIG_PATH, cfg);
   await withEnvAsync(env, async () => {
     const session = createPluginCliLoadSession();
     const read = await session.readConfig(() => readBestEffortConfigSnapshot({ observe: false }));
@@ -330,7 +330,7 @@ it.each(["alpha", undefined])("validates beta-first workspaces for owner %s", as
     expect(session.resolve({ cfg: read.config }).context.workspaceDir).toBe(
       owner ? path.join(root, owner) : undefined,
     );
-    writeJson(env.AUROTRONE_CONFIG_PATH, {
+    writeJson(env.MAX_CONFIG_PATH, {
       ...cfg,
       plugins: { ...cfg.plugins, entries: { beta: { config: { label: 17 } } } },
     });
@@ -367,8 +367,8 @@ it.each(["process.env", "config", "runtime"] as const)(
       autoEnableWhenConfiguredProviders: [plugin.id],
     });
     writeJson(path.join(plugin.dir, "package.json"), {
-      name: "@aurotrone/cli-inputs",
-      aurotrone: {
+      name: "@max/cli-inputs",
+      max: {
         extensions: ["./index.cjs"],
         channel: { id: plugin.id, configuredState: { env: { allOf: ["CLI_INPUTS_TOKEN"] } } },
       },
@@ -376,13 +376,13 @@ it.each(["process.env", "config", "runtime"] as const)(
     await withEnvAsync(
       {
         ...cliEnv(root),
-        AUROTRONE_HOME: root,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_HOME: root,
+        MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
         CLI_INPUTS_TOKEN: undefined,
       },
       async () => {
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: { defaults: { workspace: path.join(root, "workspace") } },
           plugins: { enabled: true },
           auth: { profiles: {} },
@@ -412,7 +412,7 @@ it.each(["process.env", "config", "runtime"] as const)(
           expect(names(await loadPluginCliDescriptors(params))).toEqual(expected);
           expect(await resolvePluginCliRootOwnerIds(params)).toEqual(enabled ? [plugin.id] : []);
           const program = new Command();
-          writeJson(path.join(root, "aurotrone.json"), cfg);
+          writeJson(path.join(root, "max.json"), cfg);
           await registerCli(program, { primary: "prepared", session });
           expect(commandNames(program)).toEqual(expected);
           if (enabled) {
@@ -428,7 +428,7 @@ it.each(["process.env", "config", "runtime"] as const)(
 
 it("does not borrow another environment's Gateway graph through config identity", async () => {
   const { root } = createCliFixture();
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace: path.join(root, "workspace") } },
     plugins: { allow: ["environment-cli"], entries: { "environment-cli": { enabled: true } } },
   };
@@ -440,7 +440,7 @@ it("does not borrow another environment's Gateway graph through config identity"
       filename: "index.cjs",
       registration: `api.registerCli(() => {}, { descriptors: [{ name: "prepared", description: ${JSON.stringify(label)}, hasSubcommands: false }] });`,
     });
-    return { HOME: root, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+    return { HOME: root, MAX_STATE_DIR: stateDir, MAX_DISABLE_BUNDLED_PLUGINS: "1" };
   });
   const gateway = resolvePluginRuntimeLoadContext({ config: cfg, env: environments[0] });
   expect(gateway.metadataSnapshot).toBeDefined();
@@ -469,14 +469,14 @@ it.each([false, true])("reuses discovery through registration (legacy=%s)", asyn
     });`,
     configSchema: requiredLabel,
   });
-  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
+  const manifestPath = path.join(plugin.dir, "max.plugin.json");
   if (!legacy) {
     patchManifest(plugin.dir, {
       cliCommands: [{ name: "prepared", description: "Prepared command", hasSubcommands: false }],
     });
   }
   const cfg = pluginConfig(plugin, { enabled: true, config: { label: "first" } });
-  writeJson(env.AUROTRONE_CONFIG_PATH, cfg);
+  writeJson(env.MAX_CONFIG_PATH, cfg);
   setRuntimeConfigSnapshot(cfg, cfg);
   const session = createPluginCliLoadSession();
   const options = { primary: "prepared", skipPluginValidation: true, session };
@@ -505,7 +505,7 @@ it("isolates changed workspace and policy within an invocation", async () => {
   const createWorkspace = (label: string) => {
     const workspace = path.join(root, label);
     writePlugin({
-      dir: path.join(workspace, ".aurotrone", "extensions", "workspace-cli"),
+      dir: path.join(workspace, ".max", "extensions", "workspace-cli"),
       id: "workspace-cli",
       filename: "index.cjs",
       registration: `          api.registerCli(({ program }) => program.command("prepared").description(${JSON.stringify(label)}), {
@@ -516,7 +516,7 @@ it("isolates changed workspace and policy within an invocation", async () => {
   };
   const firstWorkspace = createWorkspace("first");
   const secondWorkspace = createWorkspace("second");
-  const config = (workspace: string, enabled = true): AurotroneConfig => ({
+  const config = (workspace: string, enabled = true): MaxConfig => ({
     agents: { defaults: { workspace } },
     plugins: { allow: ["workspace-cli"], entries: { "workspace-cli": { enabled } } },
   });
@@ -557,8 +557,8 @@ it.each(["enabled", "disabled", "invalid"] as const)(
     });
     const env = {
       HOME: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const config = pluginConfig(plugin, {
       enabled: policy !== "disabled",
@@ -566,8 +566,8 @@ it.each(["enabled", "disabled", "invalid"] as const)(
     });
     const manifestRegistry = loadPluginManifestRegistryCore({ config, env });
     expect(manifestRegistry.plugins.map((entry) => entry.id)).toEqual([plugin.id]);
-    fs.unlinkSync(path.join(plugin.dir, "aurotrone.plugin.json"));
-    const registry = await loadAurotronePluginCliRegistry({
+    fs.unlinkSync(path.join(plugin.dir, "max.plugin.json"));
+    const registry = await loadMaxPluginCliRegistry({
       config,
       env,
       manifestRegistry,
@@ -585,7 +585,7 @@ it.each(["enabled", "disabled", "invalid"] as const)(
 const countRegisterRuns = (markerPath: string) =>
   fs.readFileSync(markerPath, "utf8").split("\n").filter(Boolean).length;
 
-function setupCountingCliPlugin(): { config: AurotroneConfig; markerPath: string } {
+function setupCountingCliPlugin(): { config: MaxConfig; markerPath: string } {
   useNoBundledPlugins();
   const markerPath = path.join(makePluginLoaderTempDir(), "register-runs.log");
   const { file } = writePlugin({
@@ -643,7 +643,7 @@ it.each([
   const cache = createPluginCache();
   const resources = new CliPluginInvocationResources();
   const session = createPluginCliLoadSession(cache, { resources });
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: { allow: ["owned-cli-metadata"], load: { paths: [pluginDir] } },
   };
   const params = { cfg: config, env: process.env, primaryCommand: "nodes", session };

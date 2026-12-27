@@ -35,7 +35,7 @@ function runNode(args: string[], env: NodeJS.ProcessEnv = resolveServiceManagerE
 }
 
 function fixture() {
-  const root = temporary.make("aurotrone-handoff-binding-");
+  const root = temporary.make("max-handoff-binding-");
   const binding = createManagedHandoffTestBinding(root);
   const program = path.join(root, "consumer.mjs");
   fs.writeFileSync(
@@ -156,7 +156,7 @@ it.each([
 ] as const)(
   "refuses unavailable Windows %s directory %s before database access",
   (phase, field) => {
-    const root = temporary.make("aurotrone-handoff-unavailable-identity-");
+    const root = temporary.make("max-handoff-unavailable-identity-");
     const binding = phase === "validate" ? createManagedHandoffTestBinding(root) : undefined;
     const original = fs.lstatSync;
     vi.stubGlobal("process", { ...process, platform: "win32" });
@@ -179,15 +179,15 @@ it.each([
 
 it("preserves consumer import/require conditions and explicitly selected caches", () => {
   const { root, binding, program, run } = fixture();
-  const cache = temporary.make("aurotrone-explicit-cache-");
+  const cache = temporary.make("max-explicit-cache-");
   const consumer = path.join(root, "consumer-package");
-  const dependency = path.join(consumer, "node_modules", "@aurotrone", "fs-safe");
+  const dependency = path.join(consumer, "node_modules", "@max", "fs-safe");
   fs.mkdirSync(dependency, { recursive: true });
-  const original = require.resolve("@aurotrone/fs-safe/temp");
+  const original = require.resolve("@max/fs-safe/temp");
   fs.writeFileSync(
     path.join(dependency, "package.json"),
     JSON.stringify({
-      name: "@aurotrone/fs-safe",
+      name: "@max/fs-safe",
       exports: { "./temp": { import: "./temp.mjs", require: "./temp-require.mjs" } },
     }),
   );
@@ -204,16 +204,16 @@ it("preserves consumer import/require conditions and explicitly selected caches"
   const manifest = path.join(consumer, "package.json");
   fs.writeFileSync(manifest, '{"name":"handoff-consumer","private":true,"type":"module"}');
   const esmConsumer = path.join(consumer, "consumer.mjs");
-  fs.writeFileSync(esmConsumer, 'export * from "@aurotrone/fs-safe/temp";\n');
+  fs.writeFileSync(esmConsumer, 'export * from "@max/fs-safe/temp";\n');
   fs.writeFileSync(
     program,
     [
       'import { createRequire } from "node:module";',
       `const require = createRequire(${JSON.stringify(manifest)});`,
-      'const required = require("@aurotrone/fs-safe/temp");',
+      'const required = require("@max/fs-safe/temp");',
       `const imported = await import(${JSON.stringify(pathToFileURL(esmConsumer).href)});`,
       "process.stdout.write(JSON.stringify([required, imported].map((temp) => ({",
-      '  root: temp.resolveSecureTempRoot({ preferredDir: "/tmp/aurotrone", fallbackPrefix: "aurotrone", skipPreferredOnWindows: true }),',
+      '  root: temp.resolveSecureTempRoot({ preferredDir: "/tmp/max", fallbackPrefix: "max", skipPreferredOnWindows: true }),',
       `  cache: temp.resolveSecureTempRoot({ preferredDir: ${JSON.stringify(cache)}, fallbackPrefix: "cache", skipPreferredOnWindows: false }),`,
       "  consumer: temp.fixtureConsumer,",
       "}))));",
@@ -229,14 +229,14 @@ it("preserves consumer import/require conditions and explicitly selected caches"
 });
 
 it("refuses aliased, shared, and relative binding roots without allocating there", () => {
-  const target = temporary.make("aurotrone-handoff-alias-target-");
-  const root = temporary.make("aurotrone-handoff-alias-container-");
+  const target = temporary.make("max-handoff-alias-target-");
+  const root = temporary.make("max-handoff-alias-container-");
   const alias = path.join(root, "alias");
   fs.symlinkSync(target, alias, process.platform === "win32" ? "junction" : "dir");
   for (const [directory, error] of [
     [alias, /must be real/],
-    ["/tmp/aurotrone", /Shared/],
-    ["/private/tmp/aurotrone", /Shared/],
+    ["/tmp/max", /Shared/],
+    ["/private/tmp/max", /Shared/],
     ["relative-handoff", /absolute/],
   ] as const) {
     expect(() => createManagedHandoffTestBinding(directory)).toThrow(error);
@@ -248,7 +248,7 @@ it.each(["database-symlink", "database-hardlink", "wal-symlink", "parent-replace
   "refuses %s before executing the store consumer",
   (failure) => {
     const { root, binding, program, run } = fixture();
-    const outside = temporary.make("aurotrone-handoff-untouched-");
+    const outside = temporary.make("max-handoff-untouched-");
     const protectedFile = path.join(outside, "untouched");
     fs.writeFileSync(protectedFile, "unchanged");
     const entryMarker = path.join(outside, "consumer-started");
@@ -280,8 +280,8 @@ it.each(["database-symlink", "database-hardlink", "wal-symlink", "parent-replace
 );
 
 it("keeps startup and read-only SQLite probes inside the guarded fixture", () => {
-  const root = fs.realpathSync(temporary.make("aurotrone-handoff-probe-"));
-  const outside = fs.realpathSync(temporary.make("aurotrone-handoff-runner-"));
+  const root = fs.realpathSync(temporary.make("max-handoff-probe-"));
+  const outside = fs.realpathSync(temporary.make("max-handoff-runner-"));
   const handoff = path.join(root, "handoff");
   fs.mkdirSync(handoff);
   const readOnlyPath = path.join(handoff, "readonly.sqlite");
@@ -298,7 +298,7 @@ it("keeps startup and read-only SQLite probes inside the guarded fixture", () =>
       const path = require("node:path");
       const { tmpdir } = require("node:os");
       const { DatabaseSync } = require("node:sqlite");
-      const directory = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-sqlite-close-"));
+      const directory = fs.mkdtempSync(path.join(tmpdir(), "max-sqlite-close-"));
       const db = new DatabaseSync(path.join(directory, "probe.sqlite"));
       db.exec("CREATE TABLE probe(value)");
       db.close();

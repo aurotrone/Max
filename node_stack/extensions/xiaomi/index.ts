@@ -1,21 +1,21 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ProviderAuthMethod,
   ProviderDefaultThinkingPolicyContext,
   ProviderRuntimeModel,
   ProviderThinkingProfile,
   ProviderWrapStreamFnContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   applyModelCompatPatch,
   buildProviderReplayFamilyHooks,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
-import { PROVIDER_LABELS } from "aurotrone/plugin-sdk/provider-usage";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-shared";
+import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "max/plugin-sdk/provider-stream-shared";
+import { PROVIDER_LABELS } from "max/plugin-sdk/provider-usage";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   applyXiaomiConnectionConfig,
   applyXiaomiTokenPlanConfig,
@@ -88,7 +88,7 @@ const XIAOMI_PROVIDER_HOOKS = {
       // Only the pay-as-you-go catalog offers UltraSpeed. A custom Token Plan
       // row still uses the existing wire policy without a profile preference.
       (modelId !== MIMO_ULTRASPEED_MODEL_ID || ctx.provider === XIAOMI_PROVIDER_ID) &&
-      ctx.agentRuntime === "aurotrone" &&
+      ctx.agentRuntime === "max" &&
       ctx.api === "openai-completions" &&
       (requestedDefaultLevel === "adaptive" ||
         ctx.thinkingLevelMap?.[requestedDefaultLevel] !== null)
@@ -143,7 +143,7 @@ function createXiaomiApiKeyAuthMethod(region?: XiaomiTokenPlanRegion): ProviderA
         promptMessage: `Enter Xiaomi MiMo Token Plan API key (tp-...) for ${regionLabel}`,
         expectedKind: "token-plan",
         defaultModel: XIAOMI_TOKEN_PLAN_DEFAULT_MODEL_REF,
-        applyConfig: (cfg: AurotroneConfig) => applyXiaomiTokenPlanConfig(cfg, region),
+        applyConfig: (cfg: MaxConfig) => applyXiaomiTokenPlanConfig(cfg, region),
       } as const)
     : ({
         providerId: XIAOMI_PROVIDER_ID,

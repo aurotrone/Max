@@ -8,17 +8,17 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { loadTranscriptEventsSync as readEvents } from "../config/sessions/session-accessor.sqlite-read.js";
 import { assertSessionStoreMigrationComplete as assertMigrated } from "../config/sessions/startup-migration.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabasesForTest as closeDatabases,
-  openAurotroneAgentDatabase,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest as closeDatabases,
+  openMaxAgentDatabase,
+  MAX_AGENT_SCHEMA_VERSION,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../state/max-agent-schema-v25.test-support.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
@@ -63,7 +63,7 @@ function seedDeletedAgent(store: TestStore, agentId: string, malformed = false) 
     },
     { env: store.env },
   );
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     (database) => {
       completeAgentDeletionJournalInDatabase(database, agentId, operationId);
       if (malformed) {
@@ -76,7 +76,7 @@ function seedDeletedAgent(store: TestStore, agentId: string, malformed = false) 
 }
 
 function importOptions(store: TestStore, custom = false) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { ownership: "explicit", entries: { main: {} } },
     ...(custom ? { session: { store: store.storePath } } : {}),
   };
@@ -107,19 +107,19 @@ async function expectHeldSelections(
 }
 
 describe("runDoctorSessionSqlite", () => {
-  it.each([25, AUROTRONE_AGENT_SCHEMA_VERSION + 1])(
+  it.each([25, MAX_AGENT_SCHEMA_VERSION + 1])(
     "all-agent import defers schema 25 but refuses newer schema (version %s)",
     async (version) => {
       const store = createLegacyStore();
-      runAurotroneStateWriteTransaction(() => undefined, { env: store.env });
-      const deferredPath = resolveAurotroneAgentSqlitePath({
+      runMaxStateWriteTransaction(() => undefined, { env: store.env });
+      const deferredPath = resolveMaxAgentSqlitePath({
         agentId: "deferred",
         env: store.env,
       });
       fs.mkdirSync(path.dirname(deferredPath), { recursive: true });
       {
         using database = new DatabaseSync(deferredPath);
-        database.exec(AUROTRONE_AGENT_SCHEMA_V25_SQL);
+        database.exec(MAX_AGENT_SCHEMA_V25_SQL);
         database.exec(`PRAGMA user_version = ${version}`);
         database
           .prepare(
@@ -159,7 +159,7 @@ describe("runDoctorSessionSqlite", () => {
       const store = createLegacyStore();
       const sqlitePath = databasePath(store);
       const originals = sourceSnapshot(store);
-      const sharedPath = path.join(store.stateDir, "state", "aurotrone.sqlite");
+      const sharedPath = path.join(store.stateDir, "state", "max.sqlite");
       const walPath = owner === "destination" ? `${sqlitePath}-wal` : `${sharedPath}-wal`;
       const wal = Buffer.from("unverified orphaned WAL bytes");
       fs.mkdirSync(path.dirname(walPath), { recursive: true });
@@ -229,12 +229,12 @@ describe("runDoctorSessionSqlite", () => {
   ])(
     "imports shared stores with selected owners (internal=$internal, allAgents=$allAgents)",
     async ({ internal, allAgents }) => {
-      const tempDir = autoCleanupTempDirs.make("aurotrone-doctor-session-sqlite-");
+      const tempDir = autoCleanupTempDirs.make("max-doctor-session-sqlite-");
       const stateDir = path.join(tempDir, "state");
       const sessionDir = path.join(internal ? stateDir : tempDir, "shared-session-store");
       const storePath = path.join(sessionDir, "sessions.json");
       const file = (name: string) => path.join(sessionDir, `${name}.jsonl`);
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
       fs.mkdirSync(sessionDir, { recursive: true });
       const entries = Object.fromEntries(
         ["main", "work"].map((agentId, index) => {
@@ -249,7 +249,7 @@ describe("runDoctorSessionSqlite", () => {
         writePrivateFile(file("orphan"), '{"type":"event","id":"orphan"}\n');
       }
 
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           defaults: { sessionStore: { agentId: "main" } },
@@ -343,7 +343,7 @@ describe("runDoctorSessionSqlite", () => {
             },
           );
         }
-        const database = openAurotroneAgentDatabase({
+        const database = openMaxAgentDatabase({
           agentId: "main",
           env: store.env,
           path: databasePath(store),

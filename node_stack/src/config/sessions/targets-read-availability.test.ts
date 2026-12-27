@@ -1,8 +1,8 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config.js";
+import type { MaxConfig } from "../config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import {
@@ -12,10 +12,10 @@ import {
 
 afterEach(() => clearRuntimeConfigSnapshot());
 
-const missingStoreConfig = (home: string): AurotroneConfig => ({
+const missingStoreConfig = (home: string): MaxConfig => ({
   session: { store: path.join(home, "custom", "{agentId}", "sessions.sqlite") },
 });
-const fixedStoreConfig = (store: string, owner = true): AurotroneConfig => ({
+const fixedStoreConfig = (store: string, owner = true): MaxConfig => ({
   session: { store },
   agents: {
     ownership: "explicit",

@@ -2,8 +2,8 @@ import { createServer, type Server } from "node:http";
 import {
   readCodexCliCredentialsCached,
   resolveOpenAICodexAuthIdentity,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/provider-auth";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL } from "max/plugin-sdk/realtime-voice";
 import type { Page } from "playwright";
 import { describe, expect, it } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
@@ -20,13 +20,13 @@ import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 import { OPENAI_REALTIME_INPUT_TRANSCRIPTION_MODEL } from "./realtime-voice-session-policy.js";
 
 const LIVE_ENABLED =
-  process.env.AUROTRONE_LIVE_TEST === "1" && process.env.AUROTRONE_LIVE_GPT_LIVE === "1";
+  process.env.MAX_LIVE_TEST === "1" && process.env.MAX_LIVE_GPT_LIVE === "1";
 const describeLive = LIVE_ENABLED ? describe : describe.skip;
 const LIVE_TIMEOUT_MS = 60_000;
 const LIVE_MILESTONE_TIMEOUT_MS = 30_000;
 
 type BrowserWithGptLivePeer = typeof globalThis & {
-  aurotroneGptLivePeer?: RTCPeerConnection;
+  maxGptLivePeer?: RTCPeerConnection;
 };
 
 async function createBrowserOffer(page: Page, includeDataChannel = true): Promise<string> {
@@ -43,14 +43,14 @@ async function createBrowserOffer(page: Page, includeDataChannel = true): Promis
       peer.close();
       throw new Error("Chromium did not produce a GPT-Live SDP offer");
     }
-    (globalThis as BrowserWithGptLivePeer).aurotroneGptLivePeer = peer;
+    (globalThis as BrowserWithGptLivePeer).maxGptLivePeer = peer;
     return sdp;
   }, includeDataChannel);
 }
 
 async function applyBrowserAnswer(page: Page, sdp: string): Promise<void> {
   await page.evaluate(async (answerSdp) => {
-    const peer = (globalThis as BrowserWithGptLivePeer).aurotroneGptLivePeer;
+    const peer = (globalThis as BrowserWithGptLivePeer).maxGptLivePeer;
     if (!peer) {
       throw new Error("GPT-Live browser peer is unavailable");
     }
@@ -88,8 +88,8 @@ async function waitForLiveMilestone(
 async function closeBrowserPeer(page: Page): Promise<void> {
   await page.evaluate(() => {
     const target = globalThis as BrowserWithGptLivePeer;
-    target.aurotroneGptLivePeer?.close();
-    delete target.aurotroneGptLivePeer;
+    target.maxGptLivePeer?.close();
+    delete target.maxGptLivePeer;
   });
 }
 
@@ -185,7 +185,7 @@ describeLive("OpenAI GA Gateway-controlled WebRTC", () => {
       const server = createServer((req, res) => {
         if (req.url === "/") {
           res.statusCode = 200;
-          res.end("<!doctype html><title>Aurotrone GA sideband proof</title>");
+          res.end("<!doctype html><title>Max GA sideband proof</title>");
           return;
         }
         if (req.url === OPENAI_QUICKSILVER_OFFER_PATH) {
@@ -227,7 +227,7 @@ describeLive("OpenAI GA Gateway-controlled WebRTC", () => {
           model: "gpt-realtime-2.1",
           voice: "marin",
           instructions:
-            "When the user asks for a check, call aurotrone_agent_consult exactly once, then speak its result.",
+            "When the user asks for a check, call max_agent_consult exactly once, then speak its result.",
           tools: [REALTIME_VOICE_AGENT_CONSULT_TOOL],
           gatewayControl: {
             bindBridge: (bridge) => {
@@ -239,7 +239,7 @@ describeLive("OpenAI GA Gateway-controlled WebRTC", () => {
               try {
                 void Promise.resolve(
                   controlBridge?.submitToolResult(event.callId, {
-                    result: "Aurotrone GA sideband live proof passed.",
+                    result: "Max GA sideband live proof passed.",
                   }),
                 ).catch((error: unknown) =>
                   rejectFunctionOutputAdded(
@@ -312,8 +312,8 @@ describeLive("OpenAI GA Gateway-controlled WebRTC", () => {
         expect(brokerResponse.status).toBe(201);
         await applyBrowserAnswer(page, brokerResponse.answerSdp);
         expect(sessionPolicyReady).toBe(true);
-        controlBridge?.sendUserMessage?.("Run the requested Aurotrone verification.", {
-          toolChoice: { type: "function", name: "aurotrone_agent_consult" },
+        controlBridge?.sendUserMessage?.("Run the requested Max verification.", {
+          toolChoice: { type: "function", name: "max_agent_consult" },
         });
         await waitForLiveMilestone(toolObserved, "tool call", eventClasses);
         await waitForLiveMilestone(functionOutputAdded, "function output added", eventClasses);
@@ -349,7 +349,7 @@ describeLive("OpenAI OAuth WebRTC", () => {
     async ({ skip }) => {
       const auth = await resolveLiveOAuthProfile();
       if (!auth) {
-        skip("No Aurotrone ChatGPT OAuth profile is available");
+        skip("No Max ChatGPT OAuth profile is available");
         return;
       }
 
@@ -364,7 +364,7 @@ describeLive("OpenAI OAuth WebRTC", () => {
         if (req.url === "/") {
           res.statusCode = 200;
           res.setHeader("content-type", "text/html; charset=utf-8");
-          res.end("<!doctype html><title>Aurotrone realtime live proof</title>");
+          res.end("<!doctype html><title>Max realtime live proof</title>");
           return;
         }
         if (req.url === OPENAI_QUICKSILVER_OFFER_PATH) {
@@ -446,7 +446,7 @@ describeLive("OpenAI OAuth WebRTC", () => {
             await expect(
               page.evaluate(
                 () =>
-                  (globalThis as BrowserWithGptLivePeer).aurotroneGptLivePeer?.remoteDescription
+                  (globalThis as BrowserWithGptLivePeer).maxGptLivePeer?.remoteDescription
                     ?.type,
               ),
               model,

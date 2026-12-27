@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fsSync, { unlinkSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
@@ -29,7 +29,7 @@ const writeText = async (file: string, text: string) => {
 const writeOwner = async (root: string, version: string) => {
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ dependencies: { aurotrone: version } }),
+    JSON.stringify({ dependencies: { max: version } }),
   );
   await fs.writeFile(path.join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
 };
@@ -65,10 +65,10 @@ function readPnpmStageArgs(argv: string[]) {
 describe.runIf(process.platform !== "win32")("native package transactions", () => {
   it("stages pnpm before reading admission-gated options", async () => {
     const manager = "pnpm";
-    await withTestDir({ prefix: "aurotrone-native-admission-" }, async (base) => {
+    await withTestDir({ prefix: "max-native-admission-" }, async (base) => {
       const project = path.join(base, manager, "global");
       const globalRoot = path.join(project, "5", "node_modules");
-      const packageRoot = path.join(globalRoot, "aurotrone");
+      const packageRoot = path.join(globalRoot, "max");
       const binDir = path.join(base, "bin");
       await writePackageRoot(packageRoot, "1.0.0");
       const probes: string[][] = [];
@@ -79,8 +79,8 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
       });
       const result = await runGlobalPackageUpdateSteps({
         installTarget: { manager, command: manager, globalRoot, packageRoot },
-        installSpec: "aurotrone@2.0.0",
-        packageName: "aurotrone",
+        installSpec: "max@2.0.0",
+        packageName: "max",
         timeoutMs: 1000,
         get requirePackageReplacement() {
           if (!admitted) {
@@ -106,7 +106,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
             throw new Error("missing native stage directory");
           }
           await writePackageRoot(
-            path.join(cwd, path.relative(project, globalRoot), "aurotrone"),
+            path.join(cwd, path.relative(project, globalRoot), "max"),
             "2.0.0",
           );
           return packageUpdateStepResult({ name, argv, cwd }, { durationMs: 0 });
@@ -134,14 +134,14 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
   ] as const)(
     "preserves pnpm native project ownership (sibling change=$siblingChange, shim failure=$shimFailure, rollback failure=$rollbackFailure)",
     async ({ siblingChange, shimFailure, rollbackFailure }) => {
-      await withTestDir({ prefix: "aurotrone-native-update-" }, async (base) => {
+      await withTestDir({ prefix: "max-native-update-" }, async (base) => {
         const manager = "pnpm";
         const project = path.join(base, manager, "global");
         const globalRoot = path.join(project, "v11");
         const oldOwner = path.join(globalRoot, "old");
-        const packageRoot = path.join(oldOwner, "node_modules", "aurotrone");
+        const packageRoot = path.join(oldOwner, "node_modules", "max");
         const binDir = path.join(base, "native-bin");
-        const launcher = path.join(binDir, "aurotrone");
+        const launcher = path.join(binDir, "max");
         const metadata = path.join(project, "manager-metadata");
         const sibling = path.join(project, "sibling-package");
         await writePackageRoot(packageRoot, "1.0.0");
@@ -154,7 +154,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         await fs.writeFile(metadata, "original metadata\n");
         await fs.writeFile(sibling, "unrelated package\n");
         await writeOwner(oldOwner, "1.0.0");
-        await fs.symlink("old", path.join(globalRoot, "hash-aurotrone"));
+        await fs.symlink("old", path.join(globalRoot, "hash-max"));
         const target: ResolvedGlobalInstallTarget = {
           manager,
           command: manager,
@@ -196,8 +196,8 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         });
         const update = runGlobalPackageUpdateSteps({
           installTarget: target,
-          installSpec: "aurotrone@2.0.0",
-          packageName: "aurotrone",
+          installSpec: "max@2.0.0",
+          packageName: "max",
           env: {
             PATH: process.env.PATH,
             PNPM_HOME: path.dirname(project),
@@ -234,23 +234,23 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
             await expectText(path.join(stageProject, "sibling-package"), "unrelated package\n");
             const stageGlobal = path.join(stageProject, path.relative(project, globalRoot));
             const nextOwner = path.join(stageGlobal, "new");
-            const candidateRoot = path.join(nextOwner, "node_modules", "aurotrone");
+            const candidateRoot = path.join(nextOwner, "node_modules", "max");
             await writePackageRoot(candidateRoot, "2.0.0");
             await fs.writeFile(path.join(stageProject, "manager-metadata"), "candidate metadata\n");
             await writeOwner(nextOwner, "2.0.0");
-            await fs.rm(path.join(stageGlobal, "hash-aurotrone"));
-            await fs.symlink("new", path.join(stageGlobal, "hash-aurotrone"));
+            await fs.rm(path.join(stageGlobal, "hash-max"));
+            await fs.symlink("new", path.join(stageGlobal, "hash-max"));
             if (shimFailure) {
               await fs.rm(path.join(stageGlobal, "old"), { recursive: true });
             }
             const linkedPackage = path.join(
               stageGlobal,
-              "hash-aurotrone",
+              "hash-max",
               "node_modules",
-              "aurotrone",
+              "max",
             );
             await fs.mkdir(stageBin, { recursive: true });
-            stagedLauncher = path.join(stageBin, "aurotrone");
+            stagedLauncher = path.join(stageBin, "max");
             await fs.symlink(
               path.relative(stageBin, path.join(linkedPackage, "dist", "index.js")),
               stagedLauncher,
@@ -286,7 +286,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         const siblingManifest = path.join(siblingOwner, "package.json");
         const siblingEntry = path.join(siblingOwner, "node_modules", "sibling", "index.js");
         const concurrentManifest = JSON.stringify({
-          dependencies: { aurotrone: "1.0.0", sibling: "2.0.0" },
+          dependencies: { max: "1.0.0", sibling: "2.0.0" },
         });
         if (siblingChange === "before") {
           await preparationStarted.promise;
@@ -319,7 +319,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
           return;
         }
         if (shimFailure) {
-          const activeRoot = path.join(globalRoot, "hash-aurotrone", "node_modules", "aurotrone");
+          const activeRoot = path.join(globalRoot, "hash-max", "node_modules", "max");
           expect(result.failedStep).toMatchObject({ name: "package-swap", exitCode: 1 });
           expect(result).toMatchObject({ activePackageRoot: activeRoot, afterVersion: "2.0.0" });
           await expectMissing(packageRoot);
@@ -347,7 +347,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
           await expectVersion(activeRoot, "2.0.0");
           await expectPresent(retained!.backupRoot);
           await expectText(launcher, "old launcher\n");
-          expect(await fs.readdir(binDir)).toEqual(["aurotrone"]);
+          expect(await fs.readdir(binDir)).toEqual(["max"]);
           return;
         }
         if (siblingChange === "before") {
@@ -399,7 +399,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         }
         await fs.writeFile(
           path.join(result.activePackageRoot!, "package.json"),
-          '{"name":"aurotrone","version":"2.0.1"}',
+          '{"name":"max","version":"2.0.1"}',
         );
         if (rollbackFailure.startsWith("copy-")) {
           const backupRoot = retained.backupRoot;
@@ -459,10 +459,10 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
                 (entry) =>
                   entry === project ||
                   (path.dirname(entry) === binDir &&
-                    path.basename(entry).startsWith(".aurotrone-shim-stage-")),
+                    path.basename(entry).startsWith(".max-shim-stage-")),
               ),
             ).toEqual([
-              expect.stringContaining(path.join(binDir, ".aurotrone-shim-stage-")),
+              expect.stringContaining(path.join(binDir, ".max-shim-stage-")),
               project,
             ]);
             expect(
@@ -500,7 +500,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
           if (
             rollbackFailure === "shim" &&
             path.dirname(this.rootReal) === canonicalBin &&
-            path.basename(this.rootReal).startsWith(".aurotrone-shim-stage-")
+            path.basename(this.rootReal).startsWith(".max-shim-stage-")
           ) {
             copyRefusals += 1;
             throw Object.assign(new Error("launcher restoration failed"), { code: "EACCES" });
@@ -540,14 +540,14 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
   it.each(["root", "bin", "probe-error"] as const)(
     "refuses pnpm staging before install when the effective destination fails (%s)",
     async (failure) => {
-      await withTestDir({ prefix: "aurotrone-pnpm-stage-destination-" }, async (base) => {
+      await withTestDir({ prefix: "max-pnpm-stage-destination-" }, async (base) => {
         const project = path.join(base, "global");
         const globalRoot = path.join(project, "5", "node_modules");
-        const packageRoot = path.join(globalRoot, "aurotrone");
+        const packageRoot = path.join(globalRoot, "max");
         const binDir = path.join(base, "bin");
         await writePackageRoot(packageRoot, "1.0.0");
         await fs.mkdir(binDir);
-        await fs.writeFile(path.join(binDir, "aurotrone"), "live launcher\n");
+        await fs.writeFile(path.join(binDir, "max"), "live launcher\n");
         const beforeActivate = vi.fn(async () => {});
         const runStep = vi.fn(async () => {
           throw new Error("installation must not run after a refused destination probe");
@@ -556,8 +556,8 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         let stageBin: string | undefined;
         const result = await runGlobalPackageUpdateSteps({
           installTarget: { manager: "pnpm", command: "pnpm", globalRoot, packageRoot },
-          packageName: "aurotrone",
-          installSpec: "aurotrone@2.0.0",
+          packageName: "max",
+          installSpec: "max@2.0.0",
           runCommand: async (argv, options) => {
             const stage = readPnpmStageArgs(argv);
             if (!stage.projectRoot) {
@@ -590,7 +590,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         expect(runStep).not.toHaveBeenCalled();
         expect(beforeActivate).not.toHaveBeenCalled();
         await expectVersion(packageRoot, "1.0.0");
-        await expectText(path.join(binDir, "aurotrone"), "live launcher\n");
+        await expectText(path.join(binDir, "max"), "live launcher\n");
         expect(stageRoot).toBeDefined();
         expect(stageBin).toBeDefined();
         await expectMissing(stageRoot!);
@@ -601,10 +601,10 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
 });
 
 it("gives actionable Windows Bun recovery before stopping or installing", async () => {
-  await withTestDir({ prefix: "aurotrone-windows-bun-refusal-" }, async (base) => {
+  await withTestDir({ prefix: "max-windows-bun-refusal-" }, async (base) => {
     const project = path.join(base, "global");
     const globalRoot = path.join(project, "node_modules");
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     const binDir = path.join(base, "bin");
     await writePackageRoot(packageRoot, "1.0.0");
     const beforeActivate = vi.fn(async () => {});
@@ -615,8 +615,8 @@ it("gives actionable Windows Bun recovery before stopping or installing", async 
     try {
       const result = await runGlobalPackageUpdateSteps({
         installTarget: { manager: "bun", command: "bun", globalRoot, packageRoot },
-        packageName: "aurotrone",
-        installSpec: "aurotrone@2.0.0",
+        packageName: "max",
+        installSpec: "max@2.0.0",
         env: { BUN_INSTALL_GLOBAL_DIR: project, BUN_INSTALL_BIN: binDir },
         runCommand: async () => ({ code: 0, stdout: binDir, stderr: "" }),
         runStep,
@@ -624,9 +624,9 @@ it("gives actionable Windows Bun recovery before stopping or installing", async 
         timeoutMs: 1000,
       });
       expect(result.failedStep).toMatchObject({ name: "package-stage", exitCode: 1 });
-      expect(result.failedStep?.stderrTail).toContain("bun add -g --trust aurotrone@2.0.0");
-      expect(result.failedStep?.stderrTail).toContain("aurotrone gateway restart");
-      expect(result.failedStep?.stderrTail).toContain("aurotrone update status");
+      expect(result.failedStep?.stderrTail).toContain("bun add -g --trust max@2.0.0");
+      expect(result.failedStep?.stderrTail).toContain("max gateway restart");
+      expect(result.failedStep?.stderrTail).toContain("max update status");
       expect(result.recovery).toEqual({ serviceRestartSafe: true, version: "1.0.0" });
       expect(runStep).not.toHaveBeenCalled();
       expect(beforeActivate).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import type { SkillsWorkshopListResult, SkillWorkshopChange } from "@aurotrone/gateway-protocol";
+import type { SkillsWorkshopListResult, SkillWorkshopChange } from "@max/gateway-protocol";
 import { getByRole, queryByRole } from "@solidjs/testing-library";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { retainGatewayResponsePayload } from "../../../../packages/gateway-client/src/protocol-request.js";
@@ -82,7 +82,7 @@ const loading = (page: HTMLElement) => page.querySelector(".settings-loading-ske
 const waitText = (page: HTMLElement, value: string) =>
   waitForSolid(() => expect(page.textContent).toContain(value));
 function mountToastHost() {
-  const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
+  const host = document.body.appendChild(document.createElement("max-toast-host"));
   onTestFinished(() => host.remove());
   return host;
 }

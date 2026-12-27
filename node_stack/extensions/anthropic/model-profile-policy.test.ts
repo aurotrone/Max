@@ -1,4 +1,4 @@
-import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderModelProfileClassesContext } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { resolveModelProfileClasses } from "./model-profile-policy.js";
 import { resolveModelProfileClasses as resolveArtifactClasses } from "./provider-policy-api.js";
@@ -8,7 +8,7 @@ const context: ProviderModelProfileClassesContext = Object.freeze({
   modelId: "",
   runtime: "embedded",
   task: "chat",
-  classes: Object.freeze(["aurotrone:gpt-5-prompt", "existing:class"]),
+  classes: Object.freeze(["max:gpt-5-prompt", "existing:class"]),
 });
 
 describe("Anthropic model profile identity classes", () => {
@@ -29,9 +29,9 @@ describe("Anthropic model profile identity classes", () => {
   ])("classifies %s without losing shared facts", (modelId, family) => {
     expect(resolveModelProfileClasses({ ...context, modelId })).toEqual([
       ...context.classes,
-      `aurotrone:anthropic-${family}-5-5`,
+      `max:anthropic-${family}-5-5`,
     ]);
-    expect(context.classes).toEqual(["aurotrone:gpt-5-prompt", "existing:class"]);
+    expect(context.classes).toEqual(["max:gpt-5-prompt", "existing:class"]);
   });
 
   it.each([
@@ -60,7 +60,7 @@ describe("Anthropic model profile identity classes", () => {
         modelId: "claude-opus-5-5-deployment",
         catalogCanonicalModelId,
       }),
-    ).toEqual([...context.classes, `aurotrone:anthropic-${family}-5-5`]);
+    ).toEqual([...context.classes, `max:anthropic-${family}-5-5`]);
   });
 
   it.each(["", "   ", "claude-opus-5", "gpt-5.5"])(
@@ -77,7 +77,7 @@ describe("Anthropic model profile identity classes", () => {
   );
 
   it("keeps an existing identity class without duplication or mutation", () => {
-    const classes = Object.freeze([...context.classes, "aurotrone:anthropic-haiku-5-5"]);
+    const classes = Object.freeze([...context.classes, "max:anthropic-haiku-5-5"]);
     expect(resolveModelProfileClasses({ ...context, modelId: "haiku", classes })).toBe(classes);
   });
 
@@ -89,7 +89,7 @@ describe("Anthropic model profile identity classes", () => {
   ])("leaves %s/%s eligibility to profile applicability", (provider, runtime) => {
     expect(
       resolveModelProfileClasses({ ...context, provider, runtime, modelId: "claude-sonnet-5-5" }),
-    ).toEqual([...context.classes, "aurotrone:anthropic-sonnet-5-5"]);
+    ).toEqual([...context.classes, "max:anthropic-sonnet-5-5"]);
   });
 
   it("publishes the same pure classifier through the policy artifact", () => {
@@ -99,7 +99,7 @@ describe("Anthropic model profile identity classes", () => {
 
 describe("Anthropic Opus/Sonnet 5.0 profile identity", () => {
   const route = { ...context, classes: Object.freeze(["existing:class"]) };
-  const classId = "aurotrone:anthropic-opus-sonnet-5";
+  const classId = "max:anthropic-opus-sonnet-5";
 
   it.each([
     "claude-opus-5",
@@ -154,7 +154,7 @@ describe("Anthropic Opus/Sonnet 5.0 profile identity", () => {
     "preserves shared GPT selection over the release identity %s",
     (modelId) => {
       expect(resolveModelProfileClasses({ ...context, modelId })).toBeUndefined();
-      expect(context.classes).toEqual(["aurotrone:gpt-5-prompt", "existing:class"]);
+      expect(context.classes).toEqual(["max:gpt-5-prompt", "existing:class"]);
     },
   );
 

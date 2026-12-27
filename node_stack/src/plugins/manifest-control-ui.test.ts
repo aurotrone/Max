@@ -4,7 +4,7 @@ import { afterAll, afterEach, expect, it } from "vitest";
 import { writeFixtureJson as writeJson } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -20,7 +20,7 @@ const memoryViews = (...panels: string[]) =>
 
 function fixture(controlUi: unknown, uiCapabilities?: unknown, channels?: string[]) {
   const plugin = writePlugin({ id: "native-ui", registration: "" });
-  writeJson(plugin.dir, "aurotrone.plugin.json", {
+  writeJson(plugin.dir, "max.plugin.json", {
     id: plugin.id,
     configSchema: { type: "object", additionalProperties: false },
     controlUi,
@@ -119,7 +119,7 @@ it("carries normalized built entrypoints through discovery into runtime ownershi
     },
     ["widget", "page", "widget"],
   );
-  const registry = loadAurotronePlugins({
+  const registry = loadMaxPlugins({
     cache: false,
     workspaceDir: plugin.dir,
     config: { plugins: { load: { paths: [plugin.file] }, allow: [plugin.id] } },
@@ -174,7 +174,7 @@ it.each([
     expect.objectContaining({
       level: "warn",
       pluginId: plugin.id,
-      source: path.join(plugin.dir, "aurotrone.plugin.json"),
+      source: path.join(plugin.dir, "max.plugin.json"),
       message: expect.stringContaining("ignoring invalid plugin manifest uiCapabilities"),
     }),
   );
@@ -220,10 +220,10 @@ it.each([true, false])("gates generated browser paths on the build: %s", (build)
   const controlUi = { entry: "dist/control-ui/prebuilt/index.js" };
   const plugin = fixture(controlUi);
   writeJson(plugin.dir, "package.json", {
-    aurotrone: { controlUi: build ? "./browser.ts" : undefined },
+    max: { controlUi: build ? "./browser.ts" : undefined },
   });
   fs.mkdirSync(path.join(plugin.dir, "dist"));
-  writeJson(plugin.dir, "dist/aurotrone.plugin.json", {
+  writeJson(plugin.dir, "dist/max.plugin.json", {
     controlUi: { entry: build ? "../another-plugin/dist/control-ui/index.js" : entry },
   });
   expect(loadPluginManifest(plugin.dir)).toMatchObject(

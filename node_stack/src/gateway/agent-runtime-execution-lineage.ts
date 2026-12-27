@@ -53,7 +53,7 @@ type ExecutionLineageHandoff = Readonly<{
 }>;
 
 const executionLineageHandoffs = resolveGlobalMap<string, ExecutionLineageHandoff>(
-  Symbol.for("aurotrone.agentRuntimeExecutionLineageHandoffs"),
+  Symbol.for("max.agentRuntimeExecutionLineageHandoffs"),
   (handoffs) => handoffs.clear(),
 );
 

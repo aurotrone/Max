@@ -14,7 +14,7 @@ import {
 } from "../../plugin-sdk/thread-bindings-runtime.js";
 import * as registry from "../../plugins/runtime.js";
 import { resolveAgentRoute } from "../../routing/resolve-route.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { inspectCurrentConversationBindingRecord } from "./current-conversation-bindings.js";
 import { readSessionBindingSelectionCurrent, testing } from "./session-binding-service.js";
@@ -63,14 +63,14 @@ async function bindFixture(kind: "generic" | "account", native = false) {
 
 beforeEach(() => {
   previousRegistry = registry.captureActivePluginRegistrySnapshot();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-binding-route-worker-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("max-binding-route-worker-"));
   testing.resetSessionBindingAdaptersForTests();
 });
 afterEach(async () => {
   resetAccountScopedConversationBindingsForTests({ stateKey });
   registry.restoreActivePluginRegistrySnapshot(previousRegistry);
   testing.resetSessionBindingAdaptersForTests();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.unstubAllEnvs();
 });
 
@@ -130,7 +130,7 @@ it.each(
 
   const pending = dispatch().catch((error: unknown) => error);
   if (change === "database-closed") {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   } else {
     fixture.retire();
   }

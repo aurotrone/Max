@@ -4,7 +4,7 @@ import {
   canonicalPathFromExistingAncestor,
   FsSafeError,
   root,
-} from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/security-runtime";
 import {
   fileIdentity,
   matchesFileIdentity,

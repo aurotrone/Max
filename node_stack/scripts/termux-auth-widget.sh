@@ -6,25 +6,25 @@
 
 
 
-SERVER="${AUROTRONE_SERVER:-aurotrone-host}"
+SERVER="${MAX_SERVER:-max-host}"
 
 
-termux-toast "Checking Aurotrone auth..."
+termux-toast "Checking Max auth..."
 
-STATUS=$(ssh "$SERVER" '$HOME/aurotrone/scripts/claude-auth-status.sh simple' 2>&1)
+STATUS=$(ssh "$SERVER" '$HOME/max/scripts/claude-auth-status.sh simple' 2>&1)
 EXIT_CODE=$?
 
 case "$STATUS" in
     OK)
 
-        DETAILS=$(ssh "$SERVER" '$HOME/aurotrone/scripts/claude-auth-status.sh json' 2>&1)
+        DETAILS=$(ssh "$SERVER" '$HOME/max/scripts/claude-auth-status.sh json' 2>&1)
         HOURS=$(echo "$DETAILS" | jq -r '.claude_code.status' | grep -oP '\d+(?=h)' || echo "?")
 
         termux-vibrate -d 50
         termux-toast "Auth OK (${HOURS}h left)"
         ;;
 
-    CLAUDE_EXPIRING|AUROTRONE_EXPIRING)
+    CLAUDE_EXPIRING|MAX_EXPIRING)
         termux-vibrate -d 100
 
 
@@ -43,7 +43,7 @@ case "$STATUS" in
 
 
                 am start -n com.termux/com.termux.app.TermuxActivity -a android.intent.action.MAIN
-                termux-toast "Run: ssh $SERVER '$HOME/aurotrone/scripts/mobile-reauth.sh'"
+                termux-toast "Run: ssh $SERVER '$HOME/max/scripts/mobile-reauth.sh'"
                 ;;
             *)
                 termux-toast "Reminder: Auth expires soon"
@@ -51,7 +51,7 @@ case "$STATUS" in
         esac
         ;;
 
-    CLAUDE_EXPIRED|AUROTRONE_EXPIRED)
+    CLAUDE_EXPIRED|MAX_EXPIRED)
         termux-vibrate -d 300
 
         CHOICE=$(termux-dialog radio -t "Auth Expired!" -v "Re-auth now,Dismiss")
@@ -66,10 +66,10 @@ case "$STATUS" in
 2. Return here and tap OK to SSH"
 
                 am start -n com.termux/com.termux.app.TermuxActivity -a android.intent.action.MAIN
-                termux-toast "Run: ssh $SERVER '$HOME/aurotrone/scripts/mobile-reauth.sh'"
+                termux-toast "Run: ssh $SERVER '$HOME/max/scripts/mobile-reauth.sh'"
                 ;;
             *)
-                termux-toast "Warning: Aurotrone won't work until re-auth"
+                termux-toast "Warning: Max won't work until re-auth"
                 ;;
         esac
         ;;

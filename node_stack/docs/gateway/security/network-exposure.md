@@ -11,7 +11,7 @@ title: "Network exposure"
 
 ### Bind, port, firewall
 
-The Gateway multiplexes WebSocket + HTTP on one port (default `18789`; config/flags/env: `gateway.port`, `--port`, `AUROTRONE_GATEWAY_PORT`). That HTTP surface includes the Control UI (SPA assets, default base path `/`), and hosted widget documents (`/__aurotrone__/canvas`). Widget documents contain agent-authored HTML/JS; treat them as untrusted content when loaded in a normal browser, do not expose them to untrusted networks or users, and do not share their origin with privileged web surfaces.
+The Gateway multiplexes WebSocket + HTTP on one port (default `18789`; config/flags/env: `gateway.port`, `--port`, `MAX_GATEWAY_PORT`). That HTTP surface includes the Control UI (SPA assets, default base path `/`), and hosted widget documents (`/__max__/canvas`). Widget documents contain agent-authored HTML/JS; treat them as untrusted content when loaded in a normal browser, do not expose them to untrusted networks or users, and do not share their origin with privileged web surfaces.
 
 `gateway.bind` controls where the Gateway listens:
 
@@ -64,7 +64,7 @@ Expected external ports should be only what you intentionally expose (for most s
 
 ### mDNS/Bonjour discovery
 
-When the bundled `bonjour` plugin is enabled, the Gateway broadcasts presence via mDNS (`_aurotrone-gw._tcp`, port 5353) for local device discovery. Full mode includes TXT records that expose operational details: `cliPath` (filesystem path revealing username and install location), `sshPort` (advertises SSH availability), `displayName`/`lanHost` (hostname info). Broadcasting infrastructure details makes LAN reconnaissance easier.
+When the bundled `bonjour` plugin is enabled, the Gateway broadcasts presence via mDNS (`_max-gw._tcp`, port 5353) for local device discovery. Full mode includes TXT records that expose operational details: `cliPath` (filesystem path revealing username and install location), `sshPort` (advertises SSH availability), `displayName`/`lanHost` (hostname info). Broadcasting infrastructure details makes LAN reconnaissance easier.
 
 - Keep Bonjour disabled unless LAN discovery is needed - it auto-starts on macOS hosts and is opt-in elsewhere; direct Gateway URLs, Tailnet, SSH, or wide-area DNS-SD avoid local multicast.
 - **Minimal mode** (default when Bonjour is enabled, recommended for exposed gateways) omits sensitive fields:
@@ -85,7 +85,7 @@ When the bundled `bonjour` plugin is enabled, the Gateway broadcasts presence vi
   { discovery: { mdns: { mode: "full" } } }
   ```
 
-- Or set `AUROTRONE_DISABLE_BONJOUR=1` to disable mDNS without config changes.
+- Or set `MAX_DISABLE_BONJOUR=1` to disable mDNS without config changes.
 
 In minimal mode the Gateway broadcasts `role`, `gatewayPort`, `transport` but omits `cliPath`/`sshPort`; apps that need the CLI path can fetch it over the authenticated WebSocket connection instead.
 
@@ -97,13 +97,13 @@ Gateway auth is required by default - with no valid auth path configured, the Ga
 { gateway: { auth: { mode: "token", token: "your-token" } } }
 ```
 
-`aurotrone doctor --generate-gateway-token` can generate one for you.
+`max doctor --generate-gateway-token` can generate one for you.
 
 <Note>
 `gateway.remote.token` and `gateway.remote.password` are client credential sources - they do not protect local WS access by themselves. Local call paths use `gateway.remote.*` only as fallback when `gateway.auth.*` is unset. If `gateway.auth.token` or `gateway.auth.password` is explicitly configured via SecretRef and unresolved, resolution stops with an error instead of falling back to remote credentials.
 </Note>
 
-Pin remote TLS with `gateway.remote.tlsFingerprint` when using `wss://`. Plaintext `ws://` is accepted for loopback, private IP literals, `.local`, and Tailnet `*.ts.net` gateway URLs; for other trusted private-DNS names, set `AUROTRONE_ALLOW_INSECURE_PRIVATE_WS=1` on the client process as break-glass (process environment only, not an `aurotrone.json` key). Mobile pairing and Android manual/scanned gateway routes are stricter: cleartext only for loopback, while private-LAN, link-local, `.local`, and dotless hostnames must use TLS unless you explicitly opt into the trusted private-network cleartext path.
+Pin remote TLS with `gateway.remote.tlsFingerprint` when using `wss://`. Plaintext `ws://` is accepted for loopback, private IP literals, `.local`, and Tailnet `*.ts.net` gateway URLs; for other trusted private-DNS names, set `MAX_ALLOW_INSECURE_PRIVATE_WS=1` on the client process as break-glass (process environment only, not an `max.json` key). Mobile pairing and Android manual/scanned gateway routes are stricter: cleartext only for loopback, while private-LAN, link-local, `.local`, and dotless hostnames must use TLS unless you explicitly opt into the trusted private-network cleartext path.
 
 Device pairing is auto-approved for eligible local connections after Gateway authentication and device-identity checks. Besides direct loopback and narrow shared-secret backend helper flows, a Control UI browser in WebChat mode can qualify through a private or loopback TCP peer (including CGNAT) when both `Host` and `Origin` name loopback hosts, no forwarded/proxy headers are present, and shared token/password authentication succeeds. This includes Docker-published ports reached through `localhost`; a private peer address alone does not qualify. Eligible local scope upgrades also require local-grade authentication (`none`, the shared token, or the shared password), rather than a stored device token. Set `gateway.nodes.pairing.autoApproveLocal: false` to require explicit local pairing and access-upgrade approval. See [Control UI pairing](/web/control-ui/connect-and-pair#device-pairing-first-connection).
 
@@ -112,26 +112,26 @@ Other Tailnet and LAN connects, including same-host connections to a tailnet add
 Auth modes:
 
 - `"token"`: shared bearer token (recommended for most setups).
-- `"password"`: prefer setting via `AUROTRONE_GATEWAY_PASSWORD`.
+- `"password"`: prefer setting via `MAX_GATEWAY_PASSWORD`.
 - `"trusted-proxy"`: trust an identity-aware reverse proxy to authenticate users and pass identity via headers. See [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
 
-Gateway startup rejects blank tokens and passwords, the literal strings `undefined` and `null`, and published example placeholders. Generate a real secret (for example, `openssl rand -hex 32`) and update the selected credential or its external source. `aurotrone security audit` flags blank/nullish values as critical and warns when the selected token or password has fewer than 24 characters.
+Gateway startup rejects blank tokens and passwords, the literal strings `undefined` and `null`, and published example placeholders. Generate a real secret (for example, `openssl rand -hex 32`) and update the selected credential or its external source. `max security audit` flags blank/nullish values as critical and warns when the selected token or password has fewer than 24 characters.
 
-Rotation checklist (token/password): generate/set a new secret (`gateway.auth.token` or `gateway.auth.password`); update remote clients (`gateway.remote.token`/`.password`); verify the old shared secret no longer authenticates. Configured token/password rotation hot-applies only when the effective auth mode stays the same; set `gateway.auth.mode` explicitly for SecretRef credentials. Auth-mode changes require a Gateway restart. Changes to process environment credentials such as `AUROTRONE_GATEWAY_PASSWORD` also require restarting the Gateway (or its supervising macOS app) with the updated environment. See [Config hot reload](/gateway/configuration#config-hot-reload).
+Rotation checklist (token/password): generate/set a new secret (`gateway.auth.token` or `gateway.auth.password`); update remote clients (`gateway.remote.token`/`.password`); verify the old shared secret no longer authenticates. Configured token/password rotation hot-applies only when the effective auth mode stays the same; set `gateway.auth.mode` explicitly for SecretRef credentials. Auth-mode changes require a Gateway restart. Changes to process environment credentials such as `MAX_GATEWAY_PASSWORD` also require restarting the Gateway (or its supervising macOS app) with the updated environment. See [Config hot reload](/gateway/configuration#config-hot-reload).
 
-After rotation, review [`aurotrone devices list`](/cli/devices) and [`aurotrone nodes list`](/cli/nodes#status). Independently paired CLI and node tokens survive by design; browser device tokens derived from the old shared secret are revoked. Remove unrecognized devices with [`aurotrone devices remove <deviceId>`](/cli/devices). To revoke only a node role, use [`aurotrone nodes remove --node <id>`](/cli/nodes#pairing). Use [`aurotrone devices clear --yes`](/cli/devices) only for a bulk reset, which also removes trusted pairings.
+After rotation, review [`max devices list`](/cli/devices) and [`max nodes list`](/cli/nodes#status). Independently paired CLI and node tokens survive by design; browser device tokens derived from the old shared secret are revoked. Remove unrecognized devices with [`max devices remove <deviceId>`](/cli/devices). To revoke only a node role, use [`max nodes remove --node <id>`](/cli/nodes#pairing). Use [`max devices clear --yes`](/cli/devices) only for a bulk reset, which also removes trusted pairings.
 
 ### Tailscale Serve identity headers
 
-When `gateway.auth.allowTailscale` is `true` (default for Serve), Aurotrone accepts the Tailscale Serve identity header `tailscale-user-login` for Control UI/WebSocket authentication. It verifies identity by resolving the `x-forwarded-for` address through the local Tailscale daemon (`tailscale whois`) and matching it to the header. This only triggers on Aurotrone's dedicated managed-Tailscale listener and requires `x-forwarded-for`, `x-forwarded-proto`, and `x-forwarded-host`; headers on the ordinary Gateway listener do not establish Serve provenance or tokenless auth. For this async check, failed attempts for the same `{scope, ip}` are serialized before the limiter records the failure, so concurrent bad retries from one Serve client can lock out the second attempt immediately.
+When `gateway.auth.allowTailscale` is `true` (default for Serve), Max accepts the Tailscale Serve identity header `tailscale-user-login` for Control UI/WebSocket authentication. It verifies identity by resolving the `x-forwarded-for` address through the local Tailscale daemon (`tailscale whois`) and matching it to the header. This only triggers on Max's dedicated managed-Tailscale listener and requires `x-forwarded-for`, `x-forwarded-proto`, and `x-forwarded-host`; headers on the ordinary Gateway listener do not establish Serve provenance or tokenless auth. For this async check, failed attempts for the same `{scope, ip}` are serialized before the limiter records the failure, so concurrent bad retries from one Serve client can lock out the second attempt immediately.
 
 HTTP API endpoints (`/v1/*`, `/tools/invoke`, `/api/channels/*`) do not use Tailscale identity-header auth - they follow the gateway's configured HTTP auth mode.
 
-Gateway HTTP bearer auth is effectively all-or-nothing operator access. Credentials that can call `/v1/chat/completions`, `/v1/responses`, plugin routes such as `/api/v1/admin/rpc`, or `/api/channels/*` are full-access operator secrets for that gateway: shared-secret bearer auth restores the full default operator scopes (`operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`) and owner semantics for agent turns, and narrower `x-aurotrone-scopes` values do not reduce that shared-secret path. Per-request scope semantics only apply when the request comes from an identity-bearing mode (trusted proxy auth) or an explicitly no-auth private ingress; in those modes, omitting `x-aurotrone-scopes` falls back to the normal operator default scope set, and owner-level headers like `x-aurotrone-model` require `operator.admin` when scopes are narrowed. `/tools/invoke` and HTTP session history endpoints follow the same shared-secret rule. Do not share these credentials with untrusted callers; prefer separate gateways per trust boundary.
+Gateway HTTP bearer auth is effectively all-or-nothing operator access. Credentials that can call `/v1/chat/completions`, `/v1/responses`, plugin routes such as `/api/v1/admin/rpc`, or `/api/channels/*` are full-access operator secrets for that gateway: shared-secret bearer auth restores the full default operator scopes (`operator.admin`, `operator.approvals`, `operator.pairing`, `operator.questions`, `operator.read`, `operator.talk.secrets`, `operator.write`) and owner semantics for agent turns, and narrower `x-max-scopes` values do not reduce that shared-secret path. Per-request scope semantics only apply when the request comes from an identity-bearing mode (trusted proxy auth) or an explicitly no-auth private ingress; in those modes, omitting `x-max-scopes` falls back to the normal operator default scope set, and owner-level headers like `x-max-model` require `operator.admin` when scopes are narrowed. `/tools/invoke` and HTTP session history endpoints follow the same shared-secret rule. Do not share these credentials with untrusted callers; prefer separate gateways per trust boundary.
 
 Tokenless Serve auth assumes the gateway host itself is trusted - it is not protection against hostile same-host processes. If untrusted local code may run on the gateway host, disable `allowTailscale` and require explicit shared-secret auth (`token` or `password`).
 
-An externally managed Tailscale Serve or Funnel route may forward these headers to the ordinary listener only through an explicitly configured `gateway.trustedProxies` source with a valid non-loopback forwarded client address. Aurotrone treats that request as generic proxy ingress: the configured gateway auth applies, `allowTailscale` grants nothing, and no WhoIs lookup runs. Gateway-protected routes reject external Funnel ingress when auth mode is `none`; aggregate health, readiness, and startup checks keep their bounded unauthenticated responses. See [Tailscale](/gateway/tailscale#externally-managed-serve-and-funnel), [Health and readiness](/gateway/health), and [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
+An externally managed Tailscale Serve or Funnel route may forward these headers to the ordinary listener only through an explicitly configured `gateway.trustedProxies` source with a valid non-loopback forwarded client address. Max treats that request as generic proxy ingress: the configured gateway auth applies, `allowTailscale` grants nothing, and no WhoIs lookup runs. Gateway-protected routes reject external Funnel ingress when auth mode is `none`; aggregate health, readiness, and startup checks keep their bounded unauthenticated responses. See [Tailscale](/gateway/tailscale#externally-managed-serve-and-funnel), [Health and readiness](/gateway/health), and [Trusted Proxy Auth](/gateway/trusted-proxy-auth).
 
 See [Tailscale](/gateway/tailscale) and [Web overview](/web).
 
@@ -140,7 +140,7 @@ See [Tailscale](/gateway/tailscale) and [Web overview](/web).
 Set `gateway.trustedProxies` for proper forwarded-client IP handling behind nginx/Caddy/Traefik/etc. When the Gateway detects proxy headers from an address **not** in `trustedProxies`, it will not treat the connection as local; if gateway auth is disabled, that connection is rejected. This prevents proxied connections from appearing to come from localhost and receiving automatic trust.
 
 With token or password auth, an unconfigured same-host loopback proxy is
-rejected on Gateway-authenticated routes because Aurotrone cannot attribute its
+rejected on Gateway-authenticated routes because Max cannot attribute its
 forwarded client headers. HTTP requests receive `403` with
 `proxy_attribution_required`; WebSocket auth fails with guidance to configure
 `gateway.trustedProxies`. Plugin-authenticated webhook routes retain their own
@@ -158,7 +158,7 @@ gateway:
   allowRealIpFallback: false # default false; only enable if your proxy cannot provide X-Forwarded-For
   auth:
     mode: password
-    password: ${AUROTRONE_GATEWAY_PASSWORD}
+    password: ${MAX_GATEWAY_PASSWORD}
 ```
 
 When `trustedProxies` is set, the Gateway uses `X-Forwarded-For` to determine client IP; `X-Real-IP` is ignored unless `gateway.allowRealIpFallback: true` is explicitly set. Check that your proxy **overwrites** `X-Forwarded-For`/`X-Real-IP` rather than appending to them:
@@ -188,7 +188,7 @@ authority. No reusable device token is issued. Shared Gateway secrets, bootstrap
 credentials, device-less connections, non-operator roles, and scopes above the
 ceiling are refused.
 
-The browser appears in **Devices** and `aurotrone devices list` as a paired-device
+The browser appears in **Devices** and `max devices list` as a paired-device
 row kept for visibility and key checks. It holds no bearer credential that works
 on the Gateway's direct listener; every reconnect is admitted by the live grant.
 Revoke the plugin grant to end delegated access. Revocation closes the ingress
@@ -196,8 +196,8 @@ path and its retained work without deleting the paired-device row.
 
 ### HSTS and origin notes
 
-- Aurotrone's gateway is local/loopback first. If you terminate TLS at a reverse proxy, set HSTS there.
-- If the gateway itself terminates HTTPS, `gateway.http.securityHeaders.strictTransportSecurity` emits the HSTS header from Aurotrone responses.
+- Max's gateway is local/loopback first. If you terminate TLS at a reverse proxy, set HSTS there.
+- If the gateway itself terminates HTTPS, `gateway.http.securityHeaders.strictTransportSecurity` emits the HSTS header from Max responses.
 - Non-loopback Control UI deployments need configured browser origins: omit `gateway.controlUi.allowedOrigins` to use `gateway.publicOrigin`, or set an explicit list. An explicit list replaces the default; `allowedOrigins: ["*"]` allows every browser origin and should be avoided outside tightly controlled local testing.
 - With the loopback exemption enabled, a local CLI using bearer credentials can authenticate without an IP lockout. Wrong bearer credentials incur a bounded progressive delay with one timer per key. Successful authentication resets the matching credential-class history. This raises the cost of repeated guessing from one loopback source; it is not a defense against an attacker who can already open many parallel loopback connections, because credentials are compared before the failure response is delayed. Loopback reachability is a trust boundary in its own right - see [Node pairing](/gateway/pairing#silent-local-pairing).
 - Assistant media rejects reusable credentials in URL query parameters, including on loopback. Use bearer headers or scoped media tickets; see [Assistant media route auth](/web/control-ui/security-model#assistant-media-route-auth).
@@ -211,12 +211,12 @@ path and its retained work without deleting the paired-device row.
 The Control UI generates device identity with pure-JS Ed25519, so pairing works on any origin, including plain HTTP.
 
 - Token/password auth does not replace browser device identity: HTTP browsers still pair with a signed device key, which never crosses the wire. Prefer HTTPS (for example, Tailscale Serve) — plaintext transport still exposes the page and the shared secret to on-path attackers.
-- `gateway.controlUi.dangerouslyDisableDeviceAuth`: retired break-glass input, now fully inert. Control UI browsers pair through the normal device flow; `aurotrone doctor --fix` removes the legacy key.
+- `gateway.controlUi.dangerouslyDisableDeviceAuth`: retired break-glass input, now fully inert. Control UI browsers pair through the normal device flow; `max doctor --fix` removes the legacy key.
 - Separately, successful `gateway.auth.mode: "trusted-proxy"` authentication can admit **operator** Control UI sessions without device identity when the browser cannot supply one. Browsers that can mint an identity (any origin, including plain HTTP) follow the normal pairing flow instead — automatic with `deviceAutoApprove`, otherwise a one-time approval. This does not extend to node-role Control UI sessions.
 
 ### Insecure/dangerous flags
 
-`aurotrone security audit` raises `config.insecure_or_dangerous_flags` for each enabled known insecure/dangerous debug switch (one finding per flag). Keep these unset in production. If audit suppressions are configured, `security.audit.suppressions.active` stays in the active output even when matching findings move to `suppressedFindings`.
+`max security audit` raises `config.insecure_or_dangerous_flags` for each enabled known insecure/dangerous debug switch (one finding per flag). Keep these unset in production. If audit suppressions are configured, `security.audit.suppressions.active` stays in the active output even when matching findings move to `suppressedFindings`.
 
 <AccordionGroup>
   <Accordion title="Flags tracked by the audit today">

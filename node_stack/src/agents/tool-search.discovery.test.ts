@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { mcpTool } from "./code-mode.test-support.js";
@@ -14,7 +14,7 @@ import {
 import { jsonResult } from "./tools/common.js";
 
 describe("Tool Search schema discovery", () => {
-  it("summarizes MCP input schemas with the same bounds as Aurotrone tools", async () => {
+  it("summarizes MCP input schemas with the same bounds as Max tools", async () => {
     const execute = vi.fn(async (_id: string, input: unknown) => jsonResult({ input }));
     const readChannel = mcpTool({
       name: "world__read_channel",

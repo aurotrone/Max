@@ -1,7 +1,7 @@
-import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
-import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { AgentHarnessPreflightError } from "max/plugin-sdk/agent-harness-registration";
+import type { EmbeddedRunAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 import type { CodexCatalogHome } from "../session-catalog-types.js";
 import type { CodexAppServerRuntimeOptions } from "./config-contracts.js";
 import type { resolveCodexAppServerRuntimeOptions } from "./config-runtime.js";

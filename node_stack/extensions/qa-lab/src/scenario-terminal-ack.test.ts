@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { readQaScenarioById } from "./scenario-catalog.js";
@@ -67,9 +67,9 @@ async function startPublicCase(
                 messages: [
                   {
                     role: "assistant",
-                    provider: "aurotrone",
+                    provider: "max",
                     model: "automation-result",
-                    __aurotrone: {
+                    __max: {
                       idempotencyKey: "outbound-delivery:announce:v1:child:run:text-direct:0",
                     },
                     content: [{ type: "text", text: marker }],

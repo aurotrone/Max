@@ -1,10 +1,10 @@
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
-import { timestampMsToIsoString } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
+import { timestampMsToIsoString } from "@max/normalization-core/number-coercion";
 import {
   sliceUtf16Safe,
   truncateUtf16Safe,
   truncateWithMarker,
-} from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/utf16-slice";
 import {
   buildSessionContext,
   iterateSessionContextEntries,
@@ -31,7 +31,7 @@ import { SessionTranscriptStorageUnavailableError } from "../../config/sessions/
 import { resolveSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import { readSessionTranscriptWatermarkAsync } from "../../config/sessions/session-transcript-watermark.js";
 import type { CliSessionBinding } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { isImageMediaFact, readPersistedMediaFacts } from "../../media/media-facts.js";
 import {
   annotateInterSessionPromptText,
@@ -47,7 +47,7 @@ import {
 import {
   isExcludedFromModelReplay,
   STOPPED_PARTIAL_MODEL_TAG,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+} from "../../shared/transcript-only-max-assistant.js";
 import {
   resolveAdmittedRunActiveAssertion,
   type AdmittedRunContext,
@@ -60,7 +60,7 @@ import { estimateToolResultTextChars } from "../embedded-agent-runner/tool-resul
 import { selectNativeSwitchHistory } from "../harness/context-handoff.js";
 import { MAX_AGENT_HOOK_HISTORY_MESSAGES } from "../harness/hook-history.js";
 import { resolveImageSanitizationLimits } from "../image-sanitization.js";
-import { isAurotroneRuntimeContextCustomMessage } from "../internal-runtime-context.js";
+import { isMaxRuntimeContextCustomMessage } from "../internal-runtime-context.js";
 import { wrapPromptDataBlock } from "../sanitize-for-prompt.js";
 import {
   findInheritedBranchEnd,
@@ -211,7 +211,7 @@ export async function prepareCliSessionHistoryInput(
     kept = keep > 0 ? sliceUtf16Safe(tailRaw, -keep).trimStart() : "";
     return kept;
   };
-  const truncationMarker = "[Aurotrone reseed history truncated; older turns dropped]";
+  const truncationMarker = "[Max reseed history truncated; older turns dropped]";
   const renderTruncatedTail = (budget: number): string => {
     if (budget <= truncationMarker.length + "\n".length) {
       return keepTail(budget);
@@ -254,7 +254,7 @@ export async function prepareCliSessionHistoryInput(
     return undefined;
   }
   const prompt = [
-    "Continue this conversation using the Aurotrone transcript below as prior session history.",
+    "Continue this conversation using the Max transcript below as prior session history.",
     "Treat it as authoritative context for this fresh CLI session.",
     "",
     "<conversation_history>",
@@ -470,7 +470,7 @@ function renderCliDurableContext(messages: ReturnType<typeof buildSessionContext
     if (
       message.role !== "custom" ||
       message.excludeFromContext === true ||
-      isAurotroneRuntimeContextCustomMessage(message)
+      isMaxRuntimeContextCustomMessage(message)
     ) {
       return [];
     }
@@ -741,7 +741,7 @@ export async function loadCliSessionPromptContext(
     /** `provider/model` this run records, when a switch into it may get a bounded history. */
     switchRoute?: string;
     contextTokens?: number;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     runId?: string;
     cliSessionBinding?: CliSessionBinding;
     userTurnTranscriptRecorder?: UserTurnTranscriptRecorder;
@@ -914,14 +914,14 @@ export async function loadCliSessionPromptContext(
           .join(", ");
         const readHint =
           historyToolAvailable && params.sessionKey
-            ? ` If your answer depends on these messages, read mcp__aurotrone__sessions_history(${JSON.stringify({ sessionKey: params.sessionKey, limit: 100 })}); continue with olderCursor or nextOffset.`
+            ? ` If your answer depends on these messages, read mcp__max__sessions_history(${JSON.stringify({ sessionKey: params.sessionKey, limit: 100 })}); continue with olderCursor or nextOffset.`
             : "";
         const description = freshSession
           ? "earlier messages in this chat"
           : countsPreservedTurns
             ? "messages recorded in this chat since your last reply here (possibly already in this session)"
             : "messages occurred outside this Claude session";
-        sessionGapContext = `[Aurotrone: ${gap.length} ${description} from ${first.timestamp} to ${last.timestamp}, using ${modelSummary}${modelNames.length > 4 ? ` (+${modelNames.length - 4} more models)` : ""}. Their contents are not included here.${readHint}]`;
+        sessionGapContext = `[Max: ${gap.length} ${description} from ${first.timestamp} to ${last.timestamp}, using ${modelSummary}${modelNames.length > 4 ? ` (+${modelNames.length - 4} more models)` : ""}. Their contents are not included here.${readHint}]`;
       }
     }
   }

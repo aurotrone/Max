@@ -24,7 +24,7 @@ const externalDependencies = [
 const config = {
   clean: true,
   dts:
-    process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD === "1"
+    process.env.MAX_RUN_NODE_SKIP_DTS_BUILD === "1"
       ? false
       : { tsconfig: "tsconfig.packages.json" },
   hooks: createDeclarationBoundaryHooks(),

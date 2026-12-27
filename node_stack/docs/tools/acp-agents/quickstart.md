@@ -12,8 +12,8 @@ read_when:
 Yes, after installing the official ACP runtime plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/acpx
-aurotrone config set plugins.entries.acpx.enabled true
+max plugins install @max/acpx
+max config set plugins.entries.acpx.enabled true
 ```
 
 Source checkouts can use the local `extensions/acpx` workspace plugin after
@@ -24,7 +24,7 @@ same initial readiness check, bounded by the configured backend timeout. If
 the check fails, spawns report that the backend is unavailable; use `/acp doctor`
 to diagnose and retry after fixing the underlying issue.
 
-Aurotrone only teaches agents about ACP spawning when ACP is **truly usable**:
+Max only teaches agents about ACP spawning when ACP is **truly usable**:
 ACP must be enabled, dispatch must not be disabled, the current session must
 not be sandbox-blocked, and a runtime backend must be loaded and healthy. If
 any condition fails, ACP skills and `sessions_spawn` ACP guidance stay hidden
@@ -36,12 +36,12 @@ settings govern subsequent turns. Admitted turns retain their session ownership.
 The ACPX health check selects from the current allowed agents unless its plugin
 config sets an explicit `probeAgent`.
 
-ACPX session state defaults to `acpx/` inside the Aurotrone state directory
-(`AUROTRONE_STATE_DIR`, normally `~/.aurotrone`). The working directory and installed
+ACPX session state defaults to `acpx/` inside the Max state directory
+(`MAX_STATE_DIR`, normally `~/.max`). The working directory and installed
 package directory do not need to be writable for session resets. An explicit
 `plugins.entries.acpx.config.stateDir` still overrides this location. Sessions in
 the former `<workspace>/state` default are migrated automatically at ACPX startup
-or by `aurotrone doctor --fix` when the new default is empty and the old directory
+or by `max doctor --fix` when the new default is empty and the old directory
 contains only recognizable ACPX session records. If it contains other files, ACPX
 leaves them and the sessions in place. If migration fails, ACPX warns and keeps
 using the old location for that process. Set `stateDir` to the path in the warning
@@ -51,7 +51,7 @@ to keep that location.
   <Accordion title="First-run gotchas">
     - If `plugins.allow` is set, it is a restrictive plugin inventory and **must** include `acpx`, or the installed ACP backend is intentionally blocked (`/acp doctor` reports the missing allowlist entry).
     - The Codex ACP adapter ships with the `acpx` plugin and launches locally when possible.
-    - Codex ACP runs with an isolated `CODEX_HOME`. Aurotrone copies trusted projects and safe model and provider settings (`model`, `model_provider`, `model_reasoning_effort`, `model_context_window`, `sandbox_mode`, and safe `model_providers.<name>` fields) from the host Codex config. Auth, notifications, and hooks stay in the host config.
+    - Codex ACP runs with an isolated `CODEX_HOME`. Max copies trusted projects and safe model and provider settings (`model`, `model_provider`, `model_reasoning_effort`, `model_context_window`, `sandbox_mode`, and safe `model_providers.<name>` fields) from the host Codex config. Auth, notifications, and hooks stay in the host config.
     - Codex ACP keeps the host's app and plugin activation settings, including named exceptions to `_default`. Disabled tools, tool filters, and requests for confirmation also carry over. Plugin provisioning, server commands, and automatic approval settings stay in the host config.
     - Other target harness adapters may be fetched on demand with `npx` on first use.
     - Vendor auth must already exist on the host for that harness.
@@ -59,11 +59,11 @@ to keep that location.
 
   </Accordion>
   <Accordion title="Runtime prerequisites">
-    ACP launches a real external harness process. Aurotrone owns routing,
+    ACP launches a real external harness process. Max owns routing,
     background-task state, delivery, bindings, and policy; the harness owns
     its provider login, model catalog, filesystem behavior, and native tools.
 
-    Before blaming Aurotrone, verify:
+    Before blaming Max, verify:
 
     - `/acp doctor` reports an enabled, healthy backend.
     - The target id is allowed by `acp.allowedAgents` when that allowlist is set.
@@ -76,7 +76,7 @@ to keep that location.
   </Accordion>
 </AccordionGroup>
 
-Aurotrone plugin tools and built-in Aurotrone tools are **not** exposed to ACP
+Max plugin tools and built-in Max tools are **not** exposed to ACP
 harnesses by default. Enable the explicit MCP bridges in
 [ACP agents - setup](/tools/acp-agents-setup) only when the harness should
 call those tools directly.
@@ -103,7 +103,7 @@ With the `acpx` backend, use these ids as `/acp spawn <id>` or
 | `kiro`        | Kiro CLI                                       | Adapter availability and model control depend on the installed CLI.                 |
 | `mux`         | Mux CLI ACP adapter                            | Fetched on demand with `npx`.                                                       |
 | `opencode`    | OpenCode ACP adapter                           | Requires OpenCode CLI/provider auth.                                                |
-| `aurotrone`    | Aurotrone Gateway bridge through `aurotrone acp` | Lets an ACP-aware harness talk back to an Aurotrone Gateway session.                 |
+| `max`    | Max Gateway bridge through `max acp` | Lets an ACP-aware harness talk back to an Max Gateway session.                 |
 | `pool`        | Poolside Agent (`pool acp`)                    | Requires the Poolside CLI installed and authenticated on the Gateway host.          |
 | `qoder`       | Qoder CLI                                      | Adapter availability and model control depend on the installed CLI.                 |
 | `qwen`        | Qwen Code / Qwen CLI                           | Requires Qwen-compatible auth on the host.                                          |
@@ -114,8 +114,8 @@ harness in the same sense as the others above.
 
 `grok-build` is the ACPX agent target that launches the Grok Build CLI, not
 the xAI model id `xai/grok-build-0.1`. Pass `grok-build` as `agentId` for ACP;
-use the xAI model id only in an Aurotrone model field.
+use the xAI model id only in an Max model field.
 
-Custom acpx agent aliases can be configured in acpx itself, but Aurotrone
+Custom acpx agent aliases can be configured in acpx itself, but Max
 policy still checks `acp.allowedAgents` and any
 `agents.entries.*.runtime.acp.agent` mapping before dispatch.

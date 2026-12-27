@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { pluginFixtureConfig } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadAurotronePlugins,
+  loadMaxPlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   writePlugin,
@@ -26,8 +26,8 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 async function fixture(run: (root: string, env: NodeJS.ProcessEnv) => Promise<void>) {
   const root = makePluginLoaderTempDir();
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   await using cache = createPluginCache();
   await withEnvAsync(env, () => withPluginCache(cache, () => run(root, env)));
@@ -52,15 +52,15 @@ it.each([false, true])("binds the supplied inventory to scoped facts (empty scop
       activate: false,
       throwOnLoadError: true,
     };
-    const registry = loadAurotronePlugins(options);
+    const registry = loadMaxPlugins(options);
     expect(getPluginRuntimeLoadContext(registry)?.metadataSnapshot).toBe(metadataSnapshot);
     expect(
       getReusablePluginRuntimeActivation(registry, { ...context, metadataSnapshot }),
     ).toBeDefined();
     if (!empty) {
-      expect(loadAurotronePlugins(options)).toBe(registry);
+      expect(loadMaxPlugins(options)).toBe(registry);
       expect(
-        loadAurotronePlugins({ ...options, metadataSnapshot: { ...metadataSnapshot } }),
+        loadMaxPlugins({ ...options, metadataSnapshot: { ...metadataSnapshot } }),
       ).not.toBe(registry);
     }
   }),
@@ -77,7 +77,7 @@ it.skipIf(process.platform === "win32")(
         dir: path.join(bundle, id),
         registration: `api.registerProvider({ id: "${id}", label: "${id}", auth: [] });`,
       });
-      const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
+      const manifestPath = path.join(plugin.dir, "max.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       fs.writeFileSync(
         manifestPath,
@@ -89,9 +89,9 @@ it.skipIf(process.platform === "win32")(
       const config = pluginFixtureConfig(plugin, { enabled: true });
       const pluginEnv = {
         ...env,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundle,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: bundle,
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       };
       fs.chmodSync(plugin.dir, 0o777);
       const before = fs.readFileSync(manifestPath);
@@ -105,7 +105,7 @@ it.skipIf(process.platform === "win32")(
       );
       expect(fs.statSync(plugin.dir).mode & 0o777).toBe(0o755);
       expect(metadataSnapshot.plugins).toContainEqual(expect.objectContaining({ id }));
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         config,
         env: pluginEnv,
         metadataSnapshot,
@@ -128,7 +128,7 @@ it("pins supplied inventory without relabeling a conflicting explicit source", (
         registration: `api.registerProvider({ id: "inventory-owner", label: ${JSON.stringify(label)}, auth: [] });`,
       }),
     );
-    const config: AurotroneConfig = { plugins: { allow: [id], slots: { memory: "none" } } };
+    const config: MaxConfig = { plugins: { allow: [id], slots: { memory: "none" } } };
     const snapshots = sources.map((source) =>
       loadPluginMetadataSnapshot({
         config: { ...config, plugins: { ...config.plugins, load: { paths: [source.file] } } },
@@ -141,11 +141,11 @@ it("pins supplied inventory without relabeling a conflicting explicit source", (
       throw new Error("Missing fixture inventory");
     }
     const options = { config, env, onlyPluginIds: [id], activate: false, throwOnLoadError: true };
-    const admitted = loadAurotronePlugins({ ...options, metadataSnapshot: metadataA });
+    const admitted = loadMaxPlugins({ ...options, metadataSnapshot: metadataA });
     expect(admitted.providers.map(({ provider }) => provider.label)).toEqual(["A"]);
-    const replacement = loadAurotronePlugins({ ...options, metadataSnapshot: metadataB });
+    const replacement = loadMaxPlugins({ ...options, metadataSnapshot: metadataB });
     expect(replacement.providers.map(({ provider }) => provider.label)).toEqual(["B"]);
-    const conflicting = loadAurotronePlugins({
+    const conflicting = loadMaxPlugins({
       ...options,
       metadataSnapshot: metadataA,
       manifestRegistry: metadataB.manifestRegistry,

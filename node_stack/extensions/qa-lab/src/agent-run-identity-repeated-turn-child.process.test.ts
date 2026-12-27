@@ -4,8 +4,8 @@ import { zstdDecompressSync } from "node:zlib";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { createFixtureLifetime, runCliProcessChild } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/process-runtime";
+import { createFixtureLifetime, runCliProcessChild } from "max/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { identityRepeatedTurnEntrypoint } from "./agent-run-identity-runtime.test-support.js";
 import * as bundledPluginStaging from "./bundled-plugin-staging.js";
@@ -58,7 +58,7 @@ it(
       delete env.NODE_OPTIONS;
       delete env.NODE_PATH;
       delete env.NODE_V8_COVERAGE;
-      delete env.AUROTRONE_DEV_SOURCE_ROOT;
+      delete env.MAX_DEV_SOURCE_ROOT;
       const sessionId = "identity-repeated-regression";
       const childUrl = resolveRuntimeWorkerUrl(identityRepeatedTurnEntrypoint);
       expect(childUrl.pathname.endsWith(".js")).toBe(true);
@@ -80,7 +80,7 @@ it(
         })),
       );
       const contexts = query(
-        path.join(stateDir, "state", "aurotrone.sqlite"),
+        path.join(stateDir, "state", "max.sqlite"),
         "SELECT run_id, execution_id, context_id FROM execution_identity_contexts",
       );
       expect(contexts.map((row) => row.run_id)).toEqual([sessionId, sessionId]);
@@ -89,7 +89,7 @@ it(
         expect(new Set(contexts.map((row) => row[field])).size).toBe(2);
       }
       const rows = query(
-        path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite"),
+        path.join(stateDir, "agents", "qa", "agent", "max-agent.sqlite"),
         "SELECT event_json, event_zstd FROM transcript_events WHERE session_id = ? ORDER BY seq",
         sessionId,
       ) as Array<{ event_json: string | null; event_zstd: Uint8Array }>;

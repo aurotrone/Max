@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import type { OperationalRunInstanceRef } from "../agents/admitted-run-context.js";
 import {
   type ChatAbortDiagnosticReason,
@@ -10,7 +10,7 @@ import {
 import { readToolValidationErrorSummary } from "../agents/tool-error-summary.js";
 import type { QueueSettings } from "../auto-reply/reply/queue/types.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   reserveAgentTerminalEvent,
   getAgentEventLifecycleGeneration,
@@ -323,7 +323,7 @@ export type ChatAbortOps = {
     sessionKey?: string,
   ) => { sessionKey: string; agentId?: string; clientRunId: string } | undefined;
   agentRunSeq: Map<string, number>;
-  getRuntimeConfig?: () => AurotroneConfig;
+  getRuntimeConfig?: () => MaxConfig;
   broadcast: GatewayBroadcastFn;
   nodeSendToSession: (sessionKey: string, event: string, payload: unknown) => void;
   onRunAborted?: (runId: string) => void;
@@ -605,7 +605,7 @@ export function updateChatRunProvider(params: {
 export function abortChatRunsForProvider(
   ops: ChatAbortOps,
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     providerId: string;
     agentId?: string;
   },

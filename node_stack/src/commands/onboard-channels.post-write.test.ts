@@ -8,15 +8,15 @@ import {
   createChannelSetupHooks,
 } from "../flows/channel-setup.js";
 import { commitConfigWithPendingPluginInstalls } from "../plugins/install-record-commit.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeWizardConfigFile } from "../wizard/setup.shared.js";
 
 type AfterConfigWritten = NonNullable<ChannelSetupWizardAdapter["afterConfigWritten"]>;
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let runtime: ReturnType<typeof createExitThrowingRuntime>;
 let hooks: ReturnType<typeof createChannelSetupHooks>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "post-write",
     layout: "split",
     scenario: "minimal",
@@ -53,7 +53,7 @@ it.each(["plugin", "wizard"] as const)(
     expect(afterConfigWritten).not.toHaveBeenCalled();
     const persisted = await readConfigFileSnapshot();
     expect(JSON.parse(persisted.raw ?? "")).toMatchObject({ messages, gateway: next.gateway });
-    process.env.AUROTRONE_CONFIG_PATH = await state.writeJson("decoy.json", {});
+    process.env.MAX_CONFIG_PATH = await state.writeJson("decoy.json", {});
 
     await hooks.runPostWriteHooks(committed.path);
 

@@ -1,4 +1,4 @@
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
@@ -11,7 +11,7 @@ import type { PluginRecord, PluginRegistry } from "./registry.js";
 import type { PluginLogger } from "./types.js";
 
 const lastProvenanceWarning = resolveGlobalMap<string, string>(
-  Symbol.for("aurotrone.pluginProvenanceWarnings"),
+  Symbol.for("max.pluginProvenanceWarnings"),
   "close-and-restart",
 );
 
@@ -73,7 +73,7 @@ function matchesPathMatcher(matcher: PathMatcher, sourcePath: string): boolean {
 }
 
 function formatPluginInspectCommand(pluginId: string): string {
-  return `aurotrone plugins inspect ${quoteCliArg(pluginId)}`;
+  return `max plugins inspect ${quoteCliArg(pluginId)}`;
 }
 
 export function buildProvenanceIndex(params: {
@@ -169,12 +169,12 @@ export function warnWhenAllowlistIsOpen(params: {
     .map((entry) => `'${formatPluginInspectCommand(entry.id)}'`)
     .join(", ");
   const remediation = truncated
-    ? "Run 'aurotrone plugins list --enabled --verbose' to enumerate every discovered plugin id, inspect trusted ids with 'aurotrone plugins inspect <id>', and add the ones you trust to plugins.allow in aurotrone.json."
-    : `To enable trusted non-bundled plugins without restricting bundled plugins, set plugins.entries.<id>.enabled to true in aurotrone.json (e.g. "plugins": { "entries": { ${autoDiscoverable
+    ? "Run 'max plugins list --enabled --verbose' to enumerate every discovered plugin id, inspect trusted ids with 'max plugins inspect <id>', and add the ones you trust to plugins.allow in max.json."
+    : `To enable trusted non-bundled plugins without restricting bundled plugins, set plugins.entries.<id>.enabled to true in max.json (e.g. "plugins": { "entries": { ${autoDiscoverable
         .map((entry) => `${JSON.stringify(entry.id)}: { "enabled": true }`)
         .join(
           ", ",
-        )} } }). Run 'aurotrone plugins list --enabled --verbose' or ${inspectCommands} to confirm plugin ids.`;
+        )} } }). Run 'max plugins list --enabled --verbose' or ${inspectCommands} to confirm plugin ids.`;
   params.warningCache.recordOpenAllowlistWarning(params.warningCacheKey);
   if (!hasConfiguredAllowlist) {
     params.logger.warn(
@@ -232,7 +232,7 @@ export function warnAboutUntrackedLoadedPlugins(params: {
       continue;
     }
     const diagnostic = plugin.trust ? ` ${formatPluginTrustDiagnostic(plugin.trust)}.` : "";
-    const message = `Aurotrone can't verify where this plugin came from. Review it with '${formatPluginInspectCommand(plugin.id)}'. Adding it to plugins.allow lets it load, but does not make it trusted. If it's an official plugin, reinstall it from its official npm package or its official AuroHub listing to enable trusted features.${diagnostic}`;
+    const message = `Max can't verify where this plugin came from. Review it with '${formatPluginInspectCommand(plugin.id)}'. Adding it to plugins.allow lets it load, but does not make it trusted. If it's an official plugin, reinstall it from its official npm package or its official AuroHub listing to enable trusted features.${diagnostic}`;
     if (
       !params.registry.diagnostics.some(
         (entry) =>

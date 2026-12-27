@@ -2,7 +2,7 @@ import os from "node:os";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import { resolveOAuthDir, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginDoctorStateMigrationEntry } from "../plugins/doctor-contract-module.js";
 import {
   readPluginDoctorContracts,
@@ -14,7 +14,7 @@ import {
 import { sqliteOnlyMigrationNotice } from "../plugins/doctor-migration-applicability.js";
 import { preparePluginDoctorMigrationResources } from "../plugins/doctor-migration-resources.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
 import type { DeferredPluginMigration } from "./deferred-plugin-migrations.contract.js";
 import { formatErrorMessage } from "./errors.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -212,7 +212,7 @@ export async function collectPluginDoctorStateMigrationPlans(
         unavailablePlugins.set(pluginId, {
           pluginId,
           reason,
-          command: "aurotrone update repair",
+          command: "max update repair",
           ...(required ? { requiresStateMigration: true } : { requiresDoctorInspection: true }),
         });
       },
@@ -313,7 +313,7 @@ export async function runPluginDoctorStateMigrationPlans(params: {
     LegacyStateDetection,
     "stateDir" | "oauthDir" | "doctorOnlyStateMigrations" | "invocationPurpose"
   >;
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   plannedActions?: readonly PlannedPluginDoctorAction[];
   inventory?: PluginDoctorStateMigrationInventory;
@@ -427,7 +427,7 @@ async function migratePluginDoctorStatePlans(
   try {
     lock = await acquireGatewayLock({
       allowInTests: true,
-      env: { ...input.env, AUROTRONE_STATE_DIR: input.stateDir },
+      env: { ...input.env, MAX_STATE_DIR: input.stateDir },
       pollIntervalMs: PLUGIN_DOCTOR_MIGRATION_LOCK_POLL_INTERVAL_MS,
       role: "sqlite-maintenance",
       timeoutMs: PLUGIN_DOCTOR_MIGRATION_LOCK_TIMEOUT_MS,
@@ -457,7 +457,7 @@ async function migratePluginDoctorStatePlans(
 }
 
 export async function runPostSessionPluginDoctorStateRepairs(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   maintenanceAuthority?: { assertCurrent(): void };
   plannedActions?: readonly PlannedPluginDoctorAction[];
@@ -495,7 +495,7 @@ export async function runPostSessionPluginDoctorStateRepairs(params: {
       if (collected.plans.length > 0) {
         warnings.push(
           ...collected.plans.flatMap((plan) => plan.preview),
-          'Run "aurotrone doctor --fix" to repair plugin session ownership.',
+          'Run "max doctor --fix" to repair plugin session ownership.',
         );
       }
       return {
@@ -534,7 +534,7 @@ export async function runPostSessionPluginDoctorStateRepairs(params: {
     if (!repairAuthority) {
       for (const plan of [...collected.plans, ...(earlier?.plans ?? [])]) {
         warnings.push(
-          `Plugin "${plan.pluginId}" data/settings upgrade is blocked in ${plan.migration.phase ?? "default"}: ${plan.migration.label}. Stop the Gateway through its service owner, then run aurotrone doctor --fix.`,
+          `Plugin "${plan.pluginId}" data/settings upgrade is blocked in ${plan.migration.phase ?? "default"}: ${plan.migration.label}. Stop the Gateway through its service owner, then run max doctor --fix.`,
         );
       }
     }
@@ -654,7 +654,7 @@ export async function runPostSessionPluginDoctorStateRepairs(params: {
 }
 
 export async function autoMigrateLegacyPluginDoctorState(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
   log?: MigrationLogger;

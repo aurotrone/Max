@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { fileStore } from "@aurotrone/fs-safe/store";
-import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
+import { fileStore } from "@max/fs-safe/store";
+import { MAX_IMAGE_BYTES } from "@max/media-core/constants";
 import { runFsSafeStoreOperation } from "../infra/fs-safe-filesystem-worker.js";
 import { getMediaDir } from "./store-path.js";
 import { MEDIA_FILE_MODE } from "./store.shared.js";

@@ -82,7 +82,7 @@ vi.mock("../infra/worker-cpu.js", async (importOriginal) => {
 
 const { createSessionStoreDir } = setupSessionCreateHandlerTestHarness();
 const diskState = new Int32Array(fault.state);
-const diskFullMessage = "Aurotrone couldn't save your conversation because the disk is full";
+const diskFullMessage = "Max couldn't save your conversation because the disk is full";
 afterEach(() => Atomics.store(diskState, 0, 0));
 
 test.each(["transcript", "admission"] as const)(

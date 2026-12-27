@@ -3,21 +3,21 @@ import {
   createSqliteWorkerWriteAdmission,
   type SqliteWorkerStore,
 } from "../infra/sqlite-worker-store.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease-context.js";
-import { runWithAurotroneStateLeaseWorker } from "../state/aurotrone-state-lease-worker-operation.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease-context.js";
+import { runWithMaxStateLeaseWorker } from "../state/max-state-lease-worker-operation.js";
 import {
-  withAurotroneStateLeaseWorkerAdmission,
-  type AurotroneStateLeaseWorkerAuthority,
-} from "../state/aurotrone-state-lease-worker-owner.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+  withMaxStateLeaseWorkerAdmission,
+  type MaxStateLeaseWorkerAuthority,
+} from "../state/max-state-lease-worker-owner.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { isMcpOAuthAuthorizationReceipt } from "./mcp-oauth-authorization-facts.js";
 import {
   projectMcpOAuthCredentialsStatus,
@@ -30,15 +30,15 @@ export type { McpOAuthStore } from "./mcp-oauth-store.types.js";
 
 export type McpOAuthStoreWriteOptions = {
   storeKey: string;
-  lease: AurotroneStateAsyncLeaseContext;
-  context: AurotroneStateWorkerContext;
+  lease: MaxStateAsyncLeaseContext;
+  context: MaxStateWorkerContext;
 };
 
 function readExisting<Command extends SqliteWorkerCommand<McpOAuthReadOnlyOperations>>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   command: Command,
 ) {
-  return executeExistingAurotroneStateRead(
+  return executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     command,
     { context },
@@ -47,14 +47,14 @@ function readExisting<Command extends SqliteWorkerCommand<McpOAuthReadOnlyOperat
 
 export async function readMcpOAuthStore(
   storeKey: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<McpOAuthStore> {
-  return executeAurotroneStateWorker(context, { type: "mcpOAuth.read", input: storeKey });
+  return executeMaxStateWorker(context, { type: "mcpOAuth.read", input: storeKey });
 }
 
 export async function readMcpOAuthStoreReadOnly(
   storeKey: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<McpOAuthStore> {
   const result = await readExisting(context, { type: "mcpOAuth.readOnly", input: storeKey });
   return result?.value ?? {};
@@ -62,7 +62,7 @@ export async function readMcpOAuthStoreReadOnly(
 
 export async function readMcpOAuthStoreStatuses(
   storeKeys: readonly string[],
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<McpOAuthPrincipalStatus[]> {
   if (storeKeys.length === 0) {
     return [];
@@ -73,21 +73,21 @@ export async function readMcpOAuthStoreStatuses(
 
 export async function listMcpOAuthStoreKeysByPrefix(
   prefix: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<string[]> {
   const result = await readExisting(context, { type: "mcpOAuth.keys", input: prefix });
   return result?.value ?? [];
 }
 
 export async function countMcpOAuthStorePrincipals(prefix: string): Promise<number> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const result = await readExisting(context, { type: "mcpOAuth.countPrincipals", input: prefix });
   return result?.value ?? 0;
 }
 
 export async function readMcpOAuthPendingAuthorization(
   state: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<string | undefined> {
   const result = await readExisting(context, { type: "mcpOAuth.pending", input: state });
   return result?.value;
@@ -96,7 +96,7 @@ export async function readMcpOAuthPendingAuthorization(
 export function mutateMcpOAuthStore(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
   mutation: McpOAuthMutation,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<{ store: McpOAuthStore; applied: boolean }> {
   const captured = structuredClone(mutation);
   return runMcpOAuthCredentialWrite(
@@ -113,9 +113,9 @@ export function mutateMcpOAuthStore(
 export function consumeOAuthState(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
   state: string,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<boolean> {
-  return runWithAurotroneStateLeaseWorker(
+  return runWithMaxStateLeaseWorker(
     lease,
     context,
     (scope, identity) =>
@@ -130,9 +130,9 @@ export function consumeOAuthState(
 export function writeMcpOAuthPendingAuthorization(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
   state: string,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
-  return runWithAurotroneStateLeaseWorker(
+  return runWithMaxStateLeaseWorker(
     lease,
     context,
     (scope, identity) =>
@@ -146,9 +146,9 @@ export function writeMcpOAuthPendingAuthorization(
 
 export function deleteMcpOAuthPendingAuthorization(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
-  return runWithAurotroneStateLeaseWorker(
+  return runWithMaxStateLeaseWorker(
     lease,
     context,
     (scope, identity) =>
@@ -162,7 +162,7 @@ export function deleteMcpOAuthPendingAuthorization(
 
 export function clearMcpOAuthStore(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<void> {
   return runMcpOAuthCredentialWrite(
     { storeKey, lease, context },
@@ -178,21 +178,21 @@ export function clearMcpOAuthStore(
 async function runMcpOAuthCredentialWrite<T>(
   { storeKey, lease, context }: McpOAuthStoreWriteOptions,
   operation: (
-    scope: Pick<SqliteWorkerStore<AurotroneStateWorkerOperations>, "execute">,
-    identity: AurotroneStateLeaseIdentity,
+    scope: Pick<SqliteWorkerStore<MaxStateWorkerOperations>, "execute">,
+    identity: MaxStateLeaseIdentity,
   ) => Promise<T>,
-  authority?: AurotroneStateLeaseWorkerAuthority,
+  authority?: MaxStateLeaseWorkerAuthority,
 ): Promise<T> {
   let owner: ReturnType<typeof retainMcpOAuthAuthorizationState> | undefined;
   let settle: ReturnType<ReturnType<typeof retainMcpOAuthAuthorizationState>["fence"]> | undefined;
   let publicationSettled: Promise<void> | undefined;
   const beforeCommit = authority?.beforeCommit;
   try {
-    return await withAurotroneStateLeaseWorkerAdmission(
+    return await withMaxStateLeaseWorkerAdmission(
       lease,
       context.admission.databasePath,
       (leaseScope) =>
-        runAurotroneStateWorkerOperation(context, (scope) => operation(scope, leaseScope.identity), {
+        runMaxStateWorkerOperation(context, (scope) => operation(scope, leaseScope.identity), {
           assertCurrent: leaseScope.assertCurrent,
           createAdmission(retained) {
             const binding = leaseScope.createAdmission(retained);
@@ -240,9 +240,9 @@ async function runMcpOAuthCredentialWrite<T>(
 
 export function deleteMcpOAuthPendingAuthorizationsByPrefix(
   prefix: string,
-  context: AurotroneStateWorkerContext = captureAurotroneStateWorkerContext(),
+  context: MaxStateWorkerContext = captureMaxStateWorkerContext(),
 ): Promise<void> {
-  return runAurotroneStateWorkerOperation(
+  return runMaxStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "mcpOAuth.clearPendingPrefix", input: prefix }),
     {

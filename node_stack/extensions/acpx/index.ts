@@ -5,10 +5,10 @@ import {
   requireAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
   tryDispatchAcpReplyHook,
-} from "aurotrone/plugin-sdk/acp-runtime-backend";
-import type { AurotronePluginService, AurotronePluginServiceContext } from "aurotrone/plugin-sdk/core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AurotronePluginApi } from "./runtime-api.js";
+} from "max/plugin-sdk/acp-runtime-backend";
+import type { MaxPluginService, MaxPluginServiceContext } from "max/plugin-sdk/core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { MaxPluginApi } from "./runtime-api.js";
 import { ACPX_NATIVE_AGENT_IDS } from "./src/config-schema.js";
 import { createAcpAgentHarness, createAcpNativeSessionControls } from "./src/harness.js";
 import { isAcpxNativeAgentEnabled, listAcpxNativeAgents } from "./src/native-agents.js";
@@ -33,10 +33,10 @@ const plugin = {
   id: "acpx",
   name: "ACPX Runtime",
   description: "Embedded ACP runtime backend with plugin-owned session and transport management.",
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     registerPiSessionCatalog(api);
     const pluginConfig = api.pluginConfig;
-    let ctx: AurotronePluginServiceContext | null = null;
+    let ctx: MaxPluginServiceContext | null = null;
     let published = false;
     let lifecycleRevision = 0;
     let ownedRuntime: CompleteAcpRuntime | null = null;
@@ -138,8 +138,8 @@ const plugin = {
       return deferredRuntime;
     }
 
-    const service: AurotronePluginService & {
-      getRuntime: (serviceContext: AurotronePluginServiceContext) => Promise<CompleteAcpRuntime>;
+    const service: MaxPluginService & {
+      getRuntime: (serviceContext: MaxPluginServiceContext) => Promise<CompleteAcpRuntime>;
     } = {
       id: "acpx-runtime",
       async getRuntime(serviceContext) {
@@ -162,9 +162,9 @@ const plugin = {
         );
       },
       async start(serviceContext) {
-        if (process.env.AUROTRONE_SKIP_ACPX_RUNTIME === "1") {
+        if (process.env.MAX_SKIP_ACPX_RUNTIME === "1") {
           serviceContext.logger.info(
-            "skipping embedded acpx runtime backend (AUROTRONE_SKIP_ACPX_RUNTIME=1)",
+            "skipping embedded acpx runtime backend (MAX_SKIP_ACPX_RUNTIME=1)",
           );
           return;
         }

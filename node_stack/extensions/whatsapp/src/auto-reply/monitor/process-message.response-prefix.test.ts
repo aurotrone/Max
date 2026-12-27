@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { escapeRegExp, formatEnvelopeTimestamp } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { escapeRegExp, formatEnvelopeTimestamp } from "max/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "../../inbound/send-result.test-helper.js";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
@@ -20,7 +20,7 @@ import {
 const withBoundaryHome = (run: (root: string) => Promise<void>) =>
   withTempHome(run, {
     prefix: "whatsapp-prefix-boundary-",
-    env: { AUROTRONE_CONFIG_PATH: (root) => path.join(root, ".aurotrone", "aurotrone.json") },
+    env: { MAX_CONFIG_PATH: (root) => path.join(root, ".max", "max.json") },
   });
 const unexpectedDelivery = async () => {
   throw new Error("Unexpected delivery");

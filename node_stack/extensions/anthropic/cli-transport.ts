@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { CliBackendWorktreeRefusalError } from "aurotrone/plugin-sdk/cli-backend";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { CliBackendWorktreeRefusalError } from "max/plugin-sdk/cli-backend";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import {
   createClaudeCliProcessOwner,
   type ClaudeCliProcessContext,
@@ -229,8 +229,8 @@ export async function createClaudeCliTransport({
                 ? new CliBackendWorktreeRefusalError("inactive-run").message
                 : error instanceof CliBackendWorktreeRefusalError
                   ? error.message
-                  : "Aurotrone could not complete this native worktree request. Use Aurotrone’s managed worktree action to inspect the retained worktree."
-              : "Aurotrone could not handle this Claude control request.",
+                  : "Max could not complete this native worktree request. Use Max’s managed worktree action to inspect the retained worktree."
+              : "Max could not handle this Claude control request.",
         };
       }
       if (!closed && !afterReply) {

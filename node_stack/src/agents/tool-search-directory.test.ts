@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { filterLocalModelLeanTools } from "./local-model-lean.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
@@ -78,7 +78,7 @@ describe("run-granted tools in the Tool Search directory", () => {
 describe("lean Tool Search directory", () => {
   it("keeps filtered tools out of the names-only directory without growing it", () => {
     const tools = localCatalog();
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { experimental: { localModelLean: true } } },
       tools: { toolSearch: { mode: "tools" } },
     };
@@ -129,7 +129,7 @@ describe("Tool Search directory omission count", () => {
     ]);
   });
 
-  it("counts only genuinely truncated Aurotrone rows", () => {
+  it("counts only genuinely truncated Max rows", () => {
     const tools = Array.from({ length: 40 }, (_, index) =>
       createStubTool(`local_directory_${String(index).padStart(2, "0")}`),
     );
@@ -165,12 +165,12 @@ describe("usage-ranked Tool Search directory", () => {
       const at = 20 * 24 * 60 * 60 * 1_000;
       const history = tools
         .filter((tool) => tool.name.startsWith("ranked_"))
-        .map((tool) => `aurotrone:core:${tool.name}`);
+        .map((tool) => `max:core:${tool.name}`);
       const usageRanking: ToolUsageRankingSnapshot = {
         version: 1,
         at,
         orderedToolIds: history.toReversed(),
-        newcomers: { "aurotrone:core:zz_new": at, "aurotrone:core:zz_old": 0 },
+        newcomers: { "max:core:zz_new": at, "max:core:zz_old": 0 },
       };
       const baseline = buildToolSchemaDirectoryPrompt(ctx, options);
       expect(

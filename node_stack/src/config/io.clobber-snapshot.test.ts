@@ -12,8 +12,8 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const limit = 32;
 const timestamp = (index: number) => `2026-05-03T00:00:${String(index).padStart(2, "0")}.000Z`;
 function fixture() {
-  const dir = roots.make("aurotrone-config-clobber-");
-  const configPath = path.join(dir, "aurotrone.json");
+  const dir = roots.make("max-config-clobber-");
+  const configPath = path.join(dir, "max.json");
   fs.writeFileSync(configPath, "{}\n");
   const warn = vi.fn();
   const params = (index: number, observedAt = timestamp(0)) => ({
@@ -23,7 +23,7 @@ function fixture() {
     observedAt,
   });
   const files = () =>
-    fs.readdirSync(dir).filter((name) => name.startsWith("aurotrone.json.clobbered."));
+    fs.readdirSync(dir).filter((name) => name.startsWith("max.json.clobbered."));
   const contents = () => files().map((name) => fs.readFileSync(path.join(dir, name), "utf8"));
   return { dir, warn, params, files, contents };
 }

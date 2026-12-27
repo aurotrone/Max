@@ -18,7 +18,7 @@ import {
   ListResourceTemplatesResultSchema,
   ListToolsResultSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { z } from "zod";
 
 export class McpSdkCompatibilityError extends Error {
@@ -56,7 +56,7 @@ function losslessWireResultSchema<T>(
   return {
     "~standard": {
       version: 1 as const,
-      vendor: "aurotrone",
+      vendor: "max",
       validate(wire: unknown) {
         const parsed = schema.safeParse(wire);
         if (!parsed.success) {

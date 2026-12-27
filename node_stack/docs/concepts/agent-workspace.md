@@ -10,15 +10,15 @@ sidebarTitle: "Agent workspace"
 The workspace is the agent's home: the working directory used for file tools
 and workspace context. Keep it private and treat it as memory.
 
-This is separate from `~/.aurotrone/`, which stores config, credentials, and sessions.
+This is separate from `~/.max/`, which stores config, credentials, and sessions.
 
 <Warning>
 The workspace is the **default cwd**, not a hard sandbox. Tools resolve relative paths against the workspace, but absolute paths can still reach elsewhere on the host unless sandboxing is enabled. If you need isolation, use [`agents.defaults.sandbox`](/gateway/sandboxing) (and/or per-agent sandbox config).
 
-When sandboxing is enabled and `workspaceAccess` is not `"rw"`, tools operate inside a sandbox workspace under `~/.aurotrone/sandboxes`, not your host workspace.
+When sandboxing is enabled and `workspaceAccess` is not `"rw"`, tools operate inside a sandbox workspace under `~/.max/sandboxes`, not your host workspace.
 </Warning>
 
-On the host, workspace-contained Aurotrone file tools also allow registered Git
+On the host, workspace-contained Max file tools also allow registered Git
 linked worktrees of the workspace's repository. Each write checks the current
 registration and resolves filesystem aliases; a copied `.git` file alone grants
 no access. Other repositories and Git metadata remain outside this scope.
@@ -26,30 +26,30 @@ Container sandbox mounts keep their own boundaries.
 
 ## Default location
 
-- Default: `~/.aurotrone/workspace`
-- If `AUROTRONE_PROFILE` is set and not `"default"`, the default becomes `~/.aurotrone-<profile>/workspace`.
-- `AUROTRONE_WORKSPACE_DIR` overrides both of the above when set.
-- A non-default `AUROTRONE_STATE_DIR` keeps the default workspace at `<state-dir>/workspace`, including scheduled maintenance and the initial `main` agent entry.
+- Default: `~/.max/workspace`
+- If `MAX_PROFILE` is set and not `"default"`, the default becomes `~/.max-<profile>/workspace`.
+- `MAX_WORKSPACE_DIR` overrides both of the above when set.
+- A non-default `MAX_STATE_DIR` keeps the default workspace at `<state-dir>/workspace`, including scheduled maintenance and the initial `main` agent entry.
 - A sole configured agent inherits the default workspace unless its entry sets `workspace`.
 - In an explicit multi-agent roster, entries without `workspace` use `<agents.defaults.workspace>/<agentId>` when that root is configured, or `<state-dir>/workspace-<agentId>` otherwise. Naming a shared root does not assign it to an agent.
 
-Override in `~/.aurotrone/aurotrone.json`:
+Override in `~/.max/Max.json`:
 
 ```json5
 {
   agents: {
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
     },
   },
 }
 ```
 
-Per-agent override: `agents.entries.*.workspace`. To keep `main` at an existing shared root in a multi-agent roster, pin `agents.entries.main.workspace` to that root explicitly; changing `agents.defaults.workspace` alone sets the base for unpinned entries. For an unpinned system agent in an explicit roster, `aurotrone doctor --fix` copies its files into one workspace and pins it ([Agent roster migration](/gateway/doctor/config-migrations#agent-roster-migration)).
+Per-agent override: `agents.entries.*.workspace`. To keep `main` at an existing shared root in a multi-agent roster, pin `agents.entries.main.workspace` to that root explicitly; changing `agents.defaults.workspace` alone sets the base for unpinned entries. For an unpinned system agent in an explicit roster, `max doctor --fix` copies its files into one workspace and pins it ([Agent roster migration](/gateway/doctor/config-migrations#agent-roster-migration)).
 
 Run workspace selection rejects an explicitly supplied blank or invalid agent ID. Omit the selector to use configured ownership, or supply the intended agent ID.
 
-`aurotrone onboard`, `aurotrone configure`, or `aurotrone setup` create the workspace and seed the bootstrap files if they are missing.
+`max onboard`, `max configure`, or `max setup` create the workspace and seed the bootstrap files if they are missing.
 
 Already-provisioned workspaces can continue if packaged templates are unavailable.
 Creating missing files still requires a working template installation.
@@ -73,21 +73,21 @@ previously used `0660` for shared reports. Review excerpts before sharing them.
 
 ## Extra workspace folders
 
-Older installs may have created `~/aurotrone`. Each agent uses one resolved workspace; keeping extra directories does not merge their persona or memory files into the active workspace.
+Older installs may have created `~/max`. Each agent uses one resolved workspace; keeping extra directories does not merge their persona or memory files into the active workspace.
 
 <Note>
-Keep each agent's workspace path explicit when retaining older directories. Before switching back to an older workspace, stop the Gateway, configure the intended path, run [`aurotrone doctor --fix`](/cli/doctor) to migrate retired setup state, and restart. Doctor also discovers legacy setup files in a still-configured `agents.defaults.workspace` root even when no agent currently uses that root directly. Archive unused folders only after verifying which files you want to retain.
+Keep each agent's workspace path explicit when retaining older directories. Before switching back to an older workspace, stop the Gateway, configure the intended path, run [`max doctor --fix`](/cli/doctor) to migrate retired setup state, and restart. Doctor also discovers legacy setup files in a still-configured `agents.defaults.workspace` root even when no agent currently uses that root directly. Archive unused folders only after verifying which files you want to retain.
 </Note>
 
 ## Workspace file map
 
 Use **Settings → Agents → Files** in the Control UI to edit these files. **Preview** shows the current draft; **Edit** returns to the editor so you can continue typing, while **Close** returns to **Preview**.
 
-Standard files Aurotrone expects inside the workspace:
+Standard files Max expects inside the workspace:
 
 <AccordionGroup>
   <Accordion title="AGENTS.md - operating instructions">
-    Workspace rules and priorities, loaded at the start of each session. The selected memory plugin provides instructions for saving and recalling information. If you switch plugins, review any memory instructions left in your files. Aurotrone preserves your edits. [Native Codex](/plugins/codex-harness/workspace-bootstrap-files) reads project instructions directly from disk, so an older workspace can still supply its original file-saving directions. Template: [AGENTS.md](/reference/templates/AGENTS).
+    Workspace rules and priorities, loaded at the start of each session. The selected memory plugin provides instructions for saving and recalling information. If you switch plugins, review any memory instructions left in your files. Max preserves your edits. [Native Codex](/plugins/codex-harness/workspace-bootstrap-files) reads project instructions directly from disk, so an older workspace can still supply its original file-saving directions. Template: [AGENTS.md](/reference/templates/AGENTS).
   </Accordion>
   <Accordion title="SOUL.md - persona and tone">
     Persona, tone, and boundaries. Loaded every session. Guide: [SOUL.md personality guide](/concepts/soul).
@@ -98,7 +98,7 @@ Standard files Aurotrone expects inside the workspace:
   <Accordion title="IDENTITY.md - name, vibe, emoji">
     The agent's name, vibe, and emoji. Created/updated during the bootstrap ritual. Template: [IDENTITY.md](/reference/templates/IDENTITY).
 
-    Fields are parsed as `- Label: value` lines (labels are case-insensitive); empty fields and placeholder text such as `(pick something you like)` are ignored. For avatars, use a workspace-relative path like `avatars/aurotrone.png`, an `http(s)` URL, or a data URI. `Theme`, `Creature`, and `Vibe` all feed the same identity value when `aurotrone agents set-identity` reads this file, preferred in that order. The CLI writes identity to agent config; Gateway identity updates may write `Name`, `Theme`, `Emoji`, and `Avatar` back into this file. `Creature` and `Vibe` are read-only inputs.
+    Fields are parsed as `- Label: value` lines (labels are case-insensitive); empty fields and placeholder text such as `(pick something you like)` are ignored. For avatars, use a workspace-relative path like `avatars/max.png`, an `http(s)` URL, or a data URI. `Theme`, `Creature`, and `Vibe` all feed the same identity value when `max agents set-identity` reads this file, preferred in that order. The CLI writes identity to agent config; Gateway identity updates may write `Name`, `Theme`, `Emoji`, and `Avatar` back into this file. `Creature` and `Vibe` are read-only inputs.
 
   </Accordion>
   <Accordion title="AGENTS.md Tools section - local tool conventions">
@@ -122,36 +122,36 @@ Standard files Aurotrone expects inside the workspace:
 </AccordionGroup>
 
 <Note>
-If a required bootstrap file is missing, Aurotrone injects a "missing file" marker into the session and continues. Optional `USER.md` and `MEMORY.md` files are omitted when absent. Large bootstrap files are truncated when injected; adjust general limits with `agents.defaults.bootstrapMaxChars` (default: `20000`) and `agents.defaults.bootstrapTotalMaxChars` (default: `60000`). `USER.md` keeps its separate 4,000-character cap. `aurotrone setup` can recreate missing defaults without overwriting existing files.
+If a required bootstrap file is missing, Max injects a "missing file" marker into the session and continues. Optional `USER.md` and `MEMORY.md` files are omitted when absent. Large bootstrap files are truncated when injected; adjust general limits with `agents.defaults.bootstrapMaxChars` (default: `20000`) and `agents.defaults.bootstrapTotalMaxChars` (default: `60000`). `USER.md` keeps its separate 4,000-character cap. `max setup` can recreate missing defaults without overwriting existing files.
 </Note>
 
 The workspace document editor and `agents.files.set` accept up to 2 MiB of UTF-8 text per file, with `IDENTITY.md` keeping its 4 MiB identity-document bound. Larger saves are rejected before replacing the existing document. This byte limit is separate from prompt truncation settings and the identity form's avatar support.
 
 ## What is NOT in the workspace
 
-These live under `~/.aurotrone/` and should NOT be committed to the workspace repo:
+These live under `~/.max/` and should NOT be committed to the workspace repo:
 
-- `~/.aurotrone/aurotrone.json` (config)
-- `~/.aurotrone/state/aurotrone.sqlite` (shared workspace setup state and attestations)
-- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` (model auth profiles, routing state, standing intents, session rows, transcripts, memory index state, and other per-agent runtime durability)
-- `~/.aurotrone/agents/<agentId>/agent/codex-home/` (per-agent Codex runtime account, config, skills, plugins, and native thread state)
-- `~/.aurotrone/credentials/` (channel/provider state plus legacy OAuth import data)
-- `~/.aurotrone/agents/<agentId>/sessions/` (legacy migration sources and archive/support artifacts)
-- `~/.aurotrone/skills/` (managed skills)
+- `~/.max/Max.json` (config)
+- `~/.max/state/max.sqlite` (shared workspace setup state and attestations)
+- `~/.max/agents/<agentId>/agent/max-agent.sqlite` (model auth profiles, routing state, standing intents, session rows, transcripts, memory index state, and other per-agent runtime durability)
+- `~/.max/agents/<agentId>/agent/codex-home/` (per-agent Codex runtime account, config, skills, plugins, and native thread state)
+- `~/.max/credentials/` (channel/provider state plus legacy OAuth import data)
+- `~/.max/agents/<agentId>/sessions/` (legacy migration sources and archive/support artifacts)
+- `~/.max/skills/` (managed skills)
 
 If you need to migrate sessions or config, copy them separately and keep them out of version control.
 
-Older Aurotrone releases wrote `aurotrone-workspace-state.json` and `.attested`
+Older Max releases wrote `max-workspace-state.json` and `.attested`
 workspace sidecars. Current
 runtime uses only the shared SQLite database for that state. If Doctor reports
-one of these files, run `aurotrone doctor --fix`; Doctor imports valid legacy
+one of these files, run `max doctor --fix`; Doctor imports valid legacy
 state and deletes a source only after verifying the database rows. Empty reserved
 hashed files under `workspace-attestations/` are discarded because they contain
 no importable state; other unreadable sources stay in place and Doctor names
 their paths.
 
-The pre-July `.aurotrone/workspace-state.json` layout is outside the supported
-migration window. Upgrade through `2026.9.7` and run `aurotrone doctor --fix` there
+The pre-July `.max/workspace-state.json` layout is outside the supported
+migration window. Upgrade through `2026.9.7` and run `max doctor --fix` there
 before updating; current Doctor leaves that file untouched. See the
 [retention policy](/gateway/doctor/config-migrations#retention-policy).
 
@@ -174,7 +174,7 @@ Run these steps on the machine where the Gateway runs (that is where the workspa
     If git is installed, brand-new workspaces are initialized automatically. If this workspace is not already a repo, run:
 
     ```bash
-    cd ~/.aurotrone/workspace
+    cd ~/.max/workspace
     git init
     git add AGENTS.md SOUL.md IDENTITY.md USER.md memory/
     git commit -m "Add agent workspace"
@@ -198,7 +198,7 @@ Run these steps on the machine where the Gateway runs (that is where the workspa
       <Tab title="GitHub CLI (gh)">
         ```bash
         gh auth login
-        gh repo create aurotrone-workspace --private --source . --remote origin --push
+        gh repo create max-workspace --private --source . --remote origin --push
         ```
       </Tab>
       <Tab title="GitLab web UI">
@@ -232,10 +232,10 @@ Run these steps on the machine where the Gateway runs (that is where the workspa
 Even in a private repo, avoid storing secrets in the workspace:
 
 - API keys, OAuth tokens, passwords, or private credentials.
-- Anything under `~/.aurotrone/`.
+- Anything under `~/.max/`.
 - Raw dumps of chats or sensitive attachments.
 
-If you must store sensitive references, use placeholders and keep the real secret elsewhere (password manager, environment variables, or `~/.aurotrone/`).
+If you must store sensitive references, use placeholders and keep the real secret elsewhere (password manager, environment variables, or `~/.max/`).
 </Warning>
 
 Suggested `.gitignore` starter:
@@ -252,17 +252,17 @@ Suggested `.gitignore` starter:
 
 <Steps>
   <Step title="Clone the repo">
-    Clone the repo to the desired path (default `~/.aurotrone/workspace`).
+    Clone the repo to the desired path (default `~/.max/workspace`).
   </Step>
   <Step title="Update config">
-    Set `agents.entries.<agentId>.workspace` to the cloned path in `~/.aurotrone/aurotrone.json` for the agent that should use it. A sole agent without a per-agent override can use `agents.defaults.workspace` instead; in a multi-agent roster, that setting only changes the base directory for unpinned entries.
+    Set `agents.entries.<agentId>.workspace` to the cloned path in `~/.max/Max.json` for the agent that should use it. A sole agent without a per-agent override can use `agents.defaults.workspace` instead; in a multi-agent roster, that setting only changes the base directory for unpinned entries.
   </Step>
   <Step title="Verify the workspace">
-    Run `aurotrone agents list` and confirm that the intended agent points to the cloned path before starting the Gateway. Moving an existing workspace does not require rerunning onboarding.
+    Run `max agents list` and confirm that the intended agent points to the cloned path before starting the Gateway. Moving an existing workspace does not require rerunning onboarding.
   </Step>
   <Step title="Copy sessions (optional)">
-    If you need sessions, copy `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
-    from the old machine separately. Copy `~/.aurotrone/agents/<agentId>/sessions/`
+    If you need sessions, copy `~/.max/agents/<agentId>/agent/max-agent.sqlite`
+    from the old machine separately. Copy `~/.max/agents/<agentId>/sessions/`
     only when you also need legacy migration inputs or archive/support artifacts.
   </Step>
 </Steps>

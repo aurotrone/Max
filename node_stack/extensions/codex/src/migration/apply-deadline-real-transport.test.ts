@@ -1,4 +1,4 @@
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "../app-server/client.js";
 import { createRequestClientHarness } from "../app-server/test-support.js";
@@ -6,7 +6,7 @@ import { createRequestClientHarness } from "../app-server/test-support.js";
 const callCount = vi.hoisted(() => ({ count: 0 }));
 
 // mock-isolation: advance fake timers so the polling loop makes monotonic-clock progress
-vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
+vi.mock("max/plugin-sdk/runtime-env", () => ({
   sleep: (ms: number) => vi.advanceTimersByTimeAsync(ms),
 }));
 // mock-isolation: retain real request owner; replace only the shared-client acquisition boundary
@@ -48,7 +48,7 @@ vi.mock("../app-server/auth-profile.js", () => ({
   resolveCodexAppServerAuthProfileIdForAgent: vi.fn(() => undefined),
 }));
 
-import type { MigrationPlan, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MigrationPlan, MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import { applyCodexMigrationPlan } from "./apply.js";
 
 afterEach(() => {
@@ -58,9 +58,9 @@ afterEach(() => {
 });
 
 it("keeps request allowances within the 30s discovery budget after a 120s rewind", async () => {
-  vi.stubEnv("AUROTRONE_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS", "30000");
+  vi.stubEnv("MAX_CODEX_MIGRATION_PLUGIN_LIST_TIMEOUT_MS", "30000");
   await using workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
+    rootDir: resolvePreferredMaxTmpDir(),
     prefix: "oc-codex-dl-",
   });
   callCount.count = 0;

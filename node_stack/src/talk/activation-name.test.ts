@@ -9,7 +9,7 @@ import {
 
 describe("realtime voice activation names", () => {
   it("normalizes and validates one- or two-word activation names", () => {
-    expect(normalizeSupportedRealtimeVoiceActivationName("  Aurotrone  ")).toBe("aurotrone");
+    expect(normalizeSupportedRealtimeVoiceActivationName("  Max  ")).toBe("max");
     expect(normalizeSupportedRealtimeVoiceActivationName("Open Auro")).toBe("open auro");
     expect(normalizeSupportedRealtimeVoiceActivationName("Auro Bot Helper")).toBeUndefined();
     expect(isSupportedRealtimeVoiceActivationName("Auro Bot")).toBe(true);
@@ -68,9 +68,9 @@ describe("realtime voice activation names", () => {
   });
 
   it("prefers longer activation names first", () => {
-    expect(sortRealtimeVoiceActivationNames(["auro", "auro bot", "aurotrone"])).toEqual([
+    expect(sortRealtimeVoiceActivationNames(["auro", "auro bot", "max"])).toEqual([
       "auro bot",
-      "aurotrone",
+      "max",
       "auro",
     ]);
     expect(matchRealtimeVoiceActivationName("Auro Bot, status", ["auro", "auro bot"])).toEqual({

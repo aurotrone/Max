@@ -3,7 +3,7 @@ import { getUpdateRun, recordUpdateRunDiagnostic } from "../infra/update-run-led
 
 const KEPT_PREFIX =
   "Update rollback kept newer changes made after the update instead of restoring them: ";
-const KEPT_SUFFIX = ". Run aurotrone doctor to review them.";
+const KEPT_SUFFIX = ". Run max doctor to review them.";
 
 export function formatKeptChanges(items: readonly string[]): string {
   return `${KEPT_PREFIX}${items.join("; ")}${KEPT_SUFFIX}`;

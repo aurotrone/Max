@@ -2,9 +2,9 @@ import {
   isGatewayProtocolResponseError,
   resolveSafeTimeoutDelayMs,
   type GatewayProtocolRequestOptions,
-} from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sleepWithAbort } from "@aurotrone/retry";
+} from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { sleepWithAbort } from "@max/retry";
 
 export async function requestTalkCatalog<T>(
   request: (options: GatewayProtocolRequestOptions) => Promise<T>,

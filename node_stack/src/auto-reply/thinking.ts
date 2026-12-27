@@ -1,17 +1,17 @@
 import {
   hasPersistentReasoningRoute,
   supportsNativeOpenAIResponsesEndpoint,
-} from "@aurotrone/ai/internal/openai-responses-payload-policy";
+} from "@max/ai/internal/openai-responses-payload-policy";
 import {
   listDeclaredModelThinkingLevels,
   listMappedModelThinkingLevels,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveModelSizeClass } from "../agents/model-profile-size.js";
 import type { PreparedCandidateModelProfile } from "../agents/model-profile.types.js";
 import { THINKING_COMPAT_FIELDS } from "../agents/model-thinking-compat.js";
@@ -248,7 +248,7 @@ function resolveModelThinkingProfile(
     resolvedModelProfile.context.wireModelId === candidate?.id &&
     resolvedModelProfile.context.modelSizeClass ===
       resolveModelSizeClass(resolvedModelProfile.context.runtime, candidate) &&
-    resolvedModelProfile.context.runtime === (runtime === "aurotrone" ? "embedded" : runtime) &&
+    resolvedModelProfile.context.runtime === (runtime === "max" ? "embedded" : runtime) &&
     prepared?.catalogCanonicalModelId === readStringValue(candidate?.params?.canonicalModelId)
       ? resolvedModelProfile.common?.behavior?.chat?.defaults?.reasoning?.level
       : undefined;
@@ -297,7 +297,7 @@ function resolveModelThinkingProfile(
         })
       : undefined);
   const mappedLevels =
-    !runtime || runtime === "auto" || runtime === "aurotrone"
+    !runtime || runtime === "auto" || runtime === "max"
       ? listMappedModelThinkingLevels(context).filter(
           (level) => level === "xhigh" || level === "max",
         )
@@ -390,7 +390,7 @@ export function resolveThinkingProfile(params: ThinkingProfileParams): ResolvedT
   const model = resolveThinkingCatalogEntry(params);
   const profile = resolveModelThinkingProfile(params, model);
   const runtime = normalizeOptionalLowercaseString(params.agentRuntime);
-  const hostUltra = runtime === "aurotrone" || runtime === "auto" || runtime === "claude-cli";
+  const hostUltra = runtime === "max" || runtime === "auto" || runtime === "claude-cli";
   const nativeUltra =
     runtime === "codex" && profile.levels.some(({ id }) => id !== "off" && id !== "ultra");
   if (hostUltra || nativeUltra) {
@@ -404,7 +404,7 @@ export function resolveThinkingProfile(params: ThinkingProfileParams): ResolvedT
     model.compat?.supportsReasoningEffort !== false &&
     (runtime === "codex"
       ? model.compat?.supportedReasoningEfforts?.includes("persistent")
-      : runtime === "aurotrone" &&
+      : runtime === "max" &&
         model.compat?.thinkingLevels?.includes("persistent") &&
         (hasPersistentReasoningRoute(model) ||
           supportsNativeOpenAIResponsesEndpoint({

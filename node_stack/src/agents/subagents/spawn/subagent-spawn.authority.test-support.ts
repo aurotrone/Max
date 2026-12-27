@@ -77,7 +77,7 @@ export function installSpawnAuthorityFixture() {
   const parentSessionKey = "agent:main:main";
   const parentRunId = "pending-spawn-parent";
   const groupId = "pending-spawn";
-  const env = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]);
+  const env = captureEnv(["MAX_STATE_DIR", "MAX_CONFIG_PATH"]);
   let stateDir = "";
   let pluginSnapshot: ReturnType<typeof plugins.captureActivePluginRegistrySnapshot>;
   let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
@@ -91,7 +91,7 @@ export function installSpawnAuthorityFixture() {
       lifecycleRevision: revision,
     });
   async function configure(cfg: ReturnType<typeof config.getRuntimeConfig>) {
-    await writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(cfg));
+    await writeFile(path.join(stateDir, "max.json"), JSON.stringify(cfg));
     config.clearRuntimeConfigSnapshot();
     await config.captureRuntimeConfigAsyncReader()();
   }
@@ -102,9 +102,9 @@ export function installSpawnAuthorityFixture() {
     }
     schedulerWork = observeSwarmSchedulerWork();
     pluginSnapshot = plugins.captureActivePluginRegistrySnapshot();
-    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "aurotrone-spawn-authority-")));
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "max-spawn-authority-")));
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
     await configure({
       logging: { audit: { enabled: false } },
       tools: {

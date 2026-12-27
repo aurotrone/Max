@@ -1,7 +1,7 @@
 import { appendFileSync } from "node:fs";
 import { StatementSync } from "node:sqlite";
 import { threadId, isMainThread } from "node:worker_threads";
-const output = process.env.AUROTRONE_COLD_ELIGIBILITY_COUNTS;
+const output = process.env.MAX_COLD_ELIGIBILITY_COUNTS;
 if (output) {
   Error.stackTraceLimit = 60;
   for (const method of ["all", "get", "iterate"]) {

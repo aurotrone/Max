@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -20,12 +20,12 @@ import { createReadyManagedServiceChild } from "./update-managed-service-handoff
 import type { ManagedHandoffLease } from "./update-managed-service-handoff-lease.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
-const resolvePreferredAurotroneTmpDirMock = vi.hoisted(() => vi.fn());
+const resolvePreferredMaxTmpDirMock = vi.hoisted(() => vi.fn());
 const spawnSyncMock = vi.hoisted(() => vi.fn());
 const forceKillChildProcessTreeMock = vi.hoisted(() => vi.fn());
 const tempDirs = createManagedHandoffTempDirTracker();
 const mockedHandoffLeaseCleanups = new Set<() => void>();
-const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `aurotrone-handoff-command-${process.pid}`);
+const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `max-handoff-command-${process.pid}`);
 const systemRoots = useAutoCleanupTempDirTracker(afterEach);
 
 function createReadyChild(_command: string, args: string[], readyDelayMs = 0) {
@@ -51,19 +51,19 @@ vi.mock("../daemon/systemd-scope.js", async (importOriginal) => ({
   findSystemdGatewayInstallation: vi.fn(async () => ({ kind: "none" })),
 }));
 
-vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
+vi.mock("./tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: resolvePreferredMaxTmpDirMock,
 }));
 
 beforeEach(async () => {
   vi.stubEnv("TSX_DISABLE_CACHE", "1");
   vi.mocked(findSystemdGatewayInstallation).mockResolvedValue({ kind: "none" });
   const coordinatorDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-handoff-coordinator-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-handoff-coordinator-")),
   );
   tempDirs.add(coordinatorDir);
-  resolvePreferredAurotroneTmpDirMock.mockReturnValue(coordinatorDir);
+  resolvePreferredMaxTmpDirMock.mockReturnValue(coordinatorDir);
   forceKillChildProcessTreeMock.mockReset();
   spawnMock.mockReset();
   spawnSyncMock
@@ -125,7 +125,7 @@ async function startHandoffAndReadCommand(params: {
     ...(params.reapplyLocalOverrides ? { reapplyLocalOverrides: true } : {}),
     parentPid: process.pid,
     execPath: `/usr/local/bin/${params.runtime ?? "node"}`,
-    argv1: params.argv1 ?? "/opt/aurotrone/aurotrone.mjs",
+    argv1: params.argv1 ?? "/opt/max/Max.mjs",
     meta: {},
     ...(params.devTarget ? { devTarget: params.devTarget } : {}),
     ...(params.env ? { env: params.env } : {}),
@@ -169,12 +169,12 @@ async function startHandoffAndReadCommand(params: {
 
 describe("managed service update handoff command", () => {
   it("pins update, recovery, and triage before the detached helper starts", async () => {
-    const root = await fs.realpath(systemRoots.make("aurotrone-handoff-launcher-"));
+    const root = await fs.realpath(systemRoots.make("max-handoff-launcher-"));
     const releaseA = path.join(root, "release-a");
     const releaseB = path.join(root, "release-b");
     for (const release of [releaseA, releaseB]) {
       await fs.mkdir(release);
-      await fs.writeFile(path.join(release, "aurotrone.mjs"), "export {};\n");
+      await fs.writeFile(path.join(release, "max.mjs"), "export {};\n");
     }
     const current = path.join(root, "current");
     await fs.symlink(releaseA, current, "junction");
@@ -185,18 +185,18 @@ describe("managed service update handoff command", () => {
     });
 
     const prepared = await startHandoffAndReadCommand({
-      argv1: path.join(current, "aurotrone.mjs"),
+      argv1: path.join(current, "max.mjs"),
       channel: "beta",
     });
     expect(prepared.triageCommandArgv.slice(-3)).toEqual(["triage", "--json", "--non-interactive"]);
-    expect(prepared.triageContextCommand).toContain("aurotrone triage --run --update-result");
+    expect(prepared.triageContextCommand).toContain("max triage --run --update-result");
     for (const argv of [
       prepared.commandArgv,
       prepared.recoveryCommandArgv,
       prepared.triageCommandArgv,
     ]) {
       expect(await fs.realpath(expectDefined(argv?.[1], "prepared handoff entry"))).toBe(
-        path.join(releaseA, "aurotrone.mjs"),
+        path.join(releaseA, "max.mjs"),
       );
     }
   });
@@ -209,8 +209,8 @@ describe("managed service update handoff command", () => {
   ])(
     "admits writable=$writable system updates and joins helper settlement (code=$code, signal=$signal, receipt=$receipt)",
     async ({ writable, signal, code, receipt }) => {
-      const root = systemRoots.make("aurotrone-system-update-");
-      const unitName = "aurotrone-custom.service";
+      const root = systemRoots.make("max-system-update-");
+      const unitName = "max-custom.service";
       vi.mocked(findSystemdGatewayInstallation).mockResolvedValue({
         kind: "system",
         system: {
@@ -244,9 +244,9 @@ describe("managed service update handoff command", () => {
         root,
         restartDrainTimeoutMs: 300_000,
         supervisor: "systemd",
-        env: { ...process.env, AUROTRONE_STATE_DIR: root },
+        env: { ...process.env, MAX_STATE_DIR: root },
         execPath: process.execPath,
-        argv1: path.join(root, "aurotrone.mjs"),
+        argv1: path.join(root, "max.mjs"),
         meta: {},
       });
       if (!writable) {
@@ -316,7 +316,7 @@ describe("managed service update handoff command", () => {
           restartDrainTimeoutMs: phase === "park" ? budgetMs - 30_000 : 300_000,
           parentPid: process.pid,
           execPath: "/usr/local/bin/node",
-          argv1: "/opt/aurotrone/aurotrone.mjs",
+          argv1: "/opt/max/Max.mjs",
           meta: {},
         }).then(
           (value) => ({ kind: "ready" as const, value }),
@@ -388,7 +388,7 @@ describe("managed service update handoff command", () => {
   ])(
     "stages automatic triage in a stop-linked scope using $runtime",
     async ({ runtime, runtimeArgs }) => {
-      const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-triage-command-"));
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-triage-command-"));
       tempDirs.add(root);
       const executable = path.join(root, runtime);
       await fs.writeFile(path.join(root, "systemd-run"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
@@ -400,7 +400,7 @@ describe("managed service update handoff command", () => {
         supervisor: "systemd",
         env: {
           PATH: root,
-          AUROTRONE_STATE_DIR: root,
+          MAX_STATE_DIR: root,
         },
         handoffId: "triage-fixture",
         execPath: executable,
@@ -420,7 +420,7 @@ describe("managed service update handoff command", () => {
       const [, args] = spawnMock.mock.calls[0] as [string, string[]];
       tempDirs.add(path.dirname(started.logPath));
       const { paramsPath } = readManagedHandoffArtifacts(args);
-      expect(args).toContain("--property=PartOf=aurotrone-gateway.service");
+      expect(args).toContain("--property=PartOf=max-gateway.service");
       const staged = JSON.parse(await fs.readFile(paramsPath, "utf8"));
       expect(args.slice(args.indexOf(executable) + 1, -2)).toEqual(runtimeArgs);
       expect(staged.runtimeArgs).toEqual(runtimeArgs);
@@ -581,7 +581,7 @@ describe("managed service update handoff command", () => {
       expect(result.commandArgv).toEqual([
         `/usr/local/bin/${runtime}`,
         ...(runtime === "bun" ? ["--no-install"] : []),
-        "/opt/aurotrone/aurotrone.mjs",
+        "/opt/max/Max.mjs",
         "update",
         "--yes",
         "--json",
@@ -607,7 +607,7 @@ describe("managed service update handoff command", () => {
       runId: "970895bf-61e5-48e6-b0f6-468ce6f8e33a",
       devTarget: { mode: "detached", ref: sha, cursor },
     });
-    expect(spawnEnv?.AUROTRONE_UPDATE_DEV_TARGET_REF).toBe(sha);
+    expect(spawnEnv?.MAX_UPDATE_DEV_TARGET_REF).toBe(sha);
     expect((await readControlPlaneUpdateSentinelMeta(spawnEnv))?.historicalDev).toEqual({
       sha,
       cursor,
@@ -621,7 +621,7 @@ describe("managed service update handoff command", () => {
       channel: "beta",
       env: {
         KEEP: "value",
-        AUROTRONE_UPDATE_DEV_TARGET_REF: "stale-ref",
+        MAX_UPDATE_DEV_TARGET_REF: "stale-ref",
       },
       devTarget: {
         mode: "tracked",
@@ -631,10 +631,10 @@ describe("managed service update handoff command", () => {
     });
 
     expect(result.spawnEnv?.KEEP).toBe("value");
-    expect(result.spawnEnv?.AUROTRONE_UPDATE_RUN_ID).toBe(runId);
+    expect(result.spawnEnv?.MAX_UPDATE_RUN_ID).toBe(runId);
     expect(
       withEnv(
-        { AUROTRONE_UPDATE_DEV_TARGET_REF: result.spawnEnv?.AUROTRONE_UPDATE_DEV_TARGET_REF },
+        { MAX_UPDATE_DEV_TARGET_REF: result.spawnEnv?.MAX_UPDATE_DEV_TARGET_REF },
         readDevUpdateTarget,
       ),
     ).toEqual({

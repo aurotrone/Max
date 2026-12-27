@@ -9,9 +9,9 @@ import {
 import type { OutboundPayloadPlan } from "../../infra/outbound/reply-payload-parts.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { executeMaxStateWorker } from "../../state/max-state-worker-store.js";
 import {
   attachManagedOutgoingMediaToMessage,
   removeManagedOutgoingMediaBlocks,
@@ -73,13 +73,13 @@ export async function finalizeAgentRunMedia(
     releasePlacement?.();
   };
   try {
-    const state = captureAurotroneStateWorkerContext();
+    const state = captureMaxStateWorkerContext();
     const placement = await prepareSessionPlacementRead(
       state.admission.databasePath,
       reply.sessionId,
       async () => {
         const publish = capturePlacementReplicaRead(state.admission.identity);
-        const records = await executeAurotroneStateWorker(state, {
+        const records = await executeMaxStateWorker(state, {
           type: "workerPlacements.read",
           input: { sessionIds: [reply.sessionId] },
         });
@@ -123,7 +123,7 @@ export async function finalizeAgentRunMedia(
           entry: selected.entry,
           matches: (_before, after) => authority.matches(after, initialPlacement),
         });
-        releaseSource = registerAurotroneAgentDatabaseAsyncResource({
+        releaseSource = registerMaxAgentDatabaseAsyncResource({
           agentId: source.agentId,
           path: source.path,
           revoke: () => {

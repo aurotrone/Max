@@ -1,5 +1,5 @@
 ---
-summary: "What Aurotrone core prepares and owns before a harness runs an attempt, and the contracts a harness can declare to take some of it back"
+summary: "What Max core prepares and owns before a harness runs an attempt, and the contracts a harness can declare to take some of it back"
 read_when:
   - You need to know which attempt inputs core prepares for a harness
   - You are declaring native tool-policy, auth bootstrap, or session ownership
@@ -8,16 +8,16 @@ title: "Agent harness core ownership"
 sidebarTitle: "Core ownership"
 ---
 
-What Aurotrone prepares before it calls `runAttempt`, and the narrow contracts a harness declares to own tool policy, auth bootstrap, a bound native session, or its own request transport. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
+What Max prepares before it calls `runAttempt`, and the narrow contracts a harness declares to own tool policy, auth bootstrap, a bound native session, or its own request transport. Part of the [Agent harness plugins](/plugins/sdk-agent-harness) reference.
 
 ## What core still owns
 
-For ordinary concrete-model turns, Aurotrone prepares these inputs before calling `runAttempt`:
+For ordinary concrete-model turns, Max prepares these inputs before calling `runAttempt`:
 
 - provider and model, including discovery and concrete request parameters
 - runtime auth state, unless the harness declares that it owns auth bootstrap
 - thinking level and context budget
-- the Aurotrone transcript/session file
+- the Max transcript/session file
 - workspace, sandbox, and tool policy
 - channel reply callbacks and streaming callbacks
 - model fallback and live model switching policy
@@ -26,9 +26,9 @@ A harness runs a prepared attempt. It does not pick providers, replace channel d
 
 ### Tool surface
 
-`await params.hostCapabilities.createToolSurfaceAsync(options)` builds the Aurotrone tools with fresh exec policy. Ordinary exec-approval read errors use conservative deny defaults. Migration errors or loss of host authority reject construction. The host applies publication availability itself, and plugin-supplied options cannot replace it.
+`await params.hostCapabilities.createToolSurfaceAsync(options)` builds the Max tools with fresh exec policy. Ordinary exec-approval read errors use conservative deny defaults. Migration errors or loss of host authority reject construction. The host applies publication availability itself, and plugin-supplied options cannot replace it.
 
-`params.hostCapabilities.openToolLoopback(options)` serves the turn's Aurotrone tools to an MCP-capable native agent:
+`params.hostCapabilities.openToolLoopback(options)` serves the turn's Max tools to an MCP-capable native agent:
 
 | Result field      | Contains                                                                                                                        | Use it for                                                                    |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -53,7 +53,7 @@ Attempts and V2 side questions can receive `params.preparedWebSearchPolicy` with
 
 ### Current input files for local execution
 
-After a harness confirms unsandboxed execution on the Gateway host, it can call `hostCapabilities.prepareInputAttachments({ placement: "local-host", maxChars, assertCurrent, signal })`. The host returns an execution-only note with verified readable document paths. Append it to the native input without rewriting Aurotrone's original prompt, transcript, or media references. For steering, pass the current `turn: { media, userTurnTranscriptRecorder }`.
+After a harness confirms unsandboxed execution on the Gateway host, it can call `hostCapabilities.prepareInputAttachments({ placement: "local-host", maxChars, assertCurrent, signal })`. The host returns an execution-only note with verified readable document paths. Append it to the native input without rewriting Max's original prompt, transcript, or media references. For steering, pass the current `turn: { media, userTurnTranscriptRecorder }`.
 
 - If the complete note does not fit `maxChars`, the host omits it and keeps the inline attachment context.
 - Older hosts omit this method. Keep ordinary inline attachment context when it is absent.
@@ -62,7 +62,7 @@ After a harness confirms unsandboxed execution on the Gateway host, it can call 
 
 ### Workspace files on the harness host
 
-A trusted host plugin can serve `agents.files.list/get/set` and the `agents.update` identity form from a provisioned remote workspace. Use `AgentWorkspaceAccess` from `aurotrone/plugin-sdk/agent-workspace-runtime`, which takes the `stat`, `readFile`, and `writeFile` methods of an existing `SandboxFsBridge`.
+A trusted host plugin can serve `agents.files.list/get/set` and the `agents.update` identity form from a provisioned remote workspace. Use `AgentWorkspaceAccess` from `max/plugin-sdk/agent-workspace-runtime`, which takes the `stat`, `readFile`, and `writeFile` methods of an existing `SandboxFsBridge`.
 
 | Host lifecycle      | Action                                                                                    |
 | ------------------- | ----------------------------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ This binding covers remote documents and bootstrap. It does not move the agent l
 
 ### Input attachments for a remote workspace
 
-A trusted Gateway plugin can supply `prepareTurnAttachments` on its `AgentWorkspaceAccess` binding. Before a harness attempt or Codex steering, core calls `prepareAgentWorkspaceAttachments` from `aurotrone/plugin-sdk/agent-workspace-runtime` and appends the returned Harness-path note to execution input only. Original media references and transcript text stay on Gateway.
+A trusted Gateway plugin can supply `prepareTurnAttachments` on its `AgentWorkspaceAccess` binding. Before a harness attempt or Codex steering, core calls `prepareAgentWorkspaceAttachments` from `max/plugin-sdk/agent-workspace-runtime` and appends the returned Harness-path note to execution input only. Original media references and transcript text stay on Gateway.
 
 `createWorkspaceAttachmentPreparer` implements the callback over a filesystem bridge with `createFileExclusive`. It reads only Gateway's media store, does not replace existing Harness copies, and keeps the 50 MiB staging allowance and higher configured limits. Supply `createBridge(assertCurrent, signal)` over your backend, and check that authority and signal before each transport command.
 
@@ -104,7 +104,7 @@ A harness that launches an unsandboxed local application declares `executionEnvi
 
 | Declaration                              | Meaning                                                                                                                                                                                                                                                                                                                        | If omitted                                                                                                                            |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `conversationToolPolicySupport: "exact"` | `runAttempt` enforces every explicit Aurotrone tool-policy layer across native, built-in, and Aurotrone tools, requester, configured, and plugin bundle MCP servers, apps, delegation, and resumed threads. Core passes `params.pluginHarnessToolPolicyRestricted` when the native surface must be isolated.                     | Explicitly restricted turns are visibly rejected before the harness runs. Omit it when any native capability can bypass those layers. |
+| `conversationToolPolicySupport: "exact"` | `runAttempt` enforces every explicit Max tool-policy layer across native, built-in, and Max tools, requester, configured, and plugin bundle MCP servers, apps, delegation, and resumed threads. Core passes `params.pluginHarnessToolPolicyRestricted` when the native surface must be isolated.                     | Explicitly restricted turns are visibly rejected before the harness runs. Omit it when any native capability can bypass those layers. |
 | `conversationToolPolicyNativeTools`      | Standard tool names that the native surface exposes together. A name missing from the effective tool or provider profile (including agent overrides and `alsoAllow`) sets the restriction flag. Codex declares shell and filesystem tools, so `messaging` and `minimal` disable native code mode; `coding` and `full` keep it. | Existing profile handling applies.                                                                                                    |
 | `conversationToolPolicySafeDenyTools`    | Standard tool names whose denial does not require isolating the native surface. Core passes matches in `params.pluginHarnessToolPolicySafeDeniedTools`; the harness must disable native equivalents.                                                                                                                           | Every explicit restriction isolates the native surface.                                                                               |
 
@@ -112,7 +112,7 @@ These declarations never relax allowlists, denylists, sandbox policy, or runtime
 
 When a restricted turn is rejected, switch the session to the embedded runtime or upgrade the harness. Core also rejects channel `/btw` side questions with a restrictive direct policy. Other `/btw` forks run only the read-only tools that the chat's policy allows.
 
-To resolve hosted `web_search` availability yourself, await `resolveWebSearchToolPolicyAsync(...)` from `aurotrone/plugin-sdk/agent-harness`. The synchronous `resolveWebSearchToolPolicy` reads only prepared facts and can throw `Session capability metadata requires worker preparation`.
+To resolve hosted `web_search` availability yourself, await `resolveWebSearchToolPolicyAsync(...)` from `max/plugin-sdk/agent-harness`. The synchronous `resolveWebSearchToolPolicy` reads only prepared facts and can throw `Session capability metadata requires worker preparation`.
 
 ### User-facing refusals
 
@@ -122,11 +122,11 @@ To resolve hosted `web_search` availability yourself, await `resolveWebSearchToo
 
 By default, core resolves provider credentials before it calls a harness. A trusted harness that authenticates through its own native runtime can set `authBootstrap: "harness"` on its static `AgentHarness` registration. Core then delegates bootstrap instead of rejecting a route because generic credentials are absent. Prepared route and explicit profile requirements still apply.
 
-Core still forwards a compatible, explicitly selected or ordered Aurotrone auth profile and its scoped store. The harness must resolve that profile or its native credentials before model requests, keep secrets scoped to the attempt, and report actionable authentication failures. Do not set this on a harness that only sometimes owns authentication.
+Core still forwards a compatible, explicitly selected or ordered Max auth profile and its scoped store. The harness must resolve that profile or its native credentials before model requests, keep secrets scoped to the attempt, and report actionable authentication failures. Do not set this on a harness that only sometimes owns authentication.
 
 ### Native setup verification
 
-For profileless Models activation, a harness with `authBootstrap: "harness"` can implement `verifySetup(ctx): Promise<void>`. The context has `config`, `provider`, `modelId`, `workspaceDir`, `signal`, and `assertCurrent()`. Import its type from `aurotrone/plugin-sdk/agent-harness`.
+For profileless Models activation, a harness with `authBootstrap: "harness"` can implement `verifySetup(ctx): Promise<void>`. The context has `config`, `provider`, `modelId`, `workspaceDir`, `signal`, and `assertCurrent()`. Import its type from `max/plugin-sdk/agent-harness`.
 
 Confirm live access to the selected model without running a turn; a cached or bundled catalog is not enough. Recheck `assertCurrent()` before native I/O and after awaits, and close connections in `finally`. Credential-backed routes and harnesses without the hook use the normal inference probe.
 
@@ -198,12 +198,12 @@ Call `prepareAgentRunTerminalReply({ rawText })` once per terminal reply. It ret
 
 ### Prompt and session helpers
 
-All are exported from `aurotrone/plugin-sdk/agent-harness-runtime` unless noted.
+All are exported from `max/plugin-sdk/agent-harness-runtime` unless noted.
 
 | Helper                                                                 | Use                                                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `buildHarnessVisibleReplyGuidance`                                     | Model-visible reply policy. Pass the delivery mode, message-tool availability, and resolved `requireExplicitMessageTarget` for each turn. Use its `buildUiPresentationPrompt` for stable UI guidance in a separate static prompt.                               |
-| `resolveSessionModelRef` (`aurotrone/plugin-sdk/model-session-runtime`) | Current model selection for auxiliary session control calls.                                                                                                                                                                                                    |
+| `resolveSessionModelRef` (`max/plugin-sdk/model-session-runtime`) | Current model selection for auxiliary session control calls.                                                                                                                                                                                                    |
 | `prepareAgentRuntimeAuth`                                              | Auth route and ordered credential attempts. When the model has no concrete transport, pass the published catalog's routes as `observedRoutes`. Keep the selected attempt's profile, API, and fallback restrictions so control calls use the same billing route. |
 | `hasGatewayToolRoutingContext()`                                       | Whether the caller or process owns Gateway routing. It does not check credentials or availability, and local embedded RPC contexts do not count.                                                                                                                |
 
@@ -214,16 +214,16 @@ All are exported from `aurotrone/plugin-sdk/agent-harness-runtime` unless noted.
 - `runtimePolicy.compatibleIds` lists the runtime ids the provider declares compatible with that route. An absent policy is not permission to assume support.
 - `requestTransportOverrides: "none"` means there is no authored request override to reproduce. `"present"` means authored headers, auth transport, proxy, TLS, local-service, private-network behavior, or request parameters exist. The values are not exposed.
 
-Harnesses with declarative rules can publish `routeSupport` during registration, including current executable or connection availability. `resolveAgentHarnessRouteRejection` from `aurotrone/plugin-sdk/agent-harness-registration` applies the same rules inside `supports(ctx)`.
+Harnesses with declarative rules can publish `routeSupport` during registration, including current executable or connection availability. `resolveAgentHarnessRouteRejection` from `max/plugin-sdk/agent-harness-registration` applies the same rules inside `supports(ctx)`.
 
-Return `{ supported: false, reason }` when the harness cannot reproduce the prepared transport. Add `fallbackRuntime: "aurotrone"` only when the built-in runtime can reproduce the exact request without dropping authored behavior. Omit it for provider, route, or authentication failures that must block execution.
+Return `{ supported: false, reason }` when the harness cannot reproduce the prepared transport. Add `fallbackRuntime: "max"` only when the built-in runtime can reproduce the exact request without dropping authored behavior. Omit it for provider, route, or authentication failures that must block execution.
 
-When auth preparation yields several retry routes, one harness must support all of them. Otherwise implicit selection uses Aurotrone, and an explicit or persisted selection blocks unless the plugin declares that fallback.
+When auth preparation yields several retry routes, one harness must support all of them. Otherwise implicit selection uses Max, and an explicit or persisted selection blocks unless the plugin declares that fallback.
 
 ### Compact skill catalogs
 
-`compactCatalogForSkillRead` from `aurotrone/plugin-sdk/agent-harness-runtime` keeps skill descriptions by default. Pass `false` as the second argument to show only skill names and location notes, for example when the harness also offers `skills_search`.
+`compactCatalogForSkillRead` from `max/plugin-sdk/agent-harness-runtime` keeps skill descriptions by default. Pass `false` as the second argument to show only skill names and location notes, for example when the harness also offers `skills_search`.
 
 ### Per-turn temporal context
 
-`buildTemporalContextText` from `aurotrone/plugin-sdk/agent-harness-runtime` renders the local date and time zone, using `agents.defaults.userTimezone` or the host zone. Call it each turn after the final tool surface is known, and pass `sessionStatusAvailable: true` only when that surface includes `session_status`. Put the result in per-turn context, not in stable thread instructions.
+`buildTemporalContextText` from `max/plugin-sdk/agent-harness-runtime` renders the local date and time zone, using `agents.defaults.userTimezone` or the host zone. Call it each turn after the final tool surface is known, and pass `sessionStatusAvailable: true` only when that surface includes `session_status`. Put the result in per-turn context, not in stable thread instructions.

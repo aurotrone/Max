@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, test, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { agentListHandlers } from "./agents-list.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
@@ -15,7 +15,7 @@ const roster = vi.hoisted(() => ({
 
 // mock-isolation: Roster enrichment reads workspaces and model state; authorization remains real.
 vi.mock("../session-utils-store.js", () => ({
-  listAgentsForGateway: async (cfg: AurotroneConfig) => ({
+  listAgentsForGateway: async (cfg: MaxConfig) => ({
     ...roster,
     agents: roster.agents.map((agent) => {
       const mode = cfg.agents?.entries?.[agent.id]?.newSessionPermissionMode;
@@ -24,7 +24,7 @@ vi.mock("../session-utils-store.js", () => ({
   }),
 }));
 
-function roleConfig(agents: GatewayOperatorRoleDefinition["agents"]): AurotroneConfig {
+function roleConfig(agents: GatewayOperatorRoleDefinition["agents"]): MaxConfig {
   const reader: GatewayOperatorRoleDefinition = {
     sessions: { others: "none" },
     agents,
@@ -50,7 +50,7 @@ function readerClient(system = false): GatewayClient {
 }
 
 async function listAgents(
-  cfg: () => AurotroneConfig,
+  cfg: () => MaxConfig,
   expected: string[],
   client: GatewayClient,
   catalog: GatewayRequestContext["readPreparedGatewayModelCatalog"] = async () => ({ entries: [] }),

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-ELEVATION_IDENTITY="Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)"
+ELEVATION_IDENTITY="Developer ID Application: Max Foundation (FWJYW4S8P8)"
 
 select_identity() {
   local preferred available first identity_type
@@ -29,7 +29,7 @@ select_identity() {
 
 resolve_mac_signing_identity() {
   local IDENTITY="${SIGN_IDENTITY:-}"
-  if [[ "${AUROTRONE_MAC_SIGNING_VARIANT:-standard}" == "elevation-host" && -z "$IDENTITY" ]]; then
+  if [[ "${MAX_MAC_SIGNING_VARIANT:-standard}" == "elevation-host" && -z "$IDENTITY" ]]; then
     IDENTITY="$ELEVATION_IDENTITY"
   fi
   if [ -z "$IDENTITY" ]; then

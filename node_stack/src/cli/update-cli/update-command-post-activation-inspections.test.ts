@@ -10,7 +10,7 @@ import { runPostActivationInspections } from "./update-command-post-activation-i
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const doctorStep = (selectors: string[] | null, cwd = "/synthetic/candidate") => ({
-  name: "aurotrone doctor",
+  name: "max doctor",
   command: "doctor --fix",
   cwd,
   durationMs: 0,
@@ -62,7 +62,7 @@ it.each(["none", "info", "warning"] as const)(
     expect(observed.steps.at(-1)?.deferredInspectionCheckIds).toEqual([]);
     if (severity === "warning") {
       expect(observed.steps.at(-1)?.advisory?.message).toContain(
-        "aurotrone doctor --lint --all --severity-min info",
+        "max doctor --lint --all --severity-min info",
       );
     } else {
       expect(observed.steps.at(-1)?.warnings).toEqual([]);
@@ -114,7 +114,7 @@ process.exitCode = 13;
   expect(observed.status).toBe("ok");
   expect(observed.after?.version).toBe("2026.10.6");
   expect(observed.steps.at(-1)?.advisory?.message).toMatch(
-    /^Deferred Doctor inspections did not complete after restart \(.*ERR_MODULE_NOT_FOUND.*\)\. Run `aurotrone doctor --lint --all --severity-min info`/s,
+    /^Deferred Doctor inspections did not complete after restart \(.*ERR_MODULE_NOT_FOUND.*\)\. Run `max doctor --lint --all --severity-min info`/s,
   );
 });
 

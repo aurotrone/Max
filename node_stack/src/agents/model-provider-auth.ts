@@ -1,5 +1,5 @@
 import { hashRuntimeConfigValue } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getOrCreatePromise } from "../shared/lazy-promise.js";
 import { ensureAuthProfileStoreWithoutExternalProfilesAsync } from "./auth-profiles.js";
 import {
@@ -22,7 +22,7 @@ export type ProviderModelAuthChecker = ((
 };
 
 export function createProviderAuthChecker(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   workspaceDir?: string;
   agentDir?: string;
@@ -65,7 +65,7 @@ export function createProviderAuthChecker(params: {
     ref: ModelAuthAvailabilityRef,
   ): Promise<ModelAuthAvailabilityEvaluation> => {
     const key = normalizeProviderId(provider);
-    const cacheKey = `${key}\0${hashRuntimeConfigValue(ref as unknown as AurotroneConfig)}`;
+    const cacheKey = `${key}\0${hashRuntimeConfigValue(ref as unknown as MaxConfig)}`;
     return getOrCreatePromise(
       authCache,
       cacheKey,

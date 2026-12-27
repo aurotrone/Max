@@ -1,17 +1,17 @@
 import type { messagingApi } from "@line/bot-sdk";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   readErrorName,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
-import { chunkMarkdownText, type ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { OutboundMediaLoadOptions } from "max/plugin-sdk/outbound-media";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
+import { chunkMarkdownText, type ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { classifyTransientNetworkErrorCode } from "max/plugin-sdk/retry-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import type { FlexContainer } from "./flex-templates/types.js";
 import { chunkLineText, processLineMessage } from "./markdown-to-line.js";
 import { buildLineMediaMessage } from "./outbound-media.js";
@@ -90,7 +90,7 @@ export async function deliverLineAutoReply(params: {
   replyToken?: string | null;
   replyTokenUsed: boolean;
   accountId?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mediaAccess?: OutboundMediaLoadOptions["mediaAccess"];
   textLimit: number;
   onReplyError?: (err: unknown) => void;

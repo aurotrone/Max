@@ -1,6 +1,6 @@
 # Bundled skills
 
-Keep `skills/` for tasks people perform with an installed copy of Aurotrone.
+Keep `skills/` for tasks people perform with an installed copy of Max.
 Put plugin-specific instructions in the owning plugin. For contributor and
 maintainer workflows, follow [skill ownership](../.agents/skills/AGENTS.md).
 

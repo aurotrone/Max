@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   readSessionWorkerPlacementAsync,
   type SessionWorkerPlacementContext,
@@ -9,14 +9,14 @@ import { resolvePreparedSandboxRuntimeStatus } from "./sandbox/runtime-status.js
 import type { SandboxToolPolicy } from "./sandbox/types.js";
 
 export async function resolveSessionToolPreviewSandboxPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   sessionEntry:
     | Pick<SessionEntry, "sessionId" | "sandbox" | "sandboxMode" | "createdActor">
     | undefined;
   context?: SessionWorkerPlacementContext;
-  /** Effective agent runtime; Aurotrone (or unset) runs the native runner. */
+  /** Effective agent runtime; Max (or unset) runs the native runner. */
   agentRuntime?: string;
 }): Promise<SandboxToolPolicy | undefined> {
   const sandbox = resolvePreparedSandboxRuntimeStatus({
@@ -39,5 +39,5 @@ export async function resolveSessionToolPreviewSandboxPolicy(params: {
   }
   // Matches createPlacementSandbox({ nativeTools }): the Gateway owns a native
   // placement turn and offers the Gateway-local tool surface.
-  return !params.agentRuntime || params.agentRuntime === "aurotrone" ? {} : sandbox.toolPolicy;
+  return !params.agentRuntime || params.agentRuntime === "max" ? {} : sandbox.toolPolicy;
 }

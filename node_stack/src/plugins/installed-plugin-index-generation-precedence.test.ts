@@ -18,7 +18,7 @@ import {
 import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.js";
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
-const PACKAGE_NAME = "@aurotrone/discord";
+const PACKAGE_NAME = "@max/discord";
 const PLUGIN_ID = "discord";
 const managedPlugin = { packageName: PACKAGE_NAME, pluginId: PLUGIN_ID };
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
@@ -90,7 +90,7 @@ function setInstallTimestamp(packageDir: string, timestampMs: number): void {
 
 describe("managed npm generation-dir loader precedence", () => {
   it("matches the authoritative generation case-insensitively on Windows", async () => {
-    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("max-plugin-generation-precedence-");
     const newerPackageDir = writeManaged(stateDir, "3.0.0", "discord-newer-on-windows");
     const downgradedPackageDir = writeManaged(stateDir, "1.0.0");
     orderInstalls(downgradedPackageDir, newerPackageDir);
@@ -112,7 +112,7 @@ describe("managed npm generation-dir loader precedence", () => {
   });
 
   it("warns when install recency replaces a dangling managed authority", async () => {
-    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("max-plugin-generation-precedence-");
     const npmDir = path.join(stateDir, "npm");
     const recentPackageDir = writeManaged(stateDir, "1.0.0", "discord-recent-after-dangling");
     const olderPackageDir = writeManaged(stateDir, "9.0.0");
@@ -130,12 +130,12 @@ describe("managed npm generation-dir loader precedence", () => {
     await expectRecovered(stateDir, recentPackageDir);
     expect(emitWarning).toHaveBeenCalledWith(
       expect.stringContaining("without an authoritative active path"),
-      expect.objectContaining({ code: "AUROTRONE_PLUGIN_INSTALL_RECOVERY_FALLBACK" }),
+      expect.objectContaining({ code: "MAX_PLUGIN_INSTALL_RECOVERY_FALLBACK" }),
     );
   });
 
   it("does not treat unrelated legacy-root metadata changes as plugin recency", async () => {
-    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("max-plugin-generation-precedence-");
     const recentPackageDir = writeManaged(stateDir, "1.0.0", "discord-recent-from-legacy");
     const olderPackageDir = writeManagedNpmPlugin({
       stateDir,
@@ -146,7 +146,7 @@ describe("managed npm generation-dir loader precedence", () => {
     orderInstalls(olderPackageDir, recentPackageDir);
     writeManagedNpmPlugin({
       stateDir,
-      packageName: "@aurotrone/unrelated",
+      packageName: "@max/unrelated",
       pluginId: "unrelated",
       version: "1.0.0",
       layout: "legacy",
@@ -157,7 +157,7 @@ describe("managed npm generation-dir loader precedence", () => {
   });
 
   it("excludes doctor-retired generations when recovering without authority", async () => {
-    const stateDir = tempDirs.make("aurotrone-plugin-generation-precedence-");
+    const stateDir = tempDirs.make("max-plugin-generation-precedence-");
     const retiredPackageDir = writeManaged(stateDir, "3.0.0", "discord-retired");
     const recoveredPackageDir = writeManaged(stateDir, "1.0.0");
     await markRetainedManagedNpmInstall({

@@ -54,7 +54,7 @@ it("caps noisy PTY output in stdout and transcript logs", async ({ command }) =>
   const result = await runPtyProbe(
     command,
     logPath,
-    { AUROTRONE_E2E_PTY_OUTPUT_MAX_BYTES: "64" },
+    { MAX_E2E_PTY_OUTPUT_MAX_BYTES: "64" },
     nodeCommand("process.stdout.write('x'.repeat(2048))"),
     "",
   );
@@ -90,7 +90,7 @@ setInterval(() => {}, 1000);
   const completion = command.lifetime.track(
     runNodeScript(
       [scriptPath, logPath, ...nodeCommand(probeCode)],
-      { ...process.env, AUROTRONE_E2E_PTY_FORCE_KILL_MS: "25" },
+      { ...process.env, MAX_E2E_PTY_FORCE_KILL_MS: "25" },
       undefined,
       {
         signal,

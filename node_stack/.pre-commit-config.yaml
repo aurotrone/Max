@@ -1,4 +1,4 @@
-# Pre-commit hooks for aurotrone
+# Pre-commit hooks for max
 # Install: prek install
 # Run manually: prek run --all-files
 #
@@ -111,7 +111,7 @@ repos:
       # swiftformat --lint (same as CI)
       - id: swiftformat
         name: swiftformat
-        entry: swiftformat --lint apps/macos/Sources --config config/swiftformat --exclude '**/AurotroneProtocol,**/HostEnvSecurityPolicy.generated.swift'
+        entry: swiftformat --lint apps/macos/Sources --config config/swiftformat --exclude '**/MaxProtocol,**/HostEnvSecurityPolicy.generated.swift'
         language: system
         pass_filenames: false
         types: [swift]

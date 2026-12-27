@@ -14,10 +14,10 @@ const roots: string[] = [];
 let snapshot: ReturnType<typeof captureEnv>;
 async function createRoot(mode?: "compat") {
   const root = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bundled-discovery-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-bundled-discovery-")),
   );
   roots.push(root);
-  setTestEnvValue("AUROTRONE_STATE_DIR", root);
+  setTestEnvValue("MAX_STATE_DIR", root);
   if (mode) {
     writeConfigMachineState("plugins.bundledDiscovery", mode);
   }
@@ -26,7 +26,7 @@ async function createRoot(mode?: "compat") {
 
 describe("readBundledDiscoveryModeMemoized", () => {
   beforeEach(() => {
-    snapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+    snapshot = captureEnv(["MAX_STATE_DIR"]);
   });
   afterEach(async () => {
     snapshot.restore();
@@ -49,14 +49,14 @@ describe("readBundledDiscoveryModeMemoized", () => {
   it("does not leak one state root's cached mode into an interleaved scope", async () => {
     const compatRoot = await createRoot("compat");
     const plainRoot = await createRoot();
-    setTestEnvValue("AUROTRONE_STATE_DIR", compatRoot);
+    setTestEnvValue("MAX_STATE_DIR", compatRoot);
     clearBundledDiscoveryModeMemo();
     expect(readBundledDiscoveryModeMemoized()).toBe("compat");
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", plainRoot);
+    setTestEnvValue("MAX_STATE_DIR", plainRoot);
     expect(readBundledDiscoveryModeMemoized()).toBeUndefined();
 
-    setTestEnvValue("AUROTRONE_STATE_DIR", compatRoot);
+    setTestEnvValue("MAX_STATE_DIR", compatRoot);
     expect(readBundledDiscoveryModeMemoized()).toBe("compat");
   });
 
@@ -65,7 +65,7 @@ describe("readBundledDiscoveryModeMemoized", () => {
     await createRoot();
     clearBundledDiscoveryModeMemo();
 
-    const callerEnv = { ...process.env, AUROTRONE_STATE_DIR: compatRoot };
+    const callerEnv = { ...process.env, MAX_STATE_DIR: compatRoot };
     expect(readBundledDiscoveryModeMemoized(callerEnv)).toBe("compat");
     expect(readBundledDiscoveryModeMemoized()).toBeUndefined();
     expect(readBundledDiscoveryModeMemoized(callerEnv)).toBe("compat");

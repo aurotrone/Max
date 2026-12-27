@@ -1,7 +1,7 @@
 import path from "node:path";
-import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveAurotroneCliRespawn } from "../cli-invocation.mjs";
+import { formatErrorStackWithMessage } from "@max/normalization-core/error-coercion";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
+import { resolveMaxCliRespawn } from "../cli-invocation.mjs";
 import { resolveNodeStartupTlsEnvironment } from "./bootstrap/node-startup-env.js";
 import {
   isTerminalInteractiveRespawnArgv,
@@ -11,7 +11,7 @@ import { normalizeWindowsArgv } from "./cli/windows-argv.js";
 import { isTruthyEnvValue } from "./infra/env.js";
 import { runRespawnChildWithSignalBridge } from "./process/respawn-child-runner.js";
 
-const AUROTRONE_NODE_EXTRA_CA_CERTS_READY = "AUROTRONE_NODE_EXTRA_CA_CERTS_READY";
+const MAX_NODE_EXTRA_CA_CERTS_READY = "MAX_NODE_EXTRA_CA_CERTS_READY";
 const WINDOWS_STACK_SIZE_FLAG = "--stack-size=8192";
 
 type CliRespawnPlan = {
@@ -57,7 +57,7 @@ export function buildCliRespawnPlan(
   const normalizedArgv =
     platform === "win32" ? normalizeWindowsArgv(argv, { platform, execPath }) : argv;
   const invocation = (runtimeArgs: string[]) =>
-    resolveAurotroneCliRespawn({
+    resolveMaxCliRespawn({
       execPath: resolveCliRespawnCommand({ execPath, platform }),
       entryPath: normalizedArgv[1],
       args: normalizedArgv.slice(2),
@@ -67,7 +67,7 @@ export function buildCliRespawnPlan(
 
   if (
     shouldSkipStartupEnvironmentRespawnForArgv(normalizedArgv, platform) ||
-    isTruthyEnvValue(env.AUROTRONE_NO_RESPAWN)
+    isTruthyEnvValue(env.MAX_NO_RESPAWN)
   ) {
     return null;
   }
@@ -102,11 +102,11 @@ export function buildCliRespawnPlan(
       }).NODE_EXTRA_CA_CERTS;
     if (
       autoNodeExtraCaCerts &&
-      !isTruthyEnvValue(env[AUROTRONE_NODE_EXTRA_CA_CERTS_READY]) &&
+      !isTruthyEnvValue(env[MAX_NODE_EXTRA_CA_CERTS_READY]) &&
       !childEnv.NODE_EXTRA_CA_CERTS
     ) {
       childEnv.NODE_EXTRA_CA_CERTS = autoNodeExtraCaCerts;
-      childEnv[AUROTRONE_NODE_EXTRA_CA_CERTS_READY] = "1";
+      childEnv[MAX_NODE_EXTRA_CA_CERTS_READY] = "1";
       needsRespawn = true;
     }
   }
@@ -135,7 +135,7 @@ export async function runCliRespawnPlan(
     detachForProcessTree: plan.detachForProcessTree,
     onError: (error) =>
       writeError(
-        "[aurotrone] Failed to respawn CLI:",
+        "[max] Failed to respawn CLI:",
         error instanceof Error ? formatErrorStackWithMessage(error) : error,
       ),
   });

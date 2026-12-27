@@ -24,7 +24,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
   parseUpdateTimeoutMs: () => undefined,
-  resolveUpdateRoot: async () => "/fixture/aurotrone",
+  resolveUpdateRoot: async () => "/fixture/max",
   resolveGitInstallDir: () => "/fixture/git",
   isEmptyDir: async () => true,
   isGitCheckout: async () => false,
@@ -46,7 +46,7 @@ afterEach(() => {
 
 async function runWizard(json = false) {
   const previousArgv = process.argv;
-  process.argv = ["node", "aurotrone", "update", ...(json ? ["--json"] : []), "wizard"];
+  process.argv = ["node", "max", "update", ...(json ? ["--json"] : []), "wizard"];
   try {
     await withConsoleLogsRoutedToStderrForJson(
       process.argv,

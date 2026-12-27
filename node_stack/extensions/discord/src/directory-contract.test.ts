@@ -1,12 +1,12 @@
-import { expectDirectoryIds } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDirectoryIds } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listDiscordDirectoryGroupsFromConfig,
   listDiscordDirectoryPeersFromConfig,
 } from "../directory-contract-api.js";
 
-function config(discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig {
+function config(discord: NonNullable<MaxConfig["channels"]>["discord"]): MaxConfig {
   return { channels: { discord } };
 }
 

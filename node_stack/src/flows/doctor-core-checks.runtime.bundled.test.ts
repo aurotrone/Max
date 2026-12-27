@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeModelCatalog } from "@max/model-catalog-core/model-catalog-normalize";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it } from "vitest";
 import { buildManifestModelProviderConfig } from "../plugin-sdk/provider-catalog-shared.js";
 
@@ -17,7 +17,7 @@ describe("doctor bundled provider catalog validation", () => {
       if (!extension.isDirectory()) {
         continue;
       }
-      const manifestPath = path.join(extensionsDir, extension.name, "aurotrone.plugin.json");
+      const manifestPath = path.join(extensionsDir, extension.name, "max.plugin.json");
       if (!fs.existsSync(manifestPath)) {
         continue;
       }

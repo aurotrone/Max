@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "max/plugin-sdk/meeting-runtime";
 
 type TeamsMeetingsConfig = ReturnType<
   ReturnType<typeof MeetingPlatformAdapter.createPluginConfigSchema>["resolveConfig"]

@@ -7,10 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 
-if (isMainThread && process.env.AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED === "gateway") {
+if (isMainThread && process.env.MAX_PACKAGED_COMPILE_CACHE_RESPAWNED === "gateway") {
   // Node has already started uncached. Restore worker caching after the respawn.
   delete process.env.NODE_DISABLE_COMPILE_CACHE;
-  delete process.env.AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED;
+  delete process.env.MAX_PACKAGED_COMPILE_CACHE_RESPAWNED;
 }
 
 const MAX_BYTES = 512 * 1024 * 1024;
@@ -37,7 +37,7 @@ function isCurrentCompileCache(directory, env) {
   );
 }
 
-export function resolveAurotroneCompileCacheRespawnEnv({
+export function resolveMaxCompileCacheRespawnEnv({
   directory,
   env = process.env,
   foregroundGateway = false,
@@ -48,7 +48,7 @@ export function resolveAurotroneCompileCacheRespawnEnv({
     process.permission ||
     (typeof process.send === "function" && process.connected === true) ||
     env.NODE_DISABLE_COMPILE_CACHE !== undefined ||
-    (env.AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED === "1" && !foregroundGateway) ||
+    (env.MAX_PACKAGED_COMPILE_CACHE_RESPAWNED === "1" && !foregroundGateway) ||
     (!replacingRuntime && !module.getCompileCacheDir?.())
   ) {
     return undefined;
@@ -66,7 +66,7 @@ export function resolveAurotroneCompileCacheRespawnEnv({
       ...env,
       NODE_COMPILE_CACHE: directory,
       NODE_DISABLE_COMPILE_CACHE: "1",
-      AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
+      MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "gateway",
     };
   }
   if (isCurrentCompileCache(directory, env)) {
@@ -75,11 +75,11 @@ export function resolveAurotroneCompileCacheRespawnEnv({
   return {
     ...env,
     NODE_COMPILE_CACHE: directory,
-    AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
+    MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
   };
 }
 
-export function enableAurotroneCompileCache({
+export function enableMaxCompileCache({
   directory,
   env = process.env,
   foregroundGateway = false,
@@ -87,12 +87,12 @@ export function enableAurotroneCompileCache({
   if (!directory || env.NODE_DISABLE_COMPILE_CACHE !== undefined) {
     return;
   }
-  const owner = (globalThis[Symbol.for("aurotrone.nodeCompileCacheBase")] ??= {});
+  const owner = (globalThis[Symbol.for("max.nodeCompileCacheBase")] ??= {});
   if (foregroundGateway && isMainThread) {
     // Main-thread synchronous cache flushes stall the event loop; workers keep
     // this cache base and flush on their own threads at their existing boundaries.
     owner.baseDirectory ??= path.resolve(directory);
-    void maintainAurotroneCompileCache(directory);
+    void maintainMaxCompileCache(directory);
     return;
   }
   try {
@@ -103,7 +103,7 @@ export function enableAurotroneCompileCache({
         isCurrentCompileCache(directory, env))
     ) {
       owner.baseDirectory ??= path.resolve(directory);
-      void maintainAurotroneCompileCache(directory);
+      void maintainMaxCompileCache(directory);
       return;
     }
     if (result.status === module.constants.compileCacheStatus.ALREADY_ENABLED) {
@@ -114,17 +114,17 @@ export function enableAurotroneCompileCache({
   }
   if (!owner.unavailableReported) {
     owner.unavailableReported = true;
-    process.stderr.write("[aurotrone] Compile cache unavailable; continuing without it.\n");
+    process.stderr.write("[max] Compile cache unavailable; continuing without it.\n");
   }
 }
 
 // Node owns pending bytecode per isolate. Drain it after module loading instead
 // of leaving the whole graph for native worker/process teardown.
-export function scheduleAurotroneCompileCacheFlush() {
+export function scheduleMaxCompileCacheFlush() {
   if (!module.getCompileCacheDir?.()) {
     return;
   }
-  const owner = (globalThis[Symbol.for("aurotrone.nodeCompileCacheBase")] ??= {});
+  const owner = (globalThis[Symbol.for("max.nodeCompileCacheBase")] ??= {});
   if (owner.flush) {
     return;
   }
@@ -139,7 +139,7 @@ export function scheduleAurotroneCompileCacheFlush() {
   owner.flush.unref();
 }
 
-export function resolveAurotroneCompileCacheDirectory({
+export function resolveMaxCompileCacheDirectory({
   installRoot,
   env = process.env,
   foregroundGateway = false,
@@ -176,14 +176,14 @@ export function resolveAurotroneCompileCacheDirectory({
   }
   let base = path.resolve(env.NODE_COMPILE_CACHE || path.join(os.tmpdir(), "node-compile-cache"));
   // Workers inherit the qualified base. Repeated CLI descendants must not nest
-  // another Aurotrone namespace; also collapse namespaces left by older launchers.
+  // another Max namespace; also collapse namespaces left by older launchers.
   while (
-    path.basename(path.dirname(path.dirname(base))) === "aurotrone" &&
+    path.basename(path.dirname(path.dirname(base))) === "max" &&
     BUILD_MARKER_RE.test(path.basename(base))
   ) {
     base = path.dirname(path.dirname(path.dirname(base)));
   }
-  return resolveSafeNodeCompileCacheDirectory(path.join(base, "aurotrone", version, marker));
+  return resolveSafeNodeCompileCacheDirectory(path.join(base, "max", version, marker));
 }
 
 export function resolveSafeNodeCompileCacheDirectory(directory) {
@@ -191,19 +191,19 @@ export function resolveSafeNodeCompileCacheDirectory(directory) {
   // https://github.com/nodejs/node/issues/66438. Leave room for Node's cache leaf.
   if (process.platform === "win32" && path.resolve(directory).length > 200) {
     process.stderr.write(
-      "[aurotrone] Compile cache disabled: Windows cache path exceeds 200 characters.\n",
+      "[max] Compile cache disabled: Windows cache path exceeds 200 characters.\n",
     );
     return undefined;
   }
   return directory;
 }
 
-async function maintainAurotroneCompileCache(directory) {
+async function maintainMaxCompileCache(directory) {
   // A detached process cannot inherit Node permission grants or revocations.
   if (process.permission) {
     return;
   }
-  const owner = (globalThis[Symbol.for("aurotrone.nodeCompileCacheBase")] ??= {});
+  const owner = (globalThis[Symbol.for("max.nodeCompileCacheBase")] ??= {});
   const scheduled = (owner.maintenance ??= new Set());
   if (scheduled.has(directory)) {
     return;
@@ -230,7 +230,7 @@ async function maintainAurotroneCompileCache(directory) {
             ),
           ),
           NODE_DISABLE_COMPILE_CACHE: "1",
-          AUROTRONE_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
+          MAX_PACKAGED_COMPILE_CACHE_RESPAWNED: "1",
         },
       },
     );
@@ -245,7 +245,7 @@ async function maintain(directory) {
   const root = path.dirname(path.dirname(directory));
   const version = path.basename(path.dirname(directory));
   if (
-    path.basename(root) !== "aurotrone" ||
+    path.basename(root) !== "max" ||
     sanitize(version) !== version ||
     !BUILD_MARKER_RE.test(path.basename(directory))
   ) {

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { operatorRefusalText } from "../gateway/operator-refusal.js";
 import {
   gateAgentToolExecution,
@@ -6,7 +6,7 @@ import {
   markAgentToolExecutionUnavailable,
 } from "./agent-tool-availability.js";
 import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
-import { formatClientCapabilityRefusal } from "./aurotrone-tools.client-caps.js";
+import { formatClientCapabilityRefusal } from "./max-tools.client-caps.js";
 import { guardOwnerTool } from "./scheduled-owner-tool-guard.js";
 import { boundToolOperations } from "./tool-operation-identity.js";
 import { restrictToolOperations } from "./tool-operation-policy.js";

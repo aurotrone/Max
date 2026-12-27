@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { isPlainObject } from "../infra/plain-object.js";
 import {
   containsEnvVarReference,

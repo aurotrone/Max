@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
 import {
@@ -8,7 +8,7 @@ import {
 import type { AgentToolGatewayRequestCaller } from "../../agents/tools/in-process-gateway.js";
 import { createSessionsSendTool } from "../../agents/tools/sessions-send-tool.js";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   cleanupWorkerTurnLauncherTest,
   createWorkerSessionTurnPlacementProvider,
@@ -57,7 +57,7 @@ describe("current-bound cron placement", () => {
     const environments = unusedEnvironments();
     const provider = createWorkerSessionTurnPlacementProvider({ placements, environments });
     const uninstall = installSessionPlacementAdmissionProvider(provider);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { store: sessionTarget.storePath },
       agents: { entries: { main: { workspace: root } } },
       tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: true } },

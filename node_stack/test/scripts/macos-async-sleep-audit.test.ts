@@ -72,7 +72,7 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(command[:2], ["xcrun", "llvm-objdump"])
             return subprocess.CompletedProcess(command, 0, stdout=disassembly, stderr="")
         with tempfile.TemporaryDirectory(prefix="sleep-audit-") as directory:
-            binary = Path(directory) / "Aurotrone"
+            binary = Path(directory) / "Max"
             binary.write_bytes(data)
             output = io.StringIO()
             with patch.object(sys, "argv", [str(spec.origin), str(binary)]), \

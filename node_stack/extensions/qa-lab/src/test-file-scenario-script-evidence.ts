@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import { resolveQaArtifactPath, toRepoArtifactPath, toRepoRelativePath } from "./cli-paths.js";
 import {
   collectQaEvidenceArtifacts,

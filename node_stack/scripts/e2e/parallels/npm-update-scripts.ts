@@ -10,7 +10,7 @@ import {
   psSingleQuote,
   windowsAgentTurnConfigPatchScript,
   windowsAgentTurnScript,
-  windowsAurotroneResolver,
+  windowsMaxResolver,
   windowsScopedEnvFunction,
 } from "./powershell.ts";
 import {
@@ -27,12 +27,12 @@ interface NpmUpdateScriptInput {
   updateTarget: string;
 }
 
-const windowsStalePostSwapImportRegex = String.raw`node_modules\\aurotrone\\dist\\[^\\]+-[A-Za-z0-9_-]+\.m?js`;
+const windowsStalePostSwapImportRegex = String.raw`node_modules\\max\\dist\\[^\\]+-[A-Za-z0-9_-]+\.m?js`;
 const startupMigrationRestartPrefix =
-  "Aurotrone plugin migration inputs changed during startup convergence;";
+  "Max plugin migration inputs changed during startup convergence;";
 const macosGuestPath =
   "/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/local/sbin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin";
-const macosAurotroneCommand = '"$AUROTRONE_BIN"';
+const macosMaxCommand = '"$MAX_BIN"';
 
 function posixProviderApiKeyFunction(auth: ProviderAuth): string {
   return `with_provider_api_key() {
@@ -80,7 +80,7 @@ if [ "$provider_config_exit" -ne 0 ]; then exit "$provider_config_exit"; fi`;
 function posixPrintLogTailFunction(): string {
   return `print_log_tail() {
   log_file="$1"
-  max_bytes="\${AUROTRONE_PARALLELS_NPM_UPDATE_LOG_TAIL_BYTES:-262144}"
+  max_bytes="\${MAX_PARALLELS_NPM_UPDATE_LOG_TAIL_BYTES:-262144}"
   case "$max_bytes" in
     ''|*[!0-9]*) max_bytes=262144 ;;
     *) [ "$max_bytes" -gt 0 ] || max_bytes=262144 ;;
@@ -111,7 +111,7 @@ function posixWaitForGatewayScript(command: string): string {
         if tail -c +"$((gateway_launch_log_offset + 1))" "$gateway_log" 2>/dev/null | grep -F -- ${shellQuote(startupMigrationRestartPrefix)} >/dev/null; then
           gateway_restart_count=1
           echo "gateway exited after startup migration convergence refusal; restarting once"
-          start_aurotrone_gateway
+          start_max_gateway
           continue
         fi
       fi
@@ -140,7 +140,7 @@ function posixAssertAgentOkScript(
   })}
 ${posixCodexPlatformPackageRepairFunction()}
 ${posixAgentTurnScript({
-  command: `AUROTRONE_ALLOW_ROOT="\${AUROTRONE_ALLOW_ROOT:-}" with_provider_api_key ${command} agent --local --agent main --session-id "$session_id" --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds(platform)} --json`,
+  command: `MAX_ALLOW_ROOT="\${MAX_ALLOW_ROOT:-}" with_provider_api_key ${command} agent --local --agent main --session-id "$session_id" --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds(platform)} --json`,
   sessionIdExpression: shellQuote(sessionId),
   retrySessionIdExpression: `${shellQuote(`${sessionId}-retry`)}"-$attempt"`,
   printOutput: "print_log_tail",
@@ -151,38 +151,38 @@ function windowsUpdateWithScopedEnv(input: NpmUpdateScriptInput): string {
   const registryScript = input.npmRegistry
     ? `$env:NPM_CONFIG_REGISTRY = ${psSingleQuote(input.npmRegistry)}\n`
     : "";
-  return `${registryScript}$script:AurotroneUpdateExit = 0
-$updateOutput = Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1' } {
-  Invoke-Aurotrone update --tag ${psSingleQuote(input.updateTarget)} --yes --json --no-restart 2>&1
-  $script:AurotroneUpdateExit = $LASTEXITCODE
+  return `${registryScript}$script:MaxUpdateExit = 0
+$updateOutput = Invoke-WithScopedEnv @{ MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1' } {
+  Invoke-Max update --tag ${psSingleQuote(input.updateTarget)} --yes --json --no-restart 2>&1
+  $script:MaxUpdateExit = $LASTEXITCODE
 }
-$updateExit = $script:AurotroneUpdateExit
+$updateExit = $script:MaxUpdateExit
 $updateOutput`;
 }
 
 function windowsGatewayReadyScript(input: NpmUpdateScriptInput): string {
-  return `$gatewayLogRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'aurotrone-parallels-windows-gateway'
+  return `$gatewayLogRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'max-parallels-windows-gateway'
 $gatewayLaunch = 0
 $gatewayRestartCount = 0
-function Start-AurotroneGateway {
+function Start-MaxGateway {
   $script:gatewayLaunch += 1
   $script:gatewayLogPath = "$gatewayLogRoot-$($script:gatewayLaunch).log"
   Remove-Item $script:gatewayLogPath -Force -ErrorAction SilentlyContinue
-  $gatewayCommand = Resolve-AurotroneCommand
+  $gatewayCommand = Resolve-MaxCommand
   $gatewayCommandPath = $gatewayCommand.Path.Replace("'", "''")
   $gatewayInvocation = if ($gatewayCommand.Kind -eq 'node') {
     "& node.exe '$gatewayCommandPath' gateway run --bind loopback --port 18789 --force"
   } else {
     "& '$gatewayCommandPath' gateway run --bind loopback --port 18789 --force"
   }
-  $gatewayScript = "\`$ErrorActionPreference = 'Continue'\`n$gatewayInvocation *>> \`$env:AUROTRONE_PARALLELS_GATEWAY_LOG\`nexit \`$LASTEXITCODE"
+  $gatewayScript = "\`$ErrorActionPreference = 'Continue'\`n$gatewayInvocation *>> \`$env:MAX_PARALLELS_GATEWAY_LOG\`nexit \`$LASTEXITCODE"
   $gatewayEncodedScript = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($gatewayScript))
   $gatewayPowerShell = (Get-Process -Id $PID).Path
   Invoke-WithScopedEnv @{
-    AUROTRONE_HOME = $env:USERPROFILE
-    AUROTRONE_STATE_DIR = (Join-Path $env:USERPROFILE '.aurotrone')
-    AUROTRONE_CONFIG_PATH = (Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json')
-    AUROTRONE_PARALLELS_GATEWAY_LOG = $script:gatewayLogPath
+    MAX_HOME = $env:USERPROFILE
+    MAX_STATE_DIR = (Join-Path $env:USERPROFILE '.max')
+    MAX_CONFIG_PATH = (Join-Path $env:USERPROFILE '.max\\max.json')
+    MAX_PARALLELS_GATEWAY_LOG = $script:gatewayLogPath
     ${input.auth.apiKeyEnv} = ${psSingleQuote(input.auth.apiKeyValue)}
   } {
     $script:gatewayProcess = Start-Process -FilePath $gatewayPowerShell -ArgumentList @('-NoProfile', '-NonInteractive', '-EncodedCommand', $gatewayEncodedScript) -WindowStyle Hidden -PassThru
@@ -197,17 +197,17 @@ function Test-CurrentGatewayStartupMigrationRefusal {
   if (-not (Test-Path $script:gatewayLogPath)) { return $false }
   return Select-String -Path $script:gatewayLogPath -SimpleMatch ${psSingleQuote(startupMigrationRestartPrefix)} -Quiet
 }
-function Wait-AurotroneGateway {
+function Wait-MaxGateway {
   $deadline = (Get-Date).AddSeconds(180)
   while ((Get-Date) -lt $deadline) {
-    Invoke-Aurotrone gateway status --deep --require-rpc --timeout 15000
+    Invoke-Max gateway status --deep --require-rpc --timeout 15000
     if ($LASTEXITCODE -eq 0) { return }
     if ($script:gatewayProcess.HasExited) {
       $script:gatewayProcess.WaitForExit()
       if ($script:gatewayRestartCount -eq 0 -and (Test-CurrentGatewayStartupMigrationRefusal)) {
         $script:gatewayRestartCount = 1
         Write-Host 'gateway exited after startup migration convergence refusal; restarting once'
-        Start-AurotroneGateway
+        Start-MaxGateway
         continue
       }
       Write-CurrentGatewayLog
@@ -218,19 +218,19 @@ function Wait-AurotroneGateway {
   Write-CurrentGatewayLog
   throw "gateway did not become ready after update"
 }
-Start-AurotroneGateway
-Wait-AurotroneGateway`;
+Start-MaxGateway
+Wait-MaxGateway`;
 }
 
 function windowsAssertAgentOkScript(input: NpmUpdateScriptInput): string {
   return `${windowsAgentTurnConfigPatchScript(input.auth.modelId)}
 ${windowsCodexPlatformPackageRepairFunction()}
-$sessionPath = Join-Path $env:USERPROFILE '.aurotrone\\agents\\main\\sessions\\parallels-npm-update-windows.jsonl'
+$sessionPath = Join-Path $env:USERPROFILE '.max\\agents\\main\\sessions\\parallels-npm-update-windows.jsonl'
 Remove-Item $sessionPath -Force -ErrorAction SilentlyContinue
 ${windowsAgentWorkspaceScript("Parallels npm update smoke test assistant.")}
 Set-Item -Path ('Env:' + ${psSingleQuote(input.auth.apiKeyEnv)}) -Value ${psSingleQuote(input.auth.apiKeyValue)}
 ${windowsAgentTurnScript({
-  command: `  $output = Invoke-Aurotrone agent --local --agent main --session-id $sessionId --model ${psSingleQuote(input.auth.modelId)} --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds("windows")} --json 2>&1`,
+  command: `  $output = Invoke-Max agent --local --agent main --session-id $sessionId --model ${psSingleQuote(input.auth.modelId)} --message 'Reply with exact ASCII text OK only.' --thinking off --timeout ${resolveParallelsModelTimeoutSeconds("windows")} --json 2>&1`,
   sessionId: "parallels-npm-update-windows",
   retryOnCommandFailure: false,
 })}`;
@@ -242,21 +242,21 @@ function posixUpdateAndVerifyScript(
   command: string,
   startGateway: string,
 ): string {
-  return String.raw`gateway_log=/tmp/aurotrone-parallels-${platform}-gateway.log
+  return String.raw`gateway_log=/tmp/max-parallels-${platform}-gateway.log
 rm -f "$gateway_log"
 touch "$gateway_log"
 gateway_pid=
 gateway_launch_log_offset=0
 gateway_restart_count=0
-start_aurotrone_gateway() {
+start_max_gateway() {
 ${startGateway}
 }
 ${posixWaitForGatewayScript(command)}
 scrub_future_plugin_entries
-stop_aurotrone_gateway_processes
-${posixNpmRegistryEnv(input.npmRegistry)}AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1 ${platform === "linux" ? "verify_unattended_bwrap_policy " : ""}${command} update --tag ${shellQuote(input.updateTarget)} --yes --json --no-restart
+stop_max_gateway_processes
+${posixNpmRegistryEnv(input.npmRegistry)}MAX_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1 ${platform === "linux" ? "verify_unattended_bwrap_policy " : ""}${command} update --tag ${shellQuote(input.updateTarget)} --yes --json --no-restart
 ${posixVersionCheck(command, input.expectedNeedle)}
-start_aurotrone_gateway
+start_max_gateway
 wait_for_gateway
 ${posixStopGatewayScript()}
 ${command} models set ${shellQuote(input.auth.modelId)}
@@ -278,12 +278,12 @@ resolve_required_command() {
     exit 127
   }
 }
-AUROTRONE_BIN="$(resolve_required_command aurotrone)"
+MAX_BIN="$(resolve_required_command max)"
 scrub_future_plugin_entries() {
   python3 - <<'PY'
 import json
 from pathlib import Path
-path = Path.home() / ".aurotrone" / "aurotrone.json"
+path = Path.home() / ".max" / "max.json"
 if not path.exists():
     raise SystemExit(0)
 try:
@@ -304,9 +304,9 @@ if isinstance(allow, list):
 path.write_text(json.dumps(config, indent=2) + "\n")
 PY
 }
-stop_aurotrone_gateway_processes() {
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 "$AUROTRONE_BIN" gateway stop || true
-  pkill -f 'aurotrone.*gateway' >/dev/null 2>&1 || true
+stop_max_gateway_processes() {
+  MAX_DISABLE_BUNDLED_PLUGINS=1 "$MAX_BIN" gateway stop || true
+  pkill -f 'max.*gateway' >/dev/null 2>&1 || true
   if command -v lsof >/dev/null 2>&1; then
     pids="$(lsof -tiTCP:18789 -sTCP:LISTEN 2>/dev/null || true)"
     if [ -n "$pids" ]; then
@@ -319,11 +319,11 @@ stop_aurotrone_gateway_processes() {
 ${posixUpdateAndVerifyScript(
   input,
   "macos",
-  macosAurotroneCommand,
-  String.raw`  stop_aurotrone_gateway_processes
+  macosMaxCommand,
+  String.raw`  stop_max_gateway_processes
   gateway_launch_log_offset="$(wc -c <"$gateway_log" 2>/dev/null | tr -d '[:space:]' || echo 0)"
   trap '' HUP
-  with_provider_api_key /usr/bin/env AUROTRONE_HOME="$HOME" AUROTRONE_STATE_DIR="$HOME/.aurotrone" AUROTRONE_CONFIG_PATH="$HOME/.aurotrone/aurotrone.json" "$AUROTRONE_BIN" gateway run --bind loopback --port 18789 --force >>"$gateway_log" 2>&1 </dev/null &
+  with_provider_api_key /usr/bin/env MAX_HOME="$HOME" MAX_STATE_DIR="$HOME/.max" MAX_CONFIG_PATH="$HOME/.max/Max.json" "$MAX_BIN" gateway run --bind loopback --port 18789 --force >>"$gateway_log" 2>&1 </dev/null &
   gateway_pid=$!
   sleep 1`,
 )}`;
@@ -332,10 +332,10 @@ ${posixUpdateAndVerifyScript(
 export function windowsUpdateScript(input: NpmUpdateScriptInput): string {
   return `$ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-${windowsAurotroneResolver}
+${windowsMaxResolver}
 ${windowsScopedEnvFunction}
 function Remove-FuturePluginEntries {
-  $configPath = Join-Path $env:USERPROFILE '.aurotrone\\aurotrone.json'
+  $configPath = Join-Path $env:USERPROFILE '.max\\max.json'
   if (-not (Test-Path $configPath)) { return }
   $nodeScript = @'
 const fs = require("node:fs");
@@ -371,7 +371,7 @@ if (changed) {
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\\n");
 }
 '@
-  $nodeScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-future-plugin-scrub-' + [guid]::NewGuid().ToString('N') + '.cjs')
+  $nodeScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('max-future-plugin-scrub-' + [guid]::NewGuid().ToString('N') + '.cjs')
   try {
     $nodeScript | Set-Content -Path $nodeScriptPath -Encoding UTF8
     & node.exe $nodeScriptPath $configPath
@@ -380,10 +380,10 @@ if (changed) {
     Remove-Item $nodeScriptPath -Force -ErrorAction SilentlyContinue
   }
 }
-function Stop-AurotroneGatewayProcesses {
-  Invoke-Aurotrone gateway stop *>&1 | Out-Host
+function Stop-MaxGatewayProcesses {
+  Invoke-Max gateway stop *>&1 | Out-Host
   Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -match 'aurotrone.*gateway' } |
+    Where-Object { $_.CommandLine -match 'max.*gateway' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
   Get-NetTCPConnection -LocalPort 18789 -State Listen -ErrorAction SilentlyContinue |
     Select-Object -ExpandProperty OwningProcess -Unique |
@@ -391,17 +391,17 @@ function Stop-AurotroneGatewayProcesses {
   Start-Sleep -Seconds 2
 }
 Remove-FuturePluginEntries
-Stop-AurotroneGatewayProcesses
+Stop-MaxGatewayProcesses
 ${windowsUpdateWithScopedEnv(input)}
 if ($updateExit -ne 0) {
   $updateText = $updateOutput | Out-String
   $stalePostSwapImport = $updateText -match 'ERR_MODULE_NOT_FOUND' -and $updateText -match ${psSingleQuote(windowsStalePostSwapImportRegex)}
-  if (-not $stalePostSwapImport) { throw "aurotrone update failed with exit code $updateExit" }
-  Write-Host "aurotrone update returned a stale post-swap module import; continuing to post-update health checks"
+  if (-not $stalePostSwapImport) { throw "max update failed with exit code $updateExit" }
+  Write-Host "max update returned a stale post-swap module import; continuing to post-update health checks"
 }
 ${windowsVersionCheck(input.expectedNeedle)}
 ${windowsGatewayReadyScript(input)}
-Stop-AurotroneGatewayProcesses
+Stop-MaxGatewayProcesses
 ${windowsAssertAgentOkScript(input)}`;
 }
 
@@ -412,7 +412,7 @@ export function linuxUpdateScript(input: NpmUpdateScriptInput): string {
   );
   return String.raw`set -euo pipefail
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/snap/bin
-export AUROTRONE_ALLOW_ROOT=1
+export MAX_ALLOW_ROOT=1
 ${bwrapPolicy}
 ${posixProviderApiKeyFunction(input.auth)}
 ${posixPrintLogTailFunction()}
@@ -420,7 +420,7 @@ scrub_future_plugin_entries() {
   node - <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
-const configPath = path.join(process.env.HOME || "/root", ".aurotrone", "aurotrone.json");
+const configPath = path.join(process.env.HOME || "/root", ".max", "max.json");
 if (!fs.existsSync(configPath)) process.exit(0);
 let config;
 try { config = JSON.parse(fs.readFileSync(configPath, "utf8")); } catch { process.exit(0); }
@@ -437,18 +437,18 @@ if (Array.isArray(plugins.allow)) {
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
 JS
 }
-stop_aurotrone_gateway_processes() {
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway stop || true
-  pkill -f 'aurotrone.*gateway' >/dev/null 2>&1 || true
+stop_max_gateway_processes() {
+  MAX_DISABLE_BUNDLED_PLUGINS=1 MAX_ALLOW_ROOT=1 max gateway stop || true
+  pkill -f 'max.*gateway' >/dev/null 2>&1 || true
 }
 ${posixUpdateAndVerifyScript(
   input,
   "linux",
-  "aurotrone",
-  String.raw`  pkill -f "aurotrone gateway run" >/dev/null 2>&1 || true
+  "max",
+  String.raw`  pkill -f "max gateway run" >/dev/null 2>&1 || true
   gateway_launch_log_offset="$(wc -c <"$gateway_log" 2>/dev/null | tr -d '[:space:]' || echo 0)"
   with_provider_api_key setsid sh -lc ${shellQuote(
-    "exec env AUROTRONE_HOME=/root AUROTRONE_STATE_DIR=/root/.aurotrone AUROTRONE_CONFIG_PATH=/root/.aurotrone/aurotrone.json AUROTRONE_DISABLE_BONJOUR=1 AUROTRONE_ALLOW_ROOT=1 aurotrone gateway run --bind loopback --port 18789 --force >>/tmp/aurotrone-parallels-linux-gateway.log 2>&1",
+    "exec env MAX_HOME=/root MAX_STATE_DIR=/root/.max MAX_CONFIG_PATH=/root/.max/Max.json MAX_DISABLE_BONJOUR=1 MAX_ALLOW_ROOT=1 max gateway run --bind loopback --port 18789 --force >>/tmp/max-parallels-linux-gateway.log 2>&1",
   )} >/dev/null 2>&1 < /dev/null &
   gateway_pid=$!`,
 )}`;
@@ -488,13 +488,13 @@ function windowsVersionCheck(expectedNeedle: string): string {
     : "";
   const failure = expectedNeedle
     ? `{
-    if ($LASTEXITCODE -ne 0) { throw "aurotrone --version failed with exit code $LASTEXITCODE" }
+    if ($LASTEXITCODE -ne 0) { throw "max --version failed with exit code $LASTEXITCODE" }
     throw ${psSingleQuote(`version mismatch: expected ${expectedNeedle}`)}
   }`
-    : '{ throw "aurotrone --version failed with exit code $LASTEXITCODE" }';
+    : '{ throw "max --version failed with exit code $LASTEXITCODE" }';
   return `$versionDeadline = (Get-Date).AddSeconds(60)
 while ($true) {
-  $version = Invoke-Aurotrone --version
+  $version = Invoke-Max --version
   $version
   if ($LASTEXITCODE -eq 0${expectedCondition}) { break }
   if ((Get-Date) -ge $versionDeadline) ${failure}

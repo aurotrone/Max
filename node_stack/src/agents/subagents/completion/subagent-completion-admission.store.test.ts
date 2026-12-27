@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   completeSessionDelivery,
@@ -11,9 +11,9 @@ import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-cont
 import type { SqliteWorkerOperationAdmission } from "../../../infra/sqlite-worker-operation-admission.js";
 import * as workerAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseAsync } from "../../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
 import { forbidMainThreadSql } from "../../../test-utils/main-thread-sql-spies.test-support.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
@@ -94,7 +94,7 @@ function setup(database: Parameters<Parameters<typeof withSubagentCompletionWork
   const input = records();
   seedSubagentCompletionOwner({ subagent: input.expected, databaseOptions: { database } });
   const runId = input.expected.runId;
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const admit = (assertCurrent = () => {}) =>
     admitSubagentCompletionDelivery({
       runId,
@@ -556,11 +556,11 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
   await withSubagentCompletionWorkerState(async (database) => {
     const input = armRequesterWake(requesterRecords());
     seedSubagentCompletionOwner({ subagent: input.subagent, databaseOptions: { database } });
-    const runWorker = stateWorker.runAurotroneStateWorkerOperation;
+    const runWorker = stateWorker.runMaxStateWorkerOperation;
     let executions = 0;
     let corrupt = true;
     using _ = vi
-      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+      .spyOn(stateWorker, "runMaxStateWorkerOperation")
       .mockImplementation((context, operation, options) => {
         let admission: SqliteWorkerOperationAdmission | undefined;
         const createAdmission = options?.createAdmission;
@@ -597,7 +597,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
           },
         );
       });
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const settle = () =>
       settleRequesterCompletionBatch({
         entries: [input.subagent],
@@ -618,7 +618,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
     expect(currentCompletionRun(input).requesterSettleWake).toBeDefined();
     await expect(settle()).rejects.toThrow(observedError);
     expect(executions).toBe(1);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(() =>
       assertSubagentRegistryWriteOutcomeKnown([input.subagent.runId], context.admission),
     ).toThrow(observedError);
@@ -626,7 +626,7 @@ it("retains a committed wake with unreadable facts until canonical restore", asy
     expect(() =>
       assertSubagentRegistryWriteOutcomeKnown(
         [input.subagent.runId],
-        captureAurotroneStateWorkerContext().admission,
+        captureMaxStateWorkerContext().admission,
       ),
     ).not.toThrow();
     expect(subagentRuns.get(input.subagent.runId)).not.toBe(input.subagent);

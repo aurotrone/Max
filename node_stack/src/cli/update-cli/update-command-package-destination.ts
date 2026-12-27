@@ -46,9 +46,9 @@ export async function inspectNpmGlobalDestination(
     launcherTarget: null,
   };
   const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
-  const retry = formatCliCommand("aurotrone update").replace(
-    /^aurotrone\b/,
-    () => `node ${quote(path.resolve(root, "aurotrone.mjs"))}`,
+  const retry = formatCliCommand("max update").replace(
+    /^max\b/,
+    () => `node ${quote(path.resolve(root, "max.mjs"))}`,
   );
   const unknown = (prefix: string | null, cause: "permission" | "unreadable-layout") => ({
     kind: "unknown" as const,
@@ -119,9 +119,9 @@ export async function inspectNpmGlobalDestination(
       releaseLayout?.entrypoint &&
       isPathStrictlyInside(releaseSlot.releaseRoot, path.resolve(releaseLayout.entrypoint))
     ) {
-      const rebind = formatCliCommand("aurotrone gateway install --force").replace(
-        /^aurotrone\b/,
-        () => `node ${quote(path.join(packageRoot, "aurotrone.mjs"))}`,
+      const rebind = formatCliCommand("max gateway install --force").replace(
+        /^max\b/,
+        () => `node ${quote(path.join(packageRoot, "max.mjs"))}`,
       );
       return {
         kind: "owned" as const,
@@ -145,15 +145,15 @@ export async function inspectNpmGlobalDestination(
       process.env,
       command?.environment,
       resolveManagedGatewayServiceCommand(command)?.environment,
-    ].some((env) => env?.AUROTRONE_WRAPPER?.trim());
+    ].some((env) => env?.MAX_WRAPPER?.trim());
     const select =
       serviceInspection?.verdict.refreshDefinition && !wrapper && ownsLauncher && launcherTarget
         ? formatCliCommand(
-            `aurotrone gateway install --force --runtime-path ${quote(process.execPath)}`,
-          ).replace(/^aurotrone\b/, () => `node ${quote(launcherTarget)}`)
+            `max gateway install --force --runtime-path ${quote(process.execPath)}`,
+          ).replace(/^max\b/, () => `node ${quote(launcherTarget)}`)
         : undefined;
     const message = [
-      `Selected npm destination ${prefix} is occupied by another Aurotrone installation: package ${packageRoot}; launcher ${launcher}${launcherTarget ? ` -> ${launcherTarget}` : " (target unresolved)"}.`,
+      `Selected npm destination ${prefix} is occupied by another Max installation: package ${packageRoot}; launcher ${launcher}${launcherTarget ? ` -> ${launcherTarget}` : " (target unresolved)"}.`,
       layout?.entrypoint
         ? `The selected service${layout.sourcePath ? ` (${layout.sourcePath})` : ""} uses ${layout.entrypoint}; it does not own this destination.`
         : "No selected managed service could be verified as owning this destination.",

@@ -1,13 +1,13 @@
 import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { loadAuthProfileStoreForRuntimeAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { resolveSecretRefValues, type SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { loadAuthProfileStoreForRuntimeAsync } from "max/plugin-sdk/provider-auth";
+import { resolveSecretRefValues, type SecretRef } from "max/plugin-sdk/secret-ref-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewaySetupHarness } from "./gateway-child-setup.test-support.js";
 import {
@@ -25,15 +25,15 @@ let stateDir: string;
 
 beforeEach(async () => {
   stateDir = await tempDirs.makeTempDir("qa-auth-");
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", undefined);
-  vi.stubEnv("AUROTRONE_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN", undefined);
+  vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", undefined);
+  vi.stubEnv("MAX_QA_LIVE_ANTHROPIC_SETUP_TOKEN_PROFILE", undefined);
 });
 
 afterEach(async () => {
   await setup.cleanup();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await tempDirs.cleanup();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -44,7 +44,7 @@ async function readProfiles(root: string, agentId: string) {
 }
 
 async function expectStaged(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   root: string,
   id: string,
   credential: { provider: string; type: string; [key: string]: unknown },
@@ -63,7 +63,7 @@ async function expectStaged(
   }
 }
 
-function assertCodexAuth(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
+function assertCodexAuth(cfg: MaxConfig, env: NodeJS.ProcessEnv = {}) {
   return assertQaLiveCodexAuthAvailable({
     cfg,
     env,
@@ -72,7 +72,7 @@ function assertCodexAuth(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
   });
 }
 
-function stageLive(env: NodeJS.ProcessEnv, cfg: AurotroneConfig = {}) {
+function stageLive(env: NodeJS.ProcessEnv, cfg: MaxConfig = {}) {
   return stageQaLiveApiKeyProfiles({ cfg, stateDir, providerIds: ["openai"], env });
 }
 
@@ -81,7 +81,7 @@ describe("QA Gateway auth profile staging", () => {
     "prepares selected providers and auth from the %s JSON5 config",
     async (source) => {
       const home = await tempDirs.makeTempDir("qa-json5-home-");
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       await mkdir(path.dirname(configPath));
       await writeFile(
         configPath,
@@ -101,8 +101,8 @@ describe("QA Gateway auth profile staging", () => {
           alternateModel: "custom-openai/fixture",
         },
         {
-          AUROTRONE_CONFIG_PATH: undefined,
-          AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH: source === "explicit" ? configPath : undefined,
+          MAX_CONFIG_PATH: undefined,
+          MAX_QA_LIVE_PROVIDER_CONFIG_PATH: source === "explicit" ? configPath : undefined,
         },
       );
       expect(JSON.parse(await readFile(childConfigPath, "utf8")).models.providers).toEqual({
@@ -124,7 +124,7 @@ describe("QA Gateway auth profile staging", () => {
 
   it("stages a live Anthropic setup-token profile for isolated QA workers", async () => {
     const token = `sk-ant-oat01-${"c".repeat(80)}`;
-    vi.stubEnv("AUROTRONE_LIVE_SETUP_TOKEN_VALUE", token);
+    vi.stubEnv("MAX_LIVE_SETUP_TOKEN_VALUE", token);
 
     const cfg = await stageQaLiveAnthropicSetupToken({ cfg: {}, stateDir });
 
@@ -177,13 +177,13 @@ describe("QA Gateway auth profile staging", () => {
               : undefined,
         },
         {
-          AUROTRONE_AGENT_DIR: hostAgent,
+          MAX_AGENT_DIR: hostAgent,
           OPENAI_API_KEY: key,
-          AUROTRONE_LIVE_SETUP_TOKEN_VALUE:
+          MAX_LIVE_SETUP_TOKEN_VALUE:
             scope === "setup token" ? `sk-ant-oat01-${"c".repeat(80)}` : undefined,
         },
       );
-      expect(staged.env.AUROTRONE_AGENT_DIR).toBeUndefined();
+      expect(staged.env.MAX_AGENT_DIR).toBeUndefined();
       await expect(lstat(hostAgent)).rejects.toMatchObject({ code: "ENOENT" });
       const localDir = (id: string) => path.join(staged.stateDir, "agents", id, "agent");
       const localKey = "qa-live-openai-env";
@@ -204,7 +204,7 @@ describe("QA Gateway auth profile staging", () => {
   );
 
   it("keeps the Codex API-key handoff out of profiles and maps it only into the gateway env", async () => {
-    const baseEnv = { AUROTRONE_QA_CODEX_API_KEY_HANDOFF: "  synthetic-qa-api-key  " };
+    const baseEnv = { MAX_QA_CODEX_API_KEY_HANDOFF: "  synthetic-qa-api-key  " };
     const cfg = await stageLive(baseEnv);
 
     expect(cfg.auth?.profiles).toBeUndefined();
@@ -213,7 +213,7 @@ describe("QA Gateway auth profile staging", () => {
     }
     const { env } = await setup.prepare({ providerMode: "live-frontier" }, baseEnv);
     expect(env.CODEX_API_KEY).toBe("synthetic-qa-api-key");
-    expect("AUROTRONE_QA_CODEX_API_KEY_HANDOFF" in env).toBe(false);
+    expect("MAX_QA_CODEX_API_KEY_HANDOFF" in env).toBe(false);
   });
 
   it.each([
@@ -222,14 +222,14 @@ describe("QA Gateway auth profile staging", () => {
       cfg: {
         models: { providers: { openai: { baseUrl: "https://proxy.example.test/v1", models: [] } } },
       },
-      env: { CODEX_HOME: path.join(os.tmpdir(), "missing-aurotrone-codex-home") },
+      env: { CODEX_HOME: path.join(os.tmpdir(), "missing-max-codex-home") },
     },
     {
       name: "forced Codex API-key fallback",
       cfg: {},
       env: {
-        AUROTRONE_LIVE_OPENAI_KEY: "qa-live-codex-fallback-key",
-        AUROTRONE_QA_FORCE_RUNTIME: "codex",
+        MAX_LIVE_OPENAI_KEY: "qa-live-codex-fallback-key",
+        MAX_QA_FORCE_RUNTIME: "codex",
       },
     },
   ])("accepts $name without Codex credentials", ({ cfg, env }) => {
@@ -249,7 +249,7 @@ describe("QA Gateway auth profile staging", () => {
     ]);
 
     await expect(
-      lstat(path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite")),
+      lstat(path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite")),
     ).rejects.toThrow(/ENOENT/);
   });
 });
@@ -268,7 +268,7 @@ describe("QA Gateway SecretRef provider policy", () => {
         provider: "qa_fixture",
         id: source === "file" ? "/key" : "QA_FIXTURE_API_KEY",
       };
-      const secretProviders: NonNullable<NonNullable<AurotroneConfig["secrets"]>["providers"]> = {
+      const secretProviders: NonNullable<NonNullable<MaxConfig["secrets"]>["providers"]> = {
         unused: { source: "env", allowlist: ["UNRELATED_SECRET"] },
       };
       if (source !== "env-default") {
@@ -277,7 +277,7 @@ describe("QA Gateway SecretRef provider policy", () => {
             ? { source: "env", allowlist: [ref.id] }
             : { source: "file", path: path.relative(process.cwd(), secretPath), mode: "json" };
       }
-      const sourceConfig: AurotroneConfig = {
+      const sourceConfig: MaxConfig = {
         secrets: {
           defaults: { env: "qa_fixture" },
           providers: secretProviders,
@@ -309,8 +309,8 @@ describe("QA Gateway SecretRef provider policy", () => {
           controlUiEnabled: false,
         },
         {
-          AUROTRONE_CONFIG_PATH: sourcePath,
-          AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH: sourcePath,
+          MAX_CONFIG_PATH: sourcePath,
+          MAX_QA_LIVE_PROVIDER_CONFIG_PATH: sourcePath,
           ...fixtureEnv,
         },
       );
@@ -330,7 +330,7 @@ describe("QA Gateway SecretRef provider policy", () => {
     const root = await tempDirs.makeTempDir("qa-secretref-policy-");
     const sourcePath = path.join(root, "source.json");
     const ref: SecretRef = { source: "env", provider: "headers", id: "QA_HEADER_API_KEY" };
-    const sourceConfig: AurotroneConfig = {
+    const sourceConfig: MaxConfig = {
       secrets: { providers: { headers: { source: "env", allowlist: [] } } },
       models: {
         providers: {
@@ -357,7 +357,7 @@ describe("QA Gateway SecretRef provider policy", () => {
         alternateModel: "custom-openai/fixture",
         controlUiEnabled: false,
       },
-      { AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH: sourcePath, ...env },
+      { MAX_QA_LIVE_PROVIDER_CONFIG_PATH: sourcePath, ...env },
     );
     await expect(resolveSecretRefValues([ref], { config: cfg, env })).rejects.toMatchObject({
       code: "SECRET_REF_POLICY_DENIED",

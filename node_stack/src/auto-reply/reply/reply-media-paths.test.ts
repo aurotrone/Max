@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as globals from "../../globals.js";
 import { collectReplyMediaEntries } from "../../infra/outbound/reply-media-entries.js";
@@ -18,7 +18,7 @@ import {
 const ensureSandboxWorkspaceForSession = vi.hoisted(() => vi.fn());
 const resolveOutboundAttachmentFromUrl = vi.hoisted(() => vi.fn());
 const resolveAgentScopedHostOutboundMediaAccess = vi.hoisted(() => vi.fn());
-const stateDirEnvSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const stateDirEnvSnapshot = captureEnv(["MAX_STATE_DIR"]);
 
 vi.mock("../../agents/sandbox/context.js", async () => ({
   ...(await vi.importActual<typeof import("../../agents/sandbox/context.js")>(
@@ -222,9 +222,9 @@ it.each<
   ],
   [
     "unmounted host workspace",
-    "/Users/peter/.aurotrone/workspace/reports/screenshot.png",
+    "/Users/peter/.max/workspace/reports/screenshot.png",
     { ...sandboxWorkspace, workspaceAccess: "none" },
-    { workspaceDir: "/Users/peter/.aurotrone/workspace" },
+    { workspaceDir: "/Users/peter/.max/workspace" },
   ],
   ["workspace traversal", "../../etc/passwd"],
   ["sandbox traversal", "../../etc/passwd", sandboxWorkspace],
@@ -236,12 +236,12 @@ it.each<
 });
 
 it("stages media using mounted workspace before sandbox mapping", async () => {
-  const source = "/Users/peter/.aurotrone/workspace/reports/screenshot.png";
+  const source = "/Users/peter/.max/workspace/reports/screenshot.png";
   ensureSandboxWorkspaceForSession.mockResolvedValue({
     ...sandboxWorkspace,
     workspaceAccess: "rw",
   });
-  const workspaceDir = "/Users/peter/.aurotrone/workspace";
+  const workspaceDir = "/Users/peter/.max/workspace";
   const result = await normalizeMedia([source], { workspaceDir });
   const stagedPath = path.join("/tmp/outbound-media", path.basename(source));
   expectMedia(result, stagedPath, [stagedPath]);
@@ -249,9 +249,9 @@ it("stages media using mounted workspace before sandbox mapping", async () => {
 });
 
 it("keeps managed media and source spelling", async () => {
-  const source = "/Users/peter/.aurotrone/media/tool-image-generation/./generated.png";
-  const normalized = "/Users/peter/.aurotrone/media/tool-image-generation/generated.png";
-  setTestEnvValue("AUROTRONE_STATE_DIR", "/Users/peter/.aurotrone");
+  const source = "/Users/peter/.max/media/tool-image-generation/./generated.png";
+  const normalized = "/Users/peter/.max/media/tool-image-generation/generated.png";
+  setTestEnvValue("MAX_STATE_DIR", "/Users/peter/.max");
   const result = await normalizeMedia([source]);
   expectMedia(result, normalized);
   expect(
@@ -264,15 +264,15 @@ it("drops managed outbound media symlinks escaping the shared media root without
   if (process.platform === "win32") {
     return;
   }
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-reply-media-state-"));
-  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-reply-media-outside-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-reply-media-state-"));
+  const outsideDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-reply-media-outside-"));
   const outsideFile = path.join(outsideDir, "secret.png");
   const symlinkPath = path.join(stateDir, "media", "outbound", "linked-secret.png");
   try {
     await fs.mkdir(path.dirname(symlinkPath), { recursive: true });
     await fs.writeFile(outsideFile, "secret", "utf8");
     await fs.symlink(outsideFile, symlinkPath);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     const result = await normalizeMedia([symlinkPath]);
     expectNoMedia(result);
     expect(resolveOutboundAttachmentFromUrl).not.toHaveBeenCalled();

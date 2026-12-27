@@ -1,16 +1,16 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveCollapsedSessionAuthPinSource } from "../config/sessions/auth-profile-override-provenance.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionEntryBookkeepingReducer } from "../config/sessions/session-entry-patch-operation.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
-  AUROTRONE_AGENT_RUNTIME_ID,
+  MAX_AGENT_RUNTIME_ID,
 } from "./agent-runtime-id.js";
 import { resolveSessionAgentId } from "./agent-scope.js";
 import { resolveAgentHarnessPolicy } from "./harness/policy.js";
@@ -27,7 +27,7 @@ export {
 } from "./live-model-switch-error.js";
 
 function resolveSelectionFromSessionEntry(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   entry: SessionEntry | undefined;
   agentId?: string;
   defaultProvider: string;
@@ -83,7 +83,7 @@ function isAlreadyAppliedOpenAICodexRuntimePromotion(
 }
 
 export function prepareLiveModelSwitchAfterRun(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId?: string;
   providerUsed?: string;
@@ -164,7 +164,7 @@ function normalizeLiveSessionRuntimeOverride(runtime: string | undefined): strin
 }
 
 function hasDifferentLiveSessionRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   currentRuntimeOverride?: string;
@@ -187,7 +187,7 @@ function hasDifferentLiveSessionRuntime(params: {
       agentId: params.agentId,
       sessionKey: params.sessionKey,
     }).runtime;
-    return runtime === "auto" ? AUROTRONE_AGENT_RUNTIME_ID : runtime;
+    return runtime === "auto" ? MAX_AGENT_RUNTIME_ID : runtime;
   };
   if (nextOverride) {
     const currentEffective =
@@ -216,7 +216,7 @@ function hasDifferentLiveSessionAuthProfile(
 }
 
 function hasDifferentLiveSessionModelSelection(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   current: Omit<LiveSessionModelSelection, "authProfileIdSource"> & {
@@ -241,7 +241,7 @@ function hasDifferentLiveSessionModelSelection(params: {
 }
 
 export async function shouldSwitchToLiveModel(params: {
-  cfg?: AurotroneConfig | undefined;
+  cfg?: MaxConfig | undefined;
   sessionKey?: string;
   agentId?: string;
   sessionPersistence?: "durable" | "detached";
@@ -309,7 +309,7 @@ export async function shouldSwitchToLiveModel(params: {
 }
 
 export async function clearLiveModelSwitchPending(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   sessionKey?: string;
   agentId?: string;
   defaultProvider: string;

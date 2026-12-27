@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "First-run setup for Aurotrone: CLI onboarding, the macOS app, and the Linux app"
+summary: "First-run setup for Max: CLI onboarding, the macOS app, and the Linux app"
 read_when:
   - Choosing an onboarding path
   - Running or configuring CLI onboarding
@@ -24,7 +24,7 @@ plugins. An existing configured model is kept.
 | **Gateway**    | Local or remote                        | Local, direct remote, or SSH                        | Local, direct remote, or SSH              |
 | **Best for**   | Servers, headless, full control        | Desktop Mac, visual setup                           | Linux desktop, visual setup               |
 | **Automation** | `--non-interactive` for scripts        | Automatic for fresh local installs                  | Manual only                               |
-| **Start**      | `aurotrone onboard`                     | [Download the macOS app](/platforms/macos#download) | [Install the Linux app](/platforms/linux) |
+| **Start**      | `max onboard`                     | [Download the macOS app](/platforms/macos#download) | [Install the Linux app](/platforms/linux) |
 
 Most users should start with CLI onboarding. It works everywhere and gives the
 most control. Windows desktop users can also start from
@@ -33,18 +33,18 @@ most control. Windows desktop users can also start from
 ## CLI onboarding
 
 ```bash
-aurotrone onboard
+max onboard
 ```
 
 On a fresh install, **Quick start** detects available AI access, waits for you
 to choose a connection, verifies it with a real completion, asks whether to keep
-Aurotrone running in the background, and opens the web dashboard. **Custom
-setup** keeps the full guided flow. `aurotrone setup` runs the same flow
+Max running in the background, and opens the web dashboard. **Custom
+setup** keeps the full guided flow. `max setup` runs the same flow
 ([Setup](/cli/setup) covers the `--baseline` config-only variant).
 
 <Info>
-On a fresh install, run `npx aurotrone@latest` and choose **Quick start** for the
-browser dashboard. Reopen it later with `aurotrone dashboard`.
+On a fresh install, run `npx max@latest` and choose **Quick start** for the
+browser dashboard. Reopen it later with `max dashboard`.
 Docs: [Dashboard](/web/dashboard).
 </Info>
 
@@ -56,16 +56,16 @@ next run. The **Local setup** summary confirms workspace and Gateway
 configuration, not a working AI connection; **Inference ready** appears only
 after the selected connection passes verification.
 
-Run the classic wizard with `aurotrone onboard --classic` for detailed
+Run the classic wizard with `max onboard --classic` for detailed
 model/auth, remote Gateway, channel pairing, daemon, skill, or import setup.
 `--install-daemon` also selects the classic flow and installs the background
 service in one step. The guided picker does not open the classic wizard.
-`aurotrone onboard --modern` is a compatibility alias for
-[Aurotrone](/cli/aurotrone) with the same inference gate as `aurotrone setup`:
+`max onboard --modern` is a compatibility alias for
+[Max](/cli/max) with the same inference gate as `max setup`:
 verified inference starts the assistant, and an interactive failure returns to
 guided inference setup.
 
-After inference passes, configure the rest in the Aurotrone chat:
+After inference passes, configure the rest in the Max chat:
 
 | Say                                 | What it does                                                                                                   |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -75,17 +75,17 @@ After inference passes, configure the rest in the Aurotrone chat:
 | `open search wizard`                | Hands search credential entry to the masked terminal wizard.                                                   |
 | `configure gateway`                 | Local Gateway only: guides port, bind, auth, and Tailscale settings. Saves config without restarting.          |
 | `restart gateway`                   | Restarts the Gateway after `configure gateway`.                                                                |
-| `open gateway wizard`               | Masked terminal credential entry for the Gateway; run `aurotrone gateway restart` afterward.                    |
+| `open gateway wizard`               | Masked terminal credential entry for the Gateway; run `max gateway restart` afterward.                    |
 | `import memory`                     | Copies detected local memory into the default agent workspace. Does not change config, credentials, or skills. |
 
-Remote Gateway mode is an onboarding or `aurotrone configure` choice, not a chat
-wizard. To change the model provider or its authentication, exit Aurotrone and
-run `aurotrone onboard`. For other settings later:
+Remote Gateway mode is an onboarding or `max configure` choice, not a chat
+wizard. To change the model provider or its authentication, exit Max and
+run `max onboard`. For other settings later:
 
 ```bash
-aurotrone configure
-aurotrone channels add
-aurotrone agents add <name>
+max configure
+max channels add
+max agents add <name>
 ```
 
 <Note>
@@ -106,7 +106,7 @@ installation, model selection, or credential write.
 Quick start follows this path:
 
 1. Choose **Quick start** after the one-line security pointer.
-2. Aurotrone detects configured models, API-key environment variables, supported
+2. Max detects configured models, API-key environment variables, supported
    local AI CLIs, and tool-capable models already loaded in reachable Ollama or
    LM Studio servers on the Gateway host. Detection never downloads a model. Pi
    and OpenCode installs may be listed for context when they cannot serve as
@@ -124,21 +124,21 @@ Quick start follows this path:
    **Custom Provider** (see [Custom or unlisted providers](#custom-or-unlisted-providers)).
    **Skip for now** prepares the local baseline and exits without starting the
    Gateway or AI chat.
-5. Answer **Keep Aurotrone running in the background?** (default yes). Yes
+5. Answer **Keep Max running in the background?** (default yes). Yes
    installs the background service so the Gateway keeps running after the
    terminal closes. No starts the Gateway in the foreground: **Ctrl+C** stops
-   it, config persists, and `aurotrone gateway install` enables background
-   operation later. Hosts where Aurotrone can't manage the service skip the
+   it, config persists, and `max gateway install` enables background
+   operation later. Hosts where Max can't manage the service skip the
    question. From `npx`, `pnpm dlx`, or another temporary copy, Yes first
-   installs the same Aurotrone version into the state directory; this needs npm
+   installs the same Max version into the state directory; this needs npm
    and network access. If the service fails to start, setup reports why and
    continues in setup chat.
-6. Aurotrone saves the verified route, prepares the agent workspace, and saves
+6. Max saves the verified route, prepares the agent workspace, and saves
    Gateway settings.
-7. Chat in the browser dashboard. With one new agent, **🦞 Welcome to Aurotrone**
+7. Chat in the browser dashboard. With one new agent, **🦞 Welcome to Max**
    opens with a greeting from Auro and the mascot avatar. Pass
-   `--agent-name <name>` to use your own name. Use `aurotrone` for the TUI or
-   `aurotrone dashboard` to reopen the web UI.
+   `--agent-name <name>` to use your own name. Use `max` for the TUI or
+   `max dashboard` to reopen the web UI.
 
 Quick start is not offered for configured installs, remote Gateway chat setup,
 non-interactive runs, or runs with `--skip-ui` or `--tui`.
@@ -151,7 +151,7 @@ replaces the configured model; onboarding waits for your next choice.
 
 When guided onboarding creates the first agent, choose **One agent** (the
 default) or **A small team: a chief of staff plus specialists**. The team uses
-the same preset as `aurotrone agents team create`: a chief of staff
+the same preset as `max agents team create`: a chief of staff
 (`coordinator`), researcher, writer, and reviewer with separate workspaces,
 identities, and role contracts. The chief of staff delegates suitable tasks and
 verifies specialist results before reporting to you.
@@ -162,13 +162,13 @@ the workspaces and reports that AI access still needs configuration.
 
 For a team, `--workspace` is the parent directory; every member uses
 `<workspace>/<agent-id>`. If setup is interrupted after all members exist,
-retry `aurotrone onboard --workspace <workspace>` without `--team` to finish. If
+retry `max onboard --workspace <workspace>` without `--team` to finish. If
 member creation fails, existing members are kept and not recreated; inspect
-`aurotrone agents list` and repair the roster before retrying.
+`max agents list` and repair the roster before retrying.
 
 ```bash
-aurotrone onboard --team
-aurotrone onboard --non-interactive --team --accept-risk
+max onboard --team
+max onboard --non-interactive --team --accept-risk
 ```
 
 The usual non-interactive provider and Gateway options still apply. Onboarding
@@ -178,33 +178,33 @@ add a default agent or change global delegation or tool policy. Address it with
 an explicit target:
 
 ```bash
-aurotrone agent --agent coordinator --message "Research a topic and prepare a draft."
+max agent --agent coordinator --message "Research a topic and prepare a draft."
 ```
 
 `--team` is for local first-agent setup. It cannot be combined with remote,
 classic, or import onboarding. If agents already exist, use
-`aurotrone agents team create`. See [Team preset](/concepts/multi-agent#team-preset)
+`max agents team create`. See [Team preset](/concepts/multi-agent#team-preset)
 and [`agents team create`](/cli/agents#agents-team-create).
 
 ### Memory embeddings
 
 After a local AI connection is verified, guided onboarding and the classic
 wizard offer a skippable memory embedding step. Choose a cloud provider or a
-local Ollama/LM Studio server; Aurotrone verifies a synthetic embedding before
+local Ollama/LM Studio server; Max verifies a synthetic embedding before
 saving and sends no memory files. Existing OAuth access is tested, not assumed.
 Skipping does not disable memory or change an existing selection. Return later
-with `aurotrone configure --section memory`. See
+with `max configure --section memory`. See
 [Memory configuration](/reference/memory-config).
 
 ### Locale
 
-Fixed onboarding copy uses the first nonblank value of `AUROTRONE_LOCALE`,
+Fixed onboarding copy uses the first nonblank value of `MAX_LOCALE`,
 `LC_ALL`, `LC_MESSAGES`, and `LANG`, in that order, then falls back to English.
 Supported locales: `en`, `zh-CN`, `zh-TW`.
 
 ```bash
-AUROTRONE_LOCALE=zh-CN aurotrone onboard
-AUROTRONE_LOCALE=en aurotrone onboard # Explicit English override
+MAX_LOCALE=zh-CN max onboard
+MAX_LOCALE=en max onboard # Explicit English override
 ```
 
 Product names, commands, config keys, URLs, provider IDs, model IDs, and
@@ -212,7 +212,7 @@ plugin/channel labels stay in English.
 
 ### Classic wizard setup modes
 
-`aurotrone onboard --classic` opens the full wizard. Its **Setup mode** menu
+`max onboard --classic` opens the full wizard. Its **Setup mode** menu
 depends on the installation:
 
 - With no configured default model, **QuickStart (recommended)** is selected by
@@ -237,7 +237,7 @@ Import flags select the import flow directly.
     - Gateway port **18789**
     - Gateway auth **Token** (auto-generated, even on loopback)
     - Tool policy: `tools.profile: "full"` when no profile is configured; explicit profiles and other policies are preserved. Execution permissions remain separate. See [Tool profiles](/gateway/config-tools/tool-policy#tool-profiles).
-    - DM sessions: an explicit `session.dmScope` is kept; otherwise it stays unset, so the `"main"` default keeps all direct messages in the agent's main session. For shared or multi-user inboxes, use `"per-channel-peer"`; `aurotrone security audit` recommends isolation when it detects multi-user DM traffic. Details: [CLI setup reference](/start/wizard-cli-reference#outputs-and-internals)
+    - DM sessions: an explicit `session.dmScope` is kept; otherwise it stays unset, so the `"main"` default keeps all direct messages in the agent's main session. For shared or multi-user inboxes, use `"per-channel-peer"`; `max security audit` recommends isolation when it detects multi-user DM traffic. Details: [CLI setup reference](/start/wizard-cli-reference#outputs-and-internals)
     - Tailscale exposure **Off**
     - Telegram and WhatsApp DMs default to **allowlist**: Telegram asks for a numeric Telegram user ID, WhatsApp asks for a phone number
 
@@ -256,7 +256,7 @@ host.
 
 Local mode (default) walks through these steps:
 
-1. **Workspace** - directory for agent files (default `~/.aurotrone/workspace`).
+1. **Workspace** - directory for agent files (default `~/.max/workspace`).
    Seeds bootstrap files.
 2. **Model/Auth** - pick a provider auth flow (API key, OAuth, or
    provider-specific manual auth), including Custom Provider
@@ -264,7 +264,7 @@ Local mode (default) walks through these steps:
    Unknown auto-detect), and a default model.
    - The current default model's provider is marked **currently configured**
      and its menu starts with **Keep current config**. If its sign-in has
-     expired or cannot renew (as `aurotrone models status` reports), it is
+     expired or cannot renew (as `max models status` reports), it is
      marked **sign-in expired** and its sign-in methods come first.
    - Fresh OpenAI API-key and ChatGPT/Codex setup default to
      `openai/gpt-6-astra`. The bare direct-API `openai/gpt-5.6` alias resolves
@@ -283,7 +283,7 @@ Local mode (default) walks through these steps:
      provider ref (`file` or `exec`), with a preflight check before saving.
    - An optional live completion test follows. A failure can return to
      model/auth setup once or be ignored. Ignoring it does not unlock
-     Aurotrone; conversational setup still requires a passing inference check.
+     Max; conversational setup still requires a passing inference check.
 3. **Gateway** - port, bind address, secret storage, and Tailscale exposure.
    Token mode with a generated Gateway secret is the default. Existing
    password-mode configs are kept; `--gateway-auth password` or
@@ -300,7 +300,7 @@ Local mode (default) walks through these steps:
 5. **Web search** - an optional provider: Brave, DuckDuckGo, Exa, Firecrawl,
    Gemini, Grok, Kimi, MiniMax Search, Ollama Web Search, Perplexity, SearXNG,
    or Tavily. Some need an API key. Configure later with
-   `aurotrone configure --section web` or `configure web search` in the chat.
+   `max configure --section web` or `configure web search` in the chat.
    See [Web tools](/tools/web).
 6. **Skills** - installs recommended skills and their optional dependencies.
 7. **Daemon** - installs a LaunchAgent (macOS), a systemd user unit
@@ -325,19 +325,19 @@ setup resets before its risk acknowledgement, and declining that prompt does
 not undo the reset. `--flow import`, `--import-from`, `--import-source`, and
 `--import-secrets` cannot be combined with `--reset`.
 Without `--reset`, an invalid config or legacy keys make onboarding ask you to
-run `aurotrone doctor` first.
+run `max doctor` first.
 </Note>
 
 ### Add another agent
 
-`aurotrone agents add <name>` creates a separate agent with its own workspace,
+`max agents add <name>` creates a separate agent with its own workspace,
 sessions, and auth profiles. Without `--workspace` it runs an interactive flow
 for name, workspace, auth, channels, and bindings, not the full onboarding
 wizard.
 
 It sets `agents.entries.*.name`, `agents.entries.*.workspace`, and
 `agents.entries.*.agentDir`. The default workspace is
-`~/.aurotrone/workspace-<agentId>` (or under `agents.defaults.workspace` if that
+`~/.max/workspace-<agentId>` (or under `agents.defaults.workspace` if that
 is set).
 
 Add `bindings` to route inbound messages to this agent (onboarding can do this
@@ -347,22 +347,22 @@ for you). Non-interactive flags: `--role`, `--model`, `--agent-dir`, `--bind`,
 
 ## macOS app onboarding
 
-Open Aurotrone.app to set up a Gateway on this Mac and connect an AI model.
+Open Max.app to set up a Gateway on this Mac and connect an AI model.
 The app includes its own runtime; you do not need Node or a package manager.
-[Download Aurotrone for macOS](/platforms/macos#download) first.
+[Download Max for macOS](/platforms/macos#download) first.
 
 ### First run
 
 <a id="automatic-first-run" />
 
-The welcome screen introduces Aurotrone and asks where it runs:
+The welcome screen introduces Max and asks where it runs:
 
 1. Leave **On this Mac** selected and choose **Next**. The app prepares its
    runtime and starts a local Gateway, showing each step as it runs.
-2. Connect your AI. Aurotrone checks the connection with a live AI test.
+2. Connect your AI. Max checks the connection with a live AI test.
 3. When a new primary model passes the test, your first conversation opens.
 
-If you already have a model configured, Aurotrone keeps it. To connect to a
+If you already have a model configured, Max keeps it. To connect to a
 Gateway on another computer, select **On another computer** before continuing.
 Existing configurations and saved connections keep their settings; setup does
 not switch to a discovered Gateway automatically. Nix mode and background-only
@@ -376,15 +376,15 @@ These operating-system prompts can appear during setup; their timing can vary.
 
 <Steps>
 <Step title="Approve macOS warning">
-The first time you open Aurotrone.app, macOS asks you to approve a downloaded
+The first time you open Max.app, macOS asks you to approve a downloaded
 app. Click **Open** to continue.
 
 <Frame>
-<img src="/assets/macos-onboarding/01-macos-warning.jpeg" alt="macOS dialog that asks whether to open the downloaded Aurotrone app" />
+<img src="/assets/macos-onboarding/01-macos-warning.jpeg" alt="macOS dialog that asks whether to open the downloaded Max app" />
 </Frame>
 </Step>
 <Step title="Approve find local networks">
-macOS may ask whether **Aurotrone** or **bun** (the runtime in Aurotrone.app's
+macOS may ask whether **Max** or **bun** (the runtime in Max.app's
 bundled Gateway) may find devices on your local network. A Gateway on this Mac
 does not need Local Network access. The prompt can appear when you choose
 **Nearby**, connect directly to a Gateway on your network, or when this Mac's
@@ -398,7 +398,7 @@ this Mac's Gateway. These prompts do not change Gateway authentication or enable
 a LAN listener. Revisit both in macOS System Settings.
 
 <Frame>
-<img src="/assets/macos-onboarding/02-local-networks.jpeg" alt="macOS dialog that asks whether Aurotrone may find devices on the local network" />
+<img src="/assets/macos-onboarding/02-local-networks.jpeg" alt="macOS dialog that asks whether Max may find devices on the local network" />
 </Frame>
 </Step>
 </Steps>
@@ -411,10 +411,10 @@ The screenshots show an earlier flow; your build may use different labels or
 layouts.
 
 <Steps>
-<Step title="Choose where Aurotrone runs">
+<Step title="Choose where Max runs">
 <a id="welcome-and-security-notice" />
 <a id="local-vs-remote" />
-Aurotrone is a personal agent designed for one trusted operator. For shared use,
+Max is a personal agent designed for one trusted operator. For shared use,
 separate trust boundaries and limit tool access; see [Security](/gateway/security).
 Use a strong modern model and strict tool policy or sandboxing when enabling
 hooks, webhooks, or other untrusted content feeds.
@@ -435,7 +435,7 @@ These rules apply to automatic setup too.
 - **Set up later:** leave the app unconfigured.
 
 <Frame>
-<img src="/assets/macos-onboarding/03-security-notice.png" alt="Aurotrone welcome screen with the security notice" />
+<img src="/assets/macos-onboarding/03-security-notice.png" alt="Max welcome screen with the security notice" />
 </Frame>
 
 <Frame>
@@ -456,7 +456,7 @@ can choose **Try again**. Connecting to an independently managed Gateway skips
 installation without taking over its CLI or service. See
 [Gateway on macOS](/platforms/mac/bundled-gateway#automatic-setup).
 
-macOS may offer to install Command Line Tools when Aurotrone initializes Git in
+macOS may offer to install Command Line Tools when Max initializes Git in
 a new workspace. Git is optional; setup continues without it.
 </Step>
 <Step title="Connect your AI">
@@ -473,24 +473,24 @@ returns to the list. Setup finishes automatically once the connection is
 verified.
 
 For ChatGPT, finish sign-in and approve the connection in your browser. If the
-browser cannot return to Aurotrone automatically, paste the final browser
+browser cannot return to Max automatically, paste the final browser
 address into the ChatGPT card for that same sign-in attempt. If the attempt has
 expired, start a new one.
 </Step>
 <Step title="Start chatting">
-On a fresh setup, verifying a primary model opens **🦞 Welcome to Aurotrone**, a
+On a fresh setup, verifying a primary model opens **🦞 Welcome to Max**, a
 saved conversation with Auro, your default agent, with the mascot avatar
 unless you named it during setup. Your configured model introduces itself; you
 don't need to type first. With a local Gateway, the welcome can show up to three
-optional plugin cards: Aurotrone compares the names of apps on the Gateway's Mac
-with Aurotrone-published document, productivity, inbox, and scheduling plugins in
+optional plugin cards: Max compares the names of apps on the Gateway's Mac
+with Max-published document, productivity, inbox, and scheduling plugins in
 the public AuroHub catalog and shows the most downloaded matches. The comparison
 runs locally; it does not send your app list to AuroHub or the model, install a
 plugin, or sign in to an app. With no matches, the welcome shows general
-examples. A utility-only model cannot run the agent, so **Ask Aurotrone** opens
+examples. A utility-only model cannot run the agent, so **Ask Max** opens
 to help you add one. If you already had a model configured, the normal
 dashboard opens instead. If the chat window cannot open, your setup is still
-saved; click the Aurotrone menu bar icon to continue.
+saved; click the Max menu bar icon to continue.
 
 Optional features later:
 
@@ -517,7 +517,7 @@ to a Linux Gateway.
 
 If no model is configured, automatic setup checks these sources in order:
 
-1. Saved Aurotrone auth profiles.
+1. Saved Max auth profiles.
 2. Codex credentials in `CODEX_HOME` or `~/.codex` on the Gateway host.
 3. A Claude CLI login.
 4. `OPENAI_API_KEY`, then `ANTHROPIC_API_KEY`.
@@ -543,7 +543,7 @@ or Vertex AI. The optional Gemini CLI runtime requires a Gemini API key profile.
 | Mode         | What it uses                                                               |
 | ------------ | -------------------------------------------------------------------------- |
 | **Reuse**    | Your existing Codex login, threads, and `config.toml` on the Gateway host. |
-| **Separate** | An Aurotrone-owned login and agent home.                                    |
+| **Separate** | An Max-owned login and agent home.                                    |
 
 When automatic setup selects an existing Codex ChatGPT or API-key login, it
 uses **Reuse**; Codex keeps handling authentication and token refresh. Without
@@ -587,7 +587,7 @@ For a local Gateway, choose **Custom OpenAI/Anthropic-compatible endpoint**
 and follow the wizard. For a remote Gateway, run this on the Gateway host:
 
 ```bash
-aurotrone onboard --auth-choice custom-api-key
+max onboard --auth-choice custom-api-key
 ```
 
 Then refresh detection in the app. The Mac does not collect the remote host's secret.
@@ -637,7 +637,7 @@ result needs **Verify & use selected model**. See
 
 ## Custom or unlisted providers
 
-If your provider is not listed, run `aurotrone onboard` in a terminal on the
+If your provider is not listed, run `max onboard` in a terminal on the
 Gateway host, choose **Custom Provider** (under **More…** when shown), and enter:
 
 - Endpoint compatibility: OpenAI-compatible (`/chat/completions`), OpenAI Responses-compatible (`/responses`), Anthropic-compatible (`/messages`), or unknown (checks all three and auto-detects)
@@ -659,7 +659,7 @@ seconds to start or load a model.
 
 ## Related
 
-- [`aurotrone onboard`](/cli/onboard) - full flag reference
+- [`max onboard`](/cli/onboard) - full flag reference
 - [CLI setup reference](/start/wizard-cli-reference) - step-by-step behavior and config outputs
 - [CLI automation](/start/wizard-cli-automation) - non-interactive examples
 - [Getting started](/start/getting-started)

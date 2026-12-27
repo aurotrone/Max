@@ -1,19 +1,19 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { GetReplyOptions, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { projectAgentToolActivity } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { GetReplyOptions, ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
-} from "aurotrone/plugin-sdk/session-binding-runtime";
+} from "max/plugin-sdk/session-binding-runtime";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { peekSystemEventEntries } from "aurotrone/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
+import { peekSystemEventEntries } from "max/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import type { MatrixStreamingConfig } from "../../types.js";
@@ -63,8 +63,8 @@ const mentionsMock = vi.hoisted(() =>
 );
 const hooksMock = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>();
   return { ...actual, getGlobalHookRunner: hooksMock };
 });
 
@@ -1291,7 +1291,7 @@ describe("matrix monitor handler draft streaming", () => {
 });
 
 it.each([
-  { text: "@[Aurotrone Bot] /model", displayName: "Aurotrone Bot", expected: "/model" },
+  { text: "@[Max Bot] /model", displayName: "Max Bot", expected: "/model" },
   {
     text: "Hello @bot:server how are you",
     userId: "@bot:server",

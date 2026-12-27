@@ -28,7 +28,7 @@ permissions:
 concurrency:
   # cancel-in-progress starved the mirror: every main push cancelled the in-flight
   # sync and cancelled runs leave no successor, so under sustained merge velocity
-  # aurotrone/docs never advanced. Queue instead — GitHub keeps only the newest
+  # max/docs never advanced. Queue instead — GitHub keeps only the newest
   # pending run per group, and skip_stale_source keeps completed runs idempotent.
   group: docs-sync-publish-${{ github.event_name == 'workflow_dispatch' && format('manual-{0}', github.run_id) || github.ref }}
   cancel-in-progress: false
@@ -37,15 +37,15 @@ jobs:
   sync-publish-repo:
     runs-on: ubuntu-latest
     env:
-      AUROTRONE_DOCS_SYNC_TOKEN: ${{ secrets.AUROTRONE_DOCS_SYNC_TOKEN }}
-      AUROTRONE_DOCS_MDX_CACHE: ${{ github.workspace }}/.artifacts/docs-mdx-cache.json
+      MAX_DOCS_SYNC_TOKEN: ${{ secrets.MAX_DOCS_SYNC_TOKEN }}
+      MAX_DOCS_MDX_CACHE: ${{ github.workspace }}/.artifacts/docs-mdx-cache.json
     steps:
       - name: Skip publish sync without token
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN == ''
-        run: echo "AUROTRONE_DOCS_SYNC_TOKEN is not configured; skipping docs publish repo sync."
+        if: env.MAX_DOCS_SYNC_TOKEN == ''
+        run: echo "MAX_DOCS_SYNC_TOKEN is not configured; skipping docs publish repo sync."
 
       - name: Checkout source repo
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Keep ancestry for skip_stale_source, without downloading old file bodies.
@@ -57,28 +57,28 @@ jobs:
             .github/codex/prompts
 
       - name: Checkout AuroHub docs source
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: aurotrone/aurohub
+          repository: max/aurohub
           ref: main
           path: aurohub-source
           fetch-depth: 1
           persist-credentials: false
-          token: ${{ env.AUROTRONE_DOCS_SYNC_TOKEN || github.token }}
+          token: ${{ env.MAX_DOCS_SYNC_TOKEN || github.token }}
 
       - name: Prepare Git owner
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Setup Node
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24.24.0"
 
       - name: Clone publish repo
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         run: |
           set -euo pipefail
           exec python3 -I -S "$CI_GIT_OWNER" --policy - <<'PYTHON'
@@ -96,7 +96,7 @@ jobs:
               subprocess.run(["rm", "-rf", publish], check=True)
               try:
                   run_git(workspace, "clone",
-                          f"https://x-access-token:{os.environ['AUROTRONE_DOCS_SYNC_TOKEN']}@github.com/aurotrone/docs.git",
+                          f"https://x-access-token:{os.environ['MAX_DOCS_SYNC_TOKEN']}@github.com/max/docs.git",
                           publish, timeout=120)
                   raise SystemExit(0)
               except (GitFailure, FetchTimeout):
@@ -107,7 +107,7 @@ jobs:
           PYTHON
 
       - name: Sync docs into publish repo
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         run: |
           set -euo pipefail
           aurohub_sha="$(cd "$GITHUB_WORKSPACE/aurohub-source" && python3 -I -S "$CI_GIT_OWNER" --checkout-git 0 rev-parse HEAD)"
@@ -116,13 +116,13 @@ jobs:
             --source-repo "$GITHUB_REPOSITORY" \
             --source-sha "$GITHUB_SHA" \
             --aurohub-repo "$GITHUB_WORKSPACE/aurohub-source" \
-            --aurohub-source-repo "aurotrone/aurohub" \
+            --aurohub-source-repo "max/aurohub" \
             --aurohub-source-sha "$aurohub_sha"
 
       # This is a disposable compiler artifact, not a dependency/runtime cache.
       # The combined action saves only after a successful trusted-main job.
       - name: Cache successful docs validation
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != '' && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main'
+        if: env.MAX_DOCS_SYNC_TOKEN != '' && github.repository == 'max/Max' && github.ref == 'refs/heads/main'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .artifacts/docs-mdx-cache.json
@@ -130,7 +130,7 @@ jobs:
           restore-keys: docs-mdx-v1-${{ runner.os }}-
 
       - name: Commit publish repo sync
-        if: env.AUROTRONE_DOCS_SYNC_TOKEN != ''
+        if: env.MAX_DOCS_SYNC_TOKEN != ''
         working-directory: publish
         run: |
           set -euo pipefail
@@ -157,8 +157,8 @@ jobs:
                   installed_inputs = current_inputs
               # Validate the actual rebased tree before every push attempt.
               # Node 24 runs this erasable TypeScript closure without an extra loader.
-              subprocess.run(["node", ".aurotrone-sync/check-docs-mdx.mts", "docs",
-                              "--cache-file", os.environ["AUROTRONE_DOCS_MDX_CACHE"]],
+              subprocess.run(["node", ".max-sync/check-docs-mdx.mts", "docs",
+                              "--cache-file", os.environ["MAX_DOCS_MDX_CACHE"]],
                              cwd=publish, check=True)
 
           def invalid_json_constant(value):
@@ -183,7 +183,7 @@ jobs:
           def remote_source_sha():
               try:
                   with tempfile.TemporaryFile() as output:
-                      run_git(publish, "show", "refs/remotes/origin/main:.aurotrone-sync/source.json",
+                      run_git(publish, "show", "refs/remotes/origin/main:.max-sync/source.json",
                               stdout=output, stderr=subprocess.DEVNULL)
                       output.seek(0)
                       data = json.loads(output.read().decode("utf-8", errors="replace"),
@@ -205,7 +205,7 @@ jobs:
               raise SystemExit(0)
 
           try:
-              run_git(publish, "diff", "--quiet", "--", "docs", ".aurotrone-sync", "package.json", "package-lock.json")
+              run_git(publish, "diff", "--quiet", "--", "docs", ".max-sync", "package.json", "package-lock.json")
           except GitFailure:
               pass
           else:
@@ -219,9 +219,9 @@ jobs:
           else:
               skip_stale_source()
 
-          run_git(publish, "config", "user.name", "aurotrone-docs-sync[bot]", reclaim_locks=True)
-          run_git(publish, "config", "user.email", "aurotrone-docs-sync[bot]@users.noreply.github.com", reclaim_locks=True)
-          run_git(publish, "add", "docs", ".aurotrone-sync", "package.json", "package-lock.json", reclaim_locks=True)
+          run_git(publish, "config", "user.name", "max-docs-sync[bot]", reclaim_locks=True)
+          run_git(publish, "config", "user.email", "max-docs-sync[bot]@users.noreply.github.com", reclaim_locks=True)
+          run_git(publish, "add", "docs", ".max-sync", "package.json", "package-lock.json", reclaim_locks=True)
           run_git(publish, "commit", "-m", f"chore(sync): mirror docs from {os.environ['GITHUB_REPOSITORY']}@{source_sha}", reclaim_locks=True)
           for attempt in range(1, 6):
               try:

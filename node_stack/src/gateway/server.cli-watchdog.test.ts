@@ -240,9 +240,9 @@ async function runWatchdogCase(
                   ...prepared,
                   env: {
                     ...prepared.env,
-                    AUROTRONE_TEST_CLI_BEHAVIOR: behavior,
-                    AUROTRONE_TEST_CLI_RECEIPTS: nativeRoot,
-                    AUROTRONE_TEST_CLI_RECEIPT_PORT: String(receiptPort),
+                    MAX_TEST_CLI_BEHAVIOR: behavior,
+                    MAX_TEST_CLI_RECEIPTS: nativeRoot,
+                    MAX_TEST_CLI_RECEIPT_PORT: String(receiptPort),
                   },
                   executeV2: (execution: CliBackendExecuteContextV2) =>
                     observeOutput(execute, execution),

@@ -1,12 +1,12 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { DatabaseSync, StatementSync } from "node:sqlite";
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildMSTeamsPollCard,
@@ -62,8 +62,8 @@ function poll(overrides: Partial<Poll>): Poll {
 }
 
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-msteams-polls-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  stateDir = tempDirs.make("max-msteams-polls-");
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   resetPluginStateStoreForTests();
   setMSTeamsRuntime(msteamsRuntimeStub);
 });
@@ -92,7 +92,7 @@ describe("msteams polls", () => {
   });
 
   it("extracts poll votes from activity values", () => {
-    expect(extractMSTeamsPollVote({ value: { aurotronePollId: "poll-1", choices: "0,1" } })).toEqual(
+    expect(extractMSTeamsPollVote({ value: { maxPollId: "poll-1", choices: "0,1" } })).toEqual(
       { pollId: "poll-1", selections: ["0", "1"] },
     );
   });
@@ -128,7 +128,7 @@ describe("msteams polls", () => {
     await supportStore.createPoll(poll({ question: "Support?" }));
     await supportStore.recordVote({ pollId: "poll-1", voterId: "shared", selections: ["1"] });
     await supportStore.recordVote({ pollId: "poll-1", voterId: "new-user", selections: ["1"] });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     for (const [accountId, question, votes] of [
       ["default", "Default?", { shared: ["0"] }],
@@ -154,7 +154,7 @@ describe("msteams polls", () => {
     expect(firstVoteAt).toEqual(expect.any(String));
     await store.setPollMessageId("accepted", "activity-id");
     await store.discardPoll("rejected");
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
 
     const reopened = createMSTeamsPollStoreState();
@@ -279,7 +279,7 @@ describe("msteams polls", () => {
               async delete(...args: Parameters<typeof backing.delete>) {
                 const deleted = await backing.delete(...args);
                 if (args[0] === "expired-a" && failure !== "delete") {
-                  await closeAurotroneStateDatabaseAsync();
+                  await closeMaxStateDatabaseAsync();
                 }
                 return deleted;
               },
@@ -298,7 +298,7 @@ describe("msteams polls", () => {
           pollId: key === "later" ? "expired-b" : "expired-a",
         });
       }
-      const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
+      const database = new DatabaseSync(path.join(stateDir, "state", "max.sqlite"));
       try {
         database.exec(`
           UPDATE plugin_state_entries SET created_at = CASE entry_key
@@ -322,7 +322,7 @@ describe("msteams polls", () => {
               AND entry_key = 'failing'; END;
         `,
         );
-        await closeAurotroneStateDatabaseAsync();
+        await closeMaxStateDatabaseAsync();
         await expect(
           store.recordVote({ pollId: "new", voterId: "voter", selections: ["1"] }),
         ).rejects.toThrow(

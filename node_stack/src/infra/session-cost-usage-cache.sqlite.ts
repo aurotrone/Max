@@ -4,16 +4,16 @@ import { resolveStateDir } from "../config/state-dir.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { withAurotroneAgentDatabaseWrite } from "../state/aurotrone-agent-db-write.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../state/aurotrone-agent-execution-admission-contract.js";
-import type { AgentDatabaseOperations } from "../state/aurotrone-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { withMaxAgentDatabaseWrite } from "../state/max-agent-db-write.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../state/max-agent-execution-admission-contract.js";
+import type { AgentDatabaseOperations } from "../state/max-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
 import { racePromiseWithAbortSignal } from "./abort-signal.js";
 import {
   retireLegacySessionCostUsageCacheInDatabase,
@@ -30,13 +30,13 @@ import { createSqliteWorkerOperationAdmission } from "./sqlite-worker-operation-
 
 const activeRefreshes = new Map<string, Deferred>();
 
-function captureCacheDatabaseOptions(inputOptions: AurotroneAgentDatabaseOptions) {
+function captureCacheDatabaseOptions(inputOptions: MaxAgentDatabaseOptions) {
   const options = {
     ...inputOptions,
     env: cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env),
   };
-  options.env.AUROTRONE_STATE_DIR = resolveStateDir(options.env);
-  return { ...options, path: resolveAurotroneAgentSqlitePath(options) };
+  options.env.MAX_STATE_DIR = resolveStateDir(options.env);
+  return { ...options, path: resolveMaxAgentSqlitePath(options) };
 }
 
 type CacheWriteAuthority = () => void;
@@ -71,7 +71,7 @@ function createCacheWriter(
 ) {
   const constraints = observed.key.startsWith("file:") ? toAgentExecutionConstraints(observed) : {};
   let execution = observed.key.startsWith("path:")
-    ? captureAurotroneAgentDatabaseExecutionAsync(options, constraints, "inherit")
+    ? captureMaxAgentDatabaseExecutionAsync(options, constraints, "inherit")
     : undefined;
   let prepared = false;
   return {
@@ -81,11 +81,11 @@ function createCacheWriter(
         return;
       }
       const source = createCacheWriteSource(authority, signal);
-      await runAurotroneAgentWorkerWrite(
+      await runMaxAgentWorkerWrite(
         options,
         async () => {
           source.assertCurrent();
-          const captured = await (execution ??= captureAurotroneAgentDatabaseExecutionAsync(
+          const captured = await (execution ??= captureMaxAgentDatabaseExecutionAsync(
             options,
             constraints,
             "inherit",
@@ -107,11 +107,11 @@ function createCacheWriter(
       signal?: AbortSignal,
     ): Promise<AgentDatabaseOperations[Key]["output"]> {
       const source = createCacheWriteSource(authority, signal);
-      return runAurotroneAgentWorkerWrite(
+      return runMaxAgentWorkerWrite(
         options,
         async () => {
           source.assertCurrent();
-          const captured = await (execution ??= captureAurotroneAgentDatabaseExecutionAsync(
+          const captured = await (execution ??= captureMaxAgentDatabaseExecutionAsync(
             options,
             constraints,
             "inherit",
@@ -151,9 +151,9 @@ export async function retireLegacySessionCostUsageCache(params: {
     env: params.env,
     ...(params.databasePath ? { path: params.databasePath } : {}),
   });
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
-    await withAurotroneAgentDatabaseWrite(options, ({ db, path }) =>
+    await withMaxAgentDatabaseWrite(options, ({ db, path }) =>
       runSqliteImmediateTransactionSync(
         db,
         () => {
@@ -161,7 +161,7 @@ export async function retireLegacySessionCostUsageCache(params: {
           retireLegacySessionCostUsageCacheInDatabase(db);
         },
         {
-          busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+          busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
           databaseLabel: path,
           operationLabel: "session-cost-usage.legacy.retire",
           withCommit: (commit) => {

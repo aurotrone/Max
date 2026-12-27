@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { text } from "node:stream/consumers";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import {
   createOpenAiResponsesModelConfig,
@@ -31,7 +31,7 @@ installGatewayTestHooks({ scope: "suite" });
 
 test("commits an exec completion once without a connected WebChat reader", async ({ signal }) => {
   await using cleanup = new AsyncDisposableStack();
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-message-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-session-message-"));
   cleanup.defer(() => removeSessionTestDirectories([dir]));
   const storePath = path.join(dir, "sessions.json");
   testState.sessionStorePath = storePath;

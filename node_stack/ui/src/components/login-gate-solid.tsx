@@ -403,17 +403,17 @@ function FormBody(props: ViewProps & { feedback: LoginFailureFeedback | null }) 
           <ol class="login-gate__steps">
             <li>
               {t("connection.help.step1")}
-              <ConnectCommand command="aurotrone gateway run" />
+              <ConnectCommand command="max gateway run" />
             </li>
             <li>
-              {t("connection.help.step2")} <ConnectCommand command="aurotrone dashboard" />
+              {t("connection.help.step2")} <ConnectCommand command="max dashboard" />
             </li>
             <li>{t("connection.help.step3")}</li>
           </ol>
           <div class="login-gate__docs">
             <a
               class="session-link"
-              href="https://docs.aurotrone.ai/web/dashboard"
+              href="https://docs.max.ai/web/dashboard"
               target={EXTERNAL_LINK_TARGET}
               rel={buildExternalLinkRel()}
             >
@@ -570,7 +570,7 @@ function LoginGateContent(model: () => LoginGateProps, host: LoginGateElement): 
         }
       }}
     >
-      <aurotrone-toast-host />
+      <max-toast-host />
       <div class="login-gate__card" data-mode={feedback()?.placement ?? "form"}>
         <header class="login-gate__brand">
           {brandIcon() === "auro" ? (
@@ -674,7 +674,7 @@ function LoginGateContent(model: () => LoginGateProps, host: LoginGateElement): 
 }
 
 export const LoginGate = defineSolidBridge<BridgeProps>(
-  "aurotrone-login-gate",
+  "max-login-gate",
   (props, host) => <Show when={props.props}>{(model) => LoginGateContent(model, host)}</Show>,
   {
     properties: { props: { default: undefined, attribute: false } },
@@ -685,15 +685,15 @@ export const LoginGate = defineSolidBridge<BridgeProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-login-gate": LoginGateElement;
+    "max-login-gate": LoginGateElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-toast-host": HTMLAttributes<HTMLElementTagNameMap["aurotrone-toast-host"]> &
-        Properties<HTMLElementTagNameMap["aurotrone-toast-host"]>;
+      "max-toast-host": HTMLAttributes<HTMLElementTagNameMap["max-toast-host"]> &
+        Properties<HTMLElementTagNameMap["max-toast-host"]>;
     }
   }
 }

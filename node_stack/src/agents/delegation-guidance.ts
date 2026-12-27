@@ -1,11 +1,11 @@
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import type { SubagentDelegationMode } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isCronSessionKey, parseCronRunScopeSuffix } from "../sessions/session-key-utils.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 
 export function resolveMainSessionDelegationMode(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
 }): SubagentDelegationMode {
@@ -136,10 +136,10 @@ export function buildDelegationGuidanceSection(params: {
       : "",
     params.inTurnCollectionGuidance
       ? ""
-      : `- Announcing spawns notify when the run ends; later turns in a kept Aurotrone session do not report back${params.hasSessionsSend ? "; follow up via `sessions_send`." : "."}`,
+      : `- Announcing spawns notify when the run ends; later turns in a kept Max session do not report back${params.hasSessionsSend ? "; follow up via `sessions_send`." : "."}`,
     "- A child run ending does not end the user's delegated goal. Compare its result with the requested outcome; reviews, failing checks, and other in-scope fixable blockers are continuation work.",
     params.hasSessionsSend
-      ? "- When a kept Aurotrone session stops before the requested outcome, continue it with `sessions_send`; finish only after verifying the outcome, or when progress needs new user authority or an unavailable external decision."
+      ? "- When a kept Max session stops before the requested outcome, continue it with `sessions_send`; finish only after verifying the outcome, or when progress needs new user authority or an unavailable external decision."
       : "- Finish only after verifying the requested outcome, or when progress needs new user authority or an unavailable external decision.",
     params.inTurnCollectionGuidance
       ? `- ${params.inTurnCollectionGuidance}`

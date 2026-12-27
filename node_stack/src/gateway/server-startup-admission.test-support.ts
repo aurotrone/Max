@@ -121,7 +121,7 @@ export function registerGatewayStartupAdmissionTests(params: {
             scope.readTargetInventory({
               config: {},
               agentIds: [],
-              env: { AUROTRONE_STATE_DIR: "/synthetic-private/state" },
+              env: { MAX_STATE_DIR: "/synthetic-private/state" },
               paths: new Map(),
               registeredDatabases: { status: "deferred" },
             }),

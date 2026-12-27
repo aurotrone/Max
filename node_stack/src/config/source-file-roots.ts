@@ -2,10 +2,10 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isUnsafeDeviceReadPath,
-} from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { isPathRelativeEscape } from "@aurotrone/fs-safe/path";
-import type { Root } from "@aurotrone/fs-safe/root";
+} from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { isPathRelativeEscape } from "@max/fs-safe/path";
+import type { Root } from "@max/fs-safe/root";
 import { admitObservationRoot, observationPrefixKind } from "../infra/fs-observation-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { getOrCreatePromise } from "../shared/lazy-promise.js";

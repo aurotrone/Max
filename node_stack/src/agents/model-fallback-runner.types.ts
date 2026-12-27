@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import type {
   ModelFallbackErrorHandler,
@@ -14,7 +14,7 @@ import type {
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 
 export type RunWithModelFallbackParams<T> = ModelFallbackRuntimeContext & {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
   model: string;
   runId?: string;

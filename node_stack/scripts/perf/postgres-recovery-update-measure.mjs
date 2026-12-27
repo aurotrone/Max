@@ -37,7 +37,7 @@ assert(
 );
 assert(["state-copy", "no-state-copy"].includes(recovery), "Invalid state recovery expectation");
 const home = path.join(root, "home");
-const state = path.join(home, ".aurotrone");
+const state = path.join(home, ".max");
 const artifacts = path.join(root, "artifacts");
 assert(!fs.existsSync(state), "Diagnostic requires fresh task state");
 if (profileDir !== undefined) {
@@ -53,8 +53,8 @@ if (profileDir !== undefined) {
 }
 fs.mkdirSync(state, { recursive: true });
 fs.mkdirSync(artifacts, { recursive: true });
-const cli = path.join(installPrefix, "bin/aurotrone");
-const baselineRoot = path.join(installPrefix, "lib/node_modules/aurotrone");
+const cli = path.join(installPrefix, "bin/max");
+const baselineRoot = path.join(installPrefix, "lib/node_modules/max");
 const baseline = JSON.parse(
   fs.readFileSync(path.join(baselineRoot, "dist/build-info.json"), "utf8"),
 );
@@ -63,7 +63,7 @@ const expected = JSON.parse(
     encoding: "utf8",
   }),
 );
-const stateFile = path.join(state, "state/aurotrone.sqlite");
+const stateFile = path.join(state, "state/max.sqlite");
 const statePreimage = stateFile + ".pre-" + expected.buildId;
 const port = 18789;
 const dsn = "postgresql://postgres@localhost/postgres?host=" + encodeURIComponent(socket);
@@ -72,14 +72,14 @@ const rowsPerMiB = 64;
 const marker = "issue196154-" + randomUUID();
 const gatewayToken = randomUUID() + randomUUID();
 const prefix = "issue196154_" + randomUUID().replaceAll("-", "").slice(0, 8);
-const configFile = path.join(state, "aurotrone.json");
+const configFile = path.join(state, "max.json");
 fs.writeFileSync(
   configFile,
   JSON.stringify({
     database: {
       engine: "postgres",
       postgres: {
-        connection: { source: "env", provider: "default", id: "AUROTRONE_DATABASE_DSN" },
+        connection: { source: "env", provider: "default", id: "MAX_DATABASE_DSN" },
         schemaPrefix: prefix,
       },
     },
@@ -89,7 +89,7 @@ fs.writeFileSync(
       port,
       auth: {
         mode: "token",
-        token: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" },
+        token: { source: "env", provider: "default", id: "MAX_GATEWAY_TOKEN" },
       },
     },
     plugins: { enabled: false },
@@ -105,16 +105,16 @@ const env = {
   HOME: home,
   XDG_RUNTIME_DIR: path.join(root, "run"),
   DBUS_SESSION_BUS_ADDRESS: "unix:path=" + path.join(root, "run/bus"),
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: configFile,
-  AUROTRONE_DATABASE_DSN: dsn,
-  AUROTRONE_GATEWAY_TOKEN: gatewayToken,
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_NO_PROMPT: "1",
-  AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: configFile,
+  MAX_DATABASE_DSN: dsn,
+  MAX_GATEWAY_TOKEN: gatewayToken,
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_NO_ONBOARD: "1",
+  MAX_NO_PROMPT: "1",
+  MAX_GATEWAY_STARTUP_TRACE: "1",
   npm_config_prefix: installPrefix,
   npm_config_cache: cache,
   npm_config_offline: "true",
@@ -249,7 +249,7 @@ function discoverGatewayGroups(task) {
   if (!task.launchId) {
     return;
   }
-  const tag = "AUROTRONE_PERF_GATEWAY_LAUNCH=" + task.launchId;
+  const tag = "MAX_PERF_GATEWAY_LAUNCH=" + task.launchId;
   for (const entry of fs.readdirSync("/proc")) {
     if (!/^\d+$/u.test(entry)) {
       continue;
@@ -273,7 +273,7 @@ function start(name, args, launchId, nodeArgs = []) {
   const child = spawn(process.execPath, [...nodeArgs, cli, ...args], {
     env: {
       ...env,
-      ...(launchId && { AUROTRONE_PERF_GATEWAY_LAUNCH: launchId }),
+      ...(launchId && { MAX_PERF_GATEWAY_LAUNCH: launchId }),
       ...(nodeArgs.length && {
         NODE_OPTIONS: nodeArgs.map((arg) => JSON.stringify(arg)).join(" "),
       }),
@@ -466,7 +466,7 @@ async function serving(name) {
 function readPostgresAnchor(file) {
   const db = new DatabaseSync(file, { readOnly: true });
   try {
-    const rows = db.prepare("SELECT engine,schema,store_id FROM aurotrone_engine_anchor").all();
+    const rows = db.prepare("SELECT engine,schema,store_id FROM max_engine_anchor").all();
     assert.equal(rows.length, 1, "Expected one engine anchor: " + file);
     const [row] = rows;
     assert.equal(row.engine, "postgres");
@@ -482,7 +482,7 @@ async function readStore(client, file, role) {
   const { rows } = await client.query(
     "SELECT to_jsonb(m) AS metadata FROM " +
       pg.escapeIdentifier(anchor.namespace) +
-      ".aurotrone_schema_meta m",
+      ".max_schema_meta m",
   );
   assert.equal(rows.length, 1);
   const { metadata } = rows[0];
@@ -523,14 +523,14 @@ async function stores() {
     result.state = await readStore(client, stateFile, "state");
     result.agent = await readStore(
       client,
-      path.join(state, "agents/main/agent/aurotrone-agent.sqlite"),
+      path.join(state, "agents/main/agent/max-agent.sqlite"),
       "agent",
     );
     const namespaces = (
       await client.query(
         `SELECT n.nspname, EXISTS (
            SELECT 1 FROM pg_class c WHERE c.relnamespace = n.oid
-           AND c.relname = 'aurotrone_schema_meta' AND c.relkind IN ('r','p')
+           AND c.relname = 'max_schema_meta' AND c.relkind IN ('r','p')
          ) AS has_metadata FROM pg_namespace n ORDER BY n.nspname`,
       )
     ).rows;
@@ -544,7 +544,7 @@ async function stores() {
   }
 }
 function checkHistoryMessage(messages, id, text) {
-  const matches = messages.filter((message) => message["__aurotrone"]?.id === id);
+  const matches = messages.filter((message) => message["__max"]?.id === id);
   assert.equal(matches.length, 1, "Expected one acknowledged message: " + id);
   assert.deepEqual(
     matches[0].content,
@@ -589,7 +589,7 @@ async function checkRecovery(summary) {
         const { rowCount } = await client.query(
           "SELECT 1 FROM " +
             pg.escapeIdentifier(namespace) +
-            ".aurotrone_schema_meta WHERE store = 'state' AND store_id = $1 LIMIT 1",
+            ".max_schema_meta WHERE store = 'state' AND store_id = $1 LIMIT 1",
           [summary.before.state.storeId],
         );
         assert.equal(rowCount, 0, "Unexpected state recovery namespace: " + namespace);

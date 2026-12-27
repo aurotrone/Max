@@ -1,22 +1,22 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { closeDiscordThreadSessions } from "./thread-session-close.js";
 
-type ResolveStorePath = typeof import("aurotrone/plugin-sdk/session-store-runtime").resolveStorePath;
+type ResolveStorePath = typeof import("max/plugin-sdk/session-store-runtime").resolveStorePath;
 
 const hoisted = vi.hoisted(() => ({
   deleteSessionEntry: vi.fn(),
   listSessionEntriesAsync: vi.fn(),
   listSessionEntriesByKeyAsync:
     vi.fn<
-      typeof import("aurotrone/plugin-sdk/session-store-runtime").listSessionEntriesByKeyAsync
+      typeof import("max/plugin-sdk/session-store-runtime").listSessionEntriesByKeyAsync
     >(),
-  resolveStorePath: vi.fn<ResolveStorePath>(() => "/tmp/aurotrone-sessions.json"),
+  resolveStorePath: vi.fn<ResolveStorePath>(() => "/tmp/max-sessions.json"),
 }));
 
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
-    "aurotrone/plugin-sdk/session-store-runtime",
+vi.mock("max/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/session-store-runtime")>(
+    "max/plugin-sdk/session-store-runtime",
   );
   return { ...actual, ...hoisted };
 });
@@ -56,7 +56,7 @@ const THREAD_ID = "999";
 const OTHER_ID = "111";
 const MATCHED_KEY = `agent:main:discord:channel:${THREAD_ID}`;
 const UNMATCHED_KEY = `agent:main:discord:channel:${OTHER_ID}`;
-const close = (threadId = THREAD_ID, cfg: AurotroneConfig = {}) =>
+const close = (threadId = THREAD_ID, cfg: MaxConfig = {}) =>
   closeDiscordThreadSessions({ cfg, threadId });
 
 describe("closeDiscordThreadSessions", () => {
@@ -64,7 +64,7 @@ describe("closeDiscordThreadSessions", () => {
     hoisted.deleteSessionEntry.mockReset();
     hoisted.listSessionEntriesAsync.mockReset();
     hoisted.listSessionEntriesByKeyAsync.mockReset();
-    hoisted.resolveStorePath.mockReset().mockReturnValue("/tmp/aurotrone-sessions.json");
+    hoisted.resolveStorePath.mockReset().mockReturnValue("/tmp/max-sessions.json");
   });
 
   it("does not match a key that contains the threadId as a substring of a longer snowflake", async () => {

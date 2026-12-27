@@ -84,7 +84,7 @@ async function planTrackedAuroHubSkillState(params: {
       ok: false,
       code: "ambiguous",
       error: link.valid
-        ? `Skill ${JSON.stringify(slug)} was installed before Aurotrone recorded file fingerprints, so local changes cannot be detected.`
+        ? `Skill ${JSON.stringify(slug)} was installed before Max recorded file fingerprints, so local changes cannot be detected.`
         : link.reason,
     };
   }
@@ -187,7 +187,7 @@ export async function applyAuroHubSkillUninstall(
         sourceVersion: plan.version,
       })
     : undefined;
-  const stagedDir = `${plan.targetDir}.aurotrone-skill-remove-${randomUUID()}`;
+  const stagedDir = `${plan.targetDir}.max-skill-remove-${randomUUID()}`;
   let staged = false;
   let removed = false;
   let restoreTracking: (() => Promise<void>) | undefined;

@@ -1,7 +1,7 @@
-import { formatCompactTokenCount } from "@aurotrone/normalization-core";
-import { estimateTokensFromChars } from "@aurotrone/normalization-core/cjk-chars";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { formatCompactTokenCount } from "@max/normalization-core";
+import { estimateTokensFromChars } from "@max/normalization-core/cjk-chars";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolveSessionAgentIds } from "../../agents/agent-scope.js";
 import {
   analyzeBootstrapBudget,
@@ -366,7 +366,7 @@ async function resolveReportContextTokens(
           (params.thinkingCatalog ?? []).filter((candidate) =>
             candidate.nativeRuntime
               ? candidate.nativeRuntime === runtime
-              : ["aurotrone", "auto", candidate.provider].includes(runtime),
+              : ["max", "auto", candidate.provider].includes(runtime),
           ),
           params.provider,
           model,
@@ -541,7 +541,7 @@ export async function buildContextReply(params: HandleCommandsParams): Promise<R
       return `- ${label}: Codex used AGENTS.override.md instead`;
     }
     if (f.injectionStatus === "native_unverified") {
-      return `- ${label}: ⚠ Aurotrone couldn’t confirm how much of this file Codex loaded. If instructions seem missing, check the file in your project folder.`;
+      return `- ${label}: ⚠ Max couldn’t confirm how much of this file Codex loaded. If instructions seem missing, check the file in your project folder.`;
     }
     const status = f.missing ? "MISSING" : f.truncated ? "TRUNCATED" : "OK";
     const raw = f.missing ? "0" : formatCharsAndTokens(f.rawChars);

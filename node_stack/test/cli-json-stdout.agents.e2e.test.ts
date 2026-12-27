@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { resolveNodeCompilerArgs } from "../scripts/lib/vitest-node-args.mts";
 import { resolveTestNodeExecPath } from "../src/test-utils/node-process.js";
@@ -15,20 +15,20 @@ describe("cli json stdout contract", () => {
       name: "add without an interactive terminal in human mode",
       args: ["agents", "add", "work"],
       message:
-        "Agent creation needs an interactive TTY. Use `aurotrone agents add <id> --non-interactive --workspace <dir>` for automation.",
+        "Agent creation needs an interactive TTY. Use `max agents add <id> --non-interactive --workspace <dir>` for automation.",
       human: true,
     },
     {
       name: "add without an interactive terminal in JSON wizard mode",
       args: ["agents", "add", "work", "--json"],
       message:
-        "Agent creation needs an interactive TTY. Use `aurotrone agents add <id> --non-interactive --workspace <dir>` for automation.",
+        "Agent creation needs an interactive TTY. Use `max agents add <id> --non-interactive --workspace <dir>` for automation.",
     },
     {
       name: "add without a workspace through dual-TTY finalization",
       args: ["agents", "add", "work", "--non-interactive", "--json"],
       message:
-        "Non-interactive agent creation requires --workspace. Re-run aurotrone agents add <id> --workspace <path> or omit flags to use the wizard.",
+        "Non-interactive agent creation requires --workspace. Re-run max agents add <id> --workspace <path> or omit flags to use the wizard.",
       tty: true,
     },
     {
@@ -45,18 +45,18 @@ describe("cli json stdout contract", () => {
     {
       name: "set-identity with an unknown agent in JSON mode",
       args: ["agents", "set-identity", "--agent", "ghost", "--name", "Ghost", "--json"],
-      message: 'Agent "ghost" not found. Create it with `aurotrone agents add`.',
+      message: 'Agent "ghost" not found. Create it with `max agents add`.',
     },
     {
       name: "set-identity with an unknown agent through dual-TTY finalization",
       args: ["agents", "set-identity", "--agent", "ghost", "--name", "Ghost", "--json"],
-      message: 'Agent "ghost" not found. Create it with `aurotrone agents add`.',
+      message: 'Agent "ghost" not found. Create it with `max agents add`.',
       tty: true,
     },
   ])("renders agent management $name through the canonical failure owner", async (testCase) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "missing-aurotrone.json");
+        const configPath = path.join(tempHome, "missing-max.json");
         const workspace = path.join(tempHome, "workspace");
         const preload = `data:text/javascript,${encodeURIComponent(
           'Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true }); Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });',
@@ -68,8 +68,8 @@ describe("cli json stdout contract", () => {
           tempHome,
           args,
           {
-            AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-            AUROTRONE_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+            MAX_CONFIG_PATH: configPath,
             ...("tty" in testCase ? { FORCE_COLOR: "1" } : {}),
           },
           { execArgv: "tty" in testCase ? [`--import=${preload}`] : [] },
@@ -94,7 +94,7 @@ describe("cli json stdout contract", () => {
         await expect(fs.access(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         await expect(fs.access(workspace)).rejects.toMatchObject({ code: "ENOENT" });
       },
-      { prefix: "aurotrone-agent-management-json-failure-e2e-" },
+      { prefix: "max-agent-management-json-failure-e2e-" },
     );
   });
 
@@ -109,7 +109,7 @@ describe("cli json stdout contract", () => {
         resolveTestNodeExecPath(),
         [
           ...resolveNodeCompilerArgs(),
-          path.resolve("aurotrone.mjs"),
+          path.resolve("max.mjs"),
           "agents",
           "add",
           "desk",
@@ -140,7 +140,7 @@ describe("cli json stdout contract", () => {
   it("leaves existing config and IDENTITY.md untouched when set-identity rejects an agent", async () => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "aurotrone.json");
+        const configPath = path.join(tempHome, "max.json");
         const workspace = path.join(tempHome, "workspace");
         const identityPath = path.join(workspace, "IDENTITY.md");
         const originalConfig = `${JSON.stringify({
@@ -155,8 +155,8 @@ describe("cli json stdout contract", () => {
           tempHome,
           ["agents", "set-identity", "--agent", "ghost", "--name", "Ghost", "--json"],
           {
-            AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-            AUROTRONE_CONFIG_PATH: configPath,
+            MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+            MAX_CONFIG_PATH: configPath,
           },
         );
 
@@ -165,13 +165,13 @@ describe("cli json stdout contract", () => {
           ok: false,
           error: {
             type: "cli_error",
-            message: 'Agent "ghost" not found. Create it with `aurotrone agents add`.',
+            message: 'Agent "ghost" not found. Create it with `max agents add`.',
           },
         });
         await expect(fs.readFile(configPath, "utf8")).resolves.toBe(originalConfig);
         await expect(fs.readFile(identityPath, "utf8")).resolves.toBe(originalIdentity);
       },
-      { prefix: "aurotrone-agent-identity-json-failure-e2e-" },
+      { prefix: "max-agent-identity-json-failure-e2e-" },
     );
   });
 
@@ -224,7 +224,7 @@ describe("cli json stdout contract", () => {
   ])("preserves agent binding $name as its existing domain payload", async (testCase) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "aurotrone.json");
+        const configPath = path.join(tempHome, "max.json");
         const existingConfig = `${JSON.stringify({
           agents: {
             ownership: "explicit",
@@ -242,8 +242,8 @@ describe("cli json stdout contract", () => {
         }
 
         const result = runBuiltCli(tempHome, testCase.args, {
-          AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-          AUROTRONE_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: path.join(tempHome, "isolated-state"),
+          MAX_CONFIG_PATH: configPath,
         });
 
         expect(result.status, result.stderr).toBe("conflict" in testCase ? 1 : 0);
@@ -257,7 +257,7 @@ describe("cli json stdout contract", () => {
           await expect(fs.access(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         }
       },
-      { prefix: "aurotrone-agent-bindings-domain-payload-e2e-" },
+      { prefix: "max-agent-bindings-domain-payload-e2e-" },
     );
   });
 });

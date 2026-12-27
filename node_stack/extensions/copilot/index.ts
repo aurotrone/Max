@@ -1,6 +1,6 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { createCopilotAgentHarness, type CopilotSessionBinding } from "./harness.js";
 
 function readPoolOptions(pluginConfig: unknown): { idleTtlMs: number } | undefined {

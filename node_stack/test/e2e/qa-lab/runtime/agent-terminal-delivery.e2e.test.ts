@@ -1,8 +1,8 @@
 import { createServer, type ServerResponse } from "node:http";
 import { text as readBody } from "node:stream/consumers";
 import { setTimeout as delay } from "node:timers/promises";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { GatewayClient } from "max/plugin-sdk/gateway-runtime";
 import { expect, it } from "vitest";
 import {
   createQaBusState,
@@ -124,7 +124,7 @@ function assistantText(message: unknown): string | undefined {
 }
 
 const isFallback = (message: unknown) =>
-  asOptionalObjectRecord(asOptionalObjectRecord(message)?.aurotroneDeliveryMirror)?.kind ===
+  asOptionalObjectRecord(asOptionalObjectRecord(message)?.maxDeliveryMirror)?.kind ===
   "model-fallback";
 
 it(
@@ -219,7 +219,7 @@ it(
           transport: createQaChannelTransport(createQaBusState()),
           controlUiEnabled: false,
           fastMode: true,
-          runtimeEnvPatch: { AUROTRONE_TEST_MINIMAL_GATEWAY: "1" },
+          runtimeEnvPatch: { MAX_TEST_MINIMAL_GATEWAY: "1" },
           mutateConfig: (config) => ({
             ...config,
             skills: { load: { watch: false } },
@@ -347,7 +347,7 @@ it(
         await client.stopAndWait();
         client = undefined;
         await gateway.restartAfterStateMutation(async ({ runtimeEnv }) => {
-          const envKeys = ["HOME", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"];
+          const envKeys = ["HOME", "MAX_HOME", "MAX_STATE_DIR", "MAX_CONFIG_PATH"];
           withEnv(
             Object.fromEntries(envKeys.map((key) => [key, runtimeEnv[key] ?? process.env[key]])),
             () => {

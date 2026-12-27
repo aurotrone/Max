@@ -1,15 +1,15 @@
 export type WebKitHostMessages = {
-  aurotroneLink: { type: "open-link"; url: string; target: "external" };
-  aurotroneUpdate: { type: "start-update" };
-  aurotroneNav: { type: "nav-state"; collapsed: boolean; width: number };
-  aurotroneWindowDrag: { type: "window-drag" };
-  aurotroneGateways:
+  maxLink: { type: "open-link"; url: string; target: "external" };
+  maxUpdate: { type: "start-update" };
+  maxNav: { type: "nav-state"; collapsed: boolean; width: number };
+  maxWindowDrag: { type: "window-drag" };
+  maxGateways:
     | {
         type: "select" | "open-window" | "set-primary" | "reconnect";
         id: string;
       }
     | { type: "open-settings" };
-  aurotroneNotifications:
+  maxNotifications:
     | { type: "status" | "request-permission" | "send-test" }
     | {
         type: "background-session-completed";
@@ -28,7 +28,7 @@ type WebKitHostWindow = Window & {
     messageHandlers?: {
       [Name in keyof WebKitHostMessages]?: WebKitMessageHandler<WebKitHostMessages[Name]>;
     } & {
-      aurotroneIdSignIn?: {
+      maxIdSignIn?: {
         postMessage(message: { authorizationUrl: string }): Promise<{
           state: string;
           code: string | null;

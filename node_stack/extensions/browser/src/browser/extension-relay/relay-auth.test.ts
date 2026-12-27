@@ -12,10 +12,10 @@ const ensureToken = () => ensureExtensionRelayToken(env);
 const readToken = () => readExtensionRelayToken(env);
 
 beforeEach(() => {
-  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-relay-auth-")));
+  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "max-relay-auth-")));
   credentials = path.join(stateDir, "credentials");
   secretPath = path.join(credentials, "browser-extension-relay.secret");
-  env = { AUROTRONE_STATE_DIR: stateDir };
+  env = { MAX_STATE_DIR: stateDir };
 });
 afterEach(() => {
   vi.restoreAllMocks();

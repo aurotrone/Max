@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as fetchModule from "aurotrone/plugin-sdk/fetch-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as fetchModule from "max/plugin-sdk/fetch-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { containerCheck, streamContainerEvents } from "./client-container.js";
 
@@ -11,8 +11,8 @@ const state = vi.hoisted(() => ({
   options: [] as Array<{ maxPayload?: number; handshakeTimeout?: number } | undefined>,
   terminations: 0,
 }));
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: class extends EventEmitter {
     private flushed = false;
     constructor(url: string | URL, options?: { maxPayload?: number; handshakeTimeout?: number }) {

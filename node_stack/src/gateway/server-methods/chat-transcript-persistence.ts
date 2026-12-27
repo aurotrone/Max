@@ -1,9 +1,9 @@
 import {
   asOptionalObjectRecord,
   asOptionalRecord as transcriptEventRecord,
-} from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
 import { getReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
 import {
   publishTranscriptUpdate,
@@ -151,7 +151,7 @@ export function buildAssistantDisplayRewrite(params: {
   const previousDisplay = Array.isArray(params.message[ASSISTANT_DISPLAY_CONTENT_FIELD])
     ? readAssistantDisplayContent(params.message)
     : undefined;
-  const previousMedia = transcriptEventRecord(params.message.aurotroneDelivery)?.mediaUrls;
+  const previousMedia = transcriptEventRecord(params.message.maxDelivery)?.mediaUrls;
   const managedMediaUrls = previousDisplay
     ? [...filterStringEntries(previousMedia), ...(params.managedMediaUrls ?? [])]
     : params.managedMediaUrls;
@@ -202,7 +202,7 @@ export function buildAssistantDisplayRewrite(params: {
     ? sanitizeAssistantDisplayText(splitMediaFromOutput(authoredText).text)
     : undefined;
   const nativeMirror = Boolean(
-    readNonBlankString(transcriptEventRecord(params.message["__aurotrone"])?.externalId),
+    readNonBlankString(transcriptEventRecord(params.message["__max"])?.externalId),
   );
   const captions =
     params.mediaBySource?.size && joinedCaption
@@ -438,7 +438,7 @@ function findSourceReplyTranscriptMirrorByMetadataInEvents(
     params.idempotencyKey,
   );
   if (
-    byIdempotencyKey?.message.provider === "aurotrone" &&
+    byIdempotencyKey?.message.provider === "max" &&
     byIdempotencyKey.message.model === "delivery-mirror"
   ) {
     return byIdempotencyKey;
@@ -455,7 +455,7 @@ function findSourceReplyTranscriptMirrorByMetadataInEvents(
     return (
       typeof transcriptEventId(event) === "string" &&
       message?.role === "assistant" &&
-      message.provider === "aurotrone" &&
+      message.provider === "max" &&
       message.model === "delivery-mirror" &&
       extractAssistantTranscriptText(message) === expectedText
     );

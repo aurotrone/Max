@@ -12,7 +12,7 @@ const { extract } = vi.hoisted(() => ({
 vi.mock("../infra/install-source-utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/install-source-utils.js")>()),
   withInstallWorkspace: vi.fn(async (_prefix: string, run: (dir: string) => Promise<unknown>) =>
-    run("/tmp/aurotrone-npm-pack-install-test"),
+    run("/tmp/max-npm-pack-install-test"),
   ),
   packNpmSpecToArchive: vi.fn(),
   resolveArchiveSourcePath: async (archivePath: string) => ({ ok: true, path: archivePath }),
@@ -22,8 +22,8 @@ vi.mock("../infra/install-flow.js", async (importOriginal) => ({
   withExtractedArchiveRoot: (params: { archivePath: string }) => extract(params),
 }));
 
-const baseSpec = "@aurotrone/test@1.0.0";
-const baseArchivePath = "/tmp/aurotrone-test.tgz";
+const baseSpec = "@max/test@1.0.0";
+const baseArchivePath = "/tmp/max-test.tgz";
 const installed = {
   ok: true as const,
   hookPackId: "audit-hooks",
@@ -53,7 +53,7 @@ describe("npm hook admission", () => {
   });
 
   it("rejects non-registry specs before packing or creating a workspace", async () => {
-    await expect(install({ spec: "file:/tmp/aurotrone.tgz" })).resolves.toEqual({
+    await expect(install({ spec: "file:/tmp/max.tgz" })).resolves.toEqual({
       ok: false,
       error: "unsupported npm spec: protocol specs are not allowed",
     });
@@ -106,7 +106,7 @@ describe("npm hook admission", () => {
       }),
     ).resolves.toEqual({
       ok: false,
-      error: "aborted: npm package integrity drift detected for @aurotrone/test@1.0.0",
+      error: "aborted: npm package integrity drift detected for @max/test@1.0.0",
     });
     expect(extract).not.toHaveBeenCalled();
   });
@@ -115,7 +115,7 @@ describe("npm hook admission", () => {
     { tag: "latest", allowed: false },
     { tag: "beta", allowed: true },
   ])("requires explicit prerelease selection ($tag)", async ({ tag, allowed }) => {
-    const spec = `@aurotrone/test@${tag}`;
+    const spec = `@max/test@${tag}`;
     packed({ resolvedSpec: spec, version: "1.1.0-beta.1" });
     const result = await install({ spec });
     expect(result.ok).toBe(allowed);
@@ -123,7 +123,7 @@ describe("npm hook admission", () => {
       expect(result.npmResolution?.version).toBe("1.1.0-beta.1");
     } else {
       expect(result.error).toContain("prerelease version 1.1.0-beta.1");
-      expect(result.error).toContain('Use "npm:@aurotrone/test@beta"');
+      expect(result.error).toContain('Use "npm:@max/test@beta"');
       expect(extract).not.toHaveBeenCalled();
     }
   });
@@ -134,7 +134,7 @@ describe("npm archive workspace lifetime", () => {
     packed();
     const failure = new Error("workspace cleanup failed");
     vi.mocked(withInstallWorkspace).mockImplementationOnce(async (_prefix, run) => {
-      await run("/tmp/aurotrone-npm-pack-install-test");
+      await run("/tmp/max-npm-pack-install-test");
       throw failure;
     });
     await expect(install()).rejects.toBe(failure);
@@ -156,7 +156,7 @@ describe("npm archive workspace lifetime", () => {
         await fs.writeFile(archivePath, "owned archive");
         return { ok: true, archivePath, metadata: { version: "1.0.0" } };
       });
-      const transactionKey = Symbol.for("aurotrone.packageDirInstallTransaction");
+      const transactionKey = Symbol.for("max.packageDirInstallTransaction");
       const transaction = { commit: vi.fn(), rollback: vi.fn() };
       const failure = {
         ok: false as const,

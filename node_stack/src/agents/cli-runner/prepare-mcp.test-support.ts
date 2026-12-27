@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as grants from "../../gateway/mcp-grant-store.js";
 import type { resolveMcpLoopbackScopedTools } from "../../gateway/mcp-http.runtime.js";
 import type {
@@ -44,7 +44,7 @@ import type { PreparedCliRunContext, RunCliAgentParams } from "./types.js";
 
 type McpProjectionParams = Parameters<typeof resolveMcpLoopbackScopedTools>[0];
 type McpRunOverrides = Pick<RunCliAgentParams, "config" | "execOverrides" | "toolsAllow">;
-const nodeConfig = (): AurotroneConfig => ({ tools: { exec: { host: "node" } } });
+const nodeConfig = (): MaxConfig => ({ tools: { exec: { host: "node" } } });
 
 const runtimeOwnerToken = "loopback-owner-token";
 const token = "loopback-token";
@@ -78,7 +78,7 @@ export function mockCliMcpPreparation(overrides: Record<string, unknown> = {}) {
     bindMcpLoopbackClientGrantAdmission: () => true,
     revokeMcpLoopbackClientGrant: revoke,
     revokeMintedMcpLoopbackClientGrant: revokeMinted,
-    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
@@ -92,7 +92,7 @@ export function registerCliMcpPreparationFailureTests({
   createConfig,
 }: {
   getFixture: () => ReturnType<typeof createCliRunnerPrepareFixture>;
-  createConfig: () => AurotroneConfig;
+  createConfig: () => MaxConfig;
 }) {
   it("cleans generated Gemini MCP settings when auth preparation fails", async () => {
     const fixture = getFixture();
@@ -162,7 +162,7 @@ export function registerCliMcpPreparationFailureTests({
         args: ["--plugin-dir", skillsPluginDir],
         cleanup: skillsCleanup,
       })),
-      resolveAurotroneReferencePaths: vi.fn(async () => {
+      resolveMaxReferencePaths: vi.fn(async () => {
         throw new Error("reference path lookup failed");
       }),
     });
@@ -181,7 +181,7 @@ export function registerCliMcpPreparationFailureTests({
       );
       expect(fs.existsSync(skillsPluginDir)).toBe(false);
       expect(
-        fs.readdirSync(tempRoot).filter((entry) => entry.startsWith("aurotrone-cli-mcp-")),
+        fs.readdirSync(tempRoot).filter((entry) => entry.startsWith("max-cli-mcp-")),
       ).toEqual([]);
     } finally {
       tempEnvSnapshot.restore();
@@ -194,7 +194,7 @@ export function registerCliMcpPreparationTests({
   createConfig,
 }: {
   getFixture: () => ReturnType<typeof createCliRunnerPrepareFixture>;
-  createConfig: () => AurotroneConfig;
+  createConfig: () => MaxConfig;
 }) {
   const setupLiveMcp = (turnOwnerToken: string) => {
     resetCliRunnerPrepareTestDeps();
@@ -211,7 +211,7 @@ export function registerCliMcpPreparationTests({
       createMcpLoopbackServerConfig: createTestMcpLoopbackServerConfig,
       resolveMcpLoopbackPolicyTools: () => ({ agentId: "main", tools: [] }),
       resolveMcpLoopbackScopedTools: () => ({ agentId: "main", tools: [] }),
-      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       loadManifestModelCatalog: () => [],
     });
@@ -255,11 +255,11 @@ export function registerCliMcpPreparationTests({
             await prepareCliBundleMcpCaptureAttempt({ preparedBackend: backend, captureKey });
             const argv = backend.backend.args ?? [];
             const file = expectDefined(argv[argv.indexOf("--mcp-config") + 1], "Claude MCP config");
-            const { headers } = JSON.parse(fs.readFileSync(file, "utf8")).mcpServers.aurotrone;
+            const { headers } = JSON.parse(fs.readFileSync(file, "utf8")).mcpServers.max;
             const request = {
               token: headers.Authorization.slice(7),
               runtimeOwnerToken: retryRuntime,
-              captureKey: headers["x-aurotrone-cli-capture-key"],
+              captureKey: headers["x-max-cli-capture-key"],
             };
             requests.push(request);
             const capture = expectDefined(backend.mcpClientGrantCapture, "capture");
@@ -520,8 +520,8 @@ export function registerCliMcpPreparationTests({
       });
 
     expect(preparedBackend.env).toMatchObject({
-      AUROTRONE_MCP_TOKEN: token,
-      AUROTRONE_MCP_CLI_CAPTURE_KEY: "",
+      MAX_MCP_TOKEN: token,
+      MAX_MCP_CLI_CAPTURE_KEY: "",
     });
     expect(JSON.stringify(preparedBackend.env)).not.toContain(messageActionTurnCapability);
     expect(scopedArgs).toMatchObject({ messageActionTurnCapability });

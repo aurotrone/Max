@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { buildConfigSchemaCore } from "../../../src/config/schema.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -15,7 +15,7 @@ suite.define(() => {
   it("shows omitted read/write gates as enabled and retains explicit opt-outs after saving and reloading", async () => {
     const manifest = JSON.parse(
       await readFile(
-        new URL("../../../extensions/knowledge/aurotrone.plugin.json", import.meta.url),
+        new URL("../../../extensions/knowledge/max.plugin.json", import.meta.url),
         "utf8",
       ),
     );
@@ -60,7 +60,7 @@ suite.define(() => {
       const writes = editor.getByRole("checkbox", { name: "Writes enabled", exact: true });
       await read.waitFor();
       await writes.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const frame = await takeControlUiScreenshotFrame(page, editor, [read, writes], {
           animations: "disabled",
         });

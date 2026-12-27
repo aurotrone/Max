@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   runLiveTransportQaSuiteCommand: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 // mock-isolation: Count lazy suite loads without importing or running the real QA suite.
@@ -61,7 +61,7 @@ function registerCommand(commandName: string) {
 }
 
 function runCommand(commandName: string, ...args: string[]) {
-  return registerCommand(commandName).parseAsync(["node", "aurotrone", commandName, ...args]);
+  return registerCommand(commandName).parseAsync(["node", "max", commandName, ...args]);
 }
 
 function expectSuite(channelId: string, options: Record<string, unknown>) {

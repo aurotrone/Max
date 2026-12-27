@@ -1,17 +1,17 @@
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it } from "vitest";
 import { listTelegramAccountIds } from "./accounts.js";
 import { telegramApprovalCapability } from "./approval-native.js";
 
 const execApprovals = { enabled: true, approvers: ["700000001"], target: "dm" as const };
-const cfg: AurotroneConfig = { channels: { telegram: { botToken: "tok", execApprovals } } };
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-telegram-approval-native-");
+const cfg: MaxConfig = { channels: { telegram: { botToken: "tok", execApprovals } } };
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-telegram-approval-native-");
 const requestTimes = { createdAtMs: 0, expiresAtMs: 1000 };
 const chatId = "-1003841603622";
 const directTopic = `${chatId}:direct-topic:77`;
@@ -61,7 +61,7 @@ describe("telegram native approval adapter", () => {
     },
   );
 
-  const multiApproverCfg: AurotroneConfig = {
+  const multiApproverCfg: MaxConfig = {
     channels: {
       telegram: {
         botToken: "tok",
@@ -95,7 +95,7 @@ describe("telegram native approval adapter", () => {
   const resolveApproverTargets = (
     request: ReturnType<typeof approvalRequest>,
     accountId = "default",
-    targetCfg: AurotroneConfig = multiApproverCfg,
+    targetCfg: MaxConfig = multiApproverCfg,
   ) => {
     const resolveTargets =
       telegramApprovalCapability.nativeAsync?.resolveApproverDmTargets ??
@@ -143,7 +143,7 @@ describe("telegram native approval adapter", () => {
     expect(targets).toEqual([]);
   });
 
-  const twoAccountApproverCfg: AurotroneConfig = {
+  const twoAccountApproverCfg: MaxConfig = {
     channels: {
       telegram: {
         botToken: "default-token",
@@ -297,7 +297,7 @@ describe("telegram native approval adapter", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const authorize = (senderId: string) =>
       Promise.all(
         listTelegramAccountIds(multiAccountCfg).map(async (accountId) => {

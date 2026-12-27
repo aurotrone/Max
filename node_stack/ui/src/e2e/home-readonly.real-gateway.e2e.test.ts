@@ -11,7 +11,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { HOME_PANEL_TOGGLE_EVENT } from "../components/panel-toggle-contract.ts";
@@ -49,19 +49,19 @@ function rpc<T>(page: Page, method: string, params: Record<string, unknown>): Pr
 
 suite.define(() => {
   it("opens existing Home for a reader without granting writes and hides denied targets", async (test) => {
-    let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
+    let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
     let gateway: GatewayServer | undefined;
     const proxies: ViteDevServer[] = [];
     await suite.runScenario(test, {
       retainedState: () => state?.stateDir,
       async run() {
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "home-readonly",
           layout: "home",
           env: {
             ...deviceGatewayEnv,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
           },
         });
         const people: {
@@ -125,7 +125,7 @@ suite.define(() => {
           const proxy = await createGatewayProxy(state.workspaceDir, {
             "/": {
               ...route,
-              headers: { ...route.headers, "x-aurotrone-scopes": person.scopes.join(",") },
+              headers: { ...route.headers, "x-max-scopes": person.scopes.join(",") },
             },
           });
           proxies.push(proxy);
@@ -142,7 +142,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("aurotrone-gateway-url-confirmation")
+            .locator("max-gateway-url-confirmation")
             .getByRole("button", {
               name: "Switch to " + gatewayUrl.host,
               exact: true,
@@ -163,7 +163,7 @@ suite.define(() => {
         const reader = pages[1]!;
         const button = reader.getByRole("button", { name: "Talk to your Home agent", exact: true });
         await button.waitFor({ state: "visible" });
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1" && (await button.isDisabled())) {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1" && (await button.isDisabled())) {
           const frame = await takeControlUiScreenshotFrame(
             reader,
             reader.locator("body"),
@@ -174,7 +174,7 @@ suite.define(() => {
         }
         expect(await button.isEnabled(), "Reading Home must not require chat.send").toBe(true);
         await button.click();
-        const dock = reader.locator("aurotrone-assistant-panel");
+        const dock = reader.locator("max-assistant-panel");
         await dock.getByText(message, { exact: true }).waitFor({ state: "visible" });
         const composer = dock.getByRole("textbox", { name: "Chat composer", exact: true });
         expect(await composer.isDisabled()).toBe(true);
@@ -185,7 +185,7 @@ suite.define(() => {
             idempotencyKey: "reader-write",
           }),
         ).rejects.toThrow();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             reader,
             reader.locator("body"),
@@ -196,7 +196,7 @@ suite.define(() => {
         }
         await dock.getByRole("link", { name: /^Open .+ chat$/ }).click();
         await reader
-          .locator("aurotrone-chat-page")
+          .locator("max-chat-page")
           .getByText(message, { exact: true })
           .waitFor({ state: "visible" });
         await rpc(owner, "session.visibility.set", { sessionKey: homeKey, visibility: "draft" });
@@ -212,7 +212,7 @@ suite.define(() => {
         await expect(rpc(reader, "chat.history", { sessionKey: homeKey })).rejects.toThrow();
         await dock
           .getByText(
-            "Aurotrone couldn’t open Home. Choose New session or open another session from Sessions.",
+            "Max couldn’t open Home. Choose New session or open another session from Sessions.",
             { exact: true },
           )
           .waitFor({ state: "visible" });

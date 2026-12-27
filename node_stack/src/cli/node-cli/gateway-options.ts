@@ -1,5 +1,5 @@
-import { parseCanonicalIpAddress } from "@aurotrone/net-policy/ip";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { parseCanonicalIpAddress } from "@max/net-policy/ip";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { requireTlsFingerprint } from "../../../packages/gateway-client/src/client-address-utils.js";
 import { parseTcpPort } from "../../infra/tcp-port.js";
 import type { NodeHostConfig, NodeHostGatewayConfig } from "../../node-host/config.js";
@@ -102,7 +102,7 @@ export function resolveNodeGatewayOptions(
     options.tls !== undefined ||
     options.tlsFingerprint !== undefined;
   const gatewayTarget =
-    !pair && !hasExplicitEndpoint && savedGateway?.kind === "aurotrone-id"
+    !pair && !hasExplicitEndpoint && savedGateway?.kind === "max-id"
       ? savedGateway
       : undefined;
   const cloudflareAccess = gatewayTarget

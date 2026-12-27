@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { vi } from "vitest";
 import {
   type ContextTokenResolutionParams,
@@ -561,7 +561,7 @@ function resetRunConfigMocks(): void {
   resolveAllowedModelRefMock.mockReturnValue({ ref: { provider: "openai", model: "gpt-5.4" } });
   resolveHooksGmailModelMock.mockReturnValue(null);
   resolveThinkingDefaultMock.mockReturnValue("off");
-  resolveEffectiveAgentRuntimeMock.mockReturnValue("aurotrone");
+  resolveEffectiveAgentRuntimeMock.mockReturnValue("max");
   getModelRefStatusMock.mockReturnValue({ allowed: false });
   resolveCronStyleNowMock.mockReturnValue({
     formattedTime: "2026-02-10 12:00",
@@ -796,17 +796,17 @@ export function resetRunCronIsolatedAgentTurnHarness(): void {
 }
 
 export function clearFastTestEnv(): string | undefined {
-  const previousFastTestEnv = process.env.AUROTRONE_TEST_FAST;
-  delete process.env.AUROTRONE_TEST_FAST;
+  const previousFastTestEnv = process.env.MAX_TEST_FAST;
+  delete process.env.MAX_TEST_FAST;
   return previousFastTestEnv;
 }
 
 export function restoreFastTestEnv(previousFastTestEnv: string | undefined): void {
   if (previousFastTestEnv == null) {
-    delete process.env.AUROTRONE_TEST_FAST;
+    delete process.env.MAX_TEST_FAST;
     return;
   }
-  process.env.AUROTRONE_TEST_FAST = previousFastTestEnv;
+  process.env.MAX_TEST_FAST = previousFastTestEnv;
 }
 
 export async function loadRunCronIsolatedAgentTurn() {

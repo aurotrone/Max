@@ -8,10 +8,10 @@ import {
   listToolPromptGuidance,
   resolveMainSessionDelegationMode,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ToolGrantOptions } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { listRegisteredPluginAgentPromptGuidance } from "aurotrone/plugin-sdk/plugin-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import type { ToolGrantOptions } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { listRegisteredPluginAgentPromptGuidance } from "max/plugin-sdk/plugin-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { readCodexConfigValue } from "./config-layer-policy.js";
 import { joinPresentSections, renderCodexThreadPolicy } from "./developer-instruction-sections.js";
 import {
@@ -19,7 +19,7 @@ import {
   isSystemAgentOnlyCodexDynamicToolAllowlist,
 } from "./dynamic-tool-profile.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   isJsonObject,
   type JsonObject,
   type CodexDynamicToolSpec,
@@ -104,7 +104,7 @@ function isCodexRingZeroThread(
   hostSystemAgentActive?: boolean,
 ): boolean {
   return (
-    (hostSystemAgentActive ?? isHostScopedAgentToolActive("aurotrone")) &&
+    (hostSystemAgentActive ?? isHostScopedAgentToolActive("max")) &&
     isSystemAgentOnlyCodexDynamicToolAllowlist(params.toolsAllow)
   );
 }
@@ -134,7 +134,7 @@ function buildCodexBaseInstructions(
     !(isJsonObject(feature) && feature.enabled === false);
   const promptMode = params.promptMode ?? "full";
   // Native exec runs JavaScript. Only an actual dynamic shell tool should
-  // enable Aurotrone's shell guidance; native instructions are added below.
+  // enable Max's shell guidance; native instructions are added below.
   const toolNames = listDynamicToolNames(options.dynamicTools);
   const promptPlan =
     options.preparedRuntimePrompt && Object.hasOwn(options.preparedRuntimePrompt, "prompt")
@@ -180,7 +180,7 @@ function buildCodexBaseInstructions(
           ...(nativeToolsEnabled ? CODEX_NATIVE_TOOL_GUIDANCE : []),
           ...(nativeToolsEnabled && !toolNames.includes("exec")
             ? [
-                "Before remote work, verify the target is not this Gateway. Follow normal approvals. When available, the `aurotrone` control tool targets only this Gateway. Local Gateway setup does not block remote work.",
+                "Before remote work, verify the target is not this Gateway. Follow normal approvals. When available, the `max` control tool targets only this Gateway. Local Gateway setup does not block remote work.",
               ]
             : []),
         ].join("\n"),
@@ -197,7 +197,7 @@ export function hasAuthoredCodexBaseInstructions(
   );
 }
 
-export function resolveCodexAurotroneBaseInstructions(
+export function resolveCodexMaxBaseInstructions(
   params: CodexThreadPromptContext,
   options: Pick<
     CodexThreadConfigurationOptions,
@@ -225,7 +225,7 @@ export function placeCodexBaseInstructions(
   if (isCodexRingZeroThread(params, options.hostSystemAgentActive)) {
     return { ...ringZero, developerInstructions: renderCodexThreadPolicy(developerInstructions) };
   }
-  const baseInstructions = resolveCodexAurotroneBaseInstructions(params, options);
+  const baseInstructions = resolveCodexMaxBaseInstructions(params, options);
   if (hasAuthoredCodexBaseInstructions(options)) {
     return {
       developerInstructions: renderCodexThreadPolicy(baseInstructions, developerInstructions),
@@ -270,20 +270,20 @@ export function buildCodexConversationTurnInstructions(
     spec.type === "namespace" ? spec.tools.map((tool) => `${spec.name}.${tool.name}`) : [spec.name],
   );
   return [
-    "## Aurotrone conversation instructions",
+    "## Max conversation instructions",
     "Instructions in the following conversation_instructions block supersede earlier versions of this block delivered as developer instructions.",
     "<conversation_instructions>",
     splitCodexExtraSystemPrompt(params).turn ??
       "No additional conversation instructions for this turn.",
     "### Tool Bindings",
-    `Current Aurotrone tool bindings for this turn (accepted declarations alone do not grant execution): ${availableNames.length ? availableNames.toSorted().join(", ") : "none"}.`,
+    `Current Max tool bindings for this turn (accepted declarations alone do not grant execution): ${availableNames.length ? availableNames.toSorted().join(", ") : "none"}.`,
     "</conversation_instructions>",
   ].join("\n\n");
 }
 
 const MAX_DEFERRED_TOOL_DIRECTORY_BYTES = 4_096;
-const DEFERRED_TOOL_DIRECTORY_PREFIX = "Deferred searchable Aurotrone dynamic tools available: ";
-const DEFERRED_TOOL_CORE_GROUP = "aurotrone";
+const DEFERRED_TOOL_DIRECTORY_PREFIX = "Deferred searchable Max dynamic tools available: ";
+const DEFERRED_TOOL_CORE_GROUP = "max";
 const DEFERRED_TOOL_CORE_GROUP_KEY = "\x00core";
 const MCP_TOOL_NAME_SEPARATOR = "__";
 
@@ -387,7 +387,7 @@ export function buildDeveloperInstructions(
     const isDirectNamespace =
       spec.type === "namespace" &&
       !hasSeenDirectNamespace &&
-      spec.name.trim() === CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE;
+      spec.name.trim() === CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE;
     if (isDirectNamespace) {
       hasSeenDirectNamespace = true;
     }
@@ -435,14 +435,14 @@ export function buildDeveloperInstructions(
   )
     ? options.nativeCodeModeEnabled === true
       ? options.nativeCodeModeOnlyEnabled === true
-        ? "Deferred tools may be absent from the direct tool list. Use Codex's native JavaScript `exec` to filter `ALL_TOOLS` by name and description, then invoke the matching entry through `tools`. `ALL_TOOLS` and `tools` are JavaScript globals, not shell environment variables. Aurotrone shell command tools are separate from this JavaScript runner. Call directly listed tools by their exact qualified names."
-        : "Call directly listed tools by their exact qualified names. Use `tool_search` for deferred tools when it is directly callable. Otherwise use Codex's native JavaScript `exec` to filter `ALL_TOOLS` and invoke the matching entry through `tools`. `ALL_TOOLS` and `tools` are JavaScript globals, not shell environment variables. Aurotrone shell command tools are separate from this JavaScript runner. Do not repeat a completed call to retrieve a result you already have."
-      : "Call the supplied Aurotrone tools by their exact qualified names. Shell command tools execute operating-system commands, not JavaScript tool discovery."
+        ? "Deferred tools may be absent from the direct tool list. Use Codex's native JavaScript `exec` to filter `ALL_TOOLS` by name and description, then invoke the matching entry through `tools`. `ALL_TOOLS` and `tools` are JavaScript globals, not shell environment variables. Max shell command tools are separate from this JavaScript runner. Call directly listed tools by their exact qualified names."
+        : "Call directly listed tools by their exact qualified names. Use `tool_search` for deferred tools when it is directly callable. Otherwise use Codex's native JavaScript `exec` to filter `ALL_TOOLS` and invoke the matching entry through `tools`. `ALL_TOOLS` and `tools` are JavaScript globals, not shell environment variables. Max shell command tools are separate from this JavaScript runner. Do not repeat a completed call to retrieve a result you already have."
+      : "Call the supplied Max tools by their exact qualified names. Shell command tools execute operating-system commands, not JavaScript tool discovery."
     : undefined;
   const sections = [
     policyInDeveloperCarrier
-      ? "You are a personal agent running inside Aurotrone. Aurotrone has dynamic tools for Aurotrone-owned messaging, cron, sessions, media, gateway, and nodes."
-      : "Aurotrone has dynamic tools for Aurotrone-owned messaging, cron, sessions, media, gateway, and nodes.",
+      ? "You are a personal agent running inside Max. Max has dynamic tools for Max-owned messaging, cron, sessions, media, gateway, and nodes."
+      : "Max has dynamic tools for Max-owned messaging, cron, sessions, media, gateway, and nodes.",
     deferredToolGroups.size > 0 ? renderDeferredToolDirectory(deferredToolGroups) : undefined,
     deferredToolDiscoveryGuidance,
     policyInDeveloperCarrier ? listToolPromptGuidance(toolNames.keys()).join("\n\n") : undefined,
@@ -477,7 +477,7 @@ export function buildDeveloperInstructions(
     policyInDeveloperCarrier
       ? buildCredentialSafetyPrompt({
           controlToolsAvailable:
-            params.disableTools !== true && (toolNames.has("aurotrone") || toolNames.has("gateway")),
+            params.disableTools !== true && (toolNames.has("max") || toolNames.has("gateway")),
         })
       : undefined,
     policyInDeveloperCarrier

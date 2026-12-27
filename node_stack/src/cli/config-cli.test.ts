@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Command } from "commander";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -10,7 +10,7 @@ import {
   createTestConfigSnapshot,
 } from "../commands/test-runtime-config-helpers.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.js";
 import {
   createPluginManifestRecordFixture as createPluginManifestRecord,
   createPluginMetadataSnapshotFixture as createPluginMetadataSnapshot,
@@ -65,7 +65,7 @@ const mockLoadChannelSecretContractApi = vi.hoisted(() =>
           return {
             id: pathPattern,
             targetType: pathPattern,
-            configFile: "aurotrone.json" as const,
+            configFile: "max.json" as const,
             pathPattern,
             secretShape: "secret_input" as const,
             expectedResolvedValue: "string" as const,
@@ -79,7 +79,7 @@ const mockLoadChannelSecretContractApi = vi.hoisted(() =>
               {
                 id: "channels.discord.accounts[].token",
                 targetType: "channels.discord.accounts[].token",
-                configFile: "aurotrone.json" as const,
+                configFile: "max.json" as const,
                 pathPattern: "channels.discord.accounts[].token",
                 refPathPattern: "channels.discord.accounts[].tokenRef",
                 secretShape: "sibling_ref" as const,
@@ -183,8 +183,8 @@ vi.mock("../runtime.js", async () => {
 });
 
 function buildSnapshot(params: {
-  resolved: AurotroneConfig;
-  config: AurotroneConfig;
+  resolved: MaxConfig;
+  config: MaxConfig;
 }): ConfigFileSnapshot {
   return {
     ...createTestConfigSnapshot(params.resolved, params.config),
@@ -193,12 +193,12 @@ function buildSnapshot(params: {
   };
 }
 
-function setSnapshot(resolved: AurotroneConfig, config: AurotroneConfig = resolved) {
+function setSnapshot(resolved: MaxConfig, config: MaxConfig = resolved) {
   mockReadConfigFileSnapshot.mockResolvedValue(buildSnapshot({ resolved, config }));
 }
 
-function setGatewaySnapshot(secrets?: AurotroneConfig["secrets"]): void {
-  const resolved: AurotroneConfig = {
+function setGatewaySnapshot(secrets?: MaxConfig["secrets"]): void {
+  const resolved: MaxConfig = {
     gateway: { port: 18789 },
     ...(secrets ? { secrets } : {}),
   };
@@ -222,7 +222,7 @@ function writeSecurePluginEntrypoint(pathname: string, contents: string): void {
   fs.chmodSync(pathname, 0o644);
 }
 
-function withRuntimeDefaults(resolved: AurotroneConfig): AurotroneConfig {
+function withRuntimeDefaults(resolved: MaxConfig): MaxConfig {
   return {
     ...resolved,
     agents: {
@@ -240,7 +240,7 @@ function makeInvalidSnapshot(params: {
 }): ConfigFileSnapshot {
   return {
     ...buildSnapshot({ resolved: {}, config: {} }),
-    path: "/tmp/custom-aurotrone.json",
+    path: "/tmp/custom-max.json",
     valid: false,
     warnings: [],
     ...params,
@@ -269,12 +269,12 @@ async function runValidateJsonAndGetPayload() {
   };
 }
 
-function firstWrittenConfig(): AurotroneConfig {
+function firstWrittenConfig(): MaxConfig {
   const written = mockCall(mockWriteConfigFile)[0];
   if (!written) {
     throw new Error("expected written config");
   }
-  return written as AurotroneConfig;
+  return written as MaxConfig;
 }
 
 function firstWriteConfigOptions(): Parameters<ConfigCliWriter>[1] {
@@ -411,12 +411,12 @@ describe("config cli", () => {
         name: "plugin install records",
         args: [
           "set",
-          'plugins.installs["aurotrone-web-search"].spec',
-          '"@ollama/aurotrone-web-search@0.2.2"',
+          'plugins.installs["max-web-search"].spec',
+          '"@ollama/max-web-search@0.2.2"',
           "--strict-json",
           "--dry-run",
         ],
-        messages: ["aurotrone plugins install <spec>", "aurotrone plugins update <plugin-id>"],
+        messages: ["max plugins install <spec>", "max plugins update <plugin-id>"],
       },
       {
         name: "direct managed metadata (#80849)",
@@ -471,7 +471,7 @@ describe("config cli", () => {
     ] as const)(
       "cleans up inactive gateway credentials from $name",
       async ({ before, args, after, removed }) => {
-        const resolved: AurotroneConfig = {
+        const resolved: MaxConfig = {
           gateway: { auth: before },
         };
         setSnapshot(resolved);
@@ -485,7 +485,7 @@ describe("config cli", () => {
     );
 
     it("rejects protected model map replacement unless explicitly requested", async () => {
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         agents: {
           defaults: {
             models: {
@@ -512,7 +512,7 @@ describe("config cli", () => {
       const refId = "REDIRECTED_REF_ID";
       const resolved = {
         channels: { discord: { accounts: [{ token: existingValue }] } },
-      } as unknown as AurotroneConfig;
+      } as unknown as MaxConfig;
       setSnapshot(resolved);
 
       await expect(
@@ -545,7 +545,7 @@ describe("config cli", () => {
       },
       {
         path: "gateway.port",
-        error: "Aurotrone config is invalid",
+        error: "Max config is invalid",
         invalidConfig: true,
       },
     ])(
@@ -584,7 +584,7 @@ describe("config cli", () => {
       setSnapshot(config);
       await expect(runConfigCommand(["config", "validate"])).rejects.toThrow(ExitError);
       expectErrorIncludes(
-        '  aurotrone.json:1 — gateway: 3 unknown settings\n    "a,b"\n    "say\\"hi"\n    "old.mode"',
+        '  max.json:1 — gateway: 3 unknown settings\n    "a,b"\n    "say\\"hi"\n    "old.mode"',
       );
       expectErrorIncludes('  Top level: 1 unknown setting\n    "oldSetting"');
 
@@ -596,7 +596,7 @@ describe("config cli", () => {
             message: expect.stringContaining("Unrecognized keys"),
             code: "unrecognized_keys",
             keys: ["a,b", 'say"hi', "old.mode"],
-            file: "/tmp/aurotrone.json",
+            file: "/tmp/max.json",
             line: 1,
           },
           { path: "<root>", code: "unrecognized_keys", keys: ["oldSetting"] },
@@ -633,7 +633,7 @@ describe("config cli", () => {
           "This is a plugin packaging issue, not a local config problem.",
           "disable/uninstall the plugin",
         ],
-        excludes: ["aurotrone doctor --fix"],
+        excludes: ["max doctor --fix"],
       },
       {
         name: "a missing config file",
@@ -662,7 +662,7 @@ describe("config cli", () => {
     it.skipIf(process.platform === "win32")(
       "reports exec provider command-path errors in --json validate output",
       async () => {
-        const root = tempDirs.make("aurotrone-config-validate-json-link-");
+        const root = tempDirs.make("max-config-validate-json-link-");
         const symlinkPath = path.join(root, "node-link");
         fs.symlinkSync(process.execPath, symlinkPath);
         setGatewaySnapshot({
@@ -679,10 +679,10 @@ describe("config cli", () => {
           ok: false,
           error: {
             type: "cli_error",
-            message: expect.stringContaining("Aurotrone config is invalid"),
+            message: expect.stringContaining("Max config is invalid"),
           },
           valid: false,
-          path: "/tmp/aurotrone.json",
+          path: "/tmp/max.json",
           issues: [
             {
               path: "secrets.providers.execmain.command",
@@ -727,7 +727,7 @@ describe("config cli", () => {
     it("writes array-indexed sibling SecretRefs to their registered ref path in batch mode", async () => {
       const resolved = {
         channels: { discord: { accounts: [{ token: "existing-token" }] } },
-      } as unknown as AurotroneConfig;
+      } as unknown as MaxConfig;
       const ref = { source: "env", provider: "default", id: "DISCORD_ACCOUNT_TOKEN" };
       const configPath = "channels.discord.accounts[0].token";
       setSnapshot(resolved);
@@ -750,7 +750,7 @@ describe("config cli", () => {
     it("keeps a quoted numeric record key distinct from an array-indexed secret target", async () => {
       const resolved = {
         channels: { discord: { accounts: { "0": { token: "existing-token" } } } },
-      } as unknown as AurotroneConfig;
+      } as unknown as MaxConfig;
       const ref = { source: "env", provider: "default", id: "DISCORD_ACCOUNT_TOKEN" };
       setSnapshot(resolved);
 
@@ -811,7 +811,7 @@ describe("config cli", () => {
 
     it("preserves normal provider env keys and literal values", async () => {
       setGatewaySnapshot();
-      const command = path.join(tempDirs.make("aurotrone-config-provider-env-"), "resolver");
+      const command = path.join(tempDirs.make("max-config-provider-env-"), "resolver");
       writeSecurePluginEntrypoint(command, "// Fixture command; never executed.\n");
       await runConfigSet(
         "secrets.providers.runner",
@@ -849,7 +849,7 @@ describe("config cli", () => {
       ]),
     ])("does not disclose provider env values for a %s entry", async (_name, entry, message) => {
       const secret = "SYNTHETIC_PROVIDER_ENV_SECRET";
-      const command = path.join(tempDirs.make("aurotrone-config-provider-key-"), "resolver");
+      const command = path.join(tempDirs.make("max-config-provider-key-"), "resolver");
       writeSecurePluginEntrypoint(command, "// Fixture command; never executed.\n");
 
       await expect(
@@ -875,7 +875,7 @@ describe("config cli", () => {
     it.skipIf(process.platform === "win32")(
       "rejects an unsafe exec provider command before writing",
       async () => {
-        const root = tempDirs.make("aurotrone-config-set-link-");
+        const root = tempDirs.make("max-config-set-link-");
         const symlinkPath = path.join(root, "node-link");
         fs.symlinkSync(process.execPath, symlinkPath);
         setGatewaySnapshot({
@@ -893,7 +893,7 @@ describe("config cli", () => {
     );
 
     it("fails dry-run when skipped exec refs use an unconfigured provider", async () => {
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         gateway: { port: 18789 },
         secrets: {
           providers: {},
@@ -936,7 +936,7 @@ describe("config cli", () => {
     it("retains an existing object for an empty-object config patch", async () => {
       const slack = { enabled: true, mode: "socket" as const };
       setSnapshot({ channels: { slack } });
-      const pathname = writeTempJson5File("aurotrone-config-patch-empty", {
+      const pathname = writeTempJson5File("max-config-patch-empty", {
         channels: { slack: {} },
       });
       await runConfigPatch(pathname);
@@ -955,7 +955,7 @@ describe("config cli", () => {
           },
         };
         if (mode !== "referenced") {
-          const rootDir = tempDirs.make("aurotrone-config-plugin-provider-");
+          const rootDir = tempDirs.make("max-config-plugin-provider-");
           writeSecurePluginEntrypoint(path.join(rootDir, "index.js"), "export default {};\n");
           writeSecurePluginEntrypoint(
             path.join(rootDir, "resolve.mjs"),
@@ -970,7 +970,7 @@ describe("config cli", () => {
                   origin: "bundled",
                   rootDir,
                   source: path.join(rootDir, "index.js"),
-                  manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
+                  manifestPath: path.join(rootDir, "max.plugin.json"),
                   secretProviderIntegrations: {
                     vault: { source: "exec", command: "${node}", args: ["./resolve.mjs"] },
                   },
@@ -986,10 +986,10 @@ describe("config cli", () => {
                 gateway: { auth: { mode: "token" } },
                 secrets: { providers: { team: provider } },
               }
-            : { secrets: { providers: {} } }) as unknown as AurotroneConfig,
+            : { secrets: { providers: {} } }) as unknown as MaxConfig,
         );
         const patch = writeTempJson5File(
-          "aurotrone-config-plugin-provider",
+          "max-config-plugin-provider",
           mode === "referenced"
             ? {
                 gateway: {
@@ -1029,9 +1029,9 @@ describe("config cli", () => {
     );
 
     it("reports schema errors for deeply nested replacement values without an engine failure", async () => {
-      const resolved = {} as unknown as AurotroneConfig;
+      const resolved = {} as unknown as MaxConfig;
       setSnapshot(resolved);
-      const pathname = path.join(tempDirs.make("aurotrone-config-deep-replacement-"), "patch.json5");
+      const pathname = path.join(tempDirs.make("max-config-deep-replacement-"), "patch.json5");
       const nestedArray = "[".repeat(20_000) + "0" + "]".repeat(20_000);
       fs.writeFileSync(pathname, `{agents:{defaults:{params:${nestedArray}}}}`, "utf8");
       await expect(
@@ -1064,7 +1064,7 @@ describe("config cli", () => {
     });
 
     it("emits structured JSON and actionable stderr for a missing patch file", async () => {
-      const file = "/nonexistent/aurotrone-config-json-patch.json5";
+      const file = "/nonexistent/max-config-json-patch.json5";
       const message = `--file not found: ${file}`;
       await expect(runConfigPatch(file, "--dry-run", "--json")).rejects.toThrow(ExitError);
 
@@ -1149,7 +1149,7 @@ describe("config cli", () => {
         message: "provider removed",
       },
     ])("fails dry-run when $name breaks an existing ref", async ({ args, message }) => {
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         gateway: {
           port: 18789,
           auth: {
@@ -1205,7 +1205,7 @@ describe("config cli", () => {
 
   describe("config unset", () => {
     it("prints unset dry-run JSON for an absent path", async () => {
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         gateway: { port: 18789 },
         tools: {
           profile: "coding",
@@ -1235,7 +1235,7 @@ describe("config cli", () => {
     it("reports No change when removing a normalized duplicate leaves config unchanged", async () => {
       const retired = "google/gemini-3-pro-preview";
       const canonical = "google/gemini-3.1-pro-preview";
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         agents: {
           defaults: {
             models: {
@@ -1254,7 +1254,7 @@ describe("config cli", () => {
     });
 
     it("validates existing refs when unset dry-run removes secret defaults", async () => {
-      const resolved: AurotroneConfig = {
+      const resolved: MaxConfig = {
         gateway: {
           port: 18789,
           auth: { mode: "token", token: "${WEB_SEARCH_API_KEY}" },
@@ -1268,7 +1268,7 @@ describe("config cli", () => {
             vaultenv: { source: "env" },
           },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       setSnapshot(resolved);
 
       await runConfigCommand(["config", "unset", "secrets.defaults", "--dry-run"]);
@@ -1281,7 +1281,7 @@ describe("config cli", () => {
         provider: "default",
         id: "WEB_SEARCH_API_KEY",
       });
-      expectLogIncludes("Dry run successful: 1 update(s) validated against /tmp/aurotrone.json.");
+      expectLogIncludes("Dry run successful: 1 update(s) validated against /tmp/max.json.");
     });
 
     it("rejects unset when the value exists only in runtime defaults", async () => {
@@ -1293,7 +1293,7 @@ describe("config cli", () => {
             },
           },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const runtimeMerged = {
         agents: {
           defaults: {
@@ -1302,7 +1302,7 @@ describe("config cli", () => {
             },
           },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const aliasPath = 'agents.defaults.models["openai/gpt-5.4"].alias';
       setSnapshot(resolved, runtimeMerged);
 
@@ -1310,7 +1310,7 @@ describe("config cli", () => {
 
       expectLogExcludes("No change");
       expectErrorIncludes(
-        `Config path not found in authored config: ${aliasPath}. It only exists after runtime defaults are applied, so there is nothing for config unset to remove. Use aurotrone config set <path> <value> to override the inherited value.`,
+        `Config path not found in authored config: ${aliasPath}. It only exists after runtime defaults are applied, so there is nothing for config unset to remove. Use max config set <path> <value> to override the inherited value.`,
       );
       expect(mockWriteConfigFile).not.toHaveBeenCalled();
 
@@ -1352,7 +1352,7 @@ describe("config cli", () => {
         name: "broad plugin removal",
         config: {
           plugins: {
-            load: { paths: ["/tmp/aurotrone-plugins-a"] },
+            load: { paths: ["/tmp/max-plugins-a"] },
             entries: { canvas: { enabled: true } },
           },
         },
@@ -1391,24 +1391,24 @@ describe("config cli", () => {
     it.each([false, true])(
       "resolves the active path without initializing state (json=%s)",
       async (json) => {
-        const home = tempDirs.make("aurotrone-config-file-");
+        const home = tempDirs.make("max-config-file-");
         const profile = "configfile-probe";
-        const stateDir = path.join(home, `.aurotrone-${profile}`);
+        const stateDir = path.join(home, `.max-${profile}`);
         const configPath = json
-          ? path.join(os.tmpdir(), "aurotrone-json-config", "aurotrone.json")
-          : path.join(stateDir, "aurotrone.json");
-        vi.stubEnv("AUROTRONE_HOME", home);
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", "");
-        vi.stubEnv("AUROTRONE_PROFILE", "");
-        vi.stubEnv("AUROTRONE_STATE_DIR", "");
-        vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+          ? path.join(os.tmpdir(), "max-json-config", "max.json")
+          : path.join(stateDir, "max.json");
+        vi.stubEnv("MAX_HOME", home);
+        vi.stubEnv("MAX_CONFIG_PATH", "");
+        vi.stubEnv("MAX_PROFILE", "");
+        vi.stubEnv("MAX_STATE_DIR", "");
+        vi.stubEnv("MAX_TEST_FAST", "1");
         applyCliProfileEnv({ profile });
         if (json) {
-          vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+          vi.stubEnv("MAX_CONFIG_PATH", configPath);
         }
         mockReadConfigFileSnapshot.mockImplementationOnce(async () => {
           fs.mkdirSync(path.join(stateDir, "state"), { recursive: true });
-          fs.writeFileSync(path.join(stateDir, "state", "aurotrone.sqlite"), "initialized");
+          fs.writeFileSync(path.join(stateDir, "state", "max.sqlite"), "initialized");
           const snapshot = buildSnapshot({ resolved: {}, config: {} });
           snapshot.path = configPath;
           return snapshot;

@@ -4,17 +4,17 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   resolveClaudeThinkingProfile,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
+} from "max/plugin-sdk/claude-model-runtime";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderRuntimeModel,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   resolveClaudeNativeThinkingLevelMap,
   supportsClaudeNativeMaxEffort,
   usesClaude5RequestContract,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import { AMAZON_BEDROCK_ERGO_DEFAULT_THINKING_LEVEL } from "./model-profiles/ergo.generated.js";
 
 export const AMAZON_ERGO_ID = "amazon.ergo-1.0";
@@ -86,7 +86,7 @@ export function resolveBedrockThinkingProfile(
     const admitted =
       requested !== undefined &&
       ctx.provider === "amazon-bedrock" &&
-      ctx.agentRuntime === "aurotrone" &&
+      ctx.agentRuntime === "max" &&
       (ctx.api == null || ctx.api === "bedrock-converse-stream") &&
       matchesAmazonErgoProfile(modelId, params?.canonicalModelId) &&
       ctx.thinkingLevelMap?.[requested] !== null &&

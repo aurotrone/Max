@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { isDiagnosticFlagEnabled } from "./diagnostic-flags.js";
 
 describe("isDiagnosticFlagEnabled", () => {
   it("treats blank env values as no extra flags", () => {
     const cfg = {
       diagnostics: { flags: ["telegram.http"] },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(
       isDiagnosticFlagEnabled("telegram.http", cfg, {
-        AUROTRONE_DIAGNOSTICS: "   ",
+        MAX_DIAGNOSTICS: "   ",
       } as NodeJS.ProcessEnv),
     ).toBe(true);
   });
@@ -18,12 +18,12 @@ describe("isDiagnosticFlagEnabled", () => {
   it("treats false-like env values as disable overrides", () => {
     const cfg = {
       diagnostics: { flags: ["telegram.http"] },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     for (const raw of ["0", "false", "off", "none"]) {
       expect(
         isDiagnosticFlagEnabled("telegram.http", cfg, {
-          AUROTRONE_DIAGNOSTICS: raw,
+          MAX_DIAGNOSTICS: raw,
         } as NodeJS.ProcessEnv),
       ).toBe(false);
     }
@@ -40,17 +40,17 @@ describe("diagnostic flag patterns", () => {
       ["anything", "all"],
       ["anything", "*"],
     ] as const) {
-      expect(isDiagnosticFlagEnabled(flag, undefined, { AUROTRONE_DIAGNOSTICS: pattern })).toBe(
+      expect(isDiagnosticFlagEnabled(flag, undefined, { MAX_DIAGNOSTICS: pattern })).toBe(
         true,
       );
     }
   });
 
   it("rejects blank and non-matching flags", () => {
-    expect(isDiagnosticFlagEnabled("   ", undefined, { AUROTRONE_DIAGNOSTICS: "*" })).toBe(false);
+    expect(isDiagnosticFlagEnabled("   ", undefined, { MAX_DIAGNOSTICS: "*" })).toBe(false);
     expect(
       isDiagnosticFlagEnabled("cache.hit", undefined, {
-        AUROTRONE_DIAGNOSTICS: "cache.miss,tool.*",
+        MAX_DIAGNOSTICS: "cache.miss,tool.*",
       }),
     ).toBe(false);
   });

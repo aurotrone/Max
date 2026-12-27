@@ -72,7 +72,7 @@ function containedFixture(
   extraEntrypoints: readonly string[] = [],
 ) {
   const ancestor = fs.realpathSync.native(
-    command.createTempDir("aurotrone-declaration-resolution-"),
+    command.createTempDir("max-declaration-resolution-"),
   );
   const root = path.join(ancestor, ".claude/worktrees/validation");
   const fixture = createFixture(command, groups, root, extraEntrypoints);
@@ -109,7 +109,7 @@ function containedFixture(
   const entry = Object.values(fixture.declarations).flat()[0]!;
   fs.appendFileSync(
     path.join(root, entry),
-    '\nexport { inferredOrigin } from "@aurotrone/llm-core";\n',
+    '\nexport { inferredOrigin } from "@max/llm-core";\n',
   );
   return { ...fixture, ancestorInput, localInput: `${local}/index.d.ts` };
 }
@@ -197,7 +197,7 @@ for (const [name, target] of [["sdk", undefined], ["gateway-client", ["node22.19
 }
 await buildWorkspacePackage("sdk");
 assert.match(fs.readFileSync("packages/sdk/dist/index.d.mts", "utf8"), /sdkMarker.*"sdk"/);
-process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD = "1";
+process.env.MAX_RUN_NODE_SKIP_DTS_BUILD = "1";
 const packageDir = path.join(root, "packages/gateway-client");
 process.chdir(packageDir);
 await buildWorkspacePackage("gateway-client");
@@ -483,7 +483,7 @@ it.concurrent.for([true, false])("honors dts=%s overrides for every owner", (dts
     await run(`
 import { build } from "tsdown";
 const buildFixture = makeBuild(build);
-process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD = ${JSON.stringify(dts ? "1" : "0")};
+process.env.MAX_RUN_NODE_SKIP_DTS_BUILD = ${JSON.stringify(dts ? "1" : "0")};
 const { default: configs } = await import("./tsdown.config.ts");
 const { default: ai } = await import("./tsdown.ai.config.ts");
 // Each default is imported once; every owner still gets a separate real build and output tree.

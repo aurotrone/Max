@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createConfigIO } from "../config/io.factory.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import * as manifestRegistry from "../plugins/manifest-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -16,15 +16,15 @@ import {
 
 export function registerInvalidConfigReloadTests(tempDirs: { make(prefix: string): string }) {
   it("skips schema-invalid saves using the Gateway's prepared plugin metadata", async () => {
-    const root = tempDirs.make("aurotrone-invalid-reload-");
-    const configPath = path.join(root, "aurotrone.json");
-    const initialConfig: AurotroneConfig = { gateway: { reload: {} } };
+    const root = tempDirs.make("max-invalid-reload-");
+    const configPath = path.join(root, "max.json");
+    const initialConfig: MaxConfig = { gateway: { reload: {} } };
     const io = createConfigIO({
       configPath,
       env: {
         HOME: root,
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
       homedir: () => root,
       observe: false,

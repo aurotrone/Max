@@ -1,13 +1,13 @@
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateReadOptions } from "../state/aurotrone-state-read.types.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
+import type { MaxStateReadOptions } from "../state/max-state-read.types.js";
 import type { TemplateInventory } from "./inventory-read.kernel.js";
 
 export async function readTemplateInventory(
-  options: AurotroneStateDatabaseOptions = {},
-  readOptions?: AurotroneStateReadOptions,
+  options: MaxStateDatabaseOptions = {},
+  readOptions?: MaxStateReadOptions,
 ): Promise<TemplateInventory> {
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     options,
     { type: "templates.inventory" },
     readOptions,

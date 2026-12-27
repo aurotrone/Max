@@ -78,7 +78,7 @@ const externalCta = (href: string, labelKey: string): AppCardCta => ({
   labelKey,
 });
 const docsCta = (path: string) =>
-  externalCta(`https://docs.aurotrone.ai${path}`, "appsPage.ctaDocs");
+  externalCta(`https://docs.max.ai${path}`, "appsPage.ctaDocs");
 
 const APP_SECTIONS: readonly AppSection[] = [
   {
@@ -92,7 +92,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.ios",
         ctas: [
           externalCta(
-            "https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132",
+            "https://apps.apple.com/app/max-ai-that-does-things/id6780396132",
             "appsPage.ctaAppStore",
           ),
           docsCta("/platforms/ios"),
@@ -105,7 +105,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.android",
         ctas: [
           externalCta(
-            "https://play.google.com/store/apps/details?id=ai.aurotrone.app",
+            "https://play.google.com/store/apps/details?id=ai.max.app",
             "appsPage.ctaPlayStore",
           ),
           docsCta("/platforms/android"),
@@ -145,7 +145,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         icon: appsBrandIcons.apple,
         copyKey: "appsPage.cards.macos",
         ctas: [
-          externalCta("https://github.com/aurotrone/aurotrone/releases", "appsPage.ctaDownload"),
+          externalCta("https://github.com/max/Max/releases", "appsPage.ctaDownload"),
           docsCta("/platforms/macos"),
         ],
       },
@@ -156,7 +156,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.windows",
         ctas: [
           externalCta(
-            "https://github.com/aurotrone/aurotrone-windows-node/releases/latest",
+            "https://github.com/max/Max-windows-node/releases/latest",
             "appsPage.ctaDownload",
           ),
           docsCta("/platforms/windows"),
@@ -168,7 +168,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         icon: appsBrandIcons.linux,
         copyKey: "appsPage.cards.linux",
         ctas: [
-          externalCta("https://github.com/aurotrone/aurotrone/releases", "appsPage.ctaDownload"),
+          externalCta("https://github.com/max/Max/releases", "appsPage.ctaDownload"),
           docsCta("/platforms/linux"),
         ],
       },
@@ -185,10 +185,10 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.chrome",
         ctas: [
           externalCta(
-            "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig",
+            "https://chromewebstore.google.com/detail/max/kcdjddhmeafeomebliikmbpblkmkfoig",
             "appsPage.ctaChromeWebStore",
           ),
-          externalCta("https://docs.aurotrone.ai/tools/chrome-extension", "appsPage.ctaSetupGuide"),
+          externalCta("https://docs.max.ai/tools/chrome-extension", "appsPage.ctaSetupGuide"),
         ],
       },
       {
@@ -218,7 +218,7 @@ const COMMUNITY_LINKS: ReadonlyArray<{ href: string; icon: () => JSX.Element; la
       labelKey: "appsPage.linkDiscord",
     },
     {
-      href: "https://docs.aurotrone.ai",
+      href: "https://docs.max.ai",
       icon: () => <Icon name="book" />,
       labelKey: "appsPage.linkDocs",
     },

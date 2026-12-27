@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { setImmediate as yieldImmediate } from "node:timers/promises";
 import { promisify } from "node:util";
 import { constants, createDeflateRaw, deflateRawSync } from "node:zlib";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ClientOptions } from "ws";
 import * as Ws from "../../../packages/gateway-client/src/websocket.test-support.js";
@@ -417,7 +417,7 @@ it("shares broadcast compression by audience and window and packs small outputs"
       connect: {
         minProtocol: 3,
         maxProtocol: 3,
-        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "ui" },
+        client: { id: "max-control-ui", version: "test", platform: "web", mode: "ui" },
         role: "operator",
         scopes: ["operator.admin"],
       },

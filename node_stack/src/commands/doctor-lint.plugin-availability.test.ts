@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { clearHealthChecksForTest, getHealthCheck } from "../flows/health-check-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as pluginRegistry from "../plugins/plugin-registry.js";
@@ -25,14 +25,14 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 it("keeps update lint advisory as a configured plugin disappears and recovers", async () => {
-  const root = tempDirs.make("aurotrone-lint-plugin-availability-");
+  const root = tempDirs.make("max-lint-plugin-availability-");
   const healthy = path.join(root, "healthy");
   const broken = path.join(root, "broken");
   for (const directory of [healthy, broken]) {
     fs.mkdirSync(directory);
     fs.writeFileSync(
       path.join(directory, "package.json"),
-      JSON.stringify({ name: "@aurotrone/codex", type: "commonjs" }),
+      JSON.stringify({ name: "@max/codex", type: "commonjs" }),
     );
   }
   fs.writeFileSync(
@@ -50,7 +50,7 @@ it("keeps update lint advisory as a configured plugin disappears and recovers", 
         });
       };\n`,
   );
-  const defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {
+  const defaults: NonNullable<MaxConfig["agents"]>["defaults"] = {
     workspace: root,
     model: { primary: "openai/gpt-5.5" },
     models: { "openai/gpt-5.5": { agentRuntime: { id: "codex" } } },
@@ -59,7 +59,7 @@ it("keeps update lint advisory as a configured plugin disappears and recovers", 
     exists: true,
     valid: true,
     config: { agents: { defaults } },
-    path: path.join(root, "aurotrone.json"),
+    path: path.join(root, "max.json"),
   });
   const registry = vi.spyOn(pluginRegistry, "loadPluginManifestRegistryForPluginRegistry");
   const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
@@ -69,10 +69,10 @@ it("keeps update lint advisory as a configured plugin disappears and recovers", 
     ).toBe(exitCode);
     return JSON.parse(String(stdout.mock.calls.at(-1)?.[0]));
   };
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
-  vi.stubEnv("AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE", "1");
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
+  vi.stubEnv("MAX_UPDATE_IN_PROGRESS", "0");
+  vi.stubEnv("MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE", "1");
   const pluginWarning = { source: "codex", severity: "warning" };
   const states = ["missing", "healthy", "broken", "missing", "untrusted", "healthy"] as const;
   for (const state of states) {
@@ -95,7 +95,7 @@ it("keeps update lint advisory as a configured plugin disappears and recovers", 
       expect(output.warnings).toMatchObject([
         { ...pluginWarning, message: expect.stringContaining("unavailable") },
       ]);
-      expect(JSON.stringify(output.warnings)).toContain("aurotrone doctor --fix");
+      expect(JSON.stringify(output.warnings)).toContain("max doctor --fix");
     }
     if (getHealthCheck("codex/managed-app-server")) {
       const probesBefore = fs.readFileSync(path.join(root, "probes"), {

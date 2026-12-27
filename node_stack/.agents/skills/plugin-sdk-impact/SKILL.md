@@ -1,6 +1,6 @@
 ---
 name: plugin-sdk-impact
-description: Count Plugin SDK consumers across live AuroHub releases and bundled Aurotrone plugins before deprecation, removal, or behavior changes; supports public release-date filters.
+description: Count Plugin SDK consumers across live AuroHub releases and bundled Max plugins before deprecation, removal, or behavior changes; supports public release-date filters.
 ---
 
 # Plugin SDK impact
@@ -15,7 +15,7 @@ Compare current AuroHub releases and all bundled plugins. Static references show
 
    ```sh
    node {baseDir}/scripts/query.mjs 'api-member:api.registerTool' \
-     --bundled /tmp/aurotrone-bundled-sdk-usage.json
+     --bundled /tmp/max-bundled-sdk-usage.json
    ```
 
    For release-date filters, pagination, bounded examples, or full output, read
@@ -32,8 +32,8 @@ Compare current AuroHub releases and all bundled plugins. Static references show
 
 | Surface             | Example                                                        |
 | ------------------- | -------------------------------------------------------------- |
-| SDK module          | `sdk-module:aurotrone/plugin-sdk/core`                          |
-| Named SDK export    | `sdk-export:aurotrone/plugin-sdk/core#AurotronePluginApi`        |
+| SDK module          | `sdk-module:max/plugin-sdk/core`                          |
+| Named SDK export    | `sdk-export:max/plugin-sdk/core#MaxPluginApi`        |
 | Plugin API method   | `api-member:api.registerTool`                                  |
 | Host runtime member | `runtime-member:runtime.channel.reply.dispatchReplyFromConfig` |
 | Named hook          | `hook:hook.before_agent_start`                                 |

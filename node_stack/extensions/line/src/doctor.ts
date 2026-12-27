@@ -1,10 +1,10 @@
-import { parseAccessGroupAllowFromEntry } from "aurotrone/plugin-sdk/access-groups";
-import { firstDefined } from "aurotrone/plugin-sdk/allow-from";
+import { parseAccessGroupAllowFromEntry } from "max/plugin-sdk/access-groups";
+import { firstDefined } from "max/plugin-sdk/allow-from";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorEmptyAllowlistAccountContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { isRecord, readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeLineAllowEntry } from "./bot-access.js";
 import {
   resolveExactLineGroupConfigKey,

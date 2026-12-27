@@ -1,7 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { asNullableRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
-import { writeStableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { asNullableRecord as readRecord } from "@max/normalization-core/record-coerce";
+import { writeStableStringify } from "@max/normalization-core/stable-stringify";
 import {
   hasDisplayableSessionMessage,
   readSessionMessageDisplayContent,
@@ -103,7 +103,7 @@ export function readFinalContentIdentity(message: unknown): string | null {
   }
   const identity = readSessionMessageIdentity(message);
   const record = readRecord(terminalMessage);
-  const metadata = readRecord(record?.["__aurotrone"]);
+  const metadata = readRecord(record?.["__max"]);
   const hash = sha256.create();
   try {
     writeStableStringify(
@@ -237,7 +237,7 @@ export function findUniqueSnapshotTerminalMatch(
     );
   };
   const durableTerminalMatches = matches.filter((entry) => {
-    const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
+    const metadata = readRecord(readRecord(entry.message)?.["__max"]);
     return (
       (metadata?.runTerminal === true ||
         (entry.identity?.runId === current.identity?.runId &&
@@ -252,7 +252,7 @@ export function findUniqueSnapshotTerminalMatch(
   if (!entry) {
     return null;
   }
-  const metadata = readRecord(readRecord(entry.message)?.["__aurotrone"]);
+  const metadata = readRecord(readRecord(entry.message)?.["__max"]);
   return {
     entry,
     inferred: metadata?.runTerminal !== true && !hasTerminalStopReason(entry.message),

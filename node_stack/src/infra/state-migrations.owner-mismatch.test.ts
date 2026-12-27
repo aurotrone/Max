@@ -5,15 +5,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { assertDoctorPreflightMigrationsComplete } from "../commands/doctor-config-preflight-migrations.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 import * as migrationTargets from "./state-migrations.media-persistence-targets.js";
 import { migrateLegacyMediaPersistence } from "./state-migrations.media-persistence.js";
@@ -33,13 +33,13 @@ function mutateDatabase(target: string, sql: string, ...values: SQLInputValue[])
 }
 
 async function copiedOwnerFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   eventsBySession: Parameters<typeof createLegacyDatabaseFixture>[0]["eventsBySession"] = {},
 ) {
   const cfg = { agents: { entries: { main: {}, cleaner: {} } } };
   await state.writeConfig(cfg);
   const source = createLegacyDatabaseFixture({ env: state.env, eventsBySession });
-  const target = state.statePath("agents", "cleaner", "agent", "aurotrone-agent.sqlite");
+  const target = state.statePath("agents", "cleaner", "agent", "max-agent.sqlite");
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.copyFileSync(source, target, fs.constants.COPYFILE_EXCL);
   const run = () =>
@@ -54,7 +54,7 @@ async function copiedOwnerFixture(
 }
 
 it("retains archives beside a refused database", async () => {
-  await withAurotroneTestState({ prefix: "aurotrone shared archives " }, async (state) => {
+  await withMaxTestState({ prefix: "max shared archives " }, async (state) => {
     const source = createLegacyDatabaseFixture({ env: state.env, eventsBySession: {} });
     const healthy = createLegacyDatabaseFixture({
       agentId: "healthy",
@@ -94,7 +94,7 @@ it("retains archives beside a refused database", async () => {
 
     expect(result.refusedAgentDatabasePaths).toEqual([target]);
     expect(readDatabaseSnapshot(healthyPath).version.user_version).toBe(
-      AUROTRONE_AGENT_SCHEMA_VERSION,
+      MAX_AGENT_SCHEMA_VERSION,
     );
     expect(fs.readFileSync(target).equals(original)).toBe(true);
 
@@ -103,7 +103,7 @@ it("retains archives beside a refused database", async () => {
 });
 
 it("recovers identical wrong-owner copies despite short reads", async () => {
-  await withAurotroneTestState({ prefix: "aurotrone owner mismatch " }, async (state) => {
+  await withMaxTestState({ prefix: "max owner mismatch " }, async (state) => {
     const { cfg, source, target, run } = await copiedOwnerFixture(state);
     const original = fs.readFileSync(source);
     expect(fs.readFileSync(target).equals(original)).toBe(true);
@@ -154,22 +154,22 @@ it("recovers identical wrong-owner copies despite short reads", async () => {
     expect(() => throwIfDoctorStateMigrationRefused(result.stepReceipts)).not.toThrow();
     const copies = fs
       .readdirSync(path.dirname(target))
-      .filter((file) => file.startsWith("aurotrone-agent.sqlite.corrupt-"));
+      .filter((file) => file.startsWith("max-agent.sqlite.corrupt-"));
     expect(copies).toHaveLength(1);
     expect(fs.readFileSync(path.join(path.dirname(target), copies[0]!))).toEqual(original);
     expect(result.warnings.join("\n")).toContain(copies[0]);
-    const fresh = openAurotroneAgentDatabase({ agentId: "cleaner", env: state.env });
+    const fresh = openMaxAgentDatabase({ agentId: "cleaner", env: state.env });
     const sql =
       "SELECT agent_id, (SELECT COUNT(*) FROM transcript_events) AS count FROM schema_meta WHERE meta_key = 'primary'";
     expect(fresh.db.prepare(sql).get()).toMatchObject({ agent_id: "cleaner", count: 0 });
     await expect(
-      assertAurotroneDatabasesReady({ env: state.env, operation: "gateway-startup", config: cfg }),
+      assertMaxDatabasesReady({ env: state.env, operation: "gateway-startup", config: cfg }),
     ).resolves.toBeUndefined();
   });
 });
 
 it("runs independent repairs while refusing divergent copies", async () => {
-  await withAurotroneTestState({ prefix: "aurotrone divergent owner " }, async (state) => {
+  await withMaxTestState({ prefix: "max divergent owner " }, async (state) => {
     const event = { type: "message", id: "shared", timestamp: 1, message: { role: "user" } };
     const { cfg, target, run } = await copiedOwnerFixture(state, {
       history: [event],
@@ -192,7 +192,7 @@ it("runs independent repairs while refusing divergent copies", async () => {
 
     expect(fs.existsSync(execPath)).toBe(false);
     expect(
-      openAurotroneStateDatabase({ env: state.env })
+      openMaxStateDatabase({ env: state.env })
         .db.prepare(
           "SELECT default_security FROM exec_approvals_config WHERE config_key = 'current'",
         )
@@ -224,7 +224,7 @@ it("runs independent repairs while refusing divergent copies", async () => {
     expect(warning).toContain("belongs to agent main");
     expect(warning).toContain("quarantine move");
     expect(warning).toContain(".corrupt-");
-    expect(warning).toContain("aurotrone doctor --fix");
+    expect(warning).toContain("max doctor --fix");
     expect(() => throwIfDoctorStateMigrationRefused(result.stepReceipts)).toThrow(
       "Independent state repairs were run",
     );

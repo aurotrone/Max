@@ -1,5 +1,5 @@
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { scrubDoctorErrorMessage } from "./doctor-error-message.js";
 import { withDoctorProgress } from "./doctor-health-startup.js";
 import { listHealthChecks } from "./health-check-registry.js";
@@ -19,7 +19,7 @@ interface DoctorRepairRunOptions {
 }
 
 interface DoctorRepairRunResult {
-  readonly config: AurotroneConfig;
+  readonly config: MaxConfig;
   readonly findings: readonly HealthFinding[];
   readonly remainingFindings: readonly HealthFinding[];
   readonly changes: readonly string[];
@@ -65,8 +65,8 @@ export async function runDoctorHealthRepairs(
         category: "fix-now",
         message: `Doctor could not complete ${check.description}: ${cause}`,
         fixHint:
-          "Inspect the reported cause and correct the failed prerequisite, then rerun aurotrone doctor. This check has not established its health.",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#understanding-findings",
+          "Inspect the reported cause and correct the failed prerequisite, then rerun max doctor. This check has not established its health.",
+        docsUrl: "https://docs.max.ai/cli/doctor/running#understanding-findings",
       };
       outcome.findings.push(inspectionFailure);
       outcome.remainingFindings.push(inspectionFailure);

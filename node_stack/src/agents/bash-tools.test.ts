@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import type { SessionEventReceipt } from "../auto-reply/reply/session-event-contract.js";
 import * as sessionEvents from "../auto-reply/reply/session-event-handoff.js";
@@ -19,13 +19,13 @@ import {
 import * as gatewayWork from "../process/gateway-work-admission.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { SessionWatchdogError } from "../sessions/session-controller.watchdog-error.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import {
   getFinishedSession,
   processSessionInstanceId,
@@ -80,12 +80,12 @@ vi.mock("../process/supervisor/index.js", async () => {
     const pathKey = "Path" in shellEnv && !("PATH" in shellEnv) ? "Path" : "PATH";
     return splitCommands(command)
       .map((segment) => {
-        if (segment === 'export PATH="${AUROTRONE_PREPEND_PATH}${PATH:+:$PATH}"') {
+        if (segment === 'export PATH="${MAX_PREPEND_PATH}${PATH:+:$PATH}"') {
           const current = shellEnv[pathKey];
           shellEnv[pathKey] =
-            `${shellEnv.AUROTRONE_PREPEND_PATH ?? ""}${current ? `:${current}` : ""}`;
-        } else if (segment === "unset AUROTRONE_PREPEND_PATH") {
-          delete shellEnv.AUROTRONE_PREPEND_PATH;
+            `${shellEnv.MAX_PREPEND_PATH ?? ""}${current ? `:${current}` : ""}`;
+        } else if (segment === "unset MAX_PREPEND_PATH") {
+          delete shellEnv.MAX_PREPEND_PATH;
         }
         if (segment === "echo $PATH" || segment === "Write-Output $env:PATH") {
           return `${shellEnv[pathKey] ?? ""}\n`;
@@ -100,7 +100,7 @@ vi.mock("../process/supervisor/index.js", async () => {
     getProcessSupervisor: () => ({
       spawn: async (input: Partial<Extract<SpawnInput, { mode: "child" }>>) => {
         const exitGate = takeHeldSupervisorExit();
-        const command = input.env?.AUROTRONE_EXEC_SCRIPT ?? input.argv?.at(-1) ?? "";
+        const command = input.env?.MAX_EXEC_SCRIPT ?? input.argv?.at(-1) ?? "";
         const output = commandOutput(command, input.env);
         const exitCode = splitCommands(command).includes("exit 1") ? 1 : 0;
         const stagedOutput = command.includes("after")
@@ -144,7 +144,7 @@ vi.mock("../process/supervisor/index.js", async () => {
 const isWin = process.platform === "win32";
 const defaultShell = isWin
   ? undefined
-  : process.env.AUROTRONE_TEST_SHELL || getBashShellConfig().shell;
+  : process.env.MAX_TEST_SHELL || getBashShellConfig().shell;
 const scopeKey = "test:bash-tools";
 const sessionKey = "agent:main:main";
 const shellEcho = (text: string) => (isWin ? `Write-Output ${text}` : `echo ${text}`);
@@ -190,7 +190,7 @@ beforeEach(() => {
   callId = 0;
   resetProcessRegistryForTests();
   resetSystemEventsForTest();
-  vi.stubEnv("AUROTRONE_EXEC_SHELL_SNAPSHOT", "0");
+  vi.stubEnv("MAX_EXEC_SHELL_SNAPSHOT", "0");
   if (defaultShell) {
     vi.stubEnv("SHELL", defaultShell);
   }
@@ -372,7 +372,7 @@ it("reads the unbounded offset and clamped tail log windows", async () => {
 });
 
 describe("background completion notifications", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let continuation: MockInstance<typeof gatewayWork.runWithGatewayDetachedWorkContinuation>;
   let receipts: SessionEventReceipt[];
   beforeEach(async () => {
@@ -386,10 +386,10 @@ describe("background completion notifications", () => {
         return receipt;
       },
     );
-    state = await createAurotroneTestState({ layout: "state-only", prefix: "bash-notify-route-" });
+    state = await createMaxTestState({ layout: "state-only", prefix: "bash-notify-route-" });
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openAurotroneStateDatabase({ env: state.env });
-    writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
+    openMaxStateDatabase({ env: state.env });
+    writeSessionEntry(openMaxAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
       sessionId: "bash-origin",
       lifecycleRevision: "original-revision",
       updatedAt: Date.now(),
@@ -415,7 +415,7 @@ describe("background completion notifications", () => {
     "keeps a hidden dashboard child waiting without an exit wake (%o)",
     async ({ notifyOnExit, lookupFailure }) => {
       const child = "agent:main:dashboard:hidden-command";
-      writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), child, {
+      writeSessionEntry(openMaxAgentDatabase({ agentId: "main", env: state.env }), child, {
         sessionId: "hidden-command",
         lifecycleRevision: "original-revision",
         updatedAt: Date.now(),
@@ -443,7 +443,7 @@ describe("background completion notifications", () => {
 
   it("delivers an assembled exec completion to the conversation's auto-thread", async () => {
     const exec = expectDefined(
-      createAurotroneCodingTools({
+      createMaxCodingTools({
         sessionKey,
         messageProvider: "discord",
         currentChannelId: "channel:111",

@@ -1,5 +1,5 @@
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexServerNotification, RpcRequest } from "./protocol.js";
@@ -111,7 +111,7 @@ export function mockClientRuntimeMethods() {
   };
 }
 
-export function threadStartResult(threadId = "thread-1", cwd = "/tmp/aurotrone-codex-test") {
+export function threadStartResult(threadId = "thread-1", cwd = "/tmp/max-codex-test") {
   return {
     thread: {
       id: threadId,

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import type { GatewayAgentRuntime } from "../shared/session-types.js";
@@ -12,7 +12,7 @@ import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
 
 export function resolveCatalogDecisionRuntime(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     entry: ModelCatalogEntry;
     evaluation: ModelAuthAvailabilityEvaluation;
     pluginRegistry?: PluginRegistry;
@@ -47,7 +47,7 @@ export function resolveCatalogDecisionRuntime(
       policy,
       runtime:
         policy.runtime === "auto"
-          ? (resolveAutoAgentHarnessId(context) ?? "aurotrone")
+          ? (resolveAutoAgentHarnessId(context) ?? "max")
           : policy.runtime,
     };
   };
@@ -64,7 +64,7 @@ export function resolveCatalogDecisionRuntime(
           policy,
           runtime:
             params.evaluation.requestedRuntimeId ??
-            (policy.runtime === "auto" ? "aurotrone" : policy.runtime),
+            (policy.runtime === "auto" ? "max" : policy.runtime),
         };
       })();
   const runtime =
@@ -75,7 +75,7 @@ export function resolveCatalogDecisionRuntime(
       : selected.runtime;
   if (
     selected.policy.runtime === "auto" &&
-    runtime === "aurotrone" &&
+    runtime === "max" &&
     !params.evaluation.requestedRuntimeId
   ) {
     return undefined;

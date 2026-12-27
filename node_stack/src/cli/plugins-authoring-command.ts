@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { jsonSchemaValuesEqual } from "@aurotrone/normalization-core/json-schema";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { jsonSchemaValuesEqual } from "@max/normalization-core/json-schema";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { root } from "../infra/fs-safe.js";
 import { formatCwdRelativePathOrAbsolute as formatOutputPath } from "../infra/safe-cwd.js";
@@ -60,7 +60,7 @@ type PluginsInitOptions = {
 };
 
 const SCAFFOLD_RELOAD_GUIDANCE =
-  "This starter lets running turns switch to a reloaded plugin at the next model step. Remove `reload.turnHandover` from `aurotrone.plugin.json` before keeping in-memory state that later calls in the same turn need.";
+  "This starter lets running turns switch to a reloaded plugin at the next model step. Remove `reload.turnHandover` from `max.plugin.json` before keeping in-memory state that later calls in the same turn need.";
 
 const SUPPORTED_PLUGIN_SCAFFOLD_TYPES = ["tool", "provider", "feature"] as const;
 const AUROHUB_PACKAGE_PUBLISH_WORKFLOW_REF = "9d49df109d4ad3dc8a6ecf05d26b39f46d294721";
@@ -185,7 +185,7 @@ export async function runPluginsBuildCommand(opts: PluginsBuildOptions): Promise
       !jsonSchemaValuesEqual(authored, manifest) ||
       !jsonSchemaValuesEqual(packageManifest, nextPackageManifest)
     ) {
-      defaultRuntime.error("Generated plugin metadata is out of date. Run aurotrone plugins build.");
+      defaultRuntime.error("Generated plugin metadata is out of date. Run max plugins build.");
       return defaultRuntime.exit(1);
     }
     defaultRuntime.log("Plugin metadata is up to date.");
@@ -238,7 +238,7 @@ export async function collectPluginsValidationResult(
     ? validateToolPluginProject({ metadata, manifest, packageManifest, entry: entryRelative })
     : validatePackageEntry(packageManifest, entryRelative);
   if (!metadata && definition?.id && definition.id !== pluginId) {
-    errors.push(`aurotrone.plugin.json id (${pluginId}) must match entry id (${definition.id})`);
+    errors.push(`max.plugin.json id (${pluginId}) must match entry id (${definition.id})`);
   }
   const browserSource = controlUiSource(packageManifest);
   if (browserSource) {
@@ -247,7 +247,7 @@ export async function collectPluginsValidationResult(
       !jsonSchemaValuesEqual(manifest.controlUi, declaration) ||
       !jsonSchemaValuesEqual(manifestResult.manifest.controlUi, declaration)
     ) {
-      errors.push("Control UI manifest is stale. Run aurotrone plugins build.");
+      errors.push("Control UI manifest is stale. Run max plugins build.");
     }
   }
   if (errors.length > 0) {
@@ -299,7 +299,7 @@ function normalizeRequiredPluginText(input: string, label: string): string {
 const createPluginPackageMetadata = (pluginApi: string) => ({
   extensions: ["./dist/index.js"],
   compat: { pluginApi },
-  build: { aurotroneVersion: VERSION },
+  build: { maxVersion: VERSION },
 });
 
 export async function runPluginsInitCommand(
@@ -324,8 +324,8 @@ export async function runPluginsInitCommand(
     );
   }
   const packageName = id.startsWith("@")
-    ? id.replace("/", "/aurotrone-plugin-")
-    : `aurotrone-plugin-${id}`;
+    ? id.replace("/", "/max-plugin-")
+    : `max-plugin-${id}`;
   const rootDir = path.resolve(opts.directory ?? id);
   if (opts.force !== true && fs.existsSync(rootDir)) {
     throwExpectedCliError(`Refusing to overwrite existing path: ${rootDir}`);
@@ -351,33 +351,33 @@ export async function runPluginsInitCommand(
     const flagName = `--${providerId}-api-key`;
     const defaultModelId = "example-chat";
     const defaultModelRef = `${providerId}/${defaultModelId}`;
-    const description = `Add ${name} models to Aurotrone.`;
+    const description = `Add ${name} models to Max.`;
     const packageManifest = {
       name: packageName,
       version: "0.1.0",
-      description: `Aurotrone provider plugin for ${name}.`,
+      description: `Max provider plugin for ${name}.`,
       type: "module",
       scripts: {
         build: "tsc -p tsconfig.json",
         test: "vitest run --config ./vitest.config.ts",
         validate: "npm run build && aurohub package validate . --out .aurohub-validation",
       },
-      files: ["dist", "aurotrone.plugin.json", "README.md"],
+      files: ["dist", "max.plugin.json", "README.md"],
       peerDependencies: {
-        aurotrone: `>=${VERSION}`,
+        max: `>=${VERSION}`,
       },
       peerDependenciesMeta: {
-        aurotrone: {
+        max: {
           optional: true,
         },
       },
       devDependencies: {
         aurohub: "latest",
-        aurotrone: "latest",
+        max: "latest",
         typescript: "7.0.2",
         vitest: "^3.2.0",
       },
-      aurotrone: {
+      max: {
         ...createPluginPackageMetadata(`>=${VERSION}`),
         install: {
           aurohubSpec: `aurohub:${packageName}`,
@@ -407,8 +407,8 @@ export async function runPluginsInitCommand(
     const envVarLiteral = JSON.stringify(envVar);
     const defaultModelIdLiteral = JSON.stringify(defaultModelId);
     const defaultModelRefLiteral = JSON.stringify(defaultModelRef);
-    const indexSource = `import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth";
+    const indexSource = `import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-auth";
 
 const PLUGIN_ID = ${idLiteral};
 const PROVIDER_ID = ${providerIdLiteral};
@@ -486,7 +486,7 @@ export default definePluginEntry({
 });
 `;
     const testSource = `import { describe, expect, it } from "vitest";
-import type { AurotronePluginApi, ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi, ProviderPlugin } from "max/plugin-sdk/plugin-entry";
 import entry from "./index.js";
 
 describe(${idLiteral}, () => {
@@ -496,9 +496,9 @@ describe(${idLiteral}, () => {
       registerProvider(provider: ProviderPlugin) {
         providers.push(provider);
       },
-    } as Partial<AurotronePluginApi>;
+    } as Partial<MaxPluginApi>;
 
-    entry.register(api as AurotronePluginApi);
+    entry.register(api as MaxPluginApi);
 
     expect(providers.map((provider) => provider.id)).toEqual([${providerIdLiteral}]);
     expect(providers[0]?.label).toBe(${nameLiteral});
@@ -549,7 +549,7 @@ describe(${idLiteral}, () => {
 `;
     const readmeSource = `# ${name}
 
-Aurotrone provider plugin for ${name}.
+Max provider plugin for ${name}.
 
 ${SCAFFOLD_RELOAD_GUIDANCE}
 
@@ -610,7 +610,7 @@ jobs:
       actions: read
       contents: read
       id-token: write
-    uses: aurotrone/aurohub/.github/workflows/package-publish.yml@${AUROHUB_PACKAGE_PUBLISH_WORKFLOW_REF}
+    uses: max/aurohub/.github/workflows/package-publish.yml@${AUROHUB_PACKAGE_PUBLISH_WORKFLOW_REF}
     with:
       dry_run: \${{ inputs.dry_run }}
 `;
@@ -647,28 +647,28 @@ jobs:
       private: true,
       scripts: {
         build: "tsc -p tsconfig.json",
-        "plugin:build": "npm run build && aurotrone plugins build --entry ./dist/index.js",
-        "plugin:validate": "npm run build && aurotrone plugins validate --entry ./dist/index.js",
+        "plugin:build": "npm run build && max plugins build --entry ./dist/index.js",
+        "plugin:validate": "npm run build && max plugins validate --entry ./dist/index.js",
         test: "vitest run --config ./vitest.config.ts",
       },
-      files: ["dist", "aurotrone.plugin.json", "README.md"],
+      files: ["dist", "max.plugin.json", "README.md"],
       peerDependencies: {
-        aurotrone: TOOL_PLUGIN_API_RANGE,
+        max: TOOL_PLUGIN_API_RANGE,
       },
       dependencies: {
         typebox: "^1.1.38",
       },
       devDependencies: {
-        aurotrone: "latest",
+        max: "latest",
         typescript: "7.0.2",
         vitest: "^3.2.0",
       },
-      aurotrone: createPluginPackageMetadata(TOOL_PLUGIN_API_RANGE),
+      max: createPluginPackageMetadata(TOOL_PLUGIN_API_RANGE),
     };
     const idLiteral = JSON.stringify(id);
-    const description = `Add ${name} tools to Aurotrone.`;
+    const description = `Add ${name} tools to Max.`;
     const indexSource = `import { Type } from "typebox";
-import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
+import { defineToolPlugin } from "max/plugin-sdk/tool-plugin";
 
 export default defineToolPlugin({
   id: ${idLiteral},
@@ -688,7 +688,7 @@ export default defineToolPlugin({
 `;
     const testSource = `import { describe, expect, it } from "vitest";
 import entry from "./index.js";
-import { getToolPluginMetadata } from "aurotrone/plugin-sdk/tool-plugin";
+import { getToolPluginMetadata } from "max/plugin-sdk/tool-plugin";
 
 describe(${idLiteral}, () => {
   it("declares tool metadata", () => {
@@ -698,7 +698,7 @@ describe(${idLiteral}, () => {
 `;
     const readmeSource = `# ${name}
 
-Simple Aurotrone tool plugin.
+Simple Max tool plugin.
 
 ${SCAFFOLD_RELOAD_GUIDANCE}
 

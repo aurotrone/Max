@@ -60,24 +60,24 @@ vi.mock("../infra/kysely-sync.js", () => ({
   executeSqliteQueryTakeFirstSync: mocks.forbiddenSqlite,
   getNodeSqliteKysely: mocks.forbiddenSqlite,
 }));
-vi.mock("../state/aurotrone-state-db.js", () => ({
-  openAurotroneStateDatabase: mocks.forbiddenSqlite,
-  runAurotroneStateWriteTransaction: mocks.forbiddenSqlite,
+vi.mock("../state/max-state-db.js", () => ({
+  openMaxStateDatabase: mocks.forbiddenSqlite,
+  runMaxStateWriteTransaction: mocks.forbiddenSqlite,
 }));
 // mock-isolation: Environment routing keeps real lease storage and heartbeat effects forbidden.
-vi.mock("../state/aurotrone-state-lease.js", () => ({
-  withAurotroneStateLeaseAsync: mocks.lease,
+vi.mock("../state/max-state-lease.js", () => ({
+  withMaxStateLeaseAsync: mocks.lease,
 }));
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  executeAurotroneStateWorker: mocks.execute,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  executeMaxStateWorker: mocks.execute,
 }));
 // mock-isolation: Capture Windows environment routing without opening SQLite or touching disk.
-vi.mock("../state/aurotrone-state-db-readonly.js", () => ({
-  executeExistingAurotroneStateRead: mocks.read,
+vi.mock("../state/max-state-db-readonly.js", () => ({
+  executeExistingMaxStateRead: mocks.read,
 }));
 // mock-isolation: synthetic worker callbacks preserve finalizer ordering without native writes.
-vi.mock("../state/aurotrone-state-lease-worker-operation.js", () => ({
-  runWithAurotroneStateLeasesWorker: async (
+vi.mock("../state/max-state-lease-worker-operation.js", () => ({
+  runWithMaxStateLeasesWorker: async (
     leases: readonly unknown[],
     context: unknown,
     run: (
@@ -99,15 +99,15 @@ vi.mock("../state/aurotrone-state-lease-worker-operation.js", () => ({
   },
 }));
 // mock-isolation: Synthetic checkout admission must not enter the real shared-state lifecycle.
-vi.mock("../state/aurotrone-state-db-cache.js", () => ({
-  openAuroStateDatabaseCache: { getKnownAurotroneStateDatabaseIdentity: () => undefined },
-  captureAurotroneStateDatabaseReadAdmission: (databasePath: string) => ({
+vi.mock("../state/max-state-db-cache.js", () => ({
+  openAuroStateDatabaseCache: { getKnownMaxStateDatabaseIdentity: () => undefined },
+  captureMaxStateDatabaseReadAdmission: (databasePath: string) => ({
     databasePath,
     assertCurrent() {},
   }),
 }));
-vi.mock("../state/aurotrone-state-db-async-lifecycle.js", () => ({
-  getAurotroneDatabaseMaintenanceScope: () => undefined,
+vi.mock("../state/max-state-db-async-lifecycle.js", () => ({
+  getMaxDatabaseMaintenanceScope: () => undefined,
 }));
 vi.mock("./project-checkout.js", () => ({
   ProjectCheckoutError: class extends Error {},
@@ -143,8 +143,8 @@ vi.mock("../agents/worktrees/registry.js", () => ({
   listRegistryWorktreesForMigration: mocks.listWorktrees,
 }));
 // mock-isolation: return synthetic sessions without opening the host agent database.
-vi.mock("../state/aurotrone-agent-db-readonly.js", () => ({
-  withAurotroneAgentDatabaseReadOnly: mocks.readAgent,
+vi.mock("../state/max-agent-db-readonly.js", () => ({
+  withMaxAgentDatabaseReadOnly: mocks.readAgent,
 }));
 // mock-isolation: observe migration writes without mutating real sessions.
 vi.mock("../config/sessions/session-accessor.js", () => ({ patchSessionEntryCore: mocks.patch }));
@@ -164,9 +164,9 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { migrateManagedWorktreeCanonicalWorkspaces } from "../config/sessions/worktree-workspace-migration.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
-import type { AurotroneStateAsyncLeaseContext } from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+import type { MaxStateAsyncLeaseContext } from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { materializeProjectClone, refreshProjectClone } from "./project-clone.js";
 import {
@@ -187,11 +187,11 @@ beforeEach(() => {
   mocks.remove.mockImplementation(mocks.forbiddenFilesystem);
 });
 
-type LeaseRun = (lease: AurotroneStateAsyncLeaseContext) => Promise<unknown>;
+type LeaseRun = (lease: MaxStateAsyncLeaseContext) => Promise<unknown>;
 
 const root = path.resolve("/synthetic-project-state");
-const databasePath = path.join(root, "state", "aurotrone.sqlite");
-const environmentSnapshot = { AUROTRONE_STATE_DIR: root, AUROTRONE_SUPERVISOR_MODE: "external" };
+const databasePath = path.join(root, "state", "max.sqlite");
+const environmentSnapshot = { MAX_STATE_DIR: root, MAX_SUPERVISOR_MODE: "external" };
 const originUrl = "https://github.com/example/project.git";
 const repository = path.resolve("/synthetic-repository");
 const project: ProjectRegistryRecord = {
@@ -212,14 +212,14 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
   async (operation) => {
     await withMockedPlatform("win32", async () => {
       const caller: NodeJS.ProcessEnv = {
-        Aurotrone_State_Dir: root,
-        Aurotrone_Supervisor_Mode: "external",
+        Max_State_Dir: root,
+        Max_Supervisor_Mode: "external",
       };
       const options = { env: caller };
       const enteredGate = createEnteredGate();
       const source = operation === "selector" || operation === "migration";
       const pauseOnce = vi.fn().mockImplementationOnce(enteredGate.wait);
-      const lease: AurotroneStateAsyncLeaseContext = mocks.checkoutLease;
+      const lease: MaxStateAsyncLeaseContext = mocks.checkoutLease;
       mocks.checkout.mockImplementation(async (_root, _options, run) => {
         if (source) {
           return undefined;
@@ -240,8 +240,8 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
       mocks.read.mockResolvedValue({ ok: true, type: "projects.list", projects: [] });
       mocks.execute.mockImplementation(
         async (
-          _context: AurotroneStateWorkerContext,
-          command: SqliteWorkerCommand<AurotroneStateWorkerOperations>,
+          _context: MaxStateWorkerContext,
+          command: SqliteWorkerCommand<MaxStateWorkerOperations>,
         ) => {
           switch (command.type) {
             case "projects.resolve":
@@ -258,7 +258,7 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
           }
         },
       );
-      const agentDatabasePath = path.resolve("/synthetic-agent/aurotrone.sqlite");
+      const agentDatabasePath = path.resolve("/synthetic-agent/max.sqlite");
       if (operation === "migration") {
         const entry: SessionEntry = {
           sessionId: "env-migration",
@@ -306,8 +306,8 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
               storePath: agentDatabasePath,
             }),
           ).toEqual({ found: 1, repaired: 1 });
-          expect(mocks.listWorktrees.mock.calls[0]?.[0].AUROTRONE_STATE_DIR).toBe(root);
-          expect(Object.hasOwn(caller, "AUROTRONE_STATE_DIR")).toBe(false);
+          expect(mocks.listWorktrees.mock.calls[0]?.[0].MAX_STATE_DIR).toBe(root);
+          expect(Object.hasOwn(caller, "MAX_STATE_DIR")).toBe(false);
           return mocks.patch.mock.calls[0]?.[0].env;
         },
       };
@@ -315,9 +315,9 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
       const joined = pending.catch(() => {});
       try {
         await enteredGate.waitForEntry(pending, "Project boundary was bypassed");
-        caller.Aurotrone_State_Dir = path.resolve("/mutated-project-state");
-        caller.Aurotrone_Supervisor_Mode = "internal";
-        options.env = { ...caller, Aurotrone_State_Dir: path.resolve("/replaced-project-state") };
+        caller.Max_State_Dir = path.resolve("/mutated-project-state");
+        caller.Max_Supervisor_Mode = "internal";
+        options.env = { ...caller, Max_State_Dir: path.resolve("/replaced-project-state") };
         enteredGate.release();
         const result = await pending;
         expect(mocks.execute).toHaveBeenCalled();
@@ -339,14 +339,14 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
           ...mocks.refresh.mock.calls,
           ...mocks.history.mock.calls,
         ]) {
-          expect(captured.env).toMatchObject({ AUROTRONE_STATE_DIR: root });
+          expect(captured.env).toMatchObject({ MAX_STATE_DIR: root });
         }
         if (source) {
-          expect(result).toHaveProperty("AUROTRONE_STATE_DIR", root);
+          expect(result).toHaveProperty("MAX_STATE_DIR", root);
           expect(result).not.toBe(caller);
           if (operation === "migration") {
-            expect(Object.keys(result ?? {})).toContain("Aurotrone_State_Dir");
-            expect(Object.keys(result ?? {})).not.toContain("AUROTRONE_STATE_DIR");
+            expect(Object.keys(result ?? {})).toContain("Max_State_Dir");
+            expect(Object.keys(result ?? {})).not.toContain("MAX_STATE_DIR");
           } else {
             expect(result).toEqual(environmentSnapshot);
           }
@@ -362,7 +362,7 @@ it.each(["remove", "register", "materialize", "refresh", "selector", "migration"
             url: originUrl,
           });
         }
-        expect(caller.Aurotrone_State_Dir).toBe(path.resolve("/mutated-project-state"));
+        expect(caller.Max_State_Dir).toBe(path.resolve("/mutated-project-state"));
         expect(mocks.forbiddenSqlite).not.toHaveBeenCalled();
         expect(mocks.forbiddenFilesystem).not.toHaveBeenCalled();
       } finally {
@@ -377,14 +377,14 @@ describe("clone registration", () => {
   const materialize = () =>
     materializeProjectClone(
       { cfg: {}, gitUrl: "https://github.com/example/project.git" },
-      { env: { AUROTRONE_STATE_DIR: "/synthetic/state" } },
+      { env: { MAX_STATE_DIR: "/synthetic/state" } },
     );
 
   beforeEach(() => {
     mocks.checkouts.clear();
     mocks.read.mockResolvedValue({ ok: true, type: "projects.list", projects: [] });
     mocks.lease.mockImplementation(
-      async (_options: unknown, _context: AurotroneStateWorkerContext, run: LeaseRun) =>
+      async (_options: unknown, _context: MaxStateWorkerContext, run: LeaseRun) =>
         run(mocks.originLease),
     );
     mocks.resolveCheckout.mockImplementation(async (repoRoot: string) => ({

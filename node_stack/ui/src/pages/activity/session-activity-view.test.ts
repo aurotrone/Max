@@ -526,8 +526,8 @@ describe("session activity people filter", () => {
   it("groups connection diagnostics behind the presence and marks the sessions the person is viewing", () => {
     const entry = {
       ts: 1,
-      host: "aurotrone-control-ui",
-      clientId: "aurotrone-control-ui",
+      host: "max-control-ui",
+      clientId: "max-control-ui",
       mode: "webchat",
       deviceFamily: "Mac",
       platform: "MacIntel",

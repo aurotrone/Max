@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import type { GatewayClient } from "../src/gateway/client.js";
 import type { SessionsListResult } from "../src/gateway/session-utils.types.js";
@@ -17,7 +17,7 @@ import {
 } from "./gateway-restart.test-support.js";
 import { GATEWAY_RESTART_TEST_KILL_MS } from "./helpers/gateway-restart-budget.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -112,7 +112,7 @@ async function createInstance(
   const noProxy = [process.env.no_proxy ?? process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
     .filter(Boolean)
     .join(",");
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "gateway-session-permission",
     signal,
     startTimeoutMs: 120_000,
@@ -122,7 +122,7 @@ async function createInstance(
       NO_PROXY: noProxy,
       no_proxy: noProxy,
       ...restartEnv,
-      AUROTRONE_NO_RESPAWN: "1",
+      MAX_NO_RESPAWN: "1",
     },
   });
   await instance.state.writeConfig({

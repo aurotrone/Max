@@ -11,7 +11,7 @@ import type {
   TextContent,
   Tool,
   ToolResultMessage,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import type { Static, TSchema } from "typebox";
 import type { ToolInterruptions } from "./tool-interruption.js";
 import type { ToolRepeatState, ToolRepeatVerdict } from "./tool-repeat-guard.js";
@@ -112,7 +112,7 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
   ) => Promise<BeforeToolCallResult | undefined>;
 
   /**
-   * @internal Aurotrone-owned turn completion. Runs once after every tool call from one
+   * @internal Max-owned turn completion. Runs once after every tool call from one
    * assistant message has settled; returning true ends the turn even when not every
    * result asked to terminate. Not a plugin or session SDK hook.
    */

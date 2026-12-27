@@ -23,7 +23,7 @@ export function captureIosCompletion(
   return {
     deviceId,
     profileId: client.authenticatedUserProfile?.profileId,
-    peerKey: client.internal?.aurotroneIdPrincipal?.peerKey,
+    peerKey: client.internal?.maxIdPrincipal?.peerKey,
     currentVersion: () => (versions.get(deviceId) === consent ? consent.version : undefined),
     claim: () => {
       if (claimed) {

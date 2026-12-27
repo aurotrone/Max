@@ -90,7 +90,7 @@ FaceTimeHelper.dylib was not found under:
 
 Install and stage the signed native helper first:
 
-  brew install aurotrone/tap/aurotrone-facetime
+  brew install max/tap/max-facetime
 
 EOF
   exit 1
@@ -101,11 +101,11 @@ mkdir -p "${target_tmp}"
 unique_dylib="${target_tmp}/FaceTimeHelper-$(date +%Y%m%d%H%M%S)-$$.dylib"
 cp "${dylib}" "${unique_dylib}"
 dylib="${unique_dylib}"
-ipc_key_file="${HOME}/Library/Application Support/Aurotrone/FaceTime/helper-ipc-key"
+ipc_key_file="${HOME}/Library/Application Support/Max/FaceTime/helper-ipc-key"
 auth_sidecar="${dylib}.auth"
 lldb_pid=""
 watchdog_pid=""
-lldb_log="$(mktemp "${TMPDIR:-/tmp}/aurotrone-facetime-lldb.XXXXXX")"
+lldb_log="$(mktemp "${TMPDIR:-/tmp}/max-facetime-lldb.XXXXXX")"
 cleanup_attach() {
   if [[ -n "${watchdog_pid}" ]] && kill -0 "${watchdog_pid}" 2>/dev/null; then
     kill "${watchdog_pid}" 2>/dev/null || true
@@ -178,7 +178,7 @@ echo "Injecting ${dylib}"
 echo "Target ${target_name} PID: ${target_pid}"
 
 lldb -p "${target_pid}" \
-  -o "expr -- (int)({ void *h = (void *)dlopen(\"${dylib}\", 2); int *ready = h ? (int *)(void *)dlsym(h, \"AurotroneFaceTimeHelperInitialized\") : 0; ready && *ready == 1; })" \
+  -o "expr -- (int)({ void *h = (void *)dlopen(\"${dylib}\", 2); int *ready = h ? (int *)(void *)dlsym(h, \"MaxFaceTimeHelperInitialized\") : 0; ready && *ready == 1; })" \
   -o detach \
   -o quit >"${lldb_log}" 2>&1 &
 lldb_pid=$!

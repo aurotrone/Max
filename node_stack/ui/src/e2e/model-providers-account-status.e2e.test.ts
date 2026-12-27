@@ -7,7 +7,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 import { expandProvider } from "./model-providers.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Model account status distinctions" });
-const recordVisuals = process.env.AUROTRONE_UI_E2E_RECORD === "1";
+const recordVisuals = process.env.MAX_UI_E2E_RECORD === "1";
 
 suite.define(() => {
   it("separates sign-in expiry, recovery, quota and temporary rate limits", async () => {

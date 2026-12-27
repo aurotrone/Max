@@ -1,32 +1,32 @@
 import "./dynamic-tool-build.test-support.js";
-import { expectDefined, isRecord } from "@aurotrone/normalization-core";
-import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { expectDefined, isRecord } from "@max/normalization-core";
+import { createMaxCodingTools } from "max/plugin-sdk/agent-harness";
 import {
   abortAndDrainAgentHarnessRun,
   clearActiveEmbeddedRun,
   setActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { acknowledgeInternalToolResult } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { setHostToolFactoryForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { runInHarnessToolAuthorityForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { acknowledgeInternalToolResult } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { setHostToolFactoryForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { runInHarnessToolAuthorityForTest } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveSandboxRuntimeStatusAsync } from "aurotrone/plugin-sdk/sandbox";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveSandboxRuntimeStatusAsync } from "max/plugin-sdk/sandbox";
 import {
   getSessionEntryAsync,
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   drainSystemEventEntries,
   peekSystemEventEntries,
-} from "aurotrone/plugin-sdk/system-event-runtime";
-import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/system-event-runtime";
+import { createSandboxTestContext } from "max/plugin-sdk/test-fixtures";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 
 const {
@@ -40,13 +40,13 @@ import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
 import { flattenCodexDynamicToolFunctions, type JsonObject } from "./protocol.js";
 import { buildCodexRuntimeThreadConfig } from "./thread-requests.js";
 
-type ToolOptions = Parameters<typeof createAurotroneCodingTools>[0];
+type ToolOptions = Parameters<typeof createMaxCodingTools>[0];
 
 export function registerCodexCompletionCommandTest() {
   it.each(["default", "sandbox-deny", "custom-allow", "global-deny"] as const)(
     "constructs and completes sandbox Goal controls through the production host (%s)",
     async (policy) => {
-      await withAurotroneTestState({ label: "codex-core-goal-completion" }, async (state) => {
+      await withMaxTestState({ label: "codex-core-goal-completion" }, async (state) => {
         const params = createParams(state.path("goal.jsonl"), state.workspaceDir);
         params.disableTools = false;
         params.runtimePlan = createCodexRuntimePlanFixture();
@@ -203,8 +203,8 @@ export function registerCodexCompletionCommandTest() {
     },
   );
   it("marks a command started by a conversation's completion turn as the conversation's own", async () => {
-    await withAurotroneTestState(
-      { label: "codex-completion-command", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "codex-completion-command", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const sessionKey = "agent:main:telegram:group:-100155462274:topic:42";
         const route = {
@@ -233,7 +233,7 @@ export function registerCodexCompletionCommandTest() {
         params.config = config;
         const localHostClosers: Array<() => void> = [];
         const factory = vi.fn((options: ToolOptions) =>
-          createAurotroneCodingTools(options).filter((tool) =>
+          createMaxCodingTools(options).filter((tool) =>
             ["exec", "process"].includes(tool.name),
           ),
         );
@@ -281,7 +281,7 @@ export function registerCodexCompletionCommandTest() {
               const tool = (name: string) =>
                 expectDefined(
                   tools.find((candidate) => candidate.name === name),
-                  `Aurotrone ${name}`,
+                  `Max ${name}`,
                 );
               expect(factory.mock.calls[0]?.[0]).toMatchObject({
                 sessionKey,

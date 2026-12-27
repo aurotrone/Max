@@ -26,7 +26,7 @@ export async function inspectCliRuntime(): Promise<CliRuntimeStatus> {
 
 export type ServiceRuntimeIntentStatus =
   | { runtimeIntent: { status: "unknown"; error?: string } }
-  | { runtimeIntent: { status: "migrationPending"; nextStep: "run aurotrone doctor" } }
+  | { runtimeIntent: { status: "migrationPending"; nextStep: "run max doctor" } }
   | {
       runtimeIntent: DaemonRuntimePinSnapshot & { status: "known" };
       revision: string;
@@ -47,7 +47,7 @@ export async function inspectServiceRuntimeIntent(params: {
   }
   try {
     if (readDaemonRuntimePinMigrationPending(params.serviceEnv)) {
-      return { runtimeIntent: { status: "migrationPending", nextStep: "run aurotrone doctor" } };
+      return { runtimeIntent: { status: "migrationPending", nextStep: "run max doctor" } };
     }
     const pin = readDaemonRuntimePin({ kind: params.kind, env: params.serviceEnv }, params.command);
     const capability = await params.service.readDefinitionMutationCapability?.({

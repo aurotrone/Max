@@ -4,14 +4,14 @@ import {
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   onAgentEvent,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { loadNodeExecAvailability } from "aurotrone/plugin-sdk/node-selection-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { loadNodeExecAvailability } from "max/plugin-sdk/node-selection-runtime";
 import {
   createAdmittedHostCapabilityTestFixture,
   createMockPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { isCodexAppServerLiveThreadClaimed } from "./client-runtime.js";
@@ -35,7 +35,7 @@ import {
 import { attachSqliteSessionTarget } from "./sqlite-session.test-helpers.js";
 
 setupRunAttemptTestHooks();
-vi.mock("aurotrone/plugin-sdk/node-selection-runtime", { spy: true });
+vi.mock("max/plugin-sdk/node-selection-runtime", { spy: true });
 beforeEach(() => {
   vi.mocked(loadNodeExecAvailability).mockResolvedValue({
     cacheKey: "[]",

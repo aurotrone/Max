@@ -1,4 +1,4 @@
-import { createMeetingBrowserAudioCaptureSource } from "aurotrone/plugin-sdk/meeting-page-script-runtime";
+import { createMeetingBrowserAudioCaptureSource } from "max/plugin-sdk/meeting-page-script-runtime";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { getPlaywrightCore } from "./playwright-core.runtime.js";
@@ -37,7 +37,7 @@ function capture(page: Page, action: "start" | "pull" | "stop") {
     meetingSessionId: "session",
     meetingUrl: "https://meet.google.com/abc-defg-hij",
     ownershipSource: "return window.__ownsCapture === true;",
-    webAudioPlaybackGlobal: "__aurotroneMeetPlayback",
+    webAudioPlaybackGlobal: "__maxMeetPlayback",
   });
   return page.evaluate(`(${source})()`);
 }
@@ -52,7 +52,7 @@ async function readPeak(page: Page): Promise<number> {
   return peak;
 }
 
-describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1")(
   "Meet WebAudio playback capture in Chromium",
   () => {
     let browser: Browser;
@@ -112,7 +112,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
         true,
       );
       expect(await page.evaluate("window.__fixture.context.state")).toBe("running");
-      expect(await page.evaluate("Boolean(window.__aurotroneMeetingRemoteAudio)")).toBe(false);
+      expect(await page.evaluate("Boolean(window.__maxMeetingRemoteAudio)")).toBe(false);
     });
 
     it.each([false, true])(
@@ -145,14 +145,14 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
       expect(await readPeak(page)).toBe(0);
       await page.evaluate("window.__ownsCapture = false");
       expect(JSON.parse(String(await capture(page, "pull")))).toMatchObject({ closed: true });
-      expect(await page.evaluate("Boolean(window.__aurotroneMeetingRemoteAudio)")).toBe(false);
+      expect(await page.evaluate("Boolean(window.__maxMeetingRemoteAudio)")).toBe(false);
     });
 
     it("does not observe other sites or silently start capture without an early observer", async () => {
       const page = await pageWithPlayback("example.test");
-      expect(await page.evaluate("Boolean(window.__aurotroneMeetPlayback)")).toBe(false);
+      expect(await page.evaluate("Boolean(window.__maxMeetPlayback)")).toBe(false);
       await expect(capture(page, "start")).rejects.toThrow("before page audio initialization");
-      expect(await page.evaluate("Boolean(window.__aurotroneMeetingRemoteAudio)")).toBe(false);
+      expect(await page.evaluate("Boolean(window.__maxMeetingRemoteAudio)")).toBe(false);
     });
   },
 );

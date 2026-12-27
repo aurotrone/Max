@@ -10,7 +10,7 @@ import { getLoadedChannelPluginForRead } from "../channels/plugins/registry-load
 import { normalizeAnyChannelId } from "../channels/registry-normalize.js";
 import type { CliDeps } from "../cli/deps.types.js";
 import { createOutboundSendDeps } from "../cli/outbound-send-deps.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { TtsAutoMode } from "../config/types.tts.js";
 import { captureDeliveryQueueStateContext } from "../infra/delivery-queue-sqlite.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -58,7 +58,7 @@ type CronAnnounceResult =
 
 export async function sendCronAnnouncePayloadStrict(params: {
   deps: CliDeps;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   jobId: string;
   target: CronAnnounceTarget;
@@ -111,9 +111,9 @@ export async function sendCronAnnouncePayloadStrict(params: {
   const context = fence?.standingGrantAuthority?.context;
   const queueContext = context
     ? {
-        stateDir: context.environment.AUROTRONE_STATE_DIR,
+        stateDir: context.environment.MAX_STATE_DIR,
         workerContext: context,
-        supervisorMode: context.environment.AUROTRONE_SUPERVISOR_MODE,
+        supervisorMode: context.environment.MAX_SUPERVISOR_MODE,
       }
     : captureDeliveryQueueStateContext();
   const handle = fence?.standingGrantAuthority?.handle;

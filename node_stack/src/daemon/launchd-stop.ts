@@ -197,7 +197,7 @@ export async function stopLaunchAgent({
     if (
       insideService ||
       transferred ||
-      (updateOwned && intentEnv.AUROTRONE_UPDATE_RUN_HANDOFF === "1")
+      (updateOwned && intentEnv.MAX_UPDATE_RUN_HANDOFF === "1")
     ) {
       const authorized =
         updateOwned &&

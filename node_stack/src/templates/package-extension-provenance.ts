@@ -1,13 +1,13 @@
-import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { isStringArray } from "@max/normalization-core/record-coerce";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import type {
   TemplateAppliedExtension,
   TemplatePackageKind,
   TemplatePackageSource,
 } from "./manifest-contract.js";
 
-export const TEMPLATE_PACKAGE_REF_SCHEMA_VERSION = "aurotrone.templatePackageRef.v1" as const;
+export const TEMPLATE_PACKAGE_REF_SCHEMA_VERSION = "max.templatePackageRef.v1" as const;
 export type TemplatePackageRefStatus = "pending" | "complete" | "failed" | "rolled_back";
 type TemplatePackageRelationship = "managed" | "referenced";
 type TemplatePackageOrigin = "template-introduced" | "pre-existing";
@@ -63,7 +63,7 @@ function parsePackageRefExtension(row: PackageRefRow): TemplateAppliedExtension 
       `Template package reference ${row.package_kind}:${row.package_ref} has incomplete extension provenance.`,
     );
   }
-  const formats = new Set(["aurotrone", "claude", "codex", "cursor"]);
+  const formats = new Set(["max", "claude", "codex", "cursor"]);
   if (!formats.has(row.extension_format!) || !formats.has(row.extension_detected_format!)) {
     throw new Error(
       `Template package reference ${row.package_kind}:${row.package_ref} has unsupported extension format provenance.`,

@@ -1,12 +1,12 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { isMissingPathError } from "./errors.js";
 import { readGitHead, readGitMetadataPrefix } from "./git-root.js";
 import { LruCache } from "./lru-cache.js";
-import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "./max-root.js";
 
 const formatCommit = (value?: string | null) => {
   const match = value?.match(/[0-9a-fA-F]{7,40}/);
@@ -147,7 +147,7 @@ export const resolveCommitHash = (
   if (cached !== undefined) {
     return cached;
   }
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     cwd: options.cwd,
     moduleUrl: options.moduleUrl,
   });

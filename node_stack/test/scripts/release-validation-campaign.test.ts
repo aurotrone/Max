@@ -9,14 +9,14 @@ const TAG = "v2026.8.1-beta.3";
 const TRAIN = "v2026.8.1";
 const RELEASE_COMMIT = "a".repeat(40);
 const GUIDANCE_SHA = "b".repeat(40);
-const TITLE = "Aurotrone 2026.8.1 beta feedback";
+const TITLE = "Max 2026.8.1 beta feedback";
 
-const surface = "Runtime behavior changed. Run `{{AUROTRONE}} status`.\n| **Testing notes** | |\n";
+const surface = "Runtime behavior changed. Run `{{MAX}} status`.\n| **Testing notes** | |\n";
 
 function campaignBody(tag = TAG) {
   return [
-    `<!-- aurotrone-release-validation:${TRAIN} -->\n`,
-    `- Current beta: [${tag}](https://github.com/aurotrone/aurotrone/releases/tag/${tag})`,
+    `<!-- max-release-validation:${TRAIN} -->\n`,
+    `- Current beta: [${tag}](https://github.com/max/Max/releases/tag/${tag})`,
     `- Beta commit: \`${RELEASE_COMMIT}\``,
     `- Guidance main commit: \`${GUIDANCE_SHA}\``,
     "- Test target: latest immutable `origin/main`\n",
@@ -30,11 +30,11 @@ function campaignBody(tag = TAG) {
 
 function betaArtifact(tag = TAG) {
   return {
-    schema: "aurotrone.release-validation-campaign/v1",
+    schema: "max.release-validation-campaign/v1",
     operation: "upsert",
     tag,
     stableTrain: TRAIN,
-    releaseUrl: `https://github.com/aurotrone/aurotrone/releases/tag/${tag}`,
+    releaseUrl: `https://github.com/max/Max/releases/tag/${tag}`,
     releaseCommit: RELEASE_COMMIT,
     guidanceMainSha: GUIDANCE_SHA,
     title: TITLE,
@@ -48,7 +48,7 @@ function issue(number: number, body: string, labels = ["release-validation"]) {
     state: "open",
     title: "old title",
     body,
-    html_url: `https://github.com/aurotrone/aurotrone/issues/${number}`,
+    html_url: `https://github.com/max/Max/issues/${number}`,
     labels: labels.map((name) => ({ name })),
   };
 }
@@ -107,7 +107,7 @@ function harness(initialIssues: ReturnType<typeof issue>[]) {
     runReleaseValidationCampaignPublish({
       github,
       core: { info: () => {}, setOutput: () => {} },
-      context: { repo: { owner: "aurotrone", repo: "aurotrone" } },
+      context: { repo: { owner: "max", repo: "max" } },
       artifact: betaArtifact(),
       ...options,
     });
@@ -153,7 +153,7 @@ it("updates the matching train and closes an older campaign", async () => {
   expect(result).toEqual({
     action: "update",
     issueNumber: 10,
-    issueUrl: "https://github.com/aurotrone/aurotrone/issues/10",
+    issueUrl: "https://github.com/max/Max/issues/10",
   });
   expectCall(calls.updates, { issue_number: 10, labels: ["release-validation"] });
   expectCall(calls.comments, { issue_number: 9, body: expect.stringContaining("issues/10") });
@@ -164,8 +164,8 @@ it("migrates one explicitly selected legacy campaign", async () => {
   const legacy = issue(
     10,
     campaignBody().replace(
-      `<!-- aurotrone-release-validation:${TRAIN} -->`,
-      `<!-- aurotrone-release-validation:${TAG} -->`,
+      `<!-- max-release-validation:${TRAIN} -->`,
+      `<!-- max-release-validation:${TAG} -->`,
     ),
     ["maintainer"],
   );
@@ -188,11 +188,11 @@ it("closes the matching train after a stable release", async () => {
 
   const closing = publish({
     artifact: {
-      schema: "aurotrone.release-validation-campaign/v1",
+      schema: "max.release-validation-campaign/v1",
       operation: "close",
       tag: TRAIN,
       stableTrain: TRAIN,
-      releaseUrl: `https://github.com/aurotrone/aurotrone/releases/tag/${TRAIN}`,
+      releaseUrl: `https://github.com/max/Max/releases/tag/${TRAIN}`,
     },
   });
 

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentActivityItem } from "../../../../packages/gateway-protocol/src/schema/logs-chat.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -40,7 +40,7 @@ function message(
   seq: number,
   metadata = {},
 ) {
-  return { role, content, __aurotrone: { id, seq, ...metadata } };
+  return { role, content, __max: { id, seq, ...metadata } };
 }
 const sessionInfo = (overrides: Partial<GatewaySessionRow> = {}): GatewaySessionRow => ({
   key: "main",
@@ -51,8 +51,8 @@ const sessionInfo = (overrides: Partial<GatewaySessionRow> = {}): GatewaySession
 });
 const persisted = (row: ReturnType<typeof message>, extra = {}) => ({
   message: row,
-  messageId: row["__aurotrone"].id,
-  messageSeq: row["__aurotrone"].seq,
+  messageId: row["__max"].id,
+  messageSeq: row["__max"].seq,
   ...extra,
 });
 function delta<T>(cursor: string, messages: T[], row: Partial<GatewaySessionRow> = {}) {
@@ -180,7 +180,7 @@ describe("chat history cursor revalidation", () => {
           role: "toolResult",
           toolCallId: "exec-call",
           content: "Command finished.",
-          __aurotrone: { id: "alice-tool-result", seq: 3 },
+          __max: { id: "alice-tool-result", seq: 3 },
         },
       ],
       "cursor-3",
@@ -418,7 +418,7 @@ describe("chat history cursor revalidation", () => {
       const text = "Checking the workspace";
       const commentary = {
         ...message("assistant", text, "persisted-commentary", 2, { runId: persistedRunId }),
-        aurotroneStreamFallback: fallback(text, "preamble-restored"),
+        maxStreamFallback: fallback(text, "preamble-restored"),
       };
       const cachedMessages = [cached, commentary];
       const handler = vi.fn(async (_params?: unknown) => ({
@@ -495,7 +495,7 @@ describe("chat history cursor revalidation", () => {
       const commentary = {
         ...message("assistant", text, "commentary", 2, { runId, mirrorOrigin: "codex-app-server" }),
         timestamp: 2,
-        aurotroneStreamFallback: fallback(text, "item-1"),
+        maxStreamFallback: fallback(text, "item-1"),
       };
       const payload = persisted(commentary, { sessionKey: "main" });
       const handler = vi.fn(async () =>

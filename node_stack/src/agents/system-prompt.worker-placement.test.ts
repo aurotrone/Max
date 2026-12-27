@@ -4,7 +4,7 @@ import { buildAgentSystemPrompt } from "./system-prompt.js";
 type PromptParams = Parameters<typeof buildAgentSystemPrompt>[0];
 
 function renderPrompt(params: Partial<PromptParams>) {
-  return buildAgentSystemPrompt({ workspaceDir: "/tmp/aurotrone", ...params });
+  return buildAgentSystemPrompt({ workspaceDir: "/tmp/max", ...params });
 }
 
 function renderLocalAndWorker(params: Partial<PromptParams>) {

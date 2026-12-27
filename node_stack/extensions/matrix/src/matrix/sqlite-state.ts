@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "max/plugin-sdk/plugin-state-runtime";
 import { getMatrixRuntime } from "../runtime.js";
 
 type MatrixSqliteStateOptions = {
@@ -32,7 +32,7 @@ export function resolveMatrixSqliteStateEnv(
   }
   return {
     ...(options?.env ?? process.env),
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
   };
 }
 

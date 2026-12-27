@@ -1,5 +1,5 @@
-import { resolveConfiguredRealtimeVoiceProviderAsync } from "aurotrone/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceBrowserSessionCreateRequest } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { resolveConfiguredRealtimeVoiceProviderAsync } from "max/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceBrowserSessionCreateRequest } from "max/plugin-sdk/realtime-voice-provider";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectRealtimeVoicePublicProjection } from "./provider-policy-api.js";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
@@ -24,20 +24,20 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
 
 // mock-isolation: Browser-auth routing uses fixture profile results while keeping host credential storage untouched.
-vi.mock("aurotrone/plugin-sdk/provider-auth", async () => {
+vi.mock("max/plugin-sdk/provider-auth", async () => {
   const { resolveOpenAICodexAuthIdentity } = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/provider-oauth-runtime")
-  >("aurotrone/plugin-sdk/provider-oauth-runtime");
+    typeof import("max/plugin-sdk/provider-oauth-runtime")
+  >("max/plugin-sdk/provider-oauth-runtime");
   return {
     isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
     isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
@@ -132,8 +132,8 @@ describe("OpenAI realtime voice browser authentication", () => {
     expect(FakeWebSocket.instances).toHaveLength(0);
   });
 
-  it("returns browser-safe Aurotrone attribution headers for native WebRTC offers", async () => {
-    vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
+  it("returns browser-safe Max attribution headers for native WebRTC offers", async () => {
+    vi.stubEnv("MAX_VERSION", "2026.3.22");
     mockRealtimeClientSecretResponse({ expiresAt: 1_765_000_000 });
     const provider = buildOpenAIRealtimeVoiceProvider();
     if (!provider.createBrowserSession) {
@@ -158,9 +158,9 @@ describe("OpenAI realtime voice browser authentication", () => {
     expectRecordFields(requireFetchHeaders(), "fetch headers", {
       Authorization: "Bearer test-api-key-test",
       "Content-Type": "application/json",
-      originator: "aurotrone",
+      originator: "max",
       version: "2026.3.22",
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
     const body = requireFetchJsonBody();
     const bodySession = requireRecord(body.session, "fetch session");
@@ -205,7 +205,7 @@ describe("OpenAI realtime voice browser authentication", () => {
   });
 
   it("resolves keychain OPENAI_API_KEY refs before creating browser sessions", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "keychain:aurotrone:OPENAI_REALTIME_BROWSER_TEST");
+    vi.stubEnv("OPENAI_API_KEY", "keychain:max:OPENAI_REALTIME_BROWSER_TEST");
     execFileSyncMock.mockReturnValueOnce("test-api-key-browser-env\n");
     mockRealtimeClientSecretResponse();
     const provider = buildOpenAIRealtimeVoiceProvider();
@@ -226,7 +226,7 @@ describe("OpenAI realtime voice browser authentication", () => {
     expect(securityArgs).toEqual([
       "find-generic-password",
       "-s",
-      "aurotrone",
+      "max",
       "-a",
       "OPENAI_REALTIME_BROWSER_TEST",
       "-w",
@@ -241,7 +241,7 @@ describe("OpenAI realtime voice browser authentication", () => {
   });
 
   it("resolves and caches keychain OPENAI_API_KEY refs before creating bridges", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "keychain:aurotrone:OPENAI_REALTIME_BRIDGE_TEST");
+    vi.stubEnv("OPENAI_API_KEY", "keychain:max:OPENAI_REALTIME_BRIDGE_TEST");
     execFileSyncMock.mockReturnValue("test-api-key-bridge-env\n");
     const provider = buildOpenAIRealtimeVoiceProvider();
 
@@ -293,7 +293,7 @@ describe("OpenAI realtime voice browser authentication", () => {
         providerConfig: {},
         model: "gpt-realtime-2.1",
         agentId: "main",
-        workspaceDir: "/tmp/aurotrone-agent-workspace",
+        workspaceDir: "/tmp/max-agent-workspace",
         initialItems: [],
       } as never),
     ).rejects.toThrow("OpenAI Realtime voice requires an OpenAI Platform API key");
@@ -336,7 +336,7 @@ describe("OpenAI realtime voice browser authentication", () => {
   });
 
   it("fails closed when keychain refs cannot be resolved", async () => {
-    vi.stubEnv("OPENAI_API_KEY", "keychain:aurotrone:OPENAI_REALTIME_MISSING_TEST");
+    vi.stubEnv("OPENAI_API_KEY", "keychain:max:OPENAI_REALTIME_MISSING_TEST");
     resolveProviderAuthProfileApiKeyMock.mockResolvedValueOnce(undefined);
     execFileSyncMock.mockImplementationOnce(() => {
       throw new Error("keychain unavailable");
@@ -582,14 +582,14 @@ describe("OpenAI Talk account defaults", () => {
     "starts browser Talk with the %s default and matching auth",
     async (_account, apiProfile, oauth, configuredKey, model) => {
       const cfg = {
-        agents: { entries: { "voice-agent": { agentDir: "/tmp/aurotrone-voice-agent" } } },
+        agents: { entries: { "voice-agent": { agentDir: "/tmp/max-voice-agent" } } },
       };
       const oauthToken = createTestJwt({
         "https://api.openai.com/auth": { chatgpt_account_id: "account-123" },
       });
       isProviderAuthProfileConfiguredMock.mockImplementation(
         ({ agentDir, profileTypes }: { agentDir?: string; profileTypes?: readonly string[] }) =>
-          agentDir === "/tmp/aurotrone-voice-agent" &&
+          agentDir === "/tmp/max-voice-agent" &&
           (profileTypes?.includes("api_key") ? apiProfile : oauth),
       );
       resolveProviderAuthProfileApiKeyMock.mockImplementation(
@@ -622,7 +622,7 @@ describe("OpenAI Talk account defaults", () => {
       expect(capabilities).toMatchObject({ handlesAgentConsult: true, supportsToolCalls: false });
       const request: InternalRealtimeVoiceBrowserSessionCreateRequest = {
         ...sessionContext,
-        workspaceDir: "/tmp/aurotrone-voice-workspace",
+        workspaceDir: "/tmp/max-voice-workspace",
         initialItems: [],
         runAgentConsult: async () => ({ text: "Done" }),
       };

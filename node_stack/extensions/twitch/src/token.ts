@@ -2,8 +2,8 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveNormalizedAccountEntry,
-} from "aurotrone/plugin-sdk/account-resolution";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/account-resolution";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export type TwitchTokenResolution = {
   token: string;
@@ -21,7 +21,7 @@ function normalizeTwitchToken(raw?: string | null): string | undefined {
 }
 
 export function resolveTwitchToken(
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   accountIdInput?: string | null,
 ): TwitchTokenResolution {
   const accountId = normalizeAccountId(accountIdInput);
@@ -46,7 +46,7 @@ export function resolveTwitchToken(
 
   const allowEnv = accountId === DEFAULT_ACCOUNT_ID;
   const envToken = allowEnv
-    ? normalizeTwitchToken(process.env.AUROTRONE_TWITCH_ACCESS_TOKEN)
+    ? normalizeTwitchToken(process.env.MAX_TWITCH_ACCESS_TOKEN)
     : undefined;
   if (envToken) {
     return { token: envToken };

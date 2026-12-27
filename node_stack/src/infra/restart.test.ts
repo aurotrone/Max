@@ -15,8 +15,8 @@ const spawnMock = vi.hoisted(() => vi.fn());
 
 type SpawnOptions = { input?: string };
 
-const launchdArgs = ["/usr/bin/node", "/state/git-install/aurotrone-launcher.mjs", "gateway"];
-const launchdLabel = "ai.aurotrone.gateway";
+const launchdArgs = ["/usr/bin/node", "/state/git-install/max-launcher.mjs", "gateway"];
+const launchdLabel = "ai.max.gateway";
 const launchdPath = `/Users/test/Library/LaunchAgents/${launchdLabel}.plist`;
 function convertLaunchdFixture(
   args: string[],
@@ -38,14 +38,14 @@ function launchdPrint(args = launchdArgs, ...environment: string[]) {
   return {
     status: 0,
     stdout: [
-      `gui/${uid}/ai.aurotrone.gateway = {`,
+      `gui/${uid}/ai.max.gateway = {`,
       `\tpath = ${launchdPath}`,
       `\tprogram = ${args[0]}`,
       "\targuments = {",
       ...args.map((arg) => `\t\t${arg}`),
       "\t}",
       "\tenvironment = {",
-      "\t\tXPC_SERVICE_NAME => ai.aurotrone.gateway",
+      "\t\tXPC_SERVICE_NAME => ai.max.gateway",
       "\t\tOSLogRateLimit => 64",
       ...environment,
       "\t}",
@@ -55,7 +55,7 @@ function launchdPrint(args = launchdArgs, ...environment: string[]) {
 }
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("max/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     {
@@ -69,7 +69,7 @@ vi.mock("node:child_process", async () => {
 vi.mock("../config/paths.js", () => ({
   resolveGatewayPort: () => 18789,
   resolveStateDir: (env: NodeJS.ProcessEnv = process.env) =>
-    env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state",
+    env.MAX_STATE_DIR ?? "/tmp/max-state",
 }));
 
 const {
@@ -78,7 +78,7 @@ const {
   requestGatewayRestartWithSignalAdmission,
   resetGatewayRestartStateForInProcessRestart,
   scheduleGatewayRestart,
-  triggerAurotroneRestart,
+  triggerMaxRestart,
 } = await import("./restart.js");
 
 const envSnapshot = captureFullEnv();
@@ -101,7 +101,7 @@ afterEach(() => {
 it.each([0, 37])("handles launchctl bootstrap status %s", (bootstrapStatus) => {
   mockProcessPlatform("darwin");
   withEnv(
-    { VITEST: undefined, NODE_ENV: undefined, HOME: "/Users/test", AUROTRONE_PROFILE: "default" },
+    { VITEST: undefined, NODE_ENV: undefined, HOME: "/Users/test", MAX_PROFILE: "default" },
     () => {
       const failure = { status: 1, stdout: "" };
       spawnSyncMock.mockImplementation((command: string, args: string[], opts: SpawnOptions) => {
@@ -122,15 +122,15 @@ it.each([0, 37])("handles launchctl bootstrap status %s", (bootstrapStatus) => {
         return failure;
       });
       const uid = typeof process.getuid === "function" ? process.getuid() : 501;
-      expect(triggerAurotroneRestart()).toEqual({ ok: true, method: "launchctl" });
+      expect(triggerMaxRestart()).toEqual({ ok: true, method: "launchctl" });
       expect(
         spawnSyncMock.mock.calls
           .filter(([command, args]) => command === "launchctl" && args[0] !== "print")
           .map(([command, args]) => `${command} ${args.join(" ")}`),
       ).toEqual([
-        `launchctl kickstart -k gui/${uid}/ai.aurotrone.gateway`,
-        `launchctl bootstrap gui/${uid} /Users/test/Library/LaunchAgents/ai.aurotrone.gateway.plist`,
-        ...(bootstrapStatus === 37 ? [`launchctl kickstart gui/${uid}/ai.aurotrone.gateway`] : []),
+        `launchctl kickstart -k gui/${uid}/ai.max.gateway`,
+        `launchctl bootstrap gui/${uid} /Users/test/Library/LaunchAgents/ai.max.gateway.plist`,
+        ...(bootstrapStatus === 37 ? [`launchctl kickstart gui/${uid}/ai.max.gateway`] : []),
       ]);
     },
   );
@@ -144,7 +144,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
     const mapping =
       "mapping = {\n\t\tCOLOR => blue\n\t\tBuild mode => debug\n\t\tBuild mode => release\n}";
     withEnv(
-      { VITEST: undefined, NODE_ENV: undefined, HOME: "/Users/test", AUROTRONE_PROFILE: "default" },
+      { VITEST: undefined, NODE_ENV: undefined, HOME: "/Users/test", MAX_PROFILE: "default" },
       () => {
         spawnSyncMock.mockImplementation((command: string, args: string[], opts: SpawnOptions) => {
           if (command === "/usr/bin/plutil") {
@@ -152,7 +152,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
               "app.notes": notes,
               1: mapping,
               ...(definition === "spaced key" ? { "APP MODE": "production" } : {}),
-              AUROTRONE_GATEWAY_PORT: definition === "staged port" ? "18882" : "18881",
+              MAX_GATEWAY_PORT: definition === "staged port" ? "18882" : "18881",
             });
           }
           if (command === "launchctl" && args[0] === "print") {
@@ -160,8 +160,8 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
               definition === "staged arguments"
                 ? ["/usr/bin/node", "/checkout/dist/index.js", "gateway"]
                 : launchdArgs,
-              "\t\tAUROTRONE_GATEWAY_PORT => 18881",
-              ...(definition === "duplicate key" ? ["\t\tAUROTRONE_GATEWAY_PORT => 18881"] : []),
+              "\t\tMAX_GATEWAY_PORT => 18881",
+              ...(definition === "duplicate key" ? ["\t\tMAX_GATEWAY_PORT => 18881"] : []),
               `\t\tapp.notes => ${notes}`,
               `\t\t1 => ${mapping}`,
               ...(definition === "spaced key" ? ["\t\tAPP MODE => production"] : []),
@@ -170,7 +170,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
           return { status: 0, stdout: "" };
         });
 
-        expect(triggerAurotroneRestart()).toEqual({ ok: true, method: "launchctl" });
+        expect(triggerMaxRestart()).toEqual({ ok: true, method: "launchctl" });
 
         const kickstarts = spawnSyncMock.mock.calls.filter(
           ([command, args]) => command === "launchctl" && args[0] === "kickstart",
@@ -181,7 +181,7 @@ it.each(["matching", "staged arguments", "staged port", "duplicate key", "spaced
             "/bin/sh",
             expect.arrayContaining([
               expect.stringContaining('launchctl bootout "$service_target"'),
-              "aurotrone-launchd-restart-handoff",
+              "max-launchd-restart-handoff",
             ]),
             expect.objectContaining({ detached: true, stdio: "ignore" }),
           );

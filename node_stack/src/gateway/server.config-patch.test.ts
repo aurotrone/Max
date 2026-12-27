@@ -207,7 +207,7 @@ describe("gateway config methods", () => {
   installConfigWriteGatewayHooks({ watchConfigFiles: false });
 
   it.each(["unrelated-include", "include-only"] as const)(
-    "aurotrone.changes.list preserves an approved %s operation without a duplicate write",
+    "max.changes.list preserves an approved %s operation without a duplicate write",
     async (layout) => {
       const { executeSystemAgentOperation } = await import("../system-agent/operations.js");
       const { readConfigFileSnapshot } = await import("../config/config.js");
@@ -247,7 +247,7 @@ describe("gateway config methods", () => {
       });
       const history = await rpcReq<{
         entries: Array<{ kind: string; source: string; summary: string; changedPaths?: string[] }>;
-      }>(requireClient(), "aurotrone.changes.list", { limit: 100 });
+      }>(requireClient(), "max.changes.list", { limit: 100 });
       expect(history.ok).toBe(true);
       const operations = history.payload?.entries.filter((entry) => entry.kind === "operation");
       expect.soft(operations).toEqual([
@@ -615,8 +615,8 @@ describe("gateway config methods", () => {
     async (authoredCompat) => {
       await withEnvAsync(
         {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../dist/extensions"),
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: path.resolve(import.meta.dirname, "../../dist/extensions"),
         },
         async () => {
           const configIo = await import("../config/io.js");
@@ -843,7 +843,7 @@ describe("gateway config methods", () => {
         models: {
           providers: {
             openai: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
             },
           },
         },
@@ -889,7 +889,7 @@ describe("gateway config methods", () => {
         models: {
           providers: {
             openai: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
             },
           },
         },
@@ -926,7 +926,7 @@ describe("gateway config methods", () => {
         models: {
           providers: {
             openai: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               models: [],
             },
           },
@@ -1048,7 +1048,7 @@ describe("gateway config methods", () => {
   });
 
   it("does not reject config.set for unresolved auth-profile refs outside submitted config", async () => {
-    const missingEnvVar = `AUROTRONE_MISSING_AUTH_PROFILE_REF_${Date.now()}`;
+    const missingEnvVar = `MAX_MISSING_AUTH_PROFILE_REF_${Date.now()}`;
     await writeUnresolvedAuthProfileTokenRef(missingEnvVar);
 
     const current = await getCurrentConfigObject();
@@ -1106,7 +1106,7 @@ describe("gateway config methods", () => {
 
   it("acknowledges sandbox config only after the runtime snapshot applies it", async () => {
     const original = await getCurrentConfigObject();
-    const image = `aurotrone-settlement-${randomUUID()}:test`;
+    const image = `max-settlement-${randomUUID()}:test`;
 
     try {
       const res = await rpcReq<{ ok?: boolean }>(requireClient(), "config.patch", {
@@ -1175,7 +1175,7 @@ describe("gateway config recovery errors", () => {
       "long-config-location-".repeat(4),
       "long-config-location-".repeat(4),
       "long-config-location-".repeat(4),
-      "aurotrone.json",
+      "max.json",
     ),
     fixturePaths: ["logging.json"],
   });
@@ -1285,7 +1285,7 @@ describe("gateway noncommitting config RPCs", () => {
     });
 
     it("rejects config.set when SecretRef resolution fails", async () => {
-      const missingEnvVar = `AUROTRONE_MISSING_SECRETREF_${Date.now()}`;
+      const missingEnvVar = `MAX_MISSING_SECRETREF_${Date.now()}`;
       deleteTestEnvValue(missingEnvVar);
       const current = await getCurrentConfigObject();
       const nextConfig = configWithGatewayTokenSecretRef(current.config, missingEnvVar);
@@ -1301,7 +1301,7 @@ describe("gateway noncommitting config RPCs", () => {
     });
 
     it("rejects config.patch when merged SecretRefs cannot resolve", async () => {
-      const missingEnvVar = `AUROTRONE_MISSING_SECRETREF_PATCH_${Date.now()}`;
+      const missingEnvVar = `MAX_MISSING_SECRETREF_PATCH_${Date.now()}`;
       deleteTestEnvValue(missingEnvVar);
       const beforeHash = await getConfigHash();
       const res = await rpcReq<{ ok?: boolean; error?: { message?: string } }>(
@@ -1498,7 +1498,7 @@ describe("gateway noncommitting config RPCs", () => {
               expect(res.error?.code).toBe("INVALID_REQUEST");
               expect(res.error?.message ?? "").toContain("worker");
               expect(res.error?.message ?? "").toContain("agents.delete RPC");
-              expect(res.error?.message ?? "").toContain("aurotrone agents delete");
+              expect(res.error?.message ?? "").toContain("max agents delete");
             }
           } finally {
             if (includePath) {
@@ -1538,13 +1538,13 @@ describe("gateway noncommitting config RPCs", () => {
           };
         }>(requireClient(), "config.get", {});
         expect(after.ok).toBe(true);
-        expect(after.payload?.config?.browser?.cdpUrl).toBe("__AUROTRONE_REDACTED__");
+        expect(after.payload?.config?.browser?.cdpUrl).toBe("__MAX_REDACTED__");
         expect(after.payload?.config?.browser?.profiles?.remote?.cdpUrl).toBe(
-          "__AUROTRONE_REDACTED__",
+          "__MAX_REDACTED__",
         );
         expect(after.payload?.config?.browser?.profiles?.local?.cdpUrl).toBe("ws://127.0.0.1:9222");
         if (typeof after.payload?.raw === "string") {
-          expect(after.payload.raw).toContain("__AUROTRONE_REDACTED__");
+          expect(after.payload.raw).toContain("__MAX_REDACTED__");
           expect(after.payload.raw).not.toContain("supersecret123");
           expect(after.payload.raw).not.toContain("user:pass@");
           expect(after.payload.raw).not.toContain("profile-secret");
@@ -1652,7 +1652,7 @@ describe("gateway noncommitting config RPCs", () => {
 
   describe("gateway config.apply", () => {
     it("rejects config.apply when SecretRef resolution fails", async () => {
-      const missingEnvVar = `AUROTRONE_MISSING_SECRETREF_APPLY_${Date.now()}`;
+      const missingEnvVar = `MAX_MISSING_SECRETREF_APPLY_${Date.now()}`;
       deleteTestEnvValue(missingEnvVar);
       const current = await getCurrentConfigObject();
       const nextConfig = configWithGatewayTokenSecretRef(current.config, missingEnvVar);

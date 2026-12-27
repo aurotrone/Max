@@ -1,7 +1,7 @@
 import { addAbortListener } from "node:events";
 import { MessageChannel } from "node:worker_threads";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import type { Result } from "@max/normalization-core/result";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
@@ -13,8 +13,8 @@ import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   SQLITE_ARCHIVE_TASK_TIMEOUT_MS,
   SQLITE_WORKER_RETIREMENT_GRACE_MS,
@@ -41,7 +41,7 @@ type ReconcileRuntime = {
 const MAX_WORKERS = resolveWorkerPoolSize("writer");
 const log = createSubsystemLogger("sessions/transcript-index");
 const runtime = resolveGlobalSingleton<ReconcileRuntime>(
-  Symbol.for("aurotrone.sessionTranscriptReconcilePool"),
+  Symbol.for("max.sessionTranscriptReconcilePool"),
   () => ({
     operations: new Map(),
     tasks: new Map(),
@@ -86,7 +86,7 @@ export function runSessionTranscriptReconcileOperation<T>(
   try {
     unregister =
       owner &&
-      registerAurotroneAgentDatabaseAsyncResource({
+      registerMaxAgentDatabaseAsyncResource({
         ...owner,
         retireBeforeIdleWriter: true,
         revoke: () => controller.abort(new Error("Session transcript reconciliation was revoked")),
@@ -166,7 +166,7 @@ export async function finishSessionTranscriptReconcileTask<T>({
     }
   } catch (error) {
     const failure = new Error(
-      `Transcript lease cleanup incomplete; restart Aurotrone before deleting this agent: ${toStringifiedError(error).message}`,
+      `Transcript lease cleanup incomplete; restart Max before deleting this agent: ${toStringifiedError(error).message}`,
       { cause: error },
     );
     throw outcome.ok
@@ -236,20 +236,20 @@ async function startReconcileWorkerTask(
 ) {
   const owner = {
     actorId: `transcript:${input.mode}:${input.leaseId}`,
-    context: captureAurotroneStateWorkerContext({
+    context: captureMaxStateWorkerContext({
       initializationAgentPaths: [input.path],
       env: {
-        AUROTRONE_STATE_DIR: input.stateDir,
-        ...(input.externallySupervised ? { AUROTRONE_SUPERVISOR_MODE: "external" } : {}),
+        MAX_STATE_DIR: input.stateDir,
+        ...(input.externallySupervised ? { MAX_SUPERVISOR_MODE: "external" } : {}),
       },
     }),
   };
   const sourceIdentity =
     input.mode === "disk" ? readDatabasePathIdentitySync(input.path).key : undefined;
   if (input.mode === "disk" && owner.context.admission.identity.key.startsWith("path:")) {
-    const { runAurotroneStateWorkerOperation } =
-      await import("../../state/aurotrone-state-worker-store.js");
-    await runAurotroneStateWorkerOperation(owner.context, async () => undefined, {
+    const { runMaxStateWorkerOperation } =
+      await import("../../state/max-state-worker-store.js");
+    await runMaxStateWorkerOperation(owner.context, async () => undefined, {
       signal,
     });
   }
@@ -287,7 +287,7 @@ async function startReconcileWorkerTask(
     2 *
       (owner.actorId.length +
         owner.context.admission.databasePath.length +
-        owner.context.environment.AUROTRONE_STATE_DIR.length) +
+        owner.context.environment.MAX_STATE_DIR.length) +
     (input.mode === "release"
       ? 0
       : input.sessionIds.reduce((bytes, id) => bytes + 2 * id.length, 0)) +

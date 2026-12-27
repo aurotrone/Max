@@ -1,5 +1,5 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
-import { GATEWAY_SERVER_CAPS } from "@aurotrone/gateway-protocol/frame-guards";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
+import { GATEWAY_SERVER_CAPS } from "@max/gateway-protocol/frame-guards";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import {
@@ -67,7 +67,7 @@ suite.define(() => {
       const count = async () => (await gateway.getRequests("models.list")).length;
       expect(await count()).toBe(1);
       await page.keyboard.press("ControlOrMeta+K");
-      const palette = page.locator("aurotrone-command-palette");
+      const palette = page.locator("max-command-palette");
       const input = palette.locator(".cmd-palette__input");
       await input.fill("catalog ready");
       await palette.getByRole("option", { name: /Catalog ready/ }).waitFor();

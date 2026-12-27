@@ -1,10 +1,10 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
   selectApplicableRuntimeConfig,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   findActiveDegradedSecretOwner,
   SecretSurfaceUnavailableError,
@@ -14,7 +14,7 @@ import * as authConfig from "./model-auth-provider-config.js";
 import type { ResolvedProviderAuth } from "./model-auth-runtime-shared.js";
 
 export function resolveManagedSecretRefRuntimeProviderAuth(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
   secretSentinels?: boolean;
 }): ResolvedProviderAuth | undefined {
@@ -57,7 +57,7 @@ export function resolveManagedSecretRefRuntimeProviderAuth(params: {
 }
 
 export function assertRuntimeProviderSecretOwnerAvailable(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   provider: string;
 }): void {
   const provider = normalizeProviderId(params.provider);

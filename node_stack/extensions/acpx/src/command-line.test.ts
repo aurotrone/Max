@@ -3,20 +3,20 @@ import os from "node:os";
 import path from "node:path";
 import { AGENT_ARGV_REGISTRY } from "acpx/agent-registry";
 import { afterEach, expect, it, vi } from "vitest";
-import { isAurotroneBridgeCommand, withNpmPackagePrefix } from "./command-line.js";
+import { isMaxBridgeCommand, withNpmPackagePrefix } from "./command-line.js";
 
 it.each([
-  ["aurotrone acp", true],
-  ["env AUROTRONE_HIDE_BANNER=1 aurotrone acp", true],
-  [["node", "/opt/aurotrone/aurotrone.mjs", "acp"], true],
-  ["aurotrone --profile work acp", true],
-  ["aurotrone --profile=work acp", true],
-  ["aurotrone --dev acp --session main", true],
-  ["aurotrone --profile acp", false],
-  ["aurotrone status", false],
+  ["max acp", true],
+  ["env MAX_HIDE_BANNER=1 max acp", true],
+  [["node", "/opt/max/Max.mjs", "acp"], true],
+  ["max --profile work acp", true],
+  ["max --profile=work acp", true],
+  ["max --dev acp --session main", true],
+  ["max --profile acp", false],
+  ["max status", false],
   ["codex acp", false],
-] as const)("recognizes the Aurotrone ACP bridge in %j", (command, expected) => {
-  expect(isAurotroneBridgeCommand(typeof command === "string" ? command : [...command])).toBe(
+] as const)("recognizes the Max ACP bridge in %j", (command, expected) => {
+  expect(isMaxBridgeCommand(typeof command === "string" ? command : [...command])).toBe(
     expected,
   );
 });
@@ -34,16 +34,16 @@ it.each([
     ["npm", "--prefix=/state/acpx", "--loglevel", "warn", "exec", "pkg"],
   ],
   [
-    "node /state/acpx/codex-acp-wrapper.mjs --aurotrone-run-configured npx -y custom --aurotrone-acpx-lease-id l",
+    "node /state/acpx/codex-acp-wrapper.mjs --max-run-configured npx -y custom --max-acpx-lease-id l",
     [
       "node",
       "/state/acpx/codex-acp-wrapper.mjs",
-      "--aurotrone-run-configured",
+      "--max-run-configured",
       "npx",
       "--prefix=/state/acpx",
       "-y",
       "custom",
-      "--aurotrone-acpx-lease-id",
+      "--max-acpx-lease-id",
       "l",
     ],
   ],
@@ -53,12 +53,12 @@ it.each([
   ["npm --prefix=/state/acpx run serve", "npm --prefix=/state/acpx run serve"],
   ["npm install pkg", "npm install pkg"],
   ["codex-acp --flag", "codex-acp --flag"],
-])("resolves npm launches of %j from the Aurotrone prefix", (command, expected) => {
+])("resolves npm launches of %j from the Max prefix", (command, expected) => {
   expect(withNpmPackagePrefix(command, "/state/acpx")).toEqual(expected);
 });
 
 it("keeps a built-in default that acpx launches from the installed binary", () => {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-acpx-bin-"));
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "max-acpx-bin-"));
   const opencode = [...(AGENT_ARGV_REGISTRY.opencode ?? [])];
   vi.stubEnv("PATH", path.join(bin, "missing"));
   const prefixed = withNpmPackagePrefix(opencode, "/state/acpx");

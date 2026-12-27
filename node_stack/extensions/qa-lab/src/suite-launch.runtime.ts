@@ -1,6 +1,6 @@
 import path from "node:path";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { runPluginCommandWithTimeout } from "aurotrone/plugin-sdk/run-command";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { runPluginCommandWithTimeout } from "max/plugin-sdk/run-command";
 import { toRepoRelativePath } from "./cli-paths.js";
 import { captureQaEvidenceLaunchIdentity } from "./evidence-environment.js";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";
@@ -493,8 +493,8 @@ async function resolveQaFlowChannelGroups(
       },
     ];
   }
-  const { isCrablineServerChannel, AUROTRONE_CRABLINE_DEFAULT_CHANNEL } =
-    await import("@aurotrone/crabline");
+  const { isCrablineServerChannel, MAX_CRABLINE_DEFAULT_CHANNEL } =
+    await import("@max/crabline");
   if (runParams.expandScenarioChannels) {
     const groups = groupQaScenariosByExecutionCell(
       scenarios,
@@ -502,7 +502,7 @@ async function resolveQaFlowChannelGroups(
         scenarios,
         channelDriver: "crabline",
         channel: runParams.channelId,
-        defaultChannel: AUROTRONE_CRABLINE_DEFAULT_CHANNEL,
+        defaultChannel: MAX_CRABLINE_DEFAULT_CHANNEL,
         supportsChannel: isCrablineServerChannel,
         expandChannels: true,
       }),
@@ -513,7 +513,7 @@ async function resolveQaFlowChannelGroups(
     }));
   }
   const channels = resolveQaSuiteScenarioChannels({
-    defaultChannel: AUROTRONE_CRABLINE_DEFAULT_CHANNEL,
+    defaultChannel: MAX_CRABLINE_DEFAULT_CHANNEL,
     explicitChannel: runParams.channelId,
     scenarios: [...scenarios],
   });
@@ -530,7 +530,7 @@ async function resolveQaFlowChannelGroups(
     channel,
     scenarios: scenarios.filter(
       (scenario) =>
-        (normalizeQaSuiteScenarioChannel(scenario) ?? AUROTRONE_CRABLINE_DEFAULT_CHANNEL) ===
+        (normalizeQaSuiteScenarioChannel(scenario) ?? MAX_CRABLINE_DEFAULT_CHANNEL) ===
         channel,
     ),
   }));
@@ -1109,7 +1109,7 @@ async function runUnifiedQaSuite(params: {
             ...(kind === "script"
               ? preparedScriptEnv && { env: preparedScriptEnv, envMode: "replace" as const }
               : {
-                  env: { AUROTRONE_E2E_USE_PREBUILT_DIST: "1" },
+                  env: { MAX_E2E_USE_PREBUILT_DIST: "1" },
                 }),
             preparedDockerEvidence: kind === "script" ? preparedDockerEvidence : undefined,
             ...(params.runParams?.failFast ? { failFast: true } : {}),
@@ -1359,7 +1359,7 @@ async function runUnifiedQaSuite(params: {
   const reportPath = path.join(artifactParams.outputDir, "qa-suite-report.md");
   const summaryPath = path.join(artifactParams.outputDir, "qa-suite-summary.json");
   const report = renderQaMarkdownReport({
-    title: "Aurotrone QA Scenario Suite",
+    title: "Max QA Scenario Suite",
     finishedAt: artifactParams.finishedAt,
     scenarios: [...artifactParams.scenarios],
     startedAt: artifactParams.startedAt,

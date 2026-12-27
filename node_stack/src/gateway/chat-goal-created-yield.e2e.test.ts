@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { isCompletionCheckRequest } from "../../test/helpers/openai-responses-sse.js";
 import { withinTest } from "../../test/helpers/promise.js";
@@ -11,7 +11,7 @@ import * as queueLifecycle from "../auto-reply/reply/queue/lifecycle.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
@@ -90,14 +90,14 @@ it(
         return enqueued;
       });
     onTestFinished(() => observeQueue.mockRestore());
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "goal-created-yield",
         env: {
           ...KERNEL_TEST_ENV,
           VITEST: process.env.VITEST,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       },
       async () => {

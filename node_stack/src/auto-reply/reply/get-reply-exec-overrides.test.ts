@@ -66,7 +66,7 @@ describe("reply exec overrides", () => {
         sessionEntry: createSessionEntry({
           execHost: "node",
           execNode: "macbook",
-          execCwd: "/Users/peter/Projects/aurotrone",
+          execCwd: "/Users/peter/Projects/max",
         }),
       }),
     ).toEqual({
@@ -74,7 +74,7 @@ describe("reply exec overrides", () => {
       security: undefined,
       ask: undefined,
       node: "macbook",
-      nodeCwd: "/Users/peter/Projects/aurotrone",
+      nodeCwd: "/Users/peter/Projects/max",
     });
   });
 
@@ -85,7 +85,7 @@ describe("reply exec overrides", () => {
         sessionEntry: createSessionEntry({
           execHost: "node",
           execNode: "macbook",
-          execCwd: "/Users/peter/Projects/aurotrone",
+          execCwd: "/Users/peter/Projects/max",
         }),
       }),
     ).toEqual({

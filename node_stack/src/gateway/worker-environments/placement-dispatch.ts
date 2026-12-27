@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getRuntimeConfig } from "../../config/config.js";
 import {
   assertRequiredWorkerDispatch,
@@ -247,7 +247,7 @@ export function createWorkerPlacementDispatchService(options: WorkerPlacementDis
       }
       if (workspace.kind === "device-folder" && request.deviceId !== workspace.deviceId) {
         throw new Error(
-          "Device folders require an explicit dispatch to their original paired device using the Aurotrone harness.",
+          "Device folders require an explicit dispatch to their original paired device using the Max harness.",
         );
       }
       if (

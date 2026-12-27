@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   filterStringEntries,
   normalizeTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
 import type { McpToolGrant } from "../infra/exec-approvals-mcp.js";

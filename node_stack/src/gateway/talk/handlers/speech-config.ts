@@ -1,11 +1,11 @@
-import { filterStringRecord } from "@aurotrone/normalization-core/record-coerce";
+import { filterStringRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveActiveTalkProviderConfig } from "../../../config/talk.js";
 import type { TalkProviderConfig } from "../../../config/types.gateway.js";
-import type { AurotroneConfig, TtsConfig, TtsProviderConfigMap } from "../../../config/types.js";
+import type { MaxConfig, TtsConfig, TtsProviderConfigMap } from "../../../config/types.js";
 import type { SpeechProviderPlugin } from "../../../plugins/types.js";
 import { assertSecretOwnerAvailable } from "../../../secrets/runtime-degraded-state.js";
 import { canonicalizeSpeechProviderId, getSpeechProvider } from "../../../tts/provider-registry.js";
@@ -94,9 +94,9 @@ export function resolveTalkSpeechProviderConfig(
 }
 
 export function buildTalkTtsConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ):
-  | { cfg: AurotroneConfig; provider: string; providerConfig: TalkProviderConfig }
+  | { cfg: MaxConfig; provider: string; providerConfig: TalkProviderConfig }
   | { error: string; reason: TalkSpeakReason } {
   const resolved = resolveActiveTalkProviderConfig(config.talk);
   const provider = canonicalizeSpeechProviderId(resolved?.provider, config);

@@ -4,8 +4,8 @@ import {
   type APIComponentInMessageActionRow,
   type APIMessageTopLevelComponent,
 } from "discord-api-types/v10";
-import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
-import { logError } from "aurotrone/plugin-sdk/logging-core";
+import { agentControlText } from "max/plugin-sdk/interactive-runtime";
+import { logError } from "max/plugin-sdk/logging-core";
 import {
   isDiscordAgentControlCustomId,
   parseDiscordAgentButtonCustomId,

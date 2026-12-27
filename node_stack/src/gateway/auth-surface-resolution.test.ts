@@ -1,19 +1,19 @@
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayInteractiveSurfaceAuth as interactiveAuth,
   resolveGatewayProbeSurfaceAuth as probeAuth,
 } from "./auth-surface-resolution.js";
 
 const ambientAuth: NodeJS.ProcessEnv = {
-  AUROTRONE_GATEWAY_TOKEN: "ambient-token",
-  AUROTRONE_GATEWAY_PASSWORD: "ambient-password", // pragma: allowlist secret
+  MAX_GATEWAY_TOKEN: "ambient-token",
+  MAX_GATEWAY_PASSWORD: "ambient-password", // pragma: allowlist secret
 };
 
 const missingSecretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 
 function params(
-  gateway: NonNullable<AurotroneConfig["gateway"]>,
+  gateway: NonNullable<MaxConfig["gateway"]>,
   surface: "local" | "remote" = "local",
 ) {
   return {

@@ -2,16 +2,16 @@
 summary: "Cloudflare AI Gateway setup (auth + model selection)"
 title: "Cloudflare AI gateway"
 read_when:
-  - You want to use Cloudflare AI Gateway with Aurotrone
+  - You want to use Cloudflare AI Gateway with Max
   - You need the account ID, gateway ID, or API key env var
 ---
 
-[Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/) sits in front of provider APIs and adds analytics, caching, and controls. For Anthropic, Aurotrone uses the Anthropic Messages API through your Gateway endpoint.
+[Cloudflare AI Gateway](https://developers.cloudflare.com/ai-gateway/) sits in front of provider APIs and adds analytics, caching, and controls. For Anthropic, Max uses the Anthropic Messages API through your Gateway endpoint.
 
 | Property      | Value                                                                                    |
 | ------------- | ---------------------------------------------------------------------------------------- |
 | Provider      | `cloudflare-ai-gateway`                                                                  |
-| Plugin        | official external package (`@aurotrone/cloudflare-ai-gateway-provider`)                   |
+| Plugin        | official external package (`@max/cloudflare-ai-gateway-provider`)                   |
 | Base URL      | `https://gateway.ai.cloudflare.com/v1/<account_id>/<gateway_id>/anthropic`               |
 | Default model | `cloudflare-ai-gateway/claude-sonnet-4-6`                                                |
 | API key       | `CLOUDFLARE_AI_GATEWAY_API_KEY` (your provider API key for requests through the Gateway) |
@@ -20,7 +20,7 @@ read_when:
 For Anthropic models routed through Cloudflare AI Gateway, use your **Anthropic API key** as the provider key.
 </Note>
 
-When thinking is enabled for Anthropic Messages models, Aurotrone strips trailing
+When thinking is enabled for Anthropic Messages models, Max strips trailing
 assistant prefill turns before sending the payload through Cloudflare AI Gateway.
 Anthropic rejects response prefilling with extended thinking, while ordinary
 non-thinking prefill remains available.
@@ -30,7 +30,7 @@ non-thinking prefill remains available.
 Install the official plugin:
 
 ```bash
-aurotrone plugins install @aurotrone/cloudflare-ai-gateway-provider
+max plugins install @max/cloudflare-ai-gateway-provider
 ```
 
 Installation applies to a running Gateway automatically; otherwise it takes effect
@@ -43,14 +43,14 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
     Run onboarding and choose the Cloudflare AI Gateway auth option:
 
     ```bash
-    aurotrone onboard --auth-choice cloudflare-ai-gateway-api-key
+    max onboard --auth-choice cloudflare-ai-gateway-api-key
     ```
 
     This prompts for your account ID, gateway ID, and API key.
 
   </Step>
   <Step title="Set a default model">
-    Add the model to your Aurotrone config:
+    Add the model to your Max config:
 
     ```json5
     {
@@ -65,7 +65,7 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
   </Step>
   <Step title="Verify the model is available">
     ```bash
-    aurotrone models list --provider cloudflare-ai-gateway
+    max models list --provider cloudflare-ai-gateway
     ```
   </Step>
 </Steps>
@@ -75,7 +75,7 @@ on the next startup. See [Apply changes and inspect](/plugins/manage-plugins#app
 For scripted or CI setups, pass all values on the command line:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health \
+max onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice cloudflare-ai-gateway-api-key \
   --cloudflare-ai-gateway-account-id "your-account-id" \
@@ -113,7 +113,7 @@ aurotrone onboard --non-interactive --accept-risk --skip-health \
     If the Gateway runs as a daemon (launchd/systemd), make sure `CLOUDFLARE_AI_GATEWAY_API_KEY` is available to that process.
 
     <Warning>
-    A key exported only in an interactive shell will not help a launchd/systemd daemon unless that environment is imported there as well. Set the key in `~/.aurotrone/.env` or via `env.shellEnv` so the gateway process can read it.
+    A key exported only in an interactive shell will not help a launchd/systemd daemon unless that environment is imported there as well. Set the key in `~/.max/.env` or via `env.shellEnv` so the gateway process can read it.
     </Warning>
 
   </Accordion>

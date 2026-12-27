@@ -1,7 +1,7 @@
 import type {
   PluginStateOperation,
   PluginStateOperationReceipt,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import type { ReefPeerIdentity } from "./friend-types.js";
 import type {
   ReefDeliveryOperationInput,

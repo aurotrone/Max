@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { OAuthProviderRegistry } from "../../llm/utils/oauth/index.js";
 import type {
   OAuthCredentials,
@@ -27,7 +27,7 @@ export async function loginAuthStorageOAuthProvider(
   authStorage: object,
   providerId: OAuthProviderId,
   callbacks: OAuthLoginCallbacks,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): Promise<OAuthCredentials> {
   const provider = getAuthStorageOAuthProviderRegistry(authStorage).get(providerId);
   if (provider) {
@@ -51,7 +51,7 @@ export async function resolveAuthStoragePluginOAuthCredential(
   providerId: OAuthProviderId,
   credential: OAuthCredentials,
   refresh: boolean,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): Promise<{ apiKey: string; newCredentials: OAuthCredentials } | null> {
   const resolved = await resolveProviderOAuthCredentialWithPlugin({
     provider: providerId,
@@ -69,7 +69,7 @@ export async function resolveAuthStoragePluginOAuthCredential(
 
 export async function canResolveAuthStoragePluginOAuthRefresh(
   providerId: OAuthProviderId,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): Promise<boolean> {
   const capability = await resolveProviderOAuthRefreshCapabilityWithPlugin({
     provider: providerId,

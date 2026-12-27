@@ -71,15 +71,15 @@ describe("snapshot write serialization and scheduling", () => {
         {
           type: "toolCall",
           name: "example",
-          arguments: { aurotroneResponsesInputReplay: "user-supplied argument" },
+          arguments: { maxResponsesInputReplay: "user-supplied argument" },
         },
       ],
-      __aurotrone: { id: `message-${index}`, seq: firstSeq + index },
+      __max: { id: `message-${index}`, seq: firstSeq + index },
       idempotencyKey: `turn-${index}`,
       toolCallId: `tool-${index}`,
       activity: [{ kind: "tool", status: "completed" }],
       usage: { input: 1_200, output: 400 },
-      aurotroneResponsesInputReplay: { text: "Server replay only" },
+      maxResponsesInputReplay: { text: "Server replay only" },
     }));
     const reactions = [{ emoji: "👍", count: 1, identities: [{ id: "peer", label: "Peer" }] }];
     const row = {
@@ -99,7 +99,7 @@ describe("snapshot write serialization and scheduling", () => {
     await store.flush();
     const restored = await store.read(sessionKey);
     expect(restored?.messages).toEqual(
-      messages.slice(-80).map(({ aurotroneResponsesInputReplay: _replay, ...message }) => message),
+      messages.slice(-80).map(({ maxResponsesInputReplay: _replay, ...message }) => message),
     );
     expect(restored?.pagination).toEqual({
       hasMore: true,
@@ -118,7 +118,7 @@ describe("snapshot write serialization and scheduling", () => {
     const messages = Array.from({ length: 100 }, (_, index) => ({
       role: "assistant",
       content: `Message ${index}`,
-      __aurotrone: { id: `message-${index}`, seq: Math.floor(index / 3) + 1 },
+      __max: { id: `message-${index}`, seq: Math.floor(index / 3) + 1 },
     }));
     writeSnapshotFixture(store, sessionKey, {
       ...snapshot(),
@@ -137,7 +137,7 @@ describe("snapshot write serialization and scheduling", () => {
       const messages = Array.from({ length: 120 }, (_, index) => ({
         role: "assistant",
         content: `Imported message ${index}`,
-        __aurotrone:
+        __max:
           mixed && index % 2
             ? { id: `local-${index}`, seq: index + 1 }
             : { id: `imported-${index}`, importedFrom: "claude-cli" },
@@ -159,9 +159,9 @@ describe("snapshot write serialization and scheduling", () => {
 
   it("keeps pairing QR credentials in memory without writing them to the browser cache", async () => {
     const content = [
-      { type: "text", text: "Scan this QR code with the Aurotrone iOS app:" },
+      { type: "text", text: "Scan this QR code with the Max iOS app:" },
       {
-        type: "aurotrone_pairing_qr",
+        type: "max_pairing_qr",
         image_url: "data:image/png;base64,cGFpcmluZy1xci1maXh0dXJl",
         terminalText: "synthetic pairing QR",
         sensitive: true,
@@ -171,26 +171,26 @@ describe("snapshot write serialization and scheduling", () => {
     ];
     const value = {
       ...snapshot(),
-      messages: [{ role: "assistant", content, aurotroneDisplayContent: content }],
+      messages: [{ role: "assistant", content, maxDisplayContent: content }],
     };
 
     writeSnapshotFixture(store, sessionKey, value);
     await store.flush();
 
     const storedContent = [
-      { type: "text", text: "Scan this QR code with the Aurotrone iOS app:" },
+      { type: "text", text: "Scan this QR code with the Max iOS app:" },
       { type: "image", url: "https://example.com/photo.png" },
     ];
     expect(await readStoredChatSnapshotRecord(sessionKey)).toMatchObject({
       snapshot: {
         ...snapshot(),
         messages: [
-          { role: "assistant", content: storedContent, aurotroneDisplayContent: storedContent },
+          { role: "assistant", content: storedContent, maxDisplayContent: storedContent },
         ],
       },
     });
     expect(value.messages[0]?.content).toBe(content);
-    expect(value.messages[0]?.aurotroneDisplayContent).toBe(content);
+    expect(value.messages[0]?.maxDisplayContent).toBe(content);
     expect(content).toHaveLength(3);
     expect(content[1]?.image_url).toBe("data:image/png;base64,cGFpcmluZy1xci1maXh0dXJl");
     expect(content[1]?.terminalText).toBe("synthetic pairing QR");

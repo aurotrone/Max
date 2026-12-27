@@ -1,4 +1,4 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { afterEach, expect } from "vitest";
 import type { QaMockOpenAiServerOptions } from "./server-options.js";
@@ -8,7 +8,7 @@ export type MockServer = { baseUrl: string };
 
 export const guestCodeModeExecTool = {
   name: "exec",
-  description: "Run JavaScript in Aurotrone.",
+  description: "Run JavaScript in Max.",
   parameters: Type.Object({
     title: Type.String({ minLength: 1, maxLength: 120, pattern: "\\S" }),
     code: Type.String(),

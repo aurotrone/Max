@@ -13,7 +13,7 @@ const includesObject = (shape: unknown) => expect.arrayContaining([expect.object
 const homeDir = "/home/triage-test";
 const redaction = {
   env: { HOME: homeDir },
-  stateDir: `${homeDir}/.aurotrone`,
+  stateDir: `${homeDir}/.max`,
 };
 const render = (params: Partial<Parameters<typeof renderTriagePrompt>[0]>) =>
   renderTriagePrompt({ findings: [], bundle: { kind: "skipped" }, redaction, ...params });
@@ -24,7 +24,7 @@ it("redacts home and state paths across finding fields and diagnostics handoffs"
       {
         checkId: `${homeDir}/checks/config`,
         severity: "error",
-        message: `Config: ${redaction.stateDir}/aurotrone.json\nneeds repair`,
+        message: `Config: ${redaction.stateDir}/max.json\nneeds repair`,
         fixHint: `Inspect ${homeDir}/logs/gateway.log`,
       },
     ],
@@ -32,7 +32,7 @@ it("redacts home and state paths across finding fields and diagnostics handoffs"
   });
   contains(
     prompt,
-    "[error] ~/checks/config: Config: $AUROTRONE_STATE_DIR/aurotrone.json needs repair",
+    "[error] ~/checks/config: Config: $MAX_STATE_DIR/max.json needs repair",
     "Fix: Inspect ~/logs/gateway.log",
     "Sanitized ZIP: ~/Downloads/diagnostics.zip",
   );
@@ -54,7 +54,7 @@ it("hard-bounds multibyte findings and explicitly reports omitted findings", () 
   const rendered = prompt.match(/^- \[warning\]/gmu)?.length ?? 0;
   expect(rendered).toBeGreaterThan(0);
   expect(prompt).toContain(
-    `${findings.length - rendered} more findings omitted; run \`aurotrone doctor\` for the full list.`,
+    `${findings.length - rendered} more findings omitted; run \`max doctor\` for the full list.`,
   );
   contains(prompt, "Original update failure:", "## Privacy", "...");
   expect(prompt).not.toContain("\uFFFD");
@@ -115,6 +115,6 @@ it.each<TriageBundle>([
   contains(prompt, "- Kind: gateway-startup", "- Phase: startup", "Current startup failure:");
   contains(prompt, "- Installation: ~/installation/", "- Expected version: 2026.8.31");
   contains(prompt, "## Diagnostics bundle", "## Privacy");
-  contains(prompt, "local paths are relative to `~` or `$AUROTRONE_STATE_DIR`.");
+  contains(prompt, "local paths are relative to `~` or `$MAX_STATE_DIR`.");
   expect(prompt).not.toMatch(/sk-test-triage-secret-1234567890|Prompt truncated|\uFFFD/u);
 });

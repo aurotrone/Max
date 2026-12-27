@@ -27,13 +27,13 @@ const marker = path.join(root, "synthetic-candidate-benchmark");
 if (values.seed) {
   fs.mkdirSync(root);
   fs.writeFileSync(marker, "synthetic-only\n");
-  fs.writeFileSync(path.join(root, "aurotrone.json"), "{}\n");
+  fs.writeFileSync(path.join(root, "max.json"), "{}\n");
 }
 assert.equal(fs.readFileSync(marker, "utf8"), "synthetic-only\n");
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-  AUROTRONE_HOME: root,
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
+  MAX_HOME: root,
 });
 if (values.gateway) {
   process.env = Object.fromEntries(
@@ -42,22 +42,22 @@ if (values.gateway) {
         "PATH",
         "LANG",
         "TMPDIR",
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_CONFIG_PATH",
-        "AUROTRONE_HOME",
+        "MAX_STATE_DIR",
+        "MAX_CONFIG_PATH",
+        "MAX_HOME",
       ].includes(name),
     ),
   );
   Object.assign(process.env, {
     HOME: root,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
   });
 }
 const env = {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: path.join(root, "max.json"),
   HOME: root,
 };
 const agentIds = ["main", "alpha", "beta", "gamma"];
@@ -90,7 +90,7 @@ const config = values.gateway
     }
   : { agents: { list: agentIds.map((id) => ({ id })) } };
 if (values.gateway) {
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH, JSON.stringify(config));
 }
 const owner = new URL(
   "../../src/config/sessions/session-transcript-worker-resources.ts",
@@ -107,11 +107,11 @@ registerHooks({
 const { setRuntimeConfigSnapshot, clearRuntimeConfigSnapshot } =
   await import("../../src/config/runtime-snapshot.ts");
 setRuntimeConfigSnapshot(config);
-const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
-  await import("../../src/state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
-const { resolveAurotroneAgentSqlitePath } =
-  await import("../../src/state/aurotrone-agent-db.paths.ts");
+const { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync } =
+  await import("../../src/state/max-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
+const { resolveMaxAgentSqlitePath } =
+  await import("../../src/state/max-agent-db.paths.ts");
 const { replaceTranscriptEventsSync } =
   await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.ts");
 const { waitForSessionTranscriptIndexReconcilesInStateDir } =
@@ -127,7 +127,7 @@ const { readSessionHistoryPageInWorker } =
 const { historyLane, sessionStoreLane, rotateDatabaseWorkers } = await import(owner.href);
 const targets = agentIds.map((agentId) => ({
   agentId,
-  path: resolveAurotroneAgentSqlitePath({ agentId }),
+  path: resolveMaxAgentSqlitePath({ agentId }),
 }));
 const scope = (target) => ({
   agentId: target.agentId,
@@ -139,7 +139,7 @@ const scope = (target) => ({
 if (values.seed) {
   const seededAt = Date.now();
   for (const target of targets) {
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       const node = db.prepare(`INSERT INTO session_nodes
         (session_key,current_session_id,entry_json,updated_at,status,entry_valid)
         VALUES (?,?,?,?,'done',1)`);
@@ -173,8 +173,8 @@ if (values.seed) {
     ]);
   }
   await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }
 const inventory = prepareSessionStoreTargetInventory(
   config,
@@ -413,7 +413,7 @@ try {
   inspector?.disconnect();
   client?.close();
   await gateway?.close({ reason: "Synthetic history benchmark complete", exitAfterClose: true });
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   clearInterval(keepAlive);
 }

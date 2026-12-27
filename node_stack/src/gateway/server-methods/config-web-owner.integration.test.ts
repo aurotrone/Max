@@ -13,7 +13,7 @@ it(
   { timeout: 120_000 },
   async () => {
     await using state = await createModelsTestState("web-owner", {
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: undefined, MAX_TEST_MINIMAL_GATEWAY: "0" },
     });
     const path = await state.writeJson("fixture.json", { key: "before-rotation" });
     await chmod(path, 0o600);

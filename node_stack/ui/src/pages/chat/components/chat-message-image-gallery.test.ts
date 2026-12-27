@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createRoot } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../../test/helpers/promise.js";
@@ -163,12 +163,12 @@ describe("message image gallery loading", () => {
     vi.stubGlobal("fetch", fetchMock);
     const message = createUserMessage("", {
       id: "user-inbound-media-ref",
-      __aurotrone: { media: [{ path: source, contentType: "image/png", fileName: filename }] },
+      __max: { media: [{ path: source, contentType: "image/png", fileName: filename }] },
     });
     await whenImageAppears(() =>
       renderMessage(message, "user", {
         showReasoning: true,
-        resourceBasePath: "/aurotrone",
+        resourceBasePath: "/max",
         assistantAttachmentAuthToken: "test-auth-token",
         mediaOwner: onMediaChange,
         onOpenImage,
@@ -176,7 +176,7 @@ describe("message image gallery loading", () => {
     );
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const expectedSrc = `/aurotrone/__aurotrone__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-inbound&${new URLSearchParams({ filename })}`;
+    const expectedSrc = `/max/__max__/assistant-media?source=${encodeURIComponent(source)}&mediaTicket=ticket-inbound&${new URLSearchParams({ filename })}`;
     expect(
       container.querySelector<HTMLImageElement>(".chat-message-image")?.getAttribute("src"),
     ).toBe(`${expectedSrc}&variant=thumbnail&width=480&v=5`);
@@ -283,7 +283,7 @@ describe("message image gallery loading", () => {
       const metadata = createDeferred<Response>();
       const fetchMetadata = vi.fn(() => metadata.promise);
       vi.stubGlobal("fetch", fetchMetadata);
-      const localSource = `/home/node/.aurotrone/media/outbound/${crypto.randomUUID()}.png`;
+      const localSource = `/home/node/.max/media/outbound/${crypto.randomUUID()}.png`;
       const onOpenImage = vi.fn<(item: ImageLightboxItem) => void>();
       renderImages(
         [
@@ -294,7 +294,7 @@ describe("message image gallery loading", () => {
           onOpenImage,
           mediaOwner: onMediaChange,
           sessionKey: "main",
-          resourceBasePath: "/aurotrone",
+          resourceBasePath: "/max",
         },
       );
       container.querySelector<HTMLButtonElement>(".chat-message-image-button")!.click();
@@ -324,7 +324,7 @@ describe("message image gallery loading", () => {
       } else {
         expect(result?.title).toBe("Local neighbor.png");
         const url = new URL(result!.src, window.location.href);
-        expect(url.pathname).toBe("/aurotrone/__aurotrone__/assistant-media");
+        expect(url.pathname).toBe("/max/__max__/assistant-media");
         expect(url.searchParams.get("source")).toBe(localSource);
         expect(url.searchParams.get("mediaTicket")).toBe("gallery-neighbor-ticket");
         expect(url.searchParams.get("sessionKey")).toBe("main");
@@ -345,7 +345,7 @@ function renderMessage(
       options: {
         showReasoning: false,
         showToolCalls: false,
-        assistantName: "Aurotrone",
+        assistantName: "Max",
         assistantAvatar: null,
         ...options,
       },
@@ -363,7 +363,7 @@ describe("message attachment image gallery projection", () => {
       const onOpenImage = vi.fn<(item: ImageLightboxItem) => void>();
       renderMessage(
         createAssistantMessage("Loading preview", {
-          __aurotrone: { id: "recovered-image", seq: 1, truncated: true },
+          __max: { id: "recovered-image", seq: 1, truncated: true },
         }),
         "assistant",
         {
@@ -426,7 +426,7 @@ describe("message attachment image gallery projection", () => {
       renderMessage(
         createAssistantMessage(content, {
           timestamp: 1000,
-          __aurotrone: { id: "cached-gallery" },
+          __max: { id: "cached-gallery" },
         }),
         "assistant",
         {
@@ -484,14 +484,14 @@ describe("message attachment image gallery projection", () => {
           createAttachmentBlock(source, "document", "Repeated", "image/png"),
           createAttachmentBlock(source, "document", "Repeated", "image/png"),
         ],
-        { __aurotrone: { media: [{ path: source, contentType: "image/png" }] } },
+        { __max: { media: [{ path: source, contentType: "image/png" }] } },
       ),
       index: 1,
     },
     {
       name: "persisted images with opaque download filenames",
       message: createAssistantMessage("", {
-        __aurotrone: {
+        __max: {
           media: [
             {
               path: "https://example.com/download/first",
@@ -532,14 +532,14 @@ describe("message attachment image gallery projection", () => {
         { type: "image", url: "https://example.com/inline.png" },
       ],
       {
-        __aurotrone: {
+        __max: {
           id: "turn-first",
           media: [{ path: "https://example.com/supplemental.png", contentType: "image/png" }],
         },
       },
     );
     const last = createAssistantMessage([{ type: "image", url: "https://example.com/last.png" }], {
-      __aurotrone: { id: "turn-last" },
+      __max: { id: "turn-last" },
     });
     const turn = [
       { key: "first", message: first },
@@ -554,7 +554,7 @@ describe("message attachment image gallery projection", () => {
         options: {
           showReasoning: false,
           showToolCalls: false,
-          assistantName: "Aurotrone",
+          assistantName: "Max",
           assistantAvatar: null,
           getThreadMediaMessages: (key) => (key === "first" ? turn : undefined),
           onOpenImage,

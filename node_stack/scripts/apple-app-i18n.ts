@@ -21,25 +21,25 @@ const INFLECTED_COUNT_SEGMENT_RE =
   /\^\[[^\]]*\\\([A-Za-z_][A-Za-z0-9_]*\)[^\]]*\]\(inflect: true\)/gu;
 const INFLECTED_COUNT_MARKER = "](inflect: true)";
 const IOS_CATALOG_PATH = "apps/ios/Resources/Localizable.xcstrings";
-const MACOS_CATALOG_PATH = "apps/macos/Sources/Aurotrone/Resources/Localizable.xcstrings";
-const MACOS_INFO_PLIST_PATH = "apps/macos/Sources/Aurotrone/Resources/Info.plist";
+const MACOS_CATALOG_PATH = "apps/macos/Sources/Max/Resources/Localizable.xcstrings";
+const MACOS_INFO_PLIST_PATH = "apps/macos/Sources/Max/Resources/Info.plist";
 const NATIVE_SOURCE_PATH = "apps/.i18n/native-source.json";
 const NATIVE_TRANSLATIONS_DIR = "apps/.i18n/native";
-const SHARED_CHAT_UI_SOURCE_PREFIX = "apps/shared/AurotroneKit/Sources/AurotroneChatUI/";
+const SHARED_CHAT_UI_SOURCE_PREFIX = "apps/shared/MaxKit/Sources/MaxChatUI/";
 const SHARED_GATEWAY_DISCOVERY_STATUS_SOURCE =
-  "apps/shared/AurotroneKit/Sources/AurotroneKit/GatewayDiscoveryStatusText.swift";
+  "apps/shared/MaxKit/Sources/MaxKit/GatewayDiscoveryStatusText.swift";
 const IOS_SOURCE_PREFIXES = [
   "apps/ios/",
   SHARED_CHAT_UI_SOURCE_PREFIX,
-  "apps/shared/AurotroneKit/Sources/AurotroneKit/",
+  "apps/shared/MaxKit/Sources/MaxKit/",
 ] as const;
-const IOS_CATALOG_EXCLUSIONS = new Set(["Aurotrone", "z"]);
+const IOS_CATALOG_EXCLUSIONS = new Set(["Max", "z"]);
 const MACOS_SOURCE_PREFIXES = [
-  "apps/macos/Sources/Aurotrone/",
+  "apps/macos/Sources/Max/",
   SHARED_CHAT_UI_SOURCE_PREFIX,
   SHARED_GATEWAY_DISCOVERY_STATUS_SOURCE,
 ] as const;
-const MACOS_CATALOG_EXCLUSIONS = new Set(["Aurotrone"]);
+const MACOS_CATALOG_EXCLUSIONS = new Set(["Max"]);
 const IOS_INFO_PLIST_TARGETS = [
   {
     outputRoot: "apps/ios/Sources",
@@ -124,40 +124,40 @@ const APPLE_LOCALE_DIRECTORIES: Record<string, string> = {
   "zh-TW": "zh-Hant",
 };
 const LOCALIZED_WRAPPER_CONTRACTS: Record<string, readonly string[]> = {
-  "apps/macos/Sources/Aurotrone/DeviceSettingsPanels.swift": [
+  "apps/macos/Sources/Max/DeviceSettingsPanels.swift": [
     'String(localized: "Quick Chat shortcut")',
     'String(localized: "Microphone Test")',
     'Button("Done")',
   ],
-  "apps/macos/Sources/Aurotrone/DeviceMicrophonePanel.swift": [
+  "apps/macos/Sources/Max/DeviceMicrophonePanel.swift": [
     'String(localized: "Stopped")',
     'String(localized: "Timeout: no trigger heard")',
     "Text(verbatim: meterError)",
   ],
-  "apps/ios/Sources/Design/AurotroneProComponents.swift": [
-    "enum AurotroneTextValue: ExpressibleByStringLiteral",
-    "struct AurotroneNoticeBanner: View {\n    let icon: String\n    let title: AurotroneTextValue\n    let message: AurotroneTextValue",
-    "struct AurotroneAdaptiveHeaderRow<Leading: View, Accessory: View>: View {\n    let title: AurotroneTextValue\n    let subtitle: AurotroneTextValue?",
-    "struct AurotroneStatusBadge: View {\n    @Environment(\\.colorScheme) private var colorScheme\n    let label: AurotroneTextValue",
+  "apps/ios/Sources/Design/MaxProComponents.swift": [
+    "enum MaxTextValue: ExpressibleByStringLiteral",
+    "struct MaxNoticeBanner: View {\n    let icon: String\n    let title: MaxTextValue\n    let message: MaxTextValue",
+    "struct MaxAdaptiveHeaderRow<Leading: View, Accessory: View>: View {\n    let title: MaxTextValue\n    let subtitle: MaxTextValue?",
+    "struct MaxStatusBadge: View {\n    @Environment(\\.colorScheme) private var colorScheme\n    let label: MaxTextValue",
   ],
   "apps/ios/Sources/Design/SettingsProTabSupport.swift": [
-    "struct SettingsDetailRow: View {\n    let label: AurotroneTextValue\n    let value: AurotroneTextValue",
-    "init(_ label: AurotroneTextValue, value: AurotroneTextValue)",
+    "struct SettingsDetailRow: View {\n    let label: MaxTextValue\n    let value: MaxTextValue",
+    "init(_ label: MaxTextValue, value: MaxTextValue)",
     "self.label.text",
     "self.value.text",
-    "struct SettingsDescriptionRow<Trailing: View>: View {\n    let label: AurotroneTextValue\n    let description: AurotroneTextValue",
+    "struct SettingsDescriptionRow<Trailing: View>: View {\n    let label: MaxTextValue\n    let description: MaxTextValue",
     "self.description.text",
     "struct SettingsSectionTitle: View {\n    private let text: Text\n\n    init(_ title: LocalizedStringKey) {\n        self.text = Text(title)",
     "struct SettingsFootnote: View {\n    private let text: Text\n\n    init(_ title: LocalizedStringKey) {\n        self.text = Text(title)",
-    "struct SettingsValueText: View {\n    let value: AurotroneTextValue",
-    "struct SettingsApprovalItem: Identifiable {\n    let id: String\n    let icon: String\n    let title: AurotroneTextValue\n    let detail: AurotroneTextValue\n    let priority: AurotroneTextValue",
+    "struct SettingsValueText: View {\n    let value: MaxTextValue",
+    "struct SettingsApprovalItem: Identifiable {\n    let id: String\n    let icon: String\n    let title: MaxTextValue\n    let detail: MaxTextValue\n    let priority: MaxTextValue",
     "self.item.title.text",
     "self.item.detail.text",
     "self.item.priority.text",
   ],
   "apps/ios/Sources/Design/SettingsProTabActions.swift": [
-    "func detailStatusCard(\n        title: AurotroneTextValue,\n        detail: AurotroneTextValue,\n        value: AurotroneTextValue,\n        header: LocalizedStringKey)",
-    "pendingApproval.commandPreview.map(AurotroneTextValue.verbatim)",
+    "func detailStatusCard(\n        title: MaxTextValue,\n        detail: MaxTextValue,\n        value: MaxTextValue,\n        header: LocalizedStringKey)",
+    "pendingApproval.commandPreview.map(MaxTextValue.verbatim)",
     'format: String(localized: "Agent: %@")',
   ],
   "apps/ios/Sources/Design/SettingsProTabSections.swift": [
@@ -182,7 +182,7 @@ const LOCALIZED_WRAPPER_CONTRACTS: Record<string, readonly string[]> = {
   ],
   "apps/ios/Sources/Design/CommandCenterTab.swift": ["Text(verbatim: title)"],
   "apps/ios/Sources/Design/CommandCenterSupport.swift": [
-    "private func actionButton(\n        _ title: AurotroneTextValue",
+    "private func actionButton(\n        _ title: MaxTextValue",
     "self.actionButton(.verbatim(category)",
   ],
   "apps/ios/Sources/Gateway/GatewayQuickSetupSheet.swift": [
@@ -360,7 +360,7 @@ type InfoPlistTranslation = {
 function parseStringsFile(source: string): Map<string, InfoPlistTranslation> {
   const values = new Map<string, InfoPlistTranslation>();
   for (const match of source.matchAll(
-    /(?:^\/\* Aurotrone source: ("(?:\\.|[^"\\])*") \*\/\n)?^\s*("(?:\\.|[^"\\])*")\s*=\s*("(?:\\.|[^"\\])*");/gmu,
+    /(?:^\/\* Max source: ("(?:\\.|[^"\\])*") \*\/\n)?^\s*("(?:\\.|[^"\\])*")\s*=\s*("(?:\\.|[^"\\])*");/gmu,
   )) {
     values.set(JSON.parse(match[2] ?? '""') as string, {
       source: match[1] ? (JSON.parse(match[1]) as string) : undefined,
@@ -419,7 +419,7 @@ function renderInfoPlistStrings(
     const candidates = infoPlistTranslationCandidates(artifact, sourceId);
     const value = selectInfoPlistTranslation(source, candidates, existing.get(key));
     return [
-      `/* Aurotrone source: ${JSON.stringify(source)} */`,
+      `/* Max source: ${JSON.stringify(source)} */`,
       `${JSON.stringify(key)} = ${JSON.stringify(value)};`,
     ].join("\n");
   });

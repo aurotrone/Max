@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
@@ -26,7 +26,7 @@ import {
 } from "../test-support/home-env.test-support.js";
 import { writePluginWithSkill } from "../test-support/skill-plugin-fixtures.test-support.js";
 import { resolveWorkshopSkillsDir } from "../test-support/workshop-config.test-support.js";
-import type { AurotroneSkillMetadata, SkillEligibilityContext } from "../types.js";
+import type { MaxSkillMetadata, SkillEligibilityContext } from "../types.js";
 import { captureWarningLogger } from "./loading.test-support.js";
 import {
   loadVisibleSkills,
@@ -59,14 +59,14 @@ describe("prompt asynchronous binary preparation", () => {
     setActiveDegradedSecretOwners([]);
   });
 
-  async function fixture(skills: Array<{ name: string; metadata: AurotroneSkillMetadata }>) {
+  async function fixture(skills: Array<{ name: string; metadata: MaxSkillMetadata }>) {
     const workspaceDir = await createTempWorkspaceDir();
     const binDir = path.join(workspaceDir, "bin");
     const bundledSkillsDir = path.join(workspaceDir, ".bundled");
     await fs.mkdir(binDir);
     vi.stubEnv("PATH", binDir);
     vi.stubEnv("PATHEXT", "");
-    vi.stubEnv("AUROTRONE_TEST_PROBE_KEY", "");
+    vi.stubEnv("MAX_TEST_PROBE_KEY", "");
     for (const skill of skills) {
       await writeSkill({
         dir: path.join(
@@ -75,10 +75,10 @@ describe("prompt asynchronous binary preparation", () => {
         ),
         name: skill.name,
         description: skill.name,
-        metadata: JSON.stringify({ aurotrone: skill.metadata }),
+        metadata: JSON.stringify({ max: skill.metadata }),
       });
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { allow: ["skill-workshop"] },
       browser: { enabled: false },
     };
@@ -110,7 +110,7 @@ describe("prompt asynchronous binary preparation", () => {
         ownerId: `skill:${name}`,
         state: "unavailable",
         paths: [`skills.entries.${name}.apiKey`],
-        refKeys: ["env:default:AUROTRONE_TEST_PROBE_KEY"],
+        refKeys: ["env:default:MAX_TEST_PROBE_KEY"],
         reason: "fixture secret unavailable",
       },
     ]);
@@ -120,7 +120,7 @@ describe("prompt asynchronous binary preparation", () => {
     const { binDir, config, resolve } = await fixture([
       {
         name: "env",
-        metadata: { requires: { bins: ["env-tool"], env: ["AUROTRONE_TEST_PROBE_KEY"] } },
+        metadata: { requires: { bins: ["env-tool"], env: ["MAX_TEST_PROBE_KEY"] } },
       },
       {
         name: "config",
@@ -200,11 +200,11 @@ let tempRoot = "";
 let workspaceCaseIndex = 0;
 
 function createWorkspacePluginRegistry(workspaceDir: string): PluginManifestRegistry {
-  const extensionsRoot = path.join(workspaceDir, ".aurotrone", "extensions");
+  const extensionsRoot = path.join(workspaceDir, ".max", "extensions");
   const plugins: PluginManifestRecord[] = [];
   for (const id of ["workspace-skills", "browser"]) {
     const rootDir = path.join(extensionsRoot, id);
-    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
+    const manifestPath = path.join(rootDir, "max.plugin.json");
     if (!fsSync.existsSync(manifestPath)) {
       continue;
     }
@@ -246,14 +246,14 @@ function createWorkspacePluginRegistry(workspaceDir: string): PluginManifestRegi
     hooks: [],
     rootDir: workshopRoot,
     source: workshopRoot,
-    manifestPath: path.join(workshopRoot, "aurotrone.plugin.json"),
+    manifestPath: path.join(workshopRoot, "max.plugin.json"),
   });
   return { plugins, diagnostics: [] };
 }
 
 function createWorkspacePluginMetadataSnapshot(params: {
   workspaceDir: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   manifestRegistry: PluginManifestRegistry;
 }): PluginMetadataSnapshot {
   const policyHash = resolveInstalledPluginIndexPolicyHash(params.config);
@@ -293,7 +293,7 @@ function loadTestWorkspaceSkills(
 }
 
 beforeAll(async () => {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-skills-workspace-"));
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-skills-workspace-"));
   fakeHome = path.join(tempRoot, "home");
   await fs.mkdir(fakeHome, { recursive: true });
   envSnapshot = setMockSkillsHomeEnv(fakeHome);
@@ -318,7 +318,7 @@ afterAll(async () => {
 async function setupWorkspaceSkillPlugin() {
   const workspaceDir = await createTempWorkspaceDir();
   const managedDir = path.join(workspaceDir, ".managed");
-  const pluginRoot = path.join(workspaceDir, ".aurotrone", "extensions", "workspace-skills");
+  const pluginRoot = path.join(workspaceDir, ".max", "extensions", "workspace-skills");
 
   await writePluginWithSkill({
     pluginRoot,
@@ -364,9 +364,9 @@ describe("loadWorkspaceSkills", () => {
     });
     const [bundledControlUi] = bundledEntries;
 
-    expect(mergedControlUi?.skill.source).toBe("aurotrone-workspace");
+    expect(mergedControlUi?.skill.source).toBe("max-workspace");
     expect(names(bundledEntries)).toEqual(["control-ui"]);
-    expect(bundledControlUi?.skill.source).toBe("aurotrone-bundled");
+    expect(bundledControlUi?.skill.source).toBe("max-bundled");
     expect(bundledControlUi?.skill.filePath).toBe(
       await fs.realpath(path.join(bundledSkillsDir, "control-ui", "SKILL.md")),
     );
@@ -382,7 +382,7 @@ describe("loadWorkspaceSkills", () => {
           beta: { agentDir: path.join(root, "beta"), workspace: workspaceDir },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     for (const [agentId, name] of [
       ["alpha", "alpha-only"],
       ["beta", "beta-only"],
@@ -512,7 +512,7 @@ describe("loadWorkspaceSkills", () => {
       { id: "browser", skill: "bundled-hardlinked-skill" },
       { id: "workspace-skills", skill: "workspace-hardlinked-skill" },
     ]) {
-      const pluginRoot = path.join(workspaceDir, ".aurotrone", "extensions", plugin.id);
+      const pluginRoot = path.join(workspaceDir, ".max", "extensions", plugin.id);
       await writePluginWithSkill({
         pluginRoot,
         pluginId: plugin.id,

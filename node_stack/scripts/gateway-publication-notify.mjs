@@ -5,8 +5,8 @@ import { pathToFileURL } from "node:url";
 import { isRecord } from "./lib/record-shared.mjs";
 
 const outputNames = new Map([
-  ["aurotrone", "aurotrone_publication"],
-  ["@aurotrone/gateway-protocol", "gateway_protocol_publication"],
+  ["max", "max_publication"],
+  ["@max/gateway-protocol", "gateway_protocol_publication"],
 ]);
 const payloadKeys = [
   "schema_version",
@@ -30,7 +30,7 @@ function validatePublication(value) {
     !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/u.test(value.package_version) ||
     typeof value.package_integrity !== "string" ||
     !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(value.package_integrity) ||
-    value.source_repository !== "aurotrone/aurotrone" ||
+    value.source_repository !== "max/Max" ||
     typeof value.source_commit !== "string" ||
     !/^[a-f0-9]{40}$/u.test(value.source_commit)
   ) {
@@ -67,7 +67,7 @@ export async function recordPublication(packageName, tarball, sourceCommit, outp
     package_name: metadata.name,
     package_version: metadata.version,
     package_integrity: `sha512-${hash.digest("base64")}`,
-    source_repository: "aurotrone/aurotrone",
+    source_repository: "max/Max",
     source_commit: sourceCommit,
   });
   appendFileSync(outputPath, `${outputNames.get(packageName)}=${JSON.stringify(publication)}\n`);
@@ -112,7 +112,7 @@ async function dispatchPublication(publication, token) {
   let response;
   try {
     response = await fetch(
-      "https://api.github.com/repos/aurotrone/aurotrone-windows-node/dispatches",
+      "https://api.github.com/repos/max/Max-windows-node/dispatches",
       {
         method: "POST",
         redirect: "error",
@@ -195,7 +195,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       await recordPublication(args[0], args[1], args[2], process.env.GITHUB_OUTPUT);
     } else if (command === "notify" && args.length === 0) {
       const publications = [
-        process.env.AUROTRONE_PUBLICATION,
+        process.env.MAX_PUBLICATION,
         process.env.GATEWAY_PROTOCOL_PUBLICATION,
       ]
         .filter(Boolean)

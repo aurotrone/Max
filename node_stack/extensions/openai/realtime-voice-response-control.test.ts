@@ -1,7 +1,7 @@
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceResponseOutcome,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 
@@ -17,17 +17,17 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
+vi.mock("max/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
 
 // mock-isolation: Response-control tests own the transport credential fixture and exclude host auth storage.
-vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
+vi.mock("max/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: mocks.resolveProviderAuthProfileApiKeyMock,
@@ -122,7 +122,7 @@ describe("OpenAI realtime voice response control", () => {
     });
     expect(parseSent(socket).at(-1)).toEqual({
       type: "response.create",
-      event_id: expect.stringMatching(/^aurotrone-response-create-/),
+      event_id: expect.stringMatching(/^max-response-create-/),
       response: {
         output_modalities: ["audio"],
         tool_choice: { type: "function", name: "lookup_weather" },

@@ -13,7 +13,7 @@ function message(role: string, content: unknown, fields: Record<string, unknown>
   return { role, content, ...fields };
 }
 function media(role: string, id: string, content: unknown[]) {
-  return message(role, content, { __aurotrone: { id } });
+  return message(role, content, { __max: { id } });
 }
 const text = (value: string, phase?: string) => ({
   type: "text",
@@ -57,7 +57,7 @@ describe("public session document", () => {
       preferredHeight: 600,
       sandbox: "scripts",
     },
-    view: { id: "cv_timeline", url: "/__aurotrone__/canvas/documents/cv_timeline/index.html" },
+    view: { id: "cv_timeline", url: "/__max__/canvas/documents/cv_timeline/index.html" },
   };
   const widgetReceipt = message("toolResult", [], {
     toolName: "show_widget",
@@ -122,7 +122,7 @@ describe("public session document", () => {
         nestedReceipt,
         message(
           "assistant",
-          '[embed url="/__aurotrone__/canvas/documents/cv_timeline/index.html" /]',
+          '[embed url="/__max__/canvas/documents/cv_timeline/index.html" /]',
         ),
       ],
       widgetOptions,
@@ -159,11 +159,11 @@ describe("public session document", () => {
           [
             'Watch [embed url="https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42" title="A & B" /] now.',
             '[embed url="https://example.test/page"]ignored body[/embed]',
-            '[embed url="/__aurotrone__/canvas/game/index.html" title="Private" /]',
+            '[embed url="/__max__/canvas/game/index.html" title="Private" /]',
             '[embed url="javascript:alert(1)" /][embed url="https://user:pw@example.test/" /]',
           ].join("\n\n"),
         ),
-        message("assistant", '[embed url="/__aurotrone__/canvas/" /]'),
+        message("assistant", '[embed url="/__max__/canvas/" /]'),
       ],
       widgetOptions,
     );
@@ -205,7 +205,7 @@ describe("public session document", () => {
     expect(fragment(messages).querySelector("iframe")).toBeNull();
   });
   it("adds only a protected login handoff, including unavailable conversations", () => {
-    const entryUrl = "/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
+    const entryUrl = "/control/__max__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
     const html = render([], { entryUrl });
     expect(html).toContain(`href="${entryUrl}"`);
     expect(html).toContain("Log in");
@@ -225,7 +225,7 @@ describe("public session document", () => {
     expect(unavailable).not.toContain('http-equiv="refresh"');
   });
   it("keeps access-check decorations inert and provides status and recovery", () => {
-    const entryUrl = "/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
+    const entryUrl = "/control/__max__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Ftopic";
     const pending = fragment([], {
       entryUrl,
       title: "Conversation unavailable",
@@ -252,7 +252,7 @@ describe("public session document", () => {
     );
     expect(reader.querySelectorAll(`a[href="${entryUrl}"]`)).toHaveLength(1);
     expect(reader.querySelector(".reader-topbar .brand")?.getAttribute("href")).toBe(
-      "https://aurotrone.ai",
+      "https://max.ai",
     );
     expect(
       fragment([], { title: "Conversation unavailable", unavailable: true }).querySelector(
@@ -290,7 +290,7 @@ describe("public session document", () => {
         message("assistant", "HEARTBEAT_OK"),
         message("assistant", "no_r"),
         message("assistant", "NO_R", { display: true }),
-        message("user", "[Aurotrone heartbeat poll]"),
+        message("user", "[Max heartbeat poll]"),
         message(
           "user",
           [
@@ -300,7 +300,7 @@ describe("public session document", () => {
           ],
           {
             provenance: { kind: "external_user" },
-            __aurotrone: { senderIdentity: "private sender identity" },
+            __max: { senderIdentity: "private sender identity" },
           },
         ),
         assistant([
@@ -312,7 +312,7 @@ describe("public session document", () => {
         ]),
         message(
           "user",
-          `<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nprivate runtime context\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\nVisible user request ${token}`,
+          `<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nprivate runtime context\n<<<END_MAX_INTERNAL_CONTEXT>>>\nVisible user request ${token}`,
         ),
         assistant(`Visible response ${token} ${operatorSecret}`),
       ],
@@ -327,12 +327,12 @@ describe("public session document", () => {
     expect(html).toContain("<p>no_r</p>");
     expect(html).toContain("<p>NO_R</p>");
     expect(html).not.toMatch(
-      /private|Private|AUROTRONE_INTERNAL_CONTEXT|hidden user input|internal handoff|unknown source|NO_REPLY|HEARTBEAT_OK|heartbeat poll/,
+      /private|Private|MAX_INTERNAL_CONTEXT|hidden user input|internal handoff|unknown source|NO_REPLY|HEARTBEAT_OK|heartbeat poll/,
     );
     expectText(html, ["Visible user request", "Visible response"]);
     expect(html).toContain(token);
     expect(html).toContain(operatorSecret);
-    expect(html).toContain(`<title>Shared ${token} ${operatorSecret} · Aurotrone</title>`);
+    expect(html).toContain(`<title>Shared ${token} ${operatorSecret} · Max</title>`);
   });
 
   it("groups tool work between every assistant message with bounded unmasked summaries", () => {

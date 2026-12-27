@@ -24,12 +24,12 @@ import {
 } from "node:v8";
 import workerThreads, { isMainThread, threadId } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_BENCH_RETAINED_WORKER_DIR;
-const baseline = process.env.AUROTRONE_BENCH_BASELINE_DIR;
-const traceGc = process.env.AUROTRONE_BENCH_TRACE_GC === "1";
-const sampleAllocation = process.env.AUROTRONE_BENCH_SAMPLE_ALLOCATION === "1";
-const sampleCpu = process.env.AUROTRONE_BENCH_SAMPLE_CPU === "1";
-const countSql = process.env.AUROTRONE_BENCH_COUNT_SQL === "1";
+const output = process.env.MAX_BENCH_RETAINED_WORKER_DIR;
+const baseline = process.env.MAX_BENCH_BASELINE_DIR;
+const traceGc = process.env.MAX_BENCH_TRACE_GC === "1";
+const sampleAllocation = process.env.MAX_BENCH_SAMPLE_ALLOCATION === "1";
+const sampleCpu = process.env.MAX_BENCH_SAMPLE_CPU === "1";
+const countSql = process.env.MAX_BENCH_COUNT_SQL === "1";
 if ((!output && !baseline) || (output && !path.isAbsolute(output))) {
   throw new Error("Worker heap preload requires an absolute synthetic benchmark output directory");
 }
@@ -100,12 +100,12 @@ workerThreads.Worker = class extends NativeWorker {
           ? options.env
           : {
               ...(options.env ?? process.env),
-              ...(output ? { AUROTRONE_BENCH_RETAINED_WORKER_DIR: output } : {}),
-              ...(output && traceGc ? { AUROTRONE_BENCH_TRACE_GC: "1" } : {}),
-              ...(output && sampleAllocation ? { AUROTRONE_BENCH_SAMPLE_ALLOCATION: "1" } : {}),
-              ...(output && sampleCpu ? { AUROTRONE_BENCH_SAMPLE_CPU: "1" } : {}),
-              ...(output && countSql ? { AUROTRONE_BENCH_COUNT_SQL: "1" } : {}),
-              ...(baseline ? { AUROTRONE_BENCH_BASELINE_DIR: baseline } : {}),
+              ...(output ? { MAX_BENCH_RETAINED_WORKER_DIR: output } : {}),
+              ...(output && traceGc ? { MAX_BENCH_TRACE_GC: "1" } : {}),
+              ...(output && sampleAllocation ? { MAX_BENCH_SAMPLE_ALLOCATION: "1" } : {}),
+              ...(output && sampleCpu ? { MAX_BENCH_SAMPLE_CPU: "1" } : {}),
+              ...(output && countSql ? { MAX_BENCH_COUNT_SQL: "1" } : {}),
+              ...(baseline ? { MAX_BENCH_BASELINE_DIR: baseline } : {}),
             },
     });
   }
@@ -153,7 +153,7 @@ const script = path.basename(process.argv[1] ?? "");
 if (
   output &&
   !isMainThread &&
-  /^(?:(sqlite-store|prepared-model-catalog|git-operation|session-accessor\.sqlite-archive|aurotrone-state-read|aurotrone-state-lease-heartbeat|gateway-state-owner-heartbeat|worker-native-lifecycle|control-ui-file|identity-avatar-file|provider-prompt-state|client-credential)\.worker(?:\.baseline)?|storage-worker)\.[cm]?[jt]s$/.test(
+  /^(?:(sqlite-store|prepared-model-catalog|git-operation|session-accessor\.sqlite-archive|max-state-read|max-state-lease-heartbeat|gateway-state-owner-heartbeat|worker-native-lifecycle|control-ui-file|identity-avatar-file|provider-prompt-state|client-credential)\.worker(?:\.baseline)?|storage-worker)\.[cm]?[jt]s$/.test(
     script,
   )
 ) {

@@ -1,6 +1,6 @@
-import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
-import { bufferedOversizedJsonResponse as oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
-import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import { jsonResponse } from "max/plugin-sdk/test-env";
+import { bufferedOversizedJsonResponse as oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
+import { installPinnedHostnameTestHooks } from "max/plugin-sdk/test-media-understanding";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { binaryResponse, stubFetch } from "./provider-test-helpers.js";
 import { buildVydraSpeechProvider } from "./speech-provider.js";
@@ -9,7 +9,7 @@ describe("vydra speech provider", () => {
   installPinnedHostnameTestHooks();
   const provider = buildVydraSpeechProvider();
   const request = {
-    text: "Aurotrone test",
+    text: "Max test",
     cfg: {},
     providerConfig: { apiKey: "vydra-test-key" },
     target: "audio-file",
@@ -39,7 +39,7 @@ describe("vydra speech provider", () => {
     expect([url, init.method, init.body]).toEqual([
       "https://www.vydra.ai/api/v1/models/elevenlabs/tts",
       "POST",
-      JSON.stringify({ text: "Aurotrone test", voice_id: "21m00Tcm4TlvDq8ikWAM" }),
+      JSON.stringify({ text: "Max test", voice_id: "21m00Tcm4TlvDq8ikWAM" }),
     ]);
     for (const [, options] of fetchMock.mock.calls) {
       expect(new Headers(options.headers).get("authorization")).toBe("Bearer vydra-test-key");
@@ -78,7 +78,7 @@ describe("vydra speech provider", () => {
       const body: unknown = fetchMock.mock.calls[0]?.[1]?.body;
       assert(typeof body === "string");
       expect(JSON.parse(body)).toEqual({
-        text: "Aurotrone test",
+        text: "Max test",
         voice_id: expectedVoice,
       });
     },

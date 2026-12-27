@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { stripVTControlCharacters } from "node:util";
 import { expect, it } from "vitest";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 const userId = `U${"1".repeat(32)}`;
 const groupId = `C${"2".repeat(32)}`;
@@ -48,7 +48,7 @@ it("preserves scoped group allowlists and diagnoses references without granting 
       },
     },
   };
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "line-doctor-group-allowlist",
     state: { scenario: "external-service" },
     config: {
@@ -60,9 +60,9 @@ it("preserves scoped group allowlists and diagnoses references without granting 
   });
   try {
     const retainedEnv = new Set(Object.keys(instance.state.envVars));
-    const inheritedEnv = /^(?:PATH|SystemRoot|WINDIR|VITEST|AUROTRONE_TEST_MINIMAL_GATEWAY)$/u;
+    const inheritedEnv = /^(?:PATH|SystemRoot|WINDIR|VITEST|MAX_TEST_MINIMAL_GATEWAY)$/u;
     for (const key of Object.keys(instance.env)) {
-      if (!retainedEnv.has(key) && !inheritedEnv.test(key) && !key.startsWith("AUROTRONE_SKIP_")) {
+      if (!retainedEnv.has(key) && !inheritedEnv.test(key) && !key.startsWith("MAX_SKIP_")) {
         delete instance.env[key];
       }
     }

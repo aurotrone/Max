@@ -1,5 +1,5 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { AgentMessage } from "@max/agent-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY } from "../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import { memoizeFrozenPlainDataProjection } from "./immutable-data.js";
 import {
@@ -62,7 +62,7 @@ export function projectModelContextMessages(
   const output: unknown[] = [];
   for (const message of stripToolResultDetails(messages)) {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__aurotrone"]);
+    const metadata = asOptionalRecord(record?.["__max"]);
     if (!metadata || !MODEL_CONTEXT_PRIVATE_METADATA_KEYS.some((key) => key in metadata)) {
       output.push(message);
       continue;
@@ -72,7 +72,7 @@ export function projectModelContextMessages(
       delete projected[key];
     }
     onFreshMetadata?.(projected);
-    output.push({ ...record, __aurotrone: projected });
+    output.push({ ...record, __max: projected });
   }
   return output;
 }

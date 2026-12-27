@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createAurotroneReadTool, createSandboxedReadTool } from "./agent-tools.read.js";
+import { createMaxReadTool, createSandboxedReadTool } from "./agent-tools.read.js";
 import { createEmbeddedRunTerminalRetryState } from "./embedded-agent-runner/run/terminal-retry-state.js";
 import { boundToolResult } from "./embedded-agent-runner/tool-result-bound.js";
 import {
@@ -66,7 +66,7 @@ it("reports the saved-memory outcome independently of workspace progress", async
     /needs attention.*finish copying this agent’s saved memories/,
   );
   for (const [lanceDbStatus, hint] of [
-    ["migration-required", "aurotrone doctor --fix"],
+    ["migration-required", "max doctor --fix"],
     ["plugin-required", "Install or update the Memory LanceDB plugin and allow it to run"],
     ["unavailable", "owner’s private chat outside the sandbox"],
     ["source-changed", "Saved memories changed during the copy. Try again."],
@@ -248,7 +248,7 @@ it("delivers the complete source and its receipt across the model's result limit
   const work = new MemoryScribeWork(["memory-md"]);
   const contextWindow = 32_000;
   const read = wrapReadSourceCapture(
-    createAurotroneReadTool(createReadTool(root), {
+    createMaxReadTool(createReadTool(root), {
       cwd: root,
       modelContextWindowTokens: contextWindow,
     }),
@@ -288,7 +288,7 @@ it.each(["host", "sandbox"] as const)(
     const read = wrapReadSourceCapture(
       bridge
         ? createSandboxedReadTool({ root, bridge })
-        : createAurotroneReadTool(createReadTool(cwd), { cwd }),
+        : createMaxReadTool(createReadTool(cwd), { cwd }),
       bridge ? root : cwd,
       (readPage) => work.observe({ completed: [], readPage }),
       { bridge, workspaceDir: sourceRoot, sources: work.sources },

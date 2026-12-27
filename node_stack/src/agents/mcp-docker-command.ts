@@ -188,8 +188,8 @@ export function parseMcpDockerCommand(
     if (!value) {
       break;
     }
-    if (canonical === "--label" && value.split("=", 1)[0]!.startsWith("aurotrone.mcp.")) {
-      return { kind: "unsafe", reason: "Docker run uses reserved aurotrone.mcp labels" };
+    if (canonical === "--label" && value.split("=", 1)[0]!.startsWith("max.mcp.")) {
+      return { kind: "unsafe", reason: "Docker run uses reserved max.mcp labels" };
     }
     if (canonical === "--name") {
       hasName = true;

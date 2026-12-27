@@ -4,17 +4,17 @@ import {
   logInboundDrop,
   recordDroppedChannelInboundHistory,
   createChannelInboundEnvelopeBuilderAsync,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { resolveBotThreadMentionPolicy } from "aurotrone/plugin-sdk/channel-mention-gating";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+} from "max/plugin-sdk/channel-inbound";
+import { resolveBotThreadMentionPolicy } from "max/plugin-sdk/channel-mention-gating";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
 import {
   buildHistoryContext,
   createChannelHistoryWindow,
   type HistoryEntry,
-} from "aurotrone/plugin-sdk/reply-history";
-import { resolveAgentRoute, resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
-import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/reply-history";
+import { resolveAgentRoute, resolveThreadSessionKeys } from "max/plugin-sdk/routing";
+import { truncateUtf8Prefix } from "max/plugin-sdk/text-utility-runtime";
 import type { BuzzBus } from "./buzz-bus.js";
 import type { BuzzConfigInput } from "./config-schema.js";
 import { buzzIngressIdentity } from "./ingress-identity.js";
@@ -33,7 +33,7 @@ const HISTORY_CONTEXT_BYTES = 1_024;
 
 export async function handleBuzzInbound(params: {
   account: ResolvedBuzzAccount;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   bus: BuzzBus;
   message: BuzzInboundMessage;
   signal: AbortSignal;

@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import type { RunEmbeddedAgentInternalParams } from "../../agents/embedded-agent-runner/run/internal-params.js";
@@ -18,7 +18,7 @@ import {
   type TestModelFallbackRunnerParams,
 } from "../../agents/test-helpers/model-fallback-runner.test-support.js";
 import { createUsageFixture } from "../../agents/test-helpers/usage-fixtures.js";
-import { setRuntimeConfigSnapshot, type AurotroneConfig } from "../../config/config.js";
+import { setRuntimeConfigSnapshot, type MaxConfig } from "../../config/config.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION } from "../../config/sessions/types.js";
 import { settlePendingFinalDelivery } from "../../infra/outbound/delivery-completion.js";
@@ -188,7 +188,7 @@ describe("runReplyAgent auto-compaction token update", () => {
   ])(
     "defers optional memory until real delivery settles ($preempted, retired=$retiredGateway, compact=$compactAfterFlush)",
     async ({ preempted, retiredGateway, compactAfterFlush = false }) => {
-      const tmp = tempDirs.make("aurotrone-early-flush-");
+      const tmp = tempDirs.make("max-early-flush-");
       const storePath = path.join(tmp, "sessions.json");
       const sessionKey = "agent:main:main";
       const scope = { agentId: "main", sessionId: "session", sessionKey, storePath };
@@ -256,7 +256,7 @@ describe("runReplyAgent auto-compaction token update", () => {
         return replyResult("Two plus two is four.", {
           agentMeta: {
             sessionId: "session",
-            agentHarnessId: "aurotrone",
+            agentHarnessId: "max",
             provider: "anthropic",
             model: "claude-opus-4-6",
             lastCallUsage: { input: compactAfterFlush ? 26_000 : 10_920, output: 10 },
@@ -776,8 +776,8 @@ it.each([
 describe("completed reminder confirmations", () => {
   const text = "Done! I've set a reminder for 9am tomorrow.";
   const note =
-    "Note: Aurotrone didn’t create a new reminder or automation. Check whether one already exists before scheduling another.";
-  const bundled = { agentMeta: { agentHarnessId: "aurotrone" } };
+    "Note: Max didn’t create a new reminder or automation. Check whether one already exists before scheduling another.";
+  const bundled = { agentMeta: { agentHarnessId: "max" } };
   const noCalls = { calls: 0, tools: [] };
 
   it.each([
@@ -962,7 +962,7 @@ it.each(["completed", "failed", "hidden"] as const)(
     const visible = {
       runId: "visible-run",
       childSessionKey: "agent:main:dashboard:visible-work",
-      sessionUrl: "https://aurotrone.example/chat/main/visible-work",
+      sessionUrl: "https://max.example/chat/main/visible-work",
       label: "Review",
     };
     runEmbeddedAgentMock.mockResolvedValueOnce({
@@ -974,7 +974,7 @@ it.each(["completed", "failed", "hidden"] as const)(
       meta: outcome === "failed" ? { error: { kind: "unknown", message: "Run failed" } } : {},
     });
     const storePath = path.join(rootDir, "sessions.sqlite");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: { defaults: { workspace: rootDir } },
       session: { store: storePath },
       plugins: { enabled: false },

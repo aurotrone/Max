@@ -2,13 +2,13 @@ import {
   emitSessionLifecycleEvent,
   type SessionLifecycleEvent,
 } from "../../../sessions/session-lifecycle-events.js";
-import { getActiveAurotroneStateDatabaseReadSnapshot } from "../../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { getActiveMaxStateDatabaseReadSnapshot } from "../../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import {
-  captureAurotroneStateReadWorkerContext,
-  prepareAurotroneStateReadSource,
-} from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+  captureMaxStateReadWorkerContext,
+  prepareMaxStateReadSource,
+} from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import {
   matchesSubagentChildSessionOwner,
   resolveRecordedRequester,
@@ -211,12 +211,12 @@ export type SubagentSessionListReadView = {
 export function createSubagentSessionListReadView(options: {
   env: NodeJS.ProcessEnv;
 }): SubagentSessionListReadView {
-  const path = resolveAurotroneStateSqlitePath(options.env);
-  const source = prepareAurotroneStateReadSource({ path, env: options.env });
+  const path = resolveMaxStateSqlitePath(options.env);
+  const source = prepareMaxStateReadSource({ path, env: options.env });
   const cache = persistedSubagentSessionListRunsReadCache;
   const readPersisted = shouldReadPersistedSubagentRuns();
   const matches = () => true;
-  const prepare = (context: AurotroneStateWorkerContext) =>
+  const prepare = (context: MaxStateWorkerContext) =>
     prepareSubagentRunsCache(cache, readCompactSubagentRuns, context);
   return {
     snapshotIdentity() {
@@ -249,7 +249,7 @@ export function createSubagentSessionListReadView(options: {
       if (!readPersisted) {
         return;
       }
-      if (getActiveAurotroneStateDatabaseReadSnapshot({ path, env: options.env })) {
+      if (getActiveMaxStateDatabaseReadSnapshot({ path, env: options.env })) {
         throw new Error("Resident subagent preparation cannot adopt a private database snapshot");
       }
       await source.withCurrent(prepare);
@@ -261,13 +261,13 @@ export async function prepareSubagentSessionListReadCache(): Promise<void> {
   if (!shouldReadPersistedSubagentRuns()) {
     return;
   }
-  if (getActiveAurotroneStateDatabaseReadSnapshot()) {
+  if (getActiveMaxStateDatabaseReadSnapshot()) {
     throw new Error("Resident subagent preparation cannot adopt a private database snapshot");
   }
   await prepareSubagentRunsCache(
     persistedSubagentSessionListRunsReadCache,
     readCompactSubagentRuns,
-    captureAurotroneStateReadWorkerContext(),
+    captureMaxStateReadWorkerContext(),
   );
 }
 
@@ -294,7 +294,7 @@ export function clearSubagentRunsReadCacheForTest(): void {
 }
 
 export function consumeFreshSubagentRegistryRows<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   mode: SubagentRegistryPayloadMode,
   consume: (runs: ReadonlyMap<string, SubagentRunRecord>) => T,
 ): Promise<T> {
@@ -304,7 +304,7 @@ export function consumeFreshSubagentRegistryRows<T>(
 export async function prepareSubagentRegistrationRows(
   childSessionKey: string,
   selectedRunIds: readonly string[],
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): Promise<() => ReadonlyMap<string, SubagentRunRecord>> {
   const snapshot = await prepareSubagentRunsCache(
     persistedSubagentRunsReadCache,
@@ -385,7 +385,7 @@ export async function withSubagentRunReadSnapshot<S extends SubagentRunReadSelec
 export function prepareSubagentRunsSnapshotForSessions(
   inMemoryRuns: Map<string, SubagentRunRecord>,
   sessionKeys: readonly string[],
-  context?: AurotroneStateWorkerContext,
+  context?: MaxStateWorkerContext,
 ) {
   return prepareSubagentSessionRunReadSnapshot({
     inMemoryRuns,

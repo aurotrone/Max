@@ -1,6 +1,6 @@
-import { applyModelCompatPatch } from "aurotrone/plugin-sdk/provider-model-shared";
-import type { ModelCompatConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { applyModelCompatPatch } from "max/plugin-sdk/provider-model-shared";
+import type { ModelCompatConfig } from "max/plugin-sdk/provider-model-shared";
+import { uniqueStrings } from "max/plugin-sdk/string-coerce-runtime";
 
 export const VOLCENGINE_UNSUPPORTED_TOOL_SCHEMA_KEYWORDS = [
   "minLength",

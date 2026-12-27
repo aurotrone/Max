@@ -8,7 +8,7 @@ import { stageBundledPluginRuntime } from "../../../scripts/stage-bundled-plugin
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { resolveFutureConfigActionBlock } from "../../config/future-version-guard.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import * as stateMetadata from "../../infra/update-candidate-state.sizes.js";
 import {
@@ -116,7 +116,7 @@ it("passes standalone repair ownership to both fresh Doctor phases through the p
       ]),
     }),
   ]);
-  expect(process.env.AUROTRONE_UPDATE_RUN_ID).toBeUndefined();
+  expect(process.env.MAX_UPDATE_RUN_ID).toBeUndefined();
 });
 
 registerLeaseServiceRestorationTests({
@@ -172,7 +172,7 @@ async function prepareIncompleteSourceRuntime() {
       extends: fileURLToPath(new URL("../../../tsconfig.json", import.meta.url)),
     }),
     "package.json": JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: VERSION,
       type: "module",
       exports: { "./plugin-sdk/demo": "./dist/plugin-sdk/demo.js" },
@@ -191,7 +191,7 @@ async function prepareIncompleteSourceRuntime() {
     await fs.writeFile(target, content);
   }
   stageBundledPluginRuntime({ repoRoot: state.root });
-  const aliasRoot = state.path("dist/extensions/node_modules/aurotrone");
+  const aliasRoot = state.path("dist/extensions/node_modules/max");
   const runtimeEntry = state.path("dist-runtime/extensions/demo/index.js");
   const runtimeMetadata = state.path("dist-runtime/extensions/demo/package.json");
   await fs.unlink(runtimeEntry);
@@ -338,11 +338,11 @@ describe("update orchestration lifecycle ownership", () => {
     await writeScenario("resume", { runtimeRoot: state.root });
     await prepareIncompleteSourceRuntime();
     const resultPath = state.path("post-core-result.json");
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", resultPath);
+    vi.stubEnv("MAX_UPDATE_POST_CORE_RESULT_PATH", resultPath);
     mocks.publication.mockRejectedValueOnce(new Error("publication authority revoked"));
     const remove = fsSync.rmSync.bind(fsSync);
     const cleanup = vi.spyOn(fsSync, "rmSync").mockImplementation((target, options) => {
-      if (String(target).startsWith(state.root) && String(target).includes(".aurotrone-runtime-")) {
+      if (String(target).startsWith(state.root) && String(target).includes(".max-runtime-")) {
         throw new Error("staging cleanup unavailable");
       }
       return remove(target, options);
@@ -375,8 +375,8 @@ describe("update orchestration lifecycle ownership", () => {
         hostVersion: lane === "current-process" ? "1.0.0" : undefined,
       });
       if (lane === "current-process") {
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", "1");
-        vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR", "1");
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", "1");
+        vi.stubEnv("MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR", "1");
       }
       mocks.plugins.mockImplementationOnce(async () => {
         const result = await runExec(process.execPath, [entrypoint, "probe"], {
@@ -394,12 +394,12 @@ describe("update orchestration lifecycle ownership", () => {
         expect(listUpdateRuns({ active: true })).toEqual([]);
         expect(listUpdateRuns({ limit: 1 })[0]?.origin.driver?.pid).toBe(process.pid);
       }
-      expect(process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION).toBe(
+      expect(process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION).toBe(
         lane === "current-process" ? "1" : undefined,
       );
       expect(await events()).toEqual(lifecycleEvents(lane));
       if (lane === "current-process") {
-        expect(process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION).toBeUndefined();
+        expect(process.env.MAX_COMPATIBILITY_HOST_VERSION).toBeUndefined();
         expect(mocks.restart).toHaveBeenCalledWith(
           expect.objectContaining({ shouldRestart: false }),
         );
@@ -508,9 +508,9 @@ describe("update orchestration lifecycle ownership", () => {
       await seedInstalledPluginIndex(old);
       expect(await loadInstalledPluginIndexInstallRecords()).toEqual(old);
       const recordsPath = await state.writeJson("forwarded.json", old);
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_INSTALL_RECORDS_PATH", recordsPath);
+      vi.stubEnv("MAX_UPDATE_POST_CORE_INSTALL_RECORDS_PATH", recordsPath);
       const startedAt = Date.now();
-      vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS", String(startedAt));
+      vi.stubEnv("MAX_UPDATE_POST_CORE_STARTED_AT_MS", String(startedAt));
       const current: Record<string, PluginInstallRecord> = empty
         ? {}
         : { current: { source: "path" } };
@@ -742,7 +742,7 @@ describe("update orchestration lifecycle ownership", () => {
         });
         expect(mocks.restart).not.toHaveBeenCalled();
       }
-      const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
+      const persisted = JSON.parse(await fs.readFile(state.configPath, "utf8")) as MaxConfig;
       expect(persisted.meta?.lastTouchedVersion).toBe(valid ? VERSION : futureVersion);
       expect(persisted.update?.channel).toBe("stable");
       const startupBlock = resolveFutureConfigActionBlock({

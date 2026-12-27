@@ -1,11 +1,11 @@
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { truncateUtf16Safe, truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { truncateUtf16Safe, truncateWithMarker } from "@max/normalization-core/utf16-slice";
 import type {
   JsonValue,
   NativeHookRelayEvent,
   NativeHookRelayProvider,
 } from "./native-hook-relay-types.js";
-export { readNonEmptyStringPreservingWhitespace as readOptionalNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+export { readNonEmptyStringPreservingWhitespace as readOptionalNonEmptyString } from "@max/normalization-core/string-coerce";
 
 const MAX_NATIVE_HOOK_RELAY_JSON_DEPTH = 64;
 const MAX_NATIVE_HOOK_RELAY_JSON_NODES = 20_000;

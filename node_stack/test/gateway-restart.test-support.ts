@@ -3,14 +3,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { asRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { WebSocket } from "ws";
 import { buildDeviceAuthPayloadV3 } from "../packages/gateway-client/src/device-auth.js";
 import { rawDataToString } from "../packages/gateway-client/src/websocket-data.js";
 import type { ResponseFrame } from "../packages/gateway-protocol/src/schema/frames.js";
 import { isRetryableGatewayStartupUnavailableError } from "../packages/gateway-protocol/src/startup-unavailable.js";
 import { PROTOCOL_VERSION } from "../packages/gateway-protocol/src/version.js";
-import type { AurotroneConfig } from "../src/config/config.js";
+import type { MaxConfig } from "../src/config/config.js";
 import type { GatewayClientOptions } from "../src/gateway/client.js";
 import type { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import {
@@ -27,26 +27,26 @@ import {
   closeGatewayTestWebSocket,
 } from "./helpers/gateway-websocket.js";
 import { writeOpenAiResponsesSse } from "./helpers/openai-responses-sse.js";
-import type { AurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "./helpers/max-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 export const restartEnv = {
   OPENAI_API_KEY: undefined,
   OPENAI_BASE_URL: undefined,
   OPENAI_API_BASE: undefined,
-  AUROTRONE_SKIP_PROVIDERS: undefined,
-  AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+  MAX_SKIP_PROVIDERS: undefined,
+  MAX_TEST_MINIMAL_GATEWAY: undefined,
 };
 
 export const restartResumeEnv = {
   ...restartEnv,
   VITEST: undefined,
   NODE_ENV: undefined,
-  AUROTRONE_NO_RESPAWN: "1",
+  MAX_NO_RESPAWN: "1",
 };
 
 export function connectRestartClient(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   options: Omit<GatewayClientOptions, "url" | "token" | "onConnectError"> = {},
   signal?: AbortSignal,
   timeoutMs = 30_000,
@@ -83,7 +83,7 @@ export async function writeRestartPlugin(
 ) {
   await mkdir(pluginDir, { recursive: true });
   await Promise.all([
-    writeFile(path.join(pluginDir, "aurotrone.plugin.json"), JSON.stringify(manifest)),
+    writeFile(path.join(pluginDir, "max.plugin.json"), JSON.stringify(manifest)),
     writeFile(path.join(pluginDir, entry), source),
   ]);
 }
@@ -212,7 +212,7 @@ export function writeRestartJsonText(
 export function readRestartSession(
   agentDir: string,
   sessionKey: string,
-  storePath = path.join(agentDir, "aurotrone-agent.sqlite"),
+  storePath = path.join(agentDir, "max-agent.sqlite"),
 ) {
   const database = openNodeSqliteDatabase(storePath, {
     readOnly: true,
@@ -230,9 +230,9 @@ export function readRestartSession(
 export function restartModelConfig(
   model: ReturnType<typeof buildMockOpenAiResponsesProvider>,
   workspace: string | undefined,
-  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
-  models: Omit<NonNullable<AurotroneConfig["models"]>, "providers"> = {},
-): Pick<AurotroneConfig, "models" | "agents"> {
+  defaults: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]> = {},
+  models: Omit<NonNullable<MaxConfig["models"]>, "providers"> = {},
+): Pick<MaxConfig, "models" | "agents"> {
   const { modelRef, providerId, config } = model;
   return {
     models: {
@@ -249,7 +249,7 @@ export function restartModelConfig(
         modelPolicy: { allow: [modelRef] },
         models: {
           [modelRef]: {
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             params: { transport: "sse", openaiWsWarmup: false },
           },
         },
@@ -275,7 +275,7 @@ export async function readRestartTrace(tracePath: string): Promise<string[]> {
 }
 
 export async function connectProxiedRestartOperator(
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   params: { user: string; origin: string; scopes: string[]; signal: AbortSignal },
 ) {
   const identity = loadOrCreateDeviceIdentity({
@@ -344,7 +344,7 @@ export async function connectProxiedRestartOperator(
       const nonce = await challenge.promise;
       const signedAt = Date.now();
       const client = {
-        id: "aurotrone-control-ui" as const,
+        id: "max-control-ui" as const,
         version: VERSION,
         platform: "web",
         mode: "webchat" as const,

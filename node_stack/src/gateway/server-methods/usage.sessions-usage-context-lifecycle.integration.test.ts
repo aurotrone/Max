@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
@@ -18,7 +18,7 @@ import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -43,7 +43,7 @@ it.for([
     const revoke = change === "revocation after context read";
     const backfill = change === "page backfill after revocation";
     const afterContext = revoke || backfill;
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "usage-context-lifecycle",
       prepareProfileCatalog: true,
     });
@@ -318,7 +318,7 @@ it.for([
 ] as const)(
   "publishes overview accounting for the sessions visible at admission (revoke=$revoke, offset=$offset)",
   async ({ revoke, offset }, { onTestFinished }) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "usage-overview-revocation",
       prepareProfileCatalog: true,
     });

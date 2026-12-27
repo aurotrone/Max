@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-model-metadata";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "groq";
 

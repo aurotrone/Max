@@ -45,7 +45,7 @@ try {
   );
 } catch (error) {
   console.error(
-    `Cannot start immutable Aurotrone Gateway: ${error instanceof Error ? error.message : String(error)}`,
+    `Cannot start immutable Max Gateway: ${error instanceof Error ? error.message : String(error)}`,
   );
   process.exitCode = 78;
 }

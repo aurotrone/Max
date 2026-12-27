@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
+import { coerceErrorMessage } from "@max/normalization-core";
 import { action, createMemo, createOptimistic, createSignal, Errored, Show } from "solid-js";
 import type { NodePermissionRequest } from "../../../../../packages/gateway-protocol/src/node-permissions.js";
 import { registerChatPermissionsEnglish } from "../../../i18n/locales/en-chat-permissions.ts";
@@ -63,7 +63,7 @@ export function ChatPermissionCard(props: {
     const snapshot = projection?.read();
     if (local()) {
       if (disabled().length > 0) {
-        return { state: "disabled-in-aurotrone" as const, capabilities: disabled() };
+        return { state: "disabled-in-max" as const, capabilities: disabled() };
       }
       for (const candidateState of [
         "stale-grant",
@@ -87,7 +87,7 @@ export function ChatPermissionCard(props: {
     return { state: props.request.state, capabilities: remaining() };
   });
   const following = () =>
-    permissionAction().state === "disabled-in-aurotrone"
+    permissionAction().state === "disabled-in-max"
       ? remaining().filter((id) => !disabled().includes(id))
       : [];
   const grant = action(function* (): Generator<Promise<void>, undefined, unknown> {
@@ -102,7 +102,7 @@ export function ChatPermissionCard(props: {
     });
   });
   return (
-    <aurotrone-chat-permission-card>
+    <max-chat-permission-card>
       <ChatActionCard
         icon="shieldCheck"
         title={t("chat.permissions.title", { permissions: names() })}
@@ -163,6 +163,6 @@ export function ChatPermissionCard(props: {
           }}
         </Show>
       </ChatActionCard>
-    </aurotrone-chat-permission-card>
+    </max-chat-permission-card>
   );
 }

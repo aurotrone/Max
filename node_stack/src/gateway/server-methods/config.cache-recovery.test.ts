@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { invalidateConfigGetResponseCache } from "../config-get-response.js";
 import { SerializedJsonPayload, serializeGatewayFrame } from "../serialized-json.js";
 import { replyWithBillingRouteWarnings } from "./config-write-reply.js";
@@ -27,13 +27,13 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./config-write-flow.js")>()),
   commitGatewayConfigWrite: mocks.commit,
   resolveGatewayConfigRestartWriteResult: async () => ({
-    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/aurotrone.json" },
+    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/max.json" },
     sentinelPersisted: false,
     restart: undefined,
   }),
 }));
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: async ({ config }: { config: AurotroneConfig }) => ({ config }),
+  prepareSecretsRuntimeSnapshot: async ({ config }: { config: MaxConfig }) => ({ config }),
 }));
 vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/runtime-schema.js")>()),
@@ -41,7 +41,7 @@ vi.mock("../../config/runtime-schema.js", async (importOriginal) => ({
   loadGatewayRuntimeConfigSchema: () => mocks.schema,
 }));
 
-let storedConfig: AurotroneConfig;
+let storedConfig: MaxConfig;
 let storedHash: string;
 type Harness = ReturnType<typeof createConfigHandlerHarness>;
 function readSnapshot() {
@@ -71,7 +71,7 @@ beforeEach(() => {
   mocks.commit.mockImplementation(
     async (input: {
       snapshot: { hash: string };
-      nextConfig: AurotroneConfig;
+      nextConfig: MaxConfig;
       respond?: RespondFn;
     }) => {
       if (input.snapshot.hash !== storedHash) {
@@ -80,7 +80,7 @@ beforeEach(() => {
       storedConfig = input.nextConfig;
       storedHash = "saved-hash";
       return {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         config: storedConfig,
         hash: storedHash,
         queueFollowUp: vi.fn(),

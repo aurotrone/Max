@@ -8,15 +8,15 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { sessionTitleRequests } from "../session-title-state.js";
 import { scheduleChatDashboardSessionTitle } from "./chat-send-background.js";
@@ -33,12 +33,12 @@ vi.mock("../../auto-reply/reply/conversation-label-generator.js", () => ({
 }));
 
 type TitleOptions = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   writeConfig?: boolean;
   legacyPath?: boolean;
   titleSource?: string;
 };
-async function createTitleFixture(state: AurotroneTestState, options: TitleOptions) {
+async function createTitleFixture(state: MaxTestState, options: TitleOptions) {
   const cfg = options.cfg ?? { agents: { defaults: { model: { primary: "openai/gpt-5.6-sol" } } } };
   if (options.writeConfig) {
     await state.writeConfig(cfg);
@@ -49,7 +49,7 @@ async function createTitleFixture(state: AurotroneTestState, options: TitleOptio
     sessionId: "title-test",
     storePath: options.legacyPath
       ? resolveSessionStorePathCore(undefined, { agentId: "main" })
-      : resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+      : resolveMaxAgentSqlitePath({ agentId: "main" }),
   };
   await replaceSessionEntry(scope, {
     sessionId: scope.sessionId,
@@ -107,7 +107,7 @@ async function withTitle(
   options: TitleOptions,
   run: (fixture: Awaited<ReturnType<typeof createTitleFixture>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createTitleFixture(state, options);
     try {
       await run(fixture);

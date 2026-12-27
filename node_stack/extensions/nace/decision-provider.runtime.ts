@@ -2,8 +2,8 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { evaluateOpenAICompatibleDecision } from "aurotrone/plugin-sdk/decisions-openai-runtime";
+} from "max/plugin-sdk/decisions";
+import { evaluateOpenAICompatibleDecision } from "max/plugin-sdk/decisions-openai-runtime";
 
 export async function evaluateNaceDecision(
   batch: DecisionBatchV2,

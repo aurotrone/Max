@@ -19,7 +19,7 @@ export async function readConfiguredLogTailInWorker(
 ): Promise<LogTailPayload> {
   const target = await getResolvedLoggerFileTarget();
   const state = resolveGlobalSingleton<{ pool?: WorkerTaskPool<LogTailRequest, LogTailPayload> }>(
-    Symbol.for("aurotrone.logTailWorker"),
+    Symbol.for("max.logTailWorker"),
     () => ({}),
     async (owned) => {
       await owned.pool?.close();

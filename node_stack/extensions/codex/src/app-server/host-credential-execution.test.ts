@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createAgentHarnessHostCapabilitiesForTest,
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   shouldEnableCodexAppServerHostedWebSearchSurface,
@@ -29,7 +29,7 @@ let root: string;
 const closers: Array<() => void> = [];
 beforeEach(async () => {
   root = await setupDynamicToolBuildFixture();
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   vi.stubEnv("GH_TOKEN", "synthetic-native-token");
   vi.stubEnv("GITHUB_TOKEN", "synthetic-native-fallback");
 });

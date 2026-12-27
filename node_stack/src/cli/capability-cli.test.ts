@@ -400,7 +400,7 @@ describe("capability cli", () => {
     async ({ root, args, option }) => {
       const argv = [root, ...args, "--json"];
       const program = new Command().exitOverride().configureOutput({ writeErr: () => {} });
-      await registerCapabilityCli(program, ["node", "aurotrone", ...argv]);
+      await registerCapabilityCli(program, ["node", "max", ...argv]);
 
       await expect(
         program.parseAsync(argv, { from: "user" }).then(() => undefined),
@@ -717,7 +717,7 @@ describe("capability cli", () => {
   it.each([false, true])(
     "prepares local model content and instructions (ChatGPT API: %s)",
     async (chatGpt) => {
-      const tempInput = path.join(tempDirs.make("aurotrone-model-run-image-"), "input.png");
+      const tempInput = path.join(tempDirs.make("max-model-run-image-"), "input.png");
       if (chatGpt) {
         primeChatGptModel("openai", "gpt-5.5");
       } else {
@@ -732,7 +732,7 @@ describe("capability cli", () => {
       expect(call?.context?.messages?.[0]?.role).toBe("user");
       if (chatGpt) {
         expect(call?.context?.systemPrompt).toBe(
-          "You are a personal assistant running inside Aurotrone.",
+          "You are a personal assistant running inside Max.",
         );
         expect(call?.context?.messages?.[0]?.content).toBe("hello");
       } else {
@@ -755,7 +755,7 @@ describe("capability cli", () => {
     source.writeUInt32BE(source.length, 0);
     source.write("ftyp", 4, "ascii");
     source.write("msf1", 8, "ascii");
-    const tempInput = path.join(tempDirs.make("aurotrone-model-run-heif-sequence-"), fileName);
+    const tempInput = path.join(tempDirs.make("max-model-run-heif-sequence-"), fileName);
     await fs.writeFile(tempInput, source);
 
     await runModelProbe("--file", tempInput, "--gateway");
@@ -773,7 +773,7 @@ describe("capability cli", () => {
   });
 
   it("rejects non-image files for model probes", async () => {
-    const tempInput = path.join(os.tmpdir(), `aurotrone-model-run-audio-${Date.now()}.mp3`);
+    const tempInput = path.join(os.tmpdir(), `max-model-run-audio-${Date.now()}.mp3`);
     await fs.writeFile(tempInput, Buffer.from("not really audio"));
 
     await expect(runModelProbe("--file", tempInput)).rejects.toThrow("exit 1");
@@ -980,7 +980,7 @@ describe("capability cli", () => {
   it("rejects conflicting TTS persona selectors before dispatch", async () => {
     const argv = ["infer", "tts", "set-persona", "--persona", "work", "--off", "--local", "--json"];
     const program = new Command().exitOverride().configureOutput({ writeErr: () => {} });
-    await registerCapabilityCli(program, ["node", "aurotrone", ...argv]);
+    await registerCapabilityCli(program, ["node", "max", ...argv]);
     await expect(program.parseAsync(argv, { from: "user" })).rejects.toMatchObject({
       code: "commander.conflictingOption",
       message: "error: option '--persona <id>' cannot be used with option '--off'",
@@ -1219,7 +1219,7 @@ describe("capability cli", () => {
       "/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxAQEBUQEBAVFRUVFRUVFRUVFRUVFRUVFRUXFhUVFRUYHSggGBolHRUVITEhJSkrLi4uFx8zODMsNygtLisBCgoKDg0OGhAQGi0fHyUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLf/AABEIAAEAAQMBIgACEQEDEQH/xAAXAAEBAQEAAAAAAAAAAAAAAAAAAQID/8QAFhEBAQEAAAAAAAAAAAAAAAAAAAER/9oADAMBAAIQAxAAAAH2AP/EABgQAQEAAwAAAAAAAAAAAAAAAAEAEQIS/9oACAEBAAEFAk1o7//EABYRAQEBAAAAAAAAAAAAAAAAAAABEf/aAAgBAwEBPwGn/8QAFhEBAQEAAAAAAAAAAAAAAAAAABEB/9oACAECAQE/AYf/xAAaEAACAgMAAAAAAAAAAAAAAAABEQAhMUFh/9oACAEBAAY/AjK9cY2f/8QAGhABAQACAwAAAAAAAAAAAAAAAAERITFBUf/aAAgBAQABPyGQk7W5jVYkA//Z";
     primeGeneratedImage("gpt-image-1", "provider-output.png", Buffer.from(jpegBase64, "base64"));
 
-    const tempOutput = path.join(os.tmpdir(), `aurotrone-image-mismatch-${Date.now()}.png`);
+    const tempOutput = path.join(os.tmpdir(), `max-image-mismatch-${Date.now()}.png`);
     await fs.rm(tempOutput, { force: true });
     await fs.rm(tempOutput.replace(/\.png$/, ".jpg"), { force: true });
 

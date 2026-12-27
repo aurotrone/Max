@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSetupSecretInputString } from "./setup.secret-input.js";
 import type { GatewayWizardSettings } from "./setup.types.js";
 
@@ -7,7 +7,7 @@ export function gatewayAuthUsesLocalPassword(authMode: GatewayWizardSettings["au
 }
 
 export async function resolveGatewayLocalPassword(params: {
-  nextConfig: AurotroneConfig;
+  nextConfig: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<string> {
   return (
@@ -17,7 +17,7 @@ export async function resolveGatewayLocalPassword(params: {
       path: "gateway.auth.password",
       env: params.env,
     })) ??
-    params.env.AUROTRONE_GATEWAY_PASSWORD?.trim() ??
+    params.env.MAX_GATEWAY_PASSWORD?.trim() ??
     ""
   );
 }

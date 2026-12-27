@@ -98,7 +98,7 @@ suite.define(() => {
         await search.fill("smoke tests");
         await expect.poll(() => pane.getByText(prompt, { exact: true }).count()).toBe(0);
         await pane.getByText(match, { exact: true }).waitFor();
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             search,
@@ -200,7 +200,7 @@ suite.define(() => {
         const bubble = page.locator(".chat-bubble").filter({ has: inline });
         expect(await bubble.getByRole("group", { name: summary, exact: true }).count()).toBe(1);
         expect(await bubble.getByText(summary, { exact: true }).count()).toBe(0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             inline,
@@ -217,7 +217,7 @@ suite.define(() => {
           .toBe(2);
         expect((await gateway.getRequests("incident-tools.acknowledge")).length).toBe(1);
         expect((await gateway.getRequests("chat.send")).length).toBe(0);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(
             page,
             inline,
@@ -313,7 +313,7 @@ suite.define(() => {
                 ...document.querySelectorAll<HTMLElement>("[data-plugin-inline-view]"),
               ];
               const target = roots.find((root) => root.dataset.pluginInlineView === "history-29");
-              const pane = target?.closest("aurotrone-chat-pane");
+              const pane = target?.closest("max-chat-pane");
               const ancestors = [];
               for (
                 let node: HTMLElement | null = target ?? null;
@@ -357,7 +357,7 @@ suite.define(() => {
                     };
                   }),
                   targetPresent: Boolean(target),
-                  targetMounted: Boolean(target?.querySelector("aurotrone-plugin-view")),
+                  targetMounted: Boolean(target?.querySelector("max-plugin-view")),
                   paneActive: pane?.active ?? null,
                   panePresented: pane?.presented ?? null,
                   paneVisuallyPresented: pane?.visuallyPresented ?? null,

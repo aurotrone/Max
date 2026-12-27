@@ -21,7 +21,7 @@ describe("normalizeExternalChannelSetupConfig", () => {
           appId: "app-id",
           clientSecret: "secret",
           dmPolicy: "open",
-          allowFrom: ["aurotrone:approval-disabled"],
+          allowFrom: ["max:approval-disabled"],
         },
       },
     });

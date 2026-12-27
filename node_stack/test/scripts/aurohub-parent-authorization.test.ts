@@ -19,7 +19,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const ref = `release-publish/${sha.slice(0, 12)}-1`;
 const recoveryEnv = {
-  GITHUB_REPOSITORY: "aurotrone/aurotrone",
+  GITHUB_REPOSITORY: "max/Max",
   GITHUB_RUN_ID: "30",
   GITHUB_RUN_ATTEMPT: "1",
   GITHUB_ACTOR: "octocat",
@@ -71,25 +71,25 @@ function transactions(count = 1) {
     schemaVersion: 1,
     identity: {
       version: 2,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       workflow: ".github/workflows/plugin-aurohub-release.yml",
       runId: "20",
       runAttempt: "1",
       ref,
       fullRef: `refs/tags/${ref}`,
       sha,
-      candidateRepository: "aurotrone/aurotrone",
+      candidateRepository: "max/Max",
       candidateSha: "b".repeat(40),
       toolingRef: "main",
       toolingFullRef: "refs/heads/main",
       toolingSha: sha,
-      parentRepository: "aurotrone/aurotrone",
-      parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
+      parentRepository: "max/Max",
+      parentWorkflow: ".github/workflows/max-release-publish.yml",
       parentRunId: "10",
       parentRunAttempt: "1",
     },
     packages: Array.from({ length: count }, (_, index) => ({
-      name: `@aurotrone/plugin-${String(index).padStart(3, "0")}`,
+      name: `@max/plugin-${String(index).padStart(3, "0")}`,
       version: "2026.8.2",
       inventoryDigest: "c".repeat(64),
       artifactName: `aurohub-package-${index}`,
@@ -126,8 +126,8 @@ describe("AuroHub parent publication authorization", () => {
     const receipt = createAuroHubRecoveryApproval(recoveryEnv, noGh);
     expect(receipt).toStrictEqual({
       version: 2,
-      kind: "aurotrone-aurohub-recovery-approval",
-      repository: "aurotrone/aurotrone",
+      kind: "max-aurohub-recovery-approval",
+      repository: "max/Max",
       workflow: ".github/workflows/plugin-aurohub-release.yml",
       runId: "30",
       runAttempt: "1",
@@ -185,12 +185,12 @@ describe("AuroHub parent publication authorization", () => {
     const env = { ...recoveryEnv, RECOVERED_AUROHUB_RUN_ID: "", RECOVERED_AUROHUB_RUN_ATTEMPT: "" };
     const discover = (names: string[], total = names.length) =>
       createAuroHubRecoveryApproval(env, parentArtifacts(names, total));
-    const receiptName = "aurotrone-aurohub-parent-authorization-v2-10-2-21-3";
+    const receiptName = "max-aurohub-parent-authorization-v2-10-2-21-3";
     const unrelated = [
-      "aurotrone-release-children-10-2",
-      "aurotrone-aurohub-parent-authorization-v2-10-1-20-1",
-      "aurotrone-aurohub-parent-authorization-v2-11-2-22-1",
-      "aurotrone-aurohub-transactions-21-3",
+      "max-release-children-10-2",
+      "max-aurohub-parent-authorization-v2-10-1-20-1",
+      "max-aurohub-parent-authorization-v2-11-2-22-1",
+      "max-aurohub-transactions-21-3",
     ];
     expect(discover([...unrelated, receiptName])).toMatchObject({
       authorizedChildRunId: "21",
@@ -204,13 +204,13 @@ describe("AuroHub parent publication authorization", () => {
       authorizedChildRunAttempt: "3",
     });
     expect(() => discover(unrelated)).toThrow(
-      /has no aurotrone-aurohub-parent-authorization-v2-10-2-\* receipt; pass recovered_aurohub_run_id and recovered_aurohub_run_attempt/u,
+      /has no max-aurohub-parent-authorization-v2-10-2-\* receipt; pass recovered_aurohub_run_id and recovered_aurohub_run_attempt/u,
     );
-    const rival = "aurotrone-aurohub-parent-authorization-v2-10-2-25-1";
+    const rival = "max-aurohub-parent-authorization-v2-10-2-25-1";
     expect(() => discover([receiptName, rival])).toThrow(
       new RegExp(`ambiguous receipts \\(${receiptName}, ${rival}\\)`, "u"),
     );
-    expect(() => discover(["aurotrone-aurohub-parent-authorization-v2-10-2-021-3"])).toThrow(
+    expect(() => discover(["max-aurohub-parent-authorization-v2-10-2-021-3"])).toThrow(
       /Malformed parent authorization receipt name/u,
     );
     expect(() => discover([receiptName], 2)).toThrow(
@@ -247,7 +247,7 @@ describe("AuroHub parent publication authorization", () => {
     const upload = approval.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
     expect(upload?.if).toBe(directRecovery);
     const artifactName =
-      "aurotrone-aurohub-recovery-approval-${{ github.run_id }}-${{ github.run_attempt }}";
+      "max-aurohub-recovery-approval-${{ github.run_id }}-${{ github.run_attempt }}";
     expect(upload?.with).toMatchObject({
       name: artifactName,
       "if-no-files-found": "error",
@@ -294,7 +294,7 @@ describe("AuroHub parent publication authorization", () => {
   it("rejects package selection and inventory substitutions", () => {
     const { sealed, receipt, validate } = authorization();
     for (const patch of [
-      { name: "@aurotrone/other" },
+      { name: "@max/other" },
       { version: "2026.8.3" },
       { inventoryDigest: "e".repeat(64) },
     ]) {

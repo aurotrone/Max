@@ -5,10 +5,10 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as snapshotSource from "../../infra/sqlite-snapshot-source.js";
 import type { loadInstalledPluginIndexInstallRecords } from "../../plugins/installed-plugin-index-record-reader.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import type { gatherDaemonStatus } from "./status.gather.js";
 
 type Status = Awaited<ReturnType<typeof gatherDaemonStatus>>;
@@ -16,7 +16,7 @@ type InstalledRecordReader = typeof loadInstalledPluginIndexInstallRecords;
 
 function officialPlugin(pluginId: string, resolvedVersion: string) {
   return {
-    [pluginId]: { source: "npm", resolvedName: `@aurotrone/${pluginId}`, resolvedVersion },
+    [pluginId]: { source: "npm", resolvedName: `@max/${pluginId}`, resolvedVersion },
   };
 }
 
@@ -31,7 +31,7 @@ export function registerStatusInstallRecordReadTests(opts: {
     const actual = await vi.importActual<{
       loadInstalledPluginIndexInstallRecords: InstalledRecordReader;
     }>("../../plugins/installed-plugin-index-record-reader.js");
-    onTestFinished(() => closeAurotroneStateDatabaseAsync());
+    onTestFinished(() => closeMaxStateDatabaseAsync());
     using copy = vi
       .spyOn(snapshotSource, "prepareSqliteReadOnlyLocationAwaited")
       .mockRejectedValue(Object.assign(new Error("snapshot disk full"), { code: "ENOSPC" }));
@@ -42,12 +42,12 @@ export function registerStatusInstallRecordReadTests(opts: {
       server: { version: "2026.5.4", connId: "c1" },
     });
     await opts.withStateConfig(async () => {
-      const databasePath = resolveAurotroneStateSqlitePath();
+      const databasePath = resolveMaxStateSqlitePath();
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const database = new (requireNodeSqlite().DatabaseSync)(databasePath);
       try {
         database.exec(
-          `${AUROTRONE_STATE_SCHEMA_SQL}; PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`,
+          `${MAX_STATE_SCHEMA_SQL}; PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION}`,
         );
         database.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
           "plugins.installedIndex",
@@ -56,8 +56,8 @@ export function registerStatusInstallRecordReadTests(opts: {
               installRecords: {
                 brave: {
                   source: "npm",
-                  spec: "@aurotrone/brave-plugin@2026.5.3",
-                  resolvedName: "@aurotrone/brave-plugin",
+                  spec: "@max/brave-plugin@2026.5.3",
+                  resolvedName: "@max/brave-plugin",
                   resolvedVersion: "2026.5.3",
                 },
                 ...officialPlugin("whatsapp", "2026.5.4"),
@@ -78,7 +78,7 @@ export function registerStatusInstallRecordReadTests(opts: {
       expect(status.pluginVersionDrift?.drifts[0]?.targetResolution).toBeUndefined();
       const output = opts.captureLogs(status);
       expect(output).toContain("Plugin version drift: 1 active official plugin");
-      expect(output).toContain("aurotrone gateway status --deep");
+      expect(output).toContain("max gateway status --deep");
       expect(output).not.toContain("brave:");
     });
   });

@@ -1,12 +1,12 @@
 ---
-summary: "Run Aurotrone with SGLang (OpenAI-compatible self-hosted server)"
+summary: "Run Max with SGLang (OpenAI-compatible self-hosted server)"
 read_when:
-  - You want to run Aurotrone against a local SGLang server
+  - You want to run Max against a local SGLang server
   - You want OpenAI-compatible /v1 endpoints with your own models
 title: "SGLang"
 ---
 
-SGLang serves open-weight models via an OpenAI-compatible HTTP API. Aurotrone connects to SGLang using the `openai-completions` provider family with auto-discovery of available models.
+SGLang serves open-weight models via an OpenAI-compatible HTTP API. Max connects to SGLang using the `openai-completions` provider family with auto-discovery of available models.
 
 | Property                  | Value                                                        |
 | ------------------------- | ------------------------------------------------------------ |
@@ -20,7 +20,7 @@ SGLang serves open-weight models via an OpenAI-compatible HTTP API. Aurotrone co
 | Streaming usage           | Yes (`supportsStreamingUsage: true`)                         |
 | Pricing                   | Marked external-free (`modelPricing.external: false`)        |
 
-Aurotrone also **auto-discovers** available models from SGLang when you opt in with `SGLANG_API_KEY`. Use `sglang/*` in `agents.defaults.models` to keep discovery dynamic when you also configure a custom SGLang base URL. See [Model discovery (implicit provider)](#model-discovery-implicit-provider) below.
+Max also **auto-discovers** available models from SGLang when you opt in with `SGLANG_API_KEY`. Use `sglang/*` in `agents.defaults.models` to keep discovery dynamic when you also configure a custom SGLang base URL. See [Model discovery (implicit provider)](#model-discovery-implicit-provider) below.
 
 ## Getting started
 
@@ -43,7 +43,7 @@ Aurotrone also **auto-discovers** available models from SGLang when you opt in w
   </Step>
   <Step title="Run onboarding or set a model directly">
     ```bash
-    aurotrone onboard --auth-choice sglang
+    max onboard --auth-choice sglang
     ```
 
     Or configure the model manually:
@@ -64,16 +64,16 @@ Aurotrone also **auto-discovers** available models from SGLang when you opt in w
 ## Model discovery (implicit provider)
 
 When `SGLANG_API_KEY` is set (or an auth profile exists) and you **do not**
-define `models.providers.sglang`, Aurotrone queries:
+define `models.providers.sglang`, Max queries:
 
 - `GET http://127.0.0.1:30000/v1/models`
 
 and converts the returned IDs into model entries.
 
 <Note>
-If you set `models.providers.sglang` explicitly, Aurotrone uses your declared
+If you set `models.providers.sglang` explicitly, Max uses your declared
 models by default. Add `"sglang/*": {}` to `agents.defaults.models` when you
-want Aurotrone to query that configured provider's `/models` endpoint and include
+want Max to query that configured provider's `/models` endpoint and include
 all advertised SGLang models.
 </Note>
 

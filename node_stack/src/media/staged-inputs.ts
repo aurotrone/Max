@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { compileFunction } from "node:vm";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { root as fsRoot, sanitizeUntrustedFileName, type Root } from "../infra/fs-safe.js";
 import type { MediaFact } from "./media-facts.js";
 import { formatExactMediaSize, formatMediaSize } from "./store.shared.js";
@@ -27,7 +27,7 @@ export function formatRemoteStagingUnavailable(
   return `[media unavailable: ${name} (${size}) is larger than the ${limit} limit for files copied to a remote workspace; an operator can raise agents.defaults.mediaMaxMb]`;
 }
 
-const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/aurotrone-staged-";
+const STAGED_INPUT_DIRECTORY_PREFIX = "media/inbound/max-staged-";
 export const STAGED_INPUT_GIT_PATHSPEC = `:(glob)${STAGED_INPUT_DIRECTORY_PREFIX}*/**`;
 export const STAGED_INPUT_GITIGNORE =
   "# Raw task inputs remain private; copy outputs into the project to publish.\n*\n";
@@ -176,7 +176,7 @@ export async function ensureStagedInputDirectory(
   const ignorePath = `${directory}/.gitignore`;
   if (await root.exists(directory)) {
     if ((await root.readText(ignorePath, { maxBytes: 1024 })) !== STAGED_INPUT_GITIGNORE) {
-      throw new Error("Input staging directory is not owned by Aurotrone");
+      throw new Error("Input staging directory is not owned by Max");
     }
     return;
   }

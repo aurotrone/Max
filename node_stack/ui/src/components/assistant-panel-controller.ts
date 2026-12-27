@@ -1,4 +1,4 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { isSettingsTakeover } from "../app-navigation.ts";
 import { isSessionRouteId, type RouteId } from "../app-route-paths.ts";
 import type { AssistantDockOwner } from "../app/assistant-dock.ts";
@@ -282,7 +282,7 @@ export function createAssistantPanel(
   }
 
   function targetStorageKey(): string {
-    return `aurotrone.assistant.panel.target.v1:${targetScope}`;
+    return `max.assistant.panel.target.v1:${targetScope}`;
   }
 
   function persistTarget(): void {
@@ -553,7 +553,7 @@ export function createAssistantPanel(
     homeStarted: () => homeStarted,
     homeTarget,
     available,
-    contentDefined: () => customElements.get("aurotrone-assistant-panel-content") !== undefined,
+    contentDefined: () => customElements.get("max-assistant-panel-content") !== undefined,
     shouldLoadContent: () =>
       (dockLayout.open && (destination !== "home" || homeStarted)) ||
       (props.custodianAvailable && props.minimizeRequestId > handledMinimizeRequestId),

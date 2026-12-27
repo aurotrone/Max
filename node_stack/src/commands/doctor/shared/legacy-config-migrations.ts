@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { coerceConfig } from "../../../config/io.read-helpers.js";
 import type { LegacyConfigMigrationSpec, LegacyConfigRule } from "../../../config/legacy.shared.js";
 import { resolvePluginDoctorManifestRecords } from "../../../plugins/doctor-contract-registry.js";
@@ -32,7 +32,7 @@ export const LEGACY_CONFIG_MIGRATIONS: LegacyConfigMigrationSpec[] = [
         path: ["plugins", "entries", id, "config", "dreaming"],
         requireSourceLiteral: true,
         match: (_, root) => ownsBundledDreamingSettings(root, id),
-        message: `Dreaming was retired. Run "aurotrone doctor --fix" to remove the obsolete ${id} settings.`,
+        message: `Dreaming was retired. Run "max doctor --fix" to remove the obsolete ${id} settings.`,
       },
     ],
     apply(raw, changes, context) {
@@ -55,7 +55,7 @@ export const LEGACY_CONFIG_MIGRATIONS: LegacyConfigMigrationSpec[] = [
         const dateHint =
           override &&
           override !== (userTimezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)
-            ? ' Session import dates now use agents.defaults.userTimezone or the local timezone instead of dreaming.timezone. Preview with "aurotrone memory session-backfill" and include adjacent days in --from and --to if messages near midnight are missing.'
+            ? ' Session import dates now use agents.defaults.userTimezone or the local timezone instead of dreaming.timezone. Preview with "max memory session-backfill" and include adjacent days in --from and --to if messages near midnight are missing.'
             : "";
         delete entry.config.dreaming;
         changes.push(`Removed obsolete plugins.entries.${id}.config.dreaming.${dateHint}`);
@@ -67,7 +67,7 @@ export const LEGACY_CONFIG_MIGRATIONS: LegacyConfigMigrationSpec[] = [
     legacyRules: [
       {
         path: ["plugins", "installs"],
-        message: 'Empty plugins.installs is retired; run "aurotrone doctor --fix" to remove it.',
+        message: 'Empty plugins.installs is retired; run "max doctor --fix" to remove it.',
         match: (value) => isRecord(value) && Object.keys(value).length === 0,
       },
     ],
@@ -91,21 +91,21 @@ const LEGACY_HEARTBEAT_CONFIG_RULES: LegacyConfigRule[] = [
   {
     path: ["agents", "defaults", "heartbeat"],
     message:
-      'Heartbeat configuration retired; run "aurotrone doctor --fix" to preserve it as an editable automation.',
+      'Heartbeat configuration retired; run "max doctor --fix" to preserve it as an editable automation.',
   },
   {
     path: ["agents", "entries"],
     match: (value) =>
       isRecord(value) &&
       Object.values(value).some((entry) => isRecord(entry) && entry.heartbeat !== undefined),
-    message: 'Per-agent heartbeat configuration requires "aurotrone doctor --fix" before startup.',
+    message: 'Per-agent heartbeat configuration requires "max doctor --fix" before startup.',
   },
   {
     path: ["agents", "list"],
     match: (value) =>
       Array.isArray(value) &&
       value.some((entry) => isRecord(entry) && entry.heartbeat !== undefined),
-    message: 'Per-agent heartbeat configuration requires "aurotrone doctor --fix" before startup.',
+    message: 'Per-agent heartbeat configuration requires "max doctor --fix" before startup.',
   },
   {
     path: ["channels"],
@@ -128,7 +128,7 @@ const LEGACY_HEARTBEAT_CONFIG_RULES: LegacyConfigRule[] = [
         );
       }),
     message:
-      'Channel heartbeat visibility requires "aurotrone doctor --fix" before startup; transport heartbeat settings are not retired.',
+      'Channel heartbeat visibility requires "max doctor --fix" before startup; transport heartbeat settings are not retired.',
   },
 ];
 
@@ -138,12 +138,12 @@ export const LEGACY_CONFIG_MIGRATION_RULES: LegacyConfigRule[] = [
   {
     path: [],
     message:
-      'Context budgets use models.providers.<provider>.models[].contextTokens; run "aurotrone doctor --fix" to migrate retired provider and agent keys.',
+      'Context budgets use models.providers.<provider>.models[].contextTokens; run "max doctor --fix" to migrate retired provider and agent keys.',
     match: hasLegacyContextBudgetConfig,
   },
   {
     path: ["plugins", "entries", "github-copilot", "config", "discovery"],
-    message: 'The GitHub Copilot discovery switch was retired; run "aurotrone doctor --fix".',
+    message: 'The GitHub Copilot discovery switch was retired; run "max doctor --fix".',
     match: (_value, root) => removeLegacyCopilotDiscovery(root) !== root,
   },
 ];

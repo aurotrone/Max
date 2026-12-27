@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type { CronJobPolicyContext } from "../service/state.js";
 import { restoreLegacyTimedEnds } from "./legacy-one-shot-receipts.worker.js";
 import { loadedCronStoreFromRows, loadCronRows } from "./row-codec.js";
@@ -15,10 +15,10 @@ import { loadCronRuntimeAuthorities } from "./runtime-authority-store.js";
 import { createCronMutationLogger } from "./runtime-mutation.worker.js";
 
 export function recoverCronRunsInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunRecoveryInput,
 ): CronRunRecoveryOutcome {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       ensureCronRunReceiptSchema(db);
       const receiptSchema = prepareCronRunReceiptWriteSchema(db);

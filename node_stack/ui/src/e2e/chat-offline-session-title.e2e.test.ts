@@ -14,7 +14,7 @@ import {
 } from "./session-management.test-support.ts";
 
 const suite = createSessionManagementE2eSuite();
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 
 suite.define(() => {
   it.each([false, true])(
@@ -68,7 +68,7 @@ suite.define(() => {
         const names = split ? [name, sibling.label] : [name];
         await expect.poll(() => heading.textContent()).toBe(name);
         await expect.poll(() => headings.allTextContents()).toEqual(names);
-        await expect.poll(() => page.title()).toBe(`${name} — Aurotrone`);
+        await expect.poll(() => page.title()).toBe(`${name} — Max`);
         await page.getByText(transcript, { exact: true }).first().waitFor({ state: "visible" });
         const route = new URL(page.url()).pathname;
         if (captureUiProof) {
@@ -88,7 +88,7 @@ suite.define(() => {
 
         await gateway.setOnline(true);
         await waitForControlUiGatewayReady(page);
-        await expect.poll(() => page.title()).toBe(`${name} — Aurotrone`);
+        await expect.poll(() => page.title()).toBe(`${name} — Max`);
         await expect.poll(() => heading.textContent()).toBe(name);
         expect(new URL(page.url()).pathname).toBe(route);
         expect(await page.getByText(transcript, { exact: true }).first().isVisible()).toBe(true);
@@ -96,7 +96,7 @@ suite.define(() => {
         if (captureUiProof) {
           await page.screenshot({ path: `${suite.artifactDir}/reconnected.png` });
         }
-        expect.soft(offlineTitle).toBe(`${name} — Aurotrone`);
+        expect.soft(offlineTitle).toBe(`${name} — Max`);
         expect.soft(offlineHeadings).toEqual(names);
       });
     },

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-delivery-preparation.js";
 import { prepareSessionMutationFacts } from "../../gateway/session-sharing-preparation.js";
 import { chatRef } from "../../sessions/chat-ref.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import { withSessionActorStorage } from "./session-actor-storage-acquisition.js";
 import type { SessionActorStorageCommand } from "./session-actor-storage-contract.js";
@@ -21,18 +21,18 @@ const memoryIO = await vi.hoisted(
 vi.mock("node:sqlite", memoryIO.sqlite("Incognito collaboration opened SQLite"));
 vi.mock("node:worker_threads", memoryIO.worker("Incognito collaboration allocated a worker"));
 
-const env = { AUROTRONE_STATE_DIR: "/synthetic/incognito-collaboration" };
+const env = { MAX_STATE_DIR: "/synthetic/incognito-collaboration" };
 const cfg = { agents: { entries: { main: {} } } };
 const authority = { assertCurrent() {}, authorize() {} };
 const lifetime = { assertCurrent() {}, assertReadable() {} };
 const location = {
   agentId: "main",
-  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
 });
 afterEach(() => {
   memorySessionActorOwners.closeDatabase(location);

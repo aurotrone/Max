@@ -278,7 +278,7 @@ function ChatHeaderSessionMenuShell(
 }
 
 export const ChatHeaderSessionMenu = defineSolidBridge<HeaderMenuProps, HeaderMenuMethods>(
-  "aurotrone-chat-header-session-menu",
+  "max-chat-header-session-menu",
   ChatHeaderSessionMenuShell,
   {
     methods: {
@@ -329,6 +329,6 @@ export const ChatHeaderSessionMenu = defineSolidBridge<HeaderMenuProps, HeaderMe
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-header-session-menu": SolidBridgeElement<HeaderMenuProps, HeaderMenuMethods>;
+    "max-chat-header-session-menu": SolidBridgeElement<HeaderMenuProps, HeaderMenuMethods>;
   }
 }

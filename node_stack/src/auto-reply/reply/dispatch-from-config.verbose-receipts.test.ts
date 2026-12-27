@@ -3,12 +3,12 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { createShouldEmitVerboseProgress } from "./dispatch-from-config.harness-defaults.js";
 
 it("uses prepared verbose policy and committed receipts without querying", async () => {
-  await withAurotroneTestState({ label: "dispatch-verbose-worker" }, async ({ env }) => {
+  await withMaxTestState({ label: "dispatch-verbose-worker" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const sessionKey = "agent:main:verbose-worker";
     const scope = { agentId: "main", sessionKey, env };
@@ -17,7 +17,7 @@ it("uses prepared verbose policy and committed receipts without querying", async
       updatedAt: 1,
       verboseLevel: "off",
     });
-    const database = openAurotroneAgentDatabase({ agentId: "main", env });
+    const database = openMaxAgentDatabase({ agentId: "main", env });
     let current = true;
     const entry = await readSessionEntryReadOnlyInWorker({
       agentId: "main",

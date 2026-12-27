@@ -24,7 +24,7 @@ export const WORKER_GATEWAY_TOOL_METHODS = {
 const JsonObjectSchema = Type.Record(Type.String(), Type.Unknown());
 const ToolSearchSelectorSchema = Type.Object(
   {
-    source: Type.Optional(Type.Enum(["aurotrone", "mcp", "client"])),
+    source: Type.Optional(Type.Enum(["max", "mcp", "client"])),
     name: Type.Optional(Type.String({ minLength: 1, pattern: "\\S" })),
   },
   { additionalProperties: false, minProperties: 1 },

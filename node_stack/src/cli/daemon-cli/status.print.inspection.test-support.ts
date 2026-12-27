@@ -14,19 +14,19 @@ export function registerServiceInspectionHintTests(params: {
     {
       platform: "linux",
       scope: "user",
-      label: "aurotrone.service",
-      detail: "unit: /home/test/.config/systemd/user/aurotrone.service",
+      label: "max.service",
+      detail: "unit: /home/test/.config/systemd/user/max.service",
       hints: [
-        "systemctl --user status -- aurotrone.service",
-        "systemctl --user cat -- aurotrone.service",
+        "systemctl --user status -- max.service",
+        "systemctl --user cat -- max.service",
       ],
     },
     {
       platform: "win32",
       scope: "system",
-      label: "\\Aurotrone Node",
-      detail: "task: \\Aurotrone Node",
-      hints: ['schtasks /Query /TN "\\Aurotrone Node" /V /FO LIST'],
+      label: "\\Max Node",
+      detail: "task: \\Max Node",
+      hints: ['schtasks /Query /TN "\\Max Node" /V /FO LIST'],
     },
   ] satisfies Array<ExtraGatewayService & { hints: string[] }>)(
     "requires inspection for a detected $scope $platform service",
@@ -64,7 +64,7 @@ export function registerServiceInspectionHintTests(params: {
     const { renderGatewayServiceCleanupHints } =
       await vi.importActual<typeof import("../../daemon/inspect.js")>("../../daemon/inspect.js");
     params.renderHints.mockImplementation(renderGatewayServiceCleanupHints);
-    const label = "\\Aurotrone Gateway Example";
+    const label = "\\Max Gateway Example";
     const status = {
       service: {
         label: "Scheduled Task",
@@ -78,12 +78,12 @@ export function registerServiceInspectionHintTests(params: {
           platform: "win32",
           scope: "system",
           label,
-          detail: "missing recovery launcher: C:\\missing\\aurotrone-gateway-recovery.exe",
+          detail: "missing recovery launcher: C:\\missing\\max-gateway-recovery.exe",
         },
       ],
       extraServiceInspectionErrors: [
         {
-          source: "\\Aurotrone Gateway Unreadable\u001b[0m",
+          source: "\\Max Gateway Unreadable\u001b[0m",
           message: "Gateway recovery launcher could not be inspected.\n",
         },
       ],
@@ -95,7 +95,7 @@ export function registerServiceInspectionHintTests(params: {
     expect(output).not.toContain("/Delete");
     expect(params.errors()).toContain("Gateway service inspection failed:");
     expect(params.errors()).toContain(
-      "- \\Aurotrone Gateway Unreadable: Gateway recovery launcher could not be inspected.\\n",
+      "- \\Max Gateway Unreadable: Gateway recovery launcher could not be inspected.\\n",
     );
     expect(params.errors()).not.toContain("\u001b");
 

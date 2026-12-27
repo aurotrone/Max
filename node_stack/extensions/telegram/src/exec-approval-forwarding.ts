@@ -2,14 +2,14 @@ import {
   buildTypedExecApprovalPendingReplyPayload,
   resolveExecApprovalRequestAllowedDecisions,
   resolveExecApprovalCommandDisplay,
-} from "aurotrone/plugin-sdk/approval-reply-runtime";
-import type { ExecApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeMessageChannel } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/approval-reply-runtime";
+import type { ExecApprovalRequest } from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeMessageChannel } from "max/plugin-sdk/routing";
 import { isTelegramExecApprovalClientEnabled } from "./exec-approvals.js";
 
 export function shouldSuppressTelegramExecApprovalForwardingFallback(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   target: { channel: string; accountId?: string | null };
   request: ExecApprovalRequest;
 }): boolean {

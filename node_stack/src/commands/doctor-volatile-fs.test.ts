@@ -14,24 +14,24 @@ describe("detectLinuxVolatileStateDir", () => {
   const TMPFS_MOUNT_INFO = [
     "22 1 0:21 / / rw,relatime - ext4 /dev/sda1 rw",
     "30 22 0:30 / /tmp rw,nosuid,nodev - tmpfs tmpfs rw",
-    "35 22 0:35 / /home/user/.aurotrone rw - tmpfs tmpfs rw,size=1048576k",
+    "35 22 0:35 / /home/user/.max rw - tmpfs tmpfs rw,size=1048576k",
   ].join("\n");
 
   it("detects tmpfs state directories", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     vi.spyOn(fs, "readFileSync").mockReturnValue(TMPFS_MOUNT_INFO);
     vi.spyOn(boundaryPath, "safeRealpathSync").mockImplementation((targetPath) => targetPath);
-    const result = detectLinuxVolatileStateDir("/home/user/.aurotrone");
+    const result = detectLinuxVolatileStateDir("/home/user/.max");
 
     expect(result).toMatchObject({
-      path: "/home/user/.aurotrone",
-      mountPoint: "/home/user/.aurotrone",
+      path: "/home/user/.max",
+      mountPoint: "/home/user/.max",
       fsType: "tmpfs",
     });
   });
 
   it("detects a missing state directory through an existing symlink", () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-volatile-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "max-doctor-volatile-"));
     try {
       const volatileMount = path.join(root, "volatile");
       const stateLink = path.join(root, "state");
@@ -46,10 +46,10 @@ describe("detectLinuxVolatileStateDir", () => {
           `35 22 0:35 / ${resolvedVolatileMount} rw - tmpfs tmpfs rw`,
         ].join("\n"),
       );
-      const result = detectLinuxVolatileStateDir(path.join(stateLink, "aurotrone"));
+      const result = detectLinuxVolatileStateDir(path.join(stateLink, "max"));
 
       expect(result).toMatchObject({
-        path: path.join(resolvedVolatileMount, "aurotrone"),
+        path: path.join(resolvedVolatileMount, "max"),
         mountPoint: resolvedVolatileMount,
         fsType: "tmpfs",
       });
@@ -61,7 +61,7 @@ describe("detectLinuxVolatileStateDir", () => {
   it("does not inspect mount information on non-Linux platforms", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     const readFile = vi.spyOn(fs, "readFileSync");
-    expect(detectLinuxVolatileStateDir("/home/user/.aurotrone")).toBeNull();
+    expect(detectLinuxVolatileStateDir("/home/user/.max")).toBeNull();
     expect(readFile).not.toHaveBeenCalled();
   });
 
@@ -71,15 +71,15 @@ describe("detectLinuxVolatileStateDir", () => {
       throw new Error("mountinfo unavailable");
     });
     vi.spyOn(boundaryPath, "safeRealpathSync").mockImplementation((targetPath) => targetPath);
-    expect(detectLinuxVolatileStateDir("/home/user/.aurotrone")).toBeNull();
+    expect(detectLinuxVolatileStateDir("/home/user/.max")).toBeNull();
   });
 });
 
 describe("formatLinuxVolatileStateDirWarning", () => {
   it("covers all SQLite state and sidecar files under the volatile state directory", () => {
-    const warning = formatLinuxVolatileStateDirWarning("~/.aurotrone", {
-      path: "/home/user/.aurotrone",
-      mountPoint: "/home/user/.aurotrone",
+    const warning = formatLinuxVolatileStateDirWarning("~/.max", {
+      path: "/home/user/.max",
+      mountPoint: "/home/user/.max",
       fsType: "tmpfs",
     });
 
@@ -88,6 +88,6 @@ describe("formatLinuxVolatileStateDirWarning", () => {
     expect(warning).toContain("SQLite state");
     expect(warning).toContain("WAL/journal sidecars");
     expect(warning).toContain("lost on reboot");
-    expect(warning).toContain("AUROTRONE_STATE_DIR");
+    expect(warning).toContain("MAX_STATE_DIR");
   });
 });

@@ -2,7 +2,7 @@ import {
   asBoolean as readBoolean,
   isRecord,
   normalizeOptionalString as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { QaSeedScenarioWithSource } from "./scenario-catalog.js";
 
 type QaRuntimeToolBucket = (typeof QA_RUNTIME_TOOL_BUCKETS)[number];
@@ -15,33 +15,33 @@ export type QaRuntimeToolCoverageMetadata = ReturnType<typeof readRuntimeToolCov
 
 const QA_RUNTIME_TOOL_BUCKETS = [
   "codex-native-workspace",
-  "aurotrone-dynamic-integration",
+  "max-dynamic-integration",
   "optional-profile-or-plugin",
 ] as const;
 
 const QA_RUNTIME_TOOL_EXPECTED_LAYERS = [
   "codex-native-workspace",
-  "aurotrone-dynamic",
+  "max-dynamic",
   "profile-or-plugin",
 ] as const;
 
 const QA_RUNTIME_CAPABILITY_LAYERS = [
   "codex-native-workspace",
-  "aurotrone-dynamic-direct",
-  "aurotrone-dynamic-searchable",
+  "max-dynamic-direct",
+  "max-dynamic-searchable",
   "optional-profile-or-plugin",
   "structural-text",
 ] as const;
 
 const DEFAULT_LAYER_BY_BUCKET: Record<QaRuntimeToolBucket, QaRuntimeToolExpectedLayer> = {
   "codex-native-workspace": "codex-native-workspace",
-  "aurotrone-dynamic-integration": "aurotrone-dynamic",
+  "max-dynamic-integration": "max-dynamic",
   "optional-profile-or-plugin": "profile-or-plugin",
 };
 
 const DEFAULT_CAPABILITY_LAYER_BY_BUCKET: Record<QaRuntimeToolBucket, QaRuntimeCapabilityLayer> = {
   "codex-native-workspace": "codex-native-workspace",
-  "aurotrone-dynamic-integration": "aurotrone-dynamic-searchable",
+  "max-dynamic-integration": "max-dynamic-searchable",
   "optional-profile-or-plugin": "optional-profile-or-plugin",
 };
 
@@ -75,7 +75,7 @@ export function readRuntimeToolCoverageMetadata(params: { config?: Record<string
     QA_RUNTIME_TOOL_BUCKETS,
     params.config?.expectedAvailable === false
       ? "optional-profile-or-plugin"
-      : "aurotrone-dynamic-integration",
+      : "max-dynamic-integration",
     "coverage bucket",
   );
   const expectedLayer = readRuntimeToolEnum(
@@ -91,7 +91,7 @@ export function readRuntimeToolCoverageMetadata(params: { config?: Record<string
     "capabilityLayer",
   );
   const explicitSearchableDynamic =
-    readString(toolCoverage?.capabilityLayer) === "aurotrone-dynamic-searchable";
+    readString(toolCoverage?.capabilityLayer) === "max-dynamic-searchable";
   const required =
     readBoolean(toolCoverage?.required) ??
     (bucket !== "optional-profile-or-plugin" && !explicitSearchableDynamic);

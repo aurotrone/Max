@@ -1,14 +1,14 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import {
   isBundledPluginInsideDevSourceRoot,
   resolveBundledPluginSourceRoot,
 } from "./dev-source-root.js";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { loadPluginManifest } from "./manifest.js";
 
@@ -23,7 +23,7 @@ export type BundledPluginSource = {
 };
 
 export function resolveSourceCheckoutBundledPluginIds(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   installRecords: Record<string, PluginInstallRecord>;
   env?: NodeJS.ProcessEnv;
   bundledSources?: ReadonlyMap<string, BundledPluginSource>;
@@ -93,7 +93,7 @@ export function resolveBundledPluginSources(params: {
         candidate: manifest,
         manifest,
       }))
-    : discoverAurotronePlugins({
+    : discoverMaxPlugins({
         workspaceDir: params.workspaceDir,
         env: params.env,
       }).candidates.flatMap((candidate) => {
@@ -173,5 +173,5 @@ export function resolveBundledPluginInstallCommandHint(params: {
   if (!bundledSource?.localPath) {
     return null;
   }
-  return `aurotrone plugins install ${bundledSource.localPath}`;
+  return `max plugins install ${bundledSource.localPath}`;
 }

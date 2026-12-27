@@ -1,6 +1,6 @@
-import { createInboundDebouncer } from "aurotrone/plugin-sdk/channel-inbound-debounce";
+import { createInboundDebouncer } from "max/plugin-sdk/channel-inbound-debounce";
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../runtime-api.js";
+import type { MaxConfig } from "../../runtime-api.js";
 import {
   createMSTeamsMessageHandlerDeps,
   installMSTeamsTestRuntime,
@@ -36,7 +36,7 @@ export function createTurnContext(
 }
 
 export function createMessageHandlerDeps(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: Omit<
     NonNullable<Parameters<typeof installMSTeamsTestRuntime>[0]>,
     "enqueueSystemEvent" | "upsertPairingRequest" | "recordInboundSession" | "resolveTextChunkLimit"

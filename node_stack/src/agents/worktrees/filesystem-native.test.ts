@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative, getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { requirePinnedBun } from "../../../scripts/lib/pinned-bun.mjs";
 import {
@@ -29,10 +29,10 @@ const removalDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "removes owned captures with read-only directories without changing linked live workspaces",
   async () => {
-    const root = removalDirs.make("aurotrone-native-removal-");
+    const root = removalDirs.make("max-native-removal-");
     const capture = path.join(root, "capture");
     const readonly = path.join(capture, "readonly");
-    const ignored = path.join(capture, ".aurotrone", "tmp", "ignored");
+    const ignored = path.join(capture, ".max", "tmp", "ignored");
     const live = path.join(root, "live-workspace");
     for (const directory of [readonly, ignored, live]) {
       await fs.mkdir(directory, { recursive: true });
@@ -78,7 +78,7 @@ it.skipIf(process.platform === "win32")(
         `
     import fs from "node:fs/promises";
     import path from "node:path";
-    import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+    import { configureFsSafeNative } from "@max/fs-safe/config";
     const { cloneRefsTreeInWorker } = await import(${JSON.stringify(modules.copy)});
     const { runWithWorkerStartObserver } = await import(${JSON.stringify(modules.diagnostics)});
     const { drainGlobalSingletonLifecycleState } = await import(${JSON.stringify(modules.lifecycle)});
@@ -127,12 +127,12 @@ describe.skipIf(process.platform !== "darwin")("isolated native worktree operati
   let cleanupWrite: (() => Promise<void>) | undefined;
   const copy = (request = options) => nativeWorktreeFilesystem.copy(source, destination, request);
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-native-");
+    root = tempDirs.make("max-native-");
     source = path.join(root, "source");
     destination = path.join(root, "destination");
     for (const family of ["NATIVE", "PYTHON"]) {
       vi.stubEnv(`FS_SAFE_${family}_MODE`, undefined);
-      vi.stubEnv(`AUROTRONE_FS_SAFE_${family}_MODE`, undefined);
+      vi.stubEnv(`MAX_FS_SAFE_${family}_MODE`, undefined);
     }
     configureFsSafeNative({ mode: "off" });
   });
@@ -252,9 +252,9 @@ describe.skipIf(process.platform !== "darwin")("isolated native worktree operati
 
   it.each([
     "FS_SAFE_NATIVE_MODE",
-    "AUROTRONE_FS_SAFE_NATIVE_MODE",
+    "MAX_FS_SAFE_NATIVE_MODE",
     "FS_SAFE_PYTHON_MODE",
-    "AUROTRONE_FS_SAFE_PYTHON_MODE",
+    "MAX_FS_SAFE_PYTHON_MODE",
   ])("honors explicit %s=off in read and write children", async (name) => {
     vi.stubEnv(name, "off");
     await fs.mkdir(source);

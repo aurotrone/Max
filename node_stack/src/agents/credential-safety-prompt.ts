@@ -18,7 +18,7 @@ export function buildCredentialSafetyPrompt(
     knownAvailability &&
       input.controlToolsAvailable === false &&
       messagingAvailable &&
-      "- Channel/provider/credential setup: terminal `aurotrone channels add <channel>` or `aurotrone configure` masks secrets.",
+      "- Channel/provider/credential setup: terminal `max channels add <channel>` or `max configure` masks secrets.",
   ]
     .filter(Boolean)
     .join("\n");

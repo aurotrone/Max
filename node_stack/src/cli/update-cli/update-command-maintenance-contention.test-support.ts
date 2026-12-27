@@ -10,12 +10,12 @@ import {
 import * as ownerRecord from "../../infra/gateway-state-owner-record.js";
 import { resolveGatewayStateOwnerPath } from "../../infra/gateway-state-owner.js";
 import { DoctorMaintenanceRefusalError } from "../../infra/update-doctor-result.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { updateResult } from "./update-command-maintenance-fixtures.test-support.js";
 import {
   createManagedServiceIdentityFixture,
@@ -45,14 +45,14 @@ export function registerMaintenanceContentionTests(
     "managed npm finalization tolerates child maintenance (expires=%s)",
     async (expires) => {
       const identity = createManagedServiceIdentityFixture(makeHome());
-      const env = { ...process.env, AUROTRONE_STATE_DIR: identity.home };
-      const databasePath = resolveAurotroneStateSqlitePath(env);
-      openAurotroneStateDatabase({ env });
-      closeAurotroneStateDatabaseForTest();
+      const env = { ...process.env, MAX_STATE_DIR: identity.home };
+      const databasePath = resolveMaxStateSqlitePath(env);
+      openMaxStateDatabase({ env });
+      closeMaxStateDatabaseForTest();
       const writeJson = (file: string, data: unknown) =>
         fs.writeFile(path.join(identity.home, file), JSON.stringify(data));
-      await writeJson("aurotrone.json", { gateway: { mode: "local", port: 19301 } });
-      await writeJson("package.json", { name: "aurotrone", version: "2026.10.3" });
+      await writeJson("max.json", { gateway: { mode: "local", port: 19301 } });
+      await writeJson("package.json", { name: "max", version: "2026.10.3" });
       const ownerPath = resolveGatewayStateOwnerPath(databasePath);
       const payload = defaultPayload(databasePath);
       const actualConfig =
@@ -114,7 +114,7 @@ export function registerMaintenanceContentionTests(
           await holding;
           held = true;
         }
-        return withAurotroneStateDatabaseReadSnapshot(
+        return withMaxStateDatabaseReadSnapshot(
           () => actualConfig.readConfigFileSnapshot({ observe: false }),
           { env },
         );

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isRecord } from "../utils.js";
 import { externalCliDiscoveryForProviderAuth } from "./auth-profiles/external-cli-discovery.js";
 import { listProfilesForProvider } from "./auth-profiles/profile-list.js";
@@ -27,7 +27,7 @@ function hasCodexNativeWebSearchTool(tools: unknown): boolean {
 }
 
 export async function hasAvailableCodexAuth(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   authStore?: AuthProfileStore;
 }): Promise<boolean> {
@@ -104,7 +104,7 @@ export function isNativeWebSearchAllowedByToolPolicy(
 }
 
 function buildCodexNativeWebSearchTool(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ): Record<string, unknown> {
   const nativeConfig = resolveCodexNativeWebSearchConfig(config);
   const tool: Record<string, unknown> = {
@@ -134,7 +134,7 @@ function buildCodexNativeWebSearchTool(
 
 export function patchCodexNativeWebSearchPayload(params: {
   payload: unknown;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }) {
   if (!isRecord(params.payload)) {
     return { status: "payload_not_object" as const };

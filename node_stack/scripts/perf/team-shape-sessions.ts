@@ -10,10 +10,10 @@ import { mutatePendingInput } from "../../src/config/sessions/session-pending-in
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
 import { executeSqliteQuerySync } from "../../src/infra/kysely-sync.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-} from "../../src/state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../../src/state/aurotrone-state-db.js";
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+} from "../../src/state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../../src/state/max-state-db.js";
 import { userProfilesDb } from "../../src/state/user-profiles-internal.js";
 import { ensureUserProfilesSchema } from "../../src/state/user-profiles-schema.js";
 
@@ -99,11 +99,11 @@ export async function seedTeamShapeSessions(options: TeamShapeSessionsOptions) {
   if (chatStartupSessions > options.sessions) {
     throw new Error("chatStartupSessions must not exceed sessions");
   }
-  const env = { ...process.env, AUROTRONE_STATE_DIR: options.stateDir };
+  const env = { ...process.env, MAX_STATE_DIR: options.stateDir };
   const agentId = options.agentId ?? "main";
   const databaseOptions = { agentId, env };
   ensureUserProfilesSchema({ env });
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       executeSqliteQuerySync(
         db,
@@ -159,7 +159,7 @@ export async function seedTeamShapeSessions(options: TeamShapeSessionsOptions) {
       ? options.now - 60_000 - options.retainedRuns * TEAM_SHAPE_RUN_SLOT_MS
       : options.now;
   for (let offset = 0; offset < options.sessions; offset += 100) {
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       for (let index = offset; index < Math.min(offset + 100, options.sessions); index++) {
         const sessionId = `team-shape-session-${index}`;
         const startupUuid = `${(index + 1).toString(16).padStart(8, "0")}-1659-4000-8000-000000000001`;
@@ -279,8 +279,8 @@ export async function seedTeamShapeSessions(options: TeamShapeSessionsOptions) {
         writeTransaction: <T>(
           operationLabel: string,
           _owner: string,
-          write: (database: AurotroneAgentDatabase) => T,
-        ) => runAurotroneAgentWriteTransaction(write, databaseOptions, { operationLabel }),
+          write: (database: MaxAgentDatabase) => T,
+        ) => runMaxAgentWriteTransaction(write, databaseOptions, { operationLabel }),
         admit: () => {},
       };
       mutatePendingInput(
@@ -330,7 +330,7 @@ export async function seedTeamShapeSessions(options: TeamShapeSessionsOptions) {
     ];
     let batchBytes = 0;
     const flush = () => {
-      const maintenance = runAurotroneAgentWriteTransaction((database) => {
+      const maintenance = runMaxAgentWriteTransaction((database) => {
         appendTranscriptEventsInTransaction(database, { ...databaseOptions, ...session }, events);
         return database.walMaintenance;
       }, databaseOptions);

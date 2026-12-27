@@ -6,8 +6,8 @@ import {
   observeGatewaySequence,
   type RequestCall,
 } from "./client.test-support.js";
-import { Aurotrone, normalizeGatewayEvent } from "./index.js";
-import type { GatewayEvent, AurotroneEvent, AurotroneTransport, RunResult } from "./types.js";
+import { Max, normalizeGatewayEvent } from "./index.js";
+import type { GatewayEvent, MaxEvent, MaxTransport, RunResult } from "./types.js";
 
 class DelayedConnectTransport extends FakeTransport {
   connectCalls = 0;
@@ -54,7 +54,7 @@ class ClosingEventPumpTransport extends FakeTransport {
   }
 }
 
-class EventsOnlyTransport implements AurotroneTransport {
+class EventsOnlyTransport implements MaxTransport {
   constructor(private readonly eventSource: AsyncIterable<GatewayEvent>) {}
 
   async request<T = unknown>(): Promise<T> {
@@ -90,7 +90,7 @@ function waitForSnapshot(runId: string, fields: Record<string, unknown> = {}) {
   return createClientFixture({ "agent.wait": snapshot }).oc.runs.wait(runId);
 }
 
-describe("Aurotrone SDK", () => {
+describe("Max SDK", () => {
   it("runs an agent through the Gateway agent method", async () => {
     const { transport, oc } = createClientFixture({
       agent: { status: "accepted", runId: "run_123" },
@@ -276,7 +276,7 @@ describe("Aurotrone SDK", () => {
         approvals: "ask",
       }),
     ).rejects.toThrow(
-      "Aurotrone Gateway does not support per-run SDK options yet: workspace, runtime, environment, approvals",
+      "Max Gateway does not support per-run SDK options yet: workspace, runtime, environment, approvals",
     );
   });
 
@@ -449,7 +449,7 @@ describe("Aurotrone SDK", () => {
       status: "unavailable",
     });
     await expect(oc.environments.delete("worker_123")).rejects.toThrow(
-      "oc.environments.delete is not supported by the current Aurotrone Gateway yet",
+      "oc.environments.delete is not supported by the current Max Gateway yet",
     );
     expect(transport.calls).toEqual([
       { method: "environments.list", params: {}, options: undefined },
@@ -507,19 +507,19 @@ describe("Aurotrone SDK", () => {
     const transport = new DelayedConnectTransport({
       "agents.list": { agents: [] },
     });
-    const oc = new Aurotrone({ transport });
+    const oc = new Max({ transport });
 
     const connect = oc.connect();
     const close = oc.close();
     transport.finishConnect();
 
-    await expect(connect).rejects.toThrow("Aurotrone SDK client is closed");
+    await expect(connect).rejects.toThrow("Max SDK client is closed");
     await close;
-    await expect(oc.agents.list()).rejects.toThrow("Aurotrone SDK client is closed");
+    await expect(oc.agents.list()).rejects.toThrow("Max SDK client is closed");
     await expect(oc.events()[Symbol.asyncIterator]().next()).rejects.toThrow(
-      "Aurotrone SDK client is closed",
+      "Max SDK client is closed",
     );
-    expect(() => oc.rawEvents()).toThrow("Aurotrone SDK client is closed");
+    expect(() => oc.rawEvents()).toThrow("Max SDK client is closed");
     expect(transport.connectCalls).toBe(1);
     expect(transport.calls).toEqual([]);
   });
@@ -547,13 +547,13 @@ describe("Aurotrone SDK", () => {
     const transport = new ClosingEventPumpTransport({
       "agents.list": { agents: [] },
     });
-    const oc = new Aurotrone({ transport });
+    const oc = new Max({ transport });
     let closePromise: Promise<void> | undefined;
     transport.onFirstEventPoll = () => {
       closePromise = oc.close();
     };
 
-    await expect(oc.agents.list()).rejects.toThrow("Aurotrone SDK client is closed");
+    await expect(oc.agents.list()).rejects.toThrow("Max SDK client is closed");
     await closePromise;
     expect(transport.calls).toEqual([]);
   });
@@ -594,9 +594,9 @@ describe("Aurotrone SDK", () => {
         };
       },
     });
-    const oc = new Aurotrone({ transport });
+    const oc = new Max({ transport });
     const iterator = oc.events()[Symbol.asyncIterator]();
-    let futureIterator: AsyncIterator<AurotroneEvent> | undefined;
+    let futureIterator: AsyncIterator<MaxEvent> | undefined;
 
     try {
       await expect(iterator.next()).rejects.toThrow("synthetic transport event failure");
@@ -626,9 +626,9 @@ describe("Aurotrone SDK", () => {
           }
         },
       });
-      const oc = new Aurotrone({ transport });
+      const oc = new Max({ transport });
       const run = await oc.runs.get("run_pump_failure");
-      let iterator: AsyncIterator<AurotroneEvent> | undefined;
+      let iterator: AsyncIterator<MaxEvent> | undefined;
 
       try {
         for (let consumer = 0; consumer < 2; consumer += 1) {
@@ -698,7 +698,7 @@ describe("Aurotrone SDK", () => {
 
   it("does not resurrect an evicted run when it becomes active again", async () => {
     const { transport, oc } = createClientFixture();
-    let iterator: AsyncIterator<AurotroneEvent> | undefined;
+    let iterator: AsyncIterator<MaxEvent> | undefined;
 
     try {
       await oc.connect();
@@ -792,7 +792,7 @@ describe("Aurotrone SDK", () => {
   it("normalizes Gateway agent stream events into SDK events", () => {
     const ts = 1_777_000_000_000;
     const check = (
-      type: AurotroneEvent["type"],
+      type: MaxEvent["type"],
       seq: number,
       data: Record<string, unknown>,
       stream = "lifecycle",

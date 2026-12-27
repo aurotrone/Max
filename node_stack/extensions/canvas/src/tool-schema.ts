@@ -2,8 +2,8 @@ import {
   optionalFiniteNumberSchema,
   optionalPositiveIntegerSchema,
   stringEnum,
-} from "aurotrone/plugin-sdk/channel-actions";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/channel-actions";
+import type { AnyAgentTool } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 
 const CanvasToolSchema = Type.Object({

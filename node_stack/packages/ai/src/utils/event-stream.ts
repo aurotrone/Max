@@ -2,4 +2,4 @@ export {
   EventStream,
   AssistantMessageEventStream,
   createAssistantMessageEventStream,
-} from "@aurotrone/llm-core/event-stream";
+} from "@max/llm-core/event-stream";

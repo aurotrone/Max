@@ -95,11 +95,11 @@ export function qualifyDetailsSubagentsWarmState(input: {
   }
   return (async () => {
     await store.flush();
-    if (!(await indexedDB.databases()).some(({ name }) => name === "aurotrone-chat-snapshots")) {
+    if (!(await indexedDB.databases()).some(({ name }) => name === "max-chat-snapshots")) {
       throw new Error("Qualified ordinary child snapshot was not persisted");
     }
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("aurotrone-chat-snapshots");
+      const request = indexedDB.open("max-chat-snapshots");
       request.addEventListener("success", () => resolve(request.result), { once: true });
       request.addEventListener(
         "error",
@@ -165,7 +165,7 @@ export async function persistColdLoadWarmState(input: {
         reject(request.error ?? new Error("Snapshot request failed")),
       );
     });
-  const database = await result(indexedDB.open("aurotrone-chat-snapshots"));
+  const database = await result(indexedDB.open("max-chat-snapshots"));
   try {
     const transaction = database.transaction(["snapshots", "sidebarSnapshots", "snapshotMetadata"]);
     const [snapshots, sidebars, metadata]: [StoredTranscript[], StoredSidebar[], unknown[]] =
@@ -319,10 +319,10 @@ export async function restoreColdLoadWarmState(
           image.thumbnail = new Blob([bytes], { type: thumbnail.mime });
         }
         const databases: Record<string, Record<string, unknown[]>> = {
-          "aurotrone-chat-snapshots": savedRecords,
+          "max-chat-snapshots": savedRecords,
         };
-        if ((await indexedDB.databases()).some(({ name }) => name === "aurotrone-control-ui")) {
-          databases["aurotrone-control-ui"] = { composerDrafts: [] };
+        if ((await indexedDB.databases()).some(({ name }) => name === "max-control-ui")) {
+          databases["max-control-ui"] = { composerDrafts: [] };
         }
         for (const [name, records] of Object.entries(databases)) {
           const database = await new Promise<IDBDatabase>((resolve, reject) => {

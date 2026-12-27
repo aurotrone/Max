@@ -19,9 +19,9 @@ const env = {
   ...process.env,
   CI: "false",
   GITHUB_ACTIONS: "false",
-  AUROTRONE_LINT_TOOL: "oxlint",
-  AUROTRONE_CI_STATIC_EVIDENCE: "0",
-  AUROTRONE_OXLINT_SKIP_PREPARE: "1",
+  MAX_LINT_TOOL: "oxlint",
+  MAX_CI_STATIC_EVIDENCE: "0",
+  MAX_OXLINT_SKIP_PREPARE: "1",
 };
 
 it.for([
@@ -76,11 +76,11 @@ it.for([
         await runOxlint(["--config", config, "scripts/run-oxlint.mts"], {
           ...env,
           CI: ci ? "true" : "false",
-          ...(ci ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
+          ...(ci ? { MAX_BUN_PATH: process.execPath } : {}),
           GITHUB_ACTIONS: "true",
           GITHUB_STEP_SUMMARY: summary,
-          AUROTRONE_CI_STATIC_EVIDENCE: evidence ? "1" : "0",
-          AUROTRONE_CI_STATIC_EVIDENCE_ID: "bounded-report",
+          MAX_CI_STATIC_EVIDENCE: evidence ? "1" : "0",
+          MAX_CI_STATIC_EVIDENCE_ID: "bounded-report",
         }),
       ).toEqual({ status: ci ? 1 : status });
       expect(forwarded.join("")).toBe(chunks.join(""));
@@ -155,9 +155,9 @@ it.each([
       await runOxlint(["--config", config, "scripts/run-oxlint.mts"], {
         ...env,
         CI: "true",
-        AUROTRONE_BUN_PATH: process.execPath,
-        AUROTRONE_CI_STATIC_EVIDENCE: "1",
-        AUROTRONE_CI_STATIC_EVIDENCE_ID: "incomplete:0",
+        MAX_BUN_PATH: process.execPath,
+        MAX_CI_STATIC_EVIDENCE: "1",
+        MAX_CI_STATIC_EVIDENCE_ID: "incomplete:0",
       }),
     ).toEqual({ status: nativeStatus });
     expect(calls).toBe(count);

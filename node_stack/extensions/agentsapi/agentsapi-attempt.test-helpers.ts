@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
+import type { AgentHarnessAttemptParamsV2 } from "max/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "max/plugin-sdk/agent-sessions";
 import {
   createWorkspaceAttachmentPreparer,
   registerAgentWorkspaceAccess,
   type AgentWorkspaceAccess,
-} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+} from "max/plugin-sdk/agent-workspace-runtime";
 import { onTestFinished, vi } from "vitest";
 import { createModel } from "./agentsapi.test-support.js";
 
@@ -51,7 +51,7 @@ export function createAttemptParams({
 export async function createWorkspaceAttachmentFixture(directory: string) {
   const gatewayRoot = path.join(directory, "gateway");
   const remoteRoot = path.join(directory, "executor");
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(directory, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(directory, "state"));
   await fs.mkdir(gatewayRoot);
   await fs.mkdir(remoteRoot);
   const bridge = {

@@ -1,4 +1,4 @@
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+import { sanitizeTerminalText } from "max/plugin-sdk/terminal-safe-text";
 import {
   projectCodexCatalogNativeResponse,
   projectCodexCatalogNativeThread,

@@ -1,6 +1,6 @@
 import { createServer, type RequestListener } from "node:http";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 
 export async function listenChatProvider(handleRequest: RequestListener) {
@@ -21,11 +21,11 @@ export async function listenChatProvider(handleRequest: RequestListener) {
 }
 
 export async function startChatGatewayServer(
-  createInstance: () => Promise<AurotroneTestInstance>,
+  createInstance: () => Promise<MaxTestInstance>,
   providerCleanup: Array<() => unknown>,
-  beforeStart?: (instance: AurotroneTestInstance) => void | Promise<void>,
+  beforeStart?: (instance: MaxTestInstance) => void | Promise<void>,
 ) {
-  let instance: AurotroneTestInstance | undefined;
+  let instance: MaxTestInstance | undefined;
   const close = () => runQaGatewayFixture(async () => instance?.cleanup(), ...providerCleanup);
   try {
     instance = await createInstance();

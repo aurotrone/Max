@@ -66,7 +66,7 @@ export function startBrowserAuthRecovery(
   });
   const modalHost = createIdleImport(() =>
     ensureCustomElementDefined(
-      "aurotrone-modal-dialog",
+      "max-modal-dialog",
       () => import("../components/modal-dialog.tsx"),
     ),
   );
@@ -90,7 +90,7 @@ export function startBrowserAuthRecovery(
       };
       let update: (() => void) | undefined;
       async function signIn() {
-        if (webKitHostWindow()?.webkit?.messageHandlers?.aurotroneGateways) {
+        if (webKitHostWindow()?.webkit?.messageHandlers?.maxGateways) {
           const { nativeGatewaysCapability } = await import("./native-gateways.runtime.ts");
           if (lifetime.signal.aborted || dismissed) {
             return;
@@ -245,7 +245,7 @@ export function startBrowserAuthRecovery(
     if (
       serviceWorker?.controller &&
       event.source === serviceWorker.controller &&
-      event.data?.type === "aurotrone-http-request-failed"
+      event.data?.type === "max-http-request-failed"
     ) {
       void check();
     }

@@ -178,7 +178,7 @@ type Fixture = {
 };
 
 function readPrMetadata(fixture: Fixture = {}, command = "pr_meta_json 42") {
-  const dir = tempDirs.make("aurotrone-pr-metadata-");
+  const dir = tempDirs.make("max-pr-metadata-");
   const script = (file: string, source: string) =>
     writeFileSync(join(dir, file), source, { mode: 0o755 });
   const gh = join(dir, "gh");
@@ -191,7 +191,7 @@ function readPrMetadata(fixture: Fixture = {}, command = "pr_meta_json 42") {
       `const fs = require("node:fs");
 const remove = fs.rmSync;
 fs.rmSync = (path, options) => {
-  if (/aurotrone-pr-gh-(git|input)-/.test(String(path))) {
+  if (/max-pr-gh-(git|input)-/.test(String(path))) {
     const error = new Error("Synthetic adapter cleanup failure");
     error.code = "EACCES";
     throw error;
@@ -377,16 +377,16 @@ if (endpoint === "user") {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT: undefined,
-        AUROTRONE_PR_LOCK_NOTIFY_FD: undefined,
+        MAX_PR_GITHUB_SNAPSHOT_ROOT: undefined,
+        MAX_PR_LOCK_NOTIFY_FD: undefined,
         FAKE_GH_FIXTURE: JSON.stringify(fixture),
         PR_GH_WRITER_LOGIN: "untrusted-inherited-login",
         PR_GH_WRITER_CONTEXT: "untrusted-inherited-context",
         FAKE_GH_NOTIFY: join(dir, "notify"),
         GH_REPO: fixture.ghRepo ?? "base-owner/base-repo",
         GH_HOST: undefined,
-        ...(fixture.probeGit ? { AUROTRONE_PR_GIT: selectedGit } : {}),
-        AUROTRONE_GH_BIN: fixture.protectedGh ? selectedGh : "",
+        ...(fixture.probeGit ? { MAX_PR_GIT: selectedGit } : {}),
+        MAX_GH_BIN: fixture.protectedGh ? selectedGh : "",
         ...(fixture.protectedGh ? { GH_TOKEN: "synthetic-writer-token" } : {}),
         ...(fixture.cleanupFailure
           ? {
@@ -445,7 +445,7 @@ it.each(["inherited", "buffer", "string", "empty", "ignored"] as const)(
       source === "string" || source === "empty"
         ? JSON.stringify(expected.toString())
         : `Buffer.from("${expected.toString("base64")}", "base64")`;
-    const stdinPath = join(tempDirs.make("aurotrone-pr-input-"), "stdin");
+    const stdinPath = join(tempDirs.make("max-pr-input-"), "stdin");
     writeFileSync(stdinPath, payload);
     const inputArgs = source === "string" ? '"--input=-"' : '"--input", "-"';
     const command =
@@ -865,7 +865,7 @@ it("preserves pending checks without false quota errors", () => {
 it("forwards FD3 through the API and quota probe", () => {
   const result = readPrMetadata(
     { notify: true, failure: "quota" },
-    'exec 3>"$FAKE_GH_NOTIFY"; export AUROTRONE_PR_LOCK_NOTIFY_FD=3; pr_gh api repos/base-owner/base-repo/pulls/42',
+    'exec 3>"$FAKE_GH_NOTIFY"; export MAX_PR_LOCK_NOTIFY_FD=3; pr_gh api repos/base-owner/base-repo/pulls/42',
   );
   expectResult(result, 75, { notifications: `${pullEndpoint}\nrate_limit\n` });
   expect(result.stderr).toContain("resource=core");
@@ -1087,7 +1087,7 @@ it.each([
   "changed response parser",
   "changed Git invocation",
 ])("rejects %s snapshot code", (kind) => {
-  const root = tempDirs.make("aurotrone-pr-gh-snapshot-");
+  const root = tempDirs.make("max-pr-gh-snapshot-");
   for (const file of [
     "pr-lib/github.sh",
     "pr-lib/github.mjs",
@@ -1124,7 +1124,7 @@ it.each([
     ["-c", 'source "$1"', "snapshot-test", join(process.cwd(), "scripts/pr-lib/github.sh")],
     {
       encoding: "utf8",
-      env: { ...process.env, AUROTRONE_PR_GITHUB_SNAPSHOT_ROOT: root },
+      env: { ...process.env, MAX_PR_GITHUB_SNAPSHOT_ROOT: root },
     },
   );
   expect(result.status).toBe(1);

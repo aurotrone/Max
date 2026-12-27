@@ -21,7 +21,7 @@ export async function scanStatus(
         env: process.env,
         commandName: "status",
         opts,
-        showSecrets: process.env.AUROTRONE_SHOW_SECRETS?.trim() !== "0",
+        showSecrets: process.env.MAX_SHOW_SECRETS?.trim() !== "0",
         includeLiveChannelStatus: isDetailedScan,
         includeChannelSetupRuntimeFallback: isDetailedScan,
         fetchGitUpdate: isDetailedScan,

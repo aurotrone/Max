@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { expectDefined } from "@max/normalization-core";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveChannelDmAllowFrom } from "../../../channels/plugins/dm-access.js";
 import { normalizeAnyChannelId } from "../../../channels/registry.js";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../../../config/bundled-channel-config-metadata.generated.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { getDoctorChannelCapabilities } from "../channel-capabilities.js";
 
 const PSEUDO_CHANNEL_KEYS = new Set(["defaults", "modelByChannel", "tools"]);
@@ -116,8 +116,8 @@ function migrateRecord(params: {
   );
 }
 
-export function maybeRepairGroupAllowFromFallback(cfg: AurotroneConfig): {
-  config: AurotroneConfig;
+export function maybeRepairGroupAllowFromFallback(cfg: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } {
   const channels = asNullableRecord(cfg.channels);

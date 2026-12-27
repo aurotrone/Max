@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach } from "vitest";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
 
 export const nodeUpdateMetadata = {
-  name: "aurotrone",
+  name: "max",
   version: "2026.9.18",
   integrity: `sha512-${Buffer.alloc(64, 1).toString("base64")}`,
-  packageAurotrone: {
-    schemaVersions: { state: AUROTRONE_STATE_SCHEMA_VERSION, agent: AUROTRONE_AGENT_SCHEMA_VERSION },
+  packageMax: {
+    schemaVersions: { state: MAX_STATE_SCHEMA_VERSION, agent: MAX_AGENT_SCHEMA_VERSION },
   },
 };
 
@@ -20,11 +20,11 @@ export async function writeNodeUpdateCandidate(
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", version, aurotrone: nodeUpdateMetadata.packageAurotrone }),
+    JSON.stringify({ name: "max", version, max: nodeUpdateMetadata.packageMax }),
   );
   await Promise.all(
     [
-      "aurotrone.mjs",
+      "max.mjs",
       "node-host-launcher.mjs",
       "dist/node-host-launcher-bootstrap.js",
       "dist/entry.js",

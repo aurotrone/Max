@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { positiveSecondsToSafeMilliseconds } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { safeParseJson } from "@max/normalization-core/json-coercion";
+import { positiveSecondsToSafeMilliseconds } from "@max/normalization-core/number-coercion";
+import { isRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import { ignoreMissingPath } from "./errno.js";
 import type { ManagedHandoffRepairFacts } from "./update-managed-service-handoff-database.js";
 import type { ManagedHandoffLease } from "./update-managed-service-handoff-lease-types.js";
@@ -34,7 +34,7 @@ export function canCleanupLegacyManagedHandoff(
   );
 }
 
-export const MANAGED_SERVICE_UPDATE_HANDOFF_TEMP_PREFIX = "aurotrone-update-run-handoff-";
+export const MANAGED_SERVICE_UPDATE_HANDOFF_TEMP_PREFIX = "max-update-run-handoff-";
 
 export async function inspectManagedHandoffRepairFacts(
   previous: ManagedHandoffLease,
@@ -56,15 +56,15 @@ export async function inspectManagedHandoffRepairFacts(
     );
   if (!familyExited && !ownersExited && Date.now() - previous.updatedAt < grace) {
     throw new Error(
-      `Handoff was last recorded at ${new Date(previous.updatedAt).toISOString()}; its recovery grace ends at ${new Date(previous.updatedAt + grace).toISOString()}. Retry aurotrone update repair then.`,
+      `Handoff was last recorded at ${new Date(previous.updatedAt).toISOString()}; its recovery grace ends at ${new Date(previous.updatedAt + grace).toISOString()}. Retry max update repair then.`,
     );
   }
-  const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
+  const { inspectOtherMaxProcesses } = await import("./max-process-census.js");
   const sharedRoots = [...new Set([previous.key, ...(discovered.installationRoots ?? [])])].filter(
-    (key) => !key.includes("/.aurotrone-update-child-"),
+    (key) => !key.includes("/.max-update-child-"),
   );
   for (const runId of facts.runIds) {
-    const census = inspectOtherAurotroneProcesses({
+    const census = inspectOtherMaxProcesses({
       runId,
       artifactPaths: facts.artifactPaths,
       sharedRoots,
@@ -76,7 +76,7 @@ export async function inspectManagedHandoffRepairFacts(
     const pids = [...new Set([...census.matchingPids, ...census.unverifiedPids])];
     if (pids.length || census.error) {
       throw new Error(
-        `Handoff descendants remain alive or unverified${pids.length ? `: PID ${pids.join(", ")}` : ""}. ${census.error || "Stop the named work through its owning terminal or service, verify process-inspection permissions, then run aurotrone update repair."}`,
+        `Handoff descendants remain alive or unverified${pids.length ? `: PID ${pids.join(", ")}` : ""}. ${census.error || "Stop the named work through its owning terminal or service, verify process-inspection permissions, then run max update repair."}`,
       );
     }
   }
@@ -196,7 +196,7 @@ export async function readManagedHandoffRepairFacts(
   }
   const capture = original.origin.updateRecoveryCapture;
   if (capture && !capture.restored && !capture.forwardResolution && !capture.retirement) {
-    throw new Error(`Update ${runId} retains restoration; run aurotrone doctor --fix.`);
+    throw new Error(`Update ${runId} retains restoration; run max doctor --fix.`);
   }
   await assertUpdateRecoveryAdmission({ env });
   if (!capture) {
@@ -229,7 +229,7 @@ export async function readManagedHandoffRepairFacts(
       const recovery = loadUpdateRecovery(runId, { env });
       if (!recovery?.terminal || isUpdateRecoveryPending(recovery)) {
         throw new Error(
-          `Update ${runId} retains an unverified rollback of its installation or configuration. Keep its artifacts, inspect aurotrone update status --json, and complete the recorded restoration before retrying aurotrone update repair.`,
+          `Update ${runId} retains an unverified rollback of its installation or configuration. Keep its artifacts, inspect max update status --json, and complete the recorded restoration before retrying max update repair.`,
         );
       }
     }

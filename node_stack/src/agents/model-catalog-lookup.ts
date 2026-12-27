@@ -1,9 +1,9 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalRecord, isStringArray } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isModelThinkingFormat } from "../config/types.models.js";
 import type { ModelCompatConfig } from "../config/zod-schema.model-compat.js";
 import type { Model } from "../llm/types.js";
@@ -73,10 +73,10 @@ function prepareModelThinkingCapability(params: {
   if (!compat || !provider || !modelId || !agentRuntime) {
     return undefined;
   }
-  const routeSource = params.route ?? (agentRuntime === "aurotrone" ? params.entry : undefined);
+  const routeSource = params.route ?? (agentRuntime === "max" ? params.entry : undefined);
   const api = normalizeOptionalString(routeSource?.api);
   const baseUrl = normalizeOptionalString(routeSource?.baseUrl);
-  if (agentRuntime === "aurotrone" && (!api || !baseUrl)) {
+  if (agentRuntime === "max" && (!api || !baseUrl)) {
     return undefined;
   }
   return {
@@ -141,7 +141,7 @@ export function prepareModelRunCapabilities(
 ) {
   const entry = findModelInCatalog(catalog ?? [], provider, modelId);
   const configuredEntry = findModelInCatalog(configuredCatalog, provider, modelId);
-  const route = agentRuntime === "aurotrone" ? configuredEntry : undefined;
+  const route = agentRuntime === "max" ? configuredEntry : undefined;
   // Visibility can retain a discovered variant even when the provider selects another endpoint.
   // Never attach that variant's thinking controls to the configured transport.
   const thinkingEntry =

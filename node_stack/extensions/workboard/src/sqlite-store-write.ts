@@ -1,10 +1,10 @@
 import type { SQLInputValue } from "node:sqlite";
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardCard } from "@max/workboard-contract";
 import {
   compileSqliteQueryBindings,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import {
   jsonValue,
   type CARD_CHILD_TABLES,

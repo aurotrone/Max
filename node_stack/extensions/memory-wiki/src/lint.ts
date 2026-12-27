@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "aurotrone/plugin-sdk/memory-host-markdown";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/memory-host-markdown";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   assessPageFreshness,
   buildClaimContradictionClusters,
@@ -375,8 +375,8 @@ async function writeLintReport(rootDir: string, issues: MemoryWikiLintIssue[]): 
   const updated = replaceManagedMarkdownBlock({
     original,
     heading: "## Generated",
-    startMarker: "<!-- aurotrone:wiki:lint:start -->",
-    endMarker: "<!-- aurotrone:wiki:lint:end -->",
+    startMarker: "<!-- max:wiki:lint:start -->",
+    endMarker: "<!-- max:wiki:lint:end -->",
     body: buildLintReportBody(issues),
   });
   await replaceFileAtomic({

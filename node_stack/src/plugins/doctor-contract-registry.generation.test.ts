@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
@@ -40,7 +40,7 @@ it("binds replaced Codex declarations and callbacks to their own package generat
     `,
     );
     write(
-      "aurotrone.plugin.json",
+      "max.plugin.json",
       JSON.stringify({
         id: "codex",
         configSchema: {},

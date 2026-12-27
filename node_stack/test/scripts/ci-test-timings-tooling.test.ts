@@ -24,7 +24,7 @@ function toolingLog(
     stripes: [includePatterns],
   }).timingKeys[0]!;
   return [
-    `2026-09-20T01:00:00Z AUROTRONE_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, timing_key, configs, includePatterns }])}`,
+    `2026-09-20T01:00:00Z MAX_NODE_TEST_GROUPS_GZIP_BASE64: ${encodeNodeTestGroups([{ shard_name: shard, timing_key, configs, includePatterns }])}`,
     `2026-09-20T01:00:00Z [shard:${timing_key}] begin`,
     logLine(`✓ tooling ${fileName} > first case ${cost * 500}ms`),
     logLine(`✓ tooling ${fileName} > second case ${cost * 500}ms`),
@@ -59,10 +59,10 @@ function directTargetLog(duration = 40, runtime = "", target = file) {
   const line = (second: number, body: string) =>
     `${new Date(Date.parse("2026-09-20T01:00:00Z") + second * 1000).toISOString()} ${body}`;
   return [
-    line(0, `AUROTRONE_NODE_TEST_TARGETS_JSON: ${JSON.stringify([target])}`),
+    line(0, `MAX_NODE_TEST_TARGETS_JSON: ${JSON.stringify([target])}`),
     line(
       0,
-      `AUROTRONE_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: ${encodeNodeTestGroups([{ target, configs: [configPath], volume: {} }])}`,
+      `MAX_NODE_TEST_TARGET_VOLUMES_GZIP_BASE64: ${encodeNodeTestGroups([{ target, configs: [configPath], volume: {} }])}`,
     ),
     line(0, `[shard:${key}] begin`),
     line(1, `[shard:${key}] [test] starting ${configPath}`),
@@ -171,12 +171,12 @@ it("keeps direct Node and Bun job samples in their existing runtime namespaces",
     {
       kind: "direct" as const,
       labels: ["ubuntu-24.04"],
-      text: `2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: dual-all\n2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME: node\n${directTargetLog(10)}`,
+      text: `2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME_POLICY: dual-all\n2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME: node\n${directTargetLog(10)}`,
     },
     {
       kind: "direct" as const,
       labels: ["ubuntu-24.04"],
-      text: `2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: dual-all\n2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME: bun\n${directTargetLog(20, "bun:")}`,
+      text: `2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME_POLICY: dual-all\n2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME: bun\n${directTargetLog(20, "bun:")}`,
     },
   ];
   const result = refitTestTimings([1, 2].map((id) => Object.assign(run(id), { logs }))).timings;
@@ -195,7 +195,7 @@ it.each([
     .split("\n")
     .slice(2, -1);
   const text = [
-    `2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: ${policy}`,
+    `2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME_POLICY: ${policy}`,
     ...node,
     ...bun,
     '2026-09-20T01:01:41Z [shard:completion] {"version":1,"planned":1,"completed":1,"invocations":2,"failedInvocations":0}',
@@ -213,7 +213,7 @@ it("rejects direct Boat samples with mixed worker ceilings", () => {
       {
         kind: "direct",
         labels: ["boat-xlarge"],
-        text: `2026-09-20T01:00:00Z AUROTRONE_VITEST_MAX_WORKERS: ${workers}\n2026-09-20T01:00:00Z [shard:resources] logicalCpuCount=16 totalMemoryBytes=${31 * 1024 ** 3} requested plans=1 admitted plans=1\n${directTargetLog()}`,
+        text: `2026-09-20T01:00:00Z MAX_VITEST_MAX_WORKERS: ${workers}\n2026-09-20T01:00:00Z [shard:resources] logicalCpuCount=16 totalMemoryBytes=${31 * 1024 ** 3} requested plans=1 admitted plans=1\n${directTargetLog()}`,
       },
     ],
   });
@@ -277,7 +277,7 @@ it("keeps resource-qualified Boat tooling separate and rejects mixed worker ceil
         kind: "tooling",
         labels: ["boat-xlarge"],
         text: [
-          `2026-09-20T01:00:00Z AUROTRONE_VITEST_MAX_WORKERS: ${workers}`,
+          `2026-09-20T01:00:00Z MAX_VITEST_MAX_WORKERS: ${workers}`,
           `2026-09-20T01:00:00Z [shard:resources] logicalCpuCount=16 totalMemoryBytes=${31 * 1024 ** 3} requested plans=1 admitted plans=1`,
           toolingLog(cost),
         ].join("\n"),
@@ -382,7 +382,7 @@ it.each<[string, number | undefined, (text: string) => string]>([
 it("retains native file time and separates multiple runtime processes", () => {
   expect(weights(toolingProcessLog(3))).toEqual({ [file]: 3 });
   const text = [
-    "2026-09-20T01:00:00Z AUROTRONE_CI_TEST_RUNTIME_POLICY: bun-all",
+    "2026-09-20T01:00:00Z MAX_CI_TEST_RUNTIME_POLICY: bun-all",
     toolingProcessLog(),
     toolingProcessLog().replace(/\[shard:/gu, "[shard:bun:"),
   ].join("\n");

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
+import type { FeatureInvocationContext } from "max/plugin-sdk/feature-plugin";
 import {
   assertCallerCurrent,
   canChangeAssignments,
@@ -192,7 +192,7 @@ export function createStoreOperations(stores: Stores) {
               : registry?.pending
                 ? "An assignment change is still being applied."
                 : !writable()
-                  ? "This Aurotrone version can't save Knowledge settings."
+                  ? "This Max version can't save Knowledge settings."
                   : "Changing store assignments requires operator admin access.",
           }),
       issues: [...(failure ? [failure] : []), ...membership.issues].slice(0, 50),
@@ -358,7 +358,7 @@ export function createStoreOperations(stores: Stores) {
     if (!writable()) {
       return {
         outcome: "forbidden",
-        message: "This Aurotrone version can't save Knowledge settings. Nothing was changed.",
+        message: "This Max version can't save Knowledge settings. Nothing was changed.",
       };
     }
     const intent = digest(

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   mergeSessionEntry,
   type SessionAcpMeta,
@@ -12,8 +12,8 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import type {
   AcpSessionMutationCommit,
   AcpSessionMutationDecision,
@@ -22,7 +22,7 @@ import type {
 } from "./session-meta-write.types.js";
 
 export async function prepareAcpSessionMutation(
-  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
+  context: ReturnType<typeof captureMaxStateWorkerContext>,
   input: Omit<AcpSessionMutationPrepareInput, "nonce">,
   mutate: (
     current: SessionAcpMeta | undefined,
@@ -33,7 +33,7 @@ export async function prepareAcpSessionMutation(
 ) {
   const nonce = randomUUID();
   let decision: AcpSessionMutationDecision | undefined;
-  const preparation = await runAurotroneStateWorkerOperation(
+  const preparation = await runMaxStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -98,7 +98,7 @@ export async function prepareAcpSessionMutation(
 }
 
 export async function commitAcpSessionMutation(
-  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
+  context: ReturnType<typeof captureMaxStateWorkerContext>,
   input: AcpSessionMutationCommit,
   assertCurrent: () => void,
   authorize?: (stage: "transaction" | "commit") => void,
@@ -146,7 +146,7 @@ export async function commitAcpSessionMutation(
     }
   };
   try {
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       context,
       async (scope) => {
         try {

@@ -1,17 +1,17 @@
-import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelThreadingToolContext } from "max/plugin-sdk/channel-contract";
 import {
   dispatchInboundDirectDm,
   recordChannelBotPairLoopAndCheckSuppression,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+} from "max/plugin-sdk/channel-inbound";
+import { createChannelPairingController } from "max/plugin-sdk/channel-pairing";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
 import {
   buildChannelConfigSchema,
   buildChannelOutboundSessionRoute,
   type ChannelPlugin,
-} from "aurotrone/plugin-sdk/core";
-import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/core";
+import { createChannelDirectoryAdapter } from "max/plugin-sdk/directory-runtime";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 import { runReefChannelLifecycle } from "./channel-lifecycle.js";
 import {
   ReefChannelConfigSchema,
@@ -200,7 +200,7 @@ export const reefPlugin: ChannelPlugin<ReefAccount, unknown, unknown, 2> = {
         allowFrom,
         policyPath: "Reef local peer trust",
         allowFromPath: "Reef local peer trust",
-        approveHint: "aurotrone pairing approve reef <code>",
+        approveHint: "max pairing approve reef <code>",
         normalizeEntry: (entry: string) => normalizeReefTarget(entry) ?? entry,
       };
     },

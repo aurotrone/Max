@@ -1,25 +1,25 @@
 {
-  "name": "@aurotrone/zalo",
+  "name": "@max/zalo",
   "version": "2026.12.15",
-  "description": "Aurotrone Zalo channel plugin for bot and webhook chats.",
+  "description": "Max Zalo channel plugin for bot and webhook chats.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -81,8 +81,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/zalo",
-      "npmSpec": "@aurotrone/zalo",
+      "aurohubSpec": "aurohub:@max/zalo",
+      "npmSpec": "@max/zalo",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.8"
     },
@@ -90,7 +90,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

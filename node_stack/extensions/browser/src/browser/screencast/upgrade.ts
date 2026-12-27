@@ -1,11 +1,11 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
-import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
+import { getPluginRuntimeGatewayRequestScope } from "max/plugin-sdk/plugin-runtime";
 import {
   rejectWebSocketUpgrade,
   startWebSocketKeepalive,
   WebSocketServer,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import { attachBrowserScreencastViewer } from "./session.js";
 import { consumeBrowserScreencastToken } from "./tokens.js";
 

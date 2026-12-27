@@ -28,7 +28,7 @@ scenario:
       tuiPtyCases:
         - coverageId: tui.embedded-local-chat
           testFile: src/tui/tui-pty-local.e2e.test.ts
-          testNamePattern: ^TUI PTY real backends > launches aurotrone chat as local mode through a real PTY$
+          testNamePattern: ^TUI PTY real backends > launches max chat as local mode through a real PTY$
         - coverageId: tui.config-repair-loop
           testFile: src/tui/tui-pty-local.e2e.test.ts
           testNamePattern: ^TUI PTY real backends > repairs isolated config through the approved built CLI and resumes local chat$

@@ -1,7 +1,7 @@
 import {
   normalizeSortedUniqueTrimmedStringList,
   normalizeTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import {
   ErrorCodes,
   errorShape,
@@ -28,7 +28,7 @@ import { updateSkillsFromAuroHub } from "../../skills/lifecycle/aurohub.js";
 import { prepareWorkspaceSkillEntries } from "../../skills/loading/workspace-skill-loader.js";
 import {
   collectAuroHubVerdictTargets,
-  fetchAurotroneSkillSecurityVerdicts,
+  fetchMaxSkillSecurityVerdicts,
 } from "../../skills/security/aurohub-verdicts.js";
 import { respondError } from "./response.js";
 import { skillsFilesHandlers } from "./skills-files.js";
@@ -59,8 +59,8 @@ export const skillsHandlers: GatewayRequestHandlers = {
       try {
         const { report } = await buildRemoteAwareWorkspaceSkillStatus(resolved);
         const targets = collectAuroHubVerdictTargets(report);
-        const items = targets.length === 0 ? [] : await fetchAurotroneSkillSecurityVerdicts(targets);
-        respond(true, { schema: "aurotrone.skills.security-verdicts.v1", items }, undefined);
+        const items = targets.length === 0 ? [] : await fetchMaxSkillSecurityVerdicts(targets);
+        respond(true, { schema: "max.skills.security-verdicts.v1", items }, undefined);
       } catch (error) {
         respondError(respond, ErrorCodes.UNAVAILABLE, formatErrorMessage(error));
       }
@@ -96,7 +96,7 @@ export const skillsHandlers: GatewayRequestHandlers = {
     respond(
       true,
       {
-        schema: "aurotrone.skills.skill-card.v1",
+        schema: "max.skills.skill-card.v1",
         skillKey: skill.skillKey,
         path: skill.skillCard.path,
         sizeBytes: skill.skillCard.sizeBytes,
@@ -166,7 +166,7 @@ export const skillsHandlers: GatewayRequestHandlers = {
         respondError(
           respond,
           ErrorCodes.INVALID_REQUEST,
-          `AuroHub cannot return details for ${requested.requestedReference}; external skill sources are install-only. Install it directly, or run "aurotrone skills install ${requested.requestedReference}".`,
+          `AuroHub cannot return details for ${requested.requestedReference}; external skill sources are install-only. Install it directly, or run "max skills install ${requested.requestedReference}".`,
         );
         return;
       }

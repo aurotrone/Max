@@ -102,7 +102,7 @@ function resolveSecrets(config: Parameters<typeof createTestConfigSnapshot>[0]) 
 }
 
 function runDirectory(args: string[] | string) {
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   registerDirectoryCli(program);
   return program.parseAsync(["directory", ...(typeof args === "string" ? args.split(" ") : args)], {
     from: "user",
@@ -239,7 +239,7 @@ describe("registerDirectoryCli", () => {
     ["peers", ["peers", "list", "--channel", "slack", "--json"]],
   ])("stops %s when canonical config validation exits", async (_label, args) => {
     mocks.readConfigFileSnapshot.mockResolvedValue({
-      ...createTestConfigSnapshot({}, {}, "/tmp/invalid-aurotrone.json"),
+      ...createTestConfigSnapshot({}, {}, "/tmp/invalid-max.json"),
       valid: false,
       issues: [{ path: "channels.slack", message: "invalid Slack config" }],
     });
@@ -251,7 +251,7 @@ describe("registerDirectoryCli", () => {
     expect(mocks.replaceConfigFile).not.toHaveBeenCalled();
     expect(runtimeState.defaultRuntime.writeJson).not.toHaveBeenCalled();
     expect(runtimeState.defaultRuntime.log).not.toHaveBeenCalled();
-    expect(runtimeState.runtimeErrors[0]).toContain("Aurotrone config is invalid");
+    expect(runtimeState.runtimeErrors[0]).toContain("Max config is invalid");
     expect(runtimeState.defaultRuntime.exit).toHaveBeenCalledWith(1);
   });
 

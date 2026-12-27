@@ -20,7 +20,7 @@ import {
 import { makeAgentAssistantMessage } from "../../src/agents/test-helpers/agent-message-fixtures.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
-process.env.AUROTRONE_RAW_STREAM = "0";
+process.env.MAX_RAW_STREAM = "0";
 
 const { values } = parseArgs({
   allowNegative: true,

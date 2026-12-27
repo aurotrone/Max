@@ -59,7 +59,7 @@ it
         },
       };
       const overrides = new Map([
-        ['/infra/aurotrone-root.fs.runtime.js', 'export const openAuroRootFs = { ...original.openAuroRootFs, readFile: (...args) => globalThis.startupFixture.readPackage(...args) };'],
+        ['/infra/max-root.fs.runtime.js', 'export const openAuroRootFs = { ...original.openAuroRootFs, readFile: (...args) => globalThis.startupFixture.readPackage(...args) };'],
         ['/config/io.runtime.js', 'export const readSourceConfigBestEffort = () => globalThis.startupFixture.readConfig();'],
         ['/process/exec.js', 'export const runUtf8CommandWithTimeout = (...args) => globalThis.startupFixture.command(...args);'],
       ]);
@@ -105,7 +105,7 @@ it
       {
         cwd: root,
         timeout: 10_000,
-        env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root },
+        env: { ...process.env, HOME: root, MAX_STATE_DIR: root },
       },
     );
     expect(result.error, result.stderr).toBeUndefined();

@@ -1,16 +1,16 @@
 import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { sleepWithAbort } from "@max/retry";
 import { createConfigIO } from "../config/io.js";
 import { resolveStateDir } from "../config/paths.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import {
-  compareAurotroneReleaseVersions,
+  compareMaxReleaseVersions,
   compareSemverStrings,
 } from "../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { resolveEffectiveUpdateChannel, type UpdateChannel } from "../infra/update-channels.js";
 import {
   resolveNpmChannelTag,
@@ -60,13 +60,13 @@ export async function pruneNodeRuntimeReleases(
   const versions = new Map(
     names.flatMap((name) => {
       const version = RELEASE_NAME.exec(name)?.[1];
-      return version && compareAurotroneReleaseVersions(version, VERSION) !== null
+      return version && compareMaxReleaseVersions(version, VERSION) !== null
         ? [[name, version] as const]
         : [];
     }),
   );
   const newer = (left: string, right: string) =>
-    (compareAurotroneReleaseVersions(left, right) ?? 0) > 0;
+    (compareMaxReleaseVersions(left, right) ?? 0) > 0;
   const selected = [...inUse].flatMap((name) => versions.get(name ?? "") ?? []);
   const baseline = selected.reduce(
     (max, version) => (newer(version, max) ? version : max),
@@ -75,7 +75,7 @@ export async function pruneNodeRuntimeReleases(
   const retained = new Set(
     [...new Set(versions.values())]
       .filter((version) => !newer(version, baseline))
-      .toSorted((left, right) => compareAurotroneReleaseVersions(right, left) ?? 0)
+      .toSorted((left, right) => compareMaxReleaseVersions(right, left) ?? 0)
       .slice(0, 2),
   );
   const removed: string[] = [];
@@ -124,7 +124,7 @@ export function startNodeHostAutoUpdate(params: {
     const snapshot = await configIO.readConfigFileSnapshot();
     signal.throwIfAborted();
     if (!snapshot.valid) {
-      throw new Error("Node auto-update deferred: fix the invalid Aurotrone configuration first.");
+      throw new Error("Node auto-update deferred: fix the invalid Max configuration first.");
     }
     const channel = resolveEffectiveUpdateChannel({
       configChannel: snapshot.config.update?.channel,
@@ -135,8 +135,8 @@ export function startNodeHostAutoUpdate(params: {
       enabled:
         snapshot.config.nodeHost?.autoUpdate?.enabled !== false &&
         snapshot.config.update?.checkOnStart !== false &&
-        !isTruthyEnvValue(env.AUROTRONE_NO_AUTO_UPDATE) &&
-        !isTruthyEnvValue(env.AUROTRONE_NO_RESPAWN) &&
+        !isTruthyEnvValue(env.MAX_NO_AUTO_UPDATE) &&
+        !isTruthyEnvValue(env.MAX_NO_RESPAWN) &&
         (channel === "stable" || channel === "beta"),
       channel,
     };
@@ -251,7 +251,7 @@ export function startNodeHostAutoUpdate(params: {
     if (!isNodeHostLauncherChild()) {
       return;
     }
-    const root = await resolveAurotronePackageRoot({
+    const root = await resolveMaxPackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
     });

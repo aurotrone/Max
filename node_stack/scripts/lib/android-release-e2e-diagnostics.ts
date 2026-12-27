@@ -241,11 +241,11 @@ export function androidReleaseNativeFacts(text: string) {
     instrumentationFailed: /INSTRUMENTATION_FAILED/u.test(text),
     OKsingle: /OK \(1 test\)/u.test(text),
     phaseReady: {
-      initial: /AUROTRONE_ANDROID_PHASE_READY initial(?:\r?\n|$)/u.test(text),
-      relaunch: /AUROTRONE_ANDROID_PHASE_READY relaunch(?:\r?\n|$)/u.test(text),
-      "phone-restart": /AUROTRONE_ANDROID_PHASE_READY phone-restart(?:\r?\n|$)/u.test(text),
-      "long-reply": /AUROTRONE_ANDROID_PHASE_READY long-reply(?:\r?\n|$)/u.test(text),
-      reader: /AUROTRONE_ANDROID_PHASE_READY reader(?:\r?\n|$)/u.test(text),
+      initial: /MAX_ANDROID_PHASE_READY initial(?:\r?\n|$)/u.test(text),
+      relaunch: /MAX_ANDROID_PHASE_READY relaunch(?:\r?\n|$)/u.test(text),
+      "phone-restart": /MAX_ANDROID_PHASE_READY phone-restart(?:\r?\n|$)/u.test(text),
+      "long-reply": /MAX_ANDROID_PHASE_READY long-reply(?:\r?\n|$)/u.test(text),
+      reader: /MAX_ANDROID_PHASE_READY reader(?:\r?\n|$)/u.test(text),
     },
     class:
       classes.find((name) => new RegExp(`\\.${name}(?=[:\\s]|$)`, "u").test(text)) ?? "unknown",

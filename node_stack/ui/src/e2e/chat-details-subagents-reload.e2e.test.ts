@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import {
@@ -64,7 +64,7 @@ suite.define(() => {
               sessionKey,
               sidebarPrefs: {
                 ...fixture.paneChromeSettings,
-                "aurotrone:sidebar:sessions:show-system": "true",
+                "max:sidebar:sessions:show-system": "true",
               },
               sidebarSessionLayouts: {
                 [sessionKey]: dashboardLayout("side-panel-column", "dashboard", false),
@@ -72,7 +72,7 @@ suite.define(() => {
             },
           },
         );
-        await page.route("**/__aurotrone__/**", (route) => {
+        await page.route("**/__max__/**", (route) => {
           const asset = fixture.assets.get(new URL(route.request().url()).pathname);
           return asset ? route.fulfill(asset) : route.fallback();
         });
@@ -93,7 +93,7 @@ suite.define(() => {
         console.info(`Details proof: ${suite.artifactDir}`);
         expect(await details.getByText("Coding subsession", { exact: true }).count()).toBe(0);
         expect(await details.getByText("Research subsession", { exact: true }).count()).toBe(0);
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         const parent = sidebar.locator(`[data-session-key="${sessionKey}"]`).first();
         const expand = parent.locator("button[aria-expanded]").first();
         if ((await expand.count()) && (await expand.getAttribute("aria-expanded")) === "false") {

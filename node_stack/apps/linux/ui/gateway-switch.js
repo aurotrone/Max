@@ -6,10 +6,10 @@
   const invoke = window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__);
   let token;
   let noticeVersion = 0;
-  window.addEventListener("aurotrone:gateway-notice", () => { noticeVersion += 1; });
+  window.addEventListener("max:gateway-notice", () => { noticeVersion += 1; });
   const queued = [];
   const showError = (error) => {
-    window.dispatchEvent(new CustomEvent("aurotrone:gateway-notice", {
+    window.dispatchEvent(new CustomEvent("max:gateway-notice", {
       detail: { message: `Gateway action failed: ${String(error)}` },
     }));
   };
@@ -24,20 +24,20 @@
       await invoke("gateway_request", { message, token: requestToken });
       // A successful native action may still report a credential-storage warning.
       if (requestToken === token && requestNoticeVersion === noticeVersion) {
-        window.dispatchEvent(new Event("aurotrone:gateway-notice-clear"));
+        window.dispatchEvent(new Event("max:gateway-notice-clear"));
       }
     } catch (error) {
       if (requestToken === token) showError(error);
     }
   };
-  window.__AUROTRONE_NATIVE_GATEWAYS__ = config.snapshot;
-  window.addEventListener("aurotrone:native-gateways-changed", (event) => {
-    window.__AUROTRONE_NATIVE_GATEWAYS__ = event.detail;
+  window.__MAX_NATIVE_GATEWAYS__ = config.snapshot;
+  window.addEventListener("max:native-gateways-changed", (event) => {
+    window.__MAX_NATIVE_GATEWAYS__ = event.detail;
   });
-  window.addEventListener("aurotrone:gateway-ready", (event) => {
+  window.addEventListener("max:gateway-ready", (event) => {
     token = event.detail.token;
-    window.__AUROTRONE_NATIVE_GATEWAYS__ = event.detail.snapshot;
-    window.dispatchEvent(new CustomEvent("aurotrone:native-gateways-changed", {
+    window.__MAX_NATIVE_GATEWAYS__ = event.detail.snapshot;
+    window.dispatchEvent(new CustomEvent("max:native-gateways-changed", {
       detail: event.detail.snapshot,
     }));
     for (const message of queued.splice(0)) void post(message);
@@ -46,8 +46,8 @@
   window.webkit.messageHandlers ??= {};
   const handlers = window.webkit.messageHandlers;
   // Retain WebKit's weakly cached registry so our JavaScript adapter survives GC.
-  Object.defineProperty(window, "__AUROTRONE_GATEWAY_HANDLERS__", { value: handlers, configurable: true });
-  Object.defineProperty(handlers, "aurotroneGateways", {
+  Object.defineProperty(window, "__MAX_GATEWAY_HANDLERS__", { value: handlers, configurable: true });
+  Object.defineProperty(handlers, "maxGateways", {
     value: { postMessage: post }, configurable: true,
   });
 }

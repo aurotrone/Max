@@ -31,7 +31,7 @@ That keeps the same file coverage while making slow live provider failures easie
 
 ### Z.AI credentials
 
-Configure two Actions secrets in `aurotrone/aurotrone` under **Settings → Secrets and variables → Actions**:
+Configure two Actions secrets in `max/Max` under **Settings → Secrets and variables → Actions**:
 
 - `ZAI_API_KEY`: a Standard API key with funded API balance or an applicable usage bundle. General model, gateway, and media checks use this key; `Z_AI_API_KEY` remains its legacy alias.
 - `ZAI_CODING_API_KEY`: a Personal or Team Coding Plan key with an active subscription and available quota. Only `native-live-src-agents-zai-coding` uses this secret, mapped to `ZAI_API_KEY` before live profile hydration.
@@ -44,13 +44,13 @@ Stable/full release validation includes the configless `agent exec --auth-env-on
 
 Gateway-profile shards and shards containing the image-tool provider or OpenAI plugin live tests prepare the `sourcePerformance` build profile before starting Vitest. This supplies executable provider and agent runtime artifacts without building declarations or the Control UI. Provider requests, assertions, and test deadlines remain unchanged; gateway diagnostic environment settings apply only to gateway-profile shards. Cold source-plugin Jiti import cost remains a separate performance follow-up, not live provider latency.
 
-Stable/full release runs explicitly enable OpenAI AgentSession repeated compaction in `native-live-src-agents` with `AUROTRONE_LIVE_OPENAI_COMPACTION=1` and `AUROTRONE_LIVE_OPENAI_COMPACTION_FULL=0`. This uses the bounded 48k context profile and requires multiple compactions plus durable-marker recall. Manual shard runs retain the explicit opt-in; once enabled, a skipped compaction test fails the shard's pass-evidence gate. The separate 922k full-context stress profile remains a manual opt-in.
+Stable/full release runs explicitly enable OpenAI AgentSession repeated compaction in `native-live-src-agents` with `MAX_LIVE_OPENAI_COMPACTION=1` and `MAX_LIVE_OPENAI_COMPACTION_FULL=0`. This uses the bounded 48k context profile and requires multiple compactions plus durable-marker recall. Manual shard runs retain the explicit opt-in; once enabled, a skipped compaction test fails the shard's pass-evidence gate. The separate 922k full-context stress profile remains a manual opt-in.
 
-The native live media shards run in `ghcr.io/aurotrone/aurotrone-live-media-runner:ubuntu-24.04`, built by the `Live Media Runner Image` workflow. That image preinstalls `ffmpeg` and `ffprobe`; media jobs only verify the binaries before setup. Keep Docker-backed live suites on normal Blacksmith runners — container jobs are the wrong place to launch nested Docker tests.
+The native live media shards run in `ghcr.io/max/Max-live-media-runner:ubuntu-24.04`, built by the `Live Media Runner Image` workflow. That image preinstalls `ffmpeg` and `ffprobe`; media jobs only verify the binaries before setup. Keep Docker-backed live suites on normal Blacksmith runners — container jobs are the wrong place to launch nested Docker tests.
 
 Release and scheduled live checks forward `KIE_API_KEY`, `NOVITA_API_KEY`, and `PIXVERSE_API_KEY` to the media workflow and its isolated live profile. Configure those repository secrets to exercise their video plugins; missing credentials do not qualify the selected full-release coverage.
 
-Docker-backed live model/backend shards use a separate shared `ghcr.io/aurotrone/aurotrone-live-test:<sha>-<extensions>` image per selected commit. The live release workflow builds and pushes that image once, then the Docker live model, provider-sharded gateway, CLI backend, ACP bind, and Codex harness shards run with `AUROTRONE_SKIP_DOCKER_BUILD=1`. Gateway Docker shards carry explicit script-level `timeout` caps below the workflow job timeout so a stuck container or cleanup path fails fast instead of consuming the whole release-check budget. If those shards rebuild the full source Docker target independently, the release run is misconfigured and will waste wall clock on duplicate image builds.
+Docker-backed live model/backend shards use a separate shared `ghcr.io/max/Max-live-test:<sha>-<extensions>` image per selected commit. The live release workflow builds and pushes that image once, then the Docker live model, provider-sharded gateway, CLI backend, ACP bind, and Codex harness shards run with `MAX_SKIP_DOCKER_BUILD=1`. Gateway Docker shards carry explicit script-level `timeout` caps below the workflow job timeout so a stuck container or cleanup path fails fast instead of consuming the whole release-check budget. If those shards rebuild the full source Docker target independently, the release run is misconfigured and will waste wall clock on duplicate image builds.
 
 ## Frozen native clients against candidate source
 

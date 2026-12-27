@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { normalizeOptionalAgentRuntimeId } from "../agents/agent-runtime-id.js";
 import { resolveInitialEmbeddedRunModel } from "../agents/embedded-agent-runner/run/runtime-resolution.js";
 import { resolveSessionRuntimeOverrideForProvider } from "../agents/session-runtime-compat.js";
@@ -13,7 +13,7 @@ import { assertSessionEntryPatchAuthority } from "../config/sessions/session-ent
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSessionStoreIdentity } from "../gateway/session-store-key.js";
 import {
   classifySessionKeyShape,
@@ -75,7 +75,7 @@ export function createPluginSessionOwnership(
 ) {
   const { registryParams } = state;
   // SAFETY: Logical session resolution only reads the immutable runtime config snapshot.
-  const currentSessionConfig = () => registryParams.runtime.config.current() as AurotroneConfig;
+  const currentSessionConfig = () => registryParams.runtime.config.current() as MaxConfig;
   const requireHarnessRegistration = (value: unknown, action: string) => {
     const harnessId = normalizeOptionalAgentRuntimeId(value);
     if (!harnessId) {

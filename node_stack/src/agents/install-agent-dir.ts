@@ -2,14 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { resolveRequiredOsHomeDir } from "../infra/home-dir.js";
 import { hasCompletedLegacyAgentDirMigration } from "../infra/state-migrations.agent-dir-receipt.js";
 import { resolveLegacyProfileMigrationExceptions } from "../infra/state-migrations.profile-scope.js";
 import { isUpdateRehearsalReadOnlyPath } from "../infra/update-rehearsal-paths.js";
 import { LEGACY_IMPLICIT_AGENT_ID } from "../routing/session-key.js";
-import { inspectAurotroneAgentDatabaseOwner } from "../state/aurotrone-agent-db-owner-read.js";
+import { inspectMaxAgentDatabaseOwner } from "../state/max-agent-db-owner-read.js";
 import {
   listAgentIds,
   resolveEffectiveAgentDir,
@@ -25,18 +25,18 @@ type InstallAgentDirectory = {
 
 export function resolveInstallAgentDir(
   cfg:
-    | AurotroneConfig
-    | ((env: NodeJS.ProcessEnv) => { config: AurotroneConfig; env: NodeJS.ProcessEnv }),
+    | MaxConfig
+    | ((env: NodeJS.ProcessEnv) => { config: MaxConfig; env: NodeJS.ProcessEnv }),
   deps?: { env?: NodeJS.ProcessEnv; homedir?: () => string; agentDir?: string },
 ) {
   const baseEnv = cloneEnvWithPlatformSemantics(deps?.env ?? process.env);
   const homedir = deps?.homedir ?? os.homedir;
-  let loaded: { config: AurotroneConfig; env: NodeJS.ProcessEnv } | undefined;
+  let loaded: { config: MaxConfig; env: NodeJS.ProcessEnv } | undefined;
   const read = () =>
     (loaded ??= typeof cfg === "function" ? cfg(baseEnv) : { config: cfg, env: baseEnv });
   const overrideDir = () =>
     deps?.agentDir ??
-    ((loaded?.env ?? baseEnv).AUROTRONE_AGENT_DIR?.replace(/^~(?=\/|$)/, () =>
+    ((loaded?.env ?? baseEnv).MAX_AGENT_DIR?.replace(/^~(?=\/|$)/, () =>
       resolveRequiredOsHomeDir(loaded?.env ?? baseEnv, homedir),
     ) ||
       undefined);
@@ -63,12 +63,12 @@ export function resolveInstallAgentDir(
   ): InstallAgentDirectory => {
     let recorded: { owner: string | undefined } | undefined;
     const readOwner = () => {
-      const databasePath = path.join(dir, "aurotrone-agent.sqlite");
+      const databasePath = path.join(dir, "max-agent.sqlite");
       if (fs.existsSync(databasePath)) {
-        const inspection = inspectAurotroneAgentDatabaseOwner(databasePath);
+        const inspection = inspectMaxAgentDatabaseOwner(databasePath);
         if (inspection.status !== "owned") {
           throw new Error(
-            `Cannot read the agent database owner at ${databasePath}. Run aurotrone doctor --fix.`,
+            `Cannot read the agent database owner at ${databasePath}. Run max doctor --fix.`,
           );
         }
         return inspection.agentId;
@@ -135,7 +135,7 @@ export function resolveInstallAgentDir(
       const selected = (directory ??= resolveDirectory());
       if (!selected) {
         throw new Error(
-          "Select an agent owner or set AUROTRONE_AGENT_DIR before resolving the install directory.",
+          "Select an agent owner or set MAX_AGENT_DIR before resolving the install directory.",
         );
       }
       return selected;

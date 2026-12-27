@@ -1,17 +1,17 @@
 import "./side-question.test-support.js";
-import { invokeNativeHookRelay } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import { invokeNativeHookRelay } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
 import {
   createAdmittedHostCapabilityTestFixture,
   createMockPluginRegistry,
   useProviderToolSchemaRuntimeForTest,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { recordThreadSettings, recordCodexTurnForkSettings } from "./client-fork-settings.js";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";

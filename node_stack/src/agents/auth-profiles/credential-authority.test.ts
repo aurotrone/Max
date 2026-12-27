@@ -25,14 +25,14 @@ import { upsertAuthProfile as upsertSdkAuthProfile } from "../../plugin-sdk/prov
 import { runSqliteImmediateTransactionSync } from "../../plugin-sdk/sqlite-runtime.js";
 import * as machineStateWrites from "../../state/config-machine-state-write.js";
 import { machineStateOperations } from "../../state/config-machine-state.worker.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import * as credentialAuthorityOwner from "../../state/user-model-account-authority.js";
 import {
   authProfileCredentialPublication,
@@ -63,10 +63,10 @@ const agentPaths: string[] = [];
 afterEach(() => vi.unstubAllEnvs());
 afterAll(async () => {
   for (const pathname of agentPaths) {
-    await closeAurotroneAgentDatabaseByPathAsync(pathname);
+    await closeMaxAgentDatabaseByPathAsync(pathname);
   }
   for (const pathname of sharedPaths) {
-    await closeAurotroneStateDatabaseByPathAsync(pathname);
+    await closeMaxStateDatabaseByPathAsync(pathname);
   }
   dirs.cleanup();
 });
@@ -153,8 +153,8 @@ function fixture(
   kind: "shared-state" | "agent",
   stateDir = dirs.make("auth-credential-authority-"),
 ) {
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: undefined };
-  const shared = openAurotroneStateDatabase({ env });
+  const env = { ...process.env, MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: undefined };
+  const shared = openMaxStateDatabase({ env });
   sharedPaths.push(shared.path);
   const agentDir = kind === "agent" ? path.join(stateDir, "agents", "fixture", "agent") : undefined;
   const database = runAuthProfileWriteTransaction(
@@ -168,8 +168,8 @@ function fixture(
   if (kind === "agent") {
     agentPaths.push(database.path);
   }
-  const context = captureAurotroneStateWorkerContext({ env, path: shared.path });
-  const physical = kind === "agent" ? readAurotroneAgentDatabaseIdentity(database) : undefined;
+  const context = captureMaxStateWorkerContext({ env, path: shared.path });
+  const physical = kind === "agent" ? readMaxAgentDatabaseIdentity(database) : undefined;
   const identity = physical
     ? `file:${physical.identity}:${physical.birthtime ?? ""}`
     : `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
@@ -190,7 +190,7 @@ function fixture(
   const save = (key: string, supplied = false) =>
     saveSdkAuthProfileStore(store(key), agentDir, saveOptions, supplied ? database : undefined);
   const inSdk = <T>(operation: () => T) =>
-    withEnv({ AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: undefined }, operation);
+    withEnv({ MAX_STATE_DIR: stateDir, MAX_AGENT_DIR: undefined }, operation);
   const sdk = (writer: (typeof sdkWriters)[number], key: string) =>
     inSdk(() => {
       if (writer === "saveAuthProfileStore") {
@@ -225,8 +225,8 @@ function fixture(
 
 function absentAgentFixture() {
   const shared = fixture("shared-state");
-  const agentDir = path.join(shared.env.AUROTRONE_STATE_DIR, "agents", "fixture", "agent");
-  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+  const agentDir = path.join(shared.env.MAX_STATE_DIR, "agents", "fixture", "agent");
+  const databasePath = path.join(agentDir, "max-agent.sqlite");
   agentPaths.push(databasePath);
   const captured = readDatabasePathIdentitySync(databasePath);
   const authority = captureAuthProfileCredentialAuthority(
@@ -451,8 +451,8 @@ it.each(["shared-state", "agent", "absent"] as const)(
 );
 
 function useReaderEnvironment(current: Fixture) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", current.env.AUROTRONE_STATE_DIR);
-  vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
+  vi.stubEnv("MAX_STATE_DIR", current.env.MAX_STATE_DIR);
+  vi.stubEnv("MAX_AGENT_DIR", undefined);
 }
 
 function expectRetainedCustody(databasePath: string, retained = true) {
@@ -534,7 +534,7 @@ describe.each(["shared-state", "agent"] as const)("%s released SDK credential wr
         pid: process.ppid,
         ownerId: "foreign-sdk-fixture",
         createdAt: new Date().toISOString(),
-        configPath: path.join(current.env.AUROTRONE_STATE_DIR, "aurotrone.json"),
+        configPath: path.join(current.env.MAX_STATE_DIR, "max.json"),
         role: "gateway",
         processNamespace: readGatewayLockProcessNamespace(),
       }),
@@ -553,7 +553,7 @@ describe.each(["shared-state", "agent"] as const)("%s released SDK credential wr
     const alias = path.join(dirs.make("auth-credential-alias-"), "state-root");
     fs.symlinkSync(stateDir, alias, process.platform === "win32" ? "junction" : "dir");
     const current = fixture(kind, alias);
-    const rootPath = path.join(alias, "state", "aurotrone.sqlite");
+    const rootPath = path.join(alias, "state", "max.sqlite");
     expect(current.context.stateIntegrity).toBeDefined();
     expect(rootPath).not.toBe(current.context.stateIntegrity?.identity.canonicalPath);
     withWorker(current.context, () => current.sdk(writer, "sdk-alias"));
@@ -590,7 +590,7 @@ describe.each(["shared-state", "agent"] as const)("%s released SDK credential wr
       let observed: AuthProfileCredential | undefined;
       const runOuterTransaction = (operation: () => void) =>
         kind === "shared-state"
-          ? runAurotroneStateWriteTransaction(operation, { env: current.env })
+          ? runMaxStateWriteTransaction(operation, { env: current.env })
           : runSqliteImmediateTransactionSync(current.database.db, operation);
       const save = () =>
         current.inSdk(() =>
@@ -738,8 +738,8 @@ describe("prepared persisted credential readers", () => {
       const isMain = source === "main-agent";
       const shared = fixture(isMain ? "agent" : "shared-state");
       const agentDir =
-        shared.agentDir ?? path.join(shared.env.AUROTRONE_STATE_DIR, "agents", "child", "agent");
-      const localPath = path.join(agentDir, "aurotrone-agent.sqlite");
+        shared.agentDir ?? path.join(shared.env.MAX_STATE_DIR, "agents", "child", "agent");
+      const localPath = path.join(agentDir, "max-agent.sqlite");
       if (isMain) {
         noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" }, shared.env);
       } else {
@@ -771,7 +771,7 @@ describe("prepared persisted credential readers", () => {
         return retained;
       };
       const read = await (scoped
-        ? withAuthProfileStoreAgentDir(agentDir, shared.env.AUROTRONE_STATE_DIR, prepare)
+        ? withAuthProfileStoreAgentDir(agentDir, shared.env.MAX_STATE_DIR, prepare)
         : prepare());
       expect(read?.()).toEqual(
         credential(source === "populated-child" ? "local-original" : "original"),
@@ -822,7 +822,7 @@ describe("prepared persisted credential readers", () => {
         expect(persisted).toBeTypeOf("function");
         expect(persisted?.()).toBeUndefined();
       }
-      await closeAurotroneAgentDatabaseByPathAsync(localPath);
+      await closeMaxAgentDatabaseByPathAsync(localPath);
       expect(() => read?.()).toThrow("authority is unavailable");
     },
   );
@@ -862,7 +862,7 @@ it.each(["commit", "rollback"])(
   "settles machine-state worker credential receipts on the anchor after %s",
   (outcome) => {
     const current = fixture("shared-state");
-    const database = openAurotroneStateDatabase({ env: current.env });
+    const database = openMaxStateDatabase({ env: current.env });
     const db = requireNativeSqliteDatabase(database.db);
     const connection = createSqlPublicationTestConnection(db);
     const next = store("worker-anchored");

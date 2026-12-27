@@ -11,7 +11,7 @@ export function packUpgradeCandidate(
   mkdirSync(join(pkgDir, "dist"), { recursive: true });
   writeFileSync(
     join(pkgDir, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: build.version }),
+    JSON.stringify({ name: "max", version: build.version }),
   );
   writeFileSync(join(pkgDir, "dist/build-info.json"), JSON.stringify(build));
   return packToArchive({ pkgDir, outDir: root, outName });

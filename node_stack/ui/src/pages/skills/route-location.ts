@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import {
   INTERNAL_SKILL_SETTINGS_PATH_PARAM,
   INTERNAL_SKILLS_PATH_PARAM,

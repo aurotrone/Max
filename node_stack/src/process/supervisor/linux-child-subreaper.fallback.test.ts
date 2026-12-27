@@ -34,7 +34,7 @@ const native = vi.hoisted(() => {
     }),
   };
 });
-vi.mock("@aurotrone/proc-safe/reaper", () => ({
+vi.mock("@max/proc-safe/reaper", () => ({
   becomeChildSubreaper: native.becomeChildSubreaper,
   isChildSubreaper: native.isChildSubreaper,
   inspectChildWaitState: native.inspectChildWaitState,
@@ -50,7 +50,7 @@ beforeEach(() => {
   process.execArgv = [];
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("BUN_BE_BUN", undefined);
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", undefined);
+  vi.stubGlobal("__maxStandaloneRootUrl", undefined);
 });
 afterEach(() => {
   process.execArgv = execArgv;

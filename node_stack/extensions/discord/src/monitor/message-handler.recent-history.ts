@@ -1,10 +1,10 @@
 import { Routes, type APIGuildMember, type APIMessage } from "discord-api-types/v10";
-import { formatInboundMediaUnavailableText } from "aurotrone/plugin-sdk/channel-inbound";
-import { isRecentOutboundMessageIdentity } from "aurotrone/plugin-sdk/channel-outbound";
-import type { ContextVisibilityMode } from "aurotrone/plugin-sdk/config-contracts";
-import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
-import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatInboundMediaUnavailableText } from "max/plugin-sdk/channel-inbound";
+import { isRecentOutboundMessageIdentity } from "max/plugin-sdk/channel-outbound";
+import type { ContextVisibilityMode } from "max/plugin-sdk/config-contracts";
+import { parseDateStringTimestampMs } from "max/plugin-sdk/number-runtime";
+import { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import { danger } from "max/plugin-sdk/runtime-env";
 import { getGuildMember, Message, MessageType } from "../internal/discord.js";
 import type { DiscordHistoryEditWindow } from "./history-edits.js";
 import {

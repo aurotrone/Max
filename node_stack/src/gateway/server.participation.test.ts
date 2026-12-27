@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -179,7 +179,7 @@ it("retains exact invitation access through turns, patches, and creator-reviewed
         tlsFingerprint,
         origin,
         edgeAuthHeaders: headers("alice@committed-mention.example.test"),
-        clientName: "aurotrone-control-ui",
+        clientName: "max-control-ui",
         mode: "webchat",
         scopes: ["operator.read", "operator.write"],
         caps: [GATEWAY_CLIENT_CAPS.APPROVALS],

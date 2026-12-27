@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   resolveRuntimeDependencyEntrypointUrl,
   runCommandWithTimeout,
-} from "aurotrone/plugin-sdk/process-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+} from "max/plugin-sdk/process-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
 
 const REQUIRED_MATRIX_PACKAGES = [
   "matrix-js-sdk",
@@ -183,6 +183,6 @@ export async function ensureMatrixSdkInstalled(params?: {
     return;
   }
   throw new Error(
-    `Matrix plugin dependencies are missing: ${missing.join(", ")}. Repair this plugin with \`aurotrone plugins update matrix\` or run \`aurotrone doctor --fix\`.`,
+    `Matrix plugin dependencies are missing: ${missing.join(", ")}. Repair this plugin with \`max plugins update matrix\` or run \`max doctor --fix\`.`,
   );
 }

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import {
   loadChatRequestIdentityKeyAsync,
   loadDeviceIdentityIfPresentAsync,
@@ -17,7 +17,7 @@ import { StartupMaintenanceRequiredError } from "./startup-maintenance-required.
 async function withIdentityWorkerState(
   run: (options: DeviceIdentityStoreOptions & { path: string }, stateDir: string) => Promise<void>,
 ): Promise<void> {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "device-identity-worker",
     layout: "state-only",
     applyEnv: false,
@@ -56,7 +56,7 @@ describe("device identity local worker", () => {
       const fileMode = (await fs.stat(options.path)).mode;
 
       await expect(loadDeviceIdentityIfPresentAsync(options)).rejects.toThrow(
-        "Client credential store is empty; run aurotrone doctor --fix.",
+        "Client credential store is empty; run max doctor --fix.",
       );
       expect(await loadChatRequestIdentityKeyAsync(options)).toBeNull();
 

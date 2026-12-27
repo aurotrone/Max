@@ -1,6 +1,6 @@
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { readVoiceWakeMachineState } from "../state/config-machine-state-async.js";
 
@@ -104,7 +104,7 @@ export async function loadVoiceWakeRoutingConfig(
 ): Promise<VoiceWakeRoutingConfig> {
   const config = await readVoiceWakeMachineState(
     VOICEWAKE_ROUTING_STATE_KEY,
-    baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {},
+    baseDir ? { env: { ...process.env, MAX_STATE_DIR: baseDir } } : {},
   );
   return config ? normalizeVoiceWakeRoutingConfig(config.value) : { ...DEFAULT_ROUTING };
 }

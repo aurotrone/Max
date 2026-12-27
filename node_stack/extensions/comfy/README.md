@@ -1,13 +1,13 @@
-# @aurotrone/comfy-provider
+# @max/comfy-provider
 
 Official ComfyUI image, video, and music generation provider plugin for
-Aurotrone.
+Max.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/comfy-provider
-aurotrone gateway restart
+max plugins install @max/comfy-provider
+max gateway restart
 ```
 
 ## Configure
@@ -17,10 +17,10 @@ Local ComfyUI workflows do not require credentials. Comfy Cloud workflows use
 
 Full workflow, model, and provider configuration:
 
-- https://docs.aurotrone.ai/providers/comfy
+- https://docs.max.ai/providers/comfy
 
 ## Package
 
 - Plugin id: `comfy`
-- Package: `@aurotrone/comfy-provider`
-- Minimum Aurotrone host: `2026.7.2`
+- Package: `@max/comfy-provider`
+- Minimum Max host: `2026.7.2`

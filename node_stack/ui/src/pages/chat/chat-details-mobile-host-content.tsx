@@ -66,7 +66,7 @@ type MobileHostContentProps = {
 export type ChatDetailsMobileHostContent = SolidBridgeElement<MobileHostContentProps>;
 
 export const ChatDetailsMobileHostContent = defineSolidBridge<MobileHostContentProps>(
-  "aurotrone-chat-details-mobile-host-content",
+  "max-chat-details-mobile-host-content",
   (props, nativeHost) => {
     nativeHost.style.display = "contents";
     const Content = (contentProps: Parameters<typeof MobileHostContent>[0]) =>
@@ -629,6 +629,6 @@ function MobileHostContent(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-chat-details-mobile-host-content": ChatDetailsMobileHostContent;
+    "max-chat-details-mobile-host-content": ChatDetailsMobileHostContent;
   }
 }

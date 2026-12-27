@@ -1,5 +1,5 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   REDACTED_FIELD_VALUE,
   SensitiveSnapshotValues,

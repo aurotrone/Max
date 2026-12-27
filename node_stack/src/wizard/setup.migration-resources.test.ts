@@ -15,8 +15,8 @@ function createFixture() {
   fixtures.push(fixture);
   fixture.state.failCleanupOnConnection = 1;
   const stateDir = path.join(fixture.root, "state");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
   const warning = vi.fn<RuntimeEnv["error"]>();
   const params = {
     config: fixture.config,

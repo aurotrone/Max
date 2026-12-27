@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { onTestFinished, vi } from "vitest";
 import * as browserGateway from "../api/gateway.ts";
 import type {

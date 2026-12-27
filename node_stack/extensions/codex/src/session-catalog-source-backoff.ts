@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
 import {
   CodexAppServerRpcError,
   CodexCatalogResponseTooLargeError,
@@ -19,12 +19,12 @@ type SourceState = {
 };
 
 export class CodexCatalogSourceBackoff {
-  private readonly sourcesByConfig = new WeakMap<AurotroneConfig, Map<string, SourceState>>();
+  private readonly sourcesByConfig = new WeakMap<MaxConfig, Map<string, SourceState>>();
 
   constructor(private readonly now: () => number) {}
 
   begin(
-    config: AurotroneConfig,
+    config: MaxConfig,
     agentId: string | undefined,
     sourceHomeId: string | undefined,
     scope?: CodexCatalogListRequest,

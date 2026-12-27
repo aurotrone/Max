@@ -1,10 +1,10 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
-import type { AssistantMessage, UserMessage, Usage } from "aurotrone/plugin-sdk/llm";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
+import type { AssistantMessage, UserMessage, Usage } from "max/plugin-sdk/llm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAICompletionsParams } from "../../packages/ai/src/transports/openai-completions-params.js";
 import { markInboundContextLabel } from "../auto-reply/reply/inbound-context-marker.js";
 import { buildAnthropicReplayPolicyForModel } from "../plugins/provider-replay-helpers.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-aurotrone-assistant.js";
+import { MAX_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-max-assistant.js";
 import {
   loadSanitizeSessionHistoryWithCleanMocks,
   makeMockSessionManager,
@@ -172,7 +172,7 @@ const currentModel = (timestamp: number) =>
 const metadata = [
   markInboundContextLabel("Conversation info:"),
   "```json",
-  '{"chat_id":"channel:123","sender":"Aurotrone"}',
+  '{"chat_id":"channel:123","sender":"Max"}',
   "```",
 ].join("\n");
 
@@ -306,10 +306,10 @@ describe("sanitizeSessionHistory", () => {
         assistant([text("Watching.")], { usage: makeUsage(1, 1, 2) }),
         ...reports.map((report) => ({
           ...assistant([text(report)]),
-          api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-          provider: "aurotrone",
+          api: MAX_TRANSCRIPT_ARTIFACT_API,
+          provider: "max",
           model: "automation-result",
-          aurotroneAutomation: { kind: "cron", jobId: "job-1", runId: "run-1" },
+          maxAutomation: { kind: "cron", jobId: "job-1", runId: "run-1" },
         })),
         user("status?"),
       ],
@@ -329,7 +329,7 @@ describe("sanitizeSessionHistory", () => {
       .join("\n");
     for (const report of reports) {
       expect(userText).toContain(
-        `[Aurotrone background result] You sent the message below to the user in this chat from a separate background run (scheduled job "job-1"). It is a record of what they saw, not a new request.\n\n${report}`,
+        `[Max background result] You sent the message below to the user in this chat from a separate background run (scheduled job "job-1"). It is a record of what they saw, not a new request.\n\n${report}`,
       );
     }
   });
@@ -338,17 +338,17 @@ describe("sanitizeSessionHistory", () => {
     const policy = makeAnthropicReplayPolicy({ dropReasoningFromHistory: false });
     const notice = {
       ...assistant([text("PAUSED_FLEET_JOB was paused.")]),
-      api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-      provider: "aurotrone",
+      api: MAX_TRANSCRIPT_ARTIFACT_API,
+      provider: "max",
       model: "delivery-mirror",
-      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      maxDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     const backgroundResult = {
       ...assistant([text("Nightly report: all green.")]),
-      api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-      provider: "aurotrone",
+      api: MAX_TRANSCRIPT_ARTIFACT_API,
+      provider: "max",
       model: "automation-result",
-      aurotroneAutomation: { kind: "cron", jobId: "job-2", runId: "run-2" },
+      maxAutomation: { kind: "cron", jobId: "job-2", runId: "run-2" },
     };
     const render = async (messages: AgentMessage[]) =>
       (await sanitizeAnthropic(messages, { policy }))
@@ -369,7 +369,7 @@ describe("sanitizeSessionHistory", () => {
     );
     expect(interrupted).not.toContain("Scheduler notice shown to the user");
     expect(interrupted).not.toContain("PAUSED_FLEET_JOB");
-    expect(interrupted).toContain("[Aurotrone background result]");
+    expect(interrupted).toContain("[Max background result]");
     expect(interrupted).toContain("Nightly report: all green.");
   });
 
@@ -471,9 +471,9 @@ describe("sanitizeSessionHistory", () => {
       assistant([toolCall("call_message|fc_message", "message")], { stopReason: "toolUse" }),
       {
         ...textAssistant("visible reply"),
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
-        api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
+        api: MAX_TRANSCRIPT_ARTIFACT_API,
         stopReason: "stop",
       },
       user("continue"),

@@ -1,18 +1,18 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { getPluginRuntimeGatewayRequestScope } from "aurotrone/plugin-sdk/plugin-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { sendJson } from "max/plugin-sdk/http-response-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
+import { getPluginRuntimeGatewayRequestScope } from "max/plugin-sdk/plugin-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { createFixedWindowRateLimiter } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { createFixedWindowRateLimiter } from "max/plugin-sdk/webhook-ingress";
 import {
   readJsonBodyWithLimit,
   requestBodyErrorToText,
-} from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-request-guards";
 import { z } from "zod";
 import { publishNostrProfile, getNostrProfileState } from "./channel.js";
 import { NostrProfileSchema, type NostrProfile } from "./config-schema.js";

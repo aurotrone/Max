@@ -11,7 +11,7 @@ export async function captureCronSchedulerWakeForTest<T>(
   const capture = vi
     .spyOn(BroadcastChannel.prototype, "addEventListener")
     .mockImplementation(function (this: BroadcastChannel, type, listener, options) {
-      if (type === "message" && /^aurotrone\.cron\.[^.]+$/u.test(this.name)) {
+      if (type === "message" && /^max\.cron\.[^.]+$/u.test(this.name)) {
         dispatchWake = () => this.dispatchEvent(new MessageEvent("message"));
         wakeRegistered.resolve();
       }

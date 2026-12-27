@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { prepareCommandOrder } from "../plugin-state/plugin-state-command-lifecycle.js";
@@ -9,10 +9,10 @@ import {
 } from "../plugin-state/plugin-state-publication.js";
 import { preparePluginStateReceiptInput } from "../plugin-state/plugin-state-receipt-input.js";
 import type { PreparedCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { resolveDatabasePath } from "./max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "./max-state-worker-store.js";
 import { publishUserGitHubConnectionCommit } from "./user-github-connection-events.js";
 import {
   afterUserPreferenceOperationSettled,
@@ -34,7 +34,7 @@ import {
   isUserProfileMutationPublication,
   type UserProfileMutationPublication,
 } from "./user-profile-mutation.js";
-import type { AurotroneIdProfileRoleAssignment } from "./user-profile-aurotrone-id.types.js";
+import type { MaxIdProfileRoleAssignment } from "./user-profile-max-id.types.js";
 import type { UserProfileWriteResult } from "./user-profile-writes.worker.js";
 import {
   UserProfileMergeError,
@@ -50,9 +50,9 @@ export type UserProfileRoleChange = {
   previousRole: string | null;
   role: string | null;
 };
-export type { AurotroneIdProfileRoleAssignment } from "./user-profile-aurotrone-id.types.js";
+export type { MaxIdProfileRoleAssignment } from "./user-profile-max-id.types.js";
 
-type ProfileWriteOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
+type ProfileWriteOptions = Pick<MaxStateDatabaseOptions, "path" | "env"> & {
   assertCurrent?: () => void;
 };
 
@@ -76,7 +76,7 @@ async function write<Key extends keyof UserProfileWriteOperations>(
   onCommitted?: (publication: UserProfileMutationPublication) => void,
   coreState?: PreparedCorePluginStateReplacement,
 ): Promise<UserProfileWriteOperations[Key]["output"]> {
-  const context = coreState?.context ?? captureAurotroneStateWorkerContext(options);
+  const context = coreState?.context ?? captureMaxStateWorkerContext(options);
   const assertCurrent = options.assertCurrent;
   let publicationSettled: Promise<void> | undefined;
   let retained: RetainedWorkerTransactionAdmission | undefined;
@@ -107,7 +107,7 @@ async function write<Key extends keyof UserProfileWriteOperations>(
     if (movesPreferences) {
       await waitForUserPreferenceReadPermits(context.admission);
     }
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       (scope) => scope.execute({ type, input }),
       {
@@ -304,7 +304,7 @@ function publishRoleChanges(
 
 export async function setCanonicalUserProfileRolesWithCoreState(
   replacement: PreparedCorePluginStateReplacement,
-  roles: readonly AurotroneIdProfileRoleAssignment[],
+  roles: readonly MaxIdProfileRoleAssignment[],
   options: Pick<ProfileWriteOptions, "assertCurrent"> & {
     onCommitted?: () => void;
     onRoleCommitted?: (change: UserProfileRoleChange) => void;
@@ -312,7 +312,7 @@ export async function setCanonicalUserProfileRolesWithCoreState(
 ): Promise<void> {
   unwrap(
     await write(
-      "userProfiles.setAurotroneIdRolesAndReplaceCoreState",
+      "userProfiles.setMaxIdRolesAndReplaceCoreState",
       { replacement: replacement.input, roles },
       options,
       (publication) => {
@@ -454,20 +454,20 @@ export async function ensureCanonicalUserProfileForTailscaleIdentity(
   return unwrap(await write("userProfiles.ensureTailscale", identity, options));
 }
 
-export async function ensureCanonicalUserProfileForAurotroneIdIdentity(
-  input: UserProfileWriteOperations["userProfiles.ensureAurotroneId"]["input"],
+export async function ensureCanonicalUserProfileForMaxIdIdentity(
+  input: UserProfileWriteOperations["userProfiles.ensureMaxId"]["input"],
   options: ProfileWriteOptions = {},
 ): Promise<UserProfile> {
-  return unwrap(await write("userProfiles.ensureAurotroneId", input, options));
+  return unwrap(await write("userProfiles.ensureMaxId", input, options));
 }
 
-export async function ensureCanonicalAurotroneIdInvitePlaceholder(
-  input: UserProfileWriteOperations["userProfiles.ensureAurotroneIdInvitePlaceholder"]["input"],
+export async function ensureCanonicalMaxIdInvitePlaceholder(
+  input: UserProfileWriteOperations["userProfiles.ensureMaxIdInvitePlaceholder"]["input"],
   options: ProfileWriteOptions & { onCommitted?: (profileId: string) => void } = {},
 ): Promise<UserProfile> {
   const onCommitted = options.onCommitted;
   return unwrap(
-    await write("userProfiles.ensureAurotroneIdInvitePlaceholder", input, options, (publication) => {
+    await write("userProfiles.ensureMaxIdInvitePlaceholder", input, options, (publication) => {
       for (const id of publication.changes.profiles) {
         onCommitted?.(id);
       }
@@ -475,14 +475,14 @@ export async function ensureCanonicalAurotroneIdInvitePlaceholder(
   );
 }
 
-export async function deleteCanonicalAurotroneIdInvitePlaceholders(
-  input: UserProfileWriteOperations["userProfiles.deleteAurotroneIdInvitePlaceholders"]["input"],
+export async function deleteCanonicalMaxIdInvitePlaceholders(
+  input: UserProfileWriteOperations["userProfiles.deleteMaxIdInvitePlaceholders"]["input"],
   options: ProfileWriteOptions & { onCommitted?: (profileId: string) => void } = {},
 ): Promise<string[]> {
   const onCommitted = options.onCommitted;
   return unwrap(
     await write(
-      "userProfiles.deleteAurotroneIdInvitePlaceholders",
+      "userProfiles.deleteMaxIdInvitePlaceholders",
       input,
       options,
       (publication) => {
@@ -494,18 +494,18 @@ export async function deleteCanonicalAurotroneIdInvitePlaceholders(
   );
 }
 
-export async function linkCanonicalAurotroneIdUserProfile(
-  input: UserProfileWriteOperations["userProfiles.linkAurotroneId"]["input"],
+export async function linkCanonicalMaxIdUserProfile(
+  input: UserProfileWriteOperations["userProfiles.linkMaxId"]["input"],
   options: ProfileWriteOptions = {},
 ) {
-  return unwrap(await write("userProfiles.linkAurotroneId", input, options));
+  return unwrap(await write("userProfiles.linkMaxId", input, options));
 }
 
-export async function unlinkCanonicalAurotroneIdUserProfile(
-  input: UserProfileWriteOperations["userProfiles.unlinkAurotroneId"]["input"],
+export async function unlinkCanonicalMaxIdUserProfile(
+  input: UserProfileWriteOperations["userProfiles.unlinkMaxId"]["input"],
   options: ProfileWriteOptions = {},
 ) {
-  return unwrap(await write("userProfiles.unlinkAurotroneId", input, options));
+  return unwrap(await write("userProfiles.unlinkMaxId", input, options));
 }
 
 export async function ensureCanonicalDelegatedUserProfile(

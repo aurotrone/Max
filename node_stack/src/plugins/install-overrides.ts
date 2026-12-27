@@ -1,8 +1,8 @@
 import { parseRegistryNpmSpec } from "../infra/npm-registry-spec.js";
 import { isRecord, resolveUserPath } from "../utils.js";
 
-export const PLUGIN_INSTALL_OVERRIDES_ENV = "AUROTRONE_PLUGIN_INSTALL_OVERRIDES";
-export const ALLOW_PLUGIN_INSTALL_OVERRIDES_ENV = "AUROTRONE_ALLOW_PLUGIN_INSTALL_OVERRIDES";
+export const PLUGIN_INSTALL_OVERRIDES_ENV = "MAX_PLUGIN_INSTALL_OVERRIDES";
+export const ALLOW_PLUGIN_INSTALL_OVERRIDES_ENV = "MAX_ALLOW_PLUGIN_INSTALL_OVERRIDES";
 
 export type PluginInstallOverride =
   | {

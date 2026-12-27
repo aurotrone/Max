@@ -1,9 +1,9 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import { getSafeLocalStorage } from "../local-storage.ts";
 import type { SidebarEmptyGroupsMode } from "./app-sidebar-session-types.ts";
 
-const STORAGE_PREFIX = "aurotrone.control.sidebarEmptyGroups.v1:";
-const LEGACY_STORAGE_KEY = "aurotrone:sidebar:sessions:hide-empty-groups";
+const STORAGE_PREFIX = "max.control.sidebarEmptyGroups.v1:";
+const LEGACY_STORAGE_KEY = "max:sidebar:sessions:hide-empty-groups";
 
 type PreferenceContext = {
   gateway: {

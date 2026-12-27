@@ -1,5 +1,5 @@
-import { resolveNonNegativeIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
+import { resolveNonNegativeIntegerOption } from "max/plugin-sdk/number-runtime";
+import { warnPluginSdkDeprecation } from "max/plugin-sdk/thread-bindings-session-runtime";
 import {
   resolveBindingIdsForTargetSession,
   mutateBindingsForTargetSession,

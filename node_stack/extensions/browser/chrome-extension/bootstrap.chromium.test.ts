@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchJson, withCdpSocket } from "../src/browser/cdp.helpers.js";
@@ -49,7 +49,7 @@ declare const chrome: {
 };
 
 const runE2E =
-  process.env.AUROTRONE_BROWSER_EXTENSION_E2E === "1" &&
+  process.env.MAX_BROWSER_EXTENSION_E2E === "1" &&
   (process.platform === "linux" || process.platform === "darwin");
 const cleanups: Array<() => Promise<void>> = [];
 const STORE_ORIGIN = "chrome-extension://kcdjddhmeafeomebliikmbpblkmkfoig/";
@@ -105,7 +105,7 @@ async function waitForExtensionId(context: BrowserContext, extensionPath: string
       setTimeout(resolve, 100);
     });
   } while (Date.now() < deadline);
-  throw new Error("Chromium did not report the loaded Aurotrone extension");
+  throw new Error("Chromium did not report the loaded Max extension");
 }
 
 async function loadUnpackedExtension(
@@ -129,14 +129,14 @@ async function assertOwnedManifests(
       allowed_origins?: unknown;
       key?: unknown;
     };
-    expect(manifest.name).toBe("ai.aurotrone.browser_bootstrap");
+    expect(manifest.name).toBe("ai.max.browser_bootstrap");
     expect(Object.hasOwn(manifest, "key")).toBe(false);
     expect(manifest.allowed_origins).toEqual(expectedOrigins);
     if (typeof manifest.path !== "string") {
       throw new Error("Native manifest path missing");
     }
     expect(await fs.readFile(manifest.path, "utf8")).toContain(
-      "# Aurotrone native messaging bootstrap v1",
+      "# Max native messaging bootstrap v1",
     );
   }
 }
@@ -178,13 +178,13 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
       diagnostic.flush();
     });
     const root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-extension-e2e-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-extension-e2e-")),
     );
     const existingSessionProfile = "e2e-existing-session";
     cleanups.push(async () => await fs.rm(root, { recursive: true, force: true }));
     const homeDir = path.join(root, "home");
     const stateDir = path.join(root, "custom-state");
-    const configPath = path.join(root, "custom-config", "aurotrone.json");
+    const configPath = path.join(root, "custom-config", "max.json");
     const gatewayPort = await getFreePort();
     const proofUrl = `http://127.0.0.1:${gatewayPort}/browser-owner-proof`;
     let relayPort = await getFreePort();
@@ -214,9 +214,9 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
     });
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_GATEWAY_PORT: String(gatewayPort),
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_GATEWAY_PORT: String(gatewayPort),
       },
       async () => {
         const extensionSource = path.dirname(fileURLToPath(import.meta.url));
@@ -233,9 +233,9 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           env: {
             HOME: homeDir,
             ...chromeRootEnv,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_GATEWAY_PORT: String(gatewayPort),
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
+            MAX_GATEWAY_PORT: String(gatewayPort),
           },
           ...launchFixture,
         };
@@ -245,7 +245,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
             diagnostic.mark("http.request", true);
             res.once("finish", () => diagnostic.mark("http.finish", res.statusCode));
             res.writeHead(200, { "content-type": "text/html" });
-            res.end("<title>Aurotrone selected tab</title><h1>Aurotrone created destination</h1>");
+            res.end("<title>Max selected tab</title><h1>Max created destination</h1>");
             return;
           }
           res.writeHead(426);
@@ -302,7 +302,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
         const relevantManifestPaths = chromeProductRoots(deps)
           .filter((productRoot) => productRoot.userDataDir === userDataDir)
           .map((productRoot) =>
-            path.join(productRoot.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json"),
+            path.join(productRoot.nativeManifestDir, "ai.max.browser_bootstrap.json"),
           );
         const registered = Promise.withResolvers<void>();
         const installPromise = installChromeExtensionBootstrap({
@@ -347,7 +347,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
         const controlled = await context.newPage();
         await controlled.goto(
           `data:text/html,${encodeURIComponent(
-            '<title>Aurotrone E2E</title><style>body{margin:0}#spacer{height:2200px}#target{display:block;width:240px;height:96px;background:#1457d9;color:white;border:0;font:20px sans-serif}</style><div id="spacer"></div><button id="target">Offscreen target</button>',
+            '<title>Max E2E</title><style>body{margin:0}#spacer{height:2200px}#target{display:block;width:240px;height:96px;background:#1457d9;color:white;border:0;font:20px sans-serif}</style><div id="spacer"></div><button id="target">Offscreen target</button>',
           )}`,
         );
 
@@ -388,7 +388,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           throw new Error("Browser E2E state did not contain the extension profile");
         }
         const relayAuthorization = `Basic ${Buffer.from(
-          `aurotrone-internal:${relay.internalToken}`,
+          `max-internal:${relay.internalToken}`,
         ).toString("base64")}`;
         const relayVersionResponse = await fetch(`http://127.0.0.1:${relay.port}/json/version`, {
           headers: { Authorization: relayAuthorization },
@@ -403,7 +403,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           ...extensionProfile,
           driver: "existing-session",
           attachOnly: true,
-          cdpUrl: `http://aurotrone-internal:${encodeURIComponent(relay.internalToken)}@127.0.0.1:${relay.port}`,
+          cdpUrl: `http://max-internal:${encodeURIComponent(relay.internalToken)}@127.0.0.1:${relay.port}`,
           mcpArgs: [
             "--wsEndpoint",
             relayVersion.webSocketDebuggerUrl,
@@ -533,7 +533,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           expect(connectOverCdp).not.toHaveBeenCalled();
           const bindingSession = await relayPlaywrightContext.newCDPSession(relayPage);
           const observerSession = await relayPlaywrightContext.newCDPSession(relayPage);
-          const bindingName = "__aurotroneRelayBindingProof";
+          const bindingName = "__maxRelayBindingProof";
           const bindingPayloads: string[] = [];
           const observerPayloads: string[] = [];
           const collectBinding =
@@ -548,13 +548,13 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
             await observerSession.send("Runtime.enable");
             await bindingSession.send("Runtime.addBinding", { name: bindingName });
             await bindingSession.send("Runtime.evaluate", {
-              expression: "globalThis.__aurotroneRelayBindingProof('before-enable')",
+              expression: "globalThis.__maxRelayBindingProof('before-enable')",
             });
             await expect.poll(() => bindingPayloads).toEqual(["before-enable"]);
             await bindingSession.send("Runtime.enable");
             await bindingSession.send("Runtime.disable");
             await bindingSession.send("Runtime.evaluate", {
-              expression: "globalThis.__aurotroneRelayBindingProof('after-disable')",
+              expression: "globalThis.__maxRelayBindingProof('after-disable')",
             });
             await expect.poll(() => bindingPayloads).toEqual(["before-enable", "after-disable"]);
             expect(observerPayloads).toEqual([]);
@@ -816,7 +816,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
     }) => Promise<void>,
   ) {
     const root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-extension-relay-probe-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-extension-relay-probe-")),
     );
     cleanups.push(async () => await fs.rm(root, { recursive: true, force: true }));
     const stateDir = path.join(root, "state");
@@ -834,7 +834,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
     };
     setRuntimeConfigSnapshot(config, config);
     cleanups.push(async () => clearRuntimeConfigSnapshot());
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       if (topology === "borrowed") {
         const daemon = await runExtensionRelayDaemon({ port: relayPort });
         cleanups.push(async () => {

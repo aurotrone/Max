@@ -1,5 +1,5 @@
 ---
-summary: "CLI reference for `aurotrone secrets` (store, reload, audit, configure, apply)"
+summary: "CLI reference for `max secrets` (store, reload, audit, configure, apply)"
 read_when:
   - Re-resolving secret refs at runtime
   - Managing team-scoped values in the shared secret store
@@ -8,7 +8,7 @@ read_when:
 title: "Secrets CLI"
 ---
 
-# `aurotrone secrets`
+# `max secrets`
 
 Manage SecretRefs and keep the active runtime snapshot healthy.
 
@@ -23,12 +23,12 @@ Manage SecretRefs and keep the active runtime snapshot healthy.
 Recommended operator loop:
 
 ```bash
-aurotrone secrets audit --check
-aurotrone secrets configure --plan-out /tmp/aurotrone-secrets-plan.json
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
-aurotrone secrets audit --check
-aurotrone secrets reload
+max secrets audit --check
+max secrets configure --plan-out /tmp/max-secrets-plan.json
+max secrets apply --from /tmp/max-secrets-plan.json --dry-run
+max secrets apply --from /tmp/max-secrets-plan.json
+max secrets audit --check
+max secrets reload
 ```
 
 If your plan includes `exec` SecretRefs/providers, pass `--allow-exec` on both the dry-run and write `apply` commands. If the closing `audit --check` still reports plaintext findings, update the remaining reported target paths and rerun the audit.
@@ -44,16 +44,16 @@ Related: [Secrets Management](/gateway/secrets) · [1Password plugin](/plugins/o
 
 ## Shared secret store
 
-`aurotrone secrets store` routes writes through the Gateway that owns the local state directory. With the Gateway stopped, it takes exclusive offline ownership until the write and cleanup settle. If the running Gateway is older or cannot be reached, the command refuses without a local fallback; update or stop that Gateway before retrying. The store is Gateway-wide and team-scoped, and `--scope team` is the only accepted value. `--scope me` exits `2` with `Identity scope is not supported yet; use --scope team.`
+`max secrets store` routes writes through the Gateway that owns the local state directory. With the Gateway stopped, it takes exclusive offline ownership until the write and cleanup settle. If the running Gateway is older or cannot be reached, the command refuses without a local fallback; update or stop that Gateway before retrying. The store is Gateway-wide and team-scoped, and `--scope team` is the only accepted value. `--scope me` exits `2` with `Identity scope is not supported yet; use --scope team.`
 
 Entries also arrive from **Settings -> Secrets** in the Control UI, and from the agent's [`secrets` tool](/tools/secrets). That tool asks you to type a credential into a masked prompt. It stores the credential without the value reaching the model.
 
 ```bash
-aurotrone secrets store list
-aurotrone secrets store set <NAME>
-aurotrone secrets store get <NAME>
-aurotrone secrets store rm <NAME>...
-aurotrone secrets store import [--from <file>]
+max secrets store list
+max secrets store set <NAME>
+max secrets store get <NAME>
+max secrets store rm <NAME>...
+max secrets store import [--from <file>]
 ```
 
 Naming and value rules:
@@ -62,7 +62,7 @@ Naming and value rules:
 - Values are limited to 64 KiB (65,536 UTF-8 bytes). An oversized value exits `2` whether it arrives from stdin, `--value`, or `--value-file`.
 - File and stdin inputs must be valid UTF-8. Malformed input exits `2` before changing the store; convert a backup of the input to UTF-8 before retrying.
 - A `secret` entry may not be empty, because an empty credential cannot be diagnosed later. `get` refuses secret kinds, and listings mask them. `env` entries may be empty.
-- Known redaction placeholders such as `__AUROTRONE_REDACTED__` cannot be stored as values. CLI `set` and `import` skip redacted inputs for existing usable entries with an explicit unchanged message; a placeholder without a usable existing entry exits `2`.
+- Known redaction placeholders such as `__MAX_REDACTED__` cannot be stored as values. CLI `set` and `import` skip redacted inputs for existing usable entries with an explicit unchanged message; a placeholder without a usable existing entry exits `2`.
 - `--kind secret|env` explicitly changes an entry's kind. Otherwise `set` and `import` preserve the entry's current kind when saving, including protection changes made while input or confirmation is pending. Only new names use automatic detection: names ending in a common credential suffix such as `_API_KEY`, `_TOKEN`, `_PASSWORD`, `_PRIVATE_KEY`, or `_SECRET` become `secret`, and other names become `env`.
 
 File paths passed to `--value-file` or `--from` must identify regular files. Named pipes and device paths are rejected; use stdin for streamed input.
@@ -72,7 +72,7 @@ File paths passed to `--value-file` or `--from` must identify regular files. Nam
 `--value` is accepted only when the resolved kind is `env`:
 
 ```bash
-aurotrone secrets store set LOG_LEVEL --kind env --value debug
+max secrets store set LOG_LEVEL --kind env --value debug
 ```
 
 For `secret` values, `--value` is refused with exit code `2` because command-line arguments can leak through shell history and process listings. It is also refused if another writer changes the entry to `secret` before the value is saved. Explicit `--kind env` still reclassifies the entry. Use one of the three safe inputs instead:
@@ -85,28 +85,28 @@ Examples:
 
 ```bash
 op read 'op://Engineering/OpenAI/apiKey' | \
-  aurotrone secrets store set OPENAI_API_KEY --kind secret
+  max secrets store set OPENAI_API_KEY --kind secret
 
-aurotrone secrets store set TLS_PRIVATE_KEY \
+max secrets store set TLS_PRIVATE_KEY \
   --kind secret \
   --value-file ./client-key.pem
 ```
 
-`set` creates or updates a name without duplicate entries. Add `--dry-run` to validate and preview the operation without writing. An online write refreshes affected config references in the Gateway. If that refresh fails after saving, the error reports the saved change and directs you to `aurotrone secrets reload`; it does not replay the write locally.
+`set` creates or updates a name without duplicate entries. Add `--dry-run` to validate and preview the operation without writing. An online write refreshes affected config references in the Gateway. If that refresh fails after saving, the error reports the saved change and directs you to `max secrets reload`; it does not replay the write locally.
 
 `audit` reports previously stored or resolved placeholders as `PLACEHOLDER_VALUE`
 and counts them as unresolved credentials (exit `2`). For a corrupt store-backed
-Gateway token, run `aurotrone doctor --fix`, restart the Gateway, and reconnect or
+Gateway token, run `max doctor --fix`, restart the Gateway, and reconnect or
 re-pair devices. See [Gateway token recovery](/cli/doctor/recovery#invalid-gateway-tokens).
 
 Secret egress substitution is blocked until each secret has at least one exact allowed host. Bind or replace hosts with repeatable `--allow-host` flags. This policy-only form does not ask for or replace an existing secret value:
 
 ```bash
-aurotrone secrets store set OPENAI_API_KEY --allow-host api.openai.com
-aurotrone secrets store set SERVICE_TOKEN \
+max secrets store set OPENAI_API_KEY --allow-host api.openai.com
+max secrets store set SERVICE_TOKEN \
   --allow-host api.example.com \
   --allow-host uploads.example.com
-aurotrone secrets store set SERVICE_TOKEN --clear-allowed-hosts
+max secrets store set SERVICE_TOKEN --clear-allowed-hosts
 ```
 
 Hosts are normalized to lowercase ASCII/punycode. Schemes, paths, ports, and wildcards are rejected. `store list` shows allowed hosts because they are policy metadata, not secret material.
@@ -114,27 +114,27 @@ Hosts are normalized to lowercase ASCII/punycode. Schemes, paths, ports, and wil
 ### Read values
 
 ```bash
-aurotrone secrets store list --json
-aurotrone secrets store list --plain
-aurotrone secrets store get LOG_LEVEL
+max secrets store list --json
+max secrets store list --plain
+max secrets store get LOG_LEVEL
 ```
 
 Secret values never appear in human, `--json`, or `--plain` output. `store get` refuses a `secret` entry as write-only by design and exits `2`. It exits `3` when the name does not exist. Environment-kind values are readable.
 
 Human-readable `store list` and `store get` output escapes terminal controls in environment values. Use `--json` or `--plain` when you need the original value.
 
-Team-scoped `env` entries reach Gateway-hosted commands run by Aurotrone's own exec tool, including Aurotrone Code Mode calls into `aurotrone:core:exec` and Codex `gateway_exec`. Explicit per-call env wins over store values. Sandbox, remote `node`, ACP, and Codex-native shell execution do not receive them. `secret` entries stay out of subprocesses by default. With `secrets.egressProxy.enabled: true`, Gateway-hosted exec receives only authenticated sentinels and the Gateway replaces them at HTTPS egress. See [Secret egress proxy](/gateway/secrets#secret-egress-proxy).
+Team-scoped `env` entries reach Gateway-hosted commands run by Max's own exec tool, including Max Code Mode calls into `max:core:exec` and Codex `gateway_exec`. Explicit per-call env wins over store values. Sandbox, remote `node`, ACP, and Codex-native shell execution do not receive them. `secret` entries stay out of subprocesses by default. With `secrets.egressProxy.enabled: true`, Gateway-hosted exec receives only authenticated sentinels and the Gateway replaces them at HTTPS egress. See [Secret egress proxy](/gateway/secrets#secret-egress-proxy).
 
 <Warning>
-Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through Aurotrone's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the Aurotrone-managed Gateway environment path instead.
+Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through Max's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the Max-managed Gateway environment path instead.
 </Warning>
 
 ### Remove values
 
 ```bash
-aurotrone secrets store rm OLD_TOKEN
-aurotrone secrets store rm OLD_TOKEN LEGACY_PASSWORD --yes
-aurotrone secrets store rm OLD_TOKEN --dry-run
+max secrets store rm OLD_TOKEN
+max secrets store rm OLD_TOKEN LEGACY_PASSWORD --yes
+max secrets store rm OLD_TOKEN --dry-run
 ```
 
 Removing a missing name succeeds quietly. Without `--yes`, the CLI asks for confirmation. Removed rows are soft-deleted and purged after 30 days.
@@ -144,10 +144,10 @@ Removing a missing name succeeds quietly. Without `--yes`, the CLI asks for conf
 Import dotenv-format assignments from a regular file or stdin:
 
 ```bash
-aurotrone secrets store import --from .env
-aurotrone secrets store import --from .env --dry-run
-aurotrone secrets store import --from .env --yes
-op read 'op://Engineering/service-account/dotenv' | aurotrone secrets store import --yes
+max secrets store import --from .env
+max secrets store import --from .env --dry-run
+max secrets store import --from .env --yes
+op read 'op://Engineering/service-account/dotenv' | max secrets store import --yes
 ```
 
 The importer supports quoted values and multiline quoted values such as PEM keys. Use `--yes` to skip confirmation and `--dry-run` to inspect the import without writing. Like `store set`, import preserves an existing entry's kind and uses the name-based rule only for new names. Pass `--kind secret|env` to explicitly reclassify all imported entries.
@@ -157,9 +157,9 @@ The store CLI commands do not accept `--url` or `--token` and do not route throu
 ## Reload runtime snapshot
 
 ```bash
-aurotrone secrets reload
-aurotrone secrets reload --json
-aurotrone secrets reload --url ws://127.0.0.1:18789 --token <token>
+max secrets reload
+max secrets reload --json
+max secrets reload --url ws://127.0.0.1:18789 --token <token>
 ```
 
 Uses gateway RPC method `secrets.reload`. Healthy owners refresh independently. Eligible failed owners become stale only when their ref identities, provider definitions, and complete non-secret owner contract are unchanged. New or changed failures become cold. This degraded activation succeeds and reports `warningCount`. Strict or unmapped failures return an error and preserve the previously active snapshot.
@@ -168,12 +168,12 @@ Options: `--url <url>`, `--token <token>`, `--timeout <ms>`, `--json`.
 
 ## Audit
 
-Scans Aurotrone state for:
+Scans Max state for:
 
 - plaintext secret storage
 - unresolved refs
-- precedence drift (auth profile store credentials shadowing `aurotrone.json` refs)
-- store residue (a team store value duplicated by plaintext in `aurotrone.json`)
+- precedence drift (auth profile store credentials shadowing `max.json` refs)
+- store residue (a team store value duplicated by plaintext in `max.json`)
 - generated `agents/*/agent/models.json` residues (provider `apiKey` values and sensitive provider headers)
 - legacy residues (legacy auth store entries, OAuth reminders)
 
@@ -181,13 +181,13 @@ The `.env` scan covers the effective state directory and the directory containin
 
 Sensitive provider header detection is name-heuristic based: it flags headers whose name matches common auth/credential fragments (`authorization`, `api-key`, `apikey`, `subscription-key`, `token`, `secret`, `password`, `credential`).
 
-Doctor and secrets audit share the plaintext classification for `aurotrone.json`. Known non-secret provider API-key markers such as `ollama-local`, SecretRefs, and non-sensitive provider headers do not produce plaintext warnings. Real plaintext keys still do.
+Doctor and secrets audit share the plaintext classification for `max.json`. Known non-secret provider API-key markers such as `ollama-local`, SecretRefs, and non-sensitive provider headers do not produce plaintext warnings. Real plaintext keys still do.
 
 ```bash
-aurotrone secrets audit
-aurotrone secrets audit --check
-aurotrone secrets audit --json
-aurotrone secrets audit --allow-exec
+max secrets audit
+max secrets audit --check
+max secrets audit --json
+max secrets audit --allow-exec
 ```
 
 Report shape:
@@ -202,13 +202,13 @@ Report shape:
 Build provider and SecretRef changes interactively, run preflight, and optionally apply:
 
 ```bash
-aurotrone secrets configure
-aurotrone secrets configure --plan-out /tmp/aurotrone-secrets-plan.json
-aurotrone secrets configure --apply --yes
-aurotrone secrets configure --providers-only
-aurotrone secrets configure --skip-provider-setup
-aurotrone secrets configure --agent ops
-aurotrone secrets configure --json
+max secrets configure
+max secrets configure --plan-out /tmp/max-secrets-plan.json
+max secrets configure --apply --yes
+max secrets configure --providers-only
+max secrets configure --skip-provider-setup
+max secrets configure --agent ops
+max secrets configure --json
 ```
 
 Flow: provider setup first (add/edit/remove `secrets.providers` aliases), then credential mapping (select fields, assign `{source, provider, id}` refs), then preflight and optional apply.
@@ -227,7 +227,7 @@ Flags:
 Notes:
 
 - Requires an interactive TTY.
-- Targets secret-bearing fields in `aurotrone.json` plus the selected agent's auth profile store. The supported fields are listed in [SecretRef Credential Surface](/reference/secretref-credential-surface).
+- Targets secret-bearing fields in `max.json` plus the selected agent's auth profile store. The supported fields are listed in [SecretRef Credential Surface](/reference/secretref-credential-surface).
 - Supports creating new auth profile mappings directly in the picker flow.
 - Runs preflight resolution before apply.
 - Generated plans enable `scrubEnv` and `scrubAuthProfilesForProviderTargets`. `scrubLegacyAuthJson` stays disabled, because Doctor owns legacy `auth.json` migration. Apply is one-way for scrubbed plaintext values.
@@ -238,16 +238,16 @@ Notes:
 
 ### Exec provider safety
 
-Package managers often expose symlinked command paths. Resolve the real binary path (for example with `realpath "$(command -v vault)"`) and configure that absolute, non-symlink path. Use `trustedDirs` to restrict executables to approved directories. Run `aurotrone config validate` on the Gateway host to check manual exec command paths without executing providers. On Windows, provider paths are rejected when ACL verification is unavailable, with no provider-level bypass.
+Package managers often expose symlinked command paths. Resolve the real binary path (for example with `realpath "$(command -v vault)"`) and configure that absolute, non-symlink path. Use `trustedDirs` to restrict executables to approved directories. Run `max config validate` on the Gateway host to check manual exec command paths without executing providers. On Windows, provider paths are rejected when ACL verification is unavailable, with no provider-level bypass.
 
 ## Apply a saved plan
 
 ```bash
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --allow-exec
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --json
+max secrets apply --from /tmp/max-secrets-plan.json
+max secrets apply --from /tmp/max-secrets-plan.json --allow-exec
+max secrets apply --from /tmp/max-secrets-plan.json --dry-run
+max secrets apply --from /tmp/max-secrets-plan.json --dry-run --allow-exec
+max secrets apply --from /tmp/max-secrets-plan.json --json
 ```
 
 `--dry-run` validates preflight without writing files. Exec SecretRef checks are skipped by default in dry-run. Write mode rejects plans containing exec SecretRefs/providers unless `--allow-exec`. Use `--allow-exec` to opt in to exec provider checks/execution in either mode.
@@ -256,7 +256,7 @@ aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --json
 
 What `apply` may update:
 
-- `aurotrone.json` (SecretRef targets + provider upserts/deletes)
+- `max.json` (SecretRef targets + provider upserts/deletes)
 - auth profile store (explicit targets and provider-target scrubbing of profiles with valid replacement refs)
 - `.env` files in the effective state and active-config directories, for known secret keys whose values were migrated
 
@@ -264,9 +264,9 @@ Plan contract details (allowed target paths, validation rules, failure semantics
 
 ### Why no rollback backups
 
-`secrets apply` skips config backups so it doesn't save another copy of the old key. This also applies to files loaded with `$include`. Aurotrone checks the plan before writing and tries to restore changes if a write fails. If Aurotrone can't confirm that it restored the config, it keeps the account and `.env` changes that the new config may need.
+`secrets apply` skips config backups so it doesn't save another copy of the old key. This also applies to files loaded with `$include`. Max checks the plan before writing and tries to restore changes if a write fails. If Max can't confirm that it restored the config, it keeps the account and `.env` changes that the new config may need.
 
-Before applying the plan, Aurotrone warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` files that still contain the keys being moved. It never prints the key values and leaves those files unchanged. Rotate the affected keys with your provider and update the secrets that your references use. Check manual copies and archives separately. `secrets audit` doesn't scan these backups.
+Before applying the plan, Max warns that no config backup will be made and lists existing `.bak`, numbered `.bak`, and `.last-good` files that still contain the keys being moved. It never prints the key values and leaves those files unchanged. Rotate the affected keys with your provider and update the secrets that your references use. Check manual copies and archives separately. `secrets audit` doesn't scan these backups.
 
 Dry runs include these warnings without writing. With `--json`, apply prints the advance warnings to stderr and keeps stdout as a single JSON result.
 

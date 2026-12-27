@@ -11,7 +11,7 @@ import { writeJson } from "./upgrade-survivor-io.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const version = "2026.11.5-beta.1";
 const candidateVersion = "2026.11.5-beta.2";
-const packageName = "@aurotrone/discord";
+const packageName = "@max/discord";
 const sourceSha = "a".repeat(40);
 
 async function pluginFixture() {
@@ -34,7 +34,7 @@ async function pluginFixture() {
   const npmIntegrity = `sha512-${createHash("sha512").update(archive).digest("base64")}`;
   const manifestPath = join(artifactDir, "prepublish-plugin-registry.json");
   writeJson(manifestPath, {
-    schema: "aurotrone.prepublish-plugin-registry/v1",
+    schema: "max.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha,
     candidateVersion,
@@ -88,13 +88,13 @@ async function pluginFixture() {
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: join(stateDir, "aurotrone.json"),
-            AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifactDir,
-            AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: createHash("sha256")
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: join(stateDir, "max.json"),
+            MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifactDir,
+            MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: createHash("sha256")
               .update(readFileSync(manifestPath))
               .digest("hex"),
-            AUROTRONE_DOCKER_E2E_SELECTED_SHA: sourceSha,
+            MAX_DOCKER_E2E_SELECTED_SHA: sourceSha,
           },
         },
       );
@@ -117,7 +117,7 @@ it("accepts official AuroHub npm-pack records and retained published artifact di
 
 it("preserves npm install verification", async () => {
   const { record, stateDir, run } = await pluginFixture();
-  const installPath = join(stateDir, "npm/projects/discord/node_modules/@aurotrone/discord");
+  const installPath = join(stateDir, "npm/projects/discord/node_modules/@max/discord");
   mkdirSync(installPath, { recursive: true });
   writeJson(join(installPath, "package.json"), { name: packageName, version });
   const result = run({

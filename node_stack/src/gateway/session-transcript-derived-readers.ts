@@ -1,9 +1,9 @@
 import {
   estimateStringChars,
   estimateTokensFromChars,
-} from "@aurotrone/normalization-core/cjk-chars";
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/cjk-chars";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isTranscriptArtifactProvider } from "../../packages/agent-core/src/harness/session/transcript-model.js";
 import {
   deriveSessionTotalTokens,
@@ -150,7 +150,7 @@ export function createSessionTranscriptUsageAccumulator(source: TranscriptUsageS
       const model = typeof message.model === "string" ? message.model.trim() : undefined;
       if (
         (message.role === "user" || message.role === "assistant") &&
-        !(message.role === "assistant" && provider === "aurotrone" && model === "delivery-mirror")
+        !(message.role === "assistant" && provider === "max" && model === "delivery-mirror")
       ) {
         const estimatedChars = estimateTranscriptMessageChars(message);
         estimatedTranscriptChars += estimatedChars;

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { gatewayPresentationScope } from "../../app/gateway-presentation-scope.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
@@ -182,8 +182,8 @@ export function createSidebarFullMessageLoader(
       key &&
       result?.ok &&
       message &&
-      !asOptionalRecord(message["__aurotrone"])?.importedFrom &&
-      asOptionalRecord(message["__aurotrone"])?.truncated !== true &&
+      !asOptionalRecord(message["__max"])?.importedFrom &&
+      asOptionalRecord(message["__max"])?.truncated !== true &&
       !(message.role === "assistant" && message.stopReason === "error")
     ) {
       if (scope.messages.size >= 16) {

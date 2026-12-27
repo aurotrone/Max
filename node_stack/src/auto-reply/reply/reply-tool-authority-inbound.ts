@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeArrayBackedTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeArrayBackedTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import {
   assertAdmittedRunOperatorAuthority,
@@ -26,7 +26,7 @@ import { normalizeChatChannelId } from "../../channels/registry.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { stringifyRouteThreadId } from "../../plugin-sdk/channel-route.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { isSubagentSessionKey } from "../../routing/session-key.js";
@@ -464,7 +464,7 @@ export function captureInboundRequesterOrigin(
 
 export function resolveInboundConversationToolPolicy(params: {
   ctx: RuntimeMsgContext;
-  config: AurotroneConfig;
+  config: MaxConfig;
   sessionKey?: string;
 }) {
   return resolveRequesterConversationToolPolicy({
@@ -477,7 +477,7 @@ export function resolveInboundConversationToolPolicy(params: {
 
 export function inboundRequesterRestrictsTools(params: {
   ctx: RuntimeMsgContext;
-  config: AurotroneConfig;
+  config: MaxConfig;
   sessionKey?: string;
 }): boolean {
   const origin = captureInboundRequesterOrigin(params.ctx, params.sessionKey);

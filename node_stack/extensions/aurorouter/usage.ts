@@ -1,14 +1,14 @@
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
 import {
   buildUsageErrorSnapshot,
   type ProviderUsageSnapshot,
-} from "aurotrone/plugin-sdk/provider-usage";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+} from "max/plugin-sdk/provider-usage";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asFiniteNumberInRange, asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/ssrf-runtime";
+import { asFiniteNumberInRange, asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterRootUrl } from "./base-url.js";
 
 const AUROROUTER_USAGE_RESPONSE_MAX_BYTES = 1024 * 1024;

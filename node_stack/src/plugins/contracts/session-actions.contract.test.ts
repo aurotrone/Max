@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -33,7 +33,7 @@ import {
   stageActivePluginRegistry,
 } from "../runtime.js";
 import { createPluginRecord } from "../status.test-fixtures.js";
-import type { AurotronePluginApi } from "../types.js";
+import type { MaxPluginApi } from "../types.js";
 const MAIN_SESSION_KEY = "agent:main:main";
 type HookResponse = { ok: boolean; payload?: unknown; error?: unknown };
 
@@ -128,7 +128,7 @@ function expectObservedEvent(
 function registerActionFixture(params: {
   id: string;
   name?: string;
-  register: (api: AurotronePluginApi) => void;
+  register: (api: MaxPluginApi) => void;
 }) {
   const { config, registry } = createPluginRegistryFixture();
   registerTestPlugin({
@@ -157,7 +157,7 @@ function captureEventApi(
   fixture: ReturnType<typeof createPluginRegistryFixture>,
   origin: "bundled" | "workspace" = "bundled",
 ) {
-  let api: AurotronePluginApi | undefined;
+  let api: MaxPluginApi | undefined;
   registerTestPlugin({
     ...fixture,
     record: createPluginRecord({ id, name, origin }),
@@ -168,10 +168,10 @@ function captureEventApi(
   return api;
 }
 
-function eventEmitter(api: Pick<AurotronePluginApi, "agent"> | undefined, runId: string) {
+function eventEmitter(api: Pick<MaxPluginApi, "agent"> | undefined, runId: string) {
   return (
-    stream: Parameters<AurotronePluginApi["agent"]["events"]["emitAgentEvent"]>[0]["stream"],
-    data: Parameters<AurotronePluginApi["agent"]["events"]["emitAgentEvent"]>[0]["data"],
+    stream: Parameters<MaxPluginApi["agent"]["events"]["emitAgentEvent"]>[0]["stream"],
+    data: Parameters<MaxPluginApi["agent"]["events"]["emitAgentEvent"]>[0]["data"],
     sessionKey?: string,
   ) =>
     api?.agent.events.emitAgentEvent({

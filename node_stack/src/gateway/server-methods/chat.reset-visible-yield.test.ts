@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { readRequestText } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
@@ -13,7 +13,7 @@ import { settleSubagentRegistryPersistenceWork } from "../../agents/subagents/re
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
 import { onAgentEvent } from "../../infra/agent-events.js";
 import * as sessionAdmission from "../../sessions/session-controller.lifecycle.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import * as agentJob from "../agent-turn/agent-job.js";
 import { listenProvider, writeToolCallResponse } from "../gateway-provider-fixture.test-support.js";
 import { waitForGatewayDispatch } from "../server-in-process-dispatch.js";
@@ -49,23 +49,23 @@ it.for(["reset", "complete"] as const)(
   { timeout: 90_000 },
   async (outcome, { signal }) => {
     const token = "visible-yield-reset-test";
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "visible-yield-reset",
       applyEnv: false,
       env: {
-        AUROTRONE_GATEWAY_TOKEN: token,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_GATEWAY_TOKEN: token,
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
       },
     });
     const { configPath, workspaceDir: workspace } = state;
     const pluginsDir = state.path("bundled-plugins");
-    state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = pluginsDir;
+    state.envVars.MAX_BUNDLED_PLUGINS_DIR = pluginsDir;
     const fixtureAbort = new AbortController();
     const rootMarker = `fixture://reset/${randomUUID()}`;
     const requesterMarker = `fixture://reset/${randomUUID()}`;

@@ -74,7 +74,7 @@ async function fixture(
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
   await fs.writeFile(
     path.join(packageRoot, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "0.0.0", ...manifest }),
+    JSON.stringify({ name: "max", version: "0.0.0", ...manifest }),
   );
   await writeFiles(path.join(packageRoot, "dist"), files);
   await writeFiles(path.join(packageRoot, "node_modules"), bundled);
@@ -272,7 +272,7 @@ it.each(["alias", "self", "absolute"])(
       kind === "alias"
         ? '"#dep"'
         : kind === "self"
-          ? '"aurotrone/dep"'
+          ? '"max/dep"'
           : 'fileURLToPath(new URL("./target/index.cjs", import.meta.url))';
     const pkg = await fixture(
       {

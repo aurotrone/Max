@@ -33,7 +33,7 @@ import { formatUnknownChannelMessage } from "../../cli/error-format.js";
 import { createOutboundSendDeps, type CliDeps } from "../../cli/outbound-send-deps.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { toErrorObject } from "../../infra/errors.js";
 import {
   resolveAgentDeliveryPlanWithSessionRoute,
@@ -87,7 +87,7 @@ type FreshSessionDeliveryRefreshParams =
     };
 
 type DeliverAgentCommandResultParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   deps: CliDeps;
   runtime: RuntimeEnv;
   opts: AgentCommandOpts;
@@ -103,7 +103,7 @@ type DeliverAgentCommandResultParams = {
 const UNRESOLVED_RESPONSE_PREFIX_VAR_PATTERN = /\{[a-zA-Z][a-zA-Z0-9.]*\}/;
 
 const GATEWAY_LOG_ADVICE =
-  /(?:For details, open|If it continues, open) Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`(?: in your terminal)?\.$/u;
+  /(?:For details, open|If it continues, open) Settings → Logs in the Max app or run `max logs --follow`(?: in your terminal)?\.$/u;
 
 export function formatAgentCommandJsonEnvelope(result: AgentCommandDeliveryResult) {
   return {

@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { deliveryContextFromSession } from "../../utils/delivery-context.read.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { readCronDeliveryTargetContexts } from "./delivery-target-context.js";
 
 it("retains each isolated job's owner when a mixed delivery batch resolves global aliases", async () => {
-  await withAurotroneTestState({ label: "cron-global-delivery-batch" }, async (state) => {
+  await withMaxTestState({ label: "cron-global-delivery-batch" }, async (state) => {
     const cfg = {
       agents: {
         ownership: "explicit",
@@ -16,7 +16,7 @@ it("retains each isolated job's owner when a mixed delivery batch resolves globa
         entries: { main: {}, ops: {} },
       },
       session: { scope: "global" },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     setRuntimeConfigSnapshot(cfg);
     const routes = {
       main: { channel: "telegram", to: "telegram:main", accountId: "main", threadId: "11" },

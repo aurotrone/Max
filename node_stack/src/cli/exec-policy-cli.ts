@@ -27,7 +27,7 @@ import {
 } from "../infra/exec-approvals.js";
 import { defaultRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import {
   buildExecPolicyToolAccess,
   formatExecPolicyCommandApprovals,
@@ -158,7 +158,7 @@ async function buildLocalExecPolicyShowPayload(
   if (!hasExplicitTarget && listAgentIds(config).length === 0) {
     payload.toolAccessSelectionRequired = {
       agentIds: [],
-      hint: "Configure an agent with aurotrone agents add to inspect terminal tool access.",
+      hint: "Configure an agent with max agents add to inspect terminal tool access.",
     };
     return payload;
   }
@@ -263,7 +263,7 @@ function applyLocalExecPolicy(policy: ExecPolicyResolved): Promise<ExecPolicySho
     target: "local exec policy and approvals",
     onForeignOwner: "refuse",
     runLocal: async ({ assertCurrent }) => {
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       const configSnapshot = await readConfigFileSnapshot();
       assertCurrent();
       const nextConfig = structuredClone(configSnapshot.config ?? {});

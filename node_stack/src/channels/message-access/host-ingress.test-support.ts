@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -37,7 +37,7 @@ export async function withTestChannelRegistry<T>(
 
 export function createHostIngressFixture(
   channelId = "test",
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   fields: Partial<GatewayRequestContext> = {},
 ) {
   let live = true;

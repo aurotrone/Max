@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { CliSessionBinding, InternalSessionEntry, SessionEntry } from "../config/sessions.js";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { isIndexedSessionEntry } from "../config/sessions/session-entry-codec.js";
@@ -12,7 +12,7 @@ import { prepareSessionTranscriptHydration } from "../config/sessions/session-tr
 import { formatErrorMessageForDisplay } from "../infra/error-diagnostics.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { isStoppedPartialMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isStoppedPartialMessage } from "../shared/transcript-only-max-assistant.js";
 import { appendAgentRunFailure, hasCommittedCliFinalReply } from "./agent-run-result.js";
 import { forgetLiveCliForkRequester } from "./cli-fork-requester.js";
 import {

@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as preparedModelCatalog from "../../agents/prepared-model-catalog.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { applyModelOverrideToSessionEntry } from "../../sessions/model-overrides.js";
@@ -62,10 +62,10 @@ function runStatus(
 beforeEach(() => {
   vi.restoreAllMocks();
   fixture = createNativeSlashFixture(
-    path.join(tempDirs.make("aurotrone-native-status-"), "sessions.json"),
+    path.join(tempDirs.make("max-native-status-"), "sessions.json"),
     maybeResolveNativeSlashCommandFastReply,
   );
-  vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+  vi.stubEnv("MAX_TEST_FAST", "1");
   resetPluginRuntimeStateForTest();
   setActivePluginRegistry(createSessionConversationTestRegistry());
   vi.spyOn(preparedModelCatalog, "readPreparedModelCatalog").mockResolvedValue(
@@ -202,7 +202,7 @@ it.each<[string, NativeStatusSelectionCase]>([
             discord: { "123": "openai/gpt-5.5" },
           },
         },
-      } as AurotroneConfig),
+      } as MaxConfig),
       aliasIndex: {
         byKey: new Map(),
         byAlias: new Map([
@@ -248,7 +248,7 @@ it.each([false, true])(
         buildStatusReplyParts({
           ...params,
           statusChannel: "telegram",
-          resolvedHarness: "aurotrone",
+          resolvedHarness: "max",
           pluginHealthLineOverride: "",
           modelAuthOverride: "api-key",
           activeModelAuthOverride: "api-key",
@@ -294,7 +294,7 @@ it.each([false, true])(
           ...(explicitDefault
             ? {}
             : { channels: { modelByChannel: { telegram: { "*": "google/channel-model" } } } }),
-        } as AurotroneConfig),
+        } as MaxConfig),
       },
     );
     expect(result).toMatchObject({

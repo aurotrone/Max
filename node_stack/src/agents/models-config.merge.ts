@@ -1,7 +1,7 @@
-import type { ModelCatalogContextWindowOption } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import type { ModelCatalogContextWindowOption } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { mergeModelCost } from "../config/model-cost.js";
 import {
   authoredModelThinking,

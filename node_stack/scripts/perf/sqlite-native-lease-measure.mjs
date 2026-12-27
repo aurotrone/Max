@@ -26,19 +26,19 @@ await activateBenchmarkBaseline(values["owner-dir"]);
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.ts");
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.ts");
 const {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} = await import("../../src/state/aurotrone-state-db.ts");
-const { withAurotroneStateLease, withAurotroneStateLeaseAsync } =
-  await import("../../src/state/aurotrone-state-lease.ts");
-const { executeExistingAurotroneStateRead } =
-  await import("../../src/state/aurotrone-state-db-readonly.ts");
-const { captureAurotroneStateWorkerContext } =
-  await import("../../src/state/aurotrone-state-worker-context.ts");
+  openMaxStateDatabase,
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} = await import("../../src/state/max-state-db.ts");
+const { withMaxStateLease, withMaxStateLeaseAsync } =
+  await import("../../src/state/max-state-lease.ts");
+const { executeExistingMaxStateRead } =
+  await import("../../src/state/max-state-db-readonly.ts");
+const { captureMaxStateWorkerContext } =
+  await import("../../src/state/max-state-worker-context.ts");
 const { requireNodeSqlite } = await import("../../src/infra/node-sqlite.ts");
-const { ensureAurotroneQuarantineStore } =
-  await import("../../src/state/aurotrone-quarantine-store.ts");
+const { ensureMaxQuarantineStore } =
+  await import("../../src/state/max-quarantine-store.ts");
 assert(globalThis.gc, "Run with --expose-gc");
 const iterations = Number(values.iterations);
 const delayMs = Number(values["delay-ms"]);
@@ -46,8 +46,8 @@ assert(Number.isSafeInteger(iterations) && iterations > 0);
 assert(Number.isFinite(delayMs) && delayMs >= 0);
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/sqlite-lease-measure-"));
-const env = { AUROTRONE_STATE_DIR: root };
-const databasePath = path.join(root, "state", "aurotrone.sqlite");
+const env = { MAX_STATE_DIR: root };
+const databasePath = path.join(root, "state", "max.sqlite");
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 const workers = new Set();
 const observeWorker = (worker) => workers.add(worker);
@@ -58,7 +58,7 @@ const owner = acquireGatewayStateOwner({
     pid: process.pid,
     role: "gateway",
     createdAt: new Date().toISOString(),
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     processNamespace: readGatewayLockProcessNamespace(),
   },
 });
@@ -112,11 +112,11 @@ const bytes = (profile) => {
 };
 const cpuMs = (usage) => (usage.user + usage.system) / 1000;
 try {
-  openAurotroneStateDatabase({ env });
+  openMaxStateDatabase({ env });
   if (values["existing-read"] && !values["missing-quarantine"]) {
-    ensureAurotroneQuarantineStore(env);
+    ensureMaxQuarantineStore(env);
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       db.exec(`
       WITH RECURSIVE fixture(i) AS (
@@ -130,9 +130,9 @@ try {
     { env },
   );
   if (values["existing-read"]) {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   const options = {
     scope: "perf:sqlite-lease",
     key: "effect",
@@ -144,7 +144,7 @@ try {
     const run = async (count) => {
       for (let index = 0; index < count; index++) {
         if (values["existing-read"]) {
-          const result = await executeExistingAurotroneStateRead({ env }, { type: "backup.runs" });
+          const result = await executeExistingMaxStateRead({ env }, { type: "backup.runs" });
           assert(result?.ok && result.type === "backup.runs");
         } else {
           await lease.assertOwned();
@@ -322,12 +322,12 @@ try {
   if (values["existing-read"]) {
     await measure();
   } else if (values.baseline) {
-    await withAurotroneStateLease(
+    await withMaxStateLease(
       { ...options, database: { scope: "shared", options: { path: databasePath, env } } },
       measure,
     );
   } else {
-    await withAurotroneStateLeaseAsync(options, context, measure);
+    await withMaxStateLeaseAsync(options, context, measure);
   }
 } finally {
   injectedDelay = 0;
@@ -340,7 +340,7 @@ try {
   }
   syncBuiltinESMExports();
   process.removeListener("worker", observeWorker);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   owner.release();
   for (const worker of workers) {
     worker.unref();

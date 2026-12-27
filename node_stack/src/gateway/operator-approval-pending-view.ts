@@ -1,17 +1,17 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
+  getMaxDatabaseMaintenanceScope,
   isStateDatabaseReadAdmissionInvalidatedError,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
+} from "../state/max-state-db-async-lifecycle.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../state/aurotrone-state-db-cache.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../state/max-state-db-cache.js";
 import {
-  getActiveAurotroneStateDatabaseReadSnapshot,
+  getActiveMaxStateDatabaseReadSnapshot,
   isArtifactPreservingStateRead,
-} from "../state/aurotrone-state-db-readonly.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+} from "../state/max-state-db-readonly.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   matchesOperatorApprovalSelection,
   type OperatorApprovalExecSelection,
@@ -213,10 +213,10 @@ function dropView(entries: Map<string, Entry>, identity: string) {
 }
 
 const views = resolveGlobalSingleton(
-  Symbol.for("aurotrone.operatorApprovalPendingViews"),
+  Symbol.for("max.operatorApprovalPendingViews"),
   () => {
     const entries = new Map<string, Entry>();
-    registerAurotroneStateDatabaseAsyncResource({
+    registerMaxStateDatabaseAsyncResource({
       async close(closingIdentity) {
         for (const [identity, entry] of entries) {
           if (!closingIdentity || entry.path === closingIdentity.canonicalPath) {
@@ -225,7 +225,7 @@ const views = resolveGlobalSingleton(
         }
       },
     });
-    registerAurotroneStateDatabaseLifecycleListener((event) => {
+    registerMaxStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened") {
         for (const [identity, entry] of entries) {
           if (entry.path === (event.identity?.canonicalPath ?? event.path)) {
@@ -276,14 +276,14 @@ const views = resolveGlobalSingleton(
 );
 
 export async function prepareOperatorApprovalPendingView(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   loadPage: (cursor?: string) => Promise<PendingApprovalPage>,
 ): Promise<PendingApprovalView | undefined> {
   const options = { path: context.admission.databasePath, env: context.environment };
   if (
     isArtifactPreservingStateRead() ||
-    getAurotroneDatabaseMaintenanceScope() ||
-    getActiveAurotroneStateDatabaseReadSnapshot(options)
+    getMaxDatabaseMaintenanceScope() ||
+    getActiveMaxStateDatabaseReadSnapshot(options)
   ) {
     return undefined;
   }

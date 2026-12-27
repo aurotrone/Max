@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveSecretInputRef } from "../../config/types.secrets.js";
 import type { ResolveModelBearerToken } from "../../media-understanding/provider-execution.js";
 import { canResolveEnvSecretRefInReadOnlyPath } from "../../plugin-sdk/secret-ref-readonly.internal.js";
 
 export function createAudioModelBearerResolver(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string,
   commandName: "infer audio transcribe" | "infer audio providers",
 ): ResolveModelBearerToken {

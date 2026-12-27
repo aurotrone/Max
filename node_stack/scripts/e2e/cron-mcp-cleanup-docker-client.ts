@@ -27,7 +27,7 @@ async function loadMcpChannelsHarness(): Promise<McpChannelsHarness> {
 }
 
 export function readCronMcpCleanupProbePidWaitMs(env: NodeJS.ProcessEnv = process.env): number {
-  return readPositiveIntEnv("AUROTRONE_CRON_MCP_CLEANUP_PID_WAIT_MS", 120_000, env);
+  return readPositiveIntEnv("MAX_CRON_MCP_CLEANUP_PID_WAIT_MS", 120_000, env);
 }
 
 export function assertCronFinishedOk(finished: CronFinishedPayload | undefined): void {
@@ -117,7 +117,7 @@ async function waitForAllProbeExits(params: {
     let allExited = true;
     for (const pid of observed) {
       const args = await describeProbePid(pid);
-      if (args?.includes("aurotrone-cron-mcp-cleanup-probe")) {
+      if (args?.includes("max-cron-mcp-cleanup-probe")) {
         allExited = false;
         break;
       }
@@ -198,7 +198,7 @@ async function runCronCleanupScenario(params: {
   );
   const initialArgs = await describeProbePid(pid);
   assert(
-    initialArgs === undefined || initialArgs.includes("aurotrone-cron-mcp-cleanup-probe"),
+    initialArgs === undefined || initialArgs.includes("max-cron-mcp-cleanup-probe"),
     `cron MCP probe pid did not look like the test server: pid=${pid} args=${initialArgs}`,
   );
 
@@ -299,7 +299,7 @@ async function main() {
   const { connectGateway } = harness;
   const gatewayUrl = process.env.GW_URL?.trim();
   const gatewayToken = process.env.GW_TOKEN?.trim();
-  const stateDir = process.env.AUROTRONE_STATE_DIR?.trim() || path.join(os.homedir(), ".aurotrone");
+  const stateDir = process.env.MAX_STATE_DIR?.trim() || path.join(os.homedir(), ".max");
   const pidPath = path.join(stateDir, "cron-mcp-cleanup", "probe.pid");
   const pidsPath = path.join(stateDir, "cron-mcp-cleanup", "probe.pids");
   const exitPath = path.join(stateDir, "cron-mcp-cleanup", "probe.exit");

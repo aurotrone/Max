@@ -1,4 +1,4 @@
-import type { ProviderModelRef as ModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef as ModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type { AgentRuntimeRestrictionErrorDetails } from "../../../packages/gateway-protocol/src/agent-runtime-restriction-error-details.js";
 import {
   hasRememberedNativeRuntimeConsent,
@@ -11,7 +11,7 @@ import {
 } from "../../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   type ToolGrant,
   isExactToolGrant,
@@ -138,7 +138,7 @@ function resolveAgentHarnessExecutionRestriction(
     [
       !consented && facts.toolPolicyRestricted,
       "tool-policy",
-      " uses its own tools and cannot enforce this chat's Aurotrone tool restrictions.",
+      " uses its own tools and cannot enforce this chat's Max tool restrictions.",
     ],
   ];
   const restriction = restrictions.find(([applies]) => applies);
@@ -147,7 +147,7 @@ function resolveAgentHarnessExecutionRestriction(
 
 export function resolveAgentHarnessSessionExecutionRestriction(params: {
   harness: AgentHarnessExecutionMetadata;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   entry: Pick<
@@ -710,7 +710,7 @@ export function resolvePluginHarnessToolPolicies(
     mergeAlsoAllowPolicy(policy.providerProfilePolicy, policy.providerProfileAlsoAllow),
   ];
   const systemAgentOnlyAllowlist =
-    isHostScopedAgentToolActive("aurotrone") && isSystemAgentOnlyAllowlist(grant);
+    isHostScopedAgentToolActive("max") && isSystemAgentOnlyAllowlist(grant);
   const senderScopedGroupPolicy = resolveSenderScopedGroupToolPolicy(
     params,
     groupPolicyParams,
@@ -774,7 +774,7 @@ export function isSystemAgentOnlyAllowlist(
   grant: ToolGrant<readonly string[]> | undefined,
 ): boolean {
   const toolsAllow = toolGrantNames(grant);
-  return toolsAllow?.length === 1 && normalizeToolPolicyName(toolsAllow[0] ?? "") === "aurotrone";
+  return toolsAllow?.length === 1 && normalizeToolPolicyName(toolsAllow[0] ?? "") === "max";
 }
 
 function resolveSenderScopedGroupToolPolicy(

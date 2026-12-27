@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.js";
 import { WebSocket } from "../../packages/gateway-client/src/websocket.js";
@@ -29,7 +29,7 @@ import { applySessionEntryLifecycleMutation } from "../config/sessions/session-a
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { SessionEntry, SessionOrigin } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -127,8 +127,8 @@ function hasUnsyncedGatewayTestSessionConfig(): boolean {
 }
 
 function publishGatewayTestConfig(
-  config: AurotroneConfig = loadGatewayTestConfig(),
-): AurotroneConfig {
+  config: MaxConfig = loadGatewayTestConfig(),
+): MaxConfig {
   setRuntimeConfigSnapshot(config);
   return config;
 }
@@ -141,11 +141,11 @@ function configObject(value: unknown): Record<string, unknown> | undefined {
 
 async function persistTestSessionConfig(): Promise<void> {
   const configPaths = new Set<string>();
-  if (process.env.AUROTRONE_CONFIG_PATH) {
-    configPaths.add(process.env.AUROTRONE_CONFIG_PATH);
+  if (process.env.MAX_CONFIG_PATH) {
+    configPaths.add(process.env.MAX_CONFIG_PATH);
   }
-  if (process.env.AUROTRONE_STATE_DIR) {
-    configPaths.add(path.join(process.env.AUROTRONE_STATE_DIR, "aurotrone.json"));
+  if (process.env.MAX_STATE_DIR) {
+    configPaths.add(path.join(process.env.MAX_STATE_DIR, "max.json"));
   }
   const parsedConfigs = new Map<string, Record<string, unknown>>();
   let preservedTemplateStore: string | undefined;
@@ -299,28 +299,28 @@ export async function writeSessionStore(params: {
 async function setupGatewayTestHome() {
   gatewayFixtureLifetime.assertReleased();
   gatewayEnvSnapshot = captureEnv([...GATEWAY_TEST_ENV_KEYS]);
-  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-home-"));
+  tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "max-gateway-home-"));
   process.env.HOME = tempHome;
   process.env.USERPROFILE = tempHome;
-  process.env.AUROTRONE_STATE_DIR = path.join(tempHome, ".aurotrone");
-  delete process.env.AUROTRONE_CONFIG_PATH;
-  delete process.env.AUROTRONE_AGENT_DIR;
+  process.env.MAX_STATE_DIR = path.join(tempHome, ".max");
+  delete process.env.MAX_CONFIG_PATH;
+  delete process.env.MAX_AGENT_DIR;
 }
 
 function applyGatewaySkipEnv() {
-  vi.stubEnv("AUROTRONE_SKIP_BROWSER_CONTROL_SERVER", "1");
-  vi.stubEnv("AUROTRONE_SKIP_GMAIL_WATCHER", "1");
-  vi.stubEnv("AUROTRONE_SKIP_CANVAS_HOST", "1");
-  vi.stubEnv("AUROTRONE_SKIP_CHANNELS", "1");
-  vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", "1");
-  vi.stubEnv("AUROTRONE_SKIP_CRON", "1");
-  vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_SKIP_BROWSER_CONTROL_SERVER", "1");
+  vi.stubEnv("MAX_SKIP_GMAIL_WATCHER", "1");
+  vi.stubEnv("MAX_SKIP_CANVAS_HOST", "1");
+  vi.stubEnv("MAX_SKIP_CHANNELS", "1");
+  vi.stubEnv("MAX_SKIP_PROVIDERS", "1");
+  vi.stubEnv("MAX_SKIP_CRON", "1");
+  vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "1");
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   vi.stubEnv(
-    "AUROTRONE_BUNDLED_PLUGINS_DIR",
+    "MAX_BUNDLED_PLUGINS_DIR",
     tempHome
-      ? path.join(tempHome, "aurotrone-test-no-bundled-extensions")
-      : "aurotrone-test-no-bundled-extensions",
+      ? path.join(tempHome, "max-test-no-bundled-extensions")
+      : "max-test-no-bundled-extensions",
   );
 }
 
@@ -371,23 +371,23 @@ async function resetGatewayTestState(options: { uniqueConfigRoot: boolean }) {
     throw new Error("resetGatewayTestState called before temp home was initialized");
   }
   applyGatewaySkipEnv();
-  delete process.env.AUROTRONE_GATEWAY_TOKEN;
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  delete process.env.MAX_GATEWAY_TOKEN;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (stateDir) {
     await recreateGatewayTestStateDir(tempHome, stateDir);
   }
   tempConfigRoot = options.uniqueConfigRoot
-    ? path.join(tempHome, ".aurotrone-test-suite", `case-${suiteConfigRootSeq++}`)
-    : path.join(tempHome, ".aurotrone-test");
+    ? path.join(tempHome, ".max-test-suite", `case-${suiteConfigRootSeq++}`)
+    : path.join(tempHome, ".max-test");
   await removeGatewayTestDir(tempConfigRoot);
   await fs.mkdir(tempConfigRoot, { recursive: true });
   setTestConfigRoot(tempConfigRoot);
-  tempControlUiRoot = path.join(tempHome, ".aurotrone-test-control-ui");
+  tempControlUiRoot = path.join(tempHome, ".max-test-control-ui");
   await removeGatewayTestDir(tempControlUiRoot);
   await fs.mkdir(tempControlUiRoot, { recursive: true });
   await fs.writeFile(
     path.join(tempControlUiRoot, "index.html"),
-    "<!doctype html><title>aurotrone-test-control-ui</title>\n",
+    "<!doctype html><title>max-test-control-ui</title>\n",
     "utf-8",
   );
   resetConfigRuntimeState();
@@ -430,7 +430,7 @@ async function resetGatewayTestRuntimeOnly() {
   await resetGatewayLifecycleTestState("runtime");
   setLoggerOverride({ level: "silent", consoleLevel: "silent" });
   applyGatewaySkipEnv();
-  delete process.env.AUROTRONE_GATEWAY_TOKEN;
+  delete process.env.MAX_GATEWAY_TOKEN;
   resetConfigRuntimeState();
   resetTestPluginRegistry();
   resetGatewayMutableTestFixtures(testState.sessionStorePath);
@@ -443,9 +443,9 @@ async function resetGatewayTestRuntimeOnly() {
 
 export async function prepareGatewayReplyRuntimeForTest(options?: {
   force?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 }): Promise<void> {
-  if (process.env.AUROTRONE_TEST_MINIMAL_GATEWAY !== "1") {
+  if (process.env.MAX_TEST_MINIMAL_GATEWAY !== "1") {
     return;
   }
   const config = publishGatewayTestConfig(options?.config);
@@ -609,8 +609,8 @@ export function installGatewayTestHooks(
 export { onceMessage } from "../../test/helpers/gateway-websocket.js";
 export { getGatewayTestPort } from "./test-helpers.listener.js";
 
-const CONNECT_CHALLENGE_NONCE_KEY = "__aurotroneTestConnectChallengeNonce";
-const CONNECT_CHALLENGE_TRACKED_KEY = "__aurotroneTestConnectChallengeTracked";
+const CONNECT_CHALLENGE_NONCE_KEY = "__maxTestConnectChallengeNonce";
+const CONNECT_CHALLENGE_TRACKED_KEY = "__maxTestConnectChallengeTracked";
 type TrackedWs = WebSocket & Record<string, unknown>;
 
 export function getTrackedConnectChallengeNonce(ws: WebSocket): string | undefined {
@@ -655,7 +655,7 @@ export async function startTestGatewayServer(
         };
         if (
           resolvedOpts.controlUiEnabled &&
-          process.env.AUROTRONE_TEST_MINIMAL_GATEWAY === "1" &&
+          process.env.MAX_TEST_MINIMAL_GATEWAY === "1" &&
           tempControlUiRoot &&
           typeof (testState.gatewayControlUi as { root?: unknown } | undefined)?.root !== "string"
         ) {
@@ -751,8 +751,8 @@ export async function startServer(token?: string, opts?: GatewayServerOptions) {
   gatewayFixtureLifetime.assertAdmission();
   const port = await getGatewayTestPort();
   gatewayFixtureLifetime.assertAdmission();
-  const envSnapshot = captureEnv(["AUROTRONE_GATEWAY_TOKEN"]);
-  const prev = process.env.AUROTRONE_GATEWAY_TOKEN;
+  const envSnapshot = captureEnv(["MAX_GATEWAY_TOKEN"]);
+  const prev = process.env.MAX_GATEWAY_TOKEN;
   if (typeof token === "string") {
     testState.gatewayAuth = { mode: "token", token };
   }
@@ -760,9 +760,9 @@ export async function startServer(token?: string, opts?: GatewayServerOptions) {
     token ??
     (typeof testState.gatewayAuth?.token === "string" ? testState.gatewayAuth.token : undefined);
   if (fallbackToken === undefined) {
-    delete process.env.AUROTRONE_GATEWAY_TOKEN;
+    delete process.env.MAX_GATEWAY_TOKEN;
   } else {
-    process.env.AUROTRONE_GATEWAY_TOKEN = fallbackToken;
+    process.env.MAX_GATEWAY_TOKEN = fallbackToken;
   }
 
   const resolvedGatewayOpts: GatewayServerOptions =
@@ -858,7 +858,7 @@ function defaultAuthValue(key: "token" | "password", skip: boolean | undefined) 
     ? undefined
     : typeof value === "string"
       ? value
-      : process.env[key === "token" ? "AUROTRONE_GATEWAY_TOKEN" : "AUROTRONE_GATEWAY_PASSWORD"];
+      : process.env[key === "token" ? "MAX_GATEWAY_TOKEN" : "MAX_GATEWAY_PASSWORD"];
 }
 
 function resolveDefaultTestDeviceIdentityPath(params: {
@@ -874,7 +874,7 @@ function resolveDefaultTestDeviceIdentityPath(params: {
       "_",
     ),
   );
-  const suiteRoot = process.env.AUROTRONE_STATE_DIR ?? process.env.HOME ?? os.tmpdir();
+  const suiteRoot = process.env.MAX_STATE_DIR ?? process.env.HOME ?? os.tmpdir();
   return path.join(suiteRoot, "test-device-identities", safe, "client", "credentials.sqlite");
 }
 

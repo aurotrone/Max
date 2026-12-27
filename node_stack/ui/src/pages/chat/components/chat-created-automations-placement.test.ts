@@ -64,10 +64,10 @@ function injected(...events: Array<AutomationCreationPlan | AutomationCreationRe
   return projectChatDisplayMessages(
     events.map((e, i) => ({
       role: "assistant",
-      provider: "aurotrone",
+      provider: "max",
       model: "gateway-injected",
       content: [],
-      aurotroneDisplayContent: [e],
+      maxDisplayContent: [e],
       timestamp: 10 + i,
     })),
   );
@@ -100,8 +100,8 @@ function liveTool(id: string, action: string, args: object, details: unknown, is
     runId: "setup",
     toolCallId: id,
     timestamp: 100,
-    __aurotroneToolStreamLive: true,
-    __aurotroneToolStreamResultReceived: true,
+    __maxToolStreamLive: true,
+    __maxToolStreamResultReceived: true,
     content: [
       { type: "toolcall", name: "automations", arguments: { action, ...args } },
       { type: "toolresult", name: "automations", details, isError },
@@ -256,7 +256,7 @@ it("settles a Code Mode automation from its committed tool result while the turn
           startedAt: 100 + index,
           timestamp: 100 + index,
         }),
-        __aurotrone: { id: toolCallId, seq: index, runId: "setup" },
+        __max: { id: toolCallId, seq: index, runId: "setup" },
       },
     ]);
     expect(message).toBeDefined();

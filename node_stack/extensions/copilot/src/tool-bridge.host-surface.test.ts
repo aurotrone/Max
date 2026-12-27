@@ -1,14 +1,14 @@
 import {
   createOwnerBackedContractTool,
   textToolResult,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { createCopilotTestHostCapabilities } from "./host-capability.test-support.js";
 import { createCopilotToolBridge, makeInvocation, runSdkTool } from "./tool-bridge.test-support.js";
 
 const mocks = vi.hoisted(() => ({ publicFactory: vi.fn(() => []) }));
-vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
-  createAurotroneCodingTools: mocks.publicFactory,
+vi.mock("max/plugin-sdk/agent-harness", () => ({
+  createMaxCodingTools: mocks.publicFactory,
 }));
 
 afterEach(() => vi.clearAllMocks());

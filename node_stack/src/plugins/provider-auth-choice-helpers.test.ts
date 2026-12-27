@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig, AurotroneConfigInput } from "../config/config.js";
+import type { MaxConfig, MaxConfigInput } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { applyProviderAuthConfigPatch as applySdkAuthPatch } from "../plugin-sdk/provider-auth.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
@@ -81,7 +81,7 @@ describe("applyProviderAuthConfigPatchWithNormalization", () => {
   it("ignores undefined deletions under blocked __proto__ keys without mutating input", () => {
     const blockedKey = "__proto__";
     const config = { [blockedKey]: { retained: "before" } };
-    const baseLocal = pluginPatch(config) satisfies AurotroneConfig;
+    const baseLocal = pluginPatch(config) satisfies MaxConfig;
     const patch = pluginPatch({ [blockedKey]: { retained: undefined } });
 
     const next = applyAuthPatch(baseLocal, patch);
@@ -198,7 +198,7 @@ describe("applyProviderAuthConfigPatchWithNormalization", () => {
         },
       },
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       models: { providers: { fixture: { baseUrl: "http://127.0.0.1:8000/v1", models: [] } } },
     };
     const next = applySdkAuthPatch(config, result.configPatch);
@@ -210,14 +210,14 @@ describe("applyProviderAuthConfigPatchWithNormalization", () => {
   });
 
   it("accepts authored config input without materializing unrelated providers", () => {
-    const materialized: AurotroneConfig = {
+    const materialized: MaxConfig = {
       models: { providers: { fixture: { baseUrl: "https://provider.example/v1", models: [] } } },
     };
     const fullResult: ProviderAuthResult = { profiles: [], configPatch: materialized };
     expect(applySdkAuthPatch({}, fullResult.configPatch).models?.providers?.fixture).toMatchObject(
       materialized.models!.providers!.fixture!,
     );
-    const config: AurotroneConfigInput = {
+    const config: MaxConfigInput = {
       models: {
         providers: {
           fixture: { baseUrl: "https://provider.example/v1", models: [] },

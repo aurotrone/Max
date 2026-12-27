@@ -45,9 +45,9 @@ type FilePreviewModalProps = {
   fileRequest: () => Promise<void> | undefined;
   notice: string;
 };
-type AurotroneFilePreviewModal = SolidBridgeElement<FilePreviewModalProps>;
+type MaxFilePreviewModal = SolidBridgeElement<FilePreviewModalProps>;
 
-function FilePreviewContent(props: FilePreviewModalProps, host: AurotroneFilePreviewModal) {
+function FilePreviewContent(props: FilePreviewModalProps, host: MaxFilePreviewModal) {
   let modal: HTMLElement | undefined;
   let modalOpen = false;
   type Target = "search" | "item" | "button" | "close" | "body";
@@ -224,8 +224,8 @@ function FilePreviewContent(props: FilePreviewModalProps, host: AurotroneFilePre
   };
   return (
     <>
-      <style>{`${styles}\naurotrone-file-preview-modal { ${kbdStyles} }`}</style>
-      <aurotrone-modal-dialog
+      <style>{`${styles}\nmax-file-preview-modal { ${kbdStyles} }`}</style>
+      <max-modal-dialog
         prop:initialFocus={() =>
           [...targets.keys()]
             .filter((element) => element.isConnected && element.autofocus)
@@ -237,8 +237,8 @@ function FilePreviewContent(props: FilePreviewModalProps, host: AurotroneFilePre
         prop:onOpenChange={(open: boolean) => (modalOpen = open)}
         label={label()}
         style={{
-          "--aurotrone-modal-width": "min(1100px, 92vw)",
-          "--aurotrone-modal-max-height": "86vh",
+          "--max-modal-width": "min(1100px, 92vw)",
+          "--max-modal-max-height": "86vh",
         }}
         onModal-cancel={close}
         onKeyDown={handleKeydown}
@@ -420,21 +420,21 @@ function FilePreviewContent(props: FilePreviewModalProps, host: AurotroneFilePre
                   <Kbd keys={["↑", "↓"]} class="kbd" /> {t("filePreview.navigate")}
                 </span>
               </Show>
-              <aurotrone-modal-actions>
+              <max-modal-actions>
                 <button ref={capture("button")} class="button" onClick={close}>
                   {t("common.close")} <Kbd keys="esc" class="kbd" />
                 </button>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </footer>
           </Show>
         </div>
-      </aurotrone-modal-dialog>
+      </max-modal-dialog>
     </>
   );
 }
 
 export const FilePreviewModal = defineSolidBridge<FilePreviewModalProps>(
-  "aurotrone-file-preview-modal",
+  "max-file-preview-modal",
   FilePreviewContent,
   {
     properties: {
@@ -476,6 +476,6 @@ function fileKind(path: string): string {
 }
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-file-preview-modal": AurotroneFilePreviewModal;
+    "max-file-preview-modal": MaxFilePreviewModal;
   }
 }

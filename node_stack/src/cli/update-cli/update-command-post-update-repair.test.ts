@@ -15,7 +15,7 @@ import type { GatewayService, GatewayServiceState } from "../../daemon/service-t
 import { resolveGatewayService } from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import { createRetainedPackageSwap } from "../../infra/package-update-swap.test-support.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import * as stateSchemas from "../../infra/update-candidate-state.js";
 import { readUpdateStateSchemaVersions } from "../../infra/update-candidate-state.js";
 import { materializeUpdateCandidateStateWorker } from "../../infra/update-candidate-state.test-support.js";
@@ -31,7 +31,7 @@ import {
 import { defaultRuntime } from "../../runtime.js";
 import { classifyUpdateOutcome } from "../../shared/update-outcome-classification.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { writeAurotronePackageFixture } from "./update-cli-package.test-support.js";
+import { writeMaxPackageFixture } from "./update-cli-package.test-support.js";
 import { registerUnverifiedDefinitionRecoveryTests } from "./update-command-definition-recovery.test-support.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
 import type { FinishUpdateParams } from "./update-command-finish-types.js";
@@ -191,7 +191,7 @@ async function revalidateService(params: FinishUpdateParams, state: GatewayServi
 describe("post-activation failure settlement without inference", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(
       dirs.make("post-update-repair-native-"),
     );
     const actualService =
@@ -253,7 +253,7 @@ describe("post-activation failure settlement without inference", () => {
       const params = fixture();
       const run = params.opts.run!;
       const root = dirs.make("startup-package-");
-      const entry = await writeAurotronePackageFixture(root, "2026.9.3", { entrySource: "" });
+      const entry = await writeMaxPackageFixture(root, "2026.9.3", { entrySource: "" });
       const node = path.join(root, "node.exe");
       params.packageUpdateNodeRunner = path.join(root, "selected-node.exe");
       await fs.writeFile(node, "fixture runtime");
@@ -264,7 +264,7 @@ describe("post-activation failure settlement without inference", () => {
         ...(owner === "handoff" ? { handoffId: "managed-handoff", root } : {}),
       };
       const env = { ...run.env, APPDATA: String.raw`C:\Users\test\AppData\Roaming` };
-      const script = String.raw`C:\Users\test\.aurotrone\gateway.cmd`;
+      const script = String.raw`C:\Users\test\.max\gateway.cmd`;
       const programArguments = [
         node,
         "--max-old-space-size=3966",
@@ -313,7 +313,7 @@ describe("post-activation failure settlement without inference", () => {
       const row = getUpdateRun(run.runId, run)!;
       if (owner === "boot-fails") {
         expect(row).toMatchObject({ status: "succeeded", reason: "manual-gateway-start" });
-        expect(row.origin.nextAction).toBe("To start the Gateway, run `aurotrone gateway start`.");
+        expect(row.origin.nextAction).toBe("To start the Gateway, run `max gateway start`.");
         expect(findUpdateGatewayStop([row])).toBeUndefined();
         return;
       }
@@ -446,7 +446,7 @@ describe("post-activation failure settlement without inference", () => {
       const installedRoot = await fs.realpath(dirs.make("repair-installed-runtime-"));
       params.result.root = installedRoot;
       if (rollback !== "restored") {
-        await writeAurotronePackageFixture(installedRoot, "2026.9.3");
+        await writeMaxPackageFixture(installedRoot, "2026.9.3");
       }
       if (rollback === "unavailable") {
         params.result.mode = "git";
@@ -469,7 +469,7 @@ describe("post-activation failure settlement without inference", () => {
           [installedRoot, "2026.9.3"],
           [previousRoot, "2026.9.1"],
         ] as const) {
-          await writeAurotronePackageFixture(root, version, {
+          await writeMaxPackageFixture(root, version, {
             entryPath: path.join(root, "dist", "entry.js"),
             entrySource: "// fixture entrypoint\n",
           });
@@ -511,7 +511,7 @@ describe("post-activation failure settlement without inference", () => {
         params.rollbackBlockedReason = undefined;
         params.previousVerified = true;
         params.schemaVersions = await readUpdateStateSchemaVersions({
-          stateDir: run.env.AUROTRONE_STATE_DIR!,
+          stateDir: run.env.MAX_STATE_DIR!,
           config: {},
           env: run.env,
         });
@@ -595,10 +595,10 @@ describe("post-activation failure settlement without inference", () => {
     async (activated) => {
       const params = fixture();
       const run = params.opts.run!;
-      vi.stubEnv("AUROTRONE_WINDOWS_TASK_NAME", "repair-plugin-fixture");
-      run.env.AUROTRONE_WINDOWS_TASK_NAME = "repair-plugin-fixture";
+      vi.stubEnv("MAX_WINDOWS_TASK_NAME", "repair-plugin-fixture");
+      run.env.MAX_WINDOWS_TASK_NAME = "repair-plugin-fixture";
       const root = await fs.realpath(dirs.make("repair-plugin-windows-candidate-"));
-      await writeAurotronePackageFixture(root, "2026.9.3");
+      await writeMaxPackageFixture(root, "2026.9.3");
       const state = stoppedService(
         run.env,
         {
@@ -747,15 +747,15 @@ describe("post-activation failure settlement without inference", () => {
     async (receipt) => {
       const params = fixture("work");
       const run = params.opts.run!;
-      const stateDir = run.env.AUROTRONE_STATE_DIR!;
+      const stateDir = run.env.MAX_STATE_DIR!;
       const swap =
         receipt === "migration-verified" ? await createRetainedPackageSwap(stateDir) : undefined;
       mocks.version = swap ? "2.0.0" : "2026.9.7";
       const root = swap?.packageRoot ?? path.join(stateDir, "candidate");
-      await writeAurotronePackageFixture(root, mocks.version, { entrySource: "export {};\n" });
+      await writeMaxPackageFixture(root, mocks.version, { entrySource: "export {};\n" });
       const scratch = path.join(root, "tmp");
       await fs.mkdir(scratch);
-      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(scratch);
+      vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(scratch);
       params.root = root;
       const migration = receipt.startsWith("migration-");
       const localVersionOnly = receipt.startsWith("migration-local-");
@@ -774,8 +774,8 @@ describe("post-activation failure settlement without inference", () => {
         params.candidateSchemaVersions = { state: 18, agent: 23 };
         vi.spyOn(stateSchemas, "readUpdateStateSchemaVersions").mockImplementation(async () =>
           Object.entries({
-            "state/aurotrone.sqlite": 18,
-            "agents/main/agent/aurotrone-agent.sqlite": agentVersion,
+            "state/max.sqlite": 18,
+            "agents/main/agent/max-agent.sqlite": agentVersion,
             "client/credentials.sqlite": receipt === "migration-local-client-newer" ? 2 : 1,
             "control/services.sqlite": receipt === "migration-local-daemon-newer" ? 2 : 1,
           }).map(([file, userVersion]) => ({ path: path.join(stateDir, file), userVersion })),
@@ -811,7 +811,7 @@ describe("post-activation failure settlement without inference", () => {
         steps: [
           {
             name: currentCore ? "finalize-doctor" : "post-install verification",
-            command: "aurotrone doctor",
+            command: "max doctor",
             cwd: root,
             durationMs: 5_000,
             exitCode: 1,
@@ -819,7 +819,7 @@ describe("post-activation failure settlement without inference", () => {
             stderrTail: currentCore
               ? "Doctor refused a maintenance step."
               : migration
-                ? "Doctor config promotion refused: authority-check-failed: Aurotrone state is undergoing offline maintenance; retry when it finishes."
+                ? "Doctor config promotion refused: authority-check-failed: Max state is undergoing offline maintenance; retry when it finishes."
                 : "Doctor timed out while repairing state.",
             failureFacts: currentCore
               ? [{ check: "maintenance", code: "step-refused" }]
@@ -853,14 +853,14 @@ describe("post-activation failure settlement without inference", () => {
             : {
                 kind: "recoverable-maintenance" as const,
                 message:
-                  "Doctor timed out; all tracked process groups stopped. Run `aurotrone update repair`.",
+                  "Doctor timed out; all tracked process groups stopped. Run `max update repair`.",
               },
       };
       if (receipt !== "missing" && receipt !== "migration-verified") {
         params.result.steps.push(settledStep);
       }
       const unsettledReason =
-        "Doctor writers remain unsettled (PIDs: 41001, 41002). Data is at risk; run `aurotrone update repair` after they stop.";
+        "Doctor writers remain unsettled (PIDs: 41001, 41002). Data is at risk; run `max update repair` after they stop.";
       if (receipt === "unsettled") {
         params.result.steps.push({
           ...settledStep,
@@ -1059,14 +1059,14 @@ describe("post-activation failure settlement without inference", () => {
         expect(refusal).toMatchObject({ status: "failed", exitCode: 1 });
       }
       if (migration && !recovered) {
-        expect(report?.origin.nextAction).toContain("aurotrone --profile work doctor --fix");
-        expect(report?.origin.nextAction).toContain("aurotrone --profile work gateway start");
+        expect(report?.origin.nextAction).toContain("max --profile work doctor --fix");
+        expect(report?.origin.nextAction).toContain("max --profile work gateway start");
       }
       if (recovered) {
-        expect(report?.origin.nextAction).toContain("aurotrone --profile work update repair");
+        expect(report?.origin.nextAction).toContain("max --profile work update repair");
         expect(report?.origin.nextAction).toContain("installed Gateway is healthy");
         expect(report?.origin.nextAction).toContain("running on the retained state");
-        expect(report?.origin.nextAction).toContain("aurotrone --profile work gateway stop");
+        expect(report?.origin.nextAction).toContain("max --profile work gateway stop");
         expect(report?.origin.nextAction).not.toContain("migrated state");
       }
       if (receipt === "unsettled") {

@@ -1,5 +1,5 @@
 name: Setup Android toolchain
-description: Set up the pinned Java and Android SDK toolchain used by Aurotrone builds.
+description: Set up the pinned Java and Android SDK toolchain used by Max builds.
 inputs:
   cache-mode:
     description: Cache authority for this job (off, restore, or read-write).
@@ -215,8 +215,8 @@ runs:
         CI: "true"
       run: |
         pnpm install --frozen-lockfile --prefer-offline --optional \
-          --filter '@aurotrone/mermaid-renderer...' \
-          --filter '@aurotrone/gateway-protocol...' \
+          --filter '@max/mermaid-renderer...' \
+          --filter '@max/gateway-protocol...' \
           --config.ignore-scripts=false --config.engine-strict=false \
           --config.enable-pre-post-scripts=true --config.side-effects-cache=true
 
@@ -262,7 +262,7 @@ runs:
         current_uid="$(/usr/bin/id -u)"
         # uaccess can clear named ACLs between phone and Wear; device ownership survives it.
         printf 'SUBSYSTEM=="misc", KERNEL=="kvm", OWNER="%s", GROUP="kvm", MODE="0660"\n' "$current_uid" | \
-          /usr/bin/sudo /usr/bin/tee /etc/udev/rules.d/99-aurotrone-android-kvm.rules >/dev/null
+          /usr/bin/sudo /usr/bin/tee /etc/udev/rules.d/99-max-android-kvm.rules >/dev/null
         /usr/bin/sudo /usr/bin/udevadm control --reload-rules
         /usr/bin/sudo /usr/bin/udevadm trigger --action=change --subsystem-match=misc --sysname-match=kvm
         /usr/bin/sudo /usr/bin/udevadm settle --timeout=15

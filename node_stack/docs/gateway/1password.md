@@ -1,19 +1,19 @@
 ---
-summary: "Use the 1Password plugin, bundled skill, or official MCP with Aurotrone"
+summary: "Use the 1Password plugin, bundled skill, or official MCP with Max"
 read_when:
-  - You want API keys out of aurotrone.json and inside 1Password
+  - You want API keys out of max.json and inside 1Password
   - You run the Gateway headless and need service account auth for op
   - A Homebrew upgrade broke a manual 1Password exec provider
   - You want agents to read, inject, or maintain secrets with 1Password
 title: "1Password"
 ---
 
-Aurotrone pairs with **1Password** in four independent ways:
+Max pairs with **1Password** in four independent ways:
 
-- **Config secrets:** any [SecretRef](/gateway/secrets) field in `aurotrone.json` can resolve through the `op` CLI at runtime, so API keys never live in the config file.
+- **Config secrets:** any [SecretRef](/gateway/secrets) field in `max.json` can resolve through the `op` CLI at runtime, so API keys never live in the config file.
 - **Agent workflows:** the bundled `1password` skill teaches agents to sign in and read or inject secrets with `op` for their own tasks.
 - **Desktop environments:** the official 1Password MCP server gives interactive desktop agents approved access to 1Password Environments.
-- **Browser sign-in:** the `claude-cli` backend can use Claude Code's Chrome integration with [1Password for Claude](https://support.1password.com/1password-claude/), letting the agent sign in to websites without the password ever reaching the model or Aurotrone.
+- **Browser sign-in:** the `claude-cli` backend can use Claude Code's Chrome integration with [1Password for Claude](https://support.1password.com/1password-claude/), letting the agent sign in to websites without the password ever reaching the model or Max.
 
 ## Requirements
 
@@ -31,29 +31,29 @@ in first — the block writes that value to disk and then clears it from the
 environment, so without it you get an empty token file:
 
 ```bash
-aurotrone plugins enable onepassword
-mkdir -p ~/.aurotrone/credentials/onepassword
-chmod 700 ~/.aurotrone/credentials/onepassword
+max plugins enable onepassword
+mkdir -p ~/.max/credentials/onepassword
+chmod 700 ~/.max/credentials/onepassword
 printf '%s' "$OP_SERVICE_ACCOUNT_TOKEN" > \
-  ~/.aurotrone/credentials/onepassword/service-account-token
-chmod 600 ~/.aurotrone/credentials/onepassword/service-account-token
+  ~/.max/credentials/onepassword/service-account-token
+chmod 600 ~/.max/credentials/onepassword/service-account-token
 unset OP_SERVICE_ACCOUNT_TOKEN
 ```
 
-When `AUROTRONE_STATE_DIR` is set, use that directory instead of
-`~/.aurotrone`. Then generate and apply a SecretRef plan:
+When `MAX_STATE_DIR` is set, use that directory instead of
+`~/.max`. Then generate and apply a SecretRef plan:
 
 ```bash
-aurotrone onepassword secretref setup \
+max onepassword secretref setup \
   --openai-id op://Automation/OpenAI/credential \
   --anthropic-id op://Automation/Anthropic/credential \
-  --plan-out ./aurotrone-1password-secrets-plan.json
+  --plan-out ./max-1password-secrets-plan.json
 
-aurotrone onepassword secretref status
-aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --allow-exec
-aurotrone secrets audit --check --allow-exec
-aurotrone secrets reload
+max onepassword secretref status
+max secrets apply --from ./max-1password-secrets-plan.json --dry-run --allow-exec
+max secrets apply --from ./max-1password-secrets-plan.json --allow-exec
+max secrets audit --check --allow-exec
+max secrets reload
 ```
 
 The setup command requires at least one target. Before the plan is applied,
@@ -64,21 +64,21 @@ trusted `op` executable, and accepted non-empty token file are all ready.
 The plugin accepts native
 `op://<vault>/<item>/<field>` and
 `op://<vault>/<item>/<section>/<field>` references. It resolves only
-registered Aurotrone credential targets, bounds parallel `op read` calls, and
+registered Max credential targets, bounds parallel `op read` calls, and
 forces desktop-app integration off. See the
 [plugin guide](/plugins/onepassword) for manual configuration, custom targets,
 and the separate audited agent tool.
 
 ## The 1password skill for agents
 
-Aurotrone bundles a `1password` skill that teaches agents to select an available
+Max bundles a `1password` skill that teaches agents to select an available
 auth mode, verify access, and prefer `op run` or `op inject` over writing secret
 values to disk.
 
 Agents use it for workflows that intentionally exceed the plugin's narrow
 contracts, for example creating or rotating an item or injecting credentials
-into a one-off command. When a credential is already wired to an Aurotrone
-SecretRef target, the owning Aurotrone workflow should resolve it; the agent does
+into a one-off command. When a credential is already wired to an Max
+SecretRef target, the owning Max workflow should resolve it; the agent does
 not need to call `op` directly.
 
 ## Official 1Password MCP server
@@ -91,14 +91,14 @@ local process through an in-memory `.env` file; secret values are not returned
 to the MCP client or model.
 
 It does not provide headless service-account access to arbitrary vault items,
-and the Aurotrone plugin does not call it. If an MCP-managed Environment launches
-Aurotrone with variables already mounted, use Aurotrone's `env` SecretRefs for
+and the Max plugin does not call it. If an MCP-managed Environment launches
+Max with variables already mounted, use Max's `env` SecretRefs for
 those values. Use the plugin when the Gateway itself should resolve 1Password
 references on startup or reload.
 
 ## Browser sign-in with 1Password for Claude
 
-[1Password for Claude](https://support.1password.com/1password-claude/) lets Claude request a login while the 1Password browser extension fills the credential directly into the page over an encrypted channel. The secret never enters the model context, the transcript, or Aurotrone. When Aurotrone runs the [`claude-cli` backend](/gateway/cli-backends#claude-cli-specifics) with Claude Code's Chrome integration enabled, agent tasks can use that flow for websites that need a real signed-in session.
+[1Password for Claude](https://support.1password.com/1password-claude/) lets Claude request a login while the 1Password browser extension fills the credential directly into the page over an encrypted channel. The secret never enters the model context, the transcript, or Max. When Max runs the [`claude-cli` backend](/gateway/cli-backends#claude-cli-specifics) with Claude Code's Chrome integration enabled, agent tasks can use that flow for websites that need a real signed-in session.
 
 What this requires, beyond the backend itself:
 
@@ -106,9 +106,9 @@ What this requires, beyond the backend itself:
 - Claude Code signed in to a direct Anthropic plan. Chrome integration is not available through Amazon Bedrock, Google Cloud, or other third-party providers.
 - The one-time 1Password connection on the Anthropic side: 1Password for Claude is set up through the Claude desktop app or extension flow described in [1Password's guide](https://support.1password.com/1password-claude/), and it is currently a macOS beta. On 1Password Business, an administrator must first enable "Allow AI agents to autofill for users" under Policies; Anthropic Team/Enterprise plans also ship with the integration off until an Owner enables it.
 - A [CLI backend plugin](/plugins/cli-backend-plugins) that adds `--chrome` to the Claude launch args; the bundled backend does not enable Chrome.
-- A person at the gateway host: every credential use shows a 1Password prompt confirmed there (for example with Touch ID). Under a restrictive exec policy the browser tool calls themselves are also relayed to your channel as Aurotrone approvals first.
+- A person at the gateway host: every credential use shows a 1Password prompt confirmed there (for example with Touch ID). Under a restrictive exec policy the browser tool calls themselves are also relayed to your channel as Max approvals first.
 
-Before wiring this into Aurotrone, verify the pieces in an interactive session on the gateway host: run `claude --chrome`, confirm the extension connects, and check that the `claude-in-chrome` tools include the credential tools. If they do not appear there, they will not appear through Aurotrone either.
+Before wiring this into Max, verify the pieces in an interactive session on the gateway host: run `claude --chrome`, confirm the extension connects, and check that the `claude-in-chrome` tools include the credential tools. If they do not appear there, they will not appear through Max either.
 
 One-time passcodes are filled by 1Password on the same page; never relay verification codes or passwords through chat. Headless or remote gateways cannot use this flow today because the approval and the browser both live on the gateway host.
 
@@ -127,8 +127,8 @@ One-time passcodes are filled by 1Password on the same page; never relay verific
 - A resolver request is limited to 32 references. Reads run four at a time with
   a seven-second per-read timeout; the provider-wide 90-second timeout covers
   the full supported batch plus process and permission-check overhead.
-- Never place secret values in `aurotrone.json`, logs, or chat. Scope the service
-  account to only the vaults and items Aurotrone needs.
+- Never place secret values in `max.json`, logs, or chat. Scope the service
+  account to only the vaults and items Max needs.
 
 ## Troubleshooting
 
@@ -137,7 +137,7 @@ One-time passcodes are filled by 1Password on the same page; never relay verific
 - `op` is not trusted: use an executable owned by the current user or root and
   remove group/other write access from the executable and its parent chain.
 - Authentication fails: check the plugin token file, its contents, and the
-  service account's vault permissions with `aurotrone onepassword status`.
+  service account's vault permissions with `max onepassword status`.
 - A reference is rejected: include the vault explicitly and use stable vault,
   item, section, and field IDs when names are long or contain unsupported
   1Password reference characters.
@@ -156,7 +156,7 @@ request, then checks the real executable and its parent directories before
 passing the service-account token. An existing `AURO_1PASSWORD_OP` override
 can name the stable absolute Homebrew link and receives the same checks.
 The plugin follows a replacement link after an upgrade without storing its
-versioned target in `aurotrone.json`. Group- or other-writable executables still
+versioned target in `max.json`. Group- or other-writable executables still
 fail, as do parent directories that let another user replace the checked path.
 
 Before migrating, map every existing credential target to the exact 1Password
@@ -169,10 +169,10 @@ Create the plugin token file as shown above, then generate a plan with explicit
 mappings, for example:
 
 ```bash
-aurotrone onepassword secretref setup \
+max onepassword secretref setup \
   --target 'models.providers.anthropic.apiKey=op://Automation/Anthropic/credential' \
   --target 'models.providers.openai.apiKey=op://Automation/OpenAI/credential' \
-  --plan-out ./aurotrone-1password-secrets-plan.json
+  --plan-out ./max-1password-secrets-plan.json
 ```
 
 Inspect the plan's provider alias and every target before using the status,

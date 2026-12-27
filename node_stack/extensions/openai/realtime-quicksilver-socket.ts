@@ -5,8 +5,8 @@ import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
   resolveRuntimeWorkerArgv,
-} from "aurotrone/plugin-sdk/process-runtime";
-import type { RealtimeVoiceAudioOutputPort } from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/process-runtime";
+import type { RealtimeVoiceAudioOutputPort } from "max/plugin-sdk/realtime-voice";
 import { OpenAIQuicksilverPendingAudio } from "./realtime-quicksilver-audio-buffer.js";
 import {
   QUICKSILVER_SOCKET_AUDIO_BATCH_BYTES,

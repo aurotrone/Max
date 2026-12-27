@@ -1,10 +1,10 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentReadOnlyDatabase } from "../../state/max-agent-db-readonly-open.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import { iterateSessionColdRecords } from "./session-cold-storage-chunks.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
 import { createToolUsageTranscriptAccumulator } from "./tool-usage-import.js";
@@ -17,7 +17,7 @@ import type { AgentToolUsageImportReadInput, AgentToolUsageReadInput } from "./t
 import { readTranscriptPayload } from "./transcript-payload-read.js";
 
 function scanAgentToolUsageInDatabase(
-  { db, path }: AurotroneAgentReadOnlyDatabase,
+  { db, path }: MaxAgentReadOnlyDatabase,
   input: Pick<
     AgentToolUsageImportReadInput,
     "catalog" | "since" | "before" | "executingAgentId" | "previous"
@@ -109,7 +109,7 @@ function scanAgentToolUsageInDatabase(
 }
 
 export function readAgentToolUsageInWorker(input: AgentToolUsageReadInput) {
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     ({ db }) => runSqliteReadSnapshotSync(db, () => readAgentToolUsageInDatabase(db, input.now)),
     { ...input.database, env: input.env },
   );
@@ -123,7 +123,7 @@ export function readAgentToolUsageInWorker(input: AgentToolUsageReadInput) {
 }
 
 export function readAgentToolUsageImportInWorker(input: AgentToolUsageImportReadInput) {
-  const receipts = withAurotroneAgentDatabaseReadOnly(
+  const receipts = withMaxAgentDatabaseReadOnly(
     ({ db }) => readAgentToolUsageLiveRunsInDatabase(db, input.before),
     { ...input.counterDatabase, env: input.env },
   );
@@ -134,7 +134,7 @@ export function readAgentToolUsageImportInWorker(input: AgentToolUsageImportRead
   for (const runId of input.activeRunIds ?? []) {
     liveRuns.add(runId);
   }
-  const read = withAurotroneAgentDatabaseReadOnly(
+  const read = withMaxAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(database.db, () =>
         scanAgentToolUsageInDatabase(database, input, liveRuns),

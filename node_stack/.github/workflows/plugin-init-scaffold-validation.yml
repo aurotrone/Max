@@ -50,7 +50,7 @@ concurrency:
 
 jobs:
   scope:
-    if: github.event_name == 'schedule' && github.repository == 'aurotrone/aurotrone'
+    if: github.event_name == 'schedule' && github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     outputs:
       changed: ${{ steps.scope.outputs.changed }}
@@ -91,7 +91,7 @@ jobs:
   validate-provider-scaffold:
     needs: scope
     name: Validate provider scaffold
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.scope.outputs.changed == 'true') && (github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.AUROTRONE_CI_ON_PUSH == 'true') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.scope.outputs.changed == 'true') && (github.event_name != 'schedule' || github.repository == 'max/Max') && (github.event_name != 'push' || github.ref != 'refs/heads/main' || vars.MAX_CI_ON_PUSH == 'true') && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

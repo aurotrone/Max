@@ -1,5 +1,5 @@
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { expect, vi } from "vitest";
 import plugin from "../../index.js";
 import * as boundedTurn from "./bounded-turn.js";

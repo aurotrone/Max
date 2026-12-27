@@ -17,7 +17,7 @@ export async function retryGatewayWorkerStartupRecovery<T>(params: {
       }
       if (attempt === WORKER_STARTUP_RECOVERY_ATTEMPTS) {
         throw new Error(
-          `${params.operation} failed after ${attempt} attempts: the database is locked by another process or connection. Run aurotrone doctor or aurotrone gateway status --deep to diagnose the lock.`,
+          `${params.operation} failed after ${attempt} attempts: the database is locked by another process or connection. Run max doctor or max gateway status --deep to diagnose the lock.`,
           { cause: error },
         );
       }

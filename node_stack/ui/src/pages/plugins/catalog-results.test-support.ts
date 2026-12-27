@@ -14,7 +14,7 @@ export function plugin(
     catalog: {
       name: id,
       summary: `${id} summary`,
-      author: "aurotrone",
+      author: "max",
       official: true,
       categories: ["tools"],
       downloads: 1_200,

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { readSnakeCaseParamRaw } from "./param-key.js";
 
 type PollCreationParamKind = "string" | "stringArray" | "positiveInteger" | "boolean";

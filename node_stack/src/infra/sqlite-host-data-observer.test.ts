@@ -2,8 +2,8 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "./node-sqlite.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -12,13 +12,13 @@ describe("host data SQL observation", () => {
   it.each(["state", "agent", "memory", "unknown", "raw"] as const)(
     "detects every host SQL operation on %s data, including statements prepared before observation",
     async (kind) => {
-      await withAurotroneTestState({ label: "sql-observer-data" }, async (state) => {
+      await withMaxTestState({ label: "sql-observer-data" }, async (state) => {
         const native = requireNodeSqlite();
         const location =
           kind === "memory" || kind === "unknown" || kind === "raw"
             ? ":memory:"
             : kind === "state"
-              ? resolveAurotroneStateSqlitePath(state.env)
+              ? resolveMaxStateSqlitePath(state.env)
               : path.join(state.stateDir, "agent.sqlite");
         if (location !== ":memory:") {
           mkdirSync(path.dirname(location), { recursive: true });

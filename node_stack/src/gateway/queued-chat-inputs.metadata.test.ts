@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { dispatchInboundMessage } from "../auto-reply/dispatch.js";
 import { getRequesterProfile } from "../auto-reply/requester-profile.js";
@@ -23,7 +23,7 @@ import {
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { GatewayDispatchUnavailableError } from "../infra/restart-recovery-errors.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { setDisplayName, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -166,7 +166,7 @@ it("restores participation and literal commands from durable restart custody", a
   const retained = await retireOriginalInputs(fixture);
   const rows = (await readSessionQueuedInputPage(retained.target)).rows;
   expect(rows).toHaveLength(1);
-  expect(JSON.parse(rows[0]!.message_json)["__aurotrone"]?.participationCeiling).toBeUndefined();
+  expect(JSON.parse(rows[0]!.message_json)["__max"]?.participationCeiling).toBeUndefined();
   const source = decodeQueuedOperatorRecoverySource(JSON.parse(rows[0]!.origin_source_json!));
   expect(source).toMatchObject({
     kind: "gateway",
@@ -404,14 +404,14 @@ it.each(["allowed", "worker opening", "different sender", "revoked device"] as c
     if (change === "revoked device") {
       persistDevices(resolveStateDir(), [], "both");
     }
-    const database = openAurotroneAgentDatabase({
+    const database = openMaxAgentDatabase({
       agentId: fixture.scope.agentId,
       path: retained.target.storePath,
     });
     if (change === "worker opening") {
       const [row] = (await readSessionQueuedInputPage(retained.target)).rows;
       expect(JSON.parse(row!.message_json)).toMatchObject({
-        __aurotrone: { senderIdentity: { type: "profile", id: created.profile.id } },
+        __max: { senderIdentity: { type: "profile", id: created.profile.id } },
         provenance: { kind: "external_user" },
       });
       expect(row!.origin_source_json).toBeNull();

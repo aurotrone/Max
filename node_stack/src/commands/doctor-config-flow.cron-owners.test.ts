@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { performance as monotonicPerformance } from "node:perf_hooks";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, transformConfigFile } from "../config/config.js";
 import { CRON_AGENT_SELECTION_REQUIRED_MESSAGE } from "../cron/agent-id.js";
@@ -20,18 +20,18 @@ import { mintCronStandingGrantLocked } from "../gateway/operator-approval-standi
 import * as sqliteSnapshot from "../infra/sqlite-snapshot.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { pruneAgentConfig } from "./agents.config.js";
 import {
   prepareDoctorContext,
@@ -39,13 +39,13 @@ import {
 } from "./doctor-config-flow.test-support.js";
 import { maybeRepairLegacyCronStore } from "./doctor/cron/index.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let storePath: string;
 const stops: Array<() => Promise<void>> = [];
 beforeEach(async () => {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "doctor-cron-owner",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   storePath = state.statePath("cron", "jobs.json");
   await state.writeConfig(sourceConfig());
@@ -62,7 +62,7 @@ afterEach(async () => {
 });
 
 function sql(parts: TemplateStringsArray, ...values: SQLInputValue[]) {
-  const statement = openAurotroneStateDatabase().db.prepare(parts.join("?"));
+  const statement = openMaxStateDatabase().db.prepare(parts.join("?"));
   return {
     run: () => statement.run(...values),
     get: () => statement.get(...values),
@@ -71,7 +71,7 @@ function sql(parts: TemplateStringsArray, ...values: SQLInputValue[]) {
 }
 
 function storeKey(store = storePath) {
-  return resolveCronStoreKeyInDatabase(openAurotroneStateDatabase().db, store);
+  return resolveCronStoreKeyInDatabase(openMaxStateDatabase().db, store);
 }
 
 function sourceConfig(options: { store?: string; legacy?: boolean; markerless?: boolean } = {}) {
@@ -106,7 +106,7 @@ const saveJobs = (store: string, ...jobs: Partial<CronJob>[]) =>
   saveCronJobsStore(store, { version: 1, jobs: jobs.map(makeCronJob) });
 
 function rows() {
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   return loadCronRows(db, resolveCronStoreKeyInDatabase(db, storePath));
 }
 
@@ -129,7 +129,7 @@ function backupRows(backupPath: string, verify = false) {
 }
 
 async function backups() {
-  const databasePath = openAurotroneStateDatabase().path;
+  const databasePath = openMaxStateDatabase().path;
   return (await fs.readdir(path.dirname(databasePath)))
     .filter(
       (name) =>
@@ -381,7 +381,7 @@ it.each([
   const oldWriterRecreation = entry === "health write";
   const retainedGrantGeneration = 40;
   if (oldWriterRecreation) {
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
     sql`INSERT INTO operator_approvals (
              cursor_id, approval_id, resolution_ref, kind, status, presentation_json,
              reviewer_device_ids_json, audience_session_keys_json, runtime_epoch,
@@ -393,7 +393,7 @@ it.each([
       loadedCronStoreFromRows(rows()).store.jobs.find((job) => job.id === "historical"),
       "historical cron job",
     );
-    runAurotroneStateWriteTransaction((database) =>
+    runMaxStateWriteTransaction((database) =>
       mintCronStandingGrantLocked(database, {
         approvalId: "historical-approval",
         agentId: "ops",

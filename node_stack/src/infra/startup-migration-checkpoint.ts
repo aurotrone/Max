@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
-import { withAurotroneStateStartupMigrationCheckpointDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withExistingMaxStateDatabaseCurrentReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
+import { withMaxStateStartupMigrationCheckpointDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  acquireAurotroneStateLeaseInTransaction,
-  readAurotroneStateLeaseExpiry,
-  reclaimDeadAurotroneStateLeaseInTransaction,
-  releaseAurotroneStateLeaseInTransaction,
-  renewAurotroneStateLeaseInTransaction,
-} from "../state/aurotrone-state-lease-store.js";
-import { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
+  acquireMaxStateLeaseInTransaction,
+  readMaxStateLeaseExpiry,
+  reclaimDeadMaxStateLeaseInTransaction,
+  releaseMaxStateLeaseInTransaction,
+  renewMaxStateLeaseInTransaction,
+} from "../state/max-state-lease-store.js";
+import { assertMaxStateWriteAllowed } from "../state/max-state-ownership.js";
 import { VERSION } from "../version.js";
 import { acquireWithWait } from "./acquire-with-wait.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
@@ -27,7 +27,7 @@ import {
 } from "./state-lease-process-owner.js";
 
 type StartupMigrationCheckpointDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "schema_meta" | "state_leases"
 >;
 
@@ -69,13 +69,13 @@ function writeStartupMigrationCheckpointDatabase<T>(
   env: NodeJS.ProcessEnv,
   callback: (db: EngineConnection) => T,
 ): T {
-  const databasePath = resolveAurotroneStateSqlitePath(env);
-  return withAurotroneStateStartupMigrationCheckpointDatabase(
+  const databasePath = resolveMaxStateSqlitePath(env);
+  return withMaxStateStartupMigrationCheckpointDatabase(
     (db) =>
       runSqliteImmediateTransactionSync(
         db,
         () => {
-          assertAurotroneStateWriteAllowed({ database: db, databasePath, env });
+          assertMaxStateWriteAllowed({ database: db, databasePath, env });
           return callback(db);
         },
         {
@@ -90,7 +90,7 @@ function writeStartupMigrationCheckpointDatabase<T>(
 function assertStartupMigrationLeaseOwned(expiresAt: number | undefined): void {
   if (expiresAt === undefined) {
     throw new StartupMigrationLeaseLostError(
-      "Aurotrone startup migration lease was lost before startup migrations completed; retry so migrations can run under a fresh lease.",
+      "Max startup migration lease was lost before startup migrations completed; retry so migrations can run under a fresh lease.",
     );
   }
 }
@@ -101,7 +101,7 @@ function acquireStartupMigrationLease(
 ): StartupMigrationLease {
   const env = params.env ?? process.env;
   const owner = params.owner ?? randomUUID();
-  return withAurotroneStateStartupMigrationCheckpointDatabase(
+  return withMaxStateStartupMigrationCheckpointDatabase(
     (connection) => {
       const nowMs = now();
       const ownerPid = params.ownerPid ?? process.pid;
@@ -118,13 +118,13 @@ function acquireStartupMigrationLease(
         connection,
         () => {
           const db = connection;
-          assertAurotroneStateWriteAllowed({
+          assertMaxStateWriteAllowed({
             database: db,
-            databasePath: resolveAurotroneStateSqlitePath(env),
+            databasePath: resolveMaxStateSqlitePath(env),
             env,
           });
           const acquire = () =>
-            acquireAurotroneStateLeaseInTransaction(
+            acquireMaxStateLeaseInTransaction(
               db,
               identity,
               STARTUP_MIGRATION_LEASE_TTL_MS,
@@ -132,19 +132,19 @@ function acquireStartupMigrationLease(
               nowMs,
             );
           if (acquire().kind === "held") {
-            const existing = reclaimDeadAurotroneStateLeaseInTransaction(db, identity);
+            const existing = reclaimDeadMaxStateLeaseInTransaction(db, identity);
             if (existing) {
               const existingOwner = parseStateLeaseProcessOwner(existing.payloadJson);
               const ownerHint = existingOwner ? ` (held by pid ${existingOwner.pid})` : "";
               throw new StartupMigrationLeaseConflictError(
-                `Aurotrone startup migrations are already running for this state directory; retry after the other Aurotrone process finishes or after ${new Date(existing.expiresAt ?? expiresAt).toISOString()}.${ownerHint}`,
+                `Max startup migrations are already running for this state directory; retry after the other Max process finishes or after ${new Date(existing.expiresAt ?? expiresAt).toISOString()}.${ownerHint}`,
               );
             }
             acquire();
           }
         },
         {
-          databaseLabel: resolveAurotroneStateSqlitePath(env),
+          databaseLabel: resolveMaxStateSqlitePath(env),
           operationLabel: "state.startup-migration.lease.acquire",
         },
       );
@@ -154,21 +154,21 @@ function acquireStartupMigrationLease(
         assertOwned: () =>
           assertStartupMigrationLeaseOwned(
             withEngineStoreAdmission(() =>
-              withExistingAurotroneStateDatabaseCurrentReadOnly(
-                ({ db }) => readAurotroneStateLeaseExpiry(db, identity),
+              withExistingMaxStateDatabaseCurrentReadOnly(
+                ({ db }) => readMaxStateLeaseExpiry(db, identity),
                 { env },
               ),
             ),
           ),
         assertOwnedInTransaction: (database, assertionParams = {}) => {
           assertStartupMigrationLeaseOwned(
-            readAurotroneStateLeaseExpiry(database, identity, assertionParams.nowMs),
+            readMaxStateLeaseExpiry(database, identity, assertionParams.nowMs),
           );
         },
         heartbeat: (heartbeatParams = {}) => {
           const heartbeatNowMs = heartbeatParams.nowMs ?? Date.now();
           writeStartupMigrationCheckpointDatabase(env, (db) => {
-            const renewed = renewAurotroneStateLeaseInTransaction(
+            const renewed = renewMaxStateLeaseInTransaction(
               db,
               identity,
               STARTUP_MIGRATION_LEASE_TTL_MS,
@@ -180,7 +180,7 @@ function acquireStartupMigrationLease(
         },
         release: () => {
           writeStartupMigrationCheckpointDatabase(env, (db) =>
-            releaseAurotroneStateLeaseInTransaction(db, identity),
+            releaseMaxStateLeaseInTransaction(db, identity),
           );
         },
       };

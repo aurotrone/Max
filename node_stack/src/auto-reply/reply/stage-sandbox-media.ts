@@ -1,10 +1,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { safeFileURLToPath } from "@aurotrone/fs-safe/advanced";
-import { isInboundPathAllowed } from "@aurotrone/media-core/inbound-path-policy";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeFileURLToPath } from "@max/fs-safe/advanced";
+import { isInboundPathAllowed } from "@max/media-core/inbound-path-policy";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { assertSandboxPath } from "../../agents/sandbox-paths.js";
 import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
@@ -18,13 +18,13 @@ import { resolveEffectiveToolFsWorkspaceOnly } from "../../agents/tool-fs-policy
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { runWorkspaceFilesystemOperation } from "../../agents/workspace-filesystem.js";
 import { captureWorkspaceFilesystemEvidence } from "../../agents/workspace-state-guard.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import { FsSafeError, openLocalFileSafely, readLocalFileSafely } from "../../infra/fs-safe.js";
 import { retryAsync } from "../../infra/retry.js";
 import { normalizeScpRemoteHost, normalizeScpRemotePath } from "../../infra/scp-host.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { resolveChannelRemoteInboundAttachmentRoots } from "../../media/channel-inbound-roots.js";
 import {
   resolveChannelMediaLimit,
@@ -57,7 +57,7 @@ const EMPTY_STAGE_RESULT: StageSandboxMediaResult = { staged: new Map() };
 type StageSandboxMediaParams = {
   ctx: MsgContext;
   sessionCtx: TemplateContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   workspaceDir: string;
@@ -303,7 +303,7 @@ async function stageSandboxMediaIntoWorkspace(
           signal: abortSignal,
         });
         if (created !== "created") {
-          throw new Error("Input staging directory is not owned by Aurotrone");
+          throw new Error("Input staging directory is not owned by Max");
         }
         stagingReady = true;
       }
@@ -340,7 +340,7 @@ async function stageSandboxMediaIntoWorkspace(
         if (!safeRemotePath) {
           throw new Error("invalid remote path for SCP");
         }
-        const tmpRoot = resolvePreferredAurotroneTmpDir();
+        const tmpRoot = resolvePreferredMaxTmpDir();
         await fs.mkdir(tmpRoot, { recursive: true });
         const tmpDir = await fs.mkdtemp(path.join(tmpRoot, "stage-sandbox-media-"));
         const tmpPath = path.join(tmpDir, "download");

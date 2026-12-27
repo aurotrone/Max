@@ -1,6 +1,6 @@
-import type { AurotronePluginApi, AurotronePluginServiceV2 } from "aurotrone/plugin-sdk/plugin-entry";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { MaxPluginApi, MaxPluginServiceV2 } from "max/plugin-sdk/plugin-entry";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
+import { resolveSecretInputString } from "max/plugin-sdk/secret-input";
 import { listXRuntimeAccountIds, resolveXAccount } from "./accounts.js";
 import { openXAllowlist } from "./allowlist.js";
 import { getXApi } from "./client.js";
@@ -9,8 +9,8 @@ import { XBudgetExceededError } from "./spend.js";
 import { emptyXGitHubSnapshot, syncXGitHub } from "./verified-github.js";
 
 export function createXGitHubService(
-  api: Pick<AurotronePluginApi, "runtime">,
-): AurotronePluginServiceV2 {
+  api: Pick<MaxPluginApi, "runtime">,
+): MaxPluginServiceV2 {
   let activeAccounts: string[] = [];
   return {
     id: "x-verified-github",

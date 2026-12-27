@@ -52,7 +52,7 @@ describe("supervised gateway lock recovery", () => {
   it("retries lifecycle contention without treating a healthy port as ownership", async () => {
     const error = new GatewayLockError(
       "failed to acquire gateway state ownership",
-      new GatewayStateOwnerContentionError("/synthetic/state/aurotrone.sqlite"),
+      new GatewayStateOwnerContentionError("/synthetic/state/max.sqlite"),
     );
     const startLoop = vi
       .fn<() => Promise<void>>()
@@ -110,7 +110,7 @@ describe("supervised gateway lock recovery", () => {
       const error =
         code === "embedded owner"
           ? new GatewayLockError(
-              "another embedded Aurotrone state writer is active (pid 123); lock timeout after 5000ms",
+              "another embedded Max state writer is active (pid 123); lock timeout after 5000ms",
             )
           : new GatewayLockError(
               "failed to acquire gateway state ownership",
@@ -155,7 +155,7 @@ describe("supervised gateway lock recovery", () => {
     expect(inspectGatewayTlsCertificateMock).toHaveBeenCalledTimes(2);
   });
 
-  it("recognizes only the Aurotrone health response", () => {
+  it("recognizes only the Max health response", () => {
     const health = (code: number, body: string) => testing.isGatewayHealthzResponse(code, body);
     expect(health(200, '{"ok":true,"status":"live"}')).toBe(true);
     expect(health(200, '{"ok":true,"status":"ready"}')).toBe(false);

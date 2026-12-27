@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createColdPluginConfig,
   createColdPluginFixture,
@@ -11,7 +11,7 @@ import {
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as AurotroneConfig,
+  config: {} as MaxConfig,
   logs: [] as string[],
 }));
 
@@ -43,7 +43,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 afterAll(() => vi.unstubAllEnvs());
 
 it("does not execute an unrelated provider plugin", async () => {
-  const tempRoot = tempDirs.make("aurotrone-models-status-route-");
+  const tempRoot = tempDirs.make("max-models-status-route-");
   const pluginRoot = path.join(tempRoot, "unrelated-provider");
   fs.mkdirSync(pluginRoot, { recursive: true });
   const fixture = createColdPluginFixture({
@@ -51,9 +51,9 @@ it("does not execute an unrelated provider plugin", async () => {
     pluginId: "unrelated-provider",
     providerId: "unrelated-provider",
   });
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_HOME", path.join(tempRoot, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempRoot, "state"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(tempRoot, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempRoot, "state"));
   testState.config = {
     agents: {
       defaults: {
@@ -65,9 +65,9 @@ it("does not execute an unrelated provider plugin", async () => {
   };
 
   for (const argv of [
-    ["node", "aurotrone", "models", "status", "--json"],
-    ["node", "aurotrone", "models", "--json"],
-    ["node", "aurotrone", "models", "--agent", "main", "--status-json"],
+    ["node", "max", "models", "status", "--json"],
+    ["node", "max", "models", "--json"],
+    ["node", "max", "models", "--agent", "main", "--status-json"],
   ]) {
     await expect(tryRouteCli(argv)).resolves.toBe(true);
     const payload = JSON.parse(testState.logs.at(-1) ?? "{}") as { defaultModel?: string };

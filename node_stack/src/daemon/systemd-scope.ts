@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { normalizeHomeDirValue } from "@aurotrone/normalization-core/home-dir";
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeHomeDirValue } from "@max/normalization-core/home-dir";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { resolveStandaloneSidecarRoot } from "../../cli-invocation.mjs";
 import { isForegroundGatewayRunArgv } from "../../gateway-run-argv.mjs";
 import { buildParseArgv } from "../cli/argv.js";
@@ -24,13 +24,13 @@ import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { readDotEnvFileAsync } from "../infra/dotenv-global.js";
 import { hasErrnoCode, ignoreMissingPath } from "../infra/errno.js";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
-import { classifyAurotroneArgv } from "../infra/gateway-process-argv.js";
+import { classifyMaxArgv } from "../infra/gateway-process-argv.js";
 import { SystemdProfileConflictError } from "../infra/gateway-supervision.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { readDatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { parseTcpPortFromArgs } from "../infra/tcp-port.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   GATEWAY_SERVICE_KIND,
   isGatewayServiceEnv,
@@ -271,8 +271,8 @@ export function systemdGatewayOwnershipUnits(
   if (operation === "lifecycle") {
     return [selected];
   }
-  if (isNamedProfile(env) && env.AUROTRONE_SERVICE_KIND?.trim() !== NODE_SERVICE_KIND) {
-    const [current, legacy] = resolveGatewaySystemdServiceNameCandidates(env.AUROTRONE_PROFILE);
+  if (isNamedProfile(env) && env.MAX_SERVICE_KIND?.trim() !== NODE_SERVICE_KIND) {
+    const [current, legacy] = resolveGatewaySystemdServiceNameCandidates(env.MAX_PROFILE);
     if (legacy && selected === `${legacy}.service`) {
       return [selected, `${current}.service`];
     }
@@ -311,7 +311,7 @@ export async function assertSystemdGatewayUnitUnowned(
   if (!alternate) {
     return;
   }
-  const user = await findSystemdGatewayScope({ ...env, AUROTRONE_SYSTEMD_UNIT: selected }, "user");
+  const user = await findSystemdGatewayScope({ ...env, MAX_SYSTEMD_UNIT: selected }, "user");
   const seen = new Set<string>();
   const system =
     user &&
@@ -338,7 +338,7 @@ export async function assertNoSystemGatewayOwnership(
   timeoutMs?: number,
   operation: "write" | "lifecycle" = "write",
 ): Promise<void> {
-  if (env.AUROTRONE_SERVICE_KIND?.trim() === "node") {
+  if (env.MAX_SERVICE_KIND?.trim() === "node") {
     return;
   }
   const now = getServiceInspectionClock();
@@ -393,7 +393,7 @@ export async function assertNoSystemGatewayOwnershipForActivation(
 function unverifiedGatewayState(): ServiceOwnershipRefusalError {
   return new ServiceOwnershipRefusalError(
     "systemd-competing-managers",
-    "Aurotrone couldn’t verify that the two Gateways use separate data folders. Check that both folders are readable and each startup script uses its service’s folder, then retry.",
+    "Max couldn’t verify that the two Gateways use separate data folders. Check that both folders are readable and each startup script uses its service’s folder, then retry.",
   );
 }
 
@@ -450,32 +450,32 @@ async function readSystemdGatewayCommand(
   for (const key of [
     "HOME",
     "USERPROFILE",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
   ]) {
     const value =
-      key === "AUROTRONE_STATE_DIR" || key === "AUROTRONE_CONFIG_PATH"
+      key === "MAX_STATE_DIR" || key === "MAX_CONFIG_PATH"
         ? serviceEnv[key]?.trim()
         : normalizeHomeDirValue(serviceEnv[key]);
     if (value && !path.isAbsolute(value) && !/^~(?:$|[\\/])/.test(value)) {
       serviceEnv[key] = path.resolve(cwd, value);
     }
   }
-  const kind = serviceEnv.AUROTRONE_SERVICE_KIND?.trim();
+  const kind = serviceEnv.MAX_SERVICE_KIND?.trim();
   if (kind && kind !== GATEWAY_SERVICE_KIND) {
     return null;
   }
   const executable = command.programArguments[0] ?? "";
   const runtime = isNodeRuntime(executable) || isBunRuntime(executable);
   const profile = parseCliProfileArgs(
-    buildParseArgv(command.programArguments, runtime ? "aurotrone" : executable),
+    buildParseArgv(command.programArguments, runtime ? "max" : executable),
   );
   if (!profile.ok) {
     if (requireExclusiveState) {
       throw unverifiedGatewayState();
     }
-    throw new Error("Systemd Gateway profile could not be inspected. Set AUROTRONE_SYSTEMD_UNIT.");
+    throw new Error("Systemd Gateway profile could not be inspected. Set MAX_SYSTEMD_UNIT.");
   }
   if (profile.profile) {
     applyCliProfileEnv({ profile: profile.profile, env: serviceEnv, homedir: accountHome });
@@ -505,13 +505,13 @@ async function inspectSystemdGatewayCommandLayout(
     !(await resolveGatewayServicePackage(command, checkDeadline))?.packageRoot
   ) {
     throw new Error(
-      failureMessage ?? "Systemd Gateway launcher identity is unknown. Set AUROTRONE_SYSTEMD_UNIT.",
+      failureMessage ?? "Systemd Gateway launcher identity is unknown. Set MAX_SYSTEMD_UNIT.",
     );
   }
   if (!command.sourcePath) {
     throw new Error(
       failureMessage ??
-        "Systemd Gateway definition could not be inspected. Set AUROTRONE_SYSTEMD_UNIT.",
+        "Systemd Gateway definition could not be inspected. Set MAX_SYSTEMD_UNIT.",
     );
   }
   return command.sourcePath;
@@ -521,8 +521,8 @@ export async function resolveLegacySystemdUninstallTarget(
   env: GatewayServiceEnv,
   unitName: string,
 ): Promise<SystemdServiceReadTarget | "running" | "kept" | undefined> {
-  const defaultGateway = unitName === "aurotrone.service";
-  const selector = /^(?:AUROTRONE|AUROTRONE)_(?:HOME|STATE_DIR|PROFILE|CONFIG_PATH)=/u;
+  const defaultGateway = unitName === "max.service";
+  const selector = /^(?:MAX|MAX)_(?:HOME|STATE_DIR|PROFILE|CONFIG_PATH)=/u;
   const result = await execSystemctlUser(
     env,
     [
@@ -592,9 +592,9 @@ export async function resolveLegacySystemdUninstallTarget(
 
   const home = os.userInfo().homedir;
   const outsideHome = !isPathInside(home, unitPath);
-  const legacyUnit = resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE)
-    ? resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE)
-    : "aurotrone.service";
+  const legacyUnit = resolveGatewayProfileSuffix(env.MAX_PROFILE)
+    ? resolveLegacyGatewayProfileUnit(env.MAX_PROFILE)
+    : "max.service";
   if (outsideHome && unitName !== legacyUnit) {
     return retained;
   }
@@ -659,13 +659,13 @@ export async function resolveLegacySystemdUninstallTarget(
   ) {
     return retained;
   }
-  const identity = classifyAurotroneArgv(programArguments, {
+  const identity = classifyMaxArgv(programArguments, {
     command: "gateway",
     cwd: workingDirectory,
     requirePackageIdentity: true,
   });
   const serviceEnv: GatewayServiceEnv = { HOME: home, ...command.environment };
-  if (identity.kind !== "aurotrone") {
+  if (identity.kind !== "max") {
     const script = programArguments[entry];
     const runtime = programArguments[0] ?? "";
     if (
@@ -674,7 +674,7 @@ export async function resolveLegacySystemdUninstallTarget(
       !path.isAbsolute(script) ||
       !(await fs.stat(script).catch(ignoreMissingPath))?.isFile() ||
       (await detectGatewayLauncherMarker("linux", programArguments, workingDirectory)) !==
-        "aurotrone" ||
+        "max" ||
       Object.keys(serviceEnv).some((key) => selector.test(`${key}=`))
     ) {
       return retained;
@@ -780,7 +780,7 @@ export async function resolveLegacySystemdUninstallTarget(
 export async function resolveLegacySystemdInstallUnit(
   env: GatewayServiceEnv,
 ): Promise<SystemdServiceReadTarget | undefined> {
-  const legacy = resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE);
+  const legacy = resolveLegacyGatewayProfileUnit(env.MAX_PROFILE);
   if (!legacy || isNodeSystemdEnvironment(env)) {
     return undefined;
   }
@@ -818,14 +818,14 @@ export async function resolveLegacySystemdInstallEnvironment(
   const command = await readSystemdGatewayCommand(env, { ...target, unitPath });
   const entry = command ? resolveServiceEntrypointIndex(command.programArguments) : undefined;
   const unverified =
-    "Aurotrone couldn’t verify how this service starts. Check the service command and try again.";
+    "Max couldn’t verify how this service starts. Check the service command and try again.";
   if (!command?.sourcePath || entry === undefined) {
     throw new Error(unverified);
   }
   if (command.sourcePath !== unitPath) {
-    const status = formatCliCommand("aurotrone gateway status", env);
+    const status = formatCliCommand("max gateway status", env);
     throw new Error(
-      `A different service file is in use. Aurotrone left this file unchanged. Run ${status} to see the active file.`,
+      `A different service file is in use. Max left this file unchanged. Run ${status} to see the active file.`,
     );
   }
   if (stagedUnit) {
@@ -849,7 +849,7 @@ export async function resolveLegacySystemdInstallEnvironment(
     const file = await fs.stat(executable).catch(ignoreMissingPath);
     if (!runtime?.isDirectory() || !file?.isFile()) {
       throw new Error(
-        "The standalone installation is incomplete. Reinstall Aurotrone and try again.",
+        "The standalone installation is incomplete. Reinstall Max and try again.",
       );
     }
     await fs.access(executable, fs.constants.X_OK);
@@ -857,16 +857,16 @@ export async function resolveLegacySystemdInstallEnvironment(
   const saved = command.managedDefinition?.environment ?? command.environment;
   return {
     ...environment,
-    AUROTRONE_SYSTEMD_UNIT:
+    MAX_SYSTEMD_UNIT:
       `${resolveSystemdServiceName(saved)}.service` === target.unitName
-        ? saved.AUROTRONE_SYSTEMD_UNIT
+        ? saved.MAX_SYSTEMD_UNIT
         : undefined,
   };
 }
 
 function systemdGatewayCommandPort(command: GatewayServiceCommandConfig): number | null {
   const port = parseTcpPortFromArgs(command.programArguments);
-  const envPort = command.environment?.AUROTRONE_GATEWAY_PORT?.trim();
+  const envPort = command.environment?.MAX_GATEWAY_PORT?.trim();
   if (
     command.programArguments.some((arg) => arg === "--port" || arg.startsWith("--port=")) &&
     port === null
@@ -884,7 +884,7 @@ async function gatewaysShareDatabase(
   remaining: () => number | undefined,
 ): Promise<boolean> {
   const database = (serviceEnv: GatewayServiceEnv) =>
-    readDatabasePathIdentity(resolveAurotroneStateSqlitePath(serviceEnv)).catch(() => {
+    readDatabasePathIdentity(resolveMaxStateSqlitePath(serviceEnv)).catch(() => {
       throw unverifiedGatewayState();
     });
   const [peer, user] = await Promise.all([database(systemEnv), database(userEnv)]);
@@ -921,7 +921,7 @@ async function gatewaysShareDatabase(
     !owner?.stateDir ||
     (owner.pid !== runtime.pid &&
       (!group || inspectSystemdProcessMembershipSync(owner.pid, group) !== "inside")) ||
-    (await database({ AUROTRONE_STATE_DIR: owner.stateDir })).key !== peer.key
+    (await database({ MAX_STATE_DIR: owner.stateDir })).key !== peer.key
   ) {
     throw unverifiedGatewayState();
   }
@@ -1042,7 +1042,7 @@ async function readLegacySystemdGatewayTarget(
   options?.checkDeadline?.();
   const contents = await fs.readFile(unitPath, "utf8");
   const environment = parseSystemdInlineEnvironment(contents);
-  const kind = environment.AUROTRONE_SERVICE_KIND?.trim();
+  const kind = environment.MAX_SERVICE_KIND?.trim();
   const execStart = splitSystemdLogicalLines(contents)
     .map((line) => line.trim())
     .findLast((line) => {
@@ -1063,11 +1063,11 @@ async function readLegacySystemdGatewayTarget(
     !isForegroundGatewayRunArgv(invocation.argv) ||
     (!marked &&
       (await detectGatewayLauncherMarker("linux", programArguments, command?.workingDirectory)) !==
-        "aurotrone")
+        "max")
   ) {
-    if (marked || (await detectGatewayLauncherMarker("linux", localArguments)) === "aurotrone") {
+    if (marked || (await detectGatewayLauncherMarker("linux", localArguments)) === "max") {
       throw new Error(
-        "The service was left unchanged because Aurotrone could not verify that its command starts a Gateway.",
+        "The service was left unchanged because Max could not verify that its command starts a Gateway.",
       );
     }
     return null;
@@ -1085,7 +1085,7 @@ async function findMarkerOwnedSystemSystemdUnit(
     options?.timeoutMs && options.timeoutMs > 0 ? now() + options.timeoutMs : undefined;
   const allowedNames = new Set(resolveInstalledSystemdServiceNameCandidates(env));
   const legacyNames = new Set([...allowedNames].slice(1));
-  const explicitUnit = Boolean(env.AUROTRONE_SYSTEMD_UNIT?.trim());
+  const explicitUnit = Boolean(env.MAX_SYSTEMD_UNIT?.trim());
   const matchesIdentity = (label: string) =>
     systemdUnitMatchesIdentity(label, allowedNames, explicitUnit);
   const matchesDefault = (candidate: GatewayServiceEnv) =>
@@ -1104,7 +1104,7 @@ async function findMarkerOwnedSystemSystemdUnit(
     if (
       svc.platform !== "linux" ||
       svc.scope !== "system" ||
-      svc.marker !== "aurotrone" ||
+      svc.marker !== "max" ||
       !svc.label?.endsWith(".service")
     ) {
       continue;
@@ -1154,7 +1154,7 @@ async function findMarkerOwnedSystemSystemdUnit(
     );
     if (found) {
       throw new Error(
-        "Multiple systemd Gateway units use this installation. Set AUROTRONE_SYSTEMD_UNIT.",
+        "Multiple systemd Gateway units use this installation. Set MAX_SYSTEMD_UNIT.",
       );
     }
     found = { ...target, unitPath: sourcePath };
@@ -1205,7 +1205,7 @@ export async function findSystemdGatewayScope(
         unitName: scope === "system" ? resolveSystemdTemplateInstanceName(unitName, env) : unitName,
         unitPath,
       };
-      if (!env.AUROTRONE_SYSTEMD_UNIT?.trim() && name !== candidates[0]) {
+      if (!env.MAX_SYSTEMD_UNIT?.trim() && name !== candidates[0]) {
         const legacy = await readLegacySystemdGatewayTarget(env, target, options);
         if (!legacy) {
           continue;
@@ -1215,7 +1215,7 @@ export async function findSystemdGatewayScope(
       return target;
     }
   }
-  if (scope === "user" || env.AUROTRONE_SERVICE_KIND?.trim() === "node") {
+  if (scope === "user" || env.MAX_SERVICE_KIND?.trim() === "node") {
     return null;
   }
   options?.checkDeadline?.();
@@ -1229,7 +1229,7 @@ async function findCompetingSystemGateway(
   deadline: number | undefined,
   seen?: Set<string>,
 ): Promise<SystemdServiceReadTarget | null> {
-  const candidates = resolveGatewaySystemdServiceNameCandidates(env.AUROTRONE_PROFILE);
+  const candidates = resolveGatewaySystemdServiceNameCandidates(env.MAX_PROFILE);
   const account = os.userInfo().username;
   const names = new Set([
     ...candidates,
@@ -1276,7 +1276,7 @@ async function findCompetingSystemGateway(
       if (!unitPath) {
         throw new ServiceOwnershipRefusalError(
           "systemd-competing-managers",
-          `The system still has ${unitName} loaded, but Aurotrone couldn't find its service file. Ask the administrator to restore the file or retire the service before retrying.`,
+          `The system still has ${unitName} loaded, but Max couldn't find its service file. Ask the administrator to restore the file or retire the service before retrying.`,
         );
       }
     }
@@ -1369,6 +1369,6 @@ export function formatDuelingScopesWarning(
   return (
     `detected BOTH a user-scope (${user.unitPath}) and a system-scope (${system.unitPath}) ` +
     `gateway unit bound to port ${port}; they will SIGTERM each other in a restart loop. ` +
-    `Run \`aurotrone doctor\` interactively to inspect both scopes and review supported cleanup.`
+    `Run \`max doctor\` interactively to inspect both scopes and review supported cleanup.`
   );
 }

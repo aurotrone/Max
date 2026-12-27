@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   maybeResolveWhatsAppApprovalReaction,
@@ -16,19 +16,19 @@ const reactionStores = await vi.hoisted(async () =>
   (await import("./approval-reactions.test-support.js")).createWhatsAppReactionStores(),
 );
 // mock-isolation: Preserve real exports while collecting only this suite's reaction stores.
-vi.mock("aurotrone/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
+vi.mock("max/plugin-sdk/approval-reaction-runtime", reactionStores.mockRuntime);
 
 const resolverMocks = vi.hoisted(() => ({
   resolveWhatsAppApproval: vi.fn(),
   isApprovalNotFoundError: vi.fn(() => false),
 }));
 
-vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("max/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: resolverMocks.resolveWhatsAppApproval,
 }));
-vi.mock("aurotrone/plugin-sdk/error-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/error-runtime")>(
-    "aurotrone/plugin-sdk/error-runtime",
+vi.mock("max/plugin-sdk/error-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/error-runtime")>(
+    "max/plugin-sdk/error-runtime",
   );
   return {
     ...actual,

@@ -16,11 +16,11 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function runtimeErrors(aurotrone: Record<string, unknown>, files: string[], error: string) {
+function runtimeErrors(max: Record<string, unknown>, files: string[], error: string) {
   expect(
     collectPluginNpmPublishedRuntimeErrors({
-      packageJson: { name: "runtime-entry-fixture", aurotrone },
-      files: ["package.json", "aurotrone.plugin.json", ...files],
+      packageJson: { name: "runtime-entry-fixture", max },
+      files: ["package.json", "max.plugin.json", ...files],
     }),
   ).toEqual([`runtime-entry-fixture ${error}`]);
 }
@@ -29,9 +29,9 @@ const runtimeExtension = { extensions: ["./index.ts"], runtimeExtensions: ["./di
 
 it("parses help and package specs before npm calls", () => {
   expect(parseArgs(["--help"])).toEqual({ help: true, spec: "" });
-  expect(parseArgs(["--", "@aurotrone/discord@1"])).toEqual({
+  expect(parseArgs(["--", "@max/discord@1"])).toEqual({
     help: false,
-    spec: "@aurotrone/discord@1",
+    spec: "@max/discord@1",
   });
 });
 
@@ -45,15 +45,15 @@ it("rejects unknown and extra args before npm calls", () => {
 
 it("rejects a nonpositive npm command budget", () => {
   expect(() =>
-    readPluginNpmCommandOptions({ AUROTRONE_PLUGIN_NPM_COMMAND_TIMEOUT_MS: "0" }),
-  ).toThrow("invalid AUROTRONE_PLUGIN_NPM_COMMAND_TIMEOUT_MS: 0");
+    readPluginNpmCommandOptions({ MAX_PLUGIN_NPM_COMMAND_TIMEOUT_MS: "0" }),
+  ).toThrow("invalid MAX_PLUGIN_NPM_COMMAND_TIMEOUT_MS: 0");
 });
 
 it("bounds npm metadata commands", () => {
   expect(
     readPluginNpmCommandOptions({
-      AUROTRONE_PLUGIN_NPM_COMMAND_MAX_BUFFER_BYTES: "1024",
-      AUROTRONE_PLUGIN_NPM_COMMAND_TIMEOUT_MS: "2500",
+      MAX_PLUGIN_NPM_COMMAND_MAX_BUFFER_BYTES: "1024",
+      MAX_PLUGIN_NPM_COMMAND_TIMEOUT_MS: "2500",
     }),
   ).toEqual({
     encoding: "utf8",
@@ -95,19 +95,19 @@ it("flags reservation packages before they can pass plugin runtime verification"
       },
       files: ["package.json", "README.md"],
     }),
-  ).toEqual(["reservation@0.0.0 plugin npm package must include aurotrone.plugin.json"]);
+  ).toEqual(["reservation@0.0.0 plugin npm package must include max.plugin.json"]);
 });
 
 it.each([
   [
     { extensions: ["./index.ts", "./tools.ts"], runtimeExtensions: ["./dist/index.js"] },
     ["dist/index.js"],
-    "package.json aurotrone.runtimeExtensions length (1) must match aurotrone.extensions length (2)",
+    "package.json max.runtimeExtensions length (1) must match max.extensions length (2)",
   ],
   [
     { extensions: ["./src/index.ts"], runtimeExtensions: [" "] },
     ["src/index.ts", "dist/index.js"],
-    "package.json aurotrone.runtimeExtensions[0] must be a non-empty string",
+    "package.json max.runtimeExtensions[0] must be a non-empty string",
   ],
   [
     { ...runtimeExtension, setupEntry: "./setup-entry.ts" },
@@ -126,12 +126,12 @@ it.each([
   [
     { ...runtimeExtension, runtimeSetupEntry: "./dist/setup-entry.js" },
     ["dist/index.js", "dist/setup-entry.js"],
-    "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
+    "package.json max.runtimeSetupEntry requires max.setupEntry",
   ],
 ] satisfies Array<[Record<string, unknown>, string[], string]>)(
   "rejects invalid runtime entries (%#)",
-  (aurotrone, files, error) => {
-    runtimeErrors(aurotrone, files, error);
+  (max, files, error) => {
+    runtimeErrors(max, files, error);
   },
 );
 
@@ -169,7 +169,7 @@ it("rejects empty or unsupported npm readme metadata", () => {
 it.skipIf(process.platform === "win32")(
   "extracts a packed npm tarball before checking the published package runtime",
   () => {
-    const root = tempDirs.make("aurotrone-plugin-npm-packed-");
+    const root = tempDirs.make("max-plugin-npm-packed-");
     const source = path.join(root, "source");
     mkdirSync(path.join(source, "package/dist"), { recursive: true });
     writeFileSync(
@@ -177,11 +177,11 @@ it.skipIf(process.platform === "win32")(
       JSON.stringify({
         name: "@fixture/plugin",
         version: "1.0.0",
-        aurotrone: { extensions: ["./dist/index.js"] },
+        max: { extensions: ["./dist/index.js"] },
       }),
     );
     writeFileSync(
-      path.join(source, "package/aurotrone.plugin.json"),
+      path.join(source, "package/max.plugin.json"),
       JSON.stringify({ id: "fixture" }),
     );
     writeFileSync(path.join(source, "package/dist/index.js"), "export {};\n");
@@ -204,8 +204,8 @@ case "$1" in
       if [ "$prev" = "--pack-destination" ]; then dest="$arg"; fi
       prev="$arg"
     done
-    cp '${fixtureTarball}' "$dest/aurotrone-fixture-plugin-1.0.0.tgz"
-    printf '%s\\n' "aurotrone-fixture-plugin-1.0.0.tgz"
+    cp '${fixtureTarball}' "$dest/max-fixture-plugin-1.0.0.tgz"
+    printf '%s\\n' "max-fixture-plugin-1.0.0.tgz"
     ;;
   view)
     printf '%s' '""'
@@ -233,9 +233,9 @@ esac
         env: {
           ...process.env,
           PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
-          AUROTRONE_PLUGIN_NPM_VERIFY_ATTEMPTS: "1",
-          AUROTRONE_PLUGIN_NPM_README_VERIFY_ATTEMPTS: "1",
-          AUROTRONE_PLUGIN_NPM_README_VERIFY_DELAY_MS: "1",
+          MAX_PLUGIN_NPM_VERIFY_ATTEMPTS: "1",
+          MAX_PLUGIN_NPM_README_VERIFY_ATTEMPTS: "1",
+          MAX_PLUGIN_NPM_README_VERIFY_DELAY_MS: "1",
         },
       },
     );

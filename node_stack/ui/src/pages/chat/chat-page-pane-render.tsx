@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { JSX as SolidJSX } from "@solidjs/web";
 import { createMemo, For, lazy, Loading, Show } from "solid-js";
 import "../../components/resizable-divider.ts";

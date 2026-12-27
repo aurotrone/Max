@@ -1,14 +1,14 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
@@ -140,14 +140,14 @@ async function replaceDirectory(directory: string, retained: string, text: strin
 describe("installPackageDir rollback", () => {
   const fixtureDatabasePaths = new Set<string>();
   const fixtureRootTracker = createSuiteTempRootTracker({
-    prefix: "aurotrone-install-package-dir-rollback-",
+    prefix: "max-install-package-dir-rollback-",
   });
 
   afterEach(async () => {
     __setFsSafeTestHooksForTest(undefined);
     vi.restoreAllMocks();
     for (const pathname of fixtureDatabasePaths) {
-      await closeAurotroneStateDatabaseByPathAsync(pathname);
+      await closeMaxStateDatabaseByPathAsync(pathname);
     }
     fixtureDatabasePaths.clear();
     await fixtureRootTracker.cleanup();
@@ -160,13 +160,13 @@ describe("installPackageDir rollback", () => {
       const nested = path.join(targetDir, "nested");
       await fs.mkdir(nested);
       await writeText(nested, "keep nested", "index.js");
-      await writeText(targetDir, "keep config", "aurotrone.plugin.json");
+      await writeText(targetDir, "keep config", "max.plugin.json");
       let recovering = false;
       holdMarker(
         targetDir,
         async () => {
           await fs.rm(nested, { recursive: true, force: true });
-          await fs.rm(path.join(targetDir, "aurotrone.plugin.json"), { force: true });
+          await fs.rm(path.join(targetDir, "max.plugin.json"), { force: true });
           recovering = true;
         },
         failure === "retry" ? "EBUSY" : "EPERM",
@@ -190,14 +190,14 @@ describe("installPackageDir rollback", () => {
               }
             }),
       );
-      const backupRoot = path.join(path.dirname(targetDir), ".aurotrone-install-backups");
+      const backupRoot = path.join(path.dirname(targetDir), ".max-install-backups");
       const backups = await fs.readdir(backupRoot);
       await expectText(targetDir, "old");
       if (failure === "retry") {
         expectFailure(result, "stop the Gateway and retry");
         expect(result).not.toHaveProperty("recoveryIncomplete");
         expect(backups).toEqual([]);
-        await expectText(targetDir, "keep config", "aurotrone.plugin.json");
+        await expectText(targetDir, "keep config", "max.plugin.json");
         await expectText(nested, "keep nested", "index.js");
         vi.restoreAllMocks();
         expect(await installPackageDir(options)).toEqual({ ok: true });
@@ -212,8 +212,8 @@ describe("installPackageDir rollback", () => {
           failure === "I/O failure" ? "recovery disk full" : "recovery owner closed",
         );
         await expectText(backup, "old");
-        await expectText(backup, "keep config", "aurotrone.plugin.json");
-        await expectMissing(path.join(targetDir, "aurotrone.plugin.json"));
+        await expectText(backup, "keep config", "max.plugin.json");
+        await expectMissing(path.join(targetDir, "max.plugin.json"));
       }
     },
   );
@@ -245,7 +245,7 @@ describe("installPackageDir rollback", () => {
         sourceHardlinks: scenario === "rejected hardlinks" ? undefined : "package-manager",
       });
       const backups = await fs.readdir(
-        path.join(path.dirname(targetDir), ".aurotrone-install-backups"),
+        path.join(path.dirname(targetDir), ".max-install-backups"),
       );
       expect(backups).toEqual([]);
       if (scenario !== "persistent") {
@@ -281,7 +281,7 @@ describe("installPackageDir rollback", () => {
       fixtureRoot,
       leaseOptions: {
         path: databasePath,
-        env: { ...process.env, AUROTRONE_STATE_DIR: fixtureRoot },
+        env: { ...process.env, MAX_STATE_DIR: fixtureRoot },
         leaseMs: 300_000,
         waitMs: 0,
       },
@@ -416,7 +416,7 @@ describe("installPackageDir rollback", () => {
       if (
         !revoked &&
         path.basename(String(from)).startsWith(".fs-safe-move-") &&
-        path.basename(path.dirname(String(to))) === ".aurotrone-install-backups"
+        path.basename(path.dirname(String(to))) === ".max-install-backups"
       ) {
         await fs.mkdir(targetDir, { recursive: true });
         await writeText(targetDir, "successor-owned", "successor.txt");
@@ -537,7 +537,7 @@ describe("installPackageDir rollback", () => {
       await transaction.rollback();
       await expectText(targetDir, "old");
       expect(await fs.readdir(path.dirname(backupDir))).toEqual([]);
-      expect(await listMatchingDirs(installBaseDir, ".aurotrone-install-rollback-")).toEqual([]);
+      expect(await listMatchingDirs(installBaseDir, ".max-install-rollback-")).toEqual([]);
     },
   );
 
@@ -614,7 +614,7 @@ describe("installPackageDir rollback", () => {
     let replaced = "";
     beforeRemove(async (target) => {
       const quarantine = path.dirname(path.dirname(target));
-      if (!replaced && path.basename(quarantine).startsWith(".aurotrone-install-rollback-")) {
+      if (!replaced && path.basename(quarantine).startsWith(".max-install-rollback-")) {
         replaced = quarantine;
         await fs.rename(quarantine, retained);
         await fs.mkdir(path.join(quarantine, "package"), { recursive: true });

@@ -1,4 +1,4 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import {
   getAgentEventLifecycleGeneration,
   isAgentEventLifecycleGenerationCurrent,
@@ -1018,7 +1018,7 @@ export function detachActiveEmbeddedRun(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   Object.assign(globalThis, {
-    [Symbol.for("aurotrone.embeddedRunsTestApi")]:
+    [Symbol.for("max.embeddedRunsTestApi")]:
       createEmbeddedRunsTestApi(detachActiveEmbeddedRun),
   });
 }

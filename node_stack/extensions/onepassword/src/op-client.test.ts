@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { runExec } from "max/plugin-sdk/process-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { OnePasswordError } from "./errors.js";
 import { OpClient } from "./op-client.js";
 import { createTrustedNodeFixture } from "./trusted-node.test-support.js";
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/process-runtime")>()),
   runExec: vi.fn(),
 }));
 const runner = vi.mocked(runExec);
@@ -28,8 +28,8 @@ const respond = (field: Record<string, string>) =>
   runner.mockResolvedValue({ stdout: JSON.stringify(field), stderr: "" });
 
 beforeAll(async () => {
-  // aurotrone-temp-dir: allow plugin tests cannot import the core-only tracker.
-  interpreterRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onepassword-node-"));
+  // max-temp-dir: allow plugin tests cannot import the core-only tracker.
+  interpreterRoot = await fs.mkdtemp(path.join(os.tmpdir(), "max-onepassword-node-"));
   interpreter = createTrustedNodeFixture(interpreterRoot);
 });
 
@@ -40,8 +40,8 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  // aurotrone-temp-dir: allow plugin tests cannot import the core-only tracker.
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onepassword-"));
+  // max-temp-dir: allow plugin tests cannot import the core-only tracker.
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "max-onepassword-"));
   runner.mockReset();
   vi.spyOn(os, "homedir").mockReturnValue(root);
   opBin = path.join(root, process.platform === "win32" ? "op.exe" : "op");

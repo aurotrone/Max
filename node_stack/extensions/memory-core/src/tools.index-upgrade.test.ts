@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { MEMORY_CHUNKING_VERSION } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
-import { requireNativeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { MEMORY_CHUNKING_VERSION } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { openMaxAgentDatabase } from "max/plugin-sdk/sqlite-runtime";
+import { requireNativeSqliteDatabase } from "max/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MemoryIndexDatabase } from "./memory/manager-database-context.js";
 import { readMemoryDatabaseRevision } from "./memory/manager-db-kernel.js";
@@ -67,7 +67,7 @@ describe("memory_search index versions", () => {
     const manager = await publishIndex(cfg);
     await manager.close();
     await closeAllMemorySearchManagers();
-    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openMaxAgentDatabase({ agentId: "main" }).db);
     setVersions(db, storedVersions);
     return {
       cfg,
@@ -97,7 +97,7 @@ describe("memory_search index versions", () => {
       expect(result.details).toMatchObject({
         results: [],
         unavailable: true,
-        error: expect.stringContaining("newer Aurotrone"),
+        error: expect.stringContaining("newer Max"),
         action: providerCost,
       });
       expect(readMemoryDatabaseRevision(db)).toBe(before);
@@ -247,9 +247,9 @@ describe("memory_search index versions", () => {
       expect(await search(cfg)).toMatchObject({
         results: [],
         unavailable: true,
-        error: expect.stringContaining("newer Aurotrone"),
+        error: expect.stringContaining("newer Max"),
         warning: expect.stringContaining("Previous memory sync failed: HTTP 400"),
-        action: expect.stringContaining("upgrade Aurotrone or reindex explicitly"),
+        action: expect.stringContaining("upgrade Max or reindex explicitly"),
       });
       expect(manager.status().lastSyncError).toContain("HTTP 400");
       expect(readMemoryDatabaseRevision(db)).toBe(before);

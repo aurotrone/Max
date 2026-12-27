@@ -1,5 +1,5 @@
 import { HTTPFetchError } from "@line/bot-sdk";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveLineNonDispatchRetryable, runLinePushWithRetries } from "./send-retry.js";
 import * as sendModule from "./send.js";
@@ -11,7 +11,7 @@ const { requireConfig, resolveAccount, resolveToken, activity, verbose } = vi.ho
   verbose: vi.fn(),
 }));
 // mock-isolation: Retry tests supply config without reading the active Gateway config.
-vi.mock("aurotrone/plugin-sdk/plugin-config-runtime", () => ({
+vi.mock("max/plugin-sdk/plugin-config-runtime", () => ({
   requireRuntimeConfig: requireConfig,
 }));
 // mock-isolation: Use one synthetic account without resolving installed account state.
@@ -19,18 +19,18 @@ vi.mock("./accounts.js", () => ({ resolveLineAccount: resolveAccount }));
 // mock-isolation: Credential lookup is fixed to a synthetic token for HTTP retry proof.
 vi.mock("./channel-access-token.js", () => ({ resolveLineChannelAccessToken: resolveToken }));
 // mock-isolation: Capture activity without publishing to the live channel runtime.
-vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", () => ({
+vi.mock("max/plugin-sdk/channel-activity-runtime", () => ({
   recordChannelActivity: activity,
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
-    "aurotrone/plugin-sdk/runtime-env",
+vi.mock("max/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/runtime-env")>(
+    "max/plugin-sdk/runtime-env",
   );
   return { ...actual, logVerbose: verbose };
 });
 const LINE_TEST_CFG = {
   channels: { line: { accounts: { default: {} } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 const LINE_TARGET = "line:user:U0123456789abcdef0123456789abcdef";
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 function jsonResponse(body: unknown, status = 200): Response {
@@ -48,11 +48,11 @@ function retryKeysOf(fetchMock: ReturnType<typeof vi.fn<typeof fetch>>): (string
 describe("LINE push retries", () => {
   const fetchMock = vi.fn<typeof fetch>();
   afterAll(() => {
-    vi.doUnmock("aurotrone/plugin-sdk/plugin-config-runtime");
+    vi.doUnmock("max/plugin-sdk/plugin-config-runtime");
     vi.doUnmock("./accounts.js");
     vi.doUnmock("./channel-access-token.js");
-    vi.doUnmock("aurotrone/plugin-sdk/channel-activity-runtime");
-    vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+    vi.doUnmock("max/plugin-sdk/channel-activity-runtime");
+    vi.doUnmock("max/plugin-sdk/runtime-env");
     vi.resetModules();
   });
   beforeEach(() => {

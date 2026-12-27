@@ -1,7 +1,7 @@
 import type { EmbeddingUsage } from "../../packages/llm-core/src/usage-cost.js";
 
 export const EMBEDDING_DEADLINE_CONTROL: unique symbol = Symbol.for(
-  "aurotrone.memory-search-deadline-control",
+  "max.memory-search-deadline-control",
 );
 
 type EmbeddingDeadlineControlAction = "pause" | "resume";

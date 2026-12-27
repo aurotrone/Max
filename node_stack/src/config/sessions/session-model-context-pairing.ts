@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
+import type { AgentMessage } from "@max/agent-core";
 import {
   classifyToolUseResultPairing,
   extractToolCallsFromAssistant,

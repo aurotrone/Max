@@ -105,11 +105,11 @@ it("forks only placed background results and keeps their payload through a manua
   const pending = timedMessageEvent("pending", "completed-assistant", "2026-10-07T00:00:01.000Z", {
     ...createExactAssistantMessage({
       text: "background ".repeat(100),
-      provider: "aurotrone",
+      provider: "max",
       model: "automation-result",
     }),
     excludeFromContext: true,
-    aurotroneModelPlacement: "pending",
+    maxModelPlacement: "pending",
   });
   history.events.push(pending);
   expectForkContext(history.events, ["completed"]);
@@ -177,7 +177,7 @@ it.each(["command", "delivery-mirror"])(
       timedMessageEvent("notice", "active-assistant", "2026-10-07T00:00:01.000Z", {
         ...createExactAssistantMessage({
           text: "Local fork effect committed",
-          provider: "aurotrone",
+          provider: "max",
           model,
         }),
       }),

@@ -42,7 +42,7 @@ const RESERVED_WORDS = new Set([
 
 function normalizedCallableBase(name: string): string {
   const normalized = name.replace(/[^A-Za-z0-9_$]/g, "_");
-  return /^[A-Za-z_$]/.test(normalized) && !normalized.startsWith("__aurotrone")
+  return /^[A-Za-z_$]/.test(normalized) && !normalized.startsWith("__max")
     ? normalized
     : `tool_${normalized}`;
 }

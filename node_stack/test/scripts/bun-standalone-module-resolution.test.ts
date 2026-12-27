@@ -33,7 +33,7 @@ function fixture() {
     fs.mkdirSync(path.dirname(filename), { recursive: true });
     fs.writeFileSync(filename, contents);
   }
-  write(path.join(root, "package.json"), '{"name":"aurotrone"}');
+  write(path.join(root, "package.json"), '{"name":"max"}');
   const library = path.join(root, "node_modules/factory-library");
   write(
     path.join(library, "package.json"),
@@ -106,9 +106,9 @@ const nativeRequire = createRequire(import.meta.url);
 import.meta.require = (specifier) => { loaded.push(specifier); return nativeRequire(specifier); };
 const embedded = (specifier) => specifier === "node:path" ? ${JSON.stringify(override)} : undefined;
 const commonJsEntries = new Set();
-globalThis.__aurotroneStandaloneNativeResolve = () => undefined;
+globalThis.__maxStandaloneNativeResolve = () => undefined;
 ${adapter.bootstrap.replace(replacement.search, replacement.replacement)}
-const load = globalThis.__aurotroneStandaloneCreateRequire(createRequire, import.meta.url);
+const load = globalThis.__maxStandaloneCreateRequire(createRequire, import.meta.url);
 const before = loaded.slice();
 const answer = load("node:vm").runInNewContext("6 * 7");
 const file = load("./plain.cjs").value;
@@ -137,7 +137,7 @@ console.log(JSON.stringify({ before, answer, file, alias, loaded }));`,
       if (mode === "typed") {
         const sourceRoot = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-module-source-"));
         temporary.push(sourceRoot);
-        write(path.join(sourceRoot, "package.json"), '{"name":"aurotrone","type":"module"}');
+        write(path.join(sourceRoot, "package.json"), '{"name":"max","type":"module"}');
         const original = path.join(sourceRoot, "src/factory.ts");
         write(original, source);
         const config = { entry: { factory: "src/factory.ts" } };
@@ -196,7 +196,7 @@ module.exports = value => value + " transformed";`;
         commonJsEntries: new Set(),
         embedded: (target: string) =>
           target === imageEntry ? imageEntry : embeddedPaths[path.relative(relocated, target)],
-        __aurotroneStandaloneRootUrl: pathToFileURL(relocated + path.sep).href,
+        __maxStandaloneRootUrl: pathToFileURL(relocated + path.sep).href,
       });
       vm.runInContext(
         adapter.bootstrap

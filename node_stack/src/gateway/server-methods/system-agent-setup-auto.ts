@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SystemAgentSetupAutoResult } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveAmbientOwnerAgentId } from "../../agents/agent-scope-config.js";
 import { resolveModelRuntimePolicy } from "../../agents/model-runtime-policy.js";
 import { resolveConfiguredPrimaryModelForAgent } from "../../agents/utility-model.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { applyMergePatch, createMergePatch } from "../../config/merge-patch.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { transformConfigWithPendingPluginInstalls } from "../../plugins/install-record-commit.js";
 import { resolvePluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
@@ -259,7 +259,7 @@ async function autoSetup(): Promise<SystemAgentSetupAutoResult> {
                   );
                 }
                 // SAFETY: The patch comes from typed configs; the writer validates the result.
-                const nextConfig = applyMergePatch(current, patch) as AurotroneConfig;
+                const nextConfig = applyMergePatch(current, patch) as MaxConfig;
                 captureUndo(captureSetupInferenceFileUndo(latest, nextConfig));
                 return { nextConfig };
               },
@@ -287,7 +287,7 @@ async function autoSetup(): Promise<SystemAgentSetupAutoResult> {
     assertCurrent();
     try {
       await appendSystemAgentAuditEntry({
-        operation: "aurotrone.setup.auto",
+        operation: "max.setup.auto",
         summary: "Prepared the official Codex plugin for automatic setup",
         details: { source: "automatic-setup", pluginId: "codex" },
       });

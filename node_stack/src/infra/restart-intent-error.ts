@@ -5,7 +5,7 @@ const failures = {
   "service-command": "Cannot verify the effective service command and state directory",
   "serving-owner": "Cannot verify a live serving Gateway owner for the selected service",
   "legacy-serving-owner":
-    "Aurotrone was upgraded, but this Gateway is still running the old version. Stop it, then start it again to finish the upgrade",
+    "Max was upgraded, but this Gateway is still running the old version. Stop it, then start it again to finish the upgrade",
   "intent-recording": "Cannot record restart intent for the serving Gateway",
 } as const;
 

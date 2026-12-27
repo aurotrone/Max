@@ -1,9 +1,9 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../../config/types.js";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../../config/types.js";
 import type { DirectoryConfigParams } from "./directory-types.js";
 import type { ChannelDirectoryEntry } from "./types.public.js";
 
@@ -81,7 +81,7 @@ export function listDirectoryEntriesFromSources(params: {
 export function listInspectedDirectoryEntriesFromSources<InspectedAccount>(
   params: AccountDirectorySources<InspectedAccount> & {
     inspectAccount: (
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       accountId?: string | null,
     ) => InspectedAccount | null | undefined;
   },
@@ -111,7 +111,7 @@ export function createInspectedDirectoryEntriesLister<InspectedAccount>(
 
 export function listResolvedDirectoryEntriesFromSources<ResolvedAccount>(
   params: AccountDirectorySources<ResolvedAccount> & {
-    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ResolvedAccount;
+    resolveAccount: (cfg: MaxConfig, accountId?: string | null) => ResolvedAccount;
   },
 ): ChannelDirectoryEntry[] {
   const account = params.resolveAccount(params.cfg, params.accountId);
@@ -188,7 +188,7 @@ export function listDirectoryGroupEntriesFromMapKeysAndAllowFrom(params: {
 
 export function listResolvedDirectoryUserEntriesFromAllowFrom<ResolvedAccount>(
   params: DirectoryConfigParams & {
-    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ResolvedAccount;
+    resolveAccount: (cfg: MaxConfig, accountId?: string | null) => ResolvedAccount;
     resolveAllowFrom: (account: ResolvedAccount) => readonly unknown[] | undefined;
     normalizeId?: (entry: string) => string | null | undefined;
   },
@@ -202,7 +202,7 @@ export function listResolvedDirectoryUserEntriesFromAllowFrom<ResolvedAccount>(
 
 export function listResolvedDirectoryGroupEntriesFromMapKeys<ResolvedAccount>(
   params: DirectoryConfigParams & {
-    resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ResolvedAccount;
+    resolveAccount: (cfg: MaxConfig, accountId?: string | null) => ResolvedAccount;
     resolveGroups: (account: ResolvedAccount) => Record<string, unknown> | undefined;
     normalizeId?: (entry: string) => string | null | undefined;
   },

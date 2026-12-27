@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import pathModule from "node:path";
 import { threadId } from "node:worker_threads";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
 import { hasErrnoCode, ignoreMissingPath } from "./errno.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
@@ -129,7 +129,7 @@ function rejectUnsupportedLockPath(lockPath: string): void {
   }
   throw Object.assign(
     new Error(
-      `Legacy storage lock requires manual removal after verifying no older Aurotrone process is running: ${lockPath}`,
+      `Legacy storage lock requires manual removal after verifying no older Max process is running: ${lockPath}`,
     ),
     { code: "file_lock_stale", lockPath },
   );

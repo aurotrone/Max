@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { SessionSharingIdentity } from "../../packages/gateway-protocol/src/index.js";
 import {
   controlUiSessionSlug,
@@ -426,7 +426,7 @@ export function createRestoredCompletionIndex(isReady: () => boolean) {
       const message = asOptionalRecord(asOptionalRecord(event)?.message);
       if (
         message?.role === "user" &&
-        asOptionalRecord(message["__aurotrone"])?.steerTargetRunId == null
+        asOptionalRecord(message["__max"])?.steerTargetRunId == null
       ) {
         if (inputKey !== undefined || typeof message.idempotencyKey !== "string") {
           return undefined;

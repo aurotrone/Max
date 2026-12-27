@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -20,7 +20,7 @@ import {
 } from "../config/gateway-dispatch-config.js";
 import { resolveConfigPath, resolveGatewayPort, resolveStateDir } from "../config/paths.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
@@ -269,7 +269,7 @@ export function isGatewayExplicitAuthRequiredError(
   return value instanceof Error && value.name === "GatewayExplicitAuthRequiredError";
 }
 
-async function loadGatewayConfig(): Promise<AurotroneConfig> {
+async function loadGatewayConfig(): Promise<MaxConfig> {
   return getRuntimeConfigSnapshot() ?? (await readGatewayDispatchConfigWithShellEnvFallback());
 }
 
@@ -294,7 +294,7 @@ function resolveGatewayClientDisplayName(opts: CallGatewayBaseOptions): string |
   return method ? `gateway:${method}` : "gateway:request";
 }
 
-async function loadGatewayConfigForExplicitConnection(): Promise<AurotroneConfig> {
+async function loadGatewayConfigForExplicitConnection(): Promise<MaxConfig> {
   try {
     return await loadGatewayConfig();
   } catch {
@@ -321,7 +321,7 @@ export type { ExplicitGatewayAuth } from "./credentials.js";
 export { ensureExplicitGatewayAuth, resolveExplicitGatewayAuth };
 
 type ResolvedGatewayCallContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configSkipped: boolean;
   configPath: string;
   isRemoteMode: boolean;
@@ -370,7 +370,7 @@ async function resolveGatewayCallContext(
 
 async function resolveImplicitLocalGatewayConfig(
   opts: GatewayTargetClassificationOptions,
-): Promise<AurotroneConfig | undefined> {
+): Promise<MaxConfig | undefined> {
   const urlOverride = resolveGatewayUrlOverride({
     gatewayUrl: opts.url,
     env: process.env,
@@ -535,7 +535,7 @@ async function callGatewayWithScopes<T = Record<string, unknown>>(
       throw new GatewayStoredDeviceAuthUnavailableError(
         [
           "No stored device auth for this gateway origin.",
-          `Run \`aurotrone tui${bootstrap.sshTunnel ? "" : ` --url ${projectGatewayUrlForDiagnostics(url)}`}\` to send a pairing request.`,
+          `Run \`max tui${bootstrap.sshTunnel ? "" : ` --url ${projectGatewayUrlForDiagnostics(url)}`}\` to send a pairing request.`,
           GATEWAY_PAIRING_APPROVAL_HINT,
         ].join("\n"),
       );

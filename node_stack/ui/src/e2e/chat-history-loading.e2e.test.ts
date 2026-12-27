@@ -61,8 +61,8 @@ suite.define(() => {
           const composer = pane.locator("textarea").first();
           await composer.waitFor();
           await pane.locator(".chat-thread-inner").waitFor();
-          await expect.poll(() => pane.locator("aurotrone-panel-loading-skeleton").count()).toBe(0);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1" && agentModel) {
+          await expect.poll(() => pane.locator("max-panel-loading-skeleton").count()).toBe(0);
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1" && agentModel) {
             const directory = createControlUiE2eArtifactDir("existing-empty-session");
             const frame = await takeControlUiScreenshotFrame(
               page,
@@ -125,7 +125,7 @@ suite.define(() => {
       },
     });
     await page.goto(`${suite.server.baseUrl}chat`);
-    const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+    const pane = page.locator('max-chat-pane[aria-hidden="false"]');
     const activity = pane.locator(".chat-tool-row, .chat-activity-group__summary").first();
     await activity.waitFor();
     await expectTranscriptLayoutCommitted(pane.locator(".chat-thread"));
@@ -146,7 +146,7 @@ suite.define(() => {
         const recent = {
           role: "assistant",
           content: "The observatory summary has loaded.",
-          __aurotrone: { id: "recent", seq: 22 },
+          __max: { id: "recent", seq: 22 },
         };
         const gateway = await installMockGateway(page, {
           subscriptionInitialHistory: false,
@@ -162,7 +162,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "chat/main");
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         const retry = pane.getByRole("button", { name: "Retry", exact: true });
         await retry.waitFor();
         const before = await gateway.getRequests("chat.startup");
@@ -195,14 +195,14 @@ suite.define(() => {
       const message = {
         role: "assistant",
         content: "The retained observatory summary.",
-        __aurotrone: { id: "recent", seq: 22 },
+        __max: { id: "recent", seq: 22 },
       };
       const gateway = await installMockGateway(page, {
         subscriptionInitialHistory: false,
         methodResponses: { "chat.startup": historyPage([message], false) },
       });
       await page.goto(suite.server.baseUrl + "chat/main");
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       const retained = pane.getByText(message.content, { exact: true });
       await retained.waitFor();
       const before = await gateway.getRequests("chat.startup");
@@ -234,7 +234,7 @@ suite.define(() => {
       const refreshed = {
         role: "user",
         content: "The refreshed transcript is ready to read.",
-        __aurotrone: { id: "refreshed", seq: 23 },
+        __max: { id: "refreshed", seq: 23 },
       };
       await gateway.resolveDeferred("chat.startup", historyPage([message, refreshed], false));
       await pane.getByText(refreshed.content, { exact: true }).waitFor();
@@ -253,7 +253,7 @@ suite.define(() => {
           role: "assistant",
           content:
             "I found a better option for the report. I’m checking the details before sharing the final recommendation.",
-          __aurotrone: { id: "recent", seq: 22 },
+          __max: { id: "recent", seq: 22 },
         };
         const gateway = await installMockGateway(page, {
           deferredRequests: [{ method: "chat.history", match: { cursor: "older-1" } }],
@@ -264,7 +264,7 @@ suite.define(() => {
                 {
                   role: "user",
                   content: "Please check the report and compare the available options.",
-                  __aurotrone: { id: "earlier", seq: 1 },
+                  __max: { id: "earlier", seq: 1 },
                 },
               ],
               false,
@@ -272,7 +272,7 @@ suite.define(() => {
           },
         });
         await page.goto(`${suite.server.baseUrl}chat`);
-        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('max-chat-pane[aria-hidden="false"]');
         await gateway.waitForRequest("chat.history", { match: { cursor: "older-1" } });
         await gateway.rejectDeferred(
           "chat.history",
@@ -303,7 +303,7 @@ suite.define(() => {
   it("keeps keyboard focus on the earlier-history action while older history loads", async () => {
     const page = await newChatPage(suite);
     const message = (seq: number) => ({
-      __aurotrone: { seq },
+      __max: { seq },
       role: seq % 2 ? "user" : "assistant",
       content: [{ type: "text", text: `Conversation message ${seq}` }],
       timestamp: 1_800_000_000_000 + seq,
@@ -329,7 +329,7 @@ suite.define(() => {
         (request) => (request.params as { cursor?: string } | undefined)?.cursor,
       );
     await page.goto(`${suite.server.baseUrl}chat`);
-    const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+    const pane = page.locator('max-chat-pane[aria-hidden="false"]');
     await page.getByText("Conversation message 80", { exact: true }).waitFor();
     await expectHistoryBoundaryState(pane, false);
     const action = pane.locator(".chat-history-boundary__action");
@@ -373,7 +373,7 @@ suite.define(() => {
       (content, index) => ({
         role: index ? "assistant" : "user",
         content,
-        __aurotrone: { id: index ? "earlier-assistant" : "earlier-user", seq: index + 1 },
+        __max: { id: index ? "earlier-assistant" : "earlier-user", seq: index + 1 },
       }),
     );
     const hiddenActivity = Array.from({ length: 80 }, (_, index) => ({
@@ -381,7 +381,7 @@ suite.define(() => {
       toolName: "read",
       toolCallId: `read-${index}`,
       content: [{ type: "text", text: "Synthetic tool result" }],
-      __aurotrone: { id: `activity-${index}`, seq: 121 + index },
+      __max: { id: `activity-${index}`, seq: 121 + index },
     }));
 
     it("requires upward input after one empty automatic page through hidden activity", async () => {
@@ -400,7 +400,7 @@ suite.define(() => {
                     [
                       {
                         ...hiddenActivity[0],
-                        __aurotrone: { id: "older-hidden-activity", seq: 100 },
+                        __max: { id: "older-hidden-activity", seq: 100 },
                       },
                     ],
                     180,

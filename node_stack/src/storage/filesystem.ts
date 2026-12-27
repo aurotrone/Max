@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs, { type FileHandle } from "node:fs/promises";
 import path from "node:path";
-import { root } from "@aurotrone/fs-safe/root";
+import { root } from "@max/fs-safe/root";
 import {
   ensureDurableDirectory,
   pinDirectory,
@@ -83,7 +83,7 @@ export const filesystemStorageProvider: StorageProvider = {
           }
           await assertCurrent(opts.signal);
           const parent = await pinDirectory(parentPath, { label: "Storage object directory" });
-          const temporaryKey = path.posix.join(parentKey, `.aurotrone-put-${randomUUID()}.tmp~`);
+          const temporaryKey = path.posix.join(parentKey, `.max-put-${randomUUID()}.tmp~`);
           let temporaryCreated = false;
           let sizeBytes = 0;
           async function* measuredBody() {

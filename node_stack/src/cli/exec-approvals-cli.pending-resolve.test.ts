@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerExecApprovalsCli } from "./exec-approvals-cli.js";
 
@@ -228,12 +228,12 @@ describe("exec approvals pending and resolve CLI", () => {
           pendingEntry("plugin:blank", { title: " ", description: "\t" }, 3_500, 54_000),
         ];
       }
-      if (method === "aurotrone.approval.list") {
+      if (method === "max.approval.list") {
         return [
           pendingEntry(
             "system-agent:1",
             {
-              title: "Aurotrone change",
+              title: "Max change",
               description: "Change the system configuration",
               command: "apply-system-change --force",
               agentId: "main",
@@ -252,7 +252,7 @@ describe("exec approvals pending and resolve CLI", () => {
     expect(callGatewayFromCli.mock.calls.map((call) => call[0])).toEqual([
       "exec.approval.list",
       "plugin.approval.list",
-      "aurotrone.approval.list",
+      "max.approval.list",
     ]);
     for (const call of callGatewayFromCli.mock.calls) {
       expect(call[3]).toEqual({ scopes: ["operator.admin"] });
@@ -266,7 +266,7 @@ describe("exec approvals pending and resolve CLI", () => {
       approvalDisplayId("system-agent:1"),
       approvalDisplayId("plugin:blank"),
       "Publish package",
-      "Aurotrone change: Change the system configuration",
+      "Max change: Change the system configuration",
       "\\u{9}",
       "Full request text",
       "--osc-hidden-action",
@@ -304,11 +304,11 @@ describe("exec approvals pending and resolve CLI", () => {
   it.each(["C:\\x", "/home/qa/mcp"])(
     "preserves the JSON command %s in summary and full request text",
     async (command) => {
-      const savedHome = process.env.AUROTRONE_HOME;
-      process.env.AUROTRONE_HOME = "/home/qa";
+      const savedHome = process.env.MAX_HOME;
+      process.env.MAX_HOME = "/home/qa";
       const description = `set config mcp.servers.docs to ${JSON.stringify({ command })}`;
       callGatewayFromCli.mockImplementation(async (method: string) => {
-        if (method === "aurotrone.approval.list") {
+        if (method === "max.approval.list") {
           return [pendingEntry("system-agent:json", { description }, 1_000)];
         }
         if (method === "exec.approval.list") {
@@ -324,9 +324,9 @@ describe("exec approvals pending and resolve CLI", () => {
         await runWidePendingCommand();
       } finally {
         if (savedHome === undefined) {
-          delete process.env.AUROTRONE_HOME;
+          delete process.env.MAX_HOME;
         } else {
-          process.env.AUROTRONE_HOME = savedHome;
+          process.env.MAX_HOME = savedHome;
         }
       }
 
@@ -341,7 +341,7 @@ describe("exec approvals pending and resolve CLI", () => {
 
   it("escapes raw terminal controls in system-agent request text", async () => {
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "aurotrone.approval.list"
+      method === "max.approval.list"
         ? [
             pendingEntry(
               "system-agent:control",
@@ -363,12 +363,12 @@ describe("exec approvals pending and resolve CLI", () => {
     const prefix = "set config mcp.servers['docs\"'].command to ";
     const description = `${prefix}${JSON.stringify(command)}`;
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "aurotrone.approval.list"
-        ? [pendingEntry("system-agent:quoted", { title: "Aurotrone change", description }, 1_000)]
+      method === "max.approval.list"
+        ? [pendingEntry("system-agent:quoted", { title: "Max change", description }, 1_000)]
         : [],
     );
     await runWidePendingCommand();
-    const fullPrefix = `system-agent:quoted: Aurotrone change: ${prefix}`;
+    const fullPrefix = `system-agent:quoted: Max change: ${prefix}`;
     const full = runtimeLogs.find((line) => line.startsWith(fullPrefix));
     expect(full).toBe(`${fullPrefix}${JSON.stringify(command)}`);
     expect(runtimeOutput().split(description)).toHaveLength(3);
@@ -379,7 +379,7 @@ describe("exec approvals pending and resolve CLI", () => {
     const description = `set config x to ${JSON.stringify({ command })}`;
     const visible = 'set config x to {"command":"x\\u009b\\u202e"}';
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "aurotrone.approval.list"
+      method === "max.approval.list"
         ? [pendingEntry("system-agent:json-control", { description }, 1_000)]
         : [],
     );
@@ -393,7 +393,7 @@ describe("exec approvals pending and resolve CLI", () => {
 
   it("preserves the Gateway's distinct encodings of literal text and controls", async () => {
     callGatewayFromCli.mockImplementation(async (method: string) =>
-      method === "aurotrone.approval.list"
+      method === "max.approval.list"
         ? [
             pendingEntry("system-agent:literal", { description: "literal \\\\u{1B}" }, 2_000),
             pendingEntry("system-agent:raw", { description: "literal \\u{1B}" }, 1_000),

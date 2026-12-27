@@ -1,6 +1,6 @@
 import type { GetPromptResult } from "@modelcontextprotocol/client";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createMcpStructuredContentMirrorMatcher } from "./mcp-structured-mirror.js";
 import type { AgentToolResult } from "./runtime/index.js";
 import { readToolExecutionRefusal } from "./tool-effect-receipt.js";

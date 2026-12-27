@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   extractToolCallsFromAssistant,
   isSyntheticMissingToolResult,
 } from "../../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import { iterateSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { resolveParentForkSourceTranscript } from "./session-accessor.sqlite-parent-fork.js";
 import { prepareTranscriptEventReadQuery } from "./session-accessor.sqlite-read.js";
@@ -71,7 +71,7 @@ function compact(event: TranscriptEvent): PlannedRecord | null {
         "role",
         "provider",
         "model",
-        "aurotroneModelPlacement",
+        "maxModelPlacement",
         "excludeFromContext",
         "stopReason",
         "toolCallId",
@@ -106,7 +106,7 @@ function compact(event: TranscriptEvent): PlannedRecord | null {
       }
       message.details = {
         ...(isRecord(event.message.details) ? pick(event.message.details, ["kind"]) : {}),
-        aurotroneSyntheticMissingToolResult: isSyntheticMissingToolResult({
+        maxSyntheticMissingToolResult: isSyntheticMissingToolResult({
           ...event.message,
           isError: true,
         }),
@@ -118,7 +118,7 @@ function compact(event: TranscriptEvent): PlannedRecord | null {
 }
 
 export function planSqliteParentForkSource(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   forkFrom?: "last-completed",
 ) {
@@ -141,7 +141,7 @@ export function planSqliteParentForkSource(
 }
 
 export function hydrateSqliteParentForkEvent(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   planned: TranscriptEvent,
 ): TranscriptEvent {

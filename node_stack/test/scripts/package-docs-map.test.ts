@@ -13,7 +13,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import packageJson from "../../package.json" with { type: "json" };
 import { renderDocsHeadingMap } from "../../scripts/docs-list.js";
 import { collectNpmPackInventory } from "../../scripts/lib/npm-pack-inventory.mts";
-import { restorePrepackArtifacts } from "../../scripts/aurotrone-postpack.mjs";
+import { restorePrepackArtifacts } from "../../scripts/max-postpack.mjs";
 import { preparePackageChangelog } from "../../scripts/package-changelog.mjs";
 import { preparePackageDocsMap, restorePackageDocsMap } from "../../scripts/package-docs-map.mjs";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -38,10 +38,10 @@ const prepareArtifacts = async () => {
   await preparePackageChangelog(root);
 };
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-package-docs-map-");
+  root = tempDirs.make("max-package-docs-map-");
   mkdirSync(file("docs"));
   write("docs/page.md", "# Package docs\n");
-  write("package.json", '{"name":"aurotrone","version":"2026.8.1"}\n');
+  write("package.json", '{"name":"max","version":"2026.8.1"}\n');
   write("CHANGELOG.md", sourceChangelog);
 });
 
@@ -54,7 +54,7 @@ it("ships plugin reference pages with authored guidance", () => {
     .filter((name) => name.endsWith(".md"))
     .filter((name) =>
       readFileSync(path.join(source, name), "utf8").includes(
-        "<!-- aurotrone-plugin-reference:manual-start -->",
+        "<!-- max-plugin-reference:manual-start -->",
       ),
     )
     .map((name) => `${prefix}${name}`)
@@ -66,7 +66,7 @@ it("ships plugin reference pages with authored guidance", () => {
   }
   write(
     "package.json",
-    JSON.stringify({ name: "aurotrone", version: "2026.8.1", files: packageJson.files }),
+    JSON.stringify({ name: "max", version: "2026.8.1", files: packageJson.files }),
   );
   const { files } = collectNpmPackInventory(root, { timeoutMs: 10_000 });
   expect(files.filter((name) => /^docs\/plugins\/reference\/[^/]+\.md$/u.test(name))).toEqual(
@@ -85,7 +85,7 @@ it.each(["source stub", "generated map"])(
     expect(results.find((result) => result.status === "rejected")).toMatchObject({
       reason: {
         code: "PACKAGE_DOCS_MAP_ACTIVE",
-        message: expect.stringContaining("node scripts/aurotrone-postpack.mjs"),
+        message: expect.stringContaining("node scripts/max-postpack.mjs"),
       },
     });
     expect(read()).toBe(generatedMap());
@@ -116,7 +116,7 @@ it("keeps the lifecycle lock until interrupted changelog state is restored", asy
     false,
   ]);
 });
-it.each([".aurotrone-lifecycle-pending", "dist/aurotrone-install-guard"])(
+it.each([".max-lifecycle-pending", "dist/max-install-guard"])(
   "retains the lifecycle lock when %s cannot be removed",
   async (relativePath) => {
     const markerPath = file(relativePath);

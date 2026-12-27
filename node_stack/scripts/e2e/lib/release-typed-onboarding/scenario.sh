@@ -4,20 +4,20 @@ trap "" PIPE
 export TERM=xterm-256color
 export NO_COLOR=1
 
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 source scripts/e2e/lib/onboard/first-agent-flow.sh
 source scripts/e2e/lib/prepublish-plugin-registry.sh
 
 source scripts/e2e/lib/release-scenarios/setup.sh
-export OPENAI_API_KEY="sk-aurotrone-release-typed-onboarding"
+export OPENAI_API_KEY="sk-max-release-typed-onboarding"
 
 PORT="18789"
 MOCK_PORT="0"
-SUCCESS_MARKER="AUROTRONE_E2E_OK_TYPED_ONBOARDING"
-scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-release-typed-onboarding.XXXXXX")"
+SUCCESS_MARKER="MAX_E2E_OK_TYPED_ONBOARDING"
+scenario_tmp="$(mktemp -d "${TMPDIR:-/tmp}/max-release-typed-onboarding.XXXXXX")"
 LOG_DIR="$scenario_tmp/logs"
 mkdir -p "$LOG_DIR"
-aurotrone_release_scenario_logs \
+max_release_scenario_logs \
   INSTALL_LOG "$LOG_DIR/install.log" \
   ONBOARD_LOG "$LOG_DIR/onboard.log" \
   CODEX_INSTALL_LOG "$LOG_DIR/codex-install.log" \
@@ -32,9 +32,9 @@ wizard_pid=""
 input_fifo_dir=""
 cleanup() {
   { exec 3>&-; } 2>/dev/null || true
-  aurotrone_e2e_stop_process "${wizard_pid:-}"
-  aurotrone_e2e_stop_process "${mock_pid:-}"
-  aurotrone_e2e_stop_process "${plugin_registry_pid:-}"
+  max_e2e_stop_process "${wizard_pid:-}"
+  max_e2e_stop_process "${mock_pid:-}"
+  max_e2e_stop_process "${plugin_registry_pid:-}"
   if [ -n "${input_fifo_dir:-}" ]; then
     rm -rf "$input_fifo_dir"
   fi
@@ -45,9 +45,9 @@ trap cleanup EXIT
 dump_debug_logs() {
   local status="$1"
   echo "release typed onboarding failed with exit code $status" >&2
-  aurotrone_e2e_dump_logs "${AUROTRONE_RELEASE_DIAGNOSTIC_LOGS[@]}"
+  max_e2e_dump_logs "${MAX_RELEASE_DIAGNOSTIC_LOGS[@]}"
 }
-aurotrone_e2e_enable_failure_diagnostics
+max_e2e_enable_failure_diagnostics
 
 send() {
   local payload="$1"
@@ -84,7 +84,7 @@ onboarding_log_contains() {
 drive_typed_onboarding() {
   wait_for_log "Continue?" 60
   send $'y\r' 0.4
-  wait_for_log "Help make Aurotrone better?" 60
+  wait_for_log "Help make Max better?" 60
   send $'\r' 0.4
   wait_for_first_agent_prompt onboarding_log_contains 60 0.4
   send $'\r' 0.4
@@ -116,21 +116,21 @@ skip_optional_memory_setup() {
   done
 }
 
-aurotrone_e2e_install_package "$INSTALL_LOG"
-aurotrone_prepublish_plugin_registry_start_mounted "$scenario_tmp/registry" plugin_registry_pid '["@aurotrone/codex"]'
-command -v aurotrone >/dev/null
-package_root="$(aurotrone_e2e_package_root)"
-entry="$(aurotrone_e2e_package_entrypoint "$package_root")"
-aurotrone_e2e_enable_aurotrone_cli_timeout
+max_e2e_install_package "$INSTALL_LOG"
+max_prepublish_plugin_registry_start_mounted "$scenario_tmp/registry" plugin_registry_pid '["@max/codex"]'
+command -v max >/dev/null
+package_root="$(max_e2e_package_root)"
+entry="$(max_e2e_package_entrypoint "$package_root")"
+max_e2e_enable_max_cli_timeout
 
-mock_pid="$(aurotrone_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
-MOCK_PORT="$(aurotrone_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" "$OPENAI_LOG")"
+mock_pid="$(max_e2e_start_mock_openai "$MOCK_PORT" "$OPENAI_LOG")"
+MOCK_PORT="$(max_e2e_wait_mock_openai "$MOCK_PORT" 80 400 "" "$mock_pid" "$OPENAI_LOG")"
 echo "Mock OpenAI provider is ready."
 
 input_fifo_dir="$(mktemp -d "$scenario_tmp/input.XXXXXX")"
 input_fifo="$input_fifo_dir/stdin.fifo"
 mkfifo "$input_fifo"
-aurotrone_e2e_run_script_with_pty "node \"$entry\" onboard --flow quickstart --mode local --auth-choice skip --gateway-port \"$PORT\" --gateway-bind loopback --skip-daemon --skip-ui --skip-channels --skip-skills --skip-health --suppress-gateway-token-output" "$ONBOARD_LOG" <"$input_fifo" >/dev/null 2>&1 &
+max_e2e_run_script_with_pty "node \"$entry\" onboard --flow quickstart --mode local --auth-choice skip --gateway-port \"$PORT\" --gateway-bind loopback --skip-daemon --skip-ui --skip-channels --skip-skills --skip-health --suppress-gateway-token-output" "$ONBOARD_LOG" <"$input_fifo" >/dev/null 2>&1 &
 wizard_pid="$!"
 exec 3>"$input_fifo"
 
@@ -146,19 +146,19 @@ echo "Interactive typed onboarding completed."
 node scripts/e2e/lib/release-scenarios/assertions.mjs assert-session-memory-hook-enabled
 
 
-plugin_install_help="$(aurotrone plugins install --help)"
+plugin_install_help="$(max plugins install --help)"
 fixture_consent="$(printf '%s' "$plugin_install_help" | node scripts/e2e/lib/package-compat.mjs fixture-consent)"
 if [ -n "$fixture_consent" ]; then
   codex_install_args=(codex)
-  if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-    candidate_version="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}"
-    codex_install_args=("npm:@aurotrone/codex@$candidate_version" --pin)
+  if [ -n "${MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
+    candidate_version="${MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION:?missing candidate version}"
+    codex_install_args=("npm:@max/codex@$candidate_version" --pin)
   fi
-  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "${codex_install_args[@]}" \
+  max_e2e_fixture_plugin_command max -- plugins install "${codex_install_args[@]}" \
     >"$CODEX_INSTALL_LOG" 2>&1
 fi
 
-aurotrone onboard \
+max onboard \
   --non-interactive \
   --accept-risk \
   --flow quickstart \
@@ -178,7 +178,7 @@ node scripts/e2e/lib/release-scenarios/assertions.mjs assert-openai-env-ref "$OP
 echo "OpenAI environment-reference onboarding completed."
 node scripts/e2e/lib/release-scenarios/assertions.mjs configure-mock-openai "$MOCK_PORT"
 
-if ! aurotrone agent --local \
+if ! max agent --local \
   --agent main \
   --session-id release-typed-onboarding-agent \
   --message "Return marker $SUCCESS_MARKER" \

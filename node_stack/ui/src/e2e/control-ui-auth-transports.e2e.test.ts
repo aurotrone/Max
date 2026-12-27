@@ -2,15 +2,15 @@ import { readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import net from "node:net";
 import path from "node:path";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
   controlUiE2eWaitTimeoutMs,
@@ -55,7 +55,7 @@ let allowedUi: ControlUiE2eServer;
 let rejectedUi: ControlUiE2eServer;
 let gateway: Awaited<ReturnType<typeof startRealGateway>>;
 let proxy: Awaited<ReturnType<typeof startRealTransportProxy>>;
-let gatewayInstance: AurotroneTestInstance | undefined;
+let gatewayInstance: MaxTestInstance | undefined;
 const closeProducers: Array<() => Promise<void>> = [];
 
 function stringValue(value: unknown): string | null {
@@ -335,7 +335,7 @@ async function startControlUiOriginProxy(upstreamBaseUrl: string): Promise<Contr
 }
 
 async function startRealGateway(allowedOrigin: string, signal: AbortSignal) {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "control-ui-auth-transports",
     reserveIdlePort: false,
     signal,
@@ -408,7 +408,7 @@ async function createBrowserPage(baseUrl: string, gatewayUrl: string) {
     waitUntil: "domcontentloaded",
   });
   expect(response?.status()).toBe(200);
-  const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+  const confirmation = page.locator("max-gateway-url-confirmation");
   await confirmation.getByRole("dialog").waitFor({ timeout: controlUiSettleTimeoutMs });
   expect(await confirmation.textContent()).toContain(gatewayUrl);
   expect(proxy.evidence).toHaveLength(evidenceStartIndex);
@@ -424,7 +424,7 @@ async function createBrowserPage(baseUrl: string, gatewayUrl: string) {
 type BrowserFlow = Awaited<ReturnType<typeof createBrowserPage>>;
 
 async function waitForShell(page: Page): Promise<void> {
-  await page.locator("aurotrone-app-shell").waitFor({ timeout: controlUiSettleTimeoutMs });
+  await page.locator("max-app-shell").waitFor({ timeout: controlUiSettleTimeoutMs });
 }
 
 async function finishBrowser({ context, errors }: BrowserFlow): Promise<void> {
@@ -490,7 +490,7 @@ async function waitForVisibleFailure(page: Page, expectedText: string): Promise<
   expect(raw.toLowerCase()).toContain(expectedText.toLowerCase());
   await failure.getByText("Show details", { exact: true }).click();
   expect(await failure.locator(".login-gate__failure-raw").isVisible()).toBe(true);
-  expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+  expect(await page.locator("max-app-shell").count()).toBe(0);
   return failure;
 }
 
@@ -624,7 +624,7 @@ suite.define(() => {
         });
         expect(await failure.getAttribute("data-kind")).toBe("trusted-proxy");
         expect(await failure.locator(".login-gate__failure-steps:visible").textContent()).toContain(
-          "Open Aurotrone through the sign-in proxy, not the Gateway directly.",
+          "Open Max through the sign-in proxy, not the Gateway directly.",
         );
         expect(await failure.locator(".login-gate__failure-detail").textContent()).toContain(
           "Ask an admin to check your account access and whether the Gateway trusts the proxy. The proxy must forward the identity header and any other required headers on WebSocket upgrade requests.",
@@ -643,7 +643,7 @@ suite.define(() => {
         expect(trustedEvidence).toMatchObject({
           browserConnect: {
             authFields: [],
-            clientId: "aurotrone-control-ui",
+            clientId: "max-control-ui",
             clientMode: "webchat",
             hasDevice: true,
           },

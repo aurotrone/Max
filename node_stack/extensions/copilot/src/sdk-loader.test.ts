@@ -20,7 +20,7 @@ describe("sdk-loader", () => {
     mockPrimaryImport(new Error("Cannot find module '@microsoft/copilot-sdk'"));
     stateDir = mkdtempSync(path.join(tmpdir(), "copilot-sdk-loader-"));
     fallbackPath = path.join(stateDir, "npm-runtime/copilot/node_modules/@microsoft/copilot-sdk");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
   });
 
   afterEach(() => {
@@ -52,8 +52,8 @@ describe("sdk-loader", () => {
       expect(identity.entryPath).toBe(realpathSync(path.join(fallbackPath, "index.cjs")));
       expect(sdk.CopilotClient).toBeDefined();
       const { createOwnerBackedContractTool, createContractToolTerminalObserver, textToolResult } =
-        await import("aurotrone/plugin-sdk/agent-runtime-test-contracts");
-      const { convertAurotroneToolToSdkToolForTest, runSdkTool } =
+        await import("max/plugin-sdk/agent-runtime-test-contracts");
+      const { convertMaxToolToSdkToolForTest, runSdkTool } =
         await import("./tool-bridge.test-support.js");
       const source = createOwnerBackedContractTool({
         pluginId: "fixture",
@@ -62,7 +62,7 @@ describe("sdk-loader", () => {
       });
       const observeToolTerminal = vi.fn(createContractToolTerminalObserver("fallback"));
       const onToolCompleted = vi.fn();
-      const tool = await convertAurotroneToolToSdkToolForTest(source, {
+      const tool = await convertMaxToolToSdkToolForTest(source, {
         observeToolTerminal,
         onToolCompleted,
       });
@@ -91,7 +91,7 @@ describe("sdk-loader", () => {
     },
   );
 
-  it("resolves and imports the installed SDK entry from AUROTRONE_STATE_DIR", async () => {
+  it("resolves and imports the installed SDK entry from MAX_STATE_DIR", async () => {
     mkdirSync(fallbackPath, { recursive: true });
     writeFileSync(
       path.join(fallbackPath, "package.json"),
@@ -110,7 +110,7 @@ describe("sdk-loader", () => {
 
     await expect(failed).rejects.toMatchObject({ code: "COPILOT_SDK_MISSING" });
     for (const detail of [
-      "aurotrone plugins install @aurotrone/copilot",
+      "max plugins install @max/copilot",
       "primary boom",
       fallbackPath,
       `@microsoft/copilot-sdk@${copilotPluginPackage.dependencies["@microsoft/copilot-sdk"]}`,

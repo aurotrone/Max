@@ -231,7 +231,7 @@ export function ConfigCollectionDraft(
   const onValueInput = (event: Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }) =>
     editDraft({ value: event.currentTarget.value });
   return (
-    <aurotrone-config-form-collection-draft id={props.id}>
+    <max-config-form-collection-draft id={props.id}>
       <Show when={visible()}>
         {(_visible) => {
           onSettled(() => {
@@ -302,14 +302,14 @@ export function ConfigCollectionDraft(
           );
         }}
       </Show>
-    </aurotrone-config-form-collection-draft>
+    </max-config-form-collection-draft>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-config-form-collection-draft": HTMLAttributes<HTMLElement>;
+      "max-config-form-collection-draft": HTMLAttributes<HTMLElement>;
     }
   }
 }

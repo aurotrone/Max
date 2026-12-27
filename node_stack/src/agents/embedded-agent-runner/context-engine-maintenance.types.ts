@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ContextEngine,
   ContextEngineRuntimeContext,
@@ -28,7 +28,7 @@ export type ContextEngineMaintenanceParams = {
   executionMode?: "foreground" | "background";
   onDeferredMaintenance?: (promise: Promise<void>) => void;
   onDeferredMaintenanceFailure?: (error: unknown) => void;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   disposeDeferredContextEngineAfterMaintenance?: boolean;
   factoryResources?: ContextEngineMaintenanceResources;
 };

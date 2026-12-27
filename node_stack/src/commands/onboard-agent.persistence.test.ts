@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   prepareSystemAgentRunAdmission,
@@ -22,15 +22,15 @@ import * as sessionTargets from "../config/sessions/targets.js";
 import { resetAgentRunRegistryForTest } from "../infra/agent-run-registry.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -60,17 +60,17 @@ vi.mock("../config/config.js", async (original) => {
 
 const legacyKey = "agent:main:main";
 const databasePath = (stateDir: string, agentId: string) =>
-  path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
+  path.join(stateDir, "agents", agentId, "agent", "max-agent.sqlite");
 
 function readEntry(storePath: string, agentId: string, key: string) {
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (database) => readExactSessionEntryRowForCanonicalRepair(database, key)?.entry,
     { agentId, path: storePath },
   );
 }
 
 function readLedgerStatus() {
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) =>
       db
         .prepare(
@@ -81,14 +81,14 @@ function readLedgerStatus() {
 }
 
 async function seedLegacyHistory(rawHome: string) {
-  const stateDir = path.join(await fs.realpath(rawHome), ".aurotrone");
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-  deleteTestEnvValue("AUROTRONE_AGENT_DIR");
+  const stateDir = path.join(await fs.realpath(rawHome), ".max");
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
+  deleteTestEnvValue("MAX_AGENT_DIR");
   resetConfigRuntimeState();
   await replaceConfigFile({ nextConfig: {}, afterWrite: { mode: "auto" } });
   const sourcePath = databasePath(stateDir, "main");
   const entry = { sessionId: "legacy-main-session", updatedAt: 100 };
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (database) => {
       writeSessionEntry(database, legacyKey, entry, {
         allowStoredAliases: true,
@@ -120,15 +120,15 @@ describe("onboarding authored config persistence", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["AUROTRONE_AGENT_DIR", "AUROTRONE_STATE_DIR", "AUROTRONE_TOKEN"]);
+    envSnapshot = captureEnv(["MAX_AGENT_DIR", "MAX_STATE_DIR", "MAX_TOKEN"]);
   });
 
   afterEach(() => {
     migrationWindow.afterPublication = undefined;
     resetAgentRunRegistryForTest();
     envSnapshot.restore();
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     resetConfigRuntimeState();
   });
 
@@ -137,8 +137,8 @@ describe("onboarding authored config persistence", () => {
     async (configShape) => {
       await withTempHome(async (rawHome) => {
         const home = await fs.realpath(rawHome);
-        const configDir = path.join(home, ".aurotrone");
-        const configPath = path.join(configDir, "aurotrone.json");
+        const configDir = path.join(home, ".max");
+        const configPath = path.join(configDir, "max.json");
         const includePath = path.join(configDir, "channels.json");
         const includeRaw = JSON.stringify({ channels: { telegram: { enabled: true } } });
         await fs.mkdir(configDir, { recursive: true });
@@ -147,10 +147,10 @@ describe("onboarding authored config persistence", () => {
           configPath,
           `{
           $include: "./channels.json",
-          gateway: { auth: { mode: "token", token: "\${AUROTRONE_TOKEN}" } }
+          gateway: { auth: { mode: "token", token: "\${MAX_TOKEN}" } }
         }`,
         );
-        setTestEnvValue("AUROTRONE_TOKEN", "plaintext-secret");
+        setTestEnvValue("MAX_TOKEN", "plaintext-secret");
         resetConfigRuntimeState();
 
         const snapshot = await readConfigFileSnapshot();
@@ -175,7 +175,7 @@ describe("onboarding authored config persistence", () => {
             workspace: path.join(home, "workspace"),
           }),
         });
-        expect(persistedRaw).toContain("${AUROTRONE_TOKEN}");
+        expect(persistedRaw).toContain("${MAX_TOKEN}");
         expect(persistedRaw).not.toContain("plaintext-secret");
         expect(persistedRaw).toContain("./channels.json");
         expect(await fs.readFile(includePath, "utf8")).toBe(includeRaw);
@@ -201,8 +201,8 @@ describe("onboarding authored config persistence", () => {
     },
   ])("leaves an existing roster config byte-identical: %j", async (agents) => {
     await withTempHome(async (home) => {
-      const configDir = path.join(home, ".aurotrone");
-      const configPath = path.join(configDir, "aurotrone.json");
+      const configDir = path.join(home, ".max");
+      const configPath = path.join(configDir, "max.json");
       const raw = `${JSON.stringify({ agents }, null, 2)}\n`;
       await fs.mkdir(configDir, { recursive: true });
       await fs.writeFile(configPath, raw);
@@ -238,7 +238,7 @@ describe("onboarding authored config persistence", () => {
         .toEqual([]);
       expect.soft(readEntry(sourcePath, "main", legacyKey)).toMatchObject(entry);
       expect(result.sessionMigrationWarnings).toEqual([
-        expect.stringContaining("aurotrone doctor --fix"),
+        expect.stringContaining("max doctor --fix"),
       ]);
       expect(readLedgerStatus()).toBeUndefined();
     });
@@ -250,7 +250,7 @@ describe("onboarding authored config persistence", () => {
       await withTempHome(async (rawHome) => {
         const { stateDir, sourcePath, ownerPath, entry } = await seedLegacyHistory(rawHome);
         const canonicalKey = "agent:robby:main";
-        const sourceDatabase = openAurotroneAgentDatabase({
+        const sourceDatabase = openMaxAgentDatabase({
           agentId: "main",
           path: sourcePath,
         });
@@ -270,7 +270,7 @@ describe("onboarding authored config persistence", () => {
             sessionsDir: path.join(stateDir, "agents", "robby", "sessions"),
             workspaceDir: path.join(stateDir, "workspace"),
           });
-          runAurotroneStateWriteTransaction((sharedStateDatabase) =>
+          runMaxStateWriteTransaction((sharedStateDatabase) =>
             completeAgentDeletionJournalInDatabase(sharedStateDatabase, "robby", "previous-robby"),
           );
           migrationWindow.afterPublication = () => {
@@ -295,7 +295,7 @@ describe("onboarding authored config persistence", () => {
 
         expect(result?.agentId).toBe("robby");
         expect(result?.sessionMigrationWarnings).toEqual([
-          expect.stringContaining("aurotrone doctor --fix"),
+          expect.stringContaining("max doctor --fix"),
         ]);
         if (boundary === "closed after publication") {
           expect(readAgentDeletionJournal("robby")).toBeUndefined();
@@ -326,7 +326,7 @@ describe("onboarding authored config persistence", () => {
         expect(readEntry(sourcePath, "main", legacyKey)).toMatchObject(entry);
         expect(listSessionEntriesReadOnly({ agentId: "robby", storePath: ownerPath })).toEqual([]);
         expect(readLedgerStatus()).toBeUndefined();
-        expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+        expect(log.warn).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
         await migrateLegacyMainSessionKeys({
           cfg: published.config,
           env: process.env,

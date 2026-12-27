@@ -1,7 +1,7 @@
 import type { IncomingMessage } from "node:http";
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { hasNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { hasNonEmptyString } from "@max/normalization-core/string-coerce";
 import {
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_CAPS,
@@ -39,7 +39,7 @@ import {
   getRemoteControlUiIngressContext,
   hasCurrentRemoteControlUiIngress,
 } from "../../ingress-attribution.js";
-import { isAurotroneIdTunnelPrincipalCurrent } from "../../aurotrone-id/tunnel-principal.js";
+import { isMaxIdTunnelPrincipalCurrent } from "../../max-id/tunnel-principal.js";
 import { resolveIdentityOperatorScopes } from "../../operator-identity-scopes.js";
 import type { OperatorScope } from "../../operator-scopes.js";
 import { checkGatewayWsBrowserOrigin, normalizeChromeExtensionOrigin } from "../../origin-check.js";
@@ -122,7 +122,7 @@ export function applyConnectionScopeCap(params: {
   scopes: string[];
   upgradeReq: IncomingMessage;
 }): string[] {
-  const header = params.upgradeReq.headers["x-aurotrone-scopes"];
+  const header = params.upgradeReq.headers["x-max-scopes"];
   const rawHeader = Array.isArray(header) ? header[0] : header;
   if (rawHeader === undefined) {
     return params.scopes;
@@ -192,9 +192,9 @@ export function resolveGatewayConnectPolicyFailure(
   state: AuthenticatedGatewayConnect &
     Pick<DeviceAuthorizedGatewayConnect, "isDeviceTokenSubjectCurrent">,
 ): { kind: "auth" } | { kind: "origin"; reason: string } | undefined {
-  const principal = state.authResult.aurotroneId;
+  const principal = state.authResult.maxId;
   if (
-    (principal && !isAurotroneIdTunnelPrincipalCurrent(principal)) ||
+    (principal && !isMaxIdTunnelPrincipalCurrent(principal)) ||
     state.isDeviceTokenSubjectCurrent?.() === false
   ) {
     return { kind: "auth" };

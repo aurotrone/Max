@@ -46,21 +46,21 @@ const packageParams = (target: ReturnType<typeof fixture>, options: LifecycleOpt
   bunVersion: options.bunVersion ?? "1.4.4",
   env: {
     npm_config_user_agent: options.agent ?? "bun/1.4.4",
-    AUROTRONE_PACKAGE_BUN_LAUNCHER: options.marker ?? target.bunPath,
+    MAX_PACKAGE_BUN_LAUNCHER: options.marker ?? target.bunPath,
   },
 });
 
 function fixture(character = "", field: "bunPath" | "entryPath" = "entryPath", globalLink = false) {
-  const root = tempDirs.make("aurotrone-bun-launcher-");
+  const root = tempDirs.make("max-bun-launcher-");
   const quoted = (name: string, value: string) => join(root, `${name} 'quoted' ${value}(space)`);
   const packageRoot = quoted("package", field === "entryPath" ? character : "");
   const binDir = join(root, "global-bin");
   const bunPath = quoted("runtime", field === "bunPath" ? character : "");
   fs.mkdirSync(packageRoot);
   fs.mkdirSync(binDir);
-  const entryPath = join(packageRoot, "aurotrone.mjs");
+  const entryPath = join(packageRoot, "max.mjs");
   fs.writeFileSync(entryPath, "#!/usr/bin/env node\n// Installed entry stays unchanged.\n");
-  const path = join(binDir, "aurotrone");
+  const path = join(binDir, "max");
   if (globalLink) {
     fs.symlinkSync(entryPath, path);
   }
@@ -120,10 +120,10 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
     const args = ["two words", "$literal", ""];
     const result = execute(target, args);
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.split("\0")).toEqual([join(liveRoot, "aurotrone.mjs"), ...args, ""]);
+    expect(result.stdout.split("\0")).toEqual([join(liveRoot, "max.mjs"), ...args, ""]);
     expect(parseInstalled(target)).toEqual({
       bunPath: target.bunPath,
-      entryPath: join(liveRoot, "aurotrone.mjs"),
+      entryPath: join(liveRoot, "max.mjs"),
     });
   });
 
@@ -139,14 +139,14 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       content = content.replaceAll(`${target.packageRoot}/`, `${liveRoot}/`);
       fs.renameSync(target.packageRoot, liveRoot);
     } else {
-      const record = `#aurotrone-entry=${target.entryPath}`;
+      const record = `#max-entry=${target.entryPath}`;
       content = content.replace(record, `${record}\n${record}`);
     }
     fs.writeFileSync(target.path, content, { mode: 0o755 });
 
     const result = execute(target, [], undefined, target.root);
     expect(result).toMatchObject({ status: 127, stdout: "" });
-    expect(result.stderr).toContain("aurotrone: Bun launcher target not found");
+    expect(result.stderr).toContain("max: Bun launcher target not found");
     expect(fs.existsSync(join(target.root, "runtime-executed"))).toBe(false);
     expect(fs.existsSync(join(target.root, "data-executed"))).toBe(false);
     expect(parse(content)).toBeNull();
@@ -161,8 +161,8 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
     install(target);
     const result = execute(target);
     expect(result.status).toBe(127);
-    expect(result.stderr).toContain("aurotrone: Bun launcher target not found");
-    expect(result.stderr).toContain('Run "aurotrone doctor" with Bun to repair.');
+    expect(result.stderr).toContain("max: Bun launcher target not found");
+    expect(result.stderr).toContain('Run "max doctor" with Bun to repair.');
   });
 
   it("installs and repairs its missing command without modifying the entry", () => {
@@ -184,7 +184,7 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       ino: installed.ino,
       mtimeMs: installed.mtimeMs,
     });
-    expect(fs.readdirSync(target.binDir)).toEqual(["aurotrone"]);
+    expect(fs.readdirSync(target.binDir)).toEqual(["max"]);
     const updated = { ...target, bunPath: join(target.root, "new-bun") };
     expect(inspect(updated).state).toBe("stale");
     install(updated);
@@ -203,7 +203,7 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       fs.writeFileSync(otherEntry, "other owner");
       const content =
         kind === "foreign package"
-          ? render({ ...target, entryPath: join(target.root, "another-package/aurotrone.mjs") })
+          ? render({ ...target, entryPath: join(target.root, "another-package/max.mjs") })
           : `${render(target)}echo extra\n`;
       if (kind === "symlink") {
         fs.symlinkSync(otherEntry, target.path);
@@ -226,14 +226,14 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       } else {
         expect(read(target.path)).toBe(content);
       }
-      expect(fs.readdirSync(target.binDir)).toEqual(["aurotrone"]);
+      expect(fs.readdirSync(target.binDir)).toEqual(["max"]);
     },
   );
 });
 
 it.each(["relative/bun", "/runtime\0next"])("rejects unstable launcher paths: %j", (invalid) => {
   for (const target of [
-    { bunPath: invalid, entryPath: "/pkg/aurotrone.mjs" },
+    { bunPath: invalid, entryPath: "/pkg/max.mjs" },
     { bunPath: "/runtime/bun", entryPath: invalid },
   ]) {
     expect(() => render(target)).toThrow("absolute, single-line");
@@ -259,7 +259,7 @@ describe.skipIf(process.platform === "win32")("packaged Bun launcher lifecycle",
     );
     expect(inspect(target).state).toBe("current");
     const updatedBun = join(target.root, "updated-bun");
-    params.env.AUROTRONE_PACKAGE_BUN_LAUNCHER = updatedBun;
+    params.env.MAX_PACKAGE_BUN_LAUNCHER = updatedBun;
     postinstall(params);
     expect(parseInstalled(target)?.bunPath).toBe(updatedBun);
   });
@@ -275,7 +275,7 @@ describe.skipIf(process.platform === "win32")("packaged Bun launcher lifecycle",
       expect(() => render(target)).toThrow(reason);
       expect(() => postinstall(packageParams(target))).not.toThrow();
       expect(fs.readlinkSync(target.path)).toBe(target.entryPath);
-      expect(fs.readdirSync(target.binDir)).toEqual(["aurotrone"]);
+      expect(fs.readdirSync(target.binDir)).toEqual(["max"]);
     }
   });
 
@@ -285,7 +285,7 @@ describe.skipIf(process.platform === "win32")("packaged Bun launcher lifecycle",
       fs.writeFileSync(target.path, "other owner");
     }
     postinstall(packageParams(target));
-    expect(fs.readdirSync(target.binDir)).toEqual(kind === "missing" ? [] : ["aurotrone"]);
+    expect(fs.readdirSync(target.binDir)).toEqual(kind === "missing" ? [] : ["max"]);
     if (kind === "foreign") {
       expect(read(target.path)).toBe("other owner");
     }

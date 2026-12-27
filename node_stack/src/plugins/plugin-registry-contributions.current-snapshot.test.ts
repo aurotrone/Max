@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index-policy.js";
@@ -29,10 +29,10 @@ afterEach(() => {
   clearPluginMetadataLifecycleCaches();
 });
 
-function publishSnapshot(config: AurotroneConfig = {}) {
+function publishSnapshot(config: MaxConfig = {}) {
   const params = {
     config,
-    env: { HOME: "/tmp/aurotrone-test-home", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { HOME: "/tmp/max-test-home", MAX_DISABLE_BUNDLED_PLUGINS: "1" },
     workspaceDir: "/workspace",
   };
   const policyHash = resolveInstalledPluginIndexPolicyHash(config);
@@ -68,11 +68,11 @@ function manifestIds(params: Parameters<typeof loadPluginManifestRegistryForPlug
 
 describe("loadPluginManifestRegistryForPluginRegistry current snapshot", () => {
   it("reuses unpublished metadata until explicit discovery or lifecycle invalidation", () => {
-    const root = tempDirs.make("aurotrone-registry-metadata-reuse-");
+    const root = tempDirs.make("max-registry-metadata-reuse-");
     const pluginRoot = path.join(root, "plugin");
     fs.mkdirSync(pluginRoot);
     const fixture = createColdPluginFixture({ rootDir: pluginRoot, pluginId: "reuse-fixture" });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: {
         allow: [fixture.pluginId],
         load: { paths: [pluginRoot] },
@@ -81,9 +81,9 @@ describe("loadPluginManifestRegistryForPluginRegistry current snapshot", () => {
     };
     const env = {
       HOME: root,
-      AUROTRONE_HOME: root,
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_HOME: root,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const params = { config, env };
     expect(loadPluginMetadataSnapshot(params).plugins.map((plugin) => plugin.id)).toEqual([

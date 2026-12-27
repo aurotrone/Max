@@ -11,7 +11,7 @@ import {
   createRetainedOperation,
   type RetainedNativeWorker,
   type RetainedOperation,
-} from "@aurotrone/worker-runtime/lifecycle";
+} from "@max/worker-runtime/lifecycle";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import { getDatabaseProcessRole } from "./database-engine/admission-scope.js";
@@ -60,7 +60,7 @@ const logicalStopReasons = new Set<WorkerRetirementReason>([
 ]);
 
 const state = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sharedWorkerHost"),
+  Symbol.for("max.sharedWorkerHost"),
   (): { host?: SharedWorkerHost; nextEndpointId: number } => ({ nextEndpointId: 0 }),
 );
 

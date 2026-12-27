@@ -7,11 +7,11 @@ import {
   type SqliteStagingToken,
 } from "./sqlite-staging-token.js";
 
-export const SQLITE_SNAPSHOT_PREFIX = "aurotrone-sqlite-readonly-v2-";
+export const SQLITE_SNAPSHOT_PREFIX = "max-sqlite-readonly-v2-";
 export const SCHEMA_DISCOVERY_OWNERSHIP_FILENAME = "schema-discovery-ownership.json";
 const suffix = "(?:[A-Za-z0-9]{6}|[\\da-f]{8}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{4}-[\\da-f]{12})$";
 const SQLITE_SNAPSHOT_LEGACY_MARKER = new RegExp(
-  `^aurotrone-sqlite-readonly-[1-9]\\d*-${suffix}`,
+  `^max-sqlite-readonly-[1-9]\\d*-${suffix}`,
   "u",
 );
 const tokenMarker = new RegExp(`^${SQLITE_SNAPSHOT_PREFIX}${suffix}`, "u");
@@ -104,12 +104,12 @@ export function beginSqliteSnapshotRetirement(
         if (
           options.cutoff !== undefined &&
           ((!nested &&
-            !["aurotrone", "aurotrone-state", "aurotrone-state/state"].includes(childLayout) &&
-            !/^aurotrone\/sqlite-[a-f0-9]{24}$/u.test(childLayout)) ||
+            !["max", "max-state", "max-state/state"].includes(childLayout) &&
+            !/^max\/sqlite-[a-f0-9]{24}$/u.test(childLayout)) ||
             (nested &&
               layout !== "" &&
-              layout !== "aurotrone" &&
-              !/^aurotrone\/sqlite-[a-f0-9]{24}$/u.test(layout)))
+              layout !== "max" &&
+              !/^max\/sqlite-[a-f0-9]{24}$/u.test(layout)))
         ) {
           throw new Error("Unrecognized snapshot directory");
         }
@@ -119,8 +119,8 @@ export function beginSqliteSnapshotRetirement(
       } else if (
         options.cutoff === undefined ||
         (item.isFile() &&
-          (layout === "aurotrone-state/state"
-            ? /^aurotrone\.sqlite(?:-wal|-shm|-journal)?$/u.test(entry.name)
+          (layout === "max-state/state"
+            ? /^max\.sqlite(?:-wal|-shm|-journal)?$/u.test(entry.name)
             : !layout &&
               (/^(?:first|database\.sqlite(?:\.partial)?(?:-wal|-shm|-journal)?)$/u.test(
                 entry.name,

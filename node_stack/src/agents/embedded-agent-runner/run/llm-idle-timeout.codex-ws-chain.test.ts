@@ -1,10 +1,10 @@
-import { createLlmRuntime } from "@aurotrone/ai";
+import { createLlmRuntime } from "@max/ai";
 import {
   claimConversationProviderState,
   cleanupSessionResources,
-} from "@aurotrone/ai/internal/runtime";
-import { PROVIDER_STATE_SCOPE } from "@aurotrone/ai/provider-types";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
+} from "@max/ai/internal/runtime";
+import { PROVIDER_STATE_SCOPE } from "@max/ai/provider-types";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   closeOpenAICodexWebSocketSessions,
@@ -221,7 +221,7 @@ describe("codex websocket idle watchdog through the embedded runner chain", () =
   it("A: fresh socket that never sends is aborted at the idle timeout", async () => {
     const { streamFn, idleTimeoutMs, firstEventTimeoutMs, strategy, onIdleTimeout, runAbort } =
       startWatchdog("A");
-    expect(strategy).toBe("aurotrone-native-codex-responses");
+    expect(strategy).toBe("max-native-codex-responses");
     expect([idleTimeoutMs, firstEventTimeoutMs]).toEqual([120_000, 120_000]);
     const consumed = consumeLikeAgentCore(streamFn, runAbort.signal);
     await vi.advanceTimersByTimeAsync(10);

@@ -1,11 +1,11 @@
 import { Command } from "commander";
-import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { AsyncWorkScope } from "max/plugin-sdk/concurrency-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerCodexSessionCli } from "./session-cli.js";
 
 const callGatewayFromCli = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli,
 }));
 
@@ -20,7 +20,7 @@ const catalog = {
         {
           threadId: "00000000-0000-4000-8000-000000000002\u001b[2J",
           name: "Build Codex fleet sessions\u0007\n",
-          cwd: "/Users/test/Projects/aurotrone\u001b]0;owned\u0007",
+          cwd: "/Users/test/Projects/max\u001b]0;owned\u0007",
           status: "idle\u001b",
           recencyAt: 1_788_805_800,
           source: "vscode",
@@ -91,7 +91,7 @@ describe("registerCodexSessionCli", () => {
     it("maps non-archived filters and a host cursor to the catalog Gateway method", async () => {
       const output = await runCli(["sessions"], {
         agent: "JarVis",
-        search: "  aurotrone  ",
+        search: "  max  ",
         host: "node:devbox",
         limit: "25",
         cursor: "node-next",
@@ -104,7 +104,7 @@ describe("registerCodexSessionCli", () => {
         "list",
         {
           agentId: "jarvis",
-          search: "aurotrone",
+          search: "max",
           limitPerHost: 25,
           hostIds: ["node:devbox"],
           cursors: { "node:devbox": "node-next" },
@@ -120,7 +120,7 @@ describe("registerCodexSessionCli", () => {
       expect(output).toContain("MacBook Pro (gateway · gateway:local) — connected — 1 session");
       expect(output).toContain("00000000-0000-4000-8000-000000000002");
       expect(output).toContain("Build Codex fleet sessions\\n");
-      expect(output).toContain("/Users/test/Projects/aurotrone");
+      expect(output).toContain("/Users/test/Projects/max");
       expect(output).toContain("branch codex/codex-session-fleet");
       expect(output).toContain("source vscode · provider openai");
       expect(output).toContain(
@@ -172,7 +172,7 @@ describe("registerCodexSessionCli", () => {
       if (json) {
         expect(JSON.parse(output)).toEqual({ sessionKey });
       } else {
-        expect(output).toBe("Aurotrone session: harness:codex:supervision:branch\n");
+        expect(output).toBe("Max session: harness:codex:supervision:branch\n");
       }
     });
   });

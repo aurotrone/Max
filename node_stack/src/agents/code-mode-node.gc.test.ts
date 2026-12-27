@@ -57,13 +57,13 @@ afterEach(() => vi.unstubAllEnvs());
 it("warns through the memory port with parked-cell attribution, bounded cadence, and idle reset", async () => {
   const profiles = { heap: "sanitized-heap", cpu: "sanitized-cpu" };
   const stateDir = tempDirs.make("code-mode-gc-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const capture = createDeferred<{ status: "complete"; result: typeof profiles }>();
   fixture.capture.mockReturnValue(capture.promise);
   const now = vi.spyOn(performance, "now").mockReturnValue(0);
   const retirements: unknown[] = [];
   const onRetirement = (workerId: unknown) => retirements.push(workerId);
-  const storm = channel("aurotrone.code-mode.gc-storm");
+  const storm = channel("max.code-mode.gc-storm");
   storm.subscribe(onRetirement);
   const rejectionEvents = ["unhandledRejection", "rejectionHandled"] as const;
   const listenerSnapshots = rejectionEvents.map(

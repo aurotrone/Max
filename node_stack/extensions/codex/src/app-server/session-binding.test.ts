@@ -1,8 +1,8 @@
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { patchSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { patchSessionEntry, upsertSessionEntry } from "max/plugin-sdk/session-store-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLazyCodexAppServerBindingStore } from "./session-binding-store.js";
 import {
@@ -30,9 +30,9 @@ function createBindingFixture() {
   return { state, values, store: createBindingStore(state) };
 }
 
-const sessionFixtures: Awaited<ReturnType<typeof createAurotroneTestState>>[] = [];
+const sessionFixtures: Awaited<ReturnType<typeof createMaxTestState>>[] = [];
 async function createSessionFixture(prefix: string) {
-  const fixture = await createAurotroneTestState({ prefix, layout: "state-only", applyEnv: false });
+  const fixture = await createMaxTestState({ prefix, layout: "state-only", applyEnv: false });
   sessionFixtures.push(fixture);
   return { root: fixture.stateDir, storePath: path.join(fixture.stateDir, "sessions.json") };
 }
@@ -47,7 +47,7 @@ function sqliteState(namespace: string, stateDir: string, rejectNew = false) {
     namespace,
     maxEntries: CODEX_APP_SERVER_BINDING_MAX_ENTRIES,
     ...(rejectNew ? { overflowPolicy: "reject-new" as const } : {}),
-    env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+    env: { ...process.env, MAX_STATE_DIR: stateDir },
   });
 }
 
@@ -170,7 +170,7 @@ function expectReclaim(
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   for (const fixture of sessionFixtures.splice(0)) {
     await fixture.cleanup();
@@ -418,7 +418,7 @@ describe("Codex app-server binding store", () => {
     const store = openStore();
     await setBinding(store, legacyIdentity, legacy);
     await setBinding(store, attestedIdentity, attested);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const reopened = openStore();
     expect(reopened.read(attestedIdentity)).toEqual(attested);
@@ -517,7 +517,7 @@ describe("Codex app-server binding store", () => {
         ...sessionScope,
         update: () => ({ sessionId: current.sessionId }),
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetPluginStateStoreForTests();
       const store = openStore();
       expect(store.read(current)).toBeUndefined();
@@ -685,7 +685,7 @@ describe("Codex app-server binding store", () => {
   });
 
   it("fences a retired in-place generation until the authoritative session store verifies it", async () => {
-    const { storePath } = await createSessionFixture("aurotrone-codex-reset-reclaim-");
+    const { storePath } = await createSessionFixture("max-codex-reset-reclaim-");
     const { values, store } = createBindingFixture();
     const identity = makeStableSessionIdentity("session-current", "agent:main:telegram:direct:123");
 

@@ -9,7 +9,7 @@ export function makeHookStatusEntry(overrides: Partial<HookStatusEntry> = {}): H
   return {
     name: "session-memory",
     description: "Save session context to memory",
-    source: "aurotrone-bundled",
+    source: "max-bundled",
     baseDir,
     filePath: `${baseDir}/HOOK.md`,
     handlerPath: `${baseDir}/handler.js`,
@@ -41,9 +41,9 @@ export async function writeCliPluginFixture(
     name,
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  await writeFixtureJson(path.join(directory, "aurotrone.plugin.json"), {
+  await writeFixtureJson(path.join(directory, "max.plugin.json"), {
     configSchema: { type: "object", properties: {}, additionalProperties: false },
     ...manifest,
   });

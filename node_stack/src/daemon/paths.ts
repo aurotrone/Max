@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveGatewayProfileSuffix } from "./constants.js";
 
 const windowsAbsolutePath = /^[a-zA-Z]:[\\/]/;
@@ -32,25 +32,25 @@ function resolveUserPathWithHome(input: string, home?: string): string {
 }
 
 export function resolveGatewayStateDir(env: Record<string, string | undefined>): string {
-  const override = normalizeOptionalString(env.AUROTRONE_STATE_DIR);
+  const override = normalizeOptionalString(env.MAX_STATE_DIR);
   if (override) {
     const home = override.startsWith("~") ? resolveDaemonHomeDir(env) : undefined;
     return resolveUserPathWithHome(override, home);
   }
   const home = resolveDaemonHomeDir(env);
-  const suffix = resolveGatewayProfileSuffix(env.AUROTRONE_PROFILE);
-  return path.join(home, `.aurotrone${suffix}`);
+  const suffix = resolveGatewayProfileSuffix(env.MAX_PROFILE);
+  return path.join(home, `.max${suffix}`);
 }
 
 export function resolveGatewayTaskScriptPath(env: Record<string, string | undefined>): string {
-  const override = normalizeOptionalString(env.AUROTRONE_TASK_SCRIPT);
+  const override = normalizeOptionalString(env.MAX_TASK_SCRIPT);
   if (override) {
     return override;
   }
-  const scriptName = normalizeOptionalString(env.AUROTRONE_TASK_SCRIPT_NAME) || "gateway.cmd";
+  const scriptName = normalizeOptionalString(env.MAX_TASK_SCRIPT_NAME) || "gateway.cmd";
   if (/[/\\]|\.\./.test(scriptName)) {
     throw new Error(
-      `AUROTRONE_TASK_SCRIPT_NAME must be a file name only, not a path: ${scriptName}`,
+      `MAX_TASK_SCRIPT_NAME must be a file name only, not a path: ${scriptName}`,
     );
   }
   return path.join(resolveGatewayStateDir(env), scriptName);

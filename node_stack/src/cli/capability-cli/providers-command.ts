@@ -1,5 +1,5 @@
 import type { Command } from "commander";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { defaultRuntime, writeRuntimeJson } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { runCommandWithRuntime } from "../cli-utils.js";
@@ -31,7 +31,7 @@ export function runCapabilityCommand<T>(
 export function registerLocalProvidersCommand<T>(
   parent: Command,
   description: string,
-  collect: (cfg: AurotroneConfig, agentId: string) => T | Promise<T>,
+  collect: (cfg: MaxConfig, agentId: string) => T | Promise<T>,
   format?: (value: T) => string,
 ): void {
   parent

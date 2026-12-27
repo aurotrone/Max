@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { resolveGatewayStartupTiming } from "../../commands/gateway-startup-timing.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveGatewayServiceProbeHosts } from "../../daemon/gateway-service-probe-hosts.js";
 import type { GatewayService } from "../../daemon/service.js";
 import { createGatewayCredentialPlan } from "../../gateway/credential-planner.js";
@@ -83,7 +83,7 @@ type GatewayRestartWaitOptions = {
   deadlineOutcome?: "throw" | "snapshot";
   phase?: string;
   env?: NodeJS.ProcessEnv;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   expectedVersion?: string | null;
   expectedBuildId?: string | null;
   requireRunningService?: boolean;
@@ -151,7 +151,7 @@ export async function waitForGatewayHealthyRestart(
       : timeoutMs === undefined
         ? undefined
         : Math.max(1, timeoutMs - (performance.now() - startedAtMs));
-  const updateInProgress = (params.env ?? process.env).AUROTRONE_UPDATE_IN_PROGRESS === "1";
+  const updateInProgress = (params.env ?? process.env).MAX_UPDATE_IN_PROGRESS === "1";
 
   let snapshot: GatewayRestartSnapshot = {
     runtime: { status: "unknown" },
@@ -394,7 +394,7 @@ export async function waitForGatewayHealthyRestart(
       }
       if (portHeldByForeignProcess && !params.supervisorKeepsAlive) {
         snapshot.startupPhase = "Gateway port held by another process";
-        snapshot.probeError = `Gateway port ${params.port} is held by another process. Inspect it with aurotrone gateway status --deep; stop the conflicting listener or choose another Gateway port.`;
+        snapshot.probeError = `Gateway port ${params.port} is held by another process. Inspect it with max gateway status --deep; stop the conflicting listener or choose another Gateway port.`;
         return withWaitContext(snapshot, "port-held", elapsedMs);
       }
       if (

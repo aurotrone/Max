@@ -1,21 +1,21 @@
-import { clearRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
+import { clearRuntimeAuthProfileStoreSnapshots } from "max/plugin-sdk/agent-runtime";
 import {
   capturePluginRegistration,
   createRuntimeEnv,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { updateAuthProfileStoreWithLock } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { updateAuthProfileStoreWithLock } from "max/plugin-sdk/provider-auth";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest as requireFirstPostJsonRequest,
-} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+} from "max/plugin-sdk/provider-http-test-mocks";
 import {
   expectDashscopeVideoTaskPoll,
   expectSuccessfulDashscopeVideoResult,
   mockSuccessfulDashscopeVideoTask,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/provider-test-contracts";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 
 const { resolveApiKeyForProviderMock, postJsonRequestMock, fetchWithTimeoutMock } =
@@ -36,7 +36,7 @@ const agentDirs = useSessionStoreTempDirs((cleanup) => {
     vi.unstubAllEnvs();
     await cleanup();
   });
-}, "aurotrone-alibaba-wan-auth-");
+}, "max-alibaba-wan-auth-");
 
 beforeEach(() => {
   for (const name of ["MODELSTUDIO_API_KEY", "DASHSCOPE_API_KEY", "QWEN_API_KEY"]) {

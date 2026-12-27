@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { readCodexPluginConfig } from "./src/app-server/config-parsing.js";
 
 function createConfig(cyberFailover: unknown) {
@@ -33,7 +33,7 @@ function createConfig(cyberFailover: unknown) {
         unrelated: { enabled: false, config: { model: "keep-me" } },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 describe("Codex cyber failover target retirement", () => {
@@ -46,7 +46,7 @@ describe("Codex cyber failover target retirement", () => {
       const legacyPluginConfig = original.plugins.entries.codex.config;
       const rule = legacyConfigRules.find((candidate) => candidate.path.at(-1) === "cyberFailover");
       expect(rule?.match(legacyPluginConfig.appServer.cyberFailover)).toBe(true);
-      expect(rule?.message).toContain('Run "aurotrone doctor --fix"');
+      expect(rule?.message).toContain('Run "max doctor --fix"');
       expect(
         validateJsonSchemaValue({ schema: manifest.configSchema, value: legacyPluginConfig }).ok,
       ).toBe(false);

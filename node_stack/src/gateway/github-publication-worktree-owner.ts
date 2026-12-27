@@ -4,7 +4,7 @@ import {
   readLiveRegistryWorktreeByOwner,
 } from "../agents/worktrees/registry-read.js";
 import type { ManagedWorktreeRecord } from "../agents/worktrees/types.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import {
   GitHubPublicationWorkspaceChangedError,
   GitHubPublicationSessionChangedError,
@@ -94,7 +94,7 @@ function rejectChangedPublicationWorktree(error: unknown): never {
 
 export function preparePublicationWorktreeRead(
   loaded: PublicationSessionOwner,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   readSession: () => PublicationSessionRead,
   expected?: ExpectedWorktree,
   allowExistingPullRequest = false,

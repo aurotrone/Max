@@ -1,4 +1,4 @@
-aurotrone-assistant-panel {
+max-assistant-panel {
   position: fixed;
   z-index: 60;
   color: var(--text);
@@ -33,8 +33,8 @@ aurotrone-assistant-panel {
   top: max(
     var(--shell-topbar-height, 0px),
     min(
-      var(--aurotrone-native-window-controls-width, 0px),
-      var(--aurotrone-native-titlebar-height, 0px)
+      var(--max-native-window-controls-width, 0px),
+      var(--max-native-titlebar-height, 0px)
     )
   );
 }
@@ -67,7 +67,7 @@ aurotrone-assistant-panel {
   font-size: 12px;
 }
 
-.assistant-panel-title aurotrone-mascot {
+.assistant-panel-title max-mascot {
   display: inline-block;
   width: 16px;
   height: 16px;

@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import * as processIdentity from "@aurotrone/proc-safe/identity";
+import * as processIdentity from "@max/proc-safe/identity";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as processGroups from "../process/supervisor/service-child-group-ownership.js";
 import type { ManagedRun, SpawnInput } from "../process/supervisor/types.js";
@@ -14,8 +14,8 @@ import { launchdDurableSupervisor as supervisor } from "./bash-process-launchd.j
 const { spawn } = vi.hoisted(() => ({
   spawn: vi.fn<(input: SpawnInput) => Promise<ManagedRun>>(),
 }));
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/proc-safe/identity")>();
+vi.mock("@max/proc-safe/identity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/proc-safe/identity")>();
   return {
     ...actual,
     isSupported: () => actual.isSupported(),
@@ -47,9 +47,9 @@ const list = (row?: string, whileInFlight?: () => Promise<unknown>) =>
   respond(`PID\tStatus\tLabel\n-\t0\tcom.apple.other\n${row ? `${row}\n` : ""}`, 0, whileInFlight);
 
 beforeEach(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-launchd-"));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-launchd-"));
   await fs.mkdir(path.join(dir, "processes"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", dir);
+  vi.stubEnv("MAX_STATE_DIR", dir);
   spawn.mockReset();
 });
 afterEach(async () => {

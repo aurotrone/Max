@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { ChannelAccountKeyPolicyInput } from "../routing/account-lookup.js";
 import type { PluginDiscoveryResult } from "./discovery.types.js";
@@ -110,7 +110,7 @@ export type PluginMetadataManifestView = Pick<
 >;
 
 export type LoadPluginMetadataSnapshotParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   stateDir?: string;
   env?: NodeJS.ProcessEnv;

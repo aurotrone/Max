@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { resolvePreferredMaxTmpDir } from "max/plugin-sdk/temp-path";
 import { z } from "zod";
 import type { QaGatewayChildCommand } from "./gateway-child-command.js";
 import { readQaSourceTransport, type QaSourceTransport } from "./performance-source-transport.js";
@@ -105,15 +105,15 @@ export class Transport {
   env(source) {
     const allowed = new Set([
       "HOME","TMPDIR","TMP","TEMP","XDG_CONFIG_HOME","XDG_CACHE_HOME","XDG_DATA_HOME",
-      "AUROTRONE_HOME","AUROTRONE_CONFIG_PATH","AUROTRONE_STATE_DIR","AUROTRONE_OAUTH_DIR",
-      "AUROTRONE_GATEWAY_TOKEN","AUROTRONE_GATEWAY_PORT","AUROTRONE_PROFILE",
-      "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER","AUROTRONE_SKIP_GMAIL_WATCHER","AUROTRONE_SKIP_CANVAS_HOST",
-      "AUROTRONE_SKIP_STARTUP_MODEL_PREWARM","AUROTRONE_NO_RESPAWN","AUROTRONE_TEST_FAST",
-      "AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS","AUROTRONE_QA_TEMP_ROOT",
-      "AUROTRONE_QA_ALLOW_LOCAL_IMAGE_PROVIDER","AUROTRONE_ALLOW_SLOW_REPLY_TESTS",
-      "AUROTRONE_COMPATIBILITY_HOST_VERSION","AUROTRONE_BUILD_PRIVATE_QA","AUROTRONE_ENABLE_PRIVATE_QA_CLI",
-      "OCM_HOME","AUROTRONE_QA_PERFORMANCE_PROVIDER_TIMINGS","AUROTRONE_QA_PERFORMANCE_RUNTIME_SAMPLES",
-      "AUROTRONE_QA_PERFORMANCE_PROVIDER_ORIGIN","AUROTRONE_QA_PERFORMANCE_PROFILE_DIR","AUROTRONE_CLI"
+      "MAX_HOME","MAX_CONFIG_PATH","MAX_STATE_DIR","MAX_OAUTH_DIR",
+      "MAX_GATEWAY_TOKEN","MAX_GATEWAY_PORT","MAX_PROFILE",
+      "MAX_SKIP_BROWSER_CONTROL_SERVER","MAX_SKIP_GMAIL_WATCHER","MAX_SKIP_CANVAS_HOST",
+      "MAX_SKIP_STARTUP_MODEL_PREWARM","MAX_NO_RESPAWN","MAX_TEST_FAST",
+      "MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS","MAX_QA_TEMP_ROOT",
+      "MAX_QA_ALLOW_LOCAL_IMAGE_PROVIDER","MAX_ALLOW_SLOW_REPLY_TESTS",
+      "MAX_COMPATIBILITY_HOST_VERSION","MAX_BUILD_PRIVATE_QA","MAX_ENABLE_PRIVATE_QA_CLI",
+      "OCM_HOME","MAX_QA_PERFORMANCE_PROVIDER_TIMINGS","MAX_QA_PERFORMANCE_RUNTIME_SAMPLES",
+      "MAX_QA_PERFORMANCE_PROVIDER_ORIGIN","MAX_QA_PERFORMANCE_PROFILE_DIR","MAX_CLI"
     ]);
     return {...this.transport.env, ...Object.fromEntries(Object.entries(source).filter(([key,value]) => allowed.has(key) && typeof value === "string").map(([key,value]) => [key,this.project(value)]))};
   }
@@ -192,7 +192,7 @@ export class Transport {
   exists(file) { return JSON.parse(this.request({op:"exists",path:this.project(file)})); }
   signal(pid,signal) { this.request({op:"signal",pid,signal}); }
   async run(command,args,env,cwd,input) {
-    this.stage(env.AUROTRONE_QA_TEMP_ROOT);
+    this.stage(env.MAX_QA_TEMP_ROOT);
     const child = spawn(this.transport.prefix[0], this.argv(), {env:{PATH:process.env.PATH},stdio:["pipe","pipe","pipe"],detached:false});
     const request = {root:this.remoteRoot,op:"run",command:command === process.execPath || command === this.launcher ? this.transport.binary : command,
       args:args.map(arg => this.project(arg)),env:this.env(env),cwd:this.project(cwd),input};
@@ -282,8 +282,8 @@ export async function createQaPerformanceTransport(params: {
     "GIT_TERMINAL_PROMPT",
     "pnpm_config_pm_on_fail",
     "CI",
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_CRON",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_CRON",
   ]);
   if (
     !path.isAbsolute(transport.env.HOME ?? "") ||
@@ -292,7 +292,7 @@ export async function createQaPerformanceTransport(params: {
     throw new Error("candidate transport requires a secretless minimal environment");
   }
   const controlDir = await fs.mkdtemp(
-    path.join(resolvePreferredAurotroneTmpDir(), "qa-performance-transport-"),
+    path.join(resolvePreferredMaxTmpDir(), "qa-performance-transport-"),
   );
   const modulePath = path.join(controlDir, "transport.mjs");
   const launcher = path.join(controlDir, "launch");

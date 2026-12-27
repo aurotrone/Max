@@ -15,8 +15,8 @@ import type { ChannelOnboardingPostWriteHook } from "../channels/plugins/setup-w
 import { formatCliCommand } from "../cli/command-format.js";
 import { defaultRuntime } from "../runtime.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createQueuedWizardPrompter } from "../test-utils/plugin-setup-wizard.js";
@@ -145,11 +145,11 @@ function expectUnused(...mocks: Array<{ mock: { calls: unknown[] } }>) {
   }
 }
 
-const suiteTempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-agents-add-" });
+const suiteTempDirs = createSuiteTempRootTracker({ prefix: "max-agents-add-" });
 const it = baseIt.extend<{ state: { root: string; workspaceDir: string; agentDir: string } }>({
   state: async ({ task: _task }, use) => {
     const root = await suiteTempDirs.make("auth");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root }, () =>
+    await withEnvAsync({ MAX_STATE_DIR: root }, () =>
       use({
         root,
         workspaceDir: path.join(root, "workspace-work"),
@@ -162,8 +162,8 @@ describe("agents add command", () => {
   beforeAll(() => suiteTempDirs.setup());
 
   afterAll(async () => {
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     await suiteTempDirs.cleanup();
     vi.restoreAllMocks();
   });
@@ -315,7 +315,7 @@ describe("agents add command", () => {
     await expectRootFailure(add({ name: "main", workspace: "/tmp/main" }, true), message);
   });
 
-  const addUsage = formatCliCommand("aurotrone agents add <id> --workspace <path>");
+  const addUsage = formatCliCommand("max agents add <id> --workspace <path>");
   const invalidName =
     'Agent name "агент✨" has no valid id characters. Use at least one letter a-z or digit.';
   it.each<{ options: AddOptions; automated: boolean; message: string }>([
@@ -331,15 +331,15 @@ describe("agents add command", () => {
     },
     { options: { name: "агент✨", workspace: "/tmp/work" }, automated: true, message: invalidName },
     {
-      options: { name: "aurotrone", workspace: "/tmp/reserved" },
+      options: { name: "max", workspace: "/tmp/reserved" },
       automated: true,
-      message: `"aurotrone" is reserved. Choose another name, or run ${formatCliCommand("aurotrone agents list")} to inspect configured agents.`,
+      message: `"max" is reserved. Choose another name, or run ${formatCliCommand("max agents list")} to inspect configured agents.`,
     },
     { options: { name: "агент✨" }, automated: false, message: invalidName },
     {
-      options: { name: "aurotrone" },
+      options: { name: "max" },
       automated: false,
-      message: '"aurotrone" is reserved. Choose another name.',
+      message: '"max" is reserved. Choose another name.',
     },
   ])(
     "rejects invalid creation before mutation: $options (automated=$automated)",
@@ -361,7 +361,7 @@ describe("agents add command", () => {
     hasTerminal.mockReturnValue(false);
 
     const message =
-      "Agent creation needs an interactive TTY. Use `aurotrone agents add <id> --non-interactive --workspace <dir>` for automation.";
+      "Agent creation needs an interactive TTY. Use `max agents add <id> --non-interactive --workspace <dir>` for automation.";
     await expectRootFailure(add({ json: true }), message);
     expect(hasTerminal).toHaveBeenCalledWith(process.stderr);
     expectUnused(runtime.log, readConfig, createPrompter, createAgent);
@@ -411,12 +411,12 @@ describe("agents add command", () => {
     setConfigSnapshot({ agents: { entries: { robby: {} } } });
     const prompter = useWizard();
     creationGate.mockResolvedValueOnce({
-      message: "Run aurotrone doctor --fix, then retry.",
+      message: "Run max doctor --fix, then retry.",
     });
 
     await add({ name: "main" });
 
-    expect(prompter.outro).toHaveBeenCalledWith("Run aurotrone doctor --fix, then retry.");
+    expect(prompter.outro).toHaveBeenCalledWith("Run max doctor --fix, then retry.");
     expectUnused(prompter.text, prepareAuth, createAgent);
   });
 

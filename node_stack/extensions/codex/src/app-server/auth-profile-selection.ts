@@ -1,10 +1,10 @@
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-harness-registration";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { AuthProfileStore } from "max/plugin-sdk/provider-auth";
 
 const loadProviderAuthRuntime = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/provider-auth-runtime"),
+  () => import("max/plugin-sdk/provider-auth-runtime"),
 );
 
 type ProfileAuth = Pick<

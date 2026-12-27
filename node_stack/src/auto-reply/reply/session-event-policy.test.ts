@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -35,11 +35,11 @@ it.each([
   ["channel", { channels: { telegram: { enabled: false } } }, false],
   ["model", { agents: { defaults: { model: "openai/changed" } } }, false],
   ["auth", { auth: { profiles: { selected: { provider: "openai", mode: "oauth" } } } }, false],
-] satisfies Array<[string, AurotroneConfig, boolean]>)(
+] satisfies Array<[string, MaxConfig, boolean]>)(
   "rechecks only event authority after a %s publication",
   (_change, patch, retained) => {
     for (const publishBeforeCapture of [false, true]) {
-      const before: AurotroneConfig = { agents: { entries: { main: {} } } };
+      const before: MaxConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(before);
       const after = { ...before, ...patch };
       if (publishBeforeCapture) {
@@ -69,8 +69,8 @@ it.each([
   ["session.maintenance.pruneAfter", true],
   ["session.store", false],
 ] as const)("scopes authored values and resolution facts at %s", (path, retained) => {
-  const before: AurotroneConfig = {};
-  const after: AurotroneConfig = {};
+  const before: MaxConfig = {};
+  const after: MaxConfig = {};
   setConfigResolutionFacts(before, createConfigResolutionFacts([]));
   setConfigResolutionFacts(
     after,
@@ -96,9 +96,9 @@ it.each([
   ["its own agent's secret reference", {}, "main.tts.providers.voice.apiKey", false],
   ["its own agent's identity reference", {}, "main.identity.avatar", true],
 ] satisfies Array<
-  [string, NonNullable<AurotroneConfig["agents"]>["entries"], string | undefined, boolean]
+  [string, NonNullable<MaxConfig["agents"]>["entries"], string | undefined, boolean]
 >)("keeps session events across a publication of %s", (_change, entries, factPath, retained) => {
-  const before: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const before: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   const after = {
     agents: { ...before.agents, entries: { ...before.agents?.entries, ...entries } },
   };
@@ -125,14 +125,14 @@ it.each([
 });
 
 it.each([
-  ["aurotrone", false, true],
-  ["aurotrone", true, false],
+  ["max", false, true],
+  ["max", true, false],
   ["codex", false, false],
   [undefined, undefined, false],
 ] as const)(
   "delegates MCP authority only to its owning runtime: %s/%s",
   (agentRuntime, cliExecution, retained) => {
-    const config = (command: string): AurotroneConfig => ({
+    const config = (command: string): MaxConfig => ({
       mcp: { servers: { sentry: { command } } },
     });
     const before = config("before");
@@ -162,8 +162,8 @@ it.each([
   ["settings", { advisor: { enabled: true, config: { everyMinutes: 5 } } }],
   ["secret reference", { advisor: { enabled: true, config: { token: "${ADVISOR_TOKEN}" } } }],
 ] as const)("leaves plugin %s changes to the plugin reload owner", (_scenario, entries) => {
-  const before: AurotroneConfig = { plugins: { entries: { advisor: { enabled: false } } } };
-  const after: AurotroneConfig = { plugins: { entries } };
+  const before: MaxConfig = { plugins: { entries: { advisor: { enabled: false } } } };
+  const after: MaxConfig = { plugins: { entries } };
   setConfigResolutionFacts(before, createConfigResolutionFacts([]));
   setConfigResolutionFacts(
     after,
@@ -196,7 +196,7 @@ it.each([
 ] as const)("keeps the captured %s authority", (scenario, retained) => {
   const sourceExpression = scenario.includes("source expression");
   const endpoint = "https://upstream.example.test/v1";
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     auth: { profiles: { "upstream:manual": { provider: "upstream", mode: "api_key" } } },
     models: {
       providers: {

@@ -1,14 +1,14 @@
 ---
 summary: "How session ownership, presence, and human mentions work when several people operate one agent"
 read_when:
-  - You share one Aurotrone agent with other operators
+  - You share one Max agent with other operators
   - You want to hand a session to another person or agent, or filter sessions by owner
   - You want to mention a person or find mentions addressed to you
   - You are deciding whether one shared agent provides enough isolation
 title: "Multi-user mode"
 ---
 
-Multi-user mode lets several trusted people operate the same Aurotrone agent. It adds session ownership, participant history, live presence, and owner filtering.
+Multi-user mode lets several trusted people operate the same Max agent. It adds session ownership, participant history, live presence, and owner filtering.
 
 ## Trust boundary
 
@@ -103,15 +103,15 @@ For someone else's personal account, the control and status show only a person-l
 
 ### CLI and Custodian
 
-[`aurotrone models accounts`](/cli/models#personal-model-accounts) uses the same accounts. Run `aurotrone models accounts login`, or `login <provider> --method <id>` directly, and `list` to inspect. Commands target the verified person, not `--agent` or the operating-system username. Browser identity does not transfer to the CLI.
+[`max models accounts`](/cli/models#personal-model-accounts) uses the same accounts. Run `max models accounts login`, or `login <provider> --method <id>` directly, and `list` to inspect. Commands target the verified person, not `--agent` or the operating-system username. Browser identity does not transfer to the CLI.
 
 Custodian requires administrator access and a working inference route. Enter `model accounts` to get to **Settings → Profile → Connected accounts** or the CLI commands. Complete sign-in in the protected controls or hidden terminal prompt, never in the conversation. Delegated agent requests cannot complete the human sign-in.
 
 ### Where credentials are stored
 
-Personal credentials are stored in identity-scoped records in the shared state database (`state/aurotrone.sqlite` under the Gateway state directory). They are not added to shared or agent-local auth stores, or to automatic account rotation. Reconnecting replaces only a credential owned by that person and never an administrator-linked shared account. After a downgrade, older builds cannot use personal accounts until a supporting version is restored.
+Personal credentials are stored in identity-scoped records in the shared state database (`state/max.sqlite` under the Gateway state directory). They are not added to shared or agent-local auth stores, or to automatic account rotation. Reconnecting replaces only a credential owned by that person and never an administrator-linked shared account. After a downgrade, older builds cannot use personal accounts until a supporting version is restored.
 
-Administrators can create shared profiles (`aurotrone models auth login --provider openai --profile-id openai:alice`, see [OAuth](/concepts/oauth)) and link them:
+Administrators can create shared profiles (`max models auth login --provider openai --profile-id openai:alice`, see [OAuth](/concepts/oauth)) and link them:
 
 | Method                    | Access                                                                     |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -125,7 +125,7 @@ Administrators can create shared profiles (`aurotrone models auth login --provid
 - The default is captured when the session is created and has the same strength as a `/model ...@profile` pin. It is **session-sticky**: other people steering that session use it, forks inherit it, and it survives `/new`, `/reset`, and daily or idle resets.
 - An explicit `/model ...@profile -s` pin outranks the default. You can select only your own personal accounts.
 - `sessions_spawn` children do not inherit it; see [Defaults](/tools/subagents/tool-reference#tool-sessions_spawn). `sessions_create` inherits the requesting run's model and permissions instead of your default.
-- If the pinned account fails, shared profiles for the same provider remain failover candidates on runtimes that use Aurotrone's auth fallback. Claude CLI requires its selected account and never substitutes another.
+- If the pinned account fails, shared profiles for the same provider remain failover candidates on runtimes that use Max's auth fallback. Claude CLI requires its selected account and never substitutes another.
 - **Use Gateway defaults for new chats**, CLI `clear-default`, and `users.unlinkAuthProfile` affect future sessions only. They neither delete the saved credential nor revoke a provider token. Revoke it with the provider if existing sessions must stop using it.
 - Adopting or forking a chat, or changing its provider, does not apply your personal account. Choose it under **Account** in the model menu.
 - Links and session credentials follow verified profile merges.
@@ -151,7 +151,7 @@ The sidebar's session filter menu shows an **Owners** section when ownership is 
 
 When someone types in a session you are watching, you see their draft above the composer, labeled **Typing · not sent**. Drafts are never saved and never enter the transcript or the model's context.
 
-Aurotrone hides ownership controls when the loaded sessions have fewer than two owners and no outside participants.
+Max hides ownership controls when the loaded sessions have fewer than two owners and no outside participants.
 
 ## People cards
 
@@ -219,7 +219,7 @@ and the highest access level applies.
 
 ### Invite someone new from a mention
 
-When Aurotrone ID is on and you administer the auro, the `@` picker ends with
+When Max ID is on and you administer the auro, the `@` picker ends with
 **Invite someone new…**:
 
 1. Enter the person's email and a role that can join sessions, then choose **Create invite link**. Only an owner browser (one holding this auro's owner key) can create it.
@@ -289,7 +289,7 @@ Sender attribution is best-effort. Steering can merge input into an active turn,
 ### Restarted command output without requester custody
 
 A queued command result from an older version may have no recorded requester. On
-restart, Aurotrone retires it as `restart-unrecoverable` and saves its output as a
+restart, Max retires it as `restart-unrecoverable` and saves its output as a
 display-only System message in the original conversation. The output starts no turn and
 is excluded from model context.
 

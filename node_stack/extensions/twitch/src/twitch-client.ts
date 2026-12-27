@@ -1,15 +1,15 @@
 import { StaticAuthProvider, type AuthProvider } from "@twurple/auth";
 import { ChatClient, LogLevel } from "@twurple/chat";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-resolution";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-resolution";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
-import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { captureEffectAuthority } from "max/plugin-sdk/fetch-runtime";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
+import { chunkTextForOutbound } from "max/plugin-sdk/text-chunking";
 import { TWITCH_CHAT_MESSAGE_LIMIT } from "./constants.js";
 import { createManagedTwitchAuthProvider } from "./oauth-owner.js";
 import { resolveTwitchToken } from "./token.js";
@@ -48,7 +48,7 @@ export class TwitchClientManager {
 
   async getClient(
     account: TwitchAccountConfig,
-    cfg?: AurotroneConfig,
+    cfg?: MaxConfig,
     accountId?: string,
   ): Promise<ChatClient> {
     if (this.client) {
@@ -77,7 +77,7 @@ export class TwitchClientManager {
   private async createConnectedClient(
     account: TwitchAccountConfig,
     ownsConnection: () => boolean,
-    cfg?: AurotroneConfig,
+    cfg?: MaxConfig,
     accountId?: string,
   ): Promise<ChatClient> {
     const tokenResolution = resolveTwitchToken(cfg, accountId);
@@ -88,7 +88,7 @@ export class TwitchClientManager {
         ? `channels.twitch.accounts.${resolvedAccountId}.accessToken`
         : "channels.twitch.accessToken";
       throw new Error(
-        `Missing Twitch token for account ${resolvedAccountId} (set ${tokenConfigPath} or AUROTRONE_TWITCH_ACCESS_TOKEN for default)`,
+        `Missing Twitch token for account ${resolvedAccountId} (set ${tokenConfigPath} or MAX_TWITCH_ACCESS_TOKEN for default)`,
       );
     }
 
@@ -274,7 +274,7 @@ export class TwitchClientManager {
     account: TwitchAccountConfig,
     channel: string,
     message: string,
-    cfg?: AurotroneConfig,
+    cfg?: MaxConfig,
     accountId?: string,
   ): Promise<{ ok: true; messageId: string } | { ok: false; error: string }> {
     const effect = captureEffectAuthority();

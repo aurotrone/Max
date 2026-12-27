@@ -14,10 +14,10 @@ import {
   DEFAULT_WORKER_BUNDLE_ARCHIVE_LIMITS,
 } from "../../shared/worker-bundle-archive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import {
   createWorkerBundleProducer,
@@ -45,7 +45,7 @@ const ARTIFACTS = {
   "gateway-state-owner-heartbeat.worker.mjs": "export const heartbeat = true;\n",
   "github-exec-launcher.mjs": "export const launcher = true;\n",
   "image-processor.worker.mjs": "export const imageProcessor = true;\n",
-  "aurotrone-state-read.worker.mjs": "export const stateRead = true;\n",
+  "max-state-read.worker.mjs": "export const stateRead = true;\n",
   "service-child-group-anchor.mjs": "export const anchor = true;\n",
   "service-child-relay.mjs": "export const relay = true;\n",
   "session-transcript.worker.mjs": "export const transcript = true;\n",
@@ -74,7 +74,7 @@ function producer(
 function withBundleFixture(
   run: (fixture: { root: string; packageRoot: string; cacheDir: string }) => Promise<void>,
 ) {
-  return withTestDir({ prefix: "aurotrone-worker-bundle-" }, (root) =>
+  return withTestDir({ prefix: "max-worker-bundle-" }, (root) =>
     run({ root, packageRoot: path.join(root, "package"), cacheDir: path.join(root, "cache") }),
   );
 }
@@ -104,7 +104,7 @@ async function writeFixture(
   await fs.writeFile(
     path.join(packageRoot, "package.json"),
     `${JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version: "1.2.3",
       type: "module",
       dependencies: { json5: "2.2.3" },
@@ -157,11 +157,11 @@ function bundleArtifact(overrides: Partial<WorkerBundleArtifact> = {}): WorkerBu
   return {
     install: "bundle",
     bundleHash: "a".repeat(64),
-    aurotroneVersion: "1.2.3",
+    maxVersion: "1.2.3",
     protocolFeatures: [],
     tarballBytes: 1,
     tarballSha256: "b".repeat(64),
-    tarballPath: "/tmp/aurotrone-worker.tgz",
+    tarballPath: "/tmp/max-worker.tgz",
     ...overrides,
   };
 }
@@ -193,7 +193,7 @@ describe("worker bundle producer", () => {
   it.each(["npm", "standalone"])(
     "reuses the sealed worker graph from a %s package",
     async (kind) => {
-      await withTestDir({ prefix: "aurotrone-worker-packaged-" }, async (root) => {
+      await withTestDir({ prefix: "max-worker-packaged-" }, async (root) => {
         const sourceRoot = path.join(root, "source");
         await writeFixture(sourceRoot, 'export { value } from "./worker-chunk-runtime.mjs";');
         await fs.writeFile(
@@ -207,7 +207,7 @@ describe("worker bundle producer", () => {
         await fs.mkdir(archiveRoot, { recursive: true });
         await fs.writeFile(
           path.join(installedRoot, "package.json"),
-          `${JSON.stringify({ name: "aurotrone", version: "1.2.3" })}\n`,
+          `${JSON.stringify({ name: "max", version: "1.2.3" })}\n`,
         );
         const packagedArchive = path.join(archiveRoot, `${built.bundleHash}.tar.gz`);
         await fs.copyFile(built.tarballPath, packagedArchive);
@@ -251,7 +251,7 @@ describe("worker bundle producer", () => {
   );
 
   it("hashes and archives only the dedicated deploy artifacts", async () => {
-    await withTestDir({ prefix: "aurotrone-worker-bundle-" }, async (root) => {
+    await withTestDir({ prefix: "max-worker-bundle-" }, async (root) => {
       const packageA = path.join(root, "package-a");
       const packageB = path.join(root, "package-b");
       await writeFixture(packageA);
@@ -270,10 +270,10 @@ describe("worker bundle producer", () => {
       }
 
       const first = await producer(packageA, path.join(root, "cache-a"), {
-        aurotroneVersion: "1.2.3",
+        maxVersion: "1.2.3",
       }).prepare();
       const second = await producer(packageB, path.join(root, "cache-b"), {
-        aurotroneVersion: "1.2.3",
+        maxVersion: "1.2.3",
       }).prepare();
       expect(first.bundleHash).toMatch(/^[a-f0-9]{64}$/u);
       expect(second.bundleHash).toBe(first.bundleHash);
@@ -282,7 +282,7 @@ describe("worker bundle producer", () => {
       expect(first.tarballBytes).toBe(compressed.byteLength);
       const entries = await listTarball(first.tarballPath);
       expect(entries).toEqual(Object.keys(ARTIFACTS));
-      const installPrefix = `.aurotrone-worker/${first.bundleHash}/`;
+      const installPrefix = `.max-worker/${first.bundleHash}/`;
       const receiverPath = workerWorkspaceRsyncReceiverEntryPath(first.bundleHash);
       expect(receiverPath.startsWith(installPrefix)).toBe(true);
       expect(entries).toContain(receiverPath.slice(installPrefix.length));
@@ -381,7 +381,7 @@ describe("worker bundle producer", () => {
     "retains a persisted provisioning bundle until its environment terminates (empty=%s)",
     async (empty) => {
       await withBundleFixture(async ({ root, packageRoot, cacheDir }) => {
-        const databasePath = path.join(root, "state", "aurotrone.sqlite");
+        const databasePath = path.join(root, "state", "max.sqlite");
         await writeFixture(packageRoot, "export const value = 1;\n");
         const admitted = await producer(packageRoot, cacheDir).prepare();
         const admittedBytes = await fs.readFile(admitted.tarballPath);
@@ -398,13 +398,13 @@ describe("worker bundle producer", () => {
             enabledPluginIds: [],
             workerBundleHash: admitted.bundleHash,
             workerArchiveSha256: admitted.tarballSha256,
-            aurotroneVersion: admitted.aurotroneVersion,
+            maxVersion: admitted.maxVersion,
             protocolFeatures: [...admitted.protocolFeatures],
           },
         });
         try {
           const store = await createWorkerEnvironmentStore({
-            database: openAurotroneStateDatabase({ path: databasePath }),
+            database: openMaxStateDatabase({ path: databasePath }),
           });
           await store.createIntent({
             environmentId: "preparing",
@@ -423,15 +423,15 @@ describe("worker bundle producer", () => {
             from: "requested",
             to: "provisioning",
           });
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
 
           await writeFixture(packageRoot, "export const value = 2;\n");
           const successor = producer(packageRoot, cacheDir);
           const current = await successor.prepare();
           expect(current.bundleHash).not.toBe(admitted.bundleHash);
           const reopened = await createWorkerEnvironmentStore({
-            database: openAurotroneStateDatabase({ path: databasePath }),
+            database: openMaxStateDatabase({ path: databasePath }),
           });
           expect(reopened.get("preparing")).toMatchObject({
             state: "provisioning",
@@ -452,8 +452,8 @@ describe("worker bundle producer", () => {
           await expectMissing(admitted.tarballPath);
           await expectPresent(current.tarballPath);
         } finally {
-          await closeAurotroneStateDatabaseAsync();
-          closeAurotroneStateDatabaseForTest();
+          await closeMaxStateDatabaseAsync();
+          closeMaxStateDatabaseForTest();
         }
       });
     },
@@ -561,7 +561,7 @@ describe("worker bundle producer", () => {
   });
 
   it("keeps custom caches non-destructive after failed preparation", async () => {
-    await withTestDir({ prefix: "aurotrone-worker-bundle-shared-cache-" }, async (root) => {
+    await withTestDir({ prefix: "max-worker-bundle-shared-cache-" }, async (root) => {
       const cacheDir = path.join(root, "cache");
       await fs.mkdir(cacheDir);
       const historical = path.join(cacheDir, `${"c".repeat(64)}.tgz`);
@@ -670,14 +670,14 @@ describe("worker bundle producer", () => {
 
 describe("worker npm installation artifact", () => {
   it("preserves verification errors and removes the temporary package directory", async () => {
-    await withTestDir({ prefix: "aurotrone-worker-npm-cleanup-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "max-worker-npm-cleanup-" }, async (packageRoot) => {
       const mkdtemp = fs.mkdtemp;
       const temporaryRoots: string[] = [];
       using cleanup = new DisposableStack();
       cleanup.use(
         vi.spyOn(fs, "mkdtemp").mockImplementation(async (...args) => {
           const directory = await mkdtemp(...args);
-          if (args[0].endsWith("aurotrone-worker-npm-proof-")) {
+          if (args[0].endsWith("max-worker-npm-proof-")) {
             temporaryRoots.push(directory);
           }
           return directory;
@@ -691,14 +691,14 @@ describe("worker npm installation artifact", () => {
 
       await expect(
         resolveWorkerNpmInstallationArtifact({ bundle: bundleArtifact(), packageRoot }),
-      ).rejects.toThrow("Aurotrone 1.2.3 is not published; use the worker bundle install");
+      ).rejects.toThrow("Max 1.2.3 is not published; use the worker bundle install");
       expect(temporaryRoots).toHaveLength(1);
       await expectMissing(temporaryRoots[0]!);
     });
   });
 
   it("uses an exact registry-proven gateway package", async () => {
-    await withTestDir({ prefix: "aurotrone-worker-npm-release-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "max-worker-npm-release-" }, async (packageRoot) => {
       await writeFixture(packageRoot);
       const packageIntegrity = `sha512-${Buffer.alloc(64).toString("base64")}`;
       const verifyRelease = vi.fn(async () => packageIntegrity);
@@ -716,26 +716,26 @@ describe("worker npm installation artifact", () => {
       expect(artifact).toEqual({
         install: "npm",
         bundleHash: "a".repeat(64),
-        aurotroneVersion: "1.2.3",
+        maxVersion: "1.2.3",
         packageIntegrity,
         protocolFeatures: ["admission"],
-        packageSpec: "aurotrone@1.2.3",
+        packageSpec: "max@1.2.3",
       });
     });
   });
 
   it("rejects dev and packages that fail release verification", async () => {
     const verifyRelease = vi.fn(async (): Promise<string> => {
-      throw new Error("Aurotrone 1.2.3 is not published; use the worker bundle install");
+      throw new Error("Max 1.2.3 is not published; use the worker bundle install");
     });
     await expect(
       resolveWorkerNpmInstallationArtifact({
-        bundle: bundleArtifact({ aurotroneVersion: "dev" }),
+        bundle: bundleArtifact({ maxVersion: "dev" }),
         verifyRelease,
       }),
     ).rejects.toThrow("exact published gateway version");
     expect(verifyRelease).not.toHaveBeenCalled();
-    await withTestDir({ prefix: "aurotrone-worker-npm-unpublished-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "max-worker-npm-unpublished-" }, async (packageRoot) => {
       await expect(
         resolveWorkerNpmInstallationArtifact({
           bundle: bundleArtifact(),
@@ -747,7 +747,7 @@ describe("worker npm installation artifact", () => {
   });
 
   it("rejects a source checkout even when its version is published", async () => {
-    await withTestDir({ prefix: "aurotrone-worker-npm-source-" }, async (packageRoot) => {
+    await withTestDir({ prefix: "max-worker-npm-source-" }, async (packageRoot) => {
       await writeFixture(packageRoot);
       await fs.mkdir(path.join(packageRoot, ".git"));
       const verifyRelease = vi.fn(async () => `sha512-${Buffer.alloc(64).toString("base64")}`);

@@ -125,7 +125,7 @@ it.each([
   ["https://us-east5-aiplatform.googleapis.com", { type: "ephemeral", ttl: "1h" }],
   ["https://proxy.example.test/vertex", { type: "ephemeral" }],
 ] as const)("gates env-configured long retention for %s", (baseUrl, expected) => {
-  vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+  vi.stubEnv("MAX_CACHE_RETENTION", "long");
   expect(resolveAnthropicEphemeralCacheControl(baseUrl, undefined)).toEqual(expected);
 });
 it("requires resolved authentication before disabling client pruning", () => {

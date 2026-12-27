@@ -5,11 +5,11 @@ import {
   loadPluginManifestRegistryMock,
   loadPluginMetadataSnapshotMock,
 } from "../cli/plugins-cli-test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export async function prepareRealInstallMetadata() {
   enablePluginInConfigMock.mockImplementation((...args: unknown[]) => {
-    const [cfg, pluginId] = args as [AurotroneConfig, string];
+    const [cfg, pluginId] = args as [MaxConfig, string];
     return {
       config: {
         ...cfg,

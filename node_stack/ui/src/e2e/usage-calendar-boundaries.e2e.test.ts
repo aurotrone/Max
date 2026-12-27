@@ -78,7 +78,7 @@ suite.define(() => {
           const gateway = await installMockGateway(page, {
             methodResponses: {
               "agents.list": agentRoster(
-                { main: "Aurotrone", research: "Research" },
+                { main: "Max", research: "Research" },
                 "main",
                 "per-sender",
               ),
@@ -118,7 +118,7 @@ suite.define(() => {
             },
           });
           await page.goto(`${suite.server.baseUrl}usage`);
-          const agentScope = page.locator(".agent-scope-control aurotrone-agent-select");
+          const agentScope = page.locator(".agent-scope-control max-agent-select");
           await agentScope.locator(".agent-select__trigger").click();
           await agentScope
             .locator(".agent-select__option[data-agent-option]")

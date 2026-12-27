@@ -1,9 +1,9 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { canonicalizePathVariant } from "../gateway/security-path.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const canonicalPaths = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginHttpRouteCanonicalPaths"),
+  Symbol.for("max.pluginHttpRouteCanonicalPaths"),
   () => new WeakMap<{ path: string }, { path: string; canonicalPath: string }>(),
 );
 

@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
-import type { StaleAurotroneUpdateLaunchdJob } from "../../daemon/launchd.js";
+import type { StaleMaxUpdateLaunchdJob } from "../../daemon/launchd.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 
-const staleUpdateLaunchdJobsFixture: StaleAurotroneUpdateLaunchdJob[] = [
-  { label: "ai.aurotrone.update.2026.5.12", lastExitStatus: 127 },
-  { label: "ai.aurotrone.manual-update.1717168800", lastExitStatus: 0 },
+const staleUpdateLaunchdJobsFixture: StaleMaxUpdateLaunchdJob[] = [
+  { label: "ai.max.update.2026.5.12", lastExitStatus: 127 },
+  { label: "ai.max.manual-update.1717168800", lastExitStatus: 0 },
 ];
 
 type ScanStatus = {
   service: {
-    staleUpdateLaunchdJobs?: readonly StaleAurotroneUpdateLaunchdJob[];
+    staleUpdateLaunchdJobs?: readonly StaleMaxUpdateLaunchdJob[];
     staleLaunchdInspectionError?: string;
   };
 };
@@ -29,9 +29,9 @@ export function registerStatusLaunchdScanTests(params: {
       params.setStaleScan(scanFails, staleUpdateLaunchdJobsFixture);
       const status = await params.gatherStatus(true);
       expect(params.staleScanEnv()).toMatchObject({
-        AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
-        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-daemon/aurotrone.json",
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
+        MAX_STATE_DIR: "/tmp/max-daemon",
+        MAX_CONFIG_PATH: "/tmp/max-daemon/max.json",
+        MAX_LAUNCHD_LABEL: "ai.max.manual-update.gateway",
       });
       expect(status.service.staleUpdateLaunchdJobs).toEqual(
         scanFails ? undefined : staleUpdateLaunchdJobsFixture,

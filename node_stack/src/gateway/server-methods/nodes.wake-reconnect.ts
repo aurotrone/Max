@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { NodePairingGeneration } from "../../infra/device-pairing-node-state.js";
 import { ABSOLUTE_DEADLINE_EXPIRED, awaitWithinDeadline } from "../../utils/absolute-deadline.js";
 import type { NodeWakeAttempt } from "../node-wake-state-store.js";
@@ -13,7 +13,7 @@ import type { GatewayRequestContext } from "./types.js";
 type NodeReconnectWakeParams = {
   nodeId: string;
   context: Pick<GatewayRequestContext, "nodeRegistry" | "logGateway">;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   generation: NodePairingGeneration;
   lifecycle: NodeWakeLifecycle;
   requestId: string;

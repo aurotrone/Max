@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareAgentSessionStoreDeletionSafety } from "../agents/agent-delete-session-store-safety.targets.js";
@@ -25,11 +25,11 @@ import { SpawnBrokerError } from "../process/spawn-broker/protocol.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { revokeAgentDatabaseResources } from "../state/aurotrone-agent-db-resources.js";
-import { ensureAurotroneAgentDatabaseSchema } from "../state/aurotrone-agent-db-schema.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { revokeAgentDatabaseResources } from "../state/max-agent-db-resources.js";
+import { ensureMaxAgentDatabaseSchema } from "../state/max-agent-db-schema.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import * as directoryWatch from "./directory-watch-host.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "./node-sqlite.js";
 import { SQLITE_READONLY_CHILD_ARG } from "./runtime-process-entrypoints.js";
@@ -138,7 +138,7 @@ it.skipIf(skipBroker)(
       publication?.dispose();
       await Promise.allSettled(pendingRefresh ? [pendingRefresh] : []);
       authProfileFileChanges.onChange = publishFileChange;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await scope.close();
       await restartedScope.close();
       await broker.close();
@@ -194,7 +194,7 @@ it.skipIf(skipBroker)(
     } finally {
       vi.useRealTimers();
       authProfileFileChanges.onChange = publishFileChange;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await callerReaders.close();
       await gatewayReaders.close();
       await broker.close();
@@ -203,7 +203,7 @@ it.skipIf(skipBroker)(
 );
 
 function createAuthDatabase(key?: string, metadata?: Record<string, string>) {
-  const source = path.join(tempDirs.make("aurotrone-auth-transport-"), "source.sqlite");
+  const source = path.join(tempDirs.make("max-auth-transport-"), "source.sqlite");
   const { store, state } = seedAuthProfileRows(source, key, metadata);
   return {
     source,
@@ -258,7 +258,7 @@ it.each(["delete", "drained-wal", "journal"])(
     if (kind === "drained-wal") {
       const database = openNodeSqliteDatabase(source);
       database.exec(
-        `PRAGMA journal_mode=WAL; PRAGMA user_version=${AUROTRONE_AGENT_SCHEMA_VERSION}; PRAGMA wal_checkpoint(TRUNCATE)`,
+        `PRAGMA journal_mode=WAL; PRAGMA user_version=${MAX_AGENT_SCHEMA_VERSION}; PRAGMA wal_checkpoint(TRUNCATE)`,
       );
       const sidecars = ["-wal", "-shm"].map((suffix) => ({
         file: source + suffix,
@@ -290,12 +290,12 @@ it.each(["delete", "drained-wal", "journal"])(
       });
       return child;
     });
-    const env = { ...process.env, AUROTRONE_STATE_DIR: path.dirname(source) };
+    const env = { ...process.env, MAX_STATE_DIR: path.dirname(source) };
     await withDoctorSqliteMaintenanceLock({
       env,
       operation: "synthetic stopped auth read",
       run: async (authority) => {
-        const scope = createAurotroneDatabaseMaintenanceScope({
+        const scope = createMaxDatabaseMaintenanceScope({
           schemaMaintenance: true,
           assertOwnerCurrent: () => authority.assertCurrent(),
           assertDatabaseAccess: () => authority.assertCurrent(),
@@ -372,9 +372,9 @@ it.each(["file", "birthtime"] as const)(
 );
 
 it("observes agent initialization after a cold auth read in the same worker", async () => {
-  const root = tempDirs.make("aurotrone-auth-bootstrap-");
-  const source = path.join(root, "aurotrone-agent.sqlite");
-  const readEnv = { AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-auth-bootstrap-");
+  const source = path.join(root, "max-agent.sqlite");
+  const readEnv = { MAX_STATE_DIR: root };
   const env = { ...process.env, ...readEnv };
   new (requireNodeSqlite().DatabaseSync)(source).close();
   const expectedIdentity = readDatabasePathIdentitySync(source).key;
@@ -391,7 +391,7 @@ it("observes agent initialization after a cold auth read in the same worker", as
     });
     const child = vi.mocked(spawn).mock.results[0]?.value;
     using database = openNodeSqliteDatabase(source);
-    ensureAurotroneAgentDatabaseSchema(database, { agentId: "main", path: source, env });
+    ensureMaxAgentDatabaseSchema(database, { agentId: "main", path: source, env });
     database
       .prepare(
         "INSERT INTO auth_profile_store (store_key, store_json, updated_at) VALUES (?, ?, ?)",
@@ -470,7 +470,7 @@ describe.each([
               status: "missing",
               reason: "table",
             });
-            writer.exec(`PRAGMA user_version=${AUROTRONE_AGENT_SCHEMA_VERSION + 1}`);
+            writer.exec(`PRAGMA user_version=${MAX_AGENT_SCHEMA_VERSION + 1}`);
             expect(await read(source, transport.sourceKind)).toEqual({
               store: { status: "unreadable" },
               state: { status: "unreadable" },
@@ -578,10 +578,10 @@ describe.each([
 it("reuses equivalent state roots and separates changed auth environments", async () => {
   const { source } = createAuthDatabase();
   const implicitEnv = { ...process.env };
-  delete implicitEnv.AUROTRONE_STATE_DIR;
-  const explicitEnv = { ...implicitEnv, AUROTRONE_STATE_DIR: resolveStateDir(implicitEnv) };
-  const changedEnv = { ...implicitEnv, AUROTRONE_FIXTURE: "changed" };
-  const changedRoot = { ...changedEnv, AUROTRONE_STATE_DIR: path.dirname(source) };
+  delete implicitEnv.MAX_STATE_DIR;
+  const explicitEnv = { ...implicitEnv, MAX_STATE_DIR: resolveStateDir(implicitEnv) };
+  const changedEnv = { ...implicitEnv, MAX_FIXTURE: "changed" };
+  const changedRoot = { ...changedEnv, MAX_STATE_DIR: path.dirname(source) };
   await withSqliteReadOnlyWorkerScope(async () => {
     await read(source, "canonical", undefined, implicitEnv);
     await read(source, "canonical", undefined, explicitEnv);
@@ -619,13 +619,13 @@ it("releases request readers before agent database removal", async () => {
 
 it("captures queued auth launch facts before FIFO admission", async () => {
   const { source } = createAuthDatabase();
-  const env = { ...process.env, AUROTRONE_FIXTURE: "captured" };
+  const env = { ...process.env, MAX_FIXTURE: "captured" };
   const cwd = process.cwd();
-  const changedCwd = tempDirs.make("aurotrone-auth-queued-cwd-");
+  const changedCwd = tempDirs.make("max-auth-queued-cwd-");
   const scope = createSqliteReadOnlyWorkerScope();
   try {
     const reading = scope.run(() => read(source, "canonical", undefined, env));
-    env.AUROTRONE_FIXTURE = "changed after enqueue";
+    env.MAX_FIXTURE = "changed after enqueue";
     const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(changedCwd);
     try {
       await reading;
@@ -634,7 +634,7 @@ it("captures queued auth launch facts before FIFO admission", async () => {
     }
     expect(spawn).toHaveBeenCalledTimes(1);
     const launch = vi.mocked(spawn).mock.calls[0]?.[2];
-    expect.soft(launch?.env?.AUROTRONE_FIXTURE).toBe("captured");
+    expect.soft(launch?.env?.MAX_FIXTURE).toBe("captured");
     expect.soft(launch?.cwd).toBe(cwd);
   } finally {
     await scope.close();

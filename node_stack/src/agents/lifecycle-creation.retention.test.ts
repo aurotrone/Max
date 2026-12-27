@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it("collects completed callers while the LLM host and a local provider remain live", async ({
   signal,
 }) => {
-  const root = fixture.createTempDir("aurotrone-lifecycle-retention-");
+  const root = fixture.createTempDir("max-lifecycle-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => [
@@ -20,7 +20,7 @@ it("collects completed callers while the LLM host and a local provider remain li
         ),
         root,
       ],
-      { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+      { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
       undefined,
       { signal, requireProcessTreeExit: process.platform !== "win32", maxBuffer: 64 * 1024 },
     ),

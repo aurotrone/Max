@@ -97,7 +97,7 @@ describe("Doctor per-store output", () => {
       stores.find((store) => store.path === path.join(root, diagnosticPaths.agent)),
     ).toMatchObject({ family: "agent", observed: "sqlite" });
     const missing = stores.find(
-      (store) => store.path === path.join(agentDir, "aurotrone-agent.sqlite"),
+      (store) => store.path === path.join(agentDir, "max-agent.sqlite"),
     );
     expect(missing).toMatchObject({
       family: "agent",

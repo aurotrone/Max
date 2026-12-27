@@ -2,7 +2,7 @@ import type { BigIntStats, Stats } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { hasNodeErrorCode, isPathInside } from "@aurotrone/fs-safe/path";
+import { hasNodeErrorCode, isPathInside } from "@max/fs-safe/path";
 import type { AgentsDeleteResult } from "../../packages/gateway-protocol/src/schema/agents-models-skills.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
@@ -19,7 +19,7 @@ import {
 } from "../agents/workspace-state-store.js";
 import { removeCompletionRegistrations } from "../cli/completion-runtime.js";
 import { resolveGatewayLockDir, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { formatErrorMessage, isMissingPathError } from "../infra/errors.js";
 import { movePathToTrash } from "../infra/fs-safe.js";
@@ -38,9 +38,9 @@ import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { retireFileLogForStateRemoval } from "../logging/logger.js";
 import { isValidAgentId } from "../routing/session-key.js";
 import type { RuntimeEnv } from "../runtime.js";
-import type { IncompatibleAurotroneDatabase } from "../state/aurotrone-database-preflight.types.js";
-import { prepareAurotroneStateDatabaseRemoval } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { IncompatibleMaxDatabase } from "../state/max-database-preflight.types.js";
+import { prepareMaxStateDatabaseRemoval } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { shortenHomeInString, shortenHomePath } from "../utils.js";
 import {
   assertCleanupUnlistedLinkCurrent,
@@ -73,7 +73,7 @@ type CleanupResolvedPaths = {
 };
 
 type StateCleanupPaths = Pick<CleanupResolvedPaths, "configPath" | "stateDir" | "env">;
-type AgentSessionCleanup = StateCleanupPaths & { cfg: AurotroneConfig };
+type AgentSessionCleanup = StateCleanupPaths & { cfg: MaxConfig };
 
 type RemovalOptions = {
   configFile?: boolean;
@@ -160,7 +160,7 @@ async function resolveMoveToTrashSourcePath(targetPath: string): Promise<string>
 }
 
 export function buildCleanupPlan(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   stateDir: string;
   configPath: string;
   oauthDir: string;
@@ -230,8 +230,8 @@ async function existingPaths(paths: readonly string[]): Promise<string[]> {
 async function acquireStateCleanupOwnership(cleanup: StateCleanupPaths) {
   const env = {
     ...(cleanup.env ?? process.env),
-    AUROTRONE_CONFIG_PATH: cleanup.configPath,
-    AUROTRONE_STATE_DIR: cleanup.stateDir,
+    MAX_CONFIG_PATH: cleanup.configPath,
+    MAX_STATE_DIR: cleanup.stateDir,
   };
   let lock: Awaited<ReturnType<typeof acquireGatewayLock>>;
   try {
@@ -245,14 +245,14 @@ async function acquireStateCleanupOwnership(cleanup: StateCleanupPaths) {
   } catch (error) {
     if (error instanceof GatewayLockError) {
       throw new Error(
-        "Cannot remove Aurotrone state while the Gateway or another state maintenance command owns this state directory. Stop the Gateway and retry.",
+        "Cannot remove Max state while the Gateway or another state maintenance command owns this state directory. Stop the Gateway and retry.",
         { cause: error },
       );
     }
     throw error;
   }
   if (!lock) {
-    throw new Error("Cannot remove Aurotrone state without exclusive state ownership.");
+    throw new Error("Cannot remove Max state without exclusive state ownership.");
   }
   return lock;
 }
@@ -276,7 +276,7 @@ async function withStateCleanupOwnership<T>(
 function assertConfigFile(stat: Stats) {
   if (!stat.isFile() && !stat.isSymbolicLink()) {
     throw new Error(
-      "Cannot remove the selected config because it is not a file or symlink. Check AUROTRONE_CONFIG_PATH and retry with the config file path.",
+      "Cannot remove the selected config because it is not a file or symlink. Check MAX_CONFIG_PATH and retry with the config file path.",
     );
   }
 }
@@ -382,7 +382,7 @@ type CleanupDirectoryIdentity = { path: string; dev: bigint; ino: bigint };
 
 function stateCleanupInterrupted(): Error {
   return new Error(
-    "Aurotrone state cleanup was interrupted by a new state operation. Stop other Aurotrone commands and retry.",
+    "Max state cleanup was interrupted by a new state operation. Stop other Max commands and retry.",
   );
 }
 
@@ -399,7 +399,7 @@ async function captureStateCleanupAncestors(
         const observed = await fs.lstat(current, { bigint: true });
         if (!observed.isDirectory()) {
           throw new Error(
-            `Cannot remove Aurotrone state because its active lock directory is redirected or not a real directory: ${shortenHomeInString(current)}. Restore a real lock directory and retry.`,
+            `Cannot remove Max state because its active lock directory is redirected or not a real directory: ${shortenHomeInString(current)}. Restore a real lock directory and retry.`,
           );
         }
         lexicalDirectories.set(current, observed);
@@ -678,7 +678,7 @@ async function removeSelectedStateEntries(
       assertCurrent();
     }
     runtime.error(
-      terminalText`${dryRun ? "[dry-run] " : ""}Retained config ${shortenHomeInString(cleanup.configPath)} because it is needed to identify custom workspaces. Other safe cleanup continues. On retry, explicitly supply the same AUROTRONE_CONFIG_PATH, AUROTRONE_STATE_DIR, AUROTRONE_WORKSPACE_DIR, and other path-resolution environment context; removed environment files may no longer supply them. Move the custom workspaces outside the state directory and update the configuration, or intentionally select --workspace to remove them.`,
+      terminalText`${dryRun ? "[dry-run] " : ""}Retained config ${shortenHomeInString(cleanup.configPath)} because it is needed to identify custom workspaces. Other safe cleanup continues. On retry, explicitly supply the same MAX_CONFIG_PATH, MAX_STATE_DIR, MAX_WORKSPACE_DIR, and other path-resolution environment context; removed environment files may no longer supply them. Move the custom workspaces outside the state directory and update the configuration, or intentionally select --workspace to remove them.`,
     );
   } else if (selected.config) {
     if (dryRun) {
@@ -1004,7 +1004,7 @@ export async function removeStateAndLinkedPaths(
 
   const lock = await acquireStateCleanupOwnership(cleanup);
   let lockHeld = true;
-  let removalAdmission: Awaited<ReturnType<typeof prepareAurotroneStateDatabaseRemoval>> | undefined;
+  let removalAdmission: Awaited<ReturnType<typeof prepareMaxStateDatabaseRemoval>> | undefined;
   const releaseLock = async () => {
     if (!lockHeld) {
       return;
@@ -1026,13 +1026,13 @@ export async function removeStateAndLinkedPaths(
     const lockPaths = await resolveStateCleanupLockPaths(lock);
     const lockDirs = [...new Set(lockPaths.map((lockPath) => path.dirname(lockPath)))];
     lock.assertCurrent();
-    const databasePath = resolveAurotroneStateSqlitePath({
+    const databasePath = resolveMaxStateSqlitePath({
       ...(cleanup.env ?? process.env),
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
     });
     if (resolveIdentityPathViaExistingAncestorSync(databasePath) !== databasePath) {
       throw new Error(
-        "Cannot remove Aurotrone state because its active database path is redirected. Select the actual state directory before retrying cleanup.",
+        "Cannot remove Max state because its active database path is redirected. Select the actual state directory before retrying cleanup.",
       );
     }
     const directories = await captureStateCleanupAncestors(
@@ -1045,7 +1045,7 @@ export async function removeStateAndLinkedPaths(
     );
     lock.assertCurrent();
     const admission = await lock.run(() =>
-      prepareAurotroneStateDatabaseRemoval(databasePath, lock.assertCurrent),
+      prepareMaxStateDatabaseRemoval(databasePath, lock.assertCurrent),
     );
     removalAdmission = admission;
     const workspaces = await resolveStateCleanupWorkspaces(
@@ -1079,7 +1079,7 @@ export async function removeStateAndLinkedPaths(
     );
     if (overlappingPreservePath) {
       throw new Error(
-        `Cannot remove Aurotrone state while preserving ${shortenHomeInString(overlappingPreservePath)} because it overlaps the active state lock. Move the workspace outside the lock directory and retry.`,
+        `Cannot remove Max state while preserving ${shortenHomeInString(overlappingPreservePath)} because it overlaps the active state lock. Move the workspace outside the lock directory and retry.`,
       );
     }
     let legacyFailures: string[] = [];
@@ -1123,7 +1123,7 @@ export async function removeStateAndLinkedPaths(
       { label: cleanup.stateDir, preserveEntries, env: cleanup.env },
     );
     if (!stateRemoval.ok) {
-      throw new Error("Failed to remove non-preserved Aurotrone state while ownership was held.");
+      throw new Error("Failed to remove non-preserved Max state while ownership was held.");
     }
 
     await assertWorkspaceDependencies(workspaces, removals, selected);
@@ -1391,7 +1391,7 @@ async function assertCredentialsPreserveResetData(
     )
   ) {
     throw new Error(
-      `Cannot remove credentials at ${shortenHomeInString(credentials.requested)} because a workspace or database depends on this path. Check AUROTRONE_OAUTH_DIR and select a separate credentials directory before retrying.`,
+      `Cannot remove credentials at ${shortenHomeInString(credentials.requested)} because a workspace or database depends on this path. Check MAX_OAUTH_DIR and select a separate credentials directory before retrying.`,
     );
   }
   if (!registryAvailable) {
@@ -1405,7 +1405,7 @@ async function assertCredentialsPreserveResetData(
       : credentials.stat?.isFile() && possibleDatabase(credentials.entry);
     if (conflict) {
       throw new Error(
-        "Cannot verify which agent databases to keep because the registry is unavailable. Check AUROTRONE_OAUTH_DIR and select a credentials directory without SQLite files before retrying.",
+        "Cannot verify which agent databases to keep because the registry is unavailable. Check MAX_OAUTH_DIR and select a credentials directory without SQLite files before retrying.",
       );
     }
   }
@@ -1416,7 +1416,7 @@ export async function removeConfigCredentialsAndSessions(
   runtime: RuntimeEnv,
   options: {
     dryRun: boolean;
-    skipped: readonly IncompatibleAurotroneDatabase[];
+    skipped: readonly IncompatibleMaxDatabase[];
     agentDatabasePaths: readonly string[];
     registryAvailable: boolean;
   },
@@ -1437,7 +1437,7 @@ export async function removeConfigCredentialsAndSessions(
         credentials,
         cleanup.workspaceDirs,
         [
-          resolveAurotroneStateSqlitePath(cleanup.env),
+          resolveMaxStateSqlitePath(cleanup.env),
           ...agentDatabasePaths,
           ...sessions.candidates.map((candidate) => candidate.path),
           ...(sessions.recoveryExclusions?.databasePaths ?? []),

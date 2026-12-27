@@ -16,7 +16,7 @@ export function createShellViewCallbacks(host: {
   return {
     getPrimaryChatPane: (sessionKey: string) =>
       host.routeOutlet
-        ?.renderedElements?.("aurotrone-chat-pane")
+        ?.renderedElements?.("max-chat-pane")
         .find(
           (pane) =>
             pane.classList.contains("chat-pane-cache__pane--active") &&

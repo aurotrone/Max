@@ -52,7 +52,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
   const create = (name: string, options: Partial<CreateManagedWorktreeParams> = {}) =>
     service.create({ repoRoot: repo, name, baseRef: "HEAD", ...options });
   async function writeSetup(contents: string) {
-    const script = path.join(repo, ".aurotrone", "worktree-setup.sh");
+    const script = path.join(repo, ".max", "worktree-setup.sh");
     await fs.mkdir(path.dirname(script));
     await writeScript(script, contents);
     return script;
@@ -64,7 +64,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
   });
 
   beforeEach(async () => {
-    root = tempDirs.make("aurotrone-worktree-hooks-");
+    root = tempDirs.make("max-worktree-hooks-");
     repo = await initializeRepository(root);
     sentinel = path.join(repo, ".hook-ran");
     const hooks = path.join(repo, "git-hooks");
@@ -75,7 +75,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
     await git("config", "core.hooksPath", "git-hooks");
     setRuntimeConfigSnapshot({});
     service = new ManagedWorktreeService({
-      env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+      env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
     });
   });
 
@@ -127,10 +127,10 @@ describe("ManagedWorktreeService repository code isolation", () => {
   });
 
   it("cancels setup and removes its unbound checkout", async ({ signal }) => {
-    const setup = path.join(repo, ".aurotrone");
+    const setup = path.join(repo, ".max");
     const pidFile = path.join(setup, "setup-pid");
     await writeSetup(
-      `#!/bin/sh\nexec '${process.execPath.replaceAll("'", "'\\''")}' "$AUROTRONE_SOURCE_TREE_PATH/.aurotrone/setup.mjs"\n`,
+      `#!/bin/sh\nexec '${process.execPath.replaceAll("'", "'\\''")}' "$MAX_SOURCE_TREE_PATH/.max/setup.mjs"\n`,
     );
     await fs.writeFile(
       path.join(setup, "setup.mjs"),
@@ -167,7 +167,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
       expect(() => process.kill(pid, 0)).toThrow();
       expect(await service.list()).toEqual([]);
       expect(await git("worktree", "list", "--porcelain")).not.toContain("cancelled-setup");
-      expect(await git("branch", "--list", "aurotrone/cancelled-setup")).toBe("");
+      expect(await git("branch", "--list", "max/cancelled-setup")).toBe("");
     } finally {
       controller.abort(new Error("release setup if the regression failed"));
       if (existsSync(pidFile)) {
@@ -305,7 +305,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
             "checkout-cleanup",
           ]);
           expect(await service.listRegistryRecords()).toEqual([]);
-          expect(await git("branch", "--list", "aurotrone/handoff-unwind")).toBe("");
+          expect(await git("branch", "--list", "max/handoff-unwind")).toBe("");
         } else {
           expect(acceptedSignal?.aborted).toBe(false);
           completion.resolve(success);
@@ -339,7 +339,7 @@ describe("ManagedWorktreeService repository code isolation", () => {
         acknowledged = { ...record };
         if (mode === "changed") {
           await updateRegistryWorktree(
-            { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+            { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
             record.id,
             { lastActiveAt: record.lastActiveAt + 1 },
           );

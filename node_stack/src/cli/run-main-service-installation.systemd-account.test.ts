@@ -32,7 +32,7 @@ vi.mock("./gateway-run-argv.js", async (original) => ({
 
 import { nativeExit } from "../daemon/systemd-exec.test-support.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "../state/aurotrone-state-service-installation.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "../state/max-state-service-installation.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { inspectCliGatewayServiceInstallation } from "./run-main-service-installation.js";
 
@@ -56,12 +56,12 @@ beforeEach(async () => {
   await Promise.all(
     [callerHome, serviceHome, packageRoot, unitDirectory].map((dir) => fs.mkdir(dir)),
   );
-  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
-  const unitPath = path.join(unitDirectory, "aurotrone-gateway.service");
+  const entrypoint = path.join(packageRoot, "max.mjs");
+  const unitPath = path.join(unitDirectory, "max-gateway.service");
   await Promise.all([
     fs.writeFile(
       path.join(packageRoot, "package.json"),
-      '{"name":"aurotrone","version":"2026.7.1"}',
+      '{"name":"max","version":"2026.7.1"}',
     ),
     fs.writeFile(entrypoint, ""),
     fs.writeFile(unitPath, `[Service]\nExecStart=${process.execPath} ${entrypoint} gateway\n`),
@@ -98,7 +98,7 @@ beforeEach(async () => {
       return reply("s", ["enabled"]);
     }
     if (args.includes("GetUnit") || args.includes("LoadUnit")) {
-      return reply("o", ["/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice"]);
+      return reply("o", ["/org/freedesktop/systemd1/unit/max_2dgateway_2eservice"]);
     }
     if (args.includes("get-property") && args.includes("org.freedesktop.systemd1.Manager")) {
       return reply("as", managerEnvironment);
@@ -177,16 +177,16 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
     ["PAM can select shared state", true],
     ["namespace inspection fails", true],
   ] as const)("%s", async (scenario, refuses) => {
-    const stateDir = path.join(callerHome, ".aurotrone");
+    const stateDir = path.join(callerHome, ".max");
     if (scenario === "manager supplies shared state") {
-      managerEnvironment = [`AUROTRONE_STATE_DIR=${stateDir}`];
+      managerEnvironment = [`MAX_STATE_DIR=${stateDir}`];
     }
     if (scenario === "pass environment can select shared state") {
-      serviceOverrides.PassEnvironment = property("as", ["AUROTRONE_STATE_DIR"]);
+      serviceOverrides.PassEnvironment = property("as", ["MAX_STATE_DIR"]);
     }
     if (scenario === "private bind mount selects shared state") {
       serviceOverrides.BindPaths = property("a(ssbt)", [
-        [stateDir, path.join(serviceHome, ".aurotrone"), false, 0],
+        [stateDir, path.join(serviceHome, ".max"), false, 0],
       ]);
     }
     if (scenario === "service root remaps state") {
@@ -200,21 +200,21 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
       serviceHome = callerHome;
     }
     if (scenario === "explicit shared state") {
-      assignments = [`AUROTRONE_STATE_DIR=${stateDir}`];
+      assignments = [`MAX_STATE_DIR=${stateDir}`];
     }
     if (scenario === "explicit separate state") {
-      assignments = [`AUROTRONE_STATE_DIR=${serviceHome}`];
+      assignments = [`MAX_STATE_DIR=${serviceHome}`];
     }
     if (scenario === "relative shared state") {
-      assignments = ["AUROTRONE_STATE_DIR=../caller/.aurotrone"];
+      assignments = ["MAX_STATE_DIR=../caller/.max"];
     }
     if (scenario === "symlink to shared state") {
       await fs.mkdir(stateDir);
-      await fs.symlink(stateDir, path.join(serviceHome, ".aurotrone"));
+      await fs.symlink(stateDir, path.join(serviceHome, ".max"));
     }
     if (scenario === "hard link to shared database") {
-      const callerDatabase = path.join(stateDir, "state", "aurotrone.sqlite");
-      const serviceDatabase = path.join(serviceHome, ".aurotrone", "state", "aurotrone.sqlite");
+      const callerDatabase = path.join(stateDir, "state", "max.sqlite");
+      const serviceDatabase = path.join(serviceHome, ".max", "state", "max.sqlite");
       await fs.mkdir(path.dirname(callerDatabase), { recursive: true });
       await fs.mkdir(path.dirname(serviceDatabase), { recursive: true });
       await fs.writeFile(callerDatabase, "");
@@ -224,7 +224,7 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
       const file = path.join(serviceHome, "gateway.env");
       fileSpecs = [[file, scenario.includes("optional")]];
       assignments = [`HOME=${serviceHome}`];
-      await fs.writeFile(file, `AUROTRONE_STATE_DIR=${stateDir}\n`);
+      await fs.writeFile(file, `MAX_STATE_DIR=${stateDir}\n`);
       if (scenario.startsWith("unreadable")) {
         const readFile = fs.readFile;
         vi.spyOn(fs, "readFile").mockImplementation(async (candidate, ...args) => {
@@ -256,7 +256,7 @@ describe.skipIf(process.platform === "win32")("foreign system Gateway migration 
     withGatewayServiceInstallation({ installation }, () => {
       const migrate = () =>
         assertGatewayServiceSchemaMigrationAllowed(
-          path.join(stateDir, "state", "aurotrone.sqlite"),
+          path.join(stateDir, "state", "max.sqlite"),
           1,
           2,
         );

@@ -144,7 +144,7 @@ it.each(["sessions.usage", "usage.cost"])(
       error: {
         code: "UNAVAILABLE",
         message:
-          "Aurotrone reached its memory limit while reading usage. Narrow the date range and try again.",
+          "Max reached its memory limit while reading usage. Narrow the date range and try again.",
       },
     });
   },

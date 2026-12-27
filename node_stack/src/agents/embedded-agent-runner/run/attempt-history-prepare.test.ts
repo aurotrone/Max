@@ -1,5 +1,5 @@
 import * as crypto from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { model } from "../../../../packages/agent-core/src/agent-loop.test-support.js";
 import { configureAiTransportHost, getAiTransportHost } from "../../../../packages/ai/src/host.js";
@@ -488,7 +488,7 @@ it.each([
     // once, whole.
     const packed = turns > 2;
     if (packed) {
-      expect(JSON.stringify(sent[0])).toContain("[Aurotrone context handoff]");
+      expect(JSON.stringify(sent[0])).toContain("[Max context handoff]");
     }
     expect(JSON.stringify(sent[packed ? 1 : 0])).toContain("GOAL: ship the handoff");
     expect(sent.slice(-pending.length)).toEqual([
@@ -576,12 +576,12 @@ it.each([
     ).toHaveLength(1);
     if (bytes > 64_000) {
       // The request is history the cap bounds, not part of the admitted turn.
-      expect(texts[0]).toContain("[Aurotrone context handoff]");
+      expect(texts[0]).toContain("[Max context handoff]");
       expect(texts.some((text) => text.includes(request.content))).toBe(false);
       // The model reads omitted turns through the pointer; the user is not told to resend them.
       expect(onAgentEvent).not.toHaveBeenCalled();
     } else {
-      expect(texts.some((text) => text.includes("[Aurotrone context handoff]"))).toBe(false);
+      expect(texts.some((text) => text.includes("[Max context handoff]"))).toBe(false);
       expect(sent.flatMap((message) => (message.role === "user" ? [message.content] : []))).toEqual(
         ["GOAL: ship the handoff", request.content, user.content],
       );
@@ -654,7 +654,7 @@ it.each(["legacy", "none"] as const)(
     ];
     const sent = await prepareSanitizedTurn(engine, transcript);
     const texts = sent.map((message) => JSON.stringify(message));
-    expect(texts.some((text) => text.includes("[Aurotrone context handoff]"))).toBe(false);
+    expect(texts.some((text) => text.includes("[Max context handoff]"))).toBe(false);
     expect(sent.flatMap((message) => (message.role === "user" ? [message.content] : []))).toEqual([
       "GOAL: ship the handoff",
       request.content,
@@ -721,7 +721,7 @@ it.each([
     }
     const sent = await prepareSanitizedTurn(engine, transcript, "back:user", transcriptPolicy);
     const texts = sent.map((message) => JSON.stringify(message));
-    expect(texts.some((text) => text.includes("[Aurotrone context handoff]"))).toBe(false);
+    expect(texts.some((text) => text.includes("[Max context handoff]"))).toBe(false);
     expect(texts.some((text) => text.includes("answer 0 "))).toBe(true);
   },
 );
@@ -1257,10 +1257,10 @@ it("honors agents.defaults.contextHandoff.maxBytes during a model switch", async
 
   const defaultRun = await runCase();
   expect(defaultRun.handoffRecord?.omitted).toBeGreaterThan(0);
-  expect(JSON.stringify(defaultRun.sent[0])).toContain("[Aurotrone context handoff]");
+  expect(JSON.stringify(defaultRun.sent[0])).toContain("[Max context handoff]");
 
   const raisedRun = await runCase({ maxBytes: "256kb" });
   expect(raisedRun.handoffRecord).toBeUndefined();
-  expect(JSON.stringify(raisedRun.sent)).not.toContain("[Aurotrone context handoff]");
+  expect(JSON.stringify(raisedRun.sent)).not.toContain("[Max context handoff]");
   expect(raisedRun.sent.length).toBe(9);
 });

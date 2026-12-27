@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createTavilyWebSearchProvider } from "../web-search-contract-api.js";
 import { captureTavilyTools } from "./tavily-tools.test-support.js";
@@ -13,7 +13,7 @@ vi.mock("./tavily-client.js", () => ({
   runTavilyExtract,
 }));
 
-function configWithWebSearch(webSearch: Record<string, unknown>): AurotroneConfig {
+function configWithWebSearch(webSearch: Record<string, unknown>): MaxConfig {
   return { plugins: { entries: { tavily: { config: { webSearch } } } } };
 }
 
@@ -67,10 +67,10 @@ it("late-binds tools to the resolved runtime config snapshot", async () => {
   });
   expect(searchTool.resultContentSource).toBe("network");
   expect(extractTool.resultContentSource).toBe("network");
-  await searchTool.execute("search-call", { query: "aurotrone" });
+  await searchTool.execute("search-call", { query: "max" });
   await extractTool.execute("extract-call", { urls: ["https://example.com"] });
   expect(runTavilySearch.mock.calls[0]?.[0]?.cfg).toBe(runtimeConfig);
-  expect(runTavilySearch.mock.calls[0]?.[0]?.query).toBe("aurotrone");
+  expect(runTavilySearch.mock.calls[0]?.[0]?.query).toBe("max");
   expect(runTavilyExtract.mock.calls[0]?.[0]?.cfg).toBe(runtimeConfig);
   expect(runTavilyExtract.mock.calls[0]?.[0]?.urls).toEqual(["https://example.com"]);
 });

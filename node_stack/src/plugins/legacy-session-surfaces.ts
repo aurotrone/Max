@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { shouldIncludeChannelSetupFeatureForConfig } from "../channels/plugins/bundled-setup-policy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { describeRootFileOpenFailure, openRootFileSync } from "../infra/boundary-file-read.js";
 import type { BundledChannelLegacySessionSurface } from "../plugin-sdk/channel-entry-contract.types.js";
 import { resolveConfiguredChannelPluginIds } from "./channel-plugin-ids.js";
@@ -30,7 +30,7 @@ type LegacySurfaceManifestRecord = NonNullable<
 >["plugins"][number];
 
 function formatLoadFailure(pluginId: string, detail: string): string {
-  return `Deferred legacy session-key migration for channel owner "${pluginId}": ${detail}. Restore or reinstall the plugin setup entry, then rerun aurotrone doctor --fix`;
+  return `Deferred legacy session-key migration for channel owner "${pluginId}": ${detail}. Restore or reinstall the plugin setup entry, then rerun max doctor --fix`;
 }
 
 function resolveLegacySessionSurface(moduleExport: unknown): BundledChannelLegacySessionSurface {
@@ -62,7 +62,7 @@ function resolveLegacySessionSurface(moduleExport: unknown): BundledChannelLegac
 
 function isEnabledLegacySurfaceOwner(params: {
   record: LegacySurfaceManifestRecord;
-  config: AurotroneConfig;
+  config: MaxConfig;
   normalizedConfig: ReturnType<typeof normalizePluginsConfig>;
 }): boolean {
   if (
@@ -140,7 +140,7 @@ function loadLegacySessionSurface(params: {
 }
 
 export function prepareLegacySessionSurfaces(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<PreparedLegacySessionSurfaces> {
   return withPreparedPluginSetupRead(() => {

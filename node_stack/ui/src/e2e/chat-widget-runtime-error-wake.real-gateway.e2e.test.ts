@@ -13,9 +13,9 @@ import { setUserProfileRole } from "../../../src/state/user-profile-writes.worke
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import { withEnvAsync } from "../../../src/test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../src/test-utils/aurotrone-test-state.ts";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -85,22 +85,22 @@ function observe(page: Page) {
 
 suite.define(() => {
   it("wakes the agent for a widget script error only when the viewer may wake", async (test) => {
-    let state: AurotroneTestState | undefined;
+    let state: MaxTestState | undefined;
     let gateway: GatewayServer | undefined;
     const proxies: ViteDevServer[] = [];
     await suite.runScenario(test, {
       retainedState: () => state?.stateDir,
       async run() {
         const port = await getFreePort();
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "widget-runtime-error-wake",
           layout: "home",
           env: {
             ...deviceGatewayEnv,
-            AUROTRONE_SKIP_CANVAS_HOST: "0",
-            AUROTRONE_SKIP_CRON: undefined,
-            AUROTRONE_GATEWAY_PASSWORD: undefined,
-            AUROTRONE_GATEWAY_TOKEN: undefined,
+            MAX_SKIP_CANVAS_HOST: "0",
+            MAX_SKIP_CRON: undefined,
+            MAX_GATEWAY_PASSWORD: undefined,
+            MAX_GATEWAY_TOKEN: undefined,
           },
         });
         for (const person of people) {
@@ -134,7 +134,7 @@ suite.define(() => {
           const proxy = await createGatewayProxy(state.workspaceDir, {
             "/": {
               ...route,
-              headers: { ...route.headers, "x-aurotrone-scopes": person.scopes.join(",") },
+              headers: { ...route.headers, "x-max-scopes": person.scopes.join(",") },
             },
           });
           proxies.push(proxy);
@@ -150,7 +150,7 @@ suite.define(() => {
           await page.addInitScript(() => {
             if (window === window.top) {
               localStorage.setItem(
-                "aurotrone:control-ui:community-invite:v3",
+                "max:control-ui:community-invite:v3",
                 JSON.stringify({ dismissedAtMs: 1770000000000 }),
               );
             }
@@ -159,7 +159,7 @@ suite.define(() => {
           url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
           await page.goto(url.href);
           await page
-            .locator("aurotrone-gateway-url-confirmation")
+            .locator("max-gateway-url-confirmation")
             .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
             .click();
           await waitForControlUiGatewayReady(page);
@@ -173,7 +173,7 @@ suite.define(() => {
             label: `Widget error ${person.role}`,
           });
           const title = `Failing widget ${person.role}`;
-          const { id: docId } = await withEnvAsync({ AUROTRONE_STATE_DIR: state.stateDir }, () =>
+          const { id: docId } = await withEnvAsync({ MAX_STATE_DIR: state.stateDir }, () =>
             createCanvasDocument({
               title,
               html: buildWidgetDocument(
@@ -192,7 +192,7 @@ suite.define(() => {
           const toolCallId = `show-widget-${person.role}`;
           const details = {
             kind: "canvas",
-            view: { id: docId, url: `/__aurotrone__/canvas/documents/${docId}/index.html` },
+            view: { id: docId, url: `/__max__/canvas/documents/${docId}/index.html` },
             presentation: {
               target: "assistant_message",
               title,
@@ -221,7 +221,7 @@ suite.define(() => {
           }
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, person.sessionKey));
           await waitForControlUiGatewayReady(page);
-          const widget = page.locator("aurotrone-canvas-widget-view").first();
+          const widget = page.locator("max-canvas-widget-view").first();
           await widget.getByText("Widget script error: Synthetic widget failure").waitFor();
           await rpc(page, "chat.history", { sessionKey: person.sessionKey, limit: 1 });
           await expect.poll(() => wire.wakes().every((wake) => wake.response)).toBe(true);

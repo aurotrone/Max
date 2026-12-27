@@ -1,5 +1,5 @@
-import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as providerAuthRuntime from "max/plugin-sdk/provider-auth-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import chutesPlugin from "../extensions/chutes/index.js";
 import { buildOpenAIProvider } from "../extensions/openai/api.js";
@@ -14,12 +14,12 @@ import {
   readAuthProfileStoreForTest,
 } from "../src/agents/auth-profiles/oauth-test-utils.js";
 import type { AuthProfileStore, OAuthCredential } from "../src/agents/auth-profiles/types.js";
-import { planAurotroneModelsJson } from "../src/agents/models-config.plan.js";
+import { planMaxModelsJson } from "../src/agents/models-config.plan.js";
 import * as catalogContext from "../src/agents/models-config.providers.catalog-context.js";
 import { resolveImplicitProviders } from "../src/agents/models-config.providers.implicit.js";
 import { prepareModelCatalogPublication } from "../src/agents/prepared-model-runtime.catalog-publication.js";
 import type { ModelProviderConfig } from "../src/config/types.models.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { createTestPluginApi } from "../src/plugin-sdk/plugin-test-api.js";
 import type { ProviderCatalogOutcome } from "../src/plugins/provider-catalog.types.js";
 import * as providerDiscovery from "../src/plugins/provider-discovery.js";
@@ -29,9 +29,9 @@ import { withPluginRuntimeRegistryScope } from "../src/plugins/runtime/gateway-r
 import type { ProviderPlugin } from "../src/plugins/types.js";
 import { createDeferredCore } from "../src/shared/deferred.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../src/test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../src/test-utils/max-test-state.js";
 
 const discovery = vi.hoisted(() => ({
   providers: new Array<ProviderPlugin>(),
@@ -113,7 +113,7 @@ function registerProvider(plugin: Pick<typeof chutesPlugin, "register">) {
   );
 }
 
-function authOrder(provider: string, ...profiles: string[]): AurotroneConfig {
+function authOrder(provider: string, ...profiles: string[]): MaxConfig {
   return { auth: { order: { [provider]: profiles } } };
 }
 
@@ -154,10 +154,10 @@ function apiKeyCredential(provider: string, key: string) {
   return { type: "api_key" as const, provider, key };
 }
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let agentDir: string;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "catalog-auth-order-", agentEnv: "main" });
+  state = await createMaxTestState({ prefix: "catalog-auth-order-", agentEnv: "main" });
   agentDir = state.agentDir();
   discovery.providers = [];
   vi.spyOn(providerRuntime, "resolveProviderOAuthRefreshCapabilityWithPlugin").mockResolvedValue({
@@ -179,7 +179,7 @@ describe("Provider model discovery auth preparation", () => {
     discovery.providers = [buildOpenAIProvider()];
   });
   function planCatalog(
-    config: AurotroneConfig,
+    config: MaxConfig,
     store: AuthProfileStore,
     options: {
       providerId?: string;
@@ -189,7 +189,7 @@ describe("Provider model discovery auth preparation", () => {
     } = {},
   ) {
     return withCatalogProviders(() =>
-      planAurotroneModelsJson({
+      planMaxModelsJson({
         context: {
           cfg: config,
           discoveryAuthConfig: config,
@@ -211,7 +211,7 @@ describe("Provider model discovery auth preparation", () => {
   async function createChutesCatalogFixture() {
     registerProvider(chutesPlugin);
     const profileId = "chutes:oauth";
-    const config: AurotroneConfig = { auth: { order: { chutes: [profileId] } } };
+    const config: MaxConfig = { auth: { order: { chutes: [profileId] } } };
     const store = createExpiredOauthStore({
       profileId,
       provider: "chutes",
@@ -230,7 +230,7 @@ describe("Provider model discovery auth preparation", () => {
   }
 
   function readPlannedProvider(
-    plan: Awaited<ReturnType<typeof planAurotroneModelsJson>>,
+    plan: Awaited<ReturnType<typeof planMaxModelsJson>>,
     providerId: string,
   ): ModelProviderConfig | undefined {
     expect(plan.action).toBe("write");
@@ -393,7 +393,7 @@ describe("Provider model discovery auth preparation", () => {
       if (!persisted) {
         throw new Error("Missing saved Radius OAuth profile");
       }
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         auth: { order: { radius: mode === "oauth" ? [profileId] : [keyProfileId, profileId] } },
       };
       const selectedAccess = mode === "oauth" ? "refreshed-radius-access" : "selected-radius-key";
@@ -465,7 +465,7 @@ describe("Provider model discovery auth preparation", () => {
         ]),
       );
       const store: AuthProfileStore = { version: 1, profiles };
-      const config: AurotroneConfig = { auth: { order: { [providerId]: profileIds } } };
+      const config: MaxConfig = { auth: { order: { [providerId]: profileIds } } };
       await state.writeAuthProfiles(store);
       const refresh = mockRefreshFailure();
       const runtimeAuth = vi.spyOn(providerAuthRuntime, "resolveApiKeyForProvider");

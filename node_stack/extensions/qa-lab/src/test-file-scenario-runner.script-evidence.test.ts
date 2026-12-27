@@ -106,7 +106,7 @@ describe("qa test file scenario runner", () => {
           await fs.mkdir(attemptScenarioDir, { recursive: true });
           if (evidence === "empty") {
             await writeFixtureJson(attemptEvidencePath, {
-              kind: "aurotrone.qa.evidence-summary",
+              kind: "max.qa.evidence-summary",
               schemaVersion: 2,
               generatedAt: new Date().toISOString(),
               evidenceMode: "full",
@@ -249,7 +249,7 @@ describe("qa test file scenario runner", () => {
       scenarios: [infrastructureFixture],
       evidenceMode: "full",
       commandTimeoutMs: 20_000,
-      env: { AUROTRONE_QA_REF: "temporary-script-fixture", AUROTRONE_QA_PROFILE: "smoke-ci" },
+      env: { MAX_QA_REF: "temporary-script-fixture", MAX_QA_PROFILE: "smoke-ci" },
     });
 
     expect(result.executionKind).toBe("script");

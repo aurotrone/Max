@@ -1,5 +1,5 @@
-import type { ModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { expectDefined } from "@aurotrone/normalization-core";
+import type { ModelCatalog } from "@max/model-catalog-core/model-catalog-types";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { overlayCatalogMetadata } from "../agents/model-catalog-metadata.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
@@ -239,7 +239,7 @@ describe("manifest profile default source", () => {
       resolveThinkingSelectionForModel({
         provider: "fixture",
         model: "model",
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [{ ...model, provider: "fixture" }],
         preparedModelProfile: prepareThinkingProfileFixture({
           provider: "fixture",
@@ -285,7 +285,7 @@ describe("manifest profile default source", () => {
     const selection = resolveThinkingSelectionForModel({
       provider: "fixture",
       model: "model",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       catalog: [{ ...models[0]!, provider: "fixture" }],
       preparedModelProfile: prepareThinkingProfileFixture({
         provider: "fixture",

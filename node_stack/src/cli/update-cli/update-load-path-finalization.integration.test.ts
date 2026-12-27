@@ -17,7 +17,7 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import { defaultRuntime } from "../../runtime.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import { registerUpdateCli } from "../update-cli.js";
 import * as postCore from "./update-command-post-core.js";
@@ -46,9 +46,9 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure"])(
   "completes %s with an operator-managed warning and preserves earlier failure evidence",
   async (command) => {
-    await withAurotroneTestState({ label: `load-path-${command}` }, async (state) => {
+    await withMaxTestState({ label: `load-path-${command}` }, async (state) => {
       controls.root = state.root;
-      await writeFixtureJson(state.path("package.json"), { name: "aurotrone", version: "2026.9.4" });
+      await writeFixtureJson(state.path("package.json"), { name: "max", version: "2026.9.4" });
       await fs.mkdir(state.path("dist"));
       await writeFixtureJson(state.path("dist/build-info.json"), {
         buildId: "installed-candidate-build",
@@ -63,9 +63,9 @@ it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure
           name: "@example/local-provider",
           type: "module",
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         });
-        await state.writeJson(`${directory}/aurotrone.plugin.json`, {
+        await state.writeJson(`${directory}/max.plugin.json`, {
           id: pluginId,
           configSchema: { type: "object" },
         });
@@ -84,7 +84,7 @@ it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure
       };
       await state.writeConfig(config);
       const configBytes = await fs.readFile(state.configPath, "utf8");
-      await withEnvAsync({ AUROTRONE_BUNDLED_PLUGINS_DIR: state.path("no-bundled") }, async () => {
+      await withEnvAsync({ MAX_BUNDLED_PLUGINS_DIR: state.path("no-bundled") }, async () => {
         await seedInstalledPluginIndex(records, { config, env: process.env });
         const original = createUpdateRun({ trigger: "cli" });
         recordUpdateRunStep(original.runId, {
@@ -118,7 +118,7 @@ it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure
         const recordsWarning = command !== "resume-unowned" && command !== "resume-write-failure";
         if (command.startsWith("resume")) {
           const parent = createUpdateRun({ trigger: "cli" });
-          recordUpdateRunStep(parent.runId, { step: "aurotrone doctor", status: "completed" });
+          recordUpdateRunStep(parent.runId, { step: "max doctor", status: "completed" });
           recordUpdateRunStep(parent.runId, {
             step: "post-update verification",
             status: "in_progress",
@@ -157,10 +157,10 @@ it.each(["finalize", "repair", "resume", "resume-unowned", "resume-write-failure
           );
           await withEnvAsync(
             {
-              AUROTRONE_UPDATE_POST_CORE: "1",
-              AUROTRONE_UPDATE_IN_PROGRESS: "1",
-              AUROTRONE_UPDATE_RUN_ID: parent.runId,
-              AUROTRONE_UPDATE_POST_CORE_RESULT_PATH: resultPath,
+              MAX_UPDATE_POST_CORE: "1",
+              MAX_UPDATE_IN_PROGRESS: "1",
+              MAX_UPDATE_RUN_ID: parent.runId,
+              MAX_UPDATE_POST_CORE_RESULT_PATH: resultPath,
             },
             () =>
               resumePostCoreUpdate({

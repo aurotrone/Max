@@ -32,7 +32,7 @@ async function gatewayCall(method, params) {
   assert(remainingMs > 0, "volume Gateway probe exceeded its two-minute budget");
   try {
     const result = await run(
-      "aurotrone",
+      "max",
       [
         "gateway",
         "call",
@@ -89,7 +89,7 @@ for (const index of indexes) {
   }
   const actual = history.messages.map((message) => ({
     // eslint-disable-next-line no-underscore-dangle -- Public Gateway transcript metadata field.
-    id: message.__aurotrone?.id,
+    id: message.__max?.id,
     role: message.role,
     content: message.content,
   }));

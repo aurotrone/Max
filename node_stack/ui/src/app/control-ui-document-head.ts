@@ -14,7 +14,7 @@ function bindControlUiDocumentHead(head: ControlUiDocumentHead): void {
 
 export function initializeControlUiDocumentHead(): void {
   const themeColors: HTMLMetaElement[] = [];
-  for (const id of ["aurotrone-theme-color-light", "aurotrone-theme-color-dark"]) {
+  for (const id of ["max-theme-color-light", "max-theme-color-dark"]) {
     const meta = document.getElementById(id);
     if (meta instanceof HTMLMetaElement) {
       themeColors.push(meta);
@@ -23,10 +23,10 @@ export function initializeControlUiDocumentHead(): void {
   const favicons: HTMLLinkElement[] = [];
   let appleTouchIcon: ControlUiDocumentHead["appleTouchIcon"];
   for (const [id, asset] of [
-    ["aurotrone-favicon-svg", "favicon.svg"],
-    ["aurotrone-favicon-png", "favicon-32.png"],
-    ["aurotrone-apple-touch-icon", "apple-touch-icon.png"],
-    ["aurotrone-manifest", "manifest.webmanifest"],
+    ["max-favicon-svg", "favicon.svg"],
+    ["max-favicon-png", "favicon-32.png"],
+    ["max-apple-touch-icon", "apple-touch-icon.png"],
+    ["max-manifest", "manifest.webmanifest"],
   ] as const) {
     const link = document.getElementById(id);
     if (link instanceof HTMLLinkElement) {

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
@@ -416,8 +416,8 @@ it("delivers only middleware-accepted images and does not revive a scrubbed comp
     source: "test",
     handler,
     rawHandler: handler,
-    runtimes: ["aurotrone"],
-    scopes: [{ runtimes: ["aurotrone"], matcher: ["computer"] }],
+    runtimes: ["max"],
+    scopes: [{ runtimes: ["max"], matcher: ["computer"] }],
   });
   setActivePluginRegistry(registry);
   const fixture = desktop();

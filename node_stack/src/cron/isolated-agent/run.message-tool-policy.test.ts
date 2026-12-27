@@ -1,4 +1,4 @@
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../../agents/cli-backends.test-support.js";
 import {
@@ -463,7 +463,7 @@ describe("runCronIsolatedAgentTurn delivery policy", () => {
         setCliRunnerPrepareTestDeps({
           isWorkspaceBootstrapPending: async () => false,
           resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-          resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+          resolveMaxReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
           prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
           loadManifestModelCatalog: () => [],
         });

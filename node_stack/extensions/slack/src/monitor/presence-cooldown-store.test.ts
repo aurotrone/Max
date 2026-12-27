@@ -1,10 +1,10 @@
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 
 const openKeyedStore = vi.hoisted(() => vi.fn((_options: OpenKeyedStoreOptions) => ({})));
@@ -17,7 +17,7 @@ import { openSlackPresenceCooldownStore } from "./presence-cooldown-store.js";
 
 describe("openSlackPresenceCooldownStore", () => {
   it("retains cooldowns across a SQLite reopen and expires them after eight hours", async () => {
-    await withAurotroneTestState({ label: "slack-presence-cooldown" }, async () => {
+    await withMaxTestState({ label: "slack-presence-cooldown" }, async () => {
       openKeyedStore.mockImplementation((options) =>
         createPluginStateKeyedStoreForTests<number>("slack", options),
       );

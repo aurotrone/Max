@@ -1,10 +1,10 @@
 import os from "node:os";
-import { lowercasePreservingWhitespace } from "@aurotrone/normalization-core";
+import { lowercasePreservingWhitespace } from "@max/normalization-core";
 import {
   normalizeHomeDirValue,
   resolveEffectiveHomeDir,
-} from "@aurotrone/normalization-core/home-dir";
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/home-dir";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import { iterateAnsiSegments } from "./ansi-sequences.js";
 import { iterateGraphemes, truncateToVisibleWidth, visibleWidth } from "./ansi.js";
 import { sanitizeTerminalText } from "./safe-text.js";
@@ -382,7 +382,7 @@ export function renderTable(opts: RenderTableOptions): string {
   const home = resolveEffectiveHomeDir(process.env, os.homedir, {
     preserveUnresolvedTilde: true,
   });
-  const prefix = home && normalizeHomeDirValue(process.env.AUROTRONE_HOME) ? "$AUROTRONE_HOME" : "~";
+  const prefix = home && normalizeHomeDirValue(process.env.MAX_HOME) ? "$MAX_HOME" : "~";
   const displayString = (input: string): string => {
     if (!home) {
       return input;

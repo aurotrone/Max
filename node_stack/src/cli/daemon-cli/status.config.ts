@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import JSON5 from "json5";
 import { applyImplicitAgentRosterDefaults } from "../../config/implicit-agent-roster.js";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ConfigFileSnapshot,
   GatewayControlUiConfig,
 } from "../../config/types.js";
@@ -19,11 +19,11 @@ type StatusConfigRead = {
     warnings?: ConfigFileSnapshot["warnings"];
     controlUi?: GatewayControlUiConfig;
   };
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mode: "fast" | "full";
 };
 
-async function resolveInvalidStatusConfig(value: unknown): Promise<AurotroneConfig> {
+async function resolveInvalidStatusConfig(value: unknown): Promise<MaxConfig> {
   const [{ GatewayConfigSchema }, { SecretsConfigSchema }, { LoggingConfigSchema }] =
     await Promise.all([
       import("../../config/zod-schema.gateway.js"),

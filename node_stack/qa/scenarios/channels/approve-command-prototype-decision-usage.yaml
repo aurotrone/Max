@@ -8,7 +8,7 @@ scenario:
     primary:
       - channels.channel-native-commands
   regressionRefs:
-    - aurotrone/aurotrone#137877
+    - max/Max#137877
   objective: Verify a chat /approve whose decision token is an inherited Object.prototype name gets the usage reply instead of being submitted as a decision.
   successCriteria:
     - Sending /approve abc constructor replies with the /approve usage text.
@@ -82,7 +82,7 @@ flow:
             timeoutMs: 60000
           saveAs: realReply
         - assert:
-            expr: "realReply.text === 'That approval is no longer available. Check the request in the Aurotrone app.'"
+            expr: "realReply.text === 'That approval is no longer available. Check the request in the Max app.'"
             message:
               expr: "`real decision did not receive the unknown-approval response: ${realReply.text}`"
       detailsExpr: "formatTransportTranscript(state, { conversationId: config.conversationId })"

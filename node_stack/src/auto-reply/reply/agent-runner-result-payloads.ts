@@ -1,5 +1,5 @@
 import { hasCompletionMessageSessionSpawn } from "../../agents/accepted-session-spawn.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { resolveDiagnosticModelResponse } from "../../agents/diagnostic-model-response.js";
 import {
   hasCommittedSourceReplyDeliveryEvidence,
@@ -32,7 +32,7 @@ import {
 import { hasUnansweredSteeredUserInput } from "../../sessions/reply-operation-steered-input.js";
 import { getReplyOperationSessionReader } from "../../sessions/session-controller.state.js";
 import { formatUltrafastFallbackNotice } from "../../shared/fast-mode.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { isInternalMessageChannel } from "../../utils/message-channel.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
 import {
@@ -180,7 +180,7 @@ export async function prepareReplyAgentPayloads(state: {
   const continuationOwner =
     implicitContinuation && hasCompletionMessageSessionSpawn(runResult.acceptedSessionSpawns)
       ? {
-          stateContext: captureAurotroneStateWorkerContext(),
+          stateContext: captureMaxStateWorkerContext(),
           operationKey: replyOperation.key,
           operationSessionId: replyOperation.sessionId,
         }
@@ -642,7 +642,7 @@ export async function prepareReplyAgentPayloads(state: {
   const checkCompletion =
     fallbackAttempts.length === 0 &&
     runResult.meta?.executionTrace?.fallbackUsed !== true &&
-    runResult.meta?.agentMeta?.agentHarnessId === AUROTRONE_AGENT_RUNTIME_ID &&
+    runResult.meta?.agentMeta?.agentHarnessId === MAX_AGENT_RUNTIME_ID &&
     runResult.successfulCronAdds === 0 &&
     (runResult.meta.toolSummary === undefined || runResult.meta.toolSummary.calls === 0);
   let guardedReplyPayloads = replyPayloads;

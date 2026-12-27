@@ -1,10 +1,10 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { canonicalizeMainSessionAlias } from "../../config/sessions/main-session.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { McpLoopbackRequestContext } from "../../gateway/mcp-grant-store.js";
 import { isExactToolGrant, type ToolGrant } from "../../shared/tool-grant.js";
 import { resolveGatewayMessageChannel } from "../../utils/message-channel.js";
@@ -137,7 +137,7 @@ function buildCliMcpChannelContext(
 
 export function buildCliMcpGrantContext(params: {
   run: RunCliAgentParams;
-  config: AurotroneConfig;
+  config: MaxConfig;
   requireExplicitMessageTarget: boolean;
   agentId: string;
   runtimePolicyAgentId?: string;

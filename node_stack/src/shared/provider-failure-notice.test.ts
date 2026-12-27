@@ -19,13 +19,13 @@ const cases: {
   },
   {
     failure: { provider: "router", failoverReason: "billing" },
-    sentence: "Example Router reported a billing problem with the account Aurotrone uses.",
+    sentence: "Example Router reported a billing problem with the account Max uses.",
     recovery: "switch_model",
     label: "open provider settings",
   },
   {
     failure: { provider: "router", failoverReason: "auth" },
-    sentence: "Aurotrone couldn’t sign in to Example Router.",
+    sentence: "Max couldn’t sign in to Example Router.",
     recovery: "sign_in",
     label: "open provider settings",
   },

@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { resolveSessionThreadInfo } from "../../channels/plugins/session-conversation.js";
 import { extractDeliveryInfoBatch } from "../../config/sessions/delivery-info.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
@@ -6,7 +6,7 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { foldedSessionKeyAliasCandidates } from "../../config/sessions/store-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { deliveryContextFromSession } from "../../utils/delivery-context.read.js";
 import {
   hasDeliveryTargetFields,
@@ -40,7 +40,7 @@ type CronDeliveryReadPlan = Pick<
 };
 
 export async function readCronDeliveryTargetContexts(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   requests: readonly CronDeliveryContextRequest[],
 ): Promise<Array<Result<CronDeliveryTargetContext, unknown>>> {
   const readPlans = new Map<string, CronDeliveryReadPlan>();

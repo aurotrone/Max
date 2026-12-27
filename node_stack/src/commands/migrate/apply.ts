@@ -38,8 +38,8 @@ async function createPreMigrationBackup(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (
-      message.includes("No local Aurotrone state was found to back up") ||
-      message.includes("No Aurotrone config file was found to back up")
+      message.includes("No local Max state was found to back up") ||
+      message.includes("No Max config file was found to back up")
     ) {
       return undefined;
     }

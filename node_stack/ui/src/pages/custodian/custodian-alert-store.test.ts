@@ -59,7 +59,7 @@ it("renders without sending when custodian chat is unavailable", async () => {
   const provider = createApplicationContextProvider(context);
   const sessionStore = new CustodianSessionStore();
   const send = vi.spyOn(sessionStore, "send");
-  const surface = document.createElement("aurotrone-custodian-surface");
+  const surface = document.createElement("max-custodian-surface");
   surface.store = sessionStore;
   provider.append(surface);
   document.body.append(provider);

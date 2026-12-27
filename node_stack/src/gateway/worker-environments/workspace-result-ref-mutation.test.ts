@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -11,9 +11,9 @@ import { ManagedWorktreeService, SNAPSHOT_RETENTION_MS } from "../../agents/work
 import { waitForRetiredCheckoutCleanup } from "../../agents/worktrees/service.test-support.js";
 import * as processExec from "../../process/exec.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import {
   cleanupWorkerWorkspaceResultRef,
   deleteStagedWorkerWorkspaceResult,
@@ -28,19 +28,19 @@ import {
 const tempDirs = createTempDirTracker();
 
 afterEach(async () => {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 async function repository() {
-  const root = await fs.realpath(tempDirs.make("aurotrone-workspace-ref-"));
+  const root = await fs.realpath(tempDirs.make("max-workspace-ref-"));
   await requireGit(root, ["init", "--quiet", "-b", "main"]);
   await requireGit(root, [
     "-c",
-    "user.name=Aurotrone Test",
+    "user.name=Max Test",
     "-c",
     "user.email=test@localhost",
     "-c",
@@ -61,7 +61,7 @@ it("shares ref serialization and deferred retention between snapshots and result
   const hasRef = (stagedResultRef: string, repositoryRoot = root) =>
     hasWorkerWorkspaceResultRef({ root: repositoryRoot, stagedResultRef });
   const refStates = (...refs: string[]) => Promise.all(refs.map((ref) => hasRef(ref)));
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const service = new ManagedWorktreeService({
     env,
     getConfig: () => ({}),
@@ -156,7 +156,7 @@ it("shares ref serialization and deferred retention between snapshots and result
   expect(await refStates(stagedResultRef, cleanupRef)).toEqual([true, false]);
   await moveStagedWorkerWorkspaceResultToCleanup({ root: linked, stagedResultRef });
   await deleteWorkerWorkspaceResultCleanupRefs({ root: linked });
-  expect(await requireGit(root, ["for-each-ref", "--format=%(refname)", "refs/aurotrone/"])).toBe(
+  expect(await requireGit(root, ["for-each-ref", "--format=%(refname)", "refs/max/"])).toBe(
     "",
   );
 });
@@ -166,7 +166,7 @@ it.each([false, true])(
   async (bare) => {
     let root = await repository();
     if (bare) {
-      const bareRoot = path.join(tempDirs.make("aurotrone-workspace-bare-ref-"), "repo.git");
+      const bareRoot = path.join(tempDirs.make("max-workspace-bare-ref-"), "repo.git");
       await requireGit(root, ["clone", "--bare", "--no-hardlinks", "--", root, bareRoot]);
       root = await fs.realpath(bareRoot);
     }

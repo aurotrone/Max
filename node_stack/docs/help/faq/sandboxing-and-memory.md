@@ -16,9 +16,9 @@ read_when:
   <Accordion title="Docker feels limited - how do I enable full features?">
     The default image is security-first and runs as the `node` user, so it excludes system packages, Homebrew, and bundled browsers. For a fuller setup:
 
-    - Persist `/home/node` with `AUROTRONE_HOME_VOLUME` so caches survive.
-    - Bake system deps into the image with `AUROTRONE_IMAGE_APT_PACKAGES`.
-    - Bake Playwright Chromium and its system dependencies into the image with `AUROTRONE_INSTALL_BROWSER=1`.
+    - Persist `/home/node` with `MAX_HOME_VOLUME` so caches survive.
+    - Bake system deps into the image with `MAX_IMAGE_APT_PACKAGES`.
+    - Bake Playwright Chromium and its system dependencies into the image with `MAX_INSTALL_BROWSER=1`.
 
     Docs: [Docker](/install/docker), [Browser](/tools/browser).
 
@@ -34,16 +34,16 @@ read_when:
   <Accordion title="How do I bind a host folder into the sandbox?">
     Set `agents.defaults.sandbox.docker.binds` to `["host:container:mode"]` (for example `"/home/user/src:/src:ro"`). Global and per-agent binds merge; per-agent binds are ignored when `scope: "shared"`. Use `:ro` for anything sensitive; binds bypass the sandbox filesystem walls.
 
-    Aurotrone validates bind sources against both the normalized path and the real path resolved through the deepest existing ancestor, so symlink-parent escapes are rejected even when the final path segment does not exist yet.
+    Max validates bind sources against both the normalized path and the real path resolved through the deepest existing ancestor, so symlink-parent escapes are rejected even when the final path segment does not exist yet.
 
     See [Sandboxing](/gateway/sandboxing#multiple-folders-for-one-agent) and [Sandbox vs Tool Policy vs Elevated](/gateway/sandbox-vs-tool-policy-vs-elevated#bind-mounts-security-quick-check).
 
   </Accordion>
 
   <Accordion title="How does memory work?">
-    Aurotrone memory is Markdown files in the agent workspace: daily notes in `memory/YYYY-MM-DD.md`, curated long-term notes in `MEMORY.md` (main/private sessions only).
+    Max memory is Markdown files in the agent workspace: daily notes in `memory/YYYY-MM-DD.md`, curated long-term notes in `MEMORY.md` (main/private sessions only).
 
-    Aurotrone also runs a silent **pre-compaction memory flush** before compaction summarizes the conversation, reminding the model to write durable notes first. It only runs when the workspace is writable (read-only sandboxes skip it); disable with `agents.defaults.compaction.memoryFlush.enabled: false`. See [Memory](/concepts/memory).
+    Max also runs a silent **pre-compaction memory flush** before compaction summarizes the conversation, reminding the model to write durable notes first. It only runs when the workspace is writable (read-only sandboxes skip it); disable with `agents.defaults.compaction.memoryFlush.enabled: false`. See [Memory](/concepts/memory).
 
   </Accordion>
 
@@ -62,7 +62,7 @@ read_when:
   </Accordion>
 
   <Accordion title="Does semantic memory search require an OpenAI API key?">
-    No. **OpenAI embeddings**, the default provider, can use a stored Codex OAuth profile when the account grants embedding access, or an API key (`OPENAI_API_KEY` or `models.providers.openai.apiKey`). The separate Sign in with ChatGPT token-sharing grant does not authorize embeddings. Run `aurotrone memory status --deep` to check your configured account.
+    No. **OpenAI embeddings**, the default provider, can use a stored Codex OAuth profile when the account grants embedding access, or an API key (`OPENAI_API_KEY` or `models.providers.openai.apiKey`). The separate Sign in with ChatGPT token-sharing grant does not authorize embeddings. Run `max memory status --deep` to check your configured account.
 
     To stay local, set `memory.search.provider: "local"` (GGUF/llama.cpp). Other supported providers: Bedrock, DeepInfra, Gemini (`GEMINI_API_KEY` or `memory.search.remote.apiKey`), GitHub Copilot, LM Studio, Mistral, Ollama, OpenAI-compatible, and Voyage. See [Memory](/concepts/memory) and [Memory search](/concepts/memory-search) for setup details.
 

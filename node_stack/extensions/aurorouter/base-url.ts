@@ -1,4 +1,4 @@
-const AUROROUTER_DEFAULT_BASE_URL = "https://aurorouter.aurotrone.ai";
+const AUROROUTER_DEFAULT_BASE_URL = "https://aurorouter.max.ai";
 
 export function normalizeAuroRouterRootUrl(baseUrl: string | undefined): string {
   const normalized = (baseUrl?.trim() || AUROROUTER_DEFAULT_BASE_URL).replace(/\/+$/, "");

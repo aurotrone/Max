@@ -1,6 +1,6 @@
 export {
   definePluginEntry,
-  type AurotronePluginApi,
-  type AurotronePluginService,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  type MaxPluginApi,
+  type MaxPluginService,
+} from "max/plugin-sdk/plugin-entry";
 export { workboardDatabasePortApi } from "./database-port-api.js";

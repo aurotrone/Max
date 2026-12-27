@@ -79,8 +79,8 @@ const failureFamilies = {
   ],
 };
 
-const nextUpdate = "Next step: run `aurotrone update status --json`, then retry `aurotrone update`.";
-const nextRepair = "Next step: run `aurotrone update status --json`, then `aurotrone update repair`.";
+const nextUpdate = "Next step: run `max update status --json`, then retry `max update`.";
+const nextRepair = "Next step: run `max update status --json`, then `max update repair`.";
 
 function unresolved(message: string, stop = true, nextStep = nextUpdate): UpdateRepairValidation {
   const summary = `${nextStep} ${message}`;

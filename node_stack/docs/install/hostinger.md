@@ -1,29 +1,29 @@
 ---
-summary: "Host Aurotrone on Hostinger"
+summary: "Host Max on Hostinger"
 read_when:
-  - Setting up Aurotrone on Hostinger
-  - Looking for a managed VPS for Aurotrone
-  - Using Hostinger 1-Click Aurotrone
+  - Setting up Max on Hostinger
+  - Looking for a managed VPS for Max
+  - Using Hostinger 1-Click Max
 title: "Hostinger"
 ---
 
-Run a persistent Aurotrone Gateway on [Hostinger](https://www.hostinger.com/aurotrone). Choose a **1-Click** managed deployment, or a **VPS** install you administer yourself.
+Run a persistent Max Gateway on [Hostinger](https://www.hostinger.com/max). Choose a **1-Click** managed deployment, or a **VPS** install you administer yourself.
 
 ## Prerequisites
 
-- Hostinger account ([signup](https://www.hostinger.com/aurotrone))
+- Hostinger account ([signup](https://www.hostinger.com/max))
 - About 5-10 minutes
 
-## Option A: 1-Click Aurotrone
+## Option A: 1-Click Max
 
 Hostinger handles infrastructure, Docker, and automatic updates. Fastest path to a running instance.
 
 <Steps>
   <Step title="Purchase and launch">
-    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/aurotrone), choose a Managed Aurotrone plan and complete checkout.
+    1. From the [Hostinger Max page](https://www.hostinger.com/max), choose a Managed Max plan and complete checkout.
 
     <Note>
-    During checkout you can select **Ready-to-Use AI** credits. These credits are pre-purchased and integrated instantly inside Aurotrone. You need no external accounts or API keys from other providers. You can start chatting right away. Alternatively, provide your own key from Anthropic, OpenAI, Google Gemini, or xAI during setup.
+    During checkout you can select **Ready-to-Use AI** credits. These credits are pre-purchased and integrated instantly inside Max. You need no external accounts or API keys from other providers. You can start chatting right away. Alternatively, provide your own key from Anthropic, OpenAI, Google Gemini, or xAI during setup.
     </Note>
 
   </Step>
@@ -37,26 +37,26 @@ Hostinger handles infrastructure, Docker, and automatic updates. Fastest path to
   </Step>
 
   <Step title="Complete installation">
-    Click **Finish** to deploy the instance. Once ready, access the Aurotrone dashboard from **Aurotrone Overview** in hPanel.
+    Click **Finish** to deploy the instance. Once ready, access the Max dashboard from **Max Overview** in hPanel.
   </Step>
 
 </Steps>
 
-## Option B: Aurotrone on VPS
+## Option B: Max on VPS
 
-More control over the server. Hostinger deploys Aurotrone via Docker on your VPS. You manage it through the **Docker Manager** in hPanel.
+More control over the server. Hostinger deploys Max via Docker on your VPS. You manage it through the **Docker Manager** in hPanel.
 
 <Steps>
   <Step title="Purchase a VPS">
-    1. From the [Hostinger Aurotrone page](https://www.hostinger.com/aurotrone), choose an Aurotrone on VPS plan and complete checkout.
+    1. From the [Hostinger Max page](https://www.hostinger.com/max), choose an Max on VPS plan and complete checkout.
 
     <Note>
-    You can select **Ready-to-Use AI** credits during checkout. These credits are pre-purchased and integrated instantly inside Aurotrone. You can start chatting without any external accounts or API keys from other providers.
+    You can select **Ready-to-Use AI** credits during checkout. These credits are pre-purchased and integrated instantly inside Max. You can start chatting without any external accounts or API keys from other providers.
     </Note>
 
   </Step>
 
-  <Step title="Configure Aurotrone">
+  <Step title="Configure Max">
     Once the VPS is provisioned, fill in the configuration fields:
 
     - **Gateway token** -- auto-generated. Save it for later use.
@@ -66,8 +66,8 @@ More control over the server. Hostinger deploys Aurotrone via Docker on your VPS
 
   </Step>
 
-  <Step title="Start Aurotrone">
-    Click **Deploy**. Once running, open the Aurotrone dashboard from the hPanel by clicking on **Open**.
+  <Step title="Start Max">
+    Click **Deploy**. Once running, open the Max dashboard from the hPanel by clicking on **Open**.
   </Step>
 
 </Steps>
@@ -76,7 +76,7 @@ Logs, restarts, and updates run from the Docker Manager interface in hPanel. To 
 
 ## Verify your setup
 
-Send "Hi" to your assistant on the channel you connected. Aurotrone replies and walks you through initial preferences.
+Send "Hi" to your assistant on the channel you connected. Max replies and walks you through initial preferences.
 
 ## Troubleshooting
 
@@ -84,7 +84,7 @@ Send "Hi" to your assistant on the channel you connected. Aurotrone replies and 
 
 **Docker container keeps restarting** -- Open Docker Manager logs and look for configuration errors (missing tokens, invalid API keys).
 
-**Telegram bot not responding** -- With DM pairing required, an unknown sender gets a short pairing code, not a reply. Approve it from the Aurotrone dashboard chat. You can also run `aurotrone pairing approve telegram <CODE>` if you have shell access to the container. See [Pairing](/channels/pairing).
+**Telegram bot not responding** -- With DM pairing required, an unknown sender gets a short pairing code, not a reply. Approve it from the Max dashboard chat. You can also run `max pairing approve telegram <CODE>` if you have shell access to the container. See [Pairing](/channels/pairing).
 
 ## Next steps
 

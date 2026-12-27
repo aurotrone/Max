@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { ensureManagedCrabboxBinary } from "@aurotrone/crabbox-provider/cli-runtime-api.js";
+import { ensureManagedCrabboxBinary } from "@max/crabbox-provider/cli-runtime-api.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   type CommandRunner,
@@ -14,7 +14,7 @@ import { runMantisDesktopBrowserSmoke } from "./desktop-browser-smoke.runtime.js
 import { writeMantisArtifacts } from "./run.test-support.js";
 
 // mock-isolation: Preserve actual module exports and create a fresh managed-binary mock per suite.
-vi.mock("@aurotrone/crabbox-provider/cli-runtime-api.js", async () =>
+vi.mock("@max/crabbox-provider/cli-runtime-api.js", async () =>
   (await import("./run.test-support.js")).mockManagedCrabboxBinary(),
 );
 
@@ -160,7 +160,7 @@ describe("mantis desktop browser smoke runtime", () => {
 
       await runSmoke({
         commandRunner: runner,
-        env: { AUROTRONE_MANTIS_CRABBOX_CLASS: envClass },
+        env: { MAX_MANTIS_CRABBOX_CLASS: envClass },
         machineClass,
       });
 
@@ -181,8 +181,8 @@ describe("mantis desktop browser smoke runtime", () => {
     const runtimeEnv = {
       PATH: process.env.PATH,
       CRABBOX_COORDINATOR_TOKEN: "runtime-token",
-      AUROTRONE_MANTIS_CRABBOX_BIN: "/tmp/environment-crabbox",
-      AUROTRONE_MANTIS_CRABBOX_PROVIDER: "hetzner",
+      MAX_MANTIS_CRABBOX_BIN: "/tmp/environment-crabbox",
+      MAX_MANTIS_CRABBOX_PROVIDER: "hetzner",
     };
     const runner = vi.fn<CommandRunner>(async (command, args) => {
       if (command === "rsync") {
@@ -199,7 +199,7 @@ describe("mantis desktop browser smoke runtime", () => {
     runner.mockResolvedValueOnce(inspectResult);
 
     const result = await runSmoke({
-      browserUrl: "https://aurotrone.ai/docs",
+      browserUrl: "https://max.ai/docs",
       commandRunner: runner,
       crabboxBin: "/tmp/outdated-crabbox",
       env: runtimeEnv,
@@ -237,20 +237,20 @@ describe("mantis desktop browser smoke runtime", () => {
     expect(excludeIndex).toBeGreaterThanOrEqual(0);
     expect(rsyncArgs[excludeIndex + 1]).toBe("chrome-profile/**");
     expect(rsyncArgs).toContain(
-      "crabbox@203.0.113.10:/tmp/aurotrone-mantis-desktop-2026-05-04T12-00-00-000Z/",
+      "crabbox@203.0.113.10:/tmp/max-mantis-desktop-2026-05-04T12-00-00-000Z/",
     );
     const runArgs = commands.find(
       (entry) => entry.command === "/tmp/crabbox" && entry.args[0] === "run",
     )?.args;
     expect(runArgs?.[runArgs.indexOf("--allow-env") + 1]).toBe(
-      "AUROTRONE_MANTIS_BROWSER_PROFILE_TGZ_B64",
+      "MAX_MANTIS_BROWSER_PROFILE_TGZ_B64",
     );
     const remoteScript = runArgs?.at(-1);
     for (const fragment of [
       "${BROWSER:-}",
       "${CHROME_BIN:-}",
       "chromium-browser",
-      "${AUROTRONE_MANTIS_BROWSER_PROFILE_TGZ_B64:-}",
+      "${MAX_MANTIS_BROWSER_PROFILE_TGZ_B64:-}",
       '"browserProfileRestored": $profile_restored',
       '"temporaryBrowserProfile": $temporary_profile',
       "-t 10",
@@ -314,7 +314,7 @@ describe("mantis desktop browser smoke runtime", () => {
           rm() { :; }
           scrot() { :; }
           mkdir() {
-            case "$2" in /tmp/aurotrone-mantis-desktop-*) return 0 ;; esac
+            case "$2" in /tmp/max-mantis-desktop-*) return 0 ;; esac
             printf '%s' "$2"
             exit 0
           }

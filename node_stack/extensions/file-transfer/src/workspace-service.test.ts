@@ -5,14 +5,14 @@ import path from "node:path";
 import {
   getAgentWorkspaceAccess as getAccess,
   prepareAgentWorkspaceAttachments as prepareAttachments,
-} from "aurotrone/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+} from "max/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   createWorkspaceFixture,
@@ -566,7 +566,7 @@ describe("workspace service", () => {
   });
 
   async function attachmentInput(sizeMiB: number) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", local("state"));
+    vi.stubEnv("MAX_STATE_DIR", local("state"));
     const bytes = Buffer.alloc(sizeMiB * 1024 * 1024, 0x6d);
     const saved = await saveMediaBuffer(
       bytes,
@@ -576,14 +576,14 @@ describe("workspace service", () => {
       "report.bin",
     );
     expect(saved.path.startsWith(f.local + path.sep)).toBe(true);
-    const inputDirectory = `media/inbound/aurotrone-staged-${sha256(Buffer.from(saved.path))}`;
+    const inputDirectory = `media/inbound/max-staged-${sha256(Buffer.from(saved.path))}`;
     const target = remote(inputDirectory, `input-${path.basename(saved.path)}`);
     f.nodePolicy.allowReadPaths = [
       `${f.remote}/AGENTS.md`,
-      `${f.remote}/media/inbound/aurotrone-staged-*`,
-      `${f.remote}/media/inbound/aurotrone-staged-*/**`,
+      `${f.remote}/media/inbound/max-staged-*`,
+      `${f.remote}/media/inbound/max-staged-*/**`,
     ];
-    f.nodePolicy.allowWritePaths.push(`${f.remote}/media/inbound/aurotrone-staged-*/**`);
+    f.nodePolicy.allowWritePaths.push(`${f.remote}/media/inbound/max-staged-*/**`);
     return {
       bytes,
       target,
@@ -652,7 +652,7 @@ describe("workspace Skill lifecycle", () => {
     f.nodePolicy.allowWritePaths.push(
       `${f.remote}/skills`,
       `${f.remote}/skills/**`,
-      `${f.remote}/.aurotrone/skill-installs/**`,
+      `${f.remote}/.max/skill-installs/**`,
     );
     setRuntimeConfigSnapshot(f.api.config);
     registerNodeWorkspaces(f.api);
@@ -709,7 +709,7 @@ describe("workspace Skill lifecycle", () => {
       origin: { version: 1, source: "path", spec: source, slug, installedAt: 1 },
     });
     expect(
-      JSON.parse(await textFile(path.join(targetDir, ".aurotrone/source-origin.json"))),
+      JSON.parse(await textFile(path.join(targetDir, ".max/source-origin.json"))),
     ).toMatchObject({ slug });
     const record = async (version: string) => {
       const files = await tracking.readInstalledAuroHubSkillFiles({ skillDir: targetDir });
@@ -789,7 +789,7 @@ describe("workspace Skill lifecycle", () => {
     );
     await expectMissing(targetDir);
     expect((await tracking.readAuroHubSkillsLockfile(f.local)).skills).toEqual({});
-    expect(await fs.readdir(remote(".aurotrone/skill-installs"))).toEqual([]);
+    expect(await fs.readdir(remote(".max/skill-installs"))).toEqual([]);
   });
 
   it("retires uploads revoked before installation", async () => {
@@ -824,7 +824,7 @@ describe("workspace Skill lifecycle", () => {
       }),
     ).rejects.toThrow("install authority ended");
     await operationClosed;
-    expect(await fs.readdir(remote(".aurotrone/skill-installs"))).toEqual([]);
+    expect(await fs.readdir(remote(".max/skill-installs"))).toEqual([]);
     await expectMissing(remote("skills/interrupted"));
   });
 });

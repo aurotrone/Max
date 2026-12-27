@@ -151,7 +151,7 @@ export function registerGatewayStartupFailureSettlementTests(
     const { TailscaleBackendAuthenticationRequiredError } =
       await import("../../infra/tailscale-backend-ready.js");
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     const failure = new TailscaleBackendAuthenticationRequiredError("NeedsLogin", "serve", {
       bin: "tailscale",
       prefix: [],
@@ -180,7 +180,7 @@ export function registerGatewayStartupFailureSettlementTests(
       await import("../../infra/tailscale-backend-ready.js");
     const { GatewayStartupCleanupError } = await import("../../gateway/server-shutdown.js");
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
+    setTestEnvValue("MAX_SYSTEMD_UNIT", "max-gateway.service");
     const heldStartup = createDeferredCore();
     const closeEntered = createDeferredCore();
     const failure = new TailscaleBackendAuthenticationRequiredError("NeedsLogin", "serve", {
@@ -236,8 +236,8 @@ export function registerGatewayStartupFailureSettlementTests(
       vi.clearAllMocks();
       if (supervised) {
         setTestEnvValue(
-          platform === "win32" ? "AUROTRONE_WINDOWS_TASK_NAME" : "AUROTRONE_SYSTEMD_UNIT",
-          "aurotrone-gateway",
+          platform === "win32" ? "MAX_WINDOWS_TASK_NAME" : "MAX_SYSTEMD_UNIT",
+          "max-gateway",
         );
       }
       await withIsolatedSignals(async ({ captureSignal }) => {
@@ -352,9 +352,9 @@ export function registerGatewayStartupFailureSettlementTests(
             expect(output).toContain(
               cleanup === "unrepaired" ? retryError.message : "gateway.bind",
             );
-            expect(output).toContain("aurotrone doctor --fix");
+            expect(output).toContain("max doctor --fix");
             if (platform === "win32") {
-              expect(output).toContain(supervised ? "aurotrone gateway restart" : "press Ctrl+C");
+              expect(output).toContain(supervised ? "max gateway restart" : "press Ctrl+C");
               expect(output).not.toContain("kill -USR2");
             } else {
               expect(output).toContain(`kill -USR2 ${process.pid}`);

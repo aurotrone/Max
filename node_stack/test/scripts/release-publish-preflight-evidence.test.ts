@@ -25,7 +25,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sourceTemplates = useAutoCleanupTempDirTracker(afterAll);
 let sourceTemplate: { source: string; targetSha: string } | undefined;
 const version = "2026.9.5";
-const repo = "aurotrone/aurotrone";
+const repo = "max/Max";
 const api = (endpoint: string) => ["api", `repos/${repo}/${endpoint}`, "--method", "GET"];
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
@@ -242,15 +242,15 @@ describe("publish preflight optional Telegram evidence", () => {
 function buildCoreEvidenceSource() {
   const source = sourceTemplates.make("publish-preflight-source-");
   writeJsonFile(join(source, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     version,
-    dependencies: { "@aurotrone/ai": "workspace:*" },
+    dependencies: { "@max/ai": "workspace:*" },
   });
   for (const policy of corePackagePolicy) {
     writeJsonFile(join(source, policy.path, "package.json"), {
       name: policy.name,
       version,
-      aurotrone: { release: { publishToNpm: true } },
+      max: { release: { publishToNpm: true } },
     });
   }
   const git = fixtureGit(source, "Release fixture", "release-fixture@example.invalid");
@@ -300,7 +300,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     };
   });
   const rootBytes = Buffer.from(candidate.npmBytes);
-  writeArtifact("aurotrone.tgz", rootBytes);
+  writeArtifact("max.tgz", rootBytes);
   writeArtifact(
     "core-packages-SHA256SUMS",
     corePackages.map((entry) => `${entry.tarballSha256}  ${entry.tarballName}\n`).join(""),
@@ -312,7 +312,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     releaseSha: targetSha,
     packageVersion: version,
     npmDistTag: "latest",
-    tarballName: "aurotrone.tgz",
+    tarballName: "max.tgz",
     tarballSha256: sha256(rootBytes),
     corePackageTarballs: corePackages,
     dependencyTarballs: [corePackages[0]],
@@ -365,7 +365,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
         id: index + 90,
         name:
           index === 0
-            ? "aurotrone-npm-preflight-v" + version
+            ? "max-npm-preflight-v" + version
             : `plugin-sdk-api-release-diff-${candidate.runId}-1`,
         expired: false,
         size_in_bytes: bytes.length,
@@ -392,7 +392,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
         total_count: downloadedArtifacts.length,
       });
     }
-    if (args[1] === "repos/aurotrone/aurotrone/actions/artifacts/90") {
+    if (args[1] === "repos/max/Max/actions/artifacts/90") {
       return JSON.stringify(candidate.npmArtifact);
     }
     return candidate.runGh(args);
@@ -405,7 +405,7 @@ function coreEvidenceFixture(sdkEntry?: string) {
     verify: () =>
       validatePublishPreflightNpm(
         {
-          repo: "aurotrone/aurotrone",
+          repo: "max/Max",
           tag: `v${version}`,
           targetSha,
           toolingSha: candidate.p,
@@ -474,7 +474,7 @@ describe("publish preflight immutable npm evidence", () => {
       fixture.manifest.tarballName = "changed.tgz";
     }
     if (mode === "changed reused root bytes") {
-      fixture.writeArtifact("aurotrone.tgz", "changed root bytes");
+      fixture.writeArtifact("max.tgz", "changed root bytes");
     }
     await expect(fixture.verify()).rejects.toThrow(message);
   });
@@ -492,16 +492,16 @@ describe("publish preflight immutable npm evidence", () => {
         return new Response(mode === "byte conflict" ? "changed bytes" : bytes);
       }
       return Response.json({
-        name: "aurotrone",
+        name: "max",
         versions: {
           [version]: {
-            name: "aurotrone",
+            name: "max",
             version: mode === "wrong version" ? "2026.9.4" : version,
             dist: {
               tarball:
                 mode === "foreign origin"
                   ? "https://example.invalid/package.tgz"
-                  : `https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz`,
+                  : `https://registry.npmjs.org/max/-/max-${version}.tgz`,
             },
           },
         },
@@ -509,7 +509,7 @@ describe("publish preflight immutable npm evidence", () => {
     });
     vi.stubGlobal("fetch", fetch);
     const result = verifyPublishedPreflightTarball({
-      packageName: "aurotrone",
+      packageName: "max",
       version,
       tarballSha256: sha256(bytes),
     });
@@ -574,8 +574,8 @@ else {
         { mode: 0o755 },
       );
       vi.stubEnv("PATH", `${bin}${delimiter}${process.env.PATH ?? ""}`);
-      vi.stubEnv("AUROTRONE_GH_BIN", "");
-      const client = createPublishPreflightEvidenceClient("aurotrone/aurotrone");
+      vi.stubEnv("MAX_GH_BIN", "");
+      const client = createPublishPreflightEvidenceClient("max/Max");
       expect(client.loadManifest("123", 1)?.manifest).toEqual(manifests[0]);
       writeFileSync(join(directory, "90.zip"), "changed after the authenticated read");
       expect(client.loadManifest("123", 1)?.manifest).toEqual(manifests[0]);

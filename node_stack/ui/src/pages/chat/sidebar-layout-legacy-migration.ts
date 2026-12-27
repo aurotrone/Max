@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core";
+import { isRecord } from "@max/normalization-core";
 import { patchSettings, type UiSettings } from "../../app/settings.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import { updateSidebarSessionLayout } from "./sidebar-layout-persistence.ts";
 import { openSlot, type SidebarLayout } from "./sidebar-layout.ts";
 
-const MIGRATION_MARKER_KEY = "aurotrone.chat.sidePanel.legacyDockVisibility.v1";
+const MIGRATION_MARKER_KEY = "max.chat.sidePanel.legacyDockVisibility.v1";
 
 function legacyDockWasOpen(storage: Storage, storageKey: string): boolean {
   try {
@@ -50,8 +50,8 @@ export function migrateLegacyDockVisibility(params: {
   }
   let layout: SidebarLayout = { columns: [] };
   for (const [storageKey, slot, available] of [
-    ["aurotrone.browser.panel.v1", "browser", params.browserAvailable],
-    ["aurotrone.desktopPanel", "desktop", params.desktopAvailable],
+    ["max.browser.panel.v1", "browser", params.browserAvailable],
+    ["max.desktopPanel", "desktop", params.desktopAvailable],
   ] as const) {
     if (available && legacyDockWasOpen(storage, storageKey)) {
       layout = openSlot(layout, slot);

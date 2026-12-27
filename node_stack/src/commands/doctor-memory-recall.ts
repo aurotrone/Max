@@ -1,5 +1,5 @@
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveActiveMemoryBackendConfig } from "../plugins/memory-runtime.js";
 import { resolveMemoryDoctorAgentScopes } from "./doctor-memory-scope.js";
@@ -10,7 +10,7 @@ export async function maybeRepairMemoryRecallHealth({
   cfg,
   prompter,
 }: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   prompter: DoctorPrompter;
 }): Promise<void> {
   const scopes = resolveMemoryDoctorAgentScopes(cfg);

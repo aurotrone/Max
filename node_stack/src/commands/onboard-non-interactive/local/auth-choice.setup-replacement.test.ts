@@ -6,14 +6,14 @@ import {
   ensureAuthProfileStore,
   loadAuthProfileStoreWithoutExternalProfiles,
 } from "../../../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { ProviderAuthMethod } from "../../../plugins/types.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { registerAurotroneAgentDatabaseReadCandidateResource } from "../../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseReadCandidateResource } from "../../../state/max-agent-db-resources.js";
 import {
-  captureAurotroneStateDatabaseReadAdmission,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../../../state/aurotrone-state-db-cache.js";
+  captureMaxStateDatabaseReadAdmission,
+  registerMaxStateDatabaseAsyncResource,
+} from "../../../state/max-state-db-cache.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { applyNonInteractivePluginProviderChoice } from "./auth-choice.plugin-providers.js";
 
@@ -26,14 +26,14 @@ vi.mock("./auth-choice.plugin-providers.runtime.js", () => ({
   },
 }));
 vi.mock("../../runtime-plugin-install.js", () => ({
-  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: AurotroneConfig }) => ({
+  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: MaxConfig }) => ({
     ok: true,
     cfg,
     codexInstalled: false,
   }),
 }));
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-noninteractive-replacement-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "max-noninteractive-replacement-");
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -48,8 +48,8 @@ it.each([
   async ({ newKey, cleanupError }) => {
     const stateDir = tempDirs.make();
     const agentDir = path.join(stateDir, "agents", "main", "agent");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_AGENT_DIR", agentDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_AGENT_DIR", agentDir);
     const working = {
       type: "api_key" as const,
       provider: "openai",
@@ -59,7 +59,7 @@ it.each([
     };
     const replacement = { ...working, key: "replacement-key" };
     await upsertAuthProfileWithLock({ profileId: "openai:default", credential: working, agentDir });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         entries: { main: {} },
         defaults: { model: "openai/test-model@openai:default" },
@@ -103,11 +103,11 @@ it.each([
           });
         }
         stagingRoot = path.resolve(setupAgentDir!, "../../..");
-        const stateIdentity = captureAurotroneStateDatabaseReadAdmission(
-          path.join(stagingRoot, "state", "aurotrone.sqlite"),
+        const stateIdentity = captureMaxStateDatabaseReadAdmission(
+          path.join(stagingRoot, "state", "max.sqlite"),
         ).identity;
-        unregisterAgent = registerAurotroneAgentDatabaseReadCandidateResource({
-          path: path.join(setupAgentDir!, "aurotrone.sqlite"),
+        unregisterAgent = registerMaxAgentDatabaseReadCandidateResource({
+          path: path.join(setupAgentDir!, "max.sqlite"),
           revoke() {},
           async close() {
             agentClosing.resolve();
@@ -115,7 +115,7 @@ it.each([
             agentCloseSettled = true;
           },
         });
-        unregisterState = registerAurotroneStateDatabaseAsyncResource({
+        unregisterState = registerMaxStateDatabaseAsyncResource({
           async close(identity) {
             if (identity?.key === stateIdentity.key) {
               expect(agentCloseSettled).toBe(true);
@@ -202,7 +202,7 @@ it.each([
     ]);
     const savedProfileId = Object.keys(store.profiles).find((id) => id !== "openai:default");
     expect(runtime.error.mock.calls.flat().join("\n")).toContain(
-      `aurotrone models auth activate ${savedProfileId} --agent main`,
+      `max models auth activate ${savedProfileId} --agent main`,
     );
   },
 );

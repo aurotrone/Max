@@ -1,12 +1,12 @@
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import type { SessionMcpRuntime } from "../agents/agent-bundle-mcp-types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { callMcpAppToolWithElicitation } from "./mcp-app-operations.js";
 import { appCatalog } from "./server-methods/mcp-app.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   mcp: { apps: { enabled: true } },
   tools: {
     gatewayPolicy: {
@@ -27,7 +27,7 @@ function manageRuntime() {
   const runtime = {
     sessionId: "session-1",
     sessionKey: "agent:main:main",
-    workspaceDir: "/tmp/aurotrone-mcp-app",
+    workspaceDir: "/tmp/max-mcp-app",
     mcpAppsEnabled: true,
     getCatalog: vi.fn(async () => catalog),
     callTool,
@@ -75,7 +75,7 @@ function collisionRuntime() {
   const runtime = {
     sessionId: "session-1",
     sessionKey: "agent:main:main",
-    workspaceDir: "/tmp/aurotrone-mcp-app",
+    workspaceDir: "/tmp/max-mcp-app",
     mcpAppsEnabled: true,
     getCatalog: vi.fn(async () => catalog),
     callTool,
@@ -85,7 +85,7 @@ function collisionRuntime() {
 
 function callCollision(
   runtime: SessionMcpRuntime,
-  policy: AurotroneConfig,
+  policy: MaxConfig,
   toolName: string,
   action: string,
 ) {
@@ -107,7 +107,7 @@ function callCollision(
   });
 }
 
-const collisionPolicy: AurotroneConfig = {
+const collisionPolicy: MaxConfig = {
   mcp: { apps: { enabled: true } },
   tools: {
     gatewayPolicy: {
@@ -144,7 +144,7 @@ describe("MCP App gateway action policy", () => {
 
   it("uses the admitted policy name when a coding tool reserved the catalog name", async () => {
     const { runtime, callTool } = manageRuntime();
-    const gatewayConfig: AurotroneConfig = {
+    const gatewayConfig: MaxConfig = {
       tools: {
         gatewayPolicy: {
           allow: ["lab__manage", "lab__manage-2"],
@@ -185,7 +185,7 @@ describe("MCP App gateway action policy", () => {
 
   it("allows a collision-suffixed tool when only its resolved name is granted", async () => {
     const { runtime, callTool } = collisionRuntime();
-    const suffixedOnly: AurotroneConfig = {
+    const suffixedOnly: MaxConfig = {
       mcp: { apps: { enabled: true } },
       tools: {
         gatewayPolicy: {

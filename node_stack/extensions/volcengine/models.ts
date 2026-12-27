@@ -1,5 +1,5 @@
-import { buildManifestProviderCatalogFamily } from "aurotrone/plugin-sdk/provider-catalog-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import { buildManifestProviderCatalogFamily } from "max/plugin-sdk/provider-catalog-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const VOLCENGINE_PROVIDER_CATALOG = buildManifestProviderCatalogFamily({
   surfaces: [

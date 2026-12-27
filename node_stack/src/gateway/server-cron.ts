@@ -10,7 +10,7 @@ import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.defaul
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { listKnownSessionStoreAgentIdsAsync } from "../config/sessions/targets-runtime.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { redactCronCommandSummaryForExternalDelivery } from "../cron/command-output-summary.js";
 import { isCronExecutionIdle } from "../cron/execution-idle.js";
@@ -94,7 +94,7 @@ import {
 export function buildGatewayCronService(params: {
   scheduler: GatewayScheduler;
   storePath: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   deps: CliDeps;
   broadcast: (event: string, payload: unknown, opts?: { dropIfSlow?: boolean }) => void;
   env?: NodeJS.ProcessEnv;
@@ -112,8 +112,8 @@ export function buildGatewayCronService(params: {
   );
   const { storePath, env = process.env } = params;
   const cronEnabled =
-    env.AUROTRONE_SKIP_CRON !== "1" && (params.cfg.cron?.enabled ?? DEFAULT_CRON_ENABLED);
-  const hostExecutionDisabled = isTruthyEnvValue(env.AUROTRONE_DISABLE_CRON_HOST_EXECUTION);
+    env.MAX_SKIP_CRON !== "1" && (params.cfg.cron?.enabled ?? DEFAULT_CRON_ENABLED);
+  const hostExecutionDisabled = isTruthyEnvValue(env.MAX_DISABLE_CRON_HOST_EXECUTION);
   const webhookSsrfPolicy = mergeSsrFPolicies(params.cfg.cron?.webhookSsrfPolicy);
 
   const getStoreKey = (): string => cron.getStoreKey();
@@ -284,7 +284,7 @@ export function buildGatewayCronService(params: {
     prepareStoreKey: () => cron.prepareStoreKey(),
     isStopped: () => stopped,
   });
-  const readHeartbeatSummary = (cfg: AurotroneConfig) => heartbeatSummary.read(cfg);
+  const readHeartbeatSummary = (cfg: MaxConfig) => heartbeatSummary.read(cfg);
   const legacyMonitorJobs = new Map<string, CronJob>();
   let legacyProjectionClosed = false;
   let legacyProjectionRevision = 0;
@@ -311,14 +311,14 @@ export function buildGatewayCronService(params: {
   const readAgentDatabaseAdmissionRefusal = bindAgentDatabaseAdmissionRefusalReader({ env });
   const cron = new CronService({
     env,
-    retiringAurotroneIdLineage: () =>
-      params.resolveGatewayContext?.()?.aurotroneIdService?.retiringScheduleLineage(),
-    resumeAurotroneIdSuspension: async () => {
+    retiringMaxIdLineage: () =>
+      params.resolveGatewayContext?.()?.maxIdService?.retiringScheduleLineage(),
+    resumeMaxIdSuspension: async () => {
       const context = params.resolveGatewayContext?.();
       if (params.resolveGatewayContext && !context) {
         throw new Error("Gateway scheduler context is unavailable during reset recovery");
       }
-      await context?.aurotroneIdService?.resumeResetSuspension();
+      await context?.maxIdService?.resumeResetSuspension();
     },
     onProvisionedJobsReloaded: async () => {
       await Promise.all([
@@ -759,8 +759,8 @@ export function buildGatewayCronService(params: {
       );
     }
   };
-  const reauthorize = cron.reauthorizeAurotroneIdJobs.bind(cron);
-  cron.reauthorizeAurotroneIdJobs = async (jobs, assertCurrent) => {
+  const reauthorize = cron.reauthorizeMaxIdJobs.bind(cron);
+  cron.reauthorizeMaxIdJobs = async (jobs, assertCurrent) => {
     const result = await reauthorize(jobs, assertCurrent);
     for (const { id, enabled } of result.restored) {
       if (enabled && cron.getJob(id)?.schedule.kind === "stream") {

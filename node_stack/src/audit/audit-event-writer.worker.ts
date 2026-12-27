@@ -1,6 +1,6 @@
 import { assertTransactionUsable } from "../infra/sqlite-transaction.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { isAurotroneStateWriteContentionError } from "../state/aurotrone-state-ownership.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { isMaxStateWriteContentionError } from "../state/max-state-ownership.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -42,7 +42,7 @@ function executeAuditAttempt(
   try {
     return execute();
   } catch (error) {
-    if (isAurotroneStateWriteContentionError(error)) {
+    if (isMaxStateWriteContentionError(error)) {
       return { status: "retry" };
     }
     return { status: "settled", error: formatError(error) };
@@ -143,7 +143,7 @@ export const auditOperations = {
               decisionMinOccurredAt,
             );
           } catch (error) {
-            if (isAurotroneStateWriteContentionError(error)) {
+            if (isMaxStateWriteContentionError(error)) {
               throw error;
             }
             throw new DeferredDecisionPruneError("Deferred decision fact prune failed", {
@@ -157,15 +157,15 @@ export const auditOperations = {
         return runBatch(false);
       }
       try {
-        return runAurotroneStateWriteTransaction(() => runBatch(true), database);
+        return runMaxStateWriteTransaction(() => runBatch(true), database);
       } catch (error) {
         if (error instanceof DeferredDecisionPruneError) {
-          return runAurotroneStateWriteTransaction(() => runBatch(false), database);
+          return runMaxStateWriteTransaction(() => runBatch(false), database);
         }
         throw error;
       }
     } catch (error) {
-      return isAurotroneStateWriteContentionError(error)
+      return isMaxStateWriteContentionError(error)
         ? [{ status: "retry" as const }]
         : requests.map((request) => ({
             status: "settled" as const,

@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { RequesterOrigin } from "../../agents/requester-origin.js";
 import type { AgentToolResult } from "../../agents/runtime/index.js";
 import type { AgentWorkspaceReadiness } from "../../agents/workspace-readiness.js";
@@ -21,7 +21,7 @@ import type {
 } from "../../channels/plugins/types.public.js";
 import type { ChannelProgressDraftCompositorSnapshot } from "../../channels/progress-draft-compositor.types.js";
 import type { TelegramPostingRestriction } from "../../channels/telegram-posting-restrictions.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { MessageActionAuthorization } from "../../gateway/message-action-turn-capability.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
 import type { GatewayClientMode, GatewayClientName } from "../../utils/message-channel.js";
@@ -271,7 +271,7 @@ export function resolveMessageActionMessageId(payload: unknown): string | undefi
 }
 
 export type ResolvedActionContext = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   params: Record<string, unknown>;
   idempotencyKey?: string;
   channel: ChannelId;

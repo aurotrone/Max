@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -16,13 +16,13 @@ import {
   tryClaimSessionControllerTask,
 } from "../sessions/session-controller.mailbox.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 
 it.for(["public handoff", "private observation"] as const)(
   "releases a settle wake reserved before recovery when its caller cancels (%s)",
   async (mode, { signal }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "main";
       const sessionKey = "agent:main:settle-requester";
       const runId = "settle-wake";

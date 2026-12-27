@@ -1,12 +1,12 @@
 import { matchFilter, Relay, type Event, type Filter } from "nostr-tools";
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
 import {
   createOutboundTestPlugin,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const history = vi.hoisted(() => ({

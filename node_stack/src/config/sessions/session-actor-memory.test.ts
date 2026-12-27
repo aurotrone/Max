@@ -6,7 +6,7 @@ import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-deliver
 import { createCompletionGrantLineageAdmission } from "../../gateway/tool-resolution-completion.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import { applySessionEntryOperation } from "./session-accessor.sqlite-entry.js";
 import type { SessionActor, SessionActorAuthority } from "./session-actor-contract.js";
@@ -238,10 +238,10 @@ describe("memory actor effect adapters", () => {
   });
 
   function unboundFixture(name: string, fields: Partial<SessionEntry> = {}) {
-    const env = { AUROTRONE_STATE_DIR: `/synthetic/${name}-effect` };
+    const env = { MAX_STATE_DIR: `/synthetic/${name}-effect` };
     const target = {
       agentId: scope.agentId,
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: scope.agentId, env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: scope.agentId, env }),
     };
     registryTargets.push(target);
     const source = { ...scope, env, storePath: target.path };
@@ -387,7 +387,7 @@ describe("memory actor effect adapters", () => {
 
   it("rejects an unbound reply caller when sandbox policy changes before the tool effect", async () => {
     const { source, target, upsert } = unboundFixture("reply-tool", { sandboxMode: "off" });
-    vi.stubEnv("AUROTRONE_STATE_DIR", source.env.AUROTRONE_STATE_DIR);
+    vi.stubEnv("MAX_STATE_DIR", source.env.MAX_STATE_DIR);
     await upsert();
     const route = { provider: "openai", model: "test-model" };
     const reply = prepareReplyToolAuthority({

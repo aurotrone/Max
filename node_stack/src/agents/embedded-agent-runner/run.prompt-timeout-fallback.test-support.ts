@@ -5,7 +5,7 @@ import {
 } from "../../gateway/subagent-completion-tool-handoff.js";
 import type { EmbeddedRunAttemptParamsV2 } from "../../plugin-sdk/agent-harness-runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { applyDelegationCapability } from "../delegation-capability.js";
 import { buildEmbeddedRunnerAssistant } from "../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { createModelFallbackConfig } from "../test-helpers/model-fallback-config-fixture.js";
@@ -25,7 +25,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 const model = { provider: "openai", model: "gpt-5.4" };
 
@@ -112,12 +112,12 @@ describe("runEmbeddedAgent prompt timeout fallback handoff", () => {
   });
 
   it.each([
-    ["timeout", "subagent_announce", "aurotrone", undefined],
+    ["timeout", "subagent_announce", "max", undefined],
     ["timeout", "subagent_settle", "codex", undefined],
-    ["overloaded", "subagent_settle", "aurotrone", undefined],
-    ["server_error", "subagent_settle", "aurotrone", undefined],
-    ["timeout", "subagent_settle", "aurotrone", { disableTools: true }],
-    ["timeout", "subagent_settle", "aurotrone", { toolsAllow: ["message"] }],
+    ["overloaded", "subagent_settle", "max", undefined],
+    ["server_error", "subagent_settle", "max", undefined],
+    ["timeout", "subagent_settle", "max", { disableTools: true }],
+    ["timeout", "subagent_settle", "max", { toolsAllow: ["message"] }],
   ] as const)(
     "preserves retry delegation and restrictions (%s, %s, %s, %j)",
     async (reason, sourceTool, harness, restriction) => {
@@ -166,7 +166,7 @@ describe("runEmbeddedAgent prompt timeout fallback handoff", () => {
   );
 
   it.each([
-    { harness: "aurotrone", toolsAllow: undefined },
+    { harness: "max", toolsAllow: undefined },
     { harness: "codex", toolsAllow: undefined },
     { harness: "codex", toolsAllow: ["*"] },
   ] as const)(
@@ -334,9 +334,9 @@ describe("runEmbeddedAgent prompt timeout fallback handoff", () => {
   });
 
   it.each([
-    { harness: "aurotrone", answered: true },
+    { harness: "max", answered: true },
     { harness: "codex", answered: true },
-    { harness: "aurotrone", answered: false },
+    { harness: "max", answered: false },
   ] as const)(
     "settles an idle timeout without replay under $harness (answered: $answered)",
     async ({ harness, answered }) => {
@@ -373,7 +373,7 @@ describe("runEmbeddedAgent prompt timeout fallback handoff", () => {
       expect(result.meta.executionTrace?.fallbackUsed).toBe(false);
       const continuation = mockedRunEmbeddedAttempt.mock.calls[1]?.[0];
       expect(continuation?.skipPreparedUserTurnMessage).toBe(true);
-      if (harness === "aurotrone") {
+      if (harness === "max") {
         expect(continuation?.prompt).toContain(
           "Continue the current task from the existing transcript",
         );

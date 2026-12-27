@@ -1,5 +1,5 @@
-import { parseDateStringTimestampMs as parseUsageResetAt } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { parseDateStringTimestampMs as parseUsageResetAt } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
 import {
   buildUsageHttpErrorSnapshot,
   clampPercent,
@@ -9,12 +9,12 @@ import {
   readUsageJson,
   type ProviderUsageSnapshot,
   type UsageWindow,
-} from "aurotrone/plugin-sdk/provider-usage";
+} from "max/plugin-sdk/provider-usage";
 import {
   isRecord,
   normalizeOptionalString,
   parseFiniteNumber,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 function readClaudeWindow(
   value: unknown,
@@ -175,7 +175,7 @@ export async function fetchClaudeUsage(
     {
       headers: {
         Authorization: `Bearer ${token}`,
-        "User-Agent": "aurotrone",
+        "User-Agent": "max",
         Accept: "application/json",
         "anthropic-version": "2023-06-01",
         "anthropic-beta": "oauth-2025-04-20",

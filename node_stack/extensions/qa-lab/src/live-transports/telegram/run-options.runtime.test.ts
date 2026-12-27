@@ -5,13 +5,13 @@ import { resolveTelegramQaRunOptions } from "./run-options.runtime.js";
 describe("resolveTelegramQaRunOptions", () => {
   it("drops blank model refs so live transports can use provider defaults", () => {
     const options = resolveTelegramQaRunOptions({
-      repoRoot: "/tmp/aurotrone-repo",
+      repoRoot: "/tmp/max-repo",
       providerMode: "live-frontier",
       primaryModel: " ",
       alternateModel: "",
       listScenarios: true,
     });
-    expect(options.repoRoot).toBe(path.resolve("/tmp/aurotrone-repo"));
+    expect(options.repoRoot).toBe(path.resolve("/tmp/max-repo"));
     expect(options.providerMode).toBe("live-frontier");
     expect(options.primaryModel).toBeUndefined();
     expect(options.alternateModel).toBeUndefined();

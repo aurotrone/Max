@@ -6,7 +6,7 @@ import {
   type SkillsLibraryListParams,
   type SkillsLibraryListResult,
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { authorizeOperatorScopesForRequiredScope } from "../../gateway/method-scopes.js";
 import {
   operatorRoleSubject,
@@ -22,16 +22,16 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../../infra/sqlite-schema-ensure.js";
 import { getAdmittedSqlSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../../state/max-state-db-engine.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../../state/max-state-feature-schema.js";
 import { selectStoredGitHubIdentities } from "../../state/user-profile-github-identity.js";
 import { selectUserProfileDisplaysInDatabase } from "../../state/user-profile-identity.read.js";
 import {
@@ -49,7 +49,7 @@ export type SkillLibraryAuthority = {
   namespace?: "personal";
   scopes: readonly string[];
   ownerDevice?: boolean;
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   assertCurrent: () => void;
   assertFileMutationAllowed?: () => void;
   profileDependencies?: Set<string>;
@@ -69,7 +69,7 @@ const ensured = new WeakMap<
   NonNullable<ReturnType<typeof getAdmittedSqlSchemaFacts>>
 >();
 const ensureSkillLibrarySchemaInDatabase = createSqliteSchemaEnsurer(
-  () => getAurotroneStateFeatureSchemaSql("skill_library_entries"),
+  () => getMaxStateFeatureSchemaSql("skill_library_entries"),
   {
     tables: [
       "skill_library_entries",
@@ -81,15 +81,15 @@ const ensureSkillLibrarySchemaInDatabase = createSqliteSchemaEnsurer(
 );
 
 export function ensureSkillLibrarySchema(
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
   admit: (stage: "transaction" | "commit") => void,
 ): void {
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const facts = getAdmittedSqlSchemaFacts(database.db);
   if (facts && ensured.get(database.db) === facts) {
     return;
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db: transactionDb }) => {
       admit("transaction");
       if (isPostgresSqlConnection(transactionDb)) {
@@ -110,14 +110,14 @@ export function ensureSkillLibrarySchema(
 
 export function readSkillLibraryStore<T>(
   read: (db: EngineConnection) => T,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): T | undefined {
   if (options.database) {
     return tableExists(options.database.db, "skill_library_entries")
       ? read(options.database.db)
       : undefined;
   }
-  return withExistingAurotroneStateDatabaseReadOnly(
+  return withExistingMaxStateDatabaseReadOnly(
     ({ db }) => (tableExists(db, "skill_library_entries") ? read(db) : undefined),
     options,
   );
@@ -160,7 +160,7 @@ export function resolveSkillLibraryActor(db: EngineConnection, authority: SkillL
 
 export function resolveSkillLibraryActorFromProfile(
   authority: Pick<SkillLibraryAuthority, "scopes" | "profileId" | "ownerDevice" | "roleSubject">,
-  config: AurotroneConfig,
+  config: MaxConfig,
   profile: { id: string; role: string | null; githubLogin: string | null } | undefined,
 ) {
   const ceiling =

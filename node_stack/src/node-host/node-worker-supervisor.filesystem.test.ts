@@ -29,7 +29,7 @@ describe.runIf(process.platform === "linux")("filesystem-isolated worker owner",
       await using f = createObservedNodeWorkerSupervisorFixture(root, {
         filesystemIsolation: true,
         env: {
-          AUROTRONE_STATE_DIR: path.join(root, "state-root"),
+          MAX_STATE_DIR: path.join(root, "state-root"),
           HOME: home,
           PATH: process.env.PATH,
         },
@@ -111,7 +111,7 @@ describe.runIf(process.platform === "linux")("filesystem-isolated worker owner",
     const root = tempDirs.make("worker-placement-");
     await using f = createObservedNodeWorkerSupervisorFixture(root, {
       filesystemIsolation: true,
-      env: { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state"), PATH: process.env.PATH },
+      env: { HOME: root, MAX_STATE_DIR: path.join(root, "state"), PATH: process.env.PATH },
     });
     const input = testWorkerLaunchInput(f.workspaceDir, "foreign-workspace");
     const { environmentId, sessionId, ownerEpoch } = input.descriptor.admission;
@@ -141,7 +141,7 @@ describe.runIf(process.platform === "linux")("filesystem-isolated worker owner",
     await using f = createObservedNodeWorkerSupervisorFixture(root, {
       filesystemIsolation: true,
       env: {
-        AUROTRONE_STATE_DIR: path.join(root, "state-root"),
+        MAX_STATE_DIR: path.join(root, "state-root"),
         HOME: home,
         PATH: process.env.PATH,
       },

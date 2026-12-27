@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { msteamsPlugin } from "./channel.js";
 
@@ -12,7 +12,7 @@ describe("msteamsPlugin.threading.resolveAutoThreadId", () => {
   const autoThread = msteamsPlugin.threading!.resolveAutoThreadId!;
 
   function resolveAutoThreadId(params: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     accountId?: string;
     to?: string;
     currentGraphChannelId?: string;
@@ -56,7 +56,7 @@ describe("msteamsPlugin.threading.resolveAutoThreadId", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(
       resolveAutoThreadId({ cfg, currentGraphChannelId: "team-1/19:other@thread.tacv2" }),

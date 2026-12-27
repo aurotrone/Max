@@ -179,7 +179,7 @@ vi.mock("../../plugins/hook-runner-global.js", () => ({
 }));
 
 describe("isCliBindingFlushed", () => {
-  const workspaceDir = "/tmp/aurotrone-workspace";
+  const workspaceDir = "/tmp/max-workspace";
   const probe = vi.fn(async () => false);
 
   beforeEach(() => {
@@ -731,7 +731,7 @@ it.each([
   ["an empty held result", ["NO_REPLY"], ""],
   ["a held result without a final message", [], ""],
 ])("keeps only the answer when narration ends in %s", (_name, finalMessage, heldResult) => {
-  const held = { type: "result", subtype: "success", aurotrone_interim_result: true };
+  const held = { type: "result", subtype: "success", max_interim_result: true };
   const message = (text: string, ...blocks: unknown[]) => [
     claudeMessageStart(),
     claudeTextDelta(text),

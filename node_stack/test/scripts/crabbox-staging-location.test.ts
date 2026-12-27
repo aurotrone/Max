@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllEnvs());
 const generation = stagingPrefix + "123e4567-e89b-42d3-a456-426614174000";
 
 function fixture(ignore = "") {
-  const root = temporary.make("aurotrone-staging-location-");
+  const root = temporary.make("max-staging-location-");
   const repository = join(root, "repository");
   const home = join(root, "home");
   mkdirSync(repository);
@@ -130,7 +130,7 @@ it("reevaluates registration when staging roots and ignore rules change", () => 
     [local, "", false],
   ] as const) {
     writeFileSync(join(f.repository, ".gitignore"), ignore);
-    vi.stubEnv("AUROTRONE_CRABBOX_SYNC_TMPDIR", syncRoot);
+    vi.stubEnv("MAX_CRABBOX_SYNC_TMPDIR", syncRoot);
     const capsule = f.prepare(syncRoot);
     try {
       expect(capsule.staging.recorded).toBe(recorded);

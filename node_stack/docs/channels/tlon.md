@@ -5,20 +5,20 @@ read_when:
 title: "Tlon"
 ---
 
-Tlon is a decentralized messenger built on Urbit. Aurotrone connects to your Urbit ship and
+Tlon is a decentralized messenger built on Urbit. Max connects to your Urbit ship and
 responds to DMs, group DMs, and group chat messages.
 
 <a id="bundled-plugin" />
 <a id="capabilities" />
 
-The plugin ships bundled with Aurotrone. It supports threads, rich text, images, and owner approvals.
+The plugin ships bundled with Max. It supports threads, rich text, images, and owner approvals.
 Reactions work only via the [bundled skill](#bundled-skill). Polls are not supported. On a custom
-install that excludes the plugin, run `aurotrone plugins install @aurotrone/tlon`.
+install that excludes the plugin, run `max plugins install @max/tlon`.
 
 ## Setup
 
 ```bash
-aurotrone channels add --channel tlon --ship ~sampel-palnet --url https://your-ship-host --code lidlut-tabwed-pillex-ridrup
+max channels add --channel tlon --ship ~sampel-palnet --url https://your-ship-host --code lidlut-tabwed-pillex-ridrup
 ```
 
 Or edit config directly:
@@ -40,11 +40,11 @@ Or edit config directly:
 Run `+code` in the ship's dojo to print the current login code. It rotates, so re-read it whenever
 authentication starts failing.
 
-Check `aurotrone channels status --probe`, then DM the bot or @ mention it in a group channel.
+Check `max channels status --probe`, then DM the bot or @ mention it in a group channel.
 
 ## Private/LAN ships
 
-Aurotrone blocks private and internal addresses by default. For a ship on localhost or a LAN, opt in.
+Max blocks private and internal addresses by default. For a ship on localhost or a LAN, opt in.
 Only do this for a ship URL you trust; it disables SSRF protection for that account's requests:
 
 ```json5
@@ -60,7 +60,7 @@ Only do this for a ship URL you trust; it disables SSRF protection for that acco
 }
 ```
 
-IPv6 literals need brackets, such as `http://[::1]:8080`. `aurotrone doctor --fix` migrates the
+IPv6 literals need brackets, such as `http://[::1]:8080`. `max doctor --fix` migrates the
 retired `channels.tlon.allowPrivateNetwork` key.
 
 ## Group channels
@@ -212,7 +212,7 @@ message is not processed and must be resent.
 
 ## Hot-reload via Urbit settings store
 
-On first run, Aurotrone copies these settings into the ship's `%settings` agent (desk `Aurotrone`,
+On first run, Max copies these settings into the ship's `%settings` agent (desk `Max`,
 bucket `tlon`), then reads them live from there: `clubPolicy`, `clubRules`, `channelRules`,
 `dmAllowlist`, `groupInviteAllowlist`, `groupChannels`, `defaultAuthorizedShips`,
 `autoDiscoverChannels`, `autoAcceptDmInvites`, `autoAcceptGroupInvites`, `ownerShip`, and

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, test } from "vitest";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import type { SessionsListResult } from "./session-utils.types.js";
@@ -91,7 +91,7 @@ test("active Codex sessions patch and list catalog-advertised Ultra", async () =
   });
 });
 
-test("switches a routed Claude model on Aurotrone without inheriting the direct model's CLI pin", async () => {
+test("switches a routed Claude model on Max without inheriting the direct model's CLI pin", async () => {
   await createSessionStoreDir();
   const provider = "aurorouter";
   const id = "anthropic/claude-opus-5-5";
@@ -111,7 +111,7 @@ test("switches a routed Claude model on Aurotrone without inheriting the direct 
     modelProvider: provider,
     model: id,
     thinkingLevel: "high",
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
   });
 });
 

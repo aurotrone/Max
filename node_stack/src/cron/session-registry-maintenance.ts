@@ -16,8 +16,8 @@ import {
 } from "../state/agent-database-admission.js";
 import { createRetainedAgentDatabaseMatcherFromSnapshot } from "../state/agent-deletion-discovery.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../state/agent-deletion-journal.read.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import { listClosingAgentDatabaseTargets } from "../state/aurotrone-agent-db-resources.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import { listClosingAgentDatabaseTargets } from "../state/max-agent-db-resources.js";
 import { loadCronJobsStoreWithConfigJobsReadOnly } from "./store/read-only.js";
 
 const log = createSubsystemLogger("cron/maintenance");
@@ -132,7 +132,7 @@ export async function runSessionRegistryMaintenance(params: {
       };
       assertCurrent();
       const registeredDatabases = (snapshot?.registeredAgentDatabases ?? []).filter(
-        (entry) => entry.schemaVersion >= AUROTRONE_AGENT_SCHEMA_VERSION,
+        (entry) => entry.schemaVersion >= MAX_AGENT_SCHEMA_VERSION,
       );
       const isRetained = createRetainedAgentDatabaseMatcherFromSnapshot(
         env,
@@ -208,7 +208,7 @@ export async function runSessionRegistryMaintenance(params: {
             retained === "held"
               ? "deletion journal reconstruction"
               : "deletion journal unavailable";
-          const warning = `Held agent ${target.agentId} database ${databasePath} (${reason}); skipped session retention. Run "${formatCliCommand("aurotrone doctor --fix", env)}" for explicit restoration guidance.`;
+          const warning = `Held agent ${target.agentId} database ${databasePath} (${reason}); skipped session retention. Run "${formatCliCommand("max doctor --fix", env)}" for explicit restoration guidance.`;
           log.warn(warning);
           stores.push({ ...target, skippedReason: "agent-store-held", warning });
           continue;

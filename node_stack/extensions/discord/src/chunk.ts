@@ -1,9 +1,9 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
-import { chunkByParagraph, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
-import { chunkTextForOutbound, findCodeRegions } from "aurotrone/plugin-sdk/text-chunking";
-import { createGraphemeChunkEndFinder } from "aurotrone/plugin-sdk/text-grapheme";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { resolveIntegerOption } from "max/plugin-sdk/number-runtime";
+import { chunkByParagraph, type ChunkMode } from "max/plugin-sdk/reply-chunking";
+import { chunkTextForOutbound, findCodeRegions } from "max/plugin-sdk/text-chunking";
+import { createGraphemeChunkEndFinder } from "max/plugin-sdk/text-grapheme";
 
 type ChunkDiscordTextOpts = {
   maxChars?: number;

@@ -4,8 +4,8 @@ import {
   type WorkboardCard,
   type WorkboardMetadata,
   type WorkboardVerification,
-} from "@aurotrone/workboard-contract";
-import { isRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { isRecord, readStringValue } from "max/plugin-sdk/string-coerce-runtime";
 import { definedFields } from "../record-fields.js";
 import { cardHasRunAttempt } from "./store-card-helpers.js";
 import { MAX_CARD_METADATA_BYTES } from "./store-constants.js";

@@ -1,7 +1,7 @@
 ---
 summary: "Windows Hub (recommended), Tauri download availability, native CLI and Gateway, WSL2, and troubleshooting"
 read_when:
-  - Installing Aurotrone on Windows
+  - Installing Max on Windows
   - Choosing between Windows Hub, the Tauri desktop app, native Windows, and WSL2
   - Setting up the Windows companion app or Windows node mode
 title: "Windows"
@@ -16,18 +16,18 @@ Use **Windows Hub** for a desktop app, the
 ## Recommended: Windows Hub
 
 Windows Hub is the native companion app for Windows 10 20H2+ and Windows 11. It
-installs without administrator privileges and is released separately from Aurotrone
-in [aurotrone/aurotrone-windows-node](https://github.com/aurotrone/aurotrone-windows-node).
+installs without administrator privileges and is released separately from Max
+in [max/Max-windows-node](https://github.com/max/Max-windows-node).
 Download the latest stable installer:
 
-- [AurotroneCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-x64.exe)
-- [AurotroneCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-arm64.exe)
+- [MaxCompanion-Setup-x64.exe](https://github.com/max/Max-windows-node/releases/latest/download/MaxCompanion-Setup-x64.exe)
+- [MaxCompanion-Setup-arm64.exe](https://github.com/max/Max-windows-node/releases/latest/download/MaxCompanion-Setup-arm64.exe)
 
 If a link 404s, open the newest stable release on the
-[Windows Hub releases page](https://github.com/aurotrone/aurotrone-windows-node/releases).
-Aurotrone releases also include a Windows Hub build, which can be older.
+[Windows Hub releases page](https://github.com/max/Max-windows-node/releases).
+Max releases also include a Windows Hub build, which can be older.
 
-Then launch **Aurotrone Companion** from the Start menu or system tray.
+Then launch **Max Companion** from the Start menu or system tray.
 
 ### What Windows Hub includes
 
@@ -43,7 +43,7 @@ Without a usable saved Gateway, setup offers three choices:
 | Choice                             | Choose it when                                                                                     | What setup does                                                                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Install a local native gateway** | Setup marks it **Recommended**. It is enabled only when Windows reports native support.            | Installs the Gateway from Microsoft Store with WinGet and runs it in an isolated session. The Store updates it. No WSL or virtualization. |
-| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Creates an app-owned `AurotroneGateway` WSL distro and installs the Gateway inside it. Your other distros are not changed.                 |
+| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Creates an app-owned `MaxGateway` WSL distro and installs the Gateway inside it. Your other distros are not changed.                 |
 | **Connect to an existing Gateway** | You already run a Gateway on this PC, in your own WSL distro, on another machine, or in the cloud. | Connects without installing a Gateway on this PC.                                                                                         |
 
 Windows Server does not support the native Gateway. Native setup uses its own
@@ -72,18 +72,18 @@ Opt in to the sensitive commands with `gateway.nodes.commands.allow`.
 Approve the device on the Gateway host:
 
 ```powershell
-aurotrone devices list
-aurotrone devices approve <deviceRequestId>
+max devices list
+max devices approve <deviceRequestId>
 ```
 
 Restart node mode if it paused for pairing. The node then makes a second request,
 with a different ID, for its commands. It has none until you approve them:
 
 ```powershell
-aurotrone nodes pending
-aurotrone nodes approve <nodeRequestId>
-aurotrone nodes status
-aurotrone nodes describe --node <idOrNameOrIp>
+max nodes pending
+max nodes approve <nodeRequestId>
+max nodes status
+max nodes describe --node <idOrNameOrIp>
 ```
 
 SSH-verified and bootstrap enrollment can approve the first commands
@@ -97,13 +97,13 @@ Claude Desktop, Claude Code, and Cursor, without a running Gateway. Enable it in
 Windows Hub Settings under the developer/advanced section, which then shows the
 endpoint and bearer token. It works with or without node mode.
 
-<a id="recommended-desktop-app-aurotrone" />
+<a id="recommended-desktop-app-max" />
 <a id="backup-tauri-desktop-app" />
 
 ## Tauri desktop app: Windows downloads paused
 
-**Regular Aurotrone releases do not currently include a Windows Tauri installer.**
-The `Aurotrone-<version>-x86_64.zip` asset is the Intel macOS app, not a Windows
+**Regular Max releases do not currently include a Windows Tauri installer.**
+The `Max-<version>-x86_64.zip` asset is the Intel macOS app, not a Windows
 download. Use Windows Hub, the PowerShell installer, or WSL2. The notes below
 apply only if you already have a Windows Tauri build.
 
@@ -120,18 +120,18 @@ may show an unknown-publisher warning for an unsigned installer.
   with the signed runtime, or connect to a remote Gateway. Installing Node.js does
   not help.
 - **Download or installation failed:** check your connection and proxy, then retry.
-- **Gateway will not start:** run `aurotrone gateway status --json`. The app's CLI is
-  `%USERPROFILE%\.aurotrone\bin\aurotrone.cmd`.
+- **Gateway will not start:** run `max gateway status --json`. The app's CLI is
+  `%USERPROFILE%\.max\bin\max.cmd`.
 - **Startup task denied:** see [Gateway Scheduled Task](#gateway-scheduled-task).
 
 ## Native Windows CLI and Gateway
 
 ```powershell
-iwr -useb https://aurotrone.ai/install.ps1 | iex
-aurotrone --version
-aurotrone doctor
-aurotrone gateway install
-aurotrone gateway status --json
+iwr -useb https://max.ai/install.ps1 | iex
+max --version
+max doctor
+max gateway install
+max gateway status --json
 ```
 
 If PowerShell reports that running scripts is disabled, see
@@ -140,8 +140,8 @@ If PowerShell reports that running scripts is disabled, see
 To use the CLI without a managed Gateway service:
 
 ```powershell
-aurotrone onboard --non-interactive --accept-risk --skip-health
-aurotrone gateway run
+max onboard --non-interactive --accept-risk --skip-health
+max gateway run
 ```
 
 - Local `read`, `write`, and `edit` tools accept Git Bash (`/f/...`), Cygwin
@@ -155,7 +155,7 @@ aurotrone gateway run
 
 ### Gateway Scheduled Task
 
-The managed Gateway runs as a Scheduled Task named `Aurotrone Gateway`. It can start
+The managed Gateway runs as a Scheduled Task named `Max Gateway`. It can start
 before login without a stored password, but then has no Windows network credentials
 or access to encrypted files. If you need those, set up a Password task yourself;
 reinstalling keeps its account and settings.
@@ -163,32 +163,32 @@ reinstalling keeps its account and settings.
 - **Boot start needs elevation.** Install from an elevated terminal as the intended
   service user. Otherwise the Gateway starts only after you log in. The installer
   reports which mode it selected. Node hosts always use per-user interactive tasks.
-- **Updating the task.** `aurotrone doctor --fix` moves recognized older tasks to
+- **Updating the task.** `max doctor --fix` moves recognized older tasks to
   unattended startup and backs them up first. Custom definitions are not changed.
   Without elevation, the command names the settings it could not apply.
-- **Stopping.** Use `schtasks /end /tn "Aurotrone Gateway"`, `Stop-ScheduledTask`, or
+- **Stopping.** Use `schtasks /end /tn "Max Gateway"`, `Stop-ScheduledTask`, or
   Task Scheduler's **End** action.
-- **Stale launcher or new port.** Run `aurotrone gateway install --force` from the
+- **Stale launcher or new port.** Run `max gateway install --force` from the
   current installation, with `--port 28790` to change the port. Backups
   (`.task.xml.bak` and `.bak`) stay beside the task script.
 - **Editing `gateway.cmd`.** Keep a single Gateway command with literal values on the
   launch line; warnings name a rejected line by number. Quote the whole target when
   you redirect output, for example
-  `>> "%USERPROFILE%\.aurotrone\logs\gateway-stdout.log" 2>&1`.
+  `>> "%USERPROFILE%\.max\logs\gateway-stdout.log" 2>&1`.
 - **Custom actions.** Automatic updates leave custom task actions unchanged.
 
-`aurotrone gateway status --deep` and `aurotrone doctor --deep` also list other
+`max gateway status --deep` and `max doctor --deep` also list other
 profiles' startup items and tasks, including Node hosts. Check what each one is for
 before you remove it. Before rebuilding a local build, stop any Gateway that runs
 from its `dist`.
 
 An access-denied or timeout result does not mean the task is missing; restore Task
 Scheduler permissions and retry. If an update cannot inspect the task, it skips the
-automatic restart: check `aurotrone gateway status --deep`, then restart the Gateway
+automatic restart: check `max gateway status --deep`, then restart the Gateway
 yourself.
 
 If antivirus software interrupts a Gateway start, include its detection name and
-`aurotrone gateway status --json` output in your report.
+`max gateway status --json` output in your report.
 
 ### Updating from 2026.9.4
 
@@ -227,11 +227,11 @@ systemd=true
 EOF
 ```
 
-Restart WSL from PowerShell with `wsl --shutdown`. Then install Aurotrone inside WSL:
+Restart WSL from PowerShell with `wsl --shutdown`. Then install Max inside WSL:
 
 ```bash
-curl -fsSL https://aurotrone.ai/install.sh | bash
-aurotrone gateway status
+curl -fsSL https://max.ai/install.sh | bash
+max gateway status
 ```
 
 ## Gateway auto-start before Windows login
@@ -241,7 +241,7 @@ Inside WSL:
 ```bash
 sudo apt-get install -y dbus-x11
 sudo loginctl enable-linger "$(whoami)"
-aurotrone gateway install
+max gateway install
 ```
 
 In PowerShell as Administrator, replacing `Ubuntu` with your distro name from
@@ -263,8 +263,8 @@ schtasks /create /tn "WSL Boot" /tr "wsl.exe -d Ubuntu --exec dbus-launch true" 
 After reboot, verify from WSL:
 
 ```bash
-systemctl --user is-enabled aurotrone-gateway.service
-systemctl --user status aurotrone-gateway.service --no-pager
+systemctl --user is-enabled max-gateway.service
+systemctl --user status max-gateway.service --no-pager
 ```
 
 ## Expose WSL services over LAN
@@ -296,43 +296,43 @@ Gateway URL, not `127.0.0.1`.
 
 <a id="powershell-execution-policy" />
 
-### PowerShell refuses to run `aurotrone.ps1`
+### PowerShell refuses to run `max.ps1`
 
-A Restricted execution policy blocks npm's `aurotrone.ps1`. Leave the policy
-unchanged and run `aurotrone.cmd` from the same directory. For the default npm
+A Restricted execution policy blocks npm's `max.ps1`. Leave the policy
+unchanged and run `max.cmd` from the same directory. For the default npm
 prefix:
 
 ```powershell
-& "$env:APPDATA\npm\aurotrone.cmd" --version
-& "$env:APPDATA\npm\aurotrone.cmd" doctor --generate-gateway-token
+& "$env:APPDATA\npm\max.cmd" --version
+& "$env:APPDATA\npm\max.cmd" doctor --generate-gateway-token
 ```
 
-If the error names a different `aurotrone.ps1` path, use the one beside it:
+If the error names a different `max.ps1` path, use the one beside it:
 
 ```powershell
-$shim = (Get-Command aurotrone.ps1).Source
-& (Join-Path (Split-Path $shim) "aurotrone.cmd") doctor --generate-gateway-token
+$shim = (Get-Command max.ps1).Source
+& (Join-Path (Split-Path $shim) "max.cmd") doctor --generate-gateway-token
 ```
 
 A new token disconnects clients that still use the previous secret.
 
 ### The Gateway Scheduled Task is disabled
 
-Run `aurotrone gateway start` or `aurotrone doctor --fix` with the installation's
-profile and state/config overrides. A task that Aurotrone cannot verify as its own is
+Run `max gateway start` or `max doctor --fix` with the installation's
+profile and state/config overrides. A task that Max cannot verify as its own is
 left unchanged.
 
 ### The Scheduled Task stops before the Gateway is ready
 
-Run `aurotrone gateway status --json`, then check the [Gateway log](/gateway/logging)
+Run `max gateway status --json`, then check the [Gateway log](/gateway/logging)
 for `gateway/task-supervisor` entries, which record the exit code and error output.
 Task Scheduler does not restart a Gateway that exits with an error, such as an
-occupied port. Fix the cause, then run `aurotrone gateway start`.
+occupied port. Fix the cause, then run `max gateway start`.
 
 ### The tray icon does not appear
 
-Check Task Manager for `Aurotrone.Tray.WinUI.exe`. If it is running, open the hidden
-tray-icons area and pin it. If not, launch **Aurotrone Companion** from the Start
+Check Task Manager for `Max.Tray.WinUI.exe`. If it is running, open the hidden
+tray-icons area and pin it. If not, launch **Max Companion** from the Start
 menu.
 
 ### Local setup fails
@@ -340,7 +340,7 @@ menu.
 Open the setup log from Windows Hub or run:
 
 ```powershell
-notepad "$env:LOCALAPPDATA\AurotroneTray\Logs\Setup\easy-setup-latest.txt"
+notepad "$env:LOCALAPPDATA\MaxTray\Logs\Setup\easy-setup-latest.txt"
 ```
 
 - **WSL:** check for disabled WSL, blocked virtualization, old app-owned WSL state,
@@ -351,7 +351,7 @@ notepad "$env:LOCALAPPDATA\AurotroneTray\Logs\Setup\easy-setup-latest.txt"
 
 ### The app says pairing is required
 
-Run `aurotrone devices list` and `aurotrone devices approve <requestId>` on the
+Run `max devices list` and `max devices approve <requestId>` on the
 Gateway, then reconnect from the Connections tab. Node mode needs a
 [second approval](#windows-node-mode).
 

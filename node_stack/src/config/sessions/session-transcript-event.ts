@@ -1,6 +1,6 @@
 import { isMainThread } from "node:worker_threads";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import type {
   SessionTranscriptAccessScope,
   SessionTranscriptWriteScope,
@@ -92,7 +92,7 @@ export async function appendPreparedTranscriptEvent(
     return appendTranscriptEvent(fenced, JSON.parse(eventJson), {
       beforeCommitInTransaction() {
         assertCurrent();
-        assertLockedTranscriptWriteAllowed(openAurotroneAgentDatabase(database), scope, fenced);
+        assertLockedTranscriptWriteAllowed(openMaxAgentDatabase(database), scope, fenced);
       },
     });
   }

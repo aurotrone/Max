@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { useSqliteWorkerFault } from "../../../test/helpers/sqlite-worker-fault.js";
@@ -15,7 +15,7 @@ import {
 import * as pendingInputs from "../../config/sessions/session-accessor.pending-inputs.js";
 import { readSessionQueuedInputPage } from "../../config/sessions/session-pending-input-history.js";
 import { useTempSessionsFixture } from "../../config/sessions/test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureGatewayRootWorkReleaseObserver } from "../../process/gateway-work-admission.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
@@ -25,9 +25,9 @@ import {
   type UserTurnTranscriptRecorder,
 } from "../../sessions/user-turn-transcript.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneAgentDatabasesAsync,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesForTest,
+  closeMaxAgentDatabasesAsync,
+} from "../../state/max-agent-db.js";
 import { executeAgentTurn } from "./agent-runner-execution.js";
 import { runMemoryFlushIfNeeded } from "./agent-runner-memory.js";
 import { executeFollowupTurn } from "./followup-turn-execution.js";
@@ -59,8 +59,8 @@ const fault = useSqliteWorkerFault([
 ]);
 
 describe("followup queue durable input consumption", () => {
-  const fixture = useTempSessionsFixture("aurotrone-queue-pending-");
-  let config: AurotroneConfig;
+  const fixture = useTempSessionsFixture("max-queue-pending-");
+  let config: MaxConfig;
   let caseSequence = 0;
   let sessionKey = "";
   const sessionId = "queue-pending-session";
@@ -81,8 +81,8 @@ describe("followup queue durable input consumption", () => {
     for (const recorder of recorders.splice(0)) {
       recorder.finishPendingInput?.("interrupted", "failed");
     }
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     clearRuntimeConfigSnapshot();
   });
 

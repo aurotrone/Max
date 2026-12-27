@@ -1,8 +1,8 @@
 import { withWorkspaceStatePublication } from "../agents/workspace-state-publication.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { withAurotroneStateLeasesWorkerAdmission } from "../state/aurotrone-state-lease-worker-owner.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import { withMaxStateLeasesWorkerAdmission } from "../state/max-state-lease-worker-owner.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { TemplateAddStateWorkerOperations } from "./add-state-worker-contract.js";
 import type { TemplateMutationStateOptions } from "./state-mutation-options.js";
 
@@ -17,15 +17,15 @@ export async function executeTemplateMutationStateCommand<
   if (options.database) {
     throw new Error("Worker-mode Template lifecycle cannot use a caller-owned database handle.");
   }
-  const context = options.leaseSet?.context ?? captureAurotroneStateWorkerContext(options);
+  const context = options.leaseSet?.context ?? captureMaxStateWorkerContext(options);
   const assertCurrent = options.assertCurrent;
   await options.prepareEffect?.();
   if (options.leaseSet) {
-    return withAurotroneStateLeasesWorkerAdmission(
+    return withMaxStateLeasesWorkerAdmission(
       options.leaseSet.leases,
       context,
       (admission) =>
-        runAurotroneStateWorkerOperation(
+        runMaxStateWorkerOperation(
           context,
           (scope) =>
             scope.execute({
@@ -40,7 +40,7 @@ export async function executeTemplateMutationStateCommand<
       { assertCurrent: () => assertCurrent?.() },
     );
   }
-  return runAurotroneStateWorkerOperation(context, (scope) => scope.execute(command), {
+  return runMaxStateWorkerOperation(context, (scope) => scope.execute(command), {
     assertCurrent,
     createAdmission: withWorkspaceStatePublication(context, () => ({
       nativeLocations: [context.admission.databasePath],

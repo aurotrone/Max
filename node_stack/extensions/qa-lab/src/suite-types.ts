@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import type {
   QaEvidenceOccurrence,
   QaEvidenceRttMeasurement,
@@ -72,8 +72,8 @@ export type QaSuiteRunParams = {
   evidenceContinuation?: QaEvidenceSummaryV3Json;
   onEvidence?: (summary: QaEvidenceSummaryV3Json) => void;
   repoRoot?: string;
-  sutAurotroneCommand?: QaGatewayChildCommand;
-  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
+  sutMaxCommand?: QaGatewayChildCommand;
+  mutateConfig?: (cfg: MaxConfig) => MaxConfig;
   outputDir?: string;
   providerMode?: QaProviderMode;
   transportId?: QaTransportId;

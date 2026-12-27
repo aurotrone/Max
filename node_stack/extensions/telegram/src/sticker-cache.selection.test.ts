@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { describeStickerImage } from "./sticker-cache.js";
 
@@ -28,7 +28,7 @@ afterEach(() => {
   }
 });
 
-type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
 
 function createFixture(defaults: AgentDefaults) {
   const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "sticker-image-selection-"));
@@ -41,9 +41,9 @@ function createFixture(defaults: AgentDefaults) {
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 8192,
     maxTokens: 1024,
-    agentRuntime: { id: "aurotrone" },
+    agentRuntime: { id: "max" },
   });
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { allow: ["openai"] },
     agents: { ownership: "explicit", defaults, entries: { main: {} } },
     models: {

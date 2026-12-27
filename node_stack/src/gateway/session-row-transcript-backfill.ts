@@ -1,18 +1,18 @@
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import {
   resolveSqliteTranscriptReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getGatewayRestartDrainSignal,
   getGatewayShutdownCleanupSignal,
 } from "../process/gateway-work-admission.js";
-import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { isIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
 import { readSessionFallbackModel } from "../status/session-fallback-model.js";
 import type { SessionRowTranscriptReadParams } from "./session-row-transcript-backfill.types.js";
 import type {
@@ -25,7 +25,7 @@ type BackfillParams = SessionRowTranscriptReadParams & {
     InternalSessionEntry,
     "sessionId" | "updatedAt" | "status" | "lastRunId" | "fallbackNotice"
   >;
-  model?: { selectedProvider: string; selectedModel: string; config?: AurotroneConfig };
+  model?: { selectedProvider: string; selectedModel: string; config?: MaxConfig };
 };
 
 export function presentSessionRowTranscriptFields(
@@ -77,10 +77,10 @@ export async function backfillSessionRowTranscriptFields(params: BackfillParams)
       agentId: params.storeAgentId ?? params.agentId,
     }),
   );
-  if (options.path && isIncognitoAurotroneAgentSqlitePath(options.path, options)) {
+  if (options.path && isIncognitoMaxAgentSqlitePath(options.path, options)) {
     return undefined;
   }
-  const captured = captureAurotroneAgentDatabaseExecutionAsync(options).then(
+  const captured = captureMaxAgentDatabaseExecutionAsync(options).then(
     (execution) => ok(execution),
     (error: unknown) => err<never, unknown>(error),
   );
@@ -89,7 +89,7 @@ export async function backfillSessionRowTranscriptFields(params: BackfillParams)
     "Session row backfill retired",
   );
   try {
-    const fields = await runAurotroneAgentWorkerWrite(
+    const fields = await runMaxAgentWorkerWrite(
       options,
       async () => {
         const acquired = await captured;

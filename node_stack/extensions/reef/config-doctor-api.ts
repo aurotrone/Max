@@ -1,7 +1,7 @@
-import type { ChannelDoctorLegacyConfigRule } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { defineStrayPluginEntryConfigMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { ChannelDoctorLegacyConfigRule } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { defineStrayPluginEntryConfigMigration } from "max/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { ReefChannelConfigSchema } from "./src/config-schema.js";
 
 function hasRetiredReefPolicyConfig(value: unknown): boolean {
@@ -18,14 +18,14 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
   {
     path: ["channels", "reef"],
     message:
-      'channels.reef dmPolicy/allowFrom are legacy; run "aurotrone doctor --fix" to remove them. Peer trust is SQLite-backed.',
+      'channels.reef dmPolicy/allowFrom are legacy; run "max doctor --fix" to remove them. Peer trust is SQLite-backed.',
     match: hasRetiredReefPolicyConfig,
   },
   reefStrayEntryConfigMigration.legacyConfigRule,
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   const reef = cfg.channels?.reef;

@@ -1,4 +1,4 @@
-import type { GhosttyTerminalController } from "@aurotrone/libterminal/browser";
+import type { GhosttyTerminalController } from "@max/libterminal/browser";
 import { disposeTerminalController } from "./terminal-controller-lifecycle.ts";
 import {
   forceTerminalRender,

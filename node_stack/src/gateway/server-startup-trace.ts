@@ -3,7 +3,7 @@ import {
   consumeGatewayBootstrapSteps,
   formatGatewayStartupMemoryUsage,
 } from "../cli/startup-trace.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   emitDiagnosticsTimelineEvent,
   isDiagnosticsTimelineEnabled,
@@ -99,8 +99,8 @@ export function createGatewayStartupTrace(
   updateCanary = false,
 ) {
   const progressEnabled = updateCanary && supportsUpdateCanaryProgress(process.argv);
-  const logEnabled = isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_STARTUP_TRACE);
-  let timelineConfig: AurotroneConfig | undefined;
+  const logEnabled = isTruthyEnvValue(process.env.MAX_GATEWAY_STARTUP_TRACE);
+  let timelineConfig: MaxConfig | undefined;
   let eventLoopDelay: ReturnType<typeof monitorEventLoopDelay> | undefined;
   let closed = false;
   const timelineOptions = () => ({
@@ -109,7 +109,7 @@ export function createGatewayStartupTrace(
   });
   const eventLoopTimelineEnabled = () =>
     isDiagnosticsTimelineEnabled(timelineOptions()) &&
-    isTruthyEnvValue(process.env.AUROTRONE_DIAGNOSTICS_EVENT_LOOP);
+    isTruthyEnvValue(process.env.MAX_DIAGNOSTICS_EVENT_LOOP);
   const ensureEventLoopDelay = () => {
     if (closed || eventLoopDelay || (!logEnabled && !eventLoopTimelineEnabled())) {
       return;
@@ -216,7 +216,7 @@ export function createGatewayStartupTrace(
         run,
       );
     },
-    setConfig(config: AurotroneConfig) {
+    setConfig(config: MaxConfig) {
       timelineConfig = config;
       ensureEventLoopDelay();
     },

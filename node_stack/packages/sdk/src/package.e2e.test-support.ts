@@ -129,10 +129,10 @@ async function collectWorkspacePackages(repoRoot: string): Promise<WorkspacePack
   const visitedNames = new Set<string>();
 
   async function visit(expectedName: string): Promise<PackageManifest> {
-    if (!expectedName.startsWith("@aurotrone/")) {
+    if (!expectedName.startsWith("@max/")) {
       throw new Error(`unsupported workspace package name: ${expectedName}`);
     }
-    const packageRoot = path.join(repoRoot, "packages", expectedName.slice("@aurotrone/".length));
+    const packageRoot = path.join(repoRoot, "packages", expectedName.slice("@max/".length));
     const manifest: PackageManifest = JSON.parse(
       await fs.readFile(path.join(packageRoot, "package.json"), "utf8"),
     );
@@ -157,7 +157,7 @@ async function collectWorkspacePackages(repoRoot: string): Promise<WorkspacePack
     return manifest;
   }
 
-  await visit("@aurotrone/sdk");
+  await visit("@max/sdk");
   return packages;
 }
 
@@ -192,16 +192,16 @@ async function packPackage(
 }
 
 export async function installPackedSdkConsumer(packages: PackedPackage[], root: string) {
-  const sdkTarball = packages.find((pkg) => pkg.manifest.name === "@aurotrone/sdk")?.tarball;
+  const sdkTarball = packages.find((pkg) => pkg.manifest.name === "@max/sdk")?.tarball;
   if (!sdkTarball) {
-    throw new Error("packed @aurotrone/sdk tarball was not created");
+    throw new Error("packed @max/sdk tarball was not created");
   }
   await writeJson(root, "package.json", {
     private: true,
     type: "module",
     overrides: Object.fromEntries(
       packages
-        .filter(({ manifest }) => manifest.name !== "@aurotrone/sdk")
+        .filter(({ manifest }) => manifest.name !== "@max/sdk")
         .map(({ manifest, tarball }) => [
           `${manifest.name}@${manifest.version}`,
           `file:${tarball}`,
@@ -218,7 +218,7 @@ export async function installPackedSdkConsumer(packages: PackedPackage[], root: 
 export async function createPackedSdkConsumer() {
   const repoRoot = process.cwd();
   const packages = await collectWorkspacePackages(repoRoot);
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sdk-consumer-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-sdk-consumer-"));
   try {
     const packedPackages: PackedPackage[] = [];
     const buildLockTarget = path.join(repoRoot, ".artifacts", "sdk-package-e2e-build");

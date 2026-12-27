@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { safeRealpathSync } from "../../infra/boundary-path.js";
 import { expandHomePrefix, resolveRequiredHomeDir } from "../../infra/home-dir.js";
 import {
@@ -11,8 +11,8 @@ import {
 } from "../../routing/session-key.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
+  resolveIncognitoMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
 import { resolveStateDir } from "../state-dir.js";
 import { isCompactionCheckpointTranscriptFileName } from "./artifacts.js";
 import { MULTI_STORE_PATH_SENTINEL } from "./session-sqlite-target-paths.js";
@@ -39,7 +39,7 @@ export function resolveExplicitSessionStorePathForScope(
     return explicit.path;
   }
   if (isIncognitoSessionKey(scope.sessionKey)) {
-    return resolveIncognitoAurotroneAgentSqlitePath({
+    return resolveIncognitoMaxAgentSqlitePath({
       agentId: resolveAgentIdFromSessionKey(scope.sessionKey),
       env: scope.env,
     });

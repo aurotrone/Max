@@ -58,7 +58,7 @@ vi.mock("./session-transcript-readers.js", async (importOriginal) => ({
   readSessionMessagesAsync: readSessionMessagesMock,
   readSessionMessagesMatchingIdAsync: async (scope: unknown, messageId: string) =>
     (await readSessionMessagesMock(scope)).filter(
-      (message: { __aurotrone?: { id?: string } }) => message["__aurotrone"]?.id === messageId,
+      (message: { __max?: { id?: string } }) => message["__max"]?.id === messageId,
     ),
   readSessionMessagesWithSourceAsync: async (...args: unknown[]) => ({
     messages: await readSessionMessagesMock(...args),
@@ -89,7 +89,7 @@ export async function prepareManagedSessionStore(stateDir: string): Promise<void
 }
 
 export function assistantMessage(content: unknown) {
-  return { role: "assistant", content, __aurotrone: { id: "msg-1" } };
+  return { role: "assistant", content, __max: { id: "msg-1" } };
 }
 
 export function mockSessionEntry(

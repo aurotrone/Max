@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { OperationalRunInstanceRef } from "./admitted-run-context.js";
 
@@ -14,7 +14,7 @@ export type AcceptedSessionSpawn = {
 };
 
 const acceptedSpawnsByRun = resolveGlobalSingleton(
-  Symbol.for("aurotrone.acceptedSessionSpawnsByRun"),
+  Symbol.for("max.acceptedSessionSpawnsByRun"),
   () => new WeakMap<OperationalRunInstanceRef, Map<string, AcceptedSessionSpawn>>(),
 );
 

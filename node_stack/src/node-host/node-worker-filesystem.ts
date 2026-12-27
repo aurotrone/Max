@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { prepareFilesystemRestrictedLaunch } from "@aurotrone/proc-safe/filesystem-launch";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { prepareFilesystemRestrictedLaunch } from "@max/proc-safe/filesystem-launch";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { removeTemporaryArtifacts } from "../infra/temp-artifact-cleanup.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import {
   nodeWorkerManagedWorkspacePath,
   type NodeWorkerWorkspaceLaunchReference,
@@ -32,7 +32,7 @@ export async function prepareNodeWorkerFilesystem(params: {
   }
   const workspace = fs.realpathSync.native(params.workspaceDir);
   const hostHome = fs.realpathSync.native(capturedHome);
-  const packageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const packageRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   if (!packageRoot) {
     throw new Error("Cannot locate the node runtime for filesystem isolation");
   }
@@ -136,7 +136,7 @@ export async function prepareNodeWorkerFilesystem(params: {
       : protectRuntimePath(root),
   );
   protectRuntimePath(capturedHome);
-  const temporaryParent = protectRuntimePath(resolvePreferredAurotroneTmpDir({ purpose: "worker" }));
+  const temporaryParent = protectRuntimePath(resolvePreferredMaxTmpDir({ purpose: "worker" }));
   const assertWritableRoot = (
     kind: "workspace" | "model HOME" | "scratch" | "command output",
     directory: string,
@@ -193,7 +193,7 @@ export async function prepareNodeWorkerFilesystem(params: {
         TMPDIR: temporaryRoot,
         TMP: temporaryRoot,
         TEMP: temporaryRoot,
-        AUROTRONE_INTERNAL_WORKER_TMPDIR: temporaryRoot,
+        MAX_INTERNAL_WORKER_TMPDIR: temporaryRoot,
         NODE_COMPILE_CACHE: path.join(temporaryRoot, "node-compile-cache"),
       },
     });

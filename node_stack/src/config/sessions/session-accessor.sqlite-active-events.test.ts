@@ -8,15 +8,15 @@ import { openNodeSqliteDatabase, requireNodeSqlite } from "../../infra/node-sqli
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync as inTransaction } from "../../infra/sqlite-transaction.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../../state/max-state-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -95,7 +95,7 @@ describe("SQLite active transcript event projection", () => {
     ).get(scope.sessionId);
 
   const agentOptions = () => ({ agentId: scope.agentId, env: scope.env });
-  const openDatabase = () => openAurotroneAgentDatabase(agentOptions());
+  const openDatabase = () => openMaxAgentDatabase(agentOptions());
   const reconcile = () => waitForSessionTranscriptIndexReconcile(agentOptions());
   const persistMessages = (
     messages: Parameters<typeof persistSessionTranscriptTurn>[1]["messages"],
@@ -119,10 +119,10 @@ describe("SQLite active transcript event projection", () => {
     reset(id, parent, "2026-09-14T00:00:00.000Z", kept);
 
   beforeEach(() => {
-    const stateDir = tempDirs.make("aurotrone-active-transcript-");
+    const stateDir = tempDirs.make("max-active-transcript-");
     scope = {
       agentId: "main",
-      env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+      env: { ...process.env, MAX_STATE_DIR: stateDir },
       sessionId: "active-transcript-test",
       sessionKey: "agent:main:active-transcript-test",
     };
@@ -130,10 +130,10 @@ describe("SQLite active transcript event projection", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
   });
 
@@ -331,7 +331,7 @@ describe("SQLite active transcript event projection", () => {
         role: "user",
         content: "x".repeat(100_000),
         idempotencyKey: "source:user",
-        __aurotrone: { runId: "source" },
+        __max: { runId: "source" },
         provenance,
       }),
       makeMessage("tool-output", "source", "assistant", "y".repeat(100_000)),
@@ -341,7 +341,7 @@ describe("SQLite active transcript event projection", () => {
         idempotencyKey: "later:user",
       }),
     ]);
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => clearHistoryNavigation(database, scope.sessionId),
       { agentId: scope.agentId, env: scope.env },
     );
@@ -351,7 +351,7 @@ describe("SQLite active transcript event projection", () => {
       message: {
         role: "user",
         idempotencyKey: "source:user",
-        __aurotrone: { runId: "source" },
+        __max: { runId: "source" },
         provenance,
       },
     });
@@ -374,7 +374,7 @@ describe("SQLite active transcript event projection", () => {
       message: {
         role: "user",
         idempotencyKey: "source:user",
-        __aurotrone: { runId: "source" },
+        __max: { runId: "source" },
         provenance,
       },
     });
@@ -459,7 +459,7 @@ describe("SQLite active transcript event projection", () => {
       firstKeptEntryId: parentId,
       tokensBefore: 10,
     });
-    runAurotroneAgentWriteTransaction((db) => {
+    runMaxAgentWriteTransaction((db) => {
       appendTranscriptEventsInTransaction(db, scope, [
         {
           type: "message",
@@ -685,7 +685,7 @@ describe("SQLite active transcript event projection", () => {
       "UPDATE transcript_events SET event_json = '{' WHERE session_id = ? AND seq = 1",
     ).run(scope.sessionId);
 
-    runAurotroneAgentWriteTransaction((writeDatabase) => {
+    runMaxAgentWriteTransaction((writeDatabase) => {
       expect(
         appendTranscriptEventsInTransaction(writeDatabase, scope, [
           { type: "leaf", id: "batch-leaf", parentId: "root", targetId: "root" },

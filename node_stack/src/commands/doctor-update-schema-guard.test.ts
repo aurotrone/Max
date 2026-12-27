@@ -2,8 +2,8 @@ import fs from "node:fs";
 import fsAsync from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { replaceFileAtomicSync } from "@max/fs-safe/atomic";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createManagedHandoffTestBinding } from "../../test/helpers/managed-handoff-isolation.js";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
@@ -14,7 +14,7 @@ import { buildBackupArchivePath } from "../infra/backup-archive-path-policy.js";
 import * as backupCreate from "../infra/backup-create.js";
 import { withGatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import * as packageRoot from "../infra/aurotrone-root.js";
+import * as packageRoot from "../infra/max-root.js";
 import { revokeSqliteDatabaseAdmissions } from "../infra/sqlite-database-admission.js";
 import * as sqliteSnapshot from "../infra/sqlite-snapshot-source.js";
 import { resolveUpdateCaptureRoot } from "../infra/update-capture-paths.js";
@@ -22,33 +22,33 @@ import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js"
 import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
-import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
-import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
-import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
+import { migrateMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
+import { persistAgentSchemaMetadata } from "../state/max-agent-db-metadata-write.js";
+import { unregisterMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "../state/aurotrone-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
+  closeMaxAgentDatabasesAsync,
+  MAX_AGENT_SCHEMA_VERSION,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/max-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "../state/max-agent-schema-v21.test-support.js";
+import { MAX_AGENT_SCHEMA_V24_SQL } from "../state/max-agent-schema-v24.test-support.js";
 import {
-  createAurotroneDatabaseMaintenanceScope,
-  getAurotroneDatabaseMaintenanceScope,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
+  createMaxDatabaseMaintenanceScope,
+  getMaxDatabaseMaintenanceScope,
+} from "../state/max-state-db-async-lifecycle.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../state/max-state-schema.test-support.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { VERSION } from "../version.js";
 import { backupRestoreCommand } from "./backup-restore.js";
 import * as backupVerify from "./backup-verify.js";
@@ -72,17 +72,17 @@ beforeEach(() => {
   )) {
     vi.stubEnv(key, value);
   }
-  vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", undefined);
-  vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_CONVERGENCE", undefined);
+  vi.stubEnv("MAX_UPDATE_POST_CORE", undefined);
+  vi.stubEnv("MAX_UPDATE_POST_CORE_CONVERGENCE", undefined);
 });
 afterEach(restoreMocksAndEnvs);
 
 type AgentFixture = Awaited<ReturnType<typeof legacyAgentFixture>>;
 function withLegacyAgent(
   postCore: boolean,
-  run: (fixture: AgentFixture, state: AurotroneTestState) => Promise<void>,
+  run: (fixture: AgentFixture, state: MaxTestState) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) =>
+  return withMaxTestState({ scenario: "minimal" }, async (state) =>
     run(await legacyAgentFixture(postCore), state),
   );
 }
@@ -103,7 +103,7 @@ function repairOptions(f: AgentFixture, assertCurrent = () => {}) {
 
 function migrateAgent(pathname: string, env: NodeJS.ProcessEnv) {
   return withAgentDatabaseMaintenanceLease({ env }, (lease) =>
-    migrateAurotroneAgentDatabaseForMaintenance({ agentId: "main", pathname }, lease),
+    migrateMaxAgentDatabaseForMaintenance({ agentId: "main", pathname }, lease),
   );
 }
 
@@ -116,7 +116,7 @@ function stubRehearsalEnv(stateDir: string) {
   for (const [key, value] of Object.entries(buildUpdateRehearsalPathEnv(stateDir))) {
     vi.stubEnv(key, value);
   }
-  vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", undefined);
+  vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", undefined);
 }
 
 async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
@@ -130,9 +130,9 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
   handoff.assertPath();
   const root = path.join(resolveStateDir(), "npm", "candidate");
   fs.mkdirSync(root, { recursive: true });
-  writeFixtureJsonSync(path.join(root, "package.json"), { name: "aurotrone", version: VERSION });
-  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
-  const agent = openAurotroneAgentDatabase({ agentId: "main" });
+  writeFixtureJsonSync(path.join(root, "package.json"), { name: "max", version: VERSION });
+  vi.spyOn(packageRoot, "resolveMaxPackageRoot").mockResolvedValue(root);
+  const agent = openMaxAgentDatabase({ agentId: "main" });
   const pathname = agent.path;
   const run = createUpdateRun({
     trigger: "cli",
@@ -140,13 +140,13 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
     ...(version === VERSION ? { origin: { driver: readUpdateRunDriver() } } : {}),
   });
   recordUpdateRunStep(run.runId, {
-    step: "aurotrone doctor",
+    step: "max doctor",
     status: postCore ? "completed" : "in_progress",
   });
   if (postCore) {
     recordUpdateRunStep(run.runId, { step: "post-update verification", status: "in_progress" });
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   await closeStateDatabaseForTest();
   withDatabase(pathname, false, (db) => {
     restoreEmptyV21StorageForHistoricalFixture(db);
@@ -171,7 +171,7 @@ async function legacyAgentFixture(postCore: boolean, version = "2026.9.2") {
 
 it("rehearses shared-only schema changes before the shipped package rollback is discarded", async () => {
   await withLegacyAgent(false, async (f) => {
-    const pathname = resolveAurotroneStateSqlitePath();
+    const pathname = resolveMaxStateSqlitePath();
     withDatabase(pathname, false, (database) => {
       database.exec(`PRAGMA user_version = 15;
         DELETE FROM config_machine_state WHERE state_key = 'state.schema.contentVersion';`);
@@ -191,18 +191,18 @@ it("rehearses shared-only schema changes before the shipped package rollback is 
 it.each(["ordinary", "flag-only", "candidate", "rehearsal"])(
   "protects older service state while admitting authorized %s Doctor migration",
   async (mode) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const f = await legacyAgentFixture(true, VERSION);
-      const { db, path: pathname } = openAurotroneStateDatabase();
+      const { db, path: pathname } = openMaxStateDatabase();
       if (mode !== "ordinary") {
-        db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
-          UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
+        db.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION - 1};
+          UPDATE schema_meta SET schema_version = ${MAX_STATE_SCHEMA_VERSION - 1};
           DELETE FROM config_machine_state WHERE state_key = 'state.schema.contentVersion';`);
         revokeSqliteDatabaseAdmissions(requireNativeSqliteDatabase(db));
       }
       await closeStateDatabaseForTest();
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", mode === "candidate" ? f.runId : undefined);
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", mode === "ordinary" ? undefined : "1");
+      vi.stubEnv("MAX_UPDATE_RUN_ID", mode === "candidate" ? f.runId : undefined);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", mode === "ordinary" ? undefined : "1");
       if (mode === "rehearsal") {
         stubRehearsalEnv(fs.realpathSync(resolveStateDir()));
       }
@@ -215,7 +215,7 @@ it.each(["ordinary", "flag-only", "candidate", "rehearsal"])(
       };
       const doctor = withGatewayServiceInstallation({ installation }, async () => {
         await preflightUpdateDoctorCli({});
-        await withStateMigrationBackupForTest({}, () => openAurotroneStateDatabase());
+        await withStateMigrationBackupForTest({}, () => openMaxStateDatabase());
       });
       if (mode === "ordinary" || mode === "flag-only") {
         await expect(doctor).rejects.toThrow(/Gateway service runs 2026\.10\.3/u);
@@ -225,7 +225,7 @@ it.each(["ordinary", "flag-only", "candidate", "rehearsal"])(
         await doctor;
         withDatabase(pathname, true, (migrated) =>
           expect(migrated.prepare("PRAGMA user_version").get()).toEqual({
-            user_version: AUROTRONE_STATE_SCHEMA_VERSION,
+            user_version: MAX_STATE_SCHEMA_VERSION,
           }),
         );
       }
@@ -304,7 +304,7 @@ it("stops pre-migration backup production when Doctor accepts SIGINT", async () 
         expect(onVerifiedBackup).not.toHaveBeenCalled();
       });
       expect(fs.readdirSync(resolveUpdateCaptureRoot(state.stateDir))).toEqual([]);
-      expect(fs.readdirSync(scratch).filter((name) => name.startsWith("aurotrone-backup-"))).toEqual(
+      expect(fs.readdirSync(scratch).filter((name) => name.startsWith("max-backup-"))).toEqual(
         [],
       );
       expectUnchanged();
@@ -345,8 +345,8 @@ it.each<AdmissionCase>([
     if (scenario.marker) {
       vi.stubEnv(
         scenario.marker === "missing writable"
-          ? "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE"
-          : "AUROTRONE_UPDATE_POST_CORE",
+          ? "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE"
+          : "MAX_UPDATE_POST_CORE",
         scenario.marker === "missing writable" ? undefined : "1",
       );
     }
@@ -375,7 +375,7 @@ it.each<AdmissionCase>([
       await expect(refusal).rejects.toMatchObject({
         code: "update-schema-bump-unfenced",
         message: expect.stringContaining("already committed its package"),
-        commands: ["aurotrone doctor --fix", "aurotrone gateway start"],
+        commands: ["max doctor --fix", "max gateway start"],
       });
       await expect(refusal).rejects.not.toThrow("Let the updater restore");
     } else if (scenario.marker) {
@@ -390,7 +390,7 @@ it.each<AdmissionCase>([
 });
 
 it("retains a verified canonical backup before permitting the normal schema migration", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const f = await legacyAgentFixture(true);
     const config = JSON.parse(fs.readFileSync(state.configPath, "utf8"));
     config.agents = {
@@ -437,7 +437,7 @@ it("retains a verified canonical backup before permitting the normal schema migr
               beforeRename: () => lease.assertOwned(),
             });
             expect(fs.statSync(f.pathname).ino).not.toBe(before.ino);
-            await migrateAurotroneAgentDatabaseForMaintenance(
+            await migrateMaxAgentDatabaseForMaintenance(
               { agentId: "main", pathname: f.pathname },
               lease,
             );
@@ -476,7 +476,7 @@ it("retains a verified canonical backup before permitting the normal schema migr
     expectUnchanged();
     using db = new DatabaseSync(f.pathname, { readOnly: true });
     expect(db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
     expect(db.prepare("SELECT value_json,updated_at FROM cache_entries").all()).toEqual([
       { value_json: '{"keep":true}', updated_at: 7 },
@@ -535,11 +535,11 @@ it.each([
 
 it("refuses early unregistered WAL state and admits post-core repair after verified capture", async () => {
   await withLegacyAgent(false, async (f, state) => {
-    unregisterAurotroneAgentDatabase({ agentId: "main", path: f.pathname });
+    unregisterMaxAgentDatabase({ agentId: "main", path: f.pathname });
     await closeStateDatabaseForTest();
     const agentDir = state.path("external-agent");
     fs.mkdirSync(agentDir);
-    const pathname = state.path("external-agent", "aurotrone-agent.sqlite");
+    const pathname = state.path("external-agent", "max-agent.sqlite");
     fs.renameSync(f.pathname, pathname);
     await state.writeConfig({
       plugins: { enabled: false },
@@ -557,9 +557,9 @@ it("refuses early unregistered WAL state and admits post-core repair after verif
       "Missing recoverable database backup coverage",
     );
     expectUnchanged();
-    recordUpdateRunStep(f.runId, { step: "aurotrone doctor", status: "completed" });
+    recordUpdateRunStep(f.runId, { step: "max doctor", status: "completed" });
     recordUpdateRunStep(f.runId, { step: "post-update verification", status: "in_progress" });
-    vi.stubEnv("AUROTRONE_UPDATE_POST_CORE", "1");
+    vi.stubEnv("MAX_UPDATE_POST_CORE", "1");
     const create = vi.spyOn(backupCreate, "createBackupArchive");
     await withDoctorMaintenance({}, async (maintenance) => {
       await expect(
@@ -576,7 +576,7 @@ it("refuses early unregistered WAL state and admits post-core repair after verif
             agentId: "main",
             path: pathname,
             foundVersion: 19,
-            supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+            supportedVersion: MAX_AGENT_SCHEMA_VERSION,
           },
         ],
       });
@@ -629,7 +629,7 @@ it.each([false, true])(
       const onVerifiedBackup = vi.fn();
       const expectUnchanged = captureBytes([
         f.pathname,
-        resolveAurotroneStateSqlitePath(),
+        resolveMaxStateSqlitePath(),
         state.configPath,
       ]);
       const result = await guardUpdateDoctorSchemaUpgrade({
@@ -660,8 +660,8 @@ it.each(["owned", "flag-only", "changed namespace", "released owner", "replaced 
       if (mode === "flag-only") {
         vi.stubEnv("TMPDIR", path.dirname(stateDir));
       }
-      const owner = acquireGatewayStateOwner({ databasePath: resolveAurotroneStateSqlitePath() });
-      const maintenance = createAurotroneDatabaseMaintenanceScope({
+      const owner = acquireGatewayStateOwner({ databasePath: resolveMaxStateSqlitePath() });
+      const maintenance = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: owner.assertCurrent,
         assertDatabaseAccess: owner.assertDatabaseAccess,
@@ -711,15 +711,15 @@ it("retains disposable coverage through the real migration of a mixed backed-up 
   await withLegacyAgent(true, async (f, state) => {
     const externalDir = state.path("external-agent");
     fs.mkdirSync(externalDir);
-    const external = openAurotroneAgentDatabase({
+    const external = openMaxAgentDatabase({
       agentId: "external",
-      path: path.join(externalDir, "aurotrone-agent.sqlite"),
+      path: path.join(externalDir, "max-agent.sqlite"),
     }).path;
-    await closeAurotroneAgentDatabasesAsync();
+    await closeMaxAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     fs.unlinkSync(external);
     withDatabase(external, false, (database) => {
-      database.exec(AUROTRONE_AGENT_SCHEMA_V24_SQL);
+      database.exec(MAX_AGENT_SCHEMA_V24_SQL);
       database.exec(`PRAGMA user_version = 24;
         INSERT INTO schema_meta(meta_key, role, schema_version, agent_id, app_version, created_at, updated_at)
         VALUES ('primary', 'agent', 24, 'external', '2026.9.9', 1, 1)`);
@@ -741,7 +741,7 @@ it("retains disposable coverage through the real migration of a mixed backed-up 
     await withDoctorMaintenance({}, async (maintenance) => {
       await maintenance.run(async () => {
         const scope = expectDefined(
-          getAurotroneDatabaseMaintenanceScope(),
+          getMaxDatabaseMaintenanceScope(),
           "native maintenance scope",
         );
         await guardUpdateDoctorSchemaUpgrade({
@@ -757,7 +757,7 @@ it("retains disposable coverage through the real migration of a mixed backed-up 
     });
     withDatabase(f.pathname, true, (migrated) => {
       expect(migrated.prepare("PRAGMA user_version").get()?.user_version).toBe(
-        AUROTRONE_AGENT_SCHEMA_VERSION,
+        MAX_AGENT_SCHEMA_VERSION,
       );
       expect(
         migrated.prepare("SELECT value_json FROM cache_entries WHERE key='retained'").get(),

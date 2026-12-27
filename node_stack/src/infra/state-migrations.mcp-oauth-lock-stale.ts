@@ -1,4 +1,4 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core";
+import { safeParseJsonRecord } from "@max/normalization-core";
 import { isLockOwnerDefinitelyStale } from "./stale-lock-file.js";
 
 const LEGACY_LOCK_STALE_MS = 60_000;

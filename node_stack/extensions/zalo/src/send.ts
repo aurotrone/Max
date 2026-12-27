@@ -1,9 +1,9 @@
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { resolveZaloAccount } from "./accounts.js";
 import { sendMessage, sendPhoto } from "./api.js";
 import { resolveZaloProxyFetch } from "./proxy.js";
@@ -14,7 +14,7 @@ export async function sendMessageZalo(
   text: string,
   options: {
     accountId?: string;
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     mediaUrl?: string;
     assertDirectAdapterHandoff?: () => void;
   },

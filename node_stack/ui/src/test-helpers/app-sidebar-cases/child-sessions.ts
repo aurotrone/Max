@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../../test/helpers/promise.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -125,7 +125,7 @@ describe("AppSidebar agent chip", () => {
     }
     expect(sidebar.querySelector('[aria-label="Done"]')).toBeNull();
     expect(childRows[0]?.querySelector(".session-glyph--running")).not.toBeNull();
-    expect(childRows[0]?.querySelector("aurotrone-elapsed-time")).toBeNull();
+    expect(childRows[0]?.querySelector("max-elapsed-time")).toBeNull();
 
     harness.list.mockResolvedValue(
       listResult(
@@ -176,7 +176,7 @@ describe("AppSidebar agent chip", () => {
               stateChangedAtMs: 2,
               workspaceResultConflict: {
                 paths: ["src/local.ts", "src/other.ts"],
-                stagedResultRef: "refs/aurotrone/worker-results/claim-child",
+                stagedResultRef: "refs/max/worker-results/claim-child",
               },
             },
           }),

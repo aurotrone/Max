@@ -1,25 +1,25 @@
-html.aurotrone-native-desktop {
-  --aurotrone-native-titlebar-height: 52px;
-  --aurotrone-native-window-controls-width: 138px;
-  --aurotrone-native-controls-inset: 12px;
+html.max-native-desktop {
+  --max-native-titlebar-height: 52px;
+  --max-native-window-controls-width: 138px;
+  --max-native-controls-inset: 12px;
 }
 
-html.aurotrone-native-desktop[data-native-platform="macos"] {
-  --aurotrone-native-window-controls-width: 0px;
-  --aurotrone-native-controls-inset: 92px;
+html.max-native-desktop[data-native-platform="macos"] {
+  --max-native-window-controls-width: 0px;
+  --max-native-controls-inset: 92px;
 }
 
-.aurotrone-window-controls {
+.max-window-controls {
   position: fixed;
   top: 0;
   right: 0;
   z-index: 1000;
   display: flex;
-  height: var(--aurotrone-native-titlebar-height);
+  height: var(--max-native-titlebar-height);
   color: var(--text, #f6f7fb);
 }
 
-.aurotrone-window-controls button {
+.max-window-controls button {
   display: grid;
   place-items: center;
   width: 46px;
@@ -32,21 +32,21 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
   cursor: default;
 }
 
-.aurotrone-window-controls button:hover {
+.max-window-controls button:hover {
   background: var(--bg-hover, #272a33);
 }
 
-.aurotrone-window-controls button[data-action="close"]:hover {
+.max-window-controls button[data-action="close"]:hover {
   background: #c42b1c;
   color: #fff;
 }
 
-.aurotrone-window-controls button:focus-visible {
+.max-window-controls button:focus-visible {
   outline: 2px solid var(--accent, #ff5c5c);
   outline-offset: -3px;
 }
 
-.aurotrone-window-controls svg {
+.max-window-controls svg {
   width: 16px;
   height: 16px;
   fill: none;
@@ -54,47 +54,47 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
   stroke-width: 1;
 }
 
-.aurotrone-window-controls .restore,
-.aurotrone-window-controls[hidden],
-.aurotrone-window-controls [data-maximized="true"] .maximize {
+.max-window-controls .restore,
+.max-window-controls[hidden],
+.max-window-controls [data-maximized="true"] .maximize {
   display: none;
 }
 
-.aurotrone-window-controls [data-maximized="true"] .restore {
+.max-window-controls [data-maximized="true"] .restore {
   display: initial;
 }
 
-.aurotrone-window-unfocused .aurotrone-window-controls {
+.max-window-unfocused .max-window-controls {
   color: var(--muted, #a1a1aa);
 }
 
-.aurotrone-window-drag-edge {
+.max-window-drag-edge {
   position: fixed;
   /* Leave the native resize border above this passive drag strip. */
-  inset: 6px var(--aurotrone-native-window-controls-width) auto var(--aurotrone-native-controls-inset);
+  inset: 6px var(--max-native-window-controls-width) auto var(--max-native-controls-inset);
   z-index: 60;
   height: 6px;
   user-select: none;
 }
 
-html.aurotrone-native-desktop.aurotrone-window-fullscreen {
-  --aurotrone-native-window-controls-width: 0px;
+html.max-native-desktop.max-window-fullscreen {
+  --max-native-window-controls-width: 0px;
 }
 
-.aurotrone-window-fullscreen .aurotrone-window-controls,
-.aurotrone-window-fullscreen .aurotrone-window-drag-edge {
+.max-window-fullscreen .max-window-controls,
+.max-window-fullscreen .max-window-drag-edge {
   display: none;
 }
 
-.aurotrone-companion-chrome .shell {
+.max-companion-chrome .shell {
   padding-top: 62px;
 }
 
-.aurotrone-companion-chrome .brand {
+.max-companion-chrome .brand {
   user-select: none;
 }
 
-.aurotrone-window-error {
+.max-window-error {
   position: fixed;
   top: 56px;
   right: 12px;

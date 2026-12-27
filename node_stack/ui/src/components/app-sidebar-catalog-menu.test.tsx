@@ -8,7 +8,7 @@ import { createSidebarCatalogMenu } from "./app-sidebar-catalog-menu.tsx";
 import type { CatalogSessionMenuRequest } from "./app-sidebar-session-catalogs.ts";
 import { SESSION_MENU_OPEN_EVENT } from "./session-progress-hovercard-target.ts";
 
-const popupSelector = "aurotrone-catalog-session-menu";
+const popupSelector = "max-catalog-session-menu";
 const item = (menu: Element, action: string) =>
   menu.querySelector<HTMLButtonElement>(`[data-value="${action}"]`)!;
 const expectOpen = (view: ReturnType<typeof mountSolid>) =>
@@ -127,7 +127,7 @@ it("opens and focuses the native menu while keeping unavailable terminal selecti
   expect(terminal).toMatchObject({
     disabled: true,
     title:
-      "You can’t open this session in a terminal from this menu. Choose Open in Aurotrone instead.",
+      "You can’t open this session in a terminal from this menu. Choose Open in Max instead.",
   });
   terminal.click();
   expect(onAction).not.toHaveBeenCalled();

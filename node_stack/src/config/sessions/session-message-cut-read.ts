@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sql } from "kysely";
 import { jsonNativeFieldsValid } from "../../infra/database-engine/json-values.js";
 import {
@@ -6,7 +6,7 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { readHotSessionTranscriptSnapshot } from "./session-cold-storage-state.js";
@@ -18,7 +18,7 @@ import { transcriptEventJsonSql, transcriptEventNavigationSql } from "./transcri
 export const SESSION_MESSAGE_CUT_MAX_BYTES = 8 * 1024 * 1024;
 
 export function readSessionMessageCut(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   entryId: string,
 ) {

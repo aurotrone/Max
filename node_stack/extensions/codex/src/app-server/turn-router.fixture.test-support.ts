@@ -14,7 +14,7 @@ export const unhandledToolResult = {
   contentItems: [
     {
       type: "inputText",
-      text: "Aurotrone did not register a handler for this tool call. Native Codex subagents cannot run Aurotrone tools: ask the parent agent to call this tool, or ask it to use sessions_spawn for a worker that needs Aurotrone tools.",
+      text: "Max did not register a handler for this tool call. Native Codex subagents cannot run Max tools: ask the parent agent to call this tool, or ask it to use sessions_spawn for a worker that needs Max tools.",
     },
   ],
   success: false,

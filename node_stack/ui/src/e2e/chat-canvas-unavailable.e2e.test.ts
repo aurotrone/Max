@@ -33,7 +33,7 @@ suite.define(() => {
             type: "text",
             text: JSON.stringify({
               kind: "canvas",
-              view: { id: docId, url: `/__aurotrone__/canvas/documents/${docId}/index.html` },
+              view: { id: docId, url: `/__max__/canvas/documents/${docId}/index.html` },
               presentation: {
                 target: "assistant_message",
                 title: "Saved synthetic checklist",
@@ -68,7 +68,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const widget = page.locator(".chat-thread aurotrone-canvas-widget-view").first();
+        const widget = page.locator(".chat-thread max-canvas-widget-view").first();
         const error = widget.getByRole("alert");
         await error.waitFor();
         expect(await error.textContent()).toContain(unavailable);
@@ -89,7 +89,7 @@ suite.define(() => {
             elements: [error],
           },
         );
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           await writeFile(path.join(suite.artifactDir, "canvas-unavailable.png"), screenshot.png);
           await writeFile(
             path.join(suite.artifactDir, "canvas-unavailable-bounds.json"),

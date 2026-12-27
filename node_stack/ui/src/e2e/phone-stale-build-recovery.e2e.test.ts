@@ -37,7 +37,7 @@ const suite = createControlUiE2eSuite({
     startPhoneProofServer(proofBuildId, inject("controlUiE2eDeploymentAssets")?.root),
   startServerBeforeBrowser: true,
   unavailableMessage: (executablePath) =>
-    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set AUROTRONE_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
+    `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`, or set MAX_UI_E2E_ALLOW_MISSING_CHROMIUM=1 only when intentionally skipping this lane.`,
 });
 const RETAINED_IMAGE_ALT = "Generated image retained after timeout";
 const RETAINED_TIMEOUT_TEXT =
@@ -55,7 +55,7 @@ function effects(requests: ObservedGatewayRequest[]) {
 async function expectNoTerminalAdvice(content: Locator) {
   expect(
     await content.evaluate((element) => element.closest("[role='status']")?.textContent ?? ""),
-  ).not.toMatch(/aurotrone (?:triage|update)|terminal command|run .*terminal/iu);
+  ).not.toMatch(/max (?:triage|update)|terminal command|run .*terminal/iu);
 }
 
 suite.define(() => {
@@ -83,7 +83,7 @@ suite.define(() => {
           documentRequests.push({
             method: request.method(),
             pathname: url.pathname,
-            recoveryMarker: url.searchParams.has("aurotrone_mount_recovery"),
+            recoveryMarker: url.searchParams.has("max_mount_recovery"),
             url: url.href,
           });
         }
@@ -107,7 +107,7 @@ suite.define(() => {
         "/api/chat/media/outgoing/agent%3Amain%3Amain/phone-proof-generated/full";
       const retainedImageTicketedUrl = `${retainedImagePath}?mediaTicket=phone-proof`;
       const retainedImageBytes = await readFile(
-        path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
+        path.join(process.cwd(), "docs/assets/max-banner-dark.png"),
       );
       const retainedImageRequestUrls: string[] = [];
       await context.route("**/api/chat/media/outgoing/**", async (route) => {
@@ -210,7 +210,7 @@ suite.define(() => {
         retryable: false,
       };
       const target = new URL("chat/main", proofServer.baseUrl);
-      const recovery = page.getByRole("button", { name: /Aurotrone was updated/u });
+      const recovery = page.getByRole("button", { name: /Max was updated/u });
 
       await page.goto(target.href);
       const initialServiceWorker = await waitForPhoneProofServiceWorker(page, serviceWorker);
@@ -274,22 +274,22 @@ suite.define(() => {
       await gateway.rejectDeferred("connect", mismatch);
       await page.waitForFunction(
         () =>
-          JSON.parse(sessionStorage.getItem("aurotrone.controlUi.staleChunkReloadBuildId") ?? "null")
+          JSON.parse(sessionStorage.getItem("max.controlUi.staleChunkReloadBuildId") ?? "null")
             ?.buildId === "replacement-build" &&
-          sessionStorage.getItem("aurotrone.control-ui-e2e.build-rejection-loads") === "2",
+          sessionStorage.getItem("max.control-ui-e2e.build-rejection-loads") === "2",
       );
 
       await waitForConnect();
       await gateway.rejectDeferred("connect", mismatch);
       await recovery.waitFor({ timeout: 10_000 });
       expect(await recovery.count()).toBe(1);
-      expect(await page.locator("aurotrone-login-gate").count()).toBe(0);
+      expect(await page.locator("max-login-gate").count()).toBe(0);
       expect(await page.locator("#control-ui-main").getAttribute("inert")).toBeNull();
-      expect(await page.locator("aurotrone-router-outlet").getAttribute("inert")).not.toBeNull();
+      expect(await page.locator("max-router-outlet").getAttribute("inert")).not.toBeNull();
       const recoveryAccess = await recovery.evaluate((button) => {
         const { height, width } = button.getBoundingClientRect();
         const liveRegion = button.closest<HTMLElement>("[role='status']");
-        const outlet = document.querySelector("aurotrone-router-outlet");
+        const outlet = document.querySelector("max-router-outlet");
         return {
           ariaLive: liveRegion?.getAttribute("aria-live"),
           disabled: (button as HTMLButtonElement).disabled,
@@ -339,7 +339,7 @@ suite.define(() => {
       await waitForConnect();
       await gateway.resolveDeferred("connect");
 
-      await page.locator("aurotrone-app-shell").waitFor();
+      await page.locator("max-app-shell").waitFor();
       expect(documentRequests.map((request) => request.recoveryMarker)).toEqual([
         false,
         true,
@@ -347,11 +347,11 @@ suite.define(() => {
         true,
       ]);
       expect(await recovery.count()).toBe(0);
-      await polledAttribute(page.locator("aurotrone-router-outlet"), "inert").toBeNull();
+      await polledAttribute(page.locator("max-router-outlet"), "inert").toBeNull();
       await waitForControlUiRoute(page, { pathname: "/chat/main", routeId: "chat" });
       expect(
         await page.evaluate(() =>
-          sessionStorage.getItem("aurotrone.control-ui-e2e.build-rejection-loads"),
+          sessionStorage.getItem("max.control-ui-e2e.build-rejection-loads"),
         ),
       ).toBe("4");
       await expect.poll(() => documentResponses.length).toBe(4);

@@ -203,7 +203,7 @@ describe("local checkout publication", () => {
       actual.managedWorktrees.resolveRepositoryIdentity.bind(actual.managedWorktrees),
     );
     mocks.readWorktree.mockImplementation(registry.readLiveRegistryWorktreeByOwner);
-    await source.git("remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git");
+    await source.git("remote", "add", "origin", "https://github.com/max/Max.git");
     const manager = await SessionManager.openAsync(
       {
         ...scope,
@@ -314,21 +314,21 @@ describe("local checkout publication", () => {
     }
     let managed: string | undefined;
     if (outcome === "unowned managed worktree") {
-      const managedRoot = tempDirs.make("aurotrone-managed-worktrees-");
+      const managedRoot = tempDirs.make("max-managed-worktrees-");
       const { fingerprint } = await actual.managedWorktrees.resolveRepositoryIdentity(source.cwd);
       for (const [name, ownerKind] of [
         ["unowned-task", "manual"],
         ["another-chat", "session"],
       ] as const) {
         const checkout = path.join(managedRoot, name);
-        await source.git("worktree", "add", "-q", "-b", `aurotrone/${name}`, checkout, "HEAD");
+        await source.git("worktree", "add", "-q", "-b", `max/${name}`, checkout, "HEAD");
         await insertRegistryWorktree(process.env, {
           id: name,
           name,
           repoFingerprint: fingerprint,
           repoRoot: source.cwd,
           path: checkout,
-          branch: `aurotrone/${name}`,
+          branch: `max/${name}`,
           baseRef: "main",
           ownerKind,
           ...(ownerKind === "session" ? { ownerId: "agent:main:dashboard:another-chat" } : {}),
@@ -362,7 +362,7 @@ describe("local checkout publication", () => {
         vi.fn<typeof fetch>(async (input) => {
           const url =
             typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-          expect(new URL(url).pathname).toBe("/repos/aurotrone/aurotrone");
+          expect(new URL(url).pathname).toBe("/repos/max/Max");
           return Response.json({ visibility: projectVisibility });
         }),
       );
@@ -380,7 +380,7 @@ describe("local checkout publication", () => {
           "remote",
           "add",
           "origin",
-          "https://github.com/aurotrone/aurotrone.git",
+          "https://github.com/max/Max.git",
         );
       }
       projectId = (await registerProjectRegistry({ path: projectRoot })).id;
@@ -584,7 +584,7 @@ describe("local checkout publication", () => {
     expect(f.publishedBodies[0]).not.toContain("Signed-off-by:");
     expect(f.publishedBodies[0]).not.toContain("Reviewed-by:");
     const published = await readPublicationCommit(source.git, result[1].headCommit);
-    expect(published.message).toMatch(/^Publish aurotrone\//u);
+    expect(published.message).toMatch(/^Publish max\//u);
     const publicationTarget = { url: result[1].url, branch: result[1].branch };
     const parent = loadSessionEntryReadOnly(scope)!;
     expect(parent).toMatchObject({
@@ -811,7 +811,7 @@ describe("local checkout publication", () => {
       "remote",
       "set-url",
       "origin",
-      "https://github.com/aurotrone/aurotrone.git",
+      "https://github.com/max/Max.git",
     );
     const edit = createHostWorkspaceEditTool(resumedRoot!, { workspaceOnly: true });
     await edit.execute("next-task", {
@@ -822,7 +822,7 @@ describe("local checkout publication", () => {
     await source.git("-C", other, "commit", "-m", "Implement the next task");
     overrideCommands(async (argv) => {
       const commit = argv
-        .find((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/commits/"))
+        .find((arg) => arg.startsWith("repos/max/Max/git/commits/"))
         ?.split("/")
         .at(-1);
       return commit

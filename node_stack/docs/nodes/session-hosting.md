@@ -1,16 +1,16 @@
 ---
 summary: "Enable worker session hosting on a paired node, choose a device, and isolate workers in containers"
 read_when:
-  - Enabling isolated Aurotrone session hosting on a paired node
+  - Enabling isolated Max session hosting on a paired node
   - Choosing a device or Auto placement in New Session
   - Isolating hosted worker sessions in containers
-title: "Host Aurotrone sessions on a node"
+title: "Host Max sessions on a node"
 sidebarTitle: "Session hosting"
 ---
 
-## Host Aurotrone sessions
+## Host Max sessions
 
-The macOS menu bar app and the headless node host can host full Aurotrone sessions. Set this on the node, then restart the app or node host:
+The macOS menu bar app and the headless node host can host full Max sessions. Set this on the node, then restart the app or node host:
 
 ```json5
 {
@@ -26,15 +26,15 @@ Only enable session hosting on a machine you trust as shared Gateway infrastruct
 
 Do not start a second CLI node on a Mac that runs the app.
 
-- **New service node:** run the command printed by `aurotrone devices join-code`, `aurotrone connect <join-url> --service --session-host`. Omit `--session-host` for a command-only node.
+- **New service node:** run the command printed by `max devices join-code`, `max connect <join-url> --service --session-host`. Omit `--session-host` for a command-only node.
 - **Already-paired headless node:**
 
   ```bash
-  aurotrone config set nodeHost.workerRuns.enabled true
-  aurotrone node install --force
+  max config set nodeHost.workerRuns.enabled true
+  max node install --force
   ```
 
-- **Foreground process:** run `aurotrone connect <join-url> --session-host`. The join URL is single-use; later, use `aurotrone node run --session-host`. See [Reconnect a paired node](/cli/connect#reconnect-a-paired-node).
+- **Foreground process:** run `max connect <join-url> --session-host`. The join URL is single-use; later, use `max node run --session-host`. See [Reconnect a paired node](/cli/connect#reconnect-a-paired-node).
 
 The node downloads the worker build from its Gateway. It does not install packages or run lifecycle scripts. Workers use the node's HTTP or HTTPS forward proxy, if any. Plugin `before_agent_run` policies run on the Gateway before a node turn starts; see [hook boundaries](/plugins/hooks#choose-a-hook).
 
@@ -42,7 +42,7 @@ The node downloads the worker build from its Gateway. It does not install packag
 
 | Device status                          | Action                                                                            |
 | -------------------------------------- | --------------------------------------------------------------------------------- |
-| **Update required** in the picker      | Run `aurotrone update` and `aurotrone node restart` on the node, then reconnect it. |
+| **Update required** in the picker      | Run `max update` and `max node restart` on the node, then reconnect it. |
 | **worker missing** on the Devices page | Start an explicit new session; it installs the current worker bundle.             |
 | Devices shows the node needs an update | Update and reconnect it to restore requester-scoped background-process Stop.      |
 
@@ -54,43 +54,43 @@ In Control UI New Session, a write-scoped operator chooses a paired device or **
 
 A device is selectable when it is connected, paired, and hosting sessions. Other devices show **Unavailable**; focus or tap the row for the reason.
 
-**Auto** picks an eligible device, trying up to three before work starts. Aurotrone and Codex use the lowest device ID; runtimes that use worker slots prefer the least-loaded host. If none is eligible, the error says why. API callers pass an exact `deviceId` or `autoDevice: true`.
+**Auto** picks an eligible device, trying up to three before work starts. Max and Codex use the lowest device ID; runtimes that use worker slots prefer the least-loaded host. If none is eligible, the error says why. API callers pass an exact `deviceId` or `autoDevice: true`.
 
 The selected model's **harness** must also support the device. For OpenAI models on the Codex harness, install the official Codex plugin on the node, not only the Gateway:
 
 ```bash
-aurotrone plugins install @aurotrone/codex
-aurotrone node restart
+max plugins install @max/codex
+max node restart
 ```
 
-If the plugin is installed but disabled, run `aurotrone plugins enable codex` before restarting. Then approve the node's updated command surface on the Gateway. Until then, the picker keeps the device unavailable for Codex because the command is missing from its `invocableCommands`. Or choose a model that uses the Aurotrone harness.
+If the plugin is installed but disabled, run `max plugins enable codex` before restarting. Then approve the node's updated command surface on the Gateway. Until then, the picker keeps the device unavailable for Codex because the command is missing from its `invocableCommands`. Or choose a model that uses the Max harness.
 
 ### Tools on hosted turns
 
 Hosted turns have the same tools and policy as Gateway-local turns, including `tools.fs.workspaceOnly`, `tools.exec.applyPatch.enabled`, and `tools.exec.applyPatch.allowModels`. File and process tools run on the node; tools such as web search, memory, and session discovery run on the Gateway.
 
-For Aurotrone device sessions, the turn itself runs on the Gateway:
+For Max device sessions, the turn itself runs on the Gateway:
 
-- The device needs a current Aurotrone, `/bin/sh`, and `python3`. Windows cannot host them.
+- The device needs a current Max, `/bin/sh`, and `python3`. Windows cannot host them.
 - `exec` and `process` run on the hosting device when the effective exec host is `auto`, `gateway` or `sandbox`. `exec host=node` with another `node=` runs on that node.
 - Commands follow the hosting device's exec approvals, even in Full access: a device set to `ask: "always"` still prompts, and Ask mode prompts for each command. A device with `tools.exec.security: "deny"` refuses commands and file tools.
 - On an SSH worker, a command that needs review is refused, so use Full access.
 
 Reply attachments inside the workspace are copied back, with relative or absolute `MEDIA:` paths. Paths outside it produce a remote-file attachment error.
 
-On a dedicated, ephemeral node, the launcher can set `AUROTRONE_NODE_WORKER_EXECUTION` to a JSON object for process workers:
+On a dedicated, ephemeral node, the launcher can set `MAX_NODE_WORKER_EXECUTION` to a JSON object for process workers:
 
 | Field           | Purpose                                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
 | `pathPrepend`   | Absolute tool directories the node admits for the agent's configured search path.                      |
 | `gitConfigFile` | Node-owned, read-only Git system configuration file.                                                   |
-| `toolData`      | Named public strings for installed tools, passed to local exec as JSON in `AUROTRONE_WORKER_TOOL_DATA`. |
+| `toolData`      | Named public strings for installed tools, passed to local exec as JSON in `MAX_WORKER_TOOL_DATA`. |
 
 Every local exec command can read `toolData`, so never put secrets in it.
 
 ### Capacity and idle workers
 
-Worker slots apply only to runtimes that launch a worker process on the node, not to Aurotrone or Codex sessions. `nodeHost.workerRuns.capacity` defaults to one slot per CPU core. Launches beyond capacity wait up to 10 seconds for a slot. If the node advertises no slots after a failed refresh and does not recover, restart the node host.
+Worker slots apply only to runtimes that launch a worker process on the node, not to Max or Codex sessions. `nodeHost.workerRuns.capacity` defaults to one slot per CPU core. Launches beyond capacity wait up to 10 seconds for a slot. If the node advertises no slots after a failed refresh and does not recover, restart the node host.
 
 After a turn, a node can keep up to two idle workers for up to two minutes so follow-ups start faster. Each uses several hundred MiB of memory. Chat **Stop** cancels active work but does not release an idle worker; use placement Stop or reclaim for that.
 
@@ -111,7 +111,7 @@ See [Claude sessions across computers](/providers/anthropic#claude-sessions-acro
 Startup rejects a group- or world-writable ancestor of the node's private state unless its sticky-directory rules permit it. On a dedicated node whose storage is isolated from other writers, you can trust specific ancestors:
 
 ```bash
-AUROTRONE_NODE_TRUSTED_WRITABLE_ANCESTORS='["/sandbox"]' aurotrone node run --session-host
+MAX_NODE_TRUSTED_WRITABLE_ANCESTORS='["/sandbox"]' max node run --session-host
 ```
 
 Set this in the node service or container environment, not a workspace `.env`, and restart the node. Use canonical absolute paths; an entry does not cover its subdirectories.
@@ -141,7 +141,7 @@ Session hosting allows existing folders by default. To restrict them, configure 
 
 Paths must be absolute or home-relative (`~/`). This is a guardrail, not an exec sandbox: operators can already run agents with exec on the node. If `operator.write` sessions rely on `tools.fs.workspaceOnly`, also set a root list, because the selected folder becomes the workspace root.
 
-Choose **Existing folder on** _device_ in the workspace picker. It appears for a specific device that advertises `workerHost.deviceFolders: true`, with the Aurotrone runtime, but not for **Auto** or cloud workers. Operators with `operator.admin` can browse folders (`fs.listDir`); others enter an absolute path. The folder is checked when the session is created.
+Choose **Existing folder on** _device_ in the workspace picker. It appears for a specific device that advertises `workerHost.deviceFolders: true`, with the Max runtime, but not for **Auto** or cloud workers. Operators with `operator.admin` can browse folders (`fs.listDir`); others enter an absolute path. The folder is checked when the session is created.
 
 <Warning>
 The agent works directly in the folder, with no worktree or copy on the Gateway. Back up important files before giving an agent write access.
@@ -157,7 +157,7 @@ The agent works directly in the folder, with no worktree or copy on the Gateway.
 
 Set `nodeHost.workerRuns.isolation` to `"filesystem"` to limit the worker and its child processes. They can write only the workspace, a private HOME, and a temporary directory, and can otherwise read only runtime code, system libraries, and CA files. It requires Linux with Landlock ABI 3 or later; without it, launches fail. Stop existing workers before enabling it, and restart the node host afterwards.
 
-Aurotrone-runtime sessions don't run on nodes with `"filesystem"` or `"container"` isolation yet; the Gateway refuses the placement. Codex sessions are unaffected.
+Max-runtime sessions don't run on nodes with `"filesystem"` or `"container"` isolation yet; the Gateway refuses the placement. Codex sessions are unaffected.
 
 This mode does not restrict network access, signals, or inherited file descriptors. If Git history cannot be exported, verified file changes are kept and the session reports that commits were not adopted. After an abrupt node-host exit, remove leftover temporary directories only once its worker processes have exited.
 
@@ -172,7 +172,7 @@ Set isolation to `"container"` on the node to run each worker in its own contain
       enabled: true,
       isolation: "container",
       // Optional: use a digest-pinned, private-registry, or preloaded image.
-      // containerImage: "registry.example.com/aurotrone/node:24.24.0-slim",
+      // containerImage: "registry.example.com/max/node:24.24.0-slim",
     },
   },
 }
@@ -187,9 +187,9 @@ Restart the node host after changing either setting. The Gateway cannot disable 
 
 **Refused placements.** If the node refuses a `sessions.dispatch`, the session's turns run on the Gateway. To forbid that, set [`cloudWorkers.requiredProfile`](/gateway/config-cloud-workers#required-worker-profile) to a device profile for this node.
 
-**Engine.** Linux and macOS nodes need a working Docker-compatible engine; Windows is not supported. Aurotrone tries `docker` (including OrbStack), then `podman`. If a launch fails, check `docker version` or `podman version` and restart the node host.
+**Engine.** Linux and macOS nodes need a working Docker-compatible engine; Windows is not supported. Max tries `docker` (including OrbStack), then `podman`. If a launch fails, check `docker version` or `podman version` and restart the node host.
 
-**Image.** The default image is pulled on first use and can change when Aurotrone updates. Before upgrading an offline node, preload the new image or set `containerImage` to a cached one such as `node:26.15.1-slim`. Node.js 24.24.0+ or 26.15.1+ is strongly recommended for security.
+**Image.** The default image is pulled on first use and can change when Max updates. Before upgrading an offline node, preload the new image or set `containerImage` to a cached one such as `node:26.15.1-slim`. Node.js 24.24.0+ or 26.15.1+ is strongly recommended for security.
 
 **Access.** The container can write the session workspace and a private HOME that is not your home directory. It gets no other host mounts and no secrets from the environment. Browser assignments that need host-only browser state are not supported.
 

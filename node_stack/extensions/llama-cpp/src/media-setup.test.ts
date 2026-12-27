@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
-import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MediaUnderstandingProvider } from "max/plugin-sdk/media-understanding";
+import type { ProviderAuthContext } from "max/plugin-sdk/plugin-entry";
 import {
   createCapturedPluginRegistration,
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import type { ProviderPlugin } from "max/plugin-sdk/provider-model-shared";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -34,8 +34,8 @@ vi.mock("./llama-server-install.js", async (original) => ({
   ...(await original<typeof import("./llama-server-install.js")>()),
   ensureLlamaServerInstalled: mocks.install,
 }));
-vi.mock("aurotrone/plugin-sdk/media-understanding", async (original) => ({
-  ...(await original<typeof import("aurotrone/plugin-sdk/media-understanding")>()),
+vi.mock("max/plugin-sdk/media-understanding", async (original) => ({
+  ...(await original<typeof import("max/plugin-sdk/media-understanding")>()),
   describeImagesWithModelPayloadTransform: mocks.inference,
 }));
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";
@@ -140,7 +140,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   root = dirs.make("llama-media-setup-");
   preset = path.join(root, "candidate.ini");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   hardware();
   mocks.ensureModel.mockImplementation(async ({ source, download, signal }) => {
     signal?.throwIfAborted();
@@ -160,7 +160,7 @@ beforeEach(async () => {
     };
   });
   mocks.inference.mockImplementation(async (request) => ({
-    text: request.model.startsWith("glm") ? "AUROTRONE OCR 4827" : "red square",
+    text: request.model.startsWith("glm") ? "MAX OCR 4827" : "red square",
     model: request.model,
   }));
   const captured = createCapturedPluginRegistration({
@@ -364,7 +364,7 @@ it.each(["failure", "cancellation"])(
         }
       }
       return {
-        text: request.model.startsWith("glm") ? "AUROTRONE OCR 4827" : "circle",
+        text: request.model.startsWith("glm") ? "MAX OCR 4827" : "circle",
         model: request.model,
       };
     });

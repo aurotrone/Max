@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import * as logger from "../logger.js";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
-import { createAurotroneCodingTools } from "./agent-tools.js";
+import { createMaxCodingTools } from "./agent-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
+import "./test-helpers/fast-max-tools.js";
 import { getTextContent } from "./test-helpers/agent-tools-fs-helpers.js";
 
 vi.mock("../infra/shell-env.js", async () => {
@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let parent: string, root: string, outside: string, alias: string;
 beforeEach(async () => {
   setRuntimeConfigSnapshot({});
-  parent = await fs.realpath(tempDirs.make("aurotrone-permissions-"));
+  parent = await fs.realpath(tempDirs.make("max-permissions-"));
   root = path.join(parent, "workspace");
   outside = path.join(parent, "outside.txt");
   alias = path.join(parent, "workspace-alias");
@@ -41,10 +41,10 @@ function args(name: (typeof fileTools)[number], target: string) {
   }
   return name === "write" ? { path: target, content: "changed\n" } : { path: target };
 }
-type ToolOptions = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
+type ToolOptions = NonNullable<Parameters<typeof createMaxCodingTools>[0]>;
 type PermissionMode = NonNullable<ToolOptions["sessionPermissionPolicy"]>["mode"];
 function toolsFor(mode: PermissionMode, options: ToolOptions = {}) {
-  return createAurotroneCodingTools({
+  return createMaxCodingTools({
     workspaceDir: root,
     sessionPermissionPolicy: { root, mode },
     ...options,
@@ -53,7 +53,7 @@ function toolsFor(mode: PermissionMode, options: ToolOptions = {}) {
 function tool(name: string, mode: PermissionMode, options: ToolOptions = {}) {
   return findTool(toolsFor(mode, options), name);
 }
-const findTool = (tools: ReturnType<typeof createAurotroneCodingTools>, name: string) =>
+const findTool = (tools: ReturnType<typeof createMaxCodingTools>, name: string) =>
   expectDefined(
     tools.find((entry) => entry.name === name),
     name,

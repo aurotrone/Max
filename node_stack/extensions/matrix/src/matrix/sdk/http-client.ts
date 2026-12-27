@@ -1,5 +1,5 @@
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import { buildHttpError } from "./event-helpers.js";
 import { type HttpMethod, type QueryParams, performMatrixRequest } from "./transport.js";
 

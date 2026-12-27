@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { configValidationWarningsToHealthFindings } from "../flows/doctor-config-validation-findings.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 
-function warnings(tools: AurotroneConfig["tools"]) {
+function warnings(tools: MaxConfig["tools"]) {
   const result = validateConfigObjectRawWithPlugins({ tools }, { pluginValidation: "core-only" });
   expect(result.ok).toBe(true);
   return result.warnings;

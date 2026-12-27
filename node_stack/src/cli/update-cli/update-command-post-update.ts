@@ -537,7 +537,7 @@ async function finishSettledUpdate(
         startup &&
         !deferPluginConvergence &&
         !params.controlPlaneUpdateSentinelMeta?.handoffId &&
-        process.env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1" &&
+        process.env.MAX_UPDATE_RUN_HANDOFF !== "1" &&
         !currentServiceStop()?.windowsTaskAutoStartRecovery &&
         (await sameInstalledFile(
           startup.programArguments[0],

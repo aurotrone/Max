@@ -1,21 +1,21 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   isChannelPartialDeliveryError,
   type BuiltChannelInboundEventContext,
   type ChannelBotLoopProtectionFacts,
   type ChannelInboundTurnPlan,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   bindIngressLifecycleToReplyOptions,
   createMessageReceiptFromOutboundResults,
   createChannelProgressDraftCompositor,
   createLivePreviewLifecycle,
   listMessageReceiptPlatformIds,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
-import type { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
-import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-outbound";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
+import type { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import type { GetReplyOptions } from "max/plugin-sdk/reply-runtime";
+import { resolveInboundLastRouteSessionKey } from "max/plugin-sdk/routing";
 import type { MattermostPost } from "./client.js";
 import { createMattermostDraftStream } from "./draft-stream.js";
 import { normalizeMattermostAllowEntry } from "./ingress-identity.js";

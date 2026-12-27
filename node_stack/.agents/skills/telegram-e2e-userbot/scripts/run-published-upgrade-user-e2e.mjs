@@ -38,7 +38,7 @@ export function parseUpgradeArguments(argv) {
     }
     options[flag] = argv[index + 1];
   }
-  const version = /^aurotrone@([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)$/.exec(
+  const version = /^max@([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)$/.exec(
     options["--baseline-spec"] ?? "",
   )?.[1];
   if (
@@ -85,7 +85,7 @@ async function runPublishedUpgrade(options, signal) {
   if (existsSync(publicPath)) {
     throw new Error("PUBLIC_RESULT_ALREADY_EXISTS");
   }
-  const proof = mkdtempSync(join(os.tmpdir(), "aurotrone-telegram-published-upgrade-"));
+  const proof = mkdtempSync(join(os.tmpdir(), "max-telegram-published-upgrade-"));
   const outputRoot = realpathSync(options.output);
   if (realpathSync(proof).startsWith(outputRoot.endsWith(sep) ? outputRoot : outputRoot + sep)) {
     rmSync(proof, { recursive: true, force: true });
@@ -109,7 +109,7 @@ async function runPublishedUpgrade(options, signal) {
     process.env.E2E_ROOT_CONFIG_PATCH = JSON.stringify({
       tools: { codeMode: false, toolSearch: false },
       session: { threadBindings: { enabled: true, spawnSessions: true } },
-      agents: { defaults: { models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } } } },
+      agents: { defaults: { models: { "openai/gpt-5.5": { agentRuntime: { id: "max" } } } } },
       logging: { file: join(proof, "gateway-file.log") },
     });
     process.env.E2E_TELEGRAM_CONFIG_PATCH = JSON.stringify({

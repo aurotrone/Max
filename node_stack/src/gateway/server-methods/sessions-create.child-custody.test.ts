@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -96,7 +96,7 @@ async function createHostedChildFixture({
   mergedParentCreator?: boolean;
   channelParent?: boolean;
 } = {}) {
-  const storePath = path.join(temporaryDirs.make("aurotrone-child-custody-"), "sessions.json");
+  const storePath = path.join(temporaryDirs.make("max-child-custody-"), "sessions.json");
   testState.sessionStorePath = storePath;
   const childKeys = [childKey];
   const existingOwnerId = "existing-child-owner";

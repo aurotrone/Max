@@ -1,7 +1,7 @@
 import {
   buildControlUiSessionPath,
   type ControlUiSessionNamespace,
-} from "@aurotrone/session-url-contract";
+} from "@max/session-url-contract";
 
 export function pathForSession(
   face: ControlUiSessionNamespace,

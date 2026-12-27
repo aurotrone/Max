@@ -8,20 +8,20 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINATION="$1"
 shift
 [[ "$#" -gt 0 ]] || { echo "ERROR: No runtime architectures requested" >&2; exit 1; }
-case "${AUROTRONE_MAC_SIGNING_VARIANT:-standard}" in
+case "${MAX_MAC_SIGNING_VARIANT:-standard}" in
   standard|elevation-host) ;;
   *) echo "ERROR: Unknown Mac signing variant" >&2; exit 1 ;;
 esac
 
 
-SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-mac-runtime.XXXXXX")"
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/max-mac-runtime.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
 mkdir -p "$(dirname "$DESTINATION")"
-STAGE="$(cd "$(dirname "$DESTINATION")" && mktemp -d "$PWD/.aurotrone-mac-runtime.XXXXXX")"
+STAGE="$(cd "$(dirname "$DESTINATION")" && mktemp -d "$PWD/.max-mac-runtime.XXXXXX")"
 trap 'rm -rf "$STAGE" "$SCRATCH"' EXIT
 mkdir -p "$SCRATCH/home" "$SCRATCH/package"
 node "$ROOT_DIR/scripts/lib/desktop-runtime-plugins.mjs" plan "$ROOT_DIR" > "$SCRATCH/plugins.json"
-PACKAGE_ARGS=(--skip-build --pnpm-pack --runtime-only --allow-unreleased-changelog --output-dir "$SCRATCH/package" --output-name aurotrone.tgz)
+PACKAGE_ARGS=(--skip-build --pnpm-pack --runtime-only --allow-unreleased-changelog --output-dir "$SCRATCH/package" --output-name max.tgz)
 while IFS= read -r plugin; do
   [[ -z "$plugin" ]] || PACKAGE_ARGS+=(--bundle-plugin "$plugin")
 done < <(node -e 'for (const id of require(process.argv[1]).pluginIds) console.log(id)' "$SCRATCH/plugins.json")
@@ -32,10 +32,10 @@ node -e 'const p = require(process.argv[1]); console.error(p.releaseTag ? `Relea
 
 
 TARBALL="$(env -i HOME="$SCRATCH/home" PATH="$PATH" TMPDIR="$SCRATCH" \
-  AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS:-}" \
-  AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_PACK_TIMEOUT_MS:-}" \
-  AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS="${AUROTRONE_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS:-}" \
-  node "$ROOT_DIR/scripts/package-aurotrone-for-docker.mjs" \
+  MAX_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS="${MAX_DOCKER_PACKAGE_INVENTORY_TIMEOUT_MS:-}" \
+  MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS="${MAX_DOCKER_PACKAGE_PACK_TIMEOUT_MS:-}" \
+  MAX_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS="${MAX_DOCKER_PACKAGE_TARBALL_CHECK_TIMEOUT_MS:-}" \
+  node "$ROOT_DIR/scripts/package-max-for-docker.mjs" \
   "${PACKAGE_ARGS[@]}")"
 [[ -f "$TARBALL" ]] || { echo "ERROR: Canonical runtime package missing" >&2; exit 1; }
 
@@ -46,14 +46,14 @@ done
 
 
 env -i HOME="$SCRATCH/home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
-  TMPDIR="$SCRATCH" AUROTRONE_INSTALL_CLI_SH_NO_RUN=1 npm_config_os=darwin \
-  AUROTRONE_NODE_VERSION="${AUROTRONE_NODE_VERSION:-}" \
+  TMPDIR="$SCRATCH" MAX_INSTALL_CLI_SH_NO_RUN=1 npm_config_os=darwin \
+  MAX_NODE_VERSION="${MAX_NODE_VERSION:-}" \
   npm_config_omit=dev npm_config_include=optional \
   /bin/bash -c '
     set -euo pipefail
     source "$1/scripts/install-cli.sh"
     scratch="$2"
-    AUROTRONE_VERSION="$3"
+    MAX_VERSION="$3"
     stage="$4"
     tools_path="$PATH"
     shift 4
@@ -62,16 +62,16 @@ env -i HOME="$SCRATCH/home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
       export npm_config_cpu="${arch/x86_64/x64}"
       install_node darwin "$npm_config_cpu"
       export PATH="$(node_dir)/bin:$tools_path"
-      install_aurotrone
+      install_max
       mkdir -p "$stage/installed-$arch/lib/node_modules"
-      mv "$(node_dir)/lib/node_modules/aurotrone" "$stage/installed-$arch/lib/node_modules/aurotrone"
+      mv "$(node_dir)/lib/node_modules/max" "$stage/installed-$arch/lib/node_modules/max"
     done
   ' bash "$ROOT_DIR" "$SCRATCH" "$TARBALL" "$STAGE" "$@"
 
 for arch in "$@"; do
 node "$ROOT_DIR/scripts/lib/desktop-runtime-plugins.mjs" stamp \
-  "$STAGE/installed-$arch/lib/node_modules/aurotrone" "$SCRATCH/plugins.json"
-node - "$STAGE/installed-$arch/lib/node_modules/aurotrone" "$arch" "$SCRATCH/plugins.json" <<'JS'
+  "$STAGE/installed-$arch/lib/node_modules/max" "$SCRATCH/plugins.json"
+node - "$STAGE/installed-$arch/lib/node_modules/max" "$arch" "$SCRATCH/plugins.json" <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
 const [root, arch, planFile] = process.argv.slice(2);
@@ -98,7 +98,7 @@ function visit(dir, packageDirectory = false) {
         fs.rmSync(dir, { recursive: true }); return;
       }
       if (pkg.name === "npm") {
-        // Aurotrone invokes npm-cli.js with Bun, never npm's Node shell shims.
+        // Max invokes npm-cli.js with Bun, never npm's Node shell shims.
         for (const command of ["npm", "npx"]) {
           for (const suffix of ["", ".cmd", ".ps1"]) {
             fs.rmSync(path.join(dir, "bin", command + suffix), { force: true });
@@ -137,13 +137,13 @@ JS
   fi
 done
 
-cat > "$STAGE/runtime/lib/node_modules/aurotrone/aurotrone-install-owner.json" <<'JSON'
-{"schemaVersion":1,"owner":"macos-app","displayName":"Aurotrone.app","updateHint":"Update Aurotrone.app to update this Gateway."}
+cat > "$STAGE/runtime/lib/node_modules/max/Max-install-owner.json" <<'JSON'
+{"schemaVersion":1,"owner":"macos-app","displayName":"Max.app","updateHint":"Update Max.app to update this Gateway."}
 JSON
 
 bun_archs=()
 for arch in "$@"; do bun_archs+=("${arch/x86_64/x64}"); done
-/bin/bash "$ROOT_DIR/scripts/stage-aurotrone-bun.sh" "$STAGE/runtime" darwin "${bun_archs[@]}"
+/bin/bash "$ROOT_DIR/scripts/stage-max-bun.sh" "$STAGE/runtime" darwin "${bun_archs[@]}"
 sqlite_arch="$1"
 [[ "$#" -eq 1 ]] || sqlite_arch=universal
 /bin/bash "$ROOT_DIR/scripts/build-mac-sqlite.sh" "$sqlite_arch" "$STAGE/runtime"
@@ -151,7 +151,7 @@ sqlite_arch="$1"
 for arch in "$@"; do
   if /usr/bin/arch -"$arch" /usr/bin/true 2>/dev/null; then
     env -i HOME="$SCRATCH/home" PATH="/usr/bin:/bin:/usr/sbin:/sbin" TMPDIR="$SCRATCH" \
-      AUROTRONE_SQLITE_LIBRARY="$STAGE/runtime/lib/libsqlite3.dylib" \
+      MAX_SQLITE_LIBRARY="$STAGE/runtime/lib/libsqlite3.dylib" \
       /usr/bin/arch -"$arch" "$STAGE/runtime/bin/bun" "$ROOT_DIR/scripts/verify-mac-runtime.mjs" \
       "$STAGE/runtime" "$ROOT_DIR/dist/build-info.json"
   else

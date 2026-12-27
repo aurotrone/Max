@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   type AuthProfileCredential,
   ensureAuthProfileStoreWithoutExternalProfilesAsync,
@@ -19,7 +19,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   configReferencesAuthProfile,
   removeAuthProfileConfig,
@@ -70,16 +70,16 @@ function restoreConfigMutationValue(current: unknown, before: unknown, after: un
 }
 
 function restoreCredentialConfigMutation(params: {
-  current: AurotroneConfig;
-  before: AurotroneConfig;
-  after: AurotroneConfig;
-}): AurotroneConfig {
-  // SAFETY: Restoration selects or rebuilds fields from three validated AurotroneConfig values.
-  return restoreConfigMutationValue(params.current, params.before, params.after) as AurotroneConfig;
+  current: MaxConfig;
+  before: MaxConfig;
+  after: MaxConfig;
+}): MaxConfig {
+  // SAFETY: Restoration selects or rebuilds fields from three validated MaxConfig values.
+  return restoreConfigMutationValue(params.current, params.before, params.after) as MaxConfig;
 }
 
 export async function removeModelAuthCredentials(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentDir: string;
   profileIds: readonly string[];
   apiKeyProvider?: string;
@@ -91,7 +91,7 @@ export async function removeModelAuthCredentials(params: {
     await forgetSignedOutPluginModelCatalogRows(params.agentDir, params.provider);
   }
   const apiKeyProvider = params.apiKeyProvider;
-  const keyBindings = (cfg: AurotroneConfig, sourceConfig?: AurotroneConfig) => {
+  const keyBindings = (cfg: MaxConfig, sourceConfig?: MaxConfig) => {
     const owner =
       apiKeyProvider === undefined
         ? undefined
@@ -124,8 +124,8 @@ export async function removeModelAuthCredentials(params: {
   let confirmedSelections: ModelAuthProfileRemoval | undefined;
   let cleanup:
     | {
-        before: AurotroneConfig;
-        after: AurotroneConfig;
+        before: MaxConfig;
+        after: MaxConfig;
         profileIds: readonly string[];
         selections: ModelAuthProfileRemoval;
       }
@@ -302,7 +302,7 @@ export async function removeModelAuthCredentials(params: {
     throw new Error("Saved credentials could not be removed. Wait a moment and retry.");
   }
   if (configChanged && !(application.claimed && (await application.result) === "applied")) {
-    return "Credentials were removed, but the Gateway has not confirmed applying the change. Run `aurotrone gateway restart` to apply it.";
+    return "Credentials were removed, but the Gateway has not confirmed applying the change. Run `max gateway restart` to apply it.";
   }
   return undefined;
 }
@@ -314,7 +314,7 @@ export async function modelsAuthLogoutCommand(
   const profileId = opts.profileId?.trim();
   if (!profileId) {
     throw new Error(
-      `Missing profile id. Run ${formatCliCommand("aurotrone models auth list")} to see saved profile ids.`,
+      `Missing profile id. Run ${formatCliCommand("max models auth list")} to see saved profile ids.`,
     );
   }
 
@@ -324,7 +324,7 @@ export async function modelsAuthLogoutCommand(
   const credential = store.profiles[profileId];
   if (!credential) {
     throw new Error(
-      `Auth profile "${profileId}" not found for agent "${agentId}". Run ${formatCliCommand(`aurotrone models auth list --agent ${agentId}`)} to see saved profile ids.`,
+      `Auth profile "${profileId}" not found for agent "${agentId}". Run ${formatCliCommand(`max models auth list --agent ${agentId}`)} to see saved profile ids.`,
     );
   }
 
@@ -362,7 +362,7 @@ export async function modelsAuthLogoutCommand(
   );
   if (remaining.length === 0) {
     runtime.log(
-      `No auth profiles remain for ${credential.provider}. Run ${formatCliCommand(`aurotrone models auth login --provider ${credential.provider}`)} to sign in again.`,
+      `No auth profiles remain for ${credential.provider}. Run ${formatCliCommand(`max models auth login --provider ${credential.provider}`)} to sign in again.`,
     );
   }
 }

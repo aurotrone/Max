@@ -1,7 +1,7 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { resolveOwningPluginIdsForProviderRef } from "../plugins/providers.js";
 import { supportsExplicitNoAuthApi } from "./model-auth-markers.js";
@@ -34,7 +34,7 @@ export function customDiscoveryModels(provider: ModelProviderConfig) {
 }
 
 export function resolveImplicitProviderDiscoveryScope(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "owners"> &
@@ -52,13 +52,13 @@ export function resolveImplicitProviderDiscoveryScope(params: {
       .filter(Boolean);
   } else {
     const live =
-      env.AUROTRONE_LIVE_TEST === "1" || env.AUROTRONE_LIVE_GATEWAY === "1" || env.LIVE === "1";
+      env.MAX_LIVE_TEST === "1" || env.MAX_LIVE_GATEWAY === "1" || env.LIVE === "1";
     if (!live) {
       return undefined;
     }
     const rawValues = [
-      env.AUROTRONE_LIVE_PROVIDERS?.trim(),
-      env.AUROTRONE_LIVE_GATEWAY_PROVIDERS?.trim(),
+      env.MAX_LIVE_PROVIDERS?.trim(),
+      env.MAX_LIVE_GATEWAY_PROVIDERS?.trim(),
     ].filter((value): value is string => Boolean(value && value !== "all"));
     if (rawValues.length === 0) {
       return undefined;

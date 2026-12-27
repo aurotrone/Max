@@ -13,9 +13,9 @@ import {
 import { installSqliteFtsTokenizerMismatch } from "../infra/sqlite-index-corruption.test-support.js";
 import { inspectScopedMigrationSnapshot } from "../infra/sqlite-migration-scoped-snapshot.js";
 import * as sqliteSnapshot from "../infra/sqlite-snapshot.js";
-import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import * as stateFastPath from "../state/aurotrone-state-db-fast-path.js";
+import { AGENT_FTS_SCHEMAS } from "../state/max-agent-fts-schema.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import * as stateFastPath from "../state/max-state-db-fast-path.js";
 import * as schemaScope from "../state/schema-migration-backup-scope.js";
 import * as backupArtifacts from "./doctor-migration-backup-artifacts.js";
 import { restoreDoctorMigrationBackup } from "./doctor-migration-backup-restore.js";
@@ -36,18 +36,18 @@ const protectedArchive = (pathname: string) =>
   });
 
 function createFixture(seed: (databasePath: string, value: string) => void, scoped = false) {
-  const stateDir = tempDirs.make("aurotrone-doctor-backup-");
-  const shared = path.join(stateDir, "state", "aurotrone.sqlite");
-  const agent = path.join(stateDir, "agents", "main", "aurotrone-agent.sqlite");
+  const stateDir = tempDirs.make("max-doctor-backup-");
+  const shared = path.join(stateDir, "state", "max.sqlite");
+  const agent = path.join(stateDir, "agents", "main", "max-agent.sqlite");
   seed(shared, "shared before migration");
   seed(agent, "agent before migration");
-  const env: NodeJS.ProcessEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const env: NodeJS.ProcessEnv = { ...process.env, MAX_STATE_DIR: stateDir };
   if (scoped) {
-    env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, "{}\n");
-    env.AUROTRONE_UPDATE_IN_PROGRESS = undefined;
-    env.AUROTRONE_UPDATE_POST_CORE_CONVERGENCE = undefined;
-    env.AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE = undefined;
+    env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
+    fs.writeFileSync(env.MAX_CONFIG_PATH, "{}\n");
+    env.MAX_UPDATE_IN_PROGRESS = undefined;
+    env.MAX_UPDATE_POST_CORE_CONVERGENCE = undefined;
+    env.MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE = undefined;
   }
   return { shared, agent, env };
 }
@@ -65,7 +65,7 @@ function listBackups(databasePath: string) {
 }
 
 async function capture(params: Parameters<typeof backupDoctorMigrationDatabases>[0]) {
-  const maintenance = createAurotroneDatabaseMaintenanceScope({
+  const maintenance = createMaxDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
   });
@@ -81,7 +81,7 @@ it.each([false, true])("preserves canonical FTS-only damage (mixed damage: %s)",
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     using database = new DatabaseSync(pathname);
     database.exec("CREATE TABLE preserved (value TEXT) STRICT;");
-    if (path.basename(pathname) === "aurotrone-agent.sqlite") {
+    if (path.basename(pathname) === "max-agent.sqlite") {
       const ddl = AGENT_FTS_SCHEMAS[0]?.match(
         /CREATE VIRTUAL TABLE[^;]+session_transcript_fts USING fts5[^;]+;/u,
       )?.[0];
@@ -293,7 +293,7 @@ describe("Doctor table-scoped migration backup selection", () => {
 
   beforeEach(() => {
     vi.spyOn(schemaScope, "resolveSchemaMigrationBackupTables").mockReturnValue(declaredTables);
-    vi.spyOn(stateFastPath, "needsAurotroneStateDatabaseSchemaRepair").mockResolvedValue(false);
+    vi.spyOn(stateFastPath, "needsMaxStateDatabaseSchemaRepair").mockResolvedValue(false);
     fixture = createFixture(seedDatabase, true);
   });
 
@@ -557,9 +557,9 @@ describe("Doctor table-scoped migration backup selection", () => {
   it.each([
     "full-only repair",
     "undeclared",
-    "AUROTRONE_UPDATE_IN_PROGRESS",
-    "AUROTRONE_UPDATE_POST_CORE_CONVERGENCE",
-    "AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
+    "MAX_UPDATE_IN_PROGRESS",
+    "MAX_UPDATE_POST_CORE_CONVERGENCE",
+    "MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE",
   ])("replaces scoped images with full images for %s", async (marker) => {
     await backup();
     const earlierBackups = [fixture.agent, fixture.shared].flatMap(listBackups);

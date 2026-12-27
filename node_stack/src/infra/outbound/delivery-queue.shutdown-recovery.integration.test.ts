@@ -14,7 +14,7 @@ const fixtures = installRecoveryHooks(true, false);
 
 it("delivers a reserved row once after shutdown before provider dispatch", async () => {
   const tmpDir = fixtures.tmpDir();
-  process.env.AUROTRONE_STATE_DIR = tmpDir;
+  process.env.MAX_STATE_DIR = tmpDir;
   const intentIds = ["lifecycle-fence-a", "lifecycle-fence-b"];
   for (const id of intentIds) {
     await enqueueDeliveryOnce(

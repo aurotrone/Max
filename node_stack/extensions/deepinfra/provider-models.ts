@@ -1,15 +1,15 @@
-import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
-import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { fetchLiveProviderModelRows } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { getCachedLiveCatalogValue } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { isStringArray } from "max/plugin-sdk/collection-input-runtime";
+import { withTrustedEnvProxyGuardedFetchMode } from "max/plugin-sdk/fetch-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { fetchLiveProviderModelRows } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { getCachedLiveCatalogValue } from "max/plugin-sdk/provider-catalog-shared";
 import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asPositiveSafeInteger, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-model-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { asPositiveSafeInteger, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { DEEPINFRA_BASE_URL, type DeepInfraSurfaceModel } from "./media-models.js";
 import { parseDeepInfraPricingCatalog } from "./pricing-api.js";
 import {
@@ -19,7 +19,7 @@ import {
 
 const log = createSubsystemLogger("deepinfra-models");
 
-const DEEPINFRA_MODELS_URL = `${DEEPINFRA_BASE_URL}/models?sort_by=aurotrone&filter=with_meta`;
+const DEEPINFRA_MODELS_URL = `${DEEPINFRA_BASE_URL}/models?sort_by=max&filter=with_meta`;
 const DEEPINFRA_PRICING_URL = "https://api.deepinfra.com/models/list";
 
 const DEEPINFRA_DEFAULT_CONTEXT_WINDOW = 128000;

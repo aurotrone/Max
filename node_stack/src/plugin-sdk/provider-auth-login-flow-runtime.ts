@@ -19,7 +19,7 @@ import {
 } from "../shared/provider-auth-result.js";
 import { formatProviderLoginCommand } from "../shared/provider-login-command.js";
 import { buildCommandChoiceReply } from "../wizard/command-choice.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 import type { ReplyPayload } from "./reply-payload.js";
 import type { RuntimeEnv } from "./runtime-env.js";
 
@@ -156,7 +156,7 @@ export async function prepareProviderChannelLogin(params: {
   commandAuthorized: boolean;
   senderIsOwner: boolean;
   isPrivateChat: boolean;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   workspaceDir?: string;
   signal?: AbortSignal;
@@ -176,7 +176,7 @@ export async function prepareProviderChannelLogin(params: {
     return {
       status: "rejected",
       reply: {
-        text: "No chat owner is configured. Ask the Aurotrone owner to add your chat account to `commands.ownerAllowFrom` in the Aurotrone configuration, then send `/login` again.",
+        text: "No chat owner is configured. Ask the Max owner to add your chat account to `commands.ownerAllowFrom` in the Max configuration, then send `/login` again.",
       },
     };
   }
@@ -184,7 +184,7 @@ export async function prepareProviderChannelLogin(params: {
     return {
       status: "rejected",
       reply: {
-        text: "Only an Aurotrone owner can sign in here. Ask the owner to connect this provider or grant you owner access.",
+        text: "Only an Max owner can sign in here. Ask the owner to connect this provider or grant you owner access.",
       },
     };
   }
@@ -192,7 +192,7 @@ export async function prepareProviderChannelLogin(params: {
     return {
       status: "reply",
       reply: {
-        text: "Provider login requires a private chat or the Aurotrone app. Open a private chat with Aurotrone and send `/login` there.",
+        text: "Provider login requires a private chat or the Max app. Open a private chat with Max and send `/login` there.",
       },
     };
   }
@@ -281,7 +281,7 @@ function buildProviderChannelLoginPrompter(params: {
 
 export async function refreshProviderLoginAuthState(params: {
   agentId: string;
-  readConfig: () => AurotroneConfig;
+  readConfig: () => MaxConfig;
 }): Promise<void> {
   const { refreshModelAuthStateAfterMutation } = await import("../gateway/model-auth-refresh.js");
   await refreshModelAuthStateAfterMutation(params.readConfig, params.agentId);
@@ -290,13 +290,13 @@ export async function refreshProviderLoginAuthState(params: {
 export async function runProviderChannelLoginFlow(params: {
   choice: ProviderChannelLoginChoice;
   agentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
   sendMessage: (message: string) => Promise<void>;
   sendReply?: (reply: ProviderLoginReply) => Promise<void> | void;
   sendDeviceCode?: NonNullable<ModelsAuthLoginFlowOptions["prompter"]["deviceCode"]>;
   signal?: AbortSignal;
-  readConfig?: () => AurotroneConfig;
+  readConfig?: () => MaxConfig;
   runLoginFlow?: typeof runModelsAuthLoginFlow;
 }): Promise<ModelsAuthLoginFlowResult> {
   const openUrl = async (url: string) => {
@@ -355,11 +355,11 @@ export async function runProviderChannelLoginFlow(params: {
 
 function formatProviderLoginControlUiHandoff(choice: ProviderChannelLoginChoice): string {
   if (choice.mode === "setup") {
-    return `${choice.label} needs provider setup. In the Aurotrone app, open Models → Configure Models, then choose “${choice.label}”.`;
+    return `${choice.label} needs provider setup. In the Max app, open Models → Configure Models, then choose “${choice.label}”.`;
   }
   return choice.mode === "secret"
-    ? `${choice.label} needs secure input that chat must not store. In the Aurotrone app, open Models → Connect provider, then choose “${choice.label}”.`
-    : `${choice.label} needs provider sign-in. In the Aurotrone app, open Models → Connect provider, then choose “${choice.label}”.`;
+    ? `${choice.label} needs secure input that chat must not store. In the Max app, open Models → Connect provider, then choose “${choice.label}”.`
+    : `${choice.label} needs provider sign-in. In the Max app, open Models → Connect provider, then choose “${choice.label}”.`;
 }
 
 export function buildProviderLoginChoicesReply(
@@ -388,7 +388,7 @@ export function buildProviderLoginChoicesReply(
       text:
         resolution.status === "providers"
           ? "No OAuth sign-in providers are available. Use /login <provider> for other connection options."
-          : "No provider connections are available. Enable a provider plugin under Models in the Aurotrone app.",
+          : "No provider connections are available. Enable a provider plugin under Models in the Max app.",
     };
   }
   const heading =

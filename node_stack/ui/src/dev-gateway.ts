@@ -6,12 +6,12 @@ export type ControlUiDevGateway = {
 };
 
 declare global {
-  var AUROTRONE_UI_DEV_GATEWAY: ControlUiDevGateway | undefined;
-  var AUROTRONE_UI_DEV_SERVER: boolean | undefined;
+  var MAX_UI_DEV_GATEWAY: ControlUiDevGateway | undefined;
+  var MAX_UI_DEV_SERVER: boolean | undefined;
 }
 
 export function configuredUiDevGateway(): ControlUiDevGateway | undefined {
-  return isRemoteControlUiIngress() ? undefined : globalThis.AUROTRONE_UI_DEV_GATEWAY;
+  return isRemoteControlUiIngress() ? undefined : globalThis.MAX_UI_DEV_GATEWAY;
 }
 
 export function isConfiguredUiDevGateway(url: string): boolean {

@@ -57,8 +57,8 @@ flow:
                     const entryUrl = pathToFileURL(path.join(env.repoRoot, "dist/plugin-sdk/plugin-entry.js")).href;
                     await fs.mkdir(fixtureDir, { recursive: true });
                     await fs.writeFile(path.join(fixtureDir, "index.js"), config.fixtureSource.replace("__PLUGIN_ENTRY_URL__", entryUrl));
-                    await fs.writeFile(path.join(fixtureDir, "package.json"), JSON.stringify({ name: "@aurotrone/qa-handled-history", version: "0.0.0", type: "module", aurotrone: { extensions: ["./index.js"] } }));
-                    await fs.writeFile(path.join(fixtureDir, "aurotrone.plugin.json"), JSON.stringify({
+                    await fs.writeFile(path.join(fixtureDir, "package.json"), JSON.stringify({ name: "@max/qa-handled-history", version: "0.0.0", type: "module", max: { extensions: ["./index.js"] } }));
+                    await fs.writeFile(path.join(fixtureDir, "max.plugin.json"), JSON.stringify({
                       id: config.pluginId, activation: { onStartup: true },
                       configSchema: { type: "object", properties: { prompt: { type: "string" }, reply: { type: "string" } }, required: ["prompt", "reply"], additionalProperties: false },
                     }));

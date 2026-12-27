@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { redactQaGatewayDebugText } from "./gateway-log-redaction.js";
 import type { QaSuiteScenarioResult } from "./suite-types.js";
 

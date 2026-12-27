@@ -9,8 +9,8 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { tryResolveCronJobEffectiveAgentId } from "../agent-id.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import {
@@ -133,10 +133,10 @@ function skipRequest(
 }
 
 export function requestCronRunsInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunQueueOperations["cron.requestRuns"]["input"],
 ): CronRunQueueOperations["cron.requestRuns"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const hasEvents = input.requests.some((request) => request.event !== undefined);
       if (hasEvents) {
@@ -313,10 +313,10 @@ function requestCronRunsInDatabase(
 }
 
 export function drainCronQueueInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunQueueOperations["cron.drainQueue"]["input"],
 ): CronRunQueueOperations["cron.drainQueue"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const hasEvents = input.requests.some((request) => request.event !== undefined);
       if (hasEvents) {
@@ -555,7 +555,7 @@ function drainCronQueueInDatabase(
 }
 
 export function requestAndDrainCronRunsInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunQueueOperations["cron.requestRuns"]["input"],
   queue: Pick<
     CronRunQueueOperations["cron.drainQueue"]["input"],
@@ -572,7 +572,7 @@ export function requestAndDrainCronRunsInWorker(
   jobs: Map<string, CronStoredJob>,
 ): CronRunQueueOperations["cron.requestRuns"]["output"] &
   CronRunQueueOperations["cron.drainQueue"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const receiptSchema = prepareCronRunReceiptWriteSchema(db);
       const currentJobs = [...jobs.values()];
@@ -610,10 +610,10 @@ export function requestAndDrainCronRunsInWorker(
 }
 
 export function cancelCronRequestsInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunQueueOperations["cron.cancelRequests"]["input"],
 ): CronRunQueueOperations["cron.cancelRequests"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const receiptSchema = prepareCronRunReceiptWriteSchema(db);
       const jobs = loadJobs(db, input.storeKey);
@@ -651,10 +651,10 @@ export function cancelCronRequestsInWorker(
 }
 
 export function reconcileCronRunSlotInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRunQueueOperations["cron.reconcileRunSlot"]["input"],
 ): CronRunQueueOperations["cron.reconcileRunSlot"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const job = loadJobs(db, input.storeKey).get(input.jobId);
       if (!job || job.state.runningReceiptId !== input.receiptId) {

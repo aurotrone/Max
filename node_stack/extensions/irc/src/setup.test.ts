@@ -2,14 +2,14 @@ import {
   expectStopPendingUntilAbort,
   startAccountAndTrackLifecycle,
   waitForStartedMocks,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import {
   createPluginSetupWizardAdapter,
   createPluginSetupWizardStatus,
   createQueuedWizardPrompter,
   promptSetupWizardAllowFrom,
   runSetupWizardConfigure,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   listIrcAccountIds,
@@ -66,9 +66,9 @@ const account: ResolvedIrcAccount = {
   host: "irc.example.com",
   port: 6697,
   tls: true,
-  nick: "aurotrone",
-  username: "aurotrone",
-  realname: "Aurotrone",
+  nick: "max",
+  username: "max",
+  realname: "Max",
   password: "",
   passwordSource: "none",
   config: {},
@@ -109,9 +109,9 @@ describe("irc setup", () => {
     expectIrcConfig(
       updateIrcAccountConfig(cfg, "work", {
         host: "irc.libera.chat",
-        nick: "aurotrone-work",
+        nick: "max-work",
       }),
-      { accounts: { work: { host: "irc.libera.chat", nick: "aurotrone-work" } } },
+      { accounts: { work: { host: "irc.libera.chat", nick: "max-work" } } },
     );
   });
 
@@ -123,13 +123,13 @@ describe("irc setup", () => {
         cfg,
         "default",
         "allowlist",
-        ["aurotrone", "#ops", "aurotrone", "*"],
+        ["max", "#ops", "max", "*"],
         (raw) => (raw === "*" || raw.startsWith("#") ? raw : `#${raw}`),
       ),
       {
         enabled: true,
         groupPolicy: "allowlist",
-        groups: { "#aurotrone": {}, "#ops": {}, "*": {} },
+        groups: { "#max": {}, "#ops": {}, "*": {} },
       },
     );
 
@@ -154,12 +154,12 @@ describe("irc setup", () => {
     const validate = (host: string, nick: string, port?: string) =>
       validateInput({ input: { host, nick, port } } as never);
     const portError = "IRC port must be between 1 and 65535.";
-    expect(validate("", "aurotrone")).toBe("IRC requires host.");
+    expect(validate("", "max")).toBe("IRC requires host.");
     expect(validate("irc.libera.chat", "")).toBe("IRC requires nick.");
-    expect(validate("irc.libera.chat", "aurotrone")).toBeNull();
-    expect(validate("irc.libera.chat", "aurotrone", "+07000")).toBeNull();
-    expect(validate("irc.libera.chat", "aurotrone", "7000x")).toBe(portError);
-    expect(validate("irc.libera.chat", "aurotrone", "70000")).toBe(portError);
+    expect(validate("irc.libera.chat", "max")).toBeNull();
+    expect(validate("irc.libera.chat", "max", "+07000")).toBeNull();
+    expect(validate("irc.libera.chat", "max", "7000x")).toBe(portError);
+    expect(validate("irc.libera.chat", "max", "70000")).toBe(portError);
 
     expect(
       applyAccountConfig({
@@ -170,11 +170,11 @@ describe("irc setup", () => {
           host: " irc.libera.chat ",
           port: "7000",
           tls: true,
-          nick: " aurotrone ",
+          nick: " max ",
           username: " auro ",
-          realname: " Aurotrone Bot ",
+          realname: " Max Bot ",
           password: " secret ",
-          channels: ["#aurotrone"],
+          channels: ["#max"],
         },
       } as never),
     ).toEqual(
@@ -184,11 +184,11 @@ describe("irc setup", () => {
         host: "irc.libera.chat",
         port: 7000,
         tls: true,
-        nick: "aurotrone",
+        nick: "max",
         username: "auro",
-        realname: "Aurotrone Bot",
+        realname: "Max Bot",
         password: "secret",
-        channels: ["#aurotrone"],
+        channels: ["#max"],
       }),
     );
   });
@@ -198,11 +198,11 @@ describe("irc setup", () => {
       textValues: [
         "irc.libera.chat",
         "6700",
-        "aurotrone-bot",
-        "aurotrone",
-        "Aurotrone Bot",
-        "#aurotrone, #ops",
-        "#aurotrone, #ops",
+        "max-bot",
+        "max",
+        "Max Bot",
+        "#max, #ops",
+        "#max, #ops",
       ],
       selectValues: ["allowlist"],
       confirmValues: [true, false, false, false, true],
@@ -218,15 +218,15 @@ describe("irc setup", () => {
     expect(result.cfg.channels?.irc).toMatchObject({
       enabled: true,
       host: "irc.libera.chat",
-      nick: "aurotrone-bot",
+      nick: "max-bot",
       port: 6700,
-      username: "aurotrone",
-      realname: "Aurotrone Bot",
+      username: "max",
+      realname: "Max Bot",
       tls: true,
-      channels: ["#aurotrone", "#ops"],
+      channels: ["#max", "#ops"],
       groupPolicy: "allowlist",
     });
-    expect(Object.keys(result.cfg.channels?.irc?.groups ?? {})).toEqual(["#aurotrone", "#ops"]);
+    expect(Object.keys(result.cfg.channels?.irc?.groups ?? {})).toEqual(["#max", "#ops"]);
   });
 
   it("rejects partial IRC setup wizard ports", async () => {
@@ -251,7 +251,7 @@ describe("irc setup", () => {
     }
 
     const cfg = ircConfig({
-      accounts: { work: { host: "irc.libera.chat", nick: "aurotrone-work" } },
+      accounts: { work: { host: "irc.libera.chat", nick: "max-work" } },
     });
 
     const updated = await promptSetupWizardAllowFrom({

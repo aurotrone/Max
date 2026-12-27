@@ -1,6 +1,6 @@
 /// <reference lib="es2026.typedarrays" />
 
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
 import {
   DEVICE_AUTH_STORAGE_KEY_PREFIX,
   LEGACY_DEVICE_AUTH_STORAGE_KEY,
@@ -31,7 +31,7 @@ type DeviceIdentity = {
   privateKey: string;
 };
 
-const DEVICE_IDENTITY_STORAGE_KEY = "aurotrone-device-identity-v1";
+const DEVICE_IDENTITY_STORAGE_KEY = "max-device-identity-v1";
 
 function deviceAuthStorageKey(gatewayUrl: string): string {
   return `${DEVICE_AUTH_STORAGE_KEY_PREFIX}${gatewayCredentialScope(gatewayUrl)}`;

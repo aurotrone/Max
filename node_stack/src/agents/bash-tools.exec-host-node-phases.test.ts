@@ -149,8 +149,8 @@ describe("node execution target resolution", () => {
     expect(target.argv).toEqual(["cmd.exe", "/d", "/s", "/c", "tool --version"]);
     expect(target.env).toEqual({
       CUSTOM: "unchanged",
-      AUROTRONE_CHANNEL_CONTEXT: '{"sender":{"id":"sender-1"}}',
-      AUROTRONE_SUBAGENT_EXEC: "1",
+      MAX_CHANNEL_CONTEXT: '{"sender":{"id":"sender-1"}}',
+      MAX_SUBAGENT_EXEC: "1",
     });
   });
 
@@ -190,7 +190,7 @@ describe("node execution target resolution", () => {
       nodes: [
         executableNode("node-shared-exec", {
           displayName: "build-worker",
-          clientId: "aurotrone-macos",
+          clientId: "max-macos",
         }),
         executableNode("node-shared-canvas", {
           displayName: "build-worker",
@@ -225,7 +225,7 @@ describe("node execution target resolution", () => {
       "missing credentials",
       new GatewayCredentialsRequiredError({
         method: "node.list",
-        configPath: "/tmp/aurotrone.json",
+        configPath: "/tmp/max.json",
       }),
     ],
     [

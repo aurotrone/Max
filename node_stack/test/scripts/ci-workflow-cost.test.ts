@@ -11,7 +11,7 @@ import {
 const before = "a".repeat(40);
 const head = "b".repeat(40);
 const context = {
-  repo: { owner: "aurotrone", repo: "aurotrone" },
+  repo: { owner: "max", repo: "max" },
   ref: "refs/heads/main",
   sha: head,
   runId: 100,
@@ -83,7 +83,7 @@ describe("Darwin tooling event scope", () => {
       step.run?.startsWith("node scripts/run-vitest.mjs "),
     );
     expect(steps).toHaveLength(1);
-    expect(workflow.jobs.darwin.env.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+    expect(workflow.jobs.darwin.env.MAX_VITEST_MAX_WORKERS).toBe("2");
     expect(steps[0].run.split(/\s+/u)).toEqual(
       expect.arrayContaining([
         "test/scripts/pr-wrapper-workflow.test.ts",
@@ -162,7 +162,7 @@ async function scheduledScope(
     event: "schedule",
     head_sha: options.identical ? head : before,
     run_attempt: 1,
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    head_repository: { full_name: "max/Max" },
   };
   const jobs = (options.completedJobs ?? ["Proof"]).map((name) => ({
     name,
@@ -245,7 +245,7 @@ async function scheduledScope(
         SCHEDULED_PROOFS: options.proofs,
         SCHEDULED_CODEQL_CONFIG: options.codeqlConfig,
         SCHEDULED_GIT_DIFF: options.gitFiles ? "true" : "false",
-        SCHEDULED_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/example.yml@refs/heads/main",
+        SCHEDULED_WORKFLOW_REF: "max/Max/.github/workflows/example.yml@refs/heads/main",
       },
     },
     core: { setOutput: output, notice, warning: vi.fn() },
@@ -329,7 +329,7 @@ describe("bounded scheduled proof reuse", () => {
           runInNewContext(job.if.slice(3, -2), {
             github: {
               event_name: event,
-              repository: "aurotrone/aurotrone",
+              repository: "max/Max",
               ref: "refs/heads/main",
               event: { pull_request: { draft: false } },
             },
@@ -595,7 +595,7 @@ describe("independent scheduled node runtime proofs", () => {
       ["typescript", "rust"].map((id) => [
         id,
         runInNewContext(workflow.jobs[id].if.slice(3, -2), {
-          github: { event_name: "schedule", repository: "aurotrone/aurotrone" },
+          github: { event_name: "schedule", repository: "max/Max" },
           cancelled: () => false,
           needs: { scope: { outputs } },
         }),
@@ -609,7 +609,7 @@ describe("independent scheduled node runtime proofs", () => {
     ["test/scripts/example.test.ts", true, false],
     ["package.json", true, false],
     ["pnpm-lock.yaml", true, false],
-    ["crates/aurotrone-node-host/src/main.rs", true, true],
+    ["crates/max-node-host/src/main.rs", true, true],
     ["packages/gateway-protocol/src/version.ts", true, true],
     ["test/fixtures/node-invoke-lifecycle-contract.json", true, true],
     [".github/workflows/node-runtime-conformance.yml", true, true],
@@ -671,7 +671,7 @@ describe("pull request node contract owners", () => {
     },
     { files: [{ filename: ".cargo/config.toml", status: "modified" }], expected: [false, true] },
     {
-      files: [{ filename: "crates/aurotrone-node-host/src/main.rs", status: "modified" }],
+      files: [{ filename: "crates/max-node-host/src/main.rs", status: "modified" }],
       expected: [true, true],
     },
     {
@@ -793,17 +793,17 @@ describe("node runtime event scope", () => {
     [["patches/vitest@5.0.1.patch"], true],
     [["patches/README.md", "patches/vitest@5.0.1.patch"], true],
     [["patches/runtime-fixture.md"], true],
-    [["crates/aurotrone-node-host/SIDECAR_PROTOCOL.md"], false],
+    [["crates/max-node-host/SIDECAR_PROTOCOL.md"], false],
     [
-      ["crates/aurotrone-node-host/SIDECAR_PROTOCOL.md", "crates/aurotrone-node-host/src/main.rs"],
+      ["crates/max-node-host/SIDECAR_PROTOCOL.md", "crates/max-node-host/src/main.rs"],
       true,
     ],
-    [["crates/aurotrone-node-host/Cargo.toml"], true],
+    [["crates/max-node-host/Cargo.toml"], true],
     [[".cargo/config.toml"], true],
     [["ui/config/control-ui-solid.ts"], true],
     [["rust-toolchain.toml"], true],
     [["test/fixtures/node-sidecar-handshake-v1.json"], true],
-    [["crates/aurotrone-node-host/tests/fixtures/README.md"], true],
+    [["crates/max-node-host/tests/fixtures/README.md"], true],
     [[".github/workflows/node-runtime-conformance.yml"], true],
   ] as const)("routes %j", (files, expected) => {
     const workflow = readWorkflow(".github/workflows/node-runtime-conformance.yml");
@@ -938,7 +938,7 @@ describe("workflow cost admission", () => {
   });
 
   it("keeps closeout on release-input pushes and the existing manual completion route", () => {
-    const workflow = readWorkflow(".github/workflows/aurotrone-stable-main-closeout.yml");
+    const workflow = readWorkflow(".github/workflows/max-stable-main-closeout.yml");
     expect(workflow.on.workflow_run).toBeUndefined();
     expect(workflow.on.workflow_dispatch.inputs.tag).toBeDefined();
     expect(workflow.jobs.resolve.if).toBeUndefined();
@@ -972,7 +972,7 @@ describe("workflow cost admission", () => {
     );
     for (const backend of ["", "runson"]) {
       expect(
-        runInNewContext(manifest.env.AUROTRONE_CI_DOCS_CHANGED.slice(3, -2), {
+        runInNewContext(manifest.env.MAX_CI_DOCS_CHANGED.slice(3, -2), {
           github: { event_name: "schedule" },
           inputs: {},
           steps: {

@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { validateReviewArtifacts } from "./review-artifacts.mjs";
 
-const gitExecutable = process.env.AUROTRONE_PR_GIT || process.env.GIT_EXEC || "git";
+const gitExecutable = process.env.MAX_PR_GIT || process.env.GIT_EXEC || "git";
 const git = (...args) => execFileSync(gitExecutable, args, { encoding: "utf8" }).trim();
 
 function readRegular(path) {

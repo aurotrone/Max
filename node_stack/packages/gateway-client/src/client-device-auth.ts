@@ -1,4 +1,4 @@
-import { toStringifiedError } from "@aurotrone/normalization-core/stringified-error";
+import { toStringifiedError } from "@max/normalization-core/stringified-error";
 
 export type DeviceAuthTokenRecord = {
   token?: string;

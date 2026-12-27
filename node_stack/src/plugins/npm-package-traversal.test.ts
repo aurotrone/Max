@@ -4,20 +4,20 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listManagedNpmRootPackageNames } from "./install-managed-npm-state.js";
 import {
-  auditAurotronePeerDependenciesInManagedNpmRoot as auditPeers,
-  relinkAurotronePeerDependenciesInManagedNpmRoot as repairPeers,
+  auditMaxPeerDependenciesInManagedNpmRoot as auditPeers,
+  relinkMaxPeerDependenciesInManagedNpmRoot as repairPeers,
 } from "./plugin-peer-link.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
-const makeRoot = () => tempDirs.make("aurotrone-npm-traversal");
+const makeRoot = () => tempDirs.make("max-npm-traversal");
 
 function writePackage(dir: string) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     path.join(dir, "package.json"),
-    JSON.stringify({ name: path.basename(dir), peerDependencies: { aurotrone: "*" } }),
+    JSON.stringify({ name: path.basename(dir), peerDependencies: { max: "*" } }),
   );
 }
 
@@ -31,7 +31,7 @@ async function expectRepair(npmRoot: string, packageNames: string[]) {
 it("preserves scan order and repairs only real package directories", async () => {
   const npmRoot = makeRoot();
   const modules = path.join(npmRoot, "node_modules");
-  const realNames = ["zeta", "@s/zeta", "@s/alpha", "alpha", "aurotrone", ".hidden", ".bin"];
+  const realNames = ["zeta", "@s/zeta", "@s/alpha", "alpha", "max", ".hidden", ".bin"];
   for (const name of realNames) {
     writePackage(path.join(modules, name));
   }
@@ -40,10 +40,10 @@ it("preserves scan order and repairs only real package directories", async () =>
 
   const names = await listManagedNpmRootPackageNames(npmRoot);
   expect([...names]).toEqual([".hidden", "@s/alpha", "@s/zeta", "alpha", "zeta"]);
-  const repairNames = ["@s/alpha", "@s/zeta", "alpha", "aurotrone", "zeta"];
+  const repairNames = ["@s/alpha", "@s/zeta", "alpha", "max", "zeta"];
   await expectRepair(npmRoot, repairNames);
   for (const name of repairNames) {
-    expect(fs.realpathSync(path.join(modules, name, "node_modules", "aurotrone"))).toBe(
+    expect(fs.realpathSync(path.join(modules, name, "node_modules", "max"))).toBe(
       fs.realpathSync(process.cwd()),
     );
   }
@@ -104,7 +104,7 @@ for (const [owner, read, empty] of [
       fs.mkdirSync(scope, { recursive: true });
       const readdir = fs.promises.readdir;
       vi.spyOn(fs.promises, "readdir").mockImplementationOnce(async (dir, options) => {
-        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent fault-injection spy; the production caller owns these nonrecursive options.
+        // oxlint-disable-next-line max-boundaries/no-recursive-readdir -- Transparent fault-injection spy; the production caller owns these nonrecursive options.
         const entries = await readdir(dir, options);
         fs.rmdirSync(scope);
         if (kind === "file") {

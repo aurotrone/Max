@@ -1,4 +1,4 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { recordPluginCandidateInstallOwner } from "./candidate-install-owner.js";
@@ -12,15 +12,15 @@ afterEach(() => {
   vi.doUnmock("../logging/subsystem.js");
 });
 
-const ENV: NodeJS.ProcessEnv = { HOME: "/tmp/aurotrone-test-home" };
+const ENV: NodeJS.ProcessEnv = { HOME: "/tmp/max-test-home" };
 let loadCase = 0;
 
 const RECORDS: Record<string, PluginInstallRecord> = {
   weixin: {
     source: "npm",
-    spec: "@tencent-weixin/aurotrone-weixin@2.3.7",
+    spec: "@tencent-weixin/max-weixin@2.3.7",
     installPath:
-      "/tmp/aurotrone-test-home/.aurotrone/npm/node_modules/@tencent-weixin/aurotrone-weixin",
+      "/tmp/max-test-home/.max/npm/node_modules/@tencent-weixin/max-weixin",
   } as PluginInstallRecord,
 };
 
@@ -45,7 +45,7 @@ async function loadWithMocks(params: {
     return params.loadRecords ? params.loadRecords(opts.env) : RECORDS;
   });
 
-  vi.doMock("./discovery.js", () => ({ discoverAurotronePlugins: discoverSpy }));
+  vi.doMock("./discovery.js", () => ({ discoverMaxPlugins: discoverSpy }));
   vi.doMock("./installed-plugin-index-record-reader.js", () => ({
     loadInstalledPluginIndexInstallRecordsSync: loadRecordsSpy,
   }));
@@ -87,10 +87,10 @@ function createChannelCandidate(params: {
 }): PluginCandidate {
   return {
     idHint: params.idHint ?? "hint-plugin",
-    source: "/tmp/aurotrone-test-plugin/index.js",
-    rootDir: "/tmp/aurotrone-test-plugin",
+    source: "/tmp/max-test-plugin/index.js",
+    rootDir: "/tmp/max-test-plugin",
     origin: params.origin ?? "global",
-    packageName: "@vendor/aurotrone-test-plugin",
+    packageName: "@vendor/max-test-plugin",
     packageManifest: {
       ...(params.pluginId ? { plugin: { id: params.pluginId } } : {}),
       channel: {
@@ -119,7 +119,7 @@ describe("listChannelCatalogEntries", () => {
     const supplied: Record<string, PluginInstallRecord> = {
       slack: {
         source: "npm",
-        spec: "@aurotrone/slack@1.0.0",
+        spec: "@max/slack@1.0.0",
       } as PluginInstallRecord,
     };
 
@@ -149,7 +149,7 @@ describe("listChannelCatalogEntries", () => {
     expect(discoverSpy).toHaveBeenCalledTimes(1);
     expect(firstDiscoverOptions(discoverSpy)).not.toHaveProperty("installRecords");
     expect(warnSpy).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("installed channels may be missing. Run aurotrone doctor"),
+      expect.stringContaining("installed channels may be missing. Run max doctor"),
       { error },
     );
   });
@@ -168,9 +168,9 @@ describe("listChannelCatalogEntries", () => {
       {
         pluginId: "package-plugin",
         origin: "global",
-        packageName: "@vendor/aurotrone-test-plugin",
+        packageName: "@vendor/max-test-plugin",
         workspaceDir: undefined,
-        rootDir: "/tmp/aurotrone-test-plugin",
+        rootDir: "/tmp/max-test-plugin",
         channel: {
           id: "test-channel",
           name: "Test Channel",
@@ -218,13 +218,13 @@ describe("listChannelCatalogEntries", () => {
     { name: "local npm archive", origin: "global", source: "npm", archive: true },
   ] as const)("retains the canonical trust decision for $name", async (scenario) => {
     const { module } = await loadWithMocks({});
-    const rootDir = "/tmp/aurotrone-test-slack/current";
+    const rootDir = "/tmp/max-test-slack/current";
     const candidate = recordPluginCandidateInstallOwner(
       {
         ...createChannelCandidate({ idHint: "slack", origin: scenario.origin }),
         source: `${rootDir}/index.js`,
         rootDir,
-        packageName: "@aurotrone/slack",
+        packageName: "@max/slack",
         packageManifest: { channel: { id: "slack", label: "Slack", blurb: "Slack channel" } },
       },
       "unowned" in scenario ? undefined : "slack",
@@ -234,8 +234,8 @@ describe("listChannelCatalogEntries", () => {
       scenario.source === "aurohub"
         ? {
             source: "aurohub",
-            spec: "aurohub:@aurotrone/slack",
-            aurohubPackage: "@aurotrone/slack",
+            spec: "aurohub:@max/slack",
+            aurohubPackage: "@max/slack",
             installPath: rootDir,
             ...("legacy" in scenario
               ? {}
@@ -243,9 +243,9 @@ describe("listChannelCatalogEntries", () => {
           }
         : {
             source: "npm",
-            spec: "@aurotrone/slack@2026.9.4",
-            resolvedName: "conflict" in scenario ? "@vendor/slack" : "@aurotrone/slack",
-            installPath: "stalePath" in scenario ? "/tmp/aurotrone-test-slack/previous" : rootDir,
+            spec: "@max/slack@2026.9.4",
+            resolvedName: "conflict" in scenario ? "@vendor/slack" : "@max/slack",
+            installPath: "stalePath" in scenario ? "/tmp/max-test-slack/previous" : rootDir,
             ...("archive" in scenario ? { sourcePath: "/tmp/slack.tgz" } : {}),
           };
     const entry = module.listChannelCatalogEntries({

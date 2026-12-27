@@ -70,8 +70,8 @@ if (values.prepare) {
     ? {
         summary: JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8")),
         env: {
-          ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {}),
-          AUROTRONE_STATE_DIR: root,
+          ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {}),
+          MAX_STATE_DIR: root,
         },
       }
     : await generateTeamShapeStressFixture({
@@ -85,7 +85,7 @@ if (values.prepare) {
     const savedEnv = process.env;
     process.env = {
       ...fixture.env,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
       TMPDIR: path.join(root, "tmp"),
     };
     try {
@@ -97,7 +97,7 @@ if (values.prepare) {
       const { writePersistedInstalledPluginIndexInstallRecordsWithLease } =
         await import("../../src/plugins/installed-plugin-index-records.js");
       const { npmDir } = resolvePluginInstallRoots(process.env);
-      const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
+      const config = JSON.parse(readFileSync(path.join(root, "max.json"), "utf8"));
       const { pluginIds, pluginsDir } = writePluginFixtures(root, {
         count: 44,
         activationOnStartup: false,
@@ -118,7 +118,7 @@ if (values.prepare) {
           JSON.stringify({
             name: packageName,
             version: "1.0.0",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           }),
         );
         records[id] = {
@@ -186,15 +186,15 @@ const gateway = spawn(
   {
     detached: true,
     stdio: ["ignore", "pipe", "pipe", "ipc"],
-    env: createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
+    env: createGatewayBenchEnv(path.join(root, "home"), path.join(root, "max.json"), {
       startupTrace: false,
       caseEnv: {
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_PROFILE: `plugins-list-${port}`,
-        AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-plugins-list-${port}`,
-        AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.plugins-list-${port}`,
+        MAX_STATE_DIR: root,
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_PROFILE: `plugins-list-${port}`,
+        MAX_SYSTEMD_UNIT: `max-gateway-plugins-list-${port}`,
+        MAX_LAUNCHD_LABEL: `ai.max.plugins-list-${port}`,
         TMPDIR: path.join(root, "tmp"),
       },
     }),

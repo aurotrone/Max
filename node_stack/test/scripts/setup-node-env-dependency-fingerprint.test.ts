@@ -31,7 +31,7 @@ it("fingerprints dependency install inputs and rejects unaudited lifecycle scrip
     scripts: { ...lifecycleScripts, test: "vitest run" },
     devDependencies: { vitest: "1.0.0" },
   };
-  writeManifest({ ...manifest, aurotrone: { schemaVersions: { agent: 17, state: 6 } } });
+  writeManifest({ ...manifest, max: { schemaVersions: { agent: 17, state: 6 } } });
   const frozenLock =
     "lockfileVersion: '9.0'\nimporters:\n  .: {}\n  packages/worker: {}\nsnapshots:\n  example@1.0.0:\n    dependencies:\n      get-caller-file: 2.0.5\n";
   writeLock(frozenLock);
@@ -174,7 +174,7 @@ it("rejects unmerged index inputs", () => {
 });
 
 function createFingerprintFixture() {
-  const root = tempDirs.make("aurotrone-dependency-fingerprint-");
+  const root = tempDirs.make("max-dependency-fingerprint-");
   const run = (command: string, args: string[], input?: string) =>
     execFileSync(command, args, {
       cwd: root,

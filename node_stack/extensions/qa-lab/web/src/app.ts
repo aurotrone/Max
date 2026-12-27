@@ -1,5 +1,5 @@
-import { formatErrorMessage as formatSharedErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { QaBusStateSnapshot } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import { formatErrorMessage as formatSharedErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { QaBusStateSnapshot } from "max/plugin-sdk/qa-channel-protocol";
 import { defaultQaModelForMode, isQaFastModeEnabled } from "../../model-selection.js";
 import { deleteCaptureData } from "./capture-actions.js";
 import { normalizeCaptureSavedView, normalizeCaptureSavedViews } from "./capture-saved-view.js";
@@ -837,7 +837,7 @@ export async function createQaLabApp(root: HTMLDivElement) {
     });
     bindValue("#runtime-pair", "change", (value) => {
       const runtimePair: RunnerSelection["runtimePair"] =
-        value === "aurotrone,codex" ? ["aurotrone", "codex"] : null;
+        value === "max,codex" ? ["max", "codex"] : null;
       updateRunnerDraft((draft) => ({ ...draft, runtimePair }));
     });
     bindValue("#runtime-pair-lane", "change", (value) => {

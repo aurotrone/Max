@@ -1,13 +1,13 @@
 ---
-summary: "Use Amazon Bedrock Mantle OpenAI-compatible and Claude Messages models with Aurotrone"
+summary: "Use Amazon Bedrock Mantle OpenAI-compatible and Claude Messages models with Max"
 read_when:
-  - You want to use Bedrock Mantle hosted OSS models with Aurotrone
+  - You want to use Bedrock Mantle hosted OSS models with Max
   - You need the Mantle OpenAI-compatible endpoint for GPT-OSS, Qwen, Kimi, or GLM
   - You want to use Claude Opus 5, Sonnet 5, or Mythos 5 through Amazon Bedrock Mantle
 title: "Amazon Bedrock Mantle"
 ---
 
-Aurotrone includes a bundled **Amazon Bedrock Mantle** provider that connects to
+Max includes a bundled **Amazon Bedrock Mantle** provider that connects to
 the Mantle OpenAI-compatible endpoint. Mantle hosts open-source and
 third-party models (GPT-OSS, Qwen, Kimi, GLM, and similar) through a standard
 `/v1/chat/completions` surface backed by Bedrock infrastructure. Mantle also
@@ -43,7 +43,7 @@ Choose your preferred auth method and follow the setup steps.
       </Step>
       <Step title="Verify models are discovered">
         ```bash
-        aurotrone models list
+        max models list
         ```
 
         Discovered models appear under the `amazon-bedrock-mantle` provider. No
@@ -67,15 +67,15 @@ Choose your preferred auth method and follow the setup steps.
       </Step>
       <Step title="Verify models are discovered">
         ```bash
-        aurotrone models list
+        max models list
         ```
 
-        Aurotrone generates a Mantle bearer token from the credential chain automatically.
+        Max generates a Mantle bearer token from the credential chain automatically.
       </Step>
     </Steps>
 
     <Tip>
-    When `AWS_BEARER_TOKEN_BEDROCK` is not set, Aurotrone mints the bearer token for you from the AWS default credential chain, including shared credentials/config profiles, SSO, web identity, and instance or task roles.
+    When `AWS_BEARER_TOKEN_BEDROCK` is not set, Max mints the bearer token for you from the AWS default credential chain, including shared credentials/config profiles, SSO, web identity, and instance or task roles.
     </Tip>
 
   </Tab>
@@ -83,8 +83,8 @@ Choose your preferred auth method and follow the setup steps.
 
 ## Automatic model discovery
 
-When `AWS_BEARER_TOKEN_BEDROCK` is set, Aurotrone uses it directly. Otherwise,
-Aurotrone attempts to generate a Mantle bearer token from the AWS default
+When `AWS_BEARER_TOKEN_BEDROCK` is set, Max uses it directly. Otherwise,
+Max attempts to generate a Mantle bearer token from the AWS default
 credential chain. It then discovers available Mantle models by querying the
 region's `/v1/models` endpoint.
 
@@ -112,7 +112,7 @@ To keep the Mantle plugin enabled but suppress automatic discovery and IAM
 bearer-token generation, disable the plugin-owned discovery toggle:
 
 ```bash
-aurotrone config set plugins.entries.amazon-bedrock-mantle.config.discovery.enabled false
+max config set plugins.entries.amazon-bedrock-mantle.config.discovery.enabled false
 ```
 
 <Note>
@@ -167,7 +167,7 @@ complete Claude model entries you want to use.
   <Accordion title="Reasoning support">
     Reasoning support is inferred from model IDs containing patterns like
     `thinking`, `reasoner`, `reasoning`, `deepseek.r`, `gpt-oss-120b`, or
-    `gpt-oss-safeguard-120b`. Aurotrone sets `reasoning: true` automatically for
+    `gpt-oss-safeguard-120b`. Max sets `reasoning: true` automatically for
     matching models during discovery.
   </Accordion>
 
@@ -180,7 +180,7 @@ complete Claude model entries you want to use.
   </Accordion>
 
   <Accordion title="Claude via the Anthropic Messages route">
-    When automatic discovery owns the model list, Aurotrone appends five Claude
+    When automatic discovery owns the model list, Max appends five Claude
     models after a successful `/v1/models` lookup that returns at least one model:
     `amazon-bedrock-mantle/anthropic.claude-opus-5` (Claude Opus 5),
     `amazon-bedrock-mantle/anthropic.claude-sonnet-5` (Claude Sonnet 5),
@@ -195,12 +195,12 @@ complete Claude model entries you want to use.
     Claude Opus 5 publishes a 1,000,000-token context window, 128,000-token
     output limit, image input, and `$5/$25` input/output pricing. Adaptive
     thinking defaults to `high`; `/think off` disables thinking, and
-    `/think xhigh|max` uses the model's native effort levels. Aurotrone omits
+    `/think xhigh|max` uses the model's native effort levels. Max omits
     caller-selected sampling parameters.
 
     Claude Sonnet 5 always uses adaptive thinking and defaults to `high`
     effort. `/think off` and `/think minimal` map to `low` because the Mantle
-    route cannot disable thinking. Aurotrone also omits custom temperature for
+    route cannot disable thinking. Max also omits custom temperature for
     Sonnet 5 requests.
 
     Claude Mythos 5 is limited access. It publishes a 1,000,000-token context
@@ -211,7 +211,7 @@ complete Claude model entries you want to use.
     Claude Mythos Preview always requests reasoning, defaulting to `high`
     effort when no `/think` level is set (mapped from `xhigh`/`max` down to
     `high`, and `minimal` up to `low`). Opus 4.7 on Mantle streams without
-    model-provided reasoning, and Aurotrone omits its `temperature` parameter
+    model-provided reasoning, and Max omits its `temperature` parameter
     since Opus 4.7 does not accept sampling overrides on this route; Mythos
     Preview accepts a `temperature` override normally.
 

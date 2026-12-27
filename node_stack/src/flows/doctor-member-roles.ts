@@ -2,12 +2,12 @@ import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-fa
 import {
   listMissingMemberRolePresets,
   withMissingMemberRolePresets,
-} from "../gateway/aurotrone-id/member-role-presets.js";
-import { createRoleSandboxReadinessCheck } from "../gateway/aurotrone-id/sandbox-availability.js";
+} from "../gateway/max-id/member-role-presets.js";
+import { createRoleSandboxReadinessCheck } from "../gateway/max-id/sandbox-availability.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
-import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
-import { readAurotroneIdUserProfiles } from "../state/user-profile-aurotrone-id.js";
+import { isMaxIdEnabled } from "../shared/max-id-policy.js";
+import { executeExistingMaxStateRead } from "../state/max-state-db-readonly.js";
+import { readMaxIdUserProfiles } from "../state/user-profile-max-id.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contribution-types.js";
 import {
   recordDoctorHealthWarnings,
@@ -36,11 +36,11 @@ export const memberRolesCheck: HealthCheck = {
         requirement,
         message,
         fixHint,
-        docsUrl: "https://docs.aurotrone.ai/gateway/operator-scopes#aurotrone-id-member-roles",
+        docsUrl: "https://docs.max.ai/gateway/operator-scopes#max-id-member-roles",
         ...(target ? { target } : {}),
       });
     };
-    const enabled = isAurotroneIdEnabled(cfg.gateway?.aurotroneId);
+    const enabled = isMaxIdEnabled(cfg.gateway?.maxId);
     let members: Map<string, string> | undefined;
     if (enabled) {
       try {
@@ -48,7 +48,7 @@ export const memberRolesCheck: HealthCheck = {
       } catch {
         warn(
           "membership-unreadable",
-          "Doctor could not read Aurotrone ID membership from the local auro record.",
+          "Doctor could not read Max ID membership from the local auro record.",
           "Check the local auro storage and linking status on Access, then rerun Doctor; membership was not verified.",
         );
       }
@@ -59,11 +59,11 @@ export const memberRolesCheck: HealthCheck = {
       (!enabled || members)
     ) {
       try {
-        const stored = await executeExistingAurotroneStateRead(
+        const stored = await executeExistingMaxStateRead(
           { env },
           { type: "userProfiles.catalog" },
         );
-        const linked = await readAurotroneIdUserProfiles([...(members?.keys() ?? [])], { env });
+        const linked = await readMaxIdUserProfiles([...(members?.keys() ?? [])], { env });
         const memberProfiles = new Set(Object.values(linked).map(({ id }) => id));
         const inactive =
           stored?.profiles.filter(
@@ -72,7 +72,7 @@ export const memberRolesCheck: HealthCheck = {
         if (inactive.length) {
           warn(
             "assignments-inactive",
-            `${inactive.length} profile(s) have inactive stored role assignments because gateway.roles.default is absent and they are not current linked Aurotrone ID members.`,
+            `${inactive.length} profile(s) have inactive stored role assignments because gateway.roles.default is absent and they are not current linked Max ID members.`,
             "Set gateway.roles.default to a defined role to enforce non-member profile assignments, or clear unused assignments with users.setRole (role: null).",
           );
         }
@@ -90,7 +90,7 @@ export const memberRolesCheck: HealthCheck = {
     for (const name of listMissingMemberRolePresetRepairs(cfg)) {
       warn(
         "missing-preset",
-        `Aurotrone ID preset role "${name}" has no definition.`,
+        `Max ID preset role "${name}" has no definition.`,
         "Accept Doctor's missing-preset repair, or define the role in gateway.roles.definitions.",
         name,
       );
@@ -105,7 +105,7 @@ export const memberRolesCheck: HealthCheck = {
       if (!definition) {
         warn(
           "member-role-undefined",
-          `Aurotrone ID member "${accountId}" has undefined role "${role}" and cannot connect.`,
+          `Max ID member "${accountId}" has undefined role "${role}" and cannot connect.`,
           `Define "${role}" in gateway.roles.definitions, or change this member's role on the Access page.`,
           accountId,
         );
@@ -127,7 +127,7 @@ export const memberRolesCheck: HealthCheck = {
         warn(
           "sandbox-unavailable",
           `Sandbox required for ${users.join(", ")}, but the configured ${engine} backend is unavailable; their runs will fail.`,
-          `Make the configured ${engine} sandbox backend available. Required exec and file tools do not fall back to the host; see https://docs.aurotrone.ai/gateway/sandboxing.`,
+          `Make the configured ${engine} sandbox backend available. Required exec and file tools do not fall back to the host; see https://docs.max.ai/gateway/sandboxing.`,
           role,
         );
       } else {
@@ -135,8 +135,8 @@ export const memberRolesCheck: HealthCheck = {
           "sandbox-image-missing",
           `Sandbox required for ${users.join(", ")}, but the sandbox image ${result.image} is missing; their runs will fail.`,
           result.doctorBuilds
-            ? `Accept Doctor's sandbox image build (aurotrone doctor --fix); see https://docs.aurotrone.ai/gateway/sandboxing.`
-            : `Build or pull ${result.image} with ${engine}; see https://docs.aurotrone.ai/gateway/sandboxing.`,
+            ? `Accept Doctor's sandbox image build (max doctor --fix); see https://docs.max.ai/gateway/sandboxing.`
+            : `Build or pull ${result.image} with ${engine}; see https://docs.max.ai/gateway/sandboxing.`,
           role,
         );
       }
@@ -146,7 +146,7 @@ export const memberRolesCheck: HealthCheck = {
 };
 
 function listMissingMemberRolePresetRepairs(cfg: DoctorHealthFlowContext["cfg"]) {
-  return cfg.gateway?.roles && isAurotroneIdEnabled(cfg.gateway.aurotroneId)
+  return cfg.gateway?.roles && isMaxIdEnabled(cfg.gateway.maxId)
     ? listMissingMemberRolePresets(cfg)
     : [];
 }
@@ -168,7 +168,7 @@ export async function runMemberRolesHealth(ctx: DoctorHealthFlowContext): Promis
   if (
     hasMemberRolePresetRepair(ctx) &&
     (await ctx.prompter.confirmAutoFix({
-      message: `Add missing Aurotrone ID role presets (${missing.map(({ target }) => target).join(", ")})? The config file is rewritten as JSON and comments are removed. Existing definitions, default, and assignments are preserved.`,
+      message: `Add missing Max ID role presets (${missing.map(({ target }) => target).join(", ")})? The config file is rewritten as JSON and comments are removed. Existing definitions, default, and assignments are preserved.`,
       initialValue: false,
     }))
   ) {
@@ -177,7 +177,7 @@ export async function runMemberRolesHealth(ctx: DoctorHealthFlowContext): Promis
     ctx.cfg = config;
     ctx.configResult.pendingChangePanels = [
       ...(ctx.configResult.pendingChangePanels ?? []),
-      `Added missing Aurotrone ID role presets: ${missing.map(({ target }) => target).join(", ")}.`,
+      `Added missing Max ID role presets: ${missing.map(({ target }) => target).join(", ")}.`,
     ];
     findings = await memberRolesCheck.detect({
       mode: "doctor",

@@ -276,7 +276,7 @@ describe("command explainer tree-sitter runtime", () => {
     ${"env -S 'sh -c \"id\"'"}                           | ${{ kind: "command-carrier", command: "env", flag: "-S" }}
     ${"env -iS 'sh -c \"id\"'"}                          | ${{ kind: "command-carrier", command: "env", flag: "-S" }}
     ${'env python -c "print(1)"'}                        | ${{ kind: "inline-eval", command: "python", flag: "-c" }}
-    ${'eval "$AUROTRONE_CMD"'}                            | ${{ kind: "eval" }}
+    ${'eval "$MAX_CMD"'}                            | ${{ kind: "eval" }}
     ${"builtin eval 'echo hi'"}                          | ${{ kind: "eval" }}
     ${". ./some-script.sh"}                              | ${{ kind: "source", command: "." }}
     ${"alias ll='ls -l'"}                                | ${{ kind: "alias" }}

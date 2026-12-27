@@ -4,8 +4,8 @@ import { opendir as fsOpendir, readdir as fsReaddir, stat as fsStat } from "node
 import * as os from "node:os";
 import { basename, dirname, isAbsolute, relative, resolve as resolvePath, sep } from "node:path";
 import type { Component, Keybinding, Text } from "@earendil-works/pi-tui";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { classifyAttachmentBytes } from "@aurotrone/media-core/attachment-classify";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { classifyAttachmentBytes } from "@max/media-core/attachment-classify";
 import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { hasErrnoCode, toErrorObject } from "../../../infra/errors.js";
 import { shortenPathWithHome } from "../../../infra/home-display.js";
@@ -261,7 +261,7 @@ function formatReadCall(args: ReadRenderArgs | undefined, theme: Theme): string 
   return `${theme.fg("toolTitle", theme.bold("read"))} ${pathDisplay}${formatReadLineRange(args, theme)}`;
 }
 
-function getAurotroneDocsClassification(
+function getMaxDocsClassification(
   absolutePath: string,
 ): CompactReadClassification | undefined {
   const packageRoot = dirname(getReadmePath());
@@ -297,7 +297,7 @@ function getCompactReadClassification(
     return { kind: "skill", label: basename(dirname(absolutePath)) || fileName };
   }
 
-  const docsClassification = getAurotroneDocsClassification(absolutePath);
+  const docsClassification = getMaxDocsClassification(absolutePath);
   if (docsClassification) {
     return docsClassification;
   }

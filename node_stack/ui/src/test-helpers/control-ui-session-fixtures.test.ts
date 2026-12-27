@@ -1,5 +1,5 @@
 import { runInNewContext } from "node:vm";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   createControlUiSessionFixtures,
@@ -116,7 +116,7 @@ it("persists runtime selection and restores the model runtime when cleared", () 
     model: "fixture-model",
     modelProvider: "fixture",
   });
-  const modelRuntime = { id: "aurotrone", source: "model" as const };
+  const modelRuntime = { id: "max", source: "model" as const };
   const sessions = createControlUiSessionFixtures(
     {
       rows: [row],

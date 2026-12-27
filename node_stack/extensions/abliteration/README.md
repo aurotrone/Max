@@ -1,11 +1,11 @@
-# Aurotrone Abliteration Provider
+# Max Abliteration Provider
 
-Official Aurotrone provider plugin for Abliteration's OpenAI-compatible API.
+Official Max provider plugin for Abliteration's OpenAI-compatible API.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/abliteration-provider
+max plugins install @max/abliteration-provider
 ```
 
-See <https://docs.aurotrone.ai/providers/abliteration> for setup and configuration.
+See <https://docs.max.ai/providers/abliteration> for setup and configuration.

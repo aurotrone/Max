@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createRealtimeTranscriptionWebSocketSession } from "aurotrone/plugin-sdk/realtime-transcription-session";
-import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createRealtimeTranscriptionWebSocketSession } from "max/plugin-sdk/realtime-transcription-session";
+import { withTimeout } from "max/plugin-sdk/text-utility-runtime";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import { afterEach, expect, it, vi } from "vitest";
 import type WebSocket from "ws";
 import { WebSocketServer } from "ws";
@@ -123,7 +123,7 @@ it.each([undefined, "requested-model"])(
       target_streaming_delay_ms: "240",
     };
     const resolved = provider.resolveConfig?.({
-      cfg: {} as AurotroneConfig,
+      cfg: {} as MaxConfig,
       rawConfig: { providers: { mistral } },
       requestedModel,
     });

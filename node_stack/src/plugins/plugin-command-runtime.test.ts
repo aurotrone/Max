@@ -21,7 +21,7 @@ import {
   type PluginCommandNativeCandidate,
   type PluginCommandRuntime,
 } from "./plugin-command-runtime.js";
-import type { AurotronePluginCommandDefinition } from "./plugin-command.types.js";
+import type { MaxPluginCommandDefinition } from "./plugin-command.types.js";
 import { PluginInstance } from "./plugin-instance.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
 import { markPluginRegistryRetired } from "./registry-lifecycle.js";
@@ -48,7 +48,7 @@ function registerCommand(
     channels?: string[];
     nativeNames?: Record<string, string>;
     acceptsArgs?: boolean;
-    activeRunSafe?: AurotronePluginCommandDefinition["activeRunSafe"];
+    activeRunSafe?: MaxPluginCommandDefinition["activeRunSafe"];
     handler?: (args?: string) => Promise<{ text: string }>;
   },
 ) {
@@ -187,7 +187,7 @@ describe("plugin command runtime", () => {
       config: { logging: { redactPatterns: ["private-detail"] } },
     });
     expect(reply.text).toContain("missing payload");
-    expect(reply.text).toContain("aurotrone doctor");
+    expect(reply.text).toContain("max doctor");
     expect(reply.text).not.toMatch(/fixture-secret-value|private-detail|at loader/);
     expect(reply.text!.length).toBeLessThan(400);
   });

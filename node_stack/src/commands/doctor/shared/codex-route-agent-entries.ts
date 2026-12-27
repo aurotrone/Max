@@ -1,4 +1,4 @@
-import { asOptionalRecord as asMutableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asMutableRecord } from "@max/normalization-core/record-coerce";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import type { MutableRecord } from "./codex-route-types.js";
 

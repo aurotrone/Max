@@ -20,13 +20,13 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   loadAuthProfileStoreForSecretsRuntime,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/agent-runtime";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import {
   updateAuthProfileStoreWithLock,
   upsertAuthProfileAsync,
   type OAuthCredential,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readCodexCliCredentialsAsync } from "./cli-credentials.js";
 import { buildCodexMigrationProvider } from "./provider.js";
@@ -358,9 +358,9 @@ describe("Codex migration credential inspection and persistence", () => {
     });
   });
 
-  it("imports auth into the selected agent directory under the effective Aurotrone home", async () => {
-    const effectiveHome = path.join(fixture.root, "aurotrone-home");
-    vi.stubEnv("AUROTRONE_HOME", effectiveHome);
+  it("imports auth into the selected agent directory under the effective Max home", async () => {
+    const effectiveHome = path.join(fixture.root, "max-home");
+    vi.stubEnv("MAX_HOME", effectiveHome);
     await writeAuth({ auth_mode: "apikey", OPENAI_API_KEY: "fixture-selected-agent-key" });
     const config: MigrationProviderContext["config"] = {
       agents: {

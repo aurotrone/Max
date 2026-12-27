@@ -70,7 +70,7 @@ suite.define(() => {
           expect(height).toBeGreaterThan(30);
           expect(height).toBeLessThan(80);
         }
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, menu, [trigger, options.last()], {
             animations: "disabled",
             elements: [menu],
@@ -110,7 +110,7 @@ suite.define(() => {
         sessionKey: session.key,
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, session.key));
-      const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
+      const pane = page.locator('max-chat-pane[aria-hidden="false"]');
       const menu = pane.locator(".chat-controls__permission-menu");
       const trigger = pane.locator('[data-chat-permission-select="true"]');
       await trigger.click();

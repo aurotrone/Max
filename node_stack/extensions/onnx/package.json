@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/onnx",
+  "name": "@max/onnx",
   "version": "2026.12.15",
-  "description": "Local ONNX decision models for Aurotrone",
+  "description": "Local ONNX decision models for Max",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -15,15 +15,15 @@
     "onnxruntime-node": "1.31.1"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/onnx",
-      "npmSpec": "@aurotrone/onnx",
+      "aurohubSpec": "aurohub:@max/onnx",
+      "npmSpec": "@max/onnx",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.9.6"
     },
@@ -32,7 +32,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "workerEntries": [
         "./src/inference.worker.ts"
       ],

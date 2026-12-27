@@ -8,15 +8,15 @@ read_when:
 title: "Beam plugin"
 ---
 
-The bundled `beam` plugin receives a sanitized coding-session snapshot over authenticated HTTP and shows it in the Control UI sidebar's **Beam** catalog. The source computer sends text out; Aurotrone never connects back to it and receives no filesystem, terminal, tool, or node capability.
+The bundled `beam` plugin receives a sanitized coding-session snapshot over authenticated HTTP and shows it in the Control UI sidebar's **Beam** catalog. The source computer sends text out; Max never connects back to it and receives no filesystem, terminal, tool, or node capability.
 
 ## Enable
 
 Beam is disabled by default.
 
 ```bash
-aurotrone plugins enable beam
-aurotrone plugins disable beam
+max plugins enable beam
+max plugins disable beam
 ```
 
 Equivalent config:
@@ -33,13 +33,13 @@ Equivalent config:
 
 Enablement applies to a running Gateway automatically. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
 
-Before you configure an outbound [mirror](#mirroring), run `aurotrone beam doctor --json`. It exits with status 1 if this machine's cleaner is missing or fails verification. Receiving and viewing do not need the cleaner.
+Before you configure an outbound [mirror](#mirroring), run `max beam doctor --json`. It exits with status 1 if this machine's cleaner is missing or fails verification. Receiving and viewing do not need the cleaner.
 
 ## Authentication
 
 The receiver uses normal Gateway HTTP authentication.
 
-- With `gateway.auth.mode: "trusted-proxy"`, send requests through the configured identity-aware proxy. Beam records the uploader's Aurotrone profile ID when available.
+- With `gateway.auth.mode: "trusted-proxy"`, send requests through the configured identity-aware proxy. Beam records the uploader's Max profile ID when available.
 - With token or password auth, send `Authorization: Bearer <gateway-token-or-password>`.
 - Do not enable Beam with `gateway.auth.mode: "none"` unless another private ingress fully authenticates every request.
 
@@ -52,7 +52,7 @@ cloudflared access curl https://gateway.example.com/api/v1/beam/sessions \
   --data-binary @sanitized-beam.json
 ```
 
-The `beam` skill in [aurotrone/agent-skills](https://github.com/aurotrone/agent-skills) handles transcript discovery, redaction, Cloudflare Access login, and upload for Claude Code and Codex.
+The `beam` skill in [max/agent-skills](https://github.com/max/agent-skills) handles transcript discovery, redaction, Cloudflare Access login, and upload for Claude Code and Codex.
 
 ## Request
 
@@ -109,7 +109,7 @@ Send the reviewed v2 JSON bytes with `PUT /api/v2/beam/snapshots/{beamId}` and a
 
 Keep the UUID and original bytes when you retry. A changed body or precondition with the same UUID returns a conflict. The receiver keeps up to 10,000 write receipts for seven days, and a restricted Visitor can hold 400. At that limit, wait for the seconds in `Retry-After` and retry with the same UUID. Both API versions share the same per-IP upload limits.
 
-If a precondition fails, inspect the current head; a v1 write may have superseded your revision. Speaker labels in a packet confer no Gateway identity. See the [Beam packet schema and validator](https://github.com/aurotrone/beam/tree/a4272c5bde4e52cdf87a1534447a6b98f3fb4a7b/schema).
+If a precondition fails, inspect the current head; a v1 write may have superseded your revision. Speaker labels in a packet confer no Gateway identity. See the [Beam packet schema and validator](https://github.com/max/beam/tree/a4272c5bde4e52cdf87a1534447a6b98f3fb4a7b/schema).
 
 ### Release the reviewed revision
 
@@ -136,7 +136,7 @@ Outcome receipts last seven days. Each publication accepts 2,048 distinct reques
 Publishing shares a read-only snapshot. To move the conversation:
 
 1. Run the Beam skill's `handoff` command with the exact source session. It retires that Beam identity on the sender and releases the publication. Release requires the original verified publisher; shared-token and ownerless snapshots cannot be released.
-2. Send a message in the Beam composer, or use the skill's `continue` command with your authenticated remote Aurotrone profile.
+2. Send a message in the Beam composer, or use the skill's `continue` command with your authenticated remote Max profile.
 
 The first message creates one ordinary Team conversation for the selected agent, seeded once with the sanitized history. New messages run there with the destination's own account and tools. Copied history is reference only; only new operator messages authorize actions.
 
@@ -148,7 +148,7 @@ The first message creates one ordinary Team conversation for the selected agent,
 
 ## Storage and visibility
 
-Beam stores sanitized payloads in Aurotrone's shared SQLite plugin state.
+Beam stores sanitized payloads in Max's shared SQLite plugin state.
 
 | Limit                 | Value                                                                                       |
 | --------------------- | ------------------------------------------------------------------------------------------- |
@@ -164,7 +164,7 @@ Limit refusals return `429`. Updates to a row the guest does not own return `403
 | Staff with `operator.write` or `operator.admin`                                                              | Also upload, update, delete, and continue any row                                                                 |
 | Restricted guest with `operator.sessions.write`, a verified profile, and a current Visitor Access invitation | Publish a new row, and refresh, view, and continue only rows they first published. No catalog listing or deletion |
 
-Aurotrone operator scopes are not tenant isolation; use a separate Gateway when sessions must be isolated between teams or machines.
+Max operator scopes are not tenant isolation; use a separate Gateway when sessions must be isolated between teams or machines.
 
 Guest access uses the `beam.owned.list`, `beam.owned.read`, and `beam.owned.continue` methods. Rows without a recorded initial publisher cannot be claimed by a guest.
 
@@ -211,7 +211,7 @@ An opt-in mirror continuously publishes this machine's active local coding sessi
 | Key                   | Default  | Description                                                                                                                                                                                                                      |
 | --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `endpoint`            | required | Final receiver URL. Redirects are not followed. HTTPS is enforced except for `localhost`/`127.0.0.1`/`::1`. A changed v1 endpoint starts fresh delivery; a new v2 endpoint needs its own [enrollment](#enroll-a-v2-publication). |
-| `token`               | none     | Gateway credential for the receiver, sent as `Authorization: Bearer`. Plain string or secret reference. An unavailable token disables only mirroring; restore it, then run `aurotrone secrets reload`.                            |
+| `token`               | none     | Gateway credential for the receiver, sent as `Authorization: Bearer`. Plain string or secret reference. An unavailable token disables only mirroring; restore it, then run `max secrets reload`.                            |
 | `catalogs`            | required | Session catalog ids to mirror. An empty list mirrors nothing. The local `beam` catalog is always excluded.                                                                                                                       |
 | `pollSeconds`         | 30       | Scan interval. Minimum 10.                                                                                                                                                                                                       |
 | `activeWindowMinutes` | 180      | Sessions with newer activity stay mirrored. An idle session gets a final `completed` update, retried until accepted or the seven-day retention ends. v1 retries do not survive a Gateway restart; v2 updates do.                 |
@@ -224,13 +224,13 @@ When mirroring or browsing Claude sessions on paired nodes, update those nodes w
 
 ### Enroll a v2 publication
 
-1. For a Codex source, install the official plugin on the source Gateway with `aurotrone plugins install codex`. See [Codex harness setup](/plugins/codex-harness). The receiving Gateway needs only Beam.
+1. For a Codex source, install the official plugin on the source Gateway with `max plugins install codex`. See [Codex harness setup](/plugins/codex-harness). The receiving Gateway needs only Beam.
 2. Set the mirror endpoint to the Team Gateway's final `/api/v2/beam` URL and add the source catalog to `mirror.catalogs`. The receiver's capabilities must advertise both `publish` and `release` for the configured publisher; a shared write-only credential cannot enroll.
 3. List native sources with the `sessions.catalog.list` Gateway method.
 4. As an administrator on the **source Gateway**, enroll the selected row:
 
 ```bash
-aurotrone gateway call beam.mirror.enroll --params '{"source":{"catalogId":"codex","hostId":"gateway:local","threadId":"NATIVE_THREAD","agentId":"main","sourceHomeId":"SOURCE_HOME"}}'
+max gateway call beam.mirror.enroll --params '{"source":{"catalogId":"codex","hostId":"gateway:local","threadId":"NATIVE_THREAD","agentId":"main","sourceHomeId":"SOURCE_HOME"}}'
 ```
 
 The response contains the Beam ID, `head.publicationId`, and `head.revision`. Later polls update only this publication, including after a restart or disable/re-enable.

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { isTruthyEnvValue } from "../infra/env.js";
@@ -14,7 +14,7 @@ async function resolveComparablePath(target: string): Promise<string> {
   return await fs.realpath(target).catch(() => path.resolve(target));
 }
 
-async function detectAurotroneGitCheckout(root: string): Promise<"git" | "not-git" | "unknown"> {
+async function detectMaxGitCheckout(root: string): Promise<"git" | "not-git" | "unknown"> {
   const res = await runCommandWithTimeout(["git", "-C", root, "rev-parse", "--show-toplevel"], {
     timeoutMs: 5000,
   }).catch(() => null);
@@ -44,7 +44,7 @@ export async function maybeOfferUpdateBeforeDoctor(params: {
     note(formatInstallOwnerMessage(installOwner), "Update");
     return false;
   }
-  const updateInProgress = isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS);
+  const updateInProgress = isTruthyEnvValue(process.env.MAX_UPDATE_IN_PROGRESS);
   const canOfferUpdate =
     !updateInProgress &&
     params.options.nonInteractive !== true &&
@@ -55,17 +55,17 @@ export async function maybeOfferUpdateBeforeDoctor(params: {
     return false;
   }
 
-  const git = await detectAurotroneGitCheckout(params.root);
+  const git = await detectMaxGitCheckout(params.root);
   if (git === "git") {
     if (isServiceRepairDeferred()) {
       note(
-        "Update through the external supervisor's stop/update/finalize/restart workflow. Continuing Doctor without updating Aurotrone.",
+        "Update through the external supervisor's stop/update/finalize/restart workflow. Continuing Doctor without updating Max.",
         "Update",
       );
       return false;
     }
     const shouldUpdate = await params.confirm({
-      message: "Update Aurotrone from git before running doctor?",
+      message: "Update Max from git before running doctor?",
       initialValue: true,
     });
     if (!shouldUpdate) {
@@ -87,7 +87,7 @@ export async function maybeOfferUpdateBeforeDoctor(params: {
     if (handled) {
       params.outro(
         readinessUnverified
-          ? "Aurotrone installed; Gateway readiness remains unverified. Keep recovery backups and check `aurotrone gateway status --deep`."
+          ? "Max installed; Gateway readiness remains unverified. Keep recovery backups and check `max gateway status --deep`."
           : "Update completed (doctor already ran as part of the update).",
       );
     }
@@ -98,7 +98,7 @@ export async function maybeOfferUpdateBeforeDoctor(params: {
     note(
       [
         "This install is not a git checkout.",
-        `Run \`${formatCliCommand("aurotrone update")}\` to update via your package manager (npm/pnpm), then rerun doctor.`,
+        `Run \`${formatCliCommand("max update")}\` to update via your package manager (npm/pnpm), then rerun doctor.`,
       ].join("\n"),
       "Update",
     );

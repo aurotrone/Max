@@ -12,7 +12,7 @@ const guest: Role = {
     ready: false,
     reason: "image_missing",
     backend: "docker",
-    image: "aurotrone-sandbox:trixie-slim",
+    image: "max-sandbox:trixie-slim",
     doctorBuilds: true,
   },
 };
@@ -39,7 +39,7 @@ it("starts a docked conversation with the default agent and sends the reported p
     sessionKey: "agent:main:dock:sandbox",
     agentId: "main",
     message: expect.stringContaining(
-      "the sandbox image aurotrone-sandbox:trixie-slim is missing from Docker",
+      "the sandbox image max-sandbox:trixie-slim is missing from Docker",
     ),
     idempotencyKey: "access-sandbox-setup:agent:main:dock:sandbox",
   });

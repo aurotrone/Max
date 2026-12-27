@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../../test/helpers/promise.js";
 import {
@@ -23,7 +23,7 @@ import {
   resolvePreparedRunAdmission,
   type AdmittedRunContext,
 } from "../../admitted-run-context.js";
-import { createAurotroneCodingToolsInternalAsync } from "../../agent-tools.js";
+import { createMaxCodingToolsInternalAsync } from "../../agent-tools.js";
 import type { EmbeddedAgentRunResult } from "../../embedded-agent.js";
 import { advancePreparedModelRuntimeConfig } from "../../prepared-model-runtime.js";
 import { requesterCreatorProfileId, type RequesterOrigin } from "../../requester-origin.js";
@@ -144,7 +144,7 @@ export function registerParticipantSpawnCases(
           if (visible) {
             expect(params.userTurnTranscriptRecorder?.hasPersisted()).toBe(true);
             expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
-              __aurotrone: { senderId: "agent:main" },
+              __max: { senderId: "agent:main" },
               provenance: {
                 kind: "inter_session",
                 sourceSessionKey: parentSessionKey,
@@ -153,7 +153,7 @@ export function registerParticipantSpawnCases(
             });
           }
           const tools = queued
-            ? await createAurotroneCodingToolsInternalAsync({
+            ? await createMaxCodingToolsInternalAsync({
                 config: params.config,
                 agentId: params.agentId,
                 sessionKey: params.sessionKey,

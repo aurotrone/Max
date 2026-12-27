@@ -7,7 +7,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 
 const { values } = parseArgs({
@@ -40,7 +40,7 @@ const variants = [
 ];
 const { createSessionRowProjection } = await import("../../src/gateway/session-row-projection.js");
 const { replaceSessionEntrySync } = await import("../../src/config/sessions/session-accessor.js");
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { freezeTrustedJsonSnapshot } = await import("../../src/shared/immutable-data.js");
 const { createPluginMetadataSnapshotFixture } =
   await import("../../src/plugins/plugin-metadata.test-support.js");
@@ -55,8 +55,8 @@ process.env.TMPDIR = stateRoot;
 const previousNow = Date.now;
 Date.now = () => 1_000_000;
 try {
-  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: AurotroneConfig = freezeTrustedJsonSnapshot({
+  await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: MaxConfig = freezeTrustedJsonSnapshot({
       agents: {
         entries: { main: {} },
         defaults: { model: { primary: "mock/private" } },
@@ -104,7 +104,7 @@ try {
         connect: {
           minProtocol: 3,
           maxProtocol: 3,
-          client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "ui" },
+          client: { id: "max-control-ui", version: "bench", platform: "bench", mode: "ui" },
           role: "operator",
           scopes: ["operator.read", "operator.write"],
           caps: Math.floor(index / 8) % 2 ? ["ultrafast"] : [],

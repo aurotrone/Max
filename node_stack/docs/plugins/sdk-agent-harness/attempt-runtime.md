@@ -13,7 +13,7 @@ The helpers a selected harness calls while an attempt is running and as it final
 ## Native thinking intent
 
 `AgentHarnessAttemptParamsV3` and `EmbeddedRunAttemptParamsV3` are available from
-`aurotrone/plugin-sdk/agent-harness-runtime`. Only the native-auth branch allows
+`max/plugin-sdk/agent-harness-runtime`. Only the native-auth branch allows
 omitted `thinkLevel`. Preserve that omission through native start, resume, and
 turn requests so the runtime retains its own settings. A supplied level is
 explicit intent, including `"off"`; validate it against the actual native model.
@@ -30,7 +30,7 @@ not change admission, cancellation, tool authority, or session lifecycle.
 
 Backends that accept source-bound controls advertise `messageInjectionV2` on
 their active-run handle. The capability is contextually typed by
-`setActiveEmbeddedRun` from `aurotrone/plugin-sdk/agent-harness-runtime`; its type
+`setActiveEmbeddedRun` from `max/plugin-sdk/agent-harness-runtime`; its type
 can also be derived from that function's handle parameter. It requires
 `version: 2`, `isAvailable()`, and
 `queueMessage(text, options, assertCurrent, authorityKind)`.
@@ -68,7 +68,7 @@ authority before invoking the harness. `setActiveEmbeddedRun` inherits that
 binding; plugins must not manufacture a controller operation or substitute a
 session key for admission. A standalone session-keyed call now throws
 `AgentHarnessPreflightError`, exported from
-`aurotrone/plugin-sdk/agent-harness-runtime`, with code
+`max/plugin-sdk/agent-harness-runtime`, with code
 `SESSION_CONTROLLER_ADMISSION_REQUIRED`. Move such calls into the host-admitted
 attempt. This runtime requirement applies immediately, including to V1 harnesses.
 
@@ -105,7 +105,7 @@ they never fall back to an unchecked V1 callback. Existing deprecation windows
 for injection capabilities are unchanged.
 
 Copilot uses V1 message injection. The `@microsoft/copilot-sdk` method `send`
-awaits trace context without exposing a final authorization check. Aurotrone
+awaits trace context without exposing a final authorization check. Max
 rejects scoped steering before queuing a message, claiming a question, or
 contacting the provider. Unscoped injection still works. Check status,
 cancel the run, or start a new request. Migrate to V2 when the SDK can
@@ -119,7 +119,7 @@ manifest contracts can attach runtime-neutral tool-result middleware through
 targeted runtime ids in `contracts.agentToolResultMiddleware`. This trusted
 interface is for async tool-result transforms that must run before the selected
 harness feeds tool output back into the model. Supported runtime ids are
-`agentsapi`, `codex`, and `aurotrone`.
+`agentsapi`, `codex`, and `max`.
 
 The Gateway and standalone agent runtimes register enabled middleware when
 they prepare a plugin generation. Tool results use the registrations from
@@ -129,7 +129,7 @@ updated registrations for subsequent runs.
 Middleware options may combine `runtimes` with a `matcher` tool-name list.
 Each registration keeps that pair intact, so registering the same handler for
 different runtimes does not broaden either matcher. Matchers use non-empty
-standard Aurotrone tool ids; omit `matcher` to match all tools.
+standard Max tool ids; omit `matcher` to match all tools.
 
 Omitting `runtimes` uses every supported runtime declared in the plugin's
 `contracts.agentToolResultMiddleware`, including `agentsapi` when declared.
@@ -196,7 +196,7 @@ When the capability is absent, this remote attachment preparation is unavailable
 ## Shared attempt mechanics
 
 Official native harnesses use `buildCurrentInboundPrompt` from the private
-`aurotrone/plugin-sdk/agent-harness-attempt-runtime` to combine the prepared
+`max/plugin-sdk/agent-harness-attempt-runtime` to combine the prepared
 `currentInboundContext` with the current prompt using the channel's joiner.
 Submit this context with each message, including resumed sessions. Steering
 receives its own `options.currentInboundContext`; do not reuse the initial
@@ -204,7 +204,7 @@ turn's context. Keep context out of the original user transcript and pending
 question answer text. Conversation fields are model context, not tool authority.
 
 `resolveAgentHarnessBeforePromptBuildResult` from
-`aurotrone/plugin-sdk/agent-harness-runtime` runs prompt hooks with prepared history
+`max/plugin-sdk/agent-harness-runtime` runs prompt hooks with prepared history
 and tool authority. Pass the admitted message as `currentUserMessage`; the helper
 extracts its text parts and `idempotencyKey` for ordinary and authorized hooks.
 String input and a separate `currentUserMessageId` remain supported. The harness
@@ -236,7 +236,7 @@ restrictions apply or reject them inside that callback, before authorized recall
 runs. Agents API continues with hook context but does not enforce hook tool lists.
 
 Official harnesses use the JavaScript-only private
-`aurotrone/plugin-sdk/agent-harness-attempt-runtime` for deadlines, cancellation,
+`max/plugin-sdk/agent-harness-attempt-runtime` for deadlines, cancellation,
 and lifecycle/event publication; it is not a third-party Plugin SDK contract.
 Codex and AgentsAPI also use `shouldIncludeAgentHarnessRuntimeContext` to exclude
 runtime prompt additions from lightweight cron inputs, and
@@ -271,7 +271,7 @@ plus `data.delta`, you can pass that previous text as `assistantAppendBase`.
 The Gateway uses it to merge a matching append without scanning the reply.
 Send corrections as snapshots with the appropriate replacement flag.
 
-The private `aurotrone/plugin-sdk/agent-harness-tool-runtime` provides correlated
+The private `max/plugin-sdk/agent-harness-tool-runtime` provides correlated
 execution promises and argument/start snapshots through
 `createAgentHarnessToolExecutionRegistry` and
 `createAgentHarnessToolExecutionBoundaryRegistry`. Consumed snapshots cannot be
@@ -281,7 +281,7 @@ remain authoritative; native decoding and result encoding stay with the harness.
 ## Shared host-tool result facts
 
 Official harnesses use the private JavaScript-only
-`aurotrone/plugin-sdk/agent-harness-tool-runtime` to execute host tools and record portable tool facts.
+`max/plugin-sdk/agent-harness-tool-runtime` to execute host tools and record portable tool facts.
 `runAgentHarnessToolInvocation` owns argument preparation, validation at the
 existing execution boundary, monotonic execution snapshots, middleware, and
 cleanup. Its result and failure callbacks carry those facts to native adapters
@@ -305,7 +305,7 @@ contracts; these helpers do not establish delivery or grant execution authority.
 
 Admitted attachment facts can refer to files staged under the prepared workspace
 instead of the managed media store. Use `root(workspaceDir)` and
-`createStagedInputPathMatcher(root)` from `aurotrone/plugin-sdk/file-access-runtime`
+`createStagedInputPathMatcher(root)` from `max/plugin-sdk/file-access-runtime`
 to verify staging ownership before a bounded `root.read(relativePath, { maxBytes })`.
 Match the fact's workspace to the attempt's prepared workspace, retain the host's
 current-run assertion through awaited reads, and use admitted media facts rather
@@ -316,7 +316,7 @@ owner's exact marker contract and caches results only for that capture.
 
 Official native harness adapters can call
 `runWithToolExecutionValidation(callId, validate, execute)` from
-the private `aurotrone/plugin-sdk/agent-harness-tool-runtime` around the host-bound tool's
+the private `max/plugin-sdk/agent-harness-tool-runtime` around the host-bound tool's
 `execute` call. The validator receives the final arguments after policy and
 before-call hooks have adjusted them, at the existing tool execution boundary.
 Use the shared schema validation helpers for the declared tool schema. Do not
@@ -326,9 +326,9 @@ settles, its validator is released. A later callback inheriting that completed
 call's validation scope is rejected rather than skipping validation.
 
 Retain accepted background work before middleware: `isAsyncStartedToolResult`
-and `readAsyncStartedTaskIds` from `aurotrone/plugin-sdk/agent-harness-tool-runtime`
+and `readAsyncStartedTaskIds` from `max/plugin-sdk/agent-harness-tool-runtime`
 expose its task metadata. `normalizeAcceptedSessionSpawnResult` from
-`aurotrone/plugin-sdk/agent-harness-tool-runtime` preserves a child session's
+`max/plugin-sdk/agent-harness-tool-runtime` preserves a child session's
 completion ownership. Carry their recorded facts into the attempt result so
 recovery cannot replay accepted work.
 
@@ -336,11 +336,11 @@ recovery cannot replay accepted work.
 
 Native harnesses that own their own protocol projection can use
 `classifyAgentHarnessTerminalOutcome(...)` from
-`aurotrone/plugin-sdk/agent-harness-runtime` when a completed turn produced no
+`max/plugin-sdk/agent-harness-runtime` when a completed turn produced no
 visible assistant text. The helper returns `empty`, `reasoning-only`, or
-`planning-only` so Aurotrone's fallback policy can decide whether to retry on a
+`planning-only` so Max's fallback policy can decide whether to retry on a
 different model. `planning-only` requires the harness's explicit `planText`
-field; Aurotrone does not infer it from assistant prose. The helper
+field; Max does not infer it from assistant prose. The helper
 intentionally leaves prompt errors, in-flight turns, and intentional silent
 replies such as `NO_REPLY` unclassified.
 
@@ -364,7 +364,7 @@ snapshots and persisted billing usage separate from this live counter.
 ## Agent-end side effects
 
 Native harnesses must await `runAgentEndSideEffectsAsync(...)` from
-`aurotrone/plugin-sdk/agent-harness-runtime` after they finalize an attempt. It
+`max/plugin-sdk/agent-harness-runtime` after they finalize an attempt. It
 prepares transcript anchors through the history reader before releasing the
 turn lease, then starts the portable `agent_end` hook without waiting for it.
 Use `awaitAgentEndSideEffects(...)` for local, non-interactive runs that must
@@ -376,7 +376,7 @@ same `{ event, ctx }` payload as
 attempt result.
 
 Set `event.modelIterations` when the harness observes model calls directly, and
-`ctx.toolNames` to the Aurotrone tool names the model could call. The helpers add
+`ctx.toolNames` to the Max tool names the model could call. The helpers add
 `event.skillsUsed` from the run's skill-usage record. `ctx.modelIterations` and
 `ctx.skillWorkshopAvailable` are deprecated aliases for those two fields,
 supported through 2026-12-31.

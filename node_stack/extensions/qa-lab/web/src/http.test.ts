@@ -1,4 +1,4 @@
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getJson, postJson } from "./http.js";
 

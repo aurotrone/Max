@@ -54,7 +54,7 @@ describe("ModelProvidersPage profile actions", () => {
     const shell = document.createElement("div");
     shell.className = "shell";
     document.body.append(shell);
-    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const toast = shell.appendChild(document.createElement("max-toast-host"));
     const { context, request } = createHarness("main");
 
     const originalRequest = request.getMockImplementation()!;
@@ -109,7 +109,7 @@ describe("ModelProvidersPage profile actions", () => {
     const shell = document.createElement("div");
     shell.className = "shell";
     document.body.append(shell);
-    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const toast = shell.appendChild(document.createElement("max-toast-host"));
     const originalRequest = request.getMockImplementation()!;
     const notice = "Billing route changed for the main model.";
     let order = ["openai:one", "openai:two"];
@@ -147,7 +147,7 @@ describe("ModelProvidersPage profile actions", () => {
     const shell = document.createElement("div");
     shell.className = "shell";
     document.body.append(shell);
-    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const toast = shell.appendChild(document.createElement("max-toast-host"));
     const page = appendPage(context);
     await waitForProviders(page);
     const originalRequest = request.getMockImplementation()!;
@@ -329,7 +329,7 @@ describe("ModelProvidersPage profile actions", () => {
     });
     const shell = document.body.appendChild(document.createElement("div"));
     shell.className = "shell";
-    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
+    const toast = shell.appendChild(document.createElement("max-toast-host"));
     const page = appendPage(context);
     try {
       const openConfirmation = async () => {
@@ -351,7 +351,7 @@ describe("ModelProvidersPage profile actions", () => {
       expect(requestCount(request, "models.authLogout")).toBe(0);
       click(modal, "button[autofocus]");
       await page.updateComplete;
-      expectAbsent(document.body, "aurotrone-modal-dialog");
+      expectAbsent(document.body, "max-modal-dialog");
       expect(requestCount(request, "models.authLogout")).toBe(0);
       expect(
         [...page.querySelectorAll<HTMLButtonElement>(".model-providers__profile-logout")].every(
@@ -370,7 +370,7 @@ describe("ModelProvidersPage profile actions", () => {
         ({ modal } = await openConfirmation());
         const confirm = modal.querySelector<HTMLButtonElement>("button.danger")!;
         invalidate();
-        await waitForSolid(() => expectAbsent(document.body, "aurotrone-modal-dialog"));
+        await waitForSolid(() => expectAbsent(document.body, "max-modal-dialog"));
         confirm.click();
         expect(requestCount(request, "models.authLogout")).toBe(0);
         settingsAgentSelection.state.selectedId = "writer";
@@ -388,14 +388,14 @@ describe("ModelProvidersPage profile actions", () => {
         expect(toast.textContent).toContain("The account could not be logged out"),
       );
       expect(page.querySelectorAll(".model-providers__profile")).toHaveLength(2);
-      expectAbsent(document.body, "aurotrone-modal-dialog");
+      expectAbsent(document.body, "max-modal-dialog");
       expect(requestCount(request, "models.authLogout")).toBe(1);
       await waitForSolid(() =>
         expectDisabled(page, '[aria-label="Sign out of work@example.com?"]', false),
       );
 
       ({ modal } = await openConfirmation());
-      expectAbsent(modal, '[role="alert"]:not(aurotrone-toast-host *)');
+      expectAbsent(modal, '[role="alert"]:not(max-toast-host *)');
       click(modal, "button.danger");
       await waitForSolid(() => expect(requestCount(request, "models.authLogout")).toBe(2));
       await page.updateComplete;
@@ -404,7 +404,7 @@ describe("ModelProvidersPage profile actions", () => {
         profileIds: ["work"],
         agentId: "writer",
       });
-      expectAbsent(document.body, "aurotrone-modal-dialog");
+      expectAbsent(document.body, "max-modal-dialog");
       expect(
         [...page.querySelectorAll<HTMLButtonElement>(".model-providers__profile-logout")].every(
           (button) => button.disabled,
@@ -490,7 +490,7 @@ function accountRecoveryHarness(
         return { provider: "example", removedProfiles: ["example:original"], abortedRunIds: [] };
       case "models.authLogin":
         return { done: false, status: "running" };
-      case "aurotrone.setup.activate.start":
+      case "max.setup.activate.start":
         activating = true;
         return { done: false, status: "running" };
       case "wizard.next":
@@ -550,7 +550,7 @@ async function useReplacementAccount(page: ModelProvidersPageTestElement) {
   await openAccountRecovery(page);
   const use = await waitForSolid(() => {
     const account = page.querySelector(
-      'aurotrone-modal-dialog [data-profile-id="example:replacement"]',
+      'max-modal-dialog [data-profile-id="example:replacement"]',
     );
     const button = account?.querySelector<HTMLButtonElement>("[data-models-use-account]");
     expect(button?.disabled).toBe(false);
@@ -558,7 +558,7 @@ async function useReplacementAccount(page: ModelProvidersPageTestElement) {
     return button!;
   });
   use.click();
-  await waitForText(page, "aurotrone-modal-dialog", "Checking your model setup");
+  await waitForText(page, "max-modal-dialog", "Checking your model setup");
 }
 
 describe("Models account recovery", () => {
@@ -609,11 +609,11 @@ describe("Models account recovery", () => {
       expect(currentConfigObject(runtimeConfig.state)).toMatchObject({
         agents: { entries: { writer: { model: `${modelRef}@example:original` } } },
       });
-      expect(requestCount(request, "aurotrone.setup.activate.start")).toBe(0);
+      expect(requestCount(request, "max.setup.activate.start")).toBe(0);
 
       await useReplacementAccount(page);
       expect(request).toHaveBeenCalledWith(
-        "aurotrone.setup.activate.start",
+        "max.setup.activate.start",
         {
           sessionId: expect.any(String),
           kind: "saved-auth:example%3Areplacement",
@@ -624,7 +624,7 @@ describe("Models account recovery", () => {
       );
       activation.resolve({ done: true, status: "done", modelActivation: { modelRef } });
       await waitForSolid(() => {
-        expectAbsent(page, "aurotrone-modal-dialog");
+        expectAbsent(page, "max-modal-dialog");
         expectAbsent(page, "[data-models-account-recovery]");
       });
       expect(currentConfigObject(runtimeConfig.state)).toMatchObject({
@@ -659,9 +659,9 @@ describe("Models account recovery", () => {
         click(page, "[data-models-use-account]");
         await waiting.promise;
         if (outcome === "cancel") {
-          await waitForText(page, "aurotrone-modal-dialog", "Checking your model setup");
+          await waitForText(page, "max-modal-dialog", "Checking your model setup");
           click(page, ".model-setup-wizard .oc-dialog__close");
-          await waitForSolid(() => expectAbsent(page, "aurotrone-modal-dialog"));
+          await waitForSolid(() => expectAbsent(page, "max-modal-dialog"));
         } else {
           h.setConfiguredModel(newSelection);
           await h.runtimeConfig.refresh();
@@ -669,13 +669,13 @@ describe("Models account recovery", () => {
         release.resolve();
         if (outcome === "selection change") {
           await waitForSolid(() =>
-            expect(page.querySelector("aurotrone-modal-dialog [role=alert]")?.textContent).toMatch(
+            expect(page.querySelector("max-modal-dialog [role=alert]")?.textContent).toMatch(
               /changed/i,
             ),
           );
         }
         await drainPageUpdates(page);
-        expect(requestCount(h.request, "aurotrone.setup.activate.start")).toBe(0);
+        expect(requestCount(h.request, "max.setup.activate.start")).toBe(0);
         expect(currentConfigObject(h.runtimeConfig.state)).toMatchObject({
           agents: {
             entries: {
@@ -708,11 +708,11 @@ describe("Models account recovery", () => {
           expectPresent(page, ".model-setup-wizard .oc-dialog__close");
         });
         click(page, ".model-setup-wizard .oc-dialog__close");
-        await waitForSolid(() => expectAbsent(page, "aurotrone-modal-dialog"));
+        await waitForSolid(() => expectAbsent(page, "max-modal-dialog"));
         expect(requestCount(request, "wizard.cancel")).toBeGreaterThan(0);
       } else {
         activation.resolve({ done: true, status: "done" });
-        await waitForSolid(() => expectPresent(page, "aurotrone-modal-dialog [role=alert]"));
+        await waitForSolid(() => expectPresent(page, "max-modal-dialog [role=alert]"));
       }
       expectContent(page.querySelector("[data-models-account-recovery]"), [modelRef]);
       expect(currentConfigObject(runtimeConfig.state)).toMatchObject({
@@ -798,7 +798,7 @@ describe("Models account recovery", () => {
     ).toEqual(["minimax", "minimax-portal"]);
     click(page, '[data-models-login-provider="minimax-portal"]');
     await page.updateComplete;
-    const dialog = page.querySelector("aurotrone-modal-dialog")!;
+    const dialog = page.querySelector("max-modal-dialog")!;
     expectContent(dialog, ["MiniMax browser sign-in"]);
     const account = dialog.querySelector('[data-profile-id="minimax-portal:replacement"]')!;
     expectContent(account, ["replacement@example.invalid"]);

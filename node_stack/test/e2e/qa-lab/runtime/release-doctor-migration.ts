@@ -4,21 +4,21 @@ import path from "node:path";
 import { releaseErrorSignatures } from "../../../../scripts/e2e/lib/release-scenarios/error-signatures.mjs";
 import { hasUnjoinedWork } from "../../../../scripts/lib/managed-child-process.mts";
 import { hasErrnoCode } from "../../../../src/infra/errno.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 import { prepareReleaseDoctorMigrationFixture } from "../../../helpers/sqlite-sessions-transcripts-flip-proof.js";
 
 const [packageRoot, output] = process.argv.slice(2);
 assert(packageRoot && output, "Expected the installed package root and a fresh receipt path");
-const instance = await createAurotroneTestInstance({
+const instance = await createMaxTestInstance({
   name: "release-doctor-migration",
   cwd: packageRoot,
-  entrypoint: [path.join(packageRoot, "aurotrone.mjs")],
+  entrypoint: [path.join(packageRoot, "max.mjs")],
   config: { gateway: { mode: "local" } },
   env: {
     NODE_ENV: undefined,
     VITEST: undefined,
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-    AUROTRONE_SKIP_PROVIDERS: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_SKIP_PROVIDERS: undefined,
   },
 });
 try {

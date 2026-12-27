@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { resolveSharedAuthStoreOwnership } from "../../agents/auth-profiles/path-resolve.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "../../commands/doctor-auth-flat-profiles.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers.e2e.js";
 import { MODELS_AUTH_INTEGRATION_ENV } from "../test-helpers.env.js";
 
@@ -14,7 +14,7 @@ type OrderReceipt = {
 };
 
 it("reports billing changes for every agent that inherits the reordered store", async () => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "models-auth-order-billing",
     env: { ...MODELS_AUTH_INTEGRATION_ENV },
   });
@@ -38,7 +38,7 @@ it("reports billing changes for every agent that inherits the reordered store", 
     },
     gateway: { mode: "local", auth: { mode: "token", token }, reload: { mode: "off" } },
     plugins: { enabled: false },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   try {
     await state.writeJson("agents/main/agent/auth-profiles.json", {
       version: 1,
@@ -72,7 +72,7 @@ it("reports billing changes for every agent that inherits the reordered store", 
         profileIds,
       });
       const cleared = await client.request<OrderReceipt>("models.authOrderSet", request);
-      const persisted: AurotroneConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
+      const persisted: MaxConfig = JSON.parse(await fs.readFile(state.configPath, "utf8"));
       const subscription = `${model} via subscription/OAuth profile ${planProfileId}`;
       const metered = `${model} via metered API-key profile ${keyProfileId}`;
       const moved = (from: string, to: string) =>

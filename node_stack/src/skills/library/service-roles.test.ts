@@ -8,7 +8,7 @@ import type { SkillLibraryAuthority } from "./store.js";
 const dirs = useStateDatabaseTempDirs();
 
 it("publishes for a verified GitHub-mapped writer with a restrictive default role", async () => {
-  const options = { env: { AUROTRONE_STATE_DIR: dirs.make("skill-library-roles-") } };
+  const options = { env: { MAX_STATE_DIR: dirs.make("skill-library-roles-") } };
   const authenticationAlias = { kind: "email", email: "writer@example.test" } as const;
   const verified = syncGitHubIdentity(
     { identity: { accountId: 42, login: "Library-Writer" }, authenticationAlias },

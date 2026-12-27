@@ -1,6 +1,6 @@
 import { executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { openAuroIdInvitePlaceholderProvider } from "./user-profile-aurotrone-id.types.js";
+import { openAuroIdInvitePlaceholderProvider } from "./user-profile-max-id.types.js";
 import { userProfilesDb } from "./user-profiles-internal.js";
 import { UserProfileMergeError } from "./user-profiles-schema.js";
 

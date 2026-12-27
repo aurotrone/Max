@@ -3,8 +3,8 @@ import type {
   GatewayControlUiIngressV2,
   GatewayIngressMessage,
   GatewayIngressSocketV1,
-} from "aurotrone/plugin-sdk/gateway-ingress";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/gateway-ingress";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import { isRetiredBindingError } from "./grant-bindings.js";
 import { UiRequestBody } from "./ui-tunnel-body.js";
 import {
@@ -141,7 +141,7 @@ export class UiTunnel {
       grantId,
       new UiTunnelError(
         "grant_revoked",
-        "This connection was revoked. Pair Aurotrone again to reconnect.",
+        "This connection was revoked. Pair Max again to reconnect.",
       ),
     );
   }
@@ -194,7 +194,7 @@ export class UiTunnel {
         existing,
         new UiTunnelError(
           "unavailable",
-          "The relay changed the Control UI origins. Open Aurotrone from ChatGPT again.",
+          "The relay changed the Control UI origins. Open Max from ChatGPT again.",
         ),
       );
     }

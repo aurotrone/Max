@@ -1,17 +1,17 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { vi } from "vitest";
 import type { CompactionAccountingFact } from "../../agents/embedded-agent-runner/run/internal-params.js";
 import type { EmbeddedAgentMeta } from "../../agents/embedded-agent-runner/types.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createReplyOperation, type ReplyOperation } from "../../sessions/session-controller.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
-import * as agentExecution from "../../state/aurotrone-agent-execution.js";
+import * as agentExecution from "../../state/max-agent-execution.js";
 import type { ReplyPayload } from "../types.js";
 import { withAgentTurnCompletion } from "./agent-runner-completion.js";
 import type { AgentTurnCompletion } from "./agent-runner-completion.types.js";
@@ -144,7 +144,7 @@ export async function createAgentAccountingPersistenceFixture({
     estimatedCostUsd: 2,
   };
   await replaceSessionEntry({ storePath, sessionKey }, entry);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     session: { store: storePath },
     models: {
       providers: {
@@ -360,10 +360,10 @@ export function observeCompletionCommands(
     afterRead?: () => void | Promise<void>;
   } = {},
 ) {
-  const capture = agentExecution.captureAurotroneAgentDatabaseExecutionAsync;
+  const capture = agentExecution.captureMaxAgentDatabaseExecutionAsync;
   const commands: string[] = [];
   const execution = vi
-    .spyOn(agentExecution, "captureAurotroneAgentDatabaseExecutionAsync")
+    .spyOn(agentExecution, "captureMaxAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const owner = await capture(...args);
       return {

@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import {
   applyAnthropicMessageDeltaUsage,
   applyAnthropicMessageStartUsage,
-} from "@aurotrone/ai/internal/anthropic";
-import { mapResponsesTerminalUsage } from "@aurotrone/ai/internal/openai";
+} from "@max/ai/internal/anthropic";
+import { mapResponsesTerminalUsage } from "@max/ai/internal/openai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../../test/helpers/run-node-script.js";
 import { latestRunCacheHitRate } from "../../shared/prompt-cache-hit-rate.js";
@@ -126,7 +126,7 @@ describe("prompt cache request observer", () => {
   });
 
   it("retains the input change when a request has no usage callback", async () => {
-    vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "0");
+    vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "0");
     const observer = createObserver(scopedKey("unfinished-request"));
     await requestContext(observer, "before");
     observer.onModelUsage({ cacheRead: 8_000 });
@@ -455,7 +455,7 @@ describe("prompt cache request observer", () => {
   });
 
   it("keeps cause evidence across a blank usage report", async () => {
-    vi.stubEnv("AUROTRONE_PROMPT_CACHE_ASSERT", "0");
+    vi.stubEnv("MAX_PROMPT_CACHE_ASSERT", "0");
     const observer = createObserver(scopedKey("blank-evidence"));
     await requestContext(observer, "before");
     observer.onModelUsage(used(50, 9_000, 0));

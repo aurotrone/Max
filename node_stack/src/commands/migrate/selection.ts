@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { markMigrationItemSkipped, summarizeMigrationItems } from "../../plugin-sdk/migration.js";
 import type { MigrationItem, MigrationPlan } from "../../plugins/types.js";
 import { applyMigrationItemSelection } from "./item-selection.js";
@@ -12,9 +12,9 @@ import { MIGRATION_CONFLICT_REASON_PHRASES } from "./output.js";
 import type { MigrateCommonOptions } from "./types.js";
 
 const MIGRATION_NOT_SELECTED_REASON = "not selected for migration";
-export const MIGRATION_SELECTION_ACCEPT = "__aurotrone_migrate_accept_recommended__";
-export const MIGRATION_SELECTION_TOGGLE_ALL_ON = "__aurotrone_migrate_toggle_all_on__";
-export const MIGRATION_SELECTION_TOGGLE_ALL_OFF = "__aurotrone_migrate_toggle_all_off__";
+export const MIGRATION_SELECTION_ACCEPT = "__max_migrate_accept_recommended__";
+export const MIGRATION_SELECTION_TOGGLE_ALL_ON = "__max_migrate_toggle_all_on__";
+export const MIGRATION_SELECTION_TOGGLE_ALL_OFF = "__max_migrate_toggle_all_off__";
 
 type MigrationSelectionKind = "skill" | "plugin";
 

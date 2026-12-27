@@ -32,17 +32,17 @@ import {
   moveSqliteFilesAside,
 } from "../infra/sqlite-recovery-files.js";
 import { getCanonicalSqliteNamedIndexContracts } from "../infra/sqlite-schema-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
-import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
+import { migrateMaxAgentDatabaseForMaintenance } from "../state/max-agent-db-maintenance.js";
 import {
-  clearAurotroneAgentDatabaseOpenFailure,
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabaseOptions,
-} from "../state/aurotrone-agent-db.js";
-import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
+  clearMaxAgentDatabaseOpenFailure,
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabaseOptions,
+} from "../state/max-agent-db.js";
+import { AGENT_FTS_SCHEMAS } from "../state/max-agent-fts-schema.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../state/max-agent-schema.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db.js";
+import type { MaxStateLeaseContext } from "../state/max-state-lease.js";
 import {
   readActiveSqliteTranscriptFiles,
   summarizeDoctorSessionSqliteReport,
@@ -65,7 +65,7 @@ type SessionSqliteRecoverTargetValidator = (
 ) => Promise<DoctorSessionSqliteTargetReport>;
 
 const CANONICAL_AGENT_INDEX_NAMES = getCanonicalSqliteNamedIndexContracts(
-  AUROTRONE_AGENT_SCHEMA_SQL,
+  MAX_AGENT_SCHEMA_SQL,
 ).map((index) => index.name);
 
 export async function recoverDoctorSessionSqliteTargets(params: {
@@ -219,7 +219,7 @@ export async function recoverDoctorSessionSqliteTargets(params: {
 function rebindRestoredLegacyRegistries(
   inventory: ReturnType<typeof collectRecoveryInventory> | undefined,
   targets: readonly SessionSqliteMigrationTargetInput[],
-  maintenance: AurotroneStateLeaseContext,
+  maintenance: MaxStateLeaseContext,
 ): void {
   for (const [archivePath, refs] of inventory?.references ?? []) {
     const first = refs[0]!;
@@ -302,13 +302,13 @@ function rebindRestoredLegacyRegistries(
 async function recoverCorruptSqliteTargets(
   targets: readonly SessionStoreTarget[],
   env: NodeJS.ProcessEnv,
-  maintenance: AurotroneStateLeaseContext,
+  maintenance: MaxStateLeaseContext,
 ): Promise<DoctorSessionSqliteTargetReport[]> {
   const reports: DoctorSessionSqliteTargetReport[] = [];
   for (const target of targets) {
     maintenance.assertOwned();
     const databaseOptions = resolveTargetSqliteOptions(target, env);
-    const sqlitePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+    const sqlitePath = resolveMaxAgentSqlitePath(databaseOptions);
     let recoveryFiles: ReturnType<typeof inspectSqliteRecoveryFiles>;
     try {
       recoveryFiles = inspectSqliteRecoveryFiles(sqlitePath);
@@ -368,13 +368,13 @@ async function recoverCorruptSqliteTargets(
 }
 
 async function repairCanonicalIndexesForRecovery(
-  databaseOptions: AurotroneAgentDatabaseOptions,
+  databaseOptions: MaxAgentDatabaseOptions,
   sqlitePath: string,
-  maintenance: AurotroneStateLeaseContext,
+  maintenance: MaxStateLeaseContext,
 ): Promise<{ ok: true } | { error: unknown; ok: false }> {
   try {
     // Index drift (rows missing from an index) is only found and repaired by a full integrity check.
-    await migrateAurotroneAgentDatabaseForMaintenance(
+    await migrateMaxAgentDatabaseForMaintenance(
       { agentId: databaseOptions.agentId, pathname: sqlitePath, integrityCheck: "full" },
       maintenance,
     );
@@ -384,7 +384,7 @@ async function repairCanonicalIndexesForRecovery(
     if (!inspection.ok) {
       return inspection;
     }
-    if (!clearAurotroneAgentDatabaseOpenFailure(sqlitePath, { env: databaseOptions.env })) {
+    if (!clearMaxAgentDatabaseOpenFailure(sqlitePath, { env: databaseOptions.env })) {
       throw new Error(
         `Repaired SQLite indexes, but could not clear the quarantine for ${sqlitePath}.`,
       );
@@ -404,7 +404,7 @@ function inspectSqliteForRecovery(
   let inspectionError: unknown;
   let ftsOnly = false;
   try {
-    inspectionDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-recovery-"));
+    inspectionDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-sqlite-recovery-"));
     const inspectionPath = path.join(inspectionDir, path.basename(sqlitePath));
     for (const sourcePath of sourcePaths) {
       const suffix = sourcePath.slice(sqlitePath.length);
@@ -413,7 +413,7 @@ function inspectSqliteForRecovery(
       fs.chmodSync(inspectionFilePath, 0o600);
     }
     database = openNodeSqliteDatabase(inspectionPath);
-    database.exec(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`);
+    database.exec(`PRAGMA busy_timeout = ${MAX_SQLITE_BUSY_TIMEOUT_MS};`);
     database.exec("PRAGMA trusted_schema = OFF;");
     assertSqliteIntegrity(database, inspectionPath, { allFindings: true });
   } catch (error) {

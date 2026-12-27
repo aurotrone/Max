@@ -6,10 +6,10 @@ const plan = createReleaseWorkflowMatrixPlan({ releaseProfile: "full", includeLi
 const providers = [
   "deepseek",
   ...plan.liveModels.matrix.include.map((entry) => entry.providers),
-  process.env.AUROTRONE_LIVE_PROVIDERS ?? "",
-  process.env.AUROTRONE_LIVE_GATEWAY_PROVIDERS ?? "",
-  process.env.AUROTRONE_LIVE_MODELS ?? "",
-  process.env.AUROTRONE_LIVE_GATEWAY_MODELS ?? "",
+  process.env.MAX_LIVE_PROVIDERS ?? "",
+  process.env.MAX_LIVE_GATEWAY_PROVIDERS ?? "",
+  process.env.MAX_LIVE_MODELS ?? "",
+  process.env.MAX_LIVE_GATEWAY_MODELS ?? "",
 ].flatMap((value) => value.split(/[\s,]+/u).map((ref) => ref.split("/")[0]));
 
 const selection = `matrix,acpx,anthropic,${process.argv[3] ?? ""}`;

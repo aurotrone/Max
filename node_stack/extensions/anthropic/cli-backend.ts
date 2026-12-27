@@ -3,8 +3,8 @@ import type {
   CliBackendExecuteContextV2,
   CliBackendPlugin,
   CliBackendPreparedExecution,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/cli-backend";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   CLAUDE_CLI_BACKEND_ID,
   CLAUDE_CLI_COMMAND,
@@ -57,7 +57,7 @@ const CLAUDE_CLI_DEFAULT_ARGS = [
   "--setting-sources",
   "user",
   "--allowedTools",
-  "mcp__aurotrone__*",
+  "mcp__max__*",
   "--disallowedTools",
   "ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor",
 ] as const;
@@ -144,7 +144,7 @@ function resolveClaudeCliAuthInput(
     const expires = "expires" in credential ? credential.expires : undefined;
     if (typeof expires !== "number" || !Number.isFinite(expires) || expires <= Date.now()) {
       throw new Error(
-        "Selected Claude CLI OAuth credential is expired or invalid. Re-authenticate the selected profile and retry. Aurotrone did not start the run.",
+        "Selected Claude CLI OAuth credential is expired or invalid. Re-authenticate the selected profile and retry. Max did not start the run.",
       );
     }
     if (typeof credential.access !== "string") {
@@ -313,7 +313,7 @@ export function buildAnthropicCliBackend(
       const supportProbe = options.ensureDynamicSystemPromptSectionsSupport?.();
       const classifier =
         credentialContext.authCredential?.type === "api_key"
-          ? import("aurotrone/plugin-sdk/provider-stream-shared").then(
+          ? import("max/plugin-sdk/provider-stream-shared").then(
               (sdk) => sdk.isAnthropicOAuthApiKey,
             )
           : undefined;

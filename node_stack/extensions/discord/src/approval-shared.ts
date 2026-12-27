@@ -1,17 +1,17 @@
 import {
   isChannelExecApprovalClientEnabledFromConfig,
   matchesApprovalRequestFilters,
-} from "aurotrone/plugin-sdk/approval-client-runtime";
-import { doesApprovalRequestSelectChannelAccountAsync } from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-client-runtime";
+import { doesApprovalRequestSelectChannelAccountAsync } from "max/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import type {
   DiscordExecApprovalConfig,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
 import { resolveDefaultDiscordAccountId, resolveDiscordAccount } from "./accounts.js";
 import { getDiscordExecApprovalApprovers } from "./exec-approvals.js";
 
@@ -37,7 +37,7 @@ function isDiscordApprovalAccountEligible(
 }
 
 export async function shouldHandleDiscordApprovalRequest(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   request: ApprovalRequest;
   configOverride?: DiscordExecApprovalConfig | null;

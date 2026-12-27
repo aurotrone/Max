@@ -1,8 +1,8 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { fingerprintTelegramBotToken } from "./token-fingerprint.js";
 
-const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("aurotrone.telegram.pollingLeases");
+const TELEGRAM_POLLING_LEASES_KEY = Symbol.for("max.telegram.pollingLeases");
 const DEFAULT_TELEGRAM_POLLING_LEASE_WAIT_MS = 5_000;
 
 type TelegramPollingLeaseEntry = {
@@ -67,7 +67,7 @@ export async function acquireTelegramPollingLease(opts: AcquireTelegramPollingLe
       const ageMs = Math.max(0, Date.now() - existing.startedAt);
       const ageSeconds = Math.round(ageMs / 1000);
       throw new Error(
-        `Telegram polling already active for bot token ${fingerprint} on account "${existing.accountId}" (${ageSeconds}s old); refusing duplicate poller for account "${opts.accountId}". Stop the existing Aurotrone gateway/poller or use a different bot token.`,
+        `Telegram polling already active for bot token ${fingerprint} on account "${existing.accountId}" (${ageSeconds}s old); refusing duplicate poller for account "${opts.accountId}". Stop the existing Max gateway/poller or use a different bot token.`,
       );
     }
 

@@ -18,9 +18,9 @@ function fixture() {
 
 function version(root: string, plan?: string) {
   const env = { ...process.env };
-  delete env.AUROTRONE_ANDROID_RELEASE_PLAN;
+  delete env.MAX_ANDROID_RELEASE_PLAN;
   if (plan) {
-    env.AUROTRONE_ANDROID_RELEASE_PLAN = plan;
+    env.MAX_ANDROID_RELEASE_PLAN = plan;
   }
   return spawnSync(
     process.execPath,

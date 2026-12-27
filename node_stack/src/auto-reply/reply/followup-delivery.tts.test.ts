@@ -8,9 +8,9 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   getReplyPayloadMetadata,
   isReplyPayloadTerminalContent,
@@ -39,7 +39,7 @@ vi.mock("../../infra/outbound/deliver.js", () => ({
 const speech = "The queued assistant answer should include automatic speech.";
 const audio = Buffer.from("deterministic synthetic speech fixture");
 const providerId = "queued-tts-fixture";
-let state: AurotroneTestState;
+let state: MaxTestState;
 const syntheticSpeech = () => ({
   audioBuffer: audio,
   fileExtension: ".ogg",
@@ -64,8 +64,8 @@ function voiceChannel(id: string) {
 }
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ prefix: "aurotrone-queued-tts-", layout: "home" });
-  vi.stubEnv("AUROTRONE_TTS_PREFS", state.path("tts-prefs.json"));
+  state = await createMaxTestState({ prefix: "max-queued-tts-", layout: "home" });
+  vi.stubEnv("MAX_TTS_PREFS", state.path("tts-prefs.json"));
   vi.stubGlobal(
     "fetch",
     vi.fn(() => {

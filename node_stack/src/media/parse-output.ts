@@ -7,9 +7,9 @@ import {
   isLegacyIpv4Literal,
   parseCanonicalIpAddress,
   parseLooseIpAddress,
-} from "@aurotrone/net-policy/ip";
-import { hasHttpUrlPrefix } from "@aurotrone/net-policy/url-protocol";
-import { expectDefined } from "@aurotrone/normalization-core";
+} from "@max/net-policy/ip";
+import { hasHttpUrlPrefix } from "@max/net-policy/url-protocol";
+import { expectDefined } from "@max/normalization-core";
 import type { MarkdownImageSpan as MarkdownImageMatch } from "../../packages/markdown-core/src/image-spans.js";
 import { findCodeRegions } from "../shared/text/code-ranges.js";
 import type { parseInlineDirectives } from "../utils/directive-tags-batch.js";

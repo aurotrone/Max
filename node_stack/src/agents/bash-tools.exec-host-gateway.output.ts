@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import type { ExecAllowlistAnalysis } from "../infra/exec-approvals-allowlist.js";
 import { resolveKnownPackageManagerExecInvocation } from "../infra/package-manager-exec-wrapper.js";
@@ -52,8 +52,8 @@ function formatDiagnosticsExportSuccess(aggregated: string): string {
     if (typeof manifest.generatedAt === "string") {
       lines.push(`Generated at: ${manifest.generatedAt}`);
     }
-    if (typeof manifest.aurotroneVersion === "string") {
-      lines.push(`Aurotrone version: ${manifest.aurotroneVersion}`);
+    if (typeof manifest.maxVersion === "string") {
+      lines.push(`Max version: ${manifest.maxVersion}`);
     }
     const contents = Array.isArray(manifest.contents) ? manifest.contents : [];
     if (contents.length > 0) {

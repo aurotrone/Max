@@ -1,10 +1,10 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { formatDurationPrecise, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import type { TelegramNetworkConfig } from "max/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "max/plugin-sdk/delivery-queue-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { formatDurationPrecise, sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import { createTelegramBot } from "./bot.js";
 import type { TelegramTransport } from "./fetch.js";
@@ -26,7 +26,7 @@ import {
 import { createTelegramStatusPublisher } from "./transport-status.js";
 
 const TELEGRAM_GET_UPDATES_CONFLICT_HINT =
-  " Another Aurotrone gateway, script, or Telegram poller may be using this bot token; stop the duplicate poller or switch this account to webhook mode.";
+  " Another Max gateway, script, or Telegram poller may be using this bot token; stop the duplicate poller or switch this account to webhook mode.";
 
 const DEFAULT_POLL_STALL_THRESHOLD_MS = 120_000;
 const MIN_POLL_STALL_THRESHOLD_MS = 30_000;

@@ -6,7 +6,7 @@ import {
 } from "../auto-reply/reply/session-hooks.js";
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { logVerbose } from "../globals.js";
 import {
   emitSessionAutoResetHook,
@@ -32,7 +32,7 @@ import {
 import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 
 export function emitGatewaySessionEndPluginHook(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   sessionId?: string;
   storePath: string;
@@ -154,7 +154,7 @@ export function emitGatewaySessionStartPluginHook(params: {
 }
 
 export async function emitGatewayBeforeResetPluginHook(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   messages?: unknown[];
   target: GatewaySessionStoreTarget;

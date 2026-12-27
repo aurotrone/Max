@@ -1,24 +1,24 @@
 import {
   ProviderAuthFailure,
   resolveOpenAICodexAccessTokenExpiry,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   createOAuthRefreshResponseError,
   type OAuthRefreshOutcome,
   resolveOAuthTokenExpiresAt,
   throwIfOAuthLoginAborted,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { parseRetryAfterHeaderSeconds } from "aurotrone/plugin-sdk/retry-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
-import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { parseRetryAfterHeaderSeconds } from "max/plugin-sdk/retry-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeBoundedOptionalString,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeTerminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeTerminalText } from "max/plugin-sdk/terminal-safe-text";
 import {
   createOpenAIAuthorizationCodeForm,
   OPENAI_CODEX_CLIENT_ID,
@@ -103,7 +103,7 @@ export function createOpenAISignInFailure(
   if (failure.code === REGION_BLOCKED_CODE) {
     return new ProviderAuthFailure("host_network_blocked", {
       providerDetail:
-        "OpenAI does not allow sign-in from this computer's country, region, or network route. If you normally use a proxy, make sure the Aurotrone process uses it.",
+        "OpenAI does not allow sign-in from this computer's country, region, or network route. If you normally use a proxy, make sure the Max process uses it.",
       cause,
     });
   }

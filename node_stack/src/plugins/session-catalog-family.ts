@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionCatalogHost,
   SessionCatalogSession,
@@ -21,9 +21,9 @@ import {
   type SessionCatalogProvider,
 } from "./session-catalog.js";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandAvailabilityContext,
-  AurotronePluginNodeInvokePolicy,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandAvailabilityContext,
+  MaxPluginNodeInvokePolicy,
 } from "./types.js";
 
 type SessionCatalogPage = {
@@ -564,8 +564,8 @@ export type SessionCatalogNodeHostBindingsOptions = {
   sessionIdPattern: RegExp;
   executable: string;
   args: (threadId: string) => string[];
-  listAvailable: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
-  terminalAvailable: (context: AurotronePluginNodeHostCommandAvailabilityContext) => boolean;
+  listAvailable: (context: MaxPluginNodeHostCommandAvailabilityContext) => boolean;
+  terminalAvailable: (context: MaxPluginNodeHostCommandAvailabilityContext) => boolean;
   parseParams: (paramsJSON?: string | null) => unknown;
   list: (params: unknown) => Promise<SessionCatalogPage>;
   read: (params: unknown) => Promise<SessionsCatalogReadResult>;
@@ -579,10 +579,10 @@ export type SessionCatalogNodeHostBindingsOptions = {
 export function createSessionCatalogNodeHostBindings(
   options: SessionCatalogNodeHostBindingsOptions,
 ): {
-  commands: AurotronePluginNodeHostCommand[];
-  policies: AurotronePluginNodeInvokePolicy[];
+  commands: MaxPluginNodeHostCommand[];
+  policies: MaxPluginNodeInvokePolicy[];
 } {
-  const terminal: AurotronePluginNodeHostCommand = {
+  const terminal: MaxPluginNodeHostCommand = {
     command: options.terminalCommand,
     cap: options.capability,
     dangerous: false,
@@ -624,7 +624,7 @@ export function createSessionCatalogNodeHostBindings(
   };
   return {
     commands: [
-      ...(["list", "read"] as const).map((operation): AurotronePluginNodeHostCommand => ({
+      ...(["list", "read"] as const).map((operation): MaxPluginNodeHostCommand => ({
         command: options[`${operation}Command`],
         cap: options.capability,
         dangerous: false,

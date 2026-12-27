@@ -57,7 +57,7 @@ it("falls back to the plain title on narrow terminals", async () => {
   process.stdout.columns = 50;
   await printAuroBanner(runtime);
   const output = chunks.join("");
-  expect(output).toContain("AUROTRONE");
+  expect(output).toContain("MAX");
   expect(output).not.toContain("█");
 });
 

@@ -1,5 +1,5 @@
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setTelegramPluginStateRuntimeForTests } from "./runtime-state.test-support.js";
 import {
@@ -14,10 +14,10 @@ import {
 } from "./topic-name-cache.js";
 
 describe("topic-name-cache", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       prefix: "telegram-topic-names-",
       layout: "state-only",
       applyEnv: true,

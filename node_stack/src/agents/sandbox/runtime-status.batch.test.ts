@@ -5,9 +5,9 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   readSandboxRuntimeStatusesForDelivery,
   type SandboxRuntimeStatusParams,
@@ -30,8 +30,8 @@ async function readBoth(requests: Request[], env: NodeJS.ProcessEnv, cwd: string
 }
 
 it("applies the run session's own-row grant in the batch read as in the singular read", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = { agents: { defaults: { sandbox: { mode: "off" } } } };
     setRuntimeConfigSnapshot(cfg);
     const sessionKey = "agent:main:main";
     await upsertSessionEntryCore(
@@ -67,10 +67,10 @@ it("applies the run session's own-row grant in the batch read as in the singular
 });
 
 it("classifies native-read rows in the batch read as in the singular read", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
     setRuntimeConfigSnapshot(cfg);
-    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+    const storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env });
     const present = "agent:main:dashboard:incognito-present";
     await replaceSessionEntry(
       { agentId: "main", sessionKey: present, storePath, env: state.env },

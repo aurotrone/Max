@@ -1,4 +1,4 @@
-import type { AgentMessage } from "@aurotrone/agent-core";
+import type { AgentMessage } from "@max/agent-core";
 import {
   BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE,
   isPendingBackgroundResultMessage,
@@ -183,7 +183,7 @@ function appendRows(snapshot: NavigationSnapshot, rows: ModelContextNavigationRo
       ].includes(entry.type) ||
       (entry.type === "custom" && entry.customType === BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE) ||
       (entry.type === "custom" &&
-        entry.customType === "aurotrone.system-prompt" &&
+        entry.customType === "max.system-prompt" &&
         typeof entry.data === "object" &&
         entry.data !== null &&
         "restart" in entry.data &&

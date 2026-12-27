@@ -10,7 +10,7 @@ import {
 } from "./github-publication.test-support.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { readPersonalGitHubPublicationInDatabase as readReceipt } from "./github-personal-publication-store.worker.js";
 import {
   callPersonalPublicationRpc,
@@ -34,7 +34,7 @@ describe("personal publication definitive outcomes", () => {
   const request = () => personalPublicationRequest(fixture, "personal-publish");
   const read = (requestId?: string) =>
     readReceipt(
-      openAurotroneStateDatabase().db,
+      openMaxStateDatabase().db,
       fixture.owner,
       requestId
         ? { requestId }
@@ -45,7 +45,7 @@ describe("personal publication definitive outcomes", () => {
     const transport = mocks.runCommand.getMockImplementation()!;
     mocks.runCommand.mockImplementation(async (argv: string[], options?: { input?: string }) => {
       const response = await transport(argv, options);
-      if (argv.includes("POST") && argv.includes("repos/aurotrone/aurotrone/pulls")) {
+      if (argv.includes("POST") && argv.includes("repos/max/Max/pulls")) {
         fixture.runtime.live = false;
       }
       return response;
@@ -58,11 +58,11 @@ describe("personal publication definitive outcomes", () => {
 
     expect(published).toMatchObject({
       status: "published",
-      url: "https://github.com/aurotrone/aurotrone/pull/125200",
+      url: "https://github.com/max/Max/pull/125200",
     });
     expect(read(published.requestId)).toMatchObject({
       status: "published",
-      pull_request_url: "https://github.com/aurotrone/aurotrone/pull/125200",
+      pull_request_url: "https://github.com/max/Max/pull/125200",
     });
     await fixture.coordinator.resumeSessionRequests();
     expect(workspace.effects).toEqual(["push", "pull_request"]);

@@ -5,7 +5,7 @@ import "./session-progress-hovercard.runtime.tsx";
 
 it("settles an empty focused preview without remounting or starving the renderer", async () => {
   const host = document.createElement(
-    "aurotrone-session-progress-hovercard-provider",
+    "max-session-progress-hovercard-provider",
   ) as SessionProgressHovercardProvider;
   const link = document.createElement("a");
   link.className = "markdown-session-link";

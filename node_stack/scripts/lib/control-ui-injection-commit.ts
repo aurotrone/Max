@@ -12,7 +12,7 @@ type InjectionPane = HTMLElement & {
 
 export function createControlUiInjectionCommitOwner(expectedSessionKey: string) {
   const pane = document.querySelector<InjectionPane>(
-    "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
+    "max-chat-pane.chat-pane-cache__pane--active:not([inert])",
   );
   const state = pane?.state;
   if (
@@ -30,7 +30,7 @@ export function createControlUiInjectionCommitOwner(expectedSessionKey: string) 
     if (
       !pane.isConnected ||
       pane !==
-        document.querySelector("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])") ||
+        document.querySelector("max-chat-pane.chat-pane-cache__pane--active:not([inert])") ||
       pane.state !== state ||
       state.client !== paneClient ||
       state.connectionEpoch !== epoch ||
@@ -47,8 +47,8 @@ export function createControlUiInjectionCommitOwner(expectedSessionKey: string) 
   const isReady = (messageId: string, sequence: number) =>
     pane.transcriptLoading === false &&
     state.chatMessages.some((message) => {
-      const metadata = (message as { __aurotrone?: { id?: unknown; seq?: unknown } } | null)?.[
-        "__aurotrone"
+      const metadata = (message as { __max?: { id?: unknown; seq?: unknown } } | null)?.[
+        "__max"
       ];
       return metadata?.id === messageId && metadata.seq === sequence;
     });

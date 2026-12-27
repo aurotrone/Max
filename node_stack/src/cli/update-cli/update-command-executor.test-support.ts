@@ -6,7 +6,7 @@ import {
   type FixtureReceiptChannel,
 } from "../../../test/helpers/fixture-receipts.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 
 export function useExecutorFixture(
   prefix: string,
@@ -39,7 +39,7 @@ export function useExecutorFixture(
         mode: directory === control ? (options.controlMode ?? 0o700) : 0o700,
       });
     }
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     return { root, serviceRoot, control };
   };
 }

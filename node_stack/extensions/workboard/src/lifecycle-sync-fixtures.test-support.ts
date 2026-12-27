@@ -1,9 +1,9 @@
-import type { WorkboardExecution } from "@aurotrone/workboard-contract";
+import type { WorkboardExecution } from "@max/workboard-contract";
 import { vi } from "vitest";
-import type { AurotronePluginService } from "../api.js";
+import type { MaxPluginService } from "../api.js";
 import type { createWorkboardLifecycleService } from "./lifecycle-sync.js";
 
-type Context = Parameters<AurotronePluginService["start"]>[0];
+type Context = Parameters<MaxPluginService["start"]>[0];
 export type LifecycleSnapshot = Awaited<
   ReturnType<Parameters<typeof createWorkboardLifecycleService>[0]["readSessions"]>
 >;

@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   validatePushTestParams,
@@ -42,7 +42,7 @@ import {
   setCanonicalUserPreferences,
 } from "../../state/user-preferences.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import { prepareDeviceTokenBindingLookup } from "../aurotrone-id/device-token-binding.js";
+import { prepareDeviceTokenBindingLookup } from "../max-id/device-token-binding.js";
 import { isNamedOperatorRoleEnforcementEnabled } from "../operator-role-enforcement.js";
 import { resolveNodePushTransport } from "./node-push-transport.js";
 import { respondError, respondUnavailableOnThrow } from "./response.js";
@@ -204,7 +204,7 @@ export const pushHandlers = {
         return;
       }
 
-      const title = normalizeOptionalString(params.title) ?? "Aurotrone";
+      const title = normalizeOptionalString(params.title) ?? "Max";
       const body = normalizeOptionalString(params.body) ?? `Push test for node ${nodeId}`;
 
       await respondUnavailableOnThrow(respond, async () => {
@@ -286,14 +286,14 @@ export const pushHandlers = {
       await respondUnavailableOnThrow(respond, async () => {
         try {
           const requester = createWebPushRequestGuard(options);
-          const principal = client?.internal?.aurotroneIdPrincipal;
+          const principal = client?.internal?.maxIdPrincipal;
           const devicePeer = principal ? await prepareDeviceTokenBindingLookup() : undefined;
           const guard = requester.prepareMutation();
           const assertCurrent = () => {
             guard.assertCurrent();
             if (principal && devicePeer?.(deviceId, "operator") !== principal.peerKey) {
               throw new Error(
-                "Aurotrone ID browser binding is unavailable; reconnect before subscribing",
+                "Max ID browser binding is unavailable; reconnect before subscribing",
               );
             }
           };
@@ -440,7 +440,7 @@ export const pushHandlers = {
     "push.web.test",
     validateWebPushTestParams,
     async ({ params, respond }) => {
-      const title = normalizeOptionalString(params.title) ?? "Aurotrone";
+      const title = normalizeOptionalString(params.title) ?? "Max";
       const body = normalizeOptionalString(params.body) ?? "Web push test notification";
 
       await respondUnavailableOnThrow(respond, async () => {

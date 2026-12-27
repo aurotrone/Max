@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { startAurotroneCrablineAdapter } from "@aurotrone/crabline";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
-import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { startMaxCrablineAdapter } from "@max/crabline";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
+import { rawDataToString } from "max/plugin-sdk/webhook-ingress";
 import { expect, it } from "vitest";
 import WebSocket from "ws";
 import { createQaBusState } from "./bus-state.js";
@@ -15,9 +15,9 @@ const record = createRequireRecord("record", "expected-record");
 
 it("relays Discord message bytes unchanged while rewriting transport endpoints", async () => {
   await withTempDir("qa-discord-relay-payload-", async (outputDir) => {
-    const adapter = await startAurotroneCrablineAdapter({
+    const adapter = await startMaxCrablineAdapter({
       channel: "discord",
-      aurotroneConfig: {},
+      maxConfig: {},
       recorderPath: path.join(outputDir, "discord.jsonl"),
     });
     const relay = await startCrablineDiscordReplies({

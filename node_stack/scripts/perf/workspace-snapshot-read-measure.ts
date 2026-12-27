@@ -66,10 +66,10 @@ const workspace =
     : path.join(root, "workspace");
 const checkout = path.resolve(values.checkout);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
 if (values.workload === "legacy-reset") {
-  process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
+  process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
 }
 const bootstrapObservation = bootstrap
   ? await observeBootstrapWorkers(values.mode, root)
@@ -106,9 +106,9 @@ const { readCanonicalWorkspaceStateSnapshot: read } = (await load(
 const { mergeWorkspaceSetupState: merge, prepareWorkspaceStateDeletion } = (await load(
   "src/agents/workspace-state-store.ts",
 )) as typeof import("../../src/agents/workspace-state-store.js");
-const { closeAurotroneStateDatabaseAsync: close } = (await load(
-  "src/state/aurotrone-state-db.ts",
-)) as typeof import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync: close } = (await load(
+  "src/state/max-state-db.ts",
+)) as typeof import("../../src/state/max-state-db.js");
 const { getTrackedWorkerLifecycleSnapshot } = (await load(
   "src/infra/worker-cpu.ts",
 )) as typeof import("../../src/infra/worker-cpu.js");

@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configFor, modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
 import { invalidateGatewayRuntimeConfigSchema } from "../../config/runtime-schema.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
@@ -45,7 +45,7 @@ vi.mock("../../config/validation.js", async (importOriginal) => {
           pluginMetadataSnapshot: pluginValidationMocks.currentPluginMetadataSnapshot,
         };
   const mockValidation = (validate: typeof actual.validateConfigObjectWithPlugins) =>
-    vi.fn((config: AurotroneConfig, params: Parameters<typeof validate>[1]) =>
+    vi.fn((config: MaxConfig, params: Parameters<typeof validate>[1]) =>
       pluginValidationMocks.currentPluginMetadataSnapshot
         ? validate(config, resolveValidationParams(params))
         : { ok: true, config, warnings: [] },
@@ -58,7 +58,7 @@ vi.mock("../../config/validation.js", async (importOriginal) => {
 });
 
 vi.mock("../../secrets/runtime.js", () => ({
-  prepareSecretsRuntimeSnapshot: vi.fn(async ({ config }: { config: AurotroneConfig }) => ({
+  prepareSecretsRuntimeSnapshot: vi.fn(async ({ config }: { config: MaxConfig }) => ({
     config,
   })),
 }));
@@ -67,7 +67,7 @@ vi.mock("./config-write-flow.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./config-write-flow.js")>()),
   commitGatewayConfigWrite: configWriteMocks.commitGatewayConfigWrite,
   resolveGatewayConfigRestartWriteResult: vi.fn(async () => ({
-    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/aurotrone.json" },
+    payload: { kind: "config-patch", mode: "config.patch", configPath: "/tmp/max.json" },
     sentinelPersisted: false,
     restart: undefined,
   })),
@@ -106,7 +106,7 @@ function seedCustomModel() {
   });
 }
 
-let storedConfig: AurotroneConfig;
+let storedConfig: MaxConfig;
 let storedHash: string;
 let nextHash: number;
 let modelNormalizationPluginMetadata: PluginMetadataSnapshot | undefined;
@@ -145,7 +145,7 @@ beforeEach(() => {
       storedHash = `next-hash-${nextHash}`;
       nextHash += 1;
       return {
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         config: storedConfig,
         hash: storedHash,
         queueFollowUp: vi.fn(),
@@ -212,7 +212,7 @@ it.each(["config.set", "config.patch", "config.apply"] as const)(
     const queueFollowUp = vi.fn();
     configWriteMocks.commitGatewayConfigWrite.mockImplementationOnce(
       async ({ respond }: { respond?: RespondFn }) => ({
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         config,
         hash: "deferred-hash",
         application: Promise.resolve(application),
@@ -268,7 +268,7 @@ it.each([
     const queueFollowUp = vi.fn();
     configWriteMocks.commitGatewayConfigWrite.mockImplementationOnce(
       async ({ respond }: { respond?: RespondFn }) => ({
-        path: "/tmp/aurotrone.json",
+        path: "/tmp/max.json",
         config: { hooks: { enabled: true } },
         hash: "restart-hash",
         application: Promise.resolve(outcome),
@@ -303,7 +303,7 @@ it("acknowledges a CLI-routed config.patch accepted for restart like the offline
   const queueFollowUp = vi.fn();
   configWriteMocks.commitGatewayConfigWrite.mockImplementationOnce(
     async ({ respond }: { respond?: RespondFn }) => ({
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       config: { hooks: { enabled: true } },
       hash: "restart-hash",
       application: Promise.resolve("restart-pending"),
@@ -322,7 +322,7 @@ it("acknowledges a CLI-routed config.patch accepted for restart like the offline
 });
 describe("config.openFile", () => {
   it("opens the configured file without shell interpolation", async () => {
-    await withEnvAsync({ AUROTRONE_CONFIG_PATH: "/tmp/config $(touch pwned).json" }, async () => {
+    await withEnvAsync({ MAX_CONFIG_PATH: "/tmp/config $(touch pwned).json" }, async () => {
       execOpenPathMock.mockImplementation(async (command: { command: string; args: string[] }) => {
         expect(["open", "xdg-open", "powershell.exe"]).toContain(command.command);
         expect(command.args).toEqual(["/tmp/config $(touch pwned).json"]);
@@ -338,7 +338,7 @@ describe("config.openFile", () => {
   it.runIf(process.platform === "linux")(
     "returns actionable headless environment error when xdg-open is missing",
     async () => {
-      await withEnvAsync({ AUROTRONE_CONFIG_PATH: "/tmp/config.json" }, async () => {
+      await withEnvAsync({ MAX_CONFIG_PATH: "/tmp/config.json" }, async () => {
         execOpenPathMock.mockRejectedValue(
           Object.assign(new Error("spawn xdg-open ENOENT"), { code: "ENOENT" }),
         );
@@ -360,7 +360,7 @@ describe("config.openFile", () => {
 
   it("does not split surrogate pairs when truncating the failed config path", async () => {
     const pathPrefix = `/tmp/${"a".repeat(111)}`;
-    await withEnvAsync({ AUROTRONE_CONFIG_PATH: `${pathPrefix}😀tail.json` }, async () => {
+    await withEnvAsync({ MAX_CONFIG_PATH: `${pathPrefix}😀tail.json` }, async () => {
       execOpenPathMock.mockRejectedValue(new Error("open failed"));
 
       const { logGateway } = await invokeConfigOpenFile();
@@ -375,11 +375,11 @@ describe("config.openFile", () => {
 it.each(["config.set", "config.apply", "config.patch"] as const)(
   "%s distinguishes literal nulls from omitted values at its write boundary",
   async (method) => {
-    const source: AurotroneConfig = {
+    const source: MaxConfig = {
       gateway: { port: 18789 },
       agents: { defaults: { params: { temperature: 0.2, topP: 0.8 } } },
     };
-    const runtime: AurotroneConfig = {
+    const runtime: MaxConfig = {
       ...source,
       agents: { defaults: { ...source.agents?.defaults, maxConcurrent: 4 } },
     };
@@ -569,7 +569,7 @@ const billingWarning = "Billing route changed for agents.defaults.subagents.mode
 const mockBillingCommit = (extra: Record<string, unknown> = {}) =>
   configWriteMocks.commitGatewayConfigWrite.mockImplementationOnce(
     async ({ respond }: { respond?: RespondFn }) => ({
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       config: { hooks: { enabled: true } },
       hash: "billing-hash",
       billingRouteWarnings: [billingWarning],

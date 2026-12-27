@@ -1,21 +1,21 @@
 ---
-summary: "CLI reference for `aurotrone pair` (approve a browser showing a pairing code)"
+summary: "CLI reference for `max pair` (approve a browser showing a pairing code)"
 read_when:
   - A browser shows a pairing code and you need to approve it
   - You want to connect a browser without pasting a Gateway token
 title: "Pair"
 ---
 
-# `aurotrone pair`
+# `max pair`
 
 Approve a browser that is showing a pairing code. Choose **Pair this browser** in the Control UI to get a code. See [Pair a browser with a code](/web/control-ui/connect-and-pair#pair-a-browser-with-a-code).
 
 ```bash
-aurotrone pair ABCD-EFGH
-aurotrone pair work:ABCD-EFGH
+max pair ABCD-EFGH
+max pair work:ABCD-EFGH
 ```
 
-A Gateway running under a named profile shows its code with that profile in front, such as `work:ABCD-EFGH`. The command then uses the `work` profile, as if you had run `aurotrone --profile work pair ABCD-EFGH`, and prints the profile it reached before asking. The prefix only chooses where the command connects; the eight characters after it are the code. A code naming a different profile than `--profile` is refused. With `--container`, the code goes unchanged to the CLI inside the container, which selects the profile there.
+A Gateway running under a named profile shows its code with that profile in front, such as `work:ABCD-EFGH`. The command then uses the `work` profile, as if you had run `max --profile work pair ABCD-EFGH`, and prints the profile it reached before asking. The prefix only chooses where the command connects; the eight characters after it are the code. A code naming a different profile than `--profile` is refused. With `--container`, the code goes unchanged to the CLI inside the container, which selects the profile there.
 
 The command prints what the Gateway knows about the requesting browser, then asks before approving:
 
@@ -35,9 +35,9 @@ A browser is asking to pair with administrator access to this Gateway.
 
 Approve only a code you requested yourself. Anyone can display a code, and approving one someone sent you gives their browser administrator control of your Gateway. Answering no tells the browser it was declined.
 
-Approving pairs the browser the same way `aurotrone devices approve` would: it becomes an operator device with the Control UI's administrator scopes, and your own connection must hold those scopes. It appears in `aurotrone devices list` and the Devices page. To end its access, run `aurotrone devices remove <deviceId>`.
+Approving pairs the browser the same way `max devices approve` would: it becomes an operator device with the Control UI's administrator scopes, and your own connection must hold those scopes. It appears in `max devices list` and the Devices page. To end its access, run `max devices remove <deviceId>`.
 
-If that browser is already paired and its operator token was revoked or rotated to fewer scopes, the command refuses instead of restoring it. To restore administrator access, run [`aurotrone dashboard`](/cli/dashboard) on the Gateway host and open its link in that browser. Alternatively, remove the device with `aurotrone devices remove <deviceId>` and run the same command again while the code is still valid.
+If that browser is already paired and its operator token was revoked or rotated to fewer scopes, the command refuses instead of restoring it. To restore administrator access, run [`max dashboard`](/cli/dashboard) on the Gateway host and open its link in that browser. Alternatively, remove the device with `max devices remove <deviceId>` and run the same command again while the code is still valid.
 
 Codes are not case-sensitive and the hyphen is optional. They expire after ten minutes and work once.
 
@@ -49,10 +49,10 @@ Codes are not case-sensitive and the hyphen is optional. They expire after ten m
 
 ## Running it over SSH
 
-A plain `ssh host aurotrone pair ABCD-EFGH` has no terminal to answer the question, so nothing is approved. Use `ssh -t host aurotrone pair ABCD-EFGH`.
+A plain `ssh host max pair ABCD-EFGH` has no terminal to answer the question, so nothing is approved. Use `ssh -t host max pair ABCD-EFGH`.
 
 ## Requirements
 
 The Gateway must be running, and the CLI connection needs `operator.admin`. Code pairing does not establish a signed-in user identity, so Gateways with `gateway.roles` configured refuse it; use the Gateway's identity-aware sign-in method instead.
 
-If the command says no browser is waiting, check that it reaches the same Gateway the browser opened: copy the code with its profile prefix, and run it with the same `AUROTRONE_STATE_DIR` or `AUROTRONE_CONFIG_PATH` if that Gateway uses its own. A browser that confirmed **Cancel** has withdrawn its request, so its old code can no longer be approved. Cancellation does not revoke a device whose approval already completed; use Devices or `aurotrone devices remove` for that.
+If the command says no browser is waiting, check that it reaches the same Gateway the browser opened: copy the code with its profile prefix, and run it with the same `MAX_STATE_DIR` or `MAX_CONFIG_PATH` if that Gateway uses its own. A browser that confirmed **Cancel** has withdrawn its request, so its old code can no longer be approved. Cancellation does not revoke a device whose approval already completed; use Devices or `max devices remove` for that.

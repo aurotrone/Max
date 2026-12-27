@@ -26,7 +26,7 @@ it("reuses build and runtime stamps across install timestamps while retaining de
     packageManager: "pnpm@12.15.0",
     layoutVersion: 5,
     virtualStoreDir: ".pnpm",
-    storeDir: path.join(cwd, ".cache/aurotrone-pnpm-store/v11"),
+    storeDir: path.join(cwd, ".cache/max-pnpm-store/v11"),
     hoistedDependencies: { "demo@1.0.0": { demo: "private" } },
     included: { dependencies: true },
     prunedAt: "Thu, 26 Nov 2026 01:00:00 GMT",
@@ -59,9 +59,9 @@ it("reuses build and runtime stamps across install timestamps while retaining de
     { packageManager: "pnpm@12.16.0" },
     { layoutVersion: 6 },
     { virtualStoreDir: "another-store" },
-    { storeDir: path.join(cwd, ".cache/aurotrone-pnpm-store/v12") },
+    { storeDir: path.join(cwd, ".cache/max-pnpm-store/v12") },
     { storeDir: path.join(cwd, ".cache/other-store/v11") },
-    { storeDir: path.join(path.dirname(cwd), "other-checkout/.cache/aurotrone-pnpm-store/v11") },
+    { storeDir: path.join(path.dirname(cwd), "other-checkout/.cache/max-pnpm-store/v11") },
     { hoistedDependencies: { "demo@2.0.0": { demo: "private" } } },
     { included: { dependencies: false } },
     { allowBuilds: { demo: false } },
@@ -92,7 +92,7 @@ it("reuses build and runtime stamps across install timestamps while retaining de
 it.each([
   ["clean", "", true],
   ["skipped assets", "", true],
-  ["dirty metadata", " M extensions/demo/aurotrone.plugin.json\0", false],
+  ["dirty metadata", " M extensions/demo/max.plugin.json\0", false],
   ["CLI diagnostic preload", " M src/cli/cli-process-diagnostics.test-support.cjs\0", false],
   ["dirty CLI process observer", " M src/cli/cli-process-tree.test-support.cjs\0", false],
   ["source-only change", " M src/index.ts\0", true],
@@ -100,11 +100,11 @@ it.each([
 ] as const)(
   "records %s runtime inputs with the current git head",
   (name, gitStatus, inputsClean) => {
-    const rootDir = tempDirs.make("aurotrone-runtime-postbuild-stamp-");
+    const rootDir = tempDirs.make("max-runtime-postbuild-stamp-");
     const stampPath = writeRuntimePostBuildStamp({
       cwd: rootDir,
       now: () => 123,
-      env: { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: name === "skipped assets" ? "0" : "1" },
+      env: { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: name === "skipped assets" ? "0" : "1" },
       spawnSync: (_command, args) =>
         args[0] === "rev-parse"
           ? { status: 0, stdout: "abc123\n" }
@@ -131,7 +131,7 @@ it("does not reuse skipped static assets for a full runtime reader", async () =>
   await setupStampedProject(cwd, {
     files: {
       "extensions/demo/package.json": JSON.stringify({
-        aurotrone: { build: { staticAssets: [{ source: asset, output: asset }] } },
+        max: { build: { staticAssets: [{ source: asset, output: asset }] } },
       }),
       [source]: "A",
       [output]: "A",
@@ -142,7 +142,7 @@ it("does not reuse skipped static assets for a full runtime reader", async () =>
   const requirement = (env = deps.env) =>
     resolveRuntimePostBuildRequirement({ ...deps, env }, { allowEquivalentInputs: true });
   fs.writeFileSync(path.join(cwd, source), "B");
-  const env = { AUROTRONE_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" };
+  const env = { MAX_RUNTIME_POSTBUILD_STATIC_ASSETS: "0" };
   writeRuntimePostBuildStamp({
     cwd,
     env,

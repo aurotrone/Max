@@ -54,8 +54,8 @@ it.each(["caller", "deadline", "late"])("cancels listing (%s)", async (source) =
       return request.promise;
     }),
   );
-  const state = makeState("aurotrone");
-  const profile = testContext({ getState: () => state }).forProfile("aurotrone");
+  const state = makeState("max");
+  const profile = testContext({ getState: () => state }).forProfile("max");
   const controller = new AbortController();
   const timeoutMs = source === "late" ? undefined : 25;
   const listing = profile.listTabs({ signal: controller.signal, timeoutMs });
@@ -76,7 +76,7 @@ it.each(["caller", "deadline", "late"])("cancels listing (%s)", async (source) =
   if (source === "late") {
     expect(error).toMatchObject({ message: "listing cancelled" });
   }
-  expect(state.profiles.get("aurotrone")?.tabAliases).toBeUndefined();
+  expect(state.profiles.get("max")?.tabAliases).toBeUndefined();
 });
 
 it.each([false, true])("cancels selection (in-flight=%s)", async (inFlight) => {
@@ -114,16 +114,16 @@ it("cancels opened-target discovery on shutdown even when compensating close fai
       throw new Error("unexpected fetch: " + String(url));
     }),
   );
-  const state = makeState("aurotrone");
-  const aurotrone = createBrowserRouteContext({ getState: () => state }).forProfile("aurotrone");
-  const open = aurotrone.openTab("about:blank", { signal: new AbortController().signal });
+  const state = makeState("max");
+  const max = createBrowserRouteContext({ getState: () => state }).forProfile("max");
+  const open = max.openTab("about:blank", { signal: new AbortController().signal });
   await vi.advanceTimersByTimeAsync(0);
   expect(timers.mock.calls.some((call) => call[1] === OPEN_TAB_DISCOVERY_POLL_MS)).toBe(true);
   expect(vi.getTimerCount()).toBe(1);
   markBrowserRuntimeStopping(state);
   const stopping = beginProfileTransition({
     state,
-    runtime: state.profiles.get("aurotrone")!,
+    runtime: state.profiles.get("max")!,
     reason: "runtime shutdown",
     closeSharedAdapters: false,
   });

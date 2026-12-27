@@ -26,7 +26,7 @@ function createProgram() {
 
 beforeEach(() => vi.resetAllMocks());
 
-const argv = (...args: string[]) => ["node", "aurotrone", "proxy", ...args];
+const argv = (...args: string[]) => ["node", "max", "proxy", ...args];
 
 it("registers the debug proxy subcommands", () => {
   const proxy = createProgram().commands.find((command) => command.name() === "proxy");

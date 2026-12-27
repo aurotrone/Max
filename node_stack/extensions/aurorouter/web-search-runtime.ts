@@ -1,10 +1,10 @@
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   fetchWithTimeoutGuarded,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   nativeWebSearchCodecs,
@@ -13,10 +13,10 @@ import {
   wrapWebContent,
   type WebSearchProviderPlugin,
   type WebSearchProviderToolExecutionContext,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/provider-web-search";
+import { mergeSsrFPolicies } from "max/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   fetchAuroRouterCapabilityOffers,
   resolveAuroRouterCapabilityHttpContext,

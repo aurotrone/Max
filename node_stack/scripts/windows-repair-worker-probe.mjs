@@ -9,7 +9,7 @@ import { text } from "node:stream/consumers";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
@@ -123,7 +123,7 @@ function repairConfig(baseUrl) {
     agents: {
       defaults: {
         model: { primary: model },
-        models: { [model]: { agentRuntime: { id: "aurotrone" } } },
+        models: { [model]: { agentRuntime: { id: "max" } } },
         systemAgent: { agentId: "operator" },
         skipBootstrap: true,
         skills: [],
@@ -191,11 +191,11 @@ function toolResponse(response, command) {
 async function observer(spec) {
   assert.equal(process.platform, "win32");
   assert.ok(process.connected, "Repair observer requires its outer Job control channel");
-  const packageRoot = path.join(spec.input.installRoot, "node_modules", "aurotrone");
+  const packageRoot = path.join(spec.input.installRoot, "node_modules", "max");
   const loadPackagedOwner = await createPackagedOwnerLoader(packageRoot, spec.input.tarball);
-  const workspace = path.join(packageRoot, `.aurotrone-repair-proof-${randomUUID()}`);
-  const state = process.env.AUROTRONE_STATE_DIR;
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
+  const workspace = path.join(packageRoot, `.max-repair-proof-${randomUUID()}`);
+  const state = process.env.MAX_STATE_DIR;
+  const configPath = process.env.MAX_CONFIG_PATH;
   await fs.mkdir(workspace);
   await fs.mkdir(state, { recursive: true });
   const marker = path.join(workspace, "descendant.json");
@@ -312,7 +312,7 @@ async function observer(spec) {
         spec.publishedRoot,
         spec.version,
         "node_modules",
-        "aurotrone",
+        "max",
         "dist",
         parent.module,
       );
@@ -698,9 +698,9 @@ async function main(inputPath, outputPath) {
   const parents = [];
   for (const parent of publishedParents) {
     const installRoot = path.join(publishedRoot, parent.version);
-    const root = path.join(installRoot, "node_modules", "aurotrone");
+    const root = path.join(installRoot, "node_modules", "max");
     const lock = JSON.parse(await fs.readFile(path.join(installRoot, "package-lock.json"), "utf8"));
-    assert.equal(lock.packages["node_modules/aurotrone"].integrity, parent.integrity);
+    assert.equal(lock.packages["node_modules/max"].integrity, parent.integrity);
     assert.equal(
       JSON.parse(await fs.readFile(path.join(root, "dist", "build-info.json"), "utf8")).commit,
       parent.commit,

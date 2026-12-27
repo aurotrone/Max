@@ -13,7 +13,7 @@ import { backupRestoreCommand } from "../../commands/backup-restore.js";
 import { verifyBackupArchive } from "../../commands/backup-verify.js";
 import { createTestRuntime } from "../../commands/test-runtime-config-helpers.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { startGatewayServer } from "../../gateway/server.js";
 import {
   acquireGatewayE2ePortBlock,
@@ -23,11 +23,11 @@ import { resetLogger } from "../../logging/logger.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../../plugins/public-surface-loader.js";
 import { clearSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
 import { capturePostgresBackup, readBackupEngine } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildBackupArchivePath } from "../backup-archive-path-policy.js";
 import { createBackupArchive } from "../backup-create.js";
 import { bindFreshClientCredentialStore } from "../client-credential-migration.js";
@@ -42,7 +42,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { loadDatabasePortDescriptor } from "./port-provider-descriptor.js";
 import { materializeDatabasePort } from "./port.worker.js";
 
-const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
@@ -81,7 +81,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
       const sqliteAgent = scenario === "mixed";
       const override = scenario.startsWith("override");
       const restoreConnection = override
-        ? { postgresConnectionEnv: "AUROTRONE_ARCHIVE_TEST_RECOVERY_PG" }
+        ? { postgresConnectionEnv: "MAX_ARCHIVE_TEST_RECOVERY_PG" }
         : {};
       const envProvider = scenario === "override-alias" ? "primary" : "default";
       const clientIdentity =
@@ -89,12 +89,12 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
       assert(connection);
       await withEnvAsync(
         {
-          AUROTRONE_ARCHIVE_TEST_PG: connection,
-          AUROTRONE_ARCHIVE_TEST_RECOVERY_PG: undefined,
-          AUROTRONE_INCLUDE_ROOTS: undefined,
+          MAX_ARCHIVE_TEST_PG: connection,
+          MAX_ARCHIVE_TEST_RECOVERY_PG: undefined,
+          MAX_INCLUDE_ROOTS: undefined,
         },
         async () => {
-          await withAurotroneTestState(
+          await withMaxTestState(
             { scenario: "minimal", prefix: "pg-archive-" },
             async (state) => {
               const database = `archive_test_${randomUUID().replaceAll("-", "")}`;
@@ -108,7 +108,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
               const recovery = new Client({ connectionString: recoveryConnection.href });
               const recoveryRows = async (sql: string) => (await recovery.query(sql)).rows;
               const namespaces = new Set<string>();
-              const config: AurotroneConfig = {
+              const config: MaxConfig = {
                 database: {
                   engine: "postgres",
                   ...(sqliteAgent ? { families: { agent: { engine: "sqlite" as const } } } : {}),
@@ -116,7 +116,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                     connection: {
                       source: "env",
                       provider: envProvider,
-                      id: "AUROTRONE_ARCHIVE_TEST_PG",
+                      id: "MAX_ARCHIVE_TEST_PG",
                     },
                   },
                 },
@@ -128,8 +128,8 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                           primary: {
                             source: "env" as const,
                             allowlist: [
-                              "AUROTRONE_ARCHIVE_TEST_PG",
-                              "AUROTRONE_ARCHIVE_TEST_RECOVERY_PG",
+                              "MAX_ARCHIVE_TEST_PG",
+                              "MAX_ARCHIVE_TEST_RECOVERY_PG",
                             ],
                           },
                         },
@@ -149,15 +149,15 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   },
                 },
               };
-              process.env.AUROTRONE_ARCHIVE_TEST_PG = isolated.href;
+              process.env.MAX_ARCHIVE_TEST_PG = isolated.href;
               const includePath = state.path("external-config", "database.json5");
               const configSourcePath = sqliteAgent
-                ? state.path("external-config", "aurotrone.json")
+                ? state.path("external-config", "max.json")
                 : state.configPath;
               if (sqliteAgent) {
                 await fs.mkdir(path.dirname(includePath), { recursive: true });
                 await fs.writeFile(includePath, JSON.stringify({ database: config.database }));
-                process.env.AUROTRONE_INCLUDE_ROOTS = path.dirname(includePath);
+                process.env.MAX_INCLUDE_ROOTS = path.dirname(includePath);
                 const { database: _database, ...withoutDatabase } = config;
                 await state.writeConfig({ ...withoutDatabase, $include: includePath });
                 await fs.rename(state.configPath, configSourcePath);
@@ -189,21 +189,21 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                         accountId: "archive",
                       }).rootDir,
                       "state",
-                      "aurotrone.sqlite",
+                      "max.sqlite",
                     ),
                   )
                 : [];
               const stores = [
                 {
                   family: "state",
-                  file: state.statePath("state", "aurotrone.sqlite"),
+                  file: state.statePath("state", "max.sqlite"),
                   table: "user_profiles",
                   column: "display_name",
                   value: "Global retained",
                 },
                 {
                   family: "agent",
-                  file: state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+                  file: state.statePath("agents", "main", "agent", "max-agent.sqlite"),
                   table: "cache_entries",
                   column: "value_json",
                   value: '"Agent retained"',
@@ -277,9 +277,9 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                       source.exec(fragment.sqlite);
                     }
                     if (store.family === "state") {
-                      source.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION};
-                INSERT INTO schema_meta VALUES ('primary', 'global', ${AUROTRONE_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
-                INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION}', 1);`);
+                      source.exec(`PRAGMA user_version = ${MAX_STATE_SCHEMA_VERSION};
+                INSERT INTO schema_meta VALUES ('primary', 'global', ${MAX_STATE_SCHEMA_VERSION}, NULL, NULL, 1, 1);
+                INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '${MAX_STATE_SCHEMA_VERSION}', 1);`);
                       if (matrixRoots.includes(store.file)) {
                         source
                           .prepare(
@@ -294,8 +294,8 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                           .run(store.value);
                       }
                     } else if (store.family === "agent") {
-                      source.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-                INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+                      source.exec(`PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+                INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
                 INSERT INTO session_key_contract (id, main_key, updated_at) VALUES (1, 'main', 0);`);
                       source
                         .prepare(
@@ -332,10 +332,10 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   }
                   using anchor = openNodeSqliteDatabase(store.file);
                   anchor.exec(
-                    "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+                    "CREATE TABLE max_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
                   );
                   anchor
-                    .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
+                    .prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)")
                     .run(storeId, namespace);
                 }
                 if (clientIdentity) {
@@ -393,9 +393,9 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   await fs.unlink(store.file);
                 }
                 if (override) {
-                  process.env.AUROTRONE_ARCHIVE_TEST_RECOVERY_PG = recoveryConnection.href;
+                  process.env.MAX_ARCHIVE_TEST_RECOVERY_PG = recoveryConnection.href;
                 } else {
-                  process.env.AUROTRONE_ARCHIVE_TEST_PG = recoveryConnection.href;
+                  process.env.MAX_ARCHIVE_TEST_PG = recoveryConnection.href;
                 }
                 if (sqliteAgent) {
                   await fs.writeFile(
@@ -457,7 +457,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                       archive: backup.archivePath,
                       target: targetPath,
                       ...(override
-                        ? { postgresConnectionEnv: "AUROTRONE_ARCHIVE_TEST_RECOVERY_PG" }
+                        ? { postgresConnectionEnv: "MAX_ARCHIVE_TEST_RECOVERY_PG" }
                         : {}),
                     });
                   } finally {
@@ -540,14 +540,14 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   expect(await fs.readFile(restoredConfig)).toEqual(configBytes);
                   if (override) {
                     expect(restored).toMatchObject({
-                      postgresConnectionEnv: "AUROTRONE_ARCHIVE_TEST_RECOVERY_PG",
+                      postgresConnectionEnv: "MAX_ARCHIVE_TEST_RECOVERY_PG",
                     });
                     return;
                   }
                   if (clientIdentity) {
                     const restoredEnv = {
                       ...state.env,
-                      AUROTRONE_STATE_DIR: path.join(
+                      MAX_STATE_DIR: path.join(
                         targetPath,
                         buildBackupArchivePath(restored.archiveRoot, state.stateDir),
                       ),
@@ -575,7 +575,7 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                     state.stateDir,
                     { recursive: true },
                   );
-                  const gatewayConfig: AurotroneConfig = {
+                  const gatewayConfig: MaxConfig = {
                     ...config,
                     plugins: { enabled: false },
                     gateway: {
@@ -595,14 +595,14 @@ describe.skipIf(!connection)("whole-archive PostgreSQL restore", () => {
                   );
                   await withEnvAsync(
                     {
-                      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-                      AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
-                      AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-                      AUROTRONE_SKIP_CANVAS_HOST: "1",
-                      AUROTRONE_SKIP_CHANNELS: "1",
-                      AUROTRONE_SKIP_CRON: "1",
-                      AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-                      AUROTRONE_SKIP_PROVIDERS: "1",
+                      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+                      MAX_TEST_MINIMAL_GATEWAY: "1",
+                      MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+                      MAX_SKIP_CANVAS_HOST: "1",
+                      MAX_SKIP_CHANNELS: "1",
+                      MAX_SKIP_CRON: "1",
+                      MAX_SKIP_GMAIL_WATCHER: "1",
+                      MAX_SKIP_PROVIDERS: "1",
                     },
                     async () => {
                       const claim = await acquireGatewayE2ePortBlock();

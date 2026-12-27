@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { MermaidTransientError, renderMermaidSvg } from "@aurotrone/mermaid-renderer";
+import { MermaidTransientError, renderMermaidSvg } from "@max/mermaid-renderer";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { copyToClipboard } from "../lib/clipboard.ts";
@@ -8,13 +8,13 @@ import { waitForSolid } from "../test-helpers/solid-settle.ts";
 import { mountMermaidBlocks } from "./markdown-mermaid.tsx";
 import { toSanitizedMarkdownHtml } from "./markdown.ts";
 
-vi.mock("@aurotrone/mermaid-renderer", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/mermaid-renderer")>()),
+vi.mock("@max/mermaid-renderer", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/mermaid-renderer")>()),
   renderMermaidSvg: vi.fn(),
 }));
 vi.mock("../lib/clipboard.ts", () => ({ copyToClipboard: vi.fn() }));
 
-type MermaidElement = HTMLElementTagNameMap["aurotrone-mermaid"];
+type MermaidElement = HTMLElementTagNameMap["max-mermaid"];
 const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>Rendered diagram</text></svg>';
 const renderSvg = vi.mocked(renderMermaidSvg);
 const copySource = vi.mocked(copyToClipboard);
@@ -35,7 +35,7 @@ async function mount(label: string, copies = 1) {
   const markdown = Array<string>(copies).fill(`\`\`\`mermaid\n${original}\`\`\``).join("\n\n");
   container.innerHTML = toSanitizedMarkdownHtml(markdown);
   mountMermaidBlocks(container);
-  const elements = [...container.querySelectorAll("aurotrone-mermaid")];
+  const elements = [...container.querySelectorAll("max-mermaid")];
   await Promise.all(elements.map((element) => element.updateComplete));
   return { original, container, elements, element: elements[0]! };
 }
@@ -100,12 +100,12 @@ async function disconnect(element: MermaidElement) {
 }
 
 async function expanded(element: MermaidElement, title: string) {
-  await waitForSolid(() => expect(element.querySelector("aurotrone-image-lightbox")).not.toBeNull());
+  await waitForSolid(() => expect(element.querySelector("max-image-lightbox")).not.toBeNull());
   await vi.dynamicImportSettled();
   await waitForSolid(() =>
-    expect(element.querySelector("aurotrone-image-lightbox img")?.getAttribute("alt")).toBe(title),
+    expect(element.querySelector("max-image-lightbox img")?.getAttribute("alt")).toBe(title),
   );
-  return element.querySelector("aurotrone-image-lightbox")!;
+  return element.querySelector("max-image-lightbox")!;
 }
 
 beforeEach(() => {
@@ -149,8 +149,8 @@ it("mounts a newly inserted diagram without replacing an existing sibling", asyn
   const block = container.lastElementChild!;
 
   expect(mountMermaidBlocks(block)).toBe(true);
-  expect(container.querySelectorAll("aurotrone-mermaid")[0]).toBe(elements[0]);
-  const diagram = block.querySelector("aurotrone-mermaid")!;
+  expect(container.querySelectorAll("max-mermaid")[0]).toBe(elements[0]);
+  const diagram = block.querySelector("max-mermaid")!;
   expect(diagram.source).toBe(nextSource);
   await diagram.updateComplete;
 });
@@ -165,7 +165,7 @@ it("preserves source and reports copy failure", async () => {
   await selectAction(element!, "Show source");
   await expectCopyableSource(element, original, false);
   expect(mountMermaidBlocks(container)).toBe(false);
-  expect(container.querySelector("aurotrone-mermaid")).toBe(element);
+  expect(container.querySelector("max-mermaid")).toBe(element);
   await waitForSolid(() => expect(action(element, "Couldn’t copy. Try again.")).toBeDefined());
 
   await selectAction(element!, "Show diagram");
@@ -340,8 +340,8 @@ it("keeps escaped metadata as text and replaces expanded alternatives with their
   expect(expandedDescription()?.textContent).toBe(description);
   expect(expandedDescription()?.children).toHaveLength(0);
   expect(expandedDescription()?.hidden).toBe(true);
-  element.querySelector<HTMLButtonElement>("aurotrone-image-lightbox button.close")!.click();
-  await waitForSolid(() => expect(element.querySelector("aurotrone-image-lightbox")).toBeNull());
+  element.querySelector<HTMLButtonElement>("max-image-lightbox button.close")!.click();
+  await waitForSolid(() => expect(element.querySelector("max-image-lightbox")).toBeNull());
   await selectAction(element, "Expand diagram");
   await expanded(element, title);
   expect(element.querySelector("script")).toBeNull();
@@ -349,7 +349,7 @@ it("keeps escaped metadata as text and replaces expanded alternatives with their
   const replacement = createDeferred<string>();
   renderSvg.mockReturnValueOnce(replacement.promise);
   element.source = source("No metadata replacement");
-  await waitForSolid(() => expect(element.querySelector("aurotrone-image-lightbox")).toBeNull());
+  await waitForSolid(() => expect(element.querySelector("max-image-lightbox")).toBeNull());
   expect(element.textContent).not.toContain(description);
   replacement.resolve(svg);
   await waitForImage(element);

@@ -12,11 +12,11 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-transcript-message-append.js";
 import { appendTranscriptMessageSnapshotSync } from "../../config/sessions/session-accessor.sqlite-transcript-write.kernel.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { AgentMessage } from "../runtime/index.js";
 import { createZeroUsageFixture } from "../test-helpers/usage-fixtures.js";
 import * as transcriptRedact from "../transcript-sanitize.js";
@@ -24,12 +24,12 @@ import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { canonicalizeSessionEntry } from "./session-manager-persistence-entry.js";
 import { SessionManager } from "./session-manager.js";
 
-async function setup(state: AurotroneTestState) {
+async function setup(state: MaxTestState) {
   const scope = sessionScope(path.join(state.sessionsDir(), "sessions.json"), "write-hold");
   await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   const manager = SessionManager.open(scope, state.workspaceDir);
   const parentId = manager.appendMessage({ role: "user", content: "first", timestamp: 1 });
-  const { db } = openAurotroneAgentDatabase({
+  const { db } = openMaxAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });
@@ -68,7 +68,7 @@ it.each(["replay", "media"])("retains admitted payloads across %s storage prepar
     ...assistantMessage("output 🦞\ud800"),
     details: { values: [null, 0, null] },
     ...(kind === "media"
-      ? { __aurotrone: { media: [{ path: "/synthetic/image.png", contentType: "image/png" }] } }
+      ? { __max: { media: [{ path: "/synthetic/image.png", contentType: "image/png" }] } }
       : {}),
   });
   const entry = canonicalizeSessionEntry({
@@ -88,7 +88,7 @@ it.each(["replay", "media"])("retains admitted payloads across %s storage prepar
 it.each(["assistant", "toolResult"] as const)(
   "prepares large %s payloads before the writer lock and preserves keyed replay",
   async (role) => {
-    await withAurotroneTestState({ label: "session-write-hold" }, async (state) => {
+    await withMaxTestState({ label: "session-write-hold" }, async (state) => {
       const { scope, manager, parentId, db } = await setup(state);
       const text = "```ts\nconst value = 42;\n```\n".repeat(8000);
       const content = [{ type: "text" as const, text }];
@@ -150,7 +150,7 @@ it.each(["assistant", "toolResult"] as const)(
         message: {
           role,
           content,
-          __aurotrone: { media: [{ path: "/media/a.png", contentType: "image/png" }] },
+          __max: { media: [{ path: "/media/a.png", contentType: "image/png" }] },
         },
       });
       if (entry?.type !== "message") {
@@ -175,7 +175,7 @@ it.each(["assistant", "toolResult"] as const)(
 );
 
 it("rejects a stale generation and stores prepared messages under the rebased descendant", async () => {
-  await withAurotroneTestState({ label: "session-prepared-reparent" }, async (state) => {
+  await withMaxTestState({ label: "session-prepared-reparent" }, async (state) => {
     const { scope, manager, parentId, db } = await setup(state);
     const message = assistantMessage("prepared response ".repeat(8000));
     const prepared = prepareTranscriptMessageAppend({ message });

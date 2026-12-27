@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { Mock } from "vitest";
 import { vi } from "vitest";
 import { createRuntimeSpies } from "../../../test-support/runtime-spies.js";
@@ -19,7 +19,7 @@ type ProviderMonitorTestMocks = {
   createDiscordAutoPresenceControllerMock: Mock<() => unknown>;
   createDiscordExecApprovalButtonContextMock: Mock<
     (params?: {
-      cfg?: AurotroneConfig;
+      cfg?: MaxConfig;
       accountId?: string;
       config?: unknown;
       gatewayUrl?: string;
@@ -37,7 +37,7 @@ type ProviderMonitorTestMocks = {
   createdBindingManagers: Array<{ stop: ReturnType<typeof vi.fn> }>;
   getAcpSessionStatusMock: Mock<
     (params: {
-      cfg: AurotroneConfig;
+      cfg: MaxConfig;
       sessionKey: string;
       signal?: AbortSignal;
     }) => Promise<{ state: string }>
@@ -121,7 +121,7 @@ const providerMonitorTestMocks: ProviderMonitorTestMocks = vi.hoisted(() => {
     })),
     createdBindingManagers,
     getAcpSessionStatusMock: vi.fn(
-      async (_params: { cfg: AurotroneConfig; sessionKey: string; signal?: AbortSignal }) => ({
+      async (_params: { cfg: MaxConfig; sessionKey: string; signal?: AbortSignal }) => ({
         state: "idle",
       }),
     ),
@@ -250,7 +250,7 @@ export function resetDiscordProviderMonitorMocks() {
 
 export const baseRuntime = (): RuntimeEnv => createRuntimeSpies();
 
-export const baseConfig = (): AurotroneConfig =>
+export const baseConfig = (): MaxConfig =>
   ({
     channels: {
       discord: {
@@ -261,7 +261,7 @@ export const baseConfig = (): AurotroneConfig =>
         },
       },
     },
-  }) as AurotroneConfig;
+  }) as MaxConfig;
 
 vi.mock("../internal/discord.js", async () => {
   const actual =
@@ -321,9 +321,9 @@ vi.mock("../internal/voice.js", async (importOriginal) => ({
   },
 }));
 
-vi.mock("aurotrone/plugin-sdk/acp-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/acp-runtime")>(
-    "aurotrone/plugin-sdk/acp-runtime",
+vi.mock("max/plugin-sdk/acp-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/acp-runtime")>(
+    "max/plugin-sdk/acp-runtime",
   );
   return {
     ...actual,
@@ -335,9 +335,9 @@ vi.mock("aurotrone/plugin-sdk/acp-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/command-auth-native", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/command-auth-native")>(
-    "aurotrone/plugin-sdk/command-auth-native",
+vi.mock("max/plugin-sdk/command-auth-native", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/command-auth-native")>(
+    "max/plugin-sdk/command-auth-native",
   );
   return {
     ...actual,
@@ -345,9 +345,9 @@ vi.mock("aurotrone/plugin-sdk/command-auth-native", async () => {
     prepareSkillCommandsForAgents: prepareSkillCommandsForAgentsMock,
   };
 });
-vi.mock("aurotrone/plugin-sdk/reply-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/reply-runtime")>(
-    "aurotrone/plugin-sdk/reply-runtime",
+vi.mock("max/plugin-sdk/reply-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/reply-runtime")>(
+    "max/plugin-sdk/reply-runtime",
   );
   return {
     ...actual,
@@ -355,10 +355,10 @@ vi.mock("aurotrone/plugin-sdk/reply-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/native-command-config-runtime", async () => {
+vi.mock("max/plugin-sdk/native-command-config-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/native-command-config-runtime")
-  >("aurotrone/plugin-sdk/native-command-config-runtime");
+    typeof import("max/plugin-sdk/native-command-config-runtime")
+  >("max/plugin-sdk/native-command-config-runtime");
   return {
     ...actual,
     isNativeCommandsExplicitlyDisabled: isNativeCommandsExplicitlyDisabledMock,
@@ -367,19 +367,19 @@ vi.mock("aurotrone/plugin-sdk/native-command-config-runtime", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     captureRuntimeConfigAsyncReader: () => async () => ({}),
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
-    "aurotrone/plugin-sdk/runtime-env",
+vi.mock("max/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/runtime-env")>(
+    "max/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -402,9 +402,9 @@ vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/error-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/error-runtime")>(
-    "aurotrone/plugin-sdk/error-runtime",
+vi.mock("max/plugin-sdk/error-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/error-runtime")>(
+    "max/plugin-sdk/error-runtime",
   );
   return {
     ...actual,

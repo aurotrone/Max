@@ -2,7 +2,7 @@
 summary: "LongCat API setup for LongCat-2.0"
 title: "LongCat"
 read_when:
-  - You want to use LongCat-2.0 with Aurotrone
+  - You want to use LongCat-2.0 with Max
   - You need the LongCat API key or model limits
 ---
 
@@ -15,7 +15,7 @@ and config; LongCat-specific values are below. Create a key on the
 | Property        | Value                              |
 | --------------- | ---------------------------------- |
 | Provider id     | `longcat`                          |
-| Package         | `@aurotrone/longcat-provider`       |
+| Package         | `@max/longcat-provider`       |
 | Auth env var    | `LONGCAT_API_KEY`                  |
 | Onboarding flag | `--auth-choice longcat-api-key`    |
 | Direct CLI flag | `--longcat-api-key <key>`          |
@@ -33,9 +33,9 @@ primary model is already configured.
 
 LongCat has binary thinking control. Enabled thinking levels map to
 `thinking: { type: "enabled" }` and `/think off` maps to
-`thinking: { type: "disabled" }`. Aurotrone removes `reasoning_effort` from
+`thinking: { type: "disabled" }`. Max removes `reasoning_effort` from
 LongCat requests. LongCat returns reasoning in `reasoning_content`, and
-Aurotrone preserves that field when replaying assistant tool-call turns.
+Max preserves that field when replaying assistant tool-call turns.
 
 ## Pricing
 
@@ -58,5 +58,5 @@ deployment through `longcat/LongCat-2.0`.
 - `429`: the API key hit a rate limit. Check
   [LongCat usage](https://longcat.chat/platform/usage) and retry after the
   backoff window.
-- Model missing: run `aurotrone plugins list` and confirm the `longcat` plugin
+- Model missing: run `max plugins list` and confirm the `longcat` plugin
   is enabled.

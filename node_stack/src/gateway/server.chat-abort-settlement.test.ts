@@ -1,6 +1,6 @@
 import path from "node:path";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import { closeGatewayTestWebSocket } from "../../test/helpers/gateway-websocket.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -107,7 +107,7 @@ describe("gateway WebSocket chat abort settlement", () => {
   ] as const)(
     "preserves an acknowledged abort across %s dispatch settlement",
     async (settlement, { signal }) => {
-      const sessionDirectory = temporaryDirectories.make("aurotrone-chat-abort-dispatch-");
+      const sessionDirectory = temporaryDirectories.make("max-chat-abort-dispatch-");
       testState.sessionStorePath = path.join(sessionDirectory, "sessions.json");
       await writeSessionStore({
         entries: {

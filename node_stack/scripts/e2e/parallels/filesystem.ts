@@ -4,7 +4,7 @@ import path from "node:path";
 import { repoRoot } from "./host-command.ts";
 
 const TEXT_FILE_TAIL_BYTES = 4 * 1024 * 1024;
-const AUROTRONE_VERSION_PATTERN = /Aurotrone\s+([0-9][^\s]*)/gi;
+const MAX_VERSION_PATTERN = /Max\s+([0-9][^\s]*)/gi;
 
 export async function exists(filePath: string): Promise<boolean> {
   try {
@@ -39,9 +39,9 @@ async function readTextFileTail(filePath: string): Promise<string> {
   }
 }
 
-export async function extractLastAurotroneVersionFromLog(
+export async function extractLastMaxVersionFromLog(
   logPath: string,
-  pattern = AUROTRONE_VERSION_PATTERN,
+  pattern = MAX_VERSION_PATTERN,
 ): Promise<string> {
   const text = await readTextFileTail(logPath);
   const flags = pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`;
@@ -56,7 +56,7 @@ export async function writeJson(filePath: string, value: unknown): Promise<void>
 
 export async function makeTempDir(prefix: string): Promise<string> {
   const root =
-    process.env.AUROTRONE_PARALLELS_ARTIFACT_ROOT || path.join(repoRoot, ".artifacts", "parallels");
+    process.env.MAX_PARALLELS_ARTIFACT_ROOT || path.join(repoRoot, ".artifacts", "parallels");
   mkdirSync(root, { recursive: true });
   return mkdtempSync(path.join(root, prefix));
 }

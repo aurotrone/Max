@@ -1,4 +1,4 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import type { ExpressionBuilder } from "kysely";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
@@ -6,14 +6,14 @@ import { sqlPublicationAnchor } from "../infra/sql-connection.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { readTrackedStateDatabaseIdentity } from "../state/aurotrone-state-db-handle.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { readTrackedStateDatabaseIdentity } from "../state/max-state-db-handle.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   listResidentPluginStateEntries,
   livePluginStateRow,
@@ -75,7 +75,7 @@ export type PluginDoctorRawStateEntry = Omit<PluginStateEntry<unknown>, "value" 
   expiresAt: number | null;
 };
 
-function envOptions(env?: NodeJS.ProcessEnv): AurotroneStateDatabaseOptions {
+function envOptions(env?: NodeJS.ProcessEnv): MaxStateDatabaseOptions {
   return env ? { env } : {};
 }
 
@@ -85,7 +85,7 @@ function readPluginState<T>(
   read: (store: PluginStateDatabase) => T,
   env?: NodeJS.ProcessEnv,
 ): T | undefined {
-  const pathname = resolveAurotroneStateSqlitePath(env ?? process.env);
+  const pathname = resolveMaxStateSqlitePath(env ?? process.env);
   try {
     return withPluginStateDatabaseReadOnly(operation, read, envOptions(env));
   } catch (error) {
@@ -117,7 +117,7 @@ function residentNamespace(
 ) {
   if (
     store.db.isTransaction ||
-    openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(store.path)?.db !== store.db
+    openAuroStateDatabaseCache.getCachedMaxStateDatabase(store.path)?.db !== store.db
   ) {
     return undefined;
   }
@@ -574,4 +574,4 @@ export function getPluginStateCapacity(
   };
 }
 
-export const closePluginStateDatabase: () => void = closeAurotroneStateDatabase;
+export const closePluginStateDatabase: () => void = closeMaxStateDatabase;

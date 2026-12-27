@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type { CodexManagedThreadStore } from "./app-server/managed-thread-store.js";
 import type { CodexThread } from "./app-server/protocol.js";
 import { withTimeout } from "./app-server/timeout.js";
@@ -101,7 +101,7 @@ export async function requireEligibleCodexThread(params: {
       if (
         !metadata ||
         !isInteractiveThreadSource(metadata.source) ||
-        metadata.originator === "aurotrone"
+        metadata.originator === "max"
       ) {
         throw unverified();
       }

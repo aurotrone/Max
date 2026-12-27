@@ -1,14 +1,14 @@
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "max/plugin-sdk/provider-catalog-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { SYNTHETIC_BASE_URL } from "./models.js";
 import { buildSyntheticProvider } from "./provider-catalog.js";
 
 const fetchGuard = vi.hoisted(() => vi.fn());
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchGuard,
 }));
 

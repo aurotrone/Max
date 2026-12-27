@@ -1,6 +1,6 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
-import { buildDashscopeVideoGenerationProvider } from "aurotrone/plugin-sdk/video-generation";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "max/plugin-sdk/provider-entry";
+import { buildDashscopeVideoGenerationProvider } from "max/plugin-sdk/video-generation";
 
 const DEFAULT_ALIBABA_VIDEO_BASE_URL = "https://dashscope-intl.aliyuncs.com";
 

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { packToArchive } from "../../src/plugins/test-helpers/archive-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -53,7 +53,7 @@ it.skipIf(process.platform === "win32").each<[string, SchemaOverrides]>([
   };
   const root = tempDirs.make("survivor-resolved-schema-");
   mkdirSync(join(root, "state"));
-  const database = new DatabaseSync(join(root, "state", "aurotrone.sqlite"));
+  const database = new DatabaseSync(join(root, "state", "max.sqlite"));
   database.exec(`PRAGMA user_version = ${actual}`);
   database.close();
   const candidate = join(root, "candidate.tgz");
@@ -62,9 +62,9 @@ it.skipIf(process.platform === "win32").each<[string, SchemaOverrides]>([
     writeFileSync(
       join(root, "package/package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version,
-        ...(schema === undefined ? {} : { aurotrone: { schemaVersions: { state: schema } } }),
+        ...(schema === undefined ? {} : { max: { schemaVersions: { state: schema } } }),
       }),
     );
     await packToArchive({ pkgDir: join(root, "package"), outDir: root, outName: "candidate.tgz" });
@@ -102,14 +102,14 @@ assert_survival
       root,
       scenario,
       kind,
-      kind === "tarball" ? candidate : "aurotrone@2026.9.3",
+      kind === "tarball" ? candidate : "max@2026.9.3",
       baseline,
     ],
     {
       ...execOptions,
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: root,
+        MAX_STATE_DIR: root,
         FIXTURE_NODE: process.execPath,
         FIXTURE_CANDIDATE_VERSION: version,
       },
@@ -229,7 +229,7 @@ it.each<{
           targets: [{ url: "ws://127.0.0.1:18789", connect: { ok: true }, server: after }],
         }),
       );
-      const database = new DatabaseSync(join(state, "state", "aurotrone.sqlite"));
+      const database = new DatabaseSync(join(state, "state", "max.sqlite"));
       try {
         database.exec(
           "CREATE TABLE update_runs (run_id TEXT, phase TEXT, status TEXT, reason TEXT)",
@@ -270,12 +270,12 @@ SCENARIO="$7"
 PENDING_ACTIVATION="\${11}"
 PLUGIN_FIXTURE="\${12}"
 RESIDENT_RESTART="\${13}"
-unset AUROTRONE_AUROHUB_URL
-if [ "$PLUGIN_FIXTURE" = 1 ]; then AUROTRONE_AUROHUB_URL=http://127.0.0.1:1; fi
+unset MAX_AUROHUB_URL
+if [ "$PLUGIN_FIXTURE" = 1 ]; then MAX_AUROHUB_URL=http://127.0.0.1:1; fi
 UPDATE_RESTART_MODE=auto-auth
 [ "$PENDING_ACTIVATION" != 1 ] || UPDATE_RESTART_MODE=manual
-AUROTRONE_STATE_DIR="$ARTIFACT_ROOT/state"
-source scripts/lib/aurotrone-e2e-instance.sh
+MAX_STATE_DIR="$ARTIFACT_ROOT/state"
+source scripts/lib/max-e2e-instance.sh
 COMMAND_TIMEOUT=1
 GATEWAY_AUTH_PASSWORD_REF=fixture-password
 GATEWAY_AUTH_TOKEN_REF=fixture-token
@@ -283,7 +283,7 @@ ROOT_MANAGED_VPS=0
 baseline_spec="$9"
 baseline_version="$9"
 candidate_version="\${10}"
-AUROTRONE_CONFIG_PATH="$ARTIFACT_ROOT/config.json"
+MAX_CONFIG_PATH="$ARTIFACT_ROOT/config.json"
 CANDIDATE_KIND=tarball
 UPDATE_JSON="$ARTIFACT_ROOT/update.json"
 UPDATE_ERR="$ARTIFACT_ROOT/update.err"
@@ -295,18 +295,18 @@ printf '1234\n' >"$SYSTEMCTL_SHIM_PID_FILE"
 printf 'start\nready\n' >"$SYSTEMCTL_SHIM_LOG"
 : >"$ARTIFACT_ROOT/events"
 read_installed_version() { printf '%s' "$EXPECTED_VERSION"; }
-systemctl() { [ "$*" = "--user is-active --quiet aurotrone-gateway.service" ]; }
-aurotrone_e2e_print_log() { :; }
+systemctl() { [ "$*" = "--user is-active --quiet max-gateway.service" ]; }
+max_e2e_print_log() { :; }
 start_gateway() {
   printf 'gateway-ready\n' >>"$ARTIFACT_ROOT/events"
-  if [ "$FIXTURE_SETTLEMENT" = succeeded ]; then cp "$ARTIFACT_ROOT/committed-trial.json" "$AUROTRONE_STATE_DIR/git-install/releases/.trial"; fi
+  if [ "$FIXTURE_SETTLEMENT" = succeeded ]; then cp "$ARTIFACT_ROOT/committed-trial.json" "$MAX_STATE_DIR/git-install/releases/.trial"; fi
 }
 stop_gateway() { printf 'gateway-stop\n' >>"$ARTIFACT_ROOT/events"; }
-aurotrone_e2e_maybe_timeout() {
-  if [ "$2" = aurotrone ] && [ "$3" = gateway ] && [ "$4" = status ]; then
+max_e2e_maybe_timeout() {
+  if [ "$2" = max ] && [ "$3" = gateway ] && [ "$4" = status ]; then
     cat "$ARTIFACT_ROOT/serving.json"; return
   fi
-  if [ "$2" = node ] && [ "$3" = "$AUROTRONE_STATE_DIR/git-install/aurotrone/aurotrone.mjs" ]; then
+  if [ "$2" = node ] && [ "$3" = "$MAX_STATE_DIR/git-install/max/Max.mjs" ]; then
     shift 3
     printf '%s-%s\n' "$1" "$2" >>"$ARTIFACT_ROOT/events"
     case "$*" in
@@ -328,7 +328,7 @@ aurotrone_e2e_maybe_timeout() {
     printf '5678\n' >"$SYSTEMCTL_SHIM_PID_FILE"
     printf 'restart\n' >>"$SYSTEMCTL_SHIM_LOG"
   fi
-  if [ "$RESIDENT_RESTART" = 1 ]; then cp "$ARTIFACT_ROOT/committed-trial.json" "$AUROTRONE_STATE_DIR/git-install/releases/.trial"; fi
+  if [ "$RESIDENT_RESTART" = 1 ]; then cp "$ARTIFACT_ROOT/committed-trial.json" "$MAX_STATE_DIR/git-install/releases/.trial"; fi
   if [ "$PENDING_ACTIVATION" = 1 ]; then cat "$ARTIFACT_ROOT/command-receipt.json"; fi
   [ "$OUTCOME" = success ]
 }
@@ -416,7 +416,7 @@ exit "$result_status"
       expect(result.stderr).toContain("update channel was not persisted as stable");
     }
     const args = readFileSync(join(root, "argv"), "utf8").trim().split("\n");
-    expect(args.slice(args.indexOf("aurotrone") + 1)).toEqual([
+    expect(args.slice(args.indexOf("max") + 1)).toEqual([
       "update",
       "--tag",
       expectedSpec,
@@ -456,7 +456,7 @@ exit "$result_status"
 );
 
 function consentWarning(id: string) {
-  const reason = `Plugin "${id}" requires capability consent. Use aurotrone plugins install or aurotrone plugins enable with --accept-capabilities, then retry.`;
+  const reason = `Plugin "${id}" requires capability consent. Use max plugins install or max plugins enable with --accept-capabilities, then retry.`;
   return { reason, message: reason };
 }
 
@@ -493,7 +493,7 @@ function deferredUpdate() {
   const update = deniedUpdate("ok");
   const plugins = update.postUpdate.plugins;
   const reason = 'Plugin "codex" requires capability consent; rerun with --accept-capabilities.';
-  const message = `Plugin "codex" could not be processed after the core update: ${reason} Run aurotrone update repair to retry post-update plugin repair. Run aurotrone plugins inspect codex --runtime --json for details.`;
+  const message = `Plugin "codex" could not be processed after the core update: ${reason} Run max update repair to retry post-update plugin repair. Run max plugins inspect codex --runtime --json for details.`;
   const retained = `Kept installed plugin "codex"; replacement deferred. ${consentWarning("codex").reason}`;
   plugins.npm.outcomes = [
     {

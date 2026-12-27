@@ -5,15 +5,15 @@ import { noteSessionTranscriptHealth } from "../commands/doctor-session-transcri
 import { quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { throwIfDoctorStateMigrationRefused } from "../infra/state-migrations.messages.js";
-import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
-import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "./max-agent-db-lifecycle.js";
+import { MAX_AGENT_SCHEMA_SQL } from "./max-agent-schema.js";
+import { closeMaxStateDatabaseAsync } from "./max-state-db-cache.js";
+import { openMaxStateDatabase } from "./max-state-db.js";
 
 export function upgradeEnvironment(stateDir: string) {
   return {
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   };
 }
 
@@ -22,23 +22,23 @@ export async function seedCurrentAgentDatabase(
   target: string,
   populate: (agent: DatabaseSync) => void,
 ) {
-  const seedPath = path.join(seedDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
-  openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: seedDir } });
+  const seedPath = path.join(seedDir, "agents", "main", "agent", "max-agent.sqlite");
+  openMaxStateDatabase({ env: { MAX_STATE_DIR: seedDir } });
   fs.mkdirSync(path.dirname(seedPath), { recursive: true });
   {
     using agent = new DatabaseSync(seedPath);
-    agent.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+    agent.exec(MAX_AGENT_SCHEMA_SQL);
     populate(agent);
   }
   const prepared = await autoMigrateLegacyState({
     cfg: {},
-    env: { AUROTRONE_STATE_DIR: seedDir },
+    env: { MAX_STATE_DIR: seedDir },
     doctorOnlyStateMigrations: true,
   });
   throwIfDoctorStateMigrationRefused(prepared.stepReceipts);
   await noteSessionTranscriptHealth({
     cfg: {},
-    env: { AUROTRONE_STATE_DIR: seedDir },
+    env: { MAX_STATE_DIR: seedDir },
     shouldRepair: true,
     ...(prepared.postSessionPluginMigration
       ? { postSessionPluginMigration: prepared.postSessionPluginMigration }
@@ -46,8 +46,8 @@ export async function seedCurrentAgentDatabase(
     postSessionPluginMigrationPlanBound: true,
     onStepReceipt: (receipt) => throwIfDoctorStateMigrationRefused([receipt]),
   });
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   fs.renameSync(seedPath, target);
 }
 

@@ -18,7 +18,7 @@ installConnectedControlUiServerSuite((started) => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let file: string;
 function resetLogFile() {
-  file = path.join(tempDirs.make("aurotrone-gateway-log-tail-"), "stored.log");
+  file = path.join(tempDirs.make("max-gateway-log-tail-"), "stored.log");
   setLoggerOverride({ file, level: "silent", consoleLevel: "silent" });
 }
 beforeEach(resetLogFile);
@@ -95,7 +95,7 @@ it("logs.tail returns redacted JSON without running scalar redaction on the Gate
   const stored = `${record("request complete", { password: "synthetic-password" })}\n`;
   await fs.writeFile(file, stored);
   const measurements: unknown[] = [];
-  const redaction = channel("aurotrone.redaction");
+  const redaction = channel("max.redaction");
   const capture = (value: unknown) => measurements.push(value);
   redaction.subscribe(capture);
   try {

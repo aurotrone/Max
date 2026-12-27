@@ -2,7 +2,7 @@ import { readConfigFileSnapshot } from "../../config/config.js";
 import { resolveFutureConfigActionBlock } from "../../config/future-version-guard.js";
 import { renderConfigValidationIssueLines } from "../../config/issue-location.js";
 import { isPluginPackagingRuntimeOutputInvalidConfigSnapshot } from "../../config/recovery-policy.js";
-import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
+import type { ConfigFileSnapshot } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { formatPluginPackagingRuntimeOutputRecoveryHint } from "../config-recovery-hints.js";
 
@@ -68,7 +68,7 @@ export async function getServiceActionPreflightFailure(
       message:
         action === "start"
           ? futureBlock.message
-          : `Config was last written by Aurotrone ${futureBlock.touchedVersion}; this binary is ${futureBlock.currentVersion}.`,
+          : `Config was last written by Max ${futureBlock.touchedVersion}; this binary is ${futureBlock.currentVersion}.`,
       hints: futureBlock.hints,
     };
   }

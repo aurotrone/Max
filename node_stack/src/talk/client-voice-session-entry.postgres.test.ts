@@ -7,7 +7,7 @@ registerGatewayThreadDatabaseProbeTests({
   testName: "creates, resumes, and consults on %s without admitting host SQL",
   dirPrefix: "talk-entry-gateway-",
   entrypoint: clientVoiceEntryRuntimeEntrypoint,
-  connectionEnv: "AUROTRONE_TEST_TALK_ENTRY_PG_CONNECTION",
+  connectionEnv: "MAX_TEST_TALK_ENTRY_PG_CONNECTION",
   failureReason: "Talk entry initialization failed",
   successPrefix: "Talk entry initialization passed on the Gateway thread: ",
 });

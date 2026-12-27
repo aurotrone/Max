@@ -1,8 +1,8 @@
 {
-  "name": "@aurotrone/browser-plugin",
+  "name": "@max/browser-plugin",
   "version": "2026.12.15",
   "private": true,
-  "description": "Aurotrone browser tool plugin",
+  "description": "Max browser tool plugin",
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
@@ -16,11 +16,11 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@aurotrone/plugin-sdk": "workspace:*",
+    "@max/plugin-sdk": "workspace:*",
     "@types/yargs-parser": "21.0.3",
     "undici": "8.14.1"
   },
-  "aurotrone": {
+  "max": {
     "build": {
       "workerEntries": [
         "./native-host-entry.ts",

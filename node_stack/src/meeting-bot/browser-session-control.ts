@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { sleep } from "../utils/sleep.js";
 import { evaluateMeetingBrowser, runMeetingBrowserAct } from "./browser-act-lock.js";
 import { asMeetingBrowserTabs } from "./browser-request.js";
@@ -185,12 +185,12 @@ export async function leaveMeetingWithBrowser<
       if (leaveResult.sessionConflict !== true) {
         return {
           left: false,
-          note: `Browser control could not verify that the ${params.adapter.browserLabel} tab still belongs to this Aurotrone meeting session.`,
+          note: `Browser control could not verify that the ${params.adapter.browserLabel} tab still belongs to this Max meeting session.`,
         };
       }
       return {
         left: true,
-        note: `${params.adapter.browserLabel} tab belongs to another Aurotrone meeting session; left its current call untouched.`,
+        note: `${params.adapter.browserLabel} tab belongs to another Max meeting session; left its current call untouched.`,
       };
     }
     if (leaveResult.urlMatched !== true && !leaveResult.departed) {
@@ -253,7 +253,7 @@ export async function readMeetingTranscriptWithBrowser<
   }
   if (snapshot.sessionMatched === false) {
     throw new Error(
-      `The tracked ${params.adapter.browserLabel} tab now belongs to another Aurotrone meeting session.`,
+      `The tracked ${params.adapter.browserLabel} tab now belongs to another Max meeting session.`,
     );
   }
   return {

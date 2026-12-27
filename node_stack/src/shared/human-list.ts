@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 export function formatHumanList(values: readonly string[]): string {
   if (values.length === 0) {
     return "";

@@ -7,15 +7,15 @@ function makeConfig(defaults: unknown, entries: unknown = {}) {
 }
 
 describe("collectConfiguredAgentHarnessRuntimes", () => {
-  it("preloads explicit runtimes, ignores implicit ones, and preserves an Aurotrone default", () => {
+  it("preloads explicit runtimes, ignores implicit ones, and preserves an Max default", () => {
     const model = "openai/gpt-5.6-sol";
     const config = makeConfig(
       {
         model,
         models: {
           [model]: {
-            agentRuntime: { id: "aurotrone" },
-            pickerRuntimes: ["codex", "codex", "aurotrone"],
+            agentRuntime: { id: "max" },
+            pickerRuntimes: ["codex", "codex", "max"],
           },
           "openai/gpt-5.4": {},
           "anthropic/claude-opus-4-7": { agentRuntime: { id: "codex" } },
@@ -27,7 +27,7 @@ describe("collectConfiguredAgentHarnessRuntimes", () => {
       "codex",
       "fixture-harness",
     ]);
-    expect(config.agents?.defaults?.models?.[model]?.agentRuntime?.id).toBe("aurotrone");
+    expect(config.agents?.defaults?.models?.[model]?.agentRuntime?.id).toBe("max");
   });
 
   it("requires Codex when OpenAI is only a default model fallback", () => {

@@ -8,7 +8,7 @@ read_when:
   - You want Knowledge to learn from your Slack channels
   - You want Knowledge to learn from your Gmail through Composio
   - A scribe shows Failing or Session not found on the Scribes tab
-  - A scribe shows New run instructions after you update Aurotrone
+  - A scribe shows New run instructions after you update Max
   - A scheduled Learn from Slack run fails because the automation has no recorded creator origin
 title: "Knowledge scribes"
 sidebarTitle: "Scribes"
@@ -106,7 +106,7 @@ title. If setup stopped before scheduling, choose **Turn on** next to
   saved time identifies the source, not the date of the event. **Start again**
   keeps the previous selection; after a file-only import, select **Include this
   agent’s saved memories** to copy them too. If a table has no agent
-  assignments, run `aurotrone doctor --fix` and restart Aurotrone before
+  assignments, run `max doctor --fix` and restart Max before
   retrying.
 - **Learn from Notion** reads Notion pages, read-only, through the
   [Notion plugin](#the-notion-plugin) and saves the decisions, commitments, and
@@ -162,8 +162,8 @@ meeting without a transcript is not ingested.
 Learn from Mail reads Gmail through the [Composio CLI](https://docs.composio.dev/docs/cli)
 on the Gateway host. Set it up there before starting the scribe:
 
-1. Install the Composio plugin (`aurotrone plugins install @composio/composio`)
-   and turn it on. It adds `aurotrone composio setup`, `status` and `doctor`.
+1. Install the Composio plugin (`max plugins install @composio/composio`)
+   and turn it on. It adds `max composio setup`, `status` and `doctor`.
 2. Install the CLI so `composio` is on the Gateway's `PATH`, then run
    `composio login` and `composio link gmail`.
 
@@ -211,7 +211,7 @@ sent, so your own requests and promises are read before anyone replies.
 ### The Notion plugin
 
 Learn from Notion reads pages with the tools of the Notion plugin
-(`@aurotrone/notion` from AuroHub), which signs in to Notion's hosted MCP server.
+(`@max/notion` from AuroHub), which signs in to Notion's hosted MCP server.
 **The connection belongs to the Gateway:** every agent on the Gateway reads
 Notion as the person who signed in, and "you" in the options below means that
 Notion account. The scribe saves only to the store of the agent it runs for.
@@ -247,13 +247,13 @@ start date does not change.
 Notion server and sign in to it:
 
 ```bash
-aurotrone mcp add <name> --url https://mcp.notion.com/mcp --transport streamable-http --auth oauth --include 'notion-get-self,notion-get-tool-access,notion-search,notion-fetch'
-aurotrone mcp login <name>
+max mcp add <name> --url https://mcp.notion.com/mcp --transport streamable-http --auth oauth --include 'notion-get-self,notion-get-tool-access,notion-search,notion-fetch'
+max mcp login <name>
 ```
 
 The tool filter keeps Notion's other tools (about 90) out of every agent's
 catalog. Use letters, digits, `-` and `_`, starting with a letter, at most 30
-characters, unique among your MCP server names in any letter case; Aurotrone
+characters, unique among your MCP server names in any letter case; Max
 cuts longer names and adds `-2` to a clash, and the scribe then no longer finds
 its tools. **Settings → MCP** can do the same (see
 [MCP](/tools/mcp#add-a-server-from-settings)). If a filter leaves out
@@ -293,7 +293,7 @@ When Notion keeps failing (repeated search errors or three unreadable pages in
 a row), the run stops with `Scribe status: failed`, says nothing was lost, and
 tells you to run it again later (**Run now**, or **Start again…** for a once
 scribe) and to check the connection's sign-in (**Plugins → Notion**, or
-`aurotrone mcp login <name>`).
+`max mcp login <name>`).
 
 A scribe stays with one workspace and one Notion user. If its connection is
 later signed in to another workspace or person, runs stop and say so. Sign the
@@ -400,7 +400,7 @@ history and the source scribes (Granola, Mail, Notion, Slack) also have
 **Change…** next to **Settings** to change what they read. Edit the
 run message on the Automations page to change anything else.
 
-## After updating Aurotrone
+## After updating Max
 
 A newer Knowledge can generate a different run message. Automations that an
 agent created run with that turn's account authority, which cannot read channel
@@ -446,7 +446,7 @@ reply** notice) to cancel an import. With several imports active, **Stop**
 appears only when session history identifies the running one. **Stop** cancels
 only the import; if it was waiting behind a question, you see "Import stopped."
 and the question continues. To retry, choose
-**Start again…** with the same sources. If Aurotrone can't confirm the import
+**Start again…** with the same sources. If Max can't confirm the import
 stopped, open the session to check.
 
 | State             | Meaning                                                                                                                                     |

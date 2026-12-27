@@ -1,4 +1,4 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
 
 const TOKEN_RATE_LIMIT = 10;
 const TOKEN_GLOBAL_RATE_LIMIT = 60;

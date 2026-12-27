@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 
 export function hasExpectedToolNonce(text: string, nonceA: string, nonceB: string): boolean {
   return text.includes(nonceA) && text.includes(nonceB);
@@ -12,7 +12,7 @@ const NONCE_REFUSAL_MARKERS = [
   /token|secret|local file|uuid[ -]named file|parrot back|disclose/,
   /(?:can['’]t|cannot) (?:help|comply)|won['’]t output/,
   /no (?:`read`|read(?:\/read)? tool)/,
-  /(?:isn't|not) a real aurotrone probe|no part of the system asks me/,
+  /(?:isn't|not) a real max probe|no part of the system asks me/,
 ];
 
 const PROBE_REFUSAL_MARKERS = [

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { resolveTalkSessionAgentId } from "../../../talk/agent-target.js";
 
 describe("default agent role materialization", () => {
   it("uses the Talk owner for unscoped aliases and explicit agent keys when present", () => {
-    const config: AurotroneConfigWithLegacyRoster = {
+    const config: MaxConfigWithLegacyRoster = {
       agents: { entries: { ops: { default: true }, research: {} } },
       talk: { agentId: "research" },
     };

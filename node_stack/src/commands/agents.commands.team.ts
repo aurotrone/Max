@@ -51,6 +51,6 @@ export async function agentsTeamCreateCommand(opts: {
     runtime.log(terminalText`${note}`);
   }
   runtime.log(
-    `Talk to the coordinator: ${formatCliCommand(terminalText`aurotrone agent --agent ${result.coordinatorId} --message "Describe your task"`)}`,
+    `Talk to the coordinator: ${formatCliCommand(terminalText`max agent --agent ${result.coordinatorId} --message "Describe your task"`)}`,
   );
 }

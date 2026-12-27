@@ -10,8 +10,8 @@ import {
   createSlackTestAccount,
 } from "./prepare.test-helpers.js";
 
-vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
+vi.mock("max/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: vi.fn(),
 }));
 

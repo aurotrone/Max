@@ -1,6 +1,6 @@
-import { normalizeOptionalString as normalizeString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeOptionalString as normalizeString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import { isRecord } from "../utils.js";
 import { enablePluginInConfig } from "./enable.js";
 import type { PluginPackageInstall } from "./manifest.js";
@@ -38,7 +38,7 @@ function pathSegments(path: string): string[] {
     .filter((segment) => segment.length > 0);
 }
 
-function getConfigPath(config: AurotroneConfig | undefined, path: string): unknown {
+function getConfigPath(config: MaxConfig | undefined, path: string): unknown {
   let current: unknown = config;
   for (const segment of pathSegments(path)) {
     if (!isRecord(current)) {
@@ -49,7 +49,7 @@ function getConfigPath(config: AurotroneConfig | undefined, path: string): unkno
   return current;
 }
 
-function setConfigPath(target: AurotroneConfig, path: string, value: unknown): void {
+function setConfigPath(target: MaxConfig, path: string, value: unknown): void {
   const segments = pathSegments(path);
   let current: Record<string, unknown> = target as Record<string, unknown>;
   for (const segment of segments.slice(0, -1)) {
@@ -114,12 +114,12 @@ function buildProviderEntry(params: {
     setCredentialValue: (searchConfigTarget: Record<string, unknown>, value: unknown) => {
       searchConfigTarget.apiKey = value;
     },
-    getConfiguredCredentialValue: (config?: AurotroneConfig) =>
+    getConfiguredCredentialValue: (config?: MaxConfig) =>
       getConfigPath(config, credentialPath),
-    setConfiguredCredentialValue: (configTarget: AurotroneConfig, value: unknown) => {
+    setConfiguredCredentialValue: (configTarget: MaxConfig, value: unknown) => {
       setConfigPath(configTarget, credentialPath, value);
     },
-    applySelectionConfig: (config: AurotroneConfig) =>
+    applySelectionConfig: (config: MaxConfig) =>
       enablePluginInConfig(config, params.pluginId).config,
     createTool: () => null,
   };

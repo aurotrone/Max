@@ -1,6 +1,6 @@
 import { computeBackoff } from "../../packages/retry/src/index.js";
 import type { subagentCompletionDeliveryOperations } from "../agents/subagents/completion/subagent-completion-admission.worker.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
 import type {
   WorkerOperationHandlers,
   WorkerOperations,
@@ -28,7 +28,7 @@ import {
 } from "./session-delivery-queue.records.js";
 
 function readSessionDelivery(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
 ): QueuedSessionDelivery | null {
   const entry = loadDeliveryQueueEntryInDatabase(
@@ -41,14 +41,14 @@ function readSessionDelivery(
   return entry as QueuedSessionDelivery | null;
 }
 
-function readStatus(database: AurotroneStateDatabase, id: string) {
+function readStatus(database: MaxStateDatabase, id: string) {
   return getDeliveryQueueEntryOwnersInDatabase(database, [SESSION_DELIVERY_QUEUE_NAME], id).get(
     SESSION_DELIVERY_QUEUE_NAME,
   )?.status;
 }
 
 function update(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
   transform: (entry: QueuedSessionDelivery) => QueuedSessionDelivery,
 ) {
@@ -59,7 +59,7 @@ function update(
 }
 
 function finalize(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
   status: "completed" | "failed",
   transition: () => void,

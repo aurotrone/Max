@@ -112,7 +112,7 @@ function writeGeneratedChannelMetadata(repoDir: string, pluginId = "twitch"): vo
 }
 
 it("reads both flat and per-channel packed schema rows without running the source", () => {
-  const root = tempDirs.make("aurotrone-packed-channel-config-");
+  const root = tempDirs.make("max-packed-channel-config-");
   const row = { pluginId: "fixture", channelId: "channel", schema: channelSchema };
   const json = JSON.stringify(row);
   const split = Math.floor(json.length / 2);
@@ -180,20 +180,20 @@ function listNpmPackDryRunFiles(packageDir: string): string[] {
 }
 
 function makePublishableFixture(label: string, runtime = true) {
-  const repoDir = tempDirs.make(`aurotrone-plugin-${label}-`);
+  const repoDir = tempDirs.make(`max-plugin-${label}-`);
   const packageDir = join(repoDir, "extensions/diffs");
   writeJsonFile(join(packageDir, "package.json"), {
-    name: "@aurotrone/diffs",
+    name: "@max/diffs",
     version: "2026.5.3",
     type: "module",
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       setupEntry: "./setup-entry.ts",
       compat: { pluginApi: ">=2026.4.30" },
       release: { publishToNpm: true },
     },
   });
-  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), { id: "diffs" });
+  writeJsonFile(join(packageDir, "max.plugin.json"), { id: "diffs" });
   writeFiles(packageDir, {
     "README.md": "# Diffs\n",
     "SKILL.md": "# Diffs Skill\n",
@@ -218,7 +218,7 @@ it.each([undefined, "MIT", "ISC"])(
     const local = license !== undefined;
     const { repoDir, packageDir } = makePublishableFixture("legal-files");
     const params = { repoRoot: repoDir, packageDir: `${repoDir}/./extensions/diffs` };
-    writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone", license: "MIT" });
+    writeJsonFile(join(repoDir, "package.json"), { name: "max", license: "MIT" });
     writeFiles(repoDir, {
       LICENSE: "candidate MIT\r\n",
       "THIRD_PARTY_NOTICES.md": "other packages",
@@ -262,10 +262,10 @@ it.each([undefined, "MIT", "ISC"])(
 );
 
 function writeQaGatewayFixture(id: "qa-lab" | "qa-channel") {
-  const repoRoot = tempDirs.make("aurotrone-private-qa-manifest-");
+  const repoRoot = tempDirs.make("max-private-qa-manifest-");
   const packageDir = join(repoRoot, "extensions", id);
   const packageJson = {
-    name: `@aurotrone/${id}`,
+    name: `@max/${id}`,
     version: "2026.9.6",
     private: true,
     type: "module",
@@ -273,8 +273,8 @@ function writeQaGatewayFixture(id: "qa-lab" | "qa-channel") {
     exports: { ".": "./index.ts", "./api.js": "./api.ts" },
     scripts: { prepack: "node source-only-script.js" },
     dependencies: { "parent-tooling": "7.0.0", typebox: "1.2.3", zod: "4.5.6" },
-    devDependencies: { "@aurotrone/plugin-sdk": "workspace:*" },
-    aurotrone: {
+    devDependencies: { "@max/plugin-sdk": "workspace:*" },
+    max: {
       extensions: ["./index.ts"],
       compat: { pluginApi: ">=2026.9.6" },
       build: { workerEntries: ["./src/inspection.worker.ts"] },
@@ -298,7 +298,7 @@ function writeQaGatewayFixture(id: "qa-lab" | "qa-channel") {
       : { channels: [id] }),
   };
   writeJsonFile(join(packageDir, "package.json"), packageJson);
-  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), manifest);
+  writeJsonFile(join(packageDir, "max.plugin.json"), manifest);
   for (const source of [
     "index.ts",
     "api.ts",
@@ -411,7 +411,7 @@ function writePatchedRuntimeFixture(bundling = "default") {
     sourceManifest.optionalDependencies = { "local-runtime-dep": "1.0.0" };
   }
   if (optOut) {
-    sourceManifest.aurotrone.release.bundleRuntimeDependencies = false;
+    sourceManifest.max.release.bundleRuntimeDependencies = false;
     sourceManifest.bundleDependencies = ["local-runtime-dep"];
   }
   if (bundling === "partial") {
@@ -594,7 +594,7 @@ it.each(["recovered timeout", "ordinary failure", "exhausted timeout"])(
     const exhausted = scenario === "exhausted timeout";
     const ordinary = scenario === "ordinary failure";
     const packageDir = exhausted
-      ? join(tempDirs.make("aurotrone-plugin-npm-timeout-"), "extensions/whatsapp")
+      ? join(tempDirs.make("max-plugin-npm-timeout-"), "extensions/whatsapp")
       : "/tmp/plugin";
     const nodeModulesPath = join(packageDir, "node_modules");
     const timeoutError = Object.assign(new Error("timed out"), { code: "ETIMEDOUT" });
@@ -694,7 +694,7 @@ it.each(["recovered timeout", "ordinary failure"])(
       expect(generate()).toBe('{"lockfileVersion":3}\n');
       expect(generateOptions).toHaveLength(2);
       expect(generateOptions[0]).toMatchObject({
-        env: { AUROTRONE_NPM_LOCK_COMMAND_TIMEOUT_MS: "180000" },
+        env: { MAX_NPM_LOCK_COMMAND_TIMEOUT_MS: "180000" },
         installStrategy: "shallow",
       });
       expect(generateOptions[1]).toEqual(generateOptions[0]);
@@ -705,7 +705,7 @@ it.each(["recovered timeout", "ordinary failure"])(
 it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
   "overlays manifest-only channel configs and restores catalog metadata (%s)",
   (catalogField) => {
-    const repoDir = tempDirs.make("aurotrone-plugin-npm-package-manifest-");
+    const repoDir = tempDirs.make("max-plugin-npm-package-manifest-");
     const packageDir = join(repoDir, "extensions/twitch");
     mkdirSync(packageDir, { recursive: true });
     const sourceManifest = {
@@ -721,7 +721,7 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
       },
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     };
-    writeJsonFile(join(packageDir, "aurotrone.plugin.json"), sourceManifest);
+    writeJsonFile(join(packageDir, "max.plugin.json"), sourceManifest);
     writeGeneratedChannelMetadata(repoDir);
 
     const resolved = resolveManifest({ repoRoot: repoDir, packageDir });
@@ -737,9 +737,9 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
       },
     });
 
-    const originalText = readText(packageDir, "aurotrone.plugin.json");
+    const originalText = readText(packageDir, "max.plugin.json");
     const result = withManifest({ repoRoot: repoDir, packageDir }, (context) => {
-      const stagedManifest = readPackageJson(packageDir, "aurotrone.plugin.json");
+      const stagedManifest = readPackageJson(packageDir, "max.plugin.json");
       expect(stagedManifest.channelConfigs.twitch.description).toBe("Twitch chat integration");
       expect(context.packageJsonApplied).toBe(false);
       expect(stagedManifest[catalogField]).toBe("./catalog.ts");
@@ -747,14 +747,14 @@ it.each(["providerCatalogEntry", "capabilityCatalogEntry"] as const)(
     });
     expect(result).toBe("overlay-ran");
     expect(existsSync(join(packageDir, "package.json"))).toBe(false);
-    expect(readText(packageDir, "aurotrone.plugin.json")).toBe(originalText);
+    expect(readText(packageDir, "max.plugin.json")).toBe(originalText);
   },
 );
 
 it("restores both source manifests when the package overlay write fails", () => {
   const { repoDir, packageDir, params } = makePublishableFixture("npm-overlay-write-failure");
   writeGeneratedChannelMetadata(repoDir, "diffs");
-  const manifestPath = join(packageDir, "aurotrone.plugin.json");
+  const manifestPath = join(packageDir, "max.plugin.json");
   const packageJsonPath = join(packageDir, "package.json");
   writeFileSync(manifestPath, '{"id":"diffs"}\r\n');
   const originalManifest = readFileSync(manifestPath);
@@ -795,25 +795,25 @@ it.each(["qa-lab", "qa-channel"] as const)(
     const fixture = writeQaGatewayFixture(id);
     const { packageDir, packageJson, manifest, outputs } = fixture;
     const sourcePackageText = readText(packageDir, "package.json");
-    const sourceManifestText = readText(packageDir, "aurotrone.plugin.json");
+    const sourceManifestText = readText(packageDir, "max.plugin.json");
     withManifest(fixture, ({ packageDir: packedDir }) => {
       const packed = readPackageJson(packedDir);
-      const packedManifest = readPackageJson(packedDir, "aurotrone.plugin.json");
+      const packedManifest = readPackageJson(packedDir, "max.plugin.json");
       const files = listNpmPackDryRunFiles(packedDir);
       expect(packed).toMatchObject({
         name: packageJson.name,
         version: packageJson.version,
         private: true,
       });
-      expect(packed.peerDependencies.aurotrone).toBe(packageJson.aurotrone.compat.pluginApi);
-      expect(packed.aurotrone.extensions).toEqual([
+      expect(packed.peerDependencies.max).toBe(packageJson.max.compat.pluginApi);
+      expect(packed.max.extensions).toEqual([
         id === "qa-lab" ? "./dist/gateway-entry.js" : "./dist/index.js",
       ]);
-      expect(packed.aurotrone.runtimeExtensions).toEqual(packed.aurotrone.extensions);
+      expect(packed.max.runtimeExtensions).toEqual(packed.max.extensions);
       expectPackageFiles(files, [
         ...outputs.map((output) => `dist/${output}`),
         "dist/.setup/lazy.mjs",
-        "aurotrone.plugin.json",
+        "max.plugin.json",
       ]);
       expect(files.some((file) => file.endsWith(".ts") || file === "source-only-script.js")).toBe(
         false,
@@ -823,25 +823,25 @@ it.each(["qa-lab", "qa-channel"] as const)(
         undefined,
         undefined,
       ]);
-      expect(packed.aurotrone.build).toBeUndefined();
+      expect(packed.max.build).toBeUndefined();
       expect(packedManifest.cliCommands).toBeUndefined();
       expect(packedManifest.configSchema).toEqual(manifest.configSchema);
       expect(packedManifest.activation).toEqual(manifest.activation);
       if (id === "qa-lab") {
         expect(packed.dependencies).toEqual({});
-        expect(packed.aurotrone.setupEntry).toBeUndefined();
+        expect(packed.max.setupEntry).toBeUndefined();
         expect(packedManifest.contracts).toEqual(manifest.contracts);
         expect(packedManifest.toolMetadata).toEqual({ qa_restart_wait: { replaySafe: true } });
       } else {
         expect(packed.dependencies).toEqual({ typebox: "1.2.3", zod: "4.5.6" });
-        expect(packed.aurotrone.setupEntry).toBe("./dist/setup-entry.js");
-        expect(packed.aurotrone.runtimeSetupEntry).toBe(packed.aurotrone.setupEntry);
+        expect(packed.max.setupEntry).toBe("./dist/setup-entry.js");
+        expect(packed.max.runtimeSetupEntry).toBe(packed.max.setupEntry);
         expect(packedManifest.channels).toEqual(["qa-channel"]);
         expect(packedManifest.channelConfigs["qa-channel"].schema).toEqual(channelSchema);
       }
     });
     expect(readText(packageDir, "package.json")).toBe(sourcePackageText);
-    expect(readText(packageDir, "aurotrone.plugin.json")).toBe(sourceManifestText);
+    expect(readText(packageDir, "max.plugin.json")).toBe(sourceManifestText);
 
     const bundled = resolvePackageJson({
       ...fixture,
@@ -881,14 +881,14 @@ it.each(["missing", "another channel"])(
 
 it("refuses publication metadata for private Gateway fixtures before applying an overlay", () => {
   const fixture = writeQaGatewayFixture("qa-lab");
-  const original = readText(fixture.packageDir, "aurotrone.plugin.json");
+  const original = readText(fixture.packageDir, "max.plugin.json");
   expect(() =>
     resolveManifest({
       ...fixture,
       aurohubMetadataDir: "not-a-publication-source",
     }),
   ).toThrow("Private QA Gateway fixtures cannot use publication metadata");
-  expect(readText(fixture.packageDir, "aurotrone.plugin.json")).toBe(original);
+  expect(readText(fixture.packageDir, "max.plugin.json")).toBe(original);
 });
 
 it.for([
@@ -909,9 +909,9 @@ it.for([
     } = makePublishableFixture("npm-package-state-runtime", false);
     const sourcePackage = readPackageJson(packageDir);
     if (extension === "cjs") {
-      sourcePackage.aurotrone.build = { runtimeFormat: "cjs" };
+      sourcePackage.max.build = { runtimeFormat: "cjs" };
     }
-    sourcePackage.aurotrone.channel = {
+    sourcePackage.max.channel = {
       id: "diffs",
       configuredState: {
         specifier: "./configured-state",
@@ -924,7 +924,7 @@ it.for([
     };
     if (partial) {
       for (const metadataKey of ["configuredState", "persistedAuthState"] as const) {
-        sourcePackage.aurotrone.channel[metadataKey] = {
+        sourcePackage.max.channel[metadataKey] = {
           ...partial,
           env: { anyOf: ["SYNTHETIC_PLUGIN_TOKEN"] },
         };
@@ -958,7 +958,7 @@ it.for([
       ...(params.bundleDependencies ? { bundledDependencies: [] } : {}),
       files: [
         "dist/**",
-        "aurotrone.plugin.json",
+        "max.plugin.json",
         "README.md",
         "SKILL.md",
         "assets/icon.png",
@@ -966,10 +966,10 @@ it.for([
         "assets/activity/*.svg",
         "skills/**",
       ],
-      peerDependencies: { aurotrone: ">=2026.4.30" },
-      peerDependenciesMeta: { aurotrone: { optional: true } },
-      aurotrone: {
-        ...sourcePackage.aurotrone,
+      peerDependencies: { max: ">=2026.4.30" },
+      peerDependenciesMeta: { max: { optional: true } },
+      max: {
+        ...sourcePackage.max,
         setupEntry: `./dist/setup-entry.${extension}`,
         runtimeSetupEntry: `./dist/setup-entry.${extension}`,
         runtimeExtensions: [`./dist/index.${extension}`],
@@ -979,7 +979,7 @@ it.for([
             Object.entries(stateProbes).map(([key, { file, exportName }]) => [
               key,
               partial
-                ? sourcePackage.aurotrone.channel[key]
+                ? sourcePackage.max.channel[key]
                 : { specifier: `./dist/${file}.${extension}`, exportName },
             ]),
           ),
@@ -1028,8 +1028,8 @@ it.for([
         expect(readText(packageRoot, activityPath)).toBe(activitySvg);
       }
       if (partial) {
-        const channel = readPackageJson(packageRoot).aurotrone.channel;
-        expect(channel).toEqual(sourcePackage.aurotrone.channel);
+        const channel = readPackageJson(packageRoot).max.channel;
+        expect(channel).toEqual(sourcePackage.max.channel);
         for (const metadataKey of ["configuredState", "persistedAuthState"] as const) {
           const probe = {
             entry: {
@@ -1062,7 +1062,7 @@ import { pathToFileURL } from "node:url";
 const root = ${JSON.stringify(packageRoot)};
 const pkg = JSON.parse(fs.readFileSync(root + "/package.json", "utf8"));
 for (const key of ["configuredState", "persistedAuthState"]) {
-  const state = pkg.aurotrone.channel[key];
+  const state = pkg.max.channel[key];
   const loaded = await import(new URL(state.specifier, pathToFileURL(root + "/")));
   if (loaded[state.exportName]?.() !== true) throw new Error("packed state checker failed: " + key);
 }
@@ -1077,8 +1077,8 @@ process.stdout.write("PACKED_PLUGIN_CHANNEL_STATE_OK\\n");
     for (const metadataKey of ["configuredState", "persistedAuthState"] as const) {
       writeJsonFile(join(packageDir, "package.json"), {
         ...sourcePackage,
-        aurotrone: {
-          ...sourcePackage.aurotrone,
+        max: {
+          ...sourcePackage.max,
           channel: {
             id: "diffs",
             [metadataKey]: {
@@ -1114,7 +1114,7 @@ it.each([
   writeJsonFile(join(packageDir, "package.json"), {
     ...readPackageJson(packageDir),
     dependencies: { "local-runtime-dep": "file:./deps/local-runtime-dep" },
-    devDependencies: { "@aurotrone/plugin-sdk": "workspace:*" },
+    devDependencies: { "@max/plugin-sdk": "workspace:*" },
   });
   if (scenario === "ancestor optional") {
     writeJsonFile(join(repoDir, "node_modules/optional-platform-dep/package.json"), {
@@ -1152,7 +1152,7 @@ it.each([
     encoding: "utf8",
     env: {
       ...process.env,
-      AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
+      MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
       ...(scenario === "ancestor optional" ? { TMPDIR: repoDir, TMP: repoDir, TEMP: repoDir } : {}),
     },
   });
@@ -1210,7 +1210,7 @@ it.each([
   const { repoDir, packageDir, params, sourceManifest, installedDir, installedSource, artifacts } =
     writePatchedRuntimeFixture(bundling);
   if (bundling === "unchanged") {
-    delete sourceManifest.aurotrone.setupEntry;
+    delete sourceManifest.max.setupEntry;
     writeJsonFile(join(packageDir, "package.json"), sourceManifest);
     Object.assign(
       sourceManifest,
@@ -1259,14 +1259,14 @@ console.log(JSON.stringify({ path: path.join(destination, packed.filename) }));
         ...registryEnv,
         SOURCE_COMMIT: "1".repeat(40),
         SOURCE_REF: "fixture",
-        AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD: "0",
-        ...(optOut ? { AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1" } : {}),
-        AUROTRONE_AUROHUB_CLI: cli,
-        AUROTRONE_AUROHUB_PACK_OUTPUT_DIR: consumerDir,
+        MAX_PLUGIN_NPM_RUNTIME_BUILD: "0",
+        ...(optOut ? { MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1" } : {}),
+        MAX_AUROHUB_CLI: cli,
+        MAX_AUROHUB_PACK_OUTPUT_DIR: consumerDir,
         AUROHUB_FIXTURE_RUNTIME: process.execPath,
         AUROHUB_FIXTURE_ENTRY: cliEntry,
       };
-      delete env.AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT;
+      delete env.MAX_NPM_PACKAGE_LOCK_REPO_ROOT;
       await execFileAsync(
         "bash",
         [
@@ -1291,8 +1291,8 @@ console.log(JSON.stringify({ path: path.join(destination, packed.filename) }));
           encoding: "utf8",
           env: {
             ...registryEnv,
-            AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: repoDir,
-            AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES:
+            MAX_NPM_PACKAGE_LOCK_REPO_ROOT: repoDir,
+            MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES:
               bundling.startsWith("nested-") || optOut ? "1" : "0",
           },
         },
@@ -1343,7 +1343,7 @@ console.log(JSON.stringify({ path: path.join(destination, packed.filename) }));
     expect(published.dependencies).toEqual(sourceManifest.dependencies);
     expect(published.optionalDependencies).toEqual(sourceManifest.optionalDependencies);
     if (optOut) {
-      expect(published.aurotrone.release.bundleRuntimeDependencies).toBe(false);
+      expect(published.max.release.bundleRuntimeDependencies).toBe(false);
     }
     expect(published.bundledDependencies).toEqual(
       ["partial", "explicit-all"].includes(bundling) || bundling.startsWith("nested-")
@@ -1448,8 +1448,8 @@ it("installs bundled dependencies whose shared node npm reloads under another ov
         encoding: "utf8",
         env: {
           ...registryEnv,
-          AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT: repoDir,
-          AUROTRONE_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
+          MAX_NPM_PACKAGE_LOCK_REPO_ROOT: repoDir,
+          MAX_PLUGIN_NPM_BUNDLE_DEPENDENCIES: "1",
         },
       },
     );
@@ -1492,7 +1492,7 @@ it.each([
     writePatchedRuntimeFixture();
   const optOut = scenario.includes("opt-out");
   if (optOut) {
-    sourceManifest.aurotrone.release.bundleRuntimeDependencies = false;
+    sourceManifest.max.release.bundleRuntimeDependencies = false;
     if (scenario !== "bundle opt-out") {
       sourceManifest.bundledDependencies =
         scenario === "blanket opt-out bundle" ? true : ["unpatched-sibling"];
@@ -1579,8 +1579,8 @@ it("honors plugin package opt-out for bundled runtime dependencies", () => {
   writeJsonFile(join(packageDir, "package.json"), {
     ...source,
     dependencies: { "local-runtime-dep": "file:./deps/local-runtime-dep" },
-    aurotrone: {
-      ...source.aurotrone,
+    max: {
+      ...source.max,
       release: { publishToNpm: true, bundleRuntimeDependencies: false },
     },
   });
@@ -1591,7 +1591,7 @@ it("honors plugin package opt-out for bundled runtime dependencies", () => {
   expect(resolved.packageJson?.devDependencies).toBeUndefined();
   expect(resolved.packageJson?.files).toEqual([
     "dist/**",
-    "aurotrone.plugin.json",
+    "max.plugin.json",
     "README.md",
     "SKILL.md",
     "skills/**",

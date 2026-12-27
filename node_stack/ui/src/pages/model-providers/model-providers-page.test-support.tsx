@@ -1,5 +1,5 @@
 import { setImmediate } from "node:timers/promises";
-import { createRouter } from "@aurotrone/uirouter";
+import { createRouter } from "@max/uirouter";
 import { createSignal } from "solid-js";
 import { afterEach, expect, vi } from "vitest";
 import type { GatewayBrowserClient, GatewayEventFrame } from "../../api/gateway.ts";
@@ -87,7 +87,7 @@ export function modelPicker(
   role: keyof typeof modelPickerLabels,
 ): SelectPicker {
   const picker = page.querySelector<SelectPicker>(
-    `.model-providers__defaults aurotrone-select-picker:has(.picker-select__trigger[aria-label^="${modelPickerLabels[role]}"])`,
+    `.model-providers__defaults max-select-picker:has(.picker-select__trigger[aria-label^="${modelPickerLabels[role]}"])`,
   );
   expect(picker, `${role} model picker`).not.toBeNull();
   return picker!;

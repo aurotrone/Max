@@ -7,8 +7,8 @@ let { autoMigrateLegacyStateDir } = await import("./state-migrations.state-dir.j
 function stateDirFixture(root: string) {
   return {
     root,
-    legacyDir: path.join(root, ".aurotrone"),
-    targetDir: path.join(root, ".aurotrone"),
+    legacyDir: path.join(root, ".max"),
+    targetDir: path.join(root, ".max"),
     read: (file: string) => fs.readFileSync(file, "utf8"),
     write: (file: string, bytes: string | Buffer) => {
       fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -24,7 +24,7 @@ async function withStateDirFixture(
 ) {
   vi.resetModules();
   ({ autoMigrateLegacyStateDir } = await import("./state-migrations.state-dir.js"));
-  await withTestDir({ prefix: "aurotrone-state-dir-" }, async (root) => {
+  await withTestDir({ prefix: "max-state-dir-" }, async (root) => {
     await run(stateDirFixture(root));
   });
 }
@@ -38,11 +38,11 @@ it.each(["config", "environment"])(
       const sidecarBytes = Buffer.from("retired encrypted bytes\u0000not parsed\n");
       const env: NodeJS.ProcessEnv = {
         HOME: root,
-        ...(selection === "environment" ? { AUROTRONE_OAUTH_DIR: oauthDir } : {}),
+        ...(selection === "environment" ? { MAX_OAUTH_DIR: oauthDir } : {}),
       };
       write(sidecarPath, sidecarBytes);
       const oauthRef = {
-        source: "aurotrone-credentials",
+        source: "max-credentials",
         provider: "openai-codex",
         id: "a".repeat(32),
       };
@@ -54,10 +54,10 @@ it.each(["config", "environment"])(
           },
         }),
       );
-      const configPath = path.join(legacyDir, "aurotrone.json");
+      const configPath = path.join(legacyDir, "max.json");
       const configBytes = JSON.stringify(
         selection === "config"
-          ? { env: { vars: { AUROTRONE_OAUTH_DIR: "~/.aurotrone/oauth$old" } } }
+          ? { env: { vars: { MAX_OAUTH_DIR: "~/.max/oauth$old" } } }
           : {},
       );
       write(configPath, configBytes);
@@ -67,15 +67,15 @@ it.each(["config", "environment"])(
       const movedOAuthDir = path.join(targetDir, "oauth$old");
       expect(result).toMatchObject({ migrated: true, skipped: false });
       expect(result.warnings).toEqual([
-        expect.stringContaining(`AUROTRONE_OAUTH_DIR='${movedOAuthDir}' aurotrone doctor --fix`),
+        expect.stringContaining(`MAX_OAUTH_DIR='${movedOAuthDir}' max doctor --fix`),
       ]);
       expect(result.warnings[0]).toContain(oauthDir);
-      expect(result.warnings[0]).toContain("update the configured AUROTRONE_OAUTH_DIR");
+      expect(result.warnings[0]).toContain("update the configured MAX_OAUTH_DIR");
       expect(fs.existsSync(legacyDir)).toBe(false);
       expect(
         fs.readFileSync(path.join(movedOAuthDir, "auth-profiles", `${"a".repeat(32)}.json`)),
       ).toEqual(sidecarBytes);
-      expect(read(path.join(targetDir, "aurotrone.json"))).toBe(configBytes);
+      expect(read(path.join(targetDir, "max.json"))).toBe(configBytes);
       expect(env).toEqual(envBefore);
     }),
 );
@@ -100,7 +100,7 @@ it("skips a legacy symlinked state dir when it points outside supported legacy r
 it("preserves both directories when the canonical root already exists", () =>
   withStateDirFixture(async ({ legacyDir, targetDir, write, read, migrate }) => {
     fs.mkdirSync(legacyDir, { recursive: true });
-    write(path.join(targetDir, "aurotrone.json"), "{}");
+    write(path.join(targetDir, "max.json"), "{}");
     const result = await migrate();
 
     expect(result).toMatchObject({ migrated: false, skipped: false, changes: [] });
@@ -109,10 +109,10 @@ it("preserves both directories when the canonical root already exists", () =>
     ]);
     expect(fs.lstatSync(legacyDir).isDirectory()).toBe(true);
     expect(fs.readdirSync(legacyDir)).toEqual([]);
-    expect(read(path.join(targetDir, "aurotrone.json"))).toBe("{}");
+    expect(read(path.join(targetDir, "max.json"))).toBe("{}");
   }));
 
-it.each(["AUROTRONE_STATE_DIR", "AUROTRONE_HOME", "AUROTRONE_CONFIG_PATH"])(
+it.each(["MAX_STATE_DIR", "MAX_HOME", "MAX_CONFIG_PATH"])(
   "skips state-dir migration when %s is explicitly set",
   (selector) =>
     withStateDirFixture(async ({ root, legacyDir, migrate }) => {
@@ -136,6 +136,6 @@ it.each([
     expect(fs.readFileSync(path.join(targetDir, relative))).toEqual(Buffer.from(source));
     expect(fs.readFileSync(path.join(targetDir, "marker.txt"), "utf8")).toBe("ok");
     expect(fs.existsSync(`${sourcePath}.migrated`)).toBe(false);
-    expect(fs.existsSync(path.join(targetDir, "state", "aurotrone.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(targetDir, "state", "max.sqlite"))).toBe(false);
   }),
 );

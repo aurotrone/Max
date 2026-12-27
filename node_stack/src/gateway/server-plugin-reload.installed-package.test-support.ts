@@ -29,16 +29,16 @@ export function createInstalledReloadPackageWriter({
       JSON.stringify({
         name: id,
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
+        max: { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
       }),
     );
     fs.writeFileSync(path.join(packageDir, "index.ts"), "throw new Error('unselected source');");
     fs.writeFileSync(
-      path.join(packageDir, "aurotrone.plugin.json"),
+      path.join(packageDir, "max.plugin.json"),
       JSON.stringify({
         id,
         ...(middlewareOnly
-          ? { contracts: { agentToolResultMiddleware: ["aurotrone"] } }
+          ? { contracts: { agentToolResultMiddleware: ["max"] } }
           : { activation: { onStartup: true } }),
         configSchema:
           id === "sibling"

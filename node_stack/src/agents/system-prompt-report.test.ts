@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import { publishRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
+import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@max/ai/internal/shared";
+import { publishRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
 import { describe, expect, it } from "vitest";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { formatSkillsForPromptCore } from "../skills/loading/skill-contract.js";
@@ -100,7 +100,7 @@ describe("buildSystemPromptReport", () => {
     const remoteChars = JSON.stringify(remoteSchema).length;
     const catalogEntries: ToolSearchCatalogEntry[] = [
       catalogEntry(visible, { sourceName: "docs", directVisible: true, mcp }),
-      catalogEntry(deferred, { source: "aurotrone", sourceName: "core" }),
+      catalogEntry(deferred, { source: "max", sourceName: "core" }),
       catalogEntry(remote, { sourceName: "docs", parameters: remoteSchema }),
       catalogEntry(remote, {
         id: "client",
@@ -124,7 +124,7 @@ describe("buildSystemPromptReport", () => {
     expect(tools.deferred).toEqual({
       schemaChars: deferredChars + remoteChars,
       entries: [
-        { name: "deferred", source: "aurotrone", sourceName: "core", schemaChars: deferredChars },
+        { name: "deferred", source: "max", sourceName: "core", schemaChars: deferredChars },
         { name: "remote", source: "mcp", sourceName: "docs", schemaChars: remoteChars },
         { name: "client", source: "client", sourceName: undefined, schemaChars: null },
       ],

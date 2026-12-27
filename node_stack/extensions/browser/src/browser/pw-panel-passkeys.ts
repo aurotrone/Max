@@ -2,23 +2,23 @@ import type { Frame, Page } from "playwright-core";
 import { PASSKEY_DISMISSAL_MESSAGE } from "./errors.js";
 
 type PanelPasskeyWindow = Window & {
-  __aurotronePasskeyPending?: (pending: boolean) => Promise<void>;
-  __aurotroneDismissPasskey?: () => boolean;
+  __maxPasskeyPending?: (pending: boolean) => Promise<void>;
+  __maxDismissPasskey?: () => boolean;
 };
 
 function observePasskeys(dismissalMessage: string): void {
   const scope: PanelPasskeyWindow = window;
   const prototype = globalThis.CredentialsContainer?.prototype;
-  if (scope["__aurotroneDismissPasskey"]) {
+  if (scope["__maxDismissPasskey"]) {
     return;
   }
-  void scope["__aurotronePasskeyPending"]?.(false).catch(() => {});
+  void scope["__maxPasskeyPending"]?.(false).catch(() => {});
   if (!prototype) {
     return;
   }
   const pending = new Set<AbortController>();
-  const notify = () => void scope["__aurotronePasskeyPending"]?.(pending.size > 0).catch(() => {});
-  scope["__aurotroneDismissPasskey"] = () => {
+  const notify = () => void scope["__maxPasskeyPending"]?.(pending.size > 0).catch(() => {});
+  scope["__maxDismissPasskey"] = () => {
     for (const controller of pending) {
       controller.abort(new DOMException(dismissalMessage, "NotAllowedError"));
     }
@@ -91,7 +91,7 @@ export async function watchPanelPasskeys(
     };
     const forget = (frame: Frame) => change(frame, false);
     const ready = (async () => {
-      await page.exposeBinding("__aurotronePasskeyPending", ({ frame }, pending: unknown) =>
+      await page.exposeBinding("__maxPasskeyPending", ({ frame }, pending: unknown) =>
         change(frame, pending === true),
       );
       page.on("framedetached", forget);
@@ -123,7 +123,7 @@ export async function dismissPanelPasskey(page: Page): Promise<boolean> {
       frame
         .evaluate(() => {
           const scope: PanelPasskeyWindow = window;
-          return scope["__aurotroneDismissPasskey"]?.() === true;
+          return scope["__maxDismissPasskey"]?.() === true;
         })
         .catch(() => false),
     ),

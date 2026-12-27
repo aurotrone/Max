@@ -13,7 +13,7 @@ const secret = "synthetic-config-path-secret";
 
 describe("config write conflict diagnostics", () => {
   installConfigWriteGatewayHooks({
-    configRelativePath: `${secret}/aurotrone.json`,
+    configRelativePath: `${secret}/max.json`,
     watchConfigFiles: false,
   });
   afterEach(resetSecretRedactionRegistryForTest);
@@ -35,7 +35,7 @@ describe("config write conflict diagnostics", () => {
         expect(result.ok).toBe(false);
         expect(result.error?.code).toBe("INVALID_REQUEST");
         expect(result.error?.message).toContain("is a symlink");
-        expect(result.error?.message).toContain("Point AUROTRONE_CONFIG_PATH at the real file");
+        expect(result.error?.message).toContain("Point MAX_CONFIG_PATH at the real file");
         expect(result.error?.message).not.toContain("re-run config.get");
         expect(result.error?.message).not.toContain(secret);
         expect(await fs.readFile(target, "utf8")).toBe(raw);

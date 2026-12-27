@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createMemo } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentSelectElement } from "../../components/agent-select.tsx";
@@ -25,7 +25,7 @@ const summary = {
 function createPlan(): NonNullable<MemoryImportProps["plan"]> {
   return {
     agentId: "research",
-    workspace: "/tmp/aurotrone-research",
+    workspace: "/tmp/max-research",
     providers: [
       {
         providerId: "codex",
@@ -33,7 +33,7 @@ function createPlan(): NonNullable<MemoryImportProps["plan"]> {
         description: "Import Codex memory.",
         found: true,
         source: "/tmp/codex",
-        target: "/tmp/aurotrone-research",
+        target: "/tmp/max-research",
         summary: { ...summary, planned: 2 },
         items: ["MEMORY.md", "memory_summary.md"].map((name) => ({
           id: `memory:codex:${name}`,
@@ -167,10 +167,10 @@ describe("renderMemoryImport", () => {
     const container = renderView({ onToggleCollection });
     expect(container.textContent).toContain("MEMORY.md");
     expect(container.textContent).toContain("memory_summary.md");
-    expect(container.textContent).toContain("/tmp/aurotrone-research/memory/imports/");
+    expect(container.textContent).toContain("/tmp/max-research/memory/imports/");
     expect(container.textContent).toContain("Consolidated Codex memory files.");
     expect(container.textContent).not.toContain("Import Codex memory.");
-    expect(container.querySelector('aurotrone-agent-select[name="memory-import-agent"]')).toBeNull();
+    expect(container.querySelector('max-agent-select[name="memory-import-agent"]')).toBeNull();
     expect(container.textContent).not.toContain("Destination agent");
     const checkbox = expectDefined(
       container.querySelector<HTMLInputElement>(".memory-import__collection-choice input"),
@@ -193,7 +193,7 @@ describe("renderMemoryImport", () => {
     });
 
     const picker = container.querySelector<AgentSelectElement>(
-      'aurotrone-agent-select[name="memory-import-agent"]',
+      'max-agent-select[name="memory-import-agent"]',
     );
     await picker?.updateComplete;
     expect(picker?.options.map((option) => option.value)).toEqual(["research", "writer"]);
@@ -251,7 +251,7 @@ describe("renderMemoryImport", () => {
       );
       expect(result.querySelector("strong")?.textContent).toBe(expectedSummary);
       expect(result.querySelector(".callout.warn")?.textContent).toBe(
-        "Aurotrone left out some messages to avoid duplicates. It couldn’t tell whether they’d already been imported.",
+        "Max left out some messages to avoid duplicates. It couldn’t tell whether they’d already been imported.",
       );
     },
   );
@@ -300,13 +300,13 @@ describe("renderMemoryImport", () => {
     });
 
     const buttons = [
-      ...container.querySelectorAll<HTMLButtonElement>("aurotrone-modal-actions button"),
+      ...container.querySelectorAll<HTMLButtonElement>("max-modal-actions button"),
     ];
     expect(buttons).toMatchObject([{ disabled: true }, { disabled: true }]);
     buttons[0]?.click();
     expect(onConfirmImport).not.toHaveBeenCalled();
     container
-      .querySelector("aurotrone-modal-dialog")
+      .querySelector("max-modal-dialog")
       ?.dispatchEvent(new CustomEvent("modal-cancel", { bubbles: true }));
     expect(onCancelImport).not.toHaveBeenCalled();
 
@@ -315,7 +315,7 @@ describe("renderMemoryImport", () => {
     );
     expect(refresh?.disabled).toBe(true);
     for (const selector of [
-      'aurotrone-agent-select[name="memory-import-agent"]',
+      'max-agent-select[name="memory-import-agent"]',
       "[data-test-id='memory-import-provider-button']",
       ".memory-import__collection-choice input",
     ]) {
@@ -340,7 +340,7 @@ describe("renderMemoryImport", () => {
               target: "/tmp/workspace/memory/imports/codex/MEMORY.md",
               reason: "replacement interrupted",
               details: {
-                recoveryPath: "/tmp/workspace/.aurotrone-memory-import-staging/MEMORY.md",
+                recoveryPath: "/tmp/workspace/.max-memory-import-staging/MEMORY.md",
                 recoveryRecordPath: "/tmp/migration-report/recovery-required.json",
                 backupPath: "/tmp/migration-report/item-backups/MEMORY.md",
               },
@@ -367,7 +367,7 @@ describe("renderMemoryImport", () => {
     expect(result?.textContent).toContain("/tmp/migration-report");
     expect(result?.textContent).toContain("replacement interrupted");
     expect(result?.textContent).toContain(
-      "/tmp/workspace/.aurotrone-memory-import-staging/MEMORY.md",
+      "/tmp/workspace/.max-memory-import-staging/MEMORY.md",
     );
     expect(result?.textContent).toContain("Recovery file");
     expect(result?.textContent).toContain("Recovery journal");

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { resolveDoctorHealthContributions } from "../flows/doctor-health-contributions.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -18,9 +18,9 @@ it("does not rediscover settled legacy state after config preflight", () =>
     fs.mkdirSync(pluginRoot, { recursive: true });
     const action = { id: "state", doctorOnly: true };
     writeFixtureJsonSync(path.join(pluginRoot, "package.json"), {
-      aurotrone: { extensions: ["./index.cjs"] },
+      max: { extensions: ["./index.cjs"] },
     });
-    writeFixtureJsonSync(path.join(pluginRoot, "aurotrone.plugin.json"), {
+    writeFixtureJsonSync(path.join(pluginRoot, "max.plugin.json"), {
       id: "scan-counter",
       configSchema: {},
       doctorContract: { stateMigrations: [action] },
@@ -37,12 +37,12 @@ module.exports = { stateMigrations: [{
     );
     await withEnvAsync(
       {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
       },
       async () => {
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           meta: { migrations: { webhookListeners: true, skillWorkshopPlugin: true } },
           messages: { queue: { allowCollaborativeSteering: false } },
           gateway: { mode: "local" },

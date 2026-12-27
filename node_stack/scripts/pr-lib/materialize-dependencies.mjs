@@ -72,9 +72,9 @@ async function materializeDependencies() {
     "yaml",
     ...(manifest
       ? [
-          "@aurotrone/fs-safe",
-          "@aurotrone/proc-safe",
-          "@aurotrone/proxyline",
+          "@max/fs-safe",
+          "@max/proc-safe",
+          "@max/proxyline",
           "acorn",
           "chalk",
           "commander",
@@ -123,7 +123,7 @@ async function materializeDependencies() {
           `Cannot resolve installed scripts/pr dependency '${dependency}' at ${installedPath}.`,
         );
         console.error(
-          "The current trusted wrapper can materialize this anchor’s frozen dependencies; retry from current main or select a matching AUROTRONE_PR_TOOLING_ROOT.",
+          "The current trusted wrapper can materialize this anchor’s frozen dependencies; retry from current main or select a matching MAX_PR_TOOLING_ROOT.",
         );
         // Only dependency drift permits the parent to prepare a frozen installation.
         return process.exit(78);
@@ -205,17 +205,17 @@ async function recover() {
     }
     return result.stdout;
   };
-  const git = (root, args) => run(process.env.AUROTRONE_PR_GIT, ["-C", root, ...args]).trimEnd();
+  const git = (root, args) => run(process.env.MAX_PR_GIT, ["-C", root, ...args]).trimEnd();
   const assertLock = () => {
     if (
-      lockRef !== `refs/aurotrone/pr-operation-locks/${pr}` ||
+      lockRef !== `refs/max/pr-operation-locks/${pr}` ||
       !/^[a-f0-9]{40}$/.test(lockOid ?? "") ||
       git(repo, ["rev-parse", "--verify", lockRef]) !== lockOid
     ) {
       fail("Recovery does not hold the PR lock");
     }
     const owner = git(repo, ["cat-file", "blob", lockOid]);
-    const supervisor = process.env.AUROTRONE_PR_LOCK_SUPERVISOR_PID;
+    const supervisor = process.env.MAX_PR_LOCK_SUPERVISOR_PID;
     if (!/^[1-9][0-9]*$/.test(supervisor ?? "")) {
       fail("Recovery supervisor is absent");
     }
@@ -258,7 +258,7 @@ async function recover() {
   const live = physical(join(anchor, "node_modules"));
   if (
     (!basename(anchor).startsWith(ANCHOR_PREFIX) &&
-      !basename(anchor).startsWith("aurotrone-pr-anchor.")) ||
+      !basename(anchor).startsWith("max-pr-anchor.")) ||
     anchor === dirname(dirname(dirname(fileURLToPath(import.meta.url)))) ||
     anchor === donor ||
     within(anchor, donor) ||

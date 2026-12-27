@@ -13,7 +13,7 @@ export async function recordSkillSourceInstall(
     fs.rm(path.join(params.targetDir, ".aurohub"), { recursive: true, force: true }),
     fs.rm(path.join(params.targetDir, ".aurodhub"), { recursive: true, force: true }),
   ]);
-  await writeJson(path.join(params.targetDir, ".aurotrone", "source-origin.json"), params.origin, {
+  await writeJson(path.join(params.targetDir, ".max", "source-origin.json"), params.origin, {
     trailingNewline: true,
   });
   await untrackAuroHubSkill(params.workspaceDir, params.origin.slug);

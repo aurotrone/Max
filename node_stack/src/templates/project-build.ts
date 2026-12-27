@@ -1,11 +1,11 @@
 import { link, lstat, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { tempWorkspace } from "@aurotrone/fs-safe/temp";
+import { tempWorkspace } from "@max/fs-safe/temp";
 import * as tar from "tar/raw";
 import { MAX_WORKSPACE_BOOTSTRAP_FILE_BYTES } from "../agents/workspace-bootstrap-read.js";
 import { root as fsSafeRoot } from "../infra/fs-safe.js";
 import { resolveFilesystemPath } from "../infra/home-dir.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { digestTemplateBytes } from "./digest.js";
 import { TEMPLATE_SCRIPTS } from "./manifest-contract.js";
@@ -17,7 +17,7 @@ import {
 import { separatePublicTemplateScripts } from "./public-scripts.js";
 import { MAX_MANAGED_FILE_BYTES } from "./source-limits.js";
 
-export const TEMPLATE_BUILD_RESULT_SCHEMA_VERSION = "aurotrone.templateBuild.v1" as const;
+export const TEMPLATE_BUILD_RESULT_SCHEMA_VERSION = "max.templateBuild.v1" as const;
 
 const ZLIB_FILTERED_STRATEGY = 1;
 
@@ -52,8 +52,8 @@ export async function extractBuiltTemplateArtifact(
   artifact: string,
 ): Promise<AsyncDisposable & { packageRoot: string }> {
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-template-artifact-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-template-artifact-",
   });
   try {
     await tar.x({ cwd: workspace.dir, file: resolveFilesystemPath(artifact), strict: true });
@@ -106,7 +106,7 @@ export async function buildTemplateProject(
     );
   }
 
-  const temporaryDirectory = await mkdtemp(join(dirname(artifact), ".aurotrone-template-build-"));
+  const temporaryDirectory = await mkdtemp(join(dirname(artifact), ".max-template-build-"));
   const stagingRoot = join(temporaryDirectory, "staging");
   const temporaryArtifact = join(temporaryDirectory, "template.tgz");
   try {

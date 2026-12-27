@@ -23,9 +23,9 @@ function commandPaths(paths: string): string[] {
 }
 
 async function registerAllBuiltInCommands(): Promise<Command> {
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   const ctx = createProgramContext();
-  const argv = ["node", "aurotrone", "completion"];
+  const argv = ["node", "max", "completion"];
 
   for (const name of getCoreCliCommandNamesCore()) {
     await registerCoreCliByName(program, ctx, name);
@@ -48,7 +48,7 @@ function collectRegisteredCommandPaths(...programs: Command[]): Set<string> {
 
 describe("root command descriptions", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "");
+    vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "");
   });
 
   afterEach(() => {
@@ -97,19 +97,19 @@ describe("root command descriptions", () => {
   ] as const)("replaces the %s placeholder when loading %s", async (primary, secondary, names) => {
     const program = new Command();
     const ctx = createProgramContext();
-    registerCoreCliCommands(program, ctx, ["node", "aurotrone", primary]);
+    registerCoreCliCommands(program, ctx, ["node", "max", primary]);
     expect(program.commands.map((command) => command.name())).toEqual([primary]);
     expect(await registerCoreCliByName(program, ctx, secondary)).toBe(true);
     expect(program.commands.map((command) => command.name())).toEqual(names);
   });
 
   it("keeps startup policy catalog paths registered or explicitly reserved", async () => {
-    vi.stubEnv("AUROTRONE_EXPERIMENTAL_AUROS", "");
+    vi.stubEnv("MAX_EXPERIMENTAL_AUROS", "");
     const program = await registerAllBuiltInCommands();
 
-    vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
-    const lazyProgram = new Command().name("aurotrone");
-    registerSubCliCommands(lazyProgram, ["node", "aurotrone", "--help"]);
+    vi.stubEnv("MAX_ENABLE_PRIVATE_QA_CLI", "1");
+    const lazyProgram = new Command().name("max");
+    registerSubCliCommands(lazyProgram, ["node", "max", "--help"]);
 
     const registeredPaths = collectRegisteredCommandPaths(program, lazyProgram);
     const catalogPaths = new Set(cliCommandCatalog.map((entry) => entry.commandPath.join(" ")));

@@ -3,7 +3,7 @@ import { registerSignalExitGate } from "../cli/signal-exit-barrier.js";
 import { createDeferredCore } from "../shared/deferred.js";
 
 export function formatDoctorRecoveryHint(env: NodeJS.ProcessEnv): string {
-  return `Keep the Gateway stopped until Doctor (PID ${process.pid}) and its repair children have exited. Resolve any storage or cleanup failure, then run \`${formatCliCommand("aurotrone doctor --fix", env)}\` to finish and verify repairs. After repair succeeds, run \`${formatCliCommand("aurotrone gateway status --deep", env)}\`; if still stopped, run \`${formatCliCommand("aurotrone gateway start", env)}\`.`;
+  return `Keep the Gateway stopped until Doctor (PID ${process.pid}) and its repair children have exited. Resolve any storage or cleanup failure, then run \`${formatCliCommand("max doctor --fix", env)}\` to finish and verify repairs. After repair succeeds, run \`${formatCliCommand("max gateway status --deep", env)}\`; if still stopped, run \`${formatCliCommand("max gateway start", env)}\`.`;
 }
 
 export function holdDoctorMaintenanceExit(reportInterruption?: (message: string) => void) {

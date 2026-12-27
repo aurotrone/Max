@@ -51,8 +51,8 @@ const { runVitest } = await import("../../scripts/run-vitest.mts");
 const { runVitestCli } = await import("../../scripts/lib/vitest-process.mts");
 const target = "test/scripts/run-vitest.test.ts";
 const environment = testRunnerFixtureEnv({
-  AUROTRONE_TEST_PROJECTS_SERIAL: "1",
-  AUROTRONE_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
+  MAX_TEST_PROJECTS_SERIAL: "1",
+  MAX_VITEST_NO_OUTPUT_TIMEOUT_MS: "0",
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let originalExitCode: typeof process.exitCode;
@@ -63,7 +63,7 @@ beforeEach(() => {
   process.exitCode = 0;
   outcome = { code: 1, signal: null, groupJoined: true };
   lifecycle.prepare.mockReset().mockResolvedValue(0);
-  lifecycle.prepareE2e.mockReset().mockResolvedValue({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+  lifecycle.prepareE2e.mockReset().mockResolvedValue({ MAX_E2E_USE_PREBUILT_DIST: "1" });
   lifecycle.prepareWorkers.mockReset().mockResolvedValue(undefined);
   lifecycle.dispose.mockReset().mockResolvedValue(undefined);
   lifecycle.reports.mockReset().mockResolvedValue(null);
@@ -104,12 +104,12 @@ it("settles a single E2E runtime before shared assets and readers", async () => 
     expect(lifecycle.prepare).not.toHaveBeenCalled();
     expect(lifecycle.spawn).not.toHaveBeenCalled();
   } finally {
-    prepared.resolve({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" });
+    prepared.resolve({ MAX_E2E_USE_PREBUILT_DIST: "1" });
     await running;
   }
   expect(lifecycle.prepare).toHaveBeenCalledWith(
     expect.anything(),
-    expect.objectContaining({ AUROTRONE_E2E_USE_PREBUILT_DIST: "1" }),
+    expect.objectContaining({ MAX_E2E_USE_PREBUILT_DIST: "1" }),
   );
   expect(lifecycle.prepare).toHaveBeenCalledOnce();
   expect(lifecycle.spawn).toHaveBeenCalledOnce();
@@ -245,7 +245,7 @@ describe.each(["direct", "delegated"])("Vitest %s terminal classification", (ent
         runVitest(
           exit,
           ["test/vitest/vitest.unit-fast.config.ts", "test/vitest/vitest.cli.config.ts"],
-          { ...environment, AUROTRONE_TEST_PROJECTS_PARALLEL: "2" },
+          { ...environment, MAX_TEST_PROJECTS_PARALLEL: "2" },
         ),
       );
       expect(lifecycle.spawn).toHaveBeenCalledTimes(2);
@@ -277,7 +277,7 @@ describe("delegated numeric admission and first-native precedence", () => {
     await runVitestCli("test", (exit) =>
       runTestProjects(exit, [], {
         ...environment,
-        AUROTRONE_TEST_PROJECTS_PARALLEL: "1",
+        MAX_TEST_PROJECTS_PARALLEL: "1",
       }),
     );
     expect(lifecycle.spawn).toHaveBeenCalledTimes(code === 1 ? 3 : 1);
@@ -310,7 +310,7 @@ describe("delegated numeric admission and first-native precedence", () => {
       const running = runVitestCli("test", (exit) =>
         runVitest(exit, configs, {
           ...environment,
-          AUROTRONE_TEST_PROJECTS_PARALLEL: "2",
+          MAX_TEST_PROJECTS_PARALLEL: "2",
         }),
       ).finally(() => {
         settled = true;
@@ -474,11 +474,11 @@ describe.each(["delegated", "batch"])("%s scheduler exception outcomes", (entry)
         if (entry === "delegated") {
           await runVitest(exit, parallelConfigs, {
             ...environment,
-            AUROTRONE_TEST_PROJECTS_PARALLEL: "2",
+            MAX_TEST_PROJECTS_PARALLEL: "2",
           });
         } else {
           process.exitCode = await runExtensionBatchPlan(threeGroupPlan, {
-            env: { ...environment, AUROTRONE_EXTENSION_BATCH_PARALLEL: "2" },
+            env: { ...environment, MAX_EXTENSION_BATCH_PARALLEL: "2" },
             runGroup: async () => (await next()).code!,
           });
         }
@@ -521,7 +521,7 @@ it.each([7, 143])("retains native %s when shard timing publication throws", asyn
   await runVitestCli("test", (exit) =>
     runVitest(exit, parallelConfigs, {
       ...environment,
-      AUROTRONE_TEST_PROJECTS_PARALLEL: "2",
+      MAX_TEST_PROJECTS_PARALLEL: "2",
     }),
   );
   expect(lifecycle.timings).toHaveBeenCalledOnce();
@@ -577,7 +577,7 @@ it.each(["mkdir", "index save"])(
     let settled = false;
     const running = runVitestCli("test", async () => {
       process.exitCode = await runExtensionBatchPlan(threeGroupPlan, {
-        env: { ...environment, AUROTRONE_EXTENSION_BATCH_PARALLEL: "2" },
+        env: { ...environment, MAX_EXTENSION_BATCH_PARALLEL: "2" },
         runGroup,
         vitestArgs: ["--reporter=json", `--outputFile=${path.join(root, "result.json")}`],
       });

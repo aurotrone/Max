@@ -1,4 +1,4 @@
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
 import { retireSessionMcpRuntime } from "../agents/agent-bundle-mcp-tools.js";
 import { clearFinishedSessionsForScopes } from "../agents/bash-process-registry.js";
@@ -10,7 +10,7 @@ import {
   stopSessionResetSubagents,
 } from "../auto-reply/reply/session-reset-cleanup.js";
 import { cleanupBrowserSessionsForLifecycleEnd } from "../browser-lifecycle-cleanup.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { logVerbose } from "../globals.js";
 import { waitForDiagnosticEventsDrained } from "../infra/diagnostic-events.js";
 import { clearDiagnosticSessionActivity } from "../logging/diagnostic-run-activity-state.js";
@@ -19,7 +19,7 @@ import { captureSessionTarget } from "../sessions/session-controller.lifecycle.j
 import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 
 export async function ensureSessionRuntimeCleanup(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   target: GatewaySessionStoreTarget;
   sessionId?: string;

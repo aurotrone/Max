@@ -1,12 +1,12 @@
 import "./service-http-mock.test-support.js";
 import "./session-authority.test-support.js";
 import type {
-  AurotronePluginGatewayEvents,
-  AurotronePluginSessionsChangedEvent,
-} from "aurotrone/plugin-sdk/core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+  MaxPluginGatewayEvents,
+  MaxPluginSessionsChangedEvent,
+} from "max/plugin-sdk/core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "max/plugin-sdk/plugin-test-api";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClickClackHttpError } from "../http-client.js";
 import type { ClickClackChannel } from "../types.js";
@@ -166,7 +166,7 @@ describe("ClickClack discussion service", () => {
     expect(opened).toEqual({
       state: "open",
       embedUrl:
-        "https://clickclack.example/embed/channel/team-route/discussion-route?aurotroneHostTheme=1",
+        "https://clickclack.example/embed/channel/team-route/discussion-route?maxHostTheme=1",
       openUrl: "https://clickclack.example/app/team-route/discussion-route",
     });
     expect(reopened).toEqual(opened);
@@ -485,7 +485,7 @@ describe("ClickClack discussion service", () => {
 });
 
 function createGatewayEventsHarness() {
-  const handlers = new Set<(event: AurotronePluginSessionsChangedEvent) => void>();
+  const handlers = new Set<(event: MaxPluginSessionsChangedEvent) => void>();
   const unsubscribe = vi.fn();
   const gatewayEvents = {
     onSessionsChanged(handler) {
@@ -496,11 +496,11 @@ function createGatewayEventsHarness() {
         }
       };
     },
-  } satisfies Pick<AurotronePluginGatewayEvents, "onSessionsChanged">;
+  } satisfies Pick<MaxPluginGatewayEvents, "onSessionsChanged">;
   return {
     gatewayEvents,
     unsubscribe,
-    emit(event: AurotronePluginSessionsChangedEvent) {
+    emit(event: MaxPluginSessionsChangedEvent) {
       for (const handler of handlers) {
         handler(event);
       }

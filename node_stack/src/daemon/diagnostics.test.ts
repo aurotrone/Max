@@ -35,7 +35,7 @@ for (const [name, platform, stdout, stderr, expected] of [
 ] as const) {
   it.skipIf(process.platform === "win32" && (stdout === FIFO || stderr === FIFO))(name, () => {
     const root = dirs.make("diagnostic-log-");
-    const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
+    const env = { HOME: root, MAX_STATE_DIR: path.join(root, "state") };
     const paths = (
       platform === "darwin" ? resolveGatewaySupervisorLogPaths : resolveGatewayLogPaths
     )(env);

@@ -64,7 +64,7 @@ async function writeGate(gate: string, value = "release\n", nonblocking = false)
 }
 
 async function receiverFixture(rsync: string, preloadSource: string) {
-  const root = tempDirs.make("aurotrone-workspace-receiver-");
+  const root = tempDirs.make("max-workspace-receiver-");
   const bin = path.join(root, "bin");
   await Promise.all([fs.mkdir(path.join(root, "home")), fs.mkdir(bin)]);
   const gate = path.join(root, "gate");
@@ -77,7 +77,7 @@ async function receiverFixture(rsync: string, preloadSource: string) {
     fs.writeFile(preload, preloadSource),
   ]);
   const home = await fs.realpath(path.join(root, "home"));
-  const relative = ".aurotrone-worker/workspaces/env/session/1";
+  const relative = ".max-worker/workspaces/env/session/1";
   const workspace = path.join(home, relative);
   await fs.mkdir(path.join(workspace, "node_modules"), { recursive: true });
   await Promise.all([
@@ -111,7 +111,7 @@ async function receiverFixture(rsync: string, preloadSource: string) {
   ];
   const env = { ...process.env, HOME: home, PATH: `${bin}:${process.env.PATH ?? ""}` };
   const workspaceKey = createHash("sha256").update(workspace).digest("hex");
-  const lock = path.join(path.dirname(workspace), `.aurotrone-accepted-lock-${workspaceKey}`);
+  const lock = path.join(path.dirname(workspace), `.max-accepted-lock-${workspaceKey}`);
   return { workspace, receiverArgv, resetArgv, env, lock, gate, marker, contenderMarker, preload };
 }
 
@@ -124,7 +124,7 @@ async function expectResetWorkspace(workspace: string, removed: string) {
   await expectFile(workspace, "node_modules/cache", "keep\n");
   expect(
     (await fs.readdir(path.dirname(workspace))).filter((name) =>
-      name.startsWith(".aurotrone-accepted-"),
+      name.startsWith(".max-accepted-"),
     ),
   ).toEqual([]);
 }
@@ -143,12 +143,12 @@ it.skipIf(process.platform === "win32")(
   "keeps receiver ownership after its controller dies while a descendant can still mutate",
   async ({ signal }) => {
     const fixture = await receiverFixture(
-      '#!/bin/sh\nset -eu\n( : > "$AUROTRONE_TEST_RECEIVER_MARKER"; read -r _ < "$AUROTRONE_TEST_RECEIVER_GATE"; printf "late\\n" > "$AUROTRONE_TEST_RECEIVER_WORKSPACE/late.txt" ) </dev/null >/dev/null 2>&1 &\nexit 0\n',
+      '#!/bin/sh\nset -eu\n( : > "$MAX_TEST_RECEIVER_MARKER"; read -r _ < "$MAX_TEST_RECEIVER_GATE"; printf "late\\n" > "$MAX_TEST_RECEIVER_WORKSPACE/late.txt" ) </dev/null >/dev/null 2>&1 &\nexit 0\n',
       String.raw`const fs = require("node:fs");
 const kill = process.kill.bind(process);
 process.kill = function(pid, signal) {
-  if (signal === 0 && pid < 0 && process.argv[4] === process.env.AUROTRONE_TEST_RESET_NONCE) {
-    fs.writeFileSync(process.env.AUROTRONE_TEST_CONTENDER_MARKER, "");
+  if (signal === 0 && pid < 0 && process.argv[4] === process.env.MAX_TEST_RESET_NONCE) {
+    fs.writeFileSync(process.env.MAX_TEST_CONTENDER_MARKER, "");
   }
   return kill(pid, signal);
 };
@@ -158,11 +158,11 @@ process.kill = function(pid, signal) {
     const { gate, marker: receiverMarker, contenderMarker, preload } = fixture;
     const env = {
       ...baseEnv,
-      AUROTRONE_TEST_RECEIVER_GATE: gate,
-      AUROTRONE_TEST_RECEIVER_MARKER: receiverMarker,
-      AUROTRONE_TEST_RECEIVER_WORKSPACE: workspace,
-      AUROTRONE_TEST_RESET_NONCE: resetNonce,
-      AUROTRONE_TEST_CONTENDER_MARKER: contenderMarker,
+      MAX_TEST_RECEIVER_GATE: gate,
+      MAX_TEST_RECEIVER_MARKER: receiverMarker,
+      MAX_TEST_RECEIVER_WORKSPACE: workspace,
+      MAX_TEST_RESET_NONCE: resetNonce,
+      MAX_TEST_CONTENDER_MARKER: contenderMarker,
     };
     const receiver = spawnTransaction(receiverArgv(receiverNonce), env);
     let receiverGateReady = false;
@@ -216,12 +216,12 @@ it.skipIf(process.platform === "win32")(
 const renameSync = fs.renameSync.bind(fs);
 fs.renameSync = function(source, destination) {
   if (
-    process.argv[4] === process.env.AUROTRONE_TEST_RECEIVER_NONCE &&
+    process.argv[4] === process.env.MAX_TEST_RECEIVER_NONCE &&
     destination.includes(".released.")
   ) {
-    fs.writeFileSync(process.env.AUROTRONE_TEST_RELEASE_MARKER, "");
+    fs.writeFileSync(process.env.MAX_TEST_RELEASE_MARKER, "");
     fs.writeSync(3, "ready");
-    if (fs.readFileSync(process.env.AUROTRONE_TEST_RELEASE_GATE, "utf8").trim() !== "release") {
+    if (fs.readFileSync(process.env.MAX_TEST_RELEASE_GATE, "utf8").trim() !== "release") {
       throw new Error("invalid receiver controller release gate");
     }
   }
@@ -232,8 +232,8 @@ process.kill = function(pid, signal) {
   const result = kill(pid, signal);
   if (
     signal === 0 &&
-    process.argv[4] === process.env.AUROTRONE_TEST_RESET_NONCE &&
-    pid === Number(process.env.AUROTRONE_TEST_CONTROLLER_PID)
+    process.argv[4] === process.env.MAX_TEST_RESET_NONCE &&
+    pid === Number(process.env.MAX_TEST_CONTROLLER_PID)
   ) {
     fs.writeSync(3, "ready");
   }
@@ -245,10 +245,10 @@ process.kill = function(pid, signal) {
     const { gate: releaseGate, marker: releaseMarker, preload } = fixture;
     const env = {
       ...baseEnv,
-      AUROTRONE_TEST_RECEIVER_NONCE: receiverNonce,
-      AUROTRONE_TEST_RESET_NONCE: resetNonce,
-      AUROTRONE_TEST_RELEASE_GATE: releaseGate,
-      AUROTRONE_TEST_RELEASE_MARKER: releaseMarker,
+      MAX_TEST_RECEIVER_NONCE: receiverNonce,
+      MAX_TEST_RESET_NONCE: resetNonce,
+      MAX_TEST_RELEASE_GATE: releaseGate,
+      MAX_TEST_RELEASE_MARKER: releaseMarker,
     };
     const receiver = spawnTransaction(
       ["--require", preload, ...receiverArgv(receiverNonce)],
@@ -267,7 +267,7 @@ process.kill = function(pid, signal) {
       let resetSettled = false;
       reset = spawnTransaction(
         ["--require", preload, ...resetArgv(resetNonce)],
-        { ...env, AUROTRONE_TEST_CONTROLLER_PID: String(owner.controllerPid) },
+        { ...env, MAX_TEST_CONTROLLER_PID: String(owner.controllerPid) },
         true,
       );
       const markSettled = () => {

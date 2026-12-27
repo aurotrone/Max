@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
@@ -16,8 +16,8 @@ import {
 } from "./thread-lifecycle.test-fixtures.js";
 
 const LIVE =
-  process.env.AUROTRONE_LIVE_TEST === "1" &&
-  process.env.AUROTRONE_LIVE_CODEX_MULTI_AGENT_VERSION === "1";
+  process.env.MAX_LIVE_TEST === "1" &&
+  process.env.MAX_LIVE_CODEX_MULTI_AGENT_VERSION === "1";
 const describeLive = LIVE ? describe : describe.skip;
 
 describeLive("Codex multi-agent version real-binary lifecycle", () => {
@@ -31,7 +31,7 @@ describeLive("Codex multi-agent version real-binary lifecycle", () => {
   });
 
   it("starts a new thread when the model/list multi-agent version changes", async () => {
-    await withTempDir("aurotrone-codex-multi-agent-", async (root) => {
+    await withTempDir("max-codex-multi-agent-", async (root) => {
       const workspace = path.join(root, "workspace");
       const runtime = resolveCodexAppServerRuntimeOptions({ env: {} });
       const agentDir = path.join(root, "agent");

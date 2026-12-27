@@ -3,11 +3,11 @@ import { setImmediate } from "node:timers/promises";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { stateWorkerRegistry } from "../../state/aurotrone-state-worker-registry.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { stateWorkerRegistry } from "../../state/max-state-worker-registry.js";
 import type { WorkerWriteOperationContext } from "../../state/worker-operation-registry.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { captureDeliveryQueueStateContext } from "../delivery-queue-sqlite.js";
@@ -62,13 +62,13 @@ describe("outbound producer claim worker", () => {
 
     await stateWorkerRegistry.prepare("deliveryQueue.mutateOutbound");
     vi.useFakeTimers();
-    const env = { ...process.env, AUROTRONE_STATE_DIR: fixtures.tmpDir() };
-    const database = openAurotroneStateDatabase({ env });
+    const env = { ...process.env, MAX_STATE_DIR: fixtures.tmpDir() };
+    const database = openMaxStateDatabase({ env });
     const context: WorkerWriteOperationContext = {
       open: () => database,
       writeAdmitted: () => assert.fail("Outbound mutations retain their custom admission"),
       write: (operation, options) =>
-        runAurotroneStateWriteTransaction(operation, { database, env }, options),
+        runMaxStateWriteTransaction(operation, { database, env }, options),
       stateOptions: () => ({ path: database.path, env }),
     };
     for (const [time, kind] of [
@@ -114,7 +114,7 @@ describe("outbound producer claim worker", () => {
     const stateDir = fixtures.tmpDir();
     const id = "worker-claim";
     await enqueueDeliveryOnce(payload, id, stateDir);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const context = captureDeliveryQueueStateContext(stateDir);
     const sql = observeHostDataSql();
     const [claimId, otherClaim] = await Promise.all([
@@ -127,7 +127,7 @@ describe("outbound producer claim worker", () => {
     expect(expiresAt).toBeGreaterThan(Date.now());
     expect(sql.queries).toEqual([]);
     sql.restore();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     expect(await loadPendingDelivery(id, stateDir)).toMatchObject({
       id,
       producerClaimId: claimId,
@@ -146,7 +146,7 @@ describe("outbound producer claim worker", () => {
     const entry = await loadPendingDelivery(id, stateDir);
     assert(entry, "Expected claimed queue custody");
     const db = requireNativeSqliteDatabase(
-      openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } }).db,
+      openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } }).db,
     );
     const dispatch = observeRenewalDispatch(id);
     db.exec("BEGIN IMMEDIATE");

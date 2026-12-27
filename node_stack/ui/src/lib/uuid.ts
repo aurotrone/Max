@@ -1,1 +1,1 @@
-export { generateUUID } from "@aurotrone/normalization-core/uuid";
+export { generateUUID } from "@max/normalization-core/uuid";

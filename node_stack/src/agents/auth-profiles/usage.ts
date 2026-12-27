@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
 import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { omitNullRequestHeaders } from "../../../packages/llm-core/src/utils/request-headers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { cancelUnreadResponseBody } from "../../infra/http-body.js";
 import { sqlitePrimaryResultCode } from "../../infra/sqlite-error-diagnostics.js";
@@ -85,7 +85,7 @@ const testing = {
   },
 };
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.authProfileUsageTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.authProfileUsageTestApi")] =
     testing;
 }
 
@@ -214,13 +214,13 @@ async function probeWhamForCooldown(
   profileId: string,
 ): Promise<WhamCooldownProbeResult> {
   try {
-    const version = process.env.AUROTRONE_VERSION?.trim();
+    const version = process.env.MAX_VERSION?.trim();
     const defaultHeaders: Record<string, string> = {
       Authorization: `Bearer ${profile.access}`,
       Accept: "application/json",
-      originator: "aurotrone",
+      originator: "max",
       ...(version ? { version } : {}),
-      "User-Agent": `aurotrone/${version || "dev"}`,
+      "User-Agent": `max/${version || "dev"}`,
     };
     if (profile.accountId) {
       defaultHeaders["ChatGPT-Account-Id"] = profile.accountId;
@@ -322,7 +322,7 @@ async function runWhamHalfOpenReprobe(params: {
   store: AuthProfileStore;
   profileId: string;
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   forModel?: string;
   expectedProfile: OAuthCredential;
   startedAt: number;
@@ -403,7 +403,7 @@ export async function maybeReprobeWhamBlockedProfiles(params: {
   store: AuthProfileStore;
   profileIds: string[];
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   forModel?: string;
   now?: number;
 }): Promise<WhamReprobeResult> {
@@ -495,7 +495,7 @@ export async function maybeReprobeWhamBlockedProfiles(params: {
 export async function reconcileAuthProfileQuotaBlocks(params: {
   authProfileStore?: AuthProfileStore;
   provider: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentDir?: string;
   modelId: string;
   sessionAuthProfileId?: string;
@@ -532,7 +532,7 @@ export async function markAuthProfileFailure(params: {
   profileId: string;
   reason: AuthProfileFailureReason;
   rejectedOAuthAccessHash?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   runId?: string;
   modelId?: string;
@@ -660,7 +660,7 @@ export async function markInlineProviderApiKeyFailure(params: {
   store: AuthProfileStore;
   provider: string;
   reason: AuthProfileFailureReason;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir: string;
   runId?: string;
   modelId?: string;

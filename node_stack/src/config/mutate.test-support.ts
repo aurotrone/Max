@@ -3,21 +3,21 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { onTestFinished, vi } from "vitest";
 import { asResolvedSourceConfig, asRuntimeConfig } from "./materialize.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 
 export function createSnapshot(params: {
   hash?: string;
   raw?: string | null;
   path?: string;
   parsed?: unknown;
-  sourceConfig: AurotroneConfig;
-  runtimeConfig?: AurotroneConfig;
+  sourceConfig: MaxConfig;
+  runtimeConfig?: MaxConfig;
 }): ConfigFileSnapshot {
   const runtimeConfig = asRuntimeConfig(params.runtimeConfig ?? params.sourceConfig);
   const sourceConfig = asResolvedSourceConfig(params.sourceConfig);
   const parsed = params.parsed ?? params.sourceConfig;
   return {
-    path: params.path ?? "/tmp/aurotrone.json",
+    path: params.path ?? "/tmp/max.json",
     exists: true,
     raw: params.raw === undefined ? `${JSON.stringify(parsed, null, 2)}\n` : params.raw,
     parsed,
@@ -35,7 +35,7 @@ export function createSnapshot(params: {
 
 export function includeSnapshot(
   configPath: string,
-  sourceConfig: AurotroneConfig,
+  sourceConfig: MaxConfig,
 ): ConfigFileSnapshot {
   return createSnapshot({
     hash: "include-hash",
@@ -46,8 +46,8 @@ export function includeSnapshot(
 }
 
 export async function createPluginIncludeFixture(home: string) {
-  const configPath = path.join(home, ".aurotrone", "aurotrone.json");
-  const pluginsPath = path.join(home, ".aurotrone", "config", "plugins.json5");
+  const configPath = path.join(home, ".max", "max.json");
+  const pluginsPath = path.join(home, ".max", "config", "plugins.json5");
   await fs.mkdir(path.dirname(pluginsPath), { recursive: true });
   await fs.writeFile(
     configPath,

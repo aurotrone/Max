@@ -26,7 +26,7 @@ import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const configuredBun = process.env.AUROTRONE_BUN_PATH?.trim();
+const configuredBun = process.env.MAX_BUN_PATH?.trim();
 const bunCommand = configuredBun || "bun";
 const hasBun =
   Boolean(configuredBun) || spawnSync(bunCommand, ["--version"], { timeout: 10_000 }).status === 0;
@@ -41,18 +41,18 @@ function fixture(failSupport = false) {
   fs.writeFileSync(path.join(runtimeRoot, "asset.txt"), "same resource\n");
   fs.symlinkSync("asset.txt", path.join(runtimeRoot, "asset-link"));
   fs.writeFileSync(
-    path.join(runtimeRoot, "aurotrone.mjs"),
+    path.join(runtimeRoot, "max.mjs"),
     `import { spawnSync } from "node:child_process";
-import { getStandaloneRuntimeBuild, resolveAurotroneCliRespawn } from "./cli-invocation.mjs";
+import { getStandaloneRuntimeBuild, resolveMaxCliRespawn } from "./cli-invocation.mjs";
 import { answer } from "./leaf.mjs";
 if (!process.argv.includes("--debug-child")) {
-  const launch = resolveAurotroneCliRespawn({ args: ["--debug-child"] });
+  const launch = resolveMaxCliRespawn({ args: ["--debug-child"] });
   const child = spawnSync(launch.command, launch.args, { encoding: "utf8", env: launch.env });
   process.stdout.write(child.stdout);
   process.stderr.write(child.stderr);
   process.exit(child.status ?? 1);
 }
-console.log(JSON.stringify({ answer, mode: getStandaloneRuntimeBuild()?.mode ?? null, sqliteLibrary: process.env.AUROTRONE_SQLITE_LIBRARY ?? null }));`,
+console.log(JSON.stringify({ answer, mode: getStandaloneRuntimeBuild()?.mode ?? null, sqliteLibrary: process.env.MAX_SQLITE_LIBRARY ?? null }));`,
   );
   for (const filename of collectPackageRootModules(["cli-invocation.mjs"])) {
     fs.copyFileSync(
@@ -67,7 +67,7 @@ console.log(JSON.stringify({ answer, mode: getStandaloneRuntimeBuild()?.mode ?? 
   fs.mkdirSync(path.join(runtimeRoot, "node_modules"));
   fs.symlinkSync("../extensions/matrix", path.join(runtimeRoot, "node_modules/matrix"));
   const mainEntry = path.join(compileRoot, "main.js");
-  const source = `globalThis.__aurotroneStandaloneBuildInfo = ${JSON.stringify(STANDALONE_BUILD_MARKER)};\n`;
+  const source = `globalThis.__maxStandaloneBuildInfo = ${JSON.stringify(STANDALONE_BUILD_MARKER)};\n`;
   fs.writeFileSync(mainEntry, source);
   fs.writeFileSync(`${mainEntry}.map`, '{"version":3,"sources":["original.ts"]}');
   const compiler = path.join(root, "compiler");
@@ -116,7 +116,7 @@ function compileOptions(
     external: [],
     bunExecutable: input.compiler,
     bun: { version: "1.4.4", revision: "fixture" },
-    aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
+    max: { version: "2026.10.3", commit: "a".repeat(40) },
     plugins: { embedded: ["slack", "codex"], omitted: ["matrix"], omittedDirs: ["matrix"] },
     nativeModules: [],
     sqlite: { path: "lib/test-sqlite.dylib" },
@@ -170,7 +170,7 @@ describe("matched standalone support artifacts", () => {
         aotCompileOptions: parsed.aotCompileOptions,
       });
       const options = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "aurotrone.options.json"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "max.options.json"), "utf8"),
       );
       expect(options).toEqual({
         entrypoints: ["main.js", "worker.js"],
@@ -181,7 +181,7 @@ describe("matched standalone support artifacts", () => {
         packages: "external",
         external: ["external-package"],
         compile: {
-          outfile: path.join(input.outputRoot, "aurotrone"),
+          outfile: path.join(input.outputRoot, "max"),
           aot: true,
           allowCodeFromDisk: true,
           trim: {
@@ -194,12 +194,12 @@ describe("matched standalone support artifacts", () => {
         },
       });
       const support = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "support-artifact/aurotrone"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "support-artifact/max"), "utf8"),
       );
       expect(support.aot).toBe(false);
       const supportOptions = JSON.parse(
         fs.readFileSync(
-          path.join(input.outputRoot, "support-artifact/aurotrone.options.json"),
+          path.join(input.outputRoot, "support-artifact/max.options.json"),
           "utf8",
         ),
       );
@@ -225,7 +225,7 @@ describe("matched standalone support artifacts", () => {
           supportDestination: undefined,
         }),
       );
-      const executable = fs.readFileSync(path.join(input.outputRoot, "aurotrone"));
+      const executable = fs.readFileSync(path.join(input.outputRoot, "max"));
       expect(executable.includes("dev-tool")).toBe(true);
       expect(executable.includes("FROM_CHECKOUT")).toBe(false);
     },
@@ -252,7 +252,7 @@ describe("matched standalone support artifacts", () => {
         }),
       );
       const options = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "aurotrone.options.json"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "max.options.json"), "utf8"),
       );
       expect(options.entrypoints).toEqual(entries.map((entry) => path.basename(entry)));
       expect(options).toMatchObject({
@@ -263,7 +263,7 @@ describe("matched standalone support artifacts", () => {
         packages: "external",
         external: ["external-package"],
         compile: {
-          outfile: path.join(input.outputRoot, "aurotrone"),
+          outfile: path.join(input.outputRoot, "max"),
           autoloadPackageJson: true,
           autoloadDotenv: false,
           autoloadBunfig: false,
@@ -273,7 +273,7 @@ describe("matched standalone support artifacts", () => {
       expect(options.bytecode === true).toBe(mode === "bytecode");
       expect(artifacts.map((artifact) => artifact.mode)).toEqual([mode]);
       const executable = JSON.parse(
-        fs.readFileSync(path.join(input.outputRoot, "aurotrone"), "utf8"),
+        fs.readFileSync(path.join(input.outputRoot, "max"), "utf8"),
       );
       expect(executable.bytecode).toBe(mode === "bytecode");
       expect(executable.source).toContain(`"mode":"${mode}"`);
@@ -357,16 +357,16 @@ import.meta.require = createRequire(import.meta.url);
 const root = ${JSON.stringify(runtimeRoot)};
 const entries = ${standaloneEmbeddedPathsExpression(entries)};
 const required = [];
-globalThis.__aurotroneStandaloneCreateRequire = () => (target) => {
+globalThis.__maxStandaloneCreateRequire = () => (target) => {
   required.push(target);
   return { selected: target };
 };
 ${adapter.bootstrap}
 const filename = path.join(root, ${JSON.stringify(entry)});
 const fallback = (...args) => ({ fallback: args });
-const capture = globalThis.__aurotroneStandaloneCaptureOperationArtifact;
+const capture = globalThis.__maxStandaloneCaptureOperationArtifact;
 const artifact = capture(fallback, path.join(root, "dist"), [filename]);
-const loaded = globalThis.__aurotroneStandaloneLoadPluginModule(filename);
+const loaded = globalThis.__maxStandaloneLoadPluginModule(filename);
 const beforeDispose = [artifact.rootDir, artifact.hasSource(filename), artifact.resolve(filename)];
 artifact.prepareModule(filename);
 artifact.dispose();
@@ -380,7 +380,7 @@ console.log(JSON.stringify({
   disposedError,
   outside: capture(fallback, "/editable", ["/editable/operation-api.js"]),
   extraArguments: capture(fallback, path.join(root, "dist"), [filename], "extra"),
-  unselected: globalThis.__aurotroneStandaloneLoadPluginModule("/editable/index.js"),
+  unselected: globalThis.__maxStandaloneLoadPluginModule("/editable/index.js"),
 }));
 `,
       ],
@@ -416,7 +416,7 @@ console.log(JSON.stringify({
       );
       expect(seen).toHaveLength(1);
       expect(artifacts.map(({ mode }) => mode)).toEqual(["aot"]);
-      const aot = JSON.parse(fs.readFileSync(path.join(input.outputRoot, "aurotrone"), "utf8"));
+      const aot = JSON.parse(fs.readFileSync(path.join(input.outputRoot, "max"), "utf8"));
       expect(aot.mode).toBe("aot");
       expect(aot.build.id).toMatch(/^[0-9a-f]{64}$/);
       expect(aot.build.moduleGraphSha256).toMatch(/^[0-9a-f]{64}$/);
@@ -450,7 +450,7 @@ console.log(JSON.stringify({
       expect(fs.existsSync(path.join(input.root, "aot"))).toBe(false);
       expect(fs.readFileSync(input.mainEntry, "utf8")).toBe(input.source);
       for (const name of [
-        "aurotrone.mjs",
+        "max.mjs",
         "leaf.mjs",
         "leaf.mjs.map",
         "cli-invocation.mjs",
@@ -466,12 +466,12 @@ console.log(JSON.stringify({
         runtimeRoot: input.runtimeRoot,
         manifestInputs: {
           bun: { version: "1.4.4" },
-          aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
+          max: { version: "2026.10.3", commit: "a".repeat(40) },
           plugins: { embedded: ["slack", "codex"], omitted: ["matrix"] },
           pluginContract: {
             schemaVersion: 1,
             sdk: {
-              "aurotrone/plugin-sdk/core": {
+              "max/plugin-sdk/core": {
                 source: "dist/plugin-sdk/core.js",
                 entry: "/$bunfs/root/core.js",
               },
@@ -503,7 +503,7 @@ console.log(JSON.stringify({
           contract: {
             schemaVersion: 1,
             sdk: {
-              "aurotrone/plugin-sdk/core": {
+              "max/plugin-sdk/core": {
                 source: "dist/plugin-sdk/core.js",
                 entry: "/$bunfs/root/core.js",
               },
@@ -515,7 +515,7 @@ console.log(JSON.stringify({
       expect(support).toMatchObject({
         mode: "jit",
         build: { id: aot.build.id, flavor: "support", debugEntry: "debug/entry.mjs" },
-        aurotrone: aot.aurotrone,
+        max: aot.max,
         plugins: aot.plugins,
         debug: {
           entry: { path: "debug/entry.mjs" },
@@ -526,11 +526,11 @@ console.log(JSON.stringify({
       expect(support.build.moduleGraphSha256).toBe(aot.build.moduleGraphSha256);
       expect(support.build.pluginSetSha256).toBe(aot.build.pluginSetSha256);
       expect(support.runtime.sha256).toBe(aot.runtime.sha256);
-      expect(JSON.parse(fs.readFileSync(path.join(input.root, "aot/aurotrone"), "utf8")).aot).toBe(
+      expect(JSON.parse(fs.readFileSync(path.join(input.root, "aot/max"), "utf8")).aot).toBe(
         true,
       );
       const supportOutput = JSON.parse(
-        fs.readFileSync(path.join(input.root, "support/aurotrone"), "utf8"),
+        fs.readFileSync(path.join(input.root, "support/max"), "utf8"),
       );
       expect(supportOutput.aot).toBe(false);
       expect(supportOutput.source).toContain('"flavor":"support"');
@@ -548,7 +548,7 @@ console.log(JSON.stringify({
       const debug = spawnSync(
         path.join(input.root, "support/debug/bin/bun"),
         [path.join(input.root, "support/debug/entry.mjs"), "--debug-child"],
-        { encoding: "utf8", env: { ...process.env, AUROTRONE_SQLITE_LIBRARY: "" } },
+        { encoding: "utf8", env: { ...process.env, MAX_SQLITE_LIBRARY: "" } },
       );
       expect(debug.status, debug.stderr).toBe(0);
       const bundledSqlite = path.join(input.root, "support/debug/runtime/lib/test-sqlite.dylib");
@@ -558,7 +558,7 @@ console.log(JSON.stringify({
       const respawned = spawnSync(
         path.join(input.root, "support/debug/bin/bun"),
         [path.join(input.root, "support/debug/entry.mjs")],
-        { encoding: "utf8", env: { ...process.env, AUROTRONE_SQLITE_LIBRARY: "" } },
+        { encoding: "utf8", env: { ...process.env, MAX_SQLITE_LIBRARY: "" } },
       );
       expect(respawned.status, respawned.stderr).toBe(0);
       expect
@@ -569,7 +569,7 @@ console.log(JSON.stringify({
         [path.join(input.root, "support/debug/entry.mjs")],
         {
           encoding: "utf8",
-          env: { ...process.env, AUROTRONE_SQLITE_LIBRARY: "synthetic-override" },
+          env: { ...process.env, MAX_SQLITE_LIBRARY: "synthetic-override" },
         },
       );
       expect(overridden.status, overridden.stderr).toBe(0);
@@ -629,8 +629,8 @@ console.log(JSON.stringify({
       ]);
       expect(a[0].build.id).toMatch(/^[a-f0-9]{64}$/);
       expect(b[0].build).toEqual(a[0].build);
-      expect(fs.readFileSync(path.join(second.outputRoot, "aurotrone"))).toEqual(
-        fs.readFileSync(path.join(first.outputRoot, "aurotrone")),
+      expect(fs.readFileSync(path.join(second.outputRoot, "max"))).toEqual(
+        fs.readFileSync(path.join(first.outputRoot, "max")),
       );
       for (const plan of plans) {
         pruneStandaloneRuntime(plan);

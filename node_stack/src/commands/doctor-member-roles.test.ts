@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -17,12 +17,12 @@ import {
   readStoredAuro,
   writeStoredAuro,
   type StoredAuro,
-} from "../gateway/aurotrone-id/auro-store.js";
+} from "../gateway/max-id/auro-store.js";
 import { stateTest } from "../plugin-state/plugin-state-fixtures.test-support.js";
 import { createCorePluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { ensureAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { ensureMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 
 const { spawnCommand } = vi.hoisted(() => ({ spawnCommand: vi.fn() }));
@@ -62,8 +62,8 @@ const definitions = {
   viewer,
   guest: { ...viewer, sandbox: "required" as const },
 };
-const cfg = (enabled = true): AurotroneConfig => ({
-  gateway: { aurotroneId: { enabled }, roles: { definitions } },
+const cfg = (enabled = true): MaxConfig => ({
+  gateway: { maxId: { enabled }, roles: { definitions } },
 });
 
 function contribution() {
@@ -110,7 +110,7 @@ function auro(members: Record<string, string>): StoredAuro {
     },
   };
 }
-async function detect(config: AurotroneConfig) {
+async function detect(config: MaxConfig) {
   return contribution()
     .healthChecks.find(({ id }) => id === "core/doctor/member-roles")!
     .detect({
@@ -126,7 +126,7 @@ it("reads every undefined member role from the local auro with the Gateway stopp
   state.applyEnv();
   await writeStoredAuro(auro({ alice: "researcher", carol: "viewer" }));
   await auroStore().register("members:1", auro({ bob: "retired" }).authority!.members);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const findings = await detect(cfg());
   expect(findings.map(({ message }) => message)).toEqual([
     expect.stringMatching(/alice.*researcher.*cannot connect/),
@@ -149,7 +149,7 @@ it("does not warn for a fresh enabled install or an unlinked auro", async ({ sta
 
 const auroStore = () =>
   createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:aurotrone-id",
+    ownerId: "core:max-id",
     namespace: "auro",
     retention: "retained",
   });
@@ -167,7 +167,7 @@ it("reports incomplete local membership instead of passing silently", async ({ s
   expect(await detect(cfg())).toEqual([
     expect.objectContaining({
       requirement: "membership-unreadable",
-      message: "Doctor could not read Aurotrone ID membership from the local auro record.",
+      message: "Doctor could not read Max ID membership from the local auro record.",
       fixHint: expect.stringContaining("Access"),
     }),
   ]);
@@ -200,12 +200,12 @@ for (const key of ["members", "members:1"]) {
       await writeStoredAuro(auro({ alice: "undefined-role" }));
       await auroStore().register(key, value);
       await expect(readDoctorMemberRoles(cfg())).rejects.toThrow(
-        "Aurotrone ID auro storage has an invalid member collection",
+        "Max ID auro storage has an invalid member collection",
       );
       expect(await detect(cfg())).toEqual([
         expect.objectContaining({
           requirement: "membership-unreadable",
-          message: "Doctor could not read Aurotrone ID membership from the local auro record.",
+          message: "Doctor could not read Max ID membership from the local auro record.",
         }),
       ]);
     }
@@ -215,13 +215,13 @@ for (const key of ["members", "members:1"]) {
 it("never includes corrupt record secrets in membership diagnostics", async ({ state }) => {
   state.applyEnv();
   await writeStoredAuro(auro({ alice: "viewer" }));
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const secret = "abcdef0123456789".repeat(4);
-  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
+  const db = new DatabaseSync(resolveMaxStateSqlitePath());
   try {
     db.prepare(
       "UPDATE plugin_state_entries SET value_json = ? WHERE plugin_id = ? AND namespace = ? AND entry_key = ?",
-    ).run(`{"invite":{"proof_key":${secret}"}}`, "core:aurotrone-id", "@retained.auro", "invites");
+    ).run(`{"invite":{"proof_key":${secret}"}}`, "core:max-id", "@retained.auro", "invites");
   } finally {
     db.close();
   }
@@ -232,13 +232,13 @@ it("never includes corrupt record secrets in membership diagnostics", async ({ s
     expect(diagnostic).not.toContain(secret.slice(i, i + 8));
   }
   expect(findings[0]?.message).toBe(
-    "Doctor could not read Aurotrone ID membership from the local auro record.",
+    "Doctor could not read Max ID membership from the local auro record.",
   );
 });
 
 it("does not mistake an unreadable existing store for an unlinked install", async ({ state }) => {
   state.applyEnv();
-  const databasePath = resolveAurotroneStateSqlitePath();
+  const databasePath = resolveMaxStateSqlitePath();
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   await fs.writeFile(databasePath, "not a SQLite database");
   const config = cfg();
@@ -249,15 +249,15 @@ it("does not mistake an unreadable existing store for an unlinked install", asyn
 });
 
 for (const enabled of [false, true]) {
-  it(`preserves no-roles Doctor output even with Aurotrone ID enabled=${enabled}`, async ({
+  it(`preserves no-roles Doctor output even with Max ID enabled=${enabled}`, async ({
     state,
   }) => {
     state.applyEnv();
-    expect(await detect({ gateway: { aurotroneId: { enabled } } })).toEqual([]);
+    expect(await detect({ gateway: { maxId: { enabled } } })).toEqual([]);
     expect(spawnCommand).not.toHaveBeenCalled();
   });
 }
-it("preserves default-set, Aurotrone-ID-off output even for a required sandbox", async ({
+it("preserves default-set, Max-ID-off output even for a required sandbox", async ({
   state,
 }) => {
   state.applyEnv();
@@ -312,8 +312,8 @@ it("warns when a required-sandbox member's image is missing", async ({ state }) 
   expect(await detect(cfg())).toEqual([
     expect.objectContaining({
       requirement: "sandbox-image-missing",
-      message: expect.stringMatching(/alice.*aurotrone-sandbox:trixie-slim is missing/),
-      fixHint: expect.stringContaining("aurotrone doctor --fix"),
+      message: expect.stringMatching(/alice.*max-sandbox:trixie-slim is missing/),
+      fixHint: expect.stringContaining("max doctor --fix"),
       target: "guest",
     }),
   ]);
@@ -337,10 +337,10 @@ it("warns for inactive non-member assignments but not catalog-enforced members",
   state,
 }) => {
   state.applyEnv();
-  const profile = ensureAurotroneIdUserProfile({ accountId: "alice" }, {});
+  const profile = ensureMaxIdUserProfile({ accountId: "alice" }, {});
   setUserProfileRole(profile.id, "viewer");
   await writeStoredAuro(auro({ alice: "viewer" }));
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(await detect(cfg(false))).toEqual([
     expect.objectContaining({
       requirement: "assignments-inactive",
@@ -402,7 +402,7 @@ for (const accepted of [false, true]) {
     }
     await expect(decideDoctorContributionPending(check, ctx)).resolves.toBe("none");
     expect(await runWriteConfigHealth(ctx, { runPostWriteRepairs: false })).toBe(true);
-    const saved = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
+    const saved = JSON.parse(await fs.readFile(state.configPath, "utf8")) as MaxConfig;
     expect(saved.gateway?.roles).toEqual({
       definitions: {
         operator: viewer,

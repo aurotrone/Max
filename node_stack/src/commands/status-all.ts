@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { getTerminalTableWidth } from "../../packages/terminal-core/src/table.js";
 import { isRich, theme } from "../../packages/terminal-core/src/theme.js";
@@ -386,7 +386,7 @@ export async function statusAllCommand(
         "",
       );
     }
-    lines.push(heading("Aurotrone status --all"));
+    lines.push(heading("Max status --all"));
     const report = { lines, heading, width: tableWidth };
     const channelColumns = statusChannelsTableColumns.map((column) =>
       column.key === "Detail" ? Object.assign({}, column, { minWidth: 28 }) : column,
@@ -523,7 +523,7 @@ export async function statusAllCommand(
         const gatewayPidCount = countGatewayListenerPids(diagnosis.portUsage);
         if (gatewayPidCount > 1) {
           emitDetail(
-            `${gatewayPidCount} Aurotrone gateway processes appear to be listening on port ${diagnosis.port}; stop stale gateway processes before trusting channel health.`,
+            `${gatewayPidCount} Max gateway processes appear to be listening on port ${diagnosis.port}; stop stale gateway processes before trusting channel health.`,
           );
         }
         for (const line of formatPortDiagnostics(diagnosis.portUsage)) {
@@ -534,7 +534,7 @@ export async function statusAllCommand(
           "Detected dual-stack loopback listeners (127.0.0.1 + ::1) for one gateway process.",
         );
       } else if (expectedGatewayListeners) {
-        emitDetail("Detected Aurotrone Gateway listener on the configured port.");
+        emitDetail("Detected Max Gateway listener on the configured port.");
       }
     }
 
@@ -594,7 +594,7 @@ export async function statusAllCommand(
         emitUnavailableDiagnostics({
           label: "Telemetry exporters",
           detail: `Exporter diagnostics failed: ${diagnosis.exporterDiagnostics.error}`,
-          retry: "aurotrone gateway stability --type telemetry.exporter",
+          retry: "max gateway stability --type telemetry.exporter",
         });
       }
     }
@@ -607,7 +607,7 @@ export async function statusAllCommand(
           detail: diagnostic.ok
             ? "Delivery diagnostics returned an invalid response."
             : `Delivery diagnostics failed: ${diagnostic.error}`,
-          retry: "aurotrone gateway stability",
+          retry: "max gateway stability",
         });
       } else {
         const deliveryDiagnostics = diagnostic.value;
@@ -719,8 +719,8 @@ export async function statusAllCommand(
 
     lines.push("");
     lines.push(muted("Pasteable debug report. Auth tokens redacted."));
-    lines.push("Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting");
-    lines.push("Support: https://community.aurotrone.ai/");
+    lines.push("Troubleshooting: https://docs.max.ai/help/troubleshooting");
+    lines.push("Support: https://community.max.ai/");
     lines.push("");
 
     if (usage) {

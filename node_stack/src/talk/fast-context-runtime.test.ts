@@ -218,7 +218,7 @@ describe("resolveRealtimeVoiceFastContextConsult", () => {
           liveness: undefined,
           labels: {
             audienceLabel: "caller",
-            contextName: "Aurotrone memory or session context",
+            contextName: "Max memory or session context",
           },
         },
       );
@@ -226,7 +226,7 @@ describe("resolveRealtimeVoiceFastContextConsult", () => {
     await expect(releasedVoiceCallConsult(true)).resolves.toEqual({ handled: false });
     await expect(releasedVoiceCallConsult(false)).resolves.toEqual({
       handled: true,
-      result: { text: expect.stringContaining("No relevant Aurotrone memory or session context") },
+      result: { text: expect.stringContaining("No relevant Max memory or session context") },
     });
     expect(mocks.getActiveMemoryProviderCore).not.toHaveBeenCalled();
   });

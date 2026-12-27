@@ -1,15 +1,15 @@
 import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createIcaclsResetCommand, formatIcaclsResetCommand } from "@aurotrone/fs-safe/advanced";
-import { inspectPathPermissions, modeBits } from "@aurotrone/fs-safe/permissions";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { createIcaclsResetCommand, formatIcaclsResetCommand } from "@max/fs-safe/advanced";
+import { inspectPathPermissions, modeBits } from "@max/fs-safe/permissions";
+import { walkDirectory } from "@max/fs-safe/walk";
 import { resolveAuthProfileDatabaseFilePaths } from "../agents/auth-profiles/sqlite.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { createConfigIO, replaceConfigFile } from "../config/config.js";
 import { collectIncludePathsRecursive } from "../config/includes-scan.js";
 import { resolveConfigPath, resolveOAuthDir, resolveStateDir } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { runExec } from "../process/exec.js";
 import { listAgentStorePaths } from "./agent-store-paths.js";
@@ -225,7 +225,7 @@ async function applyPermissionFix(
 }
 
 async function applySecurityFixConfigMutations(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   channelPlugins?: ChannelPlugin[];
@@ -276,7 +276,7 @@ async function collectSecurityPermissionTargets(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   includePaths?: readonly string[];
 }): Promise<SecurityPermissionTarget[]> {
   const targets: SecurityPermissionTarget[] = [

@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRouter } from "@aurotrone/uirouter";
+import { expectDefined } from "@max/normalization-core";
+import { createRouter } from "@max/uirouter";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -158,19 +158,19 @@ it.each([false, true])(
     };
     try {
       view = mountSolid(
-        () => Object.assign(document.createElement("aurotrone-chat-page"), { data: route }),
+        () => Object.assign(document.createElement("max-chat-page"), { data: route }),
         {
           container,
           wrapper: provider.wrapper,
         },
       );
       const page = expectDefined(
-        view.container.querySelector("aurotrone-chat-page"),
+        view.container.querySelector("max-chat-page"),
         "mounted page",
       );
       await settleChatPage(page);
       const paneElement = expectDefined(
-        page.querySelector<ChatPaneElement>("aurotrone-chat-pane"),
+        page.querySelector<ChatPaneElement>("max-chat-pane"),
         "rendered pane",
       );
       pane = connected.mock.contexts.find(
@@ -191,7 +191,7 @@ it.each([false, true])(
       if (changeAgent) {
         context.agentSelection.set("research");
       }
-      expect(page.querySelector("aurotrone-chat-pane")).toBe(paneElement);
+      expect(page.querySelector("max-chat-pane")).toBe(paneElement);
       expect(pageState()).toBe(state);
       expect(state.assistantAgentId).toBe(changeAgent ? "research" : "main");
       const sessionBefore = state.currentSessionId;

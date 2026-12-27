@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { FeishuConfigSchema } from "./config-schema.js";
 import {
@@ -15,8 +15,8 @@ beforeEach(() => {
   setFeishuRuntime(createPluginRuntimeMock());
 });
 
-function createCfg(feishu: Record<string, unknown>): AurotroneConfig {
-  return { channels: { feishu } } as AurotroneConfig;
+function createCfg(feishu: Record<string, unknown>): MaxConfig {
+  return { channels: { feishu } } as MaxConfig;
 }
 
 describe("Feishu policy", () => {

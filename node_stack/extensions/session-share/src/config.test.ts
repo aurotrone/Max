@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { expect, it } from "vitest";
 import { sessionShareGatewaySourceEnabled } from "./config.js";
 
 it("requires explicit source publication opt-in independently of host request admission", () => {
   const share: { gateway?: boolean } = {};
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       entries: { "session-share": { enabled: true, config: { share } } },
     },

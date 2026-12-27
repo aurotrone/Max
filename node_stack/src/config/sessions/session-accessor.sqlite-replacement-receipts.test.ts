@@ -10,12 +10,12 @@ import {
   type SessionRowChange,
 } from "../../sessions/session-row-changes.js";
 import { emitSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   retainPreparedSessionEntryPredicate,
@@ -52,7 +52,7 @@ const { getReplacementPublicationDelivery } =
 const delivery = getReplacementPublicationDelivery();
 
 function setup(name: string) {
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
+  const database = openMaxAgentDatabase({ agentId: "main" });
   const scope = { agentId: "main", storePath: database.path, sessionKey: `agent:main:${name}` };
   const replace = (patch: Partial<SessionEntry>) =>
     applySessionEntryExactReplacements({
@@ -67,10 +67,10 @@ function setup(name: string) {
 }
 
 it("sheds aggregate optional snapshots while committing every required receipt row", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const keys = ["agent:main:large-first", "agent:main:large-second"];
-    const result = runAurotroneAgentWriteTransaction(
+    const result = runMaxAgentWriteTransaction(
       (current) => {
         const entries = new Map<string, SessionEntry>();
         const captured = captureSessionRowChanges(current.db, () => {
@@ -107,7 +107,7 @@ it("sheds aggregate optional snapshots while committing every required receipt r
     expect(result.replacement.source?.writeToken).toBeUndefined();
     expect([...result.replacement.current.keys()]).toEqual(keys);
     expect(result.metadata).toHaveLength(keys.length);
-    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+    const identity = readMaxAgentDatabaseIdentity(database).identity;
     if (typeof identity !== "string") {
       throw new Error("Expected durable snapshot fixture");
     }
@@ -150,7 +150,7 @@ it("sheds aggregate optional snapshots while committing every required receipt r
 });
 
 it("preserves retained snapshot authority through title writes and revokes library changes", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { database, scope, replace } = setup("snapshot-authority");
     const entry: SessionEntry = {
       sessionId: "snapshot-authority",
@@ -158,7 +158,7 @@ it("preserves retained snapshot authority through title writes and revokes libra
       skillsSnapshot: createRetainedSkillsSnapshotFixture(),
     };
     replaceSessionEntrySync(scope, entry);
-    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+    const identity = readMaxAgentDatabaseIdentity(database).identity;
     if (typeof identity !== "string") {
       throw new Error("Expected durable snapshot fixture");
     }
@@ -217,14 +217,14 @@ it("preserves retained snapshot authority through title writes and revokes libra
 it.each(["autocommit", "transaction"] as const)(
   "seals native metadata before observers for %s",
   async (mode) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:native-metadata-seal";
       await upsertSessionEntryCore(
         { agentId: "main", sessionKey, env },
         { sessionId: "native-metadata-seal", updatedAt: 1, verboseLevel: "off" },
       );
-      const database = openAurotroneAgentDatabase({ agentId: "main", env });
+      const database = openMaxAgentDatabase({ agentId: "main", env });
       let published: ReturnType<typeof readPreparedSessionEntryChange>;
       const stop = sessionChanges.subscribeFacts((change) => {
         if ("sessionKey" in change && change.sessionKey === sessionKey) {
@@ -242,7 +242,7 @@ it.each(["autocommit", "transaction"] as const)(
         if (mode === "autocommit") {
           write();
         } else {
-          runAurotroneAgentWriteTransaction(write, { agentId: "main", path: database.path });
+          runMaxAgentWriteTransaction(write, { agentId: "main", path: database.path });
         }
         expect(published?.entry?.verboseLevel).toBe("full");
         expect(published?.source.writeToken).toBeTypeOf("string");
@@ -257,11 +257,11 @@ it.each(["autocommit", "transaction"] as const)(
 );
 
 it("withholds metadata certification after a later write in its native transaction", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const sessionKey = "agent:main:metadata-receipt";
     for (const rawWrite of [false, true]) {
-      const receipts = runAurotroneAgentWriteTransaction(
+      const receipts = runMaxAgentWriteTransaction(
         (current) => {
           const captured = captureSessionRowChanges(current.db, () =>
             writeSessionEntry(current, sessionKey, {
@@ -304,7 +304,7 @@ it("withholds metadata certification after a later write in its native transacti
 it.each([false, true])(
   "seals full replacement facts without retaining prompts in display rows (later raw write=%s)",
   async (rawWrite) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { database, scope, replace } = setup("full-receipt");
       const snapshots = {
         sessionDiffBaseline: {
@@ -356,11 +356,11 @@ it.each([false, true])(
 it.each(["native", "worker"] as const)(
   "publishes %s category changes to retained authority before observers",
   async (writer) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { database, scope } = setup("category-authority");
       const entry = { sessionId: "category-authority", updatedAt: 1, category: "before" };
       replaceSessionEntrySync(scope, entry);
-      const source = readAurotroneAgentDatabaseIdentity(database);
+      const source = readMaxAgentDatabaseIdentity(database);
       if (typeof source.identity !== "string") {
         throw new Error("Expected durable category fixture");
       }
@@ -402,11 +402,11 @@ it.each(["native", "worker"] as const)(
 );
 
 it("keeps unrelated predicates current through participant publication", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { database, scope } = setup("participant-authority");
     const entry = { sessionId: "participant-authority", updatedAt: 1, sandboxMode: "off" } as const;
     replaceSessionEntrySync(scope, entry);
-    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+    const identity = readMaxAgentDatabaseIdentity(database).identity;
     if (typeof identity !== "string") {
       throw new Error("Expected durable participant fixture");
     }
@@ -474,7 +474,7 @@ it.each([
 ] as const)(
   "keeps newer $successor facts when an older replacement settles (authority changed=$authorityChanged, acquiring=$acquiring)",
   async ({ successor, authorityChanged, acquiring }) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { database, scope, replace } = setup("late-replacement");
       replaceSessionEntrySync(scope, {
         sessionId: "late-replacement",
@@ -483,7 +483,7 @@ it.each([
         sandboxMode: "off",
       });
       addSessionMember(scope, { identityId: "member", addedBy: "owner", addedAt: 1 });
-      const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+      const identity = readMaxAgentDatabaseIdentity(database).identity;
       if (typeof identity !== "string") {
         throw new Error("Expected durable publication fixture");
       }
@@ -547,10 +547,10 @@ it.each([
 );
 
 it("fences every retained reader after a native installer fails, including older pending receipts", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { database, scope } = setup("failed-native");
     replaceSessionEntrySync(scope, { sessionId: "before", updatedAt: 1 });
-    const source = readAurotroneAgentDatabaseIdentity(database);
+    const source = readMaxAgentDatabaseIdentity(database);
     if (typeof source.identity !== "string") {
       throw new Error("Expected durable native publication fixture");
     }
@@ -602,7 +602,7 @@ it("fences every retained reader after a native installer fails, including older
 });
 
 it("preserves a replacement receipt across another session's transcript notification", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const { scope: target, replace } = setup("late-watermark");
     const scope = { ...target, sessionId: "late-watermark" };
     replaceSessionEntrySync(scope, {
@@ -653,7 +653,7 @@ it("preserves a replacement receipt across another session's transcript notifica
 it.each(["before preparation", "before settlement", "during facts delivery"] as const)(
   "publishes revocation before observers with a member write %s",
   async (boundary) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { database, scope, replace } = setup("compact-receipt");
       replaceSessionEntrySync(scope, {
         sessionId: "compact-receipt",
@@ -671,7 +671,7 @@ it.each(["before preparation", "before settlement", "during facts delivery"] as 
         promptedAt: 1,
       });
       addSessionMember(scope, { identityId: "revoked", addedBy: "owner", addedAt: 1 });
-      const source = readAurotroneAgentDatabaseIdentity(database);
+      const source = readMaxAgentDatabaseIdentity(database);
       if (typeof source.identity !== "string") {
         throw new Error("Expected durable predicate fixture");
       }
@@ -774,9 +774,9 @@ it.each(["before preparation", "before settlement", "during facts delivery"] as 
 );
 
 it("keeps a removal receipt bound to its physical store when a listener rebinds the locator", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
-    const rebound = openAurotroneAgentDatabase({
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const database = openMaxAgentDatabase({ agentId: "main" });
+    const rebound = openMaxAgentDatabase({
       agentId: "main",
       path: state.statePath("rebound.sqlite"),
     });
@@ -797,10 +797,10 @@ it("keeps a removal receipt bound to its physical store when a listener rebinds 
     const reboundTarget = {
       agentId: "main",
       storePath: rebound.path,
-      ...readAurotroneAgentDatabaseIdentity(rebound),
+      ...readMaxAgentDatabaseIdentity(rebound),
     };
     projection.updateTargets([
-      { agentId: "main", storePath: database.path, ...readAurotroneAgentDatabaseIdentity(database) },
+      { agentId: "main", storePath: database.path, ...readMaxAgentDatabaseIdentity(database) },
       reboundTarget,
     ]);
     let reboundDuringFacts = false;
@@ -852,14 +852,14 @@ it("keeps a removal receipt bound to its physical store when a listener rebinds 
 it.each(["facts", "projection"] as const)(
   "preserves a native commit and fences a failed %s installation before notification",
   async (phase) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const { database, scope } = setup("failed-install");
       replaceSessionEntrySync(scope, {
         sessionId: "failed-install",
         updatedAt: 1,
         category: "before",
       });
-      const source = readAurotroneAgentDatabaseIdentity(database);
+      const source = readMaxAgentDatabaseIdentity(database);
       const projection = createSessionMembershipProjection();
       projection.updateTargets([{ ...scope, ...source }]);
       const stopFacts = sessionChanges.subscribeFacts((change) => projection.invalidate(change));

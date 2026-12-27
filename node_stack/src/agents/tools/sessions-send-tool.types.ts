@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import type { ExecPolicyOverrides } from "../exec-defaults.js";
 import type { PreparedSessionPermissionPolicy } from "../tool-fs-policy.types.js";
@@ -40,7 +40,7 @@ export type SessionsSendToolOptions = {
   requesterOrigin?: DeliveryContext;
   currentConversationOrigin?: import("../../gateway/mcp-grant-store.js").McpCurrentConversationOrigin;
   sandboxed?: boolean;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   callGateway?: AgentToolGatewayRequestCaller;
   expectedTargetSessionId?: string;
   expectedTargetStorePath?: string;

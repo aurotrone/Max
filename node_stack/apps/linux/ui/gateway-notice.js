@@ -1,6 +1,6 @@
 (() => {
-  if (window !== window.top || window.__AUROTRONE_GATEWAY_NOTICE_INSTALLED__) return;
-  window.__AUROTRONE_GATEWAY_NOTICE_INSTALLED__ = true;
+  if (window !== window.top || window.__MAX_GATEWAY_NOTICE_INSTALLED__) return;
+  window.__MAX_GATEWAY_NOTICE_INSTALLED__ = true;
 
   let message;
   let notice;
@@ -30,12 +30,12 @@
     if (text.textContent !== message) text.textContent = message;
     notice.hidden = false;
   };
-  window.addEventListener("aurotrone:gateway-notice", (event) => {
+  window.addEventListener("max:gateway-notice", (event) => {
     const next = event.detail?.message;
     if (typeof next !== "string" || !next.trim()) return;
     message = next;
     render();
   });
-  window.addEventListener("aurotrone:gateway-notice-clear", clear);
+  window.addEventListener("max:gateway-notice-clear", clear);
   document.addEventListener("DOMContentLoaded", render, { once: true });
 })();

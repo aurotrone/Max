@@ -57,7 +57,7 @@ describe("OpenAI provider usage", () => {
       "prefers an explicit admin key over OAuth",
       "sk-admin-explicit",
       { token: "oauth-token" },
-      { token: 'aurotrone:openai-admin:v1:{"token":"sk-admin-explicit"}' },
+      { token: 'max:openai-admin:v1:{"token":"sk-admin-explicit"}' },
     ],
     ["does not repurpose inference credentials", undefined, null, { handled: true }],
   ] as const)("%s", async (_name, adminKey, oauth, expected) => {

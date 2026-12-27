@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { truncateCodePoints } from "@aurotrone/normalization-core/code-points";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { truncateCodePoints } from "@max/normalization-core/code-points";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import type { Result } from "@max/normalization-core/result";
 import { Type } from "typebox";
 import { ToolArgumentValidationError } from "../../packages/agent-core/src/errors.js";
 import type {
@@ -133,7 +133,7 @@ function widgetPresentationFailureText(
   }
   const nextStep =
     error.code === "no_eligible_node"
-      ? "Pair a canvas-capable device or open the Aurotrone app, then retry."
+      ? "Pair a canvas-capable device or open the Max app, then retry."
       : "Retry the requested presentation destination when it is available.";
   return `${message} The widget is available inline here. ${nextStep}`;
 }
@@ -229,7 +229,7 @@ export function createShowWidgetTool(options: ShowWidgetToolOptions = {}): AnyAg
   });
   const description = channelGuidance
     ? `Visual helps? Make widget. Do not wait for ask. ${usageGuidance} ${channelGuidance} \`title\` is host metadata; start directly with content.`
-    : `Visual helps? Make widget. Do not wait for ask. ${usageGuidance} Update pinned HTML by name. Use for code architecture, execution traces, performance comparisons, interactive explanations, UI mockups, and dashboards. Text clearer? Skip. Load the visualize skill when available for composition and dashboard authoring. The source kind defaults to html. Send markup directly in widget_code. Scripts, stylesheets, and fonts may load from ${WIDGET_CDN_ORIGINS.join(", ")}; pin library versions. Use direct HTTPS URLs for audio/video, or data/blob URLs for embedded/generated clips. Default videos to controls playsinline preload="auto" so a first frame can appear before playback; do not autoplay. Images and video posters must be data URLs; media playback does not grant fetch access. Inline widgets cannot fetch APIs. Pinned data access needs declared and granted capabilities.netOrigins, capabilities.tools, or capabilities.queries; inline previews never inherit those grants. Keep filters and controls local; user-clicked aurotrone.prompt.send(text) requests an agent follow-up in the Control UI. Data, action, state, and cron host APIs are dashboard-only. aurotrone.host.controlUiBaseUrl is the Control UI origin plus base path after dashboard initialization, otherwise null; read it at click time. Dashboard HTML links support HTTP(S) destinations only; open them with target="_blank" and rel="noopener noreferrer". Put local workspace file links in chat Markdown, not widget HTML; file:// links cannot open the Files panel. \`title\` is host metadata. Start directly with content; do not repeat the title or recreate dashboard chrome. Use host theme variables such as --text, --muted, --card, --border, --accent, --font-body, and --font-mono. Inline script syntax errors return line and column; fix and retry. Check library loading and rendered interactions; hosting success alone is not visual proof.${reportGuidance}${presenterPrompt}`;
+    : `Visual helps? Make widget. Do not wait for ask. ${usageGuidance} Update pinned HTML by name. Use for code architecture, execution traces, performance comparisons, interactive explanations, UI mockups, and dashboards. Text clearer? Skip. Load the visualize skill when available for composition and dashboard authoring. The source kind defaults to html. Send markup directly in widget_code. Scripts, stylesheets, and fonts may load from ${WIDGET_CDN_ORIGINS.join(", ")}; pin library versions. Use direct HTTPS URLs for audio/video, or data/blob URLs for embedded/generated clips. Default videos to controls playsinline preload="auto" so a first frame can appear before playback; do not autoplay. Images and video posters must be data URLs; media playback does not grant fetch access. Inline widgets cannot fetch APIs. Pinned data access needs declared and granted capabilities.netOrigins, capabilities.tools, or capabilities.queries; inline previews never inherit those grants. Keep filters and controls local; user-clicked max.prompt.send(text) requests an agent follow-up in the Control UI. Data, action, state, and cron host APIs are dashboard-only. max.host.controlUiBaseUrl is the Control UI origin plus base path after dashboard initialization, otherwise null; read it at click time. Dashboard HTML links support HTTP(S) destinations only; open them with target="_blank" and rel="noopener noreferrer". Put local workspace file links in chat Markdown, not widget HTML; file:// links cannot open the Files panel. \`title\` is host metadata. Start directly with content; do not repeat the title or recreate dashboard chrome. Use host theme variables such as --text, --muted, --card, --border, --accent, --font-body, and --font-mono. Inline script syntax errors return line and column; fix and retry. Check library loading and rendered interactions; hosting success alone is not visual proof.${reportGuidance}${presenterPrompt}`;
   return {
     label: "Show Widget",
     name: "show_widget",

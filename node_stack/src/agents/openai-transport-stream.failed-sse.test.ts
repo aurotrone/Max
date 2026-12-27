@@ -1,7 +1,7 @@
 import {
   createAzureOpenAIResponsesTransportStreamFn,
   createOpenAIResponsesTransportStreamFn,
-} from "@aurotrone/ai/transports";
+} from "@max/ai/transports";
 import { describe, expect, it } from "vitest";
 import { collect } from "../../test/helpers/async-iterable.js";
 import {

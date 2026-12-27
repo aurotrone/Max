@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { isTruthyEnvValue } from "aurotrone/plugin-sdk/runtime-env";
-import { asBoolean as readBoolean, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import { isTruthyEnvValue } from "max/plugin-sdk/runtime-env";
+import { asBoolean as readBoolean, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export type CanvasHostConfig = {
   enabled?: boolean;
@@ -20,7 +20,7 @@ export function parseCanvasPluginConfig(value: unknown): CanvasPluginConfig {
 }
 
 export function resolveCanvasHostConfig(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   pluginConfig?: Record<string, unknown>;
 }): CanvasHostConfig {
   const pluginConfig =
@@ -29,8 +29,8 @@ export function resolveCanvasHostConfig(params: {
   return parsedPluginConfig.host ?? {};
 }
 
-export function isCanvasHostEnabled(config?: AurotroneConfig): boolean {
-  if (isTruthyEnvValue(process.env.AUROTRONE_SKIP_CANVAS_HOST)) {
+export function isCanvasHostEnabled(config?: MaxConfig): boolean {
+  if (isTruthyEnvValue(process.env.MAX_SKIP_CANVAS_HOST)) {
     return false;
   }
   return resolveCanvasHostConfig({ config }).enabled !== false;

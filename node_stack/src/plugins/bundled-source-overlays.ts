@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { buildLegacyBundledRootPath } from "./bundled-load-path-aliases.js";
 import {
   pluginCacheExistsSync,
@@ -49,7 +49,7 @@ function isFilesystemMountPoint(targetPath: string): boolean {
 }
 
 function sourceOverlaysDisabled(env: NodeJS.ProcessEnv): boolean {
-  const raw = normalizeOptionalLowercaseString(env.AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS);
+  const raw = normalizeOptionalLowercaseString(env.MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS);
   return raw === "1" || raw === "true";
 }
 

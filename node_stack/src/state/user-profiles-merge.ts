@@ -15,7 +15,7 @@ import { prepareUserProfileGitHubMerge } from "./user-profile-github-identity.js
 import { assertProfilesAreNotInvitePlaceholders } from "./user-profile-invite-placeholder.js";
 import { stageUserProfileCatalogChange } from "./user-profile-list.js";
 import type { UserProfileMutationContext } from "./user-profile-mutation.js";
-import { openAuroIdInvitePlaceholderProvider } from "./user-profile-aurotrone-id.types.js";
+import { openAuroIdInvitePlaceholderProvider } from "./user-profile-max-id.types.js";
 import {
   requireResolvedUserProfileById,
   setUserProfileEmailBinding,

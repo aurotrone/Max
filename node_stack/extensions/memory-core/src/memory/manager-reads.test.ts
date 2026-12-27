@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { resolveSessionTranscriptsDirForAgent } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   listSessionTranscriptCorpusEntriesForAgent,
   sessionPathForFile,
   sessionPathForSessionIdentity,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
-import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { deleteSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
+import { encodeMemoryEmbedding } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { deleteSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import { describe, expect, it } from "vitest";
 import {
   createManagerIndexFixture,

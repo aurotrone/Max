@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { scanEmptyAllowlistPolicyWarnings } from "./empty-allowlist-scan.js";
 
 // mock-isolation: Synthetic channel capabilities keep policy scanning independent of plugin loading.
@@ -25,16 +25,16 @@ vi.mock("../channel-capabilities.js", () => ({
 }));
 
 function scan(
-  channels: AurotroneConfig["channels"],
+  channels: MaxConfig["channels"],
   hooks: Omit<Parameters<typeof scanEmptyAllowlistPolicyWarnings>[1], "doctorFixCommand"> = {},
 ) {
   return scanEmptyAllowlistPolicyWarnings(
     { channels },
-    { doctorFixCommand: "aurotrone doctor --fix", ...hooks },
+    { doctorFixCommand: "max doctor --fix", ...hooks },
   );
 }
 
-async function scanWithContexts(channels: AurotroneConfig["channels"]) {
+async function scanWithContexts(channels: MaxConfig["channels"]) {
   const contexts: unknown[] = [];
   const warnings = await scan(channels, {
     extraWarningsForAccount: ({ prefix, dmPolicy, effectiveAllowFrom }) => {
@@ -132,7 +132,7 @@ describe("doctor empty allowlist policy scan", () => {
     });
 
     expect(warnings).toEqual([
-      '- channels.legacy-channel.accounts.work.dmPolicy is "allowlist" but allowFrom is empty — all DMs will be blocked. Add sender IDs to channels.legacy-channel.accounts.work.allowFrom, or run "aurotrone doctor --fix" to auto-migrate from pairing store when entries exist.',
+      '- channels.legacy-channel.accounts.work.dmPolicy is "allowlist" but allowFrom is empty — all DMs will be blocked. Add sender IDs to channels.legacy-channel.accounts.work.allowFrom, or run "max doctor --fix" to auto-migrate from pairing store when entries exist.',
     ]);
     expect(contexts).toContainEqual({
       dmPolicy: "allowlist",

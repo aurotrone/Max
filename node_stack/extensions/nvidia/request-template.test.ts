@@ -1,9 +1,9 @@
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import type { Model } from "aurotrone/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import type { Model } from "max/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "max/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it } from "vitest";
 import nvidiaPlugin from "./index.js";
 import { buildNvidiaProvider, NVIDIA_DEFAULT_MODEL_ID } from "./provider-catalog.js";
@@ -59,7 +59,7 @@ async function captureRequest(
     {
       apiKey: "synthetic-fixture",
       maxTokens: 8,
-      ...(thinkingExplicit !== undefined ? { aurotroneThinkingExplicit: thinkingExplicit } : {}),
+      ...(thinkingExplicit !== undefined ? { maxThinkingExplicit: thinkingExplicit } : {}),
       onPayload: async (payload) => ({
         ...asOptionalObjectRecord(payload),
         temperature: 0.25,
@@ -70,7 +70,7 @@ async function captureRequest(
   const result = await stream.result();
   expect(result.stopReason, result.errorMessage).toBe("stop");
   expect(captured).toMatchObject({ temperature: 0.25 });
-  expect(captured).not.toHaveProperty("aurotroneThinkingExplicit");
+  expect(captured).not.toHaveProperty("maxThinkingExplicit");
   return captured;
 }
 

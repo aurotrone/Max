@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { Command } from "commander";
-import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ProviderAuthMethodNonInteractiveContext } from "max/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";
-import manifest from "../aurotrone.plugin.json" with { type: "json" };
+import manifest from "../max.plugin.json" with { type: "json" };
 import { DEFAULT_LLAMA_CPP_EMBEDDING_MODEL } from "./defaults.js";
 import { mocks, tempRoot } from "./setup.test-support.js";
 
@@ -53,7 +53,7 @@ describe("managed llama.cpp non-interactive onboarding", () => {
         assert(error instanceof Error);
         expect(error.message).toContain("--llama-cpp-embedding-only");
         expect(error.message).toContain("setup is embedding-only");
-        expect(error.message).toContain("aurotrone onboard");
+        expect(error.message).toContain("max onboard");
         expect(error.message).toContain("--auth-choice llama-cpp-existing-server");
         return true;
       });

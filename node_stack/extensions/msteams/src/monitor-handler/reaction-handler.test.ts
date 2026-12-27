@@ -1,18 +1,18 @@
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import {
   enqueueSystemEvent,
   peekSystemEventEntries,
-} from "aurotrone/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../runtime-api.js";
+import type { MaxConfig } from "../../runtime-api.js";
 import { getMSTeamsRuntime } from "../runtime.js";
 import type { MSTeamsTurnContext } from "../sdk-types.js";
 import { createMessageHandlerDeps, createTurnContext } from "./message-handler.test-support.js";
 import { createMSTeamsReactionHandler } from "./reaction-handler.js";
 
 const channelId = "19:trusted-channel@thread.tacv2";
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   channels: {
     msteams: {
       dmPolicy: "allowlist",

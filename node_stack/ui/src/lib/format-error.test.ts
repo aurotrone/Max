@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import {
   GatewayProtocolRequestError,
   GatewayProtocolRequestTimeoutError,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GatewayRequestError } from "../api/gateway-connect-errors.ts";
 import { formatUiError, formatUiErrorDetails, UserFacingError } from "./format-error.ts";

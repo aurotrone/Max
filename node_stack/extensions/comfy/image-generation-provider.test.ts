@@ -1,6 +1,6 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
-import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
-import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
+import { jsonResponse } from "max/plugin-sdk/test-env";
+import { oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   buildComfyConfig,
@@ -19,15 +19,15 @@ vi.mock("node:crypto", async (importOriginal) => {
   return { ...actual, randomInt: randomIntMock.mockImplementation(actual.randomInt) };
 });
 
-type FetchWithSsrFGuard = (typeof import("aurotrone/plugin-sdk/ssrf-runtime"))["fetchWithSsrFGuard"];
+type FetchWithSsrFGuard = (typeof import("max/plugin-sdk/ssrf-runtime"))["fetchWithSsrFGuard"];
 
 const { fetchWithSsrFGuardMock, ssrfGuardState } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
   ssrfGuardState: {} as { actual?: FetchWithSsrFGuard },
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   ssrfGuardState.actual = actual.fetchWithSsrFGuard;
   return { ...actual, fetchWithSsrFGuard: fetchWithSsrFGuardMock };
 });
@@ -95,8 +95,8 @@ function generatedHistory(promptId: string) {
 }
 
 function installRealComfyFetchGuard(options: RealComfyFetchOptions) {
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
-  vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", undefined);
+  vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
+  vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", undefined);
 
   const promptId = "job";
   const fetchUrls: string[] = [];

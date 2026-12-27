@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
-import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
+import { configureAiTransportHost, getAiTransportHost } from "@max/ai";
 import type { ResponseStreamEvent } from "openai/resources/responses/responses.js";
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import type { Context, Model } from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OpenAIResponsesOptions } from "../../../packages/ai/src/transports/openai-responses-contracts.js";
@@ -80,7 +80,7 @@ function truncateAfterToolArguments(response: Response, onCut: (callId: string) 
 
 describeLive("AgentSession Responses EOF live", () => {
   it("recovers after a real unfinished tool call while retaining a completed result", async () => {
-    const modelId = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+    const modelId = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
     const model = {
       id: modelId,
       name: modelId,
@@ -93,7 +93,7 @@ describeLive("AgentSession Responses EOF live", () => {
       contextWindow: 200_000,
       maxTokens: 1024,
     } satisfies Model<"openai-responses">;
-    const root = tempDirs.make("aurotrone-responses-eof-live-");
+    const root = tempDirs.make("max-responses-eof-live-");
     const receipt = `RECEIPT_${randomInt(100_000, 1_000_000)}`;
     const record = vi.fn(async () => ({
       content: [{ type: "text" as const, text: receipt }],

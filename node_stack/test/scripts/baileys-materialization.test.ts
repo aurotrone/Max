@@ -15,7 +15,7 @@ const { createTempDir } = createScriptTestHarness();
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 it("materializes patched Baileys with its own long edge and refreshes final dist imports", async () => {
-  const root = fs.realpathSync(createTempDir("aurotrone-baileys-materialization-"));
+  const root = fs.realpathSync(createTempDir("max-baileys-materialization-"));
   const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), "utf8");
   const write = (file: string, contents: string) =>
     fs.writeFileSync(path.join(root, file), contents);
@@ -83,16 +83,16 @@ it("materializes patched Baileys with its own long edge and refreshes final dist
   fs.mkdirSync(path.join(plugin, "node_modules"), { recursive: true });
   write("extensions/whatsapp/index.ts", "export {};\n");
   json("extensions/whatsapp/package.json", {
-    name: "@aurotrone/whatsapp",
+    name: "@max/whatsapp",
     type: "module",
     dependencies: { baileys: "7.0.0-rc14" },
-    aurotrone: {
+    max: {
       extensions: ["./index.ts"],
       build: { bundledDist: false },
       release: { publishToNpm: true },
     },
   });
-  json("extensions/whatsapp/aurotrone.plugin.json", {
+  json("extensions/whatsapp/max.plugin.json", {
     id: "whatsapp",
     configSchema: { type: "object" },
   });

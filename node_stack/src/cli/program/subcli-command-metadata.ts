@@ -27,13 +27,13 @@ const commands = [
   command("nodes", "Manage gateway-owned nodes (pairing, status, invoke, and media)"),
   command(
     "devices",
-    "Device pairing and auth tokens (for mobile app setup codes, use `aurotrone qr` instead)",
+    "Device pairing and auth tokens (for mobile app setup codes, use `max qr` instead)",
     { parentDefaultHelp: true },
   ),
   command("users", "Manage durable user profiles and email aliases", { parentDefaultHelp: true }),
-  command("id", "Aurotrone ID remote access of this machine's Gateway", { parentDefaultHelp: true }),
+  command("id", "Max ID remote access of this machine's Gateway", { parentDefaultHelp: true }),
   command("node", "Run and manage the headless node host service"),
-  command("connect", "Connect this machine to an Aurotrone Gateway as a node", {
+  command("connect", "Connect this machine to an Max Gateway as a node", {
     hasSubcommands: false,
   }),
   command("worker", "Run the restricted cloud worker runtime", { hasSubcommands: false }),
@@ -53,16 +53,16 @@ const commands = [
   command("cron", "Manage automations (via Gateway)", { parentDefaultHelp: true }),
   command("automations", "Manage automations (alias for cron)", { parentDefaultHelp: true }),
   command("dns", "DNS helpers for wide-area discovery (Tailscale + CoreDNS)"),
-  command("docs", "Search the live Aurotrone docs", { hasSubcommands: false }),
+  command("docs", "Search the live Max docs", { hasSubcommands: false }),
   command("qa", "Run QA scenarios and launch the private QA debugger UI"),
-  command("proxy", "Run the Aurotrone debug proxy and inspect captured traffic"),
+  command("proxy", "Run the Max debug proxy and inspect captured traffic"),
   command("hooks", "Manage internal agent hooks"),
   command("webhooks", "Webhook helpers and integrations"),
   command("qr", "Generate a mobile pairing QR code and setup code", { hasSubcommands: false }),
   command("pair", "Approve a browser showing a pairing code", { hasSubcommands: false }),
   command("aurobot", "Legacy aurobot command aliases"),
   command("pairing", "Secure DM pairing (approve inbound requests)"),
-  command("plugins", "Manage Aurotrone plugins and extensions", { parentDefaultHelp: true }),
+  command("plugins", "Manage Max plugins and extensions", { parentDefaultHelp: true }),
   command("channels", "Manage connected chat channels and accounts", { parentDefaultHelp: true }),
   command(
     "directory",
@@ -71,7 +71,7 @@ const commands = [
   command("security", "Audit local config and state for common security foot-guns"),
   command("secrets", "Secrets runtime controls"),
   command("skills", "List and inspect available skills"),
-  command("update", "Update Aurotrone and inspect update channel status"),
+  command("update", "Update Max and inspect update channel status"),
   command("completion", "Generate shell completion script", { hasSubcommands: false }),
 ] as const;
 export type SubCliCommandName = (typeof commands)[number]["name"];

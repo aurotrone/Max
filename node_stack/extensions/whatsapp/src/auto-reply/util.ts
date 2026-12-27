@@ -1,8 +1,8 @@
-import { formatUncaughtError } from "aurotrone/plugin-sdk/error-runtime";
+import { formatUncaughtError } from "max/plugin-sdk/error-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 export function markWhatsAppVisibleDeliveryError(error: unknown): unknown {
   if (isRecord(error)) {

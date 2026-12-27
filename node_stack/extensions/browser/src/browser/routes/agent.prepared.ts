@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { BrowserRouteContext } from "../server-context.js";
 import { readBody, withRouteTabContext, type RouteTabContext } from "./agent.shared.js";
 import type { BrowserResponse, BrowserRouteRegistrar } from "./types.js";

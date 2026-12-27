@@ -45,7 +45,7 @@ export function createPluginExecutionFrame(
 }
 
 const pluginExecutionContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.pluginInstanceInvocation"),
+  Symbol.for("max.pluginInstanceInvocation"),
   () => {
     const frames = new AsyncLocalStorage<PluginExecutionFrame | undefined>();
     return {
@@ -89,7 +89,7 @@ export const getPluginExecutionFrame = pluginExecutionContext.getFrame;
 export const runWithPluginExecutionFrame = pluginExecutionContext.runFrame;
 
 const expiredInspectionTokens = resolveGlobalSingleton(
-  Symbol.for("aurotrone.expiredCliPluginInspectionTokens"),
+  Symbol.for("max.expiredCliPluginInspectionTokens"),
   () => new WeakSet<object>(),
 );
 

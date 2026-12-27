@@ -101,7 +101,7 @@ async function getLayoutPage(viewport: (typeof viewports)[number], colorScheme: 
   await page.evaluate((formFactor) => {
     localStorage.clear();
     sessionStorage.clear();
-    Object.assign(window, { __AUROTRONE_NATIVE_EMBED__: { platform: "ios", formFactor } });
+    Object.assign(window, { __MAX_NATIVE_EMBED__: { platform: "ios", formFactor } });
   }, viewport.formFactor);
   await evaluateControlUiContext(page, (context) => {
     context.theme.setMode("system");
@@ -151,7 +151,7 @@ suite.define(() => {
           await waitForControlUiRoute(page, { routeId: destination.route });
           const header = page.locator(".native-embed-header");
           await header.getByRole("heading", { name: destination.title, exact: true }).waitFor();
-          expect(await page.locator(".shell-nav, aurotrone-app-topbar").count()).toBe(0);
+          expect(await page.locator(".shell-nav, max-app-topbar").count()).toBe(0);
           await header.getByRole("button", { name: "Back", exact: true }).click();
           await waitForControlUiRoute(page, {
             routeId: destination.from,
@@ -196,10 +196,10 @@ suite.define(() => {
         await page.locator(".native-embed-header__back").waitFor();
         await gateway.setOnline(false);
         await expect
-          .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
+          .poll(() => page.evaluate(() => window.maxControlUi?.snapshot().gatewayPhase))
           .toBe("reconnecting");
         expect(await page.locator("#control-ui-main").getAttribute("inert")).toBeNull();
-        const outlet = page.locator("aurotrone-router-outlet");
+        const outlet = page.locator("max-router-outlet");
         expect(await outlet.getAttribute("inert")).toBeNull();
         expect(await outlet.getAttribute("aria-disabled")).toBeNull();
         await page.locator(".native-embed-header__back").click();
@@ -262,7 +262,7 @@ suite.define(() => {
           await list.locator(`a[href="${pathForRoute(route)}"]`).click();
           await waitForControlUiRoute(page, { routeId: route });
           await expectAbsent(page, [
-            ".shell-nav, aurotrone-app-topbar, aurotrone-macos-titlebar-controls",
+            ".shell-nav, max-app-topbar, max-macos-titlebar-controls",
           ]);
           expect(
             await page
@@ -295,9 +295,9 @@ suite.define(() => {
         await waitForControlUiRoute(page, { routeId: "appearance" });
         await page.locator(".shell--settings .settings-sidebar").waitFor();
         expect(await page.locator(".shell-nav").isVisible()).toBe(true);
-        expect(await page.locator("aurotrone-app-topbar").count()).toBe(1);
+        expect(await page.locator("max-app-topbar").count()).toBe(1);
         await expectAbsent(page, [
-          ".shell--embed, .native-embed-header, html.aurotrone-native-embed",
+          ".shell--embed, .native-embed-header, html.max-native-embed",
         ]);
       },
     );
@@ -311,12 +311,12 @@ suite.define(() => {
             const pathname =
               route === "settings" ? "/settings" : route === "cron" ? "/cron" : pathForRoute(route);
             if (route === "appearance") {
-              await page.evaluate(() => window.aurotroneControlUi!.navigate("settings"));
+              await page.evaluate(() => window.maxControlUi!.navigate("settings"));
               await waitForControlUiRoute(page, { routeId: "settings" });
             }
             await page.evaluate(
               ({ route: routeId, pathname: targetPath }) => {
-                window.aurotroneControlUi!.navigate(routeId, {
+                window.maxControlUi!.navigate(routeId, {
                   pathname: targetPath,
                   search: "",
                   hash: "",
@@ -325,14 +325,14 @@ suite.define(() => {
               { route, pathname },
             );
             await waitForControlUiRoute(page, { routeId: route });
-            await page.locator("html.aurotrone-native-embed .shell--embed").waitFor();
+            await page.locator("html.max-native-embed .shell--embed").waitFor();
             await page
-              .locator(".native-embed-header aurotrone-settings-save-indicator")
+              .locator(".native-embed-header max-settings-save-indicator")
               .waitFor({ state: "attached" });
             await expectAbsent(page, [
-              ".shell-nav, aurotrone-app-topbar, .shell-chrome-controls, .settings-sidebar__footer, aurotrone-macos-titlebar-controls, aurotrone-keyboard-shortcuts-dialog",
+              ".shell-nav, max-app-topbar, .shell-chrome-controls, .settings-sidebar__footer, max-macos-titlebar-controls, max-keyboard-shortcuts-dialog",
               "resizable-divider:visible, .assistant-panel:visible, .debug-overlay:visible",
-              "aurotrone-assistant-panel-content, aurotrone-debug-overlay-content",
+              "max-assistant-panel-content, max-debug-overlay-content",
             ]);
             if (route === "settings") {
               const list = page.locator(".settings-embed-list");
@@ -346,12 +346,12 @@ suite.define(() => {
               ).toBe(true);
             } else {
               await page.locator(".native-embed-header .page-title").waitFor();
-              await page.locator("aurotrone-router-outlet").waitFor();
+              await page.locator("max-router-outlet").waitFor();
             }
             if (route === "search") {
               await page.getByRole("combobox", { name: "Search provider", exact: true }).waitFor();
               await page.getByRole("button", { name: "Test search", exact: true }).waitFor();
-              expect(await page.locator('aurotrone-search-page [role="alert"]').count()).toBe(0);
+              expect(await page.locator('max-search-page [role="alert"]').count()).toBe(0);
             } else if (route === "devices") {
               await page.locator("details.device-entry > summary").first().click();
               await page
@@ -360,7 +360,7 @@ suite.define(() => {
                 .waitFor();
             } else if (["secrets", "approvals", "debug"].includes(route)) {
               const content = page.locator(
-                `aurotrone-${route}-page :is(.secrets-store__list, .approval-log, .standing-grants, .command-lanes-table.settings-table--stacked)`,
+                `max-${route}-page :is(.secrets-store__list, .approval-log, .standing-grants, .command-lanes-table.settings-table--stacked)`,
               );
               for (const label of route === "secrets"
                 ? ["SYNTHETIC_EXAMPLE_KEY", "SYNTHETIC_SERVICE_URL"]

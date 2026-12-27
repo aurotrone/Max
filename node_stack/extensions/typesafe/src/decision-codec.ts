@@ -8,7 +8,7 @@ import {
   type DecisionEntry,
   type DecisionQuestionV2,
   type DecisionBatchV2,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 import type { Evaluation, EvaluationInput } from "./schema-definition.js";
 import type { ImageAssets } from "./schema.js";
 

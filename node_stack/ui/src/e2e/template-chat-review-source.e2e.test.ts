@@ -33,7 +33,7 @@ it.skipIf(!available)(
     const context = await browser.newContext(createDarkDesktopControlUiContextOptions());
     const page = await context.newPage();
     const proof =
-      process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+      process.env.MAX_CAPTURE_UI_PROOF === "1"
         ? createControlUiE2eArtifactDir("template-row-hover")
         : null;
     try {
@@ -254,7 +254,7 @@ it.skipIf(!available).each([true, false, "failed", "bootstrap"] as const)(
       if (templatesEnabled === "bootstrap") {
         await inline.locator(".callout, .template-publish-card").first().waitFor();
       }
-      const artifacts = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR
+      const artifacts = process.env.MAX_UI_E2E_ARTIFACT_DIR
         ? createControlUiE2eArtifactDir("template-readiness-" + templatesEnabled)
         : undefined;
       if (artifacts) {

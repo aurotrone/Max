@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { resolveCiCheckFamilyScope } from "../../scripts/lib/ci-check-family-scope.mts";
 
 type Scope = Partial<ReturnType<typeof resolveCiCheckFamilyScope>>;
-const kit = "apps/shared/AurotroneKit/Sources";
+const kit = "apps/shared/MaxKit/Sources";
 const noTs = { madgeImportCycles: false, kyselyGuardrails: false };
 it.each(
   Object.entries({
@@ -16,18 +16,18 @@ it.each(
     "extensions/telegram/src/config-schema.ts": {
       checkTasks: expect.arrayContaining(["bundled-channel-config-metadata"]),
     },
-    [`${kit}/AurotroneKit/Resources/tool-display.json`]: { checkTasks: ["guards"] },
+    [`${kit}/MaxKit/Resources/tool-display.json`]: { checkTasks: ["guards"] },
     "docs/providers/new-provider.md": { fastTasks: [], baselineRatchets: true },
     "docs/.generated/sqlite-session-transcript-schema-baseline.sha256": {
       additionalGroups: ["source-contracts"],
     },
-    [`${kit}/AurotroneNativeState/AurotroneNativeStateSQLite.swift`]: {
+    [`${kit}/MaxNativeState/MaxNativeStateSQLite.swift`]: {
       additionalGroups: ["boundaries"],
     },
-    "apps/macos/Sources/Aurotrone/Storage.swift": {
+    "apps/macos/Sources/Max/Storage.swift": {
       additionalGroups: ["runtime-topology-architecture"],
     },
-    "apps/android/app/src/main/java/ai/aurotrone/app/protocol/AurotroneProtocolConstants.kt": {
+    "apps/android/app/src/main/java/ai/max/app/protocol/MaxProtocolConstants.kt": {
       fastTasks: ["bundled-protocol"],
     },
     "packages/normalization-core/src/record-coerce.ts": {

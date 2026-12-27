@@ -46,7 +46,7 @@ export const codexNativeHookRelayResponseCodec = {
             ? { behavior: "allow" }
             : {
                 behavior: "deny",
-                message: message?.trim() || "Denied by Aurotrone",
+                message: message?.trim() || "Denied by Max",
               },
       },
     });

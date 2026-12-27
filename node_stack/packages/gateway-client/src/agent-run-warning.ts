@@ -1,5 +1,5 @@
-import type { EventFrame } from "@aurotrone/gateway-protocol";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { EventFrame } from "@max/gateway-protocol";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 
 export function readAcceptedRunWarning(
   event: EventFrame,

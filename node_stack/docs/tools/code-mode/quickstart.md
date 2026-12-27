@@ -1,15 +1,15 @@
 ---
-summary: "Enable Aurotrone Code Mode, override one model, and recover from tool errors"
+summary: "Enable Max Code Mode, override one model, and recover from tool errors"
 title: "Code Mode quickstart"
 read_when:
-  - You want to enable Aurotrone code mode for an agent run
+  - You want to enable Max code mode for an agent run
   - You need the per-agent or per-model override example
   - A code-mode tool call failed and you need the recovery steps
 ---
 
 ## Enable code mode
 
-When `tools.codeMode` is absent, Aurotrone uses the `"auto"` tier: Code Mode
+When `tools.codeMode` is absent, Max uses the `"auto"` tier: Code Mode
 engages only for models marked preferred in the provider catalog. No
 configuration is required for this default.
 
@@ -90,7 +90,7 @@ global or per-agent `tools.codeMode` setting. Wildcard rows such as
     defaults: {
       models: {
         "openai/gpt-5.6-luna": {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           codeMode: true,
         },
       },
@@ -126,7 +126,7 @@ stay marked for **Raw** editing.
 Overrides apply to the selected model on future runs, including fallback
 models. They do not enable tools on a tool-free run, change runtime selection,
 or control Codex native Code Mode. The example sets `agentRuntime.id:
-"aurotrone"` because OpenAI routes may otherwise use Codex. Limits still come
+"max"` because OpenAI routes may otherwise use Codex. Limits still come
 from the global and per-agent `tools.codeMode` options.
 
 ## What the model does
@@ -243,7 +243,7 @@ UTF-16 units. Syntax errors and uncaught nested tool failures become failed
 `exec` or `wait` results. The model can read the error, correct its code, and
 continue with the normal tool surface.
 
-Aurotrone does not replay a failed program. Earlier calls may have changed
+Max does not replay a failed program. Earlier calls may have changed
 state, and a failed call may have partially applied. Inspect state and do not
 repeat completed actions. This also applies after `wait` resumes a cell.
 
@@ -256,14 +256,14 @@ approval requirements, and policy denials behave as usual.
 To confirm the model payload shape, run the Gateway with targeted logging:
 
 ```bash
-AUROTRONE_DEBUG_CODE_MODE=1 \
-AUROTRONE_DEBUG_MODEL_TRANSPORT=1 \
-AUROTRONE_DEBUG_MODEL_PAYLOAD=tools \
-aurotrone gateway
+MAX_DEBUG_CODE_MODE=1 \
+MAX_DEBUG_MODEL_TRANSPORT=1 \
+MAX_DEBUG_MODEL_PAYLOAD=tools \
+max gateway
 ```
 
 With Code Mode active, the logged tool names should be `exec` and `wait`.
-`AUROTRONE_DEBUG_MODEL_PAYLOAD=full-redacted` also reports request shape and the
+`MAX_DEBUG_MODEL_PAYLOAD=full-redacted` also reports request shape and the
 complete tool-name list; it never logs prompt, message, or tool content.
 
 ## Use Swarm for agent fan-out
@@ -273,7 +273,7 @@ for orchestrating concurrent sub-agents with normal JavaScript control flow.
 Swarm is enabled by default; Code Mode activation is separate.
 
 The Swarm globals, `API.read("agents.d.ts")`, and Swarm prompt hints appear only
-when Swarm is enabled and the native Aurotrone `sessions_spawn` tool is in the
+when Swarm is enabled and the native Max `sessions_spawn` tool is in the
 catalog and allowed for the run. An MCP tool with the same name does not
 qualify. `agents.run()` does not require the standalone `agents_wait` tool;
 direct low-level Swarm use requires both tools.

@@ -2,7 +2,7 @@ import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
   DiagnosticEventPrivateData,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import { formatError } from "./service-exporter.js";
 import type { OtelLogger } from "./service-types.js";
 

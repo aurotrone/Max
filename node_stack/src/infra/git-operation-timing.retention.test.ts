@@ -9,7 +9,7 @@ import {
 import { startGitOperationTiming } from "./git-operation-timing.js";
 
 it("releases completed caller data while the diagnostic quota remains live", async () => {
-  const key = Symbol.for("aurotrone.worktreeRemovalDiagnostics");
+  const key = Symbol.for("max.worktreeRemovalDiagnostics");
   const previous = Object.getOwnPropertyDescriptor(globalThis, key);
   const diagnosticsEnabled = areDiagnosticsEnabledForProcess();
   Reflect.deleteProperty(globalThis, key);

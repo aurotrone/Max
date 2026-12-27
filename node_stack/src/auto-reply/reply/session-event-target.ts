@@ -120,7 +120,7 @@ type CapturedSessionEventInteraction = SessionEventInteraction & {
 };
 
 const targetScopes = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionEvents.targetScopes"),
+  Symbol.for("max.sessionEvents.targetScopes"),
   () =>
     new WeakMap<
       SessionEventTarget,
@@ -739,7 +739,7 @@ function interactionSenderPolicyChanged(
     Array.from(names).some((name) => !isDeepStrictEqual(current, policies(name)))
   ) {
     throw new Error(
-      "Aurotrone couldn't confirm the sender's tool policy. Try the interaction again.",
+      "Max couldn't confirm the sender's tool policy. Try the interaction again.",
     );
   }
   return false;

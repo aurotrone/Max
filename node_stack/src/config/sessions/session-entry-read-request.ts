@@ -6,9 +6,9 @@ import {
   parseAgentSessionKey,
 } from "../../routing/session-key.js";
 import {
-  isIncognitoAurotroneAgentSqlitePath,
+  isIncognitoMaxAgentSqlitePath,
   resolveExplicitIncognitoAgentSqliteTarget,
-} from "../../state/aurotrone-agent-db.paths.js";
+} from "../../state/max-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../state-dir.js";
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
@@ -63,10 +63,10 @@ export function captureSessionEntryReadScope(input: SessionEntryReadScope) {
   const env = cloneEnvWithPlatformSemantics(
     input.env ??
       (memoryPath
-        ? { ...process.env, AUROTRONE_STATE_DIR: path.resolve(memoryPath, "../../../..") }
+        ? { ...process.env, MAX_STATE_DIR: path.resolve(memoryPath, "../../../..") }
         : process.env),
   );
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
+  env.MAX_STATE_DIR = resolveStateDir(env);
   const scope = {
     ...input,
     env,
@@ -86,7 +86,7 @@ export function isNativeSessionEntryRead(
   return Boolean(
     isIncognitoSessionKey(scope.sessionKey) ||
     (storePath &&
-      isIncognitoAurotroneAgentSqlitePath(storePath, {
+      isIncognitoMaxAgentSqlitePath(storePath, {
         agentId: agentId ?? scope.defaultAgentId ?? LEGACY_IMPLICIT_AGENT_ID,
         env: scope.env,
       })),

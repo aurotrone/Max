@@ -3,7 +3,7 @@ import {
   currentPromptHistoryMessage,
   mediaOnlyHistoryMessage,
   structuredHistoryMessage,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
 import { describe, expect, it } from "vitest";
 import { projectContextEngineAssemblyForCodex } from "./context-engine-projection.js";
 

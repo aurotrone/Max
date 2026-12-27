@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+} from "max/plugin-sdk/plugin-entry";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveCodexWorkerAppServerCommand } from "./node-app-server-command.js";
 import { parseCodexNodePlacementWorkspace } from "./node-exec-server.js";
 
@@ -26,7 +26,7 @@ function parseRequest(value: unknown) {
   };
 }
 
-export function createCodexNodeAppServerCommand(): AurotronePluginNodeHostCommand {
+export function createCodexNodeAppServerCommand(): MaxPluginNodeHostCommand {
   const activeProcesses = new Set<() => Promise<void>>();
   const command = resolveCodexWorkerAppServerCommand();
   return {
@@ -79,7 +79,7 @@ export function createCodexNodeAppServerCommand(): AurotronePluginNodeHostComman
   };
 }
 
-export function createCodexNodeAppServerInvokePolicy(): AurotronePluginNodeInvokePolicy {
+export function createCodexNodeAppServerInvokePolicy(): MaxPluginNodeInvokePolicy {
   return {
     commands: [resolveCodexWorkerAppServerCommand()],
     dangerous: true,

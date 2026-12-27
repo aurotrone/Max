@@ -2,13 +2,13 @@ import {
   decisionResultV2ToV1,
   type DecisionBatchV2,
   type DecisionProviderContextV2,
-} from "aurotrone/plugin-sdk/decisions";
+} from "max/plugin-sdk/decisions";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildOpenAIDecisionProvider } from "./decision-provider.js";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn(), release: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: async (request: {
     url: string;
     init: RequestInit;

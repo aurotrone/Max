@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../sandbox/runtime-status.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { formatAssistantErrorText, formatUserFacingAssistantErrorText } from "./error-text.js";
@@ -24,9 +24,9 @@ describe("formatAssistantErrorText streaming JSON parse classification", () => {
   const genericTimeout =
     "LLM request timed out.\n\nError details: Timeout stage and duration were not reported.";
   const repeatLimitFallback =
-    "Aurotrone stopped this turn: the model repeated the same tool call too many times. Send a new message to continue.";
+    "Max stopped this turn: the model repeated the same tool call too many times. Send a new message to continue.";
   const namedRepeatLimit =
-    "Aurotrone stopped this turn: the model called probe with the same arguments 20 times in a row. Send a new message to continue.";
+    "Max stopped this turn: the model called probe with the same arguments 20 times in a row. Send a new message to continue.";
   it.each([
     [namedRepeatLimit, "tool_repeat_limit", namedRepeatLimit],
     [namedRepeatLimit + "\n", "tool_repeat_limit", repeatLimitFallback],
@@ -34,7 +34,7 @@ describe("formatAssistantErrorText streaming JSON parse classification", () => {
     ["HTTP 503 temporary failure", "tool_repeat_limit", repeatLimitFallback],
     [
       "HTTP 503 temporary failure",
-      "aurotrone_repetitive_output",
+      "max_repetitive_output",
       "Repetitive output stopped. Shorten or rephrase your request before retrying.",
     ],
     ["request timed out", undefined, genericTimeout],
@@ -94,7 +94,7 @@ describe("formatAssistantErrorText streaming JSON parse classification", () => {
   ])(
     "audits a sandbox tool-policy block once per assistant error for $sessionKey",
     ({ sessionKey, agentId, mode, agentMode, modeKey }) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           defaults: { sandbox: { mode, scope: "agent" } },
           entries: { main: {}, worker: { sandbox: { mode: agentMode } } },

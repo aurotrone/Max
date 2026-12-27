@@ -5,17 +5,17 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { readSqliteFreePageCount } from "../../infra/sqlite-wal-reclamation.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
 import {
-  runAurotroneAgentWriteTransaction,
-  type AurotroneAgentDatabase,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+  runMaxAgentWriteTransaction,
+  type MaxAgentDatabase,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import { tableExists } from "../../state/max-state-db-schema-helpers.js";
 import { readReferencedSessionIds } from "./session-accessor.sqlite-references.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import type {
@@ -27,7 +27,7 @@ import type {
 } from "./session-history-archive-pruning.types.js";
 
 export function readSessionArchivePruningInDatabase(
-  database: AurotroneAgentReadOnlyDatabase,
+  database: MaxAgentReadOnlyDatabase,
   limit = 1,
   offset = 0,
   createdBefore?: number,
@@ -71,9 +71,9 @@ export function readSessionArchivePruningInWorker(
 ): SessionArchivePruningSnapshot {
   const identity = `file:${request.expectedIdentity.physicalIdentity}`;
   assertExistingDatabaseIdentity(request.database.path, identity);
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) => {
-      const current = readAurotroneAgentDatabaseIdentity(database);
+      const current = readMaxAgentDatabaseIdentity(database);
       if (
         current.identity !== request.expectedIdentity.physicalIdentity ||
         current.filename !== request.expectedIdentity.nativeLocation
@@ -98,12 +98,12 @@ export function readSessionArchivePruningInWorker(
 }
 
 export function pruneSessionArchivesByRetentionInDatabase(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
   input: SessionArchiveRetentionDelete,
   admit: (stage: "transaction" | "commit") => void,
 ): number {
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");
@@ -192,12 +192,12 @@ function removeLegacyArchiveFile(
 }
 
 export function removeLegacySessionArchiveInDatabase(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
   filePath: string,
   admit: (stage: "transaction" | "commit") => void,
 ): SessionLegacyArchiveRemovalResult {
-  return runAurotroneAgentWriteTransaction(
+  return runMaxAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");
@@ -226,12 +226,12 @@ export function removeLegacySessionArchiveInDatabase(
 }
 
 export function deletePublishedSessionArchiveInDatabase(
-  database: AurotroneAgentDatabase,
-  options: AurotroneAgentDatabaseOptions,
+  database: MaxAgentDatabase,
+  options: MaxAgentDatabaseOptions,
   row: PublishedSessionTranscriptArchive,
   admit: (stage: "transaction" | "commit") => void,
 ): void {
-  runAurotroneAgentWriteTransaction(
+  runMaxAgentWriteTransaction(
     (transactionDb) => {
       if (transactionDb.db !== database.db) {
         throw new Error("SQLite archive pruning lost its database owner");

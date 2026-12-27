@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { setImmediate } from "node:timers/promises";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -542,7 +542,7 @@ it("preserves canonical cleanup remedies through nested scopes and module copies
   const duplicate = await import("./exec-result.js");
   const refusal = new duplicate.CommandProcessCleanupError();
   const message =
-    "Doctor processes remain unsettled, data-at-risk. PIDs/process groups: 424242; resolve retained process custody before retrying `aurotrone update repair`.";
+    "Doctor processes remain unsettled, data-at-risk. PIDs/process groups: 424242; resolve retained process custody before retrying `max update repair`.";
   refusal.message = message;
   const cause = new AggregateError(
     [original, new Error("private wrapper", { cause: refusal })],

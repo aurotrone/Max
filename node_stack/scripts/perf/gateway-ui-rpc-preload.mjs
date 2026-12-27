@@ -11,21 +11,21 @@ import { pathToFileURL } from "node:url";
 import { isMainThread } from "node:worker_threads";
 
 const channelName = "gateway-ui-rpc-measure";
-const port = Number(process.env.AUROTRONE_BENCH_RPC_PORT);
+const port = Number(process.env.MAX_BENCH_RPC_PORT);
 if (
   isMainThread &&
   process.send &&
   Number.isInteger(port) &&
   port >= 40000 &&
-  process.ppid === Number(process.env.AUROTRONE_BENCH_RPC_PARENT) &&
-  process.argv[1] === process.env.AUROTRONE_BENCH_RPC_ENTRY
+  process.ppid === Number(process.env.MAX_BENCH_RPC_PARENT) &&
+  process.argv[1] === process.env.MAX_BENCH_RPC_ENTRY
 ) {
   installObserver();
 }
 function installObserver() {
   let active;
   let inspector;
-  if (process.env.AUROTRONE_BENCH_SERVER_PROFILE === "1") {
+  if (process.env.MAX_BENCH_SERVER_PROFILE === "1") {
     const spawn = childProcess.spawn;
     childProcess.spawn = function (...args) {
       const captured = active;
@@ -77,17 +77,17 @@ function installObserver() {
     "reusedRowCount",
   ];
   for (const source of [
-    "aurotrone.gateway.rpc",
-    "aurotrone.worker.task",
-    "aurotrone.session.list",
-    "aurotrone.gateway.request.stages",
+    "max.gateway.rpc",
+    "max.worker.task",
+    "max.session.list",
+    "max.gateway.request.stages",
   ]) {
     channel(source).subscribe((raw) => {
       if (!active || !raw || typeof raw !== "object") {
         return;
       }
       const rpc = active.rpc;
-      if (source === "aurotrone.gateway.rpc" && rpc && raw.method === rpc.method) {
+      if (source === "max.gateway.rpc" && rpc && raw.method === rpc.method) {
         if (raw.phase === "received" && ++rpc.receivedCount === 1) {
           rpc.processStart = process.cpuUsage();
           rpc.threadStart = process.threadCpuUsage();
@@ -180,7 +180,7 @@ function installObserver() {
           if (active || inspector) {
             throw new Error("Cron fixture inspection must stay outside timing and profiles");
           }
-          const checkout = path.dirname(path.dirname(process.env.AUROTRONE_BENCH_RPC_ENTRY));
+          const checkout = path.dirname(path.dirname(process.env.MAX_BENCH_RPC_ENTRY));
           const owner = (file) => import(pathToFileURL(path.join(checkout, "src", file)).href);
           const [
             { loadCronJobsStoreWithConfigJobsReadOnly },

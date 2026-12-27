@@ -1,5 +1,5 @@
 /**
- * Stdio transport for one turn's Aurotrone MCP loopback. It holds no authority:
+ * Stdio transport for one turn's Max MCP loopback. It holds no authority:
  * every message goes to the Gateway server named by the host, which checks the
  * turn grant carried in the headers it was given.
  */
@@ -30,7 +30,7 @@ export async function serveLoopbackStdioBridge(
   const close = () =>
     (closing ??= Promise.allSettled([local.close(), upstream.close()]).then(() => undefined));
   const report = (error: unknown) =>
-    process.stderr.write(`aurotrone loopback bridge: ${formatErrorMessage(error)}\n`);
+    process.stderr.write(`max loopback bridge: ${formatErrorMessage(error)}\n`);
   // The SDK transports expose callback properties rather than EventTarget listeners.
   // oxlint-disable-next-line unicorn/prefer-add-event-listener
   local.onmessage = (message: JSONRPCMessage) => {
@@ -49,7 +49,7 @@ export async function serveLoopbackStdioBridge(
         id: request.id,
         error: {
           code: JSON_RPC_INTERNAL_ERROR,
-          message: `Aurotrone tool request failed: ${formatErrorMessage(error)}`,
+          message: `Max tool request failed: ${formatErrorMessage(error)}`,
         },
       };
       local.send(failed).catch(report);
@@ -79,7 +79,7 @@ export async function serveLoopbackStdioBridge(
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   serveLoopbackStdioBridge().catch((error: unknown) => {
-    process.stderr.write(`aurotrone loopback bridge: ${formatErrorMessage(error)}\n`);
+    process.stderr.write(`max loopback bridge: ${formatErrorMessage(error)}\n`);
     process.exitCode = 1;
   });
 }

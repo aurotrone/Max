@@ -28,8 +28,8 @@ it("parses windows, reset times, plan, and credit balance", async () => {
     const headers = (init?.headers as Record<string, string> | undefined) ?? {};
     expect(headers).toMatchObject({
       "ChatGPT-Account-Id": "acct-1",
-      originator: "aurotrone",
-      "User-Agent": expect.stringMatching(/^aurotrone\//),
+      originator: "max",
+      "User-Agent": expect.stringMatching(/^max\//),
     });
     return makeResponse(200, {
       rate_limit: {

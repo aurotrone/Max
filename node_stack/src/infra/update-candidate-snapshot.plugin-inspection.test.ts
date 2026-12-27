@@ -19,18 +19,18 @@ it("snapshots retained import.meta and records a named parse warning shared with
   await fs.mkdir(candidateRoot);
   await fs.mkdir(plugin, { recursive: true });
   await fs.mkdir(shared);
-  await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"aurotrone"}');
+  await fs.writeFile(path.join(candidateRoot, "package.json"), '{"name":"max"}');
   await materializeUpdateCandidateStateWorker(candidateRoot);
   await fs.writeFile(
     path.join(plugin, "package.json"),
     JSON.stringify({
       name: "esm-fixture",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
   );
   await fs.writeFile(
-    path.join(plugin, "aurotrone.plugin.json"),
+    path.join(plugin, "max.plugin.json"),
     JSON.stringify({
       id: "esm-fixture",
       configSchema: { type: "object" },
@@ -51,8 +51,8 @@ it("snapshots retained import.meta and records a named parse warning shared with
     ...process.env,
     HOME: root,
     TMPDIR: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   const snapshot = await prepareUpdateCandidateStateSnapshot({
     config: { plugins: { load: { paths: [plugin] } } },

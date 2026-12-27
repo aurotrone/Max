@@ -1,6 +1,6 @@
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
 import type { ToolSearchCatalogEntry } from "./tool-search-types.js";
 
@@ -39,7 +39,7 @@ export function prepareToolSearchCatalogDescriptors(entries: readonly ToolSearch
         schemaChars += published.json.length;
         return { fingerprint: published.fingerprint };
       }
-      if (descriptor.source !== "aurotrone") {
+      if (descriptor.source !== "max") {
         shareable = false;
         return undefined;
       }

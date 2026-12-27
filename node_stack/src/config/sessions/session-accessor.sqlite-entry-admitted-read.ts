@@ -1,5 +1,5 @@
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { ExactSessionEntry, SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   readExactSessionEntryCandidatesWithDatabase,
@@ -10,10 +10,10 @@ import {
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
-const withAdmittedSessionEntryDatabase: typeof withAurotroneAgentDatabaseReadOnly = (
+const withAdmittedSessionEntryDatabase: typeof withMaxAgentDatabaseReadOnly = (
   read,
   options,
-) => ({ found: true, value: read(openAurotroneAgentDatabase(options)) });
+) => ({ found: true, value: read(openMaxAgentDatabase(options)) });
 
 export function loadSessionEntry(scope: SessionAccessScope): SessionEntry | undefined {
   return resolveSessionEntry(scope).existing;
@@ -26,7 +26,7 @@ export function resolveSessionEntry(
   return resolveSessionEntryWithDatabase(
     scope,
     options,
-    options.readOnly ? withAurotroneAgentDatabaseReadOnly : withAdmittedSessionEntryDatabase,
+    options.readOnly ? withMaxAgentDatabaseReadOnly : withAdmittedSessionEntryDatabase,
   );
 }
 
@@ -43,6 +43,6 @@ export function loadExactSessionEntryCandidates(
 ): ExactSessionEntry[] {
   return readExactSessionEntryCandidatesWithDatabase(
     scope,
-    scope.readOnly ? withAurotroneAgentDatabaseReadOnly : withAdmittedSessionEntryDatabase,
+    scope.readOnly ? withMaxAgentDatabaseReadOnly : withAdmittedSessionEntryDatabase,
   );
 }

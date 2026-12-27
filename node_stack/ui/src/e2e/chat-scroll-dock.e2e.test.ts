@@ -95,18 +95,18 @@ async function publishPr(gateway: Gateway, key: string, withChecks = false) {
         pullRequests: [
           {
             number: 144615,
-            owner: "aurotrone",
-            repo: "aurotrone",
+            owner: "max",
+            repo: "max",
             branch: "fix/aurohub-publish-metadata-2026-9-4",
             title: "fix: publish AuroHub metadata",
-            url: "https://github.com/aurotrone/aurotrone/pull/144615",
+            url: "https://github.com/max/Max/pull/144615",
             state: "open",
             additions: 295,
             deletions: 57,
             ...(withChecks
               ? {
                   checks: { state: "failing", passed: 60, failed: 1, skipped: 0, running: 0 },
-                  checksUrl: "https://github.com/aurotrone/aurotrone/pull/144615/checks",
+                  checksUrl: "https://github.com/max/Max/pull/144615/checks",
                 }
               : {}),
           },
@@ -266,7 +266,7 @@ suite.define(() => {
     const runId = "dock-growing-run";
     const runMessage = (id: string, seq: number, fields: Record<string, unknown>) => ({
       timestamp: Date.now(),
-      __aurotrone: { id, runId, seq },
+      __max: { id, runId, seq },
       ...fields,
     });
     const runHistory: unknown[] = [
@@ -275,7 +275,7 @@ suite.define(() => {
         role: "user",
         content: "Inspect the workspace",
         timestamp: baseTs + 50,
-        __aurotrone: { id: "dock-user", idempotencyKey: `${runId}:user`, seq: 31 },
+        __max: { id: "dock-user", idempotencyKey: `${runId}:user`, seq: 31 },
       },
       runMessage("dock-commentary", 32, {
         role: "assistant",
@@ -371,7 +371,7 @@ suite.define(() => {
         runMessage(`dock-progress-${step}`, 34 + step * 2, {
           role: "assistant",
           content: [{ type: "text", text }],
-          aurotroneStreamFallback: {
+          maxStreamFallback: {
             replacementText: text,
             source: "segment",
             itemId: `dock-progress-${step}`,

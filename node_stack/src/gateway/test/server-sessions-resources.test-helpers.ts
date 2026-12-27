@@ -23,21 +23,21 @@ import {
   SESSION_CONTROLLER_DRAIN_TIMEOUT_MS,
 } from "../../sessions/session-controller.lifecycle.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
-import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { unregisterMaxAgentDatabase } from "../../state/max-agent-db-registry.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  listAurotroneRegisteredAgentDatabases,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
-import { drainAurotroneAgentWriteQueuesForTest } from "../../state/aurotrone-agent-write-admission.test-support.js";
+  closeMaxAgentDatabasesAsync,
+  listMaxRegisteredAgentDatabases,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
+import { drainMaxAgentWriteQueuesForTest } from "../../state/max-agent-write-admission.test-support.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseByPathAsync,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { gatewayFixtureLifetime } from "../gateway-fixture-lifetime.test-support.js";
 import { getGatewayLifecycleRuntime } from "../server-lifecycle-runtime-context.js";
 import type { GatewayServerHarness } from "../server.e2e-ws-harness.js";
@@ -74,12 +74,12 @@ export async function settleGatewaySessionStoreFixture(dir: string) {
     }
     await Promise.all(releases);
   }
-  await drainAurotroneAgentWriteQueuesForTest(ownsPath);
+  await drainMaxAgentWriteQueuesForTest(ownsPath);
   const runtime = getGatewayLifecycleRuntime();
   const projection = getSessionRowProjection(runtime && getGatewayContextResolver(runtime)?.());
   if (projection) {
     await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-    await drainAurotroneAgentWriteQueuesForTest(ownsPath);
+    await drainMaxAgentWriteQueuesForTest(ownsPath);
     await projection.ensureMaterialized();
   }
   return { root, ownsPath, projection };
@@ -98,25 +98,25 @@ export async function releaseGatewaySessionStoreFixture(dir: string) {
   }
   if (!projection) {
     await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-    await drainAurotroneAgentWriteQueuesForTest(ownsPath);
+    await drainMaxAgentWriteQueuesForTest(ownsPath);
   }
-  for (const database of listAurotroneRegisteredAgentDatabases()) {
+  for (const database of listMaxRegisteredAgentDatabases()) {
     if (isPathInside(root, database.path)) {
-      unregisterAurotroneAgentDatabase(database);
+      unregisterMaxAgentDatabase(database);
     }
   }
   await projection?.ensureMaterialized();
-  await closeAurotroneAgentDatabasesAsync(root);
+  await closeMaxAgentDatabasesAsync(root);
 
   const sharedDatabasePaths = new Set<string>();
-  registerAurotroneStateDatabaseLifecycleListener((event) => {
+  registerMaxStateDatabaseLifecycleListener((event) => {
     if (event.kind === "opened" && ownsPath(event.database.path)) {
       sharedDatabasePaths.add(event.database.path);
     }
   })();
   for (const databasePath of sharedDatabasePaths) {
     await withTestTimeout(
-      closeAurotroneStateDatabaseByPathAsync(databasePath),
+      closeMaxStateDatabaseByPathAsync(databasePath),
       SESSION_CONTROLLER_DRAIN_TIMEOUT_MS,
       `Timed out closing shared-state fixture database ${JSON.stringify(databasePath)} after ${SESSION_CONTROLLER_DRAIN_TIMEOUT_MS}ms; retaining fixture directory ${JSON.stringify(dir)}`,
     );
@@ -146,7 +146,7 @@ export function installGatewaySessionsTestResources(
         const { startGatewayServerHarness } = await getGatewayServerHarnessModule();
         harness = await startGatewayServerHarness();
       }
-      sharedSessionStoreDir = await fs.realpath(tempDirs.make("aurotrone-sessions-"));
+      sharedSessionStoreDir = await fs.realpath(tempDirs.make("max-sessions-"));
       await setup?.((prefix) => tempDirs.make(prefix));
     },
     cleanup: () =>
@@ -160,7 +160,7 @@ export function installGatewaySessionsTestResources(
           }
           for (const dir of tempDirs.dirs) {
             await releaseGatewaySessionStoreFixture(dir);
-            closeAurotroneAgentDatabasesForTest(dir);
+            closeMaxAgentDatabasesForTest(dir);
           }
           tempDirs.cleanup();
           sharedSessionStoreDir = undefined;
@@ -190,10 +190,10 @@ export function installGatewaySessionsTestResources(
     return sharedSessionStoreDir;
   };
   async function withSessionTestState<T>(
-    options: Parameters<typeof withAurotroneTestState>[0],
-    run: (state: AurotroneTestState) => Promise<T>,
+    options: Parameters<typeof withMaxTestState>[0],
+    run: (state: MaxTestState) => Promise<T>,
   ): Promise<T> {
-    return await withAurotroneTestState(options, (state) =>
+    return await withMaxTestState(options, (state) =>
       runQaGatewayFixture(
         () => run(state),
         disposeSessionReadContexts,

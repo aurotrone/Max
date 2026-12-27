@@ -2,7 +2,7 @@ import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   resolveGatewayLaunchAgentLabel,
   resolveGatewaySystemdServiceName,
@@ -164,23 +164,23 @@ export async function generateTeamShapeFixture(
   const { stateDir } = options;
   mkdirSync(path.dirname(stateDir), { recursive: true });
   mkdirSync(stateDir, { mode: 0o700 });
-  const configPath = path.join(stateDir, "aurotrone.json");
+  const configPath = path.join(stateDir, "max.json");
   for (const directory of ["home", "tmp", "workspace"]) {
     mkdirSync(path.join(stateDir, directory));
   }
   const profile = `team-shape-${options.port}`;
   const env = {
     ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
     TMPDIR: path.join(stateDir, "tmp"),
     TMP: path.join(stateDir, "tmp"),
     TEMP: path.join(stateDir, "tmp"),
     USERPROFILE: path.join(stateDir, "home"),
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_PROFILE: profile,
-    AUROTRONE_LAUNCHD_LABEL: resolveGatewayLaunchAgentLabel(profile),
-    AUROTRONE_SYSTEMD_UNIT: resolveGatewaySystemdServiceName(profile),
-    AUROTRONE_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(profile),
+    MAX_SKIP_CHANNELS: "1",
+    MAX_PROFILE: profile,
+    MAX_LAUNCHD_LABEL: resolveGatewayLaunchAgentLabel(profile),
+    MAX_SYSTEMD_UNIT: resolveGatewaySystemdServiceName(profile),
+    MAX_WINDOWS_TASK_NAME: resolveGatewayWindowsTaskName(profile),
     ...(process.env.DEVELOPER_DIR ? { DEVELOPER_DIR: process.env.DEVELOPER_DIR } : {}),
   };
   const previousEnv = process.env;
@@ -223,7 +223,7 @@ export async function generateTeamShapeFixture(
         ),
       },
       logging: { file: path.join(stateDir, "gateway.log") },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     for (const agent of Object.values(config.agents.entries)) {
       mkdirSync(agent.workspace, { recursive: true });
     }
@@ -234,17 +234,17 @@ export async function generateTeamShapeFixture(
       { seedTeamShapeExtras },
       agentDb,
       stateDb,
-      { retainAurotroneStateDatabaseForIdle },
+      { retainMaxStateDatabaseForIdle },
     ] = await Promise.all([
       import("./team-shape-sessions.ts"),
       import("./team-shape-extras.ts"),
-      import("../../src/state/aurotrone-agent-db.js"),
-      import("../../src/state/aurotrone-state-db.js"),
-      import("../../src/state/aurotrone-state-db-cache.js"),
+      import("../../src/state/max-agent-db.js"),
+      import("../../src/state/max-state-db.js"),
+      import("../../src/state/max-state-db-cache.js"),
     ]);
-    const agent = agentDb.openAurotroneAgentDatabase({ agentId: options.agentId ?? "main" });
-    const state = stateDb.openAurotroneStateDatabase();
-    const releaseState = retainAurotroneStateDatabaseForIdle(state);
+    const agent = agentDb.openMaxAgentDatabase({ agentId: options.agentId ?? "main" });
+    const state = stateDb.openMaxStateDatabase();
+    const releaseState = retainMaxStateDatabaseForIdle(state);
     let summary;
     try {
       await agent.walMaintenance.stop();
@@ -263,7 +263,7 @@ export async function generateTeamShapeFixture(
       state.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       const { sessions, generationMs: sessionGenerationMs, ...sessionMetrics } = seeded;
       summary = {
-        format: "aurotrone-team-shape-v1",
+        format: "max-team-shape-v1",
         profile,
         seed: options.seed,
         now: options.now,
@@ -279,8 +279,8 @@ export async function generateTeamShapeFixture(
       };
     } finally {
       releaseState();
-      await agentDb.closeAurotroneAgentDatabasesAsync();
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await agentDb.closeMaxAgentDatabasesAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
     }
     writeFileSync(
       path.join(stateDir, "team-shape-summary.json"),
@@ -324,7 +324,7 @@ Linux generation pauses at 1 GiB of dirty pages and stops at 2 GiB.`);
     console.log(`Starting fixture Gateway at ws://127.0.0.1:${options.port}`);
     const result = await runManagedCommand({
       bin: "pnpm",
-      args: ["aurotrone", "gateway", "run", "--bind", "loopback", "--port", String(options.port)],
+      args: ["max", "gateway", "run", "--bind", "loopback", "--port", String(options.port)],
       cwd: fileURLToPath(new URL("../../", import.meta.url)),
       env,
       stdio: "inherit",

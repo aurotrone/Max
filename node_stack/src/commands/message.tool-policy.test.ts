@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { registerSlackTextPlugin } from "../infra/outbound/message-action-runner.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
@@ -15,9 +15,9 @@ import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const readProvenance = vi.hoisted(() => vi.fn<() => Promise<TemplateInstallSchemaVersionRow[]>>());
 // mock-isolation: Supply only persisted consent rows; config, policy, and message dispatch are real.
-vi.mock("../state/aurotrone-state-worker-store.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-store.js")>()),
-  runAurotroneStateWorkerOperation: readProvenance,
+vi.mock("../state/max-state-worker-store.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/max-state-worker-store.js")>()),
+  runMaxStateWorkerOperation: readProvenance,
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtime = createThrowingTestRuntime();
@@ -31,7 +31,7 @@ const opts = {
 };
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("message-consent-"));
+  vi.stubEnv("MAX_STATE_DIR", tempDirs.make("message-consent-"));
   readProvenance.mockReset().mockResolvedValue([]);
   resetPluginRuntimeStateForTest();
   registerSlackTextPlugin(["default"], undefined, "direct", {
@@ -46,11 +46,11 @@ afterEach(() => {
 });
 
 function pinConfig(tools: AgentToolsConfig) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: { systemAgent: { agentId: "main" } },
       entries: {
-        main: { workspace: path.join(process.env.AUROTRONE_STATE_DIR!, "workspace"), tools },
+        main: { workspace: path.join(process.env.MAX_STATE_DIR!, "workspace"), tools },
       },
     },
   };

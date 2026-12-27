@@ -76,7 +76,7 @@ export function resolveEmbeddedRunTerminalTimeout(input: {
           "If `agents.defaults.timeoutSeconds` or a run-specific timeout is lower, raise that ceiling too; provider timeouts cannot extend a model attempt budget."
         : "Request timed out before a response was generated: the run reached its " +
           `${formatDurationHuman(input.runParams.timeoutMs)} limit. Please try again, or raise the limit ` +
-          "with `--timeout <seconds>` for `aurotrone agent`, or `agents.defaults.timeoutSeconds` in your config.";
+          "with `--timeout <seconds>` for `max agent`, or `agents.defaults.timeoutSeconds` in your config.";
   const timeoutText = input.attempt.promptTimeoutOutcome?.message?.trim() || defaultTimeoutText;
   const payload = { text: timeoutText, isError: true };
   const detail = timeoutText.split(ERROR_DETAILS_SEPARATOR)[1];

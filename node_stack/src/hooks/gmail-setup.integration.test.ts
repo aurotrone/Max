@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 
@@ -12,7 +12,7 @@ describePosix("Gmail setup diagnostics through real command execution", () => {
   ] as const)(
     "masks $tailscale setup output (json=$json) without changing stored or delivered tokens",
     async ({ tailscale, json }) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { label: "gmail-summary", scenario: "minimal" },
         async (state) => {
           const hookToken = "hook-secret-for-gmail-setup-fixture";
@@ -103,7 +103,7 @@ describePosix("Gmail setup diagnostics through real command execution", () => {
   it.each(["login", "watch"])(
     "propagates a bounded %s failure without writing config",
     async (failure) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { label: "gmail-diagnostics", scenario: "minimal" },
         async (state) => {
           const binDir = state.path("bin");

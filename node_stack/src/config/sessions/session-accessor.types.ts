@@ -5,8 +5,8 @@ import type {
   InternalSessionTranscriptUpdate,
   SessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/max-agent-execution-admission-contract.js";
+import type { MaxConfig } from "../types.max.js";
 import type { SessionLifecycleStoreTarget } from "./session-accessor.lifecycle-types.js";
 import type { SessionEntryCreationOperation } from "./session-accessor.sqlite-entry-cache.types.js";
 import type { SessionCreationOperation } from "./session-creation-operation.js";
@@ -42,7 +42,7 @@ export type SessionAccessScope = {
 
 export type LogicalSessionAccessScope = {
   agentId?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   sessionKey: string;
 };
@@ -90,7 +90,7 @@ export type QualifiedSessionEntryAccessTarget = ResolvedSessionEntryStoreTarget 
 export type SessionEntryCandidateAccessScope = {
   agentId: string;
   candidateKeys: readonly string[];
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   fallback?: {
     entry: SessionEntry;
@@ -230,7 +230,7 @@ export type TranscriptMessageAppendOptions<TMessage> = {
   };
   expectedTranscript?: SessionTranscriptContextVersion;
   appendIntent?: "active-branch";
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   cwd?: string;
   idempotencyLookup?: "scan" | "scan-assistant" | "caller-checked";
   expectedMutationAt?: number | null;
@@ -260,7 +260,7 @@ export type LatestTranscriptAssistantText = {
   id?: string;
   text: string;
   timestamp?: number;
-  aurotroneDelivery?: AssistantMessage["aurotroneDelivery"];
+  maxDelivery?: AssistantMessage["maxDelivery"];
 };
 
 export type SessionTranscriptWriteLockAccessorContext = {
@@ -322,7 +322,7 @@ export type SessionTranscriptTurnWriteContext = Partial<SessionTranscriptRuntime
 export type SessionTranscriptTurnPersistOptions = {
   assertCurrent?: () => void;
   acceptedResultGuard?: { expectedWriterRunId: string | null; errorMessage: string };
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   cwd?: string;
   expectedSessionId?: string;
   initialSessionEntry?: SessionEntry;

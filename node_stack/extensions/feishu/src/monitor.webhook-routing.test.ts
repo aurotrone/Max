@@ -1,7 +1,7 @@
 import { createConnection } from "node:net";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
@@ -22,8 +22,8 @@ import {
 const host = vi.hoisted(() => ({
   listener: undefined as { port: number; host?: string } | undefined,
 }));
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>()),
   getWebhookLegacyListener: () => host.listener,
 }));
 
@@ -42,7 +42,7 @@ afterEach(async () => {
   await cleanupFeishuMonitorStateForTests();
 });
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
+  vi.doUnmock("max/plugin-sdk/webhook-ingress");
   vi.resetModules();
 });
 

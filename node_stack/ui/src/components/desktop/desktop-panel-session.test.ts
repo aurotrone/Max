@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import type { DesktopObserveResult, EnvironmentSummary } from "@aurotrone/gateway-protocol";
+import type { DesktopObserveResult, EnvironmentSummary } from "@max/gateway-protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
@@ -158,7 +158,7 @@ describe("session desktop connection", () => {
     }
     const show = (environmentId: string = desktopEnvironment.id) =>
       panel.handleToggleRequest(
-        new CustomEvent("aurotrone:desktop-toggle", {
+        new CustomEvent("max:desktop-toggle", {
           detail: { open: true, ...(explicit ? { environmentId } : {}) },
         }),
       );
@@ -222,7 +222,7 @@ describe("session desktop connection", () => {
       await waitForStatus(request);
       expect(reads).toBe(1);
       await vi.advanceTimersByTimeAsync(2_000);
-      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
+      expect(panel.querySelector("max-panel-loading-skeleton")).not.toBeNull();
       expect(panel.textContent).toContain("Starting your device");
       const takeControl = [
         ...panel.querySelectorAll<HTMLButtonElement>('button[aria-label="Take control"]'),

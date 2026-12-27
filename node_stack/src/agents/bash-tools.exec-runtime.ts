@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { formatErrorMessage } from "@max/normalization-core/error-coercion";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import {
   captureDiagnosticToolExecutionAwaiting,
   recordDiagnosticToolExecutionDeadline,
@@ -94,13 +94,13 @@ function resolveExecTimeoutMs(timeoutSec: number | null | undefined): number | u
 }
 
 export const DEFAULT_MAX_OUTPUT = clampWithDefault(
-  readEnvInt("AUROTRONE_BASH_MAX_OUTPUT_CHARS", "PI_BASH_MAX_OUTPUT_CHARS"),
+  readEnvInt("MAX_BASH_MAX_OUTPUT_CHARS", "PI_BASH_MAX_OUTPUT_CHARS"),
   200_000,
   1_000,
   200_000,
 );
 export const DEFAULT_PENDING_MAX_OUTPUT = clampWithDefault(
-  readEnvInt("AUROTRONE_BASH_PENDING_MAX_OUTPUT_CHARS"),
+  readEnvInt("MAX_BASH_PENDING_MAX_OUTPUT_CHARS"),
   30_000,
   1_000,
   200_000,
@@ -279,7 +279,7 @@ export async function runExecProcess({
   const resolveNotificationContext = resolveGatewayContext ?? (() => gatewayContext);
   const shellRuntimeEnv: Record<string, string> = {
     ...opts.env,
-    AUROTRONE_SHELL: "exec",
+    MAX_SHELL: "exec",
   };
 
   const taskCleanup =
@@ -681,7 +681,7 @@ export async function runExecProcess({
     }
     if (!opts.sandbox && !durable) {
       session.outputFile = await runInDetachedAsyncContext(() =>
-        openPrivateTempFileStream("aurotrone-exec", EXEC_OUTPUT_FILE_MAX_BYTES, {
+        openPrivateTempFileStream("max-exec", EXEC_OUTPUT_FILE_MAX_BYTES, {
           owner: opts.spillOwner,
         }),
       );

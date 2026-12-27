@@ -12,25 +12,25 @@ import { baseScenario, type Scene } from "../control-ui-parity/scenarios.ts";
 const chat = {
   route: "chat",
   path: `/chat?session=${sessionKey}`,
-  ready: "aurotrone-chat-pane",
+  ready: "max-chat-pane",
 } as const;
 const secrets = {
   route: "secrets",
   path: "/settings/secrets",
-  ready: "aurotrone-secrets-page",
+  ready: "max-secrets-page",
 } as const;
 const channels = {
   route: "channels",
   path: "/settings/channels",
-  ready: "aurotrone-channels-page",
+  ready: "max-channels-page",
 } as const;
 const skills = {
   route: "skill-settings",
   path: "/settings/skills?agent=main",
-  ready: "aurotrone-skills-page",
+  ready: "max-skills-page",
 } as const;
 const [ownSkill, sharedSkill, teamSkill] = buildSkillLibraryMock();
-const banner = readFileSync(new URL("../../docs/assets/aurotrone-banner-dark.png", import.meta.url));
+const banner = readFileSync(new URL("../../docs/assets/max-banner-dark.png", import.meta.url));
 
 const groupScenario: ControlUiMockGatewayScenario = {
   sessionGroups: ["Client work"],
@@ -115,7 +115,7 @@ const channelScenario: ControlUiMockGatewayScenario = {
           {
             value: "primary",
             label: "Primary iMessage connection",
-            hint: "The main iMessage connection for this Aurotrone gateway",
+            hint: "The main iMessage connection for this Max gateway",
           },
           { value: "another", label: "Add another iMessage account" },
         ],
@@ -148,7 +148,7 @@ export const dialogScenes: Scene[] = [
     label: "Command palette",
     prepare: async (page) => {
       await page.keyboard.press("ControlOrMeta+K");
-      await page.locator("aurotrone-command-palette .cmd-palette__input:not([disabled])").waitFor();
+      await page.locator("max-command-palette .cmd-palette__input:not([disabled])").waitFor();
     },
   },
   {
@@ -157,7 +157,7 @@ export const dialogScenes: Scene[] = [
     label: "Keyboard shortcuts",
     prepare: async (page) => {
       await page
-        .locator("aurotrone-app-sidebar")
+        .locator("max-app-sidebar")
         .getByRole("button", { name: "Sessions", exact: true })
         .click();
       await page.keyboard.press("ControlOrMeta+/");
@@ -172,7 +172,7 @@ export const dialogScenes: Scene[] = [
       methodResponses: { "config.get": { exists: true, valid: true, sourceConfig: {} } },
     },
     prepare: async (page) => {
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       await sidebar.locator(".sidebar-agent-card__main").click();
       await sidebar.locator('[data-value="command:new-agent"]').click();
       await page.locator(".agent-create-dialog").waitFor();
@@ -207,18 +207,18 @@ export const dialogScenes: Scene[] = [
   {
     route: "new-session",
     path: "/new",
-    ready: "aurotrone-new-session-page",
+    ready: "max-new-session-page",
     id: "dialog-connect-machine",
     label: "Connect a machine",
     prepare: async (page, gateway) => {
       const joinUrl = "https://gateway.example.test/j/retention";
-      const command = `npx -y aurotrone connect ${joinUrl} --service`;
+      const command = `npx -y max connect ${joinUrl} --service`;
       await gateway.setMethodResponse("device.pair.setupCode", {
         setupCode: "SYNTHETIC",
         joinUrl,
         command: `${command} --session-host`,
         serviceCommand: command,
-        installedCommand: `aurotrone connect ${joinUrl} --service --session-host`,
+        installedCommand: `max connect ${joinUrl} --service --session-host`,
         gatewayUrl: "wss://gateway.example.test",
         auth: "token",
         urlSource: "test",
@@ -267,7 +267,7 @@ export const dialogScenes: Scene[] = [
       await gateway.emitGatewayEvent("update.available", { updateAvailable });
       await page.locator(".sidebar-issues-button:visible").click();
       const issue = page.locator(
-        'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
+        'max-sidebar-update-card[data-attention-kind="updateAvailable"]',
       );
       await issue.locator("summary").click();
       await issue.locator(".sidebar-update-card__action").click();
@@ -285,10 +285,10 @@ export const dialogScenes: Scene[] = [
         expiresAtMs: Date.now() + 600_000,
         request: { command: "echo synthetic", agentId: "main", sessionKey: "agent:main:other" },
       });
-      await page.locator("aurotrone-sidebar-attention .sidebar-issues-button").click();
+      await page.locator("max-sidebar-attention .sidebar-issues-button").click();
       await page
         .locator(
-          'aurotrone-sidebar-attention #sidebar-issues-panel [data-approval-id="retention-approval"]',
+          'max-sidebar-attention #sidebar-issues-panel [data-approval-id="retention-approval"]',
         )
         .waitFor();
     },
@@ -305,7 +305,7 @@ export const dialogScenes: Scene[] = [
             {
               type: "image",
               url: `data:image/png;base64,${banner.toString("base64")}`,
-              alt: "Aurotrone banner",
+              alt: "Max banner",
             },
           ],
           timestamp: 1_800_000_000_000,
@@ -313,9 +313,9 @@ export const dialogScenes: Scene[] = [
       ],
     },
     prepare: async (page) => {
-      await page.getByRole("button", { name: "Open image Aurotrone banner", exact: true }).click();
+      await page.getByRole("button", { name: "Open image Max banner", exact: true }).click();
       await page
-        .getByRole("dialog", { name: "Image preview: Aurotrone banner", exact: true })
+        .getByRole("dialog", { name: "Image preview: Max banner", exact: true })
         .waitFor();
       await page.getByRole("button", { name: "Download image", exact: true }).waitFor();
     },
@@ -339,7 +339,7 @@ export const dialogScenes: Scene[] = [
       await page.getByRole("button", { name: "Expand table", exact: true }).click();
       await page.getByRole("dialog", { name: "Expanded table", exact: true }).waitFor();
       await page
-        .locator("aurotrone-modal-dialog.markdown-table-modal")
+        .locator("max-modal-dialog.markdown-table-modal")
         .getByRole("cell", { name: "Ready", exact: true })
         .waitFor();
     },
@@ -353,7 +353,7 @@ export const dialogScenes: Scene[] = [
       await page.getByRole("menuitem", { name: "Advanced", exact: true }).hover();
       await page.getByRole("menuitem", { name: "Open in", exact: true }).hover();
       await page.getByText("Continue in terminal…", { exact: true }).click();
-      await page.locator("aurotrone-modal-dialog.continue-in-terminal-dialog").waitFor();
+      await page.locator("max-modal-dialog.continue-in-terminal-dialog").waitFor();
     },
   },
   {
@@ -375,7 +375,7 @@ export const dialogScenes: Scene[] = [
         .getByRole("button", { name: "Run setup", exact: true })
         .click();
       await page
-        .locator(".channels-wizard aurotrone-select-picker .picker-select__trigger")
+        .locator(".channels-wizard max-select-picker .picker-select__trigger")
         .waitFor();
     },
   },
@@ -417,7 +417,7 @@ export const dialogScenes: Scene[] = [
     prepare: async (page) => {
       await page.getByRole("button", { name: label, exact: true }).click();
       await page
-        .locator("aurotrone-modal-dialog")
+        .locator("max-modal-dialog")
         .getByLabel("Skill name", { exact: true })
         .waitFor();
     },
@@ -429,7 +429,7 @@ export const dialogScenes: Scene[] = [
     scenario: skillScenario,
     prepare: async (page) => {
       await page.getByRole("button", { name: /release-notes Draft concise/u }).click();
-      await page.locator("aurotrone-modal-dialog").getByLabel("SKILL.md", { exact: true }).waitFor();
+      await page.locator("max-modal-dialog").getByLabel("SKILL.md", { exact: true }).waitFor();
     },
   },
   {

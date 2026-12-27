@@ -5,13 +5,13 @@ import {
   matchesMentionPatterns,
   matchesMentionWithExplicit,
   resolveInboundMentionDecision,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   createChannelIngressResolver,
   resolveChannelMessageIngress,
   resolveStableChannelMessageIngress,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 
 export function createQaRunnerRuntime(): PluginRuntime {
   const sessions = new Set<string>();

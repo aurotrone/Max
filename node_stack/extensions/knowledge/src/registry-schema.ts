@@ -4,7 +4,7 @@ import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   tableExists,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 import type { KnowledgeSchema } from "./storage-schema.js";
 
 export type RegistryTables = {

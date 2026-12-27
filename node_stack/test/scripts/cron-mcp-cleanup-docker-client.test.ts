@@ -24,20 +24,20 @@ afterEach(() => {
 describe("cron MCP cleanup docker client", () => {
   it("rejects malformed probe pid wait limits", () => {
     expect(readCronMcpCleanupProbePidWaitMs({})).toBe(120_000);
-    expect(readCronMcpCleanupProbePidWaitMs({ AUROTRONE_CRON_MCP_CLEANUP_PID_WAIT_MS: "250" })).toBe(
+    expect(readCronMcpCleanupProbePidWaitMs({ MAX_CRON_MCP_CLEANUP_PID_WAIT_MS: "250" })).toBe(
       250,
     );
     for (const value of ["1.5", "1e3", "10ms", "0"]) {
       expect(() =>
         readCronMcpCleanupProbePidWaitMs({
-          AUROTRONE_CRON_MCP_CLEANUP_PID_WAIT_MS: value,
+          MAX_CRON_MCP_CLEANUP_PID_WAIT_MS: value,
         }),
-      ).toThrow("invalid AUROTRONE_CRON_MCP_CLEANUP_PID_WAIT_MS");
+      ).toThrow("invalid MAX_CRON_MCP_CLEANUP_PID_WAIT_MS");
     }
   });
 
   it.each(["missing", "malformed"])("bounds %s probe pid waits", async (fixture) => {
-    const root = tempDirs.make("aurotrone-cron-mcp-client-");
+    const root = tempDirs.make("max-cron-mcp-client-");
     const pidPath = path.join(root, "probe.pid");
     if (fixture === "malformed") {
       fs.writeFileSync(pidPath, "123abc\n", "utf8");

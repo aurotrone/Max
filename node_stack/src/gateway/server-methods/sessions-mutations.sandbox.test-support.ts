@@ -10,9 +10,9 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { startSessionMutationRequest } from "./sessions-mutations.native-consent.test-support.js";
 import type {
   GatewayClient,
@@ -26,8 +26,8 @@ export function registerSessionSandboxMutationTests({
   withState,
 }: {
   client: () => GatewayClient;
-  context: (cfg: AurotroneConfig) => GatewayRequestContext;
-  withState: (run: (state: AurotroneTestState) => Promise<void>) => Promise<void>;
+  context: (cfg: MaxConfig) => GatewayRequestContext;
+  withState: (run: (state: MaxTestState) => Promise<void>) => Promise<void>;
 }) {
   const withSession = (
     name: string,
@@ -56,7 +56,7 @@ export function registerSessionSandboxMutationTests({
     method: "sessions.patch" | "sessions.patchMany",
     params: Record<string, unknown>,
     requestClient = adminClient(),
-    cfg: AurotroneConfig = {},
+    cfg: MaxConfig = {},
     sessionMutationAuthorization?: SessionMutationAuthorization,
   ) => {
     const { respond, running } = startSessionMutationRequest(method, params, {
@@ -137,7 +137,7 @@ export function registerSessionSandboxMutationTests({
   it("keeps opt-out local and restores inheritance with CAS", () =>
     withSession("sandbox-choice", { lifecycleRevision: "generation" }, async ({ key, scope }) => {
       const sibling = "agent:main:sandbox-sibling";
-      const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
+      const cfg: MaxConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
       await upsertSessionEntryCore(
         { ...scope, sessionKey: sibling },
         { sessionId: "sandbox-sibling", updatedAt: 1 },

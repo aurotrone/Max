@@ -1,4 +1,4 @@
-export const MATERIALIZED_SANDBOX_SKILLS_WORKSPACE_PARTS = [".aurotrone", "sandbox-skills"] as const;
+export const MATERIALIZED_SANDBOX_SKILLS_WORKSPACE_PARTS = [".max", "sandbox-skills"] as const;
 export const MATERIALIZED_SANDBOX_SKILLS_WORKSPACE =
   MATERIALIZED_SANDBOX_SKILLS_WORKSPACE_PARTS.join("/");
 

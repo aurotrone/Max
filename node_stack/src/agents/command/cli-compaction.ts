@@ -1,9 +1,9 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { floorPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import { resolveFreshSessionTotalTokens, type SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { buildGenericCliContextEngineHostSupport } from "../../context-engine/host-compat.js";
 import { ensureContextEnginesInitialized } from "../../context-engine/init.js";
 import { resolveContextEngine } from "../../context-engine/registry.js";
@@ -16,7 +16,7 @@ import { runWithAsyncWorkResources } from "../../shared/async-work-resources.js"
 import { AsyncWorkScope, captureAsyncWorkTracker } from "../../shared/async-work-scope.js";
 import type { SkillSnapshot } from "../../skills/types.js";
 import { createPreparedEmbeddedAgentSettingsManager } from "../agent-project-settings.js";
-import { AUROTRONE_AGENT_RUNTIME_ID, normalizeOptionalAgentRuntimeId } from "../agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID, normalizeOptionalAgentRuntimeId } from "../agent-runtime-id.js";
 import { resolveCliBackendConfig } from "../cli-backends.js";
 import { clearCliSessionInStore } from "../cli-session-store.js";
 import { exceedsContextWindow } from "../context-pressure.js";
@@ -50,7 +50,7 @@ import { recordCliCompactionInStore } from "./session-store.js";
 
 type CliCompactionContext = {
   sessionAgentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   workspaceDir: string;
   cwd?: string;
@@ -133,7 +133,7 @@ function isNativeHarnessCompactionSession(
   provider: string,
 ): sessionEntry is SessionEntry {
   const harnessId = sessionEntry?.agentHarnessId?.trim().toLowerCase();
-  if (!harnessId || normalizeOptionalAgentRuntimeId(harnessId) === AUROTRONE_AGENT_RUNTIME_ID) {
+  if (!harnessId || normalizeOptionalAgentRuntimeId(harnessId) === MAX_AGENT_RUNTIME_ID) {
     return false;
   }
   const providerId = provider.trim().toLowerCase();
@@ -271,7 +271,7 @@ export async function runCliTurnCompactionLifecycle(
     );
     if (
       params.sessionEntry?.modelSelectionLocked === true &&
-      lockedHarnessRuntime !== AUROTRONE_AGENT_RUNTIME_ID &&
+      lockedHarnessRuntime !== MAX_AGENT_RUNTIME_ID &&
       !nativeSessionEntry
     ) {
       throw new Error("CLI compaction cannot replace a model-locked native harness runtime");

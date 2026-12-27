@@ -6,7 +6,7 @@ import { isTruthyEnvValue } from "./env.js";
 import { UPDATE_RUN_TEXT_LIMIT } from "./update-run-limits.js";
 import type { UpdateStepResult } from "./update-step-result.js";
 
-const TRACE_ENV = "AUROTRONE_GATEWAY_STARTUP_TRACE";
+const TRACE_ENV = "MAX_GATEWAY_STARTUP_TRACE";
 const TRACE_MARKER = "[gateway] startup trace: ";
 const DOCTOR_TRACE = /\[gateway\] startup trace: doctor\.([^\s"]+) (\d+(?:\.\d+)?)ms(?=[\s"]|$)/u;
 const CONTRIBUTION_PREFIX = "contribution.";

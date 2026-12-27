@@ -3,7 +3,7 @@
 `readSecureFile()` is for absolute file paths that should be treated like credentials or other sensitive local inputs. It is stricter than `fs.readFile()` and different from `root().read()`: the file path is absolute, but the read is still fd-pinned and permission-checked before bytes are returned.
 
 ```ts
-import { readSecureFile } from "@aurotrone/fs-safe/secure-file";
+import { readSecureFile } from "@max/fs-safe/secure-file";
 
 const { buffer, realPath, permissions } = await readSecureFile({
   filePath: "/var/lib/app/auth.token",

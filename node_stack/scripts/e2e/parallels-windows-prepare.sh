@@ -2,11 +2,11 @@
 set -euo pipefail
 
 VM_NAME="Windows 11"
-AUROTRONE_PARALLELS_WINDOWS_API=1
+MAX_PARALLELS_WINDOWS_API=1
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TODAY="$(date +%F)"
 CLEAN_SNAPSHOT="windows-11-clean-os-${TODAY}"
-BASELINE_SNAPSHOT="pre-aurotrone-native-e2e-${TODAY}"
+BASELINE_SNAPSHOT="pre-max-native-e2e-${TODAY}"
 GUEST_PROFILE=""
 GUEST_PROFILE_PS=""
 GUEST_ARCH=""
@@ -15,9 +15,9 @@ VC_RUNTIME_CHECK='if exist "%WINDIR%\System32\vcruntime140.dll" (exit /b 0) else
 WINDOWS_REBOOT_REQUIRED=0
 WINDOWS_REBOOT_STARTED=0
 SNAPSHOT=""
-SECURE_STAGE_DIR="C:/ProgramData/AurotronePrerequisiteInstallers"
+SECURE_STAGE_DIR="C:/ProgramData/MaxPrerequisiteInstallers"
 COMMAND="help"
-if [[ "${AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" != "1" ]]; then
+if [[ "${MAX_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" != "1" ]]; then
   COMMAND="${1:-help}"
   if [[ $# -gt 0 ]]; then
     shift
@@ -39,8 +39,8 @@ Usage: scripts/e2e/parallels-windows-prepare.sh <command> [options]
 
 Commands:
   inventory   List the VM, hardware facts, and snapshots.
-  prepare     Create a clean snapshot, provision the reusable Aurotrone baseline, and snapshot it.
-  verify      Verify base prerequisites and prove the guest contains no Aurotrone product state.
+  prepare     Create a clean snapshot, provision the reusable Max baseline, and snapshot it.
+  verify      Verify base prerequisites and prove the guest contains no Max product state.
   restore     Restore a snapshot by exact name or id.
 
 Options:
@@ -51,13 +51,13 @@ Options:
   -h, --help                  Show this help.
 
 prepare assumes Parallels Desktop is installed/activated and a Windows 11 VM already exists.
-It installs reusable Aurotrone prerequisites: WSL platform/package, Git, Node/npm, and Visual C++ runtime.
-It refuses to create the baseline when the guest contains an Aurotrone CLI, app package, process,
+It installs reusable Max prerequisites: WSL platform/package, Git, Node/npm, and Visual C++ runtime.
+It refuses to create the baseline when the guest contains an Max CLI, app package, process,
 tray state, or WSL distro.
 EOF
 }
 
-if [[ "${AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" != "1" ]]; then
+if [[ "${MAX_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" != "1" ]]; then
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --vm)
@@ -300,7 +300,7 @@ for snapshot_id, item in data.items():
         raise SystemExit(0)
 prefixes = {
     "clean": "windows-11-clean-os-",
-    "e2e": "pre-aurotrone-native-e2e-",
+    "e2e": "pre-max-native-e2e-",
 }
 prefix = prefixes.get(requested.lower())
 if prefix:
@@ -356,7 +356,7 @@ create_clean_snapshot_if_raw() {
     say "Skipping clean-OS snapshot because reusable prerequisites are already installed"
     return
   fi
-  create_snapshot "$CLEAN_SNAPSHOT" "Clean Windows baseline before Aurotrone development prerequisites."
+  create_snapshot "$CLEAN_SNAPSHOT" "Clean Windows baseline before Max development prerequisites."
 }
 
 restore_snapshot() {
@@ -382,21 +382,21 @@ inventory() {
 clean_state_script() {
   cat <<'PS'
 $dirty = [System.Collections.Generic.List[string]]::new()
-if (Get-Command aurotrone.cmd -ErrorAction SilentlyContinue) { $dirty.Add('aurotrone.cmd on PATH') }
-if (Test-Path (Join-Path $env:USERPROFILE '.aurotrone')) { $dirty.Add('Aurotrone CLI state directory exists') }
-if (Test-Path (Join-Path $env:APPDATA 'AurotroneTray')) { $dirty.Add('AurotroneTray AppData exists') }
-if (Test-Path (Join-Path $env:APPDATA 'AurotroneTray-Dev')) { $dirty.Add('AurotroneTray-Dev AppData exists') }
-if (Test-Path (Join-Path $env:LOCALAPPDATA 'AurotroneTray')) { $dirty.Add('Aurotrone Companion install/state directory exists') }
-if (Test-Path (Join-Path $env:LOCALAPPDATA 'AurotroneTray-Dev')) { $dirty.Add('Aurotrone Companion dev install/state directory exists') }
-if (Get-AppxPackage -Name '*Aurotrone*' -ErrorAction SilentlyContinue) { $dirty.Add('Aurotrone app package installed') }
-if (Get-Process -Name '*Aurotrone*' -ErrorAction SilentlyContinue) { $dirty.Add('Aurotrone process running') }
+if (Get-Command max.cmd -ErrorAction SilentlyContinue) { $dirty.Add('max.cmd on PATH') }
+if (Test-Path (Join-Path $env:USERPROFILE '.max')) { $dirty.Add('Max CLI state directory exists') }
+if (Test-Path (Join-Path $env:APPDATA 'MaxTray')) { $dirty.Add('MaxTray AppData exists') }
+if (Test-Path (Join-Path $env:APPDATA 'MaxTray-Dev')) { $dirty.Add('MaxTray-Dev AppData exists') }
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'MaxTray')) { $dirty.Add('Max Companion install/state directory exists') }
+if (Test-Path (Join-Path $env:LOCALAPPDATA 'MaxTray-Dev')) { $dirty.Add('Max Companion dev install/state directory exists') }
+if (Get-AppxPackage -Name '*Max*' -ErrorAction SilentlyContinue) { $dirty.Add('Max app package installed') }
+if (Get-Process -Name '*Max*' -ErrorAction SilentlyContinue) { $dirty.Add('Max process running') }
 $uninstallRoots = @(
   'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*',
   'HKLM:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*',
   'HKLM:/Software/WOW6432Node/Microsoft/Windows/CurrentVersion/Uninstall/*'
 )
-if (Get-ItemProperty $uninstallRoots -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Aurotrone Companion*' }) {
-  $dirty.Add('Aurotrone Companion uninstall registration exists')
+if (Get-ItemProperty $uninstallRoots -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Max Companion*' }) {
+  $dirty.Add('Max Companion uninstall registration exists')
 }
 $distros = @(wsl.exe -l -q 2>$null | Where-Object { $_.Trim() })
 if ($distros.Count -gt 0) { $dirty.Add('WSL distro exists: ' + ($distros -join ', ')) }
@@ -501,13 +501,13 @@ ensure_wsl_package() {
   run_bounded 720 prlctl exec "$VM_NAME" curl.exe -fL --connect-timeout 20 --max-time 600 "$url" -o "$wsl_msi" || die "WSL download transport exceeded 12 minutes"
   signature="$(guest_system_ps "\$signature = Get-AuthenticodeSignature '${wsl_msi}'; if (\$signature.Status -eq 'Valid' -and \$signature.SignerCertificate.Subject -match 'Microsoft Corporation') { 'Valid' } else { \$signature.Status.ToString() + ': ' + \$signature.SignerCertificate.Subject }" | tr -d '\r' | tail -n 1)"
   [[ "$signature" == "Valid" ]] || die "WSL MSI signature was not valid Microsoft code: $signature"
-  run_windows_installer msiexec.exe /i 'C:\ProgramData\AurotronePrerequisiteInstallers\WSL.msi' /qn /norestart '/L*v' 'C:\Windows\Temp\aurotrone-wsl-install.log'
+  run_windows_installer msiexec.exe /i 'C:\ProgramData\MaxPrerequisiteInstallers\WSL.msi' /qn /norestart '/L*v' 'C:\Windows\Temp\max-wsl-install.log'
   finish_installer_reboot
 
 
   wait_for_check WSL 'wsl.exe --version'
   ensure_wsl_default_version
-  guest_system_ps "Remove-Item -LiteralPath '${wsl_msi}','C:/Windows/Temp/aurotrone-wsl-install.log' -Force -ErrorAction SilentlyContinue"
+  guest_system_ps "Remove-Item -LiteralPath '${wsl_msi}','C:/Windows/Temp/max-wsl-install.log' -Force -ErrorAction SilentlyContinue"
 }
 
 resolve_winget_manifest() {
@@ -551,14 +551,14 @@ winget_download() {
   manifest_fact="$(resolve_winget_manifest "$package_id")"
   version="${manifest_fact%%|*}"
   WINGET_EXPECTED_HASH="${manifest_fact#*|}"
-  local download_dir="${GUEST_PROFILE//\//\\}\\Downloads\\AurotronePrereqs"
-  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -Recurse -Force }"
+  local download_dir="${GUEST_PROFILE//\//\\}\\Downloads\\MaxPrereqs"
+  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs' -Recurse -Force }"
   guest_user_cmd "if not exist \"${download_dir}\" mkdir \"${download_dir}\" & winget.exe download --source winget --id ${package_id} -e --version \"${version}\" --scope machine --download-directory \"${download_dir}\" --accept-source-agreements --accept-package-agreements --disable-interactivity"
 }
 
 downloaded_installer() {
   local pattern="$1"
-  guest_user_ps "Get-ChildItem -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -File | Where-Object { \$_.Name -like '${pattern}' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName" | tr -d '\r' | tail -n 1
+  guest_user_ps "Get-ChildItem -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs' -File | Where-Object { \$_.Name -like '${pattern}' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName" | tr -d '\r' | tail -n 1
 }
 
 stage_installer() {
@@ -644,7 +644,7 @@ ensure_node() {
   run_windows_installer msiexec.exe /i "$installer" /qn /norestart
   finish_installer_reboot
   wait_for_check Node.js 'where node.exe'
-  guest_node_supported || die "installed Node.js does not satisfy the Aurotrone runtime requirement"
+  guest_node_supported || die "installed Node.js does not satisfy the Max runtime requirement"
 }
 
 ensure_vc_runtime() {
@@ -663,7 +663,7 @@ ensure_vc_runtime() {
 }
 
 cleanup_installers() {
-  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs' -Recurse -Force }"
+  guest_user_ps "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs') { Remove-Item -LiteralPath '${GUEST_PROFILE_PS}/Downloads/MaxPrereqs' -Recurse -Force }"
   guest_system_ps "if (Test-Path -LiteralPath '${SECURE_STAGE_DIR}') { Remove-Item -LiteralPath '${SECURE_STAGE_DIR}' -Recurse -Force }"
 }
 
@@ -705,11 +705,11 @@ prepare() {
   restart_guest
   ensure_wsl_default_version
   verify_baseline
-  create_snapshot "$BASELINE_SNAPSHOT" "E2E-ready Aurotrone Windows baseline with WSL 2, Git, Node/npm, Visual C++ runtime, and no Aurotrone product state."
+  create_snapshot "$BASELINE_SNAPSHOT" "E2E-ready Max Windows baseline with WSL 2, Git, Node/npm, Visual C++ runtime, and no Max product state."
   say "Baseline ready: $BASELINE_SNAPSHOT"
 }
 
-if [[ "${AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" == "1" ]]; then
+if [[ "${MAX_PARALLELS_WINDOWS_LIBRARY_ONLY:-0}" == "1" ]]; then
   return 0 2>/dev/null || exit 0
 fi
 

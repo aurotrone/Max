@@ -17,7 +17,7 @@ import {
   createOAuthVerifiedBinding,
   expectDefined,
   SystemAgentInferenceUnavailableError,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "./chat-engine.test-support.js";
 import * as hostedSetup from "./hosted-setup.runtime.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -108,7 +108,7 @@ describe("SystemAgentChatEngine operations", () => {
     const importMemory = vi.fn(async () => ({
       status: "workspace-missing" as const,
       providers: [] as [],
-      workspace: "/tmp/aurotrone-no-workspace",
+      workspace: "/tmp/max-no-workspace",
     }));
     vi.spyOn(hostedSetup, "runHostedChannelSetup").mockImplementationOnce(startWizard);
     vi.spyOn(hostedSetup, "runHostedSkillsSetup").mockImplementationOnce(startWizard);
@@ -207,7 +207,7 @@ describe("SystemAgentChatEngine operations", () => {
       const config = {
         agents: { defaults: { model: "anthropic/claude-opus-4-8@anthropic:oauth" } },
         auth: { profiles: { "anthropic:oauth": { provider: "anthropic", mode: "oauth" } } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       let credential = {
         type: "oauth" as const,
         provider: "anthropic",
@@ -257,7 +257,7 @@ describe("SystemAgentChatEngine operations", () => {
       });
       const result = engine.handle("yes, apply that exact port change");
       if (stableIdentity) {
-        expect((await result).text).toContain("[aurotrone] done: config.set");
+        expect((await result).text).toContain("[max] done: config.set");
         expect(runConfigSet).toHaveBeenCalledOnce();
       } else {
         await expect(result).rejects.toBeInstanceOf(SystemAgentInferenceUnavailableError);
@@ -430,7 +430,7 @@ describe("SystemAgentChatEngine operations", () => {
       const unset = failure === "operator-unset";
       const error = published
         ? new ConfigWritePostCommitError({
-            configPath: "/tmp/fixture-aurotrone.json",
+            configPath: "/tmp/fixture-max.json",
             rollbackStatus: "not-restored",
             cause: new Error("fixture refresh failed"),
           })
@@ -451,7 +451,7 @@ describe("SystemAgentChatEngine operations", () => {
                   ...structuredClone(sharedVerifiedInferenceConfig),
                   gateway: { port: 18789 },
                 }),
-                path: "/tmp/fixture-aurotrone.json",
+                path: "/tmp/fixture-max.json",
                 hash: "published",
               });
             }
@@ -537,11 +537,11 @@ describe("SystemAgentChatEngine operations", () => {
       } else {
         expect(reply.text).toContain("post-write verification is unavailable");
         expect(reply.text).toContain(
-          failure === "missing" ? "aurotrone.json was not found" : "aurotrone.json could not be read",
+          failure === "missing" ? "max.json was not found" : "max.json could not be read",
         );
       }
       if (failure !== "invalid") {
-        expect(reply.text).toContain("aurotrone doctor --fix");
+        expect(reply.text).toContain("max doctor --fix");
       }
     },
   );
@@ -574,7 +574,7 @@ describe("SystemAgentChatEngine handoff", () => {
       expect(reply.handoff).toEqual(surface === "gateway" ? { kind: "model-accounts" } : undefined);
       expect(reply.text).toContain("Settings → Profile → Connected accounts");
       if (surface === "cli") {
-        expect(reply.text).toContain("aurotrone models accounts login <provider>");
+        expect(reply.text).toContain("max models accounts login <provider>");
       }
       expect(runAgentTurn).toHaveBeenCalledTimes(source === "command" ? 0 : 1);
       expect(executeOperation).not.toHaveBeenCalled();
@@ -596,7 +596,7 @@ describe("SystemAgentChatEngine handoff", () => {
     expect(reply.action).toBe("open-tui");
     expect(reply.handoff).toEqual({ kind: "open-tui" });
     expect(reply.text).toBe(
-      "Opening a chat with your agent. You can return through Settings → Ask Aurotrone.",
+      "Opening a chat with your agent. You can return through Settings → Ask Max.",
     );
   });
 });

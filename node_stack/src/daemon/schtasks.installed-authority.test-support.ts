@@ -56,7 +56,7 @@ export async function inspectInstalledTaskAuthority(params: {
             String(task.gatewayPort),
           ],
           workingDirectory: root,
-          environment: { ...task.env, AUROTRONE_TASK_SCRIPT: scriptPath },
+          environment: { ...task.env, MAX_TASK_SCRIPT: scriptPath },
         }),
       }),
     );

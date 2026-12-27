@@ -1,13 +1,13 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
-import { resolveUserPath } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
+import { resolveUserPath } from "max/plugin-sdk/memory-core-host-engine-fs";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 
 export type MemoryReindexLockHandle = { release: () => Promise<void> };
 
 const builds = resolveGlobalMap<string, Promise<void>>(
-  Symbol.for("aurotrone.memoryCore.reindexBuilds"),
+  Symbol.for("max.memoryCore.reindexBuilds"),
 );
 const REINDEX_LOCK_WAIT_TIMEOUT_MS = 2_000;
 function createMemoryReindexBusyError(lockPath: string): Error & { code: string } {

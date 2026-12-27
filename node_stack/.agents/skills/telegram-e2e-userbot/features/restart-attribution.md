@@ -14,7 +14,7 @@ import { randomUUID } from "node:crypto";
 import { writeFileSync } from "node:fs";
 const run = randomUUID().replaceAll("-", "").toUpperCase();
 const send = (phase) => {
-  const marker = `AUROTRONE_E2E_RESTART_${run}_${phase}`;
+  const marker = `MAX_E2E_RESTART_${run}_${phase}`;
   return {
     type: "send",
     text: `Reply with exactly: ${marker}`,
@@ -35,7 +35,7 @@ node "$TELEGRAM_E2E_SKILL_DIR/scripts/run-mock-sut-user-e2e.mjs" \
   --output "$TELEGRAM_E2E_PROOF_DIR/summary.json"
 ```
 
-The maintained mock provider recognizes each `AUROTRONE_E2E_*` input marker. Do
+The maintained mock provider recognizes each `MAX_E2E_*` input marker. Do
 not replace the two prompts with one fixed response marker. The recording budget
 is selected before the run and includes both turns and replacement readiness.
 

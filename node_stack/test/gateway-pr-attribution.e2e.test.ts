@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { json } from "node:stream/consumers";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, onTestFinished } from "vitest";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
@@ -13,7 +13,7 @@ import {
   startOpenAiResponsesModelServer,
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 it(
   "applies opt-in PR attribution to new agent sessions without GitHub coauthor identity",
@@ -43,16 +43,16 @@ it(
       toolProfile: "minimal",
     });
     const profile = "pr-attribution-" + randomUUID();
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
       config: modelConfig,
       env: {
-        AUROTRONE_PROFILE: profile,
+        MAX_PROFILE: profile,
         NO_PROXY: [process.env.NO_PROXY, "127.0.0.1", "localhost"].filter(Boolean).join(","),
         no_proxy: [process.env.no_proxy, "127.0.0.1", "localhost"].filter(Boolean).join(","),
-        AUROTRONE_AGENT_RUNTIME: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_AGENT_RUNTIME: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
     });
     try {
@@ -81,7 +81,7 @@ it(
           mode: GATEWAY_CLIENT_MODES.UI,
           origin: instance.url.replace("ws:", "http:"),
           deviceIdentity: loadOrCreateDeviceIdentity({
-            env: { AUROTRONE_STATE_DIR: instance.stateDir },
+            env: { MAX_STATE_DIR: instance.stateDir },
           }),
         },
         {
@@ -114,19 +114,19 @@ it(
           ).toMatchObject({ status: "ok" });
           return JSON.stringify(requests.at(-1));
         };
-        expect(await run("default")).not.toContain("Made with [Aurotrone]");
+        expect(await run("default")).not.toContain("Made with [Max]");
         expect(
           await client.request("users.prefs.set", {
             entries: { "github.prAttribution.enabled": true },
           }),
         ).toMatchObject({ status: "ok" });
-        expect(await run("enabled")).toContain("🦞 Made with [Aurotrone](https://aurotrone.ai)");
+        expect(await run("enabled")).toContain("🦞 Made with [Max](https://max.ai)");
         expect(
           await client.request("users.prefs.set", {
             entries: { "github.prAttribution.enabled": false },
           }),
         ).toMatchObject({ status: "ok" });
-        expect(await run("disabled")).not.toContain("Made with [Aurotrone]");
+        expect(await run("disabled")).not.toContain("Made with [Max]");
         expect(requests).toHaveLength(3);
       } finally {
         await disconnectGatewayClient(client);

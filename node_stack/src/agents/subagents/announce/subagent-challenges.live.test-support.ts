@@ -3,20 +3,20 @@ import { addAbortListener } from "node:events";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, type TestContext } from "vitest";
 import { acquireGatewayTestClient } from "../../../../test/helpers/gateway-client.js";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { runQaGatewayTestFixture } from "../../../../test/helpers/qa-gateway-test-lifetime.js";
 import { isSilentReplyText } from "../../../auto-reply/tokens.js";
-import { clearRuntimeConfigSnapshot, type AurotroneConfig } from "../../../config/config.js";
+import { clearRuntimeConfigSnapshot, type MaxConfig } from "../../../config/config.js";
 import { loadSessionEntry } from "../../../config/sessions/session-accessor.js";
 import type { GatewayClient } from "../../../gateway/client.js";
 import { startGatewayServer, type GatewayServer } from "../../../gateway/server.js";
 import { readSessionMessagesAsync } from "../../../gateway/session-transcript-readers.js";
 import { redactSecrets } from "../../../logging/redact.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import { getFreePort } from "../../../test-utils/ports.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../../utils/message-channel.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
@@ -135,9 +135,9 @@ export function finalReplies(messages: Record<string, unknown>[], marker: string
     if (
       message.role !== "assistant" ||
       message.phase === "commentary" ||
-      message.aurotroneMessageToolMirror ||
-      message.aurotroneDeliveryMirror ||
-      message.provider === "aurotrone" ||
+      message.maxMessageToolMirror ||
+      message.maxDeliveryMirror ||
+      message.provider === "max" ||
       (Array.isArray(message.content) &&
         message.content.some((part) => asOptionalRecord(part)?.type === "toolCall"))
     ) {
@@ -229,7 +229,7 @@ export function gateTask(url: string): string {
 type LiveSubagentContext = {
   until: ReturnType<typeof createFixtureWait>;
   gateway: GatewayClient;
-  state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+  state: Awaited<ReturnType<typeof createMaxTestState>>;
   gates: Awaited<ReturnType<typeof createExternalGates>>;
   start: (
     sessionKey: string,
@@ -263,7 +263,7 @@ export async function runWithLiveSubagentGateway(
   body: (context: LiveSubagentContext) => Promise<void>,
 ): Promise<void> {
   expect(Boolean(process.env.OPENAI_API_KEY?.trim()), "OpenAI API key is present").toBe(true);
-  const model = process.env.AUROTRONE_LIVE_SUBAGENT_E2E_MODEL?.trim() || "openai/gpt-5.6-luna";
+  const model = process.env.MAX_LIVE_SUBAGENT_E2E_MODEL?.trim() || "openai/gpt-5.6-luna";
   expect(model.startsWith("openai/"), "stress uses the OpenAI API provider").toBe(true);
   const childrenPerBatch = Math.max(3, options.children ?? 3);
   let ownedState: LiveSubagentContext["state"] | undefined;
@@ -274,7 +274,7 @@ export async function runWithLiveSubagentGateway(
   const statusOnlyReplies = new Map<string, Set<string>>();
   const evidence: Array<Record<string, unknown>> = [];
   const evidenceDir = path.resolve(
-    process.env.AUROTRONE_LIVE_SUBAGENT_EVIDENCE_DIR || ".artifacts/qa-e2e",
+    process.env.MAX_LIVE_SUBAGENT_EVIDENCE_DIR || ".artifacts/qa-e2e",
     `subagent-challenges-${randomUUID()}`,
   );
   const saveEvidence = () => {
@@ -289,31 +289,31 @@ export async function runWithLiveSubagentGateway(
     async ({ signal, verifyCleanup }) => {
       const port = await getFreePort();
       const token = `yield-stress-${randomUUID()}`;
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         verifyCleanup,
         label: "openai-yield-resume-live",
         layout: "split",
         env: {
-          AUROTRONE_SKIP_CHANNELS: "1",
-          AUROTRONE_SKIP_CRON: "1",
-          AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-          AUROTRONE_SKIP_CANVAS_HOST: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-          AUROTRONE_PLUGIN_CATALOG_PATHS: undefined,
-          AUROTRONE_PLUGINS_PATHS: undefined,
-          AUROTRONE_DEBUG_MODEL_PAYLOAD: undefined,
-          AUROTRONE_DEBUG_SSE: undefined,
-          AUROTRONE_SUBAGENT_EXEC: undefined,
+          MAX_SKIP_CHANNELS: "1",
+          MAX_SKIP_CRON: "1",
+          MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+          MAX_SKIP_CANVAS_HOST: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_PLUGIN_CATALOG_PATHS: undefined,
+          MAX_PLUGINS_PATHS: undefined,
+          MAX_DEBUG_MODEL_PAYLOAD: undefined,
+          MAX_DEBUG_SSE: undefined,
+          MAX_SUBAGENT_EXEC: undefined,
         },
       });
       ownedState = state;
       const until = createFixtureWait(signal);
       const gates = await createExternalGates();
       gateServer = gates;
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: {
           mode: "local",
           port,
@@ -345,7 +345,7 @@ export async function runWithLiveSubagentGateway(
           providers: {
             openai: {
               api: "openai-responses",
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               baseUrl: "https://api.openai.com/v1",
               apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
               timeoutSeconds: 300,
@@ -369,7 +369,7 @@ export async function runWithLiveSubagentGateway(
             skipBootstrap: true,
             model: { primary: model },
             models: {
-              [model]: { agentRuntime: { id: "aurotrone" }, params: { maxTokens: 2_048 } },
+              [model]: { agentRuntime: { id: "max" }, params: { maxTokens: 2_048 } },
             },
             sandbox: { mode: "off" },
             subagents: {

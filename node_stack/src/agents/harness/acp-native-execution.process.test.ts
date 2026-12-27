@@ -17,7 +17,7 @@ import {
 } from "../../../test/helpers/promise.js";
 import { requireAcpRuntimeBackend } from "../../acp/runtime/registry.js";
 import type { ModelCompatConfig } from "../../config/types.models.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { projectInFlightRunSnapshot } from "../../gateway/chat-inflight-snapshot.js";
 import { createAgentEventTestHarness } from "../../gateway/server-chat.agent-events.test-harness.js";
 import { subscribeAgentEvents } from "../../gateway/server-chat.agent-events.test-helpers.js";
@@ -32,9 +32,9 @@ import {
   readSessionTranscriptRunId,
 } from "../../sessions/transcript-events.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { projectAgentRunAttemptTerminal } from "../agent-run-terminal-outcome.js";
 import {
   abortEmbeddedAgentRun,
@@ -64,22 +64,22 @@ afterAll(async () => {
 
 async function withNativeAttempt(
   body: (fixture: {
-    state: AurotroneTestState;
-    config: AurotroneConfig;
+    state: MaxTestState;
+    config: MaxConfig;
     native: Awaited<ReturnType<typeof registerNative>>;
     attempt: Awaited<ReturnType<typeof attemptFor>>;
   }) => Promise<void>,
-  overrides: AurotroneConfig,
+  overrides: MaxConfig,
   peer: Parameters<typeof registerNative>[3] = {},
   agent = "opencode",
 ) {
   const env = {
-    AUROTRONE_SKIP_ACPX_RUNTIME_PROBE: "1",
+    MAX_SKIP_ACPX_RUNTIME_PROBE: "1",
     // Vibe builds its loopback tool catalog before session creation. registerNative
     // registers the real ACPX facade; unrelated checkout plugins are not peer fixtures.
-    ...(agent === "vibe" ? { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } : {}),
+    ...(agent === "vibe" ? { MAX_DISABLE_BUNDLED_PLUGINS: "1" } : {}),
   };
-  const work = withAurotroneTestState({ label: "acp-native-execution", env }, async (state) => {
+  const work = withMaxTestState({ label: "acp-native-execution", env }, async (state) => {
     const config = {
       ...overrides,
       session: { store: path.join(state.sessionsDir(), "sessions.json") },
@@ -144,7 +144,7 @@ it.each([
       },
     },
   ],
-] satisfies Array<[string, string, string, AurotroneConfig]>)(
+] satisfies Array<[string, string, string, MaxConfig]>)(
   "rejects %s's restricted native capabilities before effects",
   async (agent, label, tool, config) => {
     await withNativeAttempt(
@@ -185,8 +185,8 @@ it.each([
     "ask_user",
     "automations",
     "image_generate",
-  ].map((tool): [string, AurotroneConfig] => [`a deny of ${tool}`, { tools: { deny: [tool] } }]),
-] satisfies Array<[string, AurotroneConfig]>)(
+  ].map((tool): [string, MaxConfig] => [`a deny of ${tool}`, { tools: { deny: [tool] } }]),
+] satisfies Array<[string, MaxConfig]>)(
   "admits Antigravity under %s only in a contained session",
   async (_label, config) => {
     await withNativeAttempt(
@@ -214,7 +214,7 @@ it.each([
   ["grok-build", { tools: { profile: "coding", alsoAllow: ["pdf"] } }],
   ["qoder", { tools: { profile: "full" } }],
   ["antigravity", { tools: { profile: "full" } }],
-] satisfies Array<[string, AurotroneConfig]>)(
+] satisfies Array<[string, MaxConfig]>)(
   "admits %s's allowed native capabilities and commits its transcript",
   async (agent, config) => {
     await withNativeAttempt(
@@ -315,7 +315,7 @@ it.each(
         });
         expect(attempt.input.agentId).toBe("main");
         expect(selected.modelProfile.resolved.profileId).toBe(
-          automatic ? "aurotrone/base" : "aurotrone/gpt-5",
+          automatic ? "max/base" : "max/gpt-5",
         );
         attempt.input.runtimePlan = buildAgentRuntimePlan({
           config,
@@ -402,7 +402,7 @@ it.each(
       },
       {
         agents: {
-          defaults: { modelProfile: "aurotrone/gpt-5" },
+          defaults: { modelProfile: "max/gpt-5" },
           entries: { main: { modelProfile: automatic ? "auto" : undefined } },
         },
         // Vibe is opt-in. Exercise the same Models setting as an enabled installation.
@@ -439,7 +439,7 @@ async function verifyRestoredFallback(compaction: "default" | "disabled") {
           previous,
         });
         expect(selected.modelProfile.resolved).toMatchObject({
-          profileId: "aurotrone/gpt-5",
+          profileId: "max/gpt-5",
           context: { providerId: provider, runtime: provider, wireModelId: modelId },
         });
         if (previous && previous.modelProfile.resolved.context.providerId !== provider) {
@@ -610,7 +610,7 @@ async function verifyRestoredFallback(compaction: "default" | "disabled") {
     {
       agents: {
         defaults: {
-          modelProfile: "aurotrone/gpt-5",
+          modelProfile: "max/gpt-5",
           ...(compaction === "disabled" ? { compaction: { enabled: false } } : {}),
         },
       },
@@ -635,7 +635,7 @@ it.each(["default", "disabled"] as const)(
 it("switches ACP profile guidance across automatic compaction, cold resume and warm reuse", async () => {
   await withNativeAttempt(
     async ({ state, config, native, attempt }) => {
-      const automatic: AurotroneConfig = {
+      const automatic: MaxConfig = {
         ...config,
         agents: { ...config.agents, entries: { main: { modelProfile: "auto" } } },
       };
@@ -664,7 +664,7 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
             previous,
           });
           expect(selected.modelProfile.resolved.profileId).toBe(
-            cfg === config ? "aurotrone/gpt-5" : "aurotrone/base",
+            cfg === config ? "max/gpt-5" : "max/base",
           );
           if (previous) {
             expect(previous === selected).toBe(index === 2);
@@ -750,7 +750,7 @@ it("switches ACP profile guidance across automatic compaction, cold resume and w
         transcript.filter((row) => row.role === "assistant").map((row) => row.idempotencyKey),
       ).toEqual(transcriptKeys);
     },
-    { agents: { defaults: { modelProfile: "aurotrone/gpt-5" } }, tools: { profile: "full" } },
+    { agents: { defaults: { modelProfile: "max/gpt-5" } }, tools: { profile: "full" } },
     { agentArgs: { opencode: ["--offer-compact", "--forget-config-on-load"] } },
   );
 }, 60000);

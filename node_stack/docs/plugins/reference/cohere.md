@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Cohere provider plugin."
+summary: "Max Cohere provider plugin."
 read_when:
   - You are installing, configuring, or auditing the cohere plugin
 title: "Cohere plugin reference"
@@ -7,15 +7,15 @@ title: "Cohere plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone Cohere provider plugin.
+Max Cohere provider plugin.
 
 ## Distribution
 
-- Package: `@aurotrone/cohere-provider`
-- Install route: npm or AuroHub: `@aurotrone/cohere-provider`
+- Package: `@max/cohere-provider`
+- Install route: npm or AuroHub: `@max/cohere-provider`
 
 ## Surface
 

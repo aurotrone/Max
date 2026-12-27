@@ -12,7 +12,7 @@ import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sam
 
 const { values } = parseArgs({
   options: {
-    source: { type: "string", default: "src/state/aurotrone-agent-db-lease.ts" },
+    source: { type: "string", default: "src/state/max-agent-db-lease.ts" },
     mode: { type: "string", default: "timing" },
     iterations: { type: "string", default: "2000" },
   },
@@ -27,7 +27,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/src/state/aurotrone-agent-db-lease.ts")
+      new URL(url).pathname.endsWith("/src/state/max-agent-db-lease.ts")
     ) {
       ownerLoaded = true;
       return {
@@ -41,8 +41,8 @@ registerHooks({
 });
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/agent-close-measure-"));
-process.env.AUROTRONE_STATE_DIR = root;
-const env = { AUROTRONE_STATE_DIR: root };
+process.env.MAX_STATE_DIR = root;
+const env = { MAX_STATE_DIR: root };
 const logFile = path.join(root, "measure.log");
 const inspector = new Session();
 const { applyLoggingConfig, flushLogger } = await import("../../src/logging/logger.ts");
@@ -50,22 +50,22 @@ const { setConsoleSubsystemFilter } = await import("../../src/logging/console.ts
 applyLoggingConfig({ level: "info", file: logFile, consoleLevel: "silent" });
 setConsoleSubsystemFilter(["__synthetic_measurement__"]);
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabaseByPath,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.ts");
-const { claimAurotroneAgentDatabaseLease, releaseAurotroneAgentDatabaseLease } =
-  await import("../../src/state/aurotrone-agent-db-lease.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+  openMaxAgentDatabase,
+  closeMaxAgentDatabaseByPath,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.ts");
+const { claimMaxAgentDatabaseLease, releaseMaxAgentDatabaseLease } =
+  await import("../../src/state/max-agent-db-lease.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 assert(ownerLoaded, "Source replacement must load the requested lease owner");
 const options = { agentId: "synthetic", env };
-const seeded = openAurotroneAgentDatabase(options);
+const seeded = openMaxAgentDatabase(options);
 const peerLeases = [];
 try {
-  runAurotroneAgentWriteTransaction((database) => {
+  runMaxAgentWriteTransaction((database) => {
     for (let i = 0; i < 10_000; i++) {
       writeSessionEntry(database, `agent:synthetic:subagent:session-${i}`, {
         sessionId: `session-${i}`,
@@ -74,13 +74,13 @@ try {
     }
   }, options);
   for (let i = 0; i < 40; i++) {
-    peerLeases.push(claimAurotroneAgentDatabaseLease({ ...options, path: seeded.path }));
+    peerLeases.push(claimMaxAgentDatabaseLease({ ...options, path: seeded.path }));
   }
-  closeAurotroneAgentDatabaseByPath(seeded.path);
+  closeMaxAgentDatabaseByPath(seeded.path);
   const cycle = () => {
-    const opened = openAurotroneAgentDatabase(options);
+    const opened = openMaxAgentDatabase(options);
     assert(opened.db.isOpen);
-    closeAurotroneAgentDatabaseByPath(opened.path);
+    closeMaxAgentDatabaseByPath(opened.path);
     assert(!opened.db.isOpen);
   };
   for (let i = 0; i < 20; i++) {
@@ -114,12 +114,12 @@ try {
   globalThis.gc();
   const retainedAfter = process.memoryUsage();
   const logs = fs.readFileSync(logFile).subarray(initialLogBytes).toString();
-  const reopened = openAurotroneAgentDatabase(options);
+  const reopened = openMaxAgentDatabase(options);
   assert.equal(reopened.db.prepare("SELECT count(*) AS n FROM session_nodes").get().n, 10_000);
   for (const lease of peerLeases.splice(0)) {
-    releaseAurotroneAgentDatabaseLease(lease, { env }, "read-only");
+    releaseMaxAgentDatabaseLease(lease, { env }, "read-only");
   }
-  closeAurotroneAgentDatabaseByPath(reopened.path);
+  closeMaxAgentDatabaseByPath(reopened.path);
   assert.equal(
     fs.existsSync(`${reopened.path}-wal`) ? fs.statSync(`${reopened.path}-wal`).size : 0,
     0,
@@ -152,10 +152,10 @@ try {
   );
 } finally {
   for (const lease of peerLeases) {
-    releaseAurotroneAgentDatabaseLease(lease, { env }, "read-only");
+    releaseMaxAgentDatabaseLease(lease, { env }, "read-only");
   }
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

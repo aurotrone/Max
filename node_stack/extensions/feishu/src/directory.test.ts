@@ -1,6 +1,6 @@
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import {
   FEISHU_SELECTED_SECRET_ENV,
   FEISHU_SIBLING_SECRET_ENV,
@@ -26,7 +26,7 @@ const { listAuthorizedFeishuDirectoryGroups, listAuthorizedFeishuDirectoryPeers 
     "./directory.static.js?authorized-directory-test",
   );
 
-function makeStaticCfg(overrides: Partial<FeishuConfig> = {}): AurotroneConfig {
+function makeStaticCfg(overrides: Partial<FeishuConfig> = {}): MaxConfig {
   return {
     channels: {
       feishu: {
@@ -37,10 +37,10 @@ function makeStaticCfg(overrides: Partial<FeishuConfig> = {}): AurotroneConfig {
         ...overrides,
       },
     },
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
-function makeConfiguredCfg(): AurotroneConfig {
+function makeConfiguredCfg(): MaxConfig {
   return makeStaticCfg({ appId: "cli_test_app_id", appSecret: "cli_test_app_secret" });
 }
 

@@ -2,7 +2,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createColdPluginFixture,
   createColdPluginConfig,
@@ -11,7 +11,7 @@ import {
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as AurotroneConfig,
+  config: {} as MaxConfig,
   logs: [] as string[],
 }));
 
@@ -50,7 +50,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 afterAll(() => vi.unstubAllEnvs());
 
 it("renders the default list from metadata without loading plugin modules", async () => {
-  const tempRoot = tempDirs.make("aurotrone-plugins-list-route-");
+  const tempRoot = tempDirs.make("max-plugins-list-route-");
   const pluginRoot = tempDirs.make("route-demo-", tempRoot);
   const fixture = createColdPluginFixture({
     rootDir: pluginRoot,
@@ -59,13 +59,13 @@ it("renders the default list from metadata without loading plugin modules", asyn
     manifest: { name: "Route Demo", description: "Prepared inventory metadata" },
   });
   const bundledRoot = tempDirs.make("bundled-", tempRoot);
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledRoot);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_HOME", path.join(tempRoot, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempRoot, "state"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", bundledRoot);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(tempRoot, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempRoot, "state"));
   testState.config = createColdPluginConfig(pluginRoot, "route-demo");
 
-  await expect(tryRouteCli(["node", "aurotrone", "plugins", "list"])).resolves.toBe(true);
+  await expect(tryRouteCli(["node", "max", "plugins", "list"])).resolves.toBe(true);
 
   const output = testState.logs.join("\n");
   for (const text of ["Route Demo", "route-demo", "Prepared inventory metadata", "4.2.0"]) {

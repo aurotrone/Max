@@ -2,10 +2,10 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import { captureEnv } from "../test-utils/env.js";
 import { collectMinimalProfileOverrideFindings } from "./audit-extra.sync.js";
@@ -16,7 +16,7 @@ import type { SecurityAuditFinding } from "./audit.types.js";
 
 const execFileAsync = promisify(execFile);
 
-const mcporterConfig = (): AurotroneConfig => ({
+const mcporterConfig = (): MaxConfig => ({
   agents: {
     entries: {
       "asset-agent": {
@@ -55,10 +55,10 @@ describe("security audit exec surface findings", () => {
   let envSnapshot: ReturnType<typeof captureEnv> | undefined;
 
   beforeEach(async () => {
-    envSnapshot = captureEnv(["AUROTRONE_HOME", "HOME", "USERPROFILE"]);
-    const tempDir = tempDirs.make("aurotrone-exec-approvals-");
-    await fs.mkdir(path.join(tempDir, ".aurotrone"), { recursive: true });
-    process.env.AUROTRONE_HOME = tempDir;
+    envSnapshot = captureEnv(["MAX_HOME", "HOME", "USERPROFILE"]);
+    const tempDir = tempDirs.make("max-exec-approvals-");
+    await fs.mkdir(path.join(tempDir, ".max"), { recursive: true });
+    process.env.MAX_HOME = tempDir;
     process.env.HOME = tempDir;
     process.env.USERPROFILE = tempDir;
   });
@@ -180,7 +180,7 @@ describe("security audit exec surface findings", () => {
     );
     expect(finding.remediation).toContain('tools.exec.mode="ask" or "allowlist"');
     if (legacy) {
-      expect(finding.remediation).toMatch(/aurotrone doctor --fix.*migrate.*then/i);
+      expect(finding.remediation).toMatch(/max doctor --fix.*migrate.*then/i);
     } else {
       expect(finding.remediation).not.toContain("doctor --fix");
     }
@@ -255,7 +255,7 @@ describe("security audit exec surface findings", () => {
   });
 
   it("uses configured plugin and selected channel policies throughout the audit", async () => {
-    const stateDir = path.join(process.env.AUROTRONE_HOME!, ".aurotrone");
+    const stateDir = path.join(process.env.MAX_HOME!, ".max");
     const pluginDir = path.join(stateDir, "extensions", "audit-fixture");
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
@@ -264,7 +264,7 @@ describe("security audit exec surface findings", () => {
         name: "audit-fixture",
         version: "1.0.0",
         type: "module",
-        aurotrone: {
+        max: {
           extensions: ["./index.js"],
           channel: {
             id: "audit-fixture",
@@ -275,7 +275,7 @@ describe("security audit exec surface findings", () => {
       }),
     );
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: "audit-fixture",
         channels: ["audit-fixture", "audit-alias"],
@@ -374,7 +374,7 @@ describe("security audit exec surface findings", () => {
   });
 
   async function registryFixture() {
-    const stateDir = await fs.mkdtemp(path.join(process.env.AUROTRONE_HOME!, "mcporter-"));
+    const stateDir = await fs.mkdtemp(path.join(process.env.MAX_HOME!, "mcporter-"));
     const configDir = path.join(stateDir, "skills", "config");
     await fs.mkdir(configDir, { recursive: true });
     return { stateDir, registry: path.join(configDir, "mcporter.json") };
@@ -385,11 +385,11 @@ describe("security audit exec surface findings", () => {
     expect(checkIds).not.toContain("tools.exec.agent_skill_mcp_boundary_drift");
     return requireFinding(report.findings, "tools.exec.mcporter_registry_inspection_incomplete");
   }
-  function auditConfig(config: AurotroneConfig, stateDir?: string) {
+  function auditConfig(config: MaxConfig, stateDir?: string) {
     return runSecurityAuditCore({
       config,
       sourceConfig: {},
-      env: stateDir ? { AUROTRONE_STATE_DIR: stateDir } : {},
+      env: stateDir ? { MAX_STATE_DIR: stateDir } : {},
       ...(stateDir ? { stateDir } : {}),
       includeFilesystem: false,
       plugins: [],
@@ -459,7 +459,7 @@ describe("security audit exec surface findings", () => {
   });
 
   it("audits inherited defaults independently of an agent override", async () => {
-    const stateDir = await fs.mkdtemp(path.join(process.env.AUROTRONE_HOME!, "mcporter-defaults-"));
+    const stateDir = await fs.mkdtemp(path.join(process.env.MAX_HOME!, "mcporter-defaults-"));
     const report = await auditConfig(
       {
         mcp: { servers: { docs: { command: "node", args: ["docs-mcp.js"] } } },

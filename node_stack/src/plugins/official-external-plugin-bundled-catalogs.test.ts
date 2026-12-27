@@ -17,7 +17,7 @@ const fixtures = vi.hoisted(() => {
   const winner = {
     name: " @fixture/Shared ",
     kind: " plugin ",
-    aurotrone: {
+    max: {
       plugin: { id: " Shared " },
       channel: { id: "Channel" },
       providers: [{ id: " Model ", aliases: [" Alias "] }],
@@ -27,7 +27,7 @@ const fixtures = vi.hoisted(() => {
   function targetEntry(id: string, prefix: string): OfficialExternalPluginCatalogEntry {
     return {
       name: `@fixture/${prefix}`,
-      aurotrone: {
+      max: {
         plugin: { id },
         channel: {
           id: `${prefix}-channel`,
@@ -48,13 +48,13 @@ const fixtures = vi.hoisted(() => {
   };
   const accepted = {
     name: "@fixture/accepted",
-    aurotrone: { plugin: { id: "SourceFiltered" } },
+    max: { plugin: { id: "SourceFiltered" } },
     install: { candidates: [{ sourceRef: "public-npm", package: "@fixture/accepted" }] },
   };
   const shadow = targetEntry("Shared", "shadow");
-  const pluginShadow = { name: "@fixture/plugin-shadow", aurotrone: { plugin: { id: "Shared" } } };
+  const pluginShadow = { name: "@fixture/plugin-shadow", max: { plugin: { id: "Shared" } } };
   const otherKind = { ...pluginShadow, name: "@fixture/other-kind", kind: "channel" };
-  const lowercase = { name: "@fixture/shared", aurotrone: { plugin: { id: "shared" } } };
+  const lowercase = { name: "@fixture/shared", max: { plugin: { id: "shared" } } };
   const fallback = { id: "FallbackOnly", name: "@fixture/fallback" };
   return {
     winner,

@@ -1,8 +1,8 @@
 import { unlinkSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { root as fsSafeRoot, type Root } from "@aurotrone/fs-safe/root";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { root as fsSafeRoot, type Root } from "@max/fs-safe/root";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
@@ -47,13 +47,13 @@ describe("retained package backup retirement", () => {
       { check: "package-swap", code: "Error", message: "mutation admission refused" },
     ]);
     const backup = (await fs.readdir(globalRoot)).find((entry) =>
-      entry.startsWith(".aurotrone.shim-backup-"),
+      entry.startsWith(".max.shim-backup-"),
     );
-    await expect(readText(globalRoot, backup!, "aurotrone")).resolves.toBe("old launcher\n");
+    await expect(readText(globalRoot, backup!, "max")).resolves.toBe("old launcher\n");
     await expect(readText(launcher)).resolves.toBe("old launcher\n");
     expect(await transaction.rollback(() => {})).toMatchObject({ exitCode: 0 });
     expect(await transaction.complete({ activationVerified: false }, () => {})).toBeUndefined();
-    expect(await fs.readdir(globalRoot)).toEqual(["aurotrone"]);
+    expect(await fs.readdir(globalRoot)).toEqual(["max"]);
   });
 
   it("does not copy or remove the old package after a denied backup rename", async () => {
@@ -89,19 +89,19 @@ describe("retained package backup retirement", () => {
     const { transaction, globalRoot } = await createRetainedPackageSwap(
       base,
       async ({ globalRoot: fixtureGlobalRoot }) => {
-        await fs.mkdir(path.join(fixtureGlobalRoot, ".aurotrone.package-backup-1-100"));
+        await fs.mkdir(path.join(fixtureGlobalRoot, ".max.package-backup-1-100"));
         for (const name of [
-          ".aurotrone.package-backup-1-100.candidate",
-          ".aurotrone.package-backup-manual",
+          ".max.package-backup-1-100.candidate",
+          ".max.package-backup-manual",
         ]) {
           await fs.mkdir(path.join(fixtureGlobalRoot, name));
           await fs.writeFile(path.join(fixtureGlobalRoot, name, "sentinel"), "recovery bytes");
         }
       },
     );
-    const replaced = path.join(globalRoot, ".aurotrone.package-backup-1-100");
+    const replaced = path.join(globalRoot, ".max.package-backup-1-100");
     await fs.rename(replaced, path.join(base, "captured-backup"));
-    const later = path.join(globalRoot, ".aurotrone.package-backup-2-200");
+    const later = path.join(globalRoot, ".max.package-backup-2-200");
     for (const directory of [replaced, later]) {
       await fs.mkdir(directory);
       await fs.writeFile(path.join(directory, "sentinel"), "successor bytes");
@@ -115,8 +115,8 @@ describe("retained package backup retirement", () => {
       expect(await readText(directory, "sentinel")).toBe("successor bytes");
     }
     for (const name of [
-      ".aurotrone.package-backup-1-100.candidate",
-      ".aurotrone.package-backup-manual",
+      ".max.package-backup-1-100.candidate",
+      ".max.package-backup-manual",
     ]) {
       expect(await readText(globalRoot, name, "sentinel")).toBe("recovery bytes");
     }
@@ -128,7 +128,7 @@ describe("retained package backup retirement", () => {
     const { transaction, globalRoot } = await createRetainedPackageSwap(
       base,
       async ({ globalRoot: fixtureGlobalRoot }) => {
-        await fs.mkdir(path.join(fixtureGlobalRoot, ".aurotrone.package-backup-1-100"));
+        await fs.mkdir(path.join(fixtureGlobalRoot, ".max.package-backup-1-100"));
         vi.spyOn(fs, "readdir").mockImplementation(async (...args) => {
           if (String(args[0]) === fixtureGlobalRoot) {
             throw Object.assign(new Error("backup inspection denied"), { code: "EACCES" });
@@ -145,7 +145,7 @@ describe("retained package backup retirement", () => {
       },
     });
     await expect(
-      fs.lstat(path.join(globalRoot, ".aurotrone.package-backup-1-100")),
+      fs.lstat(path.join(globalRoot, ".max.package-backup-1-100")),
     ).resolves.toBeDefined();
   });
 
@@ -169,7 +169,7 @@ describe("retained package backup retirement", () => {
       return removeEntry.call(this, relativePath, options);
     });
     const completion = await transaction.complete({ activationVerified: true }, () => {});
-    const retained = snapshots.replace(".aurotrone.package-backup-", ".aurotrone-package-backup-");
+    const retained = snapshots.replace(".max.package-backup-", ".max-package-backup-");
     expect(completion).toMatchObject({
       exitCode: 1,
       advisory: { kind: "recoverable-maintenance", message: expect.stringContaining(retained) },
@@ -185,7 +185,7 @@ describe("launcher backup capture", () => {
     const secondLauncher = `${launcher}.cmd`;
     await fs.writeFile(secondLauncher, "old command launcher\n");
     await fs.writeFile(
-      path.join(params.stage.layout.binDir, "aurotrone.cmd"),
+      path.join(params.stage.layout.binDir, "max.cmd"),
       "candidate command launcher\n",
     );
     const originals = await inodes([packageRoot, launcher, secondLauncher]);
@@ -204,7 +204,7 @@ describe("launcher backup capture", () => {
       const target = path.resolve(this.rootReal, relativePath);
       if (
         path.basename(target) === path.basename(launcher) &&
-        path.basename(path.dirname(target)).startsWith(".aurotrone.shim-backup-")
+        path.basename(path.dirname(target)).startsWith(".max.shim-backup-")
       ) {
         refusals.cleanup += 1;
         throw Object.assign(new Error("backup cleanup denied"), { code: "EACCES" });
@@ -212,7 +212,7 @@ describe("launcher backup capture", () => {
       return removeEntry.call(this, relativePath, options);
     });
     vi.spyOn(fs, "rename").mockImplementation(async (...args) => {
-      if (path.basename(String(args[0])).startsWith(".aurotrone.shim-backup-")) {
+      if (path.basename(String(args[0])).startsWith(".max.shim-backup-")) {
         refusals.retirement += 1;
         throw Object.assign(new Error("backup retirement denied"), { code: "EACCES" });
       }
@@ -227,12 +227,12 @@ describe("launcher backup capture", () => {
     ) {
       if (source === secondLauncher) {
         const backupDir = (await fs.readdir(globalRoot)).find((entry) =>
-          entry.startsWith(".aurotrone.shim-backup-"),
+          entry.startsWith(".max.shim-backup-"),
         );
         if (!backupDir) {
           throw new Error("missing partial launcher backup");
         }
-        firstBackup = await readText(globalRoot, backupDir, "aurotrone");
+        firstBackup = await readText(globalRoot, backupDir, "max");
         refusals.copy += 1;
         throw new Error("second launcher backup refused");
       }
@@ -265,10 +265,10 @@ describe("launcher backup capture", () => {
     await expect(readText(secondLauncher)).resolves.toBe("old command launcher\n");
     const remaining = await fs.readdir(globalRoot);
     expect(remaining).toHaveLength(2);
-    expect(remaining).toContain("aurotrone");
-    const backup = remaining.find((entry) => entry.startsWith(".aurotrone.shim-backup-"));
+    expect(remaining).toContain("max");
+    const backup = remaining.find((entry) => entry.startsWith(".max.shim-backup-"));
     expect(backup).toBeDefined();
-    await expect(readText(globalRoot, backup!, "aurotrone")).resolves.toBe("old launcher\n");
+    await expect(readText(globalRoot, backup!, "max")).resolves.toBe("old launcher\n");
     expect(result.step.stderrTail).toContain("preserved shim backup");
   });
 });
@@ -278,9 +278,9 @@ describe("launcher observations", () => {
     "handles a relinked launcher during verification (foreign=%s)",
     async (foreign) => {
       const { params, packageRoot, launcher } = await createPackageSwapFixture(base);
-      const target = "../lib/node_modules/aurotrone/aurotrone.mjs";
+      const target = "../lib/node_modules/max/Max.mjs";
       const replacement = foreign ? "../lib/node_modules/foreign/cli.mjs" : target;
-      await fs.writeFile(path.join(packageRoot, "aurotrone.mjs"), "old launcher\n");
+      await fs.writeFile(path.join(packageRoot, "max.mjs"), "old launcher\n");
       await fs.unlink(launcher);
       await fs.symlink(target, launcher);
       let injected = false;
@@ -319,7 +319,7 @@ describe("launcher observations", () => {
       let injected = false;
       vi.spyOn(fs, "rename").mockImplementation(async (...args) => {
         await rename(...args);
-        if (String(args[1]).includes(".aurotrone.shim-backup-") && !injected) {
+        if (String(args[1]).includes(".max.shim-backup-") && !injected) {
           injected = true;
           await fs.chmod(args[1], 0o751);
         }
@@ -348,7 +348,7 @@ describe("retained package transaction authority", () => {
     const { result, transaction } = await captureSwap({
       ...params,
       onTransaction: () => {
-        unlinkSync(path.join(params.stage.layout.binDir, "aurotrone"));
+        unlinkSync(path.join(params.stage.layout.binDir, "max"));
       },
     });
     expect(result.status).toBe("failed");
@@ -388,7 +388,7 @@ describe("retained package transaction authority", () => {
         await createRetainedPackageSwap(base);
       const candidate = `${transaction.backupRoot}.candidate`;
       const shimBackup = (await fs.readdir(globalRoot)).find((entry) =>
-        entry.startsWith(".aurotrone.shim-backup-"),
+        entry.startsWith(".max.shim-backup-"),
       )!;
       const shimBackupPath = await fs.realpath(path.join(globalRoot, shimBackup));
       const launcherParent = await fs.realpath(path.dirname(launcher));
@@ -446,7 +446,7 @@ describe("retained package transaction authority", () => {
         options,
       ) {
         expect(path.dirname(this.rootReal)).toBe(launcherParent);
-        expect(path.basename(this.rootReal)).toMatch(/^\.aurotrone-shim-stage-/);
+        expect(path.basename(this.rootReal)).toMatch(/^\.max-shim-stage-/);
         privateStages.add(this.rootReal);
         record("copy", path.join(this.rootReal, target));
         await copy.call(this, target, source, options);
@@ -488,7 +488,7 @@ describe("retained package transaction authority", () => {
         injections: 1,
         staleEffects: [],
       });
-      expect(await fs.readdir(path.dirname(launcher))).toEqual(["aurotrone"]);
+      expect(await fs.readdir(path.dirname(launcher))).toEqual(["max"]);
       await expect(fs.stat(path.join(globalRoot, shimBackup))).resolves.toBeDefined();
       if (boundary === "integrity") {
         await expectVersion(packageRoot, "2.0.0");
@@ -554,7 +554,7 @@ describe.runIf(pathExchange.supportsPathExchange())("publication by atomic excha
       const { result, transaction } = await captureSwap(params);
       expect(result.status).toBe("committed");
       expect(result.step.stdoutTail).toBe(
-        `replaced aurotrone; published by an atomic exchange (${expectedPathExchangeRoute})`,
+        `replaced max; published by an atomic exchange (${expectedPathExchangeRoute})`,
       );
       await expectVersion(packageRoot, "2.0.0");
       const retained = path.relative(native.liveProjectRoot, packageRoot);
@@ -595,7 +595,7 @@ describe.runIf(pathExchange.supportsPathExchange())("publication by atomic excha
     expect(await transaction.rollback(() => {})).toMatchObject({ exitCode: 0 });
     expect(await transaction.complete({ activationVerified: false }, () => {})).toBeUndefined();
     await expectInstallation(f.packageRoot, f.launcher);
-    expect(await fs.readdir(f.globalRoot)).toEqual(["aurotrone"]);
+    expect(await fs.readdir(f.globalRoot)).toEqual(["max"]);
   });
 
   it("fails with the package untouched when the candidate cannot return to its stage", async () => {

@@ -1,5 +1,5 @@
-import type { DocumentExtractorPlugin } from "aurotrone/plugin-sdk/document-extractor";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
+import type { DocumentExtractorPlugin } from "max/plugin-sdk/document-extractor";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "max/plugin-sdk/process-runtime";
 import { documentExtractorWorkerEntrypoint } from "./document-extractor-worker-entrypoint.js";
 import type {
   DocumentExtractorWorkerReply,

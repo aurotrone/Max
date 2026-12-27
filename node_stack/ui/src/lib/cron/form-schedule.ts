@@ -1,5 +1,5 @@
-import { jsonSchemaValuesEqual } from "@aurotrone/normalization-core/json-schema";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { jsonSchemaValuesEqual } from "@max/normalization-core/json-schema";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { resolveDefaultCronStaggerMs } from "../../../../src/cron/stagger.js";
 import { parseOffsetlessIsoDateTimeInTimeZone } from "../../../../src/infra/format-time/parse-offsetless-zoned-datetime.js";
 import type { CronJob } from "../../api/types.ts";

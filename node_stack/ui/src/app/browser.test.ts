@@ -8,9 +8,9 @@ afterEach(() => {
 
 describe("Control UI route and resource bases", () => {
   it("uses a configured Gateway mount for both routes and resources", () => {
-    document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, "/aurotrone");
+    document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, "/max");
 
-    expect(resolveControlUiPaths("/aurotrone/new")).toEqual(["/aurotrone", "/aurotrone"]);
+    expect(resolveControlUiPaths("/max/new")).toEqual(["/max", "/max"]);
   });
 
   it("retains pathname inference when no Gateway mount is declared", () => {
@@ -23,7 +23,7 @@ describe("Control UI route and resource bases", () => {
     expect(resolveControlUiPaths("/reports/")).toEqual(["", ""]);
   });
 
-  it.each(["/__aurotrone__", "/portable"])(
+  it.each(["/__max__", "/portable"])(
     "keeps inferred %s routes separate from an explicit root resource mount",
     (basePath) => {
       document.documentElement.setAttribute(CONTROL_UI_BASE_PATH_ATTRIBUTE, "");

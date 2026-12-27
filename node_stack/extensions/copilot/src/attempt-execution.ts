@@ -2,7 +2,7 @@ import type {
   AgentMessage,
   AnyAgentTool,
   SandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   resolveAttemptFsWorkspaceOnly,
   resolveAttemptSpawnWorkspaceDir,
@@ -11,10 +11,10 @@ import {
   runAgentHarnessAfterCompactionHook,
   runAgentHarnessBeforeCompactionHook,
   clearActiveEmbeddedRun,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { normalizeAcceptedSessionSpawnResult } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { normalizeAcceptedSessionSpawnResult } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { registerCopilotActiveRun } from "./attempt-active-run.js";
 import {
   deferBackgroundCompactionCleanup,

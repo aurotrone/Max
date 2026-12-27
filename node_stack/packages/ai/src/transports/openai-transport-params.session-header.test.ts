@@ -3,7 +3,7 @@ import {
   type Context,
   type Model,
   type CacheRetention,
-} from "@aurotrone/llm-core";
+} from "@max/llm-core";
 import { describe, expect, it } from "vitest";
 import { OPENAI_PROMPT_CACHE_KEY_MAX_LENGTH } from "../providers/openai-prompt-cache.js";
 import { createModel } from "./openai-responses-prompt-observer.test-support.js";

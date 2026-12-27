@@ -8,7 +8,7 @@ import {
 } from "../../../node-version.mjs";
 import { assertConfigWriteAllowedInCurrentMode } from "../../config/config.js";
 import { resolveGatewayNativeServiceIdentityConflict } from "../../daemon/constants.js";
-import { disableCurrentAurotroneUpdateLaunchdJob } from "../../daemon/launchd.js";
+import { disableCurrentMaxUpdateLaunchdJob } from "../../daemon/launchd.js";
 import { mergeGatewayServiceEnv } from "../../daemon/service-env-merge.js";
 import { resolveManagedGatewayServiceCommand } from "../../daemon/service-types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -17,7 +17,7 @@ import {
   isGatewayExternallySupervised,
 } from "../../infra/gateway-supervision.js";
 import { readInstallOwner } from "../../infra/install-owner.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { settlePendingPackageActivation } from "../../infra/package-update-activation.js";
 import { withUpdateStateCorruptionContext } from "../../infra/state-repair-message.js";
 import { resolveUpdateInstallKind } from "../../infra/update-check.js";
@@ -83,8 +83,8 @@ import {
 import { loadInstalledPluginIndexInstallRecords } from "../../plugins/installed-plugin-index-records.js";
 import { defaultRuntime } from "../../runtime.js";
 import { readConfigMachineStateRowInDatabase } from "../../state/config-machine-state-row.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../../state/max-state-ownership-preflight.js";
 import { readNodeOnlyPendingTrial } from "../../update/installation-identity.js";
 import { readTrial, resolvePrefix, type Trial } from "../../update/store.js";
 import { VERSION } from "../../version.js";
@@ -272,7 +272,7 @@ export async function admitUpdateCommandRun(params: {
   };
   if (
     !env[UPDATE_RUN_ID_ENV] &&
-    env.AUROTRONE_UPDATE_RUN_HANDOFF !== "1" &&
+    env.MAX_UPDATE_RUN_HANDOFF !== "1" &&
     env[POST_CORE_UPDATE_ENV] !== "1"
   ) {
     if (params.opts.dryRun === true) {
@@ -454,7 +454,7 @@ export function completeUpdateCommandRun(
   }
   const recordOptions = { ...run, redactPaths: result.root ? [result.root] : [] };
   const helperRecoveryPending =
-    process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" &&
+    process.env.MAX_UPDATE_RUN_HANDOFF === "1" &&
     result.recovery?.serviceRestartSafe === true &&
     result.recovery.packageRollbackVerified === true &&
     result.recovery.service === undefined;
@@ -499,9 +499,9 @@ export function completeUpdateCommandRun(
 }
 
 function assertUpdateStateWritable(env: NodeJS.ProcessEnv): Promise<void> {
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   return withUpdateStateCorruptionContext(databasePath, () =>
-    assertAurotroneStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
+    assertMaxStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
   );
 }
 
@@ -517,7 +517,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
       required: `Node ${SUPPORTED_NODE_VERSION_RANGE}`,
       detected: `Node ${process.versions.node} at ${process.execPath}`,
       installRoot: root,
-      binaryPath: path.join(root, "aurotrone.mjs"),
+      binaryPath: path.join(root, "max.mjs"),
       remedy: `${formatUnsupportedNodeVersionMessage(process.versions.node)}\n${runtimeFailure}`,
     });
     const error = diagnostics.message;
@@ -551,7 +551,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
   const requestedChannel = parseUpdateChannel(opts.channel);
   const devTarget = requestedChannel === "dev" ? readDevUpdateTarget() : undefined;
 
-  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
   const discoveredRoot = opts.sourceUpdate?.root ?? (await resolveUpdateRoot());
   const installKind = await resolveUpdateInstallKind(discoveredRoot, { timeoutMs });
   if (installKind === "host") {
@@ -559,7 +559,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
   }
   if (installKind === "immutable") {
     throw new Error(
-      "Immutable installations require the native immutable aurotrone update entry point.",
+      "Immutable installations require the native immutable max update entry point.",
     );
   }
   if (opts.sha !== undefined) {
@@ -672,7 +672,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
     try {
       assertConfigWriteAllowedInCurrentMode();
     } catch (err) {
-      await disableCurrentAurotroneUpdateLaunchdJob().catch(() => undefined);
+      await disableCurrentMaxUpdateLaunchdJob().catch(() => undefined);
       throw err;
     }
   }
@@ -701,11 +701,11 @@ export async function prepareMutableUpdateRuntime(
 ) {
   return await withOwnedManagedUpdateEnv(env, async () => {
     fence.assertCurrent();
-    await assertAurotroneStateWriteAllowedAtPath({
-      databasePath: resolveAurotroneStateSqlitePath(process.env),
+    await assertMaxStateWriteAllowedAtPath({
+      databasePath: resolveMaxStateSqlitePath(process.env),
     });
     fence.assertCurrent();
-    await disableCurrentAurotroneUpdateLaunchdJob().catch(() => undefined);
+    await disableCurrentMaxUpdateLaunchdJob().catch(() => undefined);
     fence.assertCurrent();
     const records = await loadInstalledPluginIndexInstallRecords();
     fence.assertCurrent();

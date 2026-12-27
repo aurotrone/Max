@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { resolveDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { resolveDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { resolveReportedTimeZone } from "../infra/format-time/format-datetime.js";
 import type { PersistedUserTurnMessage } from "../sessions/user-turn-input.types.js";
 
@@ -63,7 +63,7 @@ export const TEMPORAL_CONTEXT_HEADING = "## Temporal Context";
 
 export function readSenderArrival(message?: PersistedUserTurnMessage) {
   const timezone = resolveReportedTimeZone(
-    asOptionalRecord(message?.["__aurotrone"]?.transport)?.senderTimeZone,
+    asOptionalRecord(message?.["__max"]?.transport)?.senderTimeZone,
   );
   return timezone && message ? { timezone, timestamp: message.timestamp } : undefined;
 }

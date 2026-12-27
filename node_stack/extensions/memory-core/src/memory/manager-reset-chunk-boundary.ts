@@ -1,7 +1,7 @@
 import {
   chunkMarkdown,
   type MemoryChunk,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+} from "max/plugin-sdk/memory-core-host-engine-indexing";
 
 export function chunkSessionContentAtResetBoundary(params: {
   content: string;

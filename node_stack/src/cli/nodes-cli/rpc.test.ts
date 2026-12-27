@@ -77,7 +77,7 @@ describe("node inventory resolution", () => {
 
 describe("node invoke envelope", () => {
   it("preserves caller-owned invoke fields and params identity", () => {
-    const params = { url: "aurotrone://widget/local" };
+    const params = { url: "max://widget/local" };
     const input = {
       nodeId: "mac-1",
       command: "canvas.present",

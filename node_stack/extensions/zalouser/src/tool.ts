@@ -1,10 +1,10 @@
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
-import { stringEnum } from "aurotrone/plugin-sdk/channel-actions";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/core";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
-import { jsonResult as json } from "aurotrone/plugin-sdk/tool-results";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
+import { stringEnum } from "max/plugin-sdk/channel-actions";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import type { AnyAgentTool, MaxPluginToolContext } from "max/plugin-sdk/core";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveOutboundMediaAccessForConfig } from "max/plugin-sdk/outbound-media";
+import { jsonResult as json } from "max/plugin-sdk/tool-results";
 import { Type, type Static } from "typebox";
 import { resolveZalouserAccountSync } from "./accounts.js";
 import { sendImageZalouser, sendMessageZalouser } from "./send.js";
@@ -37,7 +37,7 @@ const ZalouserToolSchema = Type.Object(
 type ToolParams = Static<typeof ZalouserToolSchema>;
 
 type ZalouserToolContext = Pick<
-  AurotronePluginToolContext,
+  MaxPluginToolContext,
   "deliveryContext" | "config" | "runtimeConfig" | "getRuntimeConfig"
 >;
 

@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { setAvatar } from "../../../src/state/user-profile-writes.worker.ts";
@@ -11,9 +11,9 @@ import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts"
 import { renderBitmapTextPngBase64 } from "../../../test/helpers/live-image-probe.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../test/helpers/aurotrone-test-instance.ts";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../test/helpers/max-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ChatState } from "../pages/chat/chat-state-contract.ts";
@@ -125,7 +125,7 @@ async function startProvider() {
   };
 }
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const suite = createControlUiE2eSuite({
@@ -141,7 +141,7 @@ const suite = createControlUiE2eSuite({
         () => provider.close(),
       );
     try {
-      instance = await createAurotroneTestInstance({
+      instance = await createMaxTestInstance({
         name: "managed-media-order",
         entrypoint: ["dist/index.js"],
         env: {
@@ -152,7 +152,7 @@ const suite = createControlUiE2eSuite({
           no_proxy: [process.env.no_proxy ?? process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
             .filter(Boolean)
             .join(","),
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
           VITEST: undefined,
         },
         config: {
@@ -162,7 +162,7 @@ const suite = createControlUiE2eSuite({
           agents: {
             ownership: "explicit",
             defaults: {
-              workspace: "${AUROTRONE_WORKSPACE_DIR}",
+              workspace: "${MAX_WORKSPACE_DIR}",
               model: "media-order-fixture/echo",
               utilityModel: "media-order-fixture/metadata",
               models: {
@@ -191,7 +191,7 @@ const suite = createControlUiE2eSuite({
           plugins: { allow: ["openai"] },
         },
       });
-      instance.env.AUROTRONE_WORKSPACE_DIR = instance.state.path("public-workspace");
+      instance.env.MAX_WORKSPACE_DIR = instance.state.path("public-workspace");
       const mediaDir = instance.state.statePath("media", "ordering-fixture");
       await mkdir(mediaDir, { recursive: true });
       const first = path.join(mediaDir, "blue-card.png");
@@ -325,7 +325,7 @@ async function recordImageDecodeFailure(bubble: Locator) {
   console.error("[control-ui-e2e] image decode failure", JSON.stringify(record));
   const artifactDir = createControlUiE2eArtifactDir(
     "failure",
-    process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR?.trim() ||
+    process.env.MAX_UI_E2E_DIAGNOSTIC_DIR?.trim() ||
       path.resolve(".artifacts/control-ui-e2e-timeouts/local"),
   );
   await writeFile(
@@ -358,7 +358,7 @@ async function runManagedMediaScenario() {
       });
       await page.addInitScript(() => {
         localStorage.setItem(
-          "aurotrone:control-ui:community-invite:v3",
+          "max:control-ui:community-invite:v3",
           JSON.stringify({ dismissedAtMs: 1770000000000 }),
         );
       });
@@ -369,7 +369,7 @@ async function runManagedMediaScenario() {
       await page.getByRole("button", { name: "Send message", exact: true }).click();
       await page.waitForFunction((expectedSessionKey) => {
         const pane = document.querySelector<HTMLElement & { state?: ChatState }>(
-          'aurotrone-chat-pane[aria-hidden="false"]',
+          'max-chat-pane[aria-hidden="false"]',
         );
         const state = pane?.state;
         if (!pane || state?.sessionKey !== expectedSessionKey || !state.chatRunId) {
@@ -399,7 +399,7 @@ async function runManagedMediaScenario() {
       const assertDecoded = async () => {
         await page.waitForFunction((expectedSessionKey) => {
           const state = document.querySelector<HTMLElement & { state?: ChatState }>(
-            'aurotrone-chat-pane[aria-hidden="false"]',
+            'max-chat-pane[aria-hidden="false"]',
           )?.state;
           return (
             state?.sessionKey === expectedSessionKey &&
@@ -507,10 +507,10 @@ async function runManagedMediaScenario() {
             .evaluate((element, expectedAssistantId) => {
               const state = (element as HTMLElement & { state: ChatPageHost }).state;
               const message = state.chatMessages.find((value) => {
-                if (!value || typeof value !== "object" || !("__aurotrone" in value)) {
+                if (!value || typeof value !== "object" || !("__max" in value)) {
                   return false;
                 }
-                const identity = value["__aurotrone"];
+                const identity = value["__max"];
                 return (
                   identity &&
                   typeof identity === "object" &&

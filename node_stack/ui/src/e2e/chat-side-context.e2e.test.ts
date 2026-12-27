@@ -24,7 +24,7 @@ suite.define(() => {
           {
             role: "assistant",
             content: "Original plan",
-            __aurotrone: {
+            __max: {
               id: "one",
               seq: 1,
               transcriptPosition: {
@@ -80,7 +80,7 @@ suite.define(() => {
             {
               role: "assistant",
               content: original,
-              __aurotrone: {
+              __max: {
                 id: "copy",
                 seq: 1,
                 transcriptPosition: { source: "example", rawSeq: 1, inherited: true },

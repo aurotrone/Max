@@ -1,6 +1,6 @@
 ---
 name: node-connect
-description: "Diagnose Aurotrone Control UI browser and native Android, iOS, or macOS node connection failures across route, auth, pairing, QR/setup-code, and reconnect states."
+description: "Diagnose Max Control UI browser and native Android, iOS, or macOS node connection failures across route, auth, pairing, QR/setup-code, and reconnect states."
 ---
 
 # Node Connect
@@ -9,10 +9,10 @@ Fix one client against one Gateway. Before approval, match the exact request to 
 
 ## 1. Lock the target
 
-Record the target environment/profile, Aurotrone binary, config/state root, Gateway URL/port, and service before changing anything.
+Record the target environment/profile, Max binary, config/state root, Gateway URL/port, and service before changing anything.
 
 - Use the named deployment wrapper/profile for every config, log, service, device, and node command.
-- Never drift to a bare `aurotrone`, proof environment, or similarly named deployment.
+- Never drift to a bare `max`, proof environment, or similarly named deployment.
 - If the global executable is stale, invoke the target through its owner.
 - Verify status, config, logs, and process identity describe the same Gateway.
 
@@ -20,25 +20,25 @@ Record the target environment/profile, Aurotrone binary, config/state root, Gate
 
 Classify from the request and Gateway log before choosing commands:
 
-- **Control UI browser:** the user says browser, dashboard, Control UI, or webchat; logs show `client=aurotrone-control-ui` or `mode=webchat`.
+- **Control UI browser:** the user says browser, dashboard, Control UI, or webchat; logs show `client=max-control-ui` or `mode=webchat`.
 - **Native mobile/node:** the official app shows Connect, Scan QR, or setup code; logs/request metadata show a native client or `role=node`.
 
-A phone can be either client. Do not use `aurotrone qr` or `aurotrone nodes status` for a phone browser; those belong to native mobile/node pairing.
+A phone can be either client. Do not use `max qr` or `max nodes status` for a phone browser; those belong to native mobile/node pairing.
 
 ## 3. Observe the failing attempt
 
 Use available, authorized diagnostics through the locked target:
 
 ```bash
-aurotrone gateway status --deep
-aurotrone logs --follow --json
-aurotrone devices list
-aurotrone config get gateway.mode
-aurotrone config get gateway.bind
-aurotrone config get gateway.remote.url
-aurotrone config get gateway.auth.mode
-aurotrone config get gateway.auth.allowTailscale
-aurotrone config get gateway.tailscale.mode
+max gateway status --deep
+max logs --follow --json
+max devices list
+max config get gateway.mode
+max config get gateway.bind
+max config get gateway.remote.url
+max config get gateway.auth.mode
+max config get gateway.auth.allowTailscale
+max config get gateway.tailscale.mode
 ```
 
 If a diagnostic requires Gateway-owner authority, respect the refusal. Do not infer that the person cannot connect their app from a refusal to inspect server settings or create credentials.
@@ -58,8 +58,8 @@ Interpret the first failed transition:
 Choose one topology: same machine, LAN, tailnet, or public reverse proxy. Do not mix them.
 
 - Browser Control UI needs HTTPS or localhost for browser device identity. A remote plain-HTTP Tailnet/LAN URL is not a valid substitute.
-- `gateway.tailscale.mode=off` means Aurotrone is not managing Serve/Funnel. It does not prove that Tailscale or an externally managed Serve route is absent.
-- When Tailscale is involved, inspect live state rather than inferring it from Aurotrone config:
+- `gateway.tailscale.mode=off` means Max is not managing Serve/Funnel. It does not prove that Tailscale or an externally managed Serve route is absent.
+- When Tailscale is involved, inspect live state rather than inferring it from Max config:
 
 ```bash
 tailscale status --json
@@ -73,7 +73,7 @@ Match the client's URL to the listener/proxy route reaching the locked Gateway.
 Restore browser auth before looking for a pairing request:
 
 - For token/password auth, enter the credential in Control UI settings. Never put permanent secrets in chat, logs, or URLs.
-- Prefer `aurotrone dashboard` on the Gateway host for a one-time signed handoff. Use `--no-open` only when the operator can retrieve that host's clipboard, and keep the host browser/clipboard outside agent tooling. Never capture `dashboard --json`: it can expose the handoff and shared credentials. Never relay, rewrite, or send a loopback handoff URL to a remote phone.
+- Prefer `max dashboard` on the Gateway host for a one-time signed handoff. Use `--no-open` only when the operator can retrieve that host's clipboard, and keep the host browser/clipboard outside agent tooling. Never capture `dashboard --json`: it can expose the handoff and shared credentials. Never relay, rewrite, or send a loopback handoff URL to a remote phone.
 - For Tailscale Serve, verify the live route and forwarded identity. Enable `gateway.auth.allowTailscale` only for that intended trust boundary. Verified Tailscale Control UI auth with browser device identity can skip pairing.
 
 After auth succeeds:
@@ -88,27 +88,27 @@ After auth succeeds:
 Choose the connection flow before creating a setup credential:
 
 - For iPhone access to a known Cloudflare Access Gateway, use the app's existing account-sign-in flow first. The setup field and QR scanner accept a plain `wss://` Gateway URL, including its context path. Complete sign-in in the app, not in chat.
-- A QR containing only a verified server address is not a credential. You may present that address or render it as a QR without calling `aurotrone qr` or minting a bootstrap token. Use only the server origin and Gateway context path; omit all query strings and fragments, as required by the iPhone parser. Never include credentials or authenticated links. Verify other clients support address-only input before applying this iPhone flow to them.
+- A QR containing only a verified server address is not a credential. You may present that address or render it as a QR without calling `max qr` or minting a bootstrap token. Use only the server origin and Gateway context path; omit all query strings and fragments, as required by the iPhone parser. Never include credentials or authenticated links. Verify other clients support address-only input before applying this iPhone flow to them.
 - Keep Gateway authentication and pairing policy intact. Proxy sign-in may authorize an operator connection under configured policy; it does not approve the phone's node role or command surface. Distinguish working chat from working camera, screen, or other node capabilities.
 - Use the administrator-issued setup-code flow below when that handoff is needed and authorized. A setup-tool refusal is not evidence that the account-sign-in flow is forbidden; never bypass the refusal to mint a credential through another route.
 
 For an authorized bootstrap setup, inspect the native route through the locked target without exposing the setup credential:
 
 ```bash
-aurotrone qr --json | jq '{gatewayUrl, gatewayUrls, auth, access, accessDowngraded, urlSource}'
+max qr --json | jq '{gatewayUrl, gatewayUrls, auth, access, accessDowngraded, urlSource}'
 ```
 
 For a CLI controlling a remote Gateway, add `--remote` before `--json`; it selects `gateway.remote.url` and remote credentials. If the redaction filter is unavailable, do not run raw QR JSON in agent-visible output.
 
-Verify `gatewayUrl` and `urlSource`. The bootstrap setup code is password-equivalent: have the operator copy it from **Control UI → Devices → Connect a device → Create setup code**, or run `aurotrone qr --setup-code-only` in a terminal outside agent tooling and paste it directly into the official app. Never relay it through agent/chat/tool output. Generate a fresh code after a URL/auth fix or expiry.
+Verify `gatewayUrl` and `urlSource`. The bootstrap setup code is password-equivalent: have the operator copy it from **Control UI → Devices → Connect a device → Create setup code**, or run `max qr --setup-code-only` in a terminal outside agent tooling and paste it directly into the official app. Never relay it through agent/chat/tool output. Generate a fresh code after a URL/auth fix or expiry.
 
 If the app reports `pairing required`:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve --latest   # preview only; exits without approval
-aurotrone devices approve <requestId>
-aurotrone nodes status
+max devices list
+max devices approve --latest   # preview only; exits without approval
+max devices approve <requestId>
+max nodes status
 ```
 
 `--latest` only previews the current request; never treat it as approval. Re-list immediately before the exact-ID command because retries can supersede the request. Never approve by position, age, or similarity.
@@ -121,7 +121,7 @@ Declare success only after a new attempt made after the final change proves all 
 
 - the exact client reaches the locked Gateway;
 - intended auth succeeds;
-- the browser or native operator completes the requested chat flow; for node capabilities, the exact native node appears in `aurotrone nodes status` and the requested capability works;
+- the browser or native operator completes the requested chat flow; for node capabilities, the exact native node appears in `max nodes status` and the requested capability works;
 - any required manual approval used the exact request ID; and
 - no immediate auth, pairing, or reconnect failure follows.
 

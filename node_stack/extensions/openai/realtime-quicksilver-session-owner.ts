@@ -1,9 +1,9 @@
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import { createOpenAIQuicksilverBrowserSessionBroker } from "./realtime-quicksilver-session.js";
 
 const OPENAI_QUICKSILVER_SESSION_OWNER_KEY = Symbol.for(
-  "aurotrone.openai.quicksilverBrowserSessionOwner.v1",
+  "max.openai.quicksilverBrowserSessionOwner.v1",
 );
 
 type BrokerSession = ReturnType<typeof createOpenAIQuicksilverBrowserSessionBroker>;

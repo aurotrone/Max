@@ -1,11 +1,11 @@
 import {
   createAgentHarnessAttemptDeadlineController,
   type AgentHarnessAttemptTimeout,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createAgentHarnessToolExecutionRegistry } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
-import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
+import { createAgentHarnessToolExecutionRegistry } from "max/plugin-sdk/agent-harness-tool-runtime";
+import { emitTrustedDiagnosticEvent } from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   closeCodexStartupClientBestEffort,
   interruptCodexTurnAndWaitBestEffort,
@@ -72,7 +72,7 @@ export function createCodexAttemptTurnState(resources: StartedCodexAttemptResour
   const state = new CodexAttemptState();
   const { promise: completion, resolve: resolveCompletion } = createDeferred<void>();
   const settlementExpired = createDeferred<void>();
-  const pendingAurotroneDynamicToolCompletionIds = new Set<string>();
+  const pendingMaxDynamicToolCompletionIds = new Set<string>();
   const openAuroDynamicToolExecutions = createAgentHarnessToolExecutionRegistry<
     Pick<CodexDynamicToolCallParams, "threadId" | "turnId" | "callId">,
     CodexDynamicToolRuntimeResponse
@@ -225,7 +225,7 @@ export function createCodexAttemptTurnState(resources: StartedCodexAttemptResour
     state,
     completion,
     settlementExpired: settlementExpired.promise,
-    pendingAurotroneDynamicToolCompletionIds,
+    pendingMaxDynamicToolCompletionIds,
     openAuroDynamicToolExecutions,
     activeTurnItemIds,
     turnIdRef,

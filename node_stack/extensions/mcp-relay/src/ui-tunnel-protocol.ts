@@ -1,9 +1,9 @@
 import {
   GatewayControlUiIngressError,
   type GatewayPluginReadCookieV1,
-} from "aurotrone/plugin-sdk/gateway-ingress";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
+} from "max/plugin-sdk/gateway-ingress";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "max/plugin-sdk/string-normalization-runtime";
 import { MAX_FRAME_BYTES, RelayError } from "./protocol.js";
 
 export const UI_CHUNK_BYTES = 512 * 1024;
@@ -43,7 +43,7 @@ export function uiError(error: unknown): { code: UiErrorCode; message: string } 
   }
   return {
     code: "unavailable",
-    message: "The Control UI connection failed. Open Aurotrone from ChatGPT again.",
+    message: "The Control UI connection failed. Open Max from ChatGPT again.",
   };
 }
 

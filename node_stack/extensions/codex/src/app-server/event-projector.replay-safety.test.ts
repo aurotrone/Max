@@ -1,4 +1,4 @@
-import { createChannelProgressDraftCompositor } from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelProgressDraftCompositor } from "max/plugin-sdk/channel-outbound";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { createConfiguredProjection } from "./event-projector-projection.test-support.js";
 import {

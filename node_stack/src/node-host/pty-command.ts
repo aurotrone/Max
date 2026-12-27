@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { mergeProcessEnv } from "../infra/process-env.js";
-import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
+import type { MaxPluginNodeHostCommandIo } from "../plugins/types.js";
 import { spawnTerminalPty } from "../process/terminal-pty.js";
 
 export type NodePtyCommandResult = { exitCode: number; signal?: number };
@@ -128,7 +128,7 @@ export async function runNodePtyCommand(
     cols: number;
     rows: number;
   },
-  io: AurotronePluginNodeHostCommandIo,
+  io: MaxPluginNodeHostCommandIo,
   spawn: typeof spawnTerminalPty = spawnTerminalPty,
 ): Promise<NodePtyCommandResult> {
   if (io.signal.aborted) {
@@ -138,7 +138,7 @@ export async function runNodePtyCommand(
     process.env,
     params.env,
     params.pathEnv ? { PATH: params.pathEnv } : undefined,
-    { AUROTRONE_TERMINAL: "1" },
+    { MAX_TERMINAL: "1" },
   ]);
   params.assertCurrent?.();
   const pty = await spawn(

@@ -1,6 +1,6 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { escapeRegExp, sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { escapeRegExp, sliceUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import {
   QA_PROVIDER_SECRET_ENV_KEY_PATTERNS,
   QA_PROVIDER_SECRET_ENV_VARS,
@@ -8,7 +8,7 @@ import {
 
 const QA_GATEWAY_DEBUG_SECRET_ENV_VARS: readonly string[] = [
   ...QA_PROVIDER_SECRET_ENV_VARS,
-  "AUROTRONE_GATEWAY_TOKEN",
+  "MAX_GATEWAY_TOKEN",
 ];
 const QA_GATEWAY_DEBUG_SECRET_VALUE_KEYS: readonly string[] = [
   "accessToken",

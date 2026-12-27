@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { expect, it, vi, type MockInstance } from "vitest";
 import * as runtimePaths from "../../daemon/runtime-paths.js";
@@ -36,11 +36,11 @@ import { updateCommand } from "./update-command.js";
 vi.mock("../../infra/container-environment.js", () => ({ isContainerEnvironment: () => false }));
 const { fixture } = installFreshUpdateFixture();
 const packageRelative =
-  process.platform === "win32" ? "node_modules/aurotrone" : "lib/node_modules/aurotrone";
+  process.platform === "win32" ? "node_modules/max" : "lib/node_modules/max";
 const packageRoot = (prefix: string) => path.join(prefix, packageRelative);
 const binRoot = (prefix: string) =>
   process.platform === "win32" ? prefix : path.join(prefix, "bin");
-const entrypoint = (root: string) => path.join(root, "aurotrone.mjs");
+const entrypoint = (root: string) => path.join(root, "max.mjs");
 const contents = (root: string) => fs.readFile(entrypoint(root), "utf8");
 const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
 const opts = { tag: "2026.9.2", json: true, yes: true };
@@ -49,7 +49,7 @@ const refusal = "global-install-foreign-destination";
 
 async function writePackage(root: string, version: string, label: string) {
   await fs.mkdir(root, { recursive: true });
-  await writeFixtureJson(path.join(root, "package.json"), { name: "aurotrone", version });
+  await writeFixtureJson(path.join(root, "package.json"), { name: "max", version });
   await fs.writeFile(entrypoint(root), `// ${label} deployment\n`);
 }
 
@@ -59,17 +59,17 @@ async function writeLauncher(prefix: string, root: string, destination = "") {
   const foreign = ["foreign-launcher", "foreign-live-launcher"].includes(destination);
   if (process.platform === "win32") {
     await fs.writeFile(
-      path.join(bin, "aurotrone.cmd"),
+      path.join(bin, "max.cmd"),
       destination === "foreign-launcher"
         ? '@"%~dp0\\unrelated-launcher" %*\n'
         : destination === "foreign-live-launcher"
           ? '@"%~dp0\\..\\unrelated-launcher" %*\n'
-          : '@"%~dp0\\node_modules\\aurotrone\\aurotrone.mjs" %*\n',
+          : '@"%~dp0\\node_modules\\max\\max.mjs" %*\n',
     );
   } else {
     await fs.symlink(
       foreign ? path.join(path.dirname(prefix), "unrelated-launcher") : entrypoint(root),
-      path.join(bin, "aurotrone"),
+      path.join(bin, "max"),
     );
   }
 }
@@ -142,7 +142,7 @@ it.each([
   "rechecks %s prefix ownership through the retained launcher after a runtime switch",
   async (destination) => {
     vi.mocked(packageDestination.inspectNpmGlobalDestination).mockRestore();
-    vi.stubEnv("AUROTRONE_PROFILE", undefined);
+    vi.stubEnv("MAX_PROFILE", undefined);
     const base = path.dirname(fixture.root);
     const oldRoot = fixture.root;
     const managedForeign = ["foreign-managed", "foreign-sealed"].includes(destination);
@@ -181,10 +181,10 @@ it.each([
     }
     if (["claimed", "unverified"].includes(destination) || managedForeign) {
       mockSystemAccountHome();
-      vi.stubEnv("AUROTRONE_HOME", undefined);
-      vi.stubEnv("AUROTRONE_PROFILE", undefined);
-      vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, ".aurotrone"));
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, ".aurotrone", "aurotrone.json"));
+      vi.stubEnv("MAX_HOME", undefined);
+      vi.stubEnv("MAX_PROFILE", undefined);
+      vi.stubEnv("MAX_STATE_DIR", path.join(base, ".max"));
+      vi.stubEnv("MAX_CONFIG_PATH", path.join(base, ".max", "max.json"));
       vi.mocked(servicePlan.isGatewayServiceManagementAllowedForUpdate).mockReturnValue(true);
       const serviceRoot = managedForeign ? oldRoot : newRoot;
       const programArguments = [process.execPath, entrypoint(serviceRoot), "gateway"];
@@ -255,7 +255,7 @@ it.each([
         failedStep: { failureFacts: [{ code: refusal, destination: destinationFacts }] },
       });
       expect(JSON.stringify(result)).toContain(
-        "https://docs.aurotrone.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
+        "https://docs.max.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
       );
     } else {
       expect(result).toMatchObject({ dryRun: true, root: oldRoot });
@@ -289,7 +289,7 @@ it("previews the retry of an interrupted link replacement without moving the lin
   vi.mocked(packageDestination.inspectNpmGlobalDestination).mockRestore();
   const selected = path.join(path.dirname(fixture.root), "selected");
   const newRoot = packageRoot(selected);
-  const backup = path.join(path.dirname(newRoot), ".aurotrone.package-backup-1-1");
+  const backup = path.join(path.dirname(newRoot), ".max.package-backup-1-1");
   await fs.mkdir(path.dirname(newRoot), { recursive: true });
   await fs.writeFile(entrypoint(fixture.root), "// original deployment\n");
   await fs.symlink(fixture.root, backup, process.platform === "win32" ? "junction" : "dir");
@@ -336,8 +336,8 @@ it.each([
 ] as const)(
   "replays runtime recovery for saved %s (%s, %s, requested=%s) through the target resolver",
   async (channel, version, selector, requestedChannel) => {
-    vi.stubEnv("AUROTRONE_PROFILE", undefined);
-    const configPath = expectDefined(process.env.AUROTRONE_CONFIG_PATH, "isolated config path");
+    vi.stubEnv("MAX_PROFILE", undefined);
+    const configPath = expectDefined(process.env.MAX_CONFIG_PATH, "isolated config path");
     fsSync.mkdirSync(path.dirname(configPath), { recursive: true });
     const config = JSON.stringify({ update: { channel } });
     fsSync.writeFileSync(configPath, config);
@@ -395,7 +395,7 @@ it.each([
       throw new Error("Runtime recovery did not provide a continuation command");
     }
     const command = continuation.command;
-    const launcher = `node ${quote(path.join(fixture.root, "aurotrone.mjs"))} `;
+    const launcher = `node ${quote(path.join(fixture.root, "max.mjs"))} `;
     expect(command.slice(0, launcher.length)).toBe(launcher);
     runtime.mockResolvedValue(runtimeFixture("26.1.0", "3.53.0"));
     const program = new Command();

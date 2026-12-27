@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -6,10 +6,10 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { NodeInvokeParams, NodeInvokeResult } from "../node-invoke.types.js";
 import type { NodeRegistry } from "../node-registry.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import type { GatewayRequestHandler, GatewayRequestHandlerOptions } from "./types.js";
 
 export type RespondCall = Parameters<GatewayRequestHandlerOptions["respond"]>;
@@ -252,8 +252,8 @@ export function registerNodeInvokeUploadTests({
 }
 
 export function registerNodeInvokeWakeFixture() {
-  let previousConfig: AurotroneConfig | null;
-  let previousSourceConfig: AurotroneConfig | null;
+  let previousConfig: MaxConfig | null;
+  let previousSourceConfig: MaxConfig | null;
 
   beforeEach(() => {
     previousConfig = getRuntimeConfigSnapshot();
@@ -276,6 +276,6 @@ export function registerNodeInvokeWakeFixture() {
       clearRuntimeConfigSnapshot();
     }
     vi.useRealTimers();
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
   });
 }

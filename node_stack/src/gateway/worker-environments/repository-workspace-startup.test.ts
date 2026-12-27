@@ -9,13 +9,13 @@ import {
 } from "../../node-host/node-worker-workspace-commands.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createNodeWorkerWorkspaceActions } from "./node-worker-workspace-actions.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
 import { startNodeWorkspaceTransferTestServer } from "./node-workspace-transfer.test-support.js";
@@ -54,7 +54,7 @@ const session = {
 };
 const gitAuthor = { name: "Repository Test", email: "repository@example.invalid" };
 const token = "synthetic-repository-startup-token";
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let databasePath: string | undefined;
 let nodeDatabasePath: string | undefined;
 
@@ -63,7 +63,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   for (const pathname of [nodeDatabasePath, databasePath]) {
     if (pathname) {
-      await closeAurotroneStateDatabaseByPathAsync(pathname);
+      await closeMaxStateDatabaseByPathAsync(pathname);
     }
   }
   await state?.cleanup();
@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 
 async function fixture(runSetupScript = false, preparedNode = false) {
-  state = await createAurotroneTestState({
+  state = await createMaxTestState({
     label: "repository-startup",
     layout: "state-only",
     env: { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: "1" },
@@ -82,7 +82,7 @@ async function fixture(runSetupScript = false, preparedNode = false) {
   const remote = preparedNode
     ? path.join(
         nodeHome,
-        ".aurotrone-worker",
+        ".max-worker",
         "prepared",
         "gateway-prepared",
         "c".repeat(64),
@@ -94,9 +94,9 @@ async function fixture(runSetupScript = false, preparedNode = false) {
   await fs.writeFile(path.join(remote, "tracked.txt"), "pinned source\n");
   if (preparedNode) {
     await fs.writeFile(path.join(remote, ".gitignore"), "node_modules/\ndist/\n.artifacts/\n");
-    await fs.mkdir(path.join(remote, ".aurotrone"));
+    await fs.mkdir(path.join(remote, ".max"));
     await fs.writeFile(
-      path.join(remote, ".aurotrone", "worktree-setup.sh"),
+      path.join(remote, ".max", "worktree-setup.sh"),
       "#!/bin/sh\nexit 77\n",
       {
         mode: 0o755,
@@ -297,10 +297,10 @@ it("accepts the initial SQLite and bare Git checkpoint before sync can finish or
       runSetupScript: true,
     },
   });
-  await closeAurotroneStateDatabaseByPathAsync(f.store.path);
+  await closeMaxStateDatabaseByPathAsync(f.store.path);
   const accepted = await f.store.get(f.repository.workspaceId);
   expect(accepted).toMatchObject({ manifestHash: result.manifestRef });
-  expect(accepted?.checkpointRef).toMatch(/^refs\/aurotrone\/worker-results\//u);
+  expect(accepted?.checkpointRef).toMatch(/^refs\/max\/worker-results\//u);
   await withSessionRepositoryCheckpoint(
     { workspaceId: f.repository.workspaceId },
     async (snapshot) => {
@@ -369,7 +369,7 @@ it.each([false, true])(
     await fs.writeFile(path.join(f.remote, "setup.txt"), "snapshot setup\n");
     const completed = await captureWorkspaceManifest({ root: f.remote, baseCommit: f.baseCommit });
     const homeDir = path.join(path.dirname(f.remote), "home");
-    const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+    const manifests = path.join(homeDir, ".max-worker", "manifests");
     await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
     for (const captured of [f.base, completed]) {
       await fs.writeFile(
@@ -382,9 +382,9 @@ it.each([false, true])(
     const env = {
       ...state!.env,
       HOME: f.nodeHome,
-      AUROTRONE_STATE_DIR: path.join(f.nodeHome, "state"),
+      MAX_STATE_DIR: path.join(f.nodeHome, "state"),
     };
-    nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
+    nodeDatabasePath = resolveMaxStateSqlitePath(env);
     const runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
     const identity = {
       gatewayNamespace: "gateway-prepared",
@@ -551,7 +551,7 @@ it.each(["reserve", "snapshot"] as const)(
       await fs.symlink("missing", path.join(f.remote, ".artifacts", "setup", "broken"));
     }
     const homeDir = path.join(path.dirname(f.remote), "home");
-    const manifests = path.join(homeDir, ".aurotrone-worker", "manifests");
+    const manifests = path.join(homeDir, ".max-worker", "manifests");
     await fs.mkdir(manifests, { recursive: true, mode: 0o700 });
     await fs.chmod(manifests, 0o700);
     await fs.writeFile(
@@ -571,9 +571,9 @@ it.each(["reserve", "snapshot"] as const)(
     const env = {
       ...state!.env,
       HOME: f.nodeHome,
-      AUROTRONE_STATE_DIR: path.join(f.nodeHome, "state"),
+      MAX_STATE_DIR: path.join(f.nodeHome, "state"),
     };
-    nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
+    nodeDatabasePath = resolveMaxStateSqlitePath(env);
     let runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
     const identity = {
       gatewayNamespace: "gateway-prepared",
@@ -630,9 +630,9 @@ it.each(["reserve", "snapshot"] as const)(
     });
     if (snapshot) {
       await runtime.quiescence.close();
-      await closeAurotroneStateDatabaseByPathAsync(nodeDatabasePath!);
-      env.AUROTRONE_STATE_DIR = path.join(f.nodeHome, "fork-state");
-      nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
+      await closeMaxStateDatabaseByPathAsync(nodeDatabasePath!);
+      env.MAX_STATE_DIR = path.join(f.nodeHome, "fork-state");
+      nodeDatabasePath = resolveMaxStateSqlitePath(env);
       runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
       await runtime.prepare(registration);
       await fs.rm(preparedRepositoryArtifactPath(captureEnvironmentId), {
@@ -797,7 +797,7 @@ it.each(["reserve", "snapshot"] as const)(
           sessionId: session.sessionId,
           sessionKey: session.sessionKey,
           generation: session.generation,
-          argv: ["aurotrone-internal-workspace-transfer"],
+          argv: ["max-internal-workspace-transfer"],
           transfer: {
             direction: "upload",
             token: uploadToken,
@@ -841,7 +841,7 @@ it.each(["reserve", "snapshot"] as const)(
       expect(await f.store.get(f.repository.workspaceId)).toEqual(accepted);
 
       await fs.writeFile(path.join(f.remote, "unsaved.txt"), "keep across restart\n");
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
       runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
       const restarted = createNodeWorkerWorkspaceActions({
         ...actionOptions,
@@ -872,7 +872,7 @@ it.each(["reserve", "snapshot"] as const)(
     } finally {
       await server.close();
       await workspaceTransfer.closeAll();
-      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
+      await closeMaxStateDatabaseByPathAsync(resolveMaxStateSqlitePath(env));
     }
     expect(f.syncWorkspace.mock.calls[0]?.[0].source).toMatchObject({
       prepared: preparedRepository,

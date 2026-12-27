@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 
 export function buildZaloNameIndex<T>(
   items: T[],

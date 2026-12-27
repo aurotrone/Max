@@ -20,7 +20,7 @@ export type McpFormResourceOwner = {
   dispose: () => void;
 };
 const owners = resolveGlobalMap<string, McpFormResourceOwner>(
-  Symbol.for("aurotrone.mcpFormResourceOwners"),
+  Symbol.for("max.mcpFormResourceOwners"),
   (entries) => {
     for (const owner of Array.from(entries.values())) {
       owner.dispose();

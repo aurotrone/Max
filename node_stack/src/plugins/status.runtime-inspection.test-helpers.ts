@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import type { MaxTestState } from "../test-utils/max-test-state.js";
 
-export function createDiagnosticsFixture(state: AurotroneTestState, cleanupThrows = false) {
+export function createDiagnosticsFixture(state: MaxTestState, cleanupThrows = false) {
   const id = "diagnostics-resource";
   const event = `diagnostics-resource-${path.basename(state.root)}`;
   const rootDir = state.path("plugin");
@@ -15,11 +15,11 @@ export function createDiagnosticsFixture(state: AurotroneTestState, cleanupThrow
       name: id,
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.ts"] },
+      max: { extensions: ["./index.ts"] },
     }),
   );
   fs.writeFileSync(
-    path.join(rootDir, "aurotrone.plugin.json"),
+    path.join(rootDir, "max.plugin.json"),
     JSON.stringify({
       id,
       configSchema: { type: "object", properties: {} },
@@ -44,7 +44,7 @@ export function createDiagnosticsFixture(state: AurotroneTestState, cleanupThrow
     } };
   `,
   );
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     commands: { text: true, plugins: true },
     agents: { defaults: { workspace: state.workspaceDir } },
     plugins: {

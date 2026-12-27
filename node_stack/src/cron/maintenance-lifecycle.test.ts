@@ -19,7 +19,7 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { emitAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
+import { emitMaxAgentDatabaseRegistryChange } from "../state/max-agent-db-registry-listing.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -45,8 +45,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Exercise the real startup and scheduler lifetimes without SQLite workers.
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
 }));
 // mock-isolation: Observe retention writes without starting database workers.
 vi.mock("./store/run-history.js", () => ({ maintainCronRunHistory: mocks.history }));
@@ -60,8 +60,8 @@ vi.mock("./store/run-history-changes.js", () => ({
   },
 }));
 // mock-isolation: Match synthetic receipt paths without resolving the user's state directory.
-vi.mock("../state/aurotrone-state-db.paths.js", () => ({
-  resolveAurotroneStateSqlitePath: () => "/synthetic/state.sqlite",
+vi.mock("../state/max-state-db.paths.js", () => ({
+  resolveMaxStateSqlitePath: () => "/synthetic/state.sqlite",
 }));
 // mock-isolation: Observe the session sweep without opening session stores.
 vi.mock("./session-registry-maintenance.js", () => ({
@@ -574,7 +574,7 @@ it("debounces agent database registry churn instead of waking retention immediat
   await clock.advanceBy(5_000);
   expect(mocks.registry).toHaveBeenCalledOnce();
 
-  emitAurotroneAgentDatabaseRegistryChange("detaching");
+  emitMaxAgentDatabaseRegistryChange("detaching");
   await clock.advanceBy(0);
   expect(mocks.registry).toHaveBeenCalledOnce();
   expect(scheduler.nextWakeAtMs).toBe(65_000);

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -26,8 +26,8 @@ async function withFixture(fixture: Fixture, run: () => Promise<void>) {
   using _ = { [Symbol.dispose]: () => fixture.cleanup() };
   await withEnvAsync(
     {
-      AUROTRONE_STATE_DIR: path.join(fixture.root, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(fixture.root, "state", "aurotrone.json"),
+      MAX_STATE_DIR: path.join(fixture.root, "state"),
+      MAX_CONFIG_PATH: path.join(fixture.root, "state", "max.json"),
     },
     run,
   );

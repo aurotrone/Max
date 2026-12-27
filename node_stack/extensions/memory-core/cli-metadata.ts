@@ -1,8 +1,8 @@
-import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/core";
-import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { definePluginEntry, type MaxPluginApi } from "max/plugin-sdk/core";
+import type { OpenKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import type { MemoryCoreRuntimeHost } from "./src/memory/runtime-host.js";
 
-export function registerMemoryCoreCli(api: AurotronePluginApi, host?: MemoryCoreRuntimeHost) {
+export function registerMemoryCoreCli(api: MaxPluginApi, host?: MemoryCoreRuntimeHost) {
   api.registerCli(
     async ({ program }) => {
       const { registerMemoryCli } = await import("./cli.js");
@@ -29,7 +29,7 @@ export function registerMemoryCoreCli(api: AurotronePluginApi, host?: MemoryCore
 
 export default definePluginEntry({
   id: "memory-core",
-  name: "Aurotrone Memory",
+  name: "Max Memory",
   description: "File-backed memory search tools and CLI",
   register(api) {
     registerMemoryCoreCli(api);

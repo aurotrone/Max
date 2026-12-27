@@ -1,7 +1,7 @@
 import { channel } from "node:diagnostics_channel";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { resolveActiveEmbeddedRunOwnerByRunId } from "../../agents/embedded-agent-runner/runs.js";
@@ -15,11 +15,11 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  listAurotroneRegisteredAgentDatabases,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabasesForTest,
+  listMaxRegisteredAgentDatabases,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
 import * as lifecyclePersistence from "../session-lifecycle-state.js";
 import { testState } from "../test-helpers.js";
 import {
@@ -33,8 +33,8 @@ import type { GatewayClient } from "./client-types.js";
 setupGatewaySessionsHandlerTestHarness();
 
 function requireStateDir() {
-  const value = process.env.AUROTRONE_STATE_DIR;
-  return expectDefined(value || undefined, "AUROTRONE_STATE_DIR is required");
+  const value = process.env.MAX_STATE_DIR;
+  return expectDefined(value || undefined, "MAX_STATE_DIR is required");
 }
 
 async function configureStore(storePath?: string) {
@@ -53,8 +53,8 @@ beforeEach(async () => {
 afterEach(() => {
   testState.sessionStorePath = undefined;
   testState.sessionConfig = undefined;
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 async function configureFixedSessionStore(): Promise<string> {
@@ -67,17 +67,17 @@ async function configureFixedSessionStore(): Promise<string> {
 }
 
 function agentSqlitePath(agentId: string) {
-  return resolveAurotroneAgentSqlitePath({
+  return resolveMaxAgentSqlitePath({
     agentId,
-    env: { AUROTRONE_STATE_DIR: requireStateDir() },
+    env: { MAX_STATE_DIR: requireStateDir() },
   });
 }
 
 function expectNoAgentStore(agentId: string) {
-  const env = { AUROTRONE_STATE_DIR: requireStateDir() };
-  expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "agents", agentId))).toBe(false);
+  const env = { MAX_STATE_DIR: requireStateDir() };
+  expect(fs.existsSync(path.join(env.MAX_STATE_DIR, "agents", agentId))).toBe(false);
   expect(fs.existsSync(agentSqlitePath(agentId))).toBe(false);
-  expect(listAurotroneRegisteredAgentDatabases({ env }).map((entry) => entry.agentId)).not.toContain(
+  expect(listMaxRegisteredAgentDatabases({ env }).map((entry) => entry.agentId)).not.toContain(
     agentId,
   );
 }
@@ -211,8 +211,8 @@ test("native Stop persists before ACK and fences its successor until cleanup", a
       payload: { ok: true, abortedRunId: runId, status: "aborted" },
     });
     expect([nativeSettled, successorStarted]).toEqual([false, false]);
-    const env = { AUROTRONE_STATE_DIR: requireStateDir() };
-    expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "agents", agentId))).toBe(false);
+    const env = { MAX_STATE_DIR: requireStateDir() };
+    expect(fs.existsSync(path.join(env.MAX_STATE_DIR, "agents", agentId))).toBe(false);
     expect(fs.existsSync(agentSqlitePath(agentId))).toBe(false);
     clearTestEmbeddedRun(sessionId, handle, sessionKey);
     await withinTest(Promise.all([nativeSettlement, successor]), signal);
@@ -234,7 +234,7 @@ test("sessions.abort reports where a session Stop spends its time", async () => 
     { sessionId: "session-phases", updatedAt: 42 },
   );
   const activeRun = createActiveRun(sessionKey, { agentId, sessionId: "session-phases" });
-  const stages = channel("aurotrone.gateway.request.stages");
+  const stages = channel("max.gateway.request.stages");
   const published: Array<{ operation: string; phaseDurationsMs: Record<string, number> }> = [];
   const listener = (message: unknown) => {
     published.push(message as (typeof published)[number]);

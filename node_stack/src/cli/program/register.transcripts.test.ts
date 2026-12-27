@@ -14,12 +14,12 @@ import {
   finishUpdateRun,
   recordUpdateRunStep,
 } from "../../infra/update-run-ledger.js";
-import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { TranscriptsStore } from "../../transcripts/store.js";
 import { summarizeTranscripts } from "../../transcripts/summary.test-helpers.js";
@@ -59,7 +59,7 @@ async function writeSession(sessionId: string): Promise<string> {
 
 async function runCli(args: string[], startup = false): Promise<string> {
   return captureStdout(async () => {
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     registerTranscriptsCli(program);
     if (startup) {
       registerPreActionHooks(program, "test");
@@ -74,14 +74,14 @@ async function runJson(...args: string[]) {
 
 describe("transcripts CLI", () => {
   beforeEach(() => {
-    const stateDir = tempDirs.make("aurotrone-transcripts-cli-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    const stateDir = tempDirs.make("max-transcripts-cli-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     store = new TranscriptsStore(path.join(stateDir, "transcripts"));
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     configGuardTestApi.resetConfigGuardStateForTests();
@@ -101,7 +101,7 @@ describe("transcripts CLI", () => {
     const run = createUpdateRun({ trigger: "cli" });
     const warning = "Recorded update warning";
     const warningStep = {
-      step: "warning:aurotrone doctor",
+      step: "warning:max doctor",
       status: "completed",
       detail: warning,
     } as const;
@@ -112,12 +112,12 @@ describe("transcripts CLI", () => {
       await noteStaleUpdateRuns();
       return { snapshot, baseConfig: snapshot.sourceConfig };
     });
-    vi.stubEnv("AUROTRONE_SUPPRESS_NOTES", undefined);
+    vi.stubEnv("MAX_SUPPRESS_NOTES", undefined);
     vi.stubEnv("NODE_NO_WARNINGS", process.env.NODE_NO_WARNINGS);
     expect(await captureStdout(() => noteStaleUpdateRuns())).toContain(warning);
     for (const { args, expected } of outputs) {
       configGuardTestApi.resetConfigGuardStateForTests();
-      process.argv = ["node", "aurotrone", "transcripts", ...args];
+      process.argv = ["node", "max", "transcripts", ...args];
       const output = await withConsoleLogsRoutedToStderrForJson(
         process.argv,
         () => runCli(args, true),
@@ -146,8 +146,8 @@ describe("transcripts CLI", () => {
     const jsonPath = path.join(sessionDir, "summary.json");
     const originalJson = await fs.readFile(jsonPath);
     const markdown = "# Old\n\n- x\ty\n- \u001b[2J\u001b[31mAPPROVED\u001b[0m";
-    const database = openAurotroneStateDatabase();
-    const db = getNodeSqliteKysely<AurotroneStateKyselyDatabase>(database.db);
+    const database = openMaxStateDatabase();
+    const db = getNodeSqliteKysely<MaxStateKyselyDatabase>(database.db);
     executeSqliteQuerySync(
       database.db,
       db
@@ -188,7 +188,7 @@ describe("transcripts CLI", () => {
     await fs.rm(sessionDir, { recursive: true, force: true });
 
     const ownershipReads: string[] = [];
-    const database = openAurotroneStateDatabase().db;
+    const database = openMaxStateDatabase().db;
     observeMainThreadSql({
       onStatement: (sql) => {
         if (

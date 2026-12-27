@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect as browserExpect } from "playwright/test";
 import { expect, it } from "vitest";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -115,7 +115,7 @@ suite.define(() => {
             role: "user",
             content: "Please check the layout.",
             timestamp: 1,
-            __aurotrone: {
+            __max: {
               id: "layout-user-1",
               runId: "layout-request",
               senderId: "profile-riley",
@@ -127,7 +127,7 @@ suite.define(() => {
             role: "user",
             content: "Keep the avatar where it is.",
             timestamp: 2,
-            __aurotrone: {
+            __max: {
               id: "layout-user-2",
               runId: "layout-request",
               senderId: "profile-riley",

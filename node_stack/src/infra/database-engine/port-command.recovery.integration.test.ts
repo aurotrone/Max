@@ -7,9 +7,9 @@ import { doctorDatabasePort } from "../../commands/doctor-database-port.js";
 import * as configIo from "../../config/io.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import * as recovery from "../database-port-recovery.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import * as sourceSnapshots from "../sqlite-snapshot-source.js";
@@ -37,7 +37,7 @@ describe.skipIf(!fixtures.connection)("database port command PostgreSQL conforma
         });
         const include = fs.readFileSync(state.statePath("plugins.json"), "utf8");
         const forward = await doctorDatabasePort({ to: "postgres" });
-        const sharedPath = state.statePath("state", "aurotrone.sqlite");
+        const sharedPath = state.statePath("state", "max.sqlite");
         const sharedAnchor = readBackupEngine(sharedPath);
         assert(sharedAnchor.engine === "postgres");
         expect(
@@ -93,8 +93,8 @@ describe.skipIf(!fixtures.connection)("database port command PostgreSQL conforma
     await fixtures.fixture(
       async ({ state, source, client }) => {
         assert(client);
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
         {
           using db = openNodeSqliteDatabase(source);
           db.prepare(
@@ -120,7 +120,7 @@ describe.skipIf(!fixtures.connection)("database port command PostgreSQL conforma
         const { admit } = await statePortProvider.loadDescriptor();
         assert(admit);
         const admitAnchor = () =>
-          admit(anchorPath, { connection: fixtures.connection!, schemaPrefix: "aurotrone" });
+          admit(anchorPath, { connection: fixtures.connection!, schemaPrefix: "max" });
         await expect(admitAnchor()).rejects.toThrow("PostgreSQL state metadata mismatch");
         const anchor = fs.readFileSync(anchorPath);
         await refused({ resume: recovery.databasePortManifestPath(state.stateDir) });
@@ -208,7 +208,7 @@ describe.skipIf(!fixtures.connection)("database port command PostgreSQL conforma
           published
             ? state.stateDir
             : point === "initial manifest"
-              ? state.statePath("state", "aurotrone.sqlite")
+              ? state.statePath("state", "max.sqlite")
               : source,
           point === "capture" ? "capture originals" : "Database port",
         );

@@ -1,12 +1,12 @@
 {
-  "name": "@aurotrone/onepassword",
+  "name": "@max/onepassword",
   "version": "2026.12.15",
-  "description": "1Password SecretRef resolver and audited agent secrets broker for Aurotrone",
+  "description": "1Password SecretRef resolver and audited agent secrets broker for Max",
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -26,11 +26,11 @@
           "output": "onepassword-secret-id.js"
         }
       ],
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/onepassword",
-      "npmSpec": "@aurotrone/onepassword",
+      "aurohubSpec": "aurohub:@max/onepassword",
+      "npmSpec": "@max/onepassword",
       "defaultChoice": "aurohub",
       "minHostVersion": ">=2026.9.4"
     },
@@ -44,6 +44,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   }
 }

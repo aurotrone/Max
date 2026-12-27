@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
@@ -9,9 +9,9 @@ import {
 } from "../../config/sessions/session-sharing-store.native.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { emitSessionsChanged } from "./session-change-event.js";
 import {
@@ -42,7 +42,7 @@ it.each([
 ] as const)(
   "rechecks current %s after the resident projection has completed asynchronous preparation",
   (change) =>
-    withAurotroneTestState({ scenario: "minimal" }, async () => {
+    withMaxTestState({ scenario: "minimal" }, async () => {
       const viewer = ensureProfileForEmail("page-viewer@example.test").id;
       const owner = ensureProfileForEmail("page-owner@example.test").id;
       const scope = { agentId: "main", sessionKey: "agent:main:selected-page" };
@@ -87,7 +87,7 @@ it.each([
           };
         } else {
           if (change.endsWith("external")) {
-            const external = new DatabaseSync(openAurotroneAgentDatabase(scope).path);
+            const external = new DatabaseSync(openMaxAgentDatabase(scope).path);
             try {
               external
                 .prepare("DELETE FROM session_members WHERE session_key = ? AND identity_id = ?")

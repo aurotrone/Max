@@ -9,7 +9,7 @@ import { fixtureFiles } from "./script-fixture-files.test-support.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeFixture() {
-  const files = fixtureFiles(tempDirs.make("aurotrone-extension-memory-build-"));
+  const files = fixtureFiles(tempDirs.make("max-extension-memory-build-"));
   files.write("scripts/build-all.mts", "");
   return files;
 }
@@ -20,14 +20,14 @@ describe("ensure-extension-memory-build", () => {
     (entry) => {
       const { root, write } = makeFixture();
       write(entry, "export {};\n");
-      write("extensions/internal/aurotrone.plugin.json", '{"id":"internal"}');
+      write("extensions/internal/max.plugin.json", '{"id":"internal"}');
       write("extensions/internal/index.ts", "export {};\n");
       write("extensions/external/index.ts", 'throw new Error("source imported");');
 
       const result = ensureExtensionMemoryBuild({
         rootDir: root,
         requiredExtensionIds: ["external"],
-        env: { AUROTRONE_EXTENSION_MEMORY_BUILD_TIMEOUT_MS: "invalid" },
+        env: { MAX_EXTENSION_MEMORY_BUILD_TIMEOUT_MS: "invalid" },
         spawnSync: () => {
           throw new Error("unexpected build");
         },
@@ -51,8 +51,8 @@ describe("ensure-extension-memory-build", () => {
         rootDir: root,
         requiredExtensionIds: ["external", "internal"],
         env: {
-          AUROTRONE_CLI_STARTUP_BUILD_TIMEOUT_MS: "1",
-          AUROTRONE_EXTENSION_MEMORY_BUILD_TIMEOUT_MS: "2345",
+          MAX_CLI_STARTUP_BUILD_TIMEOUT_MS: "1",
+          MAX_EXTENSION_MEMORY_BUILD_TIMEOUT_MS: "2345",
         },
         timeoutMs,
         spawnSync: (_command, _args, options) => {
@@ -67,12 +67,12 @@ describe("ensure-extension-memory-build", () => {
   it("requires all expected bundled entries by default even when local output exists", () => {
     const { root, write } = makeFixture();
     for (const id of ["internal-a", "internal-b", "external"]) {
-      write(`extensions/${id}/aurotrone.plugin.json`, JSON.stringify({ id }));
+      write(`extensions/${id}/max.plugin.json`, JSON.stringify({ id }));
       write(`extensions/${id}/index.ts`, "export {};\n");
     }
     write(
       "extensions/external/package.json",
-      JSON.stringify({ aurotrone: { build: { bundledDist: false } } }),
+      JSON.stringify({ max: { build: { bundledDist: false } } }),
     );
     write("extensions/external/dist/index.js", "export {};\n");
     write("dist/extensions/internal-a/index.js", "export {};\n");

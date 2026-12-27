@@ -77,7 +77,7 @@ registerHooks({
     return next(url, context);
   },
 });
-const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+const { withMaxTestState } = await import("../../src/test-utils/max-test-state.js");
 const { subagentRuns } =
   await import("../../src/agents/subagents/registry/subagent-registry-memory.js");
 const { mutateSubagentRuns, restoreSubagentRunsFromDisk } =
@@ -88,7 +88,7 @@ const { createSubagentSessionListReadIndex } =
   await import("../../src/agents/subagents/registry/subagent-registry-read-index.js");
 const { saveSubagentRegistryToSqlite, loadSubagentRegistryFromSqlite } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 assert(overridden, "Selected owner was not loaded");
 const now = 1_800_000_000_000;
 const roots = Array.from({ length: 1000 }, (_, i) => `agent:main:requester-${i}`);
@@ -100,7 +100,7 @@ const attributedBytes = (node: HeapProfiler.SamplingHeapProfileNode, name: strin
     : node.children.reduce((sum, child) => sum + attributedBytes(child, name), 0);
 const digest = (rows: ReadonlyMap<string, SubagentRunRecord>) =>
   hash("sha256", JSON.stringify([...rows].toSorted(([a], [b]) => a.localeCompare(b))));
-await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
   const rows = new Map<string, SubagentRunRecord>();
   for (let i = 0; i < 5000; i++) {
     const active = i < 500;
@@ -248,7 +248,7 @@ await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const committed = digest(loadSubagentRegistryFromSqlite());
     const resident = digest(subagentRuns);
     reader.dispose();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     subagentRuns.clear();
     clearSubagentRunsReadCacheForTest();
     await restoreSubagentRunsFromDisk({ runs: subagentRuns });

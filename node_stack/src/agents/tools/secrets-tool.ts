@@ -1,4 +1,4 @@
-import { asNullableRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
 import {
@@ -6,7 +6,7 @@ import {
   type QuestionRequestQuestion,
   type QuestionWaitAnswerResult,
 } from "../../../packages/gateway-protocol/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { ENV_SECRET_REF_ID_RE, type SecretRef } from "../../config/types.secrets.js";
 import { ADMIN_SCOPE } from "../../gateway/operator-scopes.js";
 import { resolveDefaultSecretProviderAlias } from "../../secrets/ref-contract.js";
@@ -151,7 +151,7 @@ async function fetchSecretStore(gatewayCall: GatewayQuestionCall, signal?: Abort
 }
 
 export function createSecretsTool(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   sessionKey?: string;
   runId?: string;

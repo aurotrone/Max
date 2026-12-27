@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
@@ -14,7 +14,7 @@ import { readLegacyAcpMigrationContext } from "../../config/sessions/session-acc
 import * as sessionEntryWorker from "../../config/sessions/session-accessor.sqlite-replacement-worker.js";
 import * as historyMaintenance from "../../config/sessions/session-history-eviction.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessageWithCode } from "../../infra/errors.js";
 import * as admissions from "../../infra/sqlite-worker-operation-admission.js";
 import {
@@ -24,15 +24,15 @@ import {
 } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  openAurotroneAgentDatabase,
-  resolveIncognitoAurotroneAgentSqlitePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  openMaxAgentDatabase,
+  resolveIncognitoMaxAgentSqlitePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { seedCanonicalAcpSessionMeta } from "./session-meta-fixture.test-support.js";
 import { createAcpMeta, interceptAcpCommit } from "./session-meta-lifecycle.test-support.js";
 import { readAcpSessionEntryAsync } from "./session-meta-read.js";
@@ -46,10 +46,10 @@ type Scope = Required<Pick<Mutation, "cfg" | "env" | "agentId" | "sessionKey" | 
 
 function withSession(
   label: string,
-  run: (state: AurotroneTestState, scope: Scope) => Promise<void>,
+  run: (state: MaxTestState, scope: Scope) => Promise<void>,
 ) {
-  return withAurotroneTestState({ scenario: "minimal", label }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  return withMaxTestState({ scenario: "minimal", label }, async (state) => {
+    const cfg: MaxConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
     await state.writeConfig(cfg);
     await run(state, {
       cfg,
@@ -182,8 +182,8 @@ it.each(["incognito", "file"] as const)(
         ? "agent:main:dashboard:incognito-private"
         : "agent:main:acp:worker";
       const paths = [
-        resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
-        resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
+        resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env }),
+        resolveMaxAgentSqlitePath({ agentId: "main", env: state.env }),
       ].flatMap((database) => [database, `${database}-wal`, `${database}-shm`]);
       paths.push(path.join(state.sessionsDir("main"), "sessions.json"));
       if (incognito) {
@@ -256,7 +256,7 @@ it.each(["incognito", "file"] as const)(
         expect(paths.filter((filename) => fs.existsSync(filename))).toEqual([]);
       } else {
         expect(
-          openAurotroneStateDatabase({ env: state.env })
+          openMaxStateDatabase({ env: state.env })
             .db.prepare("SELECT count(*) AS count FROM acp_sessions")
             .get(),
         ).toEqual({ count: 0 });
@@ -300,7 +300,7 @@ it.each([
       setRuntimeConfigSnapshot(scope.cfg);
       const absent = replacement === "absent-entry";
       if (absent) {
-        openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+        openMaxAgentDatabase({ agentId: "main", env: state.env });
       } else {
         await replaceSessionEntry(scope, {
           sessionId: "initial-session",

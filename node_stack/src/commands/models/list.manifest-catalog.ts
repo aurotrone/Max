@@ -1,6 +1,6 @@
-import { normalizeModelCatalogProviderId } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { NormalizedModelCatalogRow } from "@aurotrone/model-catalog-core/model-catalog-types";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { normalizeModelCatalogProviderId } from "@max/model-catalog-core/model-catalog-refs";
+import type { NormalizedModelCatalogRow } from "@max/model-catalog-core/model-catalog-types";
+import type { MaxConfig } from "../../config/types.max.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
 import { isInstalledPluginEnabled } from "../../plugins/installed-plugin-index.js";
 import { loadManifestMetadataSnapshot } from "../../plugins/manifest-contract-eligibility.js";
@@ -8,7 +8,7 @@ import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snaps
 import { resolvePluginContributionOwners } from "../../plugins/plugin-registry-contributions.js";
 
 export function loadStaticManifestCatalogRowsForList(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerFilter?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;

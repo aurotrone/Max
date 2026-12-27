@@ -19,16 +19,16 @@ import {
 import * as sharingStore from "../../config/sessions/session-sharing-store.js";
 import { readSessionMembersInWorker } from "../../config/sessions/session-sharing-store.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../../state/aurotrone-agent-write-admission.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../../state/max-agent-write-admission.js";
 import * as userProfileReads from "../../state/user-profile-reads.js";
 import { setDisplayName, setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -257,7 +257,7 @@ it("lists sharing evidence and adds members independently of placement display f
 it("limits creators to the current combined-store scope across configuration changes", () =>
   withState(async (state) => {
     const stores = [state.path("picker-selected.sqlite"), state.path("picker-other.sqlite")];
-    const initialConfig: AurotroneConfig = {
+    const initialConfig: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { sessionStore: { agentId: "main" } },
@@ -443,13 +443,13 @@ it("applies a foreign ownership change published during a read to the next reque
     await seedOwned(sessionKey);
     addSessionMember(scope, { identityId: "guest", addedBy: "owner" });
     const { invoke, projection } = await sharingSession(sessionKey);
-    const database = openAurotroneAgentDatabase({ agentId: "main" });
+    const database = openMaxAgentDatabase({ agentId: "main" });
     const writerEntered = createDeferredCore();
     const releaseWriter = createDeferredCore();
     const snapshotRead = createDeferredCore();
     const waitForGate = (...args: Parameters<typeof awaitGateBeforeSettlement>) =>
       withinTest(awaitGateBeforeSettlement(...args), signal);
-    const reservation = runAurotroneAgentWorkerWrite(
+    const reservation = runMaxAgentWorkerWrite(
       database,
       async () => {
         using holder = new DatabaseSync(database.path);
@@ -464,7 +464,7 @@ it("applies a foreign ownership change published during a read to the next reque
     vi.spyOn(sharingStore, "readSessionMembersInWorker").mockImplementationOnce(async (input) => {
       const snapshot = await readMembers(input);
       snapshotRead.resolve();
-      await runAurotroneAgentWriteAdmission(
+      await runMaxAgentWriteAdmission(
         database,
         () => {
           using writer = new DatabaseSync(database.path);
@@ -600,7 +600,7 @@ it("keeps the original session bound after its membership read", () =>
 
 it("authorizes board mutations against the signed agent", () =>
   withState(async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -679,14 +679,14 @@ it("projects current participation and exact choices through the sharing handler
     const denied = profile("denied", "denied");
     const sandboxed = profile("sandboxed", "sandboxed");
     const wrongAgent = profile("other-agent", "otherAgent");
-    type Role = NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]>["definitions"][string];
+    type Role = NonNullable<NonNullable<MaxConfig["gateway"]>["roles"]>["definitions"][string];
     const role = (others: Role["sessions"]["others"], overrides: Partial<Role> = {}): Role => ({
       sessions: { others },
       agents: "*",
       scopes: ["operator.read", "operator.write"],
       ...overrides,
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       gateway: {
         roles: {
           default: "baseline",

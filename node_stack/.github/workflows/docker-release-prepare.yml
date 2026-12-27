@@ -56,8 +56,8 @@ env:
 jobs:
   resolve:
     runs-on: &linux_runner_ubuntu >-
-      ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
-      toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
+      ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}',
+      toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-24.04'))) || ('ubuntu-24.04') }}
     outputs:
       version: ${{ steps.identity.outputs.version }}
       include_browser: ${{ steps.identity.outputs.include_browser }}
@@ -98,8 +98,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C source rev-parse HEAD)" = "${RELEASE_SHA}"
-          AUROTRONE_BUILD_TIMESTAMP="${AUROTRONE_BUILD_TIMESTAMP:-$(TZ=UTC0 git -C source show -s --date=format-local:%Y-%m-%dT%H:%M:%S.000Z --format=%cd HEAD)}"
-          export AUROTRONE_BUILD_TIMESTAMP
+          MAX_BUILD_TIMESTAMP="${MAX_BUILD_TIMESTAMP:-$(TZ=UTC0 git -C source show -s --date=format-local:%Y-%m-%dT%H:%M:%S.000Z --format=%cd HEAD)}"
+          export MAX_BUILD_TIMESTAMP
           node --input-type=module <<'NODE'
           import { execFileSync } from 'node:child_process';
           import { appendFileSync, readFileSync } from 'node:fs';
@@ -111,8 +111,8 @@ jobs:
             const baseSha = execFileSync('git', ['-C', 'source', 'rev-parse', `${policy.baseTag}^{commit}`], { encoding: 'utf8' }).trim();
             if (baseSha !== env.RELEASE_SHA) throw new Error('Docker correction source must match its base release tag.');
           }
-          const includeBrowser = /^ARG AUROTRONE_INSTALL_BROWSER/m.test(readFileSync('source/Dockerfile', 'utf8'));
-          appendFileSync(env.GITHUB_OUTPUT, `version=${policy.version}\ninclude_browser=${includeBrowser}\nbuilt_at=${env.AUROTRONE_BUILD_TIMESTAMP}\nartifact_name=${dockerReleaseArtifactName(env.RELEASE_SHA, env.GITHUB_RUN_ATTEMPT)}\n`);
+          const includeBrowser = /^ARG MAX_INSTALL_BROWSER/m.test(readFileSync('source/Dockerfile', 'utf8'));
+          appendFileSync(env.GITHUB_OUTPUT, `version=${policy.version}\ninclude_browser=${includeBrowser}\nbuilt_at=${env.MAX_BUILD_TIMESTAMP}\nartifact_name=${dockerReleaseArtifactName(env.RELEASE_SHA, env.GITHUB_RUN_ATTEMPT)}\n`);
           NODE
 
   # Native release builds and tag backfills stay on official hosted runners
@@ -120,7 +120,7 @@ jobs:
   build:
     name: Prepare Docker images (${{ matrix.architecture }})
     needs: resolve
-    runs-on: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON(matrix.runner))) || (matrix.runner) }}
+    runs-on: ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON(matrix.runner))) || (matrix.runner) }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -199,9 +199,9 @@ jobs:
           build-args: |
             GITHUB_ACTIONS=true
             GIT_COMMIT=${{ inputs.release_sha }}
-            AUROTRONE_BUILD_TIMESTAMP=${{ needs.resolve.outputs.built_at }}
-            AUROTRONE_DOCKER_BUILD_VERSION=${{ needs.resolve.outputs.version }}
-            AUROTRONE_EXTENSIONS=diagnostics-otel,codex
+            MAX_BUILD_TIMESTAMP=${{ needs.resolve.outputs.built_at }}
+            MAX_DOCKER_BUILD_VERSION=${{ needs.resolve.outputs.version }}
+            MAX_EXTENSIONS=diagnostics-otel,codex
           labels: |
             org.opencontainers.image.revision=${{ inputs.release_sha }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.version }}
@@ -235,10 +235,10 @@ jobs:
           build-args: |
             GITHUB_ACTIONS=true
             GIT_COMMIT=${{ inputs.release_sha }}
-            AUROTRONE_BUILD_TIMESTAMP=${{ needs.resolve.outputs.built_at }}
-            AUROTRONE_DOCKER_BUILD_VERSION=${{ needs.resolve.outputs.version }}
-            AUROTRONE_EXTENSIONS=diagnostics-otel,codex
-            AUROTRONE_INSTALL_BROWSER=1
+            MAX_BUILD_TIMESTAMP=${{ needs.resolve.outputs.built_at }}
+            MAX_DOCKER_BUILD_VERSION=${{ needs.resolve.outputs.version }}
+            MAX_EXTENSIONS=diagnostics-otel,codex
+            MAX_INSTALL_BROWSER=1
           labels: |
             org.opencontainers.image.revision=${{ inputs.release_sha }}
             org.opencontainers.image.version=${{ needs.resolve.outputs.version }}

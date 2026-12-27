@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { AssistantMessage } from "../../../llm/types.js";
 import type { PreparedProviderFailoverOwner } from "../../failover/provider-patterns.js";
 import { resolveModelExtraParamSources } from "../../model-extra-params.js";
@@ -57,7 +57,7 @@ export type TransportDropScenario = {
   continueFromCurrentTranscript?: Awaited<
     ReturnType<typeof createEmbeddedRunSessionPromptState>
   >["continueFromCurrentTranscript"];
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   assistant?: AssistantMessage;
   providerOwner?: PreparedProviderFailoverOwner;
   assistantTexts?: string[];
@@ -390,7 +390,7 @@ export async function recoverAfterTransportDrop(scenario: TransportDropScenario 
         snapshot: () => ({
           thinkLevel: "off",
           thinking: { kind: "resolved", level: "off" },
-          agentHarness: { id: "aurotrone" },
+          agentHarness: { id: "max" },
           outerContextTokenMeta: {},
           contextTokenBudget: scenario.compactionEnabled ? 200_000 : undefined,
           pluginHarnessOwnsTransport: scenario.pluginHarnessOwnsTransport ?? false,

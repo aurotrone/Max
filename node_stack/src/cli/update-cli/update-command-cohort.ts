@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { z } from "zod";
 import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "../../config/future-version-guard.js";
 import type { PackageUpdateTransaction } from "../../infra/package-update-swap-contract.js";
@@ -23,7 +23,7 @@ import {
 } from "../../plugins/update-cohort-recovery.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { resolveNodeRunner, type UpdateCommandOptions } from "./shared.js";
 import {
   readUpdateConfigSnapshot,
@@ -139,7 +139,7 @@ export async function commitVerifiedUpdatePluginCohort(
     } finally {
       result.steps.push({
         name: "plugin-cohort-commit-timing",
-        command: "aurotrone update",
+        command: "max update",
         cwd: result.root ?? "",
         durationMs: Math.round(performance.now() - startedAt),
         exitCode: 0,
@@ -170,7 +170,7 @@ export async function assertUpdatePluginCohortReportingAdmission(
   settlementFailed: boolean,
 ): Promise<void> {
   const env = params.ownedManagedUpdateEnv ?? params.opts.run?.env ?? process.env;
-  const targetPath = resolveAurotroneStateSqlitePath(env);
+  const targetPath = resolveMaxStateSqlitePath(env);
   await withUpdateStateRead(
     async () => {
       await assertUpdateRecoveryAdmission({ env, path: targetPath, pluginCohort });
@@ -179,7 +179,7 @@ export async function assertUpdatePluginCohortReportingAdmission(
           ...params.opts,
           run: { ...params.opts.run, env },
         });
-        if (resolveAurotroneStateSqlitePath(params.opts.run.env) !== targetPath) {
+        if (resolveMaxStateSqlitePath(params.opts.run.env) !== targetPath) {
           await assertUpdateRecoveryAdmission({ env: params.opts.run.env, pluginCohort });
           assertUpdateCommandRecoveryState(params.opts);
         }
@@ -255,7 +255,7 @@ export async function settleUpdatePluginCohortInCandidate(params: {
   ];
   const env: NodeJS.ProcessEnv = {
     ...stripGatewayServiceMarkerEnv(resolveUpdatedInstallCommandEnv({ processEnv: params.env })),
-    AUROTRONE_UPDATE_IN_PROGRESS: "1",
+    MAX_UPDATE_IN_PROGRESS: "1",
     [UPDATE_RUN_ID_ENV]: runId,
   };
   delete env[ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV];

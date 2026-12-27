@@ -1,6 +1,6 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assertDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptMessageAppendResult,
@@ -64,7 +64,7 @@ export async function withWorkerTranscriptWriteLock<T>(
   const assertOwned = captureOwnedTranscriptWriteAssertion(ownerScope);
   const custody = captureSessionPendingInputWorkerCustody();
   const database = { ...toDatabaseOptions(scope), path: scope.path };
-  const execution = await captureAurotroneAgentDatabaseExecutionAsync(
+  const execution = await captureMaxAgentDatabaseExecutionAsync(
     database,
     {},
     "observed-absence",

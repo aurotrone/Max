@@ -1,10 +1,10 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { getInvalidPersistedCronJobReason } from "../../../cron/persisted-shape.js";
 import { getCronStoreKysely } from "../../../cron/store/schema.js";
 import { executeSqliteQuerySync } from "../../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../../infra/sql-connection.js";
 import type { PluginDoctorCronJob } from "../../../plugins/doctor-contract-module.js";
-import { tableExists } from "../../../state/aurotrone-state-db-schema-helpers.js";
+import { tableExists } from "../../../state/max-state-db-schema-helpers.js";
 
 export function inspectCronOwnerRowsForDoctor(db: EngineConnection, storeKey: string) {
   if (!tableExists(db, "cron_jobs")) {

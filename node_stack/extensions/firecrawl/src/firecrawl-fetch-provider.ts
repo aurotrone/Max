@@ -1,9 +1,9 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
 import {
   enablePluginInConfig,
   type WebFetchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-fetch-contract";
+} from "max/plugin-sdk/provider-web-fetch-contract";
 import { FIRECRAWL_WEB_FETCH_PROVIDER_SHARED } from "./firecrawl-fetch-provider-shared.js";
 
 const loadFirecrawlClientModule = createLazyRuntimeModule(() => import("./firecrawl-client.js"));

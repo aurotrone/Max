@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   isCacheTtlTouch,
   readCacheTtlCheckpoint,
@@ -22,7 +22,7 @@ export function collectCacheTtlProjectionPrefix(
       !isIndexedSessionEntry(entry) ||
       (entry.type !== "reset" &&
         (entry.type !== "custom" ||
-          entry.customType !== "aurotrone.cache-ttl" ||
+          entry.customType !== "max.cache-ttl" ||
           isCacheTtlTouch(entry.data)))
     ) {
       continue;

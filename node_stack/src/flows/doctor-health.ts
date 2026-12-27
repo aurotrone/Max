@@ -1,4 +1,4 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import type { BackupSqliteSnapshotFact } from "../commands/backup-resource-inventory.js";
 import type { DoctorDatabasePreflight } from "../commands/doctor-database-preflight.js";
 import {
@@ -38,7 +38,7 @@ import { resolveCommandProcessSignal, withCommandProcessScope } from "../process
 import { withDeferredDebugProxyCapture } from "../proxy-capture/runtime-deferral.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../state/max-update-schema-refusal.js";
 import {
   createDoctorHealthFindingBuffer,
   recordDoctorHealthWarnings,
@@ -72,7 +72,7 @@ export async function runDoctorHealthFlow(
           ? resolveUpdateRehearsalRoot(process.env)
           : undefined;
       if (
-        process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" &&
+        process.env.MAX_UPDATE_IN_PROGRESS === "1" &&
         !writeAuthority?.postCoreSchemaRepair
       ) {
         const { guardUpdateDoctorSchemaUpgrade, rehearseDeferredUpdateDoctorSchema } =

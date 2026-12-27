@@ -4,9 +4,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { text } from "node:stream/consumers";
-import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
-import { acquireTestPortBlock, stopChildProcess, withServer } from "aurotrone/plugin-sdk/test-env";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { GatewayClient } from "max/plugin-sdk/gateway-runtime";
+import { acquireTestPortBlock, stopChildProcess, withServer } from "max/plugin-sdk/test-env";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createOllamaNodeHostCommands } from "./node-inference.js";
 
@@ -40,7 +40,7 @@ it(
 );
 
 async function runInference(nodeOllama: FakeOllama, gatewayOllama: FakeOllama) {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "ollama-paired-node-e2e",
     layout: "home",
   });
@@ -72,7 +72,7 @@ async function runInference(nodeOllama: FakeOllama, gatewayOllama: FakeOllama) {
       },
     });
     const gatewayEntry =
-      process.env.AUROTRONE_E2E_USE_PREBUILT_DIST === "1"
+      process.env.MAX_E2E_USE_PREBUILT_DIST === "1"
         ? ["dist/entry.js"]
         : ["--import", "tsx", "src/entry.ts"];
     gateway = spawn(process.execPath, [...gatewayEntry, "gateway", "--allow-unconfigured"], {
@@ -80,23 +80,23 @@ async function runInference(nodeOllama: FakeOllama, gatewayOllama: FakeOllama) {
       stdio: "pipe",
       env: {
         ...state.env,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
-        AUROTRONE_GATEWAY_TOKEN: gatewayToken,
-        AUROTRONE_GATEWAY_PORT: String(gatewayPort),
-        AUROTRONE_CLI: "1",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-        AUROTRONE_GATEWAY_STARTUP_TRACE: "1",
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_PROVIDERS: "0",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: path.join(process.cwd(), "extensions"),
+        MAX_GATEWAY_TOKEN: gatewayToken,
+        MAX_GATEWAY_PORT: String(gatewayPort),
+        MAX_CLI: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "0",
+        MAX_GATEWAY_STARTUP_TRACE: "1",
+        MAX_NO_RESPAWN: "1",
+        MAX_TEST_FAST: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_PROVIDERS: "0",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       },
     });
     const appendLog = (chunk: string) => {

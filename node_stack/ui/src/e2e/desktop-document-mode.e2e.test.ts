@@ -46,7 +46,7 @@ const activeLabel = (panel: Locator) =>
   panel.evaluate((element) =>
     (element.getRootNode() as Document | ShadowRoot).activeElement?.getAttribute("aria-label"),
   );
-type GatewayWindow = Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway };
+type GatewayWindow = Window & { maxControlUiE2eGateway?: ControlUiMockGateway };
 type Gateway = Awaited<ReturnType<typeof installMockGateway>>;
 type DesktopHost = HTMLElement & { desktopClientFactory: () => Pick<DesktopClient, "connect"> };
 const makeEnvironment = (id: string) => ({
@@ -133,22 +133,22 @@ async function startDesktopDocument(page: Page, route: string, options: DesktopO
   await page.setViewportSize({ width: 390, height: 844 });
   const gateway = await installMockGateway(page, {
     deferredMethods: [inventoryMethod],
-    featureMethods: [...desktopMethods, "aurotrone.setup.detect"],
+    featureMethods: [...desktopMethods, "max.setup.detect"],
     methodResponses: {
       "desktop.observe": desktopObserve,
       ...(describedSession === undefined
         ? {}
         : { "sessions.describe": { session: describedSession } }),
-      "aurotrone.setup.detect": {
+      "max.setup.detect": {
         candidates: [],
         manualProviders: [],
-        workspace: "/tmp/aurotrone-desktop-document",
+        workspace: "/tmp/max-desktop-document",
         setupComplete: false,
       },
     },
   });
   await page.goto(`${suite.server.baseUrl}${route}`);
-  const panel = page.locator("aurotrone-desktop-panel");
+  const panel = page.locator("max-desktop-panel");
   await panel.waitFor({ state: "attached" });
   const inventoryRequest = await gateway.waitForRequest(inventoryMethod);
   await installDesktopClientFake(panel);
@@ -206,7 +206,7 @@ suite.define(() => {
       await page.goto(
         `${suite.server.baseUrl}focus/desktop/session/${encodeURIComponent(sessionKey)}`,
       );
-      const panel = page.locator("aurotrone-desktop-panel");
+      const panel = page.locator("max-desktop-panel");
       await panel.waitFor({ state: "attached" });
       const rfb = await installScriptedRfbServer(page);
       const status = await gateway.waitForRequest("environments.status");
@@ -298,7 +298,7 @@ suite.define(() => {
         } else {
           await activateChatHeaderPanelAction(page, "Desktop");
         }
-        const panel = page.locator("aurotrone-desktop-panel");
+        const panel = page.locator("max-desktop-panel");
         await panel.waitFor({ state: "attached" });
         await installDesktopClientFake(panel);
         const sessionEnvironment = makeEnvironment(
@@ -355,7 +355,7 @@ suite.define(() => {
 
         await page.evaluate(() => {
           window.dispatchEvent(
-            new CustomEvent("aurotrone:desktop-toggle", {
+            new CustomEvent("max:desktop-toggle", {
               detail: { open: true, environmentId: "node:maintenance" },
             }),
           );
@@ -429,17 +429,17 @@ suite.define(() => {
         try {
           await popup.waitForLoadState("domcontentloaded");
           expect(new URL(popup.url()).pathname).toBe(focusPath);
-          const focusedPanel = popup.locator("aurotrone-desktop-panel");
+          const focusedPanel = popup.locator("max-desktop-panel");
           await focusedPanel.waitFor({ state: "attached" });
           await popup.waitForFunction(
             () =>
-              (window as GatewayWindow).aurotroneControlUiE2eGateway?.findRequests(
+              (window as GatewayWindow).maxControlUiE2eGateway?.findRequests(
                 "environments.status",
               ).length,
           );
           await installDesktopClientFake(focusedPanel);
           await popup.evaluate((environment) => {
-            (window as GatewayWindow).aurotroneControlUiE2eGateway?.resolveDeferred(
+            (window as GatewayWindow).maxControlUiE2eGateway?.resolveDeferred(
               "environments.status",
               environment,
             );
@@ -447,7 +447,7 @@ suite.define(() => {
           await remoteView(focusedPanel).waitFor();
           expect(
             await popup.evaluate(() =>
-              (window as GatewayWindow).aurotroneControlUiE2eGateway
+              (window as GatewayWindow).maxControlUiE2eGateway
                 ?.findRequests("desktop.observe")
                 .map((request) => request.params),
             ),
@@ -492,13 +492,13 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "dashboards");
-        await page.locator("aurotrone-app-shell").waitFor();
+        await page.locator("max-app-shell").waitFor();
         const route =
           selector === "source"
             ? "focus/desktop/source/gateway"
             : "focus/desktop/session/" + encodeURIComponent(sessionKey);
         await page.goto(suite.server.baseUrl + route);
-        const panel = page.locator("aurotrone-desktop-panel");
+        const panel = page.locator("max-desktop-panel");
         await panel.locator(".desktop-status").waitFor();
         for (const width of [390, 1280]) {
           const frame = await takeControlUiScreenshotFrame(
@@ -527,12 +527,12 @@ suite.define(() => {
         expect(
           (await gateway.getRequests("environments.list")).map((request) => request.params),
         ).toContainEqual({ includeDesktopSetup: true });
-        const enable = button(panel, "Enable desktop access in Aurotrone");
+        const enable = button(panel, "Enable desktop access in Max");
         await page.setViewportSize({ width: 390, height: 844 });
         await button(panel, "Back").focus();
         await page.keyboard.press("Tab");
         expect(await page.evaluate(() => document.activeElement?.textContent?.trim())).toBe(
-          needsServer ? "Check again" : "Enable desktop access in Aurotrone",
+          needsServer ? "Check again" : "Enable desktop access in Max",
         );
         if (needsServer) {
           expect(await enable.count()).toBe(0);
@@ -554,7 +554,7 @@ suite.define(() => {
         await panel.getByLabel("macOS username", { exact: true }).waitFor();
         await expectObserve(gateway, "gateway");
         expect(await gateway.getRequests("config.patch")).toHaveLength(needsServer ? 0 : 1);
-        expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+        expect(await page.locator("max-app-shell").count()).toBe(0);
         await button(panel, "Back").focus();
         await page.keyboard.press("Enter");
         await page.waitForURL(suite.server.baseUrl + "dashboards");
@@ -569,11 +569,11 @@ suite.define(() => {
     await suite.withPage(desktopContextOptions, async ({ page }) => {
       const gateway = await installMockGateway(page, scenario);
       await page.goto(`${suite.server.baseUrl}dashboards`);
-      await page.locator("aurotrone-app-shell").waitFor();
+      await page.locator("max-app-shell").waitFor();
       await page.goto(`${suite.server.baseUrl}focus/desktop`);
 
       await exactText(page, "Desktop viewing is unavailable for this connection.").waitFor();
-      expect(await button(page, "Enable desktop access in Aurotrone").count()).toBe(0);
+      expect(await button(page, "Enable desktop access in Max").count()).toBe(0);
       await expectRequests(gateway, { "config.patch": 0, "desktop.observe": 0 });
       const back = button(page, "Back");
       await back.waitFor();
@@ -647,9 +647,9 @@ suite.define(() => {
         await page.goto(suite.server.baseUrl + "dashboards");
         await waitForControlUiGatewayReady(page);
         await page.keyboard.press("ControlOrMeta+K");
-        await exactText(page.locator("aurotrone-command-palette"), "Desktop").click();
+        await exactText(page.locator("max-command-palette"), "Desktop").click();
 
-        const panel = page.locator("aurotrone-desktop-panel");
+        const panel = page.locator("max-desktop-panel");
         const content = panel.getByRole("group", { name: "Desktop", exact: true });
         const focused = (element: Locator) =>
           element.evaluate((node) => node.ownerDocument.activeElement === node);
@@ -722,7 +722,7 @@ suite.define(() => {
       await viewer.waitFor();
       await exactText(panel, "Desktop sources").waitFor();
 
-      expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+      expect(await page.locator("max-app-shell").count()).toBe(0);
       expect(page.url()).not.toContain("model-setup");
       const bounds = await viewer.boundingBox();
       expect(bounds?.width).toBeGreaterThanOrEqual(389);

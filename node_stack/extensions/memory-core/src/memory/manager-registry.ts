@@ -1,16 +1,16 @@
-import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { AcquireConfiguredProviderLocalService } from "max/plugin-sdk/embedding-providers";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { enqueueKeyedTask } from "max/plugin-sdk/keyed-async-queue";
 import type {
   MemoryEmbeddingProviderAdapter,
   MemoryEmbeddingProviderCreateResult,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createSubsystemLogger,
   type ResolvedMemorySearchConfig,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import type { MemoryEmbeddingProbeResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemoryEmbeddingProbeResult } from "max/plugin-sdk/memory-core-host-engine-storage";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import { resolveMemoryCoreLocalServiceHostIdentity } from "./embedding-local-service.js";
 import {
   MemoryManagerReloadError,

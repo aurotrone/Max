@@ -52,7 +52,7 @@ export function registryFixture(
     const extra = options.candidateMetadata
       ? {
           provenance: "candidate",
-          ...(name === "aurotrone" ? { dependencies: { "@aurotrone/ai": version } } : {}),
+          ...(name === "max" ? { dependencies: { "@max/ai": version } } : {}),
         }
       : {};
     const file = writeTarball(root, join(artifactDir, tarball), name, version, extra);
@@ -60,7 +60,7 @@ export function registryFixture(
   });
   const manifestPath = join(artifactDir, MANIFEST);
   const manifest = {
-    schema: "aurotrone.prepublish-plugin-registry/v1",
+    schema: "max.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha: SOURCE_SHA,
     candidateVersion: version,
@@ -75,10 +75,10 @@ export function registryFixture(
     tarballPath: join(artifactDir, packages[0]!.tarball),
     writeManifest,
     env: {
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifactDir,
-      AUROTRONE_DOCKER_E2E_SELECTED_SHA: SOURCE_SHA,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: version,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: sha256(manifestPath),
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: artifactDir,
+      MAX_DOCKER_E2E_SELECTED_SHA: SOURCE_SHA,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_CANDIDATE_VERSION: version,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: sha256(manifestPath),
     },
   };
 }
@@ -107,14 +107,14 @@ export function createRegistrySource(
 ) {
   const scriptsDir = join(repoRoot, "scripts", "lib");
   mkdirSync(scriptsDir, { recursive: true });
-  writeJson(join(repoRoot, "package.json"), { name: "aurotrone", version: VERSION });
+  writeJson(join(repoRoot, "package.json"), { name: "max", version: VERSION });
   for (const name of packageNames) {
     const packageDir = join(repoRoot, "extensions", name.split("/")[1]!);
     mkdirSync(packageDir, { recursive: true });
     writeJson(join(packageDir, "package.json"), {
       name,
       version: VERSION,
-      aurotrone: { release: { publishToNpm: true } },
+      max: { release: { publishToNpm: true } },
     });
   }
   writeFileSync(

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { shouldRejectHardlinkedPluginFiles } from "../../plugins/hardlink-policy.js";
 import type { SkillEntry } from "../types.js";
 import { resolveBundledSkillsDir } from "./bundled-dir.js";
@@ -24,7 +24,7 @@ export async function readWorkspaceSkillSources(
   request: WorkspaceSkillSourceRequest,
   batch?: SkillSourceReadBatch,
 ): Promise<WorkspaceSkillSources> {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     skills: {
       limits: request.limits,
       load: { allowSymlinkTargets: request.sourcePlan.allowSymlinkTargets },
@@ -73,7 +73,7 @@ export async function readWorkspaceSkillSources(
 
 function readBundledSkillEntries(
   skillName: string,
-  opts?: { config?: AurotroneConfig; bundledSkillsDir?: string },
+  opts?: { config?: MaxConfig; bundledSkillsDir?: string },
 ): SkillEntry[] {
   const normalizedName = skillName.trim().toLowerCase();
   if (!/^[a-z0-9][a-z0-9-]*$/u.test(normalizedName)) {
@@ -87,14 +87,14 @@ function readBundledSkillEntries(
   const limits = resolveSkillDiscoveryLimits(opts?.config);
   const loaded = loadSingleSkillDirectory({
     skillDir: path.join(rootRealPath, normalizedName),
-    source: "aurotrone-bundled",
+    source: "max-bundled",
     rootRealPath,
     maxBytes: limits.maxSkillFileBytes,
     rejectHardlinks: shouldRejectHardlinkedPluginFiles({
       origin: "bundled",
       rootDir: rootRealPath,
     }),
-    onDiagnostic: (diagnostic) => warnInvalidSkill("aurotrone-bundled", diagnostic),
+    onDiagnostic: (diagnostic) => warnInvalidSkill("max-bundled", diagnostic),
   });
   if (!loaded || loaded.skill.name.trim().toLowerCase() !== normalizedName) {
     return [];

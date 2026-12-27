@@ -2,12 +2,12 @@ import {
   formatLocationText,
   toLocationContext,
   type NormalizedLocation,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { parseStrictFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/channel-inbound";
+import { parseStrictFiniteNumber } from "max/plugin-sdk/number-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { LocationMessageEventContent } from "../sdk.js";
 import { EventType } from "./types.js";
 

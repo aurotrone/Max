@@ -1,9 +1,9 @@
-import { resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
-import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveThreadSessionKeys } from "max/plugin-sdk/routing";
+import { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
 import {
   getConversationSessionAsync,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import { resolveSlackReplyToMode } from "../../account-reply-mode.js";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import {

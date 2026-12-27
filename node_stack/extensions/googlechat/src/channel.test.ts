@@ -1,9 +1,9 @@
-import { verifyChannelMessageAdapterCapabilityProofs } from "aurotrone/plugin-sdk/channel-outbound";
+import { verifyChannelMessageAdapterCapabilityProofs } from "max/plugin-sdk/channel-outbound";
 import {
   createDirectoryTestRuntime,
   expectDirectorySurface,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { resolveGoogleChatAccount } from "./accounts.js";
 import {
@@ -62,12 +62,12 @@ afterAll(() => {
   vi.resetModules();
 });
 
-type ChatConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["googlechat"]>;
-function chatConfig(googlechat: ChatConfig): AurotroneConfig {
+type ChatConfig = NonNullable<NonNullable<MaxConfig["channels"]>["googlechat"]>;
+function chatConfig(googlechat: ChatConfig): MaxConfig {
   return { channels: { googlechat } };
 }
 
-function createGoogleChatCfg(): AurotroneConfig {
+function createGoogleChatCfg(): MaxConfig {
   return chatConfig({
     enabled: true,
     serviceAccount: {
@@ -337,7 +337,7 @@ it("normalizes prefixed DM allowlist entries to lowercase user ids", () => {
 it("strips internal tool-trace failure banners from outbound text (#90684)", () => {
   const sanitizeText = googlechatOutboundAdapter.base.sanitizeText;
   const text =
-    "Visible answer.\n⚠️ 🛠️ `run aurotrone definitely-not-a-real-subcommand (agent)` failed";
+    "Visible answer.\n⚠️ 🛠️ `run max definitely-not-a-real-subcommand (agent)` failed";
   const out = sanitizeText({ text });
   expect(out).toBe("Visible answer.");
 });

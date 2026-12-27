@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { sql, type AliasableExpression } from "kysely";
 import {
   jsonNativeFieldsValid,
@@ -14,7 +14,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import type { SqliteTranscriptStorageRow } from "./session-accessor.sqlite-read.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -57,7 +57,7 @@ export function projectTranscriptRetainedDataSql(
 }
 
 export function stageRetainedTranscriptData(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   expectedRows: readonly SqliteTranscriptStorageRow[],
   next: readonly TranscriptEvent[],
@@ -117,7 +117,7 @@ export function stageRetainedTranscriptData(
 }
 
 export function copyRetainedTranscriptPayload(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionId: string,
   sourceSeq: number,
   destinationSeq: number,

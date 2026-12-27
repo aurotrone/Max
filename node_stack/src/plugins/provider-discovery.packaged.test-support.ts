@@ -21,7 +21,7 @@ if (process.argv[1] === packagedDiscoveryProbePath) {
     const source = path.join(rootDir, "provider-discovery.mjs");
     const runtimeSource = path.join(rootDir, "index.mjs");
     writeArtifacts(rootDir, {
-      "package.json": { name: "@aurotrone/discovery-fixture", type: "module" },
+      "package.json": { name: "@max/discovery-fixture", type: "module" },
       "index.mjs": "export default {};\n",
       "provider-discovery.mjs": `export default {
     id: "packaged-discovery", label: "Packaged discovery", auth: [],
@@ -30,7 +30,7 @@ if (process.argv[1] === packagedDiscoveryProbePath) {
       return probe();
     }
   };`,
-      ".setup/native-auth.mjs": `import { splitCommandArgs } from "aurotrone/plugin-sdk/process-runtime";
+      ".setup/native-auth.mjs": `import { splitCommandArgs } from "max/plugin-sdk/process-runtime";
   export const probe = () => ({
     apiKey: splitCommandArgs('synthetic "setup credential"').join(":"),
     source: "packaged fixture", mode: "api-key"

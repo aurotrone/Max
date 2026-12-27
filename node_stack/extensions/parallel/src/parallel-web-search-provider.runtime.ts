@@ -1,11 +1,11 @@
 import { createRequire } from "node:module";
-import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
-import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { readPluginPackageVersion } from "max/plugin-sdk/extension-shared";
+import { redactToolPayloadText } from "max/plugin-sdk/logging-core";
 import {
   ProviderHttpError,
   readProviderJsonResponse,
   readResponseTextLimited,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   mergeScopedSearchConfig,
   nativeWebSearchCodecs,
@@ -13,12 +13,12 @@ import {
   resolveProviderWebSearchPluginConfig,
   type SearchConfigRecord,
   withTrustedWebSearchEndpoint,
-} from "aurotrone/plugin-sdk/provider-web-search";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/provider-web-search";
+import { redactSensitiveText } from "max/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   executeParallelSearchRequest,
   type ParallelSearchResponse,
@@ -31,13 +31,13 @@ const PARALLEL_SEARCH_RESPONSE_LIMIT_BYTES = 16 * 1024 * 1024;
 
 const require = createRequire(import.meta.url);
 const PLUGIN_VERSION = readPluginPackageVersion({ require });
-const USER_AGENT = `aurotrone-parallel/${PLUGIN_VERSION} (${process.platform})`;
+const USER_AGENT = `max-parallel/${PLUGIN_VERSION} (${process.platform})`;
 
 function invalidBaseUrlPayload() {
   return {
     error: "invalid_base_url",
     message: "plugins.entries.parallel.config.webSearch.baseUrl must be a valid http(s) URL.",
-    docs: "https://docs.aurotrone.ai/tools/parallel-search",
+    docs: "https://docs.max.ai/tools/parallel-search",
   };
 }
 
@@ -62,7 +62,7 @@ export async function executeParallelWebSearchProviderTool(
       error: "missing_parallel_api_key",
       message:
         "web_search (parallel) needs a Parallel API key. Set PARALLEL_API_KEY in the Gateway environment, or configure plugins.entries.parallel.config.webSearch.apiKey.",
-      docs: "https://docs.aurotrone.ai/tools/parallel-search",
+      docs: "https://docs.max.ai/tools/parallel-search",
     };
   }
   let endpoint = `${PARALLEL_BASE_URL}${PARALLEL_SEARCH_PATHNAME}`;

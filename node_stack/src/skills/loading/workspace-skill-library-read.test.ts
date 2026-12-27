@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
@@ -28,8 +28,8 @@ const content = "---\nname: guide\ndescription: Saved procedure\n---\n# Syntheti
 async function fixture() {
   const root = dirs.make("workspace-library-read-");
   const workspaceDir = dirs.make("workspace-library-workspace-");
-  const config: AurotroneConfig = { plugins: { enabled: false } };
-  const options = { env: { AUROTRONE_STATE_DIR: root } };
+  const config: MaxConfig = { plugins: { enabled: false } };
+  const options = { env: { MAX_STATE_DIR: root } };
   const profile = ensureProfileForEmail("reader@example.test", options);
   const authority = {
     profileId: profile.id,
@@ -52,7 +52,7 @@ async function fixture() {
   const { skillId, revision, name, ownerProfileId } = saved.entry;
   const pin = { skillId, revision, name, ownerProfileId };
   const updated = await save(content.replace("Saved procedure", "Replacement procedure"), pin);
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   const loadOptions = {
     config,
     managedSkillsDir: path.join(root, "skills"),
@@ -72,8 +72,8 @@ async function fixture() {
     run: <T>(use: () => Promise<T>) =>
       withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: root,
-          AUROTRONE_BUNDLED_SKILLS_DIR: loadOptions.bundledSkillsDir,
+          MAX_STATE_DIR: root,
+          MAX_BUNDLED_SKILLS_DIR: loadOptions.bundledSkillsDir,
         },
         use,
       ),
@@ -155,7 +155,7 @@ it("prepares cold and warm pinned commands without parent SQL and preserves filt
       expect(await prepareSkillCommandsForWorkspace({ ...commandParams, skillFilter: [] })).toEqual(
         [],
       );
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     });
     sql.expectIdle();
   } finally {
@@ -196,7 +196,7 @@ it("refresh retries retain captured Library root and pin values", async () => {
   await test.run(async () => {
     const pending = prepare(test);
     await hold(pending, async () => {
-      process.env.AUROTRONE_STATE_DIR = otherRoot;
+      process.env.MAX_STATE_DIR = otherRoot;
       test.pin.revision = test.updated.entry.revision;
       test.pin.name = "changed-during-preparation";
       test.loadOptions.librarySelections.push({
@@ -224,7 +224,7 @@ it("refresh retries retain captured Library root and pin values", async () => {
       ),
     );
     expect(fs.readFileSync(entries[1]!.skill.filePath, "utf8")).toBe(content);
-    expect(fs.existsSync(path.join(otherRoot, "state", "aurotrone.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(otherRoot, "state", "max.sqlite"))).toBe(false);
   });
 });
 

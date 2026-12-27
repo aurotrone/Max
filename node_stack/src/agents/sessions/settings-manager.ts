@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { createInvalidConfigError } from "../../config/io.invalid-config.js";
 import { mergeDeep } from "../../infra/deep-merge.js";
 import type {
@@ -34,8 +34,8 @@ export function requireSupportedSettings(value: unknown, scope: SettingsScope): 
       `${scope} session settings.json`,
       `Retired session settings: ${retired.join("; ")}. ` +
         "Preserve the original file and replace the retired forms while retaining values that already use the current forms before retrying. " +
-        "For a staged upgrade, Aurotrone 2026.9.7 retains the former settings reader. " +
-        "See https://docs.aurotrone.ai/gateway/doctor/config-migrations#session-settings.",
+        "For a staged upgrade, Max 2026.9.7 retains the former settings reader. " +
+        "See https://docs.max.ai/gateway/doctor/config-migrations#session-settings.",
       { recovery: "manual" },
     );
   }

@@ -112,7 +112,7 @@ it.each(["tools", "directory"] as const)(
 
 it.each([
   ["agents_wait", "agents_wait", { ids: ["child-1"], timeoutSeconds: 30 }, undefined],
-  ["agents_wait", "aurotrone:core:agents_wait", { ids: ["child-1"], timeoutSeconds: 30 }, undefined],
+  ["agents_wait", "max:core:agents_wait", { ids: ["child-1"], timeoutSeconds: 30 }, undefined],
   ["subagents", "subagents", { action: "list" }, undefined],
   ["subagents", "subagents", { action: "list" }, ["subagents"]],
 ] as const)(
@@ -195,7 +195,7 @@ async function captureDispatchedExec(
     ...calls.map((call, i) => [
       {
         ...makeCall("dispatch_action", `dispatch-${i + 1}`),
-        arguments: { id: "aurotrone:core:exec", ...call },
+        arguments: { id: "max:core:exec", ...call },
       },
     ]),
     answer,

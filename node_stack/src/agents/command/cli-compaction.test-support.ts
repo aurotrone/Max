@@ -1,9 +1,9 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { vi } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as contextEngineInit from "../../context-engine/init.js";
 import * as contextEngineRegistry from "../../context-engine/registry.js";
 import type { ContextEngine } from "../../context-engine/types.js";
@@ -97,7 +97,7 @@ const systemCompactionHost = {
 } satisfies Parameters<typeof runCliTurnCompactionLifecycle>[1];
 
 export function createPreparedRuntimeLease(input: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentDir: string;
   agentId?: string;
   workspaceDir?: string;
@@ -134,7 +134,7 @@ export async function prepareCompactionScenario(params: {
   provider?: string;
   model?: string;
   sessionEntry?: Partial<SessionEntry>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   cwd?: string;
   compact?: ContextEngine["compact"];
   contextEngine?: (compactCalls: CompactParams[]) => ContextEngine;

@@ -8,9 +8,9 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { promiseHooks } from "node:v8";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { mergeChatStreamMessage } from "../../packages/gateway-client/src/chat-stream-message.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { writeOpenAiResponsesSse } from "../../test/helpers/openai-responses-sse.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -166,7 +166,7 @@ async function runFixture() {
   const address = provider.address();
   assert(address && typeof address !== "string");
   const port = await getFreePort();
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const token = randomBytes(32).toString("hex");
   const model = "gpt-4.1";
   const config = {
@@ -211,13 +211,13 @@ async function runFixture() {
       },
     },
     cron: { enabled: false },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
   const benchEnv = createGatewayBenchEnv(path.join(root, "home"), configPath, {
     startupTrace: false,
     caseEnv: {
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_STARTUP_MODEL_PREWARM: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_STARTUP_MODEL_PREWARM: "1",
       TMPDIR: path.join(root, "tmp"),
     },
   });
@@ -276,7 +276,7 @@ async function runFixture() {
     url: `ws://127.0.0.1:${port}`,
     token,
     origin: `http://127.0.0.1:${port}`,
-    clientName: "aurotrone-control-ui",
+    clientName: "max-control-ui",
     mode: "webchat",
     platform: "web",
     scopes: ["operator.admin"],

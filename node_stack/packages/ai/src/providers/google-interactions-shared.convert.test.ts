@@ -1,4 +1,4 @@
-import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
+import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@max/llm-core/types";
 import { describe, expect, it } from "vitest";
 import {
   PROVIDER_MODEL_INPUT,
@@ -66,7 +66,7 @@ describe("buildGoogleInteractionsParams", () => {
         assistant([text("Hi there!"), { type: "thinking", thinking: "internal thoughts" }]),
         user("What is 2+2?"),
         {
-          ...user("Aurotrone runtime context:\ncurrent runtime facts"),
+          ...user("Max runtime context:\ncurrent runtime facts"),
           timestamp: 1,
           runtimeContext: {},
         },
@@ -81,7 +81,7 @@ describe("buildGoogleInteractionsParams", () => {
         step("user_input", "Hello"),
         step("model_output", "Hi there!"),
         step("user_input", "What is 2+2?"),
-        step("user_input", "Aurotrone runtime context:\ncurrent runtime facts"),
+        step("user_input", "Max runtime context:\ncurrent runtime facts"),
       ],
     });
   });

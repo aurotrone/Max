@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { constants, zstdCompressSync } from "node:zlib";
-import * as fileReads from "@aurotrone/fs-safe/advanced";
+import * as fileReads from "@max/fs-safe/advanced";
 import { afterEach, expect, test, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { realisticTranscriptText } from "../../test/helpers/session-archive.js";
@@ -21,8 +21,8 @@ import type {
 } from "./session-transcript-read.types.js";
 import * as recordParser from "./session-transcript-record-parser.js";
 
-vi.mock("@aurotrone/fs-safe/advanced", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/fs-safe/advanced")>()),
+vi.mock("@max/fs-safe/advanced", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/fs-safe/advanced")>()),
 }));
 
 vi.mock("./session-transcript-record-parser.js", async (importOriginal) => ({
@@ -200,7 +200,7 @@ test("falls back from late archive corruption within each source page's preparat
   expect(messages).toMatchObject([
     { content: content(99) },
     { content: content(100) },
-    { __aurotrone: { kind: "reset", id: "reset" } },
+    { __max: { kind: "reset", id: "reset" } },
     { content: "new reply" },
   ]);
   await expect(

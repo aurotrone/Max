@@ -13,8 +13,8 @@ const { warn, inspectPathPermissions } = vi.hoisted(() => ({
   warn: vi.fn(),
   inspectPathPermissions: vi.fn(),
 }));
-vi.mock("@aurotrone/fs-safe/permissions", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/fs-safe/permissions")>();
+vi.mock("@max/fs-safe/permissions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/fs-safe/permissions")>();
   inspectPathPermissions.mockImplementation(actual.inspectPathPermissions);
   return { ...actual, inspectPathPermissions };
 });
@@ -27,13 +27,13 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 describe("prepareWorkerGitHubEnvironment", () => {
-  const remoteUrl = "https://github.com/aurotrone/worker-fixture.git";
+  const remoteUrl = "https://github.com/max/worker-fixture.git";
   const binding = {
     token: "worker-checkout-synthetic-token",
     login: "worker-fixture",
-    branch: "aurotrone/session-fixture",
+    branch: "max/session-fixture",
     remoteUrl,
-    gitAuthor: { name: "Worker Fixture", email: "worker@aurotrone.invalid" },
+    gitAuthor: { name: "Worker Fixture", email: "worker@max.invalid" },
   };
   const filename = " reconciled file.txt";
   const pushedContent = "earlier worker content\n";
@@ -57,7 +57,7 @@ describe("prepareWorkerGitHubEnvironment", () => {
       "-c",
       "user.name=Worker Fixture",
       "-c",
-      "user.email=worker@aurotrone.invalid",
+      "user.email=worker@max.invalid",
       "commit",
       "--quiet",
       "--no-gpg-sign",

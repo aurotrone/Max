@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
 import type { OnboardOptions } from "../../onboard-types.js";
 import { applyNonInteractiveGatewayConfig } from "./gateway-config.js";
@@ -13,7 +13,7 @@ const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 const SAMPLE_SECRET_REF = {
   source: "env" as const,
   provider: "default",
-  id: "AUROTRONE_GATEWAY_TOKEN_REF",
+  id: "MAX_GATEWAY_TOKEN_REF",
 };
 
 function applyGatewayConfig({
@@ -23,16 +23,16 @@ function applyGatewayConfig({
   opts = {},
   env = {},
 }: {
-  auth?: NonNullable<AurotroneConfig["gateway"]>["auth"];
-  gateway?: AurotroneConfig["gateway"];
-  nextConfig?: AurotroneConfig;
+  auth?: NonNullable<MaxConfig["gateway"]>["auth"];
+  gateway?: MaxConfig["gateway"];
+  nextConfig?: MaxConfig;
   opts?: OnboardOptions;
   env?: Record<string, string | undefined>;
 }) {
   return withEnvAsync(
     {
-      AUROTRONE_GATEWAY_TOKEN: undefined,
-      AUROTRONE_GATEWAY_PASSWORD: undefined,
+      MAX_GATEWAY_TOKEN: undefined,
+      MAX_GATEWAY_PASSWORD: undefined,
       [SAMPLE_SECRET_REF.id]: undefined,
       ...env,
     },
@@ -43,14 +43,14 @@ function applyGatewayConfig({
 describe("applyNonInteractiveGatewayConfig auth resolution", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  const ambientToken = { AUROTRONE_GATEWAY_TOKEN: "ambient" };
+  const ambientToken = { MAX_GATEWAY_TOKEN: "ambient" };
   it.each([
     ["saved", undefined, ambientToken, "saved"],
     ["saved", "flag-token", {}, "flag-token"],
     [SAMPLE_SECRET_REF, undefined, ambientToken, SAMPLE_SECRET_REF],
     [SAMPLE_SECRET_REF, undefined, { [SAMPLE_SECRET_REF.id]: "resolved" }, SAMPLE_SECRET_REF],
     [SAMPLE_SECRET_REF, "flag-token", {}, "flag-token"],
-    [undefined, undefined, { AUROTRONE_GATEWAY_TOKEN: "env-token" }, "env-token"],
+    [undefined, undefined, { MAX_GATEWAY_TOKEN: "env-token" }, "env-token"],
     [undefined, undefined, {}, "generated-random-token"],
   ] as const)(
     "preserves token precedence and reference ownership (%#)",
@@ -92,11 +92,11 @@ describe("applyNonInteractiveGatewayConfig auth resolution", () => {
         secrets: { defaults: { env: "gatewayenv" }, providers: { gatewayenv: { source: "env" } } },
       },
       opts: { gatewayPassword: "gateway-password-from-env", secretInputMode: "ref" },
-      env: { AUROTRONE_GATEWAY_PASSWORD: "gateway-password-from-env" },
+      env: { MAX_GATEWAY_PASSWORD: "gateway-password-from-env" },
     });
     expect(result?.nextConfig.gateway?.auth).toMatchObject({
       mode: "password",
-      password: { source: "env", provider: "gatewayenv", id: "AUROTRONE_GATEWAY_PASSWORD" },
+      password: { source: "env", provider: "gatewayenv", id: "MAX_GATEWAY_PASSWORD" },
     });
   });
 
@@ -184,7 +184,7 @@ describe("applyNonInteractiveGatewayConfig auth resolution", () => {
     { mode: "token", token: SAMPLE_SECRET_REF },
     { mode: "password", password: "test-password" },
   ] as const)("selects a replacement env token over $mode auth", async (auth) => {
-    const newRefId = "AUROTRONE_GATEWAY_TOKEN_NEW_REF";
+    const newRefId = "MAX_GATEWAY_TOKEN_NEW_REF";
     const result = await applyGatewayConfig({
       auth,
       opts: { gatewayTokenRefEnv: newRefId },
@@ -201,7 +201,7 @@ describe("applyNonInteractiveGatewayConfig auth resolution", () => {
   it("preserves environment-backed password auth without persisting the password", async () => {
     const result = await applyGatewayConfig({
       auth: { mode: "password" },
-      env: { AUROTRONE_GATEWAY_PASSWORD: "environment-password" },
+      env: { MAX_GATEWAY_PASSWORD: "environment-password" },
     });
     expect(result?.nextConfig.gateway?.auth).toEqual({ mode: "password" });
   });

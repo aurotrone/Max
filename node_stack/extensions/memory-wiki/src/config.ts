@@ -3,10 +3,10 @@ import path from "node:path";
 import {
   resolveDefaultAgentId,
   resolveSessionAgentIdStrict,
-} from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+} from "max/plugin-sdk/agent-scope-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import { z } from "zod";
-import type { AurotroneConfig } from "../api.js";
+import type { MaxConfig } from "../api.js";
 
 const WIKI_VAULT_MODES = ["isolated", "bridge", "unsafe-local"] as const;
 const WIKI_VAULT_SCOPES = ["global", "agent"] as const;
@@ -25,7 +25,7 @@ export type ResolvedMemoryWikiConfig = ReturnType<typeof resolveMemoryWikiConfig
 
 export type MemoryWikiConfigResolver = (
   agentId?: string,
-  appConfig?: AurotroneConfig,
+  appConfig?: MaxConfig,
 ) => ResolvedMemoryWikiConfig;
 
 export const MemoryWikiConfigSource = z
@@ -168,7 +168,7 @@ export function resolveMemoryWikiConfig(
 }
 
 export function resolveMemoryWikiConfiguredAgentIds(
-  appConfig: AurotroneConfig | undefined,
+  appConfig: MaxConfig | undefined,
 ): string[] {
   const configuredIds = Object.keys(appConfig?.agents?.entries ?? {});
   const ids = configuredIds.flatMap((entryId) => {
@@ -183,7 +183,7 @@ export function resolveMemoryWikiConfiguredAgentIds(
 
 export function resolveMemoryWikiAgentConfig(params: {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: AurotroneConfig;
+  appConfig?: MaxConfig;
   agentId?: string;
 }): ResolvedMemoryWikiConfig {
   if (params.config.vault.scope === "global") {

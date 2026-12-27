@@ -7,10 +7,10 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readConfigFileSnapshot } from "../config/io.js";
 import { transformConfigFileWithRetry } from "../config/mutate.js";
 import { registerManagedRuntimeConfigWriteOwner } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withConfigWriteLock } from "../config/write-lock.js";
 import { acquireFileLock, FILE_LOCK_TIMEOUT_ERROR_CODE } from "../infra/file-lock.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { resolvePluginInstallDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -51,7 +51,7 @@ async function createUninstallSourceFixture(
   keepParentLoadPath = false,
 ) {
   const root = tempDirs.make("managed-uninstall-source-");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const includePath = path.join(root, "plugins.json");
   const writerConfigPath = source === "root" ? configPath : path.join(root, "other.json");
   const stateDir = path.join(root, "state");
@@ -65,7 +65,7 @@ async function createUninstallSourceFixture(
   });
   const retainedFile = path.join(pluginRoot, "keep.txt");
   fs.writeFileSync(retainedFile, "owned plugin bytes");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     plugins: {
       entries: {
         [fixture.pluginId]: { enabled: true, config: { retainedUntilRemoval: true } },
@@ -81,10 +81,10 @@ async function createUninstallSourceFixture(
   } else {
     fs.writeFileSync(configPath, JSON.stringify(config));
   }
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   onTestFinished(registerManagedRuntimeConfigWriteOwner(configPath));
   const installRecord = {
     source: "path" as const,
@@ -250,7 +250,7 @@ it.each(["root", "shared include"] as const)(
 
 it("locks an aliased root config's target while deleting a retired plugin source", async () => {
   const root = tempDirs.make("managed-source-config-alias-");
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   const canonicalConfigPath = path.join(root, "source-config.json");
   const target = path.join(root, "retired-plugin");
   const leaf = path.join(target, "keep.txt");
@@ -258,10 +258,10 @@ it("locks an aliased root config's target while deleting a retired plugin source
   fs.symlinkSync(canonicalConfigPath, configPath, "file");
   mkdirSafeDir(target);
   fs.writeFileSync(leaf, "retired plugin bytes");
-  vi.stubEnv("AUROTRONE_HOME", path.join(root, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_HOME", path.join(root, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
   const entered = createDeferred();
   const release = createDeferred();
   const unlink = fsAsync.unlink.bind(fsAsync);

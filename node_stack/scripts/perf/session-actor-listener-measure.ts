@@ -32,8 +32,8 @@ const startAt = Number(values["start-at"]);
 assert(Number.isSafeInteger(startAt) && startAt >= 0, "--start-at must be epoch milliseconds");
 await mkdir(values["state-dir"], { recursive: true });
 const stateDir = await mkdtemp(path.join(path.resolve(values["state-dir"]), "listener-"));
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 const ownerUrl = values["replica-owner"]
   ? pathToFileURL(path.resolve(values["replica-owner"]))
   : new URL("../../src/config/sessions/session-actor-replica.ts", import.meta.url);

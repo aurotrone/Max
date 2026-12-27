@@ -30,18 +30,18 @@ trim_command() {
 
 
 
-restart_cmd="${AUROTRONE_UPDATE_RESTART_CMD-aurotrone gateway restart}"
-stop_cmd="${AUROTRONE_UPDATE_STOP_CMD-aurotrone gateway stop --force}"
+restart_cmd="${MAX_UPDATE_RESTART_CMD-max gateway restart}"
+stop_cmd="${MAX_UPDATE_STOP_CMD-max gateway stop --force}"
 manual_lifecycle=0
-if [ "${AUROTRONE_UPDATE_RESTART_CMD+x}" = x ] && [ -z "$restart_cmd" ]; then
-  if [ "${AUROTRONE_UPDATE_STOP_CMD+x}" = x ]; then
-    echo "[update-gateway] manual lifecycle must not set AUROTRONE_UPDATE_STOP_CMD" >&2
+if [ "${MAX_UPDATE_RESTART_CMD+x}" = x ] && [ -z "$restart_cmd" ]; then
+  if [ "${MAX_UPDATE_STOP_CMD+x}" = x ]; then
+    echo "[update-gateway] manual lifecycle must not set MAX_UPDATE_STOP_CMD" >&2
     exit 1
   fi
   manual_lifecycle=1
 else
-  if [ "${AUROTRONE_UPDATE_RESTART_CMD+x}" != "${AUROTRONE_UPDATE_STOP_CMD+x}" ]; then
-    echo "[update-gateway] automatic AUROTRONE_UPDATE_STOP_CMD and AUROTRONE_UPDATE_RESTART_CMD must be set together" >&2
+  if [ "${MAX_UPDATE_RESTART_CMD+x}" != "${MAX_UPDATE_STOP_CMD+x}" ]; then
+    echo "[update-gateway] automatic MAX_UPDATE_STOP_CMD and MAX_UPDATE_RESTART_CMD must be set together" >&2
     exit 1
   fi
   restart_cmd="$(trim_command "$restart_cmd")"
@@ -49,7 +49,7 @@ else
   for command_name in RESTART STOP; do
     if { [ "$command_name" = RESTART ] && [ -z "$restart_cmd" ]; } ||
       { [ "$command_name" = STOP ] && [ -z "$stop_cmd" ]; }; then
-      echo "[update-gateway] AUROTRONE_UPDATE_${command_name}_CMD is blank" >&2
+      echo "[update-gateway] MAX_UPDATE_${command_name}_CMD is blank" >&2
       exit 1
     fi
   done
@@ -90,7 +90,7 @@ if ! command -v corepack >/dev/null 2>&1; then
   log "Corepack is required. Install a Corepack version compatible with the target pnpm pin, then retry."
   exit 1
 fi
-pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-pnpm.XXXXXX")"
+pnpm_dir="$(mktemp -d "${TMPDIR:-/tmp}/max-pnpm.XXXXXX")"
 if ! corepack enable --install-directory "$pnpm_dir" pnpm || [ ! -x "$pnpm_dir/pnpm" ]; then
   log "Corepack could not create scoped pnpm shims. Repair Corepack before retrying; no Git update was attempted."
   exit 1
@@ -104,7 +104,7 @@ run_pnpm() (
   "$pnpm_dir/pnpm" "$@"
 )
 
-remote="${AUROTRONE_UPDATE_REMOTE:-origin}"
+remote="${MAX_UPDATE_REMOTE:-origin}"
 
 
 
@@ -198,7 +198,7 @@ log "clean building"
 
 check_build_roots
 
-log "manual lifecycle: automatic stop/restart skipped (AUROTRONE_UPDATE_RESTART_CMD is empty)"
-AUROTRONE_UPDATE_IN_PROGRESS=1 run_pnpm build
+log "manual lifecycle: automatic stop/restart skipped (MAX_UPDATE_RESTART_CMD is empty)"
+MAX_UPDATE_IN_PROGRESS=1 run_pnpm build
 
 log "OK $(git rev-parse --short HEAD) ($branch)"

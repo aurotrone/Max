@@ -1,4 +1,4 @@
-import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildChannelConfigSchema } from "max/plugin-sdk/channel-config-schema";
 import { FeishuConfigSchema } from "./config-validator.js";
 
 export * from "./config-validator.js";

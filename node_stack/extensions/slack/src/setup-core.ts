@@ -1,10 +1,10 @@
-import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "max/plugin-sdk/channel-dm-policy";
 import {
   defineChannelSetupContract,
   type ChannelSetupInput,
-} from "aurotrone/plugin-sdk/channel-setup";
-import { normalizeSecretInputString } from "aurotrone/plugin-sdk/secret-input";
-import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/channel-setup";
+import { normalizeSecretInputString } from "max/plugin-sdk/secret-input";
+import { patchTopLevelChannelConfigSection } from "max/plugin-sdk/setup";
 import {
   createAccountScopedAllowFromSection,
   createAccountScopedGroupAccessSection,
@@ -19,10 +19,10 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupDmPolicy,
   type ChannelSetupWizard,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "max/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { inspectSlackAccount } from "./account-inspect.js";
 import {
   buildSlackManifest,
@@ -43,7 +43,7 @@ type SlackSetupInput = ChannelSetupInput & {
   mode?: "socket" | "http" | "relay";
 };
 
-function enableSlackAccount(cfg: AurotroneConfig, accountId: string): AurotroneConfig {
+function enableSlackAccount(cfg: MaxConfig, accountId: string): MaxConfig {
   return patchChannelConfigForAccount({
     cfg,
     channel,
@@ -53,10 +53,10 @@ function enableSlackAccount(cfg: AurotroneConfig, accountId: string): AurotroneC
 }
 
 function setSlackSetupIdentity(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId: string;
   identity: "bot" | "user";
-}): AurotroneConfig {
+}): MaxConfig {
   const next = patchChannelConfigForAccount({
     cfg: params.cfg,
     channel,
@@ -307,7 +307,7 @@ export function createSlackSetupWizardBase(handlers: {
         return { cfg };
       }
       const identity = await prompter.select<"bot" | "user">({
-        message: "How should Aurotrone appear in Slack?",
+        message: "How should Max appear in Slack?",
         options: [
           { value: "bot", label: "Slack bot", hint: "Post as the Slack app (default)" },
           { value: "user", label: "Slack user", hint: "Post as the authorizing human" },
@@ -436,7 +436,7 @@ export function createSlackSetupWizardBase(handlers: {
       applyAllowlist: ({ cfg, accountId, resolved }) =>
         setSlackChannelAllowlist(cfg, accountId, resolved),
     }),
-    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: MaxConfig) => setSetupChannelEnabled(cfg, channel, false),
   } satisfies ChannelSetupWizard;
 }
 export function createSlackSetupWizardProxy(

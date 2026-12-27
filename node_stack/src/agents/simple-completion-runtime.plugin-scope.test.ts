@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { streamSimple } from "../llm/stream.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
@@ -42,11 +42,11 @@ import {
   startCompletionServer,
 } from "./simple-completion.test-support.js";
 
-const tempRoots = createSyncSuiteTempRootTracker("aurotrone-simple-completion-plugin-scope");
+const tempRoots = createSyncSuiteTempRootTracker("max-simple-completion-plugin-scope");
 type PluginFixture = ReturnType<typeof createColdPluginFixture>;
 function pluginConfig(
   plugins: PluginFixture[],
-  slots: NonNullable<AurotroneConfig["plugins"]>["slots"] = { memory: "none" },
+  slots: NonNullable<MaxConfig["plugins"]>["slots"] = { memory: "none" },
 ) {
   return {
     load: { paths: plugins.map((plugin) => plugin.rootDir) },
@@ -57,8 +57,8 @@ function pluginConfig(
 function fixtureEnv(tempRoot: string) {
   return {
     ...createColdPluginHermeticEnv(tempRoot, { bundledPluginsDir: tempRoots.makeTempDir() }),
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(tempRoot, "state"),
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: path.join(tempRoot, "state"),
   };
 }
 function fixtureConfig(
@@ -66,7 +66,7 @@ function fixtureConfig(
   baseUrl: string,
   provider: Partial<ModelProviderConfig> = {},
   others: PluginFixture[] = [],
-): AurotroneConfig {
+): MaxConfig {
   return completionConfig(
     fixture.providerId,
     {
@@ -113,7 +113,7 @@ function createTransportOwnerFixture(
   fs.writeFileSync(
     fixture.runtimeSource,
     `const fs = require("node:fs");
-const { getApiProvider } = require("aurotrone/plugin-sdk/llm");
+const { getApiProvider } = require("max/plugin-sdk/llm");
 const owner = ${JSON.stringify(owner)};
 const reconcileFailureMarker = ${JSON.stringify(reconcileFailureMarker)};
 fs.writeFileSync(${JSON.stringify(fixture.runtimeMarker)}, "loaded", "utf8");
@@ -201,7 +201,7 @@ it.each([
     });
     fs.writeFileSync(
       selected.runtimeSource,
-      `const { getApiProvider } = require("aurotrone/plugin-sdk/llm");
+      `const { getApiProvider } = require("max/plugin-sdk/llm");
 module.exports = {
   id: ${JSON.stringify(selected.pluginId)},
   register(api) {
@@ -247,7 +247,7 @@ module.exports = {
     let restoreDns: (() => void) | undefined;
     let dnsRevoked = false;
     try {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         ...fixtureConfig(selected, server.baseUrl, {
           api: stream?.startsWith("google") ? "google-generative-ai" : "openai-completions",
         }),
@@ -256,7 +256,7 @@ module.exports = {
       await withEnvAsync(
         {
           ...fixtureEnv(tempRoot),
-          AUROTRONE_SECRET_SENTINELS: plaintext ? "off" : undefined,
+          MAX_SECRET_SENTINELS: plaintext ? "off" : undefined,
         },
         async () => {
           const params = {
@@ -438,7 +438,7 @@ module.exports = {
       memory: "expensive-memory",
       contextEngine: "expensive-context",
     }),
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const modelResolver: SimpleCompletionModelResolver = async (
     provider,
     modelId,

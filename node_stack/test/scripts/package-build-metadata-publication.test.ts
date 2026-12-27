@@ -17,7 +17,7 @@ import {
   withTarball,
 } from "./package-tarball-fixture.js";
 
-const CHECK_SCRIPT = "scripts/check-aurotrone-package-tarball.mts";
+const CHECK_SCRIPT = "scripts/check-max-package-tarball.mts";
 
 function completeDeclaredFixtureFiles(root: string, sourceRoot: string, files: readonly string[]) {
   for (const declared of files) {
@@ -64,8 +64,8 @@ describe("package build metadata publication", () => {
       const aiMetadata = "dist/.source-module-urls/build.json";
       const aiFiles = Object.fromEntries(
         Object.entries(AI_RUNTIME_FILES)
-          .filter(([name]) => name.startsWith("node_modules/@aurotrone/ai/dist/"))
-          .map(([name, contents]) => [name.replace("node_modules/@aurotrone/ai/", ""), contents]),
+          .filter(([name]) => name.startsWith("node_modules/@max/ai/dist/"))
+          .map(([name, contents]) => [name.replace("node_modules/@max/ai/", ""), contents]),
       );
       aiFiles["dist/index.mjs"] = "export const fixture = 'ai-runtime';\n";
       aiFiles[aiMetadata] = '{"build":"ai"}\n';
@@ -87,7 +87,7 @@ describe("package build metadata publication", () => {
           ).toBe(false);
           for (const name of [
             "dist/.source-module-urls-public/keep.json",
-            "node_modules/@aurotrone/ai/dist/.source-module-urls-public/keep.json",
+            "node_modules/@max/ai/dist/.source-module-urls-public/keep.json",
           ]) {
             expect(listing.stdout).toContain(`package/${name}`);
           }
@@ -111,7 +111,7 @@ describe("package build metadata publication", () => {
             [
               "--input-type=module",
               "--eval",
-              "import assert from 'node:assert/strict'; import { fixture } from './dist/index.js'; import { fixture as ai } from '@aurotrone/ai'; assert.equal(fixture, 'root-runtime'); assert.equal(ai, 'ai-runtime');",
+              "import assert from 'node:assert/strict'; import { fixture } from './dist/index.js'; import { fixture as ai } from '@max/ai'; assert.equal(fixture, 'root-runtime'); assert.equal(ai, 'ai-runtime');",
             ],
             { cwd: installed, encoding: "utf8" },
           );
@@ -131,7 +131,7 @@ describe("package build metadata publication", () => {
               [],
               aiFiles,
               (tarball, _root, aiRoot) => {
-                const stagedAi = join(packageRoot, "node_modules/@aurotrone/ai");
+                const stagedAi = join(packageRoot, "node_modules/@max/ai");
                 mkdirSync(stagedAi, { recursive: true });
                 expectPackageCommandSuccess(
                   spawnSync("tar", ["-xzf", tarball, "--strip-components=1", "-C", stagedAi], {

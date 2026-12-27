@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay, setImmediate as yieldImmediate } from "node:timers/promises";
-import type { ModelCostConfig } from "@aurotrone/llm-core";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { WorkerTaskControl } from "@aurotrone/worker-runtime/worker";
+import type { ModelCostConfig } from "@max/llm-core";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { WorkerTaskControl } from "@max/worker-runtime/worker";
 import {
   openSessionArchiveDecodedStream,
   SESSION_ARCHIVE_ZSTD_SUFFIX,
@@ -21,7 +21,7 @@ import {
   MAX_COMPRESSED_EVENT_BYTES,
   readTranscriptPayload,
 } from "../config/sessions/transcript-payload-read.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
 import { sha256Base64Url } from "./crypto-digest.js";
 import { iterateSqliteQuerySync } from "./kysely-sync.js";
 import { boundedUsagePayload, UsageMemoryLimitError } from "./session-cost-usage-expressions.js";
@@ -142,7 +142,7 @@ export function createUsageCostTranscriptReader(params: {
       bytes += size;
     };
     const resultSeq = await readStore(marker.agentId, marker.storePath, () => {
-      const result = withAurotroneAgentDatabaseReadOnly(
+      const result = withMaxAgentDatabaseReadOnly(
         (opened) => {
           if (readFacts(marker)?.cold) {
             const lastSeq = runSqliteReadSnapshotSync(opened.db, () => {

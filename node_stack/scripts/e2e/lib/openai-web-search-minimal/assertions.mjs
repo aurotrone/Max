@@ -40,7 +40,7 @@ function isSuccessPrompt(text) {
     return false;
   }
   const match =
-    /^(?:\[[^\]\r\n]+\] )?(?:Conversation info: ⟦aurotrone:ctx⟧\n```json\n(\{[^\r\n]*\})\n```\n\n)?Return exactly AUROTRONE_SCHEMA_E2E_OK\.$/u.exec(
+    /^(?:\[[^\]\r\n]+\] )?(?:Conversation info: ⟦max:ctx⟧\n```json\n(\{[^\r\n]*\})\n```\n\n)?Return exactly MAX_SCHEMA_E2E_OK\.$/u.exec(
       text.trim(),
     );
   if (!match) {

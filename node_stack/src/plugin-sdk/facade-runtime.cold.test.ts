@@ -24,7 +24,7 @@ function createFacade(id: string) {
   const root = fs.realpathSync(fixtureLifetime.createTempDir(".cold-facade-", bundledRoot));
   writeFacadeFiles(path.join(root, "fixture"), {
     "package.json": { type: "module" },
-    "aurotrone.plugin.json": { id, enabledByDefault: true },
+    "max.plugin.json": { id, enabledByDefault: true },
     "api.ts": 'export const marker: string = "cold";\n',
   });
   return root;
@@ -33,7 +33,7 @@ function createFacade(id: string) {
 it("awaits cold activation before loading a tiny allowed source facade", async () => {
   const root = createFacade("async-cold-owner");
   resetFacadeRuntimeStateForTest();
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", root);
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", root);
   try {
     const pending = loadActivatedBundledPluginPublicSurfaceModule({
       dirName: "fixture",
@@ -50,7 +50,7 @@ it("awaits cold activation before loading a tiny allowed source facade", async (
 
 it("uses the live snapshot during cold synchronous activation", async ({ signal }) => {
   const fixtureRoot = createFacade("cold-native-owner");
-  const isolatedRoot = fixtureLifetime.createTempDir("aurotrone-cold-native-facade-");
+  const isolatedRoot = fixtureLifetime.createTempDir("max-cold-native-facade-");
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     SystemRoot: process.env.SystemRoot,
@@ -60,10 +60,10 @@ it("uses the live snapshot during cold synchronous activation", async ({ signal 
     TMPDIR: isolatedRoot,
     TMP: isolatedRoot,
     TEMP: isolatedRoot,
-    AUROTRONE_HOME: isolatedRoot,
-    AUROTRONE_STATE_DIR: path.join(isolatedRoot, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(isolatedRoot, "missing-config.json"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: fixtureRoot,
+    MAX_HOME: isolatedRoot,
+    MAX_STATE_DIR: path.join(isolatedRoot, "state"),
+    MAX_CONFIG_PATH: path.join(isolatedRoot, "missing-config.json"),
+    MAX_BUNDLED_PLUGINS_DIR: fixtureRoot,
     XDG_CONFIG_HOME: path.join(isolatedRoot, "config"),
     XDG_CACHE_HOME: path.join(isolatedRoot, "cache"),
     XDG_DATA_HOME: path.join(isolatedRoot, "data"),

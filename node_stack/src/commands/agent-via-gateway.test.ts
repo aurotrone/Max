@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { expectDefined } from "@max/normalization-core";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
 import {
@@ -16,7 +16,7 @@ import {
   formatCliJsonFailure,
   formatCliOperatorError,
 } from "../cli/failure-output.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createGatewayUnreachableTransportError } from "../gateway/transport-error.js";
 import * as processSignalBridge from "../infra/process-signal-bridge.js";
 import { captureNativeSignalBridge } from "../infra/process-signal-bridge.test-support.js";
@@ -58,7 +58,7 @@ function createRuntime() {
 const runtime: RuntimeEnv = createRuntime();
 const jsonRuntime = { ...createRuntime(), writeJson: vi.fn(), writeStdout: vi.fn() };
 
-function mockConfig(storePath: string, overrides?: Partial<AurotroneConfig>) {
+function mockConfig(storePath: string, overrides?: Partial<MaxConfig>) {
   const config = {
     agents: {
       defaults: {
@@ -82,7 +82,7 @@ function mockConfig(storePath: string, overrides?: Partial<AurotroneConfig>) {
 }
 
 function createTempStore() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-cli-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "max-agent-cli-"));
   const store = path.join(dir, "sessions.json");
   mockConfig(store);
   return { dir, store };
@@ -300,7 +300,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   startOneShotDiagnosticsExporters.mockReset();
   startOneShotDiagnosticsExporters.mockResolvedValue(null);
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
   vi.doMock("./agent/session.runtime.js", async (importOriginal) => {
     loadAgentSessionModuleMock();
     return await importOriginal<typeof import("./agent/session.runtime.js")>();
@@ -374,7 +374,7 @@ it.each([
 );
 
 it("keeps ordinary gateway URL override runs least-privilege", async () => {
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "wss://gateway-override.example");
+  vi.stubEnv("MAX_GATEWAY_URL", "wss://gateway-override.example");
   mockRemoteGatewayRoster("sole");
 
   await runTo();
@@ -546,7 +546,7 @@ it.skipIf(process.platform === "win32")("reads a FIFO message file until EOF", a
 });
 
 it("uses an agent-scoped --to value as the gateway session selector", async () => {
-  const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
+  const sessionKey = "agent:main:max-weixin:direct:o9cq802hhmfc@im.wechat";
   mockGatewaySuccessReply();
 
   await runText({ to: sessionKey });
@@ -1133,7 +1133,7 @@ it("shows the requested model's memory diagnosis in local text and JSON after fa
   const machine = await run(true).catch((err: unknown) => err);
   expect.soft(formatCliOperatorError(human)).toBe(MODEL_MEMORY_FAILURE_NOTICE);
   expect.soft(formatCliJsonFailure(machine).error.message).toBe(MODEL_MEMORY_FAILURE_NOTICE);
-  vi.stubEnv("AUROTRONE_DEBUG", "1");
+  vi.stubEnv("MAX_DEBUG", "1");
   await expect(run()).rejects.toBe(failure);
 });
 

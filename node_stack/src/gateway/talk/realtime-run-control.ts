@@ -135,7 +135,7 @@ export function createTalkRealtimeRunControlOwner(params: {
       )
     ) {
       reply(
-        "Aurotrone's voice control queue is full. Please try again after the pending controls finish.",
+        "Max's voice control queue is full. Please try again after the pending controls finish.",
       );
     }
     return "control";

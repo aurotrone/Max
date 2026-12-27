@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   hasSqliteWorkerOutcomeUnknown,
   wrapSqliteWorkerError,
@@ -16,12 +16,12 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-} from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+} from "../../state/max-agent-execution-contract.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../../state/aurotrone-state-worker-error.js";
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../../state/max-state-worker-error.js";
 import type { captureNativeSessionWorkerDeletion } from "./session-accessor.sqlite-deletion.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import { publishCommittedSessionIdentity } from "./session-accessor.sqlite-identity.js";
@@ -42,7 +42,7 @@ import type { SessionEntry } from "./types.js";
 
 type NativeDeletionCapture = NonNullable<ReturnType<typeof captureNativeSessionWorkerDeletion>>;
 const unresolved = resolveGlobalSingleton(
-  Symbol.for("aurotrone.nativeSessionDeletionOutcomes"),
+  Symbol.for("max.nativeSessionDeletionOutcomes"),
   () =>
     new Set<{
       source: DatabasePathIdentity;
@@ -127,7 +127,7 @@ export function runSessionNativeBindingWorkerOperation<
   const agentSource = readDatabasePathIdentitySync(params.database.path);
   const operationId = randomUUID();
   const members = captured.participants;
-  const state = captureAurotroneStateWorkerContext({ env: params.database.env });
+  const state = captureMaxStateWorkerContext({ env: params.database.env });
   const source = members.find(({ participant }) => participant.source)?.participant.source;
   const sharedSource = source ?? state.admission.identity;
   for (const { participant } of members) {
@@ -295,11 +295,11 @@ export function runSessionNativeBindingWorkerOperation<
           );
           if (receipt?.compensationFailure) {
             const compensation = new Error("Native binding compensation failed");
-            retainAurotroneStateWorkerErrorPayload(compensation, receipt.compensationFailure);
+            retainMaxStateWorkerErrorPayload(compensation, receipt.compensationFailure);
             error.cause = new AggregateError(
               [
                 error.cause,
-                hydrateAurotroneStateWorkerError(compensation, { includeOrdinary: true }),
+                hydrateMaxStateWorkerError(compensation, { includeOrdinary: true }),
               ],
               "Agent deletion and native binding compensation failed",
               { cause: error.cause },

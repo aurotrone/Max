@@ -1,7 +1,7 @@
 import {
   expectProviderOnboardMergedLegacyConfig,
   expectProviderOnboardPrimaryModel,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
+} from "max/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import { applyNvidiaConfig, applyNvidiaProviderConfig } from "./onboard.js";
 

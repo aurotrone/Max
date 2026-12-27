@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { gatewayCredentialScope } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
@@ -11,7 +11,7 @@ import type { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
 import { hasResolvedRosterBeforeMigrations } from "../config/agent-roster-provenance.js";
 import { ConfigMutationConflictError } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { resolveGatewayProbeAuthSafeWithSecretInputs } from "../gateway/probe-auth.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -84,13 +84,13 @@ async function runSetupWizardOnce(
   const snapshot = initialAuthority.snapshot;
   let assertConfigCurrent = initialAuthority.assertCurrent;
   let currentSetupSnapshot = snapshot;
-  let baseConfig: AurotroneConfig = snapshot.valid
+  let baseConfig: MaxConfig = snapshot.valid
     ? (snapshot.runtimeConfig ?? snapshot.config)
     : {};
   let setupConfigMergeBase = structuredClone(baseConfig);
   baseConfig = await requireRiskAcknowledgement({ opts, prompter, config: baseConfig });
   const commitSetupConfigFile = async (
-    config: AurotroneConfig,
+    config: MaxConfig,
     optsLocal: WizardConfigWriteOptions = {},
   ) => {
     const committed = await writeWizardConfigFile(config, {
@@ -111,13 +111,13 @@ async function runSetupWizardOnce(
         [
           ...snapshot.issues.map((iss) => terminalText`- ${iss.path}: ${iss.message}`),
           "",
-          "Docs: https://docs.aurotrone.ai/gateway/configuration",
+          "Docs: https://docs.max.ai/gateway/configuration",
         ].join("\n"),
         "Config issues",
       );
     }
     await prompter.outro(
-      `Config invalid. Run \`${formatCliCommand("aurotrone doctor --fix")}\` to apply supported repairs, then re-run setup.`,
+      `Config invalid. Run \`${formatCliCommand("max doctor --fix")}\` to apply supported repairs, then re-run setup.`,
     );
     runtime.exit(1);
     return;
@@ -139,15 +139,15 @@ async function runSetupWizardOnce(
           ? [`- ... +${compatibilityNotices.length - 4} more`]
           : []),
         "",
-        `Review: ${formatCliCommand("aurotrone doctor")}`,
-        `Inspect: ${formatCliCommand("aurotrone plugins inspect --all")}`,
+        `Review: ${formatCliCommand("max doctor")}`,
+        `Inspect: ${formatCliCommand("max plugins inspect --all")}`,
       ].join("\n"),
       t("wizard.setup.pluginCompatibilityTitle"),
     );
   }
 
   const quickstartHint = t("wizard.setup.flowQuickstartHint", {
-    command: formatCliCommand("aurotrone configure"),
+    command: formatCliCommand("max configure"),
   });
   const manualHint = t("wizard.setup.flowAdvancedHint");
   const hasExistingModelConfig =
@@ -166,7 +166,7 @@ async function runSetupWizardOnce(
     normalizedExplicitFlow !== "import"
   ) {
     runtime.error(
-      "Invalid --flow. Use quickstart, manual, advanced, or import. Example: aurotrone onboard --flow quickstart",
+      "Invalid --flow. Use quickstart, manual, advanced, or import. Example: max onboard --flow quickstart",
     );
     runtime.exit(1);
     return;
@@ -238,7 +238,7 @@ async function runSetupWizardOnce(
           const latest = await readSetupConfigFileSnapshot();
           if (!latest.valid) {
             throw new Error(
-              "Migration target config became invalid. Run `aurotrone doctor --fix` to apply supported repairs.",
+              "Migration target config became invalid. Run `max doctor --fix` to apply supported repairs.",
             );
           }
           const latestConfig = latest.exists ? (latest.sourceConfig ?? latest.config) : {};
@@ -277,7 +277,7 @@ async function runSetupWizardOnce(
     const migratedSnapshot = migratedAuthority.snapshot;
     if (!migratedSnapshot.valid) {
       throw new Error(
-        "Migration produced an invalid Aurotrone config. Run `aurotrone doctor --fix` to apply supported repairs.",
+        "Migration produced an invalid Max config. Run `max doctor --fix` to apply supported repairs.",
       );
     }
     currentSetupSnapshot = migratedSnapshot;
@@ -345,11 +345,11 @@ async function runSetupWizardOnce(
   };
   const localGatewayToken = await resolveLocalProbeSecret(
     "token",
-    process.env.AUROTRONE_GATEWAY_TOKEN,
+    process.env.MAX_GATEWAY_TOKEN,
   );
   const localGatewayPassword = await resolveLocalProbeSecret(
     "password",
-    process.env.AUROTRONE_GATEWAY_PASSWORD,
+    process.env.MAX_GATEWAY_PASSWORD,
   );
 
   const localProbe = await onboardHelpers.probeGatewayReachable({
@@ -364,7 +364,7 @@ async function runSetupWizardOnce(
   const remoteUrlChanged =
     opts.remoteUrl !== undefined &&
     gatewayCredentialScope(optionRemoteUrl ?? "") !== gatewayCredentialScope(storedRemoteUrl ?? "");
-  const remoteSeedConfig: AurotroneConfig =
+  const remoteSeedConfig: MaxConfig =
     opts.remoteUrl === undefined &&
     opts.remoteToken === undefined &&
     opts.remotePassword === undefined
@@ -476,14 +476,14 @@ async function runSetupWizardOnce(
 
   if (hasAuthoredRoster) {
     const { agentId, agentDir } = resolveOnboardingSetupTarget(baseConfig);
-    const { preflightAurotroneDatabaseSchemas } =
-      await import("../state/aurotrone-database-preflight.js");
-    const schemas = await preflightAurotroneDatabaseSchemas(
+    const { preflightMaxDatabaseSchemas } =
+      await import("../state/max-database-preflight.js");
+    const schemas = await preflightMaxDatabaseSchemas(
       {
         env: process.env,
         agentAdmissionConfig: baseConfig,
         configuredAgentDatabaseTargets: [
-          { agentId, path: path.join(agentDir, "aurotrone-agent.sqlite") },
+          { agentId, path: path.join(agentDir, "max-agent.sqlite") },
         ],
         configuredAgentDatabaseCandidatePaths: [],
         preserveSourceArtifacts: true,
@@ -497,7 +497,7 @@ async function runSetupWizardOnce(
     ) {
       await prompter.outro(
         t("wizard.setup.databaseUpgradeRequired", {
-          command: formatCliCommand("aurotrone doctor --fix"),
+          command: formatCliCommand("max doctor --fix"),
         }),
       );
       return runtime.exit(1);
@@ -546,7 +546,7 @@ async function runSetupWizardOnce(
     opts.nonInteractive,
     { skipUi: opts.skipUi },
   );
-  let nextConfig: AurotroneConfig = applyLocalSetupWorkspaceConfig(
+  let nextConfig: MaxConfig = applyLocalSetupWorkspaceConfig(
     baseConfig,
     requestedWorkspaceDir,
     { allowWorkspaceChange: allowWorkspaceChange || !hasAuthoredRoster },

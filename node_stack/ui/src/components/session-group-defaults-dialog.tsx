@@ -1,4 +1,4 @@
-import { readMissingScopeError } from "@aurotrone/gateway-client/browser";
+import { readMissingScopeError } from "@max/gateway-client/browser";
 import {
   action,
   createMemo,
@@ -379,7 +379,7 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
         );
       }
       return (
-        <aurotrone-modal-dialog
+        <max-modal-dialog
           label={t("sessionsView.groupDefaultsTitle", { group: options.group })}
           onModal-cancel={(event: Event) => {
             if (submitting) {
@@ -404,12 +404,12 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
                   <div class="exec-approval-error" role="alert">
                     {formatUiError(error())}
                   </div>
-                  <aurotrone-modal-actions class="exec-approval-actions">
+                  <max-modal-actions class="exec-approval-actions">
                     <RepositoryActions status="unavailable" onRetry={reset} />
                     <button type="button" class="btn" disabled={saving()} onClick={() => finish()}>
                       {t("common.cancel")}
                     </button>
-                  </aurotrone-modal-actions>
+                  </max-modal-actions>
                 </>
               )}
             >
@@ -481,18 +481,18 @@ export function showSessionGroupDefaultsDialog(options: Options): Promise<void> 
                     {outcome()}
                   </Errored>
                 </Show>
-                <aurotrone-modal-actions class="exec-approval-actions">
+                <max-modal-actions class="exec-approval-actions">
                   <button type="button" class="btn" disabled={saving()} onClick={() => finish()}>
                     {t("common.cancel")}
                   </button>
                   <Loading fallback={<RepositoryActions status="checking" />}>
                     <RepositoryActions status={repository()} />
                   </Loading>
-                </aurotrone-modal-actions>
+                </max-modal-actions>
               </Reveal>
             </Errored>
           </form>
-        </aurotrone-modal-dialog>
+        </max-modal-dialog>
       );
     }
     render(() => <Dialog />);

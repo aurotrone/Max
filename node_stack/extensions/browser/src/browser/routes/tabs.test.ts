@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserTab } from "../client.types.js";
 import { makeBrowserProfile } from "../server-context.test-harness.js";
@@ -40,7 +40,7 @@ const defaultTab = () => publicTab({ title: "Tab 1" });
 
 function baseProfileContext() {
   return {
-    profile: { name: "aurotrone" },
+    profile: { name: "max" },
     ensureBrowserAvailable: vi.fn(async () => {}),
     ensureTabAvailable: vi.fn(async () => defaultTab()),
     isReachable: vi.fn(async () => true),
@@ -318,7 +318,7 @@ describe("browser tab routes", () => {
     ["existing-session", undefined, 45_000],
     ["existing-session", 0, 300],
     ["existing-session", Number.MAX_SAFE_INTEGER, MAX_TIMER_TIMEOUT_MS],
-    ["aurotrone", undefined, 300],
+    ["max", undefined, 300],
   ] as const)(
     "uses %s reachability timeout %s -> %s",
     async (driver, actionTimeoutMs, expected) => {

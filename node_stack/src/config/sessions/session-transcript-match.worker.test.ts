@@ -9,14 +9,14 @@ import { readSessionMessageByIdAsync } from "../../gateway/session-transcript-re
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { createSessionEntryWithTranscript, replaceSessionEntry } from "./session-accessor.js";
 import { findSessionTranscriptArchiveEventReadOnly } from "./session-accessor.sqlite-history.js";
@@ -47,13 +47,13 @@ function assistant(id: string, runId: string, message: Record<string, unknown> =
       role: "assistant",
       stopReason: "stop",
       content: `Complete answer ${id}`,
-      __aurotrone: { runId },
+      __max: { runId },
       ...message,
     },
   };
 }
 
-function transcriptScope(state: AurotroneTestState, sessionId: string, incognito = false) {
+function transcriptScope(state: MaxTestState, sessionId: string, incognito = false) {
   return {
     agentId: "main",
     env: state.env,
@@ -62,7 +62,7 @@ function transcriptScope(state: AurotroneTestState, sessionId: string, incognito
       ? "agent:main:dashboard:incognito-matching"
       : `agent:main:subagent:${sessionId}`,
     storePath: incognito
-      ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
+      ? resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env })
       : path.join(state.stateDir, "transcript.sqlite"),
   };
 }
@@ -79,7 +79,7 @@ const expectMatch = async (
 ) => expect(await findTranscriptEvent(scope, match)).toEqual(event ? { event } : undefined);
 
 it("keeps incognito matching and raw reads in their memory owner without creating disk state", () =>
-  withAurotroneTestState({ label: "transcript-incognito-matching" }, async (state) => {
+  withMaxTestState({ label: "transcript-incognito-matching" }, async (state) => {
     const scope = transcriptScope(state, "private-answer", true);
     const expectNoArchiveOrDisk = async () => {
       await expect(
@@ -110,7 +110,7 @@ it("keeps incognito matching and raw reads in their memory owner without creatin
   }));
 
 it("recovers the exact complete child answer without preventing host event progress", () =>
-  withAurotroneTestState({ label: "transcript-responsiveness" }, async (state) => {
+  withMaxTestState({ label: "transcript-responsiveness" }, async (state) => {
     const target = transcriptScope(state, "synthetic-child");
     const { sessionId, sessionKey } = target;
     const fullAnswer = "Full final answer " + "complete ".repeat(1024) + "required-tail";
@@ -183,15 +183,15 @@ it("recovers the exact complete child answer without preventing host event progr
   }));
 
 it("selects the child answer over a later same-run model fallback notice", () =>
-  withAurotroneTestState({ label: "transcript-fallback-notice" }, async (state) => {
+  withMaxTestState({ label: "transcript-fallback-notice" }, async (state) => {
     const scope = transcriptScope(state, "fallback-child");
     const runId = "fallback-run";
-    const answer = assistant("answer", runId, { __aurotrone: { runId, runTerminal: true } });
+    const answer = assistant("answer", runId, { __max: { runId, runTerminal: true } });
     const notice = assistant("notice", runId, {
       content: "Selected model fixture/a restored (was fixture/b).",
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
-      aurotroneDeliveryMirror: {
+      maxDeliveryMirror: {
         kind: "model-fallback",
         phase: "restored",
         runId,
@@ -210,7 +210,7 @@ it("selects the child answer over a later same-run model fallback notice", () =>
   }));
 
 it("keeps match filters and active anchors authoritative across worker payload encodings", () =>
-  withAurotroneTestState({ label: "transcript-match-encodings" }, async (state) => {
+  withMaxTestState({ label: "transcript-match-encodings" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     for (const compressed of [false, true]) {
       const sessionId = compressed ? "compressed-matches" : "identity-matches";
@@ -224,10 +224,10 @@ it("keeps match filters and active anchors authoritative across worker payload e
       const progressRows: Array<[string, Record<string, unknown>]> = [
         ["interim-run", { content: "NO_REPLY", endTurn: false }],
         ["commentary-run", { content: "NO_REPLY", phase: "commentary" }],
-        ["async-run", { content: "NO_REPLY", aurotroneAsyncDelivery: { itemId: "async-item" } }],
+        ["async-run", { content: "NO_REPLY", maxAsyncDelivery: { itemId: "async-item" } }],
         [
           "segment-run",
-          { content: "NO_REPLY", aurotroneStreamFallback: { source: "segment", itemId: "segment" } },
+          { content: "NO_REPLY", maxStreamFallback: { source: "segment", itemId: "segment" } },
         ],
       ];
       const priorAnswerCases = progressRows.map(([runId, message]) => ({
@@ -237,17 +237,17 @@ it("keeps match filters and active anchors authoritative across worker payload e
       }));
       const mediaReply = encodedAssistant("media-reply", "media-run", {
         content: "NO_REPLY",
-        __aurotrone: { runId: "media-run", media: [{ path: "/tmp/result.png" }] },
+        __max: { runId: "media-run", media: [{ path: "/tmp/result.png" }] },
       });
       const deliveredMediaReply = encodedAssistant("delivered-media", "delivered-media-run", {
         content: "NO_REPLY",
-        aurotroneDelivery: { mediaUrls: ["/tmp/result.png"] },
+        maxDelivery: { mediaUrls: ["/tmp/result.png"] },
       });
       const unkeyedFallback = encodedAssistant("unkeyed-fallback", "unkeyed-run", {
-        aurotroneStreamFallback: { source: "segment" },
+        maxStreamFallback: { source: "segment" },
       });
       const currentFallback = encodedAssistant("current-fallback", "current-run", {
-        aurotroneStreamFallback: { source: "current", itemId: "current" },
+        maxStreamFallback: { source: "current", itemId: "current" },
       });
       const sourceRows = ["system", null].map((role) =>
         encodedAssistant(`source-${role}`, "source-rows-run", {
@@ -256,7 +256,7 @@ it("keeps match filters and active anchors authoritative across worker payload e
         }),
       );
       const finalMirror = encodedAssistant("final-source-reply", "mirror-run", {
-        aurotroneDeliveryMirror: {
+        maxDeliveryMirror: {
           kind: "message-tool-source-reply",
           sourceTurnId: "source-turn",
           final: true,
@@ -265,7 +265,7 @@ it("keeps match filters and active anchors authoritative across worker payload e
       const keyed = (id: string, extra: Record<string, unknown> = {}) =>
         encodedAssistant(id, "delivery-run", { idempotencyKey: "shared-key", ...extra });
       const deliveryMirror = keyed("delivery-mirror", {
-        provider: "aurotrone",
+        provider: "max",
         model: "delivery-mirror",
       });
       const ordinary = keyed("ordinary");
@@ -321,7 +321,7 @@ it("keeps match filters and active anchors authoritative across worker payload e
         }),
         encodedAssistant("empty", "completed-run", { content: " " }),
         encodedAssistant("nonfinal-source-reply", "completed-run", {
-          aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: false },
+          maxDeliveryMirror: { kind: "message-tool-source-reply", final: false },
         }),
         finalMirror,
         encodedAssistant("mirror-silent", "mirror-run", { content: "NO_REPLY" }),
@@ -338,7 +338,7 @@ it("keeps match filters and active anchors authoritative across worker payload e
       await expect(readSessionMessageByIdAsync(scope, "active")).resolves.toMatchObject({
         found: true,
       });
-      const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+      const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
       expect(
         database.db
           .prepare(
@@ -387,7 +387,7 @@ it("keeps match filters and active anchors authoritative across worker payload e
       }
       const latest = await readLatestTranscriptAssistantTextAsync(scope);
       await replaceSessionEntry(scope, { sessionId, updatedAt: 1 });
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           db.prepare(
             "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
@@ -412,12 +412,12 @@ it("keeps match filters and active anchors authoritative across worker payload e
   }));
 
 it("stops cold matches after verifying the matching archive chunk", () =>
-  withAurotroneTestState({ label: "cold-match-early-stop" }, async (state) => {
+  withMaxTestState({ label: "cold-match-early-stop" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const sessionId = "large-cold-match";
     const scope = transcriptScope(state, sessionId);
     const options = { agentId: scope.agentId, env: state.env, path: scope.storePath };
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     const largeContent = "archive payload ".repeat(70_000);
     const answer = assistant("cold-answer", "cold-run", { content: "selected answer" });
     const events = [
@@ -441,7 +441,7 @@ it("stops cold matches after verifying the matching archive chunk", () =>
     });
     const expectedLatest = await readLatestTranscriptAssistantTextAsync(scope);
     await replaceSessionEntry(scope, { sessionId, updatedAt: 1 });
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
       ).run(sessionId);
@@ -476,7 +476,7 @@ it("stops cold matches after verifying the matching archive chunk", () =>
       | undefined;
     expect(activeRow).toBeDefined();
     expect(activeRow?.context_eligible).not.toBeNull();
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_transcript_active_events SET context_eligible = NULL WHERE session_id = ? AND event_seq = ?",
       ).run(sessionId, activeRow!.event_seq);
@@ -500,7 +500,7 @@ it("stops cold matches after verifying the matching archive chunk", () =>
     } finally {
       workerDatabase.db.close();
     }
-    runAurotroneAgentWriteTransaction(({ db }) => {
+    runMaxAgentWriteTransaction(({ db }) => {
       db.prepare(
         "UPDATE session_transcript_active_events SET context_eligible = ? WHERE session_id = ? AND event_seq = ?",
       ).run(activeRow!.context_eligible, sessionId, activeRow!.event_seq);

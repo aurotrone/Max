@@ -26,14 +26,14 @@ it.each(["discovery", "watch"] as const)(
       executionWorkspaceDir: "C:\\gateway\\nested\\execution",
       sourcePlan: {
         workspaceDir: "C:\\gateway",
-        stateDir: "C:\\gateway\\.aurotrone\\state",
-        managedSkillsDir: "C:\\gateway\\.aurotrone\\skills",
+        stateDir: "C:\\gateway\\.max\\state",
+        managedSkillsDir: "C:\\gateway\\.max\\skills",
         pluginSkillsDir: "C:\\gateway\\plugins\\skills",
         bundledSkillsDir: "C:\\gateway\\bundled\\skills",
         roots: [
           {
             dir: "C:\\gateway\\.agents\\skills",
-            source: "aurotrone-workspace",
+            source: "max-workspace",
             tier: "workspace",
           },
         ],
@@ -73,8 +73,8 @@ it.each(["discovery", "watch"] as const)(
       executionWorkspaceDir: "/node/workspace/nested/execution",
       sourcePlan: {
         workspaceDir: "/node/workspace",
-        stateDir: "/node/workspace/.aurotrone/state",
-        managedSkillsDir: "/node/workspace/.aurotrone/skills",
+        stateDir: "/node/workspace/.max/state",
+        managedSkillsDir: "/node/workspace/.max/skills",
         pluginSkillsDir: "/node/workspace/plugins/skills",
         bundledSkillsDir: "/node/workspace/bundled/skills",
         roots: [{ dir: "/node/workspace/.agents/skills" }],

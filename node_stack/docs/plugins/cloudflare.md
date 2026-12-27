@@ -1,8 +1,8 @@
 ---
-summary: "Configure Cloudflare R2 as an encrypted Aurotrone storage location"
+summary: "Configure Cloudflare R2 as an encrypted Max storage location"
 title: "Cloudflare"
 read_when:
-  - You want to store Aurotrone artifacts in Cloudflare R2
+  - You want to store Max artifacts in Cloudflare R2
   - You need to configure an R2 bucket, credentials, or jurisdiction
   - You are diagnosing R2 storage access
 ---
@@ -10,14 +10,14 @@ read_when:
 # Cloudflare
 
 The bundled Cloudflare plugin provides `r2` storage locations through Cloudflare's
-S3-compatible API. Aurotrone handles location identity and encryption; the plugin
+S3-compatible API. Max handles location identity and encryption; the plugin
 transfers objects to your bucket. Configuring a location does not schedule backups
 or move existing data.
 
 ## Create a bucket and credentials
 
 1. In the Cloudflare dashboard, open **R2 object storage** and create a private
-   bucket, such as `aurotrone-artifacts`. Bucket names must contain 3–63 lowercase
+   bucket, such as `max-artifacts`. Bucket names must contain 3–63 lowercase
    letters, digits, or hyphens, and cannot begin or end with a hyphen.
 2. Record your Cloudflare account ID and the bucket's jurisdiction, if any.
 3. From R2's **Account Details**, select **Manage** next to **API Tokens**, then
@@ -35,9 +35,9 @@ and [R2 token guide](https://developers.cloudflare.com/r2/api/tokens/).
 Make the saved credentials available as `R2_ACCESS_KEY_ID` and
 `R2_SECRET_ACCESS_KEY` in the environment that runs the CLI and Gateway. Create a
 separate encryption passphrase, keep a recoverable copy in your secret manager,
-and provide it as `AUROTRONE_STORAGE_PASSPHRASE` in that environment.
+and provide it as `MAX_STORAGE_PASSPHRASE` in that environment.
 
-Add this to your Aurotrone config, replacing the example account ID and bucket:
+Add this to your Max config, replacing the example account ID and bucket:
 
 ```json5
 {
@@ -47,8 +47,8 @@ Add this to your Aurotrone config, replacing the example account ID and bucket:
         provider: "r2",
         settings: {
           accountId: "00000000000000000000000000000000",
-          bucket: "aurotrone-artifacts",
-          prefix: "aurotrone",
+          bucket: "max-artifacts",
+          prefix: "max",
           accessKeyId: {
             source: "env",
             provider: "default",
@@ -64,7 +64,7 @@ Add this to your Aurotrone config, replacing the example account ID and bucket:
           passphrase: {
             source: "env",
             provider: "default",
-            id: "AUROTRONE_STORAGE_PASSPHRASE",
+            id: "MAX_STORAGE_PASSPHRASE",
           },
         },
       },
@@ -87,14 +87,14 @@ Confirm the bucket and prefix, then initialize the location and verify a complet
 write/read/delete cycle:
 
 ```bash
-aurotrone storage init offsite
-aurotrone storage test offsite
-aurotrone storage list --json
+max storage init offsite
+max storage test offsite
+max storage list --json
 ```
 
 Initialization writes the location marker at
-`aurotrone/aurotrone-storage.json` for the example above. The displayed target is
-`r2://aurotrone-artifacts/aurotrone`. A successful test confirms that it wrote, read,
+`max/Max-storage.json` for the example above. The displayed target is
+`r2://max-artifacts/max`. A successful test confirms that it wrote, read,
 verified, and deleted its check object; add `--json` for `state: "ok"`.
 Keep the marker and encryption passphrase: losing either can make encrypted
 objects unreadable. R2 health checks verify bucket access without reporting free
@@ -136,10 +136,10 @@ command. For temporary credentials, also verify that the session token is presen
 and has not expired.
 
 If the bucket is missing, create it in the configured account or correct
-`accountId`, `bucket`, and `jurisdiction`. Aurotrone does not create buckets.
+`accountId`, `bucket`, and `jurisdiction`. Max does not create buckets.
 
 If the location has no initialization marker, confirm that the prefix is correct before
-running `aurotrone storage init <name>`. Changing the prefix selects a different
+running `max storage init <name>`. Changing the prefix selects a different
 location root. For `wrong-key`, restore the original encryption passphrase;
 replacing the marker does not recover encrypted data.
 

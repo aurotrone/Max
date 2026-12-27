@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest as closeDatabase,
-  openAurotroneStateDatabase as openDatabase,
-  runAurotroneStateWriteTransaction as transaction,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest as closeDatabase,
+  openMaxStateDatabase as openDatabase,
+  runMaxStateWriteTransaction as transaction,
+} from "./max-state-db.js";
 import { readUserProfileAliasRevision as readRevision } from "./user-profile-events.js";
 import { readUserProfileSnapshotSync as readSnapshot } from "./user-profile-list-item.test-support.js";
 import { readUserProfileAliases as readAliases } from "./user-profile-list.js";
@@ -16,7 +16,7 @@ import {
   ensureProfileForTailscaleIdentity as ensureProvider,
 } from "./user-profiles.js";
 
-const { options, hydrate, github } = useProfileDatabase("aurotrone-owner-migration-");
+const { options, hydrate, github } = useProfileDatabase("max-owner-migration-");
 
 const repair = (shouldRepair: boolean) =>
   repairMergedGatewayOwnerProfile({ ...options, shouldRepair });
@@ -50,7 +50,7 @@ it.each(["tombstone", "person", "missing"])("repairs owner once (%s)", async (ta
   expect(repair(false)).toMatchObject({
     repaired: false,
     changes: [],
-    warnings: [expect.stringContaining("aurotrone doctor --fix")],
+    warnings: [expect.stringContaining("max doctor --fix")],
   });
   expectState(before, aliasRevision);
   expect(() =>

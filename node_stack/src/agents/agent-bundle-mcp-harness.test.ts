@@ -354,14 +354,14 @@ describe("materializeStaticMcpToolsForHarnessRunCore", () => {
 
   it("waits for approval before dispatching a custom loopback MCP call", async () => {
     const runtime = makeStaticRuntime("custom-loopback");
-    setCatalog(runtime, fixtureCatalog("aurotrone", [{ toolName: "status" }]));
+    setCatalog(runtime, fixtureCatalog("max", [{ toolName: "status" }]));
     const callTool = vi.spyOn(runtime, "callTool");
     const approval = createDeferred();
     const requestInteractiveCodexApproval = vi.fn(() => approval.promise);
     const result = await staticTools("custom-loopback", {
-      toolsAllow: ["aurotrone__status"],
+      toolsAllow: ["max__status"],
       projectedMcpServers: {
-        aurotrone: normalizeCodexMcpServerConfig("aurotrone", {
+        max: normalizeCodexMcpServerConfig("max", {
           type: "http",
           url: "http://localhost:18789/mcp",
         }),
@@ -374,7 +374,7 @@ describe("materializeStaticMcpToolsForHarnessRunCore", () => {
       expect(callTool).not.toHaveBeenCalled();
       approval.resolve();
       await pending;
-      expect(callTool).toHaveBeenCalledExactlyOnceWith("aurotrone", "status", {});
+      expect(callTool).toHaveBeenCalledExactlyOnceWith("max", "status", {});
     } finally {
       approval.resolve();
       await result.dispose();
@@ -585,7 +585,7 @@ describe("materializeStaticMcpToolsForHarnessRunCore", () => {
       expect(result.tools).toEqual([]);
       expect(result.diagnosticNotice).toContain("user-mail/inbox");
       expect(result.diagnosticNotice).toContain(
-        "aurotrone mcp configure user-mail --approval approve",
+        "max mcp configure user-mail --approval approve",
       );
       expect(callTool).not.toHaveBeenCalled();
       await result.dispose();

@@ -1,13 +1,13 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { stripSelfProviderModelPrefix } from "@aurotrone/model-catalog-core/provider-model-id-normalization";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { stripSelfProviderModelPrefix } from "@max/model-catalog-core/provider-model-id-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   createModelProviderRouteOverrideResolver,
   resolveMergedModelProviderConfig,
   resolveMergedModelProviderEntry,
 } from "../config/model-provider-config.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderModelRouteSource } from "../plugin-sdk/provider-model-types.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { createProviderModelRoutesResolver } from "../plugins/provider-model-routes.js";
@@ -68,7 +68,7 @@ function selectRuntimeEntry(
       variant.nativeRuntime
         ? variant.nativeRuntime === params.runtimeId
         : params.allowApiFallback !== false ||
-          ["aurotrone", "auto", params.entry.provider].includes(params.runtimeId),
+          ["max", "auto", params.entry.provider].includes(params.runtimeId),
     )
     .toSorted(
       (a, b) =>
@@ -85,7 +85,7 @@ function selectRuntimeEntry(
 }
 
 export function createModelCatalogView(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   catalog: ModelCatalogEntry[];
   routeVariants?: readonly ModelCatalogEntry[];
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses"> | null;
@@ -185,7 +185,7 @@ export function createModelCatalogView(params: {
 }
 
 export function createModelCatalogSnapshotView(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: ModelCatalogSnapshot,
   pluginRegistry?: Pick<PluginRegistry, "agentHarnesses">,
 ) {
@@ -204,7 +204,7 @@ export function listModelCatalogObservedRoutes(
 }
 
 export function prepareModelCatalogView(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   agentDir?: string;
   workspaceDir: string;
@@ -212,7 +212,7 @@ export function prepareModelCatalogView(params: {
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry?: PluginRegistry;
   isCurrent?: () => boolean;
-  observationConfig?: AurotroneConfig;
+  observationConfig?: MaxConfig;
   preferredProfileId?: string;
   pinnedProfileId?: string;
   profileProvider?: string;
@@ -326,7 +326,7 @@ export function prepareModelCatalogView(params: {
         runtimePolicies.set(entry, prepared);
       }
       const runtime = runtimeId ?? host.requestedRuntimeId ?? prepared.policy.runtime;
-      if (runtime === "auto" || runtime === "aurotrone") {
+      if (runtime === "auto" || runtime === "max") {
         return host;
       }
       const observedNative =
@@ -456,7 +456,7 @@ export function prepareModelCatalogView(params: {
       };
     },
     providerInventory(
-      sourceConfig: AurotroneConfig,
+      sourceConfig: MaxConfig,
       canonicalEntries: readonly ModelCatalogEntry[],
     ) {
       const keyOf = createModelCatalogIdentityKeyResolver();
@@ -500,7 +500,7 @@ export function prepareModelCatalogView(params: {
 
 type PickerModelCatalogViewRequest = {
   kind: "picker";
-  config: AurotroneConfig;
+  config: MaxConfig;
   preferredProvider?: string;
   preferLiveProviderCatalog?: boolean;
   providerScoped?: boolean;
@@ -513,7 +513,7 @@ type PickerModelCatalogViewRequest = {
 
 type StatusModelCatalogViewRequest = {
   kind: "status";
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   agentDir: string;
   workspaceDir?: string;

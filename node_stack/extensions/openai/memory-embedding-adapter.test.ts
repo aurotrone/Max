@@ -1,4 +1,4 @@
-import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "max/plugin-sdk/memory-core-host-engine-embeddings";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { OpenAiEmbeddingClient } from "./embedding-provider.js";
 
@@ -50,14 +50,14 @@ beforeEach(() => {
   mocks.runOpenAiEmbeddingBatches.mockClear();
 });
 
-it("keeps native cache identity independent of Aurotrone attribution and credentials", async () => {
+it("keeps native cache identity independent of Max attribution and credentials", async () => {
   const forVersion = (version: string) =>
     cache(nativeUrl, {
       Authorization: "Bearer fixture-secret",
       "Content-Type": "application/json",
-      originator: "aurotrone",
+      originator: "max",
       version,
-      "User-Agent": `aurotrone/${version}`,
+      "User-Agent": `max/${version}`,
     });
   const current = await forVersion("2026.7.2");
   expect(current).toEqual(await forVersion("2026.7.1"));
@@ -67,7 +67,7 @@ it("keeps native cache identity independent of Aurotrone attribution and credent
     model,
     headers: [
       ["Content-Type", "application/json"],
-      ["originator", "aurotrone"],
+      ["originator", "max"],
     ],
   });
   expect(JSON.stringify(current)).not.toContain("fixture-secret");

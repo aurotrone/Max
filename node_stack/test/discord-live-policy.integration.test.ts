@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../src/config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { diffGatewayReloadPaths } from "../src/gateway/config-diff.js";
 import {
   buildGatewayReloadPlan,
@@ -28,15 +28,15 @@ import {
   getActiveGatewayRootWorkCount,
   tryBeginGatewayRootWorkAdmission,
 } from "../src/process/gateway-work-admission.js";
-import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../src/state/max-state-db.js";
 import { loadBundledPluginFacade } from "../src/test-utils/bundled-plugin-public-surface.js";
 import { createTestGatewayScheduler } from "../src/test-utils/gateway-scheduler-clock.js";
 import { createDeferred } from "./helpers/promise.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
 
 // mock-isolation: Keep durable ingress and policy admission real; stop before model execution.
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>()),
   dispatchChannelInboundTurn: vi.fn<typeof dispatchChannelInboundTurn>(),
 }));
 
@@ -50,10 +50,10 @@ beforeEach(() => {
   vi.mocked(dispatchChannelInboundTurn).mockClear();
   registrySnapshot = captureActivePluginRegistrySnapshot();
   stateDir = tempDirs.make("discord-live-policy-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-  vi.stubEnv("AUROTRONE_SKIP_CHANNELS", undefined);
-  vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", undefined);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+  vi.stubEnv("MAX_SKIP_CHANNELS", undefined);
+  vi.stubEnv("MAX_SKIP_PROVIDERS", undefined);
 });
 
 afterEach(async () => {
@@ -68,7 +68,7 @@ afterEach(async () => {
   }
   clearRuntimeConfigSnapshot();
   restoreActivePluginRegistrySnapshot(registrySnapshot);
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
   tempDirs.cleanup();
 });
@@ -91,7 +91,7 @@ describe("Discord admission through Gateway policy publication", () => {
       pluginId: "discord",
       artifactBasename: "api.js",
     });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { allow: ["discord"] },
       channels: { discord: { token: "synthetic-token", groupPolicy: "allowlist", guilds: {} } },
       messages: { inbound: { debounceMs: 0 } },
@@ -219,7 +219,7 @@ describe("Discord admission through Gateway policy publication", () => {
     });
     let pendingReload: Promise<unknown> | undefined;
     let committed = cfg;
-    const apply = async (next: AurotroneConfig) => {
+    const apply = async (next: MaxConfig) => {
       const paths = diffGatewayReloadPaths(committed, next, listConfigReloadRefinementPrefixes());
       const plan = buildGatewayReloadPlan(paths, {
         previousConfig: committed,

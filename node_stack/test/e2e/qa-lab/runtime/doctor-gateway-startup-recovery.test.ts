@@ -13,12 +13,12 @@ const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 it("isolates doctor commands from host lifecycle, credentials, and target overrides", () => {
   const accountHome = path.join("/home", "qa-account");
   const inherited = {
-    AUROTRONE_GATEWAY_PORT: "28789",
-    AUROTRONE_GATEWAY_TOKEN: "host-token",
-    AUROTRONE_GATEWAY_URL: "wss://ambient.example.invalid",
-    AUROTRONE_SERVICE_REPAIR_POLICY: "external",
-    AUROTRONE_SUPERVISOR_MODE: "external",
-    SUDO_COMMAND: "/usr/bin/sudo aurotrone doctor",
+    MAX_GATEWAY_PORT: "28789",
+    MAX_GATEWAY_TOKEN: "host-token",
+    MAX_GATEWAY_URL: "wss://ambient.example.invalid",
+    MAX_SERVICE_REPAIR_POLICY: "external",
+    MAX_SUPERVISOR_MODE: "external",
+    SUDO_COMMAND: "/usr/bin/sudo max doctor",
     SUDO_GID: "1000",
     SUDO_UID: "1000",
     SUDO_USER: "ambient-admin",
@@ -28,8 +28,8 @@ it("isolates doctor commands from host lifecycle, credentials, and target overri
     {
       HOME: "/tmp/sandbox-home",
       ...inherited,
-      AUROTRONE_CONFIG_PATH: "/tmp/host-config.json",
-      AUROTRONE_STATE_DIR: "/tmp/host-state",
+      MAX_CONFIG_PATH: "/tmp/host-config.json",
+      MAX_STATE_DIR: "/tmp/host-state",
       PATH: "/usr/bin",
       DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/999/bus",
       XDG_RUNTIME_DIR: "/run/user/999",
@@ -41,10 +41,10 @@ it("isolates doctor commands from host lifecycle, credentials, and target overri
   expect(env).toMatchObject({
     DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/1001/bus",
     HOME: accountHome,
-    AUROTRONE_CONFIG_PATH: path.join(accountHome, ".aurotrone-qa-doctor-policy", "aurotrone.json"),
-    AUROTRONE_PROFILE: "qa-doctor-policy",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_STATE_DIR: path.join(accountHome, ".aurotrone-qa-doctor-policy"),
+    MAX_CONFIG_PATH: path.join(accountHome, ".max-qa-doctor-policy", "max.json"),
+    MAX_PROFILE: "qa-doctor-policy",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_STATE_DIR: path.join(accountHome, ".max-qa-doctor-policy"),
     PATH: "/usr/bin",
     XDG_RUNTIME_DIR: "/run/user/1001",
   });
@@ -57,15 +57,15 @@ it("requires an explicit native-systemd opt-in", () => {
   expect(resolveSystemdRecoveryPermission({})).toEqual({
     available: false,
     reason:
-      "blocked native systemd recovery proof; set AUROTRONE_QA_ALLOW_SYSTEMD_RECOVERY=1 on a prepared host",
+      "blocked native systemd recovery proof; set MAX_QA_ALLOW_SYSTEMD_RECOVERY=1 on a prepared host",
   });
-  expect(resolveSystemdRecoveryPermission({ AUROTRONE_QA_ALLOW_SYSTEMD_RECOVERY: "1" })).toEqual({
+  expect(resolveSystemdRecoveryPermission({ MAX_QA_ALLOW_SYSTEMD_RECOVERY: "1" })).toEqual({
     available: true,
   });
 });
 
 it("writes honest blocked evidence before native execution is enabled", async () => {
-  const artifactBase = path.join(tempRoots.make("aurotrone-doctor-systemd-"), "artifacts");
+  const artifactBase = path.join(tempRoots.make("max-doctor-systemd-"), "artifacts");
 
   const evidence = await testing.runProducer({ artifactBase, repoRoot: process.cwd() }, {});
 
@@ -75,7 +75,7 @@ it("writes honest blocked evidence before native execution is enabled", async ()
   );
   expect(diskEvidence.entries[0]?.result).toMatchObject({
     failure: {
-      reason: expect.stringContaining("AUROTRONE_QA_ALLOW_SYSTEMD_RECOVERY=1"),
+      reason: expect.stringContaining("MAX_QA_ALLOW_SYSTEMD_RECOVERY=1"),
     },
     status: "blocked",
   });

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import type { CapturedSessionEntryReadSource } from "../../config/sessions/session-entry-read-source.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { AGENT_GIT_SANDBOX_BIN } from "../../infra/agent-git-shim.js";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { hasErrnoCode } from "../../infra/errno.js";
-import { getGatewayAgentGitBinDir } from "../../infra/aurotrone-cli-shim.js";
+import { getGatewayAgentGitBinDir } from "../../infra/max-cli-shim.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
   ensureBrowserControlAuth,
@@ -58,7 +58,7 @@ import { ensureSandboxWorkspaceLayout } from "./workspace-layout.js";
 const sandboxLog = createSubsystemLogger("agent/sandbox");
 
 export type ResolveSandboxContextParams = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   execOverrides?: ExecPolicyOverrides;
   requireCurrentConfig?: boolean;
@@ -74,7 +74,7 @@ export type ResolveSandboxContextParams = {
 type ResolvedSandboxSession = NonNullable<Awaited<ReturnType<typeof resolveSandboxSession>>>;
 
 function assertSandboxSessionSecretOwnerAvailable(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   resolved: ResolvedSandboxSession,
 ): void {
   if (resolved.cfg.backend !== "ssh") {
@@ -493,7 +493,7 @@ export async function ensureSandboxWorkspaceForSession(
 export async function prepareSandboxWorkspaceForSession(
   params: {
     skillsSnapshot?: SkillSnapshot;
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId?: string;
     sessionKey?: string;
     workspaceDir?: string;

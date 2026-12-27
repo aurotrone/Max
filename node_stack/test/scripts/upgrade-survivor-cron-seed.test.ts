@@ -15,11 +15,11 @@ it.each([
 ])(
   "bootstraps %s in %s mode at %s before publishing migration specimens",
   (scenario, mode, baselineVersion) => {
-    const root = tempDirs.make("aurotrone-survivor-bootstrap-");
+    const root = tempDirs.make("max-survivor-bootstrap-");
     const binDir = path.join(root, "bin");
     const accountHome = path.join(root, "account");
     const authoredPath = path.join(root, "authored.json");
-    const probePath = path.join(binDir, "aurotrone");
+    const probePath = path.join(binDir, "max");
     const runnerPath = path.join(root, "run.sh");
     const authoredConfig =
       '{"plugins":{"enabled":true,"allow":["discord","whatsapp"]},"gateway":{"mode":"local"}}\n';
@@ -29,7 +29,7 @@ it.each([
     writeFileSync(
       path.join(packageRoot, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version: baselineVersion,
         type: "module",
         exports: { "./plugin-sdk/cron-store-runtime": "./cron-store-runtime.mjs" },
@@ -41,7 +41,7 @@ it.each([
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-const databasePath = (storePath) => path.join(path.dirname(path.dirname(storePath)), "state", "aurotrone.sqlite");
+const databasePath = (storePath) => path.join(path.dirname(path.dirname(storePath)), "state", "max.sqlite");
 export async function saveCronStore(storePath, store) {
   const file = databasePath(storePath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -75,10 +75,10 @@ export async function loadCronStore(storePath) {
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const state = process.env.AUROTRONE_STATE_DIR;
+const state = process.env.MAX_STATE_DIR;
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const original = fs.readFileSync(process.env.FIXTURE_AUTHORED_PATH, "utf8");
-const config = fs.readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8");
+const config = fs.readFileSync(process.env.MAX_CONFIG_PATH, "utf8");
 const args = process.argv.slice(2);
 const boot = path.join(process.env.FIXTURE_ROOT, "booted");
 const live = path.join(process.env.FIXTURE_ROOT, "live");
@@ -87,13 +87,13 @@ const ready = path.join(process.env.FIXTURE_ROOT, "repaired-ready");
 const authenticated = path.join(process.env.FIXTURE_ROOT, "repaired-authenticated");
 if (args[0] === "fixture-systemctl") {
   assert.equal(args[1], "--user");
-  assert.equal(args.at(-1), "aurotrone-gateway.service");
+  assert.equal(args.at(-1), "max-gateway.service");
   if (args[2] === "is-active") process.exit(fs.existsSync(live) ? 0 : 3);
   if (args[2] === "stop") {
     assert.equal(fs.existsSync(boot), true);
     // Like systemd, stopping an inactive unit succeeds.
     fs.rmSync(live, { force: true });
-    fs.rmSync(process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, { force: true });
+    fs.rmSync(process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, { force: true });
   } else {
     assert.equal(args[2], "start");
     assert.equal(fs.existsSync(live), false);
@@ -101,7 +101,7 @@ if (args[0] === "fixture-systemctl") {
     assert.equal(fs.existsSync(path.join(process.env.FIXTURE_ROOT, "survival")), true,
       "start must follow migration survival assertions");
     fs.writeFileSync(live, "candidate");
-    fs.writeFileSync(process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "1");
+    fs.writeFileSync(process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "1");
   }
   process.exit(0);
 }
@@ -126,7 +126,7 @@ if (args[0] === "config") {
   let result;
   if (args[2] === "chat.send") {
     assert.equal(params.sessionKey, "agent:main:main");
-    const marker = params.message.match(/AUROTRONE_E2E_SURVIVOR_[A-F0-9]+/)[0];
+    const marker = params.message.match(/MAX_E2E_SURVIVOR_[A-F0-9]+/)[0];
     fs.writeFileSync(markerFile, marker);
     result = { status: "started", runId: "fixture-serving-run" };
   } else if (args[2] === "agent.wait") {
@@ -152,8 +152,8 @@ if (args[0] === "config") {
   process.stdout.write(JSON.stringify({ rpc: { ok: true }, status: "running" }));
 } else if (args[0] === "gateway") {
   assert.deepEqual(args, ["gateway", "install", "--force", "--json"]);
-  assert.equal(process.env.AUROTRONE_GATEWAY_TOKEN, undefined);
-  assert.equal(process.env.AUROTRONE_GATEWAY_PASSWORD, undefined);
+  assert.equal(process.env.MAX_GATEWAY_TOKEN, undefined);
+  assert.equal(process.env.MAX_GATEWAY_PASSWORD, undefined);
   assert.deepEqual(JSON.parse(config), {
     plugins: { enabled: false },
     gateway: { port: 18789, mode: "local", bind: "loopback", controlUi: { enabled: false },
@@ -170,10 +170,10 @@ if (args[0] === "config") {
     "legacy cron specimens must not exist during baseline bootstrap");
   const unitDir = path.join(process.env.HOME, ".config", "systemd", "user");
   fs.mkdirSync(unitDir, { recursive: true });
-  fs.writeFileSync(path.join(unitDir, "aurotrone-gateway.service"), "fixture unit");
+  fs.writeFileSync(path.join(unitDir, "max-gateway.service"), "fixture unit");
   fs.writeFileSync(boot, "ready");
   fs.writeFileSync(live, "baseline");
-  fs.writeFileSync(process.env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "1");
+  fs.writeFileSync(process.env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE, "1");
 } else {
   assert.equal(args[0], "fixture-update");
   if (args[1] === "1") {
@@ -185,24 +185,24 @@ if (args[0] === "config") {
   }
   assert.equal(fs.existsSync(live), false, "legacy migration specimens require an offline baseline");
   assert.equal(config, original, "the updater must receive the authored config bytes");
-  assert.equal(fs.existsSync(boot), process.env.AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth");
+  assert.equal(fs.existsSync(boot), process.env.MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE === "auto-auth");
   const sessions = read(path.join(state, "agents", "main", "sessions", "sessions.json"));
   assert.deepEqual(Object.values(sessions).map((entry) => entry.sessionId),
     ["upgrade-main-session", "upgrade-direct-session", "upgrade-group-session", "upgrade-policy-child"]);
   for (const entry of Object.values(sessions)) assert.equal(read(entry.sessionFile).id, entry.sessionId);
   assert.equal(read(path.join(state, "agents", "main", "sessions", "legacy-session.json")).id, "legacy-session");
-  assert.equal(fs.existsSync(path.join(process.env.AUROTRONE_TEST_WORKSPACE_DIR, "IDENTITY.md")), true);
+  assert.equal(fs.existsSync(path.join(process.env.MAX_TEST_WORKSPACE_DIR, "IDENTITY.md")), true);
   for (const plugin of ["discord", "telegram", "whatsapp"]) {
-    assert.equal(read(path.join(state, "plugin-runtime-deps", plugin, ".aurotrone-runtime-deps-stamp.json")).stale, true);
+    assert.equal(read(path.join(state, "plugin-runtime-deps", plugin, ".max-runtime-deps-stamp.json")).stale, true);
   }
-  if (process.env.AUROTRONE_UPGRADE_SURVIVOR_SCENARIO === "cron-scheduled-authority") {
+  if (process.env.MAX_UPGRADE_SURVIVOR_SCENARIO === "cron-scheduled-authority") {
     const { DatabaseSync } = require("node:sqlite");
-    const db = new DatabaseSync(path.join(state, "state", "aurotrone.sqlite"), { readOnly: true });
+    const db = new DatabaseSync(path.join(state, "state", "max.sqlite"), { readOnly: true });
     let jobs;
     try { jobs = db.prepare("SELECT job_json FROM cron_jobs ORDER BY rowid").all().map(row => JSON.parse(row.job_json)); }
     finally { db.close(); }
     assert.deepEqual(jobs.map((job) => job.id), ["cron-pre-cap", "cron-ownerless-cap", "cron-owner-session", "cron-encoded-account", "cron-agent-mismatch", "cron-paused-one-shot"]);
-    assert.equal(process.env.AUROTRONE_SKIP_CRON, "1");
+    assert.equal(process.env.MAX_SKIP_CRON, "1");
     for (const job of jobs.slice(0, 5)) {
       assert.equal(job.enabled, true);
       assert.equal(job.state.nextRunAtMs, job.schedule.anchorMs + 86_400_000);
@@ -212,7 +212,7 @@ if (args[0] === "config") {
     assert.deepEqual(jobs[5].schedule, { kind: "at", at: "2026-07-02T10:00:00.000Z" });
     assert.equal(jobs.every((job) => job.scheduledToolPolicy === undefined), true);
     assert.equal(fs.existsSync(path.join(state, "cron", "jobs.json")), false);
-    if (process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.6.34") {
+    if (process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION === "2026.6.34") {
       assert.equal(jobs.every(job => job.owner === undefined), true);
     } else {
       assert.equal(jobs[3].owner.sessionKey, "agent:main:discord:personal:direct:user-1");
@@ -244,8 +244,8 @@ install_baseline() {
   cp -R "$FIXTURE_ROOT/fixture-package/." "$BASELINE_PACKAGE_ROOT/"
 }
 apply_baseline_config_recipe() {
-  mkdir -p "$AUROTRONE_STATE_DIR"
-  cp "$FIXTURE_AUTHORED_PATH" "$AUROTRONE_CONFIG_PATH"
+  mkdir -p "$MAX_STATE_DIR"
+  cp "$FIXTURE_AUTHORED_PATH" "$MAX_CONFIG_PATH"
   printf '{"acceptedIntents":[]}\\n' > "$CONFIG_COVERAGE_JSON"
 }
 resolve_candidate_version() { candidate_version=2026.8.2; }
@@ -258,8 +258,8 @@ prepare_restart_fixture() {
   restart_fixture_version=2100.1.0
 }
 install_update_restart_systemctl_shim() { :; }
-aurotrone_e2e_wait_gateway_ready() { node "$FIXTURE_PROBE" fixture-ready "\${5:-strict}"; }
-aurotrone_e2e_probe_tcp() { [ -f "$FIXTURE_ROOT/live" ]; }
+max_e2e_wait_gateway_ready() { node "$FIXTURE_PROBE" fixture-ready "\${5:-strict}"; }
+max_e2e_probe_tcp() { [ -f "$FIXTURE_ROOT/live" ]; }
 update_candidate() { node "$FIXTURE_PROBE" fixture-update "\${1:-0}" "\${2:-}" "\${3:-}"; }
 assert_managed_membership_warning() { [ -f "$FIXTURE_ROOT/restarted" ]; }
 assert_survival() { printf 'passed' > "$FIXTURE_ROOT/survival"; }
@@ -271,7 +271,7 @@ repair_fixture_plugin_consent
     const stateFunction = execFileSync(process.execPath, [
       "--import",
       "tsx",
-      "scripts/lib/aurotrone-test-state.mts",
+      "scripts/lib/max-test-state.mts",
       "shell-function",
     ]);
     const result = spawnSync("bash", [runnerPath], {
@@ -279,17 +279,17 @@ repair_fixture_plugin_consent
       env: {
         ...process.env,
         PATH: `${binDir}:${process.env.PATH ?? ""}`,
-        AUROTRONE_TEST_STATE_FUNCTION_B64: stateFunction.toString("base64"),
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${baselineVersion}`,
-        AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
-        AUROTRONE_SKIP_CRON: "0",
-        AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
-        AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
-        AUROTRONE_UPGRADE_SURVIVOR_STATE_HOME_ROOT: accountHome,
-        AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
-        AUROTRONE_GATEWAY_TOKEN: "fixture-override-must-be-cleared",
-        AUROTRONE_GATEWAY_PASSWORD: "fixture-override-must-be-cleared",
+        MAX_TEST_STATE_FUNCTION_B64: stateFunction.toString("base64"),
+        MAX_UPGRADE_SURVIVOR_BASELINE: `max@${baselineVersion}`,
+        MAX_UPGRADE_SURVIVOR_SCENARIO: scenario,
+        MAX_SKIP_CRON: "0",
+        MAX_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
+        MAX_UPGRADE_SURVIVOR_RUNTIME_ROOT: path.join(root, "runtime"),
+        MAX_UPGRADE_SURVIVOR_STATE_HOME_ROOT: accountHome,
+        MAX_UPGRADE_SURVIVOR_SUMMARY_JSON: path.join(root, "artifacts", "summary.json"),
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
+        MAX_GATEWAY_TOKEN: "fixture-override-must-be-cleared",
+        MAX_GATEWAY_PASSWORD: "fixture-override-must-be-cleared",
         FIXTURE_ROOT: root,
         FIXTURE_ACCOUNT_HOME: accountHome,
         FIXTURE_AUTHORED_PATH: authoredPath,
@@ -303,7 +303,7 @@ repair_fixture_plugin_consent
         result.stderr +
         (existsSync(installError) ? readFileSync(installError, "utf8") : ""),
     ).toBe(0);
-    expect(readFileSync(path.join(accountHome, ".aurotrone", "aurotrone.json"), "utf8")).toBe(
+    expect(readFileSync(path.join(accountHome, ".max", "max.json"), "utf8")).toBe(
       authoredConfig,
     );
     expect(readFileSync(path.join(root, "updated"), "utf8")).toBe("complete");

@@ -2,7 +2,7 @@ import { isMainThread } from "node:worker_threads";
 import {
   hasSessionUsageTables,
   type UsageTablesDatabase,
-} from "../state/aurotrone-agent-session-usage-schema.js";
+} from "../state/max-agent-session-usage-schema.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
   executeSqliteQuerySync,

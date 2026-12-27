@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as activation from "../plugins/activation-context.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
@@ -19,7 +19,7 @@ import { completionModelDefinition } from "./simple-completion.test-support.js";
 it.each(["published", "frozen"] as const)(
   "prepares fallback activation once per %s config and metadata generation",
   async (mode) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: {
@@ -64,7 +64,7 @@ it.each(["published", "frozen"] as const)(
     const second = rebasePluginMetadataSnapshotManifestRegistry(first, first.manifestRegistry);
     const run = async (
       metadata: typeof first,
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       pluginId: string,
       enabled: boolean,
     ) => {

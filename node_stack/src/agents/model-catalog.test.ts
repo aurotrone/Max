@@ -1,11 +1,11 @@
-import { normalizeModelCatalogProviderRows } from "@aurotrone/model-catalog-core/model-catalog-normalize";
+import { normalizeModelCatalogProviderRows } from "@max/model-catalog-core/model-catalog-normalize";
 import type {
   ModelCatalog,
   ModelCatalogModel,
-} from "@aurotrone/model-catalog-core/model-catalog-types";
+} from "@max/model-catalog-core/model-catalog-types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
 import { resolveRemoteCatalogUrl } from "../model-catalog/remote-config.js";
@@ -66,7 +66,7 @@ const mocks = vi.hoisted(() => ({
 // mock-isolation: catalog tests supply provider metadata without loading provider runtimes.
 vi.mock("../plugins/provider-runtime.runtime.js", () => mocks);
 vi.mock("../model-catalog/index.js", { spy: true });
-vi.mock("@aurotrone/model-catalog-core/model-catalog-normalize", { spy: true });
+vi.mock("@max/model-catalog-core/model-catalog-normalize", { spy: true });
 
 const metadataSnapshot = createPluginMetadataSnapshotFixture();
 
@@ -90,7 +90,7 @@ function providerManifestSnapshot(
   });
 }
 
-function providerConfig(provider: string, entry: ModelProviderConfig): AurotroneConfig {
+function providerConfig(provider: string, entry: ModelProviderConfig): MaxConfig {
   return { plugins: { enabled: false }, models: { providers: { [provider]: entry } } };
 }
 
@@ -184,7 +184,7 @@ async function discoverSyntheticModels(data: { id: string; modalities?: unknown 
 }
 
 async function listedSyntheticIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   snapshot: ModelCatalogSnapshot,
   view: "default" | "all",
   defaultModel?: string,
@@ -209,7 +209,7 @@ async function listedSyntheticIds(
 }
 
 function resolveSyntheticModel(
-  config: AurotroneConfig,
+  config: MaxConfig,
   modelCatalog: ModelCatalogSnapshot,
   agentDir: string,
   id: string,
@@ -237,7 +237,7 @@ it("publishes a listed row without capability metadata as unknown, not excluded"
 });
 
 it("keeps an unlikely-chat bare row out of the default view but runs a typed ref", async () => {
-  const config: AurotroneConfig = { plugins: { enabled: false } };
+  const config: MaxConfig = { plugins: { enabled: false } };
   const discovered = await discoverSyntheticModels([{ id: "voice-tts-2" }, { id: "chat-v2" }]);
   const snapshot = await build({
     config,
@@ -259,7 +259,7 @@ it("keeps an unlikely-chat bare row out of the default view but runs a typed ref
 it.each([{ input: ["text"], output: ["audio"] }])(
   "keeps an excluded pin with metadata %j and rejects it before execution",
   async (modalities) => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       agents: {
         defaults: {
@@ -298,7 +298,7 @@ it("keeps replace publication closed to a warm refreshable inventory", async () 
   mocks.augmentModelCatalogWithProviderPlugins.mockResolvedValue([
     row("manifest-provider", "augmented-only", { name: "Augmented" }),
   ]);
-  const config: AurotroneConfig = { models: { catalogRefresh: { enabled: false } } };
+  const config: MaxConfig = { models: { catalogRefresh: { enabled: false } } };
   const manifest = providerManifestSnapshot("manifest-provider", "refreshable", ["manifest-only"]);
   expect(loadManifestModelCatalog({ config, metadataSnapshot: manifest })).toHaveLength(1);
   config.models = { ...config.models, mode: "replace", providers: {} };
@@ -876,7 +876,7 @@ describe("configured catalog metadata", () => {
 describe("catalog declaration planning", () => {
   const plan = vi.mocked(planEffectiveModelCatalogRows);
   const normalize = vi.mocked(normalizeModelCatalogProviderRows);
-  let config: AurotroneConfig;
+  let config: MaxConfig;
   function catalog(discovery: "static" | "runtime", ...modelIds: string[]) {
     const planningMetadata = pluginMetadata.finalizePluginMetadataSnapshot(
       providerManifestSnapshot("catalog-fixture", discovery, modelIds),

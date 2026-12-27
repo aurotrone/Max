@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { DB as MaxStateKyselyDatabase } from "../state/max-state-db.generated.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -13,7 +13,7 @@ import {
 import type { EngineConnection } from "./sql-connection.js";
 
 type MigrationReceiptDatabase = Pick<
-  AurotroneStateKyselyDatabase,
+  MaxStateKyselyDatabase,
   "migration_runs" | "migration_sources"
 >;
 
@@ -86,7 +86,7 @@ export function readLegacyMigrationReceipt(
   sourceKey: string,
   env: NodeJS.ProcessEnv,
 ): LegacyMigrationReceipt | null {
-  return readLegacyMigrationReceiptFromDatabase(openAurotroneStateDatabase({ env }).db, sourceKey);
+  return readLegacyMigrationReceiptFromDatabase(openMaxStateDatabase({ env }).db, sourceKey);
 }
 
 export function recordLegacyMigrationRun(
@@ -190,7 +190,7 @@ export function markLegacyMigrationSourceRemoved(
   assertCurrent?: () => void,
 ): void {
   assertCurrent?.();
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       assertCurrent?.();
       markLegacyMigrationSourceRemovedInDatabase(db, sourceKey);

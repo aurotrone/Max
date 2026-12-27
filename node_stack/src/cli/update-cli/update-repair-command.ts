@@ -56,8 +56,8 @@ import type { UpdateRecoveryFence } from "../../infra/update-run-recovery-types.
 import { DEFAULT_UPDATE_STEP_TIMEOUT_MS } from "../../infra/update-run-timeouts.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../../state/max-state-ownership-preflight.js";
 import { formatCliCommand } from "../command-format.js";
 import { getGatewayChannelWarnings } from "../daemon-cli/restart-health-diagnostics.js";
 import {
@@ -101,8 +101,8 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
   const env = resolveServiceRefreshEnv(process.env, tryProcessCwd());
   const options = { env, busyTimeoutMs: timeoutMs ?? DEFAULT_UPDATE_STEP_TIMEOUT_MS };
   assertConfigWriteAllowedInCurrentMode({ env });
-  await assertAurotroneStateWriteAllowedAtPath({
-    databasePath: resolveAurotroneStateSqlitePath(env),
+  await assertMaxStateWriteAllowedAtPath({
+    databasePath: resolveMaxStateSqlitePath(env),
     env,
     recoverOrphanedSidecars: false,
   });
@@ -143,7 +143,7 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
         .enter(resolveUpdateInstallRoot(discoveredRoot))
         .catch((error: unknown) => {
           throw new Error(
-            `Repair could not acquire exclusive update ownership. Wait for the update or stop it through its owning host or supervisor, then retry aurotrone update repair. ${String(error)}`,
+            `Repair could not acquire exclusive update ownership. Wait for the update or stop it through its owning host or supervisor, then retry max update repair. ${String(error)}`,
             { cause: error },
           );
         });
@@ -195,7 +195,7 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
   using handoff =
     hasCliProcessScope() &&
     !inheritedRunId &&
-    !env.AUROTRONE_UPDATE_RUN_HANDOFF &&
+    !env.MAX_UPDATE_RUN_HANDOFF &&
     !env[POST_CORE_UPDATE_ENV] &&
     validChannel
       ? await prepareHandoffRepair()
@@ -293,7 +293,7 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
           reportRepairResult(
             opts,
             [lastRun.runId],
-            `Aurotrone ${currentVersion} satisfies the package target ${targetVersion}. Acknowledged the package-owner refusal; no maintenance or service restart was needed.`,
+            `Max ${currentVersion} satisfies the package target ${targetVersion}. Acknowledged the package-owner refusal; no maintenance or service restart was needed.`,
             retained,
           );
           return;
@@ -397,7 +397,7 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
     currentHistory.incomplete
   ) {
     throw new Error(
-      `Update history changed during inspection and now needs post-core maintenance. Retry ${formatCliCommand("aurotrone update repair", env)}; if the managed Gateway cannot stop, run ${formatCliCommand("aurotrone gateway stop --force", env)} first.`,
+      `Update history changed during inspection and now needs post-core maintenance. Retry ${formatCliCommand("max update repair", env)}; if the managed Gateway cannot stop, run ${formatCliCommand("max gateway stop --force", env)} first.`,
     );
   }
   const reconciled = activeRuns.length
@@ -426,7 +426,7 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
     acknowledged,
     message +
       (warnings.length
-        ? ` Channel health warnings: ${warnings.join(", ")}. Run aurotrone channels status --probe.`
+        ? ` Channel health warnings: ${warnings.join(", ")}. Run max channels status --probe.`
         : ""),
     retained,
   );

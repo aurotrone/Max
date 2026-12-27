@@ -6,7 +6,7 @@ import {
   readChannelPairingStateSnapshot as readPairing,
   writeChannelPairingStateSnapshot,
 } from "../pairing/pairing-store-sqlite.test-helpers.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
   detectLegacyChannelPairingState,
@@ -44,13 +44,13 @@ function runWithLaterRepair(run: () => ReturnType<typeof migrateLegacyChannelPai
 }
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
 async function fixture(files: Record<string, unknown>, options: DetectionOptions = {}) {
-  const stateDir = await tempDirs.make("aurotrone-pairing-migration-");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  const stateDir = await tempDirs.make("max-pairing-migration-");
+  const env = { ...process.env, MAX_STATE_DIR: stateDir };
   const sourceDir = resolveOAuthDir(env, stateDir);
   fs.mkdirSync(sourceDir, { recursive: true });
   for (const [name, value] of Object.entries(files)) {

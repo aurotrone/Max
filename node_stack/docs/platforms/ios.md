@@ -13,7 +13,7 @@ read_when:
 title: "iOS app"
 ---
 
-Availability: The official iPhone app is available on the [App Store](https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132). Local development builds can also run from source.
+Availability: The official iPhone app is available on the [App Store](https://apps.apple.com/app/max-ai-that-does-things/id6780396132). Local development builds can also run from source.
 
 The app requires iOS 26.2 or iPadOS 26.2 or later.
 
@@ -28,7 +28,7 @@ The app requires iOS 26.2 or iPadOS 26.2 or later.
 - Gateway running on another device (macOS, Linux, or Windows via WSL2).
 - Network path:
   - Same LAN via Bonjour, **or**
-  - Tailnet via unicast DNS-SD (example domain: `aurotrone.internal.`), **or**
+  - Tailnet via unicast DNS-SD (example domain: `max.internal.`), **or**
   - Manual host/port (fallback).
 
 ## Quick start (pair + connect)
@@ -50,36 +50,36 @@ An address QR contains no credential, so never put tokens or authenticated links
 1. Start an authenticated Gateway with a route your phone can reach. Tailscale Serve is the recommended remote path:
 
 ```bash
-aurotrone gateway --port 18789 --tailscale serve
+max gateway --port 18789 --tailscale serve
 ```
 
-For a trusted same-LAN setup, use an authenticated `gateway.bind: "lan"` instead. The default loopback bind is not reachable from a phone. If the Gateway is not configured yet, run `aurotrone onboard` first so setup-code creation has a token or password auth path.
+For a trusted same-LAN setup, use an authenticated `gateway.bind: "lan"` instead. The default loopback bind is not reachable from a phone. If the Gateway is not configured yet, run `max onboard` first so setup-code creation has a token or password auth path.
 
 2. Open the [Control UI](/web/control-ui), select **Nodes**, and click **Connect a device** on the **Devices** page. Full access is selected by default; choose Limited access only to omit administrative Gateway controls. Click **Create setup code**.
 
-3. In the iOS app, open **Settings** -> **Gateway**, scan the QR code (or paste the setup code), and connect. Use a mobile setup code from Control UI or [`aurotrone qr`](/cli/qr), not a join URL from [`aurotrone devices join-code`](/cli/devices#aurotrone-devices-join-code).
+3. In the iOS app, open **Settings** -> **Gateway**, scan the QR code (or paste the setup code), and connect. Use a mobile setup code from Control UI or [`max qr`](/cli/qr), not a join URL from [`max devices join-code`](/cli/devices#max-devices-join-code).
 
 4. The official app connects automatically. If **Pending approval** shows a request, review its role and scopes before approving it.
    - If **Settings → Gateway** says your role limits access, ask an administrator to change your [role](/gateway/operator-scopes), then reconnect. Pairing again cannot change your role.
    - If the device has limited access, choose **Upgrade access** and pair again with a full-access code. Plaintext LAN `ws://` setup limits device access, so configure `wss://` or Tailscale Serve first.
-   - Full-access connections also set up the **Aurotrone Share** extension. Limited connections need separate Share approval. To restore revoked Share access, set up the app again with a full-access code, then run `aurotrone devices approve`.
+   - Full-access connections also set up the **Max Share** extension. Limited connections need separate Share approval. To restore revoked Share access, set up the app again with a full-access code, then run `max devices approve`.
 
 The Control UI button requires an already paired session with `operator.admin`. As a terminal fallback, pick a discovered Gateway in the app (or enable Manual Host and enter host/port), then approve the request on the Gateway host:
 
 ```bash
-aurotrone devices list
-aurotrone devices approve <requestId>
+max devices list
+max devices approve <requestId>
 ```
 
-If the app retries pairing with changed auth details (role, scopes, or public key), a new `requestId` replaces the pending one. Run `aurotrone devices list` again before approval.
+If the app retries pairing with changed auth details (role, scopes, or public key), a new `requestId` replaces the pending one. Run `max devices list` again before approval.
 
 Optional: to auto-approve first-time node pairing from a trusted subnet, set `gateway.nodes.pairing.autoApproveCidrs` (off by default). See [trusted-CIDR node auto-approve](/channels/pairing#optional-trusted-cidr-node-auto-approve).
 
 5. Verify connection:
 
 ```bash
-aurotrone nodes status
-aurotrone gateway call node.list --params "{}"
+max nodes status
+max gateway call node.list --params "{}"
 ```
 
 ## Multiple Gateways
@@ -94,17 +94,17 @@ aurotrone gateway call node.list --params "{}"
 
 ### Bonjour (LAN)
 
-The app browses `_aurotrone-gw._tcp` on `local.` and, when configured, the wide-area DNS-SD discovery domain.
+The app browses `_max-gw._tcp` on `local.` and, when configured, the wide-area DNS-SD discovery domain.
 
 ### Tailnet (cross-network)
 
-If mDNS is blocked, use a unicast DNS-SD zone (example: `aurotrone.internal.`) and Tailscale split DNS. See [Bonjour](/gateway/bonjour) for the CoreDNS example.
+If mDNS is blocked, use a unicast DNS-SD zone (example: `max.internal.`) and Tailscale split DNS. See [Bonjour](/gateway/bonjour) for the CoreDNS example.
 
 ### Manual host/port
 
 Open **Settings → Gateway**, enable **Use Manual Gateway**, and enter the Gateway host and port (default `18789`).
 
-- A Tailscale Serve name (ending in `.ts.net`) with no port uses `443` with TLS. A loopback-only Gateway behind Serve refuses connections on its own port. If a tailnet address is refused, use the `.ts.net` name without a port or scan a new code from `aurotrone qr`.
+- A Tailscale Serve name (ending in `.ts.net`) with no port uses `443` with TLS. A loopback-only Gateway behind Serve refuses connections on its own port. If a tailnet address is refused, use the `.ts.net` name without a port or scan a new code from `max qr`.
 - IPv6 host fields accept `fd00::1` or `[fd00::1]`. Full Gateway URLs need brackets, for example `wss://[fd00::1]:18789`.
 
 ## Proxies and Cloudflare Access
@@ -215,19 +215,19 @@ A paired node can attach PDF, plain text, Markdown, HTML, CSV, or JSON files to 
 
 ### Start live voice with Siri or Shortcuts
 
-After you [pair and connect](/platforms/ios#quick-start-pair-+-connect), choose **Start Live Voice** in **Shortcuts → Apps → Aurotrone**, or ask Siri: **"Start live voice with Aurotrone"**. It opens the current chat and starts Talk with your [Talk mode configuration](/nodes/talk). Allow microphone access, unlock if asked, and keep Aurotrone in the foreground while Talk starts. You can also assign it to **Settings → Action Button → Shortcut** or **Add to Home Screen**.
+After you [pair and connect](/platforms/ios#quick-start-pair-+-connect), choose **Start Live Voice** in **Shortcuts → Apps → Max**, or ask Siri: **"Start live voice with Max"**. It opens the current chat and starts Talk with your [Talk mode configuration](/nodes/talk). Allow microphone access, unlock if asked, and keep Max in the foreground while Talk starts. You can also assign it to **Settings → Action Button → Shortcut** or **Add to Home Screen**.
 
 ## Apple Watch voice and chat
 
 - **Talk to Auro** relays dictated text through the paired iPhone and reads replies aloud, one turn at a time.
 - **Talk on Watch** starts a realtime audio call from the Watch without the iPhone.
 
-Pair the Watch with the iPhone in Apple's Watch app, install Aurotrone from **Watch app -> My Watch -> Available Apps**, then open Aurotrone once on both devices.
+Pair the Watch with the iPhone in Apple's Watch app, install Max from **Watch app -> My Watch -> Available Apps**, then open Max once on both devices.
 
 ### Talk to Auro with the iPhone
 
 1. Connect the iPhone to your Gateway and select the chat you want to use.
-2. On the Watch, open **Talk to Auro**, then tap the voice button beside **Message Aurotrone**.
+2. On the Watch, open **Talk to Auro**, then tap the voice button beside **Message Max**.
 3. Dictate and submit. Keep Chat open on the Watch to hear the reply.
 
 The iPhone must stay available to relay messages, and both apps must be up to date. A **queued** label does not mean the Gateway processed the message. The spoken-reply wait expires after 90 seconds with **Spoken reply timed out. Check Chat on iPhone.**; the Gateway run continues. Messages expire 48 hours after submission.
@@ -240,15 +240,15 @@ Standalone voice needs Gateway-controlled WebRTC Talk, an iPhone connection with
 
 1. Configure realtime [Talk mode](/nodes/talk) with `webrtc` transport and a provider/authentication combination that supports `gateway-control-v1` and returns an ICE-lite answer with UDP candidates.
 2. On iPhone, open **Settings → Accessories → Apple Watch → Connect Apple Watch**.
-3. Open Aurotrone on the Watch before the setup code expires. Open **Talk on Watch** and wait for **Ready to talk**.
-4. Tap **Start**, allow microphone access, and keep Aurotrone on screen until it shows **Connected**.
+3. Open Max on the Watch before the setup code expires. Open **Talk on Watch** and wait for **Ready to talk**.
+4. Tap **Start**, allow microphone access, and keep Max on screen until it shows **Connected**.
 5. Use **Mute** or **Unmute** as needed, and tap **End** to finish.
 
 The Watch gets its own node credential and an operator credential with exactly `operator.read` and `operator.talk`. Audio is WebRTC with Opus over UDP between the Watch and provider; UDP must be reachable, with no TURN relay or TCP fallback. OpenAI calls have a 30-minute session limit, after which the Watch shows **Call unavailable**; tap **Try Again** to start a new call.
 
 ## Optional direct Apple Watch node
 
-Direct mode gives the Watch its own node identity and Gateway connection, so node commands work over Watch Wi-Fi or cellular while Aurotrone is active, even without the iPhone.
+Direct mode gives the Watch its own node identity and Gateway connection, so node commands work over Watch Wi-Fi or cellular while Max is active, even without the iPhone.
 
 Requirements:
 
@@ -260,8 +260,8 @@ Setup:
 
 1. On iPhone, open **Settings → Accessories → Apple Watch**.
 2. Tap **Connect Apple Watch**.
-3. Open Aurotrone on the Watch before the setup code expires.
-4. Verify the separate Apple Watch row with `aurotrone nodes status`.
+3. Open Max on the Watch before the setup code expires.
+4. Verify the separate Apple Watch row with `max nodes status`.
 
 The setup code holds a short-lived bootstrap credential; treat it like a password. Companion chat, approvals, and `watch.*` notifications stay on the iPhone relay. A `watch.notify` receipt reports Watch delivery or queuing, not completion of the best-effort iPhone notification mirror; cancellation cannot recall work already handed to WatchConnectivity.
 
@@ -284,17 +284,17 @@ In **Settings → Notifications**, turn on **Allow Notifications**, then **Agent
 
 ## Relay-backed push for official builds
 
-Official iOS builds send push through an external relay, so the Gateway never receives the raw APNs token and needs no relay token or APNs key. App Store builds use the hosted relay at `https://ios-push-relay.aurotrone.ai`, which is hardcoded.
+Official iOS builds send push through an external relay, so the Gateway never receives the raw APNs token and needs no relay token or APNs key. App Store builds use the hosted relay at `https://ios-push-relay.max.ai`, which is hardcoded.
 
 1. Install the official iOS app and pair it to the Gateway.
 2. The app publishes `push.apns.register` once it has an APNs token, the operator session is connected, and relay registration succeeds.
 3. `push.test`, reconnect wakes, and wake nudges then use the stored relay registration. Connecting to a different Gateway registers again.
 
-Custom relays need a separate iOS build whose relay URL matches the Gateway's `gateway.push.apns.relay.baseUrl` (env override: `AUROTRONE_APNS_RELAY_BASE_URL`). See [relay-backed push setup](/gateway/configuration/common-tasks). The `AUROTRONE_PUSH_RELAY_BASE_URL` build-time env var affects only local and sandbox iOS builds.
+Custom relays need a separate iOS build whose relay URL matches the Gateway's `gateway.push.apns.relay.baseUrl` (env override: `MAX_APNS_RELAY_BASE_URL`). See [relay-backed push setup](/gateway/configuration/common-tasks). The `MAX_PUSH_RELAY_BASE_URL` build-time env var affects only local and sandbox iOS builds.
 
 ## Authentication and trust flow
 
-The relay ensures that only genuine Aurotrone iOS builds from Apple can use it, and that a Gateway can push only to devices paired with it.
+The relay ensures that only genuine Max iOS builds from Apple can use it, and that a Gateway can push only to devices paired with it.
 
 1. `iOS app -> gateway`: the app pairs normally and calls `gateway.identity.get`.
 2. `iOS app -> relay`: the app registers with App Attest proof and a StoreKit app transaction JWS. Local Xcode builds cannot pass this check.
@@ -305,19 +305,19 @@ The relay ensures that only genuine Aurotrone iOS builds from Apple can use it, 
 Local and manual builds use direct APNs, so the Gateway host needs APNs credentials:
 
 ```bash
-export AUROTRONE_APNS_TEAM_ID="TEAMID"
-export AUROTRONE_APNS_KEY_ID="KEYID"
-export AUROTRONE_APNS_PRIVATE_KEY_P8="$(cat /path/to/AuthKey_KEYID.p8)"
+export MAX_APNS_TEAM_ID="TEAMID"
+export MAX_APNS_KEY_ID="KEYID"
+export MAX_APNS_PRIVATE_KEY_P8="$(cat /path/to/AuthKey_KEYID.p8)"
 ```
 
 `apps/ios/fastlane/.env` only holds App Store Connect auth (`APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`). To store the key on the Gateway host:
 
 ```bash
-mkdir -p ~/.aurotrone/credentials/apns
-chmod 700 ~/.aurotrone/credentials/apns
-mv /path/to/AuthKey_KEYID.p8 ~/.aurotrone/credentials/apns/AuthKey_KEYID.p8
-chmod 600 ~/.aurotrone/credentials/apns/AuthKey_KEYID.p8
-export AUROTRONE_APNS_PRIVATE_KEY_PATH="$HOME/.aurotrone/credentials/apns/AuthKey_KEYID.p8"
+mkdir -p ~/.max/credentials/apns
+chmod 700 ~/.max/credentials/apns
+mv /path/to/AuthKey_KEYID.p8 ~/.max/credentials/apns/AuthKey_KEYID.p8
+chmod 600 ~/.max/credentials/apns/AuthKey_KEYID.p8
+export MAX_APNS_PRIVATE_KEY_PATH="$HOME/.max/credentials/apns/AuthKey_KEYID.p8"
 ```
 
 Do not commit the `.p8` file or place it under the repo checkout.
@@ -329,7 +329,7 @@ When iOS wakes the app for a silent push, background refresh, or significant-loc
 - Queued chat messages get up to 8 seconds to send during a push or refresh wake.
 - A connected node skips the beacon if the last one is less than 10 minutes old. Significant-location wakes run only while disconnected, at most once every 3 minutes.
 - The app counts a beacon as recorded only when the response includes `handled: true`.
-- Turning off Background App Refresh for Aurotrone stops refresh wakes, not push or location wakes.
+- Turning off Background App Refresh for Max stops refresh wakes, not push or location wakes.
 
 ## Computer Use relationship
 
@@ -338,10 +338,10 @@ The iOS app is a mobile node, not a Codex Computer Use backend. Agents use it th
 ## Common errors
 
 - `NODE_BACKGROUND_UNAVAILABLE`: bring the iOS app to the foreground (camera/screen commands require it).
-- Pairing prompt never appears: run `aurotrone devices list` and approve manually.
-- `Gateway setup incomplete`: the Gateway did not provide both node and operator credentials. Generate a new setup code from **Devices -> Connect a device** in the Control UI or `aurotrone qr`, then scan it in **Settings -> Gateway**. Automatic reconnect stays paused until you retry setup.
+- Pairing prompt never appears: run `max devices list` and approve manually.
+- `Gateway setup incomplete`: the Gateway did not provide both node and operator credentials. Generate a new setup code from **Devices -> Connect a device** in the Control UI or `max qr`, then scan it in **Settings -> Gateway**. Automatic reconnect stays paused until you retry setup.
 - If setup cannot safely replace the Gateway's offline data, it stops before applying new credentials. Resolve the device-storage problem, then retry.
-- Watch shows no iPhone state: confirm the iPhone reports `watchPaired: true` and `watchAppInstalled: true` in `watch.status`. Pair the Watch in Apple's Watch app or install the companion from **My Watch -> Available Apps**, then open Aurotrone on the Watch once.
+- Watch shows no iPhone state: confirm the iPhone reports `watchPaired: true` and `watchAppInstalled: true` in `watch.status`. Pair the Watch in Apple's Watch app or install the companion from **My Watch -> Available Apps**, then open Max on the Watch once.
 - Reconnect fails after reinstall: the Keychain pairing token was cleared; re-pair the node.
 
 ## Related docs

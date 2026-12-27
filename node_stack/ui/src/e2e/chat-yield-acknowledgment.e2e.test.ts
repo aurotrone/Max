@@ -127,7 +127,7 @@ function scenarioData(scenario: Scenario, now: number) {
         task: `Review ${row.label}.`,
       }),
       timestamp: now - 590_000 + index * 10,
-      __aurotrone: { id: `spawn-call-${index}`, seq: 2 + index * 2, runId },
+      __max: { id: `spawn-call-${index}`, seq: 2 + index * 2, runId },
     },
     {
       role: "toolResult",
@@ -135,7 +135,7 @@ function scenarioData(scenario: Scenario, now: number) {
       toolName: "sessions_spawn",
       content: textContent(JSON.stringify({ status: "accepted", childSessionKey: row.key })),
       timestamp: now - 590_000 + index * 10 + 5,
-      __aurotrone: { id: `spawn-result-${index}`, seq: 3 + index * 2, runId },
+      __max: { id: `spawn-result-${index}`, seq: 3 + index * 2, runId },
     },
   ]);
   const history = [
@@ -143,14 +143,14 @@ function scenarioData(scenario: Scenario, now: number) {
       role: "user",
       content: REQUEST,
       timestamp: now - 600_000,
-      __aurotrone: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
+      __max: { id: "request", seq: 1, idempotencyKey: `${runId}:user` },
     },
     ...spawns,
     {
       ...recordedToolCall("handoff", "sessions_yield", { acknowledgment, message: PRIVATE }),
       stopReason: "toolUse",
       timestamp: yieldedAt - 1_000,
-      __aurotrone: { id: "yield-call", seq: 20, runId },
+      __max: { id: "yield-call", seq: 20, runId },
     },
     {
       role: "toolResult",
@@ -161,7 +161,7 @@ function scenarioData(scenario: Scenario, now: number) {
         ...(resumed ? textContent("The session will resume when its children finish.") : []),
       ],
       timestamp: yieldedAt,
-      __aurotrone: { id: "yield-result", seq: 21, runId },
+      __max: { id: "yield-result", seq: 21, runId },
     },
     ...(resumed
       ? [
@@ -170,7 +170,7 @@ function scenarioData(scenario: Scenario, now: number) {
             content: ANSWER,
             stopReason: "stop",
             timestamp: now - 1_000,
-            __aurotrone: { id: "answer", seq: 23, runId: "parent-resumed-run" },
+            __max: { id: "answer", seq: 23, runId: "parent-resumed-run" },
           },
         ]
       : []),
@@ -204,7 +204,7 @@ async function openScenario(page: Page, scenario: Scenario) {
 }
 
 async function capture(page: Page, scope: string, pane: Locator, targets: Locator[]) {
-  const parent = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+  const parent = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
   if (!parent) {
     return;
   }

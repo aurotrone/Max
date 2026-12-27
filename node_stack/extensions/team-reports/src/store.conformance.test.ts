@@ -6,7 +6,7 @@ import { exercise } from "./store-conformance.test-support.js";
 import { createSqliteWorkerBackend } from "./store.worker.js";
 
 const directory = fs.mkdtempSync(
-  path.join(process.env.AUROTRONE_TEST_TMPDIR ?? os.tmpdir(), "team-reports-conformance-"),
+  path.join(process.env.MAX_TEST_TMPDIR ?? os.tmpdir(), "team-reports-conformance-"),
 );
 afterAll(() => fs.rmSync(directory, { recursive: true, force: true }));
 

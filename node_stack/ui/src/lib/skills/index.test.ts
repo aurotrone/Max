@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import type { SkillStatusReport } from "../../api/types.ts";
@@ -389,7 +389,7 @@ describe("skill mutations", () => {
     });
     expect(state.skillMessages.github).toEqual({
       kind: "success",
-      message: "API key saved — stored in aurotrone.json (skills.entries.github)",
+      message: "API key saved — stored in max.json (skills.entries.github)",
     });
   });
 

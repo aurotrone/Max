@@ -35,11 +35,11 @@ it("preserves the navigation reason without forwarding policy details", () => {
 });
 it("teaches agents that bare numbers are not stable tab targets", () => {
   expect(new BrowserTabNotFoundError({ input: "2" }).message).toBe(
-    'tab not found: browser tab "2" not found. Numeric values are not tab targets; use a stable tab id like "t1", a label, or a raw targetId. For positional selection, use "aurotrone browser tab select 2".',
+    'tab not found: browser tab "2" not found. Numeric values are not tab targets; use a stable tab id like "t1", a label, or a raw targetId. For positional selection, use "max browser tab select 2".',
   );
 });
 const details = {
-  profile: "aurotrone",
+  profile: "max",
   requestedHeadless: false,
   headlessSource: "profile",
   displayPresent: false,

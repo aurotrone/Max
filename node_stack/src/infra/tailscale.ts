@@ -1,16 +1,16 @@
 import { fork } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createAsyncLock } from "@aurotrone/fs-safe/advanced";
+import { createAsyncLock } from "@max/fs-safe/advanced";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asNullableObjectRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asNullableObjectRecord as readRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { raceWithTimeout } from "../../packages/retry/src/index.js";
 import { runExec } from "../process/exec.js";
 import { signalProcessTree } from "../process/kill-tree.js";
@@ -142,7 +142,7 @@ let cachedTailscaleBinary: string | null = null;
 
 async function getTailscaleBinary(): Promise<string> {
   const forcedBinary = isVitestRuntimeEnv()
-    ? process.env.AUROTRONE_TEST_TAILSCALE_BINARY?.trim()
+    ? process.env.MAX_TEST_TAILSCALE_BINARY?.trim()
     : undefined;
   if (forcedBinary) {
     cachedTailscaleBinary = forcedBinary;
@@ -492,7 +492,7 @@ async function claimTailscaleRouteOwned(
     }
   }
   if (adopted) {
-    info("Tailscale route adopted from a previous Aurotrone release");
+    info("Tailscale route adopted from a previous Max release");
   }
   return {
     ...claim,

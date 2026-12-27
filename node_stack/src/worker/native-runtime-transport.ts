@@ -1,5 +1,5 @@
-import type { Model } from "@aurotrone/ai";
-import { isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
+import type { Model } from "@max/ai";
+import { isLoopbackIpAddress } from "@max/net-policy/ip";
 import { observeNativeModelFetch } from "./native-model-observation.js";
 
 export function isNativeRuntimeEndpoint(value: string): boolean {

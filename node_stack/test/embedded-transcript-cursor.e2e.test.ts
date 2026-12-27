@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "max/plugin-sdk/session-transcript-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listSessionEntriesCore,
@@ -15,15 +15,15 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "./helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "./helpers/max-test-instance.js";
 
 const TEST_TIMEOUT_MS = 180_000;
 const SESSION_KEY = "agent:main:main";
 const GATEWAY_TOKEN_OPTION = "token";
 
-const instances: AurotroneTestInstance[] = [];
+const instances: MaxTestInstance[] = [];
 const modelServers: OpenAiResponsesModelServer[] = [];
 
 afterEach(async () => {
@@ -38,7 +38,7 @@ describe("embedded transcript cursor settlement", () => {
     async () => {
       const modelServer = await startMockModelServer();
       modelServers.push(modelServer);
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "embedded-transcript-cursor",
         config: createOpenAiResponsesModelConfig({
           baseUrl: modelServer.baseUrl,
@@ -48,8 +48,8 @@ describe("embedded transcript cursor settlement", () => {
           toolProfile: "minimal",
         }),
         env: {
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_TEST_MINIMAL_GATEWAY: undefined,
         },
       });
       instances.push(instance);
@@ -123,7 +123,7 @@ describe("embedded transcript cursor settlement", () => {
 
 async function runAgentTurn(
   client: Awaited<ReturnType<typeof connectGatewayClient>>,
-  instance: AurotroneTestInstance,
+  instance: MaxTestInstance,
   message: string,
 ): Promise<{ runId?: string; status?: string }> {
   const requestedRunId = randomUUID();

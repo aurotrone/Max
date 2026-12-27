@@ -2,7 +2,7 @@
 
 Use this lane to verify the shared human account and exercise text through
 Slack's official Web API. It is not a Slack client automation session or an
-Aurotrone Gateway test. The existing `qa slack` lane still uses its bot driver.
+Max Gateway test. The existing `qa slack` lane still uses its bot driver.
 
 ## Bootstrap
 
@@ -60,7 +60,7 @@ app to manufacture a pass.
   may observe the synthetic message; absence of a mention is not a silence test.
 - `appAttributed: true`: Slack included app/bot attribution on the stored user
   message and its app ID matched the paired driver app. This is valid API-user
-  evidence, **not** proof that Aurotrone treats it like text from the Slack client.
+  evidence, **not** proof that Max treats it like text from the Slack client.
   Readiness alone cannot bind the user token to that app; the stored smoke
   message provides the attribution check when Slack includes it.
 

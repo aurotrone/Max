@@ -8,7 +8,7 @@ import { getPreparedReplyDispatchRuntime } from "../auto-reply/reply/prepared-re
 import { createReplyDispatcher } from "../auto-reply/reply/reply-dispatcher.js";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import type { AgentDefaultsConfig } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { modelsHandlers } from "../gateway/server-methods/models.js";
 import { registerGatewayModelCatalogPrivateAccess } from "../gateway/server-model-catalog-auth.js";
 import {
@@ -67,7 +67,7 @@ const configFor = (model = "openai/gpt-5.5", defaults: Partial<AgentDefaultsConf
 });
 const inputFor = (
   name: string,
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
   options: Partial<PreparedModelRuntimeInput> = {},
 ) => ({
   agentDir: fixture.state.agentDir(name),
@@ -82,7 +82,7 @@ const scopedModel = (model: string, runtime: string, allow: string) => ({
 function holdNextBuild() {
   const started = createDeferred();
   const finish = createDeferred();
-  mocks.ensureAurotroneModelsJson.mockImplementationOnce(async (_config, _targetDir) => {
+  mocks.ensureMaxModelsJson.mockImplementationOnce(async (_config, _targetDir) => {
     started.resolve();
     await finish.promise;
     return {};
@@ -138,7 +138,7 @@ describe("prepared model runtime snapshots", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
     const snapshot = await publish(
       inputFor("claude-cli-capabilities", config, { agentId: "main" }),
     );
@@ -171,14 +171,14 @@ describe("prepared model runtime snapshots", () => {
     await refresh({}, { gatewayLifecycle: true });
     markStale("test isolated probe replacement", { waitForReplacement: true });
     const input = inputFor("setup-probe-agent", stagedConfig, {
-      agentId: "aurotrone",
+      agentId: "max",
       inheritedAuthDir: fixture.state.agentDir("setup-probe-agent"),
       workspaceDir: "/tmp/setup-probe-workspace",
       runtimePluginSelections: [{ provider: "openai", modelId: "gpt-5.6", runtime: "codex" }],
     });
     const leasePending = acquireReadOnly(input);
     await Promise.resolve();
-    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(1);
+    expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(1);
 
     await refresh(configFor());
     await using lease = await leasePending;
@@ -208,7 +208,7 @@ describe("prepared model runtime snapshots", () => {
   });
 
   it("keeps provider catalog outcomes on the published live snapshot", async () => {
-    mocks.ensureAurotroneModelsJson.mockImplementationOnce(async (...args: unknown[]) => {
+    mocks.ensureMaxModelsJson.mockImplementationOnce(async (...args: unknown[]) => {
       const options = args[2] as {
         onProviderCatalogOutcome?: (outcome: {
           provider: string;
@@ -241,13 +241,13 @@ describe("prepared model runtime snapshots", () => {
           vllm: { baseUrl: "https://vllm.example/v1", models: [] },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     mocks.runtimeSyntheticAuthProviderRefs = ["selected-runtime", "sibling-runtime"];
 
     const input = inputFor("selected-provider-scope", config, { agentId: "selected" });
     await publish(input);
 
-    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledWith(
+    expect(mocks.ensureMaxModelsJson).toHaveBeenCalledWith(
       config,
       input.agentDir,
       expect.objectContaining({
@@ -377,7 +377,7 @@ describe("prepared model runtime snapshots", () => {
       await expect(prepare(input)).resolves.toMatchObject({
         workspaceDir: input.workspaceDir,
       });
-      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(3);
+      expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(3);
     },
   );
 
@@ -402,9 +402,9 @@ describe("prepared model runtime snapshots", () => {
 });
 
 describe("remote catalog publication boundaries", () => {
-  const sourceUrl = "https://catalog.aurotrone.ai/models/v2/catalog.json";
+  const sourceUrl = "https://catalog.max.ai/models/v2/catalog.json";
   const stored = vi.fn();
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { default: {}, other: {} },
       defaults: { model: "custom/remote-200" },
@@ -672,7 +672,7 @@ describe("remote catalog publication boundaries", () => {
               workspaceDir: runtime.workspaceDir,
               allowGatewaySubagentBinding: true,
               runtimePluginSelections: [
-                { provider: "custom", modelId: "remote-200", runtime: "aurotrone" },
+                { provider: "custom", modelId: "remote-200", runtime: "max" },
               ],
             },
             { catalogMode: "static", pluginGeneration: runtime.pluginGeneration },
@@ -797,12 +797,12 @@ it("keeps the fresh admission retry after discarding a superseded selection", as
 
 describe("prepared runtime generation admission", () => {
   const agentInput = (
-    config: AurotroneConfig = {},
+    config: MaxConfig = {},
     overrides: Partial<PreparedModelRuntimeInput> = {},
   ) => ({ ...fixture.agentInput("default", config), ...overrides });
   const publishedRuntime = () => loadPublishedGatewayReplyDispatchRuntime({ agentId: "default" });
   const publishGateway = async (
-    config: AurotroneConfig = {},
+    config: MaxConfig = {},
     options: Parameters<typeof refresh>[1] = {},
   ) => {
     mocks.configuredAgentIds = ["default"];
@@ -831,7 +831,7 @@ describe("prepared runtime generation admission", () => {
       agentDir: fixture.state.agentDir("default"),
       allowGatewaySubagentBinding: true,
       config,
-      runtimePluginSelections: [{ provider: "openai", modelId: "gpt-5", runtime: "aurotrone" }],
+      runtimePluginSelections: [{ provider: "openai", modelId: "gpt-5", runtime: "max" }],
       workspaceDir: "/tmp/unused-workspace",
     });
 
@@ -916,14 +916,14 @@ describe("prepared runtime generation admission", () => {
     await refresh({});
     const refreshError = new Error("queued auth refresh failed");
     const configWrite = holdNextBuild();
-    mocks.ensureAurotroneModelsJson
+    mocks.ensureMaxModelsJson
       .mockResolvedValueOnce({})
       .mockResolvedValueOnce({})
       .mockRejectedValueOnce(refreshError);
 
     const refreshing = configWrite.track(refresh({}));
     await configWrite.started;
-    await vi.waitFor(() => expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(4));
+    await vi.waitFor(() => expect(mocks.ensureMaxModelsJson).toHaveBeenCalledTimes(4));
     mocks.mutationListener?.({ affectsInheritedStores: true });
     configWrite.finish();
 

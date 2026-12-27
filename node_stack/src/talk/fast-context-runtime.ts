@@ -1,6 +1,6 @@
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { truncateWithMarker } from "@max/normalization-core/utf16-slice";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import type { MemorySearchHit } from "../plugins/memory-provider-runtime-types.js";
@@ -88,7 +88,7 @@ function toNativeFastContextHit(hit: MemorySearchHit): FastContextHit {
 }
 
 async function lookupFastContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   config: RealtimeVoiceFastContextConfig;
@@ -164,7 +164,7 @@ async function lookupFastContext(params: {
 }
 
 export async function resolveRealtimeVoiceFastContextConsult(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   config: RealtimeVoiceFastContextConfig;
@@ -179,7 +179,7 @@ export async function resolveRealtimeVoiceFastContextConsult(params: {
 
   const labels = {
     audienceLabel: params.labels?.audienceLabel?.trim() || "person",
-    contextName: params.labels?.contextName?.trim() || "Aurotrone memory context",
+    contextName: params.labels?.contextName?.trim() || "Max memory context",
   };
   const parsed = parseRealtimeVoiceAgentConsultArgs(params.args);
   const query = [parsed.question, parsed.context].filter(Boolean).join("\n\n");

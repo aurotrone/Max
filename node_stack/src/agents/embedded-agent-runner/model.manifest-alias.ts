@@ -1,9 +1,9 @@
-import type { ModelCatalogAlias } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelCatalogAlias } from "@max/model-catalog-core/model-catalog-types";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+} from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../../config/types.max.js";
 import { planManifestModelCatalogSuppressions } from "../../model-catalog/manifest-planner.js";
 import { normalizePluginsConfig } from "../../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -26,7 +26,7 @@ export type ManifestModelCatalogProviderAliasMetadata = {
 export function resolveManifestModelCatalogProviderAliasMetadata(params: {
   provider: string;
   modelId?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): ManifestModelCatalogProviderAliasMetadata {

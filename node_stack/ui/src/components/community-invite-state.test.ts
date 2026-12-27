@@ -34,7 +34,7 @@ it("hides the invitation when browser storage cannot be read", () => {
 });
 
 it("offers the Discord invitation after an earlier dismissal and remembers the new choice", () => {
-  const previousKey = "aurotrone:control-ui:community-invite:v2";
+  const previousKey = "max:control-ui:community-invite:v2";
   const previousDismissal = JSON.stringify({ dismissedAtMs: 1_750_000_000_000 });
   localStorage.setItem(previousKey, previousDismissal);
   expect(invite.isCommunityInviteEligible()).toBe(true);

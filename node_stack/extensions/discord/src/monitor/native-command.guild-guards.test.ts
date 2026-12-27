@@ -1,10 +1,10 @@
 import { ChannelType } from "discord-api-types/v10";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import * as plugins from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as snapshots from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import * as sessions from "aurotrone/plugin-sdk/session-store-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import * as plugins from "max/plugin-sdk/plugin-test-runtime";
+import * as snapshots from "max/plugin-sdk/runtime-config-snapshot";
+import * as sessions from "max/plugin-sdk/session-store-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { discordPlugin } from "../channel.js";
 import { setDiscordRuntime } from "../runtime.js";
@@ -12,12 +12,12 @@ import { nativeCommandContext } from "./native-command.dispatch.test-support.js"
 import { createDiscordNativeCommand } from "./native-command.js";
 import { createMockCommandInteraction } from "./native-command.test-helpers.js";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 const userId = "100000000000000003";
 const channelId = "100000000000000001";
 const guildId = "100000000000000002";
 const sessionId = "existing-channel-session";
-const acpBinding: NonNullable<AurotroneConfig["bindings"]>[number] = {
+const acpBinding: NonNullable<MaxConfig["bindings"]>[number] = {
   type: "acp",
   agentId: "main",
   match: { channel: "discord", accountId: "default", peer: { kind: "channel", id: channelId } },
@@ -25,7 +25,7 @@ const acpBinding: NonNullable<AurotroneConfig["bindings"]>[number] = {
 };
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "discord-native-reset" });
+  state = await createMaxTestState({ label: "discord-native-reset" });
   setDiscordRuntime(createPluginRuntimeMock());
   plugins.setActivePluginRegistry(
     plugins.createTestRegistry([{ pluginId: "discord", plugin: discordPlugin, source: "test" }]),
@@ -50,7 +50,7 @@ async function runNativeCommand(params: {
   };
   const channels = params.guildChannels ?? { [channelId]: { enabled: true } };
   const guilds = { [guildId]: { channels } };
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     session: { store: scope.storePath },
     commands: { allowFrom: { discord: params.allowFrom ?? [`user:${userId}`] } },

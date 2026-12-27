@@ -297,7 +297,7 @@ const RUNTIME_CONTEXT_STREAM_DELIMITERS_LOWER = RUNTIME_CONTEXT_STREAM_DELIMITER
   token.toLowerCase(),
 );
 const RUNTIME_CONTEXT_STREAM_CARRIER =
-  /aurotrone\s+runtime\s+(?:context|event)\b|this\s+context\s+is\s+runtime-generated\b/u;
+  /max\s+runtime\s+(?:context|event)\b|this\s+context\s+is\s+runtime-generated\b/u;
 const RUNTIME_CONTEXT_STREAM_SCAN_LENGTH = 64;
 
 function isWhitespaceOnly(value: string): boolean {
@@ -323,7 +323,7 @@ function hasRuntimeContextStreamTrigger(lowerText: string): boolean {
     return true;
   }
   return (
-    (lowerText.includes("aurotrone") || lowerText.includes("runtime-generated")) &&
+    (lowerText.includes("max") || lowerText.includes("runtime-generated")) &&
     RUNTIME_CONTEXT_STREAM_CARRIER.test(lowerText)
   );
 }

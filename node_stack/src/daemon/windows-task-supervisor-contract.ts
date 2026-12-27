@@ -1,6 +1,6 @@
 export const WINDOWS_TASK_SUPERVISOR_FLAG = "--task-supervisor";
 
-export const WINDOWS_TASK_LAUNCHER_ENV = "AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER";
+export const WINDOWS_TASK_LAUNCHER_ENV = "MAX_WINDOWS_TASK_HIDDEN_LAUNCHER";
 export const WINDOWS_TASK_LAUNCHER_ACTIVE = "wscript";
 
 export const WINDOWS_TASK_SUPERVISOR_CHILD_FLAG = "--task-supervisor-child";

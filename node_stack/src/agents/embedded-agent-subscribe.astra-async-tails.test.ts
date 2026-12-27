@@ -2,7 +2,7 @@ import {
   type AssistantMessage,
   AssistantMessageEventStream,
   type Message,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createResponsesAssistantOutput } from "../../packages/ai/src/providers/openai-responses-shared.js";
@@ -115,7 +115,7 @@ function responsesStream(id: string, request: Request) {
 }
 
 const answered = [lookupCall, finalAnswer("msg_answer", "Use counter B.")];
-const voice = "/tmp/aurotrone/tts-a/voice-a.opus";
+const voice = "/tmp/max/tts-a/voice-a.opus";
 type Scenario = {
   name: string;
   delivery: "deferred" | "live" | "off";
@@ -327,7 +327,7 @@ it.each([
     sessionId: "session",
     sessionKey: "agent:main:telegram:direct:astra",
     runId: "run",
-    workspaceDir: "/tmp/aurotrone-test",
+    workspaceDir: "/tmp/max-test",
     prompt: "Where do I store my bag?",
     timeoutMs: 60_000,
     trigger,

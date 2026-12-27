@@ -2,8 +2,8 @@ import {
   asFiniteNumber,
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createZeroUsage } from "../../packages/ai/src/utils/usage.js";
 import type { Usage } from "../llm/types.js";
 
@@ -11,7 +11,7 @@ export type ContextUsage = NonNullable<Usage["contextUsage"]>;
 
 export const USAGE_COST_COMPONENTS = ["input", "output", "cacheRead", "cacheWrite"] as const;
 
-export const COMPACTION_ATTEMPT_CUSTOM_TYPE = "aurotrone.compaction-attempt";
+export const COMPACTION_ATTEMPT_CUSTOM_TYPE = "max.compaction-attempt";
 
 type PromptTokenDetails = {
   cached_tokens?: number;

@@ -63,7 +63,7 @@ it("preserves the package-derived Git fixture identity through build and lifecyc
   const { file, write, json } = fixtureFiles(root);
   const packageCommit = "a".repeat(40);
   const runtimeEntry = "export {};\n";
-  json("package.json", { name: "aurotrone", version: "2026.8.1", engines: { node: ">=22.22.3" } });
+  json("package.json", { name: "max", version: "2026.8.1", engines: { node: ">=22.22.3" } });
   write("dist/entry.js", runtimeEntry);
   write("dist/check-release.js", runtimeEntry);
   write("dist/gateway-trial.js", runtimeEntry);
@@ -130,11 +130,11 @@ it("preserves the package-derived Git fixture identity through build and lifecyc
           env: {
             ...process.env,
             HOME: home,
-            AUROTRONE_HOME: home,
-            AUROTRONE_STATE_DIR: join(home, "state"),
-            AUROTRONE_CONFIG_PATH: join(home, "config.json"),
+            MAX_HOME: home,
+            MAX_STATE_DIR: join(home, "state"),
+            MAX_CONFIG_PATH: join(home, "config.json"),
             STATE_DIRECTORY: undefined,
-            AUROTRONE_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: undefined,
+            MAX_DISABLE_BUNDLED_PLUGIN_POSTINSTALL: undefined,
           },
         });
       },
@@ -167,7 +167,7 @@ it("rejects retained runtime staging at the channel update success boundary", ()
     root,
     "packages",
     "nested",
-    "node_modules.aurotrone-update-00000000-0000-4000-8000-000000000000.tmp",
+    "node_modules.max-update-00000000-0000-4000-8000-000000000000.tmp",
   );
   mkdirSync(staging, { recursive: true });
   writeFileSync(join(staging, "previous"), "recoverable original");

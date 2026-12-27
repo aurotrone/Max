@@ -1,9 +1,9 @@
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ChannelModelByChannelConfig } from "../config/types.channels.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   parseRawSessionConversationRef,
   parseThreadSessionSuffix,
@@ -30,7 +30,7 @@ type ChannelModelOverride = {
 };
 
 type ChannelModelOverrideParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel?: string | null;
   groupId?: string | null;
   groupChatType?: string | null;

@@ -27,17 +27,17 @@ on:
         default: ""
         type: string
       release_publish_run_id:
-        description: Approved Aurotrone Release Publish workflow run id
+        description: Approved Max Release Publish workflow run id
         required: false
         default: ""
         type: string
       release_publish_run_attempt:
-        description: Exact approving Aurotrone Release Publish workflow run attempt
+        description: Exact approving Max Release Publish workflow run attempt
         required: false
         default: ""
         type: string
       release_publish_branch:
-        description: Branch name of the approving Aurotrone Release Publish workflow run
+        description: Branch name of the approving Max Release Publish workflow run
         required: false
         default: ""
         type: string
@@ -65,7 +65,7 @@ env:
 
 jobs:
   resolve_bootstrap_plan:
-    runs-on: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
+    runs-on: ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
     timeout-minutes: 30
     permissions:
       contents: read
@@ -76,7 +76,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -299,12 +299,12 @@ jobs:
           invalid_scope="$(
             jq -r '
               (.bootstrapCandidates[]?, .missingTrustedPublisher[]?)
-              | select(.packageName | startswith("@aurotrone/") | not)
+              | select(.packageName | startswith("@max/") | not)
               | "- \(.packageName)@\(.version)"
             ' .local/plugin-aurohub-release-plan.json
           )"
           if [[ -n "${invalid_scope}" ]]; then
-            echo "Plugin AuroHub bootstrap only supports @aurotrone/* packages." >&2
+            echo "Plugin AuroHub bootstrap only supports @max/* packages." >&2
             printf '%s\n' "${invalid_scope}" >&2
             exit 1
           fi
@@ -347,7 +347,7 @@ jobs:
     name: Validate release publish approval
     needs: resolve_bootstrap_plan
     if: github.event_name == 'workflow_dispatch' && inputs.pretag_validation != true && needs.resolve_bootstrap_plan.outputs.has_bootstrap_candidates == 'true'
-    runs-on: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
+    runs-on: ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
     timeout-minutes: 20
     permissions:
       actions: read
@@ -420,7 +420,7 @@ jobs:
           fi
           gh attestation verify "${APPROVAL_PATH}" \
             --repo "${GITHUB_REPOSITORY}" \
-            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/aurotrone-release-publish.yml" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/max-release-publish.yml" \
             --source-ref "${EXPECTED_WORKFLOW_REF}" \
             --source-digest "${EXPECTED_WORKFLOW_SHA}" \
             --deny-self-hosted-runners
@@ -429,7 +429,7 @@ jobs:
   validate_bootstrap_trusted_publisher_cli:
     needs: [resolve_bootstrap_plan, validate_release_publish_approval]
     if: always() && github.event_name == 'workflow_dispatch' && needs.resolve_bootstrap_plan.outputs.has_bootstrap_candidates == 'true' && (inputs.pretag_validation == true || needs.validate_release_publish_approval.result == 'success')
-    runs-on: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
+    runs-on: ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -464,12 +464,12 @@ jobs:
           )"
           printf '%s\n' "${help_output}"
           if ! grep -Fq "Usage: aurohub package trusted-publisher set" <<<"${help_output}"; then
-            echo "::error::AURO-277 03 - Split Aurotrone plugin AuroHub publishing into OIDC release and token bootstrap workflows requires locked aurohub@0.27.0 to expose 'package trusted-publisher set' before token bootstrap publish can run. The pinned CLI returned parent help or no set command, so this workflow is stopping before creating a AuroHub package row."
+            echo "::error::AURO-277 03 - Split Max plugin AuroHub publishing into OIDC release and token bootstrap workflows requires locked aurohub@0.27.0 to expose 'package trusted-publisher set' before token bootstrap publish can run. The pinned CLI returned parent help or no set command, so this workflow is stopping before creating a AuroHub package row."
             exit 1
           fi
           for required_flag in --repository --workflow-filename; do
             if ! grep -Fq -- "${required_flag}" <<<"${help_output}"; then
-              echo "::error::AURO-277 03 - Split Aurotrone plugin AuroHub publishing into OIDC release and token bootstrap workflows requires locked aurohub@0.27.0 trusted-publisher set help to include ${required_flag}."
+              echo "::error::AURO-277 03 - Split Max plugin AuroHub publishing into OIDC release and token bootstrap workflows requires locked aurohub@0.27.0 trusted-publisher set help to include ${required_flag}."
               exit 1
             fi
           done
@@ -478,7 +478,7 @@ jobs:
     name: Pack immutable AuroHub bootstrap artifacts
     needs: [resolve_bootstrap_plan, validate_release_publish_approval]
     if: always() && github.event_name == 'workflow_dispatch' && needs.resolve_bootstrap_plan.outputs.has_bootstrap_candidates == 'true' && (inputs.pretag_validation == true || needs.validate_release_publish_approval.result == 'success')
-    runs-on: ${{ vars.AUROTRONE_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.AUROTRONE_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
+    runs-on: ${{ vars.MAX_RELEASE_RUNNER_GROUP != '' && fromJSON(format('{{"group":{0},"labels":{1}}}', toJSON(vars.MAX_RELEASE_RUNNER_GROUP), toJSON('ubuntu-latest'))) || ('ubuntu-latest') }}
     timeout-minutes: 60
     permissions:
       actions: read
@@ -566,7 +566,7 @@ jobs:
           WORKFLOW_SHA: ${{ github.sha }}
           AUROHUB_TOOLCHAIN_SHA256: ${{ steps.aurohub_cli.outputs.lock_sha256 }}
           AUROHUB_TOOLCHAIN_VERSION: ${{ steps.aurohub_cli.outputs.version }}
-          AUROTRONE_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
+          MAX_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
         run: |
           set -euo pipefail
           artifact_root="${RUNNER_TEMP}/aurohub-bootstrap-artifact"
@@ -580,19 +580,19 @@ jobs:
             package_dir="$(jq -r '.packageDir' <<< "${plugin}")"
             package_version="$(jq -r '.version' <<< "${plugin}")"
             package_tag="$(jq -r '.publishTag' <<< "${plugin}")"
-            package_slug="${package_name#@aurotrone/}"
+            package_slug="${package_name#@max/}"
             output_dir="${artifact_root}/packages/${package_slug}"
             mkdir -p "${output_dir}"
-            AUROTRONE_AUROHUB_PACK_OUTPUT_DIR="${output_dir}" \
+            MAX_AUROHUB_PACK_OUTPUT_DIR="${output_dir}" \
               PACKAGE_TAG="${package_tag}" \
-              AUROTRONE_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
+              MAX_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
               bash .release-harness/scripts/plugin-aurohub-publish.sh --pack "${package_dir}"
             tgz="$(find "${output_dir}" -maxdepth 1 -type f -name '*.tgz' -print -quit)"
             artifact_sha256="$(sha256sum "${tgz}" | awk '{print $1}')"
             artifact_size="$(wc -c < "${tgz}" | tr -d '[:space:]')"
             PACKAGE_DIR="${package_dir}" \
               PACKAGE_TAG="${package_tag}" \
-              AUROTRONE_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
+              MAX_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
               EXPECTED_AUROHUB_PACKAGE_NAME="${package_name}" \
               EXPECTED_AUROHUB_PACKAGE_VERSION="${package_version}" \
               EXPECTED_AUROHUB_ARTIFACT_SHA256="${artifact_sha256}" \
@@ -772,19 +772,19 @@ jobs:
           SOURCE_COMMIT: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REF: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REPO: ${{ github.repository }}
-          AUROTRONE_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
+          MAX_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
         run: |
           set -euo pipefail
           while IFS= read -r plugin; do
             artifact_path="$(jq -r '.artifactPath' <<< "${plugin}")"
             PACKAGE_DIR="$(jq -r '.packageDir' <<< "${plugin}")" \
               PACKAGE_TAG="$(jq -r '.publishTag' <<< "${plugin}")" \
-              AUROTRONE_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
+              MAX_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
               EXPECTED_AUROHUB_PACKAGE_NAME="$(jq -r '.packageName' <<< "${plugin}")" \
               EXPECTED_AUROHUB_PACKAGE_VERSION="$(jq -r '.version' <<< "${plugin}")" \
               EXPECTED_AUROHUB_ARTIFACT_SHA256="$(jq -r '.sha256' <<< "${plugin}")" \
               EXPECTED_AUROHUB_ARTIFACT_SIZE="$(jq -r '.size' <<< "${plugin}")" \
-              AUROTRONE_AUROHUB_AUTH_LABEL="secretless immutable handoff validation" \
+              MAX_AUROHUB_AUTH_LABEL="secretless immutable handoff validation" \
               bash .release-harness/scripts/plugin-aurohub-publish.sh \
                 --validate-packed "${RUNNER_TEMP}/aurohub-bootstrap-artifact/${artifact_path}"
           done < <(jq -c '.entries[]' "${RUNNER_TEMP}/aurohub-bootstrap-validated.json")
@@ -861,19 +861,19 @@ jobs:
           SOURCE_COMMIT: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REF: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REPO: ${{ github.repository }}
-          AUROTRONE_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
+          MAX_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
         run: |
           set -euo pipefail
           while IFS= read -r plugin; do
             artifact_path="$(jq -r '.artifactPath' <<< "${plugin}")"
             PACKAGE_DIR="$(jq -r '.packageDir' <<< "${plugin}")" \
               PACKAGE_TAG="$(jq -r '.publishTag' <<< "${plugin}")" \
-              AUROTRONE_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
+              MAX_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
               EXPECTED_AUROHUB_PACKAGE_NAME="$(jq -r '.packageName' <<< "${plugin}")" \
               EXPECTED_AUROHUB_PACKAGE_VERSION="$(jq -r '.version' <<< "${plugin}")" \
               EXPECTED_AUROHUB_ARTIFACT_SHA256="$(jq -r '.sha256' <<< "${plugin}")" \
               EXPECTED_AUROHUB_ARTIFACT_SIZE="$(jq -r '.size' <<< "${plugin}")" \
-              AUROTRONE_AUROHUB_AUTH_LABEL="token-gated bootstrap (credential not loaded)" \
+              MAX_AUROHUB_AUTH_LABEL="token-gated bootstrap (credential not loaded)" \
               bash .release-harness/scripts/plugin-aurohub-publish.sh \
                 --validate-packed "${RUNNER_TEMP}/aurohub-bootstrap-artifact/${artifact_path}"
           done < <(jq -c '.entries[]' "${RUNNER_TEMP}/aurohub-bootstrap-validated.json")
@@ -949,7 +949,7 @@ jobs:
           SOURCE_COMMIT: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REF: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
           SOURCE_REPO: ${{ github.repository }}
-          AUROTRONE_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
+          MAX_AUROHUB_CLI: ${{ steps.aurohub_cli.outputs.cli }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           TARGET_SHA: ${{ needs.resolve_bootstrap_plan.outputs.ref_revision }}
         run: |
@@ -979,16 +979,16 @@ jobs:
               fi
               PACKAGE_DIR="$(jq -r '.packageDir' <<< "${plugin}")" \
                 PACKAGE_TAG="$(jq -r '.publishTag' <<< "${plugin}")" \
-                AUROTRONE_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
+                MAX_AUROHUB_PACKAGE_FAMILY="$(jq -r '.family' <<< "${plugin}")" \
                 EXPECTED_AUROHUB_PACKAGE_NAME="${package_name}" \
                 EXPECTED_AUROHUB_PACKAGE_VERSION="$(jq -r '.version' <<< "${plugin}")" \
                 EXPECTED_AUROHUB_ARTIFACT_SHA256="$(jq -r '.sha256' <<< "${plugin}")" \
                 EXPECTED_AUROHUB_ARTIFACT_SIZE="$(jq -r '.size' <<< "${plugin}")" \
-                AUROTRONE_AUROHUB_AUTH_LABEL="token-gated bootstrap" \
-                AUROTRONE_AUROHUB_MANUAL_OVERRIDE_REASON="${manual_override}" \
-                AUROTRONE_AUROHUB_RELEASE_GIT_DIR="${GITHUB_WORKSPACE}/.release-harness" \
-                AUROTRONE_AUROHUB_RELEASE_TAG="${RELEASE_TAG}" \
-                AUROTRONE_AUROHUB_TARGET_SHA="${TARGET_SHA}" \
+                MAX_AUROHUB_AUTH_LABEL="token-gated bootstrap" \
+                MAX_AUROHUB_MANUAL_OVERRIDE_REASON="${manual_override}" \
+                MAX_AUROHUB_RELEASE_GIT_DIR="${GITHUB_WORKSPACE}/.release-harness" \
+                MAX_AUROHUB_RELEASE_TAG="${RELEASE_TAG}" \
+                MAX_AUROHUB_TARGET_SHA="${TARGET_SHA}" \
                 bash .release-harness/scripts/plugin-aurohub-publish.sh \
                   --publish-packed "${RUNNER_TEMP}/aurohub-bootstrap-artifact/${artifact_path}"
             else
@@ -996,8 +996,8 @@ jobs:
             fi
             verify_release_tag_target
             timeout --signal=TERM --kill-after=10s 300s \
-              "${AUROTRONE_AUROHUB_CLI}" package trusted-publisher set "${package_name}" \
-                --repository aurotrone/aurotrone \
+              "${MAX_AUROHUB_CLI}" package trusted-publisher set "${package_name}" \
+                --repository max/Max \
                 --workflow-filename plugin-aurohub-release.yml
           done < <(jq -c '.entries[]' "${RUNNER_TEMP}/aurohub-bootstrap-validated.json")
 

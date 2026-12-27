@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveEffectivePluginActivationState,
   type NormalizedPluginsConfig,
@@ -70,7 +70,7 @@ export function resolveManifestOwnerBasePolicyBlock(params: {
 export function isActivatedManifestOwner(params: {
   plugin: OwnerPlugin;
   normalizedConfig: NormalizedPluginsConfig;
-  rootConfig?: AurotroneConfig;
+  rootConfig?: MaxConfig;
 }): boolean {
   return resolveEffectivePluginActivationState({
     id: params.plugin.id,

@@ -1,12 +1,12 @@
 import path from "node:path";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import {
   createRuntimeConfigReader,
   getRuntimeConfigSnapshot,
   getRuntimeConfigSnapshotMetadata,
   hashRuntimeConfigValue,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureRemoteModelCatalogStartupSnapshot } from "../model-catalog/remote-overlay.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -154,8 +154,8 @@ export function rebindInputToCommittedConfiguredOwner(
 }
 
 export function preparedModelRuntimeConfigsMatch(
-  left: AurotroneConfig,
-  right: AurotroneConfig,
+  left: MaxConfig,
+  right: MaxConfig,
 ): boolean {
   if (left === right) {
     return true;
@@ -167,14 +167,14 @@ export function preparedModelRuntimeConfigsMatch(
   }
 }
 
-function modelRuntimeConfigFingerprint(config: AurotroneConfig): string {
+function modelRuntimeConfigFingerprint(config: MaxConfig): string {
   const published = config === getRuntimeConfigSnapshot() && getRuntimeConfigSnapshotMetadata();
   return published ? published.fingerprint : hashRuntimeConfigValue(config);
 }
 
 export function advancePreparedModelRuntimeOwnerConfig(
   owner: PreparedModelRuntimeOwner,
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): void {
   owner.input = { ...owner.input, config };
   if (owner.snapshot) {
@@ -222,7 +222,7 @@ export function normalizePreparedModelRuntimeInput(
     const { agentId: _agentId, ...normalized } = selection;
     const entry = Object.freeze({
       ...normalized,
-      runtime: runtime === "auto" ? "aurotrone" : runtime,
+      runtime: runtime === "auto" ? "max" : runtime,
     });
     selections.set(JSON.stringify(entry), entry);
   }

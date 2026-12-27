@@ -1,4 +1,4 @@
-import type { CanvasDocumentViewResult } from "@aurotrone/gateway-protocol";
+import type { CanvasDocumentViewResult } from "@max/gateway-protocol";
 import { afterEach, beforeEach, expect, onTestFinished, vi } from "vitest";
 import type { GatewayEventListener } from "../api/gateway.ts";
 import {
@@ -14,10 +14,10 @@ import {
 import { gatewayHelloForMethods } from "../test-helpers/gateway-methods.ts";
 import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { flush } from "../test-helpers/solid-settle.ts";
-import { CanvasWidgetView, type AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
+import { CanvasWidgetView, type MaxCanvasWidgetView } from "./canvas-widget-view.tsx";
 
 export const repeat = (length: number) => "x".repeat(length);
-export const elementName = "aurotrone-canvas-widget-view";
+export const elementName = "max-canvas-widget-view";
 export const documentView: CanvasDocumentViewResult = {
   html: "<p>Widget ready</p>",
   sandboxUrl: "/mcp-app-sandbox?frames=none",
@@ -33,7 +33,7 @@ type WidgetGatewaySnapshot = Omit<Partial<ApplicationGatewaySnapshot>, "client">
 };
 
 export const gateways = new WeakMap<
-  AurotroneCanvasWidgetView,
+  MaxCanvasWidgetView,
   {
     snapshot: WidgetGatewaySnapshot;
     connectionRevision: number;
@@ -43,7 +43,7 @@ export const gateways = new WeakMap<
   }
 >();
 
-export async function settle(view: AurotroneCanvasWidgetView) {
+export async function settle(view: MaxCanvasWidgetView) {
   for (let i = 0; i < 4; i += 1) {
     await view.updateComplete;
     await Promise.resolve();
@@ -52,7 +52,7 @@ export async function settle(view: AurotroneCanvasWidgetView) {
 }
 
 export function connection(
-  view: AurotroneCanvasWidgetView,
+  view: MaxCanvasWidgetView,
   phase: ApplicationGatewaySnapshot["phase"],
   patch: Partial<ApplicationGatewaySnapshot> = {},
 ) {
@@ -64,7 +64,7 @@ export function connection(
 }
 
 export async function transition(
-  view: AurotroneCanvasWidgetView,
+  view: MaxCanvasWidgetView,
   phase: ApplicationGatewaySnapshot["phase"],
   patch?: Partial<ApplicationGatewaySnapshot>,
 ) {
@@ -77,7 +77,7 @@ export function mount(
   docId = "cv_inline",
   parent: Element | ShadowRoot = document.body,
   operatorScopes?: string[],
-  inputPreview?: AurotroneCanvasWidgetView["inputPreview"],
+  inputPreview?: MaxCanvasWidgetView["inputPreview"],
 ) {
   const view = new CanvasWidgetView.Element();
   const listeners = new Set<GatewayEventListener>();
@@ -134,7 +134,7 @@ export function mount(
   return view;
 }
 
-export async function frameFor(view: AurotroneCanvasWidgetView): Promise<HTMLIFrameElement> {
+export async function frameFor(view: MaxCanvasWidgetView): Promise<HTMLIFrameElement> {
   const frame = view.querySelector("iframe");
   if (frame) {
     return frame;
@@ -191,14 +191,14 @@ export function expectRead(widgetClient: WidgetClient, docId: string) {
   );
 }
 
-export function expectRecovering(view: AurotroneCanvasWidgetView) {
+export function expectRecovering(view: MaxCanvasWidgetView) {
   expect(alert(view)).toBeNull();
   expect(notice(view)).toContain("reconnects automatically");
 }
 
 export const alert = (view: Element) => view.querySelector('[role="alert"]');
 export const notice = (view: Element) => view.querySelector('[role="status"]')?.textContent;
-export function commitWidget(view: AurotroneCanvasWidgetView, sessionKey = view.sessionKey) {
+export function commitWidget(view: MaxCanvasWidgetView, sessionKey = view.sessionKey) {
   gateways.get(view)!.emit({
     type: "event",
     event: "session.message",

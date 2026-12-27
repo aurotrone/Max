@@ -38,7 +38,7 @@ describe("ToolExecutionComponent", () => {
     };
     const component = new ToolExecutionComponent(
       name,
-      name === "tool_call" ? { id: "aurotrone:core:ask_user", args } : args,
+      name === "tool_call" ? { id: "max:core:ask_user", args } : args,
     );
     for (const completed of [false, true]) {
       if (completed) {

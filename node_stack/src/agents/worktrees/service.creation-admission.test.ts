@@ -19,7 +19,7 @@ it("admits the actual destination before creating, returning, or restoring a che
     await initializeGitFixture(root, "repo", "README.md", "base\n"),
   );
   const owner = new ManagedWorktreeService({
-    env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
+    env: { ...process.env, MAX_STATE_DIR: path.join(root, "state") },
     getConfig: () => ({ worktreeAcceleration: false }),
   });
   const checkoutCommit = await git(repoRoot, "rev-parse", "HEAD");
@@ -42,7 +42,7 @@ it("admits the actual destination before creating, returning, or restoring a che
   );
   expect(target).toMatchObject({ repoRoot, name: "native-task", ownerId: "native-task-owner" });
   await expect(fs.stat(target!.path)).rejects.toMatchObject({ code: "ENOENT" });
-  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe(
+  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/max/")).toBe(
     "",
   );
 
@@ -56,8 +56,8 @@ it("admits the actual destination before creating, returning, or restoring a che
       signal: controller.signal,
       admitCreation: async () => controller.abort(stopped),
     }),
-  ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED", cause: stopped });
-  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe(
+  ).rejects.toMatchObject({ code: "MAX_STATE_LEASE_ABORTED", cause: stopped });
+  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/max/")).toBe(
     "",
   );
 
@@ -98,7 +98,7 @@ it("does not persist a moved repository binding when creation admission refuses 
   const clone = path.join(root, "clone");
   await git(root, "clone", repo, clone);
   await git(repo, "config", "remote.origin.url", repo);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const owner = new ManagedWorktreeService({
     env,
     getConfig: () => ({ worktreeAcceleration: false }),
@@ -136,7 +136,7 @@ it("does not persist a moved repository binding when cleanup admission refuses i
   const clone = path.join(root, "clone");
   await git(root, "clone", repo, clone);
   await git(repo, "config", "remote.origin.url", repo);
-  const env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  const env = { ...process.env, MAX_STATE_DIR: path.join(root, "state") };
   const owner = new ManagedWorktreeService({
     env,
     getConfig: () => ({ worktreeAcceleration: false }),

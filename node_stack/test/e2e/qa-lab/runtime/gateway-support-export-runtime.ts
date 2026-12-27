@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 import JSZip from "jszip";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import {
   type GatewayStabilityRuntimeOptions as GatewaySupportExportRuntimeOptions,
   parseGatewayStabilityRuntimeOptions as parseOptions,
@@ -41,7 +41,7 @@ type GatewaySupportExportSummary = {
 
 function parseCliJson<T>(
   label: string,
-  result: Awaited<ReturnType<AurotroneTestInstance["cli"]>>,
+  result: Awaited<ReturnType<MaxTestInstance["cli"]>>,
   parse: (value: unknown) => T = (value) => value as T,
 ): T {
   if (result.code !== 0) {
@@ -108,15 +108,15 @@ export async function runGatewaySupportExportRuntime(options: GatewaySupportExpo
   await fs.mkdir(options.artifactBase, { recursive: true });
   const writer = createWriter(options);
   const startedAt = Date.now();
-  let instance: AurotroneTestInstance | undefined;
+  let instance: MaxTestInstance | undefined;
   try {
-    instance = await createAurotroneTestInstance({
+    instance = await createMaxTestInstance({
       name: "qa-gateway-support-export",
       config: {
         diagnostics: { enabled: true },
       },
       env: {
-        AUROTRONE_TEST_FILE_LOG: "1",
+        MAX_TEST_FILE_LOG: "1",
       },
     });
     await instance.startGateway();
@@ -160,7 +160,7 @@ export async function runGatewaySupportExportRuntime(options: GatewaySupportExpo
       "config/shape.json",
       "diagnostics.json",
       "health/gateway-health.json",
-      "logs/aurotrone-sanitized.jsonl",
+      "logs/max-sanitized.jsonl",
       "manifest.json",
       "status/gateway-status.json",
       "summary.md",

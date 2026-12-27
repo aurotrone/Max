@@ -1,10 +1,10 @@
 import "./missing-configured-plugin-install.suite.test-support.js";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import type { PluginCapabilityConsentHandler } from "../../../plugins/capability-consent.js";
 import { requestDeferredPluginInstall } from "../../../plugins/install-transaction.js";
 import { PLUGIN_INSTALL_ERROR_CODE } from "../../../plugins/install-types.js";
@@ -52,17 +52,17 @@ function expectNoPackageEffects() {
   }
 }
 
-function readPayload(root: string, files = ["package.json", "aurotrone.plugin.json", "index.cjs"]) {
+function readPayload(root: string, files = ["package.json", "max.plugin.json", "index.cjs"]) {
   return files.map((file) => fs.readFileSync(path.join(root, file), "utf8"));
 }
 
-function configuredPlugins(...pluginIds: string[]): AurotroneConfig {
+function configuredPlugins(...pluginIds: string[]): MaxConfig {
   return {
     plugins: { entries: Object.fromEntries(pluginIds.map((id) => [id, { enabled: true }])) },
   };
 }
 
-function expectPublished(records: unknown, cfg: AurotroneConfig, env = testEnv) {
+function expectPublished(records: unknown, cfg: MaxConfig, env = testEnv) {
   expect(writeRecords).toHaveBeenCalledWith(records, expectedIndexWriteOptions(cfg, env));
 }
 
@@ -159,7 +159,7 @@ it.each([
   "unrequested",
   "bundled",
 ] as const)("attributes %s dependency health to the active npm install only", async (scenario) => {
-  const parent = tempDirs.make("aurotrone-doctor-dependency-health-");
+  const parent = tempDirs.make("max-doctor-dependency-health-");
   const projectRoot = path.join(parent, "project");
   const rootDir = path.join(projectRoot, "node_modules", "dependency-plugin");
   const pluginId = "dependency-plugin";
@@ -193,7 +193,7 @@ it.each([
     fs.mkdirSync(availableDir, { recursive: true });
     writePluginJson(availableDir, "package.json", { name: "required-runtime", version: "1.0.0" });
   }
-  const policy = new Map<string, AurotroneConfig["plugins"]>([
+  const policy = new Map<string, MaxConfig["plugins"]>([
     ["unconfigured", {}],
     ["disabled", { entries: { [pluginId]: { enabled: false } } }],
     ["globally-disabled", { ...cfg.plugins, enabled: false }],
@@ -209,8 +209,8 @@ it.each([
     scenario === "deferred"
       ? {
           ...testEnv,
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
         }
       : testEnv;
   if (scenario === "unrequested") {
@@ -246,7 +246,7 @@ it.each([
       target: pluginId,
       source: "npm",
       message: expect.stringContaining("required-runtime"),
-      fixHint: `Run \`aurotrone plugins install npm:dependency-plugin@${scenario === "resolved-spec" ? "1.2.3" : "1.0.0"} --force\` to reinstall the configured plugin package.`,
+      fixHint: `Run \`max plugins install npm:dependency-plugin@${scenario === "resolved-spec" ? "1.2.3" : "1.0.0"} --force\` to reinstall the configured plugin package.`,
     });
     expect(repairEffect(issue)).toMatchObject({
       kind: "package",
@@ -283,7 +283,7 @@ it.each<[string, boolean?]>([
   ["transaction-owner-refused", true],
   ["cleanup-throw", true],
 ])("settles %s dependency repair (multiple=%s)", async (scenario, multiple = false) => {
-  const parent = tempDirs.make("aurotrone-doctor-dependency-repair-");
+  const parent = tempDirs.make("max-doctor-dependency-repair-");
   const stale = ["stale-updated", "consent-error", "metadata-error"].includes(scenario);
   const preexisting = scenario === "stale-updated";
   const pluginIds = [
@@ -291,7 +291,7 @@ it.each<[string, boolean?]>([
     ...(multiple ? ["dependency-b", "dependency-c"] : []),
   ];
   const fixtures = pluginIds.map((id) => {
-    const packageName = id === "codex" ? "@aurotrone/codex" : id;
+    const packageName = id === "codex" ? "@max/codex" : id;
     const version = id === "codex" ? "2026.9.1-beta.1" : "1.0.0";
     const fixture = createDependencyInstall(
       path.join(parent, id, "node_modules", packageName),
@@ -318,7 +318,7 @@ it.each<[string, boolean?]>([
   );
   const records = Object.fromEntries(fixtures.map((fixture) => [fixture.pluginId, fixture.record]));
   const originalRecords = structuredClone(records);
-  const env = multiple ? testEnv : { ...testEnv, AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.9.2" };
+  const env = multiple ? testEnv : { ...testEnv, MAX_COMPATIBILITY_HOST_VERSION: "2026.9.2" };
   const cfg = configuredPlugins(...pluginIds);
   if (!multiple) {
     cfg.update = { channel: "beta" };
@@ -503,9 +503,9 @@ it.each<[string, boolean?]>([
 it.each(["unchanged", "missing-index", "changed-records", "changed-policy", "refused"] as const)(
   "awaits the final publication hook only for %s baseline effects",
   async (scenario) => {
-    const root = tempDirs.make("aurotrone-doctor-baseline-contract-");
-    const env = { ...testEnv, AUROTRONE_STATE_DIR: path.join(root, "state") };
-    const cfg = { plugins: { enabled: false } } satisfies AurotroneConfig;
+    const root = tempDirs.make("max-doctor-baseline-contract-");
+    const env = { ...testEnv, MAX_STATE_DIR: path.join(root, "state") };
+    const cfg = { plugins: { enabled: false } } satisfies MaxConfig;
     const records = { retained: { source: "npm" as const, spec: "retained@1.0.0" } };
     const baselineRecords =
       scenario === "refused"

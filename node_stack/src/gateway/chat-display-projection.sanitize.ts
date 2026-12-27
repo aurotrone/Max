@@ -1,12 +1,12 @@
-import { estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
+import { estimateBase64DecodedBytes } from "@max/media-core/base64";
 import {
   asFiniteNumber,
   asPositiveFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   asOptionalObjectRecord as readObjectRecord,
   asOptionalRecord as readRecord,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import { prepareAgentRunReplyText } from "../agents/agent-run-terminal-reply.js";
 import { decodeRequesterOrigin } from "../agents/requester-origin.js";
 import { normalizeContextUsage, normalizeUsage } from "../agents/usage.js";
@@ -59,7 +59,7 @@ function projectChatHistoryMediaReference(value: unknown): string | undefined {
     return undefined;
   }
   const reference = value.trim();
-  if (/^\/(?:api\/chat\/media\/outgoing|media|__aurotrone__)\//u.test(reference)) {
+  if (/^\/(?:api\/chat\/media\/outgoing|media|__max__)\//u.test(reference)) {
     return reference.split(/[?#]/u, 1)[0];
   }
   try {
@@ -242,7 +242,7 @@ export function sanitizeChatHistoryContentBlock(
     changed ||= res.truncated;
     truncated ||= res.truncated;
   }
-  for (const field of ["thinkingSignature", "aurotroneReasoningReplay"]) {
+  for (const field of ["thinkingSignature", "maxReasoningReplay"]) {
     if (field in entry) {
       delete entry[field];
       changed = true;
@@ -420,12 +420,12 @@ export function sanitizeChatHistoryMessage(
   let truncated = false;
   let activityTruncated = false;
   let detailsTruncated = false;
-  if ("providerReplay" in entry || "aurotroneResponsesInputReplay" in entry) {
+  if ("providerReplay" in entry || "maxResponsesInputReplay" in entry) {
     delete entry.providerReplay;
-    delete entry.aurotroneResponsesInputReplay;
+    delete entry.maxResponsesInputReplay;
     changed = true;
   }
-  const openAuroMeta = readRecord(entry["__aurotrone"]);
+  const openAuroMeta = readRecord(entry["__max"]);
   if (
     openAuroMeta &&
     ("upstreamUserText" in openAuroMeta ||
@@ -458,9 +458,9 @@ export function sanitizeChatHistoryMessage(
       }
     }
     if (Object.keys(projectedMeta).length > 0) {
-      entry["__aurotrone"] = projectedMeta;
+      entry["__max"] = projectedMeta;
     } else {
-      delete entry["__aurotrone"];
+      delete entry["__max"];
     }
     changed = true;
   }
@@ -500,7 +500,7 @@ export function sanitizeChatHistoryMessage(
         ? { from: modelChange.from, to: modelChange.to }
         : undefined;
     const projectName =
-      entry.role === "custom" && entry.customType === "aurotrone.project-move"
+      entry.role === "custom" && entry.customType === "max.project-move"
         ? readRecord(entry.details)?.projectName
         : undefined;
     const projectedDetails =
@@ -559,7 +559,7 @@ export function sanitizeChatHistoryMessage(
     entry.content = projectText(entry.content);
   } else if (Array.isArray(entry.content)) {
     const content = entry.content;
-    const commentary = readRecord(entry.aurotroneStreamFallback)?.source === "segment";
+    const commentary = readRecord(entry.maxStreamFallback)?.source === "segment";
     let remainingText = maxChars;
     let updated: unknown[] | undefined;
     for (let index = 0; index < content.length; index++) {
@@ -630,7 +630,7 @@ export function sanitizeChatHistoryMessage(
 
   if (truncated || activityTruncated || detailsTruncated) {
     const field = truncated ? undefined : activityTruncated ? "activity" : "details";
-    entry["__aurotrone"] = markChatHistoryDisplayTruncated(entry["__aurotrone"], field);
+    entry["__max"] = markChatHistoryDisplayTruncated(entry["__max"], field);
     changed = true;
   }
 

@@ -7,8 +7,8 @@ import {
   buildJsonPluginConfigSchema,
   definePluginEntry,
   type AnyAgentTool,
-  type AurotronePluginApi,
-  type AurotronePluginToolContext,
+  type MaxPluginApi,
+  type MaxPluginToolContext,
 } from "./plugin-entry.js";
 
 export { ToolArgumentValidationError } from "../../packages/agent-core/src/errors.js";
@@ -19,10 +19,10 @@ export function openRecord(description: string) {
 
 const EMPTY_TOOL_PLUGIN_CONFIG_SCHEMA = Type.Object({}, { additionalProperties: false });
 
-export const toolPluginMetadataSymbol = Symbol.for("aurotrone.plugin-sdk.tool-plugin.metadata");
+export const toolPluginMetadataSymbol = Symbol.for("max.plugin-sdk.tool-plugin.metadata");
 
 export type ToolPluginExecutionContext = {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   signal?: AbortSignal;
   toolCallId: string;
   onUpdate?: AgentToolUpdateCallback;
@@ -37,9 +37,9 @@ type ToolPluginToolFactory<TConfig> = <TParamsSchema extends TSchema>(
 ) => DefinedToolPluginTool;
 
 export type ToolPluginFactoryContext<TConfig> = {
-  api: AurotronePluginApi;
+  api: MaxPluginApi;
   config: TConfig;
-  toolContext: AurotronePluginToolContext;
+  toolContext: MaxPluginToolContext;
 };
 
 type ToolPluginToolDefinitionBase<TParamsSchema extends TSchema> = {

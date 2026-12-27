@@ -1,7 +1,7 @@
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { verifyChannelMessageAdapterCapabilityProofs } from "aurotrone/plugin-sdk/channel-outbound";
-import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { verifyChannelMessageAdapterCapabilityProofs } from "max/plugin-sdk/channel-outbound";
+import { PAIRING_APPROVED_MESSAGE } from "max/plugin-sdk/channel-status";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { afterAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { IrcClient } from "./client.js";
 import * as ircRuntime from "./runtime.js";
@@ -26,7 +26,7 @@ import { sendIrcMessages, sendMessageIrc } from "./send.js";
 
 const adapter = ircPlugin.message!;
 const formatted = ircPlugin.outbound!.sendFormattedText!;
-const address = { host: "irc.example.com", nick: "aurotrone", port: 6697, tls: true };
+const address = { host: "irc.example.com", nick: "max", port: 6697, tls: true };
 const cfg: CoreConfig = { channels: { irc: address } };
 const context = { cfg, to: "#room", text: "hello" };
 const longText = Array.from({ length: 80 }, (_, index) => `word-${index}`).join(" ");
@@ -53,7 +53,7 @@ describe("IRC outbound and probing", () => {
   let client: ReturnType<typeof createClient>;
   function createClient() {
     const result = {
-      nick: "aurotrone",
+      nick: "max",
       isReady: vi.fn(() => true),
       join: vi.fn(),
       sendPrivmsg: vi.fn(),

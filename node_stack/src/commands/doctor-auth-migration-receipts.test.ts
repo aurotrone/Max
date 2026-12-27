@@ -3,13 +3,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   prepareAuthProfileSourceReceipt as prepareReceipt,
   digestAuthProfileMigrationValue as digest,
@@ -27,29 +27,29 @@ const {
   recordAuthProfileMigrationImported: record,
   restoreAuthProfileMigrationArchiveNoClobber: restore,
 } = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
+  Symbol.for("max.authProfileMigrationReceiptsTestApi")
 ] as MigrationReceiptTestApi;
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 let receipt: Receipt;
 
 function expectStatus(status: string) {
-  const row = openAurotroneStateDatabase({ env: receipt.env })
+  const row = openMaxStateDatabase({ env: receipt.env })
     .db.prepare("SELECT status FROM migration_sources WHERE source_key = ?")
     .get(receipt.sourceKey);
   expect(row).toEqual({ status });
 }
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   await state?.cleanup();
 });
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "aurotrone-auth-receipt-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "max-auth-receipt-" });
   receipt = prepareReceipt({
     pathname: await state.writeText("credentials/oauth.json", '{"openai":{}}\n'),
-    targetDatabasePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+    targetDatabasePath: path.join(state.agentDir(), "max-agent.sqlite"),
     targetTable: "auth_profile_store",
     now: () => Date.parse("2026-07-25T12:00:00.000Z"),
     env: state.env,

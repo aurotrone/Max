@@ -1,8 +1,8 @@
 import { realpathSync, statSync, type BigIntStats, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sameFileIdentity } from "@aurotrone/fs-safe/advanced";
-import { isNotFoundPathError, isPathInside } from "@aurotrone/fs-safe/path";
+import { sameFileIdentity } from "@max/fs-safe/advanced";
+import { isNotFoundPathError, isPathInside } from "@max/fs-safe/path";
 import { normalizeWindowsNamespaceAlias } from "../infra/backup-archive-path-policy.js";
 import type { ReportBackupProgress } from "../infra/backup-progress.js";
 import { isTransientBackupPath, isVolatileBackupPath } from "../infra/backup-volatile-filter.js";
@@ -11,7 +11,7 @@ import { walkDirectory } from "../infra/fs-safe.js";
 import { isUpdateCapturePath } from "../infra/update-capture-paths.js";
 import type { ResolvedPluginBackupResource } from "../plugins/manifest-backup-resources.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 
 export type BackupAgentRoot = Readonly<{
   agentId: string;
@@ -182,7 +182,7 @@ export async function createBackupResourcePlan(params: {
   }));
   const protectedPathSet = new Set<string>([
     ...configPaths,
-    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
+    resolveMaxStateSqlitePath({ ...process.env, MAX_STATE_DIR: stateDir }),
   ]);
   const regenerableRoots: BackupRegenerableRoot[] = [];
   const exclude = (kind: BackupRegenerableKind, sourcePath: string): void => {
@@ -320,7 +320,7 @@ function createBackupPathPolicy({
         (segments[2] === "agent" &&
           (segments.length === 3 ||
             (segments.length === 4 &&
-              /^aurotrone-agent\.sqlite(?:-wal|-shm|-journal)?$/u.test(segments[3] ?? "")))))
+              /^max-agent\.sqlite(?:-wal|-shm|-journal)?$/u.test(segments[3] ?? "")))))
     ) {
       return false;
     }

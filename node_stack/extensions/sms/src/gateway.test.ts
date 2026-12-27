@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
-import type { registerPluginHttpRoute as registerPluginHttpRouteType } from "aurotrone/plugin-sdk/webhook-ingress";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { createFixtureLifetime } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
+import type { registerPluginHttpRoute as registerPluginHttpRouteType } from "max/plugin-sdk/webhook-ingress";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { collectSmsStartupWarnings, startSmsGatewayAccount } from "./gateway.js";
 import type { SmsChannelRuntime } from "./inbound.js";
@@ -47,14 +47,14 @@ const { registeredRoutes, routeUnregisters, registerPluginHttpRoute, waitUntilAb
   },
 );
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", () => ({ waitUntilAbort }));
+vi.mock("max/plugin-sdk/channel-outbound", () => ({ waitUntilAbort }));
 
 vi.mock("./ingress-spool.js", () => ({ createSmsIngressSpool }));
 vi.mock("./media.js", () => ({ tryHandleHostedSmsMediaRequest }));
 vi.mock("./webhook.js", () => ({ createSmsWebhookHandler }));
 
 // mock-isolation: Gateway fixtures control webhook registration and request admission.
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", () => ({ registerPluginHttpRoute }));
+vi.mock("max/plugin-sdk/webhook-ingress", () => ({ registerPluginHttpRoute }));
 
 function createAccount(accountId: string, webhookPath = "/webhooks/sms"): ResolvedSmsAccount {
   return createSmsTestAccount({
@@ -296,7 +296,7 @@ describe("collectSmsStartupWarnings", () => {
         publicWebhookUrl: "https://sms_gateway.example.com/webhooks/sms",
       }),
     ).toContain(
-      "- SMS: publicWebhookUrl must be a properly encoded absolute HTTP(S) URL with a valid hostname, no embedded credentials, and remain within Aurotrone's 4,000-character callback safety limit; Aurotrone will omit the per-message delivery callback until fixed.",
+      "- SMS: publicWebhookUrl must be a properly encoded absolute HTTP(S) URL with a valid hostname, no embedded credentials, and remain within Max's 4,000-character callback safety limit; Max will omit the per-message delivery callback until fixed.",
     );
   });
 });

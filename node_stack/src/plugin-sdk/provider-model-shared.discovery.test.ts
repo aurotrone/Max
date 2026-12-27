@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { buildCatalogModel } from "./provider-catalog.test-support.js";
 import { defineSelfHostedOpenAICompatibleProvider } from "./provider-model-shared.js";
@@ -31,7 +31,7 @@ async function register(id: string) {
   );
 }
 
-async function discover(id: string, config: AurotroneConfig) {
+async function discover(id: string, config: MaxConfig) {
   const provider = await register(id);
   return await provider.catalog?.run({
     config,
@@ -252,7 +252,7 @@ describe.each(["vllm", "sglang"])("%s shared catalog discovery", (id) => {
       await import("../agents/test-helpers/agent-message-fixtures.js");
     const { createColdCheckpointRequest } =
       await import("../agents/sessions/compaction/checkpoint.js");
-    const { createAssistantMessageEventStream } = await import("@aurotrone/llm-core");
+    const { createAssistantMessageEventStream } = await import("@max/llm-core");
     for (const row of catalog.provider.models.slice(0, 2)) {
       const model = {
         ...row,
@@ -370,7 +370,7 @@ describe.each(["vllm", "sglang"])("%s shared catalog discovery", (id) => {
   });
 
   it("lists advertised models using configured headers and request transport", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: { defaults: { models: { [`${id}/*`]: {} } } },
       models: {
         providers: {
@@ -425,7 +425,7 @@ describe.each(["vllm", "sglang"])("%s shared catalog discovery", (id) => {
   it.each(["configured", "env-only"])(
     "keeps %s discovery without custom headers unchanged",
     async (mode) => {
-      const config: AurotroneConfig =
+      const config: MaxConfig =
         mode === "configured"
           ? {
               agents: { defaults: { models: { [`${id}/*`]: {} } } },

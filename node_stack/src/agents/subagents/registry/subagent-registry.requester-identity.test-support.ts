@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import * as config from "../../../config/config.js";
 import { createAgentTurnTestContext } from "../../../gateway/agent-turn/agent-run-dispatch.test-support.js";
@@ -13,7 +13,7 @@ import {
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
 import { resolveGatewayOwnerOnlyToolDenylist } from "../../../security/dangerous-tools.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { resolveTurnToolSurface } from "../../agent-tools.turn-authority.js";
 import type { AnyAgentTool } from "../../tools/common.js";
 import {
@@ -30,7 +30,7 @@ export function registerRequesterIdentityTests({
   updateRun,
 }: Pick<RegistryRegistrationFixture, "registration" | "updateRun">) {
   it("retains the exact channel requester across completion without borrowing a sibling", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = { commands: { ownerAllowFrom: ["discord:original-owner"] } };
       config.setRuntimeConfigSnapshot(cfg);
       vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);
@@ -144,8 +144,8 @@ export function registerRequesterIdentityTests({
                   details: {},
                 }));
                 const tool: AnyAgentTool = {
-                  name: "aurotrone",
-                  label: "Aurotrone",
+                  name: "max",
+                  label: "Max",
                   description: "fixture",
                   parameters: {},
                   execute: effect,

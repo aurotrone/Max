@@ -1,9 +1,9 @@
 import {
   readSessionMessageIdentity,
   reduceSessionProjection,
-} from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../../../src/shared/transcript-only-aurotrone-assistant.js";
+} from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { MAX_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../../../src/shared/transcript-only-max-assistant.js";
 import { t } from "../../i18n/index.ts";
 import {
   nativeHistoryMessageSourceIdentity,
@@ -58,7 +58,7 @@ function prepareOlderHistory(messages: unknown[]) {
       const row = asOptionalRecord(message);
       return (
         row?.role === "custom" ||
-        row?.provider === AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER ||
+        row?.provider === MAX_TRANSCRIPT_ARTIFACT_PROVIDER ||
         asOptionalRecord(row?.provenance)?.kind === "internal_system"
       );
     })

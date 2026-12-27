@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync, type SQLInputValue, type StatementSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
@@ -9,18 +9,18 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { SqlConnection } from "../../infra/sql-connection.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-  isAurotroneAgentDatabaseOpen,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+  isMaxAgentDatabaseOpen,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
@@ -65,7 +65,7 @@ function insertParticipant(db: Pick<SqlConnection, "prepare">, key: string, name
 }
 
 function makeScope(name: string, agentId = "worker-1") {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make(`aurotrone-session-${name}-`) };
+  const env = { MAX_STATE_DIR: tempDirs.make(`max-session-${name}-`) };
   return { agentId, env };
 }
 
@@ -82,25 +82,25 @@ async function seedIdentity(name: string, sessionId = "session-1", key = "main")
   const scope = makeScope(name);
   const sessionKey = `agent:worker-1:${key}`;
   await seedEntry(scope, sessionKey, sessionId);
-  const database = openAurotroneAgentDatabase(scope);
+  const database = openMaxAgentDatabase(scope);
   const probe = { ...scope, sessionId, sessionKey, storePath: database.path };
   return { scope, database, probe, sessionId, sessionKey };
 }
 
 function makeSharedReader() {
   const { env } = makeScope("shared-reader");
-  const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared.sqlite");
+  const storePath = path.join(env.MAX_STATE_DIR, "shared.sqlite");
   const options = { agentId: "main", env, path: storePath };
   const scope = { agentId: "worker-1", env, storePath, projection: "list" as const };
   const sessionKey = "agent:worker-1:visible";
-  openAurotroneAgentDatabase(options);
+  openMaxAgentDatabase(options);
   writeEntry(
     { ...scope, sessionKey },
     { sessionId: "visible", updatedAt: 1, visibility: "shared" },
   );
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
   const captureDatabase = () => {
-    const result = withAurotroneAgentDatabaseReadOnly(({ db }) => db, options);
+    const result = withMaxAgentDatabaseReadOnly(({ db }) => db, options);
     if (!result.found) {
       throw new Error("Expected existing shared database");
     }
@@ -110,14 +110,14 @@ function makeSharedReader() {
 }
 
 function countRegisteredAgentDatabases(env: NodeJS.ProcessEnv): number {
-  const row = openAurotroneStateDatabase({ env })
+  const row = openMaxStateDatabase({ env })
     .db.prepare("SELECT count(*) AS count FROM agent_databases")
     .get() as { count: number };
   return row.count;
 }
 
 function clearRegisteredAgentDatabases(env: NodeJS.ProcessEnv): void {
-  openAurotroneStateDatabase({ env }).db.prepare("DELETE FROM agent_databases").run();
+  openMaxStateDatabase({ env }).db.prepare("DELETE FROM agent_databases").run();
 }
 
 beforeEach(() => {
@@ -125,8 +125,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   tempDirs.cleanup();
   vi.useRealTimers();
@@ -139,7 +139,7 @@ describe("session accessor readonly listing", () => {
     const skillsSnapshot = { prompt: "saved skill prompt", skills: [] };
     const scope = {
       agentId: "main",
-      env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-exact-projection-") },
+      env: { MAX_STATE_DIR: tempDirs.make("max-session-exact-projection-") },
       clone: false,
     };
     await upsertEntry(
@@ -189,12 +189,12 @@ describe("session accessor readonly listing", () => {
         const [descendant] = await Promise.all(descendants);
         expect(Object.is(descendant, retained)).toBe(false);
         expect(descendant?.isOpen).toBe(true);
-        expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
-        await closeAurotroneAgentDatabaseByPathAsync(storePath);
+        expect(getMaxAgentDatabaseIfOpen(options)).toBeUndefined();
+        await closeMaxAgentDatabaseByPathAsync(storePath);
         expect(descendant?.isOpen).toBe(false);
       } finally {
         await Promise.allSettled(descendants);
-        await closeAurotroneAgentDatabaseByPathAsync(storePath);
+        await closeMaxAgentDatabaseByPathAsync(storePath);
       }
     },
   );
@@ -222,7 +222,7 @@ describe("session accessor readonly listing", () => {
     } finally {
       peer.close();
     }
-    expect(getAurotroneAgentDatabaseIfOpen(options)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(options)).toBeUndefined();
   });
 
   it("returns the same entries as the writable listing for a populated agent database", async () => {
@@ -232,7 +232,7 @@ describe("session accessor readonly listing", () => {
     await seedEntry(listScope, "agent:worker-1:main", "session-1", 10);
     await seedEntry(listScope, "agent:worker-1:telegram:dm:42", "session-2", 20);
     const writableEntries = listEntries(listScope);
-    const database = expectDefined(getAurotroneAgentDatabaseIfOpen(listScope), "held agent store");
+    const database = expectDefined(getMaxAgentDatabaseIfOpen(listScope), "held agent store");
     const handle = database.db;
     const expectedSummary = {
       count: 2,
@@ -242,26 +242,26 @@ describe("session accessor readonly listing", () => {
     const summaryOptions = { recentLimit: 2, agentIds: [listScope.agentId] };
 
     expect(readSummary(listScope, summaryOptions)).toEqual(expectedSummary);
-    expect(getAurotroneAgentDatabaseIfOpen(listScope)).toBe(database);
+    expect(getMaxAgentDatabaseIfOpen(listScope)).toBe(database);
     expect(database.db).toBe(handle);
     expect(handle.isOpen).toBe(true);
     expect(handle.isTransaction).toBe(false);
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     clearRegisteredAgentDatabases(env);
 
     expect(listReadOnly(listScope)).toEqual(writableEntries);
     expect(listEntries({ ...listScope, clone: false })).toEqual(writableEntries);
     expect(readSummary(listScope, summaryOptions)).toEqual(expectedSummary);
     expect(resolveIdentity({ ...listScope, sessionId: "session-1" })).toBe("agent:worker-1:main");
-    expect(isAurotroneAgentDatabaseOpen(resolveAurotroneAgentSqlitePath(listScope))).toBe(false);
+    expect(isMaxAgentDatabaseOpen(resolveMaxAgentSqlitePath(listScope))).toBe(false);
     expect(countRegisteredAgentDatabases(env)).toBe(0);
   });
 
   it("keeps missing database probes read-only with empty exact results", () => {
     const scope = makeScope("readonly-missing");
     const { agentId, env } = scope;
-    const databasePath = resolveAurotroneAgentSqlitePath(scope);
+    const databasePath = resolveMaxAgentSqlitePath(scope);
     clearRegisteredAgentDatabases(env);
 
     expect(listReadOnly(scope)).toEqual([]);
@@ -297,7 +297,7 @@ describe("session accessor readonly listing", () => {
     for (const sessionKey of ["global", "unknown"]) {
       writeEntry({ ...scope, sessionKey }, { sessionId: sessionKey, updatedAt: 1000 });
     }
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       ensureTranscriptSessionRoot(
         database,
         { ...scope, sessionKey: "agent:main:retained", sessionId: "retained" },
@@ -305,7 +305,7 @@ describe("session accessor readonly listing", () => {
       );
     }, scope);
     listReadOnly(scope);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const update = (key: string, timestamp: number, json: string) =>
       updateNode(
         database.db,
@@ -356,7 +356,7 @@ describe("session accessor readonly listing", () => {
       ).toMatchObject({ sessionId: "pending", updatedAt: 30, label: "fresh" });
       for (const key of ["bad-json", "bad-timestamp"]) {
         expect(() => readExact({ ...scope, sessionKey: `agent:main:${key}`, projection })).toThrow(
-          "aurotrone doctor --fix",
+          "max doctor --fix",
         );
       }
     }
@@ -366,18 +366,18 @@ describe("session accessor readonly listing", () => {
       JSON.stringify({ skillsSnapshot: { prompt: "invalid prompt-only row" } }),
     );
     expect(() => readExact({ ...retainedScope, projection: "list" })).toThrow(
-      "aurotrone doctor --fix",
+      "max doctor --fix",
     );
 
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     revokeSqliteDatabaseAdmissionsForPath(database.path);
-    expect(() => readSummary(scope, options)).toThrow("aurotrone doctor --fix");
+    expect(() => readSummary(scope, options)).toThrow("max doctor --fix");
   });
 
   it("reads shared-store recent payloads and participants without dropping saved entry fields", () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-summary-batch-") };
-    const storePath = path.join(env.AUROTRONE_STATE_DIR, "shared.sqlite");
-    const database = openAurotroneAgentDatabase({ agentId: "main", env, path: storePath });
+    const env = { MAX_STATE_DIR: tempDirs.make("max-session-summary-batch-") };
+    const storePath = path.join(env.MAX_STATE_DIR, "shared.sqlite");
+    const database = openMaxAgentDatabase({ agentId: "main", env, path: storePath });
     const agentIds = Array.from({ length: 3 }, (_, index) => `worker-${index}`);
     for (const agentId of agentIds) {
       for (let index = 0; index < 3; index += 1) {
@@ -432,7 +432,7 @@ describe("session accessor readonly listing", () => {
     }
     const options = { recentLimit: 2, agentIds: [scope.agentId] };
     readSummary(scope, options);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     for (const sessionKey of keys.slice(0, 3)) {
       updateNode(database.db, sessionKey, "entry_json = '{'");
       updateNode(database.db, sessionKey, "entry_valid = 1");
@@ -490,16 +490,16 @@ describe("session accessor readonly listing", () => {
       sessionKey: "agent:migration-invalid:main",
     };
     await seedEntry(migration, migration.sessionKey, "migration-invalid-session");
-    const invalidDatabase = openAurotroneAgentDatabase(migration);
+    const invalidDatabase = openMaxAgentDatabase(migration);
     invalidDatabase.db.exec("PRAGMA user_version = 999;");
     const invalidStorePath = invalidDatabase.path;
-    await closeAurotroneAgentDatabaseByPathAsync(invalidStorePath);
+    await closeMaxAgentDatabaseByPathAsync(invalidStorePath);
     const foreignProbe = (agentId: string) => ({
       agentId,
       env,
       sessionId: `${agentId}-session`,
       sessionKey: `agent:${agentId}:main`,
-      storePath: resolveAurotroneAgentSqlitePath({ agentId, env }),
+      storePath: resolveMaxAgentSqlitePath({ agentId, env }),
     });
     const unreadable = foreignProbe("unreadable");
     fs.mkdirSync(unreadable.storePath, { recursive: true });
@@ -535,7 +535,7 @@ describe("session accessor readonly listing", () => {
     for (const sessionKey of [mainKey, otherKey]) {
       await seedEntry(scope, sessionKey, sessionId);
     }
-    const probe = { ...scope, sessionId, storePath: resolveAurotroneAgentSqlitePath(scope) };
+    const probe = { ...scope, sessionId, storePath: resolveMaxAgentSqlitePath(scope) };
 
     expect(
       readEvidence([probe, { ...probe, sessionKey: mainKey }, { ...probe, sessionKey: otherKey }]),
@@ -546,10 +546,10 @@ describe("session accessor readonly listing", () => {
     const scope = makeScope("retained-evidence");
     const sessionId = "retained-generation";
     const sessionKey = "agent:worker-1:retained";
-    runAurotroneAgentWriteTransaction((database) => {
+    runMaxAgentWriteTransaction((database) => {
       ensureTranscriptSessionRoot(database, { ...scope, sessionKey, sessionId }, 1);
     }, scope);
-    const storePath = resolveAurotroneAgentSqlitePath(scope);
+    const storePath = resolveMaxAgentSqlitePath(scope);
     const probe = { ...scope, sessionId, sessionKey, storePath };
     expect(readEvidence([probe])).toEqual([absent]);
 

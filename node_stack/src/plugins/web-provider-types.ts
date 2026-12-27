@@ -1,5 +1,5 @@
 import type { TSchema } from "typebox";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type {
   RuntimeWebFetchMetadata,
@@ -30,7 +30,7 @@ export type WebFetchProviderToolDefinition = {
 };
 
 type WebSearchProviderContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   searchConfig?: Record<string, unknown>;
   runtimeMetadata?: RuntimeWebSearchMetadata;
   agentDir?: string;
@@ -43,7 +43,7 @@ export type WebSearchProviderToolExecutionContext = {
 };
 
 type WebFetchProviderContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   fetchConfig?: Record<string, unknown>;
   runtimeMetadata?: RuntimeWebFetchMetadata;
 };
@@ -51,7 +51,7 @@ type WebFetchProviderContext = {
 export type WebSearchCredentialResolutionSource = "config" | "secretRef" | "env" | "missing";
 
 export type WebSearchProviderSetupContext = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
   prompter: WizardPrompter;
   quickstartDefaults?: boolean;
@@ -75,15 +75,15 @@ type WebProviderPluginBase = {
   inactiveSecretPaths?: string[];
   getCredentialValue: (config?: Record<string, unknown>) => unknown;
   setCredentialValue: (configTarget: Record<string, unknown>, value: unknown) => void;
-  getConfiguredCredentialValue?: (config?: AurotroneConfig) => unknown;
-  setConfiguredCredentialValue?: (configTarget: AurotroneConfig, value: unknown) => void;
-  getConfiguredCredentialFallback?: (config?: AurotroneConfig) =>
+  getConfiguredCredentialValue?: (config?: MaxConfig) => unknown;
+  setConfiguredCredentialValue?: (configTarget: MaxConfig, value: unknown) => void;
+  getConfiguredCredentialFallback?: (config?: MaxConfig) =>
     | {
         path: string;
         value: unknown;
       }
     | undefined;
-  applySelectionConfig?: (config: AurotroneConfig) => AurotroneConfig;
+  applySelectionConfig?: (config: MaxConfig) => MaxConfig;
 };
 
 export type WebSearchProviderPlugin = WebProviderPluginBase & {
@@ -91,7 +91,7 @@ export type WebSearchProviderPlugin = WebProviderPluginBase & {
   onboardingScopes?: readonly "text-inference"[];
   authProviderId?: string;
   credentialNote?: string;
-  runSetup?: (ctx: WebSearchProviderSetupContext) => AurotroneConfig | Promise<AurotroneConfig>;
+  runSetup?: (ctx: WebSearchProviderSetupContext) => MaxConfig | Promise<MaxConfig>;
   resolveRuntimeMetadata?: (
     ctx: Omit<WebSearchProviderContext, "agentDir"> & {
       resolvedCredential?: {

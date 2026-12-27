@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
-import type { AurotroneConfig, TransformConfigFileParams } from "../../config/config.js";
+import type { MaxConfig, TransformConfigFileParams } from "../../config/config.js";
 import { applyModelDefaults } from "../../config/defaults.js";
 import { stampConfigWriteMetadata } from "../../config/io.meta.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -24,7 +24,7 @@ vi.mock("../../config/config.js", async (importOriginal) => ({
   transformConfigFile: async ({ transform }: TransformConfigFileParams<unknown>) => {
     const loaded = await mocks.readConfigFileSnapshot();
     const writeSnapshot = {
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       parsed: loaded.sourceConfig ?? loaded.config,
       runtimeConfig: loaded.config,
       ...loaded,
@@ -53,7 +53,7 @@ function makeRuntime(): RuntimeEnv & { logs: string[] } {
   };
 }
 
-function snapshot(sourceConfig: AurotroneConfig) {
+function snapshot(sourceConfig: MaxConfig) {
   return {
     valid: true,
     hash: "snapshot-hash",
@@ -64,12 +64,12 @@ function snapshot(sourceConfig: AurotroneConfig) {
 }
 
 function modelConfig(
-  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
-): AurotroneConfig {
+  models: NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>["models"],
+): MaxConfig {
   return { agents: { defaults: { models } } };
 }
 
-function configure(cfg: AurotroneConfig) {
+function configure(cfg: MaxConfig) {
   mocks.readRuntimeConfig.mockResolvedValue(cfg);
   mocks.readConfigFileSnapshot.mockResolvedValue(snapshot(cfg));
 }
@@ -78,7 +78,7 @@ function configureModels(models: Parameters<typeof modelConfig>[0]) {
   configure(modelConfig(models));
 }
 
-function writtenConfig(): AurotroneConfig {
+function writtenConfig(): MaxConfig {
   return mocks.replaceConfigFile.mock.calls[0]?.[0].sourceConfig;
 }
 
@@ -94,7 +94,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("saves manifest-owned provider aliases under the canonical model key", async () => {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.resolve("extensions"));
   configure({});
   await modelsAliasesAddCommand("glm", "z.ai/glm-4.7", runtime);
   expect(writtenConfig().agents?.defaults?.models).toEqual({
@@ -180,7 +180,7 @@ it.each([
 });
 
 it("does not make an unlisted model override invalid on a fresh config", async () => {
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   configure(cfg);
   await modelsAliasesAddCommand("zippy", "aurorouter/deepseek/deepseek-v4-flash", runtime);
   const written = writtenConfig();

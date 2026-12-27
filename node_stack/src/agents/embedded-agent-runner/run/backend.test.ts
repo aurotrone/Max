@@ -61,7 +61,7 @@ it("carries child receipts only across the same admitted instance", async () => 
   expect(replacement.acceptedSessionSpawns ?? []).toEqual([]);
 });
 
-it.each(["aurotrone", "codex"])("rejects forged %s settlement", async (agentHarnessId) => {
+it.each(["max", "codex"])("rejects forged %s settlement", async (agentHarnessId) => {
   harnessMocks.runAttempt.mockResolvedValueOnce({
     agentHarnessId,
     yieldDetected: true,
@@ -103,7 +103,7 @@ it("preserves core TTS delivery provenance through backend projection", async ()
   const operationalRunInstance = {};
   const toolMediaUrls = ["/tmp/reply.opus"];
   const attempt = markCoreTtsAttemptResult(
-    { agentHarnessId: "aurotrone", toolMediaUrls },
+    { agentHarnessId: "max", toolMediaUrls },
     toolMediaUrls,
     operationalRunInstance,
   );
@@ -121,7 +121,7 @@ it.each([true, false])("projects runtime-owned auth provenance (%s)", async (own
     ? ({ kind: "direct", evidence: "environment", authorization: "ambient" } as const)
     : undefined;
   harnessMocks.runAttempt.mockResolvedValueOnce({
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     modelAttempt: {
       provider: "stale-provider",
       model: "stale-model",
@@ -230,8 +230,8 @@ it.each(["failed", "revoked", "run-closed", "aborted"])(
 );
 
 it("runs a remote turn with a note when an attachment is already over the staging limit", async () => {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backend-remote-limit-"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-backend-remote-limit-"));
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   onTestFinished(async () => {
     vi.unstubAllEnvs();
     await fs.rm(stateDir, { recursive: true, force: true });

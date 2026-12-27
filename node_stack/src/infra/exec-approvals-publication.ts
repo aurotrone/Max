@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { createStateDomainPublication } from "../state/state-domain-publication.js";
 import { parsePersistedExecApprovals } from "./exec-approvals-config.js";
 import type { ExecAuthorizationCommitInput } from "./exec-approvals-contracts.js";
@@ -33,7 +33,7 @@ export function withExecApprovalsPublication(
     operation: Parameters<SqliteWorkerAdmissionFactory>[0],
     onCommitAdmitted: () => void,
   ) => ReturnType<SqliteWorkerAdmissionFactory>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   authorizationBatch?: readonly { input: ExecAuthorizationCommitInput }[],
 ): SqliteWorkerAdmissionFactory {
   return (operation) => {

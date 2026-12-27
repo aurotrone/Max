@@ -10,7 +10,7 @@ import { captureSessionEntrySourceAssertion } from "../../config/sessions/sessio
 import { prepareSessionSourceAuthority } from "../../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import { prepareExecApprovalsCurrentRead } from "../../infra/exec-approvals-store.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { approveSessionEnvironmentCommand } from "./environments.session-exec-approval.js";
 import { captureSessionEnvironmentToolPolicy } from "./environments.session-tool-policy.js";
 import { resolveSessionEnvironmentCaller } from "./environments.session.js";
@@ -63,7 +63,7 @@ export const environmentsSessionExecHandlers: GatewayRequestHandlers = {
         }
         const action = params.action ?? "run";
         const command = {
-          argv: params.argv ? [...params.argv] : ["aurotrone-internal-workspace-process"],
+          argv: params.argv ? [...params.argv] : ["max-internal-workspace-process"],
           input: params.input,
           timeoutMs: params.timeoutMs,
           processId: params.processId,
@@ -74,7 +74,7 @@ export const environmentsSessionExecHandlers: GatewayRequestHandlers = {
           action === "run" || action === "start" ? "exec" : "process",
         );
         const readApprovals = await prepareExecApprovalsCurrentRead(
-          captureAurotroneStateWorkerContext(),
+          captureMaxStateWorkerContext(),
         );
         let approved = false;
         const resolvePolicy = () => {

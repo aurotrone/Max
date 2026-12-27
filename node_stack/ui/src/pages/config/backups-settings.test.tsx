@@ -1,4 +1,4 @@
-import type { BackupRunRecord, BackupStatusResult } from "@aurotrone/gateway-protocol";
+import type { BackupRunRecord, BackupStatusResult } from "@max/gateway-protocol";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
@@ -89,11 +89,11 @@ it("renders backup outcomes and namespace-owned schedules, probing storage only 
       everyMs: 86_400_000,
       nextRunAtMs: now + 3_600_000,
     })),
-    locations: [{ ...offsite, displayTarget: "/Volumes/Archive/aurotrone" }],
+    locations: [{ ...offsite, displayTarget: "/Volumes/Archive/max" }],
   }));
   await waitText(page, "Disk disconnected.");
   const rows = [...page.querySelectorAll(".settings-row")].map((row) => row.textContent ?? "");
-  expect(rows[0]).toMatch(/Last success: .*ago · 2 KB · Next run:.*\/Volumes\/Archive\/aurotrone/);
+  expect(rows[0]).toMatch(/Last success: .*ago · 2 KB · Next run:.*\/Volumes\/Archive\/max/);
   expect(rows[0]).toContain("Failed");
   expect(rows[1]).toContain("4 KB");
   expect(rows[1]).not.toContain("Next run:");
@@ -129,7 +129,7 @@ it("shows a failed read, recovers on refresh, and needs read access", async () =
 
   status = async () => ({ targets: [], schedules: [], locations: [] });
   clickSettings(page, "Refresh backups", true);
-  await waitText(page, "No backups yet. aurotrone backup enable --to <location>");
+  await waitText(page, "No backups yet. max backup enable --to <location>");
 
   const hello = context.gateway.snapshot.hello!;
   publish(true, client, { ...hello, auth: { ...hello.auth, scopes: [] } });

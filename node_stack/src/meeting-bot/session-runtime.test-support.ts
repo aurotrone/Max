@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
 import { vi } from "vitest";
 import type {
   MeetingParticipationAttempt,
@@ -104,7 +104,7 @@ export function createTestRuntime(
         state: "active",
         createdAt,
         updatedAt: createdAt,
-        participantIdentity: "Aurotrone",
+        participantIdentity: "Max",
         realtime: { enabled: false, toolPolicy: "none" },
         notes: [],
       };

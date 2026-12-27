@@ -1,4 +1,4 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import {
   normalizeBackgroundPreference,
   type BackgroundPreference,
@@ -13,7 +13,7 @@ export function subscribeBackgroundPreferenceIdentity(listener: () => void): () 
   return identityListeners.subscribe(listener);
 }
 
-const PREFIX = "aurotrone.control.background.v1:";
+const PREFIX = "max.control.background.v1:";
 
 export function backgroundPreferenceStorageKey(gatewayUrl: string): string | null {
   const gateway = gatewayOriginScope(gatewayUrl);

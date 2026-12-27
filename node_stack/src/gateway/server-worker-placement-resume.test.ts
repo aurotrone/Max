@@ -13,7 +13,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
 import { createGatewayWorkerPlacementRuntime } from "./server-worker-placement-startup.js";
 import { createRuntimeFactory } from "./server-worker-placement.test-support.js";
 import { REQUEST } from "./worker-environments/placement-dispatch-test-fixtures.js";
@@ -27,9 +27,9 @@ const createRuntime = createRuntimeFactory(createGatewayWorkerPlacementRuntime, 
 it.each([
   { runtime: "codex", outcome: "completed", state: "reclaimed" },
   { runtime: "codex", outcome: "completed", state: "failed" },
-  { runtime: "aurotrone", outcome: "stopped", state: "reclaimed" },
+  { runtime: "max", outcome: "stopped", state: "reclaimed" },
   { runtime: "codex", outcome: "stopped", state: "reclaimed" },
-  { runtime: "aurotrone", outcome: "superseded", state: "reclaimed" },
+  { runtime: "max", outcome: "superseded", state: "reclaimed" },
   { runtime: "codex", outcome: "superseded", state: "reclaimed" },
 ] as const)(
   "resumes $state $runtime remote-exec until $outcome",
@@ -201,7 +201,7 @@ it.each([
     } finally {
       releaseSetup.resolve();
       await pending;
-      await closeAurotroneAgentDatabasesAsync(root);
+      await closeMaxAgentDatabasesAsync(root);
     }
   },
 );

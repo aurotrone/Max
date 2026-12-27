@@ -28,7 +28,7 @@ let restoreHome: () => Promise<void>;
 
 beforeEach(async () => {
   resetMcpCliTestState();
-  const env = await createTempHomeEnv("aurotrone-cli-mcp-home-");
+  const env = await createTempHomeEnv("max-cli-mcp-home-");
   restoreHome = env.restore;
   vi.spyOn(process, "cwd").mockReturnValue(await createWorkspace());
 });
@@ -68,7 +68,7 @@ it("surfaces required OAuth authorization in status and doctor", async () => {
           {
             level: "warning",
             message:
-              "OAuth credentials require additional authorization; run aurotrone mcp login docs",
+              "OAuth credentials require additional authorization; run max mcp login docs",
           },
         ],
       },
@@ -93,8 +93,8 @@ it("shows connected requester principals in list and status output", async () =>
   );
   const listing = mockLog.mock.calls.map(([line]) => String(line)).join("\n");
   expect(listing).toContain("- context7");
-  expect(listing).toContain("Aurotrone-managed MCP servers (");
-  expect(listing).toContain("Aurotrone-managed mcp.servers entries");
+  expect(listing).toContain("Max-managed MCP servers (");
+  expect(listing).toContain("Max-managed mcp.servers entries");
   expect(listing).toContain("does not include mcporter servers from config/mcporter.json");
 
   mockLog.mockClear();

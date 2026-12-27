@@ -1,4 +1,4 @@
-import type { RouteLocation } from "@aurotrone/uirouter";
+import type { RouteLocation } from "@max/uirouter";
 import { Show } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferredCore } from "../../../src/shared/deferred.js";
@@ -141,11 +141,11 @@ function expectRetained(
 afterEach(() => {
   disposeRouterOutlets();
   routes.dispose();
-  Reflect.deleteProperty(window, "__AUROTRONE_CONTROL_UI_BASE_PATH__");
+  Reflect.deleteProperty(window, "__MAX_CONTROL_UI_BASE_PATH__");
   document.body.replaceChildren();
 });
 
-describe("aurotrone-router-outlet chat ownership", () => {
+describe("max-router-outlet chat ownership", () => {
   it.each(["error", "notFound", "unmatched location"] as const)(
     "retains only the active launcher across %s recovery",
     async (failure) => {

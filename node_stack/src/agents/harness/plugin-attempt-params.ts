@@ -1,4 +1,4 @@
-import type { ProviderModelRef as ModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef as ModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import { createExactToolMatcher, type ToolGrantOptions } from "../../shared/tool-grant.js";
 import { isHostScopedAgentToolActive } from "../agent-tools.ring-zero-context.js";
 import { appendCurrentInboundContext } from "../embedded-agent-runner/run/runtime-context-prompt.js";
@@ -113,7 +113,7 @@ function foldRuntimeEventContext(
 function applyPluginHarnessDenyAllToolPolicy<
   T extends import("./types.js").AgentHarnessAttemptParamsV3 & ToolGrantOptions,
 >(params: T, policies: ResolvedPluginHarnessToolPolicies): T {
-  if (isHostScopedAgentToolActive("aurotrone") && isSystemAgentOnlyAllowlist(params.toolsAllow)) {
+  if (isHostScopedAgentToolActive("max") && isSystemAgentOnlyAllowlist(params.toolsAllow)) {
     return params;
   }
   const prompt = resolvePluginHarnessDenyAllToolPolicyPrompt(policies);

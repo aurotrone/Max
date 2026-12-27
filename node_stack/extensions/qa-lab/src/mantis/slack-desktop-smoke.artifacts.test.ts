@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommandRunner } from "./crabbox-runtime.js";
 import { createMantisCommandRunner, writeMantisArtifacts } from "./run.test-support.js";
@@ -13,7 +13,7 @@ import {
 } from "./slack-desktop-smoke.test-support.js";
 
 // mock-isolation: Preserve actual module exports and create a fresh managed-binary mock per suite.
-vi.mock("@aurotrone/crabbox-provider/cli-runtime-api.js", async () =>
+vi.mock("@max/crabbox-provider/cli-runtime-api.js", async () =>
   (await import("./run.test-support.js")).mockManagedCrabboxBinary(),
 );
 
@@ -220,7 +220,7 @@ describe("Mantis Slack artifact ownership", () => {
     { overrides: { scenarioIds: ["slack-canary"] }, error: "--approval-checkpoints only supports" },
     { overrides: { gatewaySetup: true }, error: "--approval-checkpoints cannot be used" },
     {
-      overrides: { env: { AUROTRONE_MANTIS_HYDRATE_MODE: "invalid" } },
+      overrides: { env: { MAX_MANTIS_HYDRATE_MODE: "invalid" } },
       error: "Unsupported Mantis Slack desktop hydrate mode",
     },
   ])("preserves prior reports when options are invalid: $error", async ({ overrides, error }) => {

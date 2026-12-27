@@ -4,7 +4,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import { isAbsolute } from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { Type } from "typebox";
 import { disposeAllCodeModeRuns } from "../../src/agents/code-mode-state.js";
 import { applyCodeModeCatalog, createCodeModeTools } from "../../src/agents/code-mode.js";
@@ -26,7 +26,7 @@ import {
 import { jsonResult } from "../../src/agents/tools/tool-results.js";
 import { resolveDefaultSessionStorePath } from "../../src/config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../../src/config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../src/state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../src/state/max-agent-db.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../src/trajectory/runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "../../src/trajectory/runtime.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -35,9 +35,9 @@ const size = process.argv[2] ?? "all";
 assert(["all", "1", "5"].includes(size), "The payload size must be 1, 5, or all");
 const sizes = size === "all" ? [1, 5] : [Number(size)];
 const iterations = Number(process.argv[3] ?? 12);
-const cpuProfilePath = process.env.AUROTRONE_BENCH_TOOL_RESULT_CPU_PROFILE;
+const cpuProfilePath = process.env.MAX_BENCH_TOOL_RESULT_CPU_PROFILE;
 const allocations = size === "all" ? [false, true] : [process.argv.includes("--allocation")];
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(
   stateDir && isAbsolute(stateDir) && !existsSync(stateDir),
   "Use a new absolute synthetic state directory",
@@ -51,7 +51,7 @@ try {
     }
   }
 } finally {
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
 }
 
 async function runCase(mib: number, allocation: boolean) {
@@ -73,7 +73,7 @@ async function runCase(mib: number, allocation: boolean) {
   await manager.appendMessageAsync({ role: "user", content: "Read fixture", timestamp: 1 });
   guardSessionManager(manager, { config, runId, sessionKey });
   const recorder = await createTrajectoryRuntimeRecorder({
-    env: { ...process.env, AUROTRONE_TRAJECTORY: "1" },
+    env: { ...process.env, MAX_TRAJECTORY: "1" },
     sessionId,
     sessionKey,
     runId,

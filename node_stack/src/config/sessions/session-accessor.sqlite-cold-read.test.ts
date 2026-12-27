@@ -17,19 +17,19 @@ import {
   runSqliteImmediateTransactionSync,
 } from "../../infra/sqlite-transaction.js";
 import { flushLogger, setLoggerOverride } from "../../logging/logger.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createAurotroneTestState,
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.js";
 import { copySqliteSessionOwnedStateForCanonicalRepair } from "./session-accessor.sqlite-canonical-repair.js";
 import { replaceSessionEntry } from "./session-accessor.sqlite-entry.js";
@@ -59,11 +59,11 @@ import { searchSessionTranscriptsReadOnlySync as searchSessionTranscripts } from
 afterEach(() => vi.restoreAllMocks());
 
 let seed:
-  | (Awaited<ReturnType<typeof createHotRaceSeed>> & { state: AurotroneTestState })
+  | (Awaited<ReturnType<typeof createHotRaceSeed>> & { state: MaxTestState })
   | undefined;
 
 beforeAll(async () => {
-  const state = await createAurotroneTestState({ label: "cold-read-seed" });
+  const state = await createMaxTestState({ label: "cold-read-seed" });
   try {
     await captureRuntimeConfigAsyncReader()();
     const prepared = await createHotRaceSeed(state);
@@ -80,7 +80,7 @@ afterAll(async () => {
   seed = undefined;
 });
 
-function raceScope(state: AurotroneTestState) {
+function raceScope(state: MaxTestState) {
   return {
     agentId: "main",
     env: state.env,
@@ -97,7 +97,7 @@ const emptyStats = { eventCount: 0, maxSeq: 0, sizeBytes: 0 };
 const missingScopes = (scope: Race["scope"], count: number) =>
   Array.from({ length: count }, (_, index) => ({ ...scope, sessionId: `missing-${index}` }));
 
-async function createHotRaceSeed(state: AurotroneTestState) {
+async function createHotRaceSeed(state: MaxTestState) {
   const scope = raceScope(state);
   await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   await replaceTranscriptEvents(scope, [
@@ -113,12 +113,12 @@ async function createHotRaceSeed(state: AurotroneTestState) {
   const options = { agentId: scope.agentId, env: state.env };
   await waitForSessionTranscriptIndexReconcile(options);
   await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1 });
-  runAurotroneAgentWriteTransaction(({ db }) => {
+  runMaxAgentWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id = ?",
     ).run(scope.sessionId);
   }, options);
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   await expect(
     runSessionColdStorageMaintenance({ config: maintenanceConfig(database.path) }),
   ).resolves.toMatchObject({ archivedTranscripts: 1 });
@@ -132,7 +132,7 @@ async function createHotRaceSeed(state: AurotroneTestState) {
   await restoreSessionColdTranscript(scope);
   expect(descriptor.storage).toBe("file");
   await waitForSessionTranscriptIndexReconcile(options);
-  await closeAurotroneAgentDatabaseByPathAsync(database.path, scope.agentId);
+  await closeMaxAgentDatabaseByPathAsync(database.path, scope.agentId);
   const snapshotPath = state.path("hot-seed.sqlite");
   await createVerifiedSqliteSnapshot({
     sourcePath: database.path,
@@ -147,20 +147,20 @@ async function createHotRaceSeed(state: AurotroneTestState) {
   };
 }
 
-async function prepareRace(state: AurotroneTestState) {
+async function prepareRace(state: MaxTestState) {
   if (!seed) {
     throw new Error("Cold read seed was not prepared");
   }
   const scope = raceScope(state);
   const options = { agentId: scope.agentId, env: state.env };
-  const storePath = resolveAurotroneAgentSqlitePath(options);
+  const storePath = resolveMaxAgentSqlitePath(options);
   const descriptor = structuredClone(seed.descriptor);
   const archivePath = resolveSessionColdArchivePath(storePath, descriptor.archive_name);
   await fs.mkdir(path.dirname(storePath), { recursive: true });
   await fs.copyFile(seed.snapshotPath, storePath, fs.constants.COPYFILE_EXCL);
   await fs.mkdir(path.dirname(archivePath), { recursive: true });
   await fs.copyFile(seed.archivePath, archivePath, fs.constants.COPYFILE_EXCL);
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   const writer = openNodeSqliteDatabase(database.path);
   writer.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;");
   let committed = false;
@@ -227,8 +227,8 @@ async function prepareRace(state: AurotroneTestState) {
 
 type Race = Awaited<ReturnType<typeof prepareRace>>;
 
-async function withRace(run: (race: Race, state: AurotroneTestState) => Promise<void>) {
-  await withAurotroneTestState({ label: "cold-read-race" }, async (state) => {
+async function withRace(run: (race: Race, state: MaxTestState) => Promise<void>) {
+  await withMaxTestState({ label: "cold-read-race" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const race = await prepareRace(state);
     try {
@@ -423,10 +423,10 @@ it.each(["batch stats", "search", "mutation", "inventory"] as const)(
 );
 
 it("preserves partial-store stats, UTF-8 bytes, and batch scope-cache freshness", async () => {
-  await withAurotroneTestState({ label: "stats-batch-partial-store" }, async (state) => {
+  await withMaxTestState({ label: "stats-batch-partial-store" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const options = { agentId: "main", env: state.env, path: state.statePath("shared.sqlite") };
-    const database = openAurotroneAgentDatabase(options);
+    const database = openMaxAgentDatabase(options);
     const rawId = "orphan-\ud800";
     const raw = ` { "message": { "content": "${"🦞".repeat(4096)}" } } `;
     database.db.exec("PRAGMA foreign_keys = OFF");
@@ -532,7 +532,7 @@ it("copies a coherent canonical-repair snapshot while a peer archives", async ()
     await replaceSessionEntry({ ...race.scope, storePath: destinationOptions.path }, entry);
     const original = race.database.db.prepare("SELECT * FROM transcript_events ORDER BY seq").all();
     race.commitAfterMarkerRead();
-    runAurotroneAgentWriteTransaction((destinationDatabase) => {
+    runMaxAgentWriteTransaction((destinationDatabase) => {
       copySqliteSessionOwnedStateForCanonicalRepair({
         canonicalKey: race.scope.sessionKey,
         destinationDatabase,
@@ -543,7 +543,7 @@ it("copies a coherent canonical-repair snapshot while a peer archives", async ()
     }, destinationOptions);
     expect(race.committed()).toBe(true);
     expect(
-      openAurotroneAgentDatabase(destinationOptions)
+      openMaxAgentDatabase(destinationOptions)
         .db.prepare("SELECT * FROM transcript_events ORDER BY seq")
         .all(),
     ).toEqual(original);

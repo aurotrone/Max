@@ -6,7 +6,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { requireActivePluginChannelRegistry } from "../plugins/runtime.js";
 import type { ChannelKind, GatewayReloadPlan } from "./config-reload-plan.js";
 import type { GatewayCronState } from "./server-cron-contract.js";
@@ -33,7 +33,7 @@ export type ReloadTestFactories = {
 };
 
 export function createHotReloadPublication(
-  sourceConfig: AurotroneConfig = {},
+  sourceConfig: MaxConfig = {},
   isCurrent = () => true,
 ): GatewayHotReloadPublication {
   return { sourceConfig, isCurrent, publish: async (commit) => await commit() };
@@ -53,7 +53,7 @@ export function makePluginReloadResult(
 }
 
 export function enableChannelReloadsForTest() {
-  const previous = ["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"].map((key) => {
+  const previous = ["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"].map((key) => {
     const value = process.env[key];
     delete process.env[key];
     return { key, value };
@@ -117,14 +117,14 @@ export function createPluginReloadPlan(): GatewayReloadPlan {
 }
 
 export function createValidConfigSnapshot(
-  config: AurotroneConfig,
+  config: MaxConfig,
   hash: string,
 ): ConfigFileSnapshot {
   return createSnapshot({ sourceConfig: config, hash, raw: JSON.stringify(config) });
 }
 
 export function createConfigWriteNotification(
-  config: AurotroneConfig,
+  config: MaxConfig,
   persistedHash: string,
   revision: number,
   fingerprint: string,
@@ -134,7 +134,7 @@ export function createConfigWriteNotification(
   const sourceConfig = overrides.sourceConfig ?? config;
   const runtimeConfig = overrides.runtimeConfig ?? config;
   return {
-    configPath: "/tmp/aurotrone.json",
+    configPath: "/tmp/max.json",
     sourceConfig: config,
     runtimeConfig: config,
     persistedHash,
@@ -144,7 +144,7 @@ export function createConfigWriteNotification(
     ...overrides,
     snapshot: overrides.snapshot ?? {
       ...createValidConfigSnapshot(sourceConfig, overrides.persistedHash ?? persistedHash),
-      path: overrides.configPath ?? "/tmp/aurotrone.json",
+      path: overrides.configPath ?? "/tmp/max.json",
       runtimeConfig,
       config: runtimeConfig,
     },
@@ -178,7 +178,7 @@ export function captureConfigWriteListener(
   };
 }
 
-export function createDirectConfigWriteFixture(initialConfig: AurotroneConfig) {
+export function createDirectConfigWriteFixture(initialConfig: MaxConfig) {
   let snapshot = createValidConfigSnapshot(initialConfig, "initial");
   const ref = createConfigWriteListenerRef();
   const subscribeToWrites: ManagedGatewayConfigReloaderParams["subscribeToWrites"] = (listener) =>
@@ -266,7 +266,7 @@ export function createManagedReloadTestParams(
     initialSnapshotValid: true,
     initialSnapshotIssues: [],
     initialPluginInstallRecords: {},
-    watchPath: "/tmp/aurotrone.json",
+    watchPath: "/tmp/max.json",
     promoteSnapshot: async () => true,
     deps: {},
     broadcast: vi.fn(),
@@ -324,10 +324,10 @@ export function createManagedReloadAuthFixture(params: {
 }
 
 export function createManagedRestartSequenceConfigs() {
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
   const secret = (id: string) => ({ source: "env" as const, provider: "default", id });
-  const gatewayConfig = (port: number, token?: string, enabled = true): AurotroneConfig => ({
+  const gatewayConfig = (port: number, token?: string, enabled = true): MaxConfig => ({
     gateway: {
       port,
       reload: {},
@@ -352,7 +352,7 @@ export function createManagedRestartSequenceConfigs() {
           },
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     invalidNoopConfig: {
       ...deferredConfig,
       plugins: {
@@ -362,10 +362,10 @@ export function createManagedRestartSequenceConfigs() {
           },
         },
       },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
     replacementConfig: {
       gateway: { ...deferredConfig.gateway, bind: "lan" },
-    } satisfies AurotroneConfig,
+    } satisfies MaxConfig,
   };
 }
 

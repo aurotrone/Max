@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { OperatorRefusalError } from "../../gateway/operator-refusal.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
@@ -28,7 +28,7 @@ afterEach(() => resetPluginRuntimeStateForTest());
 
 test("delivers the unsupported-chat diagnosis before a channel turn without clearing its pin", async () =>
   withStateDirEnv("reply-non-chat-pin-", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: false },
       agents: { defaults: { model: "custom/default", models: { "custom/voice": {} } } },
     };
@@ -146,7 +146,7 @@ test("keeps thinking defaults separate for distinct literal model IDs", async ()
       selection.resolveDefaultThinkingLevel({
         provider: "custom",
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
       });
     expect(await thinking("model")).toBe("off");
     expect(await thinking("custom/model")).toBe("medium");
@@ -195,7 +195,7 @@ test.each<[string, string, string, SelectionOptions]>([
   withStateDirEnv("reply-resolved-pin-", async () => {
     const allow = fixture.allow;
     const inherited = fixture.inherited || fixture.operator === "inherited";
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: false },
       agents: {
         entries: { main: {} },

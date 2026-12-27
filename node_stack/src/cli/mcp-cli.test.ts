@@ -6,7 +6,7 @@ import type { SessionMcpRuntime } from "../agents/agent-bundle-mcp-types.js";
 import { setConfiguredMcpServer } from "../agents/mcp-config-mutation.js";
 import { REDACTED_SENTINEL } from "../config/redact-snapshot.js";
 import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { createTempHomeEnv } from "../test-utils/temp-home.js";
 import { writeFixtureJson } from "./cli-fixtures.test-support.js";
 import {
@@ -20,7 +20,7 @@ import {
   resetMcpCliTestState,
   runMcpCommand,
   setCreateSessionMcpRuntimeOverride,
-  serveAurotroneChannelMcp,
+  serveMaxChannelMcp,
 } from "./mcp-cli.test-harness.js";
 import { writeProbeMcpServer } from "./mcp-cli.test-support.js";
 import { runCliWithExitFinalization } from "./one-shot-exit.js";
@@ -172,11 +172,11 @@ let restoreHome: () => Promise<void>;
 
 beforeEach(async () => {
   resetMcpCliTestState();
-  const env = await createTempHomeEnv("aurotrone-cli-mcp-home-");
+  const env = await createTempHomeEnv("max-cli-mcp-home-");
   restoreHome = env.restore;
   home = env.home;
   workspaceDir = await createWorkspace();
-  configPath = path.join(home, ".aurotrone", "aurotrone.json");
+  configPath = path.join(home, ".max", "max.json");
   vi.spyOn(process, "cwd").mockReturnValue(workspaceDir);
 });
 
@@ -410,7 +410,7 @@ it("probes a new server while holding state ownership for its launch", async () 
   const owned: boolean[] = [];
   setCreateSessionMcpRuntimeOverride((params) =>
     probeRuntime(params, "cli-probe-custody", async () => {
-      owned.push(captureGatewayStateOwner(resolveAurotroneStateSqlitePath()) !== undefined);
+      owned.push(captureGatewayStateOwner(resolveMaxStateSqlitePath()) !== undefined);
       return catalog({ docs: { serverName: "docs", launchSummary: "node", toolCount: 0 } });
     }),
   );
@@ -531,8 +531,8 @@ it("explains only disabled servers and overrides while preserving JSON output", 
 
   const output = await runReport("probe");
   expect(output).toContain("No enabled MCP servers in");
-  expect(output).toContain("aurotrone mcp add <name> --command <command>");
-  expect(output).toContain("aurotrone mcp configure <name> --enable");
+  expect(output).toContain("max mcp add <name> --command <command>");
+  expect(output).toContain("max mcp configure <name> --enable");
   expect(output).not.toMatch(/^MCP check \(.*\):$/m);
 
   await runReport("probe", "--json");
@@ -601,7 +601,7 @@ it("reports MCP doctor setup errors and sensitive literals", async () => {
 
 it("does not flag authored MCP header/env references after environment resolution", async () => {
   vi.stubEnv("MCP_DOCTOR_AUTHORED_TOKEN", "Bearer test-token");
-  const stateDir = path.join(home, ".aurotrone");
+  const stateDir = path.join(home, ".max");
   await writeFixtureJson(path.join(stateDir, "mcp-servers.json"), {
     docs: {
       url: "https://mcp.example.com/mcp",
@@ -614,7 +614,7 @@ it("does not flag authored MCP header/env references after environment resolutio
       env: { DOCS_API_KEY: "${MCP_DOCTOR_AUTHORED_TOKEN}" },
     },
   });
-  await writeFixtureJson(path.join(stateDir, "aurotrone.json"), {
+  await writeFixtureJson(path.join(stateDir, "max.json"), {
     mcp: { servers: { $include: "./mcp-servers.json" } },
   });
 
@@ -761,7 +761,7 @@ it("removes pure disabled tombstones when enabling MCP servers", async () => {
   await mcp("configure", "bundleProbe", "--enable");
 
   const output = await runReport("list");
-  expect(output).toContain("No Aurotrone-managed MCP servers configured in ");
+  expect(output).toContain("No Max-managed MCP servers configured in ");
   expect(output).toContain("does not include mcporter servers from config/mcporter.json");
 });
 
@@ -769,7 +769,7 @@ it("fails named probes for disabled MCP servers", async () => {
   await setServer('{"enabled":false}');
 
   await expectFailure(
-    `MCP server "docs" is disabled in ${configPath}. Run aurotrone mcp configure docs --enable before checking it.`,
+    `MCP server "docs" is disabled in ${configPath}. Run max mcp configure docs --enable before checking it.`,
     "probe",
     "docs",
   );
@@ -857,7 +857,7 @@ it("warns when auto-approved Codex MCP tools have no safety annotations", async 
 
 it("fails when removing an unknown MCP server", async () => {
   await expectFailure(
-    `No MCP server named "missing" in ${configPath}. Run aurotrone mcp list to see configured servers.`,
+    `No MCP server named "missing" in ${configPath}. Run max mcp list to see configured servers.`,
     "unset",
     "missing",
   );
@@ -875,7 +875,7 @@ it("starts the channel bridge with parsed serve options", async () => {
       "--verbose": true,
     }),
   );
-  expect(serveAurotroneChannelMcp).toHaveBeenCalledWith({
+  expect(serveMaxChannelMcp).toHaveBeenCalledWith({
     gatewayUrl: "ws://127.0.0.1:18789",
     gatewayToken: "secret-token",
     gatewayPassword: undefined,
@@ -887,9 +887,9 @@ it("starts the channel bridge with parsed serve options", async () => {
 it("reports serve flag errors as-is and start failures with one hint period", async () => {
   const modeError = 'Invalid --claude-channel-mode value. Use "auto", "on", or "off".';
   await expectFailure(modeError, "serve", "--claude-channel-mode", "bad");
-  serveAurotroneChannelMcp.mockRejectedValueOnce(new Error("gateway closed (1006)."));
+  serveMaxChannelMcp.mockRejectedValueOnce(new Error("gateway closed (1006)."));
   await expectFailure(
-    "MCP server failed to start: gateway closed (1006). Run aurotrone gateway status --deep --require-rpc to inspect Gateway health.",
+    "MCP server failed to start: gateway closed (1006). Run max gateway status --deep --require-rpc to inspect Gateway health.",
     "serve",
   );
 });
@@ -906,7 +906,7 @@ it("emits one JSON failure for an unknown server in show", async () => {
 });
 
 it("emits one JSON failure for invalid config in probe", async () => {
-  await fs.writeFile(path.join(home, ".aurotrone", "aurotrone.json"), "{ invalid");
+  await fs.writeFile(path.join(home, ".max", "max.json"), "{ invalid");
   expect(await readJsonFailure("probe")).toEqual({
     ok: false,
     error: {

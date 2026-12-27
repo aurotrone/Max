@@ -1,6 +1,6 @@
 import { normalizeTestText } from "../../test/helpers/normalize-text.js";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import {
@@ -86,10 +86,10 @@ export function fallbackRoute(
 
 export function providerModels(
   ...rows: [string, string, Partial<ModelDefinitionConfig>][]
-): AurotroneConfig {
+): MaxConfig {
   const providers: Record<string, { models: Partial<ModelDefinitionConfig>[] }> = {};
   for (const [provider, id, fields] of rows) {
     (providers[provider] ??= { models: [] }).models.push({ id, ...fields });
   }
-  return { models: { providers } } as unknown as AurotroneConfig;
+  return { models: { providers } } as unknown as MaxConfig;
 }

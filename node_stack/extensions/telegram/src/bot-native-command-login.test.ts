@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { setImmediate } from "node:timers/promises";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import type { getSessionEntryAsync, SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import type { getSessionEntryAsync, SessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
   observeHostDataSql,
   useSessionStoreTempDirs,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createLoginResult,
@@ -106,9 +106,9 @@ vi.mock("./bot-native-commands.runtime.js", () => ({
     }) => ({ sessionKey: baseSessionKey, parentSessionKey }),
   ),
 }));
-vi.mock("aurotrone/plugin-sdk/session-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/session-store-runtime")>(
-    "aurotrone/plugin-sdk/session-store-runtime",
+vi.mock("max/plugin-sdk/session-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/session-store-runtime")>(
+    "max/plugin-sdk/session-store-runtime",
   );
   return {
     ...actual,
@@ -125,7 +125,7 @@ function resetLoginCommandMocks() {
   sessionMocks.getSessionEntry
     .mockReset()
     .mockImplementation(async ({ sessionKey }) => sessionStore[sessionKey]);
-  sessionMocks.resolveStorePath.mockReset().mockReturnValue("/tmp/aurotrone-sessions.json");
+  sessionMocks.resolveStorePath.mockReset().mockReturnValue("/tmp/max-sessions.json");
   sessionMocks.prepareSessionEntryPatch.mockReset().mockImplementation(async (params) => {
     const current = sessionStore[params.sessionKey];
     if (!current) {
@@ -278,7 +278,7 @@ describe("registerTelegramNativeCommands /login", () => {
     expect(loginFlow).not.toHaveBeenCalled();
     const texts = messages(sendMessage);
     expect(texts).toContain(
-      "Provider login requires a private chat or the Aurotrone app. Open a private chat with Aurotrone and send `/login` there.",
+      "Provider login requires a private chat or the Max app. Open a private chat with Max and send `/login` there.",
     );
     expect(texts.join("\n")).not.toContain("SECRET");
     expect(texts.join("\n")).not.toContain("https://auth.openai.com/codex/device");
@@ -293,7 +293,7 @@ describe("registerTelegramNativeCommands /login", () => {
           allowFrom: { telegram: ["200"] },
           ownerAllowFrom: ["999"],
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       loginFlow,
     });
 
@@ -301,7 +301,7 @@ describe("registerTelegramNativeCommands /login", () => {
 
     expect(loginFlow).not.toHaveBeenCalled();
     expect(messages(sendMessage)).toContain(
-      "Only an Aurotrone owner can sign in here. Ask the owner to connect this provider or grant you owner access.",
+      "Only an Max owner can sign in here. Ask the owner to connect this provider or grant you owner access.",
     );
   });
 

@@ -37,15 +37,15 @@ if (values.prepare) {
 }
 process.env = {
   ...createGatewayBenchEnv(path.join(fixture, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: fixture,
+  MAX_STATE_DIR: fixture,
   TMPDIR: path.join(fixture, "tmp"),
 };
-const owner = await import("../../src/state/aurotrone-agent-db.js");
+const owner = await import("../../src/state/max-agent-db.js");
 const options = { agentId: "main", env: process.env };
 const sessionKey = "agent:main:admission-freshness-0";
 const sessionId = "admission-freshness-0";
 const inspector = new Session();
-const reservations = channel("aurotrone.agent-database.reservation");
+const reservations = channel("max.agent-database.reservation");
 let orderedReads = 0;
 const observeReservation = (event: unknown) => {
   if (
@@ -58,13 +58,13 @@ const observeReservation = (event: unknown) => {
   }
 };
 try {
-  const database = owner.openAurotroneAgentDatabase(options);
+  const database = owner.openMaxAgentDatabase(options);
   if (values.prepare) {
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
     const { appendTranscriptEventsInTransaction } =
       await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
-    owner.runAurotroneAgentWriteTransaction(() => {
+    owner.runMaxAgentWriteTransaction(() => {
       for (let index = 0; index < 10_000; index++) {
         writeSessionEntry(database, `agent:main:admission-freshness-${index}`, {
           sessionId: `admission-freshness-${index}`,
@@ -273,7 +273,7 @@ try {
 } finally {
   reservations.unsubscribe(observeReservation);
   inspector.disconnect();
-  await owner.closeAurotroneAgentDatabasesAsync();
-  const state = await import("../../src/state/aurotrone-state-db.js");
-  await state.closeAurotroneStateDatabaseAsync();
+  await owner.closeMaxAgentDatabasesAsync();
+  const state = await import("../../src/state/max-state-db.js");
+  await state.closeMaxStateDatabaseAsync();
 }

@@ -1,14 +1,14 @@
 import type {
   AudioTranscriptionConfigContext,
   MediaUnderstandingProvider,
-} from "aurotrone/plugin-sdk/media-understanding";
+} from "max/plugin-sdk/media-understanding";
 import {
   ensureAuthProfileStoreAsync,
   listProfilesForProvider,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { requireApiKey, resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { transcribeOpenAiCompatibleAudio } from "aurotrone/plugin-sdk/provider-http";
-import { fetchWithRuntimeDispatcher } from "aurotrone/plugin-sdk/runtime-fetch";
+} from "max/plugin-sdk/provider-auth";
+import { requireApiKey, resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
+import { transcribeOpenAiCompatibleAudio } from "max/plugin-sdk/provider-http";
+import { fetchWithRuntimeDispatcher } from "max/plugin-sdk/runtime-fetch";
 import { normalizeAuroRouterRootUrl } from "./base-url.js";
 
 const MODEL = "gpt-4o-transcribe";

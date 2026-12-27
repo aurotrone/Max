@@ -4,11 +4,11 @@ import {
   modelSupportsVision,
   resolveAgentDir,
   resolveDefaultModelForAgent,
-} from "aurotrone/plugin-sdk/agent-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/agent-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export async function resolveStickerVisionSupportRuntime(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId?: string;
 }): Promise<boolean> {
   const catalog = await loadPreparedModelCatalog({

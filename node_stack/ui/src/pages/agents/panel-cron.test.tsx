@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -231,7 +231,7 @@ describe("Agent Cron native reads and actions", () => {
         ? { enabled: true, jobs: 1, nextWakeAtMs: null }
         : cronJobsListResponse([job("main")]);
     });
-    const host = document.createElement("aurotrone-toast-host");
+    const host = document.createElement("max-toast-host");
     document.body.append(host);
     try {
       await host.updateComplete;

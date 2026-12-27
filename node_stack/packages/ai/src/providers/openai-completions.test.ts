@@ -444,7 +444,7 @@ describe("OpenAI-compatible completions params", () => {
       role: "user",
       content: "hi\n\nRuntime facts",
     });
-    expect(JSON.stringify(messages)).not.toContain("AUROTRONE_CACHE_BOUNDARY");
+    expect(JSON.stringify(messages)).not.toContain("MAX_CACHE_BOUNDARY");
   });
 
   it.each([
@@ -466,8 +466,8 @@ describe("OpenAI-compatible completions params", () => {
     );
     const messages = capturedMessages as Array<{ role: string; content: unknown }>;
     const serialized = JSON.stringify(messages);
-    expect(serialized).not.toContain("AUROTRONE_CACHE_BOUNDARY");
-    expect(serialized).not.toContain("AUROTRONE-RELOCATABLE-BOUNDARY");
+    expect(serialized).not.toContain("MAX_CACHE_BOUNDARY");
+    expect(serialized).not.toContain("MAX-RELOCATABLE-BOUNDARY");
     expect(messages[0]).toEqual({
       role: "system",
       content: [
@@ -507,7 +507,7 @@ describe("OpenAI-compatible completions params", () => {
           { role: "user", content: "stable question", timestamp: 1 },
           {
             role: "user",
-            content: "Aurotrone runtime context:\nvolatile current-turn metadata",
+            content: "Max runtime context:\nvolatile current-turn metadata",
             timestamp: 2,
             runtimeContext: {},
           },

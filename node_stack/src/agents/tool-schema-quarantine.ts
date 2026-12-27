@@ -111,7 +111,7 @@ export async function logRuntimeToolSchemaQuarantine(params: {
       })
       .join("; ");
     log.warn(
-      `[tools] quarantined ${params.diagnostics.length} unsupported tool schema${params.diagnostics.length === 1 ? "" : "s"} before model runtime projection: ${summary}. Run aurotrone doctor for details.`,
+      `[tools] quarantined ${params.diagnostics.length} unsupported tool schema${params.diagnostics.length === 1 ? "" : "s"} before model runtime projection: ${summary}. Run max doctor for details.`,
     );
     await recovered;
   } finally {

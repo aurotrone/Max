@@ -4,9 +4,9 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
-it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_OWNER_ASSIGNMENT !== "1")(
+it.skipIf(!isLiveTestEnabled() || process.env.MAX_LIVE_OWNER_ASSIGNMENT !== "1")(
   "continues authorized work when owner assignment and profile lookup cannot resolve a person",
   { timeout: 240_000 },
   async (ctx) => {
@@ -15,16 +15,16 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_OWNER_ASSIGNMENT !=
       return;
     }
     const profile = "owner-proof-" + randomUUID();
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: profile,
-      entrypoint: ["aurotrone.mjs", "--profile", profile],
+      entrypoint: ["max.mjs", "--profile", profile],
       state: { layout: "split" },
       config: {
         plugins: { allow: ["openai"], slots: { memory: "none" } },
         agents: {
           defaults: {
             model: { primary: "openai/gpt-6.1-sol" },
-            models: { "openai/gpt-6.1-sol": { agentRuntime: { id: "aurotrone" } } },
+            models: { "openai/gpt-6.1-sol": { agentRuntime: { id: "max" } } },
             thinkingDefault: "low",
             skills: [],
           },
@@ -34,8 +34,8 @@ it.skipIf(!isLiveTestEnabled() || process.env.AUROTRONE_LIVE_OWNER_ASSIGNMENT !=
       },
       env: {
         OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
       },
       startTimeoutMs: 120_000,
       stopTimeoutMs: 30_000,

@@ -5,14 +5,14 @@ import {
   CliBackendAuthProfilePreparationError,
   type CliBackendPreparedExecution,
   type CliBackendToolAvailability,
-} from "aurotrone/plugin-sdk/cli-backend";
-import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/cli-backend";
+import { replaceFileAtomic } from "max/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir, tempWorkspace } from "max/plugin-sdk/temp-path";
 import {
   assertGeminiCliLiteralIsolatedPrompt,
   GEMINI_CLI_EXACT_TOOL_ENV_BARRIERS,
@@ -96,7 +96,7 @@ type GeminiCliPreparedExecution = CliBackendPreparedExecution & {
 function throwUnsupportedGeminiCredential(credential: GeminiAuthProfileCredential): never {
   if (credential.provider === VERCEL_AI_GATEWAY_PROVIDER_ID) {
     throw new Error(
-      "Gemini CLI execution cannot use a vercel-ai-gateway auth profile. Use the Aurotrone vercel-ai-gateway provider instead.",
+      "Gemini CLI execution cannot use a vercel-ai-gateway auth profile. Use the Max vercel-ai-gateway provider instead.",
     );
   }
   throw new Error("Gemini CLI execution requires a google-gemini-cli auth profile.");
@@ -142,7 +142,7 @@ function requireGeminiOAuthCredential(
     !Number.isFinite(credential.expires)
   ) {
     throw new CliBackendAuthProfilePreparationError(
-      `Gemini CLI OAuth profile is incomplete and cannot be repaired by Aurotrone. ${GEMINI_CLI_SUPPORTED_AUTH_GUIDANCE}`,
+      `Gemini CLI OAuth profile is incomplete and cannot be repaired by Max. ${GEMINI_CLI_SUPPORTED_AUTH_GUIDANCE}`,
     );
   }
 
@@ -236,7 +236,7 @@ async function buildGeminiCliSystemSettings(
     const enforcedType = normalizeOptionalString(auth.enforcedType);
     if (enforcedType && enforcedType !== selectedType) {
       throw new Error(
-        `Gemini CLI system settings enforce ${enforcedType} auth, but the selected Aurotrone profile requires ${selectedType}.`,
+        `Gemini CLI system settings enforce ${enforcedType} auth, but the selected Max profile requires ${selectedType}.`,
       );
     }
     security.auth = { ...auth, selectedType };
@@ -322,15 +322,15 @@ function applyGeminiCliToolAvailability(
     throw new Error("Gemini CLI cannot expose backend-native tools in an exact restricted run.");
   }
   const mcpServers = asOptionalRecord(base.mcpServers);
-  const exposesAurotroneTools = availability.openAuro.length > 0;
+  const exposesMaxTools = availability.openAuro.length > 0;
   let restrictedMcpServers: Record<string, unknown> = {};
-  if (exposesAurotroneTools) {
-    const openAuroMcpServer = mcpServers?.aurotrone;
+  if (exposesMaxTools) {
+    const openAuroMcpServer = mcpServers?.max;
     if (!isRecord(openAuroMcpServer)) {
-      throw new Error("Gemini CLI exact tool availability requires the Aurotrone MCP server.");
+      throw new Error("Gemini CLI exact tool availability requires the Max MCP server.");
     }
     restrictedMcpServers = {
-      aurotrone: {
+      max: {
         ...openAuroMcpServer,
         includeTools: [...availability.openAuro],
       },
@@ -345,7 +345,7 @@ function applyGeminiCliToolAvailability(
   } = asOptionalRecord(base.tools) ?? {};
   const { serverCommand: _serverCommand, ...nonAuthorityMcpSettings } =
     asOptionalRecord(base.mcp) ?? {};
-  const allowedMcpServers = exposesAurotroneTools ? ["aurotrone"] : [crypto.randomUUID()];
+  const allowedMcpServers = exposesMaxTools ? ["max"] : [crypto.randomUUID()];
   const agents = asOptionalRecord(base.agents);
   const agentOverrides = asOptionalRecord(agents?.overrides);
   const security = asOptionalRecord(base.security);
@@ -357,7 +357,7 @@ function applyGeminiCliToolAvailability(
     },
     tools: {
       ...nonAuthorityToolSettings,
-      core: exposesAurotroneTools ? ["mcp_aurotrone_*"] : [],
+      core: exposesMaxTools ? ["mcp_max_*"] : [],
       discoveryCommand: "",
       callCommand: "",
     },
@@ -402,7 +402,7 @@ function formatGeminiCliAdminPolicy(availability: CliBackendToolAvailability): s
     '[[rule]]\ntoolName = "*"\ndecision = "deny"\npriority = 100\n',
     ...availability.openAuro.map(
       (name) =>
-        `[[rule]]\nmcpName = "aurotrone"\ntoolName = ${JSON.stringify(name)}\ndecision = "allow"\npriority = 200\n`,
+        `[[rule]]\nmcpName = "max"\ntoolName = ${JSON.stringify(name)}\ndecision = "allow"\npriority = 200\n`,
     ),
   ].join("\n");
 }
@@ -473,8 +473,8 @@ async function prepareGeminiCliCredentialHome(
   const persistentProfileHome =
     isolated || profileExactToolAvailability ? undefined : resolveGeminiCliProfileHome(ctx);
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-gemini-cli-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-gemini-cli-",
   });
   const { home, geminiDir } = persistentProfileHome ?? {
     home: path.join(workspace.dir, "home"),
@@ -576,8 +576,8 @@ async function prepareGeminiCliRestrictedSystemSettings(
     ambientAuth.safeSettings,
   );
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-gemini-cli-policy-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-gemini-cli-policy-",
   });
   const systemSettingsPath = workspace.path("settings.json");
   const adminPolicyPath = workspace.path("admin-policy.toml");

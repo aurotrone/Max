@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
 import { resolveGatewayLockDirForCanonicalStateDir } from "../config/paths.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateDirForDatabasePath } from "../state/max-state-db.paths.js";
 import { sha256HexPrefixCore } from "./crypto-digest.js";
 import {
   resolveIdentityPathViaExistingAncestor,
@@ -15,7 +15,7 @@ import { applyPrivateModeSync } from "./private-mode.js";
 export type StateOwnerDirectoryIdentity = { path: string; dev: bigint; ino: bigint };
 
 const LOCAL_STATE_FILESYSTEM_GUIDANCE =
-  "Run Aurotrone as the user that owns its state directory, and keep that directory on a local filesystem that supports file ownership and permissions";
+  "Run Max as the user that owns its state directory, and keep that directory on a local filesystem that supports file ownership and permissions";
 
 export function ensureOwnerDirectory(
   directory: string,
@@ -125,9 +125,9 @@ function stateOwnerDirectory(canonical: string): string {
         os.homedir(),
         "AppData",
         "Local",
-        "Aurotrone",
+        "Max",
         "locks",
-        uid === undefined ? "aurotrone-state-owners" : `aurotrone-state-owners-${uid}`,
+        uid === undefined ? "max-state-owners" : `max-state-owners-${uid}`,
       )
-    : resolveGatewayLockDirForCanonicalStateDir(resolveAurotroneStateDirForDatabasePath(canonical));
+    : resolveGatewayLockDirForCanonicalStateDir(resolveMaxStateDirForDatabasePath(canonical));
 }

@@ -1,7 +1,7 @@
 import { redo, undo } from "@codemirror/commands";
 import { StateEffect } from "@codemirror/state";
 import { Decoration, EditorView } from "@codemirror/view";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import type { HumanMention } from "../../lib/chat/chat-types.ts";
@@ -98,7 +98,7 @@ function bobClipboard() {
   const clipboard = new DataTransfer();
   clipboard.setData("text/plain", "@Bob");
   clipboard.setData(
-    "application/x-aurotrone-mentions",
+    "application/x-max-mentions",
     JSON.stringify([{ profileId: "bob", start: 0, end: 4 }]),
   );
   return clipboard;
@@ -522,7 +522,7 @@ describe.each(["chat", "new-session"] as const)("%s document-aware composer", (k
     expect(f.inputEvents.at(-1)?.data).toBeNull();
     expect(f.view.state.doc.length).toBe(f.raw().length);
     expect(f.mentions()).toEqual([]);
-    expect(JSON.parse(cut.getData("application/x-aurotrone-mentions"))).toEqual([
+    expect(JSON.parse(cut.getData("application/x-max-mentions"))).toEqual([
       { profileId: "alex-one", start: 0, end: 5 },
     ]);
     selectComposerInput(f.input, 4, 9);

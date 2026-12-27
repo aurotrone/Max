@@ -32,7 +32,7 @@ function delivery(
     ...turn("assistant", content, 1000 + seq),
     provenance: { ...provenance, sourceSessionKey: sessionKey },
     senderSession: { sessionKey, agentId: "main", ...(label ? { label } : {}) },
-    __aurotrone: {
+    __max: {
       id: "delivery-" + seq,
       seq,
       ...(provenance.kind === "inter_session" ? { runId: "run-" + seq } : {}),
@@ -114,7 +114,7 @@ suite.define(() => {
               {
                 ...turn("assistant", answerText, labeled ? 4000 : 3000),
                 phase: "final_answer",
-                __aurotrone: { id: "answer", seq: labels.length + 2, runId: "answer-run" },
+                __max: { id: "answer", seq: labels.length + 2, runId: "answer-run" },
               },
             ],
           );
@@ -236,7 +236,7 @@ suite.define(() => {
           const first = bubbles.first();
           await first.getByText("Review the update.", { exact: false }).first().waitFor();
           await page.evaluate(() => document.fonts.ready);
-          if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+          if (process.env.MAX_UI_E2E_ARTIFACT_DIR) {
             await group.screenshot({
               path: path.join(
                 createControlUiE2eArtifactDir("inter-session-preview"),

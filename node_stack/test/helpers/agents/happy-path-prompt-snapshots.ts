@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import {
   buildSourceConversationContext,
   buildGroupIntro,
@@ -10,13 +10,13 @@ import {
 } from "../../../src/auto-reply/reply/inbound-meta.js";
 import type { TemplateContext } from "../../../src/auto-reply/templating.js";
 import { normalizeChatType } from "../../../src/channels/chat-type.js";
-import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../src/config/types.max.js";
 import type {
   AnyAgentTool,
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
 } from "../../../src/plugin-sdk/agent-harness-runtime.js";
 import { normalizeAgentRuntimeTools } from "../../../src/plugin-sdk/agent-harness-runtime.js";
-import { createAurotroneCodingTools } from "../../../src/plugin-sdk/agent-harness.js";
+import { createMaxCodingTools } from "../../../src/plugin-sdk/agent-harness.js";
 import type { PluginRegistry } from "../../../src/plugins/registry.js";
 import {
   getActivePluginRegistry,
@@ -33,9 +33,9 @@ import {
   CODEX_RUNTIME_HAPPY_PATH_PROMPT_SNAPSHOT_DIR,
 } from "./prompt-snapshot-paths.js";
 
-const WORKSPACE_DIR = "/tmp/aurotrone-happy-path/workspace";
-const AGENT_DIR = "/tmp/aurotrone-happy-path/agent";
-const SESSION_FILE = "/tmp/aurotrone-happy-path/session.jsonl";
+const WORKSPACE_DIR = "/tmp/max-happy-path/workspace";
+const AGENT_DIR = "/tmp/max-happy-path/agent";
+const SESSION_FILE = "/tmp/max-happy-path/session.jsonl";
 const MODEL_ID = "gpt-5.5";
 const CODEX_YOLO_PERMISSION_INSTRUCTIONS = [
   "Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `danger-full-access`: No filesystem sandboxing - all commands are permitted. Network access is enabled.",
@@ -232,7 +232,7 @@ const CODEX_WORKSPACE_PERSONA_FILES = [
 ] as const;
 
 const CODEX_WORKSPACE_BOOTSTRAP_PROMPT_CONTEXT = [
-  "Aurotrone loaded these user-editable workspace files for the current turn. Codex loads AGENTS.md natively. SOUL.md, IDENTITY.md, and USER.md are prepared separately from user input and are not repeated here.",
+  "Max loaded these user-editable workspace files for the current turn. Codex loads AGENTS.md natively. SOUL.md, IDENTITY.md, and USER.md are prepared separately from user input and are not repeated here.",
   "",
   "# Project Context",
   "",
@@ -249,9 +249,9 @@ const CODEX_WORKSPACE_BOOTSTRAP_PROMPT_CONTEXT = [
   .trim();
 
 const CODEX_WORKSPACE_PERSONA_INSTRUCTIONS = [
-  "## Aurotrone Agent Soul",
+  "## Max Agent Soul",
   "",
-  "Aurotrone loaded these workspace instruction files from the active agent workspace. They are the canonical definitions of who you are, how you think and work, and the human you work alongside. Internalize and follow them accordingly.",
+  "Max loaded these workspace instruction files from the active agent workspace. They are the canonical definitions of who you are, how you think and work, and the human you work alongside. Internalize and follow them accordingly.",
   "",
   ...CODEX_WORKSPACE_PERSONA_FILES.flatMap((file) => [`### ${file.path}`, "", file.content, ""]),
 ]
@@ -262,7 +262,7 @@ const CODEX_PROMPT_SNAPSHOT_THREAD_CONFIG = {
   "features.code_mode_only": false,
 };
 
-const baseConfig: AurotroneConfig = {
+const baseConfig: MaxConfig = {
   messages: {
     groupChat: {
       visibleReplies: "message_tool",
@@ -276,7 +276,7 @@ const baseConfig: AurotroneConfig = {
   },
 };
 
-const dynamicToolsConfig: AurotroneConfig = {
+const dynamicToolsConfig: MaxConfig = {
   ...baseConfig,
   channels: {
     telegram: { botToken: "synthetic-telegram-token" },
@@ -433,7 +433,7 @@ function createDynamicTools(params: {
   ctx: TemplateContext;
   trigger: "user";
 }): CodexDynamicToolSpec[] {
-  const tools = createAurotroneCodingTools({
+  const tools = createMaxCodingTools({
     agentId: "main",
     workspaceDir: WORKSPACE_DIR,
     agentDir: AGENT_DIR,
@@ -465,7 +465,7 @@ function createDynamicTools(params: {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeAurotroneTools: true,
+      includeMaxTools: true,
       includePluginTools: false,
     },
   });
@@ -524,10 +524,10 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
     SenderId: "424242",
     SenderName: "Pash",
     SenderUsername: "pash",
-    GroupSubject: "Aurotrone maintainers",
+    GroupSubject: "Max maintainers",
     GroupChannel: "#agent-sandbox",
-    GroupSpace: "Aurotrone",
-    ConversationLabel: "Aurotrone/#agent-sandbox",
+    GroupSpace: "Max",
+    ConversationLabel: "Max/#agent-sandbox",
     WasMentioned: true,
     InboundHistory: [
       {
@@ -536,10 +536,10 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
       },
       {
         sender: "Pash",
-        body: "@Aurotrone please verify the Codex happy path too.",
+        body: "@Max please verify the Codex happy path too.",
       },
     ],
-    Body: "@Aurotrone can you audit whether this prompt path has conflicting silence instructions?",
+    Body: "@Max can you audit whether this prompt path has conflicting silence instructions?",
     BodyStripped: "can you audit whether this prompt path has conflicting silence instructions?",
   };
   const telegramDirectTools = await createScenarioDynamicTools({
@@ -559,7 +559,7 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
       title: "Telegram Direct Codex Message Tool Turn",
       notes: [
         "Default happy path: OpenAI model through the Codex harness/runtime, Telegram direct conversation, and message-tool-only visible replies.",
-        "A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to Aurotrone/Codex.",
+        "A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to Max/Codex.",
       ],
       trigger: "user",
       ctx: telegramDirectCtx,
@@ -678,7 +678,7 @@ function renderModelBoundPromptLayers(params: {
       const role = entry.kind === "application" ? "Developer" : "User";
       const tag = entry.kind === "application" ? key : `external_${key}`;
       return {
-        heading: `### ${role}: Aurotrone Additional Context (${key})`,
+        heading: `### ${role}: Max Additional Context (${key})`,
         text: `<${tag}>${entry.value}</${tag}>`,
       };
     });
@@ -700,7 +700,7 @@ function renderModelBoundPromptLayers(params: {
   return [
     "## Reconstructed Model-Bound Prompt Layers",
     "",
-    "This is the deterministic model-bound layer stack Aurotrone can snapshot for the Codex happy path. It uses Aurotrone's thread/start base instructions in place of Codex's model prompt, appends any parent-local context (a selected personal profile overlay or cron policy) to the model request instructions, then adds the Codex permission developer text, Codex thread config instructions when present, Aurotrone developer instructions including managed collaboration policy and workspace persona, any supplied per-turn collaboration text, supplied additional context with its native role, turn input with Aurotrone runtime context, and the Aurotrone dynamic tool catalog. Codex can still add runtime-owned context such as native workspace `AGENTS.md`, environment context, memories, app/plugin instructions, and built-in collaboration-mode instructions inside the Codex runtime.",
+    "This is the deterministic model-bound layer stack Max can snapshot for the Codex happy path. It uses Max's thread/start base instructions in place of Codex's model prompt, appends any parent-local context (a selected personal profile overlay or cron policy) to the model request instructions, then adds the Codex permission developer text, Codex thread config instructions when present, Max developer instructions including managed collaboration policy and workspace persona, any supplied per-turn collaboration text, supplied additional context with its native role, turn input with Max runtime context, and the Max dynamic tool catalog. Codex can still add runtime-owned context such as native workspace `AGENTS.md`, environment context, memories, app/plugin instructions, and built-in collaboration-mode instructions inside the Codex runtime.",
     "",
     "### Layer Metadata",
     "",
@@ -716,7 +716,7 @@ function renderModelBoundPromptLayers(params: {
           baseInstructionsFrom: "extensions/codex app-server thread/start baseInstructions",
           configInstructionsFrom: "extensions/codex app-server thread/start config.instructions",
           workspaceBootstrapContextFrom:
-            "extensions/codex app-server turn/start input Aurotrone runtime context",
+            "extensions/codex app-server turn/start input Max runtime context",
           developerInstructionsFrom:
             "extensions/codex app-server thread/start developerInstructions",
           parentLocalInstructionsFrom: "extensions/codex inference relay Responses.instructions",
@@ -729,7 +729,7 @@ function renderModelBoundPromptLayers(params: {
         limitations: [
           "This is a reconstructed prompt-layer snapshot, not a byte-for-byte raw OpenAI request captured from Codex core.",
           "Additional context shows this turn's supplied values; native truncation, deduplication and retained history are not simulated.",
-          "Codex-owned workspace AGENTS.md, environment context, memories, app/plugin instructions, and provider tool serialization are still runtime-owned gaps until Codex exposes a rendered-prompt inspection API. Ordinary managed sessions suppress the native Default collaboration block; their collaboration policy is included in Aurotrone developer instructions above.",
+          "Codex-owned workspace AGENTS.md, environment context, memories, app/plugin instructions, and provider tool serialization are still runtime-owned gaps until Codex exposes a rendered-prompt inspection API. Ordinary managed sessions suppress the native Default collaboration block; their collaboration policy is included in Max developer instructions above.",
         ],
       }),
     ),
@@ -753,11 +753,11 @@ function renderModelBoundPromptLayers(params: {
       }),
     ),
     "",
-    "### System: Aurotrone Base Instructions",
+    "### System: Max Base Instructions",
     "",
     markdownFence("text", openAuroBaseInstructions),
     "",
-    "### Request Instructions: Aurotrone Parent-Local Context",
+    "### Request Instructions: Max Parent-Local Context",
     "",
     "Appended to the same top-level model request instructions, not to native conversation history.",
     "",
@@ -771,7 +771,7 @@ function renderModelBoundPromptLayers(params: {
     "",
     markdownFence("text", codexConfigInstructions),
     "",
-    "### Developer: Aurotrone Runtime Instructions",
+    "### Developer: Max Runtime Instructions",
     "",
     markdownFence("text", openAuroDeveloperInstructions),
     "",
@@ -779,7 +779,7 @@ function renderModelBoundPromptLayers(params: {
     "",
     codexCollaborationModeInstructions
       ? markdownFence("text", codexCollaborationModeInstructions)
-      : "No per-turn collaboration text is supplied. Ordinary managed sessions suppress native Default-mode rendering and carry collaboration policy in the Aurotrone developer instructions above.",
+      : "No per-turn collaboration text is supplied. Ordinary managed sessions suppress native Default-mode rendering and carry collaboration policy in the Max developer instructions above.",
     "",
     ...additionalContextLayers.flatMap(({ heading, text }) => [
       heading,
@@ -814,19 +814,19 @@ function readCodexTurnInputText(turnStartParams: { input?: unknown }): string {
   return firstText?.text ?? "";
 }
 
-function buildCodexAurotroneRuntimeContext(): string {
+function buildCodexMaxRuntimeContext(): string {
   return [
-    "Aurotrone runtime context for this turn:",
-    "Treat this Aurotrone-provided context as supporting project/user reference for the current request.",
+    "Max runtime context for this turn:",
+    "Treat this Max-provided context as supporting project/user reference for the current request.",
     "",
-    "## Aurotrone Workspace Context",
+    "## Max Workspace Context",
     "",
     CODEX_WORKSPACE_BOOTSTRAP_PROMPT_CONTEXT,
   ].join("\n");
 }
 
-function prependCodexAurotroneRuntimeContext(prompt: string): string {
-  return [buildCodexAurotroneRuntimeContext(), "", "Current user request:", prompt].join("\n");
+function prependCodexMaxRuntimeContext(prompt: string): string {
+  return [buildCodexMaxRuntimeContext(), "", "Current user request:", prompt].join("\n");
 }
 
 async function renderScenarioSnapshot(
@@ -838,7 +838,7 @@ async function renderScenarioSnapshot(
     sessionKey: scenario.ctx.SessionKey ?? `agent:main:${scenario.id}`,
   });
   const appServer = codexApi.resolveCodexPromptSnapshotAppServerOptions();
-  const codexTurnPromptText = prependCodexAurotroneRuntimeContext(scenario.prompt);
+  const codexTurnPromptText = prependCodexMaxRuntimeContext(scenario.prompt);
   const startedAtMs = attempt.startedAtMs;
   if (startedAtMs === undefined) {
     throw new Error("Codex prompt snapshot attempt requires a fixed start time");
@@ -867,7 +867,7 @@ async function renderScenarioSnapshot(
     "## Scope",
     "",
     ...scenario.notes.map((note) => `- ${note}`),
-    "- This captures the Aurotrone-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.",
+    "- This captures the Max-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.",
     "- This also simulates Codex workspace bootstrap routing: `AGENTS.md` through native project-doc discovery, `SOUL.md`, `IDENTITY.md`, and `USER.md` as thread developer instructions, and `MEMORY.md` in turn input.",
     "",
     "## Scenario Metadata",
@@ -893,7 +893,7 @@ async function renderScenarioSnapshot(
       }),
     ),
     "",
-    "## Effective Aurotrone Config",
+    "## Effective Max Config",
     "",
     markdownFence("json", stableJson(baseConfig)),
     "",
@@ -939,11 +939,11 @@ function renderReadme(scenarios: PromptScenario[]): string {
     "- Codex harness default coverage for tool-only visible source replies.",
     "- Telegram direct chat and Discord group chat with ordinary visible replies through the message tool.",
     "",
-    "The materialized Markdown snapshots show selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack: Aurotrone base instructions, Codex permission developer instructions for the happy-path yolo profile, Aurotrone developer instructions, turn input with simulated Aurotrone workspace bootstrap runtime context, and references to the complete dynamic tool catalog.",
+    "The materialized Markdown snapshots show selected app-server thread/turn params plus a reconstructed model-bound prompt layer stack: Max base instructions, Codex permission developer instructions for the happy-path yolo profile, Max developer instructions, turn input with simulated Max workspace bootstrap runtime context, and references to the complete dynamic tool catalog.",
     "",
-    "The workspace bootstrap simulation includes dummy workspace contents so prompt reviewers can see how managed Aurotrone inference adds profile files to parent-only request instructions and keeps `MEMORY.md` in turn input. `AGENTS.md` is intentionally not repeated here because Codex loads it natively.",
+    "The workspace bootstrap simulation includes dummy workspace contents so prompt reviewers can see how managed Max inference adds profile files to parent-only request instructions and keeps `MEMORY.md` in turn input. `AGENTS.md` is intentionally not repeated here because Codex loads it natively.",
     "",
-    "The tool catalog is pinned to the canonical happy-path Aurotrone tools so optional locally installed plugin tools do not create fixture churn.",
+    "The tool catalog is pinned to the canonical happy-path Max tools so optional locally installed plugin tools do not create fixture churn.",
     "",
     "The Telegram Markdown file is the complete canonical prompt snapshot. Discord is a readable, SHA-bound zero-context `.md.diff` file with complete lossless differences from that base. Materialize it with `node --import tsx scripts/generate-prompt-snapshots.ts --materialize-prompt discord-group`; use `telegram-direct` to inspect the base.",
     "",
@@ -958,7 +958,7 @@ function renderReadme(scenarios: PromptScenario[]): string {
     "",
     "Use `telegram-direct` to inspect the complete base catalog.",
     "",
-    "These snapshots are still not a byte-for-byte raw OpenAI request capture. Codex-owned native `AGENTS.md`, environment context, memories, and app/plugin instructions can be added inside the Codex runtime after Aurotrone sends thread and turn params. Ordinary managed sessions suppress native Default-mode rendering; the snapshots include the managed collaboration policy in Aurotrone developer instructions.",
+    "These snapshots are still not a byte-for-byte raw OpenAI request capture. Codex-owned native `AGENTS.md`, environment context, memories, and app/plugin instructions can be added inside the Codex runtime after Max sends thread and turn params. Ordinary managed sessions suppress native Default-mode rendering; the snapshots include the managed collaboration policy in Max developer instructions.",
     "",
     "Regenerate with:",
     "",
@@ -979,7 +979,7 @@ function renderReadme(scenarios: PromptScenario[]): string {
 }
 
 export async function createHappyPathPromptSnapshotFiles(): Promise<PromptSnapshotFile[]> {
-  return withStateDirEnv("aurotrone-prompt-snapshot-", async () => {
+  return withStateDirEnv("max-prompt-snapshot-", async () => {
     const codexApi = await loadCodexPromptSnapshotApi();
     const scenarios = await createScenarios(codexApi);
     const renderedScenarios: PromptSnapshotFile[] = [];

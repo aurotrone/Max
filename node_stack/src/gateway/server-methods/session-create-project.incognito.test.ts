@@ -20,9 +20,9 @@ import {
 import { captureMemoryExactSessionReader } from "../../config/sessions/session-accessor.memory-exact-read.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { projectPreparedSessionWorkspace } from "../session-lifecycle-preparation.js";
@@ -33,18 +33,18 @@ import {
 } from "../session-worktree-preparation.js";
 import { prepareSessionWorkspaceForRun } from "./session-create-project.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 let storePath: string;
 let workspace: string;
-let cfg: AurotroneConfig;
+let cfg: MaxConfig;
 let worktrees: ManagedWorktreeService;
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-actor-" });
+  state = await createMaxTestState({ layout: "state-only", prefix: "workspace-actor-" });
   workspace = await initializeManagedWorktreeTestRepository(state.root);
   cfg = { agents: { entries: { main: { workspace } } } };
   setRuntimeConfigSnapshot(cfg);
-  storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
+  storePath = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: state.env });
   worktrees = new ManagedWorktreeService({ env: state.env });
 });
 afterEach(() => vi.restoreAllMocks());

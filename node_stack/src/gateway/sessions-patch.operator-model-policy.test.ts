@@ -7,7 +7,7 @@ import {
   restoreOperatorModelPolicySnapshot,
 } from "../agents/operator-model-policy.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { expectRpcFailure } from "./rpc-frame.test-support.js";
 import { projectSessionsPatchEntry } from "./sessions-patch.js";
 
@@ -23,7 +23,7 @@ const denied = {
 };
 
 function fixture(defaultOnly = false) {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     plugins: { enabled: false },
     agents: {
       defaults: {
@@ -34,7 +34,7 @@ function fixture(defaultOnly = false) {
     },
     ...configFor("fixture", "https://fixture.invalid/v1", {
       api: "openai-completions",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     }),
   };
   const entries = [
@@ -86,7 +86,7 @@ function fixture(defaultOnly = false) {
 
 describe("session model patches under operator policy", () => {
   it("requires explicit Access grants independently of model aliases and keeps clearing safe", async () => {
-    const cfg: AurotroneConfig = { agents: { defaults: { model: "openai/fixture" } } };
+    const cfg: MaxConfig = { agents: { defaults: { model: "openai/fixture" } } };
     const operatorAuthority = createTestOperatorAuthority({
       profileId: "limited-operator",
       scopes: ["operator.write"],
@@ -150,7 +150,7 @@ describe("session model patches under operator policy", () => {
   });
 
   it("denies the model named by a family wildcard prefix, also from a restored snapshot", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       plugins: { enabled: false },
       agents: { defaults: { model: "fixture/allowed" } },
       ...configFor("fixture", "https://fixture.invalid/v1", { api: "openai-completions" }),

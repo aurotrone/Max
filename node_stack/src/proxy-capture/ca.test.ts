@@ -42,7 +42,7 @@ function generatePair(marker: string, afterWrite?: (args: string[]) => void): vo
 }
 
 async function makeCertPaths(stale?: string) {
-  const certDir = await tempDirs.make("aurotrone-proxy-ca-");
+  const certDir = await tempDirs.make("max-proxy-ca-");
   const certPath = path.join(certDir, "root-ca.pem");
   const keyPath = path.join(certDir, "root-ca-key.pem");
   if (stale) {
@@ -99,7 +99,7 @@ it.each(["generation", "publication"] as const)("repairs interrupted CA %s", asy
   expect(path.dirname(outputPath(args, "-config"))).toBe(path.dirname(outputPath(args, "-out")));
   expect(path.dirname(outputPath(args, "-out")).startsWith(`${certDir}${path.sep}`)).toBe(true);
   expect(options).toEqual({ logOutput: false, timeoutMs: 30_000 });
-  expect(generatedConfig).toContain("CN = Aurotrone Debug Proxy");
+  expect(generatedConfig).toContain("CN = Max Debug Proxy");
   expect(generatedConfig).toContain("basicConstraints = critical, CA:TRUE");
   expect(generatedConfig).toContain("keyUsage = critical, keyCertSign, cRLSign");
 });

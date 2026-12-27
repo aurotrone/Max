@@ -1,15 +1,15 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createAssistantMessageEventStream } from "max/plugin-sdk/llm";
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { expectPassthroughReplayPolicy } from "aurotrone/plugin-sdk/provider-test-contracts";
-import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
-import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { expectPassthroughReplayPolicy } from "max/plugin-sdk/provider-test-contracts";
+import { buildOpenAICompletionsParams } from "max/plugin-sdk/provider-transport-runtime";
+import { createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 it("declares the provider transport so decision rows survive openai-completions routes", () => {
   const provider = manifest.modelCatalog.providers.openrouter;
@@ -34,9 +34,9 @@ vi.mock("./model-profiles/deepseek-v4.generated.js", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/provider-stream-family", async (importOriginal) => {
+vi.mock("max/plugin-sdk/provider-stream-family", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("aurotrone/plugin-sdk/provider-stream-family")>();
+    await importOriginal<typeof import("max/plugin-sdk/provider-stream-family")>();
   return {
     ...actual,
     getLoadedOpenRouterModelCapabilities: loadedCapabilities,
@@ -481,14 +481,14 @@ describe("openrouter provider hooks", () => {
       task: "chat" as const,
       classes: ["caller-class"],
     };
-    const classes = ["caller-class", "aurotrone:openrouter-deepseek-v4"];
+    const classes = ["caller-class", "max:openrouter-deepseek-v4"];
     expect(resolveModelProfileClasses(context)).toEqual(classes);
     expect(provider.resolveModelProfileClasses?.(context)).toEqual(classes);
     expect(resolveModelProfileClasses({ ...context, classes })).toEqual(classes);
     const overlap = {
       ...context,
       modelId: "deepseek/deepseek-v4-flash:gpt-5",
-      classes: ["aurotrone:gpt-5-prompt"],
+      classes: ["max:gpt-5-prompt"],
     };
     expect(resolveModelProfileClasses(overlap)).toBeUndefined();
     expect(provider.resolveModelProfileClasses?.(overlap)).toBeUndefined();
@@ -503,7 +503,7 @@ describe("openrouter provider hooks", () => {
       modelId: DEEPSEEK,
       api: "openai-completions",
       baseUrl: API,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       modelProfileDefaultThinkingLevel: "xhigh" as const,
     };
     expect(resolveThinkingProfile(context)).toMatchObject({ requestedDefaultLevel: "xhigh" });
@@ -800,7 +800,7 @@ describe("openrouter provider hooks", () => {
 
   function deepSeekModel(compat: Parameters<StreamFn>[0]["compat"] = {}): Parameters<StreamFn>[0] {
     return runtimeModel(DEEPSEEK, {
-      api: "aurotrone-provider-simple:synthetic",
+      api: "max-provider-simple:synthetic",
       input: ["text"],
       compat,
       contextWindow: 100_000,
@@ -921,7 +921,7 @@ describe("openrouter provider hooks", () => {
       "omits automatic reasoning injection for %s standalone completions",
       async (modelId) => {
         const model = runtimeModel(modelId, {
-          api: "aurotrone-provider-simple:synthetic",
+          api: "max-provider-simple:synthetic",
           reasoning: false,
         });
         const { requests, send } = standalone(model, "high");
@@ -1039,7 +1039,7 @@ describe("openrouter provider hooks", () => {
     );
   });
 
-  function resolveContribution(agents: AurotroneConfig["agents"], agentId?: string) {
+  function resolveContribution(agents: MaxConfig["agents"], agentId?: string) {
     return provider.resolveSystemPromptContribution?.({
       provider: "openrouter",
       modelId: "openrouter/fusion",

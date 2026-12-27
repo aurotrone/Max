@@ -1,4 +1,4 @@
-import { parseAgentSessionKeyParts } from "@aurotrone/session-url-contract";
+import { parseAgentSessionKeyParts } from "@max/session-url-contract";
 import { isValidAgentId, normalizeAgentIdStrict } from "../../../routing/session-key.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 

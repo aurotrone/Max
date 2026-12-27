@@ -1,7 +1,7 @@
 import {
-  openAurotroneStateDatabase,
-  closeAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  closeMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   recordUpdateRunPhase,
   recordUpdateRunStep,
@@ -9,11 +9,11 @@ import {
 } from "./update-run-ledger.js";
 
 const [runId, role] = process.argv.slice(2);
-if (!runId || (role !== "cli" && role !== "gateway") || !process.env.AUROTRONE_STATE_DIR) {
+if (!runId || (role !== "cli" && role !== "gateway") || !process.env.MAX_STATE_DIR) {
   throw new Error("Expected an isolated update run and writer role");
 }
 const options = { env: process.env };
-openAurotroneStateDatabase(options);
+openMaxStateDatabase(options);
 process.once("message", () => {
   for (let index = 0; index < 16; index += 1) {
     recordUpdateRunStep(runId, { step: `${role}-${index}`, status: "completed" }, options);
@@ -36,7 +36,7 @@ process.once("message", () => {
     );
   }
   process.once("message", () => {
-    closeAurotroneStateDatabase();
+    closeMaxStateDatabase();
     process.disconnect?.();
   });
   process.send?.("written");

@@ -26,8 +26,8 @@ const expectPrivateFieldsAbsent = (text: string) =>
   expect(text).not.toMatch(/private transcript|turn-1|call-1|item-1/u);
 
 beforeEach(() => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-talk-logs-"));
-  logFile = path.join(tmpDir, "aurotrone.log");
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-talk-logs-"));
+  logFile = path.join(tmpDir, "max.log");
   resetDiagnosticEventsForTest();
   resetLogger();
   setLoggerOverride({ level: "info", file: logFile });

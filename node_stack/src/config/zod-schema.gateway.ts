@@ -6,7 +6,7 @@ import {
   isValidPortalIngressDomain,
   portalIngressConflictsWithOrigin,
 } from "./gateway-portal-ingress.js";
-import { GatewayAurotroneIdConfigSchema } from "./zod-schema.gateway-aurotrone-id.js";
+import { GatewayMaxIdConfigSchema } from "./zod-schema.gateway-max-id.js";
 import {
   GatewayOperatorRoleDefinitionSchema,
   OperatorScopeSchema,
@@ -155,7 +155,7 @@ const GatewayConfigObjectSchema = z
           .optional(),
       })
       .optional(),
-    aurotroneId: GatewayAurotroneIdConfigSchema.optional(),
+    maxId: GatewayMaxIdConfigSchema.optional(),
     github: GatewayGitHubEndpointSchema.optional(),
     repositoryIntegration: z.string().trim().min(1).optional(),
     projects: z

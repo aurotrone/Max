@@ -37,11 +37,11 @@ const { HOOK_INSTALL_ERROR_CODE, installHooksFromNpmSpec, installHooksFromPath }
 const hookInstallRuntime = await import("./install.runtime.js");
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const makeTempDir = () => tempDirs.make("aurotrone-hook-install-");
+const makeTempDir = () => tempDirs.make("max-hook-install-");
 
 const fixturesDir = path.resolve(process.cwd(), "test", "fixtures", "hooks-install");
 const zipHooksBuffer = await createZipHookPackBuffer({
-  packageName: "@aurotrone/zip-hooks",
+  packageName: "@max/zip-hooks",
   hookName: "zip-hook",
   hookDescription: "Zip hook",
   heading: "Zip Hook",
@@ -93,9 +93,9 @@ function writeHookPackManifest(params: {
   extensions?: string[];
 }) {
   writeJson(params.pkgDir, {
-    name: params.packageName ?? "@aurotrone/test-hooks",
+    name: params.packageName ?? "@max/test-hooks",
     version: "0.0.1",
-    aurotrone: { hooks: params.hooks, extensions: params.extensions },
+    max: { hooks: params.hooks, extensions: params.extensions },
     dependencies: params.dependencies,
   });
 }
@@ -221,15 +221,15 @@ it("keeps a hook pack archive stored inside the pack it updates", async () => {
 
 describe("installHooksFromPath", () => {
   it.each([
-    [{}, "package.json missing aurotrone.hooks", HOOK_INSTALL_ERROR_CODE.MISSING_AUROTRONE_HOOKS],
+    [{}, "package.json missing max.hooks", HOOK_INSTALL_ERROR_CODE.MISSING_MAX_HOOKS],
     [
       { hooks: [] },
-      "package.json aurotrone.hooks is empty",
-      HOOK_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_HOOKS,
+      "package.json max.hooks is empty",
+      HOOK_INSTALL_ERROR_CODE.EMPTY_MAX_HOOKS,
     ],
-  ])("returns a stable code for %j", async (aurotrone, error, code) => {
+  ])("returns a stable code for %j", async (max, error, code) => {
     const { pkgDir, install } = pathFixture();
-    writeJson(pkgDir, { name: "@aurotrone/test-hooks", aurotrone });
+    writeJson(pkgDir, { name: "@max/test-hooks", max });
     expect(await install()).toEqual({ ok: false, error, code });
   });
 
@@ -251,8 +251,8 @@ describe("installHooksFromPath", () => {
     expect(fs.existsSync(hooksDir)).toBe(false);
   });
 
-  it("preserves the declared Aurotrone dependency during update", async () => {
-    const { hooksDir, install } = makePackage("@aurotrone/test-hooks", { aurotrone: ">=2026.4.5" });
+  it("preserves the declared Max dependency during update", async () => {
+    const { hooksDir, install } = makePackage("@max/test-hooks", { max: ">=2026.4.5" });
     fs.mkdirSync(path.join(hooksDir, "test-hooks"), { recursive: true });
     runCommand.mockImplementation(async (_argv, optionsOrTimeout) => {
       const cwd = typeof optionsOrTimeout === "number" ? undefined : optionsOrTimeout.cwd;
@@ -260,7 +260,7 @@ describe("installHooksFromPath", () => {
         throw new Error("expected staged hook install cwd");
       }
       const manifest = JSON.parse(fs.readFileSync(path.join(cwd, "package.json"), "utf8"));
-      expect(manifest.dependencies?.aurotrone).toBe(">=2026.4.5");
+      expect(manifest.dependencies?.max).toBe(">=2026.4.5");
       return commandSuccess;
     });
 
@@ -290,7 +290,7 @@ describe("installHooksFromPath", () => {
           requestKind: "plugin-dir",
         }),
       );
-      expect(scanInstalled.mock.calls[0]?.[0]?.packageDir).toContain(".aurotrone-install-stage-");
+      expect(scanInstalled.mock.calls[0]?.[0]?.packageDir).toContain(".max-install-stage-");
       expect(fs.existsSync(path.join(fixture.hooksDir, pluginId))).toBe(false);
     },
   );
@@ -319,7 +319,7 @@ describe("installHooksFromPath", () => {
   it.each(["extensions", "bundle marker"])(
     "classifies packages with %s as plugin-capable",
     async (kind) => {
-      const { pkgDir, hooksDir, install } = makePackage("@aurotrone/test-hooks");
+      const { pkgDir, hooksDir, install } = makePackage("@max/test-hooks");
       if (kind === "extensions") {
         writeHookPackManifest({
           pkgDir,
@@ -439,7 +439,7 @@ describe("installHooksFromPath", () => {
       }
     }
     writeHookPackManifest({ pkgDir, hooks: [entry] });
-    expectFailure(await install(), `aurotrone.hooks entry ${boundary} package directory`);
+    expectFailure(await install(), `max.hooks entry ${boundary} package directory`);
   });
 });
 

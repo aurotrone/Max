@@ -1,5 +1,5 @@
 import path from "node:path";
-import { normalizeWindowsPathForComparison } from "@aurotrone/fs-safe/path";
+import { normalizeWindowsPathForComparison } from "@max/fs-safe/path";
 
 export function instructionPathKey(value: string): string {
   if (!/^(?:[a-z]:[\\/]|[\\/]{2})/iu.test(value)) {
@@ -34,7 +34,7 @@ export function mapCodexAppServerRemoteWorkspacePath(
   const prefix = localRoot.endsWith("/") ? localRoot : `${localRoot}/`;
   if (!normalizedValue.startsWith(prefix)) {
     throw new Error(
-      `Codex remoteWorkspaceRoot is configured but cwd ${params.value} is outside Aurotrone workspace root ${params.localWorkspaceRoot}; refusing to send a gateway-local cwd to the remote Codex app-server.`,
+      `Codex remoteWorkspaceRoot is configured but cwd ${params.value} is outside Max workspace root ${params.localWorkspaceRoot}; refusing to send a gateway-local cwd to the remote Codex app-server.`,
     );
   }
   const suffix = normalizedValue.slice(prefix.length);

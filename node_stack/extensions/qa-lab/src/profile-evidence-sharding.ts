@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "aurotrone/plugin-sdk/file-access-runtime";
-import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
+} from "max/plugin-sdk/file-access-runtime";
+import { extractErrorCode } from "max/plugin-sdk/security-runtime";
 import { toRepoPath } from "./cli-paths.js";
 import {
   collectQaEvidenceArtifacts,

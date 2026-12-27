@@ -1,8 +1,8 @@
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "aurotrone/plugin-sdk/ssrf-runtime";
-import { runQaGatewayFixture } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/ssrf-runtime";
+import { runQaGatewayFixture } from "max/plugin-sdk/test-env";
 import { resolveManagedCodexNativeCommand } from "./managed-binary.js";
 import { isJsonObject } from "./protocol.js";
 import { createIsolatedCodexAppServerClient } from "./shared-client.js";

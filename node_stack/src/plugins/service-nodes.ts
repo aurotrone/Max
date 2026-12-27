@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
+import { addTimerTimeoutGraceMs } from "@max/normalization-core/number-coercion";
 import type { GatewayNodeInvokeStream } from "../gateway/server-methods/shared-types.js";
 import { materializeErrorStack } from "../infra/error-graph-internal.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
@@ -12,7 +12,7 @@ import {
   getGatewayContextLifetime,
   getGatewayContextResolver,
 } from "./runtime/gateway-request-scope.js";
-import type { AurotronePluginServiceContext } from "./types.js";
+import type { MaxPluginServiceContext } from "./types.js";
 
 export function createPluginServiceNodeInvoker(options: {
   registry: PluginRegistry;
@@ -21,8 +21,8 @@ export function createPluginServiceNodeInvoker(options: {
   isStopping: () => boolean;
 }):
   | {
-      invoke: NonNullable<AurotronePluginServiceContext["invokeNode"]>;
-      openDuplex: NonNullable<AurotronePluginServiceContext["openNodeDuplex"]>;
+      invoke: NonNullable<MaxPluginServiceContext["invokeNode"]>;
+      openDuplex: NonNullable<MaxPluginServiceContext["openNodeDuplex"]>;
       stop: () => void;
     }
   | undefined {
@@ -43,7 +43,7 @@ export function createPluginServiceNodeInvoker(options: {
     lifetime.abort(new Error("Plugin service node access stopped"));
     materializeErrorStack(lifetime.signal.reason);
   });
-  type Request = Parameters<NonNullable<AurotronePluginServiceContext["invokeNode"]>>[0];
+  type Request = Parameters<NonNullable<MaxPluginServiceContext["invokeNode"]>>[0];
   const prepare = (request: Request, duplex = false) => {
     const signal = AbortSignal.any(request.signal ? [...signals, request.signal] : signals);
     const assertCurrent = () => {

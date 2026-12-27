@@ -15,12 +15,12 @@ const { sourcePackageAliasesFromExports } = createVitestSourcePackageAliases(rep
 
 export default defineConfig({
   ...nodeVitestConfig,
-  ...(process.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR ||
-  process.env.AUROTRONE_VITEST_OBSERVATION_DIR
+  ...(process.env.MAX_VITEST_OBSERVATION_CACHE_DIR ||
+  process.env.MAX_VITEST_OBSERVATION_DIR
     ? {
         cacheDir:
-          process.env.AUROTRONE_VITEST_OBSERVATION_CACHE_DIR ??
-          path.join(process.env.AUROTRONE_VITEST_OBSERVATION_DIR!, "vite"),
+          process.env.MAX_VITEST_OBSERVATION_CACHE_DIR ??
+          path.join(process.env.MAX_VITEST_OBSERVATION_DIR!, "vite"),
       }
     : {}),
   resolve: {
@@ -36,7 +36,7 @@ export default defineConfig({
     include:
       intersectIncludePatterns(
         markdownTestFiles,
-        loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE"),
+        loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE"),
         matchesVitestGlob,
       ) ??
       narrowIncludePatternsForCli(markdownTestFiles) ??

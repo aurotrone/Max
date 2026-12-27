@@ -1,8 +1,8 @@
 import type {
   RealtimeTranscriptionProviderPlugin,
   RealtimeTranscriptionSession,
-} from "aurotrone/plugin-sdk/realtime-transcription";
-import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/realtime-transcription";
+import type { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { MediaStreamHandler, type MediaStreamConfig } from "./media-stream.js";
 import { connectWs, startUpgradeWsServer } from "./websocket-test-support.js";

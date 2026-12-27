@@ -1,8 +1,8 @@
 import path from "node:path";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { resolveUserPath } from "../utils.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
-import { resolveAurotroneDevSourceRoot } from "./dev-source-root.js";
+import { resolveMaxDevSourceRoot } from "./dev-source-root.js";
 import { resolveDefaultPluginExtensionsDir } from "./install-paths.js";
 
 export type PluginSourceRoots = {
@@ -19,7 +19,7 @@ export function resolvePluginSourceRoots(params: {
   const workspaceRoot = params.workspaceDir ? resolveUserPath(params.workspaceDir, env) : undefined;
   const stock = resolveBundledPluginsDir(env);
   const global = resolveDefaultPluginExtensionsDir(env);
-  const workspace = workspaceRoot ? path.join(workspaceRoot, ".aurotrone", "extensions") : undefined;
+  const workspace = workspaceRoot ? path.join(workspaceRoot, ".max", "extensions") : undefined;
   return { stock, global, workspace };
 }
 
@@ -40,5 +40,5 @@ export function resolvePluginCacheInputs(params: {
   const loadPaths = normalizeStringEntries(
     (params.loadPaths ?? []).filter((entry): entry is string => typeof entry === "string"),
   ).map((entry) => resolveUserPath(entry, env));
-  return { roots, loadPaths, devSourceRoot: resolveAurotroneDevSourceRoot(env) };
+  return { roots, loadPaths, devSourceRoot: resolveMaxDevSourceRoot(env) };
 }

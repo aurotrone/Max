@@ -1,4 +1,4 @@
-import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { ResolvedMemorySearchConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   prepareSimilarityText,
   preparedTextSimilarity,

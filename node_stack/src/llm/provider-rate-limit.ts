@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { clampPositiveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { clampPositiveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { FailoverError } from "../agents/failover/error.js";
 import { isRateLimitErrorMessage } from "../agents/failover/message-patterns.js";
 import {
@@ -54,18 +54,18 @@ type TargetedProbe = {
   observed?: { key: string; gate: Gate };
 };
 
-const state = resolveGlobalSingleton(Symbol.for("aurotrone.providerRateLimit"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("max.providerRateLimit"), () => ({
   gates: new Map<string, Gate>(),
   waiterOrder: 0,
 }));
 const { gates } = state;
-const admittedAccount = Symbol.for("aurotrone.providerRateLimit.admittedAccount");
+const admittedAccount = Symbol.for("max.providerRateLimit.admittedAccount");
 const admissionContext = new AsyncContext<{ pendingUntil?: number; probe?: TargetedProbe }>(
-  Symbol.for("aurotrone.providerRateLimit.retryDeadline"),
+  Symbol.for("max.providerRateLimit.retryDeadline"),
 );
 
 const admittedSendLimit = new AsyncContext<number>(
-  Symbol.for("aurotrone.providerRateLimit.sendLimit"),
+  Symbol.for("max.providerRateLimit.sendLimit"),
 );
 
 function sendWaitLimit(

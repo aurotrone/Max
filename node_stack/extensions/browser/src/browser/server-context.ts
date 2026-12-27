@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { resolveCdpControlPolicy } from "./cdp-reachability-policy.js";
 import { usesFastLoopbackCdpProbeClass } from "./cdp-timeouts.js";
 import { redactCdpUrl } from "./cdp.helpers.js";
-import { resolveAurotroneUserDataDir } from "./chrome.js";
+import { resolveMaxUserDataDir } from "./chrome.js";
 import { getOwnBrowserProfile, resolveProfile, type ResolvedBrowserProfile } from "./config.js";
 import {
   BrowserProfileNotFoundError,
@@ -110,7 +110,7 @@ function createProfileContext(
   });
   const capabilities = getBrowserProfileCapabilities(profile);
   const externallyManagedCdp =
-    capabilities.isRemote || (profile.driver === "aurotrone" && profile.attachOnly);
+    capabilities.isRemote || (profile.driver === "max" && profile.attachOnly);
 
   const withLease = async <T>(
     callerSignal: AbortSignal | undefined,
@@ -184,7 +184,7 @@ function createProfileContext(
           `reset-profile is only supported for local profiles (profile "${profile.name}" is remote).`,
         );
       }
-      const userDataDir = resolveAurotroneUserDataDir(profile.name);
+      const userDataDir = resolveMaxUserDataDir(profile.name);
       assertProfileLifecycleContext({ state: state(), runtime: profileState });
       profileState.managedLaunchFailure = undefined;
       let result: Awaited<ReturnType<ProfileContext["resetProfile"]>> = {

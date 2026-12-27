@@ -1,13 +1,13 @@
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { resolveRegistryUpdateChannel } from "../../../infra/update-channels.js";
 import type * as DoctorContractRegistry from "../../../plugins/doctor-contract-registry.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import { resolveAuroHubInstallSpecsForUpdateChannel } from "../../../plugins/install-channel-specs.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
-import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../../../state/max-state-db.paths.js";
 import { mockCall } from "../../../test-utils/mock-call-assertions.js";
 import { VERSION } from "../../../version.js";
 import type { openaiPolicySurface } from "./missing-configured-plugin-install.fixtures.test-support.js";
@@ -35,7 +35,7 @@ export async function expectedAuroHubInstallSpec(spec: string): Promise<string> 
 }
 
 export function expectedCodexInstallSpec(): string {
-  return `@aurotrone/codex@${VERSION}`;
+  return `@max/codex@${VERSION}`;
 }
 
 export function mockNpmRegistryTags(tags: { beta?: string; latest: string }): void {
@@ -55,7 +55,7 @@ export function mockCallArg(mock: ReturnType<typeof vi.fn>, callIndex = 0, argIn
 }
 
 export function expectedIndexWriteOptions(config: unknown, env: NodeJS.ProcessEnv) {
-  const databasePath = resolveAurotroneStateSqlitePath(env);
+  const databasePath = resolveMaxStateSqlitePath(env);
   return {
     config,
     env,
@@ -73,7 +73,7 @@ const catalogMocks = vi.hoisted(() => ({
   listOfficialExternalChannelEnvVars: vi.fn(() => []),
   listOfficialExternalPluginCatalogEntries: vi.fn(),
   getOfficialExternalPluginCatalogManifest: vi.fn(
-    (entry: { aurotrone?: unknown }) => entry.aurotrone,
+    (entry: { max?: unknown }) => entry.max,
   ),
   resolveOfficialExternalPluginId: vi.fn((entry: { id?: string }) => entry.id),
   resolveOfficialExternalPluginInstall: vi.fn(
@@ -88,15 +88,15 @@ const catalogMocks = vi.hoisted(() => ({
   resolveOfficialExternalWebProviderContractPluginIdsForEnv: vi.fn(),
 }));
 const installPathMocks = vi.hoisted(() => ({
-  resolveDefaultPluginExtensionsDir: vi.fn(() => "/tmp/aurotrone-plugins"),
-  resolveDefaultPluginNpmDir: vi.fn(() => "/tmp/aurotrone-npm"),
-  resolvePluginNpmProjectsDir: vi.fn((npmDir = "/tmp/aurotrone-npm") =>
+  resolveDefaultPluginExtensionsDir: vi.fn(() => "/tmp/max-plugins"),
+  resolveDefaultPluginNpmDir: vi.fn(() => "/tmp/max-npm"),
+  resolvePluginNpmProjectsDir: vi.fn((npmDir = "/tmp/max-npm") =>
     path.join(npmDir, "projects"),
   ),
   resolvePluginNpmPackageDir: vi.fn(
     ({ npmDir, packageName }: { npmDir?: string; packageName: string }) =>
       path.join(
-        npmDir ?? "/tmp/aurotrone-npm",
+        npmDir ?? "/tmp/max-npm",
         "projects",
         packageName.replace(/[^a-zA-Z0-9._-]+/g, "-"),
         "node_modules",
@@ -104,7 +104,7 @@ const installPathMocks = vi.hoisted(() => ({
       ),
   ),
   resolvePluginInstallDir: vi.fn(
-    (pluginId: string, extensionsDir = "/tmp/aurotrone-plugins") => `${extensionsDir}/${pluginId}`,
+    (pluginId: string, extensionsDir = "/tmp/max-plugins") => `${extensionsDir}/${pluginId}`,
   ),
   validatePluginId: vi.fn(() => null),
 }));
@@ -151,7 +151,7 @@ export function mockCurrentBundledPlugin(
 }
 
 export async function repairConfiguredPlugins(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   env: Record<string, string | undefined> = {},
 ) {
   const { repairMissingConfiguredPluginInstalls } =
@@ -171,16 +171,16 @@ export async function useRealInstallIndexWrites() {
 
 export function useManifestCatalogResolvers(): void {
   mocks.resolveOfficialExternalPluginId.mockImplementation(
-    (entry: { id?: string; aurotrone?: { plugin?: { id?: string } } }) =>
-      entry.aurotrone?.plugin?.id ?? entry.id,
+    (entry: { id?: string; max?: { plugin?: { id?: string } } }) =>
+      entry.max?.plugin?.id ?? entry.id,
   );
   mocks.resolveOfficialExternalPluginInstall.mockImplementation(
-    (entry: { install?: unknown; aurotrone?: { install?: unknown } }) =>
-      entry.aurotrone?.install ?? entry.install ?? null,
+    (entry: { install?: unknown; max?: { install?: unknown } }) =>
+      entry.max?.install ?? entry.install ?? null,
   );
   mocks.resolveOfficialExternalPluginLabel.mockImplementation(
-    (entry: { label?: string; aurotrone?: { plugin?: { label?: string } } }) =>
-      entry.aurotrone?.plugin?.label ?? entry.label ?? "plugin",
+    (entry: { label?: string; max?: { plugin?: { label?: string } } }) =>
+      entry.max?.plugin?.label ?? entry.label ?? "plugin",
   );
 }
 
@@ -194,7 +194,7 @@ export function mockBrokenBraveInstall(
   mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([
     officialWebSearchPluginEntry({
       id: "brave",
-      npmSpec: "@aurotrone/brave-plugin",
+      npmSpec: "@max/brave-plugin",
       envVar: "BRAVE_API_KEY",
       label: "Brave",
       providerLabel: "Brave Search",
@@ -205,7 +205,7 @@ export function mockBrokenBraveInstall(
 
 type TestCatalogEntry = {
   id?: string;
-  aurotrone?: {
+  max?: {
     plugin?: { id?: string };
     contracts?: Record<string, unknown>;
     providers?: Array<{ id?: string; aliases?: string[] }>;
@@ -226,7 +226,7 @@ function catalogPluginIds(
       return [];
     }
     const candidate = entry as TestCatalogEntry;
-    const id = candidate.aurotrone?.plugin?.id ?? candidate.id;
+    const id = candidate.max?.plugin?.id ?? candidate.id;
     const providers = ownedIds(candidate);
     return id &&
       Array.isArray(providers) &&
@@ -350,7 +350,7 @@ export function setupPluginInstallSuite() {
     vi.clearAllMocks();
     mocks.writePersistedInstalledPluginIndexInstallRecordsWithLease.mockReset();
     mockNpmRegistryTags({ beta: VERSION, latest: VERSION });
-    vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("aurotrone-doctor-home-"));
+    vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("max-doctor-home-"));
     prepareManagedPluginArtifactConsentHandler.mockResolvedValue({
       onPluginArtifactAccept: async () => {},
       onBeforePluginArtifactCommit: async () => {},
@@ -361,30 +361,30 @@ export function setupPluginInstallSuite() {
     mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({});
     mocks.listChannelPluginCatalogEntries.mockReturnValue([]);
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([]);
-    mocks.resolveDefaultPluginExtensionsDir.mockReturnValue("/tmp/aurotrone-plugins");
-    mocks.resolveDefaultPluginNpmDir.mockReturnValue("/tmp/aurotrone-npm");
+    mocks.resolveDefaultPluginExtensionsDir.mockReturnValue("/tmp/max-plugins");
+    mocks.resolveDefaultPluginNpmDir.mockReturnValue("/tmp/max-npm");
     mocks.resolveProviderInstallCatalogEntries.mockReturnValue([]);
     mocks.resolveOfficialExternalProviderPluginIdsForEnv.mockReturnValue([]);
     mocks.resolveOfficialExternalWebProviderContractPluginIdsForEnv.mockReturnValue([]);
     mocks.resolveOfficialExternalProviderContractPluginIds.mockImplementation(
       ({ contract, providerIds }: { contract: string; providerIds: ReadonlySet<string> }) =>
-        catalogPluginIds(providerIds, (entry) => entry.aurotrone?.contracts?.[contract]),
+        catalogPluginIds(providerIds, (entry) => entry.max?.contracts?.[contract]),
     );
     mocks.resolveOfficialExternalProviderPluginIds.mockImplementation(
       ({ providerIds }: { providerIds: ReadonlySet<string> }) =>
         catalogPluginIds(providerIds, (entry) =>
-          entry.aurotrone?.providers?.flatMap(({ id, aliases = [] }) => [id, ...aliases]),
+          entry.max?.providers?.flatMap(({ id, aliases = [] }) => [id, ...aliases]),
         ),
     );
     mocks.installPluginFromAuroHub.mockResolvedValue({
       ok: true,
       pluginId: "matrix",
-      targetDir: "/tmp/aurotrone-plugins/matrix",
+      targetDir: "/tmp/max-plugins/matrix",
       version: "1.2.3",
       aurohub: {
         source: "aurohub",
         aurohubUrl: "https://aurohub.ai",
-        aurohubPackage: "@aurotrone/plugin-matrix",
+        aurohubPackage: "@max/plugin-matrix",
         aurohubFamily: "code-plugin",
         aurohubChannel: "official",
         version: "1.2.3",
@@ -395,7 +395,7 @@ export function setupPluginInstallSuite() {
     mocks.installPluginFromNpmSpec.mockReset().mockResolvedValue(
       successfulInstall({
         pluginId: "matrix",
-        npmSpec: "@aurotrone/plugin-matrix",
+        npmSpec: "@max/plugin-matrix",
         version: "1.2.3",
         resolution: { integrity: "sha512-test" },
       }),

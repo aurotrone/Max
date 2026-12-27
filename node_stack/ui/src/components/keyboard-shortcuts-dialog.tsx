@@ -141,7 +141,7 @@ type DialogProps = {
 };
 type DialogMethods = { toggle(): void };
 export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMethods>(
-  "aurotrone-keyboard-shortcuts-dialog",
+  "max-keyboard-shortcuts-dialog",
   (props, host) => {
     const close = (event: Event) => {
       event.preventDefault();
@@ -190,7 +190,7 @@ export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMeth
     };
     return (
       <Show when={props.isOpen}>
-        <aurotrone-modal-dialog
+        <max-modal-dialog
           label={t("shortcutsOverlay.title")}
           onModal-cancel={close}
           onKeyDown={(event) => void handleKeydown(event)}
@@ -226,7 +226,7 @@ export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMeth
               </For>
             </div>
           </div>
-        </aurotrone-modal-dialog>
+        </max-modal-dialog>
       </Show>
     );
   },

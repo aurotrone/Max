@@ -11,7 +11,7 @@ it("transfers a reserved port block to the Gateway until its shutdown completes"
   await expect(competingClaim()).rejects.toMatchObject({ code: "EADDRINUSE" });
   const server = await startTestGatewayServer({ ...claim, release });
   try {
-    expect(process.env.AUROTRONE_GATEWAY_PORT).toBe(String(claim.port));
+    expect(process.env.MAX_GATEWAY_PORT).toBe(String(claim.port));
     const response = await fetch(`http://127.0.0.1:${claim.port}/healthz`);
     await response.body?.cancel();
     expect(response.status).toBe(200);

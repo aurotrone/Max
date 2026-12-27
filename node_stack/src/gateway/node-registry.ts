@@ -1,12 +1,12 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { DesktopAvailability } from "../../packages/gateway-protocol/src/schema/environments.js";
 import type {
   NodeHostStatsPayload,
   NodePluginToolDescriptor,
   NodeSkillDescriptor,
 } from "../../packages/gateway-protocol/src/schema/nodes.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { setActiveNodeContexts } from "../infra/active-node-context.js";
 import type { PairedDeviceNodeBinding } from "../infra/device-pairing-node-state.js";
 import {
@@ -129,7 +129,7 @@ export type NodeRegistryOptions = {
   listRegisteredNodePluginToolCommands?:
     | (() => readonly RegisteredNodePluginToolCommand[] | undefined)
     | undefined;
-  getConfig?: () => AurotroneConfig;
+  getConfig?: () => MaxConfig;
   resolveCurrentPairingState?: (nodeId: string) => Promise<PairedDeviceNodeBinding | undefined>;
   isPairingStateCurrent?: (nodeId: string, expected: PairedDeviceNodeBinding) => boolean;
   onPairingGenerationChanged?: (params: {
@@ -223,7 +223,7 @@ export class NodeRegistry {
     this.sendEventToSession.bind(this),
   );
   readonly mcpElicitation = this.mcpPolicy.elicitation;
-  private committedConfig: AurotroneConfig | undefined;
+  private committedConfig: MaxConfig | undefined;
   private hostStatsCheckpoints: NodeHostStatsCheckpoints;
 
   constructor(private readonly options: NodeRegistryOptions = {}) {
@@ -383,7 +383,7 @@ export class NodeRegistry {
     this.mcpPolicy.refresh(node, cfg?.mcp?.apps?.enabled === true);
   }
 
-  private isCommandAllowed(nodeId: string, command: string, liveConfig?: AurotroneConfig): boolean {
+  private isCommandAllowed(nodeId: string, command: string, liveConfig?: MaxConfig): boolean {
     if (!this.committedConfig || isPrivateNodeInvokeCommand(command)) {
       return true;
     }

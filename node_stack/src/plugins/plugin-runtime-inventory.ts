@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
@@ -10,7 +10,7 @@ type EnabledPluginRecord = Pick<
   "id" | "origin" | "packageName" | "trustedOfficialInstall" | "channelIds"
 >;
 
-export function listEnabledPluginRecords(config: AurotroneConfig): EnabledPluginRecord[] {
+export function listEnabledPluginRecords(config: MaxConfig): EnabledPluginRecord[] {
   const registry = getActivePluginRegistry();
   if (registry) {
     return registry.plugins.filter(

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { createQaCrablineTransportAdapter } from "./crabline-transport.js";
@@ -17,7 +17,7 @@ import {
 } from "./crabline-transport.test-support.js";
 
 describe("crabline transport", () => {
-  it("configures Aurotrone's Telegram plugin against a Crabline local provider server", async () => {
+  it("configures Max's Telegram plugin against a Crabline local provider server", async () => {
     await withTransport("telegram", async (transport, outputDir) => {
       expect(transport.id).toBe("crabline");
       expect("cleanup" in transport).toBe(false);
@@ -156,7 +156,7 @@ describe("crabline transport", () => {
     });
   });
 
-  it("configures Aurotrone's WhatsApp plugin against a Crabline Baileys WebSocket server", async () => {
+  it("configures Max's WhatsApp plugin against a Crabline Baileys WebSocket server", async () => {
     await withTransport("whatsapp", async (transport) => {
       expect(transport.id).toBe("crabline");
       expect(transport.requiredPluginIds).toEqual(["whatsapp"]);
@@ -182,7 +182,7 @@ describe("crabline transport", () => {
         CRABLINE_WHATSAPP_ADMIN_TOKEN: expect.any(String),
         CRABLINE_WHATSAPP_RECORDER_PATH: expect.stringMatching(/whatsapp-provider-server\.jsonl$/u),
         CRABLINE_WHATSAPP_SELF_JID: "15550000000@s.whatsapp.net",
-        AUROTRONE_WHATSAPP_WEB_SOCKET_URL: expect.stringMatching(
+        MAX_WHATSAPP_WEB_SOCKET_URL: expect.stringMatching(
           /^ws:\/\/127\.0\.0\.1:\d+\/ws\/chat\?access_token=/u,
         ),
       });
@@ -374,7 +374,7 @@ describe("crabline transport", () => {
             encryption: false,
             homeserver: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+$/u),
             network: { dangerouslyAllowPrivateNetwork: true },
-            userId: "@aurotrone:matrix.test",
+            userId: "@max:matrix.test",
           },
         },
       });
@@ -386,7 +386,7 @@ describe("crabline transport", () => {
       expect(transport.createRuntimeEnvPatch?.()).toMatchObject({
         MATRIX_ACCESS_TOKEN: expect.any(String),
         MATRIX_BASE_URL: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+$/u),
-        MATRIX_USER_ID: "@aurotrone:matrix.test",
+        MATRIX_USER_ID: "@max:matrix.test",
       });
 
       const roomId = "main";
@@ -410,7 +410,7 @@ describe("crabline transport", () => {
       );
       expect(() =>
         transport.buildAgentDelivery({ target: "thread:main/$event:matrix.test" }),
-      ).toThrow("Matrix thread targets require Aurotrone QA thread forwarding");
+      ).toThrow("Matrix thread targets require Max QA thread forwarding");
       await expect(
         transport.state.addInboundMessage({
           conversation: { id: "  ", kind: "group" },

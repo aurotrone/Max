@@ -1,7 +1,7 @@
 import {
   filterStringEntries,
   normalizeTrimmedStringList,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 
 export function concatOptionalTextSegments(params: {
   left?: string;

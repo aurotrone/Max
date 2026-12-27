@@ -17,7 +17,7 @@ Everything under Settings, plus the settings-owned pages the sidebar links to.
 **Search settings** finds pages and configuration fields. For example, search **Typography**, **font**, or **Chat prose** to jump to the Appearance font controls.
 
 - Filter by authored schema tags with `tag:<name>`, for example `Log tag:storage File`. Multiple tags must all match. Tags are not shown as field badges.
-- Matching ignores case and Unicode composition, as in other Aurotrone pickers. Filtering never changes permissions or selections.
+- Matching ignores case and Unicode composition, as in other Max pickers. Filtering never changes permissions or selections.
 - Page names are searchable at once. **Loading…** means field search is still loading; if it fails, choose **Retry**.
 
 ## Saving changes
@@ -50,7 +50,7 @@ Choosing **Set up a model** from a chat or new session opens **Models** for that
 
 **Add account** saves a provider sign-in or API key for an agent, using the credential-only methods declared by installed provider plugins. Saving does not select or activate a model. If model restrictions hide every model of that provider, saving adds `<provider>/*` so its models appear in the picker. **Models → Add account → On this Gateway** finds existing connections or opens [setup and explicit model activation](/start/onboarding).
 
-**Accounts** lists saved access. Keys from config or the environment are managed at their source. Administrators see each account's saved subscription plan beside its name, including plans newer than their Aurotrone version; accounts without a saved plan show no label.
+**Accounts** lists saved access. Keys from config or the environment are managed at their source. Administrators see each account's saved subscription plan beside its name, including plans newer than their Max version; accounts without a saved plan show no label.
 
 | Action                      | Effect                                                                                                    |
 | --------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -120,7 +120,7 @@ Personal Appearance preferences work without Gateway-wide read access. Session o
 | Theme, theme mode, accent, fonts          | Your authenticated Gateway profile, with a browser-local mirror |
 | Language, chat display                    | Gateway config                                                  |
 | Text size, mascot visits, mascot sounds | This browser                                                    |
-| Open links outside Aurotrone               | This browser, per Gateway                                       |
+| Open links outside Max               | This browser, per Gateway                                       |
 
 Without an authenticated profile, theme, mode, and accent sync through Gateway config. A read-only connection applies changes only in that browser. Offline changes are queued until a connection can write them. See [Configuration reference](/gateway/configuration-reference#ui).
 
@@ -147,7 +147,7 @@ The **Community** card at the bottom of the sidebar links to Discord. It stays h
 To hide it for everyone using a Control UI deployment, run on the Gateway serving the UI:
 
 ```bash
-aurotrone config set gateway.controlUi.communityInvite false
+max config set gateway.controlUi.communityInvite false
 ```
 
 Reload or reconnect to apply. Setting `true` shows the card again only in browsers that have not dismissed it.
@@ -166,7 +166,7 @@ Authenticated people have a durable Gateway profile with a display name, avatar,
 
 ### Saved accounts
 
-**Settings → Profile → Saved accounts** manages your personal model accounts, the same ones as `aurotrone models accounts login` (not the machine-local credentials of `models auth`). Sign-in needs a verified Gateway identity and `operator.write`. Shared tokens and device pairing alone do not identify people. **Use for new sessions** sets your default; **Use shared default** clears it. Existing sessions keep their account. See [Per-person model accounts](/concepts/multi-user#per-person-model-accounts).
+**Settings → Profile → Saved accounts** manages your personal model accounts, the same ones as `max models accounts login` (not the machine-local credentials of `models auth`). Sign-in needs a verified Gateway identity and `operator.write`. Shared tokens and device pairing alone do not identify people. **Use for new sessions** sets your default; **Use shared default** clears it. Existing sessions keep their account. See [Per-person model accounts](/concepts/multi-user#per-person-model-accounts).
 
 ### GitHub
 
@@ -249,7 +249,7 @@ In **Appearance → Background**, choose **None** (default), **Theme artwork**, 
 
 **Accent color** overrides the theme accent. For an authenticated profile, precedence is `ui.accent` (profile), `ui.prefs.accent` (Gateway), `ui.seamColor` (operator), then the theme default. Choosing a theme stores `"theme"`, which uses the theme palette. **Restore default** clears only your profile value. Before downgrading to a Gateway whose `ui.prefs.accent` accepts only hex colors, replace a `"theme"` value with `#RRGGBB`.
 
-**Typography** sets an **Interface** face and a **Chat prose** face. **Theme default** restores the theme fonts; **System** uses the system sans-serif stack. Code stays monospace. Without a profile, fonts stay in the browser and are never written to `aurotrone.json`.
+**Typography** sets an **Interface** face and a **Chat prose** face. **Theme default** restores the theme fonts; **System** uses the system sans-serif stack. Code stays monospace. Without a profile, fonts stay in the browser and are never written to `max.json`.
 
 ### Rail shortcuts
 
@@ -257,7 +257,7 @@ Personal rail shortcuts start with **Automations**, **Customize**, and **Usage**
 
 ## Opening links
 
-**Settings → Appearance → Chat → Open links outside Aurotrone** (off by default) opens web links in the browser or system default browser instead of built-in readers. It is stored per Gateway in the current browser or app webview. Context-menu choices still work.
+**Settings → Appearance → Chat → Open links outside Max** (off by default) opens web links in the browser or system default browser instead of built-in readers. It is stored per Gateway in the current browser or app webview. Context-menu choices still work.
 
 ## Session sources
 
@@ -283,22 +283,22 @@ Only sources with an installed plugin appear; the plugin must be enabled for dis
 | `/skills`                       | Per-agent skills (**Skills** tab)       |
 | `/skills/workshop`              | [Skill Workshop](/tools/skill-workshop) |
 
-Routes are relative to the Control UI base path (for example `/aurotrone/settings/plugins`).
+Routes are relative to the Control UI base path (for example `/max/settings/plugins`).
 
 A plugin overview shows its description, publisher, skills, tools, MCP servers, README, and release metadata. Select a skill to read its `SKILL.md`, or an MCP server to see its endpoint, transport, authentication, and permissions. Security audits link to AuroHub.
 
 | Plugin state        | Actions                                                    |
 | ------------------- | ---------------------------------------------------------- |
 | Not installed       | **Install**                                                |
-| Installed, disabled | **Enable**, **Ask Aurotrone**, **Uninstall**, **Settings**  |
-| Installed, enabled  | **Ask Aurotrone**, **Disable**, **Uninstall**, **Settings** |
+| Installed, disabled | **Enable**, **Ask Max**, **Uninstall**, **Settings**  |
+| Installed, enabled  | **Ask Max**, **Disable**, **Uninstall**, **Settings** |
 | Bundled             | **Enable** or **Disable** only                             |
 
 - **Install** accepts the plugin's declared capabilities without changing your hook and model permissions. Install-policy warnings still need acknowledgment. Ready plugins become enabled; missing required configuration keeps them disabled.
 - **Settings** opens plugin configuration and **Permissions**. Existing `#configuration` links still work.
 - Catalog shelves follow AuroHub's curated order, then official, then community plugins by downloads. Search queries [AuroHub](https://aurohub.ai/plugins). **Needs setup** means installed but missing configuration.
 - Install, enable, disable, and remove apply without a Gateway restart. See [Apply changes and inspect](/plugins/manage-plugins#apply-changes-and-inspect).
-- Plugins with OAuth-backed MCP servers show **Sign in** under **Accounts** until an administrator signs in. `aurotrone mcp login <name>` covers only servers under `mcp.servers`.
+- Plugins with OAuth-backed MCP servers show **Sign in** under **Accounts** until an administrator signs in. `max mcp login <name>` covers only servers under `mcp.servers`.
 
 Reading the catalog and searching need `operator.read`. Installing, enabling, disabling, removing, and changing MCP servers need `operator.admin`.
 
@@ -308,7 +308,7 @@ Reading the catalog and searching need `operator.read`. Installing, enabling, di
 
 Plugin-declared credential fields use masked entry with an optional signup link. Leaving the field empty keeps the stored credential. Administrators can choose **Show API key** to reveal the stored literal, and can edit a secret reference: source (`env`, `file`, `exec`, or `store`), provider alias, and identifier. References and environment values are never resolved or revealed. Environment fallbacks are inspect-only. Saving a reference does not rotate the secret or test the provider.
 
-Use [`aurotrone plugins`](/cli/plugins) for npm, git, or local-path sources, updates, and advanced configuration.
+Use [`max plugins`](/cli/plugins) for npm, git, or local-path sources, updates, and advanced configuration.
 
 ## Updates
 
@@ -317,7 +317,7 @@ Use [`aurotrone plugins`](/cli/plugins) for npm, git, or local-path sources, upd
 - Notices in **Notifications** appear for the `stable` and `beta` channels. The `dev` channel can still update manually.
 - For `dev` git updates, the view shows installed → target short SHAs and **Compare on GitHub** when upstream is GitHub.
 - The run view lists phases, step output, elapsed time, and verification of service, version, plugins, channels, and inference. It shows **Restart scheduled · the Gateway is still running**, then **Gateway restarting…**, and resumes the same run after reconnecting.
-- If an update fails, the report shows where it stopped and what Aurotrone could verify about recovery. Warnings appear separately. Open **Step details** for diagnostic output, or select **Show details** in the update history.
+- If an update fails, the report shows where it stopped and what Max could verify about recovery. Warnings appear separately. Open **Step details** for diagnostic output, or select **Show details** in the update history.
 - Every run keeps a report. Failed runs offer **Check status**, **Retry update**, and Triage actions. **Notifications → System → View update details** reopens a report.
 
 In the Mac app, **This Mac → Check for Updates…** updates the app; the signed app with a local Gateway uses **Update Mac app + Gateway**. See [Updating](/install/updating) and [Run history and reports](/cli/update#run-history-and-reports).
@@ -328,9 +328,9 @@ In the Mac app, **This Mac → Check for Updates…** updates the app; the signe
 
 ## Settings
 
-The Settings sidebar holds the title, agent picker, **Search settings**, and **Ask Aurotrone** above **Preferences**. Shift-Command-Comma (Apple) or Ctrl-Shift-Comma opens Settings.
+The Settings sidebar holds the title, agent picker, **Search settings**, and **Ask Max** above **Preferences**. Shift-Command-Comma (Apple) or Ctrl-Shift-Comma opens Settings.
 
-In **Ask Aurotrone**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/aurotrone#explain-an-error-without-a-model).
+In **Ask Max**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/max#explain-an-error-without-a-model).
 
 **Settings → Team → Roles** manages [named operator roles](/gateway/operator-scopes#named-operator-roles) for `operator.admin`. Each role shows its people, GitHub mappings, and permissions for own sessions, invited sessions, sandboxing, agents, tools, and the Gateway. Tools allowed beyond the participant defaults are marked **Added** and can be removed. Edits save only on **Save**; concurrent changes trigger **Reload**. **New role**, **Duplicate**, **Assign people**, and **Delete** (moves people first) are available; the default role cannot be deleted. If a duplicate is created but assigning it fails, the dialog retries only the assignment. People whose role changes reconnect. Besides **Make permanent…** in a session's People section, which moves a participant's session-allowed tools into their role (or an assigned copy) and removes those session grants, this is the only place to change an existing person's role.
 
@@ -340,24 +340,24 @@ Pending approvals add to the **Notifications** badge. Command approvals show **R
 
 ### Native embed mode
 
-Native hosts can inject `window.__AUROTRONE_NATIVE_EMBED__ = { platform: "ios", formFactor: "phone" }` at document start to show Settings without Dashboard chrome. Platforms: `ios`, `macos`, `android`. Form factors: `phone`, `pad`, `desktop`. Embedded routes get a Back button and title; direct links fall back to the nearest settings parent. Gateway scopes still decide which settings appear.
+Native hosts can inject `window.__MAX_NATIVE_EMBED__ = { platform: "ios", formFactor: "phone" }` at document start to show Settings without Dashboard chrome. Platforms: `ios`, `macos`, `android`. Form factors: `phone`, `pad`, `desktop`. Embedded routes get a Back button and title; direct links fall back to the nearest settings parent. Gateway scopes still decide which settings appear.
 
 A native chat window can host one conversation:
 
 ```js
-window.__AUROTRONE_NATIVE_EMBED__ = {
+window.__MAX_NATIVE_EMBED__ = {
   platform: "macos",
   formFactor: "desktop",
   surface: "conversation",
 };
-window.__AUROTRONE_NATIVE_CONVERSATION__ = { contract: 1 };
+window.__MAX_NATIVE_CONVERSATION__ = { contract: 1 };
 ```
 
 | Part         | Contract                                                                                                                                                                                                                      |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host handler | `window.webkit.messageHandlers.aurotroneConversation.postMessage`, replying `{ ok: true }` or `{ ok: false, error }`.                                                                                                          |
-| Readiness    | The web publishes `__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__ = { contract: 1, documentId }` before `ready`. Verify the document ID and clear it on navigation, reload, or termination.                                        |
-| Commands     | Window event `aurotrone:native-conversation-command` with `detail: { contract: 1, documentId, requestId, type, payload }`. Types: `navigate { agentId, sessionKey }`, `presentation { visible, active }`, `focus-composer {}`. |
+| Host handler | `window.webkit.messageHandlers.maxConversation.postMessage`, replying `{ ok: true }` or `{ ok: false, error }`.                                                                                                          |
+| Readiness    | The web publishes `__MAX_NATIVE_CONVERSATION_DOCUMENT__ = { contract: 1, documentId }` before `ready`. Verify the document ID and clear it on navigation, reload, or termination.                                        |
+| Commands     | Window event `max:native-conversation-command` with `detail: { contract: 1, documentId, requestId, type, payload }`. Types: `navigate { agentId, sessionKey }`, `presentation { visible, active }`, `focus-composer {}`. |
 | Results      | One `command-result` per request. Errors: `stale-document`, `unsupported`, `navigate-timeout`, `navigate-rejected`. Navigation settles within 15 seconds.                                                                     |
 | Web → host   | `state` (revision, agent/session, title, run activity, connection), `route-changed`, and `open-dashboard { path, search? }`.                                                                                                  |
 
@@ -450,19 +450,19 @@ Native UI needs HTTPS or a browser-trusted loopback URL.
 
 Codex imports `MEMORY.md` and `memory_summary.md`. Claude Code imports project auto-memory Markdown and a configured `autoMemoryDirectory`, not sessions, settings, or credentials. Files land under `memory/imports/` in the workspace; sources are never changed. Each apply needs `operator.admin`, creates a backup, and writes a redacted report. If an error says apply completed but the result was lost, check the report before importing again.
 
-In **Ask Aurotrone**, `import memory` copies only new memory into the default agent, without previews or replacement.
+In **Ask Max**, `import memory` copies only new memory into the default agent, without previews or replacement.
 
 See [Memory overview](/concepts/memory#import-from-coding-assistants).
 
 ## MCP page
 
-The **MCP** page edits Aurotrone-managed servers under `mcp.servers`. It does not start transports.
+The **MCP** page edits Max-managed servers under `mcp.servers`. It does not start transports.
 
 1. Check summary counts and each server's transport, auth, filters, and timeouts.
 2. Add, enable, disable, or remove servers. Choose Streamable HTTP, SSE, or stdio; stdio commands accept quoted arguments.
 3. Edit the `mcp` section for environment, working directory, headers, TLS/mTLS, OAuth, tool filters, and Codex projection.
 4. **Save** writes config; **Save & Publish** also applies it to the running Gateway.
-5. Use `aurotrone mcp status --verbose`, `aurotrone mcp doctor --probe`, or `aurotrone mcp reload` for diagnostics, live checks, or cache disposal.
+5. Use `max mcp status --verbose`, `max mcp doctor --probe`, or `max mcp reload` for diagnostics, live checks, or cache disposal.
 
 Credential-bearing URLs are redacted. See [MCP](/cli/mcp).
 
@@ -512,4 +512,4 @@ Configure capture in **Settings → Communications → Meeting capture**. Admini
 
 Capture is opt-in: joining voice does not record. **Enabled** permits capture; **Armed** means subscribed, not recording. **Not active** and **Unknown** are distinct. Speech-to-text may incur provider usage. The UI does not play audio or delete transcripts.
 
-Meetings reads the same records as `aurotrone transcripts`, fed by Discord voice and the Google Meet, Microsoft Teams, and Zoom plugins.
+Meetings reads the same records as `max transcripts`, fed by Discord voice and the Google Meet, Microsoft Teams, and Zoom plugins.

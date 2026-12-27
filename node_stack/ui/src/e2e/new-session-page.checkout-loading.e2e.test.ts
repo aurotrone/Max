@@ -51,7 +51,7 @@ suite.define(() => {
           project: await project.boundingBox(),
           message: await message.boundingBox(),
         };
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, tray, [project], {
             animations: "disabled",
           });
@@ -101,7 +101,7 @@ suite.define(() => {
         const observed = await shifts.evaluate((observer) => observer.read());
         expect(observed.entries.reduce((sum, entry) => sum + entry.value, 0)).toBe(0);
         await shifts.evaluate((observer) => observer.stop());
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, tray, [project, checkout], {
             animations: "disabled",
           });

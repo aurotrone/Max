@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
 import * as isolated from "./isolated-agent/run.test-harness.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
@@ -26,8 +26,8 @@ describe("CronService silent failure alerts", { concurrent: false }, () => {
       meta: { agentMeta: {}, finalAssistantVisibleText: "NO_REPLY" },
     });
 
-    await withAurotroneTestState(
-      { layout: "state-only", prefix: "aurotrone-cron-silent-failure-" },
+    await withMaxTestState(
+      { layout: "state-only", prefix: "max-cron-silent-failure-" },
       async (state) => {
         const cfg = {
           session: { store: "/tmp/store.json" },

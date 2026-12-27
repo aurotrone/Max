@@ -26,7 +26,7 @@ import { GIT_BACKUP_PUSH_CREDENTIAL_WARNING } from "./backup-git.js";
 import { resolveRequiredBackupPath } from "./backup-shared.js";
 
 const LOCAL_GATEWAY_REQUIRED_ERROR =
-  "backup enable manages backups on the Gateway host and currently requires a local Gateway. Create the cron job manually with aurotrone cron add for remote Gateways.";
+  "backup enable manages backups on the Gateway host and currently requires a local Gateway. Create the cron job manually with max cron add for remote Gateways.";
 
 export type BackupScheduleOptions = GatewayRpcOpts &
   BackupRetentionOptions & {
@@ -81,7 +81,7 @@ async function resolveScheduleSpec(
         ?.locations?.[location]
     ) {
       throw new Error(
-        `Storage location "${location}" is not configured. Run aurotrone storage list.`,
+        `Storage location "${location}" is not configured. Run max storage list.`,
       );
     }
     return {
@@ -155,7 +155,7 @@ export async function backupEnableCommand(
     const origin = await executeGitCommand(spec.repository, ["remote", "get-url", "origin"]);
     if (origin.code !== 0) {
       throw new Error(
-        terminalText`--push requires an origin remote. Run: aurotrone backup git init --repository ${shortenHomePath(spec.repository)} --remote <url>`,
+        terminalText`--push requires an origin remote. Run: max backup git init --repository ${shortenHomePath(spec.repository)} --remote <url>`,
       );
     }
     if (!spec.excludeSecrets) {

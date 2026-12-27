@@ -1,27 +1,27 @@
-import { normalizeE164 } from "aurotrone/plugin-sdk/account-core";
-import type { AckReactionHandle } from "aurotrone/plugin-sdk/channel-feedback";
+import { normalizeE164 } from "max/plugin-sdk/account-core";
+import type { AckReactionHandle } from "max/plugin-sdk/channel-feedback";
 import {
   type buildChannelInboundEventContext,
   type ChannelInboundTurnPlan,
   resolveGroupThreadConfig,
   resolveGroupThreadMentionFacts,
   runGroupThread,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "aurotrone/plugin-sdk/channel-mention-gating";
-import { hasControlCommand } from "aurotrone/plugin-sdk/command-detection";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-mention-gating";
+import { hasControlCommand } from "max/plugin-sdk/command-detection";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   ensureConfiguredBindingRouteReady,
   resolveConfiguredBindingRoute,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
-import { parseActivationCommand } from "aurotrone/plugin-sdk/group-activation";
-import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
-import type { getReplyFromConfig, MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
+import { createDedupeCache } from "max/plugin-sdk/dedupe-runtime";
+import { parseActivationCommand } from "max/plugin-sdk/group-activation";
+import { formatAudioTranscriptForAgent } from "max/plugin-sdk/media-understanding-runtime";
+import { createChannelHistoryWindow } from "max/plugin-sdk/reply-history";
+import type { getReplyFromConfig, MsgContext } from "max/plugin-sdk/reply-runtime";
 import {
   resolveAgentRoute,
   buildGroupHistoryKey,
@@ -29,8 +29,8 @@ import {
   deriveLastRoutePolicy,
   buildAgentMainSessionKey,
   DEFAULT_MAIN_KEY,
-} from "aurotrone/plugin-sdk/routing";
-import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/routing";
+import { logVerbose } from "max/plugin-sdk/runtime-env";
 import { resolveWhatsAppAccount } from "../../accounts.js";
 import { resolveWhatsAppGroupsConfigPath } from "../../group-config-path.js";
 import { resolveWhatsAppGroupSessionRoute } from "../../group-session-key.js";
@@ -91,8 +91,8 @@ const groupDropWarned = createDedupeCache({
 });
 
 export function createWebOnMessageHandler(params: {
-  cfg: AurotroneConfig;
-  loadConfig?: () => AurotroneConfig;
+  cfg: MaxConfig;
+  loadConfig?: () => MaxConfig;
   verbose: boolean;
   connectionId: string;
   maxMediaBytes: number;
@@ -101,7 +101,7 @@ export function createWebOnMessageHandler(params: {
   groupMemberNames: Map<string, Map<string, string>>;
   backgroundTasks: Set<Promise<unknown>>;
   replyResolver: typeof getReplyFromConfig;
-  replyLogger: ReturnType<(typeof import("aurotrone/plugin-sdk/runtime-env"))["getChildLogger"]>;
+  replyLogger: ReturnType<(typeof import("max/plugin-sdk/runtime-env"))["getChildLogger"]>;
   buildContext: typeof buildChannelInboundEventContext;
   dispatchReplyFromConfig?: NonNullable<ChannelInboundTurnPlan["dispatchReplyFromConfig"]>;
   onDirectDispatch?: () => void;
@@ -134,7 +134,7 @@ export function createWebOnMessageHandler(params: {
   };
 
   const processForRoute = async (
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
     msg: AdmittedWebInboundMessage,
     route: ReturnType<typeof resolveAgentRoute>,
     groupHistoryKey: string,
@@ -204,7 +204,7 @@ export function createWebOnMessageHandler(params: {
           })
         : route.sessionKey;
 
-    const resolveGroupAccess = (config: AurotroneConfig) => {
+    const resolveGroupAccess = (config: MaxConfig) => {
       const self = getSelfIdentity(msg, account.authDir);
       const inboundPolicy = resolveWhatsAppInboundPolicy({
         cfg: config,

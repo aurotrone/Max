@@ -1,14 +1,14 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resolveEffectiveMediaEntryCapabilities } from "./entry-capabilities.js";
 import { buildMediaUnderstandingCapabilityRegistry } from "./provider-capability-registry.js";
 import { buildMediaUnderstandingRegistry } from "./provider-registry.js";
 
-function config(image: boolean): AurotroneConfig {
+function config(image: boolean): MaxConfig {
   return {
     plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
     tools: { media: { models: [{ provider: "aurorouter", model: "fixture" }] } },
@@ -34,7 +34,7 @@ function config(image: boolean): AurotroneConfig {
   };
 }
 
-function expectCapabilities(cfg: AurotroneConfig, image: boolean) {
+function expectCapabilities(cfg: MaxConfig, image: boolean) {
   const provider = buildMediaUnderstandingRegistry(undefined, cfg).get("aurorouter");
   expect(provider?.capabilities).toEqual(image ? ["audio", "image"] : ["audio"]);
   expect(

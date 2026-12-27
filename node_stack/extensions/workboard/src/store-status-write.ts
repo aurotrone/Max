@@ -5,8 +5,8 @@ import type {
   WorkboardMetadata,
   WorkboardNotification,
   WorkboardStatus,
-} from "@aurotrone/workboard-contract";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "@max/workboard-contract";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   cardRunId,
   cardSessionKey,

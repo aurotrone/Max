@@ -11,7 +11,7 @@ import {
   BROWSER_PAIR_IDENTITY_REQUIRED_MESSAGE,
   normalizeBrowserPairCode,
 } from "../../shared/browser-pair.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { broadcastRejectedDevicePairing } from "../pairing-events.js";
 import { resolveDeviceSessionAuthz } from "./device-management-authz.js";
 import { respondUnavailableOnThrow } from "./response.js";
@@ -28,8 +28,8 @@ const REFUSALS = {
 function formatReducedRefusal(deviceId: string): string {
   return (
     "This browser is already paired with revoked or narrower access, and a code does not lift that limit. " +
-    "To restore administrator access, run `aurotrone dashboard` on the Gateway host and open its link in that browser, " +
-    `or run \`aurotrone devices remove ${deviceId}\` and pair again.`
+    "To restore administrator access, run `max dashboard` on the Gateway host and open its link in that browser, " +
+    `or run \`max devices remove ${deviceId}\` and pair again.`
   );
 }
 
@@ -47,7 +47,7 @@ export const devicePairCodeHandlers: GatewayRequestHandlers = {
           return;
         }
         const authority = {
-          context: captureAurotroneStateWorkerContext(),
+          context: captureMaxStateWorkerContext(),
           assertCurrent: readGatewayRequestMutationAuthority(options).assertCurrent,
         };
         const refuse = (message: string) =>

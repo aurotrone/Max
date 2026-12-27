@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { isPathInside } from "@max/fs-safe/path";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { isMissingPathError } from "../infra/errno.js";
 import { resolveUserPath } from "../utils.js";
@@ -19,12 +19,12 @@ export async function prepareCronSessionWorktree(params: {
   if (!binding) {
     return { workspaceDir: params.workspaceDir, cwd: params.cwd };
   }
-  const { captureAurotroneStateWorkerContext } =
-    await import("../state/aurotrone-state-worker-context.js");
+  const { captureMaxStateWorkerContext } =
+    await import("../state/max-state-worker-context.js");
   const { readRegistryWorktree } = await import("../agents/worktrees/registry-read.js");
   const { acquireWorktreeRunLease } = await import("../agents/worktrees/run-lease.js");
   params.assertCurrent();
-  const state = captureAurotroneStateWorkerContext();
+  const state = captureMaxStateWorkerContext();
   const missing = "Bound automation worktree is missing, retired, or mismatched.";
   const mismatch = "Bound automation workspace does not match its managed worktree.";
   const realpath = async (dir: string, message: string) => {

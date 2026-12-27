@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import {
   createAccountListHelpers,
@@ -8,8 +8,8 @@ import {
   resolveListedDefaultAccountId,
 } from "./account-helpers.js";
 
-function cfg(section: Record<string, unknown>): AurotroneConfig {
-  return { channels: { testchannel: section } } as unknown as AurotroneConfig;
+function cfg(section: Record<string, unknown>): MaxConfig {
+  return { channels: { testchannel: section } } as unknown as MaxConfig;
 }
 afterEach(() => vi.unstubAllEnvs());
 

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AssistantMessage } from "max/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import type { EmbeddedContextAccountingEvent } from "./embedded-agent-runner/run/internal-params.js";
@@ -148,8 +148,8 @@ it("captures repaired model usage before queued delivery and throwing cleanup", 
     });
     emit({ type: "message_end", message: after });
     for (const model of ["delivery-mirror", "gateway-injected"]) {
-      message(emit, { ...assistant(99_000), provider: "aurotrone", model });
-      const withoutUsage = { role: "assistant", provider: "aurotrone", model };
+      message(emit, { ...assistant(99_000), provider: "max", model });
+      const withoutUsage = { role: "assistant", provider: "max", model };
       emit({ type: "message_end", message: withoutUsage });
       expect(withoutUsage).not.toHaveProperty("usage");
     }

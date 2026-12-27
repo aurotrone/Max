@@ -1,9 +1,9 @@
 import {
   identityEquals,
   resolveSessionIdentityFromMeta,
-} from "@aurotrone/acp-core/runtime/session-identity";
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+} from "@max/acp-core/runtime/session-identity";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage, toErrorObject } from "../../infra/errors.js";
 import {
@@ -30,7 +30,7 @@ export function isRecoverableManagerAcpxExitError(message: string): boolean {
 
 export async function prepareFreshManagerRuntimeHandleRetry(params: {
   attempt: number;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   error: AcpRuntimeError;
@@ -110,7 +110,7 @@ export async function prepareFreshManagerRuntimeHandleRetry(params: {
 async function clearPersistedRuntimeResumeState(params: {
   assertCommitAllowed?: () => void;
   expectedControlBinding?: AcpSessionControlBinding;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   writeSessionMeta: WriteManagerSessionMeta;
@@ -188,7 +188,7 @@ async function clearPersistedRuntimeResumeState(params: {
 export async function discardPersistedManagerRuntimeState(params: {
   assertCommitAllowed?: () => void;
   expectedControlBinding?: AcpSessionControlBinding;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string;
   agentId: string;
   writeSessionMeta: WriteManagerSessionMeta;
@@ -199,7 +199,7 @@ export async function discardPersistedManagerRuntimeState(params: {
 
 export async function tryPrepareFreshManagerRuntimeSession(params: {
   deps: Pick<AcpSessionManagerDeps, "getRuntimeBackend">;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   meta: SessionAcpMeta;
   sessionKey: string;
   agentId: string;

@@ -1,29 +1,29 @@
-import { createApproverRestrictedNativeApprovalCapabilityAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityAsync } from "max/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "max/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
 import {
   createChannelApproverDmTargetResolverAsync,
   createChannelNativeOriginTargetResolverAsync,
   createNativeApprovalChannelRouteGatesAsync,
   createNativeApprovalMessagingTargetResolvers,
   shouldSuppressLocalNativeExecApprovalPrompt,
-} from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
+} from "max/plugin-sdk/approval-runtime";
 import type {
   ChannelApprovalCapability,
   ChannelOutboundPayloadHint,
-} from "aurotrone/plugin-sdk/channel-contract";
-import { channelRouteTargetsShareConversation } from "aurotrone/plugin-sdk/channel-route";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-contract";
+import { channelRouteTargetsShareConversation } from "max/plugin-sdk/channel-route";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   listGoogleChatAccountIds,
   resolveDefaultGoogleChatAccountId,
@@ -46,7 +46,7 @@ type GoogleChatApprovalTarget = {
 const DEFAULT_APPROVAL_FORWARDING_MODE = "session";
 
 function isGoogleChatApprovalTransportEnabled(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): boolean {
   const account = resolveGoogleChatAccount(params);
@@ -129,7 +129,7 @@ export async function shouldHandleGoogleChatNativeApprovalRequest(params: {
 }
 
 export function shouldSuppressLocalGoogleChatExecApprovalPrompt(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;

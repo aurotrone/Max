@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { WizardSession } from "../../wizard/session.js";
 import {
   createContext,
@@ -18,7 +18,7 @@ import { wizardHandlers } from "./wizard.js";
 it.each(["admission", "publication"])(
   "releases login setup when its connection closes before %s",
   async (phase) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const connection = new AbortController();
       const client = createOperatorClient({
         profileId: "login-owner",
@@ -72,7 +72,7 @@ it.each(["admission", "publication"])(
 );
 
 it("publishes a wizard that completed before its start reply", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const client = createOperatorClient({ profileId: "fast-owner", scopes: ["operator.admin"] });
     const context = createContext();
     Object.assign(context, createWizardSessionTracker());
@@ -80,7 +80,7 @@ it("publishes a wizard that completed before its start reply", async () => {
     const params = { sessionId: "fast-setup" };
     await startGatewayWizard({
       request: {
-        req: { type: "req", id: "fast", method: "aurotrone.setup.prepare.start", params },
+        req: { type: "req", id: "fast", method: "max.setup.prepare.start", params },
         client,
         context,
         respond,
@@ -101,7 +101,7 @@ it("publishes a wizard that completed before its start reply", async () => {
 });
 
 it("refuses another admin connection's read of a connection-bound sign-in", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     const owner = createOperatorClient({ profileId: "login-owner", scopes: ["operator.admin"] });
     owner.connectionSignal = new AbortController().signal;
     const other = createOperatorClient({ profileId: "other-admin", scopes: ["operator.admin"] });

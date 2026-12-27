@@ -18,7 +18,7 @@ const { prepareContext } = vi.hoisted(() => ({ prepareContext: vi.fn() }));
 // mock-isolation: Credential and plugin discovery only; the runner, recovery, executor, and SQLite stay real.
 vi.mock("./prepare.runtime.js", () => ({ prepareCliRunContext: prepareContext }));
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-trajectory-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-cli-trajectory-");
 
 async function runCliAgent(params: RunCliAgentParams) {
   const admission = prepareSystemAgentRunAdmission({}, params.runId, "main", "trajectory-fixture");
@@ -49,15 +49,15 @@ async function fixture(
   } = {},
 ) {
   if (options.disabled) {
-    vi.stubEnv("AUROTRONE_TRAJECTORY", "0");
+    vi.stubEnv("MAX_TRAJECTORY", "0");
   } else if (!options.defaults) {
-    vi.stubEnv("AUROTRONE_TRAJECTORY", "1");
+    vi.stubEnv("MAX_TRAJECTORY", "1");
   }
   const root = sessionDirs.make();
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   const target = {
     agentId: "main",
-    sessionId: "aurotrone-session",
+    sessionId: "max-session",
     sessionKey: "agent:main:trajectory",
     storePath: path.join(root, "agents", "main", "sessions", "sessions.json"),
   };
@@ -181,7 +181,7 @@ it("persists a complete pure Claude CLI turn by default before resolving", async
     usage: { input: 12, output: 534 },
   });
   expect(recorded.at(-1)?.data).toMatchObject({ status: "success" });
-  expect(recorded.every((event) => event.sessionId === "aurotrone-session")).toBe(true);
+  expect(recorded.every((event) => event.sessionId === "max-session")).toBe(true);
   expect(recorded.every((event) => event.provider === "claude-cli")).toBe(true);
 });
 

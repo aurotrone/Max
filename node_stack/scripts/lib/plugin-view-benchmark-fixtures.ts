@@ -337,8 +337,8 @@ export type RemainingFixture = ReturnType<
 >;
 
 export function installRemainingPluginMock(fixture: RemainingFixture) {
-  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
-    .aurotroneControlUiE2eGateway;
+  const gateway = (window as Window & { maxControlUiE2eGateway?: ControlUiMockGateway })
+    .maxControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Missing synthetic Gateway");
   }
@@ -638,7 +638,7 @@ export function installRemainingPluginMock(fixture: RemainingFixture) {
       }),
     );
     gateway.setRequestHandler("web.login.wait", ({ respond }) => {
-      Reflect.set(globalThis, "__aurotroneBenchWhatsAppScan", () => {
+      Reflect.set(globalThis, "__maxBenchWhatsAppScan", () => {
         Object.assign(fixture.status.channels.whatsapp, {
           linked: true,
           running: true,

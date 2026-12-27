@@ -6,7 +6,7 @@ import {
 } from "../../agents/reply-completion.js";
 import { normalizeChatType } from "../../channels/chat-type.js";
 import { resolveSilentReplySettings } from "../../config/silent-reply.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { hasUnansweredUserReplyExecRequestOwner } from "../../infra/exec-request-context.js";
 import {
   isExecCompletionInputProvenance,
@@ -62,7 +62,7 @@ export function isInternalSourceReplyChannel(ctx: SourceReplyDeliveryModeContext
 }
 
 export function resolveSourceReplyDeliveryMode(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: SourceReplyDeliveryModeContext;
   requested?: SourceReplyDeliveryMode;
   strictMessageToolOnly?: boolean;
@@ -100,7 +100,7 @@ export function resolveSourceReplyDeliveryMode(params: {
 
 export function resolveSourceReplyExpectation(params: {
   ctx: SourceReplyDeliveryModeContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   scheduledAutomation?: boolean;
 }): ReplyExpectation {
   if (params.scheduledAutomation) {
@@ -184,7 +184,7 @@ export function resolveEffectiveRunTerminalReplyExpectation(
 
 export function resolveFollowupReplyExpectation(turn: {
   queued: FollowupRun;
-  config: AurotroneConfig;
+  config: MaxConfig;
   operation?: ReplyOperation;
 }) {
   const { queued } = turn;
@@ -207,7 +207,7 @@ export function resolveFollowupReplyExpectation(turn: {
 }
 
 export function resolveSourceReplyVisibilityPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: SourceReplyDeliveryModeContext;
   scheduledAutomation?: boolean;
   requested?: SourceReplyDeliveryMode;

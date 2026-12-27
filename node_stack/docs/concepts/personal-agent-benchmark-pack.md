@@ -10,7 +10,7 @@ title: "Personal agent benchmark pack"
 The Personal Agent Benchmark Pack is a small repo-backed QA scenario pack for
 local personal assistant workflows. It is not a generic model benchmark and
 needs no new runner: it reuses the private QA stack ([QA overview](/concepts/qa-e2e-automation)),
-the synthetic [QA channel](https://github.com/aurotrone/aurotrone/blob/main/contributing/channels/qa-channel.md), and the existing
+the synthetic [QA channel](https://github.com/max/Max/blob/main/contributing/channels/qa-channel.md), and the existing
 `qa/scenarios` YAML catalog.
 
 ## Scenarios
@@ -34,13 +34,13 @@ The machine-readable `personal-agent` profile lives in root `taxonomy.yaml` as
 semantic coverage IDs. QA Lab resolves every primary owner from the catalog;
 there is no second scenario-ID list.
 
-Running the pack needs a source checkout of the Aurotrone repository — `pnpm
-aurotrone` is a workspace script, not the published CLI — and
-`AUROTRONE_ENABLE_PRIVATE_QA_CLI=1`, which is what exposes the private `qa`
+Running the pack needs a source checkout of the Max repository — `pnpm
+max` is a workspace script, not the published CLI — and
+`MAX_ENABLE_PRIVATE_QA_CLI=1`, which is what exposes the private `qa`
 command group. Run it with:
 
 ```bash
-AUROTRONE_ENABLE_PRIVATE_QA_CLI=1 pnpm aurotrone qa run \
+MAX_ENABLE_PRIVATE_QA_CLI=1 pnpm max qa run \
   --qa-profile personal-agent \
   --provider-mode mock-openai \
   --concurrency 1
@@ -56,7 +56,7 @@ lane. Do not point it at live chat services or real personal accounts.
 
 Scenarios use only fake users, fake preferences, fake secrets, and the
 temporary QA gateway workspace created by the suite. They must not read or
-write real Aurotrone user memory, sessions, credentials, launch agents, global
+write real Max user memory, sessions, credentials, launch agents, global
 configs, or live gateway state.
 
 Artifacts stay under the existing QA suite artifact directory and are treated
@@ -78,5 +78,5 @@ until the scenario catalog has enough stable cases to justify that surface.
 
 ## Related
 
-- [QA channel](https://github.com/aurotrone/aurotrone/blob/main/contributing/channels/qa-channel.md) — the synthetic channel these scenarios run on
+- [QA channel](https://github.com/max/Max/blob/main/contributing/channels/qa-channel.md) — the synthetic channel these scenarios run on
 - [QA overview](/concepts/qa-e2e-automation) — the wider QA stack and scenario authoring

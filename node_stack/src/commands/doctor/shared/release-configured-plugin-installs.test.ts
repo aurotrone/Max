@@ -1,7 +1,7 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stampConfigWriteMetadata } from "../../../config/io.meta.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { VERSION } from "../../../version.js";
 import { maybeRunConfiguredPluginInstallReleaseStep } from "./release-configured-plugin-installs.js";
 
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 function useOfficialLobsterCatalog() {
   mocks.getOfficialExternalPluginCatalogEntry.mockImplementation((pluginId: string) =>
-    pluginId === "lobster" ? { name: "@aurotrone/lobster" } : undefined,
+    pluginId === "lobster" ? { name: "@max/lobster" } : undefined,
   );
 }
 
@@ -184,7 +184,7 @@ describe("configured plugin install release step", () => {
     },
   ] satisfies Array<{
     source: string;
-    cfg: AurotroneConfigWithLegacyRoster;
+    cfg: MaxConfigWithLegacyRoster;
     env?: NodeJS.ProcessEnv;
     catalog?: Array<{ pluginId: string; providerId: string }>;
     pluginIds: string[];
@@ -224,7 +224,7 @@ describe("configured plugin install release step", () => {
       plugins: { entries: { matrix: { enabled: false } } },
     },
     { channels: { Matrix: { enabled: false, accessToken: "test" } } },
-  ] satisfies AurotroneConfigWithLegacyRoster[])(
+  ] satisfies MaxConfigWithLegacyRoster[])(
     "does not collect blocked channels (%j)",
     async (cfg) => {
       expect(
@@ -241,7 +241,7 @@ describe("configured plugin install release step", () => {
       notices: [reviewNotice],
       pluginInventoryChanged: true,
     });
-    const cfg: AurotroneConfigWithLegacyRoster = {
+    const cfg: MaxConfigWithLegacyRoster = {
       agents: { defaults: { model: "openai/gpt-5.4", agentRuntime: { id: "codex" } } },
     };
     const result = await run({
@@ -260,11 +260,11 @@ describe("configured plugin install release step", () => {
 
   it("defers package-manager plugin release completion for writable legacy parents", async () => {
     const details = [
-      'Skipped package-manager repair for configured plugin "discord" during package update; rerun "aurotrone doctor --fix" after the update completes.',
+      'Skipped package-manager repair for configured plugin "discord" during package update; rerun "max doctor --fix" after the update completes.',
     ];
     const env = {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
     };
     mocks.repairMissingPluginInstallsForIds.mockResolvedValue({
       changes: details,

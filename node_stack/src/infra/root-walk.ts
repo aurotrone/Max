@@ -1,6 +1,6 @@
-import { root, type RootWalkEntry, type RootWalkOptions } from "@aurotrone/fs-safe/root";
+import { root, type RootWalkEntry, type RootWalkOptions } from "@max/fs-safe/root";
 
-export type { RootWalkEntry, RootWalkOptions } from "@aurotrone/fs-safe/root";
+export type { RootWalkEntry, RootWalkOptions } from "@max/fs-safe/root";
 
 export async function* walkRootDirectory(
   rootDir: string,

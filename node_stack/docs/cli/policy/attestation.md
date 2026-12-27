@@ -8,7 +8,7 @@ title: "Accept and watch policy state"
 sidebarTitle: "Attestation"
 ---
 
-Recording a clean check as durable audit evidence, and detecting drift. Part of the [`aurotrone policy`](/cli/policy) reference.
+Recording a clean check as durable audit evidence, and detecting drift. Part of the [`max policy`](/cli/policy) reference.
 
 ## Accept policy state
 
@@ -35,7 +35,7 @@ Example JSON output:
       {
         "id": "telegram",
         "provider": "telegram",
-        "source": "oc://aurotrone.config/channels/telegram",
+        "source": "oc://max.config/channels/telegram",
         "enabled": false
       }
     ],
@@ -43,14 +43,14 @@ Example JSON output:
       {
         "id": "docs",
         "transport": "stdio",
-        "source": "oc://aurotrone.config/mcp/servers/docs",
+        "source": "oc://max.config/mcp/servers/docs",
         "command": "npx"
       }
     ],
     "modelProviders": [
       {
         "id": "openai",
-        "source": "oc://aurotrone.config/models/providers/openai"
+        "source": "oc://max.config/models/providers/openai"
       }
     ],
     "modelRefs": [
@@ -58,13 +58,13 @@ Example JSON output:
         "ref": "openai/gpt-6-astra",
         "provider": "openai",
         "model": "gpt-6-astra",
-        "source": "oc://aurotrone.config/agents/defaults/model"
+        "source": "oc://max.config/agents/defaults/model"
       }
     ],
     "network": [
       {
         "id": "browser-private-network",
-        "source": "oc://aurotrone.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
+        "source": "oc://max.config/browser/ssrfPolicy/dangerouslyAllowPrivateNetwork",
         "value": false
       }
     ],
@@ -72,7 +72,7 @@ Example JSON output:
       {
         "id": "gateway-bind",
         "kind": "bind",
-        "source": "oc://aurotrone.config/gateway/bind",
+        "source": "oc://max.config/gateway/bind",
         "value": "loopback",
         "nonLoopback": false,
         "explicit": true
@@ -82,18 +82,18 @@ Example JSON output:
       {
         "id": "agents-defaults-workspace-access",
         "kind": "workspaceAccess",
-        "source": "oc://aurotrone.config/agents/defaults/sandbox/workspaceAccess",
+        "source": "oc://max.config/agents/defaults/sandbox/workspaceAccess",
         "scope": "defaults",
         "value": "ro",
         "sandboxMode": "all",
-        "sandboxModeSource": "oc://aurotrone.config/agents/defaults/sandbox/mode",
+        "sandboxModeSource": "oc://max.config/agents/defaults/sandbox/mode",
         "sandboxEnabled": true,
         "explicit": true
       },
       {
         "id": "agents-defaults-tool-exec",
         "kind": "toolDeny",
-        "source": "oc://aurotrone.config/tools/deny",
+        "source": "oc://max.config/tools/deny",
         "scope": "defaults",
         "tool": "exec",
         "denied": true,
@@ -104,13 +104,13 @@ Example JSON output:
       {
         "id": "vault",
         "kind": "provider",
-        "source": "oc://aurotrone.config/secrets/providers/vault",
+        "source": "oc://max.config/secrets/providers/vault",
         "providerSource": "env"
       },
       {
-        "id": "oc://aurotrone.config/models/providers/openai/apiKey",
+        "id": "oc://max.config/models/providers/openai/apiKey",
         "kind": "input",
-        "source": "oc://aurotrone.config/models/providers/openai/apiKey",
+        "source": "oc://max.config/models/providers/openai/apiKey",
         "provenance": "secretRef",
         "refSource": "env",
         "refProvider": "vault"
@@ -119,7 +119,7 @@ Example JSON output:
     "authProfiles": [
       {
         "id": "github",
-        "source": "oc://aurotrone.config/auth/profiles/github",
+        "source": "oc://max.config/auth/profiles/github",
         "validMetadata": true,
         "provider": "github",
         "mode": "token"
@@ -143,7 +143,7 @@ Example JSON output:
 ```
 
 `attestation.policy.hash` identifies the authored rule artifact. `evidence`
-records the observed Aurotrone state used by the checks, and
+records the observed Max state used by the checks, and
 `workspace.hash` identifies that evidence payload. `findingsHash` identifies
 the exact finding set. `checkedAt` records when the check ran.
 `attestationHash` identifies the stable claim (policy hash, evidence hash,
@@ -159,10 +159,10 @@ stable hash.
 Lifecycle for accepting policy state:
 
 1. Author or review `policy.jsonc`.
-2. Run `aurotrone policy check --json`.
+2. Run `max policy check --json`.
 3. If clean, record `attestation.policy.hash` as `expectedHash`.
 4. Record `attestation.attestationHash` as `expectedAttestationHash`.
-5. Re-run `aurotrone doctor --lint` in CI or release gates.
+5. Re-run `max doctor --lint` in CI or release gates.
 
 If policy rules change intentionally, update both accepted hashes from a
 clean check. If only workspace settings change (policy stays the same),
@@ -173,12 +173,12 @@ to the workspace hash and attestation hash; review the new evidence and
 refresh accepted attestation hashes after enabling. Enabling or upgrading
 tool posture rules adds `toolPosture` evidence the same way.
 
-`aurotrone policy watch` re-runs the check and reports when current evidence no
+`max policy watch` re-runs the check and reports when current evidence no
 longer matches `expectedAttestationHash`:
 
 ```bash
-aurotrone policy watch --json
-aurotrone policy watch --agent ops --json
+max policy watch --json
+max policy watch --agent ops --json
 ```
 
 Use `--once` in CI or scripts that need a single drift evaluation. Without

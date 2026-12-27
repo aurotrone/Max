@@ -83,8 +83,8 @@ function runFixtureShard(runner: string, env: NodeJS.ProcessEnv) {
   return runShard({
     env: {
       ...process.env,
-      AUROTRONE_OXLINT_SHARD_HEARTBEAT_MS: "0",
-      AUROTRONE_OXLINT_SHARD_TIMEOUT_MS: "0",
+      MAX_OXLINT_SHARD_HEARTBEAT_MS: "0",
+      MAX_OXLINT_SHARD_TIMEOUT_MS: "0",
       ...env,
     },
     extraArgs: [],
@@ -102,7 +102,7 @@ async function rescueChild(file: string, signal: AbortSignal) {
 }
 
 async function runParentTerminationScenario(signal: AbortSignal) {
-  const tempDir = createTempDir("aurotrone-oxlint-signal-");
+  const tempDir = createTempDir("max-oxlint-signal-");
   const runner = join(tempDir, "signal-runner.mjs");
   const harness = join(tempDir, "signal-harness.mjs");
   const readyFile = join(tempDir, "ready");
@@ -116,8 +116,8 @@ async function runParentTerminationScenario(signal: AbortSignal) {
 
   writeModule(harness, [
     `import { runShard } from ${JSON.stringify(RUN_OXLINT_SHARDS_URL)};`,
-    "const shardEnv = { ...process.env, AUROTRONE_OXLINT_SHARD_HEARTBEAT_MS: '0', AUROTRONE_OXLINT_SHARD_TIMEOUT_MS: '0' };",
-    "shardEnv.AUROTRONE_OXLINT_SHARD_KILL_GRACE_MS = '25';",
+    "const shardEnv = { ...process.env, MAX_OXLINT_SHARD_HEARTBEAT_MS: '0', MAX_OXLINT_SHARD_TIMEOUT_MS: '0' };",
+    "shardEnv.MAX_OXLINT_SHARD_KILL_GRACE_MS = '25';",
     "process.exitCode = await runShard({ env: shardEnv, extraArgs: [], runner: process.env.RUNNER_FILE, shard: { name: 'signal-test', args: [] } });",
   ]);
 
@@ -167,7 +167,7 @@ function oxlintShard(
 const PLUGIN_FIXTURE_DIRECTORIES = "zeta alpha beta gamma delta epsilon eta theta iota".split(" ");
 
 function createSourceTree(root: "src" | "extensions", directories: string[], files: string[]) {
-  const cwd = createTempDir("aurotrone-oxlint-");
+  const cwd = createTempDir("max-oxlint-");
   for (const directory of directories) {
     mkdirSync(join(cwd, root, directory), { recursive: true });
   }
@@ -218,7 +218,7 @@ describe("run-oxlint", () => {
   it("serializes throttled oxlint shards", () => {
     expect(
       shouldRunOxlintShardsSerial({
-        env: { CI: "true", AUROTRONE_LOCAL_CHECK_MODE: "throttled" },
+        env: { CI: "true", MAX_LOCAL_CHECK_MODE: "throttled" },
         platform: "linux",
         hostResources: CONSTRAINED_HOST,
       }),
@@ -229,11 +229,11 @@ describe("run-oxlint", () => {
     ["constrained CI", { CI: "true" }, CONSTRAINED_HOST, 1],
     [
       "remote changed gate",
-      { AUROTRONE_CHECK_CHANGED_REMOTE_CHILD: "1", AUROTRONE_LOCAL_CHECK_MODE: "throttled" },
+      { MAX_CHECK_CHANGED_REMOTE_CHILD: "1", MAX_LOCAL_CHECK_MODE: "throttled" },
       ROOMY_HOST,
       4,
     ],
-    ["explicit override", { CI: "true", AUROTRONE_OXLINT_SHARD_CONCURRENCY: "2" }, ROOMY_HOST, 2],
+    ["explicit override", { CI: "true", MAX_OXLINT_SHARD_CONCURRENCY: "2" }, ROOMY_HOST, 2],
   ] as const)("resolves split-core concurrency for %s", (_name, env, host, count) => {
     expect(resolveSplitCoreConcurrency(env, host)).toBe(count);
   });
@@ -242,9 +242,9 @@ describe("run-oxlint", () => {
     expect(() =>
       resolveSplitCoreConcurrency({
         CI: "true",
-        AUROTRONE_OXLINT_SHARD_CONCURRENCY: "2x",
+        MAX_OXLINT_SHARD_CONCURRENCY: "2x",
       }),
-    ).toThrow("AUROTRONE_OXLINT_SHARD_CONCURRENCY must be a positive integer; got: 2x");
+    ).toThrow("MAX_OXLINT_SHARD_CONCURRENCY must be a positive integer; got: 2x");
   });
 
   it.each([
@@ -254,7 +254,7 @@ describe("run-oxlint", () => {
   ] as const)(
     "validates the shard %s duration and default",
     (name, resolve, defaultMs, invalid) => {
-      const key = `AUROTRONE_OXLINT_SHARD_${name}_MS`;
+      const key = `MAX_OXLINT_SHARD_${name}_MS`;
       expect([resolve({}), resolve({ [key]: "0" }), resolve({ [key]: "5000" })]).toEqual([
         defaultMs,
         0,
@@ -269,7 +269,7 @@ describe("run-oxlint", () => {
   it.runIf(process.platform !== "win32")(
     "maps a joined compiler timeout to exit 124",
     async ({ signal }) => {
-      const tempDir = createTempDir("aurotrone-oxlint-timeout-group-");
+      const tempDir = createTempDir("max-oxlint-timeout-group-");
       const runner = join(tempDir, "timeout-runner.mjs");
       const childPidPath = join(tempDir, "child.pid");
       writeModule(runner, [
@@ -286,8 +286,8 @@ describe("run-oxlint", () => {
         expect(
           (completion = runFixtureShard(runner, {
             CHILD_PID_PATH: childPidPath,
-            AUROTRONE_OXLINT_SHARD_KILL_GRACE_MS: "25",
-            AUROTRONE_OXLINT_SHARD_TIMEOUT_MS: "250",
+            MAX_OXLINT_SHARD_KILL_GRACE_MS: "25",
+            MAX_OXLINT_SHARD_TIMEOUT_MS: "250",
           })),
         ).resolves.toBe(124),
       );
@@ -330,7 +330,7 @@ describe("run-oxlint", () => {
     { name: "Windows", platform: "win32" },
     {
       name: "explicit serial",
-      env: { CI: "true", AUROTRONE_OXLINT_SHARDS_SERIAL: "1" },
+      env: { CI: "true", MAX_OXLINT_SHARDS_SERIAL: "1" },
     },
   ] as const)("preserves complete plugin coverage with $name batches", (scenario) => {
     const directories = Array.from(
@@ -363,7 +363,7 @@ describe("run-oxlint", () => {
   it("keeps the unsplit plugin workload for explicit fast mode", () => {
     const shards = selectedShards("extensions", {
       cwd: createSourceTree("extensions", PLUGIN_FIXTURE_DIRECTORIES, ["root.test.ts", "notes.md"]),
-      env: { AUROTRONE_LOCAL_CHECK_MODE: "fast", AUROTRONE_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE: "1" },
+      env: { MAX_LOCAL_CHECK_MODE: "fast", MAX_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE: "1" },
       platform: "linux",
       hostResources: { totalMemoryBytes: 16 * 1024 ** 3, logicalCpuCount: 4 },
     });
@@ -411,7 +411,7 @@ describe("run-oxlint", () => {
     },
     {
       name: "Testbox full gates",
-      env: { CI: "1", AUROTRONE_TESTBOX_REMOTE_RUN: "1" },
+      env: { CI: "1", MAX_TESTBOX_REMOTE_RUN: "1" },
       targets: [
         ["src/zeta"],
         ["src/agents"],
@@ -577,7 +577,7 @@ describe("run-oxlint", () => {
       ["root.test.ts"],
     );
     const shards = selectedShards("extensions", {
-      env: { AUROTRONE_OXLINT_SHARDS_SERIAL: "0" },
+      env: { MAX_OXLINT_SHARDS_SERIAL: "0" },
       hostResources: CONSTRAINED_HOST,
       platform: "linux",
       readDir: () => entries,
@@ -705,7 +705,7 @@ describe("run-oxlint", () => {
     },
     { name: "Windows", platform: "win32" as const },
     { name: "local", env: {} },
-    { name: "explicit serial", env: { CI: "true", AUROTRONE_OXLINT_SHARDS_SERIAL: "1" } },
+    { name: "explicit serial", env: { CI: "true", MAX_OXLINT_SHARDS_SERIAL: "1" } },
     { name: "file projection", projected: true },
   ])(
     "keeps existing extension Programs for $name",
@@ -780,8 +780,8 @@ describe("run-oxlint", () => {
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_LOCAL_CHECK: "0",
-            AUROTRONE_OXLINT_SHARDS_SERIAL: "0",
+            MAX_LOCAL_CHECK: "0",
+            MAX_OXLINT_SHARDS_SERIAL: "0",
           },
           timeout: 5_000,
         },
@@ -836,7 +836,7 @@ describe("run-oxlint", () => {
         "--threads=1",
         "--help",
       ],
-      { cwd, encoding: "utf8", env: { ...process.env, AUROTRONE_LOCAL_CHECK: "0" }, timeout: 5000 },
+      { cwd, encoding: "utf8", env: { ...process.env, MAX_LOCAL_CHECK: "0" }, timeout: 5000 },
     );
     expect(result.status, result.stdout + result.stderr).toBe(terminal);
     const seen = readFileSync(calls, "utf8")
@@ -877,7 +877,7 @@ describe("run-oxlint", () => {
         {
           cwd,
           encoding: "utf8",
-          env: { ...process.env, AUROTRONE_LOCAL_CHECK: "0" },
+          env: { ...process.env, MAX_LOCAL_CHECK: "0" },
           timeout: 5000,
         },
       );
@@ -902,13 +902,13 @@ describe("run-oxlint", () => {
   it.each([["--only"], ["--only=wat"]])(
     "rejects invalid shard CLI input before starting work: %s",
     (...args) => {
-      const tempDir = createTempDir("aurotrone-oxlint-selector-");
+      const tempDir = createTempDir("max-oxlint-selector-");
       const result = spawnSync(process.execPath, [fileURLToPath(RUN_OXLINT_SHARDS_URL), ...args], {
         cwd: tempDir,
         encoding: "utf8",
         env: {
           ...process.env,
-          AUROTRONE_LOCAL_CHECK: "1",
+          MAX_LOCAL_CHECK: "1",
         },
       });
 
@@ -933,7 +933,7 @@ describe("run-oxlint", () => {
 
   it("rejects invalid Windows oxlint extension chunk size overrides", () => {
     expect(resolveWindowsExtensionChunkSize({})).toBe(8);
-    const key = "AUROTRONE_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE";
+    const key = "MAX_OXLINT_WINDOWS_EXTENSION_CHUNK_SIZE";
     for (const value of ["0", "8 chunks"]) {
       expect(() => resolveWindowsExtensionChunkSize({ [key]: value })).toThrow(
         `${key} must be a positive integer; got: ${value}`,

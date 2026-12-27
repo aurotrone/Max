@@ -79,18 +79,18 @@ function recordBaselineSharedState(stateDir, snapshot) {
 
 async function seedBaselinePluginState(packageRoot) {
   assert(packageRoot, "seed-baseline-plugin-state requires the installed baseline package root");
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
-  assert(stateDir, "baseline plugin state requires AUROTRONE_STATE_DIR");
+  const stateDir = process.env.MAX_STATE_DIR;
+  assert(stateDir, "baseline plugin state requires MAX_STATE_DIR");
   const packageJsonPath = path.join(path.resolve(packageRoot), "package.json");
   const manifest = readJson(packageJsonPath);
   assert.equal(
     manifest.name,
-    "aurotrone",
-    "baseline SDK must belong to the installed Aurotrone package",
+    "max",
+    "baseline SDK must belong to the installed Max package",
   );
   assert.equal(
     manifest.version,
-    process.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_VERSION,
+    process.env.MAX_UPGRADE_SURVIVOR_BASELINE_VERSION,
     "baseline SDK package version differs from the installed CLI",
   );
   const storeExport = manifest.exports?.["./plugin-sdk/plugin-state-store-runtime"];
@@ -117,8 +117,8 @@ async function seedBaselinePluginState(packageRoot) {
   const sdkUrl = pathToFileURL(
     installedRequire.resolve(
       storeExport
-        ? "aurotrone/plugin-sdk/plugin-state-store-runtime"
-        : "aurotrone/plugin-sdk/runtime-doctor",
+        ? "max/plugin-sdk/plugin-state-store-runtime"
+        : "max/plugin-sdk/runtime-doctor",
     ),
   );
   const { createPluginStateSyncKeyedStore } = await import(sdkUrl.href);
@@ -145,7 +145,7 @@ async function seedBaselinePluginState(packageRoot) {
       );
     }
   }
-  const snapshot = readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
+  const snapshot = readDatabase(path.join(stateDir, "state", "max.sqlite"), (db) => {
     assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check, "ok");
     assert.equal(db.prepare("PRAGMA foreign_key_check").all().length, 0);
     const schema = sharedSchemaSnapshot(db);
@@ -176,7 +176,7 @@ function assertVolumePluginState(stateDir, stage) {
     snapshot.pluginRows.length,
     VOLUME_PLUGIN_NAMESPACES.length * VOLUME_PLUGIN_ENTRIES_PER_NAMESPACE,
   );
-  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "max.sqlite"), (db) => {
     if (stage === "baseline") {
       assertJsonEqual(
         sharedSchemaSnapshot(db),
@@ -207,8 +207,8 @@ function getVolumePairingRequests(createdAt) {
 }
 
 function seedUpgradeVolumePairing(stateDir) {
-  const configPath = process.env.AUROTRONE_CONFIG_PATH;
-  assert(configPath, "volume pairing fixture requires AUROTRONE_CONFIG_PATH");
+  const configPath = process.env.MAX_CONFIG_PATH;
+  assert(configPath, "volume pairing fixture requires MAX_CONFIG_PATH");
   const config = readJson(configPath);
   const discord = config.channels?.discord;
   assert(discord, "volume pairing fixture requires configured Discord");
@@ -253,7 +253,7 @@ function assertUpgradeVolumePairing(stateDir, stage) {
   if (stage === "baseline") {
     return;
   }
-  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "state", "max.sqlite"), (db) => {
     const rows = db
       .prepare(
         "SELECT account_id, request_id, code, created_at, last_seen_at, meta_json FROM channel_pairing_requests WHERE channel_key = 'discord' ORDER BY account_id",
@@ -292,8 +292,8 @@ function assertUpgradeVolumePairing(stateDir, stage) {
 
 export function seedUpgradeVolumeSharedState(stateDir) {
   seedUpgradeVolumePairing(stateDir);
-  const workspace = process.env.AUROTRONE_TEST_WORKSPACE_DIR;
-  assert(workspace, "volume fixture requires AUROTRONE_TEST_WORKSPACE_DIR");
+  const workspace = process.env.MAX_TEST_WORKSPACE_DIR;
+  assert(workspace, "volume fixture requires MAX_TEST_WORKSPACE_DIR");
   for (const [filename, contents] of VOLUME_WORKSPACE_FILES) {
     write(path.join(workspace, filename), contents);
   }
@@ -302,8 +302,8 @@ export function seedUpgradeVolumeSharedState(stateDir) {
 export function assertUpgradeVolumeSharedState(stateDir, stage) {
   assertVolumePluginState(stateDir, stage);
   assertUpgradeVolumePairing(stateDir, stage);
-  const workspace = process.env.AUROTRONE_TEST_WORKSPACE_DIR;
-  assert(workspace, "volume fixture requires AUROTRONE_TEST_WORKSPACE_DIR");
+  const workspace = process.env.MAX_TEST_WORKSPACE_DIR;
+  assert(workspace, "volume fixture requires MAX_TEST_WORKSPACE_DIR");
   for (const [filename, contents] of VOLUME_WORKSPACE_FILES) {
     assert(
       fs.readFileSync(path.join(workspace, filename), "utf8") === contents,

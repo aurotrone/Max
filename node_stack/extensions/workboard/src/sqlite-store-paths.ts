@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 
 export function resolveWorkboardSqliteWorkerModuleUrl(runtimeSource: string | undefined): URL {
   if (!runtimeSource) {

@@ -77,7 +77,7 @@ const event = (index: number): AgentToolResultMiddlewareEvent => ({
 });
 if (!values["first-capacity"]) {
   for (let index = 0; index < 128; index++) {
-    await middleware(event(0), { runtime: "aurotrone" });
+    await middleware(event(0), { runtime: "max" });
   }
   clearRuleCache?.();
 }
@@ -94,7 +94,7 @@ let outputChars = 0;
 let lastCallMs: number | undefined;
 for (let index = 0; index < calls; index++) {
   const callStarted = values["first-capacity"] ? performance.now() : 0;
-  const result = await middleware(event(index), { runtime: "aurotrone" });
+  const result = await middleware(event(index), { runtime: "max" });
   if (values["first-capacity"]) {
     lastCallMs = performance.now() - callStarted;
   }

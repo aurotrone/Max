@@ -10,16 +10,16 @@ function requireEnv(name) {
   return value;
 }
 
-const configPath = requireEnv("AUROTRONE_CONFIG_PATH");
-const stateDir = requireEnv("AUROTRONE_STATE_DIR");
-const workspaceDir = requireEnv("AUROTRONE_TEST_WORKSPACE_DIR");
-const modelRef = requireEnv("AUROTRONE_OPENAI_CHAT_TOOLS_MODEL");
-const token = requireEnv("AUROTRONE_GATEWAY_TOKEN");
-const timeoutSeconds = readPositiveIntEnv("AUROTRONE_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180);
+const configPath = requireEnv("MAX_CONFIG_PATH");
+const stateDir = requireEnv("MAX_STATE_DIR");
+const workspaceDir = requireEnv("MAX_TEST_WORKSPACE_DIR");
+const modelRef = requireEnv("MAX_OPENAI_CHAT_TOOLS_MODEL");
+const token = requireEnv("MAX_GATEWAY_TOKEN");
+const timeoutSeconds = readPositiveIntEnv("MAX_OPENAI_CHAT_TOOLS_TIMEOUT_SECONDS", 180);
 const gatewayPort = readTcpPortEnv("PORT", 18789);
 const [providerId, modelId] = modelRef.split("/");
 if (providerId !== "openai" || !modelId) {
-  throw new Error(`AUROTRONE_OPENAI_CHAT_TOOLS_MODEL must be openai/*, got ${modelRef}`);
+  throw new Error(`MAX_OPENAI_CHAT_TOOLS_MODEL must be openai/*, got ${modelRef}`);
 }
 
 const config = {
@@ -41,7 +41,7 @@ const config = {
         api: "openai-responses",
         apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
         baseUrl: (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").trim(),
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         timeoutSeconds,
         models: [
           {
@@ -64,7 +64,7 @@ const config = {
       model: { primary: modelRef, fallbacks: [] },
       models: {
         [modelRef]: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { transport: "sse", openaiWsWarmup: false },
         },
       },
@@ -84,7 +84,7 @@ const config = {
   tools: { allow: ["get_weather"] },
 };
 
-const coldStorageMode = process.env.AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE ?? "required";
+const coldStorageMode = process.env.MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE ?? "required";
 if (coldStorageMode === "required" || coldStorageMode === "legacy") {
   config.session = {
     maintenance: {

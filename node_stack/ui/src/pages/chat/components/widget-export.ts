@@ -1,10 +1,10 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { downloadHref } from "../../../lib/download.ts";
 import { copyImageToClipboard } from "../../../lib/image-clipboard.ts";
 import { listen } from "../../../lib/reactive/listener.ts";
 
-const WIDGET_SNAPSHOT_REQUEST_TYPE = "aurotrone:widget-snapshot-request";
-const WIDGET_SNAPSHOT_REPLY_TYPE = "aurotrone:widget-snapshot";
+const WIDGET_SNAPSHOT_REQUEST_TYPE = "max:widget-snapshot-request";
+const WIDGET_SNAPSHOT_REPLY_TYPE = "max:widget-snapshot";
 const WIDGET_SNAPSHOT_TIMEOUT_MS = 5_000;
 const WIDGET_SNAPSHOT_MAX_DATA_URL_CHARS = 32 * 1024 * 1024;
 

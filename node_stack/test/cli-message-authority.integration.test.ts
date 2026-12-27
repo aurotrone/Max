@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { discordPlugin } from "../extensions/discord/api.js";
 import { slackPlugin } from "../extensions/slack/api.js";
@@ -17,7 +17,7 @@ import type { ScheduledToolPolicyContext } from "../src/agents/scheduled-tool-po
 import type { ChannelMessageActionAdapter } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
 import type { DiscordConfig } from "../src/config/types.discord.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import type { CronAuthenticatedChannelRequester } from "../src/gateway/cron-creator-authority-grant.types.js";
 import {
@@ -47,7 +47,7 @@ import {
 } from "../src/plugins/runtime/gateway-request-scope.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
 import { trackAsyncWork } from "../src/shared/async-work-scope.js";
-import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../src/state/max-state-db.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
 
 vi.mock("../src/agents/node-exec-availability.js", () => ({
@@ -157,8 +157,8 @@ describe("CLI message authority integration", () => {
   let provider: Server;
   let providerOrigin: string;
   let mcpOrigin: string;
-  let cfg: AurotroneConfig;
-  let initialConfig: AurotroneConfig;
+  let cfg: MaxConfig;
+  let initialConfig: MaxConfig;
   let registeredDiscordActions: ChannelMessageActionAdapter | undefined;
   let workspaceDir: string;
   let sequence = 0;
@@ -285,7 +285,7 @@ describe("CLI message authority integration", () => {
   }
 
   beforeAll(async () => {
-    const isolatedHome = process.env.AUROTRONE_TEST_HOME;
+    const isolatedHome = process.env.MAX_TEST_HOME;
     if (!isolatedHome) {
       throw new Error("CLI message integration requires the shared isolated test HOME");
     }
@@ -427,7 +427,7 @@ describe("CLI message authority integration", () => {
         provider.close((error) => (error ? reject(error) : resolve()));
       });
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     resetPluginRuntimeStateForTest();
     clearRuntimeConfigSnapshot();
     vi.unstubAllGlobals();
@@ -636,7 +636,7 @@ describe("CLI message authority integration", () => {
           ...headers,
           authorization: `Bearer ${grant.token}`,
           "content-type": "application/json",
-          "x-aurotrone-cli-capture-key": capture.captureKey,
+          "x-max-cli-capture-key": capture.captureKey,
         },
         body: JSON.stringify({
           jsonrpc: "2.0",
@@ -737,7 +737,7 @@ describe("CLI message authority integration", () => {
     await turn.deny(
       { ...react, target: `channel:${discordSibling}` },
       /exact current conversation and account/,
-      { "x-aurotrone-current-channel-id": discordSibling },
+      { "x-max-current-channel-id": discordSibling },
     );
     expect(requests).toHaveLength(before);
   });
@@ -1028,7 +1028,7 @@ describe("CLI message authority integration", () => {
         action === "channel-edit"
           ? /trusted.*sender|operator-authorized/i
           : /current provider and account context/,
-        { "x-aurotrone-message-action-turn-capability": turn.capability },
+        { "x-max-message-action-turn-capability": turn.capability },
       );
       if (action === "read") {
         expect(requests).toEqual([]);
@@ -1084,7 +1084,7 @@ describe("CLI message authority integration", () => {
             nativeSignal = execution.abortSignal;
             tracking.handleCliToolUseStart({
               toolCallId,
-              name: "mcp__aurotrone__message",
+              name: "mcp__max__message",
               kind: "mcp_tool_use",
               args,
             });

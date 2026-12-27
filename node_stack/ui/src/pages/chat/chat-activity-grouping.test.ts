@@ -16,7 +16,7 @@ const projectedToolGroups = () =>
   [1, 2, 3].map((index) =>
     preparedGroup(
       toolResult("call-" + index, "bash", "ok", index * 1000, {
-        __aurotrone: { id: "tool-" + index, seq: index, turnBoundary: true },
+        __max: { id: "tool-" + index, seq: index, turnBoundary: true },
       }),
       "tool-" + index,
     ),

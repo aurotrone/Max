@@ -1,7 +1,7 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../state/aurotrone-state-lease-worker.js";
-import type { AurotroneStateLeaseIdentity } from "../state/aurotrone-state-lease.types.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { assertMaxStateLeasesWorkerOwnedInTransaction } from "../state/max-state-lease-worker.js";
+import type { MaxStateLeaseIdentity } from "../state/max-state-lease.types.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -23,21 +23,21 @@ function checkoutTransaction<Project extends { repoRoot: string }, Output>(
   operation: (db: EngineConnection, project: Project) => Output,
 ) {
   return (
-    { project, leases }: { project: Project; leases: readonly AurotroneStateLeaseIdentity[] },
+    { project, leases }: { project: Project; leases: readonly MaxStateLeaseIdentity[] },
     { open, stateOptions }: WorkerOperationContext,
   ): Output => {
     const database = open();
     const options = { database, ...stateOptions() };
     ensureProjectRegistrySchema(options);
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         const lease = leases[0];
         if (lease?.scope !== "projects.checkout" || lease.key !== project.repoRoot) {
           throw new Error("Project registry write requires its checkout lifecycle lease");
         }
-        assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases);
+        assertMaxStateLeasesWorkerOwnedInTransaction(db, leases);
         const result = operation(db, project);
-        assertAurotroneStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
+        assertMaxStateLeasesWorkerOwnedInTransaction(db, leases, "commit");
         return result;
       },
       options,

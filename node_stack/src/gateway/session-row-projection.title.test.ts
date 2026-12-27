@@ -1,14 +1,14 @@
 import { expect, it, vi } from "vitest";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
 import { sessionTitleRequests } from "./session-title-state.js";
 
 it.each([false, true])(
   "only hides the first title, including across reads (fallback ready: %s)",
   async (fallbackReady) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       const key = "agent:main:dashboard:title";
       replaceSessionEntrySync(

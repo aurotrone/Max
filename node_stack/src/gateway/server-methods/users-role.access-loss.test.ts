@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { roleChangeLosesAccess } from "../operator-role-policy.js";
 
 const role = (
@@ -8,7 +8,7 @@ const role = (
   scopes: GatewayOperatorRoleDefinition["scopes"] = ["operator.read", "operator.write"],
 ): GatewayOperatorRoleDefinition => ({ agents: ["main"], scopes, sessions });
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   gateway: {
     roles: {
       default: "viewer",
@@ -78,7 +78,7 @@ it("compares both sides of membership enforcement, including unchanged assignmen
         },
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   const transition = (previousRole: string | null, nextRole: string, before = false) =>
     roleChangeLosesAccess(
       catalog,

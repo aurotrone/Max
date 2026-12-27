@@ -29,7 +29,7 @@ describe("required worker destination policy", () => {
         modelId: "test-model",
         agentId: "main",
       }).runtime,
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it.each([

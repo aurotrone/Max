@@ -1,15 +1,15 @@
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
 import {
   createNativeApprovalControlRegistry,
   type ExecApprovalDecision,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/approval-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { GoogleChatActionParameter, GoogleChatEvent } from "./types.js";
 
-export const GOOGLECHAT_APPROVAL_ACTION = "aurotrone.approval";
-const GOOGLECHAT_APPROVAL_ACTION_PARAM = "aurotrone_action";
+export const GOOGLECHAT_APPROVAL_ACTION = "max.approval";
+const GOOGLECHAT_APPROVAL_ACTION_PARAM = "max_action";
 const GOOGLECHAT_APPROVAL_TOKEN_PARAM = "token";
 const GOOGLECHAT_APPROVAL_ACTION_VALUE = "approval";
 const MANUAL_EXEC_APPROVAL_COMMAND_RE =

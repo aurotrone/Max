@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
-import { isSilentReplyText } from "aurotrone/plugin-sdk/reply-runtime";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MessagePresentation } from "max/plugin-sdk/interactive-runtime";
+import { isSilentReplyText } from "max/plugin-sdk/reply-runtime";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
+import type { WorkshopChange } from "max/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   SKILL_WORKSHOP_CHANGE_NOTICE_TYPE,
@@ -106,7 +106,7 @@ function formatWorkshopChangeNotice(
 }
 
 export async function postWorkshopChangeNotice(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   generation: WorkshopSessionGeneration;
   runId: string;
   changes: readonly WorkshopChange[];

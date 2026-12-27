@@ -1,21 +1,21 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   resolveRuntimeConversationBindingRouteAsync,
-} from "aurotrone/plugin-sdk/conversation-binding-runtime";
-import { testing as sessionBindingTesting } from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/conversation-binding-runtime";
+import { testing as sessionBindingTesting } from "max/plugin-sdk/conversation-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { resolveAgentRoute } from "max/plugin-sdk/routing";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { discordPlugin } from "../channel.js";
 import { inspectDiscordConversationRouteOwner } from "../conversation-route-owner.test-support.js";
 import { createNoopThreadBindingManager } from "./thread-bindings.js";
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   session: { threadBindings: { enabled: false } },
   channels: { discord: { accounts: { work: {} } } },
 };

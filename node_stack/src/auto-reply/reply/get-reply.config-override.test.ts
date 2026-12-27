@@ -7,7 +7,7 @@ import { createTestOperatorAuthority } from "../../agents/admitted-run-context.t
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { resolveModelRefFromString } from "../../agents/model-selection-shared.js";
 import type { PreparedReplyDispatchRuntime } from "../../agents/prepared-model-runtime.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { SessionWorkStartInvalidatedError } from "../../config/sessions/lifecycle.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createSessionDiffBaselineCaptureClaim } from "../../config/sessions/session-diff-baseline-capture.js";
@@ -65,7 +65,7 @@ const modelCatalog = [
   { provider: primary.provider, id: primary.model, name: "GPT-5.5", reasoning: true },
   { provider: fallback.provider, id: fallback.model, name: "Claude Fallback", reasoning: false },
 ];
-const resolvedConfig: AurotroneConfig = {
+const resolvedConfig: MaxConfig = {
   channels: { telegram: { botToken: "resolved-telegram-token" } },
   agents: { defaults: { userTimezone: "America/New_York" } },
 };
@@ -159,7 +159,7 @@ function createPreparedDispatchRuntime(
 
 describe("getReplyFromConfig configOverride", () => {
   beforeEach(async () => {
-    vi.stubEnv("AUROTRONE_ALLOW_SLOW_REPLY_TESTS", "1");
+    vi.stubEnv("MAX_ALLOW_SLOW_REPLY_TESTS", "1");
     const sessionDiff = await import("../../sessions/session-diff.js");
     const commands = await import("./commands.js");
     vi.spyOn(sessionDiff, "captureSessionDiffBaseline").mockImplementation(mocks.captureBaseline);
@@ -268,7 +268,7 @@ describe("getReplyFromConfig configOverride", () => {
   });
   it("recognizes normalized commands from the published workspace and registry without freezing paths", async () => {
     const root = tempDirs.make("published-workspace-command-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     const workspaceDir = path.join(root, "workspace");
     const skillDir = path.join(workspaceDir, "skills", "launchskill");
     await fs.mkdir(skillDir, { recursive: true });
@@ -277,7 +277,7 @@ describe("getReplyFromConfig configOverride", () => {
       "---\nname: launchskill\ndescription: Published workspace skill.\nuser-invocable: true\n---\nRead the request.\n",
     );
     const session = await seedSession({ sessionId: "published-workspace", updatedAt: Date.now() });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -327,7 +327,7 @@ describe("getReplyFromConfig configOverride", () => {
   });
 });
 
-function makeReasoningModelConfig(): AurotroneConfig {
+function makeReasoningModelConfig(): MaxConfig {
   return withFastReplyConfig({
     agents: {
       defaults: {
@@ -378,7 +378,7 @@ function runParams() {
 
 describe("getReplyFromConfig auto-fallback primary probes", () => {
   beforeEach(async () => {
-    delete process.env.AUROTRONE_TEST_FAST;
+    delete process.env.MAX_TEST_FAST;
     const catalog = await import("../../agents/model-catalog.runtime.js");
     vi.spyOn(catalog, "loadProviderScopedThinkingCatalog").mockResolvedValue([]);
     vi.spyOn(catalog, "loadPreparedModelCatalogSnapshot").mockResolvedValue({

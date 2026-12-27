@@ -140,7 +140,7 @@ export function reportTemplateAddFailure(
     );
   }
   if (error instanceof TemplateProjectError && error.code === "project_invalid") {
-    return `${error.message} Run aurotrone templates validate <project> and correct the reported diagnostics before retrying.`;
+    return `${error.message} Run max templates validate <project> and correct the reported diagnostics before retrying.`;
   }
   if (operation === "apply" && isTemplateManifestConflict(error)) {
     return `${error.message} Nothing was kept. Ask the publisher to move the conflicting workspace file and publish a corrected release before adding it again.`;

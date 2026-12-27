@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   listAgentIds,
   readAgentRosterProperty,
@@ -23,7 +23,7 @@ import { listConfiguredSessionStoreAgentIds } from "./sessions/targets-configure
 
 export function readAgentStorePathsFromConfig(env: NodeJS.ProcessEnv, stateDir: string): string[] {
   const readEnv = cloneEnvWithPlatformSemantics(env);
-  readEnv.AUROTRONE_STATE_DIR = stateDir;
+  readEnv.MAX_STATE_DIR = stateDir;
   const configPath = resolveConfigPath(readEnv, stateDir);
   let raw = "{}";
   try {
@@ -88,7 +88,7 @@ export function readAgentStorePathsFromConfig(env: NodeJS.ProcessEnv, stateDir: 
     agentIds.map((agentId) =>
       path.join(
         resolveEffectiveAgentDir(config, agentId, { env: readEnv }),
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       ),
     ),
   );
@@ -102,9 +102,9 @@ export function readAgentStorePathsFromConfig(env: NodeJS.ProcessEnv, stateDir: 
       paths.add(candidate);
     }
   }
-  for (const directory of [readEnv.AUROTRONE_AGENT_DIR, readEnv.PI_CODING_AGENT_DIR]) {
+  for (const directory of [readEnv.MAX_AGENT_DIR, readEnv.PI_CODING_AGENT_DIR]) {
     if (directory?.trim()) {
-      paths.add(path.join(resolveUserPath(directory, readEnv), "aurotrone-agent.sqlite"));
+      paths.add(path.join(resolveUserPath(directory, readEnv), "max-agent.sqlite"));
     }
   }
   return [...paths];

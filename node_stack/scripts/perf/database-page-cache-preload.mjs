@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import path from "node:path";
 
-const directory = process.env.AUROTRONE_BENCH_PAGE_CACHE_OWNER_DIR;
+const directory = process.env.MAX_BENCH_PAGE_CACHE_OWNER_DIR;
 if (directory) {
   const sources = new Map(
     ["sqlite-page-cache.worker.ts", "sqlite-readonly-worker-session.ts"].map((name) => [

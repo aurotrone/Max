@@ -62,7 +62,7 @@ const runGit: CommandRunner = async (argv, options) => {
 };
 
 async function generation() {
-  const root = temporary.make("aurotrone-immutable-generation-");
+  const root = temporary.make("max-immutable-generation-");
   const json = (file: string, value: unknown) =>
     fs.writeFile(join(root, file), JSON.stringify(value));
   for (const directory of ["dist/plugin-sdk", "dist/control-ui"]) {
@@ -71,7 +71,7 @@ async function generation() {
   await fs.writeFile(join(root, ".gitignore"), "dist/\n");
   await fs.writeFile(join(root, "source.txt"), "source\n");
   await json("package.json", {
-    name: "aurotrone",
+    name: "max",
     version: "1.0.0",
     exports: {
       "./plugin-sdk/core": {
@@ -176,7 +176,7 @@ describe("sealed immutable generation", () => {
   ] as const)("refuses a sealed release with %s", async (kind, error) => {
     const { root, sha, json } = await generation();
     if (kind === "foreign Git context") {
-      const foreign = temporary.make("aurotrone-immutable-foreign-git-");
+      const foreign = temporary.make("max-immutable-foreign-git-");
       execFileSync("git", ["clone", "--quiet", "--no-hardlinks", root, foreign]);
       vi.stubEnv("GIT_DIR", join(foreign, ".git"));
       vi.stubEnv("GIT_WORK_TREE", foreign);

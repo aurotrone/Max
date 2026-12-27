@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
 import { digestTemplateOwnedAgentConfig } from "./agent-config-ownership.js";
 import { buildTemplateAddPlan } from "./lifecycle.js";
 import type { PersistedTemplateInstall } from "./provenance-types.js";
@@ -35,7 +35,7 @@ export async function makeProvenancePlan(
     name: "@acme/worker",
     version: "1.0.0",
     packageRoot: root,
-    manifestPath: join(root, "aurotrone.template.json"),
+    manifestPath: join(root, "max.template.json"),
     integrityKind: "artifact",
     integrity: "sha256:manifest",
     byteLength: 123,
@@ -53,25 +53,25 @@ export async function makeProvenancePlan(
 }
 
 export function stateEnv(root: string) {
-  return { AUROTRONE_STATE_DIR: join(root, "state") };
+  return { MAX_STATE_DIR: join(root, "state") };
 }
 
 export function seedLegacyTemplateInstall(
   plan: TemplateAddPlan,
-  options: AurotroneStateDatabaseOptions,
+  options: MaxStateDatabaseOptions,
 ): PersistedTemplateInstall {
   const agentConfigDigest = digestTemplateOwnedAgentConfig(plan.agent.config);
   const agentOwnedPaths = plan.actions
     .filter((action) => action.kind === "agent")
     .map((action) => action.target);
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<Pick<DB, "template_installs">>(db)
         .insertInto("template_installs")
         .values({
           agent_id: plan.agent.finalId,
-          schema_version: "aurotrone.templateInstallRecord.v2",
+          schema_version: "max.templateInstallRecord.v2",
           source_kind: plan.template.kind,
           template_name: plan.template.name,
           template_version: plan.template.version,
@@ -94,7 +94,7 @@ export function seedLegacyTemplateInstall(
     );
   }, options);
   return {
-    schemaVersion: "aurotrone.templateInstallRecord.v2",
+    schemaVersion: "max.templateInstallRecord.v2",
     template: plan.template,
     manifestSchemaVersion: plan.manifestSchemaVersion,
     planIntegrity: plan.planIntegrity,

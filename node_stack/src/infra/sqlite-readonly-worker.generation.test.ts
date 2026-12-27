@@ -37,9 +37,9 @@ afterEach(() => {
 
 it("launches read-only workers from retained code after removing the loaded package", async () => {
   const base = await fs.realpath(tempDirs.make("sqlite-retained-generation-"));
-  const root = path.join(base, "aurotrone");
+  const root = path.join(base, "max");
   await fs.mkdir(path.join(root, "dist/infra"), { recursive: true });
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max","type":"module"}');
   const modulePath = path.join(root, "dist/updater.mjs");
   await fs.writeFile(modulePath, "export const moduleUrl = import.meta.url;");
   const loaded: { moduleUrl: string } = await import(pathToFileURL(modulePath).href);

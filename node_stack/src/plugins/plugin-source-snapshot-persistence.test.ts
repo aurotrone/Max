@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { readConfigFileSnapshotForWrite } from "../config/config.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { selectInstallMutationWriteOptions } from "./install-config-mutation.js";
 import { persistPluginInstall } from "./install-persistence.js";
 import { readCurrentInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -20,8 +20,8 @@ afterEach(() => closeDefaultRetainedNativeWorkerSource());
 it.each(["canonical", "reordered"] as const)(
   "persists install digests without publishing snapshots on same-version reinstall (%s)",
   async (recordOrder) => {
-    await withAurotroneTestState(
-      { label: "snapshot-real-install", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+    await withMaxTestState(
+      { label: "snapshot-real-install", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
         const packageName = "@example/snapshot-install";

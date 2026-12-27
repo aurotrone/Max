@@ -17,8 +17,8 @@ const mocks = vi.hoisted(() => ({ createRuntime: vi.fn(), callGateway: vi.fn() }
 vi.mock("../../extensions/voice-call/runtime-entry.js", () => ({
   createVoiceCallRuntime: mocks.createRuntime,
 }));
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: mocks.callGateway,
 }));
 
@@ -28,7 +28,7 @@ afterEach(() => {
   mocks.createRuntime.mockReset();
   mocks.callGateway.mockReset();
   delete (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.voice-call.runtimeCoordinator")
+    Symbol.for("max.voice-call.runtimeCoordinator")
   ];
 });
 
@@ -52,10 +52,10 @@ it.each([
     },
     output: "live-call: started call-1",
     to: "+15550009999",
-    options: { message: "Aurotrone voice call smoke test.", mode: "notify" },
+    options: { message: "Max voice call smoke test.", mode: "notify" },
   },
 ])("Voice Call CLI $name with its registered owner", async (scenario) => {
-  vi.stubEnv("AUROTRONE_CLI", "1");
+  vi.stubEnv("MAX_CLI", "1");
   mocks.callGateway.mockRejectedValue(
     Object.assign(new Error("gateway transport failed"), {
       name: "GatewayTransportError",

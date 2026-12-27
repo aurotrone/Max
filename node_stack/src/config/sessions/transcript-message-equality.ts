@@ -1,16 +1,16 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
-  isAurotroneDeliveryMirrorAssistantMessage,
-  AUROTRONE_TRANSCRIPT_ARTIFACT_API,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+  isMaxDeliveryMirrorAssistantMessage,
+  MAX_TRANSCRIPT_ARTIFACT_API,
+} from "../../shared/transcript-only-max-assistant.js";
 
 export function messagesMatchForIdempotentReplay(stored: unknown, candidate: unknown): boolean {
-  const storedDelivery = isRecord(stored) ? stored.aurotroneDelivery : undefined;
+  const storedDelivery = isRecord(stored) ? stored.maxDelivery : undefined;
   const legacyMediaMirror =
     isRecord(stored) &&
-    isAurotroneDeliveryMirrorAssistantMessage(stored) &&
-    (stored.api === AUROTRONE_TRANSCRIPT_ARTIFACT_API || stored.api === "openai-responses") &&
+    isMaxDeliveryMirrorAssistantMessage(stored) &&
+    (stored.api === MAX_TRANSCRIPT_ARTIFACT_API || stored.api === "openai-responses") &&
     (storedDelivery === undefined ||
       (isRecord(storedDelivery) && !Object.hasOwn(storedDelivery, "mediaUrls")));
   const serializedShape = (message: unknown, projectLegacyMedia = false): unknown => {
@@ -20,15 +20,15 @@ export function messagesMatchForIdempotentReplay(stored: unknown, candidate: unk
     const { timestamp: _timestamp, ...stable } = message;
     if (
       projectLegacyMedia &&
-      isRecord(stable.aurotroneDelivery) &&
-      Array.isArray(stable.aurotroneDelivery.mediaUrls) &&
-      stable.aurotroneDelivery.mediaUrls.every((url) => typeof url === "string")
+      isRecord(stable.maxDelivery) &&
+      Array.isArray(stable.maxDelivery.mediaUrls) &&
+      stable.maxDelivery.mediaUrls.every((url) => typeof url === "string")
     ) {
-      const { mediaUrls: _mediaUrls, ...delivery } = stable.aurotroneDelivery;
+      const { mediaUrls: _mediaUrls, ...delivery } = stable.maxDelivery;
       if (storedDelivery === undefined && Object.keys(delivery).length === 0) {
-        delete stable.aurotroneDelivery;
+        delete stable.maxDelivery;
       } else {
-        stable.aurotroneDelivery = delivery;
+        stable.maxDelivery = delivery;
       }
     }
     const serialized = JSON.stringify(stable);

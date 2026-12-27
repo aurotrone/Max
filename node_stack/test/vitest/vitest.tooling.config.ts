@@ -6,7 +6,7 @@ export function createToolingVitestConfig(env?: Record<string, string | undefine
   const config = createScopedVitestConfig(toolingTestInclude, {
     env,
     exclude: toolingTestExclude,
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     name: "tooling",
     passWithNoTests: true,
   });

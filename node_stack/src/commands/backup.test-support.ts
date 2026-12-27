@@ -34,7 +34,7 @@ vi.mock("../infra/backup-tar-walk.js", () => ({
 }));
 
 export async function mockStateOnlyBackupPlan(stateDir: string) {
-  await writeFixtureJson(path.join(stateDir, "aurotrone.json"), {
+  await writeFixtureJson(path.join(stateDir, "max.json"), {
     agents: { ownership: "explicit", entries: { main: {} } },
   });
   const plan = await backupShared.resolveBackupPlanFromDisk({

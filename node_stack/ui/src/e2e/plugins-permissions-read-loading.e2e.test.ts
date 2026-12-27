@@ -25,7 +25,7 @@ suite.define(() => {
           methodResponses: pluginResponses(),
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const surface = page.locator("aurotrone-plugins-page");
+        const surface = page.locator("max-plugins-page");
         const field = surface.getByLabel("Workspace label", { exact: true });
         await field.waitFor();
         const old = await field.elementHandle();
@@ -54,7 +54,7 @@ suite.define(() => {
           .toBe(0);
         expect(await field.isEnabled()).toBe(true);
         expect(await field.inputValue()).toBe(value);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, surface, [error, field], {
             animations: "disabled",
             scrollTo: surface,
@@ -98,7 +98,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const surface = page.locator("aurotrone-plugins-page");
+        const surface = page.locator("max-plugins-page");
         const error = surface
           .getByRole("alert")
           .filter({ hasText: "Plugin inspection unavailable" });

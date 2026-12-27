@@ -22,8 +22,8 @@ const sha = "a".repeat(40);
 function context(overrides: Partial<Context> = {}): Context {
   return {
     eventName: "pull_request",
-    repository: "aurotrone/aurotrone",
-    headRepository: "aurotrone/aurotrone",
+    repository: "max/Max",
+    headRepository: "max/Max",
     sha,
     runAttempt: 1,
     preflightOutputs: {
@@ -42,11 +42,11 @@ describe("same-run Docker package reuse", () => {
   it.each<{ name: string; env: Record<string, string>; expected: boolean }>([
     { name: "matching PR", env: {}, expected: true },
     { name: "retry", env: { GITHUB_RUN_ATTEMPT: "2" }, expected: false },
-    { name: "fork", env: { AUROTRONE_CI_HEAD_REPOSITORY: "someone/aurotrone" }, expected: false },
+    { name: "fork", env: { MAX_CI_HEAD_REPOSITORY: "someone/max" }, expected: false },
     { name: "different checkout", env: { GITHUB_SHA: "b".repeat(40) }, expected: false },
     {
       name: "unknown checkout",
-      env: { AUROTRONE_CI_CHECKOUT_REVISION: "unknown" },
+      env: { MAX_CI_CHECKOUT_REVISION: "unknown" },
       expected: false,
     },
     { name: "missing workflow SHA", env: { GITHUB_SHA: "" }, expected: false },
@@ -122,7 +122,7 @@ describe("same-run Docker package reuse", () => {
     writeFileSync(output, "");
     writeExecutable(path.join(bin, "pnpm"), [
       "#!/bin/bash",
-      'printf "%s:%s\\n" "$*" "${AUROTRONE_RUN_NODE_SKIP_DTS_BUILD:-}" >> "$COMMANDS"',
+      'printf "%s:%s\\n" "$*" "${MAX_RUN_NODE_SKIP_DTS_BUILD:-}" >> "$COMMANDS"',
       '[[ "$FAIL_PACKAGE" != true ]] || exit 42',
     ]);
     writeExecutable(path.join(bin, "node"), [
@@ -169,7 +169,7 @@ describe("same-run Docker package reuse", () => {
     mkdirSync(directory);
     writeFileSync(output, "");
     writeFileSync(envFile, "");
-    writeFileSync(path.join(directory, "aurotrone-candidate.tgz"), corrupt ? "corrupt" : "package");
+    writeFileSync(path.join(directory, "max-candidate.tgz"), corrupt ? "corrupt" : "package");
     writeExecutable(path.join(bin, "sha256sum"), ["#!/bin/bash", 'shasum -a 256 "$@"']);
     const runContext = context({
       additionalNeeds: {
@@ -210,7 +210,7 @@ describe("same-run Docker package reuse", () => {
     const outputs = readWorkflowOutputs(output);
     expect(result.status === 0).toBe(!corrupt);
     expect(outputs.ready === "true").toBe(!corrupt);
-    expect(readFileSync(envFile, "utf8").includes("AUROTRONE_CURRENT_PACKAGE_TGZ=")).toBe(!corrupt);
+    expect(readFileSync(envFile, "utf8").includes("MAX_CURRENT_PACKAGE_TGZ=")).toBe(!corrupt);
     expect(
       evaluateWorkflowCondition(fallback.if, context({ steps: { shared_package: { outputs } } })),
     ).toBe(corrupt);

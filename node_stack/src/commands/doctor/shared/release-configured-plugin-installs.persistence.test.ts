@@ -2,16 +2,16 @@ import fs from "node:fs/promises";
 import { beforeEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../../../config/config.js";
 import { hashConfigRaw } from "../../../config/io.read-helpers.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { decideDoctorContributionPending } from "../../../flows/doctor-health-context.test-support.js";
 import { runWriteConfigHealth } from "../../../flows/doctor-health-contribution-runners.config.js";
 import { initialDoctorHealthContribution } from "../../../flows/doctor-health-contributions-selection.test-support.js";
 import { createDoctorHealthFlowContext } from "../../../flows/doctor-health-contributions.test-support.js";
 import { readConfigMachineState } from "../../../state/config-machine-state.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../../test-utils/max-test-state.js";
 import { VERSION } from "../../../version.js";
 
 const mocks = vi.hoisted(() => ({
@@ -27,10 +27,10 @@ vi.mock("./missing-configured-plugin-install.js", async (importOriginal) => ({
 }));
 
 const updateEnv = {
-  AUROTRONE_UPDATE_IN_PROGRESS: "1",
-  AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
-  AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
-  AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1",
+  MAX_UPDATE_IN_PROGRESS: "1",
+  MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+  MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: "1",
+  MAX_UPDATE_POST_CORE_CONVERGENCE: "1",
 };
 
 beforeEach(() => {
@@ -38,7 +38,7 @@ beforeEach(() => {
   mocks.repair.mockReset().mockResolvedValue({ changes: [], warnings: [], records: {} });
 });
 
-async function createContext(state: AurotroneTestState, cfg: AurotroneConfig) {
+async function createContext(state: MaxTestState, cfg: MaxConfig) {
   const snapshot = await readConfigFileSnapshot({ skipPluginValidation: true });
   const ctx = createDoctorHealthFlowContext({
     cfg,
@@ -62,8 +62,8 @@ async function createContext(state: AurotroneTestState, cfg: AurotroneConfig) {
 it.each(["absent", "2026.9.4"])(
   "preserves authored config and metadata after empty release backfill (%s)",
   (kind) =>
-    withAurotroneTestState({ label: "release-backfill-noop", env: updateEnv }, async (state) => {
-      const cfg: AurotroneConfig =
+    withMaxTestState({ label: "release-backfill-noop", env: updateEnv }, async (state) => {
+      const cfg: MaxConfig =
         kind === "2026.9.4"
           ? { meta: { lastTouchedVersion: "2026.9.4" }, gateway: { port: 18791 } }
           : {};
@@ -93,7 +93,7 @@ it.each(["absent", "2026.9.4"])(
 
 const configuredCases: Array<{
   kind: "plugin" | "channel" | "repair";
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }> = [
   { kind: "plugin", cfg: { plugins: { entries: { discord: { enabled: true } } } } },
   {
@@ -104,7 +104,7 @@ const configuredCases: Array<{
 ];
 
 it.each(configuredCases)("persists required $kind work after release backfill", ({ kind, cfg }) =>
-  withAurotroneTestState({ label: "release-backfill-work", env: updateEnv }, async (state) => {
+  withMaxTestState({ label: "release-backfill-work", env: updateEnv }, async (state) => {
     if (kind !== "repair") {
       await state.writeConfig(cfg);
       mocks.repair.mockResolvedValue({
@@ -143,13 +143,13 @@ it.each(configuredCases)("persists required $kind work after release backfill", 
 );
 
 it("has pending work only for configured integrations that the release step would touch", () =>
-  withAurotroneTestState({ label: "release-backfill-pending", env: updateEnv }, async (state) => {
+  withMaxTestState({ label: "release-backfill-pending", env: updateEnv }, async (state) => {
     const contribution = initialDoctorHealthContribution(
       "doctor:release-configured-plugin-installs",
     );
-    const pending = async (cfg: AurotroneConfig) =>
+    const pending = async (cfg: MaxConfig) =>
       decideDoctorContributionPending(contribution, await createContext(state, cfg));
-    const configured: AurotroneConfig = { plugins: { entries: { discord: { enabled: true } } } };
+    const configured: MaxConfig = { plugins: { entries: { discord: { enabled: true } } } };
     await state.writeConfig(configured);
 
     await expect(pending({ meta: { lastTouchedVersion: VERSION } })).resolves.toBe("none");

@@ -43,7 +43,7 @@ async function runStateStoreGuard(commandPath: string[]): Promise<void> {
   let outcome: import("../state-dir-gateway-check.js").CliGatewayStateDirOutcome;
   try {
     const { checkCliGatewayStateDir } = await import("../state-dir-gateway-check.js");
-    outcome = await checkCliGatewayStateDir({ command: `aurotrone ${commandPath.join(" ")}` });
+    outcome = await checkCliGatewayStateDir({ command: `max ${commandPath.join(" ")}` });
   } catch (error) {
     getAsyncWorkSignal()?.throwIfAborted();
     const { formatErrorMessage } = await import("../../infra/errors.js");
@@ -110,7 +110,7 @@ export function registerPreActionHooks(program: Command, programVersion: string)
       cliLogLevel = typeof logLevel === "string" ? (logLevel as LogLevel) : undefined;
     }
     if (cliLogLevel) {
-      process.env.AUROTRONE_LOG_LEVEL = cliLogLevel;
+      process.env.MAX_LOG_LEVEL = cliLogLevel;
     }
     if (!verbose) {
       process.env.NODE_NO_WARNINGS ??= "1";

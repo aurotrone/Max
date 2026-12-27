@@ -9,8 +9,8 @@ import {
   type AgentCreationClaimWitness,
 } from "../../state/agent-creation-claim.js";
 import { prepareAgentDeletionJournalStatus } from "../../state/agent-deletion-journal-status.js";
-import type { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
-import type { AurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { MaxAgentDatabaseReadOnlyScope } from "../../state/max-agent-db-readonly-scope.js";
+import type { MaxAgentDatabaseReadValidation } from "../../state/max-agent-db-validation-cache.js";
 import { sessionHistoryCleanupError } from "./session-history-worker-errors.js";
 import {
   assertSessionStoreReadCandidate,
@@ -25,7 +25,7 @@ const MAX_RETAINED_HISTORY_DATABASES = 64;
 const log = createSubsystemLogger("sqlite/transaction");
 type HistoryScope = {
   database: SessionTranscriptHistoryWorkerInput["database"];
-  scope: AurotroneAgentDatabaseReadOnlyScope;
+  scope: MaxAgentDatabaseReadOnlyScope;
   activeTasks: number;
 };
 const historyDatabaseScopes = new Map<string, HistoryScope>();
@@ -42,7 +42,7 @@ export async function withHistoryDatabase<T>(
   database: SessionTranscriptHistoryWorkerInput["database"],
   operationLabel: string,
   operation: () => T | Promise<T>,
-  validation?: AurotroneAgentDatabaseReadValidation,
+  validation?: MaxAgentDatabaseReadValidation,
   holdContext?: SqliteOperationHoldContext,
   readCustody?: readonly SessionStoreReadCustody[],
   creation?: { witness: AgentCreationClaimWitness; assertCurrent: () => void },
@@ -59,11 +59,11 @@ export async function withHistoryDatabase<T>(
   const key = JSON.stringify(database);
   let retained = historyDatabaseScopes.get(key);
   if (!retained) {
-    const { AurotroneAgentDatabaseReadOnlyScope } =
-      await import("../../state/aurotrone-agent-db-readonly-scope.js");
+    const { MaxAgentDatabaseReadOnlyScope } =
+      await import("../../state/max-agent-db-readonly-scope.js");
     retained = historyDatabaseScopes.get(key);
     if (!retained) {
-      retained = { database, scope: new AurotroneAgentDatabaseReadOnlyScope(), activeTasks: 0 };
+      retained = { database, scope: new MaxAgentDatabaseReadOnlyScope(), activeTasks: 0 };
       historyDatabaseScopes.set(key, retained);
     }
   }

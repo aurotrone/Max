@@ -161,7 +161,7 @@ const uiE2eStandaloneTestFiles = [
   "ui/src/e2e/control-ui-build-publication.e2e.test.ts",
   "ui/src/e2e/control-ui-stale-build-reload.e2e.test.ts",
   "ui/src/e2e/post-deploy-session-entry.e2e.test.ts",
-  "ui/src/lib/aurotrone-id/onepassword-save.retention.e2e.test.ts",
+  "ui/src/lib/max-id/onepassword-save.retention.e2e.test.ts",
 ].map((file) => resolveUiTypeScriptPath(file));
 
 export const uiE2eSerialTestFiles = [
@@ -183,7 +183,7 @@ export function createUiE2eVitestConfig(
   const base = {
     ...sharedVitestConfig,
     plugins: sharedVitestConfig.plugins.map((plugin) =>
-      plugin.name === "aurotrone:vitest-project-cache"
+      plugin.name === "max:vitest-project-cache"
         ? createVitestProjectCachePlugin(fileURLToPath(import.meta.url))
         : plugin,
     ),
@@ -192,21 +192,21 @@ export function createUiE2eVitestConfig(
   const maxWorkers = Math.min(2, baseTest.maxWorkers);
   const baseSequence = (baseTest as { sequence?: object }).sequence;
   const realGatewayExclude =
-    env.AUROTRONE_UI_E2E_SKIP_REAL_GATEWAY === "1" ? getUiE2eRealGatewayTestFiles() : [];
+    env.MAX_UI_E2E_SKIP_REAL_GATEWAY === "1" ? getUiE2eRealGatewayTestFiles() : [];
   const exclude = [
     ...(baseTest.exclude ?? []).filter((pattern) => pattern !== vitestE2eTestGlob),
     ...realGatewayExclude,
-    ...(env.AUROTRONE_UI_E2E_SKIP_PRODUCTION_ARTIFACT === "1"
+    ...(env.MAX_UI_E2E_SKIP_PRODUCTION_ARTIFACT === "1"
       ? uiE2eProductionArtifactTestFiles
       : []),
   ];
-  const includeFromEnv = loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env);
+  const includeFromEnv = loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env);
   const selectedInclude =
     includeFromEnv ??
     narrowIncludePatternsForCli(uiE2eIncludePatterns, argv) ??
     uiE2eIncludePatterns;
   // ui-e2e-production-artifact-contract-v1
-  const include = env.AUROTRONE_UI_E2E_PRODUCTION_ARTIFACT_ROOT
+  const include = env.MAX_UI_E2E_PRODUCTION_ARTIFACT_ROOT
     ? (intersectIncludePatterns(
         uiE2eProductionArtifactTestFiles,
         selectedInclude,
@@ -249,7 +249,7 @@ export function createUiE2eVitestConfig(
       include,
       maxWorkers,
       passWithNoTests:
-        env.AUROTRONE_UI_E2E_SKIP_PRODUCTION_ARTIFACT === "1" &&
+        env.MAX_UI_E2E_SKIP_PRODUCTION_ARTIFACT === "1" &&
         include.length > 0 &&
         include.every((file) => uiE2eProductionArtifactTestFiles.includes(file)),
       // ui-e2e-projects-contract-v1
@@ -309,7 +309,7 @@ export function createUiE2eVitestConfig(
       reporters: [
         ...baseTest.reporters,
         "default",
-        ...(env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR
+        ...(env.MAX_UI_E2E_DIAGNOSTIC_DIR
           ? ["./scripts/lib/vitest-resource-reporter.mts"]
           : []),
       ],

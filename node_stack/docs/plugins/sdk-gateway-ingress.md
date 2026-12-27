@@ -7,7 +7,7 @@ read_when:
   - You need Gateway RPC bound to the same person and grant as a remote UI
 ---
 
-`aurotrone/plugin-sdk/gateway-ingress` exports principal-bound Control UI transport,
+`max/plugin-sdk/gateway-ingress` exports principal-bound Control UI transport,
 Gateway RPC, and `GatewayControlUiIngressError`. The host supplies the
 optional `controlUiIngress` factory on a plugin's service context, only for
 bundled plugins and verified official installations admitted by the plugin
@@ -15,7 +15,7 @@ loader. It is not part of `api.runtime.gateway` or a tool invocation.
 
 A plugin must check `capabilityVersion === 2` before calling `open()` or
 `bindPrincipal()`. An older host could otherwise ignore a person option and open
-an owner connection. If the capability is absent or older, report that Aurotrone
+an owner connection. If the capability is absent or older, report that Max
 needs an update and keep delegated access disabled; do not substitute a loopback
 connection or a synthetic Gateway client. The factory requires an explicit `principal`.
 The factory capability version is separate from the Gateway wire protocol.
@@ -26,7 +26,7 @@ The factory capability version is separate from the Gateway wire protocol.
 import type {
   GatewayControlUiIngressFactoryV2,
   GatewayIngressPrincipal,
-} from "aurotrone/plugin-sdk/gateway-ingress";
+} from "max/plugin-sdk/gateway-ingress";
 
 async function openRemoteUi(
   factory: GatewayControlUiIngressFactoryV2 | undefined,
@@ -35,7 +35,7 @@ async function openRemoteUi(
   assertCurrent: () => void,
 ) {
   if (!factory || factory.capabilityVersion !== 2) {
-    throw new Error("Update Aurotrone to enable principal-bound remote ingress.");
+    throw new Error("Update Max to enable principal-bound remote ingress.");
   }
   return factory.open({
     audienceId: "example-grant-id",
@@ -128,9 +128,9 @@ prove current authority.
 Profile removal, identity rebinding or merging, role changes, and access-policy
 revocation fence existing authority. Reopen under current authority after the
 plugin verifies that its grant is still valid; closed operations do not revive.
-For approvals made through Aurotrone ID, the original member device listing,
+For approvals made through Max ID, the original member device listing,
 account, and role must remain current. Membership or approving-key removal,
-role changes, and disabling Aurotrone ID retire active bindings; removal and
+role changes, and disabling Max ID retire active bindings; removal and
 re-adding the same member or key does not restore the old approval. This also
 applies after restart and when an app approves another app. Independent approvals
 through other sign-in paths and local role assignments keep their own lifetimes.
@@ -214,7 +214,7 @@ checks, but never issues a reusable device token in ingress `hello`, at any
 ceiling. Reconnects use the same signed key and the current grant. An existing
 device ID with a different public key is refused, never auto-approved.
 
-Ingress-served documents carry `data-aurotrone-remote-ingress="true"`. The embedded
+Ingress-served documents carry `data-max-remote-ingress="true"`. The embedded
 UI stays connected to the Gateway serving the document, requests the handle's
 effective scope ceiling, and ignores stored device tokens and shared, bootstrap,
 and native credentials. It never stores an ingress device token or warm-admits
@@ -240,7 +240,7 @@ ceiling; omitting scopes or sending an empty scope request selects that effectiv
 ceiling. Requests above it are refused. Device scope upgrades cannot widen the
 plugin grant; change consent through the plugin's grant owner instead.
 
-These browsers appear in the normal **Devices** list, `aurotrone devices list`,
+These browsers appear in the normal **Devices** list, `max devices list`,
 and device pairing RPCs. Revoke the plugin grant to end delegated access.
 Closing or revoking it fences its ingress path and retained work without deleting
 the paired-device visibility row. Ingress creates no bearer credential that can

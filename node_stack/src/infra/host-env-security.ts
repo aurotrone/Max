@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import { resolveNodeServiceIdentityEnvironment } from "../daemon/constants.js";
 import { HOST_ENV_SECURITY_POLICY } from "./host-env-security-policy.js";
-import { markAurotroneExecEnv, SUBAGENT_EXEC_ENV_VAR } from "./aurotrone-exec-env.js";
+import { markMaxExecEnv, SUBAGENT_EXEC_ENV_VAR } from "./max-exec-env.js";
 
 const PORTABLE_ENV_VAR_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const WINDOWS_COMPAT_OVERRIDE_ENV_VAR_KEY = /^[A-Za-z_][A-Za-z0-9_()]*$/;
@@ -23,9 +23,9 @@ const HOST_DANGEROUS_INHERITED_ENV_KEYS = new Set(HOST_ENV_SECURITY_POLICY.block
 const HOST_DANGEROUS_OVERRIDE_ENV_KEYS = new Set(HOST_ENV_SECURITY_POLICY.blockedOverrideKeys);
 const NODE_SERVICE_ENV_KEYS = new Set([
   ...Object.keys(resolveNodeServiceIdentityEnvironment()),
-  "AUROTRONE_GATEWAY_SERVICE_PID",
+  "MAX_GATEWAY_SERVICE_PID",
 ]);
-NODE_SERVICE_ENV_KEYS.delete("AUROTRONE_PROFILE");
+NODE_SERVICE_ENV_KEYS.delete("MAX_PROFILE");
 const CARGO_TARGET_EXECUTABLE_OVERRIDE_ENV_KEY = /^CARGO_TARGET_[A-Z0-9_]+_(?:LINKER|RUNNER)$/;
 const GIT_ALLOW_PROTOCOL_ENV_KEY = "GIT_ALLOW_PROTOCOL";
 const GIT_PROTOCOL_FROM_USER_ENV_KEY = "GIT_PROTOCOL_FROM_USER";
@@ -264,7 +264,7 @@ export function sanitizeHostExecEnvWithDiagnostics(params?: {
 
   const merged: Record<string, string> = {};
   for (const [key, value] of listNormalizedEnvEntries(baseEnv)) {
-    if (baseEnv.AUROTRONE_SERVICE_KIND === "node" && NODE_SERVICE_ENV_KEYS.has(key.toUpperCase())) {
+    if (baseEnv.MAX_SERVICE_KIND === "node" && NODE_SERVICE_ENV_KEYS.has(key.toUpperCase())) {
       continue;
     }
     if (isScopedBlockedHostExecEnvVarName(key) || isGatewayCredentialEnvVarName(key)) {
@@ -282,7 +282,7 @@ export function sanitizeHostExecEnvWithDiagnostics(params?: {
   }
 
   return {
-    env: markAurotroneExecEnv(merged),
+    env: markMaxExecEnv(merged),
     rejectedOverrideBlockedKeys: overrideResult.rejectedOverrideBlockedKeys,
     rejectedOverrideInvalidKeys: overrideResult.rejectedOverrideInvalidKeys,
   };

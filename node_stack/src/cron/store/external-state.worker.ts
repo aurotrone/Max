@@ -1,6 +1,6 @@
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { resolveFailureAlert } from "../service/failure-alerts.js";
 import type { CronJobPolicyContext } from "../service/state.js";
@@ -14,10 +14,10 @@ import type {
 } from "./runtime-worker.types.js";
 
 export function mutateCronExternalStateInWorker(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   input: CronRuntimeWorkerOperations["cron.mutateExternalState"]["input"],
 ): CronRuntimeWorkerOperations["cron.mutateExternalState"]["output"] {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) => {
       const committed = mutateCronRuntimeRowsInDatabase({
         database: db,

@@ -1,9 +1,9 @@
-import { readGatewayToolOperatorScopes } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readGatewayToolOperatorScopes } from "max/plugin-sdk/agent-harness-runtime";
 import type {
-  AurotronePluginApi,
-  AurotronePluginToolContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+  MaxPluginApi,
+  MaxPluginToolContext,
+} from "max/plugin-sdk/plugin-entry";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 import { consoleTools } from "./catalog.js";
 import { redact } from "./process.js";
 import { makeConsole } from "./runtime.js";
@@ -13,7 +13,7 @@ const WEB_OPERATOR_SESSION_RE = /^agent:[^:]+:(?:dashboard:[^:]+|main)$/u;
 
 function allowsConsoleCaller(
   access: "write" | "owner",
-  context: AurotronePluginToolContext<2>,
+  context: MaxPluginToolContext<2>,
 ): boolean {
   const { agentId, sessionKey, messageChannel } = context;
   if (context.sandboxed || !agentId || !sessionKey) {
@@ -34,7 +34,7 @@ function allowsConsoleCaller(
   return messageChannel.trim().toLowerCase() === "webchat";
 }
 
-export function registerConsole(api: AurotronePluginApi) {
+export function registerConsole(api: MaxPluginApi) {
   api.session.controls.registerControlUiDescriptor({
     surface: "widget",
     id: "fleet",
@@ -115,7 +115,7 @@ export function registerConsole(api: AurotronePluginApi) {
     api.registerTool(
       {
         contextVersion: 2,
-        create(context: AurotronePluginToolContext<2>) {
+        create(context: MaxPluginToolContext<2>) {
           const { agentId, sessionKey, sessionId } = context;
           if (
             (config.mode === "session" && !context.sessionExec) ||

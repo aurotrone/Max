@@ -17,7 +17,7 @@ async function verifyCustody(page: Page) {
       role: "user",
       content: "Investigate the shared chat state",
       timestamp,
-      __aurotrone: { id: "original", seq: 1, idempotencyKey: runId + ":user" },
+      __max: { id: "original", seq: 1, idempotencyKey: runId + ":user" },
     },
   ];
   const sessionInfo = {

@@ -9,7 +9,7 @@ title: "HealthKit summaries"
 
 # HealthKit summaries
 
-Aurotrone can request a read-only summary of the current calendar day from a
+Max can request a read-only summary of the current calendar day from a
 connected iPhone or iPad node. The device computes the aggregate on-device and returns
 only steps, sleep duration, average resting heart rate, and workout
 count/duration. Individual HealthKit samples, sources, metadata, clinical
@@ -20,12 +20,12 @@ authorization on the Gateway.
 
 ## Requirements
 
-- An iPhone or iPad running the Aurotrone iOS app where HealthKit reports health data as
+- An iPhone or iPad running the Max iOS app where HealthKit reports health data as
   available.
 - A connected and approved iOS node. See [iOS app setup](/platforms/ios).
 - A current Gateway that can reach the iOS node.
 - Readable Health data for any metrics you expect to see. An Apple Watch can
-  contribute data to the Apple Health store, but the Aurotrone watchOS app is
+  contribute data to the Apple Health store, but the Max watchOS app is
   not required for HealthKit summaries.
 
 ## Enable access
@@ -33,7 +33,7 @@ authorization on the Gateway.
 ### 1. Authorize the Gateway command
 
 Add `health.summary` to the existing `gateway.nodes.commands.allow` array in
-`aurotrone.json`. Preserve any commands already present:
+`max.json`. Preserve any commands already present:
 
 ```json5
 {
@@ -57,25 +57,25 @@ In the iOS app:
    fallback (offline, Limited access, or no embedded Dashboard), open
    **Device Settings** instead.
 2. Turn on **Health summaries**.
-3. Read the disclosure, then choose which Health categories Aurotrone may read
+3. Read the disclosure, then choose which Health categories Max may read
    in Apple's permission sheet.
 
-The switch records your explicit Aurotrone sharing choice. It does not claim
+The switch records your explicit Max sharing choice. It does not claim
 that Apple granted every requested category.
 
 Enabling Health summaries adds `health.summary` to the node's declared command
 surface. Approve the resulting node pairing update:
 
 ```bash
-aurotrone nodes pending
-aurotrone nodes approve <requestId>
+max nodes pending
+max nodes approve <requestId>
 ```
 
 Then verify that the connected iOS device exposes an effective `health.summary`
 command:
 
 ```bash
-aurotrone nodes describe --node "<iOS device name>"
+max nodes describe --node "<iOS device name>"
 ```
 
 ## Request today's summary
@@ -84,7 +84,7 @@ Only `today` is supported. It covers local midnight through the request time,
 using the iOS device's current calendar and time zone.
 
 ```bash
-aurotrone nodes invoke \
+max nodes invoke \
   --node "<iOS device name>" \
   --command health.summary \
   --params '{"period":"today"}' \
@@ -126,12 +126,12 @@ calculated, so the same minute is not counted twice.
 - The requested aggregate leaves the device through your Gateway. When an agent
   requests it, the aggregate reaches the configured AI provider and may remain
   in chat history. A direct CLI invocation returns it to the CLI operator.
-- Aurotrone requests read access only. It cannot add or modify Health data.
-- Aurotrone reads HealthKit only when `health.summary` is invoked. There is no
+- Max requests read access only. It cannot add or modify Health data.
+- Max reads HealthKit only when `health.summary` is invoked. There is no
   background health ingestion.
 - HealthKit deliberately does not reveal whether read access was denied. A
   missing metric can mean denied access, no matching samples, or an unavailable
-  data type. Aurotrone cannot distinguish those cases.
+  data type. Max cannot distinguish those cases.
 - The summary is for personal health and fitness context, not diagnosis or
   medical advice.
 
@@ -145,8 +145,8 @@ surface. You can also remove `health.summary` from
 ### Command is not declared by the node
 
 Confirm Apple Health summaries are enabled in the iOS app and the device is connected.
-Run `aurotrone nodes pending` and approve any capability update, then inspect
-`aurotrone nodes describe --node "<iOS device name>"` again.
+Run `max nodes pending` and approve any capability update, then inspect
+`max nodes describe --node "<iOS device name>"` again.
 
 ### Command requires explicit opt-in
 
@@ -161,7 +161,7 @@ The app-side sharing switch is off. Turn on **Health summaries** under
 ### Summary succeeds but metrics are missing
 
 Open Apple's Health app and confirm that data exists for today. Review
-Aurotrone's access in Apple's Health settings, but do not treat an empty result
+Max's access in Apple's Health settings, but do not treat an empty result
 as proof that access was denied: HealthKit intentionally hides that distinction.
 
 ### Older ranges fail

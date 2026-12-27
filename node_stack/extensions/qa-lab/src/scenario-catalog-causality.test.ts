@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { assertNoGatewayLogSentinels } from "./gateway-log-sentinel.js";
@@ -428,7 +428,7 @@ describe("qa scenario catalog causality", () => {
     const activeTrace = requireAction(actions, { set: "activeRequests" });
 
     const marker = String(scenario.execution.config?.turnMarker);
-    const heartbeat = { allInputText: "[Aurotrone heartbeat poll]" };
+    const heartbeat = { allInputText: "[Max heartbeat poll]" };
     const scenarioRequest = (suffix: string) => ({ allInputText: `${marker} ${suffix}` });
     const traces = new Map<string, unknown[]>([
       ["10", [heartbeat, scenarioRequest("baseline main")]],

@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   AssistantMessageEventStream,
   type AssistantMessage,
   type Message,
   type ToolCall,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { Type } from "typebox";
 import { onTestFinished, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -534,7 +534,7 @@ it("keeps both detached snapshots isolated from transcript and terminal mutation
       { type: "thinking", thinking, thinkingSignature: "opaque-replay-signature" },
       { type: "text", text: "[[reply_to:fixture]][[audio_as_voice]]Done." },
     ],
-    aurotroneDelivery: { mediaUrls: ["https://example.test/fixture.png"] },
+    maxDelivery: { mediaUrls: ["https://example.test/fixture.png"] },
     usage: makeUsage({ input: 100, output: 50 }),
   });
   emit({ type: "message_start", message: final });
@@ -542,7 +542,7 @@ it("keeps both detached snapshots isolated from transcript and terminal mutation
   await subscription.waitForPendingEvents();
   const terminal = expectDefined(subscription.getCurrentAttemptAssistant(), "Terminal snapshot");
   expect(terminal.content).toEqual(final.content);
-  expect(terminal.aurotroneDelivery).toMatchObject({ replyToId: "fixture", audioAsVoice: true });
+  expect(terminal.maxDelivery).toMatchObject({ replyToId: "fixture", audioAsVoice: true });
   const sourceReceipt = expectDefined(
     agentEvents.readAgentAssistantSource(final),
     "Source receipt",
@@ -550,7 +550,7 @@ it("keeps both detached snapshots isolated from transcript and terminal mutation
   expect(agentEvents.readAgentAssistantSource(terminal)).toBe(sourceReceipt);
   final.content[0] = { type: "thinking", thinking: "projected" };
   final.usage.input = 999;
-  expectDefined(final.aurotroneDelivery?.mediaUrls, "Source media URLs")[0] =
+  expectDefined(final.maxDelivery?.mediaUrls, "Source media URLs")[0] =
     "https://example.test/projected.png";
   terminal.content[0] = { type: "thinking", thinking: "caller changed terminal" };
   emit({
@@ -567,7 +567,7 @@ it("keeps both detached snapshots isolated from transcript and terminal mutation
     { type: "text", text: "Done." },
   ]);
   expect(kept.usage.input).toBe(100);
-  expect(kept.aurotroneDelivery).toMatchObject({
+  expect(kept.maxDelivery).toMatchObject({
     mediaUrls: ["https://example.test/fixture.png"],
     replyToId: "fixture",
     audioAsVoice: true,

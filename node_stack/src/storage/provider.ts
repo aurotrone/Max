@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { resolveStorageProvider } from "../plugins/storage-provider-registry.js";
 import { filesystemStorageProvider } from "./filesystem.js";
@@ -8,7 +8,7 @@ export type StorageRegistry = Pick<PluginRegistry, "storageProviders">;
 
 export async function acquireStorageProvider(params: {
   providerId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   registry?: StorageRegistry;
   env?: NodeJS.ProcessEnv;
 }): Promise<{

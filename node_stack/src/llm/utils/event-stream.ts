@@ -1,1 +1,1 @@
-export * from "@aurotrone/ai/event-stream";
+export * from "@max/ai/event-stream";

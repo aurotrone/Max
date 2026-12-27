@@ -7,8 +7,8 @@ import {
   signStatement,
   type SignedStatement,
   type StatementSigner,
-} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
-import { ensureOwnerDeviceSigner } from "../../lib/aurotrone-id/device-key.ts";
+} from "../../../../packages/max-id-protocol/src/index.ts";
+import { ensureOwnerDeviceSigner } from "../../lib/max-id/device-key.ts";
 import { signAsOwner } from "./owner-signing.ts";
 import type { Link } from "./types.ts";
 

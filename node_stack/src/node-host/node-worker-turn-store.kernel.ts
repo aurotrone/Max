@@ -7,13 +7,13 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
-import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
+import type { DB as MaxStateDatabase } from "../state/max-state-db.generated.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { getMaxStateFeatureSchemaSql } from "../state/max-state-feature-schema.js";
 import type { NodeWorkerSupervisorIdentity } from "../worker/node-supervisor-protocol.js";
 import { nodeWorkerTurnMatchesIdentity } from "../worker/node-supervisor-protocol.js";
 import type { NodeWorkerLaunchClaim, NodeWorkerTurnReceipt } from "./node-worker-journal.types.js";
@@ -26,7 +26,7 @@ import { readNodeWorkerLaunchReceipt } from "./node-worker-launch-store.kernel.j
 import type { NodeWorkerProcessIdentity } from "./node-worker-process-identity.js";
 import { settleNodeWorkerActiveTurns } from "./node-worker-turn-settlement.worker.js";
 
-type TurnDatabase = Pick<AurotroneStateDatabase, "node_worker_turns">;
+type TurnDatabase = Pick<MaxStateDatabase, "node_worker_turns">;
 type TurnRow = Selectable<TurnDatabase["node_worker_turns"]>;
 
 const TERMINAL_RECEIPT_RETENTION_MS = 24 * 60 * 60 * 1_000;
@@ -38,9 +38,9 @@ function query(database: EngineConnection) {
 
 const turnSchema = createSqliteSchemaEnsurer(
   () =>
-    getAurotroneStateFeatureSchemaSql("node_worker_turns", {
+    getMaxStateFeatureSchemaSql("node_worker_turns", {
       endMarker: "\n  WHERE state = 'running';",
-      errorMessage: "Aurotrone node worker turn schema marker is missing.",
+      errorMessage: "Max node worker turn schema marker is missing.",
     }),
   {
     tables: ["node_worker_turns"],
@@ -128,13 +128,13 @@ function pruneTerminal(database: EngineConnection, nowMs: number, excludeTurnId:
 
 export class NodeWorkerTurnKernel {
   constructor(
-    private readonly databaseOptions: AurotroneStateDatabaseOptions & {
-      database: NonNullable<AurotroneStateDatabaseOptions["database"]>;
+    private readonly databaseOptions: MaxStateDatabaseOptions & {
+      database: NonNullable<MaxStateDatabaseOptions["database"]>;
     },
   ) {}
 
   private write<T>(operationLabel: string, operation: (database: EngineConnection) => T): T {
-    return runAurotroneStateWriteTransaction(
+    return runMaxStateWriteTransaction(
       ({ db }) => {
         requestSqliteWorkerOperationAdmission({
           stage: "transaction",

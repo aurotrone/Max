@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, test } from "vitest";
 import type { DevicePairSetupCodeResult } from "../../packages/gateway-protocol/src/index.js";
 import { replaceConfigFile } from "../config/config.js";
@@ -103,7 +103,7 @@ test.each(["mobile", "node"] as const)("trusted-proxy %s pairing", async (profil
     expect(payload.expiresAtMs).toBeLessThanOrEqual(Date.now() + 10 * 60_000);
     const phone = loadDeviceIdentity("trusted-proxy-setup-phone");
     const nodeClient = {
-      id: profile === "node" ? GATEWAY_CLIENT_NAMES.NODE_HOST : "aurotrone-ios",
+      id: profile === "node" ? GATEWAY_CLIENT_NAMES.NODE_HOST : "max-ios",
       version: "2026.9.1",
       platform: profile === "node" ? "linux" : "iOS 26.6.1",
       ...(profile === "mobile" ? { deviceFamily: "iPhone" } : {}),

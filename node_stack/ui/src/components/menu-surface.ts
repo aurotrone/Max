@@ -34,12 +34,12 @@ class MenuSurface extends HTMLElement {
   }
 }
 
-if (!customElements.get("aurotrone-menu-surface")) {
-  customElements.define("aurotrone-menu-surface", MenuSurface);
+if (!customElements.get("max-menu-surface")) {
+  customElements.define("max-menu-surface", MenuSurface);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-menu-surface": MenuSurface;
+    "max-menu-surface": MenuSurface;
   }
 }

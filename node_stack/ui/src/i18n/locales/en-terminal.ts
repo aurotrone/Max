@@ -42,7 +42,7 @@ const enTerminal = {
     startCancelled: en.terminal.startCancelled,
     connecting: "Connecting to session…",
     connectionTimedOut: "The terminal session didn’t become ready in time.",
-    refreshRequired: "Aurotrone updated. Reload this page to continue the terminal action.",
+    refreshRequired: "Max updated. Reload this page to continue the terminal action.",
     tabLabel: "shell {n}",
     tabHint: "{agent} · {cwd}",
     agentOwnedBadge: "agent",
@@ -59,11 +59,11 @@ const enTerminal = {
       "The Gateway didn’t provide the information needed to open this terminal session.",
     uploadTooLarge: "Couldn’t upload {file}. Choose a file no larger than 16 MiB.",
     uploadUnsafeCmdPath:
-      "Aurotrone can’t insert this path into Command Prompt because it contains % or !. Select Cancel to clear the batch.",
+      "Max can’t insert this path into Command Prompt because it contains % or !. Select Cancel to clear the batch.",
     uploadUnsupportedShell:
-      "Aurotrone can’t insert uploaded file paths into {shell}. Select Cancel to clear the batch.",
+      "Max can’t insert uploaded file paths into {shell}. Select Cancel to clear the batch.",
     uploadInvalidNativePath:
-      "Aurotrone can’t use the path returned for this file. Select Cancel to clear the batch.",
+      "Max can’t use the path returned for this file. Select Cancel to clear the batch.",
   },
 } satisfies TranslationMap;
 

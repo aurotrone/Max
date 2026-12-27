@@ -1,10 +1,10 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString as trimToUndefined,
-} from "@aurotrone/normalization-core/string-coerce";
-import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+} from "@max/normalization-core/string-coerce";
+import { normalizeResolvedSecretInputString } from "max/plugin-sdk/secret-input";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
 import { appendConfigPathSegment } from "../shared/dot-path.js";
 import { createSpeechDirectiveParser } from "./directive-parser.js";

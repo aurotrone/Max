@@ -1,4 +1,4 @@
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import type { WebSocket, RawData } from "ws";
 import { mergeChatStreamMessage } from "../../packages/gateway-client/src/chat-stream-message.js";
@@ -128,7 +128,7 @@ describe("queued WebChat follow-up delivery", () => {
               message: {
                 role: "assistant",
                 content: [{ type: "text", text: ANSWER }],
-                aurotroneDelivery: { replyToId: sourceRunId },
+                maxDelivery: { replyToId: sourceRunId },
               },
             },
           ]);
@@ -262,8 +262,8 @@ describe("queued WebChat follow-up delivery", () => {
                 expect.objectContaining({
                   role: "assistant",
                   content: [{ type: "text", text: ANSWER }],
-                  aurotroneDelivery: { replyToId: sourceRunId },
-                  __aurotrone: expect.objectContaining({
+                  maxDelivery: { replyToId: sourceRunId },
+                  __max: expect.objectContaining({
                     replyToMessage: expect.objectContaining({ ok: true }),
                   }),
                 }),

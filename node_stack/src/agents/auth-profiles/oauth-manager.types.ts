@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { OAuthRefreshCohort } from "./oauth-refresh-queue.js";
 import type { PersonalAuthProfileStore } from "./personal-store.js";
 import type { OAuthCredential } from "./types.js";
@@ -9,7 +9,7 @@ export type OAuthRefreshParams = {
   profileId: string;
   provider: string;
   agentDir?: string;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   signal?: AbortSignal;
   forceRefresh?: boolean;
   attemptedCredential: OAuthCredential;

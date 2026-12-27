@@ -20,7 +20,7 @@ import {
 } from "../process/exec-result.js";
 import * as commands from "../process/exec.js";
 import { writeFixtureTree as writeFiles } from "./fixture-tree.test-support.js";
-import * as processCensus from "./aurotrone-process-census.js";
+import * as processCensus from "./max-process-census.js";
 import {
   resolvePackageActivationAnchor,
   resolvePackageActivationControl,
@@ -111,7 +111,7 @@ it.for([false, true])(
     const nativeRelease = createDeferred();
     const reportRetained = vi.spyOn(temporaryArtifacts, "reportRetainedUpdateRuntime");
     vi.spyOn(os, "tmpdir").mockReturnValue(base);
-    vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockReturnValue({ pids: [] });
+    vi.spyOn(processCensus, "inspectOtherMaxProcesses").mockReturnValue({ pids: [] });
     let directory: string | undefined;
     let store: SqliteWorkerStore<Operations> | undefined;
     let acceptedWrite: Promise<string[]> | undefined;
@@ -171,7 +171,7 @@ it.for([false, true])(
       await expectBlocked(nativeEntered.promise, "native retirement");
       expect(reportRetained).not.toHaveBeenCalledWith(
         directory,
-        expect.stringContaining("worker generation settled; the next eligible aurotrone update"),
+        expect.stringContaining("worker generation settled; the next eligible max update"),
       );
     } finally {
       release.resolve();
@@ -189,7 +189,7 @@ it.for([false, true])(
     expect(await contents(directory, "owner.json")).toContain(`"pid":${process.pid},`);
     expect(reportRetained).toHaveBeenCalledWith(
       directory,
-      expect.stringContaining("worker generation settled; the next eligible aurotrone update"),
+      expect.stringContaining("worker generation settled; the next eligible max update"),
     );
     expect(await maintain()).toContain(`Removed abandoned updater runtime: ${directory}`);
     expect(assertResourcesSettled).toHaveBeenCalledOnce();
@@ -199,7 +199,7 @@ it.for([false, true])(
 );
 
 it("reports the retained runtime and reason when a borrowed worker cannot settle", async () => {
-  const base = tempDirs.make("aurotrone-retained-runtime-unsettled-");
+  const base = tempDirs.make("max-retained-runtime-unsettled-");
   const root = await fixture(base, "npm");
   const moduleUrl = moduleUrlFor(root);
   const failure = new Error("native close unconfirmed");
@@ -251,14 +251,14 @@ const expectMissing = (operation: Promise<unknown>) =>
 
 async function retainedDirectory(base: string) {
   const name = (await fs.readdir(base)).find((entry) =>
-    entry.startsWith("aurotrone-update-runtime-"),
+    entry.startsWith("max-update-runtime-"),
   );
   assert.ok(name);
   return path.join(base, name);
 }
 
 const packageJson = JSON.stringify({
-  name: "aurotrone",
+  name: "max",
   type: "module",
   dependencies: { fixture: "1.0.0" },
 });
@@ -301,8 +301,8 @@ async function fixture(
   layout: "npm" | "pnpm" | "pnpm-workspace" | "git" | "git-linked" | "git-modules",
 ) {
   const root = layout.startsWith("pnpm")
-    ? path.join(base, "global/node_modules/.pnpm/aurotrone@1/node_modules/aurotrone")
-    : path.join(base, "aurotrone");
+    ? path.join(base, "global/node_modules/.pnpm/max@1/node_modules/max")
+    : path.join(base, "max");
   await writeFiles(root, {
     "package.json": packageJson,
     "dist/updater.mjs": "export {};\n",
@@ -336,7 +336,7 @@ async function fixture(
     const hoisted = path.join(root, "node_modules/.pnpm/node_modules");
     await mkdir(path.join(retired, "node_modules"), { recursive: true });
     await mkdir(path.join(hoisted, "@fixture"), { recursive: true });
-    await symlink(root, path.join(hoisted, "aurotrone"), linkType);
+    await symlink(root, path.join(hoisted, "max"), linkType);
     await symlink(
       layout === "git-modules" ? path.join(retired, "node_modules") : retired,
       path.join(hoisted, "@fixture/retired"),
@@ -355,7 +355,7 @@ it.each([
   "leaves package recovery %s untouched during runtime retention (explicitLink=%s)",
   async (kind, explicitLink) => {
     const root = await fixture(tempDirs.make("retained-recovery-boundary-"), "npm");
-    const anchor = resolvePackageActivationAnchor(path.join(root, "node_modules/aurotrone"));
+    const anchor = resolvePackageActivationAnchor(path.join(root, "node_modules/max"));
     const recoveryRoot =
       kind === "file" ? `${anchor}.sqlite` : resolvePackageActivationControl(anchor);
     const recoveryFile =
@@ -422,7 +422,7 @@ process.stdout.write(JSON.stringify({ generation, mode: JSON.parse(input).mode }
     inspectionFixture.moduleUrl = moduleUrlFor(root).href;
     await rename(root, `${root}.previous`);
     await mkdir(path.dirname(worker), { recursive: true });
-    await writeFile(path.join(root, "package.json"), '{"name":"aurotrone","type":"module"}');
+    await writeFile(path.join(root, "package.json"), '{"name":"max","type":"module"}');
     await writeFile(worker, `const generation = "candidate";\n${transport}`);
 
     const inspect = (selectedRoot?: string) =>
@@ -472,12 +472,12 @@ it("stops the update instead of binding a replaced retained runtime", async () =
     moduleUrl,
     {
       ...retainOptions(root),
-      env: { ...process.env, HOME: base, AUROTRONE_STATE_DIR: path.join(base, "state") },
+      env: { ...process.env, HOME: base, MAX_STATE_DIR: path.join(base, "state") },
     },
     `Retained runtime verification failed (sha256): ${replaced}`,
   );
   expect(
-    (await fs.readdir(base)).filter((name) => name.startsWith("aurotrone-update-runtime-")),
+    (await fs.readdir(base)).filter((name) => name.startsWith("max-update-runtime-")),
   ).toEqual([]);
 });
 
@@ -490,14 +490,14 @@ it("stops the update when the retention worker fails", async () => {
     `process.stderr.write("fixture retention worker crashed\\n");\nprocess.exit(3);\n`,
   );
   inspectionFixture.moduleUrl = moduleUrlFor(root).href;
-  const env = { ...process.env, HOME: base, AUROTRONE_STATE_DIR: path.join(base, "state") };
+  const env = { ...process.env, HOME: base, MAX_STATE_DIR: path.join(base, "state") };
   await expectRetentionRefused(
     moduleUrl,
     { ...retainOptions(root), env },
     "fixture retention worker crashed",
   );
   expect(
-    (await fs.readdir(base)).filter((name) => name.startsWith("aurotrone-update-runtime-")),
+    (await fs.readdir(base)).filter((name) => name.startsWith("max-update-runtime-")),
   ).toEqual([]);
   expect(await contents(root, "dist/updater.mjs")).toBe("export {};\n");
 });
@@ -508,7 +508,7 @@ it("stops the update when the retention worker's process cleanup is uncertain", 
   vi.spyOn(commands, "runUtf8CommandWithTimeout").mockRejectedValue(
     new CommandProcessCleanupError(),
   );
-  const env = { ...process.env, HOME: base, AUROTRONE_STATE_DIR: path.join(base, "state") };
+  const env = { ...process.env, HOME: base, MAX_STATE_DIR: path.join(base, "state") };
   await expect(
     withRetainedUpdateRuntime(moduleUrl, (retain) => retain({ ...retainOptions(root), env })),
   ).rejects.toSatisfy(hasCommandProcessCleanupError);
@@ -585,7 +585,7 @@ it.for(["inventory", "materialization"])(
       retain({
         ...retainOptions(root),
         signal: controller.signal,
-        env: { ...process.env, HOME: base, AUROTRONE_STATE_DIR: path.join(base, "state") },
+        env: { ...process.env, HOME: base, MAX_STATE_DIR: path.join(base, "state") },
       }),
     ).then(
       (value) => ({ value }),
@@ -615,7 +615,7 @@ it.for(["inventory", "materialization"])(
 it.each([".git", "extensions/retired", "extensions/linked-residue"])(
   "stops the update instead of copying host files reached through a hoist link to %s",
   async (directory) => {
-    const root = await fixture(tempDirs.make("aurotrone-retained-host-link-"), "git");
+    const root = await fixture(tempDirs.make("max-retained-host-link-"), "git");
     const target = path.join(root, directory);
     const linkedModules = directory === "extensions/linked-residue";
     if (linkedModules) {
@@ -645,7 +645,7 @@ it.each([".git", "extensions/retired", "extensions/linked-residue"])(
 
 it("stops the update when files appear between residue selection and inventory", async () => {
   const { base, root, moduleUrl } = await runtimeFixture(
-    "aurotrone-retained-residue-inventory-",
+    "max-retained-residue-inventory-",
     "git",
   );
   const residue = path.join(root, "extensions/retired");
@@ -689,7 +689,7 @@ it("stops the update when files appear between residue selection and inventory",
 it.each(["npm", "pnpm", "pnpm-workspace", "git", "git-linked", "git-modules"] as const)(
   "retains %s worker chunks and dependencies through replacement",
   async (layout) => {
-    const { base, root, moduleUrl } = await runtimeFixture("aurotrone-retained-runtime-", layout);
+    const { base, root, moduleUrl } = await runtimeFixture("max-retained-runtime-", layout);
     await withRetainedUpdateRuntime(moduleUrl, async (retain) => {
       await retain({
         ...retainOptions(root),
@@ -744,8 +744,8 @@ it.each(["npm", "npm-linked", "npm-unresolved", "pnpm11"] as const)(
     const npm = layout !== "pnpm11";
     const globalRoot = path.join(base, "prefix", npm ? "lib/node_modules" : "v11");
     const root = npm
-      ? path.join(globalRoot, "aurotrone")
-      : path.join(globalRoot, ".pnpm/aurotrone@1/node_modules/aurotrone");
+      ? path.join(globalRoot, "max")
+      : path.join(globalRoot, ".pnpm/max@1/node_modules/max");
     const dependency =
       layout === "npm-linked"
         ? path.join(base, "linked/fixture")
@@ -823,7 +823,7 @@ it("refuses unsafe fallback storage without changing the installed runtime", asy
   vi.spyOn(os, "tmpdir").mockReturnValue(temporary);
   const allocate = fs.mkdtemp;
   vi.spyOn(fs, "mkdtemp").mockImplementation(async (...args) => {
-    if (args[0].startsWith(path.join(base, "aurotrone-update-runtime-"))) {
+    if (args[0].startsWith(path.join(base, "max-update-runtime-"))) {
       throw Object.assign(new Error("fixture parent read-only"), { code: "EROFS" });
     }
     return allocate(...args);
@@ -845,7 +845,7 @@ it("refuses unsafe fallback storage without changing the installed runtime", asy
 it.each(["alias", "ancestor", "npm", "pnpm10", "pnpm11", "bun", "bun-no-env", "tmpdir"] as const)(
   "retains %s outside the complete replacement boundary on the selected filesystem",
   async (layout) => {
-    const base = await fs.realpath(tempDirs.make("aurotrone-retained-placement-"));
+    const base = await fs.realpath(tempDirs.make("max-retained-placement-"));
     const project = path.join(base, "installation");
     const globalRoot = path.join(
       project,
@@ -924,14 +924,14 @@ it.each(["alias", "ancestor", "npm", "pnpm10", "pnpm11", "bun", "bun-no-env", "t
 it("retains and reclaims the runtime when the install is spelled unlike its native realpath", async ({
   skip,
 }) => {
-  const base = await fs.realpath(tempDirs.make("aurotrone-retained-spelling-"));
+  const base = await fs.realpath(tempDirs.make("max-retained-spelling-"));
   const root = await fixture(path.join(base, "Profile"), "npm");
   const aliasRoot = path.join(base, "profile", path.relative(path.join(base, "Profile"), root));
   if (!fsSync.existsSync(aliasRoot) || fsSync.realpathSync.native(aliasRoot) !== root) {
     skip("the temporary volume is case-sensitive");
   }
   vi.spyOn(os, "tmpdir").mockReturnValue(base);
-  vi.spyOn(processCensus, "inspectOtherAurotroneProcesses").mockReturnValue({ pids: [] });
+  vi.spyOn(processCensus, "inspectOtherMaxProcesses").mockReturnValue({ pids: [] });
   const maintain = () =>
     temporaryArtifacts.maintainRetainedUpdateRuntimes({
       packageRoots: [aliasRoot],
@@ -943,7 +943,7 @@ it("retains and reclaims the runtime when the install is spelled unlike its nati
     expect(await retain(retainOptions(aliasRoot))).toMatchObject({ entries: expect.any(Number) });
     const retained = fileURLToPath(workerSource(moduleUrl).moduleUrl);
     const [name = ""] = path.relative(path.join(base, "Profile"), retained).split(path.sep);
-    expect(name).toMatch(/^aurotrone-update-runtime-/u);
+    expect(name).toMatch(/^max-update-runtime-/u);
     expect(await readFile(retained, "utf8")).toBe(backend);
     expect(await maintain()).toContainEqual(
       expect.stringContaining("the creating update still owns this runtime"),
@@ -955,7 +955,7 @@ it("retains and reclaims the runtime when the install is spelled unlike its nati
 });
 
 it("falls back when the runtime sibling is read-only", async () => {
-  const base = await fs.realpath(tempDirs.make("aurotrone-retained-fallback-"));
+  const base = await fs.realpath(tempDirs.make("max-retained-fallback-"));
   const root = await fixture(base, "npm");
   const temporary = path.join(base, "temporary");
   await mkdir(temporary);

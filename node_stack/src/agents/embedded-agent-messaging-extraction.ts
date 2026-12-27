@@ -1,15 +1,15 @@
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord as readRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import type { ReplyMediaAttachment } from "../auto-reply/reply-payload.js";
 import { getChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
 import type { ChannelMessageActionName } from "../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isDeliveredCurrentSourceReply } from "../infra/outbound/source-reply-mirror.js";
 import { normalizeTargetForProvider } from "../infra/outbound/target-normalization.js";
 import { stampAgentControls } from "../interactive/agent-control.js";
@@ -155,7 +155,7 @@ export function extractMessagingToolSend(
   toolName: string,
   args: Record<string, unknown>,
   options?: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     currentChannelId?: string;
     currentMessagingTarget?: string;
     currentThreadId?: string;
@@ -379,7 +379,7 @@ export function extractMessagingToolSendResult(
 
 export function isDeliveredMessagingToolSendToCurrentSource(params: {
   send: MessagingToolSend | undefined;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   currentProvider?: string;
   currentAccountId?: string;
   currentChannelId?: string;

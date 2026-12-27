@@ -58,7 +58,7 @@ export function makeLookupFn(): LookupFn {
 export function installMediaFetchTestHooks(): void {
   beforeAll(async () => {
     vi.resetModules();
-    tempHome = await createTempHomeEnv("aurotrone-test-home-");
+    tempHome = await createTempHomeEnv("max-test-home-");
     ({ readRemoteMediaBuffer, saveRemoteMedia, saveResponseMedia } = await import("./fetch.js"));
   });
 

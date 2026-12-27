@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile, rm } from "node:fs/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { EnvHttpProxyAgent } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -758,7 +758,7 @@ describe("web_fetch SSRF protection", () => {
   });
 
   it.each([
-    ["https:// docs.aurotrone.ai", "https://docs.aurotrone.ai", "https://docs.aurotrone.ai/"],
+    ["https:// docs.max.ai", "https://docs.max.ai", "https://docs.max.ai/"],
     ["\u00a0\ufeffhttps://example.com", "https://example.com", "https://example.com/"],
     ["https://example.com\n", "https://example.com", "https://example.com/"],
     ["https://example.com/a\u00a0", "https://example.com/a\u00a0", "https://example.com/a%C2%A0"],

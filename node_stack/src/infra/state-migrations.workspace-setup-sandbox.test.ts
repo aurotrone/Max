@@ -15,7 +15,7 @@ import {
 } from "../config/runtime-snapshot.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
@@ -24,7 +24,7 @@ import {
 } from "./state-migrations.workspace-setup.js";
 
 const SEEDED_AT = "2026-07-20T00:00:00.000Z";
-const MARKER = "aurotrone-workspace-state.json";
+const MARKER = "max-workspace-state.json";
 
 const sessionDirs = useSessionStoreTempDirs(
   (cleanup) =>
@@ -32,23 +32,23 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "aurotrone-sandbox-workspace-migration-home-",
+  "max-sandbox-workspace-migration-home-",
 );
 afterEach(() => vi.unstubAllEnvs());
 
 function setup(
   sandbox: AgentSandboxConfig = {},
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = { main: {} },
   publish = true,
 ) {
   const homeDir = sessionDirs.make();
-  const stateDir = path.join(homeDir, ".aurotrone");
+  const stateDir = path.join(homeDir, ".max");
   const workspaceDir = path.join(homeDir, "workspace");
   fs.mkdirSync(workspaceDir, { recursive: true });
   vi.stubEnv("HOME", homeDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  const env = { ...process.env, HOME: homeDir, AUROTRONE_STATE_DIR: stateDir };
-  const cfg: AurotroneConfig = {
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  const env = { ...process.env, HOME: homeDir, MAX_STATE_DIR: stateDir };
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         workspace: workspaceDir,
@@ -209,7 +209,7 @@ it("repairs only durable sandboxed sessions after pruning, excluding main sessio
       sessionKey,
       createdAtMs: 1,
       lastUsedAtMs: 1,
-      image: "aurotrone-sandbox:test",
+      image: "max-sandbox:test",
     });
   }
   await removeRegistryEntry(activeSession);
@@ -222,7 +222,7 @@ it("takes both durable ownership and the default sandbox root from the requested
   const requested = {
     ...context,
     stateDir: requestedStateDir,
-    env: { ...context.env, AUROTRONE_STATE_DIR: requestedStateDir },
+    env: { ...context.env, MAX_STATE_DIR: requestedStateDir },
   };
   const requestedSession = "agent:main:telegram:direct:requested-profile";
   const ambientSession = "agent:main:slack:direct:ambient-profile";
@@ -246,14 +246,14 @@ it("takes both durable ownership and the default sandbox root from the requested
   await repair(requested, active, protectedPaths);
 });
 
-it("repairs sandbox workspace copies beneath the configured Aurotrone home", async () => {
+it("repairs sandbox workspace copies beneath the configured Max home", async () => {
   const context = setup({ scope: "agent" }, undefined, false);
-  const effectiveHome = path.join(context.homeDir, "effective-aurotrone-home");
-  vi.stubEnv("AUROTRONE_HOME", effectiveHome);
+  const effectiveHome = path.join(context.homeDir, "effective-max-home");
+  vi.stubEnv("MAX_HOME", effectiveHome);
   const env = {
     ...context.env,
-    AUROTRONE_HOME: effectiveHome,
-    AUROTRONE_CONFIG_PATH: path.join(context.stateDir, "aurotrone.json"),
+    MAX_HOME: effectiveHome,
+    MAX_CONFIG_PATH: path.join(context.stateDir, "max.json"),
   };
   setRuntimeConfigSnapshot(context.cfg);
   const active = context.marker("agent:main:main", path.join(effectiveHome, "sandboxes"), "agent");

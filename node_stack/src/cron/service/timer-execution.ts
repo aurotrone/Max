@@ -128,7 +128,7 @@ export async function executeJobCore(
   if (migrationPending) {
     return {
       status: "error",
-      error: "Automation migration is incomplete; run aurotrone doctor --fix",
+      error: "Automation migration is incomplete; run max doctor --fix",
     };
   }
   if (

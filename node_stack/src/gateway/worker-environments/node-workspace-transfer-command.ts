@@ -13,7 +13,7 @@ export function createNodeWorkspaceTransferCommand(
     const result = await exec({
       ...command,
       timeoutMs: command.timeoutMs ?? 10 * 60_000,
-      argv: ["aurotrone-internal-workspace-transfer"],
+      argv: ["max-internal-workspace-transfer"],
       transfer: input,
       transportRetry: "never",
     });

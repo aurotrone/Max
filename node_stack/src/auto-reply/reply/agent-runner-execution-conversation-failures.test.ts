@@ -88,9 +88,9 @@ it("shows recovery guidance without provider diagnostics on internal control sur
   const result = await internalFailure(new Error(providerError));
 
   assert(result.kind === "final");
-  expect(result.payload.text).toContain("Aurotrone couldn't finish this reply.");
+  expect(result.payload.text).toContain("Max couldn't finish this reply.");
   expect(result.payload.text).not.toContain(providerError);
-  expect(result.payload.text).toContain("aurotrone logs --follow");
+  expect(result.payload.text).toContain("max logs --follow");
   expect(result.payload.text).toMatch(/terminal/i);
 });
 

@@ -19,7 +19,7 @@ import {
 } from "../../gateway/terminal/session-manager.test-helpers.js";
 import { bindGatewayContextResolver } from "../../plugins/runtime/gateway-context-binding.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import {
   createAdmittedGatewayToolCallerIdentity,
@@ -44,10 +44,10 @@ const actors: Array<Awaited<ReturnType<typeof actor.acquire>>> = [];
 let sql: ReturnType<typeof observeHostDataSql>;
 const managers = new Set<TerminalSessionManager>();
 beforeAll(async () => {
-  const env = { AUROTRONE_STATE_DIR: temporary.make("terminal-tool-incognito-") };
+  const env = { MAX_STATE_DIR: temporary.make("terminal-tool-incognito-") };
   actor = memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   });
 });
 afterAll(async () => {

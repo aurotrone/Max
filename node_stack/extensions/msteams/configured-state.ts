@@ -1,11 +1,11 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
-} from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/secret-input";
 
 export function hasConfiguredMSTeamsChannelState(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   const config = params.cfg.channels?.msteams;

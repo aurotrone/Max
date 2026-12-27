@@ -8,14 +8,14 @@ import {
   initializeDebugProxyCaptureAsync,
 } from "../proxy-capture/runtime.js";
 import { ExitError } from "../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { runCliWithExitFinalization } from "./one-shot-exit.js";
 
 const startup = vi.hoisted(() => ({
   readConfig: vi.fn(async () => ({ proxy: { selected: "synthetic" } })),
-  loadDotEnv: vi.fn(() => process.env.AUROTRONE_PROFILE),
+  loadDotEnv: vi.fn(() => process.env.MAX_PROFILE),
   prepareDatabase: vi.fn(async () => {}),
   startProxy: vi.fn(async () => null),
   ensurePath: vi.fn(),
@@ -73,7 +73,7 @@ vi.mock("../infra/runtime-guard.js", async (importOriginal) => ({
 }));
 
 vi.mock("../infra/path-env.js", () => ({
-  ensureAurotroneCliOnPath: startup.ensurePath,
+  ensureMaxCliOnPath: startup.ensurePath,
 }));
 
 vi.mock("./route.js", () => ({
@@ -89,30 +89,30 @@ import { runCli } from "./run-main.js";
 describe("runCli environment and passive startup", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   const envSnapshot = captureEnv([
-    "AUROTRONE_UPDATE_IN_PROGRESS",
-    "AUROTRONE_PROFILE",
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_CONTAINER",
-    "AUROTRONE_CLI_CONTAINER_BYPASS",
-    "AUROTRONE_GATEWAY_PORT",
-    "AUROTRONE_GATEWAY_URL",
-    "AUROTRONE_GATEWAY_TOKEN",
-    "AUROTRONE_GATEWAY_PASSWORD",
+    "MAX_UPDATE_IN_PROGRESS",
+    "MAX_PROFILE",
+    "MAX_STATE_DIR",
+    "MAX_CONFIG_PATH",
+    "MAX_CONTAINER",
+    "MAX_CLI_CONTAINER_BYPASS",
+    "MAX_GATEWAY_PORT",
+    "MAX_GATEWAY_URL",
+    "MAX_GATEWAY_TOKEN",
+    "MAX_GATEWAY_PASSWORD",
   ]);
 
   beforeEach(() => {
     vi.clearAllMocks();
-    deleteTestEnvValue("AUROTRONE_UPDATE_IN_PROGRESS");
+    deleteTestEnvValue("MAX_UPDATE_IN_PROGRESS");
     startup.prepareDoctorDatabasePreflight.mockResolvedValue(startup.schemas);
-    deleteTestEnvValue("AUROTRONE_PROFILE");
-    deleteTestEnvValue("AUROTRONE_STATE_DIR");
-    deleteTestEnvValue("AUROTRONE_CONFIG_PATH");
-    deleteTestEnvValue("AUROTRONE_CONTAINER");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PORT");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_URL");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-    deleteTestEnvValue("AUROTRONE_GATEWAY_PASSWORD");
+    deleteTestEnvValue("MAX_PROFILE");
+    deleteTestEnvValue("MAX_STATE_DIR");
+    deleteTestEnvValue("MAX_CONFIG_PATH");
+    deleteTestEnvValue("MAX_CONTAINER");
+    deleteTestEnvValue("MAX_GATEWAY_PORT");
+    deleteTestEnvValue("MAX_GATEWAY_URL");
+    deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+    deleteTestEnvValue("MAX_GATEWAY_PASSWORD");
   });
 
   afterEach(() => {
@@ -121,14 +121,14 @@ describe("runCli environment and passive startup", () => {
 
   it("defers capture before update, Doctor, and proxy dispatch with debug capture enabled", async () => {
     const stateDir = tempDirs.make("cli-deferred-capture-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_REQUIRE", "1");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", "cli-original-state");
-    vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", undefined);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+    vi.stubEnv("MAX_DEBUG_PROXY_ENABLED", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_REQUIRE", "1");
+    vi.stubEnv("MAX_DEBUG_PROXY_SESSION_ID", "cli-original-state");
+    vi.stubEnv("MAX_DEBUG_PROXY_URL", undefined);
     vi.stubGlobal("fetch", globalThis.fetch);
-    const database = resolveAurotroneStateSqlitePath();
+    const database = resolveMaxStateSqlitePath();
     const originalArgv = process.argv;
     const originalExitCode = process.exitCode;
     const originalListeners = process.listeners("uncaughtException");
@@ -150,7 +150,7 @@ describe("runCli environment and passive startup", () => {
             return true;
           });
         }
-        const argv = ["node", "aurotrone", ...args];
+        const argv = ["node", "max", ...args];
         process.argv = argv;
         await runCliWithExitFinalization({
           run: () => runCli(argv),
@@ -167,7 +167,7 @@ describe("runCli environment and passive startup", () => {
         await finalizeDebugProxyCaptureAsync();
       } finally {
         try {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
         } finally {
           process.argv = originalArgv;
           process.exitCode = originalExitCode;
@@ -184,9 +184,9 @@ describe("runCli environment and passive startup", () => {
   });
 
   it("carries the single early update preflight through Commander into Doctor", async () => {
-    setTestEnvValue("AUROTRONE_UPDATE_IN_PROGRESS", "1");
+    setTestEnvValue("MAX_UPDATE_IN_PROGRESS", "1");
     startup.route.mockResolvedValueOnce(false);
-    const argv = ["node", "aurotrone", "doctor", "--fix", "--non-interactive"];
+    const argv = ["node", "max", "doctor", "--fix", "--non-interactive"];
     const originalArgv = process.argv;
     const originalListeners = process.listeners("uncaughtException");
     process.argv = argv;
@@ -217,7 +217,7 @@ describe("runCli environment and passive startup", () => {
     ["--channel", "--", "cleanup"],
     ["cleanup", "--version"],
   ])("keeps cleanup passive before dispatch: %j", async (...args) => {
-    const argv = ["node", "aurotrone", "update", ...args];
+    const argv = ["node", "max", "update", ...args];
     await runCli(argv);
 
     expect(startup.route).toHaveBeenCalledWith(argv);
@@ -230,7 +230,7 @@ describe("runCli environment and passive startup", () => {
   });
 
   it.each(["--channel"])("retains update startup when cleanup is the value of %s", async (flag) => {
-    await runCli(["node", "aurotrone", "update", flag, "cleanup"]);
+    await runCli(["node", "max", "update", flag, "cleanup"]);
     expect(startup.readConfig).toHaveBeenCalledOnce();
     expect(startup.startProxy).toHaveBeenCalledWith({ selected: "synthetic" });
     expect(startup.ensurePath).toHaveBeenCalledOnce();
@@ -241,25 +241,25 @@ describe("runCli environment and passive startup", () => {
     const stateDir = tempDirs.make("cli-profile-env-");
     const workDir = tempDirs.make("cli-profile-work-");
     using _ = vi.spyOn(process, "cwd").mockReturnValue(workDir);
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
     writeFileSync(path.join(stateDir, ".env"), "");
-    await runCli(["node", "aurotrone", "--profile", "rawdog", "status"]);
+    await runCli(["node", "max", "--profile", "rawdog", "status"]);
 
     expect(startup.loadDotEnv).toHaveBeenCalledOnce();
     expect(startup.loadDotEnv).toHaveBeenCalledBefore(startup.prepareDatabase);
     expect(startup.loadDotEnv).toHaveReturnedWith("rawdog");
-    expect(process.env.AUROTRONE_PROFILE).toBe("rawdog");
+    expect(process.env.MAX_PROFILE).toBe("rawdog");
   });
 
   it("leaves a profile-prefixed pairing code to the container's own CLI", async () => {
-    setTestEnvValue("AUROTRONE_CLI_CONTAINER_BYPASS", "1");
-    await runCli(["node", "aurotrone", "--container", "demo", "pair", "work:ABCD-EFGH"]);
-    expect(process.env.AUROTRONE_PROFILE).toBeUndefined();
+    setTestEnvValue("MAX_CLI_CONTAINER_BYPASS", "1");
+    await runCli(["node", "max", "--container", "demo", "pair", "work:ABCD-EFGH"]);
+    expect(process.env.MAX_PROFILE).toBeUndefined();
   });
 
   it("rejects --container combined with interleaved --dev", async () => {
     await expect(
-      runCli(["node", "aurotrone", "status", "--container", "demo", "--dev"]),
+      runCli(["node", "max", "status", "--container", "demo", "--dev"]),
     ).rejects.toThrow("--container cannot be combined with --profile/--dev");
   });
 });

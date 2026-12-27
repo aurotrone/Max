@@ -1,7 +1,7 @@
 # Visitor Access
 
-Visitor Access is an internal Aurotrone plugin for granting individual people
-access to <https://team.aurotrone.ai>. It manages one dedicated Cloudflare Access
+Visitor Access is an internal Max plugin for granting individual people
+access to <https://team.max.ai>. It manages one dedicated Cloudflare Access
 allow policy containing email addresses or verified GitHub account selectors. Grants expire after 14 days by default;
 administrators and designated owners can refresh or revoke them with agent tools.
 Ordinary invitations check the Gateway's restricted guest policy before granting
@@ -11,7 +11,7 @@ visitor grant's expiry.
 The existing GitHub organization policy remains unchanged. Access allow policies
 combine with OR semantics, so adding a visitor does not change maintainer access.
 This package is private, built from source for the team deployment, and excluded
-from the Aurotrone npm release.
+from the Max npm release.
 
 ## Configure the plugin
 
@@ -28,7 +28,7 @@ account. Enable the plugin in the source-built Gateway configuration:
           accountId: "<CLOUDFLARE_ACCOUNT_ID>",
           appId: "<ACCESS_APPLICATION_ID>",
           apiToken: "<RESOLVED_CLOUDFLARE_API_TOKEN>",
-          policyName: "Visitors (aurotrone-managed)",
+          policyName: "Visitors (max-managed)",
           defaultTtlDays: 14,
           maxVisitors: 50,
         },
@@ -60,14 +60,14 @@ grant manager. Tool calls and expiry sweeps share that service's mutation queue.
 | `accountId`      | Yes      | —                             | 1–128 letters, digits, `_`, or `-`.     |
 | `appId`          | Yes      | —                             | 1–128 letters, digits, `_`, or `-`.     |
 | `apiToken`       | Yes      | —                             | Nonempty resolved token string.         |
-| `policyName`     | No       | `Visitors (aurotrone-managed)` | 1–200 characters; exact policy name.    |
+| `policyName`     | No       | `Visitors (max-managed)` | 1–200 characters; exact policy name.    |
 | `defaultTtlDays` | No       | `14`                          | Integer from 0 through 3650, or `null`. |
 | `maxVisitors`    | No       | `50`                          | Integer from 1 through 500.             |
 
 Use a secret reference value through your host or deployment's supported secret
 resolution path, then pass the resolved string as `apiToken`. This plugin does
 not resolve SecretRef objects itself. Do not paste a real token into chat or
-commit it to source control. See [Secrets](https://docs.aurotrone.ai/gateway/secrets)
+commit it to source control. See [Secrets](https://docs.max.ai/gateway/secrets)
 for the host's supported credential surfaces.
 
 Setting `defaultTtlDays` to `0` or `null` does not silently create permanent
@@ -209,7 +209,7 @@ Permanent access requires `forever: true`. Invites beyond `maxVisitors` are
 refused; revoke an existing visitor or deliberately raise the configured cap.
 
 Visitors sign in at the Gateway's configured `gateway.publicOrigin`, under
-`gateway.controlUi.basePath` when set (for Team, <https://team.aurotrone.ai>), through Team's
+`gateway.controlUi.basePath` when set (for Team, <https://team.max.ai>), through Team's
 existing login. Invite either the email that login verifies or the GitHub account
 verified through the configured OIDC mapping. The address is a sign-in
 location, not a magic link: sharing it does not grant access and the plugin does
@@ -280,19 +280,19 @@ address, the email or GitHub account to sign in with, the expiry in UTC, and the
 stored note. It contains no grant IDs, tokens, or other credentials:
 
 ```text
-Josh invited you to Aurotrone.
-Sign in at https://team.aurotrone.ai with your GitHub account @octocat.
+Josh invited you to Max.
+Sign in at https://team.max.ai with your GitHub account @octocat.
 Your access expires on 2026-11-07 12:00 UTC.
 
 Note from Josh:
-Start in https://team.aurotrone.ai/chat/roboauro/welcome
+Start in https://team.max.ai/chat/roboauro/welcome
 ```
 
 The sign-in address comes from `gateway.publicOrigin` plus
 `gateway.controlUi.basePath`, like other external Control UI links. When no
 public origin is configured or the Control UI is disabled, `signInUrl` is
 omitted, the text result names the missing setting, and the invitation text asks
-the visitor to get the Aurotrone sign-in address from the inviter.
+the visitor to get the Max sign-in address from the inviter.
 
 ## Onboarding record
 

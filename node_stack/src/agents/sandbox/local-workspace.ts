@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { localWorkspaceProjectionPath } from "../../gateway/worker-environments/local-workspace-checkout.js";
 import {
   checkpointLocalWorkspace,
@@ -40,7 +40,7 @@ export function assertLocalSandboxWorkspaceBackend(backend: SandboxConfig["backe
 }
 
 export async function prepareLocalSandboxWorkspace(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   workspaceDir?: string;

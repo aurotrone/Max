@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import {
   createRetainedUpdateRecovery,
   storeRetainedUpdateRecovery,
@@ -35,9 +35,9 @@ export function retainedCheckpointBinding(record: UpdateRecoveryRecord) {
 }
 
 export function createRetainedCheckpointFixture(root: string, sealed = true) {
-  const env = { HOME: root, AUROTRONE_STATE_DIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: root };
   const options = { env };
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(configPath, '{"gateway":{"port":18789}}\n');
   const run = { runId: createUpdateRun({ trigger: "cli" }, options).runId, env };
@@ -73,10 +73,10 @@ export function createRetainedCheckpointFixture(root: string, sealed = true) {
   };
   fs.writeFileSync(record.restore.planPath, "retained unsupported plan\n");
   storeRetainedUpdateRecovery(record, options);
-  const database = openAurotroneStateDatabase(options);
+  const database = openMaxStateDatabase(options);
   const file = database.path;
-  closeAurotroneStateDatabaseForTest();
-  const displaced = path.join(path.dirname(file), `.aurotrone-restore-${restoreId}-0`, "displaced");
+  closeMaxStateDatabaseForTest();
+  const displaced = path.join(path.dirname(file), `.max-restore-${restoreId}-0`, "displaced");
   return {
     root,
     env,
@@ -89,7 +89,7 @@ export function createRetainedCheckpointFixture(root: string, sealed = true) {
     file,
     displaced,
     displace() {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       fs.mkdirSync(path.dirname(displaced), { recursive: true });
       fs.renameSync(file, displaced);
     },

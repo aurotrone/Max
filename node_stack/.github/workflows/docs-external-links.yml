@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   audit:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -44,7 +44,7 @@ jobs:
         with:
           args: >-
             --no-progress
-            --base-url https://docs.aurotrone.ai
+            --base-url https://docs.max.ai
             --exclude-all-private
             --accept '100..=399,401,403,429,500..=599'
             --accept-timeouts
@@ -53,8 +53,8 @@ jobs:
             --timeout 20
             --scheme http
             --scheme https
-            --exclude '^https://docs\.aurotrone\.ai/'
-            --exclude '^https://github\.com/aurotrone/maintainers/'
+            --exclude '^https://docs\.max\.ai/'
+            --exclude '^https://github\.com/max/maintainers/'
             --exclude '^https://(claude\.ai|help\.openai\.com|openai\.com|platform\.openai\.com|support\.discord\.com|www\.npmjs\.com|www\.raspberrypi\.com)/'
             './README.md'
             './CONTRIBUTING.md'
@@ -77,7 +77,7 @@ jobs:
         run: >-
           lychee
           --no-progress
-          --base-url https://docs.aurotrone.ai
+          --base-url https://docs.max.ai
           --exclude-all-private
           --accept '100..=300,302..=307,309..=599'
           --accept-timeouts
@@ -87,8 +87,8 @@ jobs:
           --max-redirects 0
           --scheme http
           --scheme https
-          --exclude '^https://docs\.aurotrone\.ai/'
-          --exclude '^https://github\.com/aurotrone/maintainers/'
+          --exclude '^https://docs\.max\.ai/'
+          --exclude '^https://github\.com/max/maintainers/'
           --exclude '^https://(claude\.ai|help\.openai\.com|openai\.com|platform\.openai\.com|support\.discord\.com|www\.npmjs\.com|www\.raspberrypi\.com)/'
           --format markdown
           --output .artifacts/docs-external-links/permanent-redirects.md

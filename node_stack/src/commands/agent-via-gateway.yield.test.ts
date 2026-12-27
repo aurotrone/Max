@@ -35,7 +35,7 @@ beforeEach(() => {
   originalExitCode = process.exitCode;
   process.exitCode = undefined;
   vi.clearAllMocks();
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", "");
+  vi.stubEnv("MAX_GATEWAY_URL", "");
 });
 
 afterEach(() => {

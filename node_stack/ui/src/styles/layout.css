@@ -42,7 +42,7 @@
   --shell-chrome-control-size: 32px;
   --shell-chrome-controls-gap: 4px;
   --shell-sidebar-footer-height: 53px;
-  --shell-native-titlebar-controls-inset: var(--aurotrone-native-controls-inset, 92px);
+  --shell-native-titlebar-controls-inset: var(--max-native-controls-inset, 92px);
   --shell-native-titlebar-controls-width: 60px;
   --shell-content-leading-inset: 20px;
   --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
@@ -204,24 +204,24 @@
   display: none;
 }
 
-html.aurotrone-native-macos .shell-chrome-controls {
+html.max-native-macos .shell-chrome-controls {
   top: 52px;
 }
 
-html.aurotrone-native-nav:not(.aurotrone-native-web-chrome) .shell-chrome-controls__nav-toggle,
-html.aurotrone-native-nav:not(.aurotrone-native-web-chrome)
+html.max-native-nav:not(.max-native-web-chrome) .shell-chrome-controls__nav-toggle,
+html.max-native-nav:not(.max-native-web-chrome)
   .shell--nav-collapsed
   .shell-chrome-controls,
-html.aurotrone-native-nav .topbar .topbar-nav-toggle {
+html.max-native-nav .topbar .topbar-nav-toggle {
   display: none;
 }
 
-html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav) {
+html.max-native-web-chrome .shell:not(.shell--mobile-nav) {
   --shell-chrome-control-border: 0;
   --shell-chrome-control-background: transparent;
   --shell-chrome-control-shadow: none;
   --shell-chrome-control-backdrop: none;
-  --rail-header-height: var(--aurotrone-native-titlebar-height, 52px);
+  --rail-header-height: var(--max-native-titlebar-height, 52px);
   --shell-chrome-controls-inset: 12px;
   --shell-chrome-controls-left: max(
     var(--shell-native-titlebar-controls-inset),
@@ -233,7 +233,7 @@ html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav) {
   }
 }
 
-html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings) {
+html.max-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings) {
   --shell-native-titlebar-controls-left: calc(
     var(--shell-nav-width) + var(--shell-content-leading-inset)
   );
@@ -252,16 +252,16 @@ html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings
   }
 }
 
-html.aurotrone-native-desktop .shell:not(.shell--mobile-nav) {
+html.max-native-desktop .shell:not(.shell--mobile-nav) {
   .sidebar-shell,
   .settings-sidebar__header {
-    padding-top: var(--aurotrone-native-titlebar-height, 52px);
+    padding-top: var(--max-native-titlebar-height, 52px);
   }
 
   .content:not(.content--chat) {
     padding-top: max(
       var(--settings-content-block-start-padding, 16px),
-      var(--aurotrone-native-titlebar-height, 52px)
+      var(--max-native-titlebar-height, 52px)
     );
   }
 }
@@ -276,13 +276,13 @@ html.aurotrone-native-desktop .shell:not(.shell--mobile-nav) {
   gap: 4px;
   width: max-content;
   min-width: var(--shell-native-titlebar-controls-width);
-  height: var(--aurotrone-native-titlebar-height, 52px);
+  height: var(--max-native-titlebar-height, 52px);
 }
 
-html.aurotrone-native-macos.aurotrone-native-web-chrome
+html.max-native-macos.max-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--embed, .shell--onboarding) {
   --shell-native-titlebar-controls-inset: var(
-    --aurotrone-native-controls-inset,
+    --max-native-controls-inset,
     clamp(80px, calc(var(--rail-header-height) + 40px), 87px)
   );
   --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
@@ -445,9 +445,9 @@ html.aurotrone-native-macos.aurotrone-native-web-chrome
   display: none;
 }
 
-html.aurotrone-native-macos
+html.max-native-macos
   .shell--settings:not(.shell--mobile-nav)
-  > aurotrone-macos-titlebar-controls:has(.macos-titlebar-controls__back:enabled)
+  > max-macos-titlebar-controls:has(.macos-titlebar-controls__back:enabled)
   ~ .shell-nav
   .settings-sidebar__back {
   display: none;
@@ -923,7 +923,7 @@ div.shell.shell--onboarding {
   box-shadow: none;
 }
 
-:where(html:not(.aurotrone-native-macos, .aurotrone-native-desktop)) .shell:not(.shell--mobile-nav) {
+:where(html:not(.max-native-macos, .max-native-desktop)) .shell:not(.shell--mobile-nav) {
   .sidebar-shell {
     padding-top: 0;
   }
@@ -1462,8 +1462,8 @@ div.shell.shell--onboarding {
 }
 
 .sidebar-recent-sessions__head
-  > :is(.sidebar-session-group-actions, aurotrone-tooltip:has(> .sidebar-session-group-actions))
-  + :is(.sidebar-session-group-actions, aurotrone-tooltip:has(> .sidebar-session-group-actions)) {
+  > :is(.sidebar-session-group-actions, max-tooltip:has(> .sidebar-session-group-actions))
+  + :is(.sidebar-session-group-actions, max-tooltip:has(> .sidebar-session-group-actions)) {
   margin-inline-start: -8px;
 }
 
@@ -1958,7 +1958,7 @@ div.shell.shell--onboarding {
   letter-spacing: -0.02em;
 }
 
-.viewer-facepile > aurotrone-tooltip:not(:first-child) .viewer-avatar,
+.viewer-facepile > max-tooltip:not(:first-child) .viewer-avatar,
 .viewer-facepile > .viewer-avatar:not(:first-child) {
   margin-left: -5px;
 }
@@ -2640,9 +2640,9 @@ div.shell.shell--onboarding {
   text-align: left;
 }
 
-aurotrone-menu-surface[popover],
-aurotrone-native-link-menu[popover],
-aurotrone-session-menu[popover] {
+max-menu-surface[popover],
+max-native-link-menu[popover],
+max-session-menu[popover] {
   width: 0;
   height: 0;
   margin: 0;
@@ -3050,7 +3050,7 @@ a:is(
   transform: translateY(-50%);
 }
 
-aurotrone-sidebar-attention {
+max-sidebar-attention {
   display: contents;
 }
 
@@ -3228,11 +3228,11 @@ aurotrone-sidebar-attention {
   display: inline-flex;
 }
 
-aurotrone-tooltip.sidebar-hover-tooltip {
-  --aurotrone-tooltip-max-width: min(340px, calc(100vw - 24px));
-  --aurotrone-tooltip-open-animation: aurotrone-tooltip-hover-card-in 140ms var(--ease-out);
-  --aurotrone-tooltip-popup-show-duration: 0ms;
-  --aurotrone-tooltip-popup-hide-duration: 0ms;
+max-tooltip.sidebar-hover-tooltip {
+  --max-tooltip-max-width: min(340px, calc(100vw - 24px));
+  --max-tooltip-open-animation: max-tooltip-hover-card-in 140ms var(--ease-out);
+  --max-tooltip-popup-show-duration: 0ms;
+  --max-tooltip-popup-hide-duration: 0ms;
 }
 
 .sidebar-hover-card {
@@ -3625,10 +3625,10 @@ aurotrone-tooltip.sidebar-hover-tooltip {
   margin-top: 14px;
 }
 
-.content--chat > aurotrone-router-outlet,
-.content--workboard > aurotrone-router-outlet,
-.content--custodian > aurotrone-router-outlet,
-.content.content--systems > aurotrone-router-outlet {
+.content--chat > max-router-outlet,
+.content--workboard > max-router-outlet,
+.content--custodian > max-router-outlet,
+.content.content--systems > max-router-outlet {
   display: contents;
 }
 
@@ -3638,16 +3638,16 @@ aurotrone-tooltip.sidebar-hover-tooltip {
 
 .content.content--plugin-embed
   > :is(
-    aurotrone-sidebar-attention,
-    aurotrone-sidebar-update-card,
+    max-sidebar-attention,
+    max-sidebar-update-card,
     .native-embed-header,
     .settings-embed-list,
-    aurotrone-router-outlet
+    max-router-outlet
   ) {
   margin-top: 0;
 }
 
-.content.content--plugin-embed > aurotrone-router-outlet {
+.content.content--plugin-embed > max-router-outlet {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -3742,17 +3742,17 @@ aurotrone-tooltip.sidebar-hover-tooltip {
       }
     }
 
-    html.aurotrone-native-desktop & {
-      padding-right: calc(var(--aurotrone-native-window-controls-width, 0px) + 8px);
+    html.max-native-desktop & {
+      padding-right: calc(var(--max-native-window-controls-width, 0px) + 8px);
     }
   }
 
-  :where(html:not(.aurotrone-native-macos, .aurotrone-native-desktop)) & {
+  :where(html:not(.max-native-macos, .max-native-desktop)) & {
     --page-toolbar-height: var(--rail-header-height);
   }
 
-  html.aurotrone-native-macos & {
-    --page-toolbar-height: var(--aurotrone-native-titlebar-height, 50px);
+  html.max-native-macos & {
+    --page-toolbar-height: var(--max-native-titlebar-height, 50px);
   }
 }
 
@@ -3762,24 +3762,24 @@ aurotrone-tooltip.sidebar-hover-tooltip {
       var(--content-inline-padding)
   );
 
-  :is(html.aurotrone-native-macos, html.aurotrone-native-nav)
+  :is(html.max-native-macos, html.max-native-nav)
     &:not(.content--toolbar-header, .content--plugin-embed) {
     padding-top: calc(var(--page-toolbar-height) + var(--page-toolbar-clearance) + 16px);
   }
 
-  html.aurotrone-native-nav & {
+  html.max-native-nav & {
     --page-toolbar-reserve: calc(
       204px + var(--shell-attention-width, 0px) - var(--content-inline-padding)
     );
   }
 
-  html.aurotrone-native-macos:not(.aurotrone-native-nav):not(.aurotrone-native-web-chrome) & {
+  html.max-native-macos:not(.max-native-nav):not(.max-native-web-chrome) & {
     --page-toolbar-clearance: 48px;
     --page-toolbar-reserve: 0px;
   }
 }
 
-html.aurotrone-native-web-chrome
+html.max-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--settings)
   .content:not(.content--chat) {
   --page-toolbar-reserve: calc(
@@ -4214,7 +4214,7 @@ html.aurotrone-native-web-chrome
   }
 }
 
-.content--connecting > aurotrone-router-outlet {
+.content--connecting > max-router-outlet {
   display: none;
 }
 

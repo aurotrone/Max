@@ -157,7 +157,7 @@ export async function runUpdateDoctorLintProcess(
     if (!report) {
       throw error;
     }
-    process.stderr.write(`[aurotrone] Reason: ${scrubDoctorErrorMessage(error)}\n`);
+    process.stderr.write(`[max] Reason: ${scrubDoctorErrorMessage(error)}\n`);
     return 2;
   } finally {
     cancelDisposalDeadline?.();

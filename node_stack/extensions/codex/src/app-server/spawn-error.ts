@@ -1,12 +1,12 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
+import { materializeErrorStack } from "max/plugin-sdk/error-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
 
 const failures = resolveGlobalSingleton<{
   commands: Map<string, CodexAppServerSpawnError>;
   errors: WeakMap<Error, CodexAppServerSpawnError>;
   reported: Set<string>;
-}>(Symbol.for("aurotrone.codexSpawnFailures"), () => ({
+}>(Symbol.for("max.codexSpawnFailures"), () => ({
   commands: new Map(),
   errors: new WeakMap(),
   reported: new Set(),

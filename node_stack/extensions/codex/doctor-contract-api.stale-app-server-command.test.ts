@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { resolveRuntimeForTest } from "./src/app-server/config.test-support.js";
@@ -12,23 +12,23 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const generation = "aurotrone-codex-8902d781d4__aurotrone-generation__g-0123456789abcdef";
+const generation = "max-codex-8902d781d4__max-generation__g-0123456789abcdef";
 let root: string;
 let project: string;
 
 beforeEach(() => {
   root = tempDirs.make("codex-recovery-");
   project = path.join(root, "npm", "projects", generation);
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", "");
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_HOME", root);
+  vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", "");
 });
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.mocked(fs.statSync).mockReset();
 });
 
-function config(command: unknown): AurotroneConfig {
+function config(command: unknown): MaxConfig {
   return {
     plugins: {
       entries: {
@@ -111,7 +111,7 @@ it.each([
   17,
   null,
   "/operator/codex",
-  "npm/projects/aurotrone-codex-8902d781d4/bin/codex",
+  "npm/projects/max-codex-8902d781d4/bin/codex",
   `other/projects/${generation}/bin/codex`,
   `npm/projects/${generation}`,
   `npm/projects/${generation}-extra/bin/codex`,

@@ -3,14 +3,14 @@ import {
   SYSTEM_PROMPT_CACHE_BOUNDARY,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY,
   SYSTEM_PROMPT_RELOCATABLE_BOUNDARY_END,
-} from "@aurotrone/ai/internal/shared";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/ai/internal/shared";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import {
   normalizeStringEntries,
   normalizeStringEntriesLower,
   normalizeUniqueStringEntries,
-} from "@aurotrone/normalization-core/string-normalization";
+} from "@max/normalization-core/string-normalization";
 import type { SourceReplyDeliveryMode } from "../auto-reply/get-reply-options.types.js";
 import type { ReasoningLevel } from "../auto-reply/thinking.js";
 import { SILENT_REPLY_TOKEN } from "../auto-reply/tokens.js";
@@ -19,7 +19,7 @@ import { CHANNEL_IDS } from "../channels/ids.js";
 import type { SubagentDelegationMode } from "../config/types.agent-defaults.js";
 import type { MemoryCitationsMode } from "../config/types.memory.js";
 import { LruCache } from "../infra/lru-cache.js";
-import { isAurotroneMainPromptSurface } from "../plugins/agent-prompt-surface-kind.js";
+import { isMaxMainPromptSurface } from "../plugins/agent-prompt-surface-kind.js";
 import {
   buildMemoryPromptSection,
   buildWorkspaceMemoryPromptSection,
@@ -50,7 +50,7 @@ import type {
 import {
   buildExecApprovalPendingGuidance,
   buildExecApprovalPromptGuidance,
-  buildAurotroneControlSection,
+  buildMaxControlSection,
   EXEC_APPROVAL_POLICY_GUIDANCE,
 } from "./system-prompt-control.js";
 import { buildDocumentationSection } from "./system-prompt-documentation.js";
@@ -236,13 +236,13 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
   const modelIdentityLine = buildModelIdentityPromptLine(blindRuntime(runtimeInfo)?.model);
   if (promptMode === "none") {
     params.onRenderedSkillsPrompt?.("");
-    return ["You are a personal assistant running inside Aurotrone.", modelIdentityLine]
+    return ["You are a personal assistant running inside Max.", modelIdentityLine]
       .filter(Boolean)
       .join("\n");
   }
 
   const acpEnabled = params.acpEnabled === true;
-  const promptSurface = params.promptSurface ?? "aurotrone_main";
+  const promptSurface = params.promptSurface ?? "max_main";
   const sandboxedRuntime = params.sandboxInfo?.enabled === true;
   const acpSpawnRuntimeEnabled = acpEnabled && !sandboxedRuntime && !params.workerPlacement;
   const visibleTools = new Map<string, string>();
@@ -277,8 +277,8 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
     acpSpawnRuntimeEnabled,
   });
   const toolSchemaDirectoryPrompt = params.toolSchemaDirectoryPrompt?.trim();
-  const renderAurotroneToolWorkflowHints =
-    isAurotroneMainPromptSurface(promptSurface) && params.codeModeActive !== true;
+  const renderMaxToolWorkflowHints =
+    isMaxMainPromptSurface(promptSurface) && params.codeModeActive !== true;
 
   // Code Mode's visible exec runs JavaScript. Shell guidance requires a
   // callable catalog binding as well as its visible JavaScript control.
@@ -287,7 +287,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
     : availableTools.has("exec");
   const hasProcess = availableTools.has("process");
   const hasGateway = availableTools.has("gateway");
-  const hasAurotrone = availableTools.has("aurotrone");
+  const hasMax = availableTools.has("max");
   const restartCommandsEnabled = params.restartCommandsEnabled !== false;
   const messageToolAvailable = availableTools.has("message");
   const hasAutomations = availableTools.has(AUTOMATIONS_TOOL_NAME);
@@ -370,7 +370,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       : "File tools share one workspace unless told otherwise. In replies, relative file paths resolve from the working directory; write other paths as absolute.";
   const workspaceOnlyGuidance =
     params.fsWorkspaceOnly === true
-      ? `tools.fs.workspaceOnly ON: outputs that file tools need to read or write later stay in ${hasSeparateRuntimeCwd ? "working directory" : "workspace"}, preferably \`.aurotrone/tmp/\`. Keep the provided TMPDIR, TMP, and TEMP values so temporary files stay in owned scratch; avoid explicit /tmp paths.`
+      ? `tools.fs.workspaceOnly ON: outputs that file tools need to read or write later stay in ${hasSeparateRuntimeCwd ? "working directory" : "workspace"}, preferably \`.max/tmp/\`. Keep the provided TMPDIR, TMP, and TEMP values so temporary files stay in owned scratch; avoid explicit /tmp paths.`
       : "";
   const directorySection = hasSeparateRuntimeCwd
     ? [
@@ -380,7 +380,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       ]
     : ["## Workspace", `Working directory: ${displayWorkspaceDir}`];
   const careSection = buildCareSection({
-    controlToolsAvailable: availableTools.has("aurotrone") || availableTools.has("gateway"),
+    controlToolsAvailable: availableTools.has("max") || availableTools.has("gateway"),
     messagingAvailable:
       Boolean(runtimeChannel) || messageToolAvailable || availableTools.has("sessions_send"),
   });
@@ -469,7 +469,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       'ACP thread: only `sessions_spawn(runtime:"acp", thread:true)`; never create a messaging thread for it.',
     ];
   const sectionRenderers: Record<SystemPromptSectionId, () => PromptLine> = {
-    identity: () => "You are a personal assistant running inside Aurotrone.",
+    identity: () => "You are a personal assistant running inside Max.",
     communication_guidance: () => !isMinimal && COMMUNICATION_GUIDANCE,
     interaction_style: () => providerSectionOverrides.interaction_style,
     execution_bias: () =>
@@ -493,7 +493,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       }),
     workspace_guidance: () => !hasSeparateRuntimeCwd && workspaceGuidance,
     tool_workflow: () => [
-      renderAurotroneToolWorkflowHints && [
+      renderMaxToolWorkflowHints && [
         !visibleTools.has("exec") &&
           waitHints.length > 0 &&
           `Waiting on a command: end the turn if its exit wakes you, else use ${waitHints.join(" or ")}.`,
@@ -508,7 +508,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       acpHarnessSpawnAllowed && [
         'Work "in Claude Code/Cursor/Gemini/OpenCode" means ACP: `sessions_spawn(runtime:"acp")`, with `agentId` unless `acp.defaultAgent` is set. Without a thread-capable channel, use one-shot `mode:"run"` and claim no binding. Never use a local subagent or PTY for it.',
       ],
-      renderAurotroneToolWorkflowHints &&
+      renderMaxToolWorkflowHints &&
         sessionLookupTools.length > 0 &&
         `Before saying you cannot access another chat, group, or session, check ${sessionLookupTools.map((name) => `\`${name}\``).join("/")}.`,
       hasProcess && buildProcessInputLine(resolveToolName("process")),
@@ -519,9 +519,9 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
       includeToolGuidance &&
       (providerSectionOverrides.tool_call_style || buildToolCallStyleSection()),
     care: () => careSection,
-    aurotrone_control: () =>
-      buildAurotroneControlSection({
-        hasAurotrone,
+    max_control: () =>
+      buildMaxControlSection({
+        hasMax,
         hasGateway,
         hasExec,
         hasInteractiveChannel: Boolean(runtimeChannel),
@@ -636,7 +636,7 @@ function prepareAgentSystemPrompt(params: AgentSystemPromptParams, separateTurn 
         (!sourceMessageToolOnly || messageToolAvailable) && [
           "## Control UI Embed",
           "`[embed ...]` renders an inline bubble in the Control UI and webchat only; use regular links elsewhere. Quote attributes. It takes hosted Canvas refs/URLs or YouTube URLs only, never local, file://, or arbitrary URLs.",
-          '- Hosted doc (stage in profile-scoped root, prefer `ref`): `[embed ref="cv_123" title="Status" height="320" /]` or `url="/__aurotrone__/canvas/documents/cv_123/index.html"`.',
+          '- Hosted doc (stage in profile-scoped root, prefer `ref`): `[embed ref="cv_123" title="Status" height="320" /]` or `url="/__max__/canvas/documents/cv_123/index.html"`.',
           '- YouTube: `[embed url="https://www.youtube.com/watch?v=VIDEO_ID" title="Video" /]` (no widget needed).',
         ],
         "## Control UI Side Chat",

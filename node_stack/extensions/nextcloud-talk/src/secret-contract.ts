@@ -1,7 +1,7 @@
 import {
   collectSimpleChannelFieldAssignments,
   createChannelSecretContract,
-} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+} from "max/plugin-sdk/channel-secret-basic-runtime";
 import { hasConfiguredNextcloudAccount } from "../configured-state.js";
 
 export const channelSecrets = createChannelSecretContract({

@@ -17,16 +17,16 @@ import {
 import { readRetainedAgentDeletionsFromDatabase } from "./agent-deletion-journal.read.js";
 import type { AgentDeletionJournalInput } from "./agent-deletion-journal.types.js";
 import {
-  assertNoAurotroneAgentDatabaseLeases as assertDrained,
-  claimAurotroneAgentDatabaseLease as claimLease,
-  releaseAurotroneAgentDatabaseLease as releaseLease,
-} from "./aurotrone-agent-db-lease.js";
-import { registerAurotroneAgentDatabase as registerDatabase } from "./aurotrone-agent-db-registry.js";
+  assertNoMaxAgentDatabaseLeases as assertDrained,
+  claimMaxAgentDatabaseLease as claimLease,
+  releaseMaxAgentDatabaseLease as releaseLease,
+} from "./max-agent-db-lease.js";
+import { registerMaxAgentDatabase as registerDatabase } from "./max-agent-db-registry.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction as writeState,
-} from "./aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction as writeState,
+} from "./max-state-db.js";
+import { resolveMaxStateSqlitePath as stateSqlitePath } from "./max-state-db.paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -37,7 +37,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 function fixture(agentId = "survivor", input: Partial<AgentDeletionJournalInput> = {}) {
   const stateDir = tempDirs.make("agent-deletion-fence-");
-  const env = { AUROTRONE_STATE_DIR: stateDir };
+  const env = { MAX_STATE_DIR: stateDir };
   const entry = {
     agentId: "deleted",
     operationId: "deletion",
@@ -54,7 +54,7 @@ function fixture(agentId = "survivor", input: Partial<AgentDeletionJournalInput>
     claim: { agentId, path: path.join(stateDir, `${agentId}.sqlite`), env },
     begin: (overrides: Partial<AgentDeletionJournalInput> = {}) =>
       beginJournal({ ...entry, ...overrides }, { env }),
-    open: () => openAurotroneStateDatabase({ env }),
+    open: () => openMaxStateDatabase({ env }),
     write,
     restart: () => write((database) => beginInDatabase(database, entry)),
   };

@@ -65,7 +65,7 @@ change the speech model. Verbose logs count it as an ignored override.
 
 ## Slash commands
 
-Single command `/tts`. On Discord, Aurotrone also registers `/voice` because
+Single command `/tts`. On Discord, Max also registers `/voice` because
 `/tts` is a built-in Discord command — text `/tts ...` still works.
 
 ```text
@@ -99,7 +99,7 @@ Behavior notes:
 ## Per-user preferences
 
 Slash commands write local overrides to the TTS preferences path. The default is
-`~/.aurotrone/settings/tts.json`; override it with `AUROTRONE_TTS_PREFS`. Doctor
+`~/.max/settings/tts.json`; override it with `MAX_TTS_PREFS`. Doctor
 moves the retired global `tts.prefsPath` value into shared machine state.
 Preference updates finish durable persistence before reporting success, while the
 Gateway remains responsive during disk flushes. Concurrent updates retain their

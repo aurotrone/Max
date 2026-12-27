@@ -4,15 +4,15 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { observeNativeSqliteIntegrityChecks } from "./session-accessor.sqlite-native-integrity.test-support.js";
 import * as fixtures from "./session-transcript-reconcile.fixtures.test-support.js";
@@ -27,7 +27,7 @@ afterEach(() => vi.restoreAllMocks());
 
 it("does not capture the worker environment when no transcript rebuild is running", async () => {
   const readUnrelatedEnvValue = vi.fn(() => "unused");
-  const env = Object.defineProperty({}, "AUROTRONE_TEST_UNRELATED_VALUE", {
+  const env = Object.defineProperty({}, "MAX_TEST_UNRELATED_VALUE", {
     enumerable: true,
     get: readUnrelatedEnvValue,
   });
@@ -41,9 +41,9 @@ async function seed(root: string) {
   const { options, scope } = fixtures.reconcileScope(root, "cold");
   await fixtures.seedTranscript(scope, "seed", "cold admission fixture");
   await waitForSessionTranscriptIndexReconcile(options);
-  const database = openAurotroneAgentDatabase(options);
+  const database = openMaxAgentDatabase(options);
   fixtures.markRebuild(database.db);
-  await closeAurotroneAgentDatabaseByPathAsync(database.path);
+  await closeMaxAgentDatabaseByPathAsync(database.path);
   return {
     options: { ...options, path: database.path },
     scope: { ...scope, storePath: database.path },
@@ -51,15 +51,15 @@ async function seed(root: string) {
 }
 
 const fixture = (
-  run: (f: Awaited<ReturnType<typeof seed>>, state: AurotroneTestState) => Promise<void>,
+  run: (f: Awaited<ReturnType<typeof seed>>, state: MaxTestState) => Promise<void>,
 ) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(await seed(state.stateDir), state);
   });
 
 function expectRebuilt(options: Awaited<ReturnType<typeof seed>>["options"]) {
-  expect(withAurotroneAgentDatabaseReadOnly(({ db }) => fixtures.rebuildState(db), options)).toEqual(
+  expect(withMaxAgentDatabaseReadOnly(({ db }) => fixtures.rebuildState(db), options)).toEqual(
     { found: true, value: { needs_rebuild: 0 } },
   );
 }
@@ -97,7 +97,7 @@ it.each(["direct", "deferred"] as const)(
       if (mode === "deferred") {
         startSessionTranscriptIndexReconcile(options);
       }
-      options.env.AUROTRONE_STATE_DIR = nextRoot;
+      options.env.MAX_STATE_DIR = nextRoot;
       if (task) {
         await expect(task).resolves.toEqual({ reconciledSessions: 1 });
       } else {

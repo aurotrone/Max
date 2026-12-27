@@ -1,5 +1,5 @@
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayInteractiveSurfaceAuth,
   resolveGatewayProbeSurfaceAuth,
@@ -58,7 +58,7 @@ export async function ensureExplicitGatewayAuth(params: {
   }
   const sourceHint =
     params.urlOverrideSource === "env"
-      ? "Set AUROTRONE_GATEWAY_TOKEN or AUROTRONE_GATEWAY_PASSWORD alongside AUROTRONE_GATEWAY_URL; config credentials are intentionally not reused."
+      ? "Set MAX_GATEWAY_TOKEN or MAX_GATEWAY_PASSWORD alongside MAX_GATEWAY_URL; config credentials are intentionally not reused."
       : "For the default local or SSH-tunneled Gateway, remove --url to use the configured target.";
   throw new GatewayExplicitAuthRequiredError(
     [
@@ -92,12 +92,12 @@ export function resolveGatewayUrlOverride(params: {
   if (params.ignoreEnvUrlOverride || params.localPortOverride !== undefined) {
     return {};
   }
-  const envUrl = trimToUndefined((params.env ?? process.env).AUROTRONE_GATEWAY_URL);
+  const envUrl = trimToUndefined((params.env ?? process.env).MAX_GATEWAY_URL);
   return envUrl ? { url: envUrl, source: "env" } : {};
 }
 
 export async function resolveGatewayClientBootstrap(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   gatewayUrl?: string;
   explicitAuth?: ExplicitGatewayAuth;
   env?: NodeJS.ProcessEnv;
@@ -114,7 +114,7 @@ export async function resolveGatewayClientBootstrap(params: {
   allowStoredOriginAuth?: (scope: string) => boolean | Promise<boolean>;
   overrideAuthErrorHint?: string;
   buildConnectionDetails?: (options: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     url?: string;
     configPath?: string;
     urlSource?: "cli" | "env";
@@ -161,7 +161,7 @@ export async function resolveGatewayClientBootstrap(params: {
   const detectedUrlOverrideSource =
     connection.urlSource === "cli --url"
       ? "cli"
-      : connection.urlSource === "env AUROTRONE_GATEWAY_URL"
+      : connection.urlSource === "env MAX_GATEWAY_URL"
         ? "env"
         : undefined;
   const urlOverrideSource = urlOverride.source ?? detectedUrlOverrideSource;

@@ -1,6 +1,6 @@
 import { glob } from "node:fs/promises";
-import { root } from "aurotrone/plugin-sdk/file-access-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { root } from "max/plugin-sdk/file-access-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { safeParseQaJson } from "./json.js";
 import { projectQaToolActivity, readQaCodeModeSource } from "./tool-activity.js";
 

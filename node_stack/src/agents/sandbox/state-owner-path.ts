@@ -14,7 +14,7 @@ export class SandboxStateOwnerRequiredError extends Error {
       "Sandbox workspace preparation cannot run alongside a foreign live owner of the selected " +
         "state root, or when that ownership cannot be verified. Run this SDK call inside the " +
         "owning Gateway plugin/runtime, or stop the Gateway through its service owner and wait " +
-        "for any embedded run to finish, then retry offline. Inspect aurotrone gateway status; " +
+        "for any embedded run to finish, then retry offline. Inspect max gateway status; " +
         "this call does not acquire ownership or route remotely.",
       { cause },
     );

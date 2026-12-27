@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { normalizeLegacyCredentialFields } from "../../agents/auth-profiles/legacy-flat-credential.js";
 import {
@@ -9,9 +9,9 @@ import {
   recordLegacyMigrationReceipt,
 } from "../../infra/state-migrations.receipts.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { digestAuthProfileMigrationValue as digest } from "../doctor-auth-migration-receipts.js";
 
 const SOURCE_KEY = "auth-profile-sqlite-alias-map:v1";
@@ -147,7 +147,7 @@ export function recordAuthAliasMigration(params: {
   if (mappings.length === 0 && (!previousReceipt || !params.normalizeCredentialFields)) {
     return previousReceipt?.sourceSha256 ?? undefined;
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db, path }) => {
       const prior = readLegacyMigrationReceiptFromDatabase(db, SOURCE_KEY);
       const previous = prior ? receiptSchema.parse(JSON.parse(prior.reportJson)).mappings : [];
@@ -212,12 +212,12 @@ export function recordAuthAliasMigration(params: {
 export function runWithAuthAliasMigrationReceipt<T>(
   expectedSha256: string | undefined,
   env: NodeJS.ProcessEnv,
-  operation: (database?: AurotroneStateDatabase) => T,
+  operation: (database?: MaxStateDatabase) => T,
 ): T {
   if (expectedSha256 === undefined) {
     return operation();
   }
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => {
       if (
         readLegacyMigrationReceiptFromDatabase(database.db, SOURCE_KEY)?.sourceSha256 !==

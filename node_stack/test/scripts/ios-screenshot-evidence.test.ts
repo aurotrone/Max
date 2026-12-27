@@ -25,10 +25,10 @@ const SCREENSHOTS = [
   "04-settings-connected",
 ];
 const TEST_IDENTIFIERS = [
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseControlScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseChatScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseAgentScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseSettingsScreenshot",
 ];
 type Family = "iphone" | "ipad-13" | "watch";
 const DEVICES = {
@@ -82,7 +82,7 @@ function writeCombinedSource(root: string, selectedFamily: Family = "iphone", re
         testNodes: [
           {
             nodeType: "UI test bundle",
-            name: "AurotroneUITests",
+            name: "MaxUITests",
             children: TEST_IDENTIFIERS.toReversed().map((identifier) => ({
               nodeType: "Test Case",
               nodeIdentifier: `${identifier.split("/").slice(1).join("/")}()`,
@@ -343,7 +343,7 @@ describe("iOS screenshot evidence", () => {
     const root = tempDirs.make("ios-screenshot-retry-");
     const source = writeCombinedSource(root, "iphone", true);
 
-    expect(() => collect(source)).toThrow("expected exactly one Aurotrone capture attempt");
+    expect(() => collect(source)).toThrow("expected exactly one Max capture attempt");
   });
 
   it("requires the successful capture to have a passing xcresult", () => {
@@ -515,7 +515,7 @@ describe("iOS screenshot evidence", () => {
         } else if (kind === "duplicate") {
           tests[1] = tests[0];
         } else if (kind === "unexpected") {
-          tests[0].testIdentifier = "AurotroneUITests/AurotroneSnapshotUITests/testOther";
+          tests[0].testIdentifier = "MaxUITests/MaxSnapshotUITests/testOther";
         } else {
           tests[0].testResult = "Failed";
         }

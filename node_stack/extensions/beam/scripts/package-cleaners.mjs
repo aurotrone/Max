@@ -76,7 +76,7 @@ async function readArchive(cache, entry, offline) {
   }
   const url = new URL(
     `v${pin.version}/${entry.archive}`,
-    "https://github.com/aurotrone/beam/releases/download/",
+    "https://github.com/max/beam/releases/download/",
   );
   const response = await fetch(url, { signal: AbortSignal.timeout(45_000) });
   if (!response.ok || !response.body) {

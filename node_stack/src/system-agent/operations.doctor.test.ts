@@ -79,7 +79,7 @@ it("bounds Doctor output and preserves split UTF-8", async () => {
   await expect(execute({ kind: "doctor" }, runtime)).resolves.toEqual({ applied: false });
   expect(lines[0]).toBe("🦞");
   expect(Buffer.byteLength(lines.join("\n"))).toBeLessThan(1024 * 1024 + 512);
-  expect(lines.at(-1)).toMatch(/Doctor output was truncated.*`aurotrone doctor --lint`/);
+  expect(lines.at(-1)).toMatch(/Doctor output was truncated.*`max doctor --lint`/);
 });
 
 it("delivers the last diagnostic before reporting uncertain cleanup", async () => {

@@ -1,9 +1,9 @@
-import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelDoctorAdapter } from "max/plugin-sdk/channel-contract";
 import {
   buildMutableAllowEntryDetector,
   collectStandardAllowlistLists,
   createDangerousNameMatchingMutableAllowlistWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
+} from "max/plugin-sdk/channel-policy";
 import {
   legacyConfigRules as MATTERMOST_LEGACY_CONFIG_RULES,
   normalizeCompatibilityConfig as normalizeMattermostCompatibilityConfig,

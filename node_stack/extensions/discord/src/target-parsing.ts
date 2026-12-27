@@ -6,14 +6,14 @@ import {
   type MessagingTarget,
   type MessagingTargetKind,
   type MessagingTargetParseOptions,
-} from "aurotrone/plugin-sdk/channel-targets";
-import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
-import { collectErrorGraphCandidates } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/channel-targets";
+import type { ChannelMessagingAdapter } from "max/plugin-sdk/core";
+import { collectErrorGraphCandidates } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { DiscordError } from "./internal/rest-errors.js";
 import { DiscordSendError } from "./send.types.js";
 

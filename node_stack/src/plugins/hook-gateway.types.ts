@@ -1,9 +1,9 @@
 import type { AgentTerminalSnapshot } from "../agents/agent-terminal-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export type PluginHookGatewayContext = {
   port?: number;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir?: string;
   getCron?: () => PluginHookGatewayCronService | undefined;
   abortSignal?: AbortSignal;

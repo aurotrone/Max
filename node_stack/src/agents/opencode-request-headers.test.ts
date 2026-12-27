@@ -3,9 +3,9 @@ import {
   createApiRegistry,
   createNodeLlmRuntime,
   runWithAiTransportHost,
-} from "@aurotrone/ai";
-import { registerBuiltInApiProviders } from "@aurotrone/ai/providers";
-import { createBoundaryAwareStreamFnForModel } from "@aurotrone/ai/transports";
+} from "@max/ai";
+import { registerBuiltInApiProviders } from "@max/ai/providers";
+import { createBoundaryAwareStreamFnForModel } from "@max/ai/transports";
 import { afterEach, expect, it, vi } from "vitest";
 import { createAnthropicResponse } from "../../packages/ai/src/provider-transport-parity.test-support.js";
 import { createSseResponse } from "../../packages/ai/src/transports/anthropic-transport-stream.test-support.js";
@@ -143,9 +143,9 @@ it.each(routes)(
         "keep-caller",
       ]);
       if (native) {
-        expect(header("user-agent")).toMatch(/^aurotrone\/[^\s,]+$/);
+        expect(header("user-agent")).toMatch(/^max\/[^\s,]+$/);
       } else {
-        expect(header("user-agent")).not.toMatch(/(?:^|[ ,])aurotrone\//);
+        expect(header("user-agent")).not.toMatch(/(?:^|[ ,])max\//);
         expect(header("user-agent")).toContain("fixture-caller/1");
       }
       expect(header("x-opencode-session")).toBe(

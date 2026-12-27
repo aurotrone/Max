@@ -1,9 +1,9 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { ErrorCodes, errorShape } from "aurotrone/plugin-sdk/gateway-runtime";
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/memory-host-core";
-import type { MemoryCallerContext } from "aurotrone/plugin-sdk/memory-host-search";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
-import type { AurotroneConfig, AurotronePluginApi } from "../api.js";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { ErrorCodes, errorShape } from "max/plugin-sdk/gateway-runtime";
+import { resolveDefaultAgentId } from "max/plugin-sdk/memory-host-core";
+import type { MemoryCallerContext } from "max/plugin-sdk/memory-host-search";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
+import type { MaxConfig, MaxPluginApi } from "../api.js";
 import { applyMemoryWikiMutation, normalizeMemoryWikiMutationInput } from "./apply.js";
 import { compileMemoryWikiVault } from "./compile.js";
 import {
@@ -35,7 +35,7 @@ const WRITE_SCOPE = "operator.write" as const;
 const ADMIN_SCOPE = "operator.admin" as const;
 const LOCAL_FILE_INGEST_SCOPE = ADMIN_SCOPE;
 type GatewayMethodContext = Parameters<
-  Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]
+  Parameters<MaxPluginApi["registerGatewayMethod"]>[1]
 >[0];
 type GatewayRespond = GatewayMethodContext["respond"];
 
@@ -97,11 +97,11 @@ function respondError(respond: GatewayRespond, error: unknown) {
 }
 
 export function registerMemoryWikiGatewayMethods(params: {
-  api: AurotronePluginApi;
-  getAppConfig: () => AurotroneConfig | undefined;
-  resolveConfig: (agentId?: string, appConfig?: AurotroneConfig) => ResolvedMemoryWikiConfig;
+  api: MaxPluginApi;
+  getAppConfig: () => MaxConfig | undefined;
+  resolveConfig: (agentId?: string, appConfig?: MaxConfig) => ResolvedMemoryWikiConfig;
   resolveSourceSyncSignal?: () => AbortSignal | undefined;
-  refreshSources: (config: ResolvedMemoryWikiConfig, appConfig?: AurotroneConfig) => void;
+  refreshSources: (config: ResolvedMemoryWikiConfig, appConfig?: MaxConfig) => void;
 }) {
   const { api } = params;
   const registerResultMethod = (

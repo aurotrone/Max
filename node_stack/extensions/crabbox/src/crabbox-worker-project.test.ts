@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import { resolveTestNodeExecPath, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { WorkerProvider } from "max/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import { resolveTestNodeExecPath, withinTest } from "max/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import {
@@ -352,7 +352,7 @@ describe("Crabbox project snapshot provisioning", () => {
   it.skipIf(process.platform === "win32").each(["none", "runtime", "scrub"] as const)(
     "prepares and scrubs in one settled command before capture (failure=%s)",
     async (failure) => {
-      const home = fs.realpathSync(tempDirs.make("aurotrone-crabbox-capture-command-"));
+      const home = fs.realpathSync(tempDirs.make("max-crabbox-capture-command-"));
       const f = projectFixture((call) => {
         if (call.argv[2] === "create") {
           filesAtCapture = privateFiles.map((file) => fs.existsSync(file));
@@ -405,14 +405,14 @@ describe("Crabbox project snapshot provisioning", () => {
       });
       const packageRoot = path.join(
         home,
-        ".aurotrone-worker/node-runtimes",
+        ".max-worker/node-runtimes",
         nodeBootstrap.sha256,
-        "node_modules/aurotrone",
+        "node_modules/max",
       );
       const retainedArchive = path.join(packageRoot, workerBundle.packageRelativePath);
       const privateFiles = [
-        ".aurotrone/cloud-workers/previous-worker/setup-code",
-        ".aurotrone-worker/workspaces/previous-session/private.txt",
+        ".max/cloud-workers/previous-worker/setup-code",
+        ".max-worker/workspaces/previous-session/private.txt",
         ".crabbox/env/forwarded.env",
         ".crabbox/scripts/prepare.sh",
       ].map((relative) => path.join(home, relative));
@@ -422,15 +422,15 @@ describe("Crabbox project snapshot provisioning", () => {
       writeFile(retainedArchive, archive);
       writeFile(
         path.join(packageRoot, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: failure === "runtime" ? "0.0.0" : "2026.8.1" }),
+        JSON.stringify({ name: "max", version: failure === "runtime" ? "0.0.0" : "2026.8.1" }),
       );
       writeFile(
-        path.join(packageRoot, "aurotrone.mjs"),
+        path.join(packageRoot, "max.mjs"),
         `import fs from "node:fs";
 import path from "node:path";
 if (process.env.CRABBOX_WORKER_BOOTSTRAP_TOKEN || !fs.existsSync(${JSON.stringify(privateFiles[0])})) process.exit(9);
 fs.writeFileSync(path.join(process.env.HOME, "runtime-verified"), "verified");
-console.log("Aurotrone 2026.8.1");
+console.log("Max 2026.8.1");
 `,
       );
       const bin = path.join(home, "bin");
@@ -823,7 +823,7 @@ exec "$CRABBOX_TEST_NODE" "$@"
     const { provider, calls } = createWarmProvider((call) => {
       if (
         call.argv[1] === "run" &&
-        String(call.options.input).includes("aurotrone-worker-browser")
+        String(call.options.input).includes("max-worker-browser")
       ) {
         events.push("desktop");
       }

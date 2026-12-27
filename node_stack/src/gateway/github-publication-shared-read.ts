@@ -6,12 +6,12 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import type { SharedGitHubPublicationReadInput } from "../state/github-publication-read.types.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
-import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
+import { registerMaxStateDatabaseLifecycleListener } from "../state/max-state-db-cache.js";
 import {
-  executeExistingAurotroneStateRead,
+  executeExistingMaxStateRead,
   withArtifactPreservingStateReads,
-} from "../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+} from "../state/max-state-db-readonly.js";
+import { captureMaxStateReadWorkerContext } from "../state/max-state-worker-context.js";
 import { repositoryWorkspacePublication } from "../state/session-repository-workspaces.receipts.js";
 import { prepareGitHubPublicationSession } from "./github-publication-availability.js";
 import { GitHubPublicationSessionChangedError } from "./github-publication-failure.js";
@@ -24,12 +24,12 @@ type SharedObservation = {
 };
 const pendingObservations = new Map<
   string,
-  ReturnType<typeof executeExistingAurotroneStateRead<SharedObservation>>
+  ReturnType<typeof executeExistingMaxStateRead<SharedObservation>>
 >();
 githubPublicationReceipts.subscribeFacts(() => pendingObservations.clear());
 worktreeRegistryPublication.subscribeFacts(() => pendingObservations.clear());
 repositoryWorkspacePublication.subscribeFacts(() => pendingObservations.clear());
-registerAurotroneStateDatabaseLifecycleListener(() => pendingObservations.clear());
+registerMaxStateDatabaseLifecycleListener(() => pendingObservations.clear());
 sessionChanges.subscribeFacts(() => pendingObservations.clear());
 
 function workspaceSelection(
@@ -64,7 +64,7 @@ export async function readSharedGitHubPublication(
   const capturedSelector = { ...selector };
   let workspaceIndependent = false;
   const memory = captureSessionEntryMetadataRead(session, () => {});
-  const context = captureAurotroneStateReadWorkerContext();
+  const context = captureMaxStateReadWorkerContext();
   const observe = async (entry: SessionEntry, storePath?: string) => {
     const input = { session, selector: capturedSelector, entry: workspaceSelection(entry) };
     const key =
@@ -88,7 +88,7 @@ export async function readSharedGitHubPublication(
           sessionId: child.entry.sessionId,
           lifecycleRevision: child.entry.lifecycleRevision ?? null,
         }));
-        return executeExistingAurotroneStateRead(
+        return executeExistingMaxStateRead(
           { path: context.admission.databasePath, env: context.environment },
           { type: "githubPublications.sharedObservation", input: { ...input, originSources } },
           { live: true, context },

@@ -188,7 +188,7 @@ it("refuses promotion when the record predates the observed npm latest", () => {
   git("commit", "-qm", "freeze notes");
   const manifestPath = join(root, "manifest.json");
   const core = {
-    name: "aurotrone",
+    name: "max",
     required: true,
     version: "2099.1.3",
     outcome: "observed",
@@ -275,7 +275,7 @@ it("uses exact Q-only grants through publisher, core-npm and release-note CLIs",
     gh,
     `#!${process.execPath}
 const fs = require('node:fs');
-const expected = ['api', 'repos/aurotrone/aurotrone/contents/scripts/lib/release-validation-waivers.json?ref=${q}'];
+const expected = ['api', 'repos/max/Max/contents/scripts/lib/release-validation-waivers.json?ref=${q}'];
 if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(expected)) process.exit(2);
 process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
 `,
@@ -290,7 +290,7 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
   };
   const writePolicy = (waivers: (typeof grant)[], corrupt = false) => {
     const bytes = Buffer.from(
-      JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers }),
+      JSON.stringify({ schema: "max.release-validation-waivers/v1", waivers }),
     );
     writeFileSync(
       responsePath,
@@ -357,7 +357,7 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
       "--tag",
       "v2099.1.1",
       "--repository",
-      "aurotrone/aurotrone",
+      "max/Max",
       "--validation-manifest",
       manifestPath,
     ],
@@ -371,10 +371,10 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
         PATH: root + delimiter + process.env.PATH,
         GH_TOKEN: "",
         GITHUB_TOKEN: "",
-        AUROTRONE_GH_BIN: undefined,
+        MAX_GH_BIN: undefined,
         RELEASE_TAG: "v2099.1.1",
         RELEASE_NPM_DIST_TAG: "latest",
-        AUROTRONE_RELEASE_WAIVERS_PATH: undefined,
+        MAX_RELEASE_WAIVERS_PATH: undefined,
       },
     });
   for (const args of commands) {

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { resolveAcpxPluginConfig } from "./config.js";
@@ -15,17 +15,17 @@ export function useAuthBridgeFixture(mockCodexPackageBin: (codexBin: string) => 
   let workspace: TempWorkspace;
   const previousEnv = {
     CODEX_HOME: process.env.CODEX_HOME,
-    AUROTRONE_AGENT_DIR: process.env.AUROTRONE_AGENT_DIR,
+    MAX_AGENT_DIR: process.env.MAX_AGENT_DIR,
   };
   beforeEach(async () => {
     workspace = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-acpx-codex-auth-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-acpx-codex-auth-",
     });
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    for (const name of ["CODEX_HOME", "AUROTRONE_AGENT_DIR"] as const) {
+    for (const name of ["CODEX_HOME", "MAX_AGENT_DIR"] as const) {
       const value = previousEnv[name];
       if (value === undefined) {
         delete process.env[name];

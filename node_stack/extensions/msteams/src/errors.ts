@@ -1,9 +1,9 @@
-import { asFiniteNumberInRange, asSafeIntegerInRange } from "aurotrone/plugin-sdk/number-runtime";
+import { asFiniteNumberInRange, asSafeIntegerInRange } from "max/plugin-sdk/number-runtime";
 import {
   isTransientNetworkError,
   parseRetryAfterHeaderSeconds,
-} from "aurotrone/plugin-sdk/retry-runtime";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/retry-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 export function formatUnknownError(err: unknown): string {
   if (err instanceof Error) {

@@ -1,7 +1,7 @@
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearActivePluginRegistry,

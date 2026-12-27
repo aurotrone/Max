@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import { formatErrorMessage } from "../infra/errors.js";
 import { toSafeImportPath } from "../shared/import-specifier.js";
 import { VERSION } from "../version.js";
@@ -19,7 +19,7 @@ import { withProfile } from "./plugin-load-profile.js";
 import { getCachedPluginModuleLoader } from "./plugin-module-loader-cache.js";
 import { nativeAdmissionStateFor } from "./plugin-native-admission-state.js";
 import type { BundledPluginRuntimeIdentity } from "./plugin-runtime-artifact-fingerprint.js";
-import { installAurotronePluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
+import { installMaxPluginSdkNativeResolver } from "./plugin-sdk-native-resolver.js";
 import { resolveBundledPluginStateOperationCaptureAsync } from "./plugin-state-operation-module-loader.js";
 import {
   getPluginRegistryInspectionResources,
@@ -45,7 +45,7 @@ import {
   preparePluginLoaderAliases,
   resolvePluginRuntimeModulePathWithDiagnostics,
 } from "./sdk-alias.js";
-import type { AurotronePluginDefinition } from "./types.js";
+import type { MaxPluginDefinition } from "./types.js";
 
 const LAZY_RUNTIME_PROPERTIES = {
   version: true,
@@ -78,8 +78,8 @@ const LAZY_RUNTIME_PROPERTIES = {
 } satisfies Record<keyof PluginRuntime, true>;
 
 export function runPluginRegisterSyncInRegistry(
-  register: NonNullable<AurotronePluginDefinition["register"]>,
-  api: Parameters<NonNullable<AurotronePluginDefinition["register"]>>[0],
+  register: NonNullable<MaxPluginDefinition["register"]>,
+  api: Parameters<NonNullable<MaxPluginDefinition["register"]>>[0],
   registry: PluginRegistry,
   pluginId: string,
 ): void {
@@ -189,7 +189,7 @@ export function createPluginModuleLoader(options: {
   };
   const createLoaderForModule = (modulePath: string) => {
     if (captured.installNativeSdkResolver !== false && captured.tryNative !== false) {
-      installAurotronePluginSdkNativeResolver({
+      installMaxPluginSdkNativeResolver({
         argv1: process.argv[1],
         moduleUrl: import.meta.url,
         pluginModulePath: modulePath,

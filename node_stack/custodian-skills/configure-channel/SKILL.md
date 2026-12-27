@@ -10,15 +10,15 @@ Never print or persist secret values; channel tokens enter config only as Secret
 ## Gather
 
 ```
-aurotrone channels list --all
-aurotrone channels status
-aurotrone config get channels --json        # "Config path not found" is normal before first setup
+max channels list --all
+max channels status
+max config get channels --json        # "Config path not found" is normal before first setup
 ```
 
 Confirm the exact config path before writing — key names differ per channel (`channels.telegram.botToken`, `channels.discord.token`, ...):
 
 ```
-aurotrone config schema --json | jq '.properties.channels.properties.telegram'
+max config schema --json | jq '.properties.channels.properties.telegram'
 ```
 
 ## Mutate
@@ -28,43 +28,43 @@ Confirm the intended account and access changes with the operator before writing
 Preferred shell path — token staged as an env var on the gateway process or in a `0600` file, wired as a SecretRef (Telegram example):
 
 ```
-aurotrone config set channels.telegram.botToken --ref-provider default --ref-source env --ref-id TELEGRAM_BOT_TOKEN
+max config set channels.telegram.botToken --ref-provider default --ref-source env --ref-id TELEGRAM_BOT_TOKEN
 ```
 
-With the bot connected and DM policy `pairing`, ask the operator to DM it. Read `Your Telegram user id` in the pairing reply, or run `aurotrone logs --follow` and read `senderUserId` in that sender's `telegram pairing request` entry. Stop following once captured; keep unrelated logs private. If the current policy prevents this flow, use an already verified ID or report the discovery blocker; do not broaden access.
+With the bot connected and DM policy `pairing`, ask the operator to DM it. Read `Your Telegram user id` in the pairing reply, or run `max logs --follow` and read `senderUserId` in that sender's `telegram pairing request` entry. Stop following once captured; keep unrelated logs private. If the current policy prevents this flow, use an already verified ID or report the discovery blocker; do not broaden access.
 
 Use the numeric **Telegram user ID**, not a phone number, username, chat/group ID, or bot ID. In this single-user example, `123456789` is a placeholder: replace it with the verified, approved user ID and retain any other approved entries.
 
 ```
-aurotrone config set channels.telegram.allowFrom '["123456789"]' --strict-json
+max config set channels.telegram.allowFrom '["123456789"]' --strict-json
 ```
 
 Multi-field changes in one validated write:
 
 ```
-aurotrone config patch --stdin <<'JSON'
+max config patch --stdin <<'JSON'
 { channels: { telegram: { enabled: true, groupPolicy: "allowlist" } } }
 JSON
 ```
 
-In-session alternative: call the `connect_channel` tool action with the channel id — the operator enters the token in a masked prompt, never in chat. Avoid `aurotrone channels add --token <value>`: it puts the secret in argv and process listings.
+In-session alternative: call the `connect_channel` tool action with the channel id — the operator enters the token in a masked prompt, never in chat. Avoid `max channels add --token <value>`: it puts the secret in argv and process listings.
 
 ## Repair
 
 ```
-aurotrone doctor --lint
-aurotrone channels status --probe
+max doctor --lint
+max channels status --probe
 ```
 
-`doctor --lint` can exit `1` for findings: read the report and continue the remaining checks. Ordinary `doctor` and `doctor --non-interactive` can write config/state; do not use them for diagnosis before approval. Apply `aurotrone doctor --fix --non-interactive` only after explicit approval, then re-check status.
+`doctor --lint` can exit `1` for findings: read the report and continue the remaining checks. Ordinary `doctor` and `doctor --non-interactive` can write config/state; do not use them for diagnosis before approval. Apply `max doctor --fix --non-interactive` only after explicit approval, then re-check status.
 
 ## Prove
 
 Send one real, clearly labeled test message and confirm delivery from the command result (use `--dry-run` first to inspect the payload):
 
 ```
-aurotrone message send --channel telegram --target <chatId> --message "Aurotrone channel test — please ignore" --dry-run
-aurotrone message send --channel telegram --target <chatId> --message "Aurotrone channel test — please ignore"
+max message send --channel telegram --target <chatId> --message "Max channel test — please ignore" --dry-run
+max message send --channel telegram --target <chatId> --message "Max channel test — please ignore"
 ```
 
 If sending fails, report the exact account, permission, destination, or network blocker without exposing credentials.
@@ -73,4 +73,4 @@ If sending fails, report the exact account, permission, destination, or network 
 
 State the channel and account changed, the exact config paths written (never values), the test destination, and the observed delivery result. List any remaining operator action.
 
-Further reference: https://docs.aurotrone.ai/channels/telegram (and the matching page for other channels)
+Further reference: https://docs.max.ai/channels/telegram (and the matching page for other channels)

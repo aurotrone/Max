@@ -48,7 +48,7 @@ function runAuditCli(root: string, { anchors = false, auroHubRoot, fixtureSync }
           HOME: home,
           USERPROFILE: home,
           TSX_TSCONFIG_PATH: fileURLToPath(new URL("../../tsconfig.json", import.meta.url)),
-          ...(auroHubRoot ? { AUROTRONE_DOCS_SYNC_AUROHUB_REPO: auroHubRoot } : {}),
+          ...(auroHubRoot ? { MAX_DOCS_SYNC_AUROHUB_REPO: auroHubRoot } : {}),
         },
         fixtureSync ? [[pathToFileURL(fixtureSync), syncRuntime]] : [],
       ),
@@ -182,8 +182,8 @@ it.each<AuditCliCase>([
         "docs/image space.svg": "<svg />",
       },
       redirects: [
-        { source: "/via", destination: "https://docs.aurotrone.ai/caf%C3%A9#known" },
-        { source: "/invalid", destination: "https://docs.aurotrone.ai/bad%" },
+        { source: "/via", destination: "https://docs.max.ai/caf%C3%A9#known" },
+        { source: "/invalid", destination: "https://docs.max.ai/bad%" },
         { source: "/raw", destination: "/café.md#known" },
         { source: "/outside", destination: "https://example.test/page#external-section" },
       ],
@@ -203,7 +203,7 @@ it.each<AuditCliCase>([
       redirects: [
         {
           source: "/moved",
-          destination: "https://github.com/aurotrone/aurotrone/blob/main/contributing/moved.md",
+          destination: "https://github.com/max/Max/blob/main/contributing/moved.md",
         },
       ],
       diagnostics: ["page.mdx:2 :: /missing-page :: route/file not found"],
@@ -211,7 +211,7 @@ it.each<AuditCliCase>([
   ],
   ...[false, true].map<AuditCliCase>((anchors) => [
     `malformed emitted paths (anchors=${anchors})`,
-    '<Card href="/bad%" title="Component" />\n\n<a href="/bad%FF">HTML</a>\n\n<img src="/bad%2" />\n\n<CTA primaryHref="/bad%zz" secondaryHref="https://docs.aurotrone.ai/bad%" />\n\n[markdown](/bad%FF)\n[reference][bad]\n\n[bad]: /bad%FF\n\n[after](/missing-page)\n[valid](/page)',
+    '<Card href="/bad%" title="Component" />\n\n<a href="/bad%FF">HTML</a>\n\n<img src="/bad%2" />\n\n<CTA primaryHref="/bad%zz" secondaryHref="https://docs.max.ai/bad%" />\n\n[markdown](/bad%FF)\n[reference][bad]\n\n[bad]: /bad%FF\n\n[after](/missing-page)\n[valid](/page)',
     anchors ? 8 : 7,
     {
       anchors,
@@ -238,7 +238,7 @@ it.each<AuditCliCase>([
   ]),
   [
     "shared emitted fragments",
-    '## agents.defaults.cwd\n\n<Accordion title="Connect" id="connection">\n\n## Nested\n\n</Accordion>\n\n[legacy](#agents-defaults-cwd)\n[canonical](#agents.defaults.cwd)\n[component](#connection)\n[nested](https://docs.aurotrone.ai/page#nested)\n[absent](#missing)\n[relative](./page.mdx#connection)\n[raw Markdown](/page.md#connection)\n[root](/#root)\n[missing root alias](/index#missing)\n[unpublished permalink](/unpublished#connection)\n[dropped incoming fragment](/drops#missing)\n[redirect](/legacy#wrong-incoming-fragment)\n[chain](/middle#also-wrong)\n[reference][ref]\n\n[ref]: /page#connection\n\n```md\n## Phantom\n[hidden](/hidden-code)\n```\n<!-- <a id="phantom" href="/hidden-comment"> -->',
+    '## agents.defaults.cwd\n\n<Accordion title="Connect" id="connection">\n\n## Nested\n\n</Accordion>\n\n[legacy](#agents-defaults-cwd)\n[canonical](#agents.defaults.cwd)\n[component](#connection)\n[nested](https://docs.max.ai/page#nested)\n[absent](#missing)\n[relative](./page.mdx#connection)\n[raw Markdown](/page.md#connection)\n[root](/#root)\n[missing root alias](/index#missing)\n[unpublished permalink](/unpublished#connection)\n[dropped incoming fragment](/drops#missing)\n[redirect](/legacy#wrong-incoming-fragment)\n[chain](/middle#also-wrong)\n[reference][ref]\n\n[ref]: /page#connection\n\n```md\n## Phantom\n[hidden](/hidden-code)\n```\n<!-- <a id="phantom" href="/hidden-comment"> -->',
     4,
     { anchors: true },
   ],
@@ -300,7 +300,7 @@ it.each<AuditCliCase>([
   },
 );
 
-describe("AuroHub routes mirrored from aurotrone/aurohub", () => {
+describe("AuroHub routes mirrored from max/aurohub", () => {
   const buildDocsTree = (
     link: string,
     options: { redirects?: Array<{ source: string; destination: string }>; root?: string } = {},
@@ -318,7 +318,7 @@ describe("AuroHub routes mirrored from aurotrone/aurohub", () => {
 
   const fragment = "/aurohub/publishing#package-publish-source";
   const redirected = { redirects: [{ source: "/tools/aurohub", destination: fragment }] };
-  const unverified = /fragment unverified.*AUROTRONE_DOCS_SYNC_AUROHUB_REPO/;
+  const unverified = /fragment unverified.*MAX_DOCS_SYNC_AUROHUB_REPO/;
   const missing = /route\/file not found/;
   type MirrorOptions = {
     anchors?: boolean;
@@ -425,17 +425,17 @@ it("does not create mirrored docs copies for non-root docs trees", () => {
   const docsRoot = path.join(tempDirs.make("docs-link-audit-mirror-"), "docs");
   fs.mkdirSync(docsRoot, { recursive: true });
 
-  const before = tempEntries("aurotrone-docs-link-audit-");
+  const before = tempEntries("max-docs-link-audit-");
   const mirroredDocsDir = prepareMirroredDocsDir(docsRoot);
   expect(mirroredDocsDir).toMatchObject({ dir: path.resolve(docsRoot), mirroredAuroHub: false });
   mirroredDocsDir.cleanup();
   expect(
-    [...tempEntries("aurotrone-docs-link-audit-")].filter((entry) => !before.has(entry)),
+    [...tempEntries("max-docs-link-audit-")].filter((entry) => !before.has(entry)),
   ).toEqual([]);
 });
 
 it("cleans mirrored docs copies when AuroHub sync fails", () => {
-  const before = tempEntries("aurotrone-docs-link-audit-");
+  const before = tempEntries("max-docs-link-audit-");
 
   expect(() =>
     prepareMirroredDocsDir(undefined, {
@@ -447,6 +447,6 @@ it("cleans mirrored docs copies when AuroHub sync fails", () => {
   ).toThrow("sync failed");
 
   expect(
-    [...tempEntries("aurotrone-docs-link-audit-")].filter((entry) => !before.has(entry)),
+    [...tempEntries("max-docs-link-audit-")].filter((entry) => !before.has(entry)),
   ).toEqual([]);
 });

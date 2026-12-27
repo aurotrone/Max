@@ -4,12 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it as baseIt, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runSetupWizard } from "../wizard/setup.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -22,7 +22,7 @@ import { makePrompter, makeRuntime } from "./setup/__tests__/test-utils.js";
 const it = baseIt.extend<{ home: string }>({
   home: ({ task: _task }, use) =>
     withDoctorConfigPreflightHome((home) =>
-      withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, () => use(home)),
+      withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, () => use(home)),
     ),
 });
 
@@ -35,21 +35,21 @@ const repairOptions = {
 } as const;
 
 async function damageState(databasePath: string, sql: string) {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   using database = new DatabaseSync(databasePath);
   database.exec(`PRAGMA foreign_keys=OFF; ${sql}`);
 }
 
 it("preserves plugin obligations after damage at state-schema", async ({ home }) => {
-  const workspace = path.join(home, ".aurotrone", "workspace");
-  await writeAurotroneConfig(home, {
+  const workspace = path.join(home, ".max", "workspace");
+  await writeMaxConfig(home, {
     gateway: { mode: "local" },
     agents: { ownership: "explicit", defaults: { workspace }, entries: { main: {} } },
     plugins: { entries: { "missing-preparation-fixture": { enabled: true } } },
   });
   await fs.mkdir(workspace, { recursive: true });
-  const databasePath = openAurotroneStateDatabase().path;
-  await closeAurotroneStateDatabaseAsync();
+  const databasePath = openMaxStateDatabase().path;
+  await closeMaxStateDatabaseAsync();
 
   let injected = false;
   await runDoctorConfigPreflight({
@@ -65,7 +65,7 @@ it("preserves plugin obligations after damage at state-schema", async ({ home })
       return await run();
     },
   });
-  const { db } = openAurotroneStateDatabase();
+  const { db } = openMaxStateDatabase();
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   expect(injected).toBe(true);
   using inspected = new DatabaseSync(databasePath, { readOnly: true });
@@ -80,12 +80,12 @@ it("preserves plugin obligations after damage at state-schema", async ({ home })
 
 it("points failed setup to a repair that works without a terminal", async ({ home }) => {
   const repairHint =
-    "Config invalid. Run `aurotrone doctor --fix` to apply supported repairs, then re-run setup.";
+    "Config invalid. Run `max doctor --fix` to apply supported repairs, then re-run setup.";
   const ttyMock = createCliTtyMock([process.stdin]);
   ttyMock.set(false);
   try {
     const workspace = path.join(home, "workspace");
-    const configPath = await writeAurotroneConfig(home, {
+    const configPath = await writeMaxConfig(home, {
       agents: {
         defaults: { skipBootstrap: true, systemAgent: { agentId: "main" } },
         entries: { main: { workspace } },
@@ -140,7 +140,7 @@ it("points failed setup to a repair that works without a terminal", async ({ hom
       configStatus: "unchanged",
     });
 
-    expect(baseline.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(baseline.error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     expect(nonInteractive.error).toHaveBeenCalledWith(repairHint);
   } finally {
     ttyMock.restore();

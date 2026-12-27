@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   addTimerTimeoutGraceMs,
   clampTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { terminateManagedChild } from "../../lib/managed-child-process.mts";
 import { resolveNpmRunner, type NpmRunnerParams } from "../../npm-runner.mts";
 import { resolvePnpmRunner } from "../../pnpm-runner.mts";
@@ -18,9 +18,9 @@ const HOST_COMMAND_MAX_BUFFER_BYTES = 50 * 1024 * 1024;
 const HOST_COMMAND_WRAPPER_EXTRA_BUFFER_BYTES = 1024 * 1024;
 const HOST_COMMAND_WRAPPER_BACKSTOP_MS = 5_000;
 const HOST_COMMAND_TIMEOUT_KILL_GRACE_MS = 100;
-const HOST_COMMAND_CHILD_PID_PREFIX = "__AUROTRONE_HOST_COMMAND_CHILD_PID__";
-const HOST_COMMAND_SPAWN_ERROR_PREFIX = "__AUROTRONE_HOST_COMMAND_SPAWN_ERROR__";
-const HOST_COMMAND_TIMEOUT_PREFIX = "__AUROTRONE_HOST_COMMAND_TIMEOUT__";
+const HOST_COMMAND_CHILD_PID_PREFIX = "__MAX_HOST_COMMAND_CHILD_PID__";
+const HOST_COMMAND_SPAWN_ERROR_PREFIX = "__MAX_HOST_COMMAND_SPAWN_ERROR__";
+const HOST_COMMAND_TIMEOUT_PREFIX = "__MAX_HOST_COMMAND_TIMEOUT__";
 let progressStderrDepth = 0;
 
 type HostCommandInvocation = Omit<ReturnType<typeof resolveNpmRunner>, "packageJsonPath">;
@@ -527,7 +527,7 @@ function runPosixTimedCommandSync(
 ): { controlPrefix: string; result: SpawnSyncReturns<string> } {
   const wrapperTimeoutMs = addTimerTimeoutGraceMs(timeoutMs, HOST_COMMAND_WRAPPER_BACKSTOP_MS) ?? 1;
   const controlPrefix = process.versions.bun
-    ? `__AUROTRONE_HOST_COMMAND_CONTROL_${randomUUID()}__`
+    ? `__MAX_HOST_COMMAND_CONTROL_${randomUUID()}__`
     : "";
   const payload = JSON.stringify({
     args: invocation.args,

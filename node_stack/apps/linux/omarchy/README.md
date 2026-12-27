@@ -1,12 +1,12 @@
-# Aurotrone for the Omarchy bar
+# Max for the Omarchy bar
 
-This optional Omarchy 4 plugin shows Aurotrone agents, recent and active sessions,
+This optional Omarchy 4 plugin shows Max agents, recent and active sessions,
 attention indicators, and a quick prompt. Its animated mascot uses the bar’s
 foreground color, so it follows your theme without adding colors.
 
 ## Install
 
-From this directory in an Aurotrone checkout:
+From this directory in an Max checkout:
 
 ```bash
 ./install.sh
@@ -15,21 +15,21 @@ From this directory in an Aurotrone checkout:
 The installer requires an existing Omarchy installation, Python 3, and the
 Python GObject bindings (`python-gobject` on Arch Linux). It validates the plugin
 against the installed Omarchy manifest schema before writing files. It copies
-this plugin to `${XDG_CONFIG_HOME:-~/.config}/omarchy/plugins/aurotrone.desktop`
+this plugin to `${XDG_CONFIG_HOME:-~/.config}/omarchy/plugins/max.desktop`
 and enables it through Omarchy. It installs no dependencies and does not start,
 restart, or reconfigure a Gateway. Run it again to update the installed files;
 existing placement is preserved. Before replacing plugin files or enabling the
 plugin, it backs up the affected existing files under Omarchy’s `backups`
 directory and prints the location.
 
-Other user plugins, including earlier private Aurotrone widgets, are left alone.
+Other user plugins, including earlier private Max widgets, are left alone.
 If you previously installed one, disable its separate bar entry yourself to
 avoid showing both widgets.
 
 To disable this plugin:
 
 ```bash
-omarchy plugin disable aurotrone.desktop
+omarchy plugin disable max.desktop
 ```
 
 ## Use
@@ -48,7 +48,7 @@ With a matching Linux desktop app running, the widget uses that app’s selected
 Gateway and exposes **Quick Chat**, **Dashboard**, **Updates**, and **Quit app**.
 The desktop app and widget coordinate their icons so there is one entry point.
 An older desktop app retains its tray icon and the widget hides until it exits.
-Without the app, the widget uses the installed Aurotrone CLI and its Gateway.
+Without the app, the widget uses the installed Max CLI and its Gateway.
 
 When the Gateway route changes, the widget clears the old session selection,
 keeps your draft, and asks you to choose **Use this Gateway** before sending if

@@ -12,7 +12,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../src/config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import {
   connectReq,
   CONTROL_UI_CLIENT,
@@ -36,10 +36,10 @@ import { createDeferred, withTestTimeout } from "../helpers/promise.js";
 
 installGatewayTestHooks({ scope: "suite" });
 
-it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
+it.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1")(
   "authenticates a writer and prevents revoked startup or existing-page navigation from reaching the destination",
   async () => {
-    const root = process.env.AUROTRONE_STATE_DIR;
+    const root = process.env.MAX_STATE_DIR;
     assert(root, "Gateway test hooks must own an isolated state directory");
     const requests: string[] = [];
     const destination = createServer((request, response) => {
@@ -60,7 +60,7 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
         args: [`--remote-debugging-port=${port}`, "--no-sandbox"],
       });
       const browserOrigin = "https://control.example.test";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: {} } },
         tools: { allow: ["group:plugins"] },
         gateway: {
@@ -79,8 +79,8 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
           enabled: true,
           headless: true,
           noSandbox: true,
-          defaultProfile: "aurotrone",
-          profiles: { aurotrone: { cdpUrl } },
+          defaultProfile: "max",
+          profiles: { max: { cdpUrl } },
           ssrfPolicy: { dangerouslyAllowPrivateNetwork: true },
         },
         plugins: { entries: { browser: { enabled: true } } },

@@ -4,8 +4,8 @@ import { readActivitySummaryBatch } from "../../gateway/session-activity-summary
 import { readSessionTranscriptAccountingAsync } from "../../gateway/session-transcript-readers.js";
 import { capturePersistedModelPromptProjection } from "../../sessions/user-turn-transcript-updates.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { readSessionTranscriptBoundedActiveContextCore } from "./session-accessor.sqlite-active-context.js";
@@ -40,7 +40,7 @@ async function acquireActor(
   fixture: ReturnType<typeof createSessionCompoundWorkerFixture>,
   env: NodeJS.ProcessEnv,
 ) {
-  const identity = readAurotroneAgentDatabaseIdentity(fixture.database);
+  const identity = readMaxAgentDatabaseIdentity(fixture.database);
   assert(typeof identity.identity === "string", "Fixture requires durable storage");
   const database = { agentId: "main", path: fixture.database.path, env };
   const actor = await createSessionActorFactory(database).acquire(
@@ -74,7 +74,7 @@ function appendMessage(
 }
 
 it("reuses durable summaries and accounting while refreshing transcript writes and resets", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     await captureRuntimeConfigAsyncReader()();
     const fixture = createSessionCompoundWorkerFixture();
     const scope = { ...fixture.scope, env };
@@ -97,10 +97,10 @@ it("reuses durable summaries and accounting while refreshing transcript writes a
         type: "custom_message",
         id: "initial-runtime",
         parentId: "question",
-        customType: "aurotrone.runtime-context",
+        customType: "max.runtime-context",
         content: "Initial runtime",
         display: false,
-        details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
+        details: { source: "max-runtime-context", runtimeContextCarrier: true },
       },
       answer,
     ];
@@ -194,7 +194,7 @@ it("reuses durable summaries and accounting while refreshing transcript writes a
               type: "custom_message",
               id: "updated-runtime",
               parentId: "switched-model",
-              customType: "aurotrone.system-update",
+              customType: "max.system-update",
               content: "Updated runtime",
               display: false,
               details: { kind: "runtime-context", turnScoped: true },
@@ -269,7 +269,7 @@ it("reuses durable summaries and accounting while refreshing transcript writes a
           expect(committed).toHaveBeenCalledWith(
             expect.objectContaining({ generation: userAnchor.generation }),
             expect.objectContaining({
-              __aurotrone: { modelPromptProjection: { version: 1, text: "Next question" } },
+              __max: { modelPromptProjection: { version: 1, text: "Next question" } },
             }),
           );
           clearReads();
@@ -288,7 +288,7 @@ it("reuses durable summaries and accounting while refreshing transcript writes a
                   role: "assistant",
                   content: "Next answer",
                   usage: { input: 500, output: 11 },
-                  __aurotrone: { turnTainted: true },
+                  __max: { turnTainted: true },
                 },
                 5,
               )
@@ -486,7 +486,7 @@ it("reuses durable summaries and accounting while refreshing transcript writes a
   }));
 
 it("slides durable context within its bounds and reloads only when an admission outlives resident coverage", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const fixture = createSessionCompoundWorkerFixture();
     const scope = { ...fixture.scope, env };
     const limits = { maxBytes: 4096, maxEvents: 3 };
@@ -592,7 +592,7 @@ it("slides durable context within its bounds and reloads only when an admission 
               expect.objectContaining({
                 id: "second-input",
                 message: expect.objectContaining({
-                  __aurotrone: { modelPromptProjection: { version: 1, text: "Second input" } },
+                  __max: { modelPromptProjection: { version: 1, text: "Second input" } },
                 }),
               }),
             ],
@@ -630,7 +630,7 @@ it("slides durable context within its bounds and reloads only when an admission 
   }));
 
 it("rereads an admitted turn from resident context when the target names the session-store locator", () =>
-  withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     const fixture = createSessionCompoundWorkerFixture();
     const storePath = resolveSessionStorePathCore(undefined, { agentId: "main", env });
     const scope = { ...fixture.scope, env, storePath };

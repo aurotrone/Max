@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { runInNewContext } from "node:vm";
-import { isRecord } from "@aurotrone/normalization-core";
+import { isRecord } from "@max/normalization-core";
 import JSZip from "jszip";
 import { afterEach, assert, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -183,7 +183,7 @@ const registryPlan = (
   warnings: [],
   ...overrides,
 });
-const pluginPackage = { name: "@aurotrone/test", version: "2026.9.9" };
+const pluginPackage = { name: "@max/test", version: "2026.9.9" };
 const absentNpmState = () => ({
   packageExists: false,
   hasVersionHistory: false,
@@ -216,7 +216,7 @@ function expectPublication(
     publishInputs: {
       targetSha,
       pluginSdkApiAcknowledgement: "",
-      npmDecisions: [{ packageName: "aurotrone", packageVersion: "2026.9.9", decision: "plan" }],
+      npmDecisions: [{ packageName: "max", packageVersion: "2026.9.9", decision: "plan" }],
     },
   });
 }
@@ -229,7 +229,7 @@ function refreshSource({ source, observations }: ReturnType<typeof registryEvide
 function sourceProjection() {
   return {
     version: "2026.9.9",
-    packages: [{ name: "aurotrone", version: "2026.9.9", targets: ["npm"] }],
+    packages: [{ name: "max", version: "2026.9.9", targets: ["npm"] }],
     platforms: [],
   };
 }
@@ -309,7 +309,7 @@ async function publicationWriterFixture(
   identity: { sourceSha: string; workflowSha: string; workflowFullRef: string },
 ) {
   const hash = digest;
-  const repository = "aurotrone/aurotrone";
+  const repository = "max/Max";
   const workflow = ".github/workflows/full-release-artifacts.yml";
   const producer = {
     repository,
@@ -319,7 +319,7 @@ async function publicationWriterFixture(
     runAttempt: "1",
     jobId: "901",
     jobName: "Qualify prepared npm package",
-    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/max-npm-preflight.yml",
   };
   const diff = { entrypointsAdded: [], entrypointsRemoved: [], exports: [] };
   const tarball = Buffer.from("synthetic prepared package bytes");
@@ -359,14 +359,14 @@ async function publicationWriterFixture(
     jobName: "Prepare publishable npm package",
   };
   const packageManifest = {
-    schema: "aurotrone.npm-package-bundle/v1",
+    schema: "max.npm-package-bundle/v1",
     producer: preparedProducer,
     releaseTag: "v2026.9.9",
     releaseSha: identity.sourceSha,
     npmDistTag: "latest",
-    packageName: "aurotrone",
+    packageName: "max",
     packageVersion: "2026.9.9",
-    tarballName: "aurotrone.tgz",
+    tarballName: "max.tgz",
     tarballSha256: hash(tarball),
     corePackageTarballs: [],
   };
@@ -374,12 +374,12 @@ async function publicationWriterFixture(
     "package-bundle.json",
     packageManifest,
     "554",
-    "aurotrone-npm-package-81-1",
+    "max-npm-package-81-1",
   );
   const npmManifest = {
     version: 3,
     releaseSha: identity.sourceSha,
-    tarballName: "aurotrone.tgz",
+    tarballName: "max.tgz",
     tarballSha256: hash(tarball),
     producer,
     preparedBundle,
@@ -395,7 +395,7 @@ async function publicationWriterFixture(
     "preflight-manifest.json",
     npmManifest,
     "555",
-    `aurotrone-npm-preflight-${identity.sourceSha}`,
+    `max-npm-preflight-${identity.sourceSha}`,
     true,
   );
   const archivePath = join(directory, "qualified-npm.zip");
@@ -444,10 +444,10 @@ childProcess.execFileSync = (command, args) => {
 syncBuiltinESMExports();
 globalThis.fetch = async (input, options) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
-  if (url.href === "https://registry.npmjs.org/aurotrone") {
+  if (url.href === "https://registry.npmjs.org/max") {
     return Response.json({ versions: { "2026.9.8": {} }, "dist-tags": { latest: "2026.9.8", beta: "2026.9.8" } });
   }
-  if (url.href === "https://registry.npmjs.org/aurotrone/2026.9.9") {
+  if (url.href === "https://registry.npmjs.org/max/2026.9.9") {
     return new Response("{}", { status: 404 });
   }
   if (url.origin !== "https://api.github.com" || new Headers(options?.headers).get("authorization") !== "Bearer artifact-fixture-token") {
@@ -523,7 +523,7 @@ function registryBudgetFixture(warningCount = 0, validationInputs: Record<string
     toolingSha: source.workflow.sha,
     releaseProfile,
     releaseSoak: runReleaseSoak === "true",
-    upgradeSurvivorBaseline: "aurotrone@latest",
+    upgradeSurvivorBaseline: "max@latest",
     upgradeSurvivorBaselines: "",
     upgradeSurvivorScenarios: "reported-issues",
     allowFrozenTargetScenarioOmissions: false,
@@ -581,7 +581,7 @@ it.each(["beta", "stable", "full"])(
   "writes fresh %s performance and Telegram evidence through the actual workflow command",
   async (releaseProfile) => {
     const telegram = {
-      npm_telegram_package_spec: "aurotrone@2026.9.9",
+      npm_telegram_package_spec: "max@2026.9.9",
       npm_telegram_provider_mode: "live-frontier",
       npm_telegram_scenario: "telegram-status-command",
       skip_package_telegram_e2e: "true",
@@ -639,7 +639,7 @@ it.each(["beta", "stable", "full"])(
       },
       childRuns: { productPerformance: { blocking: releaseProfile !== "beta" } },
       validationInputs: {
-        npmTelegramPackageSpec: "aurotrone@2026.9.9",
+        npmTelegramPackageSpec: "max@2026.9.9",
         npmTelegramProviderMode: "live-frontier",
         npmTelegramScenario: "telegram-status-command",
         skipPackageTelegramE2e: "true",
@@ -757,9 +757,9 @@ function rejectReceipt(evidence: ReturnType<typeof registryEvidence>) {
 }
 
 it.each([
-  ["aurotrone", true],
-  ["@aurotrone/gateway-client", true],
-  ["aurotrone", false],
+  ["max", true],
+  ["@max/gateway-client", true],
+  ["max", false],
 ] as const)("rejects pending npm authority for %s (absent=%s)", (name, absent) => {
   const evidence = registryEvidence();
   const { source, observations } = evidence;
@@ -800,7 +800,7 @@ it.each([
     trusted || fault === "prepared-missing-normal-trust"
       ? {
           provider: fault === "prepared-wrong-provider" ? "other" : "github-actions",
-          repository: fault === "prepared-wrong-repository" ? "other/repo" : "aurotrone/aurotrone",
+          repository: fault === "prepared-wrong-repository" ? "other/repo" : "max/Max",
           workflowFilename:
             fault === "prepared-wrong-workflow" ? "other.yml" : "plugin-aurohub-release.yml",
           environment: fault === "prepared-environment" ? "other" : null,
@@ -821,17 +821,17 @@ it.each([
   observations.plans.aurohub = {
     ...registryPlan(),
     all: [{ ...pluginPackage, alreadyPublished: published }],
-    candidates: present && trusted && !published ? ["@aurotrone/test"] : [],
-    skippedPublished: published ? ["@aurotrone/test"] : [],
-    bootstrapCandidates: present ? [] : ["@aurotrone/test"],
-    missingTrustedPublisher: present && !trusted ? ["@aurotrone/test"] : [],
+    candidates: present && trusted && !published ? ["@max/test"] : [],
+    skippedPublished: published ? ["@max/test"] : [],
+    bootstrapCandidates: present ? [] : ["@max/test"],
+    missingTrustedPublisher: present && !trusted ? ["@max/test"] : [],
   };
   observations.pendingAuthority = trusted
     ? []
     : [
         {
           registry: "aurohub",
-          name: "@aurotrone/test",
+          name: "@max/test",
           status: "unresolved",
           action: !present
             ? "bootstrap-and-owner-access"
@@ -863,8 +863,8 @@ it.each([
     const rootVersion = route === "extended-stable" ? version : "2026.9.9";
     source.projection.version = rootVersion;
     source.projection.packages = [
-      { name: "@aurotrone/test", version, targets: ["npm"] },
-      { name: "aurotrone", version: rootVersion, targets: ["npm"] },
+      { name: "@max/test", version, targets: ["npm"] },
+      { name: "max", version: rootVersion, targets: ["npm"] },
     ];
     refreshSource(evidence);
     const root = observations.npm[0]!;
@@ -872,7 +872,7 @@ it.each([
     observations.npm = [
       {
         ...root,
-        name: "@aurotrone/test",
+        name: "@max/test",
         version,
         state: absentNpmState(),
       },
@@ -880,10 +880,10 @@ it.each([
     ];
     observations.plans.npm = {
       ...registryPlan(),
-      all: [{ name: "@aurotrone/test", version, alreadyPublished: false }],
-      candidates: ["@aurotrone/test"],
+      all: [{ name: "@max/test", version, alreadyPublished: false }],
+      candidates: ["@max/test"],
     };
-    observations.pendingAuthority = pendingNpmAuthority("@aurotrone/test");
+    observations.pendingAuthority = pendingNpmAuthority("@max/test");
     const create = () =>
       createAdmission(source, observations, descriptor, admission.binding.admittedAt);
     if (accepted) {
@@ -1028,7 +1028,7 @@ it.each([false, true])(
       reuse: "true",
       evidence_run_id: "99",
       evidence_root_run_id: "99",
-      evidence_run_url: "https://github.com/aurotrone/aurotrone/actions/runs/99",
+      evidence_run_url: "https://github.com/max/Max/actions/runs/99",
       evidence_sha: source.candidateSha,
       evidence_policy: "exact-target-full-validation-v1",
       changed_paths: "[]",
@@ -1059,7 +1059,7 @@ it.each([false, true])(
           RUNNER_TEMP: directory,
           GITHUB_OUTPUT: output,
           ...githubContext(context),
-          GITHUB_REPOSITORY: "aurotrone/aurotrone",
+          GITHUB_REPOSITORY: "max/Max",
           CANDIDATE_REQUEST_JSON: JSON.stringify(candidateRequest),
         },
       },
@@ -1133,7 +1133,7 @@ function fullMatrixChildren() {
             conclusion: "success",
             started_at: "2026-08-29T03:25:00Z",
             completed_at: "2026-08-29T03:26:00Z",
-            html_url: `https://github.com/aurotrone/aurotrone/actions/runs/${runId}/job/${index + 1}`,
+            html_url: `https://github.com/max/Max/actions/runs/${runId}/job/${index + 1}`,
           })),
         },
       ],
@@ -1153,12 +1153,12 @@ function fullMatrixChildren() {
       dispatchActor: "github-actions[bot]",
       triggeringActor: "github-actions[bot]",
       displayTitle: key,
-      repository: "aurotrone/aurotrone",
+      repository: "max/Max",
       errors: [],
       workflow: `${key}.yml`,
       workflowRef: "main",
       workflowSha: SHA,
-      url: `https://github.com/aurotrone/aurotrone/actions/runs/${runId}`,
+      url: `https://github.com/max/Max/actions/runs/${runId}`,
       createdAt: "2026-08-29T03:25:00Z",
       updatedAt: "2026-08-29T03:26:00Z",
     };
@@ -1195,7 +1195,7 @@ function readDecision(reader: string, bytes: string) {
     : tryReadReleaseDecisionArtifact(
         { attempt: 1, headSha: SHA },
         "123",
-        "aurotrone/aurotrone",
+        "max/Max",
         (args) => {
           download(args);
           return "";
@@ -1212,9 +1212,9 @@ function runDispatchWitness(event: unknown, rawEvent?: string) {
   writeFileSync(eventPath, rawEvent ?? JSON.stringify(event));
   const context = {
     serverUrl: "https://github.com",
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     workflowRef:
-      "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/test",
+      "max/Max/.github/workflows/full-release-validation.yml@refs/heads/release-ci/test",
     event: "workflow_dispatch",
     ref: "refs/heads/release-ci/test",
     sha: SHA,
@@ -1267,7 +1267,7 @@ it("writes only a full-input digest and safe context", () => {
   });
   expect(result.status, result.stderr).toBe(0);
   expect(JSON.parse(bytes)).toEqual({
-    kind: "aurotrone.full-release-dispatch-inputs/v1",
+    kind: "max.full-release-dispatch-inputs/v1",
     ...context,
     inputsDigest: `sha256:${createHash("sha256").update(canonical).digest("hex")}`,
   });

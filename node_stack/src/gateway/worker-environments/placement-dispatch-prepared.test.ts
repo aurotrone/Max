@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   areDiagnosticsEnabledForProcess,
   setDiagnosticsEnabledForProcess,
@@ -97,7 +97,7 @@ describe("prepared worker dispatch", () => {
         emptyWorkspace: true,
         repository: { ...repository, baseCommit: "a".repeat(40) },
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         tools: {
           github: {
             kind: "app-installation",
@@ -601,7 +601,7 @@ describe("prepared worker dispatch", () => {
         nativeIdentity.prepareRepositoryGitHubIdentity,
       );
       const profileId = "ghp_77777777777777777777777777777777";
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...support.testState.config,
         tools: { github: { profileId } },
       };
@@ -624,11 +624,11 @@ describe("prepared worker dispatch", () => {
       const root = path.join(support.testState.root, `checkout-${scenario}`);
       const seed = path.join(root, "seed");
       const nodeHome = path.join(root, "node");
-      await fs.mkdir(path.join(seed, ".aurotrone"), { recursive: true });
+      await fs.mkdir(path.join(seed, ".max"), { recursive: true });
       await fs.writeFile(path.join(seed, "tracked.txt"), "source\n");
       const effectFile = path.join(root, "setup-effect.txt");
       await fs.writeFile(
-        path.join(seed, ".aurotrone", "worktree-setup.sh"),
+        path.join(seed, ".max", "worktree-setup.sh"),
         `#!/bin/sh
 printf executed > ${JSON.stringify(effectFile)}
 `,
@@ -761,7 +761,7 @@ printf executed > ${JSON.stringify(effectFile)}
       const nodeHome = path.join(support.testState.root, "policy-node");
       const stagingRoot = path.join(
         nodeHome,
-        ".aurotrone-worker",
+        ".max-worker",
         "prepared",
         "policy-gateway",
         "a".repeat(64),

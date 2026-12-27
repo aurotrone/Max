@@ -17,10 +17,10 @@ describe("resolveSenderLabel opaque ids", () => {
   it("never appends an opaque profile UUID to the display label", () => {
     expect(
       resolveSenderLabel({
-        name: "aurotrone",
+        name: "max",
         id: "c3e32452-0467-47e5-aafa-233cd5dae29f",
       }),
-    ).toBe("aurotrone");
+    ).toBe("max");
   });
 
   it("still appends a disambiguating handle", () => {

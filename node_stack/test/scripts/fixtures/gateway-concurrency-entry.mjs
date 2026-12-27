@@ -17,9 +17,9 @@ let finishTurn;
 
 function writeSpan(name, durationMs) {
   appendFileSync(
-    process.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH,
+    process.env.MAX_DIAGNOSTICS_TIMELINE_PATH,
     `${JSON.stringify({
-      schemaVersion: "aurotrone.diagnostics.v1",
+      schemaVersion: "max.diagnostics.v1",
       timestamp: new Date().toISOString(),
       type: "span.end",
       name,
@@ -81,7 +81,7 @@ sockets.on("connection", (socket) => {
             status: failure === "workload" || failure === "diagnostic" ? "error" : "ok",
             terminalReply: {
               disposition: "visible",
-              text: "Aurotrone gateway concurrency benchmark streaming response.",
+              text: "Max gateway concurrency benchmark streaming response.",
             },
             terminalReceipt: {
               runId: frame.params.runId,
@@ -156,7 +156,7 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => shutdown(signal));
 }
 const collision = path.join(path.dirname(process.argv[1]), "collision");
-if (process.env.AUROTRONE_BENCH_TEST_COLLISION === "1" && !existsSync(collision)) {
+if (process.env.MAX_BENCH_TEST_COLLISION === "1" && !existsSync(collision)) {
   const competingListener = createServer();
   await new Promise((resolve, reject) => {
     competingListener.once("error", reject);

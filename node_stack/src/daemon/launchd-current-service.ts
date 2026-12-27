@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { getSelfAndAncestorPidsSync } from "../infra/restart-stale-pids.js";
 import { probeLaunchAgentState, resolveLaunchAgentGuiDomain } from "./launchd-runtime.js";
 import { ServiceInspectionError } from "./service-inspection-error.js";
@@ -15,9 +15,9 @@ export function isCurrentProcessLaunchdServiceLabel(
     [env.LAUNCH_JOB_LABEL, env.LAUNCH_JOB_NAME, env.XPC_SERVICE_NAME].some(
       (value) => normalizeOptionalString(value) === label,
     ) ||
-    (normalizeOptionalString(env.AUROTRONE_LAUNCHD_LABEL) === label &&
-      normalizeOptionalString(env.AUROTRONE_SERVICE_MARKER) === "aurotrone" &&
-      Boolean(normalizeOptionalString(env.AUROTRONE_SERVICE_KIND)))
+    (normalizeOptionalString(env.MAX_LAUNCHD_LABEL) === label &&
+      normalizeOptionalString(env.MAX_SERVICE_MARKER) === "max" &&
+      Boolean(normalizeOptionalString(env.MAX_SERVICE_KIND)))
   );
 }
 

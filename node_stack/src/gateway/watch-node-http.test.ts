@@ -53,7 +53,7 @@ describe("watch node HTTP transport", () => {
   it("publishes superseded and post-connect cleanup rejections with the Watch clock", async () => {
     const current = 1_700_000_000_123;
     const { baseDir, identity, issued, baseUrl, broadcasts, settleRequests } =
-      await createWatchNodeFixture("aurotrone-watch-pairing-events-", { now: () => current });
+      await createWatchNodeFixture("max-watch-pairing-events-", { now: () => current });
     const initial = await connectWatchNode({
       baseUrl,
       identity,
@@ -95,7 +95,7 @@ describe("watch node HTTP transport", () => {
 
   it("rejects capabilities and identities outside the bounded watch surface", async () => {
     const { identity, issued, baseUrl, runtime } = await createWatchNodeFixture(
-      "aurotrone-watch-node-surface-",
+      "max-watch-node-surface-",
     );
     const variants: Array<(nonce: string) => ConnectParams> = [
       (nonce) =>
@@ -148,7 +148,7 @@ describe("watch node HTTP transport", () => {
 
   it("does not let attacker challenges evict another client nonce", async () => {
     const { identity, issued, baseUrl, runtime } = await createWatchNodeFixture(
-      "aurotrone-watch-node-challenge-eviction-",
+      "max-watch-node-challenge-eviction-",
       {
         config: { gateway: { trustedProxies: ["127.0.0.1"] } },
       },
@@ -190,7 +190,7 @@ describe("watch node HTTP transport", () => {
       disconnectedNodes,
       runtime,
       baseUrl,
-    } = await createWatchNodeFixture("aurotrone-watch-node-disconnect-");
+    } = await createWatchNodeFixture("max-watch-node-disconnect-");
 
     const connectResponse = await connectWatchNode({
       baseUrl,
@@ -268,7 +268,7 @@ describe("watch node HTTP transport", () => {
   it("rejects raw delivery when the active watch poll socket is destroyed", async () => {
     const pollReady = createDeferred<ServerResponse>();
     const { identity, issued, nodeRegistry, disconnectedNodes, runtime, baseUrl } =
-      await createWatchNodeFixture("aurotrone-watch-node-destroyed-poll-", {
+      await createWatchNodeFixture("max-watch-node-destroyed-poll-", {
         onPollReady: pollReady.resolve,
       });
     const connectResponse = await connectWatchNode({
@@ -325,7 +325,7 @@ describe("watch node HTTP transport", () => {
 
   it("rejects an HTTP node session after an external reapproval changes its generation", async () => {
     const { baseDir, identity, issued, nodeRegistry, disconnectedNodes, runtime, baseUrl } =
-      await createWatchNodeFixture("aurotrone-watch-node-reapproval-");
+      await createWatchNodeFixture("max-watch-node-reapproval-");
     const connectResponse = await connectWatchNode({
       baseUrl,
       identity,
@@ -360,7 +360,7 @@ describe("watch node HTTP transport", () => {
 
   it("does not deliver queued work after a verified HTTP session is retired", async () => {
     const { baseDir, identity, issued, nodeRegistry, runtime, baseUrl } =
-      await createWatchNodeFixture("aurotrone-watch-node-poll-retirement-");
+      await createWatchNodeFixture("max-watch-node-poll-retirement-");
     try {
       const connected = await readJson(
         await connectWatchNode({ baseUrl, identity, bootstrapToken: issued.token }),
@@ -408,7 +408,7 @@ describe("watch node HTTP transport", () => {
 
   it("rejects an invoke result when pairing changes during body upload", async () => {
     const { baseDir, identity, issued, nodeRegistry, disconnectedNodes, runtime, baseUrl } =
-      await createWatchNodeFixture("aurotrone-watch-node-result-generation-");
+      await createWatchNodeFixture("max-watch-node-result-generation-");
     const connectResponse = await connectWatchNode({
       baseUrl,
       identity,
@@ -479,7 +479,7 @@ describe("watch node HTTP transport", () => {
 
   it("rejects empty shadow credentials without consuming the challenge", async () => {
     const { baseDir, identity, issued, baseUrl, runtime } = await createWatchNodeFixture(
-      "aurotrone-watch-node-auth-fields-",
+      "max-watch-node-auth-fields-",
     );
 
     const challenge = await readJson(await fetch(`${baseUrl}/challenge`));
@@ -518,9 +518,9 @@ describe("watch node HTTP transport", () => {
       pruneIntervalMs: 0,
     };
 
-    const abortedBaseDir = await makeWatchNodeDir("aurotrone-watch-node-aborted-connect-");
+    const abortedBaseDir = await makeWatchNodeDir("max-watch-node-aborted-connect-");
     const abortedIdentity = loadOrCreateDeviceIdentity({
-      env: { ...process.env, AUROTRONE_STATE_DIR: abortedBaseDir },
+      env: { ...process.env, MAX_STATE_DIR: abortedBaseDir },
     });
     const abortedBootstrap = await issueDevicePairSetupBootstrapToken({
       baseDir: abortedBaseDir,
@@ -582,9 +582,9 @@ describe("watch node HTTP transport", () => {
       abortedLimiter.dispose();
     }
 
-    const completedBaseDir = await makeWatchNodeDir("aurotrone-watch-node-completed-connect-");
+    const completedBaseDir = await makeWatchNodeDir("max-watch-node-completed-connect-");
     const completedIdentity = loadOrCreateDeviceIdentity({
-      env: { ...process.env, AUROTRONE_STATE_DIR: completedBaseDir },
+      env: { ...process.env, MAX_STATE_DIR: completedBaseDir },
     });
     const completedBootstrap = await issueDevicePairSetupBootstrapToken({
       baseDir: completedBaseDir,
@@ -615,9 +615,9 @@ describe("watch node HTTP transport", () => {
   });
 
   it("restores an uncorrelated bootstrap token when the connect response aborts", async () => {
-    const baseDir = await makeWatchNodeDir("aurotrone-watch-node-generic-abort-");
+    const baseDir = await makeWatchNodeDir("max-watch-node-generic-abort-");
     const identity = loadOrCreateDeviceIdentity({
-      env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
+      env: { ...process.env, MAX_STATE_DIR: baseDir },
     });
     const issued = await issueDeviceBootstrapToken({
       baseDir,
@@ -656,7 +656,7 @@ describe("watch node HTTP transport", () => {
     let fixtureBaseDir = "";
     let setupId = "";
     let completionAtHandoff: ReturnType<typeof loadDevicePairSetupCompletionRecord> = null;
-    const fixture = await createWatchNodeFixture("aurotrone-watch-node-setup-order-", {
+    const fixture = await createWatchNodeFixture("max-watch-node-setup-order-", {
       onConnectResponseStart: () => {
         completionAtHandoff = loadDevicePairSetupCompletionRecord(
           setupId,
@@ -706,7 +706,7 @@ describe("watch node HTTP transport", () => {
     { name: "node-only Watch", existingProfile: NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE },
     { name: "broader operator", existingProfile: FULL_ACCESS_PAIRING_SETUP_BOOTSTRAP_PROFILE },
   ])("hands off only Talk access for a $name voice setup", async ({ existingProfile }) => {
-    const fixture = await createWatchNodeFixture("aurotrone-watch-node-voice-", {
+    const fixture = await createWatchNodeFixture("max-watch-node-voice-", {
       bootstrapProfile: VOICE_NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
     });
     const { baseDir, identity, issued, baseUrl, runtime } = fixture;
@@ -791,7 +791,7 @@ describe("watch node HTTP transport", () => {
     "does not accept a $name grant over Watch HTTP",
     async ({ profile }) => {
       const { baseDir, identity, issued, baseUrl, runtime } = await createWatchNodeFixture(
-        "aurotrone-watch-node-profile-boundary-",
+        "max-watch-node-profile-boundary-",
         { bootstrapProfile: profile },
       );
       const response = await connectWatchNode({ baseUrl, identity, bootstrapToken: issued.token });
@@ -814,7 +814,7 @@ describe("watch node HTTP transport", () => {
       runtime,
       connectHandled,
       baseUrl,
-    } = await createWatchNodeFixture("aurotrone-watch-node-http-", options);
+    } = await createWatchNodeFixture("max-watch-node-http-", options);
 
     const connectResponse = await connectWatchNode({
       baseUrl,

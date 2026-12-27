@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { createConfiguredFeishuClient } from "./configured-client.js";
 
@@ -27,7 +27,7 @@ function normalizePin(pin: {
 }
 
 export async function createPinFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   accountId?: string;
 }): Promise<FeishuPin | null> {
@@ -42,7 +42,7 @@ export async function createPinFeishu(params: {
 }
 
 export async function removePinFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   accountId?: string;
 }): Promise<void> {
@@ -56,7 +56,7 @@ export async function removePinFeishu(params: {
 }
 
 export async function listPinsFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatId: string;
   startTime?: string;
   endTime?: string;

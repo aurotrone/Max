@@ -86,7 +86,7 @@ it("rejects a whitespace-only explicit first-agent name instead of defaulting to
 });
 
 it("surfaces pending detection outcomes even when inspection is complete", async () => {
-  const warning = "retained legacy main sessions require repair; run aurotrone doctor --fix";
+  const warning = "retained legacy main sessions require repair; run max doctor --fix";
   mocks.migrateLegacyMainSessionKeys.mockResolvedValueOnce({
     armed: true,
     complete: true,

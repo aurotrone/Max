@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import pin from "../../scripts/lib/aurotrone-bun.json" with { type: "json" };
+import pin from "../../scripts/lib/max-bun.json" with { type: "json" };
 import { pinnedBunEnv, requirePinnedBun, resolvePinnedBun } from "../../scripts/lib/pinned-bun.mts";
 import {
   resolveNativeBunTestCommand,
@@ -31,7 +31,7 @@ function fixture() {
     revision: "test-revision",
     artifacts: { "linux-x64": { executableSha256: digest } },
   };
-  fs.writeFileSync(path.join(repoRoot, "scripts/lib/aurotrone-bun.json"), JSON.stringify(manifest));
+  fs.writeFileSync(path.join(repoRoot, "scripts/lib/max-bun.json"), JSON.stringify(manifest));
   const fsImpl = { ...fs };
   const stage = vi.fn((destination: string) => {
     fs.mkdirSync(path.join(destination, "bin"));
@@ -39,7 +39,7 @@ function fixture() {
   });
   const deps = { fs: fsImpl, repoRoot, stage, platform: "linux", arch: "x64" };
   const env = { XDG_CACHE_HOME: directory };
-  const command = path.join(directory, "aurotrone/bun/test-pin/linux-x64/bin/bun");
+  const command = path.join(directory, "max/bun/test-pin/linux-x64/bin/bun");
   const stamp = path.join(path.dirname(path.dirname(command)), "verified.json");
   const resolve = (extraEnv: NodeJS.ProcessEnv = {}, extraDeps: Partial<typeof deps> = {}) =>
     resolvePinnedBun({ ...env, ...extraEnv }, { ...deps, ...extraDeps });
@@ -52,16 +52,16 @@ it("uses an explicit executable in CI without staging", () => {
   const { resolve, directory, stage } = fixture();
   const command = path.join(directory, "custom-bun");
   fs.writeFileSync(command, bytes, { mode: 0o755 });
-  expect(resolve({ CI, AUROTRONE_BUN_PATH: command })).toEqual({ command });
-  expect(resolve({ CI, AUROTRONE_BUN_PATH: `${command}-missing` }).reason).toContain(
-    "AUROTRONE_BUN_PATH is not executable",
+  expect(resolve({ CI, MAX_BUN_PATH: command })).toEqual({ command });
+  expect(resolve({ CI, MAX_BUN_PATH: `${command}-missing` }).reason).toContain(
+    "MAX_BUN_PATH is not executable",
   );
   expect(stage).not.toHaveBeenCalled();
 });
 
 it("uses workflow-provisioned Bun in CI", () => {
   const { resolve, stage, stderr } = fixture();
-  const ciEnv = { CI: "1", AUROTRONE_VITEST_RUNTIME: "bun", PATH: "/workflow/bun/bin:/usr/bin" };
+  const ciEnv = { CI: "1", MAX_VITEST_RUNTIME: "bun", PATH: "/workflow/bun/bin:/usr/bin" };
   expect(resolve(ciEnv)).toEqual({ command: "bun" });
   expect(pinnedBunEnv("bun", ciEnv)).toEqual({ PATH: ciEnv.PATH });
   expect(stage).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ it.each([undefined, "false"])("stages and silently reuses cache with CI=%s", (CI
   expect(resolve({ CI })).toEqual({ command });
   expect(stage).toHaveBeenCalledOnce();
   expect(stderr).toHaveBeenCalledExactlyOnceWith(
-    "[aurotrone] Staging pinned Bun fork test-pin (one-time download)…",
+    "[max] Staging pinned Bun fork test-pin (one-time download)…",
   );
   expect(stderr).toHaveBeenCalledBefore(stage);
   expect(readStamp()).toMatchObject({
@@ -133,14 +133,14 @@ it.each([
 it("uses the home cache when XDG_CACHE_HOME is unset", () => {
   const { deps, directory } = fixture();
   expect(resolvePinnedBun({}, { ...deps, homedir: () => directory })).toEqual({
-    command: path.join(directory, ".cache/aurotrone/bun/test-pin/linux-x64/bin/bun"),
+    command: path.join(directory, ".cache/max/bun/test-pin/linux-x64/bin/bun"),
   });
 });
 const ciEnv = {
   CI: "1",
   GITHUB_JOB: "node-test-shard",
-  AUROTRONE_BUN_PATH: process.execPath,
-  AUROTRONE_VITEST_RUNTIME: "bun",
+  MAX_BUN_PATH: process.execPath,
+  MAX_VITEST_RUNTIME: "bun",
 };
 const callers = [
   {
@@ -177,13 +177,13 @@ it("reports a missing workflow-provisioned Bun with its job name", () => {
 });
 
 it("identifies an unavailable explicit override and preserves local override behavior", () => {
-  expect(() => requirePinnedBun({ ...ciEnv, AUROTRONE_BUN_PATH: "/missing/bun" })).toThrow(
+  expect(() => requirePinnedBun({ ...ciEnv, MAX_BUN_PATH: "/missing/bun" })).toThrow(
     "CI job node-test-shard: Bun fork unavailable",
   );
   const execute = vi.spyOn(childProcess, "execFileSync").mockImplementation(() => {
     throw new Error("must not probe local overrides");
   });
-  expect(requirePinnedBun({ CI: "false", AUROTRONE_BUN_PATH: process.execPath })).toBe(
+  expect(requirePinnedBun({ CI: "false", MAX_BUN_PATH: process.execPath })).toBe(
     process.execPath,
   );
   expect(resolveVitestTestCommand(["scripts/prepare.mts"], ciEnv).command).toBe(process.execPath);
@@ -195,7 +195,7 @@ it.each(["cache", "binding"] as const)("verifies offline %s bytes before executi
   f.resolve();
   f.stage.mockClear();
   const execute = vi.spyOn(childProcess, "execFileSync").mockReturnValue("test-revision\n");
-  const env = mode === "binding" ? { ...f.env, CI: "1", AUROTRONE_BUN_PATH: f.command } : f.env;
+  const env = mode === "binding" ? { ...f.env, CI: "1", MAX_BUN_PATH: f.command } : f.env;
   const admit = () => requirePinnedBun(env, { ...f.deps, preparedOnly: true });
   expect(admit()).toBe(f.command);
   execute.mockClear();

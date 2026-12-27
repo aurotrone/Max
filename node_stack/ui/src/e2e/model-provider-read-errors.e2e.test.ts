@@ -68,8 +68,8 @@ suite.define(() => {
           await page.getByRole("button", { name: "Refresh", exact: true }).click();
           const notice = list.getByText(message, { exact: true });
           await notice.waitFor();
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
-            const stage = process.env.AUROTRONE_UI_PROOF_STAGE ?? "after";
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
+            const stage = process.env.MAX_UI_PROOF_STAGE ?? "after";
             const frame = await takeControlUiScreenshotFrame(page, list, [notice], {
               animations: "disabled",
               elements: [list],

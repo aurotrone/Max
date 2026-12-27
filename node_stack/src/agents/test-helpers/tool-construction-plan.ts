@@ -1,29 +1,29 @@
 import { expect, it, vi } from "vitest";
-import type { createAurotroneCodingTools } from "../agent-tools.js";
-import type * as openAuroPluginTools from "../aurotrone-plugin-tools.js";
+import type { createMaxCodingTools } from "../agent-tools.js";
+import type * as openAuroPluginTools from "../max-plugin-tools.js";
 
-export function createAurotroneOnlyToolConstructionPlan() {
+export function createMaxOnlyToolConstructionPlan() {
   return {
     includeBaseCodingTools: false,
     includeShellTools: false,
     includeChannelTools: false,
-    includeAurotroneTools: true,
+    includeMaxTools: true,
     includePluginTools: false,
   };
 }
 
 export function createPluginOnlyToolConstructionPlan() {
   return {
-    ...createAurotroneOnlyToolConstructionPlan(),
-    includeAurotroneTools: false,
+    ...createMaxOnlyToolConstructionPlan(),
+    includeMaxTools: false,
     includePluginTools: true,
   };
 }
 
 export function createBaseOnlyToolConstructionPlan() {
   return {
-    ...createAurotroneOnlyToolConstructionPlan(),
-    includeAurotroneTools: false,
+    ...createMaxOnlyToolConstructionPlan(),
+    includeMaxTools: false,
     includeBaseCodingTools: true,
   };
 }
@@ -50,7 +50,7 @@ function createExplicitMediaToolConstructionOptions() {
     agentId: "artist",
     modelProvider: "ollama",
     modelId: "qwen3.5:9b",
-    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
+    toolConstructionPlan: createMaxOnlyToolConstructionPlan(),
   };
 }
 
@@ -71,12 +71,12 @@ export function registerExplicitMediaToolConstructionTest(
 }
 
 export function registerManifestProfileToolConstructionTest(
-  createTools: typeof createAurotroneCodingTools,
-  pluginTools: Pick<typeof openAuroPluginTools, "resolveAurotronePluginToolsForOptions">,
+  createTools: typeof createMaxCodingTools,
+  pluginTools: Pick<typeof openAuroPluginTools, "resolveMaxPluginToolsForOptions">,
 ) {
   it("includes plugin tools declared for the active built-in profile", () => {
     const resolvePluginToolsSpy = vi
-      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptions")
+      .spyOn(pluginTools, "resolveMaxPluginToolsForOptions")
       .mockReturnValue([
         {
           name: "profiled_plugin_tool",

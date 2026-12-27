@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { isStatePostgres } from "../state/max-state-db-engine.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
   TRANSCRIPT_EXPORT_FILE_NAMES,
   TRANSCRIPT_PATH_SEGMENT_MAX_BYTES,
@@ -120,7 +120,7 @@ export async function detectLegacyMeetingTranscripts(params: {
     return { sourceDir, hasLegacy: false };
   }
   const databaseState = await readMeetingTranscriptMigrationDetectionState({
-    env: { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir },
+    env: { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir },
     artifactPreservingReadOnly: params.artifactPreservingReadOnly,
   });
   const pendingImportCount = databaseState.pendingImportCount;
@@ -238,14 +238,14 @@ export async function readMeetingTranscriptMigrationDetectionState(params: {
       hasOversizedSessionSlugs,
     };
   };
-  const databasePath = resolveAurotroneStateSqlitePath(params.env);
+  const databasePath = resolveMaxStateSqlitePath(params.env);
   if (
     isStatePostgres() ||
     params.artifactPreservingReadOnly ||
     isArtifactPreservingStateRead("shared", databasePath)
   ) {
     return (
-      (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(read, {
+      (await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(read, {
         env: params.env,
       })) ?? empty()
     );

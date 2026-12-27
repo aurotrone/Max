@@ -1,13 +1,13 @@
-# SMS/MMS Aurotrone channel
+# SMS/MMS Max channel
 
-Official Aurotrone channel plugin for Twilio SMS and MMS.
+Official Max channel plugin for Twilio SMS and MMS.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/sms
+max plugins install @max/sms
 ```
 
 ## Docs
 
-See `docs/channels/sms.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/channels/sms`.
+See `docs/channels/sms.md` in the Max repository, or the published docs at `https://docs.max.ai/channels/sms`.

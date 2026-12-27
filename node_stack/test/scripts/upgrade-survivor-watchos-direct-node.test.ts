@@ -35,7 +35,7 @@ function createTlsFixture(root: string) {
     ...keyOptions,
     x509: true,
     days: "1",
-    subj: "/CN=Aurotrone watchOS survivor test CA",
+    subj: "/CN=Max watchOS survivor test CA",
     addext: ["basicConstraints=critical,CA:TRUE", "keyUsage=critical,keyCertSign,cRLSign"],
     keyout: caKey,
     out: caCert,
@@ -222,7 +222,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       minProtocol: 4,
       maxProtocol: 4,
       client: {
-        id: "aurotrone-watchos",
+        id: "max-watchos",
         version: "2026.8.10",
         platform: "watchOS 11.5.0",
         deviceFamily: "Apple Watch",
@@ -237,7 +237,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       auth: { bootstrapToken },
     });
     expect(reconnect).toMatchObject({
-      client: { id: "aurotrone-watchos", mode: "node", instanceId: "watchos-upgrade-survivor" },
+      client: { id: "max-watchos", mode: "node", instanceId: "watchos-upgrade-survivor" },
       auth: { deviceToken },
       device: { id: bootstrap.device.id, publicKey: bootstrap.device.publicKey },
     });
@@ -291,7 +291,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
           connectStatus: 200,
           protocol: 4,
           protocolRange: [4, 4],
-          clientId: "aurotrone-watchos",
+          clientId: "max-watchos",
           clientMode: "node",
           instanceId: "watchos-upgrade-survivor",
           endpointSource: index === 0 ? "setupCode" : "persistedState",
@@ -314,7 +314,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       nodes: [
         {
           nodeId: "watch-device",
-          clientId: "aurotrone-watchos",
+          clientId: "max-watchos",
           clientMode: "node",
         },
       ],
@@ -339,7 +339,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       pendingTotal: 0,
       pendingForWatch: 0,
       pairedForWatch: 1,
-      clientId: "aurotrone-watchos",
+      clientId: "max-watchos",
       clientMode: "node",
       nodeId: "watch-device",
       instanceId: "watchos-upgrade-survivor",

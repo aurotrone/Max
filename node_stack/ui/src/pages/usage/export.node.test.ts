@@ -117,7 +117,7 @@ it("matches reordered tool identities without losing duplicate rows", async () =
   expect(toast).toHaveBeenCalledWith(
     expect.objectContaining({
       message:
-        "Export: Aurotrone couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
+        "Export: Max couldn’t confirm that the export matches the Usage report. Select Refresh, then export again.",
     }),
   );
 });
@@ -135,7 +135,7 @@ it("refuses incomplete exports and allows a complete retry", async () => {
   expect(download).not.toHaveBeenCalled();
   expect(toast).toHaveBeenCalledOnce();
   expect(toast.mock.calls[0]?.[0].message).toBe(
-    "Export: Aurotrone didn’t export the report because the usage data is incomplete. Select Refresh, narrow the date range, or select a single session. Then export again.",
+    "Export: Max didn’t export the report because the usage data is incomplete. Select Refresh, narrow the date range, or select a single session. Then export again.",
   );
   expect(exporter.pending).toBe(false);
 

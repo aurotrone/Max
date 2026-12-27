@@ -10,15 +10,15 @@ agent sessions and retain notes, proof, and run history.
 Enable the bundled plugin and open the dashboard:
 
 ```bash
-aurotrone plugins enable workboard
-aurotrone dashboard
+max plugins enable workboard
+max dashboard
 ```
 
 Open **Workboard** from navigation to create a board and cards. No
 plugin-specific configuration is required. Agent tools remain subject to your
 tool policy and workspace permissions.
 
-Workboard tracks work on one Gateway. See the [Workboard guide](https://docs.aurotrone.ai/plugins/workboard)
+Workboard tracks work on one Gateway. See the [Workboard guide](https://docs.max.ai/plugins/workboard)
 for card workflows, worker dispatch, and sharing boundaries.
 
 Sessions board placement repair runs in the service background. Sessions board

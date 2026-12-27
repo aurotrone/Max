@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { enableDefaultOnboardingInternalHooks } from "./onboard-hooks.js";
 
 describe("onboard-hooks", () => {
@@ -14,7 +14,7 @@ describe("onboard-hooks", () => {
     });
 
     it("preserves explicit internal hook disablement", () => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         hooks: {
           internal: {
             enabled: false,
@@ -26,7 +26,7 @@ describe("onboard-hooks", () => {
     });
 
     it("preserves an explicit session-memory disablement", () => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         hooks: {
           internal: {
             entries: {

@@ -1,4 +1,4 @@
-import { asNullableRecord, asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord, asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show, useContext } from "solid-js";
 import { isTranscriptArtifactProvider } from "../../../../../packages/agent-core/src/harness/session/transcript-model.js";
@@ -122,7 +122,7 @@ export function ChatTimestamp(props: { timestamp: number; metadata?: JSX.Element
   );
   const hasMetadata = () => Boolean(props.metadata?.length);
   return (
-    <aurotrone-tooltip
+    <max-tooltip
       class="msg-meta"
       prop:openOnClick={hasMetadata()}
       prop:content={hasMetadata() ? "" : view().label}
@@ -138,7 +138,7 @@ export function ChatTimestamp(props: { timestamp: number; metadata?: JSX.Element
           {props.metadata}
         </span>
       </Show>
-    </aurotrone-tooltip>
+    </max-tooltip>
   );
 }
 

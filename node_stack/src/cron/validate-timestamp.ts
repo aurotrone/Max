@@ -1,8 +1,8 @@
 import {
   asDateTimestampMs,
   resolveTimestampMsToIsoString,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { parseAbsoluteTimeMs } from "./parse.js";
 import type { CronSchedule } from "./types.js";
 
@@ -37,7 +37,7 @@ export function validateScheduleTimestamp(
     const example = resolveTimestampMsToIsoString(referenceNowMs + ONE_DAY_MS);
     return {
       ok: false,
-      message: `Aurotrone couldn’t read the scheduled time. Enter a future date and time, such as ${example}.`,
+      message: `Max couldn’t read the scheduled time. Enter a future date and time, such as ${example}.`,
     };
   }
 

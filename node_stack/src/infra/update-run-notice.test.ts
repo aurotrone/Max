@@ -8,7 +8,7 @@ import type { UpdateRunRecord } from "./update-run-record.js";
 
 describe("update conversation notices", () => {
   const migration = {
-    step: "doctor-config:aurotrone doctor:0",
+    step: "doctor-config:max doctor:0",
     status: "completed" as const,
     configChange: {
       kind: "migration" as const,
@@ -17,31 +17,31 @@ describe("update conversation notices", () => {
   };
   const legacyProgress = {
     ...migration,
-    step: "doctor-config:aurotrone doctor:1",
+    step: "doctor-config:max doctor:1",
     configChange: {
       ...migration.configChange,
       message: "Saved a config migration stage; remaining repairs are still pending.",
     },
   };
   const cases: [UpdateRunRecord["status"], string | null, string][] = [
-    ["succeeded", null, "✅ Aurotrone updated."],
+    ["succeeded", null, "✅ Max updated."],
     [
       "rolled-back",
       "restart-unhealthy",
-      "↩️ The update couldn't finish. Aurotrone returned to the previous version.",
+      "↩️ The update couldn't finish. Max returned to the previous version.",
     ],
-    ["skipped", "container-image-install", "ℹ️ Aurotrone wasn't updated."],
-    ["skipped", "already-current", "✅ Aurotrone is already up to date."],
+    ["skipped", "container-image-install", "ℹ️ Max wasn't updated."],
+    ["skipped", "already-current", "✅ Max is already up to date."],
     [
       "skipped",
       "managed-service-handoff-already-running",
       "⚠️ A previous update still holds this installation.",
     ],
-    ["skipped", "still-starting", "⏳ Aurotrone is installed and still starting."],
+    ["skipped", "still-starting", "⏳ Max is installed and still starting."],
     [
       "skipped",
       "gateway-readiness-unverified",
-      "⚠️ Aurotrone is installed, but we couldn't confirm it's ready.",
+      "⚠️ Max is installed, but we couldn't confirm it's ready.",
     ],
   ];
   it.each(cases)("explains %s (%s) with its outcome", (status, reason, headline) => {
@@ -54,7 +54,7 @@ describe("update conversation notices", () => {
     const text = renderUpdateRunSummary(record);
     expect(isUpdateRunTerminalNoticeText(text)).toBe(status !== "running");
     expect(
-      isUpdateRunTerminalNoticeText(text.replace("in the Aurotrone app", "in the Control UI")),
+      isUpdateRunTerminalNoticeText(text.replace("in the Max app", "in the Control UI")),
     ).toBe(status !== "running");
     expect(text.split("\n")).toEqual([
       headline,
@@ -62,7 +62,7 @@ describe("update conversation notices", () => {
       ...(status === "succeeded" || reason === "already-current"
         ? ["Settings changed:", `- ${migration.configChange.message}`]
         : []),
-      "For details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.",
+      "For details, open Settings → Updates in the Max app or run `max update status` in your terminal.",
     ]);
   });
 
@@ -80,13 +80,13 @@ describe("update conversation notices", () => {
   );
 
   it.each([
-    ["succeeded", null, "⚠️ Aurotrone updated to 2026.9.2."],
-    ["skipped", "already-current", "✅ Aurotrone is already up to date."],
-    ["skipped", "still-starting", "⏳ Aurotrone is installed and still starting."],
+    ["succeeded", null, "⚠️ Max updated to 2026.9.2."],
+    ["skipped", "already-current", "✅ Max is already up to date."],
+    ["skipped", "still-starting", "⏳ Max is installed and still starting."],
   ] as const)(
     "names failed maintenance without changing the %s core outcome (%s)",
     (status, reason, expectedHeadline) => {
-      const action = "Run `aurotrone plugins reload brave codex`.";
+      const action = "Run `max plugins reload brave codex`.";
       const record = {
         status,
         phase: "finished" as const,
@@ -108,7 +108,7 @@ describe("update conversation notices", () => {
       );
       const core =
         status === "succeeded"
-          ? "Aurotrone updated to 2026.9.2"
+          ? "Max updated to 2026.9.2"
           : expectedHeadline.slice(expectedHeadline.indexOf(" ") + 1, -1);
       expect(renderUpdateRunNotice(record, "finished")).toBe(
         `${core}, but plugin maintenance didn’t finish. Ask the Gateway operator to check its update status.`,
@@ -122,13 +122,13 @@ describe("update conversation notices", () => {
     [
       "rolled-back",
       "restart-unhealthy",
-      "The update failed. Aurotrone returned to the previous version.",
+      "The update failed. Max returned to the previous version.",
     ],
-    ["skipped", "already-current", "Aurotrone is already up to date."],
+    ["skipped", "already-current", "Max is already up to date."],
     [
       "skipped",
       "gateway-readiness-unverified",
-      "Aurotrone is installed, but Gateway readiness hasn’t been confirmed.",
+      "Max is installed, but Gateway readiness hasn’t been confirmed.",
     ],
   ] as const)("keeps %s (%s) distinct in a short notice", (status, reason, text) => {
     const notice = renderUpdateRunNotice({ status, reason, phase: "finished" }, "finished");
@@ -161,7 +161,7 @@ describe("update conversation notices", () => {
     ).toBe(true);
     expect(
       isUpdateRunTerminalNoticeText(
-        text.replace("An earlier update is still blocking this request.", "Aurotrone is updating."),
+        text.replace("An earlier update is still blocking this request.", "Max is updating."),
       ),
     ).toBe(false);
     expect(isUpdateRunTerminalNoticeText("A previous update still holds this installation.")).toBe(
@@ -170,11 +170,11 @@ describe("update conversation notices", () => {
   });
 
   it("recognizes a queued words-only outcome but never a queued progress message", () => {
-    const directions = " Check Settings → Updates in the Aurotrone app.";
+    const directions = " Check Settings → Updates in the Max app.";
     expect(
       isUpdateRunTerminalNoticeText("The update didn’t start automatically." + directions),
     ).toBe(true);
-    expect(isUpdateRunTerminalNoticeText("Aurotrone is updating." + directions)).toBe(false);
+    expect(isUpdateRunTerminalNoticeText("Max is updating." + directions)).toBe(false);
   });
 
   it("offers a link for unresolved readiness, but adds nothing on a clean outcome", () => {
@@ -187,14 +187,14 @@ describe("update conversation notices", () => {
         options,
       ),
     ).toBe(
-      "Aurotrone is installed, but Gateway readiness hasn’t been confirmed.\n\n[Check Settings → Updates in the Control UI](/settings/updates)",
+      "Max is installed, but Gateway readiness hasn’t been confirmed.\n\n[Check Settings → Updates in the Control UI](/settings/updates)",
     );
     expect(
       renderUpdateRunNotice({ ...skipped, reason: "already-current" }, "finished", options),
-    ).toBe("Aurotrone is already up to date.");
+    ).toBe("Max is already up to date.");
     expect(
       renderUpdateRunNotice({ ...skipped, status: "succeeded", reason: null }, "finished", options),
-    ).toBe("Aurotrone updated.");
+    ).toBe("Max updated.");
   });
 
   it.each([
@@ -208,11 +208,11 @@ describe("update conversation notices", () => {
       "rolled-back",
       "restart-unhealthy",
       "restarting",
-      "The update failed. Aurotrone returned to the previous version.",
+      "The update failed. Max returned to the previous version.",
     ],
-    ["failed", "repair-failed", "repairing", "Aurotrone couldn’t finish the repair."],
-    ["succeeded", null, "plugins", "Aurotrone updated, but plugin maintenance didn’t finish."],
-    ["succeeded", null, "cleanup", "Aurotrone updated, but some update work didn’t finish."],
+    ["failed", "repair-failed", "repairing", "Max couldn’t finish the repair."],
+    ["succeeded", null, "plugins", "Max updated, but plugin maintenance didn’t finish."],
+    ["succeeded", null, "cleanup", "Max updated, but some update work didn’t finish."],
     [
       "skipped",
       "managed-service-handoff-already-running",
@@ -223,7 +223,7 @@ describe("update conversation notices", () => {
       "skipped",
       "gateway-readiness-unverified",
       null,
-      "Aurotrone is installed, but Gateway readiness hasn’t been confirmed.",
+      "Max is installed, but Gateway readiness hasn’t been confirmed.",
     ],
   ] as const)("offers one recovery path for %s (%s, %s)", (status, reason, step, outcome) => {
     const run = {
@@ -237,7 +237,7 @@ describe("update conversation notices", () => {
         { settingsAvailable: true, detailsUrl: "/operator/settings/updates" },
         "\n\n[Check Settings → Updates in the Control UI](/operator/settings/updates)",
       ],
-      [{ settingsAvailable: true }, " Check Settings → Updates in the Aurotrone app."],
+      [{ settingsAvailable: true }, " Check Settings → Updates in the Max app."],
       [{ settingsAvailable: false }, " Ask the Gateway operator to check its update status."],
     ] as const;
     for (const [options, suffix] of destinations) {
@@ -255,41 +255,41 @@ describe("update conversation notices", () => {
         {
           step: "plugins",
           status: "failed",
-          detail: "Download failed.\nRun `aurotrone plugins update --all` to retry.",
+          detail: "Download failed.\nRun `max plugins update --all` to retry.",
         },
       ],
     });
     expect(text).toBe(
-      "⚠️ Aurotrone updated.\nPlugin maintenance didn't finish.\nFor details, open Settings → Updates in the Aurotrone app or run `aurotrone update status` in your terminal.",
+      "⚠️ Max updated.\nPlugin maintenance didn't finish.\nFor details, open Settings → Updates in the Max app or run `max update status` in your terminal.",
     );
     expect(isUpdateRunTerminalNoticeText(text)).toBe(true);
   });
 
   it("uses whole fallback commands for unsafe and oversized plugin selectors", () => {
     expect(createPluginMaintenanceRetry("update", ["--accept-capabilities"]).command).toBe(
-      "aurotrone plugins update --all",
+      "max plugins update --all",
     );
     expect(createPluginMaintenanceRetry("reload", ["p".repeat(200)]).command).toBe(
-      "aurotrone plugins reload --help",
+      "max plugins reload --help",
     );
   });
 
   it("asks once for consent-blocked plugins with the reviewing command", () => {
     expect(createPluginMaintenanceRetry("update", ["enterpret", "linear"], true).fact.message).toBe(
-      "enterpret and linear want new permissions: run `aurotrone plugins update enterpret linear` to review and approve.",
+      "enterpret and linear want new permissions: run `max plugins update enterpret linear` to review and approve.",
     );
     expect(createPluginMaintenanceRetry("update", ["linear"], true).fact.message).toBe(
-      "linear wants new permissions: run `aurotrone plugins update linear` to review and approve.",
+      "linear wants new permissions: run `max plugins update linear` to review and approve.",
     );
   });
 
   it("only announces the current milestone", () => {
     const requested = { status: "running" as const, phase: "requested" as const, reason: null };
     expect(renderUpdateRunNotice(requested, "parking")).toBe(
-      "⏳ Preparing to restart Aurotrone… The update is not complete yet.",
+      "⏳ Preparing to restart Max… The update is not complete yet.",
     );
     expect(renderUpdateRunNotice({ ...requested, phase: "activating" }, "activating")).toBe(
-      "⏳ Preparing to restart Aurotrone… The update is not complete yet.",
+      "⏳ Preparing to restart Max… The update is not complete yet.",
     );
     expect(renderUpdateRunNotice(requested, "activating")).toBeNull();
     expect(renderUpdateRunNotice(requested, "verifying")).toBeNull();
@@ -299,7 +299,7 @@ describe("update conversation notices", () => {
       expect(renderUpdateRunNotice(progressed, "parking")).toBeNull();
       expect(renderUpdateRunNotice(progressed, "ack")).toBeNull();
       expect(renderUpdateRunSummary(progressed)).toContain(
-        `Aurotrone update in progress: ${phase}.`,
+        `Max update in progress: ${phase}.`,
       );
     }
     expect(
@@ -308,7 +308,7 @@ describe("update conversation notices", () => {
   });
 
   it("states the recorded failure cause once, without stack frames or internal labels", () => {
-    const cause = "ENOENT: no such file or directory, open '/opt/aurotrone/dist/manifest.json'";
+    const cause = "ENOENT: no such file or directory, open '/opt/max/dist/manifest.json'";
     const run = {
       status: "failed" as const,
       phase: "finished" as const,
@@ -318,9 +318,9 @@ describe("update conversation notices", () => {
         {
           step: "outcome",
           status: "failed" as const,
-          detail: `file:///opt/aurotrone/dist/check-release.js:4\n  ^\n\nError: ${cause}\n    at Object.readFileSync (node:fs:441:20)\nCaused by: quota exceeded\n    at x (/opt/x.js:1:1)\n\nNode.js v24.22.1`,
+          detail: `file:///opt/max/dist/check-release.js:4\n  ^\n\nError: ${cause}\n    at Object.readFileSync (node:fs:441:20)\nCaused by: quota exceeded\n    at x (/opt/x.js:1:1)\n\nNode.js v24.22.1`,
           stdoutTail: `npm error Error: ${cause}\nnpm error     at main (/opt/x.js:1:1)`,
-          stderrTail: `aurotrone: WARNING: old Node\n[aurotrone] The CLI command failed.\n[aurotrone] Reason: ${cause}\n[aurotrone] For help, run \`aurotrone doctor\`.`,
+          stderrTail: `max: WARNING: old Node\n[max] The CLI command failed.\n[max] Reason: ${cause}\n[max] For help, run \`max doctor\`.`,
           failureFacts: [
             {
               check: "config",
@@ -334,7 +334,7 @@ describe("update conversation notices", () => {
     };
     const text = renderUpdateRunSummary(run);
     expect(text.split("\n")[1]).toBe(
-      `Update failed while preparing the update. file:///opt/aurotrone/dist/check-release.js:4 ${cause} Caused by: quota exceeded gateway.port: Expected a number.`,
+      `Update failed while preparing the update. file:///opt/max/dist/check-release.js:4 ${cause} Caused by: quota exceeded gateway.port: Expected a number.`,
     );
     expect(
       isUpdateRunTerminalNoticeText(
@@ -367,7 +367,7 @@ describe("update conversation notices", () => {
       "Build failed src/broken.ts:1:30 Unexpected token",
     ],
     [
-      "Error: Build failed\n…\nwarning: unused\nsrc/broken.ts:1:30 Unexpected token\n    at build (/opt/build.js:1:1)\n[aurotrone] For help, run `aurotrone doctor`.",
+      "Error: Build failed\n…\nwarning: unused\nsrc/broken.ts:1:30 Unexpected token\n    at build (/opt/build.js:1:1)\n[max] For help, run `max doctor`.",
       "Build failed src/broken.ts:1:30 Unexpected token",
     ],
     [
@@ -393,10 +393,10 @@ describe("update conversation notices", () => {
     expect(
       failure(
         "install-failed",
-        "npm error [aurotrone] error: could not remove the legacy package install guard: EPERM\n[aurotrone] For help, run `aurotrone doctor`.",
+        "npm error [max] error: could not remove the legacy package install guard: EPERM\n[max] For help, run `max doctor`.",
       ),
     ).toBe(
-      "Update failed while preparing the update. [aurotrone] error: could not remove the legacy package install guard: EPERM",
+      "Update failed while preparing the update. [max] error: could not remove the legacy package install guard: EPERM",
     );
   });
 
@@ -491,10 +491,10 @@ describe("update conversation notices", () => {
     const text = renderUpdateRunSummary(run);
     expect(text.split("\n")[0]).toBe(
       status === "succeeded"
-        ? "✅ Aurotrone repair completed for 2.0.0."
-        : "⚠️ Aurotrone couldn't finish the repair.",
+        ? "✅ Max repair completed for 2.0.0."
+        : "⚠️ Max couldn't finish the repair.",
     );
-    expect(text).not.toContain("Aurotrone updated");
+    expect(text).not.toContain("Max updated");
     if (status === "succeeded") {
       expect(text).toContain(
         "Repaired update: The earlier update failed during Gateway readiness.",
@@ -504,7 +504,7 @@ describe("update conversation notices", () => {
   });
 
   it("keeps the completed startup refusal's cause and remedy", () => {
-    const remedy = "Run `aurotrone --profile work doctor --fix` before retrying.";
+    const remedy = "Run `max --profile work doctor --fix` before retrying.";
     const text = renderUpdateRunSummary({
       status: "failed",
       reason: "candidate-refused-startup",
@@ -542,8 +542,8 @@ describe("update conversation notices", () => {
       message,
       "EACCES",
       compensation,
-      "aurotrone triage",
-      "aurotrone update status",
+      "max triage",
+      "max update status",
     ]) {
       expect(text).toContain(fact);
     }
@@ -566,19 +566,19 @@ describe("update conversation notices", () => {
       status: "failed" as const,
       reason: "abandoned",
       steps: [{ step: "reconcile:acknowledged", status: "completed" as const }],
-      origin: { nextAction: "Run `aurotrone update repair` before retrying." },
+      origin: { nextAction: "Run `max update repair` before retrying." },
     };
     const text = renderUpdateRunSummary(run);
     expect(text).toContain("abandoned update reconciled");
-    expect(text).not.toContain("aurotrone update repair");
+    expect(text).not.toContain("max update repair");
     expect(
       renderUpdateRunNotice({ ...run, phase: "finished" }, "finished", {
         detailsUrl: "/settings/updates",
       }),
     ).toBe(
-      "Aurotrone marked an earlier interrupted update as handled.\n\n[Check Settings → Updates in the Control UI](/settings/updates)",
+      "Max marked an earlier interrupted update as handled.\n\n[Check Settings → Updates in the Control UI](/settings/updates)",
     );
-    expect(isUpdateRunTerminalNoticeText("Aurotrone reconciled an abandoned update.")).toBe(true);
+    expect(isUpdateRunTerminalNoticeText("Max reconciled an abandoned update.")).toBe(true);
     expect(run.status).toBe("failed");
     expect(isUpdateRunTerminalNoticeText(text)).toBe(true);
   });

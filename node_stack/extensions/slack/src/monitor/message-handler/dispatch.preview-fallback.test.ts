@@ -1,18 +1,18 @@
 import { realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
+} from "max/plugin-sdk/channel-test-helpers";
 import {
   createReplyDispatcher,
   finalizeInboundContext,
   type GetReplyOptions,
   type ReplyPayload,
-} from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-runtime";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { buildSlackCompleteBlocksFallbackText } from "../../blocks-fallback.js";
 import { slackSetupPlugin } from "../../channel.setup.js";
@@ -60,7 +60,7 @@ const THREAD_TS = "thread-1";
 const STREAM_MESSAGE_TS = "171234.567";
 const SAME_TEXT = "same reply";
 const PROGRESS_LINK_CONFIG = {
-  gateway: { publicOrigin: "https://team.aurotrone.ai", controlUi: { basePath: "/aurotrone" } },
+  gateway: { publicOrigin: "https://team.max.ai", controlUi: { basePath: "/max" } },
 };
 const REVIEW_WORK_START = {
   kind: "item",
@@ -281,8 +281,8 @@ function createPreparedSlackMessage(params: DispatchOptions = {}): PreparedSlack
       botToken: "xoxb-test",
       app: { client: { chat: { postMessage: postMessageMock, update: chatUpdateMock } } },
       teamId: "T1",
-      botUserId: "U_AUROTRONE",
-      botId: "B_AUROTRONE",
+      botUserId: "U_MAX",
+      botId: "B_MAX",
       textLimit: 4000,
       typingReaction: "",
       historyLimit: 0,
@@ -387,14 +387,14 @@ async function dispatchNativeProgressScenario(
 }
 
 // mock-isolation: Keep status reactions local to this dispatch fixture.
-vi.mock("aurotrone/plugin-sdk/channel-feedback", () => ({
+vi.mock("max/plugin-sdk/channel-feedback", () => ({
   createStatusReactionController: () => statusReactionControllerMock,
   logAckFailure: () => {},
   logTypingFailure: () => {},
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return {
     ...actual,
     createChannelProgressDraftCompositor: (
@@ -411,8 +411,8 @@ vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
+vi.mock("max/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/plugin-runtime")>();
   return { ...actual, getGlobalHookRunner: getGlobalHookRunnerMock };
 });
 
@@ -492,8 +492,8 @@ vi.mock("../replies.js", async (importOriginal) => ({
 
 vi.mock("../../send.js", () => ({ sendMessageSlack: sendMessageSlackMock }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   type DispatchParams = Parameters<typeof actual.dispatchChannelInboundTurn>[0];
   return {
     ...actual,
@@ -735,7 +735,7 @@ it.each(["final", "block"] as const)("settles Block Kit work links after %s", as
     [`Open ${"🚀".repeat(34)}…`, ...[2, 3, 4, 5].map((n) => `Open work session ${n}`)].map(
       (text, i) => ({
         type: "button",
-        action_id: `aurotrone:session_link${i ? `:${i}` : ""}`,
+        action_id: `max:session_link${i ? `:${i}` : ""}`,
         url: workSession(i + 1).url,
         text: { type: "plain_text", text },
       }),
@@ -795,7 +795,7 @@ it.each([
   async ({ agents, withMedia }) => {
     useRealChannelInboundTurn = true;
     mockedNativeStreaming = true;
-    const { resolveGroupThreadMentionFacts } = await import("aurotrone/plugin-sdk/channel-inbound");
+    const { resolveGroupThreadMentionFacts } = await import("max/plugin-sdk/channel-inbound");
     const workspaceRoot = realpathSync(tmpdir());
     const cfg = {
       agents: {
@@ -1246,7 +1246,7 @@ it("batches native milestone updates and prevents pending updates after final de
 it("flushes approval attention immediately while ordinary progress is batched", async () => {
   vi.useFakeTimers();
   const pending = taskUpdate(
-    expect.stringMatching(/^aurotrone-attention-/u),
+    expect.stringMatching(/^max-attention-/u),
     "Approval required: run checks; approval requested",
     "pending",
   );
@@ -1263,7 +1263,7 @@ it("flushes approval attention immediately while ordinary progress is batched", 
   );
   expect(
     collectNativeTaskUpdates().filter(
-      (task) => typeof task.id === "string" && task.id.startsWith("aurotrone-attention-"),
+      (task) => typeof task.id === "string" && task.id.startsWith("max-attention-"),
     ),
   ).toEqual([pending, { ...pending, status: "complete" }]);
   expectNativeStreamText(`\n${FINAL_REPLY_TEXT}`);
@@ -1453,7 +1453,7 @@ it.each(["final", "progress", "block"] as const)(
       expect(mockRecord(startSlackStreamMock, 1).chunks).toEqual(
         expect.arrayContaining([
           taskUpdate(
-            expect.stringMatching(/^aurotrone-attention-/u),
+            expect.stringMatching(/^max-attention-/u),
             expect.stringContaining("verify"),
             "pending",
           ),

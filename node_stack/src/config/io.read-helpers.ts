@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString } from "@max/normalization-core/string-coerce";
 import JSON5 from "json5";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { isTruthyEnvValue } from "../infra/env.js";
@@ -30,7 +30,7 @@ import type {
 import { normalizeLegacyWorkboardDatabaseConfig } from "./legacy-workboard-database.js";
 import { resolveConfigPath, resolveIncludeRoots, resolveStateDir } from "./paths.js";
 import { createConfigResolutionFacts, type ConfigResolutionFacts } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export function hashConfigRaw(raw: string | null): string {
   return raw === null ? hashConfigIncludeRaw(null) : sha256Hex(raw);
@@ -70,8 +70,8 @@ export function resolveConfigSnapshotHash(snapshot: {
   return hash ?? (typeof snapshot.raw === "string" ? hashConfigRaw(snapshot.raw) : null);
 }
 
-export function coerceConfig(value: unknown): AurotroneConfig {
-  return (asOptionalRecord(value) ?? {}) as AurotroneConfig;
+export function coerceConfig(value: unknown): MaxConfig {
+  return (asOptionalRecord(value) ?? {}) as MaxConfig;
 }
 
 export function hasConfigMeta(value: unknown): boolean {
@@ -126,8 +126,8 @@ export function normalizeConfigIoDeps(overrides: ConfigIoDeps = {}): NormalizedC
     measure: overrides.measure ?? (async (_name, run) => await run()),
     suppressFutureVersionWarning:
       overrides.suppressFutureVersionWarning ??
-      (isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS) ||
-        isTruthyEnvValue(env.AUROTRONE_UPDATE_POST_CORE)),
+      (isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS) ||
+        isTruthyEnvValue(env.MAX_UPDATE_POST_CORE)),
     observe: overrides.observe ?? true,
   };
 }
@@ -272,7 +272,7 @@ export function resolveConfigForRead(
   lowerPrecedenceEnv: Readonly<Record<string, string>> = {},
 ): ConfigReadResolution {
   if (resolvedIncludes && typeof resolvedIncludes === "object" && "env" in resolvedIncludes) {
-    applyConfigEnvVars(resolvedIncludes as AurotroneConfig, env, { lowerPrecedenceEnv });
+    applyConfigEnvVars(resolvedIncludes as MaxConfig, env, { lowerPrecedenceEnv });
   }
   const envWarnings: EnvSubstitutionWarning[] = [];
   const pendingEnvSecretRefs = new Map<string, string>();

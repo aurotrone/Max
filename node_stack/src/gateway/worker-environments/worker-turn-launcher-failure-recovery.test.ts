@@ -18,7 +18,7 @@ import {
   type SessionPlacementAdmissionProvider,
 } from "../../agents/session-placement-admission.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { NODE_WORKER_SUPERVISOR_LAUNCH_COMMAND } from "../../infra/node-commands.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../../infra/node-runner-inventory.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
@@ -749,34 +749,34 @@ describe("worker turn launcher failure recovery", () => {
       });
 
       const gatewayEnv = captureEnv([
-        "AUROTRONE_STATE_DIR",
-        "AUROTRONE_CONFIG_PATH",
-        "AUROTRONE_AGENT_DIR",
-        "AUROTRONE_GATEWAY_TOKEN",
-        "AUROTRONE_TEST_MINIMAL_GATEWAY",
-        "AUROTRONE_SKIP_CHANNELS",
-        "AUROTRONE_SKIP_GMAIL_WATCHER",
-        "AUROTRONE_SKIP_CRON",
-        "AUROTRONE_SKIP_CANVAS_HOST",
-        "AUROTRONE_SKIP_BROWSER_CONTROL_SERVER",
-        "AUROTRONE_SKIP_PROVIDERS",
-        "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+        "MAX_STATE_DIR",
+        "MAX_CONFIG_PATH",
+        "MAX_AGENT_DIR",
+        "MAX_GATEWAY_TOKEN",
+        "MAX_TEST_MINIMAL_GATEWAY",
+        "MAX_SKIP_CHANNELS",
+        "MAX_SKIP_GMAIL_WATCHER",
+        "MAX_SKIP_CRON",
+        "MAX_SKIP_CANVAS_HOST",
+        "MAX_SKIP_BROWSER_CONTROL_SERVER",
+        "MAX_SKIP_PROVIDERS",
+        "MAX_DISABLE_BUNDLED_PLUGINS",
       ]);
       restoreGatewayEnv = () => gatewayEnv.restore();
       const stateDir = path.dirname(path.dirname(fx.database.path));
-      const gatewayConfigPath = path.join(stateDir, "aurotrone-gateway-proof.json");
-      process.env.AUROTRONE_STATE_DIR = stateDir;
-      process.env.AUROTRONE_CONFIG_PATH = gatewayConfigPath;
-      delete process.env.AUROTRONE_AGENT_DIR;
-      delete process.env.AUROTRONE_GATEWAY_TOKEN;
-      delete process.env.AUROTRONE_TEST_MINIMAL_GATEWAY;
-      process.env.AUROTRONE_SKIP_CHANNELS = "1";
-      process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
-      process.env.AUROTRONE_SKIP_CRON = "1";
-      process.env.AUROTRONE_SKIP_CANVAS_HOST = "1";
-      process.env.AUROTRONE_SKIP_BROWSER_CONTROL_SERVER = "1";
-      process.env.AUROTRONE_SKIP_PROVIDERS = "1";
-      process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
+      const gatewayConfigPath = path.join(stateDir, "max-gateway-proof.json");
+      process.env.MAX_STATE_DIR = stateDir;
+      process.env.MAX_CONFIG_PATH = gatewayConfigPath;
+      delete process.env.MAX_AGENT_DIR;
+      delete process.env.MAX_GATEWAY_TOKEN;
+      delete process.env.MAX_TEST_MINIMAL_GATEWAY;
+      process.env.MAX_SKIP_CHANNELS = "1";
+      process.env.MAX_SKIP_GMAIL_WATCHER = "1";
+      process.env.MAX_SKIP_CRON = "1";
+      process.env.MAX_SKIP_CANVAS_HOST = "1";
+      process.env.MAX_SKIP_BROWSER_CONTROL_SERVER = "1";
+      process.env.MAX_SKIP_PROVIDERS = "1";
+      process.env.MAX_DISABLE_BUNDLED_PLUGINS = "1";
       resetGatewayTestState();
 
       const preAgentDir = agentDirFor("main");
@@ -784,7 +784,7 @@ describe("worker turn launcher failure recovery", () => {
       const preConfig = configFor("main", preAgentDir, profileId);
       const postAgentId = "postdispatch";
       const postAgentDir = agentDirFor(postAgentId);
-      const gatewayConfig: AurotroneConfig = {
+      const gatewayConfig: MaxConfig = {
         ...preConfig,
         session: { store: fx.sessionTarget.storePath },
         agents: {
@@ -810,10 +810,10 @@ describe("worker turn launcher failure recovery", () => {
       let workerFailure: unknown;
       let mainPlacementCalls = 0;
       let postPlacementCalls = 0;
-      const expectRetry = process.env.AUROTRONE_EXPECT_PROBE_RETRY !== "false";
+      const expectRetry = process.env.MAX_EXPECT_PROBE_RETRY !== "false";
       uninstallPlacement = installSessionPlacementAdmissionProvider({
         assertCompactionSuccessorAllowed: () => {},
-        resolveRuntimeOverride: async () => "aurotrone",
+        resolveRuntimeOverride: async () => "max",
         executeLocalTurn: async <T>(
           _claim: Parameters<SessionPlacementAdmissionProvider["executeLocalTurn"]>[0],
           runLocal: () => Promise<T>,

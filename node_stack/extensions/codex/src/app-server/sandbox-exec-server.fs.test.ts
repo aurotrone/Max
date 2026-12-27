@@ -1,4 +1,4 @@
-import type { SandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
+import type { SandboxFsBridge } from "max/plugin-sdk/sandbox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import { ensureCodexSandboxExecServerEnvironment } from "./sandbox-exec-server.js";
@@ -69,7 +69,7 @@ function makeWorkspacePolicy(path: unknown, access: "read" | "deny" = "deny") {
   });
 }
 
-describe("Aurotrone Codex sandbox exec-server filesystem", () => {
+describe("Max Codex sandbox exec-server filesystem", () => {
   it("returns the required Codex file size in sandbox metadata", async () => {
     const socket = await connect({
       stat: async () => ({ type: "file", size: 1234, mtimeMs: 5678 }),
@@ -404,7 +404,7 @@ describe("Aurotrone Codex sandbox exec-server filesystem", () => {
   });
 });
 
-describe("Aurotrone Codex sandbox exec-server filesystem streaming", () => {
+describe("Max Codex sandbox exec-server filesystem streaming", () => {
   it("streams sandbox files through connection-owned Codex file handles", async () => {
     const data = Buffer.from("0123456789");
     const readFile = vi.fn(async () => data);

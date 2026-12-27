@@ -102,7 +102,7 @@ function renderMoveToProjectDialog(
   }
   const title = t("chat.sessionHeader.moveToProject.title");
   return (
-    <aurotrone-modal-dialog
+    <max-modal-dialog
       class="move-to-project-dialog"
       label={title}
       onModal-cancel={(event: Event) => {
@@ -123,11 +123,11 @@ function renderMoveToProjectDialog(
                   {formatUiError(failure(), t("chat.sessionHeader.moveToProject.failed"))}
                 </InlineAlert>
               </div>
-              <aurotrone-modal-actions class="oc-dialog__footer">
+              <max-modal-actions class="oc-dialog__footer">
                 <button type="button" class="btn primary" onClick={close}>
                   {t("common.close")}
                 </button>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </>
           )}
         >
@@ -145,11 +145,11 @@ function renderMoveToProjectDialog(
                   <div class="oc-dialog__body">
                     <p>{options().reason ?? t("chat.sessionHeader.moveToProject.noProjects")}</p>
                   </div>
-                  <aurotrone-modal-actions class="oc-dialog__footer">
+                  <max-modal-actions class="oc-dialog__footer">
                     <button type="button" class="btn primary" onClick={close}>
                       {t("common.close")}
                     </button>
-                  </aurotrone-modal-actions>
+                  </max-modal-actions>
                 </>
               }
             >
@@ -196,15 +196,15 @@ function renderMoveToProjectDialog(
                   </InlineAlert>
                 </Show>
               </div>
-              <aurotrone-modal-actions class="oc-dialog__footer">
+              <max-modal-actions class="oc-dialog__footer">
                 <button type="submit" class="btn primary" disabled={moving()}>
                   {t("chat.sessionHeader.moveToProject.move")}
                 </button>
-              </aurotrone-modal-actions>
+              </max-modal-actions>
             </Show>
           </Loading>
         </Errored>
       </form>
-    </aurotrone-modal-dialog>
+    </max-modal-dialog>
   );
 }

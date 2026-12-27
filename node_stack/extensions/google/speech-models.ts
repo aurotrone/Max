@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { GOOGLE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 export const DEFAULT_GOOGLE_TTS_MODEL = "gemini-3.1-flash-tts-preview";
@@ -44,7 +44,7 @@ export function assertSupportedGoogleTtsModel(model: string): void {
   }
   if (model.includes("gemini-3.8-") && model.includes("-tts")) {
     throw new Error(
-      `Google TTS model ${model} is not supported. Aurotrone sends Gemini 3.8 TTS through the Interactions API; supported models: ${GOOGLE_TTS_INTERACTIONS_MODELS.join(", ")}.`,
+      `Google TTS model ${model} is not supported. Max sends Gemini 3.8 TTS through the Interactions API; supported models: ${GOOGLE_TTS_INTERACTIONS_MODELS.join(", ")}.`,
     );
   }
 }

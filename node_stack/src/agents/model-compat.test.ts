@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Model } from "aurotrone/plugin-sdk/llm";
+import type { Model } from "max/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const resolveProviderRuntimePlugin = vi.hoisted(() => vi.fn());
@@ -21,7 +21,7 @@ const baseModel = (overrides: Partial<Model>): Model =>
   });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
   resolveProviderRuntimePlugin.mockReset().mockReturnValue(undefined);
 });
 

@@ -19,15 +19,15 @@ import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { createUpdateRunRecordFixture } from "../infra/update-run-record.test-support.js";
 import { ABANDONED_UPDATE_RUN_MS } from "../infra/update-run-timeouts.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { noteStaleUpdateRuns } from "./doctor-update-run.js";
 
 const snapshot = vi.hoisted(() => ({ active: false }));
-vi.mock("../state/aurotrone-state-db-readonly.js", async (original) => ({
-  ...(await original<typeof import("../state/aurotrone-state-db-readonly.js")>()),
-  withAurotroneStateDatabaseReadSnapshot: vi.fn(async (operation: () => Promise<unknown>) => {
+vi.mock("../state/max-state-db-readonly.js", async (original) => ({
+  ...(await original<typeof import("../state/max-state-db-readonly.js")>()),
+  withMaxStateDatabaseReadSnapshot: vi.fn(async (operation: () => Promise<unknown>) => {
     snapshot.active = true;
     try {
       return await operation();
@@ -52,7 +52,7 @@ vi.mock("../infra/update-run-interruption-worker.js", () => ({
 const listRuns = vi.mocked(listUpdateRunsAsync);
 const readCandidate = vi.mocked(readInterruptedUpdateCandidateAsync);
 const reconcile = vi.mocked(reconcileInterruptedUpdateRuns);
-const readSnapshot = vi.mocked(withAurotroneStateDatabaseReadSnapshot);
+const readSnapshot = vi.mocked(withMaxStateDatabaseReadSnapshot);
 const noteMock = vi.mocked(note);
 
 beforeEach(() => {
@@ -69,7 +69,7 @@ function runtimeFailure() {
 
 function recordWarning(runId: string, detail: string, endedAtMs = 1, suffix = "") {
   recordUpdateRunStep(runId, {
-    step: `warning:aurotrone doctor${suffix}`,
+    step: `warning:max doctor${suffix}`,
     status: "completed",
     detail,
     endedAtMs,
@@ -88,7 +88,7 @@ function expectHistoryNote(message: string) {
 }
 
 it("keeps history read failure advisory without refreshing a running update", async () => {
-  await withAurotroneTestState({ label: "update-history-refusal" }, async () => {
+  await withMaxTestState({ label: "update-history-refusal" }, async () => {
     const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now() - ABANDONED_UPDATE_RUN_MS - 1);
     let run: UpdateRunRecord;
     try {
@@ -117,8 +117,8 @@ it("keeps history read failure advisory without refreshing a running update", as
 });
 
 it("repairs config after update history discovery cannot launch its runtime", async () => {
-  const databasePath = await withAurotroneTestState(
-    { label: "history-failure-config-repair", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  const databasePath = await withMaxTestState(
+    { label: "history-failure-config-repair", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       try {
         await state.writeConfig({
@@ -136,10 +136,10 @@ it("repairs config after update history discovery cannot launch its runtime", as
           gateway: { bind: "loopback" },
         });
         expectHistoryNote("EACCES");
-        return state.statePath("state", "aurotrone.sqlite");
+        return state.statePath("state", "max.sqlite");
       } finally {
         await state.restoreEnv();
-        retireSqliteDatabaseAdmissionForPath(state.statePath("state", "aurotrone.sqlite"));
+        retireSqliteDatabaseAdmissionForPath(state.statePath("state", "max.sqlite"));
       }
     },
   );
@@ -149,12 +149,12 @@ it("repairs config after update history discovery cannot launch its runtime", as
 });
 
 it("keeps a warning visible when the existing history database cannot record it", async () => {
-  await withAurotroneTestState({ label: "history-warning-unavailable" }, async (state) => {
+  await withMaxTestState({ label: "history-warning-unavailable" }, async (state) => {
     listRuns.mockRejectedValue(new Error("history unavailable"));
     await expect(noteStaleUpdateRuns()).resolves.toBeUndefined();
     expectHistoryNote("history unavailable");
     expectHistoryNote("warning could not be saved");
-    await expect(fs.access(state.statePath("state", "aurotrone.sqlite"))).rejects.toHaveProperty(
+    await expect(fs.access(state.statePath("state", "max.sqlite"))).rejects.toHaveProperty(
       "code",
       "ENOENT",
     );
@@ -177,7 +177,7 @@ it("keeps foreign-destination remediation visible until a later successful updat
     before: { version: "2026.7.1-2" },
     origin: {
       nextAction:
-        "https://docs.aurotrone.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
+        "https://docs.max.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
     },
     steps: [{ step: "global-install-foreign-destination", status: "failed" }],
   });
@@ -187,7 +187,7 @@ it("keeps foreign-destination remediation visible until a later successful updat
   expect(note).toHaveBeenCalledOnce();
   expectHistoryNote("(global-install-foreign-destination).");
   expectHistoryNote(
-    "https://docs.aurotrone.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
+    "https://docs.max.ai/cli/update/repair-and-recovery#node-and-global-install-permissions",
   );
 
   latest = {
@@ -228,11 +228,11 @@ it("refreshes history outside the discovery snapshot after settling an interrupt
 });
 
 it("stops replaying resolved state migration warnings without erasing history", async () => {
-  await withAurotroneTestState({ label: "update-warning-resolution" }, async () => {
+  await withMaxTestState({ label: "update-warning-resolution" }, async () => {
     const pending = (pluginId: string) => ({
       pluginId,
       reason: "The plugin has not reported completion.",
-      command: "aurotrone doctor --fix",
+      command: "max doctor --fix",
     });
     await recordDeferredPluginMigrations({
       pending: [pending("resolved"), pending("unfinished")],
@@ -282,7 +282,7 @@ it("stops replaying resolved state migration warnings without erasing history", 
 it.each(["completed", "skipped", undefined] as const)(
   "uses the selected historical run's model retirement receipt (%s)",
   async (status) => {
-    await withAurotroneTestState({ label: "model-retirement-history" }, async () => {
+    await withMaxTestState({ label: "model-retirement-history" }, async () => {
       const warning = "Model retirement deferred until configured plugin installation converges.";
       const run = createUpdateRun({ trigger: "cli" });
       recordWarning(run.runId, warning);

@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { runProcess, writeJson } from "./upgrade-survivor-shard.test-support.js";
 
 const temps = useAutoCleanupTempDirTracker(afterEach);
-const flag = "AUROTRONE_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE";
+const flag = "MAX_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE";
 const terminalOwner = "src/cli/update-cli/update-command-terminal-publication.ts";
 const message = "Service membership unverifiable on this host; using managed stop/update/start.";
 const warning = {
@@ -71,9 +71,9 @@ function target(current: boolean, incomplete = false) {
         HOME: root,
         HARNESS_ROOT_DIR: resolve("."),
         ROOT_DIR: selected,
-        AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
-        AUROTRONE_SELECTED_SHA: sha,
-        AUROTRONE_TOOLING_SHA: "a".repeat(40),
+        MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "1",
+        MAX_SELECTED_SHA: sha,
+        MAX_TOOLING_SHA: "a".repeat(40),
         ...extra,
       },
     );
@@ -145,10 +145,10 @@ function runRecovery(
         'run_update_restart_probe_gateway() { [ "$1" = start ]; }',
         'check_gateway_status() { [ "$FAIL_AT" != auth ]; }',
         'update_candidate() { [ "$#" -eq 3 ] && [ "$1" = 1 ] && [ "$FAIL_AT" != update ] || return 1; if [ "$RESIDENT" = 1 ]; then last_update_restart_route=resident; fi; }',
-        'aurotrone_e2e_maybe_timeout() { shift; "$@"; }',
-        'aurotrone() { if [ "$*" = --version ] && [ "$RESIDENT" = 1 ]; then printf "Aurotrone 2100.1.0 (fixture)\\n"; elif [ "$*" = "update status --json" ]; then cat "$ARTIFACT_ROOT/status.json"; if [ -f "$ARTIFACT_ROOT/status.next.json" ]; then mv "$ARTIFACT_ROOT/status.next.json" "$ARTIFACT_ROOT/status.json"; fi; else return 1; fi; }',
-        'aurotrone_e2e_print_log() { cat "$1"; }',
-        'node() { case "$1" in --input-type=module|-p) command node "$@" ;; *) case "$2" in assert-restart-serving-turn) [ "$FAIL_AT" != serving ] ;; assert-exec-approvals|assert-config) : ;; assert-state) [ "$AUROTRONE_UPGRADE_SURVIVOR_ASSERT_STAGE" = post-inference ] && printf "survival\\n" >> "$EVENTS" ;; *) return 1 ;; esac ;; esac; }',
+        'max_e2e_maybe_timeout() { shift; "$@"; }',
+        'max() { if [ "$*" = --version ] && [ "$RESIDENT" = 1 ]; then printf "Max 2100.1.0 (fixture)\\n"; elif [ "$*" = "update status --json" ]; then cat "$ARTIFACT_ROOT/status.json"; if [ -f "$ARTIFACT_ROOT/status.next.json" ]; then mv "$ARTIFACT_ROOT/status.next.json" "$ARTIFACT_ROOT/status.json"; fi; else return 1; fi; }',
+        'max_e2e_print_log() { cat "$1"; }',
+        'node() { case "$1" in --input-type=module|-p) command node "$@" ;; *) case "$2" in assert-restart-serving-turn) [ "$FAIL_AT" != serving ] ;; assert-exec-approvals|assert-config) : ;; assert-state) [ "$MAX_UPGRADE_SURVIVOR_ASSERT_STAGE" = post-inference ] && printf "survival\\n" >> "$EVENTS" ;; *) return 1 ;; esac ;; esac; }',
         "repair_update_restart_auth",
         'if [ "$RESIDENT" = 1 ]; then assert_survival; fi',
       ].join("\n"),
@@ -258,7 +258,7 @@ describe.skipIf(process.platform === "win32")("frozen managed membership contrac
     expect(f.select().status).not.toBe(0);
     const old = target(false);
     expectMode(old, "absent", {
-      AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
+      MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "0",
       [flag]: "native",
     });
   });

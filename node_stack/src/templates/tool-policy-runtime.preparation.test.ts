@@ -17,18 +17,18 @@ const worker = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Hold the worker response pending to observe the consent publication boundary.
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  runAurotroneStateWorkerOperation: worker.read,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  runMaxStateWorkerOperation: worker.read,
 }));
 // mock-isolation: Synthetic admission keeps this publication test independent of host database state.
-vi.mock("../state/aurotrone-state-worker-context.js", () => ({
-  captureAurotroneStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
+vi.mock("../state/max-state-worker-context.js", () => ({
+  captureMaxStateWorkerContext: () => ({ admission: { assertCurrent() {} } }),
 }));
 // mock-isolation: Trap every synchronous read so consent registration cannot silently use SQLite.
-vi.mock("../state/aurotrone-state-db-readonly.js", () => ({
+vi.mock("../state/max-state-db-readonly.js", () => ({
   isArtifactPreservingStateRead: () => false,
-  withExistingAurotroneStateDatabaseReadOnly: worker.mainRead,
-  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly: worker.mainRead,
+  withExistingMaxStateDatabaseReadOnly: worker.mainRead,
+  withExistingMaxStateDatabaseArtifactPreservingReadOnly: worker.mainRead,
 }));
 
 afterEach(() => {
@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 async function consentFixture(stateDir: string, lateRegistration = false) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const params = {
     agentId: "worker",
     agentTools: { profile: "full" as const, allow: ["read"] },
@@ -87,17 +87,17 @@ it("tells Doctor which consent fact is missing, not only that authority is unver
   }
   expect(scrubDoctorErrorMessage(refusal)).toBe(
     'Cannot verify the installed tool authority for Template-managed agent "worker": ' +
-      "Aurotrone state database has not initialized Template consent provenance. " +
-      "Repair the Aurotrone state database before running it.",
+      "Max state database has not initialized Template consent provenance. " +
+      "Repair the Max state database before running it.",
   );
 });
 
 it("keeps legacy installed-Template tool authority fail-closed without an update command", async () => {
   const { config, resolve } = await consentFixture("/template-consent-legacy");
-  worker.read.mockResolvedValueOnce([installRow("aurotrone.templateInstallRecord.v1", "old-grant")]);
+  worker.read.mockResolvedValueOnce([installRow("max.templateInstallRecord.v1", "old-grant")]);
 
   await setAppliedRuntimeConfigSnapshot(config, config);
 
-  expect(resolve).toThrow("aurotrone templates release worker");
+  expect(resolve).toThrow("max templates release worker");
   expect(worker.mainRead).not.toHaveBeenCalled();
 });

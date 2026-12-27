@@ -50,8 +50,8 @@ describe("legacy device identity Doctor migration", () => {
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
   beforeEach(() => {
-    stateDir = tempDirs.make("aurotrone-device-identity-migration-");
-    env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
+    stateDir = tempDirs.make("max-device-identity-migration-");
+    env = { ...process.env, HOME: stateDir, MAX_STATE_DIR: stateDir };
   });
 
   function withDatabase<T>(
@@ -434,7 +434,7 @@ describe("legacy device identity Doctor migration", () => {
     const original = await fsp.readFile(sourcePath);
     expect((await migrate()).warnings).toEqual([]);
     await fsp.writeFile(sourcePath, original);
-    const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
+    const sharedPath = path.join(stateDir, "state", "max.sqlite");
     await fsp.mkdir(path.dirname(sharedPath), { recursive: true });
     {
       using restored = openNodeSqliteDatabase(sharedPath);
@@ -602,8 +602,8 @@ describe("legacy device identity Doctor migration", () => {
       ],
     ];
     for (const [name, arrange] of cases) {
-      stateDir = tempDirs.make("aurotrone-device-identity-parity-");
-      env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
+      stateDir = tempDirs.make("max-device-identity-parity-");
+      env = { ...process.env, HOME: stateDir, MAX_STATE_DIR: stateDir };
       await arrange();
       const settled = !detect().hasLegacy;
       const forced = detect();
@@ -635,7 +635,7 @@ describe("legacy device identity Doctor migration", () => {
   it("requires exclusive state ownership", async () => {
     const sourcePath = await writeLegacy();
     const result = await withGatewayLockHeld(env, 18_790, () => migrate());
-    expect(result.warnings.join("\n")).toContain("Aurotrone state database is busy");
+    expect(result.warnings.join("\n")).toContain("Max state database is busy");
     expect(fs.existsSync(sourcePath)).toBe(true);
   });
 });

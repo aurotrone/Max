@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, beforeAll, beforeEach, expect, vi } from "vitest";
 import { readRequestText, respondJson } from "../../test/helpers/gateway-integration-fixtures.js";
 import {
@@ -19,7 +19,7 @@ import { clearRuntimeConfigSnapshot, getRuntimeConfig } from "../config/config.j
 import { resetConfigOverrides } from "../config/runtime-overrides.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { QueueConfig } from "../config/types.messages.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import {
@@ -406,29 +406,29 @@ export async function visibleAnswers(sessionKey: string) {
 
 beforeAll(async () => {
   resetGatewayState();
-  const home = tempDirs.make("aurotrone-sessions-provenance-");
-  const stateDir = path.join(home, ".aurotrone");
+  const home = tempDirs.make("max-sessions-provenance-");
+  const stateDir = path.join(home, ".max");
   workspace = path.join(home, "workspace");
   const emptyBundled = path.join(home, "empty-bundled-plugins");
   const token = `provenance-proof-${randomUUID()}`;
   const overrides = {
     HOME: home,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_GATEWAY_TOKEN: token,
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_BUNDLED_PLUGINS_DIR: emptyBundled,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_GATEWAY_TOKEN: token,
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_BUNDLED_PLUGINS_DIR: emptyBundled,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
   };
   const cleared = [
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_PROVIDERS",
-    "AUROTRONE_CONFIG_PATH",
-    "AUROTRONE_TEST_GATEWAY_OVERRIDE_TOKEN",
-    "AUROTRONE_TEST_RUNTIME_OVERRIDE_TOKEN",
-    "AUROTRONE_TEST_MINIMAL_GATEWAY",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_PROVIDERS",
+    "MAX_CONFIG_PATH",
+    "MAX_TEST_GATEWAY_OVERRIDE_TOKEN",
+    "MAX_TEST_RUNTIME_OVERRIDE_TOKEN",
+    "MAX_TEST_MINIMAL_GATEWAY",
   ];
   const environment = captureEnv([...Object.keys(overrides), ...cleared]);
   cleanups.push(async () => environment.restore());
@@ -446,7 +446,7 @@ beforeAll(async () => {
   const endpoint = await startProviderAndSink();
   const sinkPlugin = await writeSinkPlugin(workspace, `${endpoint}/sink`);
   const provider = buildMockOpenAiResponsesProvider(`${endpoint}/v1`, "proof-model");
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       ownership: "explicit",
       defaults: {
@@ -515,7 +515,7 @@ beforeAll(async () => {
     gateway = await startGatewayWithClient({
       cfg,
       dangerouslyAllowWorkerMessagesAsUser: sessionOrchestrator,
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
       token,
       portClaim: await acquireTestPortBlock({ offsets: [0, 1, 2, 3, 4] }),
       scopes: ["operator.admin", "operator.read", "operator.write"],

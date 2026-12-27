@@ -17,9 +17,9 @@ type Source = ReturnType<typeof committedSourceFixture>;
 
 function sourceEnv(source: { sha: string }, authorized = true) {
   return {
-    AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: authorized ? "1" : "0",
-    AUROTRONE_SELECTED_SHA: authorized ? source.sha : "",
-    AUROTRONE_TOOLING_SHA: authorized ? "b".repeat(40) : "",
+    MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: authorized ? "1" : "0",
+    MAX_SELECTED_SHA: authorized ? source.sha : "",
+    MAX_TOOLING_SHA: authorized ? "b".repeat(40) : "",
   };
 }
 
@@ -46,7 +46,7 @@ function writeFixture(
   return file;
 }
 
-function makeFixture(files: Record<string, string | object>, prefix = "aurotrone-live-stage-") {
+function makeFixture(files: Record<string, string | object>, prefix = "max-live-stage-") {
   const root = tempDirs.make(prefix);
   for (const [relative, content] of Object.entries(files)) {
     writeFixture(root, relative, content);
@@ -64,7 +64,7 @@ function removeObject(source: Source, expression: string) {
 }
 
 function committedSourceFixture(files: Record<string, string | null>) {
-  const root = tempDirs.make("aurotrone-frozen-source-");
+  const root = tempDirs.make("max-frozen-source-");
   for (const [relative, content] of Object.entries(files)) {
     if (content !== null) {
       writeFixture(root, relative, content);
@@ -157,12 +157,12 @@ function runConsumer(
       PATH: `${bin}:${process.env.PATH}`,
       TMPDIR: source.root,
       FIXTURE_DOCKER_LOG: dockerLog,
-      AUROTRONE_OPENAI_CHAT_TOOLS_PROFILE_FILE: profilePath,
-      AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE: "unsupported",
-      AUROTRONE_CURRENT_PACKAGE_TGZ: packagePath,
-      AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
-      AUROTRONE_SKIP_DOCKER_BUILD: "1",
-      AUROTRONE_DOCKER_E2E_REPO_ROOT: source.root,
+      MAX_OPENAI_CHAT_TOOLS_PROFILE_FILE: profilePath,
+      MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE: "unsupported",
+      MAX_CURRENT_PACKAGE_TGZ: packagePath,
+      MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: "",
+      MAX_SKIP_DOCKER_BUILD: "1",
+      MAX_DOCKER_E2E_REPO_ROOT: source.root,
       ...sourceEnv(source, authorized),
     },
   });
@@ -275,7 +275,7 @@ it.each([
     const { result, args } = runConsumer(source, consumer, { authorized, dockerStatus: 0 });
     expect(result.status, result.stderr).toBe(0);
     const mode = authorized && !supported ? "unsupported" : legacy ? "legacy" : "required";
-    expect(args).toContain(`AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE=${mode}`);
+    expect(args).toContain(`MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE=${mode}`);
     const configPath = path.join(source.root, "config.json");
     const configResult = spawnSync(
       process.execPath,
@@ -285,12 +285,12 @@ it.each([
         encoding: "utf8",
         env: {
           PATH: process.env.PATH,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_STATE_DIR: source.root,
-          AUROTRONE_TEST_WORKSPACE_DIR: path.join(source.root, "workspace"),
-          AUROTRONE_OPENAI_CHAT_TOOLS_MODEL: "openai/gpt-5.4-mini",
-          AUROTRONE_GATEWAY_TOKEN: "synthetic-gateway-token",
-          AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE: mode,
+          MAX_CONFIG_PATH: configPath,
+          MAX_STATE_DIR: source.root,
+          MAX_TEST_WORKSPACE_DIR: path.join(source.root, "workspace"),
+          MAX_OPENAI_CHAT_TOOLS_MODEL: "openai/gpt-5.4-mini",
+          MAX_GATEWAY_TOKEN: "synthetic-gateway-token",
+          MAX_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE: mode,
         },
       },
     );
@@ -496,16 +496,16 @@ it.each([
     const result = invoke(
       source,
       `
-    aurotrone_resolve_frozen_plugin_harness_capabilities "$2"
+    max_resolve_frozen_plugin_harness_capabilities "$2"
     DOCKER_ENV_ARGS=()
-    aurotrone_append_frozen_plugin_harness_docker_env
-    echo "$AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE:$AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE"
+    max_append_frozen_plugin_harness_docker_env
+    echo "$MAX_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE:$MAX_FROZEN_TARGET_PLUGIN_REINSTALL_MODE"
     echo "\${DOCKER_ENV_ARGS[*]}"
   `,
     );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe(
-      `current:${mode}\n${mode === "explicit" ? "-e AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE=explicit" : ""}\n`,
+      `current:${mode}\n${mode === "explicit" ? "-e MAX_FROZEN_TARGET_PLUGIN_REINSTALL_MODE=explicit" : ""}\n`,
     );
   },
 );
@@ -524,7 +524,7 @@ it.each([
   removeObject(source, `${source.sha}:${relative}`);
   const result = invoke(
     source,
-    `status=0; aurotrone_resolve_frozen_${resolver} "$2" "$3" || status=$?; exit "$status"`,
+    `status=0; max_resolve_frozen_${resolver} "$2" "$3" || status=$?; exit "$status"`,
   );
   expect(result.status, result.stderr).toBe(2);
   expect(result.stderr).toContain("unable to read selected source");
@@ -545,7 +545,7 @@ it.each(["symlink", "gitlink"] as const)(
     }
     const result = invoke(
       source,
-      `status=0; aurotrone_resolve_frozen_target_file "$2" ${metadata} fallback || status=$?; exit "$status"`,
+      `status=0; max_resolve_frozen_target_file "$2" ${metadata} fallback || status=$?; exit "$status"`,
     );
     expect(result.status, result.stderr).toBe(2);
     expect(result.stdout).toBe("");
@@ -555,11 +555,11 @@ it.each(["symlink", "gitlink"] as const)(
 it("allows only the explicitly directory-owned upgrade scenario tree", () => {
   const directory = "scripts/e2e/lib/upgrade-survivor";
   const source = committedSourceFixture({ [`${directory}/run.sh`]: "#!/bin/sh\n" });
-  const result = invoke(source, `aurotrone_resolve_frozen_target_file "$2" ${directory}`);
+  const result = invoke(source, `max_resolve_frozen_target_file "$2" ${directory}`);
   expect(result.status, result.stderr).toBe(0);
   expect(result.stdout).toBe(`${source.root}/${directory}\n`);
   removeObject(source, `${source.sha}:${directory}`);
-  const missing = invoke(source, `aurotrone_resolve_frozen_target_file "$2" ${directory}`);
+  const missing = invoke(source, `max_resolve_frozen_target_file "$2" ${directory}`);
   expect(missing.status, missing.stderr).toBe(2);
   expect(missing.stdout).toBe("");
 });
@@ -568,7 +568,7 @@ it("rejects an unsafe path instead of treating it as absent", () => {
   const source = committedSourceFixture({ "package.json": "{}\n" });
   const result = invoke(
     source,
-    'status=0; aurotrone_frozen_target_source_has_path "$2" "../package.json" || status=$?; exit "$status"',
+    'status=0; max_frozen_target_source_has_path "$2" "../package.json" || status=$?; exit "$status"',
   );
   expect(result.status, result.stderr).toBe(2);
 });
@@ -588,13 +588,13 @@ export function parseRegistryNpmSpec(spec: string) {
 }
 
 it("selects gemini-api-key from the supplied Gemini credentials", () => {
-  const home = tempDirs.make("aurotrone-live-stage-gemini-");
+  const home = tempDirs.make("max-live-stage-gemini-");
   const settingsPath = writeFixture(home, ".gemini/settings.json", {
     security: { auth: { selectedType: "oauth-personal" } },
     privacy: { usageStatisticsEnabled: false },
   });
 
-  const result = runStage('source "$1"; aurotrone_live_stage_gemini_auth', repoRoot, {
+  const result = runStage('source "$1"; max_live_stage_gemini_auth', repoRoot, {
     HOME: home,
     GEMINI_API_KEY: "test-gemini-key",
     GOOGLE_API_KEY: "",
@@ -614,7 +614,7 @@ it("selects gemini-api-key from the supplied Gemini credentials", () => {
 });
 
 it("installs missing CLI executables and refreshes pinned packages", () => {
-  const root = tempDirs.make("aurotrone-live-stage-cli-");
+  const root = tempDirs.make("max-live-stage-cli-");
   const binDir = path.join(root, "bin");
   writeExecutable(
     root,
@@ -628,7 +628,7 @@ it("installs missing CLI executables and refreshes pinned packages", () => {
   );
   const installLog = path.join(root, "installs.log");
   const result = runStage(
-    'set -euo pipefail; source "$1"; aurotrone_live_prepare_cli_backend "$CLI_PATH" @fixture/backend 10; "$CLI_PATH"; aurotrone_live_prepare_cli_backend "$CLI_PATH" @fixture/backend 10; aurotrone_live_prepare_cli_backend "$CLI_PATH" @fixture/backend@1.0.0 10',
+    'set -euo pipefail; source "$1"; max_live_prepare_cli_backend "$CLI_PATH" @fixture/backend 10; "$CLI_PATH"; max_live_prepare_cli_backend "$CLI_PATH" @fixture/backend 10; max_live_prepare_cli_backend "$CLI_PATH" @fixture/backend@1.0.0 10',
     root,
     {
       PATH: `${binDir}:${process.env.PATH}`,
@@ -645,14 +645,14 @@ it("installs missing CLI executables and refreshes pinned packages", () => {
 });
 
 it("runs the staged scripts/test-live.mjs live runner", () => {
-  const root = tempDirs.make("aurotrone-live-stage-entrypoint-");
+  const root = tempDirs.make("max-live-stage-entrypoint-");
   const binDir = path.join(root, "bin");
   const callsPath = path.join(root, "calls");
   writeFixture(root, "scripts/test-live.mjs", "");
   writeExecutable(root, "node", 'set -eu\nprintf "%s\\n" "$*" > "$CALLS_PATH"');
 
   const result = runStage(
-    'set -euo pipefail; cd "$2"; source "$1"; aurotrone_live_run_staged_script scripts/test-live -- target',
+    'set -euo pipefail; cd "$2"; source "$1"; max_live_run_staged_script scripts/test-live -- target',
     root,
     { PATH: `${binDir}:${process.env.PATH}`, CALLS_PATH: callsPath },
   );
@@ -670,7 +670,7 @@ it("rejects malformed staged package metadata before npm runs", () => {
   writeExecutable(root, "npm", 'printf "%s\\n" "$*" >> "$INSTALL_LOG"');
 
   const result = runStage(
-    'set -euo pipefail; cd "$2"; source "$1"; aurotrone_live_prepare_cli_backend_docker_packages "" ""',
+    'set -euo pipefail; cd "$2"; source "$1"; max_live_prepare_cli_backend_docker_packages "" ""',
     root,
     { INSTALL_LOG: installLog, PATH: `${binDir}:${process.env.PATH}` },
   );
@@ -683,7 +683,7 @@ it("rejects malformed staged package metadata before npm runs", () => {
 it("falls back without frozen context but fails malformed authorization", () => {
   const run = (env: Record<string, string>) =>
     runStage(
-      'set -euo pipefail; source "$1"; aurotrone_resolve_frozen_target_file "$2" missing/path fallback',
+      'set -euo pipefail; source "$1"; max_resolve_frozen_target_file "$2" missing/path fallback',
       repoRoot,
       env,
     );
@@ -692,9 +692,9 @@ it("falls back without frozen context but fails malformed authorization", () => 
   expect(absent.status).toBe(0);
   expect(absent.stdout).toBe("fallback\n");
 
-  const malformed = run({ AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "yes" });
+  const malformed = run({ MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS: "yes" });
   expect(malformed.status).toBe(2);
-  expect(malformed.stderr).toContain("invalid AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS");
+  expect(malformed.stderr).toContain("invalid MAX_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS");
 });
 
 it("keeps a matching frozen-source capability under pipefail", () => {
@@ -703,9 +703,9 @@ it("keeps a matching frozen-source capability under pipefail", () => {
   });
 
   const result = runStage(
-    'set -euo pipefail; source "$1"; aurotrone_frozen_target_source_contains "$2" scripts/e2e/lib/plugins/assertions.mjs "function assertPluginTgzRemoved()"',
+    'set -euo pipefail; source "$1"; max_frozen_target_source_contains "$2" scripts/e2e/lib/plugins/assertions.mjs "function assertPluginTgzRemoved()"',
     root,
-    { AUROTRONE_SELECTED_SHA: selectedSha },
+    { MAX_SELECTED_SHA: selectedSha },
   );
 
   expect(result.status, result.stderr).toBe(0);
@@ -718,7 +718,7 @@ it("classifies mixed producer and marker extraction from the selected source", (
   });
 
   const result = runStage(
-    'set -euo pipefail; source "$1"; aurotrone_resolve_frozen_runtime_context_contract "$2"; printf "%s\\n" "$AUROTRONE_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE"',
+    'set -euo pipefail; source "$1"; max_resolve_frozen_runtime_context_contract "$2"; printf "%s\\n" "$MAX_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE"',
     source.root,
     sourceEnv(source),
   );
@@ -732,7 +732,7 @@ it("resolves the staged announce test by unique basename", () => {
   const root = makeFixture({ [relativePath]: "" });
 
   const result = runStage(
-    'set -euo pipefail; source "$1"; relative="$(aurotrone_live_resolve_unique_staged_file "$2/src/agents" subagent-announce.live.test.ts)"; printf "src/agents/%s\\n" "$relative"',
+    'set -euo pipefail; source "$1"; relative="$(max_live_resolve_unique_staged_file "$2/src/agents" subagent-announce.live.test.ts)"; printf "src/agents/%s\\n" "$relative"',
     root,
   );
 
@@ -770,7 +770,7 @@ it("keeps host-only generated registry state out of the container copy", () => {
     `db.prepare("DELETE FROM config_machine_state WHERE state_key = ?").run("plugins.installedIndex");`,
     "PRAGMA secure_delete = ON",
     "VACUUM",
-    'aurotrone_live_scrub_staged_plugin_index "$dest_dir"',
+    'max_live_scrub_staged_plugin_index "$dest_dir"',
   ]) {
     expect(script).toContain(fragment);
   }

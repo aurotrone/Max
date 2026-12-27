@@ -1,12 +1,12 @@
 ---
-summary: "CLI reference for `aurotrone dashboard` (securely open the Control UI)"
+summary: "CLI reference for `max dashboard` (securely open the Control UI)"
 read_when:
   - You want to open or re-pair the Control UI from the Gateway host
   - You want to print the URL without launching a browser
 title: "Dashboard CLI"
 ---
 
-# `aurotrone dashboard`
+# `max dashboard`
 
 Open the Control UI with a short-lived, one-time owner pairing link. A successful handoff gives that
 signed browser a durable administrator device credential, so reopening the dashboard does not depend
@@ -14,10 +14,10 @@ on the shared Gateway token. Opening a fresh handoff in the same browser can als
 limited device credential.
 
 ```bash
-aurotrone dashboard
-aurotrone dashboard --no-open
-aurotrone dashboard --json --browser-only
-aurotrone dashboard --yes
+max dashboard
+max dashboard --no-open
+max dashboard --json --browser-only
+max dashboard --yes
 ```
 
 - `--no-open`: print the URL but do not launch a browser.
@@ -29,7 +29,7 @@ aurotrone dashboard --yes
 
 Dashboard opening and browser-first onboarding keep your default browser unless its
 installed version is known to lack required Control UI features. If a compatible
-installed alternative is found, Aurotrone explains the choice and opens it for this
+installed alternative is found, Max explains the choice and opens it for this
 session only. It does not install browsers, change defaults, or use agent browser
 automation profiles. The selected browser receives a fresh one-time pairing link
 through the existing private local-file handoff, never in process arguments.
@@ -49,7 +49,7 @@ through the existing private local-file handoff, never in process arguments.
 
 The handoff is a local HTML file, so its default application can differ from the
 HTTP/HTTPS browser. Unknown HTML handlers keep the existing opening path.
-Selected Windows browsers launch visibly; Aurotrone does not suppress browser
+Selected Windows browsers launch visibly; Max does not suppress browser
 first-run setup, and a successful process launch is not a completed pairing.
 
 Version estimates are not browser-side feature verification. Unknown browsers or
@@ -59,26 +59,26 @@ order: Chrome, Firefox, Edge, then Safari on macOS or Chromium on Linux.
 
 Remote and headless sessions retain manual connection guidance instead of opening
 a browser on another machine. A local macOS GUI terminal can still open the
-browser when it inherits stale SSH variables: Aurotrone checks the console owner
+browser when it inherits stale SSH variables: Max checks the console owner
 and, when SSH markers are present, the current launchd GUI context rather than
 assuming those variables prove the session is remote. If no compatible alternative is identified, use an
-up-to-date browser or `aurotrone tui`. After a failed launch or an expired or used
-pairing link, run `aurotrone dashboard` again for a fresh link. Opening a browser is
+up-to-date browser or `max tui`. After a failed launch or an expired or used
+pairing link, run `max dashboard` again for a fresh link. Opening a browser is
 not proof of a Gateway connection; onboarding still waits for a newly connected
 Control UI client.
 
 ## Gateway service and state compatibility
 
-The Aurotrone CLI and the background Gateway service are separate. A service-installation
+The Max CLI and the background Gateway service are separate. A service-installation
 prompt refers to the background service for the selected profile; it does not mean the
 CLI is missing. The dashboard needs a running Gateway, which can also run in a terminal.
 
 If the configured port is busy but its Gateway handshake cannot be verified, the dashboard
 reports the failed check and does not offer to start another service. Run
-`aurotrone gateway status --deep` to inspect the listener and repair its connection.
+`max gateway status --deep` to inspect the listener and repair its connection.
 
 A newer database schema warning means this build cannot read the existing state. Use a
-compatible build with that state. To start fresh, point `AUROTRONE_STATE_DIR` at a separate
+compatible build with that state. To start fresh, point `MAX_STATE_DIR` at a separate
 directory. Installing the background service does not resolve a database version mismatch. See
 [database compatibility](/reference/database-schemas#troubleshooting).
 
@@ -89,7 +89,7 @@ directory. Installing the background service does not resolve a database version
 For headless browser pairing or recovery after clipboard/browser delivery fails, use:
 
 ```bash
-aurotrone dashboard --json --browser-only
+max dashboard --json --browser-only
 ```
 
 Open `browserUrl` within ten minutes. This mode keeps the existing single-use handoff and
@@ -102,7 +102,7 @@ successful JSON response. `browserUrl` is still a credential: keep it and the JS
 Plain `--json` preserves the shared-auth contract used by desktop native RPC clients:
 
 ```bash
-aurotrone dashboard --json
+max dashboard --json
 ```
 
 The response includes the backward-compatible shared-auth `url`, plus `browserUrl`,
@@ -135,7 +135,7 @@ Notes:
   one-time `browserUrl`, never the shared token. SecretRef-managed shared tokens therefore do not leak
   into terminal output, clipboard history, or browser-launch arguments.
 - The command reports the one-time pairing link as copied or opened only after that handoff succeeds.
-- If neither clipboard nor browser delivery succeeds, run `aurotrone dashboard --json --browser-only` on the Gateway
+- If neither clipboard nor browser delivery succeeds, run `max dashboard --json --browser-only` on the Gateway
   host and open its short-lived `browserUrl` within ten minutes, regardless of the shared-auth mode.
   Treat this URL as a credential: do not paste it or the JSON output into logs or support requests.
 - The clean printed URL and SSH tunnel instructions provide network access, not browser pairing or

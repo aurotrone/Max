@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import * as credentialAuthority from "../../state/user-model-account-authority.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as persistedReceipts from "./persisted-rows-receipt.js";
 import { setRuntimeAuthProfileStoreSnapshot } from "./runtime-snapshots.js";
 import { createAuthProfileStoreRuntime } from "./store.js";
@@ -27,8 +27,8 @@ const store: AuthProfileStore = {
 };
 const saveOptions = { filterExternalAuthProfiles: false, syncExternalCli: false };
 afterEach(() => vi.restoreAllMocks());
-const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
-  withAurotroneTestState({ scenario: "minimal" }, run);
+const withState = (run: Parameters<typeof withMaxTestState>[1]) =>
+  withMaxTestState({ scenario: "minimal" }, run);
 const options = (inheritedAuthDir?: string) => ({
   profileId,
   inheritedAuthDir,
@@ -57,7 +57,7 @@ it.each(["unchanged", "revoked", "unknown"] as const)(
       const agentDir = state.agentDir("effect");
       seed(agentDir);
       const publication = credentialAuthority.beginAuthProfileCredentialBatch(
-        captureAurotroneStateWorkerContext(),
+        captureMaxStateWorkerContext(),
       );
       const attempted = Promise.withResolvers<void>();
       const capture = credentialAuthority.captureAuthProfileCredentialAuthority;

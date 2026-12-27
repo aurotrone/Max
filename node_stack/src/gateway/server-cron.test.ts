@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as waitForImmediate } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createRequireRecord } from "../../test/helpers/record.js";
@@ -20,7 +20,7 @@ import type { CliDeps } from "../cli/deps.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../config/config.js";
 import type * as deliveryTarget from "../cron/isolated-agent/delivery-target.js";
 import { CronService } from "../cron/service.js";
@@ -41,7 +41,7 @@ import {
   tryBeginGatewaySuspendAdmission,
 } from "../process/gateway-work-admission.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
-import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
+import * as stateWorkerStore from "../state/max-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -221,8 +221,8 @@ function buildGatewayCronService(
       ? {
           ...process.env,
           ...params.env,
-          AUROTRONE_SKIP_CRON: "0",
-          AUROTRONE_STATE_DIR: path.dirname(legacyStore),
+          MAX_SKIP_CRON: "0",
+          MAX_STATE_DIR: path.dirname(legacyStore),
         }
       : (params.env ?? process.env);
   return buildGatewayCronServiceRuntime({
@@ -235,13 +235,13 @@ function buildGatewayCronService(
   });
 }
 
-function createCronConfig(name: string, overrides: AurotroneConfig = {}): AurotroneConfig {
+function createCronConfig(name: string, overrides: MaxConfig = {}): MaxConfig {
   const tmpDir = path.join(os.tmpdir(), `${name}-${Date.now()}`);
   return {
     session: { mainKey: "main" },
     cron: { store: path.join(tmpDir, "cron.json") },
     ...overrides,
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 function createTriggerConfig(name: string) {
@@ -260,7 +260,7 @@ type CronServiceOverrides = Partial<
   Omit<Parameters<typeof buildGatewayCronService>[0], "cfg" | "deps">
 >;
 
-function createCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
+function createCronService(cfg: MaxConfig, overrides: CronServiceOverrides = {}) {
   setRuntimeConfigSnapshot(cfg);
   return buildGatewayCronService({
     cfg,
@@ -271,7 +271,7 @@ function createCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides
   });
 }
 
-function loadCronService(cfg: AurotroneConfig, overrides: CronServiceOverrides = {}) {
+function loadCronService(cfg: MaxConfig, overrides: CronServiceOverrides = {}) {
   mocks.config.mockReturnValue(cfg);
   return createCronService(cfg, overrides);
 }
@@ -304,7 +304,7 @@ function getConcreteCron(service: CronServiceFixture): CronService {
 }
 
 async function withCronService(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   run: (state: CronServiceFixture) => void | Promise<void>,
   overrides: CronServiceOverrides = {},
 ) {
@@ -502,7 +502,7 @@ describe("buildGatewayCronService", () => {
         deps: {} as CliDeps,
         broadcast: () => {},
         storePath: previous.storePath,
-        env: { ...process.env, AUROTRONE_SKIP_CRON: "0" },
+        env: { ...process.env, MAX_SKIP_CRON: "0" },
         scheduler: createTestGatewayScheduler(),
       });
       const entered = createDeferred();
@@ -591,7 +591,7 @@ describe("buildGatewayCronService", () => {
       await previous.cron.stopAndDrain?.();
 
       restricted = loadCronService(cfg, {
-        env: { AUROTRONE_DISABLE_CRON_HOST_EXECUTION: "1" },
+        env: { MAX_DISABLE_CRON_HOST_EXECUTION: "1" },
         scheduler: createTestGatewayScheduler(clock.clock),
       });
       await restricted.cron.start();
@@ -601,14 +601,14 @@ describe("buildGatewayCronService", () => {
         enabled: true,
         state: {
           streamStatus: "disabled",
-          streamError: expect.stringContaining("AUROTRONE_DISABLE_CRON_HOST_EXECUTION"),
+          streamError: expect.stringContaining("MAX_DISABLE_CRON_HOST_EXECUTION"),
         },
       });
       await expect(restricted.cron.run(command.id, "force")).rejects.toThrow(
-        "AUROTRONE_DISABLE_CRON_HOST_EXECUTION",
+        "MAX_DISABLE_CRON_HOST_EXECUTION",
       );
       await expect(addCommandJob(restricted, "new command", "process.exit(0)")).rejects.toThrow(
-        "AUROTRONE_DISABLE_CRON_HOST_EXECUTION",
+        "MAX_DISABLE_CRON_HOST_EXECUTION",
       );
       const sandbox = await restricted.cron.add(
         cronJob(
@@ -627,7 +627,7 @@ describe("buildGatewayCronService", () => {
       });
       await expect(
         restricted.cron.update(agent.id, { payload: { kind: "command", argv: ["true"] } }),
-      ).rejects.toThrow("AUROTRONE_DISABLE_CRON_HOST_EXECUTION");
+      ).rejects.toThrow("MAX_DISABLE_CRON_HOST_EXECUTION");
 
       vi.setSystemTime(Date.now() + 60_000);
       clock.setTime(Date.now());
@@ -699,7 +699,7 @@ describe("buildGatewayCronService", () => {
           defaults: { systemAgent: { agentId: "main" } },
           entries: { main: {}, helper: {} },
         },
-      } satisfies AurotroneConfig);
+      } satisfies MaxConfig);
 
       vi.setSystemTime(new Date("2026-08-14T12:01:00.000Z"));
       clock.setTime(Date.now());
@@ -1075,10 +1075,10 @@ describe("buildGatewayCronService", () => {
         }
         if (command === "echo rearmed" && exitTiming === "before") {
           await payloadFinished.promise;
-          const execute = stateWorkerStore.executeAurotroneStateWorker;
+          const execute = stateWorkerStore.executeMaxStateWorker;
           let heldReceipt = false;
           const finalization = vi
-            .spyOn(stateWorkerStore, "executeAurotroneStateWorker")
+            .spyOn(stateWorkerStore, "executeMaxStateWorker")
             .mockImplementation(async (context, workerCommand) => {
               if (!heldReceipt && workerCommand.type === "cron.finalizeRuns") {
                 heldReceipt = true;
@@ -1663,7 +1663,7 @@ describe("buildGatewayCronService", () => {
   );
 
   it("never resends accepted script output after a wrapped partial-delivery failure", async () => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     const cfg = createTriggerConfig("server-cron-script-wrapped-partial");
     mocks.config.mockReturnValue(cfg);
     mockScriptResult("scheduled result");
@@ -1724,7 +1724,7 @@ describe("buildGatewayCronService", () => {
       error: Object.assign(new Error("read ECONNRESET after sending"), { code: "ECONNRESET" }),
     },
   ])("does not duplicate a command announcement after $name", async ({ error }) => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     const cfg = createCronConfig("server-cron-command-no-unsafe-retry");
     mocks.config.mockReturnValue(cfg);
     mocks.announce.mockRejectedValueOnce(error);
@@ -1756,7 +1756,7 @@ describe("buildGatewayCronService", () => {
   });
 
   it("does not retry or alert after an operator cancels command output delivery", async () => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     let deliverySignal: AbortSignal | undefined;
     mocks.announce.mockImplementationOnce(async (request) => {
       deliverySignal = request.abortSignal;
@@ -2164,7 +2164,7 @@ describe("buildGatewayCronService", () => {
   it.each<
     [
       string,
-      NonNullable<AurotroneConfig["cron"]>["webhookSsrfPolicy"],
+      NonNullable<MaxConfig["cron"]>["webhookSsrfPolicy"],
       0 | 1,
       "not-delivered" | "delivered",
     ]
@@ -2234,7 +2234,7 @@ describe("buildGatewayCronService", () => {
         ...(uncertain ? {} : { defaults: { workspace: path.join(tmpDir, "workspace") } }),
         entries: { main: {}, yinze: {}, other: {} },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await withCronService(cfg, async (state) => {
       const removedNames = uncertain ? ["deleted"] : ["deleted-one", "deleted-two"];
       for (const name of [...removedNames, "kept"]) {
@@ -2266,11 +2266,11 @@ describe("buildGatewayCronService", () => {
     const startupCfg = {
       cron: { store: path.join(tmpDir, "cron.json") },
       agents: { entries: { yinze: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const runtimeCfg = {
       ...startupCfg,
       agents: { entries: { other: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     await withCronService(startupCfg, async (state) => {
       await addAgentTurnJob(state, "follows-runtime-default", "keep", {
         schedule: { kind: "at", at: new Date(Date.now() + 3_600_000).toISOString() },
@@ -2303,11 +2303,11 @@ describe("buildGatewayCronService", () => {
         defaults: { workspace: path.join(tmpDir, "workspace") },
         entries: { main: {}, yinze: {} },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const deletedCfg = {
       ...cfg,
       agents: { ...cfg.agents, entries: { main: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const state = loadCronService(cfg);
     const commitStartedGate = createEnteredGate();
     try {

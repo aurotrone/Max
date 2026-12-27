@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { configureFsSafeNative, getFsSafeNativeConfig } from "@max/fs-safe/config";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as configIo from "../config/io.js";
@@ -29,8 +29,8 @@ afterEach(() => vi.restoreAllMocks());
 const storeId = "00000000-0000-4000-8000-000000000001";
 function writePostgresAnchor(file: string, namespace = "store_schema") {
   using db = new DatabaseSync(file);
-  db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-  db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
+  db.exec("CREATE TABLE max_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  db.prepare("INSERT INTO max_engine_anchor VALUES (?, 'postgres', ?)").run(
     storeId,
     namespace,
   );
@@ -39,7 +39,7 @@ function writePostgresAnchor(file: string, namespace = "store_schema") {
 async function fixture() {
   const root = fs.realpathSync(dirs.make("update-backup-engine-"));
   const stateDir = path.join(root, "state");
-  const shared = path.join(stateDir, "state/aurotrone.sqlite");
+  const shared = path.join(stateDir, "state/max.sqlite");
   const backupRoot = path.join(root, "backup");
   const directory = `${backupRoot}.databases`;
   const stagingRoot = path.join(root, "staging");
@@ -556,14 +556,14 @@ it.each(["automatic", "original", "stopped"] as const)(
     const f = await fixture();
     const postgres = path.join(f.root, "z-postgres.sqlite");
     writePostgresAnchor(postgres);
-    const configPath = path.join(f.root, "aurotrone.json");
+    const configPath = path.join(f.root, "max.json");
     fs.writeFileSync(configPath, JSON.stringify({ plugins: { enabled: false } }));
     const createConfigIO = configIo.createConfigIO;
     vi.spyOn(configIo, "createConfigIO").mockImplementation((options) =>
       createConfigIO({
         ...options,
         configPath,
-        env: { AUROTRONE_STATE_DIR: path.join(f.root, "config-state") },
+        env: { MAX_STATE_DIR: path.join(f.root, "config-state") },
       }),
     );
     const events: string[] = [];

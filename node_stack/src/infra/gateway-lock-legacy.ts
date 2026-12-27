@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
-import { normalizeWindowsPathForComparison } from "@aurotrone/fs-safe/path";
-import { listProcesses } from "@aurotrone/proc-safe/inspect";
+import { normalizeWindowsPathForComparison } from "@max/fs-safe/path";
+import { listProcesses } from "@max/proc-safe/inspect";
 import {
   GatewayLockError,
   readLockPayload,
@@ -12,7 +12,7 @@ import { readWindowsListeningPidsOnPortSync } from "./windows-port-pids.js";
 
 export function resolveLegacyGatewayLockPath(env: NodeJS.ProcessEnv): string {
   const uid = process.getuid?.();
-  const lockDir = path.join(os.tmpdir(), uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
+  const lockDir = path.join(os.tmpdir(), uid === undefined ? "max" : `max-${uid}`);
   return resolveGatewayLockPaths(env, lockDir).configLockPath;
 }
 
@@ -79,9 +79,9 @@ export async function assertLegacyGatewayStoppedForMaintenance(
       owner.path === resolveGatewayLockPaths(env).configLockPath
         ? owner.state === "alive" || process.platform !== "linux"
           ? "Stop that process before retrying."
-          : "If that process has stopped on this host and in every container sharing this state, run `aurotrone gateway recover-lock` to inspect and explicitly recover it."
+          : "If that process has stopped on this host and in every container sharing this state, run `max gateway recover-lock` to inspect and explicitly recover it."
         : process.platform === "linux"
-          ? "If that process has stopped on this host and in every container sharing this directory, run `aurotrone gateway recover-lock` as the Gateway service account with the same TMPDIR to inspect and explicitly recover it, or remove that file as the Gateway service account."
+          ? "If that process has stopped on this host and in every container sharing this directory, run `max gateway recover-lock` as the Gateway service account with the same TMPDIR to inspect and explicitly recover it, or remove that file as the Gateway service account."
           : "If that process has stopped on this host and in every container sharing this directory, remove that file as the Gateway service account.";
     throw new GatewayLockError(
       `Legacy Gateway lock ${owner.path} still has a live or unverified owner (PID ${owner.pid}). ${next}`,

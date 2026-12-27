@@ -10,21 +10,21 @@ import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoin
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import {
-  claimAurotroneAgentDatabaseLease,
-  releaseAurotroneAgentDatabaseLease,
-} from "../../state/aurotrone-agent-db-lease.js";
+  claimMaxAgentDatabaseLease,
+  releaseMaxAgentDatabaseLease,
+} from "../../state/max-agent-db-lease.js";
 import {
-  closeAurotroneAgentDatabaseByPath,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabaseByPath,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { withSqliteWorkerLifecycleCoordination } from "./session-accessor.sqlite-worker-coordination.js";
 import { observeReconcileHostSqlite } from "./session-transcript-reconcile.sql-observer.test-support.js";
 import type {
@@ -60,7 +60,7 @@ function createPool(failNativeCloseAt?: string): Pool {
 
 async function releaseInRealWorker(
   pool: Pool,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   leaseId: string,
   agentPath: string,
   disk?: {
@@ -89,7 +89,7 @@ async function releaseInRealWorker(
                 ? { mode: "disk" as const, agentId: disk.agentId, sessionIds: [] }
                 : { mode: "release" as const }),
               path: agentPath,
-              stateDir: context.environment.AUROTRONE_STATE_DIR,
+              stateDir: context.environment.MAX_STATE_DIR,
               externallySupervised: true,
               leaseId,
             },
@@ -126,7 +126,7 @@ async function releaseInRealWorker(
   }
 }
 
-function observe(context: AurotroneStateWorkerContext) {
+function observe(context: MaxStateWorkerContext) {
   return observeReconcileHostSqlite({
     data: [context.admission.databasePath],
   });
@@ -162,18 +162,18 @@ describe("reconciliation cleanup transport native custody", () => {
   it.each([false, true])(
     "keeps cold/warm cleanup and drain off the host, serving Gateway owner=%s",
     async (owned) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { scenario: "external-service", label: "reconcile-native-phases" },
         async (state) => {
           const leases = ["cold", "warm"].map((name) => {
             const path = state.path(name, "agent.sqlite");
             return {
               path,
-              leaseId: claimAurotroneAgentDatabaseLease({ agentId: name, path }),
+              leaseId: claimMaxAgentDatabaseLease({ agentId: name, path }),
             };
           });
-          closeAurotroneStateDatabaseForTest();
-          const context = captureAurotroneStateWorkerContext();
+          closeMaxStateDatabaseForTest();
+          const context = captureMaxStateWorkerContext();
           const parent = owned
             ? acquireGatewayStateOwner({
                 databasePath: context.admission.databasePath,
@@ -198,7 +198,7 @@ describe("reconciliation cleanup transport native custody", () => {
             parent?.release();
           }
           expect(
-            openAurotroneStateDatabase()
+            openMaxStateDatabase()
               .db.prepare("SELECT count(*) AS count FROM agent_database_leases")
               .get(),
           ).toEqual({ count: 0 });
@@ -209,15 +209,15 @@ describe("reconciliation cleanup transport native custody", () => {
 });
 
 it("joins native exit when shared-state close fails after lease deletion", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { scenario: "external-service", label: "reconcile-close-failure" },
     async (state) => {
-      const lease = claimAurotroneAgentDatabaseLease({
+      const lease = claimMaxAgentDatabaseLease({
         agentId: "main",
         path: state.path("main", "agent.sqlite"),
       });
-      closeAurotroneStateDatabaseForTest();
-      const context = captureAurotroneStateWorkerContext();
+      closeMaxStateDatabaseForTest();
+      const context = captureMaxStateWorkerContext();
       const pool = createPool(context.admission.databasePath);
       const observation = observe(context);
       try {
@@ -232,7 +232,7 @@ it("joins native exit when shared-state close fails after lease deletion", async
         observation.restore();
       }
       expect(
-        openAurotroneStateDatabase()
+        openMaxStateDatabase()
           .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
           .get(lease),
       ).toBeUndefined();
@@ -243,14 +243,14 @@ it("joins native exit when shared-state close fails after lease deletion", async
 it.each([false, true])(
   "settles interphase state drainage with serving Gateway owner=%s",
   async (owned) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { scenario: "external-service", label: "reconcile-interphase-drain" },
       async (state) => {
         const options = { agentId: "main", path: state.path("agent", "agent.sqlite") };
-        openAurotroneAgentDatabase(options);
-        closeAurotroneAgentDatabaseByPath(options.path);
-        closeAurotroneStateDatabaseForTest();
-        const context = captureAurotroneStateWorkerContext();
+        openMaxAgentDatabase(options);
+        closeMaxAgentDatabaseByPath(options.path);
+        closeMaxStateDatabaseForTest();
+        const context = captureMaxStateWorkerContext();
         const identity = context.admission.identity.key;
         const parent = owned
           ? acquireGatewayStateOwner({
@@ -282,13 +282,13 @@ it.each([false, true])(
               throw new Error("Reconciliation settled before the interphase drainage witness");
             }),
           ]);
-          await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
+          await closeMaxStateDatabaseByPathAsync(context.admission.databasePath);
           expect(readDatabasePathIdentitySync(context.admission.databasePath).key).toBe(identity);
           expect(() => context.admission.assertCurrent()).toThrow();
           releasePort.postMessage({ type: "release" }, []);
           await expect(task).resolves.toContainEqual({ type: "lease-released" });
           expect(
-            openAurotroneStateDatabase()
+            openMaxStateDatabase()
               .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
               .get(leaseId),
           ).toBeUndefined();
@@ -297,7 +297,7 @@ it.each([false, true])(
           await task.catch(() => {});
           await pool.close();
           parent?.release();
-          releaseAurotroneAgentDatabaseLease(leaseId);
+          releaseMaxAgentDatabaseLease(leaseId);
         }
       },
     );

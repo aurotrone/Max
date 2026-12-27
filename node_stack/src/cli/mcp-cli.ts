@@ -1,9 +1,9 @@
 import path from "node:path";
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeStringifiedOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { Command } from "commander";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
@@ -17,7 +17,7 @@ import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import { parseConfigValue } from "../auto-reply/reply/config-value.js";
 import { renderEnvTemplateToken, scanEnvTemplateTokens } from "../config/env-substitution.js";
 import { listConfiguredMcpServers, redactMcpServersForDisplay } from "../config/mcp-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { executableFileExists, safeStat } from "../infra/path-existence.js";
 import { resolveEnvironmentValue } from "../infra/process-env.js";
@@ -87,7 +87,7 @@ function failUnknownMcpServer(
   opts?: { json?: boolean },
 ): never {
   fail(
-    `No MCP server named "${name}" in ${configPath}. Run ${formatCliCommand("aurotrone mcp list")} to see configured servers.`,
+    `No MCP server named "${name}" in ${configPath}. Run ${formatCliCommand("max mcp list")} to see configured servers.`,
     opts?.json,
   );
 }
@@ -232,7 +232,7 @@ async function collectMcpDoctorIssues(params: {
   server: Record<string, unknown>;
   authoredServer?: Record<string, unknown>;
   probe: boolean;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<McpDoctorIssue[]> {
   const issues: McpDoctorIssue[] = [];
   const { name, server } = params;
@@ -269,7 +269,7 @@ async function collectMcpDoctorIssues(params: {
             issues.push(
               issue(
                 "warning",
-                `OAuth credentials ${state}; run ${formatCliCommand(`aurotrone mcp login ${name}`)}`,
+                `OAuth credentials ${state}; run ${formatCliCommand(`max mcp login ${name}`)}`,
               ),
             );
           }
@@ -319,7 +319,7 @@ async function collectMcpDoctorIssues(params: {
     !issues.some((entry) => entry.level === "error")
   ) {
     try {
-      const result = await probeMcpServers("aurotrone-cli-mcp-doctor", params.config, {
+      const result = await probeMcpServers("max-cli-mcp-doctor", params.config, {
         [name]: server,
       });
       const diagnostic = result.diagnostics[0];
@@ -412,17 +412,17 @@ async function buildMcpStatusEntries(
   );
 }
 
-const AUROTRONE_MCP_REGISTRY_SCOPE_NOTE =
-  "Note: this command only shows Aurotrone-managed mcp.servers entries and does not include mcporter servers from config/mcporter.json.";
+const MAX_MCP_REGISTRY_SCOPE_NOTE =
+  "Note: this command only shows Max-managed mcp.servers entries and does not include mcporter servers from config/mcporter.json.";
 
 export function registerMcpCli(program: Command) {
   const mcp = program
     .command("mcp")
-    .description("Manage Aurotrone mcp.servers config and channel bridge");
+    .description("Manage Max mcp.servers config and channel bridge");
 
   mcp
     .command("serve")
-    .description("Expose Aurotrone channels over MCP stdio")
+    .description("Expose Max channels over MCP stdio")
     .option("--url <url>", "Gateway WebSocket URL (defaults to gateway.remote.url when configured)")
     .option("--token <token>", "Gateway token (if required)")
     .option("--token-file <path>", "Read gateway token from file")
@@ -442,12 +442,12 @@ export function registerMcpCli(program: Command) {
         fail(formatErrorMessage(err));
       }
       try {
-        const { serveAurotroneChannelMcp } = await import("../mcp/channel-server.js");
-        await serveAurotroneChannelMcp(serveOptions);
+        const { serveMaxChannelMcp } = await import("../mcp/channel-server.js");
+        await serveMaxChannelMcp(serveOptions);
       } catch (err) {
         const reason = formatErrorMessage(err).replace(/\.+$/u, "");
         defaultRuntime.error(
-          terminalText`MCP server failed to start: ${reason}. Run ${formatCliCommand("aurotrone gateway status --deep --require-rpc")} to inspect Gateway health.`,
+          terminalText`MCP server failed to start: ${reason}. Run ${formatCliCommand("max gateway status --deep --require-rpc")} to inspect Gateway health.`,
         );
         exitCliAfterOutput(defaultRuntime, 1);
       }
@@ -455,7 +455,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("list")
-    .description("List Aurotrone-managed MCP servers from mcp.servers")
+    .description("List Max-managed MCP servers from mcp.servers")
     .option("--json", "Print JSON")
     .action(async (opts: { json?: boolean }) => {
       const loaded = await loadMcpConfig(opts);
@@ -466,12 +466,12 @@ export function registerMcpCli(program: Command) {
       const entries = Object.entries(loaded.mcpServers).toSorted(([a], [b]) => a.localeCompare(b));
       if (entries.length === 0) {
         defaultRuntime.log(
-          terminalText`No Aurotrone-managed MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand('aurotrone mcp set <name> \'{"command":"uvx","args":["context7-mcp"]}\'')}.`,
+          terminalText`No Max-managed MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand('max mcp set <name> \'{"command":"uvx","args":["context7-mcp"]}\'')}.`,
         );
-        defaultRuntime.log(AUROTRONE_MCP_REGISTRY_SCOPE_NOTE);
+        defaultRuntime.log(MAX_MCP_REGISTRY_SCOPE_NOTE);
         return;
       }
-      defaultRuntime.log(terminalText`Aurotrone-managed MCP servers (${loaded.path}):`);
+      defaultRuntime.log(terminalText`Max-managed MCP servers (${loaded.path}):`);
       for (const [name, server] of entries) {
         const connectedPrincipals = await countConnectedMcpPrincipals(name, server);
         const connected =
@@ -481,12 +481,12 @@ export function registerMcpCli(program: Command) {
         defaultRuntime.log(terminalText`- ${name}${connected}`);
       }
       defaultRuntime.log("");
-      defaultRuntime.log(AUROTRONE_MCP_REGISTRY_SCOPE_NOTE);
+      defaultRuntime.log(MAX_MCP_REGISTRY_SCOPE_NOTE);
     });
 
   mcp
     .command("show")
-    .description("Show one Aurotrone-managed MCP server or the full mcp.servers config")
+    .description("Show one Max-managed MCP server or the full mcp.servers config")
     .argument("[name]", "MCP server name")
     .option("--json", "Print JSON")
     .action(async (name: string | undefined, opts: { json?: boolean }) => {
@@ -495,8 +495,8 @@ export function registerMcpCli(program: Command) {
       if (!opts.json) {
         defaultRuntime.log(
           name
-            ? terminalText`Aurotrone-managed MCP server "${name}" (${loaded.path}):`
-            : terminalText`Aurotrone-managed MCP servers (${loaded.path}):`,
+            ? terminalText`Max-managed MCP server "${name}" (${loaded.path}):`
+            : terminalText`Max-managed MCP servers (${loaded.path}):`,
         );
       }
       defaultRuntime.writeJson(name ? value[name] : value);
@@ -569,17 +569,17 @@ export function registerMcpCli(program: Command) {
           const servers = selectMcpServers(loaded, name, opts);
           if (name && loaded.mcpServers[name]?.enabled === false) {
             fail(
-              `MCP server "${name}" is disabled in ${loaded.path}. Run ${formatCliCommand(`aurotrone mcp configure ${name} --enable`)} before checking it.`,
+              `MCP server "${name}" is disabled in ${loaded.path}. Run ${formatCliCommand(`max mcp configure ${name} --enable`)} before checking it.`,
               opts.json,
             );
           }
           if (!opts.json && Object.values(servers).every((server) => server.enabled === false)) {
             defaultRuntime.log(
-              terminalText`No enabled MCP servers in ${loaded.path}. Add one with ${formatCliCommand("aurotrone mcp add <name> --command <command>")} or enable one with ${formatCliCommand("aurotrone mcp configure <name> --enable")}.`,
+              terminalText`No enabled MCP servers in ${loaded.path}. Add one with ${formatCliCommand("max mcp add <name> --command <command>")} or enable one with ${formatCliCommand("max mcp configure <name> --enable")}.`,
             );
             return;
           }
-          const result = await probeMcpServers("aurotrone-cli-mcp-probe", loaded.config, servers);
+          const result = await probeMcpServers("max-cli-mcp-probe", loaded.config, servers);
           if (opts.json) {
             defaultRuntime.writeJson(result);
           } else {
@@ -657,7 +657,7 @@ export function registerMcpCli(program: Command) {
         }
         if (servers.length === 0) {
           defaultRuntime.log(
-            terminalText`No MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand("aurotrone mcp add <name> --command <command>")}.`,
+            terminalText`No MCP servers configured in ${loaded.path}. Add one with ${formatCliCommand("max mcp add <name> --command <command>")}.`,
           );
           return;
         }
@@ -773,7 +773,7 @@ export function registerMcpCli(program: Command) {
         defaultRuntime.log(terminalText`Saved MCP server "${name}" to ${result.path}.`);
         if (server.auth === "oauth") {
           defaultRuntime.log(
-            terminalText`Run ${formatCliCommand(`aurotrone mcp login ${name}`)} to authorize this MCP server.`,
+            terminalText`Run ${formatCliCommand(`max mcp login ${name}`)} to authorize this MCP server.`,
           );
         }
       },
@@ -781,7 +781,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("set")
-    .description("Set one Aurotrone-managed MCP server from a JSON object")
+    .description("Set one Max-managed MCP server from a JSON object")
     .argument("<name>", "MCP server name")
     .argument("<value>", 'JSON object, for example {"command":"uvx","args":["context7-mcp"]}')
     .action(async (name: string, rawValue: string) => {
@@ -917,7 +917,7 @@ export function registerMcpCli(program: Command) {
 
   mcp
     .command("unset")
-    .description("Remove one Aurotrone-managed MCP server")
+    .description("Remove one Max-managed MCP server")
     .argument("<name>", "MCP server name")
     .action(async (name: string) => {
       const result = await unsetMcpServer({ name });

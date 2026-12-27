@@ -83,10 +83,10 @@ type PageCoverage = {
 
 const time = 1_800_000_000_000;
 const voiceWake: Awaited<ReturnType<typeof loadVoiceWakeConfig>> = {
-  triggers: ["hey aurotrone"],
+  triggers: ["hey max"],
 };
 const savedVoiceWake: Awaited<ReturnType<typeof loadVoiceWakeConfig>> = {
-  triggers: ["hey aurotrone", "census voice"],
+  triggers: ["hey max", "census voice"],
 };
 const savedProfile: UserProfile = {
   id: "person-0",
@@ -124,8 +124,8 @@ type TerminalOutputSnapshot = {
 };
 declare global {
   interface Window {
-    aurotroneEngineTerminalSelectionAtMs: number;
-    aurotroneEngineTerminalOutput: {
+    maxEngineTerminalSelectionAtMs: number;
+    maxEngineTerminalOutput: {
       reset: () => void;
       read: () => TerminalOutputSnapshot | null;
     };
@@ -133,7 +133,7 @@ declare global {
 }
 
 function installTerminalOutputProbe() {
-  const marker = "Aurotrone mock terminal";
+  const marker = "Max mock terminal";
   const entries = new Map<
     HTMLCanvasElement,
     { tail: string; drawnAtMs: number; visibleAtMs: number }
@@ -179,7 +179,7 @@ function installTerminalOutputProbe() {
     };
     requestAnimationFrame(sample);
   };
-  window.aurotroneEngineTerminalOutput = {
+  window.maxEngineTerminalOutput = {
     reset: () => entries.clear(),
     read: () => {
       for (const [canvas, entry] of entries) {
@@ -198,13 +198,13 @@ function installTerminalOutputProbe() {
 }
 
 async function waitForTerminalOutput(page: Page) {
-  await page.waitForFunction(() => window.aurotroneEngineTerminalOutput.read() !== null);
-  const output = await page.evaluate(() => window.aurotroneEngineTerminalOutput.read());
+  await page.waitForFunction(() => window.maxEngineTerminalOutput.read() !== null);
+  const output = await page.evaluate(() => window.maxEngineTerminalOutput.read());
   assert(output, "Expected the mock banner drawn in a visible terminal canvas");
   return output;
 }
 const excluded: Partial<Record<RouteId, string>> = {
-  access: "Remote access exists only while Aurotrone ID is on; its Access e2e suites own it.",
+  access: "Remote access exists only while Max ID is on; its Access e2e suites own it.",
   chat: "Chat transcript is owned by the active transcript lane.",
   dashboard: "Board and Board tabs are owned by the active Board lane.",
   usage: "Usage is owned by the active Usage lane.",
@@ -316,11 +316,11 @@ function disclosure(selector: string): PageAction {
   };
 }
 const configPage = (): PageDefinition => ({
-  ready: "aurotrone-config-page .settings-page",
+  ready: "max-config-page .settings-page",
   action: {
     label: "Edit the first setting or expand its object",
     run: async (page, gateway) => {
-      const scope = page.locator("aurotrone-config-page");
+      const scope = page.locator("max-config-page");
       const checkbox = scope
         .locator('input[type="checkbox"]:enabled')
         .filter({ visible: true })
@@ -337,7 +337,7 @@ const configPage = (): PageDefinition => ({
         .filter({ has: page.locator(":scope > summary:visible") })
         .first();
       if (await details.count()) {
-        return disclosure("aurotrone-config-page details").run(page, gateway);
+        return disclosure("max-config-page details").run(page, gateway);
       }
       const input = scope
         .locator('input[type="text"]:enabled, input:not([type]):enabled, textarea:enabled')
@@ -380,12 +380,12 @@ const workboardCardMenu: PageAction = {
 
 const definitions: Partial<Record<RouteId, PageDefinition>> = {
   settings: {
-    ready: "aurotrone-chat-page",
+    ready: "max-chat-page",
     landed: "chat",
     actionUnavailable: "Web /settings redirects to Chat; no separate page interaction.",
   },
   config: {
-    ready: "aurotrone-config-page .settings-page",
+    ready: "max-config-page .settings-page",
     landed: "appearance",
     actionUnavailable:
       "Retired General settings redirects to Appearance; interaction belongs to that destination.",
@@ -399,8 +399,8 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   agents: {
-    ready: "aurotrone-agents-page .agent-identity-editor",
-    completion: [{ selector: "aurotrone-agents-page .agents-refresh-btn:enabled", minimum: 1 }],
+    ready: "max-agents-page .agent-identity-editor",
+    completion: [{ selector: "max-agents-page .agents-refresh-btn:enabled", minimum: 1 }],
     action: {
       label: "Refresh the agent roster, opening the phone action menu when needed",
       run: async (page, gateway) => {
@@ -417,7 +417,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
         }
         await gateway.waitForRequest("agents.list", { after: before });
         await frames(page);
-        await page.locator("aurotrone-agents-page .agents-refresh-btn:enabled").waitFor({
+        await page.locator("max-agents-page .agents-refresh-btn:enabled").waitFor({
           state: "attached",
         });
         assert.equal(await page.locator('.agents-toolbar [role="alert"]').count(), 0);
@@ -434,7 +434,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     action: {
       label: "Load the next 100 approval-history records",
       run: async (page) => {
-        await page.locator('aurotrone-approvals-page button:text-is("Load more")').click();
+        await page.locator('max-approvals-page button:text-is("Load more")').click();
         await page.waitForFunction(
           () =>
             document.querySelectorAll(
@@ -447,7 +447,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   apps: {
-    ready: "aurotrone-apps-page .mcp-app-catalog__entry",
+    ready: "max-apps-page .mcp-app-catalog__entry",
     rows: { selector: ".mcp-app-catalog__entry", minimum: 100 },
     action: {
       label:
@@ -470,30 +470,30 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   channels: {
-    ready: "aurotrone-channels-page .channels-item",
-    action: click("aurotrone-channels-page button.channels-item", ".channels-detail"),
+    ready: "max-channels-page .channels-item",
+    action: click("max-channels-page button.channels-item", ".channels-detail"),
   },
   "cloud-workers": {
     ready:
-      'aurotrone-cloud-workers-page .settings-empty a[href="https://docs.aurotrone.ai/gateway/cloud-workers"]',
+      'max-cloud-workers-page .settings-empty a[href="https://docs.max.ai/gateway/cloud-workers"]',
     action: {
       label: "Expand advanced cloud environment settings and edit a machine profile",
       run: async (page) => {
         const editor = page.locator(
-          'aurotrone-cloud-workers-page input[aria-label="Crabbox backend"]',
+          'max-cloud-workers-page input[aria-label="Crabbox backend"]',
         );
         assert.equal(await editor.filter({ visible: true }).count(), 0);
         await page
-          .locator("aurotrone-cloud-workers-page summary")
+          .locator("max-cloud-workers-page summary")
           .filter({ hasText: "Advanced" })
           .click();
         await page.waitForFunction(
           () =>
-            document.querySelectorAll('aurotrone-cloud-workers-page button[aria-label^="Edit"]')
+            document.querySelectorAll('max-cloud-workers-page button[aria-label^="Edit"]')
               .length === 30,
         );
         await page
-          .locator('aurotrone-cloud-workers-page button[aria-label^="Edit"]')
+          .locator('max-cloud-workers-page button[aria-label^="Edit"]')
           .first()
           .click();
         await editor.waitFor({ state: "visible" });
@@ -504,16 +504,16 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   connection: {
-    ready: "aurotrone-connection-page .settings-page",
+    ready: "max-connection-page .settings-page",
     action: {
       label: "Reveal the Gateway secret field",
       run: async (page) => {
         const toggle = page.locator(
-          'aurotrone-connection-page button[aria-label="Toggle secret visibility"]',
+          'max-connection-page button[aria-label="Toggle secret visibility"]',
         );
         await toggle.click();
         await page
-          .locator('aurotrone-connection-page input[aria-label="Gateway secret"][type="text"]')
+          .locator('max-connection-page input[aria-label="Gateway secret"][type="text"]')
           .waitFor({ state: "visible" });
         await frames(page);
         return { opened: true };
@@ -521,13 +521,13 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   custodian: {
-    ready: "aurotrone-custodian-page .custodian-surface",
+    ready: "max-custodian-page .custodian-surface",
     action: {
       label: "Open the 50-entry change history and present its final record",
       run: async (page, gateway) => {
-        const before = (await gateway.getRequests("aurotrone.changes.list")).length;
+        const before = (await gateway.getRequests("max.changes.list")).length;
         await page.locator(".custodian__history-toggle").click();
-        await gateway.waitForRequest("aurotrone.changes.list", { after: before });
+        await gateway.waitForRequest("max.changes.list", { after: before });
         await page.waitForFunction(
           (count) => document.querySelectorAll(".custodian__change-card").length === count,
           quantity.custodianChanges,
@@ -543,12 +543,12 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   dashboards: {
-    ready: "aurotrone-dashboards-page .dashboard-card",
+    ready: "max-dashboards-page .dashboard-card",
     action: {
       label: "Type a search to filter 200 dashboards to one match",
       run: async (page) => {
         await page
-          .locator("aurotrone-dashboards-page input[type=search]")
+          .locator("max-dashboards-page input[type=search]")
           .pressSequentially("Interaction 0995");
         await page.waitForFunction(() => {
           const cards = document.querySelectorAll(".dashboard-card[data-dashboard-session]");
@@ -563,18 +563,18 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   debug: {
-    ready: "aurotrone-debug-page textarea",
+    ready: "max-debug-page textarea",
     action: {
       label: "Call node.list and render all 30 mock node results",
       run: async (page, gateway) => {
         const before = (await gateway.getRequests("node.list")).length;
         await page
-          .locator('aurotrone-debug-page select[aria-label="Method"]')
+          .locator('max-debug-page select[aria-label="Method"]')
           .selectOption("node.list");
-        await page.locator("aurotrone-debug-page textarea").fill("{}");
-        await page.locator('aurotrone-debug-page button:text-is("Call")').click();
+        await page.locator("max-debug-page textarea").fill("{}");
+        await page.locator('max-debug-page button:text-is("Call")').click();
         await gateway.waitForRequest("node.list", { after: before });
-        const result = page.locator('aurotrone-debug-page pre[aria-label="node.list: OK"]');
+        const result = page.locator('max-debug-page pre[aria-label="node.list: OK"]');
         await result.waitFor({ state: "visible" });
         assert((await result.textContent())?.includes("census-node-29"));
         await frames(page);
@@ -583,11 +583,11 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   devices: {
-    ready: "aurotrone-devices-page .device-entry",
+    ready: "max-devices-page .device-entry",
     action: {
       label: "Expand the first paired device and reveal its identity and actions",
       run: async (page) => {
-        const row = page.locator("aurotrone-devices-page details.device-entry").first();
+        const row = page.locator("max-devices-page details.device-entry").first();
         assert.equal(await row.getAttribute("open"), null);
         await row.locator(":scope > summary").click();
         await row.locator(".device-entry__body").waitFor({ state: "visible" });
@@ -603,11 +603,11 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   labs: {
-    ready: 'aurotrone-labs-page input[role="switch"]:enabled',
+    ready: 'max-labs-page input[role="switch"]:enabled',
     action: {
       label: "Enable Decision assistance and present the acknowledged setting",
       run: async (page, gateway) => {
-        const control = page.locator('aurotrone-labs-page input[role="switch"]').first();
+        const control = page.locator('max-labs-page input[role="switch"]').first();
         assert.equal(await control.isChecked(), false);
         const before = (await gateway.getRequests("config.patch")).length;
         await control.setChecked(true);
@@ -624,11 +624,11 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
         });
         await page.waitForFunction(() => {
           const input = document.querySelector<HTMLInputElement>(
-            'aurotrone-labs-page input[role="switch"]',
+            'max-labs-page input[role="switch"]',
           );
           return input?.checked && input.getAttribute("aria-disabled") !== "true";
         });
-        assert.equal(await page.locator("aurotrone-labs-page [role=alert]").count(), 0);
+        assert.equal(await page.locator("max-labs-page [role=alert]").count(), 0);
         await frames(page);
         return { acknowledgedSetting: true };
       },
@@ -705,7 +705,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
       label: "Filter model providers to OpenAI",
       run: async (page) => {
         const before = await page.locator(".provider-row[data-provider-id]").count();
-        await page.locator('aurotrone-model-providers-page input[type="search"]').fill("OpenAI");
+        await page.locator('max-model-providers-page input[type="search"]').fill("OpenAI");
         await page.waitForFunction((initialCount) => {
           const rows = [...document.querySelectorAll(".provider-row[data-provider-id]")];
           return (
@@ -720,17 +720,17 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   "model-setup": {
-    ready: 'aurotrone-model-setup-page .model-setup__manual input[type="password"]',
+    ready: 'max-model-setup-page .model-setup__manual input[type="password"]',
     search: "?firstRun=1",
     action: fill(
-      'aurotrone-model-setup-page .model-setup__manual input[type="password"]',
+      'max-model-setup-page .model-setup__manual input[type="password"]',
       "census-placeholder",
     ),
     actionUnavailable:
       "The measured action edits the access value; provider activation and verification are excluded.",
   },
   plugins: {
-    ready: "aurotrone-plugins-page .plugin-catalog-card[data-plugin-id]",
+    ready: "max-plugins-page .plugin-catalog-card[data-plugin-id]",
     source: requiredScenario(dataCatalogScenarios, "data-catalog-category-first-render"),
     action: {
       label: "Open the Tools catalog category",
@@ -738,10 +738,10 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   "plugin-settings": {
-    ready: "aurotrone-plugins-page [data-plugin-id]",
+    ready: "max-plugins-page [data-plugin-id]",
     fontFamily: "JetBrains Mono",
     completion: [
-      { selector: "aurotrone-plugins-page [data-plugin-id]", minimum: quantity.catalog },
+      { selector: "max-plugins-page [data-plugin-id]", minimum: quantity.catalog },
       {
         selector: '.plugins-settings-content .settings-group[aria-busy="true"]',
         minimum: 0,
@@ -765,7 +765,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
               ?.textContent === "Census portal 1",
         );
         await page.getByText("Write access required", { exact: true }).waitFor();
-        assert.equal(await page.locator("aurotrone-portals-page iframe").count(), 0);
+        assert.equal(await page.locator("max-portals-page iframe").count(), 0);
         await frames(page);
         return {
           selectedPortal: 1,
@@ -775,11 +775,11 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   profile: {
-    ready: 'aurotrone-profile-page input[aria-label="Display name"]:enabled',
+    ready: 'max-profile-page input[aria-label="Display name"]:enabled',
     action: {
       label: "Save the profile display name and present the acknowledged identity",
       run: async (page, gateway) => {
-        const input = page.locator('aurotrone-profile-page input[aria-label="Display name"]');
+        const input = page.locator('max-profile-page input[aria-label="Display name"]');
         const before = (await gateway.getRequests("users.setDisplayName")).length;
         const readsBefore = (await gateway.getRequests("users.self")).length;
         await gateway.setMethodResponse("users.self", { profile: savedProfile });
@@ -792,7 +792,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
         await gateway.waitForRequest("users.self", { after: readsBefore });
         await page.waitForFunction(() => {
           const savedInput = document.querySelector<HTMLInputElement>(
-            'aurotrone-profile-page input[aria-label="Display name"]',
+            'max-profile-page input[aria-label="Display name"]',
           );
           return (
             savedInput?.value === "Synthetic census profile" &&
@@ -807,17 +807,17 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   search: {
-    ready: 'aurotrone-search-page input[aria-label="Search query"]',
+    ready: 'max-search-page input[aria-label="Search query"]',
     action: {
       label: "Run a search health check and present its success",
       run: async (page, gateway) => {
         const before = (await gateway.getRequests("webSearch.test")).length;
-        const input = page.locator('aurotrone-search-page input[aria-label="Search query"]');
+        const input = page.locator('max-search-page input[aria-label="Search query"]');
         await input.fill("Synthetic search census");
         await input.press("Enter");
         await gateway.waitForRequest("webSearch.test", { after: before });
         await page
-          .locator("aurotrone-search-page .search-test-status")
+          .locator("max-search-page .search-test-status")
           .getByText("Search succeeded", { exact: true })
           .waitFor();
         await frames(page);
@@ -828,10 +828,10 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
   secrets: {
     fontFamily: "JetBrains Mono",
     ready:
-      "aurotrone-secrets-page .secrets-store__table tbody tr, aurotrone-secrets-page .secrets-store__list .secrets-store__row",
+      "max-secrets-page .secrets-store__table tbody tr, max-secrets-page .secrets-store__list .secrets-store__row",
     rows: {
       selector:
-        "aurotrone-secrets-page .secrets-store__table tbody tr, aurotrone-secrets-page .secrets-store__list .secrets-store__row",
+        "max-secrets-page .secrets-store__table tbody tr, max-secrets-page .secrets-store__list .secrets-store__row",
       minimum: 200,
     },
     action: {
@@ -846,7 +846,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
           .locator('[role="menu"]:popover-open')
           .getByRole("menuitem", { name: "Edit", exact: true })
           .click();
-        const dialog = page.locator("aurotrone-secrets-page aurotrone-modal-dialog");
+        const dialog = page.locator("max-secrets-page max-modal-dialog");
         await dialog.locator('input[name="name"]').waitFor({ state: "visible" });
         assert.equal(await dialog.locator('input[name="name"]').inputValue(), name);
         assert.equal(await dialog.locator('textarea[name="value"]').inputValue(), "");
@@ -915,7 +915,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
   },
   terminal: {
     ready:
-      "aurotrone-terminal-page .tp-session-menu .tp-session, aurotrone-terminal-page .tp-composer input",
+      "max-terminal-page .tp-session-menu .tp-session, max-terminal-page .tp-composer input",
     action: {
       label: "Create a terminal session from the root picker and submit input",
       run: async (page, gateway) => {
@@ -937,17 +937,17 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   worktrees: {
-    ready: "aurotrone-worktrees-page .settings-row__title",
-    rows: { selector: "aurotrone-worktrees-page .settings-row__title", minimum: 300 },
+    ready: "max-worktrees-page .settings-row__title",
+    rows: { selector: "max-worktrees-page .settings-row__title", minimum: 300 },
     action: click(
-      "aurotrone-worktrees-page button[aria-expanded]",
-      'aurotrone-worktrees-page input[aria-label="Repository"]',
+      "max-worktrees-page button[aria-expanded]",
+      'max-worktrees-page input[aria-label="Repository"]',
     ),
   },
   projects: {
-    ready: "aurotrone-projects-page tbody tr",
-    rows: { selector: "aurotrone-projects-page tbody tr", minimum: 300 },
-    action: click("aurotrone-projects-page tbody tr", ".projects-detail"),
+    ready: "max-projects-page tbody tr",
+    rows: { selector: "max-projects-page tbody tr", minimum: 300 },
+    action: click("max-projects-page tbody tr", ".projects-detail"),
   },
   workboard: {
     ready: ".workboard-card",
@@ -987,45 +987,45 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
       "Role changes rewrite Gateway config and reconnect people; listing is measured.",
   },
   about: {
-    ready: "aurotrone-about-page",
+    ready: "max-about-page",
     actionUnavailable: "Informational page has no primary state-changing interaction.",
   },
   device: {
-    ready: "aurotrone-device-page",
+    ready: "max-device-page",
     actionUnavailable:
       "Device permissions require the native host; browser capability presentation is measured.",
   },
   "device-permissions": {
-    ready: "aurotrone-device-permissions-page",
+    ready: "max-device-permissions-page",
     actionUnavailable: "Native permission prompts are unavailable in headless browsers.",
   },
   communications: configPage(),
   appearance: configPage(),
   notifications: {
-    ready: "aurotrone-config-page .settings-page",
+    ready: "max-config-page .settings-page",
     actionUnavailable: "Web Push enrollment requires browser permission and a push subscription.",
   },
   security: configPage(),
   advanced: {
     ...configPage(),
     completion: [
-      { selector: "aurotrone-config-page .settings-row", minimum: quantity.advancedRows },
-      { selector: 'aurotrone-config-page [aria-busy="true"]', minimum: 0, maximum: 0 },
+      { selector: "max-config-page .settings-row", minimum: quantity.advancedRows },
+      { selector: 'max-config-page [aria-busy="true"]', minimum: 0, maximum: 0 },
       {
         selector:
-          "aurotrone-config-page input, aurotrone-config-page select, aurotrone-config-page textarea, aurotrone-config-page button",
+          "max-config-page input, max-config-page select, max-config-page textarea, max-config-page button",
         minimum: quantity.advancedControls,
       },
     ],
-    action: disclosure("aurotrone-config-page details.cfg-object:not([open])"),
+    action: disclosure("max-config-page details.cfg-object:not([open])"),
   },
   automation: configPage(),
   mcp: {
-    ready: "aurotrone-mcp-servers-card .settings-section__actions > button:enabled",
+    ready: "max-mcp-servers-card .settings-section__actions > button:enabled",
     action: {
       label: "Open the MCP Add server form",
       run: async (page) => {
-        const card = page.locator("aurotrone-mcp-servers-card");
+        const card = page.locator("max-mcp-servers-card");
         await card.getByRole("button", { name: "Add server", exact: true }).click();
         const form = page.locator(".mcp-server-form");
         await form.locator('input[name="mcp-name"]:enabled').waitFor({ state: "visible" });
@@ -1068,15 +1068,15 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
     },
   },
   talk: {
-    ready: 'aurotrone-talk-settings textarea[aria-label="Trigger words"]',
+    ready: 'max-talk-settings textarea[aria-label="Trigger words"]',
     action: {
       label: "Edit voice wake triggers and present the saved acknowledgment",
       run: async (page, gateway) => {
-        const input = page.locator('aurotrone-talk-settings textarea[aria-label="Trigger words"]');
+        const input = page.locator('max-talk-settings textarea[aria-label="Trigger words"]');
         const row = page
-          .locator("aurotrone-talk-settings .settings-row")
+          .locator("max-talk-settings .settings-row")
           .filter({ has: page.locator('textarea[aria-label="Trigger words"]') });
-        const draft = "hey aurotrone\n census voice ";
+        const draft = "hey max\n census voice ";
         const before = (await gateway.getRequests("voicewake.set")).length;
         await input.fill(draft);
         await gateway.waitForRequest("voicewake.set", {
@@ -1086,7 +1086,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
         await page.waitForFunction(
           (saved) =>
             document.querySelector<HTMLTextAreaElement>(
-              'aurotrone-talk-settings textarea[aria-label="Trigger words"]',
+              'max-talk-settings textarea[aria-label="Trigger words"]',
             )?.value === saved,
           savedVoiceWake.triggers.join("\n"),
         );
@@ -1100,7 +1100,7 @@ const definitions: Partial<Record<RouteId, PageDefinition>> = {
   updates: configPage(),
   "ai-agents": {
     ...configPage(),
-    completion: [{ selector: 'aurotrone-config-page [aria-busy="true"]', minimum: 0, maximum: 0 }],
+    completion: [{ selector: 'max-config-page [aria-busy="true"]', minimum: 0, maximum: 0 }],
   },
   sessions: {
     ready: ".session-list .session-row",
@@ -1151,8 +1151,8 @@ function unchangedPush(
         event === "config.changed" ? (await gateway.getRequests("agents.list")).length : null;
       await page.evaluate(
         ({ event: eventName, payload: eventPayload }) => {
-          window.aurotroneEngineMarkGatewayInput?.();
-          (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.emit(eventName, eventPayload);
+          window.maxEngineMarkGatewayInput?.();
+          (window as MockGatewayWindow).maxControlUiE2eGateway!.emit(eventName, eventPayload);
         },
         { event, payload },
       );
@@ -1235,7 +1235,7 @@ function noChangeActions(id: RouteId): NoChangeAction[] {
       label: "Refresh diagnostics with identical status, health, models, heartbeat and lane data",
       run: async (page, gateway) => {
         const before = (await gateway.getRequests("status")).length;
-        await page.locator("aurotrone-debug-page .debug-refresh:enabled").click();
+        await page.locator("max-debug-page .debug-refresh:enabled").click();
         await gateway.waitForRequest("status", { after: before });
         await settleNoChangeAction(page);
         return { unchangedDiagnostics: true };
@@ -1400,9 +1400,9 @@ function createPageFixture(
           "transcripts.list",
           "transcripts.get",
           "migrations.memory.plan",
-          "aurotrone.changes.list",
+          "max.changes.list",
           "webSearch.test",
-          "aurotrone.setup.detect",
+          "max.setup.detect",
           "portal.list",
           "voicewake.get",
           "voicewake.set",
@@ -1586,7 +1586,7 @@ function createPageFixture(
             },
           ],
         },
-        "aurotrone.setup.detect": {
+        "max.setup.detect": {
           candidates: [],
           unavailableCandidates: [],
           manualProviders: [{ id: "openai", label: "OpenAI" }],
@@ -1683,7 +1683,7 @@ function createPageFixture(
             { response: { entries: templates.slice(0, 8) } },
           ],
         },
-        "aurotrone.changes.list": {
+        "max.changes.list": {
           entries: Array.from(
             { length: quantity.custodianChanges },
             (_, index): SystemChangeEntry => ({
@@ -1775,7 +1775,7 @@ function createPageFixture(
 async function navigate(page: Page, id: RouteId, search = "") {
   await page.evaluate(
     ({ id: routeId, pathname, search: routeSearch }) =>
-      window.aurotroneControlUi!.navigate(routeId, { pathname, search: routeSearch }),
+      window.maxControlUi!.navigate(routeId, { pathname, search: routeSearch }),
     { id, pathname: pathForRoute(id), search },
   );
 }
@@ -1830,7 +1830,7 @@ async function measureVisit(
         let previousAnchorTop: number | undefined;
         const scrollport = document.getElementById("control-ui-main")!;
         const probe = () => {
-          const snapshot = window.aurotroneControlUi?.snapshot();
+          const snapshot = window.maxControlUi?.snapshot();
           const route = snapshot?.route;
           const visible = [...document.querySelectorAll(selector)].some((target) =>
             target.checkVisibility(),
@@ -1932,7 +1932,7 @@ async function measureVisit(
             requestAnimationFrame(probe);
           }
         };
-        window.aurotroneControlUi!.navigate(routeId, { pathname, search: routeSearch });
+        window.maxControlUi!.navigate(routeId, { pathname, search: routeSearch });
         requestAnimationFrame(probe);
       }),
     {
@@ -1954,7 +1954,7 @@ function installColdPageReadiness(options: { routeId: RouteId; selector: string 
   Reflect.set(window, "__engineColdPageReadiness", timing);
   let readyFrames = 0;
   const probe = () => {
-    const snapshot = window.aurotroneControlUi?.snapshot();
+    const snapshot = window.maxControlUi?.snapshot();
     const route = snapshot?.route;
     const visible = [...document.querySelectorAll(options.selector)].some((target) =>
       target.checkVisibility(),
@@ -2280,7 +2280,7 @@ export function createEnginePageScenarios(
                     requestAnimationFrame(probe);
                   }
                 };
-                window.aurotroneControlUi!.navigate("plugins", { pathname });
+                window.maxControlUi!.navigate("plugins", { pathname });
                 requestAnimationFrame(probe);
               }),
             detailPath,
@@ -2319,8 +2319,8 @@ export function createEnginePageScenarios(
       const greetingDefinition: PageDefinition = {
         ...definition,
         ready:
-          'aurotrone-custodian-page .custodian__messages .chat-group.assistant .chat-text a[href="https://custodian-greeting.example.invalid/ready"]',
-        completion: [{ selector: "aurotrone-custodian-page textarea:not(:disabled)", minimum: 1 }],
+          'max-custodian-page .custodian__messages .chat-group.assistant .chat-text a[href="https://custodian-greeting.example.invalid/ready"]',
+        completion: [{ selector: "max-custodian-page textarea:not(:disabled)", minimum: 1 }],
       };
       const greeting: EngineScenario = {
         ...common,
@@ -2334,8 +2334,8 @@ export function createEnginePageScenarios(
             ...fixture,
             methodResponses: {
               ...fixture.methodResponses,
-              "aurotrone.chat.history": { turns: [] },
-              "aurotrone.chat": {
+              "max.chat.history": { turns: [] },
+              "max.chat": {
                 sessionId: "census-custodian-greeting",
                 reply:
                   "I am **ready** to help with this Gateway. [Census greeting](https://custodian-greeting.example.invalid/ready).",
@@ -2416,7 +2416,7 @@ export function createEnginePageScenarios(
                 '.provider-row[data-provider-id="openai"] .provider-row__summary',
               );
               const input = document.querySelector<HTMLInputElement>(
-                'aurotrone-model-providers-page input[type="search"]',
+                'max-model-providers-page input[type="search"]',
               );
               const fresh = row?.checkVisibility() && row.textContent?.includes(freshLabel);
               readyFrames =
@@ -2433,7 +2433,7 @@ export function createEnginePageScenarios(
               if (readyMs !== undefined && catalog?.dispatchMs !== undefined) {
                 const requests = (
                   window as MockGatewayWindow
-                ).aurotroneControlUiE2eGateway!.requests.slice(requestOffset);
+                ).maxControlUiE2eGateway!.requests.slice(requestOffset);
                 const authRequests = requests.filter(
                   (rpc) => rpc.method === "models.authStatus",
                 ).length;
@@ -2460,7 +2460,7 @@ export function createEnginePageScenarios(
                 return;
               }
               started = performance.now();
-              requestOffset = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests
+              requestOffset = (window as MockGatewayWindow).maxControlUiE2eGateway!.requests
                 .length;
               frame = requestAnimationFrame(sample);
             };
@@ -2476,7 +2476,7 @@ export function createEnginePageScenarios(
             const evidence = await probe.evaluate((state) => state.completion);
             assert.equal(evidence.authRequests, 1);
             assert.equal(evidence.catalogRequests, 1);
-            await page.locator('aurotrone-model-providers-page input[type="search"]').fill("OpenAI");
+            await page.locator('max-model-providers-page input[type="search"]').fill("OpenAI");
             await page.getByText(marker, { exact: true }).waitFor({ state: "visible" });
             return evidence;
           } finally {
@@ -2605,12 +2605,12 @@ export function createEnginePageScenarios(
       };
       const firstCreateDefinition: PageDefinition = {
         ...definition,
-        ready: "aurotrone-terminal-page .tp-session-menu .tp-session.is-current",
+        ready: "max-terminal-page .tp-session-menu .tp-session.is-current",
       };
       const setupSelectionTiming = async (page: Page) => {
         await outputCommon.setup(page);
         await page.addInitScript((selector) => {
-          window.aurotroneEngineTerminalSelectionAtMs = 0;
+          window.maxEngineTerminalSelectionAtMs = 0;
           document.addEventListener(
             "click",
             (event) => {
@@ -2619,7 +2619,7 @@ export function createEnginePageScenarios(
                 event.target instanceof Element &&
                 event.target.closest(selector)
               ) {
-                window.aurotroneEngineTerminalSelectionAtMs = performance.now();
+                window.maxEngineTerminalSelectionAtMs = performance.now();
               }
             },
             { capture: true, passive: true },
@@ -2627,7 +2627,7 @@ export function createEnginePageScenarios(
         }, firstCreateDefinition.ready);
       };
       const outputEvidence = async (page: Page, target: PageDefinition) => {
-        await page.evaluate(() => window.aurotroneEngineTerminalOutput.reset());
+        await page.evaluate(() => window.maxEngineTerminalOutput.reset());
         const timing = await measureVisit(page, "terminal", target);
         if (!target.pathname) {
           await page.locator(firstCreateDefinition.ready).click();
@@ -2636,13 +2636,13 @@ export function createEnginePageScenarios(
         assert(output.visibleAtMs >= timing.startedAtMs);
         const pickerSelectedAtMs = target.pathname
           ? null
-          : await page.evaluate(() => window.aurotroneEngineTerminalSelectionAtMs);
+          : await page.evaluate(() => window.maxEngineTerminalSelectionAtMs);
         if (pickerSelectedAtMs !== null) {
           assert(
             pickerSelectedAtMs >= timing.startedAtMs && pickerSelectedAtMs <= output.visibleAtMs,
           );
         }
-        await page.locator("aurotrone-terminal-page .tp-composer input").waitFor();
+        await page.locator("max-terminal-page .tp-composer input").waitFor();
         const readyAtMs = Math.max(timing.readyAtMs, output.visibleAtMs);
         return {
           visitStartedAtMs: timing.startedAtMs,
@@ -2678,7 +2678,7 @@ export function createEnginePageScenarios(
         sessionId: "engine-detached-terminal",
         agentId: "main",
         shell: "/bin/zsh",
-        cwd: "/workspace/aurotrone",
+        cwd: "/workspace/max",
         confined: false,
       };
       const firstAttach: EngineScenario = {
@@ -2688,7 +2688,7 @@ export function createEnginePageScenarios(
           "From a settled origin, the first Terminal visit attaches one existing synthetic shell and renders its replay, without creating a new shell.",
         fixtureOverrides: (sandbox, base) => {
           const fixture = common.fixtureOverrides(sandbox, base);
-          const buffer = "Aurotrone mock terminal\r\nRestored synthetic shell output.\r\n$ ";
+          const buffer = "Max mock terminal\r\nRestored synthetic shell output.\r\n$ ";
           return {
             ...fixture,
             methodResponses: {
@@ -2705,7 +2705,7 @@ export function createEnginePageScenarios(
           const evidence = await outputEvidence(page, {
             ...definition,
             pathname: pathForTerminalSession(attachedSession.sessionId),
-            ready: "aurotrone-terminal-page .tp-composer input",
+            ready: "max-terminal-page .tp-composer input",
           });
           assert.equal((await gateway.getRequests("terminal.open")).length, 0);
           const attaches = await gateway.getRequests("terminal.attach");
@@ -2744,7 +2744,7 @@ export function createEnginePageScenarios(
               target: {
                 ...definition,
                 pathname: pathForTerminalSession(attachedSession.sessionId),
-                ready: "aurotrone-terminal-page .tp-composer input",
+                ready: "max-terminal-page .tp-composer input",
               },
             },
           ].map(({ source, attach, target }): EngineScenario =>
@@ -2825,7 +2825,7 @@ export function createEnginePageScenarios(
         },
         run: async (page, gateway) => {
           const command = "echo warm0";
-          const input = page.locator("aurotrone-terminal-page .tp-composer input");
+          const input = page.locator("max-terminal-page .tp-composer input");
           assert.equal(await input.inputValue(), "");
           const openedBefore = (await gateway.getRequests("terminal.open")).length;
           const commandMatch = { data: command };
@@ -2841,7 +2841,7 @@ export function createEnginePageScenarios(
           await gateway.waitForRequest("terminal.input", { after: enterBefore, match: enterMatch });
           await page.waitForFunction(
             () =>
-              document.querySelector<HTMLInputElement>("aurotrone-terminal-page .tp-composer input")
+              document.querySelector<HTMLInputElement>("max-terminal-page .tp-composer input")
                 ?.value === "",
           );
           await frames(page);
@@ -2875,18 +2875,18 @@ export type EngineRouteTransitionCallback = (
 const transitionDefinitions: Partial<Record<RouteId, PageDefinition>> = {
   ...definitions,
   "new-session": {
-    ready: "aurotrone-new-session-page .agent-chat__composer-combobox textarea",
+    ready: "max-new-session-page .agent-chat__composer-combobox textarea",
   },
   chat: {
     ready: ".chat-pane-cache__pane--active .agent-chat__composer-combobox textarea",
     pathname: controlUiSessionPath("agent:main:interaction-a"),
   },
   dashboard: {
-    ready: "aurotrone-chat-page .sidebar-region",
+    ready: "max-chat-page .sidebar-region",
     pathname: controlUiSessionPath("agent:main:interaction-a").replace(/^\/chat/, "/dashboard"),
   },
-  logs: { ready: "aurotrone-logs-page .logs-toolbar" },
-  usage: { ready: "aurotrone-usage-page .usage-page" },
+  logs: { ready: "max-logs-page .logs-toolbar" },
+  usage: { ready: "max-usage-page .usage-page" },
   workboard: {
     ready: ".workboard-card",
     pathname: workboardResourceRoute,

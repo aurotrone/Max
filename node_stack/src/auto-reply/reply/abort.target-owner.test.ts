@@ -1,7 +1,7 @@
 import { AsyncResource } from "node:async_hooks";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {
@@ -71,7 +71,7 @@ import { clearSessionQueues } from "./queue/cleanup.js";
 import { getExistingFollowupQueue } from "./queue/state.js";
 import { buildTestCtx } from "./test-ctx.js";
 
-const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-stop-owner-" });
+const dirs = createSuiteTempRootTracker({ prefix: "max-stop-owner-" });
 const sessionKey = "agent:main:slack:group:g12345678";
 
 beforeAll(() => dirs.setup());
@@ -313,7 +313,7 @@ describe.each(["fast", "command"] as const)("%s Stop current owner", (pathKind) 
       const childRunId = `cleanup-child-${pathKind}`;
       const callback = new AsyncResource("channel-exec-callback");
       try {
-        const [ordinary, service] = await withEnvAsync({ AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" }, () =>
+        const [ordinary, service] = await withEnvAsync({ MAX_EXEC_SHELL_SNAPSHOT: "0" }, () =>
           withExecRequestTurn(
             {
               identity: { runId, sessionKey, sessionId: state.entry.sessionId, agentId: "main" },
@@ -669,7 +669,7 @@ describe.each(["fast", "command"] as const)("%s Stop current owner", (pathKind) 
         }
         expect(await selectedAdmission).toMatchObject({
           name: "AbortError",
-          code: "AUROTRONE_DIRECT_ABORT",
+          code: "MAX_DIRECT_ABORT",
         });
         expect(selectedQueued).not.toHaveBeenCalled();
         await laterFollowup.controllerInput!.settlement.promise;

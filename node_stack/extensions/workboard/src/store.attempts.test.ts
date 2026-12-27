@@ -1,4 +1,4 @@
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
+import type { WorkboardCard } from "@max/workboard-contract";
 import { expect, it } from "vitest";
 import { syncWorkboardSubagentEnded } from "./lifecycle-sync.js";
 import { createWorkboardSqliteTestStore } from "./test/sqlite-store.js";

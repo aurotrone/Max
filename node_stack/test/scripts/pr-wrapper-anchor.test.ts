@@ -50,7 +50,7 @@ describe("scripts/pr wrappers", () => {
     "rejects foreign recovery origins before %s bootstrap or cleanup",
     (route) => {
       const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
-      const cache = join(realpathSync(fixture.env.HOME), ".cache/aurotrone/pr-dependencies/v3");
+      const cache = join(realpathSync(fixture.env.HOME), ".cache/max/pr-dependencies/v3");
       withDependencyCacheLock(cache, () => {});
       const database = join(cache, "lifetime.sqlite");
       const before = readFileSync(database);
@@ -84,12 +84,12 @@ describe("scripts/pr wrappers", () => {
                   "-c",
                   `
 set -e
-anchor=$(mktemp -d "$TMPDIR/aurotrone-pr-anchor-v3.$$.XXXXXX")
+anchor=$(mktemp -d "$TMPDIR/max-pr-anchor-v3.$$.XXXXXX")
 mkdir "$anchor/scripts"
 cp "$1/scripts/pr" "$anchor/scripts/pr"
-export AUROTRONE_PR_ANCHOR_REPO_ROOT="$1"
-export AUROTRONE_PR_ANCHOR_CREATOR_PID=$$
-export AUROTRONE_PR_ANCHOR_FD=9
+export MAX_PR_ANCHOR_REPO_ROOT="$1"
+export MAX_PR_ANCHOR_CREATOR_PID=$$
+export MAX_PR_ANCHOR_FD=9
 exec 9<"$anchor"
 shift
 exec "$anchor/scripts/pr" "$@"
@@ -102,7 +102,7 @@ exec "$anchor/scripts/pr" "$@"
                 fixture.canonical,
               );
         expect(rejected.status).not.toBe(0);
-        expect(rejected.stderr).toContain("requires the official Aurotrone repository origin");
+        expect(rejected.stderr).toContain("requires the official Max repository origin");
         expect(existsSync(marker)).toBe(false);
         expect(readFileSync(database)).toEqual(before);
         expect(existsSync(join(cache, ".metadata-lock"))).toBe(false);
@@ -129,7 +129,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(cliResult.stderr).toContain("landing subcommands remain refused");
 
     const envResult = runWrapper(fixture, ["ci-dispatch", "123"], "linked", {
-      env: { ...fixture.env, AUROTRONE_PR_DEV_WRAPPER: "1" },
+      env: { ...fixture.env, MAX_PR_DEV_WRAPPER: "1" },
     });
     expect(envResult.status, `${envResult.stderr}\n${envResult.stdout}`).toBe(0);
     expect(envResult.stdout).toContain("local wrapper executed");
@@ -233,8 +233,8 @@ exec "$anchor/scripts/pr" "$@"
           '            rm "$anchor_exec_dir/anchor.tar"',
       )
       .replace(
-        '            AUROTRONE_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \\\n',
-        `${beforeHandoff}\n            AUROTRONE_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \\\n`,
+        '            MAX_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \\\n',
+        `${beforeHandoff}\n            MAX_PR_ANCHOR_REPO_ROOT="$canonical_repo_root" \\\n`,
       );
     fixture.write(path, source, fixture.linked);
     fixture.commit([path], false, fixture.linked);
@@ -245,7 +245,7 @@ exec "$anchor/scripts/pr" "$@"
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
     useLegacyBootstrapParent(fixture);
     const result = runWrapper(fixture, ["ci-dispatch", "123"], "linked", {
-      env: { ...fixture.env, AUROTRONE_PR_DEFER_CACHE_COLLECTION: "1" },
+      env: { ...fixture.env, MAX_PR_DEFER_CACHE_COLLECTION: "1" },
     });
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stderr).toContain("running wrapper code materialized from");
@@ -276,7 +276,7 @@ exec "$anchor/scripts/pr" "$@"
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
     useLegacyBootstrapParent(fixture, mutation);
     const result = runWrapper(fixture, ["ci-dispatch", "123"], "linked", {
-      env: { ...fixture.env, AUROTRONE_PR_DEFER_CACHE_COLLECTION: "1" },
+      env: { ...fixture.env, MAX_PR_DEFER_CACHE_COLLECTION: "1" },
     });
     expect(result.status, result.stdout + result.stderr).not.toBe(0);
     expect(result.stderr).toContain("running wrapper code materialized from");
@@ -348,7 +348,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Bootstrap closure unavailable");
     expect(result.stderr).toContain("retaining");
-    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(1);
+    expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toHaveLength(1);
     expect(existsSync(marker)).toBe(false);
   });
 
@@ -366,7 +366,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.stderr).toContain("Selected source overlaps the reserved bootstrap directory");
     expect(result.stderr).not.toContain("must not extract");
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(0);
+    expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toHaveLength(0);
   });
 
   itPosix("reauthenticates parent cleanup after a failed selected extraction", () => {
@@ -383,7 +383,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Bootstrap changed during selected extraction");
     expect(result.stderr).toContain("cannot be authenticated");
-    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toHaveLength(1);
+    expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toHaveLength(1);
     expect(existsSync(marker)).toBe(false);
   });
 
@@ -394,7 +394,7 @@ exec "$anchor/scripts/pr" "$@"
       [
         "#!/bin/bash",
         "set -euo pipefail",
-        "# AUROTRONE_PR_ANCHOR_REPO_ROOT",
+        "# MAX_PR_ANCHOR_REPO_ROOT",
         "export PR_TEST_GIT_PHASE=shell",
         "git --version >/dev/null",
         "export PR_TEST_GIT_PHASE=node",
@@ -415,7 +415,7 @@ exec "$anchor/scripts/pr" "$@"
     expect(result.stderr).toContain("running wrapper code materialized from");
     expect(readScript(calls)).toContain("shell --version\n");
     expect(readScript(calls)).toContain("node --version\n");
-    const adapters = matchingEntries(fixture.root, "aurotrone-pr-git.");
+    const adapters = matchingEntries(fixture.root, "max-pr-git.");
     expect(adapters).toHaveLength(1);
     const adapter = join(fixture.root, adapters[0]!);
     expect(lstatSync(join(adapter, "git")).isFile()).toBe(true);
@@ -425,7 +425,7 @@ exec "$anchor/scripts/pr" "$@"
     const reentry = runWrapper(fixture, ["ls"], "linked", {
       env: {
         ...env,
-        AUROTRONE_PR_GIT: join(adapter, "git"),
+        MAX_PR_GIT: join(adapter, "git"),
         GIT_EXEC: join(adapter, "git"),
         PATH: `${adapter}${delimiter}${env.PATH}`,
       },
@@ -467,10 +467,10 @@ import { appendFileSync, existsSync, readFileSync, renameSync, rmSync, symlinkSy
 import { basename, join } from "node:path";
 const [tool, ...args] = process.argv.slice(2);
 const env = process.env;
-const failure = env.AUROTRONE_TEST_FAILURE;
-const phase = env.AUROTRONE_TEST_ARCHIVE_PHASE;
-const extracted = env.AUROTRONE_TEST_SELECTED_EXTRACTED;
-const backendEnv = { ...env, PATH: env.AUROTRONE_TEST_BACKEND_PATH };
+const failure = env.MAX_TEST_FAILURE;
+const phase = env.MAX_TEST_ARCHIVE_PHASE;
+const extracted = env.MAX_TEST_SELECTED_EXTRACTED;
+const backendEnv = { ...env, PATH: env.MAX_TEST_BACKEND_PATH };
 let command;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "-C" || args[i] === "-c") { i++; continue; }
@@ -493,19 +493,19 @@ if (tool === "git") {
     input = readFileSync(0);
     const paths = input.toString("utf8").trimEnd().split("\n");
     const bootstrap = paths.every(path => path.includes("/.pr-bootstrap/"));
-    const selected = paths.every(path => /\/aurotrone-pr-anchor-v3\.[^/]+\//.test(path) && !path.includes("/.pr-bootstrap/"));
+    const selected = paths.every(path => /\/max-pr-anchor-v3\.[^/]+\//.test(path) && !path.includes("/.pr-bootstrap/"));
     targeted = phase === "bootstrap" ? bootstrap : selected;
   }
 } else {
   extractedPhase = componentPhase;
   destination = args[6];
   targeted = extractedPhase === phase;
-  appendFileSync(env.AUROTRONE_TEST_ARCHIVES, JSON.stringify({ phase: componentPhase, components }) + "\n");
+  appendFileSync(env.MAX_TEST_ARCHIVES, JSON.stringify({ phase: componentPhase, components }) + "\n");
   if (targeted && failure === "producer failure") process.exit(42);
-  if (extractedPhase === "selected") appendFileSync(env.AUROTRONE_TEST_READER_LOG, "started\n");
+  if (extractedPhase === "selected") appendFileSync(env.MAX_TEST_READER_LOG, "started\n");
 }
 const capture = tool === "git" && (command === "ls-tree" || command === "hash-object");
-const result = spawnSync(tool === "git" ? env.AUROTRONE_TEST_GIT : env.AUROTRONE_TEST_PYTHON, args, {
+const result = spawnSync(tool === "git" ? env.MAX_TEST_GIT : env.MAX_TEST_PYTHON, args, {
   env: backendEnv, input, stdio: [input === undefined ? 0 : "pipe", capture ? "pipe" : 1, 2],
 });
 if (result.stderr) writeFileSync(2, result.stderr);
@@ -541,8 +541,8 @@ if (targeted) {
     if (failure === "missing") rmSync(path);
     else if (failure === "tampered") appendFileSync(path, "\n// tampered\n");
     else if (failure === "leaf symlink" || failure === "parent symlink") {
-      renameSync(path, env.AUROTRONE_TEST_LINK_TARGET);
-      symlinkSync(env.AUROTRONE_TEST_LINK_TARGET, path);
+      renameSync(path, env.MAX_TEST_LINK_TARGET);
+      symlinkSync(env.MAX_TEST_LINK_TARGET, path);
     }
   }
 }
@@ -564,32 +564,32 @@ if (output) writeFileSync(1, output);
         `#!/bin/sh
 # Let the helper parse prefixes and decide the phase only for possible fault calls.
 for arg do
-  if [ "$arg" = "${gitFault}" ]; then exec "$AUROTRONE_TEST_NODE" "$AUROTRONE_TEST_FAULT_HELPER" git "$@"; fi
+  if [ "$arg" = "${gitFault}" ]; then exec "$MAX_TEST_NODE" "$MAX_TEST_FAULT_HELPER" git "$@"; fi
 done
-PATH="$AUROTRONE_TEST_BACKEND_PATH" exec "$AUROTRONE_TEST_GIT" "$@"
+PATH="$MAX_TEST_BACKEND_PATH" exec "$MAX_TEST_GIT" "$@"
 `,
       );
     }
     writeExecutable(
       join(fixture.bin, "python3"),
-      `#!/bin/sh\ncase "\${3-}" in */export-tree.py) exec "$AUROTRONE_TEST_NODE" "$AUROTRONE_TEST_FAULT_HELPER" export "$@" ;; esac\nexec '${resolveCommand("python3")}' "$@"\n`,
+      `#!/bin/sh\ncase "\${3-}" in */export-tree.py) exec "$MAX_TEST_NODE" "$MAX_TEST_FAULT_HELPER" export "$@" ;; esac\nexec '${resolveCommand("python3")}' "$@"\n`,
     );
     return {
       readerLog,
       archives,
       env: {
         ...fixture.env,
-        AUROTRONE_TEST_GIT: resolveCommand("git"),
-        AUROTRONE_TEST_PYTHON: resolveCommand("python3"),
-        AUROTRONE_TEST_NODE: requireNodeTool("node"),
-        AUROTRONE_TEST_BACKEND_PATH: process.env.PATH,
-        AUROTRONE_TEST_FAULT_HELPER: helper,
-        AUROTRONE_TEST_FAILURE: failure,
-        AUROTRONE_TEST_ARCHIVE_PHASE: phase,
-        AUROTRONE_TEST_ARCHIVES: archives,
-        AUROTRONE_TEST_READER_LOG: readerLog,
-        AUROTRONE_TEST_SELECTED_EXTRACTED: join(fixture.root, "selected-extracted"),
-        AUROTRONE_TEST_LINK_TARGET: join(fixture.root, "anchor-matching-link-target"),
+        MAX_TEST_GIT: resolveCommand("git"),
+        MAX_TEST_PYTHON: resolveCommand("python3"),
+        MAX_TEST_NODE: requireNodeTool("node"),
+        MAX_TEST_BACKEND_PATH: process.env.PATH,
+        MAX_TEST_FAULT_HELPER: helper,
+        MAX_TEST_FAILURE: failure,
+        MAX_TEST_ARCHIVE_PHASE: phase,
+        MAX_TEST_ARCHIVES: archives,
+        MAX_TEST_READER_LOG: readerLog,
+        MAX_TEST_SELECTED_EXTRACTED: join(fixture.root, "selected-extracted"),
+        MAX_TEST_LINK_TARGET: join(fixture.root, "anchor-matching-link-target"),
       },
     };
   }
@@ -632,7 +632,7 @@ echo "canonical wrapper executed";`,
     );
     expect(result.stderr).not.toContain("Refusing to silently substitute");
     collectFinishedDependencies(fixture);
-    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "max-pr-anchor-v3.");
     expect(anchors).toHaveLength(0);
   });
 
@@ -709,7 +709,7 @@ if (process.env.PR_TEST_INTERRUPT !== "1") process.exit(Number(process.env.PR_TE
         expect(readScript(started)).toBe("operation started\n");
       }
       collectFinishedDependencies(fixture);
-      expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
+      expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toEqual([]);
     },
   );
 
@@ -728,7 +728,7 @@ case "\${3##*/}:\${7##*/}" in export-tree.py:${ANCHOR_PREFIX}*) chmod a-x "$7/sc
     });
     expect(result.status, result.stdout + result.stderr).toBe(1);
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
+    expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toEqual([]);
     expect(result.stderr).toContain("Unable to execute the materialized scripts/pr wrapper.");
   });
 
@@ -805,7 +805,7 @@ exec '${resolveCommand("git")}' "$@"
       expect(existsSync(fault.readerLog)).toBe(failure !== "producer failure");
     }
     collectFinishedDependencies(fixture);
-    expect(matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.")).toEqual([]);
+    expect(matchingEntries(fixture.root, "max-pr-anchor-v3.")).toEqual([]);
   });
 
   itPosix.each([
@@ -863,7 +863,7 @@ throw new Error("untrusted caller helper executed");
             },
           ],
     );
-    const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
+    const anchors = matchingEntries(fixture.root, "max-pr-anchor-v3.");
     expect(anchors).toHaveLength(1);
     const anchor = join(fixture.root, anchors[0]!);
     expect(lstatSync(anchor).isDirectory()).toBe(true);
@@ -1007,7 +1007,7 @@ throw new Error("untrusted caller helper executed");
         compilerOptions: {
           paths: {
             minimatch: ["./caller-dependency.mts"],
-            "@aurotrone/normalization-core/record-coerce": [
+            "@max/normalization-core/record-coerce": [
               "./packages/normalization-core/src/record-coerce.ts",
             ],
           },
@@ -1061,7 +1061,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
       expect(existsSync(linkedModules)).toBe(false);
       expect(result.stderr).not.toContain("dev-wrapper opt-in");
       collectFinishedDependencies(fixture);
-      const anchors = matchingEntries(fixture.root, "aurotrone-pr-anchor-v3.");
+      const anchors = matchingEntries(fixture.root, "max-pr-anchor-v3.");
       expect(anchors).toHaveLength(0);
       const dependencyProof = result.stdout
         .split("\n")
@@ -1081,8 +1081,8 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
       fixture.git(fixture.canonical, ["checkout", "main"]);
       if (contract === "handoff") {
         const legacy = readScript(join(fixture.canonical, "scripts/pr")).replaceAll(
-          "AUROTRONE_PR_ANCHOR_REPO_ROOT",
-          "AUROTRONE_PR_LEGACY_UNSUPPORTED",
+          "MAX_PR_ANCHOR_REPO_ROOT",
+          "MAX_PR_LEGACY_UNSUPPORTED",
         );
         fixture.write("scripts/pr", legacy);
       } else {
@@ -1170,7 +1170,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
         const result = runCommand(
           join(fixture.linked, "scripts", alias),
           args,
-          { ...fixture.env, AUROTRONE_PR_DEV_WRAPPER: "1" },
+          { ...fixture.env, MAX_PR_DEV_WRAPPER: "1" },
           fixture.caller,
         );
         expect(result.status, result.stderr).toBe(1);
@@ -1182,7 +1182,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
   });
 
   it("refuses to substitute a different canonical wrapper implementation", () => {
-    const { repo, linked, git, run } = unanchoredWrapperFixture("aurotrone-pr-wrapper-revision-");
+    const { repo, linked, git, run } = unanchoredWrapperFixture("max-pr-wrapper-revision-");
     expect(existsSync(join(repo, "src"))).toBe(false);
     expect(git(repo, ["worktree", "add", "-b", "feature", linked]).status).toBe(0);
 
@@ -1218,7 +1218,7 @@ node "$script_parent_dir/verify-pr-hosted-gates.mjs" --anchor-proof;`,
   });
 
   it("runs the local wrapper when it matches origin/main and the canonical checkout is parked elsewhere", () => {
-    const { repo, linked, git, run } = unanchoredWrapperFixture("aurotrone-pr-wrapper-anchor-");
+    const { repo, linked, git, run } = unanchoredWrapperFixture("max-pr-wrapper-anchor-");
     expect(git(repo, ["update-ref", "refs/remotes/origin/main", "main"]).status).toBe(0);
     expect(git(repo, ["worktree", "add", "-b", "feature", linked]).status).toBe(0);
 

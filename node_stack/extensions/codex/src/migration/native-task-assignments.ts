@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import type { PluginDoctorStateMigration } from "max/plugin-sdk/runtime-doctor-migrations";
 import { z } from "zod";
 import { readCodexNativeSubagentRunId } from "../app-server/native-subagent-assignment.js";
 import {
@@ -31,7 +31,7 @@ const loadSqliteRuntime = createLazyRuntimeModule(async () => {
     openNodeSqliteDatabase,
     resolveExistingSqliteFileUri,
     runSqliteImmediateTransactionSync,
-  } = await import("aurotrone/plugin-sdk/sqlite-runtime");
+  } = await import("max/plugin-sdk/sqlite-runtime");
   return {
     withSqliteReadOnlyInspection,
     executeSqliteQuerySync,
@@ -44,7 +44,7 @@ const loadSqliteRuntime = createLazyRuntimeModule(async () => {
 
 type Params = Parameters<PluginDoctorStateMigration["migrateLegacyState"]>[0];
 type AssignmentSessionStore = Pick<
-  typeof import("aurotrone/plugin-sdk/session-store-runtime"),
+  typeof import("max/plugin-sdk/session-store-runtime"),
   "getSessionEntry" | "resolveStorePath"
 >;
 type LegacyTask = {
@@ -101,11 +101,11 @@ function isTerminal(task: LegacyTask) {
 }
 
 function databasePath(params: Pick<Params, "stateDir">) {
-  return path.join(params.stateDir, "state", "aurotrone.sqlite");
+  return path.join(params.stateDir, "state", "max.sqlite");
 }
 
 const missingOwnerMessage =
-  "missing original requester session, lifecycle and connection facts (nativeHistory); inspect the original child in its native Codex account, or restore the pre-upgrade backup with its matching Aurotrone version to finish delivery";
+  "missing original requester session, lifecycle and connection facts (nativeHistory); inspect the original child in its native Codex account, or restore the pre-upgrade backup with its matching Max version to finish delivery";
 
 function taskIdentity(task: LegacyTask) {
   try {
@@ -138,7 +138,7 @@ async function inspect(params: Params) {
   const { bindingStoreKey, readStoredCodexAppServerBinding } = await loadSessionBindingRecord();
   const { withSqliteReadOnlyInspection } = await loadSqliteRuntime();
   const { executeSqliteQuerySync, getNodeSqliteKysely, tableExists } =
-    await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
+    await import("max/plugin-sdk/sqlite-worker-runtime");
   return await withSqliteReadOnlyInspection(source, (db) => {
     if (!tableExists(db, "task_runs") || !tableExists(db, "plugin_state_entries")) {
       return [];
@@ -235,7 +235,7 @@ function prepareAssignment(
   }
   if (stored.binding.pendingSupervisionBranch) {
     throw new Error(
-      "current requester binding is unavailable; reconnect the original requester and run aurotrone doctor --fix",
+      "current requester binding is unavailable; reconnect the original requester and run max doctor --fix",
     );
   }
   const session = getSessionEntry({
@@ -331,14 +331,14 @@ async function settleHistoricalDelivery(
         !isDeepStrictEqual(value, observedBinding)
       ) {
         throw new Error(
-          "Task or binding changed during settlement; run aurotrone doctor --fix again",
+          "Task or binding changed during settlement; run max doctor --fix again",
         );
       }
       let reason: string;
       try {
         prepareAssignment(task, readStoredCodexAppServerBinding(value), params, sessionStore);
         throw new Error(
-          "requester became available during settlement; run aurotrone doctor --fix again",
+          "requester became available during settlement; run max doctor --fix again",
         );
       } catch (error) {
         if (!(error instanceof UnbindableRequesterError)) {
@@ -380,7 +380,7 @@ export const codexNativeTaskAssignmentMigration = {
     }
     const { bindingStoreKey, readStoredCodexAppServerBinding } = await loadSessionBindingRecord();
     const { getSessionEntry, resolveStorePath } =
-      await import("aurotrone/plugin-sdk/session-store-runtime");
+      await import("max/plugin-sdk/session-store-runtime");
     const sessionStore: AssignmentSessionStore = { getSessionEntry, resolveStorePath };
     let imported = 0;
     let settled = 0;
@@ -398,7 +398,7 @@ export const codexNativeTaskAssignmentMigration = {
         }
         if (!store.observe || !store.compareAndApply || !store.withCurrent) {
           throw new Error(
-            "current requester identity or atomic binding storage is unavailable; run aurotrone doctor --fix with the current version",
+            "current requester identity or atomic binding storage is unavailable; run max doctor --fix with the current version",
           );
         }
         if (task.run_count !== 1) {
@@ -465,7 +465,7 @@ export const codexNativeTaskAssignmentMigration = {
           value: next,
         });
         if (result.status === "conflict") {
-          throw new Error("binding changed during import; run aurotrone doctor --fix again");
+          throw new Error("binding changed during import; run max doctor --fix again");
         }
         imported += 1;
       } catch (error) {

@@ -1,4 +1,4 @@
-import { asNullableRecord as asConfigRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asConfigRecord } from "@max/normalization-core/record-coerce";
 import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ModelsProbeResult } from "../../api/types.ts";

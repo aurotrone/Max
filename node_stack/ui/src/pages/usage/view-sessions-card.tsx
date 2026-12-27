@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { AgentRowChip } from "../../components/agent-row-chip.tsx";
 import { handleCopyButton } from "../../components/copy-button-state.ts";
@@ -88,7 +88,7 @@ export function SessionsCard(props: {
               }}
             />
           </label>
-          <aurotrone-tooltip prop:content={sortDirectionLabel()}>
+          <max-tooltip prop:content={sortDirectionLabel()}>
             <button
               class="btn btn--sm"
               aria-label={sortDirectionLabel()}
@@ -100,7 +100,7 @@ export function SessionsCard(props: {
             >
               {props.usage.display.sessionSortDir === "desc" ? "↓" : "↑"}
             </button>
-          </aurotrone-tooltip>
+          </max-tooltip>
           {props.usage.filters.selectedSessions.length > 0 ? (
             <button
               class="btn btn--sm"

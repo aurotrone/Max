@@ -1,4 +1,4 @@
-import { asOptionalRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as asRecord } from "@max/normalization-core/record-coerce";
 import { assert, expect } from "vitest";
 import { formatCliCommand } from "../../src/cli/command-format.js";
 import type { runSqliteSessionsTranscriptsFlipProof } from "./sqlite-sessions-transcripts-flip-proof.ts";
@@ -8,7 +8,7 @@ type SqliteFlipProofReport = Awaited<ReturnType<typeof runSqliteSessionsTranscri
 export function assertSqliteFlipStartupRefusal(
   refusal: SqliteFlipProofReport["startupRefusal"],
 ): void {
-  expect(refusal?.message).toContain(`Run "${formatCliCommand("aurotrone doctor --fix")}"`);
+  expect(refusal?.message).toContain(`Run "${formatCliCommand("max doctor --fix")}"`);
   expect(refusal?.preservedSourceFiles.map((filePath) => filePath.replaceAll("\\", "/"))).toEqual(
     expect.arrayContaining([
       "agents/main/sessions/sessions.json",
@@ -119,12 +119,12 @@ export function assertSqliteFlipProofCore(report: SqliteFlipProofReport): void {
     before.selected.history.messages.length,
   );
   const displaySource = asRecord(
-    asRecord(asRecord(historyPrefix[0])?.["__aurotrone"])?.transcriptPosition,
+    asRecord(asRecord(historyPrefix[0])?.["__max"])?.transcriptPosition,
   )?.source;
   assert(typeof displaySource === "string" && displaySource.length > 0);
   const expectedHistory = structuredClone(before.selected.history.messages);
   for (const message of expectedHistory) {
-    const position = asRecord(asRecord(asRecord(message)?.["__aurotrone"])?.transcriptPosition);
+    const position = asRecord(asRecord(asRecord(message)?.["__max"])?.transcriptPosition);
     assert(position && typeof position.source === "string");
     position.source = displaySource;
   }
@@ -139,7 +139,7 @@ export function assertSqliteFlipProofCore(report: SqliteFlipProofReport): void {
   );
   expect(
     afterAppend.selected.history.messages.map(
-      (message) => asRecord(asRecord(message)?.["__aurotrone"])?.id,
+      (message) => asRecord(asRecord(message)?.["__max"])?.id,
     ),
   ).toEqual(messageIds);
   const idempotenceCheckpoint = report.checkpoints.find(

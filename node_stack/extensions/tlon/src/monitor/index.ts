@@ -1,24 +1,24 @@
-import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "max/plugin-sdk/agent-runtime";
 import {
   createChannelInboundEnvelopeBuilderAsync,
   formatInboundMediaUnavailableText,
-} from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/channel-inbound";
 import {
   bindIngressLifecycleToReplyOptions,
   waitUntilAbort,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { GetReplyOptions, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import type { GetReplyOptions, ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 import {
   asFiniteNumber,
   asNullableRecord as asRecord,
   readStringField as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../../runtime-api.js";
+} from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../../runtime-api.js";
 import { createLoggerBackedRuntime } from "../../runtime-api.js";
 import { getTlonRuntime } from "../runtime.js";
 import { createSettingsManager, type PendingApproval, putTlonSetting } from "../settings.js";
@@ -74,7 +74,7 @@ type MonitorTlonOpts = {
 export async function monitorTlonProvider(opts: MonitorTlonOpts): Promise<void> {
   const discoveryScheduler = opts.scheduler.scope();
   const core = getTlonRuntime();
-  const cfg = core.config.current() as AurotroneConfig;
+  const cfg = core.config.current() as MaxConfig;
   if (cfg.channels?.tlon?.enabled === false) {
     return;
   }
@@ -361,7 +361,7 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts): Promise<void> 
       if (senders.size > 0 && !senders.has(senderShip)) {
         runtime.log?.(
           `[tlon] ⚠️ SECURITY: Multiple users sharing DM session. ` +
-            `Configure "session.dmScope: per-channel-peer" in Aurotrone config.`,
+            `Configure "session.dmScope: per-channel-peer" in Max config.`,
         );
 
         if (!sharedSessionWarningSent && settingsState.effectiveOwnerShip) {
@@ -369,9 +369,9 @@ export async function monitorTlonProvider(opts: MonitorTlonOpts): Promise<void> 
           const warningMsg =
             `⚠️ Security Warning: Multiple users are sharing a DM session with this bot. ` +
             `This can leak conversation context between users.\n\n` +
-            `Fix: Add to your Aurotrone config:\n` +
+            `Fix: Add to your Max config:\n` +
             `session:\n  dmScope: "per-channel-peer"\n\n` +
-            `Docs: https://docs.aurotrone.ai/concepts/session#dm-isolation`;
+            `Docs: https://docs.max.ai/concepts/session#dm-isolation`;
 
           sendDm({
             api,

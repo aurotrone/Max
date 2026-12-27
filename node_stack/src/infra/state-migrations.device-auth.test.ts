@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { resolveClientCredentialStorePath } from "./client-credential-paths.js";
 import { writeClientCredentialReceipt } from "./client-credential-readiness.js";
 import { emptyClientCredentialReceipt } from "./client-credential-receipt.js";
@@ -33,8 +33,8 @@ let stateDir: string;
 let env: NodeJS.ProcessEnv;
 let sourcePath: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("aurotrone-device-auth-migration-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+  stateDir = tempDirs.make("max-device-auth-migration-");
+  env = { ...process.env, MAX_STATE_DIR: stateDir };
   sourcePath = path.join(stateDir, "identity", "device-auth.json");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   fs.writeFileSync(
@@ -115,7 +115,7 @@ describe("legacy device-auth Doctor migration", () => {
         },
       },
     )!;
-    const scope = createAurotroneDatabaseMaintenanceScope({
+    const scope = createMaxDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent() {},
       assertDatabaseAccess() {},
@@ -188,7 +188,7 @@ describe("legacy device-auth Doctor migration", () => {
         });
       }
       expect(readSource()).toEqual(original);
-      expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
+      expect(fs.existsSync(path.join(stateDir, "state", "max.sqlite"))).toBe(false);
     },
   );
 
@@ -375,8 +375,8 @@ describe("legacy device-auth Doctor migration", () => {
     ];
     const original = readSource();
     for (const [name, arrange] of arrangements) {
-      stateDir = tempDirs.make("aurotrone-device-auth-parity-");
-      env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+      stateDir = tempDirs.make("max-device-auth-parity-");
+      env = { ...process.env, MAX_STATE_DIR: stateDir };
       sourcePath = path.join(stateDir, "identity", "device-auth.json");
       fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
       fs.writeFileSync(sourcePath, original);

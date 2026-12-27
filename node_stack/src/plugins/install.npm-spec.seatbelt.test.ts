@@ -15,9 +15,9 @@ import { startStaticRegistry, type RegistryPackage } from "./test-helpers/npm-re
 const tempDirs = createTempDirTracker();
 const servers: http.Server[] = [];
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
-const pluginName = "aurotrone-seatbelt-fixture";
-const nativeName = "@aurotrone-seatbelt/tool";
-const platformName = "@aurotrone-seatbelt/tool-platform";
+const pluginName = "max-seatbelt-fixture";
+const nativeName = "@max-seatbelt/tool";
+const platformName = "@max-seatbelt/tool-platform";
 const installerUrl = new URL("./install.ts", import.meta.url);
 
 type DenialObservation = {
@@ -94,10 +94,10 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
     "updates a complete required native platform package while Seatbelt denies execution in the install stage",
     { timeout: 240_000 },
     async () => {
-      const root = tempDirs.make("aurotrone-seatbelt-npm-");
+      const root = tempDirs.make("max-seatbelt-npm-");
       const stateDir = path.join(root, "state");
       const projectsDir = path.join(stateDir, "npm", "projects");
-      const controlStage = path.join(projectsDir, ".aurotrone-install-stage-control");
+      const controlStage = path.join(projectsDir, ".max-install-stage-control");
       const archivesDir = path.join(root, "archives");
       const sourcesDir = path.join(root, "sources");
       await Promise.all([
@@ -110,11 +110,11 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
       const env = resolveRuntimeWorkerEnv(installerUrl, {
         ...process.env,
         HOME: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-        AUROTRONE_AGENT_DIR: undefined,
-        AUROTRONE_NO_RESPAWN: "1",
+        MAX_HOME: root,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+        MAX_AGENT_DIR: undefined,
+        MAX_NO_RESPAWN: "1",
         NODE_OPTIONS: undefined,
         TSX_DISABLE_CACHE: "1",
         VITEST: undefined,
@@ -171,7 +171,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
       const nativeDigest = digest(await fs.readFile(nativeBinary));
       const stagedBinary = path.join(controlStage, "tool");
       await fs.copyFile(nativeBinary, stagedBinary);
-      const stagePattern = `^${projectsDir.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}/\\.aurotrone-install-stage-[^/]+/`;
+      const stagePattern = `^${projectsDir.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}/\\.max-install-stage-[^/]+/`;
       await fs.writeFile(
         path.join(root, "stage.sb"),
         `(version 1)\n(allow default)\n(deny process-exec (regex ${JSON.stringify(stagePattern)}))\n`,
@@ -231,7 +231,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
         const pluginMetadata = {
           dependencies: { [nativeName]: version },
           optionalDependencies: { [platformName]: `npm:${nativeName}@${version}` },
-          aurotrone: {
+          max: {
             extensions: ["./dist/index.js"],
             install: { requiredPlatformPackages: [platformName] },
           },
@@ -242,7 +242,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
           JSON.stringify({ name: pluginName, version, type: "module", ...pluginMetadata }),
         );
         await fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           JSON.stringify({ id: pluginName, configSchema: { type: "object" } }),
         );
         await fs.writeFile(path.join(pluginDir, "dist/index.js"), "export {};\n");
@@ -287,7 +287,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
       );
       env.NPM_CONFIG_REGISTRY = registry;
       env.npm_config_registry = registry;
-      await fs.writeFile(env.AUROTRONE_CONFIG_PATH!, "{}\n");
+      await fs.writeFile(env.MAX_CONFIG_PATH!, "{}\n");
       const install = async (version: string, sandbox = false): Promise<InstallObservation> => {
         const reportPath = path.join(root, `install-${version}.json`);
         const script = `
@@ -357,7 +357,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
       const updated = await install("2.0.0", true);
       assert(updated.result.ok, JSON.stringify(updated));
       const updateOutput = updated.messages.join("\n");
-      expect(updateOutput).toContain(`into ${projectsDir}/.aurotrone-install-stage-`);
+      expect(updateOutput).toContain(`into ${projectsDir}/.max-install-stage-`);
       expect(updateOutput).not.toContain("retrying once with a fresh cache");
       const replacement = updated.result;
       expect(replacement.version).toBe("2.0.0");
@@ -395,7 +395,7 @@ describe.runIf(process.platform === "darwin")("native npm staging under Seatbelt
       expect(await fs.readdir(projectsDir).then((names) => names.toSorted())).toEqual(
         projectsBefore,
       );
-      expect(projectsBefore.filter((name) => name.startsWith(".aurotrone-install-stage-"))).toEqual([
+      expect(projectsBefore.filter((name) => name.startsWith(".max-install-stage-"))).toEqual([
         path.basename(controlStage),
       ]);
       expect(await snapshotTree(originalRoot)).toEqual(originalBefore);

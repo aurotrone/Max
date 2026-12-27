@@ -26,7 +26,7 @@ const inspectFence = () => vi.spyOn(liveGatewayDistFence, "resolveLiveManagedGat
 const refuseFence = () =>
   inspectFence().mockResolvedValue({
     refuse: true,
-    message: "[aurotrone] Refusing to rebuild dist while a managed Gateway is still running.",
+    message: "[max] Refusing to rebuild dist while a managed Gateway is still running.",
   });
 
 beforeEach(() => {
@@ -46,7 +46,7 @@ describe("run-node live Gateway dist fence", () => {
     refuseFence();
     const { spawnCalls, spawn, spawnSync } = createCurrentGitSpawnRecorder();
     const exitCode = await runNodeCommand(tmp, {
-      env: { AUROTRONE_FORCE_RUNTIME_POSTBUILD: "1" },
+      env: { MAX_FORCE_RUNTIME_POSTBUILD: "1" },
       spawn,
       spawnSync,
       runRuntimePostBuild,
@@ -87,7 +87,7 @@ describe("run-node live Gateway dist fence", () => {
         gitStatus: ` M ${ROOT_SRC}\0`,
       });
       expect(await runStatusCommand({ tmp, args, spawn, spawnSync, runRuntimePostBuild })).toBe(0);
-      expect(spawnCalls).toEqual([[process.execPath, "aurotrone.mjs", ...args]]);
+      expect(spawnCalls).toEqual([[process.execPath, "max.mjs", ...args]]);
       expect(fence).not.toHaveBeenCalled();
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
     },
@@ -106,12 +106,12 @@ describe("run-node live Gateway dist fence", () => {
     };
     const exitCode = await runNodeCommand(tmp, {
       args: ["--profile", "ops", "models", "status"],
-      env: { AUROTRONE_FORCE_BUILD: "1" },
+      env: { MAX_FORCE_BUILD: "1" },
       spawn,
     });
     expect(exitCode).toBe(0);
-    expect(fenceEnvs[0]?.AUROTRONE_PROFILE).toBe("ops");
-    expect(spawnCalls[0]?.env?.AUROTRONE_PROFILE).toBe("ops");
+    expect(fenceEnvs[0]?.MAX_PROFILE).toBe("ops");
+    expect(spawnCalls[0]?.env?.MAX_PROFILE).toBe("ops");
     expect(resolveLiveGatewayDistFence).toHaveBeenCalledOnce();
   });
 
@@ -170,7 +170,7 @@ describe("run-node live Gateway dist fence", () => {
       const { spawnCalls, spawn } = createSpawnRecorder();
       const exitCode = await runNodeCommand(tmp, {
         args: ["qa", command, ...reportArgs],
-        env: { AUROTRONE_VITEST_RUNTIME: "bun" },
+        env: { MAX_VITEST_RUNTIME: "bun" },
         spawn,
       });
       expect(exitCode).toBe(0);

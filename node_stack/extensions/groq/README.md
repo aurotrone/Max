@@ -1,12 +1,12 @@
-# Aurotrone Groq Provider
+# Max Groq Provider
 
-Official Aurotrone provider plugin for Groq.
+Official Max provider plugin for Groq.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/groq-provider
-aurotrone gateway restart
+max plugins install @max/groq-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/groq> for setup and configuration.
+See <https://docs.max.ai/providers/groq> for setup and configuration.

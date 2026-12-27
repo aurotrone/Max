@@ -5,11 +5,11 @@ import {
   isChannelExecApprovalClientEnabledFromConfig,
   isChannelExecApprovalTargetRecipient,
 } from "./approval-client-helpers.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 
 describe("isChannelExecApprovalTargetRecipient", () => {
   function matches(
-    targets: NonNullable<NonNullable<AurotroneConfig["approvals"]>["exec"]>["targets"],
+    targets: NonNullable<NonNullable<MaxConfig["approvals"]>["exec"]>["targets"],
     accountId?: string,
     channel = "matrix",
   ) {

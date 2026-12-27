@@ -11,9 +11,9 @@ import type * as Roles from "../../src/infra/database-engine/admission-scope.js"
 import type * as Diagnostics from "../../src/infra/worker-cpu.js";
 import type * as Native from "../../src/infra/worker-native-lifecycle.js";
 import type * as MachineState from "../../src/state/config-machine-state-write.js";
-import type * as Reads from "../../src/state/aurotrone-state-db-readonly.js";
-import type * as State from "../../src/state/aurotrone-state-db.js";
-import type { AurotroneStateReadCommand } from "../../src/state/aurotrone-state-read.types.js";
+import type * as Reads from "../../src/state/max-state-db-readonly.js";
+import type * as State from "../../src/state/max-state-db.js";
+import type { MaxStateReadCommand } from "../../src/state/max-state-read.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -64,12 +64,12 @@ mkdirSync(scratchParent, { recursive: true });
 const scratch = mkdtempSync(path.join(scratchParent, "run-"));
 const environment = {
   HOME: path.join(scratch, "home"),
-  AUROTRONE_HOME: path.join(scratch, "home"),
-  AUROTRONE_STATE_DIR: path.join(scratch, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(scratch, "config.json"),
+  MAX_HOME: path.join(scratch, "home"),
+  MAX_STATE_DIR: path.join(scratch, "state"),
+  MAX_CONFIG_PATH: path.join(scratch, "config.json"),
   TMPDIR: path.join(scratch, "tmp"),
 };
-for (const directory of [environment.HOME, environment.AUROTRONE_STATE_DIR, environment.TMPDIR]) {
+for (const directory of [environment.HOME, environment.MAX_STATE_DIR, environment.TMPDIR]) {
   mkdirSync(directory, { recursive: true });
 }
 Object.assign(process.env, environment);
@@ -78,21 +78,21 @@ const installRole = await built<typeof Roles.installDatabaseProcessRole>(
   "admission-scope",
   "installDatabaseProcessRole",
 );
-const writeTransaction = await built<typeof State.runAurotroneStateWriteTransaction>(
-  "aurotrone-state-db",
-  "runAurotroneStateWriteTransaction",
+const writeTransaction = await built<typeof State.runMaxStateWriteTransaction>(
+  "max-state-db",
+  "runMaxStateWriteTransaction",
 );
 const writeMachineState = await built<typeof MachineState.writeConfigMachineStateInDatabase>(
   "config-machine-state-write",
   "writeConfigMachineStateInDatabase",
 );
-const close = await built<typeof State.closeAurotroneStateDatabaseAsync>(
-  "aurotrone-state-db-cache",
-  "closeAurotroneStateDatabaseAsync",
+const close = await built<typeof State.closeMaxStateDatabaseAsync>(
+  "max-state-db-cache",
+  "closeMaxStateDatabaseAsync",
 );
-const read = await built<typeof Reads.executeExistingAurotroneStateRead>(
-  "aurotrone-state-db-readonly",
-  "executeExistingAurotroneStateRead",
+const read = await built<typeof Reads.executeExistingMaxStateRead>(
+  "max-state-db-readonly",
+  "executeExistingMaxStateRead",
 );
 const lifecycle = await built<typeof Diagnostics.getTrackedWorkerLifecycleSnapshot>(
   "worker-cpu",
@@ -162,7 +162,7 @@ try {
     );
   });
   await close();
-  const commands: AurotroneStateReadCommand[] = [
+  const commands: MaxStateReadCommand[] = [
     { type: "config.health.read", input: undefined },
     {
       type: "plugins.metadata.read",
@@ -173,7 +173,7 @@ try {
   ];
   const retainedCommand = { type: "machineState.read", input: { key: "synthetic.9999" } } as const;
   const commandTimings: { command: string; elapsedMs: number }[] = [];
-  const checkedRead = async (command: AurotroneStateReadCommand, awaited = false) => {
+  const checkedRead = async (command: MaxStateReadCommand, awaited = false) => {
     const result = await read(
       {},
       command,

@@ -102,7 +102,7 @@ function buildRuntimePluginSdkPackageExports(publicDistFileNames) {
   );
 }
 
-export function ensureAurotroneExtensionAlias(params) {
+export function ensureMaxExtensionAlias(params) {
   const pluginSdkDir = path.join(params.repoRoot, "dist", "plugin-sdk");
   if (!fs.existsSync(pluginSdkDir)) {
     return;
@@ -112,13 +112,13 @@ export function ensureAurotroneExtensionAlias(params) {
     repoRoot: params.repoRoot,
     pluginSdkDir,
   });
-  const finalAliasDir = path.join(params.distExtensionsRoot, "node_modules", "aurotrone");
+  const finalAliasDir = path.join(params.distExtensionsRoot, "node_modules", "max");
   const aliasDir = params.aliasDir ?? finalAliasDir;
   assertRealOutputRoot(aliasDir);
   const pluginSdkAliasPath = path.join(aliasDir, "plugin-sdk");
   fs.mkdirSync(aliasDir, { recursive: true });
   writeJsonFile(path.join(aliasDir, "package.json"), {
-    name: "aurotrone",
+    name: "max",
     type: "module",
     exports: buildRuntimePluginSdkPackageExports(publicDistFileNames),
   });

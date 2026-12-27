@@ -26,7 +26,7 @@ permissions: {}
 
 jobs:
   failure-clusters:
-    if: github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main'
+    if: github.repository == 'max/Max' && github.ref == 'refs/heads/main'
     permissions:
       actions: read
       checks: read
@@ -48,7 +48,7 @@ jobs:
         run: python3 scripts/ci-failure-clusters.py >> "$GITHUB_STEP_SUMMARY"
 
   sweep:
-    if: github.repository == 'aurotrone/aurotrone'
+    if: github.repository == 'max/Max'
     permissions:
       contents: read
     runs-on: ubuntu-24.04

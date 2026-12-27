@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
 
 const counters = vi.hoisted(() => ({
@@ -24,13 +24,13 @@ vi.mock("../../plugins/installed-plugin-index.js", async (importOriginal) => {
 
 const { buildChannelsTable } = await import("./channels.js");
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-all-discovery-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-status-all-discovery-"));
 const OWNERLESS_CHANNEL_IDS = ["feishu", "googlechat", "matrix", "twitch"] as const;
 
-function configFor(channelIds: readonly string[]): AurotroneConfig {
+function configFor(channelIds: readonly string[]): MaxConfig {
   return {
     channels: Object.fromEntries(channelIds.map((channelId) => [channelId, { enabled: true }])),
-  } as AurotroneConfig;
+  } as MaxConfig;
 }
 
 async function runStatusChannels(channelIds: readonly string[]) {
@@ -43,18 +43,18 @@ async function runStatusChannels(channelIds: readonly string[]) {
 }
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  vi.stubEnv("AUROTRONE_DISABLE_UPDATE_CHECK", "1");
-  vi.stubEnv("AUROTRONE_HOME", path.join(tempRoot, "home"));
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempRoot, "state"));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempRoot, "aurotrone.json"));
+  vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+  vi.stubEnv("MAX_DISABLE_UPDATE_CHECK", "1");
+  vi.stubEnv("MAX_HOME", path.join(tempRoot, "home"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(tempRoot, "state"));
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(tempRoot, "max.json"));
   vi.stubEnv("FEISHU_APP_ID", "");
   vi.stubEnv("FEISHU_APP_SECRET", "");
   vi.stubEnv("GOOGLE_CHAT_SERVICE_ACCOUNT", "");
   vi.stubEnv("GOOGLE_CHAT_SERVICE_ACCOUNT_FILE", "");
   vi.stubEnv("MATRIX_HOMESERVER", "");
   vi.stubEnv("MATRIX_ACCESS_TOKEN", "");
-  vi.stubEnv("AUROTRONE_TWITCH_ACCESS_TOKEN", "");
+  vi.stubEnv("MAX_TWITCH_ACCESS_TOKEN", "");
 });
 
 afterAll(() => {

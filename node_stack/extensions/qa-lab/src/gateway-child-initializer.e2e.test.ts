@@ -83,9 +83,9 @@ it(
     ] as const) {
       if (phase === "populated" || phase === "invalid") {
         await runFixtureScript(`
-        const { openAurotroneAgentDatabase } = await import(${JSON.stringify(sourceUrl("src/state/aurotrone-agent-db.ts"))});
+        const { openMaxAgentDatabase } = await import(${JSON.stringify(sourceUrl("src/state/max-agent-db.ts"))});
         const { markCanonicalSessionValidationPending } = await import(${JSON.stringify(sourceUrl("src/config/sessions/session-canonical-key.ts"))});
-        const database = openAurotroneAgentDatabase({ agentId: "qa", env: process.env });
+        const database = openMaxAgentDatabase({ agentId: "qa", env: process.env });
         database.db.exec("BEGIN IMMEDIATE");
         ${
           phase === "populated"

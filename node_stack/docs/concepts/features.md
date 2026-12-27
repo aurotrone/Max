@@ -1,7 +1,7 @@
 ---
-summary: "Aurotrone capabilities across channels, routing, media, and UX."
+summary: "Max capabilities across channels, routing, media, and UX."
 read_when:
-  - You want a full list of what Aurotrone supports
+  - You want a full list of what Max supports
 title: "Features"
 ---
 
@@ -33,12 +33,12 @@ title: "Features"
 **Channels:**
 
 - A2A, Reef, Telegram, and WebChat ship with the core install; every other channel is an
-  official plugin installed with `aurotrone plugins install @aurotrone/<id>` (or on demand
-  during `aurotrone onboard` / `aurotrone channels add`)
+  official plugin installed with `max plugins install @max/<id>` (or on demand
+  during `max onboard` / `max channels add`)
 - Official plugin channels: Discord, Feishu, Google Chat, iMessage, IRC, LINE, Matrix, Mattermost,
   Microsoft Teams, Nextcloud Talk, Nostr, QQ Bot, Raft, Signal, Slack, SMS, Synology Chat,
   Tlon, Twitch, Voice Call, WhatsApp, Zalo, and Zalo Personal
-- External plugin channels maintained outside the Aurotrone repo: WeChat, Yuanbao, and Zalo AuroBot
+- External plugin channels maintained outside the Max repo: WeChat, Yuanbao, and Zalo AuroBot
 - Group chat support with mention-based activation
 - DM safety with allowlists and pairing
 
@@ -92,6 +92,6 @@ title: "Features"
     Connect Telegram, WhatsApp, Discord, Slack, and more from one Gateway.
   </Card>
   <Card title="Plugins" href="/tools/plugin" icon="plug">
-    Official and external plugins that extend Aurotrone.
+    Official and external plugins that extend Max.
   </Card>
 </CardGroup>

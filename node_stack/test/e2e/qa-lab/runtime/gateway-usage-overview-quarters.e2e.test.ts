@@ -9,7 +9,7 @@ import {
   persistSessionTranscriptTurn,
   upsertSessionEntryCore,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { READ_SCOPE } from "../../../../src/gateway/method-scopes.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
@@ -23,11 +23,11 @@ import {
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../../src/infra/kysely-sync.js";
 import { refreshCostUsageCacheForAgent } from "../../../../src/infra/session-cost-usage-aggregation.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} from "../../../../src/state/aurotrone-agent-db.js";
-import type { UsageTablesDatabase } from "../../../../src/state/aurotrone-agent-session-usage-schema.js";
-import { createAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} from "../../../../src/state/max-agent-db.js";
+import type { UsageTablesDatabase } from "../../../../src/state/max-agent-session-usage-schema.js";
+import { createMaxTestState } from "../../../../src/test-utils/max-test-state.js";
 import { isolatedGatewayEnv } from "./gateway-recovery.test-support.js";
 
 const TEST_TIMEOUT_MS = 120_000;
@@ -61,7 +61,7 @@ it(
     const { port } = portClaim;
     let unstartedPortClaim: typeof portClaim | undefined = portClaim;
     const token = `gateway-usage-overview-${process.pid}-${process.env.VITEST_POOL_ID ?? "0"}`;
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "gateway-usage-overview-quarters",
       env: isolatedGatewayEnv,
     });
@@ -82,7 +82,7 @@ it(
       session: {
         store: path.join(state.stateDir, "agents", "{agentId}", "sessions", "sessions.json"),
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     const startGateway = async () => {
@@ -205,7 +205,7 @@ it(
       await expectExact();
       await stopGateway();
 
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,
@@ -222,7 +222,7 @@ it(
         onRemaining: (files) => remaining.push(...files.map((file) => file.sessionFile)),
       });
       expect(remaining).toHaveLength(2);
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
 
       await startGateway();
       await expect.poll(overview, { timeout: 10_000 }).toMatchObject({
@@ -232,7 +232,7 @@ it(
       await expectExact();
       await stopGateway();
 
-      await closeAurotroneAgentDatabasesAsync();
+      await closeMaxAgentDatabasesAsync();
       await startGateway();
       await expectExact();
     } finally {

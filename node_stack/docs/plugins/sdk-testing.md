@@ -1,5 +1,5 @@
 ---
-summary: "Testing utilities and patterns for Aurotrone plugins"
+summary: "Testing utilities and patterns for Max plugins"
 title: "Plugin testing"
 sidebarTitle: "Testing"
 read_when:
@@ -8,7 +8,7 @@ read_when:
   - You want to understand contract tests for bundled plugins
 ---
 
-Reference for test utilities, patterns, and lint enforcement for Aurotrone
+Reference for test utilities, patterns, and lint enforcement for Max
 plugins.
 
 <Tip>
@@ -19,7 +19,7 @@ plugins.
 
 ## Memory provider contracts
 
-Copy the [standalone search assertion](https://github.com/aurotrone/aurotrone/blob/main/src/plugin-sdk/test-helpers/memory-provider-contract.ts) into your test suite. It uses Node assertions and the published `MemoryPluginCapability` type. Seed an isolated store with records whose expected references and order you know. Include a match below your score threshold and at least two above it. When your ranking can put a low-scoring record first, include that case.
+Copy the [standalone search assertion](https://github.com/max/Max/blob/main/src/plugin-sdk/test-helpers/memory-provider-contract.ts) into your test suite. It uses Node assertions and the published `MemoryPluginCapability` type. Seed an isolated store with records whose expected references and order you know. Include a match below your score threshold and at least two above it. When your ranking can put a low-scoring record first, include that case.
 
 ```typescript
 import { assertMemorySearchContract } from "./memory-provider-contract.js";
@@ -31,43 +31,43 @@ await assertMemorySearchContract(provider, {
 });
 ```
 
-The assertion compares a wide search and one-result pages. It follows cursors only for providers that advertise pagination. For plugins with native write tools, also exercise a caller who can save but cannot read. If your plugin supports corrections, check that a verified revision replaces the original across a fresh session and that a stale revision leaves the current record intact. [Knowledge's write-only prompt tests](https://github.com/aurotrone/aurotrone/blob/main/extensions/knowledge/src/memory-prompt.test.ts) and [correction tests](https://github.com/aurotrone/aurotrone/blob/main/extensions/knowledge/src/lifecycle.test.ts) show the prompt and persistence checks separately.
+The assertion compares a wide search and one-result pages. It follows cursors only for providers that advertise pagination. For plugins with native write tools, also exercise a caller who can save but cannot read. If your plugin supports corrections, check that a verified revision replaces the original across a fresh session and that a stale revision leaves the current record intact. [Knowledge's write-only prompt tests](https://github.com/max/Max/blob/main/extensions/knowledge/src/memory-prompt.test.ts) and [correction tests](https://github.com/max/Max/blob/main/extensions/knowledge/src/lifecycle.test.ts) show the prompt and persistence checks separately.
 
 ## Test utilities
 
-These subpaths are repo-local source entrypoints for Aurotrone's own bundled
+These subpaths are repo-local source entrypoints for Max's own bundled
 plugin tests. They are not published `package.json` exports for third-party
 plugins, and they may import Vitest or other repo-only test dependencies.
 
 ```typescript
-import { AUTH_PROFILE_RUNTIME_CONTRACT } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { expectChannelInboundContextContract } from "aurotrone/plugin-sdk/channel-contract-testing";
+import { AUTH_PROFILE_RUNTIME_CONTRACT } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { expectChannelInboundContextContract } from "max/plugin-sdk/channel-contract-testing";
 import {
   shouldAckReaction,
   removeAckReactionAfterReply,
-} from "aurotrone/plugin-sdk/channel-feedback";
-import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { describePluginRegistrationContract } from "aurotrone/plugin-sdk/plugin-test-contracts";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { getProviderHttpMocks } from "aurotrone/plugin-sdk/provider-http-test-mocks";
-import { describeOpenAIProviderRuntimeContract } from "aurotrone/plugin-sdk/provider-test-contracts";
-import { withEnv, withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-feedback";
+import { createStartAccountContext } from "max/plugin-sdk/channel-test-helpers";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { describePluginRegistrationContract } from "max/plugin-sdk/plugin-test-contracts";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { getProviderHttpMocks } from "max/plugin-sdk/provider-http-test-mocks";
+import { describeOpenAIProviderRuntimeContract } from "max/plugin-sdk/provider-test-contracts";
+import { withEnv, withFetchPreconnect, withServer } from "max/plugin-sdk/test-env";
 import {
   bundledPluginRoot,
   createCliRuntimeCapture,
   runDirectImportSmoke,
   typedCases,
-} from "aurotrone/plugin-sdk/test-fixtures";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
-import { createRequestCaptureJsonFetch } from "aurotrone/plugin-sdk/test-media-understanding";
-import { mockNodeBuiltinModule } from "aurotrone/plugin-sdk/test-node-mocks";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/test-fixtures";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
+import { createRequestCaptureJsonFetch } from "max/plugin-sdk/test-media-understanding";
+import { mockNodeBuiltinModule } from "max/plugin-sdk/test-node-mocks";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 ```
 
 Use these focused subpaths for bundled plugin tests. The former
-`aurotrone/plugin-sdk/testing` barrel was repo-local, excluded from shipped
-packages, and has been removed. The former `aurotrone/plugin-sdk/test-utils`
+`max/plugin-sdk/testing` barrel was repo-local, excluded from shipped
+packages, and has been removed. The former `max/plugin-sdk/test-utils`
 alias was removed with it. `pnpm run lint:plugins:no-extension-test-core-imports`
 (`scripts/check-no-extension-test-core-imports.ts`) keeps extension tests on
 the focused test subpaths above.
@@ -95,7 +95,7 @@ with `resolveRuntimeWorkerThreadExecArgv` from `test-env`. This keeps source and
 built workers on the runtime owner's startup arguments.
 
 When a test or hook lazily loads a compiled-subprocess declaration, preload it
-at collection with `import "aurotrone/plugin-sdk/compiled-subprocess-testing";`.
+at collection with `import "max/plugin-sdk/compiled-subprocess-testing";`.
 This repo-local, non-production subpath has no exports and keeps worker
 preparation outside test deadlines without binding the subject before its mocks
 or module resets. Use it only in tests that already load a declaration.
@@ -141,7 +141,7 @@ or module resets. Use it only in tests that already load a declaration.
 | `mockSuccessfulDashscopeVideoTask`                                        | Install a successful DashScope-compatible video task response. Import from `plugin-sdk/provider-test-contracts`                             |
 | `getProviderHttpMocks`                                                    | Access opt-in provider HTTP/auth Vitest mocks. Import from `plugin-sdk/provider-http-test-mocks`                                            |
 | `installProviderHttpMockCleanup`                                          | Reset provider HTTP/auth mocks after each test. Import from `plugin-sdk/provider-http-test-mocks`                                           |
-| `createAurotroneTestState` / `withAurotroneTestState` / `AurotroneTestState` | Create and clean up isolated Aurotrone state, config, workspace, environment, and auth-profile fixtures. Import from `plugin-sdk/test-state` |
+| `createMaxTestState` / `withMaxTestState` / `MaxTestState` | Create and clean up isolated Max state, config, workspace, environment, and auth-profile fixtures. Import from `plugin-sdk/test-state` |
 | `shouldAckReaction`                                                       | Check whether a channel should add an ack reaction. Import from `plugin-sdk/channel-feedback`                                               |
 | `removeAckReactionAfterReply`                                             | Remove ack reaction after reply delivery. Import from `plugin-sdk/channel-feedback`                                                         |
 | `createTestRegistry`                                                      | Build a channel plugin registry fixture. Import from `plugin-sdk/plugin-test-runtime` or `plugin-sdk/channel-test-helpers`                  |
@@ -179,11 +179,11 @@ or module resets. Use it only in tests that already load a declaration.
 
 Bundled-plugin contract suites also use these SDK testing subpaths for
 test-only registry, manifest, public-artifact, and runtime fixture helpers.
-Core-only suites that depend on bundled Aurotrone inventory stay under
+Core-only suites that depend on bundled Max inventory stay under
 `src/plugins/contracts` instead.
 
 For channel account-policy tests, `createAccountPolicyInheritanceCases()` from
-`aurotrone/plugin-sdk/channel-test-helpers` returns four literal inheritance rows
+`max/plugin-sdk/channel-test-helpers` returns four literal inheritance rows
 with fresh objects and arrays on each call, preserving omitted policy fields.
 Use it alongside `validateTestChannelConfig(channelId, channelConfig)`, which
 validates schema-parsed channel data through the host config boundary. Each
@@ -191,7 +191,7 @@ plugin test still owns its schema parsing, account resolver, and assertions,
 including checks that omitted account policies remain absent.
 
 For complete zero-usage inputs, `createZeroUsageFixture()` from
-`aurotrone/plugin-sdk/test-fixtures` returns fresh usage and nested cost objects
+`max/plugin-sdk/test-fixtures` returns fresh usage and nested cost objects
 without optional telemetry fields. Keep expected usage values explicit.
 
 ### Types
@@ -202,9 +202,9 @@ Focused testing subpaths also re-export types useful in test files:
 import type {
   ChannelAccountSnapshot,
   ChannelGatewayContext,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { MockFn, PluginRuntime, RuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MockFn, PluginRuntime, RuntimeEnv } from "max/plugin-sdk/plugin-test-runtime";
 ```
 
 ## Testing target resolution
@@ -220,7 +220,7 @@ observable behavior.
 ### Testing registration contracts
 
 Unit tests that pass a hand-written `api` mock to `register(api)` do not
-exercise Aurotrone's loader acceptance gates. Add at least one loader-backed
+exercise Max's loader acceptance gates. Add at least one loader-backed
 smoke test for each registration surface your plugin depends on, especially
 hooks and exclusive capabilities such as memory.
 
@@ -233,7 +233,7 @@ entry to declare `kind: "memory"`.
 ### Testing runtime config access
 
 Prefer the shared plugin runtime mock from
-`aurotrone/plugin-sdk/plugin-test-runtime`. Its runtime config helpers model the
+`max/plugin-sdk/plugin-test-runtime`. Its runtime config helpers model the
 current snapshot and mutation APIs.
 
 ### Unit testing a channel plugin
@@ -276,7 +276,7 @@ describe("my-channel plugin", () => {
 
 For bundled catalog tests that resolve provider endpoint capabilities, call
 `useProviderCatalogMetadata(new URL(".", import.meta.url))` from
-`aurotrone/plugin-sdk/plugin-test-runtime` at file or suite scope. It prepares
+`max/plugin-sdk/plugin-test-runtime` at file or suite scope. It prepares
 the plugin's manifest metadata once, installs and clears that snapshot around
 each test, and rejects Jiti loading during assertions. This keeps cold runtime
 discovery out of catalog test deadlines without changing provider behavior.
@@ -317,8 +317,8 @@ describe("my-provider plugin", () => {
 For code that uses `createPluginRuntimeStore`, mock the runtime in tests:
 
 ```typescript
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "max/plugin-sdk/runtime-store";
 
 const store = createPluginRuntimeStore<PluginRuntime>({
   pluginId: "test-plugin",
@@ -396,7 +396,7 @@ import-boundary checks in CI; each can also be run standalone locally:
 
 | Command                                                        | Enforces                                                                                     |
 | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `pnpm run lint:plugins:no-monolithic-plugin-sdk-entry-imports` | Bundled plugins cannot import the monolithic `aurotrone/plugin-sdk` root barrel.              |
+| `pnpm run lint:plugins:no-monolithic-plugin-sdk-entry-imports` | Bundled plugins cannot import the monolithic `max/plugin-sdk` root barrel.              |
 | `pnpm run lint:plugins:no-extension-src-imports`               | Production extension files cannot import the repo `src/**` tree directly (`../../src/...`).  |
 | `pnpm run lint:plugins:no-extension-test-core-imports`         | Extension test files cannot import removed SDK test aliases or other core-only test helpers. |
 
@@ -405,7 +405,7 @@ patterns is recommended.
 
 ## Test configuration
 
-Aurotrone uses Vitest 5 with informational V8 coverage reporting. For plugin tests:
+Max uses Vitest 5 with informational V8 coverage reporting. For plugin tests:
 
 ```bash
 # Run all tests
@@ -424,7 +424,7 @@ pnpm test:coverage
 If local runs cause memory pressure:
 
 ```bash
-AUROTRONE_VITEST_MAX_WORKERS=1 pnpm test
+MAX_VITEST_MAX_WORKERS=1 pnpm test
 ```
 
 ## Related

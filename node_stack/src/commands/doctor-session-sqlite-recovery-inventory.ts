@@ -5,7 +5,7 @@ import { resolveStateDir } from "../config/paths.js";
 import { isMigrationArchiveArtifactName } from "../config/sessions/artifacts.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isPathInside } from "../infra/path-guards.js";
 import {
   isPendingMigrationArtifactClaim,
@@ -29,10 +29,10 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-  getActiveAurotroneStateDatabaseReadSnapshotAsync,
-  withCurrentAurotroneStateReadScope,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+  getActiveMaxStateDatabaseReadSnapshotAsync,
+  withCurrentMaxStateReadScope,
+} from "../state/max-state-db-readonly.js";
 import { readTrial, resolvePrefix } from "../update/store.js";
 import { classifyDoctorMigrationBackupPath } from "./doctor-migration-backup-names.js";
 import type { RecoveryInventoryScan } from "./recovery-inventory-scan.js";
@@ -90,7 +90,7 @@ export function isRecoveryDestinationReplaced(
 }
 
 export function collectRecoveryInventory(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   scan?: RecoveryInventoryScan;
   readHistory?: boolean;
@@ -406,7 +406,7 @@ export function collectRecoveryInventory(params: {
         !/^.+\.pre-startup-migration-.+\.bak$/.test(entry.name) &&
         !(
           directory === path.join(root, "state") &&
-          /^aurotrone\.sqlite\.doctor-cron-\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.bak$/.test(
+          /^max\.sqlite\.doctor-cron-\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.bak$/.test(
             entry.name,
           )
         )
@@ -592,7 +592,7 @@ export function summarizeRecoveryCleanup(
 }
 
 function readUpdateCleanupInventory(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   scan?: RecoveryInventoryScan;
   readHistory?: boolean;
@@ -657,19 +657,19 @@ export async function collectUpdateCleanupInventoryAsync(
   const committedTrialAt = committed && Number.isFinite(trial.createdAt) ? trial.createdAt : 0;
   const read = () =>
     withArtifactPreservingStateReads(() =>
-      withAurotroneStateDatabaseReadSnapshot(
+      withMaxStateDatabaseReadSnapshot(
         async () => {
-          await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env: params.env });
+          await getActiveMaxStateDatabaseReadSnapshotAsync({ env: params.env });
           return readUpdateCleanupInventory({ ...params, committedTrialAt });
         },
         { env: params.env },
       ),
     );
-  return params.current ? withCurrentAurotroneStateReadScope({ env: params.env }, read) : read();
+  return params.current ? withCurrentMaxStateReadScope({ env: params.env }, read) : read();
 }
 
 export async function inspectSessionSqliteRecovery(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<RecoveryCleanupReport> {
   return (await collectUpdateCleanupInventoryAsync({ ...params, current: true })).report;

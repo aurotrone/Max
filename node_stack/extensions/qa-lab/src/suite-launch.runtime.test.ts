@@ -45,7 +45,7 @@ const {
 } = vi.hoisted(() => ({
   prepareDockerE2eEnvironment: vi.fn(),
   replaceFileAtomicMock:
-    vi.fn<typeof import("aurotrone/plugin-sdk/security-runtime").replaceFileAtomic>(),
+    vi.fn<typeof import("max/plugin-sdk/security-runtime").replaceFileAtomic>(),
   runPluginCommandWithTimeout: vi.fn(),
   runQaFlowSuite: vi.fn<typeof import("./suite.js").runQaFlowSuite>(),
   runQaTestFileScenarios:
@@ -67,10 +67,10 @@ vi.mock("./test-file-scenario-docker-batch.js", async (importOriginal) => ({
   prepareDockerE2eEnvironment,
 }));
 
-vi.mock("aurotrone/plugin-sdk/run-command", () => ({ runPluginCommandWithTimeout }));
+vi.mock("max/plugin-sdk/run-command", () => ({ runPluginCommandWithTimeout }));
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/security-runtime")>();
   replaceFileAtomicMock.mockImplementation(actual.replaceFileAtomic);
   return { ...actual, replaceFileAtomic: replaceFileAtomicMock };
 });
@@ -113,7 +113,7 @@ function runSuite(params: QaSuiteRunParams) {
 type NativeParams = Parameters<typeof runQaTestFileScenarios>[0];
 type NativeResults = Awaited<ReturnType<typeof runQaTestFileScenarios>>["results"];
 const artifactFileNames = ["qa-suite-report.md", "qa-evidence.json", "qa-suite-summary.json"];
-const preparedEnv = Object.freeze({ AUROTRONE_CURRENT_PACKAGE_TGZ: "/tmp/candidate.tgz" });
+const preparedEnv = Object.freeze({ MAX_CURRENT_PACKAGE_TGZ: "/tmp/candidate.tgz" });
 const nativeScenario = (id = "native") => ({
   ...makeTestFileScenario("vitest", `test/${id}.test.ts`),
   ...(id === "native" ? {} : { id }),
@@ -334,8 +334,8 @@ async function expectAtomicFailure(outputDir: string, publish: () => Promise<unk
   await fs.writeFile(selectedPath, sentinel, { encoding: "utf8", mode: 0o640 });
   await fs.chmod(selectedPath, 0o640);
   const actualSecurityRuntime = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/security-runtime")
-  >("aurotrone/plugin-sdk/security-runtime");
+    typeof import("max/plugin-sdk/security-runtime")
+  >("max/plugin-sdk/security-runtime");
   const publicationOrder: string[] = [];
   const failSelectedArtifact = async (options: Parameters<typeof replaceFileAtomicMock>[0]) => {
     publicationOrder.push(path.basename(options.filePath));
@@ -627,7 +627,7 @@ it("isolates shared-state mutations with staggered workers", async () => {
 
 it("keeps runtime pairs in one bounded queue in requested order", async () => {
   const scenarioIds = [...mutableFlows, ids.dm];
-  await runSuite({ concurrency: 2, runtimePair: ["aurotrone", "codex"], scenarioIds });
+  await runSuite({ concurrency: 2, runtimePair: ["max", "codex"], scenarioIds });
   expect(flowCalls()).toMatchObject([{ scenarioIds, concurrency: 2 }]);
 });
 
@@ -1077,13 +1077,13 @@ it("carries the actual prepared Docker receipt through aggregate native delegati
     withQaScenarioCommand(
       (command) =>
         writeDockerCandidateManifest(command, {
-          schema: "aurotrone.qa-docker-candidate/v1",
+          schema: "max.qa-docker-candidate/v1",
           schemaVersion: 1,
           sourceSha: "a".repeat(40),
           candidate: {
             package: {
               path: path.join(repoRoot, "candidate.tgz"),
-              name: "aurotrone",
+              name: "max",
               version: "2026.8.1",
               sha256: "b".repeat(64),
             },
@@ -1095,9 +1095,9 @@ it("carries the actual prepared Docker receipt through aggregate native delegati
   );
   const command = vi.fn(async (params: QaScenarioCommandExecution) => {
     const lane = "npm-onboard-channel-agent";
-    expect(params.env.AUROTRONE_DOCKER_ALL_LANES).toBe(lane);
+    expect(params.env.MAX_DOCKER_ALL_LANES).toBe(lane);
     await fs.writeFile(
-      path.join(params.env.AUROTRONE_DOCKER_ALL_LOG_DIR!, "summary.json"),
+      path.join(params.env.MAX_DOCKER_ALL_LOG_DIR!, "summary.json"),
       JSON.stringify({
         failures: [],
         selectedLanes: [lane],
@@ -1276,7 +1276,7 @@ it("rejects runtime-pair requests for Vitest/Playwright scenarios", async () => 
   await expect(
     runQaSuite({
       repoRoot: process.cwd(),
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       scenarioIds: [ids.ui],
     }),
   ).rejects.toThrow("--runtime-pair requires execution.kind: flow scenarios");

@@ -1,13 +1,13 @@
 import { captureEnvironmentKey, resolveEnvironmentKey } from "../shared/environment-key.js";
 
-const nativeModeKey = "AUROTRONE_FS_SAFE_NATIVE_MODE";
-const legacyModeKeys = ["FS_SAFE_PYTHON_MODE", "AUROTRONE_FS_SAFE_PYTHON_MODE"] as const;
+const nativeModeKey = "MAX_FS_SAFE_NATIVE_MODE";
+const legacyModeKeys = ["FS_SAFE_PYTHON_MODE", "MAX_FS_SAFE_PYTHON_MODE"] as const;
 const legacyKeys = [
   ...legacyModeKeys,
   "FS_SAFE_PYTHON",
-  "AUROTRONE_FS_SAFE_PYTHON",
-  "AUROTRONE_PINNED_PYTHON",
-  "AUROTRONE_PINNED_WRITE_PYTHON",
+  "MAX_FS_SAFE_PYTHON",
+  "MAX_PINNED_PYTHON",
+  "MAX_PINNED_WRITE_PYTHON",
 ] as const;
 
 type NativeModeFallback = {
@@ -60,8 +60,8 @@ export function normalizeFsSafeNativeEnv(env: NodeJS.ProcessEnv = process.env): 
   if (configured.length && env === process.env && !warned) {
     warned = true;
     process.emitWarning(
-      `${configured.join(", ")} is deprecated. Aurotrone maps legacy mode values to native ` +
-        "mode only when neither FS_SAFE_NATIVE_MODE nor AUROTRONE_FS_SAFE_NATIVE_MODE selects " +
+      `${configured.join(", ")} is deprecated. Max maps legacy mode values to native ` +
+        "mode only when neither FS_SAFE_NATIVE_MODE nor MAX_FS_SAFE_NATIVE_MODE selects " +
         "a mode. Replace Python mode variables with native mode variables; interpreter " +
         "path settings are ignored.",
       { code: "FS_SAFE_PYTHON_DEPRECATED", type: "DeprecationWarning" },

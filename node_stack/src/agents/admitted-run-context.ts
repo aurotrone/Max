@@ -1,4 +1,4 @@
-import type { ProviderModelRef as ModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef as ModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type {
   CyberAccessProgram,
   SessionPermissionMode,
@@ -17,8 +17,8 @@ import {
   runWithSessionSourceScope,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { snapshotTunnelPrincipal } from "../gateway/aurotrone-id/tunnel-principal.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { snapshotTunnelPrincipal } from "../gateway/max-id/tunnel-principal.js";
 import { normalizeGatewayOperatorRecoverySnapshot } from "../gateway/operator-run-recovery-source.codec.js";
 import {
   captureAgentRunDelegatedSourceAssertion,
@@ -113,7 +113,7 @@ export function readRunExecutionGrant(params: {
 export type { AdmittedRunOperatorAuthority } from "./admitted-run-operator-authority.types.js";
 
 const operatorAuthorityIssuers = resolveGlobalSingleton(
-  Symbol.for("aurotrone.admittedRunOperatorAuthority.issuers"),
+  Symbol.for("max.admittedRunOperatorAuthority.issuers"),
   () => new WeakSet<object>(),
 );
 
@@ -138,8 +138,8 @@ export function createAdmittedRunOperatorAuthority(
         profileId: source.canonicalIdentity.profileId,
       }),
     clientId: source.clientId,
-    aurotroneIdPrincipal: source.aurotroneIdPrincipal
-      ? snapshotTunnelPrincipal(source.aurotroneIdPrincipal)
+    maxIdPrincipal: source.maxIdPrincipal
+      ? snapshotTunnelPrincipal(source.maxIdPrincipal)
       : undefined,
     device: source.device && Object.freeze({ ...source.device }),
     deviceScopeCeiling: source.deviceScopeCeiling && Object.freeze([...source.deviceScopeCeiling]),
@@ -529,7 +529,7 @@ export function retainAdmittedRunBeforeToolCallRecovery(
 }
 
 export function prepareSystemAgentRunAdmission(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   runId: string,
   agentId: string,
   boundary: string,
@@ -550,7 +550,7 @@ export function prepareSystemAgentRunAdmission(
 }
 
 export function prepareAgentRunAdmission(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   admissionSource?: AdmittedRunContext["admissionSource"];
   facts: Omit<ExecutionIdentityAdmissionFacts, "runtime">;
   operationalRunInstance: OperationalRunInstanceRef;
@@ -723,7 +723,7 @@ export async function resolvePreparedRunAdmission(params: {
 }
 
 function admitPreparedAgentRun(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   admissionSource?: AdmittedRunContext["admissionSource"];
   executionGrant?: ExecutionGrant;
   facts: ExecutionIdentityAdmissionFacts;

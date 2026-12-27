@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
+import { jsonResponse } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { fetchWithSsrFGuard } = vi.hoisted(() => ({
   fetchWithSsrFGuard: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard,
 }));
 
@@ -85,8 +85,8 @@ describe("mantis discord smoke runtime", () => {
       tokenFile,
       outputDir: ".artifacts/qa-e2e/mantis/discord",
       env: {
-        AUROTRONE_QA_DISCORD_GUILD_ID: guildId,
-        AUROTRONE_QA_DISCORD_CHANNEL_ID: channelId,
+        MAX_QA_DISCORD_GUILD_ID: guildId,
+        MAX_QA_DISCORD_CHANNEL_ID: channelId,
       },
       ...options,
     });
@@ -192,7 +192,7 @@ describe("mantis discord smoke runtime", () => {
     const result = await runSmoke({ env: {} });
 
     expect(result.status).toBe("fail");
-    expect(await readError(result)).toContain("Missing AUROTRONE_QA_DISCORD_GUILD_ID");
+    expect(await readError(result)).toContain("Missing MAX_QA_DISCORD_GUILD_ID");
     expect(fetchWithSsrFGuard).not.toHaveBeenCalled();
   });
 

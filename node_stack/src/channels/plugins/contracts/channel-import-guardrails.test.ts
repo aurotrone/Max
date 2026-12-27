@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, describe, expect, it } from "vitest";
 import { classifyBundledExtensionSourcePath } from "../../../../scripts/lib/extension-source-classifier.mts";
 import { collectModuleReferencesFromSource } from "../../../../scripts/lib/guard-inventory-utils.mjs";
@@ -58,13 +58,13 @@ const SAME_CHANNEL_SDK_GUARDS: GuardedSource[] = [
     return paths.map((path): GuardedSource => [
       id,
       path,
-      [new RegExp(`["']aurotrone/plugin-sdk/${id}["']`), new RegExp(`plugin-sdk-internal/${id}`)],
+      [new RegExp(`["']max/plugin-sdk/${id}["']`), new RegExp(`plugin-sdk-internal/${id}`)],
     ]);
   }),
   ...["src/account-inspect.ts", "src/accounts.ts", "src/token.ts"].map((path): GuardedSource => [
     "telegram",
     path,
-    [/["']aurotrone\/plugin-sdk\/account-resolution["']/],
+    [/["']max\/plugin-sdk\/account-resolution["']/],
   ]),
   ..."channel action-runtime accounts account-inspect api-fetch channel.setup probe setup-core token"
     .split(" ")
@@ -89,7 +89,7 @@ const SETUP_BARREL_GUARDS: GuardedSource[] = [
   ["whatsapp", "src/setup-surface.ts", [cliCommand, docsLink]],
 ];
 const CHANNEL_CONFIG_SCHEMA_GUARDS: GuardedSource[] = [
-  ["tlon", "src/config-schema.ts", [/["']aurotrone\/plugin-sdk\/core["']/]],
+  ["tlon", "src/config-schema.ts", [/["']max\/plugin-sdk\/core["']/]],
 ];
 
 function expectGuardedSources(sources: GuardedSource[], read: typeof readSource) {
@@ -235,8 +235,8 @@ function expectNoPluginFacades(file: string, imports: string[], core = false): v
   for (const specifier of imports) {
     const targetSubpath = core
       ? (specifier.split("/plugin-sdk/")[1]?.replace(/\.[cm]?[jt]sx?$/u, "") ?? "")
-      : specifier.startsWith("aurotrone/plugin-sdk/")
-        ? specifier.slice("aurotrone/plugin-sdk/".length)
+      : specifier.startsWith("max/plugin-sdk/")
+        ? specifier.slice("max/plugin-sdk/".length)
         : "";
     const targetExtensionId = findExtensionId(
       targetSubpath,
@@ -266,10 +266,10 @@ describe("channel import guardrails", () => {
     [
       "root and compat SDK",
       [
-        '"aurotrone/plugin-sdk"',
-        "'aurotrone/plugin-sdk'",
-        '"aurotrone/plugin-sdk/compat"',
-        "'aurotrone/plugin-sdk/compat'",
+        '"max/plugin-sdk"',
+        "'max/plugin-sdk'",
+        '"max/plugin-sdk/compat"',
+        "'max/plugin-sdk/compat'",
       ],
     ],
     ["legacy send-deps", ["src/infra/outbound/send-deps"]],
@@ -354,7 +354,7 @@ describe("channel import guardrails", () => {
         expect(
           text,
           `${normalized} should import ${extensionId} helpers via the local api barrel`,
-        ).not.toMatch(new RegExp(`["']aurotrone/plugin-sdk/${extensionId}(?:["'/])`, "u"));
+        ).not.toMatch(new RegExp(`["']max/plugin-sdk/${extensionId}(?:["'/])`, "u"));
       }
     }
   });

@@ -4,7 +4,7 @@ import {
   expandSessionStoreAgentId,
   resolveSessionStorePathCore,
 } from "../config/sessions/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withUserPathBaseDirectory } from "../infra/home-dir.js";
 import {
   admitRetainedConfigPaths,
@@ -119,7 +119,7 @@ it.each([undefined, "history.json", "sessions/{agentId}/history.json"])(
     expect(
       resolveSessionStorePathCore(admitted.sessionStore, {
         agentId: "work/team",
-        env: { AUROTRONE_STATE_DIR: stateDir },
+        env: { MAX_STATE_DIR: stateDir },
       }),
     ).toBe(
       store === undefined
@@ -154,7 +154,7 @@ it.each([
   { plugins: { load: { paths: {} } } },
   { session: { store: [] } },
 ])("reports malformed consumed paths without a TypeError", (config) => {
-  expect(() => admitRetainedConfigPaths(config as AurotroneConfig)).toThrow(
+  expect(() => admitRetainedConfigPaths(config as MaxConfig)).toThrow(
     "Cannot verify retained path field",
   );
 });
@@ -184,7 +184,7 @@ it.each(
     admitRetainedConfigPaths({
       ...config,
       session: { store },
-    } as AurotroneConfig),
+    } as MaxConfig),
   ).toThrow("Cannot verify retained path field");
 });
 
@@ -193,7 +193,7 @@ it("leaves unconsumed malformed selectors alone for a fixed session family", () 
     admitRetainedConfigPaths({
       session: { store: "history.json" },
       acp: { allowedAgents: [123] },
-    } as unknown as AurotroneConfig),
+    } as unknown as MaxConfig),
   ).not.toThrow();
 });
 

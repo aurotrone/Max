@@ -1,11 +1,11 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { composeTranscriptDisplay } from "../../chat/transcript-display-position.js";
 import type { SessionTranscriptReadScope } from "../../config/sessions/session-accessor.js";
 import { captureSessionActorTranscriptRead } from "../../config/sessions/session-actor-transcript-read.js";
 import { projectAgentHistoryActivity } from "../../infra/agent-activity-events.js";
 import { jsonUtf8BytesOrInfinity } from "../../infra/json-utf8-bytes.js";
 import { isIncognitoSessionKey } from "../../shared/incognito-session-key.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-max-assistant.js";
 import { prepareForwardedMessageCronJobNameResolver } from "../chat-display-projection.cron.js";
 import {
   createCurrentUserProfileMessageProjector,
@@ -168,8 +168,8 @@ async function projectChatHistoryDelta(
       continue;
     }
     if (
-      isAurotroneDeliveryMirrorAssistantMessage(entryMessage) &&
-      asOptionalRecord(asOptionalRecord(entryMessage)?.aurotroneDeliveryMirror)?.kind ===
+      isMaxDeliveryMirrorAssistantMessage(entryMessage) &&
+      asOptionalRecord(asOptionalRecord(entryMessage)?.maxDeliveryMirror)?.kind ===
         "channel-final"
     ) {
       return { kind: "reset" as const };

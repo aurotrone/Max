@@ -2,15 +2,15 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { validateDecisionResultV2 } from "aurotrone/plugin-sdk/decisions";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/decisions";
+import { validateDecisionResultV2 } from "max/plugin-sdk/decisions";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
 import { decodeRerankDecision, planRerankDecision, readRerankScores } from "./decision-codec.js";
 import { RERANK_PROVIDER_ID } from "./decision-metadata.js";
 
 const loadDecisionHttp = createLazyRuntimeModule(
-  () => import("aurotrone/plugin-sdk/decisions-http-runtime"),
+  () => import("max/plugin-sdk/decisions-http-runtime"),
 );
 
 const documentsFieldByUrl = new Map<string, "documents" | "texts">();

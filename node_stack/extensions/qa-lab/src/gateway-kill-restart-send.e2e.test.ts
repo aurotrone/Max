@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { buildAgentSessionKey } from "max/plugin-sdk/routing";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { readRestartSession } from "../../../test/gateway-restart.test-support.js";
 import { startQaBusServer } from "./bus-server.js";
@@ -56,7 +56,7 @@ it.skipIf(process.platform === "win32").each([
       repoRoot,
       providerBaseUrl: `${mock.baseUrl}/v1`,
       providerMode: "mock-openai",
-      forcedRuntime: "aurotrone",
+      forcedRuntime: "max",
       transport,
       transportBaseUrl: bus.baseUrl,
       controlUiEnabled: false,

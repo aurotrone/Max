@@ -4,7 +4,7 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { formatTimeAgo } from "../infra/format-time/format-relative.js";
 import { formatInstallOwnerMessage } from "../infra/install-owner.js";
 import { compareSemverStrings } from "../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import {
   normalizeUpdateChannel,
   resolveEffectiveUpdateChannel,
@@ -37,7 +37,7 @@ export async function getUpdateCheckResult(params: {
   updateConfigChannel?: string | null;
 }): Promise<UpdateCheckResult> {
   const configChannel = normalizeUpdateChannel(params.updateConfigChannel);
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -121,7 +121,7 @@ export function formatUpdateAvailableHint(update: UpdateCheckResult): string | n
     details.push(`npm ${availability.latestVersion}`);
   }
   const suffix = details.length > 0 ? ` (${details.join(" · ")})` : "";
-  return `Update available${suffix}. Run: ${formatCliCommand("aurotrone update")}`;
+  return `Update available${suffix}. Run: ${formatCliCommand("max update")}`;
 }
 
 export function formatUpdateOneLiner(update: UpdateCheckResult): string {
@@ -129,7 +129,7 @@ export function formatUpdateOneLiner(update: UpdateCheckResult): string {
     return `Update: ${formatInstallOwnerMessage(update.installOwner)}`;
   }
   if (update.error) {
-    return `Update: update status ${update.error.status}: ${update.error.message}; run ${formatCliCommand("aurotrone update status")}`;
+    return `Update: update status ${update.error.status}: ${update.error.message}; run ${formatCliCommand("max update status")}`;
   }
   if (update.installKind === "immutable") {
     const install = update.immutable;
@@ -140,7 +140,7 @@ export function formatUpdateOneLiner(update: UpdateCheckResult): string {
   const parts: string[] = [];
   const runtimeMissing =
     update.git?.artifacts?.ready === false &&
-    !process.env.AUROTRONE_DEV_SOURCE_ROOT &&
+    !process.env.MAX_DEV_SOURCE_ROOT &&
     (Boolean(update.git.builtSha) || !import.meta.url.endsWith(".ts"));
 
   if (update.installKind === "git" && update.git) {
@@ -176,7 +176,7 @@ export function formatUpdateOneLiner(update: UpdateCheckResult): string {
     }
     if (runtimeMissing) {
       parts.push(
-        `runtime artifacts missing or unverified; run ${formatCliCommand("aurotrone update")}`,
+        `runtime artifacts missing or unverified; run ${formatCliCommand("max update")}`,
       );
     } else if (update.git.builtSha && update.git.sha && update.git.builtSha !== update.git.sha) {
       parts.push(`stale build (running ${update.git.builtSha.slice(0, 8)}, run pnpm build)`);

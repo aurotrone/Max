@@ -80,7 +80,7 @@ describe("qa test file scenario runner", () => {
             "^chat > sends a chat turn through the GUI$",
           ),
         ],
-        env: { AUROTRONE_QA_REF: "scenario-ref" },
+        env: { MAX_QA_REF: "scenario-ref" },
       },
       {
         passed: 1,
@@ -270,7 +270,7 @@ describe("qa test file scenario runner", () => {
 
 describe("QA native Vitest scenario routing", () => {
   it("runs E2E test scenarios under the existing Gateway E2E configuration", async () => {
-    const repoRoot = await fs.realpath(await makeTempRepo("aurotrone-qa-vitest-e2e-routing-"));
+    const repoRoot = await fs.realpath(await makeTempRepo("max-qa-vitest-e2e-routing-"));
     const commands: QaScenarioCommandExecution[] = [];
     const testPath = "extensions/ollama/src/node-inference.paired-node.e2e.test.ts";
     const scenario = {

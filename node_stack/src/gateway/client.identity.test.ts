@@ -68,7 +68,7 @@ beforeEach(() => {
 });
 
 it.each([false, true])("prepares identity before transport (read-only: %s)", async (readOnly) => {
-  const env = { AUROTRONE_STATE_DIR: "/fixture/client-identity" };
+  const env = { MAX_STATE_DIR: "/fixture/client-identity" };
   const loadOrCreateDeviceIdentity = vi.fn(() => defaultIdentity);
   const client = makeClient({
     env,

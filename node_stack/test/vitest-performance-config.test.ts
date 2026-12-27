@@ -111,10 +111,10 @@ ${source}
     );
 
   it.each([
-    { name: "explicit zero", env: { AUROTRONE_VITEST_FS_MODULE_CACHE: "0" }, platform: "linux" },
+    { name: "explicit zero", env: { MAX_VITEST_FS_MODULE_CACHE: "0" }, platform: "linux" },
     {
       name: "explicit false",
-      env: { AUROTRONE_VITEST_FS_MODULE_CACHE: " FALSE " },
+      env: { MAX_VITEST_FS_MODULE_CACHE: " FALSE " },
       platform: "darwin",
     },
     { name: "Windows default", env: {}, platform: "win32" },
@@ -419,8 +419,8 @@ export default {
     );
     const cacheConfig = loadVitestPerformanceConfig({}, "linux", root);
     const env = {
-      AUROTRONE_VITEST_FS_MODULE_CACHE: "1",
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: cacheConfig.fsModuleCachePath,
+      MAX_VITEST_FS_MODULE_CACHE: "1",
+      MAX_VITEST_FS_MODULE_CACHE_PATH: cacheConfig.fsModuleCachePath,
     };
     const reporterGenerations: string[] = [];
     const check = (projects: string[], expected: [number, number, number], args: string[] = []) => {

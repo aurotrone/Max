@@ -13,7 +13,7 @@ export async function discoverUpdateSupplementalDatabasePaths(
   input: StateInput,
   rows: readonly PluginMetadataStateRow[],
 ): Promise<string[]> {
-  const env = { ...input.env, AUROTRONE_STATE_DIR: input.stateDir };
+  const env = { ...input.env, MAX_STATE_DIR: input.stateDir };
   const params = { ...input, env, agentRegistry: [] };
   if (resolveDatabaseFamilyEngines(input.config).state === "postgres") {
     return discoverBackupDatabasePaths(params);

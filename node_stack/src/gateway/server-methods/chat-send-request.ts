@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import type { Static } from "typebox";
 import type { ChatAppContextAttachment } from "../../../packages/gateway-protocol/src/chat-app-context.js";
 import {
@@ -29,7 +29,7 @@ import {
   type AttachedChatWorkContext,
 } from "../../chat/work-context.js";
 import { captureSessionWorkTarget } from "../../config/sessions/session-work-start.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { loadChatRequestIdentityKeyAsync } from "../../infra/device-identity-async.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import {
@@ -171,7 +171,7 @@ export function normalizeChatSendRequest(params: {
   client: GatewayRequestHandlerOptions["client"];
   trustedSystemInput?: boolean;
   talkSettings?: Pick<
-    NonNullable<AurotroneConfig["talk"]>,
+    NonNullable<MaxConfig["talk"]>,
     "consultThinkingLevel" | "consultFastMode"
   >;
   activeSteer?: { runId: string; profileId: string };
@@ -247,7 +247,7 @@ export function normalizeChatSendRequest(params: {
   }
   if (
     suppressCommandInterpretation &&
-    recoveredInput?.target.message["__aurotrone"]?.suppressCommandInterpretation !== true
+    recoveredInput?.target.message["__max"]?.suppressCommandInterpretation !== true
   ) {
     const error = gatewayInputOriginScopeError(
       params.client,
@@ -399,7 +399,7 @@ export function normalizeChatSendRequest(params: {
       !ordinaryChat)
   ) {
     return reject(
-      "Human mentions require a signed-in chat in the Aurotrone app. Remove the selected mentions to use this mode.",
+      "Human mentions require a signed-in chat in the Max app. Remove the selected mentions to use this mode.",
     );
   }
   const talkSettings = ordinaryChat && p.useTalkSettings ? params.talkSettings : undefined;
@@ -498,7 +498,7 @@ export function normalizeChatSendRequest(params: {
     return { ok: true, value };
   }
   if (recoveredInput) {
-    const requestIdentity = recoveredInput.target.message["__aurotrone"]?.chatRequestIdentity;
+    const requestIdentity = recoveredInput.target.message["__max"]?.chatRequestIdentity;
     return {
       ok: true,
       value: { ...value, ...(typeof requestIdentity === "string" ? { requestIdentity } : {}) },

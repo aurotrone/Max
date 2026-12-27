@@ -3,7 +3,7 @@ import { normalizeLegacySessionEntryDelivery } from "../../infra/state-migration
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import type { SessionEntry, SessionOrigin } from "./types.js";
 
 type SessionEntryFixture = SessionEntry & {
@@ -100,7 +100,7 @@ async function expectDelivery(
 }
 async function expectBatch(
   rows: Array<[string | undefined, DeliveryContext | undefined, string?]>,
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
 ) {
   const requests = rows.map(([sessionKey]) => (sessionKey === undefined ? {} : { sessionKey }));
   expect(await extractDeliveryInfoBatch(requests, { cfg })).toEqual(

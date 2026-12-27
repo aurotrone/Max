@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EnvironmentSummary } from "../../../packages/gateway-protocol/src/index.js";
 import { registerAgentHarness } from "../../agents/harness/registry.js";
@@ -8,7 +8,7 @@ import { clearAgentRunContext } from "../../infra/agent-run-registry.js";
 import { NODE_WORKER_SANDBOX_EXEC_VERSION } from "../../infra/node-runner-inventory.js";
 import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import { createChatRunState } from "../server-chat-state.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
@@ -61,9 +61,9 @@ async function withDemandFixture(
     service: DispatchService;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
-    // Aurotrone device placements consume no worker slot; demand accounting covers plugin
+    // Max device placements consume no worker slot; demand accounting covers plugin
     // harnesses that declare slot use.
     registerAgentHarness({
       id: "slot-runtime",

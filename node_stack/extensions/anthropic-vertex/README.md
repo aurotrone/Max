@@ -1,11 +1,11 @@
-# Aurotrone Anthropic Vertex Provider
+# Max Anthropic Vertex Provider
 
-Official Aurotrone provider plugin for Claude models hosted through Google Vertex AI.
+Official Max provider plugin for Claude models hosted through Google Vertex AI.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/anthropic-vertex-provider
+max plugins install @max/anthropic-vertex-provider
 ```
 
-Configure Google Cloud credentials and the target Vertex project/region in Aurotrone, then select Claude models with the Anthropic Vertex provider.
+Configure Google Cloud credentials and the target Vertex project/region in Max, then select Claude models with the Anthropic Vertex provider.

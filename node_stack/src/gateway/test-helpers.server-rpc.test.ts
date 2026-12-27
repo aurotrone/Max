@@ -27,8 +27,8 @@ describe("Gateway fixture config publication", () => {
       return [];
     }
     const directories = new Set([
-      process.env.AUROTRONE_STATE_DIR!,
-      path.dirname(process.env.AUROTRONE_CONFIG_PATH!),
+      process.env.MAX_STATE_DIR!,
+      path.dirname(process.env.MAX_CONFIG_PATH!),
     ]);
     return Promise.all(
       [...directories].map(async (directory) => {
@@ -88,7 +88,7 @@ describe("Gateway fixture config publication", () => {
   test("publishes agent-only edits and removals without overwriting authored config", async () => {
     const actual = await vi.importActual<typeof import("../config/io.js")>("../config/io.js");
     const { writeConfigFile } = createGatewayConfigOverrides(actual);
-    const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+    const configPath = process.env.MAX_CONFIG_PATH!;
     const directories = await privateConfigDirectories();
     const store = path.join(path.dirname(configPath), "agents", "{agentId}", "sessions.json");
     const authoredConfig = {

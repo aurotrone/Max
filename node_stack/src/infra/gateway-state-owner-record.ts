@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { isMainThread } from "node:worker_threads";
-import { extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { extractErrorCode } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { getCliParentPid } from "../../cli-parent-lifetime.mjs";
 import { isForegroundGatewayRunArgv } from "../../gateway-run-argv.mjs";
 import {
@@ -12,7 +12,7 @@ import {
   getProcessStartTime,
   isPidAlive,
 } from "../shared/pid-alive.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateDirForDatabasePath } from "../state/max-state-db.paths.js";
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
 import { acquireFileLockSync } from "./file-lock-manager.js";
 import {
@@ -24,7 +24,7 @@ import {
   type LockPayload,
 } from "./gateway-lock-payload.js";
 import { classifyGatewayLockProcessNamespace } from "./gateway-lock-recovery-namespace.js";
-import { classifyAurotroneArgv } from "./gateway-process-argv.js";
+import { classifyMaxArgv } from "./gateway-process-argv.js";
 import {
   ensureOwnerDirectory,
   resolveStateOwnerIdentity,
@@ -89,7 +89,7 @@ export function assertPersistedStateDatabaseAccessAllowed(params: {
   assertMaintenance: () => void;
 }): void {
   const { databasePath, ownerPath, assertMaintenance } = params;
-  const unavailable = `Aurotrone state ownership at ${databasePath} could not be verified from ${ownerPath}; restart the Gateway.`;
+  const unavailable = `Max state ownership at ${databasePath} could not be verified from ${ownerPath}; restart the Gateway.`;
   let raw: string;
   try {
     raw = fs.readFileSync(ownerPath, "utf8");
@@ -142,14 +142,14 @@ export function assertPersistedStateDatabaseAccessAllowed(params: {
   const activity = schema ? "has a schema lock held" : "is undergoing offline maintenance";
   throw new Refusal(
     databasePath,
-    `Aurotrone state ${activity} by ${role} process ${owner.pid}, started ${owner.createdAt}; retry when it finishes. For update progress, run \`aurotrone update status --json\`. Database: ${databasePath}. ${describeGatewayLockHolder(owner, ownerPath, namespace === "same" ? "live" : "unknown")}`,
+    `Max state ${activity} by ${role} process ${owner.pid}, started ${owner.createdAt}; retry when it finishes. For update progress, run \`max update status --json\`. Database: ${databasePath}. ${describeGatewayLockHolder(owner, ownerPath, namespace === "same" ? "live" : "unknown")}`,
     owner.pid,
     namespace === "same",
   );
 }
 
 export function defaultPayload(databasePath: string): LockPayload {
-  const stateDir = resolveAurotroneStateDirForDatabasePath(databasePath);
+  const stateDir = resolveMaxStateDirForDatabasePath(databasePath);
   const startTime = getFileLockProcessStartTime(process.pid);
   const parentPid = getCliParentPid();
   const parentStartTime = parentPid === undefined ? null : getFileLockProcessStartTime(parentPid);
@@ -158,7 +158,7 @@ export function defaultPayload(databasePath: string): LockPayload {
     ownerId: randomUUID(),
     createdAt: new Date().toISOString(),
     stateDir,
-    configPath: path.join(stateDir, "aurotrone.json"),
+    configPath: path.join(stateDir, "max.json"),
     role: "sqlite-maintenance",
     processNamespace: readGatewayLockProcessNamespace(),
     pidNsInitStartTicks: getProcessStartTime(1) ?? undefined,
@@ -233,13 +233,13 @@ function assertGatewayRestorationPriority(
   if (
     payload.pid === process.pid &&
     isForegroundGatewayRunArgv(process.argv) &&
-    classifyAurotroneArgv(process.argv, { command: "gateway" }).kind === "aurotrone"
+    classifyMaxArgv(process.argv, { command: "gateway" }).kind === "max"
   ) {
     return;
   }
   throw new StateDatabaseAdmissionPendingError(
     databasePath,
-    `Gateway restoration has priority for Aurotrone state at ${databasePath}; retry when it finishes.`,
+    `Gateway restoration has priority for Max state at ${databasePath}; retry when it finishes.`,
   );
 }
 

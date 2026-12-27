@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { hasErrnoCode } from "../infra/errno.js";
 import type { UpdateChannel } from "../infra/update-channels.js";
 import { writeConsoleDiagnosticWarning } from "../logging/json-console-line.js";
@@ -64,7 +64,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
       level: "error",
       code: "plugin.index_unavailable",
       message:
-        "Installed plugin index is missing, unreadable, or malformed. Run `aurotrone plugins registry --refresh` to rebuild it before post-upgrade validation.",
+        "Installed plugin index is missing, unreadable, or malformed. Run `max plugins registry --refresh` to rebuild it before post-upgrade validation.",
     });
     return buildReport(findings);
   }
@@ -101,7 +101,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
       level: "warn",
       code: "plugin.version_drift",
       plugin: entry.pluginId,
-      message: `Plugin ${entry.pluginId} is ${entry.installedVersion}, but Aurotrone is ${VERSION}. ${repair}`,
+      message: `Plugin ${entry.pluginId} is ${entry.installedVersion}, but Max is ${VERSION}. ${repair}`,
     });
   }
 
@@ -136,7 +136,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
         writeConsoleDiagnosticWarning(message);
         addError(
           "plugin.entry_unresolved",
-          `could not read package.json (${pkgRelPath}): ${reason}. Reinstall the plugin or run \`aurotrone plugins registry --refresh\`.`,
+          `could not read package.json (${pkgRelPath}): ${reason}. Reinstall the plugin or run \`max plugins registry --refresh\`.`,
           pkgRelPath,
         );
         continue;
@@ -145,7 +145,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
       if (resolvedEntries.status === "invalid") {
         addError(
           "plugin.entry_unresolved",
-          `${resolvedEntries.error}. Reinstall the plugin or run \`aurotrone plugins registry --refresh\`.`,
+          `${resolvedEntries.error}. Reinstall the plugin or run \`max plugins registry --refresh\`.`,
           pkgRelPath,
         );
       } else if (resolvedEntries.status === "ok") {
@@ -178,7 +178,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
         const reason = err instanceof Error ? err.message : String(err);
         addError(
           "plugin.manifest_unavailable",
-          `could not read indexed manifest (${record.manifestPath}): ${reason}. Reinstall the plugin or run \`aurotrone plugins registry --refresh\`.`,
+          `could not read indexed manifest (${record.manifestPath}): ${reason}. Reinstall the plugin or run \`max plugins registry --refresh\`.`,
         );
         continue;
       }
@@ -186,7 +186,7 @@ export async function runPostUpgradeProbes(updateChannel?: UpdateChannel) {
         findings.push({
           level: "warn",
           code: "plugin.manifest_drift",
-          message: `Plugin ${record.pluginId} manifest hash drifted from the installed plugin index. Run \`aurotrone plugins registry --refresh\` to re-sync.`,
+          message: `Plugin ${record.pluginId} manifest hash drifted from the installed plugin index. Run \`max plugins registry --refresh\` to re-sync.`,
           plugin: record.pluginId,
         });
       }

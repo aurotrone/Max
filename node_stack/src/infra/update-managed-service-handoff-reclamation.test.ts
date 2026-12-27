@@ -59,8 +59,8 @@ function fixture() {
   const homeEnv = {
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_STATE_DIR: state,
-    AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
+    MAX_STATE_DIR: state,
+    MAX_CONFIG_PATH: path.join(state, "max.json"),
   };
   for (const [key, value] of Object.entries(homeEnv)) {
     vi.stubEnv(key, value);
@@ -228,7 +228,7 @@ function retainedCommandFixture(
     });
   }
   const commandKeys = [f.install, ...(options.mirror ? [f.slot] : [])].map(
-    (root) => `${root}/.aurotrone-update-child-previous-doctor/.aurotrone-update-child-command`,
+    (root) => `${root}/.max-update-child-previous-doctor/.max-update-child-command`,
   );
   const command = {
     owner: "previous-doctor",

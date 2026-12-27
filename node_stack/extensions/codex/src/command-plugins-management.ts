@@ -1,7 +1,7 @@
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "max/plugin-sdk/plugin-entry";
 import { CODEX_PLUGINS_MARKETPLACE_NAME } from "./app-server/config.js";
 import { isOpenAiCuratedMarketplaceName } from "./app-server/plugin-inventory.js";
 import type { v2 } from "./app-server/protocol.js";
@@ -222,7 +222,7 @@ export async function handleCodexPluginsSubcommand(
       () => assertCodexHostOwnerCurrent(ctx),
     );
     return {
-      text: `${formatCodexDisplayText(configKey)}: ${wantEnabled ? "enabled" : "disabled"} in aurotrone.json. ${POLICY_REFRESH_HINT}`,
+      text: `${formatCodexDisplayText(configKey)}: ${wantEnabled ? "enabled" : "disabled"} in max.json. ${POLICY_REFRESH_HINT}`,
     };
   }
 
@@ -396,7 +396,7 @@ async function installCodexPlugin(
   if (!alreadyInstalled && !plugin.marketplacePath && plugin.remotePluginId) {
     if (plugin.mustShowInstallationInterstitial === true) {
       return {
-        text: `${formatCodexDisplayText(requestedId)} requires a Codex installation confirmation that Aurotrone cannot display. Install it in Codex first, then rerun this command to authorize it here.`,
+        text: `${formatCodexDisplayText(requestedId)} requires a Codex installation confirmation that Max cannot display. Install it in Codex first, then rerun this command to authorize it here.`,
       };
     }
     if (plugin.mustShowInstallationInterstitial !== false) {
@@ -476,7 +476,7 @@ async function installCodexPlugin(
     );
   } catch (error) {
     return {
-      text: `${formatCodexDisplayText(requestedId)} was installed in Codex but could not be authorized in Aurotrone and will not be exposed: ${formatCodexDisplayText(coerceErrorMessage(error))}`,
+      text: `${formatCodexDisplayText(requestedId)} was installed in Codex but could not be authorized in Max and will not be exposed: ${formatCodexDisplayText(coerceErrorMessage(error))}`,
     };
   }
 
@@ -518,7 +518,7 @@ async function installCodexPlugin(
       blocks: [
         {
           type: "text",
-          text: `${formatCodexDisplayText(requestedId)} bundle was installed in Codex. Aurotrone app access is configured. ${authRequirement} connector authentication in ChatGPT. Installation does not confirm app connections or current-conversation readiness.`,
+          text: `${formatCodexDisplayText(requestedId)} bundle was installed in Codex. Max app access is configured. ${authRequirement} connector authentication in ChatGPT. Installation does not confirm app connections or current-conversation readiness.`,
         },
         ...buildCodexPluginAppLinks(appLinks),
         ...(appLinks.length < appsNeedingAuth.length
@@ -539,7 +539,7 @@ async function installCodexPlugin(
     ? "bundle was already installed in Codex"
     : "bundle was installed in Codex";
   return {
-    text: `${formatCodexDisplayText(requestedId)} ${status}. Aurotrone app access is configured.${refreshWarning} ${POLICY_REFRESH_HINT}`,
+    text: `${formatCodexDisplayText(requestedId)} ${status}. Max app access is configured.${refreshWarning} ${POLICY_REFRESH_HINT}`,
   };
 }
 
@@ -562,7 +562,7 @@ function formatPluginList(
   const keyW = Math.max(...rows.map((r) => r.displayKey.length));
   const pluginW = Math.max(...rows.map((r) => r.pluginName.length));
   return [
-    "Codex sub-plugins in Openauro config (~/.aurotrone/aurotrone.json):",
+    "Codex sub-plugins in Openauro config (~/.max/Max.json):",
     "",
     ...rows.map(
       (r) =>

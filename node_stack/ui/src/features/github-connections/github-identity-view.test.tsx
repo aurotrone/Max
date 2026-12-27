@@ -1,4 +1,4 @@
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { getQueriesForElement } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -50,7 +50,7 @@ afterEach(() => {
 describe("GitHub identity view", () => {
   it.each([
     ["failed", "Couldn’t renew GitHub access."],
-    ["unavailable", "Aurotrone can’t renew GitHub access. An admin can sign in again."],
+    ["unavailable", "Max can’t renew GitHub access. An admin can sign in again."],
   ] as const)(
     "describes %s account renewal separately from current access",
     (refreshState, message) => {
@@ -449,7 +449,7 @@ describe("GitHub identity view", () => {
       flush();
       destination = routed.getByRole("region", { name: "Destination body" });
       expect(destination.textContent).toBe("The replacement route is ready.");
-      expect(outlet.querySelector("aurotrone-github-identity")).toBeNull();
+      expect(outlet.querySelector("max-github-identity")).toBeNull();
       expect(routed.queryByLabelText("Fine-grained PAT")).toBeNull();
       expect(routed.queryByRole("button", { name: "Saving…" })).toBeNull();
       expect(request.mock.calls.map(([method]) => method)).toEqual(["secrets.store.set"]);
@@ -463,7 +463,7 @@ describe("GitHub identity view", () => {
     ]);
     expect(identity.read().status).toBeNull();
     expect(routed.getByRole("region", { name: "Destination body" })).toBe(destination);
-    expect(outlet.querySelector("aurotrone-github-identity")).toBeNull();
+    expect(outlet.querySelector("max-github-identity")).toBeNull();
     expect(routed.queryByLabelText("Fine-grained PAT")).toBeNull();
   });
 

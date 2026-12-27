@@ -31,9 +31,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let envSnapshot: ReturnType<typeof captureEnv>;
 let stateDir: string;
 beforeEach(() => {
-  envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-  stateDir = tempDirs.make("aurotrone-image-derivatives-");
-  setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+  envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+  stateDir = tempDirs.make("max-image-derivatives-");
+  setTestEnvValue("MAX_STATE_DIR", stateDir);
   imageWork.resizes = 0;
   imageWork.decodeChecks = 0;
 });
@@ -72,7 +72,7 @@ it("resizes each managed history image once and sends its stored copy on every l
       role: "user",
       content: [{ type: "text", text: `screenshot ${index}` }],
       timestamp: 1_000 + index,
-      __aurotrone: {
+      __max: {
         media: [{ url: `media://inbound/shot-${index}.png`, contentType: "image/png" }],
       },
     } as unknown as AgentMessage);
@@ -120,7 +120,7 @@ it("still sanitizes an inline image that has no stored copy", async () => {
     role: "user",
     content: [{ type: "text", text: "pasted" }, inline],
     timestamp: 1,
-    __aurotrone: { media: [{ kind: "image" }] },
+    __max: { media: [{ kind: "image" }] },
   } as unknown as AgentMessage;
 
   const provider = await materializeProviderContext({

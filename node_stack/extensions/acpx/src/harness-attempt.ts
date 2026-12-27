@@ -8,18 +8,18 @@ import type {
 import {
   consumeAcpTurnStream,
   createLazyAcpElicitationHandler,
-} from "aurotrone/plugin-sdk/acp-runtime";
+} from "max/plugin-sdk/acp-runtime";
 import {
   convertToLlm,
   estimateTokens,
   IMAGE_BLOCK_TOKENS,
   serializeConversation,
   shouldCompact,
-} from "aurotrone/plugin-sdk/agent-core";
+} from "max/plugin-sdk/agent-core";
 import {
   buildCurrentInboundPrompt,
   createAgentHarnessAttemptLifecycle,
-} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+} from "max/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessPreflightError,
   awaitAgentEndSideEffects,
@@ -41,31 +41,31 @@ import {
   type AgentHarnessAttemptParamsV2,
   type EmbeddedRunAttemptResult,
   type AgentMessage,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   type ContextHandoffRecord,
   createNativeSessionBindingScope,
   emitContextHandoff,
   selectNativeSwitchHistory,
   withContextHandoff,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
 import {
   buildSessionContext,
   type SessionEntry,
   SessionManager,
-} from "aurotrone/plugin-sdk/agent-sessions";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
-import { DEFAULT_CONTEXT_TOKENS } from "aurotrone/plugin-sdk/provider-model-metadata";
-import { isSilentReplyText, SILENT_REPLY_TOKEN } from "aurotrone/plugin-sdk/reply-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
-import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentityStrict } from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix, truncateUtf8Suffix } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/agent-sessions";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { ProviderAuthFailure } from "max/plugin-sdk/provider-auth";
+import { DEFAULT_CONTEXT_TOKENS } from "max/plugin-sdk/provider-model-metadata";
+import { isSilentReplyText, SILENT_REPLY_TOKEN } from "max/plugin-sdk/reply-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/retry-runtime";
+import { resolveStorePath } from "max/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentityStrict } from "max/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix, truncateUtf8Suffix } from "max/plugin-sdk/text-utility-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { ACPX_STALE_HANDLE, AcpRuntimeError, type AcpRuntimeTurnInput } from "../runtime-api.js";
 import {
   assertAgyDefaultMode,
@@ -121,7 +121,7 @@ function mayBecomeAcpSilentText(text: string): boolean {
 }
 
 const log = createSubsystemLogger("acpx");
-const LOOPBACK_TOOL_TITLE_PREFIXES = ["aurotrone_", "mcp_aurotrone_"];
+const LOOPBACK_TOOL_TITLE_PREFIXES = ["max_", "mcp_max_"];
 const ACP_ACTIVITY_GRACE_MS = 60_000;
 const ACP_QUIET_TOOL_MS = 15 * 60_000;
 const ACP_FINAL_USAGE_TIMEOUT_MS = 1_000;
@@ -435,7 +435,7 @@ function isSteeredInput(entry: SessionEntry) {
   if (entry.type !== "message" || entry.message.role !== "user") {
     return false;
   }
-  const internal: unknown = Reflect.get(entry.message, "__aurotrone");
+  const internal: unknown = Reflect.get(entry.message, "__max");
   return (
     internal !== null &&
     typeof internal === "object" &&
@@ -521,7 +521,7 @@ export async function runAcpHarnessAttempt(params: {
   const { input, runtime } = params;
   const { agentId, sessionKey } = input;
   if (!agentId || !sessionKey) {
-    throw new Error("ACP chat requires an owned Aurotrone session");
+    throw new Error("ACP chat requires an owned Max session");
   }
   const ownerAgentId: string = agentId;
   const startedAtMs = Date.now();
@@ -870,7 +870,7 @@ export async function runAcpHarnessAttempt(params: {
         ? [
             {
               type: "http" as const,
-              name: "aurotrone",
+              name: "max",
               url: loopback.url,
               headers: Object.entries(loopback.headers).map(([name, value]) => ({ name, value })),
             },
@@ -1574,7 +1574,7 @@ export async function runAcpHarnessAttempt(params: {
         return { outcome: "cancel" };
       }
     };
-    const aurotroneToolTitles = new Map(
+    const maxToolTitles = new Map(
       toolNames.flatMap((name) =>
         LOOPBACK_TOOL_TITLE_PREFIXES.map((prefix) => [`${prefix}${name}`, name] as const),
       ),
@@ -1582,11 +1582,11 @@ export async function runAcpHarnessAttempt(params: {
     const onPermissionRequest: AcpPermissionHandler = async (request, context) => {
       replaySafe = false;
       // Prefer the exact tool name when the agent sends one: Antigravity titles
-      // Aurotrone calls "Run mcp_aurotrone_<tool>", and a native command's title
-      // is its command line, so neither title may pass as an Aurotrone tool.
+      // Max calls "Run mcp_max_<tool>", and a native command's title
+      // is its command line, so neither title may pass as an Max tool.
       const toolName = asOptionalRecord(request.raw.toolCall)?.name;
       if (
-        aurotroneToolTitles.has(
+        maxToolTitles.has(
           typeof toolName === "string" ? toolName : (request.raw.toolCall.title ?? ""),
         )
       ) {
@@ -1671,7 +1671,7 @@ export async function runAcpHarnessAttempt(params: {
     };
     const toolCalls = createAcpToolCallProjection({
       label: params.label,
-      aurotroneToolTitles,
+      maxToolTitles,
       takeFollowsAssistantText: () => {
         const follows = textBeforeTool;
         textBeforeTool = false;
@@ -1921,7 +1921,7 @@ export async function runAcpHarnessAttempt(params: {
             {
               cause: new ProviderAuthFailure("provider_unavailable", {
                 providerDetail:
-                  "Antigravity needs its Google account verified before it can answer. For now, choose another model or add a fallback model under Models in the Aurotrone app; to fix it, open the validation link from Antigravity's log on the Aurotrone computer.",
+                  "Antigravity needs its Google account verified before it can answer. For now, choose another model or add a fallback model under Models in the Max app; to fix it, open the validation link from Antigravity's log on the Max computer.",
               }),
             },
           ),

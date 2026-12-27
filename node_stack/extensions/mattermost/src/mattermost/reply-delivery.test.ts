@@ -1,10 +1,10 @@
 import path from "node:path";
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
-import type { ChunkMode, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "max/plugin-sdk/channel-outbound";
+import type { ChunkMode, ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig, PluginRuntime } from "../../runtime-api.js";
+import type { MaxConfig, PluginRuntime } from "../../runtime-api.js";
 import { deliverMattermostReplyPayload } from "./reply-delivery.js";
 import type { MattermostSendResult } from "./send.js";
 
@@ -168,16 +168,16 @@ it("returns 'empty' for substantive text that produced no send (regression: #805
 });
 
 it("passes agent-scoped mediaLocalRoots when sending media paths", async () => {
-  const openAuroState = await createAurotroneTestState({
+  const openAuroState = await createMaxTestState({
     layout: "state-only",
-    prefix: "aurotrone-mm-state-",
+    prefix: "max-mm-state-",
   });
   const stateDir = openAuroState.stateDir;
 
   try {
     const agentId = "agent-1";
     const mediaUrl = `file://${path.join(stateDir, `workspace-${agentId}`, "photo.png")}`;
-    const cfg = {} satisfies AurotroneConfig;
+    const cfg = {} satisfies MaxConfig;
     await deliver({
       cfg,
       payload: { text: "caption", mediaUrl },

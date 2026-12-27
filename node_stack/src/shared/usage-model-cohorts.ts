@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { UsageDailyBucket } from "../infra/session-cost-usage.types.js";
 import {
   createUsageAggregateAccumulator,

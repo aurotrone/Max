@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/client-info.js";
 import type { AgentsListResult } from "../../../packages/gateway-protocol/src/index.js";
@@ -17,13 +17,13 @@ import {
   replaceSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { recordAgentProvenance } from "../../state/agent-provenance.js";
 import {
-  listAurotroneRegisteredAgentDatabases,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  listMaxRegisteredAgentDatabases,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { createSessionGoalFixture } from "../session-goal.test-support.js";
 import { closeSessionSqliteDatabasesForTest } from "../session-utils.test-support.js";
@@ -105,13 +105,13 @@ async function expectInvalidRead(
 }
 
 function registeredDatabases() {
-  return listAurotroneRegisteredAgentDatabases({ env: { AUROTRONE_STATE_DIR: requireStateDir() } });
+  return listMaxRegisteredAgentDatabases({ env: { MAX_STATE_DIR: requireStateDir() } });
 }
 
 function agentDatabasePath(agentId: string) {
-  return resolveAurotroneAgentSqlitePath({
+  return resolveMaxAgentSqlitePath({
     agentId,
-    env: { AUROTRONE_STATE_DIR: requireStateDir() },
+    env: { MAX_STATE_DIR: requireStateDir() },
   });
 }
 
@@ -125,7 +125,7 @@ async function seedReadableSession(
 }
 
 function requireStateDir(): string {
-  return expectDefined(process.env.AUROTRONE_STATE_DIR, "AUROTRONE_STATE_DIR is required");
+  return expectDefined(process.env.MAX_STATE_DIR, "MAX_STATE_DIR is required");
 }
 
 async function listAgentsViaRpc(
@@ -180,14 +180,14 @@ async function setAgentsConfig(agentsConfig: Record<string, unknown> | undefined
 }
 
 test("agents.list includes system rows only when negotiated", async () => {
-  fs.mkdirSync(path.join(requireStateDir(), "agents", "aurotrone"), { recursive: true });
+  fs.mkdirSync(path.join(requireStateDir(), "agents", "max"), { recursive: true });
   await setAgentsConfig(undefined);
   expect(await listAgentIdsViaRpc()).toEqual(["main"]);
   const result = await listAgentsViaRpc(true);
-  expect(result.agents.map((agent) => agent.id)).toEqual(["main", "aurotrone"]);
+  expect(result.agents.map((agent) => agent.id)).toEqual(["main", "max"]);
 });
 
-function avatarRosterConfig(agents: string[]): AurotroneConfig {
+function avatarRosterConfig(agents: string[]): MaxConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -543,8 +543,8 @@ test("sessions history reads a configured ACP owner without an explicit agent id
 });
 
 test("searches rich displayed fields before selecting a page across visible agent stores", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
-    const config: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
+    const config: MaxConfig = {
       agents: {
         entries: {
           main: {},

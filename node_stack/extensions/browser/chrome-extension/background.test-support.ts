@@ -57,8 +57,8 @@ export class FakeWebSocket {
     readonly url: string,
     readonly protocols: string[] = [],
   ) {
-    this.protocol = protocols.includes("aurotrone-extension-relay.v2")
-      ? (configuredProtocol ?? "aurotrone-extension-relay.v2")
+    this.protocol = protocols.includes("max-extension-relay.v2")
+      ? (configuredProtocol ?? "max-extension-relay.v2")
       : (protocols[0] ?? "");
     configuredSockets.push(this);
   }

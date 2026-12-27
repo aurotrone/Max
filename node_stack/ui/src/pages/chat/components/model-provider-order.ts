@@ -1,8 +1,8 @@
 import { getSafeLocalStorage } from "../../../local-storage.ts";
 
-const KEY = "aurotrone.control.modelProviderOrder.v1";
-const MODEL_ORDER_KEY = "aurotrone.control.modelPickerModelOrder.v1";
-const FAVORITES_TAB_KEY = "aurotrone.control.modelPickerFavoritesTab.v1";
+const KEY = "max.control.modelProviderOrder.v1";
+const MODEL_ORDER_KEY = "max.control.modelPickerModelOrder.v1";
+const FAVORITES_TAB_KEY = "max.control.modelPickerFavoritesTab.v1";
 
 export function loadProviderModelOrder(): Map<string, string[]> {
   try {

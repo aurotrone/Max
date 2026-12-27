@@ -30,7 +30,7 @@ function runCloseout(options: {
   section?: string;
 }) {
   const version = options.version ?? "2026.9.1";
-  const dir = tempDirs.make("aurotrone-pr-closeout-");
+  const dir = tempDirs.make("max-pr-closeout-");
   const repo = join(dir, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -105,25 +105,25 @@ function runCloseout(options: {
 import { appendFileSync, readFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 if (args[0] === 'browse') {
-  console.log('https://github.com/aurotrone/aurotrone');
+  console.log('https://github.com/max/Max');
   process.exit(0);
 }
 const endpoint = args.find(arg => arg.startsWith('repos/'));
 if (args[0] !== 'api') throw new Error('Unexpected GitHub command: ' + args.join(' '));
 const metadata = JSON.parse(readFileSync('metadata.json', 'utf8'));
-const repository = { id: 1, node_id: 'fixture-repo', full_name: 'aurotrone/aurotrone', html_url: 'https://github.com/aurotrone/aurotrone' };
+const repository = { id: 1, node_id: 'fixture-repo', full_name: 'max/Max', html_url: 'https://github.com/max/Max' };
 let value;
-if (endpoint === 'repos/aurotrone/aurotrone') value = repository;
-else if (endpoint === 'repos/aurotrone/aurotrone/pulls/42') {
+if (endpoint === 'repos/max/Max') value = repository;
+else if (endpoint === 'repos/max/Max/pulls/42') {
   appendFileSync('gh-calls.log', args.join(' ') + '\\n');
   value = {
     number: 42, title: metadata.title, state: 'open', draft: false,
     head: { ref: metadata.headRefName, sha: metadata.headRefOid, repo: repository },
     base: { ref: metadata.baseRefName, sha: ${JSON.stringify(mainSha)}, repo: { ...repository, id: metadata.isCrossRepository ? 2 : 1 } },
   };
-} else if (endpoint === 'repos/aurotrone/aurotrone/pulls/42/files?per_page=100') value = [[]];
-else if (endpoint === 'repos/aurotrone/aurotrone/commits/' + metadata.headRefOid + '/check-runs?filter=latest&per_page=100') value = [{ check_runs: [] }];
-else if (endpoint === 'repos/aurotrone/aurotrone/commits/' + metadata.headRefOid + '/status?per_page=100') value = [{ statuses: [] }];
+} else if (endpoint === 'repos/max/Max/pulls/42/files?per_page=100') value = [[]];
+else if (endpoint === 'repos/max/Max/commits/' + metadata.headRefOid + '/check-runs?filter=latest&per_page=100') value = [{ check_runs: [] }];
+else if (endpoint === 'repos/max/Max/commits/' + metadata.headRefOid + '/status?per_page=100') value = [{ statuses: [] }];
 else throw new Error('Unexpected GitHub endpoint: ' + endpoint);
 console.log(JSON.stringify(value));
 `,
@@ -165,11 +165,11 @@ prepare_gates 42
         PATH: `${bin}:${process.env.PATH}`,
         SCRIPTS: join(repoRoot, "scripts"),
         MAIN_SHA: mainSha,
-        GH_REPO: "aurotrone/aurotrone",
-        AUROTRONE_GH_BIN: join(bin, "gh"),
-        AUROTRONE_TESTBOX: "1",
-        AUROTRONE_PR_GATES_REMOTE: "",
-        AUROTRONE_ALLOW_ROOT_CHANGELOG_PR: options.override ?? "",
+        GH_REPO: "max/Max",
+        MAX_GH_BIN: join(bin, "gh"),
+        MAX_TESTBOX: "1",
+        MAX_PR_GATES_REMOTE: "",
+        MAX_ALLOW_ROOT_CHANGELOG_PR: options.override ?? "",
       },
     },
   );

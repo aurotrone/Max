@@ -137,7 +137,7 @@ describe("provider channel login runtime", () => {
       return loginResult;
     });
     await expect(runProviderChannelLoginFlow(loginParams)).rejects.toThrow(
-      "Open Models in the Aurotrone app",
+      "Open Models in the Max app",
     );
     expect(loginParams.sendMessage).not.toHaveBeenCalled();
   });

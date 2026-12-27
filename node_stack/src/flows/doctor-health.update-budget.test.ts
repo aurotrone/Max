@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { createUpdateRun, recordUpdateRunPhase } from "../infra/update-run-ledger.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   createDoctorHealthContribution,
   recordDoctorHealthWarnings,
@@ -17,9 +17,9 @@ import {
 } from "./doctor-health-contributions.test-support.js";
 
 const updateEnv = {
-  AUROTRONE_UPDATE_IN_PROGRESS: "1",
-  AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
-  AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
+  MAX_UPDATE_IN_PROGRESS: "1",
+  MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR: "0",
+  MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION: "0",
 };
 const doctorIds = (names: string) => new Set(names.split(" ").map((name) => `doctor:${name}`));
 const repairIds = doctorIds(
@@ -56,7 +56,7 @@ const observed = vi.hoisted(() => ({ now: 0, events: [] as string[] }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: vi.fn() }));
 vi.mock("./doctor-auth-health.js", () => ({
   runAuthProfileMigration: async () => {},
-  runAuthProfileDiagnostics: async (ctx: { cfg: AurotroneConfig }) => {
+  runAuthProfileDiagnostics: async (ctx: { cfg: MaxConfig }) => {
     observed.events.push("auth-inspection");
     observed.now += Object.keys(ctx.cfg.agents?.entries ?? {}).length * 1_000;
   },
@@ -85,7 +85,7 @@ it.each(["rehearsal", "partial-markers"])(
     const env = {
       ...buildUpdateRehearsalPathEnv("/synthetic/rehearsal"),
       ...updateEnv,
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_SERVICE_REPAIR_POLICY: "external",
       ...(mode === "partial-markers" ? { HOME: "/synthetic/operator" } : {}),
     };
     const advisoryIds = doctorIds(
@@ -130,7 +130,7 @@ it.each([
   const ctx = createDoctorHealthFlowContext({
     env: {
       ...(ordinary ? {} : updateEnv),
-      AUROTRONE_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: marker,
+      MAX_UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS: marker,
     },
     updateBudget: ordinary ? undefined : updateBudget(),
   });
@@ -167,8 +167,8 @@ it.each([
   { agentCount: 480, phase: "validation" },
   { agentCount: 3, phase: "activation" },
 ])("repairs $agentCount agents during $phase", async ({ agentCount, phase }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: AurotroneConfig = {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: MaxConfig = {
       agents: {
         ownership: "explicit",
         entries: Object.fromEntries(
@@ -180,9 +180,9 @@ it.each([
       ...state.env,
       ...(phase === "validation"
         ? buildUpdateRehearsalPathEnv(state.stateDir)
-        : { AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: state.path("doctor-result.json") }),
+        : { MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: state.path("doctor-result.json") }),
       ...updateEnv,
-      AUROTRONE_SERVICE_REPAIR_POLICY: "external",
+      MAX_SERVICE_REPAIR_POLICY: "external",
     };
     const startedAt = Date.UTC(2020, 0, 1);
     Object.assign(observed, { now: startedAt, events: [] });
@@ -192,7 +192,7 @@ it.each([
       { env },
     );
     recordUpdateRunPhase(run.runId, "validating", {}, { env });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     const doctorStartedAt = startedAt + (phase === "validation" ? 20_000 : 600_000);
     observed.now = doctorStartedAt;
     const selected = selectContributions(

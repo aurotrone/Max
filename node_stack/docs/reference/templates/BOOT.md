@@ -12,7 +12,7 @@ Add short, explicit startup instructions here. The bundled `boot-md` hook runs t
 The hook ships disabled. Enable it first:
 
 ```bash
-aurotrone hooks enable boot-md
+max hooks enable boot-md
 ```
 
 This hook turns off normal final-response delivery. If a checklist item sends a message, use the message tool. Name a channel and a target in each call. Then reply with exactly `NO_REPLY` as the entire final answer, without punctuation or formatting.

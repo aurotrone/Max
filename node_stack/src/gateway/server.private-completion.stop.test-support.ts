@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import type { AgentCommandOpts } from "../agents/command/types.js";
@@ -146,7 +146,7 @@ export function registerPrivateCompletionStopTests(getFixture: () => PrivateComp
       const releaseChild = releaseOnAbort(signal);
       let childAbortSignal: AbortSignal | undefined;
       await writeSubagentSessionEntry({
-        stateDir: process.env.AUROTRONE_STATE_DIR!,
+        stateDir: process.env.MAX_STATE_DIR!,
         agentId: "main",
         sessionKey: childSessionKey,
         defaultSessionId: childSessionId,

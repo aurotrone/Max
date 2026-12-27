@@ -23,7 +23,7 @@ const runPowerShell = (command: string, env: NodeJS.ProcessEnv) =>
 it.skipIf(process.platform !== "win32")(
   "previews the captured USERPROFILE without changing the process profile",
   async () => {
-    const home = tempDirs.make("aurotrone-completion-context-");
+    const home = tempDirs.make("max-completion-context-");
     const ambient = path.join(home, "ambient");
     const selected = path.join(home, "selected");
     await withEnvAsync(
@@ -31,7 +31,7 @@ it.skipIf(process.platform !== "win32")(
       async () => {
         const env = { ...process.env, USERPROFILE: selected };
         const stateDir = path.join(selected, "state");
-        const cache = resolveCompletionCachePath("powershell", "aurotrone", stateDir);
+        const cache = resolveCompletionCachePath("powershell", "max", stateDir);
         const selectedProfile = resolveCompletionProfilePath("powershell", env);
         const ambientProfile = resolveCompletionProfilePath("powershell");
         const content = `. '${cache.replaceAll("'", "''")}'\r\n# keep user profile\r\n`;
@@ -64,12 +64,12 @@ it.skipIf(process.platform !== "win32").each([
 ] as const)(
   "preserves and reloads a %s profile during completion installation and removal",
   async (encoding, decoder, bom, stateDirectory) => {
-    const homeDir = tempDirs.make("aurotrone-powershell-profile-");
+    const homeDir = tempDirs.make("max-powershell-profile-");
     const env = {
       HOME: homeDir,
       USERPROFILE: homeDir,
-      AUROTRONE_HOME: undefined,
-      AUROTRONE_STATE_DIR: path.join(homeDir, stateDirectory),
+      MAX_HOME: undefined,
+      MAX_STATE_DIR: path.join(homeDir, stateDirectory),
       SHELL: "powershell.exe",
       ZDOTDIR: undefined,
       XDG_CONFIG_HOME: undefined,
@@ -78,10 +78,10 @@ it.skipIf(process.platform !== "win32").each([
       const profilePath = resolveCompletionProfilePath("powershell");
       const coreDir = path.join(homeDir, "Documents", "PowerShell");
       const coreProfile = path.join(coreDir, path.basename(profilePath));
-      const cachePath = resolveCompletionCachePath("powershell", "aurotrone");
+      const cachePath = resolveCompletionCachePath("powershell", "max");
       const greeting = bom ? "café €" : "plain ASCII control";
       const userLine = `$global:ProfileGreeting = '${greeting}'`;
-      const dynamicLine = "aurotrone completion --shell powershell | Out-String | Invoke-Expression";
+      const dynamicLine = "max completion --shell powershell | Out-String | Invoke-Expression";
       for (const file of [profilePath, cachePath]) {
         await fs.mkdir(path.dirname(file), { recursive: true });
       }
@@ -95,16 +95,16 @@ it.skipIf(process.platform !== "win32").each([
       });
       expect(fixture.error).toBeUndefined();
       expect(fixture.status, fixture.stderr).toBe(0);
-      expect(await usesSlowDynamicCompletion("powershell", "aurotrone")).toBe(true);
+      expect(await usesSlowDynamicCompletion("powershell", "max")).toBe(true);
       for (const remove of [false, true]) {
         const changeProfile = () =>
           remove
             ? removeCompletionRegistrations({
-                stateDirs: [env.AUROTRONE_STATE_DIR],
+                stateDirs: [env.MAX_STATE_DIR],
                 preservePaths: [],
                 assertCurrent: () => {},
               })
-            : installCompletion("powershell", true, "aurotrone");
+            : installCompletion("powershell", true, "max");
         await changeProfile();
         const bytes = await fs.readFile(profilePath);
         const content = new TextDecoder(decoder).decode(bytes);
@@ -138,7 +138,7 @@ it.skipIf(process.platform !== "win32").each([
           powershellMajor: 5,
         });
         await changeProfile();
-        expect(await isCompletionInstalled("powershell", "aurotrone")).toBe(!remove);
+        expect(await isCompletionInstalled("powershell", "max")).toBe(!remove);
         expect(await fs.readFile(profilePath)).toEqual(bytes);
       }
     });

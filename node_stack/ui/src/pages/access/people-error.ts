@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export type PeopleErrorAction = "load" | "update" | "approve";
 
@@ -85,7 +85,7 @@ function diagnosticText(
   const raw = [code, message].filter(Boolean).join(": ");
   const safe = redact(
     raw
-      .replace(/\b(?:https?|wss?|aurotrone-node):\/\/[^\s<>"'`]+/gi, "[redacted URL]")
+      .replace(/\b(?:https?|wss?|max-node):\/\/[^\s<>"'`]+/gi, "[redacted URL]")
       .replace(/\bOCK1(?:[\s-]*[0-9A-Z]){31,}/gi, "[redacted recovery code]")
       .replace(/[\p{Cc}\p{Cf}]/gu, " "),
   )

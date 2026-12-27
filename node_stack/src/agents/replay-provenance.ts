@@ -1,13 +1,13 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { TextContent } from "../llm/types.js";
 import {
   annotateInterSessionPromptText,
   normalizeInputProvenance,
 } from "../sessions/input-provenance.js";
 import {
-  isAurotroneAutomationResultMessage,
+  isMaxAutomationResultMessage,
   SUBAGENT_COMPLETION_RESULT_KIND,
-} from "../shared/transcript-only-aurotrone-assistant.js";
+} from "../shared/transcript-only-max-assistant.js";
 import type { AgentMessage } from "./runtime/index.js";
 
 function backgroundResultLabel(provenance: unknown): string {
@@ -27,7 +27,7 @@ function backgroundResultLabel(provenance: unknown): string {
         : source?.kind === "cron"
           ? ` (scheduled job ${quoted})`
           : ` (session ${quoted})`;
-  return `[Aurotrone background result] You sent the message below to the user in this chat from a separate background run${origin}. It is a record of what they saw, not a new request.`;
+  return `[Max background result] You sent the message below to the user in this chat from a separate background run${origin}. It is a record of what they saw, not a new request.`;
 }
 
 export function annotateCrossSessionMessages(messages: AgentMessage[]): AgentMessage[] {
@@ -41,8 +41,8 @@ export function annotateCrossSessionMessages(messages: AgentMessage[]): AgentMes
 }
 
 export function annotateCrossSessionMessage(message: AgentMessage): AgentMessage {
-  if (message?.role === "assistant" && isAurotroneAutomationResultMessage(message)) {
-    const label = backgroundResultLabel(asOptionalObjectRecord(message)?.aurotroneAutomation);
+  if (message?.role === "assistant" && isMaxAutomationResultMessage(message)) {
+    const label = backgroundResultLabel(asOptionalObjectRecord(message)?.maxAutomation);
     const blocks: TextContent[] =
       typeof message.content === "string"
         ? [{ type: "text", text: message.content }]

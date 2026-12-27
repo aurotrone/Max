@@ -4,12 +4,12 @@ import { link, mkdir, readFile, rename, symlink, unlink, writeFile } from "node:
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { getEnvironmentData, setEnvironmentData, Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { createNodeEvalArgs } from "../test-utils/node-process.js";
 import { initializeSqliteRuntimeCapabilities } from "./bun-sqlite-library.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
@@ -38,7 +38,7 @@ import type { FixtureOpenInput, FixtureOperations } from "./sqlite-worker-store.
 import { resolveSqliteBrokerWorkerCount } from "./worker-pool-sizing.js";
 
 const { stores, tempDirs, databasePath, open } = useSqliteWorkerStoreFixture(
-  "aurotrone-sqlite-worker-store-",
+  "max-sqlite-worker-store-",
 );
 type Store = SqliteWorkerStore<FixtureOperations>;
 // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply below retains the receiver.
@@ -88,7 +88,7 @@ const poolIt = explicitSqliteCloseReleasesNativeResources ? it : it.skip;
 describe("SQLite worker store", () => {
   it("publishes native runtime admission once before the opening caller resumes", async () => {
     await drainGlobalSingletonLifecycleState();
-    const key = "aurotrone.sqliteNativeRuntimeAdmission";
+    const key = "max.sqliteNativeRuntimeAdmission";
     const previous = getEnvironmentData(key);
     const receipts: unknown[] = [];
     const messages = interceptReply(function (event, reply) {
@@ -233,7 +233,7 @@ describe("SQLite worker store", () => {
     const opening = Promise.allSettled([
       openSharedStateSqliteWorkerStore(
         { moduleUrl: pathToFileURL(modulePath), databasePath: file },
-        { environment: { AUROTRONE_STATE_DIR: root } },
+        { environment: { MAX_STATE_DIR: root } },
       ),
     ]).then((results) => {
       settled = true;
@@ -283,10 +283,10 @@ describe("SQLite worker store", () => {
   it.for(["absolute memory", "memory URI", "incognito", "empty"] as const)(
     "rejects a %s locator before creating a file or dispatching a worker request",
     async (kind, { signal }) => {
-      const directory = tempDirs.make("aurotrone-sqlite-worker-locator-");
-      const incognito = resolveIncognitoAurotroneAgentSqlitePath({
+      const directory = tempDirs.make("max-sqlite-worker-locator-");
+      const incognito = resolveIncognitoMaxAgentSqlitePath({
         agentId: "fixture",
-        env: { AUROTRONE_STATE_DIR: directory },
+        env: { MAX_STATE_DIR: directory },
       });
       await mkdir(path.dirname(incognito), { recursive: true });
       const locators = {

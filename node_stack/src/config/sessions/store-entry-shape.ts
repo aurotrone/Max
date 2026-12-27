@@ -1,6 +1,6 @@
-import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asNonNegativeFiniteNumber } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   normalizeSessionColorValue,
   normalizeSessionIconValue,
@@ -47,7 +47,7 @@ export function projectCanonicalSessionEntryShape(
   assertSupportedSessionStoreEntry(value);
   if (hasLegacySessionEntryState(value)) {
     throw new SessionStoreMigrationRequiredError(
-      "Legacy session entry state requires migration; stop the Gateway and run aurotrone doctor --fix.",
+      "Legacy session entry state requires migration; stop the Gateway and run max doctor --fix.",
     );
   }
   const {

@@ -1,21 +1,21 @@
-import type { MediaPlaceholderTextFact } from "aurotrone/plugin-sdk/channel-inbound";
+import type { MediaPlaceholderTextFact } from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
 import {
   kindFromMime,
   type OutboundMediaAccess,
   resolveOutboundAttachmentFromUrl,
-} from "aurotrone/plugin-sdk/media-runtime";
-import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/media-runtime";
+import { requireRuntimeConfig } from "max/plugin-sdk/plugin-config-runtime";
 import {
   asPositiveSafeInteger,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccount } from "./accounts.js";
 import { signalRpcRequest, type SignalTransportKind } from "./client-adapter.js";
 import { markdownToSignalText, type SignalTextStyleRange } from "./format.js";
@@ -25,7 +25,7 @@ import { registerSignalReplyContext } from "./reply-authors.js";
 import { resolveSignalRpcContext } from "./rpc-context.js";
 
 export type SignalSendOpts = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   baseUrl?: string;
   transportKind?: SignalTransportKind;
   account?: string;
@@ -267,7 +267,7 @@ export async function sendMessageSignal(
       body: message,
       media: outboundMedia ? [outboundMedia] : undefined,
       sourceTimestamp: timestamp,
-      sentByAurotrone:
+      sentByMax:
         target.type === "group" && asPositiveSafeInteger(timestamp) !== undefined
           ? true
           : undefined,

@@ -4,12 +4,12 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import {
   type ClientOptions,
   WebSocket,
   WebSocketServer,
-} from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/websocket-runtime";
 import { describe, expect, it, vi, type TestContext } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";
@@ -32,7 +32,7 @@ const transport = vi.hoisted(() => ({
 vi.unmock("node:child_process");
 vi.mock("node:http", async (original) => {
   const actual = await original<typeof import("node:http")>();
-  if (process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1") {
+  if (process.env.MAX_LIVE_CODEX_INFERENCE === "1") {
     return actual;
   }
   return {
@@ -68,13 +68,13 @@ vi.mock("node:http", async (original) => {
     },
   };
 });
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) =>
-  process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1"
+vi.mock("max/plugin-sdk/fetch-runtime", async (original) =>
+  process.env.MAX_LIVE_CODEX_INFERENCE === "1"
     ? original()
     : { createNodeProxyAgent: () => undefined },
 );
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) =>
-  process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1"
+vi.mock("max/plugin-sdk/ssrf-runtime", async (original) =>
+  process.env.MAX_LIVE_CODEX_INFERENCE === "1"
     ? original()
     : {
         isBlockedHostnameOrIp: () => false,
@@ -82,9 +82,9 @@ vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) =>
         fetchWithSsrFGuard: transport.fetch,
       },
 );
-vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (original) => {
-  const actual = await original<typeof import("aurotrone/plugin-sdk/websocket-runtime")>();
-  if (process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1") {
+vi.mock("max/plugin-sdk/websocket-runtime", async (original) => {
+  const actual = await original<typeof import("max/plugin-sdk/websocket-runtime")>();
+  if (process.env.MAX_LIVE_CODEX_INFERENCE === "1") {
     return actual;
   }
   return {
@@ -110,7 +110,7 @@ async function prepareNative(context: TestContext, prefix: string) {
   const tempDirs = useAutoCleanupTempDirTracker(context.onTestFinished);
   const root = await fs.realpath(tempDirs.make(prefix));
   const native = await createCodexNativeTestState(root);
-  vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
+  vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
   vi.stubEnv("HOME", native.env.HOME);
   vi.stubEnv("CODEX_HOME", native.codexHome);
   context.onTestFinished(() => {
@@ -236,7 +236,7 @@ function observeTurns(client: CodexAppServerClient, changed = new EventEmitter()
 const nativeInput = (text: string): CodexUserInput[] => [{ type: "text", text, text_elements: [] }];
 
 describe.skipIf(process.platform === "win32")("native inference admission", () => {
-  it.skipIf(process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1")(
+  it.skipIf(process.env.MAX_LIVE_CODEX_INFERENCE === "1")(
     "loads a remote model catalog through the relay with native client version and auth",
     async (context) => {
       const native = await prepareNative(context, "codex-catalog-relay-");
@@ -313,7 +313,7 @@ describe.skipIf(process.platform === "win32")("native inference admission", () =
       ).toContain("relay-catalog-only");
     },
   );
-  it.skipIf(process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1")(
+  it.skipIf(process.env.MAX_LIVE_CODEX_INFERENCE === "1")(
     "starts native roots and delegated work beyond 16 active responses",
     { timeout: 90_000 },
     async (context) => {
@@ -544,7 +544,7 @@ describe.skipIf(process.platform === "win32")("native inference admission", () =
       expect(transport.httpSockets.size).toBe(2);
     },
   );
-  it.skipIf(process.env.AUROTRONE_LIVE_CODEX_INFERENCE === "1")(
+  it.skipIf(process.env.MAX_LIVE_CODEX_INFERENCE === "1")(
     "keeps oversized native history terminal while a bounded replacement can answer",
     { timeout: 60_000 },
     async (context) => {
@@ -643,7 +643,7 @@ describe.skipIf(process.platform === "win32")("native inference admission", () =
       expect(retained.thread.id).toBe(old.thread.id);
     },
   );
-  it.skipIf(process.env.AUROTRONE_LIVE_CODEX_INFERENCE !== "1")(
+  it.skipIf(process.env.MAX_LIVE_CODEX_INFERENCE !== "1")(
     "streams through the real relay with isolated native API-key auth",
     { timeout: 90_000 },
     async (context) => {
@@ -659,7 +659,7 @@ describe.skipIf(process.platform === "win32")("native inference admission", () =
       context.onTestFinished(() => proxy.close());
       await fs.writeFile(
         path.join(native.codexHome, "config.toml"),
-        nativeConfig(process.env.AUROTRONE_LIVE_CODEX_MODEL || "gpt-5.5", "openai").join("\n"),
+        nativeConfig(process.env.MAX_LIVE_CODEX_MODEL || "gpt-5.5", "openai").join("\n"),
       );
       const client = await startNative(context, native);
       await client.request("account/login/start", { type: "apiKey", apiKey });

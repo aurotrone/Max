@@ -1,4 +1,4 @@
-import type { SessionTreeEntry } from "@aurotrone/agent-core";
+import type { SessionTreeEntry } from "@max/agent-core";
 import {
   isPendingBackgroundResultMessage,
   projectPlacedBackgroundResultMessage,
@@ -120,7 +120,7 @@ export function projectSessionModelContext(
       if (entry.type === "reset") {
         break;
       }
-      if (entry.type !== "custom" || entry.customType !== "aurotrone.cache-ttl") {
+      if (entry.type !== "custom" || entry.customType !== "max.cache-ttl") {
         continue;
       }
       const checkpoint = readModelEntries([{ entry, omitCheckpoint: false }]).get(entry);

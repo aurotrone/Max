@@ -1,4 +1,4 @@
-import { resolveNodeRuntimeExecutableAsync } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveNodeRuntimeExecutableAsync } from "max/plugin-sdk/process-runtime";
 
 export async function resolveQaNodeExecPath(): Promise<string> {
   const resolved = await resolveNodeRuntimeExecutableAsync();

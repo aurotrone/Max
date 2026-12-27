@@ -27,7 +27,7 @@ docker_build_resolve_platform() {
 }
 
 docker_build_on_missing_enabled() {
-  case "${AUROTRONE_DOCKER_BUILD_ON_MISSING:-}" in
+  case "${MAX_DOCKER_BUILD_ON_MISSING:-}" in
     1 | true | TRUE | yes | YES)
       return 0
       ;;
@@ -36,18 +36,18 @@ docker_build_on_missing_enabled() {
       ;;
   esac
 
-  [ "${AUROTRONE_TESTBOX:-0}" = "1" ]
+  [ "${MAX_TESTBOX:-0}" = "1" ]
 }
 
 docker_build_command() {
   local build_cmd=(docker build)
-  if [ "${AUROTRONE_DOCKER_BUILD_USE_BUILDX:-0}" = "1" ] || docker_build_args_need_buildx "$@"; then
+  if [ "${MAX_DOCKER_BUILD_USE_BUILDX:-0}" = "1" ] || docker_build_args_need_buildx "$@"; then
     build_cmd=(docker buildx build --load)
-    if [ -n "${AUROTRONE_DOCKER_BUILD_CACHE_FROM:-}" ]; then
-      build_cmd+=(--cache-from "${AUROTRONE_DOCKER_BUILD_CACHE_FROM}")
+    if [ -n "${MAX_DOCKER_BUILD_CACHE_FROM:-}" ]; then
+      build_cmd+=(--cache-from "${MAX_DOCKER_BUILD_CACHE_FROM}")
     fi
-    if [ -n "${AUROTRONE_DOCKER_BUILD_CACHE_TO:-}" ]; then
-      build_cmd+=(--cache-to "${AUROTRONE_DOCKER_BUILD_CACHE_TO}")
+    if [ -n "${MAX_DOCKER_BUILD_CACHE_TO:-}" ]; then
+      build_cmd+=(--cache-to "${MAX_DOCKER_BUILD_CACHE_TO}")
     fi
   fi
 
@@ -80,23 +80,23 @@ docker_build_resource_exhausted_failure() {
 docker_build_print_resource_exhausted_hint() {
   cat >&2 <<'EOF'
 Docker build failed because the builder ran out of memory.
-Try increasing the Docker/BuildKit memory limit, closing other memory-heavy processes, or rebuilding with a smaller Aurotrone build heap, for example:
-  AUROTRONE_DOCKER_BUILD_NODE_OPTIONS=--max-old-space-size=4096 AUROTRONE_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=4096 ./scripts/docker/setup.sh
+Try increasing the Docker/BuildKit memory limit, closing other memory-heavy processes, or rebuilding with a smaller Max build heap, for example:
+  MAX_DOCKER_BUILD_NODE_OPTIONS=--max-old-space-size=4096 MAX_DOCKER_BUILD_TSDOWN_MAX_OLD_SPACE_MB=4096 ./scripts/docker/setup.sh
 EOF
 }
 
 docker_build_retry_count() {
-  local configured="${AUROTRONE_DOCKER_BUILD_RETRIES:-2}"
+  local configured="${MAX_DOCKER_BUILD_RETRIES:-2}"
   if [[ "$configured" =~ ^[0-9]+$ ]]; then
     echo "$((10#$configured))"
     return 0
   fi
-  echo "invalid AUROTRONE_DOCKER_BUILD_RETRIES: $configured" >&2
+  echo "invalid MAX_DOCKER_BUILD_RETRIES: $configured" >&2
   return 2
 }
 
 docker_build_timeout_required() {
-  case "${AUROTRONE_DOCKER_BUILD_REQUIRE_TIMEOUT:-0}" in
+  case "${MAX_DOCKER_BUILD_REQUIRE_TIMEOUT:-0}" in
     1 | true | TRUE | yes | YES)
       return 0
       ;;
@@ -114,12 +114,12 @@ docker_build_signal_exit_status() {
 }
 
 docker_build_heartbeat_seconds() {
-  local configured="${AUROTRONE_DOCKER_BUILD_HEARTBEAT_SECONDS:-30}"
+  local configured="${MAX_DOCKER_BUILD_HEARTBEAT_SECONDS:-30}"
   if [[ "$configured" =~ ^[0-9]+$ ]] && [ "$configured" -ge 1 ]; then
     echo "$((10#$configured))"
     return 0
   fi
-  echo "invalid AUROTRONE_DOCKER_BUILD_HEARTBEAT_SECONDS: $configured" >&2
+  echo "invalid MAX_DOCKER_BUILD_HEARTBEAT_SECONDS: $configured" >&2
   return 2
 }
 
@@ -248,7 +248,7 @@ docker_build_with_retries() {
     command+=("$part")
   done < <(docker_build_command "$@")
 
-  local timeout_value="${AUROTRONE_DOCKER_BUILD_TIMEOUT:-3600s}"
+  local timeout_value="${MAX_DOCKER_BUILD_TIMEOUT:-3600s}"
   while true; do
     log_file="$(docker_e2e_run_log "$label")"
     if docker_build_run_logged "$label" "$timeout_value" "$log_file" "${command[@]}"; then
@@ -290,6 +290,6 @@ docker_build_run() {
   local label="$1"
   shift
 
-  AUROTRONE_DOCKER_BUILD_REQUIRE_TIMEOUT="${AUROTRONE_DOCKER_BUILD_REQUIRE_TIMEOUT:-1}" \
+  MAX_DOCKER_BUILD_REQUIRE_TIMEOUT="${MAX_DOCKER_BUILD_REQUIRE_TIMEOUT:-1}" \
     docker_build_with_retries "$label" "$@"
 }

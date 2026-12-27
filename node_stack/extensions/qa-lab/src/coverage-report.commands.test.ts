@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { describe, expect, it, vi } from "vitest";
 import { registerQaLabCli } from "./cli.js";
@@ -10,14 +10,14 @@ import { readQaScenarioById, type QaSeedScenarioWithSource } from "./scenario-ca
 import { selectQaFlowSuiteScenarios } from "./suite-planning.js";
 import { makeQaSuiteTestScenario } from "./suite-test-helpers.js";
 
-const suiteArgv = ["pnpm", "aurotrone", "qa", "suite"];
+const suiteArgv = ["pnpm", "max", "qa", "suite"];
 type SuiteSelection = Parameters<typeof selectQaFlowSuiteScenarios>[0];
 type SuiteFilters = Partial<Pick<SuiteSelection, "providerMode" | "channel" | "channelDriver">> & {
   model?: string;
 };
 
-vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("max/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 
@@ -33,7 +33,7 @@ function captureReportedArgv(command: string): string[] {
 function reportedCommands(scenarios: QaSeedScenarioWithSource[]) {
   const matches = scenarios.flatMap((scenario) => findQaScenarioMatches([scenario], scenario.id));
   const report = renderQaScenarioMatchesMarkdownReport({ query: "selected scenarios", matches });
-  const commands = report.match(/(?<=`)pnpm aurotrone qa suite[^`]+(?=`)/gu) ?? [];
+  const commands = report.match(/(?<=`)pnpm max qa suite[^`]+(?=`)/gu) ?? [];
   expect(commands.length).toBeGreaterThan(0);
   return commands;
 }

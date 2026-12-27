@@ -1,13 +1,13 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { z } from "zod";
 import { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
 import { throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { VERSION } from "../version.js";
-import { AurotroneChannelBridge } from "./channel-bridge.js";
+import { MaxChannelBridge } from "./channel-bridge.js";
 import {
   ClaudePermissionRequestSchema,
   type ClaudeChannelMode,
@@ -17,7 +17,7 @@ import {
   toText,
 } from "./channel-shared.js";
 
-type AurotroneMcpServeOptions = {
+type MaxMcpServeOptions = {
   gatewayUrl?: string;
   gatewayToken?: string;
   gatewayPassword?: string;
@@ -37,16 +37,16 @@ function getChannelMcpCapabilities(claudeChannelMode: ClaudeChannelMode) {
   };
 }
 
-export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = {}): Promise<void> {
+export async function serveMaxChannelMcp(opts: MaxMcpServeOptions = {}): Promise<void> {
   const { captureRuntimeConfigAsyncReader } = await import("../config/config.js");
   const cfg = await captureRuntimeConfigAsyncReader()();
   const claudeChannelMode = opts.claudeChannelMode ?? "auto";
   const capabilities = getChannelMcpCapabilities(claudeChannelMode);
   const server = new McpServer(
-    { name: "aurotrone", version: VERSION },
+    { name: "max", version: VERSION },
     capabilities ? { capabilities } : undefined,
   );
-  const bridge = new AurotroneChannelBridge(cfg, {
+  const bridge = new MaxChannelBridge(cfg, {
     gatewayUrl: opts.gatewayUrl,
     gatewayToken: opts.gatewayToken,
     gatewayPassword: opts.gatewayPassword,
@@ -71,7 +71,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "conversations_list",
     {
-      description: "List Aurotrone channel-backed conversations available through session routes.",
+      description: "List Max channel-backed conversations available through session routes.",
       inputSchema: z.object({
         limit: z.number().int().min(1).max(500).optional(),
         search: z.string().optional(),
@@ -89,7 +89,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "conversation_get",
     {
-      description: "Get one Aurotrone conversation by session key.",
+      description: "Get one Max conversation by session key.",
       inputSchema: z.object({ session_key: z.string().min(1) }),
     },
     async ({ session_key }) => {
@@ -110,7 +110,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "messages_read",
     {
-      description: "Read recent messages for one Aurotrone conversation.",
+      description: "Read recent messages for one Max conversation.",
       inputSchema: z.object({
         session_key: z.string().min(1),
         limit: z.number().int().min(1).max(200).optional(),
@@ -125,7 +125,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "attachments_fetch",
     {
-      description: "List non-text attachments for a message in one Aurotrone conversation.",
+      description: "List non-text attachments for a message in one Max conversation.",
       inputSchema: z.object({
         session_key: z.string().min(1),
         message_id: z.string().min(1),
@@ -150,7 +150,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "events_poll",
     {
-      description: "Poll queued Aurotrone conversation events since a cursor.",
+      description: "Poll queued Max conversation events since a cursor.",
       inputSchema: z.object({
         after_cursor: z.number().int().min(0).optional(),
         session_key: z.string().optional(),
@@ -176,7 +176,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "events_wait",
     {
-      description: "Wait for the next queued Aurotrone conversation event.",
+      description: "Wait for the next queued Max conversation event.",
       inputSchema: z.object({
         after_cursor: z.number().int().min(0).optional(),
         session_key: z.string().optional(),
@@ -208,7 +208,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "messages_send",
     {
-      description: "Send a message back through the same Aurotrone conversation route.",
+      description: "Send a message back through the same Max conversation route.",
       inputSchema: z.object({
         session_key: z.string().min(1),
         text: z.string().min(1),
@@ -227,7 +227,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
     "permissions_list_open",
     {
       description:
-        "List open Aurotrone exec or plugin approval requests visible through the Gateway.",
+        "List open Max exec or plugin approval requests visible through the Gateway.",
       inputSchema: z.object({}),
     },
     async () => {
@@ -242,7 +242,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
   server.registerTool(
     "permissions_respond",
     {
-      description: "Allow or deny one pending Aurotrone exec or plugin approval request.",
+      description: "Allow or deny one pending Max exec or plugin approval request.",
       inputSchema: z.object({
         kind: z.enum(["exec", "plugin"]),
         id: z.string().min(1),
@@ -297,7 +297,7 @@ export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = 
     }
     closePromise = Promise.resolve().then(async () => {
       const results = await Promise.allSettled([bridge.close(), server.close()]);
-      throwIfSettledRejected(results, "Aurotrone channel MCP shutdown failed");
+      throwIfSettledRejected(results, "Max channel MCP shutdown failed");
     });
     process.stdin.off("end", shutdown);
     process.stdin.off("close", shutdown);

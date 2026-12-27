@@ -7,16 +7,16 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   resolveDatabaseFamilyEngines,
   withDatabaseEngineSelection,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { resolveRuntimeWorkerUrl } from "max/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { workboardSqliteBackendEntrypoint } from "./sqlite-backend-entrypoint.test-support.js";
 import { createWorkboardSqliteStores } from "./sqlite-store.js";
 import { WorkboardStore } from "./store.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schemaPrefix = `workboard_recovery_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const observer = new Client({ connectionString: connection });
@@ -73,7 +73,7 @@ describe.skipIf(!connection)("Workboard PostgreSQL worker recovery", () => {
     let schema: string;
     {
       using anchor = new DatabaseSync(databasePath, { readOnly: true });
-      const identity = anchor.prepare("SELECT engine, schema FROM aurotrone_engine_anchor").get();
+      const identity = anchor.prepare("SELECT engine, schema FROM max_engine_anchor").get();
       assert.equal(identity?.engine, "postgres");
       assert(typeof identity?.schema === "string");
       schema = identity.schema;

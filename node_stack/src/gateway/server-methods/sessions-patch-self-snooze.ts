@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import type { PreparedPatchTarget } from "./sessions-patch-types.js";
 
 const deferred = resolveGlobalSingleton<WeakMap<object, ChatRef>>(
-  Symbol.for("aurotrone.deferredSelfSnoozePatches"),
+  Symbol.for("max.deferredSelfSnoozePatches"),
   () => new WeakMap(),
 );
 

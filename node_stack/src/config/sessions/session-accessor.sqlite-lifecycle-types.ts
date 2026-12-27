@@ -1,10 +1,10 @@
 import type { SqliteWalReclamationResult } from "../../infra/sqlite-wal.js";
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import type {
-  AurotroneAgentDatabase,
-  AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-identity.types.js";
+  MaxAgentDatabase,
+  MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/max-agent-execution-identity.types.js";
 import type { ConversationRouteContext } from "./conversation-route-context.js";
 import type {
   SessionLifecycleArchivedTranscript,
@@ -157,7 +157,7 @@ export type SessionEntryLifecycleMutationParams = {
   skipMaintenance?: boolean;
   captureArtifactCleanupError?: boolean;
   allowCanonicalRepair?: boolean;
-  afterUpsertsInTransaction?: (database: AurotroneAgentDatabase) => void;
+  afterUpsertsInTransaction?: (database: MaxAgentDatabase) => void;
   creation?: SessionLifecycleCreation;
   commitGuard?: () => void;
   beforeCommitInTransaction?: () => void;
@@ -166,7 +166,7 @@ export type SessionEntryLifecycleMutationParams = {
   afterCommitted?: (context: SessionEntryCommitContext) => Promise<void>;
 };
 
-export type ReclamationDatabaseOptions = AurotroneAgentDatabaseOptions & {
+export type ReclamationDatabaseOptions = MaxAgentDatabaseOptions & {
   env: NodeJS.ProcessEnv;
   path: string;
 };
@@ -174,7 +174,7 @@ export type ReclamationDatabaseOptions = AurotroneAgentDatabaseOptions & {
 export type SqliteSessionReclamationCallbacks = {
   preparedReferenceOwners?: (sessionKey: string) => Map<string, string> | undefined;
   beforeMutation?: () => void;
-  onCommit?: (database: AurotroneAgentDatabase, result?: SqliteSessionReclamationResult) => void;
+  onCommit?: (database: MaxAgentDatabase, result?: SqliteSessionReclamationResult) => void;
   afterCommit?: () => void;
 };
 

@@ -1,7 +1,7 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asDateTimestampMs } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type {
   PreparedAgentCredentialMode,
@@ -27,10 +27,10 @@ export type AgentCredentialMap = Record<string, AgentCredential>;
 type ResolveAgentCredentialMapOptions = {
   includeSecretRefPlaceholders?: boolean;
   selectedProfileIds?: Map<string, string>;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
 };
 
-const AGENT_SECRET_REF_CONFIGURED_MARKER = "aurotrone-secret-ref-configured";
+const AGENT_SECRET_REF_CONFIGURED_MARKER = "max-secret-ref-configured";
 
 export function resolveUsableAgentCredentialModes(
   credentials: Readonly<AuthStorageData>,

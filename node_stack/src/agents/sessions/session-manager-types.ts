@@ -2,7 +2,7 @@ import type {
   SessionContext as CoreSessionContext,
   SessionTreeEntry,
 } from "../../../packages/agent-core/src/harness/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 export interface SessionHeader {
   type: "session";
@@ -44,7 +44,7 @@ export interface CompactionEntry<T = unknown> extends Omit<
   CoreSessionEntry<"compaction">,
   "details"
 > {
-  __aurotrone?: { runId?: string; itemId?: string };
+  __max?: { runId?: string; itemId?: string };
   tokensAfter?: number;
   details?: T;
 }
@@ -92,7 +92,7 @@ export type FileEntry = SessionHeader | SessionEntry;
 export type AppendPersistenceOptions = {
   appendIntent?: "active-branch";
   beforeFreshMessageCommit?: () => void;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   idempotencyLookup?: "scan" | "scan-assistant" | "caller-checked";
   invalidateSerializedPrefixCache?: boolean;
 };

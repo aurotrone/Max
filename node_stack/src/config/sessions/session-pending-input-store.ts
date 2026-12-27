@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
 import {
@@ -90,7 +90,7 @@ export async function preparePendingInputStore(
   assertCurrent();
   const options = {
     ...toDatabaseOptions(resolved),
-    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
+    path: resolveMaxAgentSqlitePath(toDatabaseOptions(resolved)),
   };
   if (
     inputActor &&
@@ -122,7 +122,7 @@ export async function preparePendingInputStore(
     await drain();
     throwSqliteLifecycleErrors([...failures], "Pending input settlement failed");
   };
-  const unregister = registerAurotroneAgentDatabaseAsyncResource({
+  const unregister = registerMaxAgentDatabaseAsyncResource({
     agentId: options.agentId ?? resolved.agentId,
     path: options.path,
     revoke() {
@@ -165,7 +165,7 @@ export async function preparePendingInputStore(
           guard(stage, facts as PendingInputCustodyGrant | undefined);
         },
         writeTransaction: (operationLabel, _owner, run) =>
-          runAurotroneAgentWriteTransaction(run, options, { operationLabel }),
+          runMaxAgentWriteTransaction(run, options, { operationLabel }),
       },
       () => {},
     );
@@ -184,7 +184,7 @@ export async function preparePendingInputStore(
     async withAdmission<T>(operation: () => Promise<T>, reentrant: boolean): Promise<T> {
       let entered = false;
       const run = () =>
-        runAurotroneAgentWriteAdmission(
+        runMaxAgentWriteAdmission(
           options,
           () => {
             entered = true;

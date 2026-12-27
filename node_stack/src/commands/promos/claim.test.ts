@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig, TransformConfigFileParams } from "../../config/config.js";
+import type { MaxConfig, TransformConfigFileParams } from "../../config/config.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { RuntimeEnv } from "../../runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
@@ -81,7 +81,7 @@ async function rejectClaim(error: RegExp, opts: Parameters<typeof runClaim>[0] =
 
 const now = Date.now();
 const modelRef = "openrouter/example/model-alpha";
-const providerPackage = "@aurotrone/openrouter-provider";
+const providerPackage = "@max/openrouter-provider";
 const promotion = {
   slug: "spring-models",
   title: "Free Example models",
@@ -97,7 +97,7 @@ const promotion = {
 };
 const offer = (overrides: Record<string, unknown>) =>
   mocks.fetch.mockResolvedValue({ ...promotion, ...overrides });
-const snapshot = (config: AurotroneConfig = {}) => ({
+const snapshot = (config: MaxConfig = {}) => ({
   valid: true,
   hash: "hash-1",
   sourceConfig: config,
@@ -193,7 +193,7 @@ it.each([
 });
 
 it.each([
-  ["unknown auth choice", () => mocks.choice.mockReturnValue(undefined), /Update Aurotrone/],
+  ["unknown auth choice", () => mocks.choice.mockReturnValue(undefined), /Update Max/],
   [
     "wrong provider",
     () => mocks.choice.mockReturnValue({ ...authChoice, providerId: "other" }),
@@ -226,13 +226,13 @@ it("rechecks the window after authentication before updating model config", asyn
 });
 
 it("preserves env references across auth before a withdrawn offer", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       label: "promo-auth-env",
-      env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_TEST_PROMO_PREFIX: "before-auth" },
+      env: { MAX_DISABLE_BUNDLED_PLUGINS: "1", MAX_TEST_PROMO_PREFIX: "before-auth" },
     },
     async (state) => {
-      await state.writeConfig({ messages: { responsePrefix: "${AUROTRONE_TEST_PROMO_PREFIX}" } });
+      await state.writeConfig({ messages: { responsePrefix: "${MAX_TEST_PROMO_PREFIX}" } });
       const raw = await fs.readFile(state.configPath, "utf8");
       const actual =
         await vi.importActual<typeof import("../../config/config.js")>("../../config/config.js");
@@ -242,17 +242,17 @@ it("preserves env references across auth before a withdrawn offer", async () => 
       mocks.fetch
         .mockResolvedValueOnce(promotion)
         .mockResolvedValueOnce({ ...promotion, active: false });
-      mocks.applyAuth.mockImplementation(async ({ config }: { config: AurotroneConfig }) => {
+      mocks.applyAuth.mockImplementation(async ({ config }: { config: MaxConfig }) => {
         expect(config.messages?.responsePrefix).toBe("before-auth");
         await Promise.resolve();
-        process.env.AUROTRONE_TEST_PROMO_PREFIX = "after-auth";
+        process.env.MAX_TEST_PROMO_PREFIX = "after-auth";
         expect(await fs.readFile(state.configPath, "utf8")).toBe(raw);
         return { config: { ...config, logging: { level: "debug" } } };
       });
       await expect(runClaim({ apiKey: "synthetic-promo-input" })).rejects.toThrow(/not live yet/);
       expect(mocks.write).toHaveBeenCalledOnce();
       expect(JSON.parse(await fs.readFile(state.configPath, "utf8"))).toMatchObject({
-        messages: { responsePrefix: "${AUROTRONE_TEST_PROMO_PREFIX}" },
+        messages: { responsePrefix: "${MAX_TEST_PROMO_PREFIX}" },
         logging: { level: "debug" },
       });
       const fresh = await actual.readConfigFileSnapshot();

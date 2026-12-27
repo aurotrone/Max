@@ -9,7 +9,7 @@ import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { ExitError } from "../runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   buildRateLimitedHealthDiagnostic,
   GATEWAY_HEALTH_CREDENTIALS_REQUIRED_MESSAGE,
@@ -163,7 +163,7 @@ describe("healthCommand", () => {
     expect(output).toContain("Gateway check duration: 5ms");
     expect(output).toContain(`Session store (main): ${parsed.sessions.path}`);
     expect(output).toContain(
-      "Plugin calendar: failed - service scheduler: address already in use; run aurotrone doctor",
+      "Plugin calendar: failed - service scheduler: address already in use; run max doctor",
     );
     expect(output).not.toContain("inactive plugin load failed");
     expect(snapshot).toEqual(original);
@@ -263,7 +263,7 @@ describe("healthCommand", () => {
   });
 
   it("shows each explicit fleet owner's sessions with missing agent summaries", async () => {
-    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+    await withMaxTestState({ layout: "state-only" }, async (state) => {
       const storePath = state.statePath("shared.sqlite");
       const updatedAt = Date.now();
       const entries = [
@@ -492,7 +492,7 @@ describe("healthCommand", () => {
 
   it("reports a connected scope denial without calling it startup or timeout", async () => {
     const warning =
-      "Gateway connected, but this CLI lacks operator.read. Reconnect with credentials granted operator.read, then run aurotrone gateway status --deep.";
+      "Gateway connected, but this CLI lacks operator.read. Reconnect with credentials granted operator.read, then run max gateway status --deep.";
     vi.mocked(waitForGatewayDiagnosticReadiness).mockResolvedValueOnce({
       healthy: false,
       waitOutcome: "connected-no-operator-scope",
@@ -611,13 +611,13 @@ describe("formatHealthCheckFailure", () => {
     const err = new Error(`gateway closed (1006 abnormal closure (no close frame)): no close reason
 Gateway target: ws://127.0.0.1:19001
 Source: local loopback
-Config: /Users/aurotrone/.aurotrone-dev/aurotrone.json
+Config: /Users/max/.max-dev/max.json
 Bind: loopback`);
     expect(stripAnsi(formatHealthCheckFailure(err, { rich: true })))
       .toBe(`Health check failed: gateway closed (1006 abnormal closure (no close frame)): no close reason
   Gateway target: ws://127.0.0.1:19001
   Source: local loopback
-  Config: /Users/aurotrone/.aurotrone-dev/aurotrone.json
+  Config: /Users/max/.max-dev/max.json
   Bind: loopback`);
   });
 });

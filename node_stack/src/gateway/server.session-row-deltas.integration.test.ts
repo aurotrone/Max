@@ -1,6 +1,6 @@
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { JSDOM } from "jsdom";
 import pLimit from "p-limit";
 import { expect, onTestFinished, test, vi } from "vitest";

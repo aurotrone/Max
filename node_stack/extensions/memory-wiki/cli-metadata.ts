@@ -1,9 +1,9 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "memory-wiki",
   name: "Memory Wiki",
-  description: "Persistent wiki compiler and Obsidian-friendly knowledge vault for Aurotrone.",
+  description: "Persistent wiki compiler and Obsidian-friendly knowledge vault for Max.",
   register(api) {
     api.registerCli(
       async ({ program, config: appConfig }) => {

@@ -1,8 +1,8 @@
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   type WebSearchProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-web-search-contract";
+} from "max/plugin-sdk/provider-web-search-contract";
 
 const PARALLEL_CREDENTIAL_PATH = "plugins.entries.parallel.config.webSearch.apiKey";
 const PARALLEL_MAX_SEARCH_COUNT = 40;
@@ -66,7 +66,7 @@ export function createParallelWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["PARALLEL_API_KEY"],
     placeholder: "par-...",
     signupUrl: "https://platform.parallel.ai",
-    docsUrl: "https://docs.aurotrone.ai/tools/parallel-search",
+    docsUrl: "https://docs.max.ai/tools/parallel-search",
     autoDetectOrder: 75,
     credentialPath: PARALLEL_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

@@ -2,24 +2,24 @@ import {
   embeddedAgentLog,
   getPluginToolMeta,
   wrapToolWithBeforeToolCallHook,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
 import {
   copyAgentToolMetadata,
   createOwnerBackedContractTool,
   gateAgentToolExecution,
   markAgentToolExecutionUnavailable,
   resolveTurnToolSurface,
-} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/agent-runtime-test-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+} from "max/plugin-sdk/runtime-config-snapshot";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleDynamicToolCallWithTimeout } from "./dynamic-tool-execution.js";
@@ -45,7 +45,7 @@ function taskTool(name = "task") {
 function policy(
   allow: string[],
   actions: Record<string, string[]> = { task: ["read"] },
-): AurotroneConfig {
+): MaxConfig {
   return { tools: { gatewayPolicy: { allow, actions } } };
 }
 type BridgeOptions = Omit<Parameters<typeof createCodexDynamicToolBridge>[0], "signal">;
@@ -66,7 +66,7 @@ function call(
     threadId: "thread-1",
     turnId: "turn-1",
     callId: `call-${tool}`,
-    namespace: "aurotrone",
+    namespace: "max",
   });
 }
 
@@ -150,7 +150,7 @@ describe("Codex Gateway tool policy", () => {
         threadId: "thread-1",
         turnId: "turn-1",
         callId: "call-refused",
-        namespace: "aurotrone",
+        namespace: "max",
       },
       signal: new AbortController().signal,
       timeoutMs: null,

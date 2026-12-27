@@ -19,15 +19,15 @@ const declarationNames = new Set(
     path.basename(source).replace(/\.[cm]?[jt]s$/u, ""),
   ),
 );
-const ownerKey = Symbol.for("aurotrone.vitest.compiled-subprocess-owner");
-const declarationPrefix = "\0aurotrone:compiled-subprocess:";
+const ownerKey = Symbol.for("max.vitest.compiled-subprocess-owner");
+const declarationPrefix = "\0max:compiled-subprocess:";
 type WorkerOwner = { acquire: () => Promise<string>; transformed: () => void };
 type WorkerVitest = Vitest & { [ownerKey]?: WorkerOwner };
 
 export function compiledSubprocessesPlugin(): Plugin {
   let owner: WorkerOwner | undefined;
   return {
-    name: "aurotrone:compiled-subprocesses",
+    name: "max:compiled-subprocesses",
     enforce: "pre",
     configureVitest({ vitest, defineCacheKeyGenerator }) {
       const supplied = getVitestWorkerDescriptor();
@@ -41,8 +41,8 @@ export function compiledSubprocessesPlugin(): Plugin {
       defineCacheKeyGenerator(
         () =>
           (nativeSchtasksIntegrationEnabled
-            ? "aurotrone:compiled-subprocesses:native-schtasks"
-            : "aurotrone:compiled-subprocesses") + `:${supplied.preset ?? "full"}`,
+            ? "max:compiled-subprocesses:native-schtasks"
+            : "max:compiled-subprocesses") + `:${supplied.preset ?? "full"}`,
       );
       const instance = vitest as WorkerVitest;
       if (!instance[ownerKey]) {
@@ -113,7 +113,7 @@ export function compiledSubprocessesPlugin(): Plugin {
         importer.endsWith("/scripts/lib/runtime-process-core-build-entries.mts") ||
         importer.endsWith("/scripts/lib/vitest-worker-build-entries.mts")
       ) {
-        return `${resolved.id}?aurotrone-build-source`;
+        return `${resolved.id}?max-build-source`;
       }
       return declarationPrefix + resolved.id;
     },

@@ -1,10 +1,10 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { runCliProcessChild } from "../../src/cli/cli-process-child.test-helpers.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 
 it("recovers an unknown directory channel using the ID from the advised inventory", async () => {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "directory-unknown-channel",
     config: {
       plugins: { allow: ["googlechat"], entries: { googlechat: { enabled: true } } },
@@ -14,7 +14,7 @@ it("recovers an unknown directory channel using the ID from the advised inventor
   try {
     const cli = (args: string[]) =>
       runCliProcessChild({
-        nodeArgs: [path.resolve("aurotrone.mjs"), ...args],
+        nodeArgs: [path.resolve("max.mjs"), ...args],
         cwd: instance.homeDir,
         env: { ...instance.state.envVars, PATH: path.dirname(process.execPath), NO_COLOR: "1" },
       });
@@ -30,7 +30,7 @@ it("recovers an unknown directory channel using the ID from the advised inventor
     const message: string = failure.error.message;
     expect(rejected.stderr.trim()).toBe(message);
 
-    const advice = /`aurotrone (channels list --all(?: --json)?)`/.exec(message)?.[1];
+    const advice = /`max (channels list --all(?: --json)?)`/.exec(message)?.[1];
     if (!advice) {
       throw new Error(`Missing channel inventory command in: ${message}`);
     }

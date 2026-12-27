@@ -3,8 +3,8 @@ import http from "node:http";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { promisify } from "node:util";
-import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AuthProfileStore } from "max/plugin-sdk/agent-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { expect, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { createCodexNativeTestState } from "../app-server/native-app-server.test-support.js";
@@ -17,7 +17,7 @@ export const HOST_KEY = "synthetic-host-account";
 export const HOST_PROFILE = "openai:host-fixture";
 export const OTHER_PROFILE = "openai:other-fixture";
 export const SUMMARY = "The action completed once.";
-export const LIVE = process.env.AUROTRONE_LIVE_CODEX_SETTLED_FINALIZATION === "1";
+export const LIVE = process.env.MAX_LIVE_CODEX_SETTLED_FINALIZATION === "1";
 const liveProvider = LIVE
   ? {
       apiKey: process.env.OPENAI_API_KEY?.trim(),

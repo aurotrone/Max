@@ -1,4 +1,4 @@
-import type { ProxylineHandle } from "@aurotrone/proxyline";
+import type { ProxylineHandle } from "@max/proxyline";
 import type { MockResult } from "vitest";
 
 export function stopMockedProxylineHandles(

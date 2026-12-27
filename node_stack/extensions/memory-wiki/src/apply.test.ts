@@ -43,7 +43,7 @@ describe("applyMemoryWikiMutation", () => {
     };
     if (update) {
       const original =
-        "---\n# provenance: imported from the OKF export\npageType: entity\nid: entity.alpha\ntitle: Alpha\nsourceIds: [source.old]\nconfidence: 0.3\nbuild: 00123\nbig: 12345678901234567890\ntags:\n  - alpha # team tag\n---\n\n# Alpha\n\n## Notes\n<!-- aurotrone:human:start -->\nkeep this note\n<!-- aurotrone:human:end -->\n";
+        "---\n# provenance: imported from the OKF export\npageType: entity\nid: entity.alpha\ntitle: Alpha\nsourceIds: [source.old]\nconfidence: 0.3\nbuild: 00123\nbig: 12345678901234567890\ntags:\n  - alpha # team tag\n---\n\n# Alpha\n\n## Notes\n<!-- max:human:start -->\nkeep this note\n<!-- max:human:end -->\n";
       await write(target, original);
     }
     const result = await mutate(config, {
@@ -71,7 +71,7 @@ describe("applyMemoryWikiMutation", () => {
       status: update ? "review" : "active",
       ...(!update ? { confidence: 0.7 } : {}),
     });
-    expect(parsed.body).toContain("<!-- aurotrone:human:start -->");
+    expect(parsed.body).toContain("<!-- max:human:start -->");
     await expect(read(update ? "entities/index.md" : "index.md")).resolves.toContain(
       update ? "[Alpha](alpha.md)" : "[Alpha \\*Synthesis\\* \\#](syntheses/alpha-synthesis.md)",
     );
@@ -84,7 +84,7 @@ describe("applyMemoryWikiMutation", () => {
       expect(parsed.body).toContain("keep this note");
     } else {
       expect(parsed.body).toContain("## Summary");
-      expect(parsed.body).toContain("<!-- aurotrone:wiki:generated:start -->");
+      expect(parsed.body).toContain("<!-- max:wiki:generated:start -->");
       expect(parsed.body).toContain(synthesis.body);
       expect(parsed.body).toContain("## Notes");
       await mutate(config, { op: "metadata", lookup: id, status: "review" });

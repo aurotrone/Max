@@ -2,10 +2,10 @@ import { ChannelType } from "discord-api-types/v10";
 import type {
   DiscordGuildChannelConfig,
   DiscordGuildEntry,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "./channel-type.js";
 
 type DiscordChannelPermissionsAuditEntry = {
@@ -83,14 +83,14 @@ export function collectDiscordAuditChannelIdsForAccount(config: {
 }
 
 export async function auditDiscordChannelPermissionsWithFetcher(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   token: string;
   accountId?: string | null;
   channelIds: string[];
   timeoutMs: number;
   fetchChannelPermissions: (
     channelId: string,
-    params: { cfg: AurotroneConfig; token: string; accountId?: string },
+    params: { cfg: MaxConfig; token: string; accountId?: string },
   ) => Promise<{
     permissions: string[];
     channelType?: number;

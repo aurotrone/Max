@@ -5,7 +5,7 @@ import { StringDecoder } from "node:string_decoder";
 import {
   createRootFileOpenBatchSync,
   type RootFileOpenBatchSync,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import { isPathInside } from "../infra/path-guards.js";
 import { getPluginGenerationMetrics } from "./plugin-generation-metrics.js";
 import { drainPluginGenerationSteps } from "./plugin-generation-steps.js";

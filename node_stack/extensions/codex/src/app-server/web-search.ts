@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { buildHostnameAllowlistPolicyFromSuffixAllowlist } from "aurotrone/plugin-sdk/ssrf-policy";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { buildHostnameAllowlistPolicyFromSuffixAllowlist } from "max/plugin-sdk/ssrf-policy";
 import {
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import type { JsonObject } from "./protocol.js";
 
 export type CodexWebSearchPlan = {
@@ -21,7 +21,7 @@ const CODEX_NATIVE_WEB_SEARCH_DISABLED_CONFIG: JsonObject = {
 };
 
 export function buildCodexNativeWebSearchThreadConfig(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   standalone = false,
 ): JsonObject {
   const nativeConfig = config?.tools?.web?.search?.openaiCodex;
@@ -46,7 +46,7 @@ export function buildCodexNativeWebSearchThreadConfig(
 }
 
 export function resolveCodexWebSearchPlan(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   disableTools?: boolean;
   nativeToolSurfaceEnabled?: boolean;
   nativeProviderWebSearchSupport?: CodexNativeWebSearchSupport;

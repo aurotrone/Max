@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>AurotroneUITests</string>
+	<string>MaxUITests</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,8 +17,8 @@
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>$(AUROTRONE_MARKETING_VERSION)</string>
+	<string>$(MAX_MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>$(AUROTRONE_BUILD_VERSION)</string>
+	<string>$(MAX_BUILD_VERSION)</string>
 </dict>
 </plist>

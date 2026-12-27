@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 
 const DEFAULT_TRUTHY: readonly string[] = ["true", "1", "yes", "on"];
 const DEFAULT_FALSY: readonly string[] = ["false", "0", "no", "off"];

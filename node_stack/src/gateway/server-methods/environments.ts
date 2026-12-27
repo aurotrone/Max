@@ -1,4 +1,4 @@
-import { normalizeSortedUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeSortedUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import {
   type EnvironmentSummary,
   type EnvironmentsListResult,
@@ -18,7 +18,7 @@ import {
   validateEnvironmentsAdoptSuggestedProfileParams,
   type SuggestedWorkerProfileSummary,
 } from "../../../packages/gateway-protocol/src/index.js";
-import { AUROTRONE_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
+import { MAX_AGENT_RUNTIME_ID } from "../../agents/agent-runtime-id.js";
 import { resolveAgentSshNodes } from "../../agents/tools/ssh-nodes.js";
 import { readConfigFileSnapshotForWrite, resolveConfigSnapshotHash } from "../../config/io.js";
 import { resolveSuggestedWorkerProfile } from "../../plugins/worker-profile-suggestions.js";
@@ -356,7 +356,7 @@ export async function listGatewayEnvironments(
   const placement = runtimeId ? resolveWorkerPlacementCapabilities(runtimeId) : undefined;
   const { nodes, connectedNodes } = await readKnownNodeCatalog(
     context.nodeRegistry,
-    runtimeId?.trim() === AUROTRONE_AGENT_RUNTIME_ID ? "worker-environments" : "environments",
+    runtimeId?.trim() === MAX_AGENT_RUNTIME_ID ? "worker-environments" : "environments",
   );
   const managedCloudNodeIds = new Set(
     inventory.workers.flatMap((environment) =>

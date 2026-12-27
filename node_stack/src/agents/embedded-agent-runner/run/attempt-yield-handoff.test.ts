@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../../test/helpers/text-tool-result.js";
 import {
@@ -12,10 +12,10 @@ import {
 import { appendTranscriptEventsInTransaction } from "../../../config/sessions/session-accessor.sqlite-transcript-store.js";
 import { sessionTranscriptIndexNeedsReconcile } from "../../../config/sessions/session-transcript-index.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../../state/max-agent-db.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import {
   createAssistant,
@@ -37,7 +37,7 @@ it.each([
 ])(
   "leaves yielded history ready (context=%s, retainedBytes=%s, bounded=%s)",
   async (yieldMessage, retainedBytes, bounded) => {
-    await withAurotroneTestState({ label: "yield-projection-handoff" }, async (state) => {
+    await withMaxTestState({ label: "yield-projection-handoff" }, async (state) => {
       const target = {
         agentId: "main",
         sessionId: "yielded-session",
@@ -55,12 +55,12 @@ it.each([
       const scope = resolveSqliteTranscriptScope(target);
       const history = seed.getPersistedEntries();
       const databaseOptions = toDatabaseOptions(scope);
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         expect(appendTranscriptEventsInTransaction(database, scope, history)).toBe(4_002);
       }, databaseOptions);
       expect(
         sessionTranscriptIndexNeedsReconcile(
-          openAurotroneAgentDatabase(databaseOptions).db,
+          openMaxAgentDatabase(databaseOptions).db,
           target.sessionId,
         ),
       ).toBe(false);

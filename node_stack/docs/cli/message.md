@@ -1,19 +1,19 @@
 ---
-summary: "CLI reference for `aurotrone message` (send + channel actions)"
+summary: "CLI reference for `max message` (send + channel actions)"
 read_when:
   - Adding or modifying message CLI actions
   - Changing outbound channel behavior
 title: "Message"
 ---
 
-# `aurotrone message`
+# `max message`
 
 Single outbound command for sending messages and channel actions across
 Discord, Google Chat, iMessage, Matrix, Mattermost (plugin), Microsoft Teams,
 Signal, Slack, Telegram, and WhatsApp.
 
 ```bash
-aurotrone message <subcommand> [flags]
+max message <subcommand> [flags]
 ```
 
 ## Channel selection
@@ -41,17 +41,17 @@ has that same name. Broadcast destination handling is unchanged.
 
 ## Agent ownership
 
-`aurotrone message` uses the configured
+`max message` uses the configured
 [System Agent](/gateway/config-agents/heartbeat-compaction-and-streaming#agents.defaults.systemagent)
 as its agent owner, falling back to a retained legacy owner or the sole configured
 agent when the System Agent is unset.
 
 In an explicit multi-agent configuration without an owner, the command stops
-before sending. Choose an existing agent ID from `aurotrone agents list`, set it
+before sending. Choose an existing agent ID from `max agents list`, set it
 as the System Agent, then retry:
 
 ```bash
-aurotrone config set agents.defaults.systemAgent.agentId <id>
+max config set agents.defaults.systemAgent.agentId <id>
 ```
 
 This setting also selects the owner for other ambient system work. The message
@@ -109,7 +109,7 @@ claim the unfinished cleanup completed.
 
 ## SecretRef resolution
 
-`aurotrone message` resolves channel SecretRefs before running the action,
+`max message` resolves channel SecretRefs before running the action,
 scoped as narrowly as possible:
 
 - channel-scoped when `--channel` is set (or inferred from a prefixed target)
@@ -155,10 +155,10 @@ Teams requires the Graph `<team-id>/<channel-id>` form because the CLI has no
 current conversation. Provider access and membership checks still apply.
 
 ```bash
-aurotrone message member info --channel matrix \
+max message member info --channel matrix \
   --channel-id '!room:example.org' --user-id '@member:example.org'
 
-aurotrone message member info --channel msteams \
+max message member info --channel msteams \
   --channel-id '<team-id>/<channel-id>' --user-id '<aad-object-id>'
 ```
 
@@ -175,7 +175,7 @@ and reports pending delivery, not a confirmed send. Do not resend that message.
 With `--json`, `payload.status` is `delivery_queued` and `payload.delivered` is `false`.
 
 ```bash
-aurotrone message send --channel discord \
+max message send --channel discord \
   --target channel:123 --message "hi" --reply-to 456
 ```
 
@@ -206,13 +206,13 @@ references. Different attachments with the same filename and caption remain
 distinct; repeating the same text and media at the transcript tail is deduplicated.
 
 ```bash
-aurotrone message send --channel discord \
+max message send --channel discord \
   --target channel:123 --message "Choose:" \
   --presentation '{"blocks":[{"type":"buttons","buttons":[{"label":"Approve","value":"approve","style":"success"},{"label":"Decline","value":"decline","style":"danger"}]}]}'
 ```
 
 ```bash
-aurotrone message send --channel telegram --target @mychat --message "Choose:" \
+max message send --channel telegram --target @mychat --message "Choose:" \
   --presentation '{"blocks":[{"type":"buttons","buttons":[{"label":"Yes","value":"cmd:yes"},{"label":"No","value":"cmd:no"}]}]}'
 ```
 
@@ -220,7 +220,7 @@ Slack renders supported chart blocks natively; other channels receive the same
 data as readable text:
 
 ```bash
-aurotrone message send --channel slack --target channel:C123 \
+max message send --channel slack --target channel:C123 \
   --presentation '{"blocks":[{"type":"chart","chartType":"bar","title":"Quarterly revenue","categories":["Q1","Q2"],"series":[{"name":"Revenue","values":[120,145]}],"xLabel":"Quarter"}]}'
 ```
 
@@ -228,7 +228,7 @@ Slack also renders explicit table blocks natively. Other channels receive the
 caption and every row in a fixed text format:
 
 ```bash
-aurotrone message send --channel slack --target channel:C123 \
+max message send --channel slack --target channel:C123 \
   --presentation '{"title":"Pipeline report","blocks":[{"type":"table","caption":"Open pipeline","headers":["Account","Stage","ARR"],"rows":[["Acme","Won",125000],["Globex","Review",82000]],"rowHeaderColumnIndex":0}]}'
 ```
 
@@ -236,22 +236,22 @@ Telegram Mini App buttons use `webApp` (`web_app` still parses for legacy
 JSON) and only render in private chats between a user and the bot:
 
 ```bash
-aurotrone message send --channel telegram --target 123456789 --message "Open app:" \
+max message send --channel telegram --target 123456789 --message "Open app:" \
   --presentation '{"blocks":[{"type":"buttons","buttons":[{"label":"Launch","webApp":{"url":"https://example.com/app"}}]}]}'
 ```
 
 ```bash
-aurotrone message send --channel telegram --target @mychat \
+max message send --channel telegram --target @mychat \
   --media ./diagram.png --force-document
 ```
 
 ```bash
-aurotrone message send --channel telegram --target @mychat \
+max message send --channel telegram --target @mychat \
   --message "Trip photos" --media ./photo-1.jpg --media ./photo-2.jpg
 ```
 
 ```bash
-aurotrone message send --channel msteams \
+max message send --channel msteams \
   --target conversation:19:abc@thread.tacv2 \
   --presentation '{"title":"Status update","blocks":[{"type":"text","text":"Build completed"}]}'
 ```
@@ -259,7 +259,7 @@ aurotrone message send --channel msteams \
 ### Poll
 
 ```bash
-aurotrone message poll --channel discord \
+max message poll --channel discord \
   --target channel:123 \
   --poll-question "Snack?" \
   --poll-option Pizza --poll-option Sushi \
@@ -273,7 +273,7 @@ aurotrone message poll --channel discord \
   `--poll-anonymous` / `--poll-public`, `--thread-id`.
 
 ```bash
-aurotrone message poll --channel telegram \
+max message poll --channel telegram \
   --target @mychat \
   --poll-question "Lunch?" \
   --poll-option Pizza --poll-option Sushi \
@@ -281,7 +281,7 @@ aurotrone message poll --channel telegram \
 ```
 
 ```bash
-aurotrone message poll --channel msteams \
+max message poll --channel msteams \
   --target conversation:19:abc@thread.tacv2 \
   --poll-question "Lunch?" \
   --poll-option Pizza --poll-option Sushi
@@ -309,7 +309,7 @@ ISO 8601 archive timestamp, not a thread or message id. If `payload.hasMore`
 is true but `payload.nextBefore` is missing, the response has no usable cursor.
 
 ```bash
-aurotrone message thread list --channel discord --guild-id 123 \
+max message thread list --channel discord --guild-id 123 \
   --channel-id 456 --include-archived --json
 ```
 
@@ -354,7 +354,7 @@ not bypass those checks or guarantee access to all private content.
 ### Broadcast
 
 ```bash
-aurotrone message broadcast --targets <target...> [--channel all] [--message <text>] [--media <url>] [--dry-run]
+max message broadcast --targets <target...> [--channel all] [--message <text>] [--media <url>] [--dry-run]
 ```
 
 Sends one payload to multiple targets. `--targets` takes a space-separated

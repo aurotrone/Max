@@ -1,5 +1,5 @@
 ---
-summary: "Model providers (LLMs) supported by Aurotrone"
+summary: "Model providers (LLMs) supported by Max"
 read_when:
   - You want to choose a model provider
   - You want quick setup examples for LLM auth + model selection
@@ -10,7 +10,7 @@ Pick a provider, authenticate, then set the default model as `provider/model`.
 
 ## Quick start (two steps)
 
-1. Authenticate with the provider (usually via `aurotrone onboard`).
+1. Authenticate with the provider (usually via `max onboard`).
 2. Set the default model:
 
 ```json5
@@ -62,8 +62,8 @@ For the full provider catalog and advanced configuration, see
 
 ## Additional provider variants
 
-- `anthropic-vertex` - install `@aurotrone/anthropic-vertex-provider` for implicit Anthropic on Google Vertex support. That support applies when Vertex credentials are available. There is no separate onboarding auth choice.
-- `copilot-proxy` - local VS Code Copilot Proxy bridge. Use `aurotrone onboard --auth-choice copilot-proxy`.
+- `anthropic-vertex` - install `@max/anthropic-vertex-provider` for implicit Anthropic on Google Vertex support. That support applies when Vertex credentials are available. There is no separate onboarding auth choice.
+- `copilot-proxy` - local VS Code Copilot Proxy bridge. Use `max onboard --auth-choice copilot-proxy`.
 - `google-gemini-cli` - optional explicit runtime for standard `google/*` models. It requires a local `gemini` install and a supported Gemini API key profile. New Gemini CLI or Antigravity OAuth setup is not offered.
 
 ## Related

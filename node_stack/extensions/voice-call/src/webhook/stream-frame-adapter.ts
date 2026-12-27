@@ -1,8 +1,8 @@
 import {
   asNullableRecord,
   asOptionalObjectRecord,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "max/plugin-sdk/text-utility-runtime";
 import { canonicalizeVoiceCallMediaBase64 } from "../media-base64.js";
 
 function parseTimestampMs(value: unknown): number | undefined {

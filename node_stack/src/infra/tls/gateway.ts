@@ -3,8 +3,8 @@ import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import tls from "node:tls";
-import { ensureDurableDirectory, publishFileExclusive } from "@aurotrone/fs-safe/durability";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { ensureDurableDirectory, publishFileExclusive } from "@max/fs-safe/durability";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { normalizeTlsFingerprint } from "../../../packages/gateway-client/src/client-address-utils.js";
 import type { GatewayTlsConfig } from "../../config/types.gateway.js";
 import { runExec } from "../../process/exec.js";
@@ -105,11 +105,11 @@ async function generateSelfSignedCert(params: {
       "openssl not found in trusted system directories. Install it in an OS-managed location.",
     );
   }
-  const certStageDir = await fs.mkdtemp(path.join(certDir, ".aurotrone-gateway-tls-cert-"));
+  const certStageDir = await fs.mkdtemp(path.join(certDir, ".max-gateway-tls-cert-"));
   const stagedCertPath = path.join(certStageDir, "cert.pem");
   let keyStageDir: string | undefined;
   try {
-    keyStageDir = await fs.mkdtemp(path.join(keyDir, ".aurotrone-gateway-tls-key-"));
+    keyStageDir = await fs.mkdtemp(path.join(keyDir, ".max-gateway-tls-key-"));
     const stagedKeyPath = path.join(keyStageDir, "key.pem");
     await Promise.all([fs.chmod(certStageDir, 0o700), fs.chmod(keyStageDir, 0o700)]);
     await runExec(
@@ -128,7 +128,7 @@ async function generateSelfSignedCert(params: {
         "-out",
         stagedCertPath,
         "-subj",
-        "/CN=aurotrone-gateway",
+        "/CN=max-gateway",
       ],
       {
         logOutput: false,

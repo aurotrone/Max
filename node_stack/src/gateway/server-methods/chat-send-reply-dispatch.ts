@@ -1,6 +1,6 @@
-import { REPETITIVE_OUTPUT_ERROR_CODE } from "@aurotrone/llm-core/types";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { REPETITIVE_OUTPUT_ERROR_CODE } from "@max/llm-core/types";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { uniqueStrings } from "@max/normalization-core/string-normalization";
 import { REPETITIVE_OUTPUT_STOPPED_TEXT } from "../../../packages/agent-core/src/errors.js";
 import type {
   ReplyDeliveryFactsObserver,
@@ -277,7 +277,7 @@ export function createChatSendReplyDispatch(params: {
             const guardMarkerOnly =
               message.stopReason === "error" &&
               message.errorCode === REPETITIVE_OUTPUT_ERROR_CODE &&
-              !message.aurotroneDeliveryMirror &&
+              !message.maxDeliveryMirror &&
               Array.isArray(message.content) &&
               answer === REPETITIVE_OUTPUT_STOPPED_TEXT &&
               asOptionalRecord(message.content.at(-1))?.type === "text" &&
@@ -307,7 +307,7 @@ export function createChatSendReplyDispatch(params: {
             });
             if (selected !== undefined) {
               decision = selected;
-              const mirror = asOptionalRecord(message.aurotroneDeliveryMirror);
+              const mirror = asOptionalRecord(message.maxDeliveryMirror);
               if (mirror?.kind === "message-tool-source-reply" && mirror.final === true) {
                 sourceDecision = selected;
                 return;

@@ -1,5 +1,5 @@
 ---
-summary: "How Aurotrone picks an agent and session for each inbound message, and how replies route back"
+summary: "How Max picks an agent and session for each inbound message, and how replies route back"
 read_when:
   - Changing channel routing or inbox behavior
 title: "Channel routing"
@@ -7,7 +7,7 @@ title: "Channel routing"
 
 # Channels & routing
 
-Aurotrone routes replies **back to the channel where a message came from**. The
+Max routes replies **back to the channel where a message came from**. The
 model does not choose a channel; routing follows fixed rules controlled by the
 host configuration. Under the default DM scope, direct messages from every
 channel converge on the agent's [main session](/concepts/main-session).
@@ -76,14 +76,14 @@ Examples:
 
 When `session.dmScope` is `main`, direct messages may share one main session.
 To prevent the session's `lastRoute` from being overwritten by non-owner DMs,
-Aurotrone infers a pinned owner from `allowFrom` when all of these are true:
+Max infers a pinned owner from `allowFrom` when all of these are true:
 
 - `allowFrom` has exactly one non-wildcard entry. Senders approved through
   pairing are not counted.
 - The entry can be normalized to a concrete sender ID for that channel.
 - The inbound DM sender does not match that pinned owner.
 
-In that mismatch case, Aurotrone still replies to the sender and, on channels
+In that mismatch case, Max still replies to the sender and, on channels
 whose reply setup carries the pin, keeps the main session's current `lastRoute`.
 Main-session reminders keep going wherever that route already points.
 
@@ -96,8 +96,8 @@ route.
 ## Guarded inbound recording
 
 Channel plugins can mark an inbound session record as `createIfMissing: false`
-when a guarded path must not create a new Aurotrone session. In that mode,
-Aurotrone may update metadata and `lastRoute` for an existing session, but it
+when a guarded path must not create a new Max session. In that mode,
+Max may update metadata and `lastRoute` for an existing session, but it
 does not create a route-only session entry just because a message was observed.
 
 ## Routing rules (how an agent is chosen)
@@ -114,7 +114,7 @@ Ordinary routing picks **one agent** for each inbound message:
 8. **Channel match** (any account on that channel, `accountId: "*"`).
 9. **Fallback owner**: an owner supplied by the caller, otherwise the sole configured agent or a retained legacy owner. Multiple agents without an owner require a matching binding; routing does not pick the first roster entry.
 
-Run `aurotrone doctor --fix` to migrate legacy default markers before startup. Fresh configurations without an agent roster receive the single `main` agent.
+Run `max doctor --fix` to migrate legacy default markers before startup. Fresh configurations without an agent roster receive the single `main` agent.
 
 When a binding includes multiple match fields (`peer`, `guildId`, `teamId`, `roles`), **all provided fields must match** for that binding to apply.
 
@@ -169,7 +169,7 @@ Example:
     entries: {
       support: {
         name: "Support",
-        workspace: "~/.aurotrone/workspace-support",
+        workspace: "~/.max/workspace-support",
       },
     },
   },
@@ -187,16 +187,16 @@ Example:
 ## Session storage
 
 Runtime session rows and transcripts live in each agent's SQLite database under
-the state directory (default `~/.aurotrone`):
+the state directory (default `~/.max`):
 
-- `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
+- `~/.max/agents/<agentId>/agent/max-agent.sqlite`
 
 Older installs may have legacy transcript JSONL files and a `sessions.json` row
-store under `~/.aurotrone/agents/<agentId>/sessions/`. To import that history into
-SQLite, stop the Gateway, back up its state, and run `aurotrone doctor --fix`
+store under `~/.max/agents/<agentId>/sessions/`. To import that history into
+SQLite, stop the Gateway, back up its state, and run `max doctor --fix`
 before restarting it. Gateway startup does not import legacy session files: if
 it finds a legacy store, it refuses readiness and prints the Doctor command for
-the active profile. Use `aurotrone doctor --session-sqlite inspect
+the active profile. Use `max doctor --session-sqlite inspect
 --session-sqlite-all-agents` and the
 [Doctor](/cli/doctor#session-sqlite-migration) migration sequence for inspection
 and validation.
@@ -208,7 +208,7 @@ migration input or an explicit offline-maintenance target.
 Gateway session discovery can include on-disk stores under the default `agents/`
 root and templated `session.store` roots that use the
 `agents/<agentId>/sessions/sessions.json` layout. It recognizes the corresponding
-`agent/aurotrone-agent.sqlite` database without requiring a legacy `sessions.json`
+`agent/max-agent.sqlite` database without requiring a legacy `sessions.json`
 file. Discovered store files must be regular files within the resolved agent
 root; symlinked store files and out-of-root paths are ignored.
 

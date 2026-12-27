@@ -1,10 +1,10 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import { registryContainsRuntimePluginIds } from "./active-runtime-registry.js";
 import { createOwnershipRecord } from "./registry-ownership.test-support.js";
 import { createTestPluginRegistry as createTestRegistry } from "./registry-runtime.test-helpers.js";
 import type {
-  AurotronePluginApi,
+  MaxPluginApi,
   ProviderPluginCatalog,
   UnifiedModelCatalogProviderContext,
 } from "./types.js";
@@ -42,7 +42,7 @@ const reservationCases = [
 ] as const;
 
 function registerReservedProvider(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   family: (typeof reservationCases)[number][0] | "media",
   id: string,
   run: ProviderPluginCatalog["run"],

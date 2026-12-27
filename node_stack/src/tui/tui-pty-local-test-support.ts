@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { withTestTimeout } from "../../test/helpers/promise.js";
 import { reloadSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.async.js";
 import { loadAuthProfileStoreForRuntime } from "../agents/auth-profiles/store-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { readServiceChildMessage } from "../process/supervisor/service-child-protocol.js";
 import { withEnv } from "../test-utils/env.js";
@@ -205,7 +205,7 @@ export async function createLocalShellControlFloodOwner(tempDir: string) {
     const fs = require("node:fs");
     const path = require("node:path");
     const { Socket } = require("node:net");
-    const pidPath = process.env.AUROTRONE_CONTROL_PROBE_PATH;
+    const pidPath = process.env.MAX_CONTROL_PROBE_PATH;
     fs.appendFileSync(pidPath, "group-anchor " + process.pid + "\\n");
     const originalWrite = Socket.prototype.write;
     let armed = false;
@@ -287,11 +287,11 @@ export const writeJsonFixture = (file: string, value: unknown) =>
   writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 
 export async function prepareLocalAuthProviderFixture(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   tempDir: string;
   providerId: string;
   storeToken: boolean;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const { config, tempDir, providerId, storeToken } = params;
   const method = storeToken ? "device" : "api-key";
   const label = storeToken ? "T05 local auth token" : "T05 local auth API key";
@@ -300,12 +300,12 @@ export async function prepareLocalAuthProviderFixture(params: {
   await mkdir(pluginDir, { recursive: true });
   await Promise.all([
     writeJsonFixture(path.join(pluginDir, "package.json"), {
-      name: "@aurotrone/t05-local-auth-fixture",
+      name: "@max/t05-local-auth-fixture",
       version: "0.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
-    writeJsonFixture(path.join(pluginDir, "aurotrone.plugin.json"), {
+    writeJsonFixture(path.join(pluginDir, "max.plugin.json"), {
       id: pluginId,
       name: "T05 Local Auth Fixture",
       providers: [providerId],
@@ -413,9 +413,9 @@ export async function signInToLocalPtyProvider(
 }
 
 export async function readLocalPtyAuthProfile(stateDir: string, profileId: string) {
-  await reloadSharedAuthStoreOwnership({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
+  await reloadSharedAuthStoreOwnership({ ...process.env, MAX_STATE_DIR: stateDir });
   return withEnv(
-    { AUROTRONE_STATE_DIR: stateDir },
+    { MAX_STATE_DIR: stateDir },
     () =>
       loadAuthProfileStoreForRuntime(path.join(stateDir, "agents", "main", "agent"), {
         readOnly: true,

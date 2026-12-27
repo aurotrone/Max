@@ -6,9 +6,9 @@ import {
   replaceSessionEntrySync,
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../../config/types.max.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../../state/max-agent-db.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import {
   loadSubagentSessionEntry as loadEntry,
   resolveSubagentSessionCompletion as readCompletion,
@@ -33,7 +33,7 @@ async function expectCompletion(target: Parameters<typeof loadEntry>[0], session
 }
 
 async function completionFor(childKey: string, storedKey: string, entry = terminalSession) {
-  return withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  return withMaxTestState({ scenario: "minimal" }, async (state) => {
     replaceSessionEntrySync({ sessionKey: storedKey, env: state.env }, entry);
     return readCompletion({
       childSessionKey: childKey,
@@ -88,9 +88,9 @@ it("does not turn an interrupted outcome with an end timestamp into registry com
 it.each([undefined, "sessions.json", "custom-sessions.json", "shared.sqlite"])(
   "reconciles each agent in store %s",
   async (file) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const storePath = file ? state.path(file) : undefined;
-      const cfg: AurotroneConfig = storePath ? { session: { store: storePath } } : {};
+      const cfg: MaxConfig = storePath ? { session: { store: storePath } } : {};
       const targets = ["main", "worker"].flatMap((agentId) =>
         [`agent:${agentId}:subagent:child`, "global"].map((sessionKey) => ({
           agentId,
@@ -126,10 +126,10 @@ it.each([undefined, "sessions.json", "custom-sessions.json", "shared.sqlite"])(
 it.each(["main", "worker"])(
   "keeps %s incognito completion separate from its configured durable store",
   async (agentId) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env });
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const incognitoPath = resolveIncognitoMaxAgentSqlitePath({ agentId, env: state.env });
       const storePath = state.path("custom-sessions.json");
-      const cfg = { session: { store: storePath } } satisfies AurotroneConfig;
+      const cfg = { session: { store: storePath } } satisfies MaxConfig;
       const durableKey = `agent:${agentId}:subagent:durable`;
       const childSessionKey = `agent:${agentId}:subagent:incognito-child`;
       replaceSessionEntrySync(

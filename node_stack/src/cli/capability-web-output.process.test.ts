@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createCliProcessFixture } from "./isolated-process-fixture.test-support.js";
@@ -19,7 +19,7 @@ describe.skipIf(process.platform === "win32")("web CLI failure output completion
     ["infer", "fetch", "--url", "https://example.invalid/failure"],
     ["capability", "search", "--query", "failure"],
   ])("drains %s web %s JSON before its failure exit", async (alias, action, flag, input) => {
-    const root = tempDirs.make("aurotrone-web-output-");
+    const root = tempDirs.make("max-web-output-");
     const pluginDir = path.join(root, "plugin");
     const workspace = path.join(root, "workspace");
     const tmp = path.join(root, "tmp");

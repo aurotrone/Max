@@ -19,9 +19,9 @@ const { values } = parseArgs({
 assert(values["state-dir"], "Pass a new isolated --state-dir");
 const root = path.resolve(values["state-dir"]);
 await mkdir(root);
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-await writeFile(process.env.AUROTRONE_CONFIG_PATH, JSON.stringify({ plugins: { enabled: false } }));
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+await writeFile(process.env.MAX_CONFIG_PATH, JSON.stringify({ plugins: { enabled: false } }));
 const samples = parseStrictIntegerOption({
   raw: values.samples,
   label: "samples",
@@ -53,7 +53,7 @@ const [storage, lifecycle, admission, background, diagnostics, logging, database
     import("../../src/sessions/background-session-result.js"),
     import("../../src/infra/diagnostic-events.js"),
     import("../../src/logging/logger.js"),
-    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/max-agent-db.js"),
     import("../../src/infra/gateway-active-work.js"),
     import("../../src/shared/deferred.js"),
   ]);
@@ -161,7 +161,7 @@ try {
   loop.disable();
   observer.disconnect();
   await logging.flushLogger();
-  await database.closeAurotroneAgentDatabasesAsync(root);
+  await database.closeMaxAgentDatabasesAsync(root);
 }
 const cpu = process.cpuUsage(cpuStart);
 const logs = (await readFile(logPath, "utf8"))

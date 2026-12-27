@@ -25,7 +25,7 @@ import {
   writeRestartToolCall,
 } from "../../test/gateway-restart.test-support.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { prepareGatewayMatrixProcessOwner } from "../lib/code-mode-matrix-process-owner.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -228,7 +228,7 @@ const base = restartModelConfig(
     timeoutSeconds: 180,
   },
 );
-const instance = await createAurotroneTestInstance({
+const instance = await createMaxTestInstance({
   name: "loaded-shutdown",
   cwd: values.checkout,
   entrypoint: [
@@ -243,12 +243,12 @@ const instance = await createAurotroneTestInstance({
   gracefulShutdownTimeoutMs: 90_000,
   env: {
     ...restartEnv,
-    AUROTRONE_SKIP_CHANNELS: values["channel-transports"] ? undefined : "1",
-    AUROTRONE_SKIP_CRON: undefined,
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_GATEWAY_RESTART_TRACE: "1",
-    AUROTRONE_SHUTDOWN_MEASURE_OUTPUT: output,
-    AUROTRONE_SHUTDOWN_MEASURE_ALLOCATIONS: values.allocation ? "1" : "0",
+    MAX_SKIP_CHANNELS: values["channel-transports"] ? undefined : "1",
+    MAX_SKIP_CRON: undefined,
+    MAX_NO_RESPAWN: "1",
+    MAX_GATEWAY_RESTART_TRACE: "1",
+    MAX_SHUTDOWN_MEASURE_OUTPUT: output,
+    MAX_SHUTDOWN_MEASURE_ALLOCATIONS: values.allocation ? "1" : "0",
   },
   config: {
     ...base,
@@ -308,7 +308,7 @@ const wait = async (predicate: () => boolean, timeoutMs = 60_000) => {
   }
 };
 function readDurableTranscripts() {
-  const database = new DatabaseSync(path.join(instance.state.agentDir(), "aurotrone-agent.sqlite"), {
+  const database = new DatabaseSync(path.join(instance.state.agentDir(), "max-agent.sqlite"), {
     readOnly: true,
   });
   try {
@@ -342,19 +342,19 @@ try {
         mode: constants.COPYFILE_FICLONE,
       });
     }
-    const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-      await import("../../src/state/aurotrone-agent-db.js");
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("../../src/state/aurotrone-state-db.js");
+    const { openMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+      await import("../../src/state/max-agent-db.js");
+    const { closeMaxStateDatabaseAsync } =
+      await import("../../src/state/max-state-db.js");
     const { assertSqliteIntegrity } = await import("../../src/infra/sqlite-integrity.js");
-    const fixtureDatabase = openAurotroneAgentDatabase({
+    const fixtureDatabase = openMaxAgentDatabase({
       agentId: "main",
       env: instance.state.env,
     });
     assert(fixtureDatabase.db instanceof DatabaseSync, "This fixture requires SQLite");
     assertSqliteIntegrity(fixtureDatabase.db, "synthetic shutdown fixture", { check: "full" });
-    await closeAurotroneAgentDatabasesAsync(instance.state.env.AUROTRONE_STATE_DIR);
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync(instance.state.env.MAX_STATE_DIR);
+    await closeMaxStateDatabaseAsync();
   }
   const pluginDir = instance.state.path("slow-cron-finalizer");
   const channelIds = values["channel-transports"] ? ["discord", "slack", "clickclack", "x"] : [];
@@ -548,7 +548,7 @@ try {
     (key) => readRestartSession(instance.state.agentDir(), key)?.resumeAfterRestart,
   ).length;
   if (values.fixture) {
-    const databasePath = path.join(instance.state.agentDir(), "aurotrone-agent.sqlite");
+    const databasePath = path.join(instance.state.agentDir(), "max-agent.sqlite");
     const database = new DatabaseSync(databasePath, { readOnly: true });
     try {
       result.storedSessionRows = database

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderAssistantRequestFailureCopy } from "../../agents/failover/assistant-request-failure-copy.js";
 import {
@@ -11,8 +11,8 @@ import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnost
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { assertPluginStatePublicationSettled } from "../../plugin-state/plugin-state-publication.js";
-import * as execution from "../../state/aurotrone-agent-execution.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import * as execution from "../../state/max-agent-execution.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import * as entryPatch from "./session-entry-patch.js";
 import * as native from "./session-native-binding.execution.test-support.js";
 import { withNativeBindingFixture } from "./session-native-binding.test-support.js";
@@ -229,7 +229,7 @@ it.each([
       }
       const original = fixture.readEntry();
       assert(original);
-      const identity = captureAurotroneStateWorkerContext({ env: fixture.scope.env }).admission
+      const identity = captureMaxStateWorkerContext({ env: fixture.scope.env }).admission
         .identity.key;
       const terminateWorker = native.captureCommandWorker("session.nativeBindings.delete");
       let stopped: Promise<number> | undefined;

@@ -1,16 +1,16 @@
 ---
-summary: "Deploy Aurotrone Gateway to a Kubernetes cluster with Kustomize"
+summary: "Deploy Max Gateway to a Kubernetes cluster with Kustomize"
 read_when:
-  - You want to run Aurotrone on a Kubernetes cluster
-  - You want to test Aurotrone in a Kubernetes environment
+  - You want to run Max on a Kubernetes cluster
+  - You want to test Max in a Kubernetes environment
 title: "Kubernetes"
 ---
 
-A minimal starting point for running Aurotrone on Kubernetes, not a production-ready deployment. It covers the core resources and is meant to be adapted to your environment.
+A minimal starting point for running Max on Kubernetes, not a production-ready deployment. It covers the core resources and is meant to be adapted to your environment.
 
 ## Why not Helm
 
-Aurotrone is a single container with some config files. The interesting customization is in agent content (Markdown files, skills, config overrides), not infrastructure templating. Kustomize handles overlays without the overhead of a Helm chart. Layer a Helm chart on top of these manifests if your deployment grows more complex.
+Max is a single container with some config files. The interesting customization is in agent content (Markdown files, skills, config overrides), not infrastructure templating. Kustomize handles overlays without the overhead of a Helm chart. Layer a Helm chart on top of these manifests if your deployment grows more complex.
 
 ## What you need
 
@@ -26,14 +26,14 @@ Aurotrone is a single container with some config files. The interesting customiz
 export ANTHROPIC_API_KEY="..."
 ./scripts/k8s/deploy.sh
 
-kubectl port-forward svc/aurotrone 18789:18789 -n aurotrone
+kubectl port-forward svc/max 18789:18789 -n max
 open http://127.0.0.1:18789
 ```
 
 `deploy.sh` creates token auth by default. Retrieve the generated gateway token for the Control UI:
 
 ```bash
-kubectl get secret aurotrone-secrets -n aurotrone -o jsonpath='{.data.AUROTRONE_GATEWAY_TOKEN}' | base64 -d
+kubectl get secret max-secrets -n max -o jsonpath='{.data.MAX_GATEWAY_TOKEN}' | base64 -d
 ```
 
 For local debugging, `./scripts/k8s/deploy.sh --show-token` prints the token after deploy.
@@ -77,19 +77,19 @@ Add `--show-token` to either command to print the token to stdout for local test
 ### 2) Access the gateway
 
 ```bash
-kubectl port-forward svc/aurotrone 18789:18789 -n aurotrone
+kubectl port-forward svc/max 18789:18789 -n max
 open http://127.0.0.1:18789
 ```
 
 ## What gets deployed
 
 ```text
-Namespace: aurotrone (configurable via AUROTRONE_NAMESPACE)
-├── Deployment/aurotrone        # Single pod, init container + gateway
-├── Service/aurotrone           # ClusterIP on port 18789
+Namespace: max (configurable via MAX_NAMESPACE)
+├── Deployment/max        # Single pod, init container + gateway
+├── Service/max           # ClusterIP on port 18789
 ├── PersistentVolumeClaim      # 10Gi for agent state and config
-├── ConfigMap/aurotrone-config  # aurotrone.json + AGENTS.md
-└── Secret/aurotrone-secrets    # Gateway token + API keys
+├── ConfigMap/max-config  # max.json + AGENTS.md
+└── Secret/max-secrets    # Gateway token + API keys
 ```
 
 Keep `replicas: 1` and the provided `Recreate` strategy so replacements stop the
@@ -114,29 +114,29 @@ Edit the `AGENTS.md` in `scripts/k8s/manifests/configmap.yaml` and redeploy:
 
 ### Gateway config
 
-Edit `aurotrone.json` in `scripts/k8s/manifests/configmap.yaml`. See [Gateway configuration](/gateway/configuration) for the full reference.
+Edit `max.json` in `scripts/k8s/manifests/configmap.yaml`. See [Gateway configuration](/gateway/configuration) for the full reference.
 
-The init container seeds `aurotrone.json` and workspace `AGENTS.md` only when each file is missing from the PVC. The persisted copy is the source of truth after first boot: changes made through Aurotrone (`onboard`, `channels add`, `doctor --fix`, Control UI) survive pod restarts, and updating the ConfigMap does not overwrite an existing PVC copy. To intentionally reseed a file from an updated ConfigMap, delete the persisted copy and restart:
+The init container seeds `max.json` and workspace `AGENTS.md` only when each file is missing from the PVC. The persisted copy is the source of truth after first boot: changes made through Max (`onboard`, `channels add`, `doctor --fix`, Control UI) survive pod restarts, and updating the ConfigMap does not overwrite an existing PVC copy. To intentionally reseed a file from an updated ConfigMap, delete the persisted copy and restart:
 
 ```bash
-kubectl exec -n aurotrone deploy/aurotrone -- rm /home/node/.aurotrone/aurotrone.json
-kubectl rollout restart -n aurotrone deploy/aurotrone
+kubectl exec -n max deploy/max -- rm /home/node/.max/Max.json
+kubectl rollout restart -n max deploy/max
 ```
 
-Keep `aurotrone.json.last-good` and the `aurotrone.json.bak*` backups when reseeding.
-A valid replacement does not need a `meta` block: `aurotrone doctor --fix` keeps
+Keep `max.json.last-good` and the `max.json.bak*` backups when reseeding.
+A valid replacement does not need a `meta` block: `max doctor --fix` keeps
 it, and the Gateway promotes it to last-good after it starts successfully.
 Truncated or invalid configs still use backup recovery. If recovery replaces a
-file, the warning names the saved `aurotrone.json.clobbered.*` original and explains
+file, the warning names the saved `max.json.clobbered.*` original and explains
 how to copy it back after correcting the reported problem.
 
-Deployments created from the previous template applied ConfigMap edits on every pod start (and discarded any config changes made through Aurotrone). If you relied on that flow, use the reseed commands above after ConfigMap edits.
+Deployments created from the previous template applied ConfigMap edits on every pod start (and discarded any config changes made through Max). If you relied on that flow, use the reseed commands above after ConfigMap edits.
 
 ### Temporary storage
 
-The init container prepares a sticky-protected `gateway-tmp` directory (mode `1777`) on the `emptyDir` volume and mounts it at `/tmp` with `subPath`. Keep this layout when customizing the temp volume: filesystem safety checks reject group- or world-writable ancestors without sticky protection, even when `/tmp/aurotrone` itself is private. Setting `fsGroup` alone does not add the sticky bit.
+The init container prepares a sticky-protected `gateway-tmp` directory (mode `1777`) on the `emptyDir` volume and mounts it at `/tmp` with `subPath`. Keep this layout when customizing the temp volume: filesystem safety checks reject group- or world-writable ancestors without sticky protection, even when `/tmp/max` itself is private. Setting `fsGroup` alone does not add the sticky bit.
 
-The volume must be writable by the init container, which must share the Gateway's effective UID to create and chmod the directory. The recipe uses UID/GID and `fsGroup` 1000. On platforms that assign arbitrary UIDs, adapt these security contexts together. Preparation failures stop initialization and appear in `kubectl logs -n aurotrone deploy/aurotrone -c init-config`.
+The volume must be writable by the init container, which must share the Gateway's effective UID to create and chmod the directory. The recipe uses UID/GID and `fsGroup` 1000. On platforms that assign arbitrary UIDs, adapt these security contexts together. Preparation failures stop initialization and appear in `kubectl logs -n max deploy/max -c init-config`.
 
 ### Private storage after a PVC remount
 
@@ -200,13 +200,13 @@ directory. Credential directories and files must remain private to the Gateway
 UID (`0700` and `0600`, respectively). Recovery storage also needs trusted
 ancestors that prevent other users from replacing its directories.
 
-The shipped PVC mount covers `/home/node/.aurotrone`, while retained update
-captures resolve to `/home/node/.aurotrone.update-captures`. That sibling needs a
+The shipped PVC mount covers `/home/node/.max`, while retained update
+captures resolve to `/home/node/.max.update-captures`. That sibling needs a
 writable, persistent location when adapting this template for recovery capture.
 
 For a new or explicitly migrated layout, the storage owner can provision separate
 private child directories on the PVC and expose them through `subPath` mounts at
-`/home/node/.aurotrone` and `/home/node/.aurotrone.update-captures`. This keeps the
+`/home/node/.max` and `/home/node/.max.update-captures`. This keeps the
 PVC root out of the Gateway's path ancestry. Both children must be owned by the
 Gateway UID, with trusted ancestors at their container mount points. Their source
 entries on the volume also need protection from replacement before they are
@@ -222,10 +222,10 @@ the selected children. Include config, credentials, databases and their sidecars
 and retained migration/backup artifacts. Preserve the old data until the new
 mounts and recovery have been verified. Do not infer that the existing `state/`
 directory is a suitable child: it contains the shared database, not the complete
-Aurotrone state tree.
+Max state tree.
 
 If a customized deployment instead mounts its PVC at `/home/node` and already
-has complete `.aurotrone` and `.aurotrone.update-captures` children, those existing
+has complete `.max` and `.max.update-captures` children, those existing
 directories can be selected as the subpaths without relocating their data. The
 storage owner must still verify ownership, private modes, source-entry protection,
 and the target mount ancestry before changing the mounts. Do not automatically
@@ -259,15 +259,15 @@ Existing provider keys stay in the Secret unless you overwrite them.
 Or patch the Secret directly:
 
 ```bash
-kubectl patch secret aurotrone-secrets -n aurotrone \
+kubectl patch secret max-secrets -n max \
   -p '{"stringData":{"<PROVIDER>_API_KEY":"..."}}'
-kubectl rollout restart deployment/aurotrone -n aurotrone
+kubectl rollout restart deployment/max -n max
 ```
 
 ### Custom namespace
 
 ```bash
-AUROTRONE_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh
+MAX_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh
 ```
 
 ### Custom image
@@ -275,8 +275,8 @@ AUROTRONE_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh
 Edit the `image` field in `scripts/k8s/manifests/deployment.yaml`:
 
 ```yaml
-# Bump this immutable versioned tag when upgrading Aurotrone.
-image: ghcr.io/aurotrone/aurotrone:2026.7.1-2-slim
+# Bump this immutable versioned tag when upgrading Max.
+image: ghcr.io/max/Max:2026.7.1-2-slim
 ```
 
 Images from `2026.8.1` onward need a [writable cache location](/install/kubernetes#architecture-notes); the shipped manifest provides it through `XDG_CACHE_HOME`. When upgrading an older deployment, apply that environment entry along with the image change.
@@ -310,20 +310,20 @@ This applies all manifests and restarts the pod to pick up any config or secret 
 ./scripts/k8s/deploy.sh --delete
 ```
 
-For the default `aurotrone` namespace, this deletes the namespace and everything in it, including the PVC.
+For the default `max` namespace, this deletes the namespace and everything in it, including the PVC.
 
-For a custom namespace, `--delete` removes only Aurotrone resources and preserves the namespace and unrelated workloads:
+For a custom namespace, `--delete` removes only Max resources and preserves the namespace and unrelated workloads:
 
 ```bash
-AUROTRONE_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh --delete
+MAX_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh --delete
 ```
 
-Use `--delete-resources` to request this scoped teardown explicitly in any namespace. Both scoped modes delete the Aurotrone Deployment, Service, PVC, ConfigMap, and generated Secret. Deleting the PVC removes Aurotrone's claim and access to its persisted data; whether the backing volume and data are deleted depends on the PersistentVolume or StorageClass reclaim policy (`Delete` or `Retain`).
+Use `--delete-resources` to request this scoped teardown explicitly in any namespace. Both scoped modes delete the Max Deployment, Service, PVC, ConfigMap, and generated Secret. Deleting the PVC removes Max's claim and access to its persisted data; whether the backing volume and data are deleted depends on the PersistentVolume or StorageClass reclaim policy (`Delete` or `Retain`).
 
 To delete a custom namespace and every workload in it, explicitly opt in:
 
 ```bash
-AUROTRONE_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh --delete-namespace
+MAX_NAMESPACE=my-namespace ./scripts/k8s/deploy.sh --delete-namespace
 ```
 
 This also deletes unrelated workloads and the PVC.
@@ -333,7 +333,7 @@ This also deletes unrelated workloads and the PVC.
 - The gateway binds to loopback inside the pod by default, so the included setup is for `kubectl port-forward`.
 - No cluster-scoped resources; everything lives in a single namespace.
 - Security hardening: `readOnlyRootFilesystem`, `drop: ALL` capabilities, non-root user (UID 1000).
-- Writable cache: the Gateway stages private SQLite snapshots under `XDG_CACHE_HOME` (default `~/.cache`). The manifest points it at `/home/node/.aurotrone/.cache` on the PVC because the root filesystem is read-only. Keep an equivalent writable cache location if you customize the mounts.
+- Writable cache: the Gateway stages private SQLite snapshots under `XDG_CACHE_HOME` (default `~/.cache`). The manifest points it at `/home/node/.max/.cache` on the PVC because the root filesystem is read-only. Keep an equivalent writable cache location if you customize the mounts.
 - The default config keeps the Control UI on the safer local-access path: loopback bind plus `kubectl port-forward` to `http://127.0.0.1:18789`.
 - If you move beyond localhost access, use the supported remote model: HTTPS/Tailscale plus the appropriate gateway bind and Control UI origin settings.
 - Secrets are generated in a temp directory and applied directly to the cluster; no secret material is written to the repo checkout.
@@ -346,7 +346,7 @@ scripts/k8s/
 ├── create-kind.sh              # Local Kind cluster (auto-detects docker/podman)
 └── manifests/
     ├── kustomization.yaml      # Kustomize base
-    ├── configmap.yaml          # aurotrone.json + AGENTS.md
+    ├── configmap.yaml          # max.json + AGENTS.md
     ├── deployment.yaml         # Pod spec with security hardening
     ├── pvc.yaml                # 10Gi persistent storage
     └── service.yaml            # ClusterIP on 18789

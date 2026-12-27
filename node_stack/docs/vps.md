@@ -1,14 +1,14 @@
 ---
-summary: "Run Aurotrone on a Linux server or cloud VPS — provider picker, architecture, and tuning"
+summary: "Run Max on a Linux server or cloud VPS — provider picker, architecture, and tuning"
 read_when:
   - You want to run the Gateway on a Linux server or cloud VPS
   - You need a quick map of hosting guides
-  - You want generic Linux server tuning for Aurotrone
+  - You want generic Linux server tuning for Max
 title: "Linux server"
 sidebarTitle: "Linux Server"
 ---
 
-Run the Aurotrone Gateway on any Linux server or cloud VPS. This page helps you
+Run the Max Gateway on any Linux server or cloud VPS. This page helps you
 pick a provider, explains how cloud deployments work, and covers generic Linux
 tuning that applies everywhere.
 
@@ -51,7 +51,7 @@ Related pages: [Gateway remote access](/gateway/remote), [Platforms hub](/platfo
 
 ## Harden admin access first
 
-Before you install Aurotrone on a public VPS, decide how you want to administer
+Before you install Max on a public VPS, decide how you want to administer
 the box itself.
 
 - For Tailnet-only admin access: install Tailscale first, join the VPS to your
@@ -59,7 +59,7 @@ the box itself.
   then restrict public SSH.
 - Without Tailscale: apply the equivalent hardening for your SSH path before
   exposing more services.
-- This is separate from Gateway access. You can still keep Aurotrone bound to
+- This is separate from Gateway access. You can still keep Max bound to
   loopback and use an SSH tunnel or Tailscale Serve for the dashboard.
 
 Tailscale-specific Gateway options live in [Tailscale](/gateway/tailscale).
@@ -90,12 +90,12 @@ If packaged CLI commands feel slow on low-power VMs (or ARM hosts), use Node's
 module compile cache for individual commands, not the Gateway service:
 
 ```bash
-mkdir -p /var/tmp/aurotrone-compile-cache
-NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache aurotrone status
+mkdir -p /var/tmp/max-compile-cache
+NODE_COMPILE_CACHE=/var/tmp/max-compile-cache max status
 ```
 
 - `NODE_COMPILE_CACHE` improves repeated CLI command startup; the first run warms the cache. The managed Gateway's default environment keeps its main thread uncached; see the [Gateway cache policy](/gateway#module-compile-cache).
-- Keep `AUROTRONE_NO_RESPAWN` and `NODE_COMPILE_CACHE` out of a launcher-managed Gateway service. If you copied earlier exports into a shell startup file or service drop-in, remove them and follow the [update recovery steps](/install/updating#startup-tuning-blocks-updates) to clear the service environment, restart, and retry.
+- Keep `MAX_NO_RESPAWN` and `NODE_COMPILE_CACHE` out of a launcher-managed Gateway service. If you copied earlier exports into a shell startup file or service drop-in, remove them and follow the [update recovery steps](/install/updating#startup-tuning-blocks-updates) to clear the service environment, restart, and retry.
 - For Raspberry Pi specifics, see [Raspberry Pi](/install/raspberry-pi).
 
 ### systemd tuning checklist (optional)
@@ -106,11 +106,11 @@ For VM hosts using `systemd`, consider:
 - The managed unit owns the generic restart policy: `Restart=always`, `RestartSec=5`.
 - SSD-backed disks for state/cache paths to reduce random-I/O cold-start penalties.
 
-The standard `aurotrone onboard --install-daemon` path installs a systemd user
+The standard `max onboard --install-daemon` path installs a systemd user
 unit; customize only host-specific startup settings with:
 
 ```bash
-systemctl --user edit aurotrone-gateway.service
+systemctl --user edit max-gateway.service
 ```
 
 ```ini
@@ -119,7 +119,7 @@ TimeoutStartSec=90
 ```
 
 If you deliberately installed a system unit instead, edit it via
-`sudo systemctl edit aurotrone-gateway.service`.
+`sudo systemctl edit max-gateway.service`.
 
 For the standard managed unit definition and its restart policy, see the [Gateway runbook](/gateway).
 

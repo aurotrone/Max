@@ -49,8 +49,8 @@ async function main() {
   const ok = await probeHttpStatus({
     url,
     expectedRaw,
-    timeoutMs: readPositiveIntEnv("AUROTRONE_HTTP_PROBE_TIMEOUT_MS", 30_000),
-    bearer: process.env.AUROTRONE_HTTP_PROBE_BEARER,
+    timeoutMs: readPositiveIntEnv("MAX_HTTP_PROBE_TIMEOUT_MS", 30_000),
+    bearer: process.env.MAX_HTTP_PROBE_BEARER,
   });
   process.exit(ok ? 0 : 1);
 }

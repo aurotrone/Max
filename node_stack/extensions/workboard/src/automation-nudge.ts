@@ -1,7 +1,7 @@
-import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { isCronSessionKey } from "aurotrone/plugin-sdk/routing";
-import type { AurotronePluginService } from "../api.js";
+import type { WorkboardCard } from "@max/workboard-contract";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { isCronSessionKey } from "max/plugin-sdk/routing";
+import type { MaxPluginService } from "../api.js";
 import { cardBoardId } from "./store-card-helpers.js";
 import { MAX_CARDS } from "./store-constants.js";
 import type { WorkboardStore } from "./store.js";
@@ -13,19 +13,19 @@ type WorkboardAutomationNudgeInput = {
   sessionKey?: string;
 };
 
-type WorkboardAutomationNudgeService = AurotronePluginService & {
+type WorkboardAutomationNudgeService = MaxPluginService & {
   stop: () => void;
   nudge: (input: WorkboardAutomationNudgeInput) => Promise<void>;
 };
 
-type NudgeOwner = Pick<Parameters<AurotronePluginService["start"]>[0], "logger" | "getCron">;
+type NudgeOwner = Pick<Parameters<MaxPluginService["start"]>[0], "logger" | "getCron">;
 
 type WorkboardAutomationNudgeState = {
   owner?: NudgeOwner;
   pendingByBoard: Map<string, ReturnType<typeof setTimeout> | undefined>;
 };
 
-const WORKBOARD_AUTOMATION_NUDGE_STATE_KEY = Symbol.for("aurotrone.workboard.automationNudgeState");
+const WORKBOARD_AUTOMATION_NUDGE_STATE_KEY = Symbol.for("max.workboard.automationNudgeState");
 
 function clearPendingBoardNudges(state: WorkboardAutomationNudgeState): void {
   for (const timer of state.pendingByBoard.values()) {

@@ -6,9 +6,9 @@ import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/co
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../test-utils/max-test-state.js";
 import { prepareCliDatabaseEngine } from "./database-engine-selection.js";
 
 beforeEach(() => {
@@ -20,23 +20,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function expectUnselected(state: AurotroneTestState) {
+async function expectUnselected(state: MaxTestState) {
   expect(getDatabaseEngineSelection()).toBeUndefined();
-  await expect(fs.access(state.statePath("state", "aurotrone.sqlite"))).rejects.toMatchObject({
+  await expect(fs.access(state.statePath("state", "max.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
 }
 
-const prepare = (...args: string[]) => prepareCliDatabaseEngine(["node", "aurotrone", ...args]);
+const prepare = (...args: string[]) => prepareCliDatabaseEngine(["node", "max", ...args]);
 const commands = (...groups: string[]) =>
   groups.flatMap((group) => group.split("|").map((command) => (command ? command.split(" ") : [])));
-const withState = (run: (state: AurotroneTestState) => Promise<void>, env: NodeJS.ProcessEnv = {}) =>
-  withAurotroneTestState({ label: "cli-engine-selection", env }, run);
+const withState = (run: (state: MaxTestState) => Promise<void>, env: NodeJS.ProcessEnv = {}) =>
+  withMaxTestState({ label: "cli-engine-selection", env }, run);
 
 const database = {
   engine: "postgres",
   postgres: {
-    connection: { source: "env", provider: "default", id: "AUROTRONE_TEST_CLI_DSN" },
+    connection: { source: "env", provider: "default", id: "MAX_TEST_CLI_DSN" },
     schemaPrefix: "cli_selection",
   },
 };
@@ -64,12 +64,12 @@ describe("one-shot CLI engine selection", () => {
           const target = state.path("selected.json");
           await fs.writeFile(target, JSON.stringify({ database, plugins: { enabled: false } }));
           await state.writeConfig({
-            env: { vars: { AUROTRONE_CONFIG_PATH: target } },
+            env: { vars: { MAX_CONFIG_PATH: target } },
             plugins: { enabled: false },
           });
-          delete process.env.AUROTRONE_CONFIG_PATH;
+          delete process.env.MAX_CONFIG_PATH;
           await prepare(...args);
-          expect(process.env.AUROTRONE_CONFIG_PATH).toBe(target);
+          expect(process.env.MAX_CONFIG_PATH).toBe(target);
           expect(getDatabaseEngineSelection()).toMatchObject({
             effectiveEngines: { state: "postgres", agent: "postgres" },
             postgres: {
@@ -78,12 +78,12 @@ describe("one-shot CLI engine selection", () => {
             },
           });
           await expect(
-            fs.access(state.statePath("state", "aurotrone.sqlite")),
+            fs.access(state.statePath("state", "max.sqlite")),
           ).rejects.toMatchObject({
             code: "ENOENT",
           });
         },
-        { AUROTRONE_TEST_CLI_DSN: "postgresql://127.0.0.1:1/test" },
+        { MAX_TEST_CLI_DSN: "postgresql://127.0.0.1:1/test" },
       );
     },
   );
@@ -141,7 +141,7 @@ describe("one-shot CLI engine selection", () => {
   )("leaves $args with its existing target owner", async ({ args }) => {
     await withState(async (state) => {
       await state.writeConfig({ database, plugins: { enabled: false } });
-      delete process.env.AUROTRONE_TEST_CLI_DSN;
+      delete process.env.MAX_TEST_CLI_DSN;
       await prepare(...args);
       await expectUnselected(state);
     });
@@ -168,7 +168,7 @@ describe("one-shot CLI engine selection", () => {
   )("still selects state for broader cleanup $args", async ({ args }) => {
     await withState(async (state) => {
       await state.writeConfig({ database, plugins: { enabled: false } });
-      delete process.env.AUROTRONE_TEST_CLI_DSN;
+      delete process.env.MAX_TEST_CLI_DSN;
       await expect(prepare(...args)).rejects.toThrow("SecretRef is unresolved");
       await expectUnselected(state);
     });
@@ -192,7 +192,7 @@ describe("one-shot CLI engine selection", () => {
         } else {
           await fs.writeFile(state.configPath, `{"database":{"engine":"${engine}"}, broken`);
         }
-        const databasePath = state.statePath("state", "aurotrone.sqlite");
+        const databasePath = state.statePath("state", "max.sqlite");
         await fs.mkdir(state.statePath("state"), { recursive: true });
         await fs.writeFile(databasePath, "unopened synthetic store");
         const sqliteOpen = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
@@ -234,7 +234,7 @@ describe("one-shot CLI engine selection", () => {
       expect(output.includes("doctor --fix")).toBe(offersFix);
       if (!offersFix) {
         expect(output).toContain("Doctor cannot repair this file automatically");
-        expect(output).toContain("aurotrone onboard");
+        expect(output).toContain("max onboard");
       }
       expect(await fs.readFile(state.configPath, "utf8")).toBe(raw);
     });
@@ -244,11 +244,11 @@ describe("one-shot CLI engine selection", () => {
     await withState(
       async (state) => {
         await state.writeConfig({ database, plugins: { enabled: false } });
-        delete process.env.AUROTRONE_TEST_CLI_DSN;
+        delete process.env.MAX_TEST_CLI_DSN;
         expect(await prepare("doctor")).toBe(false);
         expect(getDatabaseEngineSelection()).toBeUndefined();
       },
-      { AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: "-" },
+      { MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH: "-" },
     );
   });
 
@@ -268,7 +268,7 @@ describe("one-shot CLI engine selection", () => {
     await withState(async (state) => {
       const config = { database, plugins: { enabled: false } };
       await fs.writeFile(state.configPath, `synthetic warning\n${JSON.stringify(config)}\n`);
-      delete process.env.AUROTRONE_TEST_CLI_DSN;
+      delete process.env.MAX_TEST_CLI_DSN;
       const sqliteOpen = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
       const postgresOpen = vi.spyOn(databaseEngineAdapters.postgres, "openConnection");
       expect(

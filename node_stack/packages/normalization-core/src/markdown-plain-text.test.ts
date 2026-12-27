@@ -130,8 +130,8 @@ describe("flattenMarkdownToPlainText", () => {
     ["literal backslashes before emphasis", "\\_x_", "\\x"],
     [
       "literal underscores and tildes",
-      "Use foo_bar_baz from ~/.aurotrone",
-      "Use foo_bar_baz from ~/.aurotrone",
+      "Use foo_bar_baz from ~/.max",
+      "Use foo_bar_baz from ~/.max",
     ],
     ["multiline whitespace", "a\n\n b\tc\n````\nx", "a b c ` x"],
   ])("flattens %s", (_label, input, expected) => {

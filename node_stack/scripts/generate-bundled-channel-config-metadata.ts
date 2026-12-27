@@ -49,7 +49,7 @@ function resolveChannelConfigSchemaModulePath(rootDir: string): string | null {
 
 function resolvePackageChannelMeta(source: BundledPluginSource) {
   return asOptionalRecord(
-    asOptionalRecord(asOptionalRecord(source.packageJson)?.aurotrone)?.channel,
+    asOptionalRecord(asOptionalRecord(source.packageJson)?.max)?.channel,
   );
 }
 

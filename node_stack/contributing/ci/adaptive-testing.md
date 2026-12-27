@@ -87,7 +87,7 @@ that identity under `.cache/vitest/observations`, outside managed workspace resu
 Captures lease and clear native dependency records while keeping
 optimizer and result caches. Windows, watch mode, caller-owned or disabled caches,
 and unavailable leases retain per-capture isolation. Native dependency recording
-requested without Aurotrone export retains the caller's output location. Native
+requested without Max export retains the caller's output location. Native
 non-run commands and ordinary local runs retain their native cache directory selection.
 A pending cancellation prevents launch after cache preparation and releases the unused lease.
 
@@ -335,7 +335,7 @@ importing module's fingerprint; an unqualified test is never omitted. This is
 unchanged-input reuse, not a learned prediction or historical graph fallback.
 
 The PR summary lists actual omissions after all selection rules are combined.
-Set repository variable `AUROTRONE_CI_NODE_SELECTION=full` to disable the pilot
+Set repository variable `MAX_CI_NODE_SELECTION=full` to disable the pilot
 along with aggressive selection. Refresh fingerprints only after reviewing the
 changed input closure and repeating full-versus-selected Node/Bun proof, including
 an injected regression. A successful provider call does not qualify a test.

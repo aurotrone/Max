@@ -1,16 +1,16 @@
 import {
   resolveClaudeOpus55ModelIdentity,
   resolveClaudeSonnet55ModelIdentity,
-} from "aurotrone/plugin-sdk/claude-model-runtime";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import type { AurotronePluginApi, ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/claude-model-runtime";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import type { MaxPluginApi, ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { runLiveProviderCatalog } from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   modelCostsEqual,
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   resolveImplicitMantleProvider,
   resolveMantleBearerToken,
@@ -45,7 +45,7 @@ export default definePluginEntry({
   id: "amazon-bedrock-mantle",
   name: "Amazon Bedrock Mantle Provider",
   description: "Bundled Amazon Bedrock Mantle (OpenAI-compatible) provider plugin",
-  register(api: AurotronePluginApi): void {
+  register(api: MaxPluginApi): void {
     const providerId = "amazon-bedrock-mantle";
 
     api.registerProvider({

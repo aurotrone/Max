@@ -16,7 +16,7 @@ import { probeNpmGlobalPrefix } from "./update-npm-prefix.js";
 
 export function readPackageForwardingLauncher(root: string) {
   return fs
-    .readFile(path.join(root, ".aurotrone-launcher"), "utf8")
+    .readFile(path.join(root, ".max-launcher"), "utf8")
     .then((marker) => fs.realpath(path.resolve(marker.trim())))
     .catch(ignoreMissingPath);
 }
@@ -34,12 +34,12 @@ export async function resolveServingPackageFrontend(
   const launcher = path.join(slot.prefix, GIT_RELEASE_LAUNCHER);
   const npmLayout = await probeNpmGlobalPrefix(runCommand, timeoutMs);
   if (npmLayout) {
-    const npmFrontend = path.join(npmLayout.globalRoot, "aurotrone");
+    const npmFrontend = path.join(npmLayout.globalRoot, "max");
     if ((await readPackageForwardingLauncher(npmFrontend)) === launcher) {
       return { manager: "npm", frontend: npmFrontend };
     }
   }
-  const bunFrontend = path.join(resolveBunGlobalInstallOwner().globalRoot, "aurotrone");
+  const bunFrontend = path.join(resolveBunGlobalInstallOwner().globalRoot, "max");
   if ((await readPackageForwardingLauncher(bunFrontend)) === launcher) {
     return { manager: "bun", frontend: bunFrontend };
   }
@@ -50,7 +50,7 @@ export async function resolveServingPackageFrontend(
   }
   for (const frontend of [
     ...(await listActivePnpmIsolatedGlobalPackages({ globalRoot })).map((p) => p.packageRoot),
-    path.join(globalRoot, "aurotrone"),
+    path.join(globalRoot, "max"),
   ]) {
     if ((await readPackageForwardingLauncher(frontend)) === launcher) {
       return { manager: "pnpm", frontend };

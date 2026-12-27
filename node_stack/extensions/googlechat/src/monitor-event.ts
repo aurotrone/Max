@@ -1,4 +1,4 @@
-import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { isRecord } from "max/plugin-sdk/channel-secret-basic-runtime";
 import type {
   GoogleChatAction,
   GoogleChatEvent,

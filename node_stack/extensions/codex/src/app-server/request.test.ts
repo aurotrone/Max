@@ -2,17 +2,17 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
 import { isNativeError } from "node:util/types";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
 import {
   clearSessionStoreCacheForTest,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+} from "max/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { codexControlRequest } from "../command-rpc.js";
 import type {
@@ -78,7 +78,7 @@ const nodePolicy = {
 };
 const sandboxEnvironment = {
   cwd: "/workspace",
-  environments: [{ environmentId: "aurotrone-sandbox-abc123", cwd: "/workspace" }],
+  environments: [{ environmentId: "max-sandbox-abc123", cwd: "/workspace" }],
 };
 function deferAcquisition<T>(once = true) {
   const entered = createDeferred<void>();
@@ -91,7 +91,7 @@ function deferAcquisition<T>(once = true) {
 }
 
 describe("requestCodexAppServerJson sandbox guard", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-preflight-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "max-codex-preflight-");
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
     for (const mock of [...Object.values(shared), ...Object.values(controlObservation)]) {
@@ -161,7 +161,7 @@ describe("requestCodexAppServerJson sandbox guard", () => {
         : method === "app/activate" || method === "config/mcpServer/reload"
           ? {}
           : { command: ["sh", "-lc", "id"] };
-    const reason = scope === "sandbox" ? "Aurotrone sandboxing" : "Aurotrone exec host=node";
+    const reason = scope === "sandbox" ? "Max sandboxing" : "Max exec host=node";
     await expect(
       requestCodexAppServerJson({ method, requestParams, ...policies[scope] }),
     ).rejects.toThrow(

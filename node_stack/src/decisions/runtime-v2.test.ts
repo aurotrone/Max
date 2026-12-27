@@ -5,7 +5,7 @@ import {
   setRuntimeConfigSnapshot,
   clearRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import {
   onTrustedInternalDiagnosticEvent,
@@ -42,7 +42,7 @@ vi.mock("../agents/decision-inference.js", () => ({
 }));
 
 const richer = decisionBatchV1ToV2(batch)!;
-const assistanceConfig: AurotroneConfig = {
+const assistanceConfig: MaxConfig = {
   agents: {
     defaults: { decisionModel: "fixture/fixture-v1", experimental: { decisionAssistance: true } },
   },
@@ -95,7 +95,7 @@ function legacy(evaluate: DecisionProviderV1["evaluate"] = async () => answer) {
   return { ...host, callback, runV2 };
 }
 
-function selectOwner(agents: AurotroneConfig["agents"], llm: PluginEntryConfig["llm"]) {
+function selectOwner(agents: MaxConfig["agents"], llm: PluginEntryConfig["llm"]) {
   setRuntimeConfigSnapshot({ agents, plugins: { entries: { owner: { llm } } } });
 }
 

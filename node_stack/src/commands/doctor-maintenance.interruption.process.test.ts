@@ -35,7 +35,7 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
     const verdict = { kind: "owned", root, fingerprint: "fixture", refreshDefinition: false };
     const stopped = { stopped: true, inspected: true, runtimeInspected: true, running: false,
       offline: true, serviceEnv: env, serviceUpdateVerdict: verdict };
-    const command = { programArguments: [process.execPath, root + "/aurotrone.mjs", "gateway"] };
+    const command = { programArguments: [process.execPath, root + "/max.mjs", "gateway"] };
     const fixture = globalThis.doctorFixture = {
       record, env, root, verdict,
       async stop(params) {
@@ -61,8 +61,8 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
       ["/commands/doctor-maintenance-stale-service.js", 'export const inspectStaleDoctorGateway = async () => undefined;'],
       ["/infra/gateway-lock-legacy.js", 'export const assertLegacyGatewayStoppedForMaintenance = async () => {};'],
       ["/infra/gateway-lock.js", 'export const acquireGatewayLock = async () => { let active = true; return { assertCurrent(assertPolicy) { if (!active) throw new Error("Fixture Gateway ownership released"); assertPolicy?.(); if (!active) throw new Error("Fixture Gateway ownership released"); }, run(operation) { if (!active) throw new Error("Fixture Gateway ownership released"); return operation(); }, async release() { active = false; } }; };'],
-      ["/state/aurotrone-state-db-async-lifecycle.js", 'export const createAurotroneDatabaseMaintenanceScope = () => { let closed = false; return { run: run => run(), close: async () => { if (!closed) { globalThis.doctorFixture.record("stores-closed"); closed = true; } } }; };'],
-      ["/state/aurotrone-state-maintenance-context.js", 'export const admitAurotroneMaintenanceLiveAuthorityReads = () => {};'],
+      ["/state/max-state-db-async-lifecycle.js", 'export const createMaxDatabaseMaintenanceScope = () => { let closed = false; return { run: run => run(), close: async () => { if (!closed) { globalThis.doctorFixture.record("stores-closed"); closed = true; } } }; };'],
+      ["/state/max-state-maintenance-context.js", 'export const admitMaxMaintenanceLiveAuthorityReads = () => {};'],
       ["/cli/update-cli/update-command-service-maintenance.js", 'export const maybeStopManagedServiceBeforeMutableUpdate = params => globalThis.doctorFixture.stop(params); export const revalidateManagedGatewayServiceAfterUpdate = async () => globalThis.doctorFixture.verdict;'],
       ["/commands/doctor-gateway-services.js", 'export const maybeRepairGatewayServiceConfig = cfg => globalThis.doctorFixture.repair(cfg);'],
       ["/daemon/service.js", 'export const resolveGatewayService = () => globalThis.doctorFixture.service; export const readGatewayServiceState = async () => globalThis.doctorFixture.state;'],
@@ -129,14 +129,14 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
           if (${Boolean(archiveSignal)}) {
             const { DatabaseSync } = await import("node:sqlite");
             const { createHash } = await import("node:crypto");
-            const { AUROTRONE_AGENT_SCHEMA_SQL } = await import(${JSON.stringify(new URL("../../state/aurotrone-agent-schema.js", registrar).href)});
+            const { MAX_AGENT_SCHEMA_SQL } = await import(${JSON.stringify(new URL("../../state/max-agent-schema.js", registrar).href)});
             const { migrateCanonicalTranscriptArchives } = await import(${JSON.stringify(new URL("../../infra/state-migrations.transcript-directives-archives.js", registrar).href)});
             const database = new DatabaseSync(":memory:");
             const bytes = Buffer.from("{}\\n");
             const digest = createHash("sha256").update(bytes).digest("hex");
             let visited = 0;
             try {
-              database.exec(AUROTRONE_AGENT_SCHEMA_SQL);
+              database.exec(MAX_AGENT_SCHEMA_SQL);
               const insert = database.prepare(\`
                 INSERT INTO session_transcript_archives
                   (session_id, generation, session_key, reason, encoding, archive_blob, archive_name, archive_sha256, created_at)
@@ -188,7 +188,7 @@ function interruptionScript(eventsPath: string, options: InterruptionOptions) {
     registerMaintenanceCommands(program);
     // The synthetic prompt has no native input handle; retain its parent-control channel.
     process.channel.ref();
-    try { await withCliProcessScope(() => program.parseAsync(["node", "aurotrone", "doctor", "--fix", "--non-interactive"])); }
+    try { await withCliProcessScope(() => program.parseAsync(["node", "max", "doctor", "--fix", "--non-interactive"])); }
     catch (error) { if (!(error instanceof ExitError) || error.code !== 0) throw error; }
     finally { if (process.connected) process.disconnect(); }
   `;
@@ -236,11 +236,11 @@ it.skipIf(process.platform === "win32").each(interruptionCases)(
           ...process.env,
           HOME: root,
           USERPROFILE: root,
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-          AUROTRONE_UPDATE_RUN_ID: undefined,
+          MAX_HOME: root,
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_CONFIG_PATH: path.join(root, "max.json"),
+          MAX_UPDATE_IN_PROGRESS: undefined,
+          MAX_UPDATE_RUN_ID: undefined,
           VITEST: undefined,
           VITEST_POOL_ID: undefined,
           VITEST_WORKER_ID: undefined,

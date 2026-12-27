@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import * as globals from "../../globals.js";
@@ -59,7 +59,7 @@ const { handleBashChatCommand } = await import("./bash-command.js");
 function buildParams(commandBody: string) {
   const cfg = {
     commands: { bash: true },
-  } as AurotroneConfig;
+  } as MaxConfig;
 
   const ctx = {
     CommandBody: commandBody,
@@ -72,7 +72,7 @@ function buildParams(commandBody: string) {
     cfg,
     sessionKey: "session-key",
     runtimePolicySessionKey: "session-key",
-    workspaceDir: "/tmp/aurotrone-test-workspace",
+    workspaceDir: "/tmp/max-test-workspace",
     isGroup: false,
     elevated: {
       enabled: true,
@@ -327,7 +327,7 @@ describe("handleBashChatCommand", () => {
         const result = await handleBashChatCommand(params);
 
         expect(result.text).toContain(`elevated is not available right now (runtime=${runtime})`);
-        expect(result.text).toContain(`aurotrone sandbox explain --session ${sessionKey}`);
+        expect(result.text).toContain(`max sandbox explain --session ${sessionKey}`);
         expect(result.text).not.toContain("agent:main:telegram:slash-session");
         expect(createExecToolMock).not.toHaveBeenCalled();
       });
@@ -337,7 +337,7 @@ describe("handleBashChatCommand", () => {
   it("runs bash in a placed session through the placement's executable sandbox", async () => {
     await withStateDirEnv("bash-placed-", async () => {
       const sessionKey = "agent:main:main";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         commands: { bash: true },
         agents: { defaults: { sandbox: { mode: "all" } } },
       };
@@ -395,7 +395,7 @@ describe("handleBashChatCommand", () => {
     async ({ sandbox, inSandbox }) => {
       await withStateDirEnv("bash-required-", async () => {
         const sessionKey = "agent:main:main";
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           commands: { bash: true },
           agents: { defaults: { sandbox: { mode: "all" } } },
         };

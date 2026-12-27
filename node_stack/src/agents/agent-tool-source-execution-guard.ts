@@ -9,7 +9,7 @@ import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 
 const executionBudgetContext = resolveGlobalSingleton(
-  Symbol.for("aurotrone.agentToolExecutionBudgetContext"),
+  Symbol.for("max.agentToolExecutionBudgetContext"),
   () => new AsyncLocalStorage<{ admit: () => void }>(),
 );
 
@@ -68,7 +68,7 @@ export function runWithAgentToolSourceExecutionScope<T>(
   return runWithSessionSourceScope(source, run, { checkAfter: false });
 }
 
-const SOURCE_EXECUTION_GUARD = Symbol.for("aurotrone.agentToolSourceExecutionGuard");
+const SOURCE_EXECUTION_GUARD = Symbol.for("max.agentToolSourceExecutionGuard");
 type GuardedAgentTool = AnyAgentTool & { [SOURCE_EXECUTION_GUARD]?: SessionSourceAssertion };
 
 function appendSourceExecutionGuard(tool: GuardedAgentTool, guard: SessionSourceAssertion): void {

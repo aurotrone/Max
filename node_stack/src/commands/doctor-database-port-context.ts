@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { z } from "zod";
 import { collectIncludePathsRecursive } from "../config/includes-scan.js";
 import { readConfigFileSnapshotForWrite } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { resolveStateClientCredentialEnvironment } from "../infra/client-credential-paths.js";
 import {
   PortClientCredentialMismatchError,
@@ -45,7 +45,7 @@ export const databasePortFamilySchema = z.enum([
 export type DatabasePortFamily = z.infer<typeof databasePortFamilySchema>;
 
 export function assertPortSelection(
-  config: AurotroneConfig,
+  config: MaxConfig,
   to?: DatabaseEngineId,
   family?: DatabasePortFamily,
 ) {
@@ -149,7 +149,7 @@ export function refuse(ctx: Context, observed: string, required: string): never 
 export function refuseFailure(ctx: Context, error: unknown): never {
   if (error instanceof PortClientCredentialMismatchError) {
     throw new DatabasePortError(
-      `Database port ${ctx.phase}: ${ctx.target}; ${error.message} Restore the archive with aurotrone backup restore before retrying.`,
+      `Database port ${ctx.phase}: ${ctx.target}; ${error.message} Restore the archive with max backup restore before retrying.`,
     );
   }
   if (error instanceof DatabasePortError) {
@@ -236,7 +236,7 @@ export async function readDatabasePortConfigSnapshot(ctx: Context) {
   privatePaths(ctx, Object.keys(value.writeOptions.includeFileTargetsForWrite ?? {}));
   return value;
 }
-export function postgresConfig(config: AurotroneConfig): AurotroneConfig {
+export function postgresConfig(config: MaxConfig): MaxConfig {
   return { ...config, database: { ...config.database, engine: "postgres", families: undefined } };
 }
 export function capacity(ctx: Context, files: { path: string; size: number }[]) {
@@ -270,7 +270,7 @@ export function finalize(ctx: Context, outcome: "ported" | "rolled-back") {
   const legacyBinding = current.artifacts.find(
     (artifact) => artifact.path === path.join(ctx.directory, "client-credential-binding.json"),
   );
-  const globalSharedPath = path.join(ctx.stateDir, "state", "aurotrone.sqlite");
+  const globalSharedPath = path.join(ctx.stateDir, "state", "max.sqlite");
   if (legacyBinding && !current.targets.some((target) => livePath(target) === globalSharedPath)) {
     refuse(ctx, "credential binding without shared target", "captured shared store");
   }

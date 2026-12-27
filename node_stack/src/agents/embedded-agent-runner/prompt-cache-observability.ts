@@ -1,11 +1,11 @@
-import { registerSessionResourceCleanup } from "@aurotrone/ai/internal/runtime";
+import { registerSessionResourceCleanup } from "@max/ai/internal/runtime";
 import {
   sortPromptCacheToolsByName,
   splitSystemPromptCacheBoundary,
-} from "@aurotrone/ai/internal/shared";
-import { getPublishedRuntimeToolInputSchema } from "@aurotrone/ai/internal/tool-schema";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+} from "@max/ai/internal/shared";
+import { getPublishedRuntimeToolInputSchema } from "@max/ai/internal/tool-schema";
+import { stableStringify } from "@max/normalization-core";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import type { ContextEnginePromptCacheObservationChange as PromptCacheChange } from "../../context-engine/types.js";
 import { createDedupeCache } from "../../infra/dedupe.js";
 import type { Message } from "../../llm/types.js";
@@ -396,7 +396,7 @@ export function beginPromptCacheObservation(
           : (code === "systemPrompt" || code === "systemPromptSuffix") &&
             !previous?.systemPromptRebuilt,
       );
-  if (process.env.AUROTRONE_PROMPT_CACHE_ASSERT === "1" && (violation || prefixChanges.length)) {
+  if (process.env.MAX_PROMPT_CACHE_ASSERT === "1" && (violation || prefixChanges.length)) {
     const detail = [violation, ...prefixChanges]
       .filter((change) => change !== undefined)
       .map((change) => `${change.code}(${change.detail})`)

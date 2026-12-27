@@ -34,18 +34,18 @@ const path = (...rest: Array<string | number>) => ["channels", "telegram", ...re
 
 describe("channel config draft", () => {
   it("shows edits over the saved values without changing them", () => {
-    const base = { botToken: "__AUROTRONE_REDACTED__", allowFrom: ["a"] };
+    const base = { botToken: "__MAX_REDACTED__", allowFrom: ["a"] };
     const value = applyChannelConfigEdits(base, "telegram", [
       { path: path("botToken"), value: "123:partial" },
       { path: path("allowFrom", 1), value: "b" },
     ]);
     expect(value).toEqual({ botToken: "123:partial", allowFrom: ["a", "b"] });
-    expect(base).toEqual({ botToken: "__AUROTRONE_REDACTED__", allowFrom: ["a"] });
+    expect(base).toEqual({ botToken: "__MAX_REDACTED__", allowFrom: ["a"] });
   });
 
   it("sends only what changed, leaving untouched secrets off the wire", () => {
     const built = buildChannelConfigPatch({
-      base: { botToken: "__AUROTRONE_REDACTED__", dmPolicy: "pairing" },
+      base: { botToken: "__MAX_REDACTED__", dmPolicy: "pairing" },
       channelId: "telegram",
       edits: [{ path: path("dmPolicy"), value: "open" }],
       schema,
@@ -68,7 +68,7 @@ describe("channel config draft", () => {
 
   it("deletes a cleared field and confirms replaced arrays", () => {
     const built = buildChannelConfigPatch({
-      base: { botToken: "__AUROTRONE_REDACTED__", allowFrom: ["a", "b"], proxy: { url: "x" } },
+      base: { botToken: "__MAX_REDACTED__", allowFrom: ["a", "b"], proxy: { url: "x" } },
       channelId: "telegram",
       edits: [
         { path: path("botToken"), value: undefined },
@@ -98,7 +98,7 @@ describe("channel config draft", () => {
 });
 
 describe("channel edits over stored secrets", () => {
-  const base = { botToken: "__AUROTRONE_REDACTED__", proxy: "http://x" };
+  const base = { botToken: "__MAX_REDACTED__", proxy: "http://x" };
   const root = { channels: { telegram: base } };
   const tokenPath = ["channels", "telegram", "botToken"];
 
@@ -115,7 +115,7 @@ describe("channel edits over stored secrets", () => {
 });
 
 describe("channel edits over references", () => {
-  const REDACTED = "__AUROTRONE_REDACTED__";
+  const REDACTED = "__MAX_REDACTED__";
   const token = ["channels", "telegram", "botToken"];
   const secretRefId = ["channels", "telegram", "webhookSecret", "id"];
   const config = {
@@ -163,7 +163,7 @@ describe("channel edits over references", () => {
 });
 
 describe("channel edits of whole lists containing secrets", () => {
-  const REDACTED = "__AUROTRONE_REDACTED__";
+  const REDACTED = "__MAX_REDACTED__";
   const listPath = ["channels", "telegram", "accounts"];
   const base = {
     accounts: [

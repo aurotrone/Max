@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildReplyUsageState } from "../../auto-reply/reply/reply-usage-state.js";
 import { prepareSessionUsageUpdate } from "../../auto-reply/reply/session-usage.js";
 import * as runtimeConfig from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as runRegistry from "../../infra/agent-run-registry.js";
 import { resolveModelCostConfig } from "../../model-catalog/usage-pricing.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
@@ -494,7 +494,7 @@ describe("runEmbeddedAgentEntry", () => {
 
   it("honors configured endpoint equivalence when publishing a receipt", async () => {
     const row = { ...makeModel("team/chat"), responseModelEquivalent: true };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       models: { providers: { broker: { baseUrl: "https://broker.example/v1", models: [row] } } },
     };
     const result = await runReceipt(
@@ -633,7 +633,7 @@ describe("fallback usage accounting", () => {
       state.cliBackends.add(fallbackRoute.provider);
     }
     const entry = await runEntry({
-      harness: createDirectHarness(undefined, "aurotrone"),
+      harness: createDirectHarness(undefined, "max"),
       runCandidate: async (provider, model, options) => {
         const selected = options.isFallbackRetry
           ? { input: 10, output: 2, total: 12 }
@@ -669,7 +669,7 @@ describe("fallback usage accounting", () => {
     expect(meta.lastCallUsage).toEqual({ input: 3, output: 1, total: 4 });
   });
 
-  it.each(["aurotrone", "codex"])(
+  it.each(["max", "codex"])(
     "keeps earlier eligible work when the %s winner is preflight",
     async (winner) => {
       state.cliBackends.add(primaryRoute.provider);
@@ -721,7 +721,7 @@ describe("fallback usage accounting", () => {
     async (started) => {
       usePrimaryFallback(undefined, "exhausted");
       const entry = await runEntry({
-        harness: createDirectHarness(undefined, "aurotrone"),
+        harness: createDirectHarness(undefined, "max"),
         runCandidate: async (provider, model, options) => {
           if (started) {
             options.observeMeteredPhase?.("model_call_started");

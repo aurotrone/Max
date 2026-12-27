@@ -7,7 +7,7 @@ import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { withSqlitePostCommitPublications } from "../../infra/sqlite-post-commit.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { withMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import type {
   SessionAccessScope,
@@ -53,7 +53,7 @@ export function readSessionStoreSummaryReadOnly(
       options.agentIds.map((agentId) => [agentId, { count: 0, recent: [] }]),
     ),
   };
-  const result = withAurotroneAgentDatabaseReadOnly(
+  const result = withMaxAgentDatabaseReadOnly(
     (database) =>
       readWithCanonicalSessionReaderContinuation(database, options.continuation, () =>
         withSqlitePostCommitPublications(sqlPublicationAnchor(database.db), () =>

@@ -1,12 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { waitForBrowserStartup } from "../sdk-node-runtime.js";
 import { getChromeMcpModule } from "./chrome-mcp.runtime.js";
 import type { RunningChrome } from "./chrome.js";
-import { stopAurotroneChrome, stopOwnedAurotroneChrome } from "./chrome.js";
+import { stopMaxChrome, stopOwnedMaxChrome } from "./chrome.js";
 import { withChromeProfileLifecycleLock } from "./chrome.profile-lifecycle-lock.js";
 import {
   isLocalManagedProfile,
@@ -404,7 +404,7 @@ export function beginProfileTransition(
   const ownerProfile = params.runtime.profile;
   const managedChrome =
     params.managedChrome &&
-    ownerProfile.driver === "aurotrone" &&
+    ownerProfile.driver === "max" &&
     ownerProfile.cdpIsLoopback &&
     !ownerProfile.attachOnly
       ? { mode: params.managedChrome, profile: ownerProfile, resolved: params.state.resolved }
@@ -468,7 +468,7 @@ export function beginProfileTransition(
         }
         for (const running of managedHandles) {
           try {
-            await stopAurotroneChrome(running);
+            await stopMaxChrome(running);
             releaseProfileHandle(runtime, running);
             stopped = true;
           } catch (err) {
@@ -515,7 +515,7 @@ export function beginProfileTransition(
         }
         if (managedChrome) {
           const { mode, profile, resolved } = managedChrome;
-          const result = await stopOwnedAurotroneChrome(resolved, profile);
+          const result = await stopOwnedMaxChrome(resolved, profile);
           if (result.status === "unverified") {
             const operation =
               mode === "stop"

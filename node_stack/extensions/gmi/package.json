@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/gmi-provider",
+  "name": "@max/gmi-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone GMI Cloud provider plugin.",
+  "description": "Max GMI Cloud provider plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/gmi-provider",
-      "npmSpec": "@aurotrone/gmi-provider",
+      "aurohubSpec": "aurohub:@max/gmi-provider",
+      "npmSpec": "@max/gmi-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.6.8"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

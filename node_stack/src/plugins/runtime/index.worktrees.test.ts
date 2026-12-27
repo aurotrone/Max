@@ -29,7 +29,7 @@ const createParams = { ...owner, repoRoot: "/repo", name: "plugin-owned" };
 const request = { ...createParams, path: "/checkout" };
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", roots.make("plugin-worktree-owner-"));
+  vi.stubEnv("MAX_STATE_DIR", roots.make("plugin-worktree-owner-"));
   vi.spyOn(config, "getRuntimeConfig").mockReturnValue({});
   vi.spyOn(gatewayOwner, "captureGatewayStateOwner").mockReturnValue(undefined);
   vi.spyOn(gatewayLock, "readActiveGatewayLockIdentity").mockResolvedValue({

@@ -1,4 +1,4 @@
-import { createRouter, definePage } from "@aurotrone/uirouter";
+import { createRouter, definePage } from "@max/uirouter";
 import { onTestFinished } from "vitest";
 import type { ApplicationRouter, RouteId } from "../app-routes.ts";
 

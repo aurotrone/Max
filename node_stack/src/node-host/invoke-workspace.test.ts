@@ -7,8 +7,8 @@ import { createPluginRecord } from "../plugins/loader-records.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeHostCommandContext,
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeHostCommandContext,
 } from "../plugins/types.node-host.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { withNodeHostPluginInvocation } from "./invoke-plugin-context.js";
@@ -142,9 +142,9 @@ describe("node workspace invocation ownership", () => {
       sessionKey: "agent:main:managed",
     };
     let retainedAcquire:
-      | NonNullable<AurotronePluginNodeHostCommandContext["acquireManagedWorkspace"]>
+      | NonNullable<MaxPluginNodeHostCommandContext["acquireManagedWorkspace"]>
       | undefined;
-    const handle = vi.fn<AurotronePluginNodeHostCommand["handle"]>(
+    const handle = vi.fn<MaxPluginNodeHostCommand["handle"]>(
       async (paramsJSON, _io, context) => {
         expect(JSON.parse(paramsJSON ?? "{}")).toEqual({ sessionKey: "agent:main:other" });
         expect(context?.sessionKey).toBe(workspaceRequest.sessionKey);
@@ -224,12 +224,12 @@ describe("node workspace invocation ownership", () => {
         | Promise<
             Awaited<
               ReturnType<
-                NonNullable<AurotronePluginNodeHostCommandContext["acquireManagedWorkspaceAsync"]>
+                NonNullable<MaxPluginNodeHostCommandContext["acquireManagedWorkspaceAsync"]>
               >
             >
           >
         | undefined;
-      let retainedAcquire: AurotronePluginNodeHostCommandContext["acquireManagedWorkspaceAsync"];
+      let retainedAcquire: MaxPluginNodeHostCommandContext["acquireManagedWorkspaceAsync"];
       const registry = createEmptyPluginRegistry();
       registry.plugins = [
         createPluginRecord({

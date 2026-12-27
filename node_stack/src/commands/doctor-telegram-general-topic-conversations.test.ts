@@ -12,7 +12,7 @@ import {
   resolveSqliteReadScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -22,11 +22,11 @@ import { initialDoctorHealthContribution } from "../flows/doctor-health-contribu
 import { resolveDoctorContributionHealthChecks } from "../flows/doctor-health-contributions.js";
 import { runDoctorHealthRepairs } from "../flows/doctor-repair-flow.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../state/max-agent-db.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 
@@ -42,7 +42,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
       cleanup();
     }),
   );
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let env: NodeJS.ProcessEnv;
   let storePath: string;
   async function repair() {
@@ -83,7 +83,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
     } as const;
     const legacyRef = buildConversationRef({ ...identity, peerId });
     const canonicalRef = buildConversationRef({ ...identity, peerId: group });
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       ({ db }) => {
         db.exec("PRAGMA defer_foreign_keys = ON");
         db.prepare(`UPDATE conversations SET conversation_id = ?, peer_id = ?, delivery_target = ?
@@ -134,14 +134,14 @@ describe("doctor Telegram General-topic conversation repair", () => {
   }
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-    const root = tempDirs.make("aurotrone-doctor-telegram-topic-");
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
+    const root = tempDirs.make("max-doctor-telegram-topic-");
     storePath = path.join(root, "sessions.json");
     cfg = { session: { store: storePath } };
     env = {
       ...process.env,
-      AUROTRONE_CONFIG_PATH: path.join(root, "missing-aurotrone.json"),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "missing-max.json"),
+      MAX_STATE_DIR: path.join(root, "state"),
     };
   });
 
@@ -152,7 +152,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
       "topic-1-session",
     );
     await resume(group);
-    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
+    const database = openMaxAgentDatabase(toDatabaseOptions(resolveSqliteReadScope(scope)));
     database.db
       .prepare("UPDATE conversations SET delivery_target = ? WHERE conversation_id = ?")
       .run(`telegram:${group}`, legacyRef);
@@ -163,7 +163,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
       VALUES ('legacy-delivery', 'send', ?, ?, 'hash', 'sent', 'message-1', '1', 100, 100)`)
       .run(legacyRef, scope.sessionKey);
     expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
 
     const repaired = await repair();
@@ -179,7 +179,7 @@ describe("doctor Telegram General-topic conversation repair", () => {
         .all("legacy-delivery"),
     ).toEqual([{ conversation_id: canonicalRef }]);
     expect(database.db.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: AUROTRONE_AGENT_SCHEMA_VERSION,
+      user_version: MAX_AGENT_SCHEMA_VERSION,
     });
 
     const repeated = await repair();
@@ -196,8 +196,8 @@ describe("doctor Telegram General-topic conversation repair", () => {
     const contribution = initialDoctorHealthContribution(
       "doctor:telegram-general-topic-conversations",
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
+    vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
+    vi.stubEnv("MAX_CONFIG_PATH", env.MAX_CONFIG_PATH);
     const ctx = (shouldRepair: boolean) =>
       createDoctorHealthFlowContext({
         cfg,

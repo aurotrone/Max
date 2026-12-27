@@ -28,7 +28,7 @@ const featureMethods = [
   "sessions.catalog.list",
   "sessions.catalog.read",
 ];
-const visiblePane = "aurotrone-chat-pane.chat-pane-cache__pane--visible";
+const visiblePane = "max-chat-pane.chat-pane-cache__pane--visible";
 const exactText = (root: Page | Locator, text: string) => root.getByText(text, { exact: true });
 type CatalogPane = HTMLElement & {
   active: boolean;
@@ -193,7 +193,7 @@ suite.define(() => {
       await viewer.waitFor({ state: "hidden" });
       await exactText(page, handoffReason).waitFor();
       expect(await page.locator(`${visiblePane} textarea`).isDisabled()).toBe(true);
-      await page.screenshot({ path: ".aurotrone/tmp/beam-talk-proof/before.png" });
+      await page.screenshot({ path: ".max/tmp/beam-talk-proof/before.png" });
       const file = {
         name: "brief.pdf",
         sizeBytes: 8,
@@ -204,7 +204,7 @@ suite.define(() => {
       await gateway.emitGatewayEvent("sessions.catalog.routes.changed", { generation: 1 });
       const downloadPdf = thread.getByRole("button", { name: "Download brief.pdf" });
       await downloadPdf.waitFor();
-      await page.screenshot({ path: ".aurotrone/tmp/beam-talk-proof/with-pdf.png" });
+      await page.screenshot({ path: ".max/tmp/beam-talk-proof/with-pdf.png" });
       expect(
         (await gateway.getRequests("beam.owned.read")).map((request) => request.params),
       ).not.toContainEqual(
@@ -251,7 +251,7 @@ suite.define(() => {
       await exactText(page, "My owned Beam is readable without operator.read.").waitFor();
       const composer = page.locator(`${visiblePane} .agent-chat__composer-combobox > textarea`);
       await composer.fill("Continue my published conversation");
-      await page.screenshot({ path: ".aurotrone/tmp/beam-talk-proof/after.png" });
+      await page.screenshot({ path: ".max/tmp/beam-talk-proof/after.png" });
       await composer.press("Enter");
       const adoption = await gateway.waitForRequest("beam.owned.continue");
       expect(adoption.params).toMatchObject({
@@ -482,7 +482,7 @@ suite.define(() => {
           },
         });
         const activePane = page.locator(
-          "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
+          "max-chat-pane.chat-pane-cache__pane--active:not([inert])",
         );
         const composer = () => activePane.locator(".agent-chat__composer-combobox > textarea");
         const navigate = async (agentId: string, catalog = true) => {
@@ -512,7 +512,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}chat/${entrance === "cold link" ? `other${search}` : "main"}`,
         );
-        const sidebar = page.locator("aurotrone-app-sidebar");
+        const sidebar = page.locator("max-app-sidebar");
         if (entrance === "sidebar") {
           await sidebar.getByRole("button", { name: /Switch agent/ }).click();
           await sidebar
@@ -547,7 +547,7 @@ suite.define(() => {
         await assertOwner("other");
         expect(await composer().inputValue()).toBe("other retained draft");
         const mainPane = page
-          .locator("aurotrone-chat-pane")
+          .locator("max-chat-pane")
           .filter({ hasText: "main native transcript" });
         expect(await mainPane.count()).toBe(1);
         const readsBeforeReturn = (await gateway.getRequests("sessions.catalog.read")).length;
@@ -561,7 +561,7 @@ suite.define(() => {
         await selectChatLayoutAction(activePane, "Open split view");
         await navigate("main");
         const visiblePanes = page.locator(
-          "aurotrone-chat-pane.chat-pane-cache__pane--visible:not([inert])",
+          "max-chat-pane.chat-pane-cache__pane--visible:not([inert])",
         );
         const splitOwners = ["other", "main"];
         await expect.poll(() => visiblePanes.count()).toBe(2);
@@ -630,10 +630,10 @@ suite.define(() => {
   it("keeps old Beam links working and opens pretty shares under a non-main default agent", async () => {
     await suite.withPage({ viewport: { width: 1280, height: 720 } }, async ({ page }) => {
       const fullId = "0123456789abcdef0123456789abcdef";
-      const prettyPath = "/aurotrone/beam/pretty-beam-route-0123456789ab";
-      const queryPath = `/aurotrone/chat/research?catalog=beam&host=gateway&thread=${fullId}`;
+      const prettyPath = "/max/beam/pretty-beam-route-0123456789ab";
+      const queryPath = `/max/chat/research?catalog=beam&host=gateway&thread=${fullId}`;
       const gateway = await installMockGateway(page, {
-        basePath: "/aurotrone",
+        basePath: "/max",
         defaultAgentId: "research",
         featureMethods,
         methodResponses: {
@@ -714,19 +714,19 @@ suite.define(() => {
       await assertCatalogOwner();
       expect(new URL(page.url())).toMatchObject({ pathname: prettyPath, search: "" });
       for (const reference of ["0123456789ab", "old-title-0123456789ab"]) {
-        await page.goto(new URL(`/aurotrone/beam/${reference}`, suite.server.baseUrl).href);
+        await page.goto(new URL(`/max/beam/${reference}`, suite.server.baseUrl).href);
         await transcript.waitFor();
         await assertCatalogOwner();
         await expect.poll(() => new URL(page.url()).pathname).toBe(prettyPath);
       }
-      await page.goto(new URL("/aurotrone/chat/other", suite.server.baseUrl).href);
+      await page.goto(new URL("/max/chat/other", suite.server.baseUrl).href);
       const beamRow = page.locator("a", { hasText: "Pretty Beam route" }).first();
       await beamRow.waitFor();
       await beamRow.click();
       await transcript.waitFor();
       await assertCatalogOwner("other");
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(
-        `/aurotrone/chat/other?catalog=beam&host=gateway&thread=${fullId}`,
+        `/max/chat/other?catalog=beam&host=gateway&thread=${fullId}`,
       );
       expect((await gateway.getRequests("sessions.catalog.read")).at(-1)?.params).toMatchObject({
         agentId: "other",

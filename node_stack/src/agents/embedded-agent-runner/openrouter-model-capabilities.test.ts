@@ -1,13 +1,13 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createCorePluginStateSyncKeyedStore } from "../../plugin-state/plugin-state-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { closePreparedModelRuntimeSnapshots } from "../prepared-model-runtime.lifecycle.js";
 
@@ -79,9 +79,9 @@ function storedModels(namespace = "models.v4") {
 
 describe("openrouter-model-capabilities", () => {
   beforeEach(() => {
-    stateDir = mkdtempSync(join(tmpdir(), "aurotrone-openrouter-capabilities-"));
+    stateDir = mkdtempSync(join(tmpdir(), "max-openrouter-capabilities-"));
     resetPluginStateStoreForTests();
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     for (const key of [
       "ALL_PROXY",
       "all_proxy",
@@ -96,7 +96,7 @@ describe("openrouter-model-capabilities", () => {
   afterEach(async () => {
     try {
       await closePreparedModelRuntimeSnapshots();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       resetPluginStateStoreForTests();
     } finally {
       vi.unstubAllEnvs();
@@ -165,7 +165,7 @@ describe("openrouter-model-capabilities", () => {
     const module = await freshCapabilities("captured-store");
     const loading = module.load("acme/captured-model");
     await requested.promise;
-    await withEnvAsync({ AUROTRONE_STATE_DIR: join(stateDir, "successor") }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: join(stateDir, "successor") }, async () => {
       response.resolve(Response.json({ data: [{ id: "acme/captured-model" }] }));
       await loading;
       expect(storedModels().entries()).toEqual([]);

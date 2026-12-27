@@ -1,7 +1,7 @@
 ---
-summary: "Run Aurotrone with LM Studio"
+summary: "Run Max with LM Studio"
 read_when:
-  - You want to run Aurotrone with open source models via LM Studio
+  - You want to run Max with open source models via LM Studio
   - You want to set up and configure LM Studio
 title: "LM Studio"
 ---
@@ -40,7 +40,7 @@ daemon. For install and product docs, see [lmstudio.ai](https://lmstudio.ai/).
   </Step>
   <Step title="Run onboarding">
     ```bash
-    aurotrone onboard
+    max onboard
     ```
 
     Choose `LM Studio`, then pick a model at the `Default model` prompt.
@@ -60,10 +60,10 @@ daemon. For install and product docs, see [lmstudio.ai](https://lmstudio.ai/).
 Change the default model later:
 
 ```bash
-aurotrone models set lmstudio/qwen/qwen3.5-9b
+max models set lmstudio/qwen/qwen3.5-9b
 ```
 
-LM Studio model keys use an `author/model-name` format (e.g. `qwen/qwen3.5-9b`); Aurotrone model refs
+LM Studio model keys use an `author/model-name` format (e.g. `qwen/qwen3.5-9b`); Max model refs
 prepend the provider: `lmstudio/qwen/qwen3.5-9b`. Find the exact key for a model by running the
 command below and looking at the `key` field:
 
@@ -71,10 +71,10 @@ command below and looking at the `key` field:
 curl http://localhost:1234/api/v1/models
 ```
 
-After installing another model in LM Studio, refresh Aurotrone's model list:
+After installing another model in LM Studio, refresh Max's model list:
 
 ```bash
-aurotrone models list --provider lmstudio --refresh
+max models list --provider lmstudio --refresh
 ```
 
 In the default merge mode, refresh adds discovered models while preserving your
@@ -82,10 +82,10 @@ configured rows and their authored metadata, including names and context limits.
 An empty configured `models` array also supports discovery on an unauthenticated
 server. `models.mode: "replace"` keeps only explicitly configured models.
 
-Aurotrone reads the total parameter count from the LM Studio [model list](https://lmstudio.ai/docs/developer/rest/list)
+Max reads the total parameter count from the LM Studio [model list](https://lmstudio.ai/docs/developer/rest/list)
 during discovery. LM Studio can round this value. For example, `26B-A4B` means
 26 billion total parameters, with 4 billion active. If the count is missing or
-unrecognized, Aurotrone leaves the size unknown. Setup does not save the estimate
+unrecognized, Max leaves the size unknown. Setup does not save the estimate
 in your configuration.
 
 ## Non-interactive onboarding
@@ -93,13 +93,13 @@ in your configuration.
 Load your model before running either command:
 
 ```bash
-aurotrone onboard --non-interactive --accept-risk --skip-health --auth-choice lmstudio
+max onboard --non-interactive --accept-risk --skip-health --auth-choice lmstudio
 ```
 
 Or specify the connection details:
 
 ```bash
-aurotrone onboard \
+max onboard \
   --non-interactive \
   --accept-risk \
   --skip-health \
@@ -111,7 +111,7 @@ aurotrone onboard \
 
 For `--custom-model-id`, use the loaded model's key (e.g. `qwen/qwen3.5-9b`) without the
 `lmstudio/` prefix. Pass `--lmstudio-api-key` (or set `LM_API_TOKEN`) for authenticated
-servers; omit it for unauthenticated servers and Aurotrone stores a local non-secret marker instead.
+servers; omit it for unauthenticated servers and Max stores a local non-secret marker instead.
 `--custom-api-key` is still accepted for compatibility, but `--lmstudio-api-key` is preferred.
 
 This writes `models.providers.lmstudio` and sets the default model to `lmstudio/<custom-model-id>`.
@@ -136,7 +136,7 @@ context-sized output default. Existing saved configurations are not automaticall
 
 ### Chat transport and thinking
 
-Aurotrone uses LM Studio's [Anthropic-compatible Messages API](https://lmstudio.ai/docs/developer/anthropic-compat/messages)
+Max uses LM Studio's [Anthropic-compatible Messages API](https://lmstudio.ai/docs/developer/anthropic-compat/messages)
 for chat, including models saved with `api: "openai-completions"`. The shared Messages transport
 handles streaming text, thinking, images, tool calls, conversation replay, and token usage.
 Your server must provide `/v1/messages`. Embeddings continue to use the existing embeddings endpoint.
@@ -166,12 +166,12 @@ effort on a binary model. Explicit API choices other than
 <a id="streaming-usage-compatibility" />
 
 Both chat paths remove unsupported `pattern` constraints from tool schemas before sending them.
-Chat Completions requests include streaming usage; Aurotrone also recovers token counts from llama.cpp-style
+Chat Completions requests include streaming usage; Max also recovers token counts from llama.cpp-style
 `timings.prompt_n` / `timings.predicted_n` metadata when necessary.
 
 <a id="gemma-4-tool-call-recovery" />
 
-For Gemma 4 models on the Chat Completions path, Aurotrone can recover complete standalone
+For Gemma 4 models on the Chat Completions path, Max can recover complete standalone
 `<|tool_call>call:...<tool_call|>` batches returned as text. Native tool calls remain authoritative;
 truncated, cancelled, or incomplete textual calls are never executed.
 
@@ -208,32 +208,32 @@ Native discovery and preload support the same credentials as inference, includin
 store-backed SecretRefs and explicit `Authorization` headers. You do not need to
 copy a store-backed API key into an auth profile to enable preload.
 
-With preload enabled, Aurotrone routes chat requests to a loaded instance with
+With preload enabled, Max routes chat requests to a loaded instance with
 enough context for the selected model budget. A newly loaded instance is addressed by the
 identifier returned by LM Studio. Your configured model reference and conversation model identity
 keep the configured model key.
 
 Model loads use the configured provider `timeoutSeconds` (or the request timeout override),
 with a two-minute default matching embedding loads. Increase `models.providers.lmstudio.timeoutSeconds`
-for slow cold loads. If a load fails while every known loaded instance is too small, Aurotrone
+for slow cold loads. If a load fails while every known loaded instance is too small, Max
 reports the model and requested context instead of sending the prompt to a smaller instance.
 Wait for loading to finish in LM Studio and retry, or lower the model's `contextTokens`.
 
 With preload enabled, embedding requests also check that their model is loaded and route to the
 instance prepared for the configured context length. This avoids truncating input through a smaller
 loaded instance and lets memory embeddings recover after model eviction even when LM Studio JIT
-loading is disabled. If you select a loaded instance by its identifier, Aurotrone uses the
+loading is disabled. If you select a loaded instance by its identifier, Max uses the
 owning model's key for the embedding index and cache. An existing index built under that
-instance name needs fresh vectors. The first search can take longer while Aurotrone rebuilds it.
+instance name needs fresh vectors. The first search can take longer while Max rebuilds it.
 If a native preload fails and the subsequent embedding request also fails, the error includes
-the context length Aurotrone attempted alongside the inference error.
+the context length Max attempted alongside the inference error.
 
 ### Disabling preload
 
-LM Studio supports just-in-time (JIT) model loading, loading models on first request. Aurotrone
+LM Studio supports just-in-time (JIT) model loading, loading models on first request. Max
 preloads models through LM Studio's native load endpoint by default, which helps when JIT is
 disabled. To let LM Studio's JIT, idle TTL, and auto-evict behavior own model lifecycle instead,
-disable Aurotrone's preload step:
+disable Max's preload step:
 
 ```json5
 {
@@ -250,12 +250,12 @@ disable Aurotrone's preload step:
 }
 ```
 
-With preload disabled, Aurotrone checks the LM Studio [model list](https://lmstudio.ai/docs/developer/rest/list)
-once when the embedding provider starts. Aurotrone sends embedding requests to the owning model
+With preload disabled, Max checks the LM Studio [model list](https://lmstudio.ai/docs/developer/rest/list)
+once when the embedding provider starts. Max sends embedding requests to the owning model
 and leaves loading to LM Studio. A literal model key takes priority over an instance with the
 same name.
 
-If the model list is unavailable, Aurotrone uses the requested identifier. An explicit
+If the model list is unavailable, Max uses the requested identifier. An explicit
 `memory.search.remote.baseUrl` skips this lookup for names without `@`. Use a stable model
 key in these cases so reassigning an instance name cannot mix embeddings from different models.
 
@@ -291,11 +291,11 @@ the default trust.
 ### Context overflow
 
 For guided app setup, load a tool-capable model with a context length of at
-least 32,768 tokens. Aurotrone uses the loaded instance’s context length, not
+least 32,768 tokens. Max uses the loaded instance’s context length, not
 the advertised maximum. If setup asks for more context, reload the model in
 LM Studio with a larger context length, then try again.
 
-When LM Studio rejects a prompt because it exceeds the loaded context, Aurotrone attempts
+When LM Studio rejects a prompt because it exceeds the loaded context, Max attempts
 [compaction and retry](/concepts/compaction), including for older servers that report
 `Trying to keep the first N tokens` and `the model is loaded with context length of only M tokens, which is not enough`.
 If a single message is too large, shorten it or load the model with a larger context; compacting
@@ -305,7 +305,7 @@ does not trigger this recovery.
 ### Embedding model fails to load on a small host
 
 Memory indexing fails with `Model is unloaded` when LM Studio cannot allocate the embedding model's
-context. In Aurotrone 2026.11.3, a missing `models.providers.lmstudio.models` entry requested
+context. In Max 2026.11.3, a missing `models.providers.lmstudio.models` entry requested
 64,000 tokens, capped to the model's maximum. Loading a 32,768-token embedding model this way
 could exhaust a 16 GB host. Set a small `contextTokens` in the model entry to request a fixed budget:
 
@@ -329,14 +329,14 @@ could exhaust a 16 GB host. Set a small `contextTokens` in the model entry to re
 }
 ```
 
-After a successful preload, Aurotrone uses the prepared context to split long text documents before embedding them. Rebuild an existing index with `aurotrone memory index --force`, then search for a phrase near the end of a long note. Choose a context that also fits your queries and any custom input prefix. LM Studio can truncate oversized inputs and still return a vector.
+After a successful preload, Max uses the prepared context to split long text documents before embedding them. Rebuild an existing index with `max memory index --force`, then search for a phrase near the end of a long note. Choose a context that also fits your queries and any custom input prefix. LM Studio can truncate oversized inputs and still return a vector.
 
 To skip LM Studio for embeddings, [llmman](/providers/llmman#advanced-configuration) sizes the
 embedding context per daemon with `LLMMAN_CONTEXT_LENGTH`.
 
 ### Model discovery failures
 
-When a configured server cannot list models, Aurotrone reports an unavailable catalog or a
+When a configured server cannot list models, Max reports an unavailable catalog or a
 catalog authentication rejection. A refresh can keep the last successful inventory when the
 connection and credentials still match. A successful empty response clears discovered models;
 explicitly configured models remain available without discovery. Restore the server connection

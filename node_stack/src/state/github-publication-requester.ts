@@ -4,8 +4,8 @@ import {
   publicationSessionParticipationSchema,
   sessionParticipationTargetSchema,
 } from "../config/sessions/session-participation-source.js";
-import { operatorRecoveryPrincipalSchema } from "../gateway/aurotrone-id/tunnel-principal-schema.js";
-import type { AurotroneIdTunnelPrincipal } from "../gateway/aurotrone-id/tunnel-principal.js";
+import { operatorRecoveryPrincipalSchema } from "../gateway/max-id/tunnel-principal-schema.js";
+import type { MaxIdTunnelPrincipal } from "../gateway/max-id/tunnel-principal.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 
 const participationSchema = z.strictObject({
@@ -21,8 +21,8 @@ const requesterSchema = z
       z.strictObject({ kind: z.literal("system") }),
     ]),
     scopes: z.array(z.string().min(1)),
-    authenticationSource: z.enum(["aurotrone-id-member", "non-member"]).optional(),
-    aurotroneIdPrincipal: operatorRecoveryPrincipalSchema.optional(),
+    authenticationSource: z.enum(["max-id-member", "non-member"]).optional(),
+    maxIdPrincipal: operatorRecoveryPrincipalSchema.optional(),
     grant: z
       .strictObject({
         pluginId: z.string().min(1).max(128),
@@ -39,14 +39,14 @@ const requesterSchema = z
   })
   .refine((value) => value.actor.kind !== "system" || value.grant === null)
   .refine((value) =>
-    value.authenticationSource === "aurotrone-id-member"
-      ? value.aurotroneIdPrincipal?.kind === "member"
-      : value.authenticationSource !== "non-member" || value.aurotroneIdPrincipal?.kind !== "member",
+    value.authenticationSource === "max-id-member"
+      ? value.maxIdPrincipal?.kind === "member"
+      : value.authenticationSource !== "non-member" || value.maxIdPrincipal?.kind !== "member",
   )
   .refine(
     (value) =>
-      !value.aurotroneIdPrincipal ||
-      (value.actor.kind === "operator" && value.aurotroneIdPrincipal.kind !== "node"),
+      !value.maxIdPrincipal ||
+      (value.actor.kind === "operator" && value.maxIdPrincipal.kind !== "node"),
   )
   .refine(
     (value) =>
@@ -73,10 +73,10 @@ export type GitHubPublicationParticipation = Readonly<{
 export type GitHubPublicationRequesterSnapshot = Readonly<
   Omit<
     RequesterData,
-    "actor" | "scopes" | "aurotroneIdPrincipal" | "grant" | "origin" | "participation"
+    "actor" | "scopes" | "maxIdPrincipal" | "grant" | "origin" | "participation"
   > & {
     actor: Readonly<RequesterData["actor"]>;
-    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
+    maxIdPrincipal?: MaxIdTunnelPrincipal;
     scopes: readonly string[];
     grant: Readonly<
       Omit<NonNullable<RequesterData["grant"]>, "aliasBindingIds"> & {
@@ -122,7 +122,7 @@ export function deriveGitHubPublicationTaskId(
   const bytes = createHash("sha256")
     .update(
       JSON.stringify([
-        "aurotrone-github-publication-task",
+        "max-github-publication-task",
         origin.agentId,
         origin.sessionKey,
         origin.sessionId,
@@ -146,10 +146,10 @@ function immutableRequester(
     actor: Object.freeze(value.actor),
     scopes: Object.freeze([...new Set(value.scopes)].toSorted()),
     ...(value.authenticationSource ? { authenticationSource: value.authenticationSource } : {}),
-    ...(value.aurotroneIdPrincipal
+    ...(value.maxIdPrincipal
       ? {
-          aurotroneIdPrincipal: freezeJsonSnapshot(
-            operatorRecoveryPrincipalSchema.parse(value.aurotroneIdPrincipal),
+          maxIdPrincipal: freezeJsonSnapshot(
+            operatorRecoveryPrincipalSchema.parse(value.maxIdPrincipal),
           ),
         }
       : {}),
@@ -194,12 +194,12 @@ export function matchesGitHubPublicationRequester(
     encodeGitHubPublicationRequester(original) ===
     encodeGitHubPublicationRequester({
       ...current,
-      aurotroneIdPrincipal: original.aurotroneIdPrincipal ? current.aurotroneIdPrincipal : undefined,
+      maxIdPrincipal: original.maxIdPrincipal ? current.maxIdPrincipal : undefined,
       authenticationSource: original.authenticationSource
         ? current.authenticationSource
         : undefined,
       grant:
-        !original.aurotroneIdPrincipal && current.aurotroneIdPrincipal && current.grant === null
+        !original.maxIdPrincipal && current.maxIdPrincipal && current.grant === null
           ? original.grant
           : current.grant && original.grant
             ? { ...current.grant, aliasBindingIds: original.grant.aliasBindingIds }

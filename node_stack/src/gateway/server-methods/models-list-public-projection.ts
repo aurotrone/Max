@@ -1,6 +1,6 @@
-import { normalizeModelFamily } from "@aurotrone/model-catalog-core/model-catalog-types";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asPositiveSafeInteger as resolvePositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
+import { normalizeModelFamily } from "@max/model-catalog-core/model-catalog-types";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asPositiveSafeInteger as resolvePositiveSafeInteger } from "@max/normalization-core/number-coercion";
 import type {
   ModelCatalogProviderOutcome,
   ModelChoice,
@@ -13,7 +13,7 @@ import {
   readAccountModelServiceTiers,
 } from "../../agents/model-catalog-service-tiers.js";
 import type { ModelCatalogEntry, ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { supportsOpenAIResponsesFastMode } from "../../llm/providers/openai-fast-mode.js";
 import type { ProviderCatalogOutcome } from "../../plugins/provider-catalog.types.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -61,7 +61,7 @@ function resolveModelCatalogServiceTiers(params: {
     route,
   );
   if (
-    runtimeId === "aurotrone" &&
+    runtimeId === "max" &&
     normalizeProviderId(entry.provider) === "openai" &&
     credential.requirement === "api-key" &&
     route.authRequirement === "api-key" &&
@@ -80,7 +80,7 @@ function resolveModelCatalogServiceTiers(params: {
 
 export function projectModelServiceTiers(
   params: Parameters<typeof resolveModelCatalogServiceTiers>[0] & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     agentId?: string;
     pluginRegistry?: Pick<PluginRegistry, "agentHarnesses">;
   },

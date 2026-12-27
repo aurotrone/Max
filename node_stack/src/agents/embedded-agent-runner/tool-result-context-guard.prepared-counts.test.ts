@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { estimateStringCharsWithMinimumRawWeight } from "@aurotrone/normalization-core/cjk-chars";
-import type { Agent, AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { expectDefined } from "@max/normalization-core";
+import { estimateStringCharsWithMinimumRawWeight } from "@max/normalization-core/cjk-chars";
+import type { Agent, AgentMessage } from "max/plugin-sdk/agent-core";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
 import { projectSessionModelContextEntries } from "../sessions/session-manager-codec.js";
@@ -12,7 +12,7 @@ import {
   truncateToolResultMessage,
 } from "./tool-result-truncation.js";
 
-vi.mock("@aurotrone/normalization-core/cjk-chars", { spy: true });
+vi.mock("@max/normalization-core/cjk-chars", { spy: true });
 
 const countChars = vi.mocked(estimateStringCharsWithMinimumRawWeight);
 function guarded() {

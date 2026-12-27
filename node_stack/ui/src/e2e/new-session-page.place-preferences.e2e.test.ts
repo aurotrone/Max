@@ -1,4 +1,4 @@
-import { gatewayOriginScope } from "@aurotrone/gateway-client/browser";
+import { gatewayOriginScope } from "@max/gateway-client/browser";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import type { NewSessionPreference } from "../pages/new-session/preferences.ts";
@@ -42,7 +42,7 @@ async function seedLocalPreferences(page: Page, setup: NewSessionPreference) {
   const url = new URL(suite.server.baseUrl);
   const gateway = `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`;
   await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
-    key: `aurotrone.new-session.preferences.v1:${gatewayOriginScope(gateway)}`,
+    key: `max.new-session.preferences.v1:${gatewayOriginScope(gateway)}`,
     value: { agents: { main: savedSetup(setup) } },
   });
 }

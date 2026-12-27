@@ -1,7 +1,7 @@
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const { gatewayContextBindingOwnerKey, GatewayContextBindingOwner } = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gatewayContextBindingOwner"),
+  Symbol.for("max.gatewayContextBindingOwner"),
   () => {
     class BindingOwner {
       readonly #owner: object;

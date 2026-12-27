@@ -1,10 +1,10 @@
-import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
-import type { AurotroneLeasedExecServer } from "./sandbox-exec-server/types.js";
+import type { SandboxContext } from "max/plugin-sdk/sandbox";
+import type { MaxLeasedExecServer } from "./sandbox-exec-server/types.js";
 
 export const sandboxExecServerRegistry = {
-  servers: new Map<string | SandboxContext, Promise<AurotroneLeasedExecServer>>(),
+  servers: new Map<string | SandboxContext, Promise<MaxLeasedExecServer>>(),
   instructionReads: new WeakMap<SandboxContext, Set<string | null>>(),
-  async close(server: AurotroneLeasedExecServer): Promise<void> {
+  async close(server: MaxLeasedExecServer): Promise<void> {
     if (server.closed) {
       return;
     }

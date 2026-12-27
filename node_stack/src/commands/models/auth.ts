@@ -1,6 +1,6 @@
 import { cancel } from "@clack/prompts";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { removeProviderAuthProfilesWithLock } from "../../agents/auth-profiles.js";
 import { resolveDefaultTokenProfileId } from "../../agents/auth-profiles/identity.js";
 import { upsertAuthProfileWithLockOrThrow } from "../../agents/auth-profiles/profiles.js";
@@ -12,7 +12,7 @@ import { formatCliCommand } from "../../cli/command-format.js";
 import { parseDurationMs } from "../../cli/parse-duration.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { normalizeAgentModelRefForConfig } from "../../config/model-input.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   materializeUtilityModelSeparation,
   resolveUtilityModelSeparationError,
@@ -241,7 +241,7 @@ async function runProviderAuthMethod(
         config: login.config,
         env: login.env,
         agentDir: login.agentDir,
-        ...(login.env?.AUROTRONE_STATE_DIR ? { stateDir: login.env.AUROTRONE_STATE_DIR } : {}),
+        ...(login.env?.MAX_STATE_DIR ? { stateDir: login.env.MAX_STATE_DIR } : {}),
       });
       const profile = expectDefined(persisted[0], "persisted auth profile");
       persistedProfiles.push(profile);
@@ -313,7 +313,7 @@ async function runProviderAuthMethod(
       login.runtime.log(
         login.setDefault
           ? `Default model set to ${defaultModel}`
-          : `Default model available: ${defaultModel} (current default unchanged; run ${formatCliCommand(`aurotrone models set ${defaultModel}`)} to apply)`,
+          : `Default model available: ${defaultModel} (current default unchanged; run ${formatCliCommand(`max models set ${defaultModel}`)} to apply)`,
       );
     }
     if (login.result.notes && login.result.notes.length > 0) {
@@ -349,7 +349,7 @@ export async function modelsAuthSetupTokenCommand(
 ) {
   if (!process.stdin.isTTY) {
     throw new Error(
-      `setup-token requires an interactive TTY. In automation, use ${formatCliCommand("aurotrone models auth paste-token --provider <provider>")} instead.`,
+      `setup-token requires an interactive TTY. In automation, use ${formatCliCommand("max models auth paste-token --provider <provider>")} instead.`,
     );
   }
 
@@ -360,7 +360,7 @@ export async function modelsAuthSetupTokenCommand(
   const tokenProviders = listProvidersWithTokenMethods(context.providers);
   if (tokenProviders.length === 0) {
     throw new Error(
-      `No provider token-auth plugins found. Install one via \`${formatCliCommand("aurotrone plugins install")}\`.`,
+      `No provider token-auth plugins found. Install one via \`${formatCliCommand("max plugins install")}\`.`,
     );
   }
 
@@ -433,7 +433,7 @@ async function pasteManualAuthCredential(
       : provider === "anthropic"
         ? validateAnthropicSetupToken(input.replaceAll(/\s+/g, ""))
         : provider === "openai" && looksLikeOpenAIApiKey(input)
-          ? `That looks like an OpenAI API key. Use ${formatCliCommand("aurotrone models auth paste-api-key --provider openai")} for API-key auth.`
+          ? `That looks like an OpenAI API key. Use ${formatCliCommand("max models auth paste-api-key --provider openai")} for API-key auth.`
           : undefined;
   if (invalid) {
     throw new Error(invalid);
@@ -481,16 +481,16 @@ async function pasteManualAuthCredential(
     runtime.log(modelAccess);
   }
   if (mode === "token" && provider === "anthropic") {
-    runtime.log("Anthropic setup-token auth is supported in Aurotrone.");
-    runtime.log("Aurotrone prefers Claude CLI reuse when it is available on the host.");
-    runtime.log("Anthropic staff told us this Aurotrone path is allowed again.");
+    runtime.log("Anthropic setup-token auth is supported in Max.");
+    runtime.log("Max prefers Claude CLI reuse when it is available on the host.");
+    runtime.log("Anthropic staff told us this Max path is allowed again.");
   }
 }
 
 export async function modelsAuthAddCommand(opts: { agent?: string }, runtime: RuntimeEnv) {
   if (!process.stdin.isTTY) {
     throw new Error(
-      `models auth add requires an interactive TTY. In automation, use ${formatCliCommand("aurotrone models auth paste-token --provider <provider>")} when token auth is available.`,
+      `models auth add requires an interactive TTY. In automation, use ${formatCliCommand("max models auth paste-token --provider <provider>")} when token auth is available.`,
     );
   }
 
@@ -605,7 +605,7 @@ export async function runModelsAuthLoginFlowForGateway(
 
 async function runModelsAuthLoginFlow(
   opts: ModelsAuthLoginFlowOptions,
-  showScopeNote: (config: AurotroneConfig) => boolean | Promise<boolean>,
+  showScopeNote: (config: MaxConfig) => boolean | Promise<boolean>,
   offerAccountName = false,
 ): Promise<ModelsAuthLoginFlowResult> {
   const requestedProviderId = opts.provider
@@ -639,12 +639,12 @@ async function runModelsAuthLoginFlow(
   }
   if (authProviders.length === 0) {
     throw new Error(
-      `No provider plugins found. Install one via \`${formatCliCommand("aurotrone plugins install")}\`.`,
+      `No provider plugins found. Install one via \`${formatCliCommand("max plugins install")}\`.`,
     );
   }
   if (useProviderPicker) {
     await prompter.note(
-      `Provider "${requestedProviderId}" uses its own CLI login. Select a provider with an Aurotrone auth flow.`,
+      `Provider "${requestedProviderId}" uses its own CLI login. Select a provider with an Max auth flow.`,
       "Provider auth",
     );
   } else if (requestedProviderId && !requestedProvider) {
@@ -669,7 +669,7 @@ async function runModelsAuthLoginFlow(
 
   if (!selectedProvider) {
     throw new Error(
-      `Unknown provider. Run ${formatCliCommand("aurotrone models status")} or ${formatCliCommand("aurotrone plugins list")} to see available provider plugins.`,
+      `Unknown provider. Run ${formatCliCommand("max models status")} or ${formatCliCommand("max plugins list")} to see available provider plugins.`,
     );
   }
 
@@ -690,7 +690,7 @@ async function runModelsAuthLoginFlow(
     throw new Error(
       opts.ownerPluginId
         ? "The selected provider login is no longer available."
-        : `Unknown auth method. Run ${formatCliCommand("aurotrone models auth login --provider " + selectedProvider.id)} without --method to choose interactively.`,
+        : `Unknown auth method. Run ${formatCliCommand("max models auth login --provider " + selectedProvider.id)} without --method to choose interactively.`,
     );
   }
 
@@ -750,7 +750,7 @@ async function runModelsAuthLoginFlow(
       });
       if (!clearedStore) {
         throw new Error(
-          "auth store is busy; close other Aurotrone commands using this state directory and retry",
+          "auth store is busy; close other Max commands using this state directory and retry",
         );
       }
       opts.runtime.log(
@@ -797,7 +797,7 @@ export async function modelsAuthLoginCommand(
 ) {
   if (!process.stdin.isTTY) {
     throw new Error(
-      `models auth login requires an interactive TTY. In automation, use ${formatCliCommand("aurotrone models auth paste-token --provider <provider>")} when token auth is available.`,
+      `models auth login requires an interactive TTY. In automation, use ${formatCliCommand("max models auth paste-token --provider <provider>")} when token auth is available.`,
     );
   }
 

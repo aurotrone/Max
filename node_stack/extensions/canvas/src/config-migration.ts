@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
-import { resolveStateDir, resolveUserPath } from "aurotrone/plugin-sdk/state-paths";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { resolvePluginConfigObject } from "max/plugin-sdk/plugin-config-runtime";
+import { resolveStateDir, resolveUserPath } from "max/plugin-sdk/state-paths";
 import {
   asBoolean,
   asOptionalRecord as readRecord,
   readStringValue as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 
 const RETIRED_HOST_KEYS = ["root", "port", "liveReload"] as const;
 
-function readLegacyCanvasRoot(config: AurotroneConfig): unknown {
+function readLegacyCanvasRoot(config: MaxConfig): unknown {
   const legacyHost = readRecord(readRecord(config)?.canvasHost);
   const pluginHost = readRecord(resolvePluginConfigObject(config, "canvas")?.host);
   return { ...legacyHost, ...pluginHost }.root;
 }
 
 export function resolveLegacyCanvasDocumentsDir(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): string | null {
@@ -55,14 +55,14 @@ export function listLegacyCanvasDocumentIds(documentsDir: string): string[] {
       return [];
     }
     throw new Error(
-      `Cannot read Canvas documents at ${documentsDir}: ${String(error)}. Keep plugins.entries.canvas.config.host.root, fix access, then rerun "aurotrone doctor --fix".`,
+      `Cannot read Canvas documents at ${documentsDir}: ${String(error)}. Keep plugins.entries.canvas.config.host.root, fix access, then rerun "max doctor --fix".`,
       { cause: error },
     );
   }
 }
 
-export function migrateCanvasHostConfig(config: AurotroneConfig): {
-  config: AurotroneConfig;
+export function migrateCanvasHostConfig(config: MaxConfig): {
+  config: MaxConfig;
   changes: string[];
 } | null {
   const legacyHost = readRecord((config as { canvasHost?: unknown }).canvasHost);
@@ -89,7 +89,7 @@ export function migrateCanvasHostConfig(config: AurotroneConfig): {
     return null;
   }
 
-  const next = structuredClone(config) as AurotroneConfig & { canvasHost?: unknown };
+  const next = structuredClone(config) as MaxConfig & { canvasHost?: unknown };
   delete next.canvasHost;
   const enabled = asBoolean(existingHost?.enabled) ?? asBoolean(legacyHost?.enabled);
   const nextPlugins = readRecord(next.plugins) ?? {};

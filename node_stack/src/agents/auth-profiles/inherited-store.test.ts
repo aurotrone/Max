@@ -9,11 +9,11 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import {
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   createAuthProfileStoreFixture,
   createOAuthRefreshCredential,
@@ -50,14 +50,14 @@ let mainDir: string;
 let workerDir: string;
 beforeEach(() => {
   root = tempDirs.make("inherited-auth-");
-  env = { AUROTRONE_STATE_DIR: root };
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  env = { MAX_STATE_DIR: root };
+  vi.stubEnv("MAX_STATE_DIR", root);
   mainDir = path.join(root, "agents/main/agent");
   workerDir = path.join(root, "agents/worker/agent");
 });
 
 function persist(store: AuthProfileStore, agentId: string) {
-  const database = openAurotroneAgentDatabase({ agentId, env });
+  const database = openMaxAgentDatabase({ agentId, env });
   writePersistedAuthProfileStoreRaw(store, path.dirname(database.path), database);
   return database;
 }
@@ -70,13 +70,13 @@ function replaceFile(file: string, contents: string | Buffer) {
 afterEach(() => {
   clearRuntimeAuthProfileStoreSnapshots();
   closeAuthProfileReadPool();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
 it("omits only the current inherited owner's pending admission", () => {
-  const databasePath = path.join(mainDir, "aurotrone-agent.sqlite");
+  const databasePath = path.join(mainDir, "max-agent.sqlite");
   const pending = createAgentDatabaseInspectionRefusal({
     agentId: "main",
     paths: [databasePath],
@@ -123,7 +123,7 @@ it("omits only the current inherited owner's pending admission", () => {
 it("preserves unreadable, schema and unexpected inherited-store failures", () => {
   recordAgentDatabaseAdmissions([], { env, source: "startup" });
   for (const error of [
-    new AuthProfileStoreUnreadableError(path.join(mainDir, "aurotrone-agent.sqlite")),
+    new AuthProfileStoreUnreadableError(path.join(mainDir, "max-agent.sqlite")),
     new AgentDatabaseSchemaAdmissionInvalidError(),
     new Error("Owner store read failed"),
   ]) {
@@ -142,21 +142,21 @@ it("preserves unreadable, schema and unexpected inherited-store failures", () =>
 it.each(["shared-only", "local-and-shared"] as const)(
   "selects the scoped shared snapshot for %s auth reads",
   (mode) => {
-    const ambientRoot = tempDirs.make("aurotrone-auth-ambient-");
+    const ambientRoot = tempDirs.make("max-auth-ambient-");
     const ambient = createStore("custom:shared", "ambient-fixture");
     const scoped = createStore("custom:shared", "scoped-fixture");
     const local = createStore("custom:local", "local-fixture");
-    vi.stubEnv("AUROTRONE_STATE_DIR", ambientRoot);
+    vi.stubEnv("MAX_STATE_DIR", ambientRoot);
     noteCommittedSharedAuthStoreOwnership(
       { location: "state-db" },
-      { AUROTRONE_STATE_DIR: ambientRoot },
+      { MAX_STATE_DIR: ambientRoot },
     );
     setRuntimeAuthProfileStoreSnapshot(ambient);
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, env);
     setRuntimeAuthProfileStoreSnapshot(scoped);
     setRuntimeAuthProfileStoreSnapshot(local, workerDir);
-    vi.stubEnv("AUROTRONE_STATE_DIR", ambientRoot);
+    vi.stubEnv("MAX_STATE_DIR", ambientRoot);
 
     const result = readRuntimeAuthProfileStoreFromSnapshots({
       ...(mode === "local-and-shared" ? { agentDir: workerDir } : {}),
@@ -182,14 +182,14 @@ it.each([
   "model-runtime",
   "model-snapshot",
 ] as const)("keeps local credentials through a refused inherited store via %s", async (mode) => {
-  vi.stubEnv("AUROTRONE_AGENT_DIR", mainDir);
+  vi.stubEnv("MAX_AGENT_DIR", mainDir);
   prepareSharedAuthStoreOwnershipForNative();
   const local = createStore("custom:local", "local-fixture");
   const inherited = createStore("custom:shared", "inherited-fixture");
   const mainPath = persist(inherited, "main").path;
   persist(local, "worker");
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   const original = fs.readFileSync(mainPath);
   const runtime = createAuthProfileStoreRuntime(
     createExternalAuthRuntime(
@@ -256,7 +256,7 @@ function prepareModel(
   agentDir: string,
   inheritedAuthDir = agentDir,
 ) {
-  const context = captureAurotroneStateWorkerContext({ env });
+  const context = captureMaxStateWorkerContext({ env });
   return runtime.prepareAuthProfileStoreForModelRuntime(
     agentDir,
     { config: {}, inheritedAuthDir },
@@ -298,7 +298,7 @@ it.each(["explicit empty ids", "authoritative empty", "no overlay", "published o
       setRuntimeAuthProfileStoreSnapshot(published, agentDir);
     }
     if (emptyOverlay) {
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       closeAuthProfileReadPool();
       fs.writeFileSync(database.path, "The unused persisted source is unavailable");
     }

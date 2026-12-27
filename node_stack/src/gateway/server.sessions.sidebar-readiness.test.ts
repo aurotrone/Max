@@ -1,10 +1,10 @@
 import { Worker } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import type { SessionsListResult } from "./session-utils.types.js";
 import {
   connectOk,
@@ -78,7 +78,7 @@ it("serves unchanged sidebar rows while another agent's SQLite read is held", as
       sessionChanges.emit({
         agentId: otherAgent,
         sessionKey: otherKey,
-        storePath: resolveAurotroneAgentSqlitePath({ agentId: otherAgent }),
+        storePath: resolveMaxAgentSqlitePath({ agentId: otherAgent }),
         factsInvalidated: true,
       });
       otherRead = rpcReq(ws, "sessions.describe", { key: otherKey }, signal);

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
+import { resolveTestNodeExecPath } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 
 it("releases a finished tool call's caller state while its operation signal keeps the reason", () => {
@@ -29,7 +29,7 @@ it("releases a finished tool call's caller state while its operation signal keep
       globalThis.gc();
     }
     assert.equal(attempt.deref(), undefined);
-    assert.equal(operationSignal.reason.message, "Aurotrone dynamic tool call finished.");
+    assert.equal(operationSignal.reason.message, "Max dynamic tool call finished.");
     console.log("Caller state released");
   `;
   const result = spawnSync(

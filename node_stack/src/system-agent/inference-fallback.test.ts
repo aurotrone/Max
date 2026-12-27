@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import * as modelAuth from "../agents/model-auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { verifySystemAgentInferenceWithFallback } from "./inference-fallback.js";
 import * as inferenceRoute from "./inference-route.js";
@@ -11,11 +11,11 @@ import type { VerifySetupInferenceResult } from "./setup-inference.js";
 afterEach(() => vi.restoreAllMocks());
 const runtime = {} as RuntimeEnv;
 const unavailable = { ok: false, status: "unavailable", error: "down" } as const;
-const roster = (ids: string[]): AurotroneConfig => ({
+const roster = (ids: string[]): MaxConfig => ({
   agents: { entries: Object.fromEntries(ids.map((id) => [id, {}])) },
 });
 type Options = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   provider?: (agentId: string) => string;
   hasAuth?: typeof modelAuth.hasAvailableAuthForProvider;
   winner?: string;
@@ -31,7 +31,7 @@ async function exercise(attempts: string[], options: Options = {}) {
       }
       return {
         runner: "embedded",
-        agentHarnessRuntimeOverride: "aurotrone",
+        agentHarnessRuntimeOverride: "max",
         runConfig: {},
         sourceConfig: {},
         model: "model",
@@ -66,7 +66,7 @@ it("does not claim providers are unconfigured when no route can be verified", as
   expect(await verifySystemAgentInferenceWithFallback({ runtime, config: {} })).toEqual({
     ok: false,
     status: "unknown",
-    error: "Aurotrone could not verify a usable inference route. Check model setup and try again.",
+    error: "Max could not verify a usable inference route. Check model setup and try again.",
   });
 });
 

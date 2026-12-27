@@ -86,15 +86,15 @@ it.each([false, true])(
 it("retains unavailable-plugin repair guidance in update warnings", async () => {
   const checkId = "core/doctor/codex-session-routes";
   const message =
-    'Plugin "codex" is unavailable: health API could not be verified. Run `aurotrone doctor --fix`.';
+    'Plugin "codex" is unavailable: health API could not be verified. Run `max doctor --fix`.';
   registerBundledHealthChecks.mockReturnValue([
     { checkId, source: "codex", severity: "warning", message },
   ]);
-  const root = tempDirs.make("aurotrone-doctor-plugin-availability-");
+  const root = tempDirs.make("max-doctor-plugin-availability-");
   const ctx = createDoctorHealthFlowContext({
     cfg: { agents: { defaults: { workspace: root } } },
-    configPath: `${root}/aurotrone.json`,
-    env: { AUROTRONE_STATE_DIR: root, AUROTRONE_UPDATE_POST_CORE: "1" },
+    configPath: `${root}/max.json`,
+    env: { MAX_STATE_DIR: root, MAX_UPDATE_POST_CORE: "1" },
     updateWarnings: ["earlier warning"],
   });
   ctx.prompter.shouldRepair = true;
@@ -126,11 +126,11 @@ it("has structured repair work only while a plugin check that can repair has a f
     description: "Synthetic diagnostic",
     detect: async () => [finding("example/report-only")],
   });
-  const root = tempDirs.make("aurotrone-doctor-structured-pending-");
+  const root = tempDirs.make("max-doctor-structured-pending-");
   const ctx = createDoctorHealthFlowContext({
     cfg: { agents: { defaults: { workspace: root } } },
-    configPath: `${root}/aurotrone.json`,
-    env: { AUROTRONE_STATE_DIR: root },
+    configPath: `${root}/max.json`,
+    env: { MAX_STATE_DIR: root },
   });
   const pending = () => checkStructuredHealthRepairsContributionPending(ctx);
 

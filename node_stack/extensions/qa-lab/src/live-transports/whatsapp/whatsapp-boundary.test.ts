@@ -26,11 +26,11 @@ describe("WhatsApp QA transport boundary", () => {
     );
     for (const [file, source] of sources) {
       expect(source, file).not.toMatch(/extensions\/whatsapp\/src/u);
-      expect(source, file).not.toMatch(/@aurotrone\/whatsapp\/src/u);
+      expect(source, file).not.toMatch(/@max\/whatsapp\/src/u);
     }
     expect(
       sources
-        .filter(([, source]) => source.includes("@aurotrone/whatsapp/api.js"))
+        .filter(([, source]) => source.includes("@max/whatsapp/api.js"))
         .map(([file]) => path.relative(process.cwd(), file)),
     ).toContain("extensions/qa-lab/src/live-transports/whatsapp/adapter.runtime.ts");
   });

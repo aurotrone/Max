@@ -1,8 +1,8 @@
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
-import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import { optionalPositiveIntegerSchema } from "max/plugin-sdk/channel-actions";
+import { readPositiveIntegerParam } from "max/plugin-sdk/param-readers";
 import { Type } from "typebox";
-import type { AurotronePluginApi } from "../runtime-api.js";
+import type { MaxPluginApi } from "../runtime-api.js";
 import { assertFeishuApiSuccess } from "./api-response.js";
 import { resolveFeishuChatType } from "./chat-type.js";
 import { createFeishuClient } from "./client.js";
@@ -166,7 +166,7 @@ export async function getFeishuMemberInfo(
   };
 }
 
-export function registerFeishuChatTools(api: AurotronePluginApi) {
+export function registerFeishuChatTools(api: MaxPluginApi) {
   registerFeishuTool(api, {
     family: "chat",
     name: "feishu_chat",

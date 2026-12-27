@@ -6,7 +6,7 @@ import { getResolvedLoggerSettings, resetLogger, setLoggerOverride } from "./log
 import { loggingState } from "./state.js";
 
 const defaultMaxFileBytes = 100 * 1024 * 1024;
-const testLogPath = path.join(os.tmpdir(), "aurotrone-test-env-log-level.log");
+const testLogPath = path.join(os.tmpdir(), "max-test-env-log-level.log");
 function configure(overrides: Parameters<typeof setLoggerOverride>[0]) {
   setLoggerOverride({
     level: "error",
@@ -21,7 +21,7 @@ const envWarnings = (spy: ReturnType<typeof captureStderr>) =>
   spy.mock.calls.map(([line]) => String(line));
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", undefined);
+  vi.stubEnv("MAX_LOG_LEVEL", undefined);
   loggingState.invalidEnvLogLevelValue = null;
   resetLogger();
 });
@@ -35,7 +35,7 @@ afterEach(() => {
 
 it("applies a valid env override to both file and console levels", async () => {
   configure({ consoleStyle: "json" });
-  process.env.AUROTRONE_LOG_LEVEL = "debug";
+  process.env.MAX_LOG_LEVEL = "debug";
 
   expect(await getResolvedLoggerSettings()).toEqual({
     level: "debug",
@@ -52,7 +52,7 @@ it.each([
   "warns once and ignores invalid env values (%s)",
   async (consoleStyle, level, consoleLevel) => {
     configure({ consoleStyle, level, consoleLevel });
-    process.env.AUROTRONE_LOG_LEVEL = "nope";
+    process.env.MAX_LOG_LEVEL = "nope";
     const stderrSpy = captureStderr();
     expect(getConsoleSettings().level).toBe(consoleLevel);
     expect(await getResolvedLoggerSettings()).toMatchObject({
@@ -65,10 +65,10 @@ it.each([
     if (consoleStyle === "json") {
       expect(JSON.parse(warnings[0] ?? "")).toMatchObject({
         level: "warn",
-        message: expect.stringContaining('Ignoring invalid AUROTRONE_LOG_LEVEL="nope"'),
+        message: expect.stringContaining('Ignoring invalid MAX_LOG_LEVEL="nope"'),
       });
     } else {
-      expect(warnings[0]).toContain('Ignoring invalid AUROTRONE_LOG_LEVEL="nope"');
+      expect(warnings[0]).toContain('Ignoring invalid MAX_LOG_LEVEL="nope"');
     }
   },
 );
@@ -76,13 +76,13 @@ it.each([
 it.each(["compact", "json"] as const)("redacts %s env warnings", async (consoleStyle) => {
   const secret = "ghp_abcdefghijklmnopqrstuvwxyz123456"; // pragma: allowlist secret
   setLoggerOverride({ level: "silent", consoleStyle, file: testLogPath });
-  process.env.AUROTRONE_LOG_LEVEL = secret;
+  process.env.MAX_LOG_LEVEL = secret;
   const stderrSpy = captureStderr();
 
   await getResolvedLoggerSettings();
 
   expect(stderrSpy).toHaveBeenCalledOnce();
   const warning = String(stderrSpy.mock.calls[0]?.[0]);
-  expect(warning).toContain("Ignoring invalid AUROTRONE_LOG_LEVEL=");
+  expect(warning).toContain("Ignoring invalid MAX_LOG_LEVEL=");
   expect(warning).not.toContain(secret);
 });

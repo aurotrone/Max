@@ -23,7 +23,7 @@ const githubApiRetryDelaysMs = [1_000, 2_000, 4_000];
 // One primary quota window plus room for a fresh evaluation. Persist the deadline
 // across detect/autoscrub/enforce so each step cannot start another hour of waits.
 const securityReviewBudgetMs = 65 * 60_000;
-const recoveryDeadlineEnv = "AUROTRONE_SECURITY_REVIEW_DEADLINE_MS";
+const recoveryDeadlineEnv = "MAX_SECURITY_REVIEW_DEADLINE_MS";
 
 export class GitHubRateLimitError extends Error {
   constructor(message, response) {
@@ -148,9 +148,9 @@ export function parseApprovalCommands(body) {
 // GitHub's commit-to-PR association index is incomplete across fork repositories.
 export async function readSecurityReviewHistory(api, owner, repo, head) {
   const contexts = new Set([
-    "aurotrone/ci-gate",
-    "aurotrone/security-sensitive-review",
-    "aurotrone/dependency-review",
+    "max/ci-gate",
+    "max/security-sensitive-review",
+    "max/dependency-review",
   ]);
   const statuses = await api.paginate(`/repos/${owner}/${repo}/commits/${head}/statuses`);
   const numbers = new Set();

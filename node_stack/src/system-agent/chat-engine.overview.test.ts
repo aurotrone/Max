@@ -5,7 +5,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/config.js";
 import * as configModule from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { SystemAgentChatEngine } from "./chat-engine.js";
@@ -21,18 +21,18 @@ vi.mock("./probes.js", async (importOriginal) => ({
 }));
 
 it("uses the verified inference owner for a delegated fleet overview", async () => {
-  await withTestDir({ prefix: "aurotrone-engine-overview-" }, async (stateDir) => {
-    const configPath = path.join(stateDir, "aurotrone.json");
+  await withTestDir({ prefix: "max-engine-overview-" }, async (stateDir) => {
+    const configPath = path.join(stateDir, "max.json");
     await withEnvAsync(
       {
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: configPath,
-        AUROTRONE_GATEWAY_URL: undefined,
-        AUROTRONE_GATEWAY_PORT: undefined,
-        AUROTRONE_PROFILE: undefined,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: configPath,
+        MAX_GATEWAY_URL: undefined,
+        MAX_GATEWAY_PORT: undefined,
+        MAX_PROFILE: undefined,
       },
       async () => {
-        const verifiedConfig: AurotroneConfig = {
+        const verifiedConfig: MaxConfig = {
           agents: { entries: { main: { model: "openai/gpt-5.6-luna" } } },
         };
         await fs.writeFile(configPath, JSON.stringify(verifiedConfig));
@@ -41,7 +41,7 @@ it("uses the verified inference owner for a delegated fleet overview", async () 
         const metadata = createSystemAgentPluginMetadataTestSnapshot(verifiedConfig);
         await metadata.run(async () => {
           const inference = await createSystemAgentVerifiedInferenceTestFixture(verifiedConfig);
-          const fleetConfig: AurotroneConfig = {
+          const fleetConfig: MaxConfig = {
             agents: {
               ownership: "explicit",
               entries: { main: { model: "openai/gpt-5.6-luna" }, work: {} },

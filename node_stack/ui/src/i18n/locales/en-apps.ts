@@ -29,11 +29,11 @@ const enApps = {
     cards: {
       ios: {
         title: "iPhone",
-        desc: "Chat, talk, approve actions, and share into Aurotrone from iOS.",
+        desc: "Chat, talk, approve actions, and share into Max from iOS.",
       },
       android: {
         title: "Android",
-        desc: "Your Android phone as a full Aurotrone device — chat, camera, and Canvas.",
+        desc: "Your Android phone as a full Max device — chat, camera, and Canvas.",
       },
       appleWatch: {
         title: "Apple Watch",
@@ -41,15 +41,15 @@ const enApps = {
       },
       wearOs: {
         title: "Wear OS",
-        desc: "The Android companion extends Aurotrone to your watch.",
+        desc: "The Android companion extends Max to your watch.",
       },
       macos: {
         title: "macOS",
-        desc: "Menu bar companion for Aurotrone — notifications, approvals, and quick replies.",
+        desc: "Menu bar companion for Max — notifications, approvals, and quick replies.",
       },
       windows: {
         title: "Windows",
-        desc: "The Windows companion connects your PC as an Aurotrone device.",
+        desc: "The Windows companion connects your PC as an Max device.",
       },
       linux: {
         title: "Linux",
@@ -57,11 +57,11 @@ const enApps = {
       },
       chrome: {
         title: "Chrome extension",
-        desc: "Let Aurotrone drive your existing Chrome — tabs, pages, and forms.",
+        desc: "Let Max drive your existing Chrome — tabs, pages, and forms.",
       },
       plugins: {
         title: "Plugins and AuroHub",
-        desc: "Extend Aurotrone with channels, tools, and skills from the community.",
+        desc: "Extend Max with channels, tools, and skills from the community.",
       },
     },
   },

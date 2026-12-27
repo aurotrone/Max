@@ -1,5 +1,5 @@
-import { isAudioFileName } from "@aurotrone/media-core/mime";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { isAudioFileName } from "@max/media-core/mime";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import {
   copyReplyPayloadMetadata,
   type ReplyMediaAttachment,

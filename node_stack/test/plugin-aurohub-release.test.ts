@@ -6,9 +6,9 @@ import { gzipSync } from "node:zlib";
 import { Header } from "tar/raw";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  buildAurotroneReleaseAuroHubPlan,
-  parseAurotroneReleaseAuroHubPlanArgs,
-} from "../scripts/lib/aurotrone-release-aurohub-plan.ts";
+  buildMaxReleaseAuroHubPlan,
+  parseMaxReleaseAuroHubPlanArgs,
+} from "../scripts/lib/max-release-aurohub-plan.ts";
 import {
   collectPluginAuroHubReleasePathsFromGitRange,
   collectPluginAuroHubReleasePlan,
@@ -20,12 +20,12 @@ import { commit, initGit } from "./scripts/mobile-release-git.test-support.js";
 
 const tempDirs: string[] = [];
 const trustedPublisher = {
-  repository: "aurotrone/aurotrone",
+  repository: "max/Max",
   workflowFilename: "plugin-aurohub-release.yml",
 };
-const fixturePackageName = "@aurotrone/demo-plugin";
+const fixturePackageName = "@max/demo-plugin";
 const registryBaseUrl = "https://aurohub.ai";
-const packagePath = "/api/v1/packages/%40aurotrone%2Fdemo-plugin";
+const packagePath = "/api/v1/packages/%40max%2Fdemo-plugin";
 function planFixture(override: (pathname: string) => Response | undefined) {
   const { fetchImpl } = createAuroHubPlanFetch({ [fixturePackageName]: "available" });
   const delays: number[] = [];
@@ -112,7 +112,7 @@ function createAuroPackBytes(duplicate: boolean) {
   const packageJson = JSON.stringify({
     name: fixturePackageName,
     version: "2026.4.1",
-    aurotrone: { release: { publishToAuroHub: true } },
+    max: { release: { publishToAuroHub: true } },
   });
   const packageJsonEntries = duplicate
     ? [entry("package/package.json", packageJson), entry("package/package.json", packageJson)]
@@ -120,7 +120,7 @@ function createAuroPackBytes(duplicate: boolean) {
   return gzipSync(
     Buffer.concat([
       ...packageJsonEntries,
-      entry("package/aurotrone.plugin.json", JSON.stringify({ id: "demo-plugin" })),
+      entry("package/max.plugin.json", JSON.stringify({ id: "demo-plugin" })),
       Buffer.alloc(1024),
     ]),
   );
@@ -132,16 +132,16 @@ describe("collectPluginAuroHubReleasePlan", () => {
     const rootDir = createTempPluginRepo({ extraExtensionIds: nativeIds });
     const { fetchImpl } = createAuroHubPlanFetch(
       Object.fromEntries(
-        ["demo-plugin", ...nativeIds].map((id) => [`@aurotrone/${id}`, "available"]),
+        ["demo-plugin", ...nativeIds].map((id) => [`@max/${id}`, "available"]),
       ),
     );
     const plan = await collectPluginAuroHubReleasePlan({ rootDir, fetchImpl });
     expect(plan.candidates.map(({ packageName, family }) => ({ packageName, family }))).toEqual([
-      { packageName: "@aurotrone/acpx", family: "code-plugin" },
-      { packageName: "@aurotrone/cloudflare", family: "code-plugin" },
-      { packageName: "@aurotrone/demo-plugin", family: "" },
-      { packageName: "@aurotrone/diffs", family: "code-plugin" },
-      { packageName: "@aurotrone/feishu", family: "code-plugin" },
+      { packageName: "@max/acpx", family: "code-plugin" },
+      { packageName: "@max/cloudflare", family: "code-plugin" },
+      { packageName: "@max/demo-plugin", family: "" },
+      { packageName: "@max/diffs", family: "code-plugin" },
+      { packageName: "@max/feishu", family: "code-plugin" },
     ]);
   });
 
@@ -171,7 +171,7 @@ describe("collectPluginAuroHubReleasePlan", () => {
 
   it.each([
     { state: "future" },
-    { state: "published", name: "@aurotrone/wrong" },
+    { state: "published", name: "@max/wrong" },
     { state: "failed", recoverable: true, attemptId: "bad\ncommand" },
   ])("fails closed on invalid publication detail %j", async (publication) => {
     const { options, requests } = publicationFixture(publication);
@@ -185,7 +185,7 @@ describe("collectPluginAuroHubReleasePlan", () => {
     const extraExtensionIds = Array.from({ length: 11 }, (_, index) => `demo-${index + 2}`);
     const repoDir = createTempPluginRepo({ extraExtensionIds });
     const packageNames = ["demo-plugin", ...extraExtensionIds].map(
-      (extensionId) => `@aurotrone/${extensionId}`,
+      (extensionId) => `@max/${extensionId}`,
     );
     const baseFetch = createAuroHubPlanFetch(
       Object.fromEntries(packageNames.map((name) => [name, "available"])),
@@ -239,7 +239,7 @@ describe("collectPluginAuroHubReleasePlan", () => {
 
     expect(versionRequests).toBe(2);
     expect(fixture.delays).toEqual([1_000]);
-    expect(plan.candidates.map((plugin) => plugin.packageName)).toEqual(["@aurotrone/demo-plugin"]);
+    expect(plan.candidates.map((plugin) => plugin.packageName)).toEqual(["@max/demo-plugin"]);
   });
 
   it.each([
@@ -272,7 +272,7 @@ describe("collectPluginAuroHubReleasePlan", () => {
           sleep: async () => {},
         }),
       ).rejects.toThrow(
-        `Failed to query AuroHub package @aurotrone/demo-plugin: HTTP 503 ${detail}`,
+        `Failed to query AuroHub package @max/demo-plugin: HTTP 503 ${detail}`,
       );
       expect(packageRequests).toBe(5);
     },
@@ -322,23 +322,23 @@ describe("collectPluginAuroHubReleasePlan", () => {
     const plan = await fixture.collect();
     expect([plan.candidates, plan.bootstrapCandidates]).toStrictEqual([[], []]);
     expect(plan.missingTrustedPublisher.map((plugin) => plugin.packageName)).toEqual([
-      "@aurotrone/demo-plugin",
+      "@max/demo-plugin",
     ]);
   });
 });
 
-describe("buildAurotroneReleaseAuroHubPlan", () => {
+describe("buildMaxReleaseAuroHubPlan", () => {
   it("emits a dispatch plan that keeps release bytes separate from protected tooling", async () => {
     const repoDir = createTempPluginRepo({
       extraExtensionIds: ["demo-two", "demo-three"],
     });
     const { fetchImpl } = createAuroHubPlanFetch({
-      "@aurotrone/demo-plugin": "available",
-      "@aurotrone/demo-two": "missing",
-      "@aurotrone/demo-three": "untrusted",
+      "@max/demo-plugin": "available",
+      "@max/demo-two": "missing",
+      "@max/demo-three": "untrusted",
     });
 
-    const plan = await buildAurotroneReleaseAuroHubPlan(
+    const plan = await buildMaxReleaseAuroHubPlan(
       {
         bootstrapWorkflowRef: `release-publish/${"d".repeat(12)}-12345`,
         bootstrapWorkflowSha: "d".repeat(40),
@@ -374,11 +374,11 @@ describe("buildAurotroneReleaseAuroHubPlan", () => {
     expect(plan.normal).toEqual({
       ...dispatch,
       workflow: "plugin-aurohub-release.yml",
-      packages: ["@aurotrone/demo-plugin"],
+      packages: ["@max/demo-plugin"],
       inputs: {
         ...releaseInputs,
         publish_scope: "selected",
-        plugins: "@aurotrone/demo-plugin",
+        plugins: "@max/demo-plugin",
         release_publish_full_ref: "refs/heads/main",
         release_publish_workflow_sha: "d".repeat(40),
       },
@@ -386,20 +386,20 @@ describe("buildAurotroneReleaseAuroHubPlan", () => {
     expect(plan.bootstrap).toEqual({
       ...dispatch,
       workflow: "plugin-aurohub-new.yml",
-      packages: ["@aurotrone/demo-two", "@aurotrone/demo-three"],
+      packages: ["@max/demo-two", "@max/demo-three"],
       inputs: {
         ...releaseInputs,
         bootstrap_workflow_sha: "d".repeat(40),
-        plugins: "@aurotrone/demo-two,@aurotrone/demo-three",
+        plugins: "@max/demo-two,@max/demo-three",
       },
     });
     expect(plan.summary).toEqual({
       normalCount: 1,
       bootstrapCount: 2,
       missingTrustedPublisherCount: 1,
-      normalPlugins: "@aurotrone/demo-plugin",
-      bootstrapPlugins: "@aurotrone/demo-two,@aurotrone/demo-three",
-      missingTrustedPlugins: "@aurotrone/demo-three",
+      normalPlugins: "@max/demo-plugin",
+      bootstrapPlugins: "@max/demo-two,@max/demo-three",
+      missingTrustedPlugins: "@max/demo-three",
     });
     expect(plan.verifier).toEqual({
       auroHubWorkflowRef: `release-publish/${"d".repeat(12)}-12345`,
@@ -424,8 +424,8 @@ describe("buildAurotroneReleaseAuroHubPlan", () => {
       })
         .filter(([name]) => name !== flag)
         .flatMap(([name, value]) => [`--${name}`, value]);
-      expect(() => parseAurotroneReleaseAuroHubPlanArgs(args)).toThrow(`--${flag} is required.`);
-      expect(() => parseAurotroneReleaseAuroHubPlanArgs([...args, `--${flag}`, invalid])).toThrow(
+      expect(() => parseMaxReleaseAuroHubPlanArgs(args)).toThrow(`--${flag} is required.`);
+      expect(() => parseMaxReleaseAuroHubPlanArgs([...args, `--${flag}`, invalid])).toThrow(
         `--${flag} must be ${requirement}.`,
       );
     },
@@ -449,7 +449,7 @@ describe("plugin-aurohub-publish.sh", () => {
       writeJsonFile(join(repoDir, "tsconfig.json"), {
         compilerOptions: {
           paths: {
-            "@aurotrone/normalization-core/record-coerce": ["./stale-record-coerce.ts"],
+            "@max/normalization-core/record-coerce": ["./stale-record-coerce.ts"],
           },
         },
       });
@@ -459,8 +459,8 @@ describe("plugin-aurohub-publish.sh", () => {
         publishOptions(
           repoDir,
           mode === "--dry-run"
-            ? { AUROTRONE_AUROHUB_PACKAGE_FAMILY: family }
-            : { AUROTRONE_AUROHUB_PACK_OUTPUT_DIR: outputDir },
+            ? { MAX_AUROHUB_PACKAGE_FAMILY: family }
+            : { MAX_AUROHUB_PACK_OUTPUT_DIR: outputDir },
         ),
       );
       const invocations = readFileSync(markerPath, "utf8");
@@ -468,7 +468,7 @@ describe("plugin-aurohub-publish.sh", () => {
         expect(invocations).toContain(`--family ${family}`);
       } else {
         expect(output).toContain("Packed AuroPack:");
-        expect(existsSync(join(outputDir, "aurotrone-demo-plugin-2026.4.1.tgz"))).toBe(true);
+        expect(existsSync(join(outputDir, "max-demo-plugin-2026.4.1.tgz"))).toBe(true);
         expect(invocations).toContain("package pack ");
         expect(invocations).not.toContain("package publish ");
       }
@@ -481,10 +481,10 @@ describe("plugin-aurohub-publish.sh", () => {
     const result = spawnSync("bash", publishArgs("--pack"), {
       cwd: repoDir,
       encoding: "utf8",
-      env: { ...process.env, AUROTRONE_AUROHUB_CLI: cli },
+      env: { ...process.env, MAX_AUROHUB_CLI: cli },
     });
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("AUROTRONE_AUROHUB_CLI must be an absolute executable path");
+    expect(result.stderr).toContain("MAX_AUROHUB_CLI must be an absolute executable path");
   });
 
   it("rejects duplicate normalized paths before invoking the AuroHub CLI", () => {
@@ -546,7 +546,7 @@ if [[ "\${2:-}" == "pack" ]]; then
   exit 0
 fi
 if [[ " $* " == *" --dry-run "* ]]; then
-  printf '{"name":"@aurotrone/demo-plugin","version":"2026.4.1"}\\n'
+  printf '{"name":"@max/demo-plugin","version":"2026.4.1"}\\n'
   exit 0
 fi
 attempts=0
@@ -570,10 +570,10 @@ fi
         ),
         publishOptions(repoDir, {
           ...env,
-          AUROTRONE_AUROHUB_PACKAGE_FAMILY: "code-plugin",
-          AUROTRONE_AUROHUB_PUBLISH_ATTEMPTS: "8",
-          AUROTRONE_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS: "60",
-          AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD: "0",
+          MAX_AUROHUB_PACKAGE_FAMILY: "code-plugin",
+          MAX_AUROHUB_PUBLISH_ATTEMPTS: "8",
+          MAX_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS: "60",
+          MAX_PLUGIN_NPM_RUNTIME_BUILD: "0",
           TEST_ATTEMPTS: attemptsPath,
           TEST_INVOCATIONS: markerPath,
           TEST_SLEEPS: sleepsPath,
@@ -639,9 +639,9 @@ while [[ "$#" -gt 0 ]]; do
   esac
 done
 mkdir -p "$pack_destination"
-pack_path="$pack_destination/aurotrone-demo-plugin-2026.4.1.tgz"
+pack_path="$pack_destination/max-demo-plugin-2026.4.1.tgz"
 printf 'fake tgz\\n' > "$pack_path"
-printf '{"path":"%s","name":"@aurotrone/demo-plugin","version":"2026.4.1"}\\n' "$pack_path"
+printf '{"path":"%s","name":"@max/demo-plugin","version":"2026.4.1"}\\n' "$pack_path"
 fi
 exit 0
 `,
@@ -655,9 +655,9 @@ function createTempPluginRepo(
     git?: boolean;
   } = {},
 ) {
-  const repoDir = makeTempRepoRoot(tempDirs, "aurotrone-aurohub-release-");
+  const repoDir = makeTempRepoRoot(tempDirs, "max-aurohub-release-");
 
-  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
+  writeJsonFile(join(repoDir, "package.json"), { name: "max-test-root", type: "module" });
   writeFileSync(join(repoDir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
   for (const currentExtensionId of ["demo-plugin", ...(options.extraExtensionIds ?? [])]) {
     writePublishablePluginFixture(repoDir, {

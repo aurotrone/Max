@@ -1,12 +1,12 @@
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { MODEL_APIS } from "../../../config/types.models.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import type { ProviderRouteOverridePresence } from "../../../plugin-sdk/provider-model-types.js";
 import { resolveProviderModelRoutes } from "../../../plugins/provider-model-routes.js";
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../../../secrets/sentinel.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../../../state/max-state-db-async-lifecycle.js";
 import { isStringOption } from "../../../utils/string-readers.js";
 import type { AuthProfileStore } from "../../auth-profiles.js";
 import { markAuthProfileSuccess } from "../../auth-profiles.js";
@@ -69,7 +69,7 @@ export function markEmbeddedRunAuthProfileSuccess(input: {
           `error=${formatErrorMessage(error)}`,
       );
     });
-  void getAurotroneDatabaseMaintenanceScope()?.track(bookkeeping);
+  void getMaxDatabaseMaintenanceScope()?.track(bookkeeping);
 }
 
 export function reportEmbeddedRunSuccessfulAuthBinding(input: {
@@ -83,7 +83,7 @@ export function reportEmbeddedRunSuccessfulAuthBinding(input: {
   modelApi: string;
   modelBaseUrl?: string;
   requestTransportOverrides?: ProviderRouteOverridePresence;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentHarnessId: string;
   pluginHarnessOwnsTransport: boolean;
   pluginHarnessOwnsAuthBootstrap: boolean;

@@ -145,7 +145,7 @@ it.skipIf(process.platform === "win32")(
       {
         encoding: "utf8",
         timeout: 30_000,
-        env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, XDG_CACHE_HOME: root },
+        env: { ...process.env, HOME: root, MAX_STATE_DIR: root, XDG_CACHE_HOME: root },
       },
     );
     expect(result.error, result.stderr).toBeUndefined();
@@ -209,7 +209,7 @@ it.skipIf(process.platform === "win32").each([
     {
       encoding: "utf8",
       timeout: 30_000,
-      env: { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, XDG_CACHE_HOME: root },
+      env: { ...process.env, HOME: root, MAX_STATE_DIR: root, XDG_CACHE_HOME: root },
     },
   );
   expect(result.error, result.stderr).toBeUndefined();

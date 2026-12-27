@@ -1,6 +1,6 @@
-import type { ChannelMessageSendResult } from "aurotrone/plugin-sdk/channel-outbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ChannelMessageSendResult } from "max/plugin-sdk/channel-outbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tlonPlugin } from "./channel.js";
 
@@ -85,7 +85,7 @@ function createFixture(
         ),
       },
     },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 
   vi.stubGlobal(
     "fetch",

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isChannelConfigMetadataKey } from "../../../channels/config-metadata.js";
 import { getBootstrapChannelPlugin } from "../../../channels/plugins/bootstrap-registry.js";
 import { loadBundledChannelDoctorContractApi } from "../../../channels/plugins/doctor-contract-api.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
 import { findUninspectedPluginDiagnostic } from "../../../plugins/discovery-availability.js";
 import { discoverConfiguredPluginLoadPaths } from "../../../plugins/discovery.js";
@@ -133,7 +133,7 @@ export function applyChannelDoctorCompatibilityMigrations(
   warnings?: string[];
 } {
   // SAFETY: Compatibility hooks accept legacy config before canonical validation.
-  const config = cfg as AurotroneConfig;
+  const config = cfg as MaxConfig;
   const loadPaths = config.plugins?.load?.paths ?? [];
   if (loadPaths.length > 0) {
     const warning = findUninspectedPluginDiagnostic(

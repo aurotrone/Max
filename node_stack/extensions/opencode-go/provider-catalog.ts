@@ -1,5 +1,5 @@
-import type { ModelCatalogEntry } from "aurotrone/plugin-sdk/agent-runtime";
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ModelCatalogEntry } from "max/plugin-sdk/agent-runtime";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
 import {
   buildOpenAICompatibleLiveModels,
   createUpstreamProviderCatalog,
@@ -7,10 +7,10 @@ import {
   projectProviderCatalogSnapshotRows,
   type ProviderCatalogSnapshot,
   type ProjectedUpstreamProviderCatalogModel as OpencodeGoModelDefinition,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { normalizeBaseUrl } from "aurotrone/plugin-sdk/provider-http";
-import { normalizeModelCompat } from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/provider-catalog-live-runtime";
+import { normalizeBaseUrl } from "max/plugin-sdk/provider-http";
+import { normalizeModelCompat } from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 import { isOpencodeGoKimiNoReasoningModelId } from "./provider-policy-api.js";
 
 const PROVIDER_ID = "opencode-go";

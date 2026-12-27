@@ -1,4 +1,4 @@
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
 import type { PluginDoctorStateMigrationInventory } from "../plugins/doctor-contract-registry.js";
 import type { PreparedLegacyStateMigrationStep } from "./state-migrations.plan.js";
 import type {

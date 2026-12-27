@@ -1,4 +1,4 @@
-export type { AurotroneConfig } from "../config/config.js";
+export type { MaxConfig } from "../config/config.js";
 export type { DmPolicy } from "../config/types.js";
 export type { GroupPolicy } from "../config/types.js";
 export type { SecretInput } from "../config/types.secrets.js";

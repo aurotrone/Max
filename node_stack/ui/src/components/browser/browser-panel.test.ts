@@ -24,21 +24,21 @@ import {
 } from "./browser-url.ts";
 import { createBrowserPageClient } from "./test-helpers/browser-page.ts";
 
-type Panel = HTMLElementTagNameMap["aurotrone-browser-panel"];
+type Panel = HTMLElementTagNameMap["max-browser-panel"];
 function persistedDock() {
   localStorage.setItem(
-    "aurotrone.browser.panel.v1",
+    "max.browser.panel.v1",
     JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
   );
 }
 function mountPanel(properties: Partial<Panel> = {}) {
-  const panel = document.createElement("aurotrone-browser-panel");
+  const panel = document.createElement("max-browser-panel");
   Object.assign(panel, { available: true, embedded: true, presented: true }, properties);
   const mounted = mountSolid(() => panel);
   return { panel, mounted };
 }
 function toggle(panel: Panel, detail: { open: boolean; newTab?: boolean; url?: string }) {
-  panel.handleToggleRequest(new CustomEvent("aurotrone:browser-toggle", { detail }));
+  panel.handleToggleRequest(new CustomEvent("max:browser-toggle", { detail }));
 }
 async function annotate(panel: Panel) {
   (await openBrowserActions(panel))
@@ -88,10 +88,10 @@ describe("Browser panel", () => {
 
   it("searches address-bar text that is not an address", () => {
     const search = "https://www.google.com/search?q=";
-    expect(resolveBrowserAddressInput(" aurotrone browser panel ")).toBe(
-      `${search}aurotrone+browser+panel`,
+    expect(resolveBrowserAddressInput(" max browser panel ")).toBe(
+      `${search}max+browser+panel`,
     );
-    expect(resolveBrowserAddressInput("aurotrone")).toBe(`${search}aurotrone`);
+    expect(resolveBrowserAddressInput("max")).toBe(`${search}max`);
     expect(resolveBrowserAddressInput("note: buy milk")).toBe(`${search}note%3A+buy+milk`);
     expect(resolveBrowserAddressInput("example.com")).toBe("https://example.com/");
     expect(resolveBrowserAddressInput("localhost:3000/app")).toBe("https://localhost:3000/app");
@@ -108,7 +108,7 @@ describe("Browser panel", () => {
     expect(bareNameAddress("devbox/wiki")).toBe("https://devbox/wiki");
     expect(bareNameAddress("example.com")).toBeNull();
     expect(bareNameAddress("devbox:8080")).toBeNull();
-    expect(bareNameAddress("aurotrone docs")).toBeNull();
+    expect(bareNameAddress("max docs")).toBeNull();
     expect(bareNameAddress("javascript:alert(1)")).toBeNull();
   });
 
@@ -130,7 +130,7 @@ describe("Browser panel", () => {
     element.available = true;
     mountSolid(() => element);
 
-    const BrowserPanel = customElements.get("aurotrone-browser-panel");
+    const BrowserPanel = customElements.get("max-browser-panel");
     if (!BrowserPanel) {
       throw new Error("expected browser panel registration");
     }
@@ -213,7 +213,7 @@ describe("Browser panel", () => {
     }).client;
     const { panel } = mountPanel({ client });
     await waitForSolid(() => {
-      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
+      expect(panel.querySelector("max-panel-loading-skeleton")).not.toBeNull();
       expect(panel.querySelector(".bp-viewport")?.getAttribute("aria-busy")).toBe("true");
     });
 
@@ -222,7 +222,7 @@ describe("Browser panel", () => {
       tabs: [createBrowserPanelTestTab("tab-a", url, "First page")],
     });
     await waitForSolid(() => {
-      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+      expect(panel.querySelector("max-panel-loading-skeleton")).toBeNull();
       expect(panel.querySelector(".bp-shot")?.getAttribute("alt")).toBe("First page");
     });
     const stage = panel.querySelector(".bp-stage");
@@ -248,7 +248,7 @@ describe("Browser panel", () => {
     await panel.updateComplete;
 
     expect(panel.querySelector(".bp-shot")).toBe(preview);
-    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("max-panel-loading-skeleton")).toBeNull();
     const reload = panel.querySelector('button[aria-label="Reload"]');
     expect(reload?.getAttribute("aria-busy")).toBe("true");
     expect(panel.querySelector(".bp-viewport")?.getAttribute("aria-busy")).toBe("true");
@@ -257,7 +257,7 @@ describe("Browser panel", () => {
     failure.reject(new Error("Refresh connection interrupted"));
     await waitForSolid(() => expect(reload?.getAttribute("aria-busy")).not.toBe("true"));
 
-    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("max-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".bp-shot")).toBe(preview);
     expect(panel.querySelector('[role="alert"]')?.textContent).toContain(
       "Refresh connection interrupted",
@@ -281,8 +281,8 @@ describe("Browser panel", () => {
 
   it("keeps an open dock's reservation while an embedded panel renders and unmounts", async () => {
     persistedDock();
-    const dock = document.createElement("aurotrone-browser-panel");
-    const embedded = document.createElement("aurotrone-browser-panel");
+    const dock = document.createElement("max-browser-panel");
+    const embedded = document.createElement("max-browser-panel");
     embedded.setAttribute("embedded", "");
     dock.available = embedded.available = true;
     mountSolid(() => [dock, embedded]);
@@ -495,7 +495,7 @@ describe("Browser panel", () => {
 
     const disabled = await inspect();
     const copy =
-      "Element inspection is turned off in Aurotrone. Use Annotate page to mark an area instead.";
+      "Element inspection is turned off in Max. Use Annotate page to mark an area instead.";
     expect({
       alert: panel.querySelector('.bp-note--error[role="alert"]')?.textContent,
       title: disabled.title,
@@ -735,8 +735,8 @@ describe("Browser panel", () => {
         });
         expect(alert?.firstElementChild?.textContent).toBe(
           outcome === "fallback refused"
-            ? "This browser doesn’t support inserting text this way. Use a browser managed by Aurotrone instead."
-            : "Aurotrone couldn’t confirm the text reached the page. Check the field before entering it again.",
+            ? "This browser doesn’t support inserting text this way. Use a browser managed by Max instead."
+            : "Max couldn’t confirm the text reached the page. Check the field before entering it again.",
         );
         expect(alert?.querySelector("details")?.open).toBe(false);
         expect(alert?.querySelector("details code")?.textContent).toBe(
@@ -794,7 +794,7 @@ describe("Browser panel", () => {
       if (outcome === "route changed") {
         panel.sessionKey = "replacement-session";
         panel.handleToggleRequest(
-          new CustomEvent("aurotrone:browser-toggle", { detail: { open: false } }),
+          new CustomEvent("max:browser-toggle", { detail: { open: false } }),
         );
       } else if (outcome === "capture mode") {
         (await action(panel, "Annotate page")).click();

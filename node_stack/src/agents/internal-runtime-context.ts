@@ -1,4 +1,4 @@
-import type { RuntimeContextDataRange } from "@aurotrone/llm-core/types";
+import type { RuntimeContextDataRange } from "@max/llm-core/types";
 import { isRuntimeContextCarrier } from "../../packages/agent-core/src/harness/messages.js";
 import {
   RUNTIME_CONTEXT_HEADER,
@@ -11,22 +11,22 @@ import { escapeRegExp } from "../shared/regexp.js";
 
 export {
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
-  getAurotroneSystemUpdateKind,
-  isAurotroneSystemUpdateMessage,
+  getMaxSystemUpdateKind,
+  isMaxSystemUpdateMessage,
   orderSystemUpdateMessages,
 } from "../../packages/agent-core/src/operator-messages.js";
 
 export const INTERNAL_RUNTIME_CONTEXT_BEGIN = RUNTIME_CONTEXT_BEGIN_MARKER;
 export const INTERNAL_RUNTIME_CONTEXT_END = RUNTIME_CONTEXT_END_MARKER;
 
-const ESCAPED_INTERNAL_RUNTIME_CONTEXT_BEGIN = "[[AUROTRONE_INTERNAL_CONTEXT_BEGIN]]";
-const ESCAPED_INTERNAL_RUNTIME_CONTEXT_END = "[[AUROTRONE_INTERNAL_CONTEXT_END]]";
+const ESCAPED_INTERNAL_RUNTIME_CONTEXT_BEGIN = "[[MAX_INTERNAL_CONTEXT_BEGIN]]";
+const ESCAPED_INTERNAL_RUNTIME_CONTEXT_END = "[[MAX_INTERNAL_CONTEXT_END]]";
 
-const AUROTRONE_RUNTIME_CONTEXT_NOTICE =
+const MAX_RUNTIME_CONTEXT_NOTICE =
   "This context is runtime-generated, not user-authored. Keep internal details private.";
-export const RUNTIME_EVENT_USER_PROMPT = "Continue the Aurotrone runtime event.";
-export const AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE = RUNTIME_CONTEXT_CUSTOM_TYPE;
-export const STEERING_RUNTIME_CONTEXT = Symbol.for("aurotrone.steeringRuntimeContext");
+export const RUNTIME_EVENT_USER_PROMPT = "Continue the Max runtime event.";
+export const MAX_RUNTIME_CONTEXT_CUSTOM_TYPE = RUNTIME_CONTEXT_CUSTOM_TYPE;
+export const STEERING_RUNTIME_CONTEXT = Symbol.for("max.steeringRuntimeContext");
 
 export type RuntimeContextFragment = {
   kind: "runtime-instruction" | "conversation-data" | "heartbeat-outcome";
@@ -102,7 +102,7 @@ export function readRuntimeContextFragments(message: unknown): RuntimeContextFra
   if (
     typeof message !== "object" ||
     message === null ||
-    !isAurotroneRuntimeContextCustomMessage(message)
+    !isMaxRuntimeContextCustomMessage(message)
   ) {
     return [];
   }
@@ -144,12 +144,12 @@ export type SteeringInboundContext = CurrentInboundPromptContext & {
 };
 
 const INTERNAL_CONTEXT_HEADER =
-  ["Aurotrone runtime context (internal):", AUROTRONE_RUNTIME_CONTEXT_NOTICE, ""].join("\n") + "\n";
+  ["Max runtime context (internal):", MAX_RUNTIME_CONTEXT_NOTICE, ""].join("\n") + "\n";
 
 const INTERNAL_EVENT_MARKER = "[Internal task completion event]";
 
 export function escapeInternalRuntimeContextDelimiters(value: string): string {
-  if (!value.includes("AUROTRONE_INTERNAL_CONTEXT")) {
+  if (!value.includes("MAX_INTERNAL_CONTEXT")) {
     return value;
   }
   return value
@@ -281,9 +281,9 @@ function stripUndelimitedInternalRuntimeContext(text: string): string {
 }
 
 const RUNTIME_CONTEXT_PROMPT_HEADERS: readonly string[] = [
-  "Aurotrone runtime context for the active user request in this turn. Do not reply to or describe this context. Use it to continue answering the active user request now. Do not wait for another message.",
-  "Aurotrone runtime context for the immediately preceding user message.",
-  "Aurotrone runtime event.",
+  "Max runtime context for the active user request in this turn. Do not reply to or describe this context. Use it to continue answering the active user request now. Do not wait for another message.",
+  "Max runtime context for the immediately preceding user message.",
+  "Max runtime event.",
 ];
 const RUNTIME_CONTEXT_CARRIER_PREFIX_PATTERN = new RegExp(
   RUNTIME_CONTEXT_PROMPT_HEADERS.flatMap((header) => {
@@ -295,7 +295,7 @@ const RUNTIME_CONTEXT_CARRIER_PREFIX_PATTERN = new RegExp(
 );
 
 const RUNTIME_CONTEXT_NOTICE_PATTERN = new RegExp(
-  AUROTRONE_RUNTIME_CONTEXT_NOTICE.split(/\s+/).map(escapeRegExp).join("\\s+"),
+  MAX_RUNTIME_CONTEXT_NOTICE.split(/\s+/).map(escapeRegExp).join("\\s+"),
 );
 const RUNTIME_CONTEXT_PREFACE_PATTERN = new RegExp(
   `^[ \\t]*(?:${RUNTIME_CONTEXT_CARRIER_PREFIX_PATTERN.source})\\s+${RUNTIME_CONTEXT_NOTICE_PATTERN.source}[ \\t]*(?:\\r?\\n|$)`,
@@ -361,24 +361,24 @@ export function hasInternalRuntimeContext(text: string): boolean {
     findDelimitedTokenIndex(text, CURRENT_RUNTIME_CONTEXT_HEADER, 0) !== -1 ||
     text.includes(INTERNAL_CONTEXT_HEADER) ||
     RUNTIME_CONTEXT_PROMPT_HEADERS.some((header) =>
-      text.includes(`${header}\n${AUROTRONE_RUNTIME_CONTEXT_NOTICE}`),
+      text.includes(`${header}\n${MAX_RUNTIME_CONTEXT_NOTICE}`),
     )
   );
 }
 
-export function isAurotroneRuntimeContextCustomMessage(message: unknown): boolean {
+export function isMaxRuntimeContextCustomMessage(message: unknown): boolean {
   return (
     isRuntimeContextCarrier(message) ||
     (typeof message === "object" &&
       message !== null &&
       Reflect.get(message, "role") === "custom" &&
-      Reflect.get(message, "customType") === AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE)
+      Reflect.get(message, "customType") === MAX_RUNTIME_CONTEXT_CUSTOM_TYPE)
   );
 }
 
 function isAdditiveRuntimeContextMessage(message: unknown): boolean {
   return (
-    isAurotroneRuntimeContextCustomMessage(message) &&
+    isMaxRuntimeContextCustomMessage(message) &&
     typeof message === "object" &&
     message !== null &&
     Reflect.get(Reflect.get(message, "details") ?? {}, "replay") === "append"
@@ -386,10 +386,10 @@ function isAdditiveRuntimeContextMessage(message: unknown): boolean {
 }
 
 export function stripRuntimeContextCustomMessages<T>(messages: T[]): T[] {
-  if (!messages.some(isAurotroneRuntimeContextCustomMessage)) {
+  if (!messages.some(isMaxRuntimeContextCustomMessage)) {
     return messages;
   }
-  return messages.filter((message) => !isAurotroneRuntimeContextCustomMessage(message));
+  return messages.filter((message) => !isMaxRuntimeContextCustomMessage(message));
 }
 
 function isUserMessage(message: unknown): message is { role: "user"; idempotencyKey?: unknown } {
@@ -421,7 +421,7 @@ export function resolvePendingRuntimeContextReplay<T>(params: {
     if (!message || typeof message !== "object" || Reflect.get(message, "role") !== "custom") {
       break;
     }
-    replayPersistedCarrier ||= isAurotroneRuntimeContextCustomMessage(message);
+    replayPersistedCarrier ||= isMaxRuntimeContextCustomMessage(message);
   }
   return {
     persistedUserIndex,
@@ -429,7 +429,7 @@ export function resolvePendingRuntimeContextReplay<T>(params: {
     pendingContextMessages: replayPersistedCarrier
       ? params.pendingContextMessages.filter(
           (message) =>
-            !isAurotroneRuntimeContextCustomMessage(message) ||
+            !isMaxRuntimeContextCustomMessage(message) ||
             isAdditiveRuntimeContextMessage(message),
         )
       : params.pendingContextMessages,

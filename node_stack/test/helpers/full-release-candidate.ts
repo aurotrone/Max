@@ -28,7 +28,7 @@ export function canonicalTestSha256(value: unknown): string {
 
 export function fullReleaseCandidateRequestInput(overrides: Record<string, unknown> = {}) {
   return {
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     targetSha: TARGET_SHA,
     toolingSha: TOOLING_SHA,
     releaseProfile: "stable",
@@ -66,12 +66,12 @@ export function fullReleaseCandidateManifestFixture(
     fullReleaseCandidateRequestInput(requestOverrides),
   );
   return {
-    schema: "aurotrone.full-release-candidate/v2" as const,
+    schema: "max.full-release-candidate/v2" as const,
     request,
     requestSha256: canonicalTestSha256(request),
     producer: {
       repository: request.repository,
-      workflowPath: ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      workflowPath: ".github/workflows/max-live-and-e2e-checks-reusable.yml",
       workflowSha: request.toolingSha,
       runId: "77",
       runAttempt: "1",
@@ -81,7 +81,7 @@ export function fullReleaseCandidateManifestFixture(
     },
     publisher: {
       repository: request.repository,
-      workflowPath: ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
+      workflowPath: ".github/workflows/max-live-and-e2e-checks-reusable.yml",
       workflowSha: request.toolingSha,
       runId: "77",
       runAttempt: "1",
@@ -91,11 +91,11 @@ export function fullReleaseCandidateManifestFixture(
     },
     preparation: {
       planSha256: "d".repeat(64),
-      requiredPrepublishPluginPackages: ["@aurotrone/codex"],
+      requiredPrepublishPluginPackages: ["@max/codex"],
     },
     package: {
       artifact: fullReleaseCandidateArtifact("docker-e2e-package-77-1"),
-      fileName: "aurotrone-current.tgz",
+      fileName: "max-current.tgz",
       sourceSha: request.targetSha,
       packageSha256: "e".repeat(64),
       version: "2026.8.28-beta.1",
@@ -136,7 +136,7 @@ export function fullReleaseCandidateBindingFixture(requestOverrides: Record<stri
   const manifest = fullReleaseCandidateManifestFixture(requestOverrides);
   const { schema: _schema, ...manifestFields } = manifest;
   return {
-    schema: "aurotrone.full-release-candidate-binding/v2" as const,
+    schema: "max.full-release-candidate-binding/v2" as const,
     ...manifestFields,
     evidenceArtifact: fullReleaseCandidateArtifact(
       `full-release-candidate-v2-${manifest.requestSha256}`,

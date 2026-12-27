@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../runtime-api.js";
+import type { MaxConfig } from "../../runtime-api.js";
 import {
   inspectMattermostAccount,
   listMattermostAccountIds,
@@ -8,7 +8,7 @@ import {
   resolveMattermostReplyToMode,
 } from "./accounts.js";
 
-function config(mattermost: NonNullable<AurotroneConfig["channels"]>["mattermost"]): AurotroneConfig {
+function config(mattermost: NonNullable<MaxConfig["channels"]>["mattermost"]): MaxConfig {
   return { channels: { mattermost } };
 }
 
@@ -30,7 +30,7 @@ describe("Mattermost accounts", () => {
       groupPolicy: "open",
       allowFrom: ["*"],
       groupAllowFrom: ["*"],
-    } satisfies NonNullable<NonNullable<AurotroneConfig["channels"]>["mattermost"]>;
+    } satisfies NonNullable<NonNullable<MaxConfig["channels"]>["mattermost"]>;
     const cfg = config({
       ...policy,
       accounts: {
@@ -44,7 +44,7 @@ describe("Mattermost accounts", () => {
   const unresolvedRef = {
     source: "env" as const,
     provider: "default",
-    id: "AUROTRONE_TEST_MISSING_MATTERMOST_TOKEN",
+    id: "MAX_TEST_MISSING_MATTERMOST_TOKEN",
   };
 
   it("reports an account without a token as unconfigured", () => {

@@ -19,7 +19,7 @@ that has the full details.
 
 ## When to make a new agent
 
-Aurotrone starts with one agent, and one agent can do a wide range of work. A
+Max starts with one agent, and one agent can do a wide range of work. A
 second agent is worth making when a piece of work stands apart:
 
 - You keep asking for the same work, and you explain it again each time.
@@ -43,12 +43,12 @@ To make an agent in the Control UI, choose **Create new agent** in the agent
 selector and give it a name. From the command line:
 
 ```bash
-aurotrone agents add pr-review --workspace ~/.aurotrone/workspace-pr-review
+max agents add pr-review --workspace ~/.max/workspace-pr-review
 ```
 
 An agent can also serve a separate person, persona, or channel account. See
 [Multi-agent routing](/concepts/multi-agent) for that setup, and
-[`aurotrone agents`](/cli/agents) for every creation option.
+[`max agents`](/cli/agents) for every creation option.
 
 ## Give the agent its job
 
@@ -77,7 +77,7 @@ For example, this automation asks the `pr-review` agent to do its job every
 weekday at 09:00:
 
 ```bash
-aurotrone automations create "0 9 * * 1-5" \
+max automations create "0 9 * * 1-5" \
   "Review contributor pull requests opened since the last run." \
   --name "Pull request review" \
   --agent pr-review
@@ -137,7 +137,7 @@ to browse and search them. If Customize is not pinned, find it in **Pages**. You
 from the command line when someone shares its AuroHub reference:
 
 ```bash
-aurotrone templates add @<publisher>/<slug>
+max templates add @<publisher>/<slug>
 ```
 
 Adding a Template creates an ordinary agent that is yours to change. Add is a
@@ -155,7 +155,7 @@ A Template that AuroHub flagged for review shows a warning and asks you to
 confirm. From the command line, preview without creating anything:
 
 ```bash
-aurotrone templates add @<publisher>/<slug> --dry-run --json
+max templates add @<publisher>/<slug> --dry-run --json
 ```
 
 When you add from the Control UI, the new agent's first reply lists what still
@@ -163,8 +163,8 @@ needs you, such as signing in to an MCP server or enabling an automation.
 
 ## Related
 
-- [Templates](/cli/templates) - package format and the `aurotrone templates` commands
-- [`aurotrone agents`](/cli/agents) - create, list, and delete agents
+- [Templates](/cli/templates) - package format and the `max templates` commands
+- [`max agents`](/cli/agents) - create, list, and delete agents
 - [Multi-agent routing](/concepts/multi-agent) - isolation, channel accounts, and bindings
 - [Agent workspace](/concepts/agent-workspace) - the files that hold an agent's instructions
 - [Skills](/tools/skills) - how skills load and who can see them

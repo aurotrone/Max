@@ -17,8 +17,8 @@ it.each(["DELETE", "WAL"])(
   async (journal) => {
     const root = fs.realpathSync(dirs.make("update-legacy-lease-"));
     const stateDir = path.join(root, "state");
-    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
-    const agent = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+    const shared = path.join(stateDir, "state", "max.sqlite");
+    const agent = path.join(stateDir, "agents", "main", "agent", "max-agent.sqlite");
     const retained = path.join(stateDir, "retained", "plugin.sqlite");
     const pluginRoot = path.join(root, "installed-plugin");
     const backupRoot = path.join(root, "capture");
@@ -30,12 +30,12 @@ it.each(["DELETE", "WAL"])(
       JSON.stringify({
         name: "lease-fixture",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       }),
     );
     fs.writeFileSync(path.join(pluginRoot, "index.js"), "throw new Error('metadata only');");
     fs.writeFileSync(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify({
         id: "lease-fixture",
         configSchema: { type: "object", properties: {} },
@@ -96,11 +96,11 @@ it.each(["DELETE", "WAL"])(
     }
     const sources = [shared, agent, retained, ...(journal === "WAL" ? [`${shared}-wal`] : [])];
     const before = sources.map((file) => fs.readFileSync(file));
-    const env = { ...process.env, HOME: root, AUROTRONE_HOME: root, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, HOME: root, MAX_HOME: root, MAX_STATE_DIR: stateDir };
     const input = {
       stateDir,
       config: { plugins: { entries: { "lease-fixture": { enabled: false } } } },
-      env: { HOME: root, AUROTRONE_HOME: root },
+      env: { HOME: root, MAX_HOME: root },
       backupRoot,
       stagingRoot,
     };

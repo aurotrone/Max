@@ -28,8 +28,8 @@ const { values } = parseArgs({
 });
 assert(globalThis.gc, "--expose-gc required");
 const stateDir = mkdtempSync(path.join(tmpdir(), "attempt-history-replay-"));
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_CONFIG_PATH = path.join(stateDir, "max.json");
 process.on("exit", () => rmSync(stateDir, { recursive: true, force: true }));
 const attempts = Number(values.attempts);
 assert(Number.isSafeInteger(attempts) && attempts > 0);
@@ -204,9 +204,9 @@ async function loadFixture() {
   }
   const workspace = values.workspace;
   assert(workspace && path.isAbsolute(storePath) && path.isAbsolute(workspace));
-  const { createAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
+  const { createMaxTestState } = await import("../../src/test-utils/max-test-state.js");
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "attempt-history-replay",
     scenario: "minimal",
   });
@@ -223,8 +223,8 @@ async function loadFixture() {
         await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js");
       const { reconcileSessionTranscriptIndexInTransaction } =
         await import("../../src/config/sessions/session-transcript-index.js");
-      const { runAurotroneAgentWriteTransaction } =
-        await import("../../src/state/aurotrone-agent-db.js");
+      const { runMaxAgentWriteTransaction } =
+        await import("../../src/state/max-agent-db.js");
       await upsertSessionEntryCore(target, { sessionId, updatedAt: timestamp });
       const time = new Date(timestamp).toISOString();
       await replaceTranscriptEvents(target, [
@@ -237,7 +237,7 @@ async function loadFixture() {
           message,
         })),
       ]);
-      runAurotroneAgentWriteTransaction(
+      runMaxAgentWriteTransaction(
         ({ db }) => reconcileSessionTranscriptIndexInTransaction(db, sessionId),
         { agentId: target.agentId, path: storePath },
       );

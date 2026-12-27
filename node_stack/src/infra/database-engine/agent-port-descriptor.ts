@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { isDeepStrictEqual } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { MEMORY_PATH_POSTGRES_INDEXES } from "../../../packages/memory-host-sdk/src/host/memory-path-postgres.js";
 import {
   memoryStandingIntentSearchSchema,
@@ -12,14 +12,14 @@ import { deriveTranscriptPredicateFields } from "../../config/sessions/transcrip
 import {
   AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION,
   withoutAgentPostgresActiveEventFacts,
-} from "../../state/aurotrone-agent-active-event-facts-schema.js";
-import { withoutAgentPostgresColdArchiveChunks } from "../../state/aurotrone-agent-cold-archive-chunks-schema.js";
-import { withoutAgentPostgresColdNavigation } from "../../state/aurotrone-agent-cold-navigation-schema.js";
+} from "../../state/max-agent-active-event-facts-schema.js";
+import { withoutAgentPostgresColdArchiveChunks } from "../../state/max-agent-cold-archive-chunks-schema.js";
+import { withoutAgentPostgresColdNavigation } from "../../state/max-agent-cold-navigation-schema.js";
 import {
   AGENT_CREATION_OPERATIONS_SCHEMA_VERSION,
   withoutAgentPostgresCreationOperations,
-} from "../../state/aurotrone-agent-creation-operations-schema.js";
-import { FIRST_USE_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "../../state/aurotrone-agent-db-additive-columns.js";
+} from "../../state/max-agent-creation-operations-schema.js";
+import { FIRST_USE_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "../../state/max-agent-db-additive-columns.js";
 import {
   AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION,
   AGENT_COLD_NAVIGATION_SCHEMA_VERSION,
@@ -27,51 +27,51 @@ import {
   AGENT_VECTOR_DECODER_SCHEMA_VERSION,
   AGENT_TEXT_SEARCH_SCHEMA_VERSION,
   AGENT_VECTOR_SEARCH_SCHEMA_VERSION,
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../../state/aurotrone-agent-db-contract.js";
-import { agentEngineSchema, openAgentEngineStore } from "../../state/aurotrone-agent-db-engine.js";
-import { runWithAgentDatabaseMaintenanceAuthority } from "../../state/aurotrone-agent-db-lease.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/aurotrone-agent-db-schema-compatibility.js";
+  MAX_AGENT_SCHEMA_VERSION,
+} from "../../state/max-agent-db-contract.js";
+import { agentEngineSchema, openAgentEngineStore } from "../../state/max-agent-db-engine.js";
+import { runWithAgentDatabaseMaintenanceAuthority } from "../../state/max-agent-db-lease.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../../state/max-agent-db-schema-compatibility.js";
 import {
   assertExistingAgentSchemaOwner,
-  assertAurotroneAgentSchemaContains,
+  assertMaxAgentSchemaContains,
   assertSupportedAgentSchemaVersion,
-  getAurotroneAgentMigrationSchema,
+  getMaxAgentMigrationSchema,
   hasPendingCurrentVersionAgentDatabaseMigration,
   readExistingAgentSchemaMeta,
-} from "../../state/aurotrone-agent-db-schema-helpers.js";
-import { ensureAurotroneAgentDatabaseSchema } from "../../state/aurotrone-agent-db-schema.js";
-import type { DB } from "../../state/aurotrone-agent-db.generated.js";
-import { withLegacyAgentPostgresIndexes } from "../../state/aurotrone-agent-index-retirement-migration.js";
+} from "../../state/max-agent-db-schema-helpers.js";
+import { ensureMaxAgentDatabaseSchema } from "../../state/max-agent-db-schema.js";
+import type { DB } from "../../state/max-agent-db.generated.js";
+import { withLegacyAgentPostgresIndexes } from "../../state/max-agent-index-retirement-migration.js";
 import {
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
   withoutAgentPostgresMemberAccess,
-} from "../../state/aurotrone-agent-member-access-schema.js";
-import { withLegacyAgentPostgresMemoryPaths } from "../../state/aurotrone-agent-memory-path-migration.js";
+} from "../../state/max-agent-member-access-schema.js";
+import { withLegacyAgentPostgresMemoryPaths } from "../../state/max-agent-memory-path-migration.js";
 import {
   LEGACY_MEMORY_REVISION_SQLITE_TRIGGERS,
   withLegacyAgentPostgresMemoryRevisionTriggers,
-} from "../../state/aurotrone-agent-memory-revision-migration.js";
+} from "../../state/max-agent-memory-revision-migration.js";
 import {
   AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION,
   withoutAgentPostgresPendingInputEndings,
-} from "../../state/aurotrone-agent-pending-input-endings-schema.js";
-import { withoutAgentPostgresArchiveUndo } from "../../state/aurotrone-agent-postgres-migrations.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
-import { agentTranscriptSearchSchema } from "../../state/aurotrone-agent-search-schema.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+} from "../../state/max-agent-pending-input-endings-schema.js";
+import { withoutAgentPostgresArchiveUndo } from "../../state/max-agent-postgres-migrations.js";
+import { MAX_AGENT_SCHEMA_SQL } from "../../state/max-agent-schema.js";
+import { agentTranscriptSearchSchema } from "../../state/max-agent-search-schema.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/max-agent-session-transcript-archive-schema.js";
 import {
   AGENT_TOOL_USAGE_SCHEMA_VERSION,
   withoutAgentPostgresToolUsage,
-} from "../../state/aurotrone-agent-tool-usage-schema.js";
-import { withoutAgentPostgresTrajectoryArchive } from "../../state/aurotrone-agent-trajectory-archive-schema.js";
-import { withLegacyAgentPostgresTrajectoryStorage } from "../../state/aurotrone-agent-trajectory-storage-migration.js";
-import { withLegacyAgentPostgresWriteLayout } from "../../state/aurotrone-agent-write-layout-migration.js";
+} from "../../state/max-agent-tool-usage-schema.js";
+import { withoutAgentPostgresTrajectoryArchive } from "../../state/max-agent-trajectory-archive-schema.js";
+import { withLegacyAgentPostgresTrajectoryStorage } from "../../state/max-agent-trajectory-storage-migration.js";
+import { withLegacyAgentPostgresWriteLayout } from "../../state/max-agent-write-layout-migration.js";
 import {
   AGENT_ARCHIVE_UNDO_SCHEMA_VERSION,
   AGENT_SEARCH_CASE_SCHEMA_VERSION,
-} from "../../state/aurotrone-schema-versions.js";
-import { ensureColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+} from "../../state/max-schema-versions.js";
+import { ensureColumn } from "../../state/max-state-db-schema-helpers.js";
 import metadata from "../../state/postgres-schema.generated/agent-port.json" with { type: "json" };
 import { agentPostgresRuntime } from "../../state/postgres-schema.generated/agent-runtime.js";
 import { agentSearchPostgresRuntime } from "../../state/postgres-schema.generated/agent-search-runtime.js";
@@ -146,7 +146,7 @@ async function admitAgentSourceSearchSchemas(
   const row = (
     await source.db.query<{ metadata: { version: number; search_extensions?: string | null } }>(
       `SELECT to_jsonb(meta) AS metadata
-       FROM ${pgSearchName(source.namespace)}.aurotrone_schema_meta AS meta WHERE store = 'agent'`,
+       FROM ${pgSearchName(source.namespace)}.max_schema_meta AS meta WHERE store = 'agent'`,
     )
   ).rows[0];
   let parsed: unknown;
@@ -244,7 +244,7 @@ export async function loadAgentPortDescriptor(
     }
     if (
       backup ||
-      AUROTRONE_AGENT_SCHEMA_VERSION !== 48 ||
+      MAX_AGENT_SCHEMA_VERSION !== 48 ||
       ![
         27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
       ].includes(sourceVersion)
@@ -314,9 +314,9 @@ export async function loadAgentPortDescriptor(
   );
   const descriptor: PortDescriptor = {
     id: "agent",
-    version: AUROTRONE_AGENT_SCHEMA_VERSION,
+    version: MAX_AGENT_SCHEMA_VERSION,
     minimumPostgresVersion: manifest.minimumPostgresVersion,
-    sqlite: AUROTRONE_AGENT_SCHEMA_SQL.replace(/^INSERT OR IGNORE INTO[^;]+;/gm, ""),
+    sqlite: MAX_AGENT_SCHEMA_SQL.replace(/^INSERT OR IGNORE INTO[^;]+;/gm, ""),
     tables: [
       ...metadata.tables
         .filter(
@@ -340,7 +340,7 @@ export async function loadAgentPortDescriptor(
     triggers: metadata.triggers.map(({ name, table, range }) => ({
       name,
       table,
-      sql: AUROTRONE_AGENT_SCHEMA_SQL.slice(range[0], range[1])
+      sql: MAX_AGENT_SCHEMA_SQL.slice(range[0], range[1])
         .replace("IF NOT EXISTS ", "")
         .replace(/;$/, ""),
     })),
@@ -378,7 +378,7 @@ export async function loadAgentPortDescriptor(
     postgresDerivedTables: ["session_transcript_fts"],
     postgresRebuildableRelations: agentRebuildableRelations,
     postgresDerivedViews:
-      sourceVersion >= AGENT_SEARCH_CASE_SCHEMA_VERSION ? ["aurotrone_search_case_map"] : [],
+      sourceVersion >= AGENT_SEARCH_CASE_SCHEMA_VERSION ? ["max_search_case_map"] : [],
     expectedCatalog: catalog,
     projections: [
       {
@@ -457,13 +457,13 @@ export async function loadAgentPortDescriptor(
       const version = assertSupportedAgentSchemaVersion(db, "agent port source");
       if (owner.schemaVersion !== version) {
         throw new DatabasePortDataError(
-          "Agent schema markers disagree; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with aurotrone backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.aurotrone.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.",
+          "Agent schema markers disagree; stop the Gateway and preserve the state directory. Restore a verified backup into a fresh directory with max backup restore <archive.tar.gz> --target <fresh-directory>, or see https://docs.max.ai/cli/update/repair-and-recovery#agent-schema-markers-disagree.",
         );
       }
-      const needsIndexRepair = assertAurotroneAgentSchemaContains(
+      const needsIndexRepair = assertMaxAgentSchemaContains(
         db,
         "agent port source",
-        getAurotroneAgentMigrationSchema(version),
+        getMaxAgentMigrationSchema(version),
         version < 23 ? "legacy" : "current",
         true,
       );
@@ -478,7 +478,7 @@ export async function loadAgentPortDescriptor(
       return {
         version,
         migrationRequired:
-          version !== AUROTRONE_AGENT_SCHEMA_VERSION ||
+          version !== MAX_AGENT_SCHEMA_VERSION ||
           needsIndexRepair ||
           Boolean(hasRetiredUsagePartitions) ||
           hasRetiredRecoveryColumn(db) ||
@@ -510,7 +510,7 @@ export async function loadAgentPortDescriptor(
             },
             file,
             async () => {
-              ensureAurotroneAgentDatabaseSchema(db, { agentId, register: false });
+              ensureMaxAgentDatabaseSchema(db, { agentId, register: false });
               for (const {
                 tableName,
                 columnName,
@@ -558,7 +558,7 @@ export async function loadAgentPortDescriptor(
               if (!agentId) {
                 throw new DatabasePortDataError("Restored agent has no owner");
               }
-              assertAurotroneAgentSchemaContains(anchor, file, AUROTRONE_AGENT_SCHEMA_SQL);
+              assertMaxAgentSchemaContains(anchor, file, MAX_AGENT_SCHEMA_SQL);
             }
           }),
       );
@@ -615,7 +615,7 @@ export async function loadAgentPortDescriptor(
   return {
     ...descriptor,
     version: sourceVersion,
-    sqlite: getAurotroneAgentMigrationSchema(sourceVersion).replace(
+    sqlite: getMaxAgentMigrationSchema(sourceVersion).replace(
       /^INSERT OR IGNORE INTO[^;]+;/gm,
       "",
     ),

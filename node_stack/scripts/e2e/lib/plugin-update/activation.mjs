@@ -13,8 +13,8 @@ export async function settlePluginUpdate(entry, pending, targetVersion, evidence
   assert.equal(pending.target?.version, targetVersion);
   const env = {
     ...process.env,
-    AUROTRONE_GATEWAY_PORT: process.env.AUROTRONE_GATEWAY_PORT || "18789",
-    AUROTRONE_GATEWAY_TOKEN: randomBytes(24).toString("hex"),
+    MAX_GATEWAY_PORT: process.env.MAX_GATEWAY_PORT || "18789",
+    MAX_GATEWAY_TOKEN: randomBytes(24).toString("hex"),
   };
   let gateway;
   let stopped;

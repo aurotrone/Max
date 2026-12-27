@@ -1,13 +1,13 @@
-import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { validateJsonSchemaValue } from "max/plugin-sdk/json-schema-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import type {
   ImagesDescriptionRequest,
   ImagesDescriptionResult,
   MediaUnderstandingProvider,
   StructuredExtractionRequest,
   StructuredExtractionResult,
-} from "aurotrone/plugin-sdk/media-understanding";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/media-understanding";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type { CodexBoundedTurnOptions } from "./src/app-server/bounded-turn.js";
 import type { CodexUserInput } from "./src/app-server/protocol.js";
 
@@ -78,8 +78,8 @@ async function runCodexMediaTask(
     taskLabel,
     developerInstructions:
       kind === "image"
-        ? "You are Aurotrone's bounded image-understanding worker. Describe only the provided image content. Do not call tools, edit files, or ask follow-up questions."
-        : "You are Aurotrone's bounded structured-extraction worker. Return only the requested extraction. Do not call tools, edit files, ask follow-up questions, or include secrets.",
+        ? "You are Max's bounded image-understanding worker. Describe only the provided image content. Do not call tools, edit files, or ask follow-up questions."
+        : "You are Max's bounded structured-extraction worker. Return only the requested extraction. Do not call tools, edit files, ask follow-up questions, or include secrets.",
     input:
       kind === "image"
         ? [

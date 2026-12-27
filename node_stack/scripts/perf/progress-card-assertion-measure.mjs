@@ -23,11 +23,11 @@ const iterations = Number(values.iterations);
 assert(Number.isSafeInteger(iterations) && iterations > 0);
 const root = path.resolve(values.root);
 fs.mkdirSync(root);
-process.env.AUROTRONE_STATE_DIR = root;
+process.env.MAX_STATE_DIR = root;
 const source = fs.readFileSync(values.source, "utf8");
 let loaded = false;
 const counts = { operation: 0, store: 0, owner: 0 };
-const countKey = Symbol.for("aurotrone.perf.agentAssertions");
+const countKey = Symbol.for("max.perf.agentAssertions");
 globalThis[countKey] = counts;
 registerHooks({
   load(url, context, nextLoad) {
@@ -40,16 +40,16 @@ registerHooks({
         values.mode === "count"
           ? source.replace(
               "const assertOwnerCurrent = () => {",
-              'const assertOwnerCurrent = () => { globalThis[Symbol.for("aurotrone.perf.agentAssertions")].owner++;',
+              'const assertOwnerCurrent = () => { globalThis[Symbol.for("max.perf.agentAssertions")].owner++;',
             )
           : source;
       return { format: "module", source: stripTypeScriptTypes(measured), shortCircuit: true };
     }
     if (values.mode === "count" && url.startsWith("file:")) {
       const filename = new URL(url).pathname;
-      const marker = filename.endsWith("/src/state/aurotrone-agent-execution-native.ts")
+      const marker = filename.endsWith("/src/state/max-agent-execution-native.ts")
         ? ["assertOperationCurrent", "operation"]
-        : filename.endsWith("/src/state/aurotrone-agent-worker-store.ts")
+        : filename.endsWith("/src/state/max-agent-worker-store.ts")
           ? ["assert", "store"]
           : undefined;
       if (marker) {
@@ -57,7 +57,7 @@ registerHooks({
           .readFileSync(new URL(url), "utf8")
           .replace(
             `const ${marker[0]} = () => {`,
-            `const ${marker[0]} = () => { globalThis[Symbol.for("aurotrone.perf.agentAssertions")].${marker[1]}++;`,
+            `const ${marker[0]} = () => { globalThis[Symbol.for("max.perf.agentAssertions")].${marker[1]}++;`,
           );
         return { format: "module", source: stripTypeScriptTypes(instrumented), shortCircuit: true };
       }
@@ -72,11 +72,11 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openAurotroneAgentDatabase,
-  closeAurotroneAgentDatabasesAsync,
-  runAurotroneAgentWriteTransaction,
-} = await import("../../src/state/aurotrone-agent-db.ts");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+  openMaxAgentDatabase,
+  closeMaxAgentDatabasesAsync,
+  runMaxAgentWriteTransaction,
+} = await import("../../src/state/max-agent-db.ts");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { progressCardStore } = await import("../../src/gateway/progress-card-store.ts");
@@ -85,9 +85,9 @@ const { composeSessionSourceAssertion } =
   await import("../../src/config/sessions/session-source-authority.ts");
 setRuntimeConfigSnapshot({}, {});
 assert(loaded, "Requested progress-card owner was not loaded");
-const options = { agentId: "main", env: { AUROTRONE_STATE_DIR: root } };
-openAurotroneAgentDatabase(options);
-runAurotroneAgentWriteTransaction((database) => {
+const options = { agentId: "main", env: { MAX_STATE_DIR: root } };
+openMaxAgentDatabase(options);
+runMaxAgentWriteTransaction((database) => {
   for (let i = 0; i < 10000; i++) {
     writeSessionEntry(database, `agent:main:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -95,7 +95,7 @@ runAurotroneAgentWriteTransaction((database) => {
     });
   }
 }, options);
-await closeAurotroneAgentDatabasesAsync();
+await closeMaxAgentDatabasesAsync();
 let calls = 0;
 const controller = new AbortController();
 const sourceAuthority = composeSessionSourceAssertion([
@@ -171,8 +171,8 @@ try {
   );
 } finally {
   delete globalThis[countKey];
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

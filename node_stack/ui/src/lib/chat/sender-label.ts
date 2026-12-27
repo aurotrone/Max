@@ -1,5 +1,5 @@
-import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeNullableString as normalizeLabelPart } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord, readStringField } from "@max/normalization-core/record-coerce";
+import { normalizeNullableString as normalizeLabelPart } from "@max/normalization-core/string-coerce";
 import type { SessionParticipantIdentity } from "../../../../packages/gateway-protocol/src/schema/session-participant.js";
 import { readTranscriptSenderIdentity } from "./sender-identity.ts";
 
@@ -77,7 +77,7 @@ export function resolveMessageSenderLabel(
     return rawLabel.replace(OPAQUE_ID_LABEL_SUFFIX_RE, "").trim();
   }
   return formatSenderLabel(
-    sender === undefined ? resolveMessageSender(asOptionalRecord(m?.["__aurotrone"])) : sender,
+    sender === undefined ? resolveMessageSender(asOptionalRecord(m?.["__max"])) : sender,
   );
 }
 

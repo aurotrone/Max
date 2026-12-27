@@ -1,6 +1,6 @@
-import { expectDirectoryIds } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { expectDirectoryIds } from "max/plugin-sdk/channel-test-helpers";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { withEnvAsync } from "max/plugin-sdk/test-env";
 import { describe, it } from "vitest";
 import {
   listTelegramDirectoryGroupsFromConfig,
@@ -17,7 +17,7 @@ describe("Telegram directory contract", () => {
           groups: { "-1001": {}, "*": {} },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
 
     await expectDirectoryIds(
       listTelegramDirectoryPeersFromConfig,
@@ -44,7 +44,7 @@ describe("Telegram directory contract", () => {
             },
           },
         },
-      } as unknown as AurotroneConfig;
+      } as unknown as MaxConfig;
 
       await expectDirectoryIds(listTelegramDirectoryPeersFromConfig, cfg, ["@alice"]);
       await expectDirectoryIds(listTelegramDirectoryGroupsFromConfig, cfg, ["-1001"]);

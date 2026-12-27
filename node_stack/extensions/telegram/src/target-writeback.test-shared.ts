@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { maybePersistResolvedTelegramTarget } from "./target-writeback.js";
 
@@ -60,9 +60,9 @@ const scopedTargetWritebackCases = [
   },
 ] as const;
 
-vi.mock("aurotrone/plugin-sdk/config-mutation", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/config-mutation")>(
-    "aurotrone/plugin-sdk/config-mutation",
+vi.mock("max/plugin-sdk/config-mutation", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/config-mutation")>(
+    "max/plugin-sdk/config-mutation",
   );
   return {
     ...actual,
@@ -72,9 +72,9 @@ vi.mock("aurotrone/plugin-sdk/config-mutation", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/cron-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/cron-store-runtime")>(
-    "aurotrone/plugin-sdk/cron-store-runtime",
+vi.mock("max/plugin-sdk/cron-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/cron-store-runtime")>(
+    "max/plugin-sdk/cron-store-runtime",
   );
   return {
     ...actual,
@@ -116,7 +116,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
 
     it("skips writeback when target is already numeric", async () => {
       await maybePersistResolvedTelegramTarget({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         rawTarget: "-100123",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.admin"],
@@ -130,7 +130,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.write"],
@@ -146,7 +146,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.write"],
@@ -163,7 +163,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: [],
@@ -179,7 +179,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,
@@ -212,7 +212,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.admin"],
@@ -238,7 +238,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
             },
           },
         },
-        writeOptions: { expectedConfigPath: "/tmp/aurotrone.json" },
+        writeOptions: { expectedConfigPath: "/tmp/max.json" },
       });
       loadCronStore.mockResolvedValue({
         version: 1,
@@ -251,7 +251,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as AurotroneConfig,
+        } as MaxConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,
@@ -262,7 +262,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       const [writtenConfig, writeOptions] = requireWriteConfigCall();
       expect(writtenConfig.channels?.telegram?.defaultTo).toBe("-100123");
       expect(writtenConfig.channels?.telegram?.accounts?.alerts?.defaultTo).toBe("-100123");
-      expect(writeOptions.expectedConfigPath).toBe("/tmp/aurotrone.json");
+      expect(writeOptions.expectedConfigPath).toBe("/tmp/max.json");
       expect(saveCronStore).toHaveBeenCalledTimes(1);
       const [cronPath, cronStore] = requireSaveCronStoreCall();
       expect(cronPath).toBe("/tmp/cron/jobs.json");
@@ -303,7 +303,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
         });
 
         await maybePersistResolvedTelegramTarget({
-          cfg: {} as AurotroneConfig,
+          cfg: {} as MaxConfig,
           rawTarget: testCase.rawTarget,
           resolvedChatId: "-100123",
           gatewayClientScopes: undefined,
@@ -341,7 +341,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       });
 
       await maybePersistResolvedTelegramTarget({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         rawTarget: "@MyChannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,

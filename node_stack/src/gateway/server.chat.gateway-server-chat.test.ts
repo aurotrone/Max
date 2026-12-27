@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -324,7 +324,7 @@ describe("gateway server chat", () => {
     async ({ method, message }) => {
       const sessionKey = `agent:main:dashboard:test-${method}`;
       const runId = `idem-sessions-${method}-1`;
-      const dir = await fs.mkdtemp(path.join(os.tmpdir(), `aurotrone-sessions-${method}-`));
+      const dir = await fs.mkdtemp(path.join(os.tmpdir(), `max-sessions-${method}-`));
       testState.sessionStorePath = path.join(dir, "sessions.json");
       try {
         await writeSessionStore({
@@ -353,7 +353,7 @@ describe("gateway server chat", () => {
         );
         expect(users).toHaveLength(1);
         const user = expectRecordFields(users[0], { role: "user" });
-        expectRecordFields(user["__aurotrone"], {
+        expectRecordFields(user["__max"], {
           seq: res.payload?.messageSeq,
           idempotencyKey: `${runId}:user`,
         });
@@ -574,7 +574,7 @@ describe("gateway server chat", () => {
   });
 
   test("sessions.send creates a configured agent main session before sending", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-send-agent-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-sessions-send-agent-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     testState.agentsConfig = {
       entries: { main: {}, orion: {} },
@@ -607,7 +607,7 @@ describe("gateway server chat", () => {
   });
 
   test("sessions.abort stops active dashboard runs", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-abort-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-sessions-abort-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     try {
       await writeSessionStore({
@@ -683,7 +683,7 @@ describe("gateway server chat", () => {
     }
   });
   test("sessions.abort resolves active runs by runId without a caller session key", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sessions-abort-runid-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-sessions-abort-runid-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     try {
       await writeSessionStore({

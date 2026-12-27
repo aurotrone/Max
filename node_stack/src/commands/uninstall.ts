@@ -31,9 +31,9 @@ async function removeMacApp(runtime: RuntimeEnv, dryRun?: boolean): Promise<bool
     runtime.log("macOS app cleanup is not applicable on this platform.");
     return true;
   }
-  const result = await removePath("/Applications/Aurotrone.app", runtime, {
+  const result = await removePath("/Applications/Max.app", runtime, {
     dryRun,
-    label: "/Applications/Aurotrone.app",
+    label: "/Applications/Max.app",
   });
   return result.ok;
 }
@@ -45,7 +45,7 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
   const interactive = !opts.nonInteractive;
   if (!interactive && !opts.yes) {
     runtime.error(
-      `Non-interactive uninstall requires --yes. Preview first with ${formatCliCommand("aurotrone uninstall --dry-run --all")}.`,
+      `Non-interactive uninstall requires --yes. Preview first with ${formatCliCommand("max uninstall --dry-run --all")}.`,
     );
     runtime.exit(1);
     return;
@@ -68,12 +68,12 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
             label: "Gateway service",
             hint: "launchd / systemd / schtasks",
           },
-          { value: "state", label: "State + config", hint: "~/.aurotrone" },
+          { value: "state", label: "State + config", hint: "~/.max" },
           { value: "workspace", label: "Workspace", hint: "agent files" },
           {
             value: "app",
             label: "macOS app",
-            hint: "/Applications/Aurotrone.app",
+            hint: "/Applications/Max.app",
           },
         ],
         initialValues: ["service"],
@@ -125,7 +125,7 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
   const removesLocalData = scopes.has("state") || scopes.has("workspace");
 
   if (removesLocalData) {
-    runtime.log(`Recommended first: ${formatCliCommand("aurotrone backup create")}`);
+    runtime.log(`Recommended first: ${formatCliCommand("max backup create")}`);
   }
 
   if (scopes.has("service")) {
@@ -188,7 +188,7 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
   }
 
   if (!failed) {
-    runtime.log("CLI removal instructions: https://docs.aurotrone.ai/install/uninstall");
+    runtime.log("CLI removal instructions: https://docs.max.ai/install/uninstall");
   }
 
   if (scopes.has("state") && !scopes.has("workspace") && cleanupPlan) {

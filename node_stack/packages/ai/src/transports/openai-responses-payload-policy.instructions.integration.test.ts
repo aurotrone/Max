@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { promisify } from "node:util";
-import type { Context } from "@aurotrone/llm-core";
+import type { Context } from "@max/llm-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { listenLoopback } from "../../../../test/helpers/gateway-integration-fixtures.js";
 import { cleanupSessionResources } from "../session-resources.js";
@@ -45,7 +45,7 @@ async function runOnce(compat?: Record<string, boolean>) {
         ...(compat ? { compat } : {}),
       }),
       {
-        [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+        [Symbol.for("max.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
       },
     );
     const stream = await createOpenAIResponsesTransportStreamFn()(model, context, {

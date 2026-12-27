@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { isSubagentSessionFromEntry } from "../agents/subagents/spawn/subagent-depth-policy.js";
 import type { SessionActorMemoryHistoryReads } from "../config/sessions/session-actor-memory-history-contract.js";
 import type { captureSessionActorTranscriptRead } from "../config/sessions/session-actor-transcript-read.js";
@@ -111,7 +111,7 @@ export function createSessionActorTranscriptReader(
     for (const [runId, messageSeq] of requested.runMessages) {
       const inputKey = buildRunUserTurnIdempotencyKey(runId);
       const anchor = inputs.find(({ message }) => {
-        const metadata = message["__aurotrone"];
+        const metadata = message["__max"];
         return (
           (message.idempotencyKey ?? metadata.idempotencyKey) === inputKey &&
           !metadata.steerTargetRunId
@@ -125,7 +125,7 @@ export function createSessionActorTranscriptReader(
           subagentCoordination.isSubagentSession,
         ) &&
         !inputs.some(({ seq, message }) => {
-          const metadata = message["__aurotrone"];
+          const metadata = message["__max"];
           return (
             seq > anchor.seq &&
             seq <= messageSeq &&

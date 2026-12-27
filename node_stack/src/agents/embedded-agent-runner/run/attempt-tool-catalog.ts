@@ -1,4 +1,4 @@
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
 import { emitTrustedDiagnosticEvent } from "../../../infra/diagnostic-events.js";
 import {
   isCodeModeDiagnosticEnabled,
@@ -302,7 +302,7 @@ export async function prepareEmbeddedAttemptToolCatalog(input: {
     for (const entry of catalogCallable
       ? (preparedToolBase.toolSurfaceRuntime.toolSearchCatalogRef?.current?.entries ?? [])
       : []) {
-      if (entry.source === "aurotrone" && isAgentToolExecutionAvailable(entry.tool)) {
+      if (entry.source === "max" && isAgentToolExecutionAvailable(entry.tool)) {
         capabilityToolNames.add(normalizeToolPolicyName(entry.name));
       }
     }

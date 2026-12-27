@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
-import { isNotFoundPathError } from "@aurotrone/fs-safe/path";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { withTimeout } from "@max/fs-safe/advanced";
+import { isNotFoundPathError } from "@max/fs-safe/path";
+import { walkDirectory } from "@max/fs-safe/walk";
 import {
   listAgentWorkspaceDirs,
   listExplicitAgentWorkspaceDirs,
 } from "../../agents/workspace-dirs.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../config/legacy.roster.js";
 import type { SecurityAuditFinding } from "../../security/audit.types.js";
 import { isPathInside } from "../../security/scan-paths.js";
 
@@ -72,7 +72,7 @@ async function listWorkspaceSkillMarkdownFiles(
 }
 
 export async function collectWorkspaceSkillSymlinkEscapeFindings(params: {
-  cfg: AurotroneConfigWithLegacyRoster;
+  cfg: MaxConfigWithLegacyRoster;
   workspaceDir?: string;
 }): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];

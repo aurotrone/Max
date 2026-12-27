@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasUtilityModelSeparationMigrationMarker } from "../config/utility-model-separation-migration.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
@@ -31,7 +31,7 @@ export function preferContextFitFallbackCandidates(params: {
   candidates: ModelFallbackCandidate[];
   failedIndex: number;
   error: unknown;
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
 }): ModelFallbackCandidate[] {
   if (
     !isFailoverError(params.error) ||
@@ -148,7 +148,7 @@ function resolveFallbackCandidateContext(params: ModelCandidateChainParams) {
   return { cacheKey, manifestPlugins: providerLoadMetadata };
 }
 
-function resolveFallbackCandidateModelProviderCacheParts(cfg: AurotroneConfig | undefined): unknown {
+function resolveFallbackCandidateModelProviderCacheParts(cfg: MaxConfig | undefined): unknown {
   const providers = cfg?.models?.providers;
   if (!providers) {
     return undefined;

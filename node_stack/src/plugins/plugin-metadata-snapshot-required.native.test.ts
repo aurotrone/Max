@@ -12,7 +12,7 @@ it("loads canonical marker policy on the first native SDK call without a prepare
   signal,
 }) => {
   await lifetime.run(async () => {
-    const root = lifetime.createTempDir("aurotrone-marker-native-");
+    const root = lifetime.createTempDir("max-marker-native-");
     const bundled = path.join(root, "bundled");
     const plugin = path.join(bundled, "marker-fixture");
     await fs.mkdir(plugin, { recursive: true });
@@ -21,11 +21,11 @@ it("loads canonical marker policy on the first native SDK call without a prepare
       JSON.stringify({
         name: "@fixture/marker-fixture",
         version: "1.0.0",
-        aurotrone: { extensions: ["./index.js"] },
+        max: { extensions: ["./index.js"] },
       }),
     );
     await fs.writeFile(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({
         id: "marker-fixture",
         configSchema: { type: "object" },
@@ -40,7 +40,7 @@ it("loads canonical marker policy on the first native SDK call without a prepare
       import assert from "node:assert/strict";
       const { snapshotReaderSlot } = await import(${moduleUrl("src/plugins/plugin-metadata-snapshot-readers.ts")});
       const { isNonSecretApiKeyMarker: isMarker } = await import(${moduleUrl("src/plugin-sdk/provider-auth-markers.ts")});
-      assert.equal(snapshotReaderSlot.listAurotronePluginManifestMetadata, undefined);
+      assert.equal(snapshotReaderSlot.listMaxPluginManifestMetadata, undefined);
       assert.equal(snapshotReaderSlot.listKnownProviderAuthEnvVarNamesCore, undefined);
       assert.equal(isMarker("ollama-local"), true);
       assert.equal(isMarker("fixture-local"), true);
@@ -51,9 +51,9 @@ it("loads canonical marker policy on the first native SDK call without a prepare
       assert.equal(isMarker("ARBITRARY_ALL_CAPS"), false);
       assert.equal(isMarker("fixture-credential"), false);
       const runtime = await import(${moduleUrl("src/plugins/plugin-metadata-readers.runtime.ts")});
-      assert.equal(snapshotReaderSlot.listAurotronePluginManifestMetadata, runtime.listAurotronePluginManifestMetadata);
+      assert.equal(snapshotReaderSlot.listMaxPluginManifestMetadata, runtime.listMaxPluginManifestMetadata);
       assert.equal(snapshotReaderSlot.listKnownProviderAuthEnvVarNamesCore, runtime.listKnownProviderAuthEnvVarNamesCore);
-      assert.equal(runtime.listAurotronePluginManifestMetadata().find(({ manifest }) => manifest.id === "marker-fixture")?.origin, "bundled");
+      assert.equal(runtime.listMaxPluginManifestMetadata().find(({ manifest }) => manifest.id === "marker-fixture")?.origin, "bundled");
       process.stdout.write("marker-policy-ok");
     `;
     const result = await lifetime.track(
@@ -71,12 +71,12 @@ it("loads canonical marker policy on the first native SDK call without a prepare
           XDG_CONFIG_HOME: path.join(root, "config"),
           XDG_CACHE_HOME: path.join(root, "cache"),
           XDG_DATA_HOME: path.join(root, "data"),
-          AUROTRONE_HOME: root,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundled,
-          AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_HOME: root,
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_CONFIG_PATH: path.join(root, "max.json"),
+          MAX_BUNDLED_PLUGINS_DIR: bundled,
+          MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
           VITEST: "true",
         },
         30_000,

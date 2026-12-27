@@ -41,10 +41,10 @@ export function getSystemAgentChatInputError(params: SystemAgentChatParams): str
     return "Send either message or wizardAnswer, not both.";
   }
   if (params.wizardAnswer !== undefined && params.delegation !== undefined) {
-    return "Delegated Aurotrone sessions cannot submit structured wizard answers.";
+    return "Delegated Max sessions cannot submit structured wizard answers.";
   }
   if (params.wizardAnswer !== undefined && params.reset === true) {
-    return "A wizard answer cannot reset its Aurotrone chat session.";
+    return "A wizard answer cannot reset its Max chat session.";
   }
   if (
     params.wizardCancel !== undefined &&
@@ -53,10 +53,10 @@ export function getSystemAgentChatInputError(params: SystemAgentChatParams): str
     return "Send wizardCancel without a message or wizardAnswer.";
   }
   if (params.wizardCancel !== undefined && params.delegation !== undefined) {
-    return "Delegated Aurotrone sessions cannot cancel hosted wizards.";
+    return "Delegated Max sessions cannot cancel hosted wizards.";
   }
   if (params.wizardCancel !== undefined && params.reset === true) {
-    return "A wizard cancel cannot reset its Aurotrone chat session.";
+    return "A wizard cancel cannot reset its Max chat session.";
   }
   return undefined;
 }

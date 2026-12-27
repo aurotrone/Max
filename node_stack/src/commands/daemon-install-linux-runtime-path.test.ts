@@ -61,12 +61,12 @@ printf '%s' '${output}'
       runtime: "node" as const,
       runtimePath: executable,
       serviceCli: { executable, entrypoint },
-      env: { HOME: home, AUROTRONE_STATE_DIR: home, TMPDIR: scratch },
+      env: { HOME: home, MAX_STATE_DIR: home, TMPDIR: scratch },
       config: {},
       platform: "linux" as const,
       port: 18789,
     };
-    const unitFile = path.join(home, "aurotrone-gateway.service");
+    const unitFile = path.join(home, "max-gateway.service");
     const fresh = roundTrip(await buildGatewayInstallPlan(params));
     expect(fresh.environment.PATH!.split(":").slice(0, 4)).toEqual([
       selected,
@@ -189,7 +189,7 @@ printf '%s' '${output}'
     ].join(":");
     const current = { ...saved, programArguments: repaired.programArguments };
     expect((await regenerate(current)).environment.PATH).toBe(originalOrder);
-    const wrapped = { ...saved, environment: { ...saved.environment, AUROTRONE_WRAPPER: "1" } };
+    const wrapped = { ...saved, environment: { ...saved.environment, MAX_WRAPPER: "1" } };
     expect((await regenerate(wrapped)).environment.PATH).toBe(originalOrder);
     const withAlias = {
       ...saved,

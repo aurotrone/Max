@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { getEventListeners } from "node:events";
-import { DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS } from "@aurotrone/gateway-client/browser";
+import { DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS } from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBrowserGatewaySocket } from "./gateway-browser-socket.ts";
 
@@ -211,7 +211,7 @@ describe("createBrowserGatewaySocket with an embedder transport", () => {
   it("uses the embedder's socket for URLs it carries and the browser socket otherwise", () => {
     vi.stubGlobal("document", {
       documentElement: {
-        getAttribute: (name: string) => (name === "data-aurotrone-id-enabled" ? "true" : ""),
+        getAttribute: (name: string) => (name === "data-max-id-enabled" ? "true" : ""),
       },
     });
     sockets.length = 0;
@@ -221,7 +221,7 @@ describe("createBrowserGatewaySocket with an embedder transport", () => {
     const createWebSocket = vi.fn((url: string) =>
       url.startsWith("wss://auro.example") ? (carried as unknown as WebSocket) : undefined,
     );
-    vi.stubGlobal("__aurotroneTransport", { createWebSocket });
+    vi.stubGlobal("__maxTransport", { createWebSocket });
     const handlers = { open: vi.fn(), message: vi.fn(), close: vi.fn(), error: vi.fn() };
 
     createBrowserGatewaySocket("wss://auro.example/", handlers);
@@ -231,17 +231,17 @@ describe("createBrowserGatewaySocket with an embedder transport", () => {
     createBrowserGatewaySocket("wss://other.example/", handlers);
     expect(sockets).toHaveLength(1);
   });
-  it.each([undefined, false])("ignores a stale embedder while ID is %s", (aurotroneIdEnabled) => {
+  it.each([undefined, false])("ignores a stale embedder while ID is %s", (maxIdEnabled) => {
     vi.stubGlobal("document", {
       documentElement: {
         getAttribute: (name: string) =>
-          name === "data-aurotrone-id-enabled" ? (aurotroneIdEnabled === false ? "false" : null) : "",
+          name === "data-max-id-enabled" ? (maxIdEnabled === false ? "false" : null) : "",
       },
     });
     sockets.length = 0;
     vi.stubGlobal("WebSocket", MockWebSocket);
     const createWebSocket = vi.fn();
-    vi.stubGlobal("__aurotroneTransport", { createWebSocket });
+    vi.stubGlobal("__maxTransport", { createWebSocket });
     createBrowserGatewaySocket("ws://127.0.0.1:19872/", {
       open: vi.fn(),
       message: vi.fn(),

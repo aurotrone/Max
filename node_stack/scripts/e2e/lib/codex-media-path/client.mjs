@@ -8,18 +8,18 @@ import { resolveGatewaySuccessPayload } from "../gateway-frame-payload.mjs";
 import { createJsonlRequestTailer } from "./jsonl-request-tail.mts";
 
 const portText = process.env.PORT;
-const token = process.env.AUROTRONE_GATEWAY_TOKEN;
+const token = process.env.MAX_GATEWAY_TOKEN;
 const appServerLog =
-  process.env.AUROTRONE_CODEX_MEDIA_PATH_APP_SERVER_LOG ??
-  "/tmp/aurotrone-codex-media-path-app-server.jsonl";
-const timeoutSeconds = readPositiveIntEnv("AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", 180);
+  process.env.MAX_CODEX_MEDIA_PATH_APP_SERVER_LOG ??
+  "/tmp/max-codex-media-path-app-server.jsonl";
+const timeoutSeconds = readPositiveIntEnv("MAX_CODEX_MEDIA_PATH_TIMEOUT_SECONDS", 180);
 const logTailMaxBytes = readPositiveIntEnv(
-  "AUROTRONE_CODEX_MEDIA_PATH_LOG_TAIL_MAX_BYTES",
+  "MAX_CODEX_MEDIA_PATH_LOG_TAIL_MAX_BYTES",
   2 * 1024 * 1024,
 );
 
 if (!portText || !token) {
-  throw new Error("missing PORT/AUROTRONE_GATEWAY_TOKEN");
+  throw new Error("missing PORT/MAX_GATEWAY_TOKEN");
 }
 const port = readTcpPortEnv("PORT", portText);
 

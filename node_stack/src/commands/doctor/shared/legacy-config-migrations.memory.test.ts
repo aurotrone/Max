@@ -84,7 +84,7 @@ it.each(["UTC", "America/Los_Angeles"])(
       expect(changes[0]).not.toContain("session-backfill");
     } else {
       expect(changes[0]).toContain("agents.defaults.userTimezone");
-      expect(changes[0]).toContain("aurotrone memory session-backfill");
+      expect(changes[0]).toContain("max memory session-backfill");
       expect(changes[0]).toContain("adjacent days");
     }
   },
@@ -95,7 +95,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("keeps a selected replacement's settings while retiring a disabled bundled sibling", () => {
   const root = tempDirs.make("doctor-memory-replacement-");
   writeArtifacts(root, {
-    "aurotrone.plugin.json": {
+    "max.plugin.json": {
       id: "memory-core",
       configSchema: { type: "object", properties: { dreaming: { type: "object" } } },
     },

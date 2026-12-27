@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 
 export type AgentDeletionSessionStoreTargets = {
@@ -7,7 +7,7 @@ export type AgentDeletionSessionStoreTargets = {
 };
 
 export type AgentDeletionSessionStoreSafetyInput = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   env: NodeJS.ProcessEnv;
   targets: AgentDeletionSessionStoreTargets;

@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export function buildLiveQaApprovalForwardingConfig(
-  baseCfg: AurotroneConfig,
+  baseCfg: MaxConfig,
   approvalOverrides?: { exec?: boolean; plugin?: boolean },
-): Pick<AurotroneConfig, "approvals"> {
+): Pick<MaxConfig, "approvals"> {
   if (!approvalOverrides?.exec && !approvalOverrides?.plugin) {
     return {};
   }

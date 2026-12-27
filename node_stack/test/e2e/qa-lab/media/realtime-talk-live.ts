@@ -207,7 +207,7 @@ function createRealtimeTalkEvidenceWriter(
   options: RealtimeTalkLiveOptions,
   env: NodeJS.ProcessEnv,
 ) {
-  const model = env.AUROTRONE_REALTIME_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+  const model = env.MAX_REALTIME_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
   return createQaScriptEvidenceWriter({
     artifactBase: options.artifactBase,
     env,
@@ -253,8 +253,8 @@ async function runRealtimeTalkLiveProof(params: {
 }): Promise<RealtimeTalkProofResult> {
   const startedAt = Date.now();
   const openAIKey = params.env.OPENAI_API_KEY?.trim();
-  const model = params.env.AUROTRONE_REALTIME_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
-  const voice = params.env.AUROTRONE_REALTIME_OPENAI_VOICE?.trim() || DEFAULT_OPENAI_VOICE;
+  const model = params.env.MAX_REALTIME_OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+  const voice = params.env.MAX_REALTIME_OPENAI_VOICE?.trim() || DEFAULT_OPENAI_VOICE;
 
   params.writer.appendLog(
     [

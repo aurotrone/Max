@@ -1,8 +1,8 @@
 import { proto } from "baileys";
-import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { buildChannelInboundEventContext } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { getChildLogger } from "max/plugin-sdk/runtime-env";
 import { expect, it, vi } from "vitest";
 import { createWebOnMessageHandler } from "./auto-reply/monitor/on-message.js";
 import { getIdentityAliasIds } from "./identity.js";
@@ -193,7 +193,7 @@ it.each([undefined, true])(
 );
 
 it("uses the latest text and native mention for edits to buffered group messages", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: { whatsapp: { groupPolicy: "open" } },
     messages: { inbound: { byChannel: { whatsapp: 10_000 } } },
   };
@@ -261,7 +261,7 @@ it("uses the latest text and native mention for edits to buffered group messages
 });
 
 it("keeps corrections to unread group text and dispatches only the edit with a native mention", async () => {
-  const cfg: AurotroneConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
+  const cfg: MaxConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
   const control = createDeferred<void>();
   const turns: unknown[] = [];
   const backgroundTasks = new Set<Promise<unknown>>();
@@ -333,7 +333,7 @@ it("keeps corrections to unread group text and dispatches only the edit with a n
 });
 
 it.each([false, true])("handles queued edits (withdraw: %s)", async (withdraw) => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: {
       whatsapp: {
         groupPolicy: "allowlist",
@@ -501,7 +501,7 @@ it.each([false, true])("handles queued edits (withdraw: %s)", async (withdraw) =
 });
 
 it("applies a LID-only edit to group history stored from a LID sender with a phone alternate", async () => {
-  const cfg: AurotroneConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
+  const cfg: MaxConfig = { channels: { whatsapp: { groupPolicy: "open" } } };
   const turns: Array<[string | undefined, string[]]> = [];
   const backgroundTasks = new Set<Promise<unknown>>();
   const handler = createWebOnMessageHandler({
@@ -685,7 +685,7 @@ it.each([
 });
 
 it("updates WhatsApp timing and drains batches enabled after socket attachment", async () => {
-  let cfg: AurotroneConfig = {
+  let cfg: MaxConfig = {
     channels: { whatsapp: { allowFrom: ["*"] } },
     messages: { inbound: { debounceMs: 0 } },
   };

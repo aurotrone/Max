@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { createTuiLocalCliRunner } from "./tui-local-cli.js";
 
 const PHASES = new Set([
@@ -17,10 +17,10 @@ const NEXT_ACTIONS: Readonly<Record<string, string>> = {
   approve_extension:
     "Approve the extension in Chrome on the TUI process host, then run /browser-setup verify.",
   install_from_store:
-    "Install the Aurotrone extension from the Chrome Web Store, then run /browser-setup verify.",
+    "Install the Max extension from the Chrome Web Store, then run /browser-setup verify.",
   check_connection: "Run /browser-setup verify to check the local Chrome connection.",
   repair_native_host:
-    "Repair the local native host with aurotrone browser extension install, then retry.",
+    "Repair the local native host with max browser extension install, then retry.",
   unsupported: "Automatic setup is unavailable on this platform.",
 };
 
@@ -94,7 +94,7 @@ export async function runTuiBrowserSetup(params: {
   }
   const lines = formatSetupResult(result.value, action);
   if (!lines) {
-    params.report("browser setup: invalid_response; check the installed Aurotrone CLI version");
+    params.report("browser setup: invalid_response; check the installed Max CLI version");
     return;
   }
   for (const line of lines) {

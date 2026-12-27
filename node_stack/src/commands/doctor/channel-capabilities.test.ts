@@ -60,7 +60,7 @@ describe("doctor channel capabilities", () => {
       },
     };
     const warnings = await scanEmptyAllowlistPolicyWarnings(cfg, {
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     expect(warnings).toEqual([
       expect.stringContaining("channels.synology-chat.accounts.empty.allowedUserIds"),
@@ -80,7 +80,7 @@ describe("doctor channel capabilities", () => {
       },
     };
     const warnings = await scanEmptyAllowlistPolicyWarnings(cfg, {
-      doctorFixCommand: "aurotrone doctor --fix",
+      doctorFixCommand: "max doctor --fix",
     });
     const path = "channels.synology-chat.accounts.empty.allowedUserIds";
     expect(warnings).toEqual([expect.stringContaining(path)]);

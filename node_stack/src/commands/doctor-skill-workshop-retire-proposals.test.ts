@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { retireSkillWorkshopProposals } from "./doctor-skill-workshop-retire-proposals.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 const GENERATION = "generations/123e4567-e89b-42d3-a456-426614174000";
 
@@ -52,17 +52,17 @@ const read = (...parts: string[]) => fs.readFileSync(path.join(...parts), "utf8"
 const retiredTablesMessage = "Retired the Skill Workshop proposal tables.";
 
 function fixture(options: { opsOnly?: boolean; workspace?: boolean } = {}) {
-  const root = tempDirs.make("aurotrone-retire-");
+  const root = tempDirs.make("max-retire-");
   const stateDir = path.join(root, "state");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: stateDir };
+  const env = { HOME: root, MAX_STATE_DIR: stateDir };
   const mainDir = path.join(root, "main-agent");
   const opsDir = path.join(root, "ops-agent");
   const opsWorkspace = path.join(root, "ops-workspace");
-  const entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {
+  const entries: NonNullable<MaxConfig["agents"]>["entries"] = {
     ...(!options.opsOnly ? { main: { agentDir: mainDir } } : {}),
     ops: { agentDir: opsDir, ...(options.workspace ? { workspace: opsWorkspace } : {}) },
   };
-  const config: AurotroneConfig = { agents: { entries } };
+  const config: MaxConfig = { agents: { entries } };
   const proposalsDir = path.join(stateDir, "skill-workshop", "proposals");
   const exportsFor = (agentDir: string) => path.join(agentDir, "workshop-skills", ".drafts");
   const skillDir = path.join(opsWorkspace, "skills", "deploy");
@@ -97,7 +97,7 @@ function rollbackFixture(
     existed: previousContent !== null,
     previousContent,
   }));
-  const db = openAurotroneStateDatabase({ env }).db;
+  const db = openMaxStateDatabase({ env }).db;
   db.exec(RETIRED_TABLES);
   db.prepare(
     "INSERT INTO skill_workshop_proposals VALUES ('deploy-procedure-1', ?, 'ops', 'pending')",
@@ -114,7 +114,7 @@ function rollbackFixture(
 }
 
 function retiredTableNames(env: NodeJS.ProcessEnv) {
-  return openAurotroneStateDatabase({ env })
+  return openMaxStateDatabase({ env })
     .db.prepare(
       `SELECT name FROM sqlite_schema
         WHERE name LIKE 'skill_workshop_proposal%' OR name LIKE '%skill_workshop_collection_reviews%'`,
@@ -125,7 +125,7 @@ function retiredTableNames(env: NodeJS.ProcessEnv) {
 it("exports pending drafts from retired tables and legacy files, then drops the tables once", async () => {
   const { env, config, proposalsDir, mainExports, opsExports } = fixture();
 
-  openAurotroneStateDatabase({ env }).db.exec(`
+  openMaxStateDatabase({ env }).db.exec(`
     ${RETIRED_TABLES}
     INSERT INTO skill_workshop_proposals VALUES
       ('pending-procedure-1', '{"draftFile":"${GENERATION}/PROPOSAL.md","supportFiles":[{"path":"references/notes.md"}]}', 'ops', 'pending'),
@@ -290,11 +290,11 @@ it.each([
   { case: "a NULL owner and no provable agent", owner: "NULL" },
   { case: "an owner that is no longer configured", owner: "'removed'" },
 ])("keeps a proposal with $case out of every archive", async ({ owner }) => {
-  const root = tempDirs.make("aurotrone-retire-unowned-proposal-");
+  const root = tempDirs.make("max-retire-unowned-proposal-");
   const stateDir = path.join(root, "state");
-  const env = { HOME: root, AUROTRONE_STATE_DIR: stateDir };
+  const env = { HOME: root, MAX_STATE_DIR: stateDir };
   const mainDir = path.join(root, "main-agent");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: {
         main: { agentDir: mainDir },
@@ -303,7 +303,7 @@ it.each([
     },
   };
   const proposalDir = path.join(stateDir, "skill-workshop", "proposals", "unowned-procedure-1");
-  openAurotroneStateDatabase({ env }).db.exec(`
+  openMaxStateDatabase({ env }).db.exec(`
     ${RETIRED_TABLES}
     INSERT INTO skill_workshop_proposals VALUES
       ('unowned-procedure-1', '{"draftFile":"PROPOSAL.md"}', ${owner}, 'pending');
@@ -314,7 +314,7 @@ it.each([
   expect(first).toEqual({
     changes: [],
     warnings: [
-      `No configured agent owns Skill Workshop proposal unowned-procedure-1; kept ${proposalDir}. To keep it, add its agent back to your config and rerun aurotrone doctor --fix, or have an agent save that whole directory (draft and support files) with /learn and then delete the directory; otherwise delete the directory and rerun aurotrone doctor --fix.`,
+      `No configured agent owns Skill Workshop proposal unowned-procedure-1; kept ${proposalDir}. To keep it, add its agent back to your config and rerun max doctor --fix, or have an agent save that whole directory (draft and support files) with /learn and then delete the directory; otherwise delete the directory and rerun max doctor --fix.`,
     ],
     warningDisposition: "recoverable",
   });

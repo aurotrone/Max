@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { applyCliProfileEnv } from "../cli/profile.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import {
   getInstallationTarget,
   installationTargetEnv,
@@ -13,7 +13,7 @@ describe("installation target ownership", () => {
   it.each(["default", "custom", "relative", "profile"])(
     "captures the canonical %s installation before selectors change",
     async (selector) => {
-      await withAurotroneTestState({ layout: "home" }, async (state) => {
+      await withMaxTestState({ layout: "home" }, async (state) => {
         const env: NodeJS.ProcessEnv = { HOME: state.home };
         let stateDir = state.stateDir;
         let configPath = state.configPath;
@@ -22,30 +22,30 @@ describe("installation target ownership", () => {
           stateDir = state.path("custom state");
           configPath = state.path("separate config", "custom.json");
           defaultWorkspaceDir = state.path("custom workspace");
-          env.AUROTRONE_STATE_DIR =
+          env.MAX_STATE_DIR =
             selector === "relative" ? path.relative(process.cwd(), stateDir) : stateDir;
-          env.AUROTRONE_CONFIG_PATH =
+          env.MAX_CONFIG_PATH =
             selector === "relative" ? path.relative(process.cwd(), configPath) : configPath;
-          env.AUROTRONE_WORKSPACE_DIR =
+          env.MAX_WORKSPACE_DIR =
             selector === "relative"
               ? path.relative(process.cwd(), defaultWorkspaceDir)
               : defaultWorkspaceDir;
         } else if (selector === "profile") {
           applyCliProfileEnv({ profile: "diagnostic", env });
-          stateDir = path.join(state.home, ".aurotrone-diagnostic");
-          configPath = path.join(stateDir, "aurotrone.json");
+          stateDir = path.join(state.home, ".max-diagnostic");
+          configPath = path.join(stateDir, "max.json");
           defaultWorkspaceDir = path.join(stateDir, "workspace");
         }
         const target = resolveInstallationTarget(env);
-        env.AUROTRONE_STATE_DIR = state.path("scratch");
-        delete env.AUROTRONE_CONFIG_PATH;
-        env.AUROTRONE_WORKSPACE_DIR = state.path("execution cwd");
+        env.MAX_STATE_DIR = state.path("scratch");
+        delete env.MAX_CONFIG_PATH;
+        env.MAX_WORKSPACE_DIR = state.path("execution cwd");
         expect(target).toEqual({ stateDir, configPath, defaultWorkspaceDir });
         expect(Object.isFrozen(target)).toBe(true);
         expect(installationTargetEnv(target)).toEqual({
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_WORKSPACE_DIR: defaultWorkspaceDir,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_WORKSPACE_DIR: defaultWorkspaceDir,
         });
       });
     },

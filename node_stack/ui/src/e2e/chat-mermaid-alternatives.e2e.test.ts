@@ -17,7 +17,7 @@ suite.define(() => {
         ],
       });
       await page.goto(suite.server.baseUrl + "chat");
-      const diagram = page.locator("aurotrone-mermaid");
+      const diagram = page.locator("max-mermaid");
       const preview = diagram.getByRole("button", {
         name: `Expand diagram: ${title}`,
         exact: true,

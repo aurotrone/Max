@@ -4,7 +4,7 @@ import {
 } from "../config/model-policy-ref.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   freezeJsonSnapshot,
   freezeTrustedJsonSnapshot,
@@ -81,7 +81,7 @@ export function readOperatorModelPolicyMembership(
 
 export function resolveOperatorModelDefault(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     agentId?: string;
     policy: PreparedOperatorModelPolicy | undefined;
     model: ModelRef | undefined;
@@ -111,7 +111,7 @@ type PreparedConfigModels = {
   byPolicy: WeakMap<ModelPolicy, PreparedOperatorModelPolicy | undefined>;
 };
 const modelsByConfig = new WeakMap<
-  AurotroneConfig,
+  MaxConfig,
   {
     publication: object | undefined;
     byMetadata: WeakMap<object, PreparedConfigModels>;
@@ -121,7 +121,7 @@ const modelsByConfig = new WeakMap<
 function preparedConfigModels({
   cfg,
   manifestPlugins,
-}: { cfg: AurotroneConfig } & ModelManifestNormalizationContext): PreparedConfigModels | undefined {
+}: { cfg: MaxConfig } & ModelManifestNormalizationContext): PreparedConfigModels | undefined {
   if (manifestPlugins && "owners" in manifestPlugins) {
     const current = runtimeConfigPublication.current;
     const publication = current?.config === cfg ? current.revision : undefined;
@@ -148,7 +148,7 @@ function preparedConfigModels({
 }
 
 function prepareAgentModels(
-  params: { cfg: AurotroneConfig; agentId?: string } & ModelManifestNormalizationContext,
+  params: { cfg: MaxConfig; agentId?: string } & ModelManifestNormalizationContext,
   cached: PreparedConfigModels | undefined,
 ): PreparedAgentModels {
   const { agentId } = params;
@@ -215,7 +215,7 @@ function matches(
 
 export function prepareOperatorModelPolicy(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     policy: GatewayOperatorRoleDefinition["modelPolicy"];
   } & ModelManifestNormalizationContext,
 ): PreparedOperatorModelPolicy | undefined {

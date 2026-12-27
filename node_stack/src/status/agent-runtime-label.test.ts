@@ -1,4 +1,4 @@
-import type { SessionAcpMeta } from "@aurotrone/acp-core/types";
+import type { SessionAcpMeta } from "@max/acp-core/types";
 import { expect, it } from "vitest";
 import { resolveAgentRuntimeLabel } from "./agent-runtime-label.js";
 
@@ -21,7 +21,7 @@ const pin = (agentHarnessId: string, resolvedHarness = "codex", patch: Args["ses
 
 it.each<[Args, string]>([
   [
-    session({ acp: acp("acpx"), agentHarnessId: "codex" }, { resolvedHarness: "aurotrone" }),
+    session({ acp: acp("acpx"), agentHarnessId: "codex" }, { resolvedHarness: "max" }),
     "gemini (acp/acpx)",
   ],
   [session({ acp: acp("") }), "gemini (acp)"],
@@ -40,8 +40,8 @@ it.each<[Args, string]>([
   [pin("codex-app-server"), "OpenAI Codex"],
   [pin("codex-cli", "codex", { modelSelectionLocked: true }), "OpenAI Codex"],
   [
-    pin("aurotrone", "codex", { modelSelectionLocked: true, pluginOwnerId: "model-owner" }),
-    "OpenAI Codex (previous runtime: Aurotrone Default)",
+    pin("max", "codex", { modelSelectionLocked: true, pluginOwnerId: "model-owner" }),
+    "OpenAI Codex (previous runtime: Max Default)",
   ],
   [pin("codex-cli", "claude-cli"), "Claude CLI (previous runtime: OpenAI Codex)"],
   [pin("auto"), "OpenAI Codex"],
@@ -54,7 +54,7 @@ it.each<[Args, string]>([
       { agentHarnessId: "codex" },
       { fallbackProvider: "anthropic", classifyCliProvider: () => false },
     ),
-    "Aurotrone Default (previous runtime: OpenAI Codex)",
+    "Max Default (previous runtime: OpenAI Codex)",
   ],
   [pin("custom-harness"), "OpenAI Codex (previous runtime: custom-harness)"],
 ])("labels %j as %s", (args, expected) => {

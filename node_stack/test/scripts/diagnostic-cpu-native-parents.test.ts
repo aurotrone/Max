@@ -5,12 +5,12 @@ import { attributeNativeCpuSamples } from "../../scripts/diagnostic-cpu-native-p
 function profile(): Profiler.Profile {
   const nodes: [number, string, string?, number[]?][] = [
     [1, "(root)", "", [2, 6, 7]],
-    [2, "start", "aurotrone:src/logging/diagnostic-cpu-profile.ts", [3]],
+    [2, "start", "max:src/logging/diagnostic-cpu-profile.ts", [3]],
     [3, "post", "node:inspector", [4]],
     [4, "[native]", "", [5]],
-    [5, "callback", "aurotrone:src/callback.ts"],
+    [5, "callback", "max:src/callback.ts"],
     [6, "(idle)"],
-    [7, "read", "aurotrone:src/read.ts", [8]],
+    [7, "read", "max:src/read.ts", [8]],
     [8, "[native]", "", [9]],
     [9, "[native]"],
   ];
@@ -43,7 +43,7 @@ describe("native CPU sample attribution", () => {
       nativePercent: 40,
       startupSampleMs: 0,
       workloadNativePercent: 40,
-      parents: ["post node:inspector:10:1", "read aurotrone:src/read.ts:10:1"].map((parent) => ({
+      parents: ["post node:inspector:10:1", "read max:src/read.ts:10:1"].map((parent) => ({
         parent,
         nativeMs: 200,
         windowPercent: 20,
@@ -63,7 +63,7 @@ describe("native CPU sample attribution", () => {
       workloadNativePercent: 25,
       parents: [
         { parent: "post node:inspector:10:1", workloadPercent: 0 },
-        { parent: "read aurotrone:src/read.ts:10:1", workloadPercent: 25 },
+        { parent: "read max:src/read.ts:10:1", workloadPercent: 25 },
       ],
     });
     expect(input).toEqual(original);

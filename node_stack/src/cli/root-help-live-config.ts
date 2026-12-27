@@ -30,7 +30,7 @@ export async function loadRootHelpRenderOptionsForConfigSensitivePlugins(
       hasEntries(plugins.entries) ||
       hasEntries(plugins.installs));
   const envAffectsPluginHelp = Boolean(
-    env.AUROTRONE_BUNDLED_PLUGINS_DIR?.trim() || env.AUROTRONE_DISABLE_BUNDLED_PLUGINS?.trim(),
+    env.MAX_BUNDLED_PLUGINS_DIR?.trim() || env.MAX_DISABLE_BUNDLED_PLUGINS?.trim(),
   );
   if (!envAffectsPluginHelp && !configAffectsPluginHelp) {
     return null;

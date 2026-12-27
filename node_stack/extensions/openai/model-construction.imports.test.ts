@@ -1,4 +1,4 @@
-import { findSourceImportBackedges } from "aurotrone/plugin-sdk/test-fixtures";
+import { findSourceImportBackedges } from "max/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 
 const metadataOwners = [

@@ -83,7 +83,7 @@ describe("embedded lifecycle", () => {
     await handleAgentEnd(createContext(agent.state.messages.at(-1), { onAgentEvent }));
     expectEvent(onAgentEvent, {
       phase: "error",
-      error: "Aurotrone couldn't check your sign-in. Wait a moment, then try again.",
+      error: "Max couldn't check your sign-in. Wait a moment, then try again.",
       errorObservation: expect.objectContaining({
         providerErrorCode: "MCP_AUTHORIZATION_UNAVAILABLE",
         providerRuntimeFailureKind: "auth_unavailable",
@@ -106,7 +106,7 @@ describe("embedded lifecycle", () => {
     expectEvent(onAgentEvent, {
       phase: "error",
       error:
-        "Couldn't sign in to the AI service. Sign in again under Models in the Aurotrone app or run `aurotrone configure`.",
+        "Couldn't sign in to the AI service. Sign in again under Models in the Max app or run `max configure`.",
       errorObservation: expect.objectContaining({ providerRuntimeFailureKind: "auth_html" }),
       livenessState: "blocked",
     });
@@ -367,7 +367,7 @@ describe("embedded lifecycle", () => {
       expectEvent(onAgentEvent, {
         phase: "error",
         error:
-          "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+          "Couldn't connect to the AI service. Check your connection, then try again. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
         errorObservation: expect.objectContaining({ providerRuntimeFailureKind: "connection" }),
         livenessState: "blocked",
       });

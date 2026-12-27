@@ -1,18 +1,18 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
-import { recordOutboundMessageIdentity } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelInboundTurnPlan } from "max/plugin-sdk/channel-inbound";
+import { recordOutboundMessageIdentity } from "max/plugin-sdk/channel-outbound";
 import {
   createPluginRuntimeMock,
   createTestRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+} from "max/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-payload";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { nextcloudTalkPlugin } from "../channel-plugin-api.js";
@@ -96,7 +96,7 @@ function installCommandRuntime(
     channel: {
       text: { hasControlCommand },
       commands: { shouldHandleTextCommands: vi.fn(() => true) },
-      mentions: { buildMentionRegexes: vi.fn(() => [/@aurotrone/i]), ...mentions },
+      mentions: { buildMentionRegexes: vi.fn(() => [/@max/i]), ...mentions },
     },
   });
   setNextcloudTalkRuntime(runtime);
@@ -167,7 +167,7 @@ async function withNativeAutomaticReply(
     await mkdir(workspace);
     const mediaUrl = path.join(workspace, "automatic-report.pdf");
     await writeFile(mediaUrl, fixture.bytes);
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
     const config = structuredClone(fixture.ctx.cfg) as CoreConfig;
     config.agents = { defaults: { workspace }, entries: { main: {} } };
     const work = expectDefined(
@@ -246,8 +246,8 @@ async function withNativeAutomaticReply(
         },
       });
     } finally {
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       setActivePluginRegistry(createTestRegistry([]));
       vi.unstubAllEnvs();
     }
@@ -274,7 +274,7 @@ describe("nextcloud-talk inbound behavior", () => {
         id: "quoted-parent",
         senderId: "users/quoted-author",
         senderName: "Quoted author",
-        body: "UNSEEN_QUOTED_CONTEXT /status @aurotrone",
+        body: "UNSEEN_QUOTED_CONTEXT /status @max",
       },
     };
     const request = await allowedInbound({ message });
@@ -283,7 +283,7 @@ describe("nextcloud-talk inbound behavior", () => {
         messageId: "quoted-parent",
         senderId: "users/quoted-author",
         sender: "Quoted author",
-        body: "UNSEEN_QUOTED_CONTEXT /status @aurotrone",
+        body: "UNSEEN_QUOTED_CONTEXT /status @max",
         isQuote: true,
       },
     ]);
@@ -325,12 +325,12 @@ describe("nextcloud-talk inbound behavior", () => {
   it("does not count a quoted mention as addressing the current message", async () => {
     mocks.roomKind.mockResolvedValue("group");
     const core = installCommandRuntime((body) => body?.startsWith("/") ?? false, {
-      matchesMentionPatterns: (body) => /@aurotrone/i.test(body),
+      matchesMentionPatterns: (body) => /@max/i.test(body),
     });
     installPairingController(vi.fn(async () => []));
     const message = {
       ...createMessage({ isGroupChat: true, text: "Current message" }),
-      quote: { id: "parent", senderId: "user-1", senderName: "Alice", body: "@aurotrone /status" },
+      quote: { id: "parent", senderId: "user-1", senderName: "Alice", body: "@max /status" },
     };
     await inbound({
       message,
@@ -470,9 +470,9 @@ describe("nextcloud-talk inbound behavior", () => {
   });
 
   it.each([
-    { message: "its own file share", senderId: "users/aurotrone-api", fileId: "81", own: true },
-    { message: "another API user file", senderId: "users/aurotrone-api", fileId: "82", own: false },
-    { message: "API user text", senderId: "users/aurotrone-api", fileId: undefined, own: false },
+    { message: "its own file share", senderId: "users/max-api", fileId: "81", own: true },
+    { message: "another API user file", senderId: "users/max-api", fileId: "82", own: false },
+    { message: "API user text", senderId: "users/max-api", fileId: undefined, own: false },
     { message: "another sender's same file", senderId: "user-1", fileId: "81", own: false },
   ])("pairing DM policy: $message", async ({ senderId, fileId, own }) => {
     const issueChallenge = vi.fn();
@@ -484,7 +484,7 @@ describe("nextcloud-talk inbound behavior", () => {
       channel: "nextcloud-talk",
       accountId: "default",
       conversationId: "room-1",
-      sourceId: "file:users/aurotrone-api:81",
+      sourceId: "file:users/max-api:81",
     });
     const runtime = createRuntimeSpies();
     await inbound({

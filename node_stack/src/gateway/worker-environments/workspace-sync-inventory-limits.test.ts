@@ -18,7 +18,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const manifestWorkspace = async () =>
-  createScriptWorkspace(await fs.realpath(tempDirs.make("aurotrone-manifest-")));
+  createScriptWorkspace(await fs.realpath(tempDirs.make("max-manifest-")));
 
 async function gitWorkspace() {
   const fixture = await manifestWorkspace();
@@ -208,7 +208,7 @@ it("budgets raw Git candidates separately from materialized eligible inventory",
   await fs.writeFile(
     mockGit,
     `#!/usr/bin/env node
-const count = Number(process.env.AUROTRONE_TEST_GIT_CANDIDATES);
+const count = Number(process.env.MAX_TEST_GIT_CANDIDATES);
 process.stdout.write("missing\\0".repeat(count));
 `,
     { mode: 0o755 },
@@ -217,7 +217,7 @@ process.stdout.write("missing\\0".repeat(count));
     ...process.env,
     HOME: home,
     PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
-    AUROTRONE_TEST_GIT_CANDIDATES: String(MAX_WORKSPACE_INVENTORY_ENTRIES + 1),
+    MAX_TEST_GIT_CANDIDATES: String(MAX_WORKSPACE_INVENTORY_ENTRIES + 1),
   };
 
   const accepted = await run([baseCommit, "eligible"], { timeoutMs: 20_000, baseEnv });
@@ -231,7 +231,7 @@ process.stdout.write("missing\\0".repeat(count));
     timeoutMs: 20_000,
     baseEnv: {
       ...baseEnv,
-      AUROTRONE_TEST_GIT_CANDIDATES: String(MAX_WORKSPACE_GIT_CANDIDATES + 1),
+      MAX_TEST_GIT_CANDIDATES: String(MAX_WORKSPACE_GIT_CANDIDATES + 1),
     },
   });
   expect(rejected.code).not.toBe(0);

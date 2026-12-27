@@ -1,7 +1,7 @@
 import { Value } from "typebox/value";
 import { vi } from "vitest";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   claimAgentRunDelegatedAuthority,
   claimAgentRunApprovalAuthority,
@@ -10,7 +10,7 @@ import {
 import { createPluginRecord } from "../../plugins/loader-records.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import type { AurotronePluginNodeInvokePolicyContext } from "../../plugins/types.js";
+import type { MaxPluginNodeInvokePolicyContext } from "../../plugins/types.js";
 import {
   NodeWorkerComputerCloseParamsSchema,
   parseNodeWorkerComputerInput,
@@ -110,7 +110,7 @@ export function createHarness(sharedHost = false, withPolicy = true) {
     privateCurrent: boolean;
     context?: GatewayRequestContext;
     nodeTransport?: NodeWorkerSupervisorTransport;
-    config: AurotroneConfig;
+    config: MaxConfig;
     beforePolicy?: () => Promise<void>;
     beforeDispatch?: () => Promise<void>;
     afterDispatch?: () => Promise<void>;
@@ -187,7 +187,7 @@ export function createHarness(sharedHost = false, withPolicy = true) {
     invoke: privateInvoke,
   } satisfies NodeWorkerSupervisorTransport;
   state.nodeTransport = nodeTransport;
-  const policyHandle = vi.fn(async (policy: AurotronePluginNodeInvokePolicyContext) => {
+  const policyHandle = vi.fn(async (policy: MaxPluginNodeInvokePolicyContext) => {
     await state.beforePolicy?.();
     return await policy.invokeNode();
   });

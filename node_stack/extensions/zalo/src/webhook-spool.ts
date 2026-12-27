@@ -4,10 +4,10 @@ import {
   createChannelIngressMonitor,
   DEFAULT_INGRESS_ADOPTION_STALL_MS,
   DEFAULT_INGRESS_RETRY_MAX_ATTEMPTS,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/channel-outbound";
+import { collectErrorGraphCandidates, formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { runDetachedWebhookWork } from "max/plugin-sdk/webhook-request-guards";
 import { ZaloApiError, type ZaloUpdate } from "./api.js";
 import {
   webhookAdmissionSchema,

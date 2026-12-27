@@ -2,15 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  getAurotroneAgentDatabaseIfOpen,
-} from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  getMaxAgentDatabaseIfOpen,
+} from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { recordMessageToolRunOutcome } from "./message-tool-run-outcome-store.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let env: NodeJS.ProcessEnv;
 let target: { agentId: string; env: NodeJS.ProcessEnv };
 beforeEach(() => {
-  env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-message-tool-outcome-") };
+  env = { MAX_STATE_DIR: tempDirs.make("max-message-tool-outcome-") };
   target = { agentId: "main", env };
 });
 
@@ -41,10 +41,10 @@ const recordOutcome = (runId: string, overrides?: Parameters<typeof outcomeInput
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
 });
 
 describe("message-tool run outcome store", () => {
@@ -55,9 +55,9 @@ describe("message-tool run outcome store", () => {
         runStatus: "aborted",
       }),
     ).rejects.toThrow("incognito");
-    const privateTarget = { ...target, path: resolveIncognitoAurotroneAgentSqlitePath(target) };
+    const privateTarget = { ...target, path: resolveIncognitoMaxAgentSqlitePath(target) };
     expect(memorySessionActorOwners.read(privateTarget)).toBeUndefined();
-    expect(getAurotroneAgentDatabaseIfOpen(privateTarget)).toBeUndefined();
-    expect(getAurotroneAgentDatabaseIfOpen(target)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(privateTarget)).toBeUndefined();
+    expect(getMaxAgentDatabaseIfOpen(target)).toBeUndefined();
   });
 });

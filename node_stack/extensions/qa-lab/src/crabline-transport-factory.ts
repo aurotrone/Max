@@ -14,10 +14,10 @@ export function createQaCrablineTransportAdapterFactory(
         throw new Error("Crabline QA transport factory requires an owning bus state");
       }
       const [
-        { resolveAurotroneCrablineChannelDriverSelection },
+        { resolveMaxCrablineChannelDriverSelection },
         { createQaCrablineTransportDefinition },
-      ] = await Promise.all([import("@aurotrone/crabline"), import("./crabline-transport.js")]);
-      const selection = resolveAurotroneCrablineChannelDriverSelection({
+      ] = await Promise.all([import("@max/crabline"), import("./crabline-transport.js")]);
+      const selection = resolveMaxCrablineChannelDriverSelection({
         channel: context.channelId,
       });
       return await createQaCrablineTransportDefinition({

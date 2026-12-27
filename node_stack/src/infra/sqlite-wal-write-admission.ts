@@ -29,7 +29,7 @@ type MaintenanceAdmission = {
 };
 
 const admissions = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sqliteWalWriteAdmissions"),
+  Symbol.for("max.sqliteWalWriteAdmissions"),
   () => new WeakMap<DatabaseSync, MaintenanceAdmission>(),
 );
 

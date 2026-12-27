@@ -13,7 +13,7 @@ accessories, or replace the workspace, session list, composer, transcript, and
 tool results.
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability). Pin and
-test your Aurotrone host version.
+test your Max host version.
 
 <Warning>
 Native UI runs trusted JavaScript in the Control UI origin with the signed-in
@@ -60,12 +60,12 @@ dashboard widgets, and MCP Apps are unaffected.
 ## Create a feature plugin
 
 ```bash
-aurotrone plugins init draft-review --name "Draft Review" --type feature
+max plugins init draft-review --name "Draft Review" --type feature
 cd draft-review
 npm install
 npm run build
 npm run validate
-aurotrone plugins install .
+max plugins install .
 ```
 
 The starter includes a draft-analysis operation, an agent tool, a native page,
@@ -81,15 +81,15 @@ use the built-in workspace.
 
 | Import                                 | Purpose                                                                                          |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `aurotrone/plugin-sdk/feature-contract` | Shared operation schemas, typed clients, and event subscriptions; browser safe.                  |
-| `aurotrone/plugin-sdk/feature-plugin`   | Register backend implementations as session actions, optional agent tools, and command adapters. |
-| `aurotrone/plugin-sdk/control-ui`       | Native browser activation, host capabilities, contribution types, and component mounts.          |
+| `max/plugin-sdk/feature-contract` | Shared operation schemas, typed clients, and event subscriptions; browser safe.                  |
+| `max/plugin-sdk/feature-plugin`   | Register backend implementations as session actions, optional agent tools, and command adapters. |
+| `max/plugin-sdk/control-ui`       | Native browser activation, host capabilities, contribution types, and component mounts.          |
 
 Browser code owns its DOM and bundles its framework dependencies. It does not
 import Control UI internals or return the host framework's templates.
 
 For plugin-owned messages, `translateControlUiMessage(messages, locale, key, params?)`
-from `aurotrone/plugin-sdk/control-ui` does synchronous dotted-key lookup and
+from `max/plugin-sdk/control-ui` does synchronous dotted-key lookup and
 `{name}` interpolation. `messages` returns the nested string dictionary for a
 locale, or `undefined`. Missing keys fall back to `en`, and non-string results
 return the key. Your plugin loads catalogs and selects the locale.
@@ -112,7 +112,7 @@ To present several operations as one tool, set `toolRoutes[operation]` in the ba
 
 Declare the additional operation IDs in `toolMetadata.<tool>.policyOperations`. For example, `["revision"]` on `knowledge_history` keeps `knowledge_revision` as an independent policy name, so allowing one does not grant the other.
 
-Contracts have no operation, tool, or event-type cap. Aurotrone logs advisory
+Contracts have no operation, tool, or event-type cap. Max logs advisory
 warnings when plugin registration or an embedded turn's tool preparation takes
 more than five seconds, or a session's tool catalog exceeds 64 tools.
 
@@ -135,7 +135,7 @@ For a large contract, keep schemas out of the browser bundle with a small
 descriptor that includes `pluginId` and every operation's `kind`:
 
 ```typescript
-import type { FeatureClientContract } from "aurotrone/plugin-sdk/feature-contract";
+import type { FeatureClientContract } from "max/plugin-sdk/feature-contract";
 import type { contract } from "./contract.js";
 
 const browserContract = {
@@ -507,7 +507,7 @@ self-contained bounded data as a snapshot.
 - Never persist credentials, secrets, or bearer-capability references in a payload or summary.
 - On every backend request, authorize the **current viewer**; a saved resource id is not authorization.
 
-See the runnable [incident example](https://github.com/aurotrone/aurotrone/tree/main/examples/inline-incident).
+See the runnable [incident example](https://github.com/max/Max/tree/main/examples/inline-incident).
 
 ## Build and reload
 
@@ -515,20 +515,20 @@ See the runnable [incident example](https://github.com/aurotrone/aurotrone/tree/
 
 ```json
 {
-  "aurotrone": {
+  "max": {
     "extensions": ["./dist/index.js"],
     "controlUi": "./src/control-ui.ts"
   }
 }
 ```
 
-`aurotrone plugins build` bundles that source with the plugin's `esbuild` dev
+`max plugins build` bundles that source with the plugin's `esbuild` dev
 dependency. It writes immutable JavaScript and CSS under
 `dist/control-ui/<content-hash>/`, then publishes their paths in
-`aurotrone.plugin.json.controlUi`. A failed build leaves the previous manifest and
+`max.plugin.json.controlUi`. A failed build leaves the previous manifest and
 assets usable. `plugins validate` and `plugins build --check` detect stale source,
 assets, or generated metadata. Bundled host builds publish the declaration in
-`dist/aurotrone.plugin.json` and leave the root manifest unchanged.
+`dist/max.plugin.json` and leave the root manifest unchanged.
 
 After browser-only edits, rebuild and open **Plugins → Advanced → Customize UI →
 Reload plugin UI** as an administrator. Loading or activation failures appear there,
@@ -554,7 +554,7 @@ Solid 2 is supported for native plugin views:
 
 ```tsx
 import { render } from "@solidjs/web";
-import type { ControlUiView } from "aurotrone/plugin-sdk/control-ui";
+import type { ControlUiView } from "max/plugin-sdk/control-ui";
 /** @jsxImportSource @solidjs/web */
 import { createSignal } from "solid-js";
 
@@ -630,7 +630,7 @@ two and every declared ID to be drawn exactly once.
 
 The browser module exports `pluginId` and a `settingsViews` array of
 `ControlUiSettingsView` (or `ControlUiChannelSettingsView` for a channel) from
-`aurotrone/plugin-sdk/control-ui`. Each view declares its `placement` and a
+`max/plugin-sdk/control-ui`. Each view declares its `placement` and a
 `mount(container, context)` that returns `update(snapshot)` and `dispose()`.
 
 The host supplies the selected agent, engine ID, availability, connection state,
@@ -670,8 +670,8 @@ presentations. Restart the dev server after editing their sources.
 - Imports must be analyzable by esbuild: literal paths and supported glob imports work. Unresolved dynamic imports, indirect `require` calls, and `require.resolve` are rejected.
 - Each asset is limited to 4 MiB, with an 8 MiB and 128-asset limit for the whole plugin browser build.
 
-Plugins with prebuilt browser bundles can omit `package.json.aurotrone.controlUi`
-and declare the built entry and styles in `aurotrone.plugin.json.controlUi`. Keep all
+Plugins with prebuilt browser bundles can omit `package.json.max.controlUi`
+and declare the built entry and styles in `max.plugin.json.controlUi`. Keep all
 browser dependencies inside the entry's directory; traversal is limited to eight
 nested levels and 128 entries, counting files and directories. TypeScript sources,
 source maps, and hidden files are excluded.
@@ -715,12 +715,12 @@ normally. A plugin can recover its own surface with
 After building and validating, produce an import archive:
 
 ```bash
-aurotrone plugins pack --root . --out ./draft-review.tgz --json
+max plugins pack --root . --out ./draft-review.tgz --json
 ```
 
 The receipt contains the absolute archive path, SHA-256 digest, plugin id, and
 `plugin_activate_artifact` request. Packing includes bundled backend dependencies,
-compiled UI, the manifest, and [declared skills](/cli/plugins/authoring#feature-scaffold-and-artifacts). Host `aurotrone` imports stay external.
+compiled UI, the manifest, and [declared skills](/cli/plugins/authoring#feature-scaffold-and-artifacts). Host `max` imports stay external.
 
 Packing limits; use the normal package-install flow when they do not fit:
 
@@ -729,19 +729,19 @@ Packing limits; use the normal package-install flow when they do not fit:
 - Backend imports must be analyzable by esbuild. Direct CommonJS imports work; unresolved dynamic imports, indirect `require` calls, and opaque runtime loaders are rejected.
 
 The system agent can propose activation with that path and digest. Before
-approval, Aurotrone verifies and retains the exact archive and inspects its declared
+approval, Max verifies and retains the exact archive and inspects its declared
 capabilities and native UI without executing the plugin. Changing the source file
 while approval is pending cannot change what is installed. Approval covers trusted
 backend code and native UI. Install policy and capability checks still apply.
 
-Pending imports expire after one hour. Aurotrone keeps at most eight pending
+Pending imports expire after one hour. Max keeps at most eight pending
 archives of up to 32 MiB each. An expired or evicted review requires a fresh
 proposal.
 
-Run `aurotrone plugins install <archive>` from a trusted shell instead when:
+Run `max plugins install <archive>` from a trusted shell instead when:
 
 - The `plugins` config section contains only `$include: "plugins.json5"` (a single file under the config directory with no nested includes). Root-level, nested, and external include layouts are rejected by both routes; adjust them first.
-- The artifact replaces the plugin backing Aurotrone's active inference route. Stop Aurotrone first.
+- The artifact replaces the plugin backing Max's active inference route. Stop Max first.
 
 After activation, `plugins.controlUi.status` shows `activated` or `failed` reports
 from connected Control UI clients. Hosts without a live Gateway save the install and

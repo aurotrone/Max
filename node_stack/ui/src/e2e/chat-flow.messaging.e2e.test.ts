@@ -101,7 +101,7 @@ suite.define(() => {
     const artifacts = captureUiProofEnabled ? createControlUiE2eArtifactDir("home-queue") : null;
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, otherKey));
     await openProgressHomeDock(page);
-    const dock = page.locator("aurotrone-home-session");
+    const dock = page.locator("max-home-session");
     await dock.getByText("Keep this unsent draft", { exact: true }).waitFor();
     if (artifacts) {
       await dock.locator(".chat-footer").screenshot({
@@ -316,12 +316,12 @@ suite.define(() => {
       const userMessage = timedText("user", prompt);
       const persistedUserMessage = {
         ...userMessage,
-        __aurotrone: { id: "shared-session-user", idempotencyKey: `${runId}:user`, seq: 1 },
+        __max: { id: "shared-session-user", idempotencyKey: `${runId}:user`, seq: 1 },
       };
       const secondUserMessage = timedText("user", secondPrompt);
       const persistedSecondUserMessage = {
         ...secondUserMessage,
-        __aurotrone: { id: "shared-session-second-user", idempotencyKey: `${runId}:user`, seq: 2 },
+        __max: { id: "shared-session-second-user", idempotencyKey: `${runId}:user`, seq: 2 },
       };
       await page.goto(`${suite.server.baseUrl}chat`);
       await gateway.waitForRequest("sessions.messages.subscribe");
@@ -418,7 +418,7 @@ suite.define(() => {
 
   it("sends annotated /stop to the exact selected channel session and clears its working indicator", async () => {
     const { page } = await newChatPage(suite);
-    const channelSessionKey = "agent:main:aurotrone-weixin:direct:wechat-user";
+    const channelSessionKey = "agent:main:max-weixin:direct:wechat-user";
     const gateway = await installMockGateway(page, {
       sessionKey: channelSessionKey,
       methodResponses: {
@@ -444,7 +444,7 @@ suite.define(() => {
 
     await page.evaluate(() => {
       window.dispatchEvent(
-        new CustomEvent("aurotrone:browser-annotation", {
+        new CustomEvent("max:browser-annotation", {
           cancelable: true,
           detail: {
             modelContext: "Review the annotated page",

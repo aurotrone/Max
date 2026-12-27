@@ -7,9 +7,9 @@ import {
 } from "../../../../extensions/qa-lab/src/live-transports/shared/credential-lease.runtime.js";
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import {
-  createAurotroneTestInstance,
-  type AurotroneTestInstance,
-} from "../../../helpers/aurotrone-test-instance.js";
+  createMaxTestInstance,
+  type MaxTestInstance,
+} from "../../../helpers/max-test-instance.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 
 const STARTUP_TIMEOUT_MS = 30_000;
@@ -17,7 +17,7 @@ const LIVE_ACCOUNT_ID = "qa-live";
 const PRODUCT_STARTUP_LOG = `[${LIVE_ACCOUNT_ID}] starting provider (@`;
 const POLLING_STARTUP_LOGS = ["isolated polling ingress started", "polling cycle started"] as const;
 const TOKEN_ENV_KEYS = [
-  "AUROTRONE_QA_TELEGRAM_SUT_BOT_TOKEN",
+  "MAX_QA_TELEGRAM_SUT_BOT_TOKEN",
   "TELEGRAM_E2E_SUT_BOT_TOKEN",
 ] as const;
 
@@ -28,14 +28,14 @@ type TelegramRuntimeOptions = {
 };
 
 type TelegramProductStartupInstance = Pick<
-  AurotroneTestInstance,
+  MaxTestInstance,
   "child" | "cleanup" | "logs" | "startGateway"
 >;
 
 type TelegramRuntimeDependencies = {
   acquireCredential: (env: NodeJS.ProcessEnv) => Promise<TelegramCredentialLease>;
   createInstance: (
-    options: Parameters<typeof createAurotroneTestInstance>[0],
+    options: Parameters<typeof createMaxTestInstance>[0],
   ) => Promise<TelegramProductStartupInstance>;
   startCredentialHeartbeat: (lease: TelegramCredentialLease) => TelegramCredentialLeaseHeartbeat;
 };
@@ -60,7 +60,7 @@ const defaultDependencies: TelegramRuntimeDependencies = {
     return await acquireQaCredentialLease({
       env,
       kind: "telegram",
-      source: directCredential ? "env" : env.AUROTRONE_QA_CREDENTIAL_SOURCE,
+      source: directCredential ? "env" : env.MAX_QA_CREDENTIAL_SOURCE,
       resolveEnvPayload: () => {
         if (!directCredential) {
           throw new Error(`none of ${TOKEN_ENV_KEYS.join(", ")} is set`);
@@ -70,7 +70,7 @@ const defaultDependencies: TelegramRuntimeDependencies = {
       parsePayload: parseTelegramCredentialPayload,
     });
   },
-  createInstance: createAurotroneTestInstance,
+  createInstance: createMaxTestInstance,
   startCredentialHeartbeat: (lease) => startQaCredentialLeaseHeartbeat(lease),
 };
 
@@ -193,7 +193,7 @@ export async function runTelegramBotTokenRuntime(
   const writer = createWriter(options);
   const startedAt = Date.now();
   const directCredential = resolveLeasedToken(env);
-  const configuredSource = env.AUROTRONE_QA_CREDENTIAL_SOURCE?.trim().toLowerCase();
+  const configuredSource = env.MAX_QA_CREDENTIAL_SOURCE?.trim().toLowerCase();
   if (!directCredential && configuredSource !== "convex") {
     writer.appendLog(
       `telegram-startup-getme: blocked; none of ${TOKEN_ENV_KEYS.join(", ")} is set\n`,
@@ -238,9 +238,9 @@ export async function runTelegramBotTokenRuntime(
         },
       },
       env: {
-        AUROTRONE_SKIP_CHANNELS: undefined,
-        AUROTRONE_SKIP_PROVIDERS: undefined,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_CHANNELS: undefined,
+        MAX_SKIP_PROVIDERS: undefined,
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
         TELEGRAM_BOT_TOKEN: undefined,
       },
       startTimeoutMs: options.startupTimeoutMs,

@@ -1,23 +1,23 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
 import {
   stream,
   adjustMaxTokensForThinking,
   type Model,
   type SimpleStreamOptions,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import {
   requiresClaudeDefaultSampling,
   resolveClaudeMythos5ModelIdentity,
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
   supportsClaudeAdaptiveThinking,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import { resolveAnthropicThinkingEffort } from "aurotrone/plugin-sdk/provider-stream-shared";
+} from "max/plugin-sdk/provider-model-shared";
+import { resolveAnthropicThinkingEffort } from "max/plugin-sdk/provider-stream-shared";
 import {
   buildGuardedModelFetch,
   copyProviderAcceptanceObserver,
-} from "aurotrone/plugin-sdk/provider-transport-runtime";
+} from "max/plugin-sdk/provider-transport-runtime";
 import { MANTLE_CLAUDE_DEFAULT_THINKING_LEVEL } from "./model-profiles/claude-effort.generated.js";
 
 const MANTLE_ANTHROPIC_BETA = "fine-grained-tool-streaming-2025-05-14";

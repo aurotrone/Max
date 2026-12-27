@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { getAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+import { getAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 import { afterEach, expect, it, vi } from "vitest";
 import { streamOpenAICodexResponses } from "../../packages/ai/src/providers/openai-chatgpt-responses.js";
 import {

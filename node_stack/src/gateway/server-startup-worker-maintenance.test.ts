@@ -25,7 +25,7 @@ it("creates and reads a session while startup reserve cleanup waits for its prov
   signal,
 }) => {
   await using state = await createStartupTestState("worker-maintenance", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
+    MAX_TEST_MINIMAL_GATEWAY: "0",
   });
   const token = "worker-maintenance-test-token";
   await state.writeConfig({

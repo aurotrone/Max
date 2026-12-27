@@ -74,8 +74,8 @@ let server: Awaited<ReturnType<typeof startTestGatewayServer>> | undefined;
 let socket: WebSocket | undefined;
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_SKIP_CHANNELS", undefined);
-  vi.stubEnv("AUROTRONE_SKIP_PROVIDERS", undefined);
+  vi.stubEnv("MAX_SKIP_CHANNELS", undefined);
+  vi.stubEnv("MAX_SKIP_PROVIDERS", undefined);
 });
 
 afterEach(async () => {

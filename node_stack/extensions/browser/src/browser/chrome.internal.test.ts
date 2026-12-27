@@ -5,18 +5,18 @@ import fsp from "node:fs/promises";
 import { Agent } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
-import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
-import type { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement, withinTest } from "max/plugin-sdk/test-fixtures";
+import { createMaxTestState } from "max/plugin-sdk/test-state";
+import type { WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { stubBrowserExecutableAndPrefs } from "./chrome.internal.test-support.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
 const execFileSyncMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/proc-safe/identity")>();
+vi.mock("@max/proc-safe/identity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/proc-safe/identity")>();
   return { ...actual, readProcessIdentity: vi.fn(actual.readProcessIdentity) };
 });
 
@@ -32,7 +32,7 @@ const { registerManagedProxyBrowserCdpBypassMock } = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime-internal", () => ({
+vi.mock("max/plugin-sdk/ssrf-runtime-internal", () => ({
   registerManagedProxyBrowserCdpBypass: registerManagedProxyBrowserCdpBypassMock,
 }));
 
@@ -40,21 +40,21 @@ const ensurePortAvailableMock = vi.hoisted(() =>
   vi.fn<(port: number, host?: string) => Promise<void>>(async () => {}),
 );
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>()),
+vi.mock("max/plugin-sdk/security-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/security-runtime")>()),
   ensurePortAvailable: ensurePortAvailableMock,
   pathExistsSync: (filePath: string) => fs.existsSync(filePath),
 }));
 
-vi.mock("aurotrone/plugin-sdk/path-existence-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/path-existence-runtime")>()),
+vi.mock("max/plugin-sdk/path-existence-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/path-existence-runtime")>()),
   executableFileExistsSync: (filePath: string) => fs.existsSync(filePath),
   canAccess: async (filePath: string) => fs.existsSync(filePath),
 }));
 
-vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
-  resolvePreferredAurotroneTmpDir: () => "/tmp/aurotrone-browser-test",
+vi.mock("max/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/temp-path")>()),
+  resolvePreferredMaxTmpDir: () => "/tmp/max-browser-test",
 }));
 
 vi.mock("./cdp-timeouts.js", async () => {
@@ -74,10 +74,10 @@ import { withMockChromeCdpServer as withCdpServer } from "./chrome.cdp.test-supp
 import {
   inspectLocalChromeHeadlessMode,
   isChromeCdpReady,
-  launchAurotroneChrome,
+  launchMaxChrome,
   ManagedChromeCleanupError,
-  resolveAurotroneUserDataDir,
-  stopOwnedAurotroneChrome,
+  resolveMaxUserDataDir,
+  stopOwnedMaxChrome,
 } from "./chrome.js";
 import { createChromeProcessIdentityFixture } from "./chrome.process-identity.test-support.js";
 import type { ResolvedBrowserConfig, ResolvedBrowserProfile } from "./config.js";
@@ -246,7 +246,7 @@ async function withMockChromeCdpServer(params: {
       params.onCommand ??
       ((method) =>
         method === "Browser.getVersion"
-          ? { product: "Chrome/Mock", userAgent: "AurotroneTest" }
+          ? { product: "Chrome/Mock", userAgent: "MaxTest" }
           : undefined),
   });
 }
@@ -312,7 +312,7 @@ describe("chrome.ts internal", () => {
           cdpIsLoopback: testCase.loopback,
           cdpPort: port,
           color: "#00AA00",
-          driver: "aurotrone",
+          driver: "max",
           headless: false,
           attachOnly: true,
         } as ResolvedBrowserProfile;
@@ -332,11 +332,11 @@ describe("chrome.ts internal", () => {
     }
   });
 
-  describe("launchAurotroneChrome", () => {
+  describe("launchMaxChrome", () => {
     let tmpDir = "";
 
     beforeEach(async () => {
-      tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "aurotrone-launch-"));
+      tmpDir = await fsp.mkdtemp(path.join(os.tmpdir(), "max-launch-"));
     });
 
     afterEach(async () => {
@@ -383,7 +383,7 @@ describe("chrome.ts internal", () => {
     }
 
     function managedDirectory(name: string) {
-      const directory = resolveAurotroneUserDataDir(name);
+      const directory = resolveMaxUserDataDir(name);
       onTestFinished(() => fsp.rm(directory, { recursive: true, force: true }));
       return directory;
     }
@@ -393,7 +393,7 @@ describe("chrome.ts internal", () => {
       target: string,
       artifacts = false,
     ) {
-      const directory = resolveAurotroneUserDataDir(profile.name);
+      const directory = resolveMaxUserDataDir(profile.name);
       await fsp.mkdir(directory, { recursive: true });
       if (artifacts) {
         await fsp.writeFile(path.join(directory, "SingletonCookie"), "cookie");
@@ -446,7 +446,7 @@ describe("chrome.ts internal", () => {
           const profile = params.profile(Number(new URL(baseUrl).port), baseUrl);
           const directory = managedDirectory(profile.name);
           await seedLockedProfile(profile, `${os.hostname()}-${params.lockPid}`, true);
-          const running = await launchAurotroneChrome(
+          const running = await launchMaxChrome(
             makeResolved({ localLaunchTimeoutMs: 20 }),
             profile,
           );
@@ -479,7 +479,7 @@ describe("chrome.ts internal", () => {
       mockExpiredLaunchPollingClock();
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
 
-      const result = await launchAurotroneChrome(
+      const result = await launchMaxChrome(
         makeResolved({ localLaunchTimeoutMs: 1, ...params.resolved }),
         makeProfile(params.port, { executablePath: params.executablePath }),
       ).catch((err: unknown) => err);
@@ -495,12 +495,12 @@ describe("chrome.ts internal", () => {
 
     it("returns structured no-display details before spawning headed Chrome", async () => {
       const profile = makeProfile(51110, {
-        driver: "aurotrone",
+        driver: "max",
         attachOnly: false,
         headless: false,
         headlessSource: "profile",
       });
-      const error = await launchAurotroneChrome(makeResolved(), profile, {
+      const error = await launchMaxChrome(makeResolved(), profile, {
         platform: "linux",
         env: { DISPLAY: undefined, WAYLAND_DISPLAY: undefined },
       }).catch((err: unknown) => err);
@@ -523,7 +523,7 @@ describe("chrome.ts internal", () => {
     it("throws when no supported browser executable is found", async () => {
       vi.spyOn(fs, "existsSync").mockReturnValue(false);
       const profile = makeProfile(51111);
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow(
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow(
         /No supported browser found/,
       );
       expect(ensurePortAvailableMock).toHaveBeenCalledWith(51111, "127.0.0.1");
@@ -544,7 +544,7 @@ describe("chrome.ts internal", () => {
       const removeAbortListener = vi.spyOn(controller.signal, "removeEventListener");
 
       await expect(
-        launchAurotroneChrome(makeResolved(), makeProfile(51112), {
+        launchMaxChrome(makeResolved(), makeProfile(51112), {
           signal: controller.signal,
         }),
       ).rejects.toBe(spawnError);
@@ -566,7 +566,7 @@ describe("chrome.ts internal", () => {
       const spawnError = Object.assign(new Error("spawn EACCES"), { code: "EACCES" });
       spawnMock.mockImplementation(() => makeFailedSpawnProc(spawnError));
 
-      await expect(launchAurotroneChrome(makeResolved(), makeProfile(51113))).rejects.toBe(
+      await expect(launchMaxChrome(makeResolved(), makeProfile(51113))).rejects.toBe(
         spawnError,
       );
 
@@ -581,7 +581,7 @@ describe("chrome.ts internal", () => {
       await withMockChromeCdpServer({
         wsPath: "/devtools/browser/LATE_PROCESS_ERROR",
         run: async (baseUrl) => {
-          const running = await launchAurotroneChrome(
+          const running = await launchMaxChrome(
             makeResolved(),
             makeProfile(Number(new URL(baseUrl).port)),
           );
@@ -605,7 +605,7 @@ describe("chrome.ts internal", () => {
         }),
       );
       const controller = new AbortController();
-      const launch = launchAurotroneChrome(makeResolved(), makeProfile(port), {
+      const launch = launchMaxChrome(makeResolved(), makeProfile(port), {
         signal: controller.signal,
       });
       return { proc, launch, controller, probeEntered };
@@ -635,7 +635,7 @@ describe("chrome.ts internal", () => {
       const controller = new AbortController();
       const reason = new Error("reset invalidated bootstrap");
 
-      const launch = launchAurotroneChrome(makeResolved(), makeProfile(51115), {
+      const launch = launchMaxChrome(makeResolved(), makeProfile(51115), {
         signal: controller.signal,
       });
       await spawned.promise;
@@ -673,7 +673,7 @@ describe("chrome.ts internal", () => {
         });
         const profile = makeProfile(51111, { cdpUrl });
 
-        await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow(portBusy);
+        await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow(portBusy);
         expect(ensurePortAvailableMock.mock.calls).toEqual([
           [51111, "127.0.0.1"],
           [51111, configuredProbeHost],
@@ -700,7 +700,7 @@ describe("chrome.ts internal", () => {
         run: async (baseUrl) => {
           const port = new URL(baseUrl).port;
           const profile = makeProfile(Number(port));
-          const running = await launchAurotroneChrome(makeResolved(), profile);
+          const running = await launchMaxChrome(makeResolved(), profile);
           expect(running.pid).toBe(4242);
           expect(spawnCalls).toBeGreaterThanOrEqual(1);
           const options = requireSpawnCall()[2];
@@ -750,7 +750,7 @@ describe("chrome.ts internal", () => {
         onCommand: () => undefined,
         run: async (baseUrl) => {
           await expect(
-            launchAurotroneChrome(
+            launchMaxChrome(
               makeResolved({ localLaunchTimeoutMs: 1, localCdpReadyTimeoutMs: 1 }),
               makeProfile(Number(new URL(baseUrl).port)),
             ),
@@ -773,7 +773,7 @@ describe("chrome.ts internal", () => {
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
       mockExpiredLaunchPollingClock();
       spawnMock.mockImplementation(() => makeFakeProc());
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow();
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow();
       expect(await fsp.readFile(localStatePath, "utf8")).toBe(originalState);
       expect(spawnMock).not.toHaveBeenCalled();
     });
@@ -782,7 +782,7 @@ describe("chrome.ts internal", () => {
       vi.spyOn(process, "kill").mockImplementation(() => {
         throw Object.assign(new Error("ESRCH"), { code: "ESRCH" });
       });
-      const configPath = path.join(tmpDir, "aurotrone.json");
+      const configPath = path.join(tmpDir, "max.json");
       await fsp.writeFile(
         configPath,
         JSON.stringify({
@@ -791,7 +791,7 @@ describe("chrome.ts internal", () => {
           },
         }),
       );
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
       stubBrowserExecutableAndPrefs("present", "/tmp/profile-chrome");
       await expectSingletonRetry({
         wsPath: "/devtools/browser/SINGLETON_RETRY",
@@ -860,7 +860,7 @@ describe("chrome.ts internal", () => {
       managedDirectory(profile.name);
       await seedLockedProfile(profile, `${os.hostname()}-62001`);
 
-      const error = await launchAurotroneChrome(
+      const error = await launchMaxChrome(
         makeResolved({ localLaunchTimeoutMs: 20 }),
         profile,
       ).catch((err: unknown) => err);
@@ -924,7 +924,7 @@ describe("chrome.ts internal", () => {
           });
           await seedLockedProfile(profile, `${os.hostname()}-${stalePid}`, true);
 
-          const running = await launchAurotroneChrome(makeResolved(), profile);
+          const running = await launchMaxChrome(makeResolved(), profile);
           expect(running.proc).toBe(fakeProc);
           expect(killSpy).toHaveBeenCalledWith(stalePid, "SIGTERM");
           expect(spawnMock).toHaveBeenCalledTimes(1);
@@ -971,8 +971,8 @@ describe("chrome.ts internal", () => {
       "distinguishes a $name profile lock before releasing data",
       async ({ error, target, expected }) => {
         stubBrowserExecutableAndPrefs("present");
-        const profile = makeProfile(51117, { driver: "aurotrone" as const });
-        const lockPath = path.join(resolveAurotroneUserDataDir(profile.name), "SingletonLock");
+        const profile = makeProfile(51117, { driver: "max" as const });
+        const lockPath = path.join(resolveMaxUserDataDir(profile.name), "SingletonLock");
         const readlink = fsp.readlink.bind(fsp);
         vi.spyOn(fsp, "readlink").mockImplementation(async (candidate, options) => {
           if (String(candidate) !== lockPath) {
@@ -986,7 +986,7 @@ describe("chrome.ts internal", () => {
         const owner = createChromeProcessIdentityFixture(43213, "2026-01-01");
         onTestFinished(owner.restore);
 
-        await expect(stopOwnedAurotroneChrome(makeResolved(), profile)).resolves.toMatchObject({
+        await expect(stopOwnedMaxChrome(makeResolved(), profile)).resolves.toMatchObject({
           status: expected,
         });
         expect(owner.killSpy).not.toHaveBeenCalledWith(43213, "SIGTERM");
@@ -1073,7 +1073,7 @@ describe("chrome.ts internal", () => {
               const resolved = makeResolved({
                 ssrfPolicy: { dangerouslyAllowPrivateNetwork: true },
               });
-              await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toMatchObject({
+              await expect(stopOwnedMaxChrome(resolved, profile)).resolves.toMatchObject({
                 status: "unverified",
               });
               expect(processState.alive).toBe(true);
@@ -1082,7 +1082,7 @@ describe("chrome.ts internal", () => {
                 fsp.lstat(path.join(userDataDir, "SingletonLock")),
               ).resolves.toBeTruthy();
 
-              await expect(stopOwnedAurotroneChrome(resolved, profile)).resolves.toMatchObject({
+              await expect(stopOwnedMaxChrome(resolved, profile)).resolves.toMatchObject({
                 status: suffix || replaceLock ? "unverified" : "stopped",
               });
               if (!suffix) {
@@ -1161,7 +1161,7 @@ describe("chrome.ts internal", () => {
             await seedLockedProfile(profileWithUniqueName, `${os.hostname()}-${testCase.pid}`);
 
             await expect(
-              launchAurotroneChrome(makeResolved(), profileWithUniqueName),
+              launchMaxChrome(makeResolved(), profileWithUniqueName),
             ).rejects.toThrow("Port is already in use.");
             expect(killSpy).not.toHaveBeenCalledWith(testCase.pid, "SIGTERM");
             expect(spawnMock).not.toHaveBeenCalled();
@@ -1181,7 +1181,7 @@ describe("chrome.ts internal", () => {
       managedDirectory(profile.name);
       await seedLockedProfile(profile, "remote-host-43210");
 
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow(
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow(
         "Port is already in use.",
       );
       expect(killSpy).not.toHaveBeenCalledWith(43210, "SIGTERM");
@@ -1250,7 +1250,7 @@ describe("chrome.ts internal", () => {
         const profileName = path.basename(tmpDir);
         const colorHex = "#FF4500";
         const colorInt = ((0xff << 24) | 0xff4500) >> 0;
-        const userDataDir = path.join(resolveAurotroneUserDataDir(profileName));
+        const userDataDir = path.join(resolveMaxUserDataDir(profileName));
         await fsp.mkdir(path.join(userDataDir, "Default"), { recursive: true });
         await fsp.writeFile(
           path.join(userDataDir, "Local State"),
@@ -1301,7 +1301,7 @@ describe("chrome.ts internal", () => {
               profile,
               resolvedOverrides: { noSandbox: true },
             });
-            const running = await launchAurotroneChrome(resolved, profile);
+            const running = await launchMaxChrome(resolved, profile);
             expect(running.pid).toBe(4242);
             expect(spawnMock).toHaveBeenCalledOnce();
             expect(
@@ -1313,15 +1313,15 @@ describe("chrome.ts internal", () => {
           },
         });
       } finally {
-        const staged = resolveAurotroneUserDataDir(path.basename(tmpDir));
+        const staged = resolveMaxUserDataDir(path.basename(tmpDir));
         await fsp.rm(staged, { recursive: true, force: true }).catch(() => {});
       }
     });
 
     it("redacts launch stderr even when log redaction is disabled", async () => {
-      const state = await createAurotroneTestState({
+      const state = await createMaxTestState({
         layout: "state-only",
-        prefix: "aurotrone-redact-off-",
+        prefix: "max-redact-off-",
       });
       try {
         await state.writeConfig({ logging: { redactSensitive: "off" } });
@@ -1379,7 +1379,7 @@ describe("chrome.ts internal", () => {
         wsPath: "/devtools/browser/BOOTSTRAP_BREAK",
         run: async (baseUrl) => {
           const port = Number(new URL(baseUrl).port);
-          const running = await launchAurotroneChrome(
+          const running = await launchMaxChrome(
             makeResolved({ localLaunchTimeoutMs: 20 }),
             makeProfile(port),
           );
@@ -1399,7 +1399,7 @@ describe("chrome.ts internal", () => {
         return fp;
       });
       await expect(
-        launchAurotroneChrome(makeResolved({ localLaunchTimeoutMs: 20 }), makeProfile(54325)),
+        launchMaxChrome(makeResolved({ localLaunchTimeoutMs: 20 }), makeProfile(54325)),
       ).rejects.toThrow("Managed Chrome process spawned without a pid.");
     });
 
@@ -1413,7 +1413,7 @@ describe("chrome.ts internal", () => {
       vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
 
       const profile = makeProfile(54323);
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow(
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow(
         /Failed to start Chrome CDP/,
       );
       expect(registerManagedProxyBrowserCdpBypassMock).toHaveBeenCalledWith(profile.cdpUrl);
@@ -1432,10 +1432,10 @@ describe("chrome.ts internal", () => {
         );
       });
       const profile = makeProfile(54324);
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toBeInstanceOf(
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toBeInstanceOf(
         BrowserProfileUnavailableError,
       );
-      await expect(launchAurotroneChrome(makeResolved(), profile)).rejects.toThrow(
+      await expect(launchMaxChrome(makeResolved(), profile)).rejects.toThrow(
         /blocked by proxy\.loopbackMode/,
       );
       expect(spawnMock).not.toHaveBeenCalled();
@@ -1447,7 +1447,7 @@ describe("chrome.ts internal", () => {
         cdpUrl: "http://browserless.example.com:19222",
         cdpIsLoopback: false,
       });
-      await expect(launchAurotroneChrome(makeResolved(), remoteProfile)).rejects.toThrow(
+      await expect(launchMaxChrome(makeResolved(), remoteProfile)).rejects.toThrow(
         /is remote; cannot launch local Chrome/,
       );
       expect(registerManagedProxyBrowserCdpBypassMock).not.toHaveBeenCalled();

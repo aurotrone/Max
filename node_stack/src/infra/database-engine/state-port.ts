@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { DatabasePortProvider } from "./port-descriptor.js";
 
 export const statePortProvider: DatabasePortProvider = {
@@ -28,7 +28,7 @@ export function resolveStatePortRoots(
   context: Pick<Parameters<DatabasePortProvider["resolveRoots"]>[0], "config" | "stateDir" | "env">,
 ): string[] {
   const roots = [context.stateDir, path.join(context.stateDir, "voice-calls")];
-  for (const id of ["voice-call", "@aurotrone/voice-call"]) {
+  for (const id of ["voice-call", "@max/voice-call"]) {
     const store = asOptionalRecord(context.config.plugins?.entries?.[id]?.config)?.store;
     if (typeof store === "string" && store.trim()) {
       roots.push(
@@ -38,5 +38,5 @@ export function resolveStatePortRoots(
       );
     }
   }
-  return [...new Set(roots.map((root) => path.resolve(root, "state", "aurotrone.sqlite")))];
+  return [...new Set(roots.map((root) => path.resolve(root, "state", "max.sqlite")))];
 }

@@ -8,18 +8,18 @@ import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maint
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.sqlite-exact-read.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { registerMaxAgentDatabase } from "../state/max-agent-db-registry.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveAurotroneAgentSqlitePath,
-} from "../state/aurotrone-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  resolveMaxAgentSqlitePath,
+} from "../state/max-agent-db.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../state/max-agent-schema-v25.test-support.js";
 import {
   readPersistedQuarantineRow,
-  seedAurotroneDatabaseQuarantine,
-} from "../state/aurotrone-quarantine-store.test-support.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+  seedMaxDatabaseQuarantine,
+} from "../state/max-quarantine-store.test-support.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { corruptSqliteIndexKey } from "./sqlite-index-corruption.test-support.js";
 import { prepareAgentDatabaseMigrationDiscovery } from "./state-migrations.media-persistence-targets.js";
@@ -49,16 +49,16 @@ const makeEvent = (id: string, extra: Record<string, unknown> = {}, text = id) =
 
 function retainedDatabase(version: 25 | 26) {
   const stateDir = makeTempDir(tempDirs, `media-bounded-v${version}-`);
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
-  const pathname = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
+  const env = { MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
+  const pathname = resolveMaxAgentSqlitePath({ agentId: "main", env });
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   using database = openNodeSqliteDatabase(pathname);
   database.exec(
     version === 25
-      ? AUROTRONE_AGENT_SCHEMA_V25_SQL
+      ? MAX_AGENT_SCHEMA_V25_SQL
       : fs.readFileSync(
-          new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
+          new URL("../../test/fixtures/sqlite/max-agent-schema-v26.sql", import.meta.url),
           "utf8",
         ),
   );
@@ -86,7 +86,7 @@ function withMaintenance<T>(env: NodeJS.ProcessEnv, run: () => Promise<T>) {
     env,
     operation: "bounded agent migration",
     run: async (authority) => {
-      const scope = createAurotroneDatabaseMaintenanceScope({
+      const scope = createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -115,10 +115,10 @@ function runPrelude(
           entries: Object.fromEntries(agentDatabaseTargets.map(({ agentId }) => [agentId, {}])),
         },
       },
-      configPath: path.join(stateDir, "aurotrone.json"),
+      configPath: path.join(stateDir, "max.json"),
       configIncludedPaths: [],
       stateDir,
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
       homedir: () => stateDir,
       agentDatabaseTargets,
       pluginSessionStoreAgentIds: [],
@@ -169,7 +169,7 @@ it("canonicalizes legacy entry state in a backed-up pass after a precommitted ve
           kind: "agent",
           ...target,
           foundVersion: 26,
-          supportedVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+          supportedVersion: MAX_AGENT_SCHEMA_VERSION,
         },
       ],
       databasePaths: [pathname],
@@ -211,10 +211,10 @@ it("canonicalizes legacy entry state in a backed-up pass after a precommitted ve
       legacyEntry,
     );
   }
-  expect(backupVersions.toSorted((a, b) => a - b)).toEqual([26, AUROTRONE_AGENT_SCHEMA_VERSION]);
+  expect(backupVersions.toSorted((a, b) => a - b)).toEqual([26, MAX_AGENT_SCHEMA_VERSION]);
   using database = openNodeSqliteDatabase(pathname, { readOnly: true });
   const row = (sql: string) => database.prepare(sql).get();
-  expect(row("PRAGMA user_version")?.user_version).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
+  expect(row("PRAGMA user_version")?.user_version).toBe(MAX_AGENT_SCHEMA_VERSION);
   expect(JSON.parse(String(row("SELECT entry_json FROM session_nodes")?.entry_json))).toEqual({
     sessionId: "retained",
     updatedAt: 1,
@@ -240,12 +240,12 @@ it.each([
     tempDirs,
     `media-bounded-quarantine-${malformedMedia ? "refusal" : "success"}-`,
   );
-  const env = { AUROTRONE_STATE_DIR: stateDir };
-  openAurotroneStateDatabase({ env });
+  const env = { MAX_STATE_DIR: stateDir };
+  openMaxStateDatabase({ env });
   const pathname = createLegacyDatabaseFixture({
     agentId: "main",
     env,
-    schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+    schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     eventsBySession: {
       "index-original": [
         makeEvent("index-original", { MediaPath: "/media/recovered.png" }, "recovered"),
@@ -267,7 +267,7 @@ it.each([
   }
   const index = "sqlite_autoindex_session_nodes_1";
   corruptSqliteIndexKey(pathname, index, "index-original", "index-damaged!");
-  seedAurotroneDatabaseQuarantine({
+  seedMaxDatabaseQuarantine({
     env,
     kind: "agent",
     path: pathname,
@@ -318,7 +318,7 @@ it.each([
   ]);
   const message = JSON.parse(String(migratedEvent)).message;
   expect(message).not.toHaveProperty("MediaPath");
-  expect(message["__aurotrone"]).toMatchObject({
+  expect(message["__max"]).toMatchObject({
     media: [expect.objectContaining({ path: "/media/recovered.png" })],
   });
 });
@@ -363,12 +363,12 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
       UPDATE sqlite_stat1 SET stat = '7 1 1 1' WHERE idx = 'idx_agent_cache_updated';
     `);
   }
-  registerAurotroneAgentDatabase({ agentId: "main", env, path: pathname, schemaVersion: 25 });
+  registerMaxAgentDatabase({ agentId: "main", env, path: pathname, schemaVersion: 25 });
   const currentEvent = makeEvent("current");
   const currentPath = createLegacyDatabaseFixture({
     agentId: "current",
     env,
-    schemaVersion: AUROTRONE_AGENT_SCHEMA_VERSION,
+    schemaVersion: MAX_AGENT_SCHEMA_VERSION,
     eventsBySession: { current: [currentEvent] },
   });
   const migrate = () =>
@@ -391,10 +391,10 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
   const result = await migrate();
   expect(result).toEqual({
     changes: [
-      `Upgraded agent database schema in ${pathname}: v25 -> v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
+      `Upgraded agent database schema in ${pathname}: v25 -> v${MAX_AGENT_SCHEMA_VERSION}.`,
       "Canonicalized entry state for 1 durable session row(s).",
       expect.stringMatching(
-        /^Saved pre-repair SQLite backup: .*aurotrone-transcript-directives-recovery-/,
+        /^Saved pre-repair SQLite backup: .*max-transcript-directives-recovery-/,
       ),
       `Repaired historical transcripts in ${currentPath}: 1 active session(s), 0 archived transcript(s).`,
     ],
@@ -414,13 +414,13 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
     expect(
       fs
         .readdirSync(path.dirname(databasePath))
-        .filter((name) => name.startsWith("aurotrone-media-persistence-recovery-")),
+        .filter((name) => name.startsWith("max-media-persistence-recovery-")),
     ).toEqual([]);
   }
   expect(fs.readFileSync(archivePath)).toEqual(archive);
   const afterUpgrade = readState(pathname);
   expect({ ...afterUpgrade, entry: JSON.parse(String(afterUpgrade.entry)) }).toEqual({
-    version: AUROTRONE_AGENT_SCHEMA_VERSION,
+    version: MAX_AGENT_SCHEMA_VERSION,
     event,
     trajectory,
     stat: "7 1 1 1",
@@ -443,7 +443,7 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
   const repaired = await migrate();
   expect(repaired.warnings).toEqual([]);
   expect(repaired.changes).toContain(
-    `Migrated media persistence in ${pathname}: 1 transcript session(s), 1 trajectory row(s), schema v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
+    `Migrated media persistence in ${pathname}: 1 transcript session(s), 1 trajectory row(s), schema v${MAX_AGENT_SCHEMA_VERSION}.`,
   );
   expect(repaired.changes).toContain(
     `Migrated canonical transcript archive media in ${pathname}: 1 archive(s).`,
@@ -461,7 +461,7 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
 it("canonicalizes all legacy entry shapes during an update rehearsal upgrade while leaving clean DBs untouched", async () => {
   const { stateDir, env, pathname } = retainedDatabase(26);
   const cleanDb = retainedDatabase(26);
-  const updateEnv = { ...env, AUROTRONE_UPDATE_IN_PROGRESS: "1" };
+  const updateEnv = { ...env, MAX_UPDATE_IN_PROGRESS: "1" };
   {
     using db = openNodeSqliteDatabase(pathname);
     db.prepare("DELETE FROM session_nodes").run();

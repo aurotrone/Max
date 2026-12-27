@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { GatewaySessionRow } from "../../../api/types.ts";
 import { flush, waitForSolid } from "../../../test-helpers/solid-settle.ts";
@@ -105,8 +105,8 @@ it("requests live output when reply navigation reveals an auto-expanded running 
     runId,
     toolCallId: "recent",
     timestamp: 1000,
-    __aurotroneToolStreamLive: true,
-    __aurotrone: { id: "original", runId },
+    __maxToolStreamLive: true,
+    __max: { id: "original", runId },
     content: [
       { type: "toolcall", id: "recent", name: "exec", arguments: { command: "printf report" } },
     ],
@@ -185,7 +185,7 @@ it.each([
             ...source,
             role: "user",
             content: [],
-            __aurotrone: { ...source["__aurotrone"], replyToId: "elsewhere" },
+            __max: { ...source["__max"], replyToId: "elsewhere" },
           }
         : source,
       reply,
@@ -283,7 +283,7 @@ it.each([false, true])(
         role: "user",
         content: "Prepare an answer",
         timestamp: 0,
-        ...(framed ? { __aurotrone: { idempotencyKey: "source-run:user" } } : {}),
+        ...(framed ? { __max: { idempotencyKey: "source-run:user" } } : {}),
       },
       {
         ...sourceMessage,
@@ -341,14 +341,14 @@ it.each([true, false])(
       ...props.messages,
       {
         role: "assistant",
-        api: "aurotrone-transcript",
-        provider: "aurotrone",
+        api: "max-transcript",
+        provider: "max",
         model: "automation-result",
         stopReason: "stop",
         content: "New application error.",
         timestamp: 4_000,
-        aurotroneAutomation: { kind: "cron", jobId: "saved-watcher", runId: "cron-1" },
-        __aurotrone: { id: "alert" },
+        maxAutomation: { kind: "cron", jobId: "saved-watcher", runId: "cron-1" },
+        __max: { id: "alert" },
       },
     ];
     rerender();
@@ -378,9 +378,9 @@ const turn = (
   id: string,
   role: string,
   content: string,
-  aurotrone: object = {},
+  max: object = {},
   timestamp = Number(id.replace(/\D/g, "")),
-) => nativeMessage(role, content, timestamp, { id, ...aurotrone });
+) => nativeMessage(role, content, timestamp, { id, ...max });
 const ownPromptReply = [
   turn("p1", "user", "Deploy?", alice),
   turn("a2", "assistant", "Deploying", { replyToId: "p1" }),
@@ -391,7 +391,7 @@ const prompt = keyedPrompt();
 const unrelated = turn("p3", "user", "Unrelated", bob);
 const answer = (metadata: object = {}) => ({
   ...turn("a4", "assistant", "Tô aqui", metadata),
-  aurotroneDelivery: { replyToCurrent: true },
+  maxDelivery: { replyToCurrent: true },
 });
 const linkedAnswer = answer({ runId: "run-a" });
 const olderPrompt = turn("p3", "user", "Unrelated", alice);
@@ -407,14 +407,14 @@ const systemReply = [
 ];
 const deliveredSend = (automation?: object) => ({
   role: "assistant",
-  api: "aurotrone-transcript",
-  provider: "aurotrone",
+  api: "max-transcript",
+  provider: "max",
   model: "automation-result",
   stopReason: "stop",
   content: "Has the payment been recorded?",
   timestamp: 4,
-  __aurotrone: { id: "a4", idempotencyKey: "outbound-delivery:delivery-1:0" },
-  ...(automation ? { aurotroneAutomation: automation } : {}),
+  __max: { id: "a4", idempotencyKey: "outbound-delivery:delivery-1:0" },
+  ...(automation ? { maxAutomation: automation } : {}),
 });
 
 it("keeps one reply header when a context handoff is recorded after commentary starts", async () => {
@@ -547,8 +547,8 @@ it.each([
           ...(loaded ? [sourceMessage] : []),
           {
             ...followUp,
-            __aurotrone: {
-              ...followUp["__aurotrone"],
+            __max: {
+              ...followUp["__max"],
               replyToPreview: { text: "The original answer", senderLabel: "Auro" },
             },
           },

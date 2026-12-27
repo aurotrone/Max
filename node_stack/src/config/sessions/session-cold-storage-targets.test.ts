@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { prepareSessionColdStorageTargets } from "./session-cold-storage-targets.js";
 import {
   createSessionColdStorageFixture,
@@ -12,8 +12,8 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["configured SQLite path", "default session store"] as const)(
   "skips an agent database that first use creates during the pass: %s",
   async (routing) =>
-    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
+    withMaxTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = state.statePath("agents", "main", "agent", "max-agent.sqlite");
       const configured = maintenanceConfig(storePath);
       const config =
         routing === "default session store"

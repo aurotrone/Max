@@ -11,7 +11,7 @@ export const GatewayCompletionRouteSchema = closedObject({
 
 export const GatewayAgentRuntimeSchema = closedObject({
   id: NonEmptyString,
-  fallback: Type.Optional(Type.Union([Type.Literal("aurotrone"), Type.Literal("none")])),
+  fallback: Type.Optional(Type.Union([Type.Literal("max"), Type.Literal("none")])),
   workspaceEnvironment: Type.Optional(
     closedObject({ kind: Type.Literal("provider-hosted"), label: NonEmptyString }),
   ),

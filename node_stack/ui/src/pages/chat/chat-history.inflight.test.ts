@@ -173,7 +173,7 @@ function swatchRows(...texts: string[]) {
     role: "assistant",
     provider: "claude-cli",
     content,
-    __aurotrone: { id, importedFrom: "claude-cli", cliSessionId: "swatches", externalId: id },
+    __max: { id, importedFrom: "claude-cli", cliSessionId: "swatches", externalId: id },
   });
   return [
     message("user", "Read the swatches.", { id: "input", idempotencyKey: SWATCH_RUN + ":user" }),
@@ -391,7 +391,7 @@ it("keeps live tool authority until history records its outcome, not just its ca
   const args = { title: "Run build and compatibility gates", code: "await build()" };
   const call = {
     role: "assistant",
-    __aurotrone: { id: "build-call", runId, seq: 1 },
+    __max: { id: "build-call", runId, seq: 1 },
     content: [{ type: "toolCall", id: toolCallId, name: "exec", arguments: args }],
   };
   const history = activeHistory(runId);
@@ -430,7 +430,7 @@ it("keeps live tool authority until history records its outcome, not just its ca
       toolCallId,
       toolName: "exec",
       isError: false,
-      __aurotrone: { id: "build-result", runId, seq: 2 },
+      __max: { id: "build-result", runId, seq: 2 },
       content: [{ type: "text", text: "Build passed" }],
     };
     history.messages = [call, result];
@@ -509,7 +509,7 @@ it("keeps an identical unpersisted tail through active history reload", async ()
     state: "final",
     message: {
       ...message("assistant", "Answer. Answer. Continued. Final."),
-      aurotroneDisplayContent: [{ type: "text", text: "Answer. Continued. Final." }],
+      maxDisplayContent: [{ type: "text", text: "Answer. Continued. Final." }],
     },
   });
   expect(renderedText(state)).toEqual(afterSteer("Answer. Continued. Final."));
@@ -984,7 +984,7 @@ it("reconciles cached identical steers by send identity after reload", async () 
     publish(state, runId, {
       message: {
         ...receipt,
-        __aurotrone: { ...receipt["__aurotrone"], steerTargetRunId: runId },
+        __max: { ...receipt["__max"], steerTargetRunId: runId },
       },
     });
     expect(renderedText(state)).toEqual(["Keep going", "Keep going"]);

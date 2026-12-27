@@ -16,14 +16,14 @@ type CliForkOpening = {
 };
 
 export const openingCliForks = resolveGlobalSingleton(
-  Symbol.for("aurotrone.openingCliForks"),
+  Symbol.for("max.openingCliForks"),
   () => new WeakMap<OperationalRunInstanceRef, CliForkOpening>(),
 );
 
 export type LiveCliForkRequester = CliForkOpening & { runId: string };
 
 const requesters = resolveGlobalSingleton(
-  Symbol.for("aurotrone.liveCliForkRequesters"),
+  Symbol.for("max.liveCliForkRequesters"),
   () => new LruCache<LiveCliForkRequester & { userEntryId: string }>(1024),
   (cache) => cache.clear(),
 );

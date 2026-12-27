@@ -2,14 +2,14 @@ import { createHash } from "node:crypto";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
-import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
+import { asOptionalObjectRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { renderAgentCommand, splitCommandParts, type AcpxAgentCommand } from "./command-line.js";
 import { ACPX_PROCESS_LEASE_MAX_ENTRIES, ACPX_PROCESS_LEASE_NAMESPACE } from "./state.js";
 
-export const AUROTRONE_ACPX_LEASE_ID_ARG = "--aurotrone-acpx-lease-id";
-export const AUROTRONE_GATEWAY_INSTANCE_ID_ARG = "--aurotrone-gateway-instance-id";
-export const ACPX_PROBE_LEASE_SESSION_KEY = "aurotrone:acpx:probe";
+export const MAX_ACPX_LEASE_ID_ARG = "--max-acpx-lease-id";
+export const MAX_GATEWAY_INSTANCE_ID_ARG = "--max-gateway-instance-id";
+export const ACPX_PROBE_LEASE_SESSION_KEY = "max:acpx:probe";
 
 export type AcpxProcessLeaseIdentity = {
   leaseId: string;
@@ -23,12 +23,12 @@ export function readAcpxProcessLeaseIdentity(
     typeof command === "string"
       ? Array.from(
           command.matchAll(
-            /(?:^|\s)(--aurotrone-(?:acpx-lease-id|gateway-instance-id))\s+(?:"([^"]*)"|'([^']*)'|(\S+))(?=\s|$)/g,
+            /(?:^|\s)(--max-(?:acpx-lease-id|gateway-instance-id))\s+(?:"([^"]*)"|'([^']*)'|(\S+))(?=\s|$)/g,
           ),
         ).flatMap((match) => [match[1]!, match[2] ?? match[3] ?? match[4]!])
       : (command ?? []);
-  const leaseIndex = parts.lastIndexOf(AUROTRONE_ACPX_LEASE_ID_ARG);
-  const gatewayIndex = parts.lastIndexOf(AUROTRONE_GATEWAY_INSTANCE_ID_ARG);
+  const leaseIndex = parts.lastIndexOf(MAX_ACPX_LEASE_ID_ARG);
+  const gatewayIndex = parts.lastIndexOf(MAX_GATEWAY_INSTANCE_ID_ARG);
   const leaseId = leaseIndex >= 0 ? parts[leaseIndex + 1]?.trim() : "";
   const gatewayInstanceId = gatewayIndex >= 0 ? parts[gatewayIndex + 1]?.trim() : "";
   if (!leaseId || !gatewayInstanceId) {
@@ -162,9 +162,9 @@ export function withAcpxLeaseArgs(params: {
 }): string[] {
   return [
     ...splitCommandParts(params.command),
-    AUROTRONE_ACPX_LEASE_ID_ARG,
+    MAX_ACPX_LEASE_ID_ARG,
     params.leaseId,
-    AUROTRONE_GATEWAY_INSTANCE_ID_ARG,
+    MAX_GATEWAY_INSTANCE_ID_ARG,
     params.gatewayInstanceId,
   ];
 }
@@ -173,7 +173,7 @@ export function withAcpxLeaseArgs(params: {
 export function withoutAcpxLeaseArgs(command: AcpxAgentCommand): string[] {
   const parts = splitCommandParts(command);
   const tail = parts.slice(-4);
-  return tail[0] === AUROTRONE_ACPX_LEASE_ID_ARG && tail[2] === AUROTRONE_GATEWAY_INSTANCE_ID_ARG
+  return tail[0] === MAX_ACPX_LEASE_ID_ARG && tail[2] === MAX_GATEWAY_INSTANCE_ID_ARG
     ? parts.slice(0, -4)
     : parts;
 }

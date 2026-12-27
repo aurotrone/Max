@@ -10,7 +10,7 @@ import {
   isValueToken,
 } from "./cli-root-options.js";
 
-const cliArgs = (...args: string[]) => ["node", "aurotrone", ...args];
+const cliArgs = (...args: string[]) => ["node", "max", ...args];
 const runOptions = (...args: string[]) => resolveGatewayRunPreBootstrapOptions(cliArgs(...args));
 const positionals = (
   args: string[],

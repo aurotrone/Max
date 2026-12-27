@@ -1,7 +1,7 @@
 ---
 summary: "Connect ChatGPT and Claude to your Gateway through the opt-in MCP relay plugin"
 read_when:
-  - Connecting a remote MCP client to your Aurotrone Gateway
+  - Connecting a remote MCP client to your Max Gateway
   - Pairing or revoking a ChatGPT or Claude connector
   - Showing the full Control UI in ChatGPT
 title: "MCP Relay"
@@ -10,9 +10,9 @@ title: "MCP Relay"
 # MCP Relay
 
 The bundled `mcp-relay` plugin connects your Gateway to
-`https://mcp.aurotrone.ai` over an outbound WebSocket. Remote MCP clients such as
-ChatGPT, Codex, and Claude connect to `https://mcp.aurotrone.ai/mcp`; you do not
-need to expose a Gateway port to the internet. In ChatGPT and Codex, Aurotrone
+`https://mcp.max.ai` over an outbound WebSocket. Remote MCP clients such as
+ChatGPT, Codex, and Claude connect to `https://mcp.max.ai/mcp`; you do not
+need to expose a Gateway port to the internet. In ChatGPT and Codex, Max
 appears in the sidebar with your Gateway's full Control UI, and one connection
 can switch between several Gateways.
 
@@ -26,8 +26,8 @@ pairing codes remain available.
 Enable the bundled plugin, then inspect its live connection:
 
 ```bash
-aurotrone plugins enable mcp-relay
-aurotrone mcp-relay status
+max plugins enable mcp-relay
+max mcp-relay status
 ```
 
 If the Gateway is stopped, start it before running the status command. Plugin
@@ -45,7 +45,7 @@ or a default agent, use:
       "mcp-relay": {
         enabled: true,
         config: {
-          relayUrl: "https://mcp.aurotrone.ai",
+          relayUrl: "https://mcp.max.ai",
           agentId: "main",
         },
       },
@@ -63,7 +63,7 @@ new conversations when the client does not choose one.
 
 ## Connect ChatGPT, Codex, or Claude
 
-Add `https://mcp.aurotrone.ai/mcp` as a plugin in ChatGPT or a custom connector
+Add `https://mcp.max.ai/mcp` as a plugin in ChatGPT or a custom connector
 in Claude. On the relay's connection page, choose **Sign in with your Gateway**
 and enter your Gateway's Control UI URL. Your browser opens the Gateway's
 **Settings → Connected apps** page, using its normal sign-in. The relay does not fetch your
@@ -73,8 +73,8 @@ Codex shares its MCP servers between the CLI and the desktop app. Add the relay
 once, then sign in; the login opens the same relay connection page:
 
 ```bash
-codex mcp add aurotrone --url https://mcp.aurotrone.ai/mcp
-codex mcp login aurotrone
+codex mcp add max --url https://mcp.max.ai/mcp
+codex mcp login max
 ```
 
 Check the app name and return host, select its access, and choose **Allow** or
@@ -92,13 +92,13 @@ can never exceed your current Gateway permissions.
 
 1. Open **Settings → Connected apps** in your Gateway's Control UI and choose **Pair with
    code**. Select the access and create a code. On a single-user Gateway, you can
-   also run `aurotrone mcp-relay pair` on the Gateway host.
+   also run `max mcp-relay pair` on the Gateway host.
 2. On the relay's connection page, verify the app name and return host, enter the
    `XXXXX-XXXXX` code, and connect.
 
 Codes expire after ten minutes and can be used only once. Spaces, hyphens, and
 letter case do not matter. Create a new code if it expires. Pairing requires a
-connected relay socket; check `aurotrone mcp-relay status` if issuing a code fails.
+connected relay socket; check `max mcp-relay status` if issuing a code fails.
 On a Gateway using verified profiles, create codes in **Connected apps** while
 signed in as yourself; the CLI refuses to create a person-less grant.
 
@@ -110,7 +110,7 @@ single-user Gateways, operators with administrator access can create owner
 grants. On Gateways with verified profiles, each grant belongs to the person
 who approved it, including grants approved by an administrator.
 
-Aurotrone ID members use their own person grants even when the Gateway uses
+Max ID members use their own person grants even when the Gateway uses
 token authentication and has no local roles configured. Their membership role
 limits app operations and the embedded Control UI. Approvals made through a
 connected app also retain that person's original sign-in authority.
@@ -148,7 +148,7 @@ limits the grant. See [Multiplayer](/start/multiplayer#production-deployment) fo
 
 ## Show the full Control UI in ChatGPT
 
-After pairing, open Aurotrone in ChatGPT to use your Gateway's full Control UI.
+After pairing, open Max in ChatGPT to use your Gateway's full Control UI.
 There is no additional plugin configuration: HTTP and WebSocket traffic travel
 over the existing outbound relay connection. The Gateway can remain on a private
 network. The relay gives each grant separate HTTPS origins for the UI and its
@@ -165,7 +165,7 @@ verified profile. Old owner grants on these Gateways are refused with guidance
 to pair again as a person. The same live principal and permissions apply to MCP
 operations and the embedded Control UI.
 
-Run `aurotrone mcp-relay status` to see UI availability and any update guidance.
+Run `max mcp-relay status` to see UI availability and any update guidance.
 Until the first launch, availability checks only whether the Gateway and relay
 support the tunnel. If Gateway authentication is unsupported, that first launch
 shows the configuration error inside the frame. After correcting the configuration,
@@ -207,7 +207,7 @@ reconstruct replies from transcript pages.
 
 This version cannot distinguish a run waiting for approval from another active
 run. It continues to report `running`; it never reports `waiting_for_approval`.
-If progress stalls, open the conversation in Aurotrone and check for an approval
+If progress stalls, open the conversation in Max and check for an approval
 prompt.
 
 The MCP conversation operations do not expose arbitrary Gateway methods. Their
@@ -233,9 +233,9 @@ is the intersection of the ceiling and the principal's current authority, so a
 role change also limits existing grants. Grants are not restricted to one
 conversation; normal principal and role visibility still applies.
 
-New person grants approved through Aurotrone ID also retain the approving
+New person grants approved through Max ID also retain the approving
 membership and device listing. Removing the member or approving key, changing
-that member's role, or disabling Aurotrone ID closes active access. Re-adding a
+that member's role, or disabling Max ID closes active access. Re-adding a
 removed member or key requires a fresh approval. The same restriction follows
 an approval made through an already-connected app, including after restart.
 Local roles and approvals made through other sign-in paths remain independent.
@@ -252,15 +252,15 @@ plugin disablement, or lost principal authority can end access sooner.
 connection, but the relay sees request and response content in transit. The
 relay is designed not to store or log message content; it stores client
 registrations and the token, pairing, and grant metadata needed for routing and
-authorization. See the [relay privacy policy](https://mcp.aurotrone.ai/privacy).
+authorization. See the [relay privacy policy](https://mcp.max.ai/privacy).
 A compromised relay could use existing grants to access the allowed operations.
 
 ## Inspect, revoke, or disable
 
 ```bash
-aurotrone mcp-relay status
-aurotrone mcp-relay grants
-aurotrone mcp-relay revoke <grantId>
+max mcp-relay status
+max mcp-relay grants
+max mcp-relay revoke <grantId>
 ```
 
 These commands act on the running Gateway. Add `--json` for machine-readable
@@ -281,7 +281,7 @@ own session stop working when its grant is revoked.
 To disconnect all clients, disable the plugin:
 
 ```bash
-aurotrone plugins disable mcp-relay
+max plugins disable mcp-relay
 ```
 
 Disabling stops the outbound connection. It preserves identity and grant state;

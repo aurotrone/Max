@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureExecRequestOwners } from "../../infra/exec-request-context.js";
 import { resolveReplyRunForCurrentSessionId } from "../../sessions/session-controller.identity.js";
 import { findSessionControllerOperationByRunId } from "../../sessions/session-controller.queries.js";
@@ -27,9 +27,9 @@ const BLOCKER_NEXT_STEP = {
   "capacity-active-runs":
     "The limit for project checkouts was reached. Wait for active work to finish",
   "capacity-cleanup":
-    "The limit for project checkouts was reached. Ask whoever manages Aurotrone to free up capacity",
+    "The limit for project checkouts was reached. Ask whoever manages Max to free up capacity",
   "capacity-pending":
-    "A project checkout is still reserved. Wait for a slot to open, or ask whoever manages Aurotrone to check it",
+    "A project checkout is still reserved. Wait for a slot to open, or ask whoever manages Max to check it",
 };
 
 const DESCRIPTION =
@@ -41,7 +41,7 @@ function currentOperator() {
   return resolveGatewayToolOperatorSelection().operatorAuthority;
 }
 
-async function currentProjectRequester(cfg: AurotroneConfig) {
+async function currentProjectRequester(cfg: MaxConfig) {
   const { resolveRunProjectRequester } = await import("../../gateway/project-access.js");
   return resolveRunProjectRequester(cfg, { operatorAuthority: currentOperator() });
 }
@@ -53,7 +53,7 @@ export function createSessionProjectTool(
     runId?: string;
     onYield?: SessionsYieldCallback;
   },
-  offeredTo?: { config: AurotroneConfig; agentId: string; sessionKey: string },
+  offeredTo?: { config: MaxConfig; agentId: string; sessionKey: string },
 ): AnyAgentTool {
   const listOnly =
     offeredTo && isHomeProjectSession(offeredTo.config, offeredTo.agentId, offeredTo.sessionKey);
@@ -196,7 +196,7 @@ export function createSessionProjectTool(
         formatResult: JSON.stringify,
         formatUndeliveredNotice: (result, workError) => {
           if (result?.status === "moved") {
-            return "Aurotrone couldn’t continue automatically after the move. Send a message here to continue.";
+            return "Max couldn’t continue automatically after the move. Send a message here to continue.";
           }
           if (workError instanceof ProjectMoveDeclinedError) {
             if (workError.reason === "project-unavailable") {
@@ -213,7 +213,7 @@ export function createSessionProjectTool(
             }
             return "This conversation didn’t move. Send a message here to continue where you are.";
           }
-          return "Aurotrone couldn’t confirm the move. Send a message here to check the current project before asking to move again.";
+          return "Max couldn’t confirm the move. Send a message here to check the current project before asking to move again.";
         },
         completedToolCall: (result) =>
           result.status === "moved"

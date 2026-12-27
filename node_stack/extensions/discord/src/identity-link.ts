@@ -1,10 +1,10 @@
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { listDiscordAccountIds, resolveDiscordAccount } from "./accounts.js";
 import { resolveDiscordActivitiesConfig } from "./activities/config.js";
 import { fetchDiscordJson } from "./oauth-http.js";
 
-function credentials(cfg: AurotroneConfig, accountId: string) {
+function credentials(cfg: MaxConfig, accountId: string) {
   if (!listDiscordAccountIds(cfg).includes(accountId)) {
     return undefined;
   }

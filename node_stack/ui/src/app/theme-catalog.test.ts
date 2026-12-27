@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 /* @vitest-environment jsdom */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type {
@@ -81,9 +81,9 @@ function builtinCatalog(themes: readonly ThemeDescriptor[] = [descriptor]): Them
 
 beforeEach((testContext) => {
   stubImageDecodeFailure();
-  const existingFontLinks = new Set(document.querySelectorAll('link[id^="aurotrone-typeface-"]'));
+  const existingFontLinks = new Set(document.querySelectorAll('link[id^="max-typeface-"]'));
   testContext.onTestFinished(() => {
-    for (const link of document.querySelectorAll('link[id^="aurotrone-typeface-"]')) {
+    for (const link of document.querySelectorAll('link[id^="max-typeface-"]')) {
       if (!existingFontLinks.has(link)) {
         link.remove();
       }
@@ -95,7 +95,7 @@ beforeEach((testContext) => {
 });
 afterEach(() => {
   localStorage.clear();
-  document.getElementById("aurotrone-custom-theme")?.remove();
+  document.getElementById("max-custom-theme")?.remove();
   document.documentElement.removeAttribute("style");
   vi.unstubAllGlobals();
 });
@@ -117,7 +117,7 @@ it.each([
     try {
       expect(theme.branding).toEqual({
         mascot,
-        brandName: "Aurotrone",
+        brandName: "Max",
         brandIcon,
         workingIndicator,
         lobsterdex,
@@ -128,14 +128,14 @@ it.each([
       });
       expect(currentThemeBranding()).toEqual(theme.branding);
       const palette = expectDefined(
-        document.getElementById(`aurotrone-theme-palette-${id}`),
+        document.getElementById(`max-theme-palette-${id}`),
         "built-in theme palette",
       );
       palette.dispatchEvent(new Event("load"));
       expect(document.documentElement.dataset).toMatchObject({ themeId: id, themeMode });
     } finally {
       theme.dispose();
-      document.getElementById(`aurotrone-theme-palette-${id}`)?.remove();
+      document.getElementById(`max-theme-palette-${id}`)?.remove();
     }
   },
 );
@@ -143,7 +143,7 @@ it.each([
 it("applies routed profile updates and plugin hot reloads, restoring an unavailable selection", async () => {
   const { gateway, current, clients } = createGatewayStoreTestStore();
   const favicon = document.createElement("link");
-  favicon.id = "aurotrone-favicon-svg";
+  favicon.id = "max-favicon-svg";
   favicon.rel = "icon";
   favicon.type = "image/svg+xml";
   favicon.setAttribute("href", "/favicon.svg");
@@ -170,7 +170,7 @@ it("applies routed profile updates and plugin hot reloads, restoring an unavaila
   try {
     await vi.waitFor(() => expect(document.documentElement.dataset.themeId).toBe(descriptor.id));
     expect(document.documentElement.dataset.themeMode).toBe("dark");
-    expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+    expect(document.getElementById("max-custom-theme")?.textContent).toContain(
       "--bg: #111122;",
     );
     expect(applicationTheme.catalog?.themes).toContainEqual(descriptor);
@@ -191,7 +191,7 @@ it("applies routed profile updates and plugin hot reloads, restoring an unavaila
       }),
     );
     await vi.waitFor(() =>
-      expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+      expect(document.getElementById("max-custom-theme")?.textContent).toContain(
         "--bg: #221133;",
       ),
     );
@@ -209,14 +209,14 @@ it("applies routed profile updates and plugin hot reloads, restoring an unavaila
 
     const artwork = {
       icons: {
-        compass: { url: "/__aurotrone__/plugin-theme-art/space-pack/xenovessel/icon/compass?v=1" },
+        compass: { url: "/__max__/plugin-theme-art/space-pack/xenovessel/icon/compass?v=1" },
       },
       hats: {
-        beret: { url: "/__aurotrone__/plugin-theme-art/space-pack/xenovessel/hat/beret?v=1" },
+        beret: { url: "/__max__/plugin-theme-art/space-pack/xenovessel/hat/beret?v=1" },
       },
       critters: {
         ferris: {
-          url: "/__aurotrone__/plugin-theme-art/space-pack/xenovessel/critter/ferris?v=1",
+          url: "/__max__/plugin-theme-art/space-pack/xenovessel/critter/ferris?v=1",
           crossMs: 5000,
         },
       },
@@ -237,7 +237,7 @@ it("applies routed profile updates and plugin hot reloads, restoring an unavaila
     response.theme = { ...descriptor, artwork };
     current().testOptions.onEvent?.(createGatewayEvent("plugins.changed", { generation: 1 }));
     await vi.waitFor(() =>
-      expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+      expect(document.getElementById("max-custom-theme")?.textContent).toContain(
         "--bg: #332244;",
       ),
     );
@@ -312,7 +312,7 @@ it("retries a failed selected palette only after an explicit catalog retry", asy
     expectDefined(applicationTheme.retryCatalog, "theme catalog retry")();
     await vi.waitFor(() => expect(document.documentElement.dataset.themeId).toBe(descriptor.id));
     expect(applicationTheme.catalog?.error).toBeNull();
-    expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+    expect(document.getElementById("max-custom-theme")?.textContent).toContain(
       "--bg: #111122;",
     );
     expect(paletteReads).toBe(2);
@@ -377,7 +377,7 @@ it("reports an unavailable preview without replacing the newly selected palette"
       currentReadSettled = true;
     });
     await vi.waitFor(() => expect(currentReadSettled).toBe(true));
-    expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+    expect(document.getElementById("max-custom-theme")?.textContent).toContain(
       "--bg: #332211;",
     );
 
@@ -438,13 +438,13 @@ it("keeps a local palette selected during catalog refresh and reloads later vers
     current().testOptions.onEvent?.(createGatewayEvent("plugins.changed", { generation: 2 }));
     await vi.waitFor(() => expect(paletteReads).toBe(3));
     expect(document.documentElement.dataset.themeId).toBe(descriptor.id);
-    expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+    expect(document.getElementById("max-custom-theme")?.textContent).toContain(
       "--bg: #111122;",
     );
     delayed.resolve({ ...catalog(palette), current: response.current });
     await delayed.promise;
     await vi.waitFor(() =>
-      expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+      expect(document.getElementById("max-custom-theme")?.textContent).toContain(
         "--bg: #442244;",
       ),
     );
@@ -456,7 +456,7 @@ it("keeps a local palette selected during catalog refresh and reloads later vers
     failed.reject(new Error("Palette refresh temporarily failed"));
     await failed.promise.catch(() => undefined);
     expect(document.documentElement.dataset.themeId).toBe(descriptor.id);
-    expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+    expect(document.getElementById("max-custom-theme")?.textContent).toContain(
       "--bg: #442244;",
     );
     expect(applicationTheme.catalog?.error).toBe("Palette refresh temporarily failed");
@@ -469,7 +469,7 @@ it("keeps a local palette selected during catalog refresh and reloads later vers
     });
     expectDefined(applicationTheme.retryCatalog, "theme catalog retry")();
     await vi.waitFor(() =>
-      expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+      expect(document.getElementById("max-custom-theme")?.textContent).toContain(
         "--bg: #553355;",
       ),
     );
@@ -552,7 +552,7 @@ it.each([
       }
       if (palette) {
         await vi.waitFor(() =>
-          expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+          expect(document.getElementById("max-custom-theme")?.textContent).toContain(
             "--bg: #443355;",
           ),
         );
@@ -563,7 +563,7 @@ it.each([
       retired.resolve(palette ? { ...response, theme: personal, definition } : catalog());
       await retired.promise;
       if (palette) {
-        expect(document.getElementById("aurotrone-custom-theme")?.textContent).toContain(
+        expect(document.getElementById("max-custom-theme")?.textContent).toContain(
           "--bg: #443355;",
         );
         expect(applicationTheme.catalog?.error).toBeNull();

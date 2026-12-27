@@ -1,7 +1,7 @@
 import { checkShellCompletionStatus } from "../../commands/doctor-completion.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { formatErrorMessage } from "../../infra/errors.js";
-import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../../infra/max-root.js";
 import {
   readOwedUpdateSteps,
   recordUpdateRunOwedStep,
@@ -66,7 +66,7 @@ export function oweServiceDefinitionRefresh(
   const warning =
     `Gateway service still points outside the updated install ${result.root}. ` +
     (failure ? `Automatic service staging failed: ${failure}. ` : "") +
-    `Run \`${formatCliCommand("aurotrone gateway install --force", serviceEnv)}\`, then \`${formatCliCommand("aurotrone gateway restart", serviceEnv)}\`.`;
+    `Run \`${formatCliCommand("max gateway install --force", serviceEnv)}\`, then \`${formatCliCommand("max gateway restart", serviceEnv)}\`.`;
   recordServiceReconciliationWarning(result, serviceEnv, warning);
   assertCurrent();
   recordOwedUpdateStep(run, { id: "service-definition", reason: warning });
@@ -79,7 +79,7 @@ export function warnOwedUpdateStep(
 ): void {
   result.steps.push({
     name: step.id,
-    command: "aurotrone update repair",
+    command: "max update repair",
     cwd: result.root ?? "",
     durationMs: 0,
     exitCode: 0,
@@ -171,7 +171,7 @@ export async function settleOwedServiceDefinition(runId: string): Promise<void> 
   try {
     const runs = await listUpdateRunsAsync({ limit: UPDATE_OWED_STEP_HISTORY });
     const owed = selectUpdateOwedSteps(runs).find((step) => step.id === "service-definition");
-    const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
+    const root = await resolveMaxPackageRoot({ moduleUrl: import.meta.url });
     if (
       owed &&
       root &&

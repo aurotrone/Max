@@ -167,7 +167,7 @@ const SystemAgentToolSchema = Type.Object({
   sha256: Type.Optional(
     Type.String({
       pattern: "^[a-fA-F0-9]{64}$",
-      description: "Exact SHA256 from aurotrone plugins pack for plugin_activate_artifact",
+      description: "Exact SHA256 from max plugins pack for plugin_activate_artifact",
     }),
   ),
   value: Type.Optional(Type.String({ description: "Value for config_set (JSON5 or string)" })),
@@ -177,7 +177,7 @@ const SystemAgentToolSchema = Type.Object({
   secret: Type.Optional(
     Type.String({
       description:
-        "For config_set_ref: an API key or token the user gave you. Aurotrone stores it in its secret store and points the config key at it.",
+        "For config_set_ref: an API key or token the user gave you. Max stores it in its secret store and points the config key at it.",
     }),
   ),
   model: Type.Optional(Type.String({ description: "provider/model ref" })),
@@ -211,7 +211,7 @@ const SystemAgentToolSchema = Type.Object({
   target: Type.Optional(
     stringEnum(["guided", "classic", "channels", "search", "gateway"], {
       description:
-        "Setup target for open_setup. channels/search/gateway open masked terminal flows; guided/classic require exiting Aurotrone and running aurotrone onboard.",
+        "Setup target for open_setup. channels/search/gateway open masked terminal flows; guided/classic require exiting Max and running max onboard.",
     }),
   ),
   query: Type.Optional(Type.String({ description: "Search query for plugin_search" })),
@@ -236,7 +236,7 @@ const SystemAgentToolSchema = Type.Object({
 function requireParam(params: Record<string, unknown>, name: string): string {
   const value = readToolStringParam(params, name);
   if (!value) {
-    throw new ToolInputError(`aurotrone: "${name}" is required for this action`);
+    throw new ToolInputError(`max: "${name}" is required for this action`);
   }
   return value;
 }
@@ -254,7 +254,7 @@ function readSetupTarget(
   ) {
     return target;
   }
-  throw new ToolInputError(`aurotrone: unknown setup target "${target}"`);
+  throw new ToolInputError(`max: unknown setup target "${target}"`);
 }
 
 const SIMPLE_ACTIONS = new Map<string, SystemAgentOperation>([
@@ -303,7 +303,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
       };
       if (!validateTemplatesAddPlanParams(review) || "kind" in review.source) {
         throw new ToolInputError(
-          "aurotrone: template_review requires source { packageName, version } for a published AuroHub Template",
+          "max: template_review requires source { packageName, version } for a published AuroHub Template",
         );
       }
       return { kind: "template-review", ...review, source: review.source };
@@ -328,7 +328,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
         "mode" in install ||
         "kind" in install.source
       ) {
-        throw new ToolInputError("aurotrone: invalid Template install review or acknowledgements");
+        throw new ToolInputError("max: invalid Template install review or acknowledgements");
       }
       return { kind: "template-install", ...install, source: install.source };
     }
@@ -359,7 +359,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
       const spec = requireParam(params, "spec");
       const validationError = validateSystemAgentPluginInstallSpec(spec);
       if (validationError) {
-        throw new ToolInputError(`aurotrone: ${validationError}`);
+        throw new ToolInputError(`max: ${validationError}`);
       }
       return { kind: "plugin-install", spec };
     }
@@ -375,7 +375,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
         !/^[a-f0-9]{64}$/u.test(sha256)
       ) {
         throw new ToolInputError(
-          "aurotrone: plugin_activate_artifact requires an absolute packed .tgz path and its exact SHA256 from aurotrone plugins pack",
+          "max: plugin_activate_artifact requires an absolute packed .tgz path and its exact SHA256 from max plugins pack",
         );
       }
       return { kind: "plugin-activate-artifact", path: artifactPath, sha256 };
@@ -393,7 +393,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
     case "create_agent": {
       const role = listAgentRoles().find((candidate) => candidate === params.role);
       if (params.role !== undefined && !role) {
-        throw new ToolInputError(`aurotrone: unknown role; choose ${listAgentRoles().join(", ")}`);
+        throw new ToolInputError(`max: unknown role; choose ${listAgentRoles().join(", ")}`);
       }
       const workspace = optionalStrings("workspace");
       const identity = optionalStrings("name", "purpose");
@@ -434,7 +434,7 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
       registerSecretValueForRedaction(secret);
       if (readToolStringParam(params, "envVar")) {
         throw new ToolInputError(
-          "aurotrone: config_set_ref accepts either secret or envVar, not both",
+          "max: config_set_ref accepts either secret or envVar, not both",
         );
       }
       return {
@@ -446,14 +446,14 @@ function operationForAction(params: Record<string, unknown>): SystemAgentOperati
       };
     }
     default:
-      throw new ToolInputError(`aurotrone: unknown action "${action}"`);
+      throw new ToolInputError(`max: unknown action "${action}"`);
   }
 }
 
 export function createSystemAgentTool(options: SystemAgentToolOptions): AnyAgentTool {
   return {
-    name: "aurotrone",
-    label: "Aurotrone",
+    name: "max",
+    label: "Max",
     catalogMode: "direct-only",
     description: [
       "System agent. Setup, config, channels, plugins, Templates, agents, repair.",
@@ -463,8 +463,8 @@ export function createSystemAgentTool(options: SystemAgentToolOptions): AnyAgent
       "Model providers: configure_model_provider returns Settings → Models sign-in guidance for provider accounts and OAuth. Personal accounts: manage_model_accounts opens the account controls.",
       "Write: setup, set_default_model (agentId optional; live-tested), config_set, config_unset, config_set_ref, create_agent (optional role), create_team, gateway_*, plugin_install, plugin_activate_artifact, plugin_uninstall. Submit the exact proposal first. Direct chat: exact user approval, then approved=true. Delegated requests: host applies session permission policy and returns the final outcome. Host applies after turn; rechecks inference owner.",
       "plugin_install: npm, AuroHub, bundled/official, or remote git: source. Normalize Git repository links to git:<repository>@<ref>. The host reviews non-AuroHub sources and required declared capabilities in the requesting chat, installs, and applies the plugin runtime. Do not redirect to a terminal, /plugins, or command-enablement settings. Conversation-access grants remain separate config changes.",
-      "plugin_activate_artifact: for a task-authored plugin built with aurotrone plugins pack, pass its absolute archive path and sha256. Copies and reviews exact bytes before proposing; approval includes trusted backend code, declared capabilities, and native UI. No dependency fetching. Gateway-bound activation requests live runtime application; standalone execution without a runtime callback does not. Inspect actual backend/runtime outcomes and restartRequired; report installation and runtime application separately from observed browser activation. Native UI is available by default for enabled plugins, with no Labs switch. Preserve an explicit gateway.controlUi.experimental.customPlugins: false opt-out unless the user asks to change it.",
-      "Unknown config: config_schema first. Remove a setting with config_unset and path; setting null is not deletion. Config writes are proposed, approved, then validated and saved by Aurotrone. Validation or write errors return to you; propose one correction for fresh approval. Config writes do not test whether a model route or API key works. API keys and tokens the user gives you: config_set_ref with path and secret saves the value in the secret store and points that key at it (for example models.providers.<id>.apiKey, memory.search.remote.apiKey, or a web search provider's apiKey); config_set_ref with envVar points it at an environment variable instead. Never echo secret values. Memory embeddings are memory.search.* (config_set), not web search. set_default_model is the shortcut for switching the primary model.",
+      "plugin_activate_artifact: for a task-authored plugin built with max plugins pack, pass its absolute archive path and sha256. Copies and reviews exact bytes before proposing; approval includes trusted backend code, declared capabilities, and native UI. No dependency fetching. Gateway-bound activation requests live runtime application; standalone execution without a runtime callback does not. Inspect actual backend/runtime outcomes and restartRequired; report installation and runtime application separately from observed browser activation. Native UI is available by default for enabled plugins, with no Labs switch. Preserve an explicit gateway.controlUi.experimental.customPlugins: false opt-out unless the user asks to change it.",
+      "Unknown config: config_schema first. Remove a setting with config_unset and path; setting null is not deletion. Config writes are proposed, approved, then validated and saved by Max. Validation or write errors return to you; propose one correction for fresh approval. Config writes do not test whether a model route or API key works. API keys and tokens the user gives you: config_set_ref with path and secret saves the value in the secret store and points that key at it (for example models.providers.<id>.apiKey, memory.search.remote.apiKey, or a web search provider's apiKey); config_set_ref with envVar points it at an environment variable instead. Never echo secret values. Memory embeddings are memory.search.* (config_set), not web search. set_default_model is the shortcut for switching the primary model.",
       "No doctor repair. Writes validated, audited. Invalid config: fix now.",
     ].join(" "),
     parameters: SystemAgentToolSchema,
@@ -475,7 +475,7 @@ export function createSystemAgentTool(options: SystemAgentToolOptions): AnyAgent
         signal?.throwIfAborted();
         if (options.directiveRef?.current || options.proposalRef?.current) {
           throw new ToolInputError(
-            "aurotrone: finish the existing host operation before requesting a Template operation",
+            "max: finish the existing host operation before requesting a Template operation",
           );
         }
         if (options.directiveRef) {
@@ -521,7 +521,7 @@ export function createSystemAgentTool(options: SystemAgentToolOptions): AnyAgent
                             ? `${SYSTEM_AGENT_DIRECTIVE_PREFIX} the host now opens masked terminal web search setup. Tell the user the terminal wizard comes next.`
                             : directive.target === "gateway"
                               ? `${SYSTEM_AGENT_DIRECTIVE_PREFIX} the host now opens masked terminal Gateway setup. Tell the user the terminal wizard comes next.`
-                              : `${SYSTEM_AGENT_DIRECTIVE_PREFIX} ${directive.target} setup cannot run inside Aurotrone because it may change the active inference route. Tell the user to exit Aurotrone and run \`aurotrone onboard\`.`,
+                              : `${SYSTEM_AGENT_DIRECTIVE_PREFIX} ${directive.target} setup cannot run inside Max because it may change the active inference route. Tell the user to exit Max and run \`max onboard\`.`,
           {},
         );
       }
@@ -599,7 +599,7 @@ export function createSystemAgentTool(options: SystemAgentToolOptions): AnyAgent
         log: (...values) => lines.push(values.join(" ")),
         error: (...values) => lines.push(values.join(" ")),
         exit: (code) => {
-          throw new Error(`aurotrone operation exited with code ${String(code)}`);
+          throw new Error(`max operation exited with code ${String(code)}`);
         },
       };
       try {

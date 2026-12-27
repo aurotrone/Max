@@ -13,7 +13,7 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
 import * as attachmentFrameBudget from "../../shared/chat-attachment-frame-budget.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import * as artifactBase64 from "../artifacts-base64.js";
 import { expectRpcFailure, expectRpcSuccess } from "../rpc-frame.test-support.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -163,13 +163,13 @@ describe("artifacts RPC handlers", () => {
   });
 
   function mockArtifactBlock(seq: number, block: Record<string, unknown>, role = "assistant") {
-    mockedMessages([{ role, content: [block], __aurotrone: { seq } }]);
+    mockedMessages([{ role, content: [block], __max: { seq } }]);
   }
 
   it("shows expired scratch artifacts in list/get and explains their failed download", async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "artifact-scratch-"));
     onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
-    const file = path.join(root, ".aurotrone", "tmp", "proof", "report.txt");
+    const file = path.join(root, ".max", "tmp", "proof", "report.txt");
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, "proof");
     mockArtifactBlock(1, { type: "file", title: "report.txt", url: pathToFileURL(file).href });
@@ -232,7 +232,7 @@ describe("artifacts RPC handlers", () => {
     },
     { data: "", sizeBytes: 0, title: "untyped.bin" },
   ])("lists, gets, and downloads the zero-byte $title artifact", async (block) => {
-    mockedMessages([{ role: "assistant", content: [block], __aurotrone: { seq: 2 } }]);
+    mockedMessages([{ role: "assistant", content: [block], __max: { seq: 2 } }]);
     const artifact = expectFirstArtifact(
       (await listArtifacts({ sessionKey: "agent:main:main" })).calls,
     );
@@ -361,7 +361,7 @@ describe("managed artifact lifecycle", () => {
               url: "/api/chat/media/outgoing/agent%3Amain%3Amain/22222222-2222-4222-8222-222222222222/full",
             },
           ],
-          __aurotrone: { seq: 2 },
+          __max: { seq: 2 },
         },
         2,
       );
@@ -370,7 +370,7 @@ describe("managed artifact lifecycle", () => {
   });
 
   it("rechecks managed download after a shared session becomes draft", async () => {
-    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({});
       hoisted.realSessionFacts = true;
       const owner = ensureProfileForEmail("artifact-owner@example.test");
@@ -474,7 +474,7 @@ describe("managed artifact lifecycle", () => {
               },
             },
           ],
-          __aurotrone: { seq: 2 },
+          __max: { seq: 2 },
         },
         2,
       );
@@ -524,7 +524,7 @@ describe("managed artifact lifecycle", () => {
           {
             role: "assistant",
             content: [{ type: "file", artifactId, title: "stale-name.txt", ...payload }],
-            __aurotrone: { seq: 3, runId: "run-output" },
+            __max: { seq: 3, runId: "run-output" },
           },
         ]);
         hoisted.resolveManagedArtifactDownload.mockResolvedValue(null);
@@ -577,7 +577,7 @@ describe("managed artifact lifecycle", () => {
       {
         role: "user",
         content: [{ type: "file", artifactId, data: "aW5wdXQ=" }],
-        __aurotrone: { seq: 1, runId: "run-output" },
+        __max: { seq: 1, runId: "run-output" },
       },
     ]);
     const { calls } = await downloadArtifact({
@@ -656,7 +656,7 @@ describe("artifact download lookup", () => {
             alt: "second.png",
           },
         ],
-        __aurotrone: { seq: 2 },
+        __max: { seq: 2 },
       },
     ];
     mockedMessages(messages);
@@ -701,7 +701,7 @@ describe("artifact download lookup", () => {
           { type: "file", url: "https://example.test/result.txt" },
           { type: "file", artifactId: managedId, title: "managed.txt" },
         ],
-        __aurotrone: { seq: 2, runId: "run-output" },
+        __max: { seq: 2, runId: "run-output" },
       },
     ]);
     hoisted.resolveManagedArtifactDownload.mockResolvedValue({

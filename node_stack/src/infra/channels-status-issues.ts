@@ -57,7 +57,7 @@ export function collectChannelStatusIssues(
           kind: "runtime",
           message:
             "Channel cannot admit inbound events; its durable ingress queue is unavailable. Outbound may still work.",
-          fix: "check aurotrone logs for the ingress failure, then rerun aurotrone doctor",
+          fix: "check max logs for the ingress failure, then rerun max doctor",
         });
         continue;
       }

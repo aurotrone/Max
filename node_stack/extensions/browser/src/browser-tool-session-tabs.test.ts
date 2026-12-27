@@ -17,7 +17,7 @@ describe("browser tool tab persistence", () => {
       enabled: true,
       controlPort: 18791,
       profiles: { user: { driver: "existing-session", attachOnly: true, color: "#00AA00" } },
-      defaultProfile: "aurotrone",
+      defaultProfile: "max",
       actionTimeoutMs: 60_000,
     });
   });

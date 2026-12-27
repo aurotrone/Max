@@ -17,13 +17,13 @@ import {
 
 const { native, resetNative } = vi.hoisted(() => {
   const defaults = () => ({
-    command: ["C:\\runtime-b\\node.exe", "C:\\aurotrone\\entry.js", "gateway", "--port", "18789"],
+    command: ["C:\\runtime-b\\node.exe", "C:\\max\\entry.js", "gateway", "--port", "18789"],
     processes: [] as WindowsProcessSnapshotEntry[] | null,
     state: 4,
     ownerAlive: false,
     ownerPid: 42,
     ownerPort: 18789 as number | undefined,
-    ownerTask: "Aurotrone Gateway",
+    ownerTask: "Max Gateway",
     environment: undefined as Record<string, string> | undefined,
     workingDirectory: undefined as string | undefined,
     reads: 0,
@@ -105,7 +105,7 @@ beforeEach(() => {
 
 function environmentPort() {
   native.command = native.command.slice(0, -2);
-  native.environment = { AUROTRONE_GATEWAY_PORT: "18789" };
+  native.environment = { MAX_GATEWAY_PORT: "18789" };
 }
 function processEntry(pid = 42, argv = native.command) {
   return { ProcessId: pid, CommandLine: argv.join(" ") };
@@ -149,18 +149,18 @@ it.each<[string, Partial<typeof native>]>([
 it("observes the selected release child after the installed updater converts the service", async () => {
   const prefix = path.join(
     path.parse(process.cwd()).root,
-    "aurotrone-runtime-fixture",
+    "max-runtime-fixture",
     "git-install",
   );
   native.command = [
     "C:\\runtime-b\\node.exe",
     "--max-old-space-size=8192",
-    path.join(prefix, "aurotrone-launcher.mjs"),
+    path.join(prefix, "max-launcher.mjs"),
     "gateway",
     "--port",
     "18789",
   ];
-  const running = native.command.with(2, path.join(prefix, "aurotrone", "dist", "index.js"));
+  const running = native.command.with(2, path.join(prefix, "max", "dist", "index.js"));
   const startup = (mode: "control" | "terminate" = "control") =>
     resolveFallbackRuntime({}, { programArguments: native.command }, mode);
   native.processes = [processEntry(42, running)];
@@ -180,7 +180,7 @@ it("observes the selected release child after the installed updater converts the
   for (const unrelated of [
     running.with(0, "C:\\runtime-a\\node.exe"),
     running.with(2, path.join(prefix, "other", "dist", "index.js")),
-    running.with(2, path.join(prefix, "lib", "node_modules", "aurotrone", "dist", "index.js")),
+    running.with(2, path.join(prefix, "lib", "node_modules", "max", "dist", "index.js")),
     running.with(5, "19848"),
   ]) {
     native.processes = [processEntry(42, unrelated)];
@@ -196,7 +196,7 @@ it("observes the selected release child after the installed updater converts the
 
 it("observes ordinary relative entrypoints without changing their process arguments", async () => {
   native.command[1] = "dist\\index.js";
-  native.workingDirectory = "C:\\aurotrone";
+  native.workingDirectory = "C:\\max";
   native.processes = [processEntry()];
   expect(await readRuntime({})).toMatchObject({ status: "running", pid: 42 });
   expect(await controlRuntime()).toMatchObject({ status: "running", pid: 42 });

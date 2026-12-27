@@ -17,7 +17,7 @@ import { rawDataToString } from "../../packages/gateway-client/src/websocket-dat
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import { expandSessionRowFacts } from "../../packages/gateway-protocol/src/session-row-fields.js";
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import { parseAgentSessionKey } from "../../src/routing/session-key.js";
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "../lib/gateway-bench-profile.ts";
@@ -271,7 +271,7 @@ if (sources.size || values["surge-detail"] || values["refresh-counts"]) {
     },
   });
 }
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   plugins: { enabled: false },
   gateway: {
@@ -288,11 +288,11 @@ const cfg: AurotroneConfig = {
     },
   },
 };
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 writeFileSync(configPath, JSON.stringify(cfg));
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: root,
+  MAX_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
 const traced = process.execArgv.includes("--trace-gc-nvp");
@@ -308,8 +308,8 @@ const [
   { setRuntimeConfigSnapshot },
   { writeSessionEntry },
   { replaceSessionEntrySync },
-  { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
-  { closeAurotroneStateDatabaseAsync },
+  { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync },
+  { closeMaxStateDatabaseAsync },
   { ensureProfileForEmail },
   { prepareUserProfileCatalog },
   { prepareGatewayRecipientProfile },
@@ -328,8 +328,8 @@ const [
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/config/sessions/session-accessor.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/state/user-profiles.js"),
   import("../../src/state/user-profile-list.js"),
   import("../../src/gateway/expected-profile.js"),
@@ -360,7 +360,7 @@ const recipients: GatewayClient[] = Array.from({ length: clients }, (_, index) =
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "aurotrone-control-ui",
+        id: "max-control-ui",
         version: "synthetic",
         platform: "node",
         mode: "webchat",
@@ -524,7 +524,7 @@ try {
     },
   });
   for (const agentId of agentIds) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < sessions; index++) {
           if (agentFor(index) === agentId) {
@@ -1249,6 +1249,6 @@ try {
     deleteSession(`sidebar-process-${index}`);
   }
   catalog.release();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

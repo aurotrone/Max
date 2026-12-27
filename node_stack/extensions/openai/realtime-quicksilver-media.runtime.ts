@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
-import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
-import { createStreamingPcmResampler } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { toErrorObject } from "max/plugin-sdk/error-runtime";
+import { createStreamingPcmResampler } from "max/plugin-sdk/realtime-voice-provider";
 import {
   OpenAIQuicksilverAudioClock,
   OpenAIQuicksilverPendingAudio,

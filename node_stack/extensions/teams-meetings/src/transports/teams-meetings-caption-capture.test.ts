@@ -26,9 +26,9 @@ function transcriptReader(
   }) as () => string;
 }
 
-const captionRow = (text: string, id?: string, speaker = "Aurotrone QA") =>
+const captionRow = (text: string, id?: string, speaker = "Max QA") =>
   makeRow(speaker, text, id);
-const CAPTIONS = "__aurotroneTeamsCaptions";
+const CAPTIONS = "__maxTeamsCaptions";
 const disconnect = vi.fn();
 beforeEach(() => disconnect.mockClear());
 const rerenderOwner = (
@@ -103,7 +103,7 @@ it("retries an unverified live-caption activation", async () => {
   expect(JSON.parse(transcriptReader(second.window)())).toMatchObject({
     droppedLines: 0,
     epoch: "teams-caption-epoch",
-    lines: [{ speaker: "Aurotrone QA", text: "Retry captions" }],
+    lines: [{ speaker: "Max QA", text: "Retry captions" }],
     sessionMatched: true,
     urlMatched: true,
   });
@@ -127,7 +127,7 @@ it.each(["shortened text", "logical row", "settled logical row", "late speaker"]
     const logical = kind.includes("logical");
     const lateSpeaker = kind === "late speaker";
     const id = logical ? "8" : undefined;
-    const row = captionRow("Original text", id, lateSpeaker ? "" : "Aurotrone Q");
+    const row = captionRow("Original text", id, lateSpeaker ? "" : "Max Q");
     const first =
       kind === "logical row" || lateSpeaker
         ? await runCaptionRows([row])
@@ -136,12 +136,12 @@ it.each(["shortened text", "logical row", "settled logical row", "late speaker"]
     if (!logical) {
       changeCaption(
         row,
-        lateSpeaker ? "Aurotrone QA" : text,
+        lateSpeaker ? "Max QA" : text,
         lateSpeaker ? "author" : "closed-caption-text",
       );
     }
     const second = await runCaptionRows(logical ? [captionRow(text, id)] : [row], first);
-    const speaker = logical || lateSpeaker ? "Aurotrone QA" : "Aurotrone Q";
+    const speaker = logical || lateSpeaker ? "Max QA" : "Max Q";
     expectRecent(second, [text], { recentTranscript: [{ text, speaker }] });
   },
 );

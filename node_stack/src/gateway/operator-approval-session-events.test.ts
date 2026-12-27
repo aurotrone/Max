@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { MessagePort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -11,15 +11,15 @@ import { onAgentEvent, type AgentEventPayload } from "../infra/agent-events.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { DB } from "../state/max-state-db.generated.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import * as stateWorkerStore from "../state/max-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager, type ExecApprovalRecord } from "./exec-approval-manager.js";
 import { installTestApprovalClock } from "./exec-approval-manager.test-support.js";
@@ -46,11 +46,11 @@ const tempDirs: string[] = [];
 const subscriptions: Array<() => void> = [];
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
 
-function createDatabaseOptions(): AurotroneStateDatabaseOptions {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-events-"));
+function createDatabaseOptions(): MaxStateDatabaseOptions {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-approval-events-"));
   tempDirs.push(stateDir);
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-  return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
+  return { env: { ...process.env, MAX_STATE_DIR: stateDir } };
 }
 
 function createRuntime(
@@ -83,7 +83,7 @@ function createRuntime(
 }
 
 async function insertPendingApproval(params: {
-  databaseOptions: AurotroneStateDatabaseOptions;
+  databaseOptions: MaxStateDatabaseOptions;
   id: string;
   audienceSessionKeys?: string[];
   createdAtMs?: number;
@@ -145,8 +145,8 @@ describe("operator approval session events", () => {
     }
     vi.useRealTimers();
     vi.restoreAllMocks();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     vi.unstubAllEnvs();
     for (const dir of tempDirs.splice(0)) {
       fs.rmSync(dir, { force: true, recursive: true });
@@ -279,7 +279,7 @@ describe("operator approval session events", () => {
         });
       }
       if (padded) {
-        const { db } = openAurotroneStateDatabase(databaseOptions);
+        const { db } = openMaxStateDatabase(databaseOptions);
         executeSqliteQuerySync(
           db,
           getNodeSqliteKysely<Pick<DB, "operator_approvals">>(db)
@@ -382,8 +382,8 @@ describe("operator approval session events", () => {
         }
       });
     });
-    const writerContext = captureAurotroneStateWorkerContext(databaseOptions);
-    const writing = stateWorkerStore.runAurotroneStateWorkerOperation(
+    const writerContext = captureMaxStateWorkerContext(databaseOptions);
+    const writing = stateWorkerStore.runMaxStateWorkerOperation(
       writerContext,
       (scope) =>
         scope.execute({ type: "operatorApprovals.prepareReplay", input: { nowMs: 5_000 } }),

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { GatewayClientRequestError } from "../../../../packages/gateway-client/src/request-error.js";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -40,9 +40,9 @@ import { errorShapeFromError } from "../../error-shape.js";
 import { createExpectedProfileBinding } from "../../expected-profile.js";
 import { hasCurrentRemoteControlUiIngress } from "../../ingress-attribution.js";
 import {
-  isAurotroneIdTunnelPrincipalCurrent,
-  recordAurotroneIdTunnelActivity,
-} from "../../aurotrone-id/tunnel-principal.js";
+  isMaxIdTunnelPrincipalCurrent,
+  recordMaxIdTunnelActivity,
+} from "../../max-id/tunnel-principal.js";
 import { hasCurrentGatewayOperatorAccess } from "../../operator-access-policy.js";
 import { onOperatorRolePolicyChanged } from "../../operator-role-policy.js";
 import { isPublicationTransportCurrent } from "../../publication-reader.js";
@@ -165,8 +165,8 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
     if (closeInvalidatedClient(client, req.method, isCommittedGrantCurrent)) {
       return;
     }
-    if (sendResponse === send && client.internal?.aurotroneIdPrincipal) {
-      recordAurotroneIdTunnelActivity(client.internal.aurotroneIdPrincipal);
+    if (sendResponse === send && client.internal?.maxIdPrincipal) {
+      recordMaxIdTunnelActivity(client.internal.maxIdPrincipal);
     }
     const upstreamTrace = parseDiagnosticTraceparent(req.traceparent);
     const requestTrace = upstreamTrace
@@ -187,13 +187,13 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
     );
     const remoteIngress = client.remoteControlUiIngress;
     const hasCurrentIngress = () => {
-      const principal = client.internal?.aurotroneIdPrincipal;
-      if (principal && !isAurotroneIdTunnelPrincipalCurrent(principal)) {
+      const principal = client.internal?.maxIdPrincipal;
+      if (principal && !isMaxIdTunnelPrincipalCurrent(principal)) {
         invalidateGatewayPolicyClient(client, {
-          reason: "aurotrone-id-authority-changed",
+          reason: "max-id-authority-changed",
           code: 4001,
-          message: "Aurotrone ID membership changed",
-          close: () => close(4001, "Aurotrone ID membership changed"),
+          message: "Max ID membership changed",
+          close: () => close(4001, "Max ID membership changed"),
         });
         return false;
       }

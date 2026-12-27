@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assertSessionEntryCurrentAdmission } from "../../../config/sessions/session-entry-current-admission.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import {
@@ -17,11 +17,11 @@ import type { SessionStateNotice } from "../../../sessions/session-state-events.
 import { enqueueSessionStateNotice } from "../../../sessions/session-state-notices.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import {
-  captureAurotroneStateReadContext,
-  captureAurotroneStateWorkerContext,
-} from "../../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../../state/aurotrone-state-worker-store.js";
+  captureMaxStateReadContext,
+  captureMaxStateWorkerContext,
+} from "../../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../../state/max-state-worker-store.js";
 import {
   bindImmutableSubagentRun,
   compactSubagentRunForMemory,
@@ -59,7 +59,7 @@ import {
 } from "./subagent-run-generation.js";
 import { isSubagentRunPayloadEvicted } from "./subagent-run-payload-facts.js";
 
-type Admission = AurotroneStateWorkerContext["admission"];
+type Admission = MaxStateWorkerContext["admission"];
 const pendingWrites = new Set<PendingRegistryWrite>();
 const sourceQueues = new Set<RegistrySourceQueue>();
 
@@ -89,11 +89,11 @@ function releaseSourceQueue(queue: RegistrySourceQueue): void {
 }
 
 export function assertSubagentRegistryWriteSourceCurrent(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
 ): void {
   context.maintenanceScope?.assertAdmission();
   context.admission.assertCurrent();
-  if (captureAurotroneStateReadContext().admission.identity.key !== context.admission.identity.key) {
+  if (captureMaxStateReadContext().admission.identity.key !== context.admission.identity.key) {
     throw new Error("Queued registry write lost its original database");
   }
 }
@@ -170,7 +170,7 @@ export class SubagentRegistryCommitReceiptError extends SubagentRegistryWriteErr
 function publishRows(
   runs: Map<string, SubagentRunRecord>,
   postimages: ReadonlyMap<string, SubagentRunRecord | null>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   afterInstall?: () => void,
 ): void {
   for (const [runId, next] of postimages) {
@@ -214,7 +214,7 @@ type SubagentRunMutationReceipt<T> = SubagentRunMutation<T> & {
 };
 
 export async function runSubagentRegistryWorkerWrite<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   prepare: () => SubagentRegistryWorkerWrite<T>,
 ): Promise<T> {
   const write = prepare();
@@ -222,7 +222,7 @@ export async function runSubagentRegistryWorkerWrite<T>(
   let commitGranted = false;
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    return await runAurotroneStateWorkerOperation(
+    return await runMaxStateWorkerOperation(
       context,
       async (scope) => {
         if (write.kind !== "registry") {
@@ -322,7 +322,7 @@ export async function runSubagentRegistryWorkerWrite<T>(
 
 async function commitRows<T>(
   planned: SubagentRunMutation<T>,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   authority: SubagentRegistryWriteAuthority,
   runs: ReadonlyMap<string, SubagentRunRecord>,
 ): Promise<SubagentRunMutationReceipt<T>> {
@@ -393,7 +393,7 @@ export async function mutateSubagentRuns<P extends SubagentRunMutation<unknown>>
   plan: (rows: ReadonlyMap<string, SubagentRunRecord>) => P,
   options: SubagentRunMutationOptions<P> = {},
 ): Promise<P["value"]> {
-  const context = options.context ?? captureAurotroneStateWorkerContext();
+  const context = options.context ?? captureMaxStateWorkerContext();
   const runs = options.runs ?? subagentRuns;
   const runtimeKeyFor = (current: SubagentRunRecord | undefined, row: SubagentRunRecord) =>
     current && isSameSubagentRun(current, row)
@@ -571,7 +571,7 @@ export async function mutateSubagentRuns<P extends SubagentRunMutation<unknown>>
 export function restoreUncertainWatchdogWrites(runs: Map<string, SubagentRunRecord>) {
   for (const pending of pendingWrites) {
     if (pending.uncertain && [...pending.runIds].some((id) => runs.get(id)?.watchdogStopped)) {
-      const context = captureAurotroneStateWorkerContext();
+      const context = captureMaxStateWorkerContext();
       if (matchesSource(pending, context.admission)) {
         return restoreSubagentRunsFromDisk({ runs, context });
       }
@@ -583,10 +583,10 @@ export function restoreUncertainWatchdogWrites(runs: Map<string, SubagentRunReco
 export async function restoreSubagentRunsFromDisk(params: {
   runs: Map<string, SubagentRunRecord>;
   mergeOnly?: boolean;
-  context?: AurotroneStateWorkerContext;
+  context?: MaxStateWorkerContext;
   assertCurrent?: () => void;
 }) {
-  const context = params.context ?? captureAurotroneStateWorkerContext();
+  const context = params.context ?? captureMaxStateWorkerContext();
   const mode = params.mergeOnly ? "resident" : "full";
   return withSubagentRegistryRestore(context, () =>
     consumeFreshSubagentRegistryRows(context, mode, (restored) => {
@@ -620,7 +620,7 @@ export async function restoreSubagentRunsFromDisk(params: {
 }
 
 async function withSubagentRegistryRestore<T>(
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   restore: () => Promise<T>,
 ): Promise<T> {
   const queue = sourceQueue(context.admission);
@@ -644,7 +644,7 @@ function reconcileRetiredSubagentRegistryWrites(
   runs: Map<string, SubagentRunRecord>,
   restored: ReadonlyMap<string, SubagentRunRecord>,
 ): void {
-  const { admission } = captureAurotroneStateWorkerContext();
+  const { admission } = captureMaxStateWorkerContext();
   for (const pending of pendingWrites) {
     if (!pending.uncertain || !matchesSource(pending, admission)) {
       continue;

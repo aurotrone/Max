@@ -1,14 +1,14 @@
-import { detectAndLoadAgentHarnessPromptImages } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { detectAndLoadAgentHarnessPromptImages } from "max/plugin-sdk/agent-harness-runtime";
 import {
   streamSimple,
   type AssistantMessage,
   type Context,
   type Model,
-} from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
-import { createSolidPngBuffer, createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import type { ModelDefinitionConfig } from "max/plugin-sdk/provider-model-shared";
+import { createSolidPngBuffer, createZeroUsageFixture } from "max/plugin-sdk/test-fixtures";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import {
   createLiveValueTool,
@@ -137,7 +137,7 @@ describeLive("Baseten plugin live", () => {
     20 * 60_000,
   );
 
-  it("runs the default model's tool call through Aurotrone's completions transport", async () => {
+  it("runs the default model's tool call through Max's completions transport", async () => {
     const provider = await registerSingleProviderPlugin(basetenPlugin);
     const catalog = await runLiveBasetenCatalog(provider);
     const defaultModel = catalog.models.find((model) => model.id === BASETEN_DEFAULT_MODEL_ID);

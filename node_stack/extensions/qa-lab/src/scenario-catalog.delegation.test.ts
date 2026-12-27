@@ -1,18 +1,18 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { buildQaTarget, qaChannelPlugin } from "@aurotrone/qa-channel/api.js";
-import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
-import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { buildQaTarget, qaChannelPlugin } from "@max/qa-channel/api.js";
+import { createMaxCodingTools } from "max/plugin-sdk/agent-harness";
+import { resolveCommandAuthorization } from "max/plugin-sdk/command-auth-native";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
   waitForPluginCacheRetirement,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { buildAgentSessionKey } from "max/plugin-sdk/routing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { createQaChannelTransport } from "./qa-channel-transport.js";
@@ -22,12 +22,12 @@ import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
 import { applyQaMergePatch } from "./suite-merge-patch.js";
 
 const scenario = readQaScenarioById("system-agent-delegation-generation");
-const denyDelegation = { conversationToolPolicy: { deny: ["aurotrone"] } };
+const denyDelegation = { conversationToolPolicy: { deny: ["max"] } };
 
 describe("system-agent delegation scenario tool policy", () => {
   let workspaceDir: string;
-  let baseline: AurotroneConfig;
-  let config: AurotroneConfig;
+  let baseline: MaxConfig;
+  let config: MaxConfig;
 
   beforeEach(async () => {
     setActivePluginRegistry(
@@ -47,7 +47,7 @@ describe("system-agent delegation scenario tool policy", () => {
       slots: { memory: "none" },
       entries: { "qa-channel": { enabled: true } },
     };
-    config = applyQaMergePatch(baseline, scenario.gatewayConfigPatch ?? {}) as AurotroneConfig;
+    config = applyQaMergePatch(baseline, scenario.gatewayConfigPatch ?? {}) as MaxConfig;
   });
 
   afterEach(async () => {
@@ -58,7 +58,7 @@ describe("system-agent delegation scenario tool policy", () => {
   });
 
   function policyFor(
-    toolConfig: AurotroneConfig,
+    toolConfig: MaxConfig,
     options: {
       senderId?: string;
       provider?: string;
@@ -77,7 +77,7 @@ describe("system-agent delegation scenario tool policy", () => {
       },
       commandAuthorized: true,
     });
-    const tools = createAurotroneCodingTools({
+    const tools = createMaxCodingTools({
       config: toolConfig,
       agentId: "qa",
       sessionKey: "agent:qa:qa-channel:group:qa-system-agent-delegation",
@@ -91,7 +91,7 @@ describe("system-agent delegation scenario tool policy", () => {
     });
     return {
       senderIsOwner,
-      delegate: tools.find((tool) => tool.name === "aurotrone"),
+      delegate: tools.find((tool) => tool.name === "max"),
     };
   }
 
@@ -99,20 +99,20 @@ describe("system-agent delegation scenario tool policy", () => {
     ["baseline", () => baseline, {}, false, "absent"],
     ["owner only", () => ({ ...baseline, commands: config.commands }), {}, true, "absent"],
     ["authorized and granted", () => config, {}, true, "granted"],
-    ["other sender", () => config, { senderId: "bob" }, false, "Aurotrone did not run aurotrone."],
+    ["other sender", () => config, { senderId: "bob" }, false, "Max did not run max."],
     [
       "other provider",
       () => config,
       { provider: "webchat" },
       false,
-      "Aurotrone did not run aurotrone.",
+      "Max did not run max.",
     ],
     [
       "conversation deny",
       () => config,
       denyDelegation,
       true,
-      "aurotrone is outside the tools this run allows.",
+      "max is outside the tools this run allows.",
     ],
   ] as const)(
     "enforces delegation policy: %s",
@@ -124,7 +124,7 @@ describe("system-agent delegation scenario tool policy", () => {
       } else if (outcome === "granted") {
         expect(policy.delegate).toBeDefined();
       } else {
-        const result = await expectDefined(policy.delegate, "offered aurotrone tool").execute(
+        const result = await expectDefined(policy.delegate, "offered max tool").execute(
           "denied-delegation",
           { message: "Reply with the delegation marker." },
         );
@@ -187,7 +187,7 @@ describe("system-agent delegation scenario tool policy", () => {
             : [
                 {
                   allInputText: scenarioConfig.promptSnippet,
-                  plannedToolName: "aurotrone",
+                  plannedToolName: "max",
                   plannedToolCallId: "delegate-call",
                   plannedToolArgs: {
                     message: `Reply exactly ${delegateMarker}. Do not call tools.`,
@@ -202,7 +202,7 @@ describe("system-agent delegation scenario tool policy", () => {
         readSessionTranscriptSummary: async (_env: unknown, key: string) => {
           expect(key).toBe(await routedSessionKey());
           transcriptKeys.push(key);
-          return { successfulToolCallCounts: { aurotrone: 1 }, finalText: marker };
+          return { successfulToolCallCounts: { max: 1 }, finalText: marker };
         },
       },
       onWaitForOutboundMessage: () => {

@@ -1,5 +1,5 @@
-import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { PlatformMessageNotDispatchedError } from "max/plugin-sdk/error-runtime";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   controllerContexts,

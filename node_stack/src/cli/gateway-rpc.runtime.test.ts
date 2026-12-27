@@ -20,8 +20,8 @@ const expectCall = (fields: Record<string, unknown>) =>
 
 beforeEach(() => {
   callGatewayMock.mockClear().mockResolvedValue({ ok: true });
-  vi.stubEnv("AUROTRONE_SHELL", undefined);
-  vi.stubEnv("AUROTRONE_SUBAGENT_EXEC", undefined);
+  vi.stubEnv("MAX_SHELL", undefined);
+  vi.stubEnv("MAX_SUBAGENT_EXEC", undefined);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -82,8 +82,8 @@ const forwardingCases: Forwarding[] = [
   [["sessions.create", {}, { key: "agent:main:empty", message: " ", attachments: [] }], {}, "exec"],
 ];
 it.for(forwardingCases)("forwards %j", async ([args, expected, source]) => {
-  vi.stubEnv("AUROTRONE_SHELL", source === "exec" ? "exec" : undefined);
-  vi.stubEnv("AUROTRONE_SUBAGENT_EXEC", source === "subagent" ? "1" : undefined);
+  vi.stubEnv("MAX_SHELL", source === "exec" ? "exec" : undefined);
+  vi.stubEnv("MAX_SUBAGENT_EXEC", source === "subagent" ? "1" : undefined);
   await call(...args);
   expectCall(expected);
 });
@@ -111,8 +111,8 @@ it.each([
 ] satisfies Refusal[])(
   "refuses %j before connecting (%s, source=%s)",
   async (args, error, source) => {
-    vi.stubEnv("AUROTRONE_SHELL", source === "exec" ? "exec" : undefined);
-    vi.stubEnv("AUROTRONE_SUBAGENT_EXEC", source === "subagent" ? "1" : undefined);
+    vi.stubEnv("MAX_SHELL", source === "exec" ? "exec" : undefined);
+    vi.stubEnv("MAX_SUBAGENT_EXEC", source === "subagent" ? "1" : undefined);
     await expect(call(...args)).rejects.toThrow(error);
     expect(callGatewayMock).not.toHaveBeenCalled();
   },

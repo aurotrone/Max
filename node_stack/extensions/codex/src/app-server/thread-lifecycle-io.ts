@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import { codexCatalogHomeId } from "../session-catalog-home-id.js";
 import {
   CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
@@ -396,7 +396,7 @@ export async function resumeExistingCodexThread(
         params,
       ),
       liveThreadEphemeralPolicy: createCodexPersistentThreadPolicy(params.refreshableInstructions),
-      preparedAurotroneBaseInstructions: context.resolveAurotroneBaseInstructions(promptBinding),
+      preparedMaxBaseInstructions: context.resolveMaxBaseInstructions(promptBinding),
       preparedInstructionSources:
         params.environmentSelection ||
         resumeBinding.environmentSelectionFingerprint !== undefined ||
@@ -629,7 +629,7 @@ export async function startFreshCodexThread(
     startParams,
     { model: response.model, modelProvider: bindingModelProvider ?? null },
   );
-  const baseInstructions = context.resolveAurotroneBaseInstructions();
+  const baseInstructions = context.resolveMaxBaseInstructions();
   const startedBinding: CodexAppServerThreadBinding = {
     threadId: response.thread.id,
     ...(clientId ? { clientId } : {}),
@@ -724,7 +724,7 @@ export async function startFreshCodexThread(
     },
     modelProvider:
       response.modelProvider ?? requestModelProvider ?? startModelProvider ?? modelProvider,
-    preparedAurotroneBaseInstructions: baseInstructions,
+    preparedMaxBaseInstructions: baseInstructions,
     liveThreadEphemeralPolicy: startParams.ephemeral
       ? createCodexEphemeralThreadPolicy(
           {

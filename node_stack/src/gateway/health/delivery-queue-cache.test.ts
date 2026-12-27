@@ -12,13 +12,13 @@ import { pruneOrphanedDeliveryQueueMedia } from "../../infra/outbound/delivery-q
 import { hasBoundWebPushSubscriptions } from "../../infra/push-web-store.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
-import * as stateRead from "../../state/aurotrone-state-db-readonly.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
+import * as stateRead from "../../state/max-state-db-readonly.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildDeliveryQueueHealthSummary as readHealth } from "./delivery-queue.js";
 
 const account = { channelId: "telegram", accountId: "ops" };
@@ -26,17 +26,17 @@ const claimedLane = { ...account, laneCount: 1, claimedCount: 1 };
 const failedIngress = (oldestFailedAt: number) => [{ ...account, count: 1, oldestFailedAt }];
 const createIngress = (stateDir: string, now?: () => number) =>
   createChannelIngressQueue<{ text: string }>({ ...account, stateDir, now });
-const spyOnIngress = () => vi.spyOn(stateRead, "executeExistingAurotroneStateRead");
+const spyOnIngress = () => vi.spyOn(stateRead, "executeExistingMaxStateRead");
 
 const it = baseIt.extend<{ stateDir: string }>({
   stateDir: async ({ task: _task }, use) =>
-    withAurotroneTestState({ layout: "state-only" }, ({ stateDir }) => use(stateDir)),
+    withMaxTestState({ layout: "state-only" }, ({ stateDir }) => use(stateDir)),
 });
 
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps ingress health cached across outbound changes", async ({ stateDir }) => {
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   const reads = spyOnIngress();
   expect(await readHealth()).toBeUndefined();
   seedDeliveryQueueEntry({
@@ -74,7 +74,7 @@ it("refreshes expired claims after sleep and restart", async ({ stateDir }) => {
     { ...claimedLane, pendingCount: 0, blockedCount: 0, oldestReceivedAt: 100_000 },
   ]);
 
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   expect(await readHealth()).toEqual(expired);
   expect(reads).toHaveBeenCalledTimes(4);
   await ingress.release(claim!);
@@ -84,7 +84,7 @@ it("refreshes expired claims after sleep and restart", async ({ stateDir }) => {
 it.for(["failed", "pressure"])("retains %s invalidations", async (kind, { stateDir }) => {
   const ingress = createIngress(stateDir, () => 1_000);
   await ingress.enqueue("late", { text: "synthetic" }, { laneKey: "lane" });
-  const original = stateRead.executeExistingAurotroneStateRead;
+  const original = stateRead.executeExistingMaxStateRead;
   const readFinished = createDeferredCore();
   const releaseRead = createDeferredCore();
   spyOnIngress().mockImplementationOnce(async (...args) => {
@@ -137,9 +137,9 @@ it.for(receiptCases)(
   "keeps optional $fact lookup off the filesystem",
   async ({ fact, run, expected }, { stateDir }) => {
     expect(isMainThread).toBe(true);
-    const databasePath = resolveAurotroneStateSqlitePath({
+    const databasePath = resolveMaxStateSqlitePath({
       ...process.env,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_STATE_DIR: stateDir,
     });
     expect(admission.getSqliteDatabaseAdmissionIdentityForPath(databasePath)).toBeUndefined();
     const getOrLoad = admission.getOrLoadSqliteDatabaseAdmissionForPath;
@@ -164,7 +164,7 @@ it.for(receiptCases)(
       observe(args[1].name, () => peek(...args)),
     );
     const delivery = vi.spyOn(deliveryWorker, "executeDeliveryQueueOperation");
-    const push = vi.spyOn(stateWorker, "executeAurotroneStateWorker");
+    const push = vi.spyOn(stateWorker, "executeMaxStateWorker");
     expect(await run(stateDir)).toEqual(expected);
     expect(delivery.mock.calls.length + push.mock.calls.length).toBe(1);
     delivery.mockClear();

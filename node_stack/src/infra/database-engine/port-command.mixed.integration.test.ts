@@ -7,17 +7,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { readConfigSnapshotForEngineSelection } from "../../commands/config-preflight-snapshot.js";
 import { doctorDatabasePort as port } from "../../commands/doctor-database-port.js";
 import * as configIo from "../../config/io.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { capturePostgresBackup, readBackupEngine } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import {
   assertDatabasePortStartupAllowed,
   databasePortManifestPath,
@@ -31,13 +31,13 @@ import reports from "./team-reports-port.generated.json" with { type: "json" };
 import metadata from "./workboard-port.generated.json" with { type: "json" };
 
 describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let client: Client;
   let workboard: string;
   let shared: string;
   let agent: string;
   const hash = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-  const config = () => JSON.parse(fs.readFileSync(state.configPath, "utf8")) as AurotroneConfig;
+  const config = () => JSON.parse(fs.readFileSync(state.configPath, "utf8")) as MaxConfig;
   const interruptPublication = () => {
     const write = configIo.writeConfigFile;
     vi.spyOn(configIo, "writeConfigFile").mockImplementationOnce(async (...args) => {
@@ -47,22 +47,22 @@ describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
   };
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({ scenario: "minimal", prefix: "mixed-port-" });
+    state = await createMaxTestState({ scenario: "minimal", prefix: "mixed-port-" });
     await state.writeConfig({
       database: { engine: "sqlite", postgres: { connection: fixtures.connection! } },
       memory: { search: { enabled: false } },
       plugins: { entries: { workboard: { enabled: false } }, slots: { memory: "memory-core" } },
     });
     workboard = state.statePath("plugins", "workboard", "workboard.sqlite");
-    shared = state.statePath("state", "aurotrone.sqlite");
-    agent = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+    shared = state.statePath("state", "max.sqlite");
+    agent = path.join(state.agentDir("main"), "max-agent.sqlite");
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     const descriptor = await agentPortProvider.loadDescriptor();
     fixtures.seedPortSqlite(
       agent,
       `${descriptor.sqlite};
-      PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION};
-      INSERT INTO schema_meta VALUES ('primary', 'agent', ${AUROTRONE_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
+      PRAGMA user_version = ${MAX_AGENT_SCHEMA_VERSION};
+      INSERT INTO schema_meta VALUES ('primary', 'agent', ${MAX_AGENT_SCHEMA_VERSION}, 'main', NULL, 1, 1);
       INSERT INTO session_key_contract (id, main_key, updated_at) VALUES (1, 'main', 0);
       INSERT INTO cache_entries VALUES ('retained', 'sentinel', '"agent-data"', NULL, NULL, 1);`,
     );
@@ -75,8 +75,8 @@ describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
     );
     client = new Client({ connectionString: fixtures.connection });
     await client.connect();
-    openAurotroneStateDatabase({ env: state.env });
-    await closeAurotroneStateDatabaseAsync();
+    openMaxStateDatabase({ env: state.env });
+    await closeMaxStateDatabaseAsync();
   }, 120_000);
 
   afterEach(() => vi.restoreAllMocks());

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { buzzDirectoryContractPlugin } from "../directory-contract-api.js";
 
@@ -20,7 +20,7 @@ describe("Buzz directory contract", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig;
+    } as unknown as MaxConfig;
 
     const all = [ROOM_A, ROOM_C, ROOM_D];
     for (const [query, limit, rooms] of [

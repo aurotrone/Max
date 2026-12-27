@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   type DatabaseEngineSelection,
   getDatabaseEngineSelection,
@@ -52,7 +52,7 @@ const postgresSelection: DatabaseEngineSelection = Object.freeze({
   effectiveEngines: Object.freeze(
     resolveDatabaseFamilyEngines({ database: { families: { state: { engine: "postgres" } } } }),
   ),
-  postgres: { connection: "postgresql://127.0.0.1/aurotrone", schemaPrefix: "aurotrone" },
+  postgres: { connection: "postgresql://127.0.0.1/max", schemaPrefix: "max" },
 });
 
 const config = {
@@ -64,16 +64,16 @@ const config = {
     },
   },
   database: { families: { state: { engine: "postgres" } } },
-} as AurotroneConfig;
+} as MaxConfig;
 
-const sqliteConfig = { gateway: config.gateway } as AurotroneConfig;
+const sqliteConfig = { gateway: config.gateway } as MaxConfig;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function expectProviderUnavailableMessage(error: unknown, canary: string) {
   const message = formatErrorMessage(error);
   expect(message).toContain("gateway.auth.token");
   expect(message).toMatch(/secret provider/i);
-  expect(message).not.toMatch(/--(?:token|password)|AUROTRONE_GATEWAY_/);
+  expect(message).not.toMatch(/--(?:token|password)|MAX_GATEWAY_/);
   expect(message).not.toContain(canary);
 }
 
@@ -86,7 +86,7 @@ afterEach(() => {
 describe("resolveGatewayCredentialsWithSecretInputs store refs", () => {
   it("reads store refs from the configured engine when the process has none selected", async () => {
     mocks.resolveDatabaseEngineSelection.mockResolvedValue(postgresSelection);
-    const env = { AUROTRONE_GATEWAY_TOKEN: "env-token" };
+    const env = { MAX_GATEWAY_TOKEN: "env-token" };
 
     await expect(resolveGatewayCredentialsWithSecretInputs({ config, env })).resolves.toEqual({
       token: "store-token",
@@ -108,7 +108,7 @@ describe("resolveGatewayCredentialsWithSecretInputs store refs", () => {
         postgres: { connection: { source: "env", provider: "default", id: "SERVICE_ONLY_DSN" } },
         families: { state: { engine: "sqlite" }, workboard: { engine: "postgres" } },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await expect(
       resolveGatewayCredentialsWithSecretInputs({ config: mixed, env: {} }),
@@ -158,7 +158,7 @@ describe("resolveGatewayCredentialsWithSecretInputs store refs", () => {
           password: { source: "env", provider: "default", id: "GATEWAY_REMOTE_PASSWORD" },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     await expect(
       resolveGatewayCredentialsWithSecretInputs({
@@ -210,7 +210,7 @@ describe("resolveGatewayCredentialsWithSecretInputs provider errors", () => {
           MISSING_KEY: { code: "NOT_FOUND" },
         },
       });
-      const command = path.join(tempDirs.make("aurotrone-gateway-credentials-"), "provider.sh");
+      const command = path.join(tempDirs.make("max-gateway-credentials-"), "provider.sh");
       await writeFile(command, `#!/bin/sh\nprintf '%s' '${response}'\n`, { mode: 0o700 });
 
       const resolveToken = (id: string) =>

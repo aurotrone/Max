@@ -10,7 +10,7 @@ import type { BrowserServerState } from "./server-context.types.js";
 export const originalFetch = globalThis.fetch;
 
 export function makeState(
-  profile: "remote" | "aurotrone",
+  profile: "remote" | "max",
 ): BrowserServerState & { profiles: Map<string, { lastTargetId?: string | null }> } {
   return {
     server: null as unknown as BrowserServerState["server"],
@@ -53,7 +53,7 @@ export function makeState(
           cdpPort: 9222,
           color: "#00AA00",
         },
-        aurotrone: { cdpPort: 18800, color: "#FF4500" },
+        max: { cdpPort: 18800, color: "#FF4500" },
       },
     },
     profiles: new Map(),
@@ -94,7 +94,7 @@ function resolveProfileForTest(
     driver:
       rawProfile?.driver === "existing-session" || rawProfile?.driver === "extension"
         ? rawProfile.driver
-        : "aurotrone",
+        : "max",
     headless: rawProfile?.headless ?? state.resolved.headless,
     headlessSource:
       typeof rawProfile?.headless === "boolean" ? "profile" : state.resolved.headlessSource,

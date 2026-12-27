@@ -145,7 +145,7 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
   const { withDoctorSqliteMaintenanceLock } = await importSource(
     "src/commands/doctor-sqlite-maintenance-lock.ts",
   );
-  const cfg = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8"));
+  const cfg = JSON.parse(readFileSync(process.env.MAX_CONFIG_PATH, "utf8"));
   const report = await withDoctorSqliteMaintenanceLock({
     env: process.env,
     operation: "isolated scale fixture import",
@@ -155,13 +155,13 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
   console.log("SCALE_DOCTOR", JSON.stringify(report));
   assert.equal(report.totals.importedEntries, Number(process.env.COMPACTION_SCALE_TURNS ?? 1));
   assert.equal(report.totals.issues, 0);
-  await (await importSource("src/state/aurotrone-agent-db.ts")).closeAurotroneAgentDatabasesAsync();
+  await (await importSource("src/state/max-agent-db.ts")).closeMaxAgentDatabasesAsync();
   await (
-    await importSource("src/state/aurotrone-state-db-cache.ts")
-  ).closeAurotroneStateDatabaseAsync();
+    await importSource("src/state/max-state-db-cache.ts")
+  ).closeMaxStateDatabaseAsync();
 } else {
-  const { createAurotroneTestInstance } = await importSource(
-    "test/helpers/aurotrone-test-instance.ts",
+  const { createMaxTestInstance } = await importSource(
+    "test/helpers/max-test-instance.ts",
   );
   const { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } = await importSource(
     "scripts/lib/gateway-bench-runtime.ts",
@@ -246,10 +246,10 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
             }
           }
           canonical = canonical.replace(
-            /\[(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:PST|PDT)\] Conversation info: ⟦aurotrone:ctx⟧/g,
+            /\[(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:PST|PDT)\] Conversation info: ⟦max:ctx⟧/g,
             (value) => {
               normalization.push({ kind: "received-envelope-clock", value, count: 1 });
-              return "<received-envelope-clock> Conversation info: ⟦aurotrone:ctx⟧";
+              return "<received-envelope-clock> Conversation info: ⟦max:ctx⟧";
             },
           );
         }
@@ -285,7 +285,7 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
       );
     });
     const baseUrl = await listenLoopback(provider);
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: `compaction-throughput-${size}`,
       cwd: root,
       gatewayCommandPrefix: [process.execPath],
@@ -301,7 +301,7 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
         agents: {
           defaults: {
             model: { primary: "scale/fixture" },
-            models: { "scale/fixture": { agentRuntime: { id: "aurotrone" } } },
+            models: { "scale/fixture": { agentRuntime: { id: "max" } } },
             skipBootstrap: true,
             skills: [],
             contextPruning: { mode: "off" },
@@ -338,7 +338,7 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
         },
       },
     });
-    const workspaceDir = path.join(instance.homeDir, ".aurotrone/workspace");
+    const workspaceDir = path.join(instance.homeDir, ".max/workspace");
     const savedEnv = process.env;
     const safeEnv = createGatewayBenchEnv(instance.homeDir, instance.configPath, {
       startupTrace: false,
@@ -347,14 +347,14 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
         ...(values["worker-trace"]
           ? { COMPACTION_SCALE_WORKER_TRACE: prefix + "-worker-trace" }
           : {}),
-        AUROTRONE_STATE_DIR: instance.stateDir,
+        MAX_STATE_DIR: instance.stateDir,
         COMPACTION_SCALE_ROOT: root,
         COMPACTION_SCALE_NATIVE_OWNER: nativeOwner,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
       },
     });
     for (const name of Object.keys(instance.env)) {

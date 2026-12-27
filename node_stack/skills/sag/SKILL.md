@@ -4,7 +4,7 @@ description: "ElevenLabs text-to-speech with mac-style say UX."
 homepage: https://sag.sh
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "🔊",
         "requires": { "bins": ["sag"] },
@@ -14,7 +14,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aurotrone/tap/sag",
+              "formula": "max/tap/sag",
               "bins": ["sag"],
               "label": "Install sag (brew)",
             },

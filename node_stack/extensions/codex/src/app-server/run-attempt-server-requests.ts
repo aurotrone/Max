@@ -1,9 +1,9 @@
 import {
   inferToolMetaFromArgs,
   projectAgentToolActivity,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { onInternalDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { onInternalDiagnosticEvent } from "max/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { handleCodexAppServerApprovalRequest } from "./approval-bridge.js";
 import { terminateCodexBackgroundTerminals } from "./attempt-client-cleanup.js";
 import { isCodexAppServerApprovalRequest } from "./client.js";
@@ -63,7 +63,7 @@ export function createCodexAttemptServerRequestController(
     turnIdRef,
     userInputBridgeRef,
     openAuroDynamicToolExecutions,
-    pendingAurotroneDynamicToolCompletionIds,
+    pendingMaxDynamicToolCompletionIds,
     noteProgress,
   } = turnRuntime;
   const {
@@ -79,7 +79,7 @@ export function createCodexAttemptServerRequestController(
     }
     refreshDrain ??= createDeferred<void>();
     state.pluginRuntimeRefreshStop = refreshDrain.promise;
-    if (!refreshStopping && pendingAurotroneDynamicToolCompletionIds.size === 0) {
+    if (!refreshStopping && pendingMaxDynamicToolCompletionIds.size === 0) {
       refreshStopping = true;
       state.pendingTerminalDynamicToolRelease = undefined;
       turnRuntime.steeringQueueRef.current?.cancel();
@@ -192,7 +192,7 @@ export function createCodexAttemptServerRequestController(
       }
       const toolCallOrdinal = allocateCodexToolOutcomeOrdinal?.(call.callId);
       markCurrentTurnRequestProgress();
-      pendingAurotroneDynamicToolCompletionIds.add(call.callId);
+      pendingMaxDynamicToolCompletionIds.add(call.callId);
       trajectoryRecorder?.recordEvent("tool.call", {
         threadId: call.threadId,
         turnId: call.turnId,
@@ -360,7 +360,7 @@ export function createCodexAttemptServerRequestController(
         if (!terminalDiagnosticObserved && !diagnostics.hasPendingTerminal()) {
           diagnostics.terminal(response, toolDurationMs);
         }
-        pendingAurotroneDynamicToolCompletionIds.delete(call.callId);
+        pendingMaxDynamicToolCompletionIds.delete(call.callId);
         if (params.pluginRuntimeRefreshPending?.()) {
           await settlePluginRuntimeRefresh(turnId);
         } else {
@@ -368,7 +368,7 @@ export function createCodexAttemptServerRequestController(
         }
         return protocolResponse as JsonValue;
       } catch (error) {
-        pendingAurotroneDynamicToolCompletionIds.delete(call.callId);
+        pendingMaxDynamicToolCompletionIds.delete(call.callId);
         recordDynamicToolResult({
           call,
           response: { contentItems: [], success: false },

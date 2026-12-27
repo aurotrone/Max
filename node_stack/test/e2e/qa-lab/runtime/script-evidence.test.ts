@@ -23,7 +23,7 @@ type WriterOptions = Parameters<typeof createQaScriptEvidenceWriter>[0];
 function makeWriter(
   params: Pick<WriterOptions, "maxDetailsBytes" | "maxLogBytes" | "coverageBinding"> = {},
 ) {
-  const repoRoot = tempRoots.make("aurotrone-script-evidence-");
+  const repoRoot = tempRoots.make("max-script-evidence-");
   const artifactBase = path.join(repoRoot, ".artifacts", "qa-e2e", "script");
   const writer = createQaScriptEvidenceWriter({
     ...writerDefaults,
@@ -93,12 +93,12 @@ it("applies built-in and configured redaction before bounding logs and details",
     maxDetailsBytes: 4096,
     maxLogBytes: 4096,
   });
-  const configPath = path.join(repoRoot, "aurotrone.json");
+  const configPath = path.join(repoRoot, "max.json");
   await fs.writeFile(
     configPath,
     JSON.stringify({ logging: { redactPatterns: ["/internal-\\d+/g"] } }),
   );
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   writer.appendLog(`${"x".repeat(16_380)}inter`);
   writer.appendLog("nal-12345 should hide password=s");
   writer.appendLog("k-split-secret-1234567890");

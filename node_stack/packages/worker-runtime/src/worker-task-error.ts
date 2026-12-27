@@ -1,4 +1,4 @@
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import type { Slot } from "./worker-task-pool.types.js";
 
 export class WorkerTaskError extends Error {

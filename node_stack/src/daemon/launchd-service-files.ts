@@ -3,7 +3,7 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { hasErrnoCode, ignoreMissingPath, isMissingPathError } from "../infra/errno.js";
 import { normalizeEnvVarKey } from "../infra/host-env-security.js";
 import { isGatewayServiceEnv, resolveGatewayServiceDescription } from "./constants.js";
@@ -174,7 +174,7 @@ async function warnAboutLaunchAgentWrapperOverwrite(
   if (existingWrapper === null || isGeneratedLaunchAgentEnvironmentWrapper(existingWrapper)) {
     return;
   }
-  const warning = `Existing generated LaunchAgent env wrapper at ${wrapperPath} contains custom behavior and will be overwritten; move custom behavior to aurotrone gateway install --wrapper <path> or AUROTRONE_WRAPPER.`;
+  const warning = `Existing generated LaunchAgent env wrapper at ${wrapperPath} contains custom behavior and will be overwritten; move custom behavior to max gateway install --wrapper <path> or MAX_WRAPPER.`;
   if (warn) {
     warn(warning);
   } else {
@@ -534,8 +534,8 @@ export async function writeLaunchAgentPlist(
   return { plistPath, stdoutPath };
 }
 
-function resolveNvmAurotronePackageRoot(entry: string): string | undefined {
-  return entry.match(/^(\/.*\/versions\/node\/v[^/]+\/lib\/node_modules\/aurotrone)\//u)?.[1];
+function resolveNvmMaxPackageRoot(entry: string): string | undefined {
+  return entry.match(/^(\/.*\/versions\/node\/v[^/]+\/lib\/node_modules\/max)\//u)?.[1];
 }
 
 function isMissing(file: string): Promise<boolean> {
@@ -566,17 +566,17 @@ async function captureManagedGatewayLaunchAgent(env: GatewayServiceEnv, requireS
   const argv = command.programArguments;
   const gateway = argv.indexOf("gateway");
   const oldEntry = argv[gateway - 1] ?? "";
-  const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
+  const { resolveMaxPackageRoot } = await import("../infra/max-root.js");
   const { buildGatewayInstallEntrypointCandidates } = await import("./gateway-entrypoint.js");
-  let oldRoot = oldEntry && (await resolveAurotronePackageRoot({ cwd: path.dirname(oldEntry) }));
-  const nvmRoot = resolveNvmAurotronePackageRoot(oldEntry);
+  let oldRoot = oldEntry && (await resolveMaxPackageRoot({ cwd: path.dirname(oldEntry) }));
+  const nvmRoot = resolveNvmMaxPackageRoot(oldEntry);
   if (!oldRoot && nvmRoot && (await fs.lstat(nvmRoot).then(() => false, isMissingPathError))) {
     oldRoot = nvmRoot;
   }
   const packaged =
     oldRoot &&
     [
-      path.join(oldRoot, "aurotrone.mjs"),
+      path.join(oldRoot, "max.mjs"),
       ...buildGatewayInstallEntrypointCandidates(oldRoot),
     ].includes(oldEntry);
   const { isManagedReleaseLauncher } = await import("../update/launcher.js");
@@ -598,25 +598,25 @@ async function captureManagedGatewayLaunchAgent(env: GatewayServiceEnv, requireS
       !isGeneratedLaunchAgentEnvironmentWrapper(
         publication.originals.get(wrapper)?.snapshot?.contents.toString("utf8") ?? "",
       )) ||
-    command.environment?.AUROTRONE_WRAPPER ||
+    command.environment?.MAX_WRAPPER ||
     !isGatewayServiceEnv(command.environment ?? {})
   ) {
     return false;
   }
   const { absoluteBunSqliteLibraryPath } = await import("../infra/bun-sqlite-library-probe.js");
-  const savedValue = command.environment?.AUROTRONE_SQLITE_LIBRARY?.trim();
+  const savedValue = command.environment?.MAX_SQLITE_LIBRARY?.trim();
   const savedLibrary =
     savedValue && absoluteBunSqliteLibraryPath(savedValue, command.workingDirectory ?? "/");
   const resolveBun = async (runtimePath: string, effectiveEnv: GatewayServiceEnv) => {
     const { resolvePinnedDaemonRuntimePath } = await import("./runtime-paths.js");
-    const requestedLibrary = env.AUROTRONE_SQLITE_LIBRARY?.trim();
+    const requestedLibrary = env.MAX_SQLITE_LIBRARY?.trim();
     const sqliteLibrary =
       requestedLibrary && (!savedLibrary || (await isMissing(savedLibrary)))
         ? absoluteBunSqliteLibraryPath(requestedLibrary)
         : undefined;
     const bun = await resolvePinnedDaemonRuntimePath(runtimePath, "bun", {
       ...effectiveEnv,
-      AUROTRONE_SQLITE_LIBRARY: sqliteLibrary ?? savedLibrary,
+      MAX_SQLITE_LIBRARY: sqliteLibrary ?? savedLibrary,
     });
     if (!bun) {
       throw new Error("A pinned Bun executable is required.");
@@ -627,11 +627,11 @@ async function captureManagedGatewayLaunchAgent(env: GatewayServiceEnv, requireS
     const sources = command.environmentValueSources;
     const updates = await resolveMacosAppServiceEnv(env, { ...command, programArguments }, runtime);
     if (sqliteLibrary) {
-      updates.AUROTRONE_SQLITE_LIBRARY = sqliteLibrary;
+      updates.MAX_SQLITE_LIBRARY = sqliteLibrary;
     }
     const inlineEnvironment: Record<string, string> = {};
     const source = (key: string) =>
-      sources?.[key] ?? (prefix.length && key !== "AUROTRONE_SQLITE_LIBRARY" ? "file" : "inline");
+      sources?.[key] ?? (prefix.length && key !== "MAX_SQLITE_LIBRARY" ? "file" : "inline");
     const inFile = (key: string) => hasEnvironmentFileSource(source(key));
     for (const [key, value] of Object.entries(updates)) {
       if (hasInlineEnvironmentSource(source(key))) {
@@ -709,7 +709,7 @@ async function resolveAppServiceBun(
   }
   if (!isPathInside(realRoot, await fs.realpath(requested))) {
     throw new Error(
-      "The app service runtime belongs to another installation. Check it with aurotrone gateway status --deep.",
+      "The app service runtime belongs to another installation. Check it with max gateway status --deep.",
     );
   }
   await fs.access(requested, fsConstants.X_OK);
@@ -751,13 +751,13 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
   const { isPathInside } = await import("../infra/path-guards.js");
   const serviceEnv: GatewayServiceEnv = {
     ...mergeGatewayServiceEnv(env, agent.command),
-    AUROTRONE_LAUNCHD_LABEL: agent.label,
+    MAX_LAUNCHD_LABEL: agent.label,
   };
   const serviceStateDir = resolveStateDir(serviceEnv);
   if (agent.packagedRoot && (await readInstallOwner(agent.packagedRoot))?.owner !== "macos-app") {
     return undefined;
   }
-  const runtimePackage = path.join(path.dirname(agent.runtime), "../lib/node_modules/aurotrone");
+  const runtimePackage = path.join(path.dirname(agent.runtime), "../lib/node_modules/max");
   const appBun =
     serviceRuntime &&
     (await resolveAppServiceBun(serviceRuntime, agent.runtime, runtimePackage, serviceStateDir));
@@ -772,7 +772,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
   const serviceState = await fs.realpath(serviceStateDir);
   if (serviceState !== state || !isPathInside(state, await fs.realpath(agent.oldEntry))) {
     throw new Error(
-      "The Gateway service belongs to another installation. Run aurotrone gateway status --deep to find its location.",
+      "The Gateway service belongs to another installation. Run max gateway status --deep to find its location.",
     );
   }
   const launcherArgs = agent.argv.with(agent.gateway - 1, launcher);
@@ -807,7 +807,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
     if (appBun) {
       if (pin && (pin.runtime !== "bun" || (pin.path !== agent.runtime && pin.path !== appBun))) {
         throw new Error(
-          "The saved runtime pin names another executable. Run aurotrone gateway status --deep to inspect the service.",
+          "The saved runtime pin names another executable. Run max gateway status --deep to inspect the service.",
         );
       }
       pin = { runtime: "bun", path: appBun };
@@ -850,7 +850,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
         resolveReplacementServiceNode,
         resolvePreferredBunPath,
       } = await import("./runtime-paths.js");
-      serviceEnv.AUROTRONE_SQLITE_LIBRARY = agent.savedLibrary;
+      serviceEnv.MAX_SQLITE_LIBRARY = agent.savedLibrary;
       const recorded = await resolveRecordedDaemonRuntime(programArguments[0], serviceEnv);
       if (recorded && recorded.status !== "supported") {
         let replacement: string | undefined;
@@ -864,7 +864,7 @@ export async function prepareAppLauncherRepair(env: GatewayServiceEnv, serviceRu
           replacement && (await resolveRecordedDaemonRuntime(replacement, serviceEnv));
         if (!selected || selected.status !== "supported" || selected.runtime !== recorded.runtime) {
           throw new Error(
-            `The saved Gateway runtime at ${recorded.path} cannot run Aurotrone. Restore it or rerun aurotrone gateway install --force with an explicit --runtime and --runtime-path.`,
+            `The saved Gateway runtime at ${recorded.path} cannot run Max. Restore it or rerun max gateway install --force with an explicit --runtime and --runtime-path.`,
           );
         }
         programArguments[0] = selected.path;
@@ -900,20 +900,20 @@ export async function stageLaunchAgentBunRuntime({
     resolveStateDir(effectiveEnv) !== resolveStateDir(env)
   ) {
     throw new Error(
-      "The saved Gateway uses a different config or state directory. Check it with aurotrone gateway status --deep.",
+      "The saved Gateway uses a different config or state directory. Check it with max gateway status --deep.",
     );
   }
-  const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
+  const { resolveMaxPackageRoot } = await import("../infra/max-root.js");
   const { resolveGatewayInstallEntrypoint } = await import("./gateway-entrypoint.js");
   const { resolveRuntimeArgs } = await import("../infra/runtime-worker-url.js");
   const entry = resident
     ? oldEntry
     : await resolveGatewayInstallEntrypoint(
-        (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
+        (await resolveMaxPackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
       );
   const { isDisposableEntrypoint } = await import("./durable-service-entrypoint.js");
   if (!entry || (await isDisposableEntrypoint(entry))) {
-    throw new Error("A persistent Aurotrone installation is required.");
+    throw new Error("A persistent Max installation is required.");
   }
   const { bun, sqliteLibrary } = await agent.resolveBun(runtimePath, effectiveEnv);
   const programArguments = [
@@ -952,13 +952,13 @@ async function repairMissingLaunchAgentPaths(
   }
   const missingNode = await isMissing(node);
   const { position } = resolveRuntimeScriptPosition(argv);
-  const npmPackage = "lib/node_modules/aurotrone";
+  const npmPackage = "lib/node_modules/max";
   let missingEntry: number | undefined;
   if (typeof position === "number") {
     const entry = argv[position]!;
     if (path.isAbsolute(entry) && (await isMissing(entry))) {
       const oldRoot =
-        resolveNvmAurotronePackageRoot(entry) ?? path.resolve(path.dirname(node), "..", npmPackage);
+        resolveNvmMaxPackageRoot(entry) ?? path.resolve(path.dirname(node), "..", npmPackage);
       const { buildGatewayInstallEntrypointCandidates } = await import("./gateway-entrypoint.js");
       if (buildGatewayInstallEntrypointCandidates(oldRoot).includes(entry)) {
         missingEntry = position;
@@ -973,7 +973,7 @@ async function repairMissingLaunchAgentPaths(
   const { mergeGatewayServiceEnv } = await import("./service-env-merge.js");
   const scope = {
     kind: "gateway",
-    env: { ...mergeGatewayServiceEnv(env, command), AUROTRONE_LAUNCHD_LABEL: label },
+    env: { ...mergeGatewayServiceEnv(env, command), MAX_LAUNCHD_LABEL: label },
   } as const;
   const expected = await withDaemonRuntimePinMigration(scope.env, () =>
     readDaemonRuntimePin(scope, command),
@@ -989,9 +989,9 @@ async function repairMissingLaunchAgentPaths(
     return undefined;
   }
   if (missingEntry !== undefined) {
-    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
+    const { resolveMaxPackageRoot } = await import("../infra/max-root.js");
     const { resolveGatewayInstallEntrypoint } = await import("./gateway-entrypoint.js");
-    const root = await resolveAurotronePackageRoot({ argv1: process.argv[1] });
+    const root = await resolveMaxPackageRoot({ argv1: process.argv[1] });
     const next = root?.endsWith(`/${npmPackage}`) && (await resolveGatewayInstallEntrypoint(root));
     if (!next) {
       return undefined;
@@ -1026,7 +1026,7 @@ export async function rewriteLaunchAgentPlistForRestart({
   }
 
   const rebindPin =
-    repairMissingNode && !existing.program && !existing.environment?.AUROTRONE_WRAPPER
+    repairMissingNode && !existing.program && !existing.environment?.MAX_WRAPPER
       ? await repairMissingLaunchAgentPaths(existing, env, label)
       : undefined;
 
@@ -1041,11 +1041,11 @@ export async function rewriteLaunchAgentPlistForRestart({
     });
     const canonicalEnvironment: GatewayServiceEnv = {
       ...existing.environment,
-      AUROTRONE_SERVICE_VERSION: undefined,
+      MAX_SERVICE_VERSION: undefined,
     };
     if (
       !existing.program &&
-      !existing.environment?.AUROTRONE_WRAPPER &&
+      !existing.environment?.MAX_WRAPPER &&
       isGatewayServiceEnv(existing.environment ?? {})
     ) {
       Object.assign(canonicalEnvironment, await resolveMacosAppServiceEnv(env, existing));

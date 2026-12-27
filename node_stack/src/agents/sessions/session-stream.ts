@@ -34,7 +34,7 @@ function getAttributionHeaders(
     baseUrl.includes("gateway.ai.cloudflare.com")
   ) {
     return {
-      "User-Agent": "aurotrone",
+      "User-Agent": "max",
     };
   }
 
@@ -66,7 +66,7 @@ export function createSessionStreamFn(
     const attributionHeaders = getAttributionHeaders(modelResult, settingsManager);
     const providerOptions = {
       ...optionsLocal,
-      aurotroneThinkingExplicit: thinkingExplicit,
+      maxThinkingExplicit: thinkingExplicit,
       apiKey: auth.apiKey,
       timeoutMs: optionsLocal?.timeoutMs ?? providerRetrySettings.timeoutMs,
       maxRetryDelayMs: optionsLocal?.maxRetryDelayMs ?? providerRetrySettings.maxRetryDelayMs,

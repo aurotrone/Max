@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { composeSessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import { AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
+import { MAX_EMBEDDED_CONTEXT_ENGINE_HOST } from "../../context-engine/host-compat.js";
 import { buildContextEngineRuntimeSettings } from "../../context-engine/runtime-settings.js";
 import type {
   ContextEngine,
@@ -94,7 +94,7 @@ function makeRecoveryInput(
           agentId: "main",
           sessionId: runParams.sessionId,
           sessionKey: runParams.sessionKey ?? baseRunParams.sessionKey,
-          storePath: path.join(runParams.workspaceDir, "aurotrone-agent.sqlite"),
+          storePath: path.join(runParams.workspaceDir, "max-agent.sqlite"),
         },
       },
       assertActive: composeSessionSourceAssertion([
@@ -121,12 +121,12 @@ function makeRecoveryInput(
     agentDir: "/tmp/agent",
     workspaceDir: "/tmp/workspace",
     modelSelection: { provider: "openai", model: "gpt-5.5", authProfileIdSource: "auto" },
-    harnessRuntime: "aurotrone",
+    harnessRuntime: "max",
     thinkLevel: "off",
     resolveContextEnginePluginId: () => undefined,
     buildRuntimeSettings: ({ tokenBudget, degradedReason }) =>
       buildContextEngineRuntimeSettings({
-        contextEngineHost: AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST,
+        contextEngineHost: MAX_EMBEDDED_CONTEXT_ENGINE_HOST,
         provider: "openai",
         requestedModel: "gpt-5.5",
         resolvedModel: "gpt-5.5",
@@ -362,8 +362,8 @@ describe("createEmbeddedRunCompactionRuntime", () => {
       sessionId: "session-1",
       sessionKey: "agent:main:session-1",
       storePath: path.join(
-        tempDirs.make("aurotrone-overflow-compaction-session-"),
-        "aurotrone-agent.sqlite",
+        tempDirs.make("max-overflow-compaction-session-"),
+        "max-agent.sqlite",
       ),
     };
     const admission = prepareSystemAgentRunAdmission(

@@ -2,7 +2,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveGatewayPort } from "../config/config.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveGatewayLaunchAgentLabel,
   resolveNodeLaunchAgentLabel,
@@ -28,7 +28,7 @@ import { classifySystemdUnavailableDetail } from "../daemon/systemd-unavailable.
 import { resolveGatewayBindHost, resolveGatewayRequiredListenHosts } from "../gateway/net.js";
 import { NON_DEFAULT_INSTALL_SERVICE_SKIP_REASON } from "../infra/gateway-supervision.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRoot } from "../infra/max-root.js";
 import { formatPortDiagnostics, isExpectedGatewayListeners } from "../infra/ports-format.js";
 import { inspectPortConnections, inspectPortUsage } from "../infra/ports-inspect.js";
 import type { PortConnection } from "../infra/ports-types.js";
@@ -90,7 +90,7 @@ async function maybeRepairLaunchAgentBootstrap(params: {
 }): Promise<LaunchAgentBootstrapDoctorOutcome> {
   if (params.title === "Gateway" && (await hasOperatorDisabledGateway(params.env))) {
     note(
-      `The Gateway was explicitly disabled. Run ${formatCliCommand("aurotrone gateway start", params.env)} to start it again.`,
+      `The Gateway was explicitly disabled. Run ${formatCliCommand("max gateway start", params.env)} to start it again.`,
       "Gateway",
     );
     return { status: "not-loaded" };
@@ -156,10 +156,10 @@ async function maybeRepairLaunchAgentBootstrap(params: {
 
 function renderBlockingSystemGatewayServices(services: ExtraGatewayService[]): string {
   return [
-    "System-level Aurotrone gateway service detected while the user gateway service is not installed.",
+    "System-level Max gateway service detected while the user gateway service is not installed.",
     ...services.map((svc) => `- ${svc.label} (${svc.detail})`),
-    "Aurotrone will not install a second user-level gateway service automatically.",
-    "Run `aurotrone gateway status --deep` or `aurotrone doctor --deep` to inspect duplicate services.",
+    "Max will not install a second user-level gateway service automatically.",
+    "Run `max gateway status --deep` or `max doctor --deep` to inspect duplicate services.",
     `Set ${SERVICE_REPAIR_POLICY_ENV}=external if a system supervisor owns the gateway lifecycle.`,
   ].join("\n");
 }
@@ -176,12 +176,12 @@ function renderEstablishedGatewayConnections(connections: PortConnection[]): str
       return `- ${pid} ${direction}${command}${address}${commandLine}`;
     }),
     ...(connections.length > 8 ? [`- ... ${connections.length - 8} more connection(s)`] : []),
-    "If logs show protocol mismatch after rollback, stop stale Aurotrone client processes listed here and rerun doctor.",
+    "If logs show protocol mismatch after rollback, stop stale Max client processes listed here and rerun doctor.",
   ].join("\n");
 }
 
 async function maybeReportEstablishedGatewayClients(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   deep: boolean,
   port?: number,
 ): Promise<void> {
@@ -196,7 +196,7 @@ async function maybeReportEstablishedGatewayClients(
   }
 }
 
-async function noteGatewayPortDiagnostics(cfg: AurotroneConfig, deep: boolean): Promise<boolean> {
+async function noteGatewayPortDiagnostics(cfg: MaxConfig, deep: boolean): Promise<boolean> {
   const port = resolveGatewayPort(cfg, process.env);
   const bindHost = await resolveGatewayBindHost(
     cfg.gateway?.bind ?? "loopback",
@@ -223,12 +223,12 @@ async function noteGatewayServiceInspectionFailure(
   if (kind) {
     lines.push(...renderSystemdUnavailableHints({ wsl: await isWSL(), kind }));
   }
-  lines.push(`Run ${formatCliCommand("aurotrone gateway status --deep")} and retry doctor.`);
+  lines.push(`Run ${formatCliCommand("max gateway status --deep")} and retry doctor.`);
   note(lines.join("\n"), "Gateway");
 }
 
 export async function maybeRepairGatewayDaemon(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   runtime: RuntimeEnv;
   prompter: DoctorPrompter;
   options: DoctorOptions;
@@ -255,7 +255,7 @@ export async function maybeRepairGatewayDaemon(params: {
     return;
   }
 
-  const root = await resolveAurotronePackageRoot({
+  const root = await resolveMaxPackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -339,7 +339,7 @@ export async function maybeRepairGatewayDaemon(params: {
     await maybeRepairLaunchAgentBootstrap({
       env: {
         ...process.env,
-        AUROTRONE_LAUNCHD_LABEL: resolveNodeLaunchAgentLabel(process.env.AUROTRONE_PROFILE),
+        MAX_LAUNCHD_LABEL: resolveNodeLaunchAgentLabel(process.env.MAX_PROFILE),
       },
       title: "Node",
       runtime: params.runtime,
@@ -417,7 +417,7 @@ export async function maybeRepairGatewayDaemon(params: {
     );
     if (!install) {
       note(
-        `Run ${formatCliCommand("aurotrone gateway install")} when you want to install the gateway service.`,
+        `Run ${formatCliCommand("max gateway install")} when you want to install the gateway service.`,
         "Gateway",
       );
       return;
@@ -513,9 +513,9 @@ export async function maybeRepairGatewayDaemon(params: {
   }
 
   if (process.platform === "darwin") {
-    const label = resolveGatewayLaunchAgentLabel(process.env.AUROTRONE_PROFILE);
+    const label = resolveGatewayLaunchAgentLabel(process.env.MAX_PROFILE);
     note(
-      `LaunchAgent loaded; stopping requires "${formatCliCommand("aurotrone gateway stop")}" or launchctl bootout gui/$UID/${label}.`,
+      `LaunchAgent loaded; stopping requires "${formatCliCommand("max gateway stop")}" or launchctl bootout gui/$UID/${label}.`,
       "Gateway",
     );
   }

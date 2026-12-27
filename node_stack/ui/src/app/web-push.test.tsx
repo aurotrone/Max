@@ -256,7 +256,7 @@ describe("web push Gateway reconciliation", () => {
         message: "Couldn’t start the notification change. Try again.",
       });
     } finally {
-      localStorage.removeItem("aurotrone.control.notificationsAutoPrompt.v1");
+      localStorage.removeItem("max.control.notificationsAutoPrompt.v1");
       toast.mockRestore();
       capability.dispose();
     }

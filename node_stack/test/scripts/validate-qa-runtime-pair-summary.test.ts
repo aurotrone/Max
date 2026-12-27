@@ -6,7 +6,7 @@ import {
 
 type CellStatus = "pass" | "fail" | "skip";
 type RuntimeCell = {
-  runtime: "aurotrone" | "codex";
+  runtime: "max" | "codex";
   status?: CellStatus;
   details?: string;
   runtimeErrorClass?: string;
@@ -18,7 +18,7 @@ function scenario(
   options: {
     status?: CellStatus;
     drift?: "none" | "structural" | "failure-mode";
-    aurotrone?: Partial<RuntimeCell>;
+    max?: Partial<RuntimeCell>;
     codex?: Partial<RuntimeCell>;
   } = {},
 ) {
@@ -33,7 +33,7 @@ function scenario(
     runtimeParity: {
       scenarioId: name.toLowerCase().replaceAll(" ", "-"),
       drift: options.drift ?? (status === "pass" ? "none" : "failure-mode"),
-      cells: { aurotrone: cell("aurotrone", options.aurotrone), codex: cell("codex", options.codex) },
+      cells: { max: cell("max", options.max), codex: cell("codex", options.codex) },
     },
   };
 }
@@ -42,7 +42,7 @@ function summary(scenarios = [scenario("passing")]) {
   return {
     run: {
       status: "completed",
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       scenarioIds: scenarios.map((entry) => entry.runtimeParity.scenarioId),
     },
     counts: {
@@ -124,12 +124,12 @@ function reportFor(fixture: ReturnType<typeof summary>, secondCodexStatus = "pas
     status: "pass",
     drift: entry.runtimeParity.drift,
     driftDetails: undefined,
-    aurotroneStatus: "pass",
+    maxStatus: "pass",
     codexStatus: index === 1 ? secondCodexStatus : "pass",
   }));
   return {
     json: {
-      runtimePair: ["aurotrone", "codex"],
+      runtimePair: ["max", "codex"],
       totalScenarios: rows.length,
       passedScenarios: rows.length,
       failedScenarios: 0,
@@ -138,7 +138,7 @@ function reportFor(fixture: ReturnType<typeof summary>, secondCodexStatus = "pas
       pass: true,
     },
     markdown: [
-      "# Aurotrone Runtime Parity Report — aurotrone vs codex",
+      "# Max Runtime Parity Report — max vs codex",
       "",
       "- Verdict: pass",
       ...rows.flatMap((entry) => [
@@ -147,7 +147,7 @@ function reportFor(fixture: ReturnType<typeof summary>, secondCodexStatus = "pas
         "",
         "- status: pass",
         "- drift: " + entry.drift,
-        "- aurotrone: pass (0 tool calls)",
+        "- max: pass (0 tool calls)",
         "- codex: " + entry.codexStatus + " (0 tool calls)",
       ]),
       "",
@@ -159,7 +159,7 @@ describe("frozen QA runtime-pair validation", () => {
   it.each(["cell status", "zero skipped count"])("accepts legacy missing %s", (missing) => {
     const fixture = summary([scenario("legacy passing")]);
     if (missing === "cell status") {
-      delete fixture.scenarios[0]!.runtimeParity.cells.aurotrone.status;
+      delete fixture.scenarios[0]!.runtimeParity.cells.max.status;
       delete fixture.scenarios[0]!.runtimeParity.cells.codex.status;
     } else {
       delete (fixture.counts as { skipped?: number }).skipped;
@@ -206,7 +206,7 @@ describe("frozen QA runtime-pair validation", () => {
 
   it.each<NonNullable<Parameters<typeof scenario>[1]>>([
     { codex: { details: "implementation unavailable" } },
-    { aurotrone: { status: "skip" } },
+    { max: { status: "skip" } },
     { codex: { runtimeErrorClass: "auth" } },
     { codex: { toolCalls: [{ errorClass: "tool-result-missing" }] } },
     { drift: "failure-mode" },

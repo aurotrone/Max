@@ -6,13 +6,13 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { requireNodeTool } from "../../test/helpers/node-toolchain.js";
 import { toolingMtsEntrypoints } from "../../test/scripts/tooling-mts-runtime.test-support.mts";
-import * as aurotroneRoot from "../infra/aurotrone-root.js";
+import * as maxRoot from "../infra/max-root.js";
 import {
   resolveRuntimeWorkerUrl,
   runtimeNeedsTypeScriptLoader,
 } from "../infra/runtime-worker-url.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
+import type { MaxSchemaVersions } from "../state/max-schema-versions.js";
 import type { CheckReleaseResult } from "./check-release.js";
 import { prepareGit } from "./prepare-git.js";
 import { resolveTarget } from "./target.js";
@@ -31,7 +31,7 @@ export async function executable(name: string, source: string, runtime = process
 }
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prepare-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "max-prepare-"));
   bin = path.join(root, "bin");
   await fs.mkdir(bin);
   node = path.join(bin, "node");
@@ -44,7 +44,7 @@ beforeEach(async () => {
     }
     return access(file, mode);
   });
-  for (const key of ["container", "DOCKER_CONTAINER", "AUROTRONE_CONTAINER", "AUROTRONE_NIX_MODE"]) {
+  for (const key of ["container", "DOCKER_CONTAINER", "MAX_CONTAINER", "MAX_NIX_MODE"]) {
     vi.stubEnv(key, "");
   }
   const tmp = path.join(root, "tmp");
@@ -52,8 +52,8 @@ beforeEach(async () => {
   for (const key of ["TMPDIR", "TMP", "TEMP"]) {
     vi.stubEnv(key, tmp);
   }
-  vi.stubEnv("AUROTRONE_HOME", root);
-  vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootsSync").mockReturnValue([]);
+  vi.stubEnv("MAX_HOME", root);
+  vi.spyOn(maxRoot, "resolveMaxPackageRootsSync").mockReturnValue([]);
 });
 afterEach(async () => {
   await closeDefaultRetainedNativeWorkerSource();
@@ -66,7 +66,7 @@ export async function repository(
   failBuild: boolean | string = false,
   engine = ">=1",
   releaseAware: boolean | CheckReleaseResult = false,
-  schemaVersions?: AurotroneSchemaVersions,
+  schemaVersions?: MaxSchemaVersions,
   pluginCommand = "console.log(JSON.stringify({status:'ok',changed:false,warnings:[],sync:{changed:false,switchedToBundled:[],switchedToNpm:[],warnings:[],errors:[]},npm:{outcomes:[]}}));",
   version = "2026.11.21",
 ) {
@@ -81,11 +81,11 @@ export async function repository(
   await fs.writeFile(
     path.join(source, "package.json"),
     JSON.stringify({
-      name: "aurotrone",
+      name: "max",
       version,
       engines: { node: engine },
       scripts: { build: "node build.cjs", "ui:build": "node ui.cjs" },
-      ...(schemaVersions ? { aurotrone: { schemaVersions } } : {}),
+      ...(schemaVersions ? { max: { schemaVersions } } : {}),
     }),
   );
   await fs.writeFile(path.join(source, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
@@ -96,7 +96,7 @@ export async function repository(
   }
   const check = typeof releaseAware === "object" ? releaseAware : { ok: true, surfaces: [] };
   await fs.writeFile(
-    path.join(source, "aurotrone.mjs"),
+    path.join(source, "max.mjs"),
     `import { spawnSync } from 'node:child_process';
     import fs from 'node:fs';
     if (process.argv.includes('check-release')) {
@@ -159,10 +159,10 @@ export function registerGitBuildContextTests() {
       vi.stubEnv("CI", "1");
       vi.stubEnv("GITHUB_ACTIONS", undefined);
       vi.stubEnv("GITHUB_STEP_SUMMARY", undefined);
-      vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", inheritedUpdateContext);
+      vi.stubEnv("MAX_UPDATE_IN_PROGRESS", inheritedUpdateContext);
       vi.stubEnv("sourceRuntimePrepared", undefined);
-      vi.stubEnv("AUROTRONE_UPDATE_RESTART_CMD", inheritedRestartCommand);
-      vi.stubEnv("AUROTRONE_RUN_NODE_SKIP_DTS_BUILD", undefined);
+      vi.stubEnv("MAX_UPDATE_RESTART_CMD", inheritedRestartCommand);
+      vi.stubEnv("MAX_RUN_NODE_SKIP_DTS_BUILD", undefined);
       const target = await repository();
       const foreign = path.join(root, "foreign-checkout");
       const ownership = path.join(foreign, ".artifacts", "dist-artifacts.lock");
@@ -223,9 +223,9 @@ if (!preloadArgs.every((arg) => process.execArgv.includes(arg))) {
   process.exit(result.status ?? 1);
 }
 require('node:fs').appendFileSync(${JSON.stringify(commandContext)}, JSON.stringify({
-  command: process.argv[2], updateContext: process.env.AUROTRONE_UPDATE_IN_PROGRESS,
-  sourceRuntimePrepared: process.env.sourceRuntimePrepared, restartCommand: process.env.AUROTRONE_UPDATE_RESTART_CMD,
-  cacheRoot: process.env.BUILD_ALL_CACHE_ROOT, skipDeclarations: process.env.AUROTRONE_RUN_NODE_SKIP_DTS_BUILD
+  command: process.argv[2], updateContext: process.env.MAX_UPDATE_IN_PROGRESS,
+  sourceRuntimePrepared: process.env.sourceRuntimePrepared, restartCommand: process.env.MAX_UPDATE_RESTART_CMD,
+  cacheRoot: process.env.BUILD_ALL_CACHE_ROOT, skipDeclarations: process.env.MAX_RUN_NODE_SKIP_DTS_BUILD
 }) + '\\n');
 if (process.argv[2] === 'build') {
   require('node:module').registerHooks({ resolve(specifier, context, next) {
@@ -258,13 +258,13 @@ ${pnpmSource}
         ok: true,
         version: "2026.11.21",
       });
-      expect(await fs.readFile(path.join(staging, "aurotrone", "dist", "ui-built"), "utf8")).toBe(
+      expect(await fs.readFile(path.join(staging, "max", "dist", "ui-built"), "utf8")).toBe(
         "ready",
       );
-      expect(await fs.readFile(path.join(staging, "aurotrone", "ui-builds.txt"), "utf8")).toBe(
+      expect(await fs.readFile(path.join(staging, "max", "ui-builds.txt"), "utf8")).toBe(
         "ui\n",
       );
-      expect(await fs.readFile(path.join(staging, "aurotrone", "steps.txt"), "utf8")).toBe(
+      expect(await fs.readFile(path.join(staging, "max", "steps.txt"), "utf8")).toBe(
         "install --frozen-lockfile\nbuild\n",
       );
       expect((await exec("git", ["-C", target.checkout, "status", "--porcelain"])).stdout).toBe("");
@@ -291,17 +291,17 @@ ${pnpmSource}
           })),
         ),
       );
-      expect(process.env.AUROTRONE_UPDATE_IN_PROGRESS).toBe(inheritedUpdateContext);
+      expect(process.env.MAX_UPDATE_IN_PROGRESS).toBe(inheritedUpdateContext);
       expect(process.env.sourceRuntimePrepared).toBeUndefined();
-      expect(process.env.AUROTRONE_UPDATE_RESTART_CMD).toBe(inheritedRestartCommand);
+      expect(process.env.MAX_UPDATE_RESTART_CMD).toBe(inheritedRestartCommand);
       await expect(fs.access(serviceProbes)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(
         exec(nodeExecPath, [...sourceUpdateBuildArgs, path.join(bin, "pnpm"), "build"], {
           cwd: target.checkout,
           env: {
             ...process.env,
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_RESTART_CMD: undefined,
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_RESTART_CMD: undefined,
           },
         }),
       ).rejects.toThrow("Native source-update cleanup is unverified");
@@ -321,7 +321,7 @@ ${pnpmSource}
           ],
           {
             cwd: target.checkout,
-            env: { ...process.env, AUROTRONE_UPDATE_IN_PROGRESS: "1" },
+            env: { ...process.env, MAX_UPDATE_IN_PROGRESS: "1" },
           },
         ),
       ).rejects.toThrow(retainedArtifacts ? "retained by PID" : "foreign runtime stager imported");

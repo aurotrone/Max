@@ -3,7 +3,7 @@ import { normalizeChatType } from "../../channels/chat-type.js";
 import { resolveSessionParentSessionKey } from "../../channels/plugins/session-conversation.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveSessionKeyConversationScope } from "../../sessions/session-conversation-scope.js";
 import { parseAgentSessionKey } from "../../sessions/session-key-utils.js";
 import {
@@ -12,7 +12,7 @@ import {
 } from "../../utils/delivery-context.read.js";
 
 export async function readToolPolicyCeilingOrigin(
-  config: AurotroneConfig,
+  config: MaxConfig,
   sessionKey: string | undefined,
 ) {
   const key = sessionKey?.trim();

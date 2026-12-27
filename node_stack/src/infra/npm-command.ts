@@ -18,7 +18,7 @@ export function resolveBundledNpmCommand(args: readonly string[]): [string, stri
   } catch (cause) {
     throw Object.assign(
       new Error(
-        `Bundled npm CLI is missing: ${cliPath}. Reinstall Aurotrone to restore npm/bin/npm-cli.js.`,
+        `Bundled npm CLI is missing: ${cliPath}. Reinstall Max to restore npm/bin/npm-cli.js.`,
         { cause },
       ),
       { code: "BUNDLED_NPM_CLI_NOT_FOUND", name: "BundledNpmCliNotFoundError" },

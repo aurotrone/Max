@@ -3,11 +3,11 @@ import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import type { ChannelSetupPlugin } from "../channels/plugins/setup-wizard-types.js";
 import type { ChannelChoice } from "../commands/onboard-types.js";
 import { resolveChannelConfigRecord } from "../config/channel-config-activation.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isAccountEnabled } from "../shared/account-enabled.js";
 
 export function createChannelSetupDisabledHints(params: {
-  getConfig: () => AurotroneConfig;
+  getConfig: () => MaxConfig;
   getPlugin: (channel: ChannelChoice) => ChannelSetupPlugin | undefined;
   deferStatusUntilSelection: boolean;
 }) {

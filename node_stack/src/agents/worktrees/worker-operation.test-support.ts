@@ -1,16 +1,16 @@
 import { vi } from "vitest";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
-import type { DomainScope } from "../../state/aurotrone-state-worker-store.types.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
+import type { DomainScope } from "../../state/max-state-worker-store.types.js";
 
-type OperationOptions = Parameters<typeof stateWorker.runAurotroneStateWorkerOperation>[2];
+type OperationOptions = Parameters<typeof stateWorker.runMaxStateWorkerOperation>[2];
 
 export function interceptWorktreeWorkerOperation(
   intercept: (execute: DomainScope["execute"]) => DomainScope["execute"],
   configure?: (options: OperationOptions) => OperationOptions,
 ) {
-  const run = stateWorker.runAurotroneStateWorkerOperation;
+  const run = stateWorker.runMaxStateWorkerOperation;
   return vi
-    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
+    .spyOn(stateWorker, "runMaxStateWorkerOperation")
     .mockImplementation((context, operation, options) =>
       run(
         context,

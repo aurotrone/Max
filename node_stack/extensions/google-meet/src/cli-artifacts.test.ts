@@ -33,7 +33,7 @@ let tempDir: string;
 let publicationDir: string;
 const readOutput = (name: string) => readFileSync(path.join(tempDir, name), "utf8");
 beforeEach(() => {
-  tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-google-meet-artifacts-"));
+  tempDir = mkdtempSync(path.join(tmpdir(), "max-google-meet-artifacts-"));
   publicationDir = path.join(tempDir, "bundle");
   cli.stubMeetArtifactsApi();
 });
@@ -312,7 +312,7 @@ it.skipIf(process.platform === "win32")(
     chmodSync(outputPath, 0o640);
 
     const source = path.join(process.cwd(), "extensions/google-meet/src/cli-shared.ts");
-    const script = `import { writeCliOutput } from ${JSON.stringify(source)}; await writeCliOutput({ output: process.env.AUROTRONE_TEST_OUTPUT }, "x".repeat(8192));`;
+    const script = `import { writeCliOutput } from ${JSON.stringify(source)}; await writeCliOutput({ output: process.env.MAX_TEST_OUTPUT }, "x".repeat(8192));`;
     const result = spawnSync(
       "/bin/sh",
       [
@@ -328,7 +328,7 @@ it.skipIf(process.platform === "win32")(
       ],
       {
         cwd: process.cwd(),
-        env: { ...process.env, AUROTRONE_TEST_OUTPUT: outputPath },
+        env: { ...process.env, MAX_TEST_OUTPUT: outputPath },
         encoding: "utf8",
       },
     );

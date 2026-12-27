@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import type { Command } from "commander";
 import {
   GATEWAY_CLIENT_MODES,
@@ -17,7 +17,7 @@ import {
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope.js";
 import { captureRuntimeConfigAsyncReader, transformConfigFile } from "../config/config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   buildWorkspaceHookStatus,
   type HookStatusEntry,
@@ -272,7 +272,7 @@ const GATEWAY_HOOKS_STATUS_TIMEOUT_MS = 1_500;
 
 type HooksReportTarget = ReturnType<typeof resolveHooksReportTarget>;
 
-function resolveHooksReportTarget(config: AurotroneConfig, rawAgentId?: string) {
+function resolveHooksReportTarget(config: MaxConfig, rawAgentId?: string) {
   const requested = rawAgentId?.trim();
   if (rawAgentId !== undefined && !requested) {
     throw new Error("--agent must not be blank");
@@ -292,7 +292,7 @@ function resolveHooksReportTarget(config: AurotroneConfig, rawAgentId?: string) 
 }
 
 async function withHooksReport<T>(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: HooksReportTarget,
   consume: (report: HookStatusReport) => T,
 ): Promise<T> {
@@ -429,7 +429,7 @@ export function registerHooksCli(program: Command): void {
       !new Set(["list", "info", "check", "enable", "disable"]).has(actionCommand.name())
     ) {
       throw hooksCliFailure(
-        `aurotrone hooks ${actionCommand.name()} does not support --agent; the option only selects an owner for read-only hook reports.`,
+        `max hooks ${actionCommand.name()} does not support --agent; the option only selects an owner for read-only hook reports.`,
       );
     }
   });
@@ -510,7 +510,7 @@ export function registerHooksCli(program: Command): void {
                     const hook = resolveHookSelection(report, name);
                     if (!hook) {
                       throw new Error(
-                        `Hook "${name}" not found. Run \`${formatCliCommand("aurotrone hooks list")}\` to see available hooks.`,
+                        `Hook "${name}" not found. Run \`${formatCliCommand("max hooks list")}\` to see available hooks.`,
                       );
                     }
                     if (hook.managedByPlugin) {
@@ -527,12 +527,12 @@ export function registerHooksCli(program: Command): void {
                           })}.`
                         : "";
                       throw new Error(
-                        `Hook "${name}" is not eligible; missing ${missing}.${installHint} Run \`${formatCliCommand(`aurotrone hooks info ${name}`)}\` for details.`,
+                        `Hook "${name}" is not eligible; missing ${missing}.${installHint} Run \`${formatCliCommand(`max hooks info ${name}`)}\` for details.`,
                       );
                     }
                     const entries = { ...config.hooks?.internal?.entries };
                     entries[hook.hookKey] = { ...entries[hook.hookKey], enabled };
-                    const nextConfig: AurotroneConfig = {
+                    const nextConfig: MaxConfig = {
                       ...config,
                       hooks: {
                         ...config.hooks,
@@ -580,7 +580,7 @@ export function registerHooksCli(program: Command): void {
 
   hooks
     .command("install")
-    .description("Deprecated: install a hook pack via `aurotrone plugins install`")
+    .description("Deprecated: install a hook pack via `max plugins install`")
     .argument("<path-or-spec>", "Path to a hook pack or npm package spec")
     .option("-l, --link", "Link a local path instead of copying", false)
     .option("--pin", "Record npm installs as exact resolved <name>@<version>", false)
@@ -593,7 +593,7 @@ export function registerHooksCli(program: Command): void {
     .action(async (raw: string, opts: RunPluginInstallCommandParams["opts"]) => {
       const { runPluginInstallCommand } = await import("./plugins-install-command.js");
       defaultRuntime.log(
-        theme.warn("`aurotrone hooks install` is deprecated; use `aurotrone plugins install`."),
+        theme.warn("`max hooks install` is deprecated; use `max plugins install`."),
       );
       await runPluginInstallCommand({
         raw,
@@ -605,7 +605,7 @@ export function registerHooksCli(program: Command): void {
 
   hooks
     .command("update")
-    .description("Deprecated alias for `aurotrone plugins update`")
+    .description("Deprecated alias for `max plugins update`")
     .argument("[id]", "Plugin or hook-pack id or npm spec (omit with --all)")
     .option("--all", "Update all tracked plugins and hook packs", false)
     .option("--dry-run", "Show what would change without writing", false)
@@ -621,7 +621,7 @@ export function registerHooksCli(program: Command): void {
           theme.warn(
             opts.all
               ? "`hooks update` is deprecated. Use `plugins update` with the same options. `--all` selects both tracked plugins and hook packs."
-              : "`aurotrone hooks update` is deprecated. Use `aurotrone plugins update` instead.",
+              : "`max hooks update` is deprecated. Use `max plugins update` instead.",
           ),
         );
         await runPluginUpdateCommand({ ids: id ? [id] : [], opts });

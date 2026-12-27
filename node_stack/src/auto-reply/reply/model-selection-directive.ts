@@ -1,6 +1,6 @@
-import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { buildModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { hasExactConfiguredProviderModel } from "../../agents/configured-provider-model.js";
 import type { ModelCatalogSnapshot } from "../../agents/model-catalog.types.js";
 import { modelKey, type ModelRef } from "../../agents/model-ref-shared.js";
@@ -13,7 +13,7 @@ import {
   type ModelVisibilityPolicy,
 } from "../../agents/model-visibility-policy.js";
 import type { PreparedOperatorModelPolicy } from "../../agents/operator-model-policy.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { levenshteinDistance } from "../../shared/levenshtein-distance.js";
 import { resolveRuntimeNormalization } from "./model-runtime-normalization.js";
 export { modelKey };
@@ -47,7 +47,7 @@ export function resolveModelDirectiveSelection(params: {
   allowedModelKeys: Set<string>;
   modelPolicy?: ModelVisibilityPolicy;
   operatorModelPolicy?: PreparedOperatorModelPolicy;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   rawRuntime?: string | undefined;
   requireKnownModel?: boolean;
@@ -284,13 +284,13 @@ export function resolveModelDirectiveSelection(params: {
     `Then retry: ${retryCommand}`,
   ];
   if (rawRuntime && normalizeProviderId(rawRuntime) === "codex") {
-    lines.push("If the Codex runtime is missing, run: aurotrone plugins enable codex");
+    lines.push("If the Codex runtime is missing, run: max plugins enable codex");
   }
   return { error: lines.join("\n") };
 }
 
 export async function prepareInlineModelDirectiveMatcher(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   defaultProvider: string;
   defaultModel: string | undefined;

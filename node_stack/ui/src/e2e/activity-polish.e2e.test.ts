@@ -1,5 +1,5 @@
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { CONTROL_UI_SESSION_PULL_REQUESTS_CHANGED_EVENT } from "../../../src/gateway/control-ui-contract.js";
@@ -14,7 +14,7 @@ import {
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Activity recap and preview states" });
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const screenshot = async (page: Page, name: string) => {
   if (captureUiProof) {
     await page.screenshot({ path: path.join(suite.artifactDir, `${name}.png`) });
@@ -46,7 +46,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}activity`);
-      const activity = page.locator("aurotrone-activity-page");
+      const activity = page.locator("max-activity-page");
       const rows = activity.locator("[data-activity-session]");
       await expectCount(rows).toBe(4);
       const input = activity.getByRole("searchbox", { name: "Search sessions…" });
@@ -98,7 +98,7 @@ suite.define(() => {
           await screenshot(page, `01-loading-${width}`);
 
           await gateway.resolveDeferred("sessions.list", fixture.list);
-          const activity = page.locator("aurotrone-activity-page");
+          const activity = page.locator("max-activity-page");
           const recap = (key: string) => activity.locator(`[data-activity-recap="${key}"]`);
           const row = (key: string) =>
             activity

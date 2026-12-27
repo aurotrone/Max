@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveAttachGrant } from "../mcp-grant-store.js";
 import { closeMcpLoopbackServer } from "../mcp-http.js";
@@ -46,7 +46,7 @@ it.each([30_000, -5])("attach.grant binds its config and token with ttlMs=%s", a
   const body = payload as Grant;
   expect(body.sessionKey).toBe("agent:main:attach-method");
   expect(body.token).toMatch(/^[0-9a-f]{64}$/);
-  expect(body.env).toEqual({ AUROTRONE_MCP_TOKEN: body.token });
+  expect(body.env).toEqual({ MAX_MCP_TOKEN: body.token });
   const placeholders = [...JSON.stringify(body.mcpConfig).matchAll(/\$\{([A-Z0-9_]+)\}/gu)].map(
     (match) => match[1],
   );

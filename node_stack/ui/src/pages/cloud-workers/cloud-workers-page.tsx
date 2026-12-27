@@ -633,7 +633,7 @@ export function CloudWorkersPage() {
   }
 
   return (
-    <aurotrone-cloud-workers-page>
+    <max-cloud-workers-page>
       <SettingsPageHeader title={t("tabs.cloudWorkers")} />
       <SettingsWorkspace>
         <CloudWorkerEnvironments
@@ -721,6 +721,6 @@ export function CloudWorkersPage() {
           )}
         />
       </SettingsWorkspace>
-    </aurotrone-cloud-workers-page>
+    </max-cloud-workers-page>
   );
 }

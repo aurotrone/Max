@@ -1,5 +1,5 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { For, Loading, createMemo, createSignal, isPending, latest, onSettled } from "solid-js";
 import {
   validateApprovalHistoryResult,
@@ -43,7 +43,7 @@ registerEnglishCatalog(registerRouteSubtitlesEnglish);
 const APPROVAL_HISTORY_PAGE_SIZE = 50;
 
 const APPROVAL_HISTORY_REQUIRED_SCOPE = "operator.approvals";
-const APPROVALS_DOCS_URL = "https://docs.aurotrone.ai/tools/exec-approvals";
+const APPROVALS_DOCS_URL = "https://docs.max.ai/tools/exec-approvals";
 
 function StandingGrantsEmpty(props: { loaded: boolean }) {
   return (
@@ -402,7 +402,7 @@ export function ApprovalsPage() {
   }
 
   return (
-    <aurotrone-approvals-page>
+    <max-approvals-page>
       <SettingsPageHeader
         title={t("tabs.approvals")}
         subtitle={
@@ -514,6 +514,6 @@ export function ApprovalsPage() {
           ) : null}
         </SettingsPage>
       </SettingsWorkspace>
-    </aurotrone-approvals-page>
+    </max-approvals-page>
   );
 }

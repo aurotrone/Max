@@ -1,7 +1,7 @@
 import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   parseUpdateRecoveryBackupManifest,
   type UpdateRecoveryBackupManifest,
@@ -16,8 +16,8 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { ensurePrivateSnapshotRepositoryRoot } from "../snapshot/local-repository.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { resolveBackupConfigCapture } from "./backup-config-capture.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
@@ -221,7 +221,7 @@ export function captureUpdateRecoveryBaseline(params: {
     const collectResources = () =>
       resolveDatabaseFamilyEngines(snapshot.sourceConfig).state === "postgres"
         ? collect()
-        : withAurotroneStateDatabaseReadSnapshot(collect, { env });
+        : withMaxStateDatabaseReadSnapshot(collect, { env });
     const declared = await collectResources();
     assertCurrent();
     for (const resource of declared) {

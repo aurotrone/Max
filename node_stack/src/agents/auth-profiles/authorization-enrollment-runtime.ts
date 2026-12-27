@@ -3,11 +3,11 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
+import { runMaxAgentWriteTransaction } from "../../state/max-agent-db.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
 import { enrollAuthProfileAuthorizationInDatabase } from "./authorization-enrollment.js";
 import type {
   AuthProfileAuthorizationEnrollment,
@@ -20,7 +20,7 @@ export async function enrollOwnedAuthProfileAuthorization(params: {
   databasePath: string;
   agentId?: string;
   env: NodeJS.ProcessEnv;
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   input: AuthProfileAuthorizationEnrollment;
   assertCurrent: () => void;
 }): Promise<void> {
@@ -41,7 +41,7 @@ export async function enrollOwnedAuthProfileAuthorization(params: {
         },
         [databasePath],
       );
-      receipt = await runAurotroneStateWorkerOperation(
+      receipt = await runMaxStateWorkerOperation(
         params.context,
         (scope) => scope.execute({ type: "authProfiles.enrollAuthorization", input: params.input }),
         {
@@ -56,7 +56,7 @@ export async function enrollOwnedAuthProfileAuthorization(params: {
         },
       );
     } else if (params.context.maintenanceScope?.ownsSchemaMaintenance) {
-      receipt = runAurotroneAgentWriteTransaction(
+      receipt = runMaxAgentWriteTransaction(
         ({ db }) => {
           assertCurrent();
           const result = enrollAuthProfileAuthorizationInDatabase(db, "agent", params.input);
@@ -84,7 +84,7 @@ export async function enrollOwnedAuthProfileAuthorization(params: {
       noteAuthProfileFileWrite(databasePath);
     } else {
       const options = { agentId: params.agentId, path: databasePath, env: params.env };
-      const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+      const execution = await captureMaxAgentDatabaseExecutionAsync(options);
       try {
         await execution.prepare({
           assertCurrent,
@@ -102,7 +102,7 @@ export async function enrollOwnedAuthProfileAuthorization(params: {
           },
         });
         assertCurrent();
-        const worker = await openAurotroneAgentSqliteWorkerStore<AuthProfileAuthorizationOperations>(
+        const worker = await openMaxAgentSqliteWorkerStore<AuthProfileAuthorizationOperations>(
           options,
           { execution },
           {

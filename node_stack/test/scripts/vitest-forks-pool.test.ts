@@ -35,7 +35,7 @@ nodeReportIt.for([
   (mode, { signal }) =>
     fixture.run(async () => {
       signal.throwIfAborted();
-      const root = fixture.createTempDir("aurotrone-pool-diagnostics-");
+      const root = fixture.createTempDir("max-pool-diagnostics-");
       const file = (name: string) => path.join(root, name);
       const home = file("home");
       const tmp = file("tmp");
@@ -219,7 +219,7 @@ export default {
           TEMP: tmp,
           CI: "1",
           NODE_OPTIONS: `--require=${preload}`,
-          AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: file("cache"),
+          MAX_VITEST_FS_MODULE_CACHE_PATH: file("cache"),
           POOL_DIAGNOSTIC_FIXTURE_SECRET: "fixture-env-value-do-not-print",
         }),
         signal,
@@ -301,7 +301,7 @@ nodeReportIt(
   ({ signal }) =>
     fixture.run(async () => {
       signal.throwIfAborted();
-      const root = fixture.createTempDir("aurotrone-exit-entry-");
+      const root = fixture.createTempDir("max-exit-entry-");
       const reports = path.join(root, "adapter");
       fs.mkdirSync(reports);
       const receipt = path.join(reports, "listener.json");

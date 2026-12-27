@@ -1,24 +1,24 @@
 import fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshotRefreshHandler } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { allowLoginProviderModels } from "./auth-model-policy.js";
 import { updateConfig } from "./shared.js";
 
 describe("provider model access after sign-in", () => {
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
-  let config: AurotroneConfig;
+  let state: Awaited<ReturnType<typeof createMaxTestState>>;
+  let config: MaxConfig;
   const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
-  const readSaved = async (): Promise<AurotroneConfig> =>
+  const readSaved = async (): Promise<MaxConfig> =>
     JSON.parse(await fs.readFile(state.configPath, "utf8"));
   const readBytes = () => fs.readFile(state.configPath, "utf8");
   const allow = (assertCurrent?: () => void) =>
     allowLoginProviderModels({ config, runtime, assertCurrent }, "main", "sample");
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "model-access" });
+    state = await createMaxTestState({ label: "model-access" });
     config = {
       agents: {
         defaults: { model: "other/current", modelPolicy: { allow: ["other/current"] } },

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 
-export const RELEASE_PRIORITY_VARIABLE = "AUROTRONE_RELEASE_PRIORITY_RUN";
-const RELEASE_PRIORITY_RECORD_KIND = "aurotrone.frv-release-priority";
-const CI_GATE_JOB = "aurotrone/ci-gate";
+export const RELEASE_PRIORITY_VARIABLE = "MAX_RELEASE_PRIORITY_RUN";
+const RELEASE_PRIORITY_RECORD_KIND = "max.frv-release-priority";
+const CI_GATE_JOB = "max/ci-gate";
 const RELEASE_PRIORITY_WORKFLOWS = Object.freeze([
   "CI",
   "Auto response",

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from "vitest";
 import type { ChannelConfiguredBindingProvider } from "../channels/plugins/types.adapters.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
@@ -8,13 +8,13 @@ import {
   resolveConfiguredAcpBindingSpecBySessionKey,
 } from "./persistent-bindings.resolve.js";
 
-type ConfiguredBinding = NonNullable<AurotroneConfig["bindings"]>[number];
+type ConfiguredBinding = NonNullable<MaxConfig["bindings"]>[number];
 type BindingRecordInput = Parameters<typeof resolveConfiguredAcpBindingRecord>[0];
 
 const baseCfg = {
   session: { mainKey: "main", scope: "per-sender" },
   agents: { entries: { codex: {}, claude: {} } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 const defaultDiscordConversationId = "1478836151241412759";
 const defaultDiscordAccountId = "default";
@@ -61,7 +61,7 @@ function createDiscordBinding(params: {
 function resolveBindingRecord(
   bindings: Parameters<typeof createDiscordBinding>[0][],
   overrides: Partial<BindingRecordInput> = {},
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = baseCfg.agents.entries,
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = baseCfg.agents.entries,
 ) {
   return resolveConfiguredAcpBindingRecord({
     cfg: { ...baseCfg, agents: { entries }, bindings: bindings.map(createDiscordBinding) },
@@ -86,7 +86,7 @@ beforeEach(() => {
 
 it("resolves discord channel ACP binding from top-level typed bindings", () => {
   const resolved = resolveBindingRecord(
-    [{ acp: { cwd: "/repo/aurotrone" } }],
+    [{ acp: { cwd: "/repo/max" } }],
     {},
     {
       codex: { model: { primary: model } },
@@ -135,7 +135,7 @@ it("applies agent runtime ACP defaults for bound conversations", () => {
         },
       },
     },
-  } satisfies NonNullable<AurotroneConfig["agents"]>["entries"];
+  } satisfies NonNullable<MaxConfig["agents"]>["entries"];
   expect(resolveBindingRecord([{ agentId: "coding" }], {}, entries)?.spec).toMatchObject({
     agentId: "coding",
     acpAgentId: "codex",

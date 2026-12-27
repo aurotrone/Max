@@ -28,8 +28,8 @@ suite.define(() => {
             "sessions.catalog.list": {
               catalogs: [
                 {
-                  id: "aurotrone",
-                  label: "Aurotrone sessions",
+                  id: "max",
+                  label: "Max sessions",
                   capabilities: { continueSession: false, archive: false },
                   hosts: [
                     {
@@ -75,7 +75,7 @@ suite.define(() => {
           );
         await page.goto(`${suite.server.baseUrl}chat`);
         await page.getByText("Shared planning", { exact: true }).click();
-        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
+        const pane = page.locator("max-chat-pane.chat-pane-cache__pane--visible");
         await pane
           .getByText("The source session keeps its own queue and permissions.", { exact: true })
           .waitFor();
@@ -90,12 +90,12 @@ suite.define(() => {
           .filter({ hasText: "Shared planning" });
         await row.hover();
         await row.getByRole("button", { name: "Open session menu" }).click();
-        const menu = page.locator("aurotrone-catalog-session-menu");
+        const menu = page.locator("max-catalog-session-menu");
         await expect.poll(() => menu.getByText("Open original", { exact: true }).count()).toBe(1);
         await writeFile(
           path.join(artifacts, "menu.png"),
           await takeControlUiViewportScreenshot(page, menu.getByRole("menu"), [
-            menu.getByText("Open in Aurotrone", { exact: true }),
+            menu.getByText("Open in Max", { exact: true }),
           ]),
         );
         await menu.evaluate((element) =>
@@ -125,7 +125,7 @@ suite.define(() => {
         await writeFile(
           path.join(artifacts, "edge-menu.png"),
           await takeControlUiViewportScreenshot(page, menu.getByRole("menu"), [
-            menu.getByText("Open in Aurotrone", { exact: true }),
+            menu.getByText("Open in Max", { exact: true }),
           ]),
         );
         await page.keyboard.press("Escape");
@@ -135,7 +135,7 @@ suite.define(() => {
           true,
         );
         await menuTrigger.click();
-        await menu.getByText("Open in Aurotrone", { exact: true }).waitFor();
+        await menu.getByText("Open in Max", { exact: true }).waitFor();
         if (configured) {
           const opened = page.context().waitForEvent("page");
           await menu.getByText("Open original", { exact: true }).click();

@@ -62,7 +62,7 @@ it.each(["ελεγχοΣ", "ελεγχοσ", "ελεγχος"])(
 it.each([
   [{ context: "About", brandName: "Northstar", attentionCount: 2 }, "(2) About — Northstar"],
   [{ context: "Ask Northstar", brandName: "Northstar" }, "Ask Northstar"],
-  [{ context: "Usage", attentionCount: 3 }, "(3) Usage — Aurotrone"],
+  [{ context: "Usage", attentionCount: 3 }, "(3) Usage — Max"],
 ] as const)("formats document title %j", (options, title) => {
   expect(formatDocumentTitle(options)).toBe(title);
 });
@@ -93,8 +93,8 @@ it("keeps every navigation title and subtitle backed by an English translation",
 });
 
 it("normalizes base paths and trailing route slashes", () => {
-  const bases = ["", "/", "ui", "/apps/aurotrone/"];
-  expect(bases.map(normalizeBasePath)).toEqual(["", "", "/ui", "/apps/aurotrone"]);
+  const bases = ["", "/", "ui", "/apps/max/"];
+  expect(bases.map(normalizeBasePath)).toEqual(["", "", "/ui", "/apps/max"]);
   expect(routeIdFromPath("/chat/")).toBe("chat");
   expect(routeIdFromPath("/ui/chat/", "/ui/")).toBe("chat");
 });
@@ -133,7 +133,7 @@ it("preserves full Activity UUIDs and accepts longer collision-disambiguating pr
   );
   expect(activityPersonFromPath("/activity/renamed-josh-12345678/")).toBe("12345678");
   expect(inferBasePathFromPathname("/activity/josh-12345678")).toBe("");
-  expect(inferBasePathFromPathname("/apps/aurotrone/activity/josh-12345678")).toBe("/apps/aurotrone");
+  expect(inferBasePathFromPathname("/apps/max/activity/josh-12345678")).toBe("/apps/max");
 });
 
 it.each(["/activity/%", "/activity/%2E%2E"])("rejects Activity path %s", (path) => {
@@ -159,8 +159,8 @@ it("round-trips session navigation through the lazy contract seam", () => {
 it("handles direct routes, nested mounts, mount roots, and index.html", () => {
   expectBase("", "/", "/chat", "/custodian", "/settings/connection", "/typo", "/index.html");
   expectBase("/ui", "/ui/chat", "/ui/index.html");
-  expectBase("/apps/aurotrone", "/apps/aurotrone/sessions", "/apps/aurotrone/");
-  expectBase("/__aurotrone__", "/__aurotrone__/");
+  expectBase("/apps/max", "/apps/max/sessions", "/apps/max/");
+  expectBase("/__max__", "/__max__/");
 });
 
 it("never infers a route namespace as a mount base", () => {
@@ -173,7 +173,7 @@ it("never infers a route namespace as a mount base", () => {
     "/focus/terminal",
   );
   expectBase("/ui", "/ui/config", "/ui/settings/appearance");
-  expectBase("/aurotrone", "/aurotrone/focus/dashboard/main");
+  expectBase("/max", "/max/focus/dashboard/main");
   expectBase("/company/focus", "/company/focus/focus/terminal");
 });
 

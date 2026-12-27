@@ -193,7 +193,7 @@ posixIt.for([
     expect(report.readyAttempts).toHaveLength(commands.length);
     if (mode === "macos") {
       expect(report.commands.filter(({ tool }) => tool === "pnpm").map(({ args }) => args)).toEqual(
-        [["release:aurotrone:npm:check"]],
+        [["release:max:npm:check"]],
       );
     }
     expect(report.boundaries).toContainEqual(
@@ -366,7 +366,7 @@ posixIt(
       "--file",
       config,
       "url." + pathToFileURL(origin).href + ".insteadOf",
-      "https://github.com/aurotrone/aurotrone.git",
+      "https://github.com/max/Max.git",
     );
     const workflow = parse(readFileSync(".github/workflows/linux-app-release.yml", "utf8")) as {
       jobs: { validate_release: { steps: { name: string; run?: string }[] } };

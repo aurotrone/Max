@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PreparedPostSessionPluginMigration } from "../infra/state-migrations.types.js";
 
@@ -130,7 +130,7 @@ const preparedPostSessionPluginMigration: PreparedPostSessionPluginMigration = {
 
 describe("doctor session transcript repair", () => {
   let root: string;
-  const fixtureEnv = () => ({ ...process.env, AUROTRONE_STATE_DIR: root });
+  const fixtureEnv = () => ({ ...process.env, MAX_STATE_DIR: root });
   const repair = (options: Parameters<typeof noteSessionTranscriptHealth>[0] = {}) =>
     noteSessionTranscriptHealth({ cfg: {}, env: fixtureEnv(), shouldRepair: true, ...options });
   const expectNote = (text: string) =>
@@ -181,7 +181,7 @@ describe("doctor session transcript repair", () => {
           await params.run(maintenanceAuthority),
       );
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-transcripts-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "max-doctor-transcripts-")),
     );
   });
 
@@ -204,7 +204,7 @@ describe("doctor session transcript repair", () => {
     );
     expect(note).toHaveBeenCalledWith(
       expect.stringMatching(
-        /did not change unchecked sessions[\s\S]*main: session database is unavailable[\s\S]*rerun.*aurotrone doctor/,
+        /did not change unchecked sessions[\s\S]*main: session database is unavailable[\s\S]*rerun.*max doctor/,
       ),
       "Subagent sessions",
     );
@@ -260,7 +260,7 @@ describe("doctor session transcript repair", () => {
       mainKey: "main",
       ownerAgentId: "ops",
       outcomes: [{ kind: "divergent-canonical", canonicalKey: "agent:ops:main" }],
-      warnings: ["source changed; retry aurotrone doctor --fix"],
+      warnings: ["source changed; retry max doctor --fix"],
     });
     await repair({ cfg: { agents: { entries: { ops: {} } } } });
     expectParams(repairCanonicalSessionKeys, { apply: true });
@@ -278,7 +278,7 @@ describe("doctor session transcript repair", () => {
     await repair();
     expectNote("Logical SQLite pages are freed");
     expectNote(
-      'shrinking the on-disk database requires "aurotrone doctor --session-sqlite compact --session-sqlite-all-agents"',
+      'shrinking the on-disk database requires "max doctor --session-sqlite compact --session-sqlite-all-agents"',
     );
   });
 
@@ -303,7 +303,7 @@ describe("doctor session transcript repair", () => {
       targets: [{ storePath, issues }],
       totals: sessionSqliteReport({ issues: issues.length, legacyEntries: 1 }).totals,
     });
-    const env = { ...process.env, AUROTRONE_STATE_DIR: root };
+    const env = { ...process.env, MAX_STATE_DIR: root };
     const cfg = {};
 
     const runtime = {
@@ -321,7 +321,7 @@ describe("doctor session transcript repair", () => {
       options,
       cfgForPersistence: cfg,
       configResult: { cfg },
-      configPath: path.join(root, "aurotrone.json"),
+      configPath: path.join(root, "max.json"),
       sourceConfigValid: true,
       prompter: createDoctorPrompter({ runtime, options }),
     };
@@ -341,7 +341,7 @@ describe("doctor session transcript repair", () => {
     expect(withDoctorSqliteMaintenanceLock).not.toHaveBeenCalled();
     expectParams(runPostSessionPluginDoctorStateRepairs, { maintenanceAuthority: undefined });
     expectNote(
-      'Inspect with "aurotrone doctor --session-sqlite dry-run --session-sqlite-all-agents".',
+      'Inspect with "max doctor --session-sqlite dry-run --session-sqlite-all-agents".',
     );
     showDoctorHealthSummary(ctx);
     const output = runtime.log.mock.calls.map(([line]) => String(line)).join("\n");
@@ -513,7 +513,7 @@ describe("doctor session transcript repair", () => {
     expect(runDoctorSessionSqlite).not.toHaveBeenCalled();
     expectNote(cause.message);
     expectNote("ENOSYS");
-    expectNote('run "aurotrone doctor --fix" for session-store maintenance');
+    expectNote('run "max doctor --fix" for session-store maintenance');
   });
 
   it("keeps non-lock session SQLite import failures fatal", async () => {

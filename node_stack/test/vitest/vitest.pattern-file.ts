@@ -26,7 +26,7 @@ export const sharedVitestExcludePatterns: readonly string[] = Object.freeze([
   "apps/macos/.build/**",
   "**/node_modules/**",
   "**/vendor/**",
-  "dist/Aurotrone.app/**",
+  "dist/Max.app/**",
   "**/._*",
   vitestLiveTestGlob,
   vitestE2eTestGlob,
@@ -232,7 +232,7 @@ export function matchesVitestCliSelection(
 ): boolean {
   const patterns =
     selectedPatterns ??
-    loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env) ??
+    loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env) ??
     narrowIncludePatternsForCli(include, ["node", "vitest", ...args], { scopedDir }) ??
     include;
   const relativeFile = path.posix.relative(scopedDir, file);

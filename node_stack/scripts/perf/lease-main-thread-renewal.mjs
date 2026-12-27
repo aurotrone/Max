@@ -8,16 +8,16 @@ const directory = process.argv[2];
 assert(directory, "Pass a new synthetic STATE_DIR");
 const stateDir = path.resolve(directory);
 mkdirSync(stateDir, { mode: 0o700 });
-process.env.AUROTRONE_STATE_DIR = stateDir;
-process.env.AUROTRONE_HOME = stateDir;
+process.env.MAX_STATE_DIR = stateDir;
+process.env.MAX_HOME = stateDir;
 process.env.HOME = stateDir;
-const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.ts");
+const { openMaxStateDatabase, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.ts");
 const { createWorkerSessionPlacementStore } =
   await import("../../src/gateway/worker-environments/placement-store.ts");
 const { writeConfigMachineStateAsync } =
   await import("../../src/state/config-machine-state-async.ts");
-const database = openAurotroneStateDatabase();
+const database = openMaxStateDatabase();
 const placements = createWorkerSessionPlacementStore({ database });
 const identity = {
   sessionId: "lease-probe",
@@ -117,6 +117,6 @@ try {
     DatabaseSync.prototype.exec = originalExec;
     StatementSync.prototype.run = originalRun;
     StatementSync.prototype.all = originalAll;
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
 }

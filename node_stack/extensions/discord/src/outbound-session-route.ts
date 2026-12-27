@@ -1,10 +1,10 @@
-import { buildThreadAwareOutboundSessionRoute } from "aurotrone/plugin-sdk/channel-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { buildOutboundBaseSessionKey, type RoutePeer } from "aurotrone/plugin-sdk/routing";
+import { buildThreadAwareOutboundSessionRoute } from "max/plugin-sdk/channel-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { buildOutboundBaseSessionKey, type RoutePeer } from "max/plugin-sdk/routing";
 import { parseDiscordTarget } from "./target-parsing.js";
 
 export type ResolveDiscordOutboundSessionRouteParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   accountId?: string | null;
   target: string;

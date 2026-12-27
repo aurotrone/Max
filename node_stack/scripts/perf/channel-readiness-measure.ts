@@ -169,7 +169,7 @@ async function measureRuntimeProbe() {
   assert(values["source-root"], "runtime-probe requires a sealed --source-root");
   assert(!values.reconnecting);
   assert(values.measurement === "timing" || values.measurement === "allocation");
-  assert(process.env.AUROTRONE_STATE_DIR && process.env.HOME, "Use private fixture state");
+  assert(process.env.MAX_STATE_DIR && process.env.HOME, "Use private fixture state");
   const sourceRoot = realpathSync(values["source-root"]);
   const sourceUrl = (file: string) => pathToFileURL(path.join(sourceRoot, file)).href;
   const ownerFiles = [

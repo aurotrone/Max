@@ -28,10 +28,10 @@ export type {
   SandboxResolvedPath,
 } from "../agents/sandbox/fs-bridge.js";
 export type { SandboxContext, SandboxSshConfig } from "../agents/sandbox/types.js";
-export type { AurotroneConfig } from "../config/config.js";
+export type { MaxConfig } from "../config/config.js";
 export type {
-  AurotronePluginToolSandbox,
-  AurotronePluginToolModelExecution,
+  MaxPluginToolSandbox,
+  MaxPluginToolModelExecution,
 } from "../plugins/tool-types.js";
 export type { DirectoryEntry } from "../infra/directory-entries.js";
 export { prepareSandboxProcessCleanup } from "../agents/sandbox/process-cleanup.js";
@@ -70,13 +70,13 @@ export {
   type PluginCommandRunOptions,
   type PluginCommandRunResult,
 } from "./run-command.js";
-export { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+export { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 export {
   tempWorkspaceSync,
   type TempWorkspaceOptions,
   type TempWorkspaceSync,
   withTempWorkspaceSync,
-} from "@aurotrone/fs-safe/temp";
+} from "@max/fs-safe/temp";
 
 export {
   tempWorkspace,

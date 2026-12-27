@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { configureFsSafeNative } from "@aurotrone/fs-safe/config";
+import { configureFsSafeNative } from "@max/fs-safe/config";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import {
   createManagedGitHubProfileId,
@@ -10,7 +10,7 @@ import {
 } from "./github-tool-identity.js";
 
 assert.ok(process.versions.bun, "native canonicalization must execute in Bun");
-const env = { AUROTRONE_STATE_DIR: process.argv[2] };
+const env = { MAX_STATE_DIR: process.argv[2] };
 const profileId = createManagedGitHubProfileId();
 const profileDir = resolveManagedGitHubProfileDir({
   agentId: "synthetic",

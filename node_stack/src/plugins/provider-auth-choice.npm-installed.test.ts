@@ -5,9 +5,9 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { promptAuthConfig } from "../commands/configure.gateway-auth.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createNonExitingRuntime } from "../runtime.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { WizardSelectParams } from "../wizard/prompts.js";
 import { installPluginFromArchive, installPluginFromNpmSpec } from "./install.js";
@@ -48,7 +48,7 @@ afterEach(async () => {
   install.mockReset();
   modelPicker.mockReset();
   resetPluginLoaderTestStateForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
 
@@ -66,7 +66,7 @@ it.each([
     fs.mkdirSync(workspaceDir, { recursive: true });
     const npmConfig = path.join(root, "npmrc");
     fs.writeFileSync(npmConfig, "");
-    const packageName = `@aurotrone/${pluginId}-provider`;
+    const packageName = `@max/${pluginId}-provider`;
     const methods = pluginId === "moonshot" ? ["api-key", "api-key-cn"] : ["api-key"];
     const choices = methods.map((method) => ({
       provider: pluginId,
@@ -105,11 +105,11 @@ it.each([
     await withEnvAsync(
       {
         HOME: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
+        MAX_HOME: root,
+        MAX_STATE_DIR: stateDir,
+        MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_BUNDLED_PLUGINS_DIR: undefined,
         NPM_CONFIG_USERCONFIG: npmConfig,
         npm_config_userconfig: npmConfig,
         NPM_CONFIG_REGISTRY: registry,
@@ -118,11 +118,11 @@ it.each([
         npm_config_cache: path.join(root, "npm-cache"),
       },
       async () => {
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: { mode: "local" },
           plugins: { entries: { [pluginId]: { enabled: true } } },
         };
-        const archivePath = path.join(root, `aurotrone-${pluginId}-provider-1.0.0.tgz`);
+        const archivePath = path.join(root, `max-${pluginId}-provider-1.0.0.tgz`);
         const installOptions = {
           expectedPluginId: pluginId,
           config,

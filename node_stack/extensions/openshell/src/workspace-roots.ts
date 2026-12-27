@@ -1,6 +1,6 @@
 import path from "node:path";
 
-const MATERIALIZED_SKILLS_REMOTE_PATH = ".aurotrone/sandbox-skills";
+const MATERIALIZED_SKILLS_REMOTE_PATH = ".max/sandbox-skills";
 
 export function resolveRemoteMaterializedSkillsWorkspaceDir(remoteWorkspaceDir: string): string {
   const root = remoteWorkspaceDir.replace(/\\/g, "/").replace(/\/+$/, "") || "/";

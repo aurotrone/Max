@@ -22,7 +22,7 @@ function runFixture(
     env?: NodeJS.ProcessEnv;
   } = {},
 ) {
-  const root = tempDirs.make("aurotrone-simslim-");
+  const root = tempDirs.make("max-simslim-");
   const bin = path.join(root, "bin");
   const installDir = path.join(root, "private tools");
   mkdirSync(bin);
@@ -81,7 +81,7 @@ if (tool === "uname") {
         PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
         TMPDIR: root,
         CI: "true",
-        AUROTRONE_CI_SIMSLIM_BINARY: path.join(bin, "simslim"),
+        MAX_CI_SIMSLIM_BINARY: path.join(bin, "simslim"),
         SIMSLIM_FIXTURE_ROOT: root,
         SIMSLIM_FIXTURE_OS: options.os ?? "Darwin",
         SIMSLIM_FIXTURE_ARCH: options.arch ?? "arm64",
@@ -170,10 +170,10 @@ describe.skipIf(process.platform === "win32")("iOS simulator preparation", () =>
   });
 
   it.each([
-    { options: { args: [], env: { CI: "", AUROTRONE_CI_SIMSLIM_BINARY: "" } }, enabled: false },
+    { options: { args: [], env: { CI: "", MAX_CI_SIMSLIM_BINARY: "" } }, enabled: false },
     { options: { env: { CI: "" } }, enabled: true },
-    { options: { env: { AUROTRONE_CI_SIMSLIM_BINARY: "simslim" } }, enabled: true },
-    { options: { env: { AUROTRONE_CI_SIMSLIM_BINARY: "/missing-simslim" } }, enabled: true },
+    { options: { env: { MAX_CI_SIMSLIM_BINARY: "simslim" } }, enabled: true },
+    { options: { env: { MAX_CI_SIMSLIM_BINARY: "/missing-simslim" } }, enabled: true },
     { options: { args: [] }, enabled: true },
     { options: { args: ["booted"] }, enabled: true },
   ])("makes no tool calls without valid opt-in admission: %j", ({ options, enabled }) => {

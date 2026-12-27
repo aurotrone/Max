@@ -20,10 +20,10 @@ permissions:
 jobs:
   android:
     name: Critical Security (android)
-    if: (github.event_name != 'schedule' || github.repository == 'aurotrone/aurotrone')
+    if: (github.event_name != 'schedule' || github.repository == 'max/Max')
     runs-on: >-
-      ${{ vars.AUROTRONE_CI_RUNNER_BACKEND == 'boat' && github.event_name == 'schedule' &&
-          github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main' &&
+      ${{ vars.MAX_CI_RUNNER_BACKEND == 'boat' && github.event_name == 'schedule' &&
+          github.repository == 'max/Max' && github.ref == 'refs/heads/main' &&
           'boat-xlarge' || github.event_name == 'workflow_dispatch' &&
           'ubuntu-24.04' || 'blacksmith-8vcpu-ubuntu-2404' }}
     timeout-minutes: 45

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { collectPluginDoctorStateMigrationPlans } from "../infra/state-migrations.plugin-doctor.js";
@@ -267,7 +267,7 @@ it.skipIf(Boolean(process.versions.bun)).each([
   "pins dependencies at the owning Doctor surface: $scope",
   async ({ official, eager, dynamic }) => {
     const modules = fs.realpathSync(dirs.make("doctor-config-repair-"));
-    const rootDir = path.join(modules, "node_modules", "@aurotrone", "fixture");
+    const rootDir = path.join(modules, "node_modules", "@max", "fixture");
     const dependency = "node_modules/state-only/schema.json";
     writeTree(modules, {
       "node_modules/state-only/package.json": {

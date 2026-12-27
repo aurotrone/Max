@@ -3,12 +3,12 @@ import {
   createConfigResolutionFacts,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { inspectPluginCredentialValue } from "./credential-inspection.js";
 
 const path = ["plugins", "entries", "example", "config", "search", "key"];
 const descriptor = { path, label: "Search key", envVars: ["EXAMPLE_KEY"] };
-const config = (value: unknown): AurotroneConfig => ({
+const config = (value: unknown): MaxConfig => ({
   plugins: { entries: { example: { config: { search: { key: value } } } } },
 });
 

@@ -1,11 +1,11 @@
-# Aurotrone Microsoft Teams
+# Max Microsoft Teams
 
-Official Aurotrone channel plugin for Microsoft Teams bot conversations.
+Official Max channel plugin for Microsoft Teams bot conversations.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/msteams
+max plugins install @max/msteams
 ```
 
-Configure the Teams bot credentials and trusted service URLs in Aurotrone, then connect the bot to the teams or chats where agents should operate.
+Configure the Teams bot credentials and trusted service URLs in Max, then connect the bot to the teams or chats where agents should operate.

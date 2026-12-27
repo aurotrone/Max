@@ -58,7 +58,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   resetCronModelProviderPreflightCacheForTest();
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", undefined);
+  vi.stubEnv("MAX_PROXY_ACTIVE", undefined);
   requestedPaths.length = 0;
   socketClosures.length = 0;
   expectedConnections = 1;

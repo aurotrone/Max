@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   GatewayProtocolRequestError,
@@ -698,7 +698,7 @@ it.each([
 );
 
 const juneStaleConnection = "gateway closed (1011): gateway message handler unavailable";
-const legacyResident = { pid: 42, state: "alive", path: "/tmp/aurotrone-fixture/gateway.lock" };
+const legacyResident = { pid: 42, state: "alive", path: "/tmp/max-fixture/gateway.lock" };
 
 async function expectNormalDeadline(f: ReturnType<typeof fixture>) {
   const running = f.run();

@@ -1,8 +1,8 @@
 import {
   renderPresentationForDelivery,
   type MessagePresentationBlock,
-} from "aurotrone/plugin-sdk/interactive-runtime";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/interactive-runtime";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { Value } from "typebox/value";
 import { describe, expect, it } from "vitest";
 import { createActionCard } from "./flex-templates/basic-cards.js";

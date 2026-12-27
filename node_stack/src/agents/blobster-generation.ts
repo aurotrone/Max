@@ -1,6 +1,6 @@
 import { html, parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { z } from "zod";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createLlmOperatorAuthorizationError } from "../plugins/runtime/runtime-llm-error.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { resolveAgentWorkspaceDir } from "./agent-scope.js";
@@ -16,7 +16,7 @@ import { prepareUtilityCompletionForAgent } from "./utility-completion.js";
 
 const LICENSE = `MIT License
 
-Copyright (c) 2026 Aurotrone Foundation
+Copyright (c) 2026 Max Foundation
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -217,7 +217,7 @@ export function renderBlobsterSvgFromDesignText(text: string): {
 }
 
 export async function generateBlobsterForAgent(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   prompt: string;
   assertCurrent: () => void;

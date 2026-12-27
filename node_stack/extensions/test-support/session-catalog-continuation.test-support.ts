@@ -1,7 +1,7 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { vi } from "vitest";
 
-type SessionRuntime = AurotronePluginApi["runtime"]["agent"]["session"];
+type SessionRuntime = MaxPluginApi["runtime"]["agent"]["session"];
 
 export function createSessionCatalogContinuationStore(pluginOwnerId: string, sessionId: string) {
   const entries: ReturnType<NonNullable<SessionRuntime["listSessionEntries"]>> = [];

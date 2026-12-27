@@ -1,7 +1,7 @@
-import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { BaseProbeResult } from "max/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { runChannelProbe } from "max/plugin-sdk/text-utility-runtime";
 import type { ZcaUserInfo } from "./types.js";
 import { getZaloUserInfo } from "./zalo-js.js";
 

@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -50,7 +50,7 @@ it("lets plugin threading adapters suppress the generic message-id fallback", ()
       ReplyToId: "spaces/AAA/threads/short",
       ReplyToIdFull: "spaces/AAA/threads/full",
     },
-    config: { channels: { googlechat: { replyToMode: "all" } } } as AurotroneConfig,
+    config: { channels: { googlechat: { replyToMode: "all" } } } as MaxConfig,
     hasRepliedRef: undefined,
   });
 
@@ -103,7 +103,7 @@ it("sanitizes leaked internal runtime context from formatted run labels", () => 
     formatRunLabel({
       ...baseRun,
       label:
-        "Aurotrone runtime context (internal):\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n[Internal task completion event]\nsource: subagent",
+        "Max runtime context (internal):\nThis context is runtime-generated, not user-authored. Keep internal details private.\n\n[Internal task completion event]\nsource: subagent",
     }),
   ).toBe("subagent");
 });

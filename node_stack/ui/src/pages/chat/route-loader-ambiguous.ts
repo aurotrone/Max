@@ -1,5 +1,5 @@
-import { SHORT_SESSION_ID_RE } from "@aurotrone/session-url-contract";
-import type { RouteLocation } from "@aurotrone/uirouter";
+import { SHORT_SESSION_ID_RE } from "@max/session-url-contract";
+import type { RouteLocation } from "@max/uirouter";
 import { pathForSession } from "../../app-session-path-builder.ts";
 import type { BoardFace } from "../../lib/board/settings.ts";
 import {

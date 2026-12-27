@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelRuntimeSnapshot } from "../server-channel-runtime.types.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
@@ -101,9 +101,9 @@ function startArgs(accountId: string) {
 }
 
 function missingPluginHint(channelId: string, label: string) {
-  const installSpec = `aurohub:@aurotrone/${channelId}`;
-  const installCommand = `aurotrone plugins install ${installSpec}`;
-  const doctorFixCommand = "aurotrone doctor --fix";
+  const installSpec = `aurohub:@max/${channelId}`;
+  const installCommand = `max plugins install ${installSpec}`;
+  const doctorFixCommand = "max doctor --fix";
   return {
     pluginId: channelId,
     channelId,
@@ -118,7 +118,7 @@ function missingPluginHint(channelId: string, label: string) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.normalizeChannelId.mockImplementation((channelId: string) =>
-    channelId === "wechat" || channelId === "weixin" ? "aurotrone-weixin" : channelId,
+    channelId === "wechat" || channelId === "weixin" ? "max-weixin" : channelId,
   );
   mocks.resolveMissingOfficialExternalChannelPluginRepairHints.mockReturnValue([]);
 });
@@ -133,7 +133,7 @@ describe("webHandlers web.login.start", () => {
 
     expectInvalidRequest(
       respond,
-      "web login provider is not available. Install the official external plugin with: aurotrone plugins install aurohub:@aurotrone/whatsapp, or run: aurotrone doctor --fix.",
+      "web login provider is not available. Install the official external plugin with: max plugins install aurohub:@max/whatsapp, or run: max doctor --fix.",
     );
     expect(mocks.resolveMissingOfficialExternalChannelPluginRepairHints).toHaveBeenCalledWith({
       config: { channels: { whatsapp: { enabled: true } } },
@@ -164,7 +164,7 @@ describe("webHandlers web.login.start", () => {
 
     expectInvalidRequest(
       respond,
-      "web login provider is not available. Configured official external channel plugins are missing for WhatsApp, Signal. Install them with: aurotrone plugins install aurohub:@aurotrone/whatsapp; aurotrone plugins install aurohub:@aurotrone/signal, or run: aurotrone doctor --fix.",
+      "web login provider is not available. Configured official external channel plugins are missing for WhatsApp, Signal. Install them with: max plugins install aurohub:@max/whatsapp; max plugins install aurohub:@max/signal, or run: max doctor --fix.",
     );
   });
 
@@ -289,7 +289,7 @@ describe("webHandlers web.login.start", () => {
     });
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: whatsappLogin, loginWithQrWait: vi.fn() }),
-      provider({ loginWithQrStart: weixinLogin, loginWithQrWait: vi.fn() }, "aurotrone-weixin"),
+      provider({ loginWithQrStart: weixinLogin, loginWithQrWait: vi.fn() }, "max-weixin"),
     ]);
     const respond = await invokeWeb("web.login.start", { channel: "wechat", accountId: "work" });
 
@@ -378,7 +378,7 @@ describe("webHandlers web.login.start", () => {
     const weixinLogin = vi.fn();
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: whatsappLogin }),
-      provider({ loginWithQrStart: weixinLogin }, "aurotrone-weixin"),
+      provider({ loginWithQrStart: weixinLogin }, "max-weixin"),
     ]);
     await invokeWeb("web.login.start", {});
 
@@ -434,7 +434,7 @@ describe("webHandlers web.login.wait", () => {
     const weixinWait = vi.fn().mockResolvedValue({ connected: true, message: "connected" });
     mocks.listChannelPlugins.mockReturnValue([
       provider({ loginWithQrStart: vi.fn(), loginWithQrWait: whatsappWait }),
-      provider({ loginWithQrStart: vi.fn(), loginWithQrWait: weixinWait }, "aurotrone-weixin"),
+      provider({ loginWithQrStart: vi.fn(), loginWithQrWait: weixinWait }, "max-weixin"),
     ]);
     await invokeWeb("web.login.wait", {
       channel: "weixin",

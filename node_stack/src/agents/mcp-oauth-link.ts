@@ -1,6 +1,6 @@
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
 import { resolveGatewayPort } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveOperatorMcpOAuthConnection } from "../plugins/mcp-auth-status.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
@@ -11,7 +11,7 @@ import type { ResolvedHttpMcpTransportConfig } from "./mcp-transport-config.js";
 
 export const MCP_OAUTH_LINK_CALLBACK_PATH = "/oauth/mcp/callback";
 
-function resolveMcpOAuthLinkRedirectUrl(cfg: AurotroneConfig): string {
+function resolveMcpOAuthLinkRedirectUrl(cfg: MaxConfig): string {
   return `${resolveGatewayPublicOrigin(cfg) ?? `http://127.0.0.1:${resolveGatewayPort(cfg)}`}${MCP_OAUTH_LINK_CALLBACK_PATH}`;
 }
 
@@ -26,7 +26,7 @@ export type McpOAuthLinkStart =
     };
 
 type ConnectionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   metadata?: PluginMetadataSnapshot;
   serverName: string;
 };

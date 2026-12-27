@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect } from "vitest";
 import type { ManagedServiceBoundaryOptions } from "./update-managed-service-handoff-boundary-contract.test-support.js";
 import type { ManagedServiceManagerBoundaryResult } from "./update-managed-service-handoff-lifecycle.test-support.js";
@@ -47,7 +47,7 @@ export function registerManagedCampaignFailureTests(
     async ({ updaterNotification, structuredFacts, gatewayHealth }) => {
       const reason = "update-recovery-pending";
       const diagnostic =
-        "Package publication recovery permissions are unsafe: /fixture/.aurotrone.package-activation-test (mode 0750, nlink 2).";
+        "Package publication recovery permissions are unsafe: /fixture/.max.package-activation-test (mode 0750, nlink 2).";
       const failureMessage = "Package publication is incomplete.";
       const facts = [
         {
@@ -75,7 +75,7 @@ export function registerManagedCampaignFailureTests(
             steps: [
               {
                 name: "package-activation",
-                command: "aurotrone update",
+                command: "max update",
                 cwd: "",
                 durationMs: 0,
                 exitCode: 1,

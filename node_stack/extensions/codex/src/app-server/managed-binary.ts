@@ -8,12 +8,12 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
-import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-registration";
+import { coerceErrorMessage } from "max/plugin-sdk/error-runtime";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { resolveNodeHostExecutable } from "max/plugin-sdk/node-host";
+import { canAccess } from "max/plugin-sdk/path-existence-runtime";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import { parse as parseSemver } from "semver";
 import type { CodexAppServerStartOptions, CodexManagedCommandOrder } from "./config.js";
 import { resolveMacOSDesktopCodexAppServerCommandCandidates } from "./desktop-app-paths.js";
@@ -34,7 +34,7 @@ const NATIVE_TARGET_TRIPLES = new Map([
 ]);
 
 const registeredCodexPlugin = resolveGlobalSingleton<{ root?: string }>(
-  Symbol.for("aurotrone.codexManagedPluginRoot"),
+  Symbol.for("max.codexManagedPluginRoot"),
   () => ({}),
 );
 
@@ -59,7 +59,7 @@ type InstalledCodexAppServerState = {
 };
 
 const installedCodex = resolveGlobalSingleton<InstalledCodexAppServerState>(
-  Symbol.for("aurotrone.codexInstalledAppServer"),
+  Symbol.for("max.codexInstalledAppServer"),
   () => ({}),
   (state) => {
     delete state.selection;
@@ -365,8 +365,8 @@ export async function resolveManagedCodexAppServerStartOptions(
     throw new Error(
       [
         `Managed Codex app-server binary was not found for ${MANAGED_CODEX_APP_SERVER_PACKAGE}.`,
-        "Reinstall or update Aurotrone, or run pnpm install in a source checkout.",
-        "Set plugins.entries.codex.config.appServer.command or AUROTRONE_CODEX_APP_SERVER_BIN to use a custom Codex binary.",
+        "Reinstall or update Max, or run pnpm install in a source checkout.",
+        "Set plugins.entries.codex.config.appServer.command or MAX_CODEX_APP_SERVER_BIN to use a custom Codex binary.",
       ].join(" "),
     );
   }

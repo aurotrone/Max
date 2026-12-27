@@ -109,18 +109,18 @@ describe("Control UI focus locations", () => {
 
   it("infers focus-aware base paths without overriding an explicit base", () => {
     expect(inferControlUiFocusBasePath("/focus/terminal")).toBe("");
-    expect(inferControlUiFocusBasePath("/aurotrone/focus/desktop")).toBe("/aurotrone");
+    expect(inferControlUiFocusBasePath("/max/focus/desktop")).toBe("/max");
     expect(inferControlUiFocusBasePath("/company/focus/focus/terminal")).toBe("/company/focus");
     expect(inferControlUiFocusBasePath("/focused/terminal")).toBeNull();
-    expect(parseControlUiFocusLocation("/aurotrone/focus/terminal", "/other")).toBeNull();
+    expect(parseControlUiFocusLocation("/max/focus/terminal", "/other")).toBeNull();
   });
 
   it("rejects dashboard paths outside the configured base", () => {
-    expect(buildControlUiFocusPath({ kind: "dashboard", path: dashboard }, "/aurotrone")).toBeNull();
+    expect(buildControlUiFocusPath({ kind: "dashboard", path: dashboard }, "/max")).toBeNull();
   });
 
   it.each([
-    [`/aurotrone/focus${dashboard}/`, "/aurotrone", dashboardTarget(`/aurotrone${dashboard}`)],
+    [`/max/focus${dashboard}/`, "/max", dashboardTarget(`/max${dashboard}`)],
     [
       "/focus/desktop/control/session/a%3Ab",
       "",

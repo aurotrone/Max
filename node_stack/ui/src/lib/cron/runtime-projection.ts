@@ -1,4 +1,4 @@
-import { timestampMsToIsoString } from "@aurotrone/normalization-core/number-coercion";
+import { timestampMsToIsoString } from "@max/normalization-core/number-coercion";
 import type { CronCompactJob, CronJob } from "../../api/types.ts";
 import type { Runtime } from "./inventory-connection.ts";
 

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { acceptCompactionSuccessor } from "../agents/embedded-agent-runner/compaction-successor.js";
@@ -42,7 +42,7 @@ import { RETAINED_PLUGIN_STATE_NAMESPACE_PREFIX } from "../plugin-state/plugin-s
 import * as pluginStateWorker from "../plugin-state/plugin-state-worker-client.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { createGatewayCronTargetResolver } from "./server-cron-targets.js";
 import {
   installRequesterCronAuthorityTestHooks,
@@ -648,7 +648,7 @@ it.each([
         expect(turns.pop()).toEqual([]);
       } else if (mode === "interrupted edit") {
         const edit = () => cron.update(job.id, { state: { lastError: "updated" } });
-        const { db } = openAurotroneStateDatabase();
+        const { db } = openMaxStateDatabase();
         db.exec(`CREATE TRIGGER reject_notice_discard BEFORE DELETE ON plugin_state_entries
           WHEN OLD.plugin_id = 'core:cron-deferred-notices'
           BEGIN SELECT RAISE(ABORT, 'notice delete busy'); END`);
@@ -694,7 +694,7 @@ it.each([
     }
     if (mode === "failed recovery") {
       const before = await noticeStore(job.id).entries();
-      const { db } = openAurotroneStateDatabase();
+      const { db } = openMaxStateDatabase();
       db.exec(`CREATE TRIGGER reject_notice_move BEFORE UPDATE OF value_json ON plugin_state_entries
         WHEN OLD.plugin_id = 'core:cron-deferred-notices'
         BEGIN SELECT RAISE(ABORT, 'notice write busy'); END`);

@@ -29,20 +29,20 @@ describe("qa-lab web search provider", () => {
     const tool = createSearchTool();
 
     const result = await tool.execute({
-      query: "Aurotrone runtime parity fixed query",
+      query: "Max runtime parity fixed query",
       count: 2,
     });
 
     expect(result).toMatchObject({
-      query: "Aurotrone runtime parity fixed query",
+      query: "Max runtime parity fixed query",
       results: [
         {
-          url: "https://docs.aurotrone.ai/qa-lab/search-fixture/1",
-          siteName: "docs.aurotrone.ai",
+          url: "https://docs.max.ai/qa-lab/search-fixture/1",
+          siteName: "docs.max.ai",
         },
         {
-          url: "https://docs.aurotrone.ai/qa-lab/search-fixture/2",
-          siteName: "docs.aurotrone.ai",
+          url: "https://docs.max.ai/qa-lab/search-fixture/2",
+          siteName: "docs.max.ai",
         },
       ],
     });

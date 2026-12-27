@@ -47,17 +47,17 @@ if (values.fixture) {
 const workspace = values.fixture
   ? path.join(values.fixture, "fixture-worktrees", "team-shape-project-0")
   : path.join(root, "workspace");
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const port = await getFreePort();
 const token = "synthetic-reload-admission-proof";
 process.env = createGatewayBenchEnv(path.join(root, "home"), configPath, {
   startupTrace: false,
   caseEnv: {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_SKIP_PROVIDERS: "1",
+    MAX_STATE_DIR: root,
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_SKIP_PROVIDERS: "1",
     TMPDIR: path.join(root, "tmp"),
   },
 });
@@ -68,7 +68,7 @@ for (const id of pluginIds) {
   const dir = path.join(root, "plugins", id);
   mkdirSync(dir);
   writeFileSync(
-    path.join(dir, "aurotrone.plugin.json"),
+    path.join(dir, "max.plugin.json"),
     JSON.stringify({
       id,
       name: id === "reload-proof" ? "Reload proof" : id,
@@ -174,7 +174,7 @@ const cfg = {
       skills: [],
       maxConcurrent: 32,
       model: { primary: "proof/reload-proof" },
-      models: { "proof/reload-proof": { agentRuntime: { id: "aurotrone" } } },
+      models: { "proof/reload-proof": { agentRuntime: { id: "max" } } },
     },
     entries: {
       main: { workspace, tools: { alsoAllow: ["reload_probe"] } },
@@ -238,7 +238,7 @@ const client = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   token,
   origin: `http://127.0.0.1:${port}`,
-  clientName: "aurotrone-control-ui",
+  clientName: "max-control-ui",
   mode: "webchat",
   platform: "web",
   scopes: ["operator.admin"],

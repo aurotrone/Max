@@ -2,12 +2,12 @@ import fs from "node:fs";
 import "./session-utils-provider.test-support.js";
 import os from "node:os";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { resolveLegacyInheritedAuthAgentId } from "../agents/legacy-inherited-auth-dir.js";
 import { configFor, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { applyModelDefaults } from "../config/defaults.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions.js";
@@ -24,7 +24,7 @@ import { validateConfigObjectRaw } from "../config/validation-core.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import type { GatewayModelCatalogSnapshot } from "./server-model-catalog.types.js";
 import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
@@ -75,7 +75,7 @@ function catalogModel(
   return { provider, id, name: id, ...fields };
 }
 
-const mainAgentConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
+const mainAgentConfig: MaxConfig = { agents: { entries: { main: {} } } };
 
 function imessageEntry(chatType: "direct" | "group", to: string, label: string, from = to) {
   return {
@@ -95,13 +95,13 @@ function slackChannelEntry(): Partial<SessionEntry> {
   };
 }
 
-function installConfig(cfg: AurotroneConfig) {
+function installConfig(cfg: MaxConfig) {
   setRuntimeConfigSnapshot(cfg);
   onTestFinished(() => resetConfigRuntimeState());
 }
 
 function listSessions(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   store: Record<string, SessionEntry>,
   opts: Parameters<typeof listSessionFixture>[0]["opts"],
 ) {
@@ -119,8 +119,8 @@ test("resolves fixed-store and auth owners independently of retained Doctor owne
         },
         entries: { ops: {}, research: {} },
       },
-      session: { mainKey: "work", store: "/tmp/aurotrone-fixed-sessions.json" },
-    } satisfies AurotroneConfig,
+      session: { mainKey: "work", store: "/tmp/max-fixed-sessions.json" },
+    } satisfies MaxConfig,
     "ops",
   );
   expect(resolveSessionStoreKey({ cfg, sessionKey: "incident-42" })).toBe("agent:ops:incident-42");
@@ -145,7 +145,7 @@ test("resolves fixed-store and auth owners independently of retained Doctor owne
 test("projects a channel avatar route without exposing its media-store reference", () => {
   const key = "agent:main:discord:direct:user-1";
   const localReference = "/private/state/media/inbound/avatar.png";
-  const cfg: AurotroneConfig = { gateway: { controlUi: { basePath: "/control" } } };
+  const cfg: MaxConfig = { gateway: { controlUi: { basePath: "/control" } } };
   const avatarEntry = (avatar: string): SessionEntry => ({
     ...makeSession("avatar-session"),
     delivery: normalizeSessionDeliveryState({
@@ -165,7 +165,7 @@ test("projects a channel avatar route without exposing its media-store reference
   const row = readRow(avatarEntry(localReference));
 
   expect(row.channelAvatarUrl).toMatch(
-    /^\/control\/__aurotrone__\/channel-avatar\/agent%3Amain%3Adiscord%3Adirect%3Auser-1\?v=[A-Za-z0-9_-]{12}$/,
+    /^\/control\/__max__\/channel-avatar\/agent%3Amain%3Adiscord%3Adirect%3Auser-1\?v=[A-Za-z0-9_-]{12}$/,
   );
   expect(row.origin).toEqual({ provider: "discord", to: "user:user-1" });
   expect(JSON.stringify(row)).not.toContain(localReference);
@@ -238,7 +238,7 @@ describe("gateway session utils", () => {
         entries: { roboauro: { identity: { name: "Roboauro", avatar: "avatar.png" } } },
       },
       gateway: { controlUi: { basePath: "/control" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(projectSessionActor({ type: "agent", id: "roboauro" }, new Map(), cfg)).toEqual({
       type: "agent",
@@ -512,14 +512,14 @@ describe("gateway session utils", () => {
       ];
       const cfg = createModelDefaultsConfig({
         primary: "ollama/qwen3:8b",
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
       });
       const entry: SessionEntry = {
         sessionId: "session-1",
         updatedAt: 1,
         modelProvider: "ollama",
         model: "qwen3:8b",
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextWindow: String(before),
         contextTokens: before,
         contextTokensSource: "runtime",
@@ -543,7 +543,7 @@ describe("gateway session utils", () => {
         next: entry,
         patch: { key: "agent:main:main", contextWindow: String(after) },
         resolveDefaultModel: () => ({ provider: "ollama", model: "qwen3:8b" }),
-        runtimeId: () => "aurotrone",
+        runtimeId: () => "max",
         routeVariants: () => catalog,
         *loadModelCatalog() {
           yield;
@@ -642,7 +642,7 @@ describe("gateway session utils", () => {
       modelCatalog: [
         catalogModel("openai", "gpt-5.6-sol", { name: "GPT 5.6 Sol", reasoning: true }),
       ],
-      storePath: "/tmp/aurotrone-sessions.json",
+      storePath: "/tmp/max-sessions.json",
       targetAgentId: "main",
     });
 
@@ -775,7 +775,7 @@ describe("gateway session utils", () => {
   });
 
   test("refreshes forum topic titles without replacing sessions or explicit labels", async () => {
-    await withStateDirEnv("aurotrone-topic-session-title-", async ({ stateDir }) => {
+    await withStateDirEnv("max-topic-session-title-", async ({ stateDir }) => {
       const storePath = path.join(stateDir, "sessions.json");
       const key = "agent:main:telegram:group:-1001234567890:topic:42";
       const siblingKey = "agent:main:telegram:group:-1001234567890:topic:43";
@@ -895,7 +895,7 @@ describe("gateway session utils", () => {
           defaults: { sessionStore: { agentId: owner } },
           entries: { ops: {}, research: {} },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       if (owner === "ops") {
         expect(resolveSessionStoreKey({ cfg, sessionKey: "main" })).toBe("agent:ops:main");
         expect(resolveSessionStoreKey({ cfg, sessionKey: "thread-1" })).toBe("agent:ops:thread-1");
@@ -915,7 +915,7 @@ describe("gateway session utils", () => {
     const cfg = {
       session: { scope: "global", mainKey: "work" },
       agents: { entries: { ops: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     expect(resolveSessionStoreKey({ cfg, sessionKey: "main" })).toBe("global");
     const target = await resolveGatewaySessionStoreTargetInWorker({
       cfg,
@@ -996,7 +996,7 @@ describe("gateway session utils", () => {
       const cfg = {
         session: { store: agentStore(stateDir) },
         agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       for (const agentId of ["ops", "research"]) {
         await replaceSessionEntry(
           {
@@ -1038,7 +1038,7 @@ describe("gateway session utils", () => {
           readOnly: true,
           exactRead: true,
         }),
-      ).rejects.toThrow("aurotrone doctor --fix");
+      ).rejects.toThrow("max doctor --fix");
     });
   });
 
@@ -1108,7 +1108,7 @@ describe("gateway session utils", () => {
       const cfg = {
         session: { store: storeTemplate },
         agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
-      } as AurotroneConfig;
+      } as MaxConfig;
       setRuntimeConfigSnapshot(cfg, cfg);
 
       const loaded = await loadSessionEntryAsync("agent:main:main", { agentId: "research" });
@@ -1132,7 +1132,7 @@ describe("gateway session utils", () => {
           { agentId: "main", sessionKey: key, storePath },
           { sessionId: "incognito-owner", updatedAt: 1, incognito: true },
         );
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           session: { store: agentStore(stateDir) },
           agents: { entries: { ops: {} } },
         };
@@ -1144,7 +1144,7 @@ describe("gateway session utils", () => {
             exactRead,
           });
           expect(target.storePath).toBe(
-            resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+            resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
           );
           expect(target.storeKeys).toEqual([requestedKey]);
           expect(target.store[requestedKey]?.sessionId).toBe(
@@ -1159,14 +1159,14 @@ describe("gateway session utils", () => {
   test("loadSessionEntry rejects deleted main aliases when mainKey is customized", async () => {
     await withConfiguredStateDir("session-utils-load-deleted-main-alias-", async ({ stateDir }) => {
       const { storeTemplate } = seedDeletedMainStores(stateDir, "work");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         session: { mainKey: "work", store: storeTemplate },
         agents: { entries: { ops: {} } },
       };
       setRuntimeConfigSnapshot(cfg, cfg);
 
       await expect(loadSessionEntryAsync("agent:main:work")).rejects.toThrow(
-        "aurotrone doctor --fix",
+        "max doctor --fix",
       );
     });
   });
@@ -1175,7 +1175,7 @@ describe("gateway session utils", () => {
     const cfg = {
       session: { mainKey: "work" },
       agents: { entries: { ops: {} } },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const store: Record<string, SessionEntry> = {
       "agent:ops:work": makeSession("sess-stale"),
       "agent:ops:main": makeSession("sess-fresh", { updatedAt: 2 }),
@@ -1187,7 +1187,7 @@ describe("gateway session utils", () => {
         key: "agent:ops:main",
         store,
       }),
-    ).rejects.toThrow("aurotrone doctor --fix");
+    ).rejects.toThrow("max doctor --fix");
   });
 
   test("listAgentsForGateway rejects avatar symlink escapes outside workspace", async () => {
@@ -1226,22 +1226,22 @@ describe("gateway session utils", () => {
   });
 
   test("listAgentsForGateway preserves canonical roster kinds", async () => {
-    await withStateDirEnv("aurotrone-agent-list-kinds-", async ({ stateDir }) => {
-      fs.mkdirSync(path.join(stateDir, "agents", "aurotrone"), { recursive: true });
+    await withStateDirEnv("max-agent-list-kinds-", async ({ stateDir }) => {
+      fs.mkdirSync(path.join(stateDir, "agents", "max"), { recursive: true });
       fs.mkdirSync(path.join(stateDir, "agents", "research"), { recursive: true });
 
       const result = await listAgentsForGateway({}, { includeSystem: true });
 
       expect(result.agents.map(({ id, kind }) => ({ id, kind }))).toEqual([
         { id: "main", kind: "agent" },
-        { id: "aurotrone", kind: "system" },
+        { id: "max", kind: "system" },
         { id: "research", kind: "agent" },
       ]);
     });
   });
 
   test("listAgentsForGateway uses the model catalog for per-agent thinking metadata", async () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       session: { mainKey: "main" },
       agents: {
         defaults: { model: { primary: "local/custom-reasoner" } },
@@ -1288,7 +1288,7 @@ describe("gateway session utils", () => {
           },
           entries: { main: {} },
         },
-      } as AurotroneConfig;
+      } as MaxConfig;
       const catalog = [
         catalogModel("openai", "gpt-5.6-sol", { name: "GPT-5.6 Sol", reasoning: true }),
       ];
@@ -1321,7 +1321,7 @@ describe("gateway session utils", () => {
 });
 
 describe("session list selected model display", () => {
-  const fixtureStorePath = useSessionStoreFixture("aurotrone-session-model-list-");
+  const fixtureStorePath = useSessionStoreFixture("max-session-model-list-");
 
   test("searches a selected agent's global row in an ownerless explicit fleet", async () => {
     const now = Date.now();
@@ -1335,7 +1335,7 @@ describe("session list selected model display", () => {
             work: { model: { primary: "anthropic/claude-opus-4-6" } },
           },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       storePath: fixtureStorePath(),
       store: {
         global: makeSession("global", { updatedAt: now }),
@@ -1385,11 +1385,11 @@ describe("deriveSessionTitle", () => {
 describe("resolveGatewayModelSupportsImages", () => {
   type Model = GatewayModelCatalogSnapshot["entries"][number];
   type Facts = Partial<GatewayModelCatalogSnapshot>;
-  type Provider = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
+  type Provider = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>[string];
   const configuredProvider = (
     baseUrl: string,
     models: Provider["models"] = [],
-  ): AurotroneConfig => ({
+  ): MaxConfig => ({
     models: { providers: { openai: { baseUrl, models } } },
   });
   const vision: Model = catalogModel("openai", "gpt-5.4", {

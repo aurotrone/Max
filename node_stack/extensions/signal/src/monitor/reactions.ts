@@ -1,8 +1,8 @@
-import type { StatusReactionController } from "aurotrone/plugin-sdk/channel-feedback";
-import type { SignalReactionNotificationMode } from "aurotrone/plugin-sdk/config-contracts";
-import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { StatusReactionController } from "max/plugin-sdk/channel-feedback";
+import type { SignalReactionNotificationMode } from "max/plugin-sdk/config-contracts";
+import { asPositiveFiniteNumber } from "max/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "max/plugin-sdk/text-utility-runtime";
 import { isSignalSenderAllowed, type SignalSender } from "../identity.js";
 import type { SignalReactionMessage } from "./event-handler.types.js";
 

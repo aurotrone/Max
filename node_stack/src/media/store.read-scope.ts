@@ -6,7 +6,7 @@ import {
   buildRandomTempFilePath,
   readDirectoryIdentity,
   sameFileIdentity,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 import { syncDirectoryBestEffort } from "../infra/directory-durability.js";
 import { FsSafeError, root } from "../infra/fs-safe.js";
 import { registerProcessExitCleanup } from "../infra/process-exit-cleanup.js";
@@ -42,7 +42,7 @@ export async function writeReadScopeMediaBuffer(params: {
   });
 }
 
-const exitCleanups = resolveGlobalSingleton(Symbol.for("aurotrone.readMediaExitCleanup"), () => {
+const exitCleanups = resolveGlobalSingleton(Symbol.for("max.readMediaExitCleanup"), () => {
   const callbacks = new Set<() => void>();
   registerProcessExitCleanup(() => {
     for (const cleanup of callbacks) {

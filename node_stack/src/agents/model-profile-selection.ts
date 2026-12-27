@@ -1,6 +1,6 @@
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { AgentProfilesError } from "agentprofiles";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
 import { readAgentConfigEntry } from "./agent-scope-config.js";
 import { resolveModelSizeClass, type ModelSizeSource } from "./model-profile-size.js";
@@ -19,7 +19,7 @@ import type {
 
 /** Keep both scopes so agent auto masks a named default and origins remain accurate. */
 export function resolveModelProfileSelection(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
   agentId?: string,
 ): ModelProfileSelection | undefined {
   const agent = config && agentId ? readAgentConfigEntry(config, agentId)?.modelProfile : undefined;
@@ -31,7 +31,7 @@ export function resolveModelProfileSelection(
 
 /** Prepare only selected model facts; the caller owns discovery, routing, and native deferral. */
 export function prepareCandidateModelProfile(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -42,7 +42,7 @@ export function prepareCandidateModelProfile(params: {
   policy?: ProviderModelProfilePolicy;
   previous?: PreparedCandidateModelProfile;
 }): PreparedCandidateModelProfile {
-  const runtime = params.runtime === "aurotrone" ? "embedded" : params.runtime;
+  const runtime = params.runtime === "max" ? "embedded" : params.runtime;
   const modelSizeClass = resolveModelSizeClass(runtime, params.selectedModel);
   const catalogCanonicalModelId = readStringValue(params.modelParams?.canonicalModelId);
   const selection = resolveModelProfileSelection(params.config, params.agentId);
@@ -114,7 +114,7 @@ export function prepareProvisionalModelProfile(
 export function createModelProfileCacheResolver(
   route: Pick<BuildAgentRuntimePlanParams, "provider" | "modelId" | "model" | "modelApi">,
   resolveTransportProfile: () => PreparedModelProfile | undefined,
-  harness = "aurotrone",
+  harness = "max",
 ): NonNullable<AgentRuntimePlan["transport"]["resolveCachePreference"]> {
   // Snapshot the wire route before retries can retarget the same model object.
   const { provider, modelId, model } = route;
@@ -124,7 +124,7 @@ export function createModelProfileCacheResolver(
   let cachePreference: AgentRuntimeCachePreference | undefined;
   return (target) => {
     if (
-      (harness !== "aurotrone" && harness !== "embedded") ||
+      (harness !== "max" && harness !== "embedded") ||
       target.provider !== provider ||
       target.modelId !== modelId ||
       target.model.provider !== provider ||

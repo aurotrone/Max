@@ -1,8 +1,8 @@
 # Types
 
-The types most callers reach for. Shared data shapes are exported from `@aurotrone/fs-safe/types`; method-specific option/result types live next to their subpath.
+The types most callers reach for. Shared data shapes are exported from `@max/fs-safe/types`; method-specific option/result types live next to their subpath.
 
-For atomic replacement, `ReplaceFileAtomicFileSystem` and `ReplaceFileAtomicSyncFileSystem` are exported from `@aurotrone/fs-safe/atomic`. Async adapters use `chmod()` on the `FileHandle` returned by their required `open()` operation. The synchronous type adds optional `fchmodSync(fd, mode)`; custom sync adapters that explicitly request `mode`, numeric `dirMode`, or `preserveExistingMode` must implement it. `dirMode: "preserve"` requires it when creating directories. See [Atomic writes](atomic.md#test-injection).
+For atomic replacement, `ReplaceFileAtomicFileSystem` and `ReplaceFileAtomicSyncFileSystem` are exported from `@max/fs-safe/atomic`. Async adapters use `chmod()` on the `FileHandle` returned by their required `open()` operation. The synchronous type adds optional `fchmodSync(fd, mode)`; custom sync adapters that explicitly request `mode`, numeric `dirMode`, or `preserveExistingMode` must implement it. `dirMode: "preserve"` requires it when creating directories. See [Atomic writes](atomic.md#test-injection).
 
 `DirectoryMode = number | "preserve"` is exported from `/types` and `/atomic`.
 Each accepting API documents whether preservation applies to existing parents
@@ -21,7 +21,7 @@ import type {
   FastPathMode,
   PathStat,
   SafeEncoding,
-} from "@aurotrone/fs-safe/types";
+} from "@max/fs-safe/types";
 ```
 
 ## `PathStat`
@@ -86,7 +86,7 @@ Used by helpers that accept either an encoding (returning a string) or `null` (r
 Import the result types rather than copying their shapes:
 
 ```ts
-import type { OpenResult, ReadResult, WritableOpenResult } from "@aurotrone/fs-safe/root";
+import type { OpenResult, ReadResult, WritableOpenResult } from "@max/fs-safe/root";
 ```
 
 `realPath` is the canonical real path the read or open landed on, after symlink resolution; `stat` is the verified `fstat` result. Public root results currently report `containment: "best-effort"`; the union also describes direct native `openBeneath()` results, which report `"kernel-atomic"` on Linux. See the [security model](security-model.md#containment-guarantees-by-platform).
@@ -105,7 +105,7 @@ import type {
   RenameIdentityPolicy,
   RootDefaults,
   RootOptions,
-} from "@aurotrone/fs-safe/root";
+} from "@max/fs-safe/root";
 ```
 
 `RootDefaults` is what `root(rootDir, defaults)` accepts. `RootOptions` is the
@@ -131,7 +131,7 @@ import type {
   RootRemoveOptions,
   RootWriteJsonOptions,
   RootWriteOptions,
-} from "@aurotrone/fs-safe/root";
+} from "@max/fs-safe/root";
 ```
 
 Each method accepts only its applicable defaults and method-specific options:

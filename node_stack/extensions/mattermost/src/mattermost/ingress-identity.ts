@@ -1,9 +1,9 @@
-import { parseAccessGroupAllowFromEntry } from "aurotrone/plugin-sdk/access-groups";
+import { parseAccessGroupAllowFromEntry } from "max/plugin-sdk/access-groups";
 import type {
   ChannelIngressIdentifierKind,
   StableChannelIngressIdentityParams,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 
 const MATTERMOST_USER_NAME_KIND =
   "plugin:mattermost-user-name" as const satisfies ChannelIngressIdentifierKind;

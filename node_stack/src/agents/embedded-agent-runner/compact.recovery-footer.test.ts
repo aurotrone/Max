@@ -1,4 +1,4 @@
-import type { Model } from "@aurotrone/llm-core";
+import type { Model } from "@max/llm-core";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   createAssistant,
@@ -13,7 +13,7 @@ import { SettingsManager } from "../sessions/settings-manager.js";
 import { createStubTool } from "../test-helpers/agent-tool-stubs.js";
 import { useCompactHooksSessionFixture } from "./compact.hooks.fixture.test-support.js";
 import {
-  createAurotroneCodingToolsMock,
+  createMaxCodingToolsMock,
   limitHistoryTurnsMock,
   loadCompactHooksHarness,
   resolveContextWindowInfoMock,
@@ -47,7 +47,7 @@ it.each([
   const { resolveEmbeddedAgentStream } = await import("./stream-resolution.js");
   const model = { ...testModel, contextWindow: 32_768, maxTokens: 1_024 };
   const manager = SessionManager.inMemory(prepared.workspaceDir);
-  createAurotroneCodingToolsMock.mockReturnValueOnce(
+  createMaxCodingToolsMock.mockReturnValueOnce(
     ["read", "sessions_search", "sessions_history"].map(createStubTool) as never,
   );
   for (let turn = 0; turn < 4; turn++) {

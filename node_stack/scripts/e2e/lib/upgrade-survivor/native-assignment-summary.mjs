@@ -54,14 +54,14 @@ export function publishedNativeAssignments(snapshot) {
     proof.candidateSha256 !== eligibility.candidateSha256 ||
     proof.source !== "published-gateway-agent-native-events" ||
     proof.backend !== "synthetic-codex-websocket" ||
-    !/^Aurotrone 2026\.9\.4(?:\s|$)/u.test(proof.baselineCore ?? "") ||
+    !/^Max 2026\.9\.4(?:\s|$)/u.test(proof.baselineCore ?? "") ||
     proof.sessionKey !== "agent:native-proof:upgrade-native-proof" ||
     JSON.stringify(proof.recoveredRunIds) !==
       JSON.stringify([
         "codex-thread:native-upgrade-running",
         "codex-thread:native-upgrade-complete",
       ]) ||
-    proof.baselineCodex?.name !== "@aurotrone/codex" ||
+    proof.baselineCodex?.name !== "@max/codex" ||
     proof.baselineCodex.version !== "2026.9.4" ||
     !/^sha512-[A-Za-z0-9+/]+=*$/u.test(proof.baselineCodex.integrity ?? "") ||
     outcomes.some((key) => proof[key] !== true)

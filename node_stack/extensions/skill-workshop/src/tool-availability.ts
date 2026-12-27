@@ -4,7 +4,7 @@ export function resolveSkillWorkshopToolConstructionBlock(context: {
   if (context.sandboxed) {
     return {
       detail: '"skill_workshop" is unavailable in sandboxed runs.',
-      fix: "Use a non-sandboxed session for this agent, or manage its learned skills with the aurotrone skills workshop CLI.",
+      fix: "Use a non-sandboxed session for this agent, or manage its learned skills with the max skills workshop CLI.",
     };
   }
   return undefined;

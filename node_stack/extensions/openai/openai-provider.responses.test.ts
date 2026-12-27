@@ -1,13 +1,13 @@
-import { streamSimpleOpenAIResponses } from "@aurotrone/ai/internal/openai";
+import { streamSimpleOpenAIResponses } from "@max/ai/internal/openai";
 import {
   createAssistantMessageEventStream,
   streamSimple,
   type Model,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { OPENAI_API_BASE_URL, OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 import { buildOpenAIProvider } from "./openai-provider.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import { wrapOpenAIResponsesStream } from "./responses-stream.runtime.js";
 import { createOpenAIResponsesTestModel } from "./test-support/responses-model.test-support.js";
 

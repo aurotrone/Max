@@ -1,10 +1,10 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { formatAllowFromLowercase } from "max/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { MaxConfig, TelegramAccountConfig } from "max/plugin-sdk/config-contracts";
 import { inspectTelegramAccount } from "./account-inspect.js";
 import {
   listTelegramAccountIds,
@@ -19,7 +19,7 @@ type TelegramConfigAccessorAccount = {
 };
 
 export function resolveTelegramConfigAccessorAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): TelegramConfigAccessorAccount {
   const accountId = normalizeAccountId(

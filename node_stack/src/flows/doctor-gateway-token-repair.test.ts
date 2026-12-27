@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -14,10 +14,10 @@ import {
   writeSecretStoreEntry as writeToken,
 } from "../secrets/store/secret-store.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase as openStateDb,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase as openStateDb,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { detectGatewayAuthHealth } from "./doctor-gateway-auth.js";
 import {
   createDoctorPrompterFixture,
@@ -36,14 +36,14 @@ const gatewayAuth = () =>
     getContributions().find((item) => item.id === "doctor:gateway-auth"),
     "Gateway auth Doctor contribution",
   );
-const tokenRef = { source: "store", provider: "default", id: "AUROTRONE_GATEWAY_TOKEN" } as const;
+const tokenRef = { source: "store", provider: "default", id: "MAX_GATEWAY_TOKEN" } as const;
 
 async function createFixture(
   value: string,
   options: DoctorOptions,
   kind: "secret" | "env" = "secret",
 ) {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("doctor-gateway-token-repair-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("doctor-gateway-token-repair-") };
   const entry = { scope: { kind: "team" as const }, name: tokenRef.id, database: { env } };
   await writeToken({
     ...entry,
@@ -60,7 +60,7 @@ async function createFixture(
     env,
     options: { nonInteractive: true, ...options },
   });
-  const stateDir = path.dirname(resolveAurotroneStateSqlitePath(env));
+  const stateDir = path.dirname(resolveMaxStateSqlitePath(env));
   return {
     ctx,
     entry,
@@ -81,7 +81,7 @@ function expectNote(fragment: string) {
 beforeEach(() => vi.mocked(note).mockClear());
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.each([
@@ -105,7 +105,7 @@ it.each([
       },
     };
     if (source === "environment") {
-      ctx.env = { ...ctx.env, AUROTRONE_GATEWAY_PASSWORD: REDACTED_SENTINEL };
+      ctx.env = { ...ctx.env, MAX_GATEWAY_PASSWORD: REDACTED_SENTINEL };
     }
   }
   const finding = proxy
@@ -119,7 +119,7 @@ it.each([
         severity: "error",
         requirement: "SECRET_REF_REDACTED_VALUE",
         message: expect.stringContaining(tokenRef.id),
-        fixHint: expect.stringContaining("aurotrone doctor --fix"),
+        fixHint: expect.stringContaining("max doctor --fix"),
       };
   expect(await detectGatewayAuthHealth(ctx)).toEqual(
     proxy || !healthy ? [expect.objectContaining(finding)] : [],
@@ -226,7 +226,7 @@ it.each([
   { name: "an interactive prompt", options: {}, pending: "work" },
   { name: "--generate-gateway-token", options: { generateGatewayToken: true }, pending: "work" },
 ] as const)("has token work for a missing token under $name", async ({ options, pending }) => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("doctor-gateway-token-missing-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("doctor-gateway-token-missing-") };
   const ctx = createContext({
     cfg: { gateway: { mode: "local", auth: { mode: "token" } } },
     env,

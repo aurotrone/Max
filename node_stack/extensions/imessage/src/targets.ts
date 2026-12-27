@@ -5,8 +5,8 @@ import {
   parseChatTargetPrefixesOrThrow,
   resolveServicePrefixedChatTarget,
   resolveServicePrefixedOrChatAllowTarget,
-} from "aurotrone/plugin-sdk/channel-targets";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-targets";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import {
   IMESSAGE_CHAT_TARGET_PREFIXES,
   IMESSAGE_CHAT_TARGET_PREFIX_RE,

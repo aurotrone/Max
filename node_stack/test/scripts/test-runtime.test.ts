@@ -22,7 +22,7 @@ it.skipIf(process.platform === "win32")(
     );
     const result = spawnSync(resolveTestNodeExecPath(), ["scripts/run-vitest.mjs", "--version"], {
       cwd: repoRoot,
-      env: cleanRunnerEnv({ AUROTRONE_BUN_PATH: bun }),
+      env: cleanRunnerEnv({ MAX_BUN_PATH: bun }),
       encoding: "utf8",
       timeout: 10_000,
     });
@@ -36,12 +36,12 @@ it.skipIf(process.platform === "win32")(
 describe("test runtime policy", () => {
   it.each(["node", "bun"] as const)("honors explicit %s without probing Bun", (runtime) => {
     const resolve = vi.spyOn(pinnedBun, "resolvePinnedBun");
-    expect(resolveTestRuntime({ AUROTRONE_VITEST_RUNTIME: ` ${runtime} `, CI: "1" })).toBe(runtime);
+    expect(resolveTestRuntime({ MAX_VITEST_RUNTIME: ` ${runtime} `, CI: "1" })).toBe(runtime);
     expect(resolve).not.toHaveBeenCalled();
   });
 
   it("rejects invalid explicit runtimes", () => {
-    expect(() => resolveTestRuntime({ AUROTRONE_VITEST_RUNTIME: "deno" })).toThrow(
+    expect(() => resolveTestRuntime({ MAX_VITEST_RUNTIME: "deno" })).toThrow(
       "expected node or bun",
     );
   });
@@ -63,7 +63,7 @@ describe("test runtime policy", () => {
     expect(resolveTestRuntime({})).toBe("node");
     expect(resolveTestRuntime({})).toBe("node");
     expect(error).toHaveBeenCalledExactlyOnceWith(
-      "[aurotrone] Bun fork unavailable (offline); using Node. Set AUROTRONE_VITEST_RUNTIME=node to silence.",
+      "[max] Bun fork unavailable (offline); using Node. Set MAX_VITEST_RUNTIME=node to silence.",
     );
   });
 });

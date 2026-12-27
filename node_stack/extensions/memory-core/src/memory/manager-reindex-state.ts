@@ -1,5 +1,5 @@
-import type { MemoryEmbeddingProviderRuntime } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveEmbeddingInputFormatVersion } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+import type { MemoryEmbeddingProviderRuntime } from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveEmbeddingInputFormatVersion } from "max/plugin-sdk/memory-core-host-engine-indexing";
 import {
   hashText,
   MEMORY_CHUNKING_VERSION,
@@ -7,11 +7,11 @@ import {
   type MemoryExtraPath,
   type MemoryIndexIdentityState as HostMemoryIndexIdentityState,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 
 export type MemoryIndexIdentityState =
-  | Exclude<HostMemoryIndexIdentityState, { status: "mismatched"; owner: "aurotrone" }>
-  | (Extract<HostMemoryIndexIdentityState, { status: "mismatched"; owner: "aurotrone" }> & {
+  | Exclude<HostMemoryIndexIdentityState, { status: "mismatched"; owner: "max" }>
+  | (Extract<HostMemoryIndexIdentityState, { status: "mismatched"; owner: "max" }> & {
       versionOrder: "older" | "newer";
     });
 
@@ -62,7 +62,7 @@ export function canUpgradeMemoryIndexProviderKey(
   return (
     state.status === "valid" ||
     (state.status === "mismatched" &&
-      state.owner === "aurotrone" &&
+      state.owner === "max" &&
       state.code === "chunking_version" &&
       state.versionOrder === "older" &&
       state.chunkingVersionOnly === true &&
@@ -143,11 +143,11 @@ function configuredMetaSourcesDiffer(params: {
 }
 
 function openAuroIndexMismatch(
-  code: Extract<MemoryIndexIdentityState, { owner: "aurotrone"; status: "mismatched" }>["code"],
+  code: Extract<MemoryIndexIdentityState, { owner: "max"; status: "mismatched" }>["code"],
   reason: string,
   versionOrder: "older" | "newer",
-): Extract<MemoryIndexIdentityState, { owner: "aurotrone"; status: "mismatched" }> {
-  return { status: "mismatched", reason, code, owner: "aurotrone", versionOrder };
+): Extract<MemoryIndexIdentityState, { owner: "max"; status: "mismatched" }> {
+  return { status: "mismatched", reason, code, owner: "max", versionOrder };
 }
 
 function configuredIndexMismatch(
@@ -348,7 +348,7 @@ export function resolveMemoryIndexIdentityState(
       status: "missing",
       reason: "index metadata is missing",
       code: "metadata_missing",
-      owner: "aurotrone",
+      owner: "max",
     };
   }
   const indexedModel =
@@ -368,7 +368,7 @@ export function resolveMemoryIndexIdentityState(
   if (newerVersion) {
     return openAuroIndexMismatch(
       newerVersion,
-      "the index was written by a newer Aurotrone version; upgrade Aurotrone or reindex explicitly",
+      "the index was written by a newer Max version; upgrade Max or reindex explicitly",
       "newer",
     );
   }

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import {
   isRecord,
   isStringRecord as isRecordOfStrings,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import { readAuthProfileJsonCellText } from "../agents/auth-profiles/sqlite-json.js";
 import { acquireFileLockSyncWithRetry } from "../infra/file-lock-sync.js";
 import {
@@ -19,12 +19,12 @@ import {
   recordLegacyMigrationSource,
 } from "../infra/state-migrations.receipts.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
-import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
-import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseReadOnly } from "../state/max-state-db-readonly.js";
+import type { DB as MaxStateDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 
 const MIGRATION_KIND = "auth-profile-json-to-sqlite-v2";
-type MigrationDatabase = Pick<AurotroneStateDatabase, "migration_runs" | "migration_sources">;
+type MigrationDatabase = Pick<MaxStateDatabase, "migration_runs" | "migration_sources">;
 
 export type AuthProfileMigrationSourceReceipt = {
   sourceKey: string;
@@ -134,7 +134,7 @@ function recordAuthProfileMigrationImported(
   receipt: AuthProfileMigrationSourceReceipt,
   now = Date.now(),
 ): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       const existing = executeSqliteQueryTakeFirstSync(
@@ -188,7 +188,7 @@ function updateAuthProfileMigrationReceipt(
   previousStatus?: "imported" | "completed",
   now = Date.now(),
 ): void {
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       let run = kysely
@@ -314,7 +314,7 @@ export function resumePendingAuthProfileMigrationArchives(
 ): string[] {
   const changes: string[] = [];
   const rows =
-    withExistingAurotroneStateDatabaseReadOnly(
+    withExistingMaxStateDatabaseReadOnly(
       ({ db }) =>
         executeSqliteQuerySync(
           db,
@@ -456,7 +456,7 @@ export function resumePendingAuthProfileMigrationArchives(
 export function archivePreviouslyMigratedAuthProfileSource(
   receipt: AuthProfileMigrationSourceReceipt,
 ): string | null {
-  const row = withExistingAurotroneStateDatabaseReadOnly(
+  const row = withExistingMaxStateDatabaseReadOnly(
     ({ db }) =>
       executeSqliteQueryTakeFirstSync(
         db,
@@ -494,7 +494,7 @@ export function archivePreviouslyMigratedAuthProfileSource(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
+    Symbol.for("max.authProfileMigrationReceiptsTestApi")
   ] = {
     recordAuthProfileMigrationImported,
     restoreAuthProfileMigrationArchiveNoClobber,

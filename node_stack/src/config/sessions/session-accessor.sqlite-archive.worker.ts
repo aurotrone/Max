@@ -6,8 +6,8 @@ import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { MessagePort, parentPort, threadId, workerData } from "node:worker_threads";
 import zlib from "node:zlib";
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   installDatabaseEngineSelection,
   type DatabaseEngineSelection,
@@ -28,11 +28,11 @@ import { cancelWorkerIdleGc, scheduleWorkerIdleGc } from "../../infra/worker-idl
 import { serveWorkerMemorySamples } from "../../infra/worker-memory.js";
 import { encodeNativeWorkerFailure } from "../../infra/worker-native-error.js";
 import { routeLogsToStderr } from "../../logging/console.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
-import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db-contract.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { withFreshMaxAgentDatabaseReadOnly } from "../../state/max-agent-db-readonly-open.js";
+import { MaxAgentDatabaseReadOnlyScope } from "../../state/max-agent-db-readonly-scope.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import {
   hashSessionArchiveBytes,
   trackSqliteArchiveTemporaryFile,
@@ -76,14 +76,14 @@ import type { SessionColdSource } from "./session-cold-storage.types.js";
 import { transcriptEventJsonSql } from "./transcript-payload-read.js";
 
 type TranscriptArchiveDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "session_transcript_archives" | "transcript_events"
 >;
 
 const TRANSCRIPT_ARCHIVE_WRITE_BUFFER_BYTES = 64 * 1024;
 
 function* readTranscriptArchiveRows(
-  database: Pick<AurotroneAgentDatabase, "db" | "path">,
+  database: Pick<MaxAgentDatabase, "db" | "path">,
   sessionId: string,
   cold: ReturnType<typeof readSessionColdTranscript> | null,
 ) {
@@ -236,7 +236,7 @@ export async function materializeTranscriptArchiveInWorker(
   })}.${randomUUID()}.jsonl-stage`;
   trackSqliteArchiveTemporaryFile(stagedPath, true);
   try {
-    const opened = withFreshAurotroneAgentDatabaseReadOnly(
+    const opened = withFreshMaxAgentDatabaseReadOnly(
       (database) =>
         runSqliteReadSnapshotSync(
           database.db,
@@ -343,11 +343,11 @@ export function publishTranscriptArchiveInWorker(
   env?: NodeJS.ProcessEnv,
 ): TranscriptArchivePublishResult {
   try {
-    const opened = withFreshAurotroneAgentDatabaseReadOnly(
+    const opened = withFreshMaxAgentDatabaseReadOnly(
       (database) => {
         if (
           plan.databaseIdentity !== undefined &&
-          readAurotroneAgentDatabaseIdentity(database).identity !== plan.databaseIdentity
+          readMaxAgentDatabaseIdentity(database).identity !== plan.databaseIdentity
         ) {
           throw new Error("SQLite archive publication database was replaced");
         }
@@ -394,7 +394,7 @@ async function prepareColdBatch(
 ) {
   const { prepareSessionColdBatchInWorker } = await import("./session-cold-storage-prepare.js");
   const { assertSessionColdSourceCurrent } = await import("./session-cold-storage-worker.js");
-  const scope = new AurotroneAgentDatabaseReadOnlyScope();
+  const scope = new MaxAgentDatabaseReadOnlyScope();
   try {
     return await scope.run(
       {
@@ -605,7 +605,7 @@ if (process.argv[2] === SQLITE_COLD_PREPARATION_CHILD && process.send) {
         await import("./session-accessor.sqlite-maintenance-store.js");
       // SAFETY: the maintenance owner constructs this private worker payload.
       const { input } = workerData as { input: SessionTranscriptMaintenanceSizingInput };
-      const opened = withFreshAurotroneAgentDatabaseReadOnly(
+      const opened = withFreshMaxAgentDatabaseReadOnly(
         (database) => readSessionTranscriptJsonlBytesInDatabase(database, input.sessionIds),
         input,
       );

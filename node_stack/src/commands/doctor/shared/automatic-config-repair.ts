@@ -23,7 +23,7 @@ import { findLegacyConfigIssues } from "../../../config/legacy.js";
 import { configRepairMountRefusal } from "../../../config/mutate.js";
 import { resolveIsConfigReadOnly } from "../../../config/paths.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../../../config/types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../../../config/types.js";
 import {
   validateConfigObjectRaw,
   validateConfigObjectWithPlugins,
@@ -46,10 +46,10 @@ import { UTILITY_MODEL_SEPARATION_LEGACY_ISSUE } from "./legacy-config-migration
 import { findRetiredConfigUpgradeRequirement } from "./retired-config-formats.js";
 
 export type AutomaticConfigRepairPlan = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   snapshot: ConfigFileSnapshot;
   changes: string[];
-  writeConfig: AurotroneConfig;
+  writeConfig: MaxConfig;
 };
 
 export function canPlanAutomaticConfigRepair(snapshot: ConfigFileSnapshot): boolean {
@@ -68,7 +68,7 @@ export function canPlanAutomaticConfigRepair(snapshot: ConfigFileSnapshot): bool
 
 async function prepareAutomaticConfigRepairWrite(
   snapshot: ConfigFileSnapshot,
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ) {
   const unsetPaths = resolveManagedUnsetPathsForWrite(undefined);
@@ -101,7 +101,7 @@ async function planConfigRepair(
     env?: NodeJS.ProcessEnv;
     preserveImplicitPrimary?: boolean;
   },
-  additionalMigration?: { config: AurotroneConfig; changes: string[]; pendingStateMigration?: true },
+  additionalMigration?: { config: MaxConfig; changes: string[]; pendingStateMigration?: true },
 ): Promise<AutomaticConfigRepairPlan | null> {
   if (!canPlanAutomaticConfigRepair(snapshot)) {
     return null;
@@ -228,7 +228,7 @@ async function planConfigRepair(
 
 export async function planAutomaticConfigRepair(
   snapshot: ConfigFileSnapshot,
-  additionalMigration?: { config: AurotroneConfig; changes: string[]; pendingStateMigration?: true },
+  additionalMigration?: { config: MaxConfig; changes: string[]; pendingStateMigration?: true },
   env: NodeJS.ProcessEnv = process.env,
   startupState?: { stateAppVersion?: string },
 ): Promise<AutomaticConfigRepairPlan | null> {
@@ -256,7 +256,7 @@ export async function planAutomaticConfigRepair(
     )
   ) {
     plan.changes.push(
-      `The unstamped config's shared state was last written by Aurotrone ${startupStateAppVersion}; change the preserved model with aurotrone models set <provider/model>.`,
+      `The unstamped config's shared state was last written by Max ${startupStateAppVersion}; change the preserved model with max models set <provider/model>.`,
     );
   }
   return plan;
@@ -264,9 +264,9 @@ export async function planAutomaticConfigRepair(
 
 export async function projectAutomaticConfigRepair(
   snapshot: ConfigFileSnapshot,
-  additionalMigration: { config: AurotroneConfig; changes: string[]; pendingStateMigration?: true },
+  additionalMigration: { config: MaxConfig; changes: string[]; pendingStateMigration?: true },
   { pluginContracts }: { pluginContracts: boolean },
-): Promise<AurotroneConfig | undefined> {
+): Promise<MaxConfig | undefined> {
   return (
     await planConfigRepair(
       snapshot,

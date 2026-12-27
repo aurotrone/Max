@@ -1,5 +1,5 @@
-import { ErrorCodes, isGatewayProtocolResponseError } from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { ErrorCodes, isGatewayProtocolResponseError } from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { GatewayRequestError } from "../../api/gateway-connect-errors.ts";
 import { t } from "../../i18n/index.ts";
 import { formatUiError } from "../format-error.ts";

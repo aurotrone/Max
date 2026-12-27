@@ -7,18 +7,18 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { runWithSqliteDatabaseAdmissionTurn } from "../../infra/sqlite-database-admission-turn.js";
 import * as readAdmission from "../../state/agent-database-admission.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
 import {
-  invalidateAurotroneAgentDatabaseValidation,
-  setAurotroneAgentDatabaseValidation,
-} from "../../state/aurotrone-agent-db-validation-cache.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+  invalidateMaxAgentDatabaseValidation,
+  setMaxAgentDatabaseValidation,
+} from "../../state/max-agent-db-validation-cache.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { createMaxDatabaseMaintenanceScope } from "../../state/max-state-db-async-lifecycle.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db-cache.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { withTranscriptDatabase } from "./session-transcript-fixture.test-support.js";
 import { createSessionTranscriptReadPool } from "./session-transcript-read-worker-runtime.js";
@@ -27,12 +27,12 @@ import { withSessionHistoryWorkerDatabase } from "./session-transcript-worker-ru
 
 async function withReaders(
   run: (
-    state: AurotroneTestState,
+    state: MaxTestState,
     read: (path: string) => Promise<unknown>,
     workers: () => Worker[],
   ) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "foreground-reader" }, async (state) => {
+  await withMaxTestState({ label: "foreground-reader" }, async (state) => {
     const pool = createSessionTranscriptReadPool<SessionSqliteTargetWorkerInput>(1);
     const posts = vi.spyOn(Worker.prototype, "postMessage");
     const workers = () =>
@@ -51,7 +51,7 @@ async function withReaders(
     } finally {
       const retained = new Set(workers());
       posts.mockRestore();
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       await Promise.all(
         [...retained]
           .filter((worker) => worker.threadId !== -1)
@@ -74,13 +74,13 @@ it.each(["exact", "family", "alias", "history-reuse", "history-first"] as const)
         selection === "alias"
           ? path.join(alias, "transcript.sqlite")
           : sharesHistory
-            ? resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
+            ? resolveMaxAgentSqlitePath({ agentId: "main", env: state.env })
             : state.statePath(selection === "family" ? "transcript.json" : "transcript.sqlite");
       const closingPath = sharesHistory
         ? storePath
         : state.statePath(selection === "family" ? "transcript.main.sqlite" : "transcript.sqlite");
       const otherPath = state.statePath("other.sqlite");
-      const maintenance = createAurotroneDatabaseMaintenanceScope();
+      const maintenance = createMaxDatabaseMaintenanceScope();
       if (selection !== "history-first") {
         await maintenance.run(() => read(storePath));
       }
@@ -101,15 +101,15 @@ it.each(["exact", "family", "alias", "history-reuse", "history-first"] as const)
       }
       const first = workers()[0];
       expect(first!.threadId).toBeGreaterThan(0);
-      await closeAurotroneAgentDatabaseByPathAsync(closingPath);
+      await closeMaxAgentDatabaseByPathAsync(closingPath);
       expect(first!.threadId).toBe(-1);
 
       await read(otherPath);
       const replacement = workers().at(-1)!;
-      await closeAurotroneAgentDatabaseByPathAsync(closingPath);
+      await closeMaxAgentDatabaseByPathAsync(closingPath);
       expect(replacement.threadId).toBeGreaterThan(0);
       await read(otherPath);
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       expect(replacement.threadId).toBe(-1);
     });
   },
@@ -127,7 +127,7 @@ it("revokes a foreground read waiting for database admission before it can reope
       const rejected = expect(pending).rejects.toThrow(
         "Session transcript database read was revoked",
       );
-      await closeAurotroneAgentDatabaseByPathAsync(storePath);
+      await closeMaxAgentDatabaseByPathAsync(storePath);
       startedGate.release();
       await preceding;
       await rejected;
@@ -170,8 +170,8 @@ it("captures renewed physical validation after queued read admission", async () 
           throw new Error("Read admission was not held");
         }),
       ]);
-      invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
-      setAurotroneAgentDatabaseValidation(database);
+      invalidateMaxAgentDatabaseValidation(database.path, "a maintenance write");
+      setMaxAgentDatabaseValidation(database);
       release.resolve();
       await expect(pending).resolves.toBe(true);
     } finally {

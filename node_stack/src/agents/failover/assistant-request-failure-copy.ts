@@ -1,8 +1,8 @@
 import { isIP } from "node:net";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
-import { asPositiveSafeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
+import { asPositiveSafeInteger } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { FAILOVER_REASONS } from "../../../packages/gateway-protocol/src/failover-reasons.js";
 import type { GatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
@@ -60,23 +60,23 @@ type AssistantRequestFailureCopyFacts = {
 
 const STORAGE_FAILURE_COPY: Record<GatewayStorageFailure, string> = {
   "storage-worker-memory":
-    "Aurotrone's storage worker ran out of memory. Ask the Gateway operator to check the logs and address memory or resource pressure before trying again. Restarting this session alone will not fix the underlying problem.",
+    "Max's storage worker ran out of memory. Ask the Gateway operator to check the logs and address memory or resource pressure before trying again. Restarting this session alone will not fix the underlying problem.",
   unavailable:
     "The database connection was lost. This operation was rolled back; nothing from it was saved. Please retry.",
   SQLITE_BUSY:
-    "Aurotrone is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
+    "Max is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
   SQLITE_LOCKED:
-    "Aurotrone is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
+    "Max is busy saving your conversation. Wait a moment, then check the conversation before trying again.",
   SQLITE_FULL:
-    "Aurotrone couldn't save your conversation because the disk is full. Free up space on the computer running Aurotrone before continuing.",
+    "Max couldn't save your conversation because the disk is full. Free up space on the computer running Max before continuing.",
   SQLITE_READONLY:
-    "Aurotrone doesn't have permission to save your conversation. Check folder permissions on the computer running Aurotrone.",
+    "Max doesn't have permission to save your conversation. Check folder permissions on the computer running Max.",
   SQLITE_IOERR:
-    "Aurotrone couldn't save your conversation. Check the storage on the computer running Aurotrone before continuing.",
+    "Max couldn't save your conversation. Check the storage on the computer running Max before continuing.",
   transcript_writer_fenced:
-    "This conversation changed while Aurotrone was working. Check its latest messages before continuing.",
+    "This conversation changed while Max was working. Check its latest messages before continuing.",
   session_actor_reconciliation:
-    "Aurotrone couldn't confirm the last update to this conversation. Some work may have been saved. Wait for current work to finish, then reopen the conversation and check its history before trying again. If it still fails, restart Aurotrone.",
+    "Max couldn't confirm the last update to this conversation. Some work may have been saved. Wait for current work to finish, then reopen the conversation and check its history before trying again. If it still fails, restart Max.",
   "57014":
     "PostgreSQL canceled a database operation or its statement timed out. Check the conversation for completed work before trying again. If it happens again, ask the operator to check PostgreSQL timeouts and server activity.",
 };
@@ -84,7 +84,7 @@ const STORAGE_FAILURE_COPY: Record<GatewayStorageFailure, string> = {
 const RUNTIME_COORDINATION_FAILURE_CODE_COPY: Readonly<Record<string, string>> = {
   codex_node_disconnected: "Codex execution node disconnected. Start a fresh attempt.",
   node_runner_update_required:
-    "The device worker requires an update before it can host sessions. Run `aurotrone update`, reconnect it, then run `aurotrone node restart` on a headless node before trying again.",
+    "The device worker requires an update before it can host sessions. Run `max update`, reconnect it, then run `max node restart` on a headless node before trying again.",
   "runner-offline":
     "The device runner is offline. Reconnect it, retry later, or bring the session back to this gateway.",
 };
@@ -131,9 +131,9 @@ export function renderSharedProviderFailureCopy(params: {
     : retryAt
       ? `Try again after ${retryAt}.`
       : "Try again later.";
-  const models = "The Gateway owner can check the connection under Models in the Aurotrone app.";
+  const models = "The Gateway owner can check the connection under Models in the Max app.";
   const switchModel =
-    "The Gateway owner can choose another model under Models in the Aurotrone app.";
+    "The Gateway owner can choose another model under Models in the Max app.";
   let cause: string;
   let action: string | undefined;
   switch (reason) {
@@ -173,7 +173,7 @@ export function renderSharedProviderFailureCopy(params: {
     case "session_expired":
       cause = "The previous AI conversation is no longer available.";
       action = owner
-        ? "The Gateway owner can start a new conversation with /new and check Models in the Aurotrone app if this happens again."
+        ? "The Gateway owner can start a new conversation with /new and check Models in the Max app if this happens again."
         : "Someone with permission to reset this chat can start a new conversation with /new.";
       break;
     case "context_overflow":
@@ -225,7 +225,7 @@ export function renderAssistantRequestFailureCopy(
     return "⚠️ The task couldn't finish. Some actions may have completed; check their results before continuing.";
   }
   if (facts.code === DEGENERATE_OUTPUT_ERROR_CODE) {
-    return "⚠️ The model returned only blank output in a tool call, so Aurotrone stopped this reply. Earlier actions in this turn may have completed; ask it to continue, or choose another model.";
+    return "⚠️ The model returned only blank output in a tool call, so Max stopped this reply. Earlier actions in this turn may have completed; ask it to continue, or choose another model.";
   }
   const copy = renderClassifiedAssistantRequestFailureCopy(facts);
   if (copy) {
@@ -239,7 +239,7 @@ export function renderAssistantRequestFailureCopy(
   if (!hasStatus && !facts.provider?.trim() && !facts.model?.trim()) {
     return undefined;
   }
-  return `⚠️ Aurotrone couldn't finish this reply. ${ERROR_DETAILS_HINT}`;
+  return `⚠️ Max couldn't finish this reply. ${ERROR_DETAILS_HINT}`;
 }
 
 export function renderRuntimeCoordinationFailureCopy(code: string | undefined): string | undefined {
@@ -455,7 +455,7 @@ export function appendFailoverErrorDetail(text: string, error: unknown, shared =
 export function renderFormatErrorCopy(raw: string, options?: FailureCopyOptions): string {
   const candidate = readProviderErrorMessage(raw);
   if (isSessionTranscriptValidationErrorMessage(candidate)) {
-    return "Aurotrone couldn't read this conversation's history. Ask the Gateway operator to try `aurotrone doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.";
+    return "Max couldn't read this conversation's history. Ask the Gateway operator to try `max doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.";
   }
   const embeddingModel = candidate.match(/^"([\w./:-]{1,200})" does not support chat$/u)?.[1];
   if (embeddingModel) {
@@ -463,7 +463,7 @@ export function renderFormatErrorCopy(raw: string, options?: FailureCopyOptions)
     return `${model} is an embedding model and cannot chat; pick a chat model with /model (or remove it from models.providers.ollama.models).`;
   }
   if (PROVIDER_CACHE_CONTROL_LIMIT_RE.test(candidate)) {
-    return "The AI service couldn't accept this conversation. Start a new conversation with /new, or choose another model in the Aurotrone app.";
+    return "The AI service couldn't accept this conversation. Start a new conversation with /new, or choose another model in the Max app.";
   }
   if (isUnsupportedReasoningEffortParameterError(candidate)) {
     return "This model endpoint does not support reasoning_effort. Set compat.supportsReasoningEffort: false on this model in your custom provider configuration and try again.";
@@ -488,7 +488,7 @@ export function renderFormatErrorCopy(raw: string, options?: FailureCopyOptions)
     const detail = sanitizeProviderErrorMessage(candidate);
     return detail ? formatProviderRejectionMarkdown(detail) : PROVIDER_SCHEMA_REJECTION_USER_TEXT;
   }
-  return "The reply length is set too high for this model. Lower its reply limit in the Aurotrone app settings, or choose another model.";
+  return "The reply length is set too high for this model. Lower its reply limit in the Max app settings, or choose another model.";
 }
 
 export function renderAssistantFormatFailureCopy(

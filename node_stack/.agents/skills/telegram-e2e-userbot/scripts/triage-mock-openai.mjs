@@ -276,7 +276,7 @@ const server = http.createServer((request, response) => {
         data: ["gpt-5.5", "primary", "fallback"].map((id) => ({
           id,
           object: "model",
-          owned_by: "aurotrone-e2e",
+          owned_by: "max-e2e",
         })),
       });
       return;

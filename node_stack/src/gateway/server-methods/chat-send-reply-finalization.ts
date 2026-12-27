@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { getReplyPayloadMetadata, type ReplyPayload } from "../../auto-reply/reply-payload.js";
 import { prepareCommandTranscriptReply } from "../../config/sessions/command-transcript.js";
 import { applyAssistantDeliveryDirectives } from "../../config/sessions/transcript-assistant-delivery.js";
@@ -360,8 +360,8 @@ export async function finalizeChatSendDispatchedReplies(
         if (params.commandText !== undefined && message && appended.messageId) {
           message = {
             ...message,
-            __aurotrone: {
-              ...asOptionalRecord(message["__aurotrone"]),
+            __max: {
+              ...asOptionalRecord(message["__max"]),
               id: appended.messageId,
             },
           };
@@ -383,7 +383,7 @@ export async function finalizeChatSendDispatchedReplies(
               : {}),
           ...(fallbackText ? { text: fallbackText } : {}),
           timestamp: Date.now(),
-          ...(ttsSupplementMarker ? { aurotroneTtsSupplement: ttsSupplementMarker } : {}),
+          ...(ttsSupplementMarker ? { maxTtsSupplement: ttsSupplementMarker } : {}),
           stopReason,
           usage: { input: 0, output: 0, totalTokens: 0 },
         };

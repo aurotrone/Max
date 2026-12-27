@@ -9,13 +9,13 @@ read_when:
 
 # Recommended models
 
-Aurotrone keeps one global, ordered list of recommended models. It names the
-models Aurotrone suggests first, independent of which provider serves them, so
+Max keeps one global, ordered list of recommended models. It names the
+models Max suggests first, independent of which provider serves them, so
 one entry covers every provider that serves that model. A provider may also
 publish its own featured list, which leads that provider's recommendations.
 
 Maintainers curate the list by hand in
-[`scripts/lib/recommended-models.json`](https://github.com/aurotrone/aurotrone/blob/main/scripts/lib/recommended-models.json)
+[`scripts/lib/recommended-models.json`](https://github.com/max/Max/blob/main/scripts/lib/recommended-models.json)
 and change it through reviewed pull requests. This is a curated shortlist, not
 a history of previously recommended models or a list of everything providers
 serve. Automated suggestions are a starting point; the reviewer's edit is the
@@ -66,7 +66,7 @@ A normalized id is the vendor-neutral name of a model:
 - dotted versions (`claude-opus-4.5`, not `claude-opus-4-5`; `glm-5.3`, not `glm-5p3`)
 - no release dates, revision stamps, or serving variants such as `-fp8`, `-free`, or `-batch`
 
-Publication fails when Aurotrone's id normalization would change an entry, when
+Publication fails when Max's id normalization would change an entry, when
 an entry appears twice, or when the list exceeds 200 entries. The previous
 hosted catalog then stays in place.
 

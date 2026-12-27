@@ -2,7 +2,7 @@ import path from "node:path";
 import {
   replaceRuntimeAuthProfileStoreSnapshots,
   type AuthProfileStore,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {

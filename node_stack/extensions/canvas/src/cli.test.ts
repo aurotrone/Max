@@ -1,6 +1,6 @@
-import { GatewayClientRequestError } from "@aurotrone/gateway-client";
+import { GatewayClientRequestError } from "@max/gateway-client";
 import { Command } from "commander";
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const gatewayMocks = vi.hoisted(() => ({
@@ -13,27 +13,27 @@ const runtime = vi.hoisted(() => ({
   writeJson: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
   defaultRuntime: runtime,
 }));
-vi.mock("aurotrone/plugin-sdk/node-cli-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/node-cli-runtime")>()),
+vi.mock("max/plugin-sdk/node-cli-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/node-cli-runtime")>()),
   runNodesCommand: (_label: string, action: () => Promise<void>) => action(),
   getNodesTheme: () => ({ ok: (value: string) => value }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: gatewayMocks.callGatewayFromCli,
 }));
 
 import { registerNodesCanvasCommands } from "./cli.js";
 
 const nodeList = { nodes: [{ nodeId: "mac-1", displayName: "Studio" }] };
-const localUrl = "aurotrone://widget/local";
+const localUrl = "max://widget/local";
 const placement = { x: 10.5, y: -2, width: 640, height: 480 };
-const hostedUrl = "/__aurotrone__/canvas/documents/cv_1/index.html";
+const hostedUrl = "/__max__/canvas/documents/cv_1/index.html";
 
 function requestError(
   overrides: Partial<ConstructorParameters<typeof GatewayClientRequestError>[0]> = {},

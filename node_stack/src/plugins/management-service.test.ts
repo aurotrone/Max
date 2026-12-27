@@ -259,7 +259,7 @@ describe("plugin management service", () => {
       ? {
           discovered: {
             source: "npm",
-            spec: "@aurotrone/discovered",
+            spec: "@max/discovered",
             installPath: "/tmp/registry/discovered",
           },
         }
@@ -363,7 +363,7 @@ describe("plugin management service", () => {
     expect(mocks.replaceConfig).not.toHaveBeenCalled();
   });
 
-  it.each(["AUROTRONE_NIX_MODE", "AUROTRONE_CONFIG_READONLY"])(
+  it.each(["MAX_NIX_MODE", "MAX_CONFIG_READONLY"])(
     "refuses mutation in %s before reading or writing config",
     async (mode) => {
       await expect(
@@ -445,7 +445,7 @@ describe("plugin management service", () => {
     const config = { plugins: { entries: { diffs: { enabled: true } } } };
     const record = {
       source: "aurohub",
-      spec: "aurohub:@aurotrone/diffs",
+      spec: "aurohub:@max/diffs",
       installPath: "/tmp/extensions/diffs",
     };
     mocks.readConfig.mockResolvedValue(configSnapshot(config));
@@ -470,7 +470,7 @@ describe("plugin management service", () => {
       },
       directoryRemoval: { target: record.installPath },
     });
-    mocks.replaceConfig.mockResolvedValue({ path: "/tmp/aurotrone.json", nextConfig: config });
+    mocks.replaceConfig.mockResolvedValue({ path: "/tmp/max.json", nextConfig: config });
     const entered = createDeferred();
     const release = createDeferred();
     const revoked = new Error("authority revoked");

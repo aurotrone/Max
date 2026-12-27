@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { toErrorObject as toLintErrorObject } from "max/plugin-sdk/error-runtime";
 import {
   completeSimple,
   type Model,
@@ -7,15 +7,15 @@ import {
   type ProviderModel,
   type ProviderStreamFunction,
   type SimpleStreamOptions,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import {
   createCapturedPluginRegistration,
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { normalizeTranscriptForMatch } from "aurotrone/plugin-sdk/provider-test-contracts";
-import type { RealtimeVoiceBridge } from "aurotrone/plugin-sdk/realtime-voice";
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { normalizeTranscriptForMatch } from "max/plugin-sdk/provider-test-contracts";
+import type { RealtimeVoiceBridge } from "max/plugin-sdk/realtime-voice";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { hasTrustedFfmpegForLiveVoiceNote } from "../test-support/generation-live-test-helpers.js";
 import { createLiveValueTool } from "../test-support/live-value-tool.test-support.js";
@@ -131,7 +131,7 @@ describeLive("google plugin live", () => {
           api: "google-generative-ai",
         } as Model<"google-generative-ai">,
         {
-          messages: [makeUserMessage("Reply with exactly: Aurotrone live catalog OK", Date.now())],
+          messages: [makeUserMessage("Reply with exactly: Max live catalog OK", Date.now())],
         },
         { apiKey: GOOGLE_API_KEY, maxTokens: 64 },
       );
@@ -302,7 +302,7 @@ describeLive("google plugin live", () => {
     const provider = requireRegisteredProvider(speechProviders, "google");
 
     const audioFile = await provider.synthesize({
-      text: "Aurotrone Google text to speech integration test OK.",
+      text: "Max Google text to speech integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: GOOGLE_API_KEY },
       target: "audio-file",
@@ -323,7 +323,7 @@ describeLive("google plugin live", () => {
     const provider = requireRegisteredProvider(speechProviders, "google");
 
     const audioFile = await provider.synthesize({
-      text: "Aurotrone Google voice note integration test OK.",
+      text: "Max Google voice note integration test OK.",
       cfg: { plugins: { enabled: true } } as never,
       providerConfig: { apiKey: GOOGLE_API_KEY },
       target: "voice-note",
@@ -397,7 +397,7 @@ describeLive("google plugin live", () => {
       },
       onReady: () => {
         readyCount += 1;
-        bridge.triggerGreeting?.("Reply with exactly: Aurotrone Google realtime ready.");
+        bridge.triggerGreeting?.("Reply with exactly: Max Google realtime ready.");
       },
       onError: (error) => errors.push(error),
       onClose: (reason) => closeReasons.push(reason),
@@ -491,7 +491,7 @@ describeLive("google plugin live", () => {
       closeReasons,
     });
 
-    bridge.sendUserMessage?.("Reply with exactly: Aurotrone lazy bridge ready.");
+    bridge.sendUserMessage?.("Reply with exactly: Max lazy bridge ready.");
     try {
       await bridge.connect();
       await waitForGoogleLive(
@@ -523,7 +523,7 @@ describeLive("google plugin live", () => {
       finalAssistantTranscripts.some((text) => {
         const normalized = normalizeTranscriptForMatch(text);
         return (
-          normalized.includes("aurotrone") &&
+          normalized.includes("max") &&
           normalized.includes("lazy") &&
           normalized.includes("bridge")
         );
@@ -553,7 +553,7 @@ describeLive("google plugin live", () => {
       let lastError: unknown;
       for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
-          result = await tool?.execute({ query: "Aurotrone GitHub", count: 1 });
+          result = await tool?.execute({ query: "Max GitHub", count: 1 });
           lastError = undefined;
           break;
         } catch (error) {
@@ -593,7 +593,7 @@ describeLive("google plugin live", () => {
         searchConfig: { provider: "gemini", cacheTtlMinutes: 0, timeoutSeconds: 90 },
       } as never);
 
-      const result = await tool?.execute({ query: "Aurotrone GitHub", count: 1 });
+      const result = await tool?.execute({ query: "Max GitHub", count: 1 });
 
       expect(process.env.GEMINI_API_KEY).toBeUndefined();
       expect(process.env.GOOGLE_API_KEY).toBeUndefined();

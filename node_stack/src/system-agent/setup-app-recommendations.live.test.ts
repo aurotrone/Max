@@ -1,8 +1,8 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useLiveTestRuntimeConfig } from "../agents/live-test-helpers.js";
 import { resolveRunWorkspaceDir } from "../agents/workspace-run.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "./inference-route.js";
@@ -13,18 +13,18 @@ import {
   type CompleteSetupInferenceResult,
 } from "./setup-inference.js";
 
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1" && Boolean(process.env.OPENAI_API_KEY?.trim());
+const LIVE = process.env.MAX_LIVE_TEST === "1" && Boolean(process.env.OPENAI_API_KEY?.trim());
 const describeLive = LIVE ? describe : describe.skip;
 afterEach(() => vi.restoreAllMocks());
 
-const modelId = process.env.AUROTRONE_LIVE_APP_RECOMMENDATIONS_MODEL ?? "gpt-5.6-luna";
+const modelId = process.env.MAX_LIVE_APP_RECOMMENDATIONS_MODEL ?? "gpt-5.6-luna";
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   models: {
     providers: {
       openai: {
         api: "openai-responses",
-        agentRuntime: { id: "aurotrone" },
+        agentRuntime: { id: "max" },
         apiKey: { source: "env", provider: "default", id: "OPENAI_API_KEY" },
         baseUrl: "https://api.openai.com/v1",
         models: [
@@ -32,7 +32,7 @@ const config: AurotroneConfig = {
             id: modelId,
             name: modelId,
             api: "openai-responses",
-            agentRuntime: { id: "aurotrone" },
+            agentRuntime: { id: "max" },
             input: ["text"],
             reasoning: true,
             contextWindow: 1_047_576,
@@ -49,7 +49,7 @@ const config: AurotroneConfig = {
       model: { primary: `openai/${modelId}` },
       models: {
         [`openai/${modelId}`]: {
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           params: { maxTokens: 60_000 },
         },
       },

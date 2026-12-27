@@ -7,7 +7,7 @@ import {
   createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db-cache.js";
 import {
   defineLegacyJsonStateMigration,
   definePluginDoctorMigrationFromPlans,
@@ -29,8 +29,8 @@ describe("defineLegacyJsonStateMigration retention", () => {
 
   beforeEach(async () => {
     resetPluginStateStoreForTests();
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-json-migration-"));
-    env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-json-migration-"));
+    env = { ...process.env, MAX_STATE_DIR: stateDir };
     context = {
       openPluginStateKeyedStore: (options) =>
         createPluginStateKeyedStore("migration-fixture", { ...options, env }),
@@ -38,7 +38,7 @@ describe("defineLegacyJsonStateMigration retention", () => {
   });
 
   afterEach(async () => {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     await fs.rm(stateDir, { recursive: true, force: true });
   });

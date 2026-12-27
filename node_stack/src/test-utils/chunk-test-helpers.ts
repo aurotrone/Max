@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 export function countLines(text: string): number {
   return text.split("\n").length;
 }

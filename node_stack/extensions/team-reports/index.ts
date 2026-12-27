@@ -1,14 +1,14 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ErrorCodes, errorShape } from "aurotrone/plugin-sdk/gateway-runtime";
+import { ErrorCodes, errorShape } from "max/plugin-sdk/gateway-runtime";
 import {
   definePluginEntry,
-  type AurotronePluginServiceContextV2,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  type MaxPluginServiceContextV2,
+} from "max/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { z } from "zod";
 import { parseTeamReportsConfig, resolveTeamReportsConfig } from "./src/config.js";
 import { createTeamReportsHttpHandler } from "./src/http.js";
@@ -85,7 +85,7 @@ export default definePluginEntry({
       },
     });
 
-    async function initialize(ctx: AurotronePluginServiceContextV2) {
+    async function initialize(ctx: MaxPluginServiceContextV2) {
       const config = parseTeamReportsConfig(
         ctx.config.plugins?.entries?.["team-reports"]?.config ?? api.pluginConfig,
         ctx.config.gateway?.controlUi?.basePath,
@@ -97,7 +97,7 @@ export default definePluginEntry({
         delete summaryOptions.model;
       }
       if (!api.runtimeSource) {
-        throw new Error("Team Reports requires an Aurotrone host with runtime entrypoint metadata");
+        throw new Error("Team Reports requires an Max host with runtime entrypoint metadata");
       }
       const nextStore = await createTeamReportsStore({
         stateDir: ctx.stateDir,

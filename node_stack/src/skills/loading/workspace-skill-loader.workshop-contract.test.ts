@@ -31,7 +31,7 @@ describe("Workshop discovery contract", () => {
   it("keeps every saved skill and the original duplicate winners beyond discovery limits", async () => {
     const home = tempDirs.make("workshop-inventory-");
     await withEnvAsync(
-      { HOME: home, AUROTRONE_HOME: undefined, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") },
+      { HOME: home, MAX_HOME: undefined, MAX_STATE_DIR: path.join(home, ".max") },
       async () => {
         const agentDir = path.join(home, "agent");
         const root = path.join(agentDir, "workshop-skills");
@@ -50,7 +50,7 @@ describe("Workshop discovery contract", () => {
           managedSkillsDir: path.join(home, "managed"),
         });
         expect
-          .soft(report.skills.filter((skill) => skill.source === "aurotrone-workshop"))
+          .soft(report.skills.filter((skill) => skill.source === "max-workshop"))
           .toHaveLength(305);
         for (const [name, directory] of [
           ["sample-001", root],
@@ -73,15 +73,15 @@ describe("Workshop discovery contract", () => {
   it("P1: resolves every precedence tier through the loader and prompt snapshot", async () => {
     const home = tempDirs.make("workshop-precedence-");
     await withEnvAsync(
-      { HOME: home, AUROTRONE_HOME: undefined, AUROTRONE_STATE_DIR: undefined },
+      { HOME: home, MAX_HOME: undefined, MAX_STATE_DIR: undefined },
       async () => {
         const workspace = path.join(home, "workspace");
-        const agentDir = path.join(home, ".aurotrone", "agents", "main", "agent");
+        const agentDir = path.join(home, ".max", "agents", "main", "agent");
         const roots = [
           path.join(home, "extra"),
           path.join(home, "bundled"),
           path.join(agentDir, "workshop-skills"),
-          path.join(home, ".aurotrone", "skills"),
+          path.join(home, ".max", "skills"),
           path.join(home, ".agents", "skills"),
           path.join(workspace, "skills"),
         ] as const;
@@ -132,7 +132,7 @@ describe("Workshop discovery contract", () => {
   it("P2/P3: excludes Workshop without agent/config or for workspace-only discovery, and never ships it to the workspace host", async () => {
     const home = tempDirs.make("workshop-placement-");
     await withEnvAsync(
-      { HOME: home, AUROTRONE_HOME: undefined, AUROTRONE_STATE_DIR: undefined },
+      { HOME: home, MAX_HOME: undefined, MAX_STATE_DIR: undefined },
       async () => {
         const workspace = path.join(home, "workspace");
         const agentDir = path.join(home, "agent");

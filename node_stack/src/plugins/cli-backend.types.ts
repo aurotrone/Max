@@ -1,6 +1,6 @@
-import type { ModelThinkingLevel } from "@aurotrone/llm-core/types";
+import type { ModelThinkingLevel } from "@max/llm-core/types";
 import type { NormalizedUsage } from "../agents/usage.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ContextEngineHostCapability } from "../context-engine/types.js";
 import type { CliBackendTurnStatus } from "./cli-backend-turn-status.types.js";
 
@@ -65,7 +65,7 @@ export type CliBundleMcpMode =
   | "gemini-system-settings";
 
 export type CliBackendPrepareExecutionContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   workspaceDir: string;
   agentDir?: string;
   provider: string;
@@ -338,7 +338,7 @@ type CliBackendExactToolAvailabilityVersionPolicy = Readonly<{
 }>;
 
 export type CliBackendNormalizeConfigContext = {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   backendId: string;
   agentId?: string;
 };
@@ -389,7 +389,7 @@ type CliBackendPluginBase = {
     context?: CliBackendNormalizeConfigContext,
   ) => CliBackendConfig;
   transformSystemPrompt?: (ctx: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     workspaceDir?: string;
     provider: string;
     modelId: string;
@@ -430,7 +430,7 @@ type CliBackendPluginBase = {
   projectNativeToolAuthority?: (nativeTools: readonly string[]) => readonly string[];
   nativeToolSearch?: string;
   resolveManagedNativeTools?: (ctx: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     agentId: string;
   }) => readonly string[];
   parseJsonlEvent?: CliBackendParseJsonlEvent;

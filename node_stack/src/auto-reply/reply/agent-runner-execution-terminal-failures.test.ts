@@ -30,7 +30,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { markReplyOperationUserReplyAccepted } from "../../sessions/reply-operation-accepted-reply.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { WorkerNodeLostError } from "../../worker/worker-node-loss.js";
 import { getReplyPayloadMetadata } from "../reply-payload.js";
 import { setupExecutionSuite } from "./agent-runner-execution-suite.test-support.js";
@@ -148,7 +148,7 @@ it.each([
 );
 
 it("records a started harness failure's own explanation in chat history", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await seed();
     const notice = "Fixture ACP could not complete this turn because permission was not granted.";
@@ -181,18 +181,18 @@ it("records a started harness failure's own explanation in chat history", async 
       await readSessionMessagesAsync(target, { mode: "full", reason: "started harness failure" }),
     );
     expect(history.at(-1)).toMatchObject({
-      aurotroneRunError: { runId: result.runId, summary: notice },
+      maxRunError: { runId: result.runId, summary: notice },
     });
   });
 });
 
 it("records a revoked queued request for the owner without channel delivery", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+  await withMaxTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await seed();
     const secret = "synthetic-revoked-request-secret";
     const notice =
-      "Aurotrone did not start this request. The sender no longer has access to this channel. Review the channel access settings, then ask the sender to send it again.";
+      "Max did not start this request. The sender no longer has access to this channel. Review the channel access settings, then ask the sender to send it again.";
     state.runWithModelFallbackMock.mockRejectedValueOnce(
       new ChannelRunAuthorizationError(
         new Error("private policy detail", { cause: new Error(secret) }),
@@ -244,7 +244,7 @@ it("records a revoked queued request for the owner without channel delivery", as
       await readSessionMessagesAsync(target, { mode: "full", reason: "revoked channel refusal" }),
     );
     expect(history.at(-1)).toMatchObject({
-      aurotroneRunError: { runId: result.runId, summary: notice },
+      maxRunError: { runId: result.runId, summary: notice },
     });
     expect(terminal.data.errorNotice).not.toContain(secret);
     expect(JSON.stringify(history)).not.toContain(secret);
@@ -603,7 +603,7 @@ it.for([false, true])(
 it("surfaces CLI max-turn recovery context at normal verbosity", async () => {
   const recoveryText =
     "Claude CLI stopped after reaching the maximum number of turns (limit: 1). " +
-    "Aurotrone run: run-max-turns. Aurotrone session: session-1. Claude session: claude-session-1. " +
+    "Max run: run-max-turns. Max session: session-1. Claude session: claude-session-1. " +
     "Tool actions may already have run; verify their effects before retrying. " +
     "Retry with a higher --max-turns value or a narrower task.";
   const terminalStop = new FailoverError(recoveryText, {
@@ -644,7 +644,7 @@ it("warns that interrupted CLI background work may have completed", () => {
 
   expect(payload?.text).toContain("Some work may have completed");
   expect(payload?.text).toContain("Check its results before trying again");
-  expect(payload?.text).toContain("task time limit in the Aurotrone app settings");
+  expect(payload?.text).toContain("task time limit in the Max app settings");
 });
 
 it("surfaces Codex app-server bridge failures instead of generic copy", async () => {
@@ -677,10 +677,10 @@ it.each(["off", "on", "full", "control-ui"] as const)(
     expect(payload.isError).toBe(true);
     expect(payload.text).toBe(
       controlUi
-        ? "⚠️ Aurotrone couldn't finish this reply. Check the conversation before trying again. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal."
+        ? "⚠️ Max couldn't finish this reply. Check the conversation before trying again. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal."
         : surface === "off"
           ? GENERIC_RUN_FAILURE_TEXT
-          : "⚠️ Aurotrone couldn’t finish this reply. Check the conversation before trying again.\n\nError details: INVALID_ARGUMENT: synthetic model failure with more detail",
+          : "⚠️ Max couldn’t finish this reply. Check the conversation before trying again.\n\nError details: INVALID_ARGUMENT: synthetic model failure with more detail",
     );
   },
 );

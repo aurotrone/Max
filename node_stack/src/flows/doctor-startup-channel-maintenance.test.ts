@@ -52,7 +52,7 @@ it("maps channel doctor preview warnings to structured findings", async () => {
       severity: "warning",
       message: "channels.matrix: stale config needs startup maintenance.",
       path: "channels.matrix",
-      fixHint: expect.stringContaining("aurotrone doctor --fix"),
+      fixHint: expect.stringContaining("max doctor --fix"),
     }),
   ]);
   expect(mocks.resolveDoctorChannelPreviewConfig).toHaveBeenCalledWith({

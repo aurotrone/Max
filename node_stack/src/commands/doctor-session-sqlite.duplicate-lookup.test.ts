@@ -6,7 +6,7 @@ import {
   type SessionSqliteMigrationMove,
 } from "../infra/session-sqlite-migration-manifest.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import * as recovery from "./doctor-session-sqlite-recovery-inventory.js";
 import { settleDuplicateSessionSqliteArchives } from "./doctor-session-sqlite-retirement.js";
 import { retainedHistoryMove } from "./doctor-session-sqlite.recovery-fixtures.test-support.js";
@@ -82,7 +82,7 @@ async function withDuplicateArchives(
     settle: () => ReturnType<typeof settleDuplicateSessionSqliteArchives>;
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState({ label: "duplicate-lookup" }, async (state) => {
+  await withMaxTestState({ label: "duplicate-lookup" }, async (state) => {
     const sessions = state.sessionsDir();
     const archives = path.join(path.dirname(sessions), "session-sqlite-import-archive");
     fs.mkdirSync(sessions, { recursive: true });

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 
 const GATEWAY_STARTUP_SUBSYSTEMS = [
@@ -41,7 +41,7 @@ function skipped(
 }
 
 export function createGatewayStartupOutcomeRecorder(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   gatewayStartHooks: boolean;
   internalHooksConfigured: boolean;
 }): GatewayStartupOutcomeRecorder {
@@ -55,7 +55,7 @@ export function createGatewayStartupOutcomeRecorder(params: {
     ? "hooks-disabled"
     : !params.cfg.hooks.gmail?.account
       ? "no-gmail-account"
-      : isTruthyEnvValue(process.env.AUROTRONE_SKIP_GMAIL_WATCHER)
+      : isTruthyEnvValue(process.env.MAX_SKIP_GMAIL_WATCHER)
         ? "disabled-by-environment"
         : "scheduled";
 

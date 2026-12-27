@@ -79,7 +79,7 @@ function preferredNode(options: Parameters<typeof resolvePreferredNodePath>[0]) 
 }
 
 const INVALID_SQLITE_OVERRIDE =
-  "Cannot use SQLite library /opt/broken/libsqlite3.dylib: missing file. Fix or unset AUROTRONE_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
+  "Cannot use SQLite library /opt/broken/libsqlite3.dylib: missing file. Fix or unset MAX_SQLITE_LIBRARY; install a supported library with brew install sqlite.";
 
 it("keeps missing Bun metadata distinct from unsupported", async () => {
   vi.spyOn(processExec, "runExec").mockResolvedValue({ stdout: "{}", stderr: "" });
@@ -298,8 +298,8 @@ describe("resolvePreferredBunPath", () => {
     const env = {
       PATH: "/opt/homebrew/bin",
       HOMEBREW_PREFIX: "/opt/homebrew",
-      AUROTRONE_SQLITE_LIBRARY: sqliteLibraryPath,
-      AUROTRONE_GATEWAY_TOKEN: "secret",
+      MAX_SQLITE_LIBRARY: sqliteLibraryPath,
+      MAX_GATEWAY_TOKEN: "secret",
       NODE_OPTIONS: "--require /unrelated/preload.cjs",
     };
 
@@ -320,7 +320,7 @@ describe("resolvePreferredBunPath", () => {
         baseEnv: {
           PATH: env.PATH,
           HOMEBREW_PREFIX: env.HOMEBREW_PREFIX,
-          AUROTRONE_SQLITE_LIBRARY: env.AUROTRONE_SQLITE_LIBRARY,
+          MAX_SQLITE_LIBRARY: env.MAX_SQLITE_LIBRARY,
         },
       },
     );

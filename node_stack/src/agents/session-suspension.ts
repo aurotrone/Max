@@ -2,10 +2,10 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   resolveExpiresAtMsFromDurationMs,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { QuotaSuspension } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { resolveRegisteredAgentIdForDir } from "./agent-dir-registry.js";
@@ -22,7 +22,7 @@ type SessionSuspensionRuntimeState = {
 };
 
 const suspensionState = resolveGlobalSingleton<SessionSuspensionRuntimeState>(
-  Symbol.for("aurotrone.sessionSuspensionRuntimeState"),
+  Symbol.for("max.sessionSuspensionRuntimeState"),
   () => ({
     suspensionWriteChain: Promise.resolve(),
     cleanupActive: false,
@@ -36,7 +36,7 @@ const deferredSessionSuspension = new AsyncLocalStorage<{
 
 type SessionSuspensionReason = "quota_exhausted" | "manual" | "circuit_open";
 export type SessionSuspensionParams = {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   agentId?: string;
   agentDir?: string;
   sessionId: string;
@@ -156,7 +156,7 @@ function isSessionSuspensionWriteCleanupActiveForTest(): boolean {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.sessionSuspensionTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("max.sessionSuspensionTestApi")] = {
     isSessionSuspensionWriteCleanupActiveForTest,
     resetSessionSuspensionStateForTest,
   };

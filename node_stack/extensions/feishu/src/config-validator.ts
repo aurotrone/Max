@@ -1,4 +1,4 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
 import {
   ChannelDeliveryStreamingConfigSchema,
   ContextVisibilityModeSchema,
@@ -8,8 +8,8 @@ import {
   TtsConfigSchema,
   buildGroupEntrySchema,
   buildMultiAccountChannelSchema,
-} from "aurotrone/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema, hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
+} from "max/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema, hasConfiguredSecretInput } from "max/plugin-sdk/secret-input";
 import { z } from "zod";
 import { FEISHU_EXTERNAL_KEY_PATTERN } from "./external-keys.js";
 import { DEFAULT_FEISHU_WEBHOOK_PATH, normalizeFeishuWebhookPath } from "./webhook-path.js";
@@ -66,7 +66,7 @@ const FeishuWebhookPathSchema = z
   .string()
   .refine((value) => normalizeFeishuWebhookPath(value) === value, {
     message:
-      'webhookPath must be a normalized HTTP request path; run "aurotrone doctor --fix" to repair it',
+      'webhookPath must be a normalized HTTP request path; run "max doctor --fix" to repair it',
   });
 const TtsOverrideSchema = z
   .object({

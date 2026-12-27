@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { sqlPublicationAnchor, type EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { bindSqliteWorkerDatabase } from "../../infra/sqlite-worker-binding.js";
@@ -7,11 +7,11 @@ import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js"
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import {
-  getAurotroneAgentDatabaseIfOpen,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
+  getMaxAgentDatabaseIfOpen,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/max-agent-execution-domain.js";
 import type {
   SessionTranscriptWriteScope,
   SessionTranscriptContextVersion,
@@ -67,17 +67,17 @@ export function bindSqliteWorkerBackend(
   const { fence } = target;
   const resolved = { ...target.resolved, env: getSqliteWorkerStateContext().environment };
   const options = toDatabaseOptions(resolved);
-  const pathname = resolveAurotroneAgentSqlitePath(options);
+  const pathname = resolveMaxAgentSqlitePath(options);
   const sameOwner = sqlPublicationAnchor(context.database).location()
     ? readDatabasePathIdentitySync(pathname).canonicalPath === context.databasePath
     : pathname === context.databasePath &&
-      getAurotroneAgentDatabaseIfOpen(options)?.db === context.database;
+      getMaxAgentDatabaseIfOpen(options)?.db === context.database;
   if (!sameOwner) {
     throw new Error("Transcript report target changed its database owner");
   }
   resolved.path = context.databasePath;
   options.path = context.databasePath;
-  const database = getAurotroneAgentDatabaseIfOpen(options);
+  const database = getMaxAgentDatabaseIfOpen(options);
   if (!database || database.db !== context.database || database.path !== context.databasePath) {
     throw new Error("Transcript report lost its canonical database owner");
   }
@@ -135,7 +135,7 @@ export function bindSqliteWorkerBackend(
           { operationLabel: "session.transcript.report.prepare" },
         );
       }
-      return runAurotroneAgentWriteTransaction<
+      return runMaxAgentWriteTransaction<
         Result<TranscriptReportCommit, TranscriptAppendRefusal>
       >(
         (current) => {

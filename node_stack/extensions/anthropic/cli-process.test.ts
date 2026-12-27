@@ -1,10 +1,10 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { CliBackendExecuteContextV2 } from "aurotrone/plugin-sdk/cli-backend";
-import { formatErrorMessageForDisplay } from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { OwnedStdioProcess } from "aurotrone/plugin-sdk/process-runtime";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import type { CliBackendExecuteContextV2 } from "max/plugin-sdk/cli-backend";
+import { formatErrorMessageForDisplay } from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { OwnedStdioProcess } from "max/plugin-sdk/process-runtime";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { discoverClaudeCliModels } from "./cli-model-discovery.js";
 import * as cliProcess from "./cli-process.js";
@@ -55,7 +55,7 @@ const PROTOCOL_CHILD = `
       if (text === "fail silently") process.exit(1);
       if (text === "fail noisily" || text === "exit without result") {
         writeSync(2, "PermissionError: current turn failed " + credential + "\\n");
-        writeSync(2, "process environment: " + process.env.AUROTRONE_MCP_TOKEN + "\\n");
+        writeSync(2, "process environment: " + process.env.MAX_MCP_TOKEN + "\\n");
         process.exit(text === "exit without result" ? 0 : 1);
       }
       if (text === "success with stderr") writeSync(2, "previous turn diagnostic\\n");
@@ -274,7 +274,7 @@ describe("Claude subprocess diagnostics through the direct CLI transport", () =>
         })));
       `);
       context.argv0 = "/opt/shims/claude";
-      context.env.AUROTRONE_CHILD_OOM_SCORE_ADJ = "1";
+      context.env.MAX_CHILD_OOM_SCORE_ADJ = "1";
       const parentScore = await readFile("/proc/self/oom_score_adj", "utf8");
       const request = withClaudeCliTestDeadline(context);
       using owner = cliProcess.createClaudeCliProcessOwner(() => request);
@@ -335,10 +335,10 @@ describe("Claude subprocess diagnostics through the direct CLI transport", () =>
     async (exitCode) => {
       const context = await contextForChild(`
         import { writeSync } from "node:fs";
-        writeSync(2, "PermissionError: fixture input closed " + process.env.AUROTRONE_MCP_TOKEN + "\\n");
+        writeSync(2, "PermissionError: fixture input closed " + process.env.MAX_MCP_TOKEN + "\\n");
         process.exit(${exitCode});
       `);
-      context.env.AUROTRONE_MCP_TOKEN = "opaque-early-exit-fixture";
+      context.env.MAX_MCP_TOKEN = "opaque-early-exit-fixture";
       context.systemPrompt = LARGE_INPUT;
       const error = await failureOf(collect(context));
       expectFailure(
@@ -350,7 +350,7 @@ describe("Claude subprocess diagnostics through the direct CLI transport", () =>
       expectDiagnostic(
         error,
         ["PermissionError: fixture input closed [REDACTED]"],
-        [context.env.AUROTRONE_MCP_TOKEN],
+        [context.env.MAX_MCP_TOKEN],
       );
     },
   );
@@ -570,7 +570,7 @@ describe("Claude subprocess diagnostics through the direct CLI transport", () =>
         collect(
           {
             ...context,
-            env: { ...context.env, ...prepared.env, AUROTRONE_MCP_TOKEN: grant },
+            env: { ...context.env, ...prepared.env, MAX_MCP_TOKEN: grant },
             prompt: input,
             useResume,
           },

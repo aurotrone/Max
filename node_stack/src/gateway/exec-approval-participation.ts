@@ -1,8 +1,8 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { captureActiveEmbeddedRunParticipation } from "../agents/embedded-agent-runner/run-state.js";
 import { sessionCreatorProfileId } from "../config/sessions/session-entry-provenance.js";
 import { captureSessionEntryView } from "../config/sessions/session-entry-view.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { validateAgentRunDelegatedAuthority } from "../infra/agent-run-registry.js";
 import {
   getResidentUserProfileDisplay,
@@ -17,7 +17,7 @@ import { prepareSessionMutationFacts } from "./session-sharing-preparation.js";
 
 export async function prepareExecApprovalParticipation(
   identity: AgentRuntimeIdentity | undefined,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options?: { creatorOnly?: true },
 ): Promise<ExecApprovalRecord["participation"]> {
   const captured = identity && captureActiveEmbeddedRunParticipation(identity);

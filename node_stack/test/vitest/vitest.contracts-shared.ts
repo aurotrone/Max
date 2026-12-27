@@ -35,7 +35,7 @@ export function createContractsVitestConfig(
   const cliIncludePatterns = narrowIncludePatternsForCli(includePatterns, argv);
   const envIncludePatterns = intersectIncludePatterns(
     includePatterns,
-    loadPatternListFromEnv("AUROTRONE_VITEST_INCLUDE_FILE", env),
+    loadPatternListFromEnv("MAX_VITEST_INCLUDE_FILE", env),
     matchesVitestGlob,
   );
   return defineConfig({

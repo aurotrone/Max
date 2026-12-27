@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTranscriptsTool } from "../agents/tools/transcripts-tool.js";
 import { clearRuntimeConfigSnapshot } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { CronService } from "../cron/service.js";
 import type { PluginHookGatewayContext } from "../plugins/hook-gateway.types.js";
 import { createPluginCommandRuntime } from "../plugins/plugin-command-runtime.js";
@@ -14,16 +14,16 @@ import { bindPluginRuntimeArtifactSelection } from "../plugins/plugin-runtime-ar
 import { clearActivePluginRegistry, resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
-import type { AurotronePluginApi, AurotronePluginServiceContext } from "../plugins/types.js";
+import type { MaxPluginApi, MaxPluginServiceContext } from "../plugins/types.js";
 import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
@@ -162,8 +162,8 @@ afterEach(async () => {
     await clearActivePluginRegistry();
   } finally {
     await clearTranscriptCapturesForTest();
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -261,7 +261,7 @@ it("settles captured rollback custody but cancels before draining the live plugi
 it.each(["commit", "rollback"] as const)(
   "keeps service and lifecycle Cron getters current after %s",
   async (outcome) => {
-    let serviceGetter: AurotronePluginServiceContext["getCron"];
+    let serviceGetter: MaxPluginServiceContext["getCron"];
     let hookGetter: PluginHookGatewayContext["getCron"];
     let hookSignal: PluginHookGatewayContext["abortSignal"];
     const [first, next] = ["first", "next"].map((name) => {
@@ -557,7 +557,7 @@ it("does not reopen a sibling fenced before this replacement rolls back", async 
   expectSiblingRetained(fixture);
 });
 
-it.each(["AUROTRONE_SKIP_CHANNELS", "AUROTRONE_SKIP_PROVIDERS"])(
+it.each(["MAX_SKIP_CHANNELS", "MAX_SKIP_PROVIDERS"])(
   "preserves %s suppression when a candidate rolls back",
   async (flag) => {
     const channelId = "rollback-channel";
@@ -680,16 +680,16 @@ it.each(["rollback", "after-commit error", "late startup", "stop refused"] as co
       {
         NODE_ENV: "development",
         VITEST: undefined,
-        AUROTRONE_DISABLE_BONJOUR: undefined,
-        AUROTRONE_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS: "10",
+        MAX_DISABLE_BONJOUR: undefined,
+        MAX_GATEWAY_DISCOVERY_ADVERTISE_TIMEOUT_MS: "10",
       },
       async () => {
         const releaseStartup = createDeferredCore();
         const registrations = {
-          first: [] as AurotronePluginApi[],
-          sibling: [] as AurotronePluginApi[],
+          first: [] as MaxPluginApi[],
+          sibling: [] as MaxPluginApi[],
         };
-        const handles: Array<{ api: AurotronePluginApi; stops: number }> = [];
+        const handles: Array<{ api: MaxPluginApi; stops: number }> = [];
         const failure = new Error("publication rejected");
         const fixture = await createRecoveryFixture({
           abortOnCandidateStart: false,
@@ -777,10 +777,10 @@ it.for([
   "keeps startup transcript capture owned across plugin replacement: %s",
   async (outcome, { signal }) => {
     const stateDir = makeTrackedTempDir("gateway-transcript-replacement-", tempDirs);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const entry = (owner: string, channelId?: string) =>
         transcriptSource(owner === "sibling" ? "sibling-capture" : `${owner}-room`, channelId);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { allow: ["first", "sibling"] },
         transcripts: { autoStart: [entry("first"), entry("sibling")] },
       };
@@ -927,7 +927,7 @@ it.for([
         expect(sibling.stop).not.toHaveBeenCalled();
         expect(activeSessions.get(siblingCapture.session.sessionId)).toBe(siblingOwner);
         const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-          env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+          env: { ...process.env, MAX_STATE_DIR: stateDir },
         });
         const readUtteranceTexts = async (capture: TranscriptStartRequest) =>
           (await store.readUtterancesForSession(capture.session)).map(
@@ -974,7 +974,7 @@ registerPluginServiceRecoveryTests(createRecoveryFixture);
 
 it("starts the first configured capture and resumes it on re-enable", async ({ signal }) => {
   const stateDir = makeTrackedTempDir("gateway-transcript-first-start-", tempDirs);
-  await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
     const {
       fixture,
       sidecars,
@@ -987,7 +987,7 @@ it("starts the first configured capture and resumes it on re-enable", async ({ s
     );
     try {
       expect(provider.watches).toHaveLength(0);
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...fixture.getConfig(),
         transcripts: {
           autoStart: [{ ...transcriptSource("sibling-capture", "room"), title: "Weekly sync" }],
@@ -998,7 +998,7 @@ it("starts the first configured capture and resumes it on re-enable", async ({ s
       expect(provider.watches).toHaveLength(1);
       expect(provider.watches[0]?.cfg).toEqual(config);
       const store = new TranscriptsStore(path.join(stateDir, "transcripts"), {
-        env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
+        env: { ...process.env, MAX_STATE_DIR: stateDir },
       });
       const disabled = { ...config, transcripts: { ...config.transcripts, enabled: false } };
       const owner = activeSessions.get(original.session.sessionId);
@@ -1060,11 +1060,11 @@ it.for(["replace", "remove", "disable", "rollback"] as const)(
   "drains changed transcript configuration on a retained plugin before publication: %s",
   async (change, { signal }) => {
     const stateDir = makeTrackedTempDir("gateway-transcript-config-replacement-", tempDirs);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       const entry = (owner: string, channelId?: string) =>
         transcriptSource(`${owner}-capture`, channelId);
       const retainedSource = { ...entry("sibling", "retained-room"), guildId: "other-guild" };
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { allow: ["first", "sibling"] },
         transcripts: { autoStart: [entry("first"), entry("sibling"), retainedSource] },
       };
@@ -1083,7 +1083,7 @@ it.for(["replace", "remove", "disable", "rollback"] as const)(
             },
           },
         );
-      const nextConfig: AurotroneConfig = {
+      const nextConfig: MaxConfig = {
         ...config,
         transcripts:
           change === "disable"

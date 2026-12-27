@@ -1,5 +1,5 @@
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import type { ModelCompatConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import type { ModelCompatConfig } from "max/plugin-sdk/provider-model-shared";
 import { applyXaiModelCompat } from "./model-compat.js";
 import {
   normalizeXaiReasoningEfforts,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { resolveQueueSettingsCore } from "./settings.js";
 
 describe("resolveQueueSettingsCore", () => {
@@ -54,13 +54,13 @@ describe("resolveQueueSettingsCore", () => {
   it("maps retired persisted session queue modes to compatible modes", () => {
     expect(
       resolveQueueSettingsCore({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         sessionEntry: { sessionId: "test-session", updatedAt: 0, queueMode: "queue" as never },
       }).mode,
     ).toBe("steer");
     expect(
       resolveQueueSettingsCore({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         sessionEntry: {
           sessionId: "test-session",
           updatedAt: 0,
@@ -70,7 +70,7 @@ describe("resolveQueueSettingsCore", () => {
     ).toBe("followup");
     expect(
       resolveQueueSettingsCore({
-        cfg: {} as AurotroneConfig,
+        cfg: {} as MaxConfig,
         sessionEntry: {
           sessionId: "test-session",
           updatedAt: 0,

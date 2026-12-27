@@ -1,13 +1,13 @@
 import { once } from "node:events";
 import { Worker } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createModelPickerRecommendationRank } from "../agents/model-catalog-order.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import {
   captureRemoteModelCatalogStartupSnapshot as captureStartup,
   prepareRemoteModelCatalogStartupSnapshot as prepareStartup,
@@ -33,7 +33,7 @@ const bundle = {
   providers: { anthropic: { models: [{ id: "new" }] } },
   pricing: { "openai/gpt-external": { input: 2.5, output: 10 } },
 };
-const defaultUrl = "https://catalog.aurotrone.ai/models/v3/catalog.json";
+const defaultUrl = "https://catalog.max.ai/models/v3/catalog.json";
 const mirrorConfig = {
   models: { catalogRefresh: { url: "https://mirror.example.test/catalog.json" } },
 };
@@ -41,7 +41,7 @@ const disabledConfig = { models: { catalogRefresh: { enabled: false } } };
 function stageBundle(value: unknown = bundle, source_url = defaultUrl) {
   read.mockReturnValue({ bundle_json: JSON.stringify(value), source_url });
 }
-const overlay = (config: AurotroneConfig = {}) =>
+const overlay = (config: MaxConfig = {}) =>
   getRemoteModelCatalogProviderOverlay(config, "anthropic");
 const price = () => activeCatalog({})?.pricing?.["openai/gpt-external"];
 const expectPrice = (cost = bundle.pricing["openai/gpt-external"]) =>
@@ -200,12 +200,12 @@ describe("remote model catalog overlay", () => {
   );
 
   it("does not publish startup absence after its original read scope retires", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-retired-catalog-") };
+    const env = { MAX_STATE_DIR: tempDirs.make("max-retired-catalog-") };
     const reading = createDeferredCore<undefined>();
     read.mockReturnValue(reading.promise);
     const preparing = prepareStartup({ env });
     const rejected = expect(preparing).rejects.toThrow();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     reading.resolve(undefined);
     await rejected;
     stageBundle();
@@ -214,7 +214,7 @@ describe("remote model catalog overlay", () => {
   });
 
   it("keeps the first published startup pair when asynchronous preparation completes later", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-first-catalog-") };
+    const env = { MAX_STATE_DIR: tempDirs.make("max-first-catalog-") };
     const pendingRead = createDeferredCore<undefined>();
     read.mockReturnValueOnce(pendingRead.promise);
     const preparing = prepareStartup({ env });
@@ -246,7 +246,7 @@ describe("remote model catalog overlay", () => {
   ])(
     "serves a released default install's %s download until its v3 download is active",
     async (version, stored) => {
-      const retiredDefault = `https://catalog.aurotrone.ai/models/${version}/catalog.json`;
+      const retiredDefault = `https://catalog.max.ai/models/${version}/catalog.json`;
       stageBundle(stored, retiredDefault);
       const previous = await prepareStartup();
       expectPair();
@@ -265,7 +265,7 @@ describe("remote model catalog overlay", () => {
   );
 
   it("keeps invalid startup metadata absent after a successful download", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-optional-catalog-") };
+    const env = { MAX_STATE_DIR: tempDirs.make("max-optional-catalog-") };
     const valid = read();
     read.mockReturnValue({ ...valid, bundle_json: "{" });
     expect(await prepareStartup({ env })).toBeNull();

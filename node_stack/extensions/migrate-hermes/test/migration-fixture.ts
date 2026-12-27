@@ -1,8 +1,8 @@
 import {
-  resolvePreferredAurotroneTmpDir,
+  resolvePreferredMaxTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "aurotrone/plugin-sdk/temp-path";
+} from "max/plugin-sdk/temp-path";
 import { afterEach, beforeEach } from "vitest";
 import { makeContext, makeHermesPaths, writeFile } from "./provider-helpers.js";
 
@@ -36,8 +36,8 @@ export function useHermesFixture(cleanup?: (root: string) => void | Promise<void
   let paths: ReturnType<typeof makeHermesPaths>;
   beforeEach(async () => {
     workspace = await tempWorkspace({
-      rootDir: resolvePreferredAurotroneTmpDir(),
-      prefix: "aurotrone-migrate-hermes-",
+      rootDir: resolvePreferredMaxTmpDir(),
+      prefix: "max-migrate-hermes-",
     });
     paths = makeHermesPaths(workspace.dir);
   });

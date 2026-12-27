@@ -61,8 +61,8 @@ async function writeCmdScript(env: Record<string, string | undefined>) {
 }
 describe("Windows Startup launcher", () => {
   it.each(["cmd", "bat"])("launches an installed .%s wrapper through cmd.exe", async (ext) => {
-    await withWindowsEnv("aurotrone-win-wrapper-", async ({ env, tmpDir }) => {
-      const wrapper = path.join(tmpDir, `aurotrone wrapper.${ext}`);
+    await withWindowsEnv("max-win-wrapper-", async ({ env, tmpDir }) => {
+      const wrapper = path.join(tmpDir, `max wrapper.${ext}`);
       spawn.mockImplementation((command: string) => {
         if (/\.(?:cmd|bat)$/iu.test(command)) {
           throw Object.assign(new Error("spawn EINVAL"), { code: "EINVAL" });
@@ -72,7 +72,7 @@ describe("Windows Startup launcher", () => {
       await expect(
         launchFallbackTaskScript(env, {
           programArguments: [wrapper, "node", "run", "--display-name", "Headless node"],
-          environment: { AUROTRONE_SERVICE_KIND: "node" },
+          environment: { MAX_SERVICE_KIND: "node" },
         }),
       ).resolves.toBeUndefined();
       expect(spawn).toHaveBeenCalledWith(
@@ -89,8 +89,8 @@ describe("Windows Startup launcher", () => {
   });
 
   it.each(["spawn", "access"])("rejects %s failure without detaching", async (failure) => {
-    await withWindowsEnv("aurotrone-win-startup-", async ({ env, tmpDir }) => {
-      env.AUROTRONE_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE%");
+    await withWindowsEnv("max-win-startup-", async ({ env, tmpDir }) => {
+      env.MAX_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE%");
       const scriptPath = await writeCmdScript(env);
       const error = Object.assign(new Error("spawn cmd ENOENT"), { code: "ENOENT" });
       if (failure === "access") {
@@ -111,7 +111,7 @@ describe("Windows Startup launcher", () => {
           getWindowsPowerShellExePath(),
           expect.arrayContaining(["-EncodedCommand"]),
           expect.objectContaining({
-            env: expect.objectContaining({ AUROTRONE_TASK_SCRIPT: scriptPath }),
+            env: expect.objectContaining({ MAX_TASK_SCRIPT: scriptPath }),
             stdio: "ignore",
             windowsHide: true,
           }),
@@ -121,8 +121,8 @@ describe("Windows Startup launcher", () => {
   });
 
   it.each(["supervisor", "cmd"])("detaches the %s launcher only after admission", async (kind) => {
-    await withWindowsEnv("aurotrone-win-startup-", async ({ env, tmpDir }) => {
-      env.AUROTRONE_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE% !");
+    await withWindowsEnv("max-win-startup-", async ({ env, tmpDir }) => {
+      env.MAX_STATE_DIR = path.join(tmpDir, "state & %USERPROFILE% !");
       const scriptPath = resolveTaskScriptPath(env);
       if (kind === "cmd") {
         await writeCmdScript(env);
@@ -133,7 +133,7 @@ describe("Windows Startup launcher", () => {
           kind === "supervisor"
             ? {
                 programArguments: ["C:\\Program Files\\nodejs\\node.exe", "gateway.js"],
-                environment: { AUROTRONE_SERVICE_KIND: "gateway" },
+                environment: { MAX_SERVICE_KIND: "gateway" },
               }
             : undefined,
         ),
@@ -141,7 +141,7 @@ describe("Windows Startup launcher", () => {
       expect(spawn.mock.calls.at(-1)).toEqual([
         kind === "cmd" ? getWindowsCmdExePath() : "C:\\Program Files\\nodejs\\node.exe",
         kind === "cmd"
-          ? ["/d", "/s", "/v:off", "/c", '""%AUROTRONE_TASK_SCRIPT%""']
+          ? ["/d", "/s", "/v:off", "/c", '""%MAX_TASK_SCRIPT%""']
           : ["gateway.js", "--task-supervisor"],
         expect.objectContaining({
           detached: true,
@@ -150,14 +150,14 @@ describe("Windows Startup launcher", () => {
           ...(kind === "cmd" ? { windowsVerbatimArguments: true } : {}),
           env: expect.objectContaining({
             BOUNDARY_PARENT_ONLY: "synthetic",
-            ...(kind === "cmd" ? { AUROTRONE_TASK_SCRIPT: scriptPath } : {}),
+            ...(kind === "cmd" ? { MAX_TASK_SCRIPT: scriptPath } : {}),
           }),
         }),
       ]);
       if (kind === "cmd") {
         expect(spawnSync).toHaveBeenCalledOnce();
         expect(spawnSync.mock.calls[0]?.[2]?.env).toMatchObject({
-          AUROTRONE_TASK_SCRIPT: scriptPath,
+          MAX_TASK_SCRIPT: scriptPath,
         });
         expect(spawnSync.mock.calls[0]?.[2]?.env).not.toHaveProperty("BOUNDARY_PARENT_ONLY");
       }
@@ -168,13 +168,13 @@ describe("Windows Startup launcher", () => {
   it.each(["generated", "customized", "customized pair"] as const)(
     "preserves a %s Windows login item on reinstall",
     async (kind) => {
-      await withWindowsEnv("aurotrone-win-legacy-", async ({ env }) => {
+      await withWindowsEnv("max-win-legacy-", async ({ env }) => {
         await writeGatewayScript(env);
         const cmd = resolveStartupEntryPath(env, "cmd");
         const scriptPath = resolveTaskScriptPath(env);
         const entry = [
           "@echo off",
-          "rem Aurotrone Gateway (v2026.4.21)",
+          "rem Max Gateway (v2026.4.21)",
           `start "" /min cmd.exe /d /c ${scriptPath}`,
           ...(kind === "generated" ? [] : ["rem Operator-owned startup action"]),
           "",
@@ -206,8 +206,8 @@ describe("Windows Startup launcher", () => {
           stdout: new PassThrough(),
           programArguments: ["C:\\node.exe", "gateway", "--port", "18789"],
           environment: {
-            AUROTRONE_SERVICE_KIND: "gateway",
-            AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
+            MAX_SERVICE_KIND: "gateway",
+            MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: "1",
           },
         });
         expect(await fs.readFile(cmd, "utf8")).toBe(entry);
@@ -225,16 +225,16 @@ describe("Windows Startup launcher", () => {
   it.each(["stop", "restart", "reinstall", "takeover", "stopped", "rejected", "queued", "pending"])(
     "%s stops only the old Startup supervisor tree",
     async (action) => {
-      await withWindowsEnv("aurotrone-win-supervisor-stop-", async ({ env }) => {
-        const command = '"C:\\node.exe" "C:\\aurotrone\\dist\\index.js" gateway --port 18789';
+      await withWindowsEnv("max-win-supervisor-stop-", async ({ env }) => {
+        const command = '"C:\\node.exe" "C:\\max\\dist\\index.js" gateway --port 18789';
         const scriptPath = resolveTaskScriptPath(env);
         await fs.mkdir(path.dirname(scriptPath), { recursive: true });
         await fs.writeFile(
           scriptPath,
           [
             "@echo off",
-            'set "AUROTRONE_SERVICE_KIND=gateway"',
-            'set "AUROTRONE_GATEWAY_PORT=18789"',
+            'set "MAX_SERVICE_KIND=gateway"',
+            'set "MAX_GATEWAY_PORT=18789"',
             command,
             "",
           ].join("\r\n"),
@@ -242,7 +242,7 @@ describe("Windows Startup launcher", () => {
         const processes = [
           {
             ProcessId: 6161,
-            CommandLine: command.replace("aurotrone", "other") + " --task-supervisor",
+            CommandLine: command.replace("max", "other") + " --task-supervisor",
           },
           { ProcessId: 4242, CommandLine: command + " --task-supervisor-child=305419896" },
           { ProcessId: 5151, CommandLine: command + " --task-supervisor" },
@@ -340,12 +340,12 @@ describe("Windows Startup launcher", () => {
             stdout: new PassThrough(),
             programArguments: [
               "C:\\node.exe",
-              "C:\\aurotrone\\dist\\index.js",
+              "C:\\max\\dist\\index.js",
               "gateway",
               "--port",
               port,
             ],
-            environment: { AUROTRONE_SERVICE_KIND: "gateway", AUROTRONE_GATEWAY_PORT: port },
+            environment: { MAX_SERVICE_KIND: "gateway", MAX_GATEWAY_PORT: port },
           });
           if (unsettled) {
             await expect(installation).rejects.toThrow("could not be restored");
@@ -384,7 +384,7 @@ describe("Windows Startup launcher", () => {
   it.each(["cmd", "vbs"] as const)(
     "restores the prior .%s Startup entry and task script on a rejected spawn",
     async (extension) => {
-      await withWindowsEnv("aurotrone-win-reinstall-", async ({ env }) => {
+      await withWindowsEnv("max-win-reinstall-", async ({ env }) => {
         schtasksRegistration.response = { code: 1, stdout: "", stderr: "Task not found" };
         spawnSync.mockImplementation((_exe, args) =>
           args?.includes("-EncodedCommand")
@@ -406,15 +406,15 @@ describe("Windows Startup launcher", () => {
             stdout: new PassThrough(),
             programArguments: [
               "C:\\node.exe",
-              "C:\\aurotrone\\dist\\index.js",
+              "C:\\max\\dist\\index.js",
               "gateway",
               "--port",
               port,
             ],
             environment: {
-              AUROTRONE_SERVICE_KIND: "gateway",
-              AUROTRONE_GATEWAY_PORT: port,
-              AUROTRONE_WINDOWS_TASK_HIDDEN_LAUNCHER: hidden ? "1" : "0",
+              MAX_SERVICE_KIND: "gateway",
+              MAX_GATEWAY_PORT: port,
+              MAX_WINDOWS_TASK_HIDDEN_LAUNCHER: hidden ? "1" : "0",
             },
           });
         };

@@ -9,7 +9,7 @@ export async function offerInvalidConfigRecovery(params: {
   runDoctor?: () => Promise<void>;
   retry: () => Promise<void>;
 }): Promise<boolean> {
-  const command = formatCliCommand("aurotrone doctor --fix");
+  const command = formatCliCommand("max doctor --fix");
   const printCommand = () =>
     withoutFileLogging(() =>
       params.runtime.error(`Run "${command}" to repair the config, then retry.`),
@@ -22,7 +22,7 @@ export async function offerInvalidConfigRecovery(params: {
   const { promptYesNo } = await import("./prompt.js");
   const question = `Run "${command}" now?`;
   let consent: boolean;
-  if (process.env.AUROTRONE_LAUNCHER_IPC === "1") {
+  if (process.env.MAX_LAUNCHER_IPC === "1") {
     const deadline = new AbortController();
     const timer = setTimeout(() => deadline.abort(), 30_000);
     consent = await promptYesNo(question, true, deadline.signal)

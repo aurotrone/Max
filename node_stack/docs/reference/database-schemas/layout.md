@@ -11,15 +11,15 @@ title: "Database layout"
 
 | Scope                    | Default path                                               | Contents                                                                                                        |
 | ------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Global control plane     | `~/.aurotrone/state/aurotrone.sqlite`                        | Shared configuration state, registries, approvals, plugin state, and shared runtime state                       |
-| Per-agent data plane     | `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` | Sessions, transcripts, memory indexes, auth state, conversation state, and agent-scoped runtime state           |
+| Global control plane     | `~/.max/state/max.sqlite`                        | Shared configuration state, registries, approvals, plugin state, and shared runtime state                       |
+| Per-agent data plane     | `~/.max/agents/<agentId>/agent/max-agent.sqlite` | Sessions, transcripts, memory indexes, auth state, conversation state, and agent-scoped runtime state           |
 | Local client credentials | `<resolved-client-root>/client/credentials.sqlite`         | Client private identities, device and Gateway-scoped token caches, native socket secrets, and migration receipt |
 
-The client root is local even when the Gateway uses PostgreSQL or runs remotely. CLI clients normally use the selected state directory. The macOS app uses `~/Library/Application Support/Aurotrone` and its exec-host state root. iOS and its extensions use their application containers. See [client migration and recovery](/reference/database-schemas/versioning#local-client-credentials).
+The client root is local even when the Gateway uses PostgreSQL or runs remotely. CLI clients normally use the selected state directory. The macOS app uses `~/Library/Application Support/Max` and its exec-host state root. iOS and its extensions use their application containers. See [client migration and recovery](/reference/database-schemas/versioning#local-client-credentials).
 
 On Windows, plain drive or UNC paths and their extended-length (`\\?\`) spellings identify the same database.
 
-"First use" below means that Aurotrone creates the table when the feature first needs it, without changing the schema version. Older builds on the same version ignore it.
+"First use" below means that Max creates the table when the feature first needs it, without changing the schema version. Older builds on the same version ignore it.
 
 ### Local daemon service intent
 
@@ -31,7 +31,7 @@ On Windows, plain drive or UNC paths and their extended-length (`\\?\`) spelling
 | `daemon_runtime_pin_migration` | One receipt: version 1, source state path, `copied` or `complete`, and update time. |
 | `launchd_operator_disables`    | Operator stops per launchd service target, created on the first explicit disable.   |
 
-Doctor, managed updates, and service install, start, or repair move legacy `daemon-runtime-pin:*` rows out of shared `config_machine_state`. An interrupted copy resumes. Conflicting values or timestamps stop the migration and keep both stores. Until it completes, status reports `migrationPending` with the next step `run aurotrone doctor`. Inspection reports malformed or stale records as errors, never as unpinned.
+Doctor, managed updates, and service install, start, or repair move legacy `daemon-runtime-pin:*` rows out of shared `config_machine_state`. An interrupted copy resumes. Conflicting values or timestamps stop the migration and keep both stores. Until it completes, status reports `migrationPending` with the next step `run max doctor`. Inspection reports malformed or stale records as errors, never as unpinned.
 
 ### Retired Tasks and TaskFlow rows
 
@@ -78,7 +78,7 @@ Look for `database page-cache residency` in the journal. Sampling needs write pe
 
 ### Session reactions
 
-The per-agent `session_reactions` table stores message reactions, keyed by `session_key`, `session_id`, `message_id`, `emoji`, and `identity_id`, with an optional label and creation time. `message_id` is the transcript event ID shown as `__aurotrone.id`. Reactions never change transcripts. They are deleted with their session, and a reset leaves the old instance's reactions inactive. Do not treat the table as secret storage. A downgrade keeps the table but disables Control UI reactions.
+The per-agent `session_reactions` table stores message reactions, keyed by `session_key`, `session_id`, `message_id`, `emoji`, and `identity_id`, with an optional label and creation time. `message_id` is the transcript event ID shown as `__max.id`. Reactions never change transcripts. They are deleted with their session, and a reset leaves the old instance's reactions inactive. Do not treat the table as secret storage. A downgrade keeps the table but disables Control UI reactions.
 
 ### Session run outcomes and liveness
 
@@ -96,15 +96,15 @@ An interrupted outcome alone does not authorize resumption or delivery. Doctor a
 
 ### Scheduled run parent receipts
 
-A scheduled run placed under a parent session stores an optional private `scheduledMemoryParent` object in its `:run:` row's `session_nodes.entry_json`. Sessions that the run starts resolve memory through that parent. See [scheduled run parent receipts](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/database-schemas/storage-changes.md#scheduled-run-parent-receipts).
+A scheduled run placed under a parent session stores an optional private `scheduledMemoryParent` object in its `:run:` row's `session_nodes.entry_json`. Sessions that the run starts resolve memory through that parent. See [scheduled run parent receipts](https://github.com/max/Max/blob/main/contributing/reference/database-schemas/storage-changes.md#scheduled-run-parent-receipts).
 
 ### User-turn model prompt projections
 
-A stored user message may include the private field `__aurotrone.modelPromptProjection: { version: 1, text: string }`. It holds the first model-facing text, including text added or replaced by prompt hooks, so a replay sends the same prompt. `content` keeps the original user text.
+A stored user message may include the private field `__max.modelPromptProjection: { version: 1, text: string }`. It holds the first model-facing text, including text added or replaced by prompt hooks, so a replay sends the same prompt. `content` keeps the original user text.
 
 **The projection is stored without secret masking.** It never changes after capture. Compaction removes it with its source message.
 
-An unsupported or malformed projection is refused before the model call; use a compatible Aurotrone version or start a new session. Older builds can read the message but cannot reproduce the recorded prompt, and may lose prompt cache reuse.
+An unsupported or malformed projection is refused before the model call; use a compatible Max version or start a new session. Older builds can read the message but cannot reproduce the recorded prompt, and may lose prompt cache reuse.
 
 ### Transcript search row ownership
 
@@ -114,7 +114,7 @@ An unsupported or malformed projection is refused before the model call; use a c
 
 The per-agent `session_transcript_cold_archives` table records each cold transcript's archive name, hash, counts, and sizes. `session_transcript_cold_archive_chunks` records the files of a chunked archive in order. Supported backups embed the compressed data in these rows.
 
-By default, archives are `~/.aurotrone/agents/<agentId>/sessions/cold/<sha256>.jsonl.zst`. A database in a directory named `agent` uses its sibling `sessions/cold/`; other layouts use `cold/` beside the database. **These files contain authoritative history. Do not delete them.**
+By default, archives are `~/.max/agents/<agentId>/sessions/cold/<sha256>.jsonl.zst`. A database in a directory named `agent` uses its sibling `sessions/cold/`; other layouts use `cold/` beside the database. **These files contain authoritative history. Do not delete them.**
 
 Maintenance looks for interrupted archive cleanup in small passes of up to 128 archives and 65,536 transcript rows. After a full clean pass it pauses for up to six hours, or until archives change or the Gateway restarts. On SQLite, `session_transcript_cold_cleanup_marks` lets later passes skip archives verified within seven days.
 
@@ -122,7 +122,7 @@ See [cold transcript storage](/reference/session-management-compaction/maintenan
 
 ### Plugin state listing index
 
-Plugin keyed stores use the shared `plugin_state_entries` table. Its listing index includes `expires_at`. Writable startup or `aurotrone doctor --fix` replaces the older four-column index without a version bump. Allow extra disk space and time for the first repair. An older build can rebuild its own definition; strict read-only validation rejects a mismatch until a writable open repairs it.
+Plugin keyed stores use the shared `plugin_state_entries` table. Its listing index includes `expires_at`. Writable startup or `max doctor --fix` replaces the older four-column index without a version bump. Allow extra disk space and time for the first repair. An older build can rebuild its own definition; strict read-only validation rejects a mismatch until a writable open repairs it.
 
 ### Mentions Inbox
 
@@ -134,7 +134,7 @@ Entries last seven days from creation, with at most 100 per profile and 10,000 g
 
 The shared `acp_replay_sessions` and `acp_replay_events` tables keep bridge replay history. `estimated_bytes` counts the UTF-8 bytes of each stored text field plus 32 bytes per row. It estimates content, not file size.
 
-Older releases undercounted Unicode. Run `aurotrone doctor --fix` during update maintenance to rebuild the totals. The repair removes no history, but the next session write applies the existing limits, so corrected history may trim sooner. History already evicted cannot be recovered. See [ACP CLI](/cli/acp).
+Older releases undercounted Unicode. Run `max doctor --fix` during update maintenance to rebuild the totals. The repair removes no history, but the next session write applies the existing limits, so corrected history may trim sooner. History already evicted cannot be recovered. See [ACP CLI](/cli/acp).
 
 ### Meeting transcript tables
 
@@ -200,7 +200,7 @@ The shared `update_runs` table (first use) stores one record per update: trigger
 
 The first final outcome wins. After an interrupted completion, the latest run can still be corrected to `succeeded` when all its updater processes are dead and fresh installed-build, serving-build, and readiness checks agree.
 
-Aurotrone closes a stuck run in these cases, and keeps its history:
+Max closes a stuck run in these cases, and keeps its history:
 
 | Case                                                                                         | Result                            | Step                   |
 | -------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------- |
@@ -208,13 +208,13 @@ Aurotrone closes a stuck run in these cases, and keeps its history:
 | A request with no recorded updater never progressed for more than 24 hours                   | `failed`, `legacy-driver-expired` | `reconcile:abandoned`  |
 | You start a new update, and the only running row has no updater identity and is inactive     | `failed`, `superseded`            | `reconcile:superseded` |
 
-Active updates refresh their row every 30 seconds. Aurotrone never closes a run whose recorded updater is alive, unreadable, or on another host, and repair cannot override that. A run with a `driver:identity-unavailable` step is never closed automatically. For an inactive run like that, or one without an updater identity, run `aurotrone update repair` when the Gateway is healthy. Repair can also close a run before the 30 minutes pass when every recorded updater is proven dead. Repair skips full finalization only when no post-core work is pending, and records `reconcile:acknowledged`. Step details name the reason: `inactive-driver-dead`, `operator-reconciled-inactive-run`, or `operator-started-update-supersedes-inactive-identityless-run`.
+Active updates refresh their row every 30 seconds. Max never closes a run whose recorded updater is alive, unreadable, or on another host, and repair cannot override that. A run with a `driver:identity-unavailable` step is never closed automatically. For an inactive run like that, or one without an updater identity, run `max update repair` when the Gateway is healthy. Repair can also close a run before the 30 minutes pass when every recorded updater is proven dead. Repair skips full finalization only when no post-core work is pending, and records `reconcile:acknowledged`. Step details name the reason: `inactive-driver-dead`, `operator-reconciled-inactive-run`, or `operator-started-update-supersedes-inactive-identityless-run`.
 
 ### Update installation control
 
-Update leases live in a separate machine-local `managed-update-handoffs.sqlite` in the secure Aurotrone temporary directory, so one updater at a time owns an installation. On macOS, the Gateway, terminals, and every profile share the one under the per-user temporary directory (`getconf DARWIN_USER_TEMP_DIR`). Any other explicit `TMPDIR` is honored.
+Update leases live in a separate machine-local `managed-update-handoffs.sqlite` in the secure Max temporary directory, so one updater at a time owns an installation. On macOS, the Gateway, terminals, and every profile share the one under the per-user temporary directory (`getconf DARWIN_USER_TEMP_DIR`). Any other explicit `TMPDIR` is honored.
 
-If an update reports that another update or Doctor holds the lease, wait for it to finish, then rerun the command. `aurotrone update repair` settles cancelled leases left by an earlier Gateway.
+If an update reports that another update or Doctor holds the lease, wait for it to finish, then rerun the command. `max update repair` settles cancelled leases left by an earlier Gateway.
 
 ### Managed worktree acceleration templates
 
@@ -245,11 +245,11 @@ Do not delete a reservation to clear a provider error: it is the recovery record
 
 ## Package-publication recovery receipt
 
-A package-only update keeps one recovery record in the `package_activation` table of `<installation-parent>/.aurotrone.package-activation-<install-key-hash>.control/operation.sqlite`, next to its `recovery.mjs` helper. This is not the shared state database. A finished operation leaves one small completion receipt. Legacy journal layouts are refused and stay with the version that created them.
+A package-only update keeps one recovery record in the `package_activation` table of `<installation-parent>/.max.package-activation-<install-key-hash>.control/operation.sqlite`, next to its `recovery.mjs` helper. This is not the shared state database. A finished operation leaves one small completion receipt. Legacy journal layouts are refused and stay with the version that created them.
 
 ## Immutable installation preparation
 
-Immutable installations use the same control database path, with one `immutable_installation` row that binds adoption to the installation, service account, state, config, profile, external runtime, and official source. Version 1 records preparation only; version 2 records enabled activation. See the [immutable update design](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/team-immutable-update-design.md#detect-and-adopt-an-immutable-installation).
+Immutable installations use the same control database path, with one `immutable_installation` row that binds adoption to the installation, service account, state, config, profile, external runtime, and official source. Version 1 records preparation only; version 2 records enabled activation. See the [immutable update design](https://github.com/max/Max/blob/main/contributing/reference/team-immutable-update-design.md#detect-and-adopt-an-immutable-installation).
 
 Adoption refuses an installation that already has package control. The control directory is root-owned `0755` and the database root-owned `0644`: the service account can read these non-secret facts, but only the updater can write them.
 
@@ -270,7 +270,7 @@ Descriptor version 3 may include an inspection-only policy. It records intended 
 
 Each pin has a full commit `sha` and the recorded directory `identity`. `keepVerifiedGenerations` counts the most recently verified generations.
 
-The current package manifest does not advertise version 3, so installing it does not enable inspection. Adoption needs an installed build whose `package.json` declares `aurotrone.immutableInstallDescriptorVersion: 3`. Then pass `--inspect-release-retention` with `--enable-activation --previous-updater-stopped` and the original installation bindings. Do not add the marker manually. Adoption keeps the previous launcher as `aurotrone-gateway.v2`.
+The current package manifest does not advertise version 3, so installing it does not enable inspection. Adoption needs an installed build whose `package.json` declares `max.immutableInstallDescriptorVersion: 3`. Then pass `--inspect-release-retention` with `--enable-activation --previous-updater-stopped` and the original installation bindings. Do not add the marker manually. Adoption keeps the previous launcher as `max-gateway.v2`.
 
 The control database stores the inventory:
 

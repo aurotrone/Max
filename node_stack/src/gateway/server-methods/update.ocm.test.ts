@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as configEnv from "../../config/config-env-vars.js";
 import { prepareConfigRuntimeEnv } from "../../config/config-env-vars.js";
@@ -9,7 +9,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveOcmUpdateManager } from "../../infra/ocm-update-client.js";
 import {
   createGatewayUpdateLifecycle,
@@ -37,7 +37,7 @@ vi.mock("../../infra/update-install-status.js", () => ({
 let home: TempHomeEnv;
 let lifecycle: UpdateCheckLifecycle;
 beforeEach(async () => {
-  home = await createTempHomeEnv("aurotrone-update-ocm-");
+  home = await createTempHomeEnv("max-update-ocm-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
 });
 afterEach(async () => {
@@ -49,7 +49,7 @@ afterEach(async () => {
 async function invokeUpdateRun(
   params: Record<string, unknown>,
   respond = vi.fn(),
-  runtimeConfig: AurotroneConfig = {},
+  runtimeConfig: MaxConfig = {},
   contextOverrides: Record<string, unknown> = {},
   authority: Partial<
     Pick<GatewayRequestHandlerOptions, "sessionMutationCommitGuard" | "signal" | "client">
@@ -125,7 +125,7 @@ async function withManager(
     error: null as string | null,
   };
   for (const [key, value] of Object.entries({
-    AUROTRONE_SUPERVISOR_MODE: "external",
+    MAX_SUPERVISOR_MODE: "external",
     OCM_SELF: "/trusted/ocm",
     OCM_HOME: root,
     OCM_ACTIVE_ENV: "fixture",
@@ -293,8 +293,8 @@ it("hands legacy-supervised source updates to the injected OCM manager", async (
     capability.bindingKind = "launcher";
     capability.bindingName = "main";
     capability.operations = ["source-upgrade"];
-    deleteTestEnvValue("AUROTRONE_SUPERVISOR_MODE");
-    setTestEnvValue("AUROTRONE_NO_RESPAWN", "1");
+    deleteTestEnvValue("MAX_SUPERVISOR_MODE");
+    setTestEnvValue("MAX_NO_RESPAWN", "1");
     const respond = vi.fn();
     await invokeUpdateRun({}, respond, { update: { channel: "beta" } });
     expect(respond).toHaveBeenCalledWith(

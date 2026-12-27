@@ -9,9 +9,9 @@ import {
   addTimerTimeoutGraceMs,
   clampTimerTimeoutMs,
   finiteSecondsToTimerSafeMilliseconds,
-} from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readStringValue } from "@max/normalization-core/string-coerce";
 import { stripLeadingPackageManagerSeparator } from "../../lib/arg-utils.mts";
 import { resolveProviderConfig } from "../../lib/cross-os-release-checks/config.ts";
 import { formatDurationElapsed } from "../../lib/format-duration.mts";
@@ -19,9 +19,9 @@ import {
   die,
   ensureValue,
   extractPackageJsonFromTgz,
-  extractLastAurotroneVersionFromLog,
+  extractLastMaxVersionFromLog,
   makeTempDir,
-  packAurotrone,
+  packMax,
   packageBuildCommitFromTgz,
   parsePlatformList,
   parseProvider,
@@ -29,7 +29,7 @@ import {
   repoRoot,
   resolveHostIp,
   resolveLatestVersion,
-  resolveAurotroneRegistryVersion,
+  resolveMaxRegistryVersion,
   resolveProviderAuth,
   resolveWindowsProviderAuth,
   run,
@@ -141,7 +141,7 @@ let cachedFreshLaneTimeoutKillGraceMs: number | undefined;
 
 function resolveUpdateTimeouts(): UpdateTimeouts {
   return (cachedUpdateTimeouts ??= (() => {
-    const seconds = readPositiveIntEnv("AUROTRONE_PARALLELS_NPM_UPDATE_TIMEOUT_S", 2700);
+    const seconds = readPositiveIntEnv("MAX_PARALLELS_NPM_UPDATE_TIMEOUT_S", 2700);
     const timeoutMs = resolveSecondsTimerMs(seconds);
     return {
       seconds,
@@ -153,7 +153,7 @@ function resolveUpdateTimeouts(): UpdateTimeouts {
 
 function resolveFreshLaneTimeoutKillGraceMs(): number {
   return (cachedFreshLaneTimeoutKillGraceMs ??= readPositiveIntEnv(
-    "AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_KILL_GRACE_MS",
+    "MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_KILL_GRACE_MS",
     2_000,
   ));
 }
@@ -164,7 +164,7 @@ let loggedExitCleanupInstalled = false;
 export function freshLaneTimeoutMs(platform: Platform): number {
   const defaultSeconds = platform === "windows" ? 90 * 60 : 75 * 60;
   return resolveSecondsTimerMs(
-    readPositiveIntEnv("AUROTRONE_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S", defaultSeconds),
+    readPositiveIntEnv("MAX_PARALLELS_NPM_UPDATE_FRESH_TIMEOUT_S", defaultSeconds),
   );
 }
 
@@ -378,8 +378,8 @@ function usage(): string {
   return `Usage: bash scripts/e2e/parallels-npm-update-smoke.sh [options]
 
 Options:
-  --package-spec <npm-spec>  Baseline npm package spec. Default: aurotrone@latest
-  --update-target <target>    Target passed to guest 'aurotrone update --tag'.
+  --package-spec <npm-spec>  Baseline npm package spec. Default: max@latest
+  --update-target <target>    Target passed to guest 'max update --tag'.
                              Default: host-served tgz packed from current checkout.
   --target-tarball <path>     Host-serve this prepared tgz for update and fresh install.
   --dependency-tarball <path> Companion package tgz required by the target. Repeatable.
@@ -601,8 +601,8 @@ export class NpmUpdateSmoke {
 
   async run(): Promise<void> {
     this.startedAt = Date.now();
-    this.runDir = await this.makeRunTempDir("aurotrone-parallels-npm-update.");
-    this.tgzDir = await this.makeRunTempDir("aurotrone-parallels-npm-update-tgz.");
+    this.runDir = await this.makeRunTempDir("max-parallels-npm-update.");
+    this.tgzDir = await this.makeRunTempDir("max-parallels-npm-update-tgz.");
     try {
       await this.runSteps();
     } finally {
@@ -617,7 +617,7 @@ export class NpmUpdateSmoke {
 
   protected async runSteps(): Promise<void> {
     this.latestVersion = resolveLatestVersion();
-    this.packageSpec = this.options.packageSpec || `aurotrone@${this.latestVersion}`;
+    this.packageSpec = this.options.packageSpec || `max@${this.latestVersion}`;
     this.currentHeadShort = run("git", ["rev-parse", "--short=7", "HEAD"]).stdout.trim();
     this.harnessCheckoutVersion = readHarnessCheckoutVersion();
     this.hostIp = resolveHostIp(this.options.hostIp ?? "");
@@ -641,7 +641,7 @@ export class NpmUpdateSmoke {
     await this.runFreshInstalls("fresh");
 
     await this.prepareUpdateTarget();
-    say(`Run same-guest aurotrone update to ${this.updateTargetEffective}`);
+    say(`Run same-guest max update to ${this.updateTargetEffective}`);
     await this.runSameGuestUpdates();
 
     if (this.freshTargetSpec) {
@@ -680,7 +680,7 @@ export class NpmUpdateSmoke {
               ? ["--snapshot-hint", this.options.macosSnapshotHint]
               : []),
           ],
-          platform === "linux" ? { AUROTRONE_PARALLELS_LINUX_DISABLE_BONJOUR: "1" } : {},
+          platform === "linux" ? { MAX_PARALLELS_LINUX_DISABLE_BONJOUR: "1" } : {},
           packageSpec,
           phase,
         ),
@@ -826,7 +826,7 @@ export class NpmUpdateSmoke {
       if (!providerConfig) {
         die(`missing release smoke configuration for provider: ${this.options.provider}`);
       }
-      this.artifact = await packAurotrone({
+      this.artifact = await packMax({
         destination: this.tgzDir,
         requireControlUi: true,
         requiredCompanionPackages: providerConfig.requiredCompanionPackages,
@@ -835,7 +835,7 @@ export class NpmUpdateSmoke {
       this.updateTargetEffective = this.options.updateTarget;
       this.updateExpectedNeedle = this.isExplicitPackageTarget(this.updateTargetEffective)
         ? ""
-        : resolveAurotroneRegistryVersion(this.updateTargetEffective) || this.updateTargetEffective;
+        : resolveMaxRegistryVersion(this.updateTargetEffective) || this.updateTargetEffective;
       const metadata = this.resolveRegistryPackageMetadata(this.updateTargetEffective);
       this.updateTargetPackageVersion = metadata.version;
       this.updateTargetBuildCommit =
@@ -859,7 +859,7 @@ export class NpmUpdateSmoke {
       : this.updateTargetTarball;
     if (this.targetTarballPath) {
       this.freshTargetSpec = this.targetRegistryUrl
-        ? `aurotrone@${this.updateTargetPackageVersion}`
+        ? `max@${this.updateTargetPackageVersion}`
         : this.updateTargetTarball;
     }
     this.updateExpectedNeedle = this.targetTarballPath
@@ -905,7 +905,7 @@ export class NpmUpdateSmoke {
     if (this.isExplicitPackageTarget(target)) {
       return { gitHead: "", tarball: "", version: "" };
     }
-    const spec = target.startsWith("aurotrone@") ? target : `aurotrone@${target}`;
+    const spec = target.startsWith("max@") ? target : `max@${target}`;
     const output = run("npm", ["view", spec, "version", "dist.tarball", "gitHead", "--json"], {
       check: false,
     }).stdout;
@@ -934,7 +934,7 @@ export class NpmUpdateSmoke {
       const platform = job.platform;
       const status = (await job.promise) === 0 ? "pass" : "fail";
       this.updateStatus[platform] = status;
-      this.updateVersion[platform] = await extractLastAurotroneVersionFromLog(job.logPath);
+      this.updateVersion[platform] = await extractLastMaxVersionFromLog(job.logPath);
       this.recordTiming("update", job, status);
       if (status !== "pass") {
         this.dumpLogTail(job.logPath);
@@ -1037,7 +1037,7 @@ export class NpmUpdateSmoke {
     const scriptPath = this.writeGuestScript(
       this.macosVm,
       script,
-      "aurotrone-parallels-npm-update-macos",
+      "max-parallels-npm-update-macos",
       { execArgs: macosUpdateExec.execArgs, mode: "700", runCommand: runMacosHostCommand },
     );
     const cleanup = () => this.removeGuestScript(this.macosVm, scriptPath, runMacosHostCommand);
@@ -1154,7 +1154,7 @@ export class NpmUpdateSmoke {
     const scriptPath = this.writeGuestScript(
       this.linuxVm,
       script,
-      "aurotrone-parallels-npm-update-linux",
+      "max-parallels-npm-update-linux",
     );
     try {
       const status = await this.runStreamingToJobLog(
@@ -1164,7 +1164,7 @@ export class NpmUpdateSmoke {
           this.linuxVm,
           "/usr/bin/env",
           "HOME=/root",
-          "AUROTRONE_ALLOW_ROOT=1",
+          "MAX_ALLOW_ROOT=1",
           "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/snap/bin",
           "bash",
           scriptPath,
@@ -1322,11 +1322,11 @@ export class NpmUpdateSmoke {
     ) {
       return;
     }
-    const baseline = resolveAurotroneRegistryVersion(this.packageSpec);
-    const target = resolveAurotroneRegistryVersion(this.options.updateTarget);
+    const baseline = resolveMaxRegistryVersion(this.packageSpec);
+    const target = resolveMaxRegistryVersion(this.options.updateTarget);
     if (baseline && target && baseline === target) {
       die(
-        `--update-target ${this.options.updateTarget} resolves to aurotrone@${target}, same as baseline ${this.packageSpec}; publish or choose a newer --update-target before running VM update coverage`,
+        `--update-target ${this.options.updateTarget} resolves to max@${target}, same as baseline ${this.packageSpec}; publish or choose a newer --update-target before running VM update coverage`,
       );
     }
   }
@@ -1378,7 +1378,7 @@ export class NpmUpdateSmoke {
             }>(tarballPath, "package/package.json");
             const name = pkg.name ?? "";
             const version = pkg.version ?? "";
-            if (!name || !version || name === "aurotrone") {
+            if (!name || !version || name === "max") {
               throw new Error(
                 `${kind} tarball has invalid ${kind === "dependency" ? "package " : ""}metadata: ${tarballPath}`,
               );
@@ -1413,37 +1413,37 @@ export class NpmUpdateSmoke {
       return;
     }
     if (this.options.betaValidation) {
-      const version = resolveAurotroneRegistryVersion(this.options.betaValidation);
+      const version = resolveMaxRegistryVersion(this.options.betaValidation);
       if (!version) {
         die(`could not resolve beta validation target: ${this.options.betaValidation}`);
       }
       this.options.updateTarget = version;
-      this.options.freshTargetSpec = `aurotrone@${version}`;
-      say(`Beta validation target: aurotrone@${version}`);
+      this.options.freshTargetSpec = `max@${version}`;
+      say(`Beta validation target: max@${version}`);
     } else if (
       this.options.updateTarget &&
       this.options.updateTarget !== "local-main" &&
       !this.isExplicitPackageTarget(this.options.updateTarget)
     ) {
-      const version = resolveAurotroneRegistryVersion(this.options.updateTarget);
+      const version = resolveMaxRegistryVersion(this.options.updateTarget);
       if (version) {
         this.options.updateTarget = version;
       }
     }
 
     if (this.options.freshTargetSpec) {
-      const version = resolveAurotroneRegistryVersion(this.options.freshTargetSpec);
-      this.freshTargetSpec = version ? `aurotrone@${version}` : this.options.freshTargetSpec;
+      const version = resolveMaxRegistryVersion(this.options.freshTargetSpec);
+      this.freshTargetSpec = version ? `max@${version}` : this.options.freshTargetSpec;
     }
   }
 
   private assertPublishedTargetMatchesHarnessCheckout(): void {
-    if (process.env.AUROTRONE_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH === "1") {
+    if (process.env.MAX_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH === "1") {
       return;
     }
     const candidateVersion =
       this.targetTarballVersion ||
-      resolveAurotroneRegistryVersion(this.freshTargetSpec || this.options.updateTarget);
+      resolveMaxRegistryVersion(this.freshTargetSpec || this.options.updateTarget);
     const targetFamily = openAuroVersionFamily(candidateVersion);
     if (!targetFamily) {
       return;
@@ -1454,7 +1454,7 @@ export class NpmUpdateSmoke {
       return;
     }
     die(
-      `refusing to run Parallels ${candidateVersion} target with harness checkout ${this.harnessCheckoutVersion || "unknown"}; checkout the matching release branch or set AUROTRONE_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH=1 for an intentional cross-version harness run`,
+      `refusing to run Parallels ${candidateVersion} target with harness checkout ${this.harnessCheckoutVersion || "unknown"}; checkout the matching release branch or set MAX_PARALLELS_ALLOW_HARNESS_TARGET_MISMATCH=1 for an intentional cross-version harness run`,
     );
   }
 

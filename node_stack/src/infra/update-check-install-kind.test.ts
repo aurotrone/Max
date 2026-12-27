@@ -13,7 +13,7 @@ import {
 } from "./update-check.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
-const makeRoot = () => directories.make("aurotrone-update-install-");
+const makeRoot = () => directories.make("max-update-install-");
 
 async function git(...args: string[]) {
   const result = await processExec.runCommandWithTimeout(["git", ...args], {
@@ -84,11 +84,11 @@ it("classifies checkout roots, aliases and nested packages", async () => {
   const base = makeRoot();
   const root = path.join(base, "repo");
   const alias = path.join(base, "alias");
-  const nested = path.join(root, "node_modules", "aurotrone");
+  const nested = path.join(root, "node_modules", "max");
   await git("init", "--separate-git-dir", path.join(base, "git-dir"), root);
   await fs.symlink(root, alias, process.platform === "win32" ? "junction" : "dir");
   await fs.mkdir(nested, { recursive: true });
-  await fs.writeFile(path.join(nested, "package.json"), '{"name":"aurotrone"}');
+  await fs.writeFile(path.join(nested, "package.json"), '{"name":"max"}');
   await expect(resolveKind(root)).resolves.toBe("git");
   await expect(resolveKind(alias)).resolves.toBe("git");
   const command = vi.spyOn(processExec, "runCommandWithTimeout");
@@ -98,7 +98,7 @@ it("classifies checkout roots, aliases and nested packages", async () => {
 
 it("does not treat an invalid Git marker as a checkout", async () => {
   const root = makeRoot();
-  await fs.writeFile(path.join(root, "package.json"), '{"name":"aurotrone"}');
+  await fs.writeFile(path.join(root, "package.json"), '{"name":"max"}');
   await fs.writeFile(path.join(root, ".git"), "not a Git directory pointer\n");
   await expect(resolveKind(root)).resolves.toBe("package");
 });

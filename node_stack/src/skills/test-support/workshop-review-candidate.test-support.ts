@@ -6,11 +6,11 @@ import {
 } from "../../agents/simple-completion.test-support.js";
 import { createSessionEntryWithTranscript } from "../../config/sessions/session-accessor.js";
 import type { TranscriptEntryAnchor } from "../../config/sessions/transcript-entry-anchor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { Message } from "../../llm/types.js";
 
 type WorkshopReviewCandidateFixture = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   ctx: { runId: string; workspaceDir: string; modelProviderId: string; modelId: string };
   source: TranscriptEntryAnchor;
   turnAborted?: boolean;
@@ -35,7 +35,7 @@ export async function createExperienceReviewCandidate(
     "openai",
     {
       api: "openai-responses",
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
       apiKey: options.apiKey ?? { source: "env", provider: "default", id: "OPENAI_API_KEY" },
       baseUrl: options.baseUrl ?? "https://api.openai.com/v1",
       ...(options.baseUrl ? { request: { allowPrivateNetwork: true } } : {}),
@@ -43,7 +43,7 @@ export async function createExperienceReviewCandidate(
         completionModelDefinition({
           id: modelId,
           api: "openai-responses",
-          agentRuntime: { id: "aurotrone" },
+          agentRuntime: { id: "max" },
           reasoning: true,
           contextWindow: 1_047_576,
           maxTokens: 2_048,
@@ -58,7 +58,7 @@ export async function createExperienceReviewCandidate(
           model: { primary: `openai/${modelId}` },
           models: {
             [`openai/${modelId}`]: {
-              agentRuntime: { id: "aurotrone" },
+              agentRuntime: { id: "max" },
               params: { maxTokens: 2_048 },
             },
           },

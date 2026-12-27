@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
-import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as gatewayRuntime from "max/plugin-sdk/gateway-runtime";
+import { defaultRuntime } from "max/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCliRuntimeCapture } from "../../test-support.js";
 import { createBrowserProgram } from "./browser-cli.test-support.js";

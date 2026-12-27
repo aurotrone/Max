@@ -24,11 +24,11 @@ export function createFixture(
       JSON.stringify({
         name: "fixture-package",
         version: "1.0.0",
-        aurotrone: { extensions: ["./plugins/fixture/index.js"] },
+        max: { extensions: ["./plugins/fixture/index.js"] },
       }),
     );
   }
-  const manifestPath = path.join(root, "aurotrone.plugin.json");
+  const manifestPath = path.join(root, "max.plugin.json");
   const manifest = JSON.stringify({ id: "fixture", configSchema: { type: "object" } });
   fs.writeFileSync(manifestPath, manifest);
   fs.writeFileSync(
@@ -37,7 +37,7 @@ export function createFixture(
       name: "fixture",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
   );
   const entry = path.join(root, "index.js");

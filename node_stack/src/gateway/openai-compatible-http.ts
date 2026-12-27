@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { z } from "zod";
 import { emitAgentEvent, onAgentEventForRun } from "../infra/agent-events.js";
 import type { AgentEventRuntimePayload } from "../infra/agent-events.types.js";
@@ -191,7 +191,7 @@ export function startOpenAiCompatibleStream(params: {
       }
       const text = textStream.complete(
         resolveAssistantResultText(settled.result),
-        settled.toolCalls ? "" : "No response from Aurotrone.",
+        settled.toolCalls ? "" : "No response from Max.",
       );
       if (!text.startsWith(textStream.streamedText)) {
         fail(

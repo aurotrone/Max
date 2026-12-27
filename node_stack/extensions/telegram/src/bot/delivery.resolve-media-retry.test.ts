@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { ObservationRoot } from "aurotrone/plugin-sdk/file-access-runtime";
-import type { saveRemoteMedia as SaveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import type { ObservationRoot } from "max/plugin-sdk/file-access-runtime";
+import type { saveRemoteMedia as SaveRemoteMedia } from "max/plugin-sdk/media-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveMedia } from "./delivery.resolve-media.js";
 import {
@@ -23,7 +23,7 @@ type RootRead = (params: {
 const rootRead = vi.fn<RootRead>();
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-vi.mock("aurotrone/plugin-sdk/file-access-runtime", () => ({
+vi.mock("max/plugin-sdk/file-access-runtime", () => ({
   root: async (rootDir: string) => ({
     read: async (relativePath: string, options?: { maxBytes?: number }) =>
       await rootRead({
@@ -34,8 +34,8 @@ vi.mock("aurotrone/plugin-sdk/file-access-runtime", () => ({
   }),
 }));
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
+vi.mock("max/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/media-runtime")>()),
   saveMediaBuffer: (...args: unknown[]) => saveMediaBuffer(...args),
   saveRemoteMedia: (params: Parameters<typeof SaveRemoteMedia>[0]) => saveRemoteMedia(params),
 }));

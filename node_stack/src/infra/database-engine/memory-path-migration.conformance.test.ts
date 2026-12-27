@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { channel } from "node:diagnostics_channel";
 import { getEnvironmentData } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { agentEngineSchema } from "../../state/aurotrone-agent-db-engine.js";
-import { getAurotroneAgentMigrationSchema } from "../../state/aurotrone-agent-schema-history.js";
+import { agentEngineSchema } from "../../state/max-agent-db-engine.js";
+import { getMaxAgentMigrationSchema } from "../../state/max-agent-schema-history.js";
 import {
   expectVersion,
   migrationFixture,
@@ -17,7 +17,7 @@ import { withEngineStoreAdmission } from "./admission-scope.js";
 import type { StoreSchema } from "./contract.js";
 import { createPostgresEngineTestFixture } from "./engine-store.test-support.js";
 
-const configured = getEnvironmentData("aurotrone.test.workboard.connection");
+const configured = getEnvironmentData("max.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const version = 36;
@@ -77,7 +77,7 @@ const withSqliteFixture = migrationFixture({
   target: version,
   scope: ["schema_meta"],
   seed(database) {
-    database.exec(getAurotroneAgentMigrationSchema(version - 1));
+    database.exec(getMaxAgentMigrationSchema(version - 1));
     seedVersion(database, version - 1);
     seedMemory(database);
   },
@@ -145,7 +145,7 @@ describe.skipIf(!connection)("PostgreSQL memory path index migration", () => {
       invalidate();
       const upgraded = open(target);
       expect(
-        upgraded.prepare("SELECT version FROM aurotrone_schema_meta WHERE store = 'agent'").get(),
+        upgraded.prepare("SELECT version FROM max_schema_meta WHERE store = 'agent'").get(),
       ).toEqual({ version });
       expect(upgraded.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
         schema_version: version,
@@ -165,7 +165,7 @@ describe.skipIf(!connection)("PostgreSQL memory path index migration", () => {
           statements.push(event.sql);
         }
       };
-      const observation = channel("aurotrone.database.statement");
+      const observation = channel("max.database.statement");
       observation.subscribe(observe);
       try {
         const reopened = open(target);
@@ -180,7 +180,7 @@ describe.skipIf(!connection)("PostgreSQL memory path index migration", () => {
       invalidate();
       const current = open(agentEngineSchema);
       expect(
-        current.prepare("SELECT version FROM aurotrone_schema_meta WHERE store = 'agent'").get(),
+        current.prepare("SELECT version FROM max_schema_meta WHERE store = 'agent'").get(),
       ).toEqual({ version: agentEngineSchema.version });
       expect(current.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
         schema_version: agentEngineSchema.version,

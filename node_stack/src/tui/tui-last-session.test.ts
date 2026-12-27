@@ -6,11 +6,11 @@ import { runWithSqliteWorkerStateContext } from "../infra/sqlite-worker-state-co
 import { createDeferredCore } from "../shared/deferred.js";
 import * as configMachineState from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
@@ -46,11 +46,11 @@ async function expectOffThread(run: () => Promise<void>) {
 }
 
 async function createStore() {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tui-last-session-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-tui-last-session-"));
   tempDirs.push(stateDir);
   return {
     stateDir,
-    options: { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } },
+    options: { env: { ...process.env, MAX_STATE_DIR: stateDir } },
     read: (scopeKey: string) => readTuiLastSessionKey({ scopeKey, stateDir }),
     write: (scopeKey: string, sessionKey: string) =>
       writeTuiLastSessionKey({ scopeKey, sessionKey, stateDir }),
@@ -59,16 +59,16 @@ async function createStore() {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   await Promise.all(tempDirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
 });
 
 describe("tui last session state", () => {
   it("the worker confines a credential-shaped scope to the TUI namespace", async () => {
     const { options } = await createStore();
-    const database = openAurotroneStateDatabase(options);
-    const context = captureAurotroneStateWorkerContext(options);
+    const database = openMaxStateDatabase(options);
+    const context = captureMaxStateWorkerContext(options);
     const open = () => database;
     const unused = () => {
       throw new Error("Unexpected writer route");
@@ -96,7 +96,7 @@ describe("tui last session state", () => {
     await expect(
       clearTuiLastSessionPointers({ sessionKeys: new Set(["agent:main:retired"]), stateDir }),
     ).resolves.toBe(0);
-    await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+    await expect(fs.stat(path.join(stateDir, "state", "max.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
@@ -112,7 +112,7 @@ describe("tui last session state", () => {
     await expect(fs.stat(path.join(stateDir, "tui", "last-session.json"))).rejects.toMatchObject({
       code: "ENOENT",
     });
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await expect(read(scopeKey)).resolves.toBe("agent:main:main");
     await write("remote", "agent:main:telegram:thread");
     await write("other-terminal", "agent:main:main");
@@ -174,7 +174,7 @@ describe("tui last session state", () => {
   it("keeps a live replacement pointer written after the retired-pointer scan", async () => {
     const { options, read, write } = await createStore();
     await write("terminal", "agent:main:retired");
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     const update = configMachineState.updateConfigMachineState;
     const replaceAfterScan = vi
       .spyOn(configMachineState, "updateConfigMachineState")
@@ -193,7 +193,7 @@ describe("tui last session state", () => {
   it("returns zero without requesting a writer when no restore pointer matches", async () => {
     const { options, read, write } = await createStore();
     await write("terminal", "agent:main:live");
-    const context = captureAurotroneStateWorkerContext(options);
+    const context = captureMaxStateWorkerContext(options);
     const open = vi.fn(() => {
       throw new Error("Writer admission refused");
     });

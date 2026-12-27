@@ -12,7 +12,7 @@ import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace";
-import { resetDiagnosticEventsForTest } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { resetDiagnosticEventsForTest } from "max/plugin-sdk/diagnostic-runtime";
 import { afterEach, beforeEach, expect, onTestFinished } from "vitest";
 import {
   clearOtelGlobals,
@@ -21,7 +21,7 @@ import {
   stopStartedOtelServices,
 } from "./service.test-helpers.js";
 
-export const PRELOAD_ENV = "AUROTRONE_OTEL_PRELOADED";
+export const PRELOAD_ENV = "MAX_OTEL_PRELOADED";
 const ENDPOINT_ENV_KEYS = [
   "OTEL_SDK_DISABLED",
   "OTEL_LOG_LEVEL",

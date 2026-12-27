@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
 import { redactSupportString } from "../logging/diagnostic-support-redaction.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
-  parseAurotroneSchemaVersions,
-  type AurotroneSchemaVersions,
-} from "../state/aurotrone-schema-versions.js";
+  parseMaxSchemaVersions,
+  type MaxSchemaVersions,
+} from "../state/max-schema-versions.js";
 import { ignoreMissingPath } from "./errno.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -16,7 +16,7 @@ import type { UpdateStepResult } from "./update-step-result.js";
 export type UpdateCandidateCheckResult = {
   status: "ok" | "error";
   steps: UpdateStepResult[];
-  candidateSchemaVersions?: AurotroneSchemaVersions;
+  candidateSchemaVersions?: MaxSchemaVersions;
   gatewayRestartCompletion?: boolean;
   doctorConfigWrites?: boolean;
 };
@@ -118,7 +118,7 @@ export async function checkUpdateCandidate(params: {
     );
   }
   const contract = safeParseJsonRecord(result.stdout);
-  const candidateSchemaVersions = parseAurotroneSchemaVersions(contract);
+  const candidateSchemaVersions = parseMaxSchemaVersions(contract);
   if (!candidateSchemaVersions) {
     return fail("The update did not report its supported database versions");
   }

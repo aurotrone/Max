@@ -11,11 +11,11 @@ import type { Duplex } from "node:stream";
 import { createLoopbackConnectOptions } from "../../infra/loopback-connect.js";
 import { safeEqualSecret } from "../../security/secret-equal.js";
 import { escapeHtml } from "../../shared/html-escape.js";
-import { openAuroMascotStyles, renderAurotroneMascot } from "../../shared/aurotrone-mascot.js";
-import { openAuroWordmarkTextSvg } from "../../shared/aurotrone-wordmark.js";
+import { openAuroMascotStyles, renderMaxMascot } from "../../shared/max-mascot.js";
+import { openAuroWordmarkTextSvg } from "../../shared/max-wordmark.js";
 import { rejectWebSocketUpgrade } from "../../shared/websocket-upgrade-reject.js";
 
-const PORTAL_AUTH_NAME = "aurotrone_portal";
+const PORTAL_AUTH_NAME = "max_portal";
 function portalAuthCookieName(listenPort: number): string {
   return `${PORTAL_AUTH_NAME}_${listenPort}`;
 }
@@ -130,7 +130,7 @@ function rewriteTargetCookie(cookie: string, target: PortalProxyTarget): string 
 
 function parsePortalUrl(req: IncomingMessage): URL | undefined {
   try {
-    return new URL(req.url ?? "/", "http://aurotrone.invalid");
+    return new URL(req.url ?? "/", "http://max.invalid");
   } catch {
     return undefined;
   }
@@ -217,7 +217,7 @@ const PORTAL_RECOVERY_SCRIPT = `(() => {
       await response.body?.cancel();
       if (stopped) return;
       // An app can answer with its own error or redirect; only our waiting page retries.
-      if (response.headers.get("X-Aurotrone-Portal-Status") !== "waiting") {
+      if (response.headers.get("X-Max-Portal-Status") !== "waiting") {
         stopped = true;
         location.reload();
         return;
@@ -256,8 +256,8 @@ function portalStatusHtml(targetPort?: number): string {
 <title>${waiting ? "Waiting for app" : "Private portal"}</title><style>${PORTAL_PAGE_STYLES}</style></head>
 <body${waiting ? ` data-portal-waiting="${port}"` : ""}><div class="shell"><div class="content">
 <header class="topbar">${openAuroWordmarkTextSvg}</header><main><div class="body">
-<h1>${renderAurotroneMascot("aurotrone-mascot-shell")}${waiting ? "Waiting for the app" : "This portal is private"}</h1>
-<p id="portal-status"${waiting ? ' role="status" aria-live="polite"' : ""}>${waiting ? `This page opens as soon as port ${port} answers.` : "Open it from Aurotrone."}</p>
+<h1>${renderMaxMascot("max-mascot-shell")}${waiting ? "Waiting for the app" : "This portal is private"}</h1>
+<p id="portal-status"${waiting ? ' role="status" aria-live="polite"' : ""}>${waiting ? `This page opens as soon as port ${port} answers.` : "Open it from Max."}</p>
 ${waiting ? "<noscript><p>Reload this page after the app starts.</p></noscript>" : ""}
 </div></main></div></div>${waiting ? `<script>${PORTAL_RECOVERY_SCRIPT}</script>` : ""}</body></html>`;
 }
@@ -283,7 +283,7 @@ function respondPortalUnauthorized(req: IncomingMessage, res: ServerResponse): v
 }
 
 function respondPortalWaiting(req: IncomingMessage, res: ServerResponse, targetPort: number): void {
-  res.setHeader("X-Aurotrone-Portal-Status", "waiting");
+  res.setHeader("X-Max-Portal-Status", "waiting");
   htmlResponse(res, 502, portalStatusHtml(targetPort), req.method === "HEAD");
 }
 
@@ -319,7 +319,7 @@ function proxyHeaders(
     const normalized = name.toLowerCase();
     if (
       value === undefined ||
-      normalized === "x-aurotrone-gateway-authorization" ||
+      normalized === "x-max-gateway-authorization" ||
       HOP_BY_HOP_HEADERS.has(normalized) ||
       connectionTokens.has(normalized)
     ) {
@@ -333,7 +333,7 @@ function proxyHeaders(
         normalized === "x-remote-user" ||
         normalized === "x-occ-identity" ||
         normalized === "x-occ-browser-key" ||
-        normalized === "x-aurotrone-scopes" ||
+        normalized === "x-max-scopes" ||
         configuredIdentityHeaders.has(normalized) ||
         normalized.startsWith("x-forwarded-") ||
         normalized.startsWith("tailscale-") ||
@@ -522,7 +522,7 @@ function respondUpgradeWaiting(socket: Duplex, targetPort: number): void {
       "Referrer-Policy": PORTAL_REFERRER_POLICY,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": PORTAL_PAGE_CSP,
-      "X-Aurotrone-Portal-Status": "waiting",
+      "X-Max-Portal-Status": "waiting",
     },
   });
 }

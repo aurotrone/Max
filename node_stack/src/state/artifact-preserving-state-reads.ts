@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isPathInside } from "@aurotrone/fs-safe/path";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPathInside } from "@max/fs-safe/path";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { withStateDatabaseColdAdmissionAsync } from "../infra/gateway-state-owner-cold-admission.js";
 import {
   throwSqliteLifecycleErrors,
@@ -9,10 +9,10 @@ import {
 import type { PreparedSqliteReadOnlyLocation } from "../infra/sqlite-readonly-location.types.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "./max-state-db-contract.js";
 
 export const artifactPreservingReads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.artifactPreservingStateReads"),
+  Symbol.for("max.artifactPreservingStateReads"),
   () =>
     new AsyncLocalStorage<
       | {
@@ -29,7 +29,7 @@ export const artifactPreservingReads = resolveGlobalSingleton(
 );
 
 const liveStateReads = resolveGlobalSingleton(
-  Symbol.for("aurotrone.liveStateReads"),
+  Symbol.for("max.liveStateReads"),
   () => new AsyncLocalStorage<"runtime" | "startup-config">(),
 );
 
@@ -53,7 +53,7 @@ export function prepareStateReadAdmission<T>(
   return isStartupConfigStateRead()
     ? () =>
         withStateDatabaseColdAdmissionAsync(
-          { databasePath, signal, busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS },
+          { databasePath, signal, busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS },
           prepare,
         )
     : prepare;

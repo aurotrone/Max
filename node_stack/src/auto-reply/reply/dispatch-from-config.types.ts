@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { SessionWorkerPlacementContext } from "../../gateway/worker-environments/session-placement-lifecycle.js";
 import type { ReplyOperation } from "../../sessions/session-controller.contracts.js";
 import type { SourceReplyDeliveryMode } from "../get-reply-options.types.js";
@@ -51,14 +51,14 @@ export type InboundMessageAuditTerminalRecorder = {
 
 export type DispatchFromConfigParams = {
   ctx: FinalizedMsgContext;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   dispatcher: ReplyDispatcher;
   replyOptions?: Omit<InternalGetReplyOptions, "onBlockReply" | "onPreparedBlockReply">;
   replyResolver?: InternalGetReplyFromConfig;
   onSessionMetadataChanges?: (changes: CommandSessionMetadataChange[]) => void;
   fastAbortResolver?: FastAbortResolver;
   formatAbortReplyTextResolver?: FormatAbortReplyText;
-  configOverride?: AurotroneConfig;
+  configOverride?: MaxConfig;
   sessionWorkerPlacementContext?: SessionWorkerPlacementContext;
   /** @deprecated Omit this option; published model runtime is always enabled in the Gateway. */
   usePublishedModelRuntime?: boolean;
@@ -67,7 +67,7 @@ export type DispatchFromConfigParams = {
 export type DispatchReplyOperationCoordinatorParams = {
   allowActiveQueueResolution?: boolean;
   agentId: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedMsgContext;
   dispatcher: ReplyDispatcher;
   dispatchOperationSessionKey?: string;

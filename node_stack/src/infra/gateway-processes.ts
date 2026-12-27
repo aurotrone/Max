@@ -1,9 +1,9 @@
-import { uniqueValues } from "@aurotrone/normalization-core/string-normalization";
+import { uniqueValues } from "@max/normalization-core/string-normalization";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { readGatewayLockProcessCmdline } from "./gateway-lock-process.js";
 import { readGatewayOwnerLease, readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import type { GatewayOwnerLeaseIdentity } from "./gateway-owner-lease.types.js";
-import { classifyAurotroneArgv } from "./gateway-process-argv.js";
+import { classifyMaxArgv } from "./gateway-process-argv.js";
 import { findGatewayPidsOnPortSync as findUnixGatewayPidsOnPortSync } from "./restart-stale-pids.js";
 import { resolveSqliteInspectionSignal } from "./sqlite-readonly-worker-context.js";
 import { readWindowsListeningPidsOnPortSync } from "./windows-port-pids.js";
@@ -12,15 +12,15 @@ type GatewayProcessContext = { env?: NodeJS.ProcessEnv; port?: number };
 
 function inspectGatewayProcessArgv(pid: number, context: GatewayProcessContext) {
   const options = { ...context, pid, command: "gateway" };
-  const identity = classifyAurotroneArgv(
+  const identity = classifyMaxArgv(
     readGatewayLockProcessCmdline(pid, process.platform, 1000, undefined, context.env) ?? [],
     options,
   );
   return {
     identity,
-    requiresLease: identity.kind !== "aurotrone" && process.platform === "win32",
+    requiresLease: identity.kind !== "max" && process.platform === "win32",
     withOwner: (owner: GatewayOwnerLeaseIdentity | undefined) =>
-      classifyAurotroneArgv([], { ...options, owner }),
+      classifyMaxArgv([], { ...options, owner }),
   };
 }
 
@@ -51,7 +51,7 @@ export async function findVerifiedGatewayListenerPidsOnPort(
         : undefined;
       signal?.throwIfAborted();
       const current = inspection.requiresLease ? inspection.withOwner(owner) : inspection.identity;
-      if (current.kind === "aurotrone") {
+      if (current.kind === "max") {
         verified.push(pid);
       }
     } catch {
@@ -66,7 +66,7 @@ export function signalVerifiedGatewayPidSync(
   signal: "SIGTERM" | "SIGUSR1",
   context: GatewayProcessContext = {},
 ): void {
-  if (inspectGatewayProcess(pid, context).kind !== "aurotrone") {
+  if (inspectGatewayProcess(pid, context).kind !== "max") {
     throw new Error(`refusing to signal non-gateway process pid ${pid}`);
   }
   try {
@@ -83,7 +83,7 @@ export function findVerifiedGatewayListenerPidsOnPortSync(
   context: { env?: NodeJS.ProcessEnv } = {},
 ): number[] {
   return gatewayListenerPidsOnPort(port).filter(
-    (pid) => inspectGatewayProcess(pid, { ...context, port }).kind === "aurotrone",
+    (pid) => inspectGatewayProcess(pid, { ...context, port }).kind === "max",
   );
 }
 

@@ -37,9 +37,9 @@ async function createActivityFixture(ownRecentUserTexts: string[] = []) {
 
 describe("Pi session upstream activity", () => {
   it("detects external turns, suppresses own echoes, and confirms deletion", async () => {
-    const { file, probe, check } = await createActivityFixture(["sent from Aurotrone"]);
+    const { file, probe, check } = await createActivityFixture(["sent from Max"]);
 
-    await appendUser(file, "sent  from Aurotrone", "2026-07-13T10:00:05.000Z");
+    await appendUser(file, "sent  from Max", "2026-07-13T10:00:05.000Z");
     const ownEcho = await check();
     expect(ownEcho).toEqual(activity({ sessionKey: probe.sessionKey, humanTurns: 0 }));
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
@@ -37,7 +37,7 @@ const temp = createTempDirTracker();
 const records: PluginRecord[] = [];
 let root: string;
 beforeEach(() => {
-  root = fs.realpathSync(temp.make("aurotrone-web-runtime-"));
+  root = fs.realpathSync(temp.make("max-web-runtime-"));
   cold.records = [];
   vi.clearAllMocks();
   resetPluginRuntimeStateForTest();
@@ -258,7 +258,7 @@ it.each(["disabled", "uninstalled"] as const)(
 );
 
 it("rejects ambiguous runtime owners instead of choosing one", async () => {
-  const secondRoot = fs.realpathSync(temp.make("aurotrone-web-runtime-second-"));
+  const secondRoot = fs.realpathSync(temp.make("max-web-runtime-second-"));
   const first = prepare("first", "first-owner");
   const second = prepare("second", "second-owner", secondRoot);
   second.registry.plugins.unshift(first.record);

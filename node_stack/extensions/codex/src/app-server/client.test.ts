@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "max/plugin-sdk/agent-harness-runtime";
 import { SemVer } from "semver";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -291,7 +291,7 @@ it("accepts a newer app-server version for normal startup validation", async () 
   const { harness, initializing, outbound } = startInitialize();
   harness.send({
     id: outbound.id,
-    result: { userAgent: `aurotrone/${version} (macOS; test)` },
+    result: { userAgent: `max/${version} (macOS; test)` },
   });
 
   await expect(initializing).resolves.toBeUndefined();
@@ -299,7 +299,7 @@ it("accepts a newer app-server version for normal startup validation", async () 
   expect(harness.frame(1)).toEqual({ method: "initialized" });
   expect(warn).toHaveBeenCalledOnce();
   expect(warn).toHaveBeenCalledWith(
-    "codex app-server is newer than Aurotrone's managed runtime; continuing with normal startup validation",
+    "codex app-server is newer than Max's managed runtime; continuing with normal startup validation",
     {
       detectedVersion: version,
       validatedVersion: CODEX_APP_SERVER_VERSION,
@@ -313,12 +313,12 @@ it.each(["0.149.0-alpha.2", undefined])(
     const { harness, initializing, outbound } = startInitialize();
     harness.send({
       id: outbound.id,
-      result: version ? { userAgent: `aurotrone/${version} (macOS; test)` } : {},
+      result: version ? { userAgent: `max/${version} (macOS; test)` } : {},
     });
 
     await expect(initializing).rejects.toThrow(
       `Codex app-server ${MIN_SUPPORTED_CODEX_APP_SERVER_VERSION} or newer is required, but ${
-        version ? `detected ${version}` : "Aurotrone could not determine the running Codex version"
+        version ? `detected ${version}` : "Max could not determine the running Codex version"
       }`,
     );
     expect(harness.writes).toHaveLength(1);
@@ -520,7 +520,7 @@ it.each([
     {
       action: "decline",
       content: null,
-      _meta: { message: "Aurotrone has no interactive handler for this elicitation." },
+      _meta: { message: "Max has no interactive handler for this elicitation." },
     },
   ],
 ])("fails closed for unhandled %s", async (method, result) => {

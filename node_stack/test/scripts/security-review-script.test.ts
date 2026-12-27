@@ -6,8 +6,8 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const head = "a".repeat(40);
-const pullPath = "/repos/aurotrone/aurotrone/pulls/7";
-const actions = "/repos/aurotrone/aurotrone/actions";
+const pullPath = "/repos/max/Max/pulls/7";
+const actions = "/repos/max/Max/actions";
 const pr = {
   number: 7,
   state: "open",
@@ -43,11 +43,11 @@ const run = {
 };
 const gate = {
   id: 51,
-  name: "aurotrone/ci-gate",
+  name: "max/ci-gate",
   head_sha: head,
   run_id: run.id,
   run_attempt: 1,
-  check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/51",
+  check_run_url: "https://api.github.com/repos/max/Max/check-runs/51",
   status: "completed",
   conclusion: "success",
 };
@@ -55,7 +55,7 @@ const secondGate = {
   ...gate,
   id: 52,
   run_attempt: 2,
-  check_run_url: "https://api.github.com/repos/aurotrone/aurotrone/check-runs/52",
+  check_run_url: "https://api.github.com/repos/max/Max/check-runs/52",
 };
 const check = {
   id: gate.id,
@@ -68,12 +68,12 @@ const check = {
 const secondCheck = { ...check, id: secondGate.id };
 const checks = { total_count: 1, check_runs: [check] };
 const checksPath =
-  "GET /repos/aurotrone/aurotrone/check-suites/100/check-runs?check_name=aurotrone%2Fci-gate&filter=all&per_page=100";
+  "GET /repos/max/Max/check-suites/100/check-runs?check_name=max%2Fci-gate&filter=all&per_page=100";
 const gatePath = `GET ${actions}/jobs/51`;
 const secondGatePath = `GET ${actions}/jobs/52`;
 const jobs = { total_count: 1, jobs: [gate] };
-const rolePath = "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission";
-const statusPath = `POST /repos/aurotrone/aurotrone/statuses/${head}`;
+const rolePath = "GET /repos/max/Max/collaborators/maintainer/permission";
+const statusPath = `POST /repos/max/Max/statuses/${head}`;
 const runsPath = `GET ${actions}/workflows/ci.yml/runs`;
 const jobsPath = `GET ${actions}/runs/10/attempts/1/jobs`;
 const files = [
@@ -81,9 +81,9 @@ const files = [
   { filename: "pnpm-workspace.yaml", status: "modified" },
 ];
 
-const historyPath = `GET /repos/aurotrone/aurotrone/commits/${head}/statuses`;
+const historyPath = `GET /repos/max/Max/commits/${head}/statuses`;
 const otherReview = {
-  context: "aurotrone/ci-gate",
+  context: "max/ci-gate",
   description: "PR #8: Security review has not completed",
   creator: { login: "github-actions[bot]", type: "Bot" },
 };
@@ -91,7 +91,7 @@ const otherReview = {
 const lockfilePr = {
   ...pr,
   changed_files: 1,
-  head: { ...pr.head, repo: { id: 1, full_name: "aurotrone/aurotrone" } },
+  head: { ...pr.head, repo: { id: 1, full_name: "max/Max" } },
 };
 const lockfileContents = {
   type: "file",
@@ -101,8 +101,8 @@ const lockfileContents = {
 const lockfileRoutes = {
   [`GET ${pullPath}/files`]: [{ filename: "pnpm-lock.yaml", status: "modified" }],
   [rolePath]: { role_name: "read" },
-  [`GET /repos/aurotrone/aurotrone/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
-  [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
+  [`GET /repos/max/Max/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
+  [`GET /repos/max/Max/compare/${pr.base.sha}...${head}`]: {
     base_commit: { sha: pr.base.sha },
     merge_base_commit: { sha: pr.base.sha },
   },
@@ -127,7 +127,7 @@ function evaluate(
   writeFileSync(
     eventPath,
     JSON.stringify({
-      repository: { full_name: "aurotrone/aurotrone", default_branch: "main" },
+      repository: { full_name: "max/Max", default_branch: "main" },
       workflow_run: { id: 10 },
     }),
   );
@@ -138,12 +138,12 @@ function evaluate(
       clock: true,
       routes: {
         [`GET ${pullPath}`]: pr,
-        [`GET /repos/aurotrone/aurotrone/commits/${head}/statuses`]: [],
+        [`GET /repos/max/Max/commits/${head}/statuses`]: [],
         [`GET ${pullPath}/files`]: files,
-        "GET /repos/aurotrone/aurotrone/issues/7/comments": [],
-        "GET /repos/aurotrone/aurotrone/issues/7/labels": [],
+        "GET /repos/max/Max/issues/7/comments": [],
+        "GET /repos/max/Max/issues/7/labels": [],
         [rolePath]: { role_name: "admin" },
-        "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/maintainer": { httpError: 404 },
+        "GET /orgs/max/teams/max-secops/memberships/maintainer": { httpError: 404 },
         [runsPath]: { total_count: 1, workflow_runs: [run] },
         [jobsPath]: jobs,
         [`GET ${actions}/runs/10`]: run,
@@ -161,29 +161,29 @@ function evaluate(
     {
       encoding: "utf8",
       env: {
-        AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS: ciObservations,
+        MAX_SECURITY_REVIEW_CI_OBSERVATIONS: ciObservations,
         GITHUB_TOKEN: "fixture-token",
         GH_APP_TOKEN: "fixture-members-token",
-        AUROTRONE_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: "fixture-autoscrub-token",
+        MAX_DEPENDENCY_GUARD_AUTOSCRUB_TOKEN: "fixture-autoscrub-token",
         ...(deadline === undefined
           ? {}
-          : { AUROTRONE_SECURITY_REVIEW_DEADLINE_MS: String(deadline) }),
+          : { MAX_SECURITY_REVIEW_DEADLINE_MS: String(deadline) }),
         GITHUB_EVENT_PATH: eventPath,
         ...(completedCi
           ? {
-              AUROTRONE_SECURITY_REVIEW_CI_RUN_ID: String(completedCi.id),
-              AUROTRONE_SECURITY_REVIEW_CI_RUN_NUMBER: String(completedCi.number),
-              AUROTRONE_SECURITY_REVIEW_CI_RUN_ATTEMPT: String(completedCi.attempt),
+              MAX_SECURITY_REVIEW_CI_RUN_ID: String(completedCi.id),
+              MAX_SECURITY_REVIEW_CI_RUN_NUMBER: String(completedCi.number),
+              MAX_SECURITY_REVIEW_CI_RUN_ATTEMPT: String(completedCi.attempt),
             }
           : {}),
         GITHUB_ENV: environmentPath,
         GITHUB_OUTPUT: outputPath,
-        GITHUB_REPOSITORY: "aurotrone/aurotrone",
+        GITHUB_REPOSITORY: "max/Max",
         GITHUB_RUN_ID: "123",
-        AUROTRONE_SECURITY_REVIEW_PR_NUMBER: "7",
-        AUROTRONE_SECURITY_REVIEW_HEAD_SHA: head,
-        AUROTRONE_SECURITY_REVIEW_MODE: mode,
-        AUROTRONE_GUARD_TEST_FIXTURE: fixturePath,
+        MAX_SECURITY_REVIEW_PR_NUMBER: "7",
+        MAX_SECURITY_REVIEW_HEAD_SHA: head,
+        MAX_SECURITY_REVIEW_MODE: mode,
+        MAX_GUARD_TEST_FIXTURE: fixturePath,
       },
     },
   );
@@ -207,7 +207,7 @@ function evaluate(
     requests,
     waits: requests.filter((entry) => entry.method === "WAIT").map((entry) => entry.delay!),
     combined: requests
-      .filter((entry) => entry.body?.context === "aurotrone/ci-gate")
+      .filter((entry) => entry.body?.context === "max/ci-gate")
       .map((entry) => entry.body?.state),
     reviews: requests.filter((entry) => entry.body?.context?.endsWith("-review")),
   };
@@ -310,13 +310,13 @@ describe("combined security review entry point", () => {
   it("does not transfer sensitive-product maintainer authority to dependency changes", () => {
     const result = evaluate({
       [rolePath]: { role_name: "maintain" },
-      [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
+      [`GET /repos/max/Max/compare/${pr.base.sha}...${head}`]: {
         base_commit: { sha: pr.base.sha },
         merge_base_commit: { sha: pr.base.sha },
       },
       ...Object.fromEntries(
         [pr.base.sha, head].map((ref) => [
-          `GET /repos/aurotrone/aurotrone/contents/pnpm-workspace.yaml?ref=${ref}`,
+          `GET /repos/max/Max/contents/pnpm-workspace.yaml?ref=${ref}`,
           {
             type: "file",
             content: Buffer.from(`minimumReleaseAge: ${ref === head ? 0 : 10080}\n`).toString(
@@ -328,12 +328,12 @@ describe("combined security review entry point", () => {
     });
     expectReview(result, "failure");
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "max/dependency-review")?.body
         ?.state,
     ).toBe("pending");
     expect(
       result.reviews.findLast(
-        (entry) => entry.body?.context === "aurotrone/security-sensitive-review",
+        (entry) => entry.body?.context === "max/security-sensitive-review",
       )?.body?.state,
     ).toBe("success");
   });
@@ -346,7 +346,7 @@ describe("combined security review entry point", () => {
         result.requests.filter(
           (entry) =>
             entry.method === "GET" &&
-            entry.path === `/repos/aurotrone/aurotrone/issues/7/${inventory}`,
+            entry.path === `/repos/max/Max/issues/7/${inventory}`,
         ),
       ).toHaveLength(1);
     }
@@ -399,7 +399,7 @@ describe("combined security review entry point", () => {
       {
         ...lockfileRoutes,
         [`GET ${pullPath}`]: lockfilePr,
-        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml?ref=${pr.base.sha}`]: {
+        [`GET /repos/max/Max/contents/pnpm-lock.yaml?ref=${pr.base.sha}`]: {
           responses: [{ requestTimeout: "fetch" }, lockfileContents],
         },
         "POST /graphql": { data: { createCommitOnBranch: { commit: { oid: "e".repeat(40) } } } },
@@ -446,9 +446,9 @@ describe("combined security review entry point", () => {
         [`GET ${pullPath}`]: {
           ...lockfilePr,
           maintainer_can_modify: true,
-          head: { ...pr.head, repo: { id: 2, full_name: "contributor/aurotrone" } },
+          head: { ...pr.head, repo: { id: 2, full_name: "contributor/max" } },
         },
-        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: baseReadDenied
+        [`GET /repos/max/Max/contents/pnpm-lock.yaml`]: baseReadDenied
           ? response
           : lockfileContents,
         "POST /graphql": response,
@@ -469,7 +469,7 @@ describe("combined security review entry point", () => {
         expectReview(enforcement, "failure");
         expect(
           enforcement.reviews.findLast(
-            (entry) => entry.body?.context === "aurotrone/dependency-review",
+            (entry) => entry.body?.context === "max/dependency-review",
           )?.body?.state,
         ).toBe("pending");
         expect(enforcement.stdout).toContain("Automatic lockfile cleanup is best effort.");
@@ -492,10 +492,10 @@ describe("combined security review entry point", () => {
       {
         ...lockfileRoutes,
         [`GET ${pullPath}`]: changedAfter(4, { ...lockfilePr, state: "closed" }, lockfilePr),
-        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: lockfileContents,
+        [`GET /repos/max/Max/contents/pnpm-lock.yaml`]: lockfileContents,
         "POST /graphql": response,
         ...(noticeFailure
-          ? { "POST /repos/aurotrone/aurotrone/issues/7/comments": { httpError: 500 } }
+          ? { "POST /repos/max/Max/issues/7/comments": { httpError: 500 } }
           : {}),
       },
       "autoscrub",
@@ -507,7 +507,7 @@ describe("combined security review entry point", () => {
   });
 
   it("does not replay a rejected notice write when a sibling read later times out", () => {
-    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
+    const commentPath = "/repos/max/Max/issues/7/comments";
     const result = evaluate({
       [`POST ${commentPath}`]: { httpError: 400 },
       [rolePath]: {
@@ -521,7 +521,7 @@ describe("combined security review entry point", () => {
 
   it.each([
     { name: "status", route: statusPath },
-    { name: "comment", route: "POST /repos/aurotrone/aurotrone/issues/7/comments" },
+    { name: "comment", route: "POST /repos/max/Max/issues/7/comments" },
   ])("does not restart evaluation after an uncertain $name write deadline", ({ route }) => {
     const result = evaluate({
       [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -701,7 +701,7 @@ describe("combined security review entry point", () => {
       expect(result.waits[0]).toBeGreaterThanOrEqual(minimum);
       expect(result.waits[0]).toBeLessThan(minimum + 17_000);
       expect(result.environment).toBe(
-        `AUROTRONE_SECURITY_REVIEW_DEADLINE_MS=${Date.parse("2026-01-02T01:05:00Z")}\n`,
+        `MAX_SECURITY_REVIEW_DEADLINE_MS=${Date.parse("2026-01-02T01:05:00Z")}\n`,
       );
     },
   );
@@ -788,7 +788,7 @@ describe("combined security review entry point", () => {
   ])(
     "does not restart evaluation for a rejected comment publication: $name",
     ({ statusReplies }) => {
-      const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
+      const commentPath = "/repos/max/Max/issues/7/comments";
       const result = evaluate({
         [statusPath]: { responses: statusReplies },
         [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -805,7 +805,7 @@ describe("combined security review entry point", () => {
     { name: "dependency", file: files[1] },
     { name: "security-sensitive", file: files[0] },
   ])("recovers a failed $name notice without creating a duplicate", ({ file }) => {
-    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
+    const commentPath = "/repos/max/Max/issues/7/comments";
     for (const accepted of [false, true]) {
       const result = evaluate({
         [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
@@ -825,14 +825,14 @@ describe("combined security review entry point", () => {
       expect(commentWrite).toBeGreaterThan(commentRead);
       expect(afterWait[commentWrite]).toMatchObject({
         method: accepted ? "PATCH" : "POST",
-        path: accepted ? "/repos/aurotrone/aurotrone/issues/comments/321" : commentPath,
+        path: accepted ? "/repos/max/Max/issues/comments/321" : commentPath,
       });
       expect(requestsFor(result, `POST ${commentPath}`)).toHaveLength(accepted ? 1 : 2);
     }
   });
 
   it("rereads author authority while recovering an accepted notice write", () => {
-    const commentPath = "/repos/aurotrone/aurotrone/issues/7/comments";
+    const commentPath = "/repos/max/Max/issues/7/comments";
     const result = evaluate({
       [`GET ${pullPath}`]: { ...pr, changed_files: 1 },
       [`GET ${pullPath}/files`]: [files[0]],
@@ -845,14 +845,14 @@ describe("combined security review entry point", () => {
     expect(notice?.body?.body).not.toContain("informational");
     expect(
       result.reviews.findLast(
-        (entry) => entry.body?.context === "aurotrone/security-sensitive-review",
+        (entry) => entry.body?.context === "max/security-sensitive-review",
       )?.body?.state,
     ).toBe("pending");
   });
 
   it("recovers rate-limited notice writes instead of treating them as missing permissions", () => {
     const result = evaluate({
-      "POST /repos/aurotrone/aurotrone/issues/7/labels": {
+      "POST /repos/max/Max/issues/7/labels": {
         responses: [{ httpError: 403, headers: { "retry-after": "60" } }, {}],
       },
     });
@@ -892,7 +892,7 @@ describe("combined security review entry point", () => {
     );
     expectReview(result, "failure", 1, []);
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "max/dependency-review")?.body
         ?.state,
     ).toBe("failure");
     expect(result.stderr).toContain("recovery budget exhausted");
@@ -909,7 +909,7 @@ describe("combined security review entry point", () => {
       Date.parse("2026-01-02T00:00:30Z"),
     );
     expectReview(result, "failure", 1, []);
-    for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
+    for (const context of ["max/dependency-review", "max/security-sensitive-review"]) {
       expect(result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state).toBe(
         "failure",
       );
@@ -950,7 +950,7 @@ describe("combined security review entry point", () => {
   it("rechecks recorded PR identities before the combined success", () => {
     const result = evaluate({
       [historyPath]: { responses: [[], [], [otherReview]] },
-      "GET /repos/aurotrone/aurotrone/pulls/8": { ...pr, number: 8 },
+      "GET /repos/max/Max/pulls/8": { ...pr, number: 8 },
     });
     expectReview(result, false, 1);
   });
@@ -971,12 +971,12 @@ describe("combined security review entry point", () => {
   ])("recovers after another recorded PR stops sharing the head (%j)", (other) => {
     const result = evaluate({
       [historyPath]: [otherReview],
-      "GET /repos/aurotrone/aurotrone/pulls/8": other,
+      "GET /repos/max/Max/pulls/8": other,
     });
     expectReview(result, ["pending", "success"]);
   });
 
-  it.each(["aurotrone/ci-gate", "aurotrone/dependency-review", "aurotrone/security-sensitive-review"])(
+  it.each(["max/ci-gate", "max/dependency-review", "max/security-sensitive-review"])(
     "leaves %s failed before GitHub can exhaust its status-write capacity",
     (context) => {
       const result = evaluate({
@@ -1031,7 +1031,7 @@ describe("combined security review entry point", () => {
         [rolePath]: { role_name: "read" },
       });
       expectReview(result, "failure");
-      for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
+      for (const context of ["max/dependency-review", "max/security-sensitive-review"]) {
         expect(
           result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state,
         ).toBe("pending");
@@ -1079,23 +1079,23 @@ describe("combined security review entry point", () => {
             [files[0], { filename: "package.json", status: "modified" }],
           ],
         },
-        [`GET /repos/aurotrone/aurotrone/compare/${pr.base.sha}...${head}`]: {
+        [`GET /repos/max/Max/compare/${pr.base.sha}...${head}`]: {
           base_commit: { sha: pr.base.sha },
           merge_base_commit: { sha: pr.base.sha },
         },
-        [`GET /repos/aurotrone/aurotrone/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
-        [`GET /repos/aurotrone/aurotrone/contents/package.json?ref=${pr.base.sha}`]: {
+        [`GET /repos/max/Max/dependency-graph/compare/${pr.base.sha}...${head}`]: [],
+        [`GET /repos/max/Max/contents/package.json?ref=${pr.base.sha}`]: {
           type: "file",
           content: Buffer.from('{"dependencies":{"fixture":"1"}}').toString("base64"),
         },
-        [`GET /repos/aurotrone/aurotrone/contents/package.json?ref=${head}`]: {
+        [`GET /repos/max/Max/contents/package.json?ref=${head}`]: {
           type: "file",
           content: Buffer.from('{"dependencies":{"fixture":"2"}}').toString("base64"),
         },
         [rolePath]: { role_name: "read" },
         ...(kind === "notice"
           ? {
-              "POST /repos/aurotrone/aurotrone/issues/7/comments": {
+              "POST /repos/max/Max/issues/7/comments": {
                 responses: [{ httpError: 500, recordCommentBeforeError: true }, {}],
               },
             }
@@ -1122,7 +1122,7 @@ describe("combined security review entry point", () => {
           responses:
             phase === "before cleanup" ? [merged] : [lockfilePr, lockfilePr, lockfilePr, merged],
         },
-        [`GET /repos/aurotrone/aurotrone/contents/pnpm-lock.yaml`]: lockfileContents,
+        [`GET /repos/max/Max/contents/pnpm-lock.yaml`]: lockfileContents,
       };
       const cleanup = evaluate(routes, "autoscrub");
       expect(cleanup.status, cleanup.stderr).toBe(0);
@@ -1267,7 +1267,7 @@ describe("combined security review entry point", () => {
             (entry) => entry.path === `${actions}/runs/10/attempts/3/jobs`,
           );
           const success = result.requests.findIndex(
-            (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
+            (entry) => entry.body?.context === "max/ci-gate" && entry.body.state === "success",
           );
           expect(success).toBeGreaterThan(verified);
         } else {
@@ -1384,7 +1384,7 @@ describe("combined security review entry point", () => {
   const jobPage = (from: number, count: number, total: number) => ({
     total_count: total,
     jobs: Array.from({ length: count }, (_, index) => ({
-      name: from + index === total - 1 ? "aurotrone/ci-gate" : `job ${from + index}`,
+      name: from + index === total - 1 ? "max/ci-gate" : `job ${from + index}`,
       status: "completed",
       conclusion: "success",
     })),
@@ -1784,7 +1784,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "max/ci-gate" && entry.body.state === "success",
         );
         expect(success).toBeGreaterThan(verified);
       } else {
@@ -1875,7 +1875,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "max/ci-gate" && entry.body.state === "success",
         );
         expect(success).toBeGreaterThan(verified);
       } else {
@@ -1929,7 +1929,7 @@ describe("combined security review entry point", () => {
           (entry) => entry.path === `${actions}/runs/10/attempts/2/jobs`,
         );
         const success = result.requests.findIndex(
-          (entry) => entry.body?.context === "aurotrone/ci-gate" && entry.body.state === "success",
+          (entry) => entry.body?.context === "max/ci-gate" && entry.body.state === "success",
         );
         expect(verified).toBeGreaterThan(-1);
         expect(success).toBeGreaterThan(verified);
@@ -1958,7 +1958,7 @@ describe("combined security review entry point", () => {
       .split("\n")
       .filter((line) => line.startsWith("ci_observations="));
     expect(observations).toHaveLength(1);
-    expect(prepared.environment).not.toContain("AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS=");
+    expect(prepared.environment).not.toContain("MAX_SECURITY_REVIEW_CI_OBSERVATIONS=");
     const serialized = observations[0]!.slice("ci_observations=".length);
     expect(JSON.parse(serialized)).toEqual({
       head,
@@ -1985,7 +1985,7 @@ describe("combined security review entry point", () => {
     expectReview(recovered, ["pending", "success"], 0, []);
     expect(requestsFor(recovered, jobsPath)).toHaveLength(0);
     expect(requestsFor(recovered, `GET ${actions}/runs/10/attempts/2/jobs`)).toHaveLength(1);
-    expect(recovered.environment).not.toContain("AUROTRONE_SECURITY_REVIEW_CI_OBSERVATIONS=");
+    expect(recovered.environment).not.toContain("MAX_SECURITY_REVIEW_CI_OBSERVATIONS=");
   });
 
   it.each([
@@ -2305,7 +2305,7 @@ describe("combined security review entry point", () => {
     expectReview(result, false, 1);
     expect(result.stderr).toContain("Fixture API failure");
     expect(
-      result.reviews.findLast((entry) => entry.body?.context === "aurotrone/dependency-review")?.body
+      result.reviews.findLast((entry) => entry.body?.context === "max/dependency-review")?.body
         ?.state,
     ).toBe("failure");
     expect(
@@ -2331,8 +2331,8 @@ describe("combined security review entry point", () => {
     expect(result.reviews.every((entry) => entry.body?.state === "pending")).toBe(true);
     const approved = evaluate({
       [rolePath]: { role_name: "write" },
-      "GET /repos/aurotrone/aurotrone/collaborators/reviewer/permission": { role_name: "admin" },
-      "GET /repos/aurotrone/aurotrone/issues/7/comments": [
+      "GET /repos/max/Max/collaborators/reviewer/permission": { role_name: "admin" },
+      "GET /repos/max/Max/issues/7/comments": [
         ...notices.map((entry, index) => ({
           id: index + 1,
           body: entry.body?.body,
@@ -2345,7 +2345,7 @@ describe("combined security review entry point", () => {
           body: "/allow-dependencies-change\n/allow-security-sensitive-change",
           created_at: "2026-01-01T00:01:00Z",
           updated_at: "2026-01-01T00:01:00Z",
-          html_url: "https://github.com/aurotrone/aurotrone/pull/7#issuecomment-3",
+          html_url: "https://github.com/max/Max/pull/7#issuecomment-3",
         },
       ],
     });
@@ -2366,7 +2366,7 @@ describe("combined security review entry point", () => {
     });
     expectReview(result, "failure");
     expect(
-      ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]
+      ["max/dependency-review", "max/security-sensitive-review"]
         .map(
           (context) =>
             result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state,
@@ -2425,13 +2425,13 @@ describe("combined security review entry point", () => {
       [rolePath]: { role_name: "read" },
     });
     expectReview(result, ["pending", "failure"]);
-    for (const context of ["aurotrone/dependency-review", "aurotrone/security-sensitive-review"]) {
+    for (const context of ["max/dependency-review", "max/security-sensitive-review"]) {
       expect(result.reviews.findLast((entry) => entry.body?.context === context)?.body?.state).toBe(
         "pending",
       );
     }
     const notices = result.requests
-      .filter((entry) => entry.path === "/repos/aurotrone/aurotrone/issues/7/comments")
+      .filter((entry) => entry.path === "/repos/max/Max/issues/7/comments")
       .map((entry) => entry.body?.body)
       .join("\n");
     expect(notices).toContain("/allow-dependencies-change");

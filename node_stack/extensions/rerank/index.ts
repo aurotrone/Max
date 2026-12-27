@@ -1,5 +1,5 @@
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
 import { RERANK_DECISION_CAPABILITIES, RERANK_PROVIDER_ID } from "./decision-metadata.js";
 import { buildRerankDecisionProvider } from "./decision-provider.js";
 

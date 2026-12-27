@@ -24,7 +24,7 @@ async function expectClosedBeforeSpawn(fixture: PreparationFixture) {
 }
 
 async function withPreparation(check: (fixture: PreparationFixture) => Promise<void>) {
-  const fixture = createHeldAnchorPreparation(tempDirs.make("aurotrone-anchor-preparation-"), {
+  const fixture = createHeldAnchorPreparation(tempDirs.make("max-anchor-preparation-"), {
     acknowledgeStartupError: false,
   });
   try {

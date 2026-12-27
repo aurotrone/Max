@@ -1,4 +1,4 @@
-import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
+import { redactIdentifier } from "@max/normalization-core/node-crypto";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import type { ThinkLevel } from "../../../auto-reply/thinking.js";
 import { getAgentRunContext } from "../../../infra/agent-run-registry.js";

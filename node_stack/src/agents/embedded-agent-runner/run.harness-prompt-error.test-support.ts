@@ -85,7 +85,7 @@ describe("harness prompt failure presentation", () => {
         expect(text).not.toContain(error.message);
         if (known) {
           expect(text).toContain(
-            "Choose another model in the Aurotrone app or run `aurotrone configure`.",
+            "Choose another model in the Max app or run `max configure`.",
           );
         }
         if (hadPotentialSideEffects) {

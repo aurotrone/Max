@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import {
@@ -110,12 +110,12 @@ it("keeps every source fragment when a one-message tail is followed by older his
       {
         role: "assistant",
         content: [{ type: "text", text: "Commentary A" }],
-        aurotroneStreamFallback: { itemId: "fragment-a" },
+        maxStreamFallback: { itemId: "fragment-a" },
       },
       {
         role: "assistant",
         content: [{ type: "text", text: "Commentary B" }],
-        aurotroneStreamFallback: { itemId: "fragment-b" },
+        maxStreamFallback: { itemId: "fragment-b" },
       },
       { role: "assistant", content: [{ type: "text", text: "Final answer" }] },
     ]);
@@ -196,9 +196,9 @@ it.each(["anchor", "tail", "offset"] as const)(
 
 it("distinguishes silent and delivered activity across history pages", async () => {
   await withHistoryState(async () => {
-    const run = { __aurotrone: { runId: "background" } };
-    const other = { __aurotrone: { runId: "other" } };
-    const replied = { __aurotrone: { runId: "reply" } };
+    const run = { __max: { runId: "background" } };
+    const other = { __max: { runId: "other" } };
+    const replied = { __max: { runId: "reply" } };
     const intervening = [
       ...Array.from({ length: 99 }, () =>
         makeMessage("Checking another feed.", { ...other, stopReason: "toolUse" }),
@@ -207,18 +207,18 @@ it("distinguishes silent and delivered activity across history pages", async () 
     ];
     const { read } = await seedHistory([
       makeMessage("Checking the reader.", { ...run, stopReason: "toolUse" }),
-      makeMessage("New reply", { ...replied, provider: "aurotrone", model: "delivery-mirror" }),
+      makeMessage("New reply", { ...replied, provider: "max", model: "delivery-mirror" }),
       makeMessage("Opening the feed.", { ...replied, stopReason: "toolUse" }),
       makeMessage("Checking another feed.", { ...replied, stopReason: "toolUse" }),
       makeMessage("NO_REPLY", { ...replied, stopReason: "stop" }),
       ...intervening,
       makeMessage("NO_REPLY", { ...run, stopReason: "stop" }),
-      makeMessage("New post", { ...other, provider: "aurotrone", model: "delivery-mirror" }),
+      makeMessage("New post", { ...other, provider: "max", model: "delivery-mirror" }),
     ]);
     for (const selector of [{ offset: intervening.length + 5 }, { messageId: "message-0" }]) {
       const page = await read({ ...selector, limit: 2 });
       expect(page.messages).toMatchObject([
-        { __aurotrone: { id: "message-0", silentTurnActivity: true } },
+        { __max: { id: "message-0", silentTurnActivity: true } },
         { content: "New reply" },
       ]);
     }
@@ -230,7 +230,7 @@ it("distinguishes silent and delivered activity across history pages", async () 
     ]) {
       const page = await read(params);
       expect(page.messages).toHaveProperty("0.content", "Checking another feed.");
-      expect(page.messages).not.toHaveProperty("0.__aurotrone.silentTurnActivity");
+      expect(page.messages).not.toHaveProperty("0.__max.silentTurnActivity");
     }
   });
 });
@@ -416,11 +416,11 @@ it("keeps recovery context when an older cursor excludes the successful boundary
         content: [],
         stopReason: "error",
         errorMessage: "Temporary provider failure",
-        __aurotrone: { runId: "recovered-run" },
+        __max: { runId: "recovered-run" },
       },
       makeMessage("Recovered answer", {
         stopReason: "stop",
-        __aurotrone: { runId: "recovered-run" },
+        __max: { runId: "recovered-run" },
       }),
     ]);
     const initial = await read({ messageId: "message-2", limit: 1 });

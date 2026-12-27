@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { whenAdmittedWizardSessionSettled } from "./setup-admission.js";
 import { invoke, makeContext } from "./system-agent-setup.test-support.js";
@@ -19,13 +19,13 @@ vi.mock("../../wizard/setup.shared.js", () => ({
   readSetupConfigFileSnapshot: mocks.snapshot,
 }));
 
-const cloud: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.6-luna" } } };
-const installed: AurotroneConfig = {
+const cloud: MaxConfig = { agents: { defaults: { model: "openai/gpt-5.6-luna" } } };
+const installed: MaxConfig = {
   ...cloud,
   models: { providers: { "llama-cpp": { baseUrl: "http://127.0.0.1:8080/v1", models: [] } } },
 };
 
-describe("aurotrone.setup provider preparation", () => {
+describe("max.setup provider preparation", () => {
   afterEach(() => {
     vi.resetAllMocks();
     resetCommandQueueStateForTest();
@@ -47,7 +47,7 @@ describe("aurotrone.setup provider preparation", () => {
       });
       const { wizardSessions, context } = makeContext();
 
-      await invoke("aurotrone.setup.prepare.start", context, {
+      await invoke("max.setup.prepare.start", context, {
         sessionId: "prepare",
         authChoice: "llama-cpp",
         agentId: "main",

@@ -1,17 +1,17 @@
 import {
   validateJsonSchemaValue,
   type JsonSchemaObject,
-} from "aurotrone/plugin-sdk/json-schema-runtime";
+} from "max/plugin-sdk/json-schema-runtime";
 import {
   normalizePluginsConfig,
   resolveEffectiveEnableState,
-} from "aurotrone/plugin-sdk/plugin-config-runtime";
+} from "max/plugin-sdk/plugin-config-runtime";
 import type {
-  AurotronePluginNodeHostCommand,
-  AurotronePluginNodeInvokePolicy,
-  AurotronePluginNodeInvokePolicyContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
+  MaxPluginNodeHostCommand,
+  MaxPluginNodeInvokePolicy,
+  MaxPluginNodeInvokePolicyContext,
+} from "max/plugin-sdk/plugin-entry";
+import { createTestPluginApi, type TestPluginApiInput } from "max/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const artifactMocks = vi.hoisted(() => ({ verify: vi.fn(), registerDoctor: vi.fn() }));
@@ -24,17 +24,17 @@ vi.mock("./src/driver-artifacts.js", () => ({
 }));
 
 import plugin from "./index.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 const originalPlatform = process.platform;
 const enabledConfig = { plugins: { entries: { "cua-computer": { enabled: true } } } };
-const resourceHandle = "aurotrone:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000";
+const resourceHandle = "max:computer-resource:v1:123e4567-e89b-42d3-a456-426614174000";
 const browserTarget = { browserRef: "browser", pageRef: "page" };
 const browserElement = { ...browserTarget, observationId: "observation", elementRef: "element" };
 
 function registerPlugin(overrides: TestPluginApiInput = {}) {
-  const commands: AurotronePluginNodeHostCommand[] = [];
-  const policies: AurotronePluginNodeInvokePolicy[] = [];
+  const commands: MaxPluginNodeHostCommand[] = [];
+  const policies: MaxPluginNodeInvokePolicy[] = [];
   const api = createTestPluginApi({
     id: "cua-computer",
     config: enabledConfig,
@@ -113,7 +113,7 @@ it("accepts the retired driver path as a no-op while keeping both schemas strict
 it("logs the typed artifact diagnostic during plugin startup", () => {
   const error = vi.fn();
   const diagnostic =
-    "COMPUTER_DRIVER_PACKAGE_MISSING: native package absent. Fix: reinstall Aurotrone.";
+    "COMPUTER_DRIVER_PACKAGE_MISSING: native package absent. Fix: reinstall Max.";
   artifactMocks.verify.mockReturnValue({ ok: false, diagnostic });
 
   registerPlugin({ logger: { info() {}, warn() {}, error } });
@@ -132,7 +132,7 @@ it("forwards an explicitly armed computer action and preserves node refusals", a
   const context = {
     invokeNode,
     risk: { level: "ordinary", family: "input" },
-  } as unknown as AurotronePluginNodeInvokePolicyContext;
+  } as unknown as MaxPluginNodeInvokePolicyContext;
   await expect(policies[0]!.handle(context)).resolves.toEqual(refusal);
   expect(invokeNode).toHaveBeenCalledOnce();
   delete context.risk;

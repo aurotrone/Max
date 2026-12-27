@@ -1,9 +1,9 @@
-import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@aurotrone/net-policy/ip";
+import { isCanonicalDottedDecimalIPv4, isLoopbackIpAddress } from "@max/net-policy/ip";
 import type {
   ModelProviderConfig,
   ModelProviderLocalServiceConfig,
 } from "../config/types.models.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ProviderLocalServiceReconciler } from "./provider-local-service-reconcile.js";
 
 export type ProviderLocalServiceTarget = {
@@ -32,7 +32,7 @@ export type AcquireConfiguredProviderLocalService = (
 ) => Promise<ProviderLocalServiceLease | undefined>;
 
 export function resolveConfiguredProviderLocalServiceTarget(
-  config: AurotroneConfig,
+  config: MaxConfig,
   target: ConfiguredProviderLocalServiceTarget,
 ): ProviderLocalServiceTarget | undefined {
   const provider = config.models?.providers?.[target.providerId];

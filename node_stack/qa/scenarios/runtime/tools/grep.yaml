@@ -9,7 +9,7 @@ scenario:
       - agent-runtime.tool-grep
   objective: Verify grep-style search behavior is tracked through command execution while Codex owns exec/process natively.
   successCriteria:
-    - Aurotrone may expose Aurotrone exec while Codex app-server mode may omit duplicate Aurotrone dynamic exec/process.
+    - Max may expose Max exec while Codex app-server mode may omit duplicate Max dynamic exec/process.
     - Codex performs the search through its native command tool and projects a correlated bash receipt with the matched line.
     - The missing-match path produces a correlated failed command result.
   docsRefs:
@@ -33,8 +33,8 @@ scenario:
         tracking: "#80319"
         codexDefaultImpact: P4
         qaImpact: P1
-        action: execute native search/command behavior separately from Aurotrone dynamic tool parity
-        reason: Codex has no dedicated grep tool; its native command contract owns grep-style searches without requiring Aurotrone dynamic exec exposure.
+        action: execute native search/command behavior separately from Max dynamic tool parity
+        reason: Codex has no dedicated grep tool; its native command contract owns grep-style searches without requiring Max dynamic exec exposure.
       happyPrompt: >-
         tool search qa check target=exec. Use the shell command tool exec to run
         `grep -n 'before edit' runtime-tool-fixture-edit.txt` exactly once.

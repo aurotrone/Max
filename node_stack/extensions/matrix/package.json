@@ -1,16 +1,16 @@
 {
-  "name": "@aurotrone/matrix",
+  "name": "@max/matrix",
   "version": "2026.12.15",
-  "description": "Aurotrone Matrix channel plugin for rooms and direct messages.",
+  "description": "Max Matrix channel plugin for rooms and direct messages.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
     "@matrix-org/matrix-sdk-crypto-nodejs": "0.6.6",
     "@matrix-org/matrix-sdk-crypto-wasm": "18.9.2",
-    "@aurotrone/fs-safe": "0.28.2",
+    "@max/fs-safe": "0.28.2",
     "fake-indexeddb": "6.2.8",
     "markdown-it": "15.0.3",
     "matrix-js-sdk": "44.0.0",
@@ -19,18 +19,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -167,8 +167,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/matrix",
-      "npmSpec": "@aurotrone/matrix",
+      "aurohubSpec": "aurohub:@max/matrix",
+      "npmSpec": "@max/matrix",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.4.10",
       "allowInvalidConfigRecovery": true
@@ -178,7 +178,7 @@
     },
     "build": {
       "bundledDist": false,
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

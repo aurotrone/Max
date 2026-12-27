@@ -4,11 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -85,7 +85,7 @@ describe("resolveApiKeyForProfile cross-agent refresh coordination (#26322)", ()
       saveAuthProfileStore(historical, agentDir);
       saveAuthProfileStore(original, fx.mainDir);
       expect(loadPersistedAuthProfileStore(agentDir)).toEqual(historical);
-      await closeAurotroneAgentDatabaseByPathAsync(
+      await closeMaxAgentDatabaseByPathAsync(
         resolveAuthProfileDatabasePath(agentDir),
         agentId,
       );
@@ -98,7 +98,7 @@ describe("resolveApiKeyForProfile cross-agent refresh coordination (#26322)", ()
         sessionsDir: path.join(fx.root, "agents", agentId, "sessions"),
       });
       expect(
-        runAurotroneStateWriteTransaction((database) =>
+        runMaxStateWriteTransaction((database) =>
           completeAgentDeletionJournalInDatabase(database, agentId, deletion.operationId),
         ),
       ).toBe(true);
@@ -212,10 +212,10 @@ describe("resolveApiKeyForProfile cross-agent refresh coordination (#26322)", ()
       for (const agentDir of subAgents.slice(0, 2)) {
         const fenced = read(agentDir);
         expect(fenced?.type === "oauth" ? fenced.access : "").toMatch(
-          /^aurotrone-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
+          /^max-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
         );
         expect(fenced?.type === "oauth" ? fenced.refresh : "").toMatch(
-          /^aurotrone-oauth-refresh-fence:v1:[a-f0-9]{32}:refresh:[a-f0-9]{64}$/,
+          /^max-oauth-refresh-fence:v1:[a-f0-9]{32}:refresh:[a-f0-9]{64}$/,
         );
       }
       expect(read(subAgents[2])).toMatchObject({
@@ -440,8 +440,8 @@ describe("resolveApiKeyForProfile cross-agent refresh coordination (#26322)", ()
       });
     }
 
-    await closeAurotroneAgentDatabasesAsync(fx.root);
-    closeAurotroneAgentDatabasesForTest(fx.root);
+    await closeMaxAgentDatabasesAsync(fx.root);
+    closeMaxAgentDatabasesForTest(fx.root);
     await fs.rm(resolveAuthProfileDatabasePath(unreadableAgentDir), { force: true });
     writePersistedAuthProfileStoreRaw(originalStore, unreadableAgentDir);
 
@@ -494,7 +494,7 @@ describe("resolveApiKeyForProfile cross-agent refresh coordination (#26322)", ()
     saveAuthProfileStore(original, peerAgentDir);
     saveAuthProfileStore(original, fx.mainDir);
     await fs.writeFile(
-      path.join(unreadableAgentDir, "aurotrone-agent.sqlite"),
+      path.join(unreadableAgentDir, "max-agent.sqlite"),
       "not a sqlite database",
     );
     await expect(fx.resolve(peerAgentDir)).rejects.toThrow();

@@ -32,10 +32,10 @@ export function hasSettledAutomaticRecoveryCleanup(run: UpdateRunRecord): boolea
 }
 
 export function automaticRecoveryCleanupWarning(error: unknown): UpdateStepResult {
-  const message = `Automatic recovery cleanup did not finish: ${formatErrorMessage(error)}. The update outcome is unchanged; retained artifacts can be inspected with aurotrone update cleanup --dry-run.`;
+  const message = `Automatic recovery cleanup did not finish: ${formatErrorMessage(error)}. The update outcome is unchanged; retained artifacts can be inspected with max update cleanup --dry-run.`;
   return {
     name: AUTOMATIC_RECOVERY_CLEANUP_STEP,
-    command: "aurotrone update cleanup",
+    command: "max update cleanup",
     cwd: "",
     durationMs: 0,
     exitCode: 0,

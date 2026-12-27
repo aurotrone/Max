@@ -1,6 +1,6 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
+import type { MaxPluginApi } from "max/plugin-sdk/channel-entry-contract";
 import { discordVoiceTranscriptsSourceProvider } from "./src/voice/transcripts-source.js";
 
-export function registerDiscordTranscriptSourceProvider(api: AurotronePluginApi): void {
+export function registerDiscordTranscriptSourceProvider(api: MaxPluginApi): void {
   api.registerTranscriptSourceProvider(discordVoiceTranscriptsSourceProvider);
 }

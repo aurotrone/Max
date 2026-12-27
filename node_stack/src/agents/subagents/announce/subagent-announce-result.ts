@@ -1,5 +1,5 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalObjectRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalObjectRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import { readTerminalSourceReplyDeliveryMirror } from "../../../shared/chat-message-content.js";
 import { truncateUtf16WithEllipsis } from "../../../shared/text-truncate.js";
@@ -144,7 +144,7 @@ export async function readSubagentRunFinalAnswerUsing(
               ).text,
             ).text,
           ).text;
-    const metadata = asOptionalObjectRecord(message?.["__aurotrone"]);
+    const metadata = asOptionalObjectRecord(message?.["__max"]);
     return answer
       ? {
           text: answer,

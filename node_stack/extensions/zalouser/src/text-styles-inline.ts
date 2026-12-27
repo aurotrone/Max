@@ -1,5 +1,5 @@
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
-import { renderMarkdownWithAttributedRanges } from "aurotrone/plugin-sdk/text-chunking";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
+import { renderMarkdownWithAttributedRanges } from "max/plugin-sdk/text-chunking";
 import {
   LOCAL_TAG_PATTERN,
   TAG_STYLE_MAP,

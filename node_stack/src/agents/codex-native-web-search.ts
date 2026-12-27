@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   hasAvailableCodexAuth,
   isCodexNativeSearchEligibleModel,
@@ -7,7 +7,7 @@ import { resolveCodexNativeWebSearchConfig } from "./codex-native-web-search.sha
 import { resolveDefaultModelForAgent } from "./model-selection.js";
 
 export async function isCodexNativeWebSearchRelevant(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<boolean> {
   if (resolveCodexNativeWebSearchConfig(params.config).enabled) {
     return true;

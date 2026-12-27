@@ -41,7 +41,7 @@ import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import { createNullWriter } from "../../shared/null-writer.js";
-import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
+import { releaseMaxStateDatabaseCustody } from "../../state/max-state-db-cache.js";
 import {
   tryAdoptInstalledPackageForGateway,
   waitForReleaseUpdateFailure,
@@ -234,7 +234,7 @@ export async function tryAdoptManagedGatewayPackage(
     entry === undefined ||
     !path.isAbsolute(command.programArguments[entry]!) ||
     path.resolve(command.programArguments[entry]!) !==
-      path.join(resolvePrefix(), "aurotrone-launcher.mjs") ||
+      path.join(resolvePrefix(), "max-launcher.mjs") ||
     !(await isImplicitLocalGatewayTarget({}))
   ) {
     return undefined;
@@ -254,7 +254,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
   let context = await resolveGatewayLifecycleContext(service);
   const beforeServiceMutation = () => {
     assertGatewayServiceActionAllowed("start", "start the gateway");
-    return releaseAurotroneStateDatabaseCustody();
+    return releaseMaxStateDatabaseCustody();
   };
   await beforeServiceMutation();
   return await runServiceStart({
@@ -355,7 +355,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
         if (preparedRunId) {
           const trial = await readTrial();
           if (trial?.phase === "pending") {
-            warnings.push(`Aurotrone ${trial.version} is prepared. Run: aurotrone gateway restart`);
+            warnings.push(`Max ${trial.version} is prepared. Run: max gateway restart`);
             return undefined;
           }
           const failure = await waitForReleaseUpdateFailure();
@@ -373,7 +373,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
       ) {
         return fail(
           "The Gateway is still starting.",
-          [formatCliCommand("aurotrone gateway status --deep")],
+          [formatCliCommand("max gateway status --deep")],
           "still-starting",
         );
       }
@@ -389,7 +389,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
             port,
             defaultTimeoutSeconds: Math.round(deadlineMs / 1000),
           }).failMessage,
-          [formatCliCommand("aurotrone gateway status --deep")],
+          [formatCliCommand("max gateway status --deep")],
           "still-starting",
         );
       }
@@ -403,7 +403,7 @@ export async function runDaemonStart(opts: DaemonLifecycleOptions = {}) {
               defaultTimeoutSeconds: Math.round(deadlineMs / 1000),
               action: "start",
             }).failMessage,
-        [formatCliCommand("aurotrone gateway status --deep"), formatCliCommand("aurotrone doctor")],
+        [formatCliCommand("max gateway status --deep"), formatCliCommand("max doctor")],
       );
     },
     expectedPort,
@@ -475,7 +475,7 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
   let unmanagedRestartWait: ReturnType<typeof resolveRestartListenerHealthWait> | undefined;
   const beforeServiceMutation = () => {
     assertGatewayServiceActionAllowed("restart", "restart the gateway");
-    return releaseAurotroneStateDatabaseCustody();
+    return releaseMaxStateDatabaseCustody();
   };
 
   return runServiceRestart({
@@ -493,7 +493,7 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
       ? undefined
       : async () => {
           const owner =
-            process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1"
+            process.env.MAX_UPDATE_IN_PROGRESS === "1"
               ? await (
                   await import("./service-start-maintenance.js")
                 ).readServiceStartupState(readGatewayOwnerLease, "repair")
@@ -638,7 +638,7 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
 
         fail(
           `Gateway restart timed out after ${waitSeconds}s waiting for health checks.`,
-          [formatCliCommand("aurotrone gateway status --deep"), formatCliCommand("aurotrone doctor")],
+          [formatCliCommand("max gateway status --deep"), formatCliCommand("max doctor")],
           activationAccepted ? "restart-health-failed" : undefined,
         );
         throw new Error("unreachable after gateway restart health failure");
@@ -661,7 +661,7 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
           env: restartContext.env,
           config: restartContext.config ?? {},
           probeHosts: await resolveGatewayServiceProbeHosts(restartContext),
-          requireOwnedListener: restartContext.env.AUROTRONE_UPDATE_IN_PROGRESS !== "1",
+          requireOwnedListener: restartContext.env.MAX_UPDATE_IN_PROGRESS !== "1",
           supervisorKeepsAlive: process.platform === "darwin",
           signal: getAsyncWorkSignal(),
         });
@@ -723,9 +723,9 @@ export async function runDaemonRestart(opts: DaemonLifecycleOptions = {}): Promi
 
       fail(
         failure.failMessage,
-        [formatCliCommand("aurotrone gateway status --deep"), formatCliCommand("aurotrone doctor")],
+        [formatCliCommand("max gateway status --deep"), formatCliCommand("max doctor")],
         health.waitOutcome === "still-starting"
-          ? restartContext.env.AUROTRONE_UPDATE_IN_PROGRESS === "1"
+          ? restartContext.env.MAX_UPDATE_IN_PROGRESS === "1"
             ? "restart-health-failed"
             : "still-starting"
           : activationAccepted

@@ -13,13 +13,13 @@ title: "TUI"
 1. Start the Gateway.
 
 ```bash
-aurotrone gateway
+max gateway
 ```
 
 2. Open the TUI.
 
 ```bash
-aurotrone tui
+max tui
 ```
 
 3. Type a message and press Enter.
@@ -27,7 +27,7 @@ aurotrone tui
 Remote Gateway:
 
 ```bash
-aurotrone tui --url ws://<host>:<port> --token <gateway-token>
+max tui --url ws://<host>:<port> --token <gateway-token>
 ```
 
 Use `--password` if your Gateway uses password auth.
@@ -37,15 +37,15 @@ Use `--password` if your Gateway uses password auth.
 Run the TUI without a Gateway:
 
 ```bash
-aurotrone chat
+max chat
 # or
-aurotrone tui --local
+max tui --local
 ```
 
-- `aurotrone chat` and `aurotrone terminal` are aliases for `aurotrone tui --local`.
+- `max chat` and `max terminal` are aliases for `max tui --local`.
 - `--local` cannot be combined with `--url`, `--token`, or `--password`.
 - Local mode uses the embedded agent runtime directly. Most local tools work, but Gateway-only features are unavailable.
-- Bare `aurotrone` (no subcommand) picks a target automatically. An unconfigured install runs inference onboarding. Invalid config opens classic doctor guidance. A reachable configured Gateway opens this TUI shell in gateway mode. Otherwise, a configured local model opens it in local mode.
+- Bare `max` (no subcommand) picks a target automatically. An unconfigured install runs inference onboarding. Invalid config opens classic doctor guidance. A reachable configured Gateway opens this TUI shell in gateway mode. Otherwise, a configured local model opens it in local mode.
 
 ## What you see
 
@@ -81,7 +81,7 @@ aurotrone tui --local
 
 - Messages always go to the Gateway (or embedded runtime in local mode). Delivering the assistant's reply back out to a chat provider is a separate, off-by-default step.
 - The TUI is an internal source surface like WebChat, not a generic outbound channel. Harnesses that require `tools.message` for visible replies can satisfy the active TUI turn with a targetless `message.send`. Explicit provider delivery still uses normal configured channels and never falls back to `lastChannel`.
-- Delivery is fixed for the whole TUI session when it starts. Start with `aurotrone tui --deliver` to turn it on. There is no `/deliver` slash command or Settings toggle to flip it mid-session. Restart the TUI to change it.
+- Delivery is fixed for the whole TUI session when it starts. Start with `max tui --deliver` to turn it on. There is no `/deliver` slash command or Settings toggle to flip it mid-session. Restart the TUI to change it.
 - Delivered turns return to idle when their persisted completion arrives, even without a chat reply event. Escape clears stale local busy state after confirming that the session is idle; a run that is still finishing keeps its completion tracking.
 
 ## Pickers + overlays
@@ -93,7 +93,7 @@ aurotrone tui --local
 
 Esc or Ctrl+C closes a picker. You can dismiss the agent or session picker while its list loads without stopping a running reply. In the session picker, the first press clears a nonempty filter. Press again to close it.
 
-Picker searches and [`aurotrone resume`](/cli/resume) match canonically equivalent
+Picker searches and [`max resume`](/cli/resume) match canonically equivalent
 Unicode text, so composed and decomposed names can find the same entries.
 Session keys and selected model or agent values retain their original spelling.
 
@@ -109,7 +109,7 @@ to show the rest; typing a search always matches every model.
 
 When the agent calls [`ask_user`](/tools/ask-user), the TUI opens a question
 prompt for the active session. This works in Gateway mode and local mode
-(`aurotrone chat` or `aurotrone tui --local`). Prompts with up to three questions
+(`max chat` or `max tui --local`). Prompts with up to three questions
 show one at a time, with a stepper and the time remaining.
 
 Use arrow keys or number keys to choose an option, then Enter to continue.
@@ -129,7 +129,7 @@ Gateway-connected [`secrets`](/tools/secrets) requests use a masked input that
 renders bullets and keeps the value out of chat and input history. The prompt
 shows the entry name, reason, and proposed allowed hosts. Hosts are read-only
 here: submitting accepts the list as shown. Use the Control UI to edit it.
-Local mode cannot fulfill store-bound requests. Use `aurotrone secrets store`
+Local mode cannot fulfill store-bound requests. Use `max secrets store`
 or the Control UI with a running Gateway. Enter credentials only in a masked
 prompt, never in the composer.
 
@@ -215,9 +215,9 @@ pending prompts, and `interrupt` stops the current run before starting the new
 one. Explicit `/steer <message>` is Gateway-only. Use `/queue steer` plus a
 normal message in local mode.
 
-Aurotrone:
+Max:
 
-- `/aurotrone [request]` returns from the normal agent TUI to the [Aurotrone](#aurotrone-setup-and-repair-helper) setup/repair chat, optionally forwarding one request.
+- `/max [request]` returns from the normal agent TUI to the [Max](#max-setup-and-repair-helper) setup/repair chat, optionally forwarding one request.
 
 Other Gateway slash commands (for example, `/context`) are forwarded to the Gateway and shown as system output. See [Slash commands](/tools/slash-commands).
 
@@ -242,33 +242,33 @@ on the SSH host; the physical terminal viewer is not assumed to host Chrome.
 - Prefix a line with `!` to run a local shell command on the TUI host.
 - The TUI prompts once per session to allow local execution. Declining keeps `!` disabled for the session.
 - Commands run in a fresh, non-interactive shell in the TUI working directory (no persistent `cd`/env).
-- Local shell commands receive `AUROTRONE_SHELL=tui-local` in their environment.
+- Local shell commands receive `MAX_SHELL=tui-local` in their environment.
 - A lone `!` is sent as a normal message. Leading spaces do not trigger local exec.
 
-## Aurotrone setup and repair helper
+## Max setup and repair helper
 
-Aurotrone is the ring-zero setup/repair assistant. It is exposed as `aurotrone setup` after the configured default model passes a live inference check. If inference is unavailable, an interactive invocation returns to inference onboarding and automation fails with repair guidance. It runs inside the same local TUI shell as `aurotrone tui --local`, backed by an AI agent restricted to Aurotrone's typed, approval-gated operations:
+Max is the ring-zero setup/repair assistant. It is exposed as `max setup` after the configured default model passes a live inference check. If inference is unavailable, an interactive invocation returns to inference onboarding and automation fails with repair guidance. It runs inside the same local TUI shell as `max tui --local`, backed by an AI agent restricted to Max's typed, approval-gated operations:
 
 ```bash
-aurotrone setup                       # start interactively
-aurotrone setup -m "status"           # run one request and exit
-aurotrone setup -m "set default model openai/gpt-5.2" --yes   # apply a config write
+max setup                       # start interactively
+max setup -m "status"           # run one request and exit
+max setup -m "set default model openai/gpt-5.2" --yes   # apply a config write
 ```
 
 - Persistent config writes need approval: either approve interactively or pass `--yes`.
 - `--json` prints the startup overview as JSON instead of starting the chat.
-- From inside Aurotrone, an `open-tui` request exits Aurotrone and opens the regular agent TUI. One example is asking to talk to a normal agent. Use `/aurotrone` there to come back.
+- From inside Max, an `open-tui` request exits Max and opens the regular agent TUI. One example is asking to talk to a normal agent. Use `/max` there to come back.
 
 Use local mode when the current config already passes validation and you want the embedded agent to work on it. That agent inspects the config on the same machine, compares it against the docs, and helps repair drift. Local mode does not depend on a running Gateway.
 
-If `aurotrone config validate` is already failing, start with `aurotrone configure` or `aurotrone doctor --fix` first. `aurotrone chat` still needs a loadable config to start.
+If `max config validate` is already failing, start with `max configure` or `max doctor --fix` first. `max chat` still needs a loadable config to start.
 
 Typical loop:
 
 1. Start local mode:
 
 ```bash
-aurotrone chat
+max chat
 ```
 
 2. Ask the agent what you want checked, for example:
@@ -280,20 +280,20 @@ Compare my gateway auth config with the docs and suggest the smallest fix.
 3. Use local shell commands for exact evidence and validation:
 
 ```text
-!aurotrone config file
-!aurotrone docs gateway auth token secretref
-!aurotrone config validate
-!aurotrone doctor
+!max config file
+!max docs gateway auth token secretref
+!max config validate
+!max doctor
 ```
 
-4. Apply narrow changes with `aurotrone config set` or `aurotrone configure`, then rerun `!aurotrone config validate`.
-5. If Doctor recommends an automatic migration or repair, review it and run `!aurotrone doctor --fix`.
+4. Apply narrow changes with `max config set` or `max configure`, then rerun `!max config validate`.
+5. If Doctor recommends an automatic migration or repair, review it and run `!max doctor --fix`.
 
 Tips:
 
-- Prefer `aurotrone config set` or `aurotrone configure` over hand-editing `aurotrone.json`.
-- `aurotrone docs "<query>"` searches the live docs index from the same machine.
-- `aurotrone config validate --json` is useful when you want structured schema and SecretRef/resolvability errors.
+- Prefer `max config set` or `max configure` over hand-editing `max.json`.
+- `max docs "<query>"` searches the live docs index from the same machine.
+- `max config validate --json` is useful when you want structured schema and SecretRef/resolvability errors.
 
 ## Tool output
 
@@ -328,8 +328,8 @@ disabled by default inside tmux and GNU Screen. Sixel is not supported.
 ## Terminal colors
 
 - The TUI keeps assistant body text in your terminal's default foreground so dark and light terminals both stay readable.
-- If your terminal uses a light background and auto-detection is wrong, set `AUROTRONE_THEME=light` before starting `aurotrone tui`.
-- To force the original dark palette instead, set `AUROTRONE_THEME=dark`.
+- If your terminal uses a light background and auto-detection is wrong, set `MAX_THEME=light` before starting `max tui`.
+- To force the original dark palette instead, set `MAX_THEME=dark`.
 
 ## History + streaming
 
@@ -343,7 +343,7 @@ disabled by default inside tmux and GNU Screen. Sixel is not supported.
 
 ## Connection details
 
-- The TUI connects with client id `aurotrone-tui` under the coarse `ui` client mode. Control UI and WebChat use that same mode for Gateway policy.
+- The TUI connects with client id `max-tui` under the coarse `ui` client mode. Control UI and WebChat use that same mode for Gateway policy.
 - Reconnects show a system message. Event gaps are surfaced in the log.
 
 ## Options
@@ -369,21 +369,21 @@ When you set `--url`, the TUI does not fall back to config or environment creden
 No output after sending a message:
 
 - Run `/status` in the TUI to check the Gateway is connected and idle/busy.
-- Check the Gateway logs: `aurotrone logs --follow`.
-- Check the agent can run: `aurotrone status` and `aurotrone models status`.
+- Check the Gateway logs: `max logs --follow`.
+- Check the agent can run: `max status` and `max models status`.
 - If you expect messages in a chat channel, check the TUI was started with `--deliver`. Delivery cannot be turned on later without restarting.
 
 ## Connection troubleshooting
 
 - `disconnected`: check that the Gateway is running and your `--url/--token/--password` are correct.
-- No agents in picker: check `aurotrone agents list` and your routing config.
+- No agents in picker: check `max agents list` and your routing config.
 - Empty session picker: you might be in global scope or have no sessions yet.
 
 ## Related
 
 - [Control UI](/web/control-ui) — web-based control interface
-- [Config](/cli/config) — inspect, validate, and edit `aurotrone.json`
+- [Config](/cli/config) — inspect, validate, and edit `max.json`
 - [Doctor](/cli/doctor) — guided repair and migration checks
 - [CLI Reference](/cli) — full CLI command reference
-- [`aurotrone resume`](/cli/resume) — attach the TUI to a recent Gateway session
-- [`aurotrone tui`](/cli/tui) — command reference and flags for the terminal UI
+- [`max resume`](/cli/resume) — attach the TUI to a recent Gateway session
+- [`max tui`](/cli/tui) — command reference and flags for the terminal UI

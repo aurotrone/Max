@@ -1,5 +1,5 @@
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { isRetiredFetchInterceptionError } from "../cdp-fetch-interception.js";
 import { RelayFetch } from "./relay-fetch.js";
 import { RelayRuntime } from "./relay-runtime.js";
@@ -271,7 +271,7 @@ export class RelaySessionOwner {
     ) {
       return;
     }
-    const id = `aurotrone-child-${this.nextAlias++}`;
+    const id = `max-child-${this.nextAlias++}`;
     this.announce(
       parent.client,
       id,

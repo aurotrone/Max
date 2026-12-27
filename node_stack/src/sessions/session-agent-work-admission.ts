@@ -2,9 +2,9 @@ import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getAgentDeletionDatabaseCleanup } from "../state/agent-deletion-cleanup.js";
-import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
-import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
-import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
+import type { MaxAgentDatabaseOptions } from "../state/max-agent-db-contract.js";
+import { openAuroStateDatabaseCache } from "../state/max-state-db-cache.js";
+import { resolveDatabasePath } from "../state/max-state-db.paths.js";
 
 export type AgentWorkAdmissionTarget = {
   agentId: string;
@@ -27,7 +27,7 @@ export type SessionWorkAdmissionClosure = {
 export class AgentDeletionPendingError extends Error {}
 
 export const sessionWorkAdmissionClosures = resolveGlobalSingleton(
-  Symbol.for("aurotrone.sessionWorkAdmissionClosures"),
+  Symbol.for("max.sessionWorkAdmissionClosures"),
   () => new Set<SessionWorkAdmissionClosure>(),
 );
 
@@ -35,7 +35,7 @@ export function agentWorkAdmissionIdentity(
   target: AgentWorkAdmissionTarget,
 ): AgentWorkAdmissionIdentity {
   const pathname = resolveDatabasePath({ path: target.statePath, env: target.env });
-  const known = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(pathname);
+  const known = openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(pathname);
   return {
     agentId: normalizeAgentId(target.agentId),
     statePath:
@@ -112,7 +112,7 @@ export async function replayAgentDeletionTerminalWrites(
 }
 
 export function assertAgentSessionWriteAdmission(
-  options: AurotroneAgentDatabaseOptions,
+  options: MaxAgentDatabaseOptions,
   logicalAgentId = options.agentId,
 ): void {
   const cleanup = getAgentDeletionDatabaseCleanup(options);

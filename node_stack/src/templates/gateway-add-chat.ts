@@ -1,16 +1,16 @@
 import { rmdir } from "node:fs/promises";
 import { resolve } from "node:path";
-import { coerceErrorMessage } from "@aurotrone/normalization-core";
+import { coerceErrorMessage } from "@max/normalization-core";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { isToolAllowedByPolicyName } from "../agents/tool-policy-match.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { defaultRuntime } from "../runtime.js";
 import {
-  withAurotroneStateLeaseAsync,
-  type AurotroneStateAsyncLeaseContext,
-} from "../state/aurotrone-state-lease.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+  withMaxStateLeaseAsync,
+  type MaxStateAsyncLeaseContext,
+} from "../state/max-state-lease.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
 import { selectNextTemplateAgentId } from "./add-agent-id.js";
 import { isRetainedTemplateInitialization, readTemplateMainSession } from "./add-checkpoint.js";
 import {
@@ -44,7 +44,7 @@ const SETUP_TOOLS = ["read", "automations", "plugins", "message"];
 
 function allowSetupTools(
   tools: TemplateAgentConfig["tools"],
-  inheritedTools: AurotroneConfig["tools"],
+  inheritedTools: MaxConfig["tools"],
 ): TemplateAgentConfig["tools"] {
   const allow = tools?.allow;
   if (allow) {
@@ -64,7 +64,7 @@ function allowSetupTools(
   };
 }
 
-function withoutAgent(config: AurotroneConfig, agentId: string): AurotroneConfig {
+function withoutAgent(config: MaxConfig, agentId: string): MaxConfig {
   const entries = { ...config.agents?.entries };
   delete entries[agentId];
   return { ...config, agents: { ...config.agents, entries } };
@@ -115,7 +115,7 @@ export async function createTemplateAgentFromChat(
   input: ChatTemplateAddInput,
   admitted: AdmittedTemplateAgent | undefined,
   sessionKey: string | undefined,
-  stateContext: AurotroneStateWorkerContext,
+  stateContext: MaxStateWorkerContext,
   prefetched?: PrefetchedAuroHubSource,
 ): Promise<GatewayTemplateAddApplyResult> {
   if (!admitted || !sessionKey) {
@@ -202,7 +202,7 @@ export async function createTemplateAgentFromChat(
   };
   const configure = async (
     source: VerifiedTemplateSource,
-    lease: AurotroneStateAsyncLeaseContext,
+    lease: MaxStateAsyncLeaseContext,
   ): Promise<StatelessTemplateAddOptions> => {
     const assertCurrent = () => {
       input.assertCurrent();
@@ -262,7 +262,7 @@ export async function createTemplateAgentFromChat(
       ...(input.stateDir ? { stateDir: input.stateDir } : {}),
       ...(prefetched ? { prefetched } : {}),
       run: async (_extracted, _trust, persistSource) =>
-        await withAurotroneStateLeaseAsync(
+        await withMaxStateLeaseAsync(
           {
             ...agentLease,
             heartbeat: "worker",
@@ -316,7 +316,7 @@ export async function createTemplateAgentFromChat(
       });
     } else {
       try {
-        await withAurotroneStateLeaseAsync(
+        await withMaxStateLeaseAsync(
           {
             ...agentLease,
             heartbeat: "worker",

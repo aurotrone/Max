@@ -1,9 +1,9 @@
-import { toStringifiedError } from "@aurotrone/normalization-core/error-coercion";
+import { toStringifiedError } from "@max/normalization-core/error-coercion";
 import type { NativeErrorResponse } from "../../infra/native-error-response-schema.js";
 import { serializeNativeErrorResponse } from "../../infra/native-error-response.js";
 import { SqliteSchemaVersionError } from "../../infra/sqlite-user-version.js";
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../../state/max-state-db-contract.js";
 import type { NativeHookRelayBridgeRecord } from "./native-hook-relay-bridge-record.js";
 import {
   readNativeHookRelayClientRecord,
@@ -18,7 +18,7 @@ serveWorkerTasks<NativeHookRelayClientReadResult, NativeHookRelayClientRead>((in
   try {
     return {
       ok: true,
-      record: readNativeHookRelayClientRecord(input, AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),
+      record: readNativeHookRelayClientRecord(input, MAX_SQLITE_BUSY_TIMEOUT_MS),
     };
   } catch (value) {
     const error = toStringifiedError(value);

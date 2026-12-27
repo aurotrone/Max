@@ -1,8 +1,8 @@
 import type {
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 import {
   crabboxLegacyWarmImageCaptureSelector,
   LEGACY_WARM_LEASE_MAX_ENTRIES,
@@ -185,7 +185,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
                 : []),
               ...leases.map(
                 (lease) =>
-                  `- Legacy Crabbox lease ${lease.leaseId} requires provider cleanup acknowledgement: aurotrone crabbox warm-images --recover ${lease.selector} --acknowledge-provider-cleanup`,
+                  `- Legacy Crabbox lease ${lease.leaseId} requires provider cleanup acknowledgement: max crabbox warm-images --recover ${lease.selector} --acknowledge-provider-cleanup`,
               ),
             ],
           }
@@ -289,7 +289,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
         );
         for (const lease of leases) {
           warnings.push(
-            `Resolve lease ${lease.leaseId} through its original Gateway or provider, stop the original Gateway/capture processes, and confirm provider cleanup before running: aurotrone crabbox warm-images --recover ${lease.selector} --acknowledge-provider-cleanup. Then rerun aurotrone doctor --fix. The row was not changed.`,
+            `Resolve lease ${lease.leaseId} through its original Gateway or provider, stop the original Gateway/capture processes, and confirm provider cleanup before running: max crabbox warm-images --recover ${lease.selector} --acknowledge-provider-cleanup. Then rerun max doctor --fix. The row was not changed.`,
           );
         }
       }

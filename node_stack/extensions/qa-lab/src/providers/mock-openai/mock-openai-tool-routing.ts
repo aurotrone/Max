@@ -1,5 +1,5 @@
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
 import {
   type MockOpenAiCodeModeExecSurface,
   type FindMockToolPlan,
@@ -451,7 +451,7 @@ function readProgressCommandOutput(input: ResponsesInputItem[], command: string,
       /(?:^|\n\n)Approval required\. I sent approval DMs to the approvers for this account\.$/u.test(
         text,
       ) ||
-      /(?:^|\n\n)Exec approval is required, but no interactive approval client is currently available\.\n\nApprove it from the Web UI[^\n]* Print the Control UI URL with `aurotrone dashboard --no-open`, open it in a browser, then use the approval inbox\.[^\n]* Then retry the command\. You can usually leave execApprovals\.approvers unset when owner config already identifies the approvers\.$/u.test(
+      /(?:^|\n\n)Exec approval is required, but no interactive approval client is currently available\.\n\nApprove it from the Web UI[^\n]* Print the Control UI URL with `max dashboard --no-open`, open it in a browser, then use the approval inbox\.[^\n]* Then retry the command\. You can usually leave execApprovals\.approvers unset when owner config already identifies the approvers\.$/u.test(
         text,
       ) ||
       unknownNotice)

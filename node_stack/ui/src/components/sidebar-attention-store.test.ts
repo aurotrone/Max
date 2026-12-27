@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred as deferred } from "../../../test/helpers/promise.js";
 import { GatewayRequestError } from "../api/gateway-connect-errors.ts";
@@ -150,7 +150,7 @@ describe("sidebar attention source publication", () => {
       "models.authStatus": () => emptyAuth(),
     });
     const harness = gateway(request, true);
-    const connect = (scope = role, methods = ["system.info", "health", "aurotrone.chat"]) =>
+    const connect = (scope = role, methods = ["system.info", "health", "max.chat"]) =>
       harness.update({
         phase: "connected",
         hello: {

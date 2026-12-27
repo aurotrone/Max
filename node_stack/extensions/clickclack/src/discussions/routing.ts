@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { PluginRuntime } from "max/plugin-sdk/core";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import type { CoreConfig } from "../types.js";
 import { hasPendingDiscussionOpenForDestination } from "./binding-generation.js";
 import {
@@ -126,7 +126,7 @@ export async function resolveClickClackDiscussionRoute(params: {
         agentId: binding.agentId,
         sessionKey,
         systemPrompt: [
-          "You are the side agent for a ClickClack discussion attached to an Aurotrone session.",
+          "You are the side agent for a ClickClack discussion attached to an Max session.",
           `The main session key is ${matched.sessionKey}.`,
           "Observe it with sessions_history and session_status (using changesSince for incremental checks).",
           "Use sessions_send to relay or steer the main session only when the humans in this discussion ask you to.",

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 
 export function prepareUpdateCleanupTestState(homePath: string) {
@@ -10,20 +10,20 @@ export function prepareUpdateCleanupTestState(homePath: string) {
   fs.mkdirSync(stateDir);
   for (const [key, value] of Object.entries({
     HOME: home,
-    AUROTRONE_HOME: "",
-    AUROTRONE_PROFILE: "",
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+    MAX_HOME: "",
+    MAX_PROFILE: "",
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   })) {
     vi.stubEnv(key, value);
   }
-  fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH!, "{}\n");
+  fs.writeFileSync(process.env.MAX_CONFIG_PATH!, "{}\n");
   return { stateDir, env: { ...process.env } };
 }
 
 export async function cleanupUpdateCleanupTestState() {
   await cleanupSessionStateForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 }

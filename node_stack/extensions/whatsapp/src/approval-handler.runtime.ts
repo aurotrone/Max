@@ -1,16 +1,16 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
 import {
   buildChannelApprovalExpiredText,
   buildChannelApprovalResolvedText,
   createChannelApprovalNativeRuntimeAdapterAsync,
   resolvePreparedApprovalAccountId,
-} from "aurotrone/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
+} from "max/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "max/plugin-sdk/approval-native-runtime";
 import {
   buildApprovalReactionPendingContent,
   type ApprovalReactionPendingContent,
-} from "aurotrone/plugin-sdk/approval-reaction-runtime";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/approval-reaction-runtime";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
 import { resolveDefaultWhatsAppAccountId } from "./accounts.js";
 import {
   registerWhatsAppApprovalReactionTarget,

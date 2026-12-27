@@ -24,9 +24,9 @@ vi.mock("../../app/sw-refresh.runtime.ts", () => ({
 const createGhosttyTerminalMock: CreateGhosttyTerminalMock = vi.fn();
 const TERMINAL_PANEL_ELEMENT_NAME = defineTestTerminalPanelElement(createGhosttyTerminalMock);
 
-describe("AurotroneTerminalPanel reconnect", () => {
+describe("MaxTerminalPanel reconnect", () => {
   beforeAll(async () => {
-    await import("@aurotrone/libterminal/browser");
+    await import("@max/libterminal/browser");
   });
 
   beforeEach(async () => {
@@ -99,11 +99,11 @@ describe("AurotroneTerminalPanel reconnect", () => {
   it("finishes a catalog request persisted by v2026.9.4 exactly once", async () => {
     const catalog = { catalogId: "codex", hostId: "gateway:local", threadId: "pending-upgrade" };
     sessionStorage.setItem(
-      "aurotrone.terminal.actions.v1",
+      "max.terminal.actions.v1",
       JSON.stringify([{ kind: "catalog", agentId: "ops", catalog }]),
     );
     localStorage.setItem(
-      "aurotrone.terminal.panel.v1",
+      "max.terminal.panel.v1",
       JSON.stringify({ open: true, dock: "bottom", height: 320, width: 520 }),
     );
     createGhosttyTerminalMock.mockImplementation(async () => createTerminalController());
@@ -125,7 +125,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
         method: "terminal.open",
         params: { agentId: "ops", cols: 100, rows: 30, catalog },
       });
-      expect(sessionStorage.getItem("aurotrone.terminal.actions.v1")).toBeNull();
+      expect(sessionStorage.getItem("max.terminal.actions.v1")).toBeNull();
     });
 
     panel.remove();
@@ -185,7 +185,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { client, available: true }, false);
     panel.toggle();
     await waitForFast(() =>
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe('["retained"]'),
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe('["retained"]'),
     );
     const tabId = panel.hostedTabs[0]!.id;
     const activeId = panel.activeHostedTabId;
@@ -215,7 +215,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     panel.querySelector(".tabstrip-tab")!.dispatchEvent(new MouseEvent("auxclick", { button: 1 }));
     await panel.closeHostedTab(tabId);
     expect(panel.hostedTabs[0]?.id).toBe(tabId);
-    expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe('["retained"]');
+    expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe('["retained"]');
     expect(request.mock.calls.some(([method]) => method === "terminal.close")).toBe(false);
     createGhosttyTerminalMock.mock.calls[0]![0].onData?.(new TextEncoder().encode("do not replay"));
     read.resolve(new ArrayBuffer(1));
@@ -405,7 +405,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
       const panel = mount(TERMINAL_PANEL_ELEMENT_NAME, { client, available: true }, false);
       panel.toggle();
       await waitForFast(() =>
-        expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe('["interrupted"]'),
+        expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe('["interrupted"]'),
       );
       await panel.updateComplete;
       const tabId = panel.hostedTabs[0]!.id;
@@ -549,7 +549,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
       );
       expect(panel.querySelector(".tabstrip-tab__badge")?.textContent).toBe("agent");
       expect(panel.textContent).toContain("codex");
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBe(
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toBe(
         JSON.stringify(["current-1", "detached-1"]),
       );
     },
@@ -617,7 +617,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     panel.toggle();
 
     await waitForFast(() => {
-      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toContain(
+      expect(sessionStorage.getItem("max.terminal.sessions.v1")).toContain(
         "surviving-session",
       );
     });
@@ -716,12 +716,12 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await panel.updateComplete;
     await vi.waitFor(() => expect(refreshControlUiServiceWorker).toHaveBeenCalledOnce());
 
-    const requested = new CustomEvent("aurotrone:terminal-toggle", {
+    const requested = new CustomEvent("max:terminal-toggle", {
       detail: { open: true, terminalSessionId: "requested-terminal" },
     });
     panel.handleToggleRequest(requested);
     panel.handleToggleRequest(requested);
-    const another = new CustomEvent("aurotrone:terminal-toggle", {
+    const another = new CustomEvent("max:terminal-toggle", {
       detail: { open: true, terminalSessionId: "another-terminal" },
     });
     panel.handleToggleRequest(another);
@@ -739,7 +739,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await waitForFast(() => {
       expect(
         panel
-          .querySelector('aurotrone-panel-loading-skeleton[data-panel-skeleton="terminal"]')
+          .querySelector('max-panel-loading-skeleton[data-panel-skeleton="terminal"]')
           ?.getAttribute("aria-label"),
       ).toContain("Connecting to session");
     });
@@ -793,7 +793,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await panel.updateComplete;
     await vi.waitFor(() => expect(refreshControlUiServiceWorker).toHaveBeenCalledOnce());
     panel.handleToggleRequest(
-      new CustomEvent("aurotrone:terminal-toggle", {
+      new CustomEvent("max:terminal-toggle", {
         detail: { open: true, terminalSessionId: "cancelled-terminal" },
       }),
     );
@@ -805,7 +805,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
 
     expect(panel.terminalPanelOpen).toBe(false);
     expect(requests).toHaveLength(0);
-    expect(sessionStorage.getItem("aurotrone.terminal.actions.v1")).toBeNull();
+    expect(sessionStorage.getItem("max.terminal.actions.v1")).toBeNull();
   });
 
   it("retires an older refresh generation without losing its queued action", async () => {
@@ -842,7 +842,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await panel.updateComplete;
     await vi.waitFor(() => expect(releases).toHaveLength(1));
     panel.handleToggleRequest(
-      new CustomEvent("aurotrone:terminal-toggle", {
+      new CustomEvent("max:terminal-toggle", {
         detail: { open: true, terminalSessionId: "generation-terminal" },
       }),
     );
@@ -890,7 +890,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await vi.waitFor(() => expect(refreshControlUiServiceWorker).toHaveBeenCalledOnce());
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     panel.handleToggleRequest(
-      new CustomEvent("aurotrone:terminal-toggle", {
+      new CustomEvent("max:terminal-toggle", {
         detail: { open: true, terminalSessionId: "stalled-terminal" },
       }),
     );
@@ -901,7 +901,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
       "Reload this page to continue the terminal action",
     );
     expect(
-      panel.querySelector('aurotrone-panel-loading-skeleton[data-panel-skeleton="terminal"]'),
+      panel.querySelector('max-panel-loading-skeleton[data-panel-skeleton="terminal"]'),
     ).toBeNull();
 
     vi.useRealTimers();
@@ -942,7 +942,7 @@ describe("AurotroneTerminalPanel reconnect", () => {
     await stalePanel.updateComplete;
     await vi.waitFor(() => expect(refreshControlUiServiceWorker).toHaveBeenCalledOnce());
     stalePanel.handleToggleRequest(
-      new CustomEvent("aurotrone:terminal-toggle", {
+      new CustomEvent("max:terminal-toggle", {
         detail: { open: true, terminalSessionId: "requested-after-reload" },
       }),
     );

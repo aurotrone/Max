@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
@@ -242,7 +242,7 @@ export async function registerSkillsCli(program: Command, argv: readonly string[
     .option("--as <slug>", "Install a git/local skill under this slug")
     .addHelpText(
       "after",
-      "\nExamples:\n  aurotrone skills install @owner/weather\n  aurotrone skills install skills-sh:owner/repo/weather\n",
+      "\nExamples:\n  max skills install @owner/weather\n  max skills install skills-sh:owner/repo/weather\n",
     )
     .action(
       async (
@@ -454,7 +454,7 @@ export async function registerSkillsCli(program: Command, argv: readonly string[
       false,
     )
     .option("--agent <id>", "Target agent workspace (defaults to cwd-inferred, then default agent)")
-    .addHelpText("after", "\nExamples:\n  aurotrone skills verify @owner/weather\n")
+    .addHelpText("after", "\nExamples:\n  max skills verify @owner/weather\n")
     .action(
       async (
         slug: string,

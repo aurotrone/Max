@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readFileHandleBounded } from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
-import { root } from "@aurotrone/fs-safe/root";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { readFileHandleBounded } from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
+import { root } from "@max/fs-safe/root";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { sha256File } from "../../infra/directory-durability.js";
 import { getGlobalHookRunner } from "../../plugins/hook-runner-global.js";
@@ -15,7 +15,7 @@ import { parseSkillFrontmatter } from "../loading/frontmatter.js";
 import type { CommittedSkillChange } from "./workspace-types.js";
 
 const SKILL_FILE_CANDIDATES = ["SKILL.md", "skill.md", "skills.md", "SKILL.MD"] as const;
-const EXCLUDED_ROOT_DIRS = new Set([".aurohub", ".aurodhub", ".aurotrone"]);
+const EXCLUDED_ROOT_DIRS = new Set([".aurohub", ".aurodhub", ".max"]);
 
 type CommittedSkillChangeSource = PluginHookSkillChangedEvent["source"];
 

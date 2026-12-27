@@ -1,4 +1,4 @@
-import type { Context } from "aurotrone/plugin-sdk/llm";
+import type { Context } from "max/plugin-sdk/llm";
 import { afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { readNestedToolActivity } from "../../../sessions/nested-tool-activity.js";
 import { pluginToolWithExecute, resetCodeModeTestState } from "../../code-mode.test-support.js";
@@ -52,7 +52,7 @@ it("keeps the normal Code Mode surface through failure, inspection, and multiple
     appliedChanges.push((input as { value: string }).value);
     return jsonResult({ written: true });
   });
-  hoisted.createAurotroneCodingToolsMock.mockReturnValue([read, shell, applyPatch, write]);
+  hoisted.createMaxCodingToolsMock.mockReturnValue([read, shell, applyPatch, write]);
 
   const programs = [
     "return await apply_patch({});",

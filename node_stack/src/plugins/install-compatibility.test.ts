@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PLUGIN_INSTALL_ERROR_CODE } from "./install-types.js";
-import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
+import { validateMaxPackageInstallCompatibility } from "./package-compat.js";
 
 describe("plugin package install compatibility", () => {
   it("accepts independent package compatibility floors without requiring package-host equality", () => {
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: "2026.5.21",
       pluginId: "example-plugin",
       packageMetadata: {
@@ -17,7 +17,7 @@ describe("plugin package install compatibility", () => {
   });
 
   it("rejects a package whose minimum host floor exceeds the current host", () => {
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: "2026.5.21",
       pluginId: "example-plugin",
       packageMetadata: { install: { minHostVersion: ">=2026.5.22" } },
@@ -27,11 +27,11 @@ describe("plugin package install compatibility", () => {
       ok: false,
       code: PLUGIN_INSTALL_ERROR_CODE.INCOMPATIBLE_HOST_VERSION,
     });
-    expect(result?.error).toContain("requires Aurotrone >=2026.5.22");
+    expect(result?.error).toContain("requires Max >=2026.5.22");
   });
 
   it("rejects a package whose plugin API range excludes the current runtime", () => {
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: "2026.5.21",
       pluginId: "example-plugin",
       packageMetadata: { compat: { pluginApi: ">=2026.5.22" } },
@@ -45,7 +45,7 @@ describe("plugin package install compatibility", () => {
   });
 
   it("reports an unknown host before checking the plugin API", () => {
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: "unknown",
       pluginId: "example-plugin",
       packageMetadata: {
@@ -73,7 +73,7 @@ describe("plugin package install compatibility", () => {
       code: PLUGIN_INSTALL_ERROR_CODE.INVALID_PLUGIN_API,
     },
   ])("rejects malformed compatibility metadata with $code", ({ packageMetadata, code }) => {
-    const result = validateAurotronePackageInstallCompatibility({
+    const result = validateMaxPackageInstallCompatibility({
       currentHostVersion: "2026.5.21",
       pluginId: "example-plugin",
       packageMetadata,

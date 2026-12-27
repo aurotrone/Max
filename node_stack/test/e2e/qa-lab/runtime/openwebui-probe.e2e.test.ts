@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { createServer, type RequestListener, type Server as HttpServer } from "node:http";
 import path from "node:path";
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { expect, it } from "vitest";
 import { respondJson } from "../../../helpers/gateway-integration-fixtures.js";
 import { runNodeScript } from "../../../helpers/run-node-script.js";
@@ -162,10 +162,10 @@ it("does not sleep after the final model-list attempt", async () => {
     },
     1_000,
   );
-  expectFailure(result, "aurotrone model missing from Open WebUI model list");
+  expectFailure(result, "max model missing from Open WebUI model list");
 });
 
-it("passes in models mode when Open WebUI exposes the Aurotrone model", async () => {
+it("passes in models mode when Open WebUI exposes the Max model", async () => {
   const result = await probe(
     {
       "/api/v1/auths/signin": (request, response) => {
@@ -176,7 +176,7 @@ it("passes in models mode when Open WebUI exposes the Aurotrone model", async ()
       "/api/models": (request, response) => {
         expect(request.headers.authorization).toBe("Bearer test-token");
         expect(request.headers.cookie).toContain("openwebui-session=test");
-        respondJson(response, { data: [{ id: "aurotrone/default" }] });
+        respondJson(response, { data: [{ id: "max/default" }] });
       },
     },
     {
@@ -187,7 +187,7 @@ it("passes in models mode when Open WebUI exposes the Aurotrone model", async ()
   expect(result.status).toBe(0);
   expect(JSON.parse(result.stdout)).toMatchObject({
     mode: "models",
-    model: "aurotrone/default",
+    model: "max/default",
     ok: true,
   });
 });
@@ -196,7 +196,7 @@ it("fails chat mode when the Open WebUI reply omits the expected nonce", async (
   const result = await probe(
     {
       "/api/v1/auths/signin": signin(),
-      "/api/models": json({ data: [{ id: "aurotrone/default" }] }),
+      "/api/models": json({ data: [{ id: "max/default" }] }),
       "/api/chat/completions": (request, response) => {
         const authorization = request.headers.authorization ?? "";
         const cookie = request.headers.cookie ?? "";

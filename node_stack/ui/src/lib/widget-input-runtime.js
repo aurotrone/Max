@@ -155,7 +155,7 @@
       };
       host.postMessage(
         {
-          type: "aurotrone:widget-size",
+          type: "max:widget-size",
           height: hasContent() ? document.body.scrollHeight : 0,
         },
         "*",
@@ -168,13 +168,13 @@
       return;
     }
     const data = event.data;
-    if (data?.type === "aurotrone:widget-input") {
+    if (data?.type === "max:widget-input") {
       if (data.reset) {
         root.replaceChildren();
       }
       patch(root, data.nodes);
       reportSize();
-    } else if (data?.type === "aurotrone:widget-theme") {
+    } else if (data?.type === "max:widget-theme") {
       for (const key of themeTokens) {
         const value = data.tokens?.[key];
         if (typeof value === "string") {
@@ -184,5 +184,5 @@
       document.documentElement.style.colorScheme = data.mode === "light" ? "light" : "dark";
     }
   });
-  host.postMessage({ type: "aurotrone:widget-input-ready" }, "*");
+  host.postMessage({ type: "max:widget-input-ready" }, "*");
 })();

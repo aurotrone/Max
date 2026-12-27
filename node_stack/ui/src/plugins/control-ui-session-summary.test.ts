@@ -49,7 +49,7 @@ function setup(
     }
     return Promise.reject(new Error(`Unexpected method: ${method}`));
   });
-  const element = document.createElement("aurotrone-plugin-session-summary");
+  const element = document.createElement("max-plugin-session-summary");
   element.gateway = gateway;
   element.agentIdentity = identity ? createAgentIdentityCapability(gateway) : null;
   element.session = { sessionKey: "agent:main:one", agentId: "main" };
@@ -120,7 +120,7 @@ it("refreshes visible message avatars from identity and stops hydrating while hi
   ];
   const avatarLoaded = () =>
     vi.waitFor(() =>
-      expect(element.querySelector("aurotrone-agent-avatar img")?.getAttribute("src")).toBe(avatar),
+      expect(element.querySelector("max-agent-avatar img")?.getAttribute("src")).toBe(avatar),
     );
   await reply(0, "Agent response");
   await avatarLoaded();
@@ -141,7 +141,7 @@ it("refreshes visible message avatars from identity and stops hydrating while hi
   element.agentIdentity!.invalidate(["main"]);
   await Promise.resolve();
   await element.updateComplete;
-  expect(element.querySelector("aurotrone-agent-avatar")).toBeNull();
+  expect(element.querySelector("max-agent-avatar")).toBeNull();
   expect(identityRequests()).toHaveLength(beforeHiddenInvalidation);
 });
 
@@ -179,7 +179,7 @@ it.each(["session", "agent", "connection", "gateway"] as const)(
 
 it("normalizes visible message text without reviving assistant commentary or tool output", async () => {
   const { element, reply } = setup();
-  const context = 'Context: ⟦aurotrone:ctx⟧\n{"internal": "hidden-envelope"}';
+  const context = 'Context: ⟦max:ctx⟧\n{"internal": "hidden-envelope"}';
   await reply(0, "Visible answer", {
     messages: [
       { role: "user", content: `Visible request\n\n${context}` },
@@ -204,7 +204,7 @@ it("normalizes visible message text without reviving assistant commentary or too
   expect(element.textContent).toContain("Reviewer");
   expect(messages(element)).toHaveLength(2);
   expect(element.querySelector(".sidebar-markdown strong")?.textContent).toBe("answer");
-  expect(element.textContent).not.toMatch(/Hidden|hidden-envelope|aurotrone:ctx|MEDIA:|proof\.png/);
+  expect(element.textContent).not.toMatch(/Hidden|hidden-envelope|max:ctx|MEDIA:|proof\.png/);
 });
 
 it("retains its successful history and cursor when retrying a failed refresh", async () => {
@@ -291,7 +291,7 @@ it("catches up with cursors, retains a bounded tail, and replaces it after a res
   const message = (seq: number) => ({
     role: "assistant",
     content: [textBlock(`Reply ${seq}.`)],
-    __aurotrone: { id: `reply-${seq}`, seq },
+    __max: { id: `reply-${seq}`, seq },
   });
   const sessionInfo = { key: "agent:main:one", sessionId: "one", kind: "direct" as const };
   await reply(0, "Reply 20.", {

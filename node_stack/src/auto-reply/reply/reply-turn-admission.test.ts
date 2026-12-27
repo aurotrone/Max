@@ -147,7 +147,7 @@ it("admits only an authorized reset into a chat paused on provider review", asyn
         runId: "refused-run",
         provider: "openai",
         model: "gpt-test",
-        runtimeId: "aurotrone",
+        runtimeId: "max",
       },
       assertCurrent: () => {},
     },

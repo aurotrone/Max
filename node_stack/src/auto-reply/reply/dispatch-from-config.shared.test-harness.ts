@@ -3,7 +3,7 @@ import { afterAll, afterEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { withAcpSessionEntryRead } from "../../acp/runtime/session-meta-read.js";
 import type { readAcpSessionEntry } from "../../acp/runtime/session-meta.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { WorkerSessionPlacementRecord } from "../../gateway/worker-environments/placement-record.js";
 import type { SessionWorkerPlacementContext } from "../../gateway/worker-environments/session-placement-lifecycle.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
@@ -110,13 +110,13 @@ const acpMocks = vi.hoisted(() => ({
     (params: Parameters<typeof readAcpSessionEntry>[0]) => AcpSessionFixture | null
   >(() => null),
   readAcpSessionMeta: vi.fn<
-    (params: { sessionKey: string; agentId?: string; cfg?: AurotroneConfig }) => unknown
+    (params: { sessionKey: string; agentId?: string; cfg?: MaxConfig }) => unknown
   >(() => null),
   getAcpRuntimeBackend: vi.fn<() => unknown>(() => null),
   upsertAcpSessionMeta: vi.fn<
     (params: {
       sessionKey: string;
-      cfg?: AurotroneConfig;
+      cfg?: MaxConfig;
       mutate: (
         current: Record<string, unknown> | undefined,
         entry: { acp?: Record<string, unknown> } | undefined,
@@ -141,7 +141,7 @@ export function mockPluginBindingClaim(
   );
   if (options.pluginLoaded !== false) {
     hookMocks.registry.plugins = [
-      { id: options.pluginId ?? "aurotrone-codex-app-server", status: "loaded" },
+      { id: options.pluginId ?? "max-codex-app-server", status: "loaded" },
     ];
   }
   hookMocks.runner.runInboundClaimForPluginOutcome.mockResolvedValue(outcome);
@@ -155,7 +155,7 @@ const pluginConversationBindingMocks = vi.hoisted(() => ({
   shownFallbackNoticeBindingIds: new Set<string>(),
 }));
 export const mockSessionStorePath = path.join(
-  useAutoCleanupTempDirTracker(afterAll).make("aurotrone-dispatch-sessions-"),
+  useAutoCleanupTempDirTracker(afterAll).make("max-dispatch-sessions-"),
   "mock-sessions.json",
 );
 const sessionStoreMocks = vi.hoisted(() => ({
@@ -504,12 +504,12 @@ vi.mock("../../acp/runtime/session-meta.js", () => ({
   readAcpSessionEntryAsync: async (params: {
     sessionKey: string;
     agentId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
   }) => acpMocks.readAcpSessionEntry(params),
   readAcpSessionMetaAsync: async (params: {
     sessionKey: string;
     agentId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
   }) => acpMocks.readAcpSessionMeta(params),
   prepareAcpSessionControlRead:
     vi.fn<typeof import("../../acp/runtime/session-meta.js").prepareAcpSessionControlRead>(),
@@ -582,13 +582,13 @@ vi.mock("./dispatch-acp-manager.runtime.js", async (importOriginal) => ({
   readAcpSessionEntryAsync: async (params: {
     sessionKey: string;
     agentId?: string;
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
   }) => acpMocks.readAcpSessionEntry(params),
 }));
 vi.mock("../../tts/tts.js", () => ({
   maybeApplyTtsToPayload: (params: unknown) => ttsMocks.maybeApplyTtsToPayload(params),
   normalizeTtsAutoMode: (value: unknown) => ttsMocks.normalizeTtsAutoMode(value),
-  resolveTtsConfig: (cfg: AurotroneConfig) => ttsMocks.resolveTtsConfig(cfg),
+  resolveTtsConfig: (cfg: MaxConfig) => ttsMocks.resolveTtsConfig(cfg),
 }));
 vi.mock("../../tts/tts.runtime.js", () => ({
   maybeApplyTtsToPayload: (params: unknown) => ttsMocks.maybeApplyTtsToPayload(params),
@@ -630,8 +630,8 @@ vi.mock("../../config/sessions/transcript.js", () => ({
 vi.mock("../../tts/tts-config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../tts/tts-config.js")>()),
   normalizeTtsAutoMode: (value: unknown) => ttsMocks.normalizeTtsAutoMode(value),
-  resolveConfiguredTtsMode: (cfg: AurotroneConfig) => ttsMocks.resolveTtsConfig(cfg).mode,
-  resolveEffectiveTtsConfig: (cfg: AurotroneConfig) => cfg.tts ?? {},
+  resolveConfiguredTtsMode: (cfg: MaxConfig) => ttsMocks.resolveTtsConfig(cfg).mode,
+  resolveEffectiveTtsConfig: (cfg: MaxConfig) => cfg.tts ?? {},
   shouldCleanTtsDirectiveText: () => true,
   shouldAttemptTtsPayload: () => true,
 }));
@@ -641,7 +641,7 @@ vi.mock("../../tts/tts-preferences.js", () => ({
 }));
 
 export const noAbortResult = { handled: false, aborted: false } as const;
-export const emptyConfig = {} as AurotroneConfig;
+export const emptyConfig = {} as MaxConfig;
 
 const fixtureDispatchers = new Set<ReplyDispatcher>();
 afterEach(() => {

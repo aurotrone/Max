@@ -9,8 +9,8 @@ import {
   type QuestionRecord,
   type QuestionResolveParams,
   type QuestionStatus,
-} from "@aurotrone/gateway-protocol";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+} from "@max/gateway-protocol";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { createTuiRefreshCoalescer } from "./coalesced-refresh.js";
 import { QuestionPrompt } from "./components/question-prompt.js";
@@ -265,7 +265,7 @@ export function createTuiQuestionController(deps: TuiQuestionControllerDeps) {
         finish(record.id, "answered");
         if (matchesSession(record)) {
           deps.chatLog.addSystem(
-            "Secret stored, but runtime refresh failed. Run aurotrone secrets reload; do not resubmit this answer.",
+            "Secret stored, but runtime refresh failed. Run max secrets reload; do not resubmit this answer.",
           );
         }
         return;

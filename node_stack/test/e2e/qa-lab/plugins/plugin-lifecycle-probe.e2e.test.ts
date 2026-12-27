@@ -26,7 +26,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.useRealTimers());
 
 function inspectFile(plugin?: { enabled: boolean; status: string }) {
-  const file = path.join(tempDirs.make("aurotrone-plugin-lifecycle-probe-"), "inspect.json");
+  const file = path.join(tempDirs.make("max-plugin-lifecycle-probe-"), "inspect.json");
   if (plugin) {
     writeFileSync(
       file,
@@ -58,7 +58,7 @@ class FakeCommandChild extends EventEmitter {
 }
 
 it("serves fixture packages after the registry reports its listening port", async ({ signal }) => {
-  const { dir, packages } = fixtureTarball("aurotrone-plugin-registry-ready-");
+  const { dir, packages } = fixtureTarball("max-plugin-registry-ready-");
   const registry = await probeTesting.startNpmFixtureRegistry(dir, packages, process.env, signal);
   try {
     const response = await fetch(`${registry.env.NPM_CONFIG_REGISTRY}/registry-probe`, {
@@ -75,7 +75,7 @@ it("serves fixture packages after the registry reports its listening port", asyn
 });
 
 it("joins registry cleanup when its startup is cancelled", async () => {
-  const { dir, packages } = fixtureTarball("aurotrone-plugin-registry-cancel-");
+  const { dir, packages } = fixtureTarball("max-plugin-registry-cancel-");
   const cancellation = new AbortController();
   cancellation.abort(new Error("registry startup cancelled"));
   await expect(
@@ -105,15 +105,15 @@ it.each([
 });
 
 it("rejects unreadable config during uninstall proof", async () => {
-  const dir = tempDirs.make("aurotrone-plugin-lifecycle-probe-");
-  const configFile = path.join(dir, ".aurotrone", "aurotrone.json");
+  const dir = tempDirs.make("max-plugin-lifecycle-probe-");
+  const configFile = path.join(dir, ".max", "max.json");
   mkdirSync(path.dirname(configFile), { recursive: true });
   writeFileSync(configFile, "{ malformed\n", "utf8");
 
   expect(() =>
     assertUninstalled("lifecycle-auro", {
       HOME: dir,
-      AUROTRONE_CONFIG_PATH: configFile,
+      MAX_CONFIG_PATH: configFile,
     }),
   ).toThrow(`failed to read JSON from ${configFile}`);
 });
@@ -187,7 +187,7 @@ it("keeps fallback SIGKILL armed for ignored-stdio descendants", async ({
 
   const receipts = await openFixtureReceiptChannel();
   onTestFinished(() => receipts.close());
-  const dir = tempDirs.make("aurotrone-plugin-lifecycle-probe-");
+  const dir = tempDirs.make("max-plugin-lifecycle-probe-");
   const descendantPidPath = path.join(dir, "descendant.pid");
   let descendantPid: number | undefined;
   let parent: ChildProcess | undefined;
@@ -207,7 +207,7 @@ it("keeps fallback SIGKILL armed for ignored-stdio descendants", async ({
       "child.unref();",
       "child.once('message', () => {",
       "  child.disconnect();",
-      "  writeFileSync(process.env.AUROTRONE_TEST_DESCENDANT_PID, String(child.pid));",
+      "  writeFileSync(process.env.MAX_TEST_DESCENDANT_PID, String(child.pid));",
       `  sendReceipt(${JSON.stringify(descendantPidPath)}, "ready");`,
       "});",
       "process.on('SIGTERM', () => process.exit(0));",
@@ -218,7 +218,7 @@ it("keeps fallback SIGKILL armed for ignored-stdio descendants", async ({
       process.execPath,
       ["--input-type=module", "-e", parentScript],
       {
-        env: { ...process.env, AUROTRONE_TEST_DESCENDANT_PID: descendantPidPath },
+        env: { ...process.env, MAX_TEST_DESCENDANT_PID: descendantPidPath },
         spawnImpl: childSpawner.spawn,
         timeoutKillGraceMs: 100,
         timeoutMs: 500,

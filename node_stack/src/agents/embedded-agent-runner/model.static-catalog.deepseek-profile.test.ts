@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { hasProfileDefaultOrigin } from "../../plugins/provider-manifest-defaults.js";
@@ -29,10 +29,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 beforeEach(() => {
   clearPluginMetadataLifecycleCaches();
-  const root = tempDirs.make("aurotrone-deepseek-profile-");
+  const root = tempDirs.make("max-deepseek-profile-");
   const pluginRoot = path.join(root, "bundled", "deepseek");
   fs.mkdirSync(pluginRoot, { recursive: true });
-  for (const file of ["aurotrone.plugin.json", "package.json"]) {
+  for (const file of ["max.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(repoRoot, "extensions/deepseek", file), path.join(pluginRoot, file));
   }
   for (const file of ["index.ts", "provider-discovery.ts"]) {
@@ -43,12 +43,12 @@ beforeEach(() => {
   }
   const env = {
     HOME: path.join(root, "home"),
-    AUROTRONE_HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
-    AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-    AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+    MAX_HOME: path.join(root, "home"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+    MAX_DISABLE_BUNDLED_PLUGINS: "0",
+    MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
     VITEST: "true",
   };
   for (const [key, value] of Object.entries(env)) {
@@ -64,15 +64,15 @@ it("selects the authored DeepSeek profile through real cold bundled admission", 
   const preparedModelProfile = prepareCandidateModelProfile({
     ...lookup,
     wireModelId: lookup.modelId,
-    runtime: "aurotrone",
+    runtime: "max",
   });
-  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/deepseek-v4-flash");
+  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("max/deepseek-v4-flash");
   expect(
     resolveThinkingSelectionCore({
       cfg: {},
       provider: lookup.provider,
       model: lookup.modelId,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       preparedModelProfile,
     }),
   ).toMatchObject({ requestedLevel: "high", level: "high", requestedProfileDefault: true });
@@ -89,7 +89,7 @@ it("selects the authored DeepSeek profile through real cold bundled admission", 
       cfg: {},
       provider: lookup.provider,
       model: lookup.modelId,
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       preparedModelProfile: alternate,
     }),
   ).toMatchObject({ requestedLevel: "low", level: "low", requestedProfileDefault: true });
@@ -99,7 +99,7 @@ it("selects the authored DeepSeek profile through real cold bundled admission", 
 });
 
 it.each(["low", "high"] as const)("lets explicit %s own the cold catalog default", (level) => {
-  const cfg: AurotroneConfig = providerConfig("deepseek", {
+  const cfg: MaxConfig = providerConfig("deepseek", {
     api: "openai-completions",
     baseUrl: "https://api.deepseek.com",
     models: [
@@ -122,11 +122,11 @@ it.each(["low", "high"] as const)("lets explicit %s own the cold catalog default
     cfg,
     provider: lookup.provider,
     model: lookup.modelId,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     preparedModelProfile: prepareCandidateModelProfile({
       ...lookup,
       wireModelId: lookup.modelId,
-      runtime: "aurotrone",
+      runtime: "max",
     }),
   });
   expect(selected).toMatchObject({ requestedLevel: level, level });

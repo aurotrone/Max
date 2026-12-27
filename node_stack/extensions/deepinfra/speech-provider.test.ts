@@ -9,17 +9,17 @@ const http = vi.hoisted(() => ({
   assertOkOrThrowHttpError: vi.fn(async () => {}),
   postJsonRequest: vi.fn(),
   resolveProviderHttpRequestConfig:
-    vi.fn<typeof import("aurotrone/plugin-sdk/provider-http").resolveProviderHttpRequestConfig>(),
+    vi.fn<typeof import("max/plugin-sdk/provider-http").resolveProviderHttpRequestConfig>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>();
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/provider-http")>();
   http.resolveProviderHttpRequestConfig.mockImplementation(actual.resolveProviderHttpRequestConfig);
   return { ...actual, ...http };
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/provider-http");
+  vi.doUnmock("max/plugin-sdk/provider-http");
   vi.resetModules();
 });
 

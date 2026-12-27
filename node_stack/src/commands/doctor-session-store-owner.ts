@@ -1,12 +1,12 @@
-import { isValidAgentId, normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isValidAgentId, normalizeAgentId } from "@max/normalization-core/agent-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import JSON5 from "json5";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { CONFIG_BACKUP_COUNT } from "../config/backup-rotation.js";
 import { getRecord } from "../config/legacy.shared.js";
 import { isSameAuthoredSessionStoreConfig } from "../config/sessions/session-store-config.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 import { sanitizeDoctorNote } from "./doctor/emit-notes.js";
 import {
@@ -17,13 +17,13 @@ import {
 const OWNER_KEY = "agents.defaults.sessionStore.agentId";
 
 type SessionStoreOwnerRecovery = {
-  config: AurotroneConfig;
+  config: MaxConfig;
   changes: string[];
   warnings: string[];
 };
 
 export async function prepareSessionStoreOwnerRecovery(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   snapshot: Pick<ConfigFileSnapshot, "path" | "parsed" | "valid">;
   prompter?: Pick<DoctorPrompter, "confirmRuntimeRepair">;
 }): Promise<SessionStoreOwnerRecovery> {
@@ -83,7 +83,7 @@ export async function prepareSessionStoreOwnerRecovery(params: {
       );
       break;
     }
-    const restoreCommand = formatCliCommand(`aurotrone config set ${OWNER_KEY} ${owner.trim()}`);
+    const restoreCommand = formatCliCommand(`max config set ${OWNER_KEY} ${owner.trim()}`);
     const accepted = await params.prompter?.confirmRuntimeRepair({
       message: sanitizeDoctorNote(
         `Restore ${OWNER_KEY}=${JSON.stringify(owner)} from ${backupPath}? Its removal may have been intentional.`,

@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
@@ -32,7 +32,7 @@ it.each(["docker", "podman"] as const)(
   "does not await plugin runtime discovery for built-in %s setup",
   async (backend) => {
     const root = roots.make("sandbox-builtin-discovery-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
       using _ = custody.acquireOwner(root);
       registry.readRegisteredSandboxRuntimeIds.mockImplementation(async () => {
         throw new Error("Built-in setup must not wait for plugin runtime discovery");
@@ -62,7 +62,7 @@ it.each(["docker", "podman"] as const)(
 
 it("uses worker-observed custody without lock polling and refuses a successor owner", async () => {
   const root = roots.make("sandbox-owner-assertion-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     const owner = custody.acquireOwner(root);
     let assertCurrent: (() => void) | undefined;
     const restore = registerSandboxBackend("owner-assertion", async (params) => {
@@ -92,14 +92,14 @@ it("uses worker-observed custody without lock polling and refuses a successor ow
         expect(stat.mock.calls.filter(([pathname]) => pathname === owner.path)).toHaveLength(0);
         expect(
           realpath.mock.calls.filter(
-            ([pathname]) => pathname === path.join(root, "state", "aurotrone.sqlite"),
+            ([pathname]) => pathname === path.join(root, "state", "max.sqlite"),
           ),
         ).toHaveLength(1);
       } finally {
         stat.mockRestore();
         realpath.mockRestore();
       }
-      const captured = captureGatewayStateOwner(path.join(root, "state", "aurotrone.sqlite"))!;
+      const captured = captureGatewayStateOwner(path.join(root, "state", "max.sqlite"))!;
       fs.unlinkSync(owner.path);
       await expect(captured.prepareAccess()).rejects.toThrow();
       expect(assertCurrent).toThrow();
@@ -117,7 +117,7 @@ it("uses worker-observed custody without lock polling and refuses a successor ow
 
 it("rejects released hosted custody before ordinary sandbox backend provisioning", async () => {
   const root = roots.make("sandbox-owner-lifetime-");
-  await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: root }, async () => {
     const owner = custody.acquireOwner(root);
     const entered = createTestCheckpoint();
     const resume = createDeferred();
@@ -135,7 +135,7 @@ it("rejects released hosted custody before ordinary sandbox backend provisioning
       runShellCommand: vi.fn(),
     }));
     const restore = registerSandboxBackend("owner-lifetime", backend);
-    const config: AurotroneConfig = custody.createConfig(
+    const config: MaxConfig = custody.createConfig(
       { backend: "owner-lifetime" },
       { agents: { defaults: { skipBootstrap: true } } },
     );

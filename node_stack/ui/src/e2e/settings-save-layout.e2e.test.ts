@@ -114,7 +114,7 @@ suite.define(() => {
             animations: "disabled",
             elements: [importLink, card],
           });
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await writeFile(
               path.join(suite.artifactDir, short ? "short.png" : "phone.png"),
               frame.png,

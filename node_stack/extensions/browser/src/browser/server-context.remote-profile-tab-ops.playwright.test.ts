@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import type { PwAiModule } from "./pw-ai-module.js";
 import {
@@ -403,7 +403,7 @@ function mockExtensionPage(targetIds = ["TARGET-41"]): void {
 }
 
 function createExtensionProfile() {
-  const state = deps.makeState("aurotrone");
+  const state = deps.makeState("max");
   state.resolved.defaultProfile = "chrome";
   state.resolved.profiles.chrome = {
     cdpUrl: "http://127.0.0.1:18799",

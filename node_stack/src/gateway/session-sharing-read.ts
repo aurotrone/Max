@@ -1,4 +1,4 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { ErrorCodes, errorShape } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionMemberPermissionLevel } from "../../packages/gateway-protocol/src/schema/sessions-sharing.js";
 import { assertAdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
@@ -8,10 +8,10 @@ import { getRuntimeConfigSnapshotMetadata } from "../config/runtime-snapshot.js"
 import type { SessionEntry } from "../config/sessions.js";
 import { resolveSqliteSessionKey } from "../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import { withSessionSourceValidation } from "../config/sessions/session-source-authority.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { operatorScopeSatisfied } from "../shared/operator-scope-compat.js";
-import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { MaxStateDatabaseOptions } from "../state/max-state-db.js";
 import {
   prepareUserProfileRoleAuthority,
   prepareUserProfileSelectionAuthority,
@@ -19,7 +19,7 @@ import {
 import type { UserProfileIdentity } from "../state/user-profiles.types.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { readGatewayAccessRevision } from "./gateway-access-revision.js";
-import { aurotroneIdSubjectRolePolicy } from "./aurotrone-id/tunnel-principal.js";
+import { maxIdSubjectRolePolicy } from "./max-id/tunnel-principal.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
   isOperatorRoleEnforcedFor,
@@ -58,8 +58,8 @@ import type { GatewaySessionStoreSelection } from "./session-utils-store-retaine
 import { authorizeSessionWorkspaceRead } from "./session-workspace-read-policy.js";
 
 export function canReceiveSessionEvent(params: {
-  cfg: AurotroneConfig;
-  policyConfig?: AurotroneConfig;
+  cfg: MaxConfig;
+  policyConfig?: MaxConfig;
   client: GatewayClient;
   sessionKeys: readonly string[];
   agentId?: string;
@@ -280,7 +280,7 @@ export function createSessionSharingConsumption(params: {
       : current.memberAccess?.[id];
   return Object.assign(current, {
     policy: (
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       members?: readonly string[],
       access?: PreparedSessionSharingTargetFacts["memberAccess"],
     ) => {
@@ -337,7 +337,7 @@ export function createSessionSharingConsumption(params: {
 export async function prepareSessionSharingProfiles(
   client: GatewayClient | null,
   mode: "selection" | "custody" = "selection",
-  options: AurotroneStateDatabaseOptions = {},
+  options: MaxStateDatabaseOptions = {},
 ): Promise<PreparedSessionSharingProfiles> {
   const actor = resolveGatewayOperatorRoleActor(client);
   const actorKind = actor?.kind;
@@ -422,7 +422,7 @@ async function withCurrentSessionSharingProfiles<T>(
   read: (profiles: PreparedSessionSharingProfiles, beginConsume: () => void) => Promise<T>,
 ): Promise<T> {
   let consumed = false;
-  let readSource: () => AurotroneStateDatabaseOptions = () => ({});
+  let readSource: () => MaxStateDatabaseOptions = () => ({});
   for (let attempt = 0; ; attempt += 1) {
     const source = readSource();
     try {
@@ -495,7 +495,7 @@ const projectedSharingKeys = new WeakMap<object, ProjectedSharingSnapshot>();
 const emptyProfileAliases: ReadonlySet<string> = new Set();
 
 export function prepareProjectedSessionSharing(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   client: GatewayClient | null;
   isMember: (target: SessionSharingTarget, identityId: string) => boolean;
   memberAccess?: (
@@ -517,15 +517,15 @@ export function prepareProjectedSessionSharing(params: {
     roleProfile:
       actor?.kind === "operator" && retained?.aliases.has(actor.profileId) ? retained : undefined,
   };
-  const principal = client?.internal?.aurotroneIdPrincipal;
+  const principal = client?.internal?.maxIdPrincipal;
   const subject = operatorRoleSubject(roleProfile);
-  const rolesEnforced = isOperatorRoleEnforcedFor(cfg, subject) || subject.aurotroneIdMember;
+  const rolesEnforced = isOperatorRoleEnforcedFor(cfg, subject) || subject.maxIdMember;
   const policy =
     actor?.kind === "system"
       ? client?.internal?.scheduledRequesterCeiling?.role
       : actor?.kind === "operator" && client?.internal?.operatorRunAuthority
         ? resolveOperatorRolePolicy(client, cfg)
-        : aurotroneIdSubjectRolePolicy(principal, () => {
+        : maxIdSubjectRolePolicy(principal, () => {
             const retainedSnapshot = params.owner
               ? projectedSharingKeys.get(params.owner)
               : undefined;

@@ -11,7 +11,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { requireDirectorySync, syncDirectory } from "./directory-durability.js";
 import { resolveExecutablePath } from "./executable-path.js";
 import { retainMutationAuthority } from "./mutation-authority.js";
-import { compareAurotroneReleaseVersions } from "./npm-registry-spec.js";
+import { compareMaxReleaseVersions } from "./npm-registry-spec.js";
 import { readPackageVersion } from "./package-json.js";
 import { resolvePackageReleaseSlotForRootSync } from "./package-release-slot-path.js";
 import {
@@ -73,7 +73,7 @@ function readPackageActivationContinuation(installKey: string, dryRun?: boolean)
   const released = readReleasedPackageActivationReceipt(installKey);
   if (released) {
     throw new Error(
-      `Package publication recovery is pending. Run aurotrone update repair. With the recorded external runtime, run ${released.recoveryCommand}, then use that original helper to repair or retire; keep other package managers stopped.`,
+      `Package publication recovery is pending. Run max update repair. With the recorded external runtime, run ${released.recoveryCommand}, then use that original helper to repair or retire; keep other package managers stopped.`,
     );
   }
   assertPackageActivationLayout(anchor);
@@ -123,11 +123,11 @@ function readPackageActivationContinuation(installKey: string, dryRun?: boolean)
     throw explainLostPublicationLease(error);
   }
   if (record.phase === "superseded") {
-    throw new Error("Package recovery settlement is incomplete; run aurotrone update repair.");
+    throw new Error("Package recovery settlement is incomplete; run max update repair.");
   }
   if (record.phase !== "publication-complete") {
     throw new Error(
-      `Package publication is incomplete; its original continuation cannot run. Run aurotrone update repair. With the recorded external runtime, run ${recoveryCommand(record)} status, then repair or retire; keep other package managers stopped.`,
+      `Package publication is incomplete; its original continuation cannot run. Run max update repair. With the recorded external runtime, run ${recoveryCommand(record)} status, then repair or retire; keep other package managers stopped.`,
     );
   }
   return record;
@@ -151,7 +151,7 @@ export function assertNoPendingPackageActivation(
     return;
   }
   throw new Error(
-    `Package publication recovery is pending. Run aurotrone update repair. With the recorded external runtime, run ${recoveryCommand(record)} status, then repair or retire; keep other package managers stopped.`,
+    `Package publication recovery is pending. Run max update repair. With the recorded external runtime, run ${recoveryCommand(record)} status, then repair or retire; keep other package managers stopped.`,
   );
 }
 
@@ -324,7 +324,7 @@ export async function settlePendingPackageActivation(
   }
   if (initial.phase === "rollback-in-progress" && !replacedInstallation) {
     throw new Error(
-      "Package restoration is unfinished; run aurotrone update repair to finish recovery.",
+      "Package restoration is unfinished; run max update repair to finish recovery.",
     );
   }
   const priorSettlement =
@@ -504,7 +504,7 @@ export async function settlePendingPackageActivation(
         }
         if (replacedInstallation && !journal.isInstallationReplaced(initial)) {
           throw new Error(
-            "Recorded package publication is still installed; run aurotrone update repair.",
+            "Recorded package publication is still installed; run max update repair.",
           );
         }
       };
@@ -572,7 +572,7 @@ export async function settlePendingPackageActivation(
         const version = await readPackageVersion(installKey);
         if (
           !version ||
-          (compareAurotroneReleaseVersions(version, initial.descriptor.candidate.version) ?? -1) <= 0
+          (compareMaxReleaseVersions(version, initial.descriptor.candidate.version) ?? -1) <= 0
         ) {
           throw new Error("Remounted recovery requires a verified newer manual installation.");
         }

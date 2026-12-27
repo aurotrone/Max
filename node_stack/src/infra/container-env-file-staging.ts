@@ -7,7 +7,7 @@ import type {
 } from "./container-env-file.resource.js";
 import { getNodeTrustedWritableAncestors } from "./node-filesystem-policy.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
-import { DEFAULT_POSIX_TMP_ROOT } from "./tmp-aurotrone-dir.js";
+import { DEFAULT_POSIX_TMP_ROOT } from "./tmp-max-dir.js";
 import { decodeNativeWorkerFailure } from "./worker-native-error.js";
 import { captureRetainedNativeWorkerSource } from "./worker-native-lifecycle.js";
 import { nativePortIsOpen } from "./worker-native-port.js";
@@ -44,7 +44,7 @@ export async function stageContainerEnvFile(content: string) {
     {
       content,
       stateDir: resolveStateDir(),
-      preferredDir: process.env.AUROTRONE_INTERNAL_WORKER_TMPDIR ?? DEFAULT_POSIX_TMP_ROOT,
+      preferredDir: process.env.MAX_INTERNAL_WORKER_TMPDIR ?? DEFAULT_POSIX_TMP_ROOT,
       tmpDir: os.tmpdir(),
       trustedWritableAncestors: getNodeTrustedWritableAncestors(),
     } satisfies ContainerEnvFileInput,

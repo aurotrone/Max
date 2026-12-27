@@ -1,15 +1,15 @@
 import { getGatewayRestartDrainSignal } from "../../../process/gateway-work-admission.js";
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import {
-  registerAurotroneStateDatabaseAsyncResource,
-  registerAurotroneStateDatabaseLifecycleListener,
-} from "../../../state/aurotrone-state-db-cache.js";
-import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
+  registerMaxStateDatabaseAsyncResource,
+  registerMaxStateDatabaseLifecycleListener,
+} from "../../../state/max-state-db-cache.js";
+import type { MaxStateWorkerContext } from "../../../state/max-state-worker-context.types.js";
 import { subscribeSubagentRunChanges } from "./subagent-registry-publication.js";
 
 export async function waitForQueuedSubagentClaim(params: {
   assertCurrent: () => void;
-  admission: AurotroneStateWorkerContext["admission"];
+  admission: MaxStateWorkerContext["admission"];
   pending: () => boolean;
 }): Promise<void> {
   const stops: Array<() => void> = [];
@@ -42,7 +42,7 @@ export async function waitForQueuedSubagentClaim(params: {
         }
       };
       stops.push(
-        registerAurotroneStateDatabaseAsyncResource({
+        registerMaxStateDatabaseAsyncResource({
           admission: params.admission,
           close: async () => {
             if (!settled) {
@@ -53,7 +53,7 @@ export async function waitForQueuedSubagentClaim(params: {
         }),
       );
       stops.push(subscribeSubagentRunChanges("persistence", check));
-      stops.push(registerAurotroneStateDatabaseLifecycleListener(check));
+      stops.push(registerMaxStateDatabaseLifecycleListener(check));
       for (const signal of signals) {
         signal.addEventListener("abort", check, { once: true });
         stops.push(() => signal.removeEventListener("abort", check));

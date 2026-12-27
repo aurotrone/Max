@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/runtime-config-snapshot";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { codexAppServerStartOptionsKey as startKey } from "./config-runtime.js";
 import {
@@ -16,7 +16,7 @@ import {
   resolveCodexSupervisionAppServerRuntimeOptions,
   resolveCodexComputerUseConfig as computerUse,
   resolveCodexModelBackedReviewerPolicyContext as reviewerContext,
-  resolveAurotroneExecPolicyForCodexAppServer,
+  resolveMaxExecPolicyForCodexAppServer,
   resolveCodexPluginsPolicy,
   shouldAutoApproveCodexAppServerApprovals as autoApproves,
 } from "./config.js";
@@ -50,7 +50,7 @@ it.each([
   {
     appServer: { approvalPolicy: "untrusted" },
     message:
-      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "aurotrone doctor --fix" to migrate it to "on-request".',
+      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "max doctor --fix" to migrate it to "on-request".',
   },
   {
     appServer: { nativeHookRelay: { url: "http://example.test", credentialDirectory: "/private" } },
@@ -60,7 +60,7 @@ it.each([
   {
     appServer: { networkProxy: { enabled: true, profileName: "" } },
     message:
-      'Invalid plugins.entries.codex.config.appServer.networkProxy.profileName; fix this field before starting Codex with network restrictions. Run "aurotrone doctor --fix" for supported repairs.',
+      'Invalid plugins.entries.codex.config.appServer.networkProxy.profileName; fix this field before starting Codex with network restrictions. Run "max doctor --fix" for supported repairs.',
   },
 ])("revalidates republished invalid config: $message", ({ appServer, message }) => {
   const pluginConfig: Record<string, unknown> = { appServer: { requestTimeoutMs: 1234 } };
@@ -108,25 +108,25 @@ const plugin = (appServer: unknown): RuntimeParams => ({ pluginConfig: { appServ
 const yolo = { mode: "yolo", ...fullAccessPolicy };
 const ws = (url = localUrl) => ({ transport: "websocket", url });
 const envPolicy = (sandbox: string) => ({
-  AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY: "never",
-  AUROTRONE_CODEX_APP_SERVER_SANDBOX: sandbox,
+  MAX_CODEX_APP_SERVER_APPROVAL_POLICY: "never",
+  MAX_CODEX_APP_SERVER_SANDBOX: sandbox,
 });
 const managed = (approvalPolicies: string[], options: RuntimeParams = {}): RuntimeParams => ({
   ...options,
   requirementsToml: `allowed_approval_policies = ${JSON.stringify(approvalPolicies)}`,
 });
 const inlineCommand =
-  "node C:\\Users\\me\\.aurotrone\\npm\\node_modules\\@openai\\codex\\bin\\codex.js";
+  "node C:\\Users\\me\\.max\\npm\\node_modules\\@openai\\codex\\bin\\codex.js";
 
 function resolveAppServer(appServer: unknown, options: Omit<RuntimeParams, "pluginConfig"> = {}) {
   return resolveRuntimeForTest({ ...options, pluginConfig: { appServer } });
 }
 
 function resolveExecPolicy(
-  exec: NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>,
-  options: Omit<Parameters<typeof resolveAurotroneExecPolicyForCodexAppServer>[0], "config"> = {},
+  exec: NonNullable<NonNullable<MaxConfig["tools"]>["exec"]>,
+  options: Omit<Parameters<typeof resolveMaxExecPolicyForCodexAppServer>[0], "config"> = {},
 ) {
-  return resolveAurotroneExecPolicyForCodexAppServer({ ...options, config: { tools: { exec } } });
+  return resolveMaxExecPolicyForCodexAppServer({ ...options, config: { tools: { exec } } });
 }
 
 const computerUseDefaults = {
@@ -147,7 +147,7 @@ const canUseReviewer = (context: Parameters<typeof canReview>[0] = {}) =>
     ...context,
   });
 const baseOpenai = { baseUrl: "https://api.openai.com/v1", models: [] };
-const proxyHeaders = { "x-aurotrone-reviewer-proxy": "local" };
+const proxyHeaders = { "x-max-reviewer-proxy": "local" };
 const marketplacePlugin = (pluginName: string) => ({
   marketplaceName: "openai-curated",
   pluginName,
@@ -174,7 +174,7 @@ describe("Codex app-server config", () => {
       {
         modelProvider: "openai",
         codexConfigToml: String.raw`openai_base_url = """https://api.\u006fpenai.com/v1"""`,
-        env: { AUROTRONE_CODEX_APP_SERVER_MODE: "guardian" },
+        env: { MAX_CODEX_APP_SERVER_MODE: "guardian" },
       },
       autoReviewPolicy,
     ],
@@ -221,7 +221,7 @@ describe("Codex app-server config", () => {
       {
         execMode: "ask",
         env: {
-          AUROTRONE_CODEX_APP_SERVER_MODE: "yolo",
+          MAX_CODEX_APP_SERVER_MODE: "yolo",
           ...envPolicy("read-only"),
         },
       },
@@ -306,11 +306,11 @@ describe("Codex app-server config", () => {
       { approvalPolicy: "on-request" as const },
       {
         networkProxy: {
-          profileName: "aurotrone-network",
+          profileName: "max-network",
           configFingerprint: "network-proxy-v1",
           configPatch: {
             "features.network_proxy.enabled": true,
-            default_permissions: "aurotrone-network",
+            default_permissions: "max-network",
             permissions: {},
           },
         },
@@ -336,8 +336,8 @@ describe("Codex app-server config", () => {
       },
       {
         env: {
-          AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY: "never",
-          AUROTRONE_CODEX_APP_SERVER_SANDBOX: "read-only",
+          MAX_CODEX_APP_SERVER_APPROVAL_POLICY: "never",
+          MAX_CODEX_APP_SERVER_SANDBOX: "read-only",
         },
         modelProvider: "openai",
       },
@@ -412,7 +412,7 @@ describe("Codex app-server config", () => {
       networkProxy: { enabled: true, domains: { "example.com": "allow" } },
     });
     const profileName = runtime.networkProxy?.profileName;
-    expect(profileName).toMatch(/^aurotrone-network-[a-f0-9]{16}$/u);
+    expect(profileName).toMatch(/^max-network-[a-f0-9]{16}$/u);
     expect(runtime.networkProxy?.configPatch.default_permissions).toBe(profileName);
     expect(runtime.networkProxy?.configPatch.permissions).toMatchObject({
       [profileName ?? ""]: { filesystem: { ":project_roots": { ".": "read" } } },
@@ -495,7 +495,7 @@ describe("Codex app-server config", () => {
   it("preserves an explicitly read-only sandbox for forced private-QA Codex runtime", () => {
     const runtime = resolveAppServer(
       { mode: "yolo", approvalPolicy: "never", sandbox: "read-only" },
-      { env: { AUROTRONE_BUILD_PRIVATE_QA: "1", AUROTRONE_QA_FORCE_RUNTIME: "codex" } },
+      { env: { MAX_BUILD_PRIVATE_QA: "1", MAX_QA_FORCE_RUNTIME: "codex" } },
     );
 
     expectRuntimePolicy(runtime, { ...fullAccessPolicy, sandbox: "read-only" });
@@ -529,7 +529,7 @@ describe("Codex app-server config", () => {
   });
 
   it("checks shared user config before enabling model-backed approval review", async () => {
-    await withTempDir("aurotrone-codex-user-home-", async (codexHome) => {
+    await withTempDir("max-codex-user-home-", async (codexHome) => {
       await fs.writeFile(
         path.join(codexHome, "config.toml"),
         'openai_base_url = "http://localhost:8080/v1"\n',
@@ -670,7 +670,7 @@ describe("Codex app-server config", () => {
     const resolveForConfig = (codexConfigToml: string) =>
       resolveStart({
         startOptions,
-        agentDir: "/tmp/aurotrone-agent",
+        agentDir: "/tmp/max-agent",
         codexConfigToml,
       }).managedCommandOrder;
 
@@ -701,14 +701,14 @@ describe("Codex app-server config", () => {
     expect(
       resolveStart({
         startOptions: privateStartOptions,
-        agentDir: "/tmp/aurotrone-agent",
+        agentDir: "/tmp/max-agent",
         codexConfigToml: '[plugins."computer-use@openai-bundled"]\nenabled = true\n',
       }).managedCommandOrder,
     ).toBe("package-first");
   });
 
   it("uses desktop-first when persisted Codex state cannot be read", async () => {
-    await withTempDir("aurotrone-codex-unreadable-home-", async (agentDir) => {
+    await withTempDir("max-codex-unreadable-home-", async (agentDir) => {
       const startOptions = resolveRuntimeForTest({ pluginConfig: {} }).start;
       await fs.mkdir(path.join(agentDir, "codex-home"), { recursive: true });
       await fs.mkdir(path.join(agentDir, "codex-home", "config.toml"));
@@ -719,7 +719,7 @@ describe("Codex app-server config", () => {
 
   it.each<[RuntimeParams, string]>([
     [plugin({ command: inlineCommand }), "plugins.entries.codex.config.appServer.command"],
-    [{ env: { AUROTRONE_CODEX_APP_SERVER_BIN: inlineCommand } }, "AUROTRONE_CODEX_APP_SERVER_BIN"],
+    [{ env: { MAX_CODEX_APP_SERVER_BIN: inlineCommand } }, "MAX_CODEX_APP_SERVER_BIN"],
   ])("rejects inline arguments from %j", (params, field) => {
     expect(() => resolveRuntimeForTest(params)).toThrow(
       `${field} must be only the Codex app-server executable path`,
@@ -732,7 +732,7 @@ describe("Codex app-server config", () => {
         pluginConfig: {
           computerUse: { autoInstall: true, marketplaceName: "desktop-tools" },
         },
-        env: { AUROTRONE_CODEX_COMPUTER_USE_PLUGIN_NAME: "env-fallback-plugin" },
+        env: { MAX_CODEX_COMPUTER_USE_PLUGIN_NAME: "env-fallback-plugin" },
       }),
     ).toEqual({
       ...computerUseDefaults,
@@ -746,10 +746,10 @@ describe("Codex app-server config", () => {
       computerUse({
         pluginConfig: {},
         env: {
-          AUROTRONE_CODEX_COMPUTER_USE: "1",
-          AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_SOURCE: "github:example/plugins",
-          AUROTRONE_CODEX_COMPUTER_USE_AUTO_INSTALL: "true",
-          AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS: "30000",
+          MAX_CODEX_COMPUTER_USE: "1",
+          MAX_CODEX_COMPUTER_USE_MARKETPLACE_SOURCE: "github:example/plugins",
+          MAX_CODEX_COMPUTER_USE_AUTO_INSTALL: "true",
+          MAX_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS: "30000",
         },
       }),
       "computer use config",
@@ -766,8 +766,8 @@ describe("Codex app-server config", () => {
         computerUse({
           pluginConfig: {},
           env: {
-            AUROTRONE_CODEX_COMPUTER_USE: "1",
-            AUROTRONE_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS: value,
+            MAX_CODEX_COMPUTER_USE: "1",
+            MAX_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS: value,
           },
         }),
         "computer use config",
@@ -783,7 +783,7 @@ describe("Codex app-server config", () => {
   });
 
   it("enforces canonical per-agent exec deny before starting Codex app-server", () => {
-    const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
+    const execPolicy = resolveMaxExecPolicyForCodexAppServer({
       config: {
         tools: { exec: { mode: "full" } },
         agents: { entries: { reviewer: { tools: { exec: { mode: "deny" } } } } },
@@ -814,7 +814,7 @@ describe("Codex app-server config", () => {
       name: "AgentHarnessPreflightError",
       scope: "harness",
       message: expect.stringContaining(
-        "inspect them with `aurotrone approvals get --gateway` and update that same target with `aurotrone approvals set --gateway --stdin`",
+        "inspect them with `max approvals get --gateway` and update that same target with `max approvals set --gateway --stdin`",
       ),
     });
     expect((error as Error).message).not.toContain("--node");
@@ -891,15 +891,15 @@ describe("Codex app-server config", () => {
         appServer: { approvalPolicy: "untrusted" },
       }),
     ).toThrow(
-      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "aurotrone doctor --fix" to migrate it to "on-request".',
+      'plugins.entries.codex.config.appServer.approvalPolicy="untrusted" is retired; run "max doctor --fix" to migrate it to "on-request".',
     );
     expect(() =>
       resolveRuntimeForTest({
         pluginConfig: {},
-        env: { AUROTRONE_CODEX_APP_SERVER_APPROVAL_POLICY: "untrusted" },
+        env: { MAX_CODEX_APP_SERVER_APPROVAL_POLICY: "untrusted" },
       }),
     ).toThrow(
-      'Codex app-server approval policy "untrusted" is retired; run "aurotrone doctor --fix" and use "on-request".',
+      'Codex app-server approval policy "untrusted" is retired; run "max doctor --fix" and use "on-request".',
     );
   });
 

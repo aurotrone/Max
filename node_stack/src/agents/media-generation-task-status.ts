@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { listMediaGenerationOperations } from "./media-generation-activity.js";
 import {
   buildActiveMediaGenerationTaskPromptContext,

@@ -54,7 +54,7 @@ beforeEach(() => i18n.setLocale("en"));
 it("renders the identity, links, license, and Auro's active wave", () => {
   const { container, query, props, update } = render({ auroWaving: true });
   const identity = query(".about-identity");
-  expect(identity?.querySelector(".about-identity__name")?.textContent).toBe("Aurotrone");
+  expect(identity?.querySelector(".about-identity__name")?.textContent).toBe("Max");
   expect(identity?.querySelector(".about-identity__auro svg")).not.toBeNull();
 
   const auro = identity?.querySelector<HTMLButtonElement>(".about-identity__auro");
@@ -70,13 +70,13 @@ it("renders the identity, links, license, and Auro's active wave", () => {
     container.querySelectorAll<HTMLAnchorElement>("nav a.settings-row--nav"),
   );
   expect(links.map((link) => link.getAttribute("href"))).toEqual([
-    "https://community.aurotrone.ai/",
-    "https://docs.aurotrone.ai",
-    "https://docs.aurotrone.ai/releases",
-    "https://aurotrone.ai",
-    "https://github.com/aurotrone/aurotrone",
-    "https://aurotrone.ai/discord?from=aurotrone-app-community",
-    "https://x.com/aurotrone",
+    "https://community.max.ai/",
+    "https://docs.max.ai",
+    "https://docs.max.ai/releases",
+    "https://max.ai",
+    "https://github.com/max/Max",
+    "https://max.ai/discord?from=max-app-community",
+    "https://x.com/max",
   ]);
   for (const link of links) {
     expect(link.getAttribute("target")).toBe("_blank");

@@ -7,21 +7,21 @@ title: "Visitor Access plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
 Manage expiring visitor grants through one Cloudflare Access email policy.
 
 ## Distribution
 
-- Package: `@aurotrone/visitor-access`
+- Package: `@max/visitor-access`
 - Install route: source checkout only
 
 ## Surface
 
 - Contracts: `tools`
 
-<!-- aurotrone-plugin-reference:manual-start -->
+<!-- max-plugin-reference:manual-start -->
 
 GitHub login lookups use the Gateway's configured GitHub API credential
 (`gateway.controlUi.github.token`, or `GH_TOKEN`/`GITHUB_TOKEN`). Rate-limit errors
@@ -36,7 +36,7 @@ Set under `plugins.entries.visitor-access.config`:
 | `accountId`      | required                      | Cloudflare account ID; the plugin calls `accounts/{accountId}/access/apps/{appId}/policies`.                                                                                                |
 | `appId`          | required                      | Cloudflare Zero Trust Access application ID the visitor policy belongs to.                                                                                                                  |
 | `apiToken`       | required                      | Cloudflare API token sent as the bearer credential for Access policy reads and writes.                                                                                                      |
-| `policyName`     | `Visitors (aurotrone-managed)` | Name of the email policy the plugin creates and reconciles; policies with other names are left untouched.                                                                                   |
+| `policyName`     | `Visitors (max-managed)` | Name of the email policy the plugin creates and reconciles; policies with other names are left untouched.                                                                                   |
 | `defaultTtlDays` | 14                            | Grant duration applied when an invite omits `days`. `null` removes the default: invites must pass `days` or `forever: true`. Integer 0-3650.                                                |
 | `maxVisitors`    | 50                            | Cap on admitted visitors: an invite of a new target fails once the union of recorded grants and policy-managed targets reaches this value. Also caps visitor-list page size. Integer 1-500. |
 
@@ -60,4 +60,4 @@ Set under `plugins.entries.visitor-access.config`:
 
 `maxVisitors` and `defaultTtlDays` hot-reload without a Gateway restart.
 
-<!-- aurotrone-plugin-reference:manual-end -->
+<!-- max-plugin-reference:manual-end -->

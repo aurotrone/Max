@@ -1,11 +1,11 @@
-import type { ProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
+import type { ProviderModelRef } from "@max/model-catalog-core/model-catalog-refs";
 import type { ToolResultContentSource } from "../../../packages/agent-core/src/types.js";
 import type { SessionEventSourcePolicy } from "../../auto-reply/reply/session-event-contract.js";
 import type { CliSessionBinding, SessionEntry } from "../../config/sessions.js";
 import type { SessionTranscriptRuntimeTarget } from "../../config/sessions/session-accessor.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
 import type { SessionSystemPromptReport } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import type { CronScheduledToolCallerOrigin } from "../../cron/scheduled-tool-policy.js";
 import type { ImageContent } from "../../llm/types.js";
@@ -36,7 +36,7 @@ import type { PreparedQuestionAnswerAuthority } from "../harness/host-private-ca
 import type { AgentHarnessIsolatedCompletionParamsV2 } from "../harness/types.js";
 import type { IsolatedCompletionPurpose } from "../isolated-completion-purpose.js";
 import type { MemoryScribeWork } from "../knowledge-memory-scribe.js";
-import type { AurotroneSharedToolsOptions } from "../aurotrone-tools.types.js";
+import type { MaxSharedToolsOptions } from "../max-tools.types.js";
 import type { prepareCliBundleMcpConfig } from "./bundle-mcp.js";
 import type { CliSessionBindingFacts } from "./session-binding.types.js";
 
@@ -165,7 +165,7 @@ type CliPreparedBackend = Awaited<ReturnType<typeof prepareCliBundleMcpConfig>> 
     activate: (
       captureKey: string,
       assertCurrent: () => void,
-      getCurrentUserMessages?: AurotroneSharedToolsOptions["getCurrentUserMessages"],
+      getCurrentUserMessages?: MaxSharedToolsOptions["getCurrentUserMessages"],
     ) => void;
     deactivate: (captureKey: string) => void;
     captureNativeTools?: (tools: unknown) => void;
@@ -218,7 +218,7 @@ export type PreparedCliRunContext = {
   reusableCliSession: CliReusableSession;
   requiredClaudeLiveSessionGeneration?: string;
   hadSessionFile: boolean;
-  contextEngineConfig: AurotroneConfig;
+  contextEngineConfig: MaxConfig;
   contextEngine?: ContextEngine;
   deferContextEngineDisposalUntil?: (promise: Promise<void>) => void;
   contextEngineTurnPrompt?: string;

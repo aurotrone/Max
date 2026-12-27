@@ -1,11 +1,11 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createInvalidConfigError,
   formatInvalidConfigDetails,
 } from "../config/io.invalid-config.js";
 import type { ConfigWriteOptions } from "../config/io.js";
 import { applyMergePatch, createMergePatch, mergePatchConflicts } from "../config/merge-patch.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { ProviderAuthConfigApplyError } from "../shared/provider-auth-result.js";
 import { transformConfigWithPendingPluginInstalls } from "./install-record-commit.js";
 import {
@@ -15,7 +15,7 @@ import {
 
 const patchOptions = { mergeObjectArraysById: true };
 
-export function createProviderAuthConfigPatch(base: AurotroneConfig, next: AurotroneConfig) {
+export function createProviderAuthConfigPatch(base: MaxConfig, next: MaxConfig) {
   return createMergePatch(
     applyProviderAuthConfigPatchWithNormalization(base, {}),
     applyProviderAuthConfigPatchWithNormalization(next, {}),
@@ -24,14 +24,14 @@ export function createProviderAuthConfigPatch(base: AurotroneConfig, next: Aurot
 }
 
 export async function writeProviderAuthConfig(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configSnapshot: ConfigFileSnapshot;
   configPatch: unknown;
   credentialsSaved: boolean;
-  finalizeConfig?: (next: AurotroneConfig, current: AurotroneConfig) => AurotroneConfig;
+  finalizeConfig?: (next: MaxConfig, current: MaxConfig) => MaxConfig;
   beforeCommit?: () => void;
   writeOptions?: ConfigWriteOptions;
-}): Promise<AurotroneConfig> {
+}): Promise<MaxConfig> {
   const configPatch = normalizeProviderAuthRows(params.configPatch);
   const loginConfig = applyProviderAuthConfigPatchWithNormalization(params.config, {});
   const sourceConfig = applyProviderAuthConfigPatchWithNormalization(
@@ -66,7 +66,7 @@ export async function writeProviderAuthConfig(params: {
             );
           }
           // SAFETY: The patch derives from typed config; the config owner validates it before writing.
-          next = applyMergePatch(next, configPatch, patchOptions) as AurotroneConfig;
+          next = applyMergePatch(next, configPatch, patchOptions) as MaxConfig;
         }
         next = params.finalizeConfig ? params.finalizeConfig(next, current) : next;
         next = applyProviderAuthConfigPatchWithNormalization(next, {});

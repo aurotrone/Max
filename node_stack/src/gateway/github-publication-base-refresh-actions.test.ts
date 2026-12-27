@@ -14,7 +14,7 @@ import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-co
 import { createGitHubPublishTool } from "../agents/tools/github-publish-tool.js";
 import type { InProcessGatewayCaller } from "../agents/tools/in-process-gateway.js";
 import { sqliteWorkerOwnerProbe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import * as stateWorker from "../state/max-state-worker-store.js";
 import { publicationPullRequestResponse } from "./github-publication-git.test-support.js";
 import { createRequesterPublicationFixture } from "./github-publication-requester.test-support.js";
 import {
@@ -155,7 +155,7 @@ it("recovers a retargeted guest PR, retains saved data and publishes the resolve
   await write(cwd, ".env.local", "host-private-fixture");
   const transport = mocks.runCommand.getMockImplementation()!;
   mocks.runCommand.mockImplementation(async (argv: string[], options?: { input?: string }) => {
-    if (argv.some((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/ref/heads/"))) {
+    if (argv.some((arg) => arg.startsWith("repos/max/Max/git/ref/heads/"))) {
       const selected = argv.some((arg) => arg.endsWith(`/${destination}`)) ? destination : "main";
       return commandResult(
         JSON.stringify({
@@ -175,7 +175,7 @@ it("recovers a retargeted guest PR, retains saved data and publishes the resolve
       argv.includes("fetch") &&
       (argv.some((arg) => arg.split(":")[0] === partialBase) || argv.includes("--stdin"))
     ) {
-      expect(argv).toContain("https://github.com/aurotrone/aurotrone.git");
+      expect(argv).toContain("https://github.com/max/Max.git");
       expect(argv).toContain("credential.helper=!gh auth git-credential");
       if (argv.includes("--stdin")) {
         contentFetches++;
@@ -186,11 +186,11 @@ it("recovers a retargeted guest PR, retains saved data and publishes the resolve
         commitFetches++;
       }
       return await runCommandBuffered(
-        argv.map((arg) => (arg === "https://github.com/aurotrone/aurotrone.git" ? upstreamUrl : arg)),
+        argv.map((arg) => (arg === "https://github.com/max/Max.git" ? upstreamUrl : arg)),
         { ...options, cwd, timeoutMs: 10_000 },
       );
     }
-    if (argv.some((arg) => arg.startsWith("repos/aurotrone/aurotrone/pulls?head="))) {
+    if (argv.some((arg) => arg.startsWith("repos/max/Max/pulls?head="))) {
       return commandResult(JSON.stringify([publicationPullRequestResponse(pr)]));
     }
     const result = await transport(argv, options);
@@ -440,7 +440,7 @@ it("recovers a retargeted guest PR, retains saved data and publishes the resolve
   expect((await fs.stat(path.join(projection, "initial-empty"))).isDirectory()).toBe(true);
   expect((await fs.stat(path.join(projection, "later-empty"))).isDirectory()).toBe(true);
   expect(
-    await git("for-each-ref", "--format=%(refname)", "refs/aurotrone/workspace-base-refresh"),
+    await git("for-each-ref", "--format=%(refname)", "refs/max/workspace-base-refresh"),
   ).toBe("");
   await expect(fs.stat(path.join(projection, ".env.local"))).rejects.toMatchObject({
     code: "ENOENT",
@@ -476,7 +476,7 @@ it("recovers a retargeted guest PR, retains saved data and publishes the resolve
   });
   await git("merge-base", "--is-ancestor", baseCommit, "HEAD");
   expect(await guestGit("rev-parse", "HEAD")).toBe(guestHead);
-  expect(await guestGit("rev-parse", "refs/aurotrone/review-base")).toBe(baseCommit);
+  expect(await guestGit("rev-parse", "refs/max/review-base")).toBe(baseCommit);
   const reviewPaths = (await guestGit("diff", "--cached", "--name-only", baseCommit)).split("\n");
   expect(reviewPaths).toEqual(expect.arrayContaining(["artifact.txt", "guest.txt"]));
   expect(reviewPaths).not.toContain("upstream.txt");

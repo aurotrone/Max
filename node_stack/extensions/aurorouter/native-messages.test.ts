@@ -1,10 +1,10 @@
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
-import { streamSimple } from "aurotrone/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { attachModelProviderRequestTransport } from "max/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "max/plugin-sdk/agent-sessions";
+import { streamSimple } from "max/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const auth = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const auth = vi.hoisted(() => ({
   isProviderAuthError: () => false,
 }));
 // mock-isolation: Use only synthetic Router keys; never read real auth stores or credentials.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => auth);
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => auth);
 import plugin from "./index.js";
 import { AuroRouterCatalogRefusal } from "./provider-catalog.js";
 
@@ -224,7 +224,7 @@ it.each(["removed", "malformed", "explicitly denied legacy"])(
         (refusal: unknown) => refusal as Error & { code?: string },
       );
       expect(error?.message).toBe(
-        `${notOffered()}. Choose a model it offers (aurotrone models list --provider aurorouter), or ask your AuroRouter admin to grant this one.`,
+        `${notOffered()}. Choose a model it offers (max models list --provider aurorouter), or ask your AuroRouter admin to grant this one.`,
       );
       expect(
         provider.classifyFailoverReason?.({

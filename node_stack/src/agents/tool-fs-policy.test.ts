@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import {
   resolveEffectiveToolFsRootExpansionAllowed,
   resolveEffectiveToolFsWorkspaceOnly,
-  resolveAurotroneToolsFsPolicy,
+  resolveMaxToolsFsPolicy,
 } from "./tool-fs-policy.js";
 
-function policy(tools: AurotroneConfig["tools"], agentTools?: AgentToolsConfig) {
-  const cfg: AurotroneConfig = { tools };
+function policy(tools: MaxConfig["tools"], agentTools?: AgentToolsConfig) {
+  const cfg: MaxConfig = { tools };
   if (agentTools) {
     cfg.agents = { entries: { main: { tools: agentTools } } };
   }
@@ -95,16 +95,16 @@ describe("resolveEffectiveToolFsRootExpansionAllowed", () => {
   });
 });
 
-describe("resolveAurotroneToolsFsPolicy", () => {
+describe("resolveMaxToolsFsPolicy", () => {
   it("lets an explicit session permission mode decide and pins its root", () => {
     expect(
-      resolveAurotroneToolsFsPolicy({
+      resolveMaxToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: false } }),
         sessionPermissionPolicy: { mode: "workspace", root: "/work/root" },
       }),
     ).toEqual({ workspaceOnly: true, readOnly: false, root: "/work/root" });
     expect(
-      resolveAurotroneToolsFsPolicy({
+      resolveMaxToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: true } }),
         sessionPermissionPolicy: { mode: "full", root: "/work/root" },
       }),
@@ -113,7 +113,7 @@ describe("resolveAurotroneToolsFsPolicy", () => {
 
   it("keeps the subagent attachment root readable without widening the workspace", () => {
     expect(
-      resolveAurotroneToolsFsPolicy({
+      resolveMaxToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: true } }),
         attachmentReadRoot: "/state/attachments/child",
       }),
@@ -123,18 +123,18 @@ describe("resolveAurotroneToolsFsPolicy", () => {
       readOnlyRoots: ["/state/attachments/child"],
     });
     expect(
-      resolveAurotroneToolsFsPolicy({ cfg: {}, agentId: "main", attachmentReadRoot: "/x" }),
+      resolveMaxToolsFsPolicy({ cfg: {}, agentId: "main", attachmentReadRoot: "/x" }),
     ).toBeUndefined();
   });
 
   it("retains read-only session and participant restrictions", () => {
     expect(
-      resolveAurotroneToolsFsPolicy({
+      resolveMaxToolsFsPolicy({
         sessionPermissionPolicy: { mode: "read-only", root: "/workspace" },
       }),
     ).toMatchObject({ readOnly: true, workspaceOnly: true });
     expect(
-      resolveAurotroneToolsFsPolicy({
+      resolveMaxToolsFsPolicy({
         sessionPermissionPolicy: { mode: "full", sourceMode: "full", root: "/workspace" },
         participationCeiling: {
           kind: "send",

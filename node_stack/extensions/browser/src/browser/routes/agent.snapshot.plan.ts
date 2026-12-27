@@ -1,8 +1,8 @@
 import {
   parseStrictNonNegativeInteger,
   parseStrictPositiveInteger,
-} from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedBrowserProfile } from "../config.js";
 import {
   DEFAULT_AI_SNAPSHOT_EFFICIENT_DEPTH,

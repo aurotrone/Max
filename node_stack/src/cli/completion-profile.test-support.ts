@@ -12,7 +12,7 @@ export function expectInstalledCompletionProfile(
     return;
   }
   const operand = `'${cachePath.replaceAll("\\", "\\\\").replaceAll("'", "\\'")}'`;
-  expect(profile).toBe(`# Aurotrone Completion\ntest -f ${operand}; and source ${operand}\n`);
+  expect(profile).toBe(`# Max Completion\ntest -f ${operand}; and source ${operand}\n`);
 }
 
 export function completionInstallError(code: string, profilePath: string): Error {

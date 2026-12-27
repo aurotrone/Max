@@ -14,7 +14,7 @@ when a new version can restart each process. Part of the [Updating](/install/upd
 ## Headless node updates
 
 Long-running packaged headless nodes update automatically by default. This
-includes foreground `aurotrone node run` and installed node services. After its
+includes foreground `max node run` and installed node services. After its
 first authenticated connection, the node checks for a newer release and repeats
 the check hourly. Each later reconnect to the Gateway starts the next check
 early, unless a check is already running. It prepares a separate copy of its program
@@ -31,7 +31,7 @@ forces a busy node to restart.
 Plugins must explicitly report that their retained work is idle. An older plugin
 without the idle-work callback postpones automatic activation, even after its
 last command returns. Update that plugin to a compatible version, or finish its
-work and use `aurotrone update` followed by a node restart.
+work and use `max update` followed by a node restart.
 
 The replacement process reconnects with the same identity, pairing, settings,
 and launch options. The separate runtime changes program files, not the node's
@@ -65,7 +65,7 @@ with a Gateway sharing the state directory.
 
 If shared state or client credentials later need repair, for example after a
 restored state database, the managed node refuses to start and names the
-installation that owns the state. Run `aurotrone doctor --fix` with that
+installation that owns the state. Run `max doctor --fix` with that
 installation; the managed node retries automatically. An optional credential
 metadata upgrade does not block the managed node; the owning installation
 applies it the next time it starts or runs Doctor.
@@ -88,28 +88,28 @@ To opt out, set this on the node machine:
 ```
 
 The shared opt-outs `update.checkOnStart: false` and
-`AUROTRONE_NO_AUTO_UPDATE=1` also disable node update checks and automatic
+`MAX_NO_AUTO_UPDATE=1` also disable node update checks and automatic
 activation. `update.auto.enabled` controls Gateway updates; it does not control
 this node-specific default.
 
-To check the connected node's runtime version, run `aurotrone nodes status --json`
+To check the connected node's runtime version, run `max nodes status --json`
 from a CLI connected to its Gateway and inspect `nodes[].version`.
-`aurotrone --version` reports that CLI's installed version, which can differ
+`max --version` reports that CLI's installed version, which can differ
 after a node update.
 
-Installed node services must launch through `aurotrone.mjs` (or `dist/entry.js`),
+Installed node services must launch through `max.mjs` (or `dist/entry.js`),
 which starts the update supervisor. If an older service points directly at
-`dist/index.js`, run `aurotrone doctor --fix` on that node machine to repair its
+`dist/index.js`, run `max doctor --fix` on that node machine to repair its
 entrypoint while preserving the installed connection options. A node started
 through the old entrypoint logs a warning when automatic updates are enabled.
 
 Look in the foreground node's stderr or its service logs for update preparation,
 busy deferral, activation, and fallback messages. If an update is deferred for
-schema migration or repair, stop the node with `aurotrone node stop` (or end
-the foreground `aurotrone node run` command), run `aurotrone update` on the node
-machine, then start it again with `aurotrone node start` or relaunch
-`aurotrone node run`. A running node keeps the state database open, so
-`aurotrone update` refuses while its service runs.
+schema migration or repair, stop the node with `max node stop` (or end
+the foreground `max node run` command), run `max update` on the node
+machine, then start it again with `max node start` or relaunch
+`max node run`. A running node keeps the state database open, so
+`max update` refuses while its service runs.
 
 If the launcher reports a stale `node-runtime/activation.lock`, confirm that no
 node update is running before removing the exact lock path from the message.
@@ -120,7 +120,7 @@ interrupted activation.
 ## Auto-updater
 
 Gateway automatic updates are off by default. Enable them in
-`~/.aurotrone/aurotrone.json`:
+`~/.max/Max.json`:
 
 ```json5
 {
@@ -152,7 +152,7 @@ install time until their next verified successful update.
 Automatic installation requires a managed Gateway service that can hand off
 the update and restart safely. A Gateway running directly in a terminal can
 still show update hints, but it does not automatically replace its running
-installation. Stop that Gateway, run `aurotrone update`, and launch it again
+installation. Stop that Gateway, run `max update`, and launch it again
 afterward, or [install a managed service](/cli/gateway#manage-the-gateway-service) for
 unattended updates.
 
@@ -224,7 +224,7 @@ release for the channel is the installed version, the Gateway announces a
 campaign for that same version.
 The campaign uses the same idle wait, countdown, hard deadline, and **Hold 1 h**
 as a normal update. A held retry resumes when the hold ends, even outside the
-schedule window. It runs `aurotrone update` for the installed version, which
+schedule window. It runs `max update` for the installed version, which
 converges plugins again and settles the step when convergence completes. The
 core is not reinstalled.
 
@@ -233,14 +233,14 @@ Gateway service. It waits at least an hour after the recorded start of the
 automatic update that installed the version, counted in elapsed time even when
 schedule windows are closer together, and while any update is running. Just before it applies,
 the Gateway checks again that the step is still owed and that no update is
-running. If you settle the step first, for example with `aurotrone update repair`,
+running. If you settle the step first, for example with `max update repair`,
 the campaign ends without an update. A newer release replaces a pending or held
 retry.
 
 Each owed step gets one automatic retry per version. If the retry fails or still
-owes the step, the Gateway does not retry it again; `aurotrone update status`
-keeps the warning. The next release, `aurotrone update`, or
-`aurotrone update repair` can settle it. An owed post-plugin Doctor step does not
+owes the step, the Gateway does not retry it again; `max update status`
+keeps the warning. The next release, `max update`, or
+`max update repair` can settle it. An owed post-plugin Doctor step does not
 start a retry, because an update settles it only after changing plugins.
 
 During the campaign, the Control UI shows the countdown without a target
@@ -257,11 +257,11 @@ backs off instead of retrying every hour. Two identical activation failures
 automatic updates for that target. Other identical failures, such as a refusal
 before anything changed, retry after 1 hour, then 2, 4, 8, and 16 hours, and then
 once a day. The Gateway log names the next attempt time. A new release, a
-successful update, or a manual `aurotrone update` resets the backoff.
+successful update, or a manual `max update` resets the backoff.
 
 `update.checkOnStart: false` disables all automatic update checks, feature
 statistics, and update notices, even when `update.auto.enabled` is `true`.
-`AUROTRONE_NO_AUTO_UPDATE=1` also disables automatic checks and applies.
+`MAX_NO_AUTO_UPDATE=1` also disables automatic checks and applies.
 With either opt-out, Gateway startup does not probe Git or package managers for
 installation details. When checks are enabled, discovery starts with the first
 scheduled check. Explicit update and status requests still discover installation
@@ -287,7 +287,7 @@ automatic installation, handoff, restart, stable delay/jitter, or beta polling.
 Package-manager updates requested through the live Gateway control-plane
 (`update.run`) do not replace the package tree inside the running Gateway
 process. On managed service installs, the Gateway starts a detached handoff
-that runs the normal `aurotrone update --yes --json` CLI path. The old Gateway
+that runs the normal `max update --yes --json` CLI path. The old Gateway
 keeps serving through candidate validation; the helper parks it only for
 activation. The CLI swaps the package, applies required migrations, refreshes
 service metadata, starts and verifies the Gateway, and recovers an
@@ -332,11 +332,11 @@ the dialog and **Settings → Updates**. See [Control UI updates](/web/control-u
 
 In the signed macOS app, a local app-owned Gateway changes that card to
 **Update Mac app + Gateway**. Sparkle updates the app first; after relaunch, the
-app runs `aurotrone update --tag <app-version> --json`, restarts its Gateway,
+app runs `max update --tag <app-version> --json`, restarts its Gateway,
 and verifies health in a setup-style progress window. The window appears only
 when that managed Gateway needs update, repair, or installation; app-only updates relaunch
 directly into the app. Failure details stay visible with Retry, [Update guide](/install/updating), and
-[Get support](https://community.aurotrone.ai/) actions. The app never uses this coordinated
+[Get support](https://community.max.ai/) actions. The app never uses this coordinated
 path for a remote or externally managed Gateway, never downgrades a newer
 Gateway, and never overrides an `extended-stable` channel pin.
 

@@ -13,7 +13,7 @@ export function resolveDoctorRepairMode(
   const shouldForce = options.force === true;
   const isTty = process.stdin.isTTY;
   const nonInteractive = requestedNonInteractive || (!isTty && !yes);
-  const updateInProgress = isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS);
+  const updateInProgress = isTruthyEnvValue(env.MAX_UPDATE_IN_PROGRESS);
   const canPrompt = isTty && !yes && !nonInteractive;
 
   return {

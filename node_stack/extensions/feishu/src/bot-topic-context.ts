@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../runtime-api.js";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveGroupMetadata } from "./bot-group-name.js";
 import { getMessageFeishu } from "./send.js";
 import type { FeishuMessageContext, ResolvedFeishuAccount } from "./types.js";
 
 export async function resolveFeishuInboundTopicContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ResolvedFeishuAccount;
   ctx: FeishuMessageContext;
   log: (...args: unknown[]) => void;

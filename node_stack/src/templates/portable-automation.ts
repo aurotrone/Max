@@ -1,11 +1,11 @@
 import { parseDurationMs } from "../cli/parse-duration.js";
 import { planHeartbeatTaskMigration } from "../commands/doctor-heartbeat-task-migration.kernel.js";
 import { analyzeLegacyHeartbeatTasks } from "../commands/heartbeat-task-legacy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { assertCronJobScratchContent } from "../cron/scratch-contract.js";
 import type { CronJobCreate, CronStoredJob } from "../cron/types.js";
-import type { TemplateAurotroneAgentSettings } from "./manifest-contract.js";
+import type { TemplateMaxAgentSettings } from "./manifest-contract.js";
 import type { TemplateAddPlanAction } from "./types.js";
 
 function createInput(job: CronStoredJob): CronJobCreate {
@@ -18,9 +18,9 @@ function createInput(job: CronStoredJob): CronJobCreate {
 
 export function planTemplatePortableAutomation(params: {
   actions: TemplateAddPlanAction[];
-  heartbeat: TemplateAurotroneAgentSettings["heartbeat"];
+  heartbeat: TemplateMaxAgentSettings["heartbeat"];
   content?: Buffer;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
 }): void {
   const fileIndex = params.actions.findIndex(

@@ -14,7 +14,7 @@ import {
 } from "../runtime/script-evidence.js";
 
 const SOURCE_PATH = "test/e2e/qa-lab/media/hosted-media-provider-live.ts";
-const DEFAULT_PROVIDERS_ENV = "AUROTRONE_QA_HOSTED_MEDIA_PROVIDERS";
+const DEFAULT_PROVIDERS_ENV = "MAX_QA_HOSTED_MEDIA_PROVIDERS";
 
 export type MediaSuiteId = "image" | "music" | "video";
 type EvidenceSuiteId = "image" | "video";
@@ -31,19 +31,19 @@ export const MEDIA_SUITES: Record<MediaSuiteId, MediaSuiteConfig> = {
   image: {
     id: "image",
     testFile: "test/image-generation.runtime.live.test.ts",
-    providerEnvVar: "AUROTRONE_LIVE_IMAGE_GENERATION_PROVIDERS",
+    providerEnvVar: "MAX_LIVE_IMAGE_GENERATION_PROVIDERS",
     providers: ["deepinfra", "fal", "google", "minimax", "openai", "openrouter", "vydra", "xai"],
   },
   music: {
     id: "music",
     testFile: "extensions/music-generation-providers.live.test.ts",
-    providerEnvVar: "AUROTRONE_LIVE_MUSIC_GENERATION_PROVIDERS",
+    providerEnvVar: "MAX_LIVE_MUSIC_GENERATION_PROVIDERS",
     providers: ["fal", "google", "minimax", "openrouter"],
   },
   video: {
     id: "video",
     testFile: "extensions/video-generation-providers.live.test.ts",
-    providerEnvVar: "AUROTRONE_LIVE_VIDEO_GENERATION_PROVIDERS",
+    providerEnvVar: "MAX_LIVE_VIDEO_GENERATION_PROVIDERS",
     providers: [
       "alibaba",
       "byteplus",
@@ -665,7 +665,7 @@ export function parseHostedMediaOptions(argv: readonly string[]): HostedMediaOpt
 }
 
 function suiteProviderFilter(options: HostedMediaOptions, env: NodeJS.ProcessEnv) {
-  const suiteEnv = `AUROTRONE_QA_HOSTED_${options.suiteId.toUpperCase()}_PROVIDERS`;
+  const suiteEnv = `MAX_QA_HOSTED_${options.suiteId.toUpperCase()}_PROVIDERS`;
   return env[suiteEnv]?.trim() || env[options.providersEnv]?.trim() || "";
 }
 
@@ -681,7 +681,7 @@ export function buildHostedMediaCommand(params: {
     args.push(`--${params.options.suiteId}-providers`, providerFilter);
   }
   if (definition.videoFullModes) {
-    env.AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES = "1";
+    env.MAX_LIVE_VIDEO_GENERATION_FULL_MODES = "1";
   }
   return {
     args,

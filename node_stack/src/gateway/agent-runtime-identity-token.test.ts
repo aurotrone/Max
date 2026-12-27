@@ -15,7 +15,7 @@ import {
 import { runClientCredentialOperation } from "../infra/client-credential-store.js";
 import { readExecApprovalsSnapshot } from "../infra/exec-approvals-store.js";
 import { testing as execApprovalsStoreTesting } from "../infra/exec-approvals-store.test-support.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import {
   readAgentRuntimeExecutionLineage,
@@ -27,7 +27,7 @@ import type {
   AgentRuntimeSessionSpawnContext,
 } from "./agent-runtime-identity-token.js";
 
-const envSnapshot = captureEnv(["HOME", "AUROTRONE_HOME", "AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["HOME", "MAX_HOME", "MAX_STATE_DIR"]);
 
 const tempHomes: string[] = [];
 const reloadedStateDatabaseClosers = new Set<() => void>();
@@ -65,12 +65,12 @@ function withPrivateLineage(context: AgentRuntimeSessionSpawnContext) {
 }
 
 function useTempHome(): void {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-runtime-"));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "max-agent-runtime-"));
   tempHomes.push(home);
   setTestEnvValue("HOME", home);
-  setTestEnvValue("AUROTRONE_HOME", home);
-  setTestEnvValue("AUROTRONE_STATE_DIR", path.join(home, ".aurotrone"));
-  closeAurotroneStateDatabaseForTest();
+  setTestEnvValue("MAX_HOME", home);
+  setTestEnvValue("MAX_STATE_DIR", path.join(home, ".max"));
+  closeMaxStateDatabaseForTest();
   execApprovalsStoreTesting.reset();
 }
 
@@ -100,7 +100,7 @@ function rewriteSignedPayload(
     throw new Error("missing signing secret");
   }
   const signature = createHmac("sha256", secret)
-    .update("aurotrone:gateway-agent-runtime-identity-token:v1")
+    .update("max:gateway-agent-runtime-identity-token:v1")
     .update("\0")
     .update(rewritten)
     .digest("base64url");
@@ -109,8 +109,8 @@ function rewriteSignedPayload(
 
 async function importRuntimeTokenModule() {
   const runtimeToken = await import("./agent-runtime-identity-token.js");
-  const stateDb = await import("../state/aurotrone-state-db.js");
-  reloadedStateDatabaseClosers.add(stateDb.closeAurotroneStateDatabaseForTest);
+  const stateDb = await import("../state/max-state-db.js");
+  reloadedStateDatabaseClosers.add(stateDb.closeMaxStateDatabaseForTest);
   return {
     mint: runtimeToken.mintAgentRuntimeIdentityToken,
     verify: runtimeToken.verifyAgentRuntimeIdentityToken,
@@ -121,7 +121,7 @@ async function importRuntimeTokenModule() {
 afterEach(() => {
   vi.restoreAllMocks();
   resetAgentRunRegistryForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   for (const closeDatabase of reloadedStateDatabaseClosers) {
     closeDatabase();
   }

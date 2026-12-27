@@ -7,14 +7,14 @@ import { detectPackageManager } from "./detect-package-manager.js";
 
 const PNPM_PACKAGE_MANAGER = "pnpm@12.0.0";
 
-async function writePublishedAurotroneRoot(
+async function writePublishedMaxRoot(
   root: string,
   options: { shrinkwrap: boolean },
 ): Promise<void> {
   await fs.mkdir(root, { recursive: true });
   await fs.writeFile(
     path.join(root, "package.json"),
-    JSON.stringify({ name: "aurotrone", packageManager: PNPM_PACKAGE_MANAGER }),
+    JSON.stringify({ name: "max", packageManager: PNPM_PACKAGE_MANAGER }),
     "utf8",
   );
   if (options.shrinkwrap) {
@@ -61,7 +61,7 @@ describe("detectPackageManager", () => {
     ],
     ["returns null when no package manager markers exist", { "package.json": "{not-json}" }, null],
   ] as const)("%s", async (_name, files, expected) => {
-    await withTestDir({ prefix: "aurotrone-detect-pm-" }, async (root) => {
+    await withTestDir({ prefix: "max-detect-pm-" }, async (root) => {
       for (const [file, content] of Object.entries(files)) {
         const target = path.join(root, file);
         await fs.mkdir(path.dirname(target), { recursive: true });
@@ -83,7 +83,7 @@ describe("detectPackageManager", () => {
   )(
     "detects $manager ownership for $packageFormat packages in $layout layouts",
     async ({ manager, layout, shrinkwrap }) => {
-      await withTestDir({ prefix: `aurotrone-detect-pm-${manager}-` }, async (base) => {
+      await withTestDir({ prefix: `max-detect-pm-${manager}-` }, async (base) => {
         const bunInstall = path.join(base, "custom-bun-home");
         const nodeModulesRoot =
           manager === "bun"
@@ -91,9 +91,9 @@ describe("detectPackageManager", () => {
             : path.join(base, `${manager}-global`, "node_modules");
         const packageRoot =
           layout === "virtual"
-            ? path.join(nodeModulesRoot, ".pnpm", "aurotrone@2026.5.27", "node_modules", "aurotrone")
-            : path.join(nodeModulesRoot, "aurotrone");
-        await writePublishedAurotroneRoot(packageRoot, { shrinkwrap });
+            ? path.join(nodeModulesRoot, ".pnpm", "max@2026.5.27", "node_modules", "max")
+            : path.join(nodeModulesRoot, "max");
+        await writePublishedMaxRoot(packageRoot, { shrinkwrap });
         if (manager === "pnpm") {
           await fs.writeFile(
             path.join(nodeModulesRoot, ".modules.yaml"),
@@ -124,13 +124,13 @@ describe("detectPackageManager", () => {
   ] as const)(
     "detects lockless Bun ownership with $name",
     async ({ installEnv, customGlobalDir }) => {
-      await withTestDir({ prefix: "aurotrone-detect-pm-bun-owner-" }, async (base) => {
+      await withTestDir({ prefix: "max-detect-pm-bun-owner-" }, async (base) => {
         const bunInstall = path.join(base, "owning-bun");
         const globalProject = customGlobalDir
           ? path.join(base, "custom-global-project")
           : path.join(bunInstall, "install", "global");
-        const packageRoot = path.join(globalProject, "node_modules", "aurotrone");
-        await writePublishedAurotroneRoot(packageRoot, { shrinkwrap: false });
+        const packageRoot = path.join(globalProject, "node_modules", "max");
+        await writePublishedMaxRoot(packageRoot, { shrinkwrap: false });
 
         await withEnvAsync(
           {
@@ -146,10 +146,10 @@ describe("detectPackageManager", () => {
   );
 
   it("keeps pnpm ownership through markerless global v11 virtual-store symlinks", async () => {
-    await withTestDir({ prefix: "aurotrone-detect-pm-pnpm-global-store-" }, async (base) => {
+    await withTestDir({ prefix: "max-detect-pm-pnpm-global-store-" }, async (base) => {
       const globalRoot = path.join(base, "pnpm-home", "global", "v11");
-      const installRoot = path.join(globalRoot, "install-aurotrone");
-      const linkedPackageRoot = path.join(installRoot, "node_modules", "aurotrone");
+      const installRoot = path.join(globalRoot, "install-max");
+      const linkedPackageRoot = path.join(installRoot, "node_modules", "max");
       const storePackageRoot = path.join(
         base,
         "pnpm-home",
@@ -157,23 +157,23 @@ describe("detectPackageManager", () => {
         "v11",
         "links",
         "@",
-        "aurotrone",
+        "max",
         "2026.7.2",
         "graph-hash",
         "node_modules",
-        "aurotrone",
+        "max",
       );
-      await writePublishedAurotroneRoot(storePackageRoot, { shrinkwrap: false });
+      await writePublishedMaxRoot(storePackageRoot, { shrinkwrap: false });
       await fs.mkdir(path.dirname(linkedPackageRoot), { recursive: true });
       await fs.writeFile(
         path.join(installRoot, "package.json"),
-        JSON.stringify({ private: true, dependencies: { aurotrone: "2026.7.2" } }),
+        JSON.stringify({ private: true, dependencies: { max: "2026.7.2" } }),
         "utf8",
       );
       await fs.writeFile(path.join(installRoot, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
       const symlinkType = process.platform === "win32" ? "junction" : "dir";
       await fs.symlink(storePackageRoot, linkedPackageRoot, symlinkType);
-      await fs.symlink(installRoot, path.join(globalRoot, "hash-aurotrone"), symlinkType);
+      await fs.symlink(installRoot, path.join(globalRoot, "hash-max"), symlinkType);
 
       await expect(detectPackageManager(linkedPackageRoot)).resolves.toBe("pnpm");
       await expect(detectPackageManager(await fs.realpath(linkedPackageRoot))).resolves.toBe(

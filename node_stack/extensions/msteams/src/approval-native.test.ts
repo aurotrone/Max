@@ -1,9 +1,9 @@
-import { isImplicitSameChatApprovalAuthorization } from "aurotrone/plugin-sdk/approval-auth-runtime";
-import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
-import type { ExecApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
-import type { ChannelOutboundPayloadHint } from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { isImplicitSameChatApprovalAuthorization } from "max/plugin-sdk/approval-auth-runtime";
+import type { ChannelApprovalKind } from "max/plugin-sdk/approval-handler-runtime";
+import type { ExecApprovalRequest } from "max/plugin-sdk/approval-runtime";
+import type { ChannelOutboundPayloadHint } from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { expect, it } from "vitest";
 import { resolveMSTeamsDirectTarget } from "./approval-auth.js";
 import {
@@ -17,11 +17,11 @@ const APPROVER_ID = "40a1a0ed-4ff2-4164-a219-55518990c197";
 const OTHER_USER_ID = "b2d381f1-36dd-4120-b6fb-8dd37388ff11";
 const CONVERSATION_ID = "19:channel@thread.tacv2";
 
-type TeamsConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["msteams"]>;
+type TeamsConfig = NonNullable<NonNullable<MaxConfig["channels"]>["msteams"]>;
 function createConfig(
   teams: Partial<TeamsConfig> = {},
-  approvals: AurotroneConfig["approvals"] = { exec: { enabled: true } },
-): AurotroneConfig {
+  approvals: MaxConfig["approvals"] = { exec: { enabled: true } },
+): MaxConfig {
   return {
     approvals,
     channels: {
@@ -70,7 +70,7 @@ const activeExecApprovalHint: ChannelOutboundPayloadHint = {
 };
 
 function authorize(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   senderId = APPROVER_ID,
   approvalKind: ChannelApprovalKind = "exec",
 ) {

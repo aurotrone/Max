@@ -1,8 +1,8 @@
-import { MAX_IMAGE_BYTES, saveRemoteMedia } from "aurotrone/plugin-sdk/media-runtime";
+import { MAX_IMAGE_BYTES, saveRemoteMedia } from "max/plugin-sdk/media-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildTlonInboundMediaPrompt, downloadMessageImages } from "./media.js";
 
-vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({
+vi.mock("max/plugin-sdk/media-runtime", () => ({
   MAX_IMAGE_BYTES: 6 * 1024 * 1024,
   saveRemoteMedia: vi.fn(),
 }));
@@ -27,7 +27,7 @@ describe("tlon monitor media", () => {
     saveMedia.mockImplementation(async ({ url }) => ({
       ...savedImage,
       id: `photo-${url}.png`,
-      path: `/tmp/aurotrone/media/inbound/${url.split("/").pop()}`,
+      path: `/tmp/max/media/inbound/${url.split("/").pop()}`,
     }));
 
     const result = await downloadMessageImages(urls.map(imageBlock));

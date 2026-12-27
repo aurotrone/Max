@@ -13,9 +13,9 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { useUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -28,7 +28,7 @@ import { handleSessionHistoryHttpRequest } from "./sessions-history-http.js";
 import { invokeGatewayTool } from "./tools-invoke-shared.js";
 
 const runtime = vi.hoisted(() => ({
-  cfg: { agents: { entries: { main: {} } } } as AurotroneConfig,
+  cfg: { agents: { entries: { main: {} } } } as MaxConfig,
   current: true,
   beforeMedia: undefined as (() => Promise<void>) | undefined,
   beforeHook: undefined as (() => Promise<void>) | undefined,
@@ -146,15 +146,15 @@ const server = createServer((req, res) => {
   });
 });
 beforeAll(async () => {
-  env = { AUROTRONE_STATE_DIR: tempDirs.make("http-incognito-authority-") };
+  env = { MAX_STATE_DIR: tempDirs.make("http-incognito-authority-") };
   location = {
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   };
   baseUrl = await listenLoopback(server);
 });
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
+  vi.stubEnv("MAX_STATE_DIR", env.MAX_STATE_DIR);
   runtime.current = true;
   runtime.beforeMedia = runtime.beforeHook = undefined;
   runtime.execute.mockClear();
@@ -168,7 +168,7 @@ afterAll(async () => {
   await closeHttpServer(server);
   await lastHandled;
   memorySessionActorOwners.closeDatabase(location);
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   vi.unstubAllEnvs();
 });
 async function seed() {

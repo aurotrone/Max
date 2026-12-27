@@ -10,9 +10,9 @@ import {
 } from "../node-host/config.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { withGatewayLockHeld } from "./state-migrations.gateway-lock.test-support.js";
 import {
@@ -29,7 +29,7 @@ const gateway = {
   port: 18443,
   tls: false,
   tlsFingerprint: "fixture-digest",
-  contextPath: "/aurotrone-gw",
+  contextPath: "/max-gw",
 };
 const nodeIdentity = {
   version: 1 as const,
@@ -43,14 +43,14 @@ const legacyConfig = { ...nodeIdentity, token: "test-token-placeholder" };
 describe("legacy node-host Doctor migration", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(() => {
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       cleanup();
     });
   });
 
   function useStateDir() {
-    const stateDir = tempDirs.make("aurotrone-node-host-migration-");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const stateDir = tempDirs.make("max-node-host-migration-");
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     return {
       env,
       stateDir,
@@ -78,7 +78,7 @@ describe("legacy node-host Doctor migration", () => {
     updatedAtMs: number,
     config: Partial<NodeHostConfig>,
   ) {
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         updateConfigMachineStateInDatabase(
           db,
@@ -152,7 +152,7 @@ describe("legacy node-host Doctor migration", () => {
   it("requires exclusive state ownership", async () => {
     const fixture = legacyFixture();
     const blocked = await withGatewayLockHeld(fixture.env, 18_789, fixture.migrate);
-    expect(blocked.warnings[0]).toContain("Aurotrone state database is busy");
+    expect(blocked.warnings[0]).toContain("Max state database is busy");
     expectUnimported(fixture);
   });
 
@@ -256,6 +256,6 @@ describe("legacy node-host Doctor migration", () => {
     });
     expect(result.warnings[0]).toContain("source or Doctor claim remains after cleanup");
     expect(fs.existsSync(sourcePath)).toBe(true);
-    await expect(loadNodeHostConfig(env)).rejects.toThrow("aurotrone doctor --fix");
+    await expect(loadNodeHostConfig(env)).rejects.toThrow("max doctor --fix");
   });
 });

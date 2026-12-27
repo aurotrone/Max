@@ -9,11 +9,11 @@ import {
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const marker = "AUROTRONE_E2E_OK";
+const marker = "MAX_E2E_OK";
 const reply = (text = marker) => ({ payloads: [{ text }] });
 const errorPayloads = [{ isError: true, text: marker }];
 function writeLog(content: string) {
-  const logPath = join(tempDirs.make("aurotrone-e2e-output-"), "output.log");
+  const logPath = join(tempDirs.make("max-e2e-output-"), "output.log");
   writeFileSync(logPath, content);
   return logPath;
 }

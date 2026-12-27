@@ -1,4 +1,4 @@
-import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { bedrockModel } from "./bedrock.test-support.js";
 import amazonBedrockPlugin from "./index.js";
@@ -37,7 +37,7 @@ it("retains the selected Ergo default through registration and catalog normaliza
     ...route,
     api: model.api,
     reasoning: normalized?.reasoning,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     modelProfileDefaultThinkingLevel: "high",
   });
   expect(policy).toMatchObject({ defaultLevel: "medium", requestedDefaultLevel: "high" });
@@ -55,7 +55,7 @@ describe("Amazon Bedrock registration cache policy", () => {
         {
           role: "user",
           content: [
-            { text: "Aurotrone runtime context:\nTransient context" },
+            { text: "Max runtime context:\nTransient context" },
             { image: { format: "png" } },
           ],
         },
@@ -74,7 +74,7 @@ describe("Amazon Bedrock registration cache policy", () => {
           {
             role: "user",
             content: [
-              { type: "text", text: "Aurotrone runtime context:\nTransient context" },
+              { type: "text", text: "Max runtime context:\nTransient context" },
               { type: "image", mimeType: "image/png", data: "AA==" },
             ],
             timestamp: 0,

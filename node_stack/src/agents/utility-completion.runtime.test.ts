@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -19,8 +19,8 @@ import {
   type UtilityCompletionRuntimeParams,
 } from "./utility-completion.js";
 
-type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
-function config(defaults: Defaults, models?: AurotroneConfig["models"]): AurotroneConfig {
+type Defaults = NonNullable<NonNullable<MaxConfig["agents"]>["defaults"]>;
+function config(defaults: Defaults, models?: MaxConfig["models"]): MaxConfig {
   return { agents: { defaults }, ...(models ? { models } : {}) };
 }
 
@@ -201,7 +201,7 @@ it("keeps utility auth available when the catalog contains another provider's tr
 
 it.each([
   ["claude-cli", { id: "claude-cli", kind: "cli", label: "Claude CLI" }],
-  [undefined, { id: "aurotrone", kind: "api", label: "Aurotrone Default" }],
+  [undefined, { id: "max", kind: "api", label: "Max Default" }],
 ] as const)("reports the selected owner for pin %s", async (pin, expected) => {
   await expect(resolveUtilityCompletionRuntimeForAgent(prepared(pin))).resolves.toEqual(expected);
 });
@@ -252,7 +252,7 @@ const answer = {
   text: "Generated utility answer",
   provider: "other",
   model: "backup",
-  owner: { kind: "harness", id: "aurotrone" },
+  owner: { kind: "harness", id: "max" },
 };
 type Request = Parameters<typeof runUtilityCompletion>[0];
 const request = async (overrides: Partial<Request>): Promise<Request> => ({

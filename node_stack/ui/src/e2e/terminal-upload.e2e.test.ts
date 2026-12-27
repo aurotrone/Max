@@ -22,7 +22,7 @@ const suite = createControlUiE2eSuite({
     `Playwright Chromium is not installed or cannot start at ${executablePath}. Run \`pnpm --dir ui exec playwright install --with-deps chromium\`.`,
 });
 
-const expectUploadSurface = process.env.AUROTRONE_TERMINAL_UPLOAD_EXPECT_PRESENT !== "0";
+const expectUploadSurface = process.env.MAX_TERMINAL_UPLOAD_EXPECT_PRESENT !== "0";
 
 suite.define(() => {
   it.skipIf(!expectUploadSurface)(
@@ -33,7 +33,7 @@ suite.define(() => {
         async ({ page }) => {
           await nativeAuth(page);
           const nativeTitle = "claude --resume 12345678…";
-          const stagedPath = "/tmp/aurotrone-terminal-upload/reviewer's notes.pdf";
+          const stagedPath = "/tmp/max-terminal-upload/reviewer's notes.pdf";
           const gateway = await installMockGateway(page, {
             featureMethods: ["terminal.open", "terminal.upload"],
             methodResponses: {
@@ -75,7 +75,7 @@ suite.define(() => {
           const input = (await gateway.getRequests("terminal.input"))[0]?.params as {
             data?: string;
           };
-          expect(input.data).toBe('"/tmp/aurotrone-terminal-upload/reviewer\'s notes.pdf"');
+          expect(input.data).toBe('"/tmp/max-terminal-upload/reviewer\'s notes.pdf"');
           expect(input.data).not.toMatch(/[\r\n]/);
           await expect.poll(async () => await page.locator(".tp-upload-card").count()).toBe(0);
           expect(await gateway.getRequests("terminal.upload")).toHaveLength(1);
@@ -92,9 +92,9 @@ suite.define(() => {
       },
       async ({ page }) => {
         await nativeAuth(page);
-        const stagedPath = "/tmp/aurotrone-terminal-upload/sample file.pdf";
-        const stagedNotesPath = "/tmp/aurotrone-terminal-upload/notes.txt";
-        const stagedDropPath = "/tmp/aurotrone-terminal-upload/dropped.png";
+        const stagedPath = "/tmp/max-terminal-upload/sample file.pdf";
+        const stagedNotesPath = "/tmp/max-terminal-upload/notes.txt";
+        const stagedDropPath = "/tmp/max-terminal-upload/dropped.png";
         const gateway = await installMockGateway(page, {
           deferredMethods: ["connect"],
           featureMethods: ["terminal.open", "terminal.upload"],
@@ -147,7 +147,7 @@ suite.define(() => {
           .poll(() => fill.evaluate((element) => element.getBoundingClientRect().right))
           .toBeCloseTo(halfTrack, 0);
         expect(await fill.evaluate((element) => element.clientWidth)).toBe(fillBoxWidth);
-        const relativeLockDirectory = ".aurotrone\\tmp\\aurotrone\\terminal-upload-lock";
+        const relativeLockDirectory = ".max\\tmp\\max\\terminal-upload-lock";
         const privatePath = "C:\\Users\\operator\\private\\request.log";
         const recoveryMessage =
           "terminal upload staging is busy; retry after other uploads finish. " +
@@ -194,8 +194,8 @@ suite.define(() => {
         const pickedInput = (await gateway.getRequests("terminal.input"))[0]?.params as {
           data?: string;
         };
-        expect(pickedInput.data).toContain("'/tmp/aurotrone-terminal-upload/sample file.pdf'");
-        expect(pickedInput.data).toContain("/tmp/aurotrone-terminal-upload/notes.txt");
+        expect(pickedInput.data).toContain("'/tmp/max-terminal-upload/sample file.pdf'");
+        expect(pickedInput.data).toContain("/tmp/max-terminal-upload/notes.txt");
         expect(pickedInput.data).not.toMatch(/[\r\n]/);
 
         await gateway.setMethodResponse("terminal.upload", { path: stagedDropPath, size: 3 });
@@ -220,7 +220,7 @@ suite.define(() => {
         const droppedInput = (await gateway.getRequests("terminal.input")).at(-1)?.params as {
           data?: string;
         };
-        expect(droppedInput.data).toContain("/tmp/aurotrone-terminal-upload/dropped.png");
+        expect(droppedInput.data).toContain("/tmp/max-terminal-upload/dropped.png");
         expect(droppedInput.data).not.toMatch(/[\r\n]/);
 
         await gateway.setMethodResponse("terminal.upload", { path: stagedPath, size: 4 });
@@ -243,7 +243,7 @@ suite.define(() => {
         const recoveredInput = (await gateway.getRequests("terminal.input")).at(-1)?.params as {
           data?: string;
         };
-        expect(recoveredInput.data).toContain("'/tmp/aurotrone-terminal-upload/sample file.pdf'");
+        expect(recoveredInput.data).toContain("'/tmp/max-terminal-upload/sample file.pdf'");
         expect(recoveredInput.data).not.toContain("blocked.zip");
         expect(recoveredInput.data).not.toMatch(/[\r\n]/);
         expect((await gateway.getRequests("terminal.upload")).length).toBe(6);
@@ -260,7 +260,7 @@ suite.define(() => {
         await page.getByRole("button", { name: "Cancel" }).click();
         await expect.poll(async () => await page.locator(".tp-upload-card").count()).toBe(0);
         await gateway.resolveDeferred("terminal.upload", {
-          path: "/tmp/aurotrone-terminal-upload/cancelled.zip",
+          path: "/tmp/max-terminal-upload/cancelled.zip",
           size: 3,
         });
         await page.waitForTimeout(100);
@@ -285,7 +285,7 @@ suite.define(() => {
         async ({ page }) => {
           const pasteShortcut = process.platform === "darwin" ? "Meta+V" : "Control+V";
           const sessionKey = "agent:main:terminal-paste-e2e";
-          const stagedPath = "/tmp/aurotrone-terminal-upload/pasted.png";
+          const stagedPath = "/tmp/max-terminal-upload/pasted.png";
           const gateway = await installMockGateway(page, {
             sessionKey,
             sessions: [createControlUiSessionRow(sessionKey, "Paste surface", 1_790_000_000_000)],
@@ -295,8 +295,8 @@ suite.define(() => {
 
           await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
           await waitForControlUiGatewayReady(page);
-          const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
-          const embedded = page.locator('[data-panel-slot="terminal"] aurotrone-terminal-panel');
+          const pane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
+          const embedded = page.locator('[data-panel-slot="terminal"] max-terminal-panel');
           await openChatSidePanelType(pane, "Terminal");
           await gateway.waitForRequest("terminal.open");
 

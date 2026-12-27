@@ -28,12 +28,12 @@ let responseGate: { method: string; entered: () => void; release: Promise<void> 
 const configDirectories = new Set<string>();
 const mcpConfig = {
   mcpServers: {
-    aurotrone: {
+    max: {
       type: "http",
       url: "http://127.0.0.1:9999/mcp",
       headers: {
-        Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-        "x-session-key": "${AUROTRONE_MCP_SESSION_KEY}",
+        Authorization: "Bearer ${MAX_MCP_TOKEN}",
+        "x-session-key": "${MAX_MCP_SESSION_KEY}",
       },
     },
   },
@@ -43,7 +43,7 @@ const grant = (sessionKey = "agent:main:main") => ({
   token: "tok-123",
   expiresAtMs: 2_000_000_000_000,
   mcpConfig: structuredClone(mcpConfig),
-  env: { AUROTRONE_MCP_TOKEN: "tok-123" },
+  env: { MAX_MCP_TOKEN: "tok-123" },
 });
 vi.mock("node:child_process", () => ({
   spawn: vi.fn(() => {
@@ -121,9 +121,9 @@ import { registerAttachCli } from "./attach-cli.js";
 const activeActions = new Set<Promise<void>>();
 function runAttach(...args: string[]) {
   const action = (async () => {
-    const program = new Command().name("aurotrone").exitOverride();
+    const program = new Command().name("max").exitOverride();
     await registerAttachCli(program);
-    await program.parseAsync(["node", "aurotrone", "attach", ...args]);
+    await program.parseAsync(["node", "max", "attach", ...args]);
   })();
   const settled = action.catch(() => {});
   activeActions.add(settled);
@@ -139,7 +139,7 @@ async function waitForSpawn(action: Promise<void>) {
 }
 const calls = (method: string) => gatewayCalls.filter((call) => call.method === method);
 
-describe("aurotrone attach (action)", () => {
+describe("max attach (action)", () => {
   beforeEach(() => {
     spawned = createDeferred();
     revokeStarted = createDeferred();
@@ -211,7 +211,7 @@ describe("aurotrone attach (action)", () => {
         [
           "Session reference is ambiguous:",
           ...expectedLines,
-          "Pass a longer reference. Run `aurotrone sessions list` to choose a full session key.",
+          "Pass a longer reference. Run `max sessions list` to choose a full session key.",
         ].join("\n"),
       );
       expect(Buffer.from(error.message, "utf8").toString("utf8")).toBe(error.message);
@@ -439,7 +439,7 @@ describe("aurotrone attach (action)", () => {
       vi.mocked(callGateway).mockResolvedValueOnce({
         ...grant("agent:main:x"),
         expiresAtMs,
-        mcpConfig: { mcpServers: { aurotrone: {} } },
+        mcpConfig: { mcpServers: { max: {} } },
         env: {},
       });
       vi.mocked(defaultRuntime.exit).mockImplementation((code) => {

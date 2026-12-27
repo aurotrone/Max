@@ -13,8 +13,8 @@ import { getActiveMemorySearchManagerCore } from "../plugins/memory-runtime.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { discoverConfigSecretTargetsByIds } from "../secrets/target-registry.js";
 import { listDefaultAgentDatabasePaths } from "../state/agent-database-path-discovery.js";
-import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { inspectMaxRegisteredAgentDatabases } from "../state/max-agent-db-registry-listing.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { runTasksWithConcurrency } from "../utils/run-with-concurrency.js";
 import { resolveMemoryRebuildConcurrency } from "./doctor-database-port-memory-concurrency.js";
 
@@ -32,7 +32,7 @@ function failed(target: MemoryRebuildTarget, reason: string): MemoryRebuildResul
   return {
     ...target,
     status: "failed",
-    warning: `${reason} Run: aurotrone memory index --agent ${target.agentId}`,
+    warning: `${reason} Run: max memory index --agent ${target.agentId}`,
   };
 }
 
@@ -55,11 +55,11 @@ export async function rebuildPortedAgentMemory(params: {
       runLocal: async ({ env, assertCurrent }) => {
         const config = await createConfigIO({
           env,
-          configPath: env.AUROTRONE_CONFIG_PATH,
+          configPath: env.MAX_CONFIG_PATH,
           observe: false,
           pluginValidation: "skip",
         }).loadConfigAsync({ assertCurrent });
-        const registered = await inspectAurotroneRegisteredAgentDatabases({ env });
+        const registered = await inspectMaxRegisteredAgentDatabases({ env });
         const known = new Map(
           [
             ...registered,
@@ -82,7 +82,7 @@ export async function rebuildPortedAgentMemory(params: {
           if (
             !configured.has(target.agentId) ||
             path.resolve(target.path) !==
-              resolveAurotroneAgentSqlitePath({
+              resolveMaxAgentSqlitePath({
                 agentId: target.agentId,
                 env,
               })

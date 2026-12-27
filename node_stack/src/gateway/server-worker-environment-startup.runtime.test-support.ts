@@ -61,7 +61,7 @@ export function createWorkerStartupRuntime(
 function workerStartupReceipt() {
   return {
     bundleHash: "a".repeat(64),
-    aurotroneVersion: "2026.8.14",
+    maxVersion: "2026.8.14",
     protocolFeatures: ["worker-heartbeat-v1"],
     installKind: "bundle" as const,
   };

@@ -16,9 +16,9 @@ import { applySessionEntryExactReplacements } from "../config/sessions/session-a
 import { onSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
-import * as stateReads from "../state/aurotrone-state-db-readonly.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
+import * as stateReads from "../state/max-state-db-readonly.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { sessionMutationHandlers } from "./server-methods/sessions-mutations.js";
 import type { RespondFn } from "./server-methods/types.js";
@@ -43,8 +43,8 @@ afterEach(() => {
 
 const cfg = { agents: { entries: { main: {} } } };
 function withRegistryState(run: () => Promise<void>) {
-  return withAurotroneTestState(
-    { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
+  return withMaxTestState(
+    { scenario: "minimal", env: { MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     run,
   );
 }
@@ -53,7 +53,7 @@ it("joins a disposed projection after its database scope closes", async () => {
   await withRegistryState(async () => {
     setRuntimeConfigSnapshot(cfg);
     clearSubagentRunsReadCacheForTest();
-    const maintenance = createAurotroneDatabaseMaintenanceScope();
+    const maintenance = createMaxDatabaseMaintenanceScope();
     try {
       using projection = await maintenance.run(async () => {
         const value = await createTestProjection({ cfg, modelCatalog: [] });
@@ -153,8 +153,8 @@ it.each([
         await projection.ensureMaterialized();
         const captured = projection.capture(query);
         expect(captured?.entry?.sessionId).toBe(kind === "new" ? undefined : previousSessionId);
-        const executeRead = stateReads.executeExistingAurotroneStateRead;
-        vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
+        const executeRead = stateReads.executeExistingMaxStateRead;
+        vi.spyOn(stateReads, "executeExistingMaxStateRead").mockImplementation(
           async (...args) => {
             const result = await executeRead(...args);
             if (args[1].type === "subagents.sessionList") {
@@ -178,7 +178,7 @@ it.each([
             params: { key, archived: true, expectedSessionId: sessionId },
             client: makeGatewayClient({
               connId: "archive-during-recovery-client",
-              clientId: "aurotrone-control-ui",
+              clientId: "max-control-ui",
               mode: "webchat",
               scopes: ["operator.read", "operator.write"],
             }),

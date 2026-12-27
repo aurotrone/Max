@@ -2,7 +2,7 @@ import { watch } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { linkUserChannelIdentity } from "../state/user-channel-identities.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -12,7 +12,7 @@ import { isManagedServiceInspectionCommand } from "./update-managed-service-hand
 
 export async function prepareManagedServiceProfileRequester(
   options: ManagedServiceBoundaryOptions | undefined,
-  env: NodeJS.ProcessEnv & { AUROTRONE_CONFIG_PATH: string },
+  env: NodeJS.ProcessEnv & { MAX_CONFIG_PATH: string },
 ) {
   if (!options?.profileRequester) {
     return options;
@@ -27,10 +27,10 @@ export async function prepareManagedServiceProfileRequester(
     sessions: { others: "write" },
     accessPolicyPlugin: "test-handoff-policy",
   };
-  const profileConfig: AurotroneConfig = {
+  const profileConfig: MaxConfig = {
     gateway: { roles: { default: "admin", definitions: { admin } } },
   };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(profileConfig));
+  await fs.writeFile(env.MAX_CONFIG_PATH, JSON.stringify(profileConfig));
   return {
     ...options,
     requester: {

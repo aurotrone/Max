@@ -1,12 +1,12 @@
 import {
-  executeExistingAurotroneStateRead,
-  getActiveAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  executeExistingMaxStateRead,
+  getActiveMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import {
-  captureAurotroneStateWorkerContext,
-  captureAurotroneStateReadContext,
-} from "../state/aurotrone-state-worker-context.js";
+  captureMaxStateWorkerContext,
+  captureMaxStateReadContext,
+} from "../state/max-state-worker-context.js";
 import type { DeviceBootstrapBoundContextInput } from "./device-bootstrap.worker-types.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import { captureDevicePairingPublication } from "./device-pairing-publication.js";
@@ -22,10 +22,10 @@ async function readPairing<Command extends DevicePairingReadCommand>(
   current = false,
   prepareNodes = false,
 ) {
-  const options = baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {};
-  const context = captureAurotroneStateWorkerContext(options);
+  const options = baseDir ? { env: { ...process.env, MAX_STATE_DIR: baseDir } } : {};
+  const context = captureMaxStateWorkerContext(options);
   const selected = { path: context.admission.databasePath, env: context.environment };
-  const snapshot = current ? undefined : getActiveAurotroneStateDatabaseReadSnapshot(selected);
+  const snapshot = current ? undefined : getActiveMaxStateDatabaseReadSnapshot(selected);
   const read = async () => {
     const publication = captureDevicePairingPublication(context.admission);
     const nodes = prepareNodes && !snapshot ? publication.readNodes() : undefined;
@@ -39,7 +39,7 @@ async function readPairing<Command extends DevicePairingReadCommand>(
         command.type === "devicePairing.list" && !snapshot
           ? { ...command, publishedRevision: publication.completeRevision() }
           : command;
-      reply = await executeExistingAurotroneStateRead(selected, selectedCommand, { current });
+      reply = await executeExistingMaxStateRead(selected, selectedCommand, { current });
     } catch (error) {
       if (!snapshot) {
         publication.fail();
@@ -109,9 +109,9 @@ export async function readCurrentPairedDevice<T>(
   read: (device: PairedDevice | null) => T,
   baseDir?: string,
 ): Promise<T> {
-  const context = captureAurotroneStateReadContext(
-    resolveAurotroneStateSqlitePath(
-      baseDir ? { ...process.env, AUROTRONE_STATE_DIR: baseDir } : process.env,
+  const context = captureMaxStateReadContext(
+    resolveMaxStateSqlitePath(
+      baseDir ? { ...process.env, MAX_STATE_DIR: baseDir } : process.env,
     ),
   );
   let device = captureDevicePairingPublication(context.admission).readDevice(deviceId.trim());

@@ -7,14 +7,14 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { createSessionMembershipProjection } from "../../gateway/session-membership-projection.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  isAurotroneAgentDatabaseOpen,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  isMaxAgentDatabaseOpen,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.runtime.js";
 import {
   deleteSessionEntryLifecycle,
@@ -56,7 +56,7 @@ async function withSharingState(
   run: (scope: Scope, operations: ReturnType<typeof sharing>) => Promise<void>,
   entry: Parameters<typeof upsertSessionEntryCore>[1] = { sessionId: "session-main", updatedAt: 1 },
 ) {
-  await withAurotroneTestState({ layout: "state-only" }, async ({ env }) => {
+  await withMaxTestState({ layout: "state-only" }, async ({ env }) => {
     await captureRuntimeConfigAsyncReader()();
     const scope = { agentId: "main", env, sessionKey: "agent:main:main" };
     await upsertSessionEntryCore(scope, entry);
@@ -77,7 +77,7 @@ it("joins exited maintenance leases before removing sharing fixture state", asyn
     (data, nativeLocations) => {
       const worker = spawn(data, nativeLocations);
       const databaseOptions = expect.objectContaining({
-        env: expect.objectContaining({ AUROTRONE_STATE_DIR: fixtureRoot }),
+        env: expect.objectContaining({ MAX_STATE_DIR: fixtureRoot }),
       });
       if (
         expect
@@ -98,18 +98,18 @@ it("joins exited maintenance leases before removing sharing fixture state", asyn
     const raw = run(params);
     if (
       params.plan.kind === "maintenance-plan" &&
-      params.plan.databaseOptions.env?.AUROTRONE_STATE_DIR === fixtureRoot
+      params.plan.databaseOptions.env?.MAX_STATE_DIR === fixtureRoot
     ) {
       maintenance.resolve({ raw });
     }
     return raw;
   });
-  await withAurotroneTestState({ layout: "state-only" }, async ({ stateDir: dir, env }) => {
+  await withMaxTestState({ layout: "state-only" }, async ({ stateDir: dir, env }) => {
     await captureRuntimeConfigAsyncReader()();
     fixtureRoot = dir;
     const scope = { agentId: "main", env, sessionKey: "agent:main:main" };
     await upsertSessionEntryCore(scope, { sessionId: "session-main", updatedAt: 1 });
-    expect(isAurotroneAgentDatabaseOpen(resolveAurotroneAgentSqlitePath(scope))).toBe(false);
+    expect(isMaxAgentDatabaseOpen(resolveMaxAgentSqlitePath(scope))).toBe(false);
     const sql = observeHostDataSql();
     try {
       expect(await (await maintenance.promise).raw).toMatchObject({ kind: "maintenance-plan" });
@@ -121,7 +121,7 @@ it("joins exited maintenance leases before removing sharing fixture state", asyn
     } finally {
       sql.restore();
     }
-    expect(isAurotroneAgentDatabaseOpen(resolveAurotroneAgentSqlitePath(scope))).toBe(false);
+    expect(isMaxAgentDatabaseOpen(resolveMaxAgentSqlitePath(scope))).toBe(false);
     await expect(
       reclamation.runSqliteSessionReclamation({
         plan: finalization({
@@ -140,7 +140,7 @@ it("joins exited maintenance leases before removing sharing fixture state", asyn
     await worker.terminate();
   });
   expect(fs.existsSync(fixtureRoot)).toBe(false);
-  await closeAurotroneAgentDatabasesAsync(fixtureRoot);
+  await closeMaxAgentDatabasesAsync(fixtureRoot);
 });
 
 it("publishes membership changes only after their containing transaction commits", async () => {
@@ -153,7 +153,7 @@ it("publishes membership changes only after their containing transaction commits
       identityId,
       present,
     });
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     const stopFacts = sessionChanges.subscribeFacts((change) => changes.push(change));
     const stop = sessionChanges.subscribe(() => {
       members.push(
@@ -161,7 +161,7 @@ it("publishes membership changes only after their containing transaction commits
       );
     });
     try {
-      runAurotroneAgentWriteTransaction(() => {
+      runMaxAgentWriteTransaction(() => {
         add("guest");
         expect(changes).toEqual([]);
       }, scope);
@@ -169,7 +169,7 @@ it("publishes membership changes only after their containing transaction commits
         expect.objectContaining({
           agentId: scope.agentId,
           sessionKey: scope.sessionKey,
-          storePath: resolveAurotroneAgentSqlitePath(scope),
+          storePath: resolveMaxAgentSqlitePath(scope),
           facts: fact("guest", true),
         }),
       ]);
@@ -177,7 +177,7 @@ it("publishes membership changes only after their containing transaction commits
       changes.length = 0;
       members.length = 0;
       expect(() =>
-        runAurotroneAgentWriteTransaction(() => {
+        runMaxAgentWriteTransaction(() => {
           remove("guest");
           expect(changes).toEqual([]);
           throw new Error("rollback");
@@ -188,7 +188,7 @@ it("publishes membership changes only after their containing transaction commits
       expect(members).toEqual([[]]);
       changes.length = 0;
       members.length = 0;
-      runAurotroneAgentWriteTransaction(() => {
+      runMaxAgentWriteTransaction(() => {
         add("transient");
         remove("transient");
         expect(changes).toEqual([]);
@@ -208,13 +208,13 @@ it("reads existing and missing memberships without opening or creating writable 
   await withSharingState(async (scope) => {
     const missingScope = { ...scope, agentId: "missing", sessionKey: "agent:missing:main" };
     addSessionMember(scope, memberRow("guest", 2));
-    const databasePath = resolveAurotroneAgentSqlitePath(scope);
-    const missingPath = resolveAurotroneAgentSqlitePath(missingScope);
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    const databasePath = resolveMaxAgentSqlitePath(scope);
+    const missingPath = resolveMaxAgentSqlitePath(missingScope);
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
 
     expect(await readMembers(scope)).toEqual([memberRow("guest", 2)]);
-    expect(isAurotroneAgentDatabaseOpen(databasePath)).toBe(false);
+    expect(isMaxAgentDatabaseOpen(databasePath)).toBe(false);
     expect(await readMembers(missingScope)).toEqual([]);
     expect(fs.existsSync(missingPath)).toBe(false);
   });
@@ -222,9 +222,9 @@ it("reads existing and missing memberships without opening or creating writable 
 
 it("does not recreate a missing canonical membership table", async () => {
   await withSharingState(async (scope) => {
-    const databasePath = resolveAurotroneAgentSqlitePath(scope);
-    await closeAurotroneAgentDatabasesAsync();
-    closeAurotroneAgentDatabasesForTest();
+    const databasePath = resolveMaxAgentSqlitePath(scope);
+    await closeMaxAgentDatabasesAsync();
+    closeMaxAgentDatabasesForTest();
     using database = new DatabaseSync(databasePath);
     database.exec("DROP TABLE session_members;");
 
@@ -295,7 +295,7 @@ it.each([
     await withSharingState(
       async (scope, { add, remove }) => {
         add("existing");
-        const database = openAurotroneAgentDatabase(scope);
+        const database = openMaxAgentDatabase(scope);
         database.db
           .prepare(
             "UPDATE session_nodes SET current_session_id = ?, entry_json = ? WHERE session_key = ?",
@@ -343,7 +343,7 @@ it("rejects stale member writes after entry-only deletion leaves a placeholder",
       await deleteSessionEntryLifecycle({
         agentId: "main",
         archiveTranscript: false,
-        storePath: openAurotroneAgentDatabase(scope).path,
+        storePath: openMaxAgentDatabase(scope).path,
         target: { canonicalKey: scope.sessionKey, storeKeys: [scope.sessionKey] },
       });
 
@@ -373,7 +373,7 @@ it("round-trips optional member access through the writer, worker, and replaceme
       { identityId: "reader", addedBy: "owner", addedAt: 2, access: "suggest" },
     ];
     expect(await operations.read()).toEqual(expected);
-    const database = openAurotroneAgentDatabase(scope);
+    const database = openMaxAgentDatabase(scope);
     expect(
       readExactSessionEntryFactsInDatabase(database, [scope.sessionKey]).members[scope.sessionKey],
     ).toEqual(expected);

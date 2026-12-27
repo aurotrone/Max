@@ -70,7 +70,7 @@ describe("config form map key ownership", () => {
     ({ kind, attempt, reason }) => {
       const value = {
         aliases: {
-          primary: kind === "redacted" ? "__AUROTRONE_REDACTED__" : "west",
+          primary: kind === "redacted" ? "__MAX_REDACTED__" : "west",
           backup: "east",
         },
       };
@@ -92,7 +92,7 @@ describe("config form map key ownership", () => {
       expect(feedback.hidden).toBe(false);
       expect(feedback.getAttribute("role")).toBe("alert");
       expect(feedback.textContent).toContain(reason);
-      expect(feedback.textContent).not.toContain("__AUROTRONE_REDACTED__");
+      expect(feedback.textContent).not.toContain("__MAX_REDACTED__");
       expect(feedback.textContent).not.toContain("west");
       expect(state.configForm).toEqual(value);
       renderValue();
@@ -138,7 +138,7 @@ describe("config form map key ownership", () => {
       edit(input('[aria-label="Key: primary"]'), name);
     } else {
       add();
-      const host = container.querySelector<HTMLElement>("aurotrone-config-form-collection-draft")!;
+      const host = container.querySelector<HTMLElement>("max-config-form-collection-draft")!;
       flush();
       edit(input("[data-collection-draft-key]", host), name, "input");
       edit(input("[data-collection-draft-value]", host), "before", "input");

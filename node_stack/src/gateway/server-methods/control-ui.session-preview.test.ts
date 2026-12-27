@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
@@ -10,14 +10,14 @@ import {
   replaceSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
   captureActivePluginRegistrySnapshot,
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { ControlUiSessionPreview } from "../control-ui-contract.js";
 import {
   bindSessionRowProjection,
@@ -65,7 +65,7 @@ function observeTranscript(match: (row: sessionRows.MaterializedRow) => boolean)
   return published.promise;
 }
 
-async function createPreviewContext(cfg: AurotroneConfig = {}, getRuntimeConfig = () => cfg) {
+async function createPreviewContext(cfg: MaxConfig = {}, getRuntimeConfig = () => cfg) {
   const projection = await createSessionRowProjection({ cfg });
   onTestFinished(() => projection.dispose());
   await projection.ensureMaterialized();
@@ -76,7 +76,7 @@ describe("controlUi.sessionPreview", () => {
   it.for(["active", "archived"])(
     "returns a renamed %s preview without waiting for native runtime ownership",
     async (state, { signal }) => {
-      await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      await withMaxTestState({ scenario: "minimal" }, async () => {
         const cfg = { agents: { entries: { main: {} } } };
         setRuntimeConfigSnapshot(cfg);
         const scope = { agentId: "main", sessionKey: "agent:main:preview-owner" };
@@ -162,7 +162,7 @@ describe("controlUi.sessionPreview", () => {
   );
 
   it("replies in the same authorization frame before queued visibility revocation", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:dashboard:preview-response-frame";
       const scope = { agentId: "main", sessionKey };
@@ -203,7 +203,7 @@ describe("controlUi.sessionPreview", () => {
   });
 
   it("rechecks exact-key visibility after compact registry preparation", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:dashboard:preparing-preview";
       const scope = { agentId: "main", sessionKey };
@@ -241,8 +241,8 @@ describe("controlUi.sessionPreview", () => {
   });
 
   it("keeps the resolved owner without host SQL when previewing a qualified global main alias", async () => {
-    await withAurotroneTestState({ label: "hover-global-owner" }, async () => {
-      const cfg: AurotroneConfig = {
+    await withMaxTestState({ label: "hover-global-owner" }, async () => {
+      const cfg: MaxConfig = {
         session: { scope: "global" },
         agents: { entries: { main: {}, research: {} } },
       };
@@ -297,7 +297,7 @@ describe("controlUi.sessionPreview", () => {
   });
 
   it("returns bounded, original metadata for one session", async () => {
-    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    await withMaxTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const secret = "sk-test-session-preview-secret-1234567890";
       const scope = {

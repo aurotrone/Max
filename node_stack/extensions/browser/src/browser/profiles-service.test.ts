@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { BrowserProfileConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { expectDefined } from "@max/normalization-core";
+import type { BrowserProfileConfig, MaxConfig } from "max/plugin-sdk/config-contracts";
+import { readRuntimeConfig as getRuntimeConfig } from "max/plugin-sdk/runtime-config-snapshot";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test-support.js";
-import { resolveAurotroneUserDataDir } from "./chrome.js";
+import { resolveMaxUserDataDir } from "./chrome.js";
 import type { BrowserRouteContext, BrowserServerState } from "./server-context.js";
 import {
   enqueueProfileStart,
@@ -19,10 +19,10 @@ import { movePathToTrash } from "./trash.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const configMocks = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
-  getRuntimeConfigSourceSnapshot: vi.fn<() => AurotroneConfig | null>(() => null),
-  writeConfigFile: vi.fn<(cfg: AurotroneConfig) => Promise<void>>(async (_cfg) => {}),
-  mutateConfigFile: vi.fn(async (params: { mutate: (draft: AurotroneConfig) => unknown }) => {
+  getRuntimeConfig: vi.fn<() => MaxConfig>(),
+  getRuntimeConfigSourceSnapshot: vi.fn<() => MaxConfig | null>(() => null),
+  writeConfigFile: vi.fn<(cfg: MaxConfig) => Promise<void>>(async (_cfg) => {}),
+  mutateConfigFile: vi.fn(async (params: { mutate: (draft: MaxConfig) => unknown }) => {
     const draft = structuredClone(configMocks.getRuntimeConfig());
     const result = await params.mutate(draft);
     await configMocks.writeConfigFile(draft);
@@ -32,20 +32,20 @@ const configMocks = vi.hoisted(() => ({
 const writeConfigFile = configMocks.writeConfigFile;
 const lifecycleMocks = vi.hoisted(() => ({
   closeChromeMcpSession: vi.fn(async () => false),
-  stopAurotroneChrome: vi.fn(async () => {}),
-  stopOwnedAurotroneChrome: vi.fn<typeof import("./chrome.js").stopOwnedAurotroneChrome>(),
+  stopMaxChrome: vi.fn(async () => {}),
+  stopOwnedMaxChrome: vi.fn<typeof import("./chrome.js").stopOwnedMaxChrome>(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/config-mutation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/config-mutation")>()),
-  replaceConfigFile: vi.fn(async ({ nextConfig }: { nextConfig: AurotroneConfig }) => {
+vi.mock("max/plugin-sdk/config-mutation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/config-mutation")>()),
+  replaceConfigFile: vi.fn(async ({ nextConfig }: { nextConfig: MaxConfig }) => {
     await configMocks.writeConfigFile(nextConfig);
   }),
   mutateConfigFile: configMocks.mutateConfigFile,
 }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: configMocks.getRuntimeConfig,
   getRuntimeConfigSourceSnapshot: configMocks.getRuntimeConfigSourceSnapshot,
 }));
@@ -64,9 +64,9 @@ vi.mock("./pw-ai-module.js", () => ({
 }));
 
 vi.mock("./chrome.js", () => ({
-  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-test/aurotrone/user-data"),
-  stopAurotroneChrome: lifecycleMocks.stopAurotroneChrome,
-  stopOwnedAurotroneChrome: lifecycleMocks.stopOwnedAurotroneChrome,
+  resolveMaxUserDataDir: vi.fn(() => "/tmp/max-test/max/user-data"),
+  stopMaxChrome: lifecycleMocks.stopMaxChrome,
+  stopOwnedMaxChrome: lifecycleMocks.stopOwnedMaxChrome,
 }));
 
 const [
@@ -110,14 +110,14 @@ function writtenProfiles() {
   return expectDefined(writtenBrowserConfig().profiles, "written browser profiles");
 }
 
-const AUROTRONE_PROFILE = { cdpPort: 18800, color: "#FF4500" } as const;
+const MAX_PROFILE = { cdpPort: 18800, color: "#FF4500" } as const;
 const WORK_PROFILE = { cdpPort: 18801, color: "#0066CC" };
 
 function profileConfig(
   profiles: Record<string, BrowserProfileConfig>,
-  defaultProfile = "aurotrone",
-): AurotroneConfig {
-  return { browser: { defaultProfile, profiles: { aurotrone: AUROTRONE_PROFILE, ...profiles } } };
+  defaultProfile = "max",
+): MaxConfig {
+  return { browser: { defaultProfile, profiles: { max: MAX_PROFILE, ...profiles } } };
 }
 
 function profileRuntime(state: BrowserServerState) {
@@ -150,7 +150,7 @@ async function pendingStart(
 function localUserDataDir(prefix: string, createUserData = true) {
   const userDataDir = path.join(tempDirs.make(prefix), "work", "user-data");
   fs.mkdirSync(createUserData ? userDataDir : path.dirname(userDataDir), { recursive: true });
-  vi.mocked(resolveAurotroneUserDataDir).mockReturnValue(userDataDir);
+  vi.mocked(resolveMaxUserDataDir).mockReturnValue(userDataDir);
   return userDataDir;
 }
 
@@ -169,7 +169,7 @@ describe("BrowserProfilesService", () => {
   beforeEach(() => {
     getChromeMcpModule.clear();
     vi.resetAllMocks();
-    lifecycleMocks.stopOwnedAurotroneChrome.mockResolvedValue({ status: "not-running" });
+    lifecycleMocks.stopOwnedMaxChrome.mockResolvedValue({ status: "not-running" });
     vi.mocked(getRuntimeConfig).mockReturnValue({ browser: { profiles: {} } });
   });
 
@@ -189,7 +189,7 @@ describe("BrowserProfilesService", () => {
       const createdProfile = expectDefined(createdProfiles[profileName], "created browser profile");
       vi.mocked(getRuntimeConfig).mockReturnValue({
         browser: {
-          defaultProfile: "aurotrone",
+          defaultProfile: "max",
           profiles: { [profileName]: createdProfile },
         },
       });
@@ -294,7 +294,7 @@ describe("BrowserProfilesService", () => {
     );
     await expect(service.deleteProfile("chrome-live")).resolves.toMatchObject({ deleted: false });
     expect(ctx.forProfile).not.toHaveBeenCalled();
-    expect(resolveAurotroneUserDataDir).not.toHaveBeenCalled();
+    expect(resolveMaxUserDataDir).not.toHaveBeenCalled();
     expect(movePathToTrash).not.toHaveBeenCalled();
   });
 
@@ -316,7 +316,7 @@ describe("BrowserProfilesService", () => {
 
   it("preserves profile config and data when a live browser cannot be safely stopped", async () => {
     const { service, state } = createDeletionFixture();
-    lifecycleMocks.stopOwnedAurotroneChrome.mockResolvedValueOnce({
+    lifecycleMocks.stopOwnedMaxChrome.mockResolvedValueOnce({
       status: "unverified",
       reason: "managed process identity changed",
     });
@@ -332,7 +332,7 @@ describe("BrowserProfilesService", () => {
 
   it("keeps local data and reports deleted=false when Trash rejects", async () => {
     const { service, state } = createDeletionFixture();
-    const userDataDir = localUserDataDir("aurotrone-trash-failure-", false);
+    const userDataDir = localUserDataDir("max-trash-failure-", false);
     vi.mocked(movePathToTrash).mockRejectedValueOnce(new Error("Trash unavailable"));
 
     await expect(service.deleteProfile("work")).resolves.toMatchObject({ deleted: false });
@@ -344,7 +344,7 @@ describe("BrowserProfilesService", () => {
   it("cleans a pending managed start before persisting deletion", async () => {
     const { service, state } = createDeletionFixture();
     const runtime = profileRuntime(state);
-    const userDataDir = localUserDataDir("aurotrone-delete-race-");
+    const userDataDir = localUserDataDir("max-delete-race-");
     const launch = Promise.withResolvers<void>();
     const running = {
       pid: 42,
@@ -359,7 +359,7 @@ describe("BrowserProfilesService", () => {
       runtime.running = running;
     });
     const order: string[] = [];
-    lifecycleMocks.stopAurotroneChrome.mockImplementationOnce(async () => {
+    lifecycleMocks.stopMaxChrome.mockImplementationOnce(async () => {
       order.push("stop");
     });
     configMocks.writeConfigFile.mockImplementationOnce(async () => {

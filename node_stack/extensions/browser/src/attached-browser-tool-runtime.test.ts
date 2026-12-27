@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -42,7 +42,7 @@ it("uses the authenticated attach-only bridge and preserves normalized artifact 
   expect(bridgeParams.authToken).toMatch(/^[A-Za-z0-9_-]{40,}$/u);
   expect(bridgeParams.resolved.defaultProfile).toBe("worker");
   expect(bridgeParams.resolved.profiles).toEqual({
-    worker: { driver: "aurotrone", attachOnly: true, cdpUrl },
+    worker: { driver: "max", attachOnly: true, cdpUrl },
   });
 
   await bridgeParams.onEnsureAttachTarget();

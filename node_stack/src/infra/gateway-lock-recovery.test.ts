@@ -23,11 +23,11 @@ afterEach(() => vi.restoreAllMocks());
 
 function fixturePaths() {
   const root = tempDirs.make("gateway-lock-recovery-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
+  vi.stubEnv("MAX_STATE_DIR", root);
+  vi.stubEnv("MAX_CONFIG_PATH", path.join(root, "max.json"));
   const env = process.env;
   const paths = resolveGatewayLockPaths(env);
-  const databasePath = path.join(root, "state", "aurotrone.sqlite");
+  const databasePath = path.join(root, "state", "max.sqlite");
   return { env, paths, databasePath };
 }
 
@@ -183,12 +183,12 @@ describe("explicit Gateway lock recovery", () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     const tmpDir = test.shared
       ? path.dirname(path.dirname(paths.configLockPath))
-      : path.join(env.AUROTRONE_STATE_DIR ?? "", "legacy-tmp");
+      : path.join(env.MAX_STATE_DIR ?? "", "legacy-tmp");
     vi.spyOn(os, "tmpdir").mockReturnValue(tmpDir);
     const uid = process.getuid?.();
     const legacyPath = path.join(
       tmpDir,
-      uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
+      uid === undefined ? "max" : `max-${uid}`,
       path.basename(paths.configLockPath),
     );
     expect(legacyPath === paths.configLockPath).toBe(test.shared);
@@ -306,11 +306,11 @@ describe("explicit Gateway lock recovery", () => {
     "recovers only files from the verified foreign Gateway instance (%s)",
     async (kind) => {
       const { env, payload, paths, lockPaths } = fixture();
-      const tmpDir = path.join(env.AUROTRONE_STATE_DIR ?? "", "legacy-tmp");
+      const tmpDir = path.join(env.MAX_STATE_DIR ?? "", "legacy-tmp");
       vi.spyOn(os, "tmpdir").mockReturnValue(tmpDir);
       const legacyPath = path.join(
         tmpDir,
-        `aurotrone-${process.getuid?.()}`,
+        `max-${process.getuid?.()}`,
         path.basename(paths.configLockPath),
       );
       fs.mkdirSync(path.dirname(legacyPath), { recursive: true, mode: 0o700 });

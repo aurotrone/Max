@@ -1,19 +1,19 @@
-import { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
-import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelMediaMaxBytes } from "max/plugin-sdk/account-helpers";
+import { createChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type ChannelMessageUnknownSendContext,
   type ChannelMessageUnknownSendReconciliationResult,
   type MessageReceipt,
-} from "aurotrone/plugin-sdk/channel-outbound";
-import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+} from "max/plugin-sdk/channel-outbound";
+import { extensionForMime } from "max/plugin-sdk/media-mime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
 import {
   loadOutboundMediaFromUrl,
   type OutboundMediaLoadOptions,
-} from "aurotrone/plugin-sdk/outbound-media";
-import { normalizeTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/outbound-media";
+import { normalizeTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import { resolveClickClackAccountAsync } from "./accounts.js";
 import {
   ClickClackHttpError,
@@ -106,8 +106,8 @@ function mediaDeliveryNonces(params: Parameters<typeof durableDeliveryDigest>[0]
     return {};
   }
   return {
-    message: `aurotrone-media:${digest}`,
-    upload: `aurotrone-upload:${digest}`,
+    message: `max-media:${digest}`,
+    upload: `max-upload:${digest}`,
   };
 }
 
@@ -115,7 +115,7 @@ function textDeliveryNonce(
   params: Parameters<typeof durableDeliveryDigest>[0],
 ): string | undefined {
   const digest = durableDeliveryDigest(params);
-  return digest ? `aurotrone-text:${digest}` : undefined;
+  return digest ? `max-text:${digest}` : undefined;
 }
 
 async function attachUploadRetrySafe(params: {

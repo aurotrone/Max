@@ -3,10 +3,10 @@ import {
   createOAuthRefreshResponseError,
   isRecoverableOAuthRefreshFailure,
   readOAuthRefreshErrorReason,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { readResponseWithLimit } from "max/plugin-sdk/response-limit-runtime";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "max/plugin-sdk/time-runtime";
 import { fetchXService } from "./fetch.js";
 
 export type XTokenState = "idle" | "refreshing" | "ready" | "error";

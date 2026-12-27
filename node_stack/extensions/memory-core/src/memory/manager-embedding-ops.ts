@@ -1,13 +1,13 @@
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   isEmbeddingBatchUnavailableError,
   type EmbeddingInput,
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderRuntime,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import { createSubsystemLogger } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   buildMultimodalChunkForIndexing,
   createMemorySearchDeadlineControl,
@@ -15,9 +15,9 @@ import {
   runWithConcurrency,
   type MemorySearchDeadlineControl,
   type MemorySource,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
-import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
+import { resolveTimerTimeoutMs } from "max/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
 import {
   withMemoryWorkspaceLock,
   withMemoryWorkspacePreparation,

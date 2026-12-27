@@ -1,4 +1,4 @@
-import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig } from "max/plugin-sdk/config-contracts";
 
 export function resolveDiscordVoiceEnabled(voice: DiscordAccountConfig["voice"]): boolean {
   if (voice?.enabled !== undefined) {

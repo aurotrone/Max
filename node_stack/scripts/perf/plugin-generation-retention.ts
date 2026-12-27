@@ -22,8 +22,8 @@ assert(Number.isSafeInteger(pluginCount) && pluginCount > 0);
 assert(global.gc, "Run with --expose-gc");
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/plugin-generation-retention-"));
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_STATE_DIR = path.join(root, "state");
+process.env.MAX_HOME = root;
+process.env.MAX_STATE_DIR = path.join(root, "state");
 const { createPluginRecord } = await import("../../src/plugins/loader-records.js");
 const { createPluginCache, retirePluginCache, withPluginCache } =
   await import("../../src/plugins/plugin-cache.js");

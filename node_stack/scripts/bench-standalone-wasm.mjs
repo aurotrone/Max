@@ -42,7 +42,7 @@ const matrix = packageRoot(
   "@matrix-org/matrix-sdk-crypto-wasm",
   rootPackage("matrix-js-sdk", "matrix"),
 );
-const tar = rootPackage("@aurotrone/fs-safe");
+const tar = rootPackage("@max/fs-safe");
 
 function diskLoader(filename, name) {
   let source = fs.readFileSync(filename, "utf8");
@@ -75,7 +75,7 @@ function measure(run, iterations, summarize = (value) => value) {
 `;
 function syntheticPdf() {
   const stream =
-    "BT /F1 16 Tf 20 280 Td (Synthetic Aurotrone WASM probe) Tj ET\n" +
+    "BT /F1 16 Tf 20 280 Td (Synthetic Max WASM probe) Tj ET\n" +
     Array.from({ length: 100 }, (_, i) => `${i % 200} ${i % 200} 10 10 re f`).join("\n");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",

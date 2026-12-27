@@ -7,10 +7,10 @@ import {
   hasMeaningfulChannelConfigShallow,
   resolveChannelConfigRecord,
 } from "./channel-config-activation.js";
-import type { AurotroneConfig } from "./types.aurotrone.js";
+import type { MaxConfig } from "./types.max.js";
 
 export function isChannelConfigured(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   channelId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {

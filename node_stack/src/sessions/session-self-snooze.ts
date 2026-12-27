@@ -7,8 +7,8 @@ export function isOriginalVisibleUserInput(message: PersistedUserTurnMessage) {
     message.display !== false &&
     message.excludeFromContext !== true &&
     (!message.provenance || message.provenance.kind === "external_user") &&
-    message["__aurotrone"]?.lateMedia !== true &&
-    message["__aurotrone"]?.beforeAgentRunBlocked === undefined
+    message["__max"]?.lateMedia !== true &&
+    message["__max"]?.beforeAgentRunBlocked === undefined
   );
 }
 
@@ -29,7 +29,7 @@ type Target = Parameters<typeof chatRef>[0];
 type Intent = Target & { physicalStorePath?: string };
 
 const pending = resolveGlobalSet<Intent>(
-  Symbol.for("aurotrone.pendingSelfSnoozes"),
+  Symbol.for("max.pendingSelfSnoozes"),
   "close-and-restart",
 );
 

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createChannelIngressQueueForTests } from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 
 export const createFeishuTestIngressQueue: PluginRuntime["state"]["openChannelIngressQueue"] = (
   options,
@@ -13,7 +13,7 @@ export function createFeishuRuntimeMockModule(): {
 } {
   const stateDir = path.join(
     process.env.HOME ?? process.cwd(),
-    `.aurotrone-feishu-monitor-${randomUUID()}`,
+    `.max-feishu-monitor-${randomUUID()}`,
   );
   const runtime = {
     state: {

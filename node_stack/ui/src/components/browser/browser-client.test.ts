@@ -42,7 +42,7 @@ describe("session browser requests", () => {
       host.sessionKey = "  agent:main:panel  ";
       host.sessionTabs = Array.from({ length: 65 }, (_, index) => ({
         target: "host",
-        profile: "aurotrone",
+        profile: "max",
         targetId: `t${index}`,
       }));
       if (surface === "dashboard" || surface === "session-dashboard") {
@@ -214,7 +214,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
     await expect(
       fetchBrowserScreenshotDataUrl({
-        resourceBasePath: "/aurotrone",
+        resourceBasePath: "/max",
         authToken: null,
         path: "/tmp/missing.png",
       }),
@@ -243,12 +243,12 @@ describe("fetchBrowserScreenshotDataUrl", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const request = fetchBrowserScreenshotDataUrl({
-      resourceBasePath: "/aurotrone",
+      resourceBasePath: "/max",
       authToken: null,
       path: "/tmp/browser shot.png",
     });
     const [url, init] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe("/aurotrone/__aurotrone__/assistant-media?source=%2Ftmp%2Fbrowser+shot.png");
+    expect(url).toBe("/max/__max__/assistant-media?source=%2Ftmp%2Fbrowser+shot.png");
     expect(init?.signal?.aborted).toBe(false);
 
     const outcome = request.catch((error: unknown) => error);
@@ -289,7 +289,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const request = fetchBrowserScreenshotDataUrl({
-      resourceBasePath: "/aurotrone",
+      resourceBasePath: "/max",
       authToken: null,
       path: "/tmp/browser shot.png",
     });
@@ -326,7 +326,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
       await expect(
         fetchBrowserScreenshotDataUrl({
-          resourceBasePath: "/aurotrone",
+          resourceBasePath: "/max",
           authToken: null,
           path: "/tmp/screenshot.png",
         }),
@@ -351,7 +351,7 @@ describe("fetchBrowserScreenshotDataUrl", () => {
 
     await expect(
       fetchBrowserScreenshotDataUrl({
-        resourceBasePath: "/aurotrone",
+        resourceBasePath: "/max",
         authToken: null,
         path: "/tmp/missing.png",
       }),

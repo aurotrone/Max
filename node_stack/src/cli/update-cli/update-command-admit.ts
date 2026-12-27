@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   inspectLegacyOAuthSidecarsBeforeConfigRecovery,
   listReferencedLegacyOAuthSidecarPaths,
@@ -13,7 +13,7 @@ import { cloneEnvWithPlatformSemantics } from "../../config/env-vars.js";
 import { createConfigIO } from "../../config/io.js";
 import { resolveStateDir } from "../../config/paths.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
-import { compareAurotroneVersions, normalizeAurotroneVersionBase } from "../../config/version.js";
+import { compareMaxVersions, normalizeMaxVersionBase } from "../../config/version.js";
 import { resolveCronJobsStorePathFromConfig } from "../../cron/store/paths.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { resolveDatabaseEngineSelection } from "../../infra/database-engine/config.js";
@@ -23,7 +23,7 @@ import { readDeferredPluginMigrationsAsync } from "../../infra/deferred-plugin-m
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import { tryReadJson } from "../../infra/json-files.js";
 import { parseRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
-import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../../infra/max-root.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { getSelfAndAncestorPidsSync } from "../../infra/restart-stale-pids.js";
 import { nodeVersionSatisfiesEngine } from "../../infra/runtime-guard.js";
@@ -58,9 +58,9 @@ import { assertPluginStateRetention } from "../../plugins/doctor-migration-resou
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../plugins/installed-plugin-index-record-reader.js";
 import { resolveLegacyInstalledPluginIndexStorePath } from "../../plugins/installed-plugin-index-store-path.js";
 import { defaultRuntime } from "../../runtime.js";
-import { parsePackageAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { withArtifactPreservingStateReads } from "../../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { parsePackageMaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { withArtifactPreservingStateReads } from "../../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { quoteCliArg } from "../quote-cli-arg.js";
 import {
   captureTargetDatabaseSchemaContext,
@@ -113,7 +113,7 @@ async function inspectUpdateAdmission(
       throw new Error("Candidate admission requires an explicit package or Git installation root.");
     }
     const root = await resolveUpdateRoot({ root: context.installation.root });
-    const candidateRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+    const candidateRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
     if (!candidateRoot) {
       throw new Error("Candidate package root is unavailable.");
     }
@@ -124,7 +124,7 @@ async function inspectUpdateAdmission(
       throw new Error("Candidate package version is unavailable.");
     }
     const candidateVersion = manifest.version;
-    const schemaVersions = parsePackageAurotroneSchemaVersions(manifest);
+    const schemaVersions = parsePackageMaxSchemaVersions(manifest);
     if (!schemaVersions) {
       throw new Error("Candidate package schema declarations are unavailable.");
     }
@@ -151,10 +151,10 @@ async function inspectUpdateAdmission(
       };
     }
     const env = cloneEnvWithPlatformSemantics(process.env);
-    env.AUROTRONE_VERSION = candidateVersion;
-    env.AUROTRONE_DEV_SOURCE_ROOT = candidateRoot;
-    delete env.AUROTRONE_COMPATIBILITY_HOST_VERSION;
-    delete env.AUROTRONE_BUNDLED_PLUGINS_DIR;
+    env.MAX_VERSION = candidateVersion;
+    env.MAX_DEV_SOURCE_ROOT = candidateRoot;
+    delete env.MAX_COMPATIBILITY_HOST_VERSION;
+    delete env.MAX_BUNDLED_PLUGINS_DIR;
     return await withOwnedManagedUpdateEnv(env, async () => {
       const timeoutMs = context.request.timeoutMs ?? 120_000;
       const readConfigSnapshot = async (coreOnly = false) => {
@@ -180,8 +180,8 @@ async function inspectUpdateAdmission(
         checks.set(name, { status: "refuse", detail: message });
         reasons.push({ code, message, ...(nextAction ? { nextAction } : {}) });
       };
-      const supervisorComparison = compareAurotroneVersions(
-        normalizeAurotroneVersionBase(context.supervisor.version),
+      const supervisorComparison = compareMaxVersions(
+        normalizeMaxVersionBase(context.supervisor.version),
         "2026.9.8",
       );
       if (
@@ -191,11 +191,11 @@ async function inspectUpdateAdmission(
       ) {
         const requested = context.target.spec.trim();
         const manualSpec = parseRegistryNpmSpec(
-          !requested || requested === "aurotrone"
-            ? `aurotrone@${context.target.tag?.trim() || channelToNpmTag(context.target.channel)}`
+          !requested || requested === "max"
+            ? `max@${context.target.tag?.trim() || channelToNpmTag(context.target.channel)}`
             : requested.includes("@")
               ? requested
-              : `aurotrone@${requested}`,
+              : `max@${requested}`,
         );
         refuse(
           "candidate-tree-size",
@@ -241,7 +241,7 @@ async function inspectUpdateAdmission(
             error.reason,
             error.message,
             error.nextAction ??
-              "Run aurotrone doctor --fix, then correct any remaining configuration errors and retry.",
+              "Run max doctor --fix, then correct any remaining configuration errors and retry.",
           );
         } else {
           throw error;
@@ -278,7 +278,7 @@ async function inspectUpdateAdmission(
       if (databaseContext) {
         if (databaseContext.config.database?.families) {
           try {
-            const declaration = isRecord(manifest.aurotrone) ? manifest.aurotrone : {};
+            const declaration = isRecord(manifest.max) ? manifest.max : {};
             await assertUpdateDatabaseEngineContexts(
               [databaseContext],
               declaration.databaseEngines,
@@ -418,14 +418,14 @@ async function inspectUpdateAdmission(
         resolveDatabaseFamilyEngines(databaseContext.config).state === "sqlite"
       ) {
         const pid = await findMacAppStateReader(
-          resolveAurotroneStateSqlitePath(databaseContext.env),
+          resolveMaxStateSqlitePath(databaseContext.env),
         );
         if (pid) {
           refuse(
             "database-schema",
             "database-migration-owner-live",
-            `Aurotrone.app's node worker (PID ${pid}) still has the Gateway's state database open.`,
-            "Quit Aurotrone.app, retry the Gateway update, then reopen the app.",
+            `Max.app's node worker (PID ${pid}) still has the Gateway's state database open.`,
+            "Quit Max.app, retry the Gateway update, then reopen the app.",
           );
           schemasAccepted = false;
         }

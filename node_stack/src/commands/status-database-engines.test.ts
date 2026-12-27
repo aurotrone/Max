@@ -14,7 +14,7 @@ afterEach(() => {
 
 const store = createDatabaseStoreDiagnostic({
   family: "state",
-  path: "/fixture/aurotrone-state.sqlite",
+  path: "/fixture/max-state.sqlite",
   configured: { default: "postgres", override: null, effective: "postgres", fixedLocal: false },
 });
 
@@ -23,7 +23,7 @@ it.each(["local", "remote", "url-override", "admitted", "failed"])(
   async (target) => {
     mocks.describe.mockReturnValue([store]);
     vi.stubEnv(
-      "AUROTRONE_GATEWAY_URL",
+      "MAX_GATEWAY_URL",
       target === "url-override" ? "wss://gateway.example.invalid" : undefined,
     );
     if (target === "failed") {
@@ -43,8 +43,8 @@ it.each(["local", "remote", "url-override", "admitted", "failed"])(
             stores: [],
             reason:
               target === "failed"
-                ? "Physical stores unknown: admitted facts unavailable. Run aurotrone doctor for recovery steps."
-                : "Physical stores unknown: the selected Gateway has not supplied admitted database facts. Run aurotrone doctor on the Gateway host.",
+                ? "Physical stores unknown: admitted facts unavailable. Run max doctor for recovery steps."
+                : "Physical stores unknown: the selected Gateway has not supplied admitted database facts. Run max doctor on the Gateway host.",
           },
     );
     expect(mocks.describe).toHaveBeenCalledTimes(["local", "failed"].includes(target) ? 1 : 0);

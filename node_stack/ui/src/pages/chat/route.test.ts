@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { SessionsResolveResult } from "../../../../packages/gateway-protocol/src/index.js";
 import { createDeferredCore } from "../../../../src/shared/deferred.js";
@@ -215,7 +215,7 @@ describe("loadChatRoute", () => {
       slug
         ? "/chat/roboauro/default-mode-with-rare-surprises"
         : "/dashboard/ignored/deploy-12345678",
-      slug ? "" : "?dashboard=expanded&draft=ship%20%26%20review&__aurotroneComposerFocus=1",
+      slug ? "" : "?dashboard=expanded&draft=ship%20%26%20review&__maxComposerFocus=1",
       face,
     );
     expect(ambiguous).toMatchObject({
@@ -238,8 +238,8 @@ describe("loadChatRoute", () => {
             "/chat/research/default-mode-with-rare-surprises-123456780b",
           ]
         : [
-            "/dashboard/main/deploy-monitor-123456780a?draft=ship+%26+review&__aurotroneComposerFocus=1",
-            "/dashboard/work/deploy-monitor-two-123456780b?draft=ship+%26+review&__aurotroneComposerFocus=1",
+            "/dashboard/main/deploy-monitor-123456780a?draft=ship+%26+review&__maxComposerFocus=1",
+            "/dashboard/work/deploy-monitor-two-123456780b?draft=ship+%26+review&__maxComposerFocus=1",
           ],
     );
     expect(request).toHaveBeenCalledOnce();

@@ -1,13 +1,13 @@
-import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveMarkdownTableMode } from "max/plugin-sdk/markdown-table-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import {
   chunkMarkdownTextWithMode,
   chunkTextWithMode,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "aurotrone/plugin-sdk/reply-chunking";
-import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
-import { convertMarkdownTables } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/reply-chunking";
+import { createPluginRuntimeStore, type PluginRuntime } from "max/plugin-sdk/runtime-store";
+import { convertMarkdownTables } from "max/plugin-sdk/text-chunking";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { FeishuConfig } from "./types.js";
 

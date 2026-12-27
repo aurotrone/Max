@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectDefined } from "@max/normalization-core";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import "./server-context.chrome-test-harness.js";
 import { listChromeMcpTabs } from "./chrome-mcp-tabs.js";
@@ -67,7 +67,7 @@ function createExistingSessionProcessFixture() {
     attachOnly: true,
     cdpUrl: "",
     cdpPort: 0,
-    userDataDir: "/tmp/aurotrone-browser-status-1",
+    userDataDir: "/tmp/max-browser-status-1",
   });
   const state = makeBrowserServerState({ profile });
   const alive = new Set<number>();
@@ -110,7 +110,7 @@ it("observes idle profiles without attaching and leaves attachment to explicit u
   expect(response.body).toMatchObject({ running: false, cdpReady: false, pageReady: false });
   expect((await ctx.listProfiles())[0]).toMatchObject({ running: false, tabCount: 0 });
   expect(fixture.factory).not.toHaveBeenCalled();
-  expect(chromeModule.launchAurotroneChrome).not.toHaveBeenCalled();
+  expect(chromeModule.launchMaxChrome).not.toHaveBeenCalled();
 
   const profile = ctx.forProfile(fixture.profile.name).profile;
   await listChromeMcpTabs(profile.name, profile);
@@ -163,9 +163,9 @@ it("reads extension profile metadata without creating a debugger client or tab a
 it("cancels one waiter while other probes observe the settled profile transition", async () => {
   const state = makeBrowserServerState();
   const ctx = createBrowserRouteContext({ getState: () => state });
-  const profile = ctx.forProfile("aurotrone");
-  const runtime = expectDefined(state.profiles.get("aurotrone"), "profile runtime");
-  runtime.running = mockLaunchedChrome(vi.mocked(chromeModule.launchAurotroneChrome), 123);
+  const profile = ctx.forProfile("max");
+  const runtime = expectDefined(state.profiles.get("max"), "profile runtime");
+  runtime.running = mockLaunchedChrome(vi.mocked(chromeModule.launchMaxChrome), 123);
   const cleanup = createDeferred<void>();
   const transitionCompleted = vi.fn();
   const transition = beginProfileTransition({

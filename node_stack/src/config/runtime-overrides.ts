@@ -1,9 +1,9 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { isPlainObject } from "../utils.js";
 import { attachAgentListProjection } from "./agent-list-projection.js";
 import { parseConfigPath, setConfigValueAtPath, unsetConfigValueAtPath } from "./config-paths.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 type OverrideTree = Record<string, unknown>;
 
@@ -45,8 +45,8 @@ function mergeOverrides(base: unknown, override: unknown): unknown {
   return next;
 }
 
-function applyOverrideTree(cfg: AurotroneConfig, overrideTree: OverrideTree): AurotroneConfig {
-  const next = mergeOverrides(cfg, overrideTree) as AurotroneConfig;
+function applyOverrideTree(cfg: MaxConfig, overrideTree: OverrideTree): MaxConfig {
+  const next = mergeOverrides(cfg, overrideTree) as MaxConfig;
   if (next.agents === cfg.agents) {
     return next;
   }
@@ -78,14 +78,14 @@ export function unsetConfigOverride(pathRaw: string): Result<boolean, string> {
   return ok(unsetConfigValueAtPath(overrides, parsed.path));
 }
 
-export function applyConfigOverrides(cfg: AurotroneConfig): AurotroneConfig {
+export function applyConfigOverrides(cfg: MaxConfig): MaxConfig {
   if (Object.keys(overrides).length === 0) {
     return cfg;
   }
   return applyOverrideTree(cfg, overrides);
 }
 
-export function captureConfigOverrideApplier(): (cfg: AurotroneConfig) => AurotroneConfig {
+export function captureConfigOverrideApplier(): (cfg: MaxConfig) => MaxConfig {
   const capturedOverrides = structuredClone(overrides);
   if (Object.keys(capturedOverrides).length === 0) {
     return (cfg) => cfg;

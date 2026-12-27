@@ -1,8 +1,8 @@
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 export const IncognitoSessionEndedError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.incognitoSessionEndedError"),
+  Symbol.for("max.incognitoSessionEndedError"),
   () =>
     class IncognitoEndedError extends Error {
       readonly code = "INCOGNITO_SESSION_ENDED";
@@ -15,7 +15,7 @@ export const IncognitoSessionEndedError = resolveGlobalSingleton(
 export type IncognitoSessionEndedError = InstanceType<typeof IncognitoSessionEndedError>;
 
 export const IncognitoSessionMissingError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.incognitoSessionMissingError"),
+  Symbol.for("max.incognitoSessionMissingError"),
   () =>
     class IncognitoMissingError extends Error {
       readonly code = "INCOGNITO_SESSION_MISSING";
@@ -31,7 +31,7 @@ export const IncognitoSessionMissingError = resolveGlobalSingleton(
  * @internal Knip production exception; P7d removes this tag when it installs sync refusal preflight.
  */
 export const IncognitoSessionSyncAccessError = resolveGlobalSingleton(
-  Symbol.for("aurotrone.incognitoSessionSyncAccessError"),
+  Symbol.for("max.incognitoSessionSyncAccessError"),
   () =>
     class IncognitoSyncAccessError extends Error {
       readonly code = "INCOGNITO_SESSION_SYNC_ACCESS";

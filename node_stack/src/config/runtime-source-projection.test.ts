@@ -22,7 +22,7 @@ import {
   captureRuntimeConfig as capture,
   projectConfigOntoRuntimeSourceSnapshot as projectSource,
 } from "./runtime-source-projection.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 afterEach(() => resetConfigRuntimeState());
 
@@ -95,7 +95,7 @@ it.each([false, true])("bounds full config copies across publications (aliased: 
   const b = make(19002);
   const bSource = aliased ? b : make(19002);
   const clone = vi.spyOn(globalThis, "structuredClone");
-  const publish = (config: AurotroneConfig, source: AurotroneConfig) => {
+  const publish = (config: MaxConfig, source: MaxConfig) => {
     clone.mockClear();
     setSnapshot(config, source);
     return clone.mock.calls.filter(([value]) => value === config || value === source).length;
@@ -148,28 +148,28 @@ it("reuses a frozen source capture while preserving edits before freezing and pr
 });
 
 it("retains live ownership across publication without changing captured payloads", () => {
-  const initial: AurotroneConfig = { gateway: { port: 19001 } };
+  const initial: MaxConfig = { gateway: { port: 19001 } };
   setSnapshot(initial);
   const captured = capture(initial);
-  const replacement: AurotroneConfig = { gateway: { port: 19002 } };
+  const replacement: MaxConfig = { gateway: { port: 19002 } };
   setSnapshot(replacement);
   const read = createReader(captured);
   expect(read()).toBe(replacement);
   clearRuntimeConfigSnapshot();
   expect(read()).toBe(captured);
-  const reloaded: AurotroneConfig = { gateway: { port: 19003 } };
+  const reloaded: MaxConfig = { gateway: { port: 19003 } };
   setSnapshot(reloaded);
   expect(read()).toBe(reloaded);
   expect(captured).toEqual(initial);
 });
 
 it("keeps authored projection pinned while a late runtime reader follows publication", () => {
-  const source: AurotroneConfig = { gateway: { port: 19001 } };
-  const runtime: AurotroneConfig = { gateway: { port: 19001, mode: "local" } };
+  const source: MaxConfig = { gateway: { port: 19001 } };
+  const runtime: MaxConfig = { gateway: { port: 19001, mode: "local" } };
   setSnapshot(runtime, source);
   const captured = capture(runtime);
   const authored = projectSource(captured);
-  const replacement: AurotroneConfig = { gateway: { port: 19002, mode: "local" } };
+  const replacement: MaxConfig = { gateway: { port: 19002, mode: "local" } };
   setSnapshot(replacement, { gateway: { port: 19002 } });
   expect(createReader(captured)()).toBe(replacement);
   expect(createReader(authored)()).toBe(authored);
@@ -180,17 +180,17 @@ it("keeps authored projection pinned while a late runtime reader follows publica
   expect(Object.isFrozen(authored.gateway)).toBe(true);
 });
 
-function expectIsolatedCopy(copy: AurotroneConfig, original: AurotroneConfig) {
+function expectIsolatedCopy(copy: MaxConfig, original: MaxConfig) {
   expect(copy).toEqual(original);
   expect(copy).not.toBe(original);
 }
 
 it("captures authored values and provenance with one isolated runtime generation", () => {
-  const source: AurotroneConfig = {
+  const source: MaxConfig = {
     agents: { entries: { ops: {} } },
     gateway: { auth: { mode: "token", token: "${GATEWAY_TOKEN}" } },
   };
-  const runtime: AurotroneConfig = {
+  const runtime: MaxConfig = {
     ...source,
     gateway: { auth: { mode: "token", token: "synthetic-resolved-token" } },
   };
@@ -232,11 +232,11 @@ it("captures authored values and provenance with one isolated runtime generation
 });
 
 it("projects runtime edits once while ordinary derived configs remain independent", () => {
-  const source: AurotroneConfig = {
+  const source: MaxConfig = {
     gateway: { port: 19001 },
     tools: { exec: { safeBins: ["jq"] } },
   };
-  const runtime: AurotroneConfig = { ...source, gateway: { port: 19001, mode: "local" } };
+  const runtime: MaxConfig = { ...source, gateway: { port: 19001, mode: "local" } };
   setSnapshot(runtime, source);
   const edited = { ...runtime, gateway: { ...runtime.gateway, port: 19002 } };
   const captured = capture(edited);
@@ -257,8 +257,8 @@ it("keeps a source-free capture pinned when its mutable origin later matches the
   expect(capture(captured)).toBe(captured);
   original.gateway.port = 19002;
   expect(captured.gateway?.port).toBe(19001);
-  const source: AurotroneConfig = { gateway: { port: 19002 } };
-  const runtime: AurotroneConfig = { gateway: { port: 19002, mode: "local" } };
+  const source: MaxConfig = { gateway: { port: 19002 } };
+  const runtime: MaxConfig = { gateway: { port: 19002, mode: "local" } };
   setSnapshot(runtime, source);
   const scoped = { gateway: { port: 19003 } };
   const pinned = capture(scoped);
@@ -274,8 +274,8 @@ const pluginConfig = (apiKey: unknown, meta?: object) =>
   ({
     plugins: { entries: { secretful: { enabled: true, config: { apiKey } } } },
     ...(meta ? { meta } : {}),
-  }) as AurotroneConfig;
-const pluginSource = (config: AurotroneConfig) =>
+  }) as MaxConfig;
+const pluginSource = (config: MaxConfig) =>
   projectSource(config).plugins?.entries?.secretful?.config;
 
 it("keeps an older runtime generation on its own published source", () => {

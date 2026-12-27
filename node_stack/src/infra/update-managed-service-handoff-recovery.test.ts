@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as childTree from "../process/child-process-tree.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
+import * as stateDb from "../state/max-state-db.js";
 import * as bootReader from "./update-managed-service-handoff-boot.js";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 import { createManagedHandoffRecoveryFixture } from "./update-managed-service-handoff-recovery.test-support.js";
@@ -13,8 +13,8 @@ import * as ledger from "./update-run-ledger.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await stateDb.closeAurotroneStateDatabaseAsync();
-    stateDb.closeAurotroneStateDatabaseForTest();
+    await stateDb.closeMaxStateDatabaseAsync();
+    stateDb.closeMaxStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -24,7 +24,7 @@ let env: NodeJS.ProcessEnv;
 beforeEach(() => {
   const root = fs.realpathSync(dirs.make("managed-handoff-lease-repair-"));
   fixture = createManagedHandoffRecoveryFixture(root);
-  env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
+  env = { HOME: root, MAX_STATE_DIR: path.join(root, "state") };
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -106,7 +106,7 @@ it("records the settlement receipt before releasing a dead legacy lease and admi
 it("preserves the retained generation for a live descendant", async () => {
   const previous = fixture.seed();
   fixture.processCensus.matchingPids.push(81234);
-  await expect(prepareRepair()).rejects.toThrow(/PID 81234.*aurotrone update repair/);
+  await expect(prepareRepair()).rejects.toThrow(/PID 81234.*max update repair/);
   expect(fixture.current()).toEqual(previous);
   expectBlocked();
 });
@@ -165,7 +165,7 @@ it("preserves an incomplete rollback across repair state overrides", async () =>
 
   await expect(prepareRepair()).rejects.toThrow(/rollback.*update status/u);
 
-  const directory = path.join(fixture.root, "aurotrone-update-run-handoff-original-profile");
+  const directory = path.join(fixture.root, "max-update-run-handoff-original-profile");
   fs.mkdirSync(directory, { mode: 0o700 });
   const handoff = {
     updateLeaseOwner: previous.owner,
@@ -174,7 +174,7 @@ it("preserves an incomplete rollback across repair state overrides", async () =>
     cwd: fixture.root,
   };
   fs.writeFileSync(path.join(directory, "handoff.json"), JSON.stringify(handoff), { mode: 0o600 });
-  const otherProfile = { ...env, AUROTRONE_STATE_DIR: path.join(fixture.root, "other-state") };
+  const otherProfile = { ...env, MAX_STATE_DIR: path.join(fixture.root, "other-state") };
   await expect(prepareRepair(fixture.store, otherProfile)).rejects.toThrow(
     "original profile and state overrides",
   );
@@ -272,7 +272,7 @@ it.each([
       : /descendants remain live or unverified/,
   ],
   ["unverified candidate", /live or unverified: PID 1000004/],
-  ["alias outside the family", /unsupported custody at .*-other\/\.aurotrone-update-child-/],
+  ["alias outside the family", /unsupported custody at .*-other\/\.max-update-child-/],
 ] as const)("retains cancelled custody unchanged for %s", async (reason, expected) => {
   const keys = fixture.seedCancellation();
   if (reason === "process referencing the retained service root") {

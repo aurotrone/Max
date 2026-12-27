@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentExecutionContract, resolveSessionAgentIds } from "./agent-scope.js";
 
 export function stripProviderPrefix(modelId: string): string {
@@ -24,7 +24,7 @@ export function isStrictAgenticSupportedProviderModel(params: {
 }
 
 export function isStrictAgenticExecutionContractActive(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   sessionKey?: string;
   agentId?: string | null;
   provider?: string | null;

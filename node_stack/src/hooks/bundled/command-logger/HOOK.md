@@ -1,14 +1,14 @@
 ---
 name: command-logger
 description: "Log emitted command events to a centralized audit file"
-homepage: https://docs.aurotrone.ai/automation/hooks#command-logger
+homepage: https://docs.max.ai/automation/hooks#command-logger
 metadata:
   {
-    "aurotrone":
+    "max":
       {
         "emoji": "📝",
         "events": ["command"],
-        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Aurotrone" }],
+        "install": [{ "id": "bundled", "kind": "bundled", "label": "Bundled with Max" }],
       },
   }
 ---
@@ -19,10 +19,10 @@ Logs emitted command events to a centralized audit log file for debugging and mo
 
 ## What It Does
 
-Every time Aurotrone emits a command event:
+Every time Max emits a command event:
 
 1. **Captures event details** - Command action, timestamp, session key, sender ID, source
-2. **Appends to log file** - Writes a JSON line to `~/.aurotrone/logs/commands.log`
+2. **Appends to log file** - Writes a JSON line to `~/.max/logs/commands.log`
 3. **Silent operation** - Runs in the background without user notifications
 
 ## Output Format
@@ -43,7 +43,7 @@ Log entries are written in JSONL (JSON Lines) format:
 
 ## Log File Location
 
-`~/.aurotrone/logs/commands.log`
+`~/.max/logs/commands.log`
 
 ## Requirements
 
@@ -62,7 +62,7 @@ No configuration needed. The hook automatically:
 To disable this hook:
 
 ```bash
-aurotrone hooks disable command-logger
+max hooks disable command-logger
 ```
 
 Or via config:
@@ -86,13 +86,13 @@ The hook does not automatically rotate logs. To manage log size, you can:
 1. **Manual rotation**:
 
    ```bash
-   mv ~/.aurotrone/logs/commands.log ~/.aurotrone/logs/commands.log.old
+   mv ~/.max/logs/commands.log ~/.max/logs/commands.log.old
    ```
 
 2. **Use logrotate** (Linux):
-   Create `/etc/logrotate.d/aurotrone`:
+   Create `/etc/logrotate.d/max`:
    ```
-   /home/username/.aurotrone/logs/commands.log {
+   /home/username/.max/logs/commands.log {
        weekly
        rotate 4
        compress
@@ -106,17 +106,17 @@ The hook does not automatically rotate logs. To manage log size, you can:
 View recent commands:
 
 ```bash
-tail -n 20 ~/.aurotrone/logs/commands.log
+tail -n 20 ~/.max/logs/commands.log
 ```
 
 Pretty-print with jq:
 
 ```bash
-cat ~/.aurotrone/logs/commands.log | jq .
+cat ~/.max/logs/commands.log | jq .
 ```
 
 Filter by action:
 
 ```bash
-grep '"action":"new"' ~/.aurotrone/logs/commands.log | jq .
+grep '"action":"new"' ~/.max/logs/commands.log | jq .
 ```

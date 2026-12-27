@@ -1,11 +1,11 @@
-# Aurotrone Amazon Bedrock Mantle Provider
+# Max Amazon Bedrock Mantle Provider
 
-Official Aurotrone provider plugin for routing Amazon Bedrock Mantle models through OpenAI-compatible provider flows.
+Official Max provider plugin for routing Amazon Bedrock Mantle models through OpenAI-compatible provider flows.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/amazon-bedrock-mantle-provider
+max plugins install @max/amazon-bedrock-mantle-provider
 ```
 
-Use this plugin when your Bedrock deployment exposes Mantle-compatible model routing and you want Aurotrone agents to address those models through the Bedrock Mantle provider.
+Use this plugin when your Bedrock deployment exposes Mantle-compatible model routing and you want Max agents to address those models through the Bedrock Mantle provider.

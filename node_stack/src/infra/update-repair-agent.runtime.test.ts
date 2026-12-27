@@ -7,14 +7,14 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { captureAgentToolExecutionBudget } from "../agents/agent-tool-source-execution-guard.js";
 import type { RunEmbeddedAgentParams } from "../agents/embedded-agent-runner/run/params.js";
 import { createAgentCleanupScope } from "../agents/run-cleanup-timeout.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   getBoundLegacyPluginSdkResourceHost,
   LegacyPluginSdkResourceHost,
 } from "../plugins/legacy-sdk-resource-host.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "./update-managed-service-handoff-lease.js";
 import {
@@ -30,9 +30,9 @@ const mocks = vi.hoisted(() => ({
   cleanup: vi.fn(),
   handoff: undefined as ReturnType<typeof createManagedHandoffTestBinding> | undefined,
 }));
-vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
-  resolvePreferredAurotroneTmpDir: () => {
+vi.mock("./tmp-max-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-max-dir.js")>()),
+  resolvePreferredMaxTmpDir: () => {
     if (!mocks.handoff) {
       throw new Error("Private handoff binding required");
     }
@@ -75,7 +75,7 @@ beforeEach(() => {
       }) => {
         const { provider, model } = params.selection;
         const result = await params.runCandidate(provider, model, {
-          agentHarnessRuntimeOverride: "aurotrone",
+          agentHarnessRuntimeOverride: "max",
         });
         return { result, provider, model, terminal: { outcome: { status: "ok" } } };
       },
@@ -91,7 +91,7 @@ it.each([
 ])(
   "retires repair resources without closing borrowed ownership (cleanup failure: $cleanupFails, borrowed owner: $borrowedOwner)",
   ({ cleanupFails, borrowedOwner }) =>
-    withAurotroneTestState({ layout: "home" }, async (state) => {
+    withMaxTestState({ layout: "home" }, async (state) => {
       const host = borrowedOwner ? new LegacyPluginSdkResourceHost() : undefined;
       if (host) {
         const scheduler = createTestGatewayScheduler();
@@ -101,7 +101,7 @@ it.each([
           await host.close();
         });
       }
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: { enabled: false },
         tools: { byProvider: { "fixture/denied": { deny: ["exec"] } } },
       };
@@ -155,13 +155,13 @@ it.each([
 it.each(["process", "sdk"] as const)(
   "preserves both %s and database cleanup failures and refuses clean completion",
   (owner) =>
-    withAurotroneTestState({ layout: "home" }, async (state) => {
+    withMaxTestState({ layout: "home" }, async (state) => {
       const processFailure = new Error("Synthetic process cleanup failure");
       const databaseFailure = new Error("Synthetic database cleanup failure");
       const close = vi.fn().mockRejectedValueOnce(databaseFailure).mockResolvedValue(undefined);
-      let resources: ReturnType<typeof getAurotroneDatabaseMaintenanceScope>;
+      let resources: ReturnType<typeof getMaxDatabaseMaintenanceScope>;
       mocks.run.mockImplementation(async () => {
-        resources = getAurotroneDatabaseMaintenanceScope();
+        resources = getMaxDatabaseMaintenanceScope();
         expect(resources).toBeDefined();
         resources!.own({}, "agent-resources", close);
         if (owner === "sdk") {
@@ -203,7 +203,7 @@ it.each(["process", "sdk"] as const)(
 );
 
 it("refuses revoked repair authority before starting the runner", () =>
-  withAurotroneTestState({ layout: "home" }, async (state) => {
+  withMaxTestState({ layout: "home" }, async (state) => {
     const result = await repairTurn(state, { isCurrent: () => false });
     expect(result).toMatchObject({
       status: "completed",
@@ -215,9 +215,9 @@ it("refuses revoked repair authority before starting the runner", () =>
   }));
 
 it("preserves a configuration failure instead of blaming model setup", () =>
-  withAurotroneTestState({ layout: "home" }, async (state) => {
+  withMaxTestState({ layout: "home" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
-    const location = state.statePath("state", "aurotrone.sqlite");
+    const location = state.statePath("state", "max.sqlite");
     await fs.mkdir(path.dirname(location), { recursive: true });
     const database = openNodeSqliteDatabase(location);
     database.exec("PRAGMA user_version = 999999");
@@ -232,7 +232,7 @@ it("preserves a configuration failure instead of blaming model setup", () =>
 it.each([60_000, -60_000])(
   "preserves elapsed repair time when the wall clock jumps by %i ms during preparation",
   (jumpMs) =>
-    withAurotroneTestState({ layout: "home" }, async (state) => {
+    withMaxTestState({ layout: "home" }, async (state) => {
       const initialTime = Date.now();
       using wallClock = vi.spyOn(Date, "now").mockReturnValue(initialTime);
       using elapsedClock = vi.spyOn(performance, "now").mockReturnValue(1_000);
@@ -254,25 +254,25 @@ it.each([60_000, -60_000])(
 );
 
 it("keeps disposable selectors but rejects hostile overrides before child execution", () =>
-  withAurotroneTestState({ layout: "home" }, async (state) => {
+  withMaxTestState({ layout: "home" }, async (state) => {
     const before = { ...process.env };
-    const selectors = { HOME: state.home, TMPDIR: state.root, AUROTRONE_HOME: state.home };
+    const selectors = { HOME: state.home, TMPDIR: state.root, MAX_HOME: state.home };
     const expected = {
       ...selectors,
-      AUROTRONE_STATE_DIR: state.stateDir,
-      AUROTRONE_CONFIG_PATH: state.configPath,
-      AUROTRONE_WORKSPACE_DIR: state.workspaceDir,
-      AUROTRONE_SUPERVISOR_MODE: "external",
+      MAX_STATE_DIR: state.stateDir,
+      MAX_CONFIG_PATH: state.configPath,
+      MAX_WORKSPACE_DIR: state.workspaceDir,
+      MAX_SUPERVISOR_MODE: "external",
       PATH: before.PATH,
     };
     const overrides = {
       ...selectors,
-      AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
+      MAX_UPDATE_RUN_HANDOFF: undefined,
       NODE_OPTIONS: "--no-warnings",
       PATH: "/synthetic-untrusted-bin",
       LD_PRELOAD: "/synthetic-preload.so",
       DYLD_INSERT_LIBRARIES: "/synthetic-preload.dylib",
-      AUROTRONE_SYNTHETIC_UNTRUSTED: "untrusted",
+      MAX_SYNTHETIC_UNTRUSTED: "untrusted",
     };
     await expect(
       withUpdateRepairEnvironment(

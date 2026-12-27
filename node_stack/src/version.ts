@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveLoadedCommitHash } from "./infra/git-commit.js";
 
-const CORE_PACKAGE_NAME = "aurotrone";
+const CORE_PACKAGE_NAME = "max";
 
 const PACKAGE_JSON_CANDIDATES = [
   "../package.json",
@@ -140,8 +140,8 @@ function resolveVersionFromRuntimeSources(params: {
 }): string {
   const preferredCandidates =
     params.preference === "env-first"
-      ? [params.env["AUROTRONE_VERSION"], params.runtimeVersion]
-      : [params.runtimeVersion, params.env["AUROTRONE_VERSION"]];
+      ? [params.env["MAX_VERSION"], params.runtimeVersion]
+      : [params.runtimeVersion, params.env["MAX_VERSION"]];
   return (
     firstNonEmpty(...preferredCandidates, params.env["npm_package_version"]) ?? params.fallback
   );
@@ -182,7 +182,7 @@ export function resolveRuntimeServiceBuiltAt(): string | null {
 export function resolveCompatibilityHostVersion(
   env: RuntimeVersionEnv = process.env as RuntimeVersionEnv,
 ): string {
-  const explicitCompatibilityVersion = firstNonEmpty(env.AUROTRONE_COMPATIBILITY_HOST_VERSION);
+  const explicitCompatibilityVersion = firstNonEmpty(env.MAX_COMPATIBILITY_HOST_VERSION);
   if (explicitCompatibilityVersion) {
     return explicitCompatibilityVersion;
   }
@@ -196,5 +196,5 @@ export function resolveCompatibilityHostVersion(
 
 export const VERSION = resolveBinaryVersion({
   moduleUrl: import.meta.url,
-  bundledVersion: process.env.AUROTRONE_BUNDLED_VERSION,
+  bundledVersion: process.env.MAX_BUNDLED_VERSION,
 });

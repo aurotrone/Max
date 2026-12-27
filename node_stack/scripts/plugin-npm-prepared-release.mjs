@@ -35,7 +35,7 @@ import {
 import { downloadReleaseApprovalReceipt } from "./release-approval-receipt.mjs";
 
 export const PREPARED_NPM_MANIFEST = "plugin-npm-prepared.json";
-const SCHEMA = "aurotrone.plugin-npm-prepared/v1";
+const SCHEMA = "max.plugin-npm-prepared/v1";
 const WORKFLOW_PATH = ".github/workflows/plugin-npm-release.yml";
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const MAX_PACKAGE_BYTES = 256 * 1024 * 1024;
@@ -344,7 +344,7 @@ function sourcePackageRoster(sourceRoot, npmDistTag, selectedNames) {
           version: packageJson.version?.trim(),
           channel: plan.channel,
           publishTag: plan.publishTag,
-          installNpmSpec: packageJson.aurotrone?.install?.npmSpec?.trim(),
+          installNpmSpec: packageJson.max?.install?.npmSpec?.trim(),
         },
         npmDistTag,
       );
@@ -632,7 +632,7 @@ export async function consumePreparedNpmPackage(params) {
     publicationReason: `Stable npm registry preflight selected ${entry.route}.`,
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "aurotrone.plugin-npm-publisher-policy/v1",
+      schema: "max.plugin-npm-publisher-policy/v1",
       sha256: params.publisherPolicySha256,
     },
     sourcePackageJsonSha256: sha256(

@@ -1,10 +1,10 @@
 import type {
   ChannelAccountSnapshot,
   ChannelRuntimeSurface,
-} from "aurotrone/plugin-sdk/channel-contract";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+} from "max/plugin-sdk/channel-contract";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
 import type { IMessagePollSentOption as IMessagePollOption } from "../actions.runtime.js";
 
 export type IMessageAttachment = {
@@ -69,7 +69,7 @@ export type MonitorIMessageOpts = {
   runtime?: RuntimeEnv;
   abortSignal?: AbortSignal;
   accountId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   requireMention?: boolean;
   channelRuntime?: ChannelRuntimeSurface;
   statusSink?: (patch: Omit<ChannelAccountSnapshot, "accountId">) => void;

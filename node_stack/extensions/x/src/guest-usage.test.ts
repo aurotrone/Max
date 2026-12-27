@@ -1,16 +1,16 @@
-import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { OpenAsyncKeyedStoreOptions } from "max/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
-import { withAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/plugin-state-test-runtime";
+import { awaitGateBeforeSettlement } from "max/plugin-sdk/test-fixtures";
+import { withMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openXGuestUsage, XGuestUsageUnavailableError } from "./guest-usage.js";
 
 const MIDNIGHT = Date.UTC(2026, 0, 2);
 
-function runtime(state: AurotroneTestState, capacity?: number) {
+function runtime(state: MaxTestState, capacity?: number) {
   return {
     state: {
       resolveStateDir: () => state.stateDir,
@@ -50,7 +50,7 @@ afterEach(() => {
 
 describe("X guest daily usage", () => {
   it("keeps concurrent admissions within quota, deduplicates retries, and resets at UTC midnight", async () => {
-    await withAurotroneTestState({ label: "x-guest-daily-usage" }, async (state) => {
+    await withMaxTestState({ label: "x-guest-daily-usage" }, async (state) => {
       const host = runtime(state);
       const usage = openXGuestUsage(host);
       const results = await Promise.all(
@@ -86,7 +86,7 @@ describe("X guest daily usage", () => {
   });
 
   it("fails closed at storage capacity without evicting an existing author's quota", async () => {
-    await withAurotroneTestState({ label: "x-guest-usage-capacity" }, async (state) => {
+    await withMaxTestState({ label: "x-guest-usage-capacity" }, async (state) => {
       const usage = openXGuestUsage(runtime(state, 1));
       expect(await usage.admit({ ...request, postId: "first", limit: 1 })).toBe(true);
       await expect(
@@ -102,7 +102,7 @@ describe("X guest daily usage", () => {
     ["request retirement", "request retired"],
     ["UTC rollover", "usage day changed"],
   ])("does not spend stale quota after %s during a state read", async (change, message) => {
-    await withAurotroneTestState({ label: "x-guest-usage-authority" }, async (state) => {
+    await withMaxTestState({ label: "x-guest-usage-authority" }, async (state) => {
       const host = runtime(state);
       const open = host.state.openKeyedStore;
       const observed = Promise.withResolvers<void>();

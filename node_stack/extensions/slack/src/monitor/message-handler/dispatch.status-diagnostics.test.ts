@@ -1,6 +1,6 @@
 import { WebClient, type WebAPICallResult } from "@slack/web-api";
-import { resolveChannelInboundRouteEnvelope } from "aurotrone/plugin-sdk/channel-inbound";
-import type { createChannelMessageReplyPipeline } from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveChannelInboundRouteEnvelope } from "max/plugin-sdk/channel-inbound";
+import type { createChannelMessageReplyPipeline } from "max/plugin-sdk/channel-outbound";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { removeSlackReaction } from "../../actions.js";
 import { createSlackDispatchSetup } from "./dispatch-setup.js";
@@ -8,8 +8,8 @@ import { createInboundSlackTestContext, createSlackTestAccount } from "./prepare
 
 type PipelineOptions = Parameters<typeof createChannelMessageReplyPipeline>[0];
 let capturedTyping: PipelineOptions["typing"];
-vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
+vi.mock("max/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-outbound")>();
   return {
     ...actual,
     createChannelMessageReplyPipeline: (options: PipelineOptions) => {

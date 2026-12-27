@@ -1,4 +1,4 @@
-import type { RouteLocation, RouterHistory } from "@aurotrone/uirouter";
+import type { RouteLocation, RouterHistory } from "@max/uirouter";
 import { isApplicationEntryPath, sameRouteLocation } from "../../app-route-paths.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { canCallGatewayMethod } from "../../lib/gateway-methods.ts";
@@ -61,7 +61,7 @@ export async function startModelSetupFirstRunRedirectAfterLocation(params: {
     const defaults = readSessionDefaults(snapshot);
     const selectedAgentId = context.agentSelection.state.selectedId?.trim() || null;
     if (
-      canCallGatewayMethod(snapshot, "aurotrone.setup.detect", "operator.admin") &&
+      canCallGatewayMethod(snapshot, "max.setup.detect", "operator.admin") &&
       (!selectedAgentId || selectedAgentId === defaults?.defaultAgentId?.trim()) &&
       isStillDefaultLanding()
     ) {
@@ -69,7 +69,7 @@ export async function startModelSetupFirstRunRedirectAfterLocation(params: {
         redirect();
       } else if (defaults?.modelConfigured) {
         try {
-          if (localStorage.getItem("aurotrone.modelSetup.pendingActivation.v1")) {
+          if (localStorage.getItem("max.modelSetup.pendingActivation.v1")) {
             const ownerRevision = context.gateway.connectionRevision;
             void import("./first-run-activation-receipt.ts")
               .then(({ readFirstRunActivationReceipt }) => {

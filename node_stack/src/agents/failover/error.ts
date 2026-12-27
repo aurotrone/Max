@@ -1,9 +1,9 @@
-import { readErrorName } from "@aurotrone/normalization-core/error-coercion";
+import { readErrorName } from "@max/normalization-core/error-coercion";
 import {
   asOptionalObjectRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { AgentRunTerminalOutcome } from "../agent-run-terminal-outcome.types.js";
 import type { RateLimitAccountResets } from "../auth-profiles/usage-state.js";
 import { isProviderRequestSizeCeilingError, isTimeoutErrorMessage } from "./message-patterns.js";

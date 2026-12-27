@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import { getConfigResolutionFacts, serializeConfigResolutionFacts } from "./resolution-facts.js";
-import type { AurotroneConfig } from "./types.js";
+import type { MaxConfig } from "./types.js";
 
 export function stableConfigStringify(value: unknown): string {
   if (value === null || typeof value !== "object") {
@@ -18,14 +18,14 @@ export function stableConfigStringify(value: unknown): string {
     .join(",")}}`;
 }
 
-export function orderedRuntimeConfig(config: AurotroneConfig) {
+export function orderedRuntimeConfig(config: MaxConfig) {
   const providers = config.models?.providers;
   return providers && Object.keys(providers).length > 1
     ? { ...config, models: { ...config.models, providers: Object.entries(providers) } }
     : config;
 }
 
-export function configSnapshotsMatch(left: AurotroneConfig, right: AurotroneConfig): boolean {
+export function configSnapshotsMatch(left: MaxConfig, right: MaxConfig): boolean {
   if (left === right) {
     return true;
   }
@@ -42,9 +42,9 @@ export function configSnapshotsMatch(left: AurotroneConfig, right: AurotroneConf
   }
 }
 
-const immutableConfigTexts = new WeakMap<AurotroneConfig, string>();
+const immutableConfigTexts = new WeakMap<MaxConfig, string>();
 
-function stableConfigText(config: AurotroneConfig): string {
+function stableConfigText(config: MaxConfig): string {
   if (!isDeeplyFrozenPlainData(config)) {
     return stableConfigStringify(orderedRuntimeConfig(config));
   }

@@ -31,13 +31,13 @@ beforeEach(() => {
   info.mockClear();
   warn.mockClear();
   vi.stubGlobal("process", { ...process, platform: "linux", getuid: () => 1000, env: {} });
-  readFile.mockReset().mockResolvedValue("0::/system.slice/aurotrone-gateway.service\n");
+  readFile.mockReset().mockResolvedValue("0::/system.slice/max-gateway.service\n");
   execUser.mockReset().mockResolvedValue({ code: 1, stdout: "", stderr: "No user bus" });
   execSystem.mockReset().mockResolvedValue({
     code: 0,
     stdout:
       "LoadState=loaded\nTimeoutStopUSec=1min 30s\nInvocationID=own\n" +
-      "User=aurotrone\nType=simple\nNotifyAccess=none\nKillMode=control-group",
+      "User=max\nType=simple\nNotifyAccess=none\nKillMode=control-group",
     stderr: "",
   });
   execLaunchctl.mockReset();
@@ -46,12 +46,12 @@ afterEach(restoreMocksAndGlobals);
 
 describe("Gateway stop deadline independent of restart ownership", () => {
   it("clamps an external system unit running as a service user", async () => {
-    process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+    process.env.MAX_SUPERVISOR_MODE = "external";
     process.env.INVOCATION_ID = "own";
     const budget = await resolveBudget();
     budget.log("startup");
     expect(info).toHaveBeenCalledWith(
-      "shutdown budget at startup: drain=75000ms shutdown=85000ms reserve=10000ms exitMargin=5000ms; source=systemd system aurotrone-gateway.service TimeoutStopUSec=90000ms",
+      "shutdown budget at startup: drain=75000ms shutdown=85000ms reserve=10000ms exitMargin=5000ms; source=systemd system max-gateway.service TimeoutStopUSec=90000ms",
     );
     expect(budget).toMatchObject({ timeoutMs: 85_000, nativeStopBudget: true });
     expect(execSystem).toHaveBeenCalled();
@@ -65,7 +65,7 @@ describe("Gateway stop deadline independent of restart ownership", () => {
     expect(budget.timeoutMs).toBe(85_000);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(
-        "system manager aurotrone-gateway.service: systemctl show exited 1: permission denied",
+        "system manager max-gateway.service: systemctl show exited 1: permission denied",
       ),
     );
     expect(execUser).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
   };
   const printed = (seconds?: number, state = "SIGTERMed", extra = "") => ({
     code: 0,
-    stdout: `system/ai.aurotrone.gateway = {\n\tstate = ${state}\n\n${extra}${seconds === undefined ? "" : `\texit timeout = ${seconds}\n`}\tpid = 4242\n\tresource coalition = {\n\t\tstate = active\n\t}\n}\n`,
+    stdout: `system/ai.max.gateway = {\n\tstate = ${state}\n\n${extra}${seconds === undefined ? "" : `\texit timeout = ${seconds}\n`}\tpid = 4242\n\tresource coalition = {\n\t\tstate = active\n\t}\n}\n`,
     stderr: "",
     termination: "exit",
   });
@@ -100,7 +100,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
       platform: "darwin",
       pid: 4242,
       getuid: () => 501,
-      env: { XPC_SERVICE_NAME: "ai.aurotrone.gateway", AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { XPC_SERVICE_NAME: "ai.max.gateway", MAX_SUPERVISOR_MODE: "external" },
     });
   });
   afterEach(() => {
@@ -128,7 +128,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
       if (!elapsed) {
         budget.log("shutdown");
         expect(info).toHaveBeenCalledWith(
-          `shutdown budget at shutdown: drain=${drainMs}ms shutdown=${timeoutMs}ms reserve=${reserveMs}ms exitMargin=${exitMarginMs}ms; source=launchd system/ai.aurotrone.gateway exit timeout=${seconds * 1_000}ms`,
+          `shutdown budget at shutdown: drain=${drainMs}ms shutdown=${timeoutMs}ms reserve=${reserveMs}ms exitMargin=${exitMarginMs}ms; source=launchd system/ai.max.gateway exit timeout=${seconds * 1_000}ms`,
         );
       }
     },
@@ -168,7 +168,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
   ] as const)(
     "retains the launchd startup budget only after %s",
     async (_name, result, timeoutMs, warnings) => {
-      delete process.env.AUROTRONE_SUPERVISOR_MODE;
+      delete process.env.MAX_SUPERVISOR_MODE;
       execLaunchctl.mockResolvedValue(result);
       const budget = await resolveBudget("launchd", {
         previous: { timeoutMs: 15_000, nativeStopBudget: true },

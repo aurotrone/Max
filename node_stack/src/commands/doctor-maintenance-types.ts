@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { UpdateDatabaseGenerations } from "../infra/update-database-generations.js";
 import type { UpdateRecoveryFence } from "../infra/update-run-recovery-types.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { DoctorOptions } from "./doctor-prompter.js";
 
-export type DoctorConfigWriter = (nextConfig: AurotroneConfig) => Promise<AurotroneConfig>;
+export type DoctorConfigWriter = (nextConfig: MaxConfig) => Promise<MaxConfig>;
 
 export type DoctorMaintenanceParams = {
   options: DoctorOptions;

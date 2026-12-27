@@ -56,7 +56,7 @@ export async function auditGatewayRuntime(
               : SERVICE_RUNTIME_AUDIT_CODES.gatewayRuntimeNode,
       message:
         runtime.status === "probe-failed"
-          ? `Gateway service ${standalone ? "standalone Aurotrone" : bun ? "Bun" : "Node"} runtime check failed.`
+          ? `Gateway service ${standalone ? "standalone Max" : bun ? "Bun" : "Node"} runtime check failed.`
           : standalone
             ? "Gateway standalone runtime failed its capability check; replace the complete artifact."
             : bun
@@ -76,7 +76,7 @@ export async function auditGatewayRuntime(
   }
 
   if (runtimePins.readDaemonRuntimePinMigrationPending(env)) {
-    return "Runtime pin migration pending; run aurotrone doctor.";
+    return "Runtime pin migration pending; run max doctor.";
   }
   const pinnedPath = runtimePins.readDaemonRuntimePin({ kind: "gateway", env }, command).pin?.path;
   const explicitlyPinned =

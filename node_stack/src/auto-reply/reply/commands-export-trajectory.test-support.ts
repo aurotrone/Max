@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { ExecToolDetails } from "../../agents/bash-tools.exec-result.types.js";
@@ -31,10 +31,10 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 type ExecCall = { defaults: Record<string, unknown>; params: { command: string } };
 
-function makeParams(workspaceDir = tempDirs.make("aurotrone-export-command-")) {
+function makeParams(workspaceDir = tempDirs.make("max-export-command-")) {
   return commandFixture("/export-trajectory", {
     workspaceDir,
-    cfg: { session: { store: "/tmp/aurotrone-sessions.json" } },
+    cfg: { session: { store: "/tmp/max-sessions.json" } },
     ctx: { SessionKey: "agent:main:slash-session", AccountId: "account-1" },
   });
 }
@@ -60,7 +60,7 @@ function mockCommandBoundaries(
             expiresAtMs: Date.now() + 60_000,
             allowedDecisions: ["allow-once", "deny"] as const,
             host: "gateway" as const,
-            command: "aurotrone sessions export-trajectory --session-key agent:target:session",
+            command: "max sessions export-trajectory --session-key agent:target:session",
           },
         }
       );
@@ -96,7 +96,7 @@ describe("buildExportTrajectoryCommandReply", () => {
     expect(reply.text).toContain(
       "Trajectory exports can include prompts, model messages, tool schemas",
     );
-    expect(reply.text).toContain("https://docs.aurotrone.ai/tools/trajectory");
+    expect(reply.text).toContain("https://docs.max.ai/tools/trajectory");
     expect(reply.text).toContain("do not use allow-all");
     expect(reply.text).toContain("Allowed decisions: allow-once, deny");
     expect(execCalls).toHaveLength(1);
@@ -108,7 +108,7 @@ describe("buildExportTrajectoryCommandReply", () => {
       trigger: "export-trajectory",
       approvalFollowupMode: "agent",
       sessionId: "session-1",
-      sessionStore: "/tmp/aurotrone-sessions.json",
+      sessionStore: "/tmp/max-sessions.json",
       currentChannelId: "bot",
       accountId: "account-1",
       approvalReviewerDeviceId: "device-trajectory-reviewer",
@@ -116,7 +116,7 @@ describe("buildExportTrajectoryCommandReply", () => {
     expect(execCall.params).toMatchObject({ ask: "always", background: true });
     const command = execCall.params.command;
     expect(command).not.toContain("--session-key");
-    expect(command).not.toContain("aurotrone sessions export-trajectory");
+    expect(command).not.toContain("max sessions export-trajectory");
     expect(command).toMatch(/'?sessions'?\s+'?export-trajectory'?/u);
     expect(command).toMatch(/'?--request-json-base64'?\s+'?[A-Za-z0-9_-]+'?/u);
     expect(command).toMatch(/'?--json'?$/u);
@@ -201,7 +201,7 @@ describe("buildExportTrajectoryCommandReply", () => {
       const reply = await buildExportTrajectoryCommandReply(params);
       if (!hasRoute) {
         expect(reply.text).toBe(
-          "Aurotrone couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.",
+          "Max couldn’t find a private chat with an owner for the export request. If you’re an owner, run /export-trajectory in a direct chat with Max.",
         );
         expect(execCalls).toHaveLength(0);
         expect(privateReplies).toHaveLength(0);
@@ -210,11 +210,11 @@ describe("buildExportTrajectoryCommandReply", () => {
       expect(reply.text).toBe(
         {
           pending:
-            "Trajectory exports are sensitive. Aurotrone can’t confirm private delivery of the export request to the owner yet.",
+            "Trajectory exports are sensitive. Max can’t confirm private delivery of the export request to the owner yet.",
           suppressed:
             "Trajectory exports are sensitive. Private delivery of the export request was suppressed.",
           failed:
-            "Aurotrone couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with Aurotrone.",
+            "Max couldn’t send the export request to an owner privately. If you’re an owner, run /export-trajectory in a direct chat with Max.",
         }[outcome],
       );
       expect(reply.text).not.toContain(params.workspaceDir);
@@ -226,7 +226,7 @@ describe("buildExportTrajectoryCommandReply", () => {
         { channel: "telegram", to: "owner-dm", accountId: "account-1" },
       ]);
       expect(privateReplies[0]?.text).toContain("Trajectory exports can include prompts");
-      expect(privateReplies[0]?.text).toContain("aurotrone sessions export-trajectory");
+      expect(privateReplies[0]?.text).toContain("max sessions export-trajectory");
       expect(privateReplies[0]?.text).toContain("Session: agent:target:session");
       expect(execCalls).toHaveLength(1);
       const execCall = expectDefined(execCalls[0], "exec call");

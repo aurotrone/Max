@@ -1,5 +1,5 @@
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
-import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
+import { observeHostDataSql } from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { matrixMessageActions } from "./actions.js";
 import { matrixSetupPlugin } from "./channel.setup.js";
@@ -9,8 +9,8 @@ import { getMatrixRuntime } from "./runtime.js";
 import { installMatrixTestRuntime, resetMatrixTestStores } from "./test-runtime.js";
 import type { CoreConfig } from "./types.js";
 
-vi.mock("aurotrone/plugin-sdk/plugin-state-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-state-store-runtime")>()),
+vi.mock("max/plugin-sdk/plugin-state-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/plugin-state-store-runtime")>()),
   createPluginStateSyncKeyedStore: () => {
     throw new Error("message preparation must await credential storage");
   },
@@ -42,7 +42,7 @@ describe("Matrix stored-credential message preparation", () => {
         createdAt: "2026-01-01T00:00:00.000Z",
       });
       if (!hasRuntime) {
-        vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+        vi.stubEnv("MAX_STATE_DIR", stateDir);
         createPluginRuntimeStore({
           pluginId: "matrix",
           errorMessage: "Matrix runtime not initialized",

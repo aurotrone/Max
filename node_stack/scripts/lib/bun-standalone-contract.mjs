@@ -307,7 +307,7 @@ export async function describeStandaloneRuntime(root) {
  * outputRoot: string,
  * mode: import("../../cli-invocation.mjs").StandaloneBuildInfo["mode"],
  * bun: import("../../cli-invocation.mjs").StandaloneBuildInfo["bun"],
- * aurotrone: import("../../cli-invocation.mjs").StandaloneBuildInfo["aurotrone"],
+ * max: import("../../cli-invocation.mjs").StandaloneBuildInfo["max"],
  * embedded: {modules: number, plugins: number, workers: number, inlineWorkers: number},
  * plugins: {embedded: string[], omitted: string[]},
  * pluginContract: ReturnType<typeof import("./bun-standalone-plugins.mjs").createStandalonePluginContract>,
@@ -324,7 +324,7 @@ export async function createStandaloneManifest({
   outputRoot,
   mode,
   bun,
-  aurotrone,
+  max,
   embedded,
   plugins,
   pluginContract,
@@ -337,7 +337,7 @@ export async function createStandaloneManifest({
   debug,
 }) {
   const runtime = await describeStandaloneRuntime(path.join(outputRoot, "runtime"));
-  const executable = path.join(outputRoot, "aurotrone");
+  const executable = path.join(outputRoot, "max");
   const { categories, sidecarPlugins, ...pruningSummary } = pruning;
   return {
     schemaVersion: 1,
@@ -348,9 +348,9 @@ export async function createStandaloneManifest({
     ...(debug ? { debug } : {}),
     target: { platform: process.platform, arch: process.arch },
     bun,
-    aurotrone,
+    max,
     executable: {
-      path: "aurotrone",
+      path: "max",
       sizeBytes: fs.statSync(executable).size,
       sha256: await sha256File(executable),
     },

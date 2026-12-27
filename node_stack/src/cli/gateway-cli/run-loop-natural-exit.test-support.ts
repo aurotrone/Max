@@ -19,7 +19,7 @@ import {
 } from "./run-loop.test-support.js";
 
 function useSystemdSupervisor() {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+  process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
   f.systemctl.mockResolvedValue(systemdReply());
 }
 
@@ -210,7 +210,7 @@ export function registerNaturalExitTests(waitForLoopTurn: () => Promise<void>) {
           successorOwner: {
             kind: "managed-update-handoff",
             handoffId: "stop-reason-test",
-            installRoot: "/aurotrone/install",
+            installRoot: "/max/install",
           },
         });
         f.isForegroundUpdateHandoff.mockReturnValue(true);
@@ -425,9 +425,9 @@ export function registerNaturalExitTests(waitForLoopTurn: () => Promise<void>) {
 
   it("bounds launchd provider cleanup before the printed native stop deadline", async () => {
     setPlatform("darwin");
-    process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+    process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
     f.readLaunchdStopTimeout.mockResolvedValue({
-      stop: { timeoutMs: 30_000, source: "launchd system/ai.aurotrone.gateway exit timeout" },
+      stop: { timeoutMs: 30_000, source: "launchd system/ai.max.gateway exit timeout" },
     });
     f.hasManagedProviderLocalServices.mockReturnValue(true);
     const providerCleanup = createDeferredCore();
@@ -451,7 +451,7 @@ export function registerNaturalExitTests(waitForLoopTurn: () => Promise<void>) {
             );
             expect(f.writeDiagnosticStabilityBundleForFailureSync).not.toHaveBeenCalled();
             expect(f.gatewayLog.info).toHaveBeenCalledWith(
-              "shutdown budget at shutdown: drain=15000ms shutdown=25000ms reserve=10000ms exitMargin=5000ms; source=launchd system/ai.aurotrone.gateway exit timeout=30000ms",
+              "shutdown budget at shutdown: drain=15000ms shutdown=25000ms reserve=10000ms exitMargin=5000ms; source=launchd system/ai.max.gateway exit timeout=30000ms",
             );
           } finally {
             providerCleanup.resolve();

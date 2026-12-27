@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-responses-model-fixture.js";
@@ -26,11 +26,11 @@ it(
   "agent --local spawns a subagent, continues with its result, and exits with an MCP server configured",
   { timeout: 120_000 },
   async ({ onTestFailed }) => {
-    const root = tempDirs.make("aurotrone-local-subagent-spawn-");
+    const root = tempDirs.make("max-local-subagent-spawn-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     });
     let parentRequests = 0;
     let childRequests = 0;

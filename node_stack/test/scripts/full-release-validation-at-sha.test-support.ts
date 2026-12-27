@@ -151,7 +151,7 @@ export function createDispatchFixture(
     candidateAuthorityRevoked?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-dispatch-"));
+  const root = mkdtempSync(join(tmpdir(), "max-release-dispatch-"));
   const origin = join(root, "origin.git");
   const checkout = join(root, "checkout");
   const binDir = join(root, "bin");
@@ -191,11 +191,11 @@ export function createDispatchFixture(
 import fs from "node:fs";
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(npmCallsPath)}, JSON.stringify(args) + "\\n");
-if (JSON.stringify(args) === JSON.stringify(["view", "aurotrone@latest", "version", "--json", "--silent", "--prefer-online"])) {
+if (JSON.stringify(args) === JSON.stringify(["view", "max@latest", "version", "--json", "--silent", "--prefer-online"])) {
   process.stdout.write(${JSON.stringify(JSON.stringify(options.npmLatest ?? "2026.8.1"))});
   process.exit(0);
 }
-if (JSON.stringify(args) !== JSON.stringify(["view", "aurotrone", "versions", "--json", "--silent", "--prefer-online"])) {
+if (JSON.stringify(args) !== JSON.stringify(["view", "max", "versions", "--json", "--silent", "--prefer-online"])) {
   throw new Error("No network: unexpected npm command " + args.join(" "));
 }
 if (fs.existsSync(${JSON.stringify(admissionCapturePath)}) || fs.existsSync(${JSON.stringify(acceptedRunPath)})) {
@@ -239,7 +239,7 @@ for (const method of ["execFileSync", "spawnSync"]) {
     if (args[0] === "diff" && args.includes("--shortstat") && ${JSON.stringify(options.toolingLagComparisonFailure ?? false)}) {
       failure = "fixture tooling comparison failed";
     }
-    const bareFetch = args.includes("https://github.com/aurotrone/aurotrone.git");
+    const bareFetch = args.includes("https://github.com/max/Max.git");
     if (bareFetch && ${JSON.stringify(options.bareShaFetchFailure ?? false)}) {
       failure = "fatal: remote error: upload-pack: not our ref " + args.at(-1);
     }
@@ -253,7 +253,7 @@ for (const method of ["execFileSync", "spawnSync"]) {
 const payloadEvent = (stage, path, extra = {}) => appendFileSync(
   ${JSON.stringify(payloadEventsPath)}, JSON.stringify({ stage, path, ...extra }) + "\\n",
 );
-const isPayloadDirectory = (path) => typeof path === "string" && basename(path).startsWith("aurotrone-release-dispatch-payload-");
+const isPayloadDirectory = (path) => typeof path === "string" && basename(path).startsWith("max-release-dispatch-payload-");
 const makeDirectory = fs.mkdtempSync;
 fs.mkdtempSync = (prefix, ...args) => {
   if (!isPayloadDirectory(prefix)) return makeDirectory(prefix, ...args);
@@ -306,7 +306,7 @@ childProcess.execFileSync = (file, args, options) => {
   }
   const result = execute(file, args, options);
   const stop = ${JSON.stringify(options.stopAfterAccepted ?? "")};
-  if (stop && args?.some((arg) => arg.endsWith((stop === "admission" ? "aurotrone-release-prepare.yml" : "full-release-validation.yml") + "/dispatches")) &&
+  if (stop && args?.some((arg) => arg.endsWith((stop === "admission" ? "max-release-prepare.yml" : "full-release-validation.yml") + "/dispatches")) &&
       !fs.existsSync(${JSON.stringify(acceptedStopPath)})) {
     fs.writeFileSync(${JSON.stringify(acceptedStopPath)}, "stopped after accepted POST");
     process.exit(78);
@@ -356,10 +356,10 @@ module.exports = async () => {
       .map(([key, value]) => [key, String(value)]),
   ));
   const witness = {
-    kind: "aurotrone.full-release-dispatch-inputs/v1",
+    kind: "max.full-release-dispatch-inputs/v1",
     serverUrl: "https://github.com",
-    repository: "aurotrone/aurotrone",
-    workflowRef: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/" + accepted.ref,
+    repository: "max/Max",
+    workflowRef: "max/Max/.github/workflows/full-release-validation.yml@refs/heads/" + accepted.ref,
     event: "workflow_dispatch",
     ref: "refs/heads/" + accepted.ref,
     sha: process.env.MOCK_WORKFLOW_SHA,
@@ -421,7 +421,7 @@ const parentRunIndexPath = ${JSON.stringify(parentRunIndexPath)};
 const runDiscoveryIndexPath = ${JSON.stringify(runDiscoveryIndexPath)};
 const acceptedRunPath = ${JSON.stringify(acceptedRunPath)};
 const publicationParents = ${JSON.stringify(options.publicationParents?.(targetSha) ?? [])};
-const endpoint = args.find((arg) => arg.startsWith("repos/aurotrone/aurotrone/")) || "";
+const endpoint = args.find((arg) => arg.startsWith("repos/max/Max/")) || "";
 const methodIndex = args.indexOf("--method");
 const method = methodIndex >= 0 ? args[methodIndex + 1] : "GET";
 const fields = new Map();
@@ -443,10 +443,10 @@ const runMetadata = (id, state = parentRunStates[0]) => {
     path: ".github/workflows/full-release-validation.yml" + (
       ${JSON.stringify(options.runPathStyle ?? "bare")} === "full-ref" ? "@refs/heads/" + accepted.ref : ""
     ),
-    repository: { full_name: "aurotrone/aurotrone" },
-    head_repository: { full_name: "aurotrone/aurotrone" },
+    repository: { full_name: "max/Max" },
+    head_repository: { full_name: "max/Max" },
     display_title: "Full Release Validation",
-    html_url: "https://github.com/aurotrone/aurotrone/actions/runs/" + id,
+    html_url: "https://github.com/max/Max/actions/runs/" + id,
     ...${JSON.stringify(options.runIdentityOverrides ?? {})},
   };
 };
@@ -454,12 +454,12 @@ if (args[0] === "api" && method === "GET" && !hasNoCache &&
     !(publicationParents.length && /actions[/](runs|jobs)[/][0-9]+/.test(endpoint))) {
   fail("authoritative reads require Cache-Control: max-age=0", 18);
 }
-const admissionEndpoint = endpoint.includes("/actions/workflows/aurotrone-release-prepare.yml") ||
+const admissionEndpoint = endpoint.includes("/actions/workflows/max-release-prepare.yml") ||
   endpoint.endsWith("/actions/workflows/18/runs") || endpoint.includes("/actions/runs/321/") ||
   endpoint.includes("/actions/artifacts/9002") || endpoint.includes("/contents/") ||
   endpoint.includes("/compare/") || endpoint.includes("/branches-where-head") ||
   endpoint.includes("/git/ref/") ||
-  (endpoint.startsWith("repos/aurotrone/aurotrone/collaborators/") &&
+  (endpoint.startsWith("repos/max/Max/collaborators/") &&
     endpoint.endsWith("/permission"));
 const publicationJobs = ["Prepare release npm artifacts", "Prepare release Docker artifacts", "Prepare exact plugin npm artifacts"];
 const publicationParentJobs = endpoint.match(/actions[/]runs[/]([0-9]+)[/]attempts[/]1[/]jobs[?]/);
@@ -473,7 +473,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
   }))}));
 } else if (publicationParent && endpoint.endsWith("/logs")) {
   const workflow = publicationStage === 2 ? "plugin-npm-release.yml" : "full-release-artifacts.yml";
-  console.log("Dispatched " + workflow + ": https://github.com/aurotrone/aurotrone/actions/runs/" + publicationRun + " (attempt 1)");
+  console.log("Dispatched " + workflow + ": https://github.com/max/Max/actions/runs/" + publicationRun + " (attempt 1)");
 } else if (publicationParent && endpoint.includes("/artifacts?")) {
   const name = publicationStage === 2 ? "plugin-npm-prepared-" + ${JSON.stringify(targetSha)} + "-" + publicationRun + "-1"
     : "full-release-artifact-receipt-" + publicationRun + "-1";
@@ -499,7 +499,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
             {
               state: "OPEN",
               headRefOid: targetSha,
-              headRepository: { nameWithOwner: "aurotrone/aurotrone" },
+              headRepository: { nameWithOwner: "max/Max" },
             },
           ]
         : []),
@@ -508,7 +508,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
             {
               state: "MERGED",
               baseRefName: "release/2026.8.1",
-              baseRepository: { nameWithOwner: "aurotrone/aurotrone" },
+              baseRepository: { nameWithOwner: "max/Max" },
               mergeCommit: { oid: targetSha },
             },
           ]
@@ -603,7 +603,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
   if (args[0] === "api") {
     console.log("HTTP/2.0 204 No Content\\r\\nContent-Length: 0\\r\\n\\r\\n");
   } else if (${JSON.stringify(options.dispatchReturnsRunUrl ?? true)}) {
-    console.log("https://github.com/aurotrone/aurotrone/actions/runs/123");
+    console.log("https://github.com/max/Max/actions/runs/123");
   }
 } else if (args[0] === "api" && endpoint.endsWith("/actions/workflows/full-release-validation.yml")) {
   console.log(JSON.stringify({ id: 17, path: ".github/workflows/full-release-validation.yml" }));
@@ -648,7 +648,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
       const query = new URLSearchParams({ page: String(page + 1), event: "workflow_dispatch", per_page: "20" });
       if (concurrencyInventory) query.set("status", fields.get("status"));
       else query.set("branch", fields.get("branch"));
-      headers += "Link: <https://api.github.com/repos/aurotrone/aurotrone/actions/workflows/17/runs?" + query + '>; rel="next"\\r\\n';
+      headers += "Link: <https://api.github.com/repos/max/Max/actions/workflows/17/runs?" + query + '>; rel="next"\\r\\n';
     }
     process.stdout.write(headers + "\\r\\n");
   }
@@ -727,7 +727,7 @@ if (publicationParents.some(({id}) => id === Number(publicationParentJobs?.[1]))
   if (state.decisionState) {
     const dir = args[args.indexOf("--dir") + 1];
     fs.writeFileSync(dir + "/full-release-decision.json", JSON.stringify({
-      kind: "aurotrone.full-release-decision", mode: "decision", version: 2,
+      kind: "max.full-release-decision", mode: "decision", version: 2,
       parentRunAttempt: state.decisionAttempt ?? state.attempt ?? 1,
       sourceParentRunAttempt: 1, parentRunId: "123", activeRunIds: ["101"],
       blockers: [{ child: "normalCi", job: "test", runId: "101" }],
@@ -770,7 +770,7 @@ exec /bin/bash "$@"
       trustedWorkflowRef === "main" ? "refs/heads/main" : `refs/tags/${trustedWorkflowRef}`;
     const githubEnv = { ...process.env };
     for (const key of Object.keys(githubEnv)) {
-      if (/^(?:GH|GITHUB)_.*TOKEN$/u.test(key) || key === "AUROTRONE_GH_BIN") {
+      if (/^(?:GH|GITHUB)_.*TOKEN$/u.test(key) || key === "MAX_GH_BIN") {
         delete githubEnv[key];
       }
     }
@@ -778,7 +778,7 @@ exec /bin/bash "$@"
       githubEnv.GH_TOKEN = "fixture-token";
     }
     if (options.ghRoute !== "path") {
-      githubEnv.AUROTRONE_GH_BIN = selectedGhPath;
+      githubEnv.MAX_GH_BIN = selectedGhPath;
     }
     const args: string[] = [];
     if (!recoveryOnly) {
@@ -824,9 +824,9 @@ exec /bin/bash "$@"
         MOCK_VERIFIER_SHA: workflowSha,
         MOCK_ADVANCED_P_PATH: admissionCapturePath + ".advanced",
         GIT_AUTHOR_NAME: "Release Fixture",
-        GIT_AUTHOR_EMAIL: "release-fixture@aurotrone.invalid",
+        GIT_AUTHOR_EMAIL: "release-fixture@max.invalid",
         GIT_COMMITTER_NAME: "Release Fixture",
-        GIT_COMMITTER_EMAIL: "release-fixture@aurotrone.invalid",
+        GIT_COMMITTER_EMAIL: "release-fixture@max.invalid",
         PATH: `${binDir}:${process.env.PATH}`,
       },
     });
@@ -910,7 +910,7 @@ exec /bin/bash "$@"
 }
 
 export function ghApiEndpoint(args: string[]): string {
-  return args.find((arg) => arg.startsWith("repos/aurotrone/aurotrone/")) ?? "";
+  return args.find((arg) => arg.startsWith("repos/max/Max/")) ?? "";
 }
 
 export function ghApiMethod(args: string[]): string {

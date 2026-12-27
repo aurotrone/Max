@@ -16,19 +16,19 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { waitForSessionRunEnd } from "../../sessions/session-controller.native-runtime.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseByPathAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseByPathAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { WorkerComputerLaunchDescriptor } from "../../worker/launch-descriptor.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import { resolveCanonicalSessionEntryFromStoreKeys } from "../session-utils-store.js";
@@ -84,20 +84,20 @@ export const reconcileUnchangedLocalWorkspace: WorkerTunnelHandle["reconcileWork
   };
 };
 
-let testState: AurotroneTestState;
-export let database: AurotroneStateDatabase;
+let testState: MaxTestState;
+export let database: MaxStateDatabase;
 export let root: string;
 export let placements: WorkerSessionPlacementStore;
 export let sessionFile: string;
 export let sessionTarget: WorkerSessionPlacementIdentity & { storePath: string };
 
 export async function setupWorkerTurnLauncherTest(): Promise<void> {
-  testState = await createAurotroneTestState({
+  testState = await createMaxTestState({
     label: "worker-turn",
     layout: "state-only",
   });
   root = testState.root;
-  database = openAurotroneStateDatabase({ env: testState.env });
+  database = openMaxStateDatabase({ env: testState.env });
   placements = createWorkerSessionPlacementStore({ database });
   sessionTarget = {
     agentId: "main",
@@ -127,11 +127,11 @@ export async function cleanupWorkerTurnLauncherTest(
   await waitForSessionRunEnd(SESSION_ID, null);
   clearRuntimeConfigSnapshot();
   if (options.reuseReadWorkers) {
-    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    await closeMaxStateDatabaseByPathAsync(database.path);
   } else {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetAgentEventsForTest();
   await testState.cleanup();
 }
@@ -229,14 +229,14 @@ export function workerTurnEnvironments(
 }
 
 export function readWorkerTurnTranscriptStorageRows() {
-  const transcriptDatabase = openAurotroneAgentDatabase(
+  const transcriptDatabase = openMaxAgentDatabase(
     toDatabaseOptions(resolveSqliteReadScope(sessionTarget)),
   );
   return readTranscriptStorageRows(transcriptDatabase, sessionTarget.sessionId);
 }
 
 export async function dispatchInitialWorkerPlacement(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   placements: WorkerSessionPlacementStore;
   identity: WorkerSessionPlacementDispatchIdentity;
   workspace: string;
@@ -360,7 +360,7 @@ export function browserEnvironment(): WorkerTurnEnvironmentRecord {
       apps: [
         {
           id: "browser",
-          executablePath: "/usr/local/bin/aurotrone-worker-browser",
+          executablePath: "/usr/local/bin/max-worker-browser",
           cdpPort: 9222,
         },
       ],
@@ -439,7 +439,7 @@ export function turn(
       defaults: {
         userTimezone: "UTC",
         models: {
-          "openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } },
+          "openai/gpt-5.6-luna": { agentRuntime: { id: "max" } },
         },
       },
     },

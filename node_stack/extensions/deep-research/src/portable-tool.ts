@@ -1,4 +1,4 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 import type { ResearchRequest } from "./contract.js";
 import type { ResearchExecution } from "./execution.js";
@@ -39,7 +39,7 @@ const toolEnvelopeSchema = Type.Object(
 );
 
 export async function executePortableResearch(
-  api: AurotronePluginApi,
+  api: MaxPluginApi,
   context: ResearchExecution,
   request: ResearchRequest,
   signal?: AbortSignal,

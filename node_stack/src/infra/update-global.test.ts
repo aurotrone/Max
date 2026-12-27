@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { bundledDistPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
+import { bundledDistPluginFile } from "max/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { writePackageDistInventory } from "../../scripts/lib/package-dist-inventory.ts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -35,7 +35,7 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
-async function npmFixture(prefix: string, name = "aurotrone") {
+async function npmFixture(prefix: string, name = "max") {
   const globalRoot = path.join(prefix, "lib/node_modules");
   const pkgRoot = path.join(globalRoot, name);
   await fs.mkdir(pkgRoot, { recursive: true });
@@ -56,10 +56,10 @@ async function expectPackageError(packageRoot: string, error: string) {
   expect(await collectInstalledGlobalPackageErrors({ packageRoot })).toContain(error);
 }
 
-const execFileSyncMock = vi.hoisted(() => vi.fn(() => "/tmp/aurotrone-test-global-npmrc\n"));
+const execFileSyncMock = vi.hoisted(() => vi.fn(() => "/tmp/max-test-global-npmrc\n"));
 const TELEGRAM_RUNTIME_API = bundledDistPluginFile("telegram", "runtime-api.js");
 const expectedNpmInstall =
-  "npm i -g --allow-scripts=aurotrone aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0".split(
+  "npm i -g --allow-scripts=max max@latest --no-fund --no-audit --loglevel=error --min-release-age=0".split(
     " ",
   );
 
@@ -72,7 +72,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 
 async function writeGlobalPackageJson(packageRoot: string, version = "1.0.0") {
-  await writeFixture(packageRoot, "package.json", JSON.stringify({ name: "aurotrone", version }));
+  await writeFixture(packageRoot, "package.json", JSON.stringify({ name: "max", version }));
 }
 
 async function writeBundledPluginPackageJson(
@@ -123,37 +123,37 @@ describe("update global helpers", () => {
   });
 
   it("prefers explicit package spec overrides", () => {
-    envSnapshot = captureEnv(["AUROTRONE_UPDATE_PACKAGE_SPEC"]);
-    process.env.AUROTRONE_UPDATE_PACKAGE_SPEC = "file:/tmp/aurotrone.tgz";
+    envSnapshot = captureEnv(["MAX_UPDATE_PACKAGE_SPEC"]);
+    process.env.MAX_UPDATE_PACKAGE_SPEC = "file:/tmp/max.tgz";
 
-    expect(resolveGlobalInstallSpec({ packageName: "aurotrone", tag: "latest" })).toBe(
-      "file:/tmp/aurotrone.tgz",
+    expect(resolveGlobalInstallSpec({ packageName: "max", tag: "latest" })).toBe(
+      "file:/tmp/max.tgz",
     );
     expect(
       resolveGlobalInstallSpec({
-        packageName: "aurotrone",
+        packageName: "max",
         tag: "beta",
-        env: { AUROTRONE_UPDATE_PACKAGE_SPEC: "aurotrone@next" },
+        env: { MAX_UPDATE_PACKAGE_SPEC: "max@next" },
       }),
-    ).toBe("aurotrone@next");
+    ).toBe("max@next");
   });
 
   it.each([
-    ["latest", "aurotrone@latest"],
+    ["latest", "max@latest"],
     ["./candidate.tar", "./candidate.tar"],
-    ["github:aurotrone/aurotrone#feature/my-branch", "github:aurotrone/aurotrone#feature/my-branch"],
+    ["github:max/Max#feature/my-branch", "github:max/Max#feature/my-branch"],
   ] as const)("maps package target %s to its install spec", (tag, expected) => {
-    expect(resolveGlobalInstallSpec({ packageName: "aurotrone", tag })).toBe(expected);
+    expect(resolveGlobalInstallSpec({ packageName: "max", tag })).toBe(expected);
   });
 
   it.each([
     { spec: "other@1.2.3", expected: null },
-    { spec: "aurotrone@^1.2.3", expected: null },
-    { spec: "aurotrone@=v1.2.3", expected: "1.2.3" },
-    { spec: "aurotrone@1.2.3-a.tar", expected: null },
-    { spec: "aurotrone@1.2.3+a.TAR.GZ", expected: null },
+    { spec: "max@^1.2.3", expected: null },
+    { spec: "max@=v1.2.3", expected: "1.2.3" },
+    { spec: "max@1.2.3-a.tar", expected: null },
+    { spec: "max@1.2.3+a.TAR.GZ", expected: null },
   ])("derives an exact installed version from $spec", ({ spec, expected }) => {
-    expect(resolveExpectedInstalledVersionFromSpec("aurotrone", spec)).toBe(expected);
+    expect(resolveExpectedInstalledVersionFromSpec("max", spec)).toBe(expected);
   });
 
   it("recognizes the installed version of a pinned package target", () => {
@@ -161,16 +161,16 @@ describe("update global helpers", () => {
       isPackageTargetAlreadyCurrent({
         currentVersion: "1.0.0",
         targetVersion: "1.0.0",
-        target: "aurotrone@1.0.0",
+        target: "max@1.0.0",
       }),
     ).toBe(true);
   });
 
   it("passes a source package target through without registry resolution", () => {
-    expect(canResolveRegistryVersionForPackageTarget("aurotrone/aurotrone#main")).toBe(false);
+    expect(canResolveRegistryVersionForPackageTarget("max/Max#main")).toBe(false);
     expect(
-      resolveGlobalInstallSpec({ packageName: "aurotrone", tag: "aurotrone/aurotrone#main", env: {} }),
-    ).toBe("aurotrone/aurotrone#main");
+      resolveGlobalInstallSpec({ packageName: "max", tag: "max/Max#main", env: {} }),
+    ).toBe("max/Max#main");
   });
 
   it("resolves scoped package paths from the package manager global root", async () => {
@@ -178,11 +178,11 @@ describe("update global helpers", () => {
     const runCommand: CommandRunner = async () => commandResult(`${globalRoot}\n`);
 
     await expect(
-      resolveTarget(runCommand, undefined, { packageName: "@kevins8/aurotrone" }),
+      resolveTarget(runCommand, undefined, { packageName: "@kevins8/max" }),
     ).resolves.toMatchObject({
       manager: "npm",
       globalRoot,
-      packageRoot: path.join(globalRoot, "@kevins8/aurotrone"),
+      packageRoot: path.join(globalRoot, "@kevins8/max"),
     });
   });
 
@@ -190,7 +190,7 @@ describe("update global helpers", () => {
     ["11.15.9", "unflagged"],
     ["11.16.0", "allow-scripts-advisory"],
   ] as const)("binds npm %s lifecycle policy to the owning executable", async (version, policy) => {
-    const prefix = dirs.make("aurotrone-npm-owner-");
+    const prefix = dirs.make("max-npm-owner-");
 
     const { globalRoot, pkgRoot: packageRoot } = await npmFixture(prefix);
     const owningNpm = path.join(prefix, "bin/npm");
@@ -206,7 +206,7 @@ describe("update global helpers", () => {
     };
 
     await expect(
-      resolveTarget(runCommand, packageRoot, { packageName: "aurotrone" }),
+      resolveTarget(runCommand, packageRoot, { packageName: "max" }),
     ).resolves.toMatchObject({
       command: owningNpm,
       npmOwner: { version, lifecyclePolicy: policy },
@@ -228,11 +228,11 @@ describe("update global helpers", () => {
   });
 
   it("keeps global package-manager probes outside the invoking project", async () => {
-    const base = dirs.make("aurotrone-update-probe-policy-");
+    const base = dirs.make("max-update-probe-policy-");
     const binDir = path.join(base, "bin");
     const globalRoot = path.join(base, "global", "node_modules");
     const captureFile = path.join(base, "probe.json");
-    await fs.mkdir(path.join(globalRoot, "aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(globalRoot, "max"), { recursive: true });
     await fs.mkdir(binDir, { recursive: true });
     const probeScript = path.join(base, "corepack-pnpm-probe.cjs");
     await fs.writeFile(
@@ -301,20 +301,20 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
 
   it("sets the package launcher under Bun", async () => {
     vi.stubGlobal("process", { ...process, versions: { ...process.versions, bun: "1.4.3" } });
-    expect((await createGlobalInstallEnv({}))?.AUROTRONE_PACKAGE_BUN_LAUNCHER).toBe(
+    expect((await createGlobalInstallEnv({}))?.MAX_PACKAGE_BUN_LAUNCHER).toBe(
       process.execPath,
     );
   });
 
   it("resolves portable Git paths from process-local app data only", async () => {
     mockProcessPlatform("win32");
-    const base = dirs.make("aurotrone-update-portable-git-");
+    const base = dirs.make("max-update-portable-git-");
 
     envSnapshot = captureEnv(["LOCALAPPDATA"]);
     const injectedLocalAppData = path.join(base, "injected-local-app-data");
     const trustedLocalAppData = path.join(base, "trusted-local-app-data");
-    const injectedGitDir = path.join(injectedLocalAppData, "Aurotrone/deps/portable-git/cmd");
-    const trustedGitDir = path.join(trustedLocalAppData, "Aurotrone/deps/portable-git/cmd");
+    const injectedGitDir = path.join(injectedLocalAppData, "Max/deps/portable-git/cmd");
+    const trustedGitDir = path.join(trustedLocalAppData, "Max/deps/portable-git/cmd");
     await fs.mkdir(injectedGitDir, { recursive: true });
     await fs.mkdir(trustedGitDir, { recursive: true });
 
@@ -335,15 +335,15 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
   });
 
   it("detects install managers from resolved roots and on-disk presence", async () => {
-    const base = dirs.make("aurotrone-update-global-");
+    const base = dirs.make("max-update-global-");
 
     const npmRoot = path.join(base, "npm-root");
     const pnpmRoot = path.join(base, "pnpm-root");
     const bunRoot = path.join(base, ".bun/install/global/node_modules");
-    const pkgRoot = path.join(pnpmRoot, "aurotrone");
+    const pkgRoot = path.join(pnpmRoot, "max");
     await fs.mkdir(pkgRoot, { recursive: true });
-    await fs.mkdir(path.join(npmRoot, "aurotrone"), { recursive: true });
-    await fs.mkdir(path.join(bunRoot, "aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(npmRoot, "max"), { recursive: true });
+    await fs.mkdir(path.join(bunRoot, "max"), { recursive: true });
 
     envSnapshot = captureEnv(["BUN_INSTALL"]);
     process.env.BUN_INSTALL = path.join(base, ".bun");
@@ -355,14 +355,14 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
     );
     await expect(detectGlobalInstallManagerByPresence(runCommand, 1000)).resolves.toBe("npm");
 
-    await fs.rm(path.join(npmRoot, "aurotrone"), { recursive: true, force: true });
-    await fs.rm(path.join(pnpmRoot, "aurotrone"), { recursive: true, force: true });
+    await fs.rm(path.join(npmRoot, "max"), { recursive: true, force: true });
+    await fs.rm(path.join(pnpmRoot, "max"), { recursive: true, force: true });
     await expect(detectGlobalInstallManagerByPresence(runCommand, 1000)).resolves.toBe("bun");
   });
 
   it("keeps scoped npm self-updates on the running package root", async () => {
     mockProcessPlatform("darwin");
-    const base = dirs.make("aurotrone-update-scoped-probe-");
+    const base = dirs.make("max-update-scoped-probe-");
 
     const nvmPrefix = path.join(base, "home/.nvm/versions/node/v24.5.0");
     const { globalRoot: nvmRoot, pkgRoot } = await npmFixture(nvmPrefix, "@scope/cli");
@@ -377,7 +377,7 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
 
   it("falls back to the running package root when the npm root probe fails", async () => {
     mockProcessPlatform("darwin");
-    const base = dirs.make("aurotrone-update-probe-failure-");
+    const base = dirs.make("max-update-probe-failure-");
 
     const { globalRoot, pkgRoot } = await npmFixture(path.join(base, "usr/local"));
 
@@ -389,7 +389,7 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
   });
 
   it("does not infer npm ownership from path shape alone when the owning npm binary is absent", async () => {
-    const base = dirs.make("aurotrone-update-npm-missing-bin-");
+    const base = dirs.make("max-update-npm-missing-bin-");
 
     const { pkgRoot } = await npmFixture(path.join(base, "opt/homebrew"));
     const pathNpmRoot = path.join(base, "nvm/lib/node_modules");
@@ -397,19 +397,19 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
     const runCommand = createNpmRootRunner(pathNpmRoot);
 
     await expect(detectGlobalInstallManagerForRoot(runCommand, pkgRoot, 1000)).resolves.toBeNull();
-    expect(globalInstallArgs("npm", "aurotrone@latest", pkgRoot)).toEqual(expectedNpmInstall);
+    expect(globalInstallArgs("npm", "max@latest", pkgRoot)).toEqual(expectedNpmInstall);
   });
 
   it("honors an explicitly selected direct npm node_modules package root", async () => {
-    const base = dirs.make("aurotrone-update-managed-service-root-");
+    const base = dirs.make("max-update-managed-service-root-");
 
-    const managedNpmRoot = path.join(base, ".aurotrone/npm/node_modules");
-    const pkgRoot = path.join(managedNpmRoot, "aurotrone");
+    const managedNpmRoot = path.join(base, ".max/npm/node_modules");
+    const pkgRoot = path.join(managedNpmRoot, "max");
     const pathNpmRoot = path.join(base, "shell/lib/node_modules");
     const otherPnpmRoot = path.join(base, "pnpm/global/5/node_modules");
     const customNpm = path.join(base, "bin/npm");
     await fs.mkdir(pkgRoot, { recursive: true });
-    await fs.mkdir(path.join(otherPnpmRoot, "aurotrone"), { recursive: true });
+    await fs.mkdir(path.join(otherPnpmRoot, "max"), { recursive: true });
 
     const runCommand = rootRunner(
       {
@@ -452,11 +452,11 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
 
     const customGlobalDir = path.join(base, "custom-pnpm");
     const customGlobalRoot = path.join(customGlobalDir, "5/node_modules");
-    const packageRoot = path.join(customGlobalRoot, "aurotrone");
+    const packageRoot = path.join(customGlobalRoot, "max");
     const pkgRoot = virtualStore
       ? path.join(
           customGlobalDir,
-          "5/.pnpm/aurotrone@file+..+pack+aurotrone-2026.5.6.tgz/node_modules/aurotrone",
+          "5/.pnpm/max@file+..+pack+max-2026.5.6.tgz/node_modules/max",
         )
       : packageRoot;
     const defaultPnpmRoot = path.join(base, "default-pnpm/5/node_modules");
@@ -491,30 +491,30 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
     }
   });
 
-  it("allows only Aurotrone builds for pnpm", () => {
-    expect(globalInstallArgs("pnpm", "aurotrone@latest")).toEqual([
+  it("allows only Max builds for pnpm", () => {
+    expect(globalInstallArgs("pnpm", "max@latest")).toEqual([
       "pnpm",
       "add",
       "-g",
-      "--allow-build=aurotrone",
-      "aurotrone@latest",
+      "--allow-build=max",
+      "max@latest",
     ]);
   });
   it.each([
-    ["aurotrone@latest", "aurotrone@latest"],
-    ["/tmp/aurotrone-current.tgz", "aurotrone@file:/tmp/aurotrone-current.tgz"],
-    ["https://example.test/aurotrone.tgz", "aurotrone@https://example.test/aurotrone.tgz"],
-    ["github:aurotrone/aurotrone#main", "aurotrone@github:aurotrone/aurotrone#main"],
+    ["max@latest", "max@latest"],
+    ["/tmp/max-current.tgz", "max@file:/tmp/max-current.tgz"],
+    ["https://example.test/max.tgz", "max@https://example.test/max.tgz"],
+    ["github:max/Max#main", "max@github:max/Max#main"],
   ] as const)("replaces Bun's global dependency for %s", (spec, expected) => {
     const command = process.versions.bun ? process.execPath : "bun";
     expect(globalInstallArgs("bun", spec)).toEqual([command, "add", "-g", "--trust", expected]);
   });
 
   it("resolves npm prefix layouts for normal global roots", () => {
-    expect(resolveNpmGlobalPrefixLayoutFromGlobalRoot("/opt/aurotrone/lib/node_modules")).toEqual({
-      prefix: "/opt/aurotrone",
-      globalRoot: "/opt/aurotrone/lib/node_modules",
-      binDir: "/opt/aurotrone/bin",
+    expect(resolveNpmGlobalPrefixLayoutFromGlobalRoot("/opt/max/lib/node_modules")).toEqual({
+      prefix: "/opt/max",
+      globalRoot: "/opt/max/lib/node_modules",
+      binDir: "/opt/max/bin",
     });
     expect(resolveNpmGlobalPrefixLayoutFromPrefix("/tmp/stage")).toEqual({
       prefix: "/tmp/stage",
@@ -540,25 +540,25 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
             : { code: 1 },
         ),
       );
-      const root = dirs.make("aurotrone-update-cleanup-");
-      await fs.mkdir(path.join(root, ".aurotrone-123"), { recursive: true });
-      await fs.mkdir(path.join(root, ".aurotrone-456"), { recursive: true });
-      await fs.writeFile(path.join(root, ".aurotrone-file"), "nope", "utf8");
-      await fs.mkdir(path.join(root, "aurotrone"), { recursive: true });
+      const root = dirs.make("max-update-cleanup-");
+      await fs.mkdir(path.join(root, ".max-123"), { recursive: true });
+      await fs.mkdir(path.join(root, ".max-456"), { recursive: true });
+      await fs.writeFile(path.join(root, ".max-file"), "nope", "utf8");
+      await fs.mkdir(path.join(root, "max"), { recursive: true });
 
       const result = await cleanupGlobalRenameDirs({
         globalRoot: root,
-        packageName: "aurotrone",
+        packageName: "max",
       });
-      expect(result.removed.toSorted()).toEqual([".aurotrone-123", ".aurotrone-456"]);
-      expect((await fs.readdir(root)).toSorted()).toEqual([".aurotrone-file", "aurotrone"]);
-      expect((await fs.stat(path.join(root, "aurotrone"))).isDirectory()).toBe(true);
-      expect((await fs.stat(path.join(root, ".aurotrone-file"))).isFile()).toBe(true);
+      expect(result.removed.toSorted()).toEqual([".max-123", ".max-456"]);
+      expect((await fs.readdir(root)).toSorted()).toEqual([".max-file", "max"]);
+      expect((await fs.stat(path.join(root, "max"))).isDirectory()).toBe(true);
+      expect((await fs.stat(path.join(root, ".max-file"))).isFile()).toBe(true);
     },
   );
 
   it("checks installed dist against the packaged inventory", async () => {
-    const packageRoot = dirs.make("aurotrone-update-global-pkg-");
+    const packageRoot = dirs.make("max-update-global-pkg-");
 
     await writeGlobalPackageJson(packageRoot);
     for (const relativePath of BUNDLED_RUNTIME_SIDECAR_PATHS) {
@@ -571,17 +571,17 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
     await fs.rm(path.join(packageRoot, TELEGRAM_RUNTIME_API));
     await expectPackageError(packageRoot, `missing packaged dist file ${TELEGRAM_RUNTIME_API}`);
 
-    const stale = "dist/extensions/telegram/.aurotrone-install-stage/node_modules/typebox/code.mjs";
+    const stale = "dist/extensions/telegram/.max-install-stage/node_modules/typebox/code.mjs";
     await writeFixture(packageRoot, stale);
     await expectPackageError(packageRoot, `unexpected packaged dist file ${stale}`);
   });
 
   it("flags global package roots that resolve into source checkouts", async () => {
-    const base = dirs.make("aurotrone-update-global-source-checkout-");
+    const base = dirs.make("max-update-global-source-checkout-");
 
     const checkoutRoot = path.join(base, "checkout");
     const globalRoot = path.join(base, "prefix/lib/node_modules");
-    const packageRoot = path.join(globalRoot, "aurotrone");
+    const packageRoot = path.join(globalRoot, "max");
     for (const directory of [".git", "src", "extensions"]) {
       await fs.mkdir(path.join(checkoutRoot, directory), { recursive: true });
     }
@@ -600,7 +600,7 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
   it.each(["missing", "invalid"] as const)(
     "rejects %s inventory on newer installs",
     async (kind) => {
-      const packageRoot = dirs.make("aurotrone-update-global-inventory-");
+      const packageRoot = dirs.make("max-update-global-inventory-");
       await writeGlobalPackageJson(packageRoot, "2026.4.15");
       if (kind === "invalid") {
         await writeFixture(packageRoot, PACKAGE_DIST_INVENTORY_RELATIVE_PATH, "{not-json}\n");
@@ -615,9 +615,9 @@ console.log(process.argv.includes("--version") ? "12.1.0" : process.argv.include
   it.each([false, true])(
     "enforces critical bundled sidecars with inventory present: %s",
     async (inventory) => {
-      const packageRoot = dirs.make("aurotrone-update-global-sidecars-");
+      const packageRoot = dirs.make("max-update-global-sidecars-");
       await writeGlobalPackageJson(packageRoot, inventory ? "2026.4.15" : "1.0.0");
-      await writeBundledPluginPackageJson(packageRoot, "telegram", "@aurotrone/telegram");
+      await writeBundledPluginPackageJson(packageRoot, "telegram", "@max/telegram");
       if (inventory) {
         await writePackageDistInventory(packageRoot);
       }

@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { stableHash } from "./parity-shared.js";
@@ -33,13 +33,13 @@ type CaptureParams = Parameters<typeof captureRuntimeParityCell>[0];
 
 function runPair(
   codex: CellOutcome = {},
-  aurotrone: CellOutcome = {},
+  max: CellOutcome = {},
   scenarioId = "outcome-fixture",
 ) {
   return runRuntimeParityScenario({
     scenarioId,
     runCell: async (runtime) => {
-      const { status = "pass", details, ...cell } = runtime === "codex" ? codex : aurotrone;
+      const { status = "pass", details, ...cell } = runtime === "codex" ? codex : max;
       return {
         status,
         details,
@@ -112,9 +112,9 @@ function searchEvents(
 
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   await cleanup();
 });
@@ -143,7 +143,7 @@ async function captureMock(params: {
   });
   const port = await listenOnLoopback(server);
   try {
-    return await captureCell("aurotrone", tempRoot, {
+    return await captureCell("max", tempRoot, {
       mockBaseUrl: `http://127.0.0.1:${port}`,
       scenarioResult: params.scenarioResult ?? { status: "pass" },
     });
@@ -182,7 +182,7 @@ describe("runtime parity", () => {
       vi.fn(async () => new Response(new ReadableStream<Uint8Array>({ cancel }), { status: 503 })),
     );
 
-    const cell = await captureCell("aurotrone", tempRoot, { mockBaseUrl: "http://127.0.0.1:43123" });
+    const cell = await captureCell("max", tempRoot, { mockBaseUrl: "http://127.0.0.1:43123" });
 
     expect(cancel).toHaveBeenCalledOnce();
     expect(cell.toolCalls).toEqual([]);
@@ -217,11 +217,11 @@ describe("runtime parity", () => {
               ]),
         ]),
       });
-      const aurotrone = await captureCell("aurotrone", tempRoot);
+      const max = await captureCell("max", tempRoot);
       const scenario = readQaScenarioFile("qa/scenarios/runtime/tools/fs-read.yaml");
       const runtimeParity = await runPair(
         { toolCalls: [{ tool: "bash", argsHash: "native-read", resultHash: "file-contents" }] },
-        aurotrone,
+        max,
         scenario.id,
       );
       const report = buildQaToolCoverageReport({
@@ -233,10 +233,10 @@ describe("runtime parity", () => {
       expect(report.failures).toEqual([]);
       expect(report.rows[0]).toMatchObject({
         tool: "fs.read",
-        aurotroneToolCalls: results.length,
-        aurotroneSuccessfulToolCalls: 1,
+        maxToolCalls: results.length,
+        maxSuccessfulToolCalls: 1,
       });
-      expect(aurotrone.toolCalls.map((call) => call.errorClass)).toEqual([
+      expect(max.toolCalls.map((call) => call.errorClass)).toEqual([
         undefined,
         ...results.slice(1).map(() => "tool-result-error"),
       ]);
@@ -367,12 +367,12 @@ describe("runtime parity", () => {
   });
 
   it.each([
-    ["aurotrone", "fail", "timed out after 20000ms", "timeout"],
+    ["max", "fail", "timed out after 20000ms", "timeout"],
     ["codex", "skip", "expected-unavailable tool: this fixture is report-only", undefined],
   ] as const)("classifies %s/%s diagnostics", async (runtime, status, details, expected) => {
     const cell = await captureCell(
       runtime,
-      `/tmp/aurotrone-qa-runtime-parity-missing-${process.pid}`,
+      `/tmp/max-qa-runtime-parity-missing-${process.pid}`,
       { scenarioResult: { status, details } },
     );
     expect(cell.runtimeErrorClass).toBe(expected);
@@ -518,10 +518,10 @@ describe("runtime parity outcomes", () => {
       "at least one runtime hit a hard runtime failure",
       false,
     ],
-  ] as const)("classifies cells %j / %j", async (codex, aurotrone, driftDetails, pass) => {
-    const result = await runPair(codex, aurotrone);
+  ] as const)("classifies cells %j / %j", async (codex, max, driftDetails, pass) => {
+    const result = await runPair(codex, max);
     expect(result).toMatchObject({
-      cells: { codex, aurotrone: { status: "pass", ...aurotrone } },
+      cells: { codex, max: { status: "pass", ...max } },
       drift: pass ? "structural" : "failure-mode",
       driftDetails,
     });
@@ -533,7 +533,7 @@ describe("runtime parity outcomes", () => {
     expect(
       isRuntimeParityResultPass({
         ...result,
-        cells: { aurotrone: result.cells.aurotrone } as typeof result.cells,
+        cells: { max: result.cells.max } as typeof result.cells,
       }),
     ).toBe(false);
   });
@@ -542,7 +542,7 @@ describe("runtime parity outcomes", () => {
 describe("runtime parity execution order", () => {
   it.each([
     [undefined, false],
-    [["codex", "aurotrone"], true],
+    [["codex", "max"], true],
   ] satisfies Array<[[RuntimeId, RuntimeId] | undefined, boolean]>)(
     "runs pair %j (Codex failure: %s) with canonical result cells",
     async (runtimePair, failCodex) => {
@@ -559,12 +559,12 @@ describe("runtime parity execution order", () => {
         runCell,
       });
       expect(runCell.mock.calls.map(([runtime]) => runtime)).toEqual(
-        runtimePair ?? ["aurotrone", "codex"],
+        runtimePair ?? ["max", "codex"],
       );
       expect(result.runtimeParityUsage).toEqual({ expectation: "assistant-message-required" });
       expect(result).toMatchObject({
         cells: {
-          aurotrone: { runtime: "aurotrone", status: "pass" },
+          max: { runtime: "max", status: "pass" },
           codex: { runtime: "codex", status: failCodex ? "fail" : "pass" },
         },
         drift: failCodex ? "failure-mode" : "none",
@@ -585,7 +585,7 @@ describe("runtime parity execution order", () => {
     await expect(
       runRuntimeParityScenario({
         scenarioId: "duplicate-runtime-pair",
-        runtimePair: ["aurotrone", "aurotrone"],
+        runtimePair: ["max", "max"],
         runCell,
       }),
     ).rejects.toThrow(/different|distinct|duplicate/i);

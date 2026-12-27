@@ -16,7 +16,7 @@ import {
 
 const key = "ui.modelFavorites:research";
 const model = "openai/small";
-const favoritesTabKey = "aurotrone.control.modelPickerFavoritesTab.v1";
+const favoritesTabKey = "max.control.modelPickerFavoritesTab.v1";
 
 beforeAll(async () => {
   await import("./chat-model-picker-panel.tsx");
@@ -127,7 +127,7 @@ function rowValues(container: HTMLElement) {
 
 it("normalizes legacy runtime entries without writing on read, and keeps the raw compare-and-set", async () => {
   const raw = [
-    JSON.stringify([model, "aurotrone"]),
+    JSON.stringify([model, "max"]),
     "anthropic/sonnet",
     JSON.stringify([model, "claude-cli"]),
     "unknown/plain",
@@ -150,7 +150,7 @@ it("normalizes legacy runtime entries without writing on read, and keeps the raw
 
 it("uses the same favorite across runtimes while retaining distinct row identities", async () => {
   const view = await mount({}, undefined, {
-    modelOptions: ["aurotrone", "codex"].flatMap((runtime) =>
+    modelOptions: ["max", "codex"].flatMap((runtime) =>
       ["large", "small"].map((id) =>
         modelOption("openai", id, {
           agentRuntime: runtime,
@@ -159,7 +159,7 @@ it("uses the same favorite across runtimes while retaining distinct row identiti
         }),
       ),
     ),
-    selectedAgentRuntime: "aurotrone",
+    selectedAgentRuntime: "max",
   });
   view.params.onModelSelect = vi.fn(async (value, _session, runtime) => {
     view.params.selectedModelValue = value;
@@ -567,7 +567,7 @@ it("keeps an acknowledged favorite visible when reading it back fails", async ()
     1,
   );
 
-  const raw = [JSON.stringify([model, "aurotrone"])];
+  const raw = [JSON.stringify([model, "max"])];
   view.request.mockResolvedValue({ status: "ok", entries: { [key]: raw } });
   view.getByRole("button", { name: "Retry" }).click();
   await waitForSolid(() => expect(view.star().disabled).toBe(false));

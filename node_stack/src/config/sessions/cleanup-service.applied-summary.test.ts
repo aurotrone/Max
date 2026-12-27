@@ -8,19 +8,19 @@ import {
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { registerMaxAgentDatabaseAsyncResource } from "../../state/max-agent-db-resources.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import type { SessionMaintenanceConfig } from "../types.base.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { setCleanupDeleteFault } from "./cleanup-service.delete-fault.test-support.js";
 import {
   afterCleanupRead,
@@ -69,11 +69,11 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const activeCount = (storePath: string) =>
   listSessionEntriesCore({ storePath }).filter(({ entry }) => entry.archivedAt === undefined)
     .length;
-async function writeConfig(state: AurotroneTestState, cfg: AurotroneConfig) {
+async function writeConfig(state: MaxTestState, cfg: MaxConfig) {
   await state.writeConfig(cfg);
   setRuntimeConfigSnapshot(cfg);
 }
-async function configuredCleanup(state: AurotroneTestState, maintenance: SessionMaintenanceConfig) {
+async function configuredCleanup(state: MaxTestState, maintenance: SessionMaintenanceConfig) {
   const cfg = { session: { maintenance } };
   await writeConfig(state, cfg);
   const storePath = path.join(state.sessionsDir(), "sessions.json");
@@ -91,14 +91,14 @@ afterEach(async () => {
   setCleanupDeleteFault(undefined);
   cleanupRace.postCommitFailureStorePath = undefined;
   vi.restoreAllMocks();
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
 });
 
 it.each(["age", "count"] as const)(
   "archives durable history under %s pressure",
   async (pressure) => {
-    await withAurotroneTestState({}, async (state) => {
+    await withMaxTestState({}, async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
       const run = await configuredCleanup(state, {
         mode: "enforce",
@@ -141,7 +141,7 @@ it.each(["age", "count"] as const)(
       expect(result.appliedSummaries[0]).toMatchObject(expected);
       expect(loadSessionEntry(scope("hook:disposable"))).toBeUndefined();
       let resourceRetired = false;
-      registerAurotroneAgentDatabaseAsyncResource({
+      registerMaxAgentDatabaseAsyncResource({
         agentId: "main",
         path: resolveSqliteTargetFromSessionStorePath(storePath).path,
         revoke: () => {},
@@ -150,8 +150,8 @@ it.each(["age", "count"] as const)(
           resourceRetired = true;
         },
       });
-      await closeAurotroneAgentDatabasesAsync(state.root);
-      closeAurotroneAgentDatabasesForTest(state.root);
+      await closeMaxAgentDatabasesAsync(state.root);
+      closeMaxAgentDatabasesForTest(state.root);
       expect(resourceRetired).toBe(true);
       expect(loadSessionEntry(conversation)).toMatchObject({
         sessionId: "conversation",
@@ -174,7 +174,7 @@ it.each(["age", "count"] as const)(
 );
 
 it("skips protected conversations and restores usable history under continuing cap pressure", async () => {
-  await withAurotroneTestState({}, async (state) => {
+  await withMaxTestState({}, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const old = Date.now() - 31 * 24 * 60 * 60_000;
     const protectedEntries: Record<string, Partial<SessionEntry>> = {
@@ -259,7 +259,7 @@ it("skips protected conversations and restores usable history under continuing c
 });
 
 it.each([true, false])("reports a sole empty orphan as a mutation (dryRun=%s)", async (dryRun) => {
-  await withAurotroneTestState({}, async (state) => {
+  await withMaxTestState({}, async (state) => {
     const run = await configuredCleanup(state, {
       mode: "enforce",
       maxDiskBytes: false,
@@ -294,12 +294,12 @@ it.each([true, false])("reports a sole empty orphan as a mutation (dryRun=%s)", 
 });
 
 it("cleans the selected agent without pruning a sibling behind the same selector", async () => {
-  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  await withMaxTestState({ layout: "state-only" }, async (state) => {
     const storePath = state.statePath("shared.json");
     const cfg = {
       agents: { ownership: "explicit", entries: { main: {}, beta: {} } },
       session: { store: storePath, maintenance: { mode: "warn", pruneAfter: "1d" } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await writeConfig(state, cfg);
     const scopes = ["main", "beta"].map((agentId) => ({
       agentId,
@@ -330,7 +330,7 @@ it("cleans the selected agent without pruning a sibling behind the same selector
 });
 
 it("preserves sessions when cleanup authority is revoked after classification", async () => {
-  await withAurotroneTestState({}, async (state) => {
+  await withMaxTestState({}, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const scope = { sessionKey: "agent:main:hook:guard", storePath };
     await replaceSessionEntry(scope, { sessionId: "guarded-cleanup", updatedAt: Date.now() });
@@ -367,7 +367,7 @@ it.each([
 ])(
   "returns earlier committed summaries when a later store fails $fault",
   async ({ lifecycleCommitted }) => {
-    const rootDir = tempDirs.make("aurotrone-cleanup-partial-");
+    const rootDir = tempDirs.make("max-cleanup-partial-");
     const target = (agentId: string) => ({
       agentId,
       storePath: path.join(rootDir, "agents", agentId, "sessions", "sessions.json"),

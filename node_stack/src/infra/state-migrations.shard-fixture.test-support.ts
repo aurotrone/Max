@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
   autoMigrateLegacyState,
@@ -19,7 +19,7 @@ export function byId<T extends { id: string }>(entries: readonly T[], id: string
 export function createMigrationFixture(
   root: string,
   options: {
-    config?: AurotroneConfig;
+    config?: MaxConfig;
     copied?: boolean;
     bundledPluginsDir?: string;
   } = {},
@@ -28,7 +28,7 @@ export function createMigrationFixture(
   const stateDir = path.join(root, options.copied === false ? "state" : "copied-state");
   const configPath = path.join(
     root,
-    options.copied === false ? "aurotrone.json" : "copied-aurotrone.json",
+    options.copied === false ? "max.json" : "copied-max.json",
   );
   fs.mkdirSync(homeDir, { recursive: true });
   fs.mkdirSync(stateDir, { recursive: true });
@@ -36,12 +36,12 @@ export function createMigrationFixture(
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: homeDir,
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
+    MAX_STATE_DIR: stateDir,
     ...(options.bundledPluginsDir
       ? {
-          AUROTRONE_BUNDLED_PLUGINS_DIR: options.bundledPluginsDir,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_BUNDLED_PLUGINS_DIR: options.bundledPluginsDir,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
         }
       : {}),
   };
@@ -61,7 +61,7 @@ export function createMigrationFixture(
       });
     },
     migrate(
-      cfg: AurotroneConfig,
+      cfg: MaxConfig,
       overrides: Partial<Parameters<typeof autoMigrateLegacyState>[0]> = {},
     ) {
       return autoMigrateLegacyState({

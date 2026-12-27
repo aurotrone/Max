@@ -13,7 +13,7 @@ writeJson(path.join(pluginDir, "package.json"), {
   name: "clickclack",
   version: "0.0.1",
   type: "module",
-  aurotrone: {
+  max: {
     extensions: ["./index.mjs"],
     channel: {
       id: "clickclack",
@@ -21,7 +21,7 @@ writeJson(path.join(pluginDir, "package.json"), {
     },
   },
 });
-writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
+writeJson(path.join(pluginDir, "max.plugin.json"), {
   id: "clickclack",
   activation: { onStartup: false },
   channels: ["clickclack"],

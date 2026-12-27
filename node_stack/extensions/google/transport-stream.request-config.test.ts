@@ -1,10 +1,10 @@
-import type { Context, Model } from "aurotrone/plugin-sdk/llm";
-import * as transport from "aurotrone/plugin-sdk/provider-transport-runtime";
+import type { Context, Model } from "max/plugin-sdk/llm";
+import * as transport from "max/plugin-sdk/provider-transport-runtime";
 import { expect, it, vi } from "vitest";
 import type { GoogleTransportOptions } from "./transport-stream-types.js";
 import { buildGoogleGenerativeAiParams } from "./transport-stream.js";
 
-vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("max/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
 }));
 
@@ -60,7 +60,7 @@ it("shares the system prefix without moving Runtime when history is appended, re
   };
   const messages: Context["messages"] = [{ role: "user", content: "Question", timestamp: 1 }];
   const context = (session: string, retained = messages) => ({
-    systemPrompt: `Policy\n<!-- AUROTRONE-RELOCATABLE-BOUNDARY -->\nRuntime: session=${session}\n<!-- /AUROTRONE-RELOCATABLE-BOUNDARY -->`,
+    systemPrompt: `Policy\n<!-- MAX-RELOCATABLE-BOUNDARY -->\nRuntime: session=${session}\n<!-- /MAX-RELOCATABLE-BOUNDARY -->`,
     messages: retained,
   });
   const first = buildGoogleGenerativeAiParams(model, context("alpha"));

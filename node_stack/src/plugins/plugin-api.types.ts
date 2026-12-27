@@ -6,7 +6,7 @@ import type {
   AgentHarnessRegistrationOptions,
 } from "../agents/harness/types.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { OperatorScope } from "../gateway/operator-scopes.js";
 import type { GatewayRequestHandlerOptions } from "../gateway/server-methods/types.js";
 import type { InternalHookHandler } from "../hooks/internal-hook-types.js";
@@ -67,20 +67,20 @@ import type {
   PluginConfigMigration,
   PluginSetupAutoEnableProbe,
 } from "./migration-provider.types.js";
-import type { AurotronePluginCommandDefinition } from "./plugin-command.types.js";
+import type { MaxPluginCommandDefinition } from "./plugin-command.types.js";
 import type {
-  AurotronePluginChannelRegistration,
-  AurotronePluginCliRegistrationOptions,
-  AurotronePluginCliRegistrar,
-  AurotroneGatewayDiscoveryService,
-  AurotronePluginHttpRouteParams,
-  AurotronePluginNodeCliFeatureOptions,
-  AurotronePluginNodeInvokePolicy,
-  AurotronePluginReloadRegistration,
-  AurotronePluginSecurityAuditCollector,
-  AurotronePluginService,
-  AurotronePluginServiceV2,
-  AurotronePluginServiceV3,
+  MaxPluginChannelRegistration,
+  MaxPluginCliRegistrationOptions,
+  MaxPluginCliRegistrar,
+  MaxGatewayDiscoveryService,
+  MaxPluginHttpRouteParams,
+  MaxPluginNodeCliFeatureOptions,
+  MaxPluginNodeInvokePolicy,
+  MaxPluginReloadRegistration,
+  MaxPluginSecurityAuditCollector,
+  MaxPluginService,
+  MaxPluginServiceV2,
+  MaxPluginServiceV3,
   PluginInteractiveHandlerRegistration,
   PluginRegistrationMode,
   WidgetPresenter,
@@ -98,11 +98,11 @@ import type {
 import type { PluginRuntime } from "./runtime/types.js";
 import type { SessionCatalogProvider } from "./session-catalog.js";
 import type {
-  AurotronePluginHookOptions,
-  AurotronePluginToolFactory,
-  AurotronePluginToolOptions,
+  MaxPluginHookOptions,
+  MaxPluginToolFactory,
+  MaxPluginToolOptions,
 } from "./tool-types.js";
-import type { AurotronePluginNodeHostCommand } from "./types.node-host.js";
+import type { MaxPluginNodeHostCommand } from "./types.node-host.js";
 import type { WebFetchProviderPlugin, WebSearchProviderPlugin } from "./web-provider-types.js";
 
 type AnyChannelPlugin = import("../channels/plugins/types.plugin.js").AnyChannelPlugin;
@@ -116,9 +116,9 @@ type ChannelPluginForGatewayVersion<Version extends 1 | 2> = Omit<
 
 type ChannelRegistrationForGatewayVersion<Version extends 1 | 2> =
   | ChannelPluginForGatewayVersion<Version>
-  | AurotronePluginChannelRegistration<ChannelPluginForGatewayVersion<Version>>;
+  | MaxPluginChannelRegistration<ChannelPluginForGatewayVersion<Version>>;
 
-type AurotronePluginSessionStateApi = {
+type MaxPluginSessionStateApi = {
   registerSessionExtension: (extension: PluginSessionExtensionRegistration) => void;
 };
 
@@ -133,7 +133,7 @@ export type PluginActiveRunSteerResult =
   | { steered: true; runId?: string }
   | { steered: false; reason: string };
 
-type AurotronePluginSessionWorkflowApi = {
+type MaxPluginSessionWorkflowApi = {
   enqueueNextTurnInjection: (
     injection: PluginNextTurnInjection,
   ) => Promise<PluginNextTurnInjectionEnqueueResult>;
@@ -152,17 +152,17 @@ type AurotronePluginSessionWorkflowApi = {
   ) => Promise<PluginSessionTurnUnscheduleByTagResult>;
 };
 
-type AurotronePluginSessionControlsApi = {
+type MaxPluginSessionControlsApi = {
   registerSessionAction: (action: PluginSessionActionRegistration) => void;
   registerControlUiDescriptor: (descriptor: PluginControlUiDescriptor) => void;
 };
 
-type AurotronePluginAgentEventsApi = {
+type MaxPluginAgentEventsApi = {
   registerAgentEventSubscription: (subscription: PluginAgentEventSubscriptionRegistration) => void;
   emitAgentEvent: (params: PluginAgentEventEmitParams) => PluginAgentEventEmitResult;
 };
 
-type AurotronePluginLifecycleApi = Partial<
+type MaxPluginLifecycleApi = Partial<
   import("./plugin-instance.types.js").PluginInstanceLifecycle
 > & {
   registerRuntimeLifecycle: (lifecycle: PluginRuntimeLifecycleRegistration) => void;
@@ -170,10 +170,10 @@ type AurotronePluginLifecycleApi = Partial<
 
 /**
  * Main registration API injected into native plugin entry files.
- * @experimental All plugin APIs are experimental. Pin and test Aurotrone host versions.
- * @see https://docs.aurotrone.ai/plugins/sdk-overview#api-stability
+ * @experimental All plugin APIs are experimental. Pin and test Max host versions.
+ * @see https://docs.max.ai/plugins/sdk-overview#api-stability
  */
-export type AurotronePluginApi = {
+export type MaxPluginApi = {
   inlineView: (
     viewId: string,
     payload: import("./host-hook-json.js").PluginJsonValue,
@@ -187,46 +187,46 @@ export type AurotronePluginApi = {
   readonly runtimeSource?: string;
   rootDir?: string;
   registrationMode: PluginRegistrationMode;
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginConfig?: Record<string, unknown>;
   runtime: PluginRuntime;
   logger: PluginLogger;
   metrics?: import("./plugin-metrics.js").PluginMetricsApi;
   session: {
-    state: AurotronePluginSessionStateApi;
-    workflow: AurotronePluginSessionWorkflowApi;
-    controls: AurotronePluginSessionControlsApi;
+    state: MaxPluginSessionStateApi;
+    workflow: MaxPluginSessionWorkflowApi;
+    controls: MaxPluginSessionControlsApi;
   };
   agent: {
     registerSubagentProfile?: (
       profile: import("./subagent-profile.types.js").PluginSubagentProfile,
     ) => void;
-    events: AurotronePluginAgentEventsApi;
+    events: MaxPluginAgentEventsApi;
   };
   runContext: {
     setRunContext: (patch: PluginRunContextPatch) => boolean;
     getRunContext: (params: PluginRunContextGetParams) => PluginJsonValue | undefined;
     clearRunContext: (params: { runId: string; namespace?: string }) => void;
   };
-  lifecycle: AurotronePluginLifecycleApi;
+  lifecycle: MaxPluginLifecycleApi;
   registerTool: (
-    tool: AnyAgentTool | AurotronePluginToolFactory | AurotronePluginToolFactory<2>,
-    opts?: AurotronePluginToolOptions,
+    tool: AnyAgentTool | MaxPluginToolFactory | MaxPluginToolFactory<2>,
+    opts?: MaxPluginToolOptions,
   ) => void;
   registerHook: (
     events: string | string[],
     handler: InternalHookHandler,
-    opts?: AurotronePluginHookOptions,
+    opts?: MaxPluginHookOptions,
   ) => void;
-  registerHttpRoute: (params: AurotronePluginHttpRouteParams) => void;
+  registerHttpRoute: (params: MaxPluginHttpRouteParams) => void;
   registerWidgetPresenter: (presenter: WidgetPresenter) => void;
   registerMcpServerConnectionResolver: (
-    resolver: import("./types.mcp-connection.js").AurotronePluginMcpServerConnectionResolver,
+    resolver: import("./types.mcp-connection.js").MaxPluginMcpServerConnectionResolver,
   ) => void;
   registerChannel: {
     (registration: ChannelRegistrationForGatewayVersion<1>): void;
     (registration: ChannelRegistrationForGatewayVersion<2>): void;
-    (registration: AurotronePluginChannelRegistration<AnyChannelPlugin> | AnyChannelPlugin): void;
+    (registration: MaxPluginChannelRegistration<AnyChannelPlugin> | AnyChannelPlugin): void;
   };
   registerGatewayMethod: (
     method: string,
@@ -248,24 +248,24 @@ export type AurotronePluginApi = {
   ) => void;
   registerSessionCatalog: (provider: SessionCatalogProvider) => void;
   registerCli: (
-    registrar: AurotronePluginCliRegistrar,
-    opts?: AurotronePluginCliRegistrationOptions,
+    registrar: MaxPluginCliRegistrar,
+    opts?: MaxPluginCliRegistrationOptions,
   ) => void;
   registerNodeCliFeature: (
-    registrar: AurotronePluginCliRegistrar,
-    opts?: AurotronePluginNodeCliFeatureOptions,
+    registrar: MaxPluginCliRegistrar,
+    opts?: MaxPluginNodeCliFeatureOptions,
   ) => void;
-  registerReload: (registration: AurotronePluginReloadRegistration) => void;
-  registerNodeHostCommand: (command: AurotronePluginNodeHostCommand) => void;
-  registerNodeInvokePolicy: (policy: AurotronePluginNodeInvokePolicy) => void;
-  registerSecurityAuditCollector: (collector: AurotronePluginSecurityAuditCollector) => void;
+  registerReload: (registration: MaxPluginReloadRegistration) => void;
+  registerNodeHostCommand: (command: MaxPluginNodeHostCommand) => void;
+  registerNodeInvokePolicy: (policy: MaxPluginNodeInvokePolicy) => void;
+  registerSecurityAuditCollector: (collector: MaxPluginSecurityAuditCollector) => void;
   registerService: {
-    (service: AurotronePluginService): void;
-    (service: AurotronePluginServiceV2): void;
-    (service: AurotronePluginServiceV3): void;
-    (service: AurotronePluginService | AurotronePluginServiceV2 | AurotronePluginServiceV3): void;
+    (service: MaxPluginService): void;
+    (service: MaxPluginServiceV2): void;
+    (service: MaxPluginServiceV3): void;
+    (service: MaxPluginService | MaxPluginServiceV2 | MaxPluginServiceV3): void;
   };
-  registerGatewayDiscoveryService: (service: AurotroneGatewayDiscoveryService) => void;
+  registerGatewayDiscoveryService: (service: MaxGatewayDiscoveryService) => void;
   registerCliBackend: (backend: CliBackendPlugin) => void;
   registerConfigMigration: (migrate: PluginConfigMigration) => void;
   registerMigrationProvider: (provider: MigrationProviderPlugin) => void;
@@ -303,7 +303,7 @@ export type AurotronePluginApi = {
   onConversationBindingResolved: (
     handler: (event: PluginConversationBindingResolvedEvent) => void | Promise<void>,
   ) => void;
-  registerCommand: (command: AurotronePluginCommandDefinition) => void;
+  registerCommand: (command: MaxPluginCommandDefinition) => void;
   registerContextEngine: (id: string, factory: ContextEngineFactory) => void;
   registerDecisionProvider: (
     provider:
@@ -326,29 +326,29 @@ export type AurotronePluginApi = {
    * Register plugin-owned session state that can be projected into Gateway session rows.
    * @deprecated Use `api.session.state.registerSessionExtension(...)`.
    */
-  registerSessionExtension: AurotronePluginSessionStateApi["registerSessionExtension"];
+  registerSessionExtension: MaxPluginSessionStateApi["registerSessionExtension"];
   /**
    * Queue one plugin-owned context injection for the next agent turn in a session.
    * @deprecated Use `api.session.workflow.enqueueNextTurnInjection(...)`.
    */
-  enqueueNextTurnInjection: AurotronePluginSessionWorkflowApi["enqueueNextTurnInjection"];
+  enqueueNextTurnInjection: MaxPluginSessionWorkflowApi["enqueueNextTurnInjection"];
   registerTrustedToolPolicy: (policy: PluginTrustedToolPolicyRegistration) => void;
   registerToolMetadata: (metadata: PluginToolMetadataRegistration) => void;
   /**
    * Register a generic Control UI contribution descriptor.
    * @deprecated Use `api.session.controls.registerControlUiDescriptor(...)`.
    */
-  registerControlUiDescriptor: AurotronePluginSessionControlsApi["registerControlUiDescriptor"];
+  registerControlUiDescriptor: MaxPluginSessionControlsApi["registerControlUiDescriptor"];
   /**
    * Register cleanup hooks for plugin-owned host state and background work.
    * @deprecated Use `api.lifecycle.registerRuntimeLifecycle(...)`.
    */
-  registerRuntimeLifecycle: AurotronePluginLifecycleApi["registerRuntimeLifecycle"];
+  registerRuntimeLifecycle: MaxPluginLifecycleApi["registerRuntimeLifecycle"];
   /**
    * Subscribe to sanitized agent events through the host-owned plugin lifecycle.
    * @deprecated Use `api.agent.events.registerAgentEventSubscription(...)`.
    */
-  registerAgentEventSubscription: AurotronePluginAgentEventsApi["registerAgentEventSubscription"];
+  registerAgentEventSubscription: MaxPluginAgentEventsApi["registerAgentEventSubscription"];
   /**
    * Register cleanup metadata for a plugin-owned session scheduler job.
    * This does not schedule work or create task records; it only lets the host
@@ -356,7 +356,7 @@ export type AurotronePluginApi = {
    *
    * @deprecated Use `api.session.workflow.registerSessionSchedulerJob(...)`.
    */
-  registerSessionSchedulerJob: AurotronePluginSessionWorkflowApi["registerSessionSchedulerJob"];
+  registerSessionSchedulerJob: MaxPluginSessionWorkflowApi["registerSessionSchedulerJob"];
   registerMemoryCapability: (capability: MemoryPluginCapability) => void;
   registerLearnContribution: (contribution: LearnContribution) => void;
   registerMemoryPromptSupplement: (builder: MemoryPromptSectionBuilder) => void;

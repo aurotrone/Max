@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-aurotrone_host_timeout_bin() {
+max_host_timeout_bin() {
   if command -v timeout >/dev/null 2>&1; then
     printf '%s\n' timeout
   elif command -v gtimeout >/dev/null 2>&1; then
@@ -10,11 +10,11 @@ aurotrone_host_timeout_bin() {
   fi
 }
 
-aurotrone_host_timeout_cmd() {
+max_host_timeout_cmd() {
   local timeout_value="$1"
   shift
   local timeout_bin
-  if ! timeout_bin="$(aurotrone_host_timeout_bin)"; then
+  if ! timeout_bin="$(max_host_timeout_bin)"; then
     "$@"
     return
   fi

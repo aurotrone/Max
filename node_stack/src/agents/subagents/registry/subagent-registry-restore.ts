@@ -1,4 +1,4 @@
-import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../../../state/max-state-worker-context.js";
 import {
   assertSubagentRegistryWriteSourceCurrent,
   restoreSubagentRunsFromDisk,
@@ -16,7 +16,7 @@ export function createSubagentRegistryRestorer(config: {
 
   function restoreOnce(
     throwOnError = false,
-    context = captureAurotroneStateWorkerContext(),
+    context = captureMaxStateWorkerContext(),
   ): Promise<void> {
     if (restored) {
       return Promise.resolve();

@@ -263,7 +263,7 @@ describe("CronService persists delivered status", () => {
           action: "finished",
           status: "error",
           error:
-            "Gateway restarted during the run. The script was not rerun. | AUROTRONE_RESTART_ABORT",
+            "Gateway restarted during the run. The script was not rerun. | MAX_RESTART_ABORT",
         });
       }
       expect((await h.cron.readJob(h.job.id))?.enabled).toBe(false);

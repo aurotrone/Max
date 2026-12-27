@@ -914,7 +914,7 @@
 }
 
 .chat-tool-card--flush > .chat-tool-card__raw,
-.chat-tool-card--flush > aurotrone-chat-tool-raw > .chat-tool-card__raw {
+.chat-tool-card--flush > max-chat-tool-raw > .chat-tool-card__raw {
   margin-inline: 12px;
 }
 
@@ -1045,12 +1045,12 @@
     .chat-activity-group,
     .chat-tool-msg-collapse,
     .chat-bubble--tool-shell,
-    aurotrone-chat-tool-card
+    max-chat-tool-card
   ) {
     + .chat-activity-group,
     + .chat-tool-msg-collapse,
     + .chat-bubble--tool-shell,
-    + aurotrone-chat-tool-card > .chat-tool-msg-collapse {
+    + max-chat-tool-card > .chat-tool-msg-collapse {
       margin-block-start: calc(var(--chat-run-block-gap) - var(--chat-message-gap));
     }
   }
@@ -1204,7 +1204,7 @@
   color: var(--muted);
 }
 
-aurotrone-chat-tool-output {
+max-chat-tool-output {
   display: block;
   flex: 1 1 0;
   min-width: 0;

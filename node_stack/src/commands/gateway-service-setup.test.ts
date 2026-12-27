@@ -46,7 +46,7 @@ vi.mock("./daemon-install-auth-profiles-source.runtime.js", () => ({
 
 afterEach(() => vi.resetAllMocks());
 
-const writePackageFiles = (root: string, files = ["aurotrone.mjs", "dist/index.js"]) => {
+const writePackageFiles = (root: string, files = ["max.mjs", "dist/index.js"]) => {
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), "");
@@ -60,15 +60,15 @@ describe("Gateway service planned from a disposable npx CLI", () => {
   let argv: string[];
   beforeEach(() => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "oc-durable-plan-")));
-    const npxPackage = path.join(root, ".npm", "_npx", "abc", "node_modules", "aurotrone");
+    const npxPackage = path.join(root, ".npm", "_npx", "abc", "node_modules", "max");
     fs.mkdirSync(npxPackage, { recursive: true });
     fs.writeFileSync(
       path.join(npxPackage, "package.json"),
-      '{"name":"aurotrone","version":"1.2.3"}',
+      '{"name":"max","version":"1.2.3"}',
     );
     writePackageFiles(npxPackage);
     argv = process.argv;
-    process.argv = ["node", path.join(npxPackage, "aurotrone.mjs"), "gateway", "install"];
+    process.argv = ["node", path.join(npxPackage, "max.mjs"), "gateway", "install"];
     events.length = 0;
     stagedFiles = undefined;
     mocks.runGlobalPackageUpdateSteps.mockImplementation(
@@ -77,7 +77,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
         beforeActivate?: () => Promise<void>;
         onTransaction?: (transaction: PackageUpdateTransaction) => Promise<void> | void;
       }) => {
-        const candidate = path.join(root, "stage", "aurotrone");
+        const candidate = path.join(root, "stage", "max");
         writePackageFiles(candidate, stagedFiles);
         events.push("staged");
         const rejected = (await params.validateCandidate?.(candidate))?.find(
@@ -121,14 +121,14 @@ describe("Gateway service planned from a disposable npx CLI", () => {
   });
   const env = (extra: Record<string, string> = {}) => ({
     HOME: root,
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
+    MAX_STATE_DIR: path.join(root, "state"),
     ...extra,
   });
   const durableLayout = () =>
     resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, "state", "npm"));
-  const durableEntrypoint = () => path.join(durableLayout().globalRoot, "aurotrone", "aurotrone.mjs");
+  const durableEntrypoint = () => path.join(durableLayout().globalRoot, "max", "max.mjs");
   const durableRuntimeEntry = () =>
-    path.join(durableLayout().globalRoot, "aurotrone", "dist", "index.js");
+    path.join(durableLayout().globalRoot, "max", "dist", "index.js");
   const installedArguments = (gateway: GatewayService) =>
     vi.mocked(gateway.install).mock.calls[0]?.[0].programArguments;
   const olderCopy = () => {
@@ -136,7 +136,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
     fs.mkdirSync(durablePackage, { recursive: true });
     fs.writeFileSync(
       path.join(durablePackage, "package.json"),
-      '{"name":"aurotrone","version":"1.0.0"}',
+      '{"name":"max","version":"1.0.0"}',
     );
     fs.writeFileSync(durableEntrypoint(), "");
   };
@@ -168,7 +168,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
         runtimePath: undefined,
         pinnedRuntimePath: undefined,
         runtimePinUpdate: { expected: { revision: "empty", stored: false }, pin: undefined },
-        env: { ...env(), AUROTRONE_WRAPPER: undefined },
+        env: { ...env(), MAX_WRAPPER: undefined },
       },
       existingCommand: null,
       config: {},
@@ -195,7 +195,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
     "plans the durable copy when %s clears the generated wrapper",
     async (platform, generatedWrapper) => {
       const plan = await buildGatewayInstallPlan({
-        env: env({ AUROTRONE_WRAPPER: generatedWrapper(env()) }),
+        env: env({ MAX_WRAPPER: generatedWrapper(env()) }),
         port: 3000,
         runtime: "node",
         platform,
@@ -203,7 +203,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
       });
 
       expect(plan.programArguments).toContain(durableRuntimeEntry());
-      expect(plan.environment.AUROTRONE_WRAPPER).toBeUndefined();
+      expect(plan.environment.MAX_WRAPPER).toBeUndefined();
       expect(plan.durableCliReplacement).toMatchObject({ version: "1.2.3" });
       expect(mocks.runGlobalPackageUpdateSteps).not.toHaveBeenCalled();
       if (platform === "darwin") {
@@ -241,7 +241,7 @@ describe("Gateway service planned from a disposable npx CLI", () => {
   );
 
   it("refuses a staged copy without the entry the service will run, before the service", async () => {
-    stagedFiles = ["aurotrone.mjs"];
+    stagedFiles = ["max.mjs"];
     const gateway = service();
     const installation = await prepare(gateway);
 

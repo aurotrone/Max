@@ -3,16 +3,16 @@ import type {
   AcpRuntimeCapabilities,
   AcpRuntimeHandle,
   AcpRuntimeTurn,
-} from "@aurotrone/acp-core/runtime/types";
+} from "@max/acp-core/runtime/types";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../../agents/admitted-run-context.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import type { AcpSessionRuntimeOptions, SessionAcpMeta } from "../../config/sessions/types.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../../test-utils/env.js";
 import { resetAcpActiveTurnsForTests } from "./active-turns.test-support.js";
 import { resolveAcpSessionTarget } from "./manager.utils.js";
 
-export type { AcpRuntime, AurotroneConfig, SessionAcpMeta };
+export type { AcpRuntime, MaxConfig, SessionAcpMeta };
 type MutableMeta = { currentMeta: SessionAcpMeta | undefined };
 
 type AcpMetaUpsertInput = Parameters<
@@ -135,7 +135,7 @@ export const baseCfg = {
     dispatch: { enabled: true },
   },
 } as const;
-const ORIGINAL_STATE_DIR = process.env.AUROTRONE_STATE_DIR;
+const ORIGINAL_STATE_DIR = process.env.MAX_STATE_DIR;
 
 export async function flushMicrotasks(): Promise<void> {
   for (let index = 0; index < 3; index += 1) {
@@ -212,7 +212,7 @@ export function mockMutableSession(sessionKey: string, state: MutableMeta) {
 export function managerFixture(
   sessionKey: string,
   meta = readySessionMeta(),
-  cfg: AurotroneConfig = baseCfg,
+  cfg: MaxConfig = baseCfg,
 ) {
   const runtimeState = createRuntime();
   hoisted.requireAcpRuntimeBackendMock.mockReturnValue({
@@ -325,9 +325,9 @@ export function installAcpSessionManagerTestLifecycle(): void {
 
   afterEach(() => {
     if (ORIGINAL_STATE_DIR === undefined) {
-      deleteTestEnvValue("AUROTRONE_STATE_DIR");
+      deleteTestEnvValue("MAX_STATE_DIR");
     } else {
-      setTestEnvValue("AUROTRONE_STATE_DIR", ORIGINAL_STATE_DIR);
+      setTestEnvValue("MAX_STATE_DIR", ORIGINAL_STATE_DIR);
     }
   });
 }

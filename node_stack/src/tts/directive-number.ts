@@ -1,7 +1,7 @@
 import {
   asFiniteNumberInRange,
   parseStrictFiniteNumber,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import type { SpeechDirectiveTokenParseContext } from "./provider-types.js";
 import type {
   SpeechDirectiveTokenParseResult,

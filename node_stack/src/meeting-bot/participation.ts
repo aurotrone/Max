@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
+import { coerceErrorMessage } from "@max/normalization-core/error-coercion";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
 import { PluginStateStoreError } from "../plugin-state/plugin-state-store.types.js";
 import type {
   MeetingParticipationAttempt,

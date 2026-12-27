@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SessionCatalogProvider } from "../../plugins/session-catalog.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { catalogProvider } from "./session-catalog.fixtures.test-support.js";
 
@@ -543,7 +543,7 @@ describe("copySessionCatalogToGateway", () => {
   });
 
   it("uses the destination requester when assessing model availability", async () => {
-    await withAurotroneTestState({ label: "catalog-destination-models" }, async () => {
+    await withMaxTestState({ label: "catalog-destination-models" }, async () => {
       const requester = ensureProfileForEmail("destination@example.test");
       const params = copyParams();
       params.client = {

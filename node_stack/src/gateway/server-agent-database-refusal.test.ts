@@ -19,11 +19,11 @@ import {
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db.js";
-import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../state/max-agent-db.js";
+import { assertMaxDatabasesReady } from "../state/max-database-preflight.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTrialPending, resolvePrefix, writeTrial } from "../update/store.js";
@@ -43,8 +43,8 @@ afterEach(() => {
 });
 
 async function closeDatabases() {
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 }
 
@@ -61,11 +61,11 @@ it.each([false, true])(
     const cfg = loadGatewayTestConfig();
     setRuntimeConfigSnapshot(cfg);
     const paths = [
-      openAurotroneAgentDatabase({ agentId: "main", env }).path,
-      openAurotroneAgentDatabase({ agentId: "b", env }).path,
-      openAurotroneAgentDatabase({
+      openMaxAgentDatabase({ agentId: "main", env }).path,
+      openMaxAgentDatabase({ agentId: "b", env }).path,
+      openMaxAgentDatabase({
         agentId: "b",
-        path: path.join(agentDir, "aurotrone-agent.sqlite"),
+        path: path.join(agentDir, "max-agent.sqlite"),
         env,
       }).path,
     ];
@@ -80,9 +80,9 @@ it.each([false, true])(
       meta: createAcpMeta({ agent: "b" }),
       now: () => 100,
     });
-    fs.writeFileSync(path.join(resolveStateDir(env), "aurotrone.json"), JSON.stringify(cfg));
+    fs.writeFileSync(path.join(resolveStateDir(env), "max.json"), JSON.stringify(cfg));
     if (trial) {
-      const target = path.join(resolvePrefix(env), "releases", "candidate", "aurotrone");
+      const target = path.join(resolvePrefix(env), "releases", "candidate", "max");
       fs.mkdirSync(target, { recursive: true });
       const pending = await createTrialPending(
         {
@@ -103,10 +103,10 @@ it.each([false, true])(
     revokeSqliteDatabaseAdmissionsForPath(brokenPath);
     await upgradeStateOnGatewayStart(env, () => true);
     fs.writeFileSync(brokenPath, "not a SQLite database");
-    vi.stubEnv("AUROTRONE_TEST_MINIMAL_GATEWAY", "0");
+    vi.stubEnv("MAX_TEST_MINIMAL_GATEWAY", "0");
     let preparation: Promise<unknown> | undefined;
     const startup = withAgentDatabaseStartupAdmission(async (admission) => {
-      await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
+      await assertMaxDatabasesReady({ env, operation: "gateway-startup", config: cfg });
       preparation = admission.pendingPreparation;
       return startConnectedServerWithClient();
     });
@@ -127,9 +127,9 @@ it.each([false, true])(
       expect(readAgentDatabaseAdmissionRefusal("b", { env })).toMatchObject({
         agentId: "b",
         code: "agent-database-inspection-failed",
-        repairHint: expect.stringContaining("aurotrone doctor"),
+        repairHint: expect.stringContaining("max doctor"),
       });
-      const repairCommand = "aurotrone doctor --session-sqlite recover --session-sqlite-agent b";
+      const repairCommand = "max doctor --session-sqlite recover --session-sqlite-agent b";
       const agents = await rpcReq<{
         agents: Array<{
           id: string;

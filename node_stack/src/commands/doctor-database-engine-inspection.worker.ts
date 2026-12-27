@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { walkDirectory } from "@max/fs-safe/walk";
 import { resolveAgentPortRoots } from "../infra/database-engine/agent-port.js";
 import { resolveDatabaseEngineSelection } from "../infra/database-engine/config.js";
 import { withDatabaseEngineSelection } from "../infra/database-engine/context.js";
@@ -20,8 +20,8 @@ import { createPluginCache, retirePluginCache, withPluginCache } from "../plugin
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { withPluginSourceCaptureStorage } from "../plugins/plugin-source-capture-context.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withMaxStateDatabaseReadSnapshot } from "../state/max-state-db-readonly.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import type {
   DoctorDatabaseEngineInspection,
   DoctorDatabaseEngineInspectionInput,
@@ -30,7 +30,7 @@ import { inspectDoctorDatabaseLegacyMigrations } from "./doctor-database-legacy-
 
 serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionInput>(
   async (input, _channel, control) => {
-    const env = { ...input.env, AUROTRONE_STATE_DIR: input.stateDir };
+    const env = { ...input.env, MAX_STATE_DIR: input.stateDir };
     const stores: DatabaseStoreDiagnostic[] = [];
     const result: DoctorDatabaseEngineInspection = {
       observed: {},
@@ -150,7 +150,7 @@ serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionI
           diagnostic.legacyMigrations = legacy[family.id] ?? { state: "unknown", pending: [] };
           if (diagnostic.legacyMigrations.state !== "none") {
             diagnostic.nextSteps.push(
-              "Run aurotrone doctor --fix before database port; enable any named disabled plugin for repair.",
+              "Run max doctor --fix before database port; enable any named disabled plugin for repair.",
             );
           }
           stores.push(diagnostic);
@@ -200,7 +200,7 @@ serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionI
         return inspect();
       }
       try {
-        const pathname = resolveAurotroneStateSqlitePath(env);
+        const pathname = resolveMaxStateSqlitePath(env);
         if (!fs.statSync(pathname, { throwIfNoEntry: false })?.isFile()) {
           return inspect();
         }
@@ -208,7 +208,7 @@ serveWorkerTasks<DoctorDatabaseEngineInspection, DoctorDatabaseEngineInspectionI
       } catch {
         return inspect();
       }
-      return withAurotroneStateDatabaseReadSnapshot(inspect, { env, preferLiveOwner: true });
+      return withMaxStateDatabaseReadSnapshot(inspect, { env, preferLiveOwner: true });
     };
     const pluginCache = createPluginCache();
     await control.runNativeSection(async () => {

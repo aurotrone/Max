@@ -23,16 +23,16 @@ const queries = vi.hoisted(() => {
 
 vi.mock("node:sqlite", () => ({ DatabaseSync: function MockDatabase() {} }));
 // mock-isolation: Kernel reads must never open or write host state.
-vi.mock("../state/aurotrone-state-db.js", () =>
-  queries.forbid("openAurotroneStateDatabase", "runAurotroneStateWriteTransaction"),
+vi.mock("../state/max-state-db.js", () =>
+  queries.forbid("openMaxStateDatabase", "runMaxStateWriteTransaction"),
 );
 // mock-isolation: Kernel reads must not capture host state ownership.
-vi.mock("../state/aurotrone-state-worker-context.js", () =>
-  queries.forbid("captureAurotroneStateWorkerContext"),
+vi.mock("../state/max-state-worker-context.js", () =>
+  queries.forbid("captureMaxStateWorkerContext"),
 );
 // mock-isolation: Query compilation must not dispatch a real state worker.
-vi.mock("../state/aurotrone-state-worker-store.js", () =>
-  queries.forbid("executeAurotroneStateWorker"),
+vi.mock("../state/max-state-worker-store.js", () =>
+  queries.forbid("executeMaxStateWorker"),
 );
 vi.mock("./kysely-sync.js", async () => {
   const { Kysely, SqliteDialect } = await import("kysely");
@@ -58,8 +58,8 @@ function registrationRow(nodeId: string, relay = false): RegistrationRow {
     relay_handle: relay ? "synthetic-relay" : null,
     send_grant: relay ? "synthetic-send-grant" : null,
     installation_id: relay ? "synthetic-installation" : null,
-    relay_origin: relay ? "https://ios-push-relay.aurotrone.ai" : null,
-    topic: "ai.aurotrone.ios",
+    relay_origin: relay ? "https://ios-push-relay.max.ai" : null,
+    topic: "ai.max.ios",
     environment: relay ? "production" : "sandbox",
     distribution: relay ? "official" : null,
     token_debug_suffix: relay ? "abcd1234" : null,
@@ -89,7 +89,7 @@ it("looks up IDs in bounded chunks and decodes both transports", () => {
     nodeId: "node-0",
     transport: "direct",
     token,
-    topic: "ai.aurotrone.ios",
+    topic: "ai.max.ios",
     environment: "sandbox",
     updatedAtMs: 7,
   });
@@ -99,8 +99,8 @@ it("looks up IDs in bounded chunks and decodes both transports", () => {
     relayHandle: "synthetic-relay",
     sendGrant: "synthetic-send-grant",
     installationId: "synthetic-installation",
-    relayOrigin: "https://ios-push-relay.aurotrone.ai",
-    topic: "ai.aurotrone.ios",
+    relayOrigin: "https://ios-push-relay.max.ai",
+    topic: "ai.max.ios",
     environment: "production",
     distribution: "official",
     tokenDebugSuffix: "abcd1234",

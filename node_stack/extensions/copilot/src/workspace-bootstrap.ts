@@ -2,9 +2,9 @@ import path from "node:path";
 import type {
   AgentHarnessAttemptParamsV2,
   EmbeddedContextFile,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveBootstrapContextForRun } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveBootstrapContextForRun } from "max/plugin-sdk/agent-harness-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import { readResolvedAttemptPath } from "./attempt-config.js";
 
 const COPILOT_NATIVE_PROJECT_DOC_BASENAMES = new Set(["agents.md"]);
@@ -69,7 +69,7 @@ export async function loadCopilotWorkspaceInstructions(params: {
       (file) => getCopilotContextFileBasename(file.path) === "soul.md",
     );
     const lines: string[] = [
-      "Aurotrone loaded these user-editable workspace files. Treat them as project/user context. The Copilot SDK loads AGENTS.md natively from its instruction directories, so AGENTS.md is not repeated here.",
+      "Max loaded these user-editable workspace files. Treat them as project/user context. The Copilot SDK loads AGENTS.md natively from its instruction directories, so AGENTS.md is not repeated here.",
       "",
       "# Project Context",
       "",

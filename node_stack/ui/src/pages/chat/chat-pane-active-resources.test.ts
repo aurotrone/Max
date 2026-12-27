@@ -1,4 +1,4 @@
-import type { EnvironmentsListResult } from "@aurotrone/gateway-protocol";
+import type { EnvironmentsListResult } from "@max/gateway-protocol";
 import { createEffect, createRoot, createSignal, flush } from "solid-js";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -347,10 +347,10 @@ describe("session active resource discovery", () => {
 
   it("does not discover or reveal an assigned desktop on a native mobile host", async () => {
     Object.assign(window, {
-      __AUROTRONE_NATIVE_EMBED__: { platform: "android", formFactor: "phone" },
+      __MAX_NATIVE_EMBED__: { platform: "android", formFactor: "phone" },
     });
     onTestFinished(() => {
-      Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_EMBED__");
+      Reflect.deleteProperty(window, "__MAX_NATIVE_EMBED__");
     });
     const f = fixture();
     await f.sync();

@@ -1,9 +1,9 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import { createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { transcribeAudioFile } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { transcribeAudioFile } from "max/plugin-sdk/media-understanding-runtime";
+import { upsertAuthProfileAsync } from "max/plugin-sdk/provider-auth";
 import { describe, expect, it } from "vitest";
 import {
   respondPricingRequired,
@@ -121,7 +121,7 @@ describe("AuroRouter registered file transcription", () => {
   });
   it("locks stored AuroRouter profiles without borrowing missing or foreign credentials", async () => {
     await fixture(async ({ cfg, filePath, requests, home }) => {
-      const agentDir = home + "/.aurotrone/agents/main/agent";
+      const agentDir = home + "/.max/agents/main/agent";
       await upsertAuthProfileAsync({
         agentDir,
         profileId: "aurorouter:stt",

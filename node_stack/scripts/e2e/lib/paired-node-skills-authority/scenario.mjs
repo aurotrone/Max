@@ -12,16 +12,16 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { stopProcessGroup } from "../stop-process-group.mjs";
 
-assert(process.argv[2], "usage: scenario.mjs <installed-aurotrone-dir> [new-artifact-dir]");
+assert(process.argv[2], "usage: scenario.mjs <installed-max-dir> [new-artifact-dir]");
 const startedAt = Date.now();
 const shutdown = new AbortController();
 const packageDir = path.resolve(process.argv[2]);
 const require = createRequire(path.join(packageDir, "package.json"));
 const { GatewayClient } = await import(
-  pathToFileURL(require.resolve("aurotrone/plugin-sdk/gateway-runtime"))
+  pathToFileURL(require.resolve("max/plugin-sdk/gateway-runtime"))
 );
 const { listDirectoryTreeStrictSync } = await import(
-  pathToFileURL(require.resolve("aurotrone/plugin-sdk/file-access-runtime"))
+  pathToFileURL(require.resolve("max/plugin-sdk/file-access-runtime"))
 );
 const JSZip = require("jszip");
 const root = process.argv[3]
@@ -62,7 +62,7 @@ async function wait(label, read, timeoutMs = 90000) {
   throw new Error("Timed out: " + label);
 }
 function configFile(kind) {
-  return path.join(root, kind, "aurotrone.json");
+  return path.join(root, kind, "max.json");
 }
 function writeConfig(kind, config) {
   fs.mkdirSync(path.join(root, kind), { recursive: true });
@@ -71,17 +71,17 @@ function writeConfig(kind, config) {
 function start(kind, args, extra = {}) {
   const home = path.join(root, kind);
   const output = fs.openSync(path.join(root, kind + ".log"), "a");
-  const child = spawn(process.execPath, [path.join(packageDir, "aurotrone.mjs"), ...args], {
+  const child = spawn(process.execPath, [path.join(packageDir, "max.mjs"), ...args], {
     env: {
       ...process.env,
       HOME: home,
-      AUROTRONE_STATE_DIR: home,
-      AUROTRONE_CONFIG_PATH: configFile(kind),
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_DISABLE_BONJOUR: "1",
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_SKIP_PROVIDERS: "1",
-      AUROTRONE_NO_AUTO_UPDATE: "1",
+      MAX_STATE_DIR: home,
+      MAX_CONFIG_PATH: configFile(kind),
+      MAX_GATEWAY_TOKEN: token,
+      MAX_DISABLE_BONJOUR: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_SKIP_PROVIDERS: "1",
+      MAX_NO_AUTO_UPDATE: "1",
       ...extra,
     },
     stdio: ["ignore", output, output],
@@ -180,7 +180,7 @@ try {
                 remote + "/skills/**",
                 remote + "/.aurohub/**",
                 remote + "/.aurodhub/**",
-                remote + "/.aurotrone/skill-installs/**",
+                remote + "/.max/skill-installs/**",
               ],
               followSymlinks: false,
               ask: "off",
@@ -289,7 +289,7 @@ try {
     }),
   ]);
   assert.equal(fs.existsSync(target), false);
-  const backups = fs.readdirSync(path.join(path.dirname(target), ".aurotrone-install-backups"));
+  const backups = fs.readdirSync(path.join(path.dirname(target), ".max-install-backups"));
   assert.equal(backups.length, 1);
   record("paused-after-backup", { targetAbsent: true, backupCount: backups.length });
   config.gateway.uploads.enabled = false;
@@ -301,15 +301,15 @@ try {
   assert.deepEqual(snapshot(), before);
   assert.deepEqual(metadata(), metadataBefore);
   assert.deepEqual(fs.readdirSync(path.dirname(target)).toSorted(), [
-    ".aurotrone-install-backups",
+    ".max-install-backups",
     slug,
   ]);
   assert.deepEqual(
-    fs.readdirSync(path.join(path.dirname(target), ".aurotrone-install-backups")),
+    fs.readdirSync(path.join(path.dirname(target), ".max-install-backups")),
     [],
   );
-  assert.deepEqual(fs.readdirSync(path.join(remote, ".aurotrone/skill-installs")), []);
-  assert.deepEqual(fs.readdirSync(path.join(root, "node/.cache/aurotrone/skill-installs")), []);
+  assert.deepEqual(fs.readdirSync(path.join(remote, ".max/skill-installs")), []);
+  assert.deepEqual(fs.readdirSync(path.join(root, "node/.cache/max/skill-installs")), []);
   assert.equal(fs.existsSync(path.join(local, "skills", slug)), false);
   record("revoked-publication-rolled-back", {
     oldTreePreserved: true,
@@ -337,7 +337,7 @@ try {
   const workerPid = Number(fs.readFileSync(barrier + ".paused", "utf8"));
   assert.equal(fs.existsSync(target), false);
   assert.equal(
-    fs.readdirSync(path.join(path.dirname(target), ".aurotrone-install-backups")).length,
+    fs.readdirSync(path.join(path.dirname(target), ".max-install-backups")).length,
     1,
   );
   config.gateway.nodes.commands.deny = ["workspace.skills"];
@@ -358,7 +358,7 @@ try {
   });
   const cancellationState = {
     targetExists: fs.existsSync(target),
-    backupCount: fs.readdirSync(path.join(path.dirname(target), ".aurotrone-install-backups"))
+    backupCount: fs.readdirSync(path.join(path.dirname(target), ".max-install-backups"))
       .length,
     result: cancellation,
   };
@@ -373,8 +373,8 @@ try {
   await wait(
     "cancelled source cleanup",
     () =>
-      fs.readdirSync(path.join(remote, ".aurotrone/skill-installs")).length === 0 &&
-      fs.readdirSync(path.join(root, "node/.cache/aurotrone/skill-installs")).length === 0,
+      fs.readdirSync(path.join(remote, ".max/skill-installs")).length === 0 &&
+      fs.readdirSync(path.join(root, "node/.cache/max/skill-installs")).length === 0,
   );
   assert.equal(cancellationState.backupCount, 0);
   record("cancelled-publication-rolled-back", {

@@ -66,14 +66,14 @@ function guardedResponse(body: string | null = null) {
 }
 
 const schema = { type: "object", properties: { answer: { type: "string" } } };
-const rawFormat = { type: "json_schema", name: "aurotrone_response", schema };
+const rawFormat = { type: "json_schema", name: "max_response", schema };
 const nestedSchema = { name: "answer", schema: { type: "object" }, strict: false };
 const nestedInput = { type: "json_schema", json_schema: nestedSchema };
 const nestedFormat = { type: "json_schema", ...nestedSchema };
 const nativeFormat = { ...nestedFormat, strict: null };
 
 describe("OpenAI Responses provider", () => {
-  beforeEach(() => vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined));
+  beforeEach(() => vi.stubEnv("MAX_CACHE_RETENTION", undefined));
   afterEach(() => {
     vi.unstubAllEnvs();
     openAiMockState.configs = [];
@@ -303,7 +303,7 @@ describe("OpenAI Responses provider", () => {
 });
 
 describe("Responses cache default", () => {
-  beforeEach(() => vi.stubEnv("AUROTRONE_CACHE_RETENTION", undefined));
+  beforeEach(() => vi.stubEnv("MAX_CACHE_RETENTION", undefined));
   afterEach(() => {
     vi.unstubAllEnvs();
     openAiMockState.configs = [];
@@ -353,7 +353,7 @@ describe("Responses cache default", () => {
   it.each(["none", "short", "long"] as const)(
     "gives environment long precedence over %s default",
     async (cacheRetentionDefault) => {
-      vi.stubEnv("AUROTRONE_CACHE_RETENTION", "long");
+      vi.stubEnv("MAX_CACHE_RETENTION", "long");
       for (const request of await bothRequests({ cacheRetentionDefault }, { id: "gpt-6.1-sol" })) {
         expect(request.prompt_cache_options).toEqual({ ttl: "30m" });
       }
@@ -377,7 +377,7 @@ describe("Responses cache default", () => {
       });
     },
   );
-  it.each(["openai-responses", "aurotrone-openai-responses-transport"] as const)(
+  it.each(["openai-responses", "max-openai-responses-transport"] as const)(
     "admits the existing native %s route",
     (api) => {
       const request = buildOpenAIResponsesParams(
@@ -395,9 +395,9 @@ describe("Responses cache default", () => {
     },
     { provider: "other" },
     { api: "openai-chatgpt-responses" },
-    { api: "aurotrone-openai-chatgpt-responses-transport" },
+    { api: "max-openai-chatgpt-responses-transport" },
     { api: "azure-openai-responses" },
-    { api: "aurotrone-azure-openai-responses-transport" },
+    { api: "max-azure-openai-responses-transport" },
     { api: "openai-completions" },
     { compat: { supportsPromptCacheKey: false } },
     { compat: { supportsLongCacheRetention: false } },

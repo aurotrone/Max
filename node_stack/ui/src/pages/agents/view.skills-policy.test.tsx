@@ -15,9 +15,9 @@ function skillsReadData() {
       workspaceDir: "/tmp/workspace",
       managedSkillsDir: "/tmp/skills",
       skills: [
-        createSkill({ name: "github", source: "aurotrone-managed" }),
-        createSkill({ name: "weather", source: "aurotrone-managed" }),
-        createSkill({ name: "learned", source: "aurotrone-workshop" }),
+        createSkill({ name: "github", source: "max-managed" }),
+        createSkill({ name: "weather", source: "max-managed" }),
+        createSkill({ name: "learned", source: "max-workshop" }),
       ],
     },
   };

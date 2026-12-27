@@ -1,13 +1,13 @@
-import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/configured-model-refs";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { collectConfiguredModelRefs } from "@max/model-catalog-core/configured-model-refs";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import {
   listExplicitlyDisabledChannelIdsForConfig,
   listPotentialConfiguredChannelIds,
   type AmbientEnvTriggerPolicy,
 } from "../channels/config-presence.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readBundledDiscoveryModeMemoized } from "./bundled-discovery-state.js";
 import { listExplicitConfiguredChannelIdsForConfig } from "./channel-presence-policy.js";
 import { collectPluginConfigContractMatches } from "./config-contracts.js";
@@ -34,7 +34,7 @@ import { normalizePluginPolicyId } from "./plugin-policy-id.js";
 import { providesWorkspaceMemoryFeatures } from "./slots.js";
 
 export function readStartupBundledDiscoveryMode(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
 ): "compat" | "allowlist" | undefined {
   const stateMode = readBundledDiscoveryModeMemoized(env);
@@ -50,7 +50,7 @@ export function readStartupBundledDiscoveryMode(
 }
 
 function listPotentialEnabledChannelIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   env: NodeJS.ProcessEnv,
   ambientEnvTriggers?: AmbientEnvTriggerPolicy,
 ): string[] {
@@ -82,7 +82,7 @@ export function blocksPluginStartup(params: {
 }
 
 export function resolveMemorySlotStartupPluginId(params: {
-  activationSourceConfig: AurotroneConfig;
+  activationSourceConfig: MaxConfig;
   activationSourcePlugins: NormalizedPluginsConfig;
   normalizePluginId: (pluginId: string) => string;
 }): string | undefined {
@@ -132,7 +132,7 @@ export function shouldConsiderForGatewayStartup(params: {
 
 export function hasConfiguredActivationPath(params: {
   manifest: PluginManifestRecord | undefined;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): boolean {
   return hasConfiguredActivationPathPatterns({
     paths: params.manifest?.activation?.onConfigPaths,
@@ -142,7 +142,7 @@ export function hasConfiguredActivationPath(params: {
 
 function hasConfiguredActivationPathPatterns(params: {
   paths: readonly string[] | undefined;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): boolean {
   const paths = params.paths;
   if (!paths?.length) {
@@ -159,7 +159,7 @@ function hasConfiguredActivationPathPatterns(params: {
 export function addConfiguredActivationPathPluginIds(
   target: Set<string>,
   params: {
-    activationSourceConfig: AurotroneConfig;
+    activationSourceConfig: MaxConfig;
     index: InstalledPluginIndex;
   },
 ): void {
@@ -193,7 +193,7 @@ export function addPluginConfigEntryIds(
 export function addConfiguredSlotPluginIds(
   target: Set<string>,
   params: {
-    activationSourceConfig: AurotroneConfig;
+    activationSourceConfig: MaxConfig;
     activationSourcePlugins: NormalizedPluginsConfig;
     lookup: InstalledPluginIndexScopeLookup;
     index: InstalledPluginIndex;
@@ -219,7 +219,7 @@ export function addConfiguredSlotPluginIds(
 }
 
 export function collectConfiguredStartupChannelIds(params: {
-  configs: readonly AurotroneConfig[];
+  configs: readonly MaxConfig[];
   env: NodeJS.ProcessEnv;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
 }): string[] {
@@ -230,7 +230,7 @@ export function collectConfiguredStartupChannelIds(params: {
   );
 }
 
-export function collectConfiguredProviderIds(config: AurotroneConfig): string[] {
+export function collectConfiguredProviderIds(config: MaxConfig): string[] {
   const configuredWebSearchProviderIds = collectConfiguredWebSearchProviderIds(config);
   const configuredGenerationProviderIds = collectConfiguredGenerationProviderIds(config);
   const configuredVoiceProviderIds = collectConfiguredVoiceProviderIds(config);
@@ -247,7 +247,7 @@ export function collectConfiguredProviderIds(config: AurotroneConfig): string[] 
   ]);
 }
 
-export function collectValidationConfiguredRefs(config: AurotroneConfig) {
+export function collectValidationConfiguredRefs(config: MaxConfig) {
   const providerIds: string[] = [];
   const pushProviderId = (value: unknown) => {
     const normalized = normalizeOptionalLowercaseString(value);

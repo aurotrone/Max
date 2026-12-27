@@ -1,37 +1,37 @@
 import { hostname } from "node:os";
-import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { ProviderAuthContext, ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
+import { createDeferred } from "max/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { ProviderAuthContext, ProviderAuthMethod } from "max/plugin-sdk/plugin-entry";
 import {
   buildApiKeyCredential,
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   providerAuthFailureFromOAuthError,
   type ProviderAuthResult,
-} from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/provider-auth";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "aurotrone/plugin-sdk/provider-auth-runtime";
+} from "max/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowProviderError,
   ProviderHttpError,
   readProviderJsonResponse,
-} from "aurotrone/plugin-sdk/provider-http";
+} from "max/plugin-sdk/provider-http";
 import {
   buildOAuthRequestSignal,
   generateOAuthState,
   parseOAuthAuthorizationInput,
-} from "aurotrone/plugin-sdk/provider-oauth-runtime";
-import { isTransientNetworkError } from "aurotrone/plugin-sdk/retry-runtime";
-import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-oauth-runtime";
+import { isTransientNetworkError } from "max/plugin-sdk/retry-runtime";
+import { fetchWithSsrFGuard } from "max/plugin-sdk/ssrf-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { applyRequestyConfig, REQUESTY_DEFAULT_MODEL_REF } from "./onboard.js";
 import { REQUESTY_PROVIDER_ID } from "./provider-models.js";
 
 const REQUESTY_OAUTH_METHOD_ID = "oauth";
 const REQUESTY_OAUTH_CHOICE_ID = "requesty-oauth";
-const REQUESTY_OAUTH_CLIENT_ID = "requesty-aurotrone";
+const REQUESTY_OAUTH_CLIENT_ID = "requesty-max";
 const REQUESTY_OAUTH_SCOPE = "manage:group:r manage:apikey:w";
 const REQUESTY_API_BASE_URL = "https://api-v2.requesty.ai";
 const REQUESTY_OAUTH_AUTHORIZE_URL = `${REQUESTY_API_BASE_URL}/v1/oauth/authorize`;
@@ -49,7 +49,7 @@ function requestyKeyName(): string {
   const host = (hostname().split(".")[0] ?? "")
     .replace(/[^0-9A-Za-z_-]/g, "")
     .slice(0, REQUESTY_KEY_NAME_HOST_MAX);
-  return host ? `Aurotrone (${host})` : "Aurotrone";
+  return host ? `Max (${host})` : "Max";
 }
 
 async function requestRequestyJson(

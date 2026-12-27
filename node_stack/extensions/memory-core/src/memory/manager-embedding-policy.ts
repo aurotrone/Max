@@ -1,5 +1,5 @@
-import type { EmbeddingProviderCallOptions } from "aurotrone/plugin-sdk/embedding-providers";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { EmbeddingProviderCallOptions } from "max/plugin-sdk/embedding-providers";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   estimateStructuredEmbeddingInputBytes,
   estimateUtf8Bytes,
@@ -8,13 +8,13 @@ import {
   type EmbeddingInput,
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderRuntime,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
-import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+} from "max/plugin-sdk/memory-core-host-engine-embeddings";
+import type { ResolvedMemorySearchConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { isMemoryEmbeddingBillingInactiveError } from "./manager-embedding-errors.js";
 import type { MemoryEmbeddingBatchConfig } from "./manager-sync-base.js";
 

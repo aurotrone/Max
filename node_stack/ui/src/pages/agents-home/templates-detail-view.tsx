@@ -348,7 +348,7 @@ export function TemplateContentsSkeleton() {
 
 export function TemplatesDetailView(props: { view: TemplatesCatalogViewProps }) {
   return (
-    <aurotrone-templates-detail-view>
+    <max-templates-detail-view>
       <Show when={props.view.selected}>
         {(selected) => {
           const view = () => props.view!;
@@ -372,7 +372,7 @@ export function TemplatesDetailView(props: { view: TemplatesCatalogViewProps }) 
                   />
                 }
                 identity={renderPublisherIdentity({
-                  name: publisher().ownerHandle === "aurotrone" ? "Aurotrone" : undefined,
+                  name: publisher().ownerHandle === "max" ? "Max" : undefined,
                   handle: `@${publisher().ownerHandle}`,
                   official: publisher().official,
                 })}
@@ -434,14 +434,14 @@ export function TemplatesDetailView(props: { view: TemplatesCatalogViewProps }) 
           );
         }}
       </Show>
-    </aurotrone-templates-detail-view>
+    </max-templates-detail-view>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-templates-detail-view": HTMLAttributes<HTMLElement>;
+      "max-templates-detail-view": HTMLAttributes<HTMLElement>;
     }
   }
 }

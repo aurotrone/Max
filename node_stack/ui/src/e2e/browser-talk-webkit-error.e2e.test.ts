@@ -49,15 +49,15 @@ suite.define(() => {
               }
               return getUserMedia(request);
             };
-            Object.defineProperty(window, "aurotroneWebKitVoiceConstraints", { value: requests });
+            Object.defineProperty(window, "maxWebKitVoiceConstraints", { value: requests });
           },
           { denyDefault: decision === "denied" },
         );
         const requests = () =>
           page.evaluate(
             () =>
-              (window as Window & { aurotroneWebKitVoiceConstraints?: MediaStreamConstraints[] })
-                .aurotroneWebKitVoiceConstraints,
+              (window as Window & { maxWebKitVoiceConstraints?: MediaStreamConstraints[] })
+                .maxWebKitVoiceConstraints,
           );
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`${suite.server.baseUrl}settings/appearance`);

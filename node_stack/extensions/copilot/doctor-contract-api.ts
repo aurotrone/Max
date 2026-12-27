@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 type LegacyConfigRule = {
   path: string[];
@@ -8,8 +8,8 @@ type LegacyConfigRule = {
 
 export const legacyConfigRules: LegacyConfigRule[] = [];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   return { config: cfg, changes: [] };

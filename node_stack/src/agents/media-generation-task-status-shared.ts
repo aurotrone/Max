@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { stableStringify } from "@aurotrone/normalization-core";
+import { stableStringify } from "@max/normalization-core";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import type { MediaGenerationOperation } from "./media-generation-activity.js";
 import { listMediaGenerationOperations } from "./media-generation-activity.js";

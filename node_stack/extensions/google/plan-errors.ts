@@ -1,4 +1,4 @@
-import type { ProviderFailoverErrorContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderFailoverErrorContext } from "max/plugin-sdk/plugin-entry";
 
 const UPGRADE_URL = "https://ai.dev/ultra";
 
@@ -121,16 +121,16 @@ export function classifyGooglePlanError(ctx: ProviderFailoverErrorContext) {
 export function formatGooglePlanError(ctx: ProviderFailoverErrorContext): string | undefined {
   const error = readPlanError(ctx);
   if (error?.kind === "scope-missing") {
-    return 'Google no longer grants Aurotrone the Gemini permission.\nSign in again and keep "Use your Google Account to access generative AI capabilities" checked.';
+    return 'Google no longer grants Max the Gemini permission.\nSign in again and keep "Use your Google Account to access generative AI capabilities" checked.';
   }
   if (error?.kind === "client-disabled") {
-    return "Google has disabled Gemini access for Aurotrone’s sign-in.\nSigning in again won’t help. Use a Gemini API key instead.";
+    return "Google has disabled Gemini access for Max’s sign-in.\nSigning in again won’t help. Use a Gemini API key instead.";
   }
   if (error?.kind === "permission-propagating") {
     return "Google hasn’t finished enabling your Gemini permission.\nWait a few minutes, then try again. You don’t need to sign in again.";
   }
   if (error?.kind === "allowance") {
-    return `You've used your Google AI Ultra plan allowance for Gemini in Aurotrone.${error.resetsIn ? ` It refreshes in ${error.resetsIn}.` : ""}\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect`;
+    return `You've used your Google AI Ultra plan allowance for Gemini in Max.${error.resetsIn ? ` It refreshes in ${error.resetsIn}.` : ""}\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect`;
   }
   if (error?.kind === "not-on-plan") {
     return "This model or feature isn't included in your Google AI Ultra plan.\nChoose Gemini Helium, Hydrogen, Neon, Carbon, or Gemini 3.5 Flash-Lite, or use a Gemini API key. Guide: https://ai.dev/connect";

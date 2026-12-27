@@ -92,7 +92,7 @@ export function snapshotListFixture(): SnapshotsResult {
       {
         leaseId: "legacy-worker",
         selector: "legacy-lease-selector",
-        recoveryHint: "Stop the worker, then run aurotrone doctor --fix.",
+        recoveryHint: "Stop the worker, then run max doctor --fix.",
       },
     ],
   };

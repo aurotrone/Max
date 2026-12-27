@@ -9,10 +9,10 @@ import * as backoff from "../infra/backoff.js";
 import { sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import { registerProjectRegistry } from "../projects/project-registry.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+} from "../state/max-state-db.js";
+import { withMaxStateLease } from "../state/max-state-lease.js";
 import { createChatRunState } from "./server-chat-state.js";
 import { createRequestGate } from "./server-methods.request-gate.test-support.js";
 import {
@@ -30,8 +30,8 @@ import { setupGatewaySessionsHandlerTestHarness } from "./test/server-sessions.t
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   dispatchInboundMessageMock.mockReset();
-  await closeAurotroneStateDatabaseAsync();
-  closeAurotroneStateDatabaseForTest();
+  await closeMaxStateDatabaseAsync();
+  closeMaxStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
@@ -41,7 +41,7 @@ const readEntry = (storePath: string, sessionKey: string) =>
 test.for([{ mode: "resume" }, { mode: "cancel" }])(
   "prolonged clone contention keeps the original GitHub session pending ($mode)",
   async ({ mode }, { signal }) => {
-    const root = tempDirs.make("aurotrone-clone-wait-");
+    const root = tempDirs.make("max-clone-wait-");
     const workspace = await initializeRepository(root, "workspace");
     const projectRoot = await initializeRepository(root, "project");
     const gitUrl = "https://github.com/example/clone-wait.git";
@@ -56,7 +56,7 @@ test.for([{ mode: "resume" }, { mode: "cancel" }])(
     const broadcast = vi.fn();
     const context = { broadcast, dedupe: new Map(), chatRunState: createChatRunState() };
     const holder = createRequestGate();
-    const held = withAurotroneStateLease(
+    const held = withMaxStateLease(
       {
         scope: "projects.clone",
         key: sha256HexPrefixCore(gitUrl, 16),

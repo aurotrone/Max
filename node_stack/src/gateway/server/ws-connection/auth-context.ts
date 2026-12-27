@@ -1,5 +1,5 @@
 import type { IncomingMessage } from "node:http";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { ConnectParams } from "../../../../packages/gateway-protocol/src/index.js";
 import type { verifyDeviceBootstrapToken } from "../../../infra/device-bootstrap.js";
 import { isPersonDeviceAuthToken } from "../../../infra/device-pairing-token-utils.js";
@@ -218,10 +218,10 @@ async function resolveConnectAuthDecisionCore(
   }
 
   if (
-    authResult.aurotroneId ||
+    authResult.maxId ||
     authResult.delegation ||
     authResult.reason === GATEWAY_DELEGATION_DENIED ||
-    authResult.reason === "aurotrone_id_not_admitted" ||
+    authResult.reason === "max_id_not_admitted" ||
     authResult.reason === PROXY_ATTRIBUTION_REQUIRED_REASON ||
     authResult.reason === "token_redacted_config" ||
     authResult.reason === "password_redacted_config"

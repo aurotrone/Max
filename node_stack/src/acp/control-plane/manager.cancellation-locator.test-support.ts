@@ -4,7 +4,7 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers
 import { createTestAdmittedRunContext } from "../../agents/admitted-run-context.test-support.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
 import { readAcpSessionEntryAsync, upsertAcpSessionMeta } from "../runtime/session-meta.js";
 import type { withAcpCancellationFixture } from "./manager.cancel-session.worker.test-support.js";
 import { DEFAULT_DEPS } from "./manager.types.js";
@@ -110,7 +110,7 @@ export function locatorSessionKey(sourceKind: "durable" | "incognito", suffix: s
 }
 
 export function memoryGuard(f: Fixture, sourceKind: "durable" | "incognito") {
-  const path = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: f.state.env });
+  const path = resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: f.state.env });
   const memory = memorySessionActorOwners.read({ agentId: "main", path });
   const check = () => {
     if (sourceKind === "incognito") {

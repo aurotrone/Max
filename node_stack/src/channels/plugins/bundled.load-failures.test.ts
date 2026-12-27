@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { importFreshModule } from "max/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 it("does not reevaluate a bundled source entry after an initialization error", async () => {
-  const root = tempDirs.make("aurotrone-bundled-source-error-");
+  const root = tempDirs.make("max-bundled-source-error-");
   const pluginDir = path.join(root, "extensions", "alpha");
   const modulePath = path.join(pluginDir, "index.ts");
   const evaluationsPath = path.join(root, "evaluations.txt");
@@ -30,8 +30,8 @@ it("does not reevaluate a bundled source entry after an initialization error", a
     ].join("\n"),
     "utf8",
   );
-  vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
-  vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(root, "extensions"));
+  vi.stubEnv("MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
+  vi.stubEnv("MAX_BUNDLED_PLUGINS_DIR", path.join(root, "extensions"));
   // mock-isolation: Resolve only the synthetic channel entry that throws during initialization.
   vi.doMock("../../plugins/bundled-channel-runtime.js", () => ({
     findBundledChannelPluginMetadata: () => ({

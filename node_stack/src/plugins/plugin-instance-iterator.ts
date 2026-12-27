@@ -46,7 +46,7 @@ export function createPluginIteratorBindings(
     const held: { registry?: PluginRegistry } = {};
     const resource = bindings.enter(token, () => {
       held.registry = getPluginRuntimeGatewayRequestScope()?.pluginRegistry;
-      return new AsyncResource("AurotronePluginStream");
+      return new AsyncResource("MaxPluginStream");
     });
     return {
       origin,

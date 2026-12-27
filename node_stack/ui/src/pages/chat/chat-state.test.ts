@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { createEffect, createRoot, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GatewayPendingRequests } from "../../../../packages/gateway-client/src/pending-request.js";
@@ -218,13 +218,13 @@ describe("canonical session message recovery", () => {
       };
       persistMessage(state, "conflicting-native-envelope", 90, {
         ...textMessage("Imported prompt", "user"),
-        __aurotrone: identity,
+        __max: identity,
       });
       if (seq === undefined) {
         expect(state.chatMessages).toEqual([]);
       } else {
         expect(state.chatMessages).toHaveLength(1);
-        expect(state.chatMessages[0]).toMatchObject({ __aurotrone: identity });
+        expect(state.chatMessages[0]).toMatchObject({ __max: identity });
       }
     },
   );
@@ -252,12 +252,12 @@ describe("canonical session message recovery", () => {
           message: {
             ...textMessage(text),
             idempotencyKey: `codex-app-server:thread:turn:commentary:${itemId}`,
-            __aurotrone: {
+            __max: {
               mirrorOrigin: "codex-app-server",
               ...(ownerRunId ? { runId: ownerRunId } : {}),
             },
             timestamp: 1,
-            aurotroneStreamFallback: {
+            maxStreamFallback: {
               replacementText: text,
               source: "segment",
               itemId,
@@ -321,7 +321,7 @@ describe("canonical session message recovery", () => {
       const originalPrompt = {
         ...textMessage("Original prompt", "user"),
         timestamp: 100,
-        __aurotrone: {
+        __max: {
           id: "original-user",
           idempotencyKey: `${activeRunId}:user`,
           seq: 1,
@@ -348,7 +348,7 @@ describe("canonical session message recovery", () => {
           {
             ...textMessage("Before steer."),
             timestamp: 101,
-            __aurotrone: { id: "saved-before-steer", seq: 2, runId: activeRunId },
+            __max: { id: "saved-before-steer", seq: 2, runId: activeRunId },
           },
           { runId: activeRunId, hasActiveRun: true },
         );
@@ -359,7 +359,7 @@ describe("canonical session message recovery", () => {
         message: {
           ...textMessage("Steer prompt", "user"),
           timestamp: 50,
-          __aurotrone: { idempotencyKey: `${steerRunId}:user` },
+          __max: { idempotencyKey: `${steerRunId}:user` },
         },
       });
       state.chatRunId = steerRunId;
@@ -373,7 +373,7 @@ describe("canonical session message recovery", () => {
         message: {
           ...textMessage("Steer prompt", "user"),
           timestamp: 50,
-          __aurotrone: {
+          __max: {
             id: "persisted-steer-user",
             idempotencyKey: `${steerRunId}:user`,
             seq: laterCommentary ? 3 : 2,
@@ -428,8 +428,8 @@ describe("canonical session message recovery", () => {
           4,
           {
             ...textMessage("After steer."),
-            aurotroneStreamFallback: { source: "segment", itemId: "after-steer-commentary" },
-            __aurotrone: { id: "saved-commentary", seq: 4, runId: activeRunId },
+            maxStreamFallback: { source: "segment", itemId: "after-steer-commentary" },
+            __max: { id: "saved-commentary", seq: 4, runId: activeRunId },
           },
           { runId: activeRunId, hasActiveRun: true },
         );
@@ -462,7 +462,7 @@ describe("canonical session message recovery", () => {
     const originalPrompt = {
       ...textMessage("Continue interrupted work 2.", "user"),
       timestamp: 1_700_000_000_000,
-      __aurotrone: {
+      __max: {
         id: "placement-user-2",
         idempotencyKey: "abandoned-placement-run-2:user",
         seq: 1,
@@ -471,9 +471,9 @@ describe("canonical session message recovery", () => {
     const abandonedPartial = {
       ...textMessage("Gateway-synced device response 2."),
       timestamp: 1_700_000_000_001,
-      __aurotrone: { id: "placement-aborted-assistant-2", seq: 2 },
+      __max: { id: "placement-aborted-assistant-2", seq: 2 },
       idempotencyKey: "abandoned-placement-run-2:assistant",
-      aurotroneAbort: {
+      maxAbort: {
         aborted: true,
         origin: "placement-abandon",
         runId: "abandoned-placement-run-2",
@@ -483,13 +483,13 @@ describe("canonical session message recovery", () => {
     const localUser = {
       ...textMessage(promptText, "user"),
       timestamp: 1_700_000_000_002,
-      __aurotrone: { id: "placement-local-user-2", idempotencyKey: `${runId}:user`, seq: 3 },
+      __max: { id: "placement-local-user-2", idempotencyKey: `${runId}:user`, seq: 3 },
     };
     const localFinalIdentity = { id: "placement-local-final-2", seq: 4 };
     const localFinal = {
       ...textMessage(replyText),
       timestamp: 1_700_000_000_003,
-      __aurotrone: localFinalIdentity,
+      __max: localFinalIdentity,
     };
     const { state, request } = createSessionEventState({
       chatMessages: [originalPrompt, abandonedPartial],
@@ -559,7 +559,7 @@ describe("canonical session message recovery", () => {
   ])("never lets $name delayed older assistant row displace a newer run's reply", ({ runId }) => {
     const olderReply = {
       ...textMessage("Answer from the older run."),
-      __aurotrone: { id: "older-reply", seq: 2 },
+      __max: { id: "older-reply", seq: 2 },
     };
     const { state } = createSessionEventState({
       chatRunId: "newer-run",
@@ -612,7 +612,7 @@ describe("canonical session message recovery", () => {
     const { promise: history, resolve: resolveHistory } = createDeferred<ChatHistoryResult>();
     const messages = ["web", "tui", "cli"].map((client, index) =>
       Object.assign(textMessage("shared prompt", "user"), {
-        __aurotrone: {
+        __max: {
           id: `canonical-${client}-same-text`,
           idempotencyKey: `${client}-same-text-run:user`,
           seq: index + 1,
@@ -642,16 +642,16 @@ describe("canonical session message recovery", () => {
     expect(state.chatLoading).toBe(false);
     expect(request).toHaveBeenCalledTimes(2);
     expect(state.chatMessages).toMatchObject([
-      { __aurotrone: { id: "canonical-web-same-text", seq: 1 } },
-      { __aurotrone: { id: "canonical-tui-same-text", seq: 2 } },
-      { __aurotrone: { id: "canonical-cli-same-text", seq: 3 } },
+      { __max: { id: "canonical-web-same-text", seq: 1 } },
+      { __max: { id: "canonical-tui-same-text", seq: 2 } },
+      { __max: { id: "canonical-cli-same-text", seq: 3 } },
     ]);
   });
 
   it("drops pre-reset live and pending messages before accepting a new session turn", () => {
     const pendingUser = {
       ...textMessage("Pending before reset", "user"),
-      __aurotrone: { idempotencyKey: "pre-reset-pending:user" },
+      __max: { idempotencyKey: "pre-reset-pending:user" },
     };
     const { state } = createSessionEventState({
       connected: false,
@@ -662,7 +662,7 @@ describe("canonical session message recovery", () => {
         sessionKey: state.sessionKey,
         message: {
           ...textMessage(text, "user"),
-          __aurotrone: { id, idempotencyKey: `${id}:user`, seq: 1 },
+          __max: { id, idempotencyKey: `${id}:user`, seq: 1 },
         },
       });
 
@@ -679,14 +679,14 @@ describe("canonical session message recovery", () => {
     deliverUser("post-reset-live", "Live after reset");
     expect(state.chatMessages).toHaveLength(1);
     expect(state.chatMessages[0]).toMatchObject({
-      __aurotrone: { id: "post-reset-live", seq: 1 },
+      __max: { id: "post-reset-live", seq: 1 },
     });
   });
 
   it("does not clear the selected transcript when another agent resets", () => {
     const selectedUser = {
       ...textMessage("Keep this agent's conversation", "user"),
-      __aurotrone: { id: "selected-user", seq: 1 },
+      __max: { id: "selected-user", seq: 1 },
     };
     const { state } = createSessionEventState({
       connected: false,
@@ -818,7 +818,7 @@ describe("canonical session message recovery", () => {
   ])("handles message invalidation for $name", async ({ connected, otherSession, identified }) => {
     const selectedUser = {
       ...textMessage("Keep this pending transcript", "user"),
-      __aurotrone: { idempotencyKey: "still-pending:user" },
+      __max: { idempotencyKey: "still-pending:user" },
     };
     const { request, state } = createSessionEventState({
       connected,
@@ -887,7 +887,7 @@ describe("canonical session message recovery", () => {
         runId: "run-1",
         messageId: "terminal-message",
         messageSeq: 2,
-        message: { ...textMessage("Finished"), __aurotrone: { id: "terminal-message", seq: 2 } },
+        message: { ...textMessage("Finished"), __max: { id: "terminal-message", seq: 2 } },
       }),
       () => presented,
       { applied: false },
@@ -913,7 +913,7 @@ describe("chat state render lifecycle", () => {
     ],
   ])("loads normalized local identity when opening chat with %j", (stored, expected) => {
     const storage = createStorageMock();
-    storage.setItem("aurotrone.control.user.v1", JSON.stringify(stored));
+    storage.setItem("max.control.user.v1", JSON.stringify(stored));
     vi.stubGlobal("localStorage", storage);
 
     const state = createPageState(
@@ -1519,22 +1519,22 @@ describe("chat state render lifecycle", () => {
     delta("working on it ");
     expect(refreshSessionPullRequests).not.toHaveBeenCalled();
 
-    delta("see https://github.com/aurotrone/aurotrone/issues/42 ");
+    delta("see https://github.com/max/Max/issues/42 ");
     expect(refreshSessionPullRequests).not.toHaveBeenCalled();
 
-    delta("opened https://github.com/aurotrone/aurotrone/pull/113840 for review ");
+    delta("opened https://github.com/max/Max/pull/113840 for review ");
     expect(refreshSessionPullRequests).toHaveBeenCalledTimes(1);
     expect(refreshSessionPullRequests).toHaveBeenCalledWith({ refresh: true, automatic: true });
 
-    delta("also https://github.com/aurotrone/aurotrone/pull/113900 ");
+    delta("also https://github.com/max/Max/pull/113900 ");
     expect(refreshSessionPullRequests).toHaveBeenCalledTimes(1);
 
-    delta("continuing https://github.com/aurotrone/aurotrone/pu", "run-2");
+    delta("continuing https://github.com/max/Max/pu", "run-2");
     expect(refreshSessionPullRequests).toHaveBeenCalledTimes(1);
     delta("ll/113901 done", "run-2");
     expect(refreshSessionPullRequests).toHaveBeenCalledTimes(2);
 
-    delta("merged https://github.com/aurotrone/aurotrone/pull/113840 at last", "run-3");
+    delta("merged https://github.com/max/Max/pull/113840 at last", "run-3");
     expect(refreshSessionPullRequests).toHaveBeenCalledTimes(3);
   });
 
@@ -1793,12 +1793,12 @@ describe("session pull request refresh", () => {
   it.each([
     {
       name: "requests an authoritative refresh after a final assistant PR link",
-      text: "Opened `https://github.com/aurotrone/aurotrone/pull/111532`.",
+      text: "Opened `https://github.com/max/Max/pull/111532`.",
       refresh: true,
     },
     {
       name: "refreshes for a visible same-session final from another run",
-      text: "Opened https://github.com/aurotrone/aurotrone/pull/111532",
+      text: "Opened https://github.com/max/Max/pull/111532",
       activeRunId: "active-run",
       runId: "announcement-run",
       refresh: true,
@@ -1808,17 +1808,17 @@ describe("session pull request refresh", () => {
       text: "Finished the background task.",
       activeRunId: "active-run",
       runId: "announcement-run",
-      stream: "Opened https://github.com/aurotrone/aurotrone/pull/111532",
+      stream: "Opened https://github.com/max/Max/pull/111532",
       refresh: false,
     },
     {
       name: "does not refresh for an issue link",
-      text: "Tracked in https://github.com/aurotrone/aurotrone/issues/111532.",
+      text: "Tracked in https://github.com/max/Max/issues/111532.",
       refresh: false,
     },
     {
       name: "does not refresh for another session's PR announcement",
-      text: "Opened https://github.com/aurotrone/aurotrone/pull/111532",
+      text: "Opened https://github.com/max/Max/pull/111532",
       sessionKey: "agent:main:other",
       refresh: false,
     },

@@ -1,8 +1,8 @@
 import http from "node:http";
 import https from "node:https";
-import { hasProxyEnvConfigured } from "aurotrone/plugin-sdk/security-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { registerManagedProxyBrowserCdpBypass } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
+import { hasProxyEnvConfigured } from "max/plugin-sdk/security-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
+import { registerManagedProxyBrowserCdpBypass } from "max/plugin-sdk/ssrf-runtime-internal";
 
 const directHttpAgent = new http.Agent();
 const directHttpsAgent = new https.Agent();

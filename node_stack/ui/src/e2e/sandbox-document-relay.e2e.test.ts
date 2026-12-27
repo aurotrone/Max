@@ -186,7 +186,7 @@ suite.define(() => {
           expect(original).toContain('const revokeBridge = (reason = "navigation") => {');
           expect(original).toContain("const id = ++challengeId;");
           expect(original).toContain(
-            `innerPort?.postMessage({type:"aurotrone:relay-delivery",data:event.data,origin:location.origin});`,
+            `innerPort?.postMessage({type:"max:relay-delivery",data:event.data,origin:location.origin});`,
           );
           await route.fulfill({
             response,
@@ -200,8 +200,8 @@ suite.define(() => {
                 `if(data?.id==="replacement-request")window.parent.postMessage({probe:"replacement-admission-attempt"},"*"); const id = ++challengeId;`,
               )
               .replace(
-                `innerPort?.postMessage({type:"aurotrone:relay-delivery",data:event.data,origin:location.origin});`,
-                `innerPort?.postMessage({type:"aurotrone:relay-delivery",data:event.data,origin:location.origin}); if(event.data?.probe==="queued-reply")window.parent.postMessage({probe:"host-delivery-attempt"},"*");`,
+                `innerPort?.postMessage({type:"max:relay-delivery",data:event.data,origin:location.origin});`,
+                `innerPort?.postMessage({type:"max:relay-delivery",data:event.data,origin:location.origin}); if(event.data?.probe==="queued-reply")window.parent.postMessage({probe:"host-delivery-attempt"},"*");`,
               ),
           });
         });
@@ -389,9 +389,9 @@ suite.define(() => {
         await expect.poll(messages).toContainEqual(expect.objectContaining({ probe: "app-ready" }));
         await page.locator("#sandbox").evaluate((frame) => {
           const proxy = (frame as HTMLIFrameElement).contentWindow;
-          proxy?.postMessage({ type: "aurotrone:widget-board-host", nonce: "private-board" }, "*");
+          proxy?.postMessage({ type: "max:widget-board-host", nonce: "private-board" }, "*");
           proxy?.postMessage(
-            { type: "aurotrone:widget-shortcut-host", nonce: "private-shortcut" },
+            { type: "max:widget-shortcut-host", nonce: "private-shortcut" },
             "*",
           );
           proxy?.postMessage({ probe: "original-reply" }, "*");

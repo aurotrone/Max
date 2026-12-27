@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { validateConnectParams, type ConnectParams } from "@aurotrone/gateway-protocol";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { validateConnectParams, type ConnectParams } from "@max/gateway-protocol";
+import { expectDefined } from "@max/normalization-core";
 import type { Locator } from "playwright";
 import { expect, inject, it } from "vitest";
 import type { GatewayServer } from "../../../src/gateway/server-public.ts";
@@ -17,7 +17,7 @@ import {
   rejectDevicePairing,
   type PairedDevice,
 } from "../../../src/infra/device-pairing.js";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import {
   startBuiltControlUiE2eServer,
@@ -25,7 +25,7 @@ import {
 } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const readText = async (locator: Locator) =>
   expectDefined(await locator.textContent(), "UI text").trim();
 
@@ -96,17 +96,17 @@ suite.define(() => {
   it("keeps signed browser identities while rendering fresh and legacy Mac and iPad labels", async (context) => {
     const port = await getFreePort();
     const token = "synthetic-platform-gateway-token";
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "platform-family-proof",
       layout: "home",
       env: {
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: "1",
         VITEST: "1",
       },
     });
@@ -259,7 +259,7 @@ suite.define(() => {
               url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
               url.hash = `token=${token}`;
               await page.goto(url.toString());
-              const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+              const confirmation = page.locator("max-gateway-url-confirmation");
               await confirmation.waitFor();
               await confirmation.getByRole("button", { name: /^Switch to / }).click();
               await expect.poll(() => deviceId).not.toBe("");
@@ -371,7 +371,7 @@ suite.define(() => {
                   )
                   .click();
                 await page
-                  .locator("aurotrone-modal-dialog")
+                  .locator("max-modal-dialog")
                   .last()
                   .getByRole("button", { name: "Remove", exact: true })
                   .click();
@@ -403,7 +403,7 @@ suite.define(() => {
                   publicKey: current.publicKey,
                   role: "operator",
                   scopes: current.scopes,
-                  clientId: "aurotrone-control-ui",
+                  clientId: "max-control-ui",
                   clientMode: "webchat",
                   platform: "MacIntel",
                   deviceFamily: "Mac",

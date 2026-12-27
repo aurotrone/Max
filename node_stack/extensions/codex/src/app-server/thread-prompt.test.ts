@@ -1,9 +1,9 @@
-import * as runtime from "aurotrone/plugin-sdk/agent-harness-runtime";
-import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import * as runtime from "max/plugin-sdk/agent-harness-runtime";
+import type { ProviderPlugin } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it, vi } from "vitest";
 import { createCodexDynamicToolSpecs, projectCodexDynamicTools } from "./dynamic-tool-catalog.js";
 import {
-  CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE,
+  CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE,
   type CodexDynamicToolFunctionSpec,
   type CodexDynamicToolSpec,
   type JsonObject,
@@ -11,7 +11,7 @@ import {
 import {
   buildDeveloperInstructions,
   prepareCodexThreadPrompt,
-  resolveCodexAurotroneBaseInstructions,
+  resolveCodexMaxBaseInstructions,
   type CodexThreadPromptContext,
 } from "./thread-prompt.js";
 
@@ -29,8 +29,8 @@ function tool(
   };
 }
 
-function namespace(tools: CodexDynamicToolFunctionSpec[], name = "aurotrone"): CodexDynamicToolSpec {
-  return { type: "namespace", name, description: "Aurotrone tools", tools };
+function namespace(tools: CodexDynamicToolFunctionSpec[], name = "max"): CodexDynamicToolSpec {
+  return { type: "namespace", name, description: "Max tools", tools };
 }
 
 const spawnTool = tool("sessions_spawn", {
@@ -40,7 +40,7 @@ const delegationTools = [
   spawnTool,
   tool("sessions_send"),
   tool("subagents"),
-  namespace([tool("sessions_yield")], CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE),
+  namespace([tool("sessions_yield")], CODEX_MAX_DIRECT_DYNAMIC_TOOL_NAMESPACE),
 ];
 
 function render(
@@ -66,7 +66,7 @@ function render(
 describe("buildDeveloperInstructions deferred tool discovery", () => {
   it("reuses native preparation across renders without changing prompt ownership", () => {
     const params = { config: {}, agentId: "main", modelId: "gpt-5.5" };
-    const expected = resolveCodexAurotroneBaseInstructions(params, {
+    const expected = resolveCodexMaxBaseInstructions(params, {
       nativeModelProvider: "custom-native",
       preparedRuntimePrompt: prepareCodexThreadPrompt(params, {
         provider: "custom-native",
@@ -88,23 +88,23 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
       expect(prepared.modelProfile?.toolSearch).toBeUndefined();
       for (let renderIndex = 0; renderIndex < 2; renderIndex++) {
         expect(
-          resolveCodexAurotroneBaseInstructions(params, {
+          resolveCodexMaxBaseInstructions(params, {
             nativeModelProvider: "openai",
             preparedRuntimePrompt: prepared,
           }),
         ).toBe(expected);
       }
       expect(
-        resolveCodexAurotroneBaseInstructions(params, {
+        resolveCodexMaxBaseInstructions(params, {
           nativeModelProvider: "openai",
           preparedRuntimePrompt: { prompt: undefined },
         }),
-      ).toBe(resolveCodexAurotroneBaseInstructions(params, {}));
+      ).toBe(resolveCodexMaxBaseInstructions(params, {}));
       expect(
-        resolveCodexAurotroneBaseInstructions(params, {
+        resolveCodexMaxBaseInstructions(params, {
           preparedRuntimePrompt: { modelProfile: prepared.modelProfile },
         }),
-      ).toBe(resolveCodexAurotroneBaseInstructions(params, {}));
+      ).toBe(resolveCodexMaxBaseInstructions(params, {}));
       expect(build).toHaveBeenCalledTimes(1);
       const replacement = prepareCodexThreadPrompt(params, {
         provider: "replacement-native",
@@ -137,17 +137,17 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
     });
     const params = { config: {}, modelId: "gpt-5.4", runtimePlan: outer };
     const prepared = prepareCodexThreadPrompt(params, {
-      provider: "aurotrone_token_sharing",
+      provider: "max_token_sharing",
       modelId: "gpt-5.4",
     });
     const resolve = vi.spyOn(outer.prompt, "resolveSystemPromptContribution");
     try {
-      const rendered = resolveCodexAurotroneBaseInstructions(params, {
+      const rendered = resolveCodexMaxBaseInstructions(params, {
         preparedRuntimePrompt: prepared,
       });
       expect(rendered).toContain("OpenAI-owned marker");
       expect(owner).toHaveBeenCalledOnce();
-      expect(prepared.modelProfile?.resolved.context.providerId).toBe("aurotrone_token_sharing");
+      expect(prepared.modelProfile?.resolved.context.providerId).toBe("max_token_sharing");
       expect(resolve).toHaveBeenCalledWith(expect.objectContaining({ provider: "openai" }), {
         modelProfile: prepared.modelProfile,
       });
@@ -160,24 +160,24 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
     ["full", {}, 0],
     ["minimal", { promptMode: "minimal" }, 0],
     ["none", { promptMode: "none" }, 1],
-    ["ring-zero", { toolsAllow: ["aurotrone"] }, 1],
+    ["ring-zero", { toolsAllow: ["max"] }, 1],
   ])("keeps developer-carrier policy only without a base: %s", (_mode, params, count) => {
     const instructions = render(params, { dynamicTools: [], hostSystemAgentActive: true });
     expect(instructions.match(/Permission blocks:/g) ?? []).toHaveLength(count);
   });
 
   it.each(["full", "minimal"] as const)(
-    "keeps native JavaScript distinct from Aurotrone shell access (%s)",
+    "keeps native JavaScript distinct from Max shell access (%s)",
     (promptMode) => {
       const params = { agentId: "main", config: {}, modelId: "gpt-5.5", promptMode };
-      const native = resolveCodexAurotroneBaseInstructions(params, {
+      const native = resolveCodexMaxBaseInstructions(params, {
         dynamicTools: [tool("message")],
       });
       expect(native).toContain("functions.exec");
       expect(native).not.toContain("Use exec or SSH");
       expect(native).toContain("verify the target is not this Gateway");
-      expect(native).toContain("the `aurotrone` control tool targets only this Gateway");
-      const direct = resolveCodexAurotroneBaseInstructions(params, {
+      expect(native).toContain("the `max` control tool targets only this Gateway");
+      const direct = resolveCodexMaxBaseInstructions(params, {
         nativeCodeModeEnabled: false,
         dynamicTools: [namespace([tool("exec")])],
       });
@@ -188,7 +188,7 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
   );
 
   it("renders the provider's stable policy into the base instructions", () => {
-    const base = resolveCodexAurotroneBaseInstructions(
+    const base = resolveCodexMaxBaseInstructions(
       {
         agentId: "main",
         config: {},
@@ -213,7 +213,7 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
       config: { plugins: { entries: { openai: { config: { personality: "off" } } } } },
       modelId: "gpt-5.5",
     };
-    const openai = resolveCodexAurotroneBaseInstructions(supervised, {
+    const openai = resolveCodexMaxBaseInstructions(supervised, {
       nativeModelProvider: "openai",
       preparedRuntimePrompt: prepareCodexThreadPrompt(supervised, {
         provider: "openai",
@@ -223,7 +223,7 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
     expect(openai).toContain("<execution_policy>");
     expect(openai).not.toContain("## Interaction Style");
     expect(
-      resolveCodexAurotroneBaseInstructions(supervised, {
+      resolveCodexMaxBaseInstructions(supervised, {
         nativeModelProvider: "custom-native",
         preparedRuntimePrompt: prepareCodexThreadPrompt(supervised, {
           provider: "custom-native",
@@ -232,9 +232,9 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
       }),
     ).toContain("## Interaction Style");
     expect(
-      resolveCodexAurotroneBaseInstructions(supervised, { nativeModelProvider: "openai" }),
+      resolveCodexMaxBaseInstructions(supervised, { nativeModelProvider: "openai" }),
     ).not.toContain("<execution_policy>");
-    expect(resolveCodexAurotroneBaseInstructions(supervised, {})).not.toContain(
+    expect(resolveCodexMaxBaseInstructions(supervised, {})).not.toContain(
       "<execution_policy>",
     );
   });
@@ -286,7 +286,7 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
         }
       } else {
         expect(instructions.includes("ALL_TOOLS")).toBe(enabled);
-        expect(instructions).toContain(large ? "svc0" : "aurotrone.dashboard");
+        expect(instructions).toContain(large ? "svc0" : "max.dashboard");
       }
       if (large) {
         const line =
@@ -295,14 +295,14 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
         for (let server = 0; server < 40; server += 1) {
           expect(line).toMatch(new RegExp(`svc${server}(?: \\(|__)`));
         }
-        expect(line).toContain("aurotrone.core_0,");
-        expect(line).not.toContain("aurotrone.message");
+        expect(line).toContain("max.core_0,");
+        expect(line).not.toContain("max.message");
         expect(instructions).toContain("`tool_search`");
       }
     },
   );
 
-  it("keeps core names and counts folded servers when an MCP server is named aurotrone", () => {
+  it("keeps core names and counts folded servers when an MCP server is named max", () => {
     const params = { type: "object", properties: {} };
     const dynamicTools = createCodexDynamicToolSpecs({
       entries: projectCodexDynamicTools(
@@ -310,7 +310,7 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
           "message",
           "web_search",
           ...Array.from({ length: 50 }, (_, index) => `core_tool_${index}`),
-          ...Array.from({ length: 200 }, (_, index) => `aurotrone__op_${index}`),
+          ...Array.from({ length: 200 }, (_, index) => `max__op_${index}`),
           ...Array.from({ length: 300 }, (_, index) => `s${String(index).padStart(3, "0")}__op`),
         ].map((name) => ({ name, description: name, parameters: params })),
       ).tools,
@@ -321,10 +321,10 @@ describe("buildDeveloperInstructions deferred tool discovery", () => {
     const line =
       instructions.split("\n").find((entry) => entry.startsWith("Deferred searchable")) ?? "";
     expect(Buffer.byteLength(line, "utf8")).toBeLessThanOrEqual(4096);
-    expect(line).toContain("aurotrone.web_search,");
-    expect(line).toContain("aurotrone.core_tool_49,");
-    expect(line).not.toContain("aurotrone.message");
-    expect(line).toContain("aurotrone (200 tools)");
+    expect(line).toContain("max.web_search,");
+    expect(line).toContain("max.core_tool_49,");
+    expect(line).not.toContain("max.message");
+    expect(line).toContain("max (200 tools)");
     expect(line).not.toContain("\x00");
     const folded = /, (\d+) more groups \((\d+) tools\)\.$/.exec(line);
     const shown = line.match(/\bs\d{3}(?= \(|__)/g) ?? [];
@@ -369,16 +369,16 @@ describe("buildDeveloperInstructions delegation guidance", () => {
         );
       const instructions = renderCreation(true);
 
-      expect(instructions).toContain("`aurotrone.sessions_create`");
+      expect(instructions).toContain("`max.sessions_create`");
       const helperRoute = instructions
         .split("\n")
         .find((line) => line.includes("`sessions_spawn`"));
       expect(helperRoute).toContain('`sessions_spawn` with `runtime="subagent"`');
       expect(instructions).toContain(
-        "`aurotrone.suggest_task` for follow-up proposals only when available this turn",
+        "`max.suggest_task` for follow-up proposals only when available this turn",
       );
       expect(instructions).not.toContain("## Delegation");
-      expect(renderCreation(false)).not.toContain("`aurotrone.sessions_create`");
+      expect(renderCreation(false)).not.toContain("`max.sessions_create`");
     },
   );
 
@@ -398,10 +398,10 @@ describe("buildDeveloperInstructions UI presentation guidance", () => {
 
     expect(instructions).toContain("## UI Presentation");
     for (const uiTool of uiTools) {
-      expect(instructions).toContain(`aurotrone.${uiTool.name}`);
+      expect(instructions).toContain(`max.${uiTool.name}`);
     }
     expect(instructions).toContain(
-      '`aurotrone.message(action="send", aurohub={query:"capability"})`',
+      '`max.message(action="send", aurohub={query:"capability"})`',
     );
   });
 });

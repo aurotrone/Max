@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../src/state/aurotrone-agent-schema-v25.test-support.js";
-import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
+import type { MaxConfig } from "../src/config/types.max.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../src/state/max-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_V25_SQL } from "../src/state/max-agent-schema-v25.test-support.js";
+import { createMaxTestInstance } from "./helpers/max-test-instance.js";
 
 it(
   "preserves released memberships and mention watermarks when enabling invited guest access",
   { timeout: 180_000 },
   async () => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "doctor-guest-session-upgrade",
       config: {
         agents: { entries: { main: {} } },
@@ -35,7 +35,7 @@ it(
         "agents",
         "main",
         "agent",
-        "aurotrone-agent.sqlite",
+        "max-agent.sqlite",
       );
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       const sessionKey = "agent:main:upgrade-member";
@@ -65,7 +65,7 @@ it(
       });
       {
         using database = new DatabaseSync(databasePath);
-        database.exec(AUROTRONE_AGENT_SCHEMA_V25_SQL);
+        database.exec(MAX_AGENT_SCHEMA_V25_SQL);
         database.exec(`
         PRAGMA user_version = 25;
         INSERT INTO schema_meta (meta_key, role, schema_version, agent_id, created_at, updated_at)
@@ -108,7 +108,7 @@ it(
       }
 
       for (const others of ["none", "invited", "invited"] as const) {
-        const cfg = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
+        const cfg = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as MaxConfig;
         cfg.gateway!.roles!.definitions.guest!.sessions!.others = others;
         await instance.state.writeConfig(cfg);
         const doctor = await instance.cli(
@@ -116,11 +116,11 @@ it(
           { timeoutMs: 60_000 },
         );
         expect(doctor.code, `${doctor.stdout}\n${doctor.stderr}`).toBe(0);
-        const updated = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
+        const updated = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as MaxConfig;
         expect(updated.gateway?.roles?.definitions.guest?.sessions?.others).toBe(others);
         using database = new DatabaseSync(databasePath, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
-          AUROTRONE_AGENT_SCHEMA_VERSION,
+          MAX_AGENT_SCHEMA_VERSION,
         );
         expect(database.prepare("SELECT * FROM session_members").all()).toEqual([
           {

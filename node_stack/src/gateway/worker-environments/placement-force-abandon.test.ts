@@ -8,9 +8,9 @@ import {
   withinTest,
 } from "../../../test/helpers/promise.js";
 import {
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   createDispatchEnvironmentFixtures,
@@ -26,7 +26,7 @@ import {
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
 import { seedAttachedPlacementEnvironment } from "./placement-test-fixtures.js";
 
-async function createActiveAbandonmentFixture(database: AurotroneStateDatabase) {
+async function createActiveAbandonmentFixture(database: MaxStateDatabase) {
   const store = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   const { environmentId } = createDispatchEnvironmentFixtures();
   seedAttachedPlacementEnvironment(database, {
@@ -54,11 +54,11 @@ function startFixtureDrain({ store, environmentId, active }: AbandonmentFixture)
 
 describe("forced worker environment abandonment", () => {
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-force-worker-"));
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "max-force-worker-"));
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
   });
 
   afterEach(async () => {
@@ -143,7 +143,7 @@ describe("forced worker environment abandonment", () => {
     );
     await store.recordStagedWorkspaceResult(
       claim,
-      "refs/aurotrone/worker-results/reclaim-forced-missing-workspace",
+      "refs/max/worker-results/reclaim-forced-missing-workspace",
     );
     const resolveWorkspace = vi.fn(async () => {
       throw new Error("session-owned managed worktree is missing");

@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   runCommandWithTimeout,
   withCommandProcessScope,
-} from "aurotrone/plugin-sdk/process-runtime";
-import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/process-runtime";
+import { createFixtureLifetime } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";
 import {
@@ -276,7 +276,7 @@ describe.skipIf(process.platform === "win32")("onboarding assertion attribution"
       [
         "#!/bin/sh",
         '[ "$1" = "scripts/e2e/onboard-docker.sh" ] || exit 91',
-        '[ "$AUROTRONE_ONBOARD_E2E_CASES" = "guided-skip-ui,guided-health-success,guided-health-failure,local-auth-refs,local-password,remote-non-interactive,reset,skills" ] || exit 92',
+        '[ "$MAX_ONBOARD_E2E_CASES" = "guided-skip-ui,guided-health-success,guided-health-failure,local-auth-refs,local-password,remote-non-interactive,reset,skills" ] || exit 92',
         "echo 'QA_ASSERT cli.guided-onboarding pass'",
         "echo 'QA_ASSERT cli.guided-onboarding.health-success pass'",
         "echo 'QA_ASSERT cli.guided-onboarding.health-failure pass'",

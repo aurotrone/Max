@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -35,7 +35,7 @@ import {
 } from "./tool-search.js";
 import { createPresenceTool } from "./tools/presence-tool.js";
 
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   tools: { gatewayPolicy: { allow: ["sessions"], actions: { sessions: ["list"] } } },
 };
 
@@ -111,7 +111,7 @@ describe("required Gateway tool policy", () => {
   it.each(["search", "code-mode"] as const)(
     "keeps %s controls usable over only permitted targets",
     async (mode) => {
-      const currentConfig: AurotroneConfig = { tools: { ...config.tools, toolSearch: true } };
+      const currentConfig: MaxConfig = { tools: { ...config.tools, toolSearch: true } };
       setRuntimeConfigSnapshot(currentConfig);
       const ctx = { config: currentConfig, catalogRef: createToolSearchCatalogRef() };
       const source = actionTool();
@@ -233,7 +233,7 @@ describe("required Gateway tool policy", () => {
   });
 
   it("narrows the built-in presence tool action schema and enforces allowed actions", () => {
-    const presenceConfig: AurotroneConfig = {
+    const presenceConfig: MaxConfig = {
       tools: {
         gatewayPolicy: { allow: ["presence"], actions: { presence: ["list", "person"] } },
       },

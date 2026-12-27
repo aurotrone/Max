@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { CloudflareAccessCredentials } from "../../packages/gateway-client/src/cloudflare-access.js";
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { requestExitAfterOneShotOutput } from "../cli/one-shot-exit.js";
-import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../config/config.js";
+import { captureRuntimeConfigAsyncReader, type MaxConfig } from "../config/config.js";
 import { copyConfigResolutionFactsExcept } from "../config/resolution-facts.js";
 import { GatewayClientRequestError } from "../gateway/client.js";
 import { resolveGatewayCredentialsWithSecretInputs } from "../gateway/credentials-secret-inputs.js";
@@ -29,7 +29,7 @@ import { VERSION } from "../version.js";
 import {
   configureNodeHost,
   loadNodeHostConfig,
-  refreshNodeHostAurotroneIdTarget,
+  refreshNodeHostMaxIdTarget,
   type NodeHostGatewayConfig,
 } from "./config.js";
 import { startNodeHostConnection } from "./connection.js";
@@ -52,9 +52,9 @@ import {
   watchNodeHostParentStdin,
 } from "./launcher-client.js";
 import {
-  dialableNodeHostAurotroneIdTarget,
-  sameNodeHostAurotroneIdScope,
-} from "./aurotrone-id-target.js";
+  dialableNodeHostMaxIdTarget,
+  sameNodeHostMaxIdScope,
+} from "./max-id-target.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 import { ensureNodeHostStateReady } from "./startup-state-readiness.js";
 
@@ -100,7 +100,7 @@ const NODE_HOST_EXIT_ON_RECONNECT_PAUSE_CODES: ReadonlySet<string> = new Set([
 ]);
 
 async function resolveNodeHostGatewayCredentials(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   savedGateway?: NodeHostGatewayConfig;
   gatewayCandidates: readonly NodeHostGatewayConfig[];
   deviceId: string;
@@ -110,13 +110,13 @@ async function resolveNodeHostGatewayCredentials(params: {
   const canReuseDeviceToken = await canReuseNodeHostDeviceToken(params);
   if (params.envOnly) {
     const auth = resolveExplicitGatewayAuth({
-      token: env.AUROTRONE_GATEWAY_TOKEN,
-      password: env.AUROTRONE_GATEWAY_PASSWORD,
+      token: env.MAX_GATEWAY_TOKEN,
+      password: env.MAX_GATEWAY_PASSWORD,
     });
     if (canReuseDeviceToken && (auth.token || auth.password)) {
       const sources = [
-        ...(auth.token ? ["AUROTRONE_GATEWAY_TOKEN"] : []),
-        ...(auth.password ? ["AUROTRONE_GATEWAY_PASSWORD"] : []),
+        ...(auth.token ? ["MAX_GATEWAY_TOKEN"] : []),
+        ...(auth.password ? ["MAX_GATEWAY_PASSWORD"] : []),
       ];
       writeStderrLine(
         `node host: --auth-from-env selects ${sources.join(" and ")} instead of the paired device token`,
@@ -139,7 +139,7 @@ async function resolveNodeHostGatewayCredentials(params: {
   });
 }
 
-function buildNodeHostLocalAuthConfig(config: AurotroneConfig): AurotroneConfig {
+function buildNodeHostLocalAuthConfig(config: MaxConfig): MaxConfig {
   if (!config.gateway?.remote?.token && !config.gateway?.remote?.password) {
     return config;
   }
@@ -157,7 +157,7 @@ function buildNodeHostLocalAuthConfig(config: AurotroneConfig): AurotroneConfig 
 
 export async function loadResumableNodeHostGateway(): Promise<NodeHostGatewayConfig | undefined> {
   const gateway = (await loadNodeHostConfig())?.gateway;
-  if (gateway?.kind === "aurotrone-id") {
+  if (gateway?.kind === "max-id") {
     return gateway;
   }
   const identity = gateway ? await loadDeviceIdentityIfPresentAsync() : null;
@@ -187,11 +187,11 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
     /[/\\]dist[/\\]index\.(?:js|mjs)$/.test(process.argv[1] ?? "") &&
     cfg.nodeHost?.autoUpdate?.enabled !== false &&
     cfg.update?.checkOnStart !== false &&
-    !isTruthyEnvValue(process.env.AUROTRONE_NO_AUTO_UPDATE) &&
-    !isTruthyEnvValue(process.env.AUROTRONE_NO_RESPAWN)
+    !isTruthyEnvValue(process.env.MAX_NO_AUTO_UPDATE) &&
+    !isTruthyEnvValue(process.env.MAX_NO_RESPAWN)
   ) {
     writeStderrLine(
-      "node auto-update unavailable: this process bypasses the node launcher. Run aurotrone doctor --fix to repair the installed node service, or start aurotrone node run through the package CLI.",
+      "node auto-update unavailable: this process bypasses the node launcher. Run max doctor --fix to repair the installed node service, or start max node run through the package CLI.",
     );
   }
   const savedConfig = await loadNodeHostConfig();
@@ -223,11 +223,11 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
       cloudflareAccess: opts.gatewayCloudflareAccess,
     };
   if (
-    plannedGateway.kind === "aurotrone-id" &&
+    plannedGateway.kind === "max-id" &&
     (opts.gatewayBootstrapToken || opts.gatewayAuthFromEnv || opts.gatewayCandidates?.length)
   ) {
     throw new Error(
-      "Aurotrone ID node targets use their enrolled key, not Gateway credentials or fallback endpoints",
+      "Max ID node targets use their enrolled key, not Gateway credentials or fallback endpoints",
     );
   }
   let gatewayBootstrapToken = opts.gatewayBootstrapToken;
@@ -330,14 +330,14 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
     }
     isolatedDesktopWarningShown = true;
     writeStderrLine(
-      "node host warning: the Windows MSIX CLI runs computer control and screenshots on an isolated agent desktop, not your signed-in Windows desktop, even when started from your terminal. Windows Hub is the supported interactive Windows desktop node route, but its computer.act support is pending: https://github.com/aurotrone/aurotrone-windows-node/issues/1871\nThis node will continue with its existing command surface.",
+      "node host warning: the Windows MSIX CLI runs computer control and screenshots on an isolated agent desktop, not your signed-in Windows desktop, even when started from your terminal. Windows Hub is the supported interactive Windows desktop node route, but its computer.act support is pending: https://github.com/max/Max-windows-node/issues/1871\nThis node will continue with its existing command surface.",
     );
   };
   warnAboutIsolatedDesktop(preparedRuntime.manifest);
   logInfo(`node-host: advertised commands: ${preparedRuntime.manifest.commands.join(", ")}`);
   const deviceIdentity = resumeIdentity ?? (await loadOrCreateDeviceIdentityAsync());
   const { token, password } =
-    gateway.kind === "aurotrone-id" || gatewayBootstrapToken || reuseDeviceTokenOnly
+    gateway.kind === "max-id" || gatewayBootstrapToken || reuseDeviceTokenOnly
       ? {}
       : await resolveNodeHostGatewayCredentials({
           config: cfg,
@@ -352,7 +352,7 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
   let autoUpdateStart: Promise<void> | undefined;
   let autoUpdater: { stop: () => Promise<void>; wake: () => void } | undefined;
   const persistWinningGateway = (winningGateway: NodeHostGatewayConfig) => {
-    if (resumeConfig || gateway.kind === "aurotrone-id") {
+    if (resumeConfig || gateway.kind === "max-id") {
       return;
     }
     void configureNodeHost({
@@ -367,40 +367,40 @@ export async function runNodeHost(opts: NodeHostRunOptions): Promise<{ connected
   };
 
   const tunnel =
-    gateway.kind === "aurotrone-id" && gateway.aurotroneId
-      ? await import("./aurotrone-id-transport.js").then(({ startNodeTunnelTransport }) =>
+    gateway.kind === "max-id" && gateway.maxId
+      ? await import("./max-id-transport.js").then(({ startNodeTunnelTransport }) =>
           startNodeTunnelTransport({
-            target: dialableNodeHostAurotroneIdTarget(gateway.aurotroneId!),
+            target: dialableNodeHostMaxIdTarget(gateway.maxId!),
             readTarget: async () => {
               const current = await loadNodeHostConfig();
               if (
                 current?.nodeId !== nodeId ||
-                current.gateway?.kind !== "aurotrone-id" ||
-                !current.gateway.aurotroneId
+                current.gateway?.kind !== "max-id" ||
+                !current.gateway.maxId
               ) {
-                throw new Error("Aurotrone ID node target changed; restart the node host");
+                throw new Error("Max ID node target changed; restart the node host");
               }
-              const target = current.gateway.aurotroneId;
-              const initial = gateway.aurotroneId!;
-              if (!sameNodeHostAurotroneIdScope(target, initial)) {
-                throw new Error("Aurotrone ID node target changed; restart the node host");
+              const target = current.gateway.maxId;
+              const initial = gateway.maxId!;
+              if (!sameNodeHostMaxIdScope(target, initial)) {
+                throw new Error("Max ID node target changed; restart the node host");
               }
-              return dialableNodeHostAurotroneIdTarget(target);
+              return dialableNodeHostMaxIdTarget(target);
             },
             persistTarget: (target, expected) =>
-              refreshNodeHostAurotroneIdTarget({ nodeId, expected, target }),
+              refreshNodeHostMaxIdTarget({ nodeId, expected, target }),
             onTerminal: (error) => {
               writeStderrLine(error.message);
               void finish(1);
             },
             onRefusal: (error) =>
-              writeStderrLine(`Aurotrone ID connection refused: ${error.message}`),
+              writeStderrLine(`Max ID connection refused: ${error.message}`),
           }),
         )
       : undefined;
   if (tunnel && gatewayCandidates.length !== 1) {
     await tunnel.close();
-    throw new Error("Aurotrone ID node targets cannot fall back to another transport");
+    throw new Error("Max ID node targets cannot fall back to another transport");
   }
   let firstHelloReceived = false;
   let stoppedSuccessfully = false;

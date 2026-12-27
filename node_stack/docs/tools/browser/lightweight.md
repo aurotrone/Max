@@ -3,7 +3,7 @@ summary: "Use externally managed Lightpanda and Kitesurf browser engines"
 title: "Lightweight browsers"
 read_when:
   - You want browser tasks to use a lightweight engine instead of Chromium
-  - You run Aurotrone or its browser in Docker
+  - You run Max or its browser in Docker
   - You need the limits of the Lightpanda browser profile
 ---
 
@@ -11,7 +11,7 @@ read_when:
 
 Lightpanda and Kitesurf are opt-in engines for text and DOM browser tasks. You run the
 engine yourself and select it through an explicitly configured profile of the normal
-`browser` tool. Aurotrone does not download, launch, or bundle either engine. Keep a
+`browser` tool. Max does not download, launch, or bundle either engine. Keep a
 Chromium profile for visual work, PDF output, and sites that need full browser support.
 
 ## Kitesurf (experimental)
@@ -70,18 +70,18 @@ navigation policy. Browser status reports `availableEngines` and the selected en
 
 ## Licensing and distribution
 
-Aurotrone's adapter is MIT-licensed. The Lightpanda engine is **AGPL**: its
+Max's adapter is MIT-licensed. The Lightpanda engine is **AGPL**: its
 [licensing document](https://github.com/lightpanda-io/browser/blob/c5f7bb29b127040c899d4e181b5709f76fc71a6f/LICENSING.md)
 says `AGPL-3.0-only`, while its
 [source notice](https://github.com/lightpanda-io/browser/blob/c5f7bb29b127040c899d4e181b5709f76fc71a6f/src/main.zig#L1)
 allows later versions. If your deployment excludes copyleft software, do not select this
 engine. Mirroring, bundling, or modifying it needs your own license review, including AGPL
 section 13 for a modified engine served over a network. See the
-[artifact and dependency review](https://github.com/aurotrone/aurotrone/blob/main/deploy/lightpanda/README.md).
+[artifact and dependency review](https://github.com/max/Max/blob/main/deploy/lightpanda/README.md).
 
 ## Alternatives reviewed
 
-A licensing comparison as of **2026-09-21**. These options have not passed Aurotrone
+A licensing comparison as of **2026-09-21**. These options have not passed Max
 integration tests.
 
 | Option                  | Licensing                                                                                                                                                                                                                         |
@@ -103,16 +103,16 @@ it.
 
 ## Choose where the engine runs
 
-| Aurotrone location       | Lightpanda location                              | Profile CDP URL        |
+| Max location       | Lightpanda location                              | Profile CDP URL        |
 | ----------------------- | ------------------------------------------------ | ---------------------- |
 | Host, including Windows | Docker/Podman with a loopback-published port     | `ws://127.0.0.1:9222`  |
 | Linux or macOS host     | Native binary on the same host                   | `ws://127.0.0.1:9222`  |
 | Docker Compose          | Sidecar in the same Compose project              | `ws://lightpanda:9222` |
 | WSL                     | Native Linux binary in the same WSL distribution | `ws://127.0.0.1:9222`  |
 
-Inside an Aurotrone container, `localhost` means that container; use the service name
+Inside an Max container, `localhost` means that container; use the service name
 instead. Lightpanda has no native Windows binary: use Docker Desktop in **Linux container**
-mode, or run Aurotrone and the engine inside WSL. Linux and macOS have x86-64 and ARM64
+mode, or run Max and the engine inside WSL. Linux and macOS have x86-64 and ARM64
 binaries. See
 [upstream installation](https://github.com/lightpanda-io/browser#install). The examples pin
 Lightpanda **1.0.2**.
@@ -123,7 +123,7 @@ not change the loopback binding to a public address. Use an authenticated tunnel
 from another host.
 </Warning>
 
-## Docker with Aurotrone on the host
+## Docker with Max on the host
 
 From the repository root:
 
@@ -149,7 +149,7 @@ To remove only this sample's container and network:
 docker compose -f deploy/lightpanda/compose.yaml -f deploy/lightpanda/compose.host.yaml down
 ```
 
-## Docker Compose with Aurotrone in a container
+## Docker Compose with Max in a container
 
 Add the sidecar to the repository's Compose project:
 
@@ -258,14 +258,14 @@ Clicking a button in an open shadow root fails with
 clicks.
 
 Lightpanda's `fetch --dump structured_data`, `fetch --markdown-alternate`, and
-`LP.getPageStatus` are not available through the Aurotrone browser tool.
+`LP.getPageStatus` are not available through the Max browser tool.
 
 ## Verification and benchmarks
 
 A running container or a successful `Browser.getVersion` does not prove that snapshots and
-actions work through Aurotrone. The synthetic benchmark checks the full path: it serves a
+actions work through Max. The synthetic benchmark checks the full path: it serves a
 local form, then navigates, takes a snapshot, types, clicks, submits exactly once, waits, and
-reads the text. It uses isolated Aurotrone state and no LLM. Run it from the repository root
+reads the text. It uses isolated Max state and no LLM. Run it from the repository root
 after you install development dependencies.
 
 ### Chromium headless shell baseline

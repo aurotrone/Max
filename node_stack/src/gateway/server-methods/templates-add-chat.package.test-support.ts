@@ -11,7 +11,7 @@ export const trust = {
   },
 };
 export const skillIntegrity = `sha256-${Buffer.from("a".repeat(64), "hex").toString("base64")}`;
-export const expedia = { ref: "@expediagroup/expedia-aurotrone", version: "1.0.4" };
+export const expedia = { ref: "@expediagroup/expedia-max", version: "1.0.4" };
 
 export const travelCopilot = {
   schemaVersion: 1,
@@ -24,7 +24,7 @@ export const travelCopilot = {
     bootstrapFiles: { "SOUL.md": { source: "workspace/SOUL.md" } },
     files: [{ path: "reference/airports.md", source: "workspace/reference/airports.md" }],
   },
-  skills: [{ ref: "@aurotrone/goplaces", version: "1.0.0" }, { path: "skills/itinerary" }],
+  skills: [{ ref: "@max/goplaces", version: "1.0.0" }, { path: "skills/itinerary" }],
   plugins: [expedia, { path: "plugins/trip-notes" }],
   mcpServers: { docs: { url: "https://mcp.example.com/docs", transport: "streamable-http" } },
 };
@@ -37,7 +37,7 @@ export async function writeTemplate(
     "package.json": JSON.stringify({
       ...coordinate,
       name: coordinate.packageName,
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     }),
     "AURO.md": `---\n${JSON.stringify(manifest)}\n---\n`,
     "BOOTSTRAP.md": "Ask where the traveller wants to go first.\n",
@@ -50,9 +50,9 @@ export async function writeTemplate(
       name: "trip-notes",
       version: "1.0.0",
       type: "module",
-      aurotrone: { extensions: ["./index.js"] },
+      max: { extensions: ["./index.js"] },
     }),
-    "plugins/trip-notes/aurotrone.plugin.json": JSON.stringify({
+    "plugins/trip-notes/max.plugin.json": JSON.stringify({
       id: "trip-notes",
       configSchema: { type: "object", properties: {} },
     }),

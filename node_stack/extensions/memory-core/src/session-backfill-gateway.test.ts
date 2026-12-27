@@ -1,5 +1,5 @@
-import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { GatewayRequestHandlerOptions } from "max/plugin-sdk/gateway-runtime";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerSessionBackfillGatewayMethods } from "./session-backfill-gateway.js";
 import { executeSessionBackfillBatch } from "./session-backfill.js";
@@ -59,7 +59,7 @@ function createHarness(config?: Record<string, unknown>) {
     ) {
       methods.set(method, { handler, scope: options?.scope });
     },
-  } as unknown as AurotronePluginApi;
+  } as unknown as MaxPluginApi;
   registerSessionBackfillGatewayMethods(api);
   return { methods };
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "../../packages/normalization-core/src/expect.ts";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { delay } from "./gateway-bench-child.ts";
 import { requestProbeStatus } from "./gateway-bench-probes.ts";
 import { parseStrictIntegerOption } from "./strict-integer-option.ts";
@@ -46,7 +46,7 @@ export const BASE_GATEWAY_BENCH_CONFIG = {
     tailscale: { mode: "off" },
   },
   plugins: { enabled: true, entries: { browser: { enabled: false } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 
 export class CliArgumentError extends Error {
   override name = "CliArgumentError";
@@ -268,20 +268,20 @@ export function createGatewayBenchEnv(
     CI: process.env.CI ?? "1",
     HOME: root,
     LANG: process.env.LANG ?? "en_US.UTF-8",
-    LOGNAME: process.env.LOGNAME ?? "aurotrone-bench",
+    LOGNAME: process.env.LOGNAME ?? "max-bench",
     NO_COLOR: "1",
     NODE_DISABLE_COMPILE_CACHE: process.env.NODE_DISABLE_COMPILE_CACHE,
     PATH: process.env.PATH,
     SHELL: process.env.SHELL,
     TMPDIR: process.env.TMPDIR,
-    USER: process.env.USER ?? "aurotrone-bench",
+    USER: process.env.USER ?? "max-bench",
     npm_config_update_notifier: "false",
-    AUROTRONE_CONFIG_PATH: configPath,
-    ...(options.restartTrace ? { AUROTRONE_GATEWAY_RESTART_TRACE: "1" } : {}),
-    ...(options.startupTrace !== false ? { AUROTRONE_GATEWAY_STARTUP_TRACE: "1" } : {}),
-    AUROTRONE_HOME: root,
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: configPath,
+    ...(options.restartTrace ? { MAX_GATEWAY_RESTART_TRACE: "1" } : {}),
+    ...(options.startupTrace !== false ? { MAX_GATEWAY_STARTUP_TRACE: "1" } : {}),
+    MAX_HOME: root,
+    MAX_NO_RESPAWN: "1",
+    MAX_STATE_DIR: path.join(root, "state"),
     ...options.caseEnv,
   };
 }
@@ -345,7 +345,7 @@ export function writePluginFixtures(
       );
     }
     writeFileSync(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       `${JSON.stringify(
         {
           id,
@@ -384,7 +384,7 @@ export function writeGatewayBenchConfig(
   },
 ): string {
   const agents = config.agents as { defaults?: Record<string, unknown> } | undefined;
-  const plugins = config.plugins as AurotroneConfig["plugins"];
+  const plugins = config.plugins as MaxConfig["plugins"];
   const merged = {
     ...config,
     ...(options.agentList
@@ -417,7 +417,7 @@ export function writeGatewayBenchConfig(
         : {}),
     },
   };
-  const configPath = path.join(root, "aurotrone.json");
+  const configPath = path.join(root, "max.json");
   writeFileSync(configPath, `${JSON.stringify(merged, null, 2)}\n`);
   return configPath;
 }
@@ -610,7 +610,7 @@ if (isMainThread) {
       if (${captureCallers} && key === "auth-policy.stableStringify" && this.firstAuthPolicyStacks.length < 8)
         this.firstAuthPolicyStacks.push(new Error("auth-policy stringify caller").stack);
     } };
-  globalThis[Symbol.for("aurotrone.benchmark.authorityCounts")] = state;
+  globalThis[Symbol.for("max.benchmark.authorityCounts")] = state;
   const statSync = fs.statSync;
   fs.statSync = function (...args) { state.count("filesystem.statSync"); return statSync.apply(this, args); };
   syncBuiltinESMExports();
@@ -691,7 +691,7 @@ if (isMainThread) {
     if (!Object.keys(installed).length) throw new Error("Authority observation source changed: " + owner);
     state.installed[owner] = installed;
     return { ...loaded, format: "module-typescript",
-      source: 'const __authorityCounts = globalThis[Symbol.for("aurotrone.benchmark.authorityCounts")];\n' + source };
+      source: 'const __authorityCounts = globalThis[Symbol.for("max.benchmark.authorityCounts")];\n' + source };
   } });
 }
 `,

@@ -5,13 +5,13 @@ import {
 } from "../../scripts/lib/ios-test-results.mjs";
 
 const SCREENSHOT_TESTS = [
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
-  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseControlScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseChatScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseAgentScreenshot",
+  "MaxUITests/MaxSnapshotUITests/testReleaseSettingsScreenshot",
 ];
 const QUALIFICATION_TEST =
-  "AurotroneUITests/AurotroneSnapshotUITests/testLiveGatewayPairChatAndRelaunch";
+  "MaxUITests/MaxSnapshotUITests/testLiveGatewayPairChatAndRelaunch";
 
 function testCase(identifier: string, overrides: Record<string, unknown> = {}) {
   return {
@@ -30,7 +30,7 @@ function result(cases: unknown[], bundleOverrides: Record<string, unknown> = {})
         children: [
           {
             nodeType: "UI test bundle",
-            name: "AurotroneUITests",
+            name: "MaxUITests",
             children: [{ nodeType: "Test Suite", children: cases }],
             ...bundleOverrides,
           },
@@ -68,7 +68,7 @@ describe("exact XCTest results", () => {
   });
 
   it("classifies identifier forms without accepting escaped names or exposing unknown text", () => {
-    const identifier = "AurotroneUITests/CapabilityTests/notificationDelivery";
+    const identifier = "MaxUITests/CapabilityTests/notificationDelivery";
     const cases = [
       testCase(identifier),
       testCase(identifier, { nodeIdentifier: "CapabilityTests/`notificationDelivery`()" }),

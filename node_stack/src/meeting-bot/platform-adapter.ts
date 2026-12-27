@@ -1,4 +1,4 @@
-import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
+import { addTimerTimeoutGraceMs } from "@max/normalization-core/number-coercion";
 import type { Command } from "commander";
 import { Type } from "typebox";
 import { z } from "zod";
@@ -188,7 +188,7 @@ function defineBrowserMeetingPlugin<
         speech: {
           audioBridgeUnavailable: "Realtime speech requires an active Chrome audio bridge.",
           browserUnverified: `${labels.brand} browser state has not been verified yet.`,
-          microphoneMuted: `Turn on the Aurotrone ${labels.microphone} microphone before asking Aurotrone to speak.`,
+          microphoneMuted: `Turn on the Max ${labels.microphone} microphone before asking Max to speak.`,
           microphoneMutedReason: spec.microphoneMutedReason,
           notInCall:
             spec.notInCallMessage ??

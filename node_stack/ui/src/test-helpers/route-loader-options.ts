@@ -1,4 +1,4 @@
-import type { RouteLoaderOptions } from "@aurotrone/uirouter";
+import type { RouteLoaderOptions } from "@max/uirouter";
 
 export function createRouteLoaderOptions(
   location: RouteLoaderOptions["location"],

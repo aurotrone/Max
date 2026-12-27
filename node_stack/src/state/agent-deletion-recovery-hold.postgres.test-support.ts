@@ -12,16 +12,16 @@ import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-fact
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import { recordAgentDeletionRecoveryHolds } from "./agent-deletion-journal-recovery.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "./aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "./max-state-db.js";
 
 const engine = process.argv[2];
 assert(engine === "postgres" || engine === "sqlite");
 assert.equal(threadId, 0);
-const connection = process.env.AUROTRONE_TEST_RECOVERY_HOLD_PG_CONNECTION;
-const stateDir = process.env.AUROTRONE_STATE_DIR;
+const connection = process.env.MAX_TEST_RECOVERY_HOLD_PG_CONNECTION;
+const stateDir = process.env.MAX_STATE_DIR;
 assert(connection);
 assert(stateDir);
 installDatabaseProcessRole("gateway");
@@ -31,7 +31,7 @@ installDatabaseEngineSelection({
 });
 let namespace: string | undefined;
 try {
-  const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
+  const database = withEngineStoreAdmission(() => openMaxStateDatabase());
   namespace = getPostgresPhysicalFacts(database.db)?.namespace;
   const assertSqlBoundary = () => {
     const query = () => database.db.prepare("SELECT 1").get();
@@ -45,11 +45,11 @@ try {
   assertCurrentAgentDeletionRecoveryHolds({ agentId: "helper", held: [], applies: true });
   assertSqlBoundary();
   const held = withEngineStoreAdmission(() =>
-    runAurotroneStateWriteTransaction((state) =>
+    runMaxStateWriteTransaction((state) =>
       recordAgentDeletionRecoveryHolds(state, [
         {
           agentId: "helper",
-          path: path.join(stateDir, "agents", "helper", "agent", "aurotrone-agent.sqlite"),
+          path: path.join(stateDir, "agents", "helper", "agent", "max-agent.sqlite"),
         },
       ]),
     ),
@@ -63,7 +63,7 @@ try {
   assertSqlBoundary();
   console.log(`agent deletion recovery hold check passed on the Gateway thread: ${engine}`);
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   if (namespace) {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();

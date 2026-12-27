@@ -1,6 +1,6 @@
-import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
+import { MAX_TIMER_TIMEOUT_MS } from "@max/normalization-core/number-coercion";
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resolveSandboxConfigForAgent } from "./config.js";
 
 describe("sandbox config", () => {
@@ -20,7 +20,7 @@ describe("sandbox config", () => {
   });
 
   it("caps browser autostart timeout to a timer-safe delay", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           sandbox: {

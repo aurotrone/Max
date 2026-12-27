@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { inspectEmbeddingProviderSetup } from "./provider-policy-api.js";
 import { buildLlamaCppProviderConfig } from "./src/defaults.js";
@@ -12,7 +12,7 @@ describe("llama.cpp embedding setup policy", () => {
       reason: expect.stringMatching(/llama-server.*node-llama-cpp.*degraded/),
       requirement: "managed-llama-cpp-setup",
       fixHint:
-        "Run `aurotrone models --agent main auth login --provider llama-cpp --method local` in an interactive terminal, then rerun this check.",
+        "Run `max models --agent main auth login --provider llama-cpp --method local` in an interactive terminal, then rerun this check.",
     });
   });
 
@@ -25,7 +25,7 @@ describe("llama.cpp embedding setup policy", () => {
         args: ["--models-preset", "/managed/models.ini"],
       },
     });
-    const config: AurotroneConfig = { models: { providers: { "llama-cpp": provider } } };
+    const config: MaxConfig = { models: { providers: { "llama-cpp": provider } } };
     const configBefore = JSON.stringify(config);
 
     expect(

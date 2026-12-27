@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { expect, vi } from "vitest";
 import { persistAuthProfileBatch } from "../../agents/auth-profiles/upsert-with-lock.js";
 import { subagentRuns } from "../../agents/subagents/registry/subagent-registry-memory.js";
@@ -13,7 +13,7 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
 import type { CronServiceDeps } from "../../cron/service/state.js";
@@ -32,7 +32,7 @@ import {
   bindLegacyPluginSdkResourceHost,
   LegacyPluginSdkResourceHost,
 } from "../../plugins/legacy-sdk-resource-host.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import { waitForPluginCacheRetirement } from "../../plugins/plugin-cache.js";
 import { getPluginInstanceIncarnation } from "../../plugins/plugin-instance-scope.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -70,7 +70,7 @@ export const declaredCommand: CommandMetadata = {
 };
 
 export type Fixture = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   registry: PluginRegistry;
   params: (body?: string) => HandleCommandsParams;
   handler: ReturnType<typeof vi.fn<Handler>>;
@@ -84,7 +84,7 @@ export type Fixture = {
   readJobs: () => Promise<import("../../cron/types.js").CronStoredJob[]>;
   readonly cron: CronService;
   restart: (
-    change?: (cfg: AurotroneConfig, pluginDir: string) => Promise<void> | void,
+    change?: (cfg: MaxConfig, pluginDir: string) => Promise<void> | void,
   ) => Promise<void>;
   pluginIncarnation: () => string | undefined;
   bundledBuildInfoPath?: string;
@@ -108,13 +108,13 @@ export async function withCommandPlugin(
     const { cfg, state, admins, context, gateway, resolveGatewayContext } = ingress;
     const sdkResources = new LegacyPluginSdkResourceHost();
     bindLegacyPluginSdkResourceHost(resolveGatewayContext, sdkResources);
-    const bundledDist = options.bundled ? state.path("aurotrone-package", "dist") : undefined;
+    const bundledDist = options.bundled ? state.path("max-package", "dist") : undefined;
     if (bundledDist) {
       await fs.mkdir(path.join(bundledDist, "extensions"), { recursive: true });
-      setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(bundledDist, "extensions"));
-      deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
+      setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", path.join(bundledDist, "extensions"));
+      deleteTestEnvValue("MAX_DISABLE_BUNDLED_PLUGINS");
     }
-    const bridge = Symbol.for(`aurotrone.command-native-test.${randomUUID()}`);
+    const bridge = Symbol.for(`max.command-native-test.${randomUUID()}`);
     const handler = vi.fn<Handler>((ctx) => ({
       text: JSON.stringify({
         subagents: ctx.runtimeContext?.subagents !== undefined,
@@ -128,7 +128,7 @@ export async function withCommandPlugin(
     await fs.mkdir(pluginDir);
     const pluginFile = path.join(pluginDir, "index.cjs");
     await fs.writeFile(
-      path.join(pluginDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "max.plugin.json"),
       JSON.stringify({
         id: pluginId,
         configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -178,7 +178,7 @@ export async function withCommandPlugin(
     const cronStorePath = state.path("cron/jobs.json");
     let registry: PluginRegistry | undefined;
     const loadPlugin = () => {
-      registry = loadAurotronePlugins({
+      registry = loadMaxPlugins({
         config: cfg,
         workspaceDir: state.workspaceDir,
         cache: false,

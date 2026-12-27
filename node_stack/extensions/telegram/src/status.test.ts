@@ -1,4 +1,4 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
 import { describe, expect, it } from "vitest";
 import type { TelegramChatDetails, TelegramGetChat } from "./bot/types.js";
 import { collectTelegramStatusIssues } from "./status-issues.js";

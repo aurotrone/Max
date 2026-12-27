@@ -13,9 +13,9 @@ import { writeArtifacts } from "./public-surface.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
 
 const owner = vi.hoisted(() => ({ packageRoot: "" }));
-vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
-  resolveAurotronePackageRootSync: () => owner.packageRoot,
+vi.mock("../infra/max-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-root.js")>()),
+  resolveMaxPackageRootSync: () => owner.packageRoot,
 }));
 let root: string;
 
@@ -96,10 +96,10 @@ it.each(["file", "directory", "symlink"] as const)(
     const runtimeEntry = artifact();
     writeArtifacts(runtimeEntry.rootDir, {
       "package.json": {
-        name: "@aurotrone/workboard",
-        aurotrone: { extensions: ["./index.js"] },
+        name: "@max/workboard",
+        max: { extensions: ["./index.js"] },
       },
-      "aurotrone.plugin.json": { id: "workboard", configSchema: { type: "object" } },
+      "max.plugin.json": { id: "workboard", configSchema: { type: "object" } },
     });
     const alias = path.join(root, "linked-workboard");
     if (kind === "symlink") {
@@ -121,8 +121,8 @@ it.each(["file", "directory", "symlink"] as const)(
       config: { plugins: { load: { paths: [configuredPath[kind]] } } },
       env: {
         ...process.env,
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "dist/extensions"),
-        AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+        MAX_BUNDLED_PLUGINS_DIR: path.join(root, "dist/extensions"),
+        MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       },
     })(indexed);
     expect(candidate.sourcePreferred).toBe(true);

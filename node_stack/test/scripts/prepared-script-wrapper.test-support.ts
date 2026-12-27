@@ -7,9 +7,9 @@ export function testRunnerFixtureEnv(
   const env = { ...inherited };
   delete env.CI;
   delete env.GITHUB_ACTIONS;
-  delete env.AUROTRONE_NODE_TEST_PLAN_CONTINUE_ON_FAILURE;
-  delete env.AUROTRONE_CI_TEST_RUNTIME_POLICY;
-  delete env.AUROTRONE_CI_TEST_RUNTIME;
+  delete env.MAX_NODE_TEST_PLAN_CONTINUE_ON_FAILURE;
+  delete env.MAX_CI_TEST_RUNTIME_POLICY;
+  delete env.MAX_CI_TEST_RUNTIME;
   return { ...env, ...overrides };
 }
 

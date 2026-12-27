@@ -12,14 +12,14 @@ import { prepareNativePackageStage } from "./update-native-package-stage.js";
 export function resolvePackageSwapFixture(base: string) {
   const prefix = path.join(base, "live");
   const globalRoot = path.join(prefix, "lib", "node_modules");
-  const packageRoot = path.join(globalRoot, "aurotrone");
+  const packageRoot = path.join(globalRoot, "max");
   const stagePrefix = path.join(base, "stage");
   const stageGlobalRoot = path.join(stagePrefix, "lib", "node_modules");
-  const stagePackageRoot = path.join(stageGlobalRoot, "aurotrone");
-  const launcher = path.join(prefix, "bin", "aurotrone");
+  const stagePackageRoot = path.join(stageGlobalRoot, "max");
+  const launcher = path.join(prefix, "bin", "max");
   const params = {
     installTarget: createNpmTarget(globalRoot),
-    packageName: "aurotrone",
+    packageName: "max",
     stage: {
       prefix: stagePrefix,
       layout: {
@@ -38,7 +38,7 @@ export async function createPackageSwapFixture(base: string) {
   const fixture = resolvePackageSwapFixture(base);
   await writePackageRoot(fixture.packageRoot, "1.0.0");
   await writePackageRoot(fixture.params.stage.packageRoot, "2.0.0");
-  const stagedLauncher = path.join(fixture.params.stage.layout.binDir, "aurotrone");
+  const stagedLauncher = path.join(fixture.params.stage.layout.binDir, "max");
   for (const entry of [fixture.launcher, stagedLauncher]) {
     await fs.mkdir(path.dirname(entry), { recursive: true });
   }
@@ -72,15 +72,15 @@ export async function createLinkedPackageSwapFixture(rootDir: string, relative =
 export async function createNativePackageSwapFixture(base: string) {
   const project = path.join(base, "global");
   const globalRoot = path.join(project, "v11");
-  const packageRoot = path.join(globalRoot, "group", "node_modules", "aurotrone");
+  const packageRoot = path.join(globalRoot, "group", "node_modules", "max");
   const binDir = path.join(base, "bin");
   await writePackageRoot(packageRoot, "1.0.0");
   await fs.mkdir(binDir);
   const installTarget = createPnpmTarget(globalRoot, packageRoot);
   const native = await prepareNativePackageStage({
     installTarget,
-    packageName: "aurotrone",
-    installSpec: "aurotrone@2.0.0",
+    packageName: "max",
+    installSpec: "max@2.0.0",
     globalBinDir: binDir,
     env: {},
   });
@@ -91,7 +91,7 @@ export async function createNativePackageSwapFixture(base: string) {
   await writePackageRoot(candidate, "2.0.0");
   const params = {
     installTarget,
-    packageName: "aurotrone",
+    packageName: "max",
     stage: {
       prefix: native.projectRoot,
       layout: { prefix: native.projectRoot, globalRoot: native.globalRoot, binDir: native.binDir },

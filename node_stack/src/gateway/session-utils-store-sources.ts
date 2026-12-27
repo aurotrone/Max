@@ -9,24 +9,24 @@ import {
   resolveSessionStoreCompatibilityAgentId,
 } from "../config/sessions/targets.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { observeOwnedDirectory } from "../infra/owned-directory-observation.js";
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
 import {
-  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
-  readAurotroneAgentDatabaseRegistryToken,
-} from "../state/aurotrone-agent-db-registry-listing.js";
+  prepareMaxAgentDatabaseRegistrySnapshotRead,
+  readMaxAgentDatabaseRegistryToken,
+} from "../state/max-agent-db-registry-listing.js";
 import {
   openAuroStateDatabaseCache,
-  registerAurotroneStateDatabaseAsyncResource,
-} from "../state/aurotrone-state-db-cache.js";
+  registerMaxStateDatabaseAsyncResource,
+} from "../state/max-state-db-cache.js";
 import { sessionStoreRoutingConfig } from "./session-utils-store-candidates.js";
 import type { GatewaySessionStoreSourceRequest } from "./session-utils-store.types.js";
 
 type SessionStoreRouting = GatewaySessionStoreSourceRequest["routing"];
 
-function captureSessionStoreRouting(cfg: AurotroneConfig): SessionStoreRouting {
+function captureSessionStoreRouting(cfg: MaxConfig): SessionStoreRouting {
   return withAgentRosterFactsBatch(cfg, () => ({
     agentIds: listConfiguredSessionStoreAgentIds(cfg),
     store: cfg.session?.store,
@@ -39,7 +39,7 @@ function storeChanged(): Error {
 }
 
 type SourcePreparationParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   currentSource: SessionEntryReadSource;
   env: NodeJS.ProcessEnv;
   registryPath: string;
@@ -57,7 +57,7 @@ type SourceMemo = {
   prepared: Promise<GatewaySessionStoreSourceRequest | undefined>;
 };
 const sourcePreparations = new Map<string, SourceMemo>();
-registerAurotroneStateDatabaseAsyncResource({
+registerMaxStateDatabaseAsyncResource({
   close: async (identity) => {
     for (const [key, memo] of sourcePreparations) {
       if (!identity || !memo.registryIdentity || memo.registryIdentity === identity.key) {
@@ -123,13 +123,13 @@ export async function prepareGatewaySessionStoreReadSourcesAsync(
   const routing = captureSessionStoreRouting(params.cfg);
   const env = captureSessionTranscriptStorageEnvironment(params.env);
   const registryOptions = { env, path: path.resolve(params.registryPath) };
-  const registry = readAurotroneAgentDatabaseRegistryToken(registryOptions);
+  const registry = readMaxAgentDatabaseRegistryToken(registryOptions);
   const key = JSON.stringify([routing, env, currentSource, registryOptions.path]);
   let memo = sourcePreparations.get(key);
   if (!memo) {
     memo = {
       registry,
-      registryIdentity: openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(
+      registryIdentity: openAuroStateDatabaseCache.getKnownMaxStateDatabaseIdentity(
         registryOptions.path,
       )?.key,
       current: true,
@@ -151,7 +151,7 @@ export async function prepareGatewaySessionStoreReadSourcesAsync(
           await selected.pathsCurrent?.();
           if (
             !selected.pathsNeedValidation &&
-            selected.registry === readAurotroneAgentDatabaseRegistryToken(registryOptions)
+            selected.registry === readMaxAgentDatabaseRegistryToken(registryOptions)
           ) {
             return await previous;
           }
@@ -232,7 +232,7 @@ async function prepareSourceRequest(
   };
   observe(currentSource.path);
   prepared.candidates.forEach(capture);
-  const registryRead = prepareAurotroneAgentDatabaseRegistrySnapshotRead({
+  const registryRead = prepareMaxAgentDatabaseRegistrySnapshotRead({
     env,
     path: params.registryPath,
     includeIncompatibleSchemaVersions: true,
@@ -271,7 +271,7 @@ async function prepareSourceRequest(
         }))
       : undefined;
   const registeredPaths = (registeredDatabases ?? [])
-    .filter((registered) => registered.schemaVersion >= AUROTRONE_AGENT_SCHEMA_VERSION)
+    .filter((registered) => registered.schemaVersion >= MAX_AGENT_SCHEMA_VERSION)
     .map((registered) => registered.path);
   if (registeredPaths.length > 0) {
     const registered = await prepareSessionStoreCandidatesInWorker({
@@ -289,7 +289,7 @@ async function prepareSourceRequest(
   memo.pathsNeedValidation = false;
   await memo.pathsCurrent();
   registry.assertCurrent();
-  memo.registry = readAurotroneAgentDatabaseRegistryToken({ env, path: params.registryPath });
+  memo.registry = readMaxAgentDatabaseRegistryToken({ env, path: params.registryPath });
   return registeredDatabases
     ? {
         routing,

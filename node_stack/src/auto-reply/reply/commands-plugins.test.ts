@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { buildPluginCapabilityConsentReview } from "../../plugins/capability-summary.js";
 import { recordInstalledPluginIndexInstallOwner } from "../../plugins/installed-plugin-index-install-owner.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
@@ -14,7 +14,7 @@ const readConfigFileSnapshotMock = vi.hoisted(() => vi.fn());
 const loadPluginMetadataSnapshotMock = vi.hoisted(() => vi.fn());
 const validateConfigObjectWithPluginsMock = vi.hoisted(() => vi.fn());
 const replaceConfigFileMock = vi.hoisted(() =>
-  vi.fn(async (_params: { nextConfig: AurotroneConfig; afterWrite: unknown }) => undefined),
+  vi.fn(async (_params: { nextConfig: MaxConfig; afterWrite: unknown }) => undefined),
 );
 const buildPluginRegistrySnapshotReportMock = vi.hoisted(() => vi.fn());
 const withPluginDiagnosticsReportForInspectionMock = vi.hoisted(() =>
@@ -51,7 +51,7 @@ vi.mock("../../config/config.js", () => ({
   replaceConfigFile: replaceConfigFileMock,
   transformConfigFileWithRetry: async (params: {
     afterWrite?: unknown;
-    transform: (currentConfig: AurotroneConfig) => Promise<{ nextConfig: AurotroneConfig }>;
+    transform: (currentConfig: MaxConfig) => Promise<{ nextConfig: MaxConfig }>;
   }) => {
     const snapshot = (await readConfigFileSnapshotMock()) as ConfigSnapshotMock;
     const transformed = await params.transform(structuredClone(snapshot.sourceConfig ?? {}));
@@ -76,7 +76,7 @@ vi.mock("../../plugins/status.js", () => ({
   formatPluginCompatibilityNotice: vi.fn(() => "ok"),
 }));
 
-const buildCfg = (): AurotroneConfig => ({
+const buildCfg = (): MaxConfig => ({
   plugins: { enabled: true },
   commands: { text: true, plugins: true },
 });
@@ -85,7 +85,7 @@ const pluginSummary = {
   id: "superpowers",
   name: "superpowers",
   status: "disabled",
-  format: "aurotrone",
+  format: "max",
   bundleFormat: "claude",
 } as const;
 
@@ -155,7 +155,7 @@ describe("handlePluginsCommand", () => {
     resolvePendingPluginCapabilityReviewMock.mockReset();
     readConfigFileSnapshotMock.mockResolvedValue({
       valid: true,
-      path: "/tmp/aurotrone.json",
+      path: "/tmp/max.json",
       sourceConfig: buildCfg(),
       resolved: buildCfg(),
     });
@@ -255,7 +255,7 @@ describe("handlePluginsCommand", () => {
   });
 
   it("rejects invalid config before loading plugin state", async () => {
-    readConfigFileSnapshotMock.mockResolvedValue({ valid: false, path: "/tmp/aurotrone.json" });
+    readConfigFileSnapshotMock.mockResolvedValue({ valid: false, path: "/tmp/max.json" });
     const result = await runWrite("/plugins enable pack/one");
     expect(result?.reply?.text).toBe("⚠️ Config file is invalid; fix it before using /plugins.");
     expect(withPluginDiagnosticsReportForInspectionMock).not.toHaveBeenCalled();
@@ -355,10 +355,10 @@ describe("handlePluginsCommand", () => {
   });
 
   it("refuses plugin enablement in Nix mode before reading or replacing config", async () => {
-    await withEnvAsync({ AUROTRONE_NIX_MODE: "1" }, async () => {
+    await withEnvAsync({ MAX_NIX_MODE: "1" }, async () => {
       const result = await runWrite("/plugins enable superpowers");
-      expect(result?.reply?.text).toContain("AUROTRONE_NIX_MODE=1");
-      expect(result?.reply?.text).toContain("nix-aurotrone#quick-start");
+      expect(result?.reply?.text).toContain("MAX_NIX_MODE=1");
+      expect(result?.reply?.text).toContain("nix-max#quick-start");
       expectNoMutation(true);
     });
   });

@@ -12,16 +12,16 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import { resolveContextEngine } from "../../../context-engine/registry.js";
 import { callGateway } from "../../../gateway/call.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
 import { flushLogger, resetLogger } from "../../../logging/logger.js";
 import { getActiveGatewayRootWorkCount } from "../../../process/gateway-work-admission.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
-import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
-import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
+import { closeMaxAgentDatabasesAsync } from "../../../state/max-agent-db.js";
+import * as stateWorker from "../../../state/max-state-worker-store.js";
+import type { DomainScope } from "../../../state/max-state-worker-store.types.js";
 import { captureEnv, setTestEnvValue, withEnvAsync } from "../../../test-utils/env.js";
 import {
   cleanupSessionStateForTest,
@@ -59,20 +59,20 @@ vi.mock("../../runtime-plugins.js", async () => {
 });
 vi.mock("../announce/subagent-announce.js", { spy: true });
 vi.mock("../announce/subagent-announce.requester-settle-wake.js", { spy: true });
-vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
+vi.mock("../../../state/max-state-worker-store.js", { spy: true });
 
-export const { runAurotroneStateWorkerOperation: runSubagentStateWorkerOperation } =
-  await vi.importActual<typeof stateWorker>("../../../state/aurotrone-state-worker-store.js");
+export const { runMaxStateWorkerOperation: runSubagentStateWorkerOperation } =
+  await vi.importActual<typeof stateWorker>("../../../state/max-state-worker-store.js");
 
 export function useSubagentControlFixture(options: { reuseStateDir?: boolean } = {}) {
-  const env = captureEnv(["AUROTRONE_STATE_DIR", "AUROTRONE_CONFIG_PATH"]);
+  const env = captureEnv(["MAX_STATE_DIR", "MAX_CONFIG_PATH"]);
   let stateDir = "";
   let caseState: "idle" | "active" | "failed" = "idle";
   let settleRootWork: ReturnType<typeof observeRootWork>;
   let schedulerWork: ReturnType<typeof observeSwarmSchedulerWork>;
   const settle = (keepObserving = true) =>
     settleSubagentRegistryPersistenceWork(() => settleRootWork(keepObserving));
-  const worker = vi.mocked(stateWorker.runAurotroneStateWorkerOperation);
+  const worker = vi.mocked(stateWorker.runMaxStateWorkerOperation);
   const gateway = vi.mocked(callGateway);
   const announce = vi.mocked(runSubagentAnnounceFlow);
   const capture = vi.mocked(captureSubagentCompletionReply);
@@ -88,13 +88,13 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
     caseState = "active";
     if (!options.reuseStateDir || !stateDir) {
       stateDir = await realpath(
-        await mkdtemp(path.join(os.tmpdir(), "aurotrone-ancestor-retirement-")),
+        await mkdtemp(path.join(os.tmpdir(), "max-ancestor-retirement-")),
       );
     }
-    setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
-    const config: AurotroneConfig = { agents: { defaults: { workspace: stateDir } } };
-    await writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
+    setTestEnvValue("MAX_STATE_DIR", stateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", path.join(stateDir, "max.json"));
+    const config: MaxConfig = { agents: { defaults: { workspace: stateDir } } };
+    await writeFile(path.join(stateDir, "max.json"), JSON.stringify(config));
     clearRuntimeConfigSnapshot();
     setRuntimeConfigSnapshot(config);
     await resetSubagentRegistryForTests({ persist: false });
@@ -198,8 +198,8 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
     ) {
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
         },
         async () => {
           await cleanupSessionStateForTest({ stateDir });
@@ -268,11 +268,11 @@ export function useSubagentControlFixture(options: { reuseStateDir?: boolean } =
 export function useSubagentControlSessionStores() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeAurotroneAgentDatabasesAsync(tempRoot);
+      await closeMaxAgentDatabasesAsync(tempRoot);
       cleanup();
     }),
   );
-  const tempRoot = tempDirs.make("aurotrone-subagent-control-");
+  const tempRoot = tempDirs.make("max-subagent-control-");
   let tempStoreIndex = 0;
 
   function nextSessionStorePath(label: string) {
@@ -280,10 +280,10 @@ export function useSubagentControlSessionStores() {
     return path.join(tempRoot, `${tempStoreIndex}-${label}.json`);
   }
 
-  function cfgWithSessionStore(storePath = nextSessionStorePath("sessions")): AurotroneConfig {
+  function cfgWithSessionStore(storePath = nextSessionStorePath("sessions")): MaxConfig {
     return {
       session: { store: storePath },
-    } as AurotroneConfig;
+    } as MaxConfig;
   }
 
   async function writeSessionStoreFixture(label: string, store: Record<string, unknown>) {

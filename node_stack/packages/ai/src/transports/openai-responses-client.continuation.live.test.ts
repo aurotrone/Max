@@ -1,17 +1,17 @@
 import { createServer } from "node:http";
 import https from "node:https";
 import type { AddressInfo, Server } from "node:net";
-import type { AssistantMessage, Context, Model } from "@aurotrone/llm-core";
+import type { AssistantMessage, Context, Model } from "@max/llm-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { writerState } from "../provider-state.test-support.js";
 import { makeProviderModel } from "../providers/provider-model.test-support.js";
 import { cleanupSessionResources } from "../session-resources.js";
 import { createOpenAIResponsesTransportStreamFn } from "./openai-responses-client.js";
 
-const LIVE = process.env.AUROTRONE_LIVE_TEST === "1";
+const LIVE = process.env.MAX_LIVE_TEST === "1";
 const OPENAI_KEY = process.env.OPENAI_API_KEY ?? "";
 const describeLive = LIVE && OPENAI_KEY ? describe : describe.skip;
-const LIVE_MODEL_ID = process.env.AUROTRONE_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
+const LIVE_MODEL_ID = process.env.MAX_LIVE_RESPONSES_MODEL || "gpt-5.6-luna";
 const LIVE_TIMEOUT_MS = 120_000;
 
 class CapturingOpenAIForwardProxy {
@@ -98,7 +98,7 @@ describeLive("OpenAI Responses HTTP continuation (real api.openai.com)", () => {
             contextWindow: 200_000,
             compat: { supportsResponsesContinuation: true },
           }),
-          [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
+          [Symbol.for("max.modelProviderRequestTransport")]: { allowPrivateNetwork: true },
         };
         const sessionId = "live-http-continuation";
         const secretCode = "QUARTZ-NEBULA-7719";

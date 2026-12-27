@@ -1,11 +1,11 @@
 import { toUSVString } from "node:util";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
 import { resolveCronStoreSelectionAsync } from "./paths.js";
 
 type PreparedNames = {
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   storeKey?: string;
   jobIds: string[];
   revision: number;
@@ -41,7 +41,7 @@ export function invalidateCronJobNames(storeKey?: string): void {
 
 export function publishCronJobNames(
   storeKey: string,
-  context: AurotroneStateWorkerContext,
+  context: MaxStateWorkerContext,
   names: ReadonlyMap<string, string | undefined>,
 ): void {
   for (const prepared of retainedNames(storeKey)) {
@@ -72,7 +72,7 @@ export async function prepareCronJobNameResolver(jobIds: string[], storePath?: s
     };
   }
   const prepared: PreparedNames = {
-    context: captureAurotroneStateReadWorkerContext(),
+    context: captureMaxStateReadWorkerContext(),
     jobIds: ids,
     revision: 0,
   };
@@ -98,7 +98,7 @@ export async function prepareCronJobNameResolver(jobIds: string[], storePath?: s
       return resolveName;
     }
     prepared.storeKey = selection.storeKey;
-    const reply = await executeExistingAurotroneStateRead(
+    const reply = await executeExistingMaxStateRead(
       { path: prepared.context.admission.databasePath },
       { type: "cron.jobNames", jobIds: ids, storePath: prepared.storeKey },
       { context: prepared.context, current: true },

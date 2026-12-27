@@ -4,13 +4,13 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { createSubsystemLogger, redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
-import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
-import { isPidAlive, prepareOomScoreAdjustedSpawn } from "aurotrone/plugin-sdk/process-runtime";
-import { ensurePortAvailable, type SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { runInDetachedAsyncContext } from "max/plugin-sdk/concurrency-runtime";
+import { createSubsystemLogger, redactToolPayloadText } from "max/plugin-sdk/logging-core";
+import { canAccess } from "max/plugin-sdk/path-existence-runtime";
+import { isPidAlive, prepareOomScoreAdjustedSpawn } from "max/plugin-sdk/process-runtime";
+import { ensurePortAvailable, type SsrFPolicy } from "max/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { CONFIG_DIR } from "max/plugin-sdk/text-utility-runtime";
 import { prepareProfileFilesystem } from "../../profile-filesystem.js";
 import { hasChromeProxyControlArg } from "./browser-proxy-mode.js";
 import { assertManagedProxyAllowsCdpUrl } from "./cdp-proxy-bypass.js";
@@ -81,7 +81,7 @@ import {
   type ResolvedBrowserConfig,
   type ResolvedBrowserProfile,
 } from "./config.js";
-import { DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME } from "./constants.js";
+import { DEFAULT_MAX_BROWSER_PROFILE_NAME } from "./constants.js";
 import { BROWSER_ERROR_REASONS, BrowserProfileUnavailableError } from "./errors.js";
 import { DEFAULT_DOWNLOAD_DIR } from "./paths.js";
 import type { ManagedBrowserHeadlessSource } from "./profile.types.js";
@@ -375,7 +375,7 @@ function resolveBrowserExecutable(
   );
 }
 
-export function resolveAurotroneUserDataDir(profileName = DEFAULT_AUROTRONE_BROWSER_PROFILE_NAME) {
+export function resolveMaxUserDataDir(profileName = DEFAULT_MAX_BROWSER_PROFILE_NAME) {
   return path.join(CONFIG_DIR, "browser", profileName, "user-data");
 }
 
@@ -510,7 +510,7 @@ async function waitForManagedLaunchPoll(delayMs: number, signal?: AbortSignal): 
   }
 }
 
-export async function launchAurotroneChrome(
+export async function launchMaxChrome(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   launchOptions: ManagedBrowserLaunchOptions = {},
@@ -520,11 +520,11 @@ export async function launchAurotroneChrome(
     throw new Error(`Profile "${profile.name}" is remote; cannot launch local Chrome.`);
   }
   return await withChromeProfileLifecycleLock(profile.name, () =>
-    runInDetachedAsyncContext(() => launchAurotroneChromeLocked(resolved, profile, launchOptions)),
+    runInDetachedAsyncContext(() => launchMaxChromeLocked(resolved, profile, launchOptions)),
   );
 }
 
-async function launchAurotroneChromeLocked(
+async function launchMaxChromeLocked(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   launchOptions: ManagedBrowserLaunchOptions,
@@ -561,7 +561,7 @@ async function launchAurotroneChromeLocked(
     );
   }
 
-  const userDataDir = resolveAurotroneUserDataDir(profile.name);
+  const userDataDir = resolveMaxUserDataDir(profile.name);
   await ensureManagedChromePortAvailable(resolved, profile, userDataDir, signal);
   signal?.throwIfAborted();
 
@@ -729,7 +729,7 @@ async function launchAurotroneChromeLocked(
       },
     });
   } catch (err) {
-    log.warn(`aurotrone browser profile preparation failed: ${String(err)}`);
+    log.warn(`max browser profile preparation failed: ${String(err)}`);
   }
   signal?.throwIfAborted();
 
@@ -878,12 +878,12 @@ async function launchAurotroneChromeLocked(
         );
         if (stderrSignals.missingDisplay && !hintHeadlessMode.headless) {
           hints.push(
-            "No DISPLAY/X server was detected. Set AUROTRONE_BROWSER_HEADLESS=1, remove the headed override, start Xvfb, or run the Gateway in a desktop session.",
+            "No DISPLAY/X server was detected. Set MAX_BROWSER_HEADLESS=1, remove the headed override, start Xvfb, or run the Gateway in a desktop session.",
           );
         }
         if (stderrSignals.singletonInUse) {
           hints.push(
-            `The Chromium profile "${profile.name}" is locked. Stop the existing browser or remove stale Singleton* lock files under ~/.aurotrone/browser/${profile.name}/user-data.`,
+            `The Chromium profile "${profile.name}" is locked. Stop the existing browser or remove stale Singleton* lock files under ~/.max/browser/${profile.name}/user-data.`,
           );
         }
         const launchHints = `\nHint: ${hints.join("\nHint: ")}`;
@@ -896,7 +896,7 @@ async function launchAurotroneChromeLocked(
       const pid = spawned.pid;
       started = true;
       log.info(
-        `🦞 aurotrone browser started (${exe.kind}) profile "${profile.name}" on 127.0.0.1:${profile.cdpPort} (pid ${pid})`,
+        `🦞 max browser started (${exe.kind}) profile "${profile.name}" on 127.0.0.1:${profile.cdpPort} (pid ${pid})`,
       );
 
       return runningForProcess(proc, pid);
@@ -1120,25 +1120,25 @@ async function managedChromeProfileReleaseReason(
   );
 }
 
-export async function stopOwnedAurotroneChrome(
+export async function stopOwnedMaxChrome(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   timeoutMs = CHROME_STOP_TIMEOUT_MS,
 ): Promise<ManagedChromeStopResult> {
-  if (!profile.cdpIsLoopback || profile.attachOnly || profile.driver !== "aurotrone") {
+  if (!profile.cdpIsLoopback || profile.attachOnly || profile.driver !== "max") {
     return { status: "not-running" };
   }
   return await withChromeProfileLifecycleLock(profile.name, async () =>
-    stopOwnedAurotroneChromeLocked(resolved, profile, timeoutMs),
+    stopOwnedMaxChromeLocked(resolved, profile, timeoutMs),
   );
 }
 
-async function stopOwnedAurotroneChromeLocked(
+async function stopOwnedMaxChromeLocked(
   resolved: ResolvedBrowserConfig,
   profile: ResolvedBrowserProfile,
   timeoutMs: number,
 ): Promise<ManagedChromeStopResult> {
-  const userDataDir = resolveAurotroneUserDataDir(profile.name);
+  const userDataDir = resolveMaxUserDataDir(profile.name);
   const lock = await readSingletonLockTarget(userDataDir);
   const lockReason = unverifiedSingletonLockReason(lock);
   if (lockReason) {
@@ -1203,7 +1203,7 @@ async function stopOwnedAurotroneChromeLocked(
   return { status: "stopped" };
 }
 
-export async function stopAurotroneChrome(
+export async function stopMaxChrome(
   running: RunningChrome,
   timeoutMs = CHROME_STOP_TIMEOUT_MS,
 ) {

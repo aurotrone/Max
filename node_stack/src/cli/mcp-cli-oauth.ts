@@ -1,4 +1,4 @@
-import { asNullableRecord as asRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord as asRecord } from "@max/normalization-core/record-coerce";
 import type { Command } from "commander";
 import type { McpAuthLoginLinkResult } from "../../packages/gateway-protocol/src/schema/wizard.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
@@ -69,7 +69,7 @@ export function registerMcpOAuthCommands(mcp: Command, { loadServer, fail }: Mcp
                 "If the page cannot load on another device, copy the complete address and run:",
               );
               defaultRuntime.log(
-                formatCliCommand(`aurotrone mcp login ${name} --callback-url <url>`),
+                formatCliCommand(`max mcp login ${name} --callback-url <url>`),
               );
             }
           } else if (result.status === "authorized") {
@@ -159,7 +159,7 @@ async function loginMcpServer(
   }
 
   let callbackServer: OAuthLoopbackCallbackServer | undefined;
-  const manualCommand = formatCliCommand(`aurotrone mcp login ${name} --code <code>`);
+  const manualCommand = formatCliCommand(`max mcp login ${name} --code <code>`);
   try {
     owner.assertCurrent();
     const session = await startMcpOAuthAuthorization(identity, resolved, {}).catch(
@@ -197,7 +197,7 @@ async function loginMcpServer(
     const interactive = process.stdin.isTTY;
     if (!interactive) {
       if (callbackServer) {
-        defaultRuntime.log("Waiting for the browser to return to Aurotrone...");
+        defaultRuntime.log("Waiting for the browser to return to Max...");
         defaultRuntime.log(
           `If the callback cannot reach this terminal, cancel this attempt, then run ${manualCommand}.`,
         );

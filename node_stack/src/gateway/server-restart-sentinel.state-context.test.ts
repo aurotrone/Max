@@ -28,11 +28,11 @@ import {
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import * as gatewayWorkAdmission from "../process/gateway-work-admission.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
 import {
   createDirectOutboundTestAdapter,
   createOutboundTestPlugin,
@@ -138,8 +138,8 @@ const restartPayload = (
 });
 type Sentinel = Awaited<ReturnType<typeof readRestartSentinel>>;
 function stateRoot() {
-  const root = tempDirs.make("aurotrone-restart-state-");
-  const env = { AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-restart-state-");
+  const env = { MAX_STATE_DIR: root };
   return {
     root,
     env,
@@ -149,7 +149,7 @@ function stateRoot() {
 }
 function statePair() {
   const state = stateRoot();
-  setTestEnvValue("AUROTRONE_STATE_DIR", state.root);
+  setTestEnvValue("MAX_STATE_DIR", state.root);
   return { ...state, other: stateRoot(), context: captureDeliveryQueueStateContext() };
 }
 function pendingPayload(runId: string, stats: RestartSentinelPayload["stats"] = {}) {
@@ -206,9 +206,9 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
       await lock.release();
     }
     vi.useRealTimers();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     resetConfigRuntimeState();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginRuntimeStateForTest();
     resetGatewayWorkAdmission();
     resetSystemEventsForTest();
@@ -222,14 +222,14 @@ beforeEach(() => {
   scheduler = createTestGatewayScheduler();
   sidecars.push(scheduler);
   envSnapshot = captureEnv([
-    "AUROTRONE_STATE_DIR",
-    "AUROTRONE_SUPERVISOR_MODE",
+    "MAX_STATE_DIR",
+    "MAX_SUPERVISOR_MODE",
     "VITEST",
     "NODE_ENV",
-    "AUROTRONE_SKIP_CHANNELS",
-    "AUROTRONE_SKIP_PROVIDERS",
+    "MAX_SKIP_CHANNELS",
+    "MAX_SKIP_PROVIDERS",
   ]);
-  setTestEnvValue("AUROTRONE_SUPERVISOR_MODE", "");
+  setTestEnvValue("MAX_SUPERVISOR_MODE", "");
   vi.clearAllMocks();
   setRuntimeConfigSnapshot(ownerConfig);
   configureRestartSessionEventMocks(mocks, "synthetic-session");
@@ -238,7 +238,7 @@ beforeEach(() => {
     agentId: "main",
     entry: { sessionId: "synthetic-session", updatedAt: 1 },
     store: {},
-    storePath: "/synthetic/aurotrone-agent.sqlite",
+    storePath: "/synthetic/max-agent.sqlite",
     canonicalKey: "agent:main:main",
     storeKeys: ["agent:main:main"],
     legacyKey: undefined,
@@ -309,7 +309,7 @@ it.each(["queued", "running", "admission"] as const)(
   "stops pending update recovery and joins its retry (%s)",
   async (phase) => {
     const { root, env } = stateRoot();
-    setTestEnvValue("AUROTRONE_STATE_DIR", root);
+    setTestEnvValue("MAX_STATE_DIR", root);
     const pending = await writeRestartSentinel(
       {
         ...pendingPayload(""),
@@ -385,7 +385,7 @@ it.each([
   "refuses retired $filename without consuming canonical state (startup=$startup)",
   async ({ filename, startup }) => {
     const { root, env } = stateRoot();
-    setTestEnvValue("AUROTRONE_STATE_DIR", root);
+    setTestEnvValue("MAX_STATE_DIR", root);
     let retained: Sentinel = null;
     if (!startup) {
       const lock = await acquireGatewayLock({ env, allowInTests: true });
@@ -412,7 +412,7 @@ it.each([
             startChannels: async () => {},
           })
         : wake({ context: captureDeliveryQueueStateContext(), shouldRun: () => true }),
-    ).rejects.toThrow('Run "aurotrone doctor --fix" to migrate or archive them, then retry.');
+    ).rejects.toThrow('Run "max doctor --fix" to migrate or archive them, then retry.');
     expect(await fs.readFile(sourcePath, "utf8")).toBe(source);
     expect(await readRestartSentinel(env)).toEqual(retained);
     expectNoDelivery();
@@ -425,11 +425,11 @@ it.each([false, true])(
     const state = statePair();
     const payload = restartPayload();
     const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
-    const original = runAurotroneStateWriteTransaction(
+    const original = runMaxStateWriteTransaction(
       ({ db }) => writeRestartSentinelRowSync(db, payload),
       { env: state.env },
     );
-    const unrelated = runAurotroneStateWriteTransaction(
+    const unrelated = runMaxStateWriteTransaction(
       ({ db }) => writeRestartSentinelRowSync(db, { ...payload, message: "unrelated restart" }),
       { env: state.other.env },
     );
@@ -440,7 +440,7 @@ it.each([false, true])(
       if (replaceOriginal) {
         retained = await state.write({ ...payload, message: "newer restart" });
       }
-      setTestEnvValue("AUROTRONE_STATE_DIR", state.other.root);
+      setTestEnvValue("MAX_STATE_DIR", state.other.root);
       return undefined;
     });
 
@@ -492,7 +492,7 @@ it.each(["continuation", "other-handoff", "other-run", "restart", "stopped"] as 
             },
       );
       finishUpdateRun(run.runId, { status: "succeeded" }, { env: state.env });
-      setTestEnvValue("AUROTRONE_STATE_DIR", state.other.root);
+      setTestEnvValue("MAX_STATE_DIR", state.other.root);
       shouldRun = replacement !== "stopped";
       return pending;
     });
@@ -550,8 +550,8 @@ it.each(["verifying", "terminal-before-marker", "replaced-handoff", "replaced-ki
     const payload = pendingPayload(run.runId);
     await state.write(payload);
     const unrelated = await other.write(unrelatedPayload);
-    setTestEnvValue("AUROTRONE_SKIP_CHANNELS", "");
-    setTestEnvValue("AUROTRONE_SKIP_PROVIDERS", "");
+    setTestEnvValue("MAX_SKIP_CHANNELS", "");
+    setTestEnvValue("MAX_SKIP_PROVIDERS", "");
     const {
       clock,
       scheduler: recoveryScheduler,
@@ -561,10 +561,10 @@ it.each(["verifying", "terminal-before-marker", "replaced-handoff", "replaced-ki
       cfg: ownerConfig,
       defaultWorkspaceDir: root,
       startChannels: async () => {
-        setTestEnvValue("AUROTRONE_STATE_DIR", other.root);
+        setTestEnvValue("MAX_STATE_DIR", other.root);
       },
     });
-    setTestEnvValue("AUROTRONE_STATE_DIR", other.root);
+    setTestEnvValue("MAX_STATE_DIR", other.root);
     expect(recoveryScheduler.nextWakeAtMs).toBe(750);
     await clock.advanceBy(750);
     expect(getUpdateRun(run.runId, { env })?.verification.booted).toBe(true);
@@ -625,7 +625,7 @@ it.each(["verifying", "terminal-before-marker", "replaced-handoff", "replaced-ki
 
 it("leaves durable notices queued when the Gateway stops during sentinel consumption", async () => {
   const { root } = stateRoot();
-  setTestEnvValue("AUROTRONE_STATE_DIR", root);
+  setTestEnvValue("MAX_STATE_DIR", root);
   const context = captureDeliveryQueueStateContext();
   const sentinel = await writeRestartSentinel(restartPayload());
   const controller = new AbortController();

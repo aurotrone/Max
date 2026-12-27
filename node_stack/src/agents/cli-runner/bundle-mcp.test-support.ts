@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createBundleMcpTempHarness,
   createBundleProbePlugin,
@@ -38,13 +38,13 @@ export function setupCliBundleMcpTestHarness(): void {
   afterEach(disposeAllSessionMcpRuntimes);
 
   beforeAll(async () => {
-    envSnapshot = captureEnv(["AUROTRONE_BUNDLED_PLUGINS_DIR"]);
+    envSnapshot = captureEnv(["MAX_BUNDLED_PLUGINS_DIR"]);
     const { tempHarness } = harness;
     const createDir = (kind: string) =>
-      tempHarness.createTempDir(`aurotrone-cli-bundle-mcp-${kind}-`);
+      tempHarness.createTempDir(`max-cli-bundle-mcp-${kind}-`);
     harness.bundleProbeHomeDir = await createDir("home");
     harness.bundleProbeWorkspaceDir = await createDir("workspace");
-    setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", await createDir("bundled"));
+    setTestEnvValue("MAX_BUNDLED_PLUGINS_DIR", await createDir("bundled"));
     ({ serverPath: harness.bundleProbeServerPath } = await createBundleProbePlugin(
       harness.bundleProbeHomeDir,
     ));
@@ -80,7 +80,7 @@ lines.on("line", (line) => {
 }
 
 export function cliNativeMcpPolicyContext(
-  config: AurotroneConfig,
+  config: MaxConfig,
   sessionId: string,
   workspaceDir = cliBundleMcpHarness.bundleProbeWorkspaceDir,
 ) {
@@ -117,7 +117,7 @@ export async function prepareBundleProbeCliConfig(
 export function prepareNativeMcpTestConfig(params: {
   workspaceDir: string;
   sessionId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   senderId?: string;
   sessionKey?: string;
   sandboxSessionKey?: string;

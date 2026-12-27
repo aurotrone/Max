@@ -1,9 +1,9 @@
 ---
-summary: "Schema-accurate configuration examples for common Aurotrone setups"
+summary: "Schema-accurate configuration examples for common Max setups"
 read_when:
-  - Learning how to configure Aurotrone
+  - Learning how to configure Max
   - Looking for configuration examples
-  - Setting up Aurotrone for the first time
+  - Setting up Max for the first time
 title: "Configuration examples"
 ---
 
@@ -12,7 +12,7 @@ Examples below are aligned with the current config schema. For the exhaustive re
 Doctor migrates legacy `agents.list` arrays and `default` markers into keyed
 `agents.entries` with explicit surface owners. The updater runs this migration
 through its backup flow. After replacing the binary directly, run
-`aurotrone doctor --fix` before starting the Gateway.
+`max doctor --fix` before starting the Gateway.
 
 ## Quick start
 
@@ -20,12 +20,12 @@ through its backup flow. After replacing the binary directly, run
 
 ```json5
 {
-  agents: { defaults: { workspace: "~/.aurotrone/workspace" } },
+  agents: { defaults: { workspace: "~/.max/workspace" } },
   channels: { whatsapp: { allowFrom: ["+15555550123"] } },
 }
 ```
 
-Save to `~/.aurotrone/aurotrone.json` and you can DM the bot from that number.
+Save to `~/.max/Max.json` and you can DM the bot from that number.
 
 ### Recommended starter
 
@@ -33,7 +33,7 @@ Save to `~/.aurotrone/aurotrone.json` and you can DM the bot from that number.
 {
   agents: {
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
       model: { primary: "anthropic/claude-sonnet-4-6" },
     },
     entries: {
@@ -101,7 +101,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
   // Logging
   logging: {
     level: "info",
-    file: "~/.aurotrone/logs/aurotrone.log",
+    file: "~/.max/logs/max.log",
     consoleLevel: "info",
     consoleStyle: "pretty",
   },
@@ -146,7 +146,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       discord: { mode: "idle", idleMinutes: 10080 },
     },
     resetTriggers: ["/new", "/reset"],
-    store: "~/.aurotrone/agents/main/sessions/sessions.json",
+    store: "~/.max/agents/main/sessions/sessions.json",
     maintenance: {
       mode: "warn",
       pruneAfter: "30d",
@@ -187,7 +187,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       allowFrom: ["123456789012345678"],
       guilds: {
         "123456789012345678": {
-          slug: "friends-of-aurotrone",
+          slug: "friends-of-max",
           requireMention: false,
           channels: {
             general: { enabled: true },
@@ -208,7 +208,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       allowFrom: ["U123"],
       slashCommand: {
         enabled: true,
-        name: "aurotrone",
+        name: "max",
         sessionPrefix: "slack:slash",
         ephemeral: true,
       },
@@ -219,7 +219,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
   agents: {
     ownership: "explicit",
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
       systemAgent: { agentId: "main" },
       sessionStore: { agentId: "main" },
       userTimezone: "America/Chicago",
@@ -260,9 +260,9 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       sandbox: {
         mode: "non-main",
         scope: "session", // preferred over legacy perSession: true
-        workspaceRoot: "~/.aurotrone/sandboxes",
+        workspaceRoot: "~/.max/sandboxes",
         docker: {
-          image: "aurotrone-sandbox:trixie-slim",
+          image: "max-sandbox:trixie-slim",
           workdir: "/workspace",
           readOnlyRoot: true,
           tmpfs: ["/tmp", "/var/tmp", "/run"],
@@ -276,7 +276,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
     },
     entries: {
       main: {
-        workspace: "~/.aurotrone/workspace",
+        workspace: "~/.max/workspace",
         identity: {
           name: "Samantha",
           theme: "helpful sloth",
@@ -284,7 +284,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
         },
         // inherits defaults.skills -> github, weather
         groupChat: {
-          mentionPatterns: ["@aurotrone", "aurotrone"],
+          mentionPatterns: ["@max", "max"],
         },
         thinkingDefault: "high", // per-agent thinking override
         reasoningDefault: "on", // per-agent reasoning visibility
@@ -385,7 +385,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
     path: "/hooks",
     token: "shared-secret",
     presets: ["gmail"],
-    transformsDir: "~/.aurotrone/hooks/transforms",
+    transformsDir: "~/.max/hooks/transforms",
     mappings: [
       {
         id: "gmail-hook",
@@ -410,7 +410,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
       },
     ],
     gmail: {
-      account: "aurotrone@gmail.com",
+      account: "max@gmail.com",
       label: "INBOX",
       topic: "projects/<project-id>/topics/gog-gmail-watch",
       subscription: "gog-gmail-watch-push",
@@ -429,7 +429,7 @@ This example leaves `agents.defaults.timeoutSeconds` unset, so each model attemp
     mode: "local",
     port: 18789,
     bind: "loopback",
-    controlUi: { enabled: true, basePath: "/aurotrone" },
+    controlUi: { enabled: true, basePath: "/max" },
     auth: {
       mode: "token",
       token: "gateway-token",
@@ -494,7 +494,7 @@ configuration. This job checks every 30 minutes during the user's active window
 and delivers useful results to the configured WhatsApp recipient:
 
 ```bash
-aurotrone automations add \
+max automations add \
   --name "Project monitor" \
   --agent main \
   --every 30m \
@@ -510,7 +510,7 @@ aurotrone automations add \
 
 Use `automations edit <job-id>` to change the job, or `automations disable
 <job-id>` to stop it. Existing heartbeat configuration migrates through
-`aurotrone doctor --fix`; it is no longer an active configuration surface.
+`max doctor --fix`; it is no longer an active configuration surface.
 See [Monitoring policies](/automation/cron-jobs/schedules#monitoring-policies)
 and [Heartbeat migration](/gateway/heartbeat).
 
@@ -521,13 +521,13 @@ and [Heartbeat migration](/gateway/heartbeat).
   agents: {
     ownership: "explicit",
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
       skills: ["github", "weather"],
       systemAgent: { agentId: "main" },
     },
     entries: {
-      main: { workspace: "~/.aurotrone/workspace" },
-      docs: { workspace: "~/.aurotrone/workspace-docs", skills: ["docs-search"] },
+      main: { workspace: "~/.max/workspace" },
+      docs: { workspace: "~/.max/workspace-docs", skills: ["docs-search"] },
     },
   },
   talk: { agentId: "main" },
@@ -542,9 +542,9 @@ and [Heartbeat migration](/gateway/heartbeat).
 
 ```json5
 {
-  agents: { defaults: { workspace: "~/.aurotrone/workspace" } },
+  agents: { defaults: { workspace: "~/.max/workspace" } },
   channels: {
-    whatsapp: { allowFrom: ["+15555550123"], responsePrefix: "[aurotrone]" },
+    whatsapp: { allowFrom: ["+15555550123"], responsePrefix: "[max]" },
     telegram: {
       enabled: true,
       botToken: "YOUR_TOKEN",
@@ -636,7 +636,7 @@ Only enable direct mutable name/email/nick matching with each channel's `dangero
   },
   agents: {
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
       model: {
         primary: "anthropic/claude-opus-4-6",
         fallbacks: ["minimax/MiniMax-M3"],
@@ -652,7 +652,7 @@ Only enable direct mutable name/email/nick matching with each channel's `dangero
 {
   agents: {
     defaults: {
-      workspace: "~/work-aurotrone",
+      workspace: "~/work-max",
       elevatedDefault: "off",
     },
     entries: {
@@ -683,7 +683,7 @@ Only enable direct mutable name/email/nick matching with each channel's `dangero
 {
   agents: {
     defaults: {
-      workspace: "~/.aurotrone/workspace",
+      workspace: "~/.max/workspace",
       model: { primary: "lmstudio/my-local-model" },
     },
   },

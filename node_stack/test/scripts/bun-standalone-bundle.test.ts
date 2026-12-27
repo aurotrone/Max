@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);
-const configuredBun = process.env.AUROTRONE_BUN_PATH?.trim();
+const configuredBun = process.env.MAX_BUN_PATH?.trim();
 const bunCommand = configuredBun || "bun";
 const hasBun =
   Boolean(configuredBun) || spawnSync(bunCommand, ["--version"], { timeout: 10_000 }).status === 0;
@@ -80,7 +80,7 @@ for (const mode of ["orphan", "reachable", "declared"]) {
   const entry = path.join(stage, "entry.ts");
   const leaf = path.join(stage, "leaf.ts");
   fs.writeFileSync(entry, 'export function load() { if (BUILD_FLAG) return; return import("./leaf.ts"); }');
-  fs.writeFileSync(leaf, 'export function read() { throw Error("AUROTRONE_UNRENDERED_MODULE_URL:fixture.ts"); }');
+  fs.writeFileSync(leaf, 'export function read() { throw Error("MAX_UNRENDERED_MODULE_URL:fixture.ts"); }');
   const output = path.join(stage, "modules");
   const options = {
     root: stage,
@@ -143,14 +143,14 @@ for (const mode of ["dead", "namespace", "declared"]) {
   const shared = path.join(stage, "shared.ts");
   fs.writeFileSync(entry, 'import { retained } from "./shared.ts"; export const result: number = retained();');
   fs.writeFileSync(guarded, 'export async function load() { if (BUILD_FLAG) return; return import("./shared.ts"); }');
-  fs.writeFileSync(shared, 'export function retained(): number { return 7; } export function unused() { throw Error("AUROTRONE_UNRENDERED_MODULE_URL:shared.ts"); }');
+  fs.writeFileSync(shared, 'export function retained(): number { return 7; } export function unused() { throw Error("MAX_UNRENDERED_MODULE_URL:shared.ts"); }');
   const options = {
     root: stage, entrypoints: [entry, guarded, ...(mode === "declared" ? [shared] : [])],
     outdir: path.join(stage, "modules"), splitting: true, target: "bun", format: "esm",
     metafile: true, minify: { syntax: true }, define: { BUILD_FLAG: String(mode !== "namespace") },
   };
   const first = await bundleStandaloneModules(options, Bun.build);
-  assert.ok((await Promise.all(first.outputs.map(output => output.text()))).some(text => text.includes("AUROTRONE_UNRENDERED_MODULE_URL:")));
+  assert.ok((await Promise.all(first.outputs.map(output => output.text()))).some(text => text.includes("MAX_UNRENDERED_MODULE_URL:")));
   const built = await finalizeStandaloneModules(options, first, Bun.build, createStandaloneSourceParser(), { sourceAot: true });
   assert.equal(built.metafile, first.metafile);
   const check = async () => {
@@ -167,7 +167,7 @@ for (const mode of ["dead", "namespace", "declared"]) {
   if (mode === "dead") assert.equal(namespace, undefined);
   else {
     assert.deepEqual(Object.keys(namespace).sort(), ["retained", "unused"]);
-    assert.throws(() => namespace.unused(), /AUROTRONE_UNRENDERED_MODULE_URL:shared.ts/);
+    assert.throws(() => namespace.unused(), /MAX_UNRENDERED_MODULE_URL:shared.ts/);
   }
 }
 console.log("dead shared export removed; live namespace and declared exports preserved");
@@ -267,7 +267,7 @@ for (const directory of ["first", "second"]) {
     loader: { ".bin": "file" },
     metafile: true,
     naming: { entry: "[dir]/[name].[ext]", chunk: "chunks/[name]-[hash].[ext]" },
-    banner: 'globalThis.__aurotroneStandaloneNativePath = relative => "/relocated/runtime/" + relative;',
+    banner: 'globalThis.__maxStandaloneNativePath = relative => "/relocated/runtime/" + relative;',
     plugins: [{ name: "standalone-imports", setup(build) {
       build.onLoad({ filter: /[.]m?js$/ }, ({ path: filename }) => ({
         contents: rewriteStandaloneImports({ contents: fs.readFileSync(filename, "utf8"), filename, runtimeRoot: runtime, embeddedPaths: {}, moduleAliases: {}, workerThreadsShim: "", parse: createStandaloneSourceParser() }),

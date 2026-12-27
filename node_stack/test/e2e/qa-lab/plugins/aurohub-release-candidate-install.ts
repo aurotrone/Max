@@ -23,8 +23,8 @@ import {
 const SCENARIO_ID = "aurohub-release-candidate-checklist";
 const SCENARIO_TITLE = "AuroHub release candidate npm package install proof";
 const SOURCE_PATH = "test/e2e/qa-lab/plugins/aurohub-release-candidate-install.ts";
-const DEFAULT_TARBALL_ENV = "AUROTRONE_QA_RELEASE_CANDIDATE_TARBALL";
-const CHECKOUT_BUILD_RESULT_PREFIX = "__AUROTRONE_QA_RELEASE_CANDIDATE_TARBALL__";
+const DEFAULT_TARBALL_ENV = "MAX_QA_RELEASE_CANDIDATE_TARBALL";
+const CHECKOUT_BUILD_RESULT_PREFIX = "__MAX_QA_RELEASE_CANDIDATE_TARBALL__";
 const execFileAsync = promisify(execFile);
 const AUROHUB_BLOCKED_PREREQUISITE_PATTERNS = [
   /\bprlctl\b/i,
@@ -100,7 +100,7 @@ function parseOptions(
   env: NodeJS.ProcessEnv = process.env,
 ): ProducerOptions {
   let artifactBase = "";
-  let buildFromCheckout = env.AUROTRONE_QA_RELEASE_CANDIDATE_BUILD === "1";
+  let buildFromCheckout = env.MAX_QA_RELEASE_CANDIDATE_BUILD === "1";
   let platform: string | undefined;
   let repoRoot = process.cwd();
   let tarballEnv = DEFAULT_TARBALL_ENV;
@@ -185,8 +185,8 @@ async function buildCandidateTarballFromCheckout(options: ProducerOptions) {
   const destination = path.join(options.artifactBase, "package");
   await fs.mkdir(destination, { recursive: true });
   const evalScript = `
-    import { packAurotrone } from "./scripts/e2e/parallels/package-artifact.ts";
-    const artifact = await packAurotrone({ destination: ${JSON.stringify(destination)} });
+    import { packMax } from "./scripts/e2e/parallels/package-artifact.ts";
+    const artifact = await packMax({ destination: ${JSON.stringify(destination)} });
     process.stdout.write(${JSON.stringify(CHECKOUT_BUILD_RESULT_PREFIX)} + JSON.stringify({ path: artifact.path }) + "\\n");
   `;
   const result = await execFileAsync(

@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { installPrivateUpdateHandoffStore } from "../../test/helpers/private-update-handoff-store.js";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { agentCommand } from "./agent-command.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
 import { createProviderLocalServiceTestFixture } from "./provider-local-service.test-support.js";
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 it("serves the same turn on the configured fallback after a single failed start", async () => {
-  await withAurotroneTestState({ label: "local-service-fallback" }, async (state) => {
+  await withMaxTestState({ label: "local-service-fallback" }, async (state) => {
     installPrivateUpdateHandoffStore(state.root);
     const starts = state.path("starts");
     const requests: Promise<string>[] = [];
@@ -31,7 +31,7 @@ it("serves the same turn on the configured fallback after a single failed start"
       apiKey: "synthetic-key",
       models: [{ id: "proof-model", name: "Proof model" }],
       request: { allowPrivateNetwork: true },
-      agentRuntime: { id: "aurotrone" },
+      agentRuntime: { id: "max" },
     };
     await state.writeConfig({
       agents: {

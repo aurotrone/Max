@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { ProviderReplayPolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { expectDefined } from "@max/normalization-core";
+import type { ProviderReplayPolicyContext } from "max/plugin-sdk/plugin-entry";
 import { describe, expect, it } from "vitest";
 import { registerProviderWithPluginConfig } from "./provider.test-support.js";
 import { buildGithubCopilotReplayPolicy } from "./replay-policy.js";

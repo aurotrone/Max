@@ -53,12 +53,12 @@ suite.define(() => {
             await gateway.waitForRequest("sessions.messages.subscribe");
             await page.locator(".sidebar-issues-button:visible").click();
             const card = page.locator(
-              'aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]',
+              'max-sidebar-update-card[data-attention-kind="updateAvailable"]',
             );
             await card.locator("summary").click();
             await card.locator(".sidebar-update-card__action").click();
           }
-          const modal = page.locator("aurotrone-modal-dialog");
+          const modal = page.locator("max-modal-dialog");
           const confirm = modal.getByRole("button", { name: "Update and restart", exact: true });
           await confirm.waitFor();
           expect(await gateway.getRequests("update.run")).toHaveLength(0);
@@ -67,7 +67,7 @@ suite.define(() => {
           await gateway.waitForRequest("update.run");
           const busy = modal.getByRole("button", { name: "Updating…", exact: true });
           await expect.poll(() => busy.isDisabled()).toBe(true);
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(
               page,
               modal.locator(".oc-dialog"),
@@ -90,7 +90,7 @@ suite.define(() => {
             await gateway.waitForRequest("update.runs.get");
             expect.soft(await modal.textContent()).toContain(waiting);
             await gateway.resolveDeferred("update.runs.get", { run });
-            const report = modal.locator("aurotrone-update-run-view");
+            const report = modal.locator("max-update-run-view");
             await report.waitFor();
             expect(await report.textContent()).toContain("Downloading the update package.");
             expect(await modal.textContent()).not.toContain(waiting);
@@ -100,7 +100,7 @@ suite.define(() => {
               message: "Synthetic update admission refused.",
             });
             await modal
-              .getByText("Couldn’t update Aurotrone. Synthetic update admission refused.", {
+              .getByText("Couldn’t update Max. Synthetic update admission refused.", {
                 exact: true,
               })
               .waitFor();
@@ -109,7 +109,7 @@ suite.define(() => {
           }
           expect(await gateway.getRequests("update.run")).toHaveLength(1);
           await modal
-            .locator("aurotrone-modal-actions")
+            .locator("max-modal-actions")
             .getByRole("button", { name: "Close", exact: true })
             .click();
           await modal.waitFor({ state: "detached" });

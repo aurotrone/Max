@@ -1,17 +1,17 @@
 import type { messagingApi } from "@line/bot-sdk";
 import {
   resolveGatewayPublicOrigin,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { getFileExtension, mimeTypeFromFilePath } from "aurotrone/plugin-sdk/media-mime";
-import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
-import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { getFileExtension, mimeTypeFromFilePath } from "max/plugin-sdk/media-mime";
+import type { OutboundMediaLoadOptions } from "max/plugin-sdk/outbound-media";
+import { resolvePinnedHostnameWithPolicy, type SsrFPolicy } from "max/plugin-sdk/ssrf-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { isHttpsUrl, isLocalLineMediaSource } from "./media-url.js";
 import type { LineOutboundMediaKind } from "./types.js";
 
 type ResolveLineOutboundMediaOpts = {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   accountId?: string;
   mediaAccess?: OutboundMediaLoadOptions["mediaAccess"];
   mediaKind?: LineOutboundMediaKind;

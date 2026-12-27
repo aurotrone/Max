@@ -1,9 +1,9 @@
-import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { buildManifestModelProviderConfig } from "max/plugin-sdk/provider-catalog-shared";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+} from "max/plugin-sdk/provider-model-shared";
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const META_BASE_URL = manifest.modelCatalog.providers.meta.baseUrl;
 export const META_MODEL_CATALOG = manifest.modelCatalog.providers.meta.models;

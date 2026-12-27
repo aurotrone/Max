@@ -1,6 +1,6 @@
 import { toUSVString } from "node:util";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { jsonArrayTextElement } from "../infra/database-engine/json-values.js";
 import {
   createSqliteQueryCache,

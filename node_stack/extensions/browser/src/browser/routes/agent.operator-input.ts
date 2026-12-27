@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/security-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { ACT_MAX_BATCH_ACTIONS } from "../act-policy.js";
 import { resolveCdpTabOwnership } from "../cdp.helpers.js";
 import { BROWSER_ACT_ERROR_CODES } from "../errors.js";

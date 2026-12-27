@@ -49,7 +49,7 @@ describe("check-release-metadata-only", () => {
   });
 
   it("preserves refs, staged bytes, and worktree overlay through the CLI", () => {
-    const root = tempDirs.make("aurotrone-release-metadata-mobile-");
+    const root = tempDirs.make("max-release-metadata-mobile-");
     const at = (file: string) => path.join(root, file);
     const runMetadata = (args: string[]) =>
       spawnSync(process.execPath, [...scriptArgs, ...args], {
@@ -57,7 +57,7 @@ describe("check-release-metadata-only", () => {
         env: { ...process.env, TSX_TSCONFIG_PATH: path.join(repoRoot, "tsconfig.json") },
         encoding: "utf8",
       });
-    const manifestPath = at("apps/macos/Sources/Aurotrone/Resources/Info.plist");
+    const manifestPath = at("apps/macos/Sources/Max/Resources/Info.plist");
     const writeVersion = (version: string, channel?: string) =>
       fs.writeFileSync(
         manifestPath,
@@ -76,14 +76,14 @@ describe("check-release-metadata-only", () => {
         "--head",
         head,
         "--",
-        "apps/macos/Sources/Aurotrone/Resources/Info.plist",
+        "apps/macos/Sources/Max/Resources/Info.plist",
       ]);
     fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
     writeVersion("2026.8.1");
     git("init", "-q");
-    git("config", "user.name", "Aurotrone Test");
-    git("config", "user.email", "test@aurotrone.invalid");
-    git("add", "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+    git("config", "user.name", "Max Test");
+    git("config", "user.email", "test@max.invalid");
+    git("add", "apps/macos/Sources/Max/Resources/Info.plist");
     git("commit", "-qm", "baseline");
 
     writeVersion("2026.8.2");
@@ -91,7 +91,7 @@ describe("check-release-metadata-only", () => {
     expect(accepted.status, accepted.stderr).toBe(0);
     expect(accepted.stderr).toContain("[release-metadata] ok (1 files)");
 
-    git("add", "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+    git("add", "apps/macos/Sources/Max/Resources/Info.plist");
     writeVersion("2026.8.2", "stable");
     const staged = runMetadata(["--staged"]);
     expect(staged.status, staged.stderr).toBe(0);
@@ -101,15 +101,15 @@ describe("check-release-metadata-only", () => {
     const rejected = compareHead();
     expect(rejected.status).toBe(1);
     expect(rejected.stderr).toContain(
-      "apps/macos/Sources/Aurotrone/Resources/Info.plist: changed outside recognized version/build literals",
+      "apps/macos/Sources/Max/Resources/Info.plist: changed outside recognized version/build literals",
     );
 
-    git("add", "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+    git("add", "apps/macos/Sources/Max/Resources/Info.plist");
     git("commit", "-qm", "incoming metadata");
     const incoming = git("rev-parse", "HEAD");
     git("switch", "--detach", head);
     writeVersion("2026.8.3", "stable");
-    git("add", "apps/macos/Sources/Aurotrone/Resources/Info.plist");
+    git("add", "apps/macos/Sources/Max/Resources/Info.plist");
     const based = runMetadata(["--staged", "--base", incoming]);
     expect(based.status, based.stderr).toBe(0);
     expect(based.stderr).toContain("[release-metadata] ok (1 files)");
@@ -117,7 +117,7 @@ describe("check-release-metadata-only", () => {
   });
 
   itUnix("fails with an actionable timeout when git diff hangs", () => {
-    const tempDir = tempDirs.make("aurotrone-release-metadata-git-");
+    const tempDir = tempDirs.make("max-release-metadata-git-");
     const gitPath = path.join(tempDir, "git");
     fs.writeFileSync(
       gitPath,
@@ -131,7 +131,7 @@ describe("check-release-metadata-only", () => {
         cwd: repoRoot,
         env: {
           ...process.env,
-          AUROTRONE_RELEASE_METADATA_GIT_TIMEOUT_MS: timeout,
+          MAX_RELEASE_METADATA_GIT_TIMEOUT_MS: timeout,
           PATH: `${tempDir}${path.delimiter}${process.env.PATH ?? ""}`,
         },
         encoding: "utf8",

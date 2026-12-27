@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Transport, JSONRPCMessage } from "@modelcontextprotocol/client";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { VERSION } from "../version.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
@@ -32,7 +32,7 @@ export async function requestMcpEvent(params: {
   server: unknown;
   method: McpEventRequestMethod;
   params?: Record<string, unknown>;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentDir?: string;
   requesterScope?: SessionMcpRequesterScope;
   signal?: AbortSignal;
@@ -107,7 +107,7 @@ export async function requestMcpEvent(params: {
         ...params.params,
         _meta: {
           "io.modelcontextprotocol/protocolVersion": MCP_EVENTS_PROTOCOL_VERSION,
-          "io.modelcontextprotocol/clientInfo": { name: "aurotrone", version: VERSION },
+          "io.modelcontextprotocol/clientInfo": { name: "max", version: VERSION },
           "io.modelcontextprotocol/clientCapabilities": {},
         },
       },

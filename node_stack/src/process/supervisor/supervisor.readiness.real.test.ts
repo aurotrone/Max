@@ -41,8 +41,8 @@ it.skipIf(process.platform !== "linux").for(["consume", "cancel"] as const)(
   "observes root output before settling private input after root exit: %s",
   { timeout: 15_000 },
   async (operation, { signal }) => {
-    vi.stubEnv("AUROTRONE_SERVICE_MARKER", "");
-    const cwd = tempDirs.make("aurotrone-supervisor-private-input-");
+    vi.stubEnv("MAX_SERVICE_MARKER", "");
+    const cwd = tempDirs.make("max-supervisor-private-input-");
     const release = path.join(cwd, "read-secret");
     const receipt = path.join(cwd, "receipt.json");
     const identities = path.join(cwd, "pids.json");

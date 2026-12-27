@@ -42,7 +42,7 @@ describe("offerInvalidConfigRecovery", () => {
     mocks.confirm.mockResolvedValue(false);
     const retry = vi.fn(async () => {});
     await expect(offerInvalidConfigRecovery({ runtime, retry })).resolves.toBe(false);
-    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     expect(mocks.runDoctor).not.toHaveBeenCalled();
     expect(retry).not.toHaveBeenCalled();
   });
@@ -53,7 +53,7 @@ describe("offerInvalidConfigRecovery", () => {
     const retry = vi.fn(async () => {});
     await expect(offerInvalidConfigRecovery({ runtime, retry })).resolves.toBe(false);
     expect(runtime.error).toHaveBeenCalledTimes(1);
-    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(mocks.runDoctor).not.toHaveBeenCalled();
     expect(retry).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe("offerInvalidConfigRecovery", () => {
 
   it("gives a launcher child's unanswered prompt back to the launcher after 30 seconds", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "1");
+    vi.stubEnv("MAX_LAUNCHER_IPC", "1");
     mocks.confirm.mockImplementation(
       (_question: string, _defaultYes: boolean, signal: AbortSignal) =>
         new Promise((_resolve, reject) => {
@@ -72,13 +72,13 @@ describe("offerInvalidConfigRecovery", () => {
     const recovery = offerInvalidConfigRecovery({ runtime, retry: vi.fn() });
     await vi.advanceTimersByTimeAsync(30_000);
     await expect(recovery).resolves.toBe(false);
-    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("aurotrone doctor --fix"));
+    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("max doctor --fix"));
     expect(mocks.runDoctor).not.toHaveBeenCalled();
   });
 
   it("runs doctor when a launcher child answers before the deadline", async () => {
     vi.useFakeTimers();
-    vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "1");
+    vi.stubEnv("MAX_LAUNCHER_IPC", "1");
     const retry = vi.fn(async () => {});
     await expect(offerInvalidConfigRecovery({ runtime: createTestRuntime(), retry })).resolves.toBe(
       true,
@@ -102,7 +102,7 @@ describe("offerInvalidConfigRecovery", () => {
   it("reports one failed retry without running doctor again", async () => {
     const runtime = createTestRuntime();
     const retry = vi.fn(async () => {
-      throw createInvalidConfigError("/tmp/aurotrone.json", "- gateway.port: invalid");
+      throw createInvalidConfigError("/tmp/max.json", "- gateway.port: invalid");
     });
     await expect(offerInvalidConfigRecovery({ runtime, retry })).resolves.toBe(false);
     expect(mocks.runDoctor).toHaveBeenCalledOnce();

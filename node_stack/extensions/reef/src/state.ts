@@ -1,8 +1,8 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import type { PluginRuntime } from "max/plugin-sdk/core";
 import type {
   PluginStateKeyedStore,
   PluginStateOperationReceipt,
-} from "aurotrone/plugin-sdk/plugin-state-runtime";
+} from "max/plugin-sdk/plugin-state-runtime";
 import { fromBase64url } from "../protocol/encoding.js";
 import type { ReviewApproval, ReviewDecisionState, ReviewRequest } from "../protocol/pipeline.js";
 import { openReefAuditStore } from "./audit-state.js";

@@ -7,8 +7,8 @@ import { withCliProcessScope } from "../cli/runtime-cleanup-scope.js";
 import { closeCliResources } from "../cli/runtime-cleanup.js";
 import { withPluginSourceCaptureStorage } from "../plugins/plugin-source-capture-context.js";
 import { defaultRuntime } from "../runtime.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorLintCliInProcess } from "./doctor-lint-runner.js";
 
@@ -43,7 +43,7 @@ async function inspect(): Promise<NativeObservation> {
     Symbol.for("doctor-native-capture-proof"),
   );
   assert(observed, "Doctor did not inspect the native plugin");
-  assert.notEqual(observed.privateStateDir, process.env.AUROTRONE_STATE_DIR);
+  assert.notEqual(observed.privateStateDir, process.env.MAX_STATE_DIR);
   assert.equal(fs.existsSync(observed.privateStateDir), false);
   assert.equal(fs.existsSync(observed.image), true);
   assert.equal(fs.readFileSync(observed.companion, "utf8"), "retained native companion");
@@ -51,7 +51,7 @@ async function inspect(): Promise<NativeObservation> {
     path: fs.realpathSync(observed.companion),
   });
   assert.equal(
-    fs.existsSync(path.join(process.env.AUROTRONE_STATE_DIR!, "tmp", "plugin-captures")),
+    fs.existsSync(path.join(process.env.MAX_STATE_DIR!, "tmp", "plugin-captures")),
     false,
   );
   return observed;
@@ -59,22 +59,22 @@ async function inspect(): Promise<NativeObservation> {
 
 void runCliWithExitFinalization({
   async run() {
-    const originalState = process.env.AUROTRONE_STATE_DIR!;
+    const originalState = process.env.MAX_STATE_DIR!;
     const observed = [await inspect()];
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     const privateState = process.argv[2]!;
-    const privateDatabase = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: privateState });
+    const privateDatabase = resolveMaxStateSqlitePath({ MAX_STATE_DIR: privateState });
     fs.mkdirSync(path.dirname(privateDatabase), { recursive: true });
-    fs.copyFileSync(resolveAurotroneStateSqlitePath(), privateDatabase);
+    fs.copyFileSync(resolveMaxStateSqlitePath(), privateDatabase);
     try {
       observed.push(
         await withPluginSourceCaptureStorage(
           { stateDir: originalState, placement: "temporary" },
-          () => withEnvAsync({ AUROTRONE_STATE_DIR: privateState }, inspect),
+          () => withEnvAsync({ MAX_STATE_DIR: privateState }, inspect),
         ),
       );
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       fs.rmSync(privateState, { recursive: true });
     }
     assert.notEqual(observed[0]!.image, observed[1]!.image);

@@ -1,6 +1,6 @@
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { readNonBlankString } from "@max/normalization-core/string-coerce";
 import { coerceSecretRef, isLegacySecretRefWithoutProvider } from "../../config/types.secrets.js";
 import { AUTH_STORE_VERSION, authProfilesLog } from "./constants.js";
 import { normalizeRawCredentialEntry } from "./persisted-credential.js";
@@ -111,7 +111,7 @@ export function coercePersistedAuthProfileStore(raw: unknown): AuthProfileStore 
           coerceSecretRef(value.token) !== null))
     ) {
       throw new Error(
-        "Auth profile credential fields require migration; run aurotrone doctor --fix.",
+        "Auth profile credential fields require migration; run max doctor --fix.",
       );
     }
     const parsed = parseCredentialEntry(value);

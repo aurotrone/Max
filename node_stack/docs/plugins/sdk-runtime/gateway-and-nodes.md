@@ -30,9 +30,9 @@ api.registerService({
 });
 ```
 
-Import `AurotronePluginServiceV2`, `AurotronePluginServiceContextV2`, and
-`PluginServiceSchedulerV1` from `aurotrone/plugin-sdk/plugin-entry`.
-`AurotronePluginService` and `AurotronePluginServiceContext` still work; their
+Import `MaxPluginServiceV2`, `MaxPluginServiceContextV2`, and
+`PluginServiceSchedulerV1` from `max/plugin-sdk/plugin-entry`.
+`MaxPluginService` and `MaxPluginServiceContext` still work; their
 scheduler field is optional.
 
 `schedule` accepts an absolute `atMs` or a relative `delayMs`:
@@ -59,13 +59,13 @@ retry.
 **Channel adapters** opt in with `apiVersion: 2`. Their `startAccount` and
 `stopAccount` callbacks receive `ChannelGatewayContextV2` with a required account
 scheduler. Import that context and `ChannelGatewayAdapterV2` from
-`aurotrone/plugin-sdk/channel-contract`. `ChannelPlugin<Account, Probe, Audit>` and
+`max/plugin-sdk/channel-contract`. `ChannelPlugin<Account, Probe, Audit>` and
 `createChatChannelPlugin` default to version 1; use
 `ChannelPlugin<Account, Probe, Audit, 2>` or the fourth `createChatChannelPlugin`
 type argument for version 2.
 
 Published factories whose older signatures did not accept a scheduler can call
-`resolvePluginServiceScheduler` from `aurotrone/plugin-sdk/runtime` in their
+`resolvePluginServiceScheduler` from `max/plugin-sdk/runtime` in their
 version 1 adapter. It accepts an explicit handle or uses the current service,
 account, or CLI lifetime, and rejects when none is active.
 
@@ -78,7 +78,7 @@ runtime must stay pending until that runtime closes.
 ### Request authority
 
 A Gateway-authenticated HTTP route or registered operator RPC handler can call
-`getGatewayRequestAuthorityV1()` from `aurotrone/plugin-sdk/gateway-request-authority`.
+`getGatewayRequestAuthorityV1()` from `max/plugin-sdk/gateway-request-authority`.
 It returns the request's scopes, an optional client IP, and the plugin ID of any
 access grant the caller's role requires. `personProfileId` identifies an
 authenticated individual; use `attributionProfileId` for display.
@@ -96,7 +96,7 @@ Gateway handler context does not expose `chatAbortControllers` or
 `chatQueuedTurns`; reading either fails with code `PLUGIN_CAPABILITY_REMOVED`.
 
 An authenticated plugin handler can call existing Gateway methods through
-`dispatchGatewayMethod` from `aurotrone/plugin-sdk/gateway-method-runtime` when its manifest declares
+`dispatchGatewayMethod` from `max/plugin-sdk/gateway-method-runtime` when its manifest declares
 `contracts: { gatewayMethodDispatch: ["authenticated-request"] }`. The call keeps
 the current client and its scopes:
 
@@ -165,7 +165,7 @@ finishes:
 Release every borrow on failed startup, replacement, and service cleanup.
 
 For tool presentation, `readGatewayToolOperatorScopes()` from
-`aurotrone/plugin-sdk/agent-harness-runtime` returns a copy of the current
+`max/plugin-sdk/agent-harness-runtime` returns a copy of the current
 operator's scopes, or `undefined` for system and local calls. It grants nothing.
 
 ### Person access lifetimes
@@ -393,7 +393,7 @@ grant.
     | `maxMessageBytes`             | 100 MiB           | Can be reduced, never above 100 MiB.                                                                       |
     | `maxOutstandingDeliveryBytes` | `maxMessageBytes` | Total size of messages whose async listeners have not settled. At least `maxMessageBytes`, at most 100 MiB. |
 
-    - Register the single message listener right after `openDuplex` resolves. Until then, Aurotrone buffers at most eight messages and 1 MiB total; exceeding either closes the invocation.
+    - Register the single message listener right after `openDuplex` resolves. Until then, Max buffers at most eight messages and 1 MiB total; exceeding either closes the invocation.
     - A listener error, caller abort, `close()`, node disconnect, pairing change, plugin reload, or Gateway shutdown closes the channel and cancels node work. Channels do not reconnect.
     - `channel.closed` resolves with the command result or rejects with the node, authorization, transport, or cancellation error.
 
@@ -428,7 +428,7 @@ grant.
     Register `frames.onMessage(...)` before sending; `openDuplex` resolves only
     after the node's listener exists. Terminal-style commands can still use the
     raw `emitChunk` and `onInput` helpers. Interactive commands using
-    `runNodePtyCommand` from `aurotrone/plugin-sdk/node-host` can pass an
+    `runNodePtyCommand` from `max/plugin-sdk/node-host` can pass an
     `assertCurrent` callback, checked right before spawning.
 
     **Node-invoke policies.** Set `agentTool.defaultPlatforms` for non-dangerous
@@ -471,7 +471,7 @@ hosts and older hosts omit them, so feature-detect each one.
 `removeStaleJobFamily`, and:
 
 - `enqueueRun(id, mode)` for service-owned work through the normal cron queue. Use `"if-enabled"` to run immediately without overriding a disabled job.
-- `await cron.isEnabled()` returns whether automatic scheduling is enabled, including the `AUROTRONE_SKIP_CRON` override. Job CRUD still works when it is disabled.
+- `await cron.isEnabled()` returns whether automatic scheduling is enabled, including the `MAX_SKIP_CRON` override. Job CRUD still works when it is disabled.
 - `readEventSources()` returns `jobId`, `sourceIdentity`, `enabled`, and source `options` for the plugin's own Automation event sources.
 - `runEvent(id, input)` takes the event envelope and an ingress claim token, and returns `transferred` with a run receipt, `pending` when busy, paused, or stopped, or `invalidated` for a retired source. Do not mark a pending event complete.
 
@@ -562,7 +562,7 @@ api.registerService({
 
 ## Publication-reader device admission
 
-`aurotrone/plugin-sdk/gateway-runtime` exports
+`max/plugin-sdk/gateway-runtime` exports
 `prepareGatewayPublicationReaderV1(request)` for a registered publication reader.
 It returns the authenticated `deviceId` and an `assertCurrent()` guard, not a
 person profile or reusable credential. Call the guard after awaited source reads
@@ -578,7 +578,7 @@ publication grant and apply its group and person selection before each disclosur
 ### Existing named reader identity
 
 `loadGatewayReaderIdentityV1(identityKey)` from
-`aurotrone/plugin-sdk/gateway-runtime` reads a preprovisioned signing identity from
+`max/plugin-sdk/gateway-runtime` reads a preprovisioned signing identity from
 host credential storage. Empty, whitespace-padded, and `primary` keys are
 rejected, and missing identities throw; it never creates a device. Pass the
 identity to `GatewayClient` with an explicit device token. It is signing

@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveSqliteAgentId } from "../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import type { SessionPendingInputAuthorityFacts } from "../config/sessions/session-pending-input-authority.js";
@@ -22,15 +22,15 @@ import {
   type DatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { MaxAgentDatabase } from "../state/max-agent-db-contract.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import type {
   AgentDatabaseRequestExecutionSource,
-  AurotroneAgentDatabaseAdmissionExecution,
-} from "../state/aurotrone-agent-execution-admission-contract.js";
-import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+  MaxAgentDatabaseAdmissionExecution,
+} from "../state/max-agent-execution-admission-contract.js";
+import { toAgentExecutionConstraints } from "../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
+import { runMaxAgentWorkerWrite } from "../state/max-agent-write-admission.js";
 import {
   assertClientVoiceSessionSettlementCurrent,
   captureClientVoiceSessionSettlementContext,
@@ -44,8 +44,8 @@ import type { VoiceSessionMutation } from "./client-voice-session-write.kernel.j
 
 export function captureClientVoiceSessionSourceOptions(agentId: string) {
   const env = cloneEnvWithPlatformSemantics(process.env);
-  env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  const path = resolveAurotroneAgentSqlitePath({ agentId, env });
+  env.MAX_STATE_DIR = resolveStateDir(env);
+  const path = resolveMaxAgentSqlitePath({ agentId, env });
   return { agentId, env, path };
 }
 
@@ -85,7 +85,7 @@ export async function captureClientVoiceEntrySource(
     assertCurrent();
     const observed = resolved.identity;
     const options = { agentId: target.agentId, path: observed.canonicalPath, env: original.env };
-    const execution = await captureAurotroneAgentDatabaseExecutionAsync(
+    const execution = await captureMaxAgentDatabaseExecutionAsync(
       options,
       {
         expectedIdentity: toAgentExecutionConstraints(observed).expectedIdentity,
@@ -179,19 +179,19 @@ export function captureClientVoiceSessionWriter(params: {
   const options =
     params.physicalSource?.options ?? captureClientVoiceSessionSourceOptions(params.agentId);
   params.physicalSource?.assertCurrent();
-  let execution: Awaited<ReturnType<typeof captureAurotroneAgentDatabaseExecutionAsync>> | undefined;
+  let execution: Awaited<ReturnType<typeof captureMaxAgentDatabaseExecutionAsync>> | undefined;
   const pending = (
     params.physicalSource
       ? params.physicalSource
           .prepare()
           .then((identity) =>
-            captureAurotroneAgentDatabaseExecutionAsync(
+            captureMaxAgentDatabaseExecutionAsync(
               options,
               { expectedIdentity: toAgentExecutionConstraints(identity).expectedIdentity },
               "inherit",
             ),
           )
-      : captureAurotroneAgentDatabaseExecutionAsync(options, {}, "inherit")
+      : captureMaxAgentDatabaseExecutionAsync(options, {}, "inherit")
   ).then((retained) => {
     execution = retained;
     return retained;
@@ -289,7 +289,7 @@ export function captureClientVoiceSessionWriter(params: {
   ): Promise<T | ClientVoiceSessionRecord | undefined> {
     const mutation = structuredClone(input);
     const source = createSource(authority);
-    return runAurotroneAgentWorkerWrite(options, async () => {
+    return runMaxAgentWorkerWrite(options, async () => {
       const retained = await ready;
       if (mutation.kind === "create") {
         await retained.prepare(source);
@@ -358,15 +358,15 @@ export function captureClientVoiceSessionWriter(params: {
         assertDatabasePathIdentity(options.path, identity);
       }
     },
-    get admissionExecution(): AurotroneAgentDatabaseAdmissionExecution {
+    get admissionExecution(): MaxAgentDatabaseAdmissionExecution {
       return preparedExecution();
     },
     prepare: () => ready,
-    adoptNativeDatabase: (database: AurotroneAgentDatabase) =>
+    adoptNativeDatabase: (database: MaxAgentDatabase) =>
       preparedExecution().adoptNativeDatabase(database),
     release: async () => (await pending).release(),
     read(voiceSessionId: string) {
-      return runAurotroneAgentWorkerWrite(options, async () =>
+      return runMaxAgentWorkerWrite(options, async () =>
         (await ready).runExisting(createSource(), async (worker) => {
           const result = await worker.execute({
             type: "voice.session.read",
@@ -467,13 +467,13 @@ export async function prepareClientVoiceSessionSourceChecks(
     };
   }
   const [
-    { retainAurotroneAgentDatabaseReadOnly },
-    { readAurotroneAgentDatabaseIdentity },
+    { retainMaxAgentDatabaseReadOnly },
+    { readMaxAgentDatabaseIdentity },
     { readSessionSourceValidation },
     { hasSqliteSessionOwnerColumns },
   ] = await Promise.all([
-    import("../state/aurotrone-agent-db-readonly.js"),
-    import("../state/aurotrone-agent-db-identity.js"),
+    import("../state/max-agent-db-readonly.js"),
+    import("../state/max-agent-db-identity.js"),
     import("../config/sessions/session-source-predicate.worker.js"),
     import("../config/sessions/session-accessor.sqlite-owner-projection.js"),
   ]);
@@ -496,7 +496,7 @@ export async function prepareClientVoiceSessionSourceChecks(
         }
       };
       assertPathsCurrent();
-      const retained = retainAurotroneAgentDatabaseReadOnly({
+      const retained = retainMaxAgentDatabaseReadOnly({
         ...writer.options,
         agentId: source.agentId,
         path: source.path,
@@ -505,7 +505,7 @@ export async function prepareClientVoiceSessionSourceChecks(
         throw new Error("Voice session source is unavailable");
       }
       resources.push(retained.claim);
-      const identity = readAurotroneAgentDatabaseIdentity(retained.database);
+      const identity = readMaxAgentDatabaseIdentity(retained.database);
       if (
         identity.identity !== source.databaseIdentity ||
         identity.birthtime !== source.databaseBirthtime

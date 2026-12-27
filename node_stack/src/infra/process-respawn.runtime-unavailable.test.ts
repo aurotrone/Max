@@ -17,7 +17,7 @@ type ProbeResult = Pick<
 >;
 
 const io = vi.hoisted(() => ({
-  systemdSupported: vi.fn<typeof import("@aurotrone/proc-safe/systemd").isSupported>(),
+  systemdSupported: vi.fn<typeof import("@max/proc-safe/systemd").isSupported>(),
   probe:
     vi.fn<
       (
@@ -37,7 +37,7 @@ const io = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Observe capability preparation without loading the host's native helper.
-vi.mock("@aurotrone/proc-safe/systemd", () => ({ isSupported: io.systemdSupported }));
+vi.mock("@max/proc-safe/systemd", () => ({ isSupported: io.systemdSupported }));
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   return {
@@ -92,7 +92,7 @@ vi.mock("../daemon/launchd-runtime.js", () => ({
 // mock-isolation: Observe the lifecycle request without signaling the Vitest process.
 vi.mock("./restart.js", () => ({
   requestGatewayRestartWithSignalAdmission: io.restart,
-  triggerAurotroneRestart: vi.fn(),
+  triggerMaxRestart: vi.fn(),
 }));
 // mock-isolation: The final operator log is the completion signal; no file or console output.
 vi.mock("../logging/subsystem.js", () => ({
@@ -108,11 +108,11 @@ let recovery: RecoveryOwner;
 let nativeWorkerRecovery: NativeWorkerRecoveryOwner;
 let finished: ReturnType<typeof createDeferredCore<void>>;
 let release: (() => void) | undefined;
-const environment = captureEnv(["AUROTRONE_STATE_DIR", "NODE_OPTIONS"]);
+const environment = captureEnv(["MAX_STATE_DIR", "NODE_OPTIONS"]);
 const nodePath = "/fixture/current/bin/node";
 const serviceEnv = { PATH: "/fixture/current/bin", NODE_OPTIONS: "--no-warnings" };
 const serviceCommand = {
-  programArguments: [nodePath, "/fixture/aurotrone.mjs", "gateway", "run"],
+  programArguments: [nodePath, "/fixture/max.mjs", "gateway", "run"],
   workingDirectory: "/fixture/service",
   environment: serviceEnv,
 };
@@ -128,8 +128,8 @@ const loadedJob = {
   ...serviceState,
   launchAgent: {
     ...serviceCommand,
-    target: "gui/501/ai.aurotrone.gateway",
-    sourcePath: "/fixture/Library/LaunchAgents/ai.aurotrone.gateway.plist",
+    target: "gui/501/ai.max.gateway",
+    sourcePath: "/fixture/Library/LaunchAgents/ai.max.gateway.plist",
     program: nodePath,
   },
 };
@@ -144,12 +144,12 @@ const probeResult = (stdout: string, stderr = "", status = 0) => ({
 
 beforeEach(async () => {
   vi.resetModules();
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.childRuntimeViability"));
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayNativeWorkerRecovery"));
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayWorkAdmissionState"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.childRuntimeViability"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.gatewayNativeWorkerRecovery"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.gatewayWorkAdmissionState"));
   vi.clearAllMocks();
   io.systemdSupported.mockReturnValue(true);
-  process.env.AUROTRONE_STATE_DIR = "/fixture/runtime-recovery-state";
+  process.env.MAX_STATE_DIR = "/fixture/runtime-recovery-state";
   process.env.NODE_OPTIONS = "--trace-warnings";
   finished = createDeferredCore();
   io.warn.mockImplementation(() => finished.resolve());
@@ -168,9 +168,9 @@ afterEach(() => {
   release?.();
   release = undefined;
   environment.restore();
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.childRuntimeViability"));
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayNativeWorkerRecovery"));
-  Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.gatewayWorkAdmissionState"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.childRuntimeViability"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.gatewayNativeWorkerRecovery"));
+  Reflect.deleteProperty(globalThis, Symbol.for("max.gatewayWorkAdmissionState"));
   vi.restoreAllMocks();
 });
 

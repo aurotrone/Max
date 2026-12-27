@@ -56,12 +56,12 @@ import {
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as pluginRuntime from "../plugins/runtime.js";
 import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { buildStatusText, buildStatusReplyParts } from "./status-text.js";
 
@@ -121,7 +121,7 @@ const params = (patch: Partial<Params> = {}): Params => ({
   statusChannel: "mobilechat",
   provider: "openai",
   model: "gpt-5.4-mini",
-  resolvedHarness: "aurotrone",
+  resolvedHarness: "max",
   resolvedVerboseLevel: "off",
   resolvedReasoningLevel: "off",
   resolveDefaultThinkingLevel: async () => undefined,
@@ -158,9 +158,9 @@ async function expectText(
   }
 }
 describe("prepared status", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   beforeEach(async () => {
-    state = await createAurotroneTestState({ label: "status-text" });
+    state = await createMaxTestState({ label: "status-text" });
     mocks.cost
       .mockReset()
       .mockResolvedValue({ summaries: [null], cacheStatus: { status: "partial" } });
@@ -200,13 +200,13 @@ describe("prepared status", () => {
           provider: "fixture",
           modelId: "model",
           wireModelId: "model",
-          runtime: "aurotrone",
+          runtime: "max",
         });
       if (agentProfile === undefined) {
         expect(execute).toThrow("Unknown profile: unknown/missing");
         await expect(prepared(input)).rejects.toThrow("Unknown profile: unknown/missing");
       } else {
-        expect(execute().modelProfile.resolved.profileId).toBe("aurotrone/base");
+        expect(execute().modelProfile.resolved.profileId).toBe("max/base");
         await expect(prepared(input)).resolves.toHaveProperty(
           "text",
           expect.stringContaining("think low"),
@@ -220,7 +220,7 @@ describe("prepared status", () => {
     async (resolvedThinkLevel) => {
       await expectText(
         render({
-          cfg: { agents: { defaults: { modelProfile: "aurotrone/zai-glm-5-3" } } },
+          cfg: { agents: { defaults: { modelProfile: "max/zai-glm-5-3" } } },
           provider: "zai",
           model: "glm-5.2",
           thinkingCatalog: [
@@ -271,14 +271,14 @@ describe("prepared status", () => {
       name: "incompatible embedded model without a catalog row",
       provider: "anthropic",
       model: "claude-sonnet-4-6",
-      runtime: "aurotrone",
+      runtime: "max",
       error: "Explicit profile does not apply",
     },
   ])(
     "validates named status profiles only against concrete native identity: $name",
     async (fixture) => {
       const result = prepared({
-        cfg: { agents: { defaults: { modelProfile: fixture.profile ?? "aurotrone/openai-gpt-5" } } },
+        cfg: { agents: { defaults: { modelProfile: fixture.profile ?? "max/openai-gpt-5" } } },
         provider: fixture.provider,
         model: fixture.model,
         resolvedHarness: fixture.runtime ?? "codex",
@@ -297,11 +297,11 @@ describe("prepared status", () => {
   );
 
   it.each([
-    ["google", "gemini-3.5-flash", "aurotrone", "medium", 1],
+    ["google", "gemini-3.5-flash", "max", "medium", 1],
     ["google", "gemini-3.5-flash", "google-gemini-cli", "low", 0],
     ["meta", "muse-spark-1.3", "muse", "high", 1],
-    ["meta", "muse-spark-1.2", "aurotrone", "high", 1],
-    ["meta", "muse-spark-1.2-preview", "aurotrone", "low", 1],
+    ["meta", "muse-spark-1.2", "max", "high", 1],
+    ["meta", "muse-spark-1.2-preview", "max", "low", 1],
   ] as const)(
     "prepares automatic reasoning only for applicable %s/%s profiles on %s",
     async (provider, model, runtime, expected, preparations) => {
@@ -317,7 +317,7 @@ describe("prepared status", () => {
       const row = {
         provider,
         id: model,
-        nativeRuntime: runtime === "aurotrone" ? undefined : runtime,
+        nativeRuntime: runtime === "max" ? undefined : runtime,
         reasoning: true,
         [PREPARED_THINKING_POLICY]: policy,
       };
@@ -341,7 +341,7 @@ describe("prepared status", () => {
     const nativeRuntime = "google-gemini-cli";
     await expect(
       prepared({
-        cfg: { agents: { defaults: { modelProfile: "aurotrone/google-gemini-3-5-flash" } } },
+        cfg: { agents: { defaults: { modelProfile: "max/google-gemini-3-5-flash" } } },
         provider,
         model,
         resolvedHarness: nativeRuntime,
@@ -559,7 +559,7 @@ describe("prepared status", () => {
       resolveThinkingSelectionForModel({
         provider,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [row],
         preparedModelProfile,
       }).level,
@@ -668,7 +668,7 @@ describe("prepared status", () => {
       const selection = resolveThinkingSelectionForModel({
         provider,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [row],
         preparedModelProfile,
       });
@@ -680,7 +680,7 @@ describe("prepared status", () => {
         resolveThinkingSelectionForModel({
           provider,
           model: fallbackModelId,
-          agentRuntime: "aurotrone",
+          agentRuntime: "max",
           level: selection.requestedLevel,
           catalog: [{ ...row, id: fallbackModelId, reasoning: true, thinkingLevelMap: undefined }],
         }).level,
@@ -896,7 +896,7 @@ describe("prepared status", () => {
       const selection = resolveThinkingSelectionForModel({
         provider,
         model,
-        agentRuntime: "aurotrone",
+        agentRuntime: "max",
         catalog: [row],
         preparedModelProfile,
         level: explicit,
@@ -1041,7 +1041,7 @@ describe("prepared status", () => {
     }
   });
 
-  it.each(["codex", "aurotrone"] as const)("respects the %s usage binding", async (harness) => {
+  it.each(["codex", "max"] as const)("respects the %s usage binding", async (harness) => {
     mocks.usage.mockImplementation(async ({ providers, auth }) =>
       usageSummary(
         providers[0] === "openai" &&
@@ -1051,7 +1051,7 @@ describe("prepared status", () => {
     );
     const text = await render({
       ...oauth,
-      sessionEntry: entry({ agentRuntimeOverride: "aurotrone", agentHarnessId: harness }),
+      sessionEntry: entry({ agentRuntimeOverride: "max", agentHarnessId: harness }),
     });
     if (harness === "codex") {
       expect(text).toContain("📊 Usage: 5h 75% left");
@@ -1194,7 +1194,7 @@ describe("prepared status", () => {
     if (clear) {
       await replaceSessionEntry(target, { ...committed, ...SESSION_RUN_USAGE_CLEAR_PATCH });
     }
-    await closeAurotroneAgentDatabasesAsync(state.root);
+    await closeMaxAgentDatabasesAsync(state.root);
     const sessionEntry = loadSessionEntryReadOnly(target);
     expect(sessionEntry).toBeDefined();
     const read = vi.spyOn(transcriptUsage, "readRecentSessionUsageFromTranscriptAsync");
@@ -1225,7 +1225,7 @@ describe("prepared status", () => {
       await waitForSessionTranscriptProjection(target);
     };
     await appendUsage("x".repeat(300_000), 10, 2);
-    openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
+    openMaxAgentDatabase({ agentId: target.agentId, path: target.storePath });
     const reads: string[] = [];
     observeHostDataSql((sql, database) => {
       if (
@@ -1324,7 +1324,7 @@ describe("prepared status", () => {
         prepared({
           provider,
           model,
-          resolvedHarness: harness ?? "aurotrone",
+          resolvedHarness: harness ?? "max",
           contextTokens: 200_000,
           thinkingCatalog: [{ ...modelLimits(provider, model, window), nativeRuntime }],
         }),
@@ -1366,7 +1366,7 @@ describe("prepared status", () => {
         status: "done",
         lastRunId: "settled-run",
         ...modelEntry(selected),
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         contextTokens: 1_000_000,
         contextTokensSource: "runtime",
         ...tokenUsage,

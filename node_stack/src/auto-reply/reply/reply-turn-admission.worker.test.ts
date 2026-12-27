@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -28,14 +28,14 @@ import {
 import { testing } from "../../sessions/session-controller.test-support.js";
 import { waitForReplyRunSuccessorAdmission } from "../../sessions/session-controller.wait.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
-import * as agentWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db.js";
+import * as agentWriteAdmission from "../../state/max-agent-write-admission.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { holdStateDatabaseWriteTransaction } from "../../test-utils/state-database-contention.js";
 import { admitReplyTurn } from "./reply-turn-admission.js";
 
@@ -51,7 +51,7 @@ function admit(params: Omit<Parameters<typeof admitReplyTurn>[0], "kind" | "rese
   return admitReplyTurn({ kind: "visible", resetTriggered: false, ...params });
 }
 
-function makeTarget(state: AurotroneTestState, name: string, agentId = "main", seed = true) {
+function makeTarget(state: MaxTestState, name: string, agentId = "main", seed = true) {
   const storePath = path.join(state.sessionsDir(agentId), "agent.sqlite");
   const sessionKey = `agent:${agentId}:${name}`;
   const sessionId = `${agentId}-${name}-session`;
@@ -137,10 +137,10 @@ async function completeAdmission(result: Admission | undefined, sessionKey: stri
 }
 
 it("creates a missing persistent store through reply admission without main-thread SQLite", async () => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const request = makeTarget(state, "first-worker-admission", "main", false);
     const { storePath, sessionKey } = request;
-    openAurotroneStateDatabase({ env: state.env });
+    openMaxStateDatabase({ env: state.env });
     expect(fs.existsSync(storePath)).toBe(false);
     const cfg = { agents: { entries: { main: {} } }, session: { store: storePath } };
     const sharing = await prepareSessionMutationFacts({
@@ -178,14 +178,14 @@ it("creates a missing persistent store through reply admission without main-thre
 it("retains one actor per cold/reopened reply admission and drains it without main-thread SQLite", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const request = makeTarget(state, "worker-admission");
     const { storePath, sessionKey, sessionId } = request;
-    const statePath = openAurotroneStateDatabase({ env: state.env }).path;
+    const statePath = openMaxStateDatabase({ env: state.env }).path;
     let previousIncarnation: string | undefined;
 
     for (const phase of ["cold", "reopened"] as const) {
-      await closeAurotroneAgentDatabaseByPathAsync(storePath);
+      await closeMaxAgentDatabaseByPathAsync(storePath);
       const holder = await holdWriter(statePath);
       const nativeOpen = observeNativeOpen(storePath, "main");
       const sql = observeSql();
@@ -270,19 +270,19 @@ it("retains one actor per cold/reopened reply admission and drains it without ma
 it("cancels a contended persistent admission without claiming the reply or poisoning a concurrent admission", async ({
   signal,
 }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const initial = makeTarget(state, "cancel-worker-admission");
     const concurrent = makeTarget(state, "concurrent-worker-admission");
     const { storePath, sessionKey, sessionId } = initial;
     const { sessionKey: followerKey, sessionId: followerSessionId } = concurrent;
-    await closeAurotroneAgentDatabaseByPathAsync(storePath);
-    const holder = await holdWriter(openAurotroneStateDatabase({ env: state.env }).path);
+    await closeMaxAgentDatabaseByPathAsync(storePath);
+    const holder = await holdWriter(openMaxStateDatabase({ env: state.env }).path);
     const nativeOpen = observeNativeOpen(storePath, "main");
     const followerQueued = createDeferred();
-    const enqueue = agentWriteAdmission.runAurotroneAgentWorkerWrite;
+    const enqueue = agentWriteAdmission.runMaxAgentWorkerWrite;
     let queued = 0;
     const observedQueue = vi
-      .spyOn(agentWriteAdmission, "runAurotroneAgentWorkerWrite")
+      .spyOn(agentWriteAdmission, "runMaxAgentWorkerWrite")
       .mockImplementation((...args) => {
         const pendingWrite = enqueue(...args);
         if (!("target" in args[0]) && args[0].path === storePath && ++queued === 2) {
@@ -353,16 +353,16 @@ it("cancels a contended persistent admission without claiming the reply or poiso
 it.each(["complete", "user-abort", "restart-abort", "frozen-restart"] as const)(
   "keeps successors behind physical claim release after %s during shutdown cleanup with a full idle cache",
   async (ending) => {
-    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    await withMaxTestState({ scenario: "minimal" }, async (state) => {
       const activeTarget = makeTarget(state, "completion-close");
       const { storePath: activePath, sessionKey: activeKey } = activeTarget;
       const idleTargets = Array.from({ length: 4 }, (_, index) =>
         makeTarget(state, "completion-idle", `other-${index}`),
       );
       for (const { storePath } of [activeTarget, ...idleTargets]) {
-        await closeAurotroneAgentDatabaseByPathAsync(storePath);
+        await closeMaxAgentDatabaseByPathAsync(storePath);
       }
-      const shared = openAurotroneStateDatabase({ env: state.env });
+      const shared = openMaxStateDatabase({ env: state.env });
       const leases = shared.db.prepare("SELECT lease_id FROM agent_database_leases WHERE path = ?");
       let active: Admission | undefined;
       const idleAdmissions: Array<{ sessionKey: string; admission: Admission }> = [];
@@ -436,7 +436,7 @@ it.each(["complete", "user-abort", "restart-abort", "frozen-restart"] as const)(
         }
         expect(leases.all(activePath)).toEqual([]);
         for (const target of idleTargets) {
-          await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+          await closeMaxAgentDatabaseByPathAsync(target.storePath);
           expect(leases.all(target.storePath)).toEqual([]);
         }
       } finally {

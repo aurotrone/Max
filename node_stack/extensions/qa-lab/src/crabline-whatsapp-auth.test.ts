@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { startAurotroneCrablineAdapter } from "@aurotrone/crabline";
-import { createWhatsAppQaAuthState } from "@aurotrone/whatsapp/api.js";
-import { WhatsAppConfigSchema } from "@aurotrone/whatsapp/config-api.js";
-import { withTempDir } from "aurotrone/plugin-sdk/test-env";
+import { startMaxCrablineAdapter } from "@max/crabline";
+import { createWhatsAppQaAuthState } from "@max/whatsapp/api.js";
+import { WhatsAppConfigSchema } from "@max/whatsapp/config-api.js";
+import { withTempDir } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { startCrablineDiscordReplies } from "./crabline-discord-replies.js";
 import { createQaCrablineTransportAdapter } from "./crabline-transport.js";
 import { createSelection, withTransport } from "./crabline-transport.test-support.js";
 import { readQaScenarioExecutionConfig } from "./scenario-catalog.js";
 
-vi.mock("@aurotrone/crabline", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/crabline")>();
-  return { ...actual, startAurotroneCrablineAdapter: vi.fn(actual.startAurotroneCrablineAdapter) };
+vi.mock("@max/crabline", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/crabline")>();
+  return { ...actual, startMaxCrablineAdapter: vi.fn(actual.startMaxCrablineAdapter) };
 });
-vi.mock("@aurotrone/whatsapp/api.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@aurotrone/whatsapp/api.js")>();
+vi.mock("@max/whatsapp/api.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@max/whatsapp/api.js")>();
   return { ...actual, createWhatsAppQaAuthState: vi.fn(actual.createWhatsAppQaAuthState) };
 });
 vi.mock("./crabline-discord-replies.js", async (importOriginal) => {
@@ -85,7 +85,7 @@ describe("Crabline WhatsApp fixture authentication", () => {
         "state initialization failed",
       );
       const authDir = await returned(vi.mocked(createWhatsAppQaAuthState));
-      const adapter = await returned(vi.mocked(startAurotroneCrablineAdapter));
+      const adapter = await returned(vi.mocked(startMaxCrablineAdapter));
       await expect(fs.lstat(authDir)).rejects.toMatchObject({ code: "ENOENT" });
       await expect(adapter.probe()).rejects.toThrow();
     });
@@ -94,7 +94,7 @@ describe("Crabline WhatsApp fixture authentication", () => {
   it("attempts both provider and auth cleanup and reports both failures after Gateway stop", async () => {
     await withTempDir("qa-crabline-whatsapp-cleanup-", async (outputDir) => {
       const transport = await createQaCrablineTransportAdapter({ outputDir, selection });
-      const adapter = await returned(vi.mocked(startAurotroneCrablineAdapter));
+      const adapter = await returned(vi.mocked(startMaxCrablineAdapter));
       const authDir = await returned(vi.mocked(createWhatsAppQaAuthState));
       const close = adapter.close.bind(adapter);
       const providerFailure = new Error("provider close failed");

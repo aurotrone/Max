@@ -1,8 +1,8 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord as asObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { filterStringEntries } from "@max/normalization-core/string-normalization";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   isAcpTagVisible,
   resolveAcpProjectionSettings,
@@ -13,7 +13,7 @@ import {
   resolveChannelStreamingProgressCommentary,
   type StreamingCompatEntry,
 } from "../../../channels/streaming.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { onAgentEventForRun } from "../../../infra/agent-events.js";
 import {
   resolveEventSessionKeyForPolicy,
@@ -65,7 +65,7 @@ function mergeStreamingConfig(base: unknown, override: unknown): unknown {
 }
 
 function resolveParentProgressStreamingEntry(params: {
-  cfg: AurotroneConfig | undefined;
+  cfg: MaxConfig | undefined;
   deliveryContext: DeliveryContext | undefined;
 }): StreamingCompatEntry | undefined {
   const channelId = normalizeOptionalString(params.deliveryContext?.channel);
@@ -103,7 +103,7 @@ export function startAcpSpawnParentStreamRelay(params: {
   agentId: string;
   eventRouting: EventSessionRoutingPolicy;
   deliveryContext?: DeliveryContext;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
 }): AcpSpawnParentRelayHandle {
   const { runId, parentSessionKey, eventRouting } = params;
   const relayLabel = truncate(params.agentId.replace(/\s+/g, " ").trim(), 40) || "ACP child";

@@ -26,7 +26,7 @@ export function createUpdateServiceStateReader(mocks: {
       ...command?.environment,
     };
     if (command === null) {
-      env.AUROTRONE_GATEWAY_PORT ??= String(mocks.absentPort());
+      env.MAX_GATEWAY_PORT ??= String(mocks.absentPort());
     }
     args?.validateEnvBeforeStatusRead?.(env);
     const [loadState, runtime] = await Promise.all([
@@ -66,8 +66,8 @@ export function createShippedUnresolvedServiceStop(
     running: true,
     serviceEnv: {
       ...env,
-      AUROTRONE_SERVICE_MARKER: "aurotrone",
-      AUROTRONE_SERVICE_KIND: "gateway",
+      MAX_SERVICE_MARKER: "max",
+      MAX_SERVICE_KIND: "gateway",
     },
     serviceUpdateVerdict: {
       kind: "unresolved",

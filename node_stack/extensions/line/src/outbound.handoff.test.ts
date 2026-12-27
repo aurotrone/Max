@@ -1,16 +1,16 @@
 import { json } from "node:stream/consumers";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   loadBundledEntryExportSync,
   type BundledEntryModuleLoadOptions,
-} from "aurotrone/plugin-sdk/channel-entry-contract";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/channel-entry-contract";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { chunkMarkdownText } from "max/plugin-sdk/reply-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterAll, afterEach, aroundEach, beforeEach, expect, it, vi } from "vitest";
 import { waitForEffectPreparation } from "../../test-support/effect-preparation.test-support.js";
-import type { ChannelPlugin, AurotroneConfig, PluginRuntime, ReplyPayload } from "../api.js";
+import type { ChannelPlugin, MaxConfig, PluginRuntime, ReplyPayload } from "../api.js";
 import { linePlugin } from "../channel-plugin-api.js";
 import lineEntry from "../index.js";
 import { recordLineQuoteToken } from "./quote-tokens.js";
@@ -24,10 +24,10 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("max/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     async resolvePinnedHostnameWithPolicy(
@@ -51,7 +51,7 @@ const entryLoadOptions: BundledEntryModuleLoadOptions = {
   }) as never,
 };
 
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   channels: { line: { channelAccessToken: "test-token", channelSecret: "test-secret" } },
 };
 const to = "U0123456789abcdef0123456789abcdef";
@@ -160,7 +160,7 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

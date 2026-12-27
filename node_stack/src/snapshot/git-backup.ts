@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { tempWorkspace, type TempWorkspace } from "@aurotrone/fs-safe/temp";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import { sliceUtf16Safe, truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { tempWorkspace, type TempWorkspace } from "@max/fs-safe/temp";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import { sha256Hex } from "@max/normalization-core/node-crypto";
+import { sliceUtf16Safe, truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { preparePostgresBackupDiscovery } from "../infra/backup-database-discovery.js";
 import { discoverBackupDatabasePaths } from "../infra/backup-sqlite-snapshot.js";
 import {
@@ -20,7 +20,7 @@ import {
   requireGitCommandOutput,
 } from "../infra/git-exec.js";
 import { lstatIfExists } from "../infra/path-existence.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { assertNotUpdateCapturePath } from "../infra/update-capture-paths.js";
 import { formatCommandOutput, formatCommandResult } from "../process/command-error.js";
 import { spawnCommand } from "../process/exec-spawn.js";
@@ -49,7 +49,7 @@ import {
   createLocalSnapshotProvider,
   ensurePrivateSnapshotRepositoryRoot,
 } from "./local-repository.js";
-import { createAurotroneSnapshotCopy } from "./aurotrone-snapshot-copy.js";
+import { createMaxSnapshotCopy } from "./max-snapshot-copy.js";
 import type { SnapshotDatabaseRef } from "./snapshot-provider.js";
 
 const GIT_BACKUP_DIAGNOSTIC_MAX_LENGTH = 500;
@@ -185,7 +185,7 @@ export async function initializeGitBackupRepository(params: {
     isPathInside(canonicalRepositoryPath, canonicalStateDir)
   ) {
     throw new Error(
-      `Git backup repository must be outside the Aurotrone state directory: ${stateDir}`,
+      `Git backup repository must be outside the Max state directory: ${stateDir}`,
     );
   }
   let admissionError: unknown;
@@ -236,8 +236,8 @@ async function commitGitBackup(params: {
     bytes += (await lstatIfExists(path.join(params.repositoryPath, file)))?.size ?? 0;
   }
   const indexWorkspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-git-backup-index-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-git-backup-index-",
   });
   try {
     const env = { ...process.env, GIT_INDEX_FILE: indexWorkspace.path("index") };
@@ -274,10 +274,10 @@ async function commitGitBackup(params: {
     const identityArgs =
       email.code === 0 && email.stdout.trim()
         ? []
-        : ["-c", "user.name=Aurotrone", "-c", "user.email=backup@aurotrone.local"];
+        : ["-c", "user.name=Max", "-c", "user.email=backup@max.local"];
     await requireGit(
       params.repositoryPath,
-      [...identityArgs, "commit", "-m", `aurotrone backup ${new Date().toISOString()}`],
+      [...identityArgs, "commit", "-m", `max backup ${new Date().toISOString()}`],
       { env },
     );
     const commit = await requireGit(params.repositoryPath, ["rev-parse", "HEAD"]);
@@ -362,8 +362,8 @@ export async function createGitBackup(params: {
   });
   const repositoryState = await readGitBackupRepositoryState(repositoryPath);
   const staging = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-git-backup-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-git-backup-",
   });
   const manifests: GitBackupManifest[] = [];
   const warnings: string[] = [];
@@ -376,7 +376,7 @@ export async function createGitBackup(params: {
       try {
         const postgres = readBackupEngine(database.path).engine === "postgres";
         if (!postgres) {
-          await createAurotroneSnapshotCopy({
+          await createMaxSnapshotCopy({
             database: { ...database, path: await fs.realpath(database.path) },
             targetPath: copyPath,
           });
@@ -444,7 +444,7 @@ export async function createGitBackup(params: {
       "rev-list",
       "HEAD",
       "--invert-grep",
-      "--grep=^aurotrone backup ",
+      "--grep=^max backup ",
       "--count",
     ]);
     if (nonBackupCommitCount !== "0") {
@@ -509,8 +509,8 @@ async function materializeGitBackupRef(params: {
     return { file: gitPath, timeout: gitBackupContentTimeout(assertRegularArtifact(gitPath)) };
   });
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-git-restore-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-git-restore-",
   });
   const outputPath = path.join(workspace.dir, scope);
   try {
@@ -562,8 +562,8 @@ export async function verifyGitBackupRef(params: {
   ref?: string;
 }): Promise<GitBackupRestoreResult & { commit: string }> {
   const scratch = await tempWorkspace({
-    rootDir: resolvePreferredAurotroneTmpDir(),
-    prefix: "aurotrone-git-verify-",
+    rootDir: resolvePreferredMaxTmpDir(),
+    prefix: "max-git-verify-",
   });
   try {
     await using materialized = await materializeGitBackupRef(params);

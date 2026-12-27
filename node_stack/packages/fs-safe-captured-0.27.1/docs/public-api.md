@@ -8,7 +8,7 @@ pack checks.
 
 ## Main entry and `root`
 
-The main entry and `@aurotrone/fs-safe/root` expose the root capability types,
+The main entry and `@max/fs-safe/root` expose the root capability types,
 including `ContainmentGuarantee`, `RootOpenOptions`, `RootCreateOptions`,
 `RootCreateJsonOptions`, and `WritableOpenMode`. The root-bounded iterator uses
 `RootWalkOptions`, `RootWalkEntry`, `RootWalkDataEntry`, `RootWalkEntryKind`,
@@ -94,7 +94,7 @@ handle for explicit identity-bound retirement. It is described by
 
 ## Guest source
 
-`@aurotrone/fs-safe/guest` exports `GUEST_FILESYSTEM_PYTHON`,
+`@max/fs-safe/guest` exports `GUEST_FILESYSTEM_PYTHON`,
 `GUEST_FILESYSTEM_CREATE_EXISTS_EXIT_CODE`,
 `GUEST_FILESYSTEM_READ_NOT_FOUND_EXIT_CODE`, and
 `GUEST_FILESYSTEM_RENAME_NO_REPLACE_PYTHON`. These are source and protocol
@@ -178,7 +178,7 @@ archive layout permits it; neither helper weakens entry validation.
 
 ## `watch`
 
-`@aurotrone/fs-safe/watch` exports `watch()` plus `WatchScope`, `WatchEntry`,
+`@max/fs-safe/watch` exports `watch()` plus `WatchScope`, `WatchEntry`,
 `WatchChange`, `WatchInvalidation`, `WatchFailure`, `WatchHealth`,
 `WatchOptions`, and `WatchSubscription`. Invalidations are advisory; guarded
 scans stay authoritative. See [filesystem observation](watch.md) for modes,

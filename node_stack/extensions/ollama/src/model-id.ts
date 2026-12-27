@@ -1,5 +1,5 @@
-import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-metadata";
-import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeProviderId } from "max/plugin-sdk/provider-model-metadata";
+import { normalizeUniqueTrimmedStringList } from "max/plugin-sdk/string-coerce-runtime";
 
 const OLLAMA_PROVIDER_ID = "ollama";
 

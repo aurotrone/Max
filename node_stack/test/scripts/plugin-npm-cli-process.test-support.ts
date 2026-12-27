@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import {
   createPublicationAdmission,
   createPublicationObservations,
@@ -135,7 +135,7 @@ export async function createNpmCliProcessFixture(
     const tarball = join(artifactDir, tarballName);
     await packNpmFixture(join(root, "packed", extensionId), tarball, {
       "package.json": sourceBytes,
-      "aurotrone.plugin.json": JSON.stringify({ id: extensionId }),
+      "max.plugin.json": JSON.stringify({ id: extensionId }),
       "dist/index.js": "export default {};",
     });
     const artifactName = "plugin-npm-package-" + extensionId + "-" + version + "-npm-oidc-5001-1";
@@ -152,7 +152,7 @@ export async function createNpmCliProcessFixture(
       publicationReason: "Stable npm registry preflight selected npm-oidc.",
       publisherPolicy: {
         policyId: "plugin-npm-release-workflow",
-        schema: "aurotrone.plugin-npm-publisher-policy/v1",
+        schema: "max.plugin-npm-publisher-policy/v1",
         sha256: digest(policy),
       },
     });
@@ -249,7 +249,7 @@ export async function createNpmCliProcessFixture(
   f.manifest.executionPlanSha256 = f.plan.sha256;
   const prepared = makeStoredZip({
     [PREPARED_NPM_MANIFEST]: JSON.stringify({
-      schema: "aurotrone.plugin-npm-prepared/v1",
+      schema: "max.plugin-npm-prepared/v1",
       runtimeQualification: "packed-runtime-v1",
       sourceSha: f.c,
       npmDistTag: "default",
@@ -417,7 +417,7 @@ export async function createNpmCliProcessFixture(
     NODE_OPTIONS: "",
     GH_TOKEN: "synthetic-token",
     GITHUB_TOKEN: "synthetic-token",
-    AUROTRONE_GH_BIN: gh,
+    MAX_GH_BIN: gh,
     GITHUB_REPOSITORY: f.repository,
     GITHUB_WORKFLOW_SHA: f.p,
     GITHUB_REF: f.publisherFullRef,

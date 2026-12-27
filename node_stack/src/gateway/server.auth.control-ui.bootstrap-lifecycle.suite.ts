@@ -27,10 +27,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
       await import("../shared/device-bootstrap-profile.js");
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-node-retry-",
+      "max-bootstrap-node-retry-",
     );
     const client = {
-      id: "aurotrone-ios",
+      id: "max-ios",
       displayName: "Test iPhone",
       version: "2026.3.30",
       platform: "iOS 26.3.1",
@@ -151,10 +151,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { listDevicePairing, rejectDevicePairing } = await import("../infra/device-pairing.js");
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-node-reject-",
+      "max-bootstrap-node-reject-",
     );
     const client = {
-      id: "aurotrone-android",
+      id: "max-android",
       version: "2026.3.30",
       platform: "Android 16",
       mode: "node",
@@ -231,11 +231,11 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, client } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-reconcile-fail-",
+      "max-bootstrap-reconcile-fail-",
     );
     const nodeClient = {
       ...client,
-      id: "aurotrone-android",
+      id: "max-android",
       mode: "node",
     };
 
@@ -310,10 +310,10 @@ export function registerControlUiBootstrapLifecycleSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "aurotrone-bootstrap-role-upgrade-",
+      "max-bootstrap-role-upgrade-",
     );
     const client = {
-      id: "aurotrone-ios",
+      id: "max-ios",
       version: "2026.3.30",
       platform: "iOS 26.3.1",
       mode: "node",

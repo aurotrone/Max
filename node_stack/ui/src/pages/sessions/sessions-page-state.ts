@@ -50,7 +50,7 @@ import { createTranscriptSearch } from "./transcript-search.ts";
 registerSessionOrganizationEnglish();
 
 const SESSION_SEARCH_DEBOUNCE_MS = 200;
-const GROUP_BY_STORAGE_KEY = "aurotrone:sessions:group-by";
+const GROUP_BY_STORAGE_KEY = "max:sessions:group-by";
 const SESSION_LIST_STEP = 50;
 
 function storedGroupBy() {

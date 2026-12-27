@@ -250,7 +250,7 @@ describe("Codex plugin activation", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("requires workspace-directory plugins to be activated outside Aurotrone", async () => {
+  it("requires workspace-directory plugins to be activated outside Max", async () => {
     const h = harness({});
     const result = await h.activate({
       identity: {
@@ -259,7 +259,7 @@ describe("Codex plugin activation", () => {
       },
     });
     expectResult(result, false, "disabled");
-    expect(result.diagnostics[0]?.message).toContain("installed and enabled outside Aurotrone");
+    expect(result.diagnostics[0]?.message).toContain("installed and enabled outside Max");
     expect(h.calls).toEqual([]);
   });
 

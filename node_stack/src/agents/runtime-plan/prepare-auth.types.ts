@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type {
   ProviderModelRouteSource,
   ProviderResolveModelRoutesContext,
@@ -15,7 +15,7 @@ export type PrepareAgentRuntimeAuthPlanParams = {
   modelBaseUrl?: unknown;
   observedRoutes?: readonly ProviderModelRouteSource[];
   requestTransportOverrides?: ProviderRouteOverridePresence;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   agentId?: string;
   routeIntent?: ProviderResolveModelRoutesContext["routeIntent"];
   env?: NodeJS.ProcessEnv;

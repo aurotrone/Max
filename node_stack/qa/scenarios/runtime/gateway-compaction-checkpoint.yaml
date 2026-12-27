@@ -32,7 +32,7 @@ scenario:
     kind: script
     path: test/e2e/qa-lab/runtime/gateway-compaction-checkpoint.ts
     timeoutMs: 1560000
-    summary: Run after AUROTRONE_BUILD_PRIVATE_QA=1 pnpm build. The producer launches an environment-isolated child and drives a built dist Gateway with owned state and ports through QA Channel direct messages, against a loopback provider serving the mock-openai Responses and Anthropic Messages routes. Each case records provider requests, SQLite compaction snapshots, QA Channel replies, and a standard evidence verdict.
+    summary: Run after MAX_BUILD_PRIVATE_QA=1 pnpm build. The producer launches an environment-isolated child and drives a built dist Gateway with owned state and ports through QA Channel direct messages, against a loopback provider serving the mock-openai Responses and Anthropic Messages routes. Each case records provider requests, SQLite compaction snapshots, QA Channel replies, and a standard evidence verdict.
     config:
       requiredProviderMode: mock-openai
     args:

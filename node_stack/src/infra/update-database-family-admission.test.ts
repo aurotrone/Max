@@ -12,16 +12,16 @@ it.each(["legacy", "global-postgres", "family-refusal", "family-compatible"])(
   "requires family proof before activation from %s",
   async (kind) => {
     const root = directories.make("database-family-candidate-");
-    const source = path.join(root, "aurotrone.json");
+    const source = path.join(root, "max.json");
     const candidate = path.join(root, "candidate");
     const config = { database: { families: { workboard: { engine: "postgres" } } } };
     await fs.mkdir(path.join(candidate, "dist"), { recursive: true });
     await fs.writeFile(source, JSON.stringify(config));
-    const aurotrone = {
+    const max = {
       databaseEngines: ["sqlite", "postgres"],
       ...(kind !== "legacy" ? { updateAdmissionProtocol: 1 } : {}),
     };
-    const manifest = { version, packageManager: "npm@11.0.0", type: "module", aurotrone };
+    const manifest = { version, packageManager: "npm@11.0.0", type: "module", max };
     await fs.writeFile(path.join(candidate, "package.json"), JSON.stringify(manifest));
     const refused = kind === "family-refusal";
     const checks = [
@@ -60,7 +60,7 @@ it.each(["legacy", "global-postgres", "family-refusal", "family-compatible"])(
       executionGuards: createUpdateCommandExecutionGuards(opts, root),
       shouldRestart: false,
     });
-    const env = { AUROTRONE_CONFIG_PATH: source, AUROTRONE_STATE_DIR: root };
+    const env = { MAX_CONFIG_PATH: source, MAX_STATE_DIR: root };
     familyAdmission.selectContexts([{ config: JSON.parse(before.toString()), env }]);
     const admission = familyAdmission.validate(candidate).then(() => {
       familyAdmission.assertAdmitted();

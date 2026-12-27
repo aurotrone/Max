@@ -1,6 +1,6 @@
 import express from "express";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
-import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger } from "max/plugin-sdk/logging-core";
+import { captureRuntimeConfigAsyncReader } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   createBrowserControlContext,
   ensureBrowserControlRuntime,
@@ -82,7 +82,7 @@ async function startBrowserControlServerUnlocked(): Promise<BrowserServerState |
 
   const port = resolved.controlPort;
   const server = await listenBrowserHttpServer(app, port, "127.0.0.1").catch((err: unknown) => {
-    logServer.error(`aurotrone browser server failed to bind 127.0.0.1:${port}: ${String(err)}`);
+    logServer.error(`max browser server failed to bind 127.0.0.1:${port}: ${String(err)}`);
     return null;
   });
 

@@ -1,6 +1,6 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { z } from "zod";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { joinAuroHubPluginCatalog } from "../../plugins/catalog-discovery.js";
 import {
   registerAuroHubCatalogIconUrls,
@@ -69,14 +69,14 @@ function normalizedAppName(name: string): string {
 
 export async function resolveAuroHubRecommendations(params: {
   request: unknown;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   workspaceDir?: string;
 }): Promise<{ cards: AuroHubRecommendation[]; text: string; appReplyText?: string }> {
   const request = requestSchema.parse(params.request);
   const unavailable = {
     cards: [],
-    text: "AuroHub recommendations are unavailable. Aurotrone couldn’t verify any matches or their installation status. Try again.",
+    text: "AuroHub recommendations are unavailable. Max couldn’t verify any matches or their installation status. Try again.",
   };
   let cards: AuroHubRecommendation[] = [];
   let appReplyText: string | undefined;

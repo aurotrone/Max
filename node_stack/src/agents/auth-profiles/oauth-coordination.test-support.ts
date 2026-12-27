@@ -81,7 +81,7 @@ export function useOAuthCoordinationFixture() {
     releaseRefresh = undefined;
     env = captureEnv(oauthTest.OAUTH_AGENT_ENV_KEYS);
     reset();
-    fixture.root = await oauthTest.createOAuthTestTempRoot("aurotrone-oauth-shard-");
+    fixture.root = await oauthTest.createOAuthTestTempRoot("max-oauth-shard-");
     fixture.mainDir = await oauthTest.createOAuthMainAgentDir(fixture.root);
     ({ resolveApiKeyForProfile: resolver } = await import("./oauth.js"));
   });

@@ -40,7 +40,7 @@ try:
     req = urllib.request.Request(
         "https://api.github.com/repos/git-for-windows/git/releases/latest",
         headers={
-            "User-Agent": "aurotrone-parallels-smoke",
+            "User-Agent": "max-parallels-smoke",
             "Accept": "application/vnd.github+json",
         },
     )
@@ -155,7 +155,7 @@ export async function ensureGuestGit(input: {
   const minGitName = path.basename(minGitZipPath);
   input.guest.powershell(
     `$ErrorActionPreference = 'Stop'
-$depsRoot = Join-Path $env:LOCALAPPDATA 'Aurotrone\\deps'
+$depsRoot = Join-Path $env:LOCALAPPDATA 'Max\\deps'
 $portableGit = Join-Path $depsRoot 'portable-git'
 $archive = Join-Path $env:TEMP ${psSingleQuote(minGitName)}
 if (Test-Path $portableGit) {

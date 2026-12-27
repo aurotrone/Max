@@ -3,14 +3,14 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createRunExit } from "./bash-tools.exec-runtime.test-support.js";
-import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createMaxOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 
-let createAurotroneCodingTools: typeof import("./agent-tools.js").createAurotroneCodingTools;
+let createMaxCodingTools: typeof import("./agent-tools.js").createMaxCodingTools;
 
 const { mockExecApprovals, supervisorSpawnMock } = await vi.hoisted(async () => {
   const { resolveExecApprovalsFromFileInternal } =
@@ -28,7 +28,7 @@ const { mockExecApprovals, supervisorSpawnMock } = await vi.hoisted(async () => 
     mockExecApprovals: approvals,
     supervisorSpawnMock: vi.fn(async (input: SpawnInput) => {
       const command =
-        input.env?.AUROTRONE_EXEC_SCRIPT ?? ("argv" in input ? input.argv.join(" ") : "");
+        input.env?.MAX_EXEC_SCRIPT ?? ("argv" in input ? input.argv.join(" ") : "");
       input.onStdout?.(`${command}\n`);
       return {
         activity: { resultSettled: true, lastOutputAtMs: Date.now() },
@@ -46,10 +46,10 @@ const { mockExecApprovals, supervisorSpawnMock } = await vi.hoisted(async () => 
 beforeAll(async () => {
   await withEnvAsync(
     {
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(os.tmpdir(), "aurotrone-test-no-bundled-extensions"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(os.tmpdir(), "max-test-no-bundled-extensions"),
     },
     async () => {
-      ({ createAurotroneCodingTools } = await import("./agent-tools.js"));
+      ({ createMaxCodingTools } = await import("./agent-tools.js"));
     },
   );
 });
@@ -92,13 +92,13 @@ vi.mock("../infra/exec-approvals.js", async () => {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(resetProcessRegistryForTests);
 
-describe("createAurotroneCodingTools safeBins", () => {
+describe("createMaxCodingTools safeBins", () => {
   it.each([true, false])("requires a custom safe-bin profile (configured=%s)", async (profiled) => {
     if (process.platform === "win32") {
       return;
     }
-    const tmpDir = tempDirs.make("aurotrone-safe-bins-");
-    const config: AurotroneConfig = {
+    const tmpDir = tempDirs.make("max-safe-bins-");
+    const config: MaxConfig = {
       tools: {
         exec: {
           host: "gateway",
@@ -108,12 +108,12 @@ describe("createAurotroneCodingTools safeBins", () => {
         },
       },
     };
-    const execTool = createAurotroneCodingTools({
+    const execTool = createMaxCodingTools({
       config,
       toolConstructionPlan: {
-        ...createAurotroneOnlyToolConstructionPlan(),
+        ...createMaxOnlyToolConstructionPlan(),
         includeShellTools: true,
-        includeAurotroneTools: false,
+        includeMaxTools: false,
       },
       exec: { notifyOnExit: false },
       sessionKey: "agent:main:main",
@@ -124,7 +124,7 @@ describe("createAurotroneCodingTools safeBins", () => {
       throw new Error("exec tool missing from coding tools");
     }
     await withEnvAsync(
-      { AUROTRONE_SHELL_ENV_TIMEOUT_MS: "1", PATH: "/usr/bin:/bin", SHELL: "/bin/sh" },
+      { MAX_SHELL_ENV_TIMEOUT_MS: "1", PATH: "/usr/bin:/bin", SHELL: "/bin/sh" },
       async () => {
         const result = execTool.execute("safe-bin", {
           command: "echo safe-bins-marker",

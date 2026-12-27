@@ -1,6 +1,6 @@
 import { managementMetadata } from "./management-service.test-support.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
-const path = "/tmp/aurotrone.json";
+const path = "/tmp/max.json";
 
 export function configSnapshot(config: Record<string, unknown> = {}) {
   return {
@@ -52,7 +52,7 @@ export function metadataSnapshot(params: {
   };
   const record = {
     ...base.index.plugins[0]!,
-    packageName: `@aurotrone/${id}`,
+    packageName: `@max/${id}`,
     ...(origin === "global" ? { installOwner: id } : {}),
     ...(params.packageVersion ? { packageVersion: params.packageVersion } : {}),
     origin,
@@ -79,19 +79,19 @@ export const emptyMetadataSnapshot = () => ({
   normalizePluginId: (pluginId: string) => pluginId,
 });
 
-export const hostedDiffsEntry = { aurotrone: { plugin: { id: "diffs" } } };
+export const hostedDiffsEntry = { max: { plugin: { id: "diffs" } } };
 
 export const hostedFeedDiffsEntry = {
-  id: "@aurotrone/diffs",
+  id: "@max/diffs",
   title: "Diffs",
   state: "available",
   featured: true,
-  publisher: { id: "aurotrone", trust: "official" },
+  publisher: { id: "max", trust: "official" },
   install: {
     candidates: [
       {
         sourceRef: "public-aurohub",
-        package: "@aurotrone/diffs",
+        package: "@max/diffs",
         version: "2026.6.11",
         integrity: `sha256:${"a".repeat(64)}`,
       },

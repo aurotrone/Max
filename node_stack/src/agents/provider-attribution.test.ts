@@ -133,7 +133,7 @@ import {
 function requestPolicy(input: Parameters<typeof resolveProviderRequestPolicy>[0]) {
   return resolveProviderRequestPolicy(
     { api: "openai-responses", transport: "stream", capability: "llm", ...input },
-    { AUROTRONE_VERSION: "2026.3.22" },
+    { MAX_VERSION: "2026.3.22" },
   );
 }
 
@@ -251,7 +251,7 @@ describe("provider attribution", () => {
     ],
     ["opencode", "https://opencode.ai/zen/v1", "opencode-native", "https://opencode.ai/zen/go/v1"],
   ])(
-    "identifies Aurotrone only on %s native routes",
+    "identifies Max only on %s native routes",
     (provider, baseUrl, endpointClass, otherUrl) => {
       const nativeGo = requestPolicy({
         provider,
@@ -264,7 +264,7 @@ describe("provider attribution", () => {
         attributionProvider: provider,
         allowsHiddenAttribution: false,
       });
-      expect(nativeGo.attributionHeaders).toEqual({ "User-Agent": "aurotrone/2026.3.22" });
+      expect(nativeGo.attributionHeaders).toEqual({ "User-Agent": "max/2026.3.22" });
 
       expect(
         requestPolicy({
@@ -287,7 +287,7 @@ describe("provider attribution", () => {
     ["unknown", "99.0.0"],
     ["0.0.0-dev", "99.0.0"],
   ])(
-    "sends ChatGPT the numeric Aurotrone release %s as %s and keeps the build in User-Agent",
+    "sends ChatGPT the numeric Max release %s as %s and keeps the build in User-Agent",
     (runtime, sent) => {
       const policy = resolveProviderRequestPolicy(
         {
@@ -297,11 +297,11 @@ describe("provider attribution", () => {
           transport: "stream",
           capability: "llm",
         },
-        { AUROTRONE_VERSION: runtime },
+        { MAX_VERSION: runtime },
       );
       expect(policy.attributionHeaders).toMatchObject({
         version: sent,
-        "User-Agent": `aurotrone/${runtime}`,
+        "User-Agent": `max/${runtime}`,
       });
     },
   );
@@ -314,9 +314,9 @@ describe("provider attribution", () => {
       allowsHiddenAttribution: true,
     });
     expect(native.attributionHeaders).toEqual({
-      originator: "aurotrone",
+      originator: "max",
       version: "2026.3.22",
-      "User-Agent": "aurotrone/2026.3.22",
+      "User-Agent": "max/2026.3.22",
     });
 
     expectPolicy({ provider: "xai" }, { endpointClass: "default", attributionProvider: "xai" });
@@ -369,8 +369,8 @@ describe("provider attribution", () => {
     {
       input: { provider: "or", api: "openai-completions", baseUrl: "https://openrouter.ai/api/v1" },
       headers: {
-        "HTTP-Referer": "https://aurotrone.ai",
-        "X-OpenRouter-Title": "Aurotrone",
+        "HTTP-Referer": "https://max.ai",
+        "X-OpenRouter-Title": "Max",
         "X-OpenRouter-Categories": "personal-agent,cli-agent",
       },
     },
@@ -381,7 +381,7 @@ describe("provider attribution", () => {
         api: "anthropic-messages",
         baseUrl: "https://ai-gateway.vercel.sh",
       },
-      headers: { "HTTP-Referer": "https://aurotrone.ai", "X-Title": "Aurotrone" },
+      headers: { "HTTP-Referer": "https://max.ai", "X-Title": "Max" },
     },
     {
       input: {
@@ -392,7 +392,7 @@ describe("provider attribution", () => {
     },
     {
       input: { provider: "perplexity", transport: "http", capability: "other" },
-      headers: { "X-Pplx-Integration": "aurotrone/2026.3.22" },
+      headers: { "X-Pplx-Integration": "max/2026.3.22" },
     },
     {
       input: {

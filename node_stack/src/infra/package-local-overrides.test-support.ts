@@ -8,18 +8,18 @@ export function useLocalOverrideTestState() {
   let packageUpdateTestStateDir = "";
 
   beforeAll(async () => {
-    originalStateDir = process.env.AUROTRONE_STATE_DIR;
+    originalStateDir = process.env.MAX_STATE_DIR;
     packageUpdateTestStateDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "aurotrone-package-update-state-"),
+      path.join(os.tmpdir(), "max-package-update-state-"),
     );
-    process.env.AUROTRONE_STATE_DIR = packageUpdateTestStateDir;
+    process.env.MAX_STATE_DIR = packageUpdateTestStateDir;
   });
 
   afterAll(async () => {
     if (originalStateDir === undefined) {
-      delete process.env.AUROTRONE_STATE_DIR;
+      delete process.env.MAX_STATE_DIR;
     } else {
-      process.env.AUROTRONE_STATE_DIR = originalStateDir;
+      process.env.MAX_STATE_DIR = originalStateDir;
     }
     await fs.rm(packageUpdateTestStateDir, { recursive: true, force: true });
   });

@@ -34,14 +34,14 @@ function queryCases(
 it("points blocked startup at a diagnostic that can read malformed config", async () => {
   await withCliHome(async (home) => {
     const env = isolatedEnv(home);
-    await fs.writeFile(env.AUROTRONE_CONFIG_PATH, '{gateway: {mode: "local"}');
+    await fs.writeFile(env.MAX_CONFIG_PATH, '{gateway: {mode: "local"}');
     const run = (args: string[]) => runBuiltCli(home, args, env, { inheritEnvironment: false });
     await using resources = new AsyncDisposableStack();
     const portClaim = await acquireTestPortBlock({ offsets: [0] });
     resources.defer(portClaim.release);
     const startup = run(["gateway", "run", "--port", String(portClaim.port)]);
     expect(startup.status, startup.stderr).toBe(78);
-    expect(startup.stderr).toContain("Inspect: aurotrone config validate");
+    expect(startup.stderr).toContain("Inspect: max config validate");
     expect(startup.stderr).not.toMatch(/status.*still run/i);
     const diagnostic = run(["config", "validate", "--json"]);
     expect(diagnostic.status, diagnostic.stderr).toBe(1);
@@ -77,7 +77,7 @@ it.each([
   }),
 ])("renders Gateway query failures through the Gateway owner for $name", async (testCase) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "missing-aurotrone.json");
+    const configPath = path.join(tempHome, "missing-max.json");
     const gatewayError = "AUTOQA_INJECTED_GATEWAY_FAILURE";
     const concurrentSparkplug = "AUTOQA_CONCURRENT_SPARKPLUG";
     const result = runIsolatedCli(tempHome, testCase.args, {
@@ -92,7 +92,7 @@ it.each([
               "Error.stackTraceLimit = 50;",
               "const originalReadFileSync = fs.readFileSync;",
               "fs.readFileSync = function (target, ...args) {",
-              '  if (String(target) === process.env.AUROTRONE_CONFIG_PATH && new Error().stack?.includes("readNonObservingHealthConfig")) {',
+              '  if (String(target) === process.env.MAX_CONFIG_PATH && new Error().stack?.includes("readNonObservingHealthConfig")) {',
               `    throw Object.assign(new Error(${JSON.stringify(testCase.message)}), { code: "EIO" });`,
               "  }",
               "  return originalReadFileSync.call(this, target, ...args);",
@@ -101,7 +101,7 @@ it.each([
           : []),
       ],
       env: {
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
         ...("tty" in testCase ? { NO_COLOR: undefined } : {}),
       },
     });
@@ -135,8 +135,8 @@ it.each([
           : testCase.message;
       expectCliError(result.stdout, message);
       if ("configReadFailure" in testCase && !("commander" in testCase)) {
-        expect(result.stderr).toContain("[aurotrone] The CLI command failed.");
-        expect(result.stderr).toContain(`[aurotrone] Reason: ${message}`);
+        expect(result.stderr).toContain("[max] The CLI command failed.");
+        expect(result.stderr).toContain(`[max] Reason: ${message}`);
       } else {
         expect(result.stderr).not.toContain(testCase.message);
       }
@@ -159,7 +159,7 @@ it.each([
   await withCliHome(async (tempHome) => {
     const result = runIsolatedCli(tempHome, testCase.args, {
       ...testCase,
-      env: { AUROTRONE_GATEWAY_PORT: "29791" },
+      env: { MAX_GATEWAY_PORT: "29791" },
     });
     const message = "--timeout must be a positive integer (milliseconds)";
 
@@ -167,7 +167,7 @@ it.each([
     expectCleanOutput(result.stdout, result.stderr);
     expectCliError(result.stdout, message);
     expect(result.stderr).toContain(message);
-    expect(result.stderr).not.toContain("[aurotrone] The CLI command failed.");
+    expect(result.stderr).not.toContain("[max] The CLI command failed.");
     if ("tty" in testCase) {
       expect(result.stderr).toContain("\u001B[?25h");
     }
@@ -212,8 +212,8 @@ it.each([
       {
         NODE_OPTIONS: "--permission --allow-fs-read=* --allow-worker",
         NODE_DISABLE_COMPILE_CACHE: "1",
-        AUROTRONE_NO_RESPAWN: "1",
-        AUROTRONE_LOG_LEVEL: "silent",
+        MAX_NO_RESPAWN: "1",
+        MAX_LOG_LEVEL: "silent",
         ...isolatedEnv(tempHome),
       },
       { execArgv: [`--import=data:text/javascript;base64,${denyNetwork}`] },
@@ -224,7 +224,7 @@ it.each([
       expect(result.stdout).toBe("");
     } else {
       expectCliError(result.stdout, expect.stringContaining(testCase.message));
-      expect(result.stderr).not.toContain("[aurotrone] The CLI command failed.");
+      expect(result.stderr).not.toContain("[max] The CLI command failed.");
     }
     expect(result.stderr).toContain(testCase.message);
     expect(result.stderr).toContain(`nodes ${testCase.args[1]} failed:`);

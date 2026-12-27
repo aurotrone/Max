@@ -9,25 +9,25 @@ it("composes existing and replacement render lifecycle instrumentation", ({ gate
   const { window, execute } = gatewayPage;
   // SAFETY: The isolated page installs the existing opt-in instrumentation property.
   const scope = window as typeof window & {
-    aurotroneRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
+    maxRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
   };
   const firstProbe = vi.fn();
-  scope.aurotroneRenderLifecycleTestHook = firstProbe;
+  scope.maxRenderLifecycleTestHook = firstProbe;
   execute(createControlUiPaneRuntimeTestAdapterScript());
-  const adapter = scope.aurotroneRenderLifecycleTestHook;
+  const adapter = scope.maxRenderLifecycleTestHook;
   execute(createControlUiMockGatewayInitScript());
-  expect(scope.aurotroneRenderLifecycleTestHook).toBe(adapter);
-  const owner = { element: window.document.createElement("aurotrone-chat-pane") };
+  expect(scope.maxRenderLifecycleTestHook).toBe(adapter);
+  const owner = { element: window.document.createElement("max-chat-pane") };
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
-  vi.stubGlobal("aurotroneRenderLifecycleTestHook", scope.aurotroneRenderLifecycleTestHook);
+  vi.stubGlobal("maxRenderLifecycleTestHook", scope.maxRenderLifecycleTestHook);
 
   notifyRenderLifecycleForTest(owner, "commit");
   expect(firstProbe).toHaveBeenCalledWith(owner, "commit");
 
   const streamProbe = vi.fn();
-  scope.aurotroneRenderLifecycleTestHook = streamProbe;
+  scope.maxRenderLifecycleTestHook = streamProbe;
   notifyRenderLifecycleForTest(owner, "commit");
   expect(firstProbe).toHaveBeenCalledTimes(1);
   expect(streamProbe).toHaveBeenCalledWith(owner, "commit");

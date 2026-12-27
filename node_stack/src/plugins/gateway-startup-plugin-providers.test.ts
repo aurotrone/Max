@@ -2,14 +2,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-catalog-types";
+import type { ModelCatalogProvider } from "@max/model-catalog-core/model-catalog-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   detectPluginAutoEnableCandidates,
   materializePluginAutoEnableCandidates,
 } from "../config/plugin-auto-enable.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadGatewayPlugins } from "../gateway/server-plugins.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "./gateway-startup-plugin-plan.js";
 import { collectConfiguredAgentModelProviderIds } from "./gateway-startup-plugin-providers.js";
@@ -75,7 +75,7 @@ const startupRegistry = (plugin: StartupPlugin) =>
   ]);
 
 function plan(
-  activationSourceConfig: AurotroneConfig,
+  activationSourceConfig: MaxConfig,
   registry: PluginManifestRegistry,
   candidates: Parameters<typeof materializePluginAutoEnableCandidates>[0]["candidates"],
 ) {
@@ -129,7 +129,7 @@ it.each(["auto-enable", "Gateway startup"])(
 
 describe("auto-enabled plugin startup", () => {
   const manifestRegistry = startupRegistry(acpxManifest);
-  it.each<[string, AurotroneConfig["plugins"], boolean]>([
+  it.each<[string, MaxConfig["plugins"], boolean]>([
     ["without a policy", undefined, true],
     ["excluded from allowlist", { allow: ["other"] }, false],
     ["included in allowlist", { allow: ["other", "acpx"] }, true],
@@ -180,7 +180,7 @@ describe("configured Gateway model provider ownership", () => {
     const registry = createManifestRegistry(
       ["primary", "backup", "agent-backup", "unused"].map((id) => ({ id })),
     );
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: { utilityModel: { primary: "primary/small", fallbacks: ["backup/small"] } },
         entries: { main: { utilityModel: { fallbacks: ["agent-backup/small"] } } },
@@ -209,7 +209,7 @@ describe("configured Gateway model provider ownership", () => {
     ]);
     const config = {
       agents: { defaults: { model: "selected/requested" } },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     expect(collectConfiguredAgentModelProviderIds(config, registry)).toEqual(new Set(["selected"]));
     expect(unrelatedNormalizationReads).toBe(0);
@@ -220,9 +220,9 @@ describe("selected CLI backend Gateway startup", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   function startupRoot(prefix: string) {
     const root = tempDirs.make(prefix);
-    vi.stubEnv("AUROTRONE_HOME", root);
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
-    vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
+    vi.stubEnv("MAX_HOME", root);
+    vi.stubEnv("MAX_STATE_DIR", path.join(root, "state"));
+    vi.stubEnv("MAX_DISABLE_BUNDLED_PLUGINS", "1");
     return root;
   }
 
@@ -233,14 +233,14 @@ describe("selected CLI backend Gateway startup", () => {
   });
 
   it("services queued I/O between registrations without publishing a partial registry", async () => {
-    const root = startupRoot("aurotrone-incremental-startup-");
+    const root = startupRoot("max-incremental-startup-");
     const ids = ["first", "second"];
     const paths = ids.map((id) =>
       writeFixture(root, id, {
-        "aurotrone.plugin.json": { id, configSchema },
+        "max.plugin.json": { id, configSchema },
         "index.cjs": `module.exports = { id: "${id}", register(api) {
           api.registerService({ id: "${id}", start() {} });
-          process.emit("aurotrone-test-incremental-startup", "${id}");
+          process.emit("max-test-incremental-startup", "${id}");
         } };`,
       }),
     );
@@ -254,7 +254,7 @@ describe("selected CLI backend Gateway startup", () => {
         observedRegistries.push(getActivePluginRegistry());
       });
     };
-    process.on("aurotrone-test-incremental-startup", onRegistration);
+    process.on("max-test-incremental-startup", onRegistration);
     try {
       const loaded = await loadGatewayPlugins({
         cfg: { plugins: { allow: ids, load: { paths }, slots: { memory: "none" } } },
@@ -272,7 +272,7 @@ describe("selected CLI backend Gateway startup", () => {
         await disposePluginRegistryInstances(loaded.pluginRegistry);
       }
     } finally {
-      process.off("aurotrone-test-incremental-startup", onRegistration);
+      process.off("max-test-incremental-startup", onRegistration);
     }
   });
 
@@ -281,11 +281,11 @@ describe("selected CLI backend Gateway startup", () => {
     { name: "model API hint", apiLocation: "model", backendOnly: false, fallback: false },
     { name: "backend-only fallback", apiLocation: "provider", backendOnly: true, fallback: true },
   ])("loadGatewayPlugins registers the executable with a $name", async (scenario) => {
-    const root = startupRoot("aurotrone-cli-startup-");
+    const root = startupRoot("max-cli-startup-");
     const workspaceDir = path.join(root, "workspace");
-    const configPath = path.join(root, "aurotrone.json");
+    const configPath = path.join(root, "max.json");
     mkdirSync(workspaceDir);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
 
     const owners = [
       {
@@ -303,9 +303,9 @@ describe("selected CLI backend Gateway startup", () => {
         "package.json": {
           name: owner.id,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         },
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           ...owner,
           activation: { onStartup: false },
           configSchema,
@@ -334,7 +334,7 @@ describe("selected CLI backend Gateway startup", () => {
         models: [{ ...model, ...(apiLocation === "model" ? api : {}) }],
       };
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: {
           model: scenario.fallback

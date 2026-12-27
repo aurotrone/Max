@@ -7,8 +7,8 @@ import {
   threadId,
 } from "node:worker_threads";
 
-const declarationKey = "aurotrone.test.postgresPoolRoots";
-const rootChannel = "aurotrone.postgres.pool.self-root";
+const declarationKey = "max.test.postgresPoolRoots";
+const rootChannel = "max.postgres.pool.self-root";
 const inherited: unknown = getEnvironmentData(declarationKey);
 if (
   inherited !== undefined &&
@@ -46,7 +46,7 @@ function assertDeclaredPostgresTestRoot(event: { threadId: number; owner: string
   }
 }
 
-const guardKey = Symbol.for("aurotrone.test.postgresPoolRootGuard");
+const guardKey = Symbol.for("max.test.postgresPoolRootGuard");
 
 export function installPostgresTestRootGuard(): void {
   const shared = globalThis as typeof globalThis & {

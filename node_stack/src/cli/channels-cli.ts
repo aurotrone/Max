@@ -194,15 +194,15 @@ export async function registerChannelsCli(
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone channels list", "List configured channels."],
-          ["aurotrone channels list --all", "Show configured, bundled, and installable channels."],
-          ["aurotrone channels add", "Open guided channel setup."],
-          ["aurotrone channels status --probe", "Check channel status and connectivity."],
+          ["max channels list", "List configured channels."],
+          ["max channels list --all", "Show configured, bundled, and installable channels."],
+          ["max channels add", "Open guided channel setup."],
+          ["max channels status --probe", "Check channel status and connectivity."],
           [
-            "aurotrone channels add --channel telegram --token <token>",
+            "max channels add --channel telegram --token <token>",
             "Add or update a channel account non-interactively.",
           ],
-          ["aurotrone channels login --channel whatsapp", "Link a WhatsApp Web account."],
+          ["max channels login --channel whatsapp", "Link a WhatsApp Web account."],
         ])}\n${formatDocsHelp("/cli/channels")}`,
     );
 
@@ -220,7 +220,7 @@ export async function registerChannelsCli(
 
   channels
     .command("status")
-    .description("Show channel status (use aurotrone status --deep for a full connection check)")
+    .description("Show channel status (use max status --deep for a full connection check)")
     .option("--channel <name>", `Only show one channel (${formatCliChannelOptions(["all"])})`)
     .option("--probe", "Check channel credentials", false)
     .option("--timeout <ms>", "Timeout in ms")
@@ -346,12 +346,12 @@ export async function registerChannelsCli(
       "after",
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
-          ["aurotrone channels add", "Open guided setup for available chat channels."],
+          ["max channels add", "Open guided setup for available chat channels."],
           [
-            "aurotrone channels add --channel telegram --token <token>",
+            "max channels add --channel telegram --token <token>",
             "Add or update Telegram non-interactively.",
           ],
-          ["aurotrone channels list --all", "Find channel ids before using --channel."],
+          ["max channels list --all", "Find channel ids before using --channel."],
         ])}\n`,
     )
     .option("--channel <name>", `Channel (${channelNames})`)

@@ -6,7 +6,7 @@ import {
   assertNoSymlinkParents,
   inspectPathPermissions,
   readSecureFile,
-} from "aurotrone/plugin-sdk/file-access-runtime";
+} from "max/plugin-sdk/file-access-runtime";
 import { z } from "zod";
 import {
   isWindowsNativePath,

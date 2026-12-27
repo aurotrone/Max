@@ -17,7 +17,7 @@ export async function createZipHookPackBuffer(params: {
   const packageJson = JSON.stringify({
     name: params.packageName,
     version: "0.0.1",
-    aurotrone: { hooks: [`./hooks/${params.hookName}`] },
+    max: { hooks: [`./hooks/${params.hookName}`] },
   });
   return createZipBuffer([
     { path: "package/package.json", contents: packageJson },
@@ -27,7 +27,7 @@ export async function createZipHookPackBuffer(params: {
         "---",
         `name: ${params.hookName}`,
         `description: ${params.hookDescription}`,
-        'metadata: {"aurotrone":{"events":["command:new"]}}',
+        'metadata: {"max":{"events":["command:new"]}}',
         "---",
         "",
         `# ${params.heading}`,

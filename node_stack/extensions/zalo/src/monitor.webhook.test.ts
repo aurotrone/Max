@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { withServer } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ZaloRuntimeEnv } from "./monitor.types.js";
 import { zaloWebhookRuntime } from "./monitor.webhook.js";
@@ -18,7 +18,7 @@ const {
 const unregister: Array<() => void> = [];
 function register(
   acceptWebhook: (rawEvent: string) => Promise<void> = async () => {},
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ) {
   unregister.push(
     registerZaloWebhookTarget({
@@ -149,7 +149,7 @@ describe("Zalo webhook HTTP boundary", () => {
           admission.resolve();
         }
         const response = await pending;
-        expect([response.status, response.headers.get("x-aurotrone-delivery-accepted")]).toEqual(
+        expect([response.status, response.headers.get("x-max-delivery-accepted")]).toEqual(
           failed ? [500, null] : [200, "durable"],
         );
       });

@@ -1,9 +1,9 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createTranscriptModelProjector,
   projectTranscriptForModel,
   type TranscriptModelOptions,
-} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-session-runtime";
 
 const CODEX_TRANSCRIPT_MODEL: TranscriptModelOptions = { stoppedPartials: "omit" };
 

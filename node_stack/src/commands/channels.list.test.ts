@@ -101,7 +101,7 @@ function createMockChannelPlugin(overrides: {
 
 function createCatalogEntry(id: string, label: string): ChannelPluginCatalogEntry {
   return makeCatalogEntry(id, label, {
-    pluginId: `@aurotrone/${id}`,
+    pluginId: `@max/${id}`,
     meta: makeMeta(id, label, { blurb: label }),
   });
 }
@@ -321,7 +321,7 @@ describe("channels list", () => {
     expect(output).toContain("configured");
     expect(output).toContain("disabled");
     expect(output).toContain(
-      "run aurotrone plugins install npm:@aurotrone/mattermost or aurotrone doctor --fix",
+      "run max plugins install npm:@max/mattermost or max doctor --fix",
     );
     expect(output).not.toContain("no configured chat channels");
   });

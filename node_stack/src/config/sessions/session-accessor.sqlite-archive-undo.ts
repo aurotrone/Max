@@ -1,5 +1,5 @@
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { getSessionEntryWriteQueries } from "./session-accessor.sqlite-entry-write-queries.js";
 import { ARCHIVE_UNDO_CHANGED, type SessionArchiveUndoIntent } from "./session-archive-undo.js";
 import { isPinnableSessionEntry } from "./session-pin-policy.js";
@@ -13,7 +13,7 @@ export function prepareSessionArchiveUndoWrite({
   options,
   actorPreparation,
 }: {
-  database: AurotroneAgentDatabase;
+  database: MaxAgentDatabase;
   sessionKey: string;
   previous: SessionEntry | undefined;
   next: SessionEntry;
@@ -41,7 +41,7 @@ export function prepareSessionArchiveUndoWrite({
 }
 
 function applySessionArchiveUndo(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   key: string,
   intent: SessionArchiveUndoIntent,
   previous: SessionEntry | undefined,

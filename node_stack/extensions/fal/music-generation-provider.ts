@@ -1,4 +1,4 @@
-import { resolveGeneratedMediaMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { resolveGeneratedMediaMaxBytes } from "max/plugin-sdk/media-generation-runtime";
 import {
   downloadGeneratedMusicAsset,
   extractGeneratedMusicFileCandidates,
@@ -6,10 +6,10 @@ import {
   type MusicGenerationModeCapabilities,
   type MusicGenerationProvider,
   type MusicGenerationRequest,
-} from "aurotrone/plugin-sdk/music-generation";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
-import { postJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/music-generation";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
+import { postJsonResponse } from "max/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveFalHttpRequestConfig } from "./http-config.js";
 
 const DEFAULT_FAL_MUSIC_MODEL = "fal-ai/minimax-music/v2.6";

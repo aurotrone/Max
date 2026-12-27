@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "How Aurotrone manages conversation sessions"
+summary: "How Max manages conversation sessions"
 read_when:
   - You want to understand session routing and isolation
   - You want to configure DM scope for multi-user setups
@@ -8,7 +8,7 @@ read_when:
 title: "Session management"
 ---
 
-Aurotrone routes every inbound message to a **session** based on where it came
+Max routes every inbound message to a **session** based on where it came
 from: DMs, group chats, cron jobs, etc. All session state is owned by the
 **gateway**; UI clients query the gateway for session data.
 
@@ -32,7 +32,7 @@ would expand past 4 GiB fails with a visible error and remains unchanged.
 Archive publication verifies compressed output against the original plaintext byte
 count, preserving compression and disk-budget retention.
 Doctor reports the size of read-cache directories left by older versions.
-`aurotrone doctor --fix` (also run during updates) removes recognized cache files
+`max doctor --fix` (also run during updates) removes recognized cache files
 and the directory if empty, preserving unrelated entries. Cleanup is best effort:
 files still open on Windows may remain until a later run; current readers do not
 use them.
@@ -53,7 +53,7 @@ DM channels, with group activity and background work flowing into it — see
 [The main session](/concepts/main-session).
 
 Delivered command exchanges from the shared dispatcher are conversation history
-too. Aurotrone appends the user's command and delivered reply as ordinary
+too. Max appends the user's command and delivered reply as ordinary
 user/assistant messages. Native menus and command acknowledgements on Discord
 and Telegram, Slack argument menus, and Mattermost model pickers are also retained after delivery.
 Later turns and chat history can read these exchanges.
@@ -175,7 +175,7 @@ If the same person contacts you from multiple channels, use
 they share a session.
 </Tip>
 
-Verify your setup with `aurotrone security audit`.
+Verify your setup with `max security audit`.
 
 ## Retired channel docking
 
@@ -223,19 +223,19 @@ context, and replies to the source room remain unchanged.
 
 ## Incognito sessions
 
-Incognito sessions are available only from the Control UI's **New thread** screen. Turn on **Incognito** before starting the thread to keep its session entry, transcript, and compaction state in process memory instead of on disk. The thread expires 24 hours after creation or when the Gateway restarts, whichever comes first. Finishing a turn does not close the thread, and activity does not extend its lifetime. Expiry stops active work and deletes the session and transcript without an archive. Incognito does not run Aurotrone's automatic memory flush, and does not create a transcript archive when you reset or delete it. Codex-backed runs also start their harness thread in ephemeral mode, so Codex writes no rollout or local session-state files; other model providers use HTTP APIs and keep no local provider transcript in Aurotrone.
+Incognito sessions are available only from the Control UI's **New thread** screen. Turn on **Incognito** before starting the thread to keep its session entry, transcript, and compaction state in process memory instead of on disk. The thread expires 24 hours after creation or when the Gateway restarts, whichever comes first. Finishing a turn does not close the thread, and activity does not extend its lifetime. Expiry stops active work and deletes the session and transcript without an archive. Incognito does not run Max's automatic memory flush, and does not create a transcript archive when you reset or delete it. Codex-backed runs also start their harness thread in ephemeral mode, so Codex writes no rollout or local session-state files; other model providers use HTTP APIs and keep no local provider transcript in Max.
 
 Incognito agent turns use the same in-memory session owner from command preparation through execution, so the first turn can produce a reply without switching to the durable session store.
 
 <Warning>
-On the Codex runtime, the Codex app-server still writes each message you submit to its own diagnostic log database (`logs_2.sqlite` in that agent's Codex home), including messages in incognito threads. Codex currently offers no setting that turns this log off, so Aurotrone cannot prevent it. For conversations that must not reach disk, use an agent on the Aurotrone runtime.
+On the Codex runtime, the Codex app-server still writes each message you submit to its own diagnostic log database (`logs_2.sqlite` in that agent's Codex home), including messages in incognito threads. Codex currently offers no setting that turns this log off, so Max cannot prevent it. For conversations that must not reach disk, use an agent on the Max runtime.
 </Warning>
 
 Delegated work uses its native execution and completion owners. Live subagent activity and completion delivery remain available.
 
-The `incognito-` segment is reserved for dashboard, subagent, and hidden internal session keys; `aurotrone doctor --fix` renames any colliding legacy durable keys.
+The `incognito-` segment is reserved for dashboard, subagent, and hidden internal session keys; `max doctor --fix` renames any colliding legacy durable keys.
 
-Incognito does not restrict the agent's normal tools. An explicit request to save information, or any tool-driven file write, can still persist data outside the incognito session store. Your configured model provider still processes the messages you send. Incognito content is excluded from ordinary Gateway output, delivery and response diagnostics, WebSocket event previews, raw-stream, cache-trace, and Anthropic payload logs. Live replies remain available, and Aurotrone still records operational diagnostics and content-free audit metadata such as HMAC references.
+Incognito does not restrict the agent's normal tools. An explicit request to save information, or any tool-driven file write, can still persist data outside the incognito session store. Your configured model provider still processes the messages you send. Incognito content is excluded from ordinary Gateway output, delivery and response diagnostics, WebSocket event previews, raw-stream, cache-trace, and Anthropic payload logs. Live replies remain available, and Max still records operational diagnostics and content-free audit metadata such as HMAC references.
 
 On multi-user gateways, incognito threads are visible only to admin-scope connections and never appear through another session's agent session tools or transcript search. This limits persisted session history and access through other gateway-mediated sessions; it does not make all tool, upload, approval, or configured diagnostic data ephemeral. The gateway owner or process operator can still observe live sessions.
 
@@ -362,12 +362,12 @@ post-update checks.
 
 ## Where state lives
 
-- **Runtime session rows and transcripts:** `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` by default
-- **Archived transcript files:** `~/.aurotrone/agents/<agentId>/sessions/`
-- **Legacy row migration source:** `~/.aurotrone/agents/<agentId>/sessions/sessions.json`
+- **Runtime session rows and transcripts:** `~/.max/agents/<agentId>/agent/max-agent.sqlite` by default
+- **Archived transcript files:** `~/.max/agents/<agentId>/sessions/`
+- **Legacy row migration source:** `~/.max/agents/<agentId>/sessions/sessions.json`
 
 Archive discovery uses the selected store, recorded transcript paths, and agent
-directories. The pre-agent `~/.aurotrone/sessions/` directory is no longer an
+directories. The pre-agent `~/.max/sessions/` directory is no longer an
 implicit fallback; explicitly configured paths still work.
 
 State directories reached through symlinks are supported on SQLite and PostgreSQL,
@@ -385,20 +385,20 @@ timestamps:
 
 To import legacy `sessions.json` rows and hot transcript JSONL history from an
 older installation, stop the Gateway, back up its state, and run
-`aurotrone doctor --fix` before restarting it. Gateway and local CLI startup use
+`max doctor --fix` before restarting it. Gateway and local CLI startup use
 SQLite without importing, restoring, or rewriting legacy session files.
 If startup finds a legacy store, it refuses readiness and prints the Doctor
 command for the active profile instead of silently starting with empty history.
 During Doctor import, rows without `sessionStartedAt` are resolved from the
 legacy transcript JSONL session header when available. If an older row also
 lacks `lastInteractionAt`, idle freshness falls back to that session start time,
-not to later bookkeeping writes. Use `aurotrone doctor --session-sqlite inspect
+not to later bookkeeping writes. Use `max doctor --session-sqlite inspect
 --session-sqlite-all-agents` and the [Doctor migration
 sequence](/cli/doctor#session-sqlite-migration) for inspection and validation.
 
 ## Session maintenance
 
-Aurotrone bounds session storage over time via `session.maintenance`, defaults
+Max bounds session storage over time via `session.maintenance`, defaults
 shown:
 
 ```json5
@@ -419,7 +419,7 @@ For production-sized `maxEntries` limits, Gateway runtime writes use a small
 high-water buffer and clean back down to the configured cap in batches.
 Session store reads do not prune or cap entries during Gateway startup, so
 startup and isolated cron sessions do not pay for a full store cleanup.
-`aurotrone sessions cleanup --enforce` applies the cap immediately.
+`max sessions cleanup --enforce` applies the cap immediately.
 
 The ACPX plugin is the exception. In `enforce` mode, when its runtime starts
 after a Gateway start (on the first ACP use), it deletes in the background the
@@ -524,7 +524,7 @@ data without reserving the foreground writer; protected-only pressure does not
 repeat archive pruning or checkpoints. Manual cleanup still runs immediately.
 The warning recommends raising `session.maintenance.maxDiskBytes` or exporting
 and deleting unneeded sessions. Checks resume on subsequent activity;
-`aurotrone sessions cleanup --enforce` remains available immediately.
+`max sessions cleanup --enforce` remains available immediately.
 
 Cleanup first tries to truncate the WAL without waiting for readers. If readers
 prevent truncation, a complete PASSIVE checkpoint is sufficient: frames relevant
@@ -567,19 +567,19 @@ can remain unidentified. No transcript contents, SQL text, or bound values are i
 
 If you previously used DM isolation and later returned `session.dmScope` to
 `main`, preview stale peer-keyed DM rows with
-`aurotrone sessions cleanup --dry-run --fix-dm-scope`. Applying the same flag
+`max sessions cleanup --dry-run --fix-dm-scope`. Applying the same flag
 retires those old direct-DM rows and keeps their transcripts as deleted
 archives. DM rows still produced by a route binding's `session.dmScope` override
 are kept, even when the global scope is `main`.
 
-Preview any maintenance run with `aurotrone sessions cleanup --dry-run`.
+Preview any maintenance run with `max sessions cleanup --dry-run`.
 
 ## Inspecting sessions
 
 | Command                    | Shows                                           |
 | -------------------------- | ----------------------------------------------- |
-| `aurotrone status`          | Session store path and recent activity          |
-| `aurotrone sessions --json` | All sessions (filter with `--active <minutes>`) |
+| `max status`          | Session store path and recent activity          |
+| `max sessions --json` | All sessions (filter with `--active <minutes>`) |
 | `/status` in chat          | Context usage, model, and toggles               |
 | `/context list`            | What is in the system prompt                    |
 

@@ -3,31 +3,31 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { snapshotTemplateDependencyDirectory } from "./dependency-directory.js";
 import { preflightTemplatePackage } from "./package-preflight.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 
 it("names a bundled plugin's runtime id when only plugins.allow blocks it", async () => {
   const root = dirs.make("template-bundled-plugin-allowlist-");
   const env = {
-    AUROTRONE_STATE_DIR: path.join(root, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(root, "state", "aurotrone.json"),
-    AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
+    MAX_STATE_DIR: path.join(root, "state"),
+    MAX_CONFIG_PATH: path.join(root, "state", "max.json"),
+    MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled"),
   };
   const plugin = path.join(root, "plugins", "gtfs");
   await fs.mkdir(plugin, { recursive: true });
-  await fs.mkdir(env.AUROTRONE_STATE_DIR);
+  await fs.mkdir(env.MAX_STATE_DIR);
   writeJsonFile(path.join(plugin, "package.json"), {
     name: "transit-gtfs-plugin",
     version: "1.0.0",
     type: "module",
-    aurotrone: { extensions: ["./index.js"] },
+    max: { extensions: ["./index.js"] },
   });
-  writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
+  writeJsonFile(path.join(plugin, "max.plugin.json"), {
     id: "transit-gtfs",
     configSchema: { type: "object", properties: {} },
   });
@@ -36,7 +36,7 @@ it("names a bundled plugin's runtime id when only plugins.allow blocks it", asyn
     "export default { id: 'transit-gtfs', register() {} };\n",
   );
   const config = { plugins: { allow: ["other-plugin"] } };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config));
+  await fs.writeFile(env.MAX_CONFIG_PATH, JSON.stringify(config));
   const snapshot = await snapshotTemplateDependencyDirectory({
     rootDir: root,
     path: "plugins/gtfs",

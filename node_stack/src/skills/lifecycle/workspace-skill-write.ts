@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveRootPathSync } from "@aurotrone/fs-safe/advanced";
-import { isPathInside } from "@aurotrone/fs-safe/path";
+import { resolveRootPathSync } from "@max/fs-safe/advanced";
+import { isPathInside } from "@max/fs-safe/path";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { ignoreMissingPath } from "../../infra/errno.js";
 import { pathExists, root } from "../../infra/fs-safe.js";

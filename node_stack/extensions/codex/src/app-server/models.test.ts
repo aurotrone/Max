@@ -34,9 +34,9 @@ vi.mock("./managed-binary.js", async (importOriginal) => ({
   resolveManagedCodexNativeCommand: vi.fn(() => undefined),
 }));
 
-vi.mock("aurotrone/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-registration")>()),
-  resolveDefaultAgentDir: vi.fn(() => "/tmp/aurotrone-agent"),
+vi.mock("max/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/agent-harness-registration")>()),
+  resolveDefaultAgentDir: vi.fn(() => "/tmp/max-agent"),
 }));
 
 let listCodexAppServerModels: typeof import("./models.js").listCodexAppServerModels;
@@ -60,7 +60,7 @@ function modelHarness() {
         const initialize = JSON.parse(harness.writes[0] ?? "{}") as { id?: number };
         harness.send({
           id: initialize.id,
-          result: { userAgent: "aurotrone/0.149.0 (macOS; test)" },
+          result: { userAgent: "max/0.149.0 (macOS; test)" },
         });
       }
       await vi.waitFor(() => expect(harness.writes.length).toBeGreaterThanOrEqual(index + 1));

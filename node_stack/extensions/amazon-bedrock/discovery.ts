@@ -3,25 +3,25 @@ import type {
   FoundationModelSummary,
   ListInferenceProfilesCommandOutput,
 } from "@aws-sdk/client-bedrock";
-import { resolveAwsSdkEnvVarName } from "aurotrone/plugin-sdk/provider-auth-runtime";
-import { LiveModelCatalogHttpError } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { resolveAwsSdkEnvVarName } from "max/plugin-sdk/provider-auth-runtime";
+import { LiveModelCatalogHttpError } from "max/plugin-sdk/provider-catalog-live-runtime";
 import type {
   BedrockDiscoveryConfig,
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   resolveClaudeModelIdentity,
   supportsClaude1MContext,
   supportsClaudeAdaptiveThinking,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   normalizeSortedUniqueTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   loadBedrockControlPlaneSdk,
   runBedrockControlPlaneRequest,

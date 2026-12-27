@@ -1,4 +1,4 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import "max/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   HERMES_REASON_DEFAULT_MODEL_CONFIGURED,
@@ -135,7 +135,7 @@ describe("Hermes migration model planning", () => {
     );
     if (provider === "qwen-cli") {
       expect(migrationItem(plan, "manual:auth-reauthenticate:qwen")?.reason).toBe(
-        "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key.",
+        "Authenticate qwen with an API key after migration: max onboard --auth-choice qwen-api-key.",
       );
     }
   });
@@ -144,7 +144,7 @@ describe("Hermes migration model planning", () => {
     const plan = await planModel("model: qwen-oauth/qwen3.5-plus\n");
     expect(plan.items[0]?.details?.model).toBe("qwen/qwen3.5-plus");
     expect(migrationItem(plan, "manual:auth-reauthenticate:qwen")?.reason).toBe(
-      "Authenticate qwen with an API key after migration: aurotrone onboard --auth-choice qwen-api-key.",
+      "Authenticate qwen with an API key after migration: max onboard --auth-choice qwen-api-key.",
     );
   });
 

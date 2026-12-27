@@ -1,8 +1,8 @@
 import { createServer, type Server, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import * as responseLimitRuntime from "aurotrone/plugin-sdk/response-limit-runtime";
-import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import * as responseLimitRuntime from "max/plugin-sdk/response-limit-runtime";
+import * as runtimeEnv from "max/plugin-sdk/runtime-env";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { probeTelegram } from "./probe.js";
@@ -22,7 +22,7 @@ describe("probeTelegram cancellation and body deadlines over real sockets", () =
 
   beforeAll(async () => {
     const proxyNames =
-      "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy AUROTRONE_PROXY_URL AUROTRONE_DEBUG_PROXY_ENABLED AUROTRONE_DEBUG_PROXY_URL";
+      "HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy MAX_PROXY_URL MAX_DEBUG_PROXY_ENABLED MAX_DEBUG_PROXY_URL";
     for (const name of proxyNames.split(" ")) {
       vi.stubEnv(name, "");
     }

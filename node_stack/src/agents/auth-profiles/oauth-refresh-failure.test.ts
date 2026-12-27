@@ -29,14 +29,14 @@ const presentation = {
 };
 const access = "sk-oauthreviewredaction1234567890zzzz";
 const refresh = "ya29.oauthreviewredaction1234567890yyyy";
-const login = "aurotrone models auth login --provider";
+const login = "max models auth login --provider";
 const claudeLogin = `claude auth login && ${login} anthropic --method cli`;
 const reauth = (command: string) => `Re-authenticate with \`${command}\`.`;
 const openaiLogin = `${login} openai --profile-id 'openai:default'`;
 const claudeProfileLogin = `${claudeLogin} --profile-id 'anthropic:claude-cli'`;
 const anthropicLogin = `${login} anthropic --profile-id 'anthropic:api-key'`;
 const geminiRecovery =
-  "Gemini CLI OAuth cannot be repaired by Aurotrone. Connect Google with a Gemini API key using `aurotrone models auth login --provider google`, then select that Google profile for the Gemini CLI runtime.";
+  "Gemini CLI OAuth cannot be repaired by Max. Connect Google with a Gemini API key using `max models auth login --provider google`, then select that Google profile for the Gemini CLI runtime.";
 const refreshMessage = (message: string) => `OAuth token refresh failed for openai: ${message}`;
 const oauthMessageCase = (message: string, reason: string, command?: string) =>
   [refreshMessage(message), { provider: "openai", reason }, command] as const;
@@ -114,7 +114,7 @@ it.each([
   expect(command).toBe(expected);
   if (profileId === "openai:work`slot") {
     expect(formatInlineCodeSpan(command)).toBe(
-      "``aurotrone models auth login --provider openai --profile-id 'openai:work`slot'``",
+      "``max models auth login --provider openai --profile-id 'openai:work`slot'``",
     );
   }
 });

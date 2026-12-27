@@ -1,4 +1,4 @@
-import { stableStringify } from "@aurotrone/normalization-core/stable-stringify";
+import { stableStringify } from "@max/normalization-core/stable-stringify";
 import { prepareDispatchArguments, readDispatchCall } from "./dispatch-call.js";
 import { copyInternalToolResultState, getInternalToolRepeatArguments } from "./internal-hooks.js";
 import type { AgentTool, AgentToolCall, AgentToolResult, ToolRepeatable } from "./types.js";
@@ -107,7 +107,7 @@ export function appendToolRepeatNote<T extends AgentToolResult<unknown>>(
     `[System note: You called ${toolLabel(verdict.toolName)} with the same arguments ` +
     `${verdict.count} times in a row. Repeating it is unlikely to help. Change your approach: ` +
     `use different arguments or another tool, ask the user, or answer with what you have. ` +
-    `Aurotrone blocks the ${TOOL_REPEAT_STOP_AT}th identical call.]`;
+    `Max blocks the ${TOOL_REPEAT_STOP_AT}th identical call.]`;
   return copyInternalToolResultState(result, {
     ...result,
     content: [...(result.content ?? []), { type: "text", text }],
@@ -128,5 +128,5 @@ export function createToolRepeatStopResult(verdict: ToolRepeatVerdict): AgentToo
 }
 
 export function formatToolRepeatStopMessage(verdict: ToolRepeatVerdict): string {
-  return `Aurotrone stopped this turn: the model called ${toolLabel(verdict.toolName)} with the same arguments ${verdict.count} times in a row. Send a new message to continue.`;
+  return `Max stopped this turn: the model called ${toolLabel(verdict.toolName)} with the same arguments ${verdict.count} times in a row. Send a new message to continue.`;
 }

@@ -138,8 +138,8 @@ describe.runIf("__vitest_browser__" in globalThis)("config array row drafts", ()
       );
       const hostSelector =
         kind === "object"
-          ? "aurotrone-config-form-structured-draft"
-          : "aurotrone-config-form-collection-draft";
+          ? "max-config-form-structured-draft"
+          : "max-config-form-collection-draft";
       await expandConfigObjects(container);
       const draft = Array.from(container.querySelectorAll<HTMLElement>(hostSelector)).at(-1)!;
       flush();

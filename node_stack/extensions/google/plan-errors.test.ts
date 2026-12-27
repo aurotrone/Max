@@ -35,11 +35,11 @@ describe("Google AI Ultra plan errors", () => {
   it.each([
     [
       "google_plan_scope_missing",
-      'Google no longer grants Aurotrone the Gemini permission.\nSign in again and keep "Use your Google Account to access generative AI capabilities" checked.',
+      'Google no longer grants Max the Gemini permission.\nSign in again and keep "Use your Google Account to access generative AI capabilities" checked.',
     ],
     [
       "google_plan_client_disabled",
-      "Google has disabled Gemini access for Aurotrone’s sign-in.\nSigning in again won’t help. Use a Gemini API key instead.",
+      "Google has disabled Gemini access for Max’s sign-in.\nSigning in again won’t help. Use a Gemini API key instead.",
     ],
   ])("shows the next step without a renewal loop for %s", (code, copy) => {
     const ctx = { code, status: 403, errorMessage: "Google refused access to AI Ultra." };
@@ -115,7 +115,7 @@ describe("Google AI Ultra plan errors", () => {
     expect(classifyGooglePlanError(ctx)).toBe("rate_limit");
     const copy = formatGooglePlanError(ctx);
     expect(copy).toBe(
-      "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
+      "You've used your Google AI Ultra plan allowance for Gemini in Max. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
     );
   });
 
@@ -126,7 +126,7 @@ describe("Google AI Ultra plan errors", () => {
     "does not present an absent reset or short default retry as an allowance reset: %s",
     (errorMessage) => {
       expect(formatGooglePlanError({ ...allowance, errorMessage })).toBe(
-        "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
+        "You've used your Google AI Ultra plan allowance for Gemini in Max.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
       );
     },
   );
@@ -166,7 +166,7 @@ describe("Google AI Ultra plan errors", () => {
     ).toBe("server_error");
   });
 
-  it("leaves an API-key payment refusal to Aurotrone's default billing handling", () => {
+  it("leaves an API-key payment refusal to Max's default billing handling", () => {
     const google = buildGoogleProvider();
     const prepay = {
       provider: "google",
@@ -204,7 +204,7 @@ describe("Google AI Ultra plan errors", () => {
     });
     const title = longestLimit?.split("\n")[0] ?? "";
     expect(title).toMatch(
-      /^You've used your Google AI Ultra plan allowance for Gemini in Aurotrone\./,
+      /^You've used your Google AI Ultra plan allowance for Gemini in Max\./,
     );
     expect(title.length).toBeLessThanOrEqual(240);
   });

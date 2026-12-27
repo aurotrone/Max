@@ -24,16 +24,16 @@ const fromTarget = (specifier) => pathToFileURL(path.resolve(process.cwd(), spec
 const escapeSummaryHtml = (value) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-const workflowEventName = process.env.AUROTRONE_CI_EVENT_NAME ?? "";
+const workflowEventName = process.env.MAX_CI_EVENT_NAME ?? "";
 const ordinaryPullRequest = workflowEventName === "pull_request";
 const ciQualification =
   workflowEventName === "workflow_dispatch" &&
-  (process.env.AUROTRONE_CI_QUALIFICATION === "true" ||
-    (process.env.AUROTRONE_CI_RELEASE_GATE === "true" &&
-      process.env.AUROTRONE_CI_NODE_RUNNER_BACKEND === "runson"));
-const mainQualification = ciQualification && process.env.AUROTRONE_CI_SHAPE === "main";
+  (process.env.MAX_CI_QUALIFICATION === "true" ||
+    (process.env.MAX_CI_RELEASE_GATE === "true" &&
+      process.env.MAX_CI_NODE_RUNNER_BACKEND === "runson"));
+const mainQualification = ciQualification && process.env.MAX_CI_SHAPE === "main";
 const exactMainQualification =
-  mainQualification && process.env.AUROTRONE_CI_RELEASE_GATE === "false";
+  mainQualification && process.env.MAX_CI_RELEASE_GATE === "false";
 const eventName = exactMainQualification
   ? "schedule"
   : ciQualification
@@ -42,20 +42,20 @@ const eventName = exactMainQualification
       : "pull_request"
     : workflowEventName;
 const eventRef = mainQualification ? "refs/heads/main" : process.env.GITHUB_REF;
-const checkoutRevision = process.env.AUROTRONE_CI_CHECKOUT_REVISION ?? "";
-const workflowRevision = process.env.AUROTRONE_CI_WORKFLOW_REVISION ?? "";
-const historicalTargetApproved = process.env.AUROTRONE_CI_HISTORICAL_TARGET === "true";
+const checkoutRevision = process.env.MAX_CI_CHECKOUT_REVISION ?? "";
+const workflowRevision = process.env.MAX_CI_WORKFLOW_REVISION ?? "";
+const historicalTargetApproved = process.env.MAX_CI_HISTORICAL_TARGET === "true";
 const historicalTarget =
   eventName === "workflow_dispatch" &&
   historicalTargetApproved &&
   checkoutRevision !== workflowRevision;
 const releaseCandidateTarget =
   eventName === "workflow_dispatch" &&
-  process.env.AUROTRONE_CI_RELEASE_CANDIDATE_TARGET === "true" &&
+  process.env.MAX_CI_RELEASE_CANDIDATE_TARGET === "true" &&
   checkoutRevision !== workflowRevision;
 const targetContextTarget =
   eventName === "workflow_dispatch" &&
-  process.env.AUROTRONE_CI_TARGET_CONTEXT_TARGET === "true" &&
+  process.env.MAX_CI_TARGET_CONTEXT_TARGET === "true" &&
   checkoutRevision !== workflowRevision;
 const compatibilityTarget = historicalTarget || releaseCandidateTarget || targetContextTarget;
 const frozenTarget = eventName === "workflow_dispatch" && checkoutRevision !== workflowRevision;
@@ -82,7 +82,7 @@ if (!sourceChannelTestEnv) {
   }
   sourceChannelTestEnv = {
     NODE_OPTIONS: "--max-old-space-size=8192",
-    AUROTRONE_VITEST_MAX_WORKERS: "1",
+    MAX_VITEST_MAX_WORKERS: "1",
   };
 }
 
@@ -138,7 +138,7 @@ const parseCiEnvFlag = (value, fallback = false) => {
   return fallback;
 };
 const prUiCoverage = eventName === "pull_request";
-const fullUiPullRequest = prUiCoverage && parseCiEnvFlag(process.env.AUROTRONE_CI_FULL);
+const fullUiPullRequest = prUiCoverage && parseCiEnvFlag(process.env.MAX_CI_FULL);
 const admitUiRealGateway = !prUiCoverage || fullUiPullRequest;
 
 const pluginContractPlan = await importTargetPlan(
@@ -160,7 +160,7 @@ const createPluginContractTestShards =
 const createMatrix = (include) => ({
   include: include.map((row) => {
     const capacity =
-      process.env.AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND === "boat"
+      process.env.MAX_CI_EFFECTIVE_RUNNER_BACKEND === "boat"
         ? resolveBoatNodeTestCapacity(row.runner, row.check_name, undefined, [
             ...(row.includePatterns ?? []),
             ...(row.groups ?? []).flatMap((group) => group.includePatterns ?? []),
@@ -185,33 +185,33 @@ const outputPath = process.env.GITHUB_OUTPUT;
 const packageJson = JSON.parse(readFileSync("package.json", "utf8"));
 const packageScripts = packageJson.scripts ?? {};
 const hasPackageScript = (name) => typeof packageScripts[name] === "string";
-const isCanonicalRepository = process.env.AUROTRONE_CI_REPOSITORY === "aurotrone/aurotrone";
+const isCanonicalRepository = process.env.MAX_CI_REPOSITORY === "max/Max";
 const changedPaths = (() => {
   if (exactMainQualification) {
     return null;
   }
   try {
-    const manifestPath = process.env.AUROTRONE_CI_CHANGED_PATHS_FILE;
+    const manifestPath = process.env.MAX_CI_CHANGED_PATHS_FILE;
     const value = JSON.parse(
       manifestPath
         ? readFileSync(manifestPath, "utf8")
-        : (process.env.AUROTRONE_CI_CHANGED_PATHS_JSON ?? "null"),
+        : (process.env.MAX_CI_CHANGED_PATHS_JSON ?? "null"),
     );
     return Array.isArray(value) && value.every((entry) => typeof entry === "string") ? value : null;
   } catch {
     return null;
   }
 })();
-const docsOnly = !exactMainQualification && parseCiEnvFlag(process.env.AUROTRONE_CI_DOCS_ONLY);
-const docsChanged = exactMainQualification || parseCiEnvFlag(process.env.AUROTRONE_CI_DOCS_CHANGED);
+const docsOnly = !exactMainQualification && parseCiEnvFlag(process.env.MAX_CI_DOCS_ONLY);
+const docsChanged = exactMainQualification || parseCiEnvFlag(process.env.MAX_CI_DOCS_CHANGED);
 const scopeEnabled = (value) => exactMainQualification || parseCiEnvFlag(value);
-const rootProseOnly = parseCiEnvFlag(process.env.AUROTRONE_CI_DOCS_ROOT_PROSE_ONLY);
-const releaseGate = parseCiEnvFlag(process.env.AUROTRONE_CI_RELEASE_GATE) && !ciQualification;
+const rootProseOnly = parseCiEnvFlag(process.env.MAX_CI_DOCS_ROOT_PROSE_ONLY);
+const releaseGate = parseCiEnvFlag(process.env.MAX_CI_RELEASE_GATE) && !ciQualification;
 const compactPullRequest = isCanonicalRepository && eventName === "pull_request";
 const runtimePullRequest = isCanonicalRepository && (compactPullRequest || releaseGate);
 const runProofTier = eventName !== "pull_request" && !releaseGate;
-const releaseScope = process.env.AUROTRONE_CI_RELEASE_SCOPE ?? "full";
-const validationTier = process.env.AUROTRONE_CI_VALIDATION_TIER ?? "full";
+const releaseScope = process.env.MAX_CI_RELEASE_SCOPE ?? "full";
+const validationTier = process.env.MAX_CI_VALIDATION_TIER ?? "full";
 const mainValidation = validationTier === "main";
 if (exactMainQualification && !mainValidation) {
   throw new Error("Exact main qualification requires validation_tier=main");
@@ -229,7 +229,7 @@ if (
     (exactMainQualification && checkoutRevision !== workflowRevision) ||
     releaseGate ||
     releaseScope !== "full" ||
-    process.env.AUROTRONE_CI_PULL_REQUEST_NUMBER)
+    process.env.MAX_CI_PULL_REQUEST_NUMBER)
 ) {
   throw new Error(
     "The main validation tier requires canonical same-revision manual or scheduled validation with full scope",
@@ -245,18 +245,18 @@ if (npmQualification) {
   const parsedVersion = parseReleaseVersion(packageVersion);
   const expectedTrain = releaseScope === "npm-beta" ? "beta" : "stable";
   const contextRef =
-    process.env.AUROTRONE_CI_TARGET_CONTEXT_TARGET === "true"
-      ? process.env.AUROTRONE_CI_TARGET_CONTEXT_REF
+    process.env.MAX_CI_TARGET_CONTEXT_TARGET === "true"
+      ? process.env.MAX_CI_TARGET_CONTEXT_REF
       : historicalTargetApproved
-        ? process.env.AUROTRONE_CI_HISTORICAL_TARGET_TAG
+        ? process.env.MAX_CI_HISTORICAL_TARGET_TAG
         : "";
   if (
     eventName !== "workflow_dispatch" ||
     !isCanonicalRepository ||
     releaseGate ||
-    process.env.AUROTRONE_CI_PULL_REQUEST_NUMBER ||
-    !/^[0-9a-f]{40}$/u.test(process.env.AUROTRONE_CI_TARGET_REF ?? "") ||
-    process.env.AUROTRONE_CI_TARGET_REF !== checkoutRevision ||
+    process.env.MAX_CI_PULL_REQUEST_NUMBER ||
+    !/^[0-9a-f]{40}$/u.test(process.env.MAX_CI_TARGET_REF ?? "") ||
+    process.env.MAX_CI_TARGET_REF !== checkoutRevision ||
     !parsedVersion ||
     parsedVersion.version !== packageVersion ||
     classifyReleaseTrain(parsedVersion) !== expectedTrain
@@ -277,7 +277,7 @@ if (npmQualification) {
     );
   }
   if (identity.baseTag) {
-    if (process.env.AUROTRONE_CI_CORRECTION_BASE_SHA !== checkoutRevision) {
+    if (process.env.MAX_CI_CORRECTION_BASE_SHA !== checkoutRevision) {
       throw new Error(
         `release_scope ${releaseScope} correction base ${identity.baseTag} does not resolve to ${checkoutRevision}`,
       );
@@ -292,38 +292,38 @@ const toolingOwnerChange =
   typeof nodeTestPlan.isToolingTestOwnerPath === "function" &&
   changedPaths.some(nodeTestPlan.isToolingTestOwnerPath);
 const nodeDataOnly =
-  eventName === "pull_request" && parseCiEnvFlag(process.env.AUROTRONE_CI_NODE_TEST_DATA_ONLY);
+  eventName === "pull_request" && parseCiEnvFlag(process.env.MAX_CI_NODE_TEST_DATA_ONLY);
 const nativeGeneratedOnly =
   workflowEventName === "pull_request" &&
   isCanonicalRepository &&
-  !parseCiEnvFlag(process.env.AUROTRONE_CI_FULL) &&
-  process.env.AUROTRONE_CI_HEAD_REPOSITORY === process.env.AUROTRONE_CI_REPOSITORY &&
-  process.env.AUROTRONE_CI_PR_AUTHOR_TYPE === "Bot" &&
+  !parseCiEnvFlag(process.env.MAX_CI_FULL) &&
+  process.env.MAX_CI_HEAD_REPOSITORY === process.env.MAX_CI_REPOSITORY &&
+  process.env.MAX_CI_PR_AUTHOR_TYPE === "Bot" &&
   (
     await import(fromTarget("./scripts/lib/ci-native-generated-scope.mjs"))
   ).isNativeGeneratedOnlyChange(changedPaths);
 const runNode =
   !nodeDataOnly &&
   !nativeGeneratedOnly &&
-  ((scopeEnabled(process.env.AUROTRONE_CI_RUN_NODE) && !docsOnly) || toolingOwnerChange);
+  ((scopeEnabled(process.env.MAX_CI_RUN_NODE) && !docsOnly) || toolingOwnerChange);
 const runNodeFastOnly =
   runNode &&
   !runtimePullRequest &&
   !toolingOwnerChange &&
   !exactMainQualification &&
-  parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_NODE_FAST_ONLY);
+  parseCiEnvFlag(process.env.MAX_CI_RUN_NODE_FAST_ONLY);
 const runNodeFull = runNode && !runNodeFastOnly;
 const runBuiltSourceVerifiers =
   runNodeFull &&
   !frozenTarget &&
   changedPaths?.includes("scripts/test-built-source-verifiers.mts") === true;
-const releaseFastLaneLabel = parseCiEnvFlag(process.env.AUROTRONE_CI_RELEASE_FAST_LANE_LABEL);
+const releaseFastLaneLabel = parseCiEnvFlag(process.env.MAX_CI_RELEASE_FAST_LANE_LABEL);
 const releaseFastLaneScope = !releaseFastLaneLabel
   ? null
   : !(
         eventName === "pull_request" &&
         isCanonicalRepository &&
-        process.env.AUROTRONE_CI_HEAD_REPOSITORY === process.env.AUROTRONE_CI_REPOSITORY &&
+        process.env.MAX_CI_HEAD_REPOSITORY === process.env.MAX_CI_REPOSITORY &&
         runNodeFull &&
         !frozenTarget &&
         !compatibilityTarget &&
@@ -344,7 +344,7 @@ const runCheck =
     nodeDataOnly &&
     (changedPaths === null ||
       changedPaths.some((changedPath) => /\.[cm]?tsx?$/u.test(changedPath))));
-const runnerProfile = process.env.AUROTRONE_CI_RUNNER_PROFILE ?? "blacksmith";
+const runnerProfile = process.env.MAX_CI_RUNNER_PROFILE ?? "blacksmith";
 let changedCoreTestPaths;
 if (
   eventName === "pull_request" &&
@@ -371,11 +371,11 @@ if (
 const runNodeFastPluginContracts =
   runNode &&
   !exactMainQualification &&
-  parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_NODE_FAST_PLUGIN_CONTRACTS);
+  parseCiEnvFlag(process.env.MAX_CI_RUN_NODE_FAST_PLUGIN_CONTRACTS);
 const runNodeFastCiRouting =
   runNode &&
   !exactMainQualification &&
-  parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_NODE_FAST_CI_ROUTING);
+  parseCiEnvFlag(process.env.MAX_CI_RUN_NODE_FAST_CI_ROUTING);
 const proposedCheckScope =
   runtimePullRequest &&
   (!frozenTarget || releaseGate) &&
@@ -408,7 +408,7 @@ const runMlxNativeProof =
 const runMacos =
   !ordinaryPullRequest &&
   !nativeGeneratedOnly &&
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_MACOS) &&
+  scopeEnabled(process.env.MAX_CI_RUN_MACOS) &&
   !docsOnly &&
   isCanonicalRepository &&
   !releaseFastLane;
@@ -431,7 +431,7 @@ const runMacosNode =
   runMacos ||
   (!ordinaryPullRequest &&
     !nativeGeneratedOnly &&
-    scopeEnabled(process.env.AUROTRONE_CI_RUN_MACOS_NODE) &&
+    scopeEnabled(process.env.MAX_CI_RUN_MACOS_NODE) &&
     !docsOnly &&
     isCanonicalRepository &&
     !releaseFastLane);
@@ -448,7 +448,7 @@ const supportsCurrentIosCi = supportsIosBuild && supportsCurrentMacosSwiftCi;
 const iosBuildScope =
   (eventName !== "workflow_dispatch" || releaseGate || mainValidation) &&
   !nativeGeneratedOnly &&
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_IOS_BUILD) &&
+  scopeEnabled(process.env.MAX_CI_RUN_IOS_BUILD) &&
   !releaseFastLane &&
   !npmQualification &&
   !docsOnly &&
@@ -458,7 +458,7 @@ const runIosBuild = !ordinaryPullRequest && iosBuildScope;
 const runAndroid =
   (eventName !== "workflow_dispatch" || releaseGate || mainValidation) &&
   !nativeGeneratedOnly &&
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_ANDROID) &&
+  scopeEnabled(process.env.MAX_CI_RUN_ANDROID) &&
   !npmQualification &&
   !docsOnly &&
   isCanonicalRepository &&
@@ -468,27 +468,27 @@ const runAndroidAccessNative =
   !compatibilityTarget &&
   (!frozenTarget ||
     existsSync(
-      "apps/android/app/src/androidTest/java/ai/aurotrone/app/gateway/CloudflareAccessNativeTest.kt",
+      "apps/android/app/src/androidTest/java/ai/max/app/gateway/CloudflareAccessNativeTest.kt",
     ));
 let runWindows =
   !ordinaryPullRequest &&
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_WINDOWS) &&
+  scopeEnabled(process.env.MAX_CI_RUN_WINDOWS) &&
   !releaseFastLane &&
   !docsOnly &&
   !runNodeFastOnly &&
   isCanonicalRepository;
 const runSkillsPython =
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_SKILLS_PYTHON) && !docsOnly && !releaseFastLane;
+  scopeEnabled(process.env.MAX_CI_RUN_SKILLS_PYTHON) && !docsOnly && !releaseFastLane;
 const runControlUiI18n =
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_CONTROL_UI_I18N) && !docsOnly && !releaseFastLane;
+  scopeEnabled(process.env.MAX_CI_RUN_CONTROL_UI_I18N) && !docsOnly && !releaseFastLane;
 let runUiTests =
   fullUiPullRequest ||
-  (scopeEnabled(process.env.AUROTRONE_CI_RUN_UI_TESTS) &&
+  (scopeEnabled(process.env.MAX_CI_RUN_UI_TESTS) &&
     !docsOnly &&
     !nodeDataOnly &&
     !releaseFastLane);
-const nodeRunnerBackend = process.env.AUROTRONE_CI_NODE_RUNNER_BACKEND || runnerProfile;
-const boatNodeJobLimit = process.env.AUROTRONE_CI_BOAT_NODE_JOB_LIMIT;
+const nodeRunnerBackend = process.env.MAX_CI_NODE_RUNNER_BACKEND || runnerProfile;
+const boatNodeJobLimit = process.env.MAX_CI_BOAT_NODE_JOB_LIMIT;
 let remainingBoatNodeJobs = boatNodeJobLimit ? Number(boatNodeJobLimit) : 0;
 if (
   !Number.isSafeInteger(remainingBoatNodeJobs) ||
@@ -531,7 +531,7 @@ const supportsNativeI18n =
   hasPackageScript("android:i18n:check") &&
   hasPackageScript("apple:i18n:check");
 const runNativeI18n =
-  scopeEnabled(process.env.AUROTRONE_CI_RUN_NATIVE_I18N) &&
+  scopeEnabled(process.env.MAX_CI_RUN_NATIVE_I18N) &&
   !releaseFastLane &&
   !npmQualification &&
   !docsOnly &&
@@ -539,7 +539,7 @@ const runNativeI18n =
 const targetWorkflow = existsSync(".github/workflows/ci.yml")
   ? readFileSync(".github/workflows/ci.yml", "utf8")
   : "";
-const supportsAurotroneKitTests = targetWorkflow.includes("aurotronekit-tests-contract-v1");
+const supportsMaxKitTests = targetWorkflow.includes("maxkit-tests-contract-v1");
 const supportsCurrentAndroidCi = targetWorkflow.includes("android-ci-contract-v2");
 const supportsDockerSeedE2e = targetWorkflow.includes("docker-seed-e2e-contract-v1");
 const supportsPublishedDriverUpdate = targetWorkflow.includes(
@@ -623,7 +623,7 @@ const testRuntimePolicy = existsSync(testRuntimePolicyPath)
   : null;
 const dispatchRuntimePolicy =
   workflowEventName === "workflow_dispatch"
-    ? process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY?.trim()
+    ? process.env.MAX_CI_TEST_RUNTIME_POLICY?.trim()
     : "";
 if (dispatchRuntimePolicy && !["node", "bun-all", "dual-all"].includes(dispatchRuntimePolicy)) {
   throw new Error("test_runtime_policy must be empty, node, bun-all, or dual-all");
@@ -633,7 +633,7 @@ if (dispatchRuntimePolicy && !testRuntimePolicy?.resolveCiTestRuntimePolicy) {
 }
 if (dispatchRuntimePolicy) {
   testRuntimePolicy.resolveCiTestRuntimePolicy({
-    AUROTRONE_CI_TEST_RUNTIME_POLICY: dispatchRuntimePolicy,
+    MAX_CI_TEST_RUNTIME_POLICY: dispatchRuntimePolicy,
   });
 }
 const testRuntimeMode = testRuntimePolicy
@@ -647,8 +647,8 @@ const splitRuntimeJobs =
   !runtimePullRequest &&
   !mainValidation &&
   typeof testRuntimePolicy?.ciTestShardRuntimes === "function";
-process.env.AUROTRONE_CI_TEST_RUNTIME_POLICY = testRuntimeMode;
-const nodeSelectionMode = process.env.AUROTRONE_CI_NODE_SELECTION === "full" ? "full" : "aggressive";
+process.env.MAX_CI_TEST_RUNTIME_POLICY = testRuntimeMode;
+const nodeSelectionMode = process.env.MAX_CI_NODE_SELECTION === "full" ? "full" : "aggressive";
 const nodeSelectionReasons = [];
 let selectedTestTargets;
 let nodeVolumeBaseline;
@@ -680,7 +680,7 @@ if (runtimePullRequest && runNodeFull) {
     throw new Error("Current PR CI requires a bounded changed-owner target selector");
   }
   selectedTestTargets = changedNodeTestPlan.resolveChangedNodeTestTargets(changedPaths, {
-    baseRef: process.env.AUROTRONE_CI_CHANGED_BASE,
+    baseRef: process.env.MAX_CI_CHANGED_BASE,
     includeReleaseOnlyRuntimeTests,
     includePrExemptRuntimeTests,
     selectionMode: nodeSelectionMode,
@@ -715,12 +715,12 @@ let runControlUiE2e = selectUiE2eFamily("control-ui");
 let runBrowserExtensionE2e = selectUiE2eFamily("browser-extension");
 let runUiRealGateway = admitUiRealGateway && selectUiE2eFamily("real-gateway");
 let runUiE2e = runControlUiE2e || runBrowserExtensionE2e;
-const fullIosSimulatorPr = parseCiEnvFlag(process.env.AUROTRONE_CI_IOS_SIMULATOR_FULL);
+const fullIosSimulatorPr = parseCiEnvFlag(process.env.MAX_CI_IOS_SIMULATOR_FULL);
 const iosSimulatorSelection = resolveIosSimulatorTestSelection(changedPaths, {
   enabled: runIosBuild,
   forceFull: !runtimePullRequest || releaseGate || compatibilityTarget || fullIosSimulatorPr,
   fullReason: fullIosSimulatorPr
-    ? "AUROTRONE_CI_IOS_SIMULATOR_FULL"
+    ? "MAX_CI_IOS_SIMULATOR_FULL"
     : compatibilityTarget
       ? "compatibility target"
       : "scheduled, main, or release validation",
@@ -748,7 +748,7 @@ const forceFullUiE2e =
   fullUiPullRequest ||
   !runtimePullRequest ||
   releaseGate ||
-  parseCiEnvFlag(process.env.AUROTRONE_CI_UI_E2E_FULL);
+  parseCiEnvFlag(process.env.MAX_CI_UI_E2E_FULL);
 const uiE2eSelection =
   runControlUiE2e &&
   !compatibilityTarget &&
@@ -779,7 +779,7 @@ let uiTestGroups =
       })
     : null;
 const supportsUiNativeSharding =
-  /AUROTRONE_NODE_TEST_VITEST_ARGS_JSON:.*--shard=\{0\}\/\{1\}.*matrix\.shard, needs\.preflight\.outputs\.ui_test_shard_count/u.test(
+  /MAX_NODE_TEST_VITEST_ARGS_JSON:.*--shard=\{0\}\/\{1\}.*matrix\.shard, needs\.preflight\.outputs\.ui_test_shard_count/u.test(
     targetWorkflow,
   );
 let uiTestShardCount =
@@ -990,7 +990,7 @@ if (runtimePullRequest && runNodeFull) {
   }
   changedNodeTestShards = changedNodeTestPlan.createChangedNodeTestShards(changedPaths, {
     volumeContext: nodeVolumeContext,
-    baseRef: process.env.AUROTRONE_CI_CHANGED_BASE,
+    baseRef: process.env.MAX_CI_CHANGED_BASE,
     compactNodeJobCap: compactPlanMode ? nodeMatrixLimit : undefined,
     selectedTestTargets,
     dedicatedCoreTypeChecks: runNodeFull,
@@ -1027,7 +1027,7 @@ const extensionLintMode =
   !compatibilityTarget &&
   changedPaths?.length &&
   existsSync("scripts/lib/ci-extension-lint-plan.mts")
-    ? parseCiEnvFlag(process.env.AUROTRONE_CI_EXTENSION_LINT_FULL)
+    ? parseCiEnvFlag(process.env.MAX_CI_EXTENSION_LINT_FULL)
       ? "full"
       : "affected"
     : undefined;
@@ -1114,7 +1114,7 @@ const selectedBuildOwner = [
   "test/scripts/dist-artifact-ownership.test.ts",
   "test/scripts/write-plugin-sdk-entry-dts.test.ts",
   "test/scripts/write-unified-entry-dts.test.ts",
-  "test/scripts/check-aurotrone-package-tarball.test.ts",
+  "test/scripts/check-max-package-tarball.test.ts",
 ].some(selectedOwnerTest);
 const runBrowserNativeHost =
   runNodeFull &&
@@ -1192,7 +1192,7 @@ const postgresConformancePaths = [
   "pnpm-lock.yaml",
   ".github/actions/postgres-conformance/**",
   "**/*.postgres.test.ts",
-  "src/state/aurotrone-agent-*",
+  "src/state/max-agent-*",
   "src/config/sessions/**",
   "src/agents/harness/context-engine-turn-outbox*",
   ...(isPostgresConformanceTestTarget && ordinaryPullRequest && !releaseGate && !fullUiPullRequest
@@ -1218,11 +1218,11 @@ const postgresConformancePaths = [
   "src/plugins/doctor-*.ts",
   "src/plugins/manifest-backup-resources.ts",
   "src/state/*worker*.ts",
-  "src/state/aurotrone-state-ownership.ts",
-  "src/state/aurotrone-agent-db-registry-listing.ts",
+  "src/state/max-state-ownership.ts",
+  "src/state/max-agent-db-registry-listing.ts",
   "src/infra/sqlite-worker-*.ts",
-  "src/state/aurotrone-state-db*",
-  "src/state/aurotrone-state-feature-schema-ensure.ts",
+  "src/state/max-state-db*",
+  "src/state/max-state-feature-schema-ensure.ts",
   "src/state/user-profiles-schema.ts",
   "src/snapshot/**",
   "src/infra/backup-*.ts",
@@ -1235,15 +1235,15 @@ const postgresConformancePaths = [
   "src/infra/device-auth-store*.ts",
   "src/cli/update-cli/**",
   "src/commands/backup*.ts",
-  "src/state/aurotrone-state-snapshot-sanitizer.ts",
+  "src/state/max-state-snapshot-sanitizer.ts",
   "scripts/generate-postgres-schema.mts",
   "scripts/lib/postgres-schema-catalog.mts",
   "scripts/lib/postgres-schema-triggers.mts",
   "scripts/lib/postgres-agent-conformance.mts",
-  "src/state/aurotrone-agent-schema.sql",
+  "src/state/max-agent-schema.sql",
   "test/scripts/generate-postgres-schema.test.ts",
   "src/state/*schema*",
-  "src/state/aurotrone-state-db-contract.ts",
+  "src/state/max-state-db-contract.ts",
   "src/state/postgres-schema.generated/**",
   "src/cron/store/runtime-authority-store.ts",
   "src/cron/store/row-codec.ts",
@@ -1323,18 +1323,18 @@ const runPostgresConformance =
               )),
         ))));
 const schemaReaderFloorPaths = [
-  "src/state/aurotrone-agent-schema.sql",
-  "src/state/aurotrone-state-schema.sql",
-  "src/state/aurotrone-schema-versions.ts",
-  "src/state/aurotrone-agent-db-engine.ts",
-  "src/state/aurotrone-agent-member-access-schema.ts",
-  "src/state/aurotrone-state-db-engine.ts",
+  "src/state/max-agent-schema.sql",
+  "src/state/max-state-schema.sql",
+  "src/state/max-schema-versions.ts",
+  "src/state/max-agent-db-engine.ts",
+  "src/state/max-agent-member-access-schema.ts",
+  "src/state/max-state-db-engine.ts",
   "src/state/postgres-schema.generated/**",
-  "src/state/aurotrone-agent-db-schema-compatibility.ts",
-  "src/state/aurotrone-agent-db-additive-columns.ts",
-  "src/state/aurotrone-state-schema-compatibility.ts",
-  "src/state/aurotrone-state-db-additive-columns.ts",
-  "src/state/aurotrone-state-db-contract.ts",
+  "src/state/max-agent-db-schema-compatibility.ts",
+  "src/state/max-agent-db-additive-columns.ts",
+  "src/state/max-state-schema-compatibility.ts",
+  "src/state/max-state-db-additive-columns.ts",
+  "src/state/max-state-db-contract.ts",
   "src/infra/sqlite-additive-column.ts",
   "src/infra/sqlite-schema-catalog*.ts",
   "src/infra/sqlite-schema-contract*.ts",
@@ -1354,16 +1354,16 @@ const schemaReaderFloorPaths = [
   "src/infra/database-engine/port-descriptor.ts",
   "src/infra/database-engine/agent-port-descriptor.ts",
   "src/infra/database-engine/agent-port-floor.ts",
-  "src/state/aurotrone-agent-postgres-migrations.ts",
-  "src/state/aurotrone-agent-db-session-migrations.ts",
+  "src/state/max-agent-postgres-migrations.ts",
+  "src/state/max-agent-db-session-migrations.ts",
   "src/infra/state-migrations.agent-database-plan.ts",
   "src/state/state-upgrade-databases.ts",
-  "src/state/aurotrone-agent-schema-history.ts",
-  "src/state/aurotrone-agent-db-metadata.ts",
-  "src/state/aurotrone-agent-db-metadata-write.ts",
-  "src/state/aurotrone-agent-db-schema-helpers.ts",
-  "src/state/aurotrone-agent-db-schema.ts",
-  "src/state/aurotrone-state-schema-publication.ts",
+  "src/state/max-agent-schema-history.ts",
+  "src/state/max-agent-db-metadata.ts",
+  "src/state/max-agent-db-metadata-write.ts",
+  "src/state/max-agent-db-schema-helpers.ts",
+  "src/state/max-agent-db-schema.ts",
+  "src/state/max-state-schema-publication.ts",
 ];
 const runSchemaReaderFloor =
   existsSync("scripts/check-schema-reader-floor.mts") &&
@@ -1376,7 +1376,7 @@ const runSchemaReaderFloor =
 const runBuildArtifacts =
   runBuiltSourceVerifiers ||
   publishedDriverUpdate ||
-  (runMacosSwift && existsSync("apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift")) ||
+  (runMacosSwift && existsSync("apps/macos/Sources/Max/NativeExecPolicyOwner.swift")) ||
   (runNodeFull &&
     (changedScopeHasBuildImpact ||
       runSqliteSessionLifecycle ||
@@ -1388,7 +1388,7 @@ const runBuildArtifacts =
 const shareDockerPackage =
   ordinaryPullRequest &&
   isCanonicalRepository &&
-  process.env.AUROTRONE_CI_HEAD_REPOSITORY === process.env.AUROTRONE_CI_REPOSITORY &&
+  process.env.MAX_CI_HEAD_REPOSITORY === process.env.MAX_CI_REPOSITORY &&
   process.env.GITHUB_RUN_ATTEMPT === "1" &&
   /^[0-9a-f]{40}$/u.test(checkoutRevision) &&
   checkoutRevision === process.env.GITHUB_SHA &&
@@ -1433,7 +1433,7 @@ const rawNodeTestShards = runNodeFull
 if (
   ciQualification &&
   !mainQualification &&
-  process.env.AUROTRONE_CI_NODE_RUNNER_BACKEND === "runson"
+  process.env.MAX_CI_NODE_RUNNER_BACKEND === "runson"
 ) {
   const cron = rawNodeTestShards.find((shard) => shard.runner === "runson-c8i-8xlarge");
   if (!cron) {
@@ -1499,7 +1499,7 @@ const plannedUiRealGatewayShards =
         mainValidation ||
           releaseGate ||
           (workflowEventName === "workflow_dispatch" &&
-            process.env.AUROTRONE_CI_TARGET_CONTEXT_TARGET === "true")
+            process.env.MAX_CI_TARGET_CONTEXT_TARGET === "true")
           ? 3
           : 2,
       )
@@ -1591,7 +1591,7 @@ const workerCachePreset = (shard) => {
         Object.assign({}, group, { env: { ...shard.env, ...group.env } }),
       );
   const hasExtraArgs = [shard, ...plans].some((plan) => {
-    const args = plan.env?.AUROTRONE_NODE_TEST_VITEST_ARGS_JSON;
+    const args = plan.env?.MAX_NODE_TEST_VITEST_ARGS_JSON;
     return (
       args !== undefined &&
       (typeof args !== "string" || (args.trim() !== "" && args.trim() !== "[]"))
@@ -1658,7 +1658,7 @@ const nodeTestShards = targetNodeTestShards
       }
     } catch {}
     let capacity =
-      process.env.AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND === "boat" ||
+      process.env.MAX_CI_EFFECTIVE_RUNNER_BACKEND === "boat" ||
       (remainingBoatNodeJobs > 0 &&
         !shard.requiresDist &&
         ![
@@ -1764,7 +1764,7 @@ const nodeTestShards = targetNodeTestShards
         [
           "test/e2e/qa-lab/runtime/agent-sandboxed-exec-behavior.e2e.test.ts",
           "test/e2e/qa-lab/runtime/managed-workspace-conflict-recovery.e2e.test.ts",
-          "test/e2e/qa-lab/runtime/aurotrone-sandbox-workspace-isolation.e2e.test.ts",
+          "test/e2e/qa-lab/runtime/max-sandbox-workspace-isolation.e2e.test.ts",
         ],
         (plan) => plan.configs?.includes("test/vitest/vitest.e2e.config.ts") ?? false,
       ),
@@ -2082,7 +2082,7 @@ const manifest = {
   run_android_screenshots:
     (eventName !== "workflow_dispatch" || releaseGate) &&
     !ordinaryPullRequest &&
-    parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_ANDROID_SCREENSHOTS),
+    parseCiEnvFlag(process.env.MAX_CI_RUN_ANDROID_SCREENSHOTS),
   run_skills_python: runSkillsPython,
   run_windows: runWindows,
   run_build_artifacts: runBuildArtifacts,
@@ -2150,8 +2150,8 @@ const manifest = {
           ? {
               extensionLintMode,
               preserveFullChecks,
-              ...(process.env.AUROTRONE_CI_CHANGED_BASE
-                ? { changedBaseRef: process.env.AUROTRONE_CI_CHANGED_BASE }
+              ...(process.env.MAX_CI_CHANGED_BASE
+                ? { changedBaseRef: process.env.MAX_CI_CHANGED_BASE }
                 : {}),
             }
           : {}),
@@ -2251,7 +2251,7 @@ const manifest = {
   ),
   run_macos_swift: runMacosSwift,
   run_mlx_native_proof: runMlxNativeProof,
-  run_aurotronekit_tests: runMacos && !deferMacosSwift && supportsAurotroneKitTests,
+  run_maxkit_tests: runMacos && !deferMacosSwift && supportsMaxKitTests,
   run_ios_build: runIosBuild,
   run_ios_voice_cleanup_tests: iosSimulatorSelection.voice.selected,
   run_ios_lifecycle_tests: iosSimulatorSelection.lifecycle.selected,
@@ -2313,7 +2313,7 @@ const HYBRID_HOSTED_BASE_ROW_LIMIT = 40;
 const hybridHostedEligible =
   !frozenTarget &&
   isCanonicalRepository &&
-  ["hybrid", "runson"].includes(process.env.AUROTRONE_CI_RUNNER_BACKEND ?? "") &&
+  ["hybrid", "runson"].includes(process.env.MAX_CI_RUNNER_BACKEND ?? "") &&
   process.env.GITHUB_RUN_ATTEMPT === "1" &&
   (eventName === "push" || ciQualification || eventName === "pull_request");
 let hybridHostedBaseRows = 0;
@@ -2333,16 +2333,16 @@ if (hybridHostedEligible) {
       ].includes(row.group) || row.runner === "ubuntu-24.04",
   ).length;
   const hostedPlanner =
-    process.env.AUROTRONE_CI_RUNNER_BACKEND === "runson" || nodeRunnerBackend === "runson";
+    process.env.MAX_CI_RUNNER_BACKEND === "runson" || nodeRunnerBackend === "runson";
   const hostedRatchets =
     hostedPlanner ||
     (workflowEventName === "pull_request" &&
-      process.env.AUROTRONE_CI_HEAD_REPOSITORY !== process.env.AUROTRONE_CI_REPOSITORY);
+      process.env.MAX_CI_HEAD_REPOSITORY !== process.env.MAX_CI_REPOSITORY);
   const hostedHybridControls =
-    process.env.AUROTRONE_CI_RUNNER_BACKEND === "hybrid" &&
+    process.env.MAX_CI_RUNNER_BACKEND === "hybrid" &&
     workflowEventName !== "workflow_dispatch" &&
     (workflowEventName !== "pull_request" ||
-      process.env.AUROTRONE_CI_HEAD_REPOSITORY === process.env.AUROTRONE_CI_REPOSITORY);
+      process.env.MAX_CI_HEAD_REPOSITORY === process.env.MAX_CI_REPOSITORY);
   hybridHostedBaseRows = Object.values({
     preflight: count(ciQualification || hostedHybridControls),
     "ci-gate": count(hostedHybridControls),
@@ -2353,7 +2353,7 @@ if (hybridHostedEligible) {
     "pr-failure-report": count(
       workflowEventName === "pull_request" &&
         (hostedHybridControls ||
-          process.env.AUROTRONE_CI_HEAD_REPOSITORY !== process.env.AUROTRONE_CI_REPOSITORY),
+          process.env.MAX_CI_HEAD_REPOSITORY !== process.env.MAX_CI_REPOSITORY),
     ),
     "control-ui-performance": count(manifest.run_control_ui_performance),
     "published-driver-update": count(manifest.run_published_driver_update),
@@ -2402,19 +2402,19 @@ if (hybridHostedEligible) {
     "ios-build": count(manifest.run_ios_build),
     "ios-screenshot-capture": count(
       (eventName !== "workflow_dispatch" || releaseGate) &&
-        parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_IOS_SCREENSHOTS),
+        parseCiEnvFlag(process.env.MAX_CI_RUN_IOS_SCREENSHOTS),
       1,
     ),
     "ios-screenshot-evidence": count(
       (eventName !== "workflow_dispatch" || releaseGate) &&
-        parseCiEnvFlag(process.env.AUROTRONE_CI_RUN_IOS_SCREENSHOTS),
+        parseCiEnvFlag(process.env.MAX_CI_RUN_IOS_SCREENSHOTS),
     ),
     "android-screenshots": count(manifest.run_android_screenshots),
     "android-access-native": count(manifest.run_android_access_native, 2),
     "docker-seed-e2e": count(
       manifest.run_docker_seed_e2e &&
         workflowEventName === "pull_request" &&
-        process.env.AUROTRONE_CI_HEAD_REPOSITORY !== process.env.AUROTRONE_CI_REPOSITORY,
+        process.env.MAX_CI_HEAD_REPOSITORY !== process.env.MAX_CI_REPOSITORY,
     ),
   }).reduce((total, rows) => total + rows, 0);
   hybridHostedOffloadRows =
@@ -2469,7 +2469,7 @@ const hybridHostedChecks =
     (eventName === "pull_request" &&
       manifest.run_checks_windows &&
       hybridHostedPullRequestHasSlack)) &&
-  process.env.AUROTRONE_CI_HOSTED_HEALTHY === "true" &&
+  process.env.MAX_CI_HOSTED_HEALTHY === "true" &&
   hybridHostedExistingRows + hybridHostedCheckRows <= HYBRID_HOSTED_ROW_LIMIT;
 const hybridHostedRowsWithChecks =
   hybridHostedExistingRows + (hybridHostedChecks ? hybridHostedCheckRows : 0);
@@ -2556,8 +2556,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       "### Control UI E2E selection\n\n" +
         `- Mode: ${uiE2eSelection.mode}.\n` +
         `- Selected files: ${uiE2eSelection.files.length}.\n` +
-        (parseCiEnvFlag(process.env.AUROTRONE_CI_UI_E2E_FULL)
-          ? "- Full PR coverage requested by `AUROTRONE_CI_UI_E2E_FULL`.\n"
+        (parseCiEnvFlag(process.env.MAX_CI_UI_E2E_FULL)
+          ? "- Full PR coverage requested by `MAX_CI_UI_E2E_FULL`.\n"
           : "") +
         "\n| File | Reasons |\n| --- | --- |\n" +
         uiE2eSelection.files
@@ -2592,7 +2592,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       process.env.GITHUB_STEP_SUMMARY,
       `### PR Node test selection (${nodeSelectionMode})\n\n` +
         `Selected ${selectedTestTargets.length} files; ${changedNodeTestShards?.filter((shard) => !shard.requiresDist).length ?? 0} Node rows. ` +
-        "Set repository variable `AUROTRONE_CI_NODE_SELECTION=full` to restore the previous selection.\n\n" +
+        "Set repository variable `MAX_CI_NODE_SELECTION=full` to restore the previous selection.\n\n" +
         (adaptiveOmissions.length
           ? `Adaptive Markdown pilot omitted ${adaptiveOmissions.length} unchanged qualified tests. Scheduled and release runs retain the full suite.\n\n<details><summary>Omitted Markdown tests</summary>\n<pre>${adaptiveOmissions.map(escapeSummaryHtml).join("\n")}</pre>\n</details>\n\n`
           : "") +

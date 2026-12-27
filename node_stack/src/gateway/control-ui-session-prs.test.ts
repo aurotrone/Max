@@ -39,12 +39,12 @@ const rateLimitedResponse = () =>
 
 const chip = (overrides: Record<string, unknown>) => ({
   number: 103469,
-  owner: "aurotrone",
-  repo: "aurotrone",
+  owner: "max",
+  repo: "max",
   branch: context.branch,
   headSha: "a".repeat(40),
   title: "fix(macos): tighten the link-browser tab header",
-  url: "https://github.com/aurotrone/aurotrone/pull/103469",
+  url: "https://github.com/max/Max/pull/103469",
   state: "open",
   ...overrides,
 });
@@ -96,9 +96,9 @@ describe("parseGitHubRemoteUrl", () => {
       { owner: "acme", repo: "private-repo" },
     ],
     ["https://github.com/acme/private-repo.git", "ghe.example.test", null],
-    ["https://gitlab.com/aurotrone/aurotrone.git", undefined, null],
-    ["git@github.com:aurotrone", undefined, null],
-    ["https://github.com/aurotrone/aurotrone/extra", undefined, null],
+    ["https://gitlab.com/max/Max.git", undefined, null],
+    ["git@github.com:max", undefined, null],
+    ["https://github.com/max/Max/extra", undefined, null],
     ["/local/path/repo.git", undefined, null],
   ] as const)("resolves GitHub remote %s against host %s", (remote, host, expected) => {
     expect(parseGitHubRemoteUrl(remote, host)).toEqual(expected);
@@ -126,7 +126,7 @@ describe("loadControlUiSessionPullRequests", () => {
   const forkPull = (number: number, head: { owner: string; repo: string }) =>
     pullListItem({
       number,
-      html_url: `https://github.com/aurotrone/aurotrone/pull/${number}`,
+      html_url: `https://github.com/max/Max/pull/${number}`,
       head: {
         sha: "b".repeat(40),
         ref: context.branch,
@@ -139,27 +139,27 @@ describe("loadControlUiSessionPullRequests", () => {
   });
   const pullsRoute = (response: () => Response | Promise<Response>) =>
     route("/pulls?head=", response);
-  const repoRoute = () => route("/repos/aurotrone/aurotrone", () => githubJson({ fork: false }));
+  const repoRoute = () => route("/repos/max/Max", () => githubJson({ fork: false }));
   const forkRoutes = (
     number: number,
-    head = { owner: forkOwner, repo: "aurotrone" },
+    head = { owner: forkOwner, repo: "max" },
     originPull?: Record<string, unknown>,
   ) => [
-    route("/repos/aurotrone/aurotrone/pulls?head=aurotrone%3A", () =>
+    route("/repos/max/Max/pulls?head=max%3A", () =>
       githubJson(originPull ? [originPull] : []),
     ),
-    route(`/repos/aurotrone/aurotrone/pulls?head=${head.owner}%3A`, () =>
+    route(`/repos/max/Max/pulls?head=${head.owner}%3A`, () =>
       githubJson([forkPull(number, head)]),
     ),
-    route(`/repos/aurotrone/aurotrone/pulls/${number}`, () =>
+    route(`/repos/max/Max/pulls/${number}`, () =>
       githubJson({ additions: 4, deletions: 3, changed_files: 2 }),
     ),
-    route("/repos/aurotrone/aurotrone/commits/", () =>
+    route("/repos/max/Max/commits/", () =>
       githubJson({ total_count: 0, check_runs: [] }),
     ),
-    route("/repos/aurotrone/aurotrone", () => githubJson({ fork: false })),
+    route("/repos/max/Max", () => githubJson({ fork: false })),
   ];
-  const loadFork = (candidates = [{ owner: forkOwner, repo: "aurotrone" }]) =>
+  const loadFork = (candidates = [{ owner: forkOwner, repo: "max" }]) =>
     load({}, { resolveGitContext: async () => ({ ...context, forkHeadCandidates: candidates }) });
 
   it("does not reuse cached private PRs after the GitHub token is removed", async () => {
@@ -184,7 +184,7 @@ describe("loadControlUiSessionPullRequests", () => {
       vi.stubEnv("GH_TOKEN", "");
       await expect(load({}, { cacheSignal: cacheLifetime.signal })).resolves.toEqual({
         pullRequests: [],
-        repository: { owner: "aurotrone", repo: "aurotrone" },
+        repository: { owner: "max", repo: "max" },
         rateLimited: false,
         status: "unavailable",
       });
@@ -286,11 +286,11 @@ describe("loadControlUiSessionPullRequests", () => {
 
   it("falls back to the fork parent repo when the origin repo has no PRs", async () => {
     const fetchImpl = routedFetch([
-      route("/repos/fork-owner/aurotrone/pulls?head=", () => githubJson([])),
-      route("/repos/fork-owner/aurotrone", () =>
-        githubJson({ fork: true, parent: { name: "aurotrone", owner: { login: "aurotrone" } } }),
+      route("/repos/fork-owner/max/pulls?head=", () => githubJson([])),
+      route("/repos/fork-owner/max", () =>
+        githubJson({ fork: true, parent: { name: "max", owner: { login: "max" } } }),
       ),
-      route("/repos/aurotrone/aurotrone/pulls?head=", () =>
+      route("/repos/max/Max/pulls?head=", () =>
         githubJson([pullListItem({ merged_at: "2026-07-09T10:00:00Z" })]),
       ),
     ]);
@@ -324,7 +324,7 @@ describe("loadControlUiSessionPullRequests", () => {
 
     const fresh = await load();
     expect(fresh.rateLimited).toBe(false);
-    expect(fresh.repository).toEqual({ owner: "aurotrone", repo: "aurotrone" });
+    expect(fresh.repository).toEqual({ owner: "max", repo: "max" });
 
     limited = true;
     vi.advanceTimersByTime(91_000);
@@ -448,7 +448,7 @@ describe("loadControlUiSessionPullRequests", () => {
 
     const forcedAdmitted = createDeferred();
     const followersAdmitted = createDeferred();
-    const diagnostics = channel("aurotrone.gateway.session-pr");
+    const diagnostics = channel("max.gateway.session-pr");
     let admissions = 0;
     const observeAdmission = (message: unknown) => {
       if (
@@ -525,7 +525,7 @@ describe("loadControlUiSessionPullRequests", () => {
     const fetchImpl = routedFetch(forkRoutes(183571, head));
     vi.stubGlobal("fetch", fetchImpl);
     const result = await loadFork([{ ...head, repo: "another-repository" }, head]);
-    expect(result.repository).toEqual({ owner: "aurotrone", repo: "aurotrone" });
+    expect(result.repository).toEqual({ owner: "max", repo: "max" });
     expect(result.pullRequests.map((pull) => pull.number)).toEqual([183571]);
     expect(
       fetchImpl.mock.calls.filter(([input]) => requestUrl(input).includes("/pulls?head=lonexreb")),
@@ -533,7 +533,7 @@ describe("loadControlUiSessionPullRequests", () => {
   });
 
   it("continues fork discovery when the origin query returns another head repository", async () => {
-    const origin = forkPull(900001, { owner: "aurotrone", repo: "another-repository" });
+    const origin = forkPull(900001, { owner: "max", repo: "another-repository" });
     vi.stubGlobal("fetch", routedFetch(forkRoutes(183696, undefined, origin)));
     const result = await loadFork();
     expect(result.pullRequests.map((pull) => pull.number)).toEqual([183696]);
@@ -551,7 +551,7 @@ describe("loadControlUiSessionPullRequests", () => {
     vi.stubGlobal("fetch", routedFetch(forkRoutes(183535)));
     expect((await loadFork([])).pullRequests).toEqual([]);
     expect((await loadFork()).pullRequests.map((pull) => pull.number)).toEqual([183535]);
-    const renamed = [{ owner: forkOwner, repo: "renamed-aurotrone" }];
+    const renamed = [{ owner: forkOwner, repo: "renamed-max" }];
     expect((await loadFork(renamed)).pullRequests).toEqual([]);
   });
 });

@@ -8,8 +8,8 @@ import {
 } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { persistSessionTranscriptTurn } from "../config/sessions/session-accessor.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { readSessionTitleFieldsFromTranscript } from "./session-transcript-title-reader.worker.js";
 import { deriveSessionTitle } from "./session-utils-core.js";
@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const senderMetadata = `${markInboundContextLabel("Sender:")}
 \`\`\`json
-{"label":"aurotrone-tui (gateway-client)","id":"gateway-client"}
+{"label":"max-tui (gateway-client)","id":"gateway-client"}
 \`\`\``;
 
 describe("session titles with inbound Gateway metadata", () => {
@@ -26,15 +26,15 @@ describe("session titles with inbound Gateway metadata", () => {
   let envSnapshot: ReturnType<typeof captureEnv>;
 
   beforeEach(() => {
-    envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-    tempDir = tempDirs.make("aurotrone-session-title-inbound-");
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
+    envSnapshot = captureEnv(["MAX_STATE_DIR"]);
+    tempDir = tempDirs.make("max-session-title-inbound-");
+    setTestEnvValue("MAX_STATE_DIR", tempDir);
     setRuntimeConfigSnapshot({});
   });
 
   afterEach(() => {
-    closeAurotroneAgentDatabasesForTest();
-    closeAurotroneStateDatabaseForTest();
+    closeMaxAgentDatabasesForTest();
+    closeMaxStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     envSnapshot.restore();
   });

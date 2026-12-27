@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -21,7 +21,7 @@ import {
   patchSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import * as sessionLifecycle from "../sessions/session-controller.lifecycle.js";
@@ -114,7 +114,7 @@ beforeEach(async ({ task }) => {
   const empty = task.meta.goalSessionStore === "empty";
   sessionKey = "agent:main:main";
   storePath = path.join(
-    temporaryDirs.make(empty ? "aurotrone-fresh-goal-chat-" : "aurotrone-goal-chat-"),
+    temporaryDirs.make(empty ? "max-fresh-goal-chat-" : "max-goal-chat-"),
     "sessions.json",
   );
   testState.sessionStorePath = storePath;
@@ -369,8 +369,8 @@ describe("Goal chat admission and continuation", () => {
     scope,
     createStorePath() {
       storePath = path.join(
-        temporaryDirs.make("aurotrone-fresh-goal-chat-"),
-        "aurotrone-agent.sqlite",
+        temporaryDirs.make("max-fresh-goal-chat-"),
+        "max-agent.sqlite",
       );
       testState.sessionStorePath = storePath;
       return storePath;
@@ -710,7 +710,7 @@ describe("Goal chat admission and continuation", () => {
     }
   });
 
-  it.each(["aurotrone", "codex", "codex-unrecorded"] as const)(
+  it.each(["max", "codex", "codex-unrecorded"] as const)(
     "resumes the same completed Goal once with %s",
     async (harnessId) => {
       const objective = "Finish the release checklist";
@@ -736,7 +736,7 @@ describe("Goal chat admission and continuation", () => {
       const goal = loadSessionEntry(scope())?.goal;
       expect(goal).toBeDefined();
       const runtimeSpies: Array<{ mockRestore(): void }> = [];
-      if (harnessId !== "aurotrone") {
+      if (harnessId !== "max") {
         registerAgentHarness({
           id: "codex",
           label: "Local Codex fixture",
@@ -758,7 +758,7 @@ describe("Goal chat admission and continuation", () => {
             .spyOn(runtimePlugins, "loadAgentRuntimePluginRegistryHandleAsync")
             .mockResolvedValue(getTestPluginRegistry()),
         );
-        const config: AurotroneConfig = structuredClone(getRuntimeConfig());
+        const config: MaxConfig = structuredClone(getRuntimeConfig());
         config.plugins ??= {};
         config.plugins.entries = { ...config.plugins.entries, codex: { enabled: true } };
         config.agents ??= {};
@@ -855,7 +855,7 @@ describe("Goal chat admission and continuation", () => {
             provenance: expect.objectContaining({ kind: "internal_system" }),
           }),
         ]);
-        if (harnessId === "aurotrone") {
+        if (harnessId === "max") {
           expect(runEmbeddedAgent.mock.calls[1]?.[0].currentInboundContext?.text).toContain(
             objective,
           );

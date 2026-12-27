@@ -1,20 +1,20 @@
 import {
   resolveActiveEmbeddedRunSessionId,
   resolveSandboxContext,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import { loadExecApprovalsReadOnlyAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
-import { parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "max/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import { loadExecApprovalsReadOnlyAsync } from "max/plugin-sdk/exec-approvals-runtime";
+import { parseAgentSessionKey } from "max/plugin-sdk/routing";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
-} from "aurotrone/plugin-sdk/session-binding-runtime";
-import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/session-binding-runtime";
+import { isIncognitoSessionKey } from "max/plugin-sdk/session-key-runtime";
 import {
   getSessionEntryByIdAsync,
   resolveStorePath,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import { resolveCodexAppServerForModelProvider } from "./app-server/app-server-policy.js";
 import { closeCodexStartupClientBestEffort } from "./app-server/attempt-client-cleanup.js";
 import {
@@ -34,7 +34,7 @@ import {
   canUseCodexModelBackedApprovalsReviewerForModel,
   readCodexPluginConfig,
   readCodexRequirementsToml,
-  resolveAurotroneExecPolicyForCodexAppServer,
+  resolveMaxExecPolicyForCodexAppServer,
   resolveCodexAppServerRuntimeOptions,
 } from "./app-server/config.js";
 import { resolveCodexNativeExecutionPolicy } from "./app-server/native-execution-policy.js";
@@ -184,7 +184,7 @@ export async function resolveConversationAppServerRuntime(params: {
     params.config && agentId
       ? resolveAgentWorkspaceDir(params.config, agentId)
       : resolveCodexDefaultWorkspaceDir(pluginConfig);
-  const execPolicy = resolveAurotroneExecPolicyForCodexAppServer({
+  const execPolicy = resolveMaxExecPolicyForCodexAppServer({
     config: params.config,
     agentId,
     permissionMode,
@@ -259,7 +259,7 @@ export async function resolveConversationAppServerRuntime(params: {
 }
 
 export const CODEX_CONVERSATION_THREAD_DEVELOPER_INSTRUCTIONS =
-  "This Codex thread is bound to an Aurotrone conversation. Answer normally; Aurotrone will deliver your final response back to the conversation.";
+  "This Codex thread is bound to an Max conversation. Answer normally; Max will deliver your final response back to the conversation.";
 
 type CodexThreadBindingParams = Parameters<typeof resolveConversationAppServerRuntime>[0] & {
   bindingStore: CodexAppServerBindingStore;

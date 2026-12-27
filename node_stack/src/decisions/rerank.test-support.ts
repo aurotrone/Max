@@ -5,10 +5,10 @@ import {
   resetDecisionTestRuntime,
 } from "../agents/decision-inference.test-support.js";
 import { acquireAgentRunPreparedModelRuntime } from "../agents/prepared-model-runtime.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareDecisionProviderReload } from "./provider-reload.js";
 
 function rerankConfig(root: string, origin: string, apiKey?: string) {
@@ -38,7 +38,7 @@ function rerankConfig(root: string, origin: string, apiKey?: string) {
       },
     },
     plugins: { allow: ["rerank"], slots: { memory: "none" } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
 }
 
 type Recorded = { path?: string; auth?: string; body: Record<string, unknown> };
@@ -49,17 +49,17 @@ export async function withRerank(
   apiKey: string | undefined,
   onRequest: (requests: Recorded[]) => void,
   use: (ctx: {
-    config: AurotroneConfig;
+    config: MaxConfig;
     registry: Awaited<ReturnType<typeof activateDecisionRegistry>>;
     run: Run;
     requests: Recorded[];
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       env: {
-        AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+        MAX_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
+        MAX_DISABLE_BUNDLED_PLUGINS: undefined,
         RERANK_API_KEY: undefined,
         HTTP_PROXY: undefined,
         HTTPS_PROXY: undefined,

@@ -1,4 +1,4 @@
-import { parseStrictPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
+import { parseStrictPositiveInteger } from "@max/normalization-core/number-coercion";
 import { isFastTestRuntimeEnv } from "../../../infra/test-runtime-env.js";
 import { recordAgentCleanupFailure, runAgentCleanupStep } from "../../run-cleanup-timeout.js";
 import { describeStoppedRunToolResult } from "../../run-termination.js";
@@ -6,7 +6,7 @@ import { log } from "../logger.js";
 import type { flushPendingToolResultsAfterIdle } from "../wait-for-idle-before-flush.js";
 
 export const EMBEDDED_ABORT_SETTLE_TIMEOUT_MS =
-  parseStrictPositiveInteger(process.env.AUROTRONE_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS) ??
+  parseStrictPositiveInteger(process.env.MAX_EMBEDDED_ABORT_SETTLE_TIMEOUT_MS) ??
   (isFastTestRuntimeEnv() ? 250 : 2_000);
 
 type ToolResultFlushOptions = Parameters<typeof flushPendingToolResultsAfterIdle>[0];

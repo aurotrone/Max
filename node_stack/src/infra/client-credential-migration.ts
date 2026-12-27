@@ -1,8 +1,8 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/max-state-db-contract.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-maintenance-context.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
   sourceRows,
@@ -253,7 +253,7 @@ export function bindFreshClientCredentialStore(
       (previousFile && !sameSharedFile && !pristineSqliteBootstrap)
     ) {
       throw new Error(
-        "Existing client credentials belong to a previous shared database; run aurotrone doctor --fix.",
+        "Existing client credentials belong to a previous shared database; run max doctor --fix.",
       );
     }
     const receipt: ClientCredentialReceipt = {
@@ -391,7 +391,7 @@ export function recoverClientCredentialStore(
     }
     throw new Error(
       isPostgresSqlConnection(source)
-        ? "Local credentials are missing; restore the matching client credential backup or run aurotrone doctor --fix to create new local identities."
+        ? "Local credentials are missing; restore the matching client credential backup or run max doctor --fix to create new local identities."
         : "Local credentials are missing; restore the matching client credential backup.",
     );
   }
@@ -442,7 +442,7 @@ export function prepareClientCredentialMigration(
     return;
   }
   const env = resolveStateClientCredentialEnvironment(options);
-  const maintenance = getAurotroneDatabaseMaintenanceScope();
+  const maintenance = getMaxDatabaseMaintenanceScope();
   const capture =
     options.capture ??
     getUpdateDoctorMigrationSource(options.path) ??
@@ -460,7 +460,7 @@ export function prepareClientCredentialMigration(
     !capture.generation
   ) {
     throw new Error(
-      "Client credentials require backed-up migration custody; stop the app and run aurotrone doctor --fix.",
+      "Client credentials require backed-up migration custody; stop the app and run max doctor --fix.",
     );
   }
   if (!env) {

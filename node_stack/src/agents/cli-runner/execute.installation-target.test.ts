@@ -16,9 +16,9 @@ import {
 
 const executePreparedCliRun = wrapPreparedCliRunWithTestAdmission(executePreparedCliRunImpl);
 const scratchEnv = {
-  AUROTRONE_STATE_DIR: "/fixture/scratch",
-  AUROTRONE_CONFIG_PATH: undefined,
-  AUROTRONE_WORKSPACE_DIR: "/fixture/execution-cwd",
+  MAX_STATE_DIR: "/fixture/scratch",
+  MAX_CONFIG_PATH: undefined,
+  MAX_WORKSPACE_DIR: "/fixture/execution-cwd",
 };
 const childEnv = () => supervisorSpawnMock.mock.calls.at(-1)?.[0].env;
 const selectEnv = (env: NodeJS.ProcessEnv | undefined) =>
@@ -61,9 +61,9 @@ it.each(["process", "node"] as const)(
       }
       await expect(run).resolves.toMatchObject({ text: "done" });
       expect(selectEnv(childEnv())).toEqual({
-        AUROTRONE_STATE_DIR: target.stateDir,
-        AUROTRONE_CONFIG_PATH: target.configPath,
-        AUROTRONE_WORKSPACE_DIR: target.defaultWorkspaceDir,
+        MAX_STATE_DIR: target.stateDir,
+        MAX_CONFIG_PATH: target.configPath,
+        MAX_WORKSPACE_DIR: target.defaultWorkspaceDir,
       });
       expect(selectEnv(process.env)).toEqual(scratchEnv);
       await executePreparedCliRun(context);

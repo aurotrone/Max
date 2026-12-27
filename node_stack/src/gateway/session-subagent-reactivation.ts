@@ -15,9 +15,9 @@ import {
 } from "../agents/subagents/registry/subagent-run-generation.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";
 
 export async function reactivateCompletedSubagentSession(params: {
@@ -28,7 +28,7 @@ export async function reactivateCompletedSubagentSession(params: {
   gatewayContextResolver?: GatewayContextResolver;
   assertCurrent?: () => void;
   session?: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     activeSessionAgentId: string;
     sessionEntry?: SessionEntry;
   };
@@ -72,7 +72,7 @@ export async function reactivateCompletedSubagentSession(params: {
       return false;
     }
   }
-  const stateContext = captureAurotroneStateWorkerContext();
+  const stateContext = captureMaxStateWorkerContext();
   const liveSource = () =>
     getLatestLiveSubagentRunByChildSessionKey(
       params.sessionKey,

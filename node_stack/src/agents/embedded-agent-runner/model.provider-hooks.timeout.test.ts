@@ -1,13 +1,13 @@
 import { createServer, type Server } from "node:http";
-import { withFirstStreamEventTimeout } from "@aurotrone/ai/internal/runtime";
+import { withFirstStreamEventTimeout } from "@max/ai/internal/runtime";
 import { beforeEach, describe, expect, it } from "vitest";
 import { withTestTimeout } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { StreamFn } from "../runtime/index.js";
 import { guardModelFixtureAuth } from "./model.fixture.test-support.js";
 import { resolveModelAsync } from "./model.js";
@@ -30,10 +30,10 @@ const SHORT_CONTROL_TIMEOUT_MS = 20;
 
 type RebuildingHookStage = "model" | "transport";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "provider-timeout" });
+  state = await createMaxTestState({ label: "provider-timeout" });
   const auth = guardModelFixtureAuth(state.root);
   return async () => {
     try {
@@ -76,7 +76,7 @@ function createRebuildingRuntimeHooks(
   };
 }
 
-function createProviderConfig(baseUrl: string, timeoutSeconds?: number): AurotroneConfig {
+function createProviderConfig(baseUrl: string, timeoutSeconds?: number): MaxConfig {
   return {
     models: {
       providers: {

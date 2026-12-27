@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   resolveMessageReceiptPrimaryId,
   resolveReceiptSourceId,
@@ -35,10 +35,10 @@ import { resolveStateDir } from "../../config/state-dir.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import {
-  isSameAurotroneAgentDatabasePath,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  isSameMaxAgentDatabasePath,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.paths.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import {
   resolveDeliveryQueueStateEnv,
@@ -75,7 +75,7 @@ export function captureConversationDeliveryTarget(
   scope: PreparedConversationRegistryScope,
 ): ConversationDeliveryTarget {
   return {
-    workerContext: captureAurotroneStateWorkerContext({ env: scope.env }),
+    workerContext: captureMaxStateWorkerContext({ env: scope.env }),
     agentId: scope.agentId,
     databaseAgentId: scope.databaseAgentId,
     storePath: scope.storePath,
@@ -108,7 +108,7 @@ export function resolveConversationDeliveryScope(
   if (
     normalizeAgentId(scope.agentId) !== normalizeAgentId(target.agentId) ||
     options.agentId !== target.databaseAgentId ||
-    !isSameAurotroneAgentDatabasePath(resolveAurotroneAgentSqlitePath(options), target.storePath)
+    !isSameMaxAgentDatabasePath(resolveMaxAgentSqlitePath(options), target.storePath)
   ) {
     throw new Error("Conversation delivery target does not match durable custody");
   }

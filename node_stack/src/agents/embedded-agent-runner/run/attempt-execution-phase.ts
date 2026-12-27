@@ -172,7 +172,7 @@ export async function runEmbeddedAttemptExecutionPhase(
       interruptIdleRequest(
         Object.assign(
           new Error("LLM idle timeout (diagnostic stuck recovery): no response from model"),
-          { code: "AUROTRONE_SESSION_WATCHDOG" },
+          { code: "MAX_SESSION_WATCHDOG" },
         ),
       ),
     getRunState: () => {

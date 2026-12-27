@@ -21,19 +21,19 @@ it.each([
   ["split-key", ""],
 ] as const)("changes only ExecStart in an edited systemd unit (%s)", async (outcome, refusal) => {
   const f = await fixture("linux");
-  const runningRoot = path.join(f.env.HOME!, "lib/node_modules/aurotrone");
+  const runningRoot = path.join(f.env.HOME!, "lib/node_modules/max");
   const entry = path.join(runningRoot, "dist/index.js");
-  const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/aurotrone-launcher.mjs");
+  const launcher = path.join(f.env.MAX_STATE_DIR!, "git-install/max-launcher.mjs");
   await fs.mkdir(path.dirname(entry), { recursive: true });
   await fs.writeFile(entry, "");
   await fs.writeFile(
     path.join(runningRoot, "package.json"),
-    JSON.stringify({ name: "aurotrone", version: "2026.12.12" }),
+    JSON.stringify({ name: "max", version: "2026.12.12" }),
   );
   f.command.programArguments = ["/usr/bin/node", entry, "gateway", "%t/%n", "x20", f.env.HOME!];
   const edited = buildSystemdUnit(f.command)
     .replace(`%%t/%%n x20 ${f.env.HOME}`, "%t/%%n \\x20 %h")
-    .replace("Description=Aurotrone Gateway", "Description=My gateway")
+    .replace("Description=Max Gateway", "Description=My gateway")
     .replace(
       "ExecStart=",
       `# mine\nIOAccounting=yes\nEnvironment=A=1 \\\n# why B\nB=2\nRestartStpes=5\nEnvironmentFile=/etc/my.env\nExecStart=\n${outcome === "comment-backslash" ? "# old \\\n" : ""}ExecStart${outcome === "split-key" ? " \\\n" : ""}=`,
@@ -88,13 +88,13 @@ it.skipIf(!process.geteuid)(
   "skips the refresh and leaves a foreign-owned systemd definition unchanged",
   async () => {
     const f = await fixture("linux");
-    const runningRoot = path.join(f.env.HOME!, "lib/node_modules/aurotrone");
+    const runningRoot = path.join(f.env.HOME!, "lib/node_modules/max");
     const entry = path.join(runningRoot, "dist/index.js");
     await fs.mkdir(path.dirname(entry), { recursive: true });
     await fs.writeFile(entry, "");
     await fs.writeFile(
       path.join(runningRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.12.12" }),
+      JSON.stringify({ name: "max", version: "2026.12.12" }),
     );
     f.command.programArguments = ["/usr/bin/node", entry, "gateway"];
     const original = buildSystemdUnit(f.command);
@@ -111,7 +111,7 @@ it.skipIf(!process.geteuid)(
       }),
     );
     const warn = vi.fn();
-    const launcher = path.join(f.env.AUROTRONE_STATE_DIR!, "git-install/aurotrone-launcher.mjs");
+    const launcher = path.join(f.env.MAX_STATE_DIR!, "git-install/max-launcher.mjs");
     await stageReleaseService({ runningRoot, launcher, env: f.env, warn });
     expect(await fs.readFile(f.sourcePath, "utf8")).toBe(original);
     expect(warn).toHaveBeenCalledWith(

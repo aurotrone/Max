@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
+import { collectNestedErrorCandidates } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { createFixtureRequest } from "../../test/helpers/gateway-built-fixture.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -13,7 +13,7 @@ import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-life
 import { agentCliCommand } from "../commands/agent-via-gateway.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getTrackedWorkerPoolSnapshot } from "../infra/worker-cpu.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import {
@@ -22,9 +22,9 @@ import {
   registerSkillsChangeListener,
 } from "../skills/runtime/refresh.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { formatGatewayPendingCloseSteps } from "./restart-trace.js";
@@ -39,7 +39,7 @@ it(
   "refreshes canonical skills explicitly for managed worktrees and closes its discovery worker",
   { timeout: 90_000 },
   (context) => {
-    let state: AurotroneTestState | undefined;
+    let state: MaxTestState | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     let gatewayStartup: ReturnType<typeof startGatewayWithClient> | undefined;
     let clientClose: Promise<void> | undefined;
@@ -83,20 +83,20 @@ it(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        state = await createAurotroneTestState({
+        state = await createMaxTestState({
           label: "agent-skill-refresh",
           applyEnv: false,
           verifyCleanup,
           env: {
-            AUROTRONE_GATEWAY_TOKEN: undefined,
-            AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-            AUROTRONE_SKIP_CHANNELS: "1",
-            AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-            AUROTRONE_SKIP_CRON: "1",
-            AUROTRONE_SKIP_CANVAS_HOST: "1",
-            AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-            AUROTRONE_SKIP_PROVIDERS: "1",
-            AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+            MAX_GATEWAY_TOKEN: undefined,
+            MAX_TEST_MINIMAL_GATEWAY: undefined,
+            MAX_SKIP_CHANNELS: "1",
+            MAX_SKIP_GMAIL_WATCHER: "1",
+            MAX_SKIP_CRON: "1",
+            MAX_SKIP_CANVAS_HOST: "1",
+            MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+            MAX_SKIP_PROVIDERS: "1",
+            MAX_DISABLE_BUNDLED_PLUGINS: "1",
           },
         });
         signal.throwIfAborted();
@@ -104,7 +104,7 @@ it(
         const seedSkillFile = path.join(workspace, "skills", "seed-proof", "SKILL.md");
         const canonicalSkillFile = path.join(workspace, "skills", "canonical-proof", "SKILL.md");
         const bundledPluginsDir = state.path("empty-bundled-plugins");
-        state.envVars.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
+        state.envVars.MAX_BUNDLED_PLUGINS_DIR = bundledPluginsDir;
         await fs.mkdir(bundledPluginsDir, { recursive: true });
         signal.throwIfAborted();
         await writeSkill(seedSkillFile, "seed-proof", "seed-skill-description");
@@ -139,7 +139,7 @@ it(
           skills: { load: { watch: false } },
           plugins: { slots: { memory: "none" } },
           tools: { profile: "coding" },
-        } satisfies AurotroneConfig;
+        } satisfies MaxConfig;
         gatewayStartup = startGatewayWithClient({
           cfg,
           configPath,
@@ -318,8 +318,8 @@ async function initializeGitWorkspace(workspace: string, signal: AbortSignal): P
   signal.throwIfAborted();
   for (const args of [
     ["init", "-b", "main", workspace],
-    ["-C", workspace, "config", "user.name", "Aurotrone Tests"],
-    ["-C", workspace, "config", "user.email", "tests@aurotrone.invalid"],
+    ["-C", workspace, "config", "user.name", "Max Tests"],
+    ["-C", workspace, "config", "user.email", "tests@max.invalid"],
     ["-C", workspace, "add", "."],
     ["-C", workspace, "commit", "-m", "initial"],
   ]) {

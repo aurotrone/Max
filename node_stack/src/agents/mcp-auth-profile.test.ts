@@ -11,7 +11,7 @@ vi.mock("./mcp-oauth.js", () => ({
   resolveMcpOAuthAccessToken: authMocks.resolveMcpOAuthAccessToken,
 }));
 
-const envBearer = expect.stringMatching(/^Bearer \$\{AUROTRONE_MCP_AUTH_[A-F0-9]{12}_TOKEN}$/);
+const envBearer = expect.stringMatching(/^Bearer \$\{MAX_MCP_AUTH_[A-F0-9]{12}_TOKEN}$/);
 const url = "https://mcp.example.com/mcp";
 const oauthServer = { url, type: "http", auth: "oauth" };
 

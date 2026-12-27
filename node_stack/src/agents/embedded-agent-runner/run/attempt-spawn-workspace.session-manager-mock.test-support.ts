@@ -1,5 +1,5 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { type Mock, vi } from "vitest";
 import type { AgentMessage } from "../../runtime/index.js";
 import { sessionManagerReleaseTranscript } from "../../sessions/session-manager-core.js";
@@ -50,7 +50,7 @@ export function readMockSessionCacheTtlTimestamp(
   const calls = sessionManager.appendCustomEntryAsync?.mock?.calls ?? [];
   for (let index = calls.length - 1; index >= 0; index -= 1) {
     const [customType, data] = calls[index] ?? [];
-    if (customType !== "aurotrone.cache-ttl") {
+    if (customType !== "max.cache-ttl") {
       continue;
     }
     const entry = asOptionalObjectRecord(data);

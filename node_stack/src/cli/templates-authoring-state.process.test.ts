@@ -6,9 +6,9 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -41,7 +41,7 @@ async function writeProject(root: string): Promise<void> {
     `${JSON.stringify({
       name: "authoring-state-test",
       version: "1.0.0",
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     })}\n`,
   );
   await fs.writeFile(
@@ -62,11 +62,11 @@ function runTemplates(root: string, args: string[]) {
       NODE_ENV: undefined,
       NODE_OPTIONS: undefined,
       NO_COLOR: "1",
-      AUROTRONE_CONFIG_PATH: path.join(root, "config", "aurotrone.json"),
-      AUROTRONE_HIDE_BANNER: "1",
-      AUROTRONE_HOME: root,
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_CONFIG_PATH: path.join(root, "config", "max.json"),
+      MAX_HIDE_BANNER: "1",
+      MAX_HOME: root,
+      MAX_NO_RESPAWN: "1",
+      MAX_STATE_DIR: path.join(root, "state"),
       VITEST: undefined,
       VITEST_POOL_ID: undefined,
       VITEST_WORKER_ID: undefined,
@@ -81,12 +81,12 @@ describe("Template authoring process state", () => {
     "previews with stored plugin metadata without changing operator state",
     { timeout: 120_000 },
     async () => {
-      const root = tempDirs.make("aurotrone-templates-populated-state-");
+      const root = tempDirs.make("max-templates-populated-state-");
       const project = path.join(root, "project");
       const stateDir = path.join(root, "state");
       await fs.mkdir(path.join(root, "config"), { recursive: true });
       await fs.writeFile(
-        path.join(root, "config", "aurotrone.json"),
+        path.join(root, "config", "max.json"),
         JSON.stringify({
           gateway: { controlUi: { experimental: { templates: true } } },
           models: {
@@ -100,8 +100,8 @@ describe("Template authoring process state", () => {
           },
         }),
       );
-      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
-      await closeAurotroneStateDatabaseAsync();
+      openMaxStateDatabase({ env: { MAX_STATE_DIR: stateDir } });
+      await closeMaxStateDatabaseAsync();
       await writeProject(project);
       await fs.mkdir(resolveGatewayLockDir(stateDir), { recursive: true });
       const before = await snapshotTree(root);
@@ -119,14 +119,14 @@ describe("Template authoring process state", () => {
     "leaves migration-pending operator state unchanged for templates %s",
     { timeout: 120_000 },
     async (command) => {
-      const root = tempDirs.make("aurotrone-templates-dev-state-");
-      const external = tempDirs.make("aurotrone-templates-dev-external-");
+      const root = tempDirs.make("max-templates-dev-state-");
+      const external = tempDirs.make("max-templates-dev-external-");
       const project = path.join(external, "project");
       const workspace = path.join(external, "dev-workspace");
       await fs.mkdir(path.join(root, "config"), { recursive: true });
       await fs.mkdir(path.join(root, "state"), { recursive: true });
       await fs.writeFile(
-        path.join(root, "config", "aurotrone.json"),
+        path.join(root, "config", "max.json"),
         JSON.stringify({ gateway: { controlUi: { experimental: { templates: true } } } }),
       );
       await fs.writeFile(

@@ -22,11 +22,11 @@ export async function exerciseTuiCommandSurface(
 ) {
   const fixture = await startFixture({
     env: {
-      AUROTRONE_TUI_PTY_COLS: "100",
-      AUROTRONE_TUI_PTY_ROWS: "24",
-      ...(surface === "slash-commands" ? { AUROTRONE_TUI_PTY_SAFE_THINKING_LABEL: "max" } : {}),
-      ...(surface === "pickers" ? { AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1" } : {}),
-      ...(surface === "settings" ? { AUROTRONE_TUI_PTY_DISCONNECT_REASON: "transport loss" } : {}),
+      MAX_TUI_PTY_COLS: "100",
+      MAX_TUI_PTY_ROWS: "24",
+      ...(surface === "slash-commands" ? { MAX_TUI_PTY_SAFE_THINKING_LABEL: "max" } : {}),
+      ...(surface === "pickers" ? { MAX_TUI_PTY_PICKER_FIXTURE: "1" } : {}),
+      ...(surface === "settings" ? { MAX_TUI_PTY_DISCONNECT_REASON: "transport loss" } : {}),
     },
   });
   try {

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
 import { Agent, EnvHttpProxyAgent, FormData, ProxyAgent } from "undici";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { slackPlugin } from "../extensions/slack/api.js";
@@ -11,7 +11,7 @@ import { createMessageTool } from "../src/agents/tools/message-tool-execution.js
 import { dispatchChannelMessageAction } from "../src/channels/plugins/message-action-dispatch.js";
 import type { ChannelMessageActionContext } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { AurotroneConfig } from "../src/config/types.js";
+import type { MaxConfig } from "../src/config/types.js";
 import type { GatewayRequestContext, RespondFn } from "../src/gateway/server-methods/types.js";
 import type { DedupeEntry } from "../src/gateway/server-shared.js";
 import { withServer } from "../src/plugin-sdk/test-helpers/http-test-server.js";
@@ -19,7 +19,7 @@ import { createPluginRegistry } from "../src/plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../src/plugins/runtime.js";
 import type { PluginRuntime } from "../src/plugins/runtime/types.js";
 import { createPluginRecord } from "../src/plugins/status.test-fixtures.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 import { observeFsSafeRootMoves } from "./helpers/fs-safe-root.test-support.js";
 import { createSolidPngBuffer } from "./helpers/image-fixtures.js";
 import { createDeferred, withTestTimeout } from "./helpers/promise.js";
@@ -42,8 +42,8 @@ vi.mock("node:dns/promises", async (importOriginal) => {
   return { ...actual, ...overrides, default: { ...actual.default, ...overrides } };
 });
 
-vi.mock("@aurotrone/media-core/mime", async (original) => {
-  const actual = await original<typeof import("@aurotrone/media-core/mime")>();
+vi.mock("@max/media-core/mime", async (original) => {
+  const actual = await original<typeof import("@max/media-core/mime")>();
   return {
     ...actual,
     detectMime: async (...args: Parameters<typeof actual.detectMime>) => {
@@ -208,7 +208,7 @@ async function withDownloadFixture(
     binaryRequests: () => RequestRecord[];
   }) => Promise<void>,
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { layout: "state-only", prefix: "slack-download-proof-" },
     async (state) => {
       const run = createOriginatingRun(options.currentProvider ?? "slack", CURRENT_CHANNEL);
@@ -236,7 +236,7 @@ async function withDownloadFixture(
           channels: [options.currentOnly ? CURRENT_CHANNEL : TARGET_CHANNEL],
           ...options.file,
         };
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             defaults: { imageMaxDimensionPx: 600 },
             entries: { main: { workspace: state.workspaceDir } },
@@ -501,7 +501,7 @@ async function withDownloadFixture(
                 );
               };
               vi.stubGlobal("fetch", routeFetch);
-              vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+              vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
                 Agent,
                 EnvHttpProxyAgent,
                 FormData,

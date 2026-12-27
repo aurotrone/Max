@@ -4,9 +4,9 @@ import { expect, it } from "vitest";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { writeCliPluginFixture } from "./cli-fixtures.test-support.js";
 import {
   prepareGatewayCliFixture,
@@ -23,7 +23,7 @@ async function prepareMessageReadPlugin(root: string): Promise<string> {
   const pluginDir = path.join(bundledDir, "discord");
   await writeCliPluginFixture(
     pluginDir,
-    "@aurotrone/discord",
+    "@max/discord",
     { id: "discord", channels: ["discord"] },
     `const plugin = {
   id: "discord",
@@ -59,7 +59,7 @@ it.each([
   { name: "RPC diagnostics", message: false },
   { name: "message reads", message: true },
 ])("keeps $name startup free of unnecessary shared-state work", async ({ message }) => {
-  const root = tempDirs.make("aurotrone-cli-diagnostics-opens-");
+  const root = tempDirs.make("max-cli-diagnostics-opens-");
   const bundledDir = message ? await prepareMessageReadPlugin(root) : undefined;
   const token = message ? "synthetic-message-gateway-token" : undefined;
   const gateway = await startCliReadGateway(token);
@@ -78,17 +78,17 @@ it.each([
     },
   );
   const { stateDir, configPath } = fixture;
-  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
+  const databasePath = path.join(stateDir, "state", "max.sqlite");
   const env = {
     ...process.env,
     HOME: root,
     USERPROFILE: root,
-    AUROTRONE_HOME: root,
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: root,
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configPath,
   };
-  openAurotroneStateDatabase({ path: databasePath, env });
-  closeAurotroneStateDatabaseForTest();
+  openMaxStateDatabase({ path: databasePath, env });
+  closeMaxStateDatabaseForTest();
   const lock = await acquireGatewayLock({
     allowInTests: true,
     env,
@@ -103,10 +103,10 @@ it.each([
     `const fs = require("node:fs");
 const sqlite = require("node:sqlite");
 const record = (event) => fs.appendFileSync(${JSON.stringify(opensPath)}, JSON.stringify(event) + "\\n");
-if (process.argv.includes("--aurotrone-sqlite-readonly-child")) record({ kind: "snapshot" });
+if (process.argv.includes("--max-sqlite-readonly-child")) record({ kind: "snapshot" });
 const mkdtemp = fs.mkdtempSync;
 fs.mkdtempSync = function(prefix, ...rest) {
-  if (String(prefix).includes("aurotrone-plugin-build-")) record({ kind: "capture" });
+  if (String(prefix).includes("max-plugin-build-")) record({ kind: "capture" });
   return mkdtemp.call(this, prefix, ...rest);
 };
 const open = fs.openSync;
@@ -158,13 +158,13 @@ record({ kind: "preload" });
           ...fixture,
           env: {
             ...sqliteWorkerPreloadEnv(preloadPath),
-            AUROTRONE_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
-            AUROTRONE_DIAGNOSTICS: undefined,
+            MAX_DIAGNOSTICS_TIMELINE_PATH: timelinePath,
+            MAX_DIAGNOSTICS: undefined,
             ...(bundledDir
               ? {
-                  AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-                  AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
-                  AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+                  MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+                  MAX_BUNDLED_PLUGINS_DIR: bundledDir,
+                  MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
                 }
               : {}),
           },

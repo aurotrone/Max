@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { assertSessionEntryCurrentAdmission } from "../../config/sessions/session-entry-current-admission.js";
 import type { SessionEntryCurrentFacts } from "../../config/sessions/session-entry-current.types.js";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
@@ -6,8 +6,8 @@ import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js"
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import {
   placementAuthorityOwnerFor,
   reserveLocalPlacementMutation,
@@ -78,7 +78,7 @@ export function createPlacementTurnClaimWorkerOps(runtime: {
   now?: () => number;
   read: (sessionId: string) => Promise<WorkerSessionPlacementRecord | undefined>;
 }) {
-  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
+  const context = captureMaxStateWorkerContext({ path: runtime.path });
   const owner = placementAuthorityOwnerFor(context.admission.identity);
   const local = createLocalPlacementTurnOps(runtime, runtime.read);
   async function executeDurable(
@@ -285,7 +285,7 @@ export function createPlacementTurnClaimWorkerOps(runtime: {
           const reply = await (async () => {
             try {
               context.admission.assertCurrent();
-              return await executeExistingAurotroneStateRead(
+              return await executeExistingMaxStateRead(
                 { path: runtime.path },
                 {
                   type: "workers.placementProjection",

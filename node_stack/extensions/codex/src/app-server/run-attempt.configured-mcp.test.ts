@@ -1,10 +1,10 @@
 import "./run-attempt.configured-mcp.test-support.js";
 import { getEventListeners } from "node:events";
 import path from "node:path";
-import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { openFileBackedSessionManagerForTest } from "max/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "max/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "max/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import * as attemptContext from "./attempt-context.js";
 import { createCronAuthorityCapabilityFixture } from "./codex-app-server.test-fixtures.js";
@@ -316,7 +316,7 @@ describe("runCodexAppServerAttempt configured MCP ownership", () => {
       (turnStart?.params as { input?: Array<{ text?: string }> } | undefined)?.input?.[0]?.text ??
       "";
     expect(inputText.length).toBeLessThanOrEqual(1 << 20);
-    expect(inputText).toContain("Aurotrone assembled context for this turn:");
+    expect(inputText).toContain("Max assembled context for this turn:");
     expect(inputText).toContain("new scheduled ownership question");
     expect(inputText).toContain("recent scheduled ownership answer");
     expect(inputText).toContain("Current user request:");
@@ -419,7 +419,7 @@ describe("runCodexAppServerAttempt configured MCP ownership", () => {
       expect(waitForApproval).toHaveBeenCalledTimes(testCase.delegate ? 1 : 0);
       if (testCase.delegate) {
         expect(requestApproval.mock.calls[0]?.[0]?.description).toContain(
-          `aurotrone mcp configure ${testCase.source === "bundle" ? "bundled" : "fake"} --approval approve`,
+          `max mcp configure ${testCase.source === "bundle" ? "bundled" : "fake"} --approval approve`,
         );
       }
       const expectedApprovalPolicy = testCase.delegate

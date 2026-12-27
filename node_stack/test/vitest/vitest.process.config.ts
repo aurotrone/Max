@@ -9,7 +9,7 @@ export function createProcessVitestConfig(
     dir: "src",
     env,
     exclude: databaseWorkerCoreTestFiles,
-    includeAurotroneRuntimeSetup: false,
+    includeMaxRuntimeSetup: false,
     intersectIncludeFile: true,
     name: "process",
     passWithNoTests: true,

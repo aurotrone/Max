@@ -1,13 +1,13 @@
 import { EventEmitter } from "node:events";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import type { PluginLogger } from "max/plugin-sdk/plugin-entry";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBrowserSessionCreateRequest,
   RealtimeVoiceGatewayControl,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { createMockIncomingRequest } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/realtime-voice";
+import { createMockIncomingRequest } from "max/plugin-sdk/test-env";
 import { vi } from "vitest";
 import { openAIRealtimeHost } from "./realtime-host.js";
 import { OpenAIQuicksilverDelegationController } from "./realtime-quicksilver-delegation-controller.js";

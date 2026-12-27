@@ -3,8 +3,8 @@ import {
   readFileDescriptorBounded as readFileDescriptorBoundedFsSafe,
   readFileDescriptorBoundedSync as readFileDescriptorBoundedSyncFsSafe,
   type RootFileOpenFailure,
-} from "@aurotrone/fs-safe/advanced";
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+} from "@max/fs-safe/advanced";
+import { FsSafeError } from "@max/fs-safe/errors";
 
 export {
   canUseRootFileOpen,
@@ -13,7 +13,7 @@ export {
   openRootFileSync,
   type RootFileOpenFailure,
   type RootFileOpenResult,
-} from "@aurotrone/fs-safe/advanced";
+} from "@max/fs-safe/advanced";
 
 const MISSING_PATH_ERROR_CODES: ReadonlySet<string> = new Set(["ENOENT", "ENOTDIR"]);
 
@@ -50,7 +50,7 @@ export function describeRootFileOpenFailure(params: {
   });
 }
 
-function preserveAurotroneOverflowError(error: unknown, maxBytes: number): never {
+function preserveMaxOverflowError(error: unknown, maxBytes: number): never {
   if (error instanceof FsSafeError && error.code === "too-large") {
     throw new RangeError(`File exceeds ${maxBytes} bytes`, { cause: error });
   }
@@ -61,7 +61,7 @@ export async function readFileDescriptorBounded(fd: number, maxBytes: number): P
   try {
     return await readFileDescriptorBoundedFsSafe(fd, maxBytes);
   } catch (error) {
-    return preserveAurotroneOverflowError(error, maxBytes);
+    return preserveMaxOverflowError(error, maxBytes);
   }
 }
 
@@ -69,6 +69,6 @@ export function readFileDescriptorBoundedSync(fd: number, maxBytes: number): Buf
   try {
     return readFileDescriptorBoundedSyncFsSafe(fd, maxBytes);
   } catch (error) {
-    return preserveAurotroneOverflowError(error, maxBytes);
+    return preserveMaxOverflowError(error, maxBytes);
   }
 }

@@ -2,7 +2,7 @@ import type {
   SkillsWorkshopChangesResult,
   SkillsWorkshopListResult,
   SkillWorkshopChange,
-} from "@aurotrone/gateway-protocol";
+} from "@max/gateway-protocol";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 
 export type WorkshopSnapshot = Awaited<ReturnType<typeof loadWorkshopSnapshot>>;

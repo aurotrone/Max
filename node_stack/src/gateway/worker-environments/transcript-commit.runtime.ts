@@ -1,5 +1,5 @@
-import { stableStringify } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { BoundAgentRunSessionTarget } from "../../agents/run-session-target.types.js";
 import { sanitizeTranscriptMessage } from "../../agents/transcript-sanitize.js";
 import type { SessionTranscriptWriteScope } from "../../config/sessions/session-accessor.sqlite-contract.js";
@@ -33,8 +33,8 @@ import {
   attachSessionTranscriptRunId,
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../../state/max-agent-worker-store.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import type { WorkerConnectionIdentity } from "./connection-identity.js";
 import { prepareWorkerTurnTranscriptMessage } from "./placement-turn-claim-events.js";
@@ -194,13 +194,13 @@ async function applyWorkerTranscriptCommit(params: {
     const options = toDatabaseOptions(resolveSqliteTranscriptScope(target));
     await restoreSessionColdTranscript(target, assertCurrent);
     assertCurrent();
-    const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
+    const execution = await captureMaxAgentDatabaseExecutionAsync(options);
     let worker:
-      | Awaited<ReturnType<typeof openAurotroneAgentSqliteWorkerStore<WorkerTranscriptOperations>>>
+      | Awaited<ReturnType<typeof openMaxAgentSqliteWorkerStore<WorkerTranscriptOperations>>>
       | undefined;
     let outcome: { ok: true; value: ApplyTranscriptCommitResult } | { ok: false; error: unknown };
     try {
-      worker = await openAurotroneAgentSqliteWorkerStore<WorkerTranscriptOperations>(
+      worker = await openMaxAgentSqliteWorkerStore<WorkerTranscriptOperations>(
         options,
         { execution },
         { moduleUrl, input: undefined },

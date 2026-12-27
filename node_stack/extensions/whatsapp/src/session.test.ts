@@ -3,7 +3,7 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as flushCredsUpdate } from "node:timers/promises";
-import { resetLogger, setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
+import { resetLogger, setLoggerOverride } from "max/plugin-sdk/runtime-env";
 import {
   afterEach,
   beforeAll,
@@ -24,7 +24,7 @@ const useMultiFileAuthStateMock = vi.mocked(baileys.useMultiFileAuthState);
 let createWaSocket: typeof import("./session.js").createWaSocket;
 let createWaDirectorySocket: typeof import("./session.js").createWaDirectorySocket;
 let formatError: typeof import("./session.js").formatError;
-const AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV = "AUROTRONE_WHATSAPP_WEB_SOCKET_URL";
+const MAX_WHATSAPP_WEB_SOCKET_URL_ENV = "MAX_WHATSAPP_WEB_SOCKET_URL";
 let renderQrTerminalMock: ReturnType<typeof vi.fn>;
 let waitForWaConnection: typeof import("./session.js").waitForWaConnection;
 let waitForCredsSaveQueue: typeof import("./session.js").waitForCredsSaveQueue;
@@ -199,7 +199,7 @@ describe("web session", () => {
   });
 
   it("creates WA socket with QR handler", async () => {
-    await createWaSocket(true, false, { authDir: createTempAuthDir("aurotrone-wa-creds-test") });
+    await createWaSocket(true, false, { authDir: createTempAuthDir("max-wa-creds-test") });
     const passed = readLastSocketOptions();
     expect(passed.printQRInTerminal).toBe(false);
     expect(passed.fireInitQueries).toBe(true);
@@ -215,7 +215,7 @@ describe("web session", () => {
   });
 
   it("advertises WhatsApp's live version over a stale Baileys pin, else logs the fallback", async () => {
-    const logPath = path.join(createTempAuthDir("aurotrone-wa-version-log"), "session.log");
+    const logPath = path.join(createTempAuthDir("max-wa-version-log"), "session.log");
     setLoggerOverride({ level: "warn", file: logPath });
     vi.mocked(baileys.fetchLatestBaileysVersion).mockResolvedValue({
       version: [2, 3000, 1043857760],
@@ -225,8 +225,8 @@ describe("web session", () => {
       .mockResolvedValueOnce({ version: [2, 3000, 1056616254], isLatest: true })
       .mockResolvedValueOnce({ version: [2, 3000, 1], isLatest: false, error: new Error("503") });
 
-    await createWaSocket(false, false, { authDir: createTempAuthDir("aurotrone-wa-live") });
-    await createWaSocket(false, false, { authDir: createTempAuthDir("aurotrone-wa-fallback") });
+    await createWaSocket(false, false, { authDir: createTempAuthDir("max-wa-live") });
+    await createWaSocket(false, false, { authDir: createTempAuthDir("max-wa-fallback") });
 
     const versions = vi.mocked(baileys.makeWASocket).mock.calls.map(([options]) => options.version);
     expect(versions).toEqual([
@@ -239,7 +239,7 @@ describe("web session", () => {
   });
 
   it("creates standalone directory sockets without inbound message consumers", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-directory-socket");
+    const authDir = createTempAuthDir("max-wa-directory-socket");
     const ws = new EventEmitter() as EventEmitter & { close: ReturnType<typeof vi.fn> };
     ws.close = vi.fn();
     const events = [
@@ -274,7 +274,7 @@ describe("web session", () => {
   });
 
   it("prints compact terminal QR output when requested", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-terminal-qr");
+    const authDir = createTempAuthDir("max-wa-terminal-qr");
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const stdoutSpy = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
 
@@ -298,7 +298,7 @@ describe("web session", () => {
     "rejects symlinked creds before Baileys auth state reads",
     async () => {
       const { authDir, targetPath, credsPath } = symlinkedCreds(
-        "aurotrone-wa-creds-symlink-runtime",
+        "max-wa-creds-symlink-runtime",
         JSON.stringify({ me: { id: "15551234567@s.whatsapp.net" } }),
       );
 
@@ -315,7 +315,7 @@ describe("web session", () => {
   it.runIf(process.platform !== "win32")(
     "rejects symlinked auth directories before Baileys auth state reads",
     async () => {
-      const rootDir = createTempAuthDir("aurotrone-wa-authdir-symlink-runtime");
+      const rootDir = createTempAuthDir("max-wa-authdir-symlink-runtime");
       const targetAuthDir = path.join(rootDir, "target-auth");
       const authDir = path.join(rootDir, "linked-auth");
       fsSync.mkdirSync(targetAuthDir);
@@ -338,7 +338,7 @@ describe("web session", () => {
   it.runIf(process.platform !== "win32")(
     "rejects symlinked auth directory parents before creating the auth directory",
     async () => {
-      const { authDir, target } = symlinkedParent("aurotrone-wa-auth-parent-symlink-runtime");
+      const { authDir, target } = symlinkedParent("max-wa-auth-parent-symlink-runtime");
 
       await expect(createWaSocket(false, false, { authDir })).rejects.toThrow(
         "creds.json must be a regular file or missing",
@@ -353,7 +353,7 @@ describe("web session", () => {
     "rejects symlinked creds before atomic credential saves",
     async () => {
       const { authDir, targetPath, credsPath } = symlinkedCreds(
-        "aurotrone-wa-creds-symlink-save",
+        "max-wa-creds-symlink-save",
         "keep",
       );
 
@@ -369,7 +369,7 @@ describe("web session", () => {
   it.runIf(process.platform !== "win32")(
     "rejects symlinked credential parents before atomic credential saves",
     async () => {
-      const { authDir, target } = symlinkedParent("aurotrone-wa-creds-parent-symlink-save");
+      const { authDir, target } = symlinkedParent("max-wa-creds-parent-symlink-save");
 
       await expect(
         writeCredsJsonAtomically(authDir, { me: { id: "15551234567@s.whatsapp.net" } }),
@@ -412,8 +412,8 @@ describe("web session", () => {
     expect(plainSock.messageRetryManager.getRecentMessage("123@g.us", "peer")).toBe(received);
   });
 
-  it("uses AUROTRONE_WHATSAPP_WEB_SOCKET_URL as the default Baileys WebSocket URL", async () => {
-    vi.stubEnv(AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV, " ws://127.0.0.1:49153/ws/chat ");
+  it("uses MAX_WHATSAPP_WEB_SOCKET_URL as the default Baileys WebSocket URL", async () => {
+    vi.stubEnv(MAX_WHATSAPP_WEB_SOCKET_URL_ENV, " ws://127.0.0.1:49153/ws/chat ");
 
     await createWaSocket(false, false);
 
@@ -421,24 +421,24 @@ describe("web session", () => {
   });
 
   it("ignores blank Baileys WebSocket URL environment overrides", async () => {
-    vi.stubEnv(AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV, " ");
+    vi.stubEnv(MAX_WHATSAPP_WEB_SOCKET_URL_ENV, " ");
 
     await createWaSocket(false, false);
 
     expect(readLastSocketOptions().waWebSocketUrl).toBeUndefined();
   });
 
-  it("rejects invalid AUROTRONE_WHATSAPP_WEB_SOCKET_URL values", async () => {
-    vi.stubEnv(AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV, "http://127.0.0.1:14567/ws");
+  it("rejects invalid MAX_WHATSAPP_WEB_SOCKET_URL values", async () => {
+    vi.stubEnv(MAX_WHATSAPP_WEB_SOCKET_URL_ENV, "http://127.0.0.1:14567/ws");
 
     await expect(createWaSocket(false, false)).rejects.toThrow(
-      "AUROTRONE_WHATSAPP_WEB_SOCKET_URL must use ws:// or wss://.",
+      "MAX_WHATSAPP_WEB_SOCKET_URL must use ws:// or wss://.",
     );
     expect(baileys.makeWASocket).not.toHaveBeenCalled();
   });
 
   it("preserves explicit Baileys WebSocket URL options over invalid environment", async () => {
-    vi.stubEnv(AUROTRONE_WHATSAPP_WEB_SOCKET_URL_ENV, "http://127.0.0.1:49153/ws/chat");
+    vi.stubEnv(MAX_WHATSAPP_WEB_SOCKET_URL_ENV, "http://127.0.0.1:49153/ws/chat");
 
     await createWaSocket(false, false, { waWebSocketUrl: " ws://127.0.0.1:49154/ws/chat " });
 
@@ -490,7 +490,7 @@ describe("web session", () => {
   });
 
   it("logWebSelfId prints cached lid details when creds include a lid", () => {
-    const authDir = createTempAuthDir("aurotrone-wa-log-self-lid");
+    const authDir = createTempAuthDir("max-wa-log-self-lid");
     fsSync.writeFileSync(
       path.join(authDir, "creds.json"),
       JSON.stringify({
@@ -543,7 +543,7 @@ describe("web session", () => {
   });
 
   it("does not clobber creds backup when creds.json is corrupted", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-corrupt-backup");
+    const authDir = createTempAuthDir("max-wa-corrupt-backup");
     const backupPath = path.join(authDir, "creds.json.bak");
     fsSync.writeFileSync(path.join(authDir, "creds.json"), "{", "utf-8");
     const openMock = mockFsOpenForCredsWrites();
@@ -560,7 +560,7 @@ describe("web session", () => {
   });
 
   it("revalidates setup ownership immediately before a delayed creds.update write", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-guarded-creds");
+    const authDir = createTempAuthDir("max-wa-guarded-creds");
     const { guardError, revoke, beforeCredentialPersistence, onCredentialPersistenceError } =
       credentialGuard();
 
@@ -583,7 +583,7 @@ describe("web session", () => {
   });
 
   it("revalidates setup ownership before Baileys persists signal keys", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-guarded-keys");
+    const authDir = createTempAuthDir("max-wa-guarded-keys");
     const { guardError, revoke, beforeCredentialPersistence, onCredentialPersistenceError } =
       credentialGuard();
     const onCredentialPersistenceTask = vi.fn();
@@ -613,7 +613,7 @@ describe("web session", () => {
     let maxInFlight = 0;
     const gate = Promise.withResolvers<void>();
 
-    const authDir = createTempAuthDir("aurotrone-wa-queue");
+    const authDir = createTempAuthDir("max-wa-queue");
     const openMock = mockFsOpenForCredsWrites({
       onTempWrite: async (filePath) => {
         if (filePath.startsWith(authDir)) {
@@ -649,7 +649,7 @@ describe("web session", () => {
 
   it("lets different authDir queues flush independently", async () => {
     const queues = ["a", "b"].map((id) => ({
-      authDir: createTempAuthDir(`aurotrone-wa-${id}`),
+      authDir: createTempAuthDir(`max-wa-${id}`),
       gate: Promise.withResolvers<void>(),
       inFlight: 0,
     }));
@@ -682,7 +682,7 @@ describe("web session", () => {
   });
 
   it("rotates creds backup when creds.json is valid JSON", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-rotate-backup");
+    const authDir = createTempAuthDir("max-wa-rotate-backup");
     const credsPath = path.join(authDir, "creds.json");
     const backupPath = path.join(authDir, "creds.json.bak");
     fsSync.writeFileSync(credsPath, "{}", "utf-8");
@@ -702,7 +702,7 @@ describe("web session", () => {
   it.runIf(process.platform !== "win32")(
     "does not rotate creds backup through a symlinked backup path",
     async () => {
-      const authDir = createTempAuthDir("aurotrone-wa-rotate-backup-symlink");
+      const authDir = createTempAuthDir("max-wa-rotate-backup-symlink");
       const credsPath = path.join(authDir, "creds.json");
       const backupPath = path.join(authDir, "creds.json.bak");
       const targetPath = path.join(authDir, "backup-target.json");
@@ -719,7 +719,7 @@ describe("web session", () => {
   );
 
   it("writes creds.json atomically via temp file and rename", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-creds-atomic-write");
+    const authDir = createTempAuthDir("max-wa-creds-atomic-write");
     const credsPath = path.join(authDir, "creds.json");
     const openMock = mockFsOpenForCredsWrites();
     const renameSpy = vi.spyOn(fs, "rename");
@@ -772,7 +772,7 @@ describe("web session", () => {
   });
 
   it("keeps the previous creds.json valid if the atomic rename fails", async () => {
-    const authDir = createTempAuthDir("aurotrone-wa-creds-atomic");
+    const authDir = createTempAuthDir("max-wa-creds-atomic");
     const credsPath = path.join(authDir, "creds.json");
     const originalCreds = { me: { id: "old@s.whatsapp.net" } };
     const nextCreds = { me: { id: "new@s.whatsapp.net" } };

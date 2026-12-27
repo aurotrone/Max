@@ -136,4 +136,4 @@ it("lets an unrelated lane through while a set is still forming", async () => {
 
   await flush(held);
 });
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";

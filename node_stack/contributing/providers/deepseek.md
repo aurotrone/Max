@@ -1,12 +1,12 @@
 # DeepSeek live tests
 
-User-facing setup lives at https://docs.aurotrone.ai/providers/deepseek.
+User-facing setup lives at https://docs.max.ai/providers/deepseek.
 
 Run only the DeepSeek V4 direct-model checks from the modern model live suite:
 
 ```bash
-AUROTRONE_LIVE_PROVIDERS=deepseek \
-AUROTRONE_LIVE_MODELS="deepseek/deepseek-v4-flash,deepseek/deepseek-v4-pro" \
+MAX_LIVE_PROVIDERS=deepseek \
+MAX_LIVE_MODELS="deepseek/deepseek-v4-flash,deepseek/deepseek-v4-pro" \
 pnpm test:live src/agents/models.profiles.live.test.ts
 ```
 
@@ -16,7 +16,7 @@ preserve the replay payload DeepSeek requires.
 Check the legacy Flash vision alias with the same `DEEPSEEK_API_KEY`:
 
 ```bash
-AUROTRONE_LIVE_DEEPSEEK_MODEL=deepseek-v4-flash-vision-exp \
+MAX_LIVE_DEEPSEEK_MODEL=deepseek-v4-flash-vision-exp \
 pnpm test:live extensions/deepseek/deepseek.live.test.ts
 ```
 

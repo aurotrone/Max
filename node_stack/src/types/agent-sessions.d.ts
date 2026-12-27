@@ -1,6 +1,6 @@
-export type AurotroneAgentSessionSkillSourceAugmentation = never;
+export type MaxAgentSessionSkillSourceAugmentation = never;
 
-declare module "aurotrone/plugin-sdk/agent-sessions" {
+declare module "max/plugin-sdk/agent-sessions" {
   interface Skill {
     source: string;
   }

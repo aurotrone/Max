@@ -8,7 +8,7 @@ import type { AgentEventPayload } from "../../src/infra/agent-events.js";
 import { redactSensitiveText } from "../../src/logging/redact.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider-env-vars.js";
 import { extractFirstTextBlock } from "../../src/shared/chat-message-content.js";
-import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
+import { createMaxTestInstance } from "./max-test-instance.js";
 
 export async function readCodexHarnessSessionId(params: {
   client: GatewayClient;
@@ -29,7 +29,7 @@ export function createCodexHarnessLiveInstance(
   token: string,
   authMode: "codex-auth" | "api-key" = "codex-auth",
 ) {
-  return createAurotroneTestInstance({
+  return createMaxTestInstance({
     name: "live-codex-harness",
     state: { layout: "state-only" },
     gatewayToken: token,
@@ -37,13 +37,13 @@ export function createCodexHarnessLiveInstance(
       ...Object.fromEntries(
         listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined]),
       ),
-      AUROTRONE_AGENT_RUNTIME: "codex",
-      AUROTRONE_GATEWAY_TOKEN: token,
-      AUROTRONE_ALLOW_SLOW_REPLY_TESTS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_AGENT_RUNTIME: "codex",
+      MAX_GATEWAY_TOKEN: token,
+      MAX_ALLOW_SLOW_REPLY_TESTS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "0",
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
       OPENAI_API_KEY: authMode === "api-key" ? process.env.OPENAI_API_KEY : undefined,
       OPENAI_BASE_URL:
         authMode === "api-key" && process.env.OPENAI_BASE_URL?.trim()

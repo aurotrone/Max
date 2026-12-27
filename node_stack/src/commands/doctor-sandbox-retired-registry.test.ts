@@ -23,7 +23,7 @@ vi.mock("../agents/sandbox/constants.js", () => {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  fixture.root = tempDirs.make("aurotrone-retired-sandbox-");
+  fixture.root = tempDirs.make("max-retired-sandbox-");
   vi.mocked(note).mockClear();
 });
 

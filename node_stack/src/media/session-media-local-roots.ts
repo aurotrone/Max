@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { getAgentScopedMediaLocalRoots } from "./local-roots.js";
 
 export function sessionMediaLocalRoots(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   agentId?: string;
   sessionWorkspaceDir: string;
   sessionOnly?: boolean;

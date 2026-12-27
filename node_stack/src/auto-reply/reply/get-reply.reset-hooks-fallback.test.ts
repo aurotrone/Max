@@ -51,7 +51,7 @@ describe("getReplyFromConfig reset-hook fallback", () => {
   });
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_ALLOW_SLOW_REPLY_TESTS", "1");
+    vi.stubEnv("MAX_ALLOW_SLOW_REPLY_TESTS", "1");
     mocks.resolveReplyDirectives.mockReset();
     mocks.handleInlineActions.mockReset();
     mocks.emitResetCommandHooks.mockReset();

@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { withTestTimeout } from "../../../test/helpers/promise.js";
 import { createOperationalRunInstanceRef } from "../../agents/admitted-run-context.js";
@@ -6,7 +6,7 @@ import type { ScheduledToolPolicyContext } from "../../agents/scheduled-tool-pol
 import { createMessageToolAsync } from "../../agents/tools/message-tool-execution.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   admitScheduledOccurrence,
   resolveCronJobToolPolicyContext,
@@ -24,9 +24,9 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../p
 import { createPluginRecord } from "../../plugins/status.test-fixtures.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
-  type AurotroneTestState,
-  withAurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  type MaxTestState,
+  withMaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -89,8 +89,8 @@ function accountPolicy(
   };
 }
 
-async function createFixture(state: AurotroneTestState, origin: "global" | "bundled") {
-  let cfg: AurotroneConfig = {
+async function createFixture(state: MaxTestState, origin: "global" | "bundled") {
+  let cfg: MaxConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     channels: {
       discord: {
@@ -396,7 +396,7 @@ async function withFixture(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
   origin: "global" | "bundled" = "global",
 ) {
-  await withAurotroneTestState(
+  await withMaxTestState(
     { prefix: "gateway-scheduled-reads-", env: { DISCORD_API_URL: undefined } },
     async (state) => {
       const fixture = await createFixture(state, origin);

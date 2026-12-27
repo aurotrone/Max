@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { HelloOk } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { sessionsCleanupCommand } from "../commands/sessions-cleanup.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { DeviceIdentity } from "../infra/device-identity.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
@@ -321,15 +321,15 @@ function setGatewayNetworkDefaults(port = 18789) {
   resolveGatewayPort.mockReturnValue(port);
 }
 
-function setGatewayConfig(gateway: NonNullable<AurotroneConfig["gateway"]>) {
+function setGatewayConfig(gateway: NonNullable<MaxConfig["gateway"]>) {
   getRuntimeConfig.mockReturnValue({ gateway });
 }
 
-function setEnvSecretGatewayConfig(gateway: NonNullable<AurotroneConfig["gateway"]>) {
+function setEnvSecretGatewayConfig(gateway: NonNullable<MaxConfig["gateway"]>) {
   const config = {
     gateway,
     secrets: { providers: { default: { source: "env" } } },
-  } satisfies AurotroneConfig;
+  } satisfies MaxConfig;
   getRuntimeConfig.mockReturnValue(config);
 }
 
@@ -349,13 +349,13 @@ function makeRemotePasswordGatewayConfig(remotePassword: string, localPassword =
 }
 
 const envKeys = [
-  "AUROTRONE_ALLOW_INSECURE_PRIVATE_WS",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_GATEWAY_PORT",
-  "AUROTRONE_GATEWAY_URL",
-  "AUROTRONE_GATEWAY_TOKEN",
-  "AUROTRONE_GATEWAY_PASSWORD",
-  "AUROTRONE_STATE_DIR",
+  "MAX_ALLOW_INSECURE_PRIVATE_WS",
+  "MAX_CONFIG_PATH",
+  "MAX_GATEWAY_PORT",
+  "MAX_GATEWAY_URL",
+  "MAX_GATEWAY_TOKEN",
+  "MAX_GATEWAY_PASSWORD",
+  "MAX_STATE_DIR",
   "LOCAL_REMOTE_FALLBACK_TOKEN",
   "LOCAL_REF_PASSWORD",
   "REMOTE_REF_TOKEN",
@@ -435,7 +435,7 @@ describe("callGateway url resolution", () => {
       false,
     );
 
-    process.env.AUROTRONE_GATEWAY_URL = "wss://gateway.example/ws";
+    process.env.MAX_GATEWAY_URL = "wss://gateway.example/ws";
     await expect(isImplicitLocalGatewayTarget({})).resolves.toBe(false);
   });
 
@@ -535,7 +535,7 @@ describe("callGateway url resolution", () => {
   it("allows Tailscale Serve backend calls without explicit allowTailscale", async () => {
     setGatewayConfig({
       mode: "remote",
-      remote: { url: "wss://aurotrone.example.test" },
+      remote: { url: "wss://max.example.test" },
       auth: { mode: "token" },
       tailscale: { mode: "serve" },
     });
@@ -543,7 +543,7 @@ describe("callGateway url resolution", () => {
 
     await callGateway({ method: "sessions.list" });
 
-    expect(lastClientOptions?.url).toBe("wss://aurotrone.example.test");
+    expect(lastClientOptions?.url).toBe("wss://max.example.test");
     expect(lastClientOptions?.token).toBeUndefined();
     expect(lastClientOptions?.password).toBeUndefined();
   });
@@ -575,8 +575,8 @@ describe("callGateway url resolution", () => {
       },
     });
     setGatewayNetworkDefaults(18789);
-    process.env.AUROTRONE_GATEWAY_URL = "wss://gateway-in-container.internal:9443/ws";
-    process.env.AUROTRONE_GATEWAY_TOKEN = "env-token";
+    process.env.MAX_GATEWAY_URL = "wss://gateway-in-container.internal:9443/ws";
+    process.env.MAX_GATEWAY_TOKEN = "env-token";
 
     await callGateway({
       method: "health",
@@ -590,7 +590,7 @@ describe("callGateway url resolution", () => {
     [
       "runtime-aware environment inventory",
       "environments.list",
-      { runtimeId: "aurotrone" },
+      { runtimeId: "max" },
       ["operator.write"],
     ],
     [
@@ -655,7 +655,7 @@ describe("callGateway url resolution", () => {
       }
       if (failure === "different origin") {
         await expect(request).rejects.toThrow(
-          /on the gateway host.*`aurotrone devices approve --latest`.*preview.*review.*`aurotrone devices approve <requestId>`.*approve.*retry/isu,
+          /on the gateway host.*`max devices approve --latest`.*preview.*review.*`max devices approve <requestId>`.*approve.*retry/isu,
         );
         await expect(request).rejects.toThrow("Control UI (Settings -> Devices)");
         expect(loadOriginDeviceTokenMock).toHaveBeenCalledWith({
@@ -785,7 +785,7 @@ describe("buildGatewayConnectionDetails", () => {
   it.each(["local TLS", "bound remote"] as const)(
     "resolves probe details for %s",
     async (target) => {
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         gateway:
           target === "bound remote"
             ? { mode: "remote", remote: { url: "wss://selected-gateway.example/ws" } }
@@ -802,7 +802,7 @@ describe("buildGatewayConnectionDetails", () => {
           value: { cert: "public-certificate", fingerprintSha256: TLS_FINGERPRINT },
         });
       } else {
-        process.env.AUROTRONE_GATEWAY_URL = "wss://unrelated-gateway.example/ws";
+        process.env.MAX_GATEWAY_URL = "wss://unrelated-gateway.example/ws";
       }
       const details = await buildGatewayProbeConnectionDetails({
         config,
@@ -830,9 +830,9 @@ describe("buildGatewayConnectionDetails", () => {
           token: "remote-token",
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     resolveGatewayPort.mockReturnValue(19191);
-    process.env.AUROTRONE_GATEWAY_URL = "wss://env-gateway.example/ws";
+    process.env.MAX_GATEWAY_URL = "wss://env-gateway.example/ws";
 
     const details = buildGatewayConnectionDetails({
       config,
@@ -861,8 +861,8 @@ describe("buildGatewayConnectionDetails", () => {
   });
 
   it("loads dispatch config without a runtime snapshot", async () => {
-    const tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-gateway-call-"));
-    const configPath = path.join(tempStateDir, "aurotrone.json");
+    const tempStateDir = fs.mkdtempSync(path.join(os.tmpdir(), "max-gateway-call-"));
+    const configPath = path.join(tempStateDir, "max.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
@@ -870,8 +870,8 @@ describe("buildGatewayConnectionDetails", () => {
         channels: { telegram: { dmPolicy: 42 } },
       }),
     );
-    setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", configPath);
+    setTestEnvValue("MAX_STATE_DIR", tempStateDir);
+    setTestEnvValue("MAX_CONFIG_PATH", configPath);
     try {
       gatewayConfigMocks.useActualDispatchConfig = true;
       loadDeviceAuthTokenMock.mockReturnValue(null);
@@ -887,10 +887,10 @@ describe("buildGatewayConnectionDetails", () => {
 
   it.each([
     ["ws://10.0.0.8:18789", false],
-    ["ws://aurotrone-gateway.ai:18789", true],
+    ["ws://max-gateway.ai:18789", true],
   ] as const)("allows trusted remote URL %s (opt-in=%s)", (url, optIn) => {
     if (optIn) {
-      process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS = "1";
+      process.env.MAX_ALLOW_INSECURE_PRIVATE_WS = "1";
     }
     setGatewayConfig({ mode: "remote", bind: "loopback", remote: { url } });
     resolveGatewayPort.mockReturnValue(18789);
@@ -1112,7 +1112,7 @@ describe("callGateway error details", () => {
         const message = (error as Error).message;
         expect(message).toContain(`Gateway not reachable at ws://127.0.0.1:18789 (${code}).`);
         expect(message).toContain(
-          "Start it with `aurotrone gateway run` or check `aurotrone gateway status`.",
+          "Start it with `max gateway run` or check `max gateway status`.",
         );
         expect(message).not.toContain(`connect ${code}`);
       }
@@ -1239,9 +1239,9 @@ describe("callGateway error details", () => {
   );
 
   it("retains a safe startup deadline with handshake environment", async () => {
-    const handshakeEnv = captureEnv(["AUROTRONE_HANDSHAKE_TIMEOUT_MS"]);
+    const handshakeEnv = captureEnv(["MAX_HANDSHAKE_TIMEOUT_MS"]);
     try {
-      process.env.AUROTRONE_HANDSHAKE_TIMEOUT_MS = "30000";
+      process.env.MAX_HANDSHAKE_TIMEOUT_MS = "30000";
       startMode = "silent";
       setLocalLoopbackGatewayConfig();
       vi.useFakeTimers();
@@ -1464,10 +1464,10 @@ describe("callGateway url override auth requirements", () => {
   it.each(["cli", "env"] as const)("requires credentials for a %s URL override", async (source) => {
     const url = "wss://override.example/ws";
     if (source === "cli") {
-      process.env.AUROTRONE_GATEWAY_TOKEN = "env-token";
-      process.env.AUROTRONE_GATEWAY_PASSWORD = "env-password";
+      process.env.MAX_GATEWAY_TOKEN = "env-token";
+      process.env.MAX_GATEWAY_PASSWORD = "env-password";
     } else {
-      process.env.AUROTRONE_GATEWAY_URL = url;
+      process.env.MAX_GATEWAY_URL = url;
     }
     setGatewayConfig({ mode: "local", auth: { token: "local-token", password: "local-password" } });
     const error = await callGateway({
@@ -1478,7 +1478,7 @@ describe("callGateway url override auth requirements", () => {
       message: expect.stringMatching(
         source === "cli"
           ? /remove --url to use the configured target/i
-          : /AUROTRONE_GATEWAY_TOKEN or AUROTRONE_GATEWAY_PASSWORD/i,
+          : /MAX_GATEWAY_TOKEN or MAX_GATEWAY_PASSWORD/i,
       ),
     });
     expect(formatGatewayAuthErrorJson(error)).toEqual({
@@ -1491,7 +1491,7 @@ describe("callGateway url override auth requirements", () => {
   });
 });
 
-type GatewayConfig = NonNullable<AurotroneConfig["gateway"]>;
+type GatewayConfig = NonNullable<MaxConfig["gateway"]>;
 const secretRef = (id: string) => ({ source: "env", provider: "default", id }) as const;
 const localAuth = (
   auth: GatewayConfig["auth"],
@@ -1514,7 +1514,7 @@ describe("callGateway password resolution", () => {
     "does not let fallback credentials mask an unresolved local %s ref",
     async (authMode) => {
       if (authMode === "password") {
-        process.env.AUROTRONE_GATEWAY_PASSWORD = "from-env";
+        process.env.MAX_GATEWAY_PASSWORD = "from-env";
       } else {
         process.env.LOCAL_REMOTE_FALLBACK_TOKEN = "resolved-local-remote-fallback-token";
       }

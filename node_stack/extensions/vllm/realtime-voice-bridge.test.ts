@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import { rawDataToString } from "aurotrone/plugin-sdk/realtime-voice-provider";
-import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
+import { rawDataToString } from "max/plugin-sdk/realtime-voice-provider";
+import { WebSocketServer } from "max/plugin-sdk/websocket-runtime";
 import { expect, it, vi } from "vitest";
 import { vllmOmniRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 

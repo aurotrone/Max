@@ -10,7 +10,7 @@ import {
   ConnectErrorDetailCodes,
   readConnectErrorDetailCode,
 } from "../../../../packages/gateway-protocol/src/connect-error-details.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { GatewayClient, GatewayClientRequestError } from "../../../../src/gateway/client.js";
 import { discoverGatewayBeacons } from "../../../../src/infra/bonjour-discovery.js";
 import { createDeferredCore } from "../../../../src/shared/deferred.js";
@@ -95,7 +95,7 @@ async function probeBrowserAuth(gateway: QaGatewayChild, origin: string) {
 }
 
 function observeBonjourRemovals(port: number) {
-  const child = spawn("avahi-browse", ["-prk", "_aurotrone-gw._tcp"], {
+  const child = spawn("avahi-browse", ["-prk", "_max-gw._tcp"], {
     stdio: ["ignore", "pipe", "pipe"],
   });
   const exited = once(child, "exit");
@@ -180,11 +180,11 @@ export async function proveHotReloadServicePolicy({
         controlUiEnabled: true,
         enabledPluginIds: ["bonjour"],
         runtimeEnvPatch: {
-          AUROTRONE_DISABLE_BONJOUR: "0",
-          AUROTRONE_MDNS_HOSTNAME: hostname,
-          AUROTRONE_CLI_PATH: cliPath,
-          AUROTRONE_TAILNET_DNS: tailnetDns,
-          AUROTRONE_SSH_PORT: "22222",
+          MAX_DISABLE_BONJOUR: "0",
+          MAX_MDNS_HOSTNAME: hostname,
+          MAX_CLI_PATH: cliPath,
+          MAX_TAILNET_DNS: tailnetDns,
+          MAX_SSH_PORT: "22222",
         },
         mutateConfig: (cfg) => ({
           ...cfg,
@@ -347,7 +347,7 @@ export async function proveHotReloadServicePolicy({
         );
 
         await patch({ gateway: { auth: { rateLimit: null } } });
-        const configured = await rpc<{ config: AurotroneConfig }>("config.get");
+        const configured = await rpc<{ config: MaxConfig }>("config.get");
         assert.equal(configured.config.gateway?.auth?.rateLimit, undefined);
         for (let attempt = 0; attempt < 3; attempt += 1) {
           assert.equal((await http(7)).status, 401);

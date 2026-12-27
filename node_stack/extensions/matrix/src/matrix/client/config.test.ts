@@ -1,7 +1,7 @@
 import http from "node:http";
 import { promisify } from "node:util";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { LookupFn } from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getMatrixScopedEnvVarNames } from "../../env-vars.js";
 import { getMatrixRuntime } from "../../runtime.js";
@@ -203,7 +203,7 @@ describe("Matrix auth/config live surfaces", () => {
       homeserver: "https://matrix.gumadeiras.com",
       userId: "@pinguini:matrix.gumadeiras.com",
       password: "cfg-pass", // pragma: allowlist secret
-      deviceName: "Aurotrone Gateway Pinguini",
+      deviceName: "Max Gateway Pinguini",
       encryption: true,
     };
     const { MATRIX_ACCESS_TOKEN: _unusedToken, ...env } = envAuth;

@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanupTempDirs, useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { AgentRunTerminalOutcomeError } from "../agents/agent-run-terminal-error.js";
@@ -15,7 +15,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -45,10 +45,10 @@ function successResult(text = "done") {
 }
 
 async function writeSeed(
-  body: string | AurotroneConfig,
-  root = tempDirs.make("aurotrone-agent-exec-"),
+  body: string | MaxConfig,
+  root = tempDirs.make("max-agent-exec-"),
 ) {
-  const config = path.join(root, "aurotrone.json");
+  const config = path.join(root, "max.json");
   await fs.writeFile(config, typeof body === "string" ? body : JSON.stringify(body));
   return config;
 }
@@ -138,8 +138,8 @@ describe("agent exec command composition", () => {
   it.each(["ambient", "pinned", "temporary", "isolated"])(
     "selects run storage before agent execution (%s)",
     async (mode) => {
-      const root = tempDirs.make("aurotrone-agent-exec-storage-");
-      const base: AurotroneConfig = {
+      const root = tempDirs.make("max-agent-exec-storage-");
+      const base: MaxConfig = {
         database: {
           families: { state: { engine: "postgres" }, agent: { engine: "postgres" } },
           postgres: {
@@ -152,7 +152,7 @@ describe("agent exec command composition", () => {
       const retained = mode === "ambient" || mode === "pinned";
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: root,
+          MAX_STATE_DIR: root,
           EXEC_TEST_DSN: retained ? "postgresql://localhost/exec_test" : undefined,
         },
         async () => {
@@ -182,7 +182,7 @@ describe("agent exec command composition", () => {
   it.each(["ambient", "pinned"])(
     "overlays the %s config for one run without replacing inherited settings",
     async (mode) => {
-      const root = tempDirs.make("aurotrone-agent-exec-override-");
+      const root = tempDirs.make("max-agent-exec-override-");
       const alpha = { model: "custom/model-a", workspace: "/original", skills: ["one"] };
       const openai = {
         baseUrl: "https://example.invalid",
@@ -197,7 +197,7 @@ describe("agent exec command composition", () => {
         },
         models: { providers: { openai } },
         tools: { deny: ["browser"], codeMode },
-      } satisfies AurotroneConfig;
+      } satisfies MaxConfig;
       const original = JSON.stringify(base);
       const configPath = await writeSeed(original, root);
       if (mode === "ambient") {
@@ -266,7 +266,7 @@ describe("agent exec command composition", () => {
 
   it("restores base-config environment imports when an override fails validation", async () => {
     const config = await writeSeed({
-      env: { vars: { AUROTRONE_EXEC_OVERRIDE_PROBE: "from-config" } },
+      env: { vars: { MAX_EXEC_OVERRIDE_PROBE: "from-config" } },
     });
     const runAgent = vi.fn(async () => successResult());
     const result = await runExec(
@@ -275,7 +275,7 @@ describe("agent exec command composition", () => {
     );
     expect(result.envelope.error?.message).toContain("Invalid --config-override");
     expect(runAgent).not.toHaveBeenCalled();
-    expect(process.env.AUROTRONE_EXEC_OVERRIDE_PROBE).toBeUndefined();
+    expect(process.env.MAX_EXEC_OVERRIDE_PROBE).toBeUndefined();
   });
 
   it.each([
@@ -357,7 +357,7 @@ describe("agent exec command composition", () => {
       {
         cwd: path.resolve(import.meta.dirname, "../.."),
         encoding: "utf8",
-        env: { ...process.env, AUROTRONE_TEST_RUNTIME_LOG: "1" },
+        env: { ...process.env, MAX_TEST_RUNTIME_LOG: "1" },
       },
     );
 
@@ -366,13 +366,13 @@ describe("agent exec command composition", () => {
   });
 
   it("keeps operator-installed plugins hidden under --isolated", async () => {
-    const operatorStateDir = tempDirs.make("aurotrone-agent-exec-plugin-isolated-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: operatorStateDir }, async () => {
+    const operatorStateDir = tempDirs.make("max-agent-exec-plugin-isolated-");
+    await withEnvAsync({ MAX_STATE_DIR: operatorStateDir }, async () => {
       await runSuccessfulExec({ isolated: true }, async () => {
         const { resolveDefaultPluginExtensionsDir } = await import("../plugins/install-paths.js");
         const extensionsDir = resolveDefaultPluginExtensionsDir();
         expect(extensionsDir).not.toBe(path.join(operatorStateDir, "extensions"));
-        expect(path.basename(path.dirname(extensionsDir))).toMatch(/^aurotrone-agent-exec-/u);
+        expect(path.basename(path.dirname(extensionsDir))).toMatch(/^max-agent-exec-/u);
       });
     });
   });
@@ -431,7 +431,7 @@ describe("agent exec command composition", () => {
     const result = await runExec(
       { json: true },
       async () => {
-        observedStateDir = process.env.AUROTRONE_STATE_DIR ?? "";
+        observedStateDir = process.env.MAX_STATE_DIR ?? "";
         return {
           ...successResult("partial answer"),
           meta: { durationMs: 25, error: runError },
@@ -472,28 +472,28 @@ describe("agent exec command composition", () => {
   });
 
   it("applies config environment overrides for the run and restores the original environment", async () => {
-    const seedPath = await writeSeed({ env: { vars: { AUROTRONE_EXEC_ENV_PROBE: "from-config" } } });
+    const seedPath = await writeSeed({ env: { vars: { MAX_EXEC_ENV_PROBE: "from-config" } } });
     await runSuccessfulExec(
       {
         config: seedPath,
-        configOverride: ['{"env":{"vars":{"AUROTRONE_EXEC_ENV_PROBE":"from-override"}}}'],
+        configOverride: ['{"env":{"vars":{"MAX_EXEC_ENV_PROBE":"from-override"}}}'],
       },
       () => {
-        expect(process.env.AUROTRONE_EXEC_ENV_PROBE).toBe("from-override");
+        expect(process.env.MAX_EXEC_ENV_PROBE).toBe("from-override");
       },
     );
 
-    expect(process.env.AUROTRONE_EXEC_ENV_PROBE).toBeUndefined();
+    expect(process.env.MAX_EXEC_ENV_PROBE).toBeUndefined();
   });
 });
 
 describe("agent exec base config resolution", () => {
   it.each(["ambient", "pinned"])("loads %s config without opening state", async (mode) => {
-    const root = tempDirs.make("aurotrone-agent-exec-config-only-");
+    const root = tempDirs.make("max-agent-exec-config-only-");
     const config = await writeSeed({ plugins: { enabled: false } }, root);
-    await withEnvAsync({ AUROTRONE_STATE_DIR: root, AUROTRONE_CONFIG_PATH: config }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: root, MAX_CONFIG_PATH: config }, async () => {
       await resolveExecBaseConfig(mode === "pinned" ? { config } : {});
-      await expect(fs.stat(path.join(root, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+      await expect(fs.stat(path.join(root, "state", "max.sqlite"))).rejects.toMatchObject({
         code: "ENOENT",
       });
     });
@@ -526,7 +526,7 @@ describe("agent exec base config resolution", () => {
   });
 
   it("rejects a missing or invalid pinned config instead of falling back", async () => {
-    const missing = path.join(tempDirs.make("aurotrone-agent-exec-seed-"), "absent.json");
+    const missing = path.join(tempDirs.make("max-agent-exec-seed-"), "absent.json");
     await expect(resolveExecBaseConfig({ config: missing })).rejects.toThrow(
       "--config file not found",
     );

@@ -5,7 +5,7 @@ import { getContextWindowCaches } from "../agents/context-cache.js";
 import { resetContextWindowCacheForTest } from "../agents/context.test-support.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { initializeManagedWorktreeTestRepository } from "../agents/worktrees/service.test-support.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
 import { installGatewayTestHooks, startTestGatewayServer } from "./test-helpers.js";
@@ -55,7 +55,7 @@ it("keeps unrelated work responsive during the real post-ready warmup", async ()
     });
     disconnectClient = () => disconnectGatewayClient(client);
     const workspaceDir = await initializeManagedWorktreeTestRepository(
-      repositories.make("aurotrone-context-prewarm-"),
+      repositories.make("max-context-prewarm-"),
     );
     const warmConfig = {
       agents: {
@@ -63,8 +63,8 @@ it("keeps unrelated work responsive during the real post-ready warmup", async ()
           workspace: workspaceDir,
           model: { primary: "synthetic-a/shared-model" },
           models: {
-            "synthetic-a/shared-model": { agentRuntime: { id: "aurotrone" } },
-            "synthetic-b/shared-model": { agentRuntime: { id: "aurotrone" } },
+            "synthetic-a/shared-model": { agentRuntime: { id: "max" } },
+            "synthetic-b/shared-model": { agentRuntime: { id: "max" } },
           },
         },
       },
@@ -74,7 +74,7 @@ it("keeps unrelated work responsive during the real post-ready warmup", async ()
           "synthetic-b": makeProvider("synthetic-b", 2, 64_000),
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const { refreshPreparedModelRuntimeSnapshots } =
       await import("../agents/prepared-model-runtime.js");
     await refreshPreparedModelRuntimeSnapshots(warmConfig, {

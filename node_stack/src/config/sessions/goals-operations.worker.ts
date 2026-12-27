@@ -1,5 +1,5 @@
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
   applySessionGoalOperation,
   createSessionGoalOperationResult,
@@ -97,7 +97,7 @@ export function bindSqliteWorkerBackend(
 }
 
 function mutateSessionGoalInDatabase(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   input: SessionGoalManagementInput,
 ): SessionGoalManagementCommit {
   const fresh = readSessionEntryRow(database, input.sessionKey);

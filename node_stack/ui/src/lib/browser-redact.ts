@@ -1,5 +1,5 @@
-import { isSensitiveUrlQueryParamName } from "@aurotrone/net-policy/redact-sensitive-url";
-import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { isSensitiveUrlQueryParamName } from "@max/net-policy/redact-sensitive-url";
+import { sliceUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   parseRedactPatternSource,
   redactPemBlock,

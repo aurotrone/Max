@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -21,21 +21,21 @@ vi.mock("../infra/sqlite-snapshot-source.js", async (importOriginal) => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 it.each([true, false])(
   "keeps invalid-config errors and cleanup warnings (json=%s)",
   async (json) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         prefix: "doctor-lint-cleanup-",
-        env: { AUROTRONE_UPDATE_IN_PROGRESS: "1", AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: "1" },
+        env: { MAX_UPDATE_IN_PROGRESS: "1", MAX_UPDATE_POST_CORE_CONVERGENCE: "1" },
       },
       async (state) => {
         await state.writeConfig({ gateway: { mode: "fixture-invalid-mode" } });
-        openAurotroneStateDatabase({ env: state.env });
-        await closeAurotroneStateDatabaseAsync();
+        openMaxStateDatabase({ env: state.env });
+        await closeMaxStateDatabaseAsync();
         const runtime = createTestRuntime();
         const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
         const tty = createCliTtyMock([process.stdout]);

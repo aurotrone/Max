@@ -1,22 +1,22 @@
 ---
-summary: "Aurotrone is an open-source AI assistant that runs on your own hardware and meets you in every chat app you already use."
+summary: "Max is an open-source AI assistant that runs on your own hardware and meets you in every chat app you already use."
 read_when:
-  - Introducing Aurotrone to newcomers
-title: "Aurotrone"
+  - Introducing Max to newcomers
+title: "Max"
 ---
 
-# Aurotrone 🦞
+# Max 🦞
 
 <p align="center">
     <img
-        src="/assets/aurotrone-hero-light.png"
-        alt="Aurotrone"
+        src="/assets/max-hero-light.png"
+        alt="Max"
         width="500"
         class="dark:hidden"
     />
     <img
-        src="/assets/aurotrone-hero-dark.png"
-        alt="Aurotrone"
+        src="/assets/max-hero-dark.png"
+        alt="Max"
         width="500"
         class="hidden dark:block"
     />
@@ -27,15 +27,15 @@ title: "Aurotrone"
 <p align="center">
   <strong>Your AI assistant, on your own hardware, in every chat app you already use.</strong><br />
   One Gateway. Any model. Any device. No hosted service in the middle.<br />
-  Developed in the open by the <a href="https://aurotrone.org">Aurotrone Foundation</a>, an independent 501(c)(3). No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off, no lab owns it.
+  Developed in the open by the <a href="https://max.org">Max Foundation</a>, an independent 501(c)(3). No paid tier, no telemetry by default beyond a <a href="/gateway/telemetry">version check</a> you can turn off, no lab owns it.
 </p>
 
 <Columns>
   <Card title="Get Started" href="/start/getting-started" icon="rocket">
-    Install Aurotrone and bring up the Gateway in minutes.
+    Install Max and bring up the Gateway in minutes.
   </Card>
   <Card title="Run Onboarding" href="/start/onboarding#cli-onboarding" icon="list-checks">
-    Guided setup with `aurotrone onboard` and pairing flows.
+    Guided setup with `max onboard` and pairing flows.
   </Card>
   <Card title="Connect a Channel" href="/channels" icon="message-circle">
     Link Discord, Signal, Telegram, WhatsApp, and more to chat from anywhere.
@@ -89,9 +89,9 @@ these hub links to reach the same top-level docs areas from the page body.
   </Card>
 </Columns>
 
-## What is Aurotrone?
+## What is Max?
 
-Aurotrone is a **self-hosted gateway** that connects your favorite chat apps — Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more via channel plugins — to AI coding agents. You run a single Gateway process on your own machine (or a server), and it becomes the bridge between your messaging apps and an always-available AI assistant.
+Max is a **self-hosted gateway** that connects your favorite chat apps — Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more via channel plugins — to AI coding agents. You run a single Gateway process on your own machine (or a server), and it becomes the bridge between your messaging apps and an always-available AI assistant.
 
 **Who is it for?** Developers, power users, and teams who want an AI assistant they can message from anywhere — without giving up control of their data or relying on a hosted service. The same gateway runs as a personal auro on one laptop or as a shared [multiplayer auro](/start/multiplayer); configuration is the only difference.
 
@@ -102,7 +102,7 @@ Aurotrone is a **self-hosted gateway** that connects your favorite chat apps —
 - **Agent-native**: built for coding agents with tool use, sessions, memory, and multi-agent routing
 - **Open source**: MIT licensed, community-driven
 
-The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why Aurotrone](/start/why-aurotrone).
+The full architecture case — a trusted gateway, untrusted execution, policy enforced by code, and how one product spans personal and team use — is in [Why Max](/start/why-max).
 
 **What do you need?** [Node 24.16.0+ on 24.x or Node 26.1.0+](/install/node) with a WAL-reset-safe linked SQLite library. Node 26 is recommended. For security, Node 24.24.0+ on 24.x or Node 26.15.1+ is strongly recommended. You also need an API key from your chosen provider and 5 minutes. For best quality and security, use the strongest latest-generation model available.
 
@@ -111,7 +111,7 @@ The full architecture case — a trusted gateway, untrusted execution, policy en
 ```mermaid
 flowchart LR
   A["Chat apps + plugins"] --> B["Gateway"]
-  B --> C["Aurotrone agent"]
+  B --> C["Max agent"]
   B --> D["CLI"]
   B --> E["Web Control UI"]
   B --> F["macOS app"]
@@ -155,21 +155,21 @@ The Gateway is the single source of truth for sessions, routing, and channel con
 ## Quick start
 
 <Steps>
-  <Step title="Install Aurotrone">
+  <Step title="Install Max">
     <Tabs>
       <Tab title="macOS / Linux / WSL2">
         ```bash
-        curl -fsSL https://aurotrone.ai/install.sh | bash
+        curl -fsSL https://max.ai/install.sh | bash
         ```
       </Tab>
       <Tab title="Windows (PowerShell)">
         ```powershell
-        iwr -useb https://aurotrone.ai/install.ps1 | iex
+        iwr -useb https://max.ai/install.ps1 | iex
         ```
       </Tab>
     </Tabs>
 
-    The installer detects your OS, installs Node if needed, installs Aurotrone,
+    The installer detects your OS, installs Node if needed, installs Max,
     and then starts onboarding. Other install methods (npm, pnpm, bun, Docker,
     Nix, from source) are on the [Install](/install) page.
 
@@ -178,7 +178,7 @@ The Gateway is the single source of truth for sessions, routing, and channel con
     Onboarding offers **Quick start** and **Custom setup**. Quick start reuses
     detected AI access, verifies it with a real completion, offers to keep the
     Gateway running in the background, and opens the web dashboard. Custom setup walks the full
-    guided flow. `aurotrone onboard --classic` opens the classic step-by-step
+    guided flow. `max onboard --classic` opens the classic step-by-step
     wizard instead.
 
   </Step>
@@ -188,8 +188,8 @@ The Gateway is the single source of truth for sessions, routing, and channel con
     ready:
 
     ```bash
-    aurotrone gateway install
-    aurotrone gateway start
+    max gateway install
+    max gateway start
     ```
 
   </Step>
@@ -197,7 +197,7 @@ The Gateway is the single source of truth for sessions, routing, and channel con
     Open the Control UI in your browser and send a message:
 
     ```bash
-    aurotrone dashboard
+    max dashboard
     ```
 
     Or connect a channel ([Telegram](/channels/telegram) is fastest) and chat from your phone.
@@ -215,14 +215,14 @@ Open the browser Control UI after the Gateway starts.
 - Remote access: [Web surfaces](/web) and [Tailscale](/gateway/tailscale)
 
 <p align="center">
-  <img src="/whatsapp-aurotrone.jpg" alt="Aurotrone" width="420" />
+  <img src="/whatsapp-max.jpg" alt="Max" width="420" />
 </p>
 
 ## Configuration (optional)
 
-Config lives at `~/.aurotrone/aurotrone.json`.
+Config lives at `~/.max/Max.json`.
 
-- If you **do nothing**, Aurotrone uses the bundled Aurotrone agent runtime; DMs share the agent's main session, and each group chat gets its own session.
+- If you **do nothing**, Max uses the bundled Max agent runtime; DMs share the agent's main session, and each group chat gets its own session.
 - If you want to lock it down, start with `channels.whatsapp.allowFrom` and (for groups) mention rules.
 
 Example:
@@ -235,7 +235,7 @@ Example:
       groups: { "*": { requireMention: true } },
     },
   },
-  messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
+  messages: { groupChat: { mentionPatterns: ["@max"] } },
 }
 ```
 

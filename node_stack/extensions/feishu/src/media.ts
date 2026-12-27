@@ -1,6 +1,6 @@
 import path from "node:path";
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { detectMime, mediaKindFromMime } from "aurotrone/plugin-sdk/media-mime";
+import { detectMime, mediaKindFromMime } from "max/plugin-sdk/media-mime";
 import {
   buildOutboundMediaLoadOptions,
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
@@ -8,13 +8,13 @@ import {
   runFfprobe,
   transcodeAudioBufferToOpus,
   type OutboundMediaAccess,
-} from "aurotrone/plugin-sdk/media-runtime";
-import type { SavedMedia } from "aurotrone/plugin-sdk/media-store";
-import type { ReplyPayloadTtsSupplement } from "aurotrone/plugin-sdk/reply-payload";
-import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
-import type { AurotroneConfig } from "../runtime-api.js";
+} from "max/plugin-sdk/media-runtime";
+import type { SavedMedia } from "max/plugin-sdk/media-store";
+import type { ReplyPayloadTtsSupplement } from "max/plugin-sdk/reply-payload";
+import { writeExternalFileWithinRoot } from "max/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredMaxTmpDir, withTempWorkspace } from "max/plugin-sdk/temp-path";
+import type { MaxConfig } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { raceWithTimeoutAndAbort } from "./async.js";
 import { createFeishuClient } from "./client.js";
@@ -64,7 +64,7 @@ const FEISHU_TRANSCODABLE_AUDIO_EXTS = new Set([
 ]);
 
 function createConfiguredFeishuMediaClient(
-  params: { cfg: AurotroneConfig; accountId?: string },
+  params: { cfg: MaxConfig; accountId?: string },
   httpTimeoutMs = FEISHU_MEDIA_HTTP_TIMEOUT_MS,
 ) {
   const account = resolveFeishuRuntimeAccount({ cfg: params.cfg, accountId: params.accountId });
@@ -224,7 +224,7 @@ async function saveMessageResourceWithType(params: {
 }
 
 export async function saveMessageResourceFeishu(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   messageId: string;
   fileKey: string;
   type: "image" | "file";
@@ -270,7 +270,7 @@ function sanitizeFileNameForUpload(fileName: string): string {
 }
 
 type SendUploadedMediaParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   to: string;
   replyToMessageId?: string;
   replyInThread?: boolean;
@@ -434,7 +434,7 @@ export function shouldSuppressFeishuTextForVoiceMedia(params: {
 async function probeMediaDurationMs(params: FeishuMedia): Promise<number | undefined> {
   try {
     return await withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "feishu-media-probe-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "feishu-media-probe-" },
       async (workspace) => {
         const ext = normalizeLowercaseStringOrEmpty(path.extname(params.fileName));
         const inferredExt =
@@ -468,7 +468,7 @@ async function prepareVideoCover(
 ): Promise<string | undefined> {
   try {
     const cover = await withTempWorkspace(
-      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "feishu-video-cover-" },
+      { rootDir: resolvePreferredMaxTmpDir(), prefix: "feishu-video-cover-" },
       async (workspace) => {
         const input = await workspace.write("video", buffer);
         await writeExternalFileWithinRoot({

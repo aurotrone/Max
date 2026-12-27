@@ -99,7 +99,7 @@ module.exports = { id: "mcp-native", register(api) {
   });
   state.workspaceDir = plugin.dir;
   fs.writeFileSync(
-    path.join(plugin.dir, "aurotrone.plugin.json"),
+    path.join(plugin.dir, "max.plugin.json"),
     JSON.stringify({
       id: plugin.id,
       providers: [plugin.id],
@@ -178,7 +178,7 @@ describe("MCP serving registration ownership", () => {
       try {
         setDiagnosticsEnabledForProcess(true);
         await expect(host ? host.run(serve) : serve()).rejects.toThrow(
-          "Install or update @aurotrone/codex",
+          "Install or update @max/codex",
         );
         expect(state.factories).toBe(1);
         expectDisposed(state);

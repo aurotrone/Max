@@ -90,7 +90,7 @@ it("preserves focus and owner search with the Solid application provider", async
     ),
     { wrapper: createSolidApplicationContextProvider(context).wrapper },
   );
-  const host = container.querySelector("aurotrone-session-menu")!;
+  const host = container.querySelector("max-session-menu")!;
   await waitForSolid(() => expect(menuItemLabels(host)).toContain("Assign to…"));
   await settleSessionMenu(host);
   const pin = menuItem(host, "Pin session");

@@ -30,7 +30,7 @@ import type { CommandRunner } from "./update-runner-types.js";
 
 const tempDirs = createTempDirTracker();
 
-let options: { env: { AUROTRONE_STATE_DIR: string } };
+let options: { env: { MAX_STATE_DIR: string } };
 const read = (run: { runId: string }) => getUpdateRun(run.runId, options);
 const create = (input: Partial<Parameters<typeof createUpdateRun>[0]> = {}) =>
   createUpdateRun({ trigger: "cli", ...input }, options);
@@ -41,7 +41,7 @@ const ageRuns = () => vi.advanceTimersByTime(ABANDONED_UPDATE_RUN_MS + 10);
 
 function retain(run: { runId: string }, version = "1.0.0", nextVersion = "2.0.0") {
   const from = {
-    root: options.env.AUROTRONE_STATE_DIR,
+    root: options.env.MAX_STATE_DIR,
     nodePath: process.execPath,
     version,
     buildId: null,
@@ -56,7 +56,7 @@ function progressFor(run: { runId: string }) {
   const progressRun = { runId: run.runId, env: options.env };
   const guards = createUpdateCommandExecutionGuards(
     { run: progressRun },
-    options.env.AUROTRONE_STATE_DIR,
+    options.env.MAX_STATE_DIR,
   );
   return createUpdateRunProgress(progressRun, {}, guards.recordStep);
 }
@@ -81,7 +81,7 @@ function exitedDriver(): UpdateRunDriver {
 }
 
 beforeEach(() => {
-  options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-abandonment-") } };
+  options = { env: { MAX_STATE_DIR: tempDirs.make("max-update-abandonment-") } };
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
   vi.setSystemTime(new Date("2026-09-07T12:00:00Z"));
 });
@@ -221,7 +221,7 @@ it("survives heartbeat errors and warns once across steps", async () => {
       },
       name,
       argv: ["pnpm", name],
-      cwd: options.env.AUROTRONE_STATE_DIR,
+      cwd: options.env.MAX_STATE_DIR,
       timeoutMs: ABANDONED_UPDATE_RUN_MS,
       progress,
       stepIndex: 0,
@@ -445,7 +445,7 @@ it.each([false, true])("renews slow steps until settlement (failure=%s)", async 
     },
     name: "build",
     argv: ["pnpm", "build"],
-    cwd: options.env.AUROTRONE_STATE_DIR,
+    cwd: options.env.MAX_STATE_DIR,
     timeoutMs: ABANDONED_UPDATE_RUN_MS * 2,
     progress,
     stepIndex: 0,

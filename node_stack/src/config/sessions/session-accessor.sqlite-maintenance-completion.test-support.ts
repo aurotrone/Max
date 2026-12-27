@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { onTestFinished, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
 import type {

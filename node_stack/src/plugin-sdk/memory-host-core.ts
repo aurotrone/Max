@@ -4,9 +4,9 @@ import {
   readFileHandleBounded,
   sameFileIdentity,
   type ExactFileIdentity,
-} from "@aurotrone/fs-safe/advanced";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/config.js";
+} from "@max/fs-safe/advanced";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
 import { sha256Hex, sha256HexPrefixCore } from "../infra/crypto-digest.js";
 import { syncDirectoryIfSupported } from "../infra/directory-durability.js";
@@ -32,7 +32,7 @@ import {
 } from "./memory-host-event-export.js";
 
 const MEMORY_HOST_EVENTS_FILENAME = "memory-host-events.jsonl";
-const MEMORY_HOST_EVENTS_OWNER_FILENAME = ".aurotrone-memory-host-events-owner.json";
+const MEMORY_HOST_EVENTS_OWNER_FILENAME = ".max-memory-host-events-owner.json";
 const MAX_MEMORY_HOST_PUBLIC_EXPORT_EVENTS = 1_000;
 const MEMORY_HOST_EVENT_EXPORT_LOCK_OPTIONS = {
   retries: { retries: 20, factor: 1.3, minTimeout: 25, maxTimeout: 250, randomize: true },
@@ -127,7 +127,7 @@ async function readMemoryHostEventExportOwnership(
   if (
     !isRecord(parsed) ||
     (parsed.schemaVersion !== 3 && parsed.schemaVersion !== 4) ||
-    parsed.kind !== "aurotrone-memory-host-events-export" ||
+    parsed.kind !== "max-memory-host-events-export" ||
     parsed.stateHash !== owner.stateHash ||
     parsed.workspaceHash !== owner.workspaceHash ||
     (parsed.contentSha256 !== undefined && typeof parsed.contentSha256 !== "string") ||
@@ -433,7 +433,7 @@ async function listMemoryWorkspacePublicArtifacts(params: {
 }
 
 export async function listMemoryHostPublicArtifacts(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
 }): Promise<MemoryPluginPublicArtifact[]> {
   const workspaces = resolveMemoryWorkspaces(params.cfg);
   const artifacts: MemoryPluginPublicArtifact[] = [];

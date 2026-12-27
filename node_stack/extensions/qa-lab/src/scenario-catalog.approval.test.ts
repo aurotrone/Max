@@ -1,10 +1,10 @@
-import { qaChannelPlugin } from "@aurotrone/qa-channel/api.js";
-import { resolveCommandAuthorization } from "aurotrone/plugin-sdk/command-auth-native";
+import { qaChannelPlugin } from "@max/qa-channel/api.js";
+import { resolveCommandAuthorization } from "max/plugin-sdk/command-auth-native";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it } from "vitest";
 import { buildQaGatewayConfig } from "./qa-gateway-config.js";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
@@ -51,7 +51,7 @@ it("accepts an unavailable approval response for the configured command owner's 
           state.addOutboundMessage({
             accountId: "qa-channel",
             to: "dm:approve-prototype-dm",
-            text: "That approval is no longer available. Check the request in the Aurotrone app.",
+            text: "That approval is no longer available. Check the request in the Max app.",
           });
         },
       }),

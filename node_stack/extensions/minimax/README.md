@@ -1,4 +1,4 @@
-# MiniMax (Aurotrone plugin)
+# MiniMax (Max plugin)
 
 Bundled MiniMax plugin for both:
 
@@ -8,13 +8,13 @@ Bundled MiniMax plugin for both:
 ## Enable
 
 ```bash
-aurotrone plugins enable minimax
+max plugins enable minimax
 ```
 
 Restart the Gateway after enabling.
 
 ```bash
-aurotrone gateway restart
+max gateway restart
 ```
 
 ## Authenticate
@@ -22,13 +22,13 @@ aurotrone gateway restart
 OAuth:
 
 ```bash
-aurotrone models auth login --provider minimax-portal --set-default
+max models auth login --provider minimax-portal --set-default
 ```
 
 API key:
 
 ```bash
-aurotrone setup --wizard --auth-choice minimax-global-api
+max setup --wizard --auth-choice minimax-global-api
 ```
 
 ## Notes

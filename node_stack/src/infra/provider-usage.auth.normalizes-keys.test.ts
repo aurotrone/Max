@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type {
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
@@ -80,7 +80,7 @@ vi.mock("../agents/auth-profiles/external-cli-sync.js", () => ({
 }));
 
 let clearRuntimeConfigSnapshot: typeof import("../config/config.js").clearRuntimeConfigSnapshot;
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-provider-auth-suite-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "max-provider-auth-suite-" });
 
 describe("resolveProviderAuths key normalization", () => {
   const EMPTY_PROVIDER_ENV = {
@@ -128,7 +128,7 @@ describe("resolveProviderAuths key normalization", () => {
   }
 
   function agentDirForHome(home: string): string {
-    return path.join(home, ".aurotrone", "agents", "main", "agent");
+    return path.join(home, ".max", "agents", "main", "agent");
   }
 
   function buildSuiteEnv(
@@ -139,7 +139,7 @@ describe("resolveProviderAuths key normalization", () => {
       ...EMPTY_PROVIDER_ENV,
       HOME: home,
       USERPROFILE: home,
-      AUROTRONE_STATE_DIR: path.join(home, ".aurotrone"),
+      MAX_STATE_DIR: path.join(home, ".max"),
       ...env,
     };
     const match = home.match(/^([A-Za-z]:)(.*)$/);
@@ -152,7 +152,7 @@ describe("resolveProviderAuths key normalization", () => {
 
   async function resolve(
     providers: string[],
-    config: AurotroneConfig = {},
+    config: MaxConfig = {},
     env: NodeJS.ProcessEnv = {},
   ) {
     return withSuiteHome(async (home) =>

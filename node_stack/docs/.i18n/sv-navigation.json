@@ -19,7 +19,7 @@
         {
           "group": "Konfigurationsguider och referens",
           "pages": [
-            "sv/start/aurotrone"
+            "sv/start/max"
           ]
         }
       ]
@@ -980,7 +980,7 @@
             {
               "group": "Ämnen för vanliga frågor",
               "pages": [
-                "sv/help/faq/what-is-aurotrone"
+                "sv/help/faq/what-is-max"
               ]
             },
             {

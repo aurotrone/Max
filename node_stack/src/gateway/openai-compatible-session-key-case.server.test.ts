@@ -39,10 +39,10 @@ it.each([
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-aurotrone-session-key": `agent:main:openai:Mixed-Case-${endpoint.split("/").at(-1)}`,
-          "x-aurotrone-scopes": "operator.write",
+          "x-max-session-key": `agent:main:openai:Mixed-Case-${endpoint.split("/").at(-1)}`,
+          "x-max-scopes": "operator.write",
         },
-        body: JSON.stringify({ model: "aurotrone", ...input }),
+        body: JSON.stringify({ model: "max", ...input }),
         signal: timeout.signal,
       }),
       delay(45_000, undefined, { signal: timeout.signal }).then(() => {

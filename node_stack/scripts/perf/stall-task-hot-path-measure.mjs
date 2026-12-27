@@ -9,7 +9,7 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { getHeapStatistics } from "node:v8";
 
-assert(process.env.AUROTRONE_STATE_DIR, "Use a synthetic state directory");
+assert(process.env.MAX_STATE_DIR, "Use a synthetic state directory");
 assert.equal(typeof globalThis.gc, "function", "Run with --expose-gc");
 const baseline = process.argv[2];
 const baselineModules = new Set(
@@ -178,7 +178,7 @@ async function measure(name, count, work) {
   let storeEntries = 0;
   const hook = createHook({
     init(_id, type) {
-      if (type === "AurotroneAsyncStore" && getMainThreadTaskName() === name) {
+      if (type === "MaxAsyncStore" && getMainThreadTaskName() === name) {
         storeEntries++;
       }
     },

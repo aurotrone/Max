@@ -1,17 +1,17 @@
 ---
 summary: "Migration hub: cross-system imports, machine-to-machine moves, and plugin upgrades"
 read_when:
-  - You are moving Aurotrone to a new laptop or server
+  - You are moving Max to a new laptop or server
   - You are coming from another agent system and want to keep state
   - You are upgrading an in-place plugin
 title: "Migration guide"
 ---
 
-Aurotrone supports three migration paths: importing from another agent system, moving an existing install to a new machine, and upgrading a plugin in place.
+Max supports three migration paths: importing from another agent system, moving an existing install to a new machine, and upgrading a plugin in place.
 
 ## Import from another agent system
 
-Bundled migration providers bring instructions, MCP servers, skills, model config, and (opt-in) API keys into Aurotrone. Plans are previewed before any change and secrets are redacted in reports. Standalone `aurotrone migrate` is backed by a verified backup; fresh onboarding imports instead stage and verify local artifacts before publishing them with configuration committed before any irreversible external activation.
+Bundled migration providers bring instructions, MCP servers, skills, model config, and (opt-in) API keys into Max. Plans are previewed before any change and secrets are redacted in reports. Standalone `max migrate` is backed by a verified backup; fresh onboarding imports instead stage and verify local artifacts before publishing them with configuration committed before any irreversible external activation.
 
 <CardGroup cols={2}>
   <Card title="Migrating from Claude" href="/install/migrating-claude" icon="brain">
@@ -22,27 +22,27 @@ Bundled migration providers bring instructions, MCP servers, skills, model confi
   </Card>
 </CardGroup>
 
-The CLI entry point is [`aurotrone migrate`](/cli/migrate). Onboarding can also offer migration when it detects a known source (`aurotrone onboard --flow import`).
+The CLI entry point is [`max migrate`](/cli/migrate). Onboarding can also offer migration when it detects a known source (`max onboard --flow import`).
 
-## Move Aurotrone to a new machine
+## Move Max to a new machine
 
-Copy the **state directory** (`~/.aurotrone/` by default) and your **workspace** to preserve:
+Copy the **state directory** (`~/.max/` by default) and your **workspace** to preserve:
 
-- **Config** — `aurotrone.json` and all gateway settings.
+- **Config** — `max.json` and all gateway settings.
 - **Auth** — shared and per-agent SQLite auth stores (API keys plus OAuth), plus any channel or provider state under `credentials/`.
 - **Sessions** — conversation history and agent state.
 - **Channel state** — WhatsApp login, Telegram session, and similar.
 - **Workspace files** — `MEMORY.md`, `USER.md`, skills, and prompts.
 
 <Tip>
-Run `aurotrone status` on the old machine to confirm your state directory path. Custom profiles use `~/.aurotrone-<profile>/` or a path set via `AUROTRONE_STATE_DIR`.
+Run `max status` on the old machine to confirm your state directory path. Custom profiles use `~/.max-<profile>/` or a path set via `MAX_STATE_DIR`.
 </Tip>
 
-After moving or renaming the state directory, run `aurotrone gateway restart`.
+After moving or renaming the state directory, run `max gateway restart`.
 The Gateway keeps its state and install paths from startup, so a full restart is
-required; a reload is not enough. Then run `aurotrone doctor` to confirm there is
+required; a reload is not enough. Then run `max doctor` to confirm there is
 no CLI/Gateway state-directory mismatch. Use the intended profile or
-`AUROTRONE_STATE_DIR` for both commands.
+`MAX_STATE_DIR` for both commands.
 
 ### Migration steps
 
@@ -52,9 +52,9 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
     archive:
 
     ```bash
-    aurotrone gateway stop
-    mkdir -p ~/Backups/aurotrone
-    aurotrone backup create --output ~/Backups/aurotrone --verify
+    max gateway stop
+    mkdir -p ~/Backups/max
+    max backup create --output ~/Backups/max --verify
     ```
 
     Stop the Gateway before taking a machine-move snapshot. A raw copy of a
@@ -64,8 +64,8 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
 
   </Step>
 
-  <Step title="Install Aurotrone on the new machine">
-    [Install](/install) the CLI (and Node if needed) on the new machine. It is fine if onboarding creates a fresh `~/.aurotrone/` — you overwrite it next.
+  <Step title="Install Max on the new machine">
+    [Install](/install) the CLI (and Node if needed) on the new machine. It is fine if onboarding creates a fresh `~/.max/` — you overwrite it next.
   </Step>
 
   <Step title="Transfer and restore to staging">
@@ -74,12 +74,12 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
     staging directory:
 
     ```bash
-    aurotrone backup restore <archive.tar.gz> --target ~/aurotrone-restored
+    max backup restore <archive.tar.gz> --target ~/max-restored
     ```
 
     Restore never activates in place. With the Gateway stopped, use the
     restored `manifest.json` mapping to move the state and workspace assets to
-    their recorded destinations, or point `AUROTRONE_STATE_DIR` at the restored
+    their recorded destinations, or point `MAX_STATE_DIR` at the restored
     state asset. Confirm ownership matches the user that will run the Gateway.
 
     Absolute symbolic links keep their original target locations, including
@@ -90,7 +90,7 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
 
     <Warning>
     Full archives carry saved model sign-ins, including shared credentials in
-    `state/aurotrone.sqlite` (`config_machine_state`, `authProfiles.*`), not just
+    `state/max.sqlite` (`config_machine_state`, `authProfiles.*`), not just
     the per-agent auth tables. Full archive creation and restore do not support
     `--exclude-secrets`; see [Secrets in full archives](/cli/backup#secrets-in-full-archives).
 
@@ -110,9 +110,9 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
     On the new machine, run [Doctor](/gateway/doctor) to apply config migrations and repair services:
 
     ```bash
-    aurotrone doctor
-    aurotrone gateway restart
-    aurotrone status
+    max doctor
+    max gateway restart
+    max status
     ```
 
   </Step>
@@ -121,20 +121,20 @@ no CLI/Gateway state-directory mismatch. Use the intended profile or
 If Telegram or Discord uses the default env fallback (`TELEGRAM_BOT_TOKEN` or `DISCORD_BOT_TOKEN`), verify the migrated state-dir `.env` contains those keys without printing the secret values:
 
 ```bash
-awk -F= '/^(TELEGRAM_BOT_TOKEN|DISCORD_BOT_TOKEN)=/ { print $1 "=present" }' ~/.aurotrone/.env
+awk -F= '/^(TELEGRAM_BOT_TOKEN|DISCORD_BOT_TOKEN)=/ { print $1 "=present" }' ~/.max/.env
 ```
 
-`aurotrone doctor` also warns when an enabled default Telegram or Discord account has no configured token and the matching env variable is unavailable to the doctor process.
+`max doctor` also warns when an enabled default Telegram or Discord account has no configured token and the matching env variable is unavailable to the doctor process.
 
 ### Common pitfalls
 
 <AccordionGroup>
   <Accordion title="Profile or state-dir mismatch">
-    If the old gateway used `--profile` or `AUROTRONE_STATE_DIR` and the new one does not, channels will appear logged out and sessions will be empty. Launch the gateway with the **same** profile or state-dir you migrated, then rerun `aurotrone doctor`.
+    If the old gateway used `--profile` or `MAX_STATE_DIR` and the new one does not, channels will appear logged out and sessions will be empty. Launch the gateway with the **same** profile or state-dir you migrated, then rerun `max doctor`.
   </Accordion>
 
-  <Accordion title="Copying only aurotrone.json">
-    The config file alone is not enough. Shared model auth lives in `state/aurotrone.sqlite`, agent-local profiles live in `agents/<agentId>/agent/aurotrone-agent.sqlite`, and channel and provider state lives under `credentials/`. Always migrate the **entire** state directory using the backup and restore flow above.
+  <Accordion title="Copying only max.json">
+    The config file alone is not enough. Shared model auth lives in `state/max.sqlite`, agent-local profiles live in `agents/<agentId>/agent/max-agent.sqlite`, and channel and provider state lives under `credentials/`. Always migrate the **entire** state directory using the backup and restore flow above.
   </Accordion>
 
   <Accordion title="Permissions and ownership">
@@ -154,7 +154,7 @@ awk -F= '/^(TELEGRAM_BOT_TOKEN|DISCORD_BOT_TOKEN)=/ { print $1 "=present" }' ~/.
 
 On the new machine, confirm:
 
-- [ ] `aurotrone status` shows the gateway running.
+- [ ] `max status` shows the gateway running.
 - [ ] Channels are still connected (no re-pairing needed).
 - [ ] The dashboard opens and shows existing sessions.
 - [ ] Before pairing a new device, review `plugins.entries.device-pair.config.publicUrl` if set.
@@ -171,9 +171,9 @@ In-place plugin upgrades preserve the same plugin id and config keys but may mov
 
 ## Related
 
-- [`aurotrone migrate`](/cli/migrate): CLI reference for cross-system imports.
+- [`max migrate`](/cli/migrate): CLI reference for cross-system imports.
 - [Install overview](/install): all installation methods.
 - [Doctor](/gateway/doctor): post-migration health check.
 - [Updating](/install/updating): updating an existing install in place, plus rollback strategy.
-- [Uninstall](/install/uninstall): removing Aurotrone cleanly.
-- [`aurotrone backup`](/cli/backup) — create the archive this migration restores
+- [Uninstall](/install/uninstall): removing Max cleanly.
+- [`max backup`](/cli/backup) — create the archive this migration restores

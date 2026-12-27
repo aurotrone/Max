@@ -3,8 +3,8 @@ main.content:where(.content--terminal-page) {
   padding: 0;
 }
 
-main.content:where(.content--terminal-page) > aurotrone-router-outlet,
-aurotrone-terminal-page {
+main.content:where(.content--terminal-page) > max-router-outlet,
+max-terminal-page {
   display: flex;
   flex: 1;
   flex-direction: column;

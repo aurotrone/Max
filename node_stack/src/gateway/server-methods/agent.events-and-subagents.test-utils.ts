@@ -79,7 +79,7 @@ describe("gateway agent handler", () => {
       userTurnTranscriptRecorder: {
         message: {
           provenance: { kind: "inter_session" },
-          __aurotrone: { senderIsOwner: false },
+          __max: { senderIsOwner: false },
         },
       },
     });

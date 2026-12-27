@@ -172,8 +172,8 @@ assert(
 assert(payloadBytes <= 128 * 1024 * 1024, "Synthetic payload must not exceed 128 MiB");
 Object.assign(process.env, {
   HOME: path.join(root, "home"),
-  AUROTRONE_HOME: path.join(root, "home"),
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
+  MAX_HOME: path.join(root, "home"),
+  MAX_STATE_DIR: path.join(root, "state"),
   TMPDIR: path.join(root, "tmp"),
   GIT_CONFIG_NOSYSTEM: "1",
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -364,8 +364,8 @@ if (values.mode === "prepare-tail") {
   }
   if (!nativeMidx) {
     const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("../../src/state/aurotrone-state-db.js");
+    const { closeMaxStateDatabaseAsync } =
+      await import("../../src/state/max-state-db.js");
     try {
       await insertRegistryWorktree(process.env, {
         id: "synthetic-maintenance",
@@ -380,7 +380,7 @@ if (values.mode === "prepare-tail") {
         lastActiveAt: 1_700_000_000_000,
       });
     } finally {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   }
   const fixture = {
@@ -597,8 +597,8 @@ if (values.mode === "prepare-tail") {
         : "../../src/agents/worktrees/git-maintenance.js"
     );
     const { WorktreeGcProgress } = await import("../../src/agents/worktrees/gc-progress.js");
-    const { closeAurotroneStateDatabaseAsync } =
-      await import("../../src/state/aurotrone-state-db.js");
+    const { closeMaxStateDatabaseAsync } =
+      await import("../../src/state/max-state-db.js");
     process.env.GIT_TRACE2_EVENT = trace;
     if (registrationDelayMs) {
       await import("../../src/agents/worktrees/checkout.js");
@@ -699,7 +699,7 @@ if (values.mode === "prepare-tail") {
         }),
       );
       delete process.env.GIT_TRACE2_EVENT;
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     }
   } else {
     await checkDirty();
@@ -858,7 +858,7 @@ async function prepareTail() {
     await git(["fetch", "--no-auto-maintenance", "--no-write-fetch-head", "origin", oid]);
   }
   const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   try {
     await insertRegistryWorktree(process.env, {
       id: "synthetic-maintenance",
@@ -873,7 +873,7 @@ async function prepareTail() {
       lastActiveAt: 1_700_000_000_000,
     });
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
   const fixture = {
     version: 1,
@@ -1136,7 +1136,7 @@ async function prepareBacklog() {
   await git(["checkout", "--force", "main"]);
   assert.equal(await packs(), packCount);
   const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+  const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
   try {
     await insertRegistryWorktree(process.env, {
       id: "synthetic-maintenance",
@@ -1151,7 +1151,7 @@ async function prepareBacklog() {
       lastActiveAt: 1700000000000,
     });
   } finally {
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
   }
   const fixture = {
     version: 1,

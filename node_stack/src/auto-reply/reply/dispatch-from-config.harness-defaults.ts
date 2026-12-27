@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { DEFAULT_PROVIDER } from "../../agents/defaults.js";
 import { resolveAgentHarnessDeliveryDefaults } from "../../agents/harness/selection-decision.js";
@@ -14,7 +14,7 @@ import { readPreparedSessionEntryChange } from "../../config/sessions/session-ac
 import { resolveSqliteSessionKey } from "../../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolvePluginMetadataSnapshotAsync } from "../../plugins/plugin-metadata-snapshot.js";
@@ -96,7 +96,7 @@ export function createShouldEmitVerboseProgress(params: {
 }
 
 export async function resolveVisibleRepliesPolicy(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   chatType?: string;
   ctx: FinalizedMsgContext;
   entry?: SessionEntry;
@@ -121,7 +121,7 @@ export async function resolveVisibleRepliesPolicy(params: {
 }
 
 async function resolveHarnessSourceVisibleRepliesDefault(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   ctx: FinalizedMsgContext;
   entry?: SessionEntry;
   sessionAgentId: string;

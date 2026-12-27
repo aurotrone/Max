@@ -36,11 +36,11 @@ async function runChannelMutation(
     args.push("--delete");
   }
   const program = new Command()
-    .name("aurotrone")
+    .name("max")
     .enablePositionalOptions()
     .exitOverride()
     .configureOutput({ writeErr: () => undefined });
-  await registerChannelsCli(program, ["node", "aurotrone", ...args]);
+  await registerChannelsCli(program, ["node", "max", ...args]);
   await program.parseAsync(args, { from: "user" });
 }
 

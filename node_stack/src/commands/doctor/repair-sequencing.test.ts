@@ -3,7 +3,7 @@ import { isMainThread } from "node:worker_threads";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { canonicalizeProviderModelId } from "../../agents/provider-model-route.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import {
   DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING,
   recordUpdateModelRetirement,
@@ -38,29 +38,29 @@ vi.mock(import("../../infra/update-deferred-model-retirement.js"), async (import
 const temp = useAutoCleanupTempDirTracker(afterEach);
 
 function runRepairs(
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
   options: Omit<Parameters<typeof runDoctorRepairSequence>[0], "state" | "doctorFixCommand"> & {
-    candidate?: AurotroneConfig;
+    candidate?: MaxConfig;
   } = {},
 ) {
   const { candidate = structuredClone(cfg), ...params } = options;
   return runDoctorRepairSequence({
     state: { cfg, candidate, pendingChanges: false, fixHints: [] },
-    doctorFixCommand: "aurotrone doctor --fix",
+    doctorFixCommand: "max doctor --fix",
     ...params,
   });
 }
 
-const mutation = (config: AurotroneConfig, ...changes: string[]) => ({ config, changes });
-const unchanged = (config: AurotroneConfig) => mutation(config);
-const unchangedConfig = ({ config }: { config: AurotroneConfig }) => unchanged(config);
-const unchangedWithWarnings = (config: AurotroneConfig) => ({ ...unchanged(config), warnings: [] });
+const mutation = (config: MaxConfig, ...changes: string[]) => ({ config, changes });
+const unchanged = (config: MaxConfig) => mutation(config);
+const unchangedConfig = ({ config }: { config: MaxConfig }) => unchanged(config);
+const unchangedWithWarnings = (config: MaxConfig) => ({ ...unchanged(config), warnings: [] });
 const configuredBrave = {
   enabled: true,
   config: {
     webSearch: { apiKey: { source: "env", provider: "default", id: "BRAVE_API_KEY" } },
   },
-} satisfies NonNullable<NonNullable<AurotroneConfig["plugins"]>["entries"]>[string];
+} satisfies NonNullable<NonNullable<MaxConfig["plugins"]>["entries"]>[string];
 
 function installedPlugin(id: string, pkg: string, repaired = false) {
   return {
@@ -72,7 +72,7 @@ function installedPlugin(id: string, pkg: string, repaired = false) {
 
 function enableRepairedPlugin(id: string) {
   mocks.materializePluginAutoEnableCandidates.mockImplementationOnce(
-    ({ config }: { config: AurotroneConfig }) => ({
+    ({ config }: { config: MaxConfig }) => ({
       config: {
         ...config,
         plugins: {
@@ -85,7 +85,7 @@ function enableRepairedPlugin(id: string) {
   );
 }
 
-function mistralConfig(): AurotroneConfig {
+function mistralConfig(): MaxConfig {
   return {
     plugins: { allow: ["mistral"], entries: { mistral: { enabled: true } } },
     agents: { defaults: { model: { primary: "mistral/mistral-large-latest" } } },
@@ -93,7 +93,7 @@ function mistralConfig(): AurotroneConfig {
   };
 }
 
-function expectMistralPreserved(config: AurotroneConfig) {
+function expectMistralPreserved(config: MaxConfig) {
   expect(config.plugins?.allow).toEqual(["mistral"]);
   expect(config.plugins?.entries?.mistral?.enabled).toBe(true);
   expect(config.agents?.defaults?.model).toEqual({ primary: "mistral/mistral-large-latest" });
@@ -126,7 +126,7 @@ describe("doctor repair sequencing", () => {
       createPluginMetadataSnapshotFixture(),
     );
     mocks.maybeRepairGroupAllowFromFallback.mockImplementation(unchanged);
-    mocks.maybeRepairPluginAurotroneHostLinks.mockResolvedValue(false);
+    mocks.maybeRepairPluginMaxHostLinks.mockResolvedValue(false);
     mocks.migrateLegacyTailscaleProfileIdentities.mockReturnValue({ changes: [], warnings: [] });
     mocks.repairMergedGatewayOwnerProfile.mockReturnValue({
       repaired: false,
@@ -141,7 +141,7 @@ describe("doctor repair sequencing", () => {
     mocks.maybeRepairOpenPolicyAllowFrom.mockImplementation(unchanged);
     mocks.maybeRepairStaleManagedNpmBundledPlugins.mockReturnValue(null);
     mocks.maybeRepairStaleConfiguredAuthOrders.mockImplementation(
-      ({ cfg }: { cfg: AurotroneConfig }) => ({ config: cfg, changes: [] }),
+      ({ cfg }: { cfg: MaxConfig }) => ({ config: cfg, changes: [] }),
     );
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValue({ changes: [], warnings: [] });
     mocks.repairStaleAgentModelRefs.mockImplementation(unchangedWithWarnings);
@@ -169,7 +169,7 @@ describe("doctor repair sequencing", () => {
     ["uncertain-retirement", {}, ["model-repair-warnings"]],
   ])("proves retirement-only from recorded work: %s", async (kind, config, blockers) => {
     hasDeferredRetirement.mockReturnValue(true);
-    const cfg: AurotroneConfig = { plugins: { entries: { codex: { config } } } };
+    const cfg: MaxConfig = { plugins: { entries: { codex: { config } } } };
     if (kind === "service-tier") {
       const model = "openai/gpt-5.6-sol";
       const entry = {
@@ -192,7 +192,7 @@ describe("doctor repair sequencing", () => {
     [mocks.migrateLegacyTailscaleProfileIdentities, {}],
     [mocks.repairMergedGatewayOwnerProfile, { shouldRepair: true }],
   ] as const)("reports doctor-only identity repair %#", async (repair, options) => {
-    const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-test" };
+    const env = { MAX_STATE_DIR: "/tmp/max-doctor-test" };
     repair.mockReturnValue({
       repaired: true,
       changes: ["Repaired user profile identity."],
@@ -237,7 +237,7 @@ describe("doctor repair sequencing", () => {
           },
         },
       },
-    } as unknown as AurotroneConfig);
+    } as unknown as MaxConfig);
 
     expect(result.state.pendingChanges).toBe(true);
     expect(result.state.candidate.channels?.discord?.allowFrom).toEqual(["123"]);
@@ -253,7 +253,7 @@ describe("doctor repair sequencing", () => {
   it("applies stale configured auth-order repair", async () => {
     const cfg = {
       auth: { order: { anthropic: ["anthropic:claude-cli"] } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     mocks.maybeRepairStaleConfiguredAuthOrders.mockReturnValueOnce(
       mutation(
         { auth: { order: {} } },
@@ -268,7 +268,7 @@ describe("doctor repair sequencing", () => {
   });
 
   it("repairs managed npm plugin drift before missing plugin install repair", async () => {
-    const config: AurotroneConfig = { plugins: { entries: { "google-meet": { enabled: true } } } };
+    const config: MaxConfig = { plugins: { entries: { "google-meet": { enabled: true } } } };
     const events: string[] = [];
     const refreshedSnapshot = createPluginMetadataSnapshotFixture();
     mocks.loadPluginMetadataSnapshot.mockReturnValueOnce(refreshedSnapshot);
@@ -276,8 +276,8 @@ describe("doctor repair sequencing", () => {
       events.push("bundled-shadow-cleanup");
       return { installRecords: {}, removedPluginIds: ["google-meet"] };
     });
-    mocks.maybeRepairPluginAurotroneHostLinks.mockImplementation(async () => {
-      events.push("aurotrone-peer-links");
+    mocks.maybeRepairPluginMaxHostLinks.mockImplementation(async () => {
+      events.push("max-peer-links");
       return true;
     });
     mocks.repairMissingConfiguredPluginInstalls.mockImplementation(async () => {
@@ -287,11 +287,11 @@ describe("doctor repair sequencing", () => {
 
     const result = await runRepairs(structuredClone(config));
 
-    expect(events).toEqual(["bundled-shadow-cleanup", "aurotrone-peer-links", "missing-installs"]);
+    expect(events).toEqual(["bundled-shadow-cleanup", "max-peer-links", "missing-installs"]);
     expect(mocks.maybeRepairStaleManagedNpmBundledPlugins).toHaveBeenCalledWith(
       expect.objectContaining({ config, prompter: { shouldRepair: true } }),
     );
-    expect(mocks.maybeRepairPluginAurotroneHostLinks).toHaveBeenCalledWith({
+    expect(mocks.maybeRepairPluginMaxHostLinks).toHaveBeenCalledWith({
       env: process.env,
       prompter: { shouldRepair: true },
     });
@@ -343,7 +343,7 @@ describe("doctor repair sequencing", () => {
   it("emits Discord warnings when unsafe numeric ids block repair", async () => {
     const result = await runRepairs({
       channels: { discord: { allowFrom: [106232522769186816] } },
-    } as unknown as AurotroneConfig);
+    } as unknown as MaxConfig);
 
     expect(result.warningNotes).toStrictEqual([
       "channels.discord.allowFrom[0] cannot be auto-repaired because it is not a safe integer",
@@ -354,10 +354,10 @@ describe("doctor repair sequencing", () => {
 
   it("auto-enables newly installed configured plugins after doctor repair", async () => {
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce(
-      installedPlugin("brave", "@aurotrone/brave-plugin"),
+      installedPlugin("brave", "@max/brave-plugin"),
     );
     mocks.applyPluginAutoEnableAsync.mockImplementationOnce(
-      ({ config }: { config: AurotroneConfig }) =>
+      ({ config }: { config: MaxConfig }) =>
         mutation(
           {
             ...config,
@@ -380,7 +380,7 @@ describe("doctor repair sequencing", () => {
   it("uses plugins from every agent workspace after inventory repair", async () => {
     const researchPlugin = createPluginManifestRecordFixture({
       id: "research-channel",
-      source: "/srv/research/.aurotrone/extensions/research-channel/aurotrone.plugin.json",
+      source: "/srv/research/.max/extensions/research-channel/max.plugin.json",
       providers: [],
     });
     const manifestRegistry = { plugins: [researchPlugin], diagnostics: [] };
@@ -416,9 +416,9 @@ describe("doctor repair sequencing", () => {
     });
     mocks.repairMissingConfiguredPluginInstalls.mockImplementationOnce(async () => {
       mistralInstalled = true;
-      return installedPlugin("mistral", "@aurotrone/mistral-provider", true);
+      return installedPlugin("mistral", "@max/mistral-provider", true);
     });
-    mocks.repairStaleAgentModelRefs.mockImplementationOnce((cfg: AurotroneConfig) => {
+    mocks.repairStaleAgentModelRefs.mockImplementationOnce((cfg: MaxConfig) => {
       expect(authMigrated).toBe(true);
       expect(mistralInstalled).toBe(true);
       return unchangedWithWarnings(cfg);
@@ -434,7 +434,7 @@ describe("doctor repair sequencing", () => {
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce({
       changes: [],
       warnings: [
-        'Failed to install missing configured plugin "mistral" from @aurotrone/mistral-provider: package install failed',
+        'Failed to install missing configured plugin "mistral" from @max/mistral-provider: package install failed',
       ],
       failedPluginIds: ["mistral"],
     });
@@ -448,11 +448,11 @@ describe("doctor repair sequencing", () => {
 
   it("applies doctor contracts exposed by newly installed plugins", async () => {
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce(
-      installedPlugin("discord", "@aurotrone/discord", true),
+      installedPlugin("discord", "@max/discord", true),
     );
     enableRepairedPlugin("discord");
     mocks.collectChannelDoctorCompatibilityMutations.mockImplementationOnce(
-      (cfg: AurotroneConfig) => [
+      (cfg: MaxConfig) => [
         {
           config: {
             ...cfg,
@@ -476,7 +476,7 @@ describe("doctor repair sequencing", () => {
 
     const result = await runRepairs({
       channels: { discord: { dm: { enabled: true, policy: "allowlist", allowFrom: [123] } } },
-    } as AurotroneConfig);
+    } as MaxConfig);
 
     expect(mocks.collectChannelDoctorCompatibilityMutations).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -493,7 +493,7 @@ describe("doctor repair sequencing", () => {
 
   it("explicitly enables plugins repaired from env-only configuration", async () => {
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce(
-      installedPlugin("exa", "@aurotrone/exa-plugin", true),
+      installedPlugin("exa", "@max/exa-plugin", true),
     );
     enableRepairedPlugin("exa");
 
@@ -508,7 +508,7 @@ describe("doctor repair sequencing", () => {
   });
 
   it("refreshes retained default-workspace metadata after cleanup-only inventory repairs", async () => {
-    const workspaceDir = path.resolve("/tmp/aurotrone-doctor-workspace");
+    const workspaceDir = path.resolve("/tmp/max-doctor-workspace");
     const workspaceProvider = "workspace-provider";
     const staleSnapshot = createPluginMetadataSnapshotFixture({
       plugins: [{ id: "google-meet" }],
@@ -519,7 +519,7 @@ describe("doctor repair sequencing", () => {
           id: "workspace-plugin",
           source: path.join(
             workspaceDir,
-            ".aurotrone/extensions/workspace-plugin/aurotrone.plugin.json",
+            ".max/extensions/workspace-plugin/max.plugin.json",
           ),
           providers: [workspaceProvider],
         }),
@@ -550,7 +550,7 @@ describe("doctor repair sequencing", () => {
     };
     const scopedSnapshots: Array<PluginMetadataSnapshot | undefined> = [];
     const runWithPluginMetadataSnapshot = <T>(
-      _scope: { config: AurotroneConfig; workspaceDir?: string },
+      _scope: { config: MaxConfig; workspaceDir?: string },
       run: () => T,
     ): T => {
       scopedSnapshots.push(pluginMetadataSnapshotState.current);
@@ -581,7 +581,7 @@ describe("doctor repair sequencing", () => {
 
   it("repairs #94184 stale Codex model-map refs before missing plugin install repair", async () => {
     mocks.repairMissingConfiguredPluginInstalls.mockImplementationOnce(
-      async (params: { cfg: AurotroneConfig }) => {
+      async (params: { cfg: MaxConfig }) => {
         expect(params.cfg.plugins?.entries?.codex?.enabled).toBe(true);
         expect(params.cfg.agents?.defaults?.model).toBe("openai/gpt-5.5");
         expect(params.cfg.agents?.defaults).not.toHaveProperty("agentRuntime");
@@ -606,7 +606,7 @@ describe("doctor repair sequencing", () => {
           },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
 
     const result = await runRepairs(staleUpgradeConfig, {
       candidate: staleUpgradeConfig,
@@ -638,14 +638,14 @@ describe("doctor repair sequencing", () => {
 
   it("runs group allowFrom fallback migration after open-policy allowFrom repair", async () => {
     const events: string[] = [];
-    mocks.maybeRepairOpenPolicyAllowFrom.mockImplementationOnce((cfg: AurotroneConfig) => {
+    mocks.maybeRepairOpenPolicyAllowFrom.mockImplementationOnce((cfg: MaxConfig) => {
       events.push("open-policy");
       return mutation(
         { ...cfg, channels: { signal: { ...cfg.channels?.signal, allowFrom: ["*"] } } },
         'channels.signal.allowFrom: set to ["*"]',
       );
     });
-    mocks.maybeRepairGroupAllowFromFallback.mockImplementationOnce((cfg: AurotroneConfig) => {
+    mocks.maybeRepairGroupAllowFromFallback.mockImplementationOnce((cfg: MaxConfig) => {
       events.push("group-fallback");
       expect(cfg.channels?.signal?.allowFrom).toEqual(["*"]);
       return mutation(
@@ -662,14 +662,14 @@ describe("doctor repair sequencing", () => {
 
   it("does not remove deferred configured plugins during the package update doctor pass", async () => {
     const deferred =
-      'Skipped package-manager repair for configured plugin "brave" during package update; rerun "aurotrone doctor --fix" after the update completes.';
+      'Skipped package-manager repair for configured plugin "brave" during package update; rerun "max doctor --fix" after the update completes.';
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce({
       changes: [deferred],
       warnings: [],
     });
     const result = await runRepairs(
       { plugins: { allow: ["brave"], entries: { brave: structuredClone(configuredBrave) } } },
-      { env: { AUROTRONE_UPDATE_IN_PROGRESS: "1" } },
+      { env: { MAX_UPDATE_IN_PROGRESS: "1" } },
     );
 
     expect(mocks.maybeRepairStalePluginConfig).not.toHaveBeenCalled();
@@ -679,9 +679,9 @@ describe("doctor repair sequencing", () => {
   });
 
   describe("package update doctor pass", () => {
-    const swapEnv = { AUROTRONE_UPDATE_IN_PROGRESS: "1" };
+    const swapEnv = { MAX_UPDATE_IN_PROGRESS: "1" };
     const staleRef = "ghost-provider/model-a";
-    const modelConfig = (): AurotroneConfig => ({
+    const modelConfig = (): MaxConfig => ({
       agents: { defaults: { model: { primary: staleRef } } },
     });
     const deferrals = () =>
@@ -707,7 +707,7 @@ describe("doctor repair sequencing", () => {
       [
         "a model reference would be retired",
         () =>
-          mocks.repairStaleAgentModelRefs.mockImplementation((cfg: AurotroneConfig) =>
+          mocks.repairStaleAgentModelRefs.mockImplementation((cfg: MaxConfig) =>
             mutation(
               { ...cfg, agents: { defaults: {} } },
               `Removed agents.defaults.model.primary ${staleRef}`,
@@ -717,7 +717,7 @@ describe("doctor repair sequencing", () => {
       [
         "retirement cannot read the provider inventory",
         () =>
-          mocks.repairStaleAgentModelRefs.mockImplementation((cfg: AurotroneConfig) => ({
+          mocks.repairStaleAgentModelRefs.mockImplementation((cfg: MaxConfig) => ({
             ...unchanged(cfg),
             warnings: ["Provider inventory unavailable"],
           })),
@@ -725,7 +725,7 @@ describe("doctor repair sequencing", () => {
       [
         "a stale plugin entry would be removed",
         () =>
-          mocks.maybeRepairStalePluginConfig.mockImplementation((cfg: AurotroneConfig) =>
+          mocks.maybeRepairStalePluginConfig.mockImplementation((cfg: MaxConfig) =>
             mutation(cfg, "plugins.entries: removed 1 stale plugin entry (old-plugin)"),
           ),
       ],
@@ -735,7 +735,7 @@ describe("doctor repair sequencing", () => {
           mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce({
             changes: [],
             warnings: [],
-            records: { brave: { source: "npm", spec: "@aurotrone/brave-plugin" } },
+            records: { brave: { source: "npm", spec: "@max/brave-plugin" } },
           }),
       ],
     ])("waits for plugin convergence when %s", async (_case, arrange) => {
@@ -753,14 +753,14 @@ describe("doctor repair sequencing", () => {
 
   it("preserves configured plugins when their install repair fails", async () => {
     const warning =
-      'Failed to install missing configured plugin "brave" from @aurotrone/brave-plugin: package install failed';
+      'Failed to install missing configured plugin "brave" from @max/brave-plugin: package install failed';
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce({
       changes: [],
       warnings: [warning],
       failedPluginIds: ["brave"],
     });
     mocks.maybeRepairStalePluginConfig.mockImplementationOnce(
-      (cfg: AurotroneConfig, _env: NodeJS.ProcessEnv | undefined, params: unknown) => {
+      (cfg: MaxConfig, _env: NodeJS.ProcessEnv | undefined, params: unknown) => {
         expectPreservedPlugins(params, "brave");
         return {
           config: {
@@ -800,14 +800,14 @@ describe("doctor repair sequencing", () => {
 
   it("preserves configured channels when their install repair fails", async () => {
     const warning =
-      'Failed to install missing configured channel plugin "whatsapp" from @aurotrone/whatsapp: package install failed';
+      'Failed to install missing configured channel plugin "whatsapp" from @max/whatsapp: package install failed';
     mocks.repairMissingConfiguredPluginInstalls.mockResolvedValueOnce({
       changes: [],
       warnings: [warning],
       failedPluginIds: ["whatsapp"],
     });
     mocks.maybeRepairStalePluginConfig.mockImplementationOnce(
-      (cfg: AurotroneConfig, _env: NodeJS.ProcessEnv | undefined, params: unknown) => {
+      (cfg: MaxConfig, _env: NodeJS.ProcessEnv | undefined, params: unknown) => {
         expectPreservedPlugins(params, "whatsapp");
         return unchanged(cfg);
       },
@@ -827,7 +827,7 @@ describe("doctor repair sequencing", () => {
     try {
       await withInstalledOfficialProviderCustody(temp.make("doctor-policy-"), async (snapshot) => {
         bindPluginMetadataSnapshotCache(snapshot, repairScope);
-        mocks.repairStaleAgentModelRefs.mockImplementationOnce((cfg: AurotroneConfig) => {
+        mocks.repairStaleAgentModelRefs.mockImplementationOnce((cfg: MaxConfig) => {
           canonicalizeProviderModelId("arcee", "arcee-ai/trinity-large-thinking");
           surface = resolveProviderModelPolicySurface("arcee");
           return unchangedWithWarnings(cfg);

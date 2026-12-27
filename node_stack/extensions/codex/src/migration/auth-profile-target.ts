@@ -1,14 +1,14 @@
-import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MigrationProviderContext } from "max/plugin-sdk/plugin-entry";
 import type {
   AuthProfileStore,
   OAuthCredential,
   ProviderAuthResult,
-} from "aurotrone/plugin-sdk/provider-auth";
-import { decodeOpenAICodexJwtPayload } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+} from "max/plugin-sdk/provider-auth";
+import { decodeOpenAICodexJwtPayload } from "max/plugin-sdk/provider-oauth-runtime";
 import {
   isRecord,
   normalizeOptionalString as readString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { defaultCodexHome } from "./source.js";
 
 const OPENAI_PROVIDER_ID = "openai";

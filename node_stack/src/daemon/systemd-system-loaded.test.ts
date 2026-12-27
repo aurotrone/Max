@@ -12,10 +12,10 @@ import {
 } from "./systemd-scope.js";
 import { assertNoSystemSystemdOwnership } from "./systemd-system.js";
 
-const unit = "aurotrone-owned.service";
+const unit = "max-owned.service";
 const owner = ":1.4";
-const home = "/aurotrone-systemd-cleanup-proof";
-const env = { HOME: home, AUROTRONE_SYSTEMD_UNIT: unit };
+const home = "/max-systemd-cleanup-proof";
+const env = { HOME: home, MAX_SYSTEMD_UNIT: unit };
 const notFound = () => Object.assign(new Error("missing"), { code: "ENOENT" });
 const commandResult = (stdout = "", stderr = "", code = 0): ExecResult =>
   nativeExit(stdout, stderr, code);
@@ -67,7 +67,7 @@ it.each(cleanupSources)("propagates %s cleanup errors", async (source) => {
     probe = readSystemdDefinitionMutationCapability(
       {
         ...env,
-        AUROTRONE_STATE_DIR: `${home}/state`,
+        MAX_STATE_DIR: `${home}/state`,
         DBUS_SESSION_BUS_ADDRESS: `unix:path=${home}/${source}/bus`,
       },
       {

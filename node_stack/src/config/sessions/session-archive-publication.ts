@@ -5,8 +5,8 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import type {
   AgentDatabaseExecutionScope,
-  AurotroneAgentDatabaseExecution,
-} from "../../state/aurotrone-agent-execution-contract.js";
+  MaxAgentDatabaseExecution,
+} from "../../state/max-agent-execution-contract.js";
 import {
   transcriptArchiveIdentityKey,
   uniqueTranscriptArchives,
@@ -31,7 +31,7 @@ export function publishSessionStateArchivesInWorker(params: {
   };
   requested: readonly SessionLifecycleArchivedTranscript[];
   databaseIdentity?: string;
-  retainedExecution?: AurotroneAgentDatabaseExecution;
+  retainedExecution?: MaxAgentDatabaseExecution;
   recoverySessionKeys?: readonly string[];
   signal?: AbortSignal;
   assertCurrent(): void;

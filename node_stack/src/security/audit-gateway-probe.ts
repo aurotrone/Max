@@ -1,12 +1,12 @@
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildGatewayConnectionDetails } from "../gateway/call.js";
 import { resolveGatewayProbeAuthSafe, resolveGatewayProbeTarget } from "../gateway/probe-auth.js";
 import { probeGateway } from "../gateway/probe.js";
 import type { SecurityAuditReport } from "./audit.types.js";
 
 export async function probeSecurityAuditGateway(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   timeoutMs: number;
   probe?: typeof probeGateway;
@@ -31,7 +31,7 @@ export async function probeSecurityAuditGateway(params: {
     env: params.env,
     configuredRemote: connection.urlSource === "config gateway.remote.url",
     originScopedDeviceAuth:
-      probeTarget.mode === "remote" || Boolean(process.env.AUROTRONE_GATEWAY_URL?.trim()),
+      probeTarget.mode === "remote" || Boolean(process.env.MAX_GATEWAY_URL?.trim()),
     auth: authResolution.auth,
     timeoutMs: params.timeoutMs,
   }).catch((err: unknown) => ({

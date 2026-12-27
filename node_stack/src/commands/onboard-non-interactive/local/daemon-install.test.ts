@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../config/config.js";
+import type { MaxConfig } from "../../../config/config.js";
 import { installGatewayDaemonNonInteractive } from "./daemon-install.js";
 
 const readDaemonRuntimePinForInstall = vi.hoisted(() =>
@@ -59,7 +59,7 @@ describe("installGatewayDaemonNonInteractive", () => {
       warnings: [],
     });
     buildGatewayInstallPlan.mockResolvedValue({
-      programArguments: ["aurotrone", "gateway", "run"],
+      programArguments: ["max", "gateway", "run"],
       workingDirectory: "/tmp",
       environment: {},
     });
@@ -72,7 +72,7 @@ describe("installGatewayDaemonNonInteractive", () => {
         "/usr/bin/node",
         "--max-old-space-size=24576",
         "--require=/tmp/service-preload.js",
-        "/usr/local/bin/aurotrone",
+        "/usr/local/bin/max",
         "gateway",
       ],
       environment: { NODE_OPTIONS: "--max-heap-size=32768", UNRELATED: "not-persisted" },
@@ -93,11 +93,11 @@ describe("installGatewayDaemonNonInteractive", () => {
             token: {
               source: "env",
               provider: "default",
-              id: "AUROTRONE_GATEWAY_TOKEN",
+              id: "MAX_GATEWAY_TOKEN",
             },
           },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       opts: { installDaemon: true },
       runtime,
       port: 18789,
@@ -125,7 +125,7 @@ describe("installGatewayDaemonNonInteractive", () => {
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
     await installGatewayDaemonNonInteractive({
-      nextConfig: {} as AurotroneConfig,
+      nextConfig: {} as MaxConfig,
       opts: { installDaemon: true, daemonRuntime: "bun" },
       runtime,
       port: 18789,
@@ -145,7 +145,7 @@ describe("installGatewayDaemonNonInteractive", () => {
     const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 
     await installGatewayDaemonNonInteractive({
-      nextConfig: {} as AurotroneConfig,
+      nextConfig: {} as MaxConfig,
       opts: { installDaemon: true },
       runtime,
       port: 18789,
@@ -173,7 +173,7 @@ describe("installGatewayDaemonNonInteractive", () => {
 
     try {
       const result = await installGatewayDaemonNonInteractive({
-        nextConfig: {} as AurotroneConfig,
+        nextConfig: {} as MaxConfig,
         opts: { installDaemon: true },
         runtime,
         port: 18789,
@@ -185,7 +185,7 @@ describe("installGatewayDaemonNonInteractive", () => {
       });
       expect(runtime.log.mock.calls).toEqual([
         [
-          "Systemd user services are unavailable; skipping service install. Use a direct shell run (`aurotrone gateway run`) or rerun without --install-daemon on this session.",
+          "Systemd user services are unavailable; skipping service install. Use a direct shell run (`max gateway run`) or rerun without --install-daemon on this session.",
         ],
       ]);
       expect(buildGatewayInstallPlan).not.toHaveBeenCalled();
@@ -204,8 +204,8 @@ describe("installGatewayDaemonNonInteractive", () => {
       const pin = { runtime: "bun", path: "/opt/pinned/bun" } as const;
       const expected = { revision: "installed-pin", stored: true, pin };
       const existingCommand = {
-        programArguments: [pin.path, "/app/aurotrone.mjs", "gateway"],
-        environment: { AUROTRONE_WRAPPER: "/opt/wrapper" },
+        programArguments: [pin.path, "/app/max.mjs", "gateway"],
+        environment: { MAX_WRAPPER: "/opt/wrapper" },
       };
       serviceReadCommand.mockResolvedValue(existingCommand);
       readDaemonRuntimePinForInstall.mockReturnValue(expected);
@@ -220,7 +220,7 @@ describe("installGatewayDaemonNonInteractive", () => {
           runtime: daemonRuntime ?? "bun",
           pinnedRuntimePath: daemonRuntime ? undefined : pin.path,
           existingCommand,
-          env: expect.objectContaining({ AUROTRONE_WRAPPER: "/opt/wrapper" }),
+          env: expect.objectContaining({ MAX_WRAPPER: "/opt/wrapper" }),
         }),
       );
       expect(serviceInstall).toHaveBeenCalledWith(

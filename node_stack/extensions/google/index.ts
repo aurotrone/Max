@@ -1,8 +1,8 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "aurotrone/plugin-sdk/lazy-runtime";
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/lazy-runtime";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 import { buildGoogleGeminiCliBackend } from "./cli-backend.js";
 import { buildGoogleDecisionProvider } from "./decision-provider.js";
 import { buildGoogleGeminiCliProvider } from "./gemini-cli-provider.js";

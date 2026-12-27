@@ -40,7 +40,7 @@ afterEach(async () => {
 });
 
 async function makeInstallFixture(label: string) {
-  const rootDir = tempDirs.make(`aurotrone-${label}-`);
+  const rootDir = tempDirs.make(`max-${label}-`);
   const userconfig = path.join(rootDir, "empty.npmrc");
   const globalconfig = path.join(rootDir, "global.npmrc");
   await Promise.all([fs.writeFile(userconfig, ""), fs.writeFile(globalconfig, "")]);
@@ -97,7 +97,7 @@ type DelegatedObservation = {
 type ProjectManifest = {
   version?: string;
   dependencies?: Record<string, string>;
-  aurotrone?: { managedPeerDependencies?: string[] };
+  max?: { managedPeerDependencies?: string[] };
 };
 function readProjectManifest(projectRoot: string) {
   return readJson<ProjectManifest>(path.join(projectRoot, "package.json"));
@@ -200,7 +200,7 @@ describe("installPluginFromNpmSpec e2e", () => {
         downloadBarrier,
       );
       const stateDir = path.join(rootDir, "state");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const configPath = path.join(stateDir, "max.json");
       const reportPath = path.join(rootDir, "install-result.json");
       const installCommandUrl = resolveRuntimeWorkerUrl(
         pluginProcessRuntimeEntrypoints.installCommand,
@@ -222,7 +222,7 @@ describe("installPluginFromNpmSpec e2e", () => {
         } from ${JSON.stringify(resolveRuntimeWorkerUrl(pluginProcessRuntimeEntrypoints.delegatedAuthority).href)};
         const [packageName, registry, reportPath] = JSON.parse(process.argv[1]);
         await writeConfigFile({});
-        const configBefore = await fs.readFile(process.env.AUROTRONE_CONFIG_PATH, "utf8");
+        const configBefore = await fs.readFile(process.env.MAX_CONFIG_PATH, "utf8");
         const observations = {};
         for (const stage of ["cancelled", "active"]) {
           const authority = claimAgentRunDelegatedAuthority(Object.freeze({
@@ -265,17 +265,17 @@ describe("installPluginFromNpmSpec e2e", () => {
           }
           cancellationAbort.abort();
           await cancellation;
-          const npmEntries = await listDirectoryTreeStrict(path.join(process.env.AUROTRONE_STATE_DIR, "npm")).catch((error) => {
+          const npmEntries = await listDirectoryTreeStrict(path.join(process.env.MAX_STATE_DIR, "npm")).catch((error) => {
             if (error.code === "ENOENT") return [];
             throw error;
           });
           observations[stage] = {
             exitCode, authorityClosed, error: errors.join("\\n"),
-            configUnchanged: configBefore === await fs.readFile(process.env.AUROTRONE_CONFIG_PATH, "utf8"),
+            configUnchanged: configBefore === await fs.readFile(process.env.MAX_CONFIG_PATH, "utf8"),
             pluginInstalls: (await readPersistedInstalledPluginIndexInstallRecordsAsync()) ?? {},
             hookInstalls: readHookInstalls(),
             npmPayloads: npmEntries.map((entry) => entry.relativePath).filter((entry) => entry.endsWith(path.join("node_modules", packageName))),
-            hookPayload: existsSync(path.join(process.env.AUROTRONE_STATE_DIR, "hooks", packageName)),
+            hookPayload: existsSync(path.join(process.env.MAX_STATE_DIR, "hooks", packageName)),
           };
           releaseAgentRunDelegatedAuthority(authority);
         }
@@ -292,10 +292,10 @@ describe("installPluginFromNpmSpec e2e", () => {
           ],
           {
             ...process.env,
-            AUROTRONE_STATE_DIR: stateDir,
-            AUROTRONE_CONFIG_PATH: configPath,
-            AUROTRONE_HOME: rootDir,
-            AUROTRONE_AGENT_DIR: undefined,
+            MAX_STATE_DIR: stateDir,
+            MAX_CONFIG_PATH: configPath,
+            MAX_HOME: rootDir,
+            MAX_AGENT_DIR: undefined,
             NPM_CONFIG_REGISTRY: registry,
             npm_config_registry: registry,
             NPM_CONFIG_CACHE: path.join(rootDir, "npm-cache"),
@@ -348,7 +348,7 @@ describe("installPluginFromNpmSpec e2e", () => {
         version,
         ...(compatible
           ? {
-              aurotrone: {
+              max: {
                 extensions: ["./dist/index.js"],
                 install: { minHostVersion: ">=2026.4.25" },
                 compat: { pluginApi },
@@ -362,7 +362,7 @@ describe("installPluginFromNpmSpec e2e", () => {
       ]);
       if (compatible) {
         await useStaticRegistry([{ packageName, latest, versions }]);
-        vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", "2026.5.10-beta.1");
+        vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", "2026.5.10-beta.1");
       } else {
         useRegistry(
           await startMutableRegistry(
@@ -414,15 +414,15 @@ describe("installPluginFromNpmSpec e2e", () => {
     await register([
       {
         packageName: pluginWithRuntimePeer,
-        peerDependencies: { [runtimePeer]: "^1.0.0", aurotrone: ">=2026.0.0" },
-        peerDependenciesMeta: { aurotrone: { optional: true } },
+        peerDependencies: { [runtimePeer]: "^1.0.0", max: ">=2026.0.0" },
+        peerDependenciesMeta: { max: { optional: true } },
       },
       { packageName: laterPlugin },
       { packageName: runtimePeer },
     ]);
     const first = await installOk(`${pluginWithRuntimePeer}@1.0.0`);
     const firstProjectRoot = pluginNpmProjectRoot(npmRoot, pluginWithRuntimePeer);
-    const hostLink = path.join(first.targetDir, "node_modules", "aurotrone");
+    const hostLink = path.join(first.targetDir, "node_modules", "max");
     const expectHostLink = () =>
       expect(fs.lstat(hostLink).then((stat) => stat.isSymbolicLink())).resolves.toBe(true);
     await expectPackagePresent(firstProjectRoot, runtimePeer);
@@ -430,11 +430,11 @@ describe("installPluginFromNpmSpec e2e", () => {
     await installOk(`${laterPlugin}@1.0.0`);
     await expectPackagePresent(firstProjectRoot, runtimePeer);
     await expectHostLink();
-    expect((await readProjectManifest(firstProjectRoot)).dependencies?.aurotrone).toBeUndefined();
+    expect((await readProjectManifest(firstProjectRoot)).dependencies?.max).toBeUndefined();
     const lock = await readJson<{ packages?: Record<string, unknown> }>(
       path.join(firstProjectRoot, "package-lock.json"),
     );
-    expect(lock.packages?.["node_modules/aurotrone"]).toBeUndefined();
+    expect(lock.packages?.["node_modules/max"]).toBeUndefined();
   });
 
   it("plans peers from installed optional dependencies", async () => {
@@ -457,7 +457,7 @@ describe("installPluginFromNpmSpec e2e", () => {
     await expectPackagePresent(projectRoot, peer);
     const rootManifest = await readProjectManifest(projectRoot);
     expect(["1.0.0", "^1.0.0"]).toContain(rootManifest.dependencies?.[peer]);
-    expect(rootManifest.aurotrone?.managedPeerDependencies ?? []).toContain(peer);
+    expect(rootManifest.max?.managedPeerDependencies ?? []).toContain(peer);
   });
 
   it("does not take ownership of an existing root dependency observed as a peer", async () => {
@@ -500,8 +500,8 @@ describe("installPluginFromNpmSpec e2e", () => {
       undefined,
       undefined,
     ]);
-    expect(rootManifest.aurotrone?.managedPeerDependencies ?? []).not.toContain(existing);
-    expect(rootManifest.aurotrone?.managedPeerDependencies ?? []).not.toContain(peer);
+    expect(rootManifest.max?.managedPeerDependencies ?? []).not.toContain(existing);
+    expect(rootManifest.max?.managedPeerDependencies ?? []).not.toContain(peer);
     await expectPackagePresent(projectRoot, existing);
     await expectPackageAbsent(projectRoot, blocked);
     await expectPackageAbsent(projectRoot, peer);

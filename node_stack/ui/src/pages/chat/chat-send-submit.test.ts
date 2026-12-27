@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { GatewayProtocolRequestTimeoutError } from "@aurotrone/gateway-client/browser";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { GatewayProtocolRequestTimeoutError } from "@max/gateway-client/browser";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { i18n } from "../../i18n/index.ts";

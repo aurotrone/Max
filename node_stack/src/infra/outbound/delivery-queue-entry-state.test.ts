@@ -11,13 +11,13 @@ import {
   tryBeginGatewaySuspendAdmission,
 } from "../../process/gateway-work-admission.js";
 import { chatRef } from "../../sessions/chat-ref.js";
-import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
+import { claimMaxStateOwnership } from "../../state/max-state-ownership-operations.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { withEnv, withEnvAsync } from "../../test-utils/env.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createInitialDeliveryProducerClaim } from "../delivery-queue-sqlite-claim.kernel.js";
 import { captureDeliveryQueueStateContext } from "../delivery-queue-sqlite.js";
-import { AurotroneStateExternalOwnershipError } from "../sqlite-lifecycle-errors.js";
+import { MaxStateExternalOwnershipError } from "../sqlite-lifecycle-errors.js";
 import { deliverOutboundPayloads } from "./deliver.js";
 import { ackDelivery, retireUnsentDelivery } from "./delivery-queue-ack.js";
 import {
@@ -58,8 +58,8 @@ describe("delivery queue entry state", () => {
     return dir;
   }
   function ambient(stateDir: string, mode?: string) {
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", mode);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_SUPERVISOR_MODE", mode);
   }
 
   function installSender(check: (input: object) => void | Promise<void> = () => {}) {
@@ -84,14 +84,14 @@ describe("delivery queue entry state", () => {
   };
   function claimRoot(stateDir: string) {
     ambient(stateDir, "external");
-    claimAurotroneStateOwnership("queue-fixture", { env: process.env });
+    claimMaxStateOwnership("queue-fixture", { env: process.env });
     return captureDeliveryQueueStateContext(stateDir);
   }
   const enqueue = (stateDir: string, queuePolicy?: "required") =>
     enqueueDeliveryOnce({ ...payload, queuePolicy }, queueId, stateDir);
   const otherState = () => path.join(fixtures.tmpDir(), "other-state");
   const withAmbientState = (run: () => Promise<void>) =>
-    withEnvAsync({ AUROTRONE_STATE_DIR: otherState(), AUROTRONE_SUPERVISOR_MODE: undefined }, run);
+    withEnvAsync({ MAX_STATE_DIR: otherState(), MAX_SUPERVISOR_MODE: undefined }, run);
   const expectMissing = (file: string) =>
     expect(fs.promises.stat(file)).rejects.toMatchObject({ code: "ENOENT" });
   const customDelivery = (check: (input: Parameters<DeliverFn>[0]) => void = () => {}) =>
@@ -138,7 +138,7 @@ describe("delivery queue entry state", () => {
       const originalRoot = root("original");
       const injectedRoot = root("injected");
 
-      vi.stubEnv("AUROTRONE_STATE_DIR", originalRoot);
+      vi.stubEnv("MAX_STATE_DIR", originalRoot);
       installSender((input) => {
         expect(input).not.toHaveProperty("conversationDeliveryTarget");
         expectPublicInput(input);
@@ -188,7 +188,7 @@ describe("delivery queue entry state", () => {
     const originalRoot = root("recovery");
     const ambientRoot = root("ambient");
 
-    vi.stubEnv("AUROTRONE_STATE_DIR", ambientRoot);
+    vi.stubEnv("MAX_STATE_DIR", ambientRoot);
     await enqueue(originalRoot, "required");
     installSender(async () => {
       expect(await loadPendingDelivery(queueId, originalRoot)).toMatchObject({
@@ -219,7 +219,7 @@ describe("delivery queue entry state", () => {
       const replacementDirectory = root("replacement");
       fs.mkdirSync(originalRoot, { recursive: true });
 
-      vi.stubEnv("AUROTRONE_HOME", originalDirectory);
+      vi.stubEnv("MAX_HOME", originalDirectory);
       const context = claimRoot(originalRoot);
       const generation = chatRef({
         agentId: "main",
@@ -265,7 +265,7 @@ describe("delivery queue entry state", () => {
             expect(custom).not.toHaveBeenCalled();
             expect(sendText).not.toHaveBeenCalled();
             ambient(replacementDirectory);
-            vi.stubEnv("AUROTRONE_HOME", replacementDirectory);
+            vi.stubEnv("MAX_HOME", replacementDirectory);
             if (locator !== "default") {
               process.chdir(replacementDirectory);
             }
@@ -287,11 +287,11 @@ describe("delivery queue entry state", () => {
     const context = claimRoot(originalRoot);
     await enqueue(originalRoot);
     const sendText = installSender();
-    vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "");
+    vi.stubEnv("MAX_SUPERVISOR_MODE", "");
     const custom = customDelivery();
     await expect(
-      resumeDrain({ deliver: custom }, () => vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external")),
-    ).rejects.toBeInstanceOf(AurotroneStateExternalOwnershipError);
+      resumeDrain({ deliver: custom }, () => vi.stubEnv("MAX_SUPERVISOR_MODE", "external")),
+    ).rejects.toBeInstanceOf(MaxStateExternalOwnershipError);
     expect(custom).not.toHaveBeenCalled();
     expect(sendText).not.toHaveBeenCalled();
     expect(await loadPendingDelivery(queueId, originalRoot, context)).not.toBeNull();
@@ -365,17 +365,17 @@ describe("delivery queue entry state", () => {
     async (operation) => {
       const external = claimRoot(fixtures.tmpDir());
       const id = await enqueueDelivery(payload, undefined, undefined, external);
-      const captured = withEnv({ AUROTRONE_SUPERVISOR_MODE: undefined }, () =>
+      const captured = withEnv({ MAX_SUPERVISOR_MODE: undefined }, () =>
         captureDeliveryQueueStateContext(external.stateDir),
       );
-      await withEnvAsync({ AUROTRONE_SUPERVISOR_MODE: "external" }, async () => {
+      await withEnvAsync({ MAX_SUPERVISOR_MODE: "external" }, async () => {
         const result =
           operation === "read"
             ? loadPendingDelivery(id, undefined, captured)
             : operation === "owners"
               ? findDeliveryIntentOwner(id, undefined, captured)
               : ackDelivery(id, undefined, undefined, captured);
-        await expect(result).rejects.toBeInstanceOf(AurotroneStateExternalOwnershipError);
+        await expect(result).rejects.toBeInstanceOf(MaxStateExternalOwnershipError);
         expect(await loadPendingDelivery(id, undefined, external)).not.toBeNull();
       });
     },

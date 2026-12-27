@@ -22,15 +22,15 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import { onSessionTranscriptUpdate } from "../../sessions/transcript-events.js";
-import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../../state/max-state-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { commitCronConversationResult } from "../conversation-result.js";
 import { resolveCronDeliveryPlan } from "../delivery-plan.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
@@ -86,12 +86,12 @@ export function expectDeliveryWarning(
 export function withCompletionFixture(
   run: (
     fixture: Awaited<ReturnType<typeof createCompletionFixture>>,
-    state: AurotroneTestState,
+    state: MaxTestState,
   ) => Promise<void>,
   sessionTarget: "current" | "isolated" = "current",
   sessionKey?: string,
 ) {
-  return withAurotroneTestState({ layout: "state-only" }, async (state) => {
+  return withMaxTestState({ layout: "state-only" }, async (state) => {
     await using fixture = await createCompletionFixture(state, sessionTarget, sessionKey);
     const registry = captureActivePluginRegistrySnapshot();
     try {
@@ -103,7 +103,7 @@ export function withCompletionFixture(
 }
 
 async function createCompletionFixture(
-  state: AurotroneTestState,
+  state: MaxTestState,
   sessionTarget: "current" | "isolated" = "current",
   sessionKey = "agent:main:webchat:direct:report",
 ) {
@@ -170,7 +170,7 @@ async function createCompletionFixture(
     abortReason: () => "aborted",
   };
   const records = () => listManagedImageRecordEntries({ stateDir: state.stateDir, sessionKey });
-  const database = openAurotroneStateDatabase({ env: state.env });
+  const database = openMaxStateDatabase({ env: state.env });
   const downloads: Array<ReturnType<typeof resolveManagedOutgoingMediaArtifactDownload>> = [];
   const downloadAttachment = (attachmentId: string) =>
     resolveManagedOutgoingMediaArtifactDownload({

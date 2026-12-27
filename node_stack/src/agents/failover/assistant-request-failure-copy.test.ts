@@ -23,7 +23,7 @@ import { isAuthErrorMessage } from "./message-patterns.js";
 
 describe("renderAssistantRequestFailureCopy", () => {
   const runFailure =
-    "⚠️ Aurotrone couldn't finish this reply. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.";
+    "⚠️ Max couldn't finish this reply. For details, open Settings → Logs in the Max app or run `max logs --follow` in your terminal.";
   const live = (fields: Parameters<typeof makeAssistant>[0]) =>
     formatUserFacingAssistantErrorText(makeAssistant(fields));
   const copies = (assistant: ReturnType<typeof makeAssistant>) => [
@@ -33,7 +33,7 @@ describe("renderAssistantRequestFailureCopy", () => {
   it("preserves safe expired-key recovery in terminal output and history", () => {
     const raw = "401 PRIVATE_PROVIDER_DETAIL Authorization: Bearer synthetic-secret-canary";
     const expiredKeyCopy =
-      "⚠️ Your API key has expired. Create a new key with your model provider and replace the one Aurotrone uses.";
+      "⚠️ Your API key has expired. Create a new key with your model provider and replace the one Max uses.";
     expectBoth(expiredKeyCopy, {
       provider: "opencode",
       stopReason: "error",
@@ -76,7 +76,7 @@ describe("renderAssistantRequestFailureCopy", () => {
   it.each([
     [
       { errorMessage: "Invalid session transcript entry: model_change PRIVATE_CANARY" },
-      "Aurotrone couldn't read this conversation's history. Ask the Gateway operator to try `aurotrone doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.",
+      "Max couldn't read this conversation's history. Ask the Gateway operator to try `max doctor --fix`. If it still fails, preserve the history and contact support with the Gateway logs.",
     ],
     [
       { errorCode: "incomplete_tool_call", errorMessage: "PRIVATE_PROVIDER_DETAIL" },
@@ -94,7 +94,7 @@ describe("renderAssistantRequestFailureCopy", () => {
     const copy = live({ errorMessage: "disk I/O error" });
     expect(copy).toContain("couldn't save");
     expect(copy).toContain("Check the storage");
-    expect(copy).toContain("aurotrone logs --follow");
+    expect(copy).toContain("max logs --follow");
     expect(copy).not.toMatch(/SQLite|openai\/test-model|I\/O/);
   });
 
@@ -104,7 +104,7 @@ describe("renderAssistantRequestFailureCopy", () => {
     });
     const copy = formatUserFacingAssistantErrorText(assistant);
     expect(copy).toContain("reopen the conversation");
-    expect(copy).toContain("restart Aurotrone");
+    expect(copy).toContain("restart Max");
     expect(copy).not.toContain("Session actor");
     expect(renderRecordedAssistantFailureCopy(assistant)).toBe(copy);
   });
@@ -229,7 +229,7 @@ describe("renderAssistantRequestFailureCopy", () => {
         errorBody,
       }),
     ).toBe(
-      "The AI service couldn't accept this conversation. Start a new conversation with /new, or choose another model in the Aurotrone app.",
+      "The AI service couldn't accept this conversation. Start a new conversation with /new, or choose another model in the Max app.",
     );
   });
 

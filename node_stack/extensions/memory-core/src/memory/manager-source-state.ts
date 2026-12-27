@@ -1,5 +1,5 @@
-import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
-import type { ResolvedMemorySearchConfig } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { EngineConnection } from "max/plugin-sdk/database-engine-worker-runtime";
+import type { ResolvedMemorySearchConfig } from "max/plugin-sdk/memory-core-host-engine-foundation";
 import {
   buildFileEntry,
   listMemoryFiles,
@@ -7,12 +7,12 @@ import {
   type MemoryFileEntry,
   type MemorySource,
   type MemoryWorkspaceFiles,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+} from "max/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   sqliteStringSet,
-} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+} from "max/plugin-sdk/sqlite-worker-runtime";
 
 export type MemorySourceFileStateRow = {
   path: string;

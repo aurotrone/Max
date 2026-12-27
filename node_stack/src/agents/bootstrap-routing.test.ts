@@ -8,7 +8,7 @@ describe("isPrimaryBootstrapRun", () => {
 });
 
 describe("resolveWorkspaceBootstrapRouting", () => {
-  const workspace = "/tmp/aurotrone-workspace";
+  const workspace = "/tmp/max-workspace";
   const bootstrapFile = {
     name: "BOOTSTRAP.md" as const,
     path: `${workspace}/BOOTSTRAP.md`,

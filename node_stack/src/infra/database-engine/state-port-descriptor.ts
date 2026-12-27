@@ -1,38 +1,38 @@
-import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "../../state/aurotrone-state-db-additive-columns.js";
+import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "../../state/max-state-db-additive-columns.js";
 import {
   DOCTOR_OWNED_STATE_TABLES,
-  AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../../state/aurotrone-state-db-contract.js";
+  MAX_STATE_SCHEMA_VERSION,
+} from "../../state/max-state-db-contract.js";
 import {
   admitStatePostgres,
   inspectStateSqlite,
   stateEngineSchema,
-} from "../../state/aurotrone-state-db-engine.js";
-import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
-import { ensureFirstUseAdditiveStateColumnsForStrictMigration } from "../../state/aurotrone-state-db-schema-additive.js";
-import { withLegacyStateHeadLayout } from "../../state/aurotrone-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "../../state/aurotrone-state-db-schema-v27-indexes.js";
-import { withLegacyPublicationDraft } from "../../state/aurotrone-state-db-schema-v28-publication.js";
-import { withLegacyLocalWorkspaceManifests } from "../../state/aurotrone-state-db-schema-v31-workspace-manifests.js";
+} from "../../state/max-state-db-engine.js";
+import { assertMaxStateDatabaseForMaintenance } from "../../state/max-state-db-maintenance.js";
+import { ensureFirstUseAdditiveStateColumnsForStrictMigration } from "../../state/max-state-db-schema-additive.js";
+import { withLegacyStateHeadLayout } from "../../state/max-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "../../state/max-state-db-schema-v27-indexes.js";
+import { withLegacyPublicationDraft } from "../../state/max-state-db-schema-v28-publication.js";
+import { withLegacyLocalWorkspaceManifests } from "../../state/max-state-db-schema-v31-workspace-manifests.js";
 import {
   withLegacyLocalWorkspaceCas,
   WORKSPACE_CAS_COLUMNS,
   WORKSPACE_CAS_TABLES,
-} from "../../state/aurotrone-state-db-schema-v35-workspace-cas.js";
+} from "../../state/max-state-db-schema-v35-workspace-cas.js";
 import {
   withLegacyTemplateStateSchema,
   legacyTemplateStateIdentifier,
-} from "../../state/aurotrone-state-db-schema-v36-template-names.js";
-import { withLegacyWorkerResourceReceipts } from "../../state/aurotrone-state-db-schema-v37-resource-receipts.js";
-import { withLegacyRepositoryDiskAuthority } from "../../state/aurotrone-state-db-schema-v38-repository-disk.js";
-import { withLegacyWorkerRetention } from "../../state/aurotrone-state-db-schema-v39-worker-retention.js";
-import { withLegacyWorkspaceBootstrapDeferred } from "../../state/aurotrone-state-db-schema-v40-lazy-additions.js";
-import { withLegacyWorkerProvisionSource } from "../../state/aurotrone-state-db-schema-v40-worker-provision-source.js";
-import { withLegacyApprovalProfile } from "../../state/aurotrone-state-db-schema-v41-approval-profile.js";
-import { withLegacyWorkerLossRecovery } from "../../state/aurotrone-state-db-schema-v42-worker-loss-recovery.js";
-import { listAurotroneStateFeatureSchemas } from "../../state/aurotrone-state-feature-schema.js";
-import { RETAINED_STATE_TABLES } from "../../state/aurotrone-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
+} from "../../state/max-state-db-schema-v36-template-names.js";
+import { withLegacyWorkerResourceReceipts } from "../../state/max-state-db-schema-v37-resource-receipts.js";
+import { withLegacyRepositoryDiskAuthority } from "../../state/max-state-db-schema-v38-repository-disk.js";
+import { withLegacyWorkerRetention } from "../../state/max-state-db-schema-v39-worker-retention.js";
+import { withLegacyWorkspaceBootstrapDeferred } from "../../state/max-state-db-schema-v40-lazy-additions.js";
+import { withLegacyWorkerProvisionSource } from "../../state/max-state-db-schema-v40-worker-provision-source.js";
+import { withLegacyApprovalProfile } from "../../state/max-state-db-schema-v41-approval-profile.js";
+import { withLegacyWorkerLossRecovery } from "../../state/max-state-db-schema-v42-worker-loss-recovery.js";
+import { listMaxStateFeatureSchemas } from "../../state/max-state-feature-schema.js";
+import { RETAINED_STATE_TABLES } from "../../state/max-state-schema-compatibility.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../state/max-state-schema.js";
 import manifest from "../../state/postgres-schema.generated/manifest.json" with { type: "json" };
 import { statePostgresRuntime } from "../../state/postgres-schema.generated/runtime.js";
 import metadata from "../../state/postgres-schema.generated/state-port.json" with { type: "json" };
@@ -67,7 +67,7 @@ function legacyTemplateCatalogValue(value: unknown): unknown {
 }
 
 export async function loadStatePortDescriptor(
-  sourceVersion = AUROTRONE_STATE_SCHEMA_VERSION,
+  sourceVersion = MAX_STATE_SCHEMA_VERSION,
 ): Promise<PortDescriptor> {
   return createStatePortDescriptor(sourceVersion);
 }
@@ -76,7 +76,7 @@ function createStatePortDescriptor(
   sourceVersion: number,
   hasBootstrapDeferred = sourceVersion >= 39,
 ): PortDescriptor {
-  if (sourceVersion !== AUROTRONE_STATE_SCHEMA_VERSION) {
+  if (sourceVersion !== MAX_STATE_SCHEMA_VERSION) {
     const backup = stateEngineSchema.postgresMigrations?.find(
       (step) => step.version === sourceVersion + 1,
     )?.backup;
@@ -85,7 +85,7 @@ function createStatePortDescriptor(
     }
     if (
       backup ||
-      AUROTRONE_STATE_SCHEMA_VERSION !== 42 ||
+      MAX_STATE_SCHEMA_VERSION !== 42 ||
       ![24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41].includes(
         sourceVersion,
       )
@@ -231,16 +231,16 @@ function createStatePortDescriptor(
     };
   };
   const sqliteFragments = new Map(
-    listAurotroneStateFeatureSchemas().map((fragment) => [fragment.id, fragment.sql()]),
+    listMaxStateFeatureSchemas().map((fragment) => [fragment.id, fragment.sql()]),
   );
   for (const table of DOCTOR_OWNED_STATE_TABLES) {
-    sqliteFragments.set(table, extractSqliteTableSchema(AUROTRONE_STATE_SCHEMA_SQL, table));
+    sqliteFragments.set(table, extractSqliteTableSchema(MAX_STATE_SCHEMA_SQL, table));
   }
   const eager = schema(
     metadata,
     statePostgresRuntime.eagerSql,
     metadata.sqliteRanges
-      .map(([start, end]) => AUROTRONE_STATE_SCHEMA_SQL.slice(start, end))
+      .map(([start, end]) => MAX_STATE_SCHEMA_SQL.slice(start, end))
       .join("\n"),
   );
   if (source) {
@@ -274,12 +274,12 @@ function createStatePortDescriptor(
     inspectSqliteSource(db) {
       admitSqliteSchema(db);
       const version = getAdmittedSqliteSchemaFacts(db)!.userVersion;
-      if (version !== AUROTRONE_STATE_SCHEMA_VERSION) {
+      if (version !== MAX_STATE_SCHEMA_VERSION) {
         throw new DatabasePortDataError(
-          "Shared-state port requires the current schema; run aurotrone doctor --fix with the matching version first.",
+          "Shared-state port requires the current schema; run max doctor --fix with the matching version first.",
         );
       }
-      assertAurotroneStateDatabaseForMaintenance(db, { pathname: "shared-state port source" });
+      assertMaxStateDatabaseForMaintenance(db, { pathname: "shared-state port source" });
       return {
         version,
         migrationRequired: false,
@@ -303,7 +303,7 @@ function createStatePortDescriptor(
       ensureFirstUseAdditiveStateColumnsForStrictMigration(db);
     },
     async admit(file, input) {
-      if (sourceVersion !== AUROTRONE_STATE_SCHEMA_VERSION && !input) {
+      if (sourceVersion !== MAX_STATE_SCHEMA_VERSION && !input) {
         return;
       }
       return withEngineStoreAdmission(() => {
@@ -314,10 +314,10 @@ function createStatePortDescriptor(
           input,
           inspectSqlite: () => inspectStateSqlite(anchor),
           prepareAnchor: () => {},
-          openSqlite: () => assertAurotroneStateDatabaseForMaintenance(anchor, { pathname: file }),
+          openSqlite: () => assertMaxStateDatabaseForMaintenance(anchor, { pathname: file }),
           admitPostgres: admitStatePostgres,
           existingOnly: true,
-          existingVersion: sourceVersion !== AUROTRONE_STATE_SCHEMA_VERSION,
+          existingVersion: sourceVersion !== MAX_STATE_SCHEMA_VERSION,
         });
         if (selected !== anchor) {
           selected.close();
@@ -325,7 +325,7 @@ function createStatePortDescriptor(
       });
     },
   };
-  if (sourceVersion === AUROTRONE_STATE_SCHEMA_VERSION) {
+  if (sourceVersion === MAX_STATE_SCHEMA_VERSION) {
     return descriptor;
   }
   const predecessor = {

@@ -37,7 +37,7 @@ suite.define(() => {
             ? ".sidebar-recent-session__rename-input"
             : surface === "header"
               ? ".chat-pane__session-title-input"
-              : 'aurotrone-modal-dialog[label="Rename session"] input',
+              : 'max-modal-dialog[label="Rename session"] input',
         );
         await expect.poll(() => input.inputValue()).toBe(original.label);
         await input.fill("Stale rename");

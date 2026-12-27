@@ -9,7 +9,7 @@ import {
   sendOperatorInputViaPlaywright,
 } from "./pw-tools-core.interactions.operator.js";
 
-const runChromiumProof = process.env.AUROTRONE_BROWSER_OPERATOR_INPUT_E2E === "1";
+const runChromiumProof = process.env.MAX_BROWSER_OPERATOR_INPUT_E2E === "1";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const recordKeys = `<script>window.keys=[];addEventListener("keydown",(e)=>keys.push(e.key),true)</script>`;
@@ -53,7 +53,7 @@ describe.runIf(runChromiumProof)("operator input in Chromium", () => {
           server.close(() => resolve());
         }),
     );
-    const { context, cdpUrl } = await launchChromium(tempDirs.make("aurotrone-operator-input-"), {
+    const { context, cdpUrl } = await launchChromium(tempDirs.make("max-operator-input-"), {
       headless: !headed,
     });
     cleanup.push(async () => await context.close());

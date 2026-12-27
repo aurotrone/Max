@@ -7,9 +7,9 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { captureSessionControllerSettlement } from "../sessions/session-controller.lifecycle.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
@@ -20,7 +20,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 it("starts goals in new, completed-turn, and interrupted sessions without losing history", async ({
   signal,
 }) => {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "chat-send-goal-first-turn",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -71,10 +71,10 @@ it("starts goals in new, completed-turn, and interrupted sessions without losing
       models: {
         mode: "replace",
         catalogRefresh: { enabled: false },
-        providers: { [model.providerId]: { ...model.config, agentRuntime: { id: "aurotrone" } } },
+        providers: { [model.providerId]: { ...model.config, agentRuntime: { id: "max" } } },
       },
       hooks: { enabled: false },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     await state.writeConfig(cfg);
     const { client, server } = await startGatewayWithClient({
       cfg,

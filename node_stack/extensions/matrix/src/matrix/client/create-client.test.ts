@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createMatrixClient } from "./create-client.js";
 
@@ -36,9 +36,9 @@ vi.mock("./file-sync-store.js", () => ({
 vi.mock("../sdk.js", () => ({ MatrixClient: mocks.MatrixClient }));
 
 const storagePaths = {
-  rootDir: "/tmp/aurotrone-matrix-create-client-test",
-  recoveryKeyPath: "/tmp/aurotrone-matrix-create-client-test/recovery.key",
-  idbSnapshotPath: "/tmp/aurotrone-matrix-create-client-test/idb.snapshot",
+  rootDir: "/tmp/max-matrix-create-client-test",
+  recoveryKeyPath: "/tmp/max-matrix-create-client-test/recovery.key",
+  idbSnapshotPath: "/tmp/max-matrix-create-client-test/idb.snapshot",
   accountKey: "default",
   tokenHash: "token-hash",
 };
@@ -71,7 +71,7 @@ it("persists metadata and hydrates sync state before constructing the client", a
     syncStore: preparedSyncStore,
     recoveryKeyPath: storagePaths.recoveryKeyPath,
     idbSnapshotPath: storagePaths.idbSnapshotPath,
-    cryptoDatabasePrefix: "aurotrone-matrix-default-token-hash",
+    cryptoDatabasePrefix: "max-matrix-default-token-hash",
   });
 });
 

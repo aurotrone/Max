@@ -5,9 +5,9 @@ import {
   type Context,
   type Model,
   type ModelThinkingLevel,
-} from "aurotrone/plugin-sdk/llm";
-import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+} from "max/plugin-sdk/llm";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "max/plugin-sdk/runtime-env";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {
@@ -42,7 +42,7 @@ const LIVE =
 if (LIVE) {
   ensureGlobalUndiciEnvProxyDispatcher();
 }
-const CONTRIBUTOR_LIVE = LIVE && process.env.AUROTRONE_LIVE_META_CONTRIBUTOR === "1";
+const CONTRIBUTOR_LIVE = LIVE && process.env.MAX_LIVE_META_CONTRIBUTOR === "1";
 const describeLive = LIVE ? describe : describe.skip;
 const describeContributorLive = CONTRIBUTOR_LIVE ? describe : describe.skip;
 

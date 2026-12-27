@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { WebSocketServer } from "ws";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   closeMinimalGatewayServer,
   parseMinimalGatewayRequestFrame,
@@ -22,7 +22,7 @@ import {
   restoreConsoleSnapshot,
 } from "../logging/test-helpers/console-snapshot.js";
 import type { ConsoleStyle } from "../logging/types.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import { checkGatewayHealth } from "./doctor-gateway-health.js";
@@ -31,21 +31,21 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 describe("Doctor Gateway close note output", { concurrent: false }, () => {
   let server: WebSocketServer | undefined;
   let portClaim: TestPortClaim | undefined;
-  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
-  let cfg: AurotroneConfig;
+  let state: Awaited<ReturnType<typeof createMaxTestState>> | undefined;
+  let cfg: MaxConfig;
   let closeReason = "";
   let testLogging = { ...loggingState };
 
   beforeAll(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       label: "doctor-close-output-two",
       env: {
-        AUROTRONE_GATEWAY_URL: undefined,
-        AUROTRONE_GATEWAY_PORT: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_SUPPRESS_NOTES: undefined,
-        AUROTRONE_UPDATE_IN_PROGRESS: undefined,
+        MAX_GATEWAY_URL: undefined,
+        MAX_GATEWAY_PORT: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_SUPPRESS_NOTES: undefined,
+        MAX_UPDATE_IN_PROGRESS: undefined,
       },
     });
     portClaim = await acquireTestPortBlock({ offsets: [0] });

@@ -25,28 +25,28 @@ function run(args: string[], env: NodeJS.ProcessEnv, command = "/bin/bash", time
 
 describePosix("scripts/pr host tooling", () => {
   it("rejects a failing selected Git before reading wrapper code", () => {
-    const result = run([wrapper, "ls"], { AUROTRONE_PR_GIT: "/bin/false" }, undefined, 5000);
+    const result = run([wrapper, "ls"], { MAX_PR_GIT: "/bin/false" }, undefined, 5000);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("git preflight failed or exceeded 10 seconds: /bin/false");
     expect(result.stderr).toContain("xcode-select -p:");
     expect(result.stderr).toContain(
-      "export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer or set AUROTRONE_PR_GIT",
+      "export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer or set MAX_PR_GIT",
     );
     expect(result.stderr).not.toContain("uncommitted changes");
   });
 
   it("bounds a hung Git launcher and its child at ten seconds", () => {
-    const root = tempDirs.make("aurotrone-pr-hung-git-");
+    const root = tempDirs.make("max-pr-hung-git-");
     const git = executable(join(root, "sleeping-git"), "sleep 60");
     const started = Date.now();
-    const result = run([wrapper, "ls"], { AUROTRONE_PR_GIT: git });
+    const result = run([wrapper, "ls"], { MAX_PR_GIT: git });
     expect(result.status).toBe(1);
     expect(Date.now() - started).toBeGreaterThanOrEqual(9000);
     expect(result.stderr).toContain(`git preflight failed or exceeded 10 seconds: ${git}`);
   }, 20_000);
 
   it("passes the selected Git to supervised descendants and removes its PATH adapter", () => {
-    const root = tempDirs.make("aurotrone-pr-selected-git-");
+    const root = tempDirs.make("max-pr-selected-git-");
     const bin = join(root, "bin");
     mkdirSync(bin);
     executable(join(bin, "git"), 'echo "wrong PATH Git" >&2; exit 99');
@@ -58,7 +58,7 @@ describePosix("scripts/pr host tooling", () => {
     const result = run(
       [join(process.cwd(), "scripts/pr-lib/process-group-runner.mjs"), root, operation],
       {
-        AUROTRONE_PR_GIT: git,
+        MAX_PR_GIT: git,
         PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
         TMPDIR: root,
       },
@@ -67,12 +67,12 @@ describePosix("scripts/pr host tooling", () => {
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toBe("selected Git: --version\n");
     expect(
-      readdirSync(root).filter((entry) => entry.startsWith("aurotrone-pr-lock-release-")),
+      readdirSync(root).filter((entry) => entry.startsWith("max-pr-lock-release-")),
     ).toEqual([]);
   });
 
   it("bounds the Python process-identity fallback when its launcher hangs", () => {
-    const root = tempDirs.make("aurotrone-pr-hung-python-");
+    const root = tempDirs.make("max-pr-hung-python-");
     executable(join(root, "python3"), "sleep 60");
     const started = Date.now();
     const result = run(

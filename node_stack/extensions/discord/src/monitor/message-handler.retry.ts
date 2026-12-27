@@ -1,7 +1,7 @@
 import {
   isReplySessionInitConflictError,
   type SourceReplyDeliveryMode,
-} from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/reply-runtime";
 const DISCORD_SESSION_CONFLICT_FAILURE_TEXT =
   "⚠️ Couldn't process this message because the session stayed busy. Please try again in a moment.";
 

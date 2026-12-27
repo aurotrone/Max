@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { isSecretRefShape } from "../../../../src/config/redact-snapshot.secret-ref.js";
 import { registerListener } from "../../../../src/shared/listeners.js";
 import type { ConfigSnapshot } from "../../api/types.ts";

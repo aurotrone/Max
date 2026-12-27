@@ -6,7 +6,7 @@ import type { ChatPendingInputsPage } from "../../packages/gateway-protocol/src/
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 import {
@@ -19,7 +19,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 
 it("lets a third-party reader reconcile cancelled queued input without generic Gateway access", async () => {
   await using state = await createStartupTestState("plugin-input-receipts", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
   });
   const started = createDeferred();
   const release = createDeferred();
@@ -46,11 +46,11 @@ it("lets a third-party reader reconcile cancelled queued input without generic G
         JSON.stringify({
           name: pluginId,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: pluginId,
           activation: { onStartup: true },
@@ -77,7 +77,7 @@ it("lets a third-party reader reconcile cancelled queued input without generic G
       );
       const model = buildMockOpenAiResponsesProvider(await provider.listen());
       const token = "input-receipt-proof-token";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           defaults: {

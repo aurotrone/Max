@@ -1,11 +1,11 @@
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { getSafeLocalStorage, getSafeSessionStorage } from "../local-storage.ts";
 
-export const COMMUNITY_INVITE_KEY = "aurotrone:control-ui:community-invite:v3";
+export const COMMUNITY_INVITE_KEY = "max:control-ui:community-invite:v3";
 
 let unpersistedDismissal = false;
 
-const COMMUNITY_INVITE_VISIT_KEY = "aurotrone:control-ui:community-invite:visit";
+const COMMUNITY_INVITE_VISIT_KEY = "max:control-ui:community-invite:visit";
 
 export function enterCommunityInviteVisit(firstUse: boolean): boolean {
   const preferences = getSafeLocalStorage();

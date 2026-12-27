@@ -23,7 +23,7 @@ const context = {
   lockDigest: "d".repeat(64),
   environmentDigest: "e".repeat(64),
 };
-const sql = "src/state/aurotrone-state-schema.sql";
+const sql = "src/state/max-state-schema.sql";
 const catalog = "src/state/postgres-schema.generated/sqlite-state-catalogs.json";
 const locale = "ui/src/i18n/.i18n/fr.tm.jsonl";
 const owner = { file: "src/fixture.test.ts", project: "fixture", pool: "forks" };
@@ -50,7 +50,7 @@ function prepareCompilerFixture(root: string, extraEntries: string[] = []) {
     "src/gateway/control-ui-public-session-card-render.ts",
     "src/agents/prepared-model-catalog.worker.ts",
     "src/infra/sqlite-store.worker.ts",
-    "src/state/aurotrone-state.worker.ts",
+    "src/state/max-state.worker.ts",
     "src/commands/doctor-database-engine-inspection.worker.ts",
     "src/snapshot/database-backup.worker.ts",
     "src/infra/database-engine/port-command.entry.worker.ts",
@@ -86,8 +86,8 @@ function prepareCompilerFixture(root: string, extraEntries: string[] = []) {
   );
   writeFixture(
     root,
-    "src/state/aurotrone-state-schema.ts",
-    "export const AUROTRONE_STATE_SCHEMA_SQL = '';",
+    "src/state/max-state-schema.ts",
+    "export const MAX_STATE_SCHEMA_SQL = '';",
   );
   writeFixture(
     root,
@@ -117,10 +117,10 @@ it("rebuilds watched SQL and arriving locale inputs through the compiler cache a
       root,
       "fixture.ts",
       `import {parentPort} from 'node:worker_threads';
-import {AUROTRONE_STATE_SCHEMA_SQL} from './src/state/aurotrone-state-schema.ts';
+import {MAX_STATE_SCHEMA_SQL} from './src/state/max-state-schema.ts';
 import {PUBLIC_SESSION_LOCALES} from './src/gateway/control-ui-public-session-locales.ts';
 import {catalog} from './src/state/postgres-schema.generated/sqlite-state-catalogs.ts';
-parentPort.postMessage({sql:AUROTRONE_STATE_SCHEMA_SQL,locale:PUBLIC_SESSION_LOCALES.fr,catalog});`,
+parentPort.postMessage({sql:MAX_STATE_SCHEMA_SQL,locale:PUBLIC_SESSION_LOCALES.fr,catalog});`,
     );
     const probe = writeFixture(
       root,
@@ -169,8 +169,8 @@ try {
             ...process.env,
             CI: "1",
             GITHUB_ACTIONS: "",
-            AUROTRONE_VITEST_WORKER_CACHE: "1",
-            AUROTRONE_VITEST_COMPILER_TRACE_DIR: "",
+            MAX_VITEST_WORKER_CACHE: "1",
+            MAX_VITEST_COMPILER_TRACE_DIR: "",
             NODE_OPTIONS: "",
             NODE_PATH: "",
             NAPI_RS_NATIVE_LIBRARY_PATH: "",
@@ -301,8 +301,8 @@ it("keeps compiler evidence distinct from runtime file coverage in a real shadow
     );
     const env = {
       ...createNestedGitEnv(),
-      AUROTRONE_VITEST_INCLUDE_FILE: selector,
-      AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: selector,
+      MAX_VITEST_INCLUDE_FILE: selector,
+      MAX_VITEST_POST_SHARD_INCLUDE_FILE: selector,
     };
     prepareCompilerFixture(root, [
       "scripts/lib/vitest-resource-reporter.mts",
@@ -417,13 +417,13 @@ try {
             CI: "1",
             GITHUB_ACTIONS: "",
             GITHUB_REPOSITORY: "example/project",
-            AUROTRONE_VITEST_WORKER_CACHE: "1",
-            AUROTRONE_VITEST_COMPILER_TRACE_DIR: "",
-            AUROTRONE_VITEST_OBSERVATION_DIR: observationDirectory,
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_ONLY: "",
-            AUROTRONE_VITEST_OBSERVATION_AUDIT_CONFIG: "",
-            AUROTRONE_VITEST_INCLUDE_FILE: "",
-            AUROTRONE_VITEST_POST_SHARD_INCLUDE_FILE: "",
+            MAX_VITEST_WORKER_CACHE: "1",
+            MAX_VITEST_COMPILER_TRACE_DIR: "",
+            MAX_VITEST_OBSERVATION_DIR: observationDirectory,
+            MAX_VITEST_OBSERVATION_AUDIT_ONLY: "",
+            MAX_VITEST_OBSERVATION_AUDIT_CONFIG: "",
+            MAX_VITEST_INCLUDE_FILE: "",
+            MAX_VITEST_POST_SHARD_INCLUDE_FILE: "",
             NODE_OPTIONS: "",
             NODE_PATH: "",
             NAPI_RS_NATIVE_LIBRARY_PATH: "",

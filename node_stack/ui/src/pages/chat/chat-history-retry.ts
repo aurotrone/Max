@@ -1,6 +1,6 @@
-import { GatewayProtocolRequestTimeoutError } from "@aurotrone/gateway-client/browser";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { sleepWithAbort } from "@aurotrone/retry";
+import { GatewayProtocolRequestTimeoutError } from "@max/gateway-client/browser";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { sleepWithAbort } from "@max/retry";
 import {
   monotonicDeadlineAfter,
   remainingMonotonicMs,

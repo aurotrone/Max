@@ -11,7 +11,7 @@ These contracts are owned by `scripts/pr`; they do not authorize a public write 
 
 ## GitHub observations and publication
 
-`AUROTRONE_PR_GIT` selects the Git executable. Startup checks that binary with a
+`MAX_PR_GIT` selects the Git executable. Startup checks that binary with a
 10-second deadline before choosing wrapper code; Darwin process-identity Python
 calls use the same deadline. PR metadata, repository authority, writer identity,
 comments, contributor authors, and author permissions prefer REST, with GraphQL
@@ -50,11 +50,11 @@ still independently rereads complete source identity after the immutable fetch.
 Publication revalidates immediately before each Git/GraphQL write, after transport
 preparation, and compares the successful publication observation before acquisition.
 
-PR-branch publication defaults to `AUROTRONE_PR_PUSH_MODE=auto`. Signed ranges
+PR-branch publication defaults to `MAX_PR_PUSH_MODE=auto`. Signed ranges
 use Git; unsigned linear ranges use GitHub’s verified `createCommitOnBranch`
 route when head-repository metadata is available. A range containing a merge
 uses Git to preserve its parents and must pass the existing signature checks
-or have the explicit `AUROTRONE_ALLOW_UNSIGNED_GIT_PUSH=1` override. Signature
+or have the explicit `MAX_ALLOW_UNSIGNED_GIT_PUSH=1` override. Signature
 checks cover first-parent commits, or all non-baseline task commits when an
 authenticated publication baseline is present. The override does not
 change the unsigned-linear default. Explicit `graphql` mode still refuses merge
@@ -94,7 +94,7 @@ the raw GitHub CLI to get a landing through. `review-init` resolves the reposito
 with the local `gh browse` command and a child-only URL-printing launcher. Older
 Octopool versions reject this singleton command before their guarded best-effort
 path. Upgrade to Octopool 0.7.1 or later; setting an explicit
-host-qualified `GH_REPO=github.com/aurotrone/aurotrone` also avoids discovery while
+host-qualified `GH_REPO=github.com/max/Max` also avoids discovery while
 preserving the subsequent authoritative API checks.
 
 Ordinary immediate REST squash uses `gh api --method PUT repos/OWNER/REPO/pulls/NUMBER/merge-async
@@ -109,7 +109,7 @@ Existing auto/queue/admin and GraphQL-quota routes keep their own contracts; the
 explicit [prior-CI admin route](prior-ci.md) still uses the synchronous `/merge` endpoint.
 Async PUT and status GET prepend `-H 'X-Octopool-Require: merge-async-v1'` as the first
 API option, before `--hostname`. This requires the structural async merge guard in
-[Octopool PR #231](https://github.com/aurotrone/octopool/pull/231): older protected wrappers reject the marker before rewriting or native
+[Octopool PR #231](https://github.com/max/octopool/pull/231): older protected wrappers reject the marker before rewriting or native
 GitHub I/O. Upgrade Octopool if refused; never remove the marker or replay an
 uncertain intent. Native `gh` and empty rewrite policies pass the harmless header
 through without rewriting authority. No Worker deployment or credential change
@@ -118,7 +118,7 @@ The shared GitHub subprocess owner stages internal
 `--input -` payload bytes in a private temporary file, keeps child stdin empty,
 and removes the file after synchronous completion. Keep the explicit SHA even
 when newer Octopool can resolve a missing one. Auto-merge needs Octopool's protected auto-merge support
-(aurotrone/octopool#179), a numeric PR, `--squash --auto --match-head-commit SHA`,
+(max/octopool#179), a numeric PR, `--squash --auto --match-head-commit SHA`,
 an explicit `--subject`, and `--body-file`. The wrapper supplies GitHub's
 current-head `viewerMergeHeadlineText` preview so repository title defaults stay
 intact. Octopool 0.6.10 and `641ce3c` do not support that auto shape.

@@ -10,7 +10,7 @@ sidebarTitle: "Recipes"
 ## Common recipes
 
 Replace model IDs with exact names from `ollama list` or
-`aurotrone models list --provider ollama`.
+`max models list --provider ollama`.
 
 <AccordionGroup>
   <Accordion title="Local model with auto-discovery">
@@ -20,8 +20,8 @@ Replace model IDs with exact names from `ollama list` or
     ollama serve
     ollama pull gemma4
     export OLLAMA_API_KEY="ollama-local"
-    aurotrone models list --provider ollama
-    aurotrone models set ollama/gemma4
+    max models list --provider ollama
+    max models set ollama/gemma4
     ```
 
     Leave `models.providers.ollama` unset to use the default local endpoint, or
@@ -65,7 +65,7 @@ Replace model IDs with exact names from `ollama list` or
     }
     ```
 
-    `contextTokens` caps Aurotrone's active-input budget; `params.num_ctx` sets
+    `contextTokens` caps Max's active-input budget; `params.num_ctx` sets
     Ollama's request context. Keep them aligned when hardware cannot run the
     model's full advertised context.
 
@@ -89,7 +89,7 @@ Replace model IDs with exact names from `ollama list` or
     }
     ```
 
-    Or run `aurotrone onboard --auth-choice ollama-cloud` to save the key as an
+    Or run `max onboard --auth-choice ollama-cloud` to save the key as an
     `ollama-cloud` credential. See [Ollama Cloud](/providers/ollama-cloud).
 
   </Accordion>
@@ -171,7 +171,7 @@ Replace model IDs with exact names from `ollama list` or
     Native chat strips the active provider prefix: `ollama-large/qwen3.5:27b`
     reaches Ollama as `qwen3.5:27b`. If the installed tag itself starts with
     `ollama/`, keep that namespace after the provider: for example,
-    `aurotrone models set ollama/ollama/team-vision:latest`. With a custom provider, chat tries a model
+    `max models set ollama/ollama/team-vision:latest`. With a custom provider, chat tries a model
     name starting with `ollama/` exactly as written. For example,
     `ollama-fast/ollama/team-vision:latest` uses `ollama/team-vision:latest`
     when installed. Only if Ollama reports that exact model missing does chat
@@ -187,7 +187,7 @@ Replace model IDs with exact names from `ollama list` or
     App, interactive CLI, and non-interactive setup use a 32,768-token runtime
     context, or the model's native window if smaller. The advertised native window
     is retained separately; known cloud routes keep their hosted context.
-    Large file reads use Aurotrone's context-based paging. The native adapter
+    Large file reads use Max's context-based paging. The native adapter
     preserves those text pages and their continuation instructions; structured
     fallback data is bounded separately.
     Bound any explicit context override to what the host can support:
@@ -251,7 +251,7 @@ Replace model IDs with exact names from `ollama list` or
 ```
 
 Custom provider ids work the same way: for a ref using the active provider
-prefix, such as `ollama-spark/qwen3:32b`, Aurotrone strips that prefix before
+prefix, such as `ollama-spark/qwen3:32b`, Max strips that prefix before
 calling Ollama, sending `qwen3:32b`.
 
 For slow local models, prefer provider-scoped tuning before raising the whole
@@ -287,16 +287,16 @@ model when first-turn load time is the bottleneck.
 # Ollama daemon visible to this machine
 curl http://127.0.0.1:11434/api/tags
 
-# Aurotrone catalog and selected model
-aurotrone models list --provider ollama
-aurotrone models status
+# Max catalog and selected model
+max models list --provider ollama
+max models status
 
 # Direct model smoke
-aurotrone infer model run \
+max infer model run \
   --model ollama/gemma4 \
   --prompt "Reply with exactly: ok"
 ```
 
 For remote hosts, replace `127.0.0.1` with the `baseUrl` host. If `curl`
-works but Aurotrone does not, check whether the Gateway runs on a different
+works but Max does not, check whether the Gateway runs on a different
 machine, container, or service account.

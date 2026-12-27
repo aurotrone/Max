@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sha256File } from "@aurotrone/fs-safe/durability";
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sha256File } from "@max/fs-safe/durability";
+import { walkDirectory } from "@max/fs-safe/walk";
+import type { AnyAgentTool } from "max/plugin-sdk/agent-harness-runtime";
 import {
   ARCHIVE_LIMIT_ERROR_CODE,
   ArchiveLimitError,
   extractArchive,
-} from "aurotrone/plugin-sdk/archive";
-import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
-import { textResult } from "aurotrone/plugin-sdk/tool-results";
+} from "max/plugin-sdk/archive";
+import { saveMediaBuffer } from "max/plugin-sdk/media-store";
+import { textResult } from "max/plugin-sdk/tool-results";
 import { DIR_FETCH_ARCHIVE_POLICY } from "../shared/dir-fetch-archive.js";
 import {
   DIR_FETCH_DEFAULT_MAX_BYTES,

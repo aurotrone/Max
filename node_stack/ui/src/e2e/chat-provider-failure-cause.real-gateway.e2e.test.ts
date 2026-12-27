@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { buildControlUiSessionEntryUrl } from "../../../src/gateway/control-ui-session-entry-path.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.js";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
 import {
@@ -16,7 +16,7 @@ import { pairFixture } from "./chat-lifecycle.test-support.ts";
 import { callGateway, createChatGatewayInstance } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 let upstreamRequests = 0;
 let blankToolStream = false;
 const opaqueDiagnostic = "Private provider diagnostic fixture-marker /fixture/internal";
@@ -184,7 +184,7 @@ suite.define(() => {
           const failure = failures.last();
           await openPrivateChatDocument(page, entryUrl);
           await failure.waitFor();
-          const shot = process.env.AUROTRONE_E2E_SHOT;
+          const shot = process.env.MAX_E2E_SHOT;
           if (shot) {
             await page.screenshot({ path: `${shot}-collapsed.png`, animations: "disabled" });
           }
@@ -238,7 +238,7 @@ suite.define(() => {
         const failure = page.locator("[data-run-failure] .chat-run-failure").first();
         await failure.waitFor({ timeout: 60_000 });
         expect(upstreamRequests).toBeGreaterThan(0);
-        const shot = process.env.AUROTRONE_E2E_SHOT;
+        const shot = process.env.MAX_E2E_SHOT;
         if (shot) {
           await page.screenshot({ path: shot });
         }
@@ -248,8 +248,8 @@ suite.define(() => {
         );
         const description = failure.locator(".chat-run-failure__description");
         expect(await description.isVisible()).toBe(true);
-        expect(await description.textContent()).toBe("Check or replace the key Aurotrone uses.");
-        expect(await failure.textContent()).not.toContain("aurotrone configure");
+        expect(await description.textContent()).toBe("Check or replace the key Max uses.");
+        expect(await failure.textContent()).not.toContain("max configure");
         expect(await failure.getByRole("button", { name: "Try again", exact: true }).count()).toBe(
           0,
         );
@@ -262,9 +262,9 @@ suite.define(() => {
           "API key rejected",
         );
         expect(await stored.locator(".chat-run-failure__description").textContent()).toBe(
-          "Check or replace the key Aurotrone uses.",
+          "Check or replace the key Max uses.",
         );
-        expect(await stored.textContent()).not.toContain("aurotrone configure");
+        expect(await stored.textContent()).not.toContain("max configure");
         expect(await page.locator("[data-run-failure]").count()).toBe(1);
         const models = stored.getByRole("button", { name: "Open Models", exact: true });
         expect(await stored.locator("a[href]").count()).toBe(0);
@@ -324,7 +324,7 @@ suite.define(() => {
         const { messages } = JSON.parse(
           await callGateway(instance, "chat.history", { sessionKey }),
         ) as {
-          messages: Array<{ aurotroneRunError?: { cause?: unknown } }>;
+          messages: Array<{ maxRunError?: { cause?: unknown } }>;
         };
         const cause = {
           provider: "route-fixture",
@@ -333,7 +333,7 @@ suite.define(() => {
         };
         expect({
           terminalDetails,
-          savedCauses: messages.flatMap((message) => message.aurotroneRunError?.cause ?? []),
+          savedCauses: messages.flatMap((message) => message.maxRunError?.cause ?? []),
         }).toEqual({ terminalDetails: [expect.objectContaining(cause)], savedCauses: [cause] });
         const choose = notice.getByRole("button", { name: "Choose another model", exact: true });
         await choose.waitFor();
@@ -454,7 +454,7 @@ suite.define(() => {
           await page.getByText(prompt, { exact: true }).waitFor();
           const failure = page.locator(`[data-run-failure="${runId}"] .chat-run-failure`);
           await failure.waitFor();
-          const shot = process.env.AUROTRONE_E2E_SHOT;
+          const shot = process.env.MAX_E2E_SHOT;
           if (shot) {
             await page.screenshot({ path: `${shot}-${status}.png`, animations: "disabled" });
           }
@@ -589,10 +589,10 @@ suite.define(() => {
             await callGateway(instance, "chat.history", { sessionKey }),
           ) as {
             messages: Array<{
-              aurotroneRunError?: { cause?: unknown; presentation?: { description?: string } };
+              maxRunError?: { cause?: unknown; presentation?: { description?: string } };
             }>;
           };
-          const failures = messages.flatMap((message) => message.aurotroneRunError ?? []);
+          const failures = messages.flatMap((message) => message.maxRunError ?? []);
           expect(failures.map((failure) => failure.cause)).toEqual([
             { provider: "rate-limit-unknown", model: "current", failoverReason: "rate_limit" },
           ]);

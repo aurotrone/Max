@@ -16,7 +16,7 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { deleteSessionEntryRows } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -24,12 +24,12 @@ import {
 import { createMockPluginRegistry } from "../plugins/hooks.test-fixtures.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { runMaxAgentWriteTransaction } from "../state/max-agent-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import { captureGrant, request as requestMcp, toolCall } from "./mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer } from "./mcp-http.js";
@@ -59,18 +59,18 @@ const childEntry: SessionEntry = {
   inheritedToolPolicyVersion: 1,
 };
 
-let state: AurotroneTestState;
-let config: AurotroneConfig;
+let state: MaxTestState;
+let config: MaxConfig;
 let runtime: Awaited<ReturnType<typeof startLoopbackServerForTest>>["runtime"];
 const admissions: PreparedAgentRunAdmission[] = [];
 const grants: string[] = [];
 const captures: string[] = [];
 
 beforeAll(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-mcp-completion-lineage-",
+  state = await createMaxTestState({
+    prefix: "max-mcp-completion-lineage-",
     layout: "state-only",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   config = {
     agents: {
@@ -82,7 +82,7 @@ beforeAll(async () => {
   };
   await state.writeConfig(config);
   setRuntimeConfigSnapshot(config);
-  openAurotroneStateDatabase();
+  openMaxStateDatabase();
   ({ runtime } = await startLoopbackServerForTest());
 });
 
@@ -112,7 +112,7 @@ async function seedLineage(child: Partial<SessionEntry> = {}, sourceKey = childK
 }
 
 async function removeChild() {
-  runAurotroneAgentWriteTransaction((database) => deleteSessionEntryRows(database, childKey), {
+  runMaxAgentWriteTransaction((database) => deleteSessionEntryRows(database, childKey), {
     agentId: "main",
   });
   clearSessionStoreCacheForTest();

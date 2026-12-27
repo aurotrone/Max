@@ -1,13 +1,13 @@
 ---
-summary: "Runway video generation setup in Aurotrone"
+summary: "Runway video generation setup in Max"
 title: "Runway"
 read_when:
-  - You want to use Runway video generation in Aurotrone
+  - You want to use Runway video generation in Max
   - You need the Runway API key/env setup
   - You want to make Runway the default video provider
 ---
 
-Aurotrone ships a bundled `runway` provider for hosted video generation, enabled by default, registered against the `videoGenerationProviders` contract.
+Max ships a bundled `runway` provider for hosted video generation, enabled by default, registered against the `videoGenerationProviders` contract.
 
 | Property        | Value                                                             |
 | --------------- | ----------------------------------------------------------------- |
@@ -24,12 +24,12 @@ Aurotrone ships a bundled `runway` provider for hosted video generation, enabled
 <Steps>
   <Step title="Set the API key">
     ```bash
-    aurotrone onboard --auth-choice runway-api-key
+    max onboard --auth-choice runway-api-key
     ```
   </Step>
   <Step title="Set Runway as the default video provider">
     ```bash
-    aurotrone config set agents.defaults.mediaModels.video.primary "runway/gen4.5"
+    max config set agents.defaults.mediaModels.video.primary "runway/gen4.5"
     ```
   </Step>
   <Step title="Generate a video">
@@ -47,14 +47,14 @@ The provider exposes six Runway models split across three modes. The same model 
 | Image-to-video | `gen4.5`, `gen4_turbo`, `veo3.1`, `veo3.1_fast`, `veo3` | 1 local or remote image |
 | Video-to-video | `aleph2`                                                | 1 local or remote video |
 
-Aurotrone sends local images and videos inline when they fit
+Max sends local images and videos inline when they fit
 [Runway's data URI limit](https://docs.dev.runwayml.com/openapi.json).
-For larger inputs, Aurotrone uploads the image or video and sends Runway a
+For larger inputs, Max uploads the image or video and sends Runway a
 temporary reference. Runway requires purchased credits for
 [temporary uploads](https://docs.dev.runwayml.com/assets/uploads/) (checked December 12, 2026).
 Remote images and videos keep their original URLs.
 
-For `veo3.1` and `veo3.1_fast`, Aurotrone defaults to 4 seconds and accepts
+For `veo3.1` and `veo3.1_fast`, Max defaults to 4 seconds and accepts
 4, 6, or 8 seconds. It rounds fractional durations before checking them, so a
 request for 5.9 seconds becomes 6 seconds.
 
@@ -63,7 +63,7 @@ audio, with or without a reference image. `audio: true` requests audio; omitting
 it keeps Runway’s default of generating audio. Audio inclusion affects pricing
 ([Runway request schema](https://docs.dev.runwayml.com/openapi.json), checked December 20, 2026).
 
-Aurotrone also recognizes the legacy `veo3` setting, which defaults to 8 seconds
+Max also recognizes the legacy `veo3` setting, which defaults to 8 seconds
 and accepts only 8. For new requests, use a model in
 [Runway's current catalog](https://docs.dev.runwayml.com/guides/models/).
 
@@ -107,12 +107,12 @@ and redirects are checked for private-network targets before connecting.
 
 <AccordionGroup>
   <Accordion title="Environment variable aliases">
-    Aurotrone recognizes both `RUNWAYML_API_SECRET` (preferred) and `RUNWAY_API_KEY`.
+    Max recognizes both `RUNWAYML_API_SECRET` (preferred) and `RUNWAY_API_KEY`.
     Either variable authenticates the Runway provider.
   </Accordion>
 
   <Accordion title="Task polling">
-    Runway uses a task-based API. After submitting a generation request, Aurotrone
+    Runway uses a task-based API. After submitting a generation request, Max
     polls `GET /v1/tasks/{id}` until the video is ready. No additional
     configuration is needed for the polling behavior.
   </Accordion>

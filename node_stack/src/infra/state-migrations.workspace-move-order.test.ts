@@ -8,7 +8,7 @@ import {
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 import { readReceipt } from "./state-migrations.workspace-setup-receipts.js";
 import { useWorkspaceMigrationTestFixture } from "./state-migrations.workspace-setup.test-support.js";
@@ -22,7 +22,7 @@ describe("Doctor workspace move ordering", () => {
     fs.mkdirSync(bundledRoot);
     const context = {
       ...fixture,
-      env: { ...fixture.env, AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot },
+      env: { ...fixture.env, MAX_BUNDLED_PLUGINS_DIR: bundledRoot },
     };
     const alias = path.join(context.homeDir, "workspace-alias");
     const moved = path.join(context.homeDir, "moved-workspace");
@@ -42,7 +42,7 @@ describe("Doctor workspace move ordering", () => {
       setupCompletedAt: "2026-07-15T10:01:00.000Z",
     };
     const raw = JSON.stringify(milestones);
-    const sourceName = "aurotrone-workspace-state.json";
+    const sourceName = "max-workspace-state.json";
     fs.writeFileSync(path.join(context.workspaceDir, sourceName), raw);
     const source = (await detect(configured)).sources.find((entry) => entry.kind === "setup")!;
     expect((await migrate(configured)).warnings).toEqual([]);
@@ -89,7 +89,7 @@ describe("Doctor workspace move ordering", () => {
         )?.removedSource,
       ).toBe(true);
     } finally {
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
     }
   });
 });

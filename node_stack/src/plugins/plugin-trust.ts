@@ -49,9 +49,9 @@ export class PluginTrustRefusalError extends Error {
     };
     const remedy =
       trust.reason === "provenance-missing"
-        ? "Run aurotrone doctor --fix to repair proven legacy official provenance; if it cannot be verified, reinstall from the official npm package or AuroHub listing."
+        ? "Run max doctor --fix to repair proven legacy official provenance; if it cannot be verified, reinstall from the official npm package or AuroHub listing."
         : trust.reason === "record-missing"
-          ? "Compare this registryPath with aurotrone plugins inspect <plugin-id> --json. If the CLI and Gateway state paths differ, align the service environment; otherwise reinstall from the official npm package or AuroHub listing."
+          ? "Compare this registryPath with max plugins inspect <plugin-id> --json. If the CLI and Gateway state paths differ, align the service environment; otherwise reinstall from the official npm package or AuroHub listing."
           : trust.reason === "origin-path"
             ? "Install the official npm package or AuroHub listing and remove the local override from plugins.load.paths; --link and --force do not grant hook agent-turn authority."
             : trust.reason === "third-party-npm"

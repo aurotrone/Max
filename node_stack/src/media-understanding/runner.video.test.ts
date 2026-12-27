@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
 import type { MediaUnderstandingModelConfig } from "../config/types.tools.js";
 import { mediaModels } from "./media-config.test-support.js";
@@ -36,7 +36,7 @@ vi.mock("../agents/model-auth.js", async () => {
   return createAvailableModelAuthMockModule();
 });
 
-function videoConfig(models?: MediaUnderstandingModelConfig[]): AurotroneConfig {
+function videoConfig(models?: MediaUnderstandingModelConfig[]): MaxConfig {
   return {
     models: {
       providers: {
@@ -50,7 +50,7 @@ function videoConfig(models?: MediaUnderstandingModelConfig[]): AurotroneConfig 
 function nativeVideoConfig(
   input: ModelDefinitionConfig["input"] = ["text", "video"],
   api: ModelProviderConfig["api"] = "openai-completions",
-): AurotroneConfig {
+): MaxConfig {
   return {
     models: mediaModels("lmstudio", "video-model", input, {
       api,
@@ -61,10 +61,10 @@ function nativeVideoConfig(
 
 function runVideo(
   provider: MediaUnderstandingProvider,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   activeModel?: RunParams["activeModel"],
 ) {
-  return runMediaFixture("video", "aurotrone-video", {
+  return runMediaFixture("video", "max-video", {
     cfg,
     providerRegistry: new Map([[provider.id, provider]]),
     activeModel,
@@ -90,7 +90,7 @@ async function runNativeVideo(ctx: RunParams["ctx"]) {
 }
 
 describe("runCapability video", () => {
-  it.each<[string, AurotroneConfig, string, ModelProviderConfig["api"]?]>([
+  it.each<[string, MaxConfig, string, ModelProviderConfig["api"]?]>([
     ["configured video", nativeVideoConfig(), handoff],
     ["text-only model", nativeVideoConfig(["text"]), "no-model"],
     ["another API", nativeVideoConfig(["text", "video"], "openai-responses"), "no-model"],
@@ -109,8 +109,8 @@ describe("runCapability video", () => {
   });
 
   it("hands off every local video despite the default understanding attachment limit", async () => {
-    await withVideoFixture("aurotrone-video-first", async (first) => {
-      await withVideoFixture("aurotrone-video-second", async (second) => {
+    await withVideoFixture("max-video-first", async (first) => {
+      await withVideoFixture("max-video-second", async (second) => {
         const ctx = { media: [...first.ctx.media, ...second.ctx.media] };
         const result = await runNativeVideo(ctx);
         expect(result.decision.attachmentDispositions).toEqual({

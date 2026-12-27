@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createComponent, createSignal } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
@@ -430,7 +430,7 @@ describe("direct thread avatar mode", () => {
 
 describe("chat code-block copy", () => {
   it("does not decode unmarked raw data-code payloads that start with the block-art prefix", async () => {
-    const payload = 'aurotrone:block-art-code:"literal"';
+    const payload = 'max:block-art-code:"literal"';
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     const container = renderChatView();
@@ -494,8 +494,8 @@ describe("chat transcript rendering", () => {
   const fallback = (id: string, restored = false) => ({
     role: "assistant",
     content: "",
-    __aurotrone: { id },
-    aurotroneDeliveryMirror: {
+    __max: { id },
+    maxDeliveryMirror: {
       kind: "model-fallback",
       runId: id,
       ...(restored ? { phase: "restored" } : {}),
@@ -583,8 +583,8 @@ describe("chat transcript rendering", () => {
         const entry = fallback(id, restore);
         return {
           ...entry,
-          aurotroneDeliveryMirror: {
-            ...entry.aurotroneDeliveryMirror,
+          maxDeliveryMirror: {
+            ...entry.maxDeliveryMirror,
             runId: "run",
             ...(restore ? { fromModel: model } : { toModel: model }),
           },
@@ -618,7 +618,7 @@ describe("chat transcript rendering", () => {
       {
         role: "user",
         content: "Gateway reconnected",
-        __aurotrone: { id: "status" },
+        __max: { id: "status" },
         provenance: { kind: "internal_system", sourceTool: "restart-sentinel" },
       },
       { id: "saved", role: "assistant", content: "Saved answer" },
@@ -646,8 +646,8 @@ describe("chat transcript rendering", () => {
     renderChatInto(container, { transcript, messages: [question] });
     await waitForElement(container, ".chat-virtual-row");
     const change = fallback("new");
-    change.aurotroneDeliveryMirror.fromModel = "a".repeat(400);
-    change.aurotroneDeliveryMirror.toModel = "b".repeat(400);
+    change.maxDeliveryMirror.fromModel = "a".repeat(400);
+    change.maxDeliveryMirror.toModel = "b".repeat(400);
     const excerpt = "x".repeat(497) + "end";
     renderChatInto(container, {
       transcript,
@@ -907,7 +907,7 @@ describe("chat transcript rendering", () => {
         );
       }
       expect(mixedAnnouncement).toBe(
-        "settings.toml: Not sent. Aurotrone can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file. Partial result",
+        "settings.toml: Not sent. Max can’t attach this file type. If the file is saved in this session, download it from Files, or ask the agent for a ZIP containing the original file. Partial result",
       );
     },
   );
@@ -985,7 +985,7 @@ describe("chat loading skeleton", () => {
   it("retires only the exact saved Talk entries, retaining unsaved speech and repeated words", async () => {
     const container = renderChatView({
       realtimeTalkActive: true,
-      messages: [{ role: "user", content: "Repeated words", __aurotrone: { id: "voice:call:1" } }],
+      messages: [{ role: "user", content: "Repeated words", __max: { id: "voice:call:1" } }],
       readRealtimeTalkConversation: () => [
         {
           id: "u1",
@@ -1331,14 +1331,14 @@ describe("chat voice controls", () => {
       onToggleRealtimeTalk,
     });
     try {
-      const host = requireElement(container, "aurotrone-microphone-activity", "voice meter");
+      const host = requireElement(container, "max-microphone-activity", "voice meter");
       const canvas = await waitForSolid(() => requireElement(host, "canvas", "decorative canvas"));
       expect(canvas.hasAttribute("data-ready")).toBe(false);
 
       inputLevel.set(0.8);
       flush();
       await waitForSolid(() => expect(getContext.mock.contexts).toContain(canvas));
-      expect(container.querySelector("aurotrone-microphone-activity")).toBe(host);
+      expect(container.querySelector("max-microphone-activity")).toBe(host);
       expect(host.getAttribute("data-level")).toBe("0.8");
       expect(canvas.hasAttribute("data-ready")).toBe(false);
       expectDefined(
@@ -2030,7 +2030,7 @@ describe("chat attachment picker", () => {
     chat.dispatchEvent(createDragEvent("dragleave"));
     expect(chat.hasAttribute("data-attachment-drop-active")).toBe(false);
 
-    chat.dispatchEvent(createDragEvent("dragenter", ["application/x-aurotrone-session"]));
+    chat.dispatchEvent(createDragEvent("dragenter", ["application/x-max-session"]));
     expect(chat.hasAttribute("data-attachment-drop-active")).toBe(false);
   });
 
@@ -2212,7 +2212,7 @@ describe("chat attachment picker", () => {
   it("opens the scoped camera dialog instead of a file picker and attaches its photo", async () => {
     const onAttachmentsChange = vi.fn();
     const container = renderChatView({ onAttachmentsChange });
-    const camera = container.querySelector("aurotrone-chat-camera-capture");
+    const camera = container.querySelector("max-chat-camera-capture");
     if (!camera) {
       throw new Error("Missing camera capture dialog");
     }
@@ -2819,9 +2819,9 @@ describe("chat model controls", () => {
   });
 
   it.each([
-    ["an implicit default runtime change", false, "aurotrone", undefined, true],
+    ["an implicit default runtime change", false, "max", undefined, true],
     ["a pending same-model switch", true, "codex", "codex", false],
-    ["a different session runtime", false, "aurotrone", "codex", false],
+    ["a different session runtime", false, "max", "codex", false],
     ["missing session runtime provenance", false, undefined, "codex", false],
   ] as const)(
     "does not pair a stale session budget with %s",
@@ -2891,14 +2891,14 @@ describe("chat model controls", () => {
         id: "google/gemma-4-26b-a4b-it",
         name: "Gemma 4",
         provider: "google",
-        agentRuntime: { id: "aurotrone", source: "implicit" },
+        agentRuntime: { id: "max", source: "implicit" },
       },
       {
         id: "google/gemma-4-26b-a4b-it",
         name: "Gemma 4",
         provider: "openrouter",
         contextWindow: 1_000_000,
-        agentRuntime: { id: "aurotrone", source: "implicit" },
+        agentRuntime: { id: "max", source: "implicit" },
       },
     ];
     state.sessionsResult = createSessionsListResult({
@@ -2908,7 +2908,7 @@ describe("chat model controls", () => {
       defaultsProvider: "openrouter",
     });
     state.sessionsResult.sessions[0]!.agentRuntime = {
-      id: "aurotrone",
+      id: "max",
       source: "implicit",
     };
     state.sessionsResult.sessions[0]!.contextTokens = 272_000;
@@ -3427,7 +3427,7 @@ describe("right-click Reply", () => {
       if (working) {
         expect(getContextMenuAction("Rewind to here").disabled).toBe(true);
         expect(getContextMenuAction("Fork from here").disabled).toBe(true);
-        expect(getContextMenuAction("Rewind to here").closest("aurotrone-tooltip")?.content).toBe(
+        expect(getContextMenuAction("Rewind to here").closest("max-tooltip")?.content).toBe(
           "Rewind is unavailable while the agent is working",
         );
         return;
@@ -3502,7 +3502,7 @@ describe("right-click Reply", () => {
     const confirmationTrigger = document.createElement("button");
     confirmationOwner.appendChild(confirmationTrigger);
     section.appendChild(confirmationOwner);
-    window.localStorage.removeItem("aurotrone:skip-rewind-confirm");
+    window.localStorage.removeItem("max:skip-rewind-confirm");
     chatMessageConfirmation.openChatRewindConfirmation(confirmationTrigger, vi.fn());
     const confirmation = document.querySelector<HTMLElement>(".chat-confirm-popover");
     const { bubble } = appendChatBubble(container, { text: "open message actions" });

@@ -1,5 +1,5 @@
-import { sha256Hex as hashStoreKey } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sha256Hex as hashStoreKey } from "max/plugin-sdk/node-crypto-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 export const DEVICE_PAIR_NOTIFY_SUBSCRIBER_NAMESPACE = "notify-subscribers";
 export const DEVICE_PAIR_NOTIFY_SEEN_REQUEST_NAMESPACE = "notify-seen-requests";

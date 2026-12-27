@@ -12,12 +12,12 @@ import { registerClonedProjectRegistry } from "../projects/project-registry.test
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
 import { readGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { MaxStateLeaseError } from "../state/max-state-lease.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { publishGitHubWorktree } from "./github-publication-publish.js";
 import { admitGitHubPublicationRequester } from "./github-publication-requester.js";
 import {
@@ -69,7 +69,7 @@ it.each([
 ] as const)(
   "continues publication through the actual Gateway handoff: %s",
   (scenario) =>
-    withAurotroneTestState({ label: "publication-handoff" }, async (state) => {
+    withMaxTestState({ label: "publication-handoff" }, async (state) => {
       const actual =
         await vi.importActual<typeof import("../process/exec.js")>("../process/exec.js");
       mocked.run.mockImplementation(actual.runCommandBuffered);
@@ -167,7 +167,7 @@ it.each([
         await fs.writeFile(path.join(cloud, "published-only.ignored"), "cloud publication only\n");
         git(cloud, "add", "-f", "published-only.ignored");
       }
-      git(cloud, "commit", "-qam", "Cloud\n\nAurotrone-Publication: prior-cloud-publication");
+      git(cloud, "commit", "-qam", "Cloud\n\nMax-Publication: prior-cloud-publication");
       const publishedHead = git(cloud, "rev-parse", "HEAD");
       git(cloud, "push", "origin", repository.branch);
       const { staged: priorCheckpoint, digest: priorDigest } = await checkpoint(
@@ -382,7 +382,7 @@ it.each([
       };
       ensureGitHubPublicationStore();
       const requestId = "local-publication";
-      runAurotroneStateWriteTransaction(({ db }) =>
+      runMaxStateWriteTransaction(({ db }) =>
         insertGitHubPublicationRequest(db, {
           request: { ...scope, idempotencyKey: "local", title: "Continue" },
           requestId,
@@ -405,7 +405,7 @@ it.each([
       const requester = await admitGitHubPublicationRequester(scope, {
         stored: readGitHubPublicationSessionLifecycle(
           { publicationKind: "shared", requestId },
-          openAurotroneStateDatabase().db,
+          openMaxStateDatabase().db,
         )?.requester_authority_json,
         getCommittedRuntimeConfig: () => cfg,
       });
@@ -443,13 +443,13 @@ it.each([
   120000,
 );
 it("can hold publisher exclusion during an existing reclaim claim without taking repository admission", async () => {
-  await withAurotroneTestState({ label: "handoff-exclusion" }, async () => {
+  await withMaxTestState({ label: "handoff-exclusion" }, async () => {
     const { seedActivePlacement, REQUEST } =
       await import("./worker-environments/placement-dispatch-test-fixtures.js");
     const { placementTurnOwner } = await import("./worker-environments/placement-record.js");
     const { seedAttachedPlacementEnvironment } =
       await import("./worker-environments/placement-test-fixtures.js");
-    const database = openAurotroneStateDatabase();
+    const database = openMaxStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database });
     const owner = { environmentId: "handoff-worker", ownerEpoch: 1 };
     seedAttachedPlacementEnvironment(database, { ...owner, sessionId: REQUEST.sessionId });
@@ -478,7 +478,7 @@ it("can hold publisher exclusion during an existing reclaim claim without taking
       await expect(
         placements.withWorkspaceExclusion(REQUEST.sessionId, async () => {}),
       ).rejects.toMatchObject({
-        code: "AUROTRONE_STATE_LEASE_HELD",
+        code: "MAX_STATE_LEASE_HELD",
         outcome: { kind: "held", holder: { owner: expect.any(String), epoch: expect.any(Number) } },
       });
       assertOwned();
@@ -486,8 +486,8 @@ it("can hold publisher exclusion during an existing reclaim claim without taking
     });
     expect(entered).toBe(true);
     expect(placements.validateWorkspaceResultClaim(claim)).toBe(true);
-    const operationFailure = new AurotroneStateLeaseError("Nested operation refused admission", {
-      code: "AUROTRONE_STATE_LEASE_HELD",
+    const operationFailure = new MaxStateLeaseError("Nested operation refused admission", {
+      code: "MAX_STATE_LEASE_HELD",
     });
     await expect(
       placements.withWorkspaceExclusion(REQUEST.sessionId, async () => {

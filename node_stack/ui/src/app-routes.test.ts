@@ -118,11 +118,11 @@ it("prepares a cold page's selected language before returning its renderer", asy
     await vi.waitFor(() => expect(loadPage).toHaveBeenCalledOnce());
     expect(settled).toBe(false);
     expect(loadUnopened).not.toHaveBeenCalled();
-    page.resolve({ default: { searchPage: { queryDefault: "Aurotrone Dokumentation" } } });
+    page.resolve({ default: { searchPage: { queryDefault: "Max Dokumentation" } } });
     await loading;
-    expect(i18n.t("searchPage.queryDefault")).toBe("Aurotrone Dokumentation");
+    expect(i18n.t("searchPage.queryDefault")).toBe("Max Dokumentation");
   } finally {
-    page.resolve({ default: { searchPage: { queryDefault: "Aurotrone Dokumentation" } } });
+    page.resolve({ default: { searchPage: { queryDefault: "Max Dokumentation" } } });
     await loading;
     await i18n.setLocale("en");
   }
@@ -136,7 +136,7 @@ it.each([
   ["/ui/settings/plugins/discover?query=calendar#featured", "/ui/plugins?query=calendar#featured"],
   [
     "/ui/plugins/ch_QG9wZW5jbGF3L2xpbmVhcg?probe=1#catalog",
-    "/ui/plugins/aurotrone/linear?probe=1#catalog",
+    "/ui/plugins/max/linear?probe=1#catalog",
   ],
 ])("canonicalizes bookmark and history entry %s", async (requestedUrl, expectedUrl) => {
   const location = (url: string) => {
@@ -193,7 +193,7 @@ it.each([
 });
 
 it("leaves embedded Settings intact and intercepts the requested URL before canonicalization", async () => {
-  vi.stubGlobal("__AUROTRONE_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
+  vi.stubGlobal("__MAX_NATIVE_EMBED__", { platform: "ios", formFactor: "phone" });
   const router = createApplicationRouter();
   const settings = router.getRoute("settings")!;
   const component = vi.spyOn(settings, "component").mockResolvedValue({ renderSolid: () => null });

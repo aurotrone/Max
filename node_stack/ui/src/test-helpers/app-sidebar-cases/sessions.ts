@@ -59,7 +59,7 @@ async function mountRow(key: string, patch: Partial<GatewaySessionRow>) {
     new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
   );
   await sidebar.updateComplete;
-  const menu = required(sidebar.querySelector<TestSessionMenu>("aurotrone-session-menu"));
+  const menu = required(sidebar.querySelector<TestSessionMenu>("max-session-menu"));
   await menu.updateComplete;
   return { sidebar, sessions, menu };
 }
@@ -81,7 +81,7 @@ describe("AppSidebar session sort persistence", () => {
     expect(firstSidebar.sessionSortMode).toBe("updated");
 
     firstSidebar.setSessionSortMode("created");
-    expect(localStorage.getItem("aurotrone:sidebar:sessions:sort-mode")).toBe("created");
+    expect(localStorage.getItem("max:sidebar:sessions:sort-mode")).toBe("created");
 
     document.body.replaceChildren();
     const second = await mountSidebar(gateway, createSessions("main", ["agent:main:session-a"]));
@@ -207,7 +207,7 @@ describe("AppSidebar session source lifecycle", () => {
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true }),
     );
     await sidebar.updateComplete;
-    expect(sidebar.querySelector("aurotrone-session-menu")).toBeNull();
+    expect(sidebar.querySelector("max-session-menu")).toBeNull();
     expect(row.classList.contains("sidebar-recent-session--menu-open")).toBe(false);
   });
 

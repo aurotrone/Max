@@ -18,7 +18,7 @@ describe("sync-labels", () => {
     execFileSyncMock.mockReset();
     execFileSyncMock.mockImplementation((command: string, args?: readonly string[]) => {
       if (command === "git") {
-        return "https://github.com/aurotrone/aurotrone.git\n";
+        return "https://github.com/max/Max.git\n";
       }
       if (command === "gh" && args?.some((arg) => arg.includes("/labels?"))) {
         return "[]";

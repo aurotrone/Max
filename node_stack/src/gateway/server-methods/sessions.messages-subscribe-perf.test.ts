@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../../state/max-state-db.js";
 import { createOperatorApprovalSessionEventRuntime } from "../operator-approval-session-events.js";
 import * as store from "../operator-approval-store.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     clearRuntimeConfigSnapshot();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 it("shares approval replay across 64 subscribers during unrelated approval activity", async () => {
   const stateDir = tempDirs.make("subscribe-approval-perf-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const databaseOptions = { env: process.env };
   const cfg = { agents: { entries: { main: {} } } };
   setRuntimeConfigSnapshot(cfg);

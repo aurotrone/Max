@@ -6,8 +6,8 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { hasNodeErrorCode } from "max/plugin-sdk/path-existence-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureMirrorBaseline,
@@ -96,11 +96,11 @@ describe("replaceDirectoryContents", () => {
   });
 
   it("protects a physical shadow alias but publishes deletions of distinct siblings", async () => {
-    const shadow = ".aurotrone/sandbox-skills";
-    const spelling = ".aurotrone/ſandbox-skills";
+    const shadow = ".max/sandbox-skills";
+    const spelling = ".max/ſandbox-skills";
     await writeFiles(target, { [spelling + "/note"]: "host" });
     await writeFiles(target, { [shadow + "/protected"]: "host" });
-    const aliases = (await fs.readdir(path.join(target, ".aurotrone"))).length === 1;
+    const aliases = (await fs.readdir(path.join(target, ".max"))).length === 1;
     await stageDirectoryContents({ sourceDir: target, targetDir: outside });
     const isShadow = await createMirrorShadowMatcher(target, [shadow]);
     const baseline = new Map<string, string>();
@@ -121,14 +121,14 @@ describe("replaceDirectoryContents", () => {
   });
 
   it("reports an inconclusive shadow lookup instead of silently skipping a new file", async () => {
-    const relative = ".aurotrone/résumé.txt";
-    const parent = path.join(target, ".aurotrone");
+    const relative = ".max/résumé.txt";
+    const parent = path.join(target, ".max");
     await fs.mkdir(parent);
     await writeFiles(source, { [relative]: "sandbox save" });
     const mirror = {
       sourceDir: source,
       targetDir: target,
-      isShadow: await createMirrorShadowMatcher(target, [".aurotrone/sandbox-skills"]),
+      isShadow: await createMirrorShadowMatcher(target, [".max/sandbox-skills"]),
     };
     {
       const probeParent = fsSync.realpathSync.native(parent);
@@ -141,7 +141,7 @@ describe("replaceDirectoryContents", () => {
         return mkdir(...args);
       });
       await expect(replaceDirectoryContents(mirror)).rejects.toThrow(
-        `could not determine whether "${relative}" refers to the host-owned path ".aurotrone/sandbox-skills"`,
+        `could not determine whether "${relative}" refers to the host-owned path ".max/sandbox-skills"`,
       );
       await expectPathMissing(path.join(target, relative));
     }
@@ -201,7 +201,7 @@ describe("replaceDirectoryContents", () => {
       const result = replaceDirectoryContents(mirror);
       await expect(result).rejects.toThrow('OpenShell mirror conflict at "report"');
       const copies = (await fs.readdir(fixtureRoot)).filter((name) =>
-        name.startsWith("aurotrone-openshell-conflict-"),
+        name.startsWith("max-openshell-conflict-"),
       );
       expect(copies).toHaveLength(1);
       const saved = path.join(fixtureRoot, copies[0]!, "sandbox-version");
@@ -332,12 +332,12 @@ describe("replaceDirectoryContents", () => {
     "%s excludes nested repository metadata without reserving stage-shaped user names",
     async (mode) => {
       const ordinary = {
-        ".aurotrone-mirror-backup": "backup",
-        "project/.aurotrone-mirror-config/.gitignore": "*\n",
-        "project/.aurotrone-mirror-config/previous": "user data",
-        "project/.AUROTRONE-MIRROR-report": "report",
-        "project/.aurotrone-mirror-output": "sandbox output",
-        "src/.aurotrone-mirror-notes.txt": "ordinary",
+        ".max-mirror-backup": "backup",
+        "project/.max-mirror-config/.gitignore": "*\n",
+        "project/.max-mirror-config/previous": "user data",
+        "project/.MAX-MIRROR-report": "report",
+        "project/.max-mirror-output": "sandbox output",
+        "src/.max-mirror-notes.txt": "ordinary",
       };
       await writeFiles(source, {
         ...ordinary,
@@ -392,11 +392,11 @@ describe("replaceDirectoryContents", () => {
       cleanup.mockRestore();
     }
     const name = (await fs.readdir(path.join(target, "nested"))).find((entry) =>
-      entry.startsWith(".aurotrone-mirror-"),
+      entry.startsWith(".max-mirror-"),
     );
     expect(name).toBeDefined();
     const stage = "nested/" + name;
-    const marker = ".aurotrone-mirror-owner/.git";
+    const marker = ".max-mirror-owner/.git";
     await stageDirectoryContents({
       sourceDir: target,
       targetDir: source,
@@ -405,7 +405,7 @@ describe("replaceDirectoryContents", () => {
     await expectPathMissing(path.join(source, stage));
     const baseline = new Map<string, string>();
     await captureMirrorBaseline(source, { entries: baseline }, target);
-    const lookalike = "nested/.aurotrone-mirror-config";
+    const lookalike = "nested/.max-mirror-config";
     await writeFiles(source, {
       [lookalike + "/" + marker]: "",
       [lookalike + "/data"]: "sandbox output",

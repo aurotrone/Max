@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   closeDeletedAgentDatabases,
   reviveAgentDatabases,
-} from "../state/aurotrone-agent-db-readers.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+} from "../state/max-agent-db-readers.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { PROVIDER_ID } from "./prepared-model-catalog-worker.test-support.js";
 import { loadPreparedModelRuntimeAuth } from "./prepared-model-runtime-auth.js";
 import { retirePreparedModelRuntimeAgent } from "./prepared-model-runtime.js";
@@ -26,7 +26,7 @@ function leaveWalMode(databasePath: string): unknown {
 
 describe("Gateway catalog worker agent database readers", () => {
   it("closes one agent's database readers without retiring the shared worker", async () => {
-    vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
+    vi.stubEnv("CODEX_HOME", makeTempDir("max-worker-empty-codex-"));
     const fixture = await createFleetFixture(undefined, false, { publication: "individual" });
     await Promise.all(
       fixture.snapshots.map((snapshot) =>
@@ -36,13 +36,13 @@ describe("Gateway catalog worker agent database readers", () => {
     const catalogWorkers = readCatalogWorkers();
     expect(catalogWorkers).toHaveLength(1);
     const [deleted, survivor] = fixture.agentIds.map((agentId) =>
-      path.join(fixture.entries[agentId]!.agentDir, "aurotrone-agent.sqlite"),
+      path.join(fixture.entries[agentId]!.agentDir, "max-agent.sqlite"),
     );
     await retirePreparedModelRuntimeAgent({
       agentId: fixture.agentIds[0]!,
       agentDirs: [path.dirname(deleted!)],
     });
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
 
     try {
       expect(() => leaveWalMode(deleted!)).toThrow(/locked/);

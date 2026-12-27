@@ -16,13 +16,13 @@ it.each([
       wizardAnswer: { stepId: "secret", value: "not-forwarded" },
       delegation,
     },
-    "Delegated Aurotrone sessions cannot submit structured wizard answers.",
+    "Delegated Max sessions cannot submit structured wizard answers.",
   ],
-  [{ wizardAnswer, reset: true }, "A wizard answer cannot reset its Aurotrone chat session."],
+  [{ wizardAnswer, reset: true }, "A wizard answer cannot reset its Max chat session."],
   [{ message: "cancel", wizardCancel }, "Send wizardCancel without a message or wizardAnswer."],
   [{ wizardAnswer, wizardCancel }, "Send wizardCancel without a message or wizardAnswer."],
-  [{ wizardCancel, delegation }, "Delegated Aurotrone sessions cannot cancel hosted wizards."],
-  [{ wizardCancel, reset: true }, "A wizard cancel cannot reset its Aurotrone chat session."],
+  [{ wizardCancel, delegation }, "Delegated Max sessions cannot cancel hosted wizards."],
+  [{ wizardCancel, reset: true }, "A wizard cancel cannot reset its Max chat session."],
 ] as const)("rejects invalid mixed input: %j (%s)", (input, error) => {
   expect(getSystemAgentChatInputError({ sessionId: "s1", ...input })).toBe(error);
 });

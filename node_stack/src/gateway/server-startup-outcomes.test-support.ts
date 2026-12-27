@@ -16,7 +16,7 @@ const inactiveParams: GatewayStartupOutcomeRecorderParams = {
 };
 
 describe("gateway startup outcomes", () => {
-  beforeEach(() => vi.stubEnv("AUROTRONE_SKIP_GMAIL_WATCHER", ""));
+  beforeEach(() => vi.stubEnv("MAX_SKIP_GMAIL_WATCHER", ""));
   afterEach(() => vi.unstubAllEnvs());
   it.each([
     {
@@ -26,7 +26,7 @@ describe("gateway startup outcomes", () => {
     },
     { account: undefined, skip: undefined, reason: "no-gmail-account" },
   ])("records Gmail skip reason $reason", ({ account, skip, reason }) => {
-    vi.stubEnv("AUROTRONE_SKIP_GMAIL_WATCHER", skip);
+    vi.stubEnv("MAX_SKIP_GMAIL_WATCHER", skip);
     const recorder = createGatewayStartupOutcomeRecorder({
       ...inactiveParams,
       cfg: { hooks: { enabled: true, gmail: { account } } },

@@ -69,18 +69,18 @@ async function withPublishedRegistry(
 ) {
   const portFile = join(root, "upstream-port");
   const args = [
-    "aurotrone",
-    "@aurotrone/ai",
-    "@aurotrone/codex",
-    "@aurotrone/discord",
-    "@aurotrone/whatsapp",
+    "max",
+    "@max/ai",
+    "@max/codex",
+    "@max/discord",
+    "@max/whatsapp",
     "fixture-dev-only",
   ].flatMap((name, index) => [
     name,
     version,
     createTarball(root, root, name, `baseline-${index}.tgz`, version, {
       provenance: "published",
-      ...(name === "aurotrone" ? { dependencies: { "@aurotrone/ai": version } } : {}),
+      ...(name === "max" ? { dependencies: { "@max/ai": version } } : {}),
     }),
   ]);
   const server = spawn(
@@ -90,12 +90,12 @@ async function withPublishedRegistry(
       stdio: ["ignore", "ignore", "ignore", "ipc"],
       env: {
         ...process.env,
-        AUROTRONE_NPM_REGISTRY_PORT: "0",
-        AUROTRONE_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
-        AUROTRONE_NPM_REGISTRY_UPSTREAM: "",
-        AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
-        AUROTRONE_NPM_REGISTRY_MERGE_UPSTREAM: "",
-        AUROTRONE_NPM_REGISTRY_DIST_TAGS: "",
+        MAX_NPM_REGISTRY_PORT: "0",
+        MAX_NPM_REGISTRY_BIND_HOST: "127.0.0.1",
+        MAX_NPM_REGISTRY_UPSTREAM: "",
+        MAX_PREPUBLISH_PLUGIN_REGISTRY_URL: "",
+        MAX_NPM_REGISTRY_MERGE_UPSTREAM: "",
+        MAX_NPM_REGISTRY_DIST_TAGS: "",
       },
     },
   );
@@ -124,26 +124,26 @@ describe("prepublish plugin registry shell helper", () => {
   it.for([VERSION])(
     "installs a published baseline before candidate %s and reaps its registry on failure",
     async (version, { signal }) => {
-      const root = tempDirs.make("aurotrone-prepublish-command-");
-      const fixture = registryFixture(root, ["aurotrone", "@aurotrone/ai"], version);
+      const root = tempDirs.make("max-prepublish-command-");
+      const fixture = registryFixture(root, ["max", "@max/ai"], version);
       const registryUrl = join(root, "registry-url");
       await withPublishedRegistry(root, signal, async (upstream) => {
         const result = runShell(
           `
 set -euo pipefail
 test "$BUN_CONFIG_REGISTRY" = "$NPM_CONFIG_REGISTRY"
-npm install --prefix "$INSTALL_DIR" aurotrone@latest --ignore-scripts --no-fund --no-audit --package-lock=false --userconfig=/dev/null --cache "$INSTALL_DIR/cache"
-node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotrone", "@aurotrone/ai"]) assert.equal(require(process.env.INSTALL_DIR+"/node_modules/"+name+"/package.json").version, process.env.BASELINE_VERSION);'
+npm install --prefix "$INSTALL_DIR" max@latest --ignore-scripts --no-fund --no-audit --package-lock=false --userconfig=/dev/null --cache "$INSTALL_DIR/cache"
+node -e 'const assert=require("node:assert/strict"); for(const name of ["max", "@max/ai"]) assert.equal(require(process.env.INSTALL_DIR+"/node_modules/"+name+"/package.json").version, process.env.BASELINE_VERSION);'
 npm install --prefix "$INSTALL_DIR" "$ROOT_TARBALL" --ignore-scripts --no-fund --no-audit --package-lock=false --userconfig=/dev/null --cache "$INSTALL_DIR/cache"
-node -e 'const fs=require("node:fs"); const root=require(process.env.INSTALL_DIR+"/node_modules/aurotrone/package.json"); const ai=require(process.env.INSTALL_DIR+"/node_modules/@aurotrone/ai/package.json"); if(root.dependencies["@aurotrone/ai"] !== ai.version) process.exit(1); fs.writeFileSync(process.env.REGISTRY_URL_FILE, process.env.NPM_CONFIG_REGISTRY);'
+node -e 'const fs=require("node:fs"); const root=require(process.env.INSTALL_DIR+"/node_modules/max/package.json"); const ai=require(process.env.INSTALL_DIR+"/node_modules/@max/ai/package.json"); if(root.dependencies["@max/ai"] !== ai.version) process.exit(1); fs.writeFileSync(process.env.REGISTRY_URL_FILE, process.env.NPM_CONFIG_REGISTRY);'
 exit 17
 `,
           {
             ...fixture.env,
-            AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream,
+            MAX_NPM_REGISTRY_UPSTREAM: upstream,
             BASELINE_VERSION,
             INSTALL_DIR: join(root, "install"),
-            ROOT_TARBALL: join(fixture.artifactDir, "aurotrone.tgz"),
+            ROOT_TARBALL: join(fixture.artifactDir, "max.tgz"),
             REGISTRY_URL_FILE: registryUrl,
           },
           { cwd: root, timeout: 30_000, mounted: true },
@@ -161,10 +161,10 @@ exit 17
     "keeps published bytes through survivor baseline %s when candidate versions match",
     async (stage, { signal }) => {
       const baselineVersion = "2026.8.1";
-      const root = tempDirs.make("aurotrone-survivor-same-version-");
+      const root = tempDirs.make("max-survivor-same-version-");
       const fixture = registryFixture(
         root,
-        ["aurotrone", "@aurotrone/ai", "@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsapp"],
+        ["max", "@max/ai", "@max/codex", "@max/discord", "@max/whatsapp"],
         baselineVersion,
       );
       const source = readFileSync("scripts/e2e/lib/upgrade-survivor/run.sh", "utf8");
@@ -186,7 +186,7 @@ exit 17
       const bin = join(root, "bin");
       mkdirSync(bin);
       writeFileSync(
-        join(bin, "aurotrone"),
+        join(bin, "max"),
         `#!/usr/bin/env bash
 set -euo pipefail
 if [ "$1" = --version ]; then
@@ -203,8 +203,8 @@ elif [ "$1" = plugins ]; then
   fi
 else
   test "$1" = gateway
-  npm install --prefix "$PLUGIN_INSTALL" "@aurotrone/discord@$BASELINE_VERSION" --ignore-scripts --no-fund --no-audit --package-lock=false
-  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.PLUGIN_INSTALL+"/node_modules/@aurotrone/discord/package.json").provenance,"published");'
+  npm install --prefix "$PLUGIN_INSTALL" "@max/discord@$BASELINE_VERSION" --ignore-scripts --no-fund --no-audit --package-lock=false
+  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.PLUGIN_INSTALL+"/node_modules/@max/discord/package.json").provenance,"published");'
   touch "$READY"
 fi
 `,
@@ -221,12 +221,12 @@ source "$HELPER"
 source "$INSTANCE_HELPER"
 ${functions}
 source "$MISSING_LOAD_PATH"
-package_root() { printf '%s/lib/node_modules/aurotrone' "$npm_config_prefix"; }
-read_installed_version() { node -p 'require(process.env.npm_config_prefix+"/lib/node_modules/aurotrone/package.json").version'; }
-aurotrone_e2e_maybe_timeout() { shift; "$@"; }
-aurotrone_e2e_print_log() { cat "$1"; }
-aurotrone_e2e_read_positive_int_env() { printf 90; }
-aurotrone_e2e_wait_gateway_ready() { wait "$1"; }
+package_root() { printf '%s/lib/node_modules/max' "$npm_config_prefix"; }
+read_installed_version() { node -p 'require(process.env.npm_config_prefix+"/lib/node_modules/max/package.json").version'; }
+max_e2e_maybe_timeout() { shift; "$@"; }
+max_e2e_print_log() { cat "$1"; }
+max_e2e_read_positive_int_env() { printf 90; }
+max_e2e_wait_gateway_ready() { wait "$1"; }
 check_gateway_probes() { test -n "$gateway_pid"; test -f "$READY"; }
 stop_gateway() { :; }
 phase() { shift; "$@"; }
@@ -236,39 +236,39 @@ normalize_baseline
 if [ "$STAGE" = install ]; then
   install_baseline
   test "$baseline_version" = "$BASELINE_VERSION"
-  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.npm_config_prefix+"/lib/node_modules/aurotrone/node_modules/@aurotrone/ai/package.json").provenance,"published");'
+  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.npm_config_prefix+"/lib/node_modules/max/node_modules/@max/ai/package.json").provenance,"published");'
 else
   normalize_baseline
   mkdir -p "$ARTIFACT_ROOT/missing-load-path"
   run_missing_load_path_fixture baseline
 fi
 fail_published() {
-  test "$NPM_CONFIG_REGISTRY" = "$AUROTRONE_NPM_REGISTRY_UPSTREAM" || return 97
+  test "$NPM_CONFIG_REGISTRY" = "$MAX_NPM_REGISTRY_UPSTREAM" || return 97
   test "$npm_config_registry" = "$NPM_CONFIG_REGISTRY" || return 97
   test "$BUN_CONFIG_REGISTRY" = "$NPM_CONFIG_REGISTRY" || return 97
   retained_state=observed
   return 19
 }
 status=0
-aurotrone_prepublish_plugin_registry_run_published fail_published || status=$?
+max_prepublish_plugin_registry_run_published fail_published || status=$?
 test "$status" = 19
 test "$retained_state" = observed
 test "$NPM_CONFIG_REGISTRY" = "$registry_before"
 test "$npm_config_registry" = "$registry_before"
 test "$BUN_CONFIG_REGISTRY" = "$registry_before"
 npm install --prefix "$CANDIDATE_INSTALL" "$ROOT_TARBALL" --ignore-scripts --no-fund --no-audit --package-lock=false
-node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotrone","@aurotrone/ai"]) assert.equal(require(process.env.CANDIDATE_INSTALL+"/node_modules/"+name+"/package.json").provenance,"candidate");'
+node -e 'const assert=require("node:assert/strict"); for(const name of ["max","@max/ai"]) assert.equal(require(process.env.CANDIDATE_INSTALL+"/node_modules/"+name+"/package.json").provenance,"candidate");'
 `,
             {
               ...fixture.env,
               PATH: `${bin}:${process.env.PATH}`,
-              AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream,
+              MAX_NPM_REGISTRY_UPSTREAM: upstream,
               HELPER: resolve(SCRIPT),
-              INSTANCE_HELPER: resolve("scripts/lib/aurotrone-e2e-instance.sh"),
+              INSTANCE_HELPER: resolve("scripts/lib/max-e2e-instance.sh"),
               MISSING_LOAD_PATH: resolve("scripts/e2e/lib/upgrade-survivor/missing-load-path.sh"),
               STAGE: stage,
               BASELINE_VERSION: baselineVersion,
-              BASELINE_RAW: `aurotrone@${baselineVersion}`,
+              BASELINE_RAW: `max@${baselineVersion}`,
               SCENARIO: "base",
               UPDATE_RESTART_MODE: "manual",
               COMMAND_TIMEOUT: "90s",
@@ -282,7 +282,7 @@ node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotro
               COMPANION_INSTALLS: join(root, "companion-installs"),
               READY: join(root, "ready"),
               CANDIDATE_INSTALL: join(root, "candidate"),
-              ROOT_TARBALL: join(fixture.artifactDir, "aurotrone.tgz"),
+              ROOT_TARBALL: join(fixture.artifactDir, "max.tgz"),
             },
             { timeout: 30_000, mounted: true },
           );
@@ -297,7 +297,7 @@ node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotro
               readFileSync(join(root, "companion-installs"), "utf8").trim().split("\n"),
             ).toEqual(
               ["codex", "discord", "whatsapp"].map(
-                (name) => `@aurotrone/${name}@${baselineVersion}`,
+                (name) => `@max/${name}@${baselineVersion}`,
               ),
             );
           }
@@ -315,11 +315,11 @@ node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotro
     "isolates published setup before $caller with $target target",
     async ({ caller, bridgeFreeFirstHop, target }, { signal }) => {
       const version = "2026.8.1";
-      const root = tempDirs.make("aurotrone-first-hop-same-version-");
+      const root = tempDirs.make("max-first-hop-same-version-");
       writeFileSync(join(root, "source.json"), JSON.stringify({ bridgeFreeFirstHop }));
-      const fixture = registryFixture(root, ["aurotrone", "@aurotrone/ai"], version);
-      const published = createTarball(root, root, "aurotrone", "published.tgz", version, {
-        dependencies: { "@aurotrone/ai": version },
+      const fixture = registryFixture(root, ["max", "@max/ai"], version);
+      const published = createTarball(root, root, "max", "published.tgz", version, {
+        dependencies: { "@max/ai": version },
       });
       const source = readFileSync(
         "scripts/e2e/lib/upgrade-survivor/update-first-hop-compat.sh",
@@ -343,7 +343,7 @@ registry_before="$NPM_CONFIG_REGISTRY"
 baseline_installed=0
 setup_lane() {
   npm install --prefix "$BASELINE_INSTALL" "$PUBLISHED_TARBALL" --ignore-scripts --no-fund --no-audit --package-lock=false
-  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.BASELINE_INSTALL+"/node_modules/@aurotrone/ai/package.json").provenance,"published");'
+  node -e 'const assert=require("node:assert/strict"); assert.equal(require(process.env.BASELINE_INSTALL+"/node_modules/@max/ai/package.json").provenance,"published");'
   printf '123\\n' >"$ARTIFACT_DIR/$1-before.pid"
   baseline_installed=1
 }
@@ -354,14 +354,14 @@ run_update() {
   test "$npm_config_registry" = "$registry_before" || exit 1
   test "$BUN_CONFIG_REGISTRY" = "$registry_before" || exit 1
   npm install --prefix "$CANDIDATE_INSTALL" "$ROOT_TARBALL" --ignore-scripts --no-fund --no-audit --package-lock=false || exit 1
-  node -e 'const assert=require("node:assert/strict"); for(const name of ["aurotrone","@aurotrone/ai"]) assert.equal(require(process.env.CANDIDATE_INSTALL+"/node_modules/"+name+"/package.json").provenance,"candidate");' || exit 1
+  node -e 'const assert=require("node:assert/strict"); for(const name of ["max","@max/ai"]) assert.equal(require(process.env.CANDIDATE_INSTALL+"/node_modules/"+name+"/package.json").provenance,"candidate");' || exit 1
   exit 0
 }
 "$CALLER"
 `,
             {
               ...fixture.env,
-              AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream,
+              MAX_NPM_REGISTRY_UPSTREAM: upstream,
               HELPER: resolve(SCRIPT),
               CALLER: caller,
               ARTIFACT_DIR: root,
@@ -372,7 +372,7 @@ run_update() {
               PUBLISHED_TARBALL: published,
               BASELINE_INSTALL: join(root, "baseline"),
               CANDIDATE_INSTALL: join(root, "candidate"),
-              ROOT_TARBALL: join(fixture.artifactDir, "aurotrone.tgz"),
+              ROOT_TARBALL: join(fixture.artifactDir, "max.tgz"),
               npm_config_cache: join(root, "cache"),
               NPM_CONFIG_USERCONFIG: "/dev/null",
               npm_config_userconfig: "/dev/null",
@@ -392,14 +392,14 @@ run_update() {
     { name: "mismatched root package digest", fault: "package" },
   ])("runs the native npm 12 workflow with $name", async ({ fault }, { signal }) => {
     const bash = resolveWorkflowBash();
-    const root = tempDirs.make("aurotrone-npm12-workflow-registry-");
-    const fixture = registryFixture(root, ["@aurotrone/ai"]);
+    const root = tempDirs.make("max-npm12-workflow-registry-");
+    const fixture = registryFixture(root, ["@max/ai"]);
     const packageDir = join(root, ".artifacts/docker-e2e-package");
     const bin = join(root, "bin");
     mkdirSync(packageDir, { recursive: true });
     mkdirSync(bin);
     symlinkSync(bash, join(bin, "bash"));
-    const packageTgz = createTarball(root, packageDir, "aurotrone", "aurotrone-current.tgz");
+    const packageTgz = createTarball(root, packageDir, "max", "max-current.tgz");
     const installed = join(root, "installed");
     for (const file of [
       SCRIPT,
@@ -425,7 +425,7 @@ node --input-type=module <<'NODE'
 import fs from "node:fs";
 import path from "node:path";
 const registry = process.env.NPM_CONFIG_REGISTRY;
-const response = await fetch(registry + "/@aurotrone%2Fai");
+const response = await fetch(registry + "/@max%2Fai");
 const metadata = await response.json();
 if (!metadata.versions[process.env.EXPECTED_DEPENDENCY_VERSION]) {
   throw new Error("Installer cannot resolve its exact dependency");
@@ -433,7 +433,7 @@ if (!metadata.versions[process.env.EXPECTED_DEPENDENCY_VERSION]) {
 fs.writeFileSync(process.env.INSTALL_MARKER, registry);
 const bin = path.join(process.env.NPM_CONFIG_PREFIX, "bin");
 fs.mkdirSync(bin, { recursive: true });
-fs.writeFileSync(path.join(bin, "aurotrone"), "#!/bin/sh\\nprintf '%s\\\\n' \\"$EXPECTED_PACKAGE_VERSION\\"\\n", { mode: 0o755 });
+fs.writeFileSync(path.join(bin, "max"), "#!/bin/sh\\nprintf '%s\\\\n' \\"$EXPECTED_PACKAGE_VERSION\\"\\n", { mode: 0o755 });
 NODE
 `,
     );
@@ -464,9 +464,9 @@ NODE
             RUNNER_TEMP: join(root, "runner-temp"),
             NPM_CONFIG_REGISTRY: upstream,
             npm_config_registry: upstream,
-            AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream,
-            AUROTRONE_DOCKER_E2E_SELECTED_SHA: fault === "source" ? "b".repeat(40) : SOURCE_SHA,
-            AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:
+            MAX_NPM_REGISTRY_UPSTREAM: upstream,
+            MAX_DOCKER_E2E_SELECTED_SHA: fault === "source" ? "b".repeat(40) : SOURCE_SHA,
+            MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256:
               fault === "manifest" ? "b".repeat(64) : sha256(fixture.manifestPath),
             EXPECTED_PACKAGE_SHA256: fault === "package" ? "b".repeat(64) : sha256(packageTgz),
             EXPECTED_PACKAGE_VERSION: VERSION,
@@ -488,15 +488,15 @@ NODE
   it.for(["2026.8.1-2"])(
     "resolves stable candidate %s from an unversioned npm spec",
     async (version, { signal }) => {
-      const root = tempDirs.make("aurotrone-stable-prepublish-registry-shell-");
+      const root = tempDirs.make("max-stable-prepublish-registry-shell-");
       const registryRoot = join(root, "registry");
-      const fixture = registryFixture(root, ["@aurotrone/discord"], version);
+      const fixture = registryFixture(root, ["@max/discord"], version);
       const fixtureVersion = "2026.5.2";
       const braveTarball = createTarball(
         root,
         root,
-        "@aurotrone/brave-plugin",
-        `aurotrone-brave-${fixtureVersion}.tgz`,
+        "@max/brave-plugin",
+        `max-brave-${fixtureVersion}.tgz`,
         fixtureVersion,
       );
       await withPublishedRegistry(root, signal, (upstream) => {
@@ -512,16 +512,16 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-aurotrone_prepublish_plugin_registry_start_mounted \
+max_prepublish_plugin_registry_start_mounted \
   "$REGISTRY_ROOT" registry_pid '[]' \
-  "@aurotrone/brave-plugin" "$FIXTURE_VERSION" "$BRAVE_TARBALL"
-test "$(npm view @aurotrone/discord version)" = "$VERSION"
-test "$(npm view @aurotrone/discord@$BASELINE_VERSION version)" = "$BASELINE_VERSION"
-test "$(npm view @aurotrone/brave-plugin version)" = "$FIXTURE_VERSION"
+  "@max/brave-plugin" "$FIXTURE_VERSION" "$BRAVE_TARBALL"
+test "$(npm view @max/discord version)" = "$VERSION"
+test "$(npm view @max/discord@$BASELINE_VERSION version)" = "$BASELINE_VERSION"
+test "$(npm view @max/brave-plugin version)" = "$FIXTURE_VERSION"
 `,
           {
             ...fixture.env,
-            AUROTRONE_NPM_REGISTRY_UPSTREAM: upstream,
+            MAX_NPM_REGISTRY_UPSTREAM: upstream,
             BASELINE_VERSION,
             BRAVE_TARBALL: braveTarball,
             FIXTURE_VERSION: fixtureVersion,

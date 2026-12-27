@@ -1,7 +1,7 @@
-import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
-import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
-import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "./max-state-db-readonly.js";
+import type { MaxStateDatabaseOptions } from "./max-state-db.js";
+import { resolveDatabasePath } from "./max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "./max-state-worker-context.js";
 import { captureUserProfileAuthorityRead } from "./user-profile-events.js";
 import {
   isUserProfileCatalogReady,
@@ -10,7 +10,7 @@ import {
 } from "./user-profile-list.js";
 import type { CachedGitHubIdentity, CachedGitHubIdentityBinding } from "./user-profiles.types.js";
 
-type ProfileReadOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env">;
+type ProfileReadOptions = Pick<MaxStateDatabaseOptions, "path" | "env">;
 
 export class UserProfileDisclosureChangedError extends Error {}
 
@@ -18,9 +18,9 @@ export async function prepareCurrentUserProfileIdentity(
   profileId: string,
   options: ProfileReadOptions = {},
 ) {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission);
-  const reply = await executeExistingAurotroneStateRead(
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userProfiles.identity", profileId },
     { context, current: true },
@@ -42,7 +42,7 @@ export async function prepareCurrentUserProfileAliases(
   profileId: string,
   options: ProfileReadOptions = {},
 ) {
-  const context = captureAurotroneStateWorkerContext(options);
+  const context = captureMaxStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission, undefined, "identity");
   const catalog = await prepareUserProfileCatalog({
     ...options,
@@ -79,7 +79,7 @@ export async function resolveCanonicalCachedGitHubIdentity(
       catalog.release();
     }
   }
-  const reply = await executeExistingAurotroneStateRead(options, {
+  const reply = await executeExistingMaxStateRead(options, {
     type: "userProfiles.githubIdentity.cached",
     ...binding,
   });
@@ -94,9 +94,9 @@ export async function listProfiles(options: ProfileReadOptions = {}) {
 }
 
 export async function readUserProfileDirectory(limit: number, options: ProfileReadOptions = {}) {
-  const context = captureAurotroneStateWorkerContext(options);
-  const { executeAurotroneStateWorker } = await import("./aurotrone-state-worker-store.js");
-  return await executeAurotroneStateWorker(context, {
+  const context = captureMaxStateWorkerContext(options);
+  const { executeMaxStateWorker } = await import("./max-state-worker-store.js");
+  return await executeMaxStateWorker(context, {
     type: "userProfiles.directory",
     input: { limit },
   });

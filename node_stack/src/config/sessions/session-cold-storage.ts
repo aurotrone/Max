@@ -13,16 +13,16 @@ import {
 } from "../../sessions/session-controller.lifecycle.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  resolveAurotroneAgentSqlitePath,
-  type AurotroneAgentDatabaseOptions,
-} from "../../state/aurotrone-agent-db.js";
+  resolveMaxAgentSqlitePath,
+  type MaxAgentDatabaseOptions,
+} from "../../state/max-agent-db.js";
 import {
-  resolveAurotroneStateDirForDatabasePath,
-  resolveAurotroneStateSqlitePath,
-} from "../../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  resolveMaxStateDirForDatabasePath,
+  resolveMaxStateSqlitePath,
+} from "../../state/max-state-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
-import type { AurotroneConfig } from "../types.js";
+import type { MaxConfig } from "../types.js";
 import type {
   SessionColdBatchInput,
   SessionColdCleanupCursor,
@@ -83,15 +83,15 @@ const MAX_BATCH_BYTES = 64 * 1024 * 1024;
 const MAX_SWEEP_UNITS_PER_BATCH = 512;
 const CLEANUP_IDLE_RESCAN_MS = 6 * 60 * 60 * 1000;
 
-function workerDatabaseOptions(options: AurotroneAgentDatabaseOptions) {
+function workerDatabaseOptions(options: MaxAgentDatabaseOptions) {
   const sourceEnv = options.env ?? process.env;
   return {
     agentId: options.agentId,
-    path: resolveAurotroneAgentSqlitePath(options),
+    path: resolveMaxAgentSqlitePath(options),
     env: {
       ...captureSessionTranscriptStorageEnvironment(sourceEnv),
-      AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(
-        options.database?.path ?? resolveAurotroneStateSqlitePath(sourceEnv),
+      MAX_STATE_DIR: resolveMaxStateDirForDatabasePath(
+        options.database?.path ?? resolveMaxStateSqlitePath(sourceEnv),
       ),
     },
   };
@@ -100,7 +100,7 @@ function workerDatabaseOptions(options: AurotroneAgentDatabaseOptions) {
 async function archiveSessionColdBatch(
   options: SessionColdBatchOptions,
 ): Promise<SessionColdBatchResult> {
-  const storePath = resolveAurotroneAgentSqlitePath(options.databaseOptions);
+  const storePath = resolveMaxAgentSqlitePath(options.databaseOptions);
   const source = { readIdentity: options.readIdentity, readCustody: options.readCustody };
   const assertCurrent = () => {
     options.signal?.throwIfAborted();
@@ -452,7 +452,7 @@ export async function restoreSessionColdTranscript(
       ...(scope.storePath ? { storePath: path.resolve(scope.storePath) } : {}),
       env: captureSessionTranscriptStorageEnvironment(scope.env ?? process.env),
     };
-    const context = captureAurotroneStateReadWorkerContext({ env: captured.env });
+    const context = captureMaxStateReadWorkerContext({ env: captured.env });
     const assertPreparedCurrent = () => {
       signal?.throwIfAborted();
       context.maintenanceScope?.assertAdmission();
@@ -463,7 +463,7 @@ export async function restoreSessionColdTranscript(
       ? { ...preparation.target }
       : await prepareSqliteTranscriptReadScope(captured, signal);
     assertPreparedCurrent();
-    const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(target));
+    const databasePath = resolveMaxAgentSqlitePath(toDatabaseOptions(target));
     target.path = databasePath;
     const options = toDatabaseOptions(target);
     const identity = await readDatabasePathIdentity(databasePath);
@@ -523,7 +523,7 @@ export async function restoreSessionColdTranscript(
   }
   const resolved = preparation.target;
   const options = toDatabaseOptions(resolved);
-  const storePath = resolveAurotroneAgentSqlitePath(options);
+  const storePath = resolveMaxAgentSqlitePath(options);
   const key = `${storePath}\0${resolved.sessionId}`;
   const initial = await preparation.readMetadata("initial");
   signal?.throwIfAborted();
@@ -592,7 +592,7 @@ export async function restoreSessionColdTranscript(
 }
 
 export async function runSessionColdStorageMaintenance(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   deferIdlePageReclamation?: boolean;
   assertCurrent?: () => void;
   signal?: AbortSignal;

@@ -31,8 +31,8 @@ const pluginManifest = (name: string, packageVersion: string) => ({
   name,
   version: packageVersion,
   dependencies: { "fixture-dependency": "1.0.0" },
-  aurotrone: {
-    build: { aurotroneVersion: packageVersion, bundledDist: false },
+  max: {
+    build: { maxVersion: packageVersion, bundledDist: false },
     compat: { pluginApi: ">=2026.10.5" },
     schemaVersions: { state: 1, agent: 1 },
   },
@@ -44,11 +44,11 @@ async function fixture() {
   fs.mkdirSync(registry);
   const packages = [];
   for (const name of [
-    "@aurotrone/codex",
-    "@aurotrone/discord",
-    "@aurotrone/matrix",
-    "@aurotrone/whatsapp",
-    "aurotrone",
+    "@max/codex",
+    "@max/discord",
+    "@max/matrix",
+    "@max/whatsapp",
+    "max",
   ]) {
     const unpacked = path.join(root, name.replace("/", "-"));
     json(path.join(unpacked, "package/package.json"), pluginManifest(name, version));
@@ -56,7 +56,7 @@ async function fixture() {
       path.join(unpacked, "package/index.js"),
       "export const payload = 'unchanged';\n",
     );
-    if (name === "aurotrone") {
+    if (name === "max") {
       json(path.join(unpacked, "package/dist/build-info.json"), { version });
       json(path.join(unpacked, "package/dist/update-compat-inventory.json"), {
         releases: [{ chunks: [] }],
@@ -76,7 +76,7 @@ async function fixture() {
   }
   const manifest = path.join(registry, "prepublish-plugin-registry.json");
   json(manifest, {
-    schema: "aurotrone.prepublish-plugin-registry/v1",
+    schema: "max.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha,
     candidateVersion: version,
@@ -84,7 +84,7 @@ async function fixture() {
   });
   const config = path.join(root, "config.json");
   json(config, {
-    plugins: { installs: { matrix: { source: "npm", resolvedName: "@aurotrone/matrix" } } },
+    plugins: { installs: { matrix: { source: "npm", resolvedName: "@max/matrix" } } },
   });
   writePluginInstallIndexForE2E(
     {
@@ -93,8 +93,8 @@ async function fixture() {
           id,
           {
             source: "npm",
-            spec: `@aurotrone/${id}@${version}`,
-            resolvedName: "@aurotrone/" + id,
+            spec: `@max/${id}@${version}`,
+            resolvedName: "@max/" + id,
             resolvedVersion: version,
           },
         ]),
@@ -142,17 +142,17 @@ it.skipIf(process.platform === "win32")(
 set -euo pipefail
 exec 3>&1
 source scripts/e2e/lib/prepublish-plugin-registry.sh
-source scripts/lib/aurotrone-e2e-instance.sh
+source scripts/lib/max-e2e-instance.sh
 phase() { shift; "$@"; }
 prepare_candidate_tarball() { :; }
-aurotrone_e2e_fixture_plugin_command() { printf '%s\n' "$*" >>"$ARTIFACT_ROOT/restart-plugin-selectors.log"; }
+max_e2e_fixture_plugin_command() { printf '%s\n' "$*" >>"$ARTIFACT_ROOT/restart-plugin-selectors.log"; }
 COMMAND_TIMEOUT=10s
 candidate_version=${version}
-candidate_tarball="$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR/aurotrone.tgz"
+candidate_tarball="$MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR/max.tgz"
 restart_registry_pid=""
 trap 'kill "$restart_registry_pid" 2>/dev/null || true; wait 2>/dev/null || true' EXIT
 ${prepare}
-AUROTRONE_UPGRADE_SURVIVOR_UPDATE_CHANNEL=beta
+MAX_UPGRADE_SURVIVOR_UPDATE_CHANNEL=beta
 prepare_restart_plugin_release_selectors
 prepare_restart_fixture
 node --input-type=module - "$NPM_CONFIG_REGISTRY" "$ARTIFACT_ROOT" <<'NODE'
@@ -160,7 +160,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 const [registry, root] = process.argv.slice(2);
-for (const name of ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsapp"]) {
+for (const name of ["@max/codex", "@max/discord", "@max/whatsapp"]) {
   const packageResponse = await fetch(registry + "/" + encodeURIComponent(name));
   assert.equal(packageResponse.status, 200, name + " metadata must be available");
   const packageMetadata = await packageResponse.json();
@@ -171,7 +171,7 @@ for (const name of ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsa
     assert.equal(response.status, 200, name + "@" + version + " must converge");
     const metadata = await response.json();
     assert.equal(metadata.version, version);
-    assert.equal(metadata.aurotrone.build.aurotroneVersion, version);
+    assert.equal(metadata.max.build.maxVersion, version);
     const archive = await fetch(metadata.dist.tarball);
     assert.equal(archive.status, 200);
     const file = path.join(root, name.split("/").at(-1) + "-" + version + ".tgz");
@@ -179,11 +179,11 @@ for (const name of ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsa
   }
 }
 const redirected = await fetch(
-  "https://registry.npmjs.org/%40aurotrone%2Fdiscord/2026.10.6-first-hop.0",
+  "https://registry.npmjs.org/%40max%2Fdiscord/2026.10.6-first-hop.0",
 );
 assert.equal(redirected.status, 200, "public npm diagnostics must use the synthetic cohort");
 assert.equal((await redirected.json()).version, "2026.10.6-first-hop.0");
-for (const name of ["@aurotrone/matrix", "@aurotrone/missing-control"]) {
+for (const name of ["@max/matrix", "@max/missing-control"]) {
   const response = await fetch(registry + "/" + encodeURIComponent(name) + "/2026.10.6-first-hop.0");
   assert.equal(response.status, 404, "inactive/missing packages must stay unavailable");
   await response.body?.cancel();
@@ -200,23 +200,23 @@ NODE
           ARTIFACT_ROOT: root,
           RUNTIME_ROOT: root,
           NPM_CONFIG_REGISTRY: "http://127.0.0.1:" + port,
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_CONFIG_PATH: config,
-          AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
-          AUROTRONE_DOCKER_E2E_SELECTED_SHA: sourceSha,
-          AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: hash(manifest),
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_CONFIG_PATH: config,
+          MAX_PREPUBLISH_PLUGIN_REGISTRY_DIR: registry,
+          MAX_DOCKER_E2E_SELECTED_SHA: sourceSha,
+          MAX_PREPUBLISH_PLUGIN_REGISTRY_MANIFEST_SHA256: hash(manifest),
           NODE_OPTIONS:
             "--import=" +
             path.resolve("scripts/e2e/lib/upgrade-survivor/plugin-registry-redirect.mjs"),
-          AUROTRONE_UPGRADE_SURVIVOR_NPM_REGISTRY: "http://127.0.0.1:" + port,
+          MAX_UPGRADE_SURVIVOR_NPM_REGISTRY: "http://127.0.0.1:" + port,
         },
       });
       expect(result.status, result.stdout + result.stderr).toBe(0);
       expect(
         fs.readFileSync(path.join(root, "restart-plugin-selectors.log"), "utf8").trim().split("\n"),
       ).toEqual([
-        "aurotrone -- plugins update @aurotrone/discord@beta",
-        "aurotrone -- plugins update @aurotrone/whatsapp@beta",
+        "max -- plugins update @max/discord@beta",
+        "max -- plugins update @max/whatsapp@beta",
       ]);
       for (const [file, digest] of sealed) {
         expect(hash(file)).toBe(digest);
@@ -229,10 +229,10 @@ NODE
           "restart-" + (id === "codex" ? "runtime" : id) + "-fixture.json",
         );
         expect(readJson(receiptPath)).toMatchObject({
-          name: "@aurotrone/" + id,
+          name: "@max/" + id,
           sourceVersion: version,
           targetVersion: futureVersion,
-          sourceSha256: sealed.get(path.join(registry, "aurotrone-" + id + ".tgz")),
+          sourceSha256: sealed.get(path.join(registry, "max-" + id + ".tgz")),
           targetSha256: hash(output),
           members: {
             changes: [
@@ -241,7 +241,7 @@ NODE
           },
         });
         expect(JSON.parse(member("package.json").toString())).toEqual(
-          pluginManifest("@aurotrone/" + id, futureVersion),
+          pluginManifest("@max/" + id, futureVersion),
         );
         expect(member("index.js").toString()).toBe("export const payload = 'unchanged';\n");
       }
@@ -262,7 +262,7 @@ it.skipIf(process.platform === "win32")(
         [
           "scripts/e2e/lib/update-first-hop-package-fixtures.mjs",
           "future-runtime-tarball",
-          path.join(registry, "aurotrone-" + id + ".tgz"),
+          path.join(registry, "max-" + id + ".tgz"),
           output,
         ],
         { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: root } },
@@ -271,14 +271,14 @@ it.skipIf(process.platform === "win32")(
     expect(runtime.status, runtime.stderr).toBe(0);
     expect(JSON.parse(runtime.stdout)).toMatchObject({
       method: "candidate-same-schema-runtime-fixture",
-      name: "@aurotrone/codex",
+      name: "@max/codex",
       sourceVersion: version,
       targetVersion: futureVersion,
     });
     const rejectedOutput = path.join(root, "rejected.tgz");
     const wrongIdentity = run("discord", rejectedOutput);
     expect(wrongIdentity.status).not.toBe(0);
-    expect(wrongIdentity.stderr).toContain("requires @aurotrone/codex");
+    expect(wrongIdentity.stderr).toContain("requires @max/codex");
     expect(fs.existsSync(rejectedOutput)).toBe(false);
   },
 );

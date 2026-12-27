@@ -105,7 +105,7 @@ export function recordMutableUpdateInterruption(
   }
   const step = {
     name: interruption.phase,
-    command: "aurotrone update",
+    command: "max update",
     cwd: result.root ?? "",
     durationMs: 0,
     exitCode: 1,
@@ -212,8 +212,8 @@ export async function withMutableUpdateSignals<T>(
   const prepareSettlement = () => {
     const { executorFence, runId } = run;
     if (
-      process.env.AUROTRONE_UPDATE_RUN_HANDOFF === "1" ||
-      process.env.AUROTRONE_UPDATE_POST_CORE === "1" ||
+      process.env.MAX_UPDATE_RUN_HANDOFF === "1" ||
+      process.env.MAX_UPDATE_POST_CORE === "1" ||
       !executorFence
     ) {
       return undefined;
@@ -278,7 +278,7 @@ export async function withMutableUpdateSignals<T>(
         error: new Error(`Update interrupted by ${signal} during ${admission.phase}.`),
       };
       defaultRuntime.error(
-        `${admission.interruption.error.message} Recovering the Gateway before exit. Check aurotrone update status; use aurotrone update repair if recovery remains pending.`,
+        `${admission.interruption.error.message} Recovering the Gateway before exit. Check max update status; use max update repair if recovery remains pending.`,
       );
       const deadline =
         performance.now() +
@@ -290,7 +290,7 @@ export async function withMutableUpdateSignals<T>(
       ).then((result) => {
         if (result === ABSOLUTE_DEADLINE_EXPIRED) {
           defaultRuntime.error(
-            "Update interruption cleanup exceeded its recovery budget. Run aurotrone update status, then aurotrone update repair to inspect retained recovery.",
+            "Update interruption cleanup exceeded its recovery budget. Run max update status, then max update repair to inspect retained recovery.",
           );
         }
       });

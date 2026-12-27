@@ -36,7 +36,7 @@ type SourceReplyDeliveryRuntime = {
   ) => void;
 };
 
-const sourceReplyDeliveryRuntimeKey = "__aurotroneSourceReplyDeliveryRuntime" as const;
+const sourceReplyDeliveryRuntimeKey = "__maxSourceReplyDeliveryRuntime" as const;
 type SourceReplyDeliveryRuntimeOwner = {
   [sourceReplyDeliveryRuntimeKey]?: SourceReplyDeliveryRuntime;
 };

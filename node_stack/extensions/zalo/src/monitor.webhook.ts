@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { resolveClientIp } from "aurotrone/plugin-sdk/core";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { resolveClientIp } from "max/plugin-sdk/core";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
 import {
   createFixedWindowRateLimiter,
   createWebhookAnomalyTracker,
@@ -14,22 +14,22 @@ import {
   withResolvedWebhookRequestPipeline,
   WEBHOOK_ANOMALY_COUNTER_DEFAULTS,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "aurotrone/plugin-sdk/webhook-ingress";
-import { readWebhookBodyOrReject } from "aurotrone/plugin-sdk/webhook-request-guards";
+} from "max/plugin-sdk/webhook-ingress";
+import { readWebhookBodyOrReject } from "max/plugin-sdk/webhook-request-guards";
 import type { ResolvedZaloAccount } from "./accounts.js";
 import type { ZaloRuntimeEnv } from "./monitor.types.js";
 import { ZaloWebhookPayloadError } from "./webhook-spool.js";
 
 type ZaloWebhookTarget = {
   account: ResolvedZaloAccount;
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: ZaloRuntimeEnv;
   secret: string;
   path: string;
   acceptWebhook: (rawEvent: string) => Promise<void>;
 };
 
-const ZALO_WEBHOOK_ACCEPTED_HEADER = "x-aurotrone-delivery-accepted";
+const ZALO_WEBHOOK_ACCEPTED_HEADER = "x-max-delivery-accepted";
 const ZALO_WEBHOOK_ACCEPTED_VALUE = "durable";
 
 const webhookTargets = new Map<string, ZaloWebhookTarget[]>();

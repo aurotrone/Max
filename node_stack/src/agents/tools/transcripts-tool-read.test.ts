@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createTranscriptCaptureAppends } from "../../transcripts/capture-appends.js";
 import { activeSessions } from "../../transcripts/capture-startup.js";
@@ -191,8 +191,8 @@ describe("transcripts read actions", () => {
       speaker: { label: "Ada" },
     });
     await writeNotes("Ship the design");
-    await closeAurotroneStateDatabaseAsync();
-    closeAurotroneStateDatabaseForTest();
+    await closeMaxStateDatabaseAsync();
+    closeMaxStateDatabaseForTest();
     const sql = observeMainThreadSql();
     try {
       const listed = await run({ action: "list" });
@@ -247,8 +247,8 @@ describe("transcripts read actions", () => {
     const text = "Written during authorization";
     provider(async () => {
       await store.appendUtteranceForSession(session, { text });
-      const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-      const { db } = openAurotroneStateDatabase({ env });
+      const env = { ...process.env, MAX_STATE_DIR: stateDir };
+      const { db } = openMaxStateDatabase({ env });
       db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       return { ok: true, value: undefined };
     });
@@ -271,7 +271,7 @@ describe("transcripts read actions", () => {
     assert(text?.type === "text", "missing notes text");
     expect(text.text.length).toBeLessThanOrEqual(12000);
     expect(text.text).toContain(
-      `[truncated; run aurotrone transcripts show ${selector} for the full notes]`,
+      `[truncated; run max transcripts show ${selector} for the full notes]`,
     );
     expect(shown.details).toMatchObject({ text: text.text });
     for (let index = 0; index < 50; index++) {

@@ -14,7 +14,7 @@ import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
-import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../infra/tmp-max-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import {
@@ -22,9 +22,9 @@ import {
   requireNodeWorkerProcessIdentity,
 } from "../../node-host/node-worker-process-identity.js";
 import * as commandRunner from "../../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
-import * as stateDatabase from "../../state/aurotrone-state-db.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../../state/max-agent-db-contract.js";
+import { MAX_STATE_SCHEMA_VERSION } from "../../state/max-state-db-contract.js";
+import * as stateDatabase from "../../state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { updateExecutorNativeEntrypoints } from "./update-command-executor-native-runtime.test-support.js";
 import { legacyFinalizeEntrypoint } from "./update-command-legacy-finalize-entrypoint.test-support.js";
@@ -40,15 +40,15 @@ function tempEnvironment(directory: string) {
 }
 
 function legacyEnvironment(scratch: string) {
-  const configPath = path.join(scratch, "aurotrone.json");
+  const configPath = path.join(scratch, "max.json");
   fs.writeFileSync(configPath, JSON.stringify({ plugins: { enabled: false } }));
   return {
     ...process.env,
     HOME: scratch,
     USERPROFILE: scratch,
-    AUROTRONE_HOME: scratch,
-    AUROTRONE_STATE_DIR: scratch,
-    AUROTRONE_CONFIG_PATH: configPath,
+    MAX_HOME: scratch,
+    MAX_STATE_DIR: scratch,
+    MAX_CONFIG_PATH: configPath,
   };
 }
 
@@ -78,7 +78,7 @@ async function closeLegacyFixture(command: LegacyCommand | undefined, release: (
   await fixture.verifyCleanup(async () => {
     assertLegacyCommandJoined(await command);
     release();
-    stateDatabase.closeAurotroneStateDatabase();
+    stateDatabase.closeMaxStateDatabase();
   });
 }
 
@@ -143,8 +143,8 @@ it("validates migrated finalizer capabilities", { timeout: 90_000 }, ({ signal }
         executorDelegation: "pid-start-v1",
         retainedOwnerBinding: true,
         doctorConfigWrites: "pid-start-v1",
-        state: AUROTRONE_STATE_SCHEMA_VERSION,
-        agent: AUROTRONE_AGENT_SCHEMA_VERSION,
+        state: MAX_STATE_SCHEMA_VERSION,
+        agent: MAX_AGENT_SCHEMA_VERSION,
       });
     } finally {
       await closeLegacyFixture(command, () => {});
@@ -170,7 +170,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
       fs.mkdirSync(candidateRoot);
       fs.writeFileSync(
         path.join(candidateRoot, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.9.4", type: "module" }),
+        JSON.stringify({ name: "max", version: "2026.9.4", type: "module" }),
       );
     }
     const scratchTemp = scenario.includes("-scratch");
@@ -180,7 +180,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
     const completed = endsWith("-completed");
     const refusedParent = scenario.includes("-wrong-") || endsWith("-registered-child");
     const normalTemp = file("normal-temp");
-    const workerTemp = file("aurotrone-update-migrated-fixture");
+    const workerTemp = file("max-update-migrated-fixture");
     const unsafePreferred = file("unavailable-preferred");
     if (scratchTemp) {
       fs.mkdirSync(normalTemp);
@@ -189,18 +189,18 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
     }
     const env: NodeJS.ProcessEnv = {
       ...legacyEnvironment(scratch),
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
-      AUROTRONE_TEST_RUNTIME_LOG: "1",
-      ...(completed && { AUROTRONE_TEST_COMPLETED_TERMINAL: "1" }),
+      MAX_UPDATE_IN_PROGRESS: "1",
+      MAX_TEST_RUNTIME_LOG: "1",
+      ...(completed && { MAX_TEST_COMPLETED_TERMINAL: "1" }),
       ...(scratchTemp && {
         ...tempEnvironment(ownedTemp ? workerTemp : normalTemp),
-        AUROTRONE_TEST_LEGACY_TEMP_FALLBACK: "1",
+        MAX_TEST_LEGACY_TEMP_FALLBACK: "1",
       }),
     };
     for (const name of [
-      "AUROTRONE_SERVICE_KIND",
-      "AUROTRONE_SERVICE_MARKER",
-      "AUROTRONE_SERVICE_REPAIR_POLICY",
+      "MAX_SERVICE_KIND",
+      "MAX_SERVICE_MARKER",
+      "MAX_SERVICE_REPAIR_POLICY",
     ]) {
       delete env[name];
     }
@@ -210,12 +210,12 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
     try {
       const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
       if (legacyParent) {
-        env.AUROTRONE_UPDATE_RUN_HANDOFF = "1";
-        env.AUROTRONE_UPDATE_RUN_ID = runId;
+        env.MAX_UPDATE_RUN_HANDOFF = "1";
+        env.MAX_UPDATE_RUN_ID = runId;
       }
       const originalEnv = ownedTemp ? { ...env, ...tempEnvironment(normalTemp) } : env;
       const leaseDirectory = scratchTemp
-        ? resolvePreferredAurotroneTmpDir({
+        ? resolvePreferredMaxTmpDir({
             preferredDir: unsafePreferred,
             tmpdir: () => normalTemp,
           })
@@ -226,7 +226,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
       assert(acquired.kind === "acquired", "Missing original owner");
       let parentLease = acquired.lease;
       releaseParent = () => store.release(parentLease);
-      const child = store.acquire(`${parentRoot}/.aurotrone-update-child-${randomUUID()}`, runId, {
+      const child = store.acquire(`${parentRoot}/.max-update-child-${randomUUID()}`, runId, {
         kind: "update",
       });
       assert(child.kind === "acquired", "Missing legacy child");
@@ -308,7 +308,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
           root: parentRoot,
           ownedManagedUpdateEnv: ownedTemp ? originalEnv : undefined,
           installKindChanged: switchedRoot,
-          configSnapshot: createTestConfigSnapshot({}, {}, env.AUROTRONE_CONFIG_PATH),
+          configSnapshot: createTestConfigSnapshot({}, {}, env.MAX_CONFIG_PATH),
           opts: { json: true, yes: true, run: { runId, env } },
           result: updateResult({
             after: completed
@@ -403,7 +403,7 @@ function runLegacyFinalizationScenario(scenario: (typeof scenarios)[number], sig
       if (scratchTemp) {
         const workerLeasePath = path.join(
           workerTemp,
-          typeof process.getuid === "function" ? `aurotrone-${process.getuid()}` : "aurotrone",
+          typeof process.getuid === "function" ? `max-${process.getuid()}` : "max",
           "managed-update-handoffs.sqlite",
         );
         expect(fs.existsSync(workerLeasePath), details).toBe(false);
@@ -436,7 +436,7 @@ it.for(["joined", "uncertain"] as const)(
     const joined = createDeferred();
     const returnResult = createDeferred();
     const run = commandRunner.runUtf8CommandWithTimeout;
-    const closeDatabase = stateDatabase.closeAurotroneStateDatabase;
+    const closeDatabase = stateDatabase.closeMaxStateDatabase;
     const remove = fs.promises.rm;
     const events: string[] = [];
     let scratch = "";
@@ -463,7 +463,7 @@ it.for(["joined", "uncertain"] as const)(
       expect(options.signal).toBe(signal);
       fixtureEnv = options.env;
       assert(fixtureEnv, "Legacy fixture lost its command environment");
-      scratch = fixtureEnv.AUROTRONE_STATE_DIR!;
+      scratch = fixtureEnv.MAX_STATE_DIR!;
       childKey = (JSON.parse(String(options.input)) as { executor: { childKey: string } }).executor
         .childKey;
       command = run(
@@ -497,7 +497,7 @@ it.for(["joined", "uncertain"] as const)(
         return { ...result, cleanup: cleanup === "uncertain" ? "uncertain" : result.cleanup };
       });
     });
-    vi.spyOn(stateDatabase, "closeAurotroneStateDatabase").mockImplementation(() => {
+    vi.spyOn(stateDatabase, "closeMaxStateDatabase").mockImplementation(() => {
       expect(leaseStore().read(root).kind).toBe("absent");
       expect(leaseStore().read(childKey).kind).toBe("absent");
       events.push("database-closed");

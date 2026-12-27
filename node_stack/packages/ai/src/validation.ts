@@ -1,1 +1,1 @@
-export * from "@aurotrone/llm-core/validation";
+export * from "@max/llm-core/validation";

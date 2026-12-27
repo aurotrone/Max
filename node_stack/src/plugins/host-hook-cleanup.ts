@@ -7,7 +7,7 @@ import {
   isConfiguredSessionStoreAgentId,
   type SessionStoreTarget,
 } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
@@ -41,7 +41,7 @@ function shouldCleanPlugin(pluginId: string, filterPluginId?: string): boolean {
 }
 
 async function clearPluginSessionStores(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   mode: "plugin-owned-state" | "promoted-slots";
   pluginId?: string;
   sessionKey?: string;
@@ -186,7 +186,7 @@ export async function runPluginHostLifecycleCleanup(params: {
 }
 
 export async function runPluginHostCleanup(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   registry?: PluginRegistry | null;
   pluginId?: string;
   reason: PluginHostCleanupReason;
@@ -346,7 +346,7 @@ function createPluginHostRetirementObserver(
 }
 
 export function createPluginHostRegistryRetirement(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   previousRegistry?: PluginRegistry | null;
   nextRegistry?: PluginRegistry | null;
   shouldCleanup?: () => boolean;

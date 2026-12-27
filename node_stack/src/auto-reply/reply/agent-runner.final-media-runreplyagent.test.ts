@@ -81,7 +81,7 @@ function makeRunReplyAgentParams(
 
 describe("runReplyAgent final MEDIA replies", () => {
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_TEST_FAST", "1");
+    vi.stubEnv("MAX_TEST_FAST", "1");
     executeAgentTurnMock.mockReset();
     resolveOutboundAttachmentFromUrlMock.mockReset();
     enqueueFollowupRunMock.mockReset();

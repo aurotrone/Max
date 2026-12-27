@@ -211,7 +211,7 @@ const BLOCKED_WORKSPACE_DOTENV_PREFIXES = [
   "AWS_ENDPOINT_URL_",
   "OPENAI_API_KEY_",
   "OCM_",
-  "AUROTRONE_",
+  "MAX_",
 ];
 
 function hasBlockedWorkspaceDotEnvTokenSequence(key: string): boolean {

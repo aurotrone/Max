@@ -3,12 +3,12 @@ import { DatabaseSync } from "node:sqlite";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { GatewayServer } from "./server.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -68,17 +68,17 @@ it(
   "shows the latest scheduler notice to the model as quoted data before the user's reply, fresh and resumed",
   { timeout: 180_000 },
   async () => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       layout: "home",
-      prefix: "aurotrone-cron-notice-context-",
+      prefix: "max-cron-notice-context-",
       env: {
-        AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-        AUROTRONE_SKIP_PROVIDERS: "1",
+        MAX_TEST_MINIMAL_GATEWAY: undefined,
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_PROVIDERS: "1",
       },
     });
     let gateway: { client: GatewayClient; server: Pick<GatewayServer, "close"> } | undefined;
@@ -122,7 +122,7 @@ it(
             models: { mode: "replace", providers: { [provider.providerId]: provider.config } },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies AurotroneConfig;
+          } satisfies MaxConfig;
           const usage = {
             input: 1,
             output: 1,
@@ -143,14 +143,14 @@ it(
           });
           const mirror = (text: string, marker: Record<string, unknown>, timestamp: number) => ({
             role: "assistant",
-            api: "aurotrone-transcript",
-            provider: "aurotrone",
+            api: "max-transcript",
+            provider: "max",
             model: "delivery-mirror",
             content: [{ type: "text", text }],
             stopReason: "stop",
             timestamp,
             usage: { ...usage, input: 0, output: 0, totalTokens: 0 },
-            aurotroneDeliveryMirror: marker,
+            maxDeliveryMirror: marker,
             idempotencyKey: `seed:${randomUUID()}`,
           });
           const cronNotice = mirror(
@@ -163,9 +163,9 @@ it(
             assistant("I will watch the fleet jobs.", SHOWN_AT - 7_100_000),
             {
               ...assistant(HEARTBEAT_FAILURE, SHOWN_AT - 3_600_000),
-              provider: "aurotrone",
+              provider: "max",
               model: "automation-result",
-              aurotroneAutomation: { kind: "cron", jobId: "heartbeat", runId: "cron:heartbeat:1" },
+              maxAutomation: { kind: "cron", jobId: "heartbeat", runId: "cron:heartbeat:1" },
             },
           ];
           const transcripts: Record<string, unknown[]> = {
@@ -191,9 +191,9 @@ it(
               mirror("SUPPRESSED_MIRROR", { kind: "channel-final-suppressed" }, SHOWN_AT + 1),
             ],
           };
-          const databasePath = openAurotroneAgentDatabase({ agentId: "main" }).path;
+          const databasePath = openMaxAgentDatabase({ agentId: "main" }).path;
           await closeStateDatabaseForTest();
-          await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+          await closeMaxAgentDatabaseByPathAsync(databasePath);
           const database = new DatabaseSync(databasePath);
           try {
             database.exec("PRAGMA foreign_keys=ON; PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
@@ -285,10 +285,10 @@ it(
           );
 
           const history = await gateway.client.request<{
-            messages: Array<{ role?: string; content?: unknown; aurotroneDeliveryMirror?: unknown }>;
+            messages: Array<{ role?: string; content?: unknown; maxDeliveryMirror?: unknown }>;
           }>("chat.history", { sessionKey: fixKey, limit: 50 });
           expect(
-            history.messages.filter((message) => message.aurotroneDeliveryMirror !== undefined),
+            history.messages.filter((message) => message.maxDeliveryMirror !== undefined),
           ).toHaveLength(1);
           expect(JSON.stringify(history.messages)).not.toContain(NOTICE_LABEL);
           expect(requests).toHaveLength(4);

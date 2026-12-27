@@ -104,7 +104,7 @@ describe("trajectory metadata", () => {
       for (const home of ["/tmp/workspace", "/elsewhere"]) {
         captures.push(
           metadata({
-            env: { HOME: home, AUROTRONE_STATE_DIR: `${home}/.aurotrone` },
+            env: { HOME: home, MAX_STATE_DIR: `${home}/.max` },
             skillsSnapshot: {
               prompt: "",
               skills: [],
@@ -152,7 +152,7 @@ describe("trajectory metadata", () => {
   });
 
   it.each(["secret", "home"])("rechecks %s changes made by an earlier skill accessor", (change) => {
-    const env = { HOME: "/tmp/workspace", AUROTRONE_STATE_DIR: "/synthetic/state" };
+    const env = { HOME: "/tmp/workspace", MAX_STATE_DIR: "/synthetic/state" };
     const cached = skill("beta", "Beta");
     cached.sourceInfo.source = "orchid-canary-material";
     Object.freeze(cached.sourceInfo);
@@ -235,16 +235,16 @@ describe("trajectory metadata", () => {
     const originalArgv = process.argv;
     process.argv = [
       "node",
-      "/Users/tester/project/aurotrone.js",
+      "/Users/tester/project/max.js",
       "--api-key",
       "super-secret",
-      "--config=/Users/tester/.aurotrone/aurotrone.json",
+      "--config=/Users/tester/.max/Max.json",
     ];
     try {
       const captured = metadata({
         env: {
           HOME: "/Users/tester",
-          AUROTRONE_STATE_DIR: "/Users/tester/.aurotrone",
+          MAX_STATE_DIR: "/Users/tester/.max",
         },
         workspaceDir: "/Users/tester/project",
         sessionFile: "/Users/tester/project/session.jsonl",
@@ -253,12 +253,12 @@ describe("trajectory metadata", () => {
       expect(captured.harness).toMatchObject({
         invocation: [
           "node",
-          "~/project/aurotrone.js",
+          "~/project/max.js",
           "--api-key",
           "<redacted>",
-          "--config=$AUROTRONE_STATE_DIR/aurotrone.json",
+          "--config=$MAX_STATE_DIR/max.json",
         ],
-        entrypoint: "~/project/aurotrone.js",
+        entrypoint: "~/project/max.js",
         workspaceDir: "~/project",
         sessionFile: "~/project/session.jsonl",
       });

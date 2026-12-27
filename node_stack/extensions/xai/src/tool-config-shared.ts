@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { asNonArrayRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeXaiModelId } from "../model-id.js";
 
 export function resolveNormalizedXaiToolModel(params: {

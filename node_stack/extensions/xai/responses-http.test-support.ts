@@ -1,4 +1,4 @@
-import { requestBodyText } from "aurotrone/plugin-sdk/test-env";
+import { requestBodyText } from "max/plugin-sdk/test-env";
 
 type FetchCallSource = {
   mock: { calls: readonly (readonly [input?: unknown, init?: RequestInit])[] };

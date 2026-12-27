@@ -11,8 +11,8 @@ import {
 } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
-import { sanitizeUntrustedFileName } from "@aurotrone/fs-safe/advanced";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { sanitizeUntrustedFileName } from "@max/fs-safe/advanced";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import {
   isCanonicalTerminalUploadBase64,
   MAX_TERMINAL_UPLOAD_BASE64_LENGTH,
@@ -30,14 +30,14 @@ import { hasErrnoCode } from "./errno.js";
 import { createFileLockManager } from "./file-lock-manager.js";
 import { runWithMainThreadTask } from "./main-thread-stall.js";
 import { isLockOwnerDefinitelyStale } from "./stale-lock-file.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 
-const TERMINAL_UPLOAD_PREFIX = "aurotrone-terminal-upload-";
+const TERMINAL_UPLOAD_PREFIX = "max-terminal-upload-";
 const TERMINAL_UPLOAD_CLEANUP_RETRY_MS = 60 * 60 * 1000;
 const MAX_RETAINED_BYTES = 256 * 1024 * 1024;
 const MAX_RETAINED_DIRECTORIES = 64;
 const MAX_STAGED_NAME_BYTES = 180;
-const uploadLocks = createFileLockManager("aurotrone.terminal-upload");
+const uploadLocks = createFileLockManager("max.terminal-upload");
 const pendingUploadLockReleases = new Map<string, () => Promise<void>>();
 const uploadQueue = new BoundedSerialQueue({
   maxPendingCount: MAX_RETAINED_DIRECTORIES,
@@ -55,7 +55,7 @@ const cleanupRoots = new Map<string, CleanupState>();
 const cleanupRecoveries = new Map<string, Promise<void>>();
 
 function resolveTerminalUploadRoot(platform: NodeJS.Platform = process.platform): string {
-  return platform === "win32" ? path.join(homedir(), ".aurotrone", "tmp") : tmpdir();
+  return platform === "win32" ? path.join(homedir(), ".max", "tmp") : tmpdir();
 }
 
 export type TerminalUploadFile = {
@@ -121,8 +121,8 @@ async function withUploadLock<T>(
   run: (assertHeld: () => Promise<void>) => Promise<T>,
 ): Promise<T> {
   const uid = typeof process.getuid === "function" ? process.getuid() : "user";
-  const privateRoot = resolvePreferredAurotroneTmpDir({
-    preferredDir: path.join(root, `.aurotrone-terminal-staging-${uid}`),
+  const privateRoot = resolvePreferredMaxTmpDir({
+    preferredDir: path.join(root, `.max-terminal-staging-${uid}`),
     tmpdir: () => root,
   });
   const lockDirectory = path.join(privateRoot, "terminal-upload-lock");
@@ -147,7 +147,7 @@ async function withUploadLock<T>(
         const relativeLockDirectory = path.relative(root, lockDirectory);
         const recoveryLocation =
           process.platform === "win32"
-            ? `${path.join(".aurotrone", "tmp", relativeLockDirectory)} under the home directory of the account running this terminal's Gateway or node host`
+            ? `${path.join(".max", "tmp", relativeLockDirectory)} under the home directory of the account running this terminal's Gateway or node host`
             : `${relativeLockDirectory} under the system temporary directory used by this terminal's Gateway or node-host process`;
         throw new Error(
           "terminal upload staging is busy; retry after other uploads finish. " +

@@ -1,4 +1,4 @@
-import { asNonArrayRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord } from "@max/normalization-core/record-coerce";
 import { normalizeSidebarLayout } from "./sidebar-layout-normalize.ts";
 import type { SidebarLayout } from "./sidebar-layout.ts";
 

@@ -41,7 +41,7 @@
 
 @supports (corner-shape: superellipse(1.5)) {
   .chat.chat {
-    border-radius: calc(14px * var(--aurotrone-corner-radius-scale));
+    border-radius: calc(14px * var(--max-corner-radius-scale));
     corner-shape: round;
   }
 }
@@ -120,7 +120,7 @@ div.chat-thread:where(.chat-thread--annotations) {
 .chat-main__conversation {
   --chat-composer-min-height: 88px;
   --chat-composer-top-margin: 0px;
-  --chat-composer-overlap: calc(28px * var(--aurotrone-corner-radius-scale));
+  --chat-composer-overlap: calc(28px * var(--max-corner-radius-scale));
   --chat-footer-max-height: calc(100cqh - clamp(60px, 20cqh, 160px));
 
   position: absolute;
@@ -910,7 +910,7 @@ div.chat-thread:where(.chat-thread--annotations) {
   }
 }
 
-aurotrone-chat-pane {
+max-chat-pane {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
@@ -969,7 +969,7 @@ aurotrone-chat-pane {
   display: none;
 }
 
-aurotrone-chat-sidebar-region,
+max-chat-sidebar-region,
 .sidebar-region__right-runtime {
   display: contents;
 }
@@ -1387,26 +1387,26 @@ aurotrone-chat-sidebar-region,
   --shell-titlebar-inset: calc(var(--shell-chrome-safe-area-left) + var(--shell-attention-width));
 }
 
-html:is(.aurotrone-native-macos, .aurotrone-native-desktop) .shell:not(.shell--mobile-nav) {
+html:is(.max-native-macos, .max-native-desktop) .shell:not(.shell--mobile-nav) {
   --shell-titlebar-inset: 12px;
 }
 
-html.aurotrone-native-macos .shell--nav-collapsed:not(.shell--mobile-nav) {
+html.max-native-macos .shell--nav-collapsed:not(.shell--mobile-nav) {
   --shell-titlebar-inset: 90px;
 }
 
-html.aurotrone-native-nav .shell--nav-collapsed:not(.shell--mobile-nav) {
+html.max-native-nav .shell--nav-collapsed:not(.shell--mobile-nav) {
   --shell-titlebar-inset: 204px;
 }
 
-html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings) {
+html.max-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings) {
   --shell-titlebar-inset: calc(
     var(--shell-native-titlebar-controls-left) - var(--shell-nav-width) +
       var(--shell-native-titlebar-controls-width) + 8px
   );
 }
 
-html:not(.aurotrone-native-macos, .aurotrone-native-desktop, .aurotrone-native-web-chrome)
+html:not(.max-native-macos, .max-native-desktop, .max-native-web-chrome)
   .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav)
   .chat-pane__header:not(.chat-pane__header--mobile) {
   --chat-pane-leading-inset: 12px;
@@ -1436,19 +1436,19 @@ html:not(.aurotrone-native-macos, .aurotrone-native-desktop, .aurotrone-native-w
   padding-left: var(--chat-pane-header-inset-start);
 }
 
-html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
+html:is(.max-native-macos, .max-native-desktop)
   .shell:not(.shell--mobile-nav)
   .sidebar-region--desktop {
-  --desktop-header-height: var(--aurotrone-native-titlebar-height, 50px);
+  --desktop-header-height: var(--max-native-titlebar-height, 50px);
 }
 
-html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
+html:is(.max-native-macos, .max-native-desktop)
   .shell:not(.shell--mobile-nav)
   .chat-pane__header {
-  min-height: var(--desktop-header-height, var(--aurotrone-native-titlebar-height, 50px));
+  min-height: var(--desktop-header-height, var(--max-native-titlebar-height, 50px));
 }
 
-html.aurotrone-native-desktop
+html.max-native-desktop
   .shell:not(.shell--mobile-nav)
   .chat-split-view__column:nth-last-child(
     1 of .chat-split-view__column:not(.chat-split-view__column--narrow-hidden)
@@ -1457,8 +1457,8 @@ html.aurotrone-native-desktop
     1 of .chat-split-view__cell:not(.chat-split-view__cell--narrow-hidden)
   )
   .sidebar-region {
-  --desktop-toggle-inset: calc(var(--aurotrone-native-window-controls-width, 0px) + 6px);
-  --desktop-header-height: var(--aurotrone-native-titlebar-height, 52px);
+  --desktop-toggle-inset: calc(var(--max-native-window-controls-width, 0px) + 6px);
+  --desktop-header-height: var(--max-native-titlebar-height, 52px);
 
   &:not(
       .sidebar-region--open:not(.sidebar-region--expanded):not(.sidebar-region--left):not(
@@ -1475,15 +1475,15 @@ html.aurotrone-native-desktop
     )
     [data-region-header="side"] {
     --chat-pane-header-inset-end: calc(
-      var(--aurotrone-native-window-controls-width, 0px) + 6px +
+      var(--max-native-window-controls-width, 0px) + 6px +
         var(--desktop-side-toggle-reserve, 0px)
     );
     padding-right: var(--chat-pane-header-inset-end);
-    min-height: var(--aurotrone-native-titlebar-height, 52px);
+    min-height: var(--max-native-titlebar-height, 52px);
   }
 }
 
-html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
+html:is(.max-native-macos, .max-native-desktop)
   .shell--nav-collapsed:not(.shell--mobile-nav)
   .chat-split-view__column:first-child {
   min-width: calc(308px + var(--shell-titlebar-inset));
@@ -1516,13 +1516,13 @@ html:is(.aurotrone-native-macos, .aurotrone-native-desktop)
   .chat-pane__actions {
   display: flex;
 
-  > :not(aurotrone-chat-details):not(.chat-details-toggle),
-  > :not(aurotrone-chat-details):not(.chat-details-toggle) * {
+  > :not(max-chat-details):not(.chat-details-toggle),
+  > :not(max-chat-details):not(.chat-details-toggle) * {
     visibility: hidden;
   }
 }
 
-html.aurotrone-native-macos.aurotrone-native-web-chrome
+html.max-native-macos.max-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--embed)
   .chat-split-view__column
   > .chat-split-view__cell:first-child
@@ -1533,7 +1533,7 @@ html.aurotrone-native-macos.aurotrone-native-web-chrome
   }
 }
 
-html.aurotrone-native-macos.aurotrone-native-web-chrome
+html.max-native-macos.max-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--embed)
   .chat-split-view__column
   > .chat-split-view__cell:first-child

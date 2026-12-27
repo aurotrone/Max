@@ -23,11 +23,11 @@ describe("startGmailWatcherWithLogs", () => {
     log.info.mockClear();
     log.warn.mockClear();
     log.error.mockClear();
-    delete process.env.AUROTRONE_SKIP_GMAIL_WATCHER;
+    delete process.env.MAX_SKIP_GMAIL_WATCHER;
   });
 
   afterEach(() => {
-    delete process.env.AUROTRONE_SKIP_GMAIL_WATCHER;
+    delete process.env.MAX_SKIP_GMAIL_WATCHER;
   });
 
   it("passes cancellation and schedule ownership to watcher startup", async () => {
@@ -64,7 +64,7 @@ describe("startGmailWatcherWithLogs", () => {
   });
 
   it("supports skip callback when watcher is disabled", async () => {
-    process.env.AUROTRONE_SKIP_GMAIL_WATCHER = "1";
+    process.env.MAX_SKIP_GMAIL_WATCHER = "1";
     const onSkipped = vi.fn();
 
     await startGmailWatcherWithLogs({

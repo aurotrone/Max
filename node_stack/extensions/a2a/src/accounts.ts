@@ -1,9 +1,9 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { hasUnresolvedConfigValue } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { hasUnresolvedConfigValue } from "max/plugin-sdk/gateway-config-runtime";
 import type { A2aChannelConfig, ResolvedA2aChannelAccount } from "./types.js";
 
-export function listA2aChannelAccountIds(cfg: AurotroneConfig): string[] {
+export function listA2aChannelAccountIds(cfg: MaxConfig): string[] {
   return cfg.channels?.a2a ? [DEFAULT_ACCOUNT_ID] : [];
 }
 
@@ -11,7 +11,7 @@ export function resolveDefaultA2aChannelAccountId(): string {
   return DEFAULT_ACCOUNT_ID;
 }
 
-function withoutUnresolvedCredentials(cfg: AurotroneConfig, config: A2aChannelConfig) {
+function withoutUnresolvedCredentials(cfg: MaxConfig, config: A2aChannelConfig) {
   const unresolvedPeers: string[] = [];
   const unresolvedOutboundPeers: string[] = [];
   const peers = config.peers;
@@ -37,7 +37,7 @@ function withoutUnresolvedCredentials(cfg: AurotroneConfig, config: A2aChannelCo
 }
 
 export function resolveA2aChannelAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): ResolvedA2aChannelAccount {
   const { config, unresolvedPeers, unresolvedOutboundPeers } = withoutUnresolvedCredentials(

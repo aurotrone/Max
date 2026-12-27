@@ -8,7 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { getHeapSpaceStatistics } from "node:v8";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 
@@ -168,8 +168,8 @@ async function measure() {
     mkdirSync(path.join(directory, name));
   }
   const port = await getFreePort();
-  const configPath = path.join(directory, "aurotrone.json");
-  const config: AurotroneConfig = {
+  const configPath = path.join(directory, "max.json");
+  const config: MaxConfig = {
     ...BASE_GATEWAY_BENCH_CONFIG,
     gateway: {
       ...BASE_GATEWAY_BENCH_CONFIG.gateway,
@@ -184,10 +184,10 @@ async function measure() {
   process.env = createGatewayBenchEnv(path.join(directory, "home"), configPath, {
     startupTrace: false,
     caseEnv: {
-      AUROTRONE_STATE_DIR: directory,
+      MAX_STATE_DIR: directory,
       TMPDIR: path.join(directory, "tmp"),
-      AUROTRONE_SKIP_CHANNELS: "1",
-      AUROTRONE_TEST_MINIMAL_GATEWAY: "1",
+      MAX_SKIP_CHANNELS: "1",
+      MAX_TEST_MINIMAL_GATEWAY: "1",
       VITEST: "true",
     },
   });
@@ -195,8 +195,8 @@ async function measure() {
     await import("../../src/config/runtime-snapshot.js");
   const { replaceSessionEntrySync, persistSessionTranscriptTurn } =
     await import("../../src/config/sessions/session-accessor.js");
-  const { borrowAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
-    await import("../../src/state/aurotrone-agent-db.js");
+  const { borrowMaxAgentDatabase, closeMaxAgentDatabasesAsync } =
+    await import("../../src/state/max-agent-db.js");
   setRuntimeConfigSnapshot(config);
   const now = Date.UTC(2026, 0, 1);
   for (const id of [...chatIds, largeSession]) {
@@ -210,7 +210,7 @@ async function measure() {
       });
     }
   }
-  const owner = borrowAurotroneAgentDatabase({ agentId: "main" });
+  const owner = borrowMaxAgentDatabase({ agentId: "main" });
   try {
     const insert = owner.db.prepare(
       "INSERT INTO transcript_events (session_id, seq, event_json, created_at) VALUES (?, ?, ?, ?)",
@@ -246,7 +246,7 @@ async function measure() {
   } finally {
     owner.release();
   }
-  await closeAurotroneAgentDatabasesAsync();
+  await closeMaxAgentDatabasesAsync();
   clearRuntimeConfigSnapshot();
   const { startGatewayServer } = await import("../../src/gateway/server.js");
   const { getWorkerMessageMetrics } = await import("../../src/infra/worker-message-metrics.js");

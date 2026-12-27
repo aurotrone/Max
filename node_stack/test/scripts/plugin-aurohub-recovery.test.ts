@@ -12,7 +12,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const directories = useAutoCleanupTempDirTracker(afterEach);
 const version = "2026.9.7";
 const pending = {
-  name: "@aurotrone/example",
+  name: "@max/example",
   version,
   publicationStatus: "pending",
   attemptId: "attempt-1",
@@ -37,10 +37,10 @@ function render(
     `globalThis.fetch = async (url, init) => {
     if (init?.method === "POST") throw new Error("Unexpected mutation");
     const name = decodeURIComponent(new URL(url).pathname.split("/")[4]);
-    if (name === "@aurotrone/done") return Response.json({ name, version: ${JSON.stringify(releaseVersion)}, state: "published" });
+    if (name === "@max/done") return Response.json({ name, version: ${JSON.stringify(releaseVersion)}, state: "published" });
     return Response.json({ name, version: ${JSON.stringify(releaseVersion)},
       ...${JSON.stringify(publicationState ?? { state: "failed", recoverable: true })},
-      ...(${JSON.stringify(publicationState === undefined)} ? { attemptId: name === "@aurotrone/failed" ? "attempt-2" : "attempt-1" } : {}) });
+      ...(${JSON.stringify(publicationState === undefined)} ? { attemptId: name === "@max/failed" ? "attempt-2" : "attempt-1" } : {}) });
   };`,
   );
   const result = spawnSync(
@@ -78,13 +78,13 @@ describe("AuroHub staged publication recovery commands", () => {
         pending,
         {
           ...pending,
-          name: "@aurotrone/done",
+          name: "@max/done",
           publicationStatus: "published",
           attemptId: undefined,
         },
         {
           ...pending,
-          name: "@aurotrone/failed",
+          name: "@max/failed",
           publicationStatus: "failed",
           attemptId: "attempt-2",
         },
@@ -157,9 +157,9 @@ describe("AuroHub staged publication recovery commands", () => {
   });
 
   it.each([
-    { ...pending, name: "@aurotrone/other", version: "2026.9.8" },
-    { ...pending, name: "@aurotrone/other", attemptId: undefined },
-    { ...pending, name: "@aurotrone/other", publicationStatus: "blocked" },
+    { ...pending, name: "@max/other", version: "2026.9.8" },
+    { ...pending, name: "@max/other", attemptId: undefined },
+    { ...pending, name: "@max/other", publicationStatus: "blocked" },
     pending,
   ])("rejects incomplete or mixed evidence before emitting any recovery command", (invalid) => {
     const result = render([pending, invalid]);
@@ -172,20 +172,20 @@ const transactions = {
   schemaVersion: 1,
   identity: {
     version: 2,
-    repository: "aurotrone/aurotrone",
+    repository: "max/Max",
     workflow: ".github/workflows/plugin-aurohub-release.yml",
     runId: "20",
     runAttempt: "1",
     ref: "release-publish/aaaaaaaaaaaa-10",
     fullRef: "refs/tags/release-publish/aaaaaaaaaaaa-10",
     sha: "a".repeat(40),
-    candidateRepository: "aurotrone/aurotrone",
+    candidateRepository: "max/Max",
     candidateSha: "b".repeat(40),
     toolingRef: "release-publish/aaaaaaaaaaaa-10",
     toolingFullRef: "refs/tags/release-publish/aaaaaaaaaaaa-10",
     toolingSha: "a".repeat(40),
-    parentRepository: "aurotrone/aurotrone",
-    parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
+    parentRepository: "max/Max",
+    parentWorkflow: ".github/workflows/max-release-publish.yml",
     parentRunId: "10",
     parentRunAttempt: "1",
   },
@@ -213,8 +213,8 @@ describe("sealed AuroHub recovery manifest", () => {
     writeFileSync(
       runPath,
       JSON.stringify({
-        repository: { full_name: "aurotrone/aurotrone" },
-        head_repository: { full_name: "aurotrone/aurotrone" },
+        repository: { full_name: "max/Max" },
+        head_repository: { full_name: "max/Max" },
         id: 20,
         run_attempt: 1,
         path: transactions.identity.workflow,
@@ -335,7 +335,7 @@ describe("sealed AuroHub recovery manifest", () => {
   it.each(["pending", "failed", "absent", "legacy-not-found"])(
     "recovers an independent sibling while preserving missing-receipt uncertainty (%s)",
     async (state) => {
-      const sibling = { ...pending, name: "@aurotrone/sibling", attemptId: "sibling-original" };
+      const sibling = { ...pending, name: "@max/sibling", attemptId: "sibling-original" };
       const manifest = createAuroHubRecoveryManifest(
         {
           ...transactions,
@@ -920,7 +920,7 @@ describe("sealed AuroHub recovery manifest", () => {
       "plugin-aurohub-recovery.mjs execute",
     );
 
-    const release = workflow("aurotrone-release-publish");
+    const release = workflow("max-release-publish");
     const cleanup = release.cleanup_aurohub.steps;
     const download = "Download sealed recovery manifest before cancellation";
     before(cleanup, download, "Cancel unfinished AuroHub children");
@@ -929,7 +929,7 @@ describe("sealed AuroHub recovery manifest", () => {
     expect(release).not.toHaveProperty("verify_aurohub_publication");
 
     const child = workflow("plugin-aurohub-release").seal_aurohub_recovery_manifest.steps;
-    expect(child.at(-1).with.name).toContain("aurotrone-aurohub-recovery-manifest-");
+    expect(child.at(-1).with.name).toContain("max-aurohub-recovery-manifest-");
     expect(named(child, "Download package publication receipts")["continue-on-error"]).toBe(true);
   });
 });

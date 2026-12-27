@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { setImmediate } from "node:timers/promises";
-import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { __setFsSafeTestHooksForTest } from "@max/fs-safe/test-hooks";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WizardStartResult } from "../../../packages/gateway-protocol/src/schema/wizard.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -24,7 +24,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 import type { WizardSession } from "../../wizard/session.js";
 import { authorizationClient } from "../server-methods.authorization.test-support.js";
@@ -325,8 +325,8 @@ describe("wizard setup ownership", () => {
 
     const activateRespond = vi.fn();
     await expectDefined(
-      systemAgentHandlers["aurotrone.setup.activate"],
-      "aurotrone.setup.activate test invariant",
+      systemAgentHandlers["max.setup.activate"],
+      "max.setup.activate test invariant",
     )({ params: { kind: "claude-cli" }, respond: activateRespond } as never);
     try {
       expectBusy(activateRespond, { retryable: true });
@@ -517,7 +517,7 @@ describe("wizard setup ownership", () => {
 it.each([false, true])("redacts sensitive defaults after plain step=%s", async (afterPlain) => {
   const context = createWizardContext(async (_opts, _runtime, prompter) => {
     if (afterPlain) {
-      await prompter.text({ message: "Display name", initialValue: "Aurotrone" });
+      await prompter.text({ message: "Display name", initialValue: "Max" });
     }
     await prompter.text({
       message: "Bot token",
@@ -527,7 +527,7 @@ it.each([false, true])("redacts sensitive defaults after plain step=%s", async (
   });
   let result = await invokeWizard("wizard.start", {}, context);
   if (afterPlain) {
-    expect(result.step).toMatchObject({ initialValue: "Aurotrone" });
+    expect(result.step).toMatchObject({ initialValue: "Max" });
     expect(typeof result.sessionId).toBe("string");
     result = await invokeWizard(
       "wizard.next",
@@ -547,7 +547,7 @@ describe("channel setup operator profile", () => {
   it.each(["person", "shared owner", "anonymous"] as const)(
     "offers the operator-account link only to a signed-in person administrator: %s",
     async (kind) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const profile =

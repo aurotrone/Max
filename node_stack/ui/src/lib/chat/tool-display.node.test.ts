@@ -41,9 +41,9 @@ describe("tool display", () => {
       name: "Tool Search inner query",
       params: {
         name: "tool_call",
-        args: { id: "web_search", args: { query: "Aurotrone release notes" } },
+        args: { id: "web_search", args: { query: "Max release notes" } },
       },
-      detail: 'with for "Aurotrone release notes"',
+      detail: 'with for "Max release notes"',
     },
     {
       name: "trimmed action with a false first detail",

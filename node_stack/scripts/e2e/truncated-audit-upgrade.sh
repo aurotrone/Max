@@ -4,7 +4,7 @@ set -euo pipefail
 umask 077
 candidate=$(realpath "${1:?usage: truncated-audit-upgrade.sh <candidate.tgz>}")
 source "$(cd "$(dirname "$0")" && pwd)/lib/prepublish-plugin-registry.sh"
-home=$(mktemp -d "$HOME/.aurotrone-audit-upgrade.XXXXXXXX")
+home=$(mktemp -d "$HOME/.max-audit-upgrade.XXXXXXXX")
 registry_pid=""
 cleanup() {
   if [[ -n "$registry_pid" ]]; then
@@ -18,16 +18,16 @@ cd "$home"
 state="$home/state"
 prefix="$home/npm"
 run=(env -i "PATH=$prefix/bin:$PATH" "HOME=$home" "TMPDIR=$home" "npm_config_prefix=$prefix"
-  "AUROTRONE_STATE_DIR=$state" "AUROTRONE_CONFIG_PATH=$state/aurotrone.json" CI=true)
-"${run[@]}" npm install -g --no-audit --no-fund aurotrone@2026.11.10
-"${run[@]}" aurotrone --version | grep -F '2026.11.10'
+  "MAX_STATE_DIR=$state" "MAX_CONFIG_PATH=$state/max.json" CI=true)
+"${run[@]}" npm install -g --no-audit --no-fund max@2026.11.10
+"${run[@]}" max --version | grep -F '2026.11.10'
 mkdir -p "$state/audit"
 printf '%s
-' '{"gateway":{"mode":"local"},"plugins":{"enabled":false}}' > "$state/aurotrone.json"
+' '{"gateway":{"mode":"local"},"plugins":{"enabled":false}}' > "$state/max.json"
 source_file="$state/audit/crestodian.jsonl"
 printf '%s
 ' '{"timestamp":"2026-11-10T00:00:00.000Z","operation":"gateway.restart","summary":"Synthetic restart"}' > "$source_file"
-"${run[@]}" aurotrone doctor --fix --non-interactive
+"${run[@]}" max doctor --fix --non-interactive
 companion="$source_file.migrated"
 raw="$companion.raw"
 test -s "$raw"
@@ -41,10 +41,10 @@ printf '%s
 
 tar -xOf "$candidate" package/dist/build-info.json > expected-build.json
 target=$(node -p 'require("./expected-build.json").version')
-AUROTRONE_NPM_REGISTRY_DIST_TAGS="latest=$target" aurotrone_prepublish_plugin_registry_start \
-  "" "" "$target" "" "$home/registry" registry_pid aurotrone "$target" "$candidate"
-"${run[@]}" "NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY" AUROTRONE_UPDATE_PACKAGE_SPEC=aurotrone \
-  aurotrone update --yes --no-restart --tag "$target"
-cmp expected-build.json "$prefix/lib/node_modules/aurotrone/dist/build-info.json"
+MAX_NPM_REGISTRY_DIST_TAGS="latest=$target" max_prepublish_plugin_registry_start \
+  "" "" "$target" "" "$home/registry" registry_pid max "$target" "$candidate"
+"${run[@]}" "NPM_CONFIG_REGISTRY=$NPM_CONFIG_REGISTRY" MAX_UPDATE_PACKAGE_SPEC=max \
+  max update --yes --no-restart --tag "$target"
+cmp expected-build.json "$prefix/lib/node_modules/max/dist/build-info.json"
 sha256sum -c archives.sha256
 test ! -e "$state/exec-approvals.json"

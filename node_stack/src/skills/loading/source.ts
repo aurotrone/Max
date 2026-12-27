@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { SkillTelemetrySource } from "../types.js";
 import type { Skill } from "./skill-contract.js";
 
@@ -12,15 +12,15 @@ export function resolveSkillSource(skill: Partial<Pick<Skill, "source" | "source
 
 export function resolveSkillTelemetrySourceValue(value: unknown): SkillTelemetrySource {
   const source = normalizeOptionalString(value) ?? "";
-  if (source === "bundled" || source === "aurotrone-bundled" || source === "aurotrone-custodian") {
+  if (source === "bundled" || source === "max-bundled" || source === "max-custodian") {
     return "bundled";
   }
   if (
     source === "workspace" ||
-    source === "aurotrone-workspace" ||
-    source === "aurotrone-workshop" ||
-    source === "aurotrone-managed" ||
-    source === "aurotrone-extra" ||
+    source === "max-workspace" ||
+    source === "max-workshop" ||
+    source === "max-managed" ||
+    source === "max-extra" ||
     source === "agents-skills-personal" ||
     source === "agents-skills-project"
   ) {

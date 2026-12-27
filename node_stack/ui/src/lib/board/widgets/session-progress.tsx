@@ -1,4 +1,4 @@
-import type { BoardGetParams, ProgressCardGetParams } from "@aurotrone/gateway-protocol";
+import type { BoardGetParams, ProgressCardGetParams } from "@max/gateway-protocol";
 import { createMemo, createSignal, Errored, latest, Loading, onSettled, Show } from "solid-js";
 import { SessionProgressCard } from "../../../components/session-progress-card-solid.tsx";
 import { projectGateway } from "../../reactive/application.ts";
@@ -276,7 +276,7 @@ function SessionProgressWidgetContent(
   );
 }
 export const SessionProgressWidget = defineSolidBridge<SessionProgressWidgetProps>(
-  "aurotrone-session-progress-widget",
+  "max-session-progress-widget",
   SessionProgressWidgetContent,
   {
     properties: {
@@ -288,6 +288,6 @@ export const SessionProgressWidget = defineSolidBridge<SessionProgressWidgetProp
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-session-progress-widget": SolidBridgeElement<SessionProgressWidgetProps>;
+    "max-session-progress-widget": SolidBridgeElement<SessionProgressWidgetProps>;
   }
 }

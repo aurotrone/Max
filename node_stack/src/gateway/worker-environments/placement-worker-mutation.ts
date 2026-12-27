@@ -5,14 +5,14 @@ import {
   type SqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../../infra/sqlite-worker-operation-settlement.js";
-import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
-import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
-import type { DomainScope } from "../../state/aurotrone-state-worker-store.types.js";
+import type { MaxStateWorkerContext } from "../../state/max-state-worker-context.types.js";
+import { runMaxStateWorkerOperation } from "../../state/max-state-worker-store.js";
+import type { DomainScope } from "../../state/max-state-worker-store.types.js";
 
 type Publication = { commit(): void; rollback(): void; invalidate(): void };
 
 export function createPlacementWorkerMutation<Receipt>(params: {
-  context: AurotroneStateWorkerContext;
+  context: MaxStateWorkerContext;
   label: string;
   nativeLocation: string;
   orderedAdmission?: boolean;
@@ -66,7 +66,7 @@ export function createPlacementWorkerMutation<Receipt>(params: {
     },
     async run(operation: (scope: DomainScope) => Promise<Receipt>): Promise<Receipt> {
       try {
-        return await runAurotroneStateWorkerOperation(
+        return await runMaxStateWorkerOperation(
           params.context,
           async (scope) => publish(await operation(scope)),
           {

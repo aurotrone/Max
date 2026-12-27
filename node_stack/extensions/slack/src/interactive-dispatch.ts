@@ -4,7 +4,7 @@ import {
   type PluginConversationBindingRequestParams,
   type PluginConversationBindingRequestResult,
   type PluginInteractiveRegistration,
-} from "aurotrone/plugin-sdk/plugin-runtime";
+} from "max/plugin-sdk/plugin-runtime";
 import type { ModalInputSummary } from "./monitor/events/modal-input-summary.js";
 import type { SlackMessageEvent } from "./types.js";
 

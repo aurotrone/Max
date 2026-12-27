@@ -8,23 +8,23 @@ fi
 set -Eeuo pipefail
 
 SCRIPT_ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TRUSTED_HARNESS_DIR="${AUROTRONE_LIVE_DOCKER_TRUSTED_HARNESS_DIR:-$SCRIPT_ROOT_DIR}"
-CANDIDATE_ROOT="${AUROTRONE_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
+TRUSTED_HARNESS_DIR="${MAX_LIVE_DOCKER_TRUSTED_HARNESS_DIR:-$SCRIPT_ROOT_DIR}"
+CANDIDATE_ROOT="${MAX_LIVE_DOCKER_REPO_ROOT:-$SCRIPT_ROOT_DIR}"
 TRUSTED_HARNESS_DIR="$(cd "$TRUSTED_HARNESS_DIR" && pwd)"
 CANDIDATE_ROOT="$(cd "$CANDIDATE_ROOT" && pwd)"
 ROOT_DIR="$TRUSTED_HARNESS_DIR"
 source "$TRUSTED_HARNESS_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-codex-npm-plugin-live-e2e" AUROTRONE_CODEX_NPM_PLUGIN_E2E_IMAGE)"
-DOCKER_TARGET="${AUROTRONE_CODEX_NPM_PLUGIN_DOCKER_TARGET:-bare}"
-HOST_BUILD="${AUROTRONE_CODEX_NPM_PLUGIN_HOST_BUILD:-1}"
-PACKAGE_TGZ="${AUROTRONE_CURRENT_PACKAGE_TGZ:-}"
-PROFILE_FILE="${AUROTRONE_CODEX_NPM_PLUGIN_PROFILE_FILE:-${AUROTRONE_TESTBOX_PROFILE_FILE:-$HOME/.aurotrone-testbox-live.profile}}"
-CODEX_PLUGIN_SPEC="${AUROTRONE_CODEX_NPM_PLUGIN_SPEC:-}"
-AUDIT_IDENTITY="${AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-codex-npm-plugin-live-e2e" MAX_CODEX_NPM_PLUGIN_E2E_IMAGE)"
+DOCKER_TARGET="${MAX_CODEX_NPM_PLUGIN_DOCKER_TARGET:-bare}"
+HOST_BUILD="${MAX_CODEX_NPM_PLUGIN_HOST_BUILD:-1}"
+PACKAGE_TGZ="${MAX_CURRENT_PACKAGE_TGZ:-}"
+PROFILE_FILE="${MAX_CODEX_NPM_PLUGIN_PROFILE_FILE:-${MAX_TESTBOX_PROFILE_FILE:-$HOME/.max-testbox-live.profile}}"
+CODEX_PLUGIN_SPEC="${MAX_CODEX_NPM_PLUGIN_SPEC:-}"
+AUDIT_IDENTITY="${MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY:-0}"
 case "$AUDIT_IDENTITY" in
   0|1) ;;
-  *) echo "AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY must be 0 or 1" >&2; exit 1 ;;
+  *) echo "MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY must be 0 or 1" >&2; exit 1 ;;
 esac
 CODEX_PLUGIN_MOUNT=()
 CODEX_PLUGIN_PACK_DIR=""
@@ -32,24 +32,24 @@ CODEX_PLUGIN_REGISTRY_PACKAGE=""
 CODEX_PLUGIN_REGISTRY_TARBALL=""
 CODEX_PLUGIN_REGISTRY_VERSION=""
 ASSERT_MAX_TEXT_FILE_BYTES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES 1048576
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES 1048576
 )"
 ASSERT_MAX_ERROR_TAIL_BYTES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES 65536
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES 65536
 )"
 ASSERT_MAX_TRANSCRIPT_FILES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES 64
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES 64
 )"
 ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES 4096
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES 4096
 )"
 ASSERT_MAX_TRANSCRIPT_SCAN_BYTES="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES 2097152
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES 2097152
 )"
 AGENT_TURN_TIMEOUT_SECONDS="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS 420
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS 420
 )"
-SESSION_STORE_CONTRACT="${AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT:-}"
+SESSION_STORE_CONTRACT="${MAX_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT:-}"
 if [[ -z "$SESSION_STORE_CONTRACT" ]]; then
   if [[ -f "$CANDIDATE_ROOT/src/config/sessions/session-accessor.sqlite-contract.ts" ]]; then
     SESSION_STORE_CONTRACT="sqlite"
@@ -58,7 +58,7 @@ if [[ -z "$SESSION_STORE_CONTRACT" ]]; then
     SESSION_STORE_CONTRACT="legacy-json"
   fi
 fi
-BINDING_STORE_CONTRACT="${AUROTRONE_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT:-}"
+BINDING_STORE_CONTRACT="${MAX_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT:-}"
 if [[ -z "$BINDING_STORE_CONTRACT" ]]; then
   if [[ -f "$CANDIDATE_ROOT/extensions/codex/src/app-server/session-binding-meta.ts" ]]; then
     BINDING_STORE_CONTRACT="plugin-kv"
@@ -106,8 +106,8 @@ docker_e2e_build_or_reuse "$IMAGE_NAME" codex-npm-plugin-live "$CANDIDATE_ROOT/s
 if [ -n "$PACKAGE_TGZ" ]; then
   PACKAGE_TGZ="$(docker_e2e_prepare_package_tgz codex-npm-plugin-live "$PACKAGE_TGZ")"
 else
-  if [ "$HOST_BUILD" = "0" ] && [ -z "${AUROTRONE_CURRENT_PACKAGE_TGZ:-}" ]; then
-    echo "AUROTRONE_CODEX_NPM_PLUGIN_HOST_BUILD=0 requires AUROTRONE_CURRENT_PACKAGE_TGZ" >&2
+  if [ "$HOST_BUILD" = "0" ] && [ -z "${MAX_CURRENT_PACKAGE_TGZ:-}" ]; then
+    echo "MAX_CODEX_NPM_PLUGIN_HOST_BUILD=0 requires MAX_CURRENT_PACKAGE_TGZ" >&2
     exit 1
   fi
   PACKAGE_TGZ="$(
@@ -127,7 +127,7 @@ configure_codex_plugin_registry_candidate() {
   CODEX_PLUGIN_REGISTRY_PACKAGE="$(
     node -e '
 const pkg = JSON.parse(process.argv[1]);
-if (pkg.name !== "@aurotrone/codex") {
+if (pkg.name !== "@max/codex") {
   throw new Error(`unexpected Codex package name: ${String(pkg.name)}`);
 }
 process.stdout.write(pkg.name);
@@ -152,20 +152,20 @@ prepare_codex_plugin_spec() {
   local pack_output
 
   if [ -z "$CODEX_PLUGIN_SPEC" ]; then
-    CODEX_PLUGIN_PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-codex-plugin-pack.XXXXXX")"
+    CODEX_PLUGIN_PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/max-codex-plugin-pack.XXXXXX")"
     (
       cd "$CANDIDATE_ROOT"
       node scripts/lib/plugin-npm-runtime-build.mjs extensions/codex
       node scripts/lib/plugin-npm-package-manifest.mjs --run extensions/codex -- \
         npm pack --json --ignore-scripts --pack-destination "$CODEX_PLUGIN_PACK_DIR"
-    ) >/tmp/aurotrone-codex-plugin-pack.log 2>&1
+    ) >/tmp/max-codex-plugin-pack.log 2>&1
     pack_output=()
     while IFS= read -r packed_file; do
       pack_output+=("$packed_file")
     done < <(find "$CODEX_PLUGIN_PACK_DIR" -maxdepth 1 -type f -name '*.tgz' | sort)
     if [ "${#pack_output[@]}" -ne 1 ]; then
       echo "Expected one packed Codex plugin tarball; found ${#pack_output[@]}." >&2
-      docker_e2e_print_log /tmp/aurotrone-codex-plugin-pack.log >&2
+      docker_e2e_print_log /tmp/max-codex-plugin-pack.log >&2
       exit 1
     fi
     source_path="${pack_output[0]}"
@@ -199,56 +199,56 @@ if [ -f "$PROFILE_FILE" ] && [ -r "$PROFILE_FILE" ]; then
   PROFILE_STATUS="$PROFILE_FILE"
 fi
 AGENT_TURN_TIMEOUT_SECONDS="$(
-  docker_e2e_read_positive_int_env AUROTRONE_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS"
+  docker_e2e_read_positive_int_env MAX_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS"
 )"
-COMMAND_TIMEOUT="${AUROTRONE_E2E_COMMAND_TIMEOUT:-$((10#$AGENT_TURN_TIMEOUT_SECONDS + 60))s}"
+COMMAND_TIMEOUT="${MAX_E2E_COMMAND_TIMEOUT:-$((10#$AGENT_TURN_TIMEOUT_SECONDS + 60))s}"
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 run_log="$(docker_e2e_run_log codex-npm-plugin-live)"
-AUROTRONE_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 codex-npm-plugin-live empty)"
+MAX_TEST_STATE_SCRIPT_B64="$(docker_e2e_test_state_shell_b64 codex-npm-plugin-live empty)"
 
 echo "Running Codex npm plugin live Docker E2E..."
 echo "Profile file: $PROFILE_STATUS"
 echo "Codex plugin spec: $CODEX_PLUGIN_SPEC"
 if ! docker_e2e_run_with_harness \
-  -v "$CANDIDATE_ROOT/extensions/codex/package.json:/tmp/aurotrone-candidate-codex-package.json:ro" \
+  -v "$CANDIDATE_ROOT/extensions/codex/package.json:/tmp/max-candidate-codex-package.json:ro" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS="${AUROTRONE_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS:-0}" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL="${AUROTRONE_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL:-1}" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_MODEL="${AUROTRONE_CODEX_NPM_PLUGIN_MODEL:-openai/gpt-5.4}" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_SPEC="$CODEX_PLUGIN_SPEC" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY="$AUDIT_IDENTITY" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_PACKAGE="$CODEX_PLUGIN_REGISTRY_PACKAGE" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_TARBALL="$CODEX_PLUGIN_REGISTRY_TARBALL" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_VERSION="$CODEX_PLUGIN_REGISTRY_VERSION" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT="$BINDING_STORE_CONTRACT" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE="$FOLLOWTHROUGH_PROGRESS_FINAL_MODE" \
-  -e AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT="$SESSION_STORE_CONTRACT" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES=$ASSERT_MAX_TEXT_FILE_BYTES" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES=$ASSERT_MAX_ERROR_TAIL_BYTES" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES=$ASSERT_MAX_TRANSCRIPT_FILES" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES=$ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES=$ASSERT_MAX_TRANSCRIPT_SCAN_BYTES" \
-  -e "AUROTRONE_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS=$AGENT_TURN_TIMEOUT_SECONDS" \
-  -e "AUROTRONE_E2E_COMMAND_TIMEOUT=$COMMAND_TIMEOUT" \
+  -e MAX_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS="${MAX_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS:-0}" \
+  -e MAX_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL="${MAX_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL:-1}" \
+  -e MAX_CODEX_NPM_PLUGIN_MODEL="${MAX_CODEX_NPM_PLUGIN_MODEL:-openai/gpt-5.4}" \
+  -e MAX_CODEX_NPM_PLUGIN_SPEC="$CODEX_PLUGIN_SPEC" \
+  -e MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY="$AUDIT_IDENTITY" \
+  -e MAX_CODEX_NPM_PLUGIN_REGISTRY_PACKAGE="$CODEX_PLUGIN_REGISTRY_PACKAGE" \
+  -e MAX_CODEX_NPM_PLUGIN_REGISTRY_TARBALL="$CODEX_PLUGIN_REGISTRY_TARBALL" \
+  -e MAX_CODEX_NPM_PLUGIN_REGISTRY_VERSION="$CODEX_PLUGIN_REGISTRY_VERSION" \
+  -e MAX_CODEX_NPM_PLUGIN_BINDING_STORE_CONTRACT="$BINDING_STORE_CONTRACT" \
+  -e MAX_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE="$FOLLOWTHROUGH_PROGRESS_FINAL_MODE" \
+  -e MAX_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT="$SESSION_STORE_CONTRACT" \
+  -e "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TEXT_FILE_BYTES=$ASSERT_MAX_TEXT_FILE_BYTES" \
+  -e "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_ERROR_TAIL_BYTES=$ASSERT_MAX_ERROR_TAIL_BYTES" \
+  -e "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_FILES=$ASSERT_MAX_TRANSCRIPT_FILES" \
+  -e "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES=$ASSERT_MAX_TRANSCRIPT_WALK_ENTRIES" \
+  -e "MAX_CODEX_NPM_PLUGIN_ASSERT_MAX_TRANSCRIPT_SCAN_BYTES=$ASSERT_MAX_TRANSCRIPT_SCAN_BYTES" \
+  -e "MAX_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS=$AGENT_TURN_TIMEOUT_SECONDS" \
+  -e "MAX_E2E_COMMAND_TIMEOUT=$COMMAND_TIMEOUT" \
   -e OPENAI_API_KEY \
   -e OPENAI_BASE_URL \
-  -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64" \
+  -e "MAX_TEST_STATE_SCRIPT_B64=$MAX_TEST_STATE_SCRIPT_B64" \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   ${CODEX_PLUGIN_MOUNT[@]+"${CODEX_PLUGIN_MOUNT[@]}"} \
   ${PROFILE_MOUNT[@]+"${PROFILE_MOUNT[@]}"} \
   -i "$IMAGE_NAME" bash -s >"$run_log" 2>&1 <<'EOF'; then
 set -Eeuo pipefail
 
-source scripts/lib/aurotrone-e2e-instance.sh
-aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/max-e2e-instance.sh
+max_e2e_eval_test_state_from_b64 "${MAX_TEST_STATE_SCRIPT_B64:?missing MAX_TEST_STATE_SCRIPT_B64}"
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export npm_config_prefix="$NPM_CONFIG_PREFIX"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 export NPM_CONFIG_CACHE="${NPM_CONFIG_CACHE:-$XDG_CACHE_HOME/npm}"
 export npm_config_cache="$NPM_CONFIG_CACHE"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
-export AUROTRONE_AGENT_HARNESS_FALLBACK=none
+export MAX_AGENT_HARNESS_FALLBACK=none
 
 for profile_path in "$HOME/.profile" /home/appuser/.profile; do
   if [ -f "$profile_path" ] && [ -r "$profile_path" ]; then
@@ -267,17 +267,17 @@ if [ -n "${OPENAI_BASE_URL:-}" ]; then
   export OPENAI_BASE_URL
 fi
 
-CODEX_PLUGIN_SPEC="${AUROTRONE_CODEX_NPM_PLUGIN_SPEC:?missing AUROTRONE_CODEX_NPM_PLUGIN_SPEC}"
-CODEX_PLUGIN_REGISTRY_PACKAGE="${AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_PACKAGE:-}"
-CODEX_PLUGIN_REGISTRY_TARBALL="${AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_TARBALL:-}"
-CODEX_PLUGIN_REGISTRY_VERSION="${AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_VERSION:-}"
-MODEL_REF="${AUROTRONE_CODEX_NPM_PLUGIN_MODEL:?missing AUROTRONE_CODEX_NPM_PLUGIN_MODEL}"
+CODEX_PLUGIN_SPEC="${MAX_CODEX_NPM_PLUGIN_SPEC:?missing MAX_CODEX_NPM_PLUGIN_SPEC}"
+CODEX_PLUGIN_REGISTRY_PACKAGE="${MAX_CODEX_NPM_PLUGIN_REGISTRY_PACKAGE:-}"
+CODEX_PLUGIN_REGISTRY_TARBALL="${MAX_CODEX_NPM_PLUGIN_REGISTRY_TARBALL:-}"
+CODEX_PLUGIN_REGISTRY_VERSION="${MAX_CODEX_NPM_PLUGIN_REGISTRY_VERSION:-}"
+MODEL_REF="${MAX_CODEX_NPM_PLUGIN_MODEL:?missing MAX_CODEX_NPM_PLUGIN_MODEL}"
 POST_UNINSTALL_MODEL_REF="$MODEL_REF"
 SESSION_ID="codex-npm-plugin-live"
-SUCCESS_MARKER="AUROTRONE-CODEX-NPM-PLUGIN-LIVE-OK"
-AGENT_TURN_TIMEOUT_SECONDS="${AUROTRONE_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS:-420}"
+SUCCESS_MARKER="MAX-CODEX-NPM-PLUGIN-LIVE-OK"
+AGENT_TURN_TIMEOUT_SECONDS="${MAX_CODEX_NPM_PLUGIN_AGENT_TIMEOUT_SECONDS:-420}"
 PLUGIN_INSTALL_FLAGS=(--force)
-if [ "${AUROTRONE_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL:-0}" = "1" ]; then
+if [ "${MAX_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL:-0}" = "1" ]; then
   PLUGIN_INSTALL_FLAGS+=(--dangerously-force-unsafe-install)
 fi
 
@@ -285,28 +285,28 @@ dump_debug_logs() {
   local status="$1"
   debug_logs_dumped=1
   echo "Codex npm plugin live scenario failed with exit code $status" >&2
-  aurotrone_e2e_dump_logs \
-    /tmp/aurotrone-install.log \
-    /tmp/aurotrone-codex-plugin-registry.log \
-    /tmp/aurotrone-codex-plugin-install.log \
-    /tmp/aurotrone-codex-plugin-enable.log \
-    /tmp/aurotrone-codex-plugins-list.json \
-    /tmp/aurotrone-codex-plugin-inspect.json \
-    /tmp/aurotrone-codex-preflight.log \
-    /tmp/aurotrone-codex-agent.json \
-    /tmp/aurotrone-codex-agent.err \
-    /tmp/aurotrone-codex-agent-turn1.json \
-    /tmp/aurotrone-codex-agent-turn1.err \
-    /tmp/aurotrone-codex-agent-turn2.json \
-    /tmp/aurotrone-codex-agent-turn2.err \
-    /tmp/aurotrone-codex-audit-gateway.log \
-    /tmp/aurotrone-codex-followthrough.json \
-    /tmp/aurotrone-codex-followthrough.log \
-    /tmp/aurotrone-codex-followthrough.err \
-    /tmp/aurotrone-codex-plugin-uninstall.log \
-    /tmp/aurotrone-codex-plugins-list-after-uninstall.json \
-    /tmp/aurotrone-codex-agent-after-uninstall.json \
-    /tmp/aurotrone-codex-agent-after-uninstall.err
+  max_e2e_dump_logs \
+    /tmp/max-install.log \
+    /tmp/max-codex-plugin-registry.log \
+    /tmp/max-codex-plugin-install.log \
+    /tmp/max-codex-plugin-enable.log \
+    /tmp/max-codex-plugins-list.json \
+    /tmp/max-codex-plugin-inspect.json \
+    /tmp/max-codex-preflight.log \
+    /tmp/max-codex-agent.json \
+    /tmp/max-codex-agent.err \
+    /tmp/max-codex-agent-turn1.json \
+    /tmp/max-codex-agent-turn1.err \
+    /tmp/max-codex-agent-turn2.json \
+    /tmp/max-codex-agent-turn2.err \
+    /tmp/max-codex-audit-gateway.log \
+    /tmp/max-codex-followthrough.json \
+    /tmp/max-codex-followthrough.log \
+    /tmp/max-codex-followthrough.err \
+    /tmp/max-codex-plugin-uninstall.log \
+    /tmp/max-codex-plugins-list-after-uninstall.json \
+    /tmp/max-codex-agent-after-uninstall.json \
+    /tmp/max-codex-agent-after-uninstall.err
 }
 
 registry_pid=""
@@ -316,8 +316,8 @@ cleanup_scenario() {
   local status=$?
   trap - EXIT
   set +e
-  aurotrone_e2e_stop_process "${registry_pid:-}"
-  aurotrone_e2e_stop_process "${audit_gateway_pid:-}"
+  max_e2e_stop_process "${registry_pid:-}"
+  max_e2e_stop_process "${audit_gateway_pid:-}"
   if [ "$status" -ne 0 ] && [ "$debug_logs_dumped" -eq 0 ]; then
     dump_debug_logs "$status"
   fi
@@ -328,33 +328,33 @@ trap cleanup_scenario EXIT
 mkdir -p "$NPM_CONFIG_PREFIX" "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE" || true
 
-aurotrone_e2e_install_package /tmp/aurotrone-install.log
-command -v aurotrone >/dev/null
-aurotrone_e2e_enable_aurotrone_cli_timeout
+max_e2e_install_package /tmp/max-install.log
+command -v max >/dev/null
+max_e2e_enable_max_cli_timeout
 
 if [ -n "$CODEX_PLUGIN_REGISTRY_TARBALL" ]; then
-  registry_port_file=/tmp/aurotrone-codex-plugin-registry.port
+  registry_port_file=/tmp/max-codex-plugin-registry.port
   rm -f "$registry_port_file"
-  AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_UPSTREAM:-${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}}" \
+  MAX_NPM_REGISTRY_UPSTREAM="${MAX_CODEX_NPM_PLUGIN_REGISTRY_UPSTREAM:-${MAX_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}}" \
     node scripts/e2e/lib/plugins/npm-registry-server.mjs \
       "$registry_port_file" \
       "$CODEX_PLUGIN_REGISTRY_PACKAGE" \
       "$CODEX_PLUGIN_REGISTRY_VERSION" \
       "$CODEX_PLUGIN_REGISTRY_TARBALL" \
-      >/tmp/aurotrone-codex-plugin-registry.log 2>&1 &
+      >/tmp/max-codex-plugin-registry.log 2>&1 &
   registry_pid=$!
   for _ in $(seq 1 100); do
     if [ -s "$registry_port_file" ]; then
       break
     fi
     if ! kill -0 "$registry_pid" 2>/dev/null; then
-      aurotrone_e2e_print_log /tmp/aurotrone-codex-plugin-registry.log >&2
+      max_e2e_print_log /tmp/max-codex-plugin-registry.log >&2
       exit 1
     fi
     sleep 0.1
   done
   if [ ! -s "$registry_port_file" ]; then
-    aurotrone_e2e_print_log /tmp/aurotrone-codex-plugin-registry.log >&2
+    max_e2e_print_log /tmp/max-codex-plugin-registry.log >&2
     echo "Timed out waiting for Codex plugin npm fixture registry." >&2
     exit 1
   fi
@@ -363,15 +363,15 @@ if [ -n "$CODEX_PLUGIN_REGISTRY_TARBALL" ]; then
 fi
 
 echo "Installing Codex plugin: $CODEX_PLUGIN_SPEC"
-aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$CODEX_PLUGIN_SPEC" "${PLUGIN_INSTALL_FLAGS[@]}" >/tmp/aurotrone-codex-plugin-install.log 2>&1
+max_e2e_fixture_plugin_command max -- plugins install "$CODEX_PLUGIN_SPEC" "${PLUGIN_INSTALL_FLAGS[@]}" >/tmp/max-codex-plugin-install.log 2>&1
 
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs configure "$MODEL_REF"
 
 echo "Enabling Codex plugin..."
-aurotrone plugins enable codex >/tmp/aurotrone-codex-plugin-enable.log 2>&1
+max plugins enable codex >/tmp/max-codex-plugin-enable.log 2>&1
 
-aurotrone plugins list --json >/tmp/aurotrone-codex-plugins-list.json
-aurotrone plugins inspect codex --runtime --json >/tmp/aurotrone-codex-plugin-inspect.json
+max plugins list --json >/tmp/max-codex-plugins-list.json
+max plugins inspect codex --runtime --json >/tmp/max-codex-plugin-inspect.json
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-plugin "$CODEX_PLUGIN_SPEC"
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-npm-deps
 
@@ -407,7 +407,7 @@ run_agent_turn() {
   local status
 
   echo "${label}_prompt: $message"
-  if aurotrone agent --local \
+  if max agent --local \
     --agent main \
     --session-id "$SESSION_ID" \
     --model "$MODEL_REF" \
@@ -437,47 +437,47 @@ echo "codex_cli_prompt: Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT"
   --json \
   --color never \
   --skip-git-repo-check \
-  "Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT" >/tmp/aurotrone-codex-preflight.log 2>&1 </dev/null
+  "Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT" >/tmp/max-codex-preflight.log 2>&1 </dev/null
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-preflight "${SUCCESS_MARKER}-PREFLIGHT"
 echo "codex_cli_reply: ${SUCCESS_MARKER}-PREFLIGHT"
 
-echo "Running Aurotrone local agent turns through npm-installed Codex plugin..."
+echo "Running Max local agent turns through npm-installed Codex plugin..."
 run_agent_turn \
   "turn1" \
   "${SUCCESS_MARKER}-TURN-1" \
-  "Reply in one short sentence. Include token ${SUCCESS_MARKER}-TURN-1 and say hello from the Aurotrone Codex plugin." \
-  /tmp/aurotrone-codex-agent-turn1.json \
-  /tmp/aurotrone-codex-agent-turn1.err
+  "Reply in one short sentence. Include token ${SUCCESS_MARKER}-TURN-1 and say hello from the Max Codex plugin." \
+  /tmp/max-codex-agent-turn1.json \
+  /tmp/max-codex-agent-turn1.err
 run_agent_turn \
   "turn2" \
   "${SUCCESS_MARKER}-TURN-2" \
   "Using this same conversation, name the exact token from your previous reply, then include token ${SUCCESS_MARKER}-TURN-2." \
-  /tmp/aurotrone-codex-agent-turn2.json \
-  /tmp/aurotrone-codex-agent-turn2.err
+  /tmp/max-codex-agent-turn2.json \
+  /tmp/max-codex-agent-turn2.err
 run_agent_turn \
   "turn3" \
   "$SUCCESS_MARKER" \
   "Answer 7 plus 8, include token $SUCCESS_MARKER, and mention whether you saw ${SUCCESS_MARKER}-TURN-2 earlier." \
-  /tmp/aurotrone-codex-agent.json \
-  /tmp/aurotrone-codex-agent.err
+  /tmp/max-codex-agent.json \
+  /tmp/max-codex-agent.err
 
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-agent-turn "$SUCCESS_MARKER" "$SESSION_ID" "$MODEL_REF"
 
-if [ "${AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY:-0}" = "1" ]; then
+if [ "${MAX_CODEX_NPM_PLUGIN_AUDIT_IDENTITY:-0}" = "1" ]; then
   echo "Inspecting persisted Codex execution identity through the installed package Gateway..."
-  audit_package_root="$(aurotrone_e2e_package_root "$NPM_CONFIG_PREFIX")"
-  audit_package_entry="$(aurotrone_e2e_package_entrypoint "$audit_package_root")"
-  audit_gateway_pid="$(aurotrone_e2e_start_gateway "$audit_package_entry" 18789 /tmp/aurotrone-codex-audit-gateway.log)"
-  aurotrone_e2e_wait_gateway_ready "$audit_gateway_pid" /tmp/aurotrone-codex-audit-gateway.log
+  audit_package_root="$(max_e2e_package_root "$NPM_CONFIG_PREFIX")"
+  audit_package_entry="$(max_e2e_package_entrypoint "$audit_package_root")"
+  audit_gateway_pid="$(max_e2e_start_gateway "$audit_package_entry" 18789 /tmp/max-codex-audit-gateway.log)"
+  max_e2e_wait_gateway_ready "$audit_gateway_pid" /tmp/max-codex-audit-gateway.log
   node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-audit "$SUCCESS_MARKER"
-  aurotrone_e2e_stop_process "$audit_gateway_pid"
+  max_e2e_stop_process "$audit_gateway_pid"
   audit_gateway_pid=""
 fi
 
 FOLLOWTHROUGH_SESSION_ID="${SESSION_ID}-followthrough"
 FOLLOWTHROUGH_PROGRESS_MARKER="${SUCCESS_MARKER}-FOLLOWTHROUGH-PROGRESS"
 FOLLOWTHROUGH_COMPLETE_MARKER="${SUCCESS_MARKER}-FOLLOWTHROUGH-COMPLETE"
-FOLLOWTHROUGH_WORKSPACE="${AUROTRONE_STATE_DIR:?missing AUROTRONE_STATE_DIR}/workspace"
+FOLLOWTHROUGH_WORKSPACE="${MAX_STATE_DIR:?missing MAX_STATE_DIR}/workspace"
 FOLLOWTHROUGH_ARTIFACT="$FOLLOWTHROUGH_WORKSPACE/codex-progress-followthrough.txt"
 FOLLOWTHROUGH_SUFFIX="$(node -e 'process.stdout.write(crypto.randomUUID().replaceAll("-", "").slice(0, 12))')"
 mkdir -p "$FOLLOWTHROUGH_WORKSPACE"
@@ -486,7 +486,7 @@ printf 'qa_beta=violet-%s\n' "$FOLLOWTHROUGH_SUFFIX" >"$FOLLOWTHROUGH_WORKSPACE/
 printf 'qa_gamma=silver-%s\n' "$FOLLOWTHROUGH_SUFFIX" >"$FOLLOWTHROUGH_WORKSPACE/FOLLOWTHROUGH_GAMMA.md"
 rm -f "$FOLLOWTHROUGH_ARTIFACT"
 
-case "${AUROTRONE_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE:?missing follow-through final mode}" in
+case "${MAX_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE:?missing follow-through final mode}" in
   explicit)
     FOLLOWTHROUGH_PROGRESS_INSTRUCTION="with final=false"
     ;;
@@ -494,7 +494,7 @@ case "${AUROTRONE_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE:?missing fo
     FOLLOWTHROUGH_PROGRESS_INSTRUCTION="without passing final"
     ;;
   *)
-    echo "invalid follow-through final mode: $AUROTRONE_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE" >&2
+    echo "invalid follow-through final mode: $MAX_CODEX_NPM_PLUGIN_FOLLOWTHROUGH_PROGRESS_FINAL_MODE" >&2
     exit 1
     ;;
 esac
@@ -527,22 +527,22 @@ PROMPT
 )"
 
 echo "Running Codex progress follow-through regression turn..."
-AUROTRONE_PACKAGE_ROOT="$(aurotrone_e2e_package_root "$NPM_CONFIG_PREFIX")"
-if aurotrone_e2e_run_command node scripts/e2e/lib/codex-npm-plugin-live/followthrough-turn.mjs \
-  "$AUROTRONE_PACKAGE_ROOT" \
+MAX_PACKAGE_ROOT="$(max_e2e_package_root "$NPM_CONFIG_PREFIX")"
+if max_e2e_run_command node scripts/e2e/lib/codex-npm-plugin-live/followthrough-turn.mjs \
+  "$MAX_PACKAGE_ROOT" \
   "$FOLLOWTHROUGH_SESSION_ID" \
   "$MODEL_REF" \
   "$AGENT_TURN_TIMEOUT_SECONDS" \
-  /tmp/aurotrone-codex-followthrough.json \
+  /tmp/max-codex-followthrough.json \
   "$FOLLOWTHROUGH_PROMPT" \
-  >/tmp/aurotrone-codex-followthrough.log \
-  2>/tmp/aurotrone-codex-followthrough.err </dev/null; then
+  >/tmp/max-codex-followthrough.log \
+  2>/tmp/max-codex-followthrough.err </dev/null; then
   followthrough_status=0
 else
   followthrough_status=$?
 fi
-echo "followthrough_agent_status: $followthrough_status stdout_bytes=$(wc -c </tmp/aurotrone-codex-followthrough.json 2>/dev/null || printf 0) stderr_bytes=$(wc -c </tmp/aurotrone-codex-followthrough.err 2>/dev/null || printf 0)"
-aurotrone_e2e_print_log /tmp/aurotrone-codex-followthrough.log
+echo "followthrough_agent_status: $followthrough_status stdout_bytes=$(wc -c </tmp/max-codex-followthrough.json 2>/dev/null || printf 0) stderr_bytes=$(wc -c </tmp/max-codex-followthrough.err 2>/dev/null || printf 0)"
+max_e2e_print_log /tmp/max-codex-followthrough.log
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs \
   diagnose-followthrough "$FOLLOWTHROUGH_SESSION_ID"
 if [ "$followthrough_status" -ne 0 ]; then
@@ -563,18 +563,18 @@ echo "followthrough_reply: ${FOLLOWTHROUGH_PROGRESS_MARKER} -> ${FOLLOWTHROUGH_C
 echo "TRANSCRIPT_END"
 
 echo "Uninstalling Codex plugin and verifying the configured harness now fails..."
-aurotrone plugins uninstall codex --force >/tmp/aurotrone-codex-plugin-uninstall.log 2>&1
-aurotrone plugins list --json >/tmp/aurotrone-codex-plugins-list-after-uninstall.json
+max plugins uninstall codex --force >/tmp/max-codex-plugin-uninstall.log 2>&1
+max plugins list --json >/tmp/max-codex-plugins-list-after-uninstall.json
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-uninstalled
 
-if aurotrone agent --local \
+if max agent --local \
   --agent main \
   --session-id "${SESSION_ID}-after-uninstall" \
   --model "$POST_UNINSTALL_MODEL_REF" \
   --message "Reply exactly: ${SUCCESS_MARKER}-AFTER-UNINSTALL" \
   --thinking low \
   --timeout 120 \
-  --json >/tmp/aurotrone-codex-agent-after-uninstall.json 2>/tmp/aurotrone-codex-agent-after-uninstall.err; then
+  --json >/tmp/max-codex-agent-after-uninstall.json 2>/tmp/max-codex-agent-after-uninstall.err; then
   post_uninstall_status=0
 else
   post_uninstall_status=$?

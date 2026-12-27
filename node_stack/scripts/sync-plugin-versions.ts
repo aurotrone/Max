@@ -1,14 +1,14 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse as parseSemver } from "semver";
-import { compareAurotroneSemver } from "../src/infra/semver.js";
+import { compareMaxSemver } from "../src/infra/semver.js";
 
 type PackageJson = {
   name?: string;
   version?: string;
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
-  aurotrone?: {
+  max?: {
     install?: {
       minHostVersion?: string;
     };
@@ -16,7 +16,7 @@ type PackageJson = {
       pluginApi?: string;
     };
     build?: {
-      aurotroneVersion?: string;
+      maxVersion?: string;
     };
   };
 };
@@ -25,7 +25,7 @@ type SyncPluginVersionsOptions = {
   write?: boolean;
 };
 
-const AUROTRONE_VERSION_RANGE_RE = /^>=\d{4}\.\d{1,2}\.\d{1,2}(?:[-.][^"\s]+)?$/u;
+const MAX_VERSION_RANGE_RE = /^>=\d{4}\.\d{1,2}\.\d{1,2}(?:[-.][^"\s]+)?$/u;
 const VERSION_ALIGNED_PACKAGE_DIRS = [
   "packages/ai",
   "packages/gateway-client",
@@ -38,25 +38,25 @@ function syncVersionRange(
   targetVersion: string,
 ): boolean {
   const current = fields?.[key];
-  if (!current || !AUROTRONE_VERSION_RANGE_RE.test(current)) {
+  if (!current || !MAX_VERSION_RANGE_RE.test(current)) {
     return false;
   }
   const currentVersion = parseSemver(current.slice(2));
   const nextVersion = parseSemver(targetVersion);
-  if (!currentVersion || !nextVersion || compareAurotroneSemver(nextVersion, currentVersion) <= 0) {
+  if (!currentVersion || !nextVersion || compareMaxSemver(nextVersion, currentVersion) <= 0) {
     return false;
   }
   fields[key] = `>=${targetVersion}`;
   return true;
 }
 
-function syncBuildAurotroneVersion(pkg: PackageJson, targetVersion: string): boolean {
-  const build = pkg.aurotrone?.build;
-  const current = build?.aurotroneVersion;
+function syncBuildMaxVersion(pkg: PackageJson, targetVersion: string): boolean {
+  const build = pkg.max?.build;
+  const current = build?.maxVersion;
   if (!current || current === targetVersion) {
     return false;
   }
-  build.aurotroneVersion = targetVersion;
+  build.maxVersion = targetVersion;
   return true;
 }
 
@@ -68,7 +68,7 @@ function ensureChangelogEntry(changelogPath: string, version: string, write: boo
   if (content.includes(`## ${version}`)) {
     return false;
   }
-  const entry = `## ${version}\n\n### Changes\n- Version alignment with core Aurotrone release numbers.\n\n`;
+  const entry = `## ${version}\n\n### Changes\n- Version alignment with core Max release numbers.\n\n`;
   const next = content.startsWith("# Changelog\n\n")
     ? content.replace("# Changelog\n\n", `# Changelog\n\n${entry}`)
     : `# Changelog\n\n${entry}${content.trimStart()}\n`;
@@ -136,16 +136,16 @@ export function syncPluginVersions(
     }
 
     const versionChanged = pkg.version !== targetVersion;
-    const devDependencyChanged = syncVersionRange(pkg.devDependencies, "aurotrone", targetVersion);
-    const peerDependencyChanged = syncVersionRange(pkg.peerDependencies, "aurotrone", targetVersion);
-    const pluginApiChanged = syncVersionRange(pkg.aurotrone?.compat, "pluginApi", targetVersion);
-    const buildAurotroneVersionChanged = syncBuildAurotroneVersion(pkg, targetVersion);
+    const devDependencyChanged = syncVersionRange(pkg.devDependencies, "max", targetVersion);
+    const peerDependencyChanged = syncVersionRange(pkg.peerDependencies, "max", targetVersion);
+    const pluginApiChanged = syncVersionRange(pkg.max?.compat, "pluginApi", targetVersion);
+    const buildMaxVersionChanged = syncBuildMaxVersion(pkg, targetVersion);
     const packageChanged =
       versionChanged ||
       devDependencyChanged ||
       peerDependencyChanged ||
       pluginApiChanged ||
-      buildAurotroneVersionChanged;
+      buildMaxVersionChanged;
     if (!packageChanged) {
       skipped.push(pkg.name);
       continue;

@@ -1,18 +1,18 @@
 import {
   buildOpenAICompatibleLiveModels,
   type OpenAICompatibleModelDiscoveryOptions,
-} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+} from "max/plugin-sdk/provider-catalog-live-runtime";
 import {
   resolveDefaultModelMaxTokens,
   type ModelDefinitionConfig,
   type ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   asPositiveSafeInteger,
   filterStringEntries,
   normalizeOptionalString,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import {
   buildSyntheticModelDefinition,
   SYNTHETIC_BASE_URL,

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkAuroHubPackageTrust } from "./aurohub-install-trust.js";
 import { captureAuroHubResponse } from "./aurohub.test-support.js";
 
-const subject = { kind: "template" as const, packageName: "@aurotrone/research-briefing" };
+const subject = { kind: "template" as const, packageName: "@max/research-briefing" };
 const version = "1.0.0";
 const expectedTemplateArtifact = {
   sha256: "a".repeat(64),
@@ -70,7 +70,7 @@ describe("AuroHub Template trust", () => {
       trustInstallRecordFields: { aurohubTrustDisposition: "clean" },
     });
     expect(request.url().pathname).toBe(
-      "/api/v1/packages/%40aurotrone%2Fresearch-briefing/versions/1.0.0/security",
+      "/api/v1/packages/%40max%2Fresearch-briefing/versions/1.0.0/security",
     );
   });
 

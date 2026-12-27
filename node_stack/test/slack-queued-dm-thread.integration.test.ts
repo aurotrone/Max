@@ -30,7 +30,7 @@ import { filterMessagingToolReplyPayload } from "../src/auto-reply/reply/reply-p
 import { resolveRoutedDeliveryThreadId } from "../src/auto-reply/reply/routed-delivery-thread.js";
 import { createMockTypingController } from "../src/auto-reply/reply/test-helpers.js";
 import { createHostIngressFixture } from "../src/channels/message-access/host-ingress.test-support.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -51,9 +51,9 @@ import { createDeferredCore } from "../src/shared/deferred.js";
 import { loadBundledPluginFacade } from "../src/test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../src/test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../src/test-utils/max-test-state.js";
 
 const { createSlackDmReplyFixture } = await loadBundledPluginFacade<SlackDmReplyTestApi>({
   pluginId: "slack",
@@ -85,8 +85,8 @@ async function deliverQueuedAnswer(drained: FollowupRun) {
 
 async function withSlackWire(
   channel: string,
-  cfg: AurotroneConfig,
-  run: (state: AurotroneTestState) => Promise<void>,
+  cfg: MaxConfig,
+  run: (state: MaxTestState) => Promise<void>,
   user?: string,
 ) {
   const writes: Record<string, string>[] = [];
@@ -106,7 +106,7 @@ async function withSlackWire(
         let reply: object = { ok: false, error: "unexpected_test_request" };
         if ((method === "chat.postMessage" || method === "chat.update") && req.method === "POST") {
           writes.push({ ...form, method });
-          if (process.env.AUROTRONE_SLACK_REPLY_WIRE_PROOF === "1") {
+          if (process.env.MAX_SLACK_REPLY_WIRE_PROOF === "1") {
             console.log(method, form);
           }
           const ts = form.ts ?? "1700000001.00000" + writes.length;
@@ -126,7 +126,7 @@ async function withSlackWire(
       });
     },
     (url) =>
-      withAurotroneTestState(
+      withMaxTestState(
         {
           label: "slack-thread",
           env: {
@@ -173,7 +173,7 @@ async function expectThreadedDmReplies(chatType: "direct" | "group", mode: "firs
   const user = mode === "first" ? "U00000001" : "U00000002";
   const idleTs = "1700000000.000001";
   const queuedTs = "1700000000.000002";
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: {
       slack: {
         botToken: "xoxb-loopback",
@@ -268,7 +268,7 @@ it("uses the edited thread broadcast, not the original post, as automatic final 
     thread = "1712345678.000001",
     messageId = "1700000001.000001";
   const target = "channel:" + channel;
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     channels: { slack: { enabled: true, botToken: "xoxb-loopback", groupPolicy: "open" } },
   };
   const original = "**Still checking.**",

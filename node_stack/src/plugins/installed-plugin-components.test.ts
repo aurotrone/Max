@@ -15,7 +15,7 @@ describe("projectInstalledPluginComponents", () => {
   it("projects declared native components as runtime-mapped tabs", () => {
     expect(
       projectInstalledPluginComponents({
-        manifest: { id: "native", format: "aurotrone" } as PluginManifestRecord,
+        manifest: { id: "native", format: "max" } as PluginManifestRecord,
         declared: {
           ...emptyDeclared,
           skills: ["triage"],
@@ -58,7 +58,7 @@ describe("projectInstalledPluginComponents", () => {
   });
 
   it("projects skill metadata names instead of manifest root paths", () => {
-    const rootDir = tempDirs.make("aurotrone-plugin-skills-");
+    const rootDir = tempDirs.make("max-plugin-skills-");
     const skillDir = path.join(rootDir, "skills", "discord");
     fs.mkdirSync(skillDir, { recursive: true });
     fs.writeFileSync(
@@ -70,7 +70,7 @@ describe("projectInstalledPluginComponents", () => {
       projectInstalledPluginComponents({
         manifest: {
           id: "discord",
-          format: "aurotrone",
+          format: "max",
           origin: "bundled",
           rootDir,
           skills: ["./skills"],

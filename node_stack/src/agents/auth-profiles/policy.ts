@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { coerceSecretRef, resolveSecretInputRef } from "../../config/types.secrets.js";
 import type { AuthProfileStore } from "./types.js";
 
 export function assertNoOAuthSecretRefPolicyViolations(params: {
   store: AuthProfileStore;
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   profileIds?: Iterable<string>;
   context?: string;
 }): void {

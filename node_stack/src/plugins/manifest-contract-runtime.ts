@@ -1,5 +1,5 @@
-import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { sortUniqueStrings } from "@max/normalization-core/string-normalization";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   hasManifestContractValue,
   listAvailableManifestContractPlugins,
@@ -8,7 +8,7 @@ import type { PluginManifestContractListKey } from "./manifest-registry.js";
 import { loadPluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 
 export function resolveManifestContractRuntimePluginResolution(params: {
-  cfg?: AurotroneConfig;
+  cfg?: MaxConfig;
   contract: PluginManifestContractListKey;
   value?: string;
 }) {

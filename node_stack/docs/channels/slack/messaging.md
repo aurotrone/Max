@@ -1,23 +1,23 @@
 ---
 summary: "Slack acknowledgements, streaming previews, slash commands, threads and sessions, media, native charts and tables, approvals, and events"
 read_when:
-  - Changing how Aurotrone acknowledges an inbound Slack message
+  - Changing how Max acknowledges an inbound Slack message
   - Configuring live progress cards or draft previews
   - Choosing between one slash command and native commands
-  - Working out which Aurotrone session a Slack message lands on
+  - Working out which Max session a Slack message lands on
   - Configuring reply threading, reply tags, or Agent View DMs
-  - Sending voice clips or files to Aurotrone in Slack, or debugging a skipped attachment
+  - Sending voice clips or files to Max in Slack, or debugging a skipped attachment
   - Rendering charts or tables natively in Slack, or approving exec and plugin requests from Slack
   - Working out which Slack events become system events, or enabling presence wakes
 title: "Slack message behavior"
 sidebarTitle: "Message behavior"
 ---
 
-How Slack messages reach Aurotrone sessions, and how replies, media, and interactive surfaces are delivered. Reply threading, history, chunking, streaming, reaction, and unfurl settings apply to the next message without reconnecting Slack.
+How Slack messages reach Max sessions, and how replies, media, and interactive surfaces are delivered. Reply threading, history, chunking, streaming, reaction, and unfurl settings apply to the next message without reconnecting Slack.
 
 ## Ack reactions
 
-Aurotrone can add an emoji to an inbound message while it processes it. With `messages.statusReactions.enabled: true`, a failure briefly shows an error reaction.
+Max can add an emoji to an inbound message while it processes it. With `messages.statusReactions.enabled: true`, a failure briefly shows an error reaction.
 
 ### Emoji (`ackReaction`)
 
@@ -79,7 +79,7 @@ Show the tool log while hiding raw command text:
 }
 ```
 
-Legacy keys `channels.slack.streamMode`, boolean `channels.slack.streaming`, `channels.slack.chunkMode`, and `channels.slack.nativeStreaming` are not read at runtime. Run `aurotrone doctor --fix` to rewrite them.
+Legacy keys `channels.slack.streamMode`, boolean `channels.slack.streaming`, `channels.slack.chunkMode`, and `channels.slack.nativeStreaming` are not read at runtime. Run `max doctor --fix` to rewrite them.
 
 ### Top-level turns
 
@@ -119,14 +119,14 @@ Compact style posts one plain-text draft. The final answer is a new message, and
 
 ### Session links
 
-Cards show **Open in Aurotrone** when `gateway.publicOrigin` is set and `gateway.controlUi.enabled` is not `false`. Also set `gateway.controlUi.basePath` if the Control UI is served below a path prefix. Finished cards link up to five visible spawned sessions with **Open work session**.
+Cards show **Open in Max** when `gateway.publicOrigin` is set and `gateway.controlUi.enabled` is not `false`. Also set `gateway.controlUi.basePath` if the Control UI is served below a path prefix. Finished cards link up to five visible spawned sessions with **Open work session**.
 
 ### Delivery rules
 
 - Native text streaming and Slack session status need a reply thread.
 - If someone replies while a native card is visible, the next update or final answer appears in a new message below their reply.
 - With a custom username or icon, the preview stays app-authored and the customized final is sent separately.
-- Media, oversized text, and failed edits or streams use normal delivery. If Aurotrone cannot tell whether Slack accepted streamed text, it reports a failure instead of resending.
+- Media, oversized text, and failed edits or streams use normal delivery. If Max cannot tell whether Slack accepted streamed text, it reports a failure instead of resending.
 - Slack HTTP 429 rejections are retried up to twice after `Retry-After`.
 
 ### Reasoning cards
@@ -139,18 +139,18 @@ Long turns continue in a new message in the same thread, titled `Thinking, conti
 
 ## Typing reaction fallback
 
-`typingReaction` adds a temporary reaction while Aurotrone processes a reply. Thread replies use Slack's `processing` session status instead. `channels.slack.accounts.<accountId>.typingReaction` wins over `channels.slack.typingReaction`. The default is `"hourglass_flowing_sand"` for quiet [top-level turns](#top-level-turns) and none otherwise. `""` disables it.
+`typingReaction` adds a temporary reaction while Max processes a reply. Thread replies use Slack's `processing` session status instead. `channels.slack.accounts.<accountId>.typingReaction` wins over `channels.slack.typingReaction`. The default is `"hourglass_flowing_sand"` for quiet [top-level turns](#top-level-turns) and none otherwise. `""` disables it.
 
 <a id="question-buttons" />
 
 ## Commands and slash behavior
 
-Use one configured command (`/aurotrone /help`) or multiple native commands (`/help`). `channels.slack.slashCommand` defaults:
+Use one configured command (`/max /help`) or multiple native commands (`/help`). `channels.slack.slashCommand` defaults:
 
 | Key             | Default         |
 | --------------- | --------------- |
 | `enabled`       | `false`         |
-| `name`          | `"aurotrone"`    |
+| `name`          | `"max"`    |
 | `sessionPrefix` | `"slack:slash"` |
 | `ephemeral`     | `true`          |
 
@@ -203,13 +203,13 @@ Results from `sessions_send` and visible `sessions_spawn` return to the request'
 
 ### Agent View DMs
 
-With Slack Agent View (`features.agent_view`), each top-level message in the app's **Messages** tab starts its own thread. Aurotrone treats each one as a separate conversation:
+With Slack Agent View (`features.agent_view`), each top-level message in the app's **Messages** tab starts its own thread. Max treats each one as a separate conversation:
 
 - Each root adds `:thread:<rootTs>` to the base session that `session.dmScope` selects, such as `agent:main:main:thread:1777244748.777299`.
 - Replies stay on the visible root regardless of `replyToMode`.
 - Slack's active-view entities (`app_context`) reach the agent as untrusted context.
 
-Aurotrone detects Agent View from Slack events. Until it sees one, plain DMs follow ordinary routing. Detection survives restarts in Socket Mode, and in HTTP mode after the first signed event; relay mode must detect it again. Apps on `features.assistant_view` keep Assistant View threads; see [Additional manifest settings](/channels/slack/manifest-and-scopes#additional-manifest-settings).
+Max detects Agent View from Slack events. Until it sees one, plain DMs follow ordinary routing. Detection survives restarts in Socket Mode, and in HTTP mode after the first signed event; relay mode must detect it again. Apps on `features.assistant_view` keep Assistant View threads; see [Additional manifest settings](/channels/slack/manifest-and-scopes#additional-manifest-settings).
 
 ### Recent room history
 
@@ -232,7 +232,7 @@ Use `message(action="read")` to page through older messages.
 
 ## Voice input
 
-Send a [Slack audio clip](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack) to the Aurotrone app in a DM, channel, or thread. Aurotrone sends it through the [audio transcription pipeline](/nodes/audio). It needs `files:read`, included in the recommended manifest. Aurotrone cannot receive [Slackbot voice dictation](https://slack.com/help/articles/202026038-How-to-use-Slackbot).
+Send a [Slack audio clip](https://slack.com/help/articles/4406235165587-Record-audio-and-video-clips-in-Slack) to the Max app in a DM, channel, or thread. Max sends it through the [audio transcription pipeline](/nodes/audio). It needs `files:read`, included in the recommended manifest. Max cannot receive [Slackbot voice dictation](https://slack.com/help/articles/202026038-How-to-use-Slackbot).
 
 With `requireMention: true`, a captionless clip passes the gate when its transcript matches a configured mention pattern (`agents.entries.*.groupChat.mentionPatterns`, falling back to `messages.groupChat.mentionPatterns`). Otherwise the clip and transcript are discarded. Speech cannot carry a native `@bot` mention.
 
@@ -356,7 +356,7 @@ Pasted spreadsheet content reaches the agent as TSV.
 
 Slack plugins with an interactive handler can receive modal `view_submission` and `view_closed` events. Route a modal with one of these:
 
-- Set `callback_id` to `aurotrone:<namespace>:<payload>`.
+- Set `callback_id` to `max:<namespace>:<payload>`.
 - Or put `pluginInteractiveData: "<namespace>:<payload>"` in the modal `private_metadata`.
 
 The handler receives `ctx.interaction.kind`, normalized `inputs`, and the raw `stateValues` object. Include the user and session routing fields in `private_metadata` if the modal should also send the agent a redacted `Slack interaction: ...` system event. That event includes any `systemEvent.summary`, `systemEvent.reference`, or `systemEvent.data` the handler returns.
@@ -392,14 +392,14 @@ With `interactivity` enabled in the Slack app, approval prompts render as button
 - Disabling Slack exec approvals does not disable plugin approvals enabled through `approvals.plugin`.
 - Reviewer IDs are raw `U…`/`W…` IDs or `team:<workspace-id>:user:<user-id>`. See [Plugin permission requests](/plugins/plugin-permission-requests#route-approval-prompts).
 - Enterprise Grid org installs deliver prompts only when the originating event identifies its workspace.
-- If Slack may have received a card but its response is lost, Aurotrone does not send a second prompt.
+- If Slack may have received a card but its response is lost, Max does not send a second prompt.
 
 To route prompts to other chats, use the shared `approvals.exec` and `approvals.plugin` forwarding. See [Exec approvals](/tools/exec-approvals).
 
 ## Events and operational behavior
 
 - Message edits and deletes, reactions, member joins and leaves, channel creation and renames, pins, shortcuts, block actions, and modals become system events. Thread broadcasts are processed as normal messages.
-- Reaction, pin, member, edit/delete, and interaction events are dropped when Aurotrone cannot learn the conversation type. Grant `channels:read`, `groups:read`, and `mpim:read` to avoid this.
+- Reaction, pin, member, edit/delete, and interaction events are dropped when Max cannot learn the conversation type. Grant `channels:read`, `groups:read`, and `mpim:read` to avoid this.
 - When the bot joins an allowed channel, it posts one introduction. Disable it with `channels.slack.joinIntro: false` or `channels.slack.accounts.<accountId>.joinIntro`. See [group join introductions](/channels#group-join-introductions).
 - `channel_id_changed` can migrate channel config keys when `configWrites` is enabled.
 - Channel topic and purpose are untrusted context. Thread history is filtered by sender allowlists.
@@ -408,7 +408,7 @@ Define global or message shortcuts in your Slack app with any non-empty callback
 
 ### Presence events
 
-Aurotrone can poll [`users.getPresence`](https://docs.slack.dev/reference/methods/users.getPresence/) for people it already talks to and wake the agent when one returns from `away` to `active`. The agent then decides whether to send one short greeting. The bot token needs `users:read`, included in the recommended manifest.
+Max can poll [`users.getPresence`](https://docs.slack.dev/reference/methods/users.getPresence/) for people it already talks to and wake the agent when one returns from `away` to `active`. The agent then decides whether to send one short greeting. The bot token needs `users:read`, included in the recommended manifest.
 
 ```json5
 {
@@ -433,6 +433,6 @@ Aurotrone can poll [`users.getPresence`](https://docs.slack.dev/reference/method
 | `auto`          | DMs, MPIMs, and Slack threads active in the last 24 hours with at most 8 observed human participants. No top-level channel sessions. |
 | `on`            | The same conversations without the participant cap, plus top-level channel sessions.                                                 |
 
-Aurotrone polls at most 45 workspace-user pairs per minute per account, with an 8-hour cooldown per account, workspace, and user. The event goes to that person's most recently active eligible conversation.
+Max polls at most 45 workspace-user pairs per minute per account, with an 8-hour cooldown per account, workspace, and user. The event goes to that person's most recently active eligible conversation.
 
 `presenceEvents.prompt` (up to 20,000 characters) replaces the default greeting guidance, and `channels.<channel-id>.presenceEvents.prompt` overrides it per channel. An empty string leaves the decision to workspace instructions such as `AGENTS.md`. The event includes `observed_away_at_ms`, `observed_active_at_ms`, and `observed_away_duration_ms`, which are sampled values, not exact times.

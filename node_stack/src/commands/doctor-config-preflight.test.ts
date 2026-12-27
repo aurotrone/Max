@@ -10,7 +10,7 @@ import { createConfigHealthFingerprint } from "../config/io.observe-state.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -31,12 +31,12 @@ import { loggingState } from "../logging/state.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -67,7 +67,7 @@ async function withDoctorConfigPreflightHome<T>(
         mode: fs.constants.COPYFILE_FICLONE,
       });
     }
-    return withEnvAsync({ AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot }, () => run(home));
+    return withEnvAsync({ MAX_BUNDLED_PLUGINS_DIR: bundledRoot }, () => run(home));
   });
 }
 
@@ -136,17 +136,17 @@ const doctorRepairOptions = {
 describe("runDoctorConfigPreflight", () => {
   it("prepares canonical exec policy asynchronously when invalid config cannot drive migrations", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, { plugins: { enabled: false } });
+      const configPath = await writeMaxConfig(home, { plugins: { enabled: false } });
       const invalidConfig = '{"gateway":{"port":"invalid"},"plugins":{"enabled":false}}';
       await fs.writeFile(configPath, invalidConfig);
-      const source = openAurotroneStateDatabase();
+      const source = openMaxStateDatabase();
       const pathname = source.path;
       const raw = JSON.stringify({
         version: 1,
         agents: { main: { allowlist: ["/usr/bin/git"] } },
       });
       writeExecApprovalsConfigRow({ db: source.db, file: { version: 1 }, raw, now: 73 });
-      closeAurotroneStateDatabaseForTest();
+      closeMaxStateDatabaseForTest();
       let inspected = false;
       const result = await runDoctorConfigPreflight({
         ...doctorRepairOptions,
@@ -172,7 +172,7 @@ describe("runDoctorConfigPreflight", () => {
       expect(result.snapshot.valid).toBe(false);
       expect(result.stateMigrationUnsettled).toBe(false);
       expect(await fs.readFile(configPath, "utf8")).toBe(invalidConfig);
-      const database = openAurotroneStateDatabase();
+      const database = openMaxStateDatabase();
       const row = database.db
         .prepare(
           "SELECT raw_json, updated_at_ms FROM exec_approvals_config WHERE config_key='current'",
@@ -198,7 +198,7 @@ describe("runDoctorConfigPreflight", () => {
     "retains unresolved migration outcomes for retirement admission (%s, %s)",
     async (warningDisposition, outcome, expected) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        await writeAurotroneConfig(home, { plugins: { enabled: false } });
+        await writeMaxConfig(home, { plugins: { enabled: false } });
         const retiredState = await import("./doctor-retired-state-repair.js");
         vi.spyOn(retiredState, "repairRetiredDoctorState").mockResolvedValueOnce({
           changes: [],
@@ -221,13 +221,13 @@ describe("runDoctorConfigPreflight", () => {
     "repairs selected config without consuming retired OAuth sidecars ($selector selector)",
     async ({ selector, sidecarBytes }) => {
       await withDoctorConfigPreflightHome(async (home) => {
-        const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+        const configPath = path.join(home, ".max", "max.json");
         const oauthDir = path.join(home, "custom-credentials");
         const config = {
           agents: { entries: { main: {} } },
           plugins: { enabled: false },
           ...(selector !== "environment"
-            ? { env: { vars: { AUROTRONE_OAUTH_DIR: oauthDir } } }
+            ? { env: { vars: { MAX_OAUTH_DIR: oauthDir } } }
             : {}),
         };
         const originalConfig = `${selector.startsWith("prefixed-") ? "unexpected prefix\n" : ""}${JSON.stringify(
@@ -238,7 +238,7 @@ describe("runDoctorConfigPreflight", () => {
           await writeFixtureJson(path.join(path.dirname(configPath), "auth-selector.json"), config);
         }
         await fs.writeFile(configPath, originalConfig);
-        const authStorePath = path.join(home, ".aurotrone/agents/main/agent/auth-profiles.json");
+        const authStorePath = path.join(home, ".max/agents/main/agent/auth-profiles.json");
         await fs.mkdir(path.dirname(authStorePath), { recursive: true });
         await writeFixtureJson(authStorePath, {
           profiles: {
@@ -246,7 +246,7 @@ describe("runDoctorConfigPreflight", () => {
               type: "oauth",
               provider: "openai-codex",
               oauthRef: {
-                source: "aurotrone-credentials",
+                source: "max-credentials",
                 provider: "openai-codex",
                 id: "a".repeat(32),
               },
@@ -260,7 +260,7 @@ describe("runDoctorConfigPreflight", () => {
         await fs.writeFile(sidecarPath, sidecarBytes);
 
         await withEnvAsync(
-          { AUROTRONE_OAUTH_DIR: selector === "environment" ? oauthDir : undefined },
+          { MAX_OAUTH_DIR: selector === "environment" ? oauthDir : undefined },
           async () => {
             const repaired = await runDoctorConfigPreflight(configRepairOptions);
             expect(repaired.snapshot.valid).toBe(true);
@@ -291,7 +291,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("reports stale legacy update recovery without modifying the run", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await writeAurotroneConfig(home, { gateway: { mode: "local" } });
+      await writeMaxConfig(home, { gateway: { mode: "local" } });
       const now = Date.now();
       const inactiveAt = now - ABANDONED_UPDATE_RUN_MS - 10;
       const clock = vi.spyOn(Date, "now").mockReturnValue(inactiveAt);
@@ -299,7 +299,7 @@ describe("runDoctorConfigPreflight", () => {
       clock.mockReturnValue(now);
       await runDoctorConfigPreflight(configOnlyOptions);
       expect(noteMock).toHaveBeenCalledWith(
-        `Update ${run.runId}: no activity since ${new Date(inactiveAt).toISOString()}; if no update is running, run \`aurotrone update repair\` or start a new \`aurotrone update\``,
+        `Update ${run.runId}: no activity since ${new Date(inactiveAt).toISOString()}; if no update is running, run \`max update repair\` or start a new \`max update\``,
         "Update history",
       );
       expect(getUpdateRun(run.runId)).toEqual(run);
@@ -307,7 +307,7 @@ describe("runDoctorConfigPreflight", () => {
   });
 
   afterEach(() => {
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     resetLogger();
     noteMock.mockClear();
     vi.restoreAllMocks();
@@ -321,7 +321,7 @@ describe("runDoctorConfigPreflight", () => {
           gateway: { mode: "local" as const },
           plugins: { enabled: false, entries: { wecom: { config: { retained: true } } } },
         };
-        const configPath = await writeAurotroneConfig(home, {
+        const configPath = await writeMaxConfig(home, {
           ...config,
           plugins: { ...config.plugins, installs: {} },
         });
@@ -334,7 +334,7 @@ describe("runDoctorConfigPreflight", () => {
               {
                 pluginId: "wecom",
                 reason: "The migration owner is unavailable.",
-                command: "aurotrone doctor --fix",
+                command: "max doctor --fix",
                 configPaths: [["plugins", "entries", "wecom", "config"]],
               },
             ],
@@ -359,13 +359,13 @@ describe("runDoctorConfigPreflight", () => {
 
   it("refuses pre-July install records restored after an earlier Doctor pass completed", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
         const config = {
           gateway: { mode: "local" as const },
           agents: { entries: { main: { name: "Operator" } } },
           plugins: { enabled: false },
         };
-        const configPath = await writeAurotroneConfig(home, config);
+        const configPath = await writeMaxConfig(home, config);
         const canonical = { source: "path" as const, installPath: path.join(home, "canonical") };
         const legacy = { source: "path" as const, installPath: path.join(home, "legacy") };
         await seedInstalledPluginIndex({ existing: canonical }, { config });
@@ -394,14 +394,14 @@ describe("runDoctorConfigPreflight", () => {
 
   it("does not recover invalid config owned by a legacy update parent", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, { gateway: { mode: "local" } });
+      const configPath = await writeMaxConfig(home, { gateway: { mode: "local" } });
       await seedLastKnownGood(home, configPath, { gateway: { mode: "local" } });
       const original = '{"gateway":{"port":"invalid"}}';
       await fs.writeFile(configPath, original);
       await withEnvAsync(
         {
-          AUROTRONE_UPDATE_IN_PROGRESS: "off",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
+          MAX_UPDATE_IN_PROGRESS: "off",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
         },
         async () => {
           await runDoctorConfigPreflight({
@@ -427,7 +427,7 @@ describe("runDoctorConfigPreflight", () => {
       const consoleSink = loggingState.rawConsole ?? console;
       const warnSpy = vi.spyOn(consoleSink, "warn").mockImplementation(() => undefined);
       await withDoctorConfigPreflightHome(async (home) => {
-        await writeAurotroneConfig(home, {
+        await writeMaxConfig(home, {
           plugins: { deny: ["missing-doctor-warning-plugin"] },
         });
         const preflight = await runDoctorConfigPreflight({
@@ -466,7 +466,7 @@ describe("runDoctorConfigPreflight", () => {
 
   it("migrates last-known-good loopback bind before restoring", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local" },
       });
       await seedLastKnownGood(home, configPath, {
@@ -492,7 +492,7 @@ describe("runDoctorConfigPreflight", () => {
       async (home) => {
         const storePath = path.join(home, "custom-cron", "jobs.json");
         const configPath = await observeDoctorConfigStep("write-config", () =>
-          writeAurotroneConfig(home, {
+          writeMaxConfig(home, {
             gateway: { mode: "local", port: 19091 },
           }),
         );
@@ -524,8 +524,8 @@ describe("runDoctorConfigPreflight", () => {
 
         const repaired = await withEnvAsync(
           {
-            AUROTRONE_UPDATE_IN_PROGRESS: "1",
-            AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+            MAX_UPDATE_IN_PROGRESS: "1",
+            MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
           },
           () =>
             runDoctorConfigPreflight({
@@ -551,9 +551,9 @@ describe("runDoctorConfigPreflight", () => {
         const entries = await observeDoctorConfigStep("list-config-directory", () =>
           fs.readdir(path.dirname(configPath)),
         );
-        expect(entries.filter((entry) => entry.startsWith("aurotrone.json.clobbered."))).toEqual([]);
+        expect(entries.filter((entry) => entry.startsWith("max.json.clobbered."))).toEqual([]);
 
-        const converged = await withEnvAsync({ AUROTRONE_UPDATE_IN_PROGRESS: "1" }, () =>
+        const converged = await withEnvAsync({ MAX_UPDATE_IN_PROGRESS: "1" }, () =>
           runDoctorConfigPreflight(configRepairOptions),
         );
         expect(converged.snapshot.valid).toBe(true);
@@ -568,12 +568,12 @@ describe("runDoctorConfigPreflight", () => {
 
   it("leaves unparseable config untouched and provides recovery steps", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+      const configPath = path.join(home, ".max", "max.json");
       const brokenRaw = '{ "gateway": { "mode": "local" }, "models": {';
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await fs.writeFile(configPath, brokenRaw, "utf-8");
 
-      await withEnvAsync({ AUROTRONE_CONTAINER_HINT: "repair-test" }, async () => {
+      await withEnvAsync({ MAX_CONTAINER_HINT: "repair-test" }, async () => {
         const failures: unknown[] = [];
         for (let attempt = 0; attempt < 3; attempt += 1) {
           failures.push(
@@ -591,24 +591,24 @@ describe("runDoctorConfigPreflight", () => {
             "is not parseable and cannot be repaired automatically",
           );
           expect((failure as Error).message).toContain(
-            "aurotrone --container repair-test config validate",
+            "max --container repair-test config validate",
           );
           expect((failure as Error).message).toContain("hand-edit the file");
           expect((failure as Error).message).toContain("move it aside");
-          expect((failure as Error).message).toContain("aurotrone --container repair-test onboard");
+          expect((failure as Error).message).toContain("max --container repair-test onboard");
         }
       });
 
       await expect(fs.readFile(configPath, "utf-8")).resolves.toBe(brokenRaw);
       const entries = await fs.readdir(path.dirname(configPath));
-      const clobbered = entries.filter((entry) => entry.startsWith("aurotrone.json.clobbered."));
+      const clobbered = entries.filter((entry) => entry.startsWith("max.json.clobbered."));
       expect(clobbered).toHaveLength(0);
     });
   });
 
   it("restores last-known-good for malformed plugin policy values", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local", port: 19091 },
       });
       await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot());
@@ -621,8 +621,8 @@ describe("runDoctorConfigPreflight", () => {
 
       const repaired = await withEnvAsync(
         {
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
         },
         () => runDoctorConfigPreflight(configRepairOptions),
       );
@@ -632,13 +632,13 @@ describe("runDoctorConfigPreflight", () => {
       expect(repaired.configChanged).toBe(true);
       await expect(fs.readFile(configPath, "utf-8")).resolves.toBe(lastGoodRaw);
       const entries = await fs.readdir(path.dirname(configPath));
-      const clobbered = entries.filter((entry) => entry.startsWith("aurotrone.json.clobbered."));
+      const clobbered = entries.filter((entry) => entry.startsWith("max.json.clobbered."));
       expect(clobbered).toHaveLength(1);
       await expect(
         fs.readFile(path.join(path.dirname(configPath), clobbered[0]!), "utf-8"),
       ).resolves.toContain('"port": 19092');
 
-      const converged = await withEnvAsync({ AUROTRONE_UPDATE_IN_PROGRESS: "1" }, () =>
+      const converged = await withEnvAsync({ MAX_UPDATE_IN_PROGRESS: "1" }, () =>
         runDoctorConfigPreflight(configRepairOptions),
       );
       expect(converged.snapshot.valid).toBe(true);
@@ -646,14 +646,14 @@ describe("runDoctorConfigPreflight", () => {
       await expect(fs.readFile(configPath, "utf-8")).resolves.toBe(lastGoodRaw);
       expect(
         (await fs.readdir(path.dirname(configPath))).filter((entry) =>
-          entry.startsWith("aurotrone.json.clobbered."),
+          entry.startsWith("max.json.clobbered."),
         ),
       ).toEqual(clobbered);
     });
   });
   it("migrates session keys and a legacy roster at startup and preserves the authored backup", async () => {
     await withUnscopedDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local" },
         session: { idleMinutes: 45 },
         agents: { list: [{ id: "work" }] },
@@ -685,13 +685,13 @@ describe("runDoctorConfigPreflight", () => {
 
   it("admits unchanged tilde paths across core-only and prepared plugin reads", async () => {
     await withUnscopedDoctorConfigPreflightHome(async (home) => {
-      await withEnvAsync({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
-        const configPath = await writeAurotroneConfig(home, {
+      await withEnvAsync({ MAX_DISABLE_BUNDLED_PLUGINS: "1" }, async () => {
+        const configPath = await writeMaxConfig(home, {
           meta: { migrations: { webhookListeners: true } },
           gateway: { mode: "local" },
           plugins: {
             enabled: false,
-            entries: { wiki: { config: { store: { path: "~/.aurotrone/wiki" } } } },
+            entries: { wiki: { config: { store: { path: "~/.max/wiki" } } } },
           },
         });
         const original = await fs.readFile(configPath, "utf8");
@@ -716,16 +716,16 @@ describe("runDoctorConfigPreflight", () => {
     await withUnscopedDoctorConfigPreflightHome(async (home) => {
       await withEnvAsync(
         {
-          AUROTRONE_AGENT_DIR: undefined,
+          MAX_AGENT_DIR: undefined,
           PI_CODING_AGENT_DIR: undefined,
-          AUROTRONE_UPDATE_IN_PROGRESS: undefined,
-          AUROTRONE_UPDATE_POST_CORE_CONVERGENCE: undefined,
-          AUROTRONE_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_UPDATE_IN_PROGRESS: undefined,
+          MAX_UPDATE_POST_CORE_CONVERGENCE: undefined,
+          MAX_UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR: undefined,
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: undefined,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
         async () => {
-          const configPath = await writeAurotroneConfig(home, {
+          const configPath = await writeMaxConfig(home, {
             gateway: { mode: "local" },
             agents: { entries: { main: {} } },
             plugins: { enabled: false },
@@ -752,12 +752,12 @@ describe("runDoctorConfigPreflight", () => {
             },
           };
           const originalJson = JSON.stringify(historicalEvent);
-          const databasePath = resolveAurotroneAgentSqlitePath(scope);
+          const databasePath = resolveMaxAgentSqlitePath(scope);
           const readEventJson = () => {
             const { DatabaseSync } = requireNodeSqlite();
             const database = new DatabaseSync(databasePath, { readOnly: true });
             try {
-              const history = getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database);
+              const history = getNodeSqliteKysely<MaxAgentKyselyDatabase>(database);
               return executeSqliteQueryTakeFirstSync(
                 database,
                 history
@@ -792,7 +792,7 @@ describe("runDoctorConfigPreflight", () => {
                 ...historicalEvent.message,
                 content: [{ type: "text", text: "Historical answer" }],
                 display: true,
-                aurotroneDelivery: { replyToCurrent: true },
+                maxDelivery: { replyToCurrent: true },
               },
             });
           } finally {
@@ -805,7 +805,7 @@ describe("runDoctorConfigPreflight", () => {
   it("preserves a legacy multi-agent owner when repairing active config before recovery", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
       const configPath = await observeDoctorConfigStep("write-config", () =>
-        writeAurotroneConfig(home, {
+        writeMaxConfig(home, {
           gateway: { mode: "local", port: 19091 },
         }),
       );
@@ -828,8 +828,8 @@ describe("runDoctorConfigPreflight", () => {
 
       const repaired = await withEnvAsync(
         {
-          AUROTRONE_UPDATE_IN_PROGRESS: "1",
-          AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
+          MAX_UPDATE_IN_PROGRESS: "1",
+          MAX_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1",
         },
         () => runDoctorConfigPreflight(configRepairOptions),
       );
@@ -856,13 +856,13 @@ describe("runDoctorConfigPreflight", () => {
       const entries = await observeDoctorConfigStep("list-config-directory", () =>
         fs.readdir(path.dirname(configPath)),
       );
-      expect(entries.filter((entry) => entry.startsWith("aurotrone.json.clobbered."))).toEqual([]);
+      expect(entries.filter((entry) => entry.startsWith("max.json.clobbered."))).toEqual([]);
     });
   });
 
   it("does not restore last-known-good for stale plugins.deny entries", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      const configPath = await writeAurotroneConfig(home, {
+      const configPath = await writeMaxConfig(home, {
         gateway: { mode: "local", port: 19091 },
       });
       await promoteConfigSnapshotToLastKnownGood(await readConfigFileSnapshot());
@@ -882,7 +882,7 @@ describe("runDoctorConfigPreflight", () => {
   });
   it("reports persisted literal and interpolated OTel grpc as legacy config", async () => {
     await withDoctorConfigPreflightHome(async (home) => {
-      await writeAurotroneConfig(home, {
+      await writeMaxConfig(home, {
         diagnostics: { otel: { enabled: false, protocol: "grpc" } },
       });
 

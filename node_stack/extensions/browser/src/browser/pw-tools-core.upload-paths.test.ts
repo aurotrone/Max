@@ -1,4 +1,4 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fileChooserPage } from "./pw-tools-core.guard-test-support.js";
 import {
@@ -45,7 +45,7 @@ function nativeAbortError(signal: AbortSignal) {
 }
 
 const target = { cdpPolicy: {}, cdpUrl: "http://127.0.0.1:18792", targetId: "T1" };
-const uploadPaths = ["/home/user/.aurotrone/media/inbound/report.pdf"];
+const uploadPaths = ["/home/user/.max/media/inbound/report.pdf"];
 const startUpload = (
   ref: string,
   options: Partial<Parameters<typeof uploadViaPlaywright>[0]> = {},
@@ -206,20 +206,20 @@ describe("armFileUploadViaPlaywright upload path validation", () => {
       .mockImplementationOnce(async () => page.emitChooser())
       .mockImplementationOnce(async () => page.emitChooser());
 
-    const first = startUpload("e1", { paths: ["/home/user/.aurotrone/media/inbound/first.pdf"] });
+    const first = startUpload("e1", { paths: ["/home/user/.max/media/inbound/first.pdf"] });
     const firstRejection = expect(first).rejects.toThrow("superseded by another waiter");
     await vi.waitFor(() => expect(page.fileChooser.setFiles).toHaveBeenCalledTimes(1));
 
     const secondController = new AbortController();
     const second = startUpload("e2", {
-      paths: ["/home/user/.aurotrone/media/inbound/second.pdf"],
+      paths: ["/home/user/.max/media/inbound/second.pdf"],
       signal: secondController.signal,
     });
     await vi.waitFor(() => expect(firstSignal?.aborted).toBe(true));
     secondController.abort(new Error("queued upload aborted"));
     await expect(second).rejects.toThrow("queued upload aborted");
 
-    const third = startUpload("e3", { paths: ["/home/user/.aurotrone/media/inbound/third.pdf"] });
+    const third = startUpload("e3", { paths: ["/home/user/.max/media/inbound/third.pdf"] });
     await Promise.resolve();
     expect(interactionMocks.clickViaPlaywright).toHaveBeenCalledTimes(1);
 
@@ -240,9 +240,9 @@ describe("armFileUploadViaPlaywright upload path validation", () => {
       })
       .mockImplementationOnce(async () => page.emitChooser());
 
-    const first = startUpload("e1", { paths: ["/home/user/.aurotrone/media/inbound/first.pdf"] });
+    const first = startUpload("e1", { paths: ["/home/user/.max/media/inbound/first.pdf"] });
     await vi.waitFor(() => expect(interactionMocks.clickViaPlaywright).toHaveBeenCalledTimes(1));
-    const second = startUpload("e2", { paths: ["/home/user/.aurotrone/media/inbound/second.pdf"] });
+    const second = startUpload("e2", { paths: ["/home/user/.max/media/inbound/second.pdf"] });
     await Promise.resolve();
     expect(interactionMocks.clickViaPlaywright).toHaveBeenCalledTimes(1);
 

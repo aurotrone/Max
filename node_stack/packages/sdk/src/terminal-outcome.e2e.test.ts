@@ -8,7 +8,7 @@ import { installGatewayTestHooks, startServer } from "../../../src/gateway/test-
 import { getAgentEventLifecycleGeneration } from "../../../src/infra/agent-events.js";
 import * as runContexts from "../../../src/infra/agent-run-registry.js";
 import { withTimeout } from "../../../src/infra/fs-safe.js";
-import { GatewayClientTransport, Aurotrone } from "./index.js";
+import { GatewayClientTransport, Max } from "./index.js";
 
 installGatewayTestHooks({ scope: "test" });
 const terminalTypes = new Set(["run.completed", "run.failed", "run.cancelled", "run.timed_out"]);
@@ -16,7 +16,7 @@ const terminalTypes = new Set(["run.completed", "run.failed", "run.cancelled", "
 it("reports the superseded writer as cancelled in events and waits", async () => {
   const token = "sdk-writer-takeover-token";
   const started = await startServer(token, { controlUiEnabled: false });
-  const oc = new Aurotrone({
+  const oc = new Max({
     transport: new GatewayClientTransport({
       url: `ws://127.0.0.1:${started.port}`,
       token,

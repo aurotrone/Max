@@ -60,9 +60,9 @@ describe("session-memory transcript extraction", () => {
     expect(
       getRecentSessionProjectionFromEvents(
         [
-          message("user", "restricted", { __aurotrone: { senderIsOwner: false } }),
+          message("user", "restricted", { __max: { senderIsOwner: false } }),
           message("assistant", "restricted response"),
-          message("user", "owner", { __aurotrone: { senderIsOwner: true } }),
+          message("user", "owner", { __max: { senderIsOwner: true } }),
           { type: "tool_use", tool: "test" },
           { type: "tool_result", result: "result" },
           message("assistant", "response"),
@@ -91,7 +91,7 @@ describe("session-memory transcript extraction", () => {
 
   it("preserves a delivery mirror after an omitted slash-command turn", () => {
     const mirror = message("assistant", [{ type: "text", text: "Done" }], {
-      provider: "aurotrone",
+      provider: "max",
       model: "delivery-mirror",
     });
     const memoryContent = contentFrom([
@@ -101,7 +101,7 @@ describe("session-memory transcript extraction", () => {
           { type: "thinking", text: "..." },
           { type: "text", text: "Done" },
         ],
-        { provider: "aurotrone", model: "gateway-injected" },
+        { provider: "max", model: "gateway-injected" },
       ),
       mirror,
       message("user", "/new"),

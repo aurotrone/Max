@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../../../src/config/config.js";
+import type { MaxConfig } from "../../../../src/config/config.js";
 import type { GatewayPluginReloadStatus } from "../../../../src/gateway/server-plugin-reload-status.types.js";
 import { useChannelProductProof } from "./channel-product-proof.test-support.js";
 
@@ -95,12 +95,12 @@ type PluginSnapshot = {
 const waitForFile = (file: string, timeout: number, interval = 500) =>
   waitFor(file, () => (fs.existsSync(file) ? true : undefined), timeout, interval);
 
-it.runIf(process.env.AUROTRONE_E2E_PLUGIN_RELOAD_PROOF === "1")(
+it.runIf(process.env.MAX_E2E_PLUGIN_RELOAD_PROOF === "1")(
   "delivers an admitted claude-cli reply across queued plugin replacement (#144809)",
   { timeout: 1_200_000 },
   async () => {
     proof.cleanup(() => vi.unstubAllEnvs());
-    const fakeRoot = process.env.AUROTRONE_E2E_PLUGIN_RELOAD_PROOF_DIR ?? os.tmpdir();
+    const fakeRoot = process.env.MAX_E2E_PLUGIN_RELOAD_PROOF_DIR ?? os.tmpdir();
     fs.mkdirSync(fakeRoot, { recursive: true });
     const fakeDir = fs.mkdtempSync(path.join(fakeRoot, "fake-claude-"));
     proof.cleanup(() => fs.rmSync(fakeDir, { recursive: true, force: true }));
@@ -225,7 +225,7 @@ it.runIf(process.env.AUROTRONE_E2E_PLUGIN_RELOAD_PROOF === "1")(
       );
       const configAfter = (await gateway.call("config.get", {})) as {
         hash?: string;
-        config?: AurotroneConfig;
+        config?: MaxConfig;
       };
       expect(configAfter.hash).not.toBe(configBefore.hash);
       expect(configAfter.config).toMatchObject({

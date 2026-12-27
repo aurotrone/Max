@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { z } from "zod";
-import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
+import { resolveMaxCliInvocation } from "../../cli-invocation.mjs";
 import { formatInstallationTargetCommand } from "../cli/installation-target-format.js";
 import { resolveSubprocessExitCode } from "../cli/subprocess-exit-code.js";
 import {
@@ -63,7 +63,7 @@ const triageReportPathsSchema = z.object({
   bundleError: z.string().max(1024).nullish(),
 });
 const TRIAGE_OUTPUT_HINT =
-  "See the Gateway host command output for saved diagnostics and the installation-specific aurotrone triage command.";
+  "See the Gateway host command output for saved diagnostics and the installation-specific max triage command.";
 
 export async function prepareUpdateFailureTriage(params: {
   mode: "interactive" | "json" | "non-interactive";
@@ -117,7 +117,7 @@ async function runPreparedUpdateFailureTriage(
     ),
     ...installationTargetEnv(installationTarget),
   };
-  delete env.AUROTRONE_UPDATE_IN_PROGRESS;
+  delete env.MAX_UPDATE_IN_PROGRESS;
   delete env[UPDATE_RUN_ID_ENV];
   const redaction = { env, stateDir: installationTarget.stateDir };
   const { log, error: logError } = prepared.runtime;
@@ -176,7 +176,7 @@ async function runPreparedUpdateFailureTriage(
       log(`Saved failure diagnostics: ${contextPath}`);
       log(
         `To start a repair agent, run ${formatInstallationTargetCommand(
-          ["aurotrone", "triage", "--run", "--update-result", contextPath],
+          ["max", "triage", "--run", "--update-result", contextPath],
           installationTarget,
           { env: targetEnv },
         )}`,
@@ -187,7 +187,7 @@ async function runPreparedUpdateFailureTriage(
         return { status: "cancelled" };
       }
       if (!entryPath) {
-        throw new Error("The installed Aurotrone entrypoint is unavailable.");
+        throw new Error("The installed Max entrypoint is unavailable.");
       }
       const args = [
         "triage",
@@ -196,7 +196,7 @@ async function runPreparedUpdateFailureTriage(
         prepared.mode === "json" ? "--json" : "--non-interactive",
       ];
       const nodeRunner = params.target.nodeRunner ?? process.execPath;
-      const invocation = resolveAurotroneCliInvocation({
+      const invocation = resolveMaxCliInvocation({
         execPath: nodeRunner,
         entryPath,
         execArgv: [],
@@ -256,7 +256,7 @@ async function runPreparedUpdateFailureTriage(
     const reason = scrubDoctorErrorMessage(redactSupportString(detail, redaction));
     const message = `Triage could not complete: ${reason}`;
     const command = formatInstallationTargetCommand(
-      ["aurotrone", "triage", ...(contextPath ? ["--update-result", contextPath] : [])],
+      ["max", "triage", ...(contextPath ? ["--update-result", contextPath] : [])],
       installationTarget,
       { env: targetEnv },
     );

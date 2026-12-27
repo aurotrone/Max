@@ -1,5 +1,5 @@
 import type { Message } from "grammy/types";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { expect } from "vitest";
 import type { resolveMedia } from "./delivery.resolve-media.js";
 import type { TelegramContext } from "./types.js";

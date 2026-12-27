@@ -33,7 +33,7 @@ it.each([
   "reports removed settings through %j without changing config or creating state",
   async (...args) => {
     const home = fixtures.createTempDir("config-legacy-home-");
-    const configPath = path.join(home, "aurotrone.json");
+    const configPath = path.join(home, "max.json");
     const stateDir = path.join(home, "state");
     const tmpDir = path.join(home, "tmp");
     fs.mkdirSync(tmpDir);
@@ -49,11 +49,11 @@ it.each([
           ...process.env,
           HOME: home,
           USERPROFILE: home,
-          AUROTRONE_HOME: home,
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_NO_RESPAWN: "1",
-          AUROTRONE_HIDE_BANNER: "1",
+          MAX_HOME: home,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_NO_RESPAWN: "1",
+          MAX_HIDE_BANNER: "1",
           TMPDIR: tmpDir,
           NODE_COMPILE_CACHE: compileCache,
           NODE_DISABLE_COMPILE_CACHE: undefined,
@@ -67,8 +67,8 @@ it.each([
     );
     expect(result.code, result.stderr).toBe(1);
     const output = JSON.parse(result.stdout);
-    expect(output.error.message).toMatch(/^Aurotrone config is invalid: [^\n]+$/);
-    expect(output.repairHint).toContain("aurotrone doctor --fix");
+    expect(output.error.message).toMatch(/^Max config is invalid: [^\n]+$/);
+    expect(output.repairHint).toContain("max doctor --fix");
     expect(output.issues).toContainEqual(
       expect.objectContaining({
         path: "skills",

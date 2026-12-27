@@ -2,19 +2,19 @@ import type {
   RealtimeVoiceBridge,
   RealtimeVoiceSessionConnection,
   RealtimeVoiceToolResultOptions,
-} from "aurotrone/plugin-sdk/realtime-voice";
+} from "max/plugin-sdk/realtime-voice";
 import {
   canonicalizeBase64,
   normalizeRealtimeVoiceResponseOutcome,
   RealtimeVoiceSessionLifecycle,
   RealtimeVoiceWebSocketTransport,
-} from "aurotrone/plugin-sdk/realtime-voice-provider";
+} from "max/plugin-sdk/realtime-voice-provider";
 import {
   asOptionalObjectRecord,
   isRecord,
   readStringField,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
+import { WebSocket } from "max/plugin-sdk/websocket-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import {
   readRealtimeErrorDetail,

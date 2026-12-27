@@ -1,12 +1,12 @@
-import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { resolveDefaultAgentId } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
 import type { VoiceCallConfig } from "./config.js";
 import type { CallRecord } from "./types.js";
 
 export function resolveVoiceCallAgentId(
   config: Pick<VoiceCallConfig, "agentId">,
-  coreConfig: AurotroneConfig,
+  coreConfig: MaxConfig,
 ): string {
   return config.agentId
     ? normalizeAgentId(config.agentId)

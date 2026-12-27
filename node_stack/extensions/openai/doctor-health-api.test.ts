@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { daybreakAliasHealthCheck } from "./doctor-health-api.js";
-let state: AurotroneTestState;
+let state: MaxTestState;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "daybreak-doctor-health" });
+  state = await createMaxTestState({ label: "daybreak-doctor-health" });
 });
 afterEach(async () => {
   await state.cleanup();
@@ -19,7 +19,7 @@ const runtime = {
 };
 
 it("warns about deprecated aliases without rewriting models or account pins", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: {
@@ -59,7 +59,7 @@ it("warns about deprecated aliases without rewriting models or account pins", as
 });
 
 it("leaves specific models and other providers alone", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: {
       defaults: {
         model: {

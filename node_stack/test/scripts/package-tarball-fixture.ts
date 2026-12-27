@@ -12,7 +12,7 @@ import { resolveNpmRunner } from "../../scripts/npm-runner.mts";
 import { resolvePnpmRunner } from "../../scripts/pnpm-runner.mts";
 
 export const AI_RUNTIME_PACKAGE_JSON = JSON.stringify({
-  name: "@aurotrone/ai",
+  name: "@max/ai",
   version: "2026.6.11",
   exports: {
     ".": { import: "./dist/index.mjs" },
@@ -25,19 +25,19 @@ export const AI_RUNTIME_PACKAGE_JSON = JSON.stringify({
 });
 export const AI_RUNTIME_FILES = {
   "dist/index.js": "export {};\n",
-  "node_modules/@aurotrone/ai/package.json": AI_RUNTIME_PACKAGE_JSON,
-  "node_modules/@aurotrone/ai/dist/index.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/providers.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/transports.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/internal/openai-responses-payload-policy.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/internal/runtime.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/internal/tool-schema.mjs": "export {};\n",
-  "node_modules/@aurotrone/ai/dist/internal/env-api-keys.mjs": "export {};\n",
+  "node_modules/@max/ai/package.json": AI_RUNTIME_PACKAGE_JSON,
+  "node_modules/@max/ai/dist/index.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/providers.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/transports.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/internal/openai-responses-payload-policy.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/internal/runtime.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/internal/tool-schema.mjs": "export {};\n",
+  "node_modules/@max/ai/dist/internal/env-api-keys.mjs": "export {};\n",
 };
 export const BUNDLED_AI_PACKAGE_OPTIONS = {
   packageJson: {
-    dependencies: { "@aurotrone/ai": "2026.6.11" },
-    bundleDependencies: ["@aurotrone/ai"],
+    dependencies: { "@max/ai": "2026.6.11" },
+    bundleDependencies: ["@max/ai"],
   },
 };
 export const CODE_MODE_WORKER_PATH = "dist/agents/code-mode.worker.js";
@@ -97,7 +97,7 @@ export function withTarball(
     postinstall?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "aurotrone-package-tarball-test-"));
+  const root = mkdtempSync(join(tmpdir(), "max-package-tarball-test-"));
   try {
     const includeCodeModeWorker = options.includeCodeModeWorker ?? true;
     const includeCodeModeWorkerInInventory =
@@ -106,7 +106,7 @@ export function withTarball(
       options.includeControlUi === false
         ? {}
         : {
-            "dist/control-ui/index.html": "<!doctype html><aurotrone-app></aurotrone-app>",
+            "dist/control-ui/index.html": "<!doctype html><max-app></max-app>",
             "dist/control-ui/assets/app.js": "console.log('ok');\n",
           };
     const declaredFiles = Array.isArray(options.packageJson?.files)
@@ -136,7 +136,7 @@ export function withTarball(
     writeFileSync(
       join(packageRoot, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         version,
         ...(options.postinstall
           ? { scripts: { postinstall: "node scripts/postinstall-bundled-plugins.mjs" } }
@@ -185,10 +185,10 @@ export function withTarball(
     options.beforePack?.(packageRoot);
     chmodTreeWorldReadable(packageRoot);
 
-    const packageName = options.packageJson?.name ?? "aurotrone";
+    const packageName = options.packageJson?.name ?? "max";
     const tarball = options.pack
       ? join(root, `${packageName.replace(/^@/u, "").replaceAll("/", "-")}-${version}.tgz`)
-      : join(root, process.platform === "win32" ? "aurotrone.tgz" : "aurotrone:local.tgz");
+      : join(root, process.platform === "win32" ? "max.tgz" : "max:local.tgz");
     const packRunner =
       options.pack === "pnpm"
         ? {

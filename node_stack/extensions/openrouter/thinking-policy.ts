@@ -2,8 +2,8 @@ import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderModelProfileClassesContext,
   ProviderThinkingProfile,
-} from "aurotrone/plugin-sdk/plugin-entry";
-import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+} from "max/plugin-sdk/plugin-entry";
+import { resolveEffortThinkingProfile } from "max/plugin-sdk/provider-thinking-runtime";
 import { OPENROUTER_DEEPSEEK_V4_DEFAULT_THINKING_LEVEL } from "./model-profiles/deepseek-v4.generated.js";
 import { isOpenRouterDeepSeekV4ModelId } from "./models.js";
 import { isOpenRouterCatalogRoute } from "./provider-defaults.js";
@@ -13,12 +13,12 @@ export function resolveModelProfileClasses(
 ): readonly string[] | undefined {
   if (
     ctx.provider !== "openrouter" ||
-    ctx.classes.includes("aurotrone:gpt-5-prompt") ||
+    ctx.classes.includes("max:gpt-5-prompt") ||
     !isOpenRouterDeepSeekV4ModelId(ctx.modelId)
   ) {
     return undefined;
   }
-  const classId = "aurotrone:openrouter-deepseek-v4";
+  const classId = "max:openrouter-deepseek-v4";
   return ctx.classes.includes(classId) ? ctx.classes : [...ctx.classes, classId];
 }
 
@@ -60,7 +60,7 @@ export function resolveOpenRouterThinkingProfile(
   const requestedDefaultLevel = context?.modelProfileDefaultThinkingLevel;
   if (
     context?.provider !== "openrouter" ||
-    context.agentRuntime !== "aurotrone" ||
+    context.agentRuntime !== "max" ||
     context.api == null ||
     !isOpenRouterCatalogRoute(context) ||
     context.reasoning === false ||

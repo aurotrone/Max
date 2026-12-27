@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 
 export type MutableRecord = Record<string, unknown>;
 
@@ -20,7 +20,7 @@ export type DisabledCodexPluginRouteIssue = Omit<CodexRuntimeRouteHit, "agentId"
 };
 
 export type ConfigRouteRepairResult = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   changes: CodexRouteHit[];
   runtimePolicyChanges: string[];
 };

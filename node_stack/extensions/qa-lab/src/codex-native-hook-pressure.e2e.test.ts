@@ -7,8 +7,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { closeQaHttpServer, dispatchQaHttpRequest } from "./bus-server.js";
 import { createQaGatewayChild } from "./gateway-child.js";
@@ -59,7 +59,7 @@ type ProcessRow = ProcessIdentity & {
 
 const processKey = (row: ProcessIdentity) => `${row.pid}:${row.startTimeTicks}`;
 const isRelay = (row: ProcessRow) =>
-  row.comm === "aurotrone-hooks" ||
+  row.comm === "max-hooks" ||
   row.argv.some((arg) => arg.endsWith("/native-hook-relay/entry.js"));
 
 function isProcessGone(error: unknown): boolean {
@@ -159,7 +159,7 @@ async function expectRelaysStopped(root: number, observed: Map<string, ProcessId
 }
 
 it("preserves live executable links when another process observation disappears", async () => {
-  const root = tempDirs.make("aurotrone-process-executable-observation-");
+  const root = tempDirs.make("max-process-executable-observation-");
   const executable = path.join(root, "codex");
   const live = path.join(root, "live-exe");
   const gone = path.join(root, "gone-exe");
@@ -183,7 +183,7 @@ describe.skipIf(process.platform !== "linux")(
       const requireCodex = createRequire(path.join(REPO_ROOT, "extensions/codex/package.json"));
       bundledCodexLauncher = requireCodex.resolve("@openai/codex/bin/codex.js");
       try {
-        const cwd = tempDirs.make("aurotrone-codex-sandbox-probe-");
+        const cwd = tempDirs.make("max-codex-sandbox-probe-");
         const codexHome = path.join(cwd, "codex-home");
         await fs.mkdir(codexHome);
         const result = spawnSync(
@@ -234,11 +234,11 @@ describe.skipIf(process.platform !== "linux")(
           await fs.readFile(path.join(REPO_ROOT, "extensions/codex/package.json"), "utf8"),
         ) as { dependencies: { "@openai/codex": string } };
         const expectedCodexVersion = `codex-cli ${codexManifest.dependencies["@openai/codex"]}`;
-        const root = tempDirs.make("aurotrone-native-hook-pressure-");
+        const root = tempDirs.make("max-native-hook-pressure-");
         const pluginDir = path.join(root, "plugin");
         await fs.mkdir(pluginDir);
         await fs.writeFile(
-          path.join(pluginDir, "aurotrone.plugin.json"),
+          path.join(pluginDir, "max.plugin.json"),
           JSON.stringify({
             id: PLUGIN_ID,
             activation: { onStartup: true },
@@ -248,9 +248,9 @@ describe.skipIf(process.platform !== "linux")(
         await fs.writeFile(
           path.join(pluginDir, "index.js"),
           `
-import { hasBeforeToolCallPolicy } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { hasBeforeToolCallPolicy } from "max/plugin-sdk/agent-harness-runtime";
 // Plugin generation modules have distinct instances; the fixture observer is process-owned.
-const key = Symbol.for("aurotrone.test.native-hook-pressure.${randomUUID()}");
+const key = Symbol.for("max.test.native-hook-pressure.${randomUUID()}");
 const calls = globalThis[key] ??= [];
 export default {
   id: "${PLUGIN_ID}",
@@ -417,7 +417,7 @@ export default {
               defaults.utilityModel = UTILITY_MODEL;
               defaults.models = {
                 ...defaults.models,
-                [UTILITY_MODEL]: { agentRuntime: { id: "aurotrone" } },
+                [UTILITY_MODEL]: { agentRuntime: { id: "max" } },
               };
               defaults.modelPolicy = {
                 ...defaults.modelPolicy,

@@ -1,7 +1,7 @@
 import { beforeAll, vi } from "vitest";
 import type { DispatchReplyFromConfig } from "../../auto-reply/reply/dispatch-from-config.types.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createPluginRuntimeMock } from "../../plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import type { PluginCommandNativeCandidate } from "../../plugins/plugin-command-runtime.js";
 import type { PluginRuntime } from "../../plugins/runtime/types.js";
@@ -10,9 +10,9 @@ import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { ChannelPlugin } from "../plugins/types.public.js";
 import { createHostIngressFixture, withTestChannelRegistry } from "./host-ingress.test-support.js";
 import { createCommandOwnerTestRoles } from "./operator-authority.test-support.js";
@@ -53,8 +53,8 @@ function createAutocompleteInteraction() {
   };
 }
 
-async function createFixture(state: AurotroneTestState) {
-  const cfg: AurotroneConfig = {
+async function createFixture(state: MaxTestState) {
+  const cfg: MaxConfig = {
     commands: { ownerAllowFrom: ["discord:999999999999999999"] },
     channels: {
       discord: {
@@ -155,7 +155,7 @@ async function createFixture(state: AurotroneTestState) {
 export async function withDiscordNativeAdminFixture(
   test: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
 ) {
-  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  await withMaxTestState({ scenario: "minimal" }, async (state) => {
     const { discordPlugin } = await loadBundledPluginFacade<{ discordPlugin: ChannelPlugin }>({
       pluginId: "discord",
       artifactBasename: "api.js",

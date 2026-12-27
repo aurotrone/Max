@@ -7,7 +7,7 @@ read_when:
 title: "The main session"
 ---
 
-Aurotrone is a personal agent first. Out of the box, every direct message you
+Max is a personal agent first. Out of the box, every direct message you
 send it — from Telegram, WhatsApp, iMessage, Slack DMs, the web app, anywhere —
 lands in **one rolling conversation**: the main session. Ask something on your
 phone, follow up from your laptop, and the agent has the same context in both
@@ -38,7 +38,7 @@ Select **Talk to your Home agent** in the sidebar footer (or press
 `Cmd/Ctrl+Shift+H`) to open Home beside your current page. The assistant
 sidebar can dock on the right or bottom.
 It follows the agent selected in the sidebar's agent switcher, so there is one
-place to change agents. For system setup and repair, open **Settings → Ask Aurotrone**.
+place to change agents. For system setup and repair, open **Settings → Ask Max**.
 
 The dock uses your real Home conversation, including its history, tools,
 approvals, and message queue. Select the session name in the sidebar header to open that
@@ -116,7 +116,7 @@ making the model carry its entire history at once:
 - When the per-agent store's physical database, WAL, and session artifacts
   exceed the disk budget (`session.maintenance.maxDiskBytes`, default `10gb` —
   see [Session maintenance](/reference/session-management-compaction/maintenance)),
-  Aurotrone extracts the oldest unreferenced history to a verified compressed
+  Max extracts the oldest unreferenced history to a verified compressed
   archive before removing its database rows. Live, routed, and in-flight
   sessions are never budget victims.
 
@@ -137,7 +137,7 @@ With an isolating scope, each sender gets their own session and
 cross-conversation memory recall defaults off. Group watching remains controlled
 independently by `session.groupScope`: `per-group` keeps ambient main-session
 visibility, while `main` puts the room in the main conversation directly.
-`aurotrone security audit` recommends DM isolation when it detects multiple
+`max security audit` recommends DM isolation when it detects multiple
 senders. The full scope matrix, identity linking, and per-route overrides are
 covered in [Session management](/concepts/session) and [Channel routing](/channels/channel-routing).
 

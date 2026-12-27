@@ -1,12 +1,12 @@
-import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeOptionalAccountId } from "max/plugin-sdk/account-id";
 import {
   materializeErrorStack,
   toStringifiedError as toRetirementError,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { resolveGlobalSingleton } from "max/plugin-sdk/global-singleton";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { getMatrixRuntimeLifecycle, type MatrixRuntimeLifecycle } from "../../runtime.js";
 import type { CoreConfig } from "../../types.js";
 import { getMatrixMonitorTaskSignal } from "../monitor/task-runner.js";
@@ -75,7 +75,7 @@ type SharedMatrixClientParams = {
 };
 
 const sharedClientRegistry = resolveGlobalSingleton(
-  Symbol.for("aurotrone.matrix.shared-client-registry"),
+  Symbol.for("max.matrix.shared-client-registry"),
   () => ({
     states: new Map<string, SharedMatrixClientState>(),
     promises: new Map<string, Promise<SharedMatrixClientState>>(),

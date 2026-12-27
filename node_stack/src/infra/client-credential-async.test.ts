@@ -11,7 +11,7 @@ import { createHotSqliteRollbackJournal } from "../../test/helpers/sqlite-hot-jo
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareStartupClientCredentials } from "../commands/startup-client-credentials.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { runClientCredentialOperationAsync } from "./client-credential-async.js";
@@ -50,7 +50,7 @@ function replaceToken(
 
 function fixture() {
   const root = dirs.make("cc-");
-  return { root, env: { HOME: root, AUROTRONE_STATE_DIR: root } };
+  return { root, env: { HOME: root, MAX_STATE_DIR: root } };
 }
 
 async function holdStore(env: NodeJS.ProcessEnv): Promise<ChildProcess> {
@@ -92,7 +92,7 @@ async function listenApp(
   ) => void,
   profile?: string,
 ): Promise<net.Server> {
-  const control = path.join(home, profile ? `.aurotrone-${profile}` : ".aurotrone");
+  const control = path.join(home, profile ? `.max-${profile}` : ".max");
   fs.mkdirSync(control, { mode: 0o700 });
   const secret = "synthetic-app-control-key";
   fs.writeFileSync(path.join(control, "mac-control.token"), secret, { mode: 0o600 });
@@ -196,7 +196,7 @@ it.skipIf(process.platform === "win32")(
     const first = fixture();
     const second = fixture();
     const alias = path.join(dirs.make("cc-alias-"), "root");
-    const env = { ...first.env, AUROTRONE_STATE_DIR: alias };
+    const env = { ...first.env, MAX_STATE_DIR: alias };
     const identity = storedDeviceIdentityToRow("primary", generateStoredDeviceIdentity());
     fs.symlinkSync(first.root, alias);
     await runClientCredentialOperationAsync(env, { kind: "identity.create", identity });
@@ -256,9 +256,9 @@ it("classifies startup preparation contention as a typed busy error", async () =
 
 it("stores the default approval socket under an environment-only profile root", async () => {
   const home = dirs.make("cc-profile-");
-  const root = path.join(home, ".aurotrone-work");
+  const root = path.join(home, ".max-work");
   fs.mkdirSync(root, { mode: 0o700 });
-  const env = { HOME: home, USERPROFILE: home, AUROTRONE_PROFILE: "work" };
+  const env = { HOME: home, USERPROFILE: home, MAX_PROFILE: "work" };
 
   await ensureExecApprovalsSocket(env);
 
@@ -270,8 +270,8 @@ it("stores the default approval socket under an environment-only profile root", 
 
 mac("routes approval socket ensure through the captured named-profile app", async () => {
   const { root, env: homeEnv } = fixture();
-  const env = { ...homeEnv, AUROTRONE_PROFILE: "p" };
-  const context = captureAurotroneStateWorkerContext({ env });
+  const env = { ...homeEnv, MAX_PROFILE: "p" };
+  const context = captureMaxStateWorkerContext({ env });
   const snapshot: ExecApprovalsSnapshot = {
     path: path.join(root, "exec-approvals.json"),
     exists: true,
@@ -298,7 +298,7 @@ mac("routes approval socket ensure through the captured named-profile app", asyn
     },
     "p",
   );
-  await withEnvAsync({ HOME: root, USERPROFILE: root, AUROTRONE_PROFILE: "default" }, async () => {
+  await withEnvAsync({ HOME: root, USERPROFILE: root, MAX_PROFILE: "default" }, async () => {
     expect(await attachExecApprovalsSocket(snapshot, context)).toEqual({
       ...snapshot,
       file: {
@@ -371,7 +371,7 @@ mac.each([
   async ({ code, message, fallback }) => {
     const { root, env: homeEnv } = fixture();
     const customRoot = path.join(root, "unrelated-client");
-    const env = { ...homeEnv, AUROTRONE_STATE_DIR: customRoot };
+    const env = { ...homeEnv, MAX_STATE_DIR: customRoot };
     const operation = replaceToken("custom-root-device", "synthetic-custom-root-token");
     const { token } = operation;
     await using _ = await listenApp(root, (request, socket) => {
@@ -394,7 +394,7 @@ mac.each([
 
 mac("rejects unsafe app credentials before dispatch", async () => {
   const { root, env } = fixture();
-  const directory = path.join(root, ".aurotrone");
+  const directory = path.join(root, ".max");
   fs.mkdirSync(directory);
   fs.writeFileSync(path.join(directory, "mac-control.token"), "synthetic", { mode: 0o644 });
   await expect(requestClientCredentialsFromApp(env, { kind: "socket.read" })).rejects.toThrow(
@@ -431,7 +431,7 @@ it("retires the idle credential worker under pressure and preserves identity aft
     }
     const exited = once(worker, "exit");
     clock.mockReturnValue(1_000);
-    channel("aurotrone.memory.critical").publish(undefined);
+    channel("max.memory.critical").publish(undefined);
     await withinTest(exited, signal);
     expect(worker.threadId).toBe(-1);
     expect(await runClientCredentialOperationAsync(env, identityRead)).toEqual({

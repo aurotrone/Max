@@ -13,7 +13,7 @@ import * as gitTransport from "../infra/git-object-store-transport.js";
 import * as processExec from "../process/exec.js";
 import { captureSessionControllerSettlement } from "../sessions/session-controller.lifecycle.js";
 import { getRpcSource } from "../sessions/session-controller.rpc-sources.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { controlUiClient } from "./server.sessions.create.projects.test-support.js";
 import { loadGatewaySessionEntryReadOnlyAsync } from "./session-utils-store.js";
 import { dispatchInboundMessageMock } from "./test-helpers.js";
@@ -37,7 +37,7 @@ vi.mock("../agents/github-oauth-client.js", () => ({
 
 afterEach(async () => {
   dispatchInboundMessageMock.mockReset();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
 });
 
 const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
@@ -53,7 +53,7 @@ test.each(
     const remote = path.join(git.root, "remote.git");
     await requireGit(remote, ["config", "uploadpack.allowFilter", "true"]);
     await requireGit(remote, ["config", "uploadpack.allowAnySHA1InWant", "true"]);
-    vi.stubEnv("AUROTRONE_STATE_DIR", git.root);
+    vi.stubEnv("MAX_STATE_DIR", git.root);
     vi.stubEnv("GH_TOKEN", "");
     vi.stubEnv("GITHUB_TOKEN", "");
     await createSessionStoreDir();
@@ -84,7 +84,7 @@ test.each(
             Object.entries(commandOptions.env ?? {}).map(([key, value]) => [
               key,
 
-              // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.aurotrone-dangerous-host-env-override-pivots
+              // nosemgrep: security.opengrep.ghsa-j425-whc4-4jgc.max-dangerous-host-env-override-pivots
               key.startsWith("GIT_CONFIG_KEY_") &&
               (value === `http.${new URL(REPOSITORY_URL).origin}/.extraHeader` ||
                 value === `http.${REPOSITORY_URL}.extraHeader`)

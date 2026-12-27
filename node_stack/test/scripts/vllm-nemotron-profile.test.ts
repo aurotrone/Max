@@ -1,4 +1,4 @@
-import { createAssistantMessageEventStream } from "@aurotrone/ai/event-stream";
+import { createAssistantMessageEventStream } from "@max/ai/event-stream";
 import { beforeAll, describe, expect, it } from "vitest";
 import { resolveInitialThinkLevel } from "../../src/agents/embedded-agent-runner/run/runtime-resolution.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
@@ -22,7 +22,7 @@ const model: ProviderRuntimeModel = makeProviderModelFixture<"openai-completions
   baseUrl: "https://vllm.example/v1",
   reasoning: true,
 });
-const profileId = "aurotrone/vllm-nemotron-3-super";
+const profileId = "max/vllm-nemotron-3-super";
 const off = { requestedLevel: "off", level: "off", supported: true };
 const low = { requestedLevel: "low", level: "low", supported: true };
 const disabled = { enable_thinking: false, force_nonempty_content: true };
@@ -36,7 +36,7 @@ function route(candidate = model) {
   return { provider: candidate.provider, modelId: candidate.id, wireModelId: candidate.id };
 }
 
-function prepare(candidate = model, runtime = "aurotrone") {
+function prepare(candidate = model, runtime = "max") {
   return prepareCandidateModelProfile({ ...route(candidate), runtime });
 }
 
@@ -44,7 +44,7 @@ function query(candidate: ProviderRuntimeModel) {
   return {
     provider: candidate.provider,
     model: candidate.id,
-    agentRuntime: "aurotrone",
+    agentRuntime: "max",
     catalog: [candidate],
     providerPolicySource: { providers: [{ provider }] },
   };
@@ -95,12 +95,12 @@ describe("vLLM Nemotron Super thinking", () => {
     expect(resolved.profileId).toBe(profileId);
     expect(resolved.selection.source).toBe("model");
     expect(resolved.ancestry.map((entry) => entry.profileId)).toStrictEqual([
-      "aurotrone/base",
+      "max/base",
       profileId,
     ]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "aurotrone/built-in",
+      packIdentity: "max/built-in",
       inherited: false,
     });
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("off");
@@ -113,7 +113,7 @@ describe("vLLM Nemotron Super thinking", () => {
   });
 
   it("carries an admitted default through standalone embedded thinking to the request", () => {
-    const input = { provider: model.provider, modelId: model.id, model, agentRuntime: "aurotrone" };
+    const input = { provider: model.provider, modelId: model.id, model, agentRuntime: "max" };
     const alternate = {
       ...input,
       preparedModelProfile: prepareThinkingProfileFixture({ ...route(), level: "low" }),
@@ -189,7 +189,7 @@ describe("vLLM Nemotron Super thinking", () => {
   ])("keeps unbound route %j unchanged", (override) => {
     const candidate = { ...model, ...override };
     const prepared = prepare(candidate);
-    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(prepared.modelProfile.resolved.profileId).toBe("max/base");
     const previous = select(candidate);
     const selected = select(candidate, prepared);
     expect(selected).toStrictEqual(previous);
@@ -203,7 +203,7 @@ describe("vLLM Nemotron Super thinking", () => {
     (id) => {
       const candidate = { ...model, id };
       const prepared = prepare(candidate);
-      expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
+      expect(prepared.modelProfile.resolved.profileId).toBe("max/base");
       expect(select(candidate, prepared)).toStrictEqual(off);
       expect(payload(candidate, "off")).toStrictEqual({ chat_template_kwargs: disabled });
       expect(payload(candidate, "low")).toStrictEqual({});
@@ -218,7 +218,7 @@ describe("vLLM Nemotron Super thinking", () => {
   );
 
   it("rejects runtime and prepared identity mismatches", () => {
-    expect(prepare(model, "native").modelProfile.resolved.profileId).toBe("aurotrone/base");
+    expect(prepare(model, "native").modelProfile.resolved.profileId).toBe("max/base");
     for (const mismatch of [
       { provider: "other" },
       { modelId: "yk_nemotron-3-super" },

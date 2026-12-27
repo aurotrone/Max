@@ -164,7 +164,7 @@ describe("/codex review arguments", () => {
     );
 
     expect(result.text).toContain(
-      "Codex-native /codex review is unavailable because Aurotrone sandboxing is active for this session.",
+      "Codex-native /codex review is unavailable because Max sandboxing is active for this session.",
     );
     expect(codexControlRequest).not.toHaveBeenCalled();
   });

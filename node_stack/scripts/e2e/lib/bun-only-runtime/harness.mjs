@@ -14,16 +14,16 @@ import { nodeLaunchers, writeNodeSentinels, readSentinelLedger } from "./sentine
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../../..");
-const artifactDir = process.env.AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR;
+const artifactDir = process.env.MAX_BUN_ONLY_SMOKE_ARTIFACT_DIR;
 const bun = process.execPath;
-const tarball = process.env.AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ;
+const tarball = process.env.MAX_BUN_ONLY_SMOKE_PACKAGE_TGZ;
 const sentinelBin = path.join(artifactDir, "sentinel-bin");
 const installSentinelBin = path.join(artifactDir, "install-sentinel-bin");
 const ledger = path.join(artifactDir, "sentinel-ledger.jsonl");
 const trace = path.join(artifactDir, "spawn-trace.jsonl");
 const basePath = `${path.dirname(bun)}:/usr/sbin:/usr/bin:/sbin:/bin`;
 const token = "bun-only-smoke-token";
-const marker = "AUROTRONE_BUN_ONLY_RUNTIME_OK";
+const marker = "MAX_BUN_ONLY_RUNTIME_OK";
 const blockers = JSON.parse(
   fs.readFileSync(path.join(here, "expected-node-blockers.json"), "utf8"),
 ).blockers;
@@ -52,21 +52,21 @@ const env = {
   TMPDIR: process.env.TMPDIR ?? "/tmp",
   LANG: process.env.LANG ?? "C.UTF-8",
   PATH: `${sentinelBin}:${basePath}`,
-  AUROTRONE_STATE_DIR: path.join(artifactDir, "state"),
-  AUROTRONE_CONFIG_PATH: path.join(artifactDir, "state/aurotrone.json"),
-  AUROTRONE_GATEWAY_TOKEN: token,
+  MAX_STATE_DIR: path.join(artifactDir, "state"),
+  MAX_CONFIG_PATH: path.join(artifactDir, "state/max.json"),
+  MAX_GATEWAY_TOKEN: token,
   OPENAI_API_KEY: "bun-only-fake-key",
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_DISABLE_UPDATE_CHECK: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
+  MAX_NO_ONBOARD: "1",
+  MAX_DISABLE_UPDATE_CHECK: "1",
+  MAX_DISABLE_BONJOUR: "1",
+  MAX_SKIP_CHANNELS: "1",
   NO_COLOR: "1",
   CI: "1",
   BUN_OPTIONS: `--preload=${path.join(here, "spawn-trace-preload.mjs")}`,
-  AUROTRONE_BUN_ONLY_SPAWN_TRACE: trace,
+  MAX_BUN_ONLY_SPAWN_TRACE: trace,
 };
 fs.mkdirSync(env.HOME, { recursive: true });
-fs.mkdirSync(env.AUROTRONE_STATE_DIR, { recursive: true });
+fs.mkdirSync(env.MAX_STATE_DIR, { recursive: true });
 
 function read(file) {
   return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
@@ -98,7 +98,7 @@ function start(label, args, childEnv = env) {
   let child;
   try {
     const throughLauncher = entry !== undefined && args[0] === entry;
-    child = spawn(throughLauncher ? "aurotrone" : bun, throughLauncher ? args.slice(1) : args, {
+    child = spawn(throughLauncher ? "max" : bun, throughLauncher ? args.slice(1) : args, {
       env: childEnv,
       cwd: env.HOME,
       detached: true,
@@ -244,12 +244,12 @@ function installPath() {
 function prepareInstall(name) {
   const install = path.join(artifactDir, name);
   fs.mkdirSync(path.join(install, "install/global"), { recursive: true });
-  const ai = process.env.AUROTRONE_BUN_ONLY_SMOKE_AI_PACKAGE_TGZ;
+  const ai = process.env.MAX_BUN_ONLY_SMOKE_AI_PACKAGE_TGZ;
   fs.writeFileSync(
     path.join(install, "install/global/package.json"),
     JSON.stringify({
       private: true,
-      ...(ai ? { overrides: { "@aurotrone/ai": `file:${ai}` } } : {}),
+      ...(ai ? { overrides: { "@max/ai": `file:${ai}` } } : {}),
     }),
   );
   return install;
@@ -296,18 +296,18 @@ try {
         ...env,
         PATH: `${installSentinelBin}:${installBasePath}`,
         BUN_INSTALL: install,
-        AUROTRONE_PACKAGE_BUN_LAUNCHER: bun,
+        MAX_PACKAGE_BUN_LAUNCHER: bun,
       },
     );
     assert.equal(result.exitCode, 0, result.output.slice(-6000));
-    entry = path.join(install, "install/global/node_modules/aurotrone/aurotrone.mjs");
-    const launcher = path.join(install, "bin/aurotrone");
+    entry = path.join(install, "install/global/node_modules/max/Max.mjs");
+    const launcher = path.join(install, "bin/max");
     assert(!fs.lstatSync(launcher).isSymbolicLink(), "Bun-only install must publish a launcher");
-    assert(read(launcher).startsWith("#!/bin/sh\n# Aurotrone Bun launcher\n"));
+    assert(read(launcher).startsWith("#!/bin/sh\n# Max Bun launcher\n"));
     env.PATH = `${path.dirname(launcher)}:${env.PATH}`;
     env.BUN_INSTALL = install;
     assert(
-      !fs.existsSync(path.join(path.dirname(entry), ".aurotrone-lifecycle-pending")),
+      !fs.existsSync(path.join(path.dirname(entry), ".max-lifecycle-pending")),
       "Package lifecycle is incomplete",
     );
     assertNoNode();
@@ -347,7 +347,7 @@ try {
       update: { checkOnStart: false },
     };
     applyMockOpenAiModelConfig(config, { mockPort });
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(config, null, 2));
+    fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(config, null, 2));
     const gateway = start("gateway-process", [
       entry,
       "gateway",
@@ -370,11 +370,11 @@ try {
   });
   await step("node-host", 90000, async () => {
     const home = path.join(artifactDir, "node-home");
-    const state = path.join(home, ".aurotrone");
+    const state = path.join(home, ".max");
     fs.mkdirSync(state, { recursive: true });
     const nodeEnv = createBuildSmokeEnv(home, env);
     fs.writeFileSync(
-      nodeEnv.AUROTRONE_CONFIG_PATH,
+      nodeEnv.MAX_CONFIG_PATH,
       JSON.stringify({
         nodeHost: { browserProxy: { enabled: false }, skills: { enabled: false } },
       }),

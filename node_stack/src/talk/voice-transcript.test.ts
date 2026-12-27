@@ -20,7 +20,7 @@ describe("persisted speech presentation", () => {
         timestamp: 123,
         provider: "openai",
       });
-      expect(message).not.toHaveProperty("__aurotrone.voiceTranscript");
+      expect(message).not.toHaveProperty("__max.voiceTranscript");
       expect(message).toMatchObject({
         role: entry.role,
         content: [{ type: "text", text: "Spoken words" }],

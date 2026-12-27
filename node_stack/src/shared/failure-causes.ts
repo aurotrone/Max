@@ -5,12 +5,12 @@ export const FAILURE_CAUSES = {
     recovery: "switch_model",
   },
   billing: {
-    sentence: "{provider} reported a billing problem with the account Aurotrone uses.",
+    sentence: "{provider} reported a billing problem with the account Max uses.",
     recovery: "switch_model",
   },
-  auth: { sentence: "Aurotrone couldn’t sign in to {provider}.", recovery: "sign_in" },
+  auth: { sentence: "Max couldn’t sign in to {provider}.", recovery: "sign_in" },
   auth_permanent: {
-    sentence: "{provider} isn’t accepting the account Aurotrone uses.",
+    sentence: "{provider} isn’t accepting the account Max uses.",
     recovery: "sign_in",
   },
 } as const;

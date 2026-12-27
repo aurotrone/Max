@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -7,7 +7,7 @@ import {
   getActiveGatewayRootWorkCount,
   getActiveGatewayRootWorkHolders,
 } from "../process/gateway-work-admission.js";
-import { drainAurotroneAgentWriteQueuesForTest } from "../state/aurotrone-agent-write-admission.test-support.js";
+import { drainMaxAgentWriteQueuesForTest } from "../state/max-agent-write-admission.test-support.js";
 import { expectObjectFields as expectRecordFields } from "../test-utils/mock-call-assertions.js";
 import { observeGatewayRunExecution } from "./agent-command.test-helpers.js";
 import { flushPendingSessionsChangedEvents } from "./server-methods/session-change-event.js";
@@ -94,7 +94,7 @@ export function installGatewayServerChatTestSuite(
     await expectDefined(requestExecution, "request execution observer").waitForCompletion();
     await waitForConnectWork();
     await waitForAdditionalWork?.();
-    await drainAurotroneAgentWriteQueuesForTest();
+    await drainMaxAgentWriteQueuesForTest();
     await flushPendingSessionsChangedEvents();
     expect(getActiveGatewayRootWorkCount(), getActiveGatewayRootWorkHolders().join(", ")).toBe(0);
   };

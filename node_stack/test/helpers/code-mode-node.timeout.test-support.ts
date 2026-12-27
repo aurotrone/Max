@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { BroadcastChannel, getEnvironmentData } from "node:worker_threads";
 import { CodeModeNodeProgress } from "../../src/agents/code-mode-node-progress.js";
 
-const name: unknown = getEnvironmentData("aurotrone.codeModeTimeoutOutputTest");
+const name: unknown = getEnvironmentData("max.codeModeTimeoutOutputTest");
 assert.ok(typeof name === "string", "The timeout fixture requires its output notification channel");
 const channel = new BroadcastChannel(name);
 channel.unref();

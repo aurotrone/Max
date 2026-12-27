@@ -25,7 +25,7 @@ const fragmentMessage = (message_id: number, text: string, date = 1736380800) =>
 });
 const fragmentContext = (message: object) => ({
   message,
-  me: { username: "aurotrone_bot" },
+  me: { username: "max_bot" },
   getFile: async () => ({}),
 });
 
@@ -112,7 +112,7 @@ it(
   "processes leading Telegram bot commands immediately without static registration",
   async () => {
     const { handler, replySpy } = await createBotHandlerWithOptions({});
-    const command = "/deploy@aurotrone_bot";
+    const command = "/deploy@max_bot";
     const message = {
       ...fragmentMessage(20, nearLimitText(`${command} `)),
       entities: [{ type: "bot_command", offset: 0, length: command.length }],
@@ -202,11 +202,11 @@ it(
         is_topic_message: true,
       });
       await handler(
-        fragmentContext(topicMessage(120, `@aurotrone_bot topic-one ${"A".repeat(4050)}`, 101)),
+        fragmentContext(topicMessage(120, `@max_bot topic-one ${"A".repeat(4050)}`, 101)),
       );
       await handler(
         fragmentContext(
-          topicMessage(121, `@aurotrone_bot topic-two ${"B".repeat(4050)}`, 202, 1736380801),
+          topicMessage(121, `@max_bot topic-two ${"B".repeat(4050)}`, 202, 1736380801),
         ),
       );
 

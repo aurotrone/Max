@@ -30,8 +30,8 @@ it.each(
     const home = tempDirs.make("doctor-read-only-credentials-");
     const env = {
       HOME: home,
-      AUROTRONE_STATE_DIR: home,
-      AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
+      MAX_STATE_DIR: home,
+      MAX_CONFIG_PATH: path.join(home, "max.json"),
     };
     const credentials = resolveClientCredentialStorePath(env);
     const readIdentities = () => {
@@ -53,7 +53,7 @@ it.each(
         }
         const before = readIdentities();
         const cfg = { gateway: { mode: "local" as const, port: claim.port } };
-        fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, JSON.stringify(cfg));
+        fs.writeFileSync(env.MAX_CONFIG_PATH, JSON.stringify(cfg));
         if (probe === "health") {
           vi.spyOn(restartHealth, "DEFAULT_RESTART_HEALTH_TIMEOUT_MS", "get").mockReturnValue(
             1_000,

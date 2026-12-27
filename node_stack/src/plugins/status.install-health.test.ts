@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
+import { resolveMaxPackageRootSync } from "../infra/max-root.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
@@ -45,9 +45,9 @@ function createProjectionFixture(
   const config = { plugins: { entries: { [pluginId]: { enabled: true } } } };
   const env = {
     ...createColdPluginHermeticEnv(root),
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+    MAX_STATE_DIR: stateDir,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
   };
   const index = loadInstalledPluginIndex({
     config,
@@ -79,7 +79,7 @@ describe("plugin inventory install health", () => {
     createColdPluginFixture({ rootDir: pluginDir, pluginId });
     const env = {
       ...createColdPluginHermeticEnv(root, { bundledPluginsDir: bundledDir }),
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
+      MAX_STATE_DIR: path.join(root, "state"),
     };
     const config = { plugins: { entries: { [pluginId]: { enabled: false } } } };
     const installPath = path.join(root, "old", "dist", "extensions", pluginId);
@@ -99,7 +99,7 @@ describe("plugin inventory install health", () => {
           level: "warn",
           pluginId,
           source: installPath,
-          fixHint: `aurotrone plugins install --bundled ${pluginId}`,
+          fixHint: `max plugins install --bundled ${pluginId}`,
         }),
       );
     }
@@ -123,9 +123,9 @@ describe("plugin inventory install health", () => {
         };
         const env = {
           ...createColdPluginHermeticEnv(root),
-          AUROTRONE_STATE_DIR: path.join(root, "state"),
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+          MAX_STATE_DIR: path.join(root, "state"),
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
         };
         const index = loadInstalledPluginIndex({
           config,
@@ -164,9 +164,9 @@ describe("plugin inventory install health", () => {
       const config = { plugins: { entries: { [pluginId]: { enabled: true } } } };
       const env = {
         ...createColdPluginHermeticEnv(root),
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-        AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+        MAX_STATE_DIR: path.join(root, "state"),
+        MAX_DISABLE_BUNDLED_PLUGINS: "1",
+        MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
       };
       const installRecord: PluginInstallRecord = {
         source: "path",
@@ -184,7 +184,7 @@ describe("plugin inventory install health", () => {
       );
       const diagnostic = report.diagnostics.find((entry) => entry.code === "plugin-verification");
       expect(diagnostic).toMatchObject({ pluginId, level: "error" });
-      expect(diagnostic?.message).not.toContain(`aurotrone plugins install ${pluginId} --force`);
+      expect(diagnostic?.message).not.toContain(`max plugins install ${pluginId} --force`);
       expect(diagnostic?.fixHint).toBeTruthy();
       expect(diagnostic?.fixHint).toMatch(/path|local/i);
     },
@@ -225,7 +225,7 @@ describe("plugin inventory install health", () => {
         createColdPluginFixture({ rootDir: packageDir, pluginId, packageName });
       }
       fs.writeFileSync(
-        path.join(packageDir, "aurotrone.plugin.json"),
+        path.join(packageDir, "max.plugin.json"),
         JSON.stringify({
           id: pluginId,
           providers: ["fixture-provider"],
@@ -255,7 +255,7 @@ describe("plugin inventory install health", () => {
         packageJsonPath,
         JSON.stringify({
           ...manifest,
-          aurotrone: { extensions: ["./dist/first.js", "./dist/second.js"] },
+          max: { extensions: ["./dist/first.js", "./dist/second.js"] },
         }),
       );
     }
@@ -264,9 +264,9 @@ describe("plugin inventory install health", () => {
     };
     const env = {
       ...createColdPluginHermeticEnv(root),
-      AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
+      MAX_STATE_DIR: stateDir,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
     };
     const record: PluginInstallRecord = aurohub
       ? {
@@ -310,7 +310,7 @@ describe("plugin inventory install health", () => {
         packageJsonPath,
         JSON.stringify({
           ...manifest,
-          dependencies: host ? { aurotrone: "*" } : { "missing-runtime": "1.0.0" },
+          dependencies: host ? { max: "*" } : { "missing-runtime": "1.0.0" },
         }),
       );
     }
@@ -330,18 +330,18 @@ describe("plugin inventory install health", () => {
         );
       }
     } else if (scenario === "canonical-host") {
-      const hostRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
+      const hostRoot = resolveMaxPackageRootSync({ moduleUrl: import.meta.url });
       if (!hostRoot) {
-        throw new Error("Expected the running Aurotrone package root");
+        throw new Error("Expected the running Max package root");
       }
       fs.mkdirSync(path.join(packageDir, "node_modules"), { recursive: true });
-      fs.symlinkSync(hostRoot, path.join(packageDir, "node_modules", "aurotrone"), "junction");
+      fs.symlinkSync(hostRoot, path.join(packageDir, "node_modules", "max"), "junction");
     } else if (hoistedHost) {
-      const dependency = path.join(path.dirname(packageDir), "node_modules", "aurotrone");
+      const dependency = path.join(path.dirname(packageDir), "node_modules", "max");
       fs.mkdirSync(dependency, { recursive: true });
       fs.writeFileSync(
         path.join(dependency, "package.json"),
-        JSON.stringify({ name: "aurotrone", version: "2026.7.1" }),
+        JSON.stringify({ name: "max", version: "2026.7.1" }),
       );
     }
     clearPluginMetadataLifecycleCaches();
@@ -380,7 +380,7 @@ describe("plugin inventory install health", () => {
               level: "error",
               code: "plugin-verification",
               message: expect.stringContaining("install incomplete"),
-              fixHint: `Run \`aurotrone plugins install ${expectedInstallTarget} --force\` to reinstall the plugin.`,
+              fixHint: `Run \`max plugins install ${expectedInstallTarget} --force\` to reinstall the plugin.`,
             }),
           );
           expect.soft(report.diagnostics).not.toContainEqual(
@@ -429,7 +429,7 @@ describe("plugin inventory install health", () => {
   it("rechecks a different runtime root after caching installed dependency health: true", () => {
     const fixture = createProjectionFixture({ requiredDependency: true });
     const projectRoot = resolvePluginNpmProjectDir({
-      npmDir: path.join(fixture.env.AUROTRONE_STATE_DIR, "npm"),
+      npmDir: path.join(fixture.env.MAX_STATE_DIR, "npm"),
       packageName: "@fixture/projection",
     });
     const runtimeRoot = path.join(projectRoot, "alternate-runtime");
@@ -470,7 +470,7 @@ describe("plugin inventory install health", () => {
 });
 
 function makeTempDir() {
-  return tempDirs.make("aurotrone-plugin-status");
+  return tempDirs.make("max-plugin-status");
 }
 
 const setupBundleInstallFixture = createBundleInstallFixtureFactory(makeTempDir);
@@ -512,7 +512,7 @@ describe("buildPluginRegistrySnapshotReport", () => {
         workspaceDir,
         env: {
           ...createColdPluginHermeticEnv(workspaceDir, { bundledPluginsDir: makeTempDir() }),
-          AUROTRONE_STATE_DIR: stateDir,
+          MAX_STATE_DIR: stateDir,
         },
       };
       if (registrySource === "persisted") {
@@ -539,7 +539,7 @@ describe("bundled dependency health", () => {
     {
       pluginId: "discord",
       bundledDist: undefined,
-      packageName: "@aurotrone/discord",
+      packageName: "@max/discord",
       missing: true,
     },
   ] as const)("projects package-local dependencies for $pluginId", (identity) => {
@@ -558,7 +558,7 @@ describe("bundled dependency health", () => {
         name: identity.packageName ?? "@example/bundled",
         version: "1.0.0",
         dependencies: { "missing-plugin-local-dependency": "1.0.0" },
-        aurotrone: { extensions: ["./index.cjs"], build: { bundledDist: identity.bundledDist } },
+        max: { extensions: ["./index.cjs"], build: { bundledDist: identity.bundledDist } },
       }),
     );
     const report = buildPluginRegistrySnapshotReport({

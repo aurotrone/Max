@@ -1,16 +1,16 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  getAurotroneDatabaseMaintenanceScope,
-  type AurotroneDatabaseMaintenanceScope,
-  type AurotroneStateDatabaseReadAdmission,
-} from "../state/aurotrone-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
-import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
+  getMaxDatabaseMaintenanceScope,
+  type MaxDatabaseMaintenanceScope,
+  type MaxStateDatabaseReadAdmission,
+} from "../state/max-state-db-async-lifecycle.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db-contract.js";
+import { resolveMaxStateDirForDatabasePath } from "../state/max-state-db.paths.js";
 import type { acquireFileLockSync } from "./file-lock-manager.js";
 import { describeGatewayLockHolder, type LockPayload } from "./gateway-lock-payload.js";
 import {
@@ -64,7 +64,7 @@ export type StateDatabaseSchemaLease = {
 type StateOwnerIdentity = ReturnType<typeof resolveStateOwnerIdentity>;
 
 const schemaOwners = resolveGlobalSingleton(
-  Symbol.for("aurotrone.stateDatabaseSchemaOwners"),
+  Symbol.for("max.stateDatabaseSchemaOwners"),
   () =>
     new AsyncLocalStorage<
       ReadonlyMap<string, { lease: StateDatabaseSchemaLease; active: boolean }>
@@ -138,7 +138,7 @@ function leaseForFile(
     path: pathname,
     assertCurrent() {
       if (released || !holdsPhysicalLease()) {
-        throw new Error("Aurotrone state ownership is no longer current");
+        throw new Error("Max state ownership is no longer current");
       }
     },
     assertDatabaseAccess(databasePath) {
@@ -148,7 +148,7 @@ function leaseForFile(
         resolveStateOwnerIdentity(databasePath).key !== owner.key ||
         !holdsPhysicalLease()
       ) {
-        throw new Error("Aurotrone state maintenance does not own this database");
+        throw new Error("Max state maintenance does not own this database");
       }
     },
     run,
@@ -286,7 +286,7 @@ export function acquireStateDatabaseSchemaLease(
       databasePath,
       pathname,
       payload,
-      owner ? 0 : (options.busyTimeoutMs ?? AUROTRONE_SQLITE_BUSY_TIMEOUT_MS),
+      owner ? 0 : (options.busyTimeoutMs ?? MAX_SQLITE_BUSY_TIMEOUT_MS),
       projectionDirectories,
     );
   } catch (error) {
@@ -305,7 +305,7 @@ export function acquireStateDatabaseSchemaLease(
     owner?.projectionPath ??
     path.join(
       resolveGatewayLockDir(
-        resolveAurotroneStateDirForDatabasePath(
+        resolveMaxStateDirForDatabasePath(
           resolveIdentityPathViaExistingAncestorSync(databasePath),
         ),
       ),
@@ -434,7 +434,7 @@ export function captureGatewayStateOwner(databasePath: string) {
 }
 
 type StateOwnerAdmission = Pick<
-  AurotroneStateDatabaseReadAdmission,
+  MaxStateDatabaseReadAdmission,
   "databasePath" | "identity" | "assertCurrent"
 >;
 
@@ -549,7 +549,7 @@ function assertStateDatabaseReadAtOwnerPath(
   if (!hasPhysicalOwnership(owner)) {
     owner.lost.signal.throwIfAborted();
     throw new Error(
-      `Aurotrone state ownership at ${databasePath} was lost: owner lock was removed or replaced; restart the Gateway.`,
+      `Max state ownership at ${databasePath} was lost: owner lock was removed or replaced; restart the Gateway.`,
     );
   }
   readOwnerPaths.set(key, owner);
@@ -558,7 +558,7 @@ function assertStateDatabaseReadAtOwnerPath(
 export function assertStateDatabaseAccessAllowed(
   databasePath: string,
   captured?: {
-    maintenanceScope?: AurotroneDatabaseMaintenanceScope;
+    maintenanceScope?: MaxDatabaseMaintenanceScope;
     schemaLease?: Pick<StateDatabaseSchemaLease, "assertDatabaseAccess">;
   },
 ): void {
@@ -664,7 +664,7 @@ function assertStateDatabaseAccessAtOwnerPath(
       schemaLease.assertDatabaseAccess(databasePath);
       return;
     }
-    const scope = captured ? captured.maintenanceScope : getAurotroneDatabaseMaintenanceScope();
+    const scope = captured ? captured.maintenanceScope : getMaxDatabaseMaintenanceScope();
     if (!scope) {
       throw new StateDatabaseMaintenanceScopeError(databasePath);
     }
@@ -675,7 +675,7 @@ function assertStateDatabaseAccessAtOwnerPath(
     if (!hasPhysicalOwnership(local)) {
       local.lost.signal.throwIfAborted();
       throw new Error(
-        `Aurotrone state ownership at ${databasePath} was lost: owner lock was removed or replaced; restart the Gateway.`,
+        `Max state ownership at ${databasePath} was lost: owner lock was removed or replaced; restart the Gateway.`,
       );
     }
     const role = local.payload.role ?? "gateway";

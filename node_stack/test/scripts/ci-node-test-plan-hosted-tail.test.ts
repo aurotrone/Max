@@ -36,8 +36,8 @@ function expectBoundedHostedGroups(mode: "push" | "main" | "full") {
   const mainValidation = mode === "main";
   const full = mode === "full";
   vi.stubEnv("CI", "true");
-  vi.stubEnv("AUROTRONE_CI_TEST_TIMINGS", "1");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", full ? "dual-all" : "bun-all");
+  vi.stubEnv("MAX_CI_TEST_TIMINGS", "1");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", full ? "dual-all" : "bun-all");
   const selectedOptions = full
     ? {
         ...options,
@@ -99,8 +99,8 @@ function expectBoundedHostedGroups(mode: "push" | "main" | "full") {
       if (!mainValidation && !full) {
         expect(group.includePatterns?.length).toBeGreaterThan(0);
         expect(job.planConcurrency).toBe(1);
-        expect(group.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
-        expect([undefined, "2"]).toContain(job.env?.AUROTRONE_VITEST_MAX_WORKERS);
+        expect(group.env?.MAX_VITEST_MAX_WORKERS).toBe("2");
+        expect([undefined, "2"]).toContain(job.env?.MAX_VITEST_MAX_WORKERS);
         if (!group.requiresDist && group.pretestBuildMode === undefined) {
           expect(group.fallbackMaxWorkers).toBeUndefined();
           expect(group.minTotalMemoryBytes).toBeUndefined();
@@ -149,13 +149,13 @@ function expectBoundedHostedGroups(mode: "push" | "main" | "full") {
           ownerName !== "agentic-agents-support" &&
           !ownerName.startsWith("agentic-commands-")
         ) {
-          expect(group.env?.AUROTRONE_VITEST_MAX_WORKERS).toBe("2");
+          expect(group.env?.MAX_VITEST_MAX_WORKERS).toBe("2");
         }
         if (ownerName === "agentic-agents-support") {
-          expect(group.env?.AUROTRONE_VITEST_MAX_WORKERS).toBeUndefined();
+          expect(group.env?.MAX_VITEST_MAX_WORKERS).toBeUndefined();
         }
         if (ownerName.startsWith("agentic-commands-")) {
-          expect(Number(group.env?.AUROTRONE_VITEST_MAX_WORKERS ?? group.fallbackMaxWorkers)).toBe(
+          expect(Number(group.env?.MAX_VITEST_MAX_WORKERS ?? group.fallbackMaxWorkers)).toBe(
             2,
           );
         }
@@ -256,7 +256,7 @@ it("exchanges eligible incoming groups in admission order", () => {
 });
 
 it("retains a complete-generation cost when an owner is reunited", () => {
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
   const owner = createNodeTestShards({
     ...options,
     compactMode: "pull-request",
@@ -300,8 +300,8 @@ it("retains a complete-generation cost when an owner is reunited", () => {
 
 it("rejects an overdue hosted retry after native worker pricing", () => {
   vi.stubEnv("CI", "true");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", "");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME", "");
   const readTimings = testTimings.readCompactGroupTimings;
   vi.spyOn(testTimings, "readCompactGroupTimings").mockImplementation((profile) => ({
     ...readTimings(profile),
@@ -322,8 +322,8 @@ it("rejects an overdue hosted retry after native worker pricing", () => {
 
 it("keeps individually admissible hosted retries in separate hourly jobs", () => {
   vi.stubEnv("CI", "true");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME_POLICY", "bun-all");
-  vi.stubEnv("AUROTRONE_CI_TEST_RUNTIME", "");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME_POLICY", "bun-all");
+  vi.stubEnv("MAX_CI_TEST_RUNTIME", "");
   const names = new Set(["agentic-agents-tools", "agentic-command-support"]);
   const hostedSeconds = 60 * 60;
   const readTimings = testTimings.readCompactGroupTimings;
@@ -364,7 +364,7 @@ describe("scripts/lib/ci-node-test-plan.mts", () => {
   type TestGroup = CompactNodeTestShard["groups"][number];
 
   const workers = (group: Pick<TestGroup, "env"> | undefined) =>
-    group?.env?.AUROTRONE_VITEST_MAX_WORKERS;
+    group?.env?.MAX_VITEST_MAX_WORKERS;
 
   function sortedGroups(jobs: readonly CompactNodeTestShard[]) {
     return jobs
@@ -430,7 +430,7 @@ describe("scripts/lib/ci-node-test-plan.mts", () => {
       planConcurrency: 1,
       predictedSeconds: scenario.seconds,
       timeoutMinutes: index === 2 ? (scenario.secondTimeout ?? 20) : (scenario.firstTimeout ?? 20),
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+      env: { MAX_VITEST_MAX_WORKERS: "2" },
       groups: [
         {
           shard_name: `core-tooling-${index}-hosted-1`,
@@ -476,7 +476,7 @@ describe("scripts/lib/ci-node-test-plan.mts", () => {
       predictedSeconds: 360,
       planConcurrency: 1,
       timeoutMinutes: 20,
-      env: { AUROTRONE_VITEST_MAX_WORKERS: "2" },
+      env: { MAX_VITEST_MAX_WORKERS: "2" },
     });
     expect(packed[0]!.groups).toEqual(jobs.flatMap((job) => job.groups));
   });

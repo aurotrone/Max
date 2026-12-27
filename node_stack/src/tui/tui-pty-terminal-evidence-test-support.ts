@@ -79,7 +79,7 @@ function assertAllowedOsc(body: string) {
 }
 
 const programStatusPrefix = "\x1b]7501;";
-const programStatusBody = /^(?:\?|state=clear|state=(?:idle|working|done|error):app=aurotrone)$/u;
+const programStatusBody = /^(?:\?|state=clear|state=(?:idle|working|done|error):app=max)$/u;
 
 function isProgramStatusOsc(value: string) {
   return (

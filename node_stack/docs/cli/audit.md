@@ -8,7 +8,7 @@ read_when:
 title: "Audit records"
 ---
 
-# `aurotrone audit`
+# `max audit`
 
 Query the Gateway's metadata-only activity ledger, discover executions that
 share a run correlation, or inspect immutable identity context for one exact
@@ -18,7 +18,7 @@ Run and tool activity records are on by default. Execution identity is
 separately off by default on fresh installs and upgrades. Enable it explicitly:
 
 ```bash
-aurotrone config set logging.audit.executionIdentity true
+max config set logging.audit.executionIdentity true
 ```
 
 Identity collection requires `logging.audit.enabled` to remain enabled.
@@ -29,7 +29,7 @@ not backfill earlier activity. Existing records stay queryable until they expire
 (30 days).
 
 Direct local commands use the same bounded writer lifecycle as the Gateway.
-`aurotrone agent exec` deletes its temporary state directory by default, so its
+`max agent exec` deletes its temporary state directory by default, so its
 audit evidence is intentionally discarded with the rest of that isolated run.
 Use `agent exec --state-dir <dir>` when the run state must remain available,
 and inspect it through a Gateway using that same state directory.
@@ -42,16 +42,16 @@ privacy semantics, storage/retention bounds, and coverage limits; this page
 covers the command surface.
 
 ```bash
-aurotrone audit
-aurotrone audit --agent main --status failed
-aurotrone audit --session "agent:main:main" --after 2026-07-01T00:00:00Z
-aurotrone audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3
-aurotrone audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3 --explain
-aurotrone audit --execution 5da4c4c3-e1c9-4c95-a17d-6e5c10fd45cf --explain
-aurotrone audit --execution 5da4c4c3-e1c9-4c95-a17d-6e5c10fd45cf --explain --json
-aurotrone audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3 --explain --json
-aurotrone audit --kind tool_action --limit 50 --json
-aurotrone audit --kind message --direction outbound --channel telegram --json
+max audit
+max audit --agent main --status failed
+max audit --session "agent:main:main" --after 2026-07-01T00:00:00Z
+max audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3
+max audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3 --explain
+max audit --execution 5da4c4c3-e1c9-4c95-a17d-6e5c10fd45cf --explain
+max audit --execution 5da4c4c3-e1c9-4c95-a17d-6e5c10fd45cf --explain --json
+max audit --run 8c69f72e-8b11-4c54-98d5-1a3dd67450c3 --explain --json
+max audit --kind tool_action --limit 50 --json
+max audit --kind message --direction outbound --channel telegram --json
 ```
 
 ## Filters
@@ -79,7 +79,7 @@ aurotrone audit --kind message --direction outbound --channel telegram --json
 
 The CLI queries the versioned activity RPC so one command shows the complete
 configured ledger. Text output shows time, kind, direction, channel, status,
-agent, run, and action. Missing message provenance renders as `-`; Aurotrone
+agent, run, and action. Missing message provenance renders as `-`; Max
 does not invent agent or run ids. Tool actions also show the tool name. JSON
 output includes `nextCursor` when another page exists. Pass that value to
 `--cursor` to continue without reordering records that arrive during paging.
@@ -105,10 +105,10 @@ activity list. One match resolves directly. Multiple matches return
 `ambiguous`, list at most 50 candidates, and tell you to select one explicitly:
 
 ```bash
-aurotrone audit --execution <execution-id> --explain
+max audit --execution <execution-id> --explain
 ```
 
-Aurotrone never silently selects the first or latest execution. The exact text
+Max never silently selects the first or latest execution. The exact text
 view renders these sections:
 
 1. **Identity**: trust domain, invoker, ingress, agent principal, agent
@@ -222,7 +222,7 @@ Plugin, node, and worker receipts use the same coverage vocabulary:
 - A plugin node policy that returns without its supplied node callback is
   `unknown` with `node.action_callback` missing.
 - An action performed wholly inside an ACP or other external native runtime
-  without an Aurotrone pre-action callback produces an ACP-owner `unsupported`
+  without an Max pre-action callback produces an ACP-owner `unsupported`
   receipt after admitted prompt submission, with `native.action_callback`
   missing. It does not claim a side effect. Add an authoritative native-action
   callback to the adapter to provide stronger evidence; transcript or task text
@@ -329,7 +329,7 @@ returns the named V1 activity event union, including run, tool, inbound-message,
 and terminal outbound-message records.
 
 ```bash
-aurotrone gateway call audit.activity.list --params '{"channel":"telegram","limit":50}'
+max gateway call audit.activity.list --params '{"channel":"telegram","limit":50}'
 ```
 
 The result is `{ "events": AuditActivityEventV1[], "nextCursor"?: string }`.
@@ -338,10 +338,10 @@ Results are newest first and limited to 500 records per request.
 `audit.run.inspect` also requires `operator.read`:
 
 ```bash
-aurotrone gateway call audit.run.inspect \
+max gateway call audit.run.inspect \
   --params '{"runId":"8c69f72e-8b11-4c54-98d5-1a3dd67450c3","decisionLimit":50}'
 
-aurotrone gateway call audit.run.inspect \
+max gateway call audit.run.inspect \
   --params '{"executionId":"5da4c4c3-e1c9-4c95-a17d-6e5c10fd45cf","decisionLimit":50}'
 ```
 

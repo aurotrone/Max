@@ -23,9 +23,9 @@ const sourceSha = "2".repeat(40);
 const tagSha = "3".repeat(40);
 const version = "2026.9.7";
 const integrity = `sha512-${Buffer.alloc(64, 1).toString("base64")}`;
-const tarball = `https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz`;
+const tarball = `https://registry.npmjs.org/max/-/max-${version}.tgz`;
 const identity = { targetSha, version, sourceSha, integrity, tarball };
-const invalidRelease = /Invalid string|Invalid.*format|regular stable Aurotrone release/u;
+const invalidRelease = /Invalid string|Invalid.*format|regular stable Max release/u;
 const invalidTarball = /tarball|registry|qualification target/u;
 const wrongIntegrity = `sha512-${Buffer.alloc(64, 3).toString("base64")}`;
 
@@ -66,8 +66,8 @@ function fixture(options: { annotatedTag?: boolean } = {}) {
   const lock = () => ({
     lockfileVersion: 3,
     packages: {
-      "": { dependencies: { aurotrone: version } },
-      "node_modules/aurotrone": {
+      "": { dependencies: { max: version } },
+      "node_modules/max": {
         version,
         resolved: state.tarball,
         integrity: state.lockIntegrity,
@@ -82,10 +82,10 @@ function fixture(options: { annotatedTag?: boolean } = {}) {
   });
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     const authorization = new Headers(init?.headers).get("Authorization");
-    if (url === "https://registry.npmjs.org/aurotrone/latest") {
+    if (url === "https://registry.npmjs.org/max/latest") {
       expect(authorization).toBeNull();
       return Response.json({
-        name: "aurotrone",
+        name: "max",
         version: state.version,
         dist: { integrity: state.integrity, tarball: state.tarball },
       });
@@ -136,7 +136,7 @@ function fixture(options: { annotatedTag?: boolean } = {}) {
           expect.arrayContaining(["install", "--ignore-scripts", "--no-audit", "--no-fund"]),
         );
         expect(readJson(path.join(cwd, "package.json")).dependencies).toEqual({
-          aurotrone: version,
+          max: version,
         });
         writeJson(path.join(cwd, "package-lock.json"), lock());
         return 0;
@@ -152,18 +152,18 @@ function fixture(options: { annotatedTag?: boolean } = {}) {
         if (state.installExitCode) {
           return state.installExitCode;
         }
-        const packageRoot = path.join(cwd, "node_modules", "aurotrone");
+        const packageRoot = path.join(cwd, "node_modules", "max");
         mkdirSync(path.join(packageRoot, "dist"), { recursive: true });
         writeJson(path.join(packageRoot, "package.json"), {
-          name: "aurotrone",
+          name: "max",
           version: state.installedVersion,
-          bin: { aurotrone: "aurotrone.mjs" },
+          bin: { max: "max.mjs" },
         });
         writeJson(path.join(packageRoot, "dist", "build-info.json"), {
           version: state.installedVersion,
           commit: state.installedCommit,
         });
-        writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "// synthetic package entrypoint\n");
+        writeFileSync(path.join(packageRoot, "max.mjs"), "// synthetic package entrypoint\n");
         return 0;
       }
       throw new Error(`Unexpected npm command: ${args.join(" ")}`);
@@ -241,8 +241,8 @@ describe("iOS stable Gateway package qualification", () => {
     });
     const prepared = await f.prepare();
     expect(prepared.identity).toEqual(selected);
-    expect(prepared.cwd).toBe(path.join(f.installDir, "node_modules", "aurotrone"));
-    expect(prepared.entrypoint).toEqual([path.join(prepared.cwd, "aurotrone.mjs")]);
+    expect(prepared.cwd).toBe(path.join(f.installDir, "node_modules", "max"));
+    expect(prepared.entrypoint).toEqual([path.join(prepared.cwd, "max.mjs")]);
     expect(f.installs).toEqual([{ packageBytes, lockBytes }]);
     expect(f.fetch).toHaveBeenCalledTimes(annotatedTag ? 3 : 2);
     expect(
@@ -254,7 +254,7 @@ describe("iOS stable Gateway package qualification", () => {
     ["integrity", { integrity: "not-an-integrity" }, invalidRelease],
     ["source SHA", { sourceSha: "main" }, invalidRelease],
     ["prerelease", { version: "2026.9.8-beta.1" }, invalidRelease],
-    ["nonregistry tarball", { tarball: "https://example.invalid/aurotrone.tgz" }, invalidTarball],
+    ["nonregistry tarball", { tarball: "https://example.invalid/max.tgz" }, invalidTarball],
     ["lock integrity", { lockIntegrity: wrongIntegrity }, /package lock does not match/u],
   ] as const)("rejects invalid published %s", async (_name, overrides, error) => {
     const f = fixture();

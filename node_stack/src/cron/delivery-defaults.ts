@@ -1,7 +1,7 @@
 import {
   normalizeOptionalString,
   normalizeOptionalThreadValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import {
   sessionCreatorProfileId,
   type SessionCreatedActor,

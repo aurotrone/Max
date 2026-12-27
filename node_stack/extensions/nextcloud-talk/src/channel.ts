@@ -1,41 +1,41 @@
-import { describeWebhookAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import { describeWebhookAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import { createChannelApprovalAuth } from "max/plugin-sdk/approval-auth-runtime";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   createScopedDmSecurityResolver,
   clearAccountFieldsFromConfigSection,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
+} from "max/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
-} from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   runPassiveAccountLifecycle,
   defineChannelMessageAdapter,
   type ChannelMessageSendTextContext,
-} from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-outbound";
 import {
   createLoggedPairingApprovalNotifier,
   createPairingPrefixStripper,
-} from "aurotrone/plugin-sdk/channel-pairing";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-plugin-common";
+} from "max/plugin-sdk/channel-pairing";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-plugin-common";
 import {
   createAllowlistProviderRouteAllowlistWarningCollector,
   createConditionalWarningCollector,
-} from "aurotrone/plugin-sdk/channel-policy";
-import { resolveLoggerBackedRuntime } from "aurotrone/plugin-sdk/extension-shared";
-import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
-import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/channel-policy";
+import { resolveLoggerBackedRuntime } from "max/plugin-sdk/extension-shared";
+import { resolveGatewayPort } from "max/plugin-sdk/gateway-config-runtime";
+import { channelReadyPatch } from "max/plugin-sdk/gateway-runtime";
 import {
   buildWebhookChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
+} from "max/plugin-sdk/status-helpers";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "max/plugin-sdk/text-chunking";
 import {
   isNextcloudTalkAccountConfigured,
   type ResolvedNextcloudTalkAccount,
@@ -508,7 +508,7 @@ export const nextcloudTalkPlugin: ChannelPlugin<ResolvedNextcloudTalkAccount> =
     pairing: {
       text: {
         idLabel: "nextcloudUserId",
-        message: "Aurotrone: your access has been approved.",
+        message: "Max: your access has been approved.",
         normalizeAllowEntry: createPairingPrefixStripper(
           /^(nextcloud-talk|nc-talk|nc):/i,
           (entry) => normalizeLowercaseStringOrEmpty(entry),

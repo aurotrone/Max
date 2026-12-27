@@ -4,8 +4,8 @@ const { syncBuiltinESMExports } = require("node:module");
 const { resolve } = require("node:path");
 const { promisify } = require("node:util");
 
-const lifetime = process.env.AUROTRONE_PR_LIFETIME_FILE;
-const ancestorKey = "AUROTRONE_PR_LIFETIME_ANCESTORS";
+const lifetime = process.env.MAX_PR_LIFETIME_FILE;
+const ancestorKey = "MAX_PR_LIFETIME_ANCESTORS";
 const ancestors = JSON.parse(process.env[ancestorKey] || "[]");
 const validate = (path, fd) => {
   const held = fstatSync(fd);
@@ -45,10 +45,10 @@ if (lifetime || ancestors.length) {
     const env = { ...(options.env ?? process.env) };
     const mode = options.stdio ?? "pipe";
     const stdio = Array.isArray(mode) ? [...mode] : [mode, mode, mode];
-    const replacement = env.AUROTRONE_PR_LIFETIME_FILE && env.AUROTRONE_PR_LIFETIME_FILE !== lifetime;
+    const replacement = env.MAX_PR_LIFETIME_FILE && env.MAX_PR_LIFETIME_FILE !== lifetime;
     const independent = env.HOME !== undefined && env.HOME !== process.env.HOME;
     const primary = replacement
-      ? env.AUROTRONE_PR_LIFETIME_FILE
+      ? env.MAX_PR_LIFETIME_FILE
       : independent
         ? undefined
         : lifetime;
@@ -73,9 +73,9 @@ if (lifetime || ancestors.length) {
         stdio[7] = 7;
       }
       descriptors.set(7, stdio[7]);
-      env.AUROTRONE_PR_LIFETIME_FILE = primary;
+      env.MAX_PR_LIFETIME_FILE = primary;
     } else {
-      delete env.AUROTRONE_PR_LIFETIME_FILE;
+      delete env.MAX_PR_LIFETIME_FILE;
     }
     // A different cache namespace still belongs to its enclosing operation.
     // Keep those leases beyond FD9 (anchor authority), leaving FD7 free for it.

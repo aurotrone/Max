@@ -2,7 +2,7 @@ import { promises as fs } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { bootstrapSizeCheck as check } from "./doctor-core-bootstrap-size-check.js";
 import type { HealthFinding } from "./health-checks.js";
 
@@ -18,14 +18,14 @@ describe("core/doctor/bootstrap-size", () => {
   let tmp: string | undefined;
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   async function workspace(files: Record<string, string>) {
-    tmp = dirs.make("aurotrone-health-bootstrap-");
+    tmp = dirs.make("max-health-bootstrap-");
     for (const [name, content] of Object.entries(files)) {
       await fs.mkdir(dirname(join(tmp, name)), { recursive: true });
       await fs.writeFile(join(tmp, name), content, "utf-8");
     }
     return tmp;
   }
-  function detect(cfg: AurotroneConfig = { agents: { defaults: { workspace: tmp } } }) {
+  function detect(cfg: MaxConfig = { agents: { defaults: { workspace: tmp } } }) {
     return check.detect({ mode: "lint", runtime, cfg, cwd: tmp });
   }
 
@@ -33,10 +33,10 @@ describe("core/doctor/bootstrap-size", () => {
 
   it("does not create shared state while inspecting bootstrap files", async () => {
     const stateDir = join(await workspace({ "AGENTS.md": "bootstrap" }), "state-root");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
 
     await expect(detect()).resolves.toEqual([]);
-    await expect(fs.stat(join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
+    await expect(fs.stat(join(stateDir, "state", "max.sqlite"))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });

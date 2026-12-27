@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -39,7 +39,7 @@ const localDefaults = {
 } as const;
 const localOptions = (stateDir: string) => ({
   ...localDefaults,
-  workspace: path.join(stateDir, "aurotrone"),
+  workspace: path.join(stateDir, "max"),
 });
 const setupLocal = (stateDir: string, opts: Partial<OnboardOptions>, env = runtime) =>
   runNonInteractiveSetup({ ...localOptions(stateDir), ...opts }, env);
@@ -61,7 +61,7 @@ type FailureOutput = {
 };
 
 describe("onboard (non-interactive): gateway and remote auth", () => {
-  const { withStateDir } = useGatewayOnboardTestHarness("aurotrone-onboard-");
+  const { withStateDir } = useGatewayOnboardTestHarness("max-onboard-");
   const unreachable = (detail = "connect ECONNREFUSED 127.0.0.1:18789") => {
     gatewayReachableState.mock = vi.fn(async () => ({ ok: false, detail }));
   };
@@ -128,7 +128,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
           ? (JSON.parse(emitted) as { hints: string[] }).hints
           : emitted.split("\n");
         expect(hints.filter((hint) => hint.startsWith("Fix:"))).toEqual([
-          "Fix: start `aurotrone gateway run`, re-run `aurotrone onboard --install-daemon`, or use `aurotrone onboard --skip-health`.",
+          "Fix: start `max gateway run`, re-run `max onboard --install-daemon`, or use `max onboard --skip-health`.",
         ]);
         if (json) {
           expect(JSON.parse(emitted)).toMatchObject({
@@ -146,7 +146,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
   });
 
   it("keeps container precedence on every recovery command in human and JSON output", async () => {
-    const env = { AUROTRONE_PROFILE: "work", AUROTRONE_CONTAINER_HINT: "preview" };
+    const env = { MAX_PROFILE: "work", MAX_CONTAINER_HINT: "preview" };
     type Recovery = {
       detail?: string;
       loaded?: boolean;
@@ -167,7 +167,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
       recovery(["doctor --fix"], { detail: "unauthorized: invalid token", json: false }),
       recovery(["doctor --fix"], { detail: "Cannot find module sqlite-vec" }),
       recovery(["doctor --fix"], {
-        lastError: "Cannot find package '@aurotrone/example' imported from /app/plugin.mjs",
+        lastError: "Cannot find package '@max/example' imported from /app/plugin.mjs",
       }),
       recovery(["gateway install --force"], { loaded: false }),
       recovery(["gateway restart"], { runtimeStatus: "stopped" }),
@@ -194,7 +194,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
             ? (JSON.parse(emitted) as { hints: string[] }).hints[0]
             : emitted.split("\n").find((line) => line.startsWith("Fix:"));
           for (const command of commands) {
-            expect(hint).toContain(`\`aurotrone --container preview ${command}\``);
+            expect(hint).toContain(`\`max --container preview ${command}\``);
           }
         });
       }
@@ -247,7 +247,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
             },
           },
         },
-      } as AurotroneConfig);
+      } as MaxConfig);
 
       await setupLocal(stateDir, {
         gatewayBind: "loopback",
@@ -273,14 +273,14 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
   } as const;
   const trusted = { url, tlsFingerprint: "sha256:test-fingerprint" };
   const edgeAuth = { "X-Edge-Auth": "existing-edge-secret" };
-  type Remote = NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>;
-  const remoteConfig = (remote: Remote): AurotroneConfig => ({
+  type Remote = NonNullable<NonNullable<MaxConfig["gateway"]>["remote"]>;
+  const remoteConfig = (remote: Remote): MaxConfig => ({
     gateway: { mode: "remote", remote },
   });
 
   async function checkRemote(
     options: Partial<OnboardOptions>,
-    base: AurotroneConfig,
+    base: MaxConfig,
     expected: Remote,
     sshPort?: number,
   ) {
@@ -358,8 +358,8 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
   );
 
   it.each([
-    ["remoteToken", "token", "AUROTRONE_GATEWAY_TOKEN", "password"],
-    ["remotePassword", "password", "AUROTRONE_GATEWAY_PASSWORD", "token"],
+    ["remoteToken", "token", "MAX_GATEWAY_TOKEN", "password"],
+    ["remotePassword", "password", "MAX_GATEWAY_PASSWORD", "token"],
   ] as const)(
     "stores configured-provider %s references and clears the other credential",
     async (option, field, envName, previousField) => {
@@ -387,7 +387,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
     [url, passwordRef],
     [`${url}/`, passwordRef],
   ] as const)(
-    "preserves %s %j credentials and fleet (aurotrone#84692)",
+    "preserves %s %j credentials and fleet (max#84692)",
     async (savedUrl, savedPassword) => {
       const remote: Remote = {
         ...trusted,
@@ -441,7 +441,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
       );
 
       expect(log.mock.calls.flat().join("\n")).toMatch(
-        /Setup complete; gateway was not installed or started because daemon installation was explicitly skipped\.[\s\S]*Gateway did not become reachable[\s\S]*Classification: not-listening[\s\S]*only waits for an already-running gateway unless you pass `--install-daemon` to `aurotrone onboard`[\s\S]*aurotrone onboard --install-daemon[\s\S]*aurotrone onboard --skip-health/,
+        /Setup complete; gateway was not installed or started because daemon installation was explicitly skipped\.[\s\S]*Gateway did not become reachable[\s\S]*Classification: not-listening[\s\S]*only waits for an already-running gateway unless you pass `--install-daemon` to `max onboard`[\s\S]*max onboard --install-daemon[\s\S]*max onboard --skip-health/,
       );
       expect(gatewayReachableState.mock).toHaveBeenCalledOnce();
       expect(waitForGatewayReachableMock).not.toHaveBeenCalled();
@@ -450,8 +450,8 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
 
   it("allows extended health checks for a managed Windows daemon", async () => {
     await withStateDir("state-local-daemon-health-", async (stateDir) => {
-      const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
-      openAurotroneStateDatabase({ env: process.env });
+      const { openMaxStateDatabase } = await import("../state/max-state-db.js");
+      openMaxStateDatabase({ env: process.env });
       const { initializeFreshDaemonRuntimePinMigration } =
         await import("../infra/state-migrations.daemon-runtime-pins.js");
       initializeFreshDaemonRuntimePinMigration(process.env);
@@ -465,7 +465,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
       );
 
       expect(welcome).not.toHaveBeenCalledWith(
-        expect.objectContaining({ method: "aurotrone.setup.welcome" }),
+        expect.objectContaining({ method: "max.setup.welcome" }),
       );
       expect(healthCommandMock).toHaveBeenCalledWith(
         expect.objectContaining({ timeoutMs: 90_000 }),
@@ -516,7 +516,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
           lastGatewayError: expect.stringContaining("required secrets are unavailable"),
         },
       });
-      expect(parsed.hints).toContain("Run `aurotrone gateway status --deep` for more detail.");
+      expect(parsed.hints).toContain("Run `max gateway status --deep` for more detail.");
       expect(parsed.diagnostics?.service?.loadState).toEqual({ status: "loaded" });
       expect(output).not.toContain(secret);
     });
@@ -541,7 +541,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
         message: expect.stringContaining("health check failed"),
         detail: expect.stringContaining("Gateway credentials rejected."),
       });
-      expect(parsed.hints).toContain("Run `aurotrone health` for full diagnostics.");
+      expect(parsed.hints).toContain("Run `max health` for full diagnostics.");
     });
   }, 60_000);
 

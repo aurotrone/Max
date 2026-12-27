@@ -26,7 +26,7 @@ function readIdentity(
   return getPluginInstanceCodeIdentity(record);
 }
 
-const roots = createSuiteTempRootTracker({ prefix: "aurotrone-bundled-code-identity-" });
+const roots = createSuiteTempRootTracker({ prefix: "max-bundled-code-identity-" });
 beforeAll(() => roots.setup());
 afterAll(() => roots.cleanup());
 

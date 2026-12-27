@@ -1,4 +1,4 @@
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
 import { getDeliveryQueueEntriesOwnersInDatabase } from "../delivery-queue-sqlite.kernel.js";
 import {
   LEGACY_OUTBOUND_DELIVERY_QUEUE_NAME,
@@ -18,7 +18,7 @@ const OUTBOUND_DELIVERY_NAMESPACE_DESCRIPTORS = [
 ] as const;
 
 export function resolveOutboundDeliveryQueueNameInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   id: string,
 ): string {
   const owners = getDeliveryQueueEntriesOwnersInDatabase(
@@ -33,7 +33,7 @@ export function resolveOutboundDeliveryQueueNameInDatabase(
 }
 
 export function findDeliveryIntentOwnersInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: { ids: readonly string[] },
 ) {
   const owners = getDeliveryQueueEntriesOwnersInDatabase(

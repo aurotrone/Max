@@ -1,4 +1,4 @@
-import { isHttpUrl } from "@aurotrone/net-policy/url-protocol";
+import { isHttpUrl } from "@max/net-policy/url-protocol";
 import { z } from "zod";
 import { sensitive } from "./zod-schema.sensitive.js";
 

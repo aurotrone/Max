@@ -326,13 +326,13 @@ describe("Crabbox coordinator HTTPS client", () => {
       preview(
         {
           ...planCommand({ action: "usage", scope: "org" }),
-          argv: ["usage", "--json", "--scope", "org", "--org", "aurotrone"],
+          argv: ["usage", "--json", "--scope", "org", "--org", "max"],
         },
         auth,
       ),
     ).toEqual({
       method: "GET",
-      path: "/v1/usage?scope=org&org=aurotrone",
+      path: "/v1/usage?scope=org&org=max",
     });
     expect(
       preview(
@@ -604,16 +604,16 @@ describe("Crabbox coordinator HTTPS client", () => {
     const managed = path.join(stateDir, "tools", "crabbox", "0.85.1", `${platform}-${arch}`, exe);
     fs.mkdirSync(path.dirname(managed), { recursive: true });
     fs.writeFileSync(managed, "#!/bin/sh\necho 0.85.1\n", { mode: 0o755 });
-    const prev = process.env.AUROTRONE_STATE_DIR;
-    process.env.AUROTRONE_STATE_DIR = stateDir;
+    const prev = process.env.MAX_STATE_DIR;
+    process.env.MAX_STATE_DIR = stateDir;
     try {
       const cfg = consoleSettings({ mode: "observe" });
       expect(cfg.binary).toBe(managed);
     } finally {
       if (prev === undefined) {
-        delete process.env.AUROTRONE_STATE_DIR;
+        delete process.env.MAX_STATE_DIR;
       } else {
-        process.env.AUROTRONE_STATE_DIR = prev;
+        process.env.MAX_STATE_DIR = prev;
       }
     }
   });

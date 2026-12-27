@@ -11,7 +11,7 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -25,7 +25,7 @@ import { createSessionsSpawnTool } from "./sessions-spawn-tool.js";
 
 const report = "Seven blue boxes remain. Thursday delivery is confirmed.";
 const backendId = "spawn-effects-fixture";
-const config: AurotroneConfig = {
+const config: MaxConfig = {
   agents: {
     defaults: { subagents: { allowAgents: ["main"] } },
     entries: { main: { model: "openai/gpt-4.1" } },
@@ -47,10 +47,10 @@ const spawnTool = (options: Parameters<typeof createSessionsSpawnTool>[0] = {}) 
     ...options,
   });
 
-async function withSpawnConfig(cfg: AurotroneConfig, run: () => Promise<void>) {
+async function withSpawnConfig(cfg: MaxConfig, run: () => Promise<void>) {
   const previous = getRuntimeConfigSnapshot();
   const previousSource = getRuntimeConfigSourceSnapshot();
-  const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+  const env = captureEnv(["MAX_STATE_DIR"]);
   registerAcpRuntimeBackend({
     id: backendId,
     runtime: {
@@ -67,7 +67,7 @@ async function withSpawnConfig(cfg: AurotroneConfig, run: () => Promise<void>) {
   try {
     await withTestDir({ prefix: "spawn-effects-" }, async (dir) => {
       const stateDir = await realpath(dir);
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
       setRuntimeConfigSnapshot(cfg);
       try {
         await run();

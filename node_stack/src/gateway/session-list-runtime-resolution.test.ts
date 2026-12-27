@@ -4,7 +4,7 @@ import { registerAgentHarness } from "../agents/harness/registry.js";
 import { notifyPreparedModelRuntimePublication } from "../agents/prepared-model-runtime.publication-events.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { filterSessionEntries } from "./session-list-filters.js";
@@ -17,7 +17,7 @@ import * as sessionModels from "./session-utils-model.js";
 it("projects thinking only for selected rows across repeated session lists", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      let cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
+      let cfg: MaxConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       const key = "agent:main:archived-0";
       const entry = { archivedAt: 1, updatedAt: 2, thinkingLevel: "low" };
@@ -59,7 +59,7 @@ it("projects thinking only for selected rows across repeated session lists", asy
         ]);
       };
       for (let request = 0; request < 4; request++) {
-        await expectFirst("aurotrone", "first", 8192);
+        await expectFirst("max", "first", 8192);
       }
       expect(thinking).toHaveBeenCalledOnce();
 
@@ -69,7 +69,7 @@ it("projects thinking only for selected rows across repeated session lists", asy
         modelFactsChanged: true,
       });
       await projection.prepareSelection({ includeCatalog: true });
-      await expectFirst("aurotrone", "first", 16_384);
+      await expectFirst("max", "first", 16_384);
 
       cfg = { agents: { defaults: { model: "fixture/second" } } };
       setRuntimeConfigSnapshot(cfg);
@@ -90,7 +90,7 @@ it("projects thinking only for selected rows across repeated session lists", asy
 it("shares runtime decisions while projecting a cold page in one materialization slice", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
+      const cfg: MaxConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       const queries = Array.from({ length: 12 }, (_, index) => ({
         agentId: "main",
@@ -109,7 +109,7 @@ it("shares runtime decisions while projecting a cold page in one materialization
         () => queries.map((query) => projection.snapshot(query).row),
       );
       expect(rows).toHaveLength(12);
-      expect(rows.every((row) => row?.agentRuntime?.id === "aurotrone")).toBe(true);
+      expect(rows.every((row) => row?.agentRuntime?.id === "max")).toBe(true);
       expect(policy).toHaveBeenCalledOnce();
     }, true),
   );
@@ -123,7 +123,7 @@ it("resolves cold search runtimes per agent and selection, observing later runti
         registerAgentHarness({
           id: runtime,
           label: "Fixture runtime",
-          supports: () => ({ supported, fallbackRuntime: "aurotrone" }),
+          supports: () => ({ supported, fallbackRuntime: "max" }),
           runAttempt: async () => {
             throw new Error("Search must not run an agent");
           },
@@ -133,12 +133,12 @@ it("resolves cold search runtimes per agent and selection, observing later runti
         "fixture/first": { agentRuntime: { id: first } },
         "fixture/second": { agentRuntime: { id: second } },
       });
-      let cfg: AurotroneConfig = {
+      let cfg: MaxConfig = {
         agents: {
           defaults: { model: "fixture/first" },
           entries: {
-            alpha: { models: models("aurotrone", runtime) },
-            beta: { models: models(runtime, "aurotrone") },
+            alpha: { models: models("max", runtime) },
+            beta: { models: models(runtime, "max") },
           },
         },
       };
@@ -166,7 +166,7 @@ it("resolves cold search runtimes per agent and selection, observing later runti
         return filterSessionEntries(
           prepareSessionRowSelection(
             projection,
-            { search: "aurotrone", archived: true },
+            { search: "max", archived: true },
             { metadataPrepared: true },
           ),
         ).entries.map(([key]) => key);
@@ -215,7 +215,7 @@ it("resolves cold search runtimes per agent and selection, observing later runti
 it("deduplicates cold search model facts per distinct signature while preserving parent inheritance", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
+      const cfg: MaxConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       for (let index = 0; index < 20; index++) {
         writeRow(`agent:main:default-${index}`, { archivedAt: 1 });

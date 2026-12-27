@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import type { TsdownPluginOption, UserConfig } from "tsdown";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPluginSdkPackageExports } from "../../scripts/lib/plugin-sdk-entries.mts";
 import { importFreshModule } from "../../src/plugin-sdk/test-helpers/import-fresh.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
+import { MAX_STATE_SCHEMA_SQL } from "../../src/state/max-state-schema.js";
 import tsdownConfig, {
   createStateSchemaInlinePlugin,
   STATE_SCHEMA_INLINE_PLUGIN_NAME,
@@ -64,7 +64,7 @@ describe("tsdown config", () => {
   });
 
   it("keeps isolated and unselected plugin workers out of the host build graph", async () => {
-    vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", "0");
+    vi.stubEnv("MAX_BUILD_PRIVATE_QA", "0");
     const { default: selectedConfigs } = await importFreshModule<
       typeof import("../../tsdown.config.ts")
     >(import.meta.url, "../../tsdown.config.ts?isolated-worker-build");
@@ -95,7 +95,7 @@ describe("tsdown config", () => {
   it.each(["0", "1"])(
     "emits QA transport facades only for private QA builds (%s)",
     async (mode) => {
-      vi.stubEnv("AUROTRONE_BUILD_PRIVATE_QA", mode);
+      vi.stubEnv("MAX_BUILD_PRIVATE_QA", mode);
       const { default: selectedConfigs } = await importFreshModule<
         typeof import("../../tsdown.config.ts")
       >(import.meta.url, `../../tsdown.config.ts?private-qa=${mode}`);
@@ -115,8 +115,8 @@ describe("tsdown config", () => {
 
   it("inlines canonical schema bytes and invalidates the transform cache", () => {
     const rootDir = process.cwd();
-    const modulePath = path.resolve("src/state/aurotrone-state-schema.ts");
-    const schemaPath = path.resolve("src/state/aurotrone-state-schema.sql");
+    const modulePath = path.resolve("src/state/max-state-schema.ts");
+    const schemaPath = path.resolve("src/state/max-state-schema.sql");
     const watchedPaths: string[] = [];
     const plugin = createStateSchemaInlinePlugin(rootDir);
     let cacheKeyGenerator: ((context: { id: string }) => string | undefined) | undefined;
@@ -131,10 +131,10 @@ describe("tsdown config", () => {
     );
     const canonicalSql = readFileSync(schemaPath, "utf8");
 
-    const match = result?.code.match(/^export const AUROTRONE_STATE_SCHEMA_SQL = (.*);\n$/su);
+    const match = result?.code.match(/^export const MAX_STATE_SCHEMA_SQL = (.*);\n$/su);
     expect(match?.[1]).toBeDefined();
     expect(JSON.parse(match?.[1] ?? "null")).toBe(canonicalSql);
-    expect(AUROTRONE_STATE_SCHEMA_SQL).toBe(canonicalSql);
+    expect(MAX_STATE_SCHEMA_SQL).toBe(canonicalSql);
     expect(watchedPaths).toEqual([schemaPath]);
     expect(cacheKeyGenerator?.({ id: modulePath })).toBe(canonicalSql);
     expect(cacheKeyGenerator?.({ id: path.resolve(rootDir, "src/index.ts") })).toBeUndefined();
@@ -177,7 +177,7 @@ describe("tsdown config", () => {
       "native-hook-relay/[name]-[hash].mjs",
     );
     expect(await resolvePluginNames(relay.plugins)).not.toContain(
-      "aurotrone:runtime-dependency-ownership",
+      "max:runtime-dependency-ownership",
     );
   });
 
@@ -195,9 +195,9 @@ describe("tsdown config", () => {
     });
     expect(graph.minify).toEqual(runtimeGraph("plugins/runtime/index").minify);
     const plugins = await resolvePluginNames(graph.plugins);
-    expect(plugins).toContain("aurotrone:compact-module-labels");
-    expect(plugins).toContain("aurotrone:package-runtime-url:@aurotrone/fs-safe");
-    expect(plugins).not.toContain("aurotrone:runtime-dependency-ownership");
+    expect(plugins).toContain("max:compact-module-labels");
+    expect(plugins).toContain("max:package-runtime-url:@max/fs-safe");
+    expect(plugins).not.toContain("max:runtime-dependency-ownership");
   });
 
   it.each([
@@ -248,7 +248,7 @@ describe("tsdown config", () => {
     for (const [graph, bundleFsSafe, bundleHelpers] of [
       [runtimeGraph("plugins/runtime/index"), false, false],
       [runtimeGraph("plugins/plugin-capture-native-resource"), true, false],
-      [runtimeGraph("state/aurotrone-state-lease-heartbeat.worker"), true, false],
+      [runtimeGraph("state/max-state-lease-heartbeat.worker"), true, false],
       [runtimeGraph("process/supervisor/service-child-group-anchor"), true, true],
       [runtimeGraph("config/sessions/disk-budget.worker"), true, true],
       [runtimeGraph("infra/fs-safe-copy.worker"), true, true],
@@ -261,20 +261,20 @@ describe("tsdown config", () => {
         throw new Error("expected runtime graph dependency predicates");
       }
 
-      for (const specifier of ["@aurotrone/fs-safe/advanced", "@aurotrone/fs-safe/path"]) {
+      for (const specifier of ["@max/fs-safe/advanced", "@max/fs-safe/path"]) {
         expect(alwaysBundle(specifier, undefined)).toBe(bundleFsSafe);
         expect(external(specifier, undefined, false)).toBe(!bundleFsSafe);
       }
       for (const specifier of ["semver", "tslog"]) {
         expect(alwaysBundle(specifier, undefined)).toBe(bundleHelpers);
       }
-      for (const specifier of ["@aurotrone/proc-safe/windows-job"]) {
+      for (const specifier of ["@max/proc-safe/windows-job"]) {
         expect(alwaysBundle(specifier.split("/").slice(0, 2).join("/"), undefined)).toBe(false);
         expect(alwaysBundle(specifier, undefined)).toBe(false);
         expect(external(specifier, undefined, false)).toBe(true);
       }
-      expect(alwaysBundle("aurotrone/plugin-sdk/ssrf-runtime-internal", undefined)).toBe(true);
-      expect(alwaysBundle("aurotrone/plugin-sdk/ssrf-runtime", undefined)).toBe(false);
+      expect(alwaysBundle("max/plugin-sdk/ssrf-runtime-internal", undefined)).toBe(true);
+      expect(alwaysBundle("max/plugin-sdk/ssrf-runtime", undefined)).toBe(false);
       expect(alwaysBundle("zod", undefined)).toBe(true);
       expect(alwaysBundle("zod/v4/core", undefined)).toBe(true);
       for (const id of ["typebox", "typebox/schema"]) {

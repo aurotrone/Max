@@ -9,14 +9,14 @@ import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("settles the workspace sidecar off the hook thread through contention, failure, and retirement", async () => {
-  const workspace = await fs.realpath(tempDirs.make("aurotrone-session-memory-sidecar-"));
+  const workspace = await fs.realpath(tempDirs.make("max-session-memory-sidecar-"));
   const preload = path.join(workspace, "observe.mjs");
   await fs.writeFile(
     preload,
     `import files from "node:fs/promises";
 import path from "node:path";
 import { BroadcastChannel } from "node:worker_threads";
-import { __setFsSafeTestHooksForTest } from ${JSON.stringify(import.meta.resolve("@aurotrone/fs-safe/test-hooks"))};
+import { __setFsSafeTestHooksForTest } from ${JSON.stringify(import.meta.resolve("@max/fs-safe/test-hooks"))};
 
 const workspace = ${JSON.stringify(workspace)};
 const events = new BroadcastChannel(workspace);

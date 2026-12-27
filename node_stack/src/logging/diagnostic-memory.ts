@@ -23,7 +23,7 @@ const WARNING_RATIO = 0.8;
 const CRITICAL_RATIO = 0.9;
 const DEFAULT_PRESSURE_REPEAT_MS = 5 * 60 * 1000;
 const BYTE_UNITS = ["B", "KiB", "MiB", "GiB", "TiB"] as const;
-const memoryPressure = channel("aurotrone.memory.critical");
+const memoryPressure = channel("max.memory.critical");
 
 let defaultHeapSizeLimitBytes: number | undefined;
 let defaultProcessMemoryLimitBytes: number | undefined;
@@ -273,8 +273,8 @@ function formatPressureSummary(pressure: MemoryPressure): string {
 function logMemoryPressure(pressure: MemoryPressure): void {
   const nextStep =
     pressure.level === "critical"
-      ? "nextStep=run aurotrone gateway diagnostics export, inspect an existing bundle with aurotrone gateway stability --bundle latest, or sample allocations with aurotrone gateway call diagnostics.heapProfile --timeout 30000."
-      : "nextStep=run aurotrone gateway status --deep and aurotrone gateway diagnostics export; restart gateway if pressure persists";
+      ? "nextStep=run max gateway diagnostics export, inspect an existing bundle with max gateway stability --bundle latest, or sample allocations with max gateway call diagnostics.heapProfile --timeout 30000."
+      : "nextStep=run max gateway status --deep and max gateway diagnostics export; restart gateway if pressure persists";
   const message =
     `memory pressure: level=${pressure.level} reason=${pressure.reason}` +
     ` ${formatPressureSummary(pressure)}` +

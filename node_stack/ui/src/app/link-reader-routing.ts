@@ -105,7 +105,7 @@ export function startLinkReaderRouting(
     if (
       !anchor ||
       !path.some(
-        (element) => element instanceof Element && element.localName === "aurotrone-app-shell",
+        (element) => element instanceof Element && element.localName === "max-app-shell",
       ) ||
       anchor.matches("[download],[data-file-path],[data-link-reader-external]")
     ) {

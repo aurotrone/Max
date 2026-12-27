@@ -3,7 +3,7 @@
 `walkDirectory()` and `walkDirectorySync()` provide budget-bounded directory scans for callers that would otherwise hand-roll recursive `readdir()` loops. The bounds are `maxDepth` and `maxEntries`; this helper does not create a security boundary. Use [`root()`](root.md) when the path itself is caller-influenced.
 
 ```ts
-import { walkDirectory } from "@aurotrone/fs-safe/walk";
+import { walkDirectory } from "@max/fs-safe/walk";
 
 const scan = await walkDirectory("/safe/workspace", {
   maxDepth: 3,

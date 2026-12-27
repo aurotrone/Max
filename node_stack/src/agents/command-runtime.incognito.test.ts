@@ -1,7 +1,7 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { channel } from "node:diagnostics_channel";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -26,7 +26,7 @@ import {
 } from "../config/sessions/session-actor-storage-binding.js";
 import { loadSessionTranscriptEvents as loadTranscriptEvents } from "../config/sessions/session-transcript-events.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { updateSessionStoreAfterAgentRun } from "./command/session-store.js";
 import { createCliDispatchTranscriptRecorder } from "./embedded-agent-runner/cli-backend-dispatch-transcript.js";
 import {
@@ -44,10 +44,10 @@ let other: typeof actor;
 const bindings: SessionActorStorageBinding[] = [];
 let sql: ReturnType<typeof observeHostDataSql>;
 function openOwner(prefix: string) {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make(prefix) };
+  const env = { MAX_STATE_DIR: tempDirs.make(prefix) };
   return memorySessionActorOwners.get({
     agentId: "main",
-    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env }),
   });
 }
 beforeEach(() => {
@@ -148,7 +148,7 @@ it.each(["agent:main:dashboard:incognito-finished", "agent:main:explicit-memory"
       actor,
       key,
     );
-    const reservations = channel("aurotrone.agent-database.reservation");
+    const reservations = channel("max.agent-database.reservation");
     const observe = vi.fn();
     reservations.subscribe(observe);
     try {
@@ -236,7 +236,7 @@ it.each(["canceled", "replaced"] as const)(
       expect(await messages(target)).toContainEqual(
         expect.objectContaining({
           role: "custom",
-          customType: "aurotrone.system-note",
+          customType: "max.system-note",
           display: true,
           content: "System note: model openai/gpt-4.1 failed; reverted to openai/gpt-4o.",
         }),
@@ -282,7 +282,7 @@ it("settles unbound hidden cleanup on its original memory owner", async () => {
 it.each([true, false])(
   "retains final-delivery authority with a stored path: %s",
   async (hasStorePath) => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.resolve(actor.path, "../../../.."));
+    vi.stubEnv("MAX_STATE_DIR", path.resolve(actor.path, "../../../.."));
     const { target, entry, run } = await create(`final-delivery-${hasStorePath}`, {
       activeWriterRunId: "first-writer",
     });

@@ -13,7 +13,7 @@ it.each(["auto", "off"])(
   "preserves a competing derived output created during staging (native mode %s)",
   async (nativeMode) => {
     vi.stubEnv("FS_SAFE_NATIVE_MODE", nativeMode);
-    vi.stubEnv("AUROTRONE_FS_SAFE_NATIVE_MODE", nativeMode);
+    vi.stubEnv("MAX_FS_SAFE_NATIVE_MODE", nativeMode);
     const dir = tempDirs.make("video-output-collision-");
     const filePath = path.join(dir, "clip.mp4");
 

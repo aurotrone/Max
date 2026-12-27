@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "../extensions/openai/api.js";
 import { loadSelectedProviderAccountCatalog } from "../src/agents/models-config.providers.catalog-context.js";
@@ -9,7 +9,7 @@ import {
   replaceSessionEntry,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.sqlite-entry.js";
-import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../src/config/types.max.js";
 import { createModelAccountConnectService } from "../src/gateway/model-account-connect.js";
 import { broadcastChatMetadataChanged } from "../src/gateway/server-chat-metadata-lifecycle.js";
 import { createDirectChatContext } from "../src/gateway/server-chat.agent-events.test-helpers.js";
@@ -30,7 +30,7 @@ import { WITHOUT_OPENAI_ENV_AUTH } from "../src/gateway/test-helpers.env.js";
 import { fetchWithSsrFGuard } from "../src/infra/net/fetch-guard.js";
 import { clearLiveCatalogCacheForTests } from "../src/plugin-sdk/provider-catalog-shared.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
-import { withAurotroneStateDatabaseReadSnapshot } from "../src/state/aurotrone-state-db-readonly.js";
+import { withMaxStateDatabaseReadSnapshot } from "../src/state/max-state-db-readonly.js";
 import {
   connectUserModelAccount,
   listUserProfileAuthLinks,
@@ -38,7 +38,7 @@ import {
 } from "../src/state/user-model-accounts.js";
 import { prepareUserProfileCatalog } from "../src/state/user-profile-list.js";
 import { ensureProfileForEmail } from "../src/state/user-profiles.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { respondJson } from "./helpers/gateway-integration-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "./helpers/promise.js";
@@ -50,7 +50,7 @@ const transport = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Synthetic selected-account auth avoids host credentials while preserving guarded HTTP dispatch.
-vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("max/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: transport.resolveAuth,
   resolveProviderAuthProfileMetadataAsync: async () => ({ accountId: "synthetic-account" }),
 }));
@@ -145,7 +145,7 @@ beforeEach(() => {
   authority = { generationCurrent: true, principal: "owner", authorized: true };
   transport.preflight.mockReset().mockResolvedValue(undefined);
   transport.resolveAuth.mockReset().mockResolvedValue(resolvedAuth(profileId));
-  vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "0");
+  vi.stubEnv("MAX_PROXY_ACTIVE", "0");
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
@@ -192,7 +192,7 @@ it.each([
 ] as const)(
   "binds models.list discovery to current account and session authority: %s",
   (_scenario, saved, boundary, sessionChange) =>
-    withAurotroneTestState(
+    withMaxTestState(
       {
         layout: "state-only",
         prefix: "catalog-link-authority-",
@@ -210,7 +210,7 @@ it.each([
         const viewer = saved ? ensureProfileForEmail("catalog-viewer@example.test") : person;
         using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
         const sessionKey = "agent:main:catalog-authority-saved";
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             defaults: {
               workspace: state.workspaceDir,
@@ -276,7 +276,7 @@ it.each([
         const client = {
           ...createOperatorWsClient({
             connId: "catalog-owner-connection",
-            clientInfo: { id: "aurotrone-control-ui", mode: "webchat" },
+            clientInfo: { id: "max-control-ui", mode: "webchat" },
             scopes: ["operator.read", "operator.write"],
           }),
           authenticatedUserProfile: {
@@ -324,7 +324,7 @@ it.each([
           });
         const pending =
           boundary === "snapshot"
-            ? withAurotroneStateDatabaseReadSnapshot(readModels)
+            ? withMaxStateDatabaseReadSnapshot(readModels)
             : readModels();
         try {
           if (gate) {

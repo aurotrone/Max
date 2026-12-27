@@ -87,10 +87,10 @@ describe("TUI PTY harness", { concurrent: false }, () => {
       startHarness(),
       startHarness({
         env: {
-          AUROTRONE_TUI_PTY_MODEL: "fixture-provider/fixture-model",
-          AUROTRONE_TUI_PTY_THINKING_LEVEL: "medium",
-          AUROTRONE_TUI_PTY_LAUNCH_THINKING: "high",
-          AUROTRONE_TUI_PTY_INITIAL_MESSAGE: "thinking override proof",
+          MAX_TUI_PTY_MODEL: "fixture-provider/fixture-model",
+          MAX_TUI_PTY_THINKING_LEVEL: "medium",
+          MAX_TUI_PTY_LAUNCH_THINKING: "high",
+          MAX_TUI_PTY_INITIAL_MESSAGE: "thinking override proof",
         },
       }),
       startHarness({
@@ -177,7 +177,7 @@ describe("TUI PTY harness", { concurrent: false }, () => {
     "recovers session subscription after $failures startup failures",
     async ({ failures }) => {
       await withFixture(
-        { AUROTRONE_TUI_PTY_SUBSCRIBE_FAILURES: String(failures) },
+        { MAX_TUI_PTY_SUBSCRIBE_FAILURES: String(failures) },
         async (subscription) => {
           await subscription.wait("local ready | idle", STARTUP_TIMEOUT_MS);
           const entries = await subscription.records();
@@ -200,8 +200,8 @@ describe("TUI PTY harness", { concurrent: false }, () => {
     async ({ signal }) => {
       await withFixture(
         {
-          AUROTRONE_TUI_PTY_SUBSCRIBE_FAILURES: "5",
-          AUROTRONE_TUI_PTY_SUBSCRIBE_RECONNECT: "1",
+          MAX_TUI_PTY_SUBSCRIBE_FAILURES: "5",
+          MAX_TUI_PTY_SUBSCRIBE_RECONNECT: "1",
         },
         async (subscription) => {
           await subscription.wait("session event subscribe failed", STARTUP_TIMEOUT_MS);
@@ -310,7 +310,7 @@ describe("TUI PTY harness", { concurrent: false }, () => {
   it(
     "cancels a buffered submit before Ctrl+D shutdown",
     async ({ signal }) => {
-      await withFixture({ AUROTRONE_TUI_PTY_SUBMIT_BURST_WINDOW_MS: "500" }, async (buffered) => {
+      await withFixture({ MAX_TUI_PTY_SUBMIT_BURST_WINDOW_MS: "500" }, async (buffered) => {
         const message = "buffered shutdown proof";
         await buffered.wait("local ready", STARTUP_TIMEOUT_MS);
         await buffered.write(`${message}\r`, { delay: false });
@@ -357,8 +357,8 @@ describe("TUI PTY harness", { concurrent: false }, () => {
     async ([cols, rows], { signal }) => {
       await withFixture(
         {
-          AUROTRONE_TUI_PTY_COLS: String(cols),
-          AUROTRONE_TUI_PTY_ROWS: String(rows),
+          MAX_TUI_PTY_COLS: String(cols),
+          MAX_TUI_PTY_ROWS: String(rows),
         },
         async (compact) => {
           await compact.wait("local ready", STARTUP_TIMEOUT_MS);
@@ -373,9 +373,9 @@ describe("TUI PTY harness", { concurrent: false }, () => {
     async ({ signal }) => {
       await withFixture(
         {
-          AUROTRONE_TUI_PTY_COLS: "20",
-          AUROTRONE_TUI_PTY_ROWS: "18",
-          AUROTRONE_TUI_PTY_PICKER_FIXTURE: "1",
+          MAX_TUI_PTY_COLS: "20",
+          MAX_TUI_PTY_ROWS: "18",
+          MAX_TUI_PTY_PICKER_FIXTURE: "1",
         },
         async (picker) => {
           await picker.wait("local ready", STARTUP_TIMEOUT_MS);

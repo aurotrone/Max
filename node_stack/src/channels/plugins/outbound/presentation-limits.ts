@@ -1,7 +1,7 @@
-import { truncateCodePoints } from "@aurotrone/normalization-core/code-points";
-import { asPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateCodePoints } from "@max/normalization-core/code-points";
+import { asPositiveInteger } from "@max/normalization-core/number-coercion";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   renderMessagePresentationControlFallbackLabel,
   resolveMessagePresentationActionValue,
@@ -41,7 +41,7 @@ type ButtonSelection = ReadonlySet<MessagePresentationButton> | undefined;
 type RenderableButtonCandidate = ButtonCandidate & { adapted: MessagePresentationButton };
 
 const PRESENTATION_FALLBACK_CONTINUATION = Symbol.for(
-  "aurotrone.presentation.fallback-continuation",
+  "max.presentation.fallback-continuation",
 );
 
 function truncateText(value: string, maxLength: number | undefined): string {

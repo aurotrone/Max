@@ -1,12 +1,12 @@
 ---
 summary: "Matrix support status, setup, and configuration examples"
 read_when:
-  - Setting up Matrix in Aurotrone
+  - Setting up Matrix in Max
   - Configuring Matrix E2EE and verification
 title: "Matrix"
 ---
 
-Matrix is a downloadable channel plugin (`@aurotrone/matrix`) built on the official `matrix-js-sdk`. It supports DMs, rooms, threads, media, reactions, polls, location, and E2EE.
+Matrix is a downloadable channel plugin (`@max/matrix`) built on the official `matrix-js-sdk`. It supports DMs, rooms, threads, media, reactions, polls, location, and E2EE.
 
 Node remains the recommended runtime. Matrix also accepts the [opt-in Bun runtime](/install/bun); E2EE requires the Matrix SDK's native crypto bindings to be available for your platform.
 
@@ -18,21 +18,21 @@ to move existing roots; changing config alone does not migrate them. Keep the
 Matrix plugin installed so backup, restore, updates, and Doctor can discover its
 retained roots, including disabled accounts.
 
-`aurotrone matrix verify status`, `verify bootstrap`, and `verify device` route
+`max matrix verify status`, `verify bootstrap`, and `verify device` route
 through the local Gateway when it is running. Update an older Gateway if it does
 not support this routing; failed requests are never replayed locally.
 
-Other `aurotrone matrix` commands require the local Gateway to be stopped,
+Other `max matrix` commands require the local Gateway to be stopped,
 including device diagnostics: preparing the account can update its crypto state.
 Stop the Gateway through its service owner, run the command, then restart it.
 Commands refuse before loading account state when a Gateway owns the state
 directory. Offline ownership lasts through crypto persistence and client shutdown.
 
-After an interrupted encrypted session, `aurotrone matrix doctor inspect` reports
+After an interrupted encrypted session, `max matrix doctor inspect` reports
 accounts that need explicit snapshot recovery. This recovery subtree remains available
 when a pending plugin migration withholds other Matrix commands. After explicit
-recovery, finish pending migrations with `aurotrone update repair` or
-`aurotrone doctor --fix` before restarting the Gateway. Clean sessions retain their crypto
+recovery, finish pending migrations with `max update repair` or
+`max doctor --fix` before restarting the Gateway. Clean sessions retain their crypto
 guard files; do not delete them. See [encrypted-state recovery](/channels/matrix/encryption)
 before accepting a snapshot rollback.
 
@@ -146,7 +146,7 @@ Room allowlist keys (`groups`, legacy `rooms`) should be room IDs or aliases. Pl
 
 ### Access and policy
 
-`aurotrone config validate` warns about missing `dm.allowFrom` entries, including account overrides and inherited defaults. For `dm.policy: "open"`, add `"*"` to the indicated nested allowlist or run `aurotrone doctor --fix`; for `"allowlist"`, add the intended Matrix user IDs.
+`max config validate` warns about missing `dm.allowFrom` entries, including account overrides and inherited defaults. For `dm.policy: "open"`, add `"*"` to the indicated nested allowlist or run `max doctor --fix`; for `"allowlist"`, add the intended Matrix user IDs.
 
 - `groupPolicy`: `"open"`, `"allowlist"`, or `"disabled"`. Default: `"allowlist"`.
 - `groupAllowFrom`: allowlist of user IDs for room traffic.
@@ -170,7 +170,7 @@ Room allowlist keys (`groups`, legacy `rooms`) should be room IDs or aliases. Pl
 - `replyToMode`: `"off"` (default), `"first"`, `"all"`, or `"batched"`.
 - `threadReplies`: `"off"`, `"inbound"` (default), or `"always"`.
 - `threadBindings`: per-channel overrides for thread-bound session routing and lifecycle.
-- `streaming`: nested object `{ mode, chunkMode, block: { enabled, coalesce }, preview: { toolProgress }, progress: { label, labels, maxLines, maxLineChars, toolProgress } }`. `mode` is `"off"` (default), `"partial"`, `"quiet"`, or `"progress"`. Legacy scalar/boolean spellings migrate via `aurotrone doctor --fix`.
+- `streaming`: nested object `{ mode, chunkMode, block: { enabled, coalesce }, preview: { toolProgress }, progress: { label, labels, maxLines, maxLineChars, toolProgress } }`. `mode` is `"off"` (default), `"partial"`, `"quiet"`, or `"progress"`. Legacy scalar/boolean spellings migrate via `max doctor --fix`.
 - `streaming.block.enabled`: when `true`, completed assistant blocks are kept as separate progress messages. Default: `false`.
 - `markdown`: optional Markdown rendering config for outbound text.
 - `responsePrefix`: optional string prepended to outbound replies.

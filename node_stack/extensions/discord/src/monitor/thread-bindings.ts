@@ -8,7 +8,7 @@ export {
   formatThreadBindingDurationLabel,
   resolveThreadBindingIntroText,
   resolveThreadBindingThreadName,
-} from "aurotrone/plugin-sdk/conversation-runtime";
+} from "max/plugin-sdk/conversation-runtime";
 export {
   resolveThreadBindingPersona,
   resolveThreadBindingPersonaFromRecord,

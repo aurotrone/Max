@@ -12,18 +12,18 @@ import { FailoverError } from "../agents/failover-error.js";
 import { agentCommandFromGatewayIngress } from "../commands/agent.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { SessionWorkStartChangedError } from "../config/sessions/work-start-error.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseInspectionRefusal,
 } from "../state/agent-database-admission.js";
 import * as profileReader from "../state/user-profile-list.js";
-import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
+import { ensureCanonicalUserProfileForMaxIdIdentity } from "../state/user-profile-max-id.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../state/user-profile-writes.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewayRequest } from "./hooks-test-helpers.js";
 import { authorizeScopedGatewayHttpRequestOrReply } from "./http-auth-utils.js";
 import { authorizeOpenAiCompatibleHttpSession } from "./http-utils.js";
@@ -33,12 +33,12 @@ import {
   resolveOpenAiCompatibleAgentError,
   runOpenAiCompatibleAgentCommand,
 } from "./openai-compatible-agent-run.js";
-import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "./max-id/member-role-presets.test-support.js";
 import {
-  setAurotroneIdTunnelPrincipalLookup,
-  setAurotroneIdTunnelPrincipalResolver,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdTunnelPrincipalLookup,
+  setMaxIdTunnelPrincipalResolver,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { createGatewayRequestContext } from "./server-request-context.js";
@@ -52,7 +52,7 @@ const completedResult = { payloads: [], meta: { durationMs: 0 } };
 type CommandOptions = Parameters<typeof agentCommandFromGatewayIngress>[0];
 
 function createOperatorRunFixture() {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         default: "visitor",
@@ -129,7 +129,7 @@ describe("OpenAI-compatible operator run authority", () => {
   it.each(["member", "owner"] as const)(
     "retains the authenticated HTTP %s profile grant instead of the named-reader default",
     async (kind) => {
-      await withAurotroneTestState({ label: "compat-http-membership" }, async () => {
+      await withMaxTestState({ label: "compat-http-membership" }, async () => {
         const fixture = createOperatorRunFixture();
         fixture.cfg.gateway!.roles = {
           default: "reader",
@@ -139,7 +139,7 @@ describe("OpenAI-compatible operator run authority", () => {
           },
         };
         setRuntimeConfigSnapshot(fixture.cfg);
-        const principal: AurotroneIdTunnelPrincipal = {
+        const principal: MaxIdTunnelPrincipal = {
           ...(kind === "member"
             ? { kind, accountId: "acct_compat_operator", role: "operator" as const }
             : { kind }),
@@ -152,11 +152,11 @@ describe("OpenAI-compatible operator run authority", () => {
           },
         };
         const membership = new Map([[principal.peerKey, principal]]);
-        setAurotroneIdTunnelPrincipalResolver(async (key) => membership.get(key));
-        setAurotroneIdTunnelPrincipalLookup((key) => membership.get(key));
+        setMaxIdTunnelPrincipalResolver(async (key) => membership.get(key));
+        setMaxIdTunnelPrincipalLookup((key) => membership.get(key));
         const req = createGatewayRequest({ path: "/v1/chat/completions", method: "POST" });
         markGatewayIngressTransport(req, {
-          kind: "aurotrone-id-tunnel",
+          kind: "max-id-tunnel",
           peerKey: principal.peerKey,
           clientIp: "fd69:726f:6800::1",
         });
@@ -167,7 +167,7 @@ describe("OpenAI-compatible operator run authority", () => {
           const person =
             principal.kind === "owner"
               ? await ensureCanonicalGatewayOwnerProfile("Synthetic owner")
-              : await ensureCanonicalUserProfileForAurotroneIdIdentity({
+              : await ensureCanonicalUserProfileForMaxIdIdentity({
                   accountId: principal.accountId,
                 });
           if (principal.kind === "member") {
@@ -182,7 +182,7 @@ describe("OpenAI-compatible operator run authority", () => {
             operatorMethod: "agent",
           });
           assert(authenticated, "Expected membership to admit the HTTP operator request");
-          expect(authenticated.requestAuth.aurotroneIdPrincipal).toBe(principal);
+          expect(authenticated.requestAuth.maxIdPrincipal).toBe(principal);
           expect(authenticated.operatorScopes).toContain("operator.write");
           using sharingProfiles = vi.spyOn(sessionSharing, "prepareSessionSharingProfiles");
           await expect(
@@ -193,7 +193,7 @@ describe("OpenAI-compatible operator run authority", () => {
               senderIsOwner: false,
             }),
           ).resolves.toEqual({ allowed: true, sessionKey: fixture.params.sessionKey });
-          expect(sharingProfiles.mock.calls[0]?.[0]?.internal?.aurotroneIdPrincipal).toBe(principal);
+          expect(sharingProfiles.mock.calls[0]?.[0]?.internal?.maxIdPrincipal).toBe(principal);
           fixture.params.requestAuth = authenticated.requestAuth;
           fixture.params.operatorScopes = authenticated.operatorScopes;
           fixture.params.hasCurrentClientAuthority =
@@ -208,7 +208,7 @@ describe("OpenAI-compatible operator run authority", () => {
                 scopes: expect.arrayContaining(["operator.write"]),
               });
             }
-            expect(authority.recoverySnapshot?.aurotroneIdPrincipal).toEqual(principal);
+            expect(authority.recoverySnapshot?.maxIdPrincipal).toEqual(principal);
             admission = prepareAgentRunAdmission({
               cfg: fixture.cfg,
               facts: {
@@ -238,15 +238,15 @@ describe("OpenAI-compatible operator run authority", () => {
           admission?.close();
           res.destroy();
           req.destroy();
-          setAurotroneIdTunnelPrincipalResolver(undefined);
-          setAurotroneIdTunnelPrincipalLookup(undefined);
+          setMaxIdTunnelPrincipalResolver(undefined);
+          setMaxIdTunnelPrincipalLookup(undefined);
         }
       });
     },
   );
 
   it("carries the authenticated profile into requester-scoped MCP runs", async () => {
-    await withAurotroneTestState({ label: "compat-requester-profile" }, async () => {
+    await withMaxTestState({ label: "compat-requester-profile" }, async () => {
       const fixture = createOperatorRunFixture();
       fixture.params.requestAuth.user = "visitor@example.test";
       fixture.params.message = "Use the account of someone-else@example.test";
@@ -264,7 +264,7 @@ describe("OpenAI-compatible operator run authority", () => {
   it.each(["missing user", "missing profile", "token", "password"] as const)(
     "does not invent a personal requester for %s authentication",
     async (kind) => {
-      await withAurotroneTestState({ label: "compat-requester-missing" }, async () => {
+      await withMaxTestState({ label: "compat-requester-missing" }, async () => {
         const fixture = createOperatorRunFixture();
         fixture.params.requestAuth.user = "visitor@example.test";
         if (kind === "missing user") {
@@ -288,7 +288,7 @@ describe("OpenAI-compatible operator run authority", () => {
   it.each([false, true])(
     "retains the original source through command settlement and detached work (reject=%s)",
     async (reject) => {
-      await withAurotroneTestState({ label: "compat-run-retention" }, async () => {
+      await withMaxTestState({ label: "compat-run-retention" }, async () => {
         const fixture = createOperatorRunFixture();
         const { entered, settlement, running, close } = startPendingCommand(fixture.params);
         const failure = new Error("command failed");
@@ -335,7 +335,7 @@ describe("OpenAI-compatible operator run authority", () => {
   it.each(["grant", "role", "host", "committed config"] as const)(
     "settles against captured admission after the original %s changes",
     async (changed) => {
-      await withAurotroneTestState({ label: "compat-run-currentness" }, async () => {
+      await withMaxTestState({ label: "compat-run-currentness" }, async () => {
         const fixture = createOperatorRunFixture();
         const context = fixture.host.current;
         assert(context, "Expected the current Gateway context");
@@ -358,7 +358,7 @@ describe("OpenAI-compatible operator run authority", () => {
           } else if (changed === "host") {
             fixture.host.current = createGatewayRequestContext(makeContextParams());
           } else {
-            const restricted: AurotroneConfig = {
+            const restricted: MaxConfig = {
               gateway: {
                 roles: {
                   default: "blocked",
@@ -387,7 +387,7 @@ describe("OpenAI-compatible operator run authority", () => {
     { change: "uploads disabled", message: /uploads are disabled/ },
     { change: "request ended", message: /Request ended during preparation/ },
   ])("refuses command admission after $change", async ({ change, message }) => {
-    await withAurotroneTestState({ label: "compat-run-admission" }, async () => {
+    await withMaxTestState({ label: "compat-run-admission" }, async () => {
       const fixture = createOperatorRunFixture();
       const preparing = change === "uploads disabled" || change === "request ended";
       fixture.params.hasClientUploads = change === "uploads disabled";
@@ -408,7 +408,7 @@ describe("OpenAI-compatible operator run authority", () => {
         fixture.params.resolveGatewayContext = undefined;
         if (change === "missing tunnel owner host") {
           fixture.params.requestAuth.authenticatedUserProfile!.profileId = "gateway-owner";
-          fixture.params.requestAuth.aurotroneIdPrincipal = {
+          fixture.params.requestAuth.maxIdPrincipal = {
             kind: "owner",
             peerKey: `iroh:${"23".repeat(32)}`,
           };
@@ -444,7 +444,7 @@ describe("OpenAI-compatible operator run authority", () => {
   });
 
   it("does not revoke already admitted input or its output when uploads are disabled", async () => {
-    await withAurotroneTestState({ label: "compat-upload-accepted" }, async () => {
+    await withMaxTestState({ label: "compat-upload-accepted" }, async () => {
       const fixture = createOperatorRunFixture();
       fixture.params.hasClientUploads = true;
       let admission: ReturnType<typeof prepareAgentRunAdmission> | undefined;
@@ -483,7 +483,7 @@ describe("OpenAI-compatible operator run authority", () => {
   ] as const)(
     "admits the $authMethod owner credential as the owner principal with its own scopes",
     async ({ authMethod, scopes, owner }) => {
-      await withAurotroneTestState({ label: "compat-run-owner" }, async () => {
+      await withMaxTestState({ label: "compat-run-owner" }, async () => {
         const fixture = createOperatorRunFixture();
         const profile = await ensureCanonicalGatewayOwnerProfile("Synthetic owner");
         fixture.params.operatorScopes = scopes;
@@ -612,7 +612,7 @@ describe("OpenAI-compatible agent error envelopes", () => {
     [
       new FailoverError("Connection error.", { reason: "tls_certificate", code: "CERT_REVOKED" }),
       502,
-      "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow`.",
+      "Couldn't connect securely to the AI service. For details, open Settings → Logs in the Max app or run `max logs --follow`.",
       "CERT_REVOKED",
     ],
     [

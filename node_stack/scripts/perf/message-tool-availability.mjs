@@ -63,7 +63,7 @@ async function built(root, name) {
 
 async function worker() {
   const { build, state, stage, route } = args;
-  const config = JSON.parse(await fs.readFile(path.join(state, "aurotrone.json"), "utf8"));
+  const config = JSON.parse(await fs.readFile(path.join(state, "max.json"), "utf8"));
   const Scheduler = await built(build, "GatewayScheduler");
   const scheduler = new Scheduler();
   await (
@@ -200,7 +200,7 @@ async function worker() {
     scheduler.beginClose();
     await scheduler.stop();
     await (
-      await built(build, "closeAurotroneAgentDatabasesAsync")
+      await built(build, "closeMaxAgentDatabasesAsync")
     )();
   }
 }
@@ -356,11 +356,11 @@ async function main() {
         name: "synthetic-outbound-fixture",
         version: "0.0.0",
         type: "module",
-        aurotrone: { extensions: ["./index.mjs"] },
+        max: { extensions: ["./index.mjs"] },
       }),
     );
     await fs.writeFile(
-      path.join(plugin, "aurotrone.plugin.json"),
+      path.join(plugin, "max.plugin.json"),
       JSON.stringify({
         id: "fixture-message",
         channels: ["fixture-message"],
@@ -383,7 +383,7 @@ async function main() {
       entries: { "fixture-message": { enabled: true } },
     };
   }
-  const configPath = path.join(state, "aurotrone.json");
+  const configPath = path.join(state, "max.json");
   await fs.writeFile(configPath, JSON.stringify(config));
   await fs.writeFile(path.join(out, "config.json"), JSON.stringify(config));
   const selected = route === "configured" ? ["normal"] : stages;
@@ -505,8 +505,8 @@ async function main() {
       PATH: process.env.PATH,
       HOME: path.join(state, "home"),
       LANG: "C.UTF-8",
-      AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: configPath,
+      MAX_STATE_DIR: state,
+      MAX_CONFIG_PATH: configPath,
       MATRIX_RECEIPT_PATH: path.join(out, "adapter-receipts.log"),
       CI: "1",
     };
@@ -519,7 +519,7 @@ async function main() {
       await runChild(
         route === "configured"
           ? [
-              path.join(build, "aurotrone.mjs"),
+              path.join(build, "max.mjs"),
               "agent",
               "--local",
               "--session-key",

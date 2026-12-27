@@ -1,8 +1,8 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
 import { splitSandboxBindSpec } from "./sandbox/bind-spec.js";
 import { sandboxMountOptionsReadOnly } from "./sandbox/workspace-mounts.js";
@@ -155,7 +155,7 @@ let resolveSandboxContext: typeof import("./sandbox/context.js").resolveSandboxC
 let resolveSandboxConfigForAgent: typeof import("./sandbox/config.js").resolveSandboxConfigForAgent;
 let resolvePreparedSandboxRuntimeStatus: typeof import("./sandbox/runtime-status.js").resolvePreparedSandboxRuntimeStatus;
 
-async function resolveContext(config: AurotroneConfig, sessionKey: string, workspaceDir: string) {
+async function resolveContext(config: MaxConfig, sessionKey: string, workspaceDir: string) {
   const context = await resolveSandboxContext({
     config,
     sessionKey,
@@ -194,8 +194,8 @@ function expectDockerSetupCommand(command: string) {
 
 function sandboxConfig(
   sandbox: AgentSandboxConfig = {},
-  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
-): AurotroneConfig {
+  entries: NonNullable<MaxConfig["agents"]>["entries"] = {},
+): MaxConfig {
   return {
     agents: {
       defaults: { sandbox: { mode: "all", scope: "agent", ...sandbox } },
@@ -204,12 +204,12 @@ function sandboxConfig(
   };
 }
 
-function createWorkSetupCommandConfig(scope: "agent" | "shared"): AurotroneConfig {
+function createWorkSetupCommandConfig(scope: "agent" | "shared"): MaxConfig {
   return sandboxConfig(
     { scope, docker: { setupCommand: "echo global" } },
     {
       work: {
-        workspace: "~/aurotrone-work",
+        workspace: "~/max-work",
         sandbox: { mode: "all", scope, docker: { setupCommand: "echo work" } },
       },
     },
@@ -232,10 +232,10 @@ describe("Agent-specific sandbox config", () => {
 
   it("should use agent-specific workspaceRoot", async () => {
     const cfg = sandboxConfig(
-      { workspaceRoot: "~/.aurotrone/sandboxes" },
+      { workspaceRoot: "~/.max/sandboxes" },
       {
         isolated: {
-          workspace: "~/aurotrone-isolated",
+          workspace: "~/max-isolated",
           sandbox: {
             mode: "all",
             scope: "agent",
@@ -302,7 +302,7 @@ describe("Agent-specific sandbox config", () => {
     const cfg = {
       ...sandboxConfig(),
       tools: { sandbox: { tools: { allow: ["bash", "read"], deny: [] } } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     expect(resolveSandboxConfigForAgent(cfg, "main").tools.allow).toContain("view_image");
   });
 });

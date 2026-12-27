@@ -80,7 +80,7 @@ timer, queue, concurrency limit, and terminal accounting. Use the existing
 Gateway SQLite writer infrastructure for connection ownership, FIFO, initial
 integrity admission, and cache invalidation; cron domain decisions and synchronous
 transactions run on the worker side. No second database owner. The existing
-transaction helper itself is synchronous (`src/state/aurotrone-state-db.ts:485`).
+transaction helper itself is synchronous (`src/state/max-state-db.ts:485`).
 
 **Host:** authenticate RPC/tool requests, publish normalized config snapshots
 `{config}` on startup/change, and expose committed job/status views. Job CRUD and
@@ -121,7 +121,7 @@ worker selects requests in due/arrival order with a stable job-order tie break.
 **No schema change; no DDL requested.** Reuse `cron_jobs` for definitions and
 `state_json`; reuse `cron_run_receipts` as the run-request ledger. The existing
 primary key is `receipt_id`, with one active receipt per store/job
-(`src/state/aurotrone-state-schema.sql:1426`, `:1453`, `:1475`). Keep `task_runs`
+(`src/state/max-state-schema.sql:1426`, `:1453`, `:1475`). Keep `task_runs`
 history (`store/run-history.kernel.ts:58`), `cron_job_scratch`, permission
 provenance, and their retention.
 
@@ -194,7 +194,7 @@ files would preserve the same dependency.
 **Keep permission provenance:** `store/runtime-authority-store.ts:57` and `:97`
 maintain scheduled-tool permissions and recovery, unlike receipt custody. Keep
 that owner and `cron_job_runtime_authorities`
-(`src/state/aurotrone-state-schema.sql:1490`). No permission redesign or table drop
+(`src/state/max-state-schema.sql:1490`). No permission redesign or table drop
 is proposed.
 
 <a id="existing-data-and-three-landable-prs"></a>

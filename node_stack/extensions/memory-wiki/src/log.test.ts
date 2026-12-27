@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, it } from "vitest";
 import { loadMemoryWikiVaultIdentity as loadIdentity } from "./log.js";
 
@@ -36,7 +36,7 @@ const journal = generation + reservation + publication;
 
 async function createJournal(raw = journal) {
   const root = tempDirs.make("memory-wiki-log-");
-  const file = path.join(root, ".aurotrone-wiki", "log.jsonl");
+  const file = path.join(root, ".max-wiki", "log.jsonl");
   await fs.mkdir(path.dirname(file));
   await fs.writeFile(file, raw);
   return { root, file };

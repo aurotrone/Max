@@ -78,7 +78,7 @@ async function createConnectedSessionShell() {
   return { ...harness, shell, context, active, background, deletion, replace };
 }
 
-describe("Aurotrone shell document title", () => {
+describe("Max shell document title", () => {
   function createShell(context?: ApplicationContext): ShellDocumentTitleState {
     const shell = createShellOwner() as unknown as ShellDocumentTitleState;
     if (context) {
@@ -130,10 +130,10 @@ describe("Aurotrone shell document title", () => {
 
     shell.syncDocumentTitle();
 
-    expect(document.title).toBe("Chat — Aurotrone");
+    expect(document.title).toBe("Chat — Max");
   });
 
-  it.each(["Aurotrone", "Northstar"])(
+  it.each(["Max", "Northstar"])(
     "uses %s and the environment in route and custodian titles",
     (brandName) => {
       const shell = createShell(
@@ -162,7 +162,7 @@ describe("Aurotrone shell document title", () => {
 
     shell.syncDocumentTitle();
 
-    expect(document.title).toBe("Quarterly launch plan — Aurotrone");
+    expect(document.title).toBe("Quarterly launch plan — Max");
   });
 
   it("updates the active title without rendering the shell for session publications", async () => {
@@ -181,7 +181,7 @@ describe("Aurotrone shell document title", () => {
       await settleShell(shell);
     }
 
-    expect(document.title).toBe("Revised launch plan — Aurotrone");
+    expect(document.title).toBe("Revised launch plan — Max");
     expect(renderShell).not.toHaveBeenCalled();
   });
 
@@ -213,7 +213,7 @@ describe("Aurotrone shell document title", () => {
     replacement.sessions.patchRowLocal(background.key, { derivedTitle: "Replacement title" });
     await vi.advanceTimersByTimeAsync(20);
     await settleShell(shell);
-    expect(document.title).toBe("Replacement title — Aurotrone");
+    expect(document.title).toBe("Replacement title — Max");
 
     shell.disconnect();
     shell.element.remove();
@@ -236,7 +236,7 @@ describe("Aurotrone shell document title", () => {
 
     shell.syncDocumentTitle();
 
-    expect(document.title).toBe("Auro — Aurotrone");
+    expect(document.title).toBe("Auro — Max");
   });
 
   it("falls back to the session display name when the main agent is missing", () => {
@@ -254,7 +254,7 @@ describe("Aurotrone shell document title", () => {
 
     shell.syncDocumentTitle();
 
-    expect(document.title).toBe("Fallback thread — Aurotrone");
+    expect(document.title).toBe("Fallback thread — Max");
   });
 
   it("prefixes the pending approval count", () => {
@@ -263,7 +263,7 @@ describe("Aurotrone shell document title", () => {
 
     shell.syncDocumentTitle();
 
-    expect(document.title).toBe("(2) Usage — Aurotrone");
+    expect(document.title).toBe("(2) Usage — Max");
   });
 
   it.each(["reconnecting", "offline", "reload-required"] as const)(
@@ -275,12 +275,12 @@ describe("Aurotrone shell document title", () => {
 
       shell.syncDocumentTitle();
 
-      expect(document.title).toBe("Usage — Aurotrone");
+      expect(document.title).toBe("Usage — Max");
 
       context.gateway.snapshot.phase = "connected";
       shell.syncDocumentTitle();
 
-      expect(document.title).toBe("(2) Usage — Aurotrone");
+      expect(document.title).toBe("(2) Usage — Max");
     },
   );
 });

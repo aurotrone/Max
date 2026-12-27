@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
@@ -11,7 +11,7 @@ import {
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { waitForReplyRunSuccessorAdmission } from "../../sessions/session-controller.wait.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../state/max-agent-db.js";
 
 export function createReplyAgentSessionFixture() {
   beforeEach(() => setRuntimeConfigSnapshot({}));
@@ -23,7 +23,7 @@ export function createReplyAgentSessionFixture() {
           [...sessionKeys].map((sessionKey) => waitForReplyRunSuccessorAdmission(sessionKey, null)),
         );
         for (const dir of tempDirs.dirs) {
-          await closeAurotroneAgentDatabasesAsync(dir);
+          await closeMaxAgentDatabasesAsync(dir);
         }
         sessionKeys.clear();
         cleanup();
@@ -41,7 +41,7 @@ export function createReplyAgentSessionFixture() {
       sessionKey = "main",
     ): Promise<string> {
       sessionKeys.add(sessionKey);
-      const dir = tempDirs.make("aurotrone-agent-runner-");
+      const dir = tempDirs.make("max-agent-runner-");
       const storePath = join(dir, "sessions.json");
       await replaceSessionEntry({ storePath, sessionKey }, entry);
       return storePath;

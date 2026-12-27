@@ -15,7 +15,7 @@ function receipt(hosted: string, local: string, incoming: string) {
 }
 
 function fixture(phase: "incoming" | "corrected" | "approved" = "incoming") {
-  const f = createCorrectionFixture(tempDirs.make("aurotrone-pr-correction-"));
+  const f = createCorrectionFixture(tempDirs.make("max-pr-correction-"));
   if (phase !== "incoming") {
     expect(f.run("prepare_init 42 '' correction").status).toBe(0);
     f.commitFix();
@@ -51,7 +51,7 @@ function fixture(phase: "incoming" | "corrected" | "approved" = "incoming") {
 }
 
 describePosix("native correction preparation", () => {
-  it.each(["AUROTRONE_PR_GIT", "GIT_EXEC"])(
+  it.each(["MAX_PR_GIT", "GIT_EXEC"])(
     "uses configured Git for correction review initialization and validation via %s",
     (selector) => {
       const f = fixture("corrected");
@@ -73,7 +73,7 @@ describePosix("native correction preparation", () => {
       );
       const env = {
         PATH: `${bin}:${process.env.PATH}`,
-        AUROTRONE_PR_GIT: selector === "AUROTRONE_PR_GIT" ? selected : "",
+        MAX_PR_GIT: selector === "MAX_PR_GIT" ? selected : "",
         GIT_EXEC: selector === "GIT_EXEC" ? selected : "",
       };
       f.check("prepare_correction_review_init 42", 0, env);
@@ -258,7 +258,7 @@ describePosix("native correction preparation", () => {
     ({ fork, authorization }) => {
       const f = fixture("approved");
       const result = f.shell(
-        "unset AUROTRONE_TESTBOX",
+        "unset MAX_TESTBOX",
         "resolve_pr_gates_remote_mode() { echo crabbox-aws; }",
         "mark_pr_operation_side_effects_if_available() { :; }",
         `require_active_org_admin_for_crabbox_gate() {
@@ -334,7 +334,7 @@ describePosix("native correction preparation", () => {
         `pr_gh_plain() { touch .local/publication; printf '%s\\n' '{"data":{"createCommitOnBranch":{"commit":{"oid":"${head}"}}}}'; }`,
         `verify_prep_commit_range_signed() { ${mutation}; return 0; }`,
         `verify_prep_head_extends_hosted_head() { git merge-base --is-ancestor "$1" HEAD || return 1; ${mutation}; }`,
-        "PRHEAD_REMOTE_URL=https://example.invalid/repo.git; AUROTRONE_PR_PUSH_MODE=git",
+        "PRHEAD_REMOTE_URL=https://example.invalid/repo.git; MAX_PR_PUSH_MODE=git",
         'revalidate_pr_publication() { [ "$1" = 42 ] && [ "$2" = fixture-observation ] && [ "$3" = topic ] && [ "$5" = "$(git rev-parse HEAD)" ]; }',
         route === "git"
           ? `push_prep_head_once topic ${f.incoming} ${head} 42 fixture-observation`

@@ -6,7 +6,7 @@ const clientFetchMocks = vi.hoisted(() => ({
     ok: true,
     targetId: "tab-1",
     download: {
-      path: "/tmp/aurotrone/downloads/report.pdf",
+      path: "/tmp/max/downloads/report.pdf",
       suggestedFilename: "report.pdf",
       url: "https://example.com/report.pdf",
     },
@@ -37,11 +37,11 @@ describe("browser download client actions", () => {
       path: "export.csv",
       targetId: "tab-1",
       timeoutMs: 30_000,
-      profile: "aurotrone",
+      profile: "max",
     });
 
     const call = lastFetchCall(clientFetchMocks.fetchBrowserJson.mock.calls);
-    expect(call.url).toBe("/wait/download?profile=aurotrone");
+    expect(call.url).toBe("/wait/download?profile=max");
     expect(call.options.timeoutMs).toBe(35_000);
     expect(JSON.parse(call.options.body ?? "{}")).toEqual({
       targetId: "tab-1",

@@ -1,8 +1,8 @@
-import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
 
 export const QA_CREDENTIALS_DEFAULT_ENDPOINT_PREFIX = "/qa-credentials/v1";
-const QA_CREDENTIALS_ALLOW_INSECURE_HTTP_ENV_KEY = "AUROTRONE_QA_ALLOW_INSECURE_HTTP";
+const QA_CREDENTIALS_ALLOW_INSECURE_HTTP_ENV_KEY = "MAX_QA_ALLOW_INSECURE_HTTP";
 
 type ErrorFactory = (message: string) => Error;
 
@@ -37,11 +37,11 @@ export function normalizeQaCredentialConvexSiteUrl(params: {
   const url = URL.parse(params.raw);
   if (!url) {
     throw createError(
-      `AUROTRONE_QA_CONVEX_SITE_URL must be a valid URL, got "${params.raw || "<empty>"}".`,
+      `MAX_QA_CONVEX_SITE_URL must be a valid URL, got "${params.raw || "<empty>"}".`,
     );
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw createError("AUROTRONE_QA_CONVEX_SITE_URL must use https://.");
+    throw createError("MAX_QA_CONVEX_SITE_URL must use https://.");
   }
   if (
     url.protocol === "http:" &&
@@ -49,7 +49,7 @@ export function normalizeQaCredentialConvexSiteUrl(params: {
       !isLoopbackHost(url.hostname))
   ) {
     throw createError(
-      `AUROTRONE_QA_CONVEX_SITE_URL must use https://. http:// is only allowed for loopback hosts when ${QA_CREDENTIALS_ALLOW_INSECURE_HTTP_ENV_KEY}=1.`,
+      `MAX_QA_CONVEX_SITE_URL must use https://. http:// is only allowed for loopback hosts when ${QA_CREDENTIALS_ALLOW_INSECURE_HTTP_ENV_KEY}=1.`,
     );
   }
   const text = url.toString();

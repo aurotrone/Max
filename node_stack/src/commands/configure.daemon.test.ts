@@ -108,7 +108,7 @@ beforeEach(() => {
   loadConfig.mockReturnValue({});
   resolveGatewayInstallToken.mockResolvedValue({ warnings: [] });
   buildGatewayInstallPlan.mockResolvedValue({
-    programArguments: ["aurotrone", "gateway", "run"],
+    programArguments: ["max", "gateway", "run"],
     workingDirectory: "/tmp",
     environment: {},
   });
@@ -196,7 +196,7 @@ it("defaults the runtime picker to recorded Bun and honors it", async () => {
   const recordedPath = "/opt/recorded/bin/bun";
   reinstall();
   service.readCommand.mockResolvedValue({
-    programArguments: [recordedPath, "/app/aurotrone.mjs", "gateway"],
+    programArguments: [recordedPath, "/app/max.mjs", "gateway"],
   });
   select.mockResolvedValueOnce("bun");
 
@@ -246,8 +246,8 @@ it("carries installed pin intent through setup", async () => {
   const pin = { runtime: "bun", path: "/opt/pinned/bun" } as const;
   const expected = { revision: "installed-pin", stored: true, pin };
   const existingCommand = {
-    programArguments: [pin.path, "/app/aurotrone.mjs", "gateway"],
-    environment: { AUROTRONE_WRAPPER: "/opt/wrapper" },
+    programArguments: [pin.path, "/app/max.mjs", "gateway"],
+    environment: { MAX_WRAPPER: "/opt/wrapper" },
   };
   service.readCommand.mockResolvedValue(existingCommand);
   readPin.mockReturnValue(expected);
@@ -260,7 +260,7 @@ it("carries installed pin intent through setup", async () => {
       runtimeExplicit: true,
       pinnedRuntimePath: pin.path,
       existingCommand,
-      env: expect.objectContaining({ AUROTRONE_WRAPPER: "/opt/wrapper" }),
+      env: expect.objectContaining({ MAX_WRAPPER: "/opt/wrapper" }),
     }),
   );
   expect(plan).not.toHaveProperty("token");

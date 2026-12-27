@@ -1,6 +1,6 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSessionConversationRef } from "../channels/plugins/session-conversation.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { normalizeMessageChannel } from "../utils/message-channel.js";
 import {
@@ -33,7 +33,7 @@ export type ApprovalRequestSessionConversation = {
 
 type ApprovalRequestLike = ApprovalRequestInput;
 type ApprovalRequestOriginTargetResolver<TTarget> = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   request: ApprovalRequestLike;
   channel: string;
   accountId?: string | null;
@@ -109,7 +109,7 @@ function resolveSessionTargetFromDelivery(
 
 function resolveApprovalRequestSessionTargetFromDelivery(
   params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     request: ApprovalRequestLike;
   },
   sessionDelivery: ApprovalRequestSessionDelivery | null,
@@ -164,7 +164,7 @@ function warnLegacyTarget(name: string): void {
 /** @deprecated Use resolveExecApprovalSessionTargetAsync; final compatibility day: 2026-12-31. Removal in the first January 2027 stable release. */
 export function resolveExecApprovalSessionTarget(
   params: Parameters<typeof resolveSessionTargetFromDelivery>[0] & {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     request: ExecApprovalRequest;
   },
 ): ExecApprovalSessionTarget | null {

@@ -2,7 +2,7 @@ import "./subagent-spawn-model.mocks.shared.js";
 
 // oxfmt-ignore
 import { installSpawnAuthorityFixture } from "./subagent-spawn.authority.test-support.js";
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { expect, it, vi } from "vitest";
 import {
   getAcpSessionManager,
@@ -23,8 +23,8 @@ import { LegacyContextEngine } from "../../../context-engine/legacy.js";
 import { resolveMcpLoopbackScopedTools } from "../../../gateway/mcp-http.runtime.js";
 import { recordSessionParticipantBestEffort } from "../../../sessions/session-participant-recording.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../../../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../../../state/max-agent-write-admission.js";
 import { readAdmittedRunOperatorAuthority } from "../../admitted-run-context.js";
 import { buildCliMcpGrantContext } from "../../cli-runner/mcp-grant-context.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
@@ -330,11 +330,11 @@ it("inherits accepted human credit when participant persistence is still queued"
   const agentId = "main";
   const sessionKey = fixture.parentSessionKey;
   const inspectChild = inspectChildCredit(["human-requester"]);
-  const storePath = resolveAurotroneAgentSqlitePath({ agentId });
+  const storePath = resolveMaxAgentSqlitePath({ agentId });
   const scope = { agentId, sessionKey, storePath };
   await upsertSessionEntryCore(scope, { sessionId: "parent-id", updatedAt: 1 });
   const writerGate = createEnteredGate();
-  const heldWriter = runAurotroneAgentWriteAdmission({ agentId, path: storePath }, writerGate.wait);
+  const heldWriter = runMaxAgentWriteAdmission({ agentId, path: storePath }, writerGate.wait);
   await writerGate.entered;
   const work = new AsyncWorkScope();
   const errors: unknown[] = [];

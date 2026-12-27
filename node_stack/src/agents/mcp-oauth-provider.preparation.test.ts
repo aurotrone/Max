@@ -20,7 +20,7 @@ const { read, update, context, lease } = vi.hoisted(() => ({
       isCurrent: () => true,
       assertCurrent() {},
     },
-    environment: { AUROTRONE_STATE_DIR: "/synthetic/mcp" },
+    environment: { MAX_STATE_DIR: "/synthetic/mcp" },
   },
 }));
 

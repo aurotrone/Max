@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   MIN_CLIENT_PROTOCOL_VERSION,
   PROTOCOL_VERSION,
@@ -34,7 +34,7 @@ const VALUE_FLAGS = new Set(["--url", "--token"]);
 function usage(): string {
   return [
     "Usage: bun scripts/dev/gateway-smoke.ts --url <wss://host[:port]> --token <gateway.auth.token>",
-    "Or set env: AUROTRONE_GATEWAY_URL / AUROTRONE_GATEWAY_TOKEN",
+    "Or set env: MAX_GATEWAY_URL / MAX_GATEWAY_TOKEN",
     "",
     "Options:",
     "  --url <url>       Gateway websocket URL",
@@ -68,8 +68,8 @@ function parseGatewaySmokeCli(argv = process.argv.slice(2), env: NodeJS.ProcessE
   const { get: getArg, has } = createArgReader([...argv]);
   return {
     help: has("--help") || has("-h"),
-    token: getArg("--token") ?? env.AUROTRONE_GATEWAY_TOKEN,
-    urlRaw: getArg("--url") ?? env.AUROTRONE_GATEWAY_URL,
+    token: getArg("--token") ?? env.MAX_GATEWAY_TOKEN,
+    urlRaw: getArg("--url") ?? env.MAX_GATEWAY_URL,
   };
 }
 
@@ -133,12 +133,12 @@ export async function runGatewaySmoke(
       minProtocol: MIN_CLIENT_PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
       client: {
-        id: "aurotrone-ios",
-        displayName: "aurotrone gateway smoke test",
+        id: "max-ios",
+        displayName: "max gateway smoke test",
         version: "dev",
         platform: "dev",
         mode: "ui",
-        instanceId: "aurotrone-dev-smoke",
+        instanceId: "max-dev-smoke",
       },
       locale: "en-US",
       userAgent: "gateway-smoke",

@@ -9,8 +9,8 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { createGatewayCronTargetResolver } from "../gateway/server-cron-targets.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../infra/system-events.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import { cronTestDeps, cronTestInput } from "./service.fixture-builders.test-support.js";
 import { CronService } from "./service.js";
@@ -45,8 +45,8 @@ it.for([
     [_name, sessionTarget, creationSessionKey, wakeMode, carriesOrigin, ownerTarget],
     { signal },
   ) => {
-    await withAurotroneTestState(
-      { label: "cron-failure-notification", env: { AUROTRONE_TEST_FAST: "0" } },
+    await withMaxTestState(
+      { label: "cron-failure-notification", env: { MAX_TEST_FAST: "0" } },
       async (state) => {
         const agentId = carriesOrigin ? "ops" : "main";
         const expectedSessionKey = carriesOrigin ? target : "agent:main:main";
@@ -54,7 +54,7 @@ it.for([
         cfg.agents!.entries!.ops = { workspace: state.workspaceDir };
         setRuntimeConfigSnapshot(cfg);
         await state.writeConfig(cfg);
-        openAurotroneStateDatabase();
+        openMaxStateDatabase();
         await replaceSessionEntry(
           { agentId, sessionKey: expectedSessionKey },
           {

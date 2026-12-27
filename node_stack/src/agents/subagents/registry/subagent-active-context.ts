@@ -1,6 +1,6 @@
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { preparePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { parseAgentSessionKey } from "../../../routing/session-key.js";
 import { sanitizeForPromptLiteral } from "../../sanitize-for-prompt.js";
 import {
@@ -72,7 +72,7 @@ function formatPendingResult(entry: SubagentRunRecord): string {
 }
 
 export async function buildActiveSubagentRuntimeContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   controllerSessionKey?: string;
   controllerAgentId?: string;
   runId?: string;

@@ -4,7 +4,7 @@ import { MessageChannel, type MessagePort } from "node:worker_threads";
 import {
   DEFAULT_PREAUTH_HANDSHAKE_TIMEOUT_MS,
   type ConnectParams,
-} from "@aurotrone/gateway-client/browser";
+} from "@max/gateway-client/browser";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { MockWebSocket, wsInstances } from "../api/gateway-socket.test-support.ts";
@@ -17,7 +17,7 @@ import { resolveApplicationStartupSettings } from "./startup-settings.ts";
 const gatewayUrl = "wss://gateway.example/work/";
 const scopes = ["operator.read", "operator.write"];
 const nativeClient = {
-  id: "aurotrone-android",
+  id: "max-android",
   version: "test",
   mode: "ui",
   platform: "android",
@@ -34,8 +34,8 @@ const nativeProof = {
 };
 const signedAt = 1_790_000_000_000;
 type Challenge = { id: string; nonce: string; signedAt: number };
-const identityKey = "aurotrone-device-identity-v1";
-const authKey = "aurotrone.device.auth.v1:wss://gateway.example/work";
+const identityKey = "max-device-identity-v1";
+const authKey = "max.device.auth.v1:wss://gateway.example/work";
 
 function expectNativeGrant(params: ConnectParams, auth: Record<string, string>) {
   expect(params.device?.id).toBe(deviceId);
@@ -59,7 +59,7 @@ function challengeSocket(socket: RecordingSocket, nonce = "challenge-1", ts = si
 function deliverPort(port: MessagePort, source: unknown = null, origin = "", target = gatewayUrl) {
   window.dispatchEvent(
     Object.assign(new Event("message"), {
-      data: JSON.stringify({ type: "aurotrone.native-control-auth", gatewayUrl: target }),
+      data: JSON.stringify({ type: "max.native-control-auth", gatewayUrl: target }),
       source,
       origin,
       ports: [port],
@@ -188,8 +188,8 @@ describe("native authenticated Control UI", () => {
     const host = Object.assign(new EventTarget(), {
       location,
       localStorage: storage,
-      AurotroneNativeGatewayAuth: bridge,
-      __AUROTRONE_NATIVE_CONTROL_AUTH__: {
+      MaxNativeGatewayAuth: bridge,
+      __MAX_NATIVE_CONTROL_AUTH__: {
         gatewayUrl,
         token: "legacy-bootstrap-token",
         password: "legacy-bootstrap-password",
@@ -227,8 +227,8 @@ describe("native authenticated Control UI", () => {
     return startup;
   }
   function usePortTransport() {
-    Reflect.deleteProperty(window, "__AUROTRONE_NATIVE_CONTROL_AUTH__");
-    Object.assign(window, { AurotroneNativeGatewayAuth: undefined });
+    Reflect.deleteProperty(window, "__MAX_NATIVE_CONTROL_AUTH__");
+    Object.assign(window, { MaxNativeGatewayAuth: undefined });
     window.location.hash = `nativeControlAuth=${encodeURIComponent(gatewayUrl)}`;
   }
   function connect(
@@ -324,8 +324,8 @@ describe("native authenticated Control UI", () => {
       if (transport === "WebKit") {
         const handler = { postMessage: async (challenge: Challenge) => authorize(challenge) };
         Object.assign(window, {
-          AurotroneNativeGatewayAuth: undefined,
-          webkit: { messageHandlers: { AurotroneNativeGatewayAuth: handler } },
+          MaxNativeGatewayAuth: undefined,
+          webkit: { messageHandlers: { MaxNativeGatewayAuth: handler } },
         });
       } else if (transport === "Tauri") {
         bridge.postMessage.mockImplementation((message) =>
@@ -351,12 +351,12 @@ describe("native authenticated Control UI", () => {
 
   it("connects an ingress-authenticated native session without a reusable Gateway credential", async () => {
     const ready = vi.fn();
-    window.addEventListener("aurotrone:native-gateway-auth-ready", ready, { once: true });
+    window.addEventListener("max:native-gateway-auth-ready", ready, { once: true });
     Object.assign(window, {
-      AurotroneNativeGatewayAuth: undefined,
+      MaxNativeGatewayAuth: undefined,
       webkit: {
         messageHandlers: {
-          AurotroneNativeGatewayAuth: {
+          MaxNativeGatewayAuth: {
             postMessage: async (challenge: Challenge) => {
               const reply = nativeAuthorization(challenge);
               return { ...reply, result: { ...reply.result, auth: {} } };
@@ -414,7 +414,7 @@ describe("native authenticated Control UI", () => {
       });
     } else if (scenario.kind === "unavailable") {
       if (scenario.failure === "missing bridge") {
-        Object.assign(window, { AurotroneNativeGatewayAuth: undefined });
+        Object.assign(window, { MaxNativeGatewayAuth: undefined });
       } else if (scenario.failure === "subframe") {
         Object.assign(window, { top: {} });
       } else {
@@ -432,7 +432,7 @@ describe("native authenticated Control UI", () => {
     if (scenario.kind === "credential") {
       const expected =
         scenario.auth !== null && typeof scenario.auth === "object" && !Array.isArray(scenario.auth)
-          ? "The app sent Gateway sign-in details Aurotrone couldn’t use. Reconnect in the app."
+          ? "The app sent Gateway sign-in details Max couldn’t use. Reconnect in the app."
           : "The app returned an invalid Gateway credential. Reconnect in the app.";
       expect(gateway!.snapshot.lastError).toBe(expected);
     } else if (scenario.kind === "target") {
@@ -452,12 +452,12 @@ describe("native authenticated Control UI", () => {
       if (scenario.kind === "challenge") {
         expect(bridge.postMessage).not.toHaveBeenCalled();
         expect(gateway!.snapshot.lastError).toBe(
-          "Aurotrone couldn’t use the Gateway’s request to verify this connection.",
+          "Max couldn’t use the Gateway’s request to verify this connection.",
         );
         expect(vi.getTimerCount()).toBe(0);
       } else if (scenario.failure === "wrong challenge") {
         expect(gateway!.snapshot.lastError).toBe(
-          "Aurotrone couldn’t use the app’s response to authorize this window. Reconnect in the app.",
+          "Max couldn’t use the app’s response to authorize this window. Reconnect in the app.",
         );
       }
     }
@@ -562,9 +562,9 @@ describe("native authenticated Control UI", () => {
   it("preserves the shipped iOS nonpersistent identity handoff", async () => {
     const deviceFamily = "iPhone";
     Object.assign(window, {
-      __AUROTRONE_NATIVE_CONTROL_AUTH__: {
+      __MAX_NATIVE_CONTROL_AUTH__: {
         gatewayUrl,
-        client: { ...nativeClient, id: "aurotrone-ios", platform: "iOS", deviceFamily, scopes },
+        client: { ...nativeClient, id: "max-ios", platform: "iOS", deviceFamily, scopes },
       },
     });
     store(identityKey, {
@@ -588,7 +588,7 @@ describe("native authenticated Control UI", () => {
     const frame = await socket.connect.promise;
     expectNativeGrant(frame.params, { deviceToken: "ios-existing-grant" });
     expect(frame.params.client).toMatchObject({
-      id: "aurotrone-ios",
+      id: "max-ios",
       mode: "ui",
       platform: "iOS",
       deviceFamily,

@@ -1,7 +1,7 @@
 import type { Event } from "nostr-tools";
-import type { ChannelDirectoryEntry } from "aurotrone/plugin-sdk/directory-runtime";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { ChannelDirectoryEntry } from "max/plugin-sdk/directory-runtime";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { applyBuzzDirectoryQueryAndLimit } from "./directory-query.js";
 import { isNewerBuzzRevision } from "./event-order.js";
 import type { BuzzMentionMember } from "./mentions.js";
@@ -116,7 +116,7 @@ export class BuzzDirectoryState {
     profileLimit?: number;
   }) {
     this.#publicKey = params.publicKey.trim().toLowerCase();
-    this.#fallbackProfileName = params.fallbackProfileName.trim() || "Aurotrone";
+    this.#fallbackProfileName = params.fallbackProfileName.trim() || "Max";
     this.#configuredRoomIds = new Set(params.channelIds.map(parseBuzzTarget));
     this.#profileLimit = params.profileLimit ?? DEFAULT_BUZZ_DIRECTORY_PROFILE_LIMIT;
     if (this.#profileLimit > 0) {

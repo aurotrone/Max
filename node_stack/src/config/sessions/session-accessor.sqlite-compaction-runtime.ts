@@ -10,10 +10,10 @@ import {
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
-import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import type { MaxAgentDatabaseExecution } from "../../state/max-agent-execution-contract.js";
+import { captureMaxAgentDatabaseExecution } from "../../state/max-agent-execution.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import type { persistCompactionBoundaryWithSessionEntryInWorker } from "./session-accessor.sqlite-compaction.js";
 import {
   resolveSqliteTranscriptScope,
@@ -77,7 +77,7 @@ export async function persistCompactionBoundaryWithSessionEntryAsync(
     ? { ...params.transcriptByteCompactionLatch }
     : params.transcriptByteCompactionLatch;
   const persist = async (
-    database: AurotroneAgentDatabaseExecution | SessionManagerIncognitoDatabase,
+    database: MaxAgentDatabaseExecution | SessionManagerIncognitoDatabase,
   ) => {
     const { withSessionMetadataWorker } = await runInDetachedAsyncContext(
       () => import("../../agents/sessions/session-manager-metadata-runtime.js"),
@@ -96,7 +96,7 @@ export async function persistCompactionBoundaryWithSessionEntryAsync(
           ? database.path
           : admittedPath &&
               sameSessionTranscriptStorePath(
-                resolveAurotroneAgentSqlitePath(
+                resolveMaxAgentSqlitePath(
                   toDatabaseOptions(resolveSqliteTranscriptScope(prepared.scope)),
                 ),
                 admittedPath,
@@ -156,10 +156,10 @@ export async function persistCompactionBoundaryWithSessionEntryAsync(
       ),
     );
   }
-  const database = captureAurotroneAgentDatabaseExecution(options);
+  const database = captureMaxAgentDatabaseExecution(options);
   return trackAsyncWork(async () => {
     try {
-      return await runAurotroneAgentWriteAdmission(options, () => persist(database), true);
+      return await runMaxAgentWriteAdmission(options, () => persist(database), true);
     } finally {
       await database.release();
     }

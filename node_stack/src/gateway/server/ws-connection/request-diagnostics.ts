@@ -1,7 +1,7 @@
 import { channel } from "node:diagnostics_channel";
 import { performance } from "node:perf_hooks";
 import { isMainThread } from "node:worker_threads";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { SESSION_LIST_SOURCES } from "../../../../packages/gateway-protocol/src/schema/sessions-list.js";
 import { WORKER_PROTOCOL_METHODS } from "../../../../packages/gateway-protocol/src/schema/worker-admission.js";
 import { WORKER_INFERENCE_METHODS } from "../../../../packages/gateway-protocol/src/schema/worker-inference.js";
@@ -45,7 +45,7 @@ const workerMethods = new Set<string>([
   WORKER_MODEL_OBSERVATION_METHOD,
   WORKER_TURN_STEER_RECEIPT_METHOD,
 ]);
-const rpcDiagnostics = channel("aurotrone.gateway.rpc");
+const rpcDiagnostics = channel("max.gateway.rpc");
 let activeHandlers = 0;
 let exclusiveHandler: GatewayRpcDiagnostics | undefined;
 const sharedResponseFields = new WeakMap<
@@ -394,23 +394,23 @@ function rpcClientKind(
   id: NonNullable<ModelsListAttribution>["clientKind"] | undefined,
 ): NonNullable<Extract<RpcEvent, { phase: "received" }>["clientKind"]> {
   switch (id) {
-    case "aurotrone-control-ui":
+    case "max-control-ui":
     case "webchat-ui":
     case "webchat":
-    case "aurotrone-browser-copilot":
+    case "max-browser-copilot":
       return "control-ui";
-    case "aurotrone-macos":
+    case "max-macos":
       return "macos";
-    case "aurotrone-ios":
-    case "aurotrone-watchos":
+    case "max-ios":
+    case "max-watchos":
       return "ios";
-    case "aurotrone-android":
+    case "max-android":
       return "android";
     case "cli":
-    case "aurotrone-tui":
+    case "max-tui":
       return "cli";
     case "node-host":
-    case "aurotrone-worker":
+    case "max-worker":
       return "node";
     default:
       return "other";

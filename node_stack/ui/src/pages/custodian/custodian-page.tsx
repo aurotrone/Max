@@ -1,4 +1,4 @@
-import type { SystemChangesListResult } from "@aurotrone/gateway-protocol";
+import type { SystemChangesListResult } from "@max/gateway-protocol";
 import { Portal } from "@solidjs/web";
 import {
   createMemo,
@@ -12,7 +12,7 @@ import {
   Show,
 } from "solid-js";
 import { type ShellLayoutOwner, shellLayoutOwnerForHost } from "../../app/shell-layout-owner.ts";
-import "../../components/aurotrone-mascot.tsx";
+import "../../components/max-mascot.tsx";
 import type { SidebarAttentionElementAttributes } from "../../components/sidebar-attention-element.ts";
 import { Icon } from "../../components/solid/icon.tsx";
 import { LazyViewError } from "../../components/solid/lazy-view-error.tsx";
@@ -50,7 +50,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
   const store = projectOwner(host.store, (source) => source);
   const presentation = createCustodianActions(() => host.store);
   const historyAvailable = createMemo(() =>
-    canPresentGatewayMethod(gateway.read().snapshot, "aurotrone.changes.list", "operator.admin"),
+    canPresentGatewayMethod(gateway.read().snapshot, "max.changes.list", "operator.admin"),
   );
   const historyCanLoad = createMemo(
     () => historyAvailable() && gateway.read().snapshot.phase === "connected",
@@ -145,7 +145,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
     if (
       !client ||
       snapshot.client !== client ||
-      !canCallGatewayMethod(snapshot, "aurotrone.changes.list", "operator.admin") ||
+      !canCallGatewayMethod(snapshot, "max.changes.list", "operator.admin") ||
       owner.busy ||
       (!reset && !cursor)
     ) {
@@ -154,7 +154,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
     owner.busy = true;
     setHistoryRead({ snapshot: owner.snapshot, loading: reset ? "reset" : "more" });
     void client
-      .request<SystemChangesListResult>("aurotrone.changes.list", {
+      .request<SystemChangesListResult>("max.changes.list", {
         limit: 50,
         ...(cursor ? { beforeCursor: cursor } : {}),
       })
@@ -261,7 +261,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
         <Show when={!props.onboarding}>
           <div class="custodian__identity">
             <div class="custodian__mark" aria-hidden="true">
-              <aurotrone-mascot mood={store.read().sending ? "thinking" : "idle"} prop:size={38} />
+              <max-mascot mood={store.read().sending ? "thinking" : "idle"} prop:size={38} />
             </div>
             <div>
               <h1>{t("custodian.title")}</h1>
@@ -312,7 +312,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
       <Show when={historyAvailable() ? topbarSlot() : undefined}>
         {(slot) => (
           <Portal mount={slot()}>
-            <aurotrone-tooltip prop:content={t("custodian.history.button")}>
+            <max-tooltip prop:content={t("custodian.history.button")}>
               <button
                 class="custodian__history-toggle custodian__history-toggle--topbar"
                 type="button"
@@ -323,7 +323,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
               >
                 <Icon name="history" />
               </button>
-            </aurotrone-tooltip>
+            </max-tooltip>
           </Portal>
         )}
       </Show>
@@ -349,7 +349,7 @@ function CustodianPageContent(props: Props, host: SolidBridgeElement<Props>) {
   );
 }
 
-const CustodianPage = defineSolidBridge<Props>("aurotrone-custodian-page", CustodianPageContent, {
+const CustodianPage = defineSolidBridge<Props>("max-custodian-page", CustodianPageContent, {
   properties: {
     onboarding: { default: false, attribute: false },
     newAgentIntent: { default: false, attribute: false },
@@ -362,14 +362,14 @@ const CustodianPage = defineSolidBridge<Props>("aurotrone-custodian-page", Custo
 
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-custodian-page": SolidBridgeElement<Props>;
+    "max-custodian-page": SolidBridgeElement<Props>;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-sidebar-attention": SidebarAttentionElementAttributes;
+      "max-sidebar-attention": SidebarAttentionElementAttributes;
     }
   }
 }

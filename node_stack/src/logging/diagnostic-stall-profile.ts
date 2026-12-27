@@ -54,7 +54,7 @@ function formatStallFrames(
     .toSorted((a, b) => (b.timeUs ?? 0) - (a.timeUs ?? 0) || b.samples - a.samples)
     .slice(0, 3)
     .map(({ samples, frames }) => [samples, frames]);
-  const postReturnCaller = postReturnStack.find((frame) => frame.includes("@aurotrone:"));
+  const postReturnCaller = postReturnStack.find((frame) => frame.includes("@max:"));
   const trimPostReturnStack = () => {
     const keepCaller = postReturnStack.length > 1 && postReturnStack.at(-1) === postReturnCaller;
     postReturnStack.splice(keepCaller ? -2 : -1, 1);
@@ -127,7 +127,7 @@ export function formatStallProfile(
         if (first) {
           leaf = label;
         }
-        if (appFrameCount < 3 && frame.url.startsWith("aurotrone:")) {
+        if (appFrameCount < 3 && frame.url.startsWith("max:")) {
           app ??= label;
           appFrameCount++;
           tailEnd = Math.min(16, frames.length);

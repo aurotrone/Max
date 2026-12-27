@@ -1,12 +1,12 @@
-import { ok } from "@aurotrone/normalization-core/result";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { ok } from "@max/normalization-core/result";
+import type { MaxConfig } from "../../config/types.max.js";
 import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import { invalidSessionRequest } from "../session-request-error.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../session-utils-store-worker.js";
 import type { ExecuteSessionPatchMutationsParams } from "./sessions-patch-types.js";
 
 export async function discoverSessionPatchTargets(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   {
     targets,
     deferredSelfSnooze,

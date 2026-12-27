@@ -17,7 +17,7 @@ import * as pluginLifecycle from "../../plugins/plugin-lifecycle-lease.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { expectCallCount as expectCalls } from "../../test-utils/mock-call-assertions.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { VERSION } from "../../version.js";
 import { createUpdateCliBaseSnapshot } from "./update-cli-config.test-support.js";
 import { createPostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
@@ -71,7 +71,7 @@ import * as sourceRuntime from "./update-command-runtime.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-const snapshot = { ...createUpdateCliBaseSnapshot({}), path: "/isolated/aurotrone.json" };
+const snapshot = { ...createUpdateCliBaseSnapshot({}), path: "/isolated/max.json" };
 const pluginUpdate = createPostCorePluginUpdateResult({
   status: "ok",
   changed: true,
@@ -139,7 +139,7 @@ function doctorOperation(args: string[]) {
 
 describe("candidate convergence Doctor dispatch authority", () => {
   it("retains plugin advisories within the bounded update ledger", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("candidate-advisories-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("candidate-advisories-"));
     vi.mocked(shared.readPackageVersion).mockResolvedValue(VERSION);
     vi.spyOn(sourceRuntime, "completeSourceUpdateRuntime").mockResolvedValue({ changed: false });
     const warnings = Array.from({ length: 140 }, (_, index) => ({
@@ -165,16 +165,16 @@ describe("candidate convergence Doctor dispatch authority", () => {
   it.each([false, true])("reports only final candidate warnings (pending=%s)", async (pending) => {
     const migrations = await import("../../infra/deferred-plugin-migrations.js");
     const freshDoctor = await import("./update-command-fresh-doctor.js");
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("candidate-warnings-"));
+    vi.stubEnv("MAX_STATE_DIR", tempDirs.make("candidate-warnings-"));
     vi.mocked(shared.readPackageVersion).mockResolvedValue(VERSION);
     vi.spyOn(sourceRuntime, "completeSourceUpdateRuntime").mockResolvedValue({ changed: false });
     const migration = {
       pluginId: "fixture-plugin",
       reason: "The installed plugin has not confirmed its saved data and settings.",
-      command: "aurotrone doctor --fix",
+      command: "max doctor --fix",
     };
     const earlyWarning = migrations.formatDeferredPluginMigration(migration, {
-      AUROTRONE_UPDATE_IN_PROGRESS: "1",
+      MAX_UPDATE_IN_PROGRESS: "1",
     });
     const finalWarning = migrations.formatDeferredPluginMigration(migration, {});
     const advisory = "Optional Doctor inspection needs attention.";
@@ -303,7 +303,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
         order.push("converge");
         return candidateResult({ changed: false });
       });
-      await withAurotroneTestState({ label: "current-core-channel" }, async (state) => {
+      await withMaxTestState({ label: "current-core-channel" }, async (state) => {
         const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });
         await converge({
           coreAlreadyCurrent: true,
@@ -402,13 +402,13 @@ describe("candidate convergence Doctor dispatch authority", () => {
   it.each(["prepared source", "package"] as const)(
     "leaves unused plugin state untouched during %s runtime completion",
     async (installation) => {
-      const root = tempDirs.make("aurotrone-runtime-completion-");
+      const root = tempDirs.make("max-runtime-completion-");
       const state = path.join(root, "unavailable-state");
       await fs.writeFile(state, "not a state directory");
       await writeFixtureJson(path.join(root, "package.json"), { version: VERSION });
-      vi.stubEnv("AUROTRONE_STATE_DIR", state);
-      vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
-      vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", undefined);
+      vi.stubEnv("MAX_STATE_DIR", state);
+      vi.stubEnv("MAX_UPDATE_RUN_ID", undefined);
+      vi.stubEnv("MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", undefined);
       vi.mocked(shared.readPackageVersion).mockResolvedValue(VERSION);
       mocks.convergeCandidate.mockResolvedValue(candidateResult({ changed: false }));
 
@@ -436,7 +436,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
   ])(
     "compares the activated Git fact after convergence ($scenario, candidate=$candidateRuntime)",
     async ({ candidateRuntime, scenario }) => {
-      const root = tempDirs.make("aurotrone-git-verification-");
+      const root = tempDirs.make("max-git-verification-");
       const dist = path.join(root, "dist");
       const writer = path.join(dist, "io.write-fixture.mjs");
       const entry = path.join(dist, "entry.mjs");
@@ -450,7 +450,7 @@ describe("candidate convergence Doctor dispatch authority", () => {
         `import fs from "node:fs/promises";
 await fs.writeFile(${JSON.stringify(executed)}, String(process.pid));
 ${scenario === "changed-during" ? `await fs.writeFile(${JSON.stringify(writer)}, "export const generation = 2;\\n");` : ""}
-await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(unchangedPluginUpdate()))});
+await fs.writeFile(process.env.MAX_UPDATE_POST_CORE_RESULT_PATH, ${JSON.stringify(JSON.stringify(unchangedPluginUpdate()))});
 `,
       );
       const activated = await readGitRuntimeArtifactIdentity(root);
@@ -562,7 +562,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
       mocks.runExec.mockImplementation(async (_command, args: string[]) => {
         if (args.includes("--help")) {
           events.push("target-declined-consent");
-          return { stdout: "Usage: aurotrone update [--yes]", stderr: "" };
+          return { stdout: "Usage: max update [--yes]", stderr: "" };
         }
         return doctorOutput(args);
       });
@@ -592,7 +592,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
         "./update-command-resume.js",
       );
       mocks.convergeCandidate.mockImplementation(actualResume.convergePostCoreUpdatePlugins);
-      const result = await withAurotroneTestState(
+      const result = await withMaxTestState(
         { label: "declined-post-core-handoff" },
         async (state) => {
           const { runId } = createUpdateRun({ trigger: "cli" }, { env: state.env });
@@ -643,14 +643,14 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
   it.each(["runtime", "plugins"] as const)(
     "parks before %s changes while converging in the candidate runtime",
     async (changed) => {
-      vi.stubEnv("AUROTRONE_COMPATIBILITY_HOST_VERSION", "0.0.1");
+      vi.stubEnv("MAX_COMPATIBILITY_HOST_VERSION", "0.0.1");
       const events: string[] = [];
       const park = vi.fn(async () => {
         events.push("park");
       });
       const assertCurrent = vi.fn();
       vi.spyOn(sourceRuntime, "completeSourceUpdateRuntime").mockImplementation(async (params) => {
-        expect(process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION).toBe("2026.9.4");
+        expect(process.env.MAX_COMPATIBILITY_HOST_VERSION).toBe("2026.9.4");
         if (changed === "runtime") {
           await params.beforePublication?.();
           params.assertCurrent?.();
@@ -662,7 +662,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
         throw new Error("Candidate runtime must not delegate convergence again");
       });
       mocks.convergeCandidate.mockImplementation(async (params) => {
-        expect(process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION).toBe("2026.9.4");
+        expect(process.env.MAX_COMPATIBILITY_HOST_VERSION).toBe("2026.9.4");
         params.assertCurrent();
         events.push("candidate-plugins");
         return candidateResult({ changed: changed === "plugins" });
@@ -706,7 +706,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
           true,
         );
       }
-      expect(process.env.AUROTRONE_COMPATIBILITY_HOST_VERSION).toBe("0.0.1");
+      expect(process.env.MAX_COMPATIBILITY_HOST_VERSION).toBe("0.0.1");
     },
   );
 
@@ -725,7 +725,7 @@ await fs.writeFile(process.env.AUROTRONE_UPDATE_POST_CORE_RESULT_PATH, ${JSON.st
       let currentOwner: object | undefined = originalOwner;
       const stale = new Error("original updater is no longer current");
       const maintenanceRefusal = new DoctorMaintenanceRefusalError(
-        "Doctor could not enter maintenance; run aurotrone doctor --fix after the current owner stops.",
+        "Doctor could not enter maintenance; run max doctor --fix after the current owner stops.",
         boundary === "maintenance-at-risk"
           ? { kind: "data-at-risk", reason: "incomplete-migration" }
           : { kind: "deferred", reason: "coordinator-contention" },

@@ -1,22 +1,22 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   expectAugmentedCodexCatalog,
   expectedOpenaiPluginCodexCatalogEntriesWithGpt55 as expectedCatalog,
   expectCodexMissingAuthHint,
   importProviderRuntimeCatalogModule,
   type ProviderPlugin,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
+} from "max/plugin-sdk/provider-test-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const catalog = vi.hoisted(() => ({ providers: new Array<ProviderPlugin>() }));
 
-vi.mock("aurotrone/plugin-sdk/provider-catalog-runtime", async () => {
+vi.mock("max/plugin-sdk/provider-catalog-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/provider-catalog-runtime")
-  >("aurotrone/plugin-sdk/provider-catalog-runtime");
+    typeof import("max/plugin-sdk/provider-catalog-runtime")
+  >("max/plugin-sdk/provider-catalog-runtime");
   return {
     ...actual,
     augmentModelCatalogWithProviderPlugins: async (params: {

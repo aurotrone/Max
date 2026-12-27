@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterAll, afterEach, beforeEach, expect, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { deleteRegistryWorktree, insertRegistryWorktree } from "../agents/worktrees/registry.js";
@@ -13,22 +13,22 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { buildSessionCreationStamp } from "../config/sessions/session-entry-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import type { GitHubPublicationRequesterSnapshot } from "../state/github-publication-requester.js";
 import { insertGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
-import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeMaxAgentDatabases } from "../state/max-agent-db-lifecycle.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../state/aurotrone-agent-db.js";
-import { ensureGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../state/max-agent-db.js";
+import { ensureGitHubPublicationSchema } from "../state/max-state-db-schema-additive.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-  type AurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+  type MaxStateDatabase,
+} from "../state/max-state-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import { currentGitHubPublicationConfig } from "./github-publication-availability.js";
 import {
@@ -140,7 +140,7 @@ vi.mock("../process/exec.js", async (importOriginal) => {
       args[0] === "show-ref" &&
       args[1] === "--verify" &&
       args[2] === "--quiet" &&
-      args[3]?.startsWith("refs/aurotrone/removals/");
+      args[3]?.startsWith("refs/max/removals/");
     if (!list && !pendingRemoval) {
       return await actual.runCommandWithTimeout(argv, options);
     }
@@ -152,7 +152,7 @@ vi.mock("../process/exec.js", async (importOriginal) => {
       stdout: list
         ? Array.from(
             mocks.syntheticWorktreeLocks,
-            (checkout) => `worktree ${checkout}\0locked aurotrone pid=${process.pid}\0\0`,
+            (checkout) => `worktree ${checkout}\0locked max pid=${process.pid}\0\0`,
           ).join("")
         : "",
       stderr: "",
@@ -234,7 +234,7 @@ function withSystemRequesterFixture(coordinator: ReturnType<typeof createCoordin
 }
 
 type PublicationFixtureOptions<T> = Omit<T, "getCommittedRuntimeConfig"> & {
-  getCommittedRuntimeConfig?: () => AurotroneConfig;
+  getCommittedRuntimeConfig?: () => MaxConfig;
 };
 
 export function createTestGitHubPublicationRuntime({
@@ -254,7 +254,7 @@ export function createTestGitHubPublicationCoordinator(
     getCommittedRuntimeConfig = currentGitHubPublicationConfig,
     ...params
   }: PublicationFixtureOptions<Parameters<typeof createCoordinator>[0]> = {
-    placements: createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
+    placements: createWorkerSessionPlacementStore({ database: openMaxStateDatabase() }),
   },
 ) {
   return withSystemRequesterFixture(
@@ -267,7 +267,7 @@ export function createTestGitHubPublicationCoordinator(
 
 export const SESSION_KEY = "agent:main:dashboard:publication";
 export const SESSION_ID = "session-publication";
-export const BRANCH = "aurotrone/publication";
+export const BRANCH = "max/publication";
 const BASE_HEAD = "a".repeat(40);
 export const OLD_HEAD = "b".repeat(40);
 export const NEW_HEAD = "c".repeat(40);
@@ -327,7 +327,7 @@ export function overrideCommands(
 }
 
 export function seedLocalPublication(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
   params: {
     requestId: string;
     status: "requested" | "publishing";
@@ -355,7 +355,7 @@ export function seedLocalPublication(
     body: "Recovered after Gateway restart.",
     status: params.status,
     gateway_instance_id: params.headCommit === null ? null : "previous-gateway-instance",
-    repository: params.headCommit === null ? null : "aurotrone/aurotrone",
+    repository: params.headCommit === null ? null : "max/Max",
     branch: BRANCH,
     base_branch: params.headCommit === null ? null : "main",
     source_head_commit: OLD_HEAD,
@@ -457,8 +457,8 @@ export async function persistClaimPublicationWorkspace() {
 }
 
 async function closePublicationTestAgentDatabases() {
-  withEngineStoreAdmission(() => closeAurotroneAgentDatabases());
-  await closeAurotroneAgentDatabasesAsync();
+  withEngineStoreAdmission(() => closeMaxAgentDatabases());
+  await closeMaxAgentDatabasesAsync();
 }
 
 export function installGitHubPublicationTestHarness(
@@ -467,9 +467,9 @@ export function installGitHubPublicationTestHarness(
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       await closePublicationTestAgentDatabases();
-      closeAurotroneAgentDatabasesForTest();
-      await closeAurotroneStateDatabaseAsync();
-      closeAurotroneStateDatabaseForTest();
+      closeMaxAgentDatabasesForTest();
+      await closeMaxStateDatabaseAsync();
+      closeMaxStateDatabaseForTest();
       cleanup();
     }),
   );
@@ -481,8 +481,8 @@ export function installGitHubPublicationTestHarness(
         mock.mockReset();
       }
     }
-    root = tempDirs.make("aurotrone-publication-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    root = tempDirs.make("max-publication-");
+    vi.stubEnv("MAX_STATE_DIR", root);
     realWorktree = harnessOptions.realWorktree ?? false;
     sessionCreation =
       harnessOptions.creatorEmail || harnessOptions.sandbox
@@ -537,7 +537,7 @@ export function installGitHubPublicationTestHarness(
     mocks.resolveRepository.mockResolvedValue({
       checkoutRoot: "/repo/worktree",
       repoRoot: "/repo",
-      originUrl: "git@github.com:aurotrone/aurotrone.git",
+      originUrl: "git@github.com:max/Max.git",
       fingerprint: "fingerprint-1",
     });
     mocks.loadSession.mockImplementation((sessionKey: string) => ({
@@ -584,7 +584,7 @@ export function installGitHubPublicationTestHarness(
   afterEach(async () => {
     await closePublicationTestAgentDatabases();
     clearRuntimeConfigSnapshot();
-    closeAurotroneAgentDatabasesForTest();
+    closeMaxAgentDatabasesForTest();
     vi.unstubAllEnvs();
   });
 }

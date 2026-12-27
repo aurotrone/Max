@@ -5,7 +5,7 @@ import * as mcpConfig from "../agents/agent-bundle-mcp-runtime-config.js";
 import { createMcpProofPluginRegistry } from "../agents/mcp-connection-resolver.test-fixtures.js";
 import { configFor, modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import * as doctorMetadata from "../commands/doctor/shared/plugin-metadata-snapshot-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import * as discovery from "../plugins/discovery.js";
 import * as manifests from "../plugins/manifest-registry.js";
 import {
@@ -19,7 +19,7 @@ import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import * as pluginTools from "../plugins/tools.js";
 import { defaultRuntime } from "../runtime.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 import type { HealthFinding } from "./health-checks.js";
 
@@ -59,12 +59,12 @@ it.each([
       ...(withoutPluginTools ? [] : ["failed-tool", "fleet-tool"]),
       ...(providerOnly ? [providerPluginId] : []),
     ].toSorted();
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         env: {
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-          AUROTRONE_TEST_INSPECTED_SEARCH_KEY: "",
-          AUROTRONE_TEST_SUPPLEMENTAL_SEARCH_KEY: "synthetic-search-key",
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_TEST_INSPECTED_SEARCH_KEY: "",
+          MAX_TEST_SUPPLEMENTAL_SEARCH_KEY: "synthetic-search-key",
         },
       },
       async (state) => {
@@ -75,7 +75,7 @@ it.each([
             {
               pluginId: pendingPluginId,
               reason: migrationReason,
-              command: "aurotrone update repair",
+              command: "max update repair",
               requiresStateMigration: true,
             },
           ]);
@@ -98,9 +98,9 @@ it.each([
           writeJson("package.json", {
             name: id,
             version: "1.0.0",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           });
-          writeJson("aurotrone.plugin.json", {
+          writeJson("max.plugin.json", {
             id,
             contracts: {
               ...(id !== providerPluginId
@@ -133,7 +133,7 @@ module.exports = { id, register(api) {
   if (id === ${JSON.stringify(providerPluginId)} || ${duplicateProvider}) {
     api.registerWebSearchProvider({
       id: "fixture-search", label: "Search fixture", hint: "Synthetic search",
-      envVars: [id === ${JSON.stringify(providerPluginId)} ? "AUROTRONE_TEST_SUPPLEMENTAL_SEARCH_KEY" : "AUROTRONE_TEST_INSPECTED_SEARCH_KEY"],
+      envVars: [id === ${JSON.stringify(providerPluginId)} ? "MAX_TEST_SUPPLEMENTAL_SEARCH_KEY" : "MAX_TEST_INSPECTED_SEARCH_KEY"],
       placeholder: "", signupUrl: "https://example.com", credentialPath: "",
       getCredentialValue() {}, setCredentialValue() {},
       createTool() { throw new Error("Schema inspection must not execute search providers"); }
@@ -164,7 +164,7 @@ module.exports = { id, register(api) {
                 ],
           },
         });
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           agents: {
             ownership: "explicit",
             defaults: { systemAgent: { agentId: "alpha" }, model: "fixture/local" },
@@ -236,7 +236,7 @@ module.exports = { id, register(api) {
         vi.spyOn(pluginTools, "acquirePluginToolInspectionRegistry").mockImplementation(
           async (params) => {
             const inspection = await acquireInspection(params);
-            vi.spyOn(discovery, "discoverAurotronePlugins").mockImplementation(rejectColdRead);
+            vi.spyOn(discovery, "discoverMaxPlugins").mockImplementation(rejectColdRead);
             vi.spyOn(manifests, "loadPluginManifestRegistryCore").mockImplementation(
               rejectColdRead,
             );
@@ -317,7 +317,7 @@ module.exports = { id, register(api) {
                 message:
                   "Plugin pending-tool tool schemas were not inspected because its data/settings upgrade is unfinished.",
                 requirement: "plugin-state-migration",
-                fixHint: expect.stringContaining('Run "aurotrone update repair"'),
+                fixHint: expect.stringContaining('Run "max update repair"'),
               }),
             ]);
           }

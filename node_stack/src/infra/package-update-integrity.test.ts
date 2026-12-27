@@ -67,7 +67,7 @@ describe.runIf(process.platform !== "win32")("metadata-only drift during a packa
     },
   ])("accepts $shape after confirming the entry and reports it", async ({ entry, act, fields }) => {
     await withTestDir({ prefix: "package-integrity-drift-" }, async (base) => {
-      const root = path.join(base, "aurotrone");
+      const root = path.join(base, "max");
       await fs.mkdir(root);
       await writeDriftPackage(root);
       const clean = await scan(root);

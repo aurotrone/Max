@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { createInMemorySessionStore } from "@aurotrone/acp-core/session";
+import { createInMemorySessionStore } from "@max/acp-core/session";
 import { describe, expect, it, vi } from "vitest";
 import { GatewayClientRequestError, type GatewayClient } from "../gateway/client.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -18,7 +18,7 @@ function fixture(provenanceMode?: "meta+receipt") {
   sessionStore.createSession({
     sessionId,
     sessionKey,
-    cwd: path.join(os.homedir(), "aurotrone-test"),
+    cwd: path.join(os.homedir(), "max-test"),
   });
   const request = vi.fn(async (method: string, _params?: unknown): Promise<unknown> => {
     if (method === "commands.list") {
@@ -50,12 +50,12 @@ function payload(request: { mock: { calls: unknown[][] } }, index = 0) {
 
 describe("acp prompt metadata", () => {
   it("redacts home directory in prompt prefix", async () => {
-    await withEnvAsync({ AUROTRONE_HOME: undefined, HOME: os.homedir() }, async () => {
+    await withEnvAsync({ MAX_HOME: undefined, HOME: os.homedir() }, async () => {
       const { agent, request } = fixture();
       await expect(agent.prompt(createPromptRequest(sessionId, "hello"))).rejects.toThrow(
         "stop-after-send",
       );
-      expect(payload(request).message).toMatch(/\[Working directory: ~[\\/]aurotrone-test\]/);
+      expect(payload(request).message).toMatch(/\[Working directory: ~[\\/]max-test\]/);
     });
   });
 
@@ -111,12 +111,12 @@ describe("acp prompt metadata", () => {
       kind: "external_user",
       originSessionId: sessionId,
       sourceChannel: "acp",
-      sourceTool: "aurotrone_acp",
+      sourceTool: "max_acp",
     });
     expect(first.systemProvenanceReceipt).toBeTypeOf("string");
     for (const field of [
       "[Source Receipt]",
-      "bridge=aurotrone-acp",
+      "bridge=max-acp",
       `originSessionId=${sessionId}`,
       `targetSession=${sessionKey}`,
     ]) {

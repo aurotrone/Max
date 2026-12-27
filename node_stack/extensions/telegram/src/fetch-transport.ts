@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import * as dns from "node:dns";
-import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { TelegramNetworkConfig } from "max/plugin-sdk/config-contracts";
 import {
   collectErrorGraphCandidates,
   extractErrorCode,
   formatErrorMessage,
-} from "aurotrone/plugin-sdk/error-runtime";
-import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+} from "max/plugin-sdk/error-runtime";
+import { expectDefined } from "max/plugin-sdk/expect-runtime";
 import {
   createHttp1EnvHttpProxyAgent,
   createHttp1ProxyAgent,
@@ -18,18 +18,18 @@ import {
   resolveEnvHttpProxyAgentOptions,
   resolveFetch,
   type PinnedDispatcherPolicy,
-} from "aurotrone/plugin-sdk/fetch-runtime";
+} from "max/plugin-sdk/fetch-runtime";
 import {
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "aurotrone/plugin-sdk/number-runtime";
+} from "max/plugin-sdk/number-runtime";
 import type {
   captureHttpExchangeAsync,
   resolveEffectiveDebugProxyUrl,
-} from "aurotrone/plugin-sdk/proxy-capture";
-import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
-import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/proxy-capture";
+import { resolveRequestUrl } from "max/plugin-sdk/request-url";
+import { createSubsystemLogger } from "max/plugin-sdk/runtime-env";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { Agent, fetch as undiciFetch } from "undici/index.js";
 import { extractTelegramApiMethod } from "./api-root.js";
 import {
@@ -365,7 +365,7 @@ export function createTelegramTransport(
   const hasEnvProxy = !explicitProxyUrl && hasEnvHttpProxyAgentConfigured();
   const managedProxyUrl =
     !effectiveProxyFetch && !hasEnvProxy
-      ? process.env.AUROTRONE_PROXY_URL?.trim() || undefined
+      ? process.env.MAX_PROXY_URL?.trim() || undefined
       : undefined;
   const resolvedExplicitProxyUrl = explicitProxyUrl ?? managedProxyUrl;
   // SAFETY: Undici's fetch implements the WHATWG fetch contract that Node's global fetch exposes.

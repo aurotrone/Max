@@ -7,7 +7,7 @@ read_when:
 title: "Deepgram"
 ---
 
-Deepgram is a speech-to-text API. Aurotrone uses it for inbound audio/voice-note
+Deepgram is a speech-to-text API. Max uses it for inbound audio/voice-note
 transcription through `tools.media.audio` and for Voice Call streaming STT
 through `plugins.entries.voice-call.config.streaming`.
 
@@ -47,7 +47,7 @@ returns them.
     ```
   </Step>
   <Step title="Send a voice note">
-    Send an audio message through any connected channel. Aurotrone transcribes it
+    Send an audio message through any connected channel. Max transcribes it
     via Deepgram and injects the transcript into the reply pipeline.
   </Step>
 </Steps>
@@ -66,7 +66,7 @@ the spoken language instead.
 `providerOptions.deepgram` merges extra query params directly into the
 Deepgram `/listen` request, so any Deepgram-supported param name works
 (for example `detect_language`, `punctuate`, `smart_format`).
-For batch transcription, `aurotrone infer audio transcribe --language en-GB`
+For batch transcription, `max infer audio transcribe --language en-GB`
 overrides the configured language and skips detection for that file only.
 An explicit `--model deepgram/nova-3` also overrides a configured `model` query
 parameter for that file.
@@ -79,7 +79,7 @@ to send each `keyterm` separately instead of a comma-separated list:
 {
   "providerOptions": {
     "deepgram": {
-      "keyterm": ["Aurotrone", "Deepgram"]
+      "keyterm": ["Max", "Deepgram"]
     }
   }
 }
@@ -127,7 +127,7 @@ to send each `keyterm` separately instead of a comma-separated list:
 
 ### Flux models
 
-Use `flux-general-en` or `flux-general-multi` for Deepgram Flux. Aurotrone
+Use `flux-general-en` or `flux-general-multi` for Deepgram Flux. Max
 converts the voice note to 16 kHz mono linear16 audio with `ffmpeg`, then sends
 it to Deepgram's `/v2/listen` WebSocket endpoint.
 Set `tools.media.models[].model` to either Flux model in the getting-started
@@ -140,11 +140,11 @@ limits still apply; failed conversion or upload does not return a partial transc
 
 Flux supports `eager_eot_threshold`, `eot_threshold`, `eot_timeout_ms`,
 `keyterm`, `language_hint`, `mip_opt_out`, `numerals`, `profanity_filter`,
-`redact`, and `tag` in `providerOptions.deepgram`. Aurotrone ignores batch-only
+`redact`, and `tag` in `providerOptions.deepgram`. Max ignores batch-only
 options such as `detect_language`, `punctuate`, and `smart_format` on Flux.
-Language hints apply only to `flux-general-multi`: Aurotrone maps the model entry's
+Language hints apply only to `flux-general-multi`: Max maps the model entry's
 `language` setting to `language_hint`, with an explicit provider option taking
-precedence. For a single file, `aurotrone infer audio transcribe --language fr`
+precedence. For a single file, `max infer audio transcribe --language fr`
 overrides the saved hint. Both settings are ignored for the English-only
 `flux-general-en` model.
 
@@ -251,6 +251,6 @@ Twilio media frames can be forwarded directly.
     Common issues and debugging steps.
   </Card>
   <Card title="FAQ" href="/help/faq" icon="circle-question">
-    Frequently asked questions about Aurotrone setup.
+    Frequently asked questions about Max setup.
   </Card>
 </CardGroup>

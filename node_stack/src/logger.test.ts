@@ -42,8 +42,8 @@ describe("logger helpers", () => {
   });
 
   it("filters messages below configured level", async () => {
-    await withTestDir({ prefix: "aurotrone-log-test-" }, async (dir) => {
-      const logPath = path.join(dir, "aurotrone.log");
+    await withTestDir({ prefix: "max-log-test-" }, async (dir) => {
+      const logPath = path.join(dir, "max.log");
       setLoggerOverride({ level: "warn", file: logPath });
       logInfo("info-only");
       logWarn("warn-only");

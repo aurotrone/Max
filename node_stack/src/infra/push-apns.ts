@@ -1,12 +1,12 @@
 import { createHash, createPrivateKey, sign as signJwt } from "node:crypto";
-import { readSecretFile } from "@aurotrone/fs-safe/secret";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { readSecretFile } from "@max/fs-safe/secret";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+} from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import type { ChannelApprovalKind } from "./approval-types.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "./device-identity-async.js";
 import { signDevicePayload } from "./device-identity.js";
@@ -89,18 +89,18 @@ function normalizePrivateKey(value: string): string {
 export async function resolveApnsAuthConfigFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<ApnsAuthConfigResolution> {
-  const teamId = normalizeOptionalString(env.AUROTRONE_APNS_TEAM_ID);
-  const keyId = normalizeOptionalString(env.AUROTRONE_APNS_KEY_ID);
+  const teamId = normalizeOptionalString(env.MAX_APNS_TEAM_ID);
+  const keyId = normalizeOptionalString(env.MAX_APNS_KEY_ID);
   if (!teamId || !keyId) {
     return {
       ok: false,
-      error: "APNs auth missing: set AUROTRONE_APNS_TEAM_ID and AUROTRONE_APNS_KEY_ID",
+      error: "APNs auth missing: set MAX_APNS_TEAM_ID and MAX_APNS_KEY_ID",
     };
   }
 
   const inlineKeyRaw =
-    normalizeOptionalString(env.AUROTRONE_APNS_PRIVATE_KEY_P8) ??
-    normalizeOptionalString(env.AUROTRONE_APNS_PRIVATE_KEY);
+    normalizeOptionalString(env.MAX_APNS_PRIVATE_KEY_P8) ??
+    normalizeOptionalString(env.MAX_APNS_PRIVATE_KEY);
   const resolved = (privateKey: string): ApnsAuthConfigResolution => ({
     ok: true,
     value: { teamId, keyId, privateKey },
@@ -109,12 +109,12 @@ export async function resolveApnsAuthConfigFromEnv(
     return resolved(normalizePrivateKey(inlineKeyRaw));
   }
 
-  const keyPath = normalizeOptionalString(env.AUROTRONE_APNS_PRIVATE_KEY_PATH);
+  const keyPath = normalizeOptionalString(env.MAX_APNS_PRIVATE_KEY_PATH);
   if (!keyPath) {
     return {
       ok: false,
       error:
-        "APNs private key missing: set AUROTRONE_APNS_PRIVATE_KEY_P8 or AUROTRONE_APNS_PRIVATE_KEY_PATH",
+        "APNs private key missing: set MAX_APNS_PRIVATE_KEY_P8 or MAX_APNS_PRIVATE_KEY_PATH",
     };
   }
   try {
@@ -123,15 +123,15 @@ export async function resolveApnsAuthConfigFromEnv(
   } catch (err) {
     return {
       ok: false,
-      error: `failed reading AUROTRONE_APNS_PRIVATE_KEY_PATH (${keyPath}): ${formatErrorMessage(err)}`,
+      error: `failed reading MAX_APNS_PRIVATE_KEY_PATH (${keyPath}): ${formatErrorMessage(err)}`,
     };
   }
 }
 
 const APNS_RELAY_MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
-const GATEWAY_DEVICE_ID_HEADER = "x-aurotrone-gateway-device-id";
-const GATEWAY_SIGNATURE_HEADER = "x-aurotrone-gateway-signature";
-const GATEWAY_SIGNED_AT_HEADER = "x-aurotrone-gateway-signed-at-ms";
+const GATEWAY_DEVICE_ID_HEADER = "x-max-gateway-device-id";
+const GATEWAY_SIGNATURE_HEADER = "x-max-gateway-signature";
+const GATEWAY_SIGNED_AT_HEADER = "x-max-gateway-signed-at-ms";
 
 function parseRelayEnvironment(value: unknown): ApnsEnvironment | undefined {
   const normalized = normalizeLowercaseStringOrEmpty(value);
@@ -167,8 +167,8 @@ type ApnsPushResult = {
   transport: ApnsTransport;
 };
 
-const EXEC_APPROVAL_NOTIFICATION_CATEGORY = "aurotrone.exec-approval";
-const PLUGIN_APPROVAL_NOTIFICATION_CATEGORY = "aurotrone.plugin-approval";
+const EXEC_APPROVAL_NOTIFICATION_CATEGORY = "max.exec-approval";
+const PLUGIN_APPROVAL_NOTIFICATION_CATEGORY = "max.plugin-approval";
 
 type ApnsPushType = "alert" | "background";
 
@@ -210,7 +210,7 @@ function createApnsApprovalAlertPayload(params: {
       category: params.category,
       "content-available": 1,
     },
-    aurotrone: {
+    max: {
       kind: `${params.kind}.approval.requested`,
       approvalId: params.approvalId,
       gatewayDeviceId: params.gatewayDeviceId,
@@ -460,7 +460,7 @@ export async function sendApnsAlert(params: ApnsAlertParams): Promise<ApnsPushRe
       alert: { title: params.title, body: params.body },
       sound: "default",
     },
-    aurotrone: { kind: "push.test", nodeId: params.nodeId, ts: Date.now() },
+    max: { kind: "push.test", nodeId: params.nodeId, ts: Date.now() },
   };
 
   return await sendApnsPush({ transport: params, payload, pushType: "alert" }, params);
@@ -472,7 +472,7 @@ export async function sendApnsBackgroundWake(
   const reason = params.wakeReason ?? "node.invoke";
   const payload = {
     aps: { "content-available": 1 },
-    aurotrone: {
+    max: {
       kind: "node.wake",
       nodeId: params.nodeId,
       ts: Date.now(),
@@ -492,7 +492,7 @@ export async function sendApnsAgentFinished(
       pushType: "alert",
       payload: {
         aps: { alert: { title: params.title, body: params.body }, sound: "default" },
-        aurotrone: {
+        max: {
           kind: "agent.finished",
           gatewayDeviceId: params.gatewayDeviceId,
           sessionId: params.sessionId,
@@ -532,7 +532,7 @@ async function sendApnsPush(
     const signature = signDevicePayload(
       gatewayIdentity.privateKeyPem,
       [
-        "aurotrone-relay-send-v1",
+        "max-relay-send-v1",
         gatewayIdentity.deviceId.trim(),
         String(Math.trunc(signedAtMs)),
         bodyJson,
@@ -640,7 +640,7 @@ export async function sendApnsExecApprovalAlert(
         approvalId: params.approvalId,
         gatewayDeviceId: params.gatewayDeviceId,
         title: "Exec approval required",
-        body: "Open Aurotrone to review this request.",
+        body: "Open Max to review this request.",
         category: EXEC_APPROVAL_NOTIFICATION_CATEGORY,
       }),
       pushType: "alert",
@@ -677,7 +677,7 @@ async function sendApnsApprovalResolvedWake(params: {
     transport: params.transport,
     payload: {
       aps: { "content-available": 1 },
-      aurotrone: {
+      max: {
         kind: `${params.kind}.approval.resolved`,
         approvalId: params.transport.approvalId,
         gatewayDeviceId: params.transport.gatewayDeviceId,

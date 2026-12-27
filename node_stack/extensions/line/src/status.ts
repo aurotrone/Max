@@ -1,13 +1,13 @@
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/account-id";
+import type { ChannelPlugin } from "max/plugin-sdk/core";
 import {
   buildTokenChannelStatusSummary,
   collectIssuesForEnabledAccounts,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
   createDependentCredentialStatusIssueCollector,
-} from "aurotrone/plugin-sdk/status-helpers";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/status-helpers";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { hasLineCredentials } from "./account-helpers.js";
 import type { LineProbeResult, LineProbeWebhookState, ResolvedLineAccount } from "./types.js";
 

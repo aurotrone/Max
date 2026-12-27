@@ -17,7 +17,7 @@ import type {
   ChannelMessageSendTextContext,
 } from "../../channels/message/types.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { sendCronAnnouncePayloadStrict } from "../../cron/delivery.js";
 import { makeJob } from "../../cron/isolated-agent.test-harness.js";
 import { buildDirectCronDeliveryIdempotencyKey } from "../../cron/isolated-agent/delivery-dispatch-policy.js";
@@ -110,7 +110,7 @@ describe("durable outbound queue delivery", () => {
 
   beforeEach(() => {
     tmpDir = fixtures.tmpDir();
-    process.env.AUROTRONE_STATE_DIR = tmpDir;
+    process.env.MAX_STATE_DIR = tmpDir;
     registerMatrix();
   });
 
@@ -143,7 +143,7 @@ describe("durable outbound queue delivery", () => {
 
     await drainMatrixReconnect({ deliver, stateDir: tmpDir });
     await recoverPendingDeliveries({
-      cfg: {} as AurotroneConfig,
+      cfg: {} as MaxConfig,
       deliver,
       log: createRecoveryLog(),
       stateDir: tmpDir,
@@ -891,8 +891,8 @@ describe("durable outbound queue delivery", () => {
         "ALL_PROXY",
         "HTTP_PROXY",
         "HTTPS_PROXY",
-        "AUROTRONE_PROXY_URL",
-        "AUROTRONE_PROXY_ACTIVE",
+        "MAX_PROXY_URL",
+        "MAX_PROXY_ACTIVE",
       ]) {
         vi.stubEnv(key, undefined);
         vi.stubEnv(key.toLowerCase(), undefined);

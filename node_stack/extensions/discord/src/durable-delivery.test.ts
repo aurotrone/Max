@@ -1,11 +1,11 @@
-import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
-import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import { isChannelPartialDeliveryError } from "max/plugin-sdk/channel-inbound";
+import { sendDurableMessageBatch } from "max/plugin-sdk/channel-outbound";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   createDiscordOutboundHoisted,

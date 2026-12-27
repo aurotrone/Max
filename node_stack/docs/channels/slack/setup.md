@@ -8,12 +8,12 @@ title: "Slack setup"
 sidebarTitle: "Setup"
 ---
 
-Install the plugin, create the Slack app, and give Aurotrone the tokens it needs.
+Install the plugin, create the Slack app, and give Max the tokens it needs.
 
 ## Install
 
 ```bash
-aurotrone plugins install @aurotrone/slack
+max plugins install @max/slack
 ```
 
 `plugins install` registers and enables the plugin. It does nothing until you configure the Slack app and channel settings below. See [Plugins](/tools/plugin) for general plugin install rules.
@@ -35,18 +35,18 @@ Enterprise Grid organization installation, use the dedicated
 ```json Recommended
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "app_home": {
       "home_tab_enabled": true,
       "messages_tab_enabled": true,
       "messages_tab_read_only_enabled": false
     },
     "agent_view": {
-      "agent_description": "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+      "agent_description": "Max connects Slack Agent View conversations to Max agents.",
       "suggested_prompts": [
         { "title": "What can you do?", "message": "What can you help me with?" },
         {
@@ -58,8 +58,8 @@ Enterprise Grid organization installation, use the dedicated
     },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false
       }
     ]
@@ -122,18 +122,18 @@ Enterprise Grid organization installation, use the dedicated
 ```json Minimal
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "app_home": {
       "home_tab_enabled": true,
       "messages_tab_enabled": true,
       "messages_tab_read_only_enabled": false
     },
     "agent_view": {
-      "agent_description": "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+      "agent_description": "Max connects Slack Agent View conversations to Max agents.",
       "suggested_prompts": [
         { "title": "What can you do?", "message": "What can you help me with?" },
         {
@@ -145,8 +145,8 @@ Enterprise Grid organization installation, use the dedicated
     },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false
       }
     ]
@@ -200,7 +200,7 @@ Enterprise Grid organization installation, use the dedicated
 
       </Step>
 
-      <Step title="Configure Aurotrone">
+      <Step title="Configure Max">
 
         Recommended SecretRef setup:
 
@@ -219,8 +219,8 @@ cat > slack.socket.patch.json5 <<'JSON5'
   },
 }
 JSON5
-aurotrone config patch --file ./slack.socket.patch.json5 --dry-run
-aurotrone config patch --file ./slack.socket.patch.json5
+max config patch --file ./slack.socket.patch.json5 --dry-run
+max config patch --file ./slack.socket.patch.json5
 ```
 
         Default-account credential fallback after `channels.slack` is configured. Set these
@@ -237,7 +237,7 @@ export SLACK_BOT_TOKEN=slack-bot-token-example
       <Step title="Start gateway">
 
 ```bash
-aurotrone gateway
+max gateway
 ```
 
       </Step>
@@ -255,18 +255,18 @@ aurotrone gateway
 ```json Recommended
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "app_home": {
       "home_tab_enabled": true,
       "messages_tab_enabled": true,
       "messages_tab_read_only_enabled": false
     },
     "agent_view": {
-      "agent_description": "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+      "agent_description": "Max connects Slack Agent View conversations to Max agents.",
       "suggested_prompts": [
         { "title": "What can you do?", "message": "What can you help me with?" },
         {
@@ -278,8 +278,8 @@ aurotrone gateway
     },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
       }
@@ -348,18 +348,18 @@ aurotrone gateway
 ```json Minimal
 {
   "display_information": {
-    "name": "Aurotrone",
-    "description": "Slack app for Aurotrone"
+    "name": "Max",
+    "description": "Slack app for Max"
   },
   "features": {
-    "bot_user": { "display_name": "Aurotrone", "always_online": true },
+    "bot_user": { "display_name": "Max", "always_online": true },
     "app_home": {
       "home_tab_enabled": true,
       "messages_tab_enabled": true,
       "messages_tab_read_only_enabled": false
     },
     "agent_view": {
-      "agent_description": "Aurotrone connects Slack Agent View conversations to Aurotrone agents.",
+      "agent_description": "Max connects Slack Agent View conversations to Max agents.",
       "suggested_prompts": [
         { "title": "What can you do?", "message": "What can you help me with?" },
         {
@@ -371,8 +371,8 @@ aurotrone gateway
     },
     "slash_commands": [
       {
-        "command": "/aurotrone",
-        "description": "Send a message to Aurotrone",
+        "command": "/max",
+        "description": "Send a message to Max",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
       }
@@ -426,7 +426,7 @@ aurotrone gateway
         </Note>
 
         <Info>
-          The three URL fields (`slash_commands[].url`, `event_subscriptions.request_url`, and `interactivity.request_url` / `message_menu_options_url`) all point at the same Aurotrone endpoint. Slack's manifest schema requires them named separately, but Aurotrone routes by payload type so a single `webhookPath` (default `/slack/events`) is enough. Slash commands without `slash_commands[].url` silently no-op in HTTP mode.
+          The three URL fields (`slash_commands[].url`, `event_subscriptions.request_url`, and `interactivity.request_url` / `message_menu_options_url`) all point at the same Max endpoint. Slack's manifest schema requires them named separately, but Max routes by payload type so a single `webhookPath` (default `/slack/events`) is enough. Slash commands without `slash_commands[].url` silently no-op in HTTP mode.
         </Info>
 
         After Slack creates the app:
@@ -436,7 +436,7 @@ aurotrone gateway
 
       </Step>
 
-      <Step title="Configure Aurotrone">
+      <Step title="Configure Max">
 
         Recommended SecretRef setup:
 
@@ -456,8 +456,8 @@ cat > slack.http.patch.json5 <<'JSON5'
   },
 }
 JSON5
-aurotrone config patch --file ./slack.http.patch.json5 --dry-run
-aurotrone config patch --file ./slack.http.patch.json5
+max config patch --file ./slack.http.patch.json5 --dry-run
+max config patch --file ./slack.http.patch.json5
 ```
 
         <Note>
@@ -471,7 +471,7 @@ aurotrone config patch --file ./slack.http.patch.json5
       <Step title="Start gateway">
 
 ```bash
-aurotrone gateway
+max gateway
 ```
 
       </Step>
@@ -482,7 +482,7 @@ aurotrone gateway
 
 ## User identity (post as a real person)
 
-User identity lets Aurotrone read and post as the human who authorizes the Slack app. The `userToken` is the acting identity; a companion Slack app carries Events API traffic over Socket Mode or an HTTP Request URL. The companion app does not need a bot user or bot token.
+User identity lets Max read and post as the human who authorizes the Slack app. The `userToken` is the acting identity; a companion Slack app carries Events API traffic over Socket Mode or an HTTP Request URL. The companion app does not need a bot user or bot token.
 
 Set up the companion app as follows:
 
@@ -504,7 +504,7 @@ Set up the companion app as follows:
 3. Choose one event transport:
 
    - **Socket Mode:** enable Socket Mode and create an app-level token with `connections:write`. Configure it as `appToken`.
-   - **HTTP Request URL:** point Event Subscriptions at the public Aurotrone Slack endpoint and copy **Basic Information -> App Credentials -> Signing Secret**. Configure it as `signingSecret`.
+   - **HTTP Request URL:** point Event Subscriptions at the public Max Slack endpoint and copy **Basic Information -> App Credentials -> Signing Secret**. Configure it as `signingSecret`.
 
 4. Install or reinstall the app, authorize it as the intended human, and copy the resulting user OAuth token into `userToken`.
 
@@ -539,10 +539,10 @@ HTTP Request URL configuration:
 ```
 
 <Warning>
-  DMs and group DMs work only through the user-scope event subscription above. A bot cannot join a human 1:1 DM or be inserted into an existing group DM. The companion app is invisible plumbing: other Slack members see messages from the authorizing human, not from an Aurotrone bot.
+  DMs and group DMs work only through the user-scope event subscription above. A bot cannot join a human 1:1 DM or be inserted into an existing group DM. The companion app is invisible plumbing: other Slack members see messages from the authorizing human, not from an Max bot.
 </Warning>
 
-Aurotrone automatically drops user-scope message events authored by the resolved human identity, so messages it sends do not trigger self-replies.
+Max automatically drops user-scope message events authored by the resolved human identity, so messages it sends do not trigger self-replies.
 
 ## Token model
 

@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { stableStringify } from "@aurotrone/normalization-core";
-import { asOptionalRecord, omitUndefinedFields } from "@aurotrone/normalization-core/record-coerce";
+import { stableStringify } from "@max/normalization-core";
+import { asOptionalRecord, omitUndefinedFields } from "@max/normalization-core/record-coerce";
 import { getRuntimeConfig } from "../config/io.runtime.js";
-import type { AurotroneConfig } from "../config/types.js";
+import type { MaxConfig } from "../config/types.js";
 import { capturePluginLifecycleAuthority } from "../plugins/registry-lifecycle.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import type {
@@ -174,11 +174,11 @@ export function createRequestNativeSubagentRuntime(
     return withGatewayToolCallerIdentity(identity, run);
   };
   let preparedTools: Promise<AnyAgentTool[]> | undefined;
-  const tools = async (currentConfig?: AurotroneConfig) => {
+  const tools = async (currentConfig?: MaxConfig) => {
     assertCurrent();
     const prepare = () =>
       withCaller(async () => {
-        const { createAurotroneCodingToolsInternalAsync } = await import("./agent-tools.async.js");
+        const { createMaxCodingToolsInternalAsync } = await import("./agent-tools.async.js");
         assertCurrent();
         if (
           currentConfig &&
@@ -192,7 +192,7 @@ export function createRequestNativeSubagentRuntime(
             ? await source.prepareCurrentCapabilityProfile(currentConfig)
             : undefined;
         assertCurrent();
-        const surface = await createAurotroneCodingToolsInternalAsync(
+        const surface = await createMaxCodingToolsInternalAsync(
           {
             ...source.options,
             ...(currentConfig

@@ -9,8 +9,8 @@ const directLookup = vi.hoisted(() =>
   }),
 );
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) =>
@@ -44,8 +44,8 @@ it.each([
       proxyKey,
       proxyKey.toLowerCase(),
     ]),
-    "AUROTRONE_PROXY_ACTIVE",
-    "AUROTRONE_DEBUG_PROXY_ENABLED",
+    "MAX_PROXY_ACTIVE",
+    "MAX_DEBUG_PROXY_ENABLED",
   ]) {
     vi.stubEnv(key, undefined);
   }

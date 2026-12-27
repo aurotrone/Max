@@ -22,7 +22,7 @@ env:
   # shipped unplanned Windows installers (and a windows-stable channel) from
   # sources without Windows local Gateway support. While "false", releases
   # build, sign, and publish only the Linux bundles: no
-  # Aurotrone-<version>-windows-x86_64.exe, latest-windows.json, or
+  # Max-<version>-windows-x86_64.exe, latest-windows.json, or
   # windows-stable channel. Opt-in desktop-test bundles still include their
   # Windows test installer. Re-enable by setting this to "true".
   WINDOWS_COMPANION_RELEASE: "false"
@@ -38,8 +38,8 @@ jobs:
     name: Validate release tag
     if: >-
       github.event_name == 'workflow_run' &&
-      github.repository == 'aurotrone/aurotrone' &&
-      github.event.workflow_run.repository.full_name == 'aurotrone/aurotrone' &&
+      github.repository == 'max/Max' &&
+      github.event.workflow_run.repository.full_name == 'max/Max' &&
       github.event.workflow_run.event == 'workflow_dispatch' &&
       github.event.workflow_run.path == '.github/workflows/linux-app-release-request.yml' &&
       github.event.workflow_run.head_branch == 'main' &&
@@ -78,7 +78,7 @@ jobs:
           echo "workflow_sha=$REQUEST_HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Prepare Git owner
-        uses: aurotrone/aurotrone/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
+        uses: max/Max/.github/actions/git-owner@4baea7060ff981af1f1b6e097924ec9bc4dab683
 
       - name: Checkout selected tag
         env:
@@ -95,7 +95,7 @@ jobs:
           release_tag = os.environ["RELEASE_TAG"]
           run_git(workspace, "init", workspace)
           run_git(workspace, "config", "gc.auto", "0")
-          run_git(workspace, "remote", "add", "origin", "https://github.com/aurotrone/aurotrone.git")
+          run_git(workspace, "remote", "add", "origin", "https://github.com/max/Max.git")
           # Preserve the complete commit graph for ancestry without downloading
           # historical file contents; checkout hydrates only the selected tree.
           for attempt in range(1, 4):
@@ -420,14 +420,14 @@ jobs:
 
       - name: Stage AppImage GStreamer plugins
         run: | # zizmor: ignore[github-env] static runner-temporary path consumed by the Tauri build in this secretless job
-          plugins="${RUNNER_TEMP}/aurotrone-gstreamer-plugins"
+          plugins="${RUNNER_TEMP}/max-gstreamer-plugins"
           .release-tooling/apps/linux/scripts/stage-appimage-gstreamer.sh "$plugins" \
-            | tee "${RUNNER_TEMP}/aurotrone-gstreamer-elements.tsv"
+            | tee "${RUNNER_TEMP}/max-gstreamer-elements.tsv"
           echo "GSTREAMER_PLUGINS_DIR=$plugins" >> "$GITHUB_ENV"
 
       - name: Prepare pinned AppImage tools
         env:
-          XDG_CACHE_HOME: ${{ runner.temp }}/aurotrone-tauri-cache
+          XDG_CACHE_HOME: ${{ runner.temp }}/max-tauri-cache
         run: |
           set -euo pipefail
           .release-tooling/apps/linux/scripts/tauri-appimage-tools.sh prepare
@@ -439,10 +439,10 @@ jobs:
         env:
           # appimagetool strips fail on CI runners; Tauri documents NO_STRIP for Actions.
           NO_STRIP: "true"
-          LDAI_RUNTIME_FILE: ${{ runner.temp }}/aurotrone-tauri-cache/tauri/.appimage-runtime-x86_64
+          LDAI_RUNTIME_FILE: ${{ runner.temp }}/max-tauri-cache/tauri/.appimage-runtime-x86_64
           RELEASE_TAG: ${{ needs.validate_release.outputs.release_tag }}
           RELEASE_SHA: ${{ needs.validate_release.outputs.tag_sha }}
-          XDG_CACHE_HOME: ${{ runner.temp }}/aurotrone-tauri-cache
+          XDG_CACHE_HOME: ${{ runner.temp }}/max-tauri-cache
         run: |
           set -euo pipefail
           version="${RELEASE_TAG#v}"
@@ -454,7 +454,7 @@ jobs:
       - name: Finalize AppImage
         id: finalize-appimage
         env:
-          XDG_CACHE_HOME: ${{ runner.temp }}/aurotrone-tauri-cache
+          XDG_CACHE_HOME: ${{ runner.temp }}/max-tauri-cache
         run: |
           set -euo pipefail
           bundle_dir=apps/linux/src-tauri/target/release/bundle/appimage
@@ -481,8 +481,8 @@ jobs:
             exit 1
           fi
           mkdir -p dist/linux-app/release dist/linux-app/unsigned
-          cp "${debs[0]}" "dist/linux-app/release/Aurotrone-${version}-amd64.deb"
-          cp "${appimages[0]}" "dist/linux-app/unsigned/Aurotrone-${version}-amd64.AppImage"
+          cp "${debs[0]}" "dist/linux-app/release/Max-${version}-amd64.deb"
+          cp "${appimages[0]}" "dist/linux-app/unsigned/Max-${version}-amd64.AppImage"
 
       - name: Test packaged AppImage runtime
         id: packaged-runtime
@@ -507,7 +507,7 @@ jobs:
           fi
           xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- \
             /usr/bin/python3 .release-tooling/apps/linux/tests/packaged_runtime_smoke.py \
-            "dist/linux-app/unsigned/Aurotrone-${version}-amd64.AppImage" \
+            "dist/linux-app/unsigned/Max-${version}-amd64.AppImage" \
             --output "${RUNNER_TEMP}/linux-packaged-runtime" \
             --require-fuse \
             "${runtime_args[@]}" \
@@ -644,7 +644,7 @@ jobs:
           printf '%s  %s\n' "$MINISIGN_BINARY_SHA256" "${RUNNER_TEMP}/bin/minisign" |
             sha256sum --check -
           version="${RELEASE_TAG#v}"
-          appimage="dist/signing-input/Aurotrone-${version}-amd64.AppImage"
+          appimage="dist/signing-input/Max-${version}-amd64.AppImage"
           mapfile -d '' inputs < <(find dist/signing-input -mindepth 1 -maxdepth 1 -print0)
           if [[ ! "${TAG_SHA}" =~ ^[0-9a-f]{40}$ || ${#inputs[@]} -ne 1 || ! -f "$appimage" || -L "$appimage" ]]; then
             echo "Signing input must be exactly one regular AppImage for validated tag ${RELEASE_TAG}"
@@ -666,9 +666,9 @@ jobs:
             exit 1
           fi
           mkdir -p dist/linux-app/release dist/linux-app/signatures
-          cp "$appimage" "dist/linux-app/release/Aurotrone-${version}-amd64.AppImage"
+          cp "$appimage" "dist/linux-app/release/Max-${version}-amd64.AppImage"
           cp "${appimage}.sig" \
-            "dist/linux-app/signatures/Aurotrone-${version}-amd64.AppImage.sig"
+            "dist/linux-app/signatures/Max-${version}-amd64.AppImage.sig"
 
       - name: Upload signed AppImage
         id: upload_signed_appimage
@@ -735,9 +735,9 @@ jobs:
             echo "macOS bundle version '${bundle_version}' does not match release version '${version}'"
             exit 1
           fi
-          archive="dist/macos-app/unsigned/Aurotrone-${version}-darwin-aarch64.app.tar.gz"
+          archive="dist/macos-app/unsigned/Max-${version}-darwin-aarch64.app.tar.gz"
           mkdir -p dist/macos-app/release dist/macos-app/unsigned
-          cp "${dmgs[0]}" "dist/macos-app/release/Aurotrone-${version}-darwin-aarch64.dmg"
+          cp "${dmgs[0]}" "dist/macos-app/release/Max-${version}-darwin-aarch64.dmg"
           # Match Tauri's updater archive contract: one .app root, gzip,
           # symlinks preserved rather than followed.
           tar -czf "$archive" -C "$(dirname "${apps[0]}")" "$(basename "${apps[0]}")"
@@ -814,7 +814,7 @@ jobs:
             throw "Windows bundle version '$($installer.VersionInfo.ProductVersion)' does not match release version '$version'"
           }
           New-Item -ItemType Directory -Force -Path "dist/windows-app/unsigned" | Out-Null
-          Copy-Item -LiteralPath $installer.FullName -Destination "dist/windows-app/unsigned/Aurotrone-$version-windows-x86_64.exe"
+          Copy-Item -LiteralPath $installer.FullName -Destination "dist/windows-app/unsigned/Max-$version-windows-x86_64.exe"
 
       - name: Record expected installed runtime manifest
         id: identity
@@ -874,7 +874,7 @@ jobs:
   sign_windows:
     name: Authenticode-sign Windows installer
     needs: [validate_release, qualify_windows]
-    if: ${{ vars.AUROTRONE_RELEASE_WINDOWS_SIGNED == 'true' && needs.qualify_windows.result == 'success' }}
+    if: ${{ vars.MAX_RELEASE_WINDOWS_SIGNED == 'true' && needs.qualify_windows.result == 'success' }}
     runs-on: windows-2025
     timeout-minutes: 15
     environment: release-signing
@@ -900,7 +900,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $version = $env:RELEASE_TAG.Substring(1)
           $files = @(Get-ChildItem dist/windows -File -Recurse)
-          if ($files.Count -ne 1 -or $files[0].FullName -cne (Join-Path (Resolve-Path dist/windows).Path "Aurotrone-$version-windows-x86_64.exe")) {
+          if ($files.Count -ne 1 -or $files[0].FullName -cne (Join-Path (Resolve-Path dist/windows).Path "Max-$version-windows-x86_64.exe")) {
             throw "Expected exactly the selected Windows installer before signing"
           }
           $hash = (Get-FileHash $files[0].FullName -Algorithm SHA256).Hash
@@ -917,8 +917,8 @@ jobs:
         uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2
         with:
           endpoint: https://eus.codesigning.azure.net/
-          signing-account-name: aurotrone
-          certificate-profile-name: aurotrone
+          signing-account-name: max
+          certificate-profile-name: max
           files-folder: dist/windows
           files-folder-filter: exe
           files-folder-recurse: true
@@ -934,11 +934,11 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $version = $env:RELEASE_TAG.Substring(1)
-          $signature = Get-AuthenticodeSignature -LiteralPath "dist/windows/Aurotrone-$version-windows-x86_64.exe"
-          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -cne 'CN=Aurotrone Foundation, O=Aurotrone Foundation, L=Mill Valley, S=California, C=US' -or -not $signature.TimeStamperCertificate) {
-            throw "Expected a valid Aurotrone Foundation Authenticode signature"
+          $signature = Get-AuthenticodeSignature -LiteralPath "dist/windows/Max-$version-windows-x86_64.exe"
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -cne 'CN=Max Foundation, O=Max Foundation, L=Mill Valley, S=California, C=US' -or -not $signature.TimeStamperCertificate) {
+            throw "Expected a valid Max Foundation Authenticode signature"
           }
-          $hash = (Get-FileHash "dist/windows/Aurotrone-$version-windows-x86_64.exe" -Algorithm SHA256).Hash
+          $hash = (Get-FileHash "dist/windows/Max-$version-windows-x86_64.exe" -Algorithm SHA256).Hash
           "sha256=$hash" >> $env:GITHUB_OUTPUT
 
       - name: Upload Authenticode-signed installer
@@ -956,7 +956,7 @@ jobs:
     if: >-
       ${{ always() && needs.qualify_windows.result == 'success' &&
           (needs.validate_release.outputs.desktop_test_bundles != 'true' || needs.build_macos.result == 'success') &&
-          (vars.AUROTRONE_RELEASE_WINDOWS_SIGNED != 'true' || needs.sign_windows.result == 'success') }}
+          (vars.MAX_RELEASE_WINDOWS_SIGNED != 'true' || needs.sign_windows.result == 'success') }}
     needs:
       - validate_release
       - build_macos
@@ -978,14 +978,14 @@ jobs:
           path: dist/signing-input/macos
 
       - name: Download finalized Windows updater installer
-        if: ${{ vars.AUROTRONE_RELEASE_WINDOWS_SIGNED != 'true' }}
+        if: ${{ vars.MAX_RELEASE_WINDOWS_SIGNED != 'true' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.qualify_windows.outputs.artifact_id }}
           path: dist/signing-input/windows
 
       - name: Download Authenticode-signed Windows updater installer
-        if: ${{ vars.AUROTRONE_RELEASE_WINDOWS_SIGNED == 'true' }}
+        if: ${{ vars.MAX_RELEASE_WINDOWS_SIGNED == 'true' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.sign_windows.outputs.signed_installer_artifact_id }}
@@ -993,7 +993,7 @@ jobs:
 
       - name: Sign finalized desktop updater bundles
         env:
-          WINDOWS_SHA256: ${{ vars.AUROTRONE_RELEASE_WINDOWS_SIGNED == 'true' && needs.sign_windows.outputs.sha256 || needs.qualify_windows.outputs.sha256 }}
+          WINDOWS_SHA256: ${{ vars.MAX_RELEASE_WINDOWS_SIGNED == 'true' && needs.sign_windows.outputs.sha256 || needs.qualify_windows.outputs.sha256 }}
           DESKTOP_TEST_BUNDLES: ${{ needs.validate_release.outputs.desktop_test_bundles }}
           RELEASE_TAG: ${{ needs.validate_release.outputs.release_tag }}
           TAG_SHA: ${{ needs.validate_release.outputs.tag_sha }}
@@ -1008,8 +1008,8 @@ jobs:
           printf '%s  %s\n' "$MINISIGN_BINARY_SHA256" "${RUNNER_TEMP}/bin/minisign" |
             sha256sum --check -
           version="${RELEASE_TAG#v}"
-          macos="dist/signing-input/macos/Aurotrone-${version}-darwin-aarch64.app.tar.gz"
-          windows="dist/signing-input/windows/Aurotrone-${version}-windows-x86_64.exe"
+          macos="dist/signing-input/macos/Max-${version}-darwin-aarch64.app.tar.gz"
+          windows="dist/signing-input/windows/Max-${version}-windows-x86_64.exe"
           mapfile -d '' inputs < <(find dist/signing-input -type f -print0 | sort -z)
           expected=1
           if [[ "$DESKTOP_TEST_BUNDLES" == true ]]; then
@@ -1170,23 +1170,23 @@ jobs:
           release_json=$(gh release view "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --json body,publishedAt)
           pub_date=$(jq -er '.publishedAt' <<< "$release_json")
           notes=$(jq -r '.body // ""' <<< "$release_json")
-          windows_signature=$(cat "dist/input/windows/signatures/Aurotrone-${version}-windows-x86_64.exe.sig")
+          windows_signature=$(cat "dist/input/windows/signatures/Max-${version}-windows-x86_64.exe.sig")
           windows_manifest="${RUNNER_TEMP}/latest-windows.json"
           jq -n \
             --arg version "${version}" \
             --arg notes "${notes}" \
             --arg pub_date "${pub_date}" \
             --arg windows_signature "${windows_signature}" \
-            --arg windows_url "${url_base}/Aurotrone-${version}-windows-x86_64.exe" \
+            --arg windows_url "${url_base}/Max-${version}-windows-x86_64.exe" \
             '{version: $version, notes: ($notes | .[0:2000]), pub_date: $pub_date, platforms: {"windows-x86_64": {signature: $windows_signature, url: $windows_url}}}' \
             > "$windows_manifest"
           if [[ "${WINDOWS_COMPANION_RELEASE}" == "true" ]]; then
             cp "$windows_manifest" dist/release/latest-windows.json
           fi
           if [[ "${DESKTOP_TEST_BUNDLES}" == "true" ]]; then
-            macos_signature=$(cat "dist/input/macos/signatures/Aurotrone-${version}-darwin-aarch64.app.tar.gz.sig")
+            macos_signature=$(cat "dist/input/macos/signatures/Max-${version}-darwin-aarch64.app.tar.gz.sig")
             jq --arg signature "$macos_signature" \
-              --arg url "${url_base}/Aurotrone-${version}-darwin-aarch64.app.tar.gz" \
+              --arg url "${url_base}/Max-${version}-darwin-aarch64.app.tar.gz" \
               '.platforms["darwin-aarch64"] = {signature: $signature, url: $url}' \
               "$windows_manifest" > dist/release/latest-desktop-test.json
           fi
@@ -1199,8 +1199,8 @@ jobs:
         with:
           client-id: Iv23liOECG0slfuhz093
           private-key: ${{ secrets.AUROSWEEPER_APP_PRIVATE_KEY }}
-          owner: aurotrone
-          repositories: aurotrone
+          owner: max
+          repositories: max
           permission-actions: read
           permission-contents: write
           permission-workflows: write
@@ -1227,7 +1227,7 @@ jobs:
         run: |
           set -euo pipefail
           input_args=()
-          local_args=(--assets dist/release --signature "dist/input/linux/signatures/Aurotrone-${RELEASE_TAG#v}-amd64.AppImage.sig")
+          local_args=(--assets dist/release --signature "dist/input/linux/signatures/Max-${RELEASE_TAG#v}-amd64.AppImage.sig")
           publication_state="$(node scripts/linux-updater-manifest.mjs status \
             --tag "$RELEASE_TAG" --repository "$GITHUB_REPOSITORY" \
             --output "$RUNNER_TEMP/linux-release-before-upload")"

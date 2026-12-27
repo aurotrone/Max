@@ -234,9 +234,9 @@ it("emits identical declarations in fresh processes and goes parallel only on th
   const compile = (stableTypeOrdering: boolean, budgetMb: number | undefined, nodeOptions = "") => {
     fs.rmSync(configs, { force: true });
     const env: NodeJS.ProcessEnv = { ...process.env, NODE_OPTIONS: nodeOptions };
-    delete env.AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB;
+    delete env.MAX_TSDOWN_MAX_OLD_SPACE_MB;
     if (budgetMb !== undefined) {
-      env.AUROTRONE_TSDOWN_MAX_OLD_SPACE_MB = String(budgetMb);
+      env.MAX_TSDOWN_MAX_OLD_SPACE_MB = String(budgetMb);
     }
     const result = spawnSync(
       resolveTestNodeExecPath(),

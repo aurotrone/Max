@@ -45,8 +45,8 @@ const recommendation: AuroHubRecommendation = {
 const skillRecommendation: AuroHubRecommendation = {
   type: "aurohub",
   kind: "skill",
-  id: "@aurotrone/calendar",
-  skillRef: "@aurotrone/calendar",
+  id: "@max/calendar",
+  skillRef: "@max/calendar",
   registry: "https://aurohub.ai",
   name: "Calendar",
   official: true,
@@ -60,7 +60,7 @@ function part(card: ParentNode, name: string) {
 function expectPublisher(card: ParentNode, name: string) {
   const title = part(card, "name")!;
   const publisher = title.querySelector(".plugin-card-author");
-  expect(publisher?.textContent).toBe("@aurotrone");
+  expect(publisher?.textContent).toBe("@max");
   expect(title.textContent?.trim().startsWith(name)).toBe(true);
   expect(publisher?.nextElementSibling).toBe(title.querySelector(".plugin-official-badge"));
   expect(publisher?.tagName).toBe("SPAN");
@@ -77,7 +77,7 @@ function detail(
       catalog: { name: "WhatsApp", summary: "WhatsApp Web chats", official: true, ...catalog },
       local: { installed, action: installed ? "manage" : "install", ...local },
     },
-    detail: { packageName: catalog.packageName ?? "@aurotrone/whatsapp" },
+    detail: { packageName: catalog.packageName ?? "@max/whatsapp" },
   };
 }
 
@@ -102,7 +102,7 @@ function mount(
       }),
     { wrapper: provider.wrapper },
   );
-  const card = mounted.container.querySelector<HTMLElement>("aurotrone-chat-aurohub-card")!;
+  const card = mounted.container.querySelector<HTMLElement>("max-chat-aurohub-card")!;
   return { card, context, request, harness, client, unmount: mounted.unmount, setRecommendation };
 }
 
@@ -342,7 +342,7 @@ describe("AuroHub chat recommendations", () => {
         ["plugins.catalog.get", { id: recommendation.id }],
       ]);
       catalog.resolve(
-        detail(installed, { packageName: "@aurotrone/fixture" }, { pluginId: "fixture" }),
+        detail(installed, { packageName: "@max/fixture" }, { pluginId: "fixture" }),
       );
       const action = installed ? "mcp.authLogin" : "plugins.install";
       await waitForSolid(() =>
@@ -352,7 +352,7 @@ describe("AuroHub chat recommendations", () => {
             {
               ...(installed
                 ? { serverName: "fixture", sessionId: expect.any(String) }
-                : { source: "aurohub", packageName: "@aurotrone/fixture" }),
+                : { source: "aurohub", packageName: "@max/fixture" }),
               sessionKey: "global",
               agentId: "research",
             },
@@ -368,7 +368,7 @@ describe("AuroHub chat recommendations", () => {
     const { card, request, harness, client } = mount(
       async (method) => {
         if (method === "plugins.catalog.get") {
-          return detail(true, { packageName: "@aurotrone/fixture" }, { pluginId: "fixture" });
+          return detail(true, { packageName: "@max/fixture" }, { pluginId: "fixture" });
         }
         throw new Error("Unexpected method: " + method);
       },
@@ -432,7 +432,7 @@ describe("AuroHub chat recommendations", () => {
             warnings: ["Link a phone to finish setup."],
           };
         }
-        return detail(installed, { author: "@aurotrone" });
+        return detail(installed, { author: "@max" });
       },
       recommendation,
       "research",
@@ -458,7 +458,7 @@ describe("AuroHub chat recommendations", () => {
         "plugins.install",
         {
           source: "aurohub",
-          packageName: "@aurotrone/whatsapp",
+          packageName: "@max/whatsapp",
           sessionKey: "global",
           agentId: "research",
         },
@@ -481,7 +481,7 @@ describe("AuroHub chat recommendations", () => {
           message: "Install policy warning",
           details: {
             installPolicyCode: "install_policy_warning_acknowledgement_required",
-            targetName: "@aurotrone/whatsapp",
+            targetName: "@max/whatsapp",
             targetType: "plugin",
             requestMode: "install",
             reason: "AuroScan found issues to review.",
@@ -544,7 +544,7 @@ describe("AuroHub chat recommendations", () => {
     await waitForSolid(() => expect(part(card, "reopen")).not.toBeNull());
     expect(open).toHaveBeenCalledExactlyOnceWith(url, "_blank", "noopener,noreferrer");
     const link = part(card, "reopen");
-    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
+    expect(document.querySelector("max-modal-dialog")).toBeNull();
     expect(link?.hasAttribute("data-link-reader-external")).toBe(true);
     expect(link?.getAttribute("href")).toBe(url);
     expect(link?.getAttribute("target")).toBe("_blank");
@@ -556,7 +556,7 @@ describe("AuroHub chat recommendations", () => {
       step: { id: "callback", type: "text", executor: "client", externalUrl: url },
     });
     await waitForSolid(() =>
-      expect(document.querySelector("aurotrone-modal-dialog input")).not.toBeNull(),
+      expect(document.querySelector("max-modal-dialog input")).not.toBeNull(),
     );
   });
 
@@ -745,7 +745,7 @@ describe("AuroHub chat recommendations", () => {
         )?.retry;
         expect(retry).toEqual({
           kind: "install",
-          request: { source: "aurohub", packageName: "@aurotrone/whatsapp" },
+          request: { source: "aurohub", packageName: "@max/whatsapp" },
         });
         part(card, "retry")!.click();
         await waitForSolid(() => expect(installs()).toHaveLength(2));
@@ -1016,7 +1016,7 @@ describe("AuroHub chat recommendations", () => {
       const result = detail(
         true,
         {
-          packageName: "@aurotrone/whatsapp",
+          packageName: "@max/whatsapp",
           imageUrl: "https://example.com/catalog.png",
         },
         { pluginId: "whatsapp" },
@@ -1061,7 +1061,7 @@ describe("AuroHub chat recommendations", () => {
   it.each([
     ["https://aurohub.ai", undefined, true],
     ["https://other.example", undefined, false],
-    ["https://aurohub.ai", "skills-sh:aurotrone/skills/calendar", false],
+    ["https://aurohub.ai", "skills-sh:max/skills/calendar", false],
   ] as const)(
     "matches native skill identity (%s, %s) and keeps its agent in the detail link",
     async (registry, requestedReference, installed) => {
@@ -1071,7 +1071,7 @@ describe("AuroHub chat recommendations", () => {
           method === "skills.detail"
             ? {
                 skill: { displayName: "Calendar", isOfficial: true },
-                owner: { handle: "aurotrone" },
+                owner: { handle: "max" },
               }
             : {
                 skills: [
@@ -1081,7 +1081,7 @@ describe("AuroHub chat recommendations", () => {
                       valid: true,
                       registry,
                       requestedReference,
-                      ownerHandle: "aurotrone",
+                      ownerHandle: "max",
                       slug: "calendar",
                     },
                   },
@@ -1101,7 +1101,7 @@ describe("AuroHub chat recommendations", () => {
       expectPublisher(card, skill.name);
       part(card, "listing")!.click();
       expect(context.navigate).toHaveBeenCalledWith("skills", {
-        pathname: "/skills/aurohub/@aurotrone/calendar",
+        pathname: "/skills/aurohub/@max/calendar",
         search: "?agent=research",
       });
       if (!installed) {
@@ -1110,7 +1110,7 @@ describe("AuroHub chat recommendations", () => {
         vi.mocked(context.navigate).mockClear();
         part(card, "install")!.click();
         expect(context.navigate).toHaveBeenCalledWith("skills", {
-          pathname: "/skills/aurohub/@aurotrone/calendar",
+          pathname: "/skills/aurohub/@max/calendar",
           search: "?agent=research",
         });
       }

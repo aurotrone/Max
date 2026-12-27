@@ -1,5 +1,5 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
@@ -54,8 +54,8 @@ afterEach(() => {
   clearSnapshots();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const agentDir = "/tmp/aurotrone-auth-snapshot-agent";
-const inheritedAuthDir = "/tmp/aurotrone-auth-snapshot-inherited";
+const agentDir = "/tmp/max-auth-snapshot-agent";
+const inheritedAuthDir = "/tmp/max-auth-snapshot-inherited";
 const acme = "acme:primary";
 const track = (cleanup: () => void) => cleanups.push(cleanup);
 function observeMaterializations(
@@ -273,8 +273,8 @@ describe("runtime auth profile snapshots", () => {
   it.each(["replace", "remove"] as const)(
     "invalidates inherited runtimes after a shared-store %s publishes the complete roster",
     (operation) => {
-      const sharedPath = "/tmp/aurotrone-auth-publication/state/aurotrone.sqlite";
-      const agentPath = "/tmp/aurotrone-auth-publication/agents/other/agent/aurotrone-agent.sqlite";
+      const sharedPath = "/tmp/max-auth-publication/state/max.sqlite";
+      const agentPath = "/tmp/max-auth-publication/agents/other/agent/max-agent.sqlite";
       const entry = (databasePath: string, key: string) => ({
         databasePath,
         agentDir: path.dirname(databasePath),
@@ -407,7 +407,7 @@ describe("runtime auth profile snapshots", () => {
   });
 
   it("keeps usage with the captured physical owner and matching credential", () => {
-    const siblingDir = "/tmp/aurotrone-auth-catalog-sibling";
+    const siblingDir = "/tmp/max-auth-catalog-sibling";
     const original = apiStore("owned-not-real");
     setSnapshot(original, agentDir);
     setUsage(original, siblingDir, {});
@@ -475,10 +475,10 @@ describe("runtime auth profile snapshots", () => {
   });
 
   it("reads the current local and inherited publications under the prepared owner's refusal", () => {
-    const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+    const env = captureEnv(["MAX_STATE_DIR"]);
     try {
       const root = tempDirs.make("prepared-auth-snapshot-reader-");
-      setTestEnvValue("AUROTRONE_STATE_DIR", root);
+      setTestEnvValue("MAX_STATE_DIR", root);
       noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
       const localDir = resolveAgentDir(
         { agents: { entries: { child: { agentDir: path.join(root, "custom-auth-dir") } } } },
@@ -550,14 +550,14 @@ describe("runtime auth profile snapshots", () => {
 
   it("bounds persisted mutation lineage by owner and profile", () => {
     for (let index = 0; index <= testing.MAX_PERSISTED_MUTATION_OWNERS; index += 1) {
-      notePersistedMutation(`/tmp/aurotrone-mutation-owner-${index}`, {
+      notePersistedMutation(`/tmp/max-mutation-owner-${index}`, {
         credentialsChanged: true,
         stateChanged: false,
         profileIds: ["openai:default"],
       });
     }
     for (let index = 0; index <= testing.MAX_PERSISTED_MUTATION_PROFILES_PER_OWNER; index += 1) {
-      notePersistedMutation("/tmp/aurotrone-mutation-profile-owner", {
+      notePersistedMutation("/tmp/max-mutation-profile-owner", {
         credentialsChanged: true,
         stateChanged: false,
         profileIds: [`openai:${index}`],

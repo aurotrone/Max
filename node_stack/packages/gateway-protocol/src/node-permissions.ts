@@ -6,7 +6,7 @@ export const NODE_PERMISSION_STATES = [
   "denied",
   "restart-required",
   "stale-grant",
-  "disabled-in-aurotrone",
+  "disabled-in-max",
 ] as const;
 
 export type { NodePermissionDetails } from "./schema/nodes.js";

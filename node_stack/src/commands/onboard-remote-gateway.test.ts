@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import type {
   SystemAgentSetupActivateStartParams,
@@ -6,7 +6,7 @@ import type {
 } from "../../packages/gateway-protocol/src/index.js";
 import type { HelloOk } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CallGatewayCliOptions } from "../gateway/call.js";
 import { loadOrCreateDeviceIdentityAsync } from "../infra/device-identity-async.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -73,7 +73,7 @@ function runWithGatewayMocks(dependencies: {
   );
 }
 
-function makeLocalConfig(): AurotroneConfig {
+function makeLocalConfig(): MaxConfig {
   return {
     wizard: { securityAcknowledgedAt: "2026-07-11T00:00:00.000Z" },
     agents: {
@@ -87,7 +87,7 @@ function makeLocalConfig(): AurotroneConfig {
 }
 
 function makeTarget(
-  config: AurotroneConfig = makeLocalConfig(),
+  config: MaxConfig = makeLocalConfig(),
   auth: { token?: string; password?: string } = { token: "selected-token" },
 ): RemoteGatewayInferenceTarget {
   return {
@@ -178,9 +178,9 @@ function asGatewayCall(mock: ReturnType<typeof vi.fn>): GatewayCall {
 
 function setupReply(options: CallGatewayCliOptions, modelRef = "claude-cli/opus", restart = false) {
   switch (options.method) {
-    case "aurotrone.setup.detect":
+    case "max.setup.detect":
       return detectResult();
-    case "aurotrone.setup.activate.start":
+    case "max.setup.activate.start":
       return {
         sessionId: (options.params as { sessionId: string }).sessionId,
         done: false,
@@ -192,7 +192,7 @@ function setupReply(options: CallGatewayCliOptions, modelRef = "claude-cli/opus"
         status: "done",
         modelActivation: { modelRef, ...(restart ? { gatewayRestartRequired: true } : {}) },
       };
-    case "aurotrone.setup.verify":
+    case "max.setup.verify":
       return { ok: true, modelRef, latencyMs: 100 };
     default:
       throw new Error(`unexpected Gateway method ${options.method}`);
@@ -214,12 +214,12 @@ const activateCodex: RunGuidedOnboarding = async (_opts, runtime, deps) => {
   expect(activation).toMatchObject({ ok: true, gatewayRestartRequired: true });
 };
 
-const activationMethods = ["aurotrone.setup.detect", "aurotrone.setup.activate.start", "wizard.next"];
+const activationMethods = ["max.setup.detect", "max.setup.activate.start", "wizard.next"];
 
 describe("runRemoteGatewayInferenceOnboarding", () => {
   it("preserves utility role through remote setup and rejects role drift", async () => {
     const call = vi.fn(async (options: CallGatewayCliOptions) => {
-      if (options.method === "aurotrone.setup.detect") {
+      if (options.method === "max.setup.detect") {
         return {
           ...detectResult(),
           candidates: [
@@ -236,7 +236,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
           utilityModel: "fixture/small",
         };
       }
-      if (options.method === "aurotrone.setup.activate.start") {
+      if (options.method === "max.setup.activate.start") {
         expect(options.params).toMatchObject({
           modelTarget: "utility",
           modelRef: "fixture/small",
@@ -248,7 +248,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
           modelActivation: { modelRef: "fixture/small", modelTarget: "utility" },
         };
       }
-      if (options.method === "aurotrone.setup.verify") {
+      if (options.method === "max.setup.verify") {
         expect(options.params).toEqual({ modelTarget: "utility" });
         return {
           ok: true,
@@ -296,7 +296,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       const savedKey = "replacement-key";
       const confirmation = "Connection verified. Activate this saved sign-in?";
       const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
-        if (options.method === "aurotrone.setup.activate.start") {
+        if (options.method === "max.setup.activate.start") {
           const input = options.params as SystemAgentSetupActivateStartParams;
           sessionId = input.sessionId;
           expect(input.kind).toBe("saved-auth:openai:setup-replacement");
@@ -335,7 +335,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
           await running.whenSettled();
           return { status: running.getStatus() };
         }
-        if (options.method === "aurotrone.setup.verify") {
+        if (options.method === "max.setup.verify") {
           expect(activeKey).toBe(savedKey);
           return { ok: true, modelRef: "openai/gpt-5.5", latencyMs: 100 };
         }
@@ -377,7 +377,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       expect(activeKey).toBe(choice === "accept" ? savedKey : "working-key");
       expect(
         callGatewayMock.mock.calls.filter(
-          ([options]) => options.method === "aurotrone.setup.verify",
+          ([options]) => options.method === "max.setup.verify",
         ),
       ).toHaveLength(choice === "accept" ? 1 : 0);
       expect(expectDefined(session, "activation session").isSettled()).toBe(true);
@@ -398,7 +398,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       configuredRemote: true,
     },
   ])(
-    "pins $label across detect, activate, verify, Aurotrone, and in-process TUI",
+    "pins $label across detect, activate, verify, Max, and in-process TUI",
     async ({ auth, secret, configuredRemote }) => {
       const localConfig = makeLocalConfig();
       const gatewayUrl = configuredRemote ? "ws://127.0.0.1:18789" : "wss://selected.example/ws";
@@ -423,11 +423,11 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
         );
         order.push(options.method);
 
-        if (options.method === "aurotrone.setup.detect") {
+        if (options.method === "max.setup.detect") {
           expect(options.timeoutMs).toBe(40_000);
           return detectResult();
         }
-        if (options.method === "aurotrone.setup.activate.start") {
+        if (options.method === "max.setup.activate.start") {
           expect(options.timeoutMs).toBe(150_000);
           expect(options.params).toEqual({
             sessionId: expect.any(String),
@@ -441,12 +441,12 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
           remoteConfig.modelRef = "claude-cli/opus";
           return setupReply(options);
         }
-        if (options.method === "aurotrone.setup.verify") {
+        if (options.method === "max.setup.verify") {
           expect(options.timeoutMs).toBe(30_000);
           expect(remoteConfig.modelRef).toBe("claude-cli/opus");
           return setupReply(options);
         }
-        if (options.method === "aurotrone.chat") {
+        if (options.method === "max.chat") {
           expect(options.timeoutMs).toBe(190_000);
           expect(remoteConfig.modelRef).toBe("claude-cli/opus");
           expect(options.params).toEqual({
@@ -460,7 +460,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
             agentDraft: "hatch",
           };
         }
-        if (options.method === "aurotrone.setup.welcome") {
+        if (options.method === "max.setup.welcome") {
           expect(options.scopes).toEqual(["operator.admin"]);
           return { sessionKey: "agent:remote:dashboard:welcome" };
         }
@@ -499,9 +499,9 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
 
       expect(order).toEqual([
         ...activationMethods,
-        "aurotrone.setup.verify",
-        "aurotrone.chat",
-        "aurotrone.setup.welcome",
+        "max.setup.verify",
+        "max.chat",
+        "max.setup.welcome",
         "tui",
       ]);
       expect(remoteConfig.modelRef).toBe("claude-cli/opus");
@@ -542,11 +542,11 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     let verifyAttempts = 0;
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
       options.onHelloOk?.(
-        gatewayHello(options.method === "aurotrone.setup.verify" ? "new-boot" : "old-boot"),
+        gatewayHello(options.method === "max.setup.verify" ? "new-boot" : "old-boot"),
       );
       options.signal?.throwIfAborted();
       methods.push(options.method);
-      if (options.method === "aurotrone.setup.verify" && verifyAttempts++ === 0) {
+      if (options.method === "max.setup.verify" && verifyAttempts++ === 0) {
         return await firstVerification();
       }
       return setupReply(options, "openai/gpt-5.5", true);
@@ -559,8 +559,8 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
 
     expect(methods).toEqual([
       ...activationMethods,
-      "aurotrone.setup.verify",
-      "aurotrone.setup.verify",
+      "max.setup.verify",
+      "max.setup.verify",
     ]);
   });
 
@@ -578,12 +578,12 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     let bootId: string | undefined = "old-boot";
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
       if (
-        options.method === "aurotrone.setup.activate.start" &&
+        options.method === "max.setup.activate.start" &&
         mode === "missing activation identity"
       ) {
         bootId = undefined;
       }
-      if (options.method === "aurotrone.setup.verify") {
+      if (options.method === "max.setup.verify") {
         if (mode === "restart timeout") {
           now.mockReturnValue(45_000);
         } else if (verificationConnections++ > 0) {
@@ -593,11 +593,11 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       options.onHelloOk?.(gatewayHello(bootId));
       options.signal?.throwIfAborted();
       sent.push(options.method);
-      if (options.method === "aurotrone.setup.verify") {
+      if (options.method === "max.setup.verify") {
         verifiedBoots.push(bootId ?? "unidentified");
         return { ok: true, modelRef: "claude-cli/opus", latencyMs: 100 };
       }
-      if (options.method === "aurotrone.chat") {
+      if (options.method === "max.chat") {
         expect(bootId).toBe("new-boot");
         return { sessionId: "test-session", reply: "Ready.", action: "exit" };
       }
@@ -619,7 +619,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     }
     await onboarding;
     expect(verifiedBoots).toEqual(["new-boot"]);
-    expect(sent).toEqual([...activationMethods, "aurotrone.setup.verify", "aurotrone.chat"]);
+    expect(sent).toEqual([...activationMethods, "max.setup.verify", "max.chat"]);
   });
 
   it("bounds a late restart verification call by the remaining deadline", async () => {
@@ -627,7 +627,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     const dateNow = vi.spyOn(Date, "now").mockReturnValue(-90_000);
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
       options.onHelloOk?.(
-        gatewayHello(options.method === "aurotrone.setup.verify" ? "new-boot" : "old-boot"),
+        gatewayHello(options.method === "max.setup.verify" ? "new-boot" : "old-boot"),
       );
       options.signal?.throwIfAborted();
       return setupReply(options, "openai/gpt-5.5", true);
@@ -645,16 +645,16 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
 
     expect(
       callGatewayMock.mock.calls.find(
-        ([options]) => options.method === "aurotrone.setup.verify",
+        ([options]) => options.method === "max.setup.verify",
       )?.[0].timeoutMs,
     ).toBe(500);
   });
   it("hands an auth-free Gateway to the TUI as the exact bound route", async () => {
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
-      if (options.method === "aurotrone.setup.welcome") {
+      if (options.method === "max.setup.welcome") {
         return { sessionKey: null };
       }
-      if (options.method === "aurotrone.chat") {
+      if (options.method === "max.chat") {
         return {
           sessionId: (options.params as { sessionId: string }).sessionId,
           reply: "Ready.",
@@ -696,13 +696,13 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       verification: { ok: true, modelRef: "openai/other", latencyMs: 100 },
       error: "Gateway verified openai/other, not the activated claude-cli/opus",
     },
-  ])("fails closed on $label before Aurotrone", async ({ verification, error }) => {
+  ])("fails closed on $label before Max", async ({ verification, error }) => {
     const localConfig = makeLocalConfig();
     const localConfigBefore = structuredClone(localConfig);
     const methods: string[] = [];
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
       methods.push(options.method);
-      if (options.method === "aurotrone.setup.verify") {
+      if (options.method === "max.setup.verify") {
         return verification;
       }
       return setupReply(options);
@@ -717,7 +717,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       }),
     ).rejects.toThrow(error);
 
-    expect(methods).toEqual([...activationMethods, "aurotrone.setup.verify"]);
+    expect(methods).toEqual([...activationMethods, "max.setup.verify"]);
     expect(runTui).not.toHaveBeenCalled();
     expect(localConfig).toEqual(localConfigBefore);
   });
@@ -726,10 +726,10 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     const methods: string[] = [];
     const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
       methods.push(options.method);
-      if (options.method === "aurotrone.setup.detect") {
+      if (options.method === "max.setup.detect") {
         return detectResult();
       }
-      if (options.method === "aurotrone.setup.activate.start") {
+      if (options.method === "max.setup.activate.start") {
         throw new Error("gateway connection closed after request");
       }
       if (options.method === "wizard.cancel") {
@@ -748,8 +748,8 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
     ).rejects.toThrow("gateway connection closed after request");
 
     expect(methods).toEqual([
-      "aurotrone.setup.detect",
-      "aurotrone.setup.activate.start",
+      "max.setup.detect",
+      "max.setup.activate.start",
       "wizard.cancel",
     ]);
     expect(runTui).not.toHaveBeenCalled();
@@ -768,10 +768,10 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
       let connections = 0;
       const callGatewayMock = vi.fn(async (options: CallGatewayCliOptions): Promise<unknown> => {
         methods.push(options.method);
-        if (options.method === "aurotrone.chat") {
+        if (options.method === "max.chat") {
           const owner = options.deviceIdentity?.deviceId ?? `connection:${++connections}`;
           if (chatOwner && chatOwner !== owner) {
-            throw new Error("Aurotrone session belongs to another caller.");
+            throw new Error("Max session belongs to another caller.");
           }
           chatOwner = owner;
           return {
@@ -799,7 +799,7 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
 
       if (identity === "unavailable") {
         await expect(onboarding).rejects.toThrow(/Cannot load device identity.*doctor --fix/);
-        expect(methods).not.toContain("aurotrone.chat");
+        expect(methods).not.toContain("max.chat");
         expect(runTui).not.toHaveBeenCalled();
         return;
       }
@@ -807,11 +807,11 @@ describe("runRemoteGatewayInferenceOnboarding", () => {
 
       expect(methods).toEqual([
         ...activationMethods,
-        "aurotrone.setup.verify",
-        "aurotrone.chat",
-        "aurotrone.chat",
+        "max.setup.verify",
+        "max.chat",
+        "max.chat",
       ]);
-      expect(prompter.outro).toHaveBeenCalledWith("Aurotrone setup paused.");
+      expect(prompter.outro).toHaveBeenCalledWith("Max setup paused.");
       expect(runTui).not.toHaveBeenCalled();
     },
   );

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resolveAuthProfileSecretOwnerId } from "../../secrets/runtime-auth-profile-owner.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -52,7 +52,7 @@ afterAll(() => {
 });
 
 function cfgFor(profileId: string, provider: string, mode: "api_key" | "token" | "oauth") {
-  return { auth: { profiles: { [profileId]: { provider, mode } } } } satisfies AurotroneConfig;
+  return { auth: { profiles: { [profileId]: { provider, mode } } } } satisfies MaxConfig;
 }
 const publishProfiles = (profiles: AuthProfileStore["profiles"]) =>
   snapshots.setRuntimeAuthProfileStoreSnapshot(storeOf(profiles));

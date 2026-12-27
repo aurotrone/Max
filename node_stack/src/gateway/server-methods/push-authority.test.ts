@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { WebPushMutationGuard } from "../../infra/push-web-store.records.js";
@@ -13,8 +13,8 @@ import {
   getCanonicalUserPreferences,
   setCanonicalUserPreferences,
 } from "../../state/user-preferences.js";
-import { setDeviceTokenBindingOwner } from "../aurotrone-id/device-token-binding.js";
-import { setAurotroneIdTunnelPrincipalLookup } from "../aurotrone-id/tunnel-principal.js";
+import { setDeviceTokenBindingOwner } from "../max-id/device-token-binding.js";
+import { setMaxIdTunnelPrincipalLookup } from "../max-id/tunnel-principal.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { pushHandlers } from "./push.js";
 import { holdPushStorage, pushClient, pushSubscription } from "./push.test-support.js";
@@ -169,7 +169,7 @@ beforeEach(() => {
 describe("Web Push request authority across asynchronous storage", () => {
   afterEach(() => {
     setDeviceTokenBindingOwner(undefined);
-    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setMaxIdTunnelPrincipalLookup(undefined);
   });
 
   it.each(["bound", "unbound", "changed before commit"] as const)(
@@ -178,8 +178,8 @@ describe("Web Push request authority across asynchronous storage", () => {
       const invocation = createInvocation("push.web.subscribe");
       const peerKey = `iroh:${"a".repeat(64)}`;
       const principal = { kind: "owner", peerKey } as const;
-      invocation.client.internal = { aurotroneIdPrincipal: principal };
-      setAurotroneIdTunnelPrincipalLookup(() => principal);
+      invocation.client.internal = { maxIdPrincipal: principal };
+      setMaxIdTunnelPrincipalLookup(() => principal);
       let boundPeer = binding === "unbound" ? undefined : peerKey;
       setDeviceTokenBindingOwner({
         lookup: () => boundPeer,

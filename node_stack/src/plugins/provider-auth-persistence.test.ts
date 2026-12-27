@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { ProviderAuthPersistenceError } from "@aurotrone/normalization-core/error-coercion";
+import { ProviderAuthPersistenceError } from "@max/normalization-core/error-coercion";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as authProfiles from "../agents/auth-profiles.js";
@@ -17,8 +17,8 @@ import {
   readSecretStoreValue,
   updateSecretStoreAllowedHosts,
 } from "../secrets/store/secret-store.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   persistProviderAuthProfileBatch,
@@ -30,8 +30,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeAurotroneAgentDatabasesForTest();
-  await closeAurotroneStateDatabaseAsync();
+  closeMaxAgentDatabasesForTest();
+  await closeMaxStateDatabaseAsync();
 });
 
 describe("provider auth protected persistence", () => {
@@ -54,7 +54,7 @@ describe("provider auth protected persistence", () => {
     const rootDir = tempDirs.make("provider-auth-");
     const stateDir = path.join(rootDir, "state");
     const agentDir = path.join(stateDir, "agents", "main", "agent");
-    const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
+    const env = { ...process.env, MAX_STATE_DIR: stateDir };
     const args = { stateDir, agentDir, env, config: {} };
     const profileId = "openai:default";
     return {
@@ -152,7 +152,7 @@ describe("provider auth protected persistence", () => {
     const { stateDir, agentDir, env } = fixture;
     let writes = 0;
     const revoked = new Error("Login owner revoked");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       await expect(
         persistProviderAuthProfileBatch({
           profiles: [protectedTokenProfile("openai:revoked", "synthetic-revoked-token")],
@@ -174,9 +174,9 @@ describe("provider auth protected persistence", () => {
 
   it("stores a provider-minted token behind a resolvable ref without an audit finding", async () => {
     const { rootDir, stateDir, agentDir } = fixture;
-    const configPath = path.join(rootDir, "aurotrone.json");
+    const configPath = path.join(rootDir, "max.json");
     await fs.writeFile(configPath, "{}\n", "utf8");
-    const overrides = { AUROTRONE_CONFIG_PATH: configPath, AUROTRONE_STATE_DIR: stateDir };
+    const overrides = { MAX_CONFIG_PATH: configPath, MAX_STATE_DIR: stateDir };
     const env = { ...process.env, ...overrides };
 
     await withEnvAsync(overrides, async () => {
@@ -237,7 +237,7 @@ describe("provider auth protected persistence", () => {
     "serializes stages after %s and retains the settled baseline",
     async (settlement) => {
       const { stateDir, agentDir, env, stage, persist } = fixture;
-      await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+      await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
         await persist("baseline-c");
         const a = await stage("candidate-a");
         let b: Awaited<ReturnType<typeof stage>>;
@@ -268,7 +268,7 @@ describe("provider auth protected persistence", () => {
   );
   it("reports unconfirmed protected rollback after a policy-only owner change", async () => {
     const { stateDir, env } = fixture;
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       await fixture.persist("baseline-c");
       const staged = await fixture.stage("candidate-a");
       const name = await changePolicy(staged.profiles[0]?.credential, env);

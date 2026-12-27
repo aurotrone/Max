@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import type {
   ArtifactsDownloadResult,
@@ -28,7 +28,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const privateCaption =
-  "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nBOOT.md:\nPrivate synthetic instruction.\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>";
+  "<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nBOOT.md:\nPrivate synthetic instruction.\n<<<END_MAX_INTERNAL_CONTEXT>>>";
 const publicCaption = "Public attachment caption. ".repeat(200).trimEnd();
 const dryRunFinal = "The attachment was not sent because this was a dry run.";
 const missingMediaFinal = "The attachment could not be sent because the file was not found.";
@@ -49,8 +49,8 @@ const cases = [
     [],
   ),
   publicationCase("mixed", `Attached proof.\n${privateCaption}`, ["Attached proof."]),
-  publicationCase("quoted-marker", "what is <<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>?", [
-    "what is <<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>?",
+  publicationCase("quoted-marker", "what is <<<BEGIN_MAX_INTERNAL_CONTEXT>>>?", [
+    "what is <<<BEGIN_MAX_INTERNAL_CONTEXT>>>?",
   ]),
   publicationCase("details-cap", `${publicCaption}\n${privateCaption}`, [publicCaption]),
   publicationCase("dry-run", privateCaption, [dryRunFinal], dryRunFinal),
@@ -72,14 +72,14 @@ it(
   "chat.send preserves canonical sanitized message publication through chat.history and artifacts.download",
   { timeout: 180_000 },
   async () => {
-    const root = tempDirs.make("aurotrone-canonical-display-");
+    const root = tempDirs.make("max-canonical-display-");
     const state = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     await Promise.all([state, workspace].map((directory) => fs.mkdir(directory, { mode: 0o700 })));
     const attachment = Buffer.from("canonical publication attachment\n");
     const media = path.join(workspace, "proof.txt");
     await fs.writeFile(media, attachment);
-    const configPath = path.join(state, "aurotrone.json");
+    const configPath = path.join(state, "max.json");
     const environment = createGatewayArtifactTestEnv(root, state, configPath);
     const snapshot = captureEnv(Object.keys(environment));
     for (const [key, value] of Object.entries(environment)) {
@@ -167,7 +167,7 @@ it(
               skipBootstrap: true,
               skills: [],
               model: { primary: "openai/canonical-proof", fallbacks: [] },
-              models: { "openai/canonical-proof": { agentRuntime: { id: "aurotrone" } } },
+              models: { "openai/canonical-proof": { agentRuntime: { id: "max" } } },
             },
             entries: { main: {} },
           },
@@ -224,7 +224,7 @@ it(
             {
               headers: {
                 Authorization: "Bearer canonical-proof-token",
-                "x-aurotrone-scopes": "operator.read",
+                "x-max-scopes": "operator.read",
                 Accept: "text/event-stream",
               },
               signal: AbortSignal.timeout(30_000),
@@ -258,7 +258,7 @@ it(
                     content: expect.arrayContaining([{ type: "text", text: publicCaption }]),
                   }),
                 );
-                expect(messages.some((message) => message.aurotroneMessageToolMirror)).toBe(false);
+                expect(messages.some((message) => message.maxMessageToolMirror)).toBe(false);
                 break;
               }
             }
@@ -295,7 +295,7 @@ it(
           });
         }
         expect(
-          history.messages.some((message) => message.aurotroneMessageToolMirror !== undefined),
+          history.messages.some((message) => message.maxMessageToolMirror !== undefined),
           scenario.name,
         ).toBe(false);
         if (scenario.name === "details-cap") {

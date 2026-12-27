@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, vi } from "vitest";
 import * as directoryDurability from "../infra/directory-durability.js";
 import * as nodeSqlite from "../infra/node-sqlite.js";
@@ -9,7 +9,7 @@ import {
   createSessionSqliteMigrationRun,
   writeSessionSqliteMigrationManifest,
 } from "../infra/session-sqlite-migration-manifest.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireRecovery as retire } from "./doctor-session-sqlite.fixtures.test-support.js";
 import {
@@ -257,7 +257,7 @@ describe("runDoctorSessionSqlite", () => {
       fs.writeFileSync(store.storePath, JSON.stringify(index));
       const imported = await importLegacyStore(store);
       expect(imported.targets[0]?.issues).toEqual([]);
-      closeAurotroneAgentDatabasesForTest();
+      closeMaxAgentDatabasesForTest();
       const manifestPath = requireMigrationManifestPath(imported.migrationRun?.manifestPath);
       const target = readMigrationManifest(manifestPath).targets[0]!;
       const changed = expectDefined(

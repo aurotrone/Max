@@ -8,14 +8,14 @@ import {
 } from "../../agents/model-auth-availability.test-support.js";
 import { getPreparedModelRuntimeAuthMaterializations } from "../../agents/prepared-model-runtime-auth.js";
 import { createCatalogAttemptReporter } from "../../agents/prepared-model-runtime.publication-events.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import { createChatMetadataOwner } from "./chat-metadata-runtime.test-support.js";
 import { prepareModelsListResult } from "./models-list-result.js";
 import { listModels } from "./models-list-result.openai-routes.test-support.js";
 
 it("publishes only explicit access metadata for the selected account, model and runtime", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       layout: "state-only",
       prefix: "access-catalog-",
@@ -29,7 +29,7 @@ it("publishes only explicit access metadata for the selected account, model and 
         "openai:a": { type: "token" as const, provider: "openai", token: "synthetic-a" },
         "openai:b": { type: "token" as const, provider: "openai", token: "synthetic-b" },
       };
-      const read = async (account: string, runtime = "aurotrone") => {
+      const read = async (account: string, runtime = "max") => {
         const result = await listModels({
           agentDir: state.agentDir("main"),
           workspaceDir: state.workspaceDir,
@@ -57,7 +57,7 @@ it("publishes only explicit access metadata for the selected account, model and 
                 modelAccessPrograms: [
                   {
                     modelId: id,
-                    runtimeId: "aurotrone",
+                    runtimeId: "max",
                     api: subscriptionRoute.api,
                     baseUrl: subscriptionRoute.baseUrl,
                     cyber: ["standard", "daybreak_blue"],
@@ -84,7 +84,7 @@ it("publishes only explicit access metadata for the selected account, model and 
 });
 
 it("publishes configured-key access without borrowing a saved account's grants", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       layout: "state-only",
       prefix: "direct-access-catalog-",
@@ -101,7 +101,7 @@ it("publishes configured-key access without borrowing a saved account's grants",
             agents: {
               defaults: {
                 model: "openai/" + id,
-                models: { ["openai/" + id]: { agentRuntime: { id: "aurotrone" } } },
+                models: { ["openai/" + id]: { agentRuntime: { id: "max" } } },
               },
             },
             models: {
@@ -129,7 +129,7 @@ it("publishes configured-key access without borrowing a saved account's grants",
                 modelAccessPrograms: [
                   {
                     modelId: id,
-                    runtimeId: "aurotrone",
+                    runtimeId: "max",
                     api: platformRoute.api,
                     baseUrl: platformRoute.baseUrl,
                     cyber: ["standard", "daybreak_blue"],
@@ -150,7 +150,7 @@ it("publishes configured-key access without borrowing a saved account's grants",
 });
 
 it("keeps a prepared list's access grants in step with refresh failures and recovery", async () => {
-  await withAurotroneTestState(
+  await withMaxTestState(
     {
       layout: "state-only",
       prefix: "access-refresh-catalog-",
@@ -165,7 +165,7 @@ it("keeps a prepared list's access grants in step with refresh failures and reco
         agents: {
           defaults: {
             model: "openai/" + id,
-            models: { ["openai/" + id]: { agentRuntime: { id: "aurotrone" } } },
+            models: { ["openai/" + id]: { agentRuntime: { id: "max" } } },
           },
         },
       };
@@ -206,7 +206,7 @@ it("keeps a prepared list's access grants in step with refresh failures and reco
                   modelAccessPrograms: [
                     {
                       modelId: id,
-                      runtimeId: "aurotrone",
+                      runtimeId: "max",
                       api: subscriptionRoute.api,
                       baseUrl: subscriptionRoute.baseUrl,
                       cyber: ["standard", "daybreak_blue"],

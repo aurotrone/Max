@@ -1,8 +1,8 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
-import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
-import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { retryAsync } from "max/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "max/plugin-sdk/runtime-env";
+import type { PinnedDispatcherPolicy } from "max/plugin-sdk/ssrf-dispatcher";
+import { isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixLocalTimeoutMs } from "../sdk/client-support.js";
 import type { MatrixResolvedConfig } from "./types.js";
 

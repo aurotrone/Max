@@ -4,21 +4,21 @@ import * as execApprovalsStore from "../infra/exec-approvals-store.js";
 import * as execApprovals from "../infra/exec-approvals.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-aurotrone-tools.js";
+import "./test-helpers/fast-max-tools.js";
 import {
-  createAurotroneCodingTools,
-  createAurotroneCodingToolsInternal,
-  createAurotroneCodingToolsInternalAsync,
+  createMaxCodingTools,
+  createMaxCodingToolsInternal,
+  createMaxCodingToolsInternalAsync,
 } from "./agent-tools.js";
-import * as openAuroPluginTools from "./aurotrone-plugin-tools.js";
-import { createAurotroneTools } from "./aurotrone-tools.js";
-import { resolveAurotronePluginToolInputs } from "./aurotrone-tools.plugin-context.js";
+import * as openAuroPluginTools from "./max-plugin-tools.js";
+import { createMaxTools } from "./max-tools.js";
+import { resolveMaxPluginToolInputs } from "./max-tools.plugin-context.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
 import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge.js";
 import { createPluginOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 
 describe("assembled browser loopback authority", () => {
-  type Options = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
+  type Options = NonNullable<Parameters<typeof createMaxCodingTools>[0]>;
   const full: Options = { sessionPermissionPolicy: { root: "/workspace", mode: "full" } };
   const denied: Options = { config: { tools: { deny: ["exec"] } } };
   const sandbox: Options = {
@@ -90,7 +90,7 @@ describe("assembled browser loopback authority", () => {
   function mockAsyncAssembly() {
     const read = vi.spyOn(execApprovalsStore, "prepareExecApprovalsCurrentRead");
     const plugins = vi
-      .spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptionsAsync")
+      .spyOn(openAuroPluginTools, "resolveMaxPluginToolsForOptionsAsync")
       .mockResolvedValue([]);
     onTestFinished(() => {
       plugins.mockRestore();
@@ -101,9 +101,9 @@ describe("assembled browser loopback authority", () => {
 
   it("keeps ordinary tools usable when the optional preview policy owner is unavailable", async () => {
     mockAsyncAssembly().mockRejectedValue(new Error("synthetic unavailable policy owner"));
-    const tools = await createAurotroneCodingToolsInternalAsync();
+    const tools = await createMaxCodingToolsInternalAsync();
     expect(tools.some((tool) => tool.name === "browser")).toBe(true);
-    const options = vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0];
+    const options = vi.mocked(createMaxTools).mock.calls.at(-1)?.[0];
     expect(options?.allowLocalBrowserLoopback).toBe(false);
   });
 
@@ -116,8 +116,8 @@ describe("assembled browser loopback authority", () => {
       return () => ({ version: 1, defaults: { security: "full", ask: "off" } });
     });
     try {
-      await createAurotroneCodingToolsInternalAsync({ config });
-      expect(vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0]?.allowLocalBrowserLoopback).toBe(
+      await createMaxCodingToolsInternalAsync({ config });
+      expect(vi.mocked(createMaxTools).mock.calls.at(-1)?.[0]?.allowLocalBrowserLoopback).toBe(
         false,
       );
     } finally {
@@ -134,13 +134,13 @@ describe("assembled browser loopback authority", () => {
           approvals ?? { version: 1, defaults: { security: "full", ask: "off" }, agents: {} },
         );
       const plugins = vi
-        .spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptions")
+        .spyOn(openAuroPluginTools, "resolveMaxPluginToolsForOptions")
         .mockReturnValue([]);
       try {
         for (const pluginOnly of [false, true]) {
-          vi.mocked(createAurotroneTools).mockClear();
+          vi.mocked(createMaxTools).mockClear();
           plugins.mockClear();
-          createAurotroneCodingTools({
+          createMaxCodingTools({
             ...options,
             ...(pluginOnly
               ? {
@@ -150,8 +150,8 @@ describe("assembled browser loopback authority", () => {
           });
           const preparedOptions = pluginOnly
             ? plugins.mock.calls.at(-1)?.[0].options
-            : vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0];
-          const { context } = resolveAurotronePluginToolInputs({ options: preparedOptions });
+            : vi.mocked(createMaxTools).mock.calls.at(-1)?.[0];
+          const { context } = resolveMaxPluginToolInputs({ options: preparedOptions });
           expect(context.browser.allowLocalLoopback).toBe(allowed);
         }
       } finally {
@@ -166,16 +166,16 @@ describe("assembled browser loopback authority", () => {
       .spyOn(execApprovals, "loadExecApprovals")
       .mockReturnValue({ version: 1, defaults: { security: "full", ask: "off" }, agents: {} });
     const plugins = vi
-      .spyOn(openAuroPluginTools, "resolveAurotronePluginToolsForOptions")
+      .spyOn(openAuroPluginTools, "resolveMaxPluginToolsForOptions")
       .mockReturnValue([]);
     try {
-      vi.mocked(createAurotroneTools).mockClear();
-      createAurotroneCodingToolsInternal({
+      vi.mocked(createMaxTools).mockClear();
+      createMaxCodingToolsInternal({
         ...deployment(["browser"]),
         nativeHarnessExecution: true,
       });
-      const { context } = resolveAurotronePluginToolInputs({
-        options: vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0],
+      const { context } = resolveMaxPluginToolInputs({
+        options: vi.mocked(createMaxTools).mock.calls.at(-1)?.[0],
       });
       expect(context.browser.allowLocalLoopback).toBe(true);
     } finally {

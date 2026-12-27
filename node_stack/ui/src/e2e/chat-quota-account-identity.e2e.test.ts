@@ -10,8 +10,8 @@ import {
 } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const baseline = process.env.AUROTRONE_QUOTA_PROOF_STAGE === "before";
-const capture = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const baseline = process.env.MAX_QUOTA_PROOF_STAGE === "before";
+const capture = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const suite = createControlUiE2eSuite({
   name: "Chat quota account identity",
   startServer: () => startControlUiE2eServer(undefined, { source: true }),
@@ -142,7 +142,7 @@ suite.define(() => {
         if (capture) {
           const directory = createControlUiE2eArtifactDir(
             `${baseline ? "before" : "after"}-${scenario.name}`,
-            process.env.AUROTRONE_QUOTA_PROOF_DIR,
+            process.env.MAX_QUOTA_PROOF_DIR,
           );
           const frame = await takeControlUiScreenshotFrame(page, panel, [semantic], {
             elements: [panel],
@@ -194,7 +194,7 @@ suite.define(() => {
           if (capture) {
             const dir = createControlUiE2eArtifactDir(
               (baseline ? "before" : "after") + "-picker-" + scenario.name,
-              process.env.AUROTRONE_QUOTA_PROOF_DIR,
+              process.env.MAX_QUOTA_PROOF_DIR,
             );
             const frame = await takeControlUiScreenshotFrame(
               page,

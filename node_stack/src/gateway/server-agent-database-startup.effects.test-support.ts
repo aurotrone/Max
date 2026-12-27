@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createApiRegistry, createLlmRuntime } from "@aurotrone/ai";
+import { createApiRegistry, createLlmRuntime } from "@max/ai";
 import { vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
@@ -22,7 +22,7 @@ import { completeSimple } from "../llm/stream.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import * as pdfExtract from "../media/pdf-extract.js";
 import * as webMedia from "../media/web-media.js";
-import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveMaxAgentSqlitePath } from "../state/max-agent-db.js";
 
 export async function prepareHandoffEffectProbe(agentIds: string[], env: NodeJS.ProcessEnv) {
   const root = resolveStateDir(env);
@@ -30,7 +30,7 @@ export async function prepareHandoffEffectProbe(agentIds: string[], env: NodeJS.
   const trace = path.join(root, "handoff-effects-sql");
   const preload = path.join(root, "handoff-effects.cjs");
   const targets = Object.fromEntries(
-    agentIds.map((agentId) => [resolveAurotroneAgentSqlitePath({ agentId, env }), agentId]),
+    agentIds.map((agentId) => [resolveMaxAgentSqlitePath({ agentId, env }), agentId]),
   );
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(trace, "");
@@ -75,7 +75,7 @@ DatabaseSync.prototype.prepare = function(sql) {
   const target = (agentId: string) => ({
     agentId,
     env,
-    storePath: resolveAurotroneAgentSqlitePath({ agentId, env }),
+    storePath: resolveMaxAgentSqlitePath({ agentId, env }),
     sessionId: `handoff-${agentId}`,
     sessionKey: `agent:${agentId}:handoff`,
   });

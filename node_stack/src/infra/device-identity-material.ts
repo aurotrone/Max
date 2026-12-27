@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { asSafeIntegerInRange } from "@aurotrone/normalization-core/number-coercion";
+import { asSafeIntegerInRange } from "@max/normalization-core/number-coercion";
 import type {
   ClientCredentialDatabase,
   ClientCredentialResult,
@@ -49,7 +49,7 @@ function invalidStoredIdentityError(
   cause?: unknown,
 ): DeviceIdentityStorageError {
   return new DeviceIdentityStorageError(
-    `SQLite contains an invalid persisted device identity "${identityKey}". Run "aurotrone doctor --fix" before starting the gateway or connecting this client.`,
+    `SQLite contains an invalid persisted device identity "${identityKey}". Run "max doctor --fix" before starting the gateway or connecting this client.`,
     cause === undefined ? undefined : { cause },
   );
 }

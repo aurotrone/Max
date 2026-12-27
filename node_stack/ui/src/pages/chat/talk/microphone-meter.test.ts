@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createFrameClock } from "../../../test-helpers/animation-frame-clock.ts";
 import { createMicrophoneMeter } from "./microphone-meter.ts";
@@ -54,7 +54,7 @@ function mount(status: "listening" | "thinking" = "listening", level = 0, noCont
     // SAFETY: The fixture implements every 2D operation exercised by the renderer.
     noContext ? null : (context as unknown as CanvasRenderingContext2D),
   );
-  const host = document.createElement("aurotrone-microphone-activity");
+  const host = document.createElement("max-microphone-activity");
   let hostWidth = 58;
   Object.defineProperties(host, {
     offsetWidth: { get: () => hostWidth },

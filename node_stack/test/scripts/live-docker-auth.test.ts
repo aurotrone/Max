@@ -26,10 +26,10 @@ function runBash(
 
 const sourceAuth = "source scripts/lib/live-docker-auth.sh";
 const printArgs = "printf '%s\\n' \"${ARGS[@]}\"";
-const initArgs = [sourceAuth, "ARGS=()", "aurotrone_live_init_docker_run_args ARGS 42s", printArgs];
+const initArgs = [sourceAuth, "ARGS=()", "max_live_init_docker_run_args ARGS 42s", printArgs];
 
 function makeTimeoutBin(command = "timeout", plain = false) {
-  const dir = tempDirs.make("aurotrone-live-docker-auth-timeout-");
+  const dir = tempDirs.make("max-live-docker-auth-timeout-");
   writeExecutable(
     path.join(dir, command),
     [
@@ -56,13 +56,13 @@ function expectedRunArgs(wrapper: string[], cpus = "16", pids = "2048") {
 function runDockerRunArgs(pathPrefix: string) {
   const script = [
     sourceAuth,
-    "unset AUROTRONE_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS",
-    "unset AUROTRONE_LIVE_DOCKER_MEMORY AUROTRONE_DOCKER_E2E_MEMORY",
-    "unset AUROTRONE_LIVE_DOCKER_CPUS AUROTRONE_DOCKER_E2E_CPUS",
-    "export AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS=32",
-    "unset AUROTRONE_LIVE_DOCKER_PIDS_LIMIT AUROTRONE_DOCKER_E2E_PIDS_LIMIT",
+    "unset MAX_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS MAX_DOCKER_E2E_DISABLE_RESOURCE_LIMITS",
+    "unset MAX_LIVE_DOCKER_MEMORY MAX_DOCKER_E2E_MEMORY",
+    "unset MAX_LIVE_DOCKER_CPUS MAX_DOCKER_E2E_CPUS",
+    "export MAX_DOCKER_E2E_AVAILABLE_CPUS=32",
+    "unset MAX_LIVE_DOCKER_PIDS_LIMIT MAX_DOCKER_E2E_PIDS_LIMIT",
     "ARGS=()",
-    "aurotrone_live_init_docker_run_args ARGS 42s || exit $?",
+    "max_live_init_docker_run_args ARGS 42s || exit $?",
     printArgs,
   ];
   return runBash(script, { PATH: pathPrefix });
@@ -80,34 +80,34 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   it("reads positive integer env values before live Docker setup", () => {
     const result = runBash([
       sourceAuth,
-      'fallback="$(aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
-      'leading_zero="$(AUROTRONE_LIVE_SAMPLE_SECONDS=008 aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180)"',
+      'fallback="$(max_live_read_positive_int_env MAX_LIVE_SAMPLE_SECONDS 180)"',
+      'leading_zero="$(MAX_LIVE_SAMPLE_SECONDS=008 max_live_read_positive_int_env MAX_LIVE_SAMPLE_SECONDS 180)"',
       'printf "%s\\n%s\\n" "$fallback" "$leading_zero"',
     ]);
     const invalid = runBash([
       sourceAuth,
-      "AUROTRONE_LIVE_SAMPLE_SECONDS=30s aurotrone_live_read_positive_int_env AUROTRONE_LIVE_SAMPLE_SECONDS 180",
+      "MAX_LIVE_SAMPLE_SECONDS=30s max_live_read_positive_int_env MAX_LIVE_SAMPLE_SECONDS 180",
     ]);
 
     expect(result.status).toBe(0);
     expect(result.stdout.trimEnd().split("\n")).toEqual(["180", "008"]);
     expect(invalid.status).toBe(2);
-    expect(invalid.stderr).toContain("invalid AUROTRONE_LIVE_SAMPLE_SECONDS: 30s");
+    expect(invalid.stderr).toContain("invalid MAX_LIVE_SAMPLE_SECONDS: 30s");
   });
 
   it("collects default and disabled auth under Bash 3 nounset", () => {
-    const homeDir = tempDirs.make("aurotrone-live-docker-auth-home-");
+    const homeDir = tempDirs.make("max-live-docker-auth-home-");
     const result = runBash(
       [
         "set -euo pipefail",
         sourceAuth,
-        "unset AUROTRONE_DOCKER_AUTH_DIRS DOCKER_HOME_DIR",
-        'aurotrone_live_collect_auth_for_providers ","',
-        "aurotrone_live_finalize_auth_mounts",
+        "unset MAX_DOCKER_AUTH_DIRS DOCKER_HOME_DIR",
+        'max_live_collect_auth_for_providers ","',
+        "max_live_finalize_auth_mounts",
         '[[ -n "$AUTH_DIRS_CSV" && -n "$AUTH_FILES_CSV" && "${#EXTERNAL_AUTH_MOUNTS[@]}" == 0 ]]',
-        "AUROTRONE_DOCKER_AUTH_DIRS=none",
-        "aurotrone_live_collect_auth_for_providers openai",
-        "aurotrone_live_finalize_auth_mounts",
+        "MAX_DOCKER_AUTH_DIRS=none",
+        "max_live_collect_auth_for_providers openai",
+        "max_live_finalize_auth_mounts",
         '[[ -z "$AUTH_DIRS_CSV" && -z "$AUTH_FILES_CSV" && "${#EXTERNAL_AUTH_MOUNTS[@]}" == 0 ]]',
       ],
       { HOME: homeDir },
@@ -117,8 +117,8 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("prestages selected auth and preserves equivalent external mounts", () => {
-    const homeDir = tempDirs.make("aurotrone-live-docker-auth-source-");
-    const dockerHomeDir = tempDirs.make("aurotrone-live-docker-auth-target-");
+    const homeDir = tempDirs.make("max-live-docker-auth-source-");
+    const dockerHomeDir = tempDirs.make("max-live-docker-auth-target-");
     const authFiles = { ".gemini/token": "gemini-token\n", ".codex/auth.json": "codex-token\n" };
     for (const [file, contents] of Object.entries(authFiles)) {
       mkdirSync(path.dirname(path.join(homeDir, file)), { recursive: true });
@@ -129,10 +129,10 @@ describe("scripts/lib/live-docker-auth.sh", () => {
       [
         "set -euo pipefail",
         sourceAuth,
-        "unset AUROTRONE_DOCKER_AUTH_DIRS",
+        "unset MAX_DOCKER_AUTH_DIRS",
         "DOCKER_AUTH_PRESTAGED=0",
-        'aurotrone_live_collect_auth_for_providers "openai, gemini"',
-        "aurotrone_live_finalize_auth_mounts",
+        'max_live_collect_auth_for_providers "openai, gemini"',
+        "max_live_finalize_auth_mounts",
         'printf "dirs=%s\\nfiles=%s\\nprestaged=%s\\n" "$AUTH_DIRS_CSV" "$AUTH_FILES_CSV" "$DOCKER_AUTH_PRESTAGED"',
         'printf "%s\\n" "${EXTERNAL_AUTH_MOUNTS[@]}"',
       ],
@@ -157,9 +157,9 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   it("normalizes pids and caps default CPUs using live capacity before shared capacity", () => {
     const result = runBash(initArgs, {
       PATH: makeTimeoutBin(),
-      AUROTRONE_LIVE_DOCKER_AVAILABLE_CPUS: "8",
-      AUROTRONE_DOCKER_E2E_AVAILABLE_CPUS: "6",
-      AUROTRONE_LIVE_DOCKER_PIDS_LIMIT: "0008",
+      MAX_LIVE_DOCKER_AVAILABLE_CPUS: "8",
+      MAX_DOCKER_E2E_AVAILABLE_CPUS: "6",
+      MAX_LIVE_DOCKER_PIDS_LIMIT: "0008",
     });
 
     expect(result.status).toBe(0);
@@ -178,18 +178,18 @@ describe("scripts/lib/live-docker-auth.sh", () => {
   });
 
   it("prepares bind ownership with resource limits disabled under nounset", () => {
-    const dir = tempDirs.make("aurotrone-live-bind-dir-");
+    const dir = tempDirs.make("max-live-bind-dir-");
     const result = runBash(
       [
         sourceAuth,
         "docker() { printf '%s\\0' \"$@\"; }",
-        'aurotrone_live_chown_bind_dirs_for_container_user fixture-image 1000:1000 "$1"',
+        'max_live_chown_bind_dirs_for_container_user fixture-image 1000:1000 "$1"',
       ],
       {
-        AUROTRONE_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS: "1",
-        AUROTRONE_LIVE_DOCKER_MEMORY: "8g",
-        AUROTRONE_LIVE_DOCKER_CPUS: "16",
-        AUROTRONE_LIVE_DOCKER_PIDS_LIMIT: "2048",
+        MAX_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS: "1",
+        MAX_LIVE_DOCKER_MEMORY: "8g",
+        MAX_LIVE_DOCKER_CPUS: "16",
+        MAX_LIVE_DOCKER_PIDS_LIMIT: "2048",
       },
       ["bind-dir-test", dir],
       "-uc",
@@ -198,8 +198,8 @@ describe("scripts/lib/live-docker-auth.sh", () => {
     const args = result.stdout.split("\0").slice(0, -1);
     expect(args).toEqual(
       expect.arrayContaining([
-        `${dir}:/aurotrone-bind-dir-0`,
-        "AUROTRONE_BIND_DIR_USER=1000:1000",
+        `${dir}:/max-bind-dir-0`,
+        "MAX_BIND_DIR_USER=1000:1000",
         "fixture-image",
       ]),
     );
@@ -209,20 +209,20 @@ describe("scripts/lib/live-docker-auth.sh", () => {
 
   it("rejects invalid live Docker pids limits before live Docker setup", () => {
     const result = runBash(initArgs.slice(0, -1), {
-      AUROTRONE_DOCKER_E2E_PIDS_LIMIT: "",
-      AUROTRONE_LIVE_DOCKER_PIDS_LIMIT: "many",
+      MAX_DOCKER_E2E_PIDS_LIMIT: "",
+      MAX_LIVE_DOCKER_PIDS_LIMIT: "many",
       PATH: makeTimeoutBin(),
     });
 
     expect(result).toMatchObject({
       status: 2,
       stdout: "",
-      stderr: expect.stringContaining("invalid AUROTRONE_LIVE_DOCKER_PIDS_LIMIT: many"),
+      stderr: expect.stringContaining("invalid MAX_LIVE_DOCKER_PIDS_LIMIT: many"),
     });
   });
 
   it("fails fast when no timeout wrapper is available", () => {
-    const binDir = tempDirs.make("aurotrone-live-docker-auth-no-timeout-");
+    const binDir = tempDirs.make("max-live-docker-auth-no-timeout-");
 
     const result = runDockerRunArgs(binDir);
     expect(result.status).toBe(127);

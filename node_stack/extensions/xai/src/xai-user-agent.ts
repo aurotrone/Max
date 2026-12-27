@@ -1,12 +1,12 @@
-import { AUROTRONE_VERSION as PACKAGE_VERSION } from "aurotrone/plugin-sdk/agent-harness-registration";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { MAX_VERSION as PACKAGE_VERSION } from "max/plugin-sdk/agent-harness-registration";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
-const ORIGINATOR = "aurotrone";
+const ORIGINATOR = "max";
 const UNUSABLE_PACKAGE_VERSION = "0.0.0";
 const FALLBACK_VERSION = "unknown";
 
 function resolveXaiUserAgentVersion(): string {
-  const envVersion = normalizeOptionalString(process.env.AUROTRONE_VERSION);
+  const envVersion = normalizeOptionalString(process.env.MAX_VERSION);
   if (envVersion) {
     return envVersion;
   }

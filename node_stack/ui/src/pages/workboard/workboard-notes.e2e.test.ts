@@ -33,7 +33,7 @@ suite.define(() => {
           "config.get": {
             config,
             hash: "workboard-notes-e2e",
-            path: "/tmp/aurotrone-e2e/aurotrone.json",
+            path: "/tmp/max-e2e/max.json",
             raw: JSON.stringify(config),
             resolved: config,
             sourceConfig: config,

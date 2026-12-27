@@ -8,7 +8,7 @@ import { requiresFoldedSessionKeyAliasProof } from "../../sessions/session-key-u
 import { deliveryContextFromSession } from "../../utils/delivery-context.read.js";
 import { hasDeliveryTargetFields } from "../../utils/delivery-context.shared.js";
 import { getRuntimeConfig } from "../io.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
@@ -27,7 +27,7 @@ import { resolveAllAgentSessionStoreTargetsAsync } from "./targets-runtime.js";
 import type { SessionEntry } from "./types.js";
 
 export async function readExactSessionDeliveryContext(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionKey: string | undefined;
   sessionId?: string;
 }) {
@@ -54,7 +54,7 @@ export async function readExactSessionDeliveryContext(params: {
 
 export async function extractDeliveryInfo(
   sessionKey: string | undefined,
-  options?: { cfg?: AurotroneConfig; agentId?: string },
+  options?: { cfg?: MaxConfig; agentId?: string },
 ): Promise<DeliveryInfo> {
   return (await extractDeliveryInfoBatch([{ sessionKey, agentId: options?.agentId }], options))[0]!;
 }
@@ -86,7 +86,7 @@ type DeliveryExactRead = {
 
 export async function extractDeliveryInfoBatch(
   requests: readonly { sessionKey?: string; agentId?: string }[],
-  options?: { cfg?: AurotroneConfig },
+  options?: { cfg?: MaxConfig },
 ): Promise<DeliveryInfo[]> {
   const parsed = requests.map(({ sessionKey, agentId }) => ({
     sessionKey,
@@ -100,7 +100,7 @@ export async function extractDeliveryInfoBatch(
   if (!parsed.some(({ sessionKey, baseSessionKey }) => sessionKey && baseSessionKey)) {
     return results;
   }
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   try {
     cfg = options?.cfg ?? getRuntimeConfig();
   } catch {

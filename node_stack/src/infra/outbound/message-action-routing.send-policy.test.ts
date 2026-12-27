@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { mockFirstRecordArg } from "../../test-utils/mock-call-assertions.js";
@@ -20,7 +20,7 @@ const slackConfig = {
       enabled: true,
     },
   },
-} as AurotroneConfig;
+} as MaxConfig;
 
 describe("runMessageAction core send routing", () => {
   afterEach(() => {
@@ -49,7 +49,7 @@ describe("runMessageAction core send routing", () => {
     { name: "agent restriction", global: true, agent: false, allowed: false },
   ])("preserves $name when WebChat sends to a channel", async (policy) => {
     const sendText = registerSlackTextPlugin();
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...slackConfig,
       tools: {
         message: { crossContext: { allowAcrossProviders: policy.global } },
@@ -129,7 +129,7 @@ describe("runMessageAction core send routing", () => {
             botToken: "123:test",
           },
         },
-      } as AurotroneConfig,
+      } as MaxConfig,
       action: "send",
       params: {
         channel: "telegram",
@@ -289,7 +289,7 @@ describe("runMessageAction core send routing", () => {
               },
             },
           },
-        } as AurotroneConfig,
+        } as MaxConfig,
         action: "send",
         params: {
           channel: "telegram",

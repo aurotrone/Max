@@ -24,7 +24,7 @@ describe("frv CLI", () => {
       const workflow = "name: Full Release Validation\n";
       const sourcePath = ".github/workflows/full-release-validation.yml";
       const waiverSource = JSON.stringify({
-        schema: "aurotrone.release-validation-waivers/v1",
+        schema: "max.release-validation-waivers/v1",
         waivers: [],
       });
       const fixture = {
@@ -77,7 +77,7 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const fixture = JSON.parse(fs.readFileSync("fixture.json", "utf8"));
 const sent = fs.existsSync("rerun.json");
-const route = args.find(arg => arg.startsWith("repos/"))?.replace("repos/aurotrone/aurotrone/", "");
+const route = args.find(arg => arg.startsWith("repos/"))?.replace("repos/max/Max/", "");
 let value;
 if (args[0] === "run" && args[1] === "download" && args[2] === "77") {
   fs.writeFileSync(path.join(args[args.indexOf("--dir") + 1], "full-release-execution-plan.json"), JSON.stringify(fixture.plan));
@@ -100,7 +100,7 @@ if (args[0] === "run" && args[1] === "download" && args[2] === "77") {
   process.stdout.write("RERUN_GROUP: all\nFAIL_FAST: false\nTARGET_SHA: ${TARGET_SHA}\n");
   process.exit(0);
 } else if (route === "actions/jobs/2/logs") {
-  process.stdout.write("TARGET_SHA: ${TARGET_SHA}\nDispatched ci.yml: https://github.com/aurotrone/aurotrone/actions/runs/101 (attempt 1)\n");
+  process.stdout.write("TARGET_SHA: ${TARGET_SHA}\nDispatched ci.yml: https://github.com/max/Max/actions/runs/101 (attempt 1)\n");
   process.exit(0);
 } else if (route?.startsWith("contents/")) {
   value = route.includes("release-validation-waivers.json") ? fixture.waiverSource : fixture.workflow;
@@ -124,7 +124,7 @@ process.stdout.write(Array.isArray(value) ? value.map(job => JSON.stringify(job)
             HOME: directory,
             TMPDIR: directory,
             PATH: directory,
-            AUROTRONE_GH_BIN: gh,
+            MAX_GH_BIN: gh,
             GH_TOKEN: "synthetic-fixture-token",
           },
         },
@@ -140,7 +140,7 @@ process.stdout.write(Array.isArray(value) ? value.map(job => JSON.stringify(job)
         "api",
         "-X",
         "POST",
-        "repos/aurotrone/aurotrone/actions/jobs/10/rerun",
+        "repos/max/Max/actions/jobs/10/rerun",
       ]);
     },
   );

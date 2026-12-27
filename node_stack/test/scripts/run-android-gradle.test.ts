@@ -56,7 +56,7 @@ describe("run-android-gradle", () => {
     expect(
       shouldSkipLinuxArmAndroidGradle({
         arch: "arm64",
-        env: { AUROTRONE_ANDROID_GRADLE_ALLOW_LINUX_ARM: "1" },
+        env: { MAX_ANDROID_GRADLE_ALLOW_LINUX_ARM: "1" },
         platform: "linux",
       }),
     ).toBe(false);
@@ -72,8 +72,8 @@ describe("run-android-gradle", () => {
           encoding: "utf8",
           env: {
             ...process.env,
-            JAVA_HOME: "/aurotrone-missing-proof-jdk",
-            AUROTRONE_ANDROID_GRADLE_ALLOW_LINUX_ARM: "1",
+            JAVA_HOME: "/max-missing-proof-jdk",
+            MAX_ANDROID_GRADLE_ALLOW_LINUX_ARM: "1",
           },
         },
       );
@@ -115,7 +115,7 @@ describe("run-android-gradle", () => {
 
   it("reports spawn errors and returns a failure status", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const missingCommand = path.join(os.tmpdir(), `aurotrone-missing-command-${process.pid}`);
+    const missingCommand = path.join(os.tmpdir(), `max-missing-command-${process.pid}`);
     try {
       await expect(run(missingCommand, [], process.cwd(), {})).resolves.toBe(1);
       expect(error).toHaveBeenCalledOnce();

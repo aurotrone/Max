@@ -10,10 +10,10 @@ import type { GatewayRequestContext } from "../../gateway/server-methods/types.j
 import { rotateAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../../state/max-agent-db-lifecycle.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { waitForSessionMaintenance } from "./coordinator.js";
 import { prepareSessionMaintenanceRequest, scheduleSessionMaintenance } from "./run.js";
 import { blockFlush, expectEffects, memory, setup } from "./run.test-support.js";
@@ -25,7 +25,7 @@ vi.mock("../command/runtime-loaders.js", () => ({
 }));
 
 it("rejects a replacement database while waiting for the foreground owner", async () => {
-  await withAurotroneTestState({ label: "maintenance-worker-source" }, async ({ env, path }) => {
+  await withMaxTestState({ label: "maintenance-worker-source" }, async ({ env, path }) => {
     const { scope, entry, schedule, prepare } = await setup(env, "maintenance-source");
     const replacementPath = path("replacement.sqlite");
     copyFileSync(scope.storePath, replacementPath);
@@ -64,7 +64,7 @@ it.each([
   "gateway-lifecycle-retired-during-flush",
   "gateway-instance-retired-during-flush",
 ] as const)("fences scheduled effects for %s", async (mode) => {
-  await withAurotroneTestState({ label: `maintenance-${mode}` }, async ({ env }) => {
+  await withMaxTestState({ label: `maintenance-${mode}` }, async ({ env }) => {
     const { scope, entry, schedule } = await setup(env, mode);
     const predecessor = createDeferred<boolean>();
     const duringFlush = mode.endsWith("-during-flush");
@@ -110,10 +110,10 @@ it.each([
 });
 
 it("keeps optional maintenance out of the finished session's active run state", () =>
-  withAurotroneTestState({ label: "maintenance-hidden" }, async ({ env }) => {
+  withMaxTestState({ label: "maintenance-hidden" }, async ({ env }) => {
     expect(isMainThread).toBe(true);
     const { scope, request } = await setup(env, "maintenance-hidden");
-    const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env });
+    const database = openMaxAgentDatabase({ agentId: scope.agentId, env });
     const discovery = vi.spyOn(targetPreparation, "prepareSessionStoreCandidatesInWorker");
     let prepared: Awaited<ReturnType<typeof prepareSessionMaintenanceRequest>>;
     try {
@@ -123,7 +123,7 @@ it("keeps optional maintenance out of the finished session's active run state", 
       expect(filesystem.calls()).toEqual({});
     } finally {
       discovery.mockRestore();
-      await closeAurotroneAgentDatabaseByPathAsync(database.path);
+      await closeMaxAgentDatabaseByPathAsync(database.path);
     }
     if (!prepared) {
       throw new Error("Warm maintenance request was not prepared");

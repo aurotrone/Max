@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   createAssistant,
   createAssistantResultStream,
@@ -80,14 +80,14 @@ export function registerNativeCompactionPolicyTests(params: {
         fixedTokens: 100,
         pendingTokens: 37,
       };
-      const config: AurotroneConfig = fixture.runtimeContext.config;
+      const config: MaxConfig = fixture.runtimeContext.config;
       const runtimeContext = {
         ...fixture.runtimeContext,
         config,
         trigger: budgeted ? ("budget" as const) : ("manual" as const),
       };
       if (standalone) {
-        await manager.appendCustomEntryAsync("aurotrone.system-prompt", {
+        await manager.appendCustomEntryAsync("max.system-prompt", {
           tools: [
             {
               name: "prior_tool",

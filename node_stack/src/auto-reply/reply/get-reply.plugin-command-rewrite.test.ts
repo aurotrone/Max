@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { runEmbeddedAgent } from "../../agents/embedded-agent.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { loadAurotronePlugins } from "../../plugins/loader.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { loadMaxPlugins } from "../../plugins/loader.js";
 import { waitForPluginCacheRetirement } from "../../plugins/plugin-cache.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import {
@@ -16,9 +16,9 @@ import {
   resetPluginRuntimeStateForTest,
 } from "../../plugins/runtime.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -50,7 +50,7 @@ const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
   });
 } };`;
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let registry: PluginRegistry | undefined;
 
 afterEach(async () => {
@@ -66,17 +66,17 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-async function loadPromptCommandPlugin(): Promise<AurotroneConfig> {
-  const fixture = await createAurotroneTestState({
+async function loadPromptCommandPlugin(): Promise<MaxConfig> {
+  const fixture = await createMaxTestState({
     label: "plugin-command-rewrite",
-    env: { AUROTRONE_TEST_FAST: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_TEST_FAST: "0", MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   state = fixture;
   const pluginDir = path.join(fixture.root, "plugin");
   const pluginFile = path.join(pluginDir, "index.cjs");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "aurotrone.plugin.json"),
+    path.join(pluginDir, "max.plugin.json"),
     JSON.stringify({
       id: PLUGIN_ID,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -89,7 +89,7 @@ async function loadPromptCommandPlugin(): Promise<AurotroneConfig> {
         workspace: fixture.workspaceDir,
         skipBootstrap: true,
         model: { primary: "mock-openai/gpt-5.6-luna" },
-        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "aurotrone" } } },
+        models: { "mock-openai/gpt-5.6-luna": { agentRuntime: { id: "max" } } },
       },
     },
     plugins: {
@@ -101,7 +101,7 @@ async function loadPromptCommandPlugin(): Promise<AurotroneConfig> {
   });
   await fixture.writeConfig(cfg);
   setRuntimeConfigSnapshot(cfg);
-  registry = loadAurotronePlugins({
+  registry = loadMaxPlugins({
     config: cfg,
     workspaceDir: fixture.workspaceDir,
     cache: false,
@@ -111,7 +111,7 @@ async function loadPromptCommandPlugin(): Promise<AurotroneConfig> {
   return cfg;
 }
 
-async function send(cfg: AurotroneConfig, body: string, sessionKey: string) {
+async function send(cfg: MaxConfig, body: string, sessionKey: string) {
   return [
     await getReplyFromConfig(
       finalizeInboundContext({

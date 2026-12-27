@@ -2,9 +2,9 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import timers from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { closeMaxStateDatabaseAsync } from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as binaryDiscovery from "./crabbox-binary.js";
 import { ensureManagedCrabboxBinary } from "./crabbox-managed-binary.js";
@@ -14,9 +14,9 @@ import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
 import { createNodeBootstrapFixture } from "./crabbox-worker-node-enrollment.test-support.js";
 import { createCrabboxWorkerProvider } from "./crabbox-worker-provider.js";
 
-export const AUROTRONE_ROOT = path.resolve(path.sep, "workspace", "aurotrone");
+export const MAX_ROOT = path.resolve(path.sep, "workspace", "max");
 const WORKER_WALLPAPER_PATH = fileURLToPath(
-  new URL("../assets/aurotrone-worker-wallpaper.png", import.meta.url),
+  new URL("../assets/max-worker-wallpaper.png", import.meta.url),
 );
 type ProviderDependencies = Parameters<typeof createCrabboxWorkerProvider>[0];
 export type ProviderFixtureDependencies = Partial<ProviderDependencies> & {
@@ -50,13 +50,13 @@ export function createProviderFixtures(defaults: ProviderFixtureDependencies = {
         );
         syncBuiltinESMExports();
       }
-      const sibling = path.resolve(AUROTRONE_ROOT, "../crabbox/bin/crabbox");
+      const sibling = path.resolve(MAX_ROOT, "../crabbox/bin/crabbox");
       vi.spyOn(binaryDiscovery, "resolveCrabboxBinary").mockReturnValue(
         isExecutable?.(sibling) ? sibling : "crabbox",
       );
       const provider = createCrabboxWorkerProvider({
         state: crabboxState,
-        aurotroneRoot: AUROTRONE_ROOT,
+        maxRoot: MAX_ROOT,
         wallpaperPath: WORKER_WALLPAPER_PATH,
         ...options,
       });
@@ -80,7 +80,7 @@ export function createProviderTestHarness(
         vi.useRealTimers();
         vi.restoreAllMocks();
         if (statePrefix) {
-          await closeAurotroneStateDatabaseAsync();
+          await closeMaxStateDatabaseAsync();
           resetPluginStateStoreForTests();
         }
         vi.unstubAllEnvs();
@@ -97,7 +97,7 @@ export function createProviderTestHarness(
         version: "999.0.0",
       }));
     if (statePrefix) {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make(statePrefix));
+      vi.stubEnv("MAX_STATE_DIR", tempDirs.make(statePrefix));
     }
   });
   return { ...fixtures, tempDirs };
@@ -114,7 +114,7 @@ export function nodeEnrollmentFixture(
     mode: "connect" as const,
     setupCode,
     setupId: "setup-id",
-    aurotroneVersion: "2026.8.1",
+    maxVersion: "2026.8.1",
     nodeBootstrap: createNodeBootstrapFixture(),
     displayName,
     waitForDeviceId,

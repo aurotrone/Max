@@ -64,8 +64,8 @@ it("stages image and PDF originals for the remote-exec local run without retaini
   const outputFiles = {
     "remote-edits.txt": "worker edit",
     "report.txt": "Read both attachments",
-    "aurotrone-inbound-project/report.txt": "user project output",
-    "aurotrone-inbound-12345678-1234-4234-8234-123456789ab-/report.txt": "user project output",
+    "max-inbound-project/report.txt": "user project output",
+    "max-inbound-12345678-1234-4234-8234-123456789ab-/report.txt": "user project output",
   };
   let workerManifestPaths: string[] = [];
   let acceptedManifestPaths: string[] = [];
@@ -114,7 +114,7 @@ it("stages image and PDF originals for the remote-exec local run without retaini
       expect(capture.code, capture.stderr).toBe(0);
       const manifestRef = capture.stdout.trim();
       const raw = await readFile(
-        path.join(remoteHome, ".aurotrone-worker", "manifests", `${manifestRef.slice(7)}.json`),
+        path.join(remoteHome, ".max-worker", "manifests", `${manifestRef.slice(7)}.json`),
         "utf8",
       );
       const current = parseWorkerWorkspaceManifest(raw, manifestRef);

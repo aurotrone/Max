@@ -16,12 +16,12 @@ vi.mock("./launchd-runtime.js", () => ({
 }));
 
 const noop = () => {};
-const unit = "aurotrone-test.service";
+const unit = "max-test.service";
 const systemctl = vi.mocked(execSystemctl);
 const readFile = vi.mocked(fs.readFile);
 const executor = vi.mocked(prepareHostedStopExecutor);
 const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
-let cgroup = "/system.slice/aurotrone-test.service";
+let cgroup = "/system.slice/max-test.service";
 let subgroup = "";
 const executorPid = 4321;
 const execute = vi.fn<Awaited<ReturnType<typeof prepareHostedStopExecutor>>["execute"]>();
@@ -56,10 +56,10 @@ beforeEach(() => {
   vi.resetAllMocks();
   dispose.mockResolvedValue(undefined);
   processOwner.supervisor = "systemd";
-  cgroup = "/system.slice/aurotrone-test.service";
+  cgroup = "/system.slice/max-test.service";
   subgroup = "";
-  vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
-  vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.test");
+  vi.stubEnv("MAX_SUPERVISOR_MODE", undefined);
+  vi.stubEnv("MAX_LAUNCHD_LABEL", "ai.max.test");
   Object.defineProperty(process, "platform", { ...platform, value: "linux" });
   systemctl.mockImplementation(async () => identityResult());
   readFile.mockImplementation(async () => `0::${cgroup}${subgroup}\n`);
@@ -113,7 +113,7 @@ async function expectScopeStop(scope: "--user" | "--system") {
 it.skipIf(typeof process.getuid !== "function").each(["", "/gateway"])(
   "keeps a user service with subgroup %s on its exact user manager",
   async (leaf) => {
-    cgroup = `/user.slice/user-${process.getuid!()}.slice/user@${process.getuid!()}.service/app.slice/aurotrone-test.service`;
+    cgroup = `/user.slice/user-${process.getuid!()}.slice/user@${process.getuid!()}.service/app.slice/max-test.service`;
     subgroup = leaf;
     await expectScopeStop("--user");
   },
@@ -260,7 +260,7 @@ it.each([true, false])("checks the exact macOS job before bootout (owned=%s)", a
   }
   const stop = await prepare();
   expectPartialCall(prepareHostedStopExecutor, {
-    command: ["/bin/launchctl", "bootout", "gui/501/ai.aurotrone.test"],
+    command: ["/bin/launchctl", "bootout", "gui/501/ai.max.test"],
   });
   expect(execute).not.toHaveBeenCalled();
   await expect(stop.execute(noop)).resolves.toEqual({ outcome: "accepted" });

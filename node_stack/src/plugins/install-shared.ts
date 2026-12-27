@@ -40,12 +40,12 @@ export type PluginInstallRuntime = Awaited<ReturnType<typeof loadPluginInstallRu
 
 export const defaultLogger: PluginInstallLogger = {};
 
-export function formatUnresolvedAurotronePeerLinkError(packageName: string): string {
-  return `Installed plugin ${packageName} declares an aurotrone dependency, but Aurotrone could not create a plugin-local node_modules/aurotrone link. Run from a packaged Aurotrone install or reinstall Aurotrone, then retry.`;
+export function formatUnresolvedMaxPeerLinkError(packageName: string): string {
+  return `Installed plugin ${packageName} declares an max dependency, but Max could not create a plugin-local node_modules/max link. Run from a packaged Max install or reinstall Max, then retry.`;
 }
 
 const MISSING_EXTENSIONS_ERROR =
-  'package.json missing aurotrone.extensions; update the plugin package to include aurotrone.extensions (for example ["./dist/index.js"]). See https://docs.aurotrone.ai/help/troubleshooting#plugin-install-fails-with-missing-aurotrone-extensions';
+  'package.json missing max.extensions; update the plugin package to include max.extensions (for example ["./dist/index.js"]). See https://docs.max.ai/help/troubleshooting#plugin-install-fails-with-missing-max-extensions';
 export async function readOptionalPackageManifest(params: {
   runtime: PluginInstallRuntime;
   packageDir: string;
@@ -65,7 +65,7 @@ export async function readOptionalPackageManifest(params: {
   }
 }
 
-export function ensureAurotroneExtensions(params: { manifest: PackageManifest }):
+export function ensureMaxExtensions(params: { manifest: PackageManifest }):
   | {
       ok: true;
       entries: string[];
@@ -80,21 +80,21 @@ export function ensureAurotroneExtensions(params: { manifest: PackageManifest })
     return {
       ok: false,
       error: MISSING_EXTENSIONS_ERROR,
-      code: PLUGIN_INSTALL_ERROR_CODE.MISSING_AUROTRONE_EXTENSIONS,
+      code: PLUGIN_INSTALL_ERROR_CODE.MISSING_MAX_EXTENSIONS,
     };
   }
   if (resolved.status === "empty") {
     return {
       ok: false,
-      error: "package.json aurotrone.extensions is empty",
-      code: PLUGIN_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_EXTENSIONS,
+      error: "package.json max.extensions is empty",
+      code: PLUGIN_INSTALL_ERROR_CODE.EMPTY_MAX_EXTENSIONS,
     };
   }
   if (resolved.status === "invalid") {
     return {
       ok: false,
       error: resolved.error,
-      code: PLUGIN_INSTALL_ERROR_CODE.INVALID_AUROTRONE_EXTENSIONS,
+      code: PLUGIN_INSTALL_ERROR_CODE.INVALID_MAX_EXTENSIONS,
     };
   }
   return {
@@ -282,7 +282,7 @@ export async function runInstallSourceScan(params: {
     });
     return {
       ok: false,
-      error: `${params.subject} installation blocked: code safety scan failed (${String(err)}). Run "aurotrone security audit --deep" for details.`,
+      error: `${params.subject} installation blocked: code safety scan failed (${String(err)}). Run "max security audit --deep" for details.`,
       code: PLUGIN_INSTALL_ERROR_CODE.SECURITY_SCAN_FAILED,
     };
   }
@@ -388,7 +388,7 @@ export async function installPluginDirectoryIntoExtensions(params: {
     copyErrorPrefix: params.copyErrorPrefix,
     hasDeps: params.hasDeps,
     prepareOnly: params.prepareOnly,
-    omitAurotroneHostDependency: true,
+    omitMaxHostDependency: true,
     sourceHardlinks: params.sourceHardlinks ?? "reject",
     depsLogMessage: params.depsLogMessage,
     afterCopy: async (stagedDir: string) => {

@@ -11,8 +11,8 @@ import {
   type PluginDoctorContractModule,
 } from "../../plugins/doctor-contract-module.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { buildAcpDatabaseSessionKey } from "./session-meta-keys.js";
 import { createAcpMeta } from "./session-meta-lifecycle.test-support.js";
 import { readAcpSessionEntry, upsertAcpSessionMeta } from "./session-meta.js";
@@ -51,21 +51,21 @@ function seed(
 }
 
 it("inspects lazily and updates only the current owner", () =>
-  withAurotroneTestState({ label: "acp-doctor-owner" }, async ({ env, stateDir }) => {
+  withMaxTestState({ label: "acp-doctor-owner" }, async ({ env, stateDir }) => {
     const cfg = baseConfig;
     const work = { cfg, env, agentId: "work", sessionKey: "global" };
     const scope = { pluginId: "acpx", config: cfg, env };
     const readOnly = createPluginDoctorStateMigrationContext(scope);
     expect(readOnly.updateAcpSessionIdentity).toBeUndefined();
     expect(await readOnly.inspectAcpSessionClaims!()).toEqual({ claims: [], incomplete: [] });
-    await expect(fs.access(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toThrow();
+    await expect(fs.access(path.join(stateDir, "state", "max.sqlite"))).rejects.toThrow();
     for (const agentId of ["main", "work", "free-harness"]) {
       await seed(
         { cfg, env, agentId, sessionKey: agentId === "free-harness" ? freeKey : "global" },
         acpxMeta(`old-${agentId}`, `record-${agentId}`, `upstream-${agentId}`, 10),
       );
     }
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) =>
         db
           .prepare("UPDATE acp_sessions SET identity_json = ? WHERE session_key = ?")
@@ -105,7 +105,7 @@ it("inspects lazily and updates only the current owner", () =>
       runtimeSessionName: "owned-work",
       identity: { ...claim.meta.identity, acpxRecordId: "owned-record-work" },
     });
-    const normalized = runAurotroneStateWriteTransaction(
+    const normalized = runMaxStateWriteTransaction(
       ({ db }) =>
         db
           .prepare("SELECT resume_acpx_session_id FROM acp_sessions WHERE session_key = ?")
@@ -133,7 +133,7 @@ it("inspects lazily and updates only the current owner", () =>
 it.each(["global", "shared-project"])(
   "migrates %s from legacy ACPX state beside an unrelated free ACP session",
   (sessionKey) =>
-    withAurotroneTestState({ label: "acp-doctor-composition" }, async (state) => {
+    withMaxTestState({ label: "acp-doctor-composition" }, async (state) => {
       const { env, stateDir, workspaceDir } = state;
       const acpxStateDir = path.join(workspaceDir, "state");
       const explicit = sessionKey === "shared-project";
@@ -203,7 +203,7 @@ it.each(["global", "shared-project"])(
       expect(result.changes.length).toBeGreaterThan(0);
       const migrated = readAcpSessionEntry({ cfg, env, agentId: "work", sessionKey })?.acp;
       expect(migrated?.identity?.acpxRecordId).toEqual(
-        explicit ? "agent:work:shared-project" : expect.stringMatching(/^aurotrone-owner-v1-/),
+        explicit ? "agent:work:shared-project" : expect.stringMatching(/^max-owner-v1-/),
       );
       expect((await inspect!()).claims.find((claim) => claim.agentId === "free-harness")).toEqual(
         before.claims.find((claim) => claim.agentId === "free-harness"),
@@ -226,7 +226,7 @@ it.each(["global", "shared-project"])(
 it.each(["agent:retired:main", "agent:retired:acp:binding:configured", "global", "acp:bare"])(
   "rejects a retired configured or fixed-store claim %s",
   (sessionKey) =>
-    withAurotroneTestState({ label: "acp-doctor-retired" }, async ({ env, stateDir }) => {
+    withMaxTestState({ label: "acp-doctor-retired" }, async ({ env, stateDir }) => {
       const cfg = {
         agents: {
           ownership: "explicit" as const,

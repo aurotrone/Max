@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { finalizeAgentToolAvailability } from "./agent-tool-availability.js";
 import { finalizeAgentTools } from "./agent-tools.finalize.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -106,7 +106,7 @@ describe.each(["agent:main:main", "agent:main:subagent:child"])(
 );
 
 it("explains that non-main sandbox mode cannot run main-session sandbox exec", async () => {
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     tools: { exec: { host: "sandbox" } },
     agents: { entries: { main: {} }, defaults: { sandbox: { mode: "non-main" } } },
   };

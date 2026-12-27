@@ -1,6 +1,6 @@
 import { MessagePort } from "node:worker_threads";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it } from "vitest";
 import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { receiveAuthProfileUpdateValue } from "../agents/auth-profiles/store-update-transfer.js";
@@ -15,7 +15,7 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionRequest,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState as withState } from "../test-utils/max-test-state.js";
 import {
   createAgentDatabaseInspectionRefusal as inspectionRefusal,
   preparePendingAgentDatabase as preparePending,
@@ -23,11 +23,11 @@ import {
   recordAgentDatabaseAdmissions as recordAdmissions,
 } from "./agent-database-admission.js";
 import { publishAgentDeletionJournalStatus } from "./agent-deletion-journal-status.js";
-import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
-import { openAurotroneAgentDatabase as openAgentDb } from "./aurotrone-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
-import { captureAurotroneAgentDatabaseExecution as captureExecution } from "./aurotrone-agent-execution.js";
-import { resolveAurotroneStateSqlitePath as stateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { invalidateMaxAgentDatabaseValidation } from "./max-agent-db-validation-cache.js";
+import { openMaxAgentDatabase as openAgentDb } from "./max-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "./max-agent-execution-admission-contract.js";
+import { captureMaxAgentDatabaseExecution as captureExecution } from "./max-agent-execution.js";
+import { resolveMaxStateSqlitePath as stateSqlitePath } from "./max-state-db.paths.js";
 
 it.each([
   "normal-startup-normal",
@@ -132,7 +132,7 @@ it.each([
         );
       };
       const revokeIntegrity = () => {
-        invalidateAurotroneAgentDatabaseValidation(database.path, "a maintenance write");
+        invalidateMaxAgentDatabaseValidation(database.path, "a maintenance write");
         revokeSqliteDatabaseAdmissionsForPath(database.path);
         expect(readSqliteDatabaseIntegrityVerification(database.path)).toBeUndefined();
       };

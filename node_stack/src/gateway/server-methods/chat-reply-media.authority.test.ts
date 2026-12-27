@@ -5,14 +5,14 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { retainSessionEntryWorkerPublication } from "../../config/sessions/session-accessor.sqlite-entry-worker-publication.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { listManagedImageRecordEntries } from "../managed-image-record-store.js";
 import { loadSessionEntryAsync } from "../session-entry-load.test-support.js";
@@ -24,10 +24,10 @@ import {
 
 const SESSION_KEY = "agent:main:webchat:direct:media-authority";
 
-let state: AurotroneTestState;
+let state: MaxTestState;
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
   setRuntimeConfigSnapshot({});
 });
 
@@ -59,7 +59,7 @@ it.each([
     const audioSource = path.join(workspace, "speech.mp3");
     await fs.writeFile(imageSource, PNG_BYTES);
     await fs.writeFile(audioSource, AUDIO_BYTES);
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: { allow: ["read"], fs: { workspaceOnly: true } },
       agents: { entries: { main: { workspace } } },
     };
@@ -146,7 +146,7 @@ it.each([
 );
 
 it("preserves already-produced text after its turn is aborted", async () => {
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   setRuntimeConfigSnapshot(cfg);
   const scope = await captureWebchatReplyMediaScope({
     cfg,
@@ -181,8 +181,8 @@ it("joins a publication staged after media authority was captured", async () => 
     sessionKey: SESSION_KEY,
   });
   onTestFinished(scope.release);
-  const database = openAurotroneAgentDatabase({ agentId: "main" });
-  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
+  const database = openMaxAgentDatabase({ agentId: "main" });
+  const identity = readMaxAgentDatabaseIdentity(database).identity;
   if (typeof identity !== "string") {
     throw new Error("Expected durable session store");
   }

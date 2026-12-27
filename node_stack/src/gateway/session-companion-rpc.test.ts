@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { GatewayErrorDetailCodes } from "../../packages/gateway-protocol/src/index.js";
 import { withinTest } from "../../test/helpers/promise.js";
@@ -9,12 +9,12 @@ import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/ses
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
-import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
+import { runMaxAgentWriteAdmission } from "../state/max-agent-write-admission.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { SessionCompanionAskError } from "./session-companion-errors.js";
 import { sessionCompanionHandlers } from "./session-companion-rpc.js";
 import type { SessionCompanionService } from "./session-companion.js";
@@ -25,7 +25,7 @@ afterEach(() => {
   for (const owner of memoryOwners.splice(0)) {
     memorySessionActorOwners.closeDatabase(owner);
   }
-  closeAurotroneAgentDatabasesForTest();
+  closeMaxAgentDatabasesForTest();
 });
 
 async function invoke(
@@ -53,7 +53,7 @@ const success = (respond: ReturnType<typeof vi.fn>, result: unknown) =>
   expect(respond).toHaveBeenCalledWith(true, result);
 
 const withProfiles = (run: () => Promise<void>) =>
-  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  withMaxTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await captureRuntimeConfigAsyncReader()();
     await run();
   });
@@ -88,7 +88,7 @@ it("keeps a memory incognito source current through operator authority for durab
     const sessionKey = "agent:main:dashboard:incognito-companion-source";
     const location = {
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main" }),
     };
     memoryOwners.push(location);
     const created = await withSessionActorStorage(
@@ -348,7 +348,7 @@ it.each(["state", "reset"] as const)(
 );
 
 it("reads companion visibility while an unrelated writer remains admitted", async ({ signal }) => {
-  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withMaxTestState({ scenario: "minimal" }, async ({ env }) => {
     await captureRuntimeConfigAsyncReader()();
     const owner = ensureProfileForEmail("companion-owner@example.test");
     const client = viewer("companion-reader", "reader-connection");
@@ -372,7 +372,7 @@ it("reads companion visibility while an unrelated writer remains admitted", asyn
     state.mockClear();
 
     const gate = createEnteredGate();
-    const writer = runAurotroneAgentWriteAdmission({ agentId: "main", env }, gate.wait);
+    const writer = runMaxAgentWriteAdmission({ agentId: "main", env }, gate.wait);
     const reads: Array<ReturnType<typeof read>> = [];
     try {
       await withinTest(gate.entered, signal);

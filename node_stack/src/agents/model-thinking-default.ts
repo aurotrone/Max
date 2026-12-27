@@ -1,5 +1,5 @@
 import type { ThinkLevel } from "../auto-reply/thinking.shared.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
 import { buildConfiguredModelCatalog } from "./model-selection-shared.js";
 import { buildThinkingCatalog, resolveThinkingDefaultCore } from "./model-thinking-default-core.js";
@@ -10,7 +10,7 @@ export {
 } from "./model-thinking-default-core.js";
 
 export async function resolveThinkingDefaultWithRuntimeCatalogCore(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   provider: string;
   model: string;
   agentId?: string;

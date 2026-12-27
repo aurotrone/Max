@@ -1,4 +1,4 @@
-const TOOL_OPERATOR_HINT = Symbol.for("aurotrone.toolOperatorHint");
+const TOOL_OPERATOR_HINT = Symbol.for("max.toolOperatorHint");
 
 export function withToolOperatorHint<E>(error: E, hint: string): E {
   if (!(error instanceof Error) || !Object.isExtensible(error) || readToolOperatorHint(error)) {

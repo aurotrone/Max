@@ -7,7 +7,7 @@ import type { ExecSecurity } from "../infra/exec-approvals.js";
 import { nodeSandboxExecIsolationError } from "../infra/node-runner-inventory.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { findPathKey } from "../infra/path-prepend.js";
-import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.node-host.js";
+import type { MaxPluginNodeHostCommandIo } from "../plugins/types.node-host.js";
 import { getProcessSupervisor, type ManagedRun } from "../process/supervisor/index.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import {
@@ -58,7 +58,7 @@ function buildNodeExecutionEnv(
     ...env,
     ...(searchPath ? { [findPathKey(nodeEnv)]: searchPath } : {}),
     ...(context?.gitConfigFile && !managedGit ? { GIT_CONFIG_SYSTEM: context.gitConfigFile } : {}),
-    ...(context?.toolData ? { AUROTRONE_WORKER_TOOL_DATA: JSON.stringify(context.toolData) } : {}),
+    ...(context?.toolData ? { MAX_WORKER_TOOL_DATA: JSON.stringify(context.toolData) } : {}),
   };
 }
 
@@ -74,7 +74,7 @@ async function readNodeSandboxExecPolicy(
 
 export async function runNodeWorkerSandboxExec(params: {
   paramsJSON?: string | null;
-  io: AurotronePluginNodeHostCommandIo;
+  io: MaxPluginNodeHostCommandIo;
   workspace: Pick<NodeWorkerWorkspaceRuntime, "acquireManagedWorkspaceAsync" | "executionContext">;
   readPolicy?: (
     agentId: string | undefined,

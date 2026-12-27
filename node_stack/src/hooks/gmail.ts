@@ -1,8 +1,8 @@
-import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
+import { asPositiveFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueStringEntries } from "@max/normalization-core/string-normalization";
 import {
-  type AurotroneConfig,
+  type MaxConfig,
   DEFAULT_GATEWAY_PORT,
   type HooksGmailTailscaleMode,
   resolveGatewayPort,
@@ -21,13 +21,13 @@ export const DEFAULT_GMAIL_SERVE_PORT = 8788;
 export const DEFAULT_GMAIL_SERVE_PATH = "/gmail-pubsub";
 export const DEFAULT_GMAIL_MAX_BYTES = 20_000;
 export const DEFAULT_GMAIL_RENEW_MINUTES = 12 * 60;
-export const GMAIL_WATCH_PUSH_TOKEN_ENV = "AUROTRONE_GOG_WATCH_PUSH_TOKEN";
-export const GMAIL_WATCH_HOOK_TOKEN_ENV = "AUROTRONE_GOG_WATCH_HOOK_TOKEN";
+export const GMAIL_WATCH_PUSH_TOKEN_ENV = "MAX_GOG_WATCH_PUSH_TOKEN";
+export const GMAIL_WATCH_HOOK_TOKEN_ENV = "MAX_GOG_WATCH_HOOK_TOKEN";
 export const GMAIL_INSECURE_TOKEN_ARGS_WARNING =
   "Gmail is using legacy Gog token arguments. Other local users may read both the Gmail push token " +
-  "and the Aurotrone hook token and send authenticated requests to enabled Aurotrone hooks. " +
+  "and the Max hook token and send authenticated requests to enabled Max hooks. " +
   "Upgrade Gog to v0.48.0 or a build supporting --token-env and --hook-token-env, then restart the watcher. " +
-  "Run `aurotrone doctor --repair` to upgrade an eligible Homebrew installation.";
+  "Run `max doctor --repair` to upgrade an eligible Homebrew installation.";
 export type GmailTokenTransport = "env" | "legacy-argv";
 const DEFAULT_HOOKS_PATH = "/hooks";
 const GMAIL_WATCH_EXCLUDED_LABELS = "SPAM,TRASH,DRAFT,SENT";
@@ -104,7 +104,7 @@ export function buildDefaultHookUrl(
 }
 
 export function resolveGmailHookRuntimeConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   overrides: GmailHookOverrides,
 ): { ok: true; value: GmailHookRuntimeConfig } | { ok: false; error: string } {
   const hooks = cfg.hooks;

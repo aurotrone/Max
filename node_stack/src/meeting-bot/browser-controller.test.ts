@@ -79,7 +79,7 @@ function makeConfig(timeoutMs: number) {
     launch: true,
     reuseExistingTab: true,
     autoJoin: true,
-    guestName: "Aurotrone QA",
+    guestName: "Max QA",
     joinTimeoutMs: timeoutMs,
     waitForInCallMs: timeoutMs,
   };
@@ -181,7 +181,7 @@ describe("meeting browser leave ownership", () => {
       { departed: false, sessionConflict: true, sessionMatched: false },
       true,
       true,
-      "belongs to another Aurotrone meeting session",
+      "belongs to another Max meeting session",
     ],
     [{ departed: false, sessionMatched: false }, true, false, "could not verify"],
     [{ departed: true }, false, true, "kept the reused browser tab open"],

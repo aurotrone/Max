@@ -2,7 +2,7 @@ import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readStringValue,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { parseGatewayClientPortOption } from "../cli/gateway-port-option.js";
 import { parseTimeoutMsWithFallback } from "../cli/parse-timeout.js";
@@ -391,7 +391,7 @@ export async function gatewayStatusCommand(
   if (localCertificate && !localCertificate.ok && localCertificate.error) {
     warnings.push({
       code: "local_tls_runtime_unavailable",
-      message: `Local gateway TLS is enabled but Aurotrone could not load the local certificate fingerprint: ${localCertificate.error}`,
+      message: `Local gateway TLS is enabled but Max could not load the local certificate fingerprint: ${localCertificate.error}`,
       targetIds: ["localLoopback"],
     });
   }
@@ -399,7 +399,7 @@ export async function gatewayStatusCommand(
     warnings.push({
       code: "no_gateway_reachable",
       message:
-        "No gateway answered any check and Bonjour discovery returned no local gateways. Run `aurotrone gateway status --deep --require-rpc` to inspect service state, config paths, listener owners, and logs; include `ss -ltnp` or `lsof -nP -iTCP:<port> -sTCP:LISTEN` for the configured port when filing a report.",
+        "No gateway answered any check and Bonjour discovery returned no local gateways. Run `max gateway status --deep --require-rpc` to inspect service state, config paths, listener owners, and logs; include `ss -ltnp` or `lsof -nP -iTCP:<port> -sTCP:LISTEN` for the configured port when filing a report.",
       targetIds: probePass.probed.map((entry) => entry.target.id),
     });
   }

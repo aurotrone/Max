@@ -1,9 +1,9 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 
-function talkConfig(entry: Record<string, unknown>): AurotroneConfig {
+function talkConfig(entry: Record<string, unknown>): MaxConfig {
   return { channels: { "nextcloud-talk": entry } } as never;
 }
 

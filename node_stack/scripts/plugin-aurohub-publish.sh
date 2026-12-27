@@ -97,10 +97,10 @@ if [[ "${packed_mode}" == "true" && ! -f "${auropack_path}" ]]; then
   exit 2
 fi
 
-aurohub_cli="$(shell_path "${AUROTRONE_AUROHUB_CLI:-}")"
+aurohub_cli="$(shell_path "${MAX_AUROHUB_CLI:-}")"
 if [[ -n "${aurohub_cli}" ]]; then
   if [[ "${aurohub_cli}" != /* || ! -x "${aurohub_cli}" ]]; then
-    echo "AUROTRONE_AUROHUB_CLI must be an absolute executable path" >&2
+    echo "MAX_AUROHUB_CLI must be an absolute executable path" >&2
     exit 1
   fi
 else
@@ -114,7 +114,7 @@ fi
 if [[ "${packed_mode}" == "true" ]]; then
   package_name="${EXPECTED_AUROHUB_PACKAGE_NAME:-}"
   package_version="${EXPECTED_AUROHUB_PACKAGE_VERSION:-}"
-  if [[ ! "${package_name}" =~ ^@aurotrone/[a-z0-9][a-z0-9._-]*$ ]]; then
+  if [[ ! "${package_name}" =~ ^@max/[a-z0-9][a-z0-9._-]*$ ]]; then
     echo "EXPECTED_AUROHUB_PACKAGE_NAME is invalid." >&2
     exit 2
   fi
@@ -127,19 +127,19 @@ else
   package_version="$(node -e 'const pkg = require(require("node:path").resolve(process.argv[1], "package.json")); console.log(pkg.version)' "${package_source}")"
 fi
 publish_tag="${PACKAGE_TAG:-latest}"
-source_repo="${SOURCE_REPO:-${GITHUB_REPOSITORY:-aurotrone/aurotrone}}"
+source_repo="${SOURCE_REPO:-${GITHUB_REPOSITORY:-max/Max}}"
 source_commit="${SOURCE_COMMIT:-$(git -C "${invocation_root}" rev-parse HEAD)}"
 source_ref="${SOURCE_REF:-$(git -C "${invocation_root}" symbolic-ref -q HEAD || true)}"
 aurohub_workdir="${AURODHUB_WORKDIR:-${AUROHUB_WORKDIR:-${invocation_root}}}"
-manual_override_reason="${AUROTRONE_AUROHUB_MANUAL_OVERRIDE_REASON:-}"
-package_family="${AUROTRONE_AUROHUB_PACKAGE_FAMILY:-}"
+manual_override_reason="${MAX_AUROHUB_MANUAL_OVERRIDE_REASON:-}"
+package_family="${MAX_AUROHUB_PACKAGE_FAMILY:-}"
 if [[ -n "${package_family}" && "${package_family}" != "bundle-plugin" && "${package_family}" != "code-plugin" ]]; then
-  echo "AUROTRONE_AUROHUB_PACKAGE_FAMILY must be code-plugin or bundle-plugin when set." >&2
+  echo "MAX_AUROHUB_PACKAGE_FAMILY must be code-plugin or bundle-plugin when set." >&2
   exit 2
 fi
-release_git_dir="${AUROTRONE_AUROHUB_RELEASE_GIT_DIR:-}"
-release_tag="${AUROTRONE_AUROHUB_RELEASE_TAG:-}"
-release_target_sha="${AUROTRONE_AUROHUB_TARGET_SHA:-}"
+release_git_dir="${MAX_AUROHUB_RELEASE_GIT_DIR:-}"
+release_tag="${MAX_AUROHUB_RELEASE_TAG:-}"
+release_target_sha="${MAX_AUROHUB_TARGET_SHA:-}"
 release_binding_count=0
 for release_binding_value in "${release_git_dir}" "${release_tag}" "${release_target_sha}"; do
   if [[ -n "${release_binding_value}" ]]; then
@@ -147,7 +147,7 @@ for release_binding_value in "${release_git_dir}" "${release_tag}" "${release_ta
   fi
 done
 if [[ "${release_binding_count}" != "0" && "${release_binding_count}" != "3" ]]; then
-  echo "AUROTRONE_AUROHUB_RELEASE_GIT_DIR, AUROTRONE_AUROHUB_RELEASE_TAG, and AUROTRONE_AUROHUB_TARGET_SHA must be provided together." >&2
+  echo "MAX_AUROHUB_RELEASE_GIT_DIR, MAX_AUROHUB_RELEASE_TAG, and MAX_AUROHUB_TARGET_SHA must be provided together." >&2
   exit 2
 fi
 if [[ "${release_binding_count}" == "3" ]]; then
@@ -157,7 +157,7 @@ if [[ "${release_binding_count}" == "3" ]]; then
   fi
 fi
 
-pack_dir="$(mktemp -d "$(shell_path "${RUNNER_TEMP:-/tmp}")/aurotrone-aurohub-pack.XXXXXX")"
+pack_dir="$(mktemp -d "$(shell_path "${RUNNER_TEMP:-/tmp}")/max-aurohub-pack.XXXXXX")"
 cleanup() {
   rm -rf "${pack_dir}"
 }
@@ -176,7 +176,7 @@ pack_cmd=(
 )
 
 build_package_runtime() {
-  if [[ "${AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "0" || "${AUROTRONE_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "false" ]]; then
+  if [[ "${MAX_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "0" || "${MAX_PLUGIN_NPM_RUNTIME_BUILD:-1}" == "false" ]]; then
     echo "Package-local runtime build: skipped"
     return
   fi
@@ -193,7 +193,7 @@ echo "Resolved source repo: ${source_repo}"
 echo "Resolved source commit: ${source_commit}"
 echo "Resolved source ref: ${source_ref:-<missing>}"
 echo "Resolved AuroHub workdir: ${aurohub_workdir}"
-echo "Publish auth: ${AUROTRONE_AUROHUB_AUTH_LABEL:-GitHub Actions OIDC via AuroHub short-lived token}"
+echo "Publish auth: ${MAX_AUROHUB_AUTH_LABEL:-GitHub Actions OIDC via AuroHub short-lived token}"
 
 if [[ "${packed_mode}" == "false" ]]; then
   printf 'Pack command: AUROHUB_WORKDIR=%q' "${aurohub_workdir}"
@@ -210,7 +210,7 @@ if [[ "${packed_mode}" == "false" ]]; then
 
 
   AUROHUB_WORKDIR="${aurohub_workdir}" \
-    AUROTRONE_NPM_PACKAGE_LOCK_REPO_ROOT="${invocation_root}" \
+    MAX_NPM_PACKAGE_LOCK_REPO_ROOT="${invocation_root}" \
     node "${repo_root}/scripts/lib/plugin-npm-package-manifest.mjs" --run "${package_dir}" ${metadata_args[@]+"${metadata_args[@]}"} -- \
     "${BASH}" -c 'exec "$@"' aurohub-pack "${pack_cmd[@]}" > "${pack_json}"
   pack_output="$(cat "${pack_json}")"
@@ -248,9 +248,9 @@ fi
 echo "Resolved AuroPack: ${auropack_path}"
 
 if [[ "${mode}" == "--pack" ]]; then
-  output_dir="$(shell_path "${AUROTRONE_AUROHUB_PACK_OUTPUT_DIR:-}")"
+  output_dir="$(shell_path "${MAX_AUROHUB_PACK_OUTPUT_DIR:-}")"
   if [[ -z "${output_dir}" ]]; then
-    echo "AUROTRONE_AUROHUB_PACK_OUTPUT_DIR is required for --pack" >&2
+    echo "MAX_AUROHUB_PACK_OUTPUT_DIR is required for --pack" >&2
     exit 2
   fi
   mkdir -p "${output_dir}"
@@ -285,9 +285,9 @@ if [[ "${packed_mode}" == "true" ]]; then
   verify_packed_identity
 fi
 
-aurohub_timeout_seconds="${AUROTRONE_AUROHUB_PUBLISH_ATTEMPT_TIMEOUT_SECONDS:-300}"
+aurohub_timeout_seconds="${MAX_AUROHUB_PUBLISH_ATTEMPT_TIMEOUT_SECONDS:-300}"
 if [[ ! "${aurohub_timeout_seconds}" =~ ^[1-9][0-9]*$ || "${aurohub_timeout_seconds}" -gt 900 ]]; then
-  echo "AUROTRONE_AUROHUB_PUBLISH_ATTEMPT_TIMEOUT_SECONDS must be an integer from 1 through 900." >&2
+  echo "MAX_AUROHUB_PUBLISH_ATTEMPT_TIMEOUT_SECONDS must be an integer from 1 through 900." >&2
   exit 2
 fi
 timeout_bin=""
@@ -396,14 +396,14 @@ if [[ "${mode}" == "--dry-run" ]]; then
   exit 0
 fi
 
-publish_attempts="${AUROTRONE_AUROHUB_PUBLISH_ATTEMPTS:-8}"
-publish_retry_delay="${AUROTRONE_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS:-60}"
+publish_attempts="${MAX_AUROHUB_PUBLISH_ATTEMPTS:-8}"
+publish_retry_delay="${MAX_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS:-60}"
 if [[ ! "${publish_attempts}" =~ ^[1-9][0-9]*$ || "${publish_attempts}" -gt 12 ]]; then
-  echo "AUROTRONE_AUROHUB_PUBLISH_ATTEMPTS must be an integer from 1 through 12." >&2
+  echo "MAX_AUROHUB_PUBLISH_ATTEMPTS must be an integer from 1 through 12." >&2
   exit 2
 fi
 if [[ ! "${publish_retry_delay}" =~ ^[1-9][0-9]*$ || "${publish_retry_delay}" -gt 300 ]]; then
-  echo "AUROTRONE_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS must be an integer from 1 through 300." >&2
+  echo "MAX_AUROHUB_PUBLISH_RETRY_DELAY_SECONDS must be an integer from 1 through 300." >&2
   exit 2
 fi
 

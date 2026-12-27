@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { noteBackupDoctorHint } from "../commands/backup-health.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
   checkGatewayAuthRepairPending,
   runGatewayAuthHealth,
@@ -438,7 +438,7 @@ export function resolveInitialDoctorHealthContributions(params: {
       pending: "diagnostic-only",
       placement: "after-restart",
       healthChecks: {
-        description: "Low disk space around the Aurotrone state directory is a finding.",
+        description: "Low disk space around the Max state directory is a finding.",
         defaultEnabled: false,
         async detect(ctx) {
           const { collectDiskSpaceHealthFindings } =
@@ -669,7 +669,7 @@ export function resolveInitialDoctorHealthContributions(params: {
           maybeRepairSandboxRegistryFiles,
           noteSandboxScopeWarnings,
         } = await import("../commands/doctor-sandbox.js");
-        const maintenance = getAurotroneDatabaseMaintenanceScope();
+        const maintenance = getMaxDatabaseMaintenanceScope();
         await maybeRepairSandboxRegistryFiles(ctx.prompter, () => {
           if (!maintenance) {
             throw new Error(

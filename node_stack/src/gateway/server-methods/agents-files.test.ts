@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createSandbox } from "../../agents/sandbox/fs-bridge.test-helpers.js";
@@ -41,10 +41,10 @@ function registerFileTests(storage: "local" | "remote") {
 
   beforeEach(() => {
     broadcast.mockReset();
-    workspace = fs.realpathSync(tempDirs.make("aurotrone-agent-files-"));
+    workspace = fs.realpathSync(tempDirs.make("max-agent-files-"));
     storageDir = workspace;
     if (storage === "remote") {
-      storageDir = fs.realpathSync(tempDirs.make("aurotrone-remote-agent-files-"));
+      storageDir = fs.realpathSync(tempDirs.make("max-remote-agent-files-"));
       remoteBridge = createRemoteShellSandboxFsBridge({
         sandbox: createSandbox({ workspaceDir: workspace, agentWorkspaceDir: workspace }),
         runtime: {
@@ -178,7 +178,7 @@ function registerFileTests(storage: "local" | "remote") {
     writeFile(original);
     const originalStorage = storageDir;
     const expectedWorkspace = workspace;
-    workspace = fs.realpathSync(tempDirs.make("aurotrone-replacement-workspace-"));
+    workspace = fs.realpathSync(tempDirs.make("max-replacement-workspace-"));
     storageDir = workspace;
     writeFile(edited);
     expectRpcFailure(

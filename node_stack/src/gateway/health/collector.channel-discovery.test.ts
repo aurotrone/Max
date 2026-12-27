@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as ingressHealth from "../../channels/message/ingress-queue-health.js";
 import * as packageState from "../../channels/plugins/package-state-probes.js";
@@ -8,7 +8,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../../config/plugin-auto-enable.test-helpers.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import * as deliveryQueueState from "../../infra/delivery-queue-sqlite.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
@@ -19,22 +19,22 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createRecordedAccountSnapshots } from "../server-methods/channels.status.test-helpers.js";
 import { collectGatewayHealthSnapshot as collectHealth } from "./collector.js";
 import { createTelegramIngressPressure } from "./delivery-queue.test-support.js";
 
-let state: AurotroneTestState | undefined;
-const agents: AurotroneConfig["agents"] = {
+let state: MaxTestState | undefined;
+const agents: MaxConfig["agents"] = {
   ownership: "explicit",
   defaults: { systemAgent: { agentId: "main" } },
   entries: { main: {} },
 };
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({ label: "health-discovery" });
+  state = await createMaxTestState({ label: "health-discovery" });
   vi.spyOn(configRuntime, "getRuntimeConfig").mockReturnValue({ agents });
   setActivePluginRegistry(createTestRegistry([]));
 });
@@ -48,7 +48,7 @@ afterEach(async () => {
 });
 
 it("reports admitted and unavailable channels without credential discovery or public leaks", async () => {
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents,
     bindings: [{ agentId: "main", match: { channel: "admitted-chat", accountId: "bound" } }],
     channels: {
@@ -67,7 +67,7 @@ it("reports admitted and unavailable channels without credential discovery or pu
   setGatewayPluginMetadataSnapshot(createPluginMetadataSnapshot({ config, manifestRegistry }), {
     config,
   });
-  const resolveAccount = (_cfg: AurotroneConfig, accountId?: string | null) => {
+  const resolveAccount = (_cfg: MaxConfig, accountId?: string | null) => {
     if (accountId !== "primary" && accountId !== "bound") {
       throw new Error("admitted account has no current operational configuration");
     }

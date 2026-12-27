@@ -1,8 +1,8 @@
-import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
-import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
-import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
-import { SsrFBlockedError } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { pruneMapToMaxSize } from "max/plugin-sdk/collection-runtime";
+import { sha256Hex } from "max/plugin-sdk/node-crypto-runtime";
+import { parseStrictPositiveInteger } from "max/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "max/plugin-sdk/provider-http";
+import { SsrFBlockedError } from "max/plugin-sdk/ssrf-runtime";
 import { fetchWithSsrFGuard, type RuntimeEnv } from "../runtime-api.js";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
 import { resolveNextcloudTalkApiCredentials } from "./api-credentials.js";

@@ -1,11 +1,11 @@
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import type { PluginsInspectResult } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { mergeConfiguredBundleMcpServers } from "../agents/bundle-mcp-config.js";
 import { partitionMcpServersByConnectionScope } from "../agents/mcp-connection-resolver.js";
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
 import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import { resolveRuntimeConfigCacheKey } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadEnabledBundleMcpConfig, loadPluginDeclaredMcpServers } from "./bundle-mcp.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import type { PluginMcpAuthDeclarations } from "./plugin-cache-metadata.js";
@@ -30,7 +30,7 @@ export function resolveOperatorMcpOAuthConfig(serverName: string, server: unknow
 }
 
 function resolvePluginMcpAuthDeclarations(
-  config: AurotroneConfig,
+  config: MaxConfig,
   metadata: PluginMetadataSnapshot,
 ): PluginMcpAuthDeclarations {
   const cache = getPluginMetadataSnapshotCache(metadata);
@@ -70,7 +70,7 @@ function resolvePluginMcpAuthDeclarations(
 }
 
 export function resolveOperatorMcpOAuthConnection(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   metadata?: PluginMetadataSnapshot;
   serverName: string;
 }) {
@@ -99,7 +99,7 @@ export function listPluginMcpOAuthEndpoints(
 
 export async function clearRemovedPluginMcpOAuth(params: {
   endpoints: readonly PluginMcpOAuthEndpoint[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   assertCurrent: () => void;
 }): Promise<string[]> {
   const { clearMcpOAuthServer } = await import("../agents/mcp-oauth.js");
@@ -128,7 +128,7 @@ export async function clearRemovedPluginMcpOAuth(params: {
 }
 
 export async function readPluginMcpAuthStatus(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   pluginId: string;
   metadata: PluginMetadataSnapshot;
 }): Promise<PluginsInspectResult["mcpAuth"]> {

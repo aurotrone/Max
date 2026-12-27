@@ -8,7 +8,7 @@ describe("applyParentDefaultHelpAction (#73077)", () => {
   let originalEnv: ReturnType<typeof captureEnv>;
   beforeEach(() => {
     originalExitCode = process.exitCode;
-    originalEnv = captureEnv(["AUROTRONE_SUPPRESS_HELP_BANNER"]);
+    originalEnv = captureEnv(["MAX_SUPPRESS_HELP_BANNER"]);
     process.exitCode = undefined;
   });
   afterEach(() => {
@@ -29,7 +29,7 @@ describe("applyParentDefaultHelpAction (#73077)", () => {
     const parent = buildParent();
     const suppressHelpBannerValues: Array<string | undefined> = [];
     const helpSpy = vi.spyOn(parent, "outputHelp").mockImplementation(() => {
-      suppressHelpBannerValues.push(process.env.AUROTRONE_SUPPRESS_HELP_BANNER);
+      suppressHelpBannerValues.push(process.env.MAX_SUPPRESS_HELP_BANNER);
     });
     expect(isParentDefaultHelpAction(parent)).toBe(false);
     applyParentDefaultHelpAction(parent);
@@ -37,7 +37,7 @@ describe("applyParentDefaultHelpAction (#73077)", () => {
     await parent.parent!.parseAsync(["node", "test", "parent"]);
     expect(helpSpy).toHaveBeenCalledTimes(1);
     expect(suppressHelpBannerValues).toEqual(["1"]);
-    expect(process.env.AUROTRONE_SUPPRESS_HELP_BANNER).toBeUndefined();
+    expect(process.env.MAX_SUPPRESS_HELP_BANNER).toBeUndefined();
     expect(process.exitCode).toBe(0);
   });
 

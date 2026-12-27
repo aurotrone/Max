@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AurotroneConfig, SecurityConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig, SecurityConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { normalizePositiveInt, normalizePositiveTimerMs } from "../secrets/shared.js";
@@ -66,7 +66,7 @@ export type InstallPolicySource = {
     | "npm"
     | "upload"
     | "workspace";
-  authority: "aurotrone" | "official" | "third-party" | "unknown" | "user";
+  authority: "max" | "official" | "third-party" | "unknown" | "user";
   mutable: boolean;
   network: boolean;
 };
@@ -296,7 +296,7 @@ function resolveConfiguredTargets(
 }
 
 export async function validateInstallPolicyStatic(
-  config: AurotroneConfig | undefined,
+  config: MaxConfig | undefined,
 ): Promise<InstallPolicyStaticValidation> {
   const policy = config?.security?.installPolicy;
   if (!policy || policy.enabled !== true) {
@@ -347,7 +347,7 @@ export async function validateInstallPolicyStatic(
 }
 
 export async function runInstallPolicy(params: {
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   env?: NodeJS.ProcessEnv;
   logger?: {
     debug?: (message: string) => void;
@@ -372,7 +372,7 @@ export async function runInstallPolicy(params: {
       const { captureRuntimeConfigAsyncReader } = await import("../config/io.js");
       config = await captureRuntimeConfigAsyncReader({ skipPluginValidation: true })();
     } catch (err) {
-      return failClosed(`could not load Aurotrone config (${formatErrorMessage(err)})`);
+      return failClosed(`could not load Max config (${formatErrorMessage(err)})`);
     }
   }
 
@@ -393,7 +393,7 @@ export async function runInstallPolicy(params: {
 
   const input = JSON.stringify({
     protocolVersion: 1,
-    aurotroneVersion: resolveRuntimeServiceVersion(params.env ?? process.env),
+    maxVersion: resolveRuntimeServiceVersion(params.env ?? process.env),
     ...params.request,
   });
   if (Buffer.byteLength(input, "utf8") > DEFAULT_MAX_REQUEST_BYTES) {
@@ -494,7 +494,7 @@ function formatDecisionContext(request: InstallPolicyRequest): string {
 }
 
 export async function probeInstallPolicy(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env?: NodeJS.ProcessEnv;
   logger?: {
     debug?: (message: string) => void;

@@ -2,7 +2,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { createNativeTypeScriptProject } from "../../scripts/lib/native-typescript.mts";
 import * as native from "../infra/sqlite-transaction.js";
-import { ensureAurotroneAgentStandingIntentsSchema } from "../state/aurotrone-agent-standing-intents-schema.js";
+import { ensureMaxAgentStandingIntentsSchema } from "../state/max-agent-standing-intents-schema.js";
 import * as worker from "./sqlite-worker-runtime.js";
 
 const transactionNames = [
@@ -133,15 +133,15 @@ const fenced: Promise<number> = fenceForward(() => 7);
 runSqliteSourceFence(fence, inOperation, async () => 7);
 // @ts-expect-error a reserved producer must retain its asynchronous union branch
 runSqliteSourceFence(fence, inOperation, mixed);
-worker.ensureAurotroneAgentStandingIntentsSchema(database, forward);
+worker.ensureMaxAgentStandingIntentsSchema(database, forward);
 // @ts-expect-error schema transaction runners must also finish synchronously
-worker.ensureAurotroneAgentStandingIntentsSchema(database, async (install) => install());
+worker.ensureMaxAgentStandingIntentsSchema(database, async (install) => install());
 // @ts-expect-error mixed schema runner results retain their asynchronous branch
-worker.ensureAurotroneAgentStandingIntentsSchema(database, (install) => Math.random() ? install() : Promise.resolve());
+worker.ensureMaxAgentStandingIntentsSchema(database, (install) => Math.random() ? install() : Promise.resolve());
 // @ts-expect-error declared mixed schema runners must remain synchronous
-worker.ensureAurotroneAgentStandingIntentsSchema(database, mixedCommit);
+worker.ensureMaxAgentStandingIntentsSchema(database, mixedCommit);
 // @ts-expect-error PromiseLike schema runners must remain synchronous
-worker.ensureAurotroneAgentStandingIntentsSchema(database, thenableCommit);
+worker.ensureMaxAgentStandingIntentsSchema(database, thenableCommit);
 // @ts-expect-error a guarded transaction cannot serve arbitrary unconstrained callbacks
 const unguarded: <Result>(operation: () => Result) => Result = forward;
 const object: { id: string } = worker.runSqliteReadSnapshotSync(database, () => ({ id: "fixture" }));
@@ -175,7 +175,7 @@ it("retains the native function identities and their runtime transaction guards"
   for (const name of [...transactionNames, "runSqliteSingleStatementSync"] as const) {
     expect(worker[name]).toBe(native[name]);
   }
-  expect(worker.ensureAurotroneAgentStandingIntentsSchema).toBe(
-    ensureAurotroneAgentStandingIntentsSchema,
+  expect(worker.ensureMaxAgentStandingIntentsSchema).toBe(
+    ensureMaxAgentStandingIntentsSchema,
   );
 });

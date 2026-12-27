@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { probeTreeClone } from "@aurotrone/fs-safe/copy";
-import { decodeMountInfoPath } from "@aurotrone/normalization-core/mountinfo-path";
-import type { Result } from "@aurotrone/normalization-core/result";
+import { probeTreeClone } from "@max/fs-safe/copy";
+import { decodeMountInfoPath } from "@max/normalization-core/mountinfo-path";
+import type { Result } from "@max/normalization-core/result";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { hasErrnoCode } from "./errno.js";
 

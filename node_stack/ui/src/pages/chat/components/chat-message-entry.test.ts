@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { ChatQueueItem } from "../../../lib/chat/chat-types.ts";
 import { flush } from "../../../test-helpers/solid-settle.ts";
@@ -31,9 +31,9 @@ function saved(
   role: string,
   content: string,
   timestamp: number,
-  __aurotrone: Record<string, unknown>,
+  __max: Record<string, unknown>,
 ) {
-  return { role, content, timestamp, __aurotrone };
+  return { role, content, timestamp, __max };
 }
 
 async function setupEntryTranscript(messages: unknown[] = []) {
@@ -168,7 +168,7 @@ describe("chat transcript entry lifecycle", () => {
       role: "user",
       content: input.text,
       timestamp: input.createdAt,
-      __aurotrone: { id: input.id, seq: index + 1, idempotencyKey: input.sendRunId },
+      __max: { id: input.id, seq: index + 1, idempotencyKey: input.sendRunId },
     }));
     view.set({ queue: [] });
     const settledBubbles = bubbles(view.container).filter((bubble) => bubble.dataset.messageText);
@@ -255,7 +255,7 @@ describe("chat transcript entry lifecycle", () => {
     });
     for (const [stage, message] of [
       ["live terminal", rememberLiveTerminalRun(terminal, runId)],
-      ["canonical history", { ...terminal, __aurotrone: { id: "answer", runId, seq: 4 } }],
+      ["canonical history", { ...terminal, __max: { id: "answer", runId, seq: 4 } }],
     ] as const) {
       view.props.messages = [...history, message];
       view.update();
@@ -307,8 +307,8 @@ describe("chat transcript entry lifecycle", () => {
         content: commentary,
         timestamp: 2_000,
         phase: "commentary",
-        aurotroneStreamFallback: { source: "segment", itemId: "commentary-1", runId },
-        __aurotrone: { id: "saved-commentary", runId, seq: 2 },
+        maxStreamFallback: { source: "segment", itemId: "commentary-1", runId },
+        __max: { id: "saved-commentary", runId, seq: 2 },
       },
     ];
     view.set({ streamSegments: [] });

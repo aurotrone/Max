@@ -43,8 +43,8 @@ it("keeps the same saved label readable after a live-runtime round trip", async 
     name: "Alpha Research Extended Context Model",
     reasoning: true,
     available: true,
-    agentRuntime: { id: "aurotrone", source: "model" },
-    runtimeChoices: ["aurotrone", "codex"].map((id) => ({
+    agentRuntime: { id: "max", source: "model" },
+    runtimeChoices: ["max", "codex"].map((id) => ({
       agentRuntime: { id, source: "model" },
       available: true,
     })),

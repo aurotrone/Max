@@ -10,7 +10,7 @@ describe("startGatewayClientWhenEventLoopReady", () => {
     const completed = vi.fn();
     const readiness = startGatewayClientWhenEventLoopReady(client, {
       clientOptions: {
-        env: { AUROTRONE_CONNECT_CHALLENGE_TIMEOUT_MS: "6000" },
+        env: { MAX_CONNECT_CHALLENGE_TIMEOUT_MS: "6000" },
       },
     });
     void readiness.then(completed);

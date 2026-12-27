@@ -8,39 +8,39 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-if [[ -n "${AUROTRONE_SELECTED_SHA:-}" ]]; then
+if [[ -n "${MAX_SELECTED_SHA:-}" ]]; then
   node "$ROOT_DIR/scripts/lib/frozen-target-source.mjs" validate \
-    "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" "$AUROTRONE_SELECTED_SHA"
+    "${MAX_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" "$MAX_SELECTED_SHA"
 fi
-IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-gateway-network-e2e" AUROTRONE_GATEWAY_NETWORK_E2E_IMAGE)"
-SKIP_BUILD="${AUROTRONE_GATEWAY_NETWORK_E2E_SKIP_BUILD:-0}"
+IMAGE_NAME="$(docker_e2e_resolve_image "max-gateway-network-e2e" MAX_GATEWAY_NETWORK_E2E_IMAGE)"
+SKIP_BUILD="${MAX_GATEWAY_NETWORK_E2E_SKIP_BUILD:-0}"
 
 PORT="18789"
 TOKEN="e2e-$(date +%s)-$$"
-NET_NAME="aurotrone-net-e2e-$$"
-GW_NAME="aurotrone-gateway-e2e-$$"
+NET_NAME="max-net-e2e-$$"
+GW_NAME="max-gateway-e2e-$$"
 SUSPENSION_STATE_PATH="/tmp/gateway-network-suspension.json"
 CAPABILITIES_DIR=""
 CAPABILITIES_PATH=""
 CAPABILITIES_CONTAINER_PATH="/tmp/gateway-network-output/capabilities.json"
 CAPABILITIES_HOST_USER="$(id -u)"
 CAPABILITIES_HOST_GROUP="$(id -g)"
-DOCKER_COMMAND_TIMEOUT="${AUROTRONE_GATEWAY_NETWORK_DOCKER_COMMAND_TIMEOUT:-600s}"
-CLIENT_TIMEOUT="${AUROTRONE_GATEWAY_NETWORK_CLIENT_TIMEOUT:-90s}"
+DOCKER_COMMAND_TIMEOUT="${MAX_GATEWAY_NETWORK_DOCKER_COMMAND_TIMEOUT:-600s}"
+CLIENT_TIMEOUT="${MAX_GATEWAY_NETWORK_CLIENT_TIMEOUT:-90s}"
 CLIENT_LIMIT_ENV_ARGS=()
-if [[ -n "${AUROTRONE_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS+x}" ]]; then
+if [[ -n "${MAX_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS+x}" ]]; then
   CLIENT_CONNECT_TIMEOUT_MS="$(
-    docker_e2e_read_positive_int_env AUROTRONE_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS 80000
+    docker_e2e_read_positive_int_env MAX_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS 80000
   )"
   CLIENT_LIMIT_ENV_ARGS+=(
-    -e "AUROTRONE_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS=$CLIENT_CONNECT_TIMEOUT_MS"
+    -e "MAX_GATEWAY_NETWORK_CLIENT_CONNECT_TIMEOUT_MS=$CLIENT_CONNECT_TIMEOUT_MS"
   )
-elif [[ -n "${AUROTRONE_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS+x}" ]]; then
+elif [[ -n "${MAX_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS+x}" ]]; then
   CONNECT_READY_TIMEOUT_MS="$(
-    docker_e2e_read_positive_int_env AUROTRONE_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS 80000
+    docker_e2e_read_positive_int_env MAX_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS 80000
   )"
   CLIENT_LIMIT_ENV_ARGS+=(
-    -e "AUROTRONE_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS=$CONNECT_READY_TIMEOUT_MS"
+    -e "MAX_GATEWAY_NETWORK_CONNECT_READY_TIMEOUT_MS=$CONNECT_READY_TIMEOUT_MS"
   )
 fi
 
@@ -79,23 +79,23 @@ docker_e2e_docker_cmd run -d \
   "${DOCKER_E2E_HARNESS_ARGS[@]}" \
   --name "$GW_NAME" \
   --network "$NET_NAME" \
-  -e "AUROTRONE_GATEWAY_TOKEN=$TOKEN" \
-  -e "AUROTRONE_SKIP_CHANNELS=1" \
-  -e "AUROTRONE_SKIP_GMAIL_WATCHER=1" \
-  -e "AUROTRONE_SKIP_CRON=1" \
-  -e "AUROTRONE_SKIP_CANVAS_HOST=1" \
+  -e "MAX_GATEWAY_TOKEN=$TOKEN" \
+  -e "MAX_SKIP_CHANNELS=1" \
+  -e "MAX_SKIP_GMAIL_WATCHER=1" \
+  -e "MAX_SKIP_CRON=1" \
+  -e "MAX_SKIP_CANVAS_HOST=1" \
   "$IMAGE_NAME" \
-  bash -lc "set -euo pipefail; source scripts/lib/aurotrone-e2e-instance.sh; entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"; $gateway_setup; aurotrone_e2e_exec_gateway \"\$entry\" $PORT lan /tmp/gateway-net-e2e.log" >/dev/null
+  bash -lc "set -euo pipefail; source scripts/lib/max-e2e-instance.sh; entry=\"\$(max_e2e_resolve_entrypoint)\"; $gateway_setup; max_e2e_exec_gateway \"\$entry\" $PORT lan /tmp/gateway-net-e2e.log" >/dev/null
 
 echo "Waiting for gateway to come up..."
-if ! docker_e2e_wait_container_bash "$GW_NAME" 180 0.5 "source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_probe_tcp 127.0.0.1 $PORT"; then
+if ! docker_e2e_wait_container_bash "$GW_NAME" 180 0.5 "source scripts/lib/max-e2e-instance.sh; max_e2e_probe_tcp 127.0.0.1 $PORT"; then
   echo "Gateway failed to start"
   docker_e2e_tail_container_file_if_running "$GW_NAME" /tmp/gateway-net-e2e.log 120
   exit 1
 fi
 
 echo "Running client container (connect + health)..."
-CAPABILITIES_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-gateway-network-capabilities.XXXXXX")"
+CAPABILITIES_DIR="$(mktemp -d "${TMPDIR:-/tmp}/max-gateway-network-capabilities.XXXXXX")"
 CAPABILITIES_PATH="$CAPABILITIES_DIR/capabilities.json"
 if [[ ! -O "$CAPABILITIES_DIR" ]]; then
   echo "Gateway network capability output directory is not owned by the host user." >&2
@@ -155,7 +155,7 @@ if [[ "$restarted_container_id" != "$container_id" ]]; then
   echo "Gateway container identity changed across stop/start" >&2
   exit 1
 fi
-if ! docker_e2e_wait_container_bash "$GW_NAME" 180 0.5 "source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_probe_http http://127.0.0.1:$PORT/readyz ok 400"; then
+if ! docker_e2e_wait_container_bash "$GW_NAME" 180 0.5 "source scripts/lib/max-e2e-instance.sh; max_e2e_probe_http http://127.0.0.1:$PORT/readyz ok 400"; then
   echo "Gateway failed to restart"
   docker_e2e_tail_container_file_if_running "$GW_NAME" /tmp/gateway-net-e2e.log 120
   exit 1

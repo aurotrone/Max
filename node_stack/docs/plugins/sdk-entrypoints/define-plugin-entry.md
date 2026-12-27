@@ -14,13 +14,13 @@ and anything that is not a messaging channel. Part of the
 
 ## `definePluginEntry`
 
-**Import:** `aurotrone/plugin-sdk/plugin-entry`
+**Import:** `max/plugin-sdk/plugin-entry`
 
 For provider plugins, advanced tool plugins, hook plugins, and anything that
 is **not** a messaging channel.
 
 ```typescript
-import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "max/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "my-plugin",
@@ -39,15 +39,15 @@ export default definePluginEntry({
 | `name`                    | `string`                                                         | Yes      | -                   |
 | `description`             | `string`                                                         | Yes      | -                   |
 | `kind`                    | `string` (deprecated, see below)                                 | No       | -                   |
-| `configSchema`            | `AurotronePluginConfigSchema \| () => AurotronePluginConfigSchema` | No       | Empty object schema |
-| `reload`                  | `AurotronePluginReloadRegistration`                               | No       | -                   |
-| `nodeHostCommands`        | `AurotronePluginNodeHostCommand[]`                                | No       | -                   |
-| `securityAuditCollectors` | `AurotronePluginSecurityAuditCollector[]`                         | No       | -                   |
-| `register`                | `(api: AurotronePluginApi) => void`                               | Yes      | -                   |
+| `configSchema`            | `MaxPluginConfigSchema \| () => MaxPluginConfigSchema` | No       | Empty object schema |
+| `reload`                  | `MaxPluginReloadRegistration`                               | No       | -                   |
+| `nodeHostCommands`        | `MaxPluginNodeHostCommand[]`                                | No       | -                   |
+| `securityAuditCollectors` | `MaxPluginSecurityAuditCollector[]`                         | No       | -                   |
+| `register`                | `(api: MaxPluginApi) => void`                               | Yes      | -                   |
 
-- `id` must match your `aurotrone.plugin.json` manifest.
+- `id` must match your `max.plugin.json` manifest.
 - External session catalogs use
-  `aurotrone/plugin-sdk/session-catalog` and register a
+  `max/plugin-sdk/session-catalog` and register a
   `SessionCatalogProvider` with `api.registerSessionCatalog(...)`. Required
   provider fields are `id`, `label`, `list`, and `read`; optional hooks are
   `createListOperation`, `resolveCreateSession`, `continueSession`, `copyToGatewaySession`,
@@ -294,7 +294,7 @@ export default definePluginEntry({
   validation messages into `parseReadParams(...)` and `parseListParams(...)`.
 
   `resolveCreateSession({ agentId })` must return a config-derived model/runtime
-  target before Aurotrone advertises model-chat creation. Native terminal readiness
+  target before Max advertises model-chat creation. Native terminal readiness
   is independent of this target.
   Use
   [`api.runtime.agent.resolveSessionCatalogCreateTarget(...)`](/plugins/sdk-runtime#api-runtime-agent)
@@ -347,21 +347,21 @@ export default definePluginEntry({
   unchanged.
 
 - `kind` is deprecated: declare an exclusive slot (`"memory"` or
-  `"context-engine"`) in the `aurotrone.plugin.json` manifest `kind` field
+  `"context-engine"`) in the `max.plugin.json` manifest `kind` field
   instead. Runtime-entry `kind` remains only as a compatibility fallback for
   older plugins.
-- `configSchema` can be a function for lazy evaluation. Aurotrone resolves and
+- `configSchema` can be a function for lazy evaluation. Max resolves and
   memoizes the schema on first access, so expensive schema builders only run
   once.
 - A `nodeHostCommands` descriptor can define `isAvailable({ config, env })`.
   Returning `false` omits that command and its capability from the headless
-  node's Gateway declaration. Aurotrone evaluates it against the node-local
+  node's Gateway declaration. Max evaluates it against the node-local
   startup config; command handlers should still validate availability when
   invoked.
 
 Session Share keeps the legacy list/read contracts unchanged. Optional node
-catalog commands are `aurotrone.sessions.catalog.list.v1` and
-`aurotrone.sessions.catalog.read.v1`, explicitly allowed on the receiver and
+catalog commands are `max.sessions.catalog.list.v1` and
+`max.sessions.catalog.read.v1`, explicitly allowed on the receiver and
 advertised/approved on the source. Node list accepts `profileRelation` and
 `includeOriginalPath`; read accepts `profileRelation`. The only source target is
 `{ type: "github-account", id: "123" }`, with relationship `owned` or `involving`.

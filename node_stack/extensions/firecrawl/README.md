@@ -1,12 +1,12 @@
-# Aurotrone Firecrawl Plugin
+# Max Firecrawl Plugin
 
-Official Aurotrone plugin for Firecrawl.
+Official Max plugin for Firecrawl.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/firecrawl-plugin
-aurotrone gateway restart
+max plugins install @max/firecrawl-plugin
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/tools/firecrawl> for setup and configuration.
+See <https://docs.max.ai/tools/firecrawl> for setup and configuration.

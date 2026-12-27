@@ -3,11 +3,11 @@ import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { DevicePairSetupCodeResult } from "../../packages/gateway-protocol/src/schema/devices.js";
 import { stripInboundMetadata } from "../../src/auto-reply/reply/strip-inbound-meta.js";
 import { isGatewayTransportError } from "../../src/gateway/transport-error.js";
-import type { AurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import type { MaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { readMockUserText } from "../e2e/lib/mock-inference-facts.js";
 import {
@@ -68,9 +68,9 @@ function setupCompletion(value: unknown, setupId: string | undefined) {
 }
 
 const CHAT_MARKERS = [
-  ["first", "AUROTRONE_E2E_FIRST"],
-  ["second", "AUROTRONE_E2E_SECOND"],
-  ["relaunch", "AUROTRONE_E2E_RELAUNCH"],
+  ["first", "MAX_E2E_FIRST"],
+  ["second", "MAX_E2E_SECOND"],
+  ["relaunch", "MAX_E2E_RELAUNCH"],
 ] as const;
 
 export async function createNativeDependencies(options: {
@@ -313,7 +313,7 @@ export async function createNativeDependencies(options: {
   if (!xcode) {
     throw new OperationError("xcode-version", "failed");
   }
-  const binary = process.env.AUROTRONE_CI_SIMSLIM_BINARY;
+  const binary = process.env.MAX_CI_SIMSLIM_BINARY;
   if (options.mode === "compare" && (!binary || !path.isAbsolute(binary))) {
     throw new OperationError("simslim-version", "not-found");
   }
@@ -355,7 +355,7 @@ export async function createNativeDependencies(options: {
     deviceType: DEVICE_TYPE,
     simslim: binary ? "0.11.0" : null,
   });
-  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-ios-release-e2e-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "max-ios-release-e2e-"));
   let disposeGateway: (() => Promise<void>) | undefined;
   const cleanup = async () => {
     await disposeGateway?.();
@@ -368,8 +368,8 @@ export async function createNativeDependencies(options: {
     const gatewayTools = options.capabilitySuite
       ? undefined
       : {
-          createAurotroneTestInstance: (await import("../../test/helpers/aurotrone-test-instance.js"))
-            .createAurotroneTestInstance,
+          createMaxTestInstance: (await import("../../test/helpers/max-test-instance.js"))
+            .createMaxTestInstance,
           callGateway: (await import("../../src/gateway/call.js")).callGateway,
         };
     let gateway: Awaited<ReturnType<typeof prepareIOSReleaseGateway>> | undefined;
@@ -403,10 +403,10 @@ export async function createNativeDependencies(options: {
       options.proof.gatewayInstallMs = performance.now() - installStarted;
       const installedGateway = gateway;
       await phase("gateway-preflight", async () => {
-        let preflight: AurotroneTestInstance | undefined;
+        let preflight: MaxTestInstance | undefined;
         let failure: OperationError | undefined;
         try {
-          preflight = await gatewayTools.createAurotroneTestInstance({
+          preflight = await gatewayTools.createMaxTestInstance({
             name: "ios-release-e2e-preflight",
             cwd: installedGateway.cwd,
             entrypoint: installedGateway.entrypoint,
@@ -449,9 +449,9 @@ export async function createNativeDependencies(options: {
     const nativeStarted = performance.now();
     const buildArgs = [
       "-project",
-      "apps/ios/Aurotrone.xcodeproj",
+      "apps/ios/Max.xcodeproj",
       "-scheme",
-      "AurotroneUITests",
+      "MaxUITests",
       "-configuration",
       "Debug",
       "-showBuildTimingSummary",
@@ -549,7 +549,7 @@ export async function createNativeDependencies(options: {
           const fixtures = (options.proof.fixtures ??= []) as Record<string, unknown>[];
           fixtures.push(fixtureEvidence);
           let udid: string | undefined;
-          let instance: AurotroneTestInstance | undefined;
+          let instance: MaxTestInstance | undefined;
           let setupCode = "";
           let mockHealthUrl = "";
           let setupId: string | undefined;
@@ -678,7 +678,7 @@ export async function createNativeDependencies(options: {
                 udid = await command("simulator-create", "xcrun", [
                   "simctl",
                   "create",
-                  `aurotrone-ios-e2e-${index}`,
+                  `max-ios-e2e-${index}`,
                   DEVICE_TYPE,
                   runtime.identifier,
                 ]);
@@ -694,7 +694,7 @@ export async function createNativeDependencies(options: {
                     "/bin/bash",
                     ["scripts/ios-simulator-prepare.sh", udid],
                     {
-                      env: { CI: "true", AUROTRONE_CI_SIMSLIM_BINARY: binary },
+                      env: { CI: "true", MAX_CI_SIMSLIM_BINARY: binary },
                       timeoutMs: 900_000,
                       signal: fixtureSignal,
                     },
@@ -817,7 +817,7 @@ export async function createNativeDependencies(options: {
                 throw new OperationError("gateway-install", "not-found");
               }
               const installedGateway = gateway;
-              const { createAurotroneTestInstance, callGateway } = gatewayTools;
+              const { createMaxTestInstance, callGateway } = gatewayTools;
               const config = { gateway: { controlUi: { enabled: false } } };
               applyMockOpenAiModelConfig(config, {
                 mockPort: port,
@@ -825,7 +825,7 @@ export async function createNativeDependencies(options: {
                 utilityModelRef: "openai/ios-e2e-utility",
               });
               try {
-                instance = await createAurotroneTestInstance({
+                instance = await createMaxTestInstance({
                   name: `ios-release-e2e-${index}`,
                   cwd: installedGateway.cwd,
                   entrypoint: installedGateway.entrypoint,
@@ -1041,8 +1041,8 @@ export async function createNativeDependencies(options: {
                   {
                     cwd: clientRoot,
                     env: {
-                      TEST_RUNNER_AUROTRONE_SIMULATOR_FIDELITY: "1",
-                      TEST_RUNNER_AUROTRONE_FIDELITY_LOOPBACK_URL: mockHealthUrl,
+                      TEST_RUNNER_MAX_SIMULATOR_FIDELITY: "1",
+                      TEST_RUNNER_MAX_FIDELITY_LOOPBACK_URL: mockHealthUrl,
                     },
                     timeoutMs: 600_000,
                     signal: fixtureSignal,
@@ -1106,8 +1106,8 @@ export async function createNativeDependencies(options: {
                       test === IOS_RELEASE_TESTS[0]
                         ? testRunnerEnv(setupCode.trim())
                         : {
-                            TEST_RUNNER_AUROTRONE_IOS_LIVE_GATEWAY: "0",
-                            TEST_RUNNER_AUROTRONE_IOS_LIVE_SETUP_CODE: "",
+                            TEST_RUNNER_MAX_IOS_LIVE_GATEWAY: "0",
+                            TEST_RUNNER_MAX_IOS_LIVE_SETUP_CODE: "",
                           },
                     timeoutMs: 600_000,
                     signal: test === IOS_RELEASE_TESTS[0] ? fixtureSignal : options.signal,
@@ -1158,7 +1158,7 @@ export async function createNativeDependencies(options: {
                                     "-",
                                     path.join(
                                       derivedDataPath,
-                                      "Build/Products/Debug-iphonesimulator/Aurotrone.app/Info.plist",
+                                      "Build/Products/Debug-iphonesimulator/Max.app/Info.plist",
                                     ),
                                   ],
                                   { timeoutMs: 5_000 },
@@ -1170,7 +1170,7 @@ export async function createNativeDependencies(options: {
                                   { timeoutMs: 5_000 },
                                 );
                                 return readFile(
-                                  path.join(container, "Library/Caches/aurotrone-gateway.log"),
+                                  path.join(container, "Library/Caches/max-gateway.log"),
                                   "utf8",
                                 );
                               })(),
@@ -1237,7 +1237,7 @@ export async function createNativeDependencies(options: {
                               }
                               const lastMarker = (text: string) =>
                                 [
-                                  ...text.matchAll(/\bAUROTRONE_E2E_[A-Z0-9]+(?:_[A-Z0-9]+)*\b/gu),
+                                  ...text.matchAll(/\bMAX_E2E_[A-Z0-9]+(?:_[A-Z0-9]+)*\b/gu),
                                 ].at(-1)?.[0];
                               const markerStage = (marker: string | undefined) =>
                                 CHAT_MARKERS.find(([, prefix]) =>

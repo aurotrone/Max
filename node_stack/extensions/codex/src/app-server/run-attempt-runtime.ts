@@ -4,8 +4,8 @@ import {
   embeddedAgentLog,
   loadCodexBundleMcpThreadConfig,
   supportsModelTools,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { resolveCodexMcpToolOverridesForAgent } from "aurotrone/plugin-sdk/codex-mcp-projection";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { resolveCodexMcpToolOverridesForAgent } from "max/plugin-sdk/codex-mcp-projection";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { prepareCodexAppServerAuthBinding } from "./auth-binding.js";
 import { resolveCodexAppServerAuthAccountCacheKey } from "./auth-bridge.js";
@@ -323,7 +323,7 @@ export async function prepareCodexAttemptRuntime(connection: CodexAttemptConnect
         connection.assertCurrent();
         nativeToolSurfaceEnabled = false;
         hostedWebSearchSurfaceEnabled = false;
-        embeddedAgentLog.info("Codex managed-only hooks require sandbox-backed Aurotrone tools");
+        embeddedAgentLog.info("Codex managed-only hooks require sandbox-backed Max tools");
       } finally {
         await releaseCodexProbeClient(
           client,

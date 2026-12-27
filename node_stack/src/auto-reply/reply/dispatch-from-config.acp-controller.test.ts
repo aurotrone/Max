@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -7,7 +7,7 @@ import {
   withinTest,
 } from "../../../test/helpers/promise.js";
 import { createTestAdmittedRunContext } from "../../agents/admitted-run-context.test-support.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { isEmbeddedMode, setEmbeddedMode } from "../../infra/embedded-mode.js";
 import {
   getEmbeddedQuestionBroker,
@@ -53,7 +53,7 @@ const store = sessionStoreMocks;
 const cfg = {
   acp: { enabled: true, dispatch: { enabled: true } },
   session: { sendPolicy: { default: "allow" } },
-} as AurotroneConfig;
+} as MaxConfig;
 
 function createGatedRuntime() {
   const started: string[] = [];

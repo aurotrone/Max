@@ -122,7 +122,7 @@ it("reports the main auth store for inherited profiles", async () => {
         },
       },
     },
-    "/tmp/aurotrone-agent-custom",
+    "/tmp/max-agent-custom",
   );
 
   expect(result.effective).toEqual({

@@ -1,5 +1,5 @@
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeUniqueSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
+import { normalizeUniqueSingleOrTrimmedStringList } from "@max/normalization-core/string-normalization";
 
 export type ChannelMatchSource = "direct" | "parent" | "wildcard";
 

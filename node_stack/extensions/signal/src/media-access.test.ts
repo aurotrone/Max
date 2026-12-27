@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import type http from "node:http";
 import path from "node:path";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
-import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { OutboundMediaAccess } from "max/plugin-sdk/media-runtime";
+import { createMaxTestState, type MaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signalPlugin } from "./channel.js";
 import { registerSignalReplyContext } from "./reply-authors.js";
@@ -47,9 +47,9 @@ const SIGNAL_MEDIA_ADAPTERS = [
 const SENT_MESSAGE = { messageId: "1700000000999" };
 
 describe("Signal host-owned outbound media access", () => {
-  let state: AurotroneTestState;
+  let state: MaxTestState;
   let server: http.Server;
-  let cfg: AurotroneConfig;
+  let cfg: MaxConfig;
   let requests: Array<{ envelope: SignalRpcEnvelope; attachment: Buffer | undefined }>;
   let onRequest: (() => void) | undefined;
   let rejectQuotes: boolean;
@@ -57,9 +57,9 @@ describe("Signal host-owned outbound media access", () => {
   const close = () => caller.abort(new Error("Signal caller closed"));
 
   beforeEach(async () => {
-    state = await createAurotroneTestState({
+    state = await createMaxTestState({
       layout: "state-only",
-      prefix: "aurotrone-signal-media-access-",
+      prefix: "max-signal-media-access-",
     });
     await fs.writeFile(path.join(state.workspaceDir, "chart.png"), SIGNAL_IMAGE);
     requests = [];

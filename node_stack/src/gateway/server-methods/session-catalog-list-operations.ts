@@ -3,7 +3,7 @@ import type {
   SessionsCatalogListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { SessionCatalogInstances } from "./session-catalog-entry-snapshot.js";
 import {
@@ -38,7 +38,7 @@ type CatalogListGeneration = CatalogListOperations & {
   callers: WeakMap<GatewayClient, CatalogListOperations>;
 };
 
-const catalogListsByConfig = new WeakMap<AurotroneConfig, CatalogListGeneration>();
+const catalogListsByConfig = new WeakMap<MaxConfig, CatalogListGeneration>();
 const catalogLog = createSubsystemLogger("gateway/session-catalog");
 
 export function retainSessionCatalogHostStatus(
@@ -103,7 +103,7 @@ export function resolvePublishedSessionCatalogs(result: CatalogListEnumeration):
 }
 
 export function getSessionCatalogListOperations(
-  config: AurotroneConfig,
+  config: MaxConfig,
   registrations: CatalogRegistrationSnapshot,
   gatewaySignal?: AbortSignal,
   client?: GatewayClient | null,
@@ -155,7 +155,7 @@ export function getSessionCatalogListOperations(
   return caller;
 }
 
-export function retireSessionCatalogLists(config: AurotroneConfig): void {
+export function retireSessionCatalogLists(config: MaxConfig): void {
   const operations = catalogListsByConfig.get(config);
   if (!operations) {
     return;

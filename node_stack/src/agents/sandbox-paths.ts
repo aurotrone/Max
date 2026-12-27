@@ -10,13 +10,13 @@ import {
   resolveRootPath,
   safeFileURLToPath,
   type PathAliasPolicy,
-} from "@aurotrone/fs-safe/advanced";
-import { isWindowsDrivePath } from "@aurotrone/fs-safe/archive";
-import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-source-url";
+} from "@max/fs-safe/advanced";
+import { isWindowsDrivePath } from "@max/fs-safe/archive";
+import { isPassThroughRemoteMediaSource } from "@max/media-core/media-source-url";
 import { respellUnderRoot } from "../infra/path-containment.js";
 import { canAccess } from "../infra/path-existence.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../infra/tmp-max-dir.js";
 import { resolveConfigDir, shortenHomePath } from "../utils.js";
 import { resolveHostRootAsync } from "./workspace-write-scope.js";
 
@@ -76,7 +76,7 @@ export function resolveSandboxPath(params: { filePath: string; cwd: string; root
   return { resolved, relative };
 }
 
-const HOST_ROOT_ESCAPE = Symbol.for("aurotrone.hostRootEscape");
+const HOST_ROOT_ESCAPE = Symbol.for("max.hostRootEscape");
 
 export function markHostRootEscape<E>(error: E): E {
   try {
@@ -368,7 +368,7 @@ async function resolveAllowedTmpMediaPath(params: {
   if (!candidateIsAbsolute) {
     return undefined;
   }
-  const openAuroTmpDir = path.resolve(resolvePreferredAurotroneTmpDir());
+  const openAuroTmpDir = path.resolve(resolvePreferredMaxTmpDir());
   const requested = resolveSandboxInputPath(params.candidate, params.sandboxRoot);
   const lexical = path.resolve(requested);
   const resolved = isPathInside(openAuroTmpDir, lexical)

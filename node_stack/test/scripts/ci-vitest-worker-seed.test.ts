@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { createSync } from "tar";
 import { afterAll, afterEach, expect, it } from "vitest";
 import { parse } from "yaml";
@@ -58,11 +58,11 @@ function plan(rows: Record<string, unknown>[], scopeEnv: Record<string, string> 
       nodeRunnerBackend: "blacksmith",
       nodeTestShards: rows,
       scopeEnv: {
-        AUROTRONE_CI_QUALIFICATION: "true",
-        AUROTRONE_CI_SHAPE: "main",
-        AUROTRONE_CI_VALIDATION_TIER: "main",
-        AUROTRONE_CI_CHECKOUT_REVISION: "b".repeat(40),
-        AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "blacksmith",
+        MAX_CI_QUALIFICATION: "true",
+        MAX_CI_SHAPE: "main",
+        MAX_CI_VALIDATION_TIER: "main",
+        MAX_CI_CHECKOUT_REVISION: "b".repeat(40),
+        MAX_CI_EFFECTIVE_RUNNER_BACKEND: "blacksmith",
         ...scopeEnv,
       },
     },
@@ -98,10 +98,10 @@ it.each([11, 12])(
 it.each<Record<string, string>>([
   { GITHUB_RUN_ATTEMPT: "2" },
   {
-    AUROTRONE_CI_QUALIFICATION: "false",
-    AUROTRONE_CI_VALIDATION_TIER: "full",
+    MAX_CI_QUALIFICATION: "false",
+    MAX_CI_VALIDATION_TIER: "full",
   },
-  { AUROTRONE_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
+  { MAX_CI_EFFECTIVE_RUNNER_BACKEND: "boat" },
 ])("keeps independent compilation outside the qualified seed cohort (%j)", (scopeEnv) => {
   const result = plan(
     Array.from({ length: 12 }, (_, index) => fullRow(index)),
@@ -226,7 +226,7 @@ async function seedFixture() {
   expect(await retainVitestWorkerArtifacts(root, directory, manifest)).toBe(true);
   const env = {
     CHECKOUT_SHA: runGit(root, ["rev-parse", "HEAD"]),
-    GITHUB_REPOSITORY: "aurotrone/aurotrone",
+    GITHUB_REPOSITORY: "max/Max",
     GITHUB_RUN_ID: "123",
     GITHUB_RUN_ATTEMPT: "1",
     WORKER_SEED_RUNNER: "blacksmith-8vcpu-ubuntu-2404",
@@ -291,7 +291,7 @@ it("round-trips executable bytes through the native worker cache validator", asy
     },
   );
   expect(restored.status, restored.stderr).toBe(0);
-  expect(fs.readFileSync(environment, "utf8")).toBe("AUROTRONE_VITEST_WORKER_CACHE=1\n");
+  expect(fs.readFileSync(environment, "utf8")).toBe("MAX_VITEST_WORKER_CACHE=1\n");
   expect(fs.readFileSync(output, "utf8")).toBe("restored=true\n");
   const executable = path.join(f.cached, "outputs/dist/probe.js");
   expect(fs.readFileSync(executable, "utf8")).toBe("#!/usr/bin/env node\nconsole.log(42);\n");

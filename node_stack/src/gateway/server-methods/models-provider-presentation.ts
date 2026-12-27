@@ -2,12 +2,12 @@ import type {
   ModelsListResult,
   ProviderPresentation,
 } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
-import type { AurotroneConfig } from "../../config/config.js";
+import type { MaxConfig } from "../../config/config.js";
 import { resolveProviderPresentation } from "../provider-presentation.js";
 
 export function projectModelsProviderPresentation(
   result: ModelsListResult,
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   includeConfiguredProviders = false,
 ): ModelsListResult {
   const declaredNames = new Map<string, string>();

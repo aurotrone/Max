@@ -24,7 +24,7 @@ vi.mock("../../runtime.js", async (importOriginal) => ({
 
 async function runNodes(command: string[], ...options: string[]) {
   const program = new Command();
-  await registerNodesCli(program, ["node", "aurotrone", "nodes", "location"]);
+  await registerNodesCli(program, ["node", "max", "nodes", "location"]);
   program.exitOverride().configureOutput({ writeErr: () => {}, writeOut: () => {} });
   return program.parseAsync(["nodes", ...command, "--node", "node-1", ...options], {
     from: "user",

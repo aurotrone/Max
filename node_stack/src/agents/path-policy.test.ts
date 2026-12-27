@@ -21,20 +21,20 @@ beforeEach(() => {
 
 describe("toRelativeWorkspacePath (windows semantics)", () => {
   it.each([
-    "c:/users/user/aurotrone/Memory/Log.txt",
-    "\\\\?\\C:\\Users\\User\\Aurotrone\\Memory\\Log.txt",
+    "c:/users/user/max/Memory/Log.txt",
+    "\\\\?\\C:\\Users\\User\\Max\\Memory\\Log.txt",
   ])("preserves relative case for %s", (candidate) => {
     withMockedWindowsPlatform(() => {
-      const root = "C:\\Users\\User\\Aurotrone";
+      const root = "C:\\Users\\User\\Max";
       expect(toRelativeWorkspacePath(root, candidate)).toBe("Memory\\Log.txt");
     });
   });
 
-  it.each(["C:\\Users\\User\\Other\\log.txt", "c:\\users\\USER\\aurotrone\\..\\Other\\log.txt"])(
+  it.each(["C:\\Users\\User\\Other\\log.txt", "c:\\users\\USER\\max\\..\\Other\\log.txt"])(
     "rejects the escaped workspace path %s",
     (candidate) => {
       withMockedWindowsPlatform(() => {
-        const root = "C:\\Users\\User\\Aurotrone";
+        const root = "C:\\Users\\User\\Max";
         expect(() => toRelativeWorkspacePath(root, candidate)).toThrow(
           "Path escapes workspace root",
         );
@@ -44,8 +44,8 @@ describe("toRelativeWorkspacePath (windows semantics)", () => {
 
   it("treats a differently-cased root as the root itself", () => {
     withMockedWindowsPlatform(() => {
-      const root = "C:\\Users\\User\\Aurotrone";
-      const candidate = "c:\\users\\USER\\aurotrone";
+      const root = "C:\\Users\\User\\Max";
+      const candidate = "c:\\users\\USER\\max";
       expect(toRelativeWorkspacePath(root, candidate, { allowRoot: true })).toBe("");
     });
   });

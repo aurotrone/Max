@@ -14,8 +14,8 @@ export function reuseBaselineFixture<T extends object>(
   create: (root: string) => T,
 ): () => Readonly<T> {
   const dirs = useAutoCleanupTempDirTracker(afterAll);
-  const root = dirs.make("aurotrone-pr-baseline-");
-  const pristine = dirs.make("aurotrone-pr-baseline-pristine-");
+  const root = dirs.make("max-pr-baseline-");
+  const pristine = dirs.make("max-pr-baseline-pristine-");
   let context: T;
   return () => {
     if (!context) {
@@ -39,7 +39,7 @@ export function failRestore(root: string, env: NodeJS.ProcessEnv) {
     `#!/bin/bash\nif [ "$1" = --literal-pathspecs ] && [ "$2" = restore ]; then exit 72; fi\nexec '${realGit}' "$@"\n`,
     { mode: 0o755 },
   );
-  return { AUROTRONE_PR_GIT: path };
+  return { MAX_PR_GIT: path };
 }
 
 export function signBaselineRequest(
@@ -149,7 +149,7 @@ export function createBaselineFixture(
     XDG_CONFIG_HOME: join(home, ".config"),
     GH_CONFIG_DIR: join(home, "gh"),
     GH_REPO: "github.com/fixture/repo",
-    AUROTRONE_GH_BIN: join(bin, "gh"),
+    MAX_GH_BIN: join(bin, "gh"),
     FIXTURE_REPO: repo,
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",

@@ -125,7 +125,7 @@ async function configureDiscordSmoke(params: {
     const gatewayEnv = { ...params.env, DISCORD_BOT_TOKEN: params.token };
     const gatewayLogPath = join(
       params.cwd,
-      `.aurotrone/logs/${params.lane.name}-discord-gateway.log`,
+      `.max/logs/${params.lane.name}-discord-gateway.log`,
     );
     await restartManualGatewayForDiscordSmoke({
       lane: params.lane,
@@ -233,8 +233,8 @@ export function dashboardHtmlMarkerStatus(html: string): {
   ready: boolean;
   title: boolean;
 } {
-  const title = html.includes("<title>Aurotrone Control</title>");
-  const app = /<aurotrone-app(?:\s|>)/u.test(html);
+  const title = html.includes("<title>Max Control</title>");
+  const app = /<max-app(?:\s|>)/u.test(html);
   return { app, ready: title && app, title };
 }
 
@@ -415,11 +415,11 @@ export async function maybeRunDiscordRoundtrip(params: {
   logPath: string;
 }) {
   const token =
-    process.env.AUROTRONE_DISCORD_SMOKE_BOT_TOKEN?.trim() ||
+    process.env.MAX_DISCORD_SMOKE_BOT_TOKEN?.trim() ||
     process.env.DISCORD_BOT_TOKEN?.trim() ||
     "";
-  const guildId = process.env.AUROTRONE_DISCORD_SMOKE_GUILD_ID?.trim() || "";
-  const channelId = process.env.AUROTRONE_DISCORD_SMOKE_CHANNEL_ID?.trim() || "";
+  const guildId = process.env.MAX_DISCORD_SMOKE_GUILD_ID?.trim() || "";
+  const channelId = process.env.MAX_DISCORD_SMOKE_CHANNEL_ID?.trim() || "";
   if (!token || !guildId || !channelId) {
     return "skipped-missing-config";
   }

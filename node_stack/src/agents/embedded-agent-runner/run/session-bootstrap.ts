@@ -2,8 +2,8 @@ import path from "node:path";
 import {
   claimConversationProviderState,
   type ProviderStateScope,
-} from "@aurotrone/ai/internal/runtime";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/ai/internal/runtime";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { assertRequiredWorkerSelection } from "../../../config/required-worker-profile.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions.js";

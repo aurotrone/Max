@@ -1,22 +1,22 @@
 import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { updateSqliteTranscriptEventJsonInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
-import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
-import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
-import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
-import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { MAX_AGENT_SCHEMA_VERSION } from "../state/max-agent-db-contract.js";
+import type { MaxAgentDatabase } from "../state/max-agent-db-contract.js";
+import { agentEngineInput } from "../state/max-agent-db-engine.js";
+import { assertNoMaxAgentDatabaseLeasesReadOnly } from "../state/max-agent-db-lease-inspection.js";
+import { MaxAgentDatabaseLeaseActiveError } from "../state/max-agent-db-lease.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/max-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/max-agent-db-maintenance-lease.js";
 import {
-  assertAurotroneAgentDatabaseForMaintenance,
-  migrateAurotroneAgentDatabaseForMaintenance,
-} from "../state/aurotrone-agent-db-maintenance.js";
-import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
-import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
+  assertMaxAgentDatabaseForMaintenance,
+  migrateMaxAgentDatabaseForMaintenance,
+} from "../state/max-agent-db-maintenance.js";
+import { retainMaxAgentDatabaseReadOnly } from "../state/max-agent-db-readonly.js";
+import type { DB as MaxAgentKyselyDatabase } from "../state/max-agent-db.generated.js";
+import { MAX_SQLITE_BUSY_TIMEOUT_MS } from "../state/max-state-db.js";
+import type { MaxStateLeaseContext } from "../state/max-state-lease.js";
 import { requireNativeDatabaseFile } from "./database-engine/physical-facts.js";
 import {
   clearNodeSqliteKyselyCacheForDatabase,
@@ -65,7 +65,7 @@ const MIGRATION_META_KEY = "historical-transcript-directives-v1";
 const MIGRATION_CURSOR_VERSION = 2;
 
 type TranscriptDirectiveMigrationDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   "schema_meta" | "transcript_events" | "session_transcript_cold_archives"
 >;
 
@@ -231,10 +231,10 @@ function createArchiveLineTransform(
 
 async function hasActiveAgentDatabaseLease(env: NodeJS.ProcessEnv): Promise<boolean> {
   try {
-    await assertNoAurotroneAgentDatabaseLeasesReadOnly({ env });
+    await assertNoMaxAgentDatabaseLeasesReadOnly({ env });
     return false;
   } catch (error) {
-    if (error instanceof AurotroneAgentDatabaseLeaseActiveError) {
+    if (error instanceof MaxAgentDatabaseLeaseActiveError) {
       return true;
     }
     throw error;
@@ -245,7 +245,7 @@ async function migrateTranscriptSessions(params: {
   agentId: string;
   database: DatabaseSync;
   maskedProviders: MaskedProviderCounts;
-  owner: AurotroneAgentDatabase;
+  owner: MaxAgentDatabase;
   pathname: string;
   resolveMaskedProvider: MaskedProviderResolver;
   start: Extract<MigrationCursor, { phase: "transcripts" }>;
@@ -307,7 +307,7 @@ async function migrateTranscriptSessions(params: {
             assertAgentDatabaseMaintenanceAuthority();
           },
           {
-            busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
+            busyTimeoutMs: MAX_SQLITE_BUSY_TIMEOUT_MS,
             databaseLabel: params.pathname,
             operationLabel: "historical-transcript-directives",
           },
@@ -349,16 +349,16 @@ async function migrateTranscriptSessions(params: {
 
 async function migrateAgentDatabase(
   params: { agentId: string; pathname: string; changes: string[] },
-  maintenance: AurotroneStateLeaseContext,
+  maintenance: MaxStateLeaseContext,
 ): Promise<DatabaseMigrationResult> {
   if (!readAgentDatabaseSchemaCurrent(params)) {
-    await migrateAurotroneAgentDatabaseForMaintenance(params, maintenance);
+    await migrateMaxAgentDatabaseForMaintenance(params, maintenance);
   }
   maintenance.assertOwned();
   const database = openNodeSqliteDatabase(params.pathname);
   try {
-    database.exec(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`);
-    assertAurotroneAgentDatabaseForMaintenance(database, params);
+    database.exec(`PRAGMA busy_timeout = ${MAX_SQLITE_BUSY_TIMEOUT_MS};`);
+    assertMaxAgentDatabaseForMaintenance(database, params);
     admitSqliteSchema(database);
     const cursor = readMigrationCursor(database, params.pathname);
     if (cursor.phase === "complete") {
@@ -460,10 +460,10 @@ function readAgentDatabaseSchemaCurrent(params: { agentId: string; pathname: str
   const database = openNodeSqliteDatabase(params.pathname, { readOnly: true });
   try {
     const userVersion = Number(database.prepare("PRAGMA user_version").get()?.user_version ?? 0);
-    if (userVersion !== AUROTRONE_AGENT_SCHEMA_VERSION) {
+    if (userVersion !== MAX_AGENT_SCHEMA_VERSION) {
       return false;
     }
-    assertAurotroneAgentDatabaseForMaintenance(database, params);
+    assertMaxAgentDatabaseForMaintenance(database, params);
     return true;
   } catch {
     return false;
@@ -484,7 +484,7 @@ async function agentDatabaseNeedsTranscriptDirectiveMigration(params: {
     return true;
   }
   const retained = postgres
-    ? retainAurotroneAgentDatabaseReadOnly({
+    ? retainMaxAgentDatabaseReadOnly({
         agentId: params.agentId,
         path: params.pathname,
         env: params.env,

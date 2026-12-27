@@ -2,27 +2,27 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { resolveDefaultAgentWorkspaceDir } from "../../src/agents/workspace-default.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../../src/infra/startup-migration-checkpoint.test-support.js";
 import { writePersistedInstalledPluginIndex } from "../../src/plugins/installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndexSync } from "../../src/plugins/installed-plugin-index-store.js";
 import { clearPluginMetadataLifecycleCaches } from "../../src/plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../../src/plugins/plugin-metadata-snapshot.js";
 import { writeManagedNpmPlugin } from "../../src/plugins/test-helpers/managed-npm-plugin.js";
-import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
-import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
+import { closeMaxStateDatabaseForTest } from "../../src/state/max-state-db.js";
+import { createMaxTestInstance } from "../helpers/max-test-instance.js";
 function clearState() {
   clearPluginMetadataLifecycleCaches();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
 }
 
 it("starts with current metadata and refreshes the stale persisted index after readiness", async ({
   signal,
   onTestFinished,
 }) => {
-  const instance = await createAurotroneTestInstance({
+  const instance = await createMaxTestInstance({
     name: "doctor-plugin-index-persistence",
-    env: { AUROTRONE_TEST_FAST: "1", AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
+    env: { MAX_TEST_FAST: "1", MAX_TEST_MINIMAL_GATEWAY: undefined },
     startTimeoutMs: 90_000,
   });
   onTestFinished(async () => {
@@ -30,21 +30,21 @@ it("starts with current metadata and refreshes the stale persisted index after r
     clearState();
   });
 
-  const config = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as AurotroneConfig;
+  const config = JSON.parse(fs.readFileSync(instance.configPath, "utf8")) as MaxConfig;
   const pluginId = "legacy-doctor-index";
   const pluginDir = writeManagedNpmPlugin({
     stateDir: instance.stateDir,
-    packageName: "@aurotrone/legacy-doctor-index",
+    packageName: "@max/legacy-doctor-index",
     pluginId,
     version: "1.0.0",
   });
   const packageJsonPath = path.join(pluginDir, "package.json");
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
-    aurotrone: Record<string, unknown>;
+    max: Record<string, unknown>;
   };
-  packageJson.aurotrone.build = {
+  packageJson.max.build = {
     bundledDist: false,
-    aurotroneVersion: "2026.7.2",
+    maxVersion: "2026.7.2",
     pluginSdkVersion: "2026.7.2",
   };
   fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson), "utf8");

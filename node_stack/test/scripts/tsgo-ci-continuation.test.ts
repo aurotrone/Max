@@ -71,8 +71,8 @@ process.exitCode = 2;
 const ciEnv = () => ({
   ...process.env,
   CI: "true",
-  AUROTRONE_LOCAL_CHECK: "0",
-  AUROTRONE_CI_STATIC_EVIDENCE: "1",
+  MAX_LOCAL_CHECK: "0",
+  MAX_CI_STATIC_EVIDENCE: "1",
 });
 
 it.for([
@@ -85,7 +85,7 @@ it.for([
     CI: ci,
     GITHUB_ACTIONS: "",
     GITHUB_RUN_ATTEMPT: "2",
-    AUROTRONE_CI_STATIC_EVIDENCE: "0",
+    MAX_CI_STATIC_EVIDENCE: "0",
   });
   expect(result, result.stderr).toMatchObject({ error: undefined, status: 2 });
   expect(f.events()).toEqual(TSGO_ROOT_TEST_SHARDS.slice(0, expected).map((shard) => shard.config));

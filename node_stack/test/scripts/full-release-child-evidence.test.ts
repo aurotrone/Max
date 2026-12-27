@@ -26,7 +26,7 @@ function fixture(role = "normalCi") {
     run_attempt: 1,
     status: conclusion === null ? "in_progress" : "completed",
     conclusion,
-    html_url: `https://github.com/aurotrone/aurotrone/actions/runs/101/job/${id}`,
+    html_url: `https://github.com/max/Max/actions/runs/101/job/${id}`,
   });
   const jobs = [job(1, "resolve target"), job(2, "node tests"), job(3, PUBLISHER, null)];
   return {
@@ -40,8 +40,8 @@ function fixture(role = "normalCi") {
       head_sha: workflowSha,
       status: "in_progress",
       conclusion: null,
-      repository: { full_name: "aurotrone/aurotrone" },
-      head_repository: { full_name: "aurotrone/aurotrone" },
+      repository: { full_name: "max/Max" },
+      head_repository: { full_name: "max/Max" },
       actor: { login: "github-actions[bot]" },
       triggering_actor: { login: "github-actions[bot]" },
     },
@@ -80,9 +80,9 @@ function seal(data = fixture(), runAttempt = 1, targetInput = TARGET) {
 const fs = require("node:fs");
 const fixture = JSON.parse(fs.readFileSync(process.env.FRV_FIXTURE, "utf8"));
 const endpoint = process.argv.find((arg) => arg.startsWith("repos/"));
-if (endpoint === "repos/aurotrone/aurotrone/actions/runs/101") {
+if (endpoint === "repos/max/Max/actions/runs/101") {
   process.stdout.write(JSON.stringify(fixture.run));
-} else if (endpoint.startsWith("repos/aurotrone/aurotrone/actions/runs/101/attempts/")) {
+} else if (endpoint.startsWith("repos/max/Max/actions/runs/101/attempts/")) {
   const attempt = Number(endpoint.split("/").at(-2));
   const jobs = fixture.firstListing ?? fixture.attempts[attempt - 1];
   if (fixture.firstListing) {
@@ -111,7 +111,7 @@ syncBuiltinESMExports();`,
     env: {
       ...process.env,
       PATH: `${bin}${delimiter}${process.env.PATH ?? ""}`,
-      AUROTRONE_GH_BIN: gh,
+      MAX_GH_BIN: gh,
       GH_TOKEN: "synthetic-test-token",
       FRV_FIXTURE: fixturePath,
       FRV_CHILD_ROLE: role,
@@ -119,7 +119,7 @@ syncBuiltinESMExports();`,
       FRV_CHILD_EVIDENCE_PATH: receipt,
       GITHUB_EVENT_PATH: event,
       GITHUB_OUTPUT: output,
-      GITHUB_REPOSITORY: "aurotrone/aurotrone",
+      GITHUB_REPOSITORY: "max/Max",
       GITHUB_RUN_ID: "101",
       GITHUB_RUN_ATTEMPT: String(runAttempt),
       GITHUB_SHA: data.run.head_sha,
@@ -148,7 +148,7 @@ describe("full release child evidence producer", () => {
           .filter(
             (name) =>
               name !== "seal_release_child_evidence" &&
-              (filename !== "aurotrone-performance.yml" || name !== "ui_worker_pilot"),
+              (filename !== "max-performance.yml" || name !== "ui_worker_pilot"),
           )
           .toSorted(),
       );
@@ -182,7 +182,7 @@ describe("full release child evidence producer", () => {
     data.jobs[1]!.conclusion = conclusion;
     const { evidence, output } = sealed(data);
     expect(evidence).toMatchObject({
-      schema: "aurotrone.full-release-child-evidence/v1",
+      schema: "max.full-release-child-evidence/v1",
       sourceParentRunId: "77",
       sourceParentAttempt: 1,
       runId: "101",
@@ -261,11 +261,11 @@ describe("full release child evidence producer", () => {
         id: 5,
         run_attempt: 2,
         conclusion: "success",
-        html_url: "https://github.com/aurotrone/aurotrone/actions/runs/101/job/5",
+        html_url: "https://github.com/max/Max/actions/runs/101/job/5",
       },
       { ...data.jobs.at(-1)!, id: 6, run_attempt: 2 },
       { ...data.jobs.at(-1)!, id: 7, run_attempt: 2 },
-      { ...data.jobs[1]!, id: 8, name: "aurotrone/ci-gate", run_attempt: 2 },
+      { ...data.jobs[1]!, id: 8, name: "max/ci-gate", run_attempt: 2 },
       { ...data.jobs[2]!, id: 4, run_attempt: 2, status: "in_progress", conclusion: null },
     ]);
     const { evidence } = sealed(data, 2);
@@ -281,9 +281,9 @@ describe("full release child evidence producer", () => {
         name: "node tests",
         acceptedRunAttempt: 2,
         conclusion: "success",
-        url: "https://github.com/aurotrone/aurotrone/actions/runs/101/job/5",
+        url: "https://github.com/max/Max/actions/runs/101/job/5",
       },
-      { name: "aurotrone/ci-gate", acceptedRunAttempt: 2, conclusion: "failure" },
+      { name: "max/ci-gate", acceptedRunAttempt: 2, conclusion: "failure" },
       { name: "resolve target", acceptedRunAttempt: 1, conclusion: "success" },
     ]);
   });

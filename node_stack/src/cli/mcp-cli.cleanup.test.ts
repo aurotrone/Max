@@ -93,9 +93,9 @@ aroundEach(async (runTest) => {
   deleteStatus = 400;
   failCatalog = false;
   deleteHeaders.length = 0;
-  await withTempHome("aurotrone-mcp-cleanup-", async (home) => {
+  await withTempHome("max-mcp-cleanup-", async (home) => {
     vi.spyOn(process, "cwd").mockReturnValue(await createWorkspace());
-    const configPath = path.join(home, ".aurotrone", "aurotrone.json");
+    const configPath = path.join(home, ".max", "max.json");
     const servers = { docs: { url: endpoint, transport: "streamable-http" } };
     await fs.writeFile(configPath, `${JSON.stringify({ mcp: { servers } })}\n`);
     await runTest();

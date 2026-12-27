@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { assert, expect, it } from "vitest";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -27,7 +27,7 @@ async function seedOwnerDevice(page: Page) {
     const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
     await new Promise<void>((resolve, reject) => {
-      const open = indexedDB.open("aurotrone-id", 1);
+      const open = indexedDB.open("max-id", 1);
       open.addEventListener("upgradeneeded", () => open.result.createObjectStore("owner-devices"));
       open.addEventListener("error", () =>
         reject(open.error ?? new Error("Could not open fixture key store")),
@@ -56,19 +56,19 @@ async function openAccess(
   extraResponses: Record<string, unknown> = {},
 ) {
   const gateway = await installMockGateway(page, {
-    aurotroneIdEnabled: true,
+    maxIdEnabled: true,
     featureMethods: ["config.patch"],
     operatorScopes: scopes,
     methodResponses: {
       "config.get": { ...configSnapshot(config, "config-hash-1"), sourceConfig: config },
       "config.patch": { ok: true, hash: "config-hash-2", config },
-      "aurotroneId.status": {
+      "maxId.status": {
         status: { state: "on" },
         owner: true,
         channel: "local_operator",
         link: { linked: true },
       },
-      "aurotroneId.people": { link: { linked: true } },
+      "maxId.people": { link: { linked: true } },
       ...extraResponses,
     },
   });
@@ -84,8 +84,8 @@ async function openAccess(
     invites: [],
   });
   const publish = async (codeMode: unknown) => {
-    await gateway.setMethodResponse("aurotroneId.people", { link: link(codeMode) });
-    await gateway.emitGatewayEvent("aurotroneId.people.changed");
+    await gateway.setMethodResponse("maxId.people", { link: link(codeMode) });
+    await gateway.emitGatewayEvent("maxId.people.changed");
   };
   return { gateway, link, publish };
 }
@@ -115,14 +115,14 @@ suite.define(() => {
         const notice = page.locator(".ocid-access__code-mode-notice");
         await expect
           .poll(() => notice.textContent())
-          .toContain("Guests can't use Code Mode with Aurotrone yet");
+          .toContain("Guests can't use Code Mode with Max yet");
         await capture(page, form, "after-notice");
 
         await notice.getByRole("button", { name: "Turn on for guests…", exact: true }).click();
-        const dialog = page.locator("aurotrone-modal-dialog .ocid-code-mode-dialog");
+        const dialog = page.locator("max-modal-dialog .ocid-code-mode-dialog");
         await dialog.waitFor();
         expect(await dialog.textContent()).toContain(
-          "Aurotrone will run code in a sandbox (QuickJS) instead of directly on this computer.",
+          "Max will run code in a sandbox (QuickJS) instead of directly on this computer.",
         );
         const change = dialog.locator("details");
         expect(await change.getAttribute("open")).toBeNull();
@@ -133,7 +133,7 @@ suite.define(() => {
         expect(await gateway.getRequests("config.patch")).toHaveLength(0);
         await capture(page, dialog, "after-modal");
 
-        const reads = (await gateway.getRequests("aurotroneId.people")).length;
+        const reads = (await gateway.getRequests("maxId.people")).length;
         await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
         await expect.poll(() => gateway.getRequests("config.patch")).toHaveLength(1);
         const request = (await gateway.getRequests("config.patch"))[0];
@@ -145,7 +145,7 @@ suite.define(() => {
         });
         expect(request.params.baseHash).toBe("config-hash-1");
         await expect.poll(() => dialog.count()).toBe(0);
-        expect((await gateway.getRequests("aurotroneId.people")).length).toBeGreaterThanOrEqual(
+        expect((await gateway.getRequests("maxId.people")).length).toBeGreaterThanOrEqual(
           reads + 2,
         );
         await publish({
@@ -177,9 +177,9 @@ suite.define(() => {
         await publish({ ready: false, agents: [{ agentId: "main", reason: "node_executor" }] });
         const notice = page.locator(".ocid-access__code-mode-notice");
         await notice.getByRole("button", { name: "Turn on for guests…", exact: true }).click();
-        const dialog = page.locator("aurotrone-modal-dialog .ocid-code-mode-dialog");
+        const dialog = page.locator("max-modal-dialog .ocid-code-mode-dialog");
         await dialog.waitFor();
-        await gateway.setMethodResponse("aurotroneId.people", {
+        await gateway.setMethodResponse("maxId.people", {
           link: link({
             ready: false,
             agents: [{ agentId: "main", reason: "node_executor", quickjsUnavailable: unavailable }],
@@ -220,12 +220,12 @@ suite.define(() => {
         await publish({ ready: false, agents: [{ agentId: "main", reason: "node_executor" }] });
         const notice = page.locator(".ocid-access__code-mode-notice");
         await notice.getByRole("button", { name: "Turn on for guests…", exact: true }).click();
-        const dialog = page.locator("aurotrone-modal-dialog .ocid-code-mode-dialog");
+        const dialog = page.locator("max-modal-dialog .ocid-code-mode-dialog");
         await dialog.waitFor();
-        const after = await gateway.deferNext("aurotroneId.people");
+        const after = await gateway.deferNext("maxId.people");
         await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
-        await gateway.waitForRequest("aurotroneId.people", { after });
-        await gateway.rejectDeferred("aurotroneId.people", {
+        await gateway.waitForRequest("maxId.people", { after });
+        await gateway.rejectDeferred("maxId.people", {
           code: "UNAVAILABLE",
           message: "People are unavailable.",
         });
@@ -259,7 +259,7 @@ suite.define(() => {
         const notice = page.locator(".ocid-access__code-mode-notice");
         await expect
           .poll(() => notice.locator("strong").textContent())
-          .toBe("Guests can't use Code Mode with Aurotrone and Ops Desk yet");
+          .toBe("Guests can't use Code Mode with Max and Ops Desk yet");
       },
     );
   });
@@ -273,7 +273,7 @@ suite.define(() => {
         const notice = page.locator(".ocid-access__code-mode-notice");
         await expect
           .poll(() => notice.textContent())
-          .toContain("Guests can't use Code Mode with Aurotrone yet");
+          .toContain("Guests can't use Code Mode with Max yet");
         expect(await notice.getByRole("button").count()).toBe(0);
         expect(await gateway.getRequests("config.patch")).toHaveLength(0);
       },

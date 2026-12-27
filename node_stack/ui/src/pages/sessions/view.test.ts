@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import { flush } from "../../test-helpers/solid-settle.ts";
@@ -180,7 +180,7 @@ describe("sessions view", () => {
       createRow("agent:main:research", {
         label: "Research notes",
         category: "Research",
-        worktree: { id: "wt", branch: "research/nav-labels", repoRoot: "~/Code/aurotrone" },
+        worktree: { id: "wt", branch: "research/nav-labels", repoRoot: "~/Code/max" },
         status: "running",
         hasActiveRun: true,
         updatedAt: now,
@@ -709,8 +709,8 @@ describe("sessions view", () => {
     const group = expectDefined(query(".session-list__group"), "group");
     dropOn(group, ["text/plain"], { "text/plain": "not-a-session" });
     expect(onAssignCategory).not.toHaveBeenCalled();
-    dropOn(group, ["application/x-aurotrone-session-key"], {
-      "application/x-aurotrone-session-key": "agent:main:discord:channel:1",
+    dropOn(group, ["application/x-max-session-key"], {
+      "application/x-max-session-key": "agent:main:discord:channel:1",
     });
     expect(onAssignCategory).toHaveBeenCalledWith("agent:main:discord:channel:1", category);
   });
@@ -724,8 +724,8 @@ describe("sessions view", () => {
       onAssignCategory,
     });
     expect(attr(".session-row", "draggable")).toBe("true");
-    dropOn(query(".session-list__group"), ["application/x-aurotrone-session-key"], {
-      "application/x-aurotrone-session-key": "agent:main:main",
+    dropOn(query(".session-list__group"), ["application/x-max-session-key"], {
+      "application/x-max-session-key": "agent:main:main",
     });
     expect(onAssignCategory).not.toHaveBeenCalled();
   });

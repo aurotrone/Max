@@ -36,7 +36,7 @@ beforeEach(() => {
       delivered.push(payload);
     },
   });
-  vi.stubEnv("AUROTRONE_TTS_PREFS", path.join(tempDirs.make("tagged-tts-"), "prefs.json"));
+  vi.stubEnv("MAX_TTS_PREFS", path.join(tempDirs.make("tagged-tts-"), "prefs.json"));
   ttsMocks.resolveTtsConfig.mockImplementation((cfg) => ({ mode: cfg.tts?.mode ?? "final" }));
   ttsMocks.maybeApplyTtsToPayload.mockImplementation((params) =>
     maybeApplyTtsToPayloadCore(

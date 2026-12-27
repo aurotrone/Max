@@ -27,7 +27,7 @@ afterEach(async () => {
   }
 });
 async function prefix() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-store-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "max-store-"));
   directories.push(dir);
   return dir;
 }
@@ -212,13 +212,13 @@ it.each([
 
 it("shortens grace only for preparation with a v2 trial and protects both trial roots", async () => {
   const dir = await fs.realpath(await prefix());
-  const env = { AUROTRONE_STATE_DIR: path.join(dir, "state") };
-  const root = (id: string) => path.join(dir, "releases", id, "aurotrone");
+  const env = { MAX_STATE_DIR: path.join(dir, "state") };
+  const root = (id: string) => path.join(dir, "releases", id, "max");
   for (const id of ["selected", "target", "previous", "running", "surplus"]) {
     await fs.mkdir(root(id), { recursive: true });
     await fs.writeFile(
       path.join(root(id), "package.json"),
-      '{"name":"aurotrone","aurotrone":{"releaseLeaseProtocol":1}}',
+      '{"name":"max","max":{"releaseLeaseProtocol":1}}',
     );
   }
   await switchLink(root("selected"), dir);
@@ -245,11 +245,11 @@ it("shortens grace only for preparation with a v2 trial and protects both trial 
   ]);
   const external = path.join(dir, "external-checkout");
   await fs.mkdir(external);
-  await fs.writeFile(path.join(external, "package.json"), '{"name":"aurotrone"}');
+  await fs.writeFile(path.join(external, "package.json"), '{"name":"max"}');
   await switchLink(external, dir);
   expect(await collectReleases(dir, { env })).toEqual({ removed: [], warnings: [] });
   expect(await prepare()).toEqual({ removed: [path.dirname(root("selected"))], warnings: [] });
-  expect(await fs.realpath(path.join(dir, "aurotrone"))).toBe(external);
+  expect(await fs.realpath(path.join(dir, "max"))).toBe(external);
   expect((await fs.readdir(path.join(dir, "releases"))).toSorted()).toEqual([
     ".trial",
     "previous",
@@ -265,13 +265,13 @@ it("publishes the prepared tree by rename and replaces only an unstarted trial",
   expect(path.basename(stage.path)).toMatch(/^\.staging-[0-9a-f-]{36}$/);
   await fs.writeFile(path.join(stage.releaseRoot, "package.json"), '{"version":"2.0.0"}');
   const releaseRoot = await publishStaging(stage);
-  expect(releaseRoot).toBe(path.join(dir, "releases", "candidate", "aurotrone"));
+  expect(releaseRoot).toBe(path.join(dir, "releases", "candidate", "max"));
   expect(await fs.readFile(path.join(releaseRoot, "package.json"), "utf8")).toContain('"2.0.0"');
   await expect(fs.stat(stage.path)).rejects.toMatchObject({ code: "ENOENT" });
   const input = {
     runId: "trial",
     target: path.relative(dir, releaseRoot),
-    previous: "releases/old/aurotrone",
+    previous: "releases/old/max",
     version: "2.0.0",
   };
   const trial = await createTrialPending(input, dir);

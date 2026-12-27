@@ -27,7 +27,7 @@ const oneShotExitUrl = resolveRuntimeWorkerUrl(cliMessageExitEntrypoints.oneShot
 const sourceImportArgs = resolveRuntimeWorkerArgv(oneShotExitUrl).slice(0, -1);
 const successfulRun = async () => {};
 const ignoreError = () => {};
-const proxyChildTempDir = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-proxy-child-tmp-");
+const proxyChildTempDir = useAutoCleanupTempDirTracker(afterAll).make("max-proxy-child-tmp-");
 
 function runCliChild(script: string, envOverrides: NodeJS.ProcessEnv = {}, maxBuffer?: number) {
   const env = { ...process.env, ...envOverrides };
@@ -257,7 +257,7 @@ describe("one-shot CLI completion", () => {
       import { requestExitAfterOneShotOutput, runCliWithExitFinalization } from ${JSON.stringify(oneShotExitUrl.href)};
 
       setRuntimeConfigSnapshot({});
-      const argv = ["node", "aurotrone", "proxy", "validate", ...${JSON.stringify(["--proxy-url", "--help", "--json"])}];
+      const argv = ["node", "max", "proxy", "validate", ...${JSON.stringify(["--proxy-url", "--help", "--json"])}];
       await runCliWithExitFinalization({
         run: async () => {
           const program = new Command().enablePositionalOptions().exitOverride();
@@ -279,8 +279,8 @@ describe("one-shot CLI completion", () => {
     `;
 
     const result = runCliChild(script, {
-      AUROTRONE_STATE_DIR: "/dev/null",
-      AUROTRONE_CONFIG_PATH: "/dev/null",
+      MAX_STATE_DIR: "/dev/null",
+      MAX_CONFIG_PATH: "/dev/null",
       TMPDIR: proxyChildTempDir,
       TEMP: proxyChildTempDir,
       TMP: proxyChildTempDir,

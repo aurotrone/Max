@@ -1,5 +1,5 @@
-import { asOptionalRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord, isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { z } from "zod";
 import {
   listAgentEntries,
@@ -10,9 +10,9 @@ import {
 } from "../agents/agent-scope-config.js";
 import { parseDurationMs } from "../cli/parse-duration.js";
 import { inheritLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { LegacyHeartbeatConfig } from "../config/types.agent-defaults.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
@@ -23,7 +23,7 @@ import {
 
 export type HeartbeatConfig = LegacyHeartbeatConfig;
 
-export function resolveLegacyHeartbeatFileAgentIds(cfg: AurotroneConfig): string[] {
+export function resolveLegacyHeartbeatFileAgentIds(cfg: MaxConfig): string[] {
   const enrolled = new Set(resolveLegacyHeartbeatAgents(cfg).map((agent) => agent.agentId));
   return listAgentIds(cfg).filter(
     (agentId) => enrolled.has(agentId) || resolveLegacyHeartbeatConfig(cfg, agentId) !== undefined,
@@ -31,7 +31,7 @@ export function resolveLegacyHeartbeatFileAgentIds(cfg: AurotroneConfig): string
 }
 
 export function resolveLegacyHeartbeatAlertsEnabled(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channel: string;
   accountId?: string;
 }): boolean {
@@ -66,7 +66,7 @@ type HeartbeatAgent = {
 };
 
 export function resolveLegacyHeartbeatConfig(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   agentId?: string,
 ): HeartbeatConfig | undefined {
   const defaults = cfg.agents?.defaults?.heartbeat;
@@ -78,7 +78,7 @@ export function resolveLegacyHeartbeatConfig(
 }
 
 export function resolveLegacyHeartbeatIntervalMs(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   overrideEvery?: string,
   heartbeat?: HeartbeatConfig,
 ) {
@@ -95,7 +95,7 @@ export function resolveLegacyHeartbeatIntervalMs(
   }
 }
 
-function resolveLegacyHeartbeatAgentsInBatch(cfg: AurotroneConfig): HeartbeatAgent[] {
+function resolveLegacyHeartbeatAgentsInBatch(cfg: MaxConfig): HeartbeatAgent[] {
   const explicitAgents = listAgentEntries(cfg).filter((entry) => entry.heartbeat);
   if (explicitAgents.length > 0) {
     return explicitAgents
@@ -120,7 +120,7 @@ function resolveLegacyHeartbeatAgentsInBatch(cfg: AurotroneConfig): HeartbeatAge
   return agentId ? [{ agentId, heartbeat: resolveLegacyHeartbeatConfig(cfg, agentId) }] : [];
 }
 
-export function resolveLegacyHeartbeatAgents(cfg: AurotroneConfig): HeartbeatAgent[] {
+export function resolveLegacyHeartbeatAgents(cfg: MaxConfig): HeartbeatAgent[] {
   return withAgentRosterFactsBatch(cfg, () => resolveLegacyHeartbeatAgentsInBatch(cfg));
 }
 
@@ -206,7 +206,7 @@ export const LegacyHeartbeatSchema = z
   })
   .optional();
 
-export function validateLegacyHeartbeatConfig(cfg: AurotroneConfig): void {
+export function validateLegacyHeartbeatConfig(cfg: MaxConfig): void {
   const defaults = cfg.agents?.defaults?.heartbeat;
   if (defaults !== undefined) {
     LegacyHeartbeatSchema.unwrap()
@@ -237,7 +237,7 @@ export function validateLegacyHeartbeatConfig(cfg: AurotroneConfig): void {
   }
 }
 
-export function projectRetiredHeartbeatConfig(cfg: AurotroneConfigWithLegacyRoster): AurotroneConfig {
+export function projectRetiredHeartbeatConfig(cfg: MaxConfigWithLegacyRoster): MaxConfig {
   const next = inheritLegacyDefaultAgentId(cfg, structuredClone(cfg));
   migrateHeartbeatVisibility(next, []);
   validateLegacyHeartbeatConfig(next);
@@ -274,8 +274,8 @@ export function projectRetiredHeartbeatConfig(cfg: AurotroneConfigWithLegacyRost
 }
 
 export function tryProjectRetiredHeartbeatConfig(
-  cfg: AurotroneConfigWithLegacyRoster,
-): AurotroneConfig | undefined {
+  cfg: MaxConfigWithLegacyRoster,
+): MaxConfig | undefined {
   try {
     return projectRetiredHeartbeatConfig(cfg);
   } catch {

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeStringEntries } from "@max/normalization-core/string-normalization";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
@@ -12,7 +12,7 @@ import type { runCommandWithTimeout } from "../process/exec.js";
 import { defaultRuntime, type RuntimeEnv } from "../runtime.js";
 import { openRootFileSync, readFileDescriptorBoundedSync } from "./boundary-file-read.js";
 import { FsSafeError } from "./fs-safe.js";
-import { resolveAurotronePackageRoot, resolveAurotronePackageRootSync } from "./aurotrone-root.js";
+import { resolveMaxPackageRoot, resolveMaxPackageRootSync } from "./max-root.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "./runtime-process-url.js";
 
 export function formatControlUiSourceCommand(root: string, action: "build" | "dev"): string {
@@ -67,7 +67,7 @@ async function resolveControlUiDistIndexPath(opts: { moduleUrl?: string }): Prom
     }
   }
 
-  const packageRoot = await resolveAurotronePackageRoot({
+  const packageRoot = await resolveMaxPackageRoot({
     argv1: path.resolve(argv1),
     moduleUrl,
   });
@@ -114,7 +114,7 @@ export function resolveControlUiRootSync(opts: ControlUiRootResolveOptions = {})
   const moduleDir = opts.moduleUrl ? path.dirname(fileURLToPath(opts.moduleUrl)) : null;
   const entrypointPaths = argv1 ? resolveControlUiEntrypointPaths(argv1) : [];
   const execPath = tryRealpath(opts.execPath ?? process.execPath);
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     argv1,
     moduleUrl: opts.moduleUrl,
     cwd,
@@ -149,7 +149,7 @@ export function isPackageProvenControlUiRootSync(
 ): boolean {
   const argv1 = opts.argv1 ?? process.argv[1];
   const cwd = opts.cwd ?? process.cwd();
-  const packageRoot = resolveAurotronePackageRootSync({
+  const packageRoot = resolveMaxPackageRootSync({
     argv1,
     moduleUrl: opts.moduleUrl,
     cwd,
@@ -298,12 +298,12 @@ export async function ensureControlUiAssetsBuilt(
   const roots = opts.root
     ? [path.resolve(opts.root)]
     : [
-        resolveAurotronePackageRootSync({
+        resolveMaxPackageRootSync({
           argv1: process.argv[1],
           moduleUrl: opts.moduleUrl ?? import.meta.url,
           cwd,
         }),
-        resolveAurotronePackageRootSync({ cwd }),
+        resolveMaxPackageRootSync({ cwd }),
       ];
   const repoRoot =
     roots.find(
@@ -324,7 +324,7 @@ export async function ensureControlUiAssetsBuilt(
           ? `Incomplete Control UI assets${location} (missing ${health.missingAsset})`
           : `Missing Control UI assets${location}`;
     return controlUiAssetsFailure(
-      `${hint}. Reinstall Aurotrone to restore bundled Control UI assets.`,
+      `${hint}. Reinstall Max to restore bundled Control UI assets.`,
     );
   }
 

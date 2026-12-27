@@ -22,8 +22,8 @@ vi.mock("./runtime-auth.js", () => ({
   resolveCopilotRuntimeAuth: authenticate,
 }));
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: guardFetch,
 }));
 
@@ -32,7 +32,7 @@ import { githubCopilotMemoryEmbeddingProviderAdapter as adapter } from "./embedd
 afterAll(() => {
   vi.doUnmock("./auth.js");
   vi.doUnmock("./runtime-auth.js");
-  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("max/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 
@@ -217,9 +217,9 @@ function createRemote(
 
 function withRedactionDisabledConfig(): () => void {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "copilot-redact-off-"));
-  const configPath = path.join(dir, "aurotrone.json");
+  const configPath = path.join(dir, "max.json");
   fs.writeFileSync(configPath, JSON.stringify({ logging: { redactSensitive: "off" } }));
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
   return () => {
     vi.unstubAllEnvs();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -228,8 +228,8 @@ function withRedactionDisabledConfig(): () => void {
 
 describe("adapter real transport", () => {
   beforeEach(async () => {
-    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
-      "aurotrone/plugin-sdk/ssrf-runtime",
+    const actual = await vi.importActual<typeof import("max/plugin-sdk/ssrf-runtime")>(
+      "max/plugin-sdk/ssrf-runtime",
     );
     guardFetch.mockImplementation(actual.fetchWithSsrFGuard);
     resolveToken.mockResolvedValue({

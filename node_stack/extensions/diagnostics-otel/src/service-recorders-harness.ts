@@ -2,12 +2,12 @@ import { SpanStatusCode } from "@opentelemetry/api";
 import {
   normalizeDiagnosticValue,
   normalizeDiagnosticLane,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
   DiagnosticEventPrivateData,
-} from "aurotrone/plugin-sdk/diagnostic-runtime";
+} from "max/plugin-sdk/diagnostic-runtime";
 import { redactOtelAttributes } from "./service-attributes.js";
 import {
   assignOtelContentAttr,
@@ -20,16 +20,16 @@ import type { HarnessRunDiagnosticEvent } from "./service-types.js";
 
 export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
   const harnessRunMetricAttrs = (evt: HarnessRunDiagnosticEvent) => ({
-    "aurotrone.harness.id": normalizeDiagnosticValue(evt.harnessId, "unknown"),
-    "aurotrone.harness.plugin": normalizeDiagnosticValue(evt.pluginId),
+    "max.harness.id": normalizeDiagnosticValue(evt.harnessId, "unknown"),
+    "max.harness.plugin": normalizeDiagnosticValue(evt.pluginId),
     ...(evt.type === "harness.run.started"
       ? {}
       : {
-          "aurotrone.outcome": evt.type === "harness.run.error" ? "error" : evt.outcome,
+          "max.outcome": evt.type === "harness.run.error" ? "error" : evt.outcome,
         }),
-    "aurotrone.provider": normalizeDiagnosticValue(evt.provider, "unknown"),
-    "aurotrone.model": normalizeDiagnosticValue(evt.model, "unknown"),
-    ...(evt.channel ? { "aurotrone.channel": normalizeDiagnosticValue(evt.channel) } : {}),
+    "max.provider": normalizeDiagnosticValue(evt.provider, "unknown"),
+    "max.model": normalizeDiagnosticValue(evt.model, "unknown"),
+    ...(evt.channel ? { "max.channel": normalizeDiagnosticValue(evt.channel) } : {}),
   });
 
   function recordHarnessRunFinished(
@@ -44,7 +44,7 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
     const attrs = {
       ...harnessRunMetricAttrs(evt),
       ...(evt.type === "harness.run.error"
-        ? { "aurotrone.harness.phase": evt.phase, "aurotrone.errorCategory": errorType }
+        ? { "max.harness.phase": evt.phase, "max.errorCategory": errorType }
         : {}),
     };
     runtime.harnessDurationHistogram.record(evt.durationMs, attrs);
@@ -55,27 +55,27 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
     runtime.addRunAttrs(spanAttrs, evt);
     if (evt.type === "harness.run.completed") {
       if (evt.resultClassification) {
-        spanAttrs["aurotrone.harness.result_classification"] = normalizeDiagnosticValue(
+        spanAttrs["max.harness.result_classification"] = normalizeDiagnosticValue(
           evt.resultClassification,
         );
       }
       if (typeof evt.yieldDetected === "boolean") {
-        spanAttrs["aurotrone.harness.yield_detected"] = evt.yieldDetected;
+        spanAttrs["max.harness.yield_detected"] = evt.yieldDetected;
       }
       if (evt.itemLifecycle) {
-        spanAttrs["aurotrone.harness.items.started"] = evt.itemLifecycle.startedCount;
-        spanAttrs["aurotrone.harness.items.completed"] = evt.itemLifecycle.completedCount;
-        spanAttrs["aurotrone.harness.items.active"] = evt.itemLifecycle.activeCount;
+        spanAttrs["max.harness.items.started"] = evt.itemLifecycle.startedCount;
+        spanAttrs["max.harness.items.completed"] = evt.itemLifecycle.completedCount;
+        spanAttrs["max.harness.items.active"] = evt.itemLifecycle.activeCount;
       }
     } else {
       spanAttrs["error.type"] = errorType;
       if (evt.cleanupFailed) {
-        spanAttrs["aurotrone.harness.cleanup_failed"] = true;
+        spanAttrs["max.harness.cleanup_failed"] = true;
       }
     }
     const redactedError = normalizeOtelErrorMessage(privateData.errorMessage);
     if (redactedError) {
-      spanAttrs["aurotrone.error"] = redactedError;
+      spanAttrs["max.error"] = redactedError;
     }
     if (runtime.captureContent) {
       assignOtelContentAttr(spanAttrs, "input.value", privateData.harnessContent?.userPrompt);
@@ -87,7 +87,7 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
       : undefined;
     const span =
       trackedSpan ??
-      runtime.spanWithDuration("aurotrone.harness.run", spanAttrs, evt.durationMs, {
+      runtime.spanWithDuration("max.harness.run", spanAttrs, evt.durationMs, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: evt.ts,
       });
@@ -108,14 +108,14 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
         return;
       }
       const attrs: Record<string, string | number | boolean> = {
-        "aurotrone.harness.id": normalizeDiagnosticValue(evt.harnessId, "unknown"),
-        "aurotrone.commentary.sequence": evt.sourceSequence,
-        "aurotrone.commentary.text_length": evt.textLength,
-        "aurotrone.commentary.content_truncated": evt.contentTruncated,
+        "max.harness.id": normalizeDiagnosticValue(evt.harnessId, "unknown"),
+        "max.commentary.sequence": evt.sourceSequence,
+        "max.commentary.text_length": evt.textLength,
+        "max.commentary.content_truncated": evt.contentTruncated,
       };
       assignOtelModelContentAttributes(attrs, privateData.modelContent, runtime.captureContent);
       span.addEvent(
-        "aurotrone.agent.commentary",
+        "max.agent.commentary",
         redactOtelAttributes(attrs),
         evt.sourceTimestampMs,
       );
@@ -134,7 +134,7 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
       runtime.trackInternalOrTrustedSpan(
         evt,
         metadata,
-        runtime.spanWithDuration("aurotrone.harness.run", spanAttrs, undefined, {
+        runtime.spanWithDuration("max.harness.run", spanAttrs, undefined, {
           parentContext: runtime.activeTrustedParentContext(evt, metadata),
           startTimeMs: evt.ts,
         }),
@@ -145,22 +145,22 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
         return;
       }
       const spanAttrs: Record<string, string | number | boolean> = {
-        "aurotrone.context.message_count": evt.messageCount,
-        "aurotrone.context.history_text_chars": evt.historyTextChars,
-        "aurotrone.context.history_image_blocks": evt.historyImageBlocks,
-        "aurotrone.context.max_message_text_chars": evt.maxMessageTextChars,
-        "aurotrone.context.system_prompt_chars": evt.systemPromptChars,
-        "aurotrone.context.prompt_chars": evt.promptChars,
-        "aurotrone.context.prompt_images": evt.promptImages,
+        "max.context.message_count": evt.messageCount,
+        "max.context.history_text_chars": evt.historyTextChars,
+        "max.context.history_image_blocks": evt.historyImageBlocks,
+        "max.context.max_message_text_chars": evt.maxMessageTextChars,
+        "max.context.system_prompt_chars": evt.systemPromptChars,
+        "max.context.prompt_chars": evt.promptChars,
+        "max.context.prompt_images": evt.promptImages,
       };
       runtime.addRunAttrs(spanAttrs, evt);
       if (evt.contextTokenBudget !== undefined) {
-        spanAttrs["aurotrone.context.token_budget"] = evt.contextTokenBudget;
+        spanAttrs["max.context.token_budget"] = evt.contextTokenBudget;
       }
       if (evt.reserveTokens !== undefined) {
-        spanAttrs["aurotrone.context.reserve_tokens"] = evt.reserveTokens;
+        spanAttrs["max.context.reserve_tokens"] = evt.reserveTokens;
       }
-      const span = runtime.spanWithDuration("aurotrone.context.assembled", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("max.context.assembled", spanAttrs, 0, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: evt.ts,
       });
@@ -168,44 +168,44 @@ export function createHarnessRecorders(runtime: DiagnosticsRecorderRuntime) {
     },
     "model.failover"(evt, metadata) {
       const metricAttrs: Record<string, string> = {
-        "aurotrone.failover.reason": normalizeDiagnosticValue(evt.reason, "unknown"),
-        "aurotrone.failover.suspended":
+        "max.failover.reason": normalizeDiagnosticValue(evt.reason, "unknown"),
+        "max.failover.suspended":
           evt.suspended === undefined ? "unknown" : String(evt.suspended),
-        "aurotrone.lane": normalizeDiagnosticLane(evt.lane, "unknown"),
-        "aurotrone.model": normalizeDiagnosticValue(evt.fromModel),
-        "aurotrone.provider": normalizeDiagnosticValue(evt.fromProvider),
-        "aurotrone.failover.to_model": normalizeDiagnosticValue(evt.toModel),
-        "aurotrone.failover.to_provider": normalizeDiagnosticValue(evt.toProvider),
+        "max.lane": normalizeDiagnosticLane(evt.lane, "unknown"),
+        "max.model": normalizeDiagnosticValue(evt.fromModel),
+        "max.provider": normalizeDiagnosticValue(evt.fromProvider),
+        "max.failover.to_model": normalizeDiagnosticValue(evt.toModel),
+        "max.failover.to_provider": normalizeDiagnosticValue(evt.toProvider),
       };
       runtime.modelFailoverCounter.add(1, metricAttrs);
       if (!runtime.tracesEnabled) {
         return;
       }
       const spanAttrs: Record<string, string | number | boolean> = {
-        "aurotrone.failover.reason": normalizeDiagnosticValue(evt.reason, "unknown"),
+        "max.failover.reason": normalizeDiagnosticValue(evt.reason, "unknown"),
       };
       if (evt.fromProvider) {
-        spanAttrs["aurotrone.provider"] = evt.fromProvider;
+        spanAttrs["max.provider"] = evt.fromProvider;
       }
       if (evt.fromModel) {
-        spanAttrs["aurotrone.model"] = evt.fromModel;
+        spanAttrs["max.model"] = evt.fromModel;
       }
       if (evt.toProvider) {
-        spanAttrs["aurotrone.failover.to_provider"] = evt.toProvider;
+        spanAttrs["max.failover.to_provider"] = evt.toProvider;
       }
       if (evt.toModel) {
-        spanAttrs["aurotrone.failover.to_model"] = evt.toModel;
+        spanAttrs["max.failover.to_model"] = evt.toModel;
       }
       if (evt.lane) {
-        spanAttrs["aurotrone.lane"] = normalizeDiagnosticLane(evt.lane, "unknown");
+        spanAttrs["max.lane"] = normalizeDiagnosticLane(evt.lane, "unknown");
       }
       if (evt.suspended !== undefined) {
-        spanAttrs["aurotrone.failover.suspended"] = evt.suspended;
+        spanAttrs["max.failover.suspended"] = evt.suspended;
       }
       if (evt.cascadeDepth !== undefined) {
-        spanAttrs["aurotrone.failover.cascade_depth"] = evt.cascadeDepth;
+        spanAttrs["max.failover.cascade_depth"] = evt.cascadeDepth;
       }
-      const span = runtime.spanWithDuration("aurotrone.model.failover", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("max.model.failover", spanAttrs, 0, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: evt.ts,
       });

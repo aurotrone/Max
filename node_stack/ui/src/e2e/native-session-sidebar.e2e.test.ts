@@ -14,8 +14,8 @@ const suite = createControlUiE2eSuite({
   unavailableMessage: (executablePath) => `Playwright Chromium is unavailable at ${executablePath}`,
 });
 
-const captureUiProofEnabled = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-const collapsedSessionSectionsStorageKey = "aurotrone:sidebar:sessions:collapsed-sections";
+const captureUiProofEnabled = process.env.MAX_CAPTURE_UI_PROOF === "1";
+const collapsedSessionSectionsStorageKey = "max:sidebar:sessions:collapsed-sections";
 const localHost = (sessions: unknown[]) => ({
   hostId: "gateway:local",
   label: "Gateway",
@@ -87,7 +87,7 @@ suite.define(() => {
       await installCatalog(page, [
         catalog([
           localHost([
-            session("thread-shared", "Shared gateway session", { cwd: "/workspace/aurotrone" }),
+            session("thread-shared", "Shared gateway session", { cwd: "/workspace/max" }),
           ]),
           host("node:remote", "Remote Workstation", {
             nodeId: "remote",
@@ -157,7 +157,7 @@ suite.define(() => {
       });
 
       await page.goto(`${suite.server.baseUrl}chat`);
-      const sidebar = page.locator("aurotrone-app-sidebar");
+      const sidebar = page.locator("max-app-sidebar");
       const section = sidebar.locator('[data-session-section="catalog:claude"]');
       const link = (key: string) =>
         (key === adoptedKey ? section : sidebar).locator(
@@ -168,7 +168,7 @@ suite.define(() => {
       }
       expect(await sidebar.locator(".sidebar-recent-session--selected").count()).toBe(3);
       await link(keys[0]).click({ button: "right" });
-      const unread = page.locator('aurotrone-session-menu [data-value="toggle-unread"]');
+      const unread = page.locator('max-session-menu [data-value="toggle-unread"]');
       await unread.waitFor();
       expect.soft(await unread.textContent()).toContain("Mark 3 as unread");
       await unread.click();
@@ -185,7 +185,7 @@ suite.define(() => {
     "uses native actions for adopted sessions (touch: %s)",
     async (hasTouch) => {
       const adoptedKey = "agent:main:adopted-native-menu";
-      const proofRoot = process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR?.trim();
+      const proofRoot = process.env.MAX_UI_E2E_ARTIFACT_DIR?.trim();
       const proofDir = proofRoot
         ? createControlUiE2eArtifactDir("adopted-session-menu", proofRoot)
         : undefined;
@@ -218,7 +218,7 @@ suite.define(() => {
           "Adopted native session",
         );
         const menuTrigger = row.locator(".sidebar-recent-session__link");
-        const nativeMenu = () => page.locator("aurotrone-session-menu");
+        const nativeMenu = () => page.locator("max-session-menu");
         const menuValues = async () =>
           nativeMenu()
             .getByRole("menuitem")

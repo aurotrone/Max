@@ -8,7 +8,7 @@ import {
 const STREAM_PROMPT = "burst streaming proof";
 const TOOL_PROMPT = "tool chronology proof";
 const TOKENS = Array.from({ length: 128 }, (_, index) => `T${String(index).padStart(3, "0")}`);
-const dimensions = { AUROTRONE_TUI_PTY_COLS: "120", AUROTRONE_TUI_PTY_ROWS: "32" };
+const dimensions = { MAX_TUI_PTY_COLS: "120", MAX_TUI_PTY_ROWS: "32" };
 type Fixture = Awaited<ReturnType<StartTuiPtyFixture>>;
 const text = (rows: string[]) => rows.join("\n");
 const tokens = (rows: string[]) => text(rows).match(/\bT\d{3}\b/gu) ?? [];
@@ -145,9 +145,9 @@ async function exerciseToolCardRendering(
   await withFixture(
     start,
     {
-      AUROTRONE_TUI_PTY_MODEL: "fixture-provider/fixture-model",
-      AUROTRONE_TUI_PTY_VERBOSE_LEVEL: "full",
-      ...(prepared ? { AUROTRONE_TUI_PTY_PREPARED_ACTIVITY: "1" } : {}),
+      MAX_TUI_PTY_MODEL: "fixture-provider/fixture-model",
+      MAX_TUI_PTY_VERBOSE_LEVEL: "full",
+      ...(prepared ? { MAX_TUI_PTY_PREPARED_ACTIVITY: "1" } : {}),
     },
     timeoutMs,
     async (fixture) => {
@@ -236,12 +236,12 @@ export const TUI_PTY_RENDERING_FIXTURE_SCRIPT = `
   }
   async function runToolCardRendering(backend, runId, sessionKey) {
     emitAssistant(backend, runId, sessionKey, "delta", "PTY_BEFORE_TOOL");
-    const base = { toolCallId: "pty-rendering-tool", name: process.env.AUROTRONE_TUI_PTY_TOOL_NAME ?? "read_file" };
-    const prepared = process.env.AUROTRONE_TUI_PTY_PREPARED_ACTIVITY === "1";
+    const base = { toolCallId: "pty-rendering-tool", name: process.env.MAX_TUI_PTY_TOOL_NAME ?? "read_file" };
+    const prepared = process.env.MAX_TUI_PTY_PREPARED_ACTIVITY === "1";
     const activity = { ...base, itemId: "tool:" + base.toolCallId, title: "Quiet poll", kind: "tool", hideFromChannelProgress: true, source: "fixture" };
     if (prepared) backend.onEvent?.({ event: "agent", payload: { runId, sessionKey, stream: "item", data: { ...activity, phase: "start", status: "running" } } });
     backend.onEvent?.({ event: "agent", payload: { runId, sessionKey, stream: "tool", data: { ...base, phase: "start", args: { path: "chronology-proof.txt" } } } });
-    if (process.env.AUROTRONE_TUI_PTY_VERBOSE_LEVEL === "full") {
+    if (process.env.MAX_TUI_PTY_VERBOSE_LEVEL === "full") {
       backend.onEvent?.({ event: "agent", payload: { runId, sessionKey, stream: "tool", data: { ...base, phase: "update", partialResult: { content: [{ type: "text", text: "    # PTY_TOOL_PARTIAL" }] } } } });
       record("toolPartialReady", { runId }); await waitForRenderingRelease("tool");
       backend.onEvent?.({ event: "agent", payload: { runId, sessionKey, stream: "tool", data: { ...base, phase: "result", result: { content: [{ type: "text", text: "    > PTY_TOOL_RESULT" }] } } } });

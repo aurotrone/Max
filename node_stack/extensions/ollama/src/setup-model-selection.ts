@@ -1,8 +1,8 @@
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   selectPreferredLocalModelId,
   type ModelDefinitionConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import { isHostedOllamaCloud } from "./defaults.js";
 import { getOllamaLatestDedupeKey } from "./model-id.js";
 import {

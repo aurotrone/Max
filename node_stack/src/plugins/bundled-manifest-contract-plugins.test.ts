@@ -15,7 +15,7 @@ const bundledContractPlugin = createPluginManifestRecordFixture({
   enabledByDefault: true,
   source: "bundled",
   rootDir: "/tmp/document-extract",
-  manifestPath: "/tmp/document-extract/aurotrone.plugin.json",
+  manifestPath: "/tmp/document-extract/max.plugin.json",
   contracts: {
     documentExtractors: ["pdf"],
   },

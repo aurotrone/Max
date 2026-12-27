@@ -31,7 +31,7 @@ const markdown = Array.from(
 const message = {
   role: "assistant",
   content: markdown,
-  __aurotrone: { id: "long-answer", seq: 1 },
+  __max: { id: "long-answer", seq: 1 },
 };
 
 suite.define(() => {
@@ -53,12 +53,12 @@ suite.define(() => {
             {
               role: "user",
               content: `Synthetic prompt ${index}`,
-              __aurotrone: { id: `prompt-${index}`, seq: index * 2 + 1 },
+              __max: { id: `prompt-${index}`, seq: index * 2 + 1 },
             },
             {
               role: "assistant",
               content: `Synthetic answer ${index}. ${"Evidence remains readable. ".repeat(12)}`,
-              __aurotrone: { id: `answer-${index}`, seq: index * 2 + 2 },
+              __max: { id: `answer-${index}`, seq: index * 2 + 2 },
             },
           ]).flat();
           const fixture = createActiveTranscriptReloadFixture(prefix, appendedPairs);
@@ -219,7 +219,7 @@ suite.define(() => {
           {
             role: "user",
             content: "Unrelated synthetic follow-up",
-            __aurotrone: { id: "follow-up", seq: 2 },
+            __max: { id: "follow-up", seq: 2 },
           },
         ]),
         deferredMethods: ["connect"],
@@ -238,7 +238,7 @@ suite.define(() => {
       await page.reload();
       await gateway.waitForRequest("connect");
       await body.waitFor();
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         await page.screenshot({ path: path.join(suite.artifactDir, "cached.png") });
       }
       expect(await body.textContent()).toBe(liveText);

@@ -1,4 +1,4 @@
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "max/plugin-sdk/agent-core";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   initializeGlobalHookRunner,
@@ -336,8 +336,8 @@ it("runs the session's process-poll middleware with its run context and poll res
     source: "test",
     handler,
     rawHandler: handler,
-    runtimes: ["aurotrone"],
-    scopes: [{ runtimes: ["aurotrone"], matcher: ["process"] }],
+    runtimes: ["max"],
+    scopes: [{ runtimes: ["max"], matcher: ["process"] }],
   });
   setActivePluginRegistry(registry);
   finishedJob("protected", "PROTECTED_MARKER", 0);

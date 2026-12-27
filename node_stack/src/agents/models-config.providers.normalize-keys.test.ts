@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { ModelsConfigSchema } from "../config/zod-schema.core.js";
 import { NON_ENV_SECRETREF_MARKER } from "../secrets/provider-credential-values.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { configForProviders, modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { planModelsJsonForTest } from "./models-config.plan.test-support.js";
 import { enforceSourceManagedProviderSecrets } from "./models-config.providers.source-managed.js";
@@ -23,7 +23,7 @@ vi.mock("./models-config.providers.implicit.js", () => ({
 
 describe("provider normalization through catalog planning", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  type Providers = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>;
+  type Providers = NonNullable<NonNullable<MaxConfig["models"]>["providers"]>;
   const provider = (overrides: Partial<Providers[string]> = {}): Providers[string] => ({
     baseUrl: "https://api.openai.com/v1",
     api: "openai-completions",
@@ -117,10 +117,10 @@ describe("provider normalization through catalog planning", () => {
     const env = {
       ...process.env,
       OPENAI_API_KEY: "sk-test-secret-value-12345", // pragma: allowlist secret
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_SKIP_PROVIDERS: undefined,
-      AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_SKIP_PROVIDERS: undefined,
+      MAX_TEST_MINIMAL_GATEWAY: undefined,
     };
     const providers = {
       openai: provider({
@@ -160,7 +160,7 @@ describe("provider normalization through catalog planning", () => {
   ] satisfies Array<[string, string, NodeJS.ProcessEnv, string]>)(
     "preserves loader %s headers through normalization and source enforcement",
     async (_label, authored, env, expected) => {
-      await withAurotroneTestState(
+      await withMaxTestState(
         {
           label: "catalog-header-facts",
           env: { HEADER_LITERAL: undefined, HEADER_PENDING: undefined, ...env },

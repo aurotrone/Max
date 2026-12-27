@@ -17,7 +17,7 @@ import { captureConfigOverrideApplier } from "../config/runtime-overrides.js";
 import { resolveSystemMainSessionTarget } from "../config/sessions.js";
 import { publishSystemEventStoreConfig } from "../config/sessions/session-store-path.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import { resolveCronJobsStorePathFromConfigAsync } from "../cron/store/paths.js";
 import { resolveConfigDir } from "../infra/config-dir.js";
@@ -30,7 +30,7 @@ import { isTruthyEnvValue, isVitestRuntimeEnv } from "../infra/env.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createGatewayActiveWorkSnapshot } from "../infra/gateway-active-work.js";
 import { initializeGatewayResourceProfile } from "../infra/gateway-resource-profile.js";
-import { prepareGatewayAgentCliShim } from "../infra/aurotrone-cli-shim.js";
+import { prepareGatewayAgentCliShim } from "../infra/max-cli-shim.js";
 import { readGatewayRestartHandoff } from "../infra/restart-handoff.js";
 import { setGatewayRestartPolicy, setPreRestartDeferralCheck } from "../infra/restart.js";
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
@@ -45,17 +45,17 @@ import {
   selectCurrentPluginMetadataCache,
 } from "../plugins/current-plugin-metadata-state.js";
 import { getPluginMetadataSnapshotCache } from "../plugins/plugin-cache.js";
-import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
+import { isMaxIdEnabled } from "../shared/max-id-policy.js";
 import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { assertMaxStateWriteAllowedAtPath } from "../state/max-state-ownership-preflight.js";
 import { mergeGatewayAuthConfig } from "./auth-resolve.js";
 import { ADMIN_SCOPE } from "./method-scopes.js";
 import { listCoreGatewayMethodNames } from "./methods/core-method-policy.js";
-import { createMemberRolePresetActivation } from "./aurotrone-id/member-role-presets.js";
+import { createMemberRolePresetActivation } from "./max-id/member-role-presets.js";
 import {
   mergeActivationSectionsIntoRuntimeConfig,
   resolveGatewayReloadPluginActivationCandidate,
@@ -81,7 +81,7 @@ type WorkerEnvironmentStartupLoader = () => Promise<
 export async function prepareGatewayServerBootstrap(
   input: Parameters<typeof prepareGatewayServerBootstrapSelected>[0],
 ) {
-  process.env.AUROTRONE_GATEWAY_PORT = String(input.port);
+  process.env.MAX_GATEWAY_PORT = String(input.port);
   await installGatewayDatabaseEngine(
     input.opts.startupConfigSnapshotRead?.snapshot,
     input.opts.startupConfigSnapshotRead?.databaseEngineSelection,
@@ -99,7 +99,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
 }) {
   const { port, opts, log, logSecrets, loadWorkerEnvironmentStartupModule } = input;
   const { assertConfiguredWorkspaceStateReady } = await import("../agents/workspace-state-dirs.js");
-  process.env.AUROTRONE_GATEWAY_PORT = String(port);
+  process.env.MAX_GATEWAY_PORT = String(port);
   const envBeforeStartupConfigLoad = { ...process.env };
   const formatRuntimeGatewayAuthTokenWarning = input.formatRuntimeGatewayAuthTokenWarning;
   const traceOriginAt = opts.processStartedAt ?? opts.startupStartedAt;
@@ -125,7 +125,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
     withArtifactPreservingStateReads(async () => {
       if (
         !resumeGatewayRestartTraceFromEnv(process.env, [["source", "env"]]) &&
-        isTruthyEnvValue(process.env.AUROTRONE_GATEWAY_RESTART_TRACE)
+        isTruthyEnvValue(process.env.MAX_GATEWAY_RESTART_TRACE)
       ) {
         const restartHandoff = await readGatewayRestartHandoff();
         resumeGatewayRestartTraceFromHandoff(restartHandoff?.restartTrace, [
@@ -150,14 +150,14 @@ async function prepareGatewayServerBootstrapSelected(input: {
   );
   const inspectStateOwnership = async (signal?: AbortSignal) => {
     normalizeStateDirEnv(process.env);
-    if (!process.env.AUROTRONE_STATE_DIR?.trim() && !isNamedProfile(process.env)) {
+    if (!process.env.MAX_STATE_DIR?.trim() && !isNamedProfile(process.env)) {
       const stateDir = resolveStateDir(process.env);
       if (resolveConfigDir(process.env) === stateDir) {
-        process.env.AUROTRONE_STATE_DIR = stateDir;
+        process.env.MAX_STATE_DIR = stateDir;
       }
     }
-    await assertAurotroneStateWriteAllowedAtPath({
-      databasePath: resolveAurotroneStateSqlitePath(process.env),
+    await assertMaxStateWriteAllowedAtPath({
+      databasePath: resolveMaxStateSqlitePath(process.env),
       env: process.env,
       signal,
     });
@@ -169,16 +169,16 @@ async function prepareGatewayServerBootstrapSelected(input: {
         : inspectStateOwnership(),
     );
     const {
-      AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
-      AurotroneDatabaseSchemaPreflightError,
-      preflightAurotroneDatabaseSchemas,
+      MAX_DATABASE_SCHEMA_DOCS_URL,
+      MaxDatabaseSchemaPreflightError,
+      preflightMaxDatabaseSchemas,
     } = await startupTrace.measure(
       "state.runtime-imports",
-      () => import("../state/aurotrone-database-preflight.js"),
+      () => import("../state/max-database-preflight.js"),
     );
     const inspectDatabaseSchemas = async (signal?: AbortSignal) => {
       await using stateSchemaReader = opts.stateSchemaReader;
-      return await preflightAurotroneDatabaseSchemas(
+      return await preflightMaxDatabaseSchemas(
         {
           signal,
           env: process.env,
@@ -200,14 +200,14 @@ async function prepareGatewayServerBootstrapSelected(input: {
         : inspectDatabaseSchemas(),
     );
     if (databaseSchemas.incompatible.length > 0) {
-      throw new AurotroneDatabaseSchemaPreflightError(databaseSchemas.incompatible);
+      throw new MaxDatabaseSchemaPreflightError(databaseSchemas.incompatible);
     }
     for (const database of databaseSchemas.indeterminate) {
       log.warn("database schema preflight could not inspect database; continuing to real open", {
         kind: database.kind,
         path: database.path,
         reason: database.reason,
-        docsUrl: AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
+        docsUrl: MAX_DATABASE_SCHEMA_DOCS_URL,
       });
     }
   });
@@ -218,15 +218,15 @@ async function prepareGatewayServerBootstrapSelected(input: {
   await startupTrace.measure("runtime.network-bootstrap", ensureGlobalUndiciEnvProxyDispatcher);
 
   const minimalTestGateway =
-    isVitestRuntimeEnv() && process.env.AUROTRONE_TEST_MINIMAL_GATEWAY === "1";
+    isVitestRuntimeEnv() && process.env.MAX_TEST_MINIMAL_GATEWAY === "1";
   const ambientEnvTriggers = opts.ambientEnvTriggers ?? "suppress";
 
   if (!process.env.VITEST && process.env.NODE_ENV !== "test") {
-    if (process.env.AUROTRONE_RAW_STREAM?.trim()) {
-      log.info("raw stream logging flag configured via AUROTRONE_RAW_STREAM");
+    if (process.env.MAX_RAW_STREAM?.trim()) {
+      log.info("raw stream logging flag configured via MAX_RAW_STREAM");
     }
-    if (process.env.AUROTRONE_RAW_STREAM_PATH?.trim()) {
-      log.info("raw stream log path override configured via AUROTRONE_RAW_STREAM_PATH");
+    if (process.env.MAX_RAW_STREAM_PATH?.trim()) {
+      log.info("raw stream log path override configured via MAX_RAW_STREAM_PATH");
     }
   }
   if (!minimalTestGateway && !opts.updateCanary) {
@@ -249,9 +249,9 @@ async function prepareGatewayServerBootstrapSelected(input: {
     }),
   );
   const memberRolePresets = createMemberRolePresetActivation(log);
-  const seededMemberRoles = await startupTrace.measure("aurotrone-id.member-roles", () =>
+  const seededMemberRoles = await startupTrace.measure("max-id.member-roles", () =>
     memberRolePresets.reconcile(
-      isAurotroneIdEnabled(startupConfigLoad.snapshot.config.gateway?.aurotroneId),
+      isMaxIdEnabled(startupConfigLoad.snapshot.config.gateway?.maxId),
     ),
   );
   if (seededMemberRoles) {
@@ -297,7 +297,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
   const emitSecretsStateEvent = (
     code: "SECRETS_RELOADER_DEGRADED" | "SECRETS_RELOADER_RECOVERED",
     message: string,
-    cfg: AurotroneConfig,
+    cfg: MaxConfig,
   ) => {
     const text = `[${code}] ${message}`;
     try {
@@ -411,7 +411,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
   setDiagnosticsEnabledForProcess(isDiagnosticsEnabled(cfgAtStart));
   setGatewayRestartPolicy({ allowExternal: isRestartEnabled(cfgAtStart) });
   setPreRestartDeferralCheck(() => createGatewayActiveWorkSnapshot().counts.totalActive);
-  const applyFixedGatewayOverlays = (config: AurotroneConfig): AurotroneConfig => {
+  const applyFixedGatewayOverlays = (config: MaxConfig): MaxConfig => {
     const runtimeConfig = applyGatewayAuthOverridesForStartupPreflight(config, {
       auth:
         authBootstrap.generatedToken && config.gateway?.auth?.mode === undefined
@@ -425,16 +425,16 @@ async function prepareGatewayServerBootstrapSelected(input: {
     }
     return withOrigins;
   };
-  const applyReloadableGatewayAuthRefs = (config: AurotroneConfig): AurotroneConfig =>
+  const applyReloadableGatewayAuthRefs = (config: MaxConfig): MaxConfig =>
     startupAuthSecretRefOverride?.token || startupAuthSecretRefOverride?.password
       ? applyGatewayAuthOverridesForStartupPreflight(config, {
           auth: startupAuthSecretRefOverride,
         })
       : config;
   const prepareReloadCandidate = async (params: {
-    runtimeConfig: AurotroneConfig;
-    sourceConfig: AurotroneConfig;
-    previousSourceConfig?: AurotroneConfig;
+    runtimeConfig: MaxConfig;
+    sourceConfig: MaxConfig;
+    previousSourceConfig?: MaxConfig;
   }) => {
     const previousSourceConfig =
       params.previousSourceConfig ??
@@ -456,7 +456,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
           ambientEnvTriggers,
         });
     const applyCandidateOverrides = captureConfigOverrideApplier();
-    const reapplyCompareOverlays = (config: AurotroneConfig): AurotroneConfig => {
+    const reapplyCompareOverlays = (config: MaxConfig): MaxConfig => {
       const applied = applyCandidateOverrides(
         mergeActivationSectionsIntoRuntimeConfig({
           runtimeConfig: config,
@@ -466,7 +466,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
       copyConfigResolutionFacts(config, applied);
       return applied;
     };
-    const reapplyRuntimeOverlays = (config: AurotroneConfig): AurotroneConfig =>
+    const reapplyRuntimeOverlays = (config: MaxConfig): MaxConfig =>
       resolveGatewayStartupSourceConfig(
         applyFixedGatewayOverlays(applyReloadableGatewayAuthRefs(reapplyCompareOverlays(config))),
         runtimeEnv.env,

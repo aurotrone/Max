@@ -1,6 +1,6 @@
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import {
   loadTranscriptEvents,
@@ -8,7 +8,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { retainPreparedSessionSharingFacts } from "../../config/sessions/session-accessor.sqlite-entry-cache-publication-state.js";
 import { readSessionMembersInWorker } from "../../config/sessions/session-sharing-store.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createMentionInbox } from "../../gateway/mention-inbox.js";
 import type { GatewayClient } from "../../gateway/server-methods/client-types.js";
 import {
@@ -26,7 +26,7 @@ import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-trans
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { unwrapSessionManagerPublication } from "./session-manager-publication.js";
 import { withSelectedTranscriptReader } from "./session-manager-reader.test-support.js";
 import { SessionManager } from "./session-manager.js";
@@ -39,7 +39,7 @@ it.each([
 ])(
   "commits the mention invitation admitted at turn start (actor: $retainActor, revoke: $revoke)",
   async ({ retainActor, revoke }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       { label: "manager-mention-authority", prepareProfileCatalog: true },
       async (state) => {
         const alice = ensureProfileForEmail("alice@manager-authority.example.test");
@@ -47,7 +47,7 @@ it.each([
         const carol = ensureProfileForEmail("carol@manager-authority.example.test");
         setUserProfileRole(alice.id, "administrator");
         setUserProfileRole(bob.id, "guest");
-        const cfg: AurotroneConfig = {
+        const cfg: MaxConfig = {
           gateway: {
             roles: {
               default: "staff",
@@ -88,7 +88,7 @@ it.each([
           agentId: "main",
           sessionId: "mention-authority",
           sessionKey: "agent:main:mention-authority",
-          storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
+          storePath: path.join(state.agentDir("main"), "max-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, {
           sessionId: target.sessionId,
@@ -119,7 +119,7 @@ it.each([
                 timestamp: 1,
                 idempotencyKey: "mention-authority:user",
                 content: "@Bob please review",
-                __aurotrone: { humanMentions: [{ profileId: bob.id, start: 0, end: 4 }] },
+                __max: { humanMentions: [{ profileId: bob.id, start: 0, end: 4 }] },
               };
               const recorder = createUserTurnTranscriptRecorder({
                 target: { ...target, sessionEntry: before.entry },

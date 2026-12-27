@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
 import { McpServer } from "@modelcontextprotocol/server";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { startMcpHttpFixture } from "../../agents/agent-bundle-mcp-lifecycle.test-support.js";
@@ -569,11 +569,11 @@ it("preserves app presence on Accessibility revocation and replaces system activ
 });
 
 it.each([
-  { source: "app", clientId: "aurotrone-macos", platform: "darwin", accepted: true },
-  { source: "app", clientId: "aurotrone-macos", platform: "macOS 26.0.1", accepted: true },
-  { source: "system", clientId: "aurotrone-macos", platform: "darwin", accepted: false },
+  { source: "app", clientId: "max-macos", platform: "darwin", accepted: true },
+  { source: "app", clientId: "max-macos", platform: "macOS 26.0.1", accepted: true },
+  { source: "system", clientId: "max-macos", platform: "darwin", accepted: false },
   { source: "app", clientId: "node-host", platform: "darwin", accepted: false },
-  { source: "app", clientId: "aurotrone-macos", platform: "linux", accepted: false },
+  { source: "app", clientId: "max-macos", platform: "linux", accepted: false },
 ])(
   "accepts only native Mac app activity without Accessibility ($source, $clientId, $platform)",
   async ({ source, clientId, platform, accepted }) => {

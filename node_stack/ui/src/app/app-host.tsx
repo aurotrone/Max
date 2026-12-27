@@ -108,7 +108,7 @@ export class ShellOwner
         | "updateComplete"
         | "findSidebarHovercardRowByKey"
       >
-    > = document.createElement("aurotrone-app-sidebar");
+    > = document.createElement("max-app-sidebar");
   lastWorkspaceLocation: ShellNavigationHost["lastWorkspaceLocation"] = null;
   custodianMinimizeRequestId = 0;
   firstUse = false;
@@ -556,12 +556,12 @@ export class ShellOwner
       navScrim:
         shell?.contains("shell--mobile-nav") === true && shell.contains("shell--nav-drawer-open"),
     });
-    const chatPage = this.routeOutlet?.renderedElement?.("aurotrone-chat-page");
+    const chatPage = this.routeOutlet?.renderedElement?.("max-chat-page");
     if (chatPage) {
       chatPage.navDrawerOpen = state.navDrawerOpen;
       chatPage.gatewayStatus = this.mobileGatewayStatus;
     }
-    const newSessionPage = this.routeOutlet?.renderedElement?.("aurotrone-new-session-page");
+    const newSessionPage = this.routeOutlet?.renderedElement?.("max-new-session-page");
     if (newSessionPage) {
       newSessionPage.navDrawerOpen = state.navDrawerOpen;
       newSessionPage.gatewayStatus = this.mobileGatewayStatus;
@@ -576,7 +576,7 @@ export class ShellOwner
   }
 }
 
-export type AurotroneShellProps = {
+export type MaxShellProps = {
   runtime: ApplicationRuntime;
   getReadiness?: () => ControlUiReadiness | undefined;
   onboarding?: boolean;
@@ -586,18 +586,18 @@ export type AurotroneShellProps = {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-app-shell": HTMLAttributes<HTMLElement> & {
+      "max-app-shell": HTMLAttributes<HTMLElement> & {
         "onOpenauro-route-element"?: (event: RouteElementEvent) => void;
       };
     }
   }
 }
 
-export function AurotroneShell(props: AurotroneShellProps): SolidJSX.Element {
+export function MaxShell(props: MaxShellProps): SolidJSX.Element {
   return (
     <Show when={props.runtime} keyed>
       {(runtime): SolidJSX.Element => {
-        const element = document.createElement("aurotrone-app-shell");
+        const element = document.createElement("max-app-shell");
         const initialShellOptions = untrack(() => ({
           readiness: props.getReadiness?.(),
           onboarding: props.onboarding,
@@ -624,7 +624,7 @@ export function AurotroneShell(props: AurotroneShellProps): SolidJSX.Element {
           };
         });
         return (
-          <aurotrone-app-shell
+          <max-app-shell
             onOpenauro-route-element={owner.renderedShellElements.register}
             ref={(host) => {
               owner.element = host;
@@ -642,7 +642,7 @@ export function AurotroneShell(props: AurotroneShellProps): SolidJSX.Element {
             }}
           >
             {view}
-          </aurotrone-app-shell>
+          </max-app-shell>
         );
       }}
     </Show>

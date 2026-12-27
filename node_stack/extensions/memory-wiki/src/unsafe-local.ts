@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { isPathInside } from "max/plugin-sdk/file-access-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { walkMemoryWikiDirectory } from "./bounded-walk.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import { createWikiPageFilename, slugifyWikiSegment, toWikiPageSummary } from "./markdown.js";

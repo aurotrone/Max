@@ -6,19 +6,19 @@ import type {
 import type { PluginApprovalRequest } from "../infra/plugin-approvals.js";
 import type { NativeApprovalTarget } from "./approval-native-helpers.types.js";
 import type { ChannelApprovalCapability } from "./channel-contract.js";
-import type { AurotroneConfig } from "./config-contracts.js";
+import type { MaxConfig } from "./config-contracts.js";
 
 export type NativeApprovalDeliveryMode = "dm" | "channel" | "both";
 export type NativeApprovalSurface = "origin" | "approver-dm";
 export type ApprovalAdapterParams = {
   sessionDelivery?: ApprovalRequestSessionDelivery | null;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   senderId?: string | null;
 };
 
 export type DeliverySuppressionParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   approvalKind: ChannelApprovalKind;
   target: { channel: string; accountId?: string | null };
   request: { request: { turnSourceChannel?: string | null; turnSourceAccountId?: string | null } };
@@ -34,27 +34,27 @@ export type ApproverRestrictedNativeApprovalCommonParams = {
 };
 
 export type ApproverRestrictedNativeApprovalFlatParams = {
-  listAccountIds: (cfg: AurotroneConfig) => string[];
+  listAccountIds: (cfg: MaxConfig) => string[];
   hasApprovers: (params: ApprovalAdapterParams) => boolean;
   isExecAuthorizedSender: (params: ApprovalAdapterParams) => boolean;
   isPluginAuthorizedSender?: (
     params: ApprovalAdapterParams & { request?: PluginApprovalRequest },
   ) => boolean;
-  isNativeDeliveryEnabled: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
+  isNativeDeliveryEnabled: (params: { cfg: MaxConfig; accountId?: string | null }) => boolean;
   resolveNativeDeliveryMode: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
   }) => NativeApprovalDeliveryMode;
   requireMatchingTurnSourceChannel?: boolean;
   resolveSuppressionAccountId?: (params: DeliverySuppressionParams) => string | undefined;
   resolveOriginTarget?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
     approvalKind: ChannelApprovalKind;
     request: NativeApprovalRequest;
   }) => NativeApprovalTarget | null | Promise<NativeApprovalTarget | null>;
   resolveApproverDmTargets?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
     approvalKind: ChannelApprovalKind;
     request: NativeApprovalRequest;
@@ -71,7 +71,7 @@ export type ApproverRestrictedNativeApprovalAsyncParams = Omit<
     params: ApprovalAdapterParams & { request?: PluginApprovalRequest },
   ) => boolean | Promise<boolean>;
   isNativeDeliveryEnabled: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string | null;
     approvalKind?: ChannelApprovalKind;
   }) => Promise<boolean>;

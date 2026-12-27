@@ -1,12 +1,12 @@
 import type { WebPushDevicePreferences } from "../../packages/gateway-protocol/src/schema/push.js";
 import { updateConfigMachineState } from "../state/config-machine-state-write.js";
-import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import { ensureStatePostgresFragment } from "../state/max-state-db-engine.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../state/aurotrone-state-db.js";
-import { createAurotroneStateSchemaEnsurer } from "../state/aurotrone-state-feature-schema-ensure.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../state/max-state-db.js";
+import { createMaxStateSchemaEnsurer } from "../state/max-state-feature-schema-ensure.js";
 import { selectResolvedUserProfileMetadataById } from "../state/user-profiles-internal.js";
 import { ensureUserProfilesSchema } from "../state/user-profiles-schema.js";
 import {
@@ -45,18 +45,18 @@ import { getSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 const WEB_PUSH_APPROVAL_RECOVERY_MAX_APPROVALS = 1_024;
 
 const webPushBindingSchemas = new WeakSet<SqliteSchemaFacts>();
-const ensureWebPushApprovalDeliveryStateSchema = createAurotroneStateSchemaEnsurer({
+const ensureWebPushApprovalDeliveryStateSchema = createMaxStateSchemaEnsurer({
   table: "web_push_approval_deliveries",
   indexes: ["idx_web_push_approval_deliveries_subscription"],
   endMarker: "  ON web_push_approval_deliveries(subscription_id, approval_id);\n",
   operationLabel: "web-push.approval-delivery.schema.ensure",
 });
 
-function webPushDatabaseOptions(database: AurotroneStateDatabase): AurotroneStateDatabaseOptions {
+function webPushDatabaseOptions(database: MaxStateDatabase): MaxStateDatabaseOptions {
   return { database, path: database.path, env: getSqliteWorkerStateContext().environment };
 }
 
-function ensureWebPushSubscriptionBindingSchema(database: AurotroneStateDatabase): void {
+function ensureWebPushSubscriptionBindingSchema(database: MaxStateDatabase): void {
   if (isPostgresSqlConnection(database.db)) {
     ensureStatePostgresFragment(database.db, "web_push_subscriptions");
     return;
@@ -79,7 +79,7 @@ function ensureWebPushSubscriptionBindingSchema(database: AurotroneStateDatabase
       return;
     }
   }
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => ensureWebPushSubscriptionBindingColumns(db),
     webPushDatabaseOptions(database),
     { operationLabel: "web-push.subscription-binding.schema.ensure" },
@@ -90,12 +90,12 @@ function ensureWebPushSubscriptionBindingSchema(database: AurotroneStateDatabase
   }
 }
 
-function ensureWebPushApprovalDeliverySchema(database: AurotroneStateDatabase): void {
+function ensureWebPushApprovalDeliverySchema(database: MaxStateDatabase): void {
   ensureWebPushApprovalDeliveryStateSchema(webPushDatabaseOptions(database));
 }
 
 type WebPushSubscriptionMutation = {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   requestProfiles?: WebPushMutationProfiles;
 };
 
@@ -109,7 +109,7 @@ function runWebPushSubscriptionMutation<T>(
   if (params.requestProfiles?.original || params.requestProfiles?.current) {
     ensureUserProfilesSchema(options);
   }
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const profiles = params.requestProfiles;
     let facts: WebPushMutationProfileFacts | undefined;
     if (profiles) {
@@ -140,7 +140,7 @@ function runWebPushSubscriptionMutation<T>(
 
 export function findBoundWebPushSubscriptionByEndpointInDatabase(params: {
   endpoint: string;
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): BoundWebPushSubscription | null {
   ensureWebPushSubscriptionBindingSchema(params.database);
   const database = params.database;
@@ -186,7 +186,7 @@ export function setWebPushSubscriptionPreferencesInDatabase(
 }
 
 export function listWebPushSubscriptionsInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): WebPushSubscription[] {
   ensureWebPushSubscriptionBindingSchema(database);
   const stateDb = getNodeSqliteKysely<WebPushDatabase>(database.db);
@@ -200,7 +200,7 @@ export function listWebPushSubscriptionsInDatabase(
   ).rows.map(webPushSubscriptionFromRow);
 }
 
-export function hasBoundWebPushSubscriptionsInDatabase(database: AurotroneStateDatabase): boolean {
+export function hasBoundWebPushSubscriptionsInDatabase(database: MaxStateDatabase): boolean {
   ensureWebPushSubscriptionBindingSchema(database);
   const { db } = database;
   const admitted = getSqliteDatabaseAdmission(db, boundWebPushSubscriptionsAdmission);
@@ -223,7 +223,7 @@ export function hasBoundWebPushSubscriptionsInDatabase(database: AurotroneStateD
 }
 
 export function listBoundWebPushSubscriptionsInDatabase(
-  database: AurotroneStateDatabase,
+  database: MaxStateDatabase,
 ): BoundWebPushSubscription[] {
   ensureWebPushSubscriptionBindingSchema(database);
   const rows = executeSqliteQuerySync(
@@ -245,7 +245,7 @@ export function prepareWebPushApprovalDeliveriesInDatabase(params: {
   approvalId: string;
   subscriptions: readonly BoundWebPushSubscription[];
   preparedAtMs: number;
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): string[] {
   const subscriptionsById = new Map(
     params.subscriptions.map((subscription) => [subscription.subscriptionId, subscription]),
@@ -255,7 +255,7 @@ export function prepareWebPushApprovalDeliveriesInDatabase(params: {
   }
   ensureWebPushApprovalDeliverySchema(params.database);
   const options = webPushDatabaseOptions(params.database);
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const stateDb = getNodeSqliteKysely<WebPushDatabase>(db);
     const approval = executeSqliteQueryTakeFirstSync(
       db,
@@ -309,10 +309,10 @@ export function prepareWebPushApprovalDeliveriesInDatabase(params: {
 
 export function listWebPushApprovalDeliveryTargetsInDatabase(params: {
   approvalId: string;
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): BoundWebPushSubscription[] {
   ensureWebPushApprovalDeliverySchema(params.database);
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const stateDb = getNodeSqliteKysely<WebPushDatabase>(db);
     const rows = executeSqliteQuerySync(
       db,
@@ -363,14 +363,14 @@ export function listWebPushApprovalDeliveryTargetsInDatabase(params: {
 export function deleteWebPushApprovalDeliveryTargetsInDatabase(params: {
   approvalId: string;
   subscriptionIds: readonly string[];
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): void {
   const subscriptionIds = [...new Set(params.subscriptionIds)];
   if (subscriptionIds.length === 0) {
     return;
   }
   ensureWebPushApprovalDeliverySchema(params.database);
-  runAurotroneStateWriteTransaction(({ db }) => {
+  runMaxStateWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<WebPushDatabase>(db)
@@ -382,7 +382,7 @@ export function deleteWebPushApprovalDeliveryTargetsInDatabase(params: {
 }
 
 export function listTerminalWebPushApprovalDeliveryIdsInDatabase(params: {
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
   afterApprovalId?: string;
   throughApprovalId?: string;
 }): {
@@ -550,11 +550,11 @@ export function deleteBoundWebPushSubscriptionInDatabase(
 export function deleteWebPushSubscriptionIfCurrentInDatabase(params: {
   endpointHash: string;
   subscription: WebPushSubscription;
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): boolean {
   const subscription = params.subscription;
   ensureWebPushSubscriptionBindingSchema(params.database);
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const result = executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<WebPushDatabase>(db)
@@ -576,7 +576,7 @@ export function deleteWebPushSubscriptionIfCurrentInDatabase(params: {
 
 export function insertVapidKeyPairIfAbsentInDatabase(params: {
   candidate: VapidKeyPair;
-  database: AurotroneStateDatabase;
+  database: MaxStateDatabase;
 }): VapidKeyPair {
   return updateConfigMachineState<VapidKeyPair>(
     WEB_PUSH_VAPID_STATE_KEY,

@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as execDefaults from "../agents/exec-defaults.js";
 import { registerAgentHarness } from "../agents/harness/registry.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
@@ -17,7 +17,7 @@ test("listAgentsForGateway resolves only representable permission labels across 
   await withAgentPermissionState(async () => {
     for (const mode of ["all", "off", "non-main", "all"] as const) {
       using resolve = vi.spyOn(execDefaults, "resolveExecDefaults");
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         tools: { exec: { mode: "ask" } },
         agents: {
           defaults: { sandbox: { mode }, model: { primary: "openai/gpt-6-astra" } },
@@ -69,11 +69,11 @@ test("listAgentsForGateway infers Full Access only from available unrestricted G
         defaults: { model: { primary: "fixture/probe-model" } },
         entries: {
           allowed: {},
-          fullWithFalse: { tools: { aurotrone: { autoApproveChanges: false } } },
-          grantedRestricted: { tools: { deny: ["exec"], aurotrone: { autoApproveChanges: true } } },
+          fullWithFalse: { tools: { max: { autoApproveChanges: false } } },
+          grantedRestricted: { tools: { deny: ["exec"], max: { autoApproveChanges: true } } },
           editDenied: { tools: { deny: ["edit", "write", "apply_patch"] } },
           execDenied: { tools: { deny: ["exec"] } },
-          readOnlyTools: { tools: { allow: ["read", "aurotrone"] } },
+          readOnlyTools: { tools: { allow: ["read", "max"] } },
           messaging: { tools: { profile: "messaging" } },
           providerDenied: { tools: { byProvider: { fixture: { deny: ["exec"] } } } },
           providerGuarded: { tools: { byProvider: { fixture: { exec: { mode: "ask" } } } } },
@@ -101,7 +101,7 @@ test("listAgentsForGateway infers Full Access only from available unrestricted G
     });
 
     const deploymentRestricted = await listAgentsForGateway({
-      tools: { exec: { mode: "full" }, gatewayPolicy: { allow: ["read", "aurotrone"] } },
+      tools: { exec: { mode: "full" }, gatewayPolicy: { allow: ["read", "max"] } },
       agents: { defaults: { model: { primary: "openai/gpt-6-astra" } }, entries: { main: {} } },
     });
     expect(deploymentRestricted.agents[0]).not.toHaveProperty("defaultPermissionMode");
@@ -136,7 +136,7 @@ test("listAgentsForGateway does not infer native execution authority from Gatewa
           defaults: { model: { primary: "fixture/probe-model" } },
           entries: {
             ...Object.fromEntries(
-              ["aurotrone", "native-fixture", "auto", "unregistered"].map((id) => [
+              ["max", "native-fixture", "auto", "unregistered"].map((id) => [
                 id,
                 { models: { "fixture/probe-model": { agentRuntime: { id } } } },
               ]),
@@ -153,7 +153,7 @@ test("listAgentsForGateway does not infer native execution authority from Gatewa
         auto: undefined,
         legacycli: undefined,
         "native-fixture": undefined,
-        aurotrone: "full",
+        max: "full",
         unregistered: undefined,
       });
     }),

@@ -50,7 +50,7 @@ function mockOwnedFile(target: string, uid: number, mode = 0o100644) {
 
 describe.runIf(process.platform !== "win32")("extension install ownership policy", () => {
   it("allows only explicit read-only root-owned inputs", async () => {
-    const target = "/opt/aurotrone/native-host-entry.js";
+    const target = "/opt/max/native-host-entry.js";
     mockOwnedFile(target, 0);
     await expect(
       assertOwnedPath(target, "file", { allowRootOwner: true }),
@@ -63,7 +63,7 @@ describe.runIf(process.platform !== "win32")("extension install ownership policy
     { label: "root-owned group-writable input", uid: 0, mode: 0o100660, allowRootOwner: true },
     { label: "user-owned world-writable input", uid: 1000, mode: 0o100602, allowRootOwner: false },
   ])("rejects $label", async ({ uid, mode, allowRootOwner }) => {
-    const target = "/opt/aurotrone/unsafe";
+    const target = "/opt/max/unsafe";
     mockOwnedFile(target, uid, mode);
     await expect(assertOwnedPath(target, "file", { allowRootOwner })).rejects.toThrow(
       uid !== 1000 && !(allowRootOwner && uid === 0) ? "foreign owner" : "group/world-writable",
@@ -102,8 +102,8 @@ describe("stable extension copy", () => {
     await value.installCopy();
 
     expect(await fs.readFile(path.join(installed, "background.js"), "utf8")).toContain("updated");
-    expect(await fs.readFile(path.join(installed, ".aurotrone-owned.json"), "utf8")).toContain(
-      '"owner":"aurotrone"',
+    expect(await fs.readFile(path.join(installed, ".max-owned.json"), "utf8")).toContain(
+      '"owner":"max"',
     );
     expect(await fs.readdir(path.join(installed, "modules"))).toEqual(["runtime.js"]);
     expect(await fs.readdir(installed)).not.toContain("sidepanel.html");
@@ -155,8 +155,8 @@ describe("deterministic unpacked extension ID", () => {
   });
 
   it("normalizes only a lowercase Windows drive letter", () => {
-    expect(generateChromeExtensionIdForPath("c:\\Aurotrone\\extension", "win32")).toBe(
-      generateChromeExtensionIdForPath("C:\\Aurotrone\\extension", "win32"),
+    expect(generateChromeExtensionIdForPath("c:\\Max\\extension", "win32")).toBe(
+      generateChromeExtensionIdForPath("C:\\Max\\extension", "win32"),
     );
   });
 });
@@ -174,13 +174,13 @@ describe("Chrome preferences discovery", () => {
       const bundledId = await predictedId(value.bundledDir, value.deps.platform);
       await value.preferences(
         {
-          [installedId]: { location: 4, path: installed, manifest: { name: "Not Aurotrone" } },
+          [installedId]: { location: 4, path: installed, manifest: { name: "Not Max" } },
           [FOUNDATION_STORE_ID]: {
             location: 1,
             from_webstore: true,
             path: path.join(value.root, "foreign-store-lookalike"),
           },
-          ["p".repeat(32)]: { location: 1, path: installed, manifest: { name: "Aurotrone" } },
+          ["p".repeat(32)]: { location: 1, path: installed, manifest: { name: "Max" } },
         },
         preferenceFile,
       );
@@ -330,7 +330,7 @@ describe("Chrome preferences discovery", () => {
 
     expect(status.discovered).toEqual([]);
     expect(status.manualSetupRequired).toBe(true);
-    expect(status.issues.join("\n")).toContain("not Aurotrone-owned");
+    expect(status.issues.join("\n")).toContain("not Max-owned");
   });
 });
 

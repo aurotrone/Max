@@ -1,4 +1,4 @@
-import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
+import { isLiveTestEnabled } from "max/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
 
@@ -7,7 +7,7 @@ const describeLive = isLiveTestEnabled() ? describe : describe.skip;
 describeLive("microsoft plugin live", () => {
   it("synthesizes nonempty MP3 audio", async () => {
     const result = await buildMicrosoftSpeechProvider().synthesize({
-      text: "Hello, this is an Aurotrone speech synthesis test.",
+      text: "Hello, this is an Max speech synthesis test.",
       cfg: {},
       providerConfig: {},
       timeoutMs: 10000,

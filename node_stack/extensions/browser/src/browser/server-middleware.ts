@@ -1,7 +1,7 @@
 import type { Express, NextFunction, Request, Response } from "express";
 import express from "express";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import type { BrowserControlAuth } from "./control-auth.js";
 import { firstHeader, isAuthorizedBrowserRequest } from "./http-auth.js";
 

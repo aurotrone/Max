@@ -64,7 +64,7 @@ function expectAllowedBind(bind: string, options?: Omit<SandboxSecurityConfig, "
 }
 
 function directories(first: string, second: string) {
-  const root = tempDirs.make("aurotrone-bind-");
+  const root = tempDirs.make("max-bind-");
   const make = (name: string) => {
     const dir = join(root, name);
     mkdirSync(dir, { recursive: true });
@@ -91,8 +91,8 @@ describe("credential binds", () => {
     });
   });
 
-  it("still blocks OS-home credential paths when AUROTRONE_HOME points elsewhere", () => {
-    withEnv({ HOME: "/home/tester", AUROTRONE_HOME: "/srv/aurotrone-home" }, () => {
+  it("still blocks OS-home credential paths when MAX_HOME points elsewhere", () => {
+    withEnv({ HOME: "/home/tester", MAX_HOME: "/srv/max-home" }, () => {
       bindResult("/home/tester/.gnupg/secring.gpg:/mnt/gnupg:ro").toThrow(
         'blocked path "/home/tester/.gnupg"',
       );
@@ -112,7 +112,7 @@ describe("validateBindMounts", () => {
   it.runIf(process.platform !== "win32")(
     "distinguishes literal backslash roots and symlink escapes",
     () => {
-      const root = tempDirs.make("aurotrone-literal-bind-");
+      const root = tempDirs.make("max-literal-bind-");
       const literal = join(root, "a\\b");
       const slash = join(root, "a/b");
       mkdirSync(literal);
@@ -160,8 +160,8 @@ describe("validateBindMounts", () => {
   });
 
   it("compares Windows allowed roots case-insensitively", () => {
-    expectAllowedBind("d:/DATA/Aurotrone/src:/src:ro", { allowedSourceRoots: ["D:/data/aurotrone"] });
-    scopedBind("D:/other/project", "d:/data/aurotrone", "/src:ro").toThrow(/outside allowed roots/);
+    expectAllowedBind("d:/DATA/Max/src:/src:ro", { allowedSourceRoots: ["D:/data/max"] });
+    scopedBind("D:/other/project", "d:/data/max", "/src:ro").toThrow(/outside allowed roots/);
   });
 
   it("blocks credential binds through canonical home aliases", () => {
@@ -182,7 +182,7 @@ describe("validateBindMounts", () => {
   it.each([
     ["/etc", "passwd", "blocked path"],
     [null, "not-yet-created", "outside allowed roots"],
-    ["/var/run", "aurotrone-not-created", "blocked path"],
+    ["/var/run", "max-not-created", "blocked path"],
   ] as const)("blocks symlink escape into %s/%s", (destination, leaf, error) => {
     if (process.platform === "win32") {
       return;
@@ -226,7 +226,7 @@ describe("validateBindMounts", () => {
   });
 
   it("blocks reserved container target paths by default", () => {
-    const projectRoot = tempDirs.make("aurotrone-sbx-reserved-default-");
+    const projectRoot = tempDirs.make("max-sbx-reserved-default-");
     expect(() =>
       validateBindMounts([`${projectRoot}:/workspace:rw`, `${projectRoot}:/agent/cache:rw`]),
     ).toThrow(/reserved container path/);
@@ -235,8 +235,8 @@ describe("validateBindMounts", () => {
   it.each([
     ["project rw", "ROOT/source:/source:rw", {}],
     ["non-sensitive parent", "/var/data:/data", {}],
-    ["Windows forward slash", "D:/data/aurotrone/src:/src:ro", {}],
-    ["Windows backslash", "D:\\data\\aurotrone\\output:/output:rw", {}],
+    ["Windows forward slash", "D:/data/max/src:/src:ro", {}],
+    ["Windows backslash", "D:\\data\\max\\output:/output:rw", {}],
     ["allowed root", "ROOT/cache:/data:ro", {}],
     [
       "outside-root override",
@@ -286,13 +286,13 @@ describe("profile hardening", () => {
 
 describe("validateSandboxSecurity", () => {
   it("passes with safe config", () => {
-    const projectRoot = tempDirs.make("aurotrone-sbx-safe-config-");
+    const projectRoot = tempDirs.make("max-sbx-safe-config-");
     expect(
       validateSandboxSecurity({
         binds: [`${projectRoot}:/src:rw`],
         network: "none",
         seccompProfile: "/tmp/seccomp.json",
-        apparmorProfile: "aurotrone-sandbox",
+        apparmorProfile: "max-sandbox",
       }),
     ).toBeUndefined();
   });

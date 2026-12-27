@@ -16,9 +16,9 @@ case "$1" in
     ;;
   regressions)
     for runtime in node bun; do
-      run_check "$runtime-shutdown" env AUROTRONE_VITEST_RUNTIME="$runtime" AUROTRONE_VITEST_WORKER_CACHE=1 \
+      run_check "$runtime-shutdown" env MAX_VITEST_RUNTIME="$runtime" MAX_VITEST_WORKER_CACHE=1 \
         node scripts/run-vitest.mjs src/cli/gateway-cli/run-loop.direct-stop-active-work.process.test.ts --maxWorkers=1
-      run_check "$runtime-lint-suppressions" env AUROTRONE_VITEST_RUNTIME="$runtime" \
+      run_check "$runtime-lint-suppressions" env MAX_VITEST_RUNTIME="$runtime" \
         node scripts/run-vitest.mjs test/scripts/lint-suppressions.test.ts --maxWorkers=1
     done
     ;;

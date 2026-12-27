@@ -5,20 +5,20 @@ import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-} from "../../state/aurotrone-agent-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+} from "../../state/max-agent-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 
 export function acquireSandboxGatewayOwner(configRoot: string) {
   const owner = acquireGatewayStateOwner({
-    databasePath: resolveAurotroneStateSqlitePath(),
+    databasePath: resolveMaxStateSqlitePath(),
     payload: {
       pid: process.pid,
       processNamespace: readGatewayLockProcessNamespace(),
       createdAt: new Date().toISOString(),
-      configPath: path.join(configRoot, "aurotrone.json"),
+      configPath: path.join(configRoot, "max.json"),
       role: "gateway",
     },
   });
@@ -30,8 +30,8 @@ export function useSandboxRegistryState(prefix: string, dispose = () => {}) {
     afterEach(async () => {
       dispose();
       vi.restoreAllMocks();
-      await closeAurotroneAgentDatabasesAsync();
-      closeAurotroneAgentDatabasesForTest();
+      await closeMaxAgentDatabasesAsync();
+      closeMaxAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
       vi.unstubAllEnvs();
@@ -41,7 +41,7 @@ export function useSandboxRegistryState(prefix: string, dispose = () => {}) {
   const state = { root: "", make: (...args: Parameters<typeof dirs.make>) => dirs.make(...args) };
   beforeEach(() => {
     state.root = dirs.make(prefix);
-    vi.stubEnv("AUROTRONE_STATE_DIR", state.root);
+    vi.stubEnv("MAX_STATE_DIR", state.root);
   });
   return state;
 }

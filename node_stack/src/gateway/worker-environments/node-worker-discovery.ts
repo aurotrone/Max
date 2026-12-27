@@ -18,7 +18,7 @@ export async function findNodeWorker(params: {
   if (!node) {
     throw new WorkerTunnelOwnerDisconnectedError(
       "The device supervisor is unavailable. Reconnect the original device to this Gateway, " +
-        "updating Aurotrone on that device if needed, then retry.",
+        "updating Max on that device if needed, then retry.",
     );
   }
   return { transport, node };

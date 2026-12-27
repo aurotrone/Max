@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SessionPermissionMode } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { ExecMode } from "../infra/exec-approvals-core.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../plugins/tool-metadata.js";
 import {
@@ -29,7 +29,7 @@ import {
 import { resolveExecDefaults } from "./exec-defaults.js";
 import { gateBoundTool } from "./harness/host-bound-tool.js";
 import { resolveExecToolConfig } from "./lazy-exec-tool.js";
-import { createRequesterYieldCallback } from "./aurotrone-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "./max-tools.requester-yield.js";
 import { holdParticipationTool, rebindHeldParticipationTool } from "./participation-access-hold.js";
 import {
   createParticipationToolGate,
@@ -168,13 +168,13 @@ it("refuses a gated participant call before preparation, naming whether it is gr
   });
   expect(prepare).not.toHaveBeenCalled();
   expect(execute).not.toHaveBeenCalled();
-  const owner = gate({ ...createStubTool("aurotrone"), execute })!;
+  const owner = gate({ ...createStubTool("max"), execute })!;
   expect((await owner.execute("call", {})).details).toMatchObject({
-    participation: { status: "not_grantable", tool: "aurotrone" },
+    participation: { status: "not_grantable", tool: "max" },
   });
   const allowsAll = createParticipationToolGate({ ...ceiling, tools: ["*"] }, () => undefined);
   expect(allowsAll(createStubTool("browser"))).toBeUndefined();
-  expect(allowsAll(createStubTool("aurotrone"))).toBeDefined();
+  expect(allowsAll(createStubTool("max"))).toBeDefined();
   expect(execute).not.toHaveBeenCalled();
 });
 
@@ -285,7 +285,7 @@ describe("participation permission intersection", () => {
   ])(
     "intersects session=$permissionMode with layered default=$mode without replacing it",
     ({ permissionMode, mode }) => {
-      const cfg: AurotroneConfig = { agents: { entries: { main: { tools: { exec: { mode } } } } } };
+      const cfg: MaxConfig = { agents: { entries: { main: { tools: { exec: { mode } } } } } };
       const policy = resolveExecDefaults({
         cfg,
         agentId: "main",
@@ -328,7 +328,7 @@ describe("participation permission intersection", () => {
         execApprovals: { version: 1, defaults: { security: "deny", ask: "always" } },
       }),
     ).toMatchObject({ security: "deny", ask: "always" });
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       tools: { exec: { mode: "full" }, byProvider: { example: { exec: { mode: "deny" } } } },
     };
     expect(
@@ -374,7 +374,7 @@ describe("participation permission intersection", () => {
         expect(
           params.preparedRunAdmission.readOperatorAuthority?.()?.participationCeiling,
         ).toMatchObject(ceiling);
-        const cfg: AurotroneConfig = { tools: { exec: { mode: "deny" } } };
+        const cfg: MaxConfig = { tools: { exec: { mode: "deny" } } };
         expect(
           projectAgentToolsExecPolicy({
             options: {
@@ -405,21 +405,21 @@ it.each([
   { policy: { invitedAlsoAllow: [] }, extra: [], replaced: false },
   {
     policy: {
-      invitedAlsoAllow: ["group:messaging", "knowledge_*", "mcp:fixture:*", "read", "aurotrone"],
+      invitedAlsoAllow: ["group:messaging", "knowledge_*", "mcp:fixture:*", "read", "max"],
     },
-    extra: ["group:messaging", "knowledge_*", "mcp:fixture:*", "aurotrone"],
+    extra: ["group:messaging", "knowledge_*", "mcp:fixture:*", "max"],
     replaced: false,
   },
   { policy: { invitedTools: [] }, extra: [], replaced: true },
   {
-    policy: { invitedTools: ["knowledge_*", "aurotrone"] },
-    extra: ["knowledge_*", "aurotrone"],
+    policy: { invitedTools: ["knowledge_*", "max"] },
+    extra: ["knowledge_*", "max"],
     replaced: true,
   },
 ])("resolves participant replacement/addition $policy", ({ policy, extra, replaced }) => {
   const tools = resolveParticipationTools(policy);
   expect(tools).toEqual(replaced ? extra : [...DEFAULT_PARTICIPATION_TOOLS, ...extra]);
-  expect(filterParticipationTools([{ name: "aurotrone" }], { ...ceiling, tools })).toEqual([]);
+  expect(filterParticipationTools([{ name: "max" }], { ...ceiling, tools })).toEqual([]);
 });
 
 it.each([
@@ -438,7 +438,7 @@ it.each([
   expect(
     projectConversationToolNames({
       capabilityProfile,
-      toolNames: ["read", "knowledge_record", "message", "aurotrone"],
+      toolNames: ["read", "knowledge_record", "message", "max"],
       toolMeta: (tool) => (tool.name === "knowledge_record" ? { pluginId: "fixture" } : undefined),
       warn: () => undefined,
     }),
@@ -463,7 +463,7 @@ it("retains both patterned restrictions through JSON recovery and later widening
         sessionKey: ceiling.sessionKey,
         ...prepareParticipationTestRun(participationCeiling!),
       }),
-      toolNames: ["knowledge_record", "knowledge_remember", "other_record", "aurotrone"],
+      toolNames: ["knowledge_record", "knowledge_remember", "other_record", "max"],
       warn: () => undefined,
     }),
   ).toEqual(["knowledge_record"]);
@@ -477,7 +477,7 @@ it.each([
   },
   {
     name: "configured plugin and MCP tools",
-    tools: ["knowledge", "fixture__*", "aurotrone"],
+    tools: ["knowledge", "fixture__*", "max"],
     allowed: ["fixture__read", "knowledge_record"],
   },
 ])(
@@ -492,7 +492,7 @@ it.each([
       "knowledge_remember",
       "computer",
       "browser",
-      "aurotrone",
+      "max",
       "cron",
       "automations",
       "execute",
@@ -540,7 +540,7 @@ it.each([
       } else {
         await runtime.describe(entry.id);
         expect(JSON.stringify(await runtime.callExactId(entry.id, {}))).toContain(
-          entry.name === "aurotrone" ? "not_grantable" : "requestable",
+          entry.name === "max" ? "not_grantable" : "requestable",
         );
       }
     }

@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+} from "../../state/max-state-db.js";
+import * as stateWorker from "../../state/max-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import {
@@ -37,16 +37,16 @@ const SESSION: WorkerSessionPlacementIdentity = {
 describe("worker session placement store", () => {
   const tempDirs = useStateDatabaseTempDirs();
   let root: string;
-  let database: AurotroneStateDatabase;
+  let database: MaxStateDatabase;
   let store: WorkerSessionPlacementStore;
   let nowMs: number;
 
   function open() {
-    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    database = openMaxStateDatabase({ env: { MAX_STATE_DIR: root } });
     store = createWorkerSessionPlacementStore({ database, now: () => nowMs });
   }
   beforeEach(() => {
-    root = tempDirs.make("aurotrone-placement-");
+    root = tempDirs.make("max-placement-");
     nowMs = 1_000;
     open();
   });
@@ -132,7 +132,7 @@ describe("worker session placement store", () => {
     const warm = await claimTurn("warm-owner");
     await store.releaseTurn(warm);
     const reader = createWorkerSessionPlacementStore({ database });
-    const requests = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
+    const requests = vi.spyOn(stateWorker, "runMaxStateWorkerOperation");
     const sql = observeHostDataSql();
     try {
       const claim = await claimTurn("warm-next");
@@ -282,7 +282,7 @@ describe("worker session placement store", () => {
       sessionId: "session-legacy-restart",
       sessionKey: "agent:main:legacy-restart",
     };
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       ({ db }) => {
         ensureLocal(db, legacyIdentity, nowMs);
         executeSqliteQuerySync(
@@ -543,9 +543,9 @@ describe("worker session placement store", () => {
     await expect(store.releaseTurn(claim)).rejects.toThrow("pending cloud workspace result");
 
     const manifestRef = `sha256:${"f".repeat(64)}`;
-    const stagedResultRef = `refs/aurotrone/worker-results/${claim.claimId}`;
+    const stagedResultRef = `refs/max/worker-results/${claim.claimId}`;
     await expect(
-      store.recordStagedWorkspaceResult(claim, "refs/aurotrone/worker-results/unsafe.claim"),
+      store.recordStagedWorkspaceResult(claim, "refs/max/worker-results/unsafe.claim"),
     ).rejects.toThrow("Worker workspace staged result reference is invalid");
     await store.recordStagedWorkspaceResult(claim, stagedResultRef);
     store.recordWorkspaceResultConflict(claim, {
@@ -580,7 +580,7 @@ describe("worker session placement store", () => {
         { length: 300 },
         (_, index) => `conflict-${index.toString().padStart(3, "0")}`,
       ),
-      stagedResultRef: `refs/aurotrone/worker-results/${laterClaim.claimId}`,
+      stagedResultRef: `refs/max/worker-results/${laterClaim.claimId}`,
     });
     expect(store.get(SESSION.sessionId)?.workspaceResultConflict).toMatchObject({
       totalCount: 300,

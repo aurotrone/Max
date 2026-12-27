@@ -30,17 +30,17 @@ it("delegates copied-state lint before loading health checks in the supervisor",
       allowGatewayActivation: false,
       serviceRepairPolicy: "external",
     }),
-    AUROTRONE_UPDATE_IN_PROGRESS: "0",
-    AUROTRONE_COMPATIBILITY_HOST_VERSION: undefined,
+    MAX_UPDATE_IN_PROGRESS: "0",
+    MAX_COMPATIBILITY_HOST_VERSION: undefined,
   })) {
     vi.stubEnv(key, value);
   }
   vi.mocked(runUpdateDoctorLintProcess).mockResolvedValue(1);
-  const program = new Command().name("aurotrone");
+  const program = new Command().name("max");
   registerMaintenanceCommands(program);
   const args = ["doctor", "--lint", "--json"];
   const previousArgv = process.argv;
-  process.argv = [process.execPath, "aurotrone", ...args];
+  process.argv = [process.execPath, "max", ...args];
   try {
     await expect(
       withCliProcessScope(() => program.parseAsync(args, { from: "user" })),

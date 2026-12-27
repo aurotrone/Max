@@ -1,11 +1,11 @@
 import { isUtf8 } from "node:buffer";
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { z } from "zod";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -83,7 +83,7 @@ function buildLegacyManifestContractMigration(params: {
 }
 
 export function collectLegacyPluginManifestContractMigrations(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   env: NodeJS.ProcessEnv;
   runtime?: Pick<RuntimeEnv, "error">;
 }): LegacyManifestContractMigration[] {
@@ -122,13 +122,13 @@ export function legacyPluginManifestContractMigrationToHealthFinding(
     checkId: LEGACY_PLUGIN_MANIFESTS_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
+    docsUrl: "https://docs.max.ai/cli/doctor/checks",
     message: `Plugin manifest ${migration.pluginId} uses legacy top-level capability keys.`,
     path: migration.manifestPath,
     target: migration.pluginId,
     requirement: "contracts-capability-keys",
     fixHint:
-      "Run `aurotrone doctor --fix` to rewrite legacy plugin manifest capability keys under contracts.*.",
+      "Run `max doctor --fix` to rewrite legacy plugin manifest capability keys under contracts.*.",
   };
 }
 

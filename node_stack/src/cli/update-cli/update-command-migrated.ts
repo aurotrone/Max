@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import {
   UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV,
   UPDATE_POST_ACTIVATION_INSPECTIONS_REPORT_MODE,
 } from "../../commands/doctor/shared/update-phase.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import {
@@ -29,8 +29,8 @@ import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { createUpdateTimeoutHandoff } from "../../infra/update-timeout-provenance.js";
 import { runUtf8CommandBuffersWithTimeout } from "../../process/exec-runner.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import type { MaxSchemaVersions } from "../../state/max-schema-versions.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
 import { CLI_NAME } from "../cli-name.js";
 import { resolveNodeRunner } from "./shared.js";
 import {
@@ -61,9 +61,9 @@ export async function inspectActivatedUpdateState(
     FinishUpdateParams,
     "result" | "root" | "schemaVersions" | "packageUpdateNodeRunner" | "gitRelease"
   > & {
-    config: AurotroneConfig;
+    config: MaxConfig;
     env: NodeJS.ProcessEnv;
-    candidateSchemaVersions?: AurotroneSchemaVersions;
+    candidateSchemaVersions?: MaxSchemaVersions;
     candidateOpenedState?: boolean;
     timeoutMs?: number;
   },
@@ -87,7 +87,7 @@ export async function inspectActivatedUpdateState(
       preserveSourceArtifacts: !gitRelease,
       onInventory: (files) => addAgentInventoryPaths(agentPaths, files),
     });
-    const sharedPath = resolveAurotroneStateSqlitePath(env);
+    const sharedPath = resolveMaxStateSqlitePath(env);
     const incomplete = candidateSchemaVersions
       ? listIncompleteUpdateMigrations(current, {
           sharedPath,
@@ -114,7 +114,7 @@ export async function inspectActivatedUpdateState(
       });
     }
     blocked = updateStateSchemaVersionsMatch(schemaVersions, current, {
-      sharedPath: resolveAurotroneStateSqlitePath(env),
+      sharedPath: resolveMaxStateSqlitePath(env),
       candidateSchemaVersions,
     })
       ? undefined
@@ -130,7 +130,7 @@ export async function inspectActivatedUpdateState(
     result.reason = "rollback-state-unverified";
     result.steps.push({
       name: "state-schema-verification",
-      command: "aurotrone update",
+      command: "max update",
       cwd: result.root ?? root,
       durationMs: 0,
       exitCode: 1,
@@ -153,7 +153,7 @@ function inconclusiveInspectionStep(
   const outcome = continues ? " The update continues." : "";
   return {
     name: "state-schema-verification",
-    command: "aurotrone update",
+    command: "max update",
     cwd,
     durationMs: 0,
     exitCode: 0,
@@ -184,7 +184,7 @@ export async function continueMigratedUpdateInFreshProcess(
   assertCurrent();
   const windowsRecovery = params.preManagedServiceStop?.windowsTaskAutoStartRecovery;
   const result = params.result;
-  const scratchDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-migrated-"));
+  const scratchDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-update-migrated-"));
   try {
     const root = result.root;
     if (!root) {
@@ -207,7 +207,7 @@ export async function continueMigratedUpdateInFreshProcess(
             processEnv: params.ownedManagedUpdateEnv ?? run.env,
           }),
         ),
-        AUROTRONE_UPDATE_IN_PROGRESS: "1",
+        MAX_UPDATE_IN_PROGRESS: "1",
         [UPDATE_PARENT_RUNS_POST_ACTIVATION_INSPECTIONS_ENV]: params.shouldRestart
           ? UPDATE_POST_ACTIVATION_INSPECTIONS_REPORT_MODE
           : "0",

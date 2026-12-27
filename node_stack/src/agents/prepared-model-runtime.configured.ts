@@ -1,18 +1,18 @@
 import {
   collectConfiguredModelRefs,
   type ConfiguredModelRef,
-} from "@aurotrone/model-catalog-core/configured-model-refs";
+} from "@max/model-catalog-core/configured-model-refs";
 import {
   buildModelCatalogMergeKey,
   parseModelCatalogRef,
   type ModelCatalogRef,
-} from "@aurotrone/model-catalog-core/model-catalog-refs";
+} from "@max/model-catalog-core/model-catalog-refs";
 import {
   findNormalizedProviderValue,
   normalizeProviderId,
-} from "@aurotrone/model-catalog-core/provider-id";
+} from "@max/model-catalog-core/provider-id";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import type { PreparedProviderStaticCatalog } from "../plugins/provider-discovery.js";
@@ -21,7 +21,7 @@ import { resolveProviderRefOwnership } from "../plugins/providers.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../state/agent-database-admission.js";
 import { getOrLoadAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { resolveAgentEntry, toAgentEntriesRecord } from "./agent-scope-config.js";
 import { listAgentIds, resolveAgentDir, resolveAgentWorkspaceDir } from "./agent-scope.js";
 import {
@@ -48,7 +48,7 @@ import type { AuthStorageData } from "./sessions/auth-storage.js";
 import { resolveEffectiveAgentRuntime } from "./thinking-runtime.js";
 
 export function collectPreparedModelRuntimeConfiguredRefs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   agentId: string | undefined,
   runtimePluginSelections: PreparedModelRuntimeInput["runtimePluginSelections"] = [],
 ): ConfiguredModelRef[] {
@@ -80,7 +80,7 @@ export function collectPreparedModelRuntimeConfiguredRefs(
 }
 
 export function customContextProviderIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   metadataSnapshot?: Pick<PluginMetadataSnapshot, "manifestRegistry">,
 ): string[] {
   const declared = normalizeProviderMapKeys(config.models?.providers);
@@ -93,7 +93,7 @@ export function customContextProviderIds(
 }
 
 export function collectPreparedModelRuntimeProviderIds(
-  config: AurotroneConfig,
+  config: MaxConfig,
   credentials: Readonly<AuthStorageData>,
   includeCredentialProviders: boolean,
   configuredModelRefs: readonly ConfiguredModelRef[] = collectConfiguredModelRefs(config),
@@ -141,7 +141,7 @@ export function collectPreparedModelRuntimeProviderIds(
 }
 
 export function collectConfiguredProviderIdsNeedingStaticCatalog(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configuredModelRefs?: readonly ConfiguredModelRef[];
   resolveStaticCatalogModel: (lookup: {
     provider: string;
@@ -177,7 +177,7 @@ export function collectConfiguredProviderIdsNeedingStaticCatalog(params: {
 }
 
 export function prepareConfiguredRuntimeModels(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   inlineProviderModels: readonly InlineModelEntry[];
   configuredModelRefs: readonly ModelCatalogRef[];
   metadataSnapshot: PluginMetadataSnapshot;
@@ -227,7 +227,7 @@ export function prepareConfiguredRuntimeModels(params: {
 }
 
 export function prepareRuntimeCapabilityModels(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId?: string;
   candidates: readonly ModelCatalogEntry[];
   resolveRuntimeModel: (lookup: {
@@ -251,7 +251,7 @@ export function prepareRuntimeCapabilityModels(params: {
       modelBaseUrl: candidate.baseUrl,
       agentId: params.agentId,
     });
-    if (runtime === provider || runtime === "aurotrone") {
+    if (runtime === provider || runtime === "max") {
       continue;
     }
     const key = buildModelCatalogMergeKey(provider, modelId);
@@ -304,7 +304,7 @@ function findPreparedProviderStaticCatalogModel(params: {
 }
 
 export function listConfiguredOwnerInputs(
-  config: AurotroneConfig,
+  config: MaxConfig,
   defaultWorkspaceDir?: string,
   allowGatewaySubagentBinding?: boolean,
   preservedWorkspaceByAgentDir?: ReadonlyMap<string, ReadonlyMap<string, string>>,
@@ -312,7 +312,7 @@ export function listConfiguredOwnerInputs(
 ): PreparedModelRuntimeInput[] {
   const compatibilityAgentId = tryResolveLegacyCompatibilityAgentId(config);
   const inheritedAuthDir = resolveLegacyInheritedAuthDir(config);
-  const statePath = resolveAurotroneStateSqlitePath();
+  const statePath = resolveMaxStateSqlitePath();
   return listAgentIds(config)
     .filter((agentId) => {
       const deletion = getOrLoadAgentDeletionJournalStatus(statePath, agentId, () => undefined);

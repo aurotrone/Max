@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { withTempHome } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, resetConfigRuntimeState } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 
 const controls = vi.hoisted(() => ({
   mode: "remote",
@@ -112,13 +112,13 @@ vi.mock("./configure.shared.js", async (importOriginal) => ({
   }),
 }));
 vi.mock("./onboard-remote.js", () => ({
-  promptRemoteGatewayConfig: async (config: AurotroneConfig) => ({
+  promptRemoteGatewayConfig: async (config: MaxConfig) => ({
     ...config,
     gateway: { ...config.gateway, mode: "remote", remote: { url: "wss://gateway.example.test" } },
   }),
 }));
 vi.mock("./configure.gateway.js", () => ({
-  promptGatewayConfig: async (config: AurotroneConfig) => ({
+  promptGatewayConfig: async (config: MaxConfig) => ({
     config: { ...config, gateway: { ...config.gateway, port: 19001 } },
     port: 19001,
   }),
@@ -133,7 +133,7 @@ const runtime = controls.runtime;
 afterEach(() => {
   controls.drift = () => {};
   controls.preEnsureDrift = () => {};
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -148,11 +148,11 @@ describe("setup config provenance", () => {
     "noninteractive-legacy-local",
   ])("preserves authored environment references through %s", async (flow) => {
     await withTempHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
-      const configPath = path.join(stateDir, "aurotrone.json");
+      const stateDir = path.join(home, ".max");
+      const configPath = path.join(stateDir, "max.json");
       const workspace = path.join(home, "workspace");
-      vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_CONFIG_PATH", configPath);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       vi.stubEnv("SETUP_PROVENANCE_TOKEN", "synthetic-before");
       await fs.mkdir(stateDir, { recursive: true });
       const firstAgent = flow === "noninteractive-first-local";
@@ -192,7 +192,7 @@ describe("setup config provenance", () => {
         controls.mode = flow.endsWith("remote") ? "remote" : "local";
         await runConfigureWizard({ sections: ["gateway"] });
       }
-      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
       expect(persisted.gateway?.auth?.token).toBe("${SETUP_PROVENANCE_TOKEN}");
       expect(persisted.gateway?.mode).toBe(flow.endsWith("remote") ? "remote" : "local");
       if (flow.endsWith("local")) {

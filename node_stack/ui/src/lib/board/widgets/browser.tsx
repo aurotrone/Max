@@ -1,5 +1,5 @@
-import type { BoardGetParams } from "@aurotrone/gateway-protocol";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import type { BoardGetParams } from "@max/gateway-protocol";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { createMemo, createSignal, Errored, Loading, onSettled, Show } from "solid-js";
 import { resolveControlUiAuthToken } from "../../../app/control-ui-auth.ts";
 import {
@@ -293,7 +293,7 @@ function BrowserDashboardWidgetContent(
   );
 }
 export const BrowserDashboardWidget = defineSolidBridge<BrowserWidgetProps>(
-  "aurotrone-browser-dashboard-widget",
+  "max-browser-dashboard-widget",
   BrowserDashboardWidgetContent,
   {
     properties: {
@@ -305,6 +305,6 @@ export const BrowserDashboardWidget = defineSolidBridge<BrowserWidgetProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "aurotrone-browser-dashboard-widget": SolidBridgeElement<BrowserWidgetProps>;
+    "max-browser-dashboard-widget": SolidBridgeElement<BrowserWidgetProps>;
   }
 }

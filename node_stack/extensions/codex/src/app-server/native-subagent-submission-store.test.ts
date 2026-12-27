@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { AsyncResource } from "node:async_hooks";
 import { request } from "node:http";
 import path from "node:path";
-import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
-import { nativeHookRelayTesting } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { registerNativeHookRelayForBundledRuntime } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
-import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
-import { captureSessionEntryCurrentCheckAsync } from "aurotrone/plugin-sdk/session-binding-runtime";
-import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { AgentHarnessCompletionCustody } from "max/plugin-sdk/agent-harness-completion";
+import { nativeHookRelayTesting } from "max/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { registerNativeHookRelayForBundledRuntime } from "max/plugin-sdk/native-hook-relay-runtime";
+import { resetPluginStateStoreForTests } from "max/plugin-sdk/plugin-state-test-runtime";
+import { captureSessionEntryCurrentCheckAsync } from "max/plugin-sdk/session-binding-runtime";
+import { patchSessionEntry } from "max/plugin-sdk/session-store-runtime";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneStateDatabaseAsync,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+  closeMaxAgentDatabasesAsync,
+  closeMaxStateDatabaseAsync,
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "max/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNativeSubagentSessionAuthority } from "./native-subagent-assignment-store.js";
 import {
@@ -48,8 +48,8 @@ import { createCodexSqliteTestBindingStateStore } from "./session-binding.sqlite
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -105,12 +105,12 @@ function openState(root: string) {
     namespace: CODEX_APP_SERVER_BINDING_NAMESPACE,
     maxEntries: CODEX_APP_SERVER_BINDING_MAX_ENTRIES,
     overflowPolicy: "reject-new",
-    env: { ...process.env, AUROTRONE_STATE_DIR: root },
+    env: { ...process.env, MAX_STATE_DIR: root },
   });
 }
 
 async function reopenStore(root: string) {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   resetPluginStateStoreForTests();
   const state = openState(root);
   return { state, store: createLazyCodexAppServerBindingStore(state) };
@@ -185,7 +185,7 @@ async function fixture(initialReceipt?: Submission) {
 describe("native subagent submission receipts in the binding store", () => {
   it("persists an authenticated HTTP receipt after its startup binding lease closes", async () => {
     const { root, store, owner, readSubmissions, reopen } = await fixture();
-    vi.stubEnv("AUROTRONE_STATE_DIR", root);
+    vi.stubEnv("MAX_STATE_DIR", root);
     let applied: boolean | undefined;
     const { relay, staleWrite } = await store.withLease(identity, async () => {
       const registration = registerNativeHookRelayForBundledRuntime({
@@ -568,7 +568,7 @@ describe("native subagent submission receipts in the binding store", () => {
       agentId: identity.agentId,
       sessionKey: identity.sessionKey,
       storePath: path.join(root, "agents", identity.agentId, "sessions", "sessions.json"),
-      env: { ...process.env, AUROTRONE_STATE_DIR: root },
+      env: { ...process.env, MAX_STATE_DIR: root },
     };
     const entry = {
       sessionId: identity.sessionId,

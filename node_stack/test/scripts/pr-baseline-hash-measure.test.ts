@@ -5,7 +5,7 @@ import { beforeAll, expect, it } from "vitest";
 import { createBaselineFixture } from "./pr-baseline-native.test-support.js";
 
 // Fixture executables use CommonJS, so their new output directory must be outside this ESM package.
-const output = process.env.AUROTRONE_PR_HASH_MEASURE;
+const output = process.env.MAX_PR_HASH_MEASURE;
 let fixtureEnvironment: NodeJS.ProcessEnv | undefined;
 beforeAll(() => {
   if (!output || process.platform === "win32") {
@@ -13,8 +13,8 @@ beforeAll(() => {
   }
   const root = resolve(output!);
   mkdirSync(root);
-  const files = Number(process.env.AUROTRONE_PR_HASH_FILES ?? 32);
-  const logBytes = Number(process.env.AUROTRONE_PR_HASH_LOG_BYTES ?? 256 * 1024);
+  const files = Number(process.env.MAX_PR_HASH_FILES ?? 32);
+  const logBytes = Number(process.env.MAX_PR_HASH_LOG_BYTES ?? 256 * 1024);
   const bytes = Buffer.alloc(18000, 0xa5);
   const mergePath = (index: number) => `payload/merge-${index}.txt`;
   const mergeText = (index: number, first = "base", last = "base") =>
@@ -35,7 +35,7 @@ beforeAll(() => {
     ...process.env,
     ...f.env,
     PATH: process.env.PATH,
-    AUROTRONE_PR_HASH_PRIVATE_SENTINEL: privateMarker,
+    MAX_PR_HASH_PRIVATE_SENTINEL: privateMarker,
   };
   for (let i = 0; i < files; i++) {
     writeFileSync(join(f.worktree, mergePath(i)), mergeText(i, "source"));
@@ -74,7 +74,7 @@ beforeAll(() => {
         join(source, "pr-lib/baseline-refresh.mjs"),
         execFileSync("git", [
           "show",
-          `${process.env.AUROTRONE_PR_HASH_BASE ?? "HEAD"}:scripts/pr-lib/baseline-refresh.mjs`,
+          `${process.env.MAX_PR_HASH_BASE ?? "HEAD"}:scripts/pr-lib/baseline-refresh.mjs`,
         ]),
       );
     }
@@ -89,7 +89,7 @@ beforeAll(() => {
       logBytes,
     }),
   );
-  fixtureEnvironment.AUROTRONE_PR_CAPTURED_MAIN = main;
+  fixtureEnvironment.MAX_PR_CAPTURED_MAIN = main;
   const workloadBytes = readFileSync(join(root, "workload.json"), "utf8");
   expect(Object.hasOwn(JSON.parse(workloadBytes), "env")).toBe(false);
   expect(workloadBytes.includes(privateMarker)).toBe(false);
@@ -99,7 +99,7 @@ beforeAll(() => {
 import fs from 'node:fs';
 import cp from 'node:child_process';
 import { syncBuiltinESMExports } from 'node:module';
-if (process.env.AUROTRONE_PR_HASH_PRIVATE_SENTINEL !== ${JSON.stringify(privateMarker)}) {
+if (process.env.MAX_PR_HASH_PRIVATE_SENTINEL !== ${JSON.stringify(privateMarker)}) {
  throw new Error('Benchmark child environment was not preserved.');
 }
 const start = performance.now(), cpu = process.cpuUsage();
@@ -116,7 +116,7 @@ fs.readFileSync = function(path,...rest) {
  return result;
 };
 fs.writeFileSync = function(path, bytes, ...rest) {
- if (String(path).includes('aurotrone-pr-hash-')) {
+ if (String(path).includes('max-pr-hash-')) {
   temporaryFiles++; temporaryBytes += Buffer.byteLength(bytes);
  }
  return write.call(this,path,bytes,...rest);

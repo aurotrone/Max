@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
@@ -452,7 +452,7 @@ describe("commands registry", () => {
     ["unresolved_bot", undefined, "/help@unresolved_bot"],
     [
       "some_other_bot",
-      { botUsername: "aurotrone_bot", targetedCommandMode: "pre-identity" },
+      { botUsername: "max_bot", targetedCommandMode: "pre-identity" },
       "/help@some_other_bot",
     ],
   ] as const)("normalizes commands targeting %s only when requested", (bot, options, expected) => {
@@ -543,7 +543,7 @@ describe("commands registry args", () => {
     ["gpt-5.6-sol", "codex"],
     ["gpt-5.6-terra", "codex"],
     ["gpt-5.6-luna", "codex"],
-    ["gpt-5.6-luna", "aurotrone"],
+    ["gpt-5.6-luna", "max"],
   ])("uses the %s thinking profile with %s native menus", (model, agentRuntime) => {
     const command = nativeCommand("think");
     const menu = argMenu({

@@ -1,9 +1,9 @@
 ---
 title: Store
-description: "Overview of @aurotrone/fs-safe/store: fileStore, fileStoreSync, and jsonStore."
+description: "Overview of @max/fs-safe/store: fileStore, fileStoreSync, and jsonStore."
 ---
 
-# `@aurotrone/fs-safe/store`
+# `@max/fs-safe/store`
 
 The `store` subpath bundles two managed wrappers around the same safe-write primitives `root()` uses:
 
@@ -21,7 +21,7 @@ import {
   type FileStoreSync,
   type JsonStore,
   type JsonStoreOptions,
-} from "@aurotrone/fs-safe/store";
+} from "@max/fs-safe/store";
 ```
 
 | Helper | Use it for |

@@ -1,8 +1,8 @@
 import { channel } from "node:diagnostics_channel";
 import { createServer, type ServerResponse } from "node:http";
 import { setImmediate } from "node:timers/promises";
-import { cleanupSessionResources } from "@aurotrone/ai/internal/runtime";
-import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
+import { cleanupSessionResources } from "@max/ai/internal/runtime";
+import { createOpenAIResponsesTransportStreamFn } from "@max/ai/transports";
 import type { DiagnosticsChannel } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { withinTest } from "../../../../test/helpers/promise.js";

@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import type {
-  AurotroneConfig,
+  MaxConfig,
   ProviderAuthMethod,
   ProviderPrepareDynamicModelContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import {
   capturePluginRegistration,
   createNonExitingRuntimeEnv,
   createQueuedWizardPrompter,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { CUSTOM_LOCAL_AUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { CUSTOM_LOCAL_AUTH_MARKER } from "max/plugin-sdk/provider-auth";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "aurotrone/plugin-sdk/provider-model-shared";
+} from "max/plugin-sdk/provider-model-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER } from "./src/defaults.js";
@@ -64,11 +64,11 @@ function makeProvider(overrides?: Partial<ModelProviderConfig>): ModelProviderCo
   };
 }
 
-function configuredModels(models: unknown): AurotroneConfig {
-  return { models: { providers: { lmstudio: { models } } } } as unknown as AurotroneConfig;
+function configuredModels(models: unknown): MaxConfig {
+  return { models: { providers: { lmstudio: { models } } } } as unknown as MaxConfig;
 }
 
-function withProvider(lmstudio = makeProvider()): AurotroneConfig {
+function withProvider(lmstudio = makeProvider()): MaxConfig {
   return { models: { mode: "merge", providers: { lmstudio } } };
 }
 
@@ -216,14 +216,14 @@ describe("lmstudio plugin", () => {
     { mode: "configured", baseUrl },
   ])("detects a reachable $mode service without loaded models", async ({ mode, baseUrl: url }) => {
     mockReachableModels();
-    const config: AurotroneConfig =
+    const config: MaxConfig =
       mode === "configured"
         ? withProvider(makeProvider({ baseUrl: url.replace("/v1", "/api/v1/"), models: [] }))
         : {};
     await expect(
       required(provider.auth[0]?.appGuidedSetup?.detectAvailability)({
         config,
-        env: mode === "docker" ? { AUROTRONE_DOCKER_SETUP: "1" } : {},
+        env: mode === "docker" ? { MAX_DOCKER_SETUP: "1" } : {},
       }),
     ).resolves.toBe(true);
     expectFetch(LMSTUDIO_LOCAL_API_KEY_PLACEHOLDER, url);
@@ -335,7 +335,7 @@ describe("lmstudio plugin", () => {
     expect(
       provider.augmentModelCatalog?.({
         config,
-        agentDir: "/tmp/aurotrone",
+        agentDir: "/tmp/max",
         env: {},
         entries: [],
       }),

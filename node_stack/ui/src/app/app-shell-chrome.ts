@@ -158,11 +158,11 @@ export class ShellChromeOwner {
       [DEBUG_OVERLAY_REQUEST_EVENT, this.handleDebugOverlayRequest],
       [KEYBOARD_SHORTCUTS_REQUEST_EVENT, this.handleKeyboardShortcutsRequest],
       [NATIVE_HISTORY_STATE_EVENT, this.handleNativeHistoryState],
-      ["aurotrone:native-toggle-sidebar", () => this.toggleNavigationSurface()],
-      ["aurotrone:native-open-search", this.openPalette],
-      ["aurotrone:native-toggle-search", this.handleNativeToggleSearch],
-      ["aurotrone:native-new-session", this.handleNativeNewSession],
-      ["aurotrone:native-navigate", this.handleNativeNavigate],
+      ["max:native-toggle-sidebar", () => this.toggleNavigationSurface()],
+      ["max:native-open-search", this.openPalette],
+      ["max:native-toggle-search", this.handleNativeToggleSearch],
+      ["max:native-new-session", this.handleNativeNewSession],
+      ["max:native-navigate", this.handleNativeNavigate],
       [TERMINAL_PANEL_TOGGLE_EVENT, this.panels.handleDeferredTerminalToggle],
       [TERMINAL_PANEL_DOCK_BOTTOM_EVENT, this.panels.handleDeferredTerminalDock],
       [BROWSER_PANEL_TOGGLE_EVENT, this.panels.handleDeferredBrowserToggle],
@@ -179,8 +179,8 @@ export class ShellChromeOwner {
       this.navDrawerSwipe.load();
     }
     nativeCommandsOwner = this.listeners;
-    Object.assign(window, { __AUROTRONE_NATIVE_COMMANDS_READY__: true });
-    window.dispatchEvent(new Event("aurotrone:native-commands-state"));
+    Object.assign(window, { __MAX_NATIVE_COMMANDS_READY__: true });
+    window.dispatchEvent(new Event("max:native-commands-state"));
   }
 
   disconnect(): void {
@@ -191,8 +191,8 @@ export class ShellChromeOwner {
     this.navDrawerSwipe.disconnect();
     if (listenerOwner && nativeCommandsOwner === listenerOwner) {
       nativeCommandsOwner = undefined;
-      Object.assign(window, { __AUROTRONE_NATIVE_COMMANDS_READY__: false });
-      window.dispatchEvent(new Event("aurotrone:native-commands-state"));
+      Object.assign(window, { __MAX_NATIVE_COMMANDS_READY__: false });
+      window.dispatchEvent(new Event("max:native-commands-state"));
     }
   }
 
@@ -661,7 +661,7 @@ export class ShellChromeOwner {
       eventType: SHELL_APPROVALS_OPEN_EVENT,
       approvalFocusOrigin:
         opener instanceof HTMLElement
-          ? { opener, pane: opener.closest("aurotrone-chat-pane") }
+          ? { opener, pane: opener.closest("max-chat-pane") }
           : undefined,
     });
   };
@@ -683,7 +683,7 @@ export class ShellChromeOwner {
     }
     const host = this.host;
     const component = shellComponentForAction(event);
-    const tagName = component ? SHELL_COMPONENT_TAGS[component] : "aurotrone-assistant-panel";
+    const tagName = component ? SHELL_COMPONENT_TAGS[component] : "max-assistant-panel";
     if (component && !this.requestedComponents.has(component)) {
       this.requestShellComponent(component);
       return;

@@ -1,8 +1,8 @@
 import {
   parseStrictPositiveInteger,
   resolveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type { GatewayConfig } from "../config/types.gateway.js";
 import { normalizeApnsRelayBaseUrl } from "./push-apns-relay-url.js";
 
@@ -19,8 +19,8 @@ type ApnsRelayConfigResolutionOptions = {
   registrationRelayOrigin?: string;
 };
 
-const DEFAULT_APNS_RELAY_BASE_URL = "https://ios-push-relay.aurotrone.ai";
-const DEFAULT_APNS_SANDBOX_RELAY_BASE_URL = "https://ios-push-relay-sandbox.aurotrone.ai";
+const DEFAULT_APNS_RELAY_BASE_URL = "https://ios-push-relay.max.ai";
+const DEFAULT_APNS_SANDBOX_RELAY_BASE_URL = "https://ios-push-relay-sandbox.max.ai";
 const DEFAULT_APNS_RELAY_TIMEOUT_MS = 10_000;
 function normalizeTimeoutMs(value: string | number | undefined): number {
   const parsed = typeof value === "number" ? value : parseStrictPositiveInteger(value);
@@ -33,7 +33,7 @@ export function resolveApnsRelayConfigFromEnv(
   options: ApnsRelayConfigResolutionOptions = {},
 ): ApnsRelayConfigResolution {
   const configuredRelay = gatewayConfig?.push?.apns?.relay;
-  const envBaseUrl = normalizeOptionalString(env.AUROTRONE_APNS_RELAY_BASE_URL);
+  const envBaseUrl = normalizeOptionalString(env.MAX_APNS_RELAY_BASE_URL);
   const configBaseUrl = normalizeOptionalString(configuredRelay?.baseUrl);
   const explicitBaseUrl = envBaseUrl ?? configBaseUrl;
   const normalizedRegistrationOrigin = options.registrationRelayOrigin
@@ -54,7 +54,7 @@ export function resolveApnsRelayConfigFromEnv(
         : undefined;
   const baseUrl = explicitBaseUrl ?? hostedRelayBaseUrl;
   const baseUrlSource = envBaseUrl
-    ? "AUROTRONE_APNS_RELAY_BASE_URL"
+    ? "MAX_APNS_RELAY_BASE_URL"
     : configBaseUrl
       ? "gateway.push.apns.relay.baseUrl"
       : "default APNs relay base URL";
@@ -62,7 +62,7 @@ export function resolveApnsRelayConfigFromEnv(
     return {
       ok: false,
       error:
-        "APNs relay config missing: set gateway.push.apns.relay.baseUrl or AUROTRONE_APNS_RELAY_BASE_URL for relay registrations without the hosted relay origin",
+        "APNs relay config missing: set gateway.push.apns.relay.baseUrl or MAX_APNS_RELAY_BASE_URL for relay registrations without the hosted relay origin",
     };
   }
 
@@ -87,7 +87,7 @@ export function resolveApnsRelayConfigFromEnv(
     value: {
       baseUrl: normalizedBaseUrl.value,
       timeoutMs: normalizeTimeoutMs(
-        normalizeOptionalString(env.AUROTRONE_APNS_RELAY_TIMEOUT_MS) ?? configuredRelay?.timeoutMs,
+        normalizeOptionalString(env.MAX_APNS_RELAY_TIMEOUT_MS) ?? configuredRelay?.timeoutMs,
       ),
     },
   };

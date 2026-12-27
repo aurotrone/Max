@@ -121,7 +121,7 @@ function isPackageActivationHelperBuild(record: PackageActivationRecord): boolea
 }
 
 const REINSTALL_NEXT_STEP =
-  "reinstall aurotrone with your package manager (https://docs.aurotrone.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), then run aurotrone update, which retires the superseded operation";
+  "reinstall max with your package manager (https://docs.max.ai/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), then run max update, which retires the superseded operation";
 
 export function inspectResumablePackagePublication(
   journal: Pick<PackageActivationJournal, "inspectRemount">,
@@ -304,7 +304,7 @@ export async function preparePackageActivationJournal(
   const prior = priorJournal?.read();
   if (prior && !isPackageActivationComplete(anchor, prior)) {
     throw new Error(
-      "An unresolved package operation already owns this installation. Run aurotrone update repair before retrying.",
+      "An unresolved package operation already owns this installation. Run max update repair before retrying.",
     );
   }
   if (priorJournal && prior) {

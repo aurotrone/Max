@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it, vi } from "vitest";
 import {
@@ -134,7 +134,7 @@ it.each([
       __name: (callback: unknown) => callback,
       window: {
         innerHeight: 844,
-        aurotroneControlUi: {
+        maxControlUi: {
           navigate() {},
           snapshot: () => ({
             routeReady: true,

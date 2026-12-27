@@ -1,4 +1,4 @@
-import { err, ok } from "@aurotrone/normalization-core/result";
+import { err, ok } from "@max/normalization-core/result";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import { getSessionActorStorageBinding } from "../config/sessions/session-actor-storage-binding.js";
 import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
@@ -23,17 +23,17 @@ import type { ProgressCardStore } from "../session-cards/progress-card-store.typ
 import type { ProgressCardWorkerOperations } from "../session-cards/progress-card-store.worker.js";
 import { createSessionActorProgressCardStore } from "../session-cards/session-actor-progress-card-store.js";
 import { IncognitoSessionMissingError } from "../state/incognito-session-error.js";
-import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
-import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
-import { openAurotroneAgentSqliteWorkerStore } from "../state/aurotrone-agent-worker-store.js";
+import { toAgentExecutionConstraints } from "../state/max-agent-execution-scope.js";
+import { captureMaxAgentDatabaseExecutionAsync } from "../state/max-agent-execution.js";
+import { openMaxAgentSqliteWorkerStore } from "../state/max-agent-worker-store.js";
 import {
-  runAurotroneAgentWorkerWrite,
-  runAurotroneAgentWriteAdmission,
-} from "../state/aurotrone-agent-write-admission.js";
+  runMaxAgentWorkerWrite,
+  runMaxAgentWriteAdmission,
+} from "../state/max-agent-write-admission.js";
 import {
-  hydrateAurotroneStateWorkerError,
-  retainAurotroneStateWorkerErrorPayload,
-} from "../state/aurotrone-state-worker-error.js";
+  hydrateMaxStateWorkerError,
+  retainMaxStateWorkerErrorPayload,
+} from "../state/max-state-worker-error.js";
 import { captureGatewaySessionStoreScope } from "./board-store.js";
 
 function captureProgressCardTarget(
@@ -166,7 +166,7 @@ export const progressCardStore: ProgressCardStore = {
             if (!identities.has(options.path) && identity.key.startsWith("file:")) {
               throw new Error("Progress-card target appeared after source capture");
             }
-            const execution = await captureAurotroneAgentDatabaseExecutionAsync(
+            const execution = await captureMaxAgentDatabaseExecutionAsync(
               options,
               toAgentExecutionConstraints(identity),
             );
@@ -175,11 +175,11 @@ export const progressCardStore: ProgressCardStore = {
               execution.assertCurrent();
             };
             try {
-              return await runAurotroneAgentWriteAdmission(
+              return await runMaxAgentWriteAdmission(
                 options,
                 async () => {
                   await owner.refreshBeforeDispatch(() => execution.assertCurrent());
-                  await runAurotroneAgentWorkerWrite(options, () =>
+                  await runMaxAgentWorkerWrite(options, () =>
                     execution.prepare({
                       ...createSessionWorkerExecutionSource(
                         assertOwnerCurrent,
@@ -191,7 +191,7 @@ export const progressCardStore: ProgressCardStore = {
                   );
                   await owner.revalidateTarget();
                   const worker =
-                    await openAurotroneAgentSqliteWorkerStore<ProgressCardWorkerOperations>(
+                    await openMaxAgentSqliteWorkerStore<ProgressCardWorkerOperations>(
                       options,
                       { execution },
                       {
@@ -212,8 +212,8 @@ export const progressCardStore: ProgressCardStore = {
                     );
                     if (!receipt.ok) {
                       const error = new Error("Progress-card transaction failed");
-                      retainAurotroneStateWorkerErrorPayload(error, receipt.error);
-                      throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
+                      retainMaxStateWorkerErrorPayload(error, receipt.error);
+                      throw hydrateMaxStateWorkerError(error, { includeOrdinary: true });
                     }
                     return receipt.value;
                   } finally {
@@ -235,7 +235,7 @@ export const progressCardStore: ProgressCardStore = {
       return "card" in result ? result : { card: null };
     };
     return unsuffixed.agentId || unsuffixed.shared
-      ? runAurotroneAgentWriteAdmission(
+      ? runMaxAgentWriteAdmission(
           { agentId: resolved.agentId, path: unsuffixed.path, env },
           persist,
           true,

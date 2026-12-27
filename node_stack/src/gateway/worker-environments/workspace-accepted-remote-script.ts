@@ -13,7 +13,7 @@ const action = "receiver";
 ${REMOTE_WORKSPACE_MUTATION_CONTEXT_JS}
 const transaction = path.join(
   transactionRoot,
-  ".aurotrone-accepted-" + workspaceKey + "-" + nonce,
+  ".max-accepted-" + workspaceKey + "-" + nonce,
 );
 const receiverRoot = path.join(transaction, "next");
 function validateReceiverTarget() {
@@ -54,8 +54,8 @@ if (transactionRootStats.isSymbolicLink() || !transactionRootStats.isDirectory()
 }
 const workspaceKey = crypto.createHash("sha256").update(root).digest("hex");
 const lockOwnerPid = process.pid;
-const transactionPrefix = ".aurotrone-accepted-" + workspaceKey + "-";
-const cleanupPrefix = ".aurotrone-accepted-cleanup-" + workspaceKey + "-";
+const transactionPrefix = ".max-accepted-" + workspaceKey + "-";
+const cleanupPrefix = ".max-accepted-cleanup-" + workspaceKey + "-";
 const transaction = path.join(transactionRoot, transactionPrefix + nonce);
 const cleanup = path.join(transactionRoot, cleanupPrefix + nonce);
 const nextRoot = path.join(transaction, "next");

@@ -42,7 +42,7 @@ describe("core update plugin availability", () => {
     });
     mocks.manifest.mockReturnValue({
       version: "1.0.0",
-      aurotrone: { compat: { pluginApi: "<2026.9.4" } },
+      max: { compat: { pluginApi: "<2026.9.4" } },
     });
   });
 

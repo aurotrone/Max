@@ -21,9 +21,9 @@ const port =
     ? 0
     : process.env.MOCK_PORT != null
       ? readTcpPortEnv("MOCK_PORT")
-      : readTcpPortEnv("AUROTRONE_MOCK_OPENAI_PORT");
+      : readTcpPortEnv("MAX_MOCK_OPENAI_PORT");
 const bindHost = process.env.MOCK_BIND_HOST ?? "127.0.0.1";
-const successMarker = process.env.SUCCESS_MARKER ?? "AUROTRONE_E2E_OK";
+const successMarker = process.env.SUCCESS_MARKER ?? "MAX_E2E_OK";
 const requestLog = process.env.MOCK_REQUEST_LOG;
 let requestLogSeq = 0;
 const requests = {
@@ -488,7 +488,7 @@ function hasCurrentTurnToolOutput(messages) {
 
 function progressDraftEvents(body, bodyText) {
   const allText = collectText(body).join("\n");
-  if (!allText.includes("AUROTRONE_E2E_DRAFTPROOF")) {
+  if (!allText.includes("MAX_E2E_DRAFTPROOF")) {
     return null;
   }
   if (!hasCurrentTurnToolOutput(Array.isArray(body.input) ? body.input : [])) {
@@ -496,10 +496,10 @@ function progressDraftEvents(body, bodyText) {
       return null;
     }
     return preambleThenToolCallEvents("Checking the workspace before answering.", "exec", {
-      command: "sleep 2 && echo aurotrone-draft-proof",
+      command: "sleep 2 && echo max-draft-proof",
     });
   }
-  return responseEvents("AUROTRONE_E2E_DRAFTPROOF");
+  return responseEvents("MAX_E2E_DRAFTPROOF");
 }
 
 function toolCallEvents(name, args) {
@@ -620,7 +620,7 @@ function writeImageGeneration(res) {
         b64_json:
           "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+yf7kAAAAASUVORK5CYII=",
         mime_type: "image/png",
-        revised_prompt: "aurotrone mock image",
+        revised_prompt: "max mock image",
       },
     ],
   });
@@ -643,13 +643,13 @@ function resolveResponseText(bodyText, body) {
   const markerText = markerBody ? JSON.stringify(markerBody) : bodyText;
   const servingChecks = Array.from(
     markerText.matchAll(
-      /This is an Aurotrone update serving check\. Do not use tools\. Reply with exactly: (update-verified-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/gu,
+      /This is an Max update serving check\. Do not use tools\. Reply with exactly: (update-verified-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/gu,
     ),
   );
   if (servingChecks.length > 0) {
     return servingChecks.at(-1)[1];
   }
-  const matches = Array.from(markerText.matchAll(/\bAUROTRONE_E2E_[A-Z0-9]+(?:_[A-Z0-9]+)*\b/gu));
+  const matches = Array.from(markerText.matchAll(/\bMAX_E2E_[A-Z0-9]+(?:_[A-Z0-9]+)*\b/gu));
   return matches.at(-1)?.[0] ?? successMarker;
 }
 
@@ -824,7 +824,7 @@ const server = http.createServer((req, res) => {
     if (req.method === "GET" && url.pathname === "/v1/models") {
       writeJson(res, 200, {
         object: "list",
-        data: [{ id: "gpt-5.6-luna", object: "model", owned_by: "aurotrone-e2e" }],
+        data: [{ id: "gpt-5.6-luna", object: "model", owned_by: "max-e2e" }],
       });
       return;
     }
@@ -935,7 +935,7 @@ const server = http.createServer((req, res) => {
     }
 
     if (route === "chatCompletions") {
-      if (!selectedResponse && bodyText.includes("AUROTRONE_E2E_DRAFTPROOF")) {
+      if (!selectedResponse && bodyText.includes("MAX_E2E_DRAFTPROOF")) {
         const messages = Array.isArray(body.messages) ? body.messages : [];
         const toolTurnDone = hasCurrentTurnToolOutput(messages);
         if (!toolTurnDone) {
@@ -945,13 +945,13 @@ const server = http.createServer((req, res) => {
             body.stream !== false,
             "Checking the workspace before answering.",
             "exec",
-            { command: "sleep 2 && echo aurotrone-draft-proof" },
+            { command: "sleep 2 && echo max-draft-proof" },
           );
           return;
         }
         requests.selections.automaticText += 1;
         await delay(readPositiveIntEnv("MOCK_DRAFTPROOF_FINAL_DELAY_MS", 6000));
-        writeChatCompletion(res, body.stream !== false, "AUROTRONE_E2E_DRAFTPROOF");
+        writeChatCompletion(res, body.stream !== false, "MAX_E2E_DRAFTPROOF");
         return;
       }
       const toolCall = selectedResponse?.response.toolCall;

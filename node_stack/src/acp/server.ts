@@ -10,10 +10,10 @@ import {
   type AgentConnection,
   type AnyMessage,
 } from "@agentclientprotocol/sdk";
-import { createInMemorySessionStore } from "@aurotrone/acp-core/session";
-import type { AcpServerOptions } from "@aurotrone/acp-core/types";
-import { isRecord as isJsonObject } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { createInMemorySessionStore } from "@max/acp-core/session";
+import type { AcpServerOptions } from "@max/acp-core/types";
+import { isRecord as isJsonObject } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { startGatewayClientWhenEventLoopReady } from "../../packages/gateway-client/src/readiness.js";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -29,7 +29,7 @@ import { isMainModule } from "../infra/is-main.js";
 import { routeLogsToStderr } from "../logging/console.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseAsync } from "../state/max-state-db.js";
 import { createSqliteAcpEventLedger } from "./event-ledger.js";
 import { readSecretFromFile } from "./secret-file.js";
 import { AcpSessionNewOrdering } from "./session-new-ordering.js";
@@ -131,7 +131,7 @@ export async function serveAcpGateway(opts: AcpServerOptions = {}): Promise<void
       errors.push(error);
     }
     try {
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
     } catch (err) {
       console.warn(`acp: state database close failed during shutdown: ${formatErrorMessage(err)}`);
       errors.push(err);
@@ -163,10 +163,10 @@ export async function serveAcpGateway(opts: AcpServerOptions = {}): Promise<void
         return;
       }
       void agent?.handleGatewayEvent(evt).catch((err: unknown) => {
-        process.stderr.write(`aurotrone acp: gateway event ${evt.event} failed\n`);
+        process.stderr.write(`max acp: gateway event ${evt.event} failed\n`);
         if (opts.verbose) {
           process.stderr.write(
-            `aurotrone acp: gateway event ${evt.event} error: ${formatErrorMessage(err)}\n`,
+            `max acp: gateway event ${evt.event} error: ${formatErrorMessage(err)}\n`,
           );
         }
       });
@@ -287,7 +287,7 @@ export async function serveAcpGateway(opts: AcpServerOptions = {}): Promise<void
           void shutdown();
           if (opts.verbose) {
             process.stderr.write(
-              `aurotrone acp: inbound stream failed: ${formatErrorMessage(error)}\n`,
+              `max acp: inbound stream failed: ${formatErrorMessage(error)}\n`,
             );
           }
         }
@@ -303,7 +303,7 @@ export async function serveAcpGateway(opts: AcpServerOptions = {}): Promise<void
       .catch(async (err: unknown) => {
         if (opts.verbose) {
           process.stderr.write(
-            `aurotrone acp: outbound stream failed: ${formatErrorMessage(err)}\n`,
+            `max acp: outbound stream failed: ${formatErrorMessage(err)}\n`,
           );
         }
         await shutdown();
@@ -489,7 +489,7 @@ function parseArgs(args: string[]): AcpServerOptions | undefined {
 }
 
 function printHelp(): void {
-  console.log(`Usage: aurotrone acp [options]
+  console.log(`Usage: max acp [options]
 
 Gateway-backed ACP server for IDE integration.
 
@@ -514,12 +514,12 @@ if (isMainModule({ currentFile: fileURLToPath(import.meta.url) })) {
   const argv = process.argv.slice(2);
   if (argv.includes("--token") || argv.includes("--gateway-token")) {
     console.error(
-      "Warning: --token can be exposed via process listings. Prefer --token-file or AUROTRONE_GATEWAY_TOKEN.",
+      "Warning: --token can be exposed via process listings. Prefer --token-file or MAX_GATEWAY_TOKEN.",
     );
   }
   if (argv.includes("--password") || argv.includes("--gateway-password")) {
     console.error(
-      "Warning: --password can be exposed via process listings. Prefer --password-file or AUROTRONE_GATEWAY_PASSWORD.",
+      "Warning: --password can be exposed via process listings. Prefer --password-file or MAX_GATEWAY_PASSWORD.",
     );
   }
   const opts = parseArgs(argv);

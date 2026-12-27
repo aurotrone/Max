@@ -10,7 +10,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
+import { createMaxTestState } from "../../../src/test-utils/max-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
@@ -34,12 +34,12 @@ const administrator = "administrator@example.test";
 suite.define(() => {
   it("lets a guest edit their profile and request admin after real role promotion", async () => {
     const port = await getFreePort();
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: "control-ui-profile-real-gateway",
       env: {
         ...deviceGatewayEnv,
-        AUROTRONE_GATEWAY_PASSWORD: undefined,
-        AUROTRONE_GATEWAY_TOKEN: undefined,
+        MAX_GATEWAY_PASSWORD: undefined,
+        MAX_GATEWAY_TOKEN: undefined,
       },
     });
     let gateway: GatewayServer | undefined;
@@ -126,7 +126,7 @@ suite.define(() => {
           {
             url: new URL("admin", gatewayUrl).href,
             origin,
-            clientName: "aurotrone-control-ui",
+            clientName: "max-control-ui",
             mode: "webchat",
             role: "operator",
             scopes: ["operator.read"],
@@ -153,12 +153,12 @@ suite.define(() => {
             const url = new URL("settings/profile", suite.server.baseUrl);
             url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
             expect((await page.goto(url.href))?.status()).toBe(200);
-            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
+            const confirmation = page.locator("max-gateway-url-confirmation");
             await confirmation
               .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
               .click();
             const capture = async (name: string, selector: string) => {
-              if (!process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
+              if (!process.env.MAX_UI_E2E_ARTIFACT_DIR) {
                 return;
               }
               const surface = page.locator(selector);

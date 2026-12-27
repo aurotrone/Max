@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { discoverAurotronePlugins } from "./discovery.js";
+import { discoverMaxPlugins } from "./discovery.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { mkdirSafeDir, usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "aurotrone-bundle-formats");
+const makePluginDir = usePluginTempDir(afterEach, "max-bundle-formats");
 
 it.each([
   [
@@ -36,11 +36,11 @@ it.each([
     fs.writeFileSync(markerPath, JSON.stringify(manifest), "utf-8");
     mkdirSafeDir(path.join(bundleDir, directory));
     const { candidates } = withPluginCache(createPluginCache(), () =>
-      discoverAurotronePlugins({
+      discoverMaxPlugins({
         env: {
-          AUROTRONE_STATE_DIR: root,
-          AUROTRONE_HOME: undefined,
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+          MAX_STATE_DIR: root,
+          MAX_HOME: undefined,
+          MAX_DISABLE_BUNDLED_PLUGINS: "1",
         },
       }),
     );

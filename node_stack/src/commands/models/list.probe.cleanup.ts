@@ -12,7 +12,7 @@ import {
   getAsyncWorkSignal,
 } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { disposeMaxAgentDatabaseByPath } from "../../state/max-agent-db-disposal.js";
 import { redactStatusSecrets } from "../status-all/format.js";
 
 const log = createSubsystemLogger("models/probe");
@@ -24,7 +24,7 @@ export async function disposeAuthProbeDirectory(
   clearRuntimeAuthProfileStoreSnapshot(ownedDir);
   const databasePath = resolveAuthProfileDatabasePath(ownedDir);
   try {
-    await disposeAurotroneAgentDatabaseByPath(databasePath, { env });
+    await disposeMaxAgentDatabaseByPath(databasePath, { env });
   } catch (cause) {
     throw new Error(
       `Auth probe database cleanup failed; retained ${ownedDir}: ${formatErrorMessage(cause)}`,

@@ -1,6 +1,6 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import {
   normalizeGatewayClientId,
   normalizeGatewayClientMode,
@@ -41,6 +41,6 @@ export function normalizeMessageClientSources(value: unknown): MessageClientSour
 }
 
 export function readMessageClientSources(message: unknown): MessageClientSource[] {
-  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
+  const metadata = asOptionalRecord(asOptionalRecord(message)?.["__max"]);
   return normalizeMessageClientSources(asOptionalRecord(metadata?.transport)?.clients);
 }

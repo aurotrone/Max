@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import {
   resolveApiKeyForProvider,
   resolveDefaultAgentDir,
-} from "aurotrone/plugin-sdk/agent-runtime";
+} from "max/plugin-sdk/agent-runtime";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   isAuthErrorMessage,
   isBillingErrorMessage,
@@ -18,8 +18,8 @@ import {
   isTimeoutErrorMessage,
   isTruthyEnvValue,
   readLiveTestConfig,
-} from "aurotrone/plugin-sdk/test-live";
-import { collectProviderApiKeys, getShellEnvAppliedKeys } from "aurotrone/plugin-sdk/test-live-auth";
+} from "max/plugin-sdk/test-live";
+import { collectProviderApiKeys, getShellEnvAppliedKeys } from "max/plugin-sdk/test-live-auth";
 import {
   DEFAULT_LIVE_VIDEO_MODELS,
   canRunBufferBackedImageToVideoLiveLane,
@@ -32,14 +32,14 @@ import {
   resolveConfiguredLiveProviderModels,
   resolveLiveAuthStore,
   resolveLiveVideoResolution,
-} from "aurotrone/plugin-sdk/test-media-generation";
+} from "max/plugin-sdk/test-media-generation";
 import type {
   GeneratedVideoAsset,
   VideoGenerationMode,
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
   VideoGenerationRequest,
-} from "aurotrone/plugin-sdk/test-media-generation";
+} from "max/plugin-sdk/test-media-generation";
 import { describe, expect, it, vi } from "vitest";
 import alibabaPlugin from "./alibaba/index.js";
 import byteplusPlugin from "./byteplus/index.js";
@@ -65,19 +65,19 @@ import zaiPlugin from "./zai/index.js";
 
 const LIVE = isLiveTestEnabled();
 const REQUIRE_PROFILE_KEYS =
-  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS);
+  isLiveProfileKeyModeEnabled() || isTruthyEnvValue(process.env.MAX_LIVE_REQUIRE_PROFILE_KEYS);
 const describeLive = LIVE ? describe : describe.skip;
-const providerFilter = parseCsvFilter(process.env.AUROTRONE_LIVE_VIDEO_GENERATION_PROVIDERS);
+const providerFilter = parseCsvFilter(process.env.MAX_LIVE_VIDEO_GENERATION_PROVIDERS);
 const defaultSkippedProviders = providerFilter
   ? null
-  : parseCsvFilter(process.env.AUROTRONE_LIVE_VIDEO_GENERATION_SKIP_PROVIDERS ?? "fal");
-const envModelMap = parseProviderModelMap(process.env.AUROTRONE_LIVE_VIDEO_GENERATION_MODELS);
+  : parseCsvFilter(process.env.MAX_LIVE_VIDEO_GENERATION_SKIP_PROVIDERS ?? "fal");
+const envModelMap = parseProviderModelMap(process.env.MAX_LIVE_VIDEO_GENERATION_MODELS);
 const RUN_FULL_VIDEO_MODES = isTruthyEnvValue(
-  process.env.AUROTRONE_LIVE_VIDEO_GENERATION_FULL_MODES,
+  process.env.MAX_LIVE_VIDEO_GENERATION_FULL_MODES,
 );
 const LIVE_VIDEO_REQUESTED_DURATION_SECONDS = 1;
 const LIVE_VIDEO_OPERATION_TIMEOUT_MS = readPositiveIntegerEnv(
-  process.env.AUROTRONE_LIVE_VIDEO_GENERATION_TIMEOUT_MS,
+  process.env.MAX_LIVE_VIDEO_GENERATION_TIMEOUT_MS,
   180_000,
 );
 const LIVE_VIDEO_TEST_TIMEOUT_MS =

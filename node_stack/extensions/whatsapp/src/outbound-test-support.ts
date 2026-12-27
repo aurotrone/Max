@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 
 export function createWhatsAppPollFixture() {
-  const cfg = { marker: "resolved-cfg" } as AurotroneConfig;
+  const cfg = { marker: "resolved-cfg" } as MaxConfig;
   const poll = {
     question: "Lunch?",
     options: ["Pizza", "Sushi"],

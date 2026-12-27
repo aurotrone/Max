@@ -1,6 +1,6 @@
 import { performance } from "node:perf_hooks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { AgentRunDelegatedAuthority } from "../infra/agent-run-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { expectNoCalls } from "../test-utils/mock-call-assertions.js";
@@ -125,7 +125,7 @@ function pausedHarness(stage: PreparationStage, version: "v1" | "v2" = "v2") {
 it.each([false, true])(
   "routes an automatic utility completion with provider auth=%s",
   async (auth) => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       agents: {
         defaults: {
           model: "anthropic/claude-opus-5",
@@ -160,7 +160,7 @@ it.each([false, true])(
     );
     mocks.runCliAgent.mockResolvedValue({ payloads: [{ text: "Utility result" }] });
     const dispatch = vi.fn(async () => reply("Utility result"));
-    registerIsolatedHarness({ id: "aurotrone", runIsolatedCompletionV2: dispatch });
+    registerIsolatedHarness({ id: "max", runIsolatedCompletionV2: dispatch });
     const prepared = await prepareUtilityCompletionForAgent({
       cfg,
       agentId: "main",

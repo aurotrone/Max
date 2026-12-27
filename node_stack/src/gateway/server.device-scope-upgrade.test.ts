@@ -207,7 +207,7 @@ describe("live device scope upgrade", () => {
         message: expect.stringContaining("previously narrowed"),
       },
     });
-    expect(result.error?.message).toContain("aurotrone dashboard");
+    expect(result.error?.message).toContain("max dashboard");
     expect(result.error).not.toMatchObject({ retryable: true });
     expect(result.payload).toBeUndefined();
     expect(

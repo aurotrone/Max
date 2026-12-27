@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../../test-utils/max-test-state.js";
 import { createSandboxTestContext } from "../../sandbox/test-fixtures.js";
 import {
   buildEmbeddedRunnerAssistant,
@@ -9,9 +9,9 @@ import {
 } from "../../test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { preparePlacementReplyMedia } from "./placement-reply-media.js";
 
-let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let state: Awaited<ReturnType<typeof createMaxTestState>>;
 beforeEach(async () => {
-  state = await createAurotroneTestState({ layout: "state-only" });
+  state = await createMaxTestState({ layout: "state-only" });
 });
 afterEach(async () => {
   await state.cleanup();

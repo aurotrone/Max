@@ -2,11 +2,11 @@ import type {
   SessionEntrySummary,
   SessionFileState,
   SessionTranscriptCorpusEntry,
-} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
+} from "max/plugin-sdk/memory-core-host-engine-sessions";
 import {
   isCronRunSessionKey,
   isDreamingNarrativeSessionStoreKey,
-} from "aurotrone/plugin-sdk/session-key-runtime";
+} from "max/plugin-sdk/session-key-runtime";
 import { isActiveMemoryRecallSession } from "../active-memory-recall-session.js";
 import type { MemorySourceFileStateRow } from "./manager-source-state.js";
 

@@ -190,7 +190,7 @@ export async function moveSessionIntoProject(params: {
                 : source,
             checkout: params.checkout,
             projectRoot: projectRoot.value,
-            refName: `refs/aurotrone/carry/${entry.sessionId}`,
+            refName: `refs/max/carry/${entry.sessionId}`,
             signal,
             assertCurrent,
           }).catch((error: unknown) => {
@@ -273,9 +273,9 @@ export async function moveSessionIntoProject(params: {
     const noted = await runWithoutOwnedSessionTranscriptWrites(() =>
       appendSessionTranscriptReport(chat, {
         kind: "custom",
-        customTypes: ["aurotrone.project-move"],
+        customTypes: ["max.project-move"],
         selectReport: () => ({
-          customType: "aurotrone.project-move",
+          customType: "max.project-move",
           content: `Moved to the ${projectName} project`,
           display: true,
           excludeFromContext: true,

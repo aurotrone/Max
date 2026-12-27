@@ -1,5 +1,5 @@
-import { estimateBase64DecodedBytes } from "@aurotrone/media-core/base64";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { estimateBase64DecodedBytes } from "@max/media-core/base64";
+import { isRecord } from "@max/normalization-core/record-coerce";
 
 export function normalizeClaudeCliStreamJsonRecord(
   parsed: Record<string, unknown>,

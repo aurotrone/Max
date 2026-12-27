@@ -41,7 +41,7 @@ describe("workspace .env blocklist completeness", () => {
       TEMP: "workspace-temp",
     };
     await writeEnvFile(path.join(cwdDir, ".env"), envContents({ ...paths, NODE_ENV: "test" }));
-    const initial = { HOME: base, AUROTRONE_STATE_DIR: stateDir };
+    const initial = { HOME: base, MAX_STATE_DIR: stateDir };
     const env: NodeJS.ProcessEnv = { ...initial };
 
     await load({ env, cwd: cwdDir });
@@ -91,7 +91,7 @@ describe("workspace .env blocklist completeness", () => {
       );
       const env: NodeJS.ProcessEnv = {
         HOME: base,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_STATE_DIR: stateDir,
         OCM_ACTIVE_ENV: "inherited-environment",
         YARN_NPM_REGISTRY_SERVER: "inherited",
         YARN_NPM_AUTH_TOKEN: "inherited",
@@ -132,7 +132,7 @@ describe("workspace .env blocklist completeness", () => {
       origin: "global",
       rootDir: "/plugins/runtime-cloud",
       source: "/plugins/runtime-cloud/index.js",
-      manifestPath: "/plugins/runtime-cloud/aurotrone.plugin.json",
+      manifestPath: "/plugins/runtime-cloud/max.plugin.json",
       setup: { providers: [{ id: "runtime-cloud", envVars: ["RUNTIME_CLOUD_API_KEY"] }] },
     };
     await writeEnvFile(path.join(cwdDir, ".env"), "RUNTIME_CLOUD_API_KEY=workspace-plugin-key\n");
@@ -179,12 +179,12 @@ describe("workspace .env blocklist completeness", () => {
 
   it("blocks runtime-control variables from workspace .env", async () => {
     const keys = `
-      AUROTRONE_GIT_DIR AUROTRONE_WORKSPACE_DIR AUROTRONE_MDNS_HOSTNAME
-      AUROTRONE_SESSION_CACHE_TTL_MS AUROTRONE_UPDATE_PACKAGE_SPEC AUROTRONE_GATEWAY_PORT
-      AUROTRONE_GATEWAY_URL AUROTRONE_AUROHUB_URL AUROHUB_URL
+      MAX_GIT_DIR MAX_WORKSPACE_DIR MAX_MDNS_HOSTNAME
+      MAX_SESSION_CACHE_TTL_MS MAX_UPDATE_PACKAGE_SPEC MAX_GATEWAY_PORT
+      MAX_GATEWAY_URL MAX_AUROHUB_URL AUROHUB_URL
       AUROHUB_TOKEN AUROHUB_AUTH_TOKEN AUROHUB_CONFIG_PATH
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS AUROTRONE_ALLOW_INSECURE_PRIVATE_WS AUROTRONE_BROWSER_EXECUTABLE_PATH
-      AUROTRONE_WHATSAPP_WEB_SOCKET_URL EXAMPLE_API_HOST HOMEBREW_API_DOMAIN
+      MAX_DISABLE_BUNDLED_PLUGINS MAX_ALLOW_INSECURE_PRIVATE_WS MAX_BROWSER_EXECUTABLE_PATH
+      MAX_WHATSAPP_WEB_SOCKET_URL EXAMPLE_API_HOST HOMEBREW_API_DOMAIN
       HOMEBREW_ARTIFACT_DOMAIN HOMEBREW_BOTTLE_DOMAIN HOMEBREW_BREW_FILE
       HOMEBREW_BREW_GIT_REMOTE HOMEBREW_CORE_GIT_REMOTE HOMEBREW_CURL_PATH
       HOMEBREW_CURLRC HOMEBREW_GIT_PATH HOMEBREW_PREFIX
@@ -207,12 +207,12 @@ describe("workspace .env blocklist completeness", () => {
       CLOUDSDK_PYTHON_ARGS CLOUDSDK_PYTHON_SITEPACKAGES PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       COREPACK_HOME COREPACK_ENABLE_PROJECT_SPEC COREPACK_ENV_FILE COREPACK_NPM_REGISTRY
       YARN_REGISTRY yarn_registry YARN_NPM_REGISTRY_SERVER YARN_NPM_AUTH_IDENT YARN_NPM_AUTH_TOKEN
-      AUROTRONE_SKIP_CHANNELS AUROTRONE_SKIP_PROVIDERS AUROTRONE_SKIP_CRON
-      AUROTRONE_RAW_STREAM AUROTRONE_RAW_STREAM_PATH AUROTRONE_CACHE_TRACE
-      AUROTRONE_CACHE_TRACE_FILE AUROTRONE_CACHE_TRACE_MESSAGES AUROTRONE_CACHE_TRACE_PROMPT
-      AUROTRONE_CACHE_TRACE_SYSTEM AUROTRONE_SHOW_SECRETS AUROTRONE_PLUGIN_CATALOG_PATHS
-      AUROTRONE_MPM_CATALOG_PATHS AUROTRONE_NODE_EXEC_HOST AUROTRONE_NODE_EXEC_FALLBACK
-      AUROTRONE_ALLOW_PROJECT_LOCAL_BIN PATH SystemRoot
+      MAX_SKIP_CHANNELS MAX_SKIP_PROVIDERS MAX_SKIP_CRON
+      MAX_RAW_STREAM MAX_RAW_STREAM_PATH MAX_CACHE_TRACE
+      MAX_CACHE_TRACE_FILE MAX_CACHE_TRACE_MESSAGES MAX_CACHE_TRACE_PROMPT
+      MAX_CACHE_TRACE_SYSTEM MAX_SHOW_SECRETS MAX_PLUGIN_CATALOG_PATHS
+      MAX_MPM_CATALOG_PATHS MAX_NODE_EXEC_HOST MAX_NODE_EXEC_FALLBACK
+      MAX_ALLOW_PROJECT_LOCAL_BIN PATH SystemRoot
       WINDIR ProgramFiles ProgramFiles(x86)
       ProgramW6432 STATE_DIRECTORY
     `
@@ -226,7 +226,7 @@ describe("workspace .env blocklist completeness", () => {
       {},
       {
         MY_APP_KEY: "user-value",
-        APP_GITHUB_REPO: "aurotrone/aurotrone",
+        APP_GITHUB_REPO: "max/Max",
         APP_URL: "https://project.example.com",
         APP_ALLOWED_USERS: "alice,bob",
         DATABASE_URL_CUSTOM: "pg://localhost",
@@ -239,7 +239,7 @@ describe("workspace .env blocklist completeness", () => {
   it("restores a workspace-only Vertex location from trusted sources on async startup", async () => {
     const { base, cwdDir, stateDir } = fixture;
     const load = async (inherited: NodeJS.ProcessEnv = {}) => {
-      const env: NodeJS.ProcessEnv = { HOME: base, AUROTRONE_STATE_DIR: stateDir, ...inherited };
+      const env: NodeJS.ProcessEnv = { HOME: base, MAX_STATE_DIR: stateDir, ...inherited };
       await loadDotEnvAsync({ env, cwd: cwdDir });
       return env;
     };

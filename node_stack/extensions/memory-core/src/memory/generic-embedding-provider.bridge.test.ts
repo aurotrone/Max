@@ -1,8 +1,8 @@
-import type { EmbeddingInput } from "aurotrone/plugin-sdk/embedding-providers";
+import type { EmbeddingInput } from "max/plugin-sdk/embedding-providers";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-contracts";
+} from "max/plugin-sdk/plugin-test-contracts";
 import {
   clearEmbeddingProviders,
   createEmptyPluginRegistry,
@@ -11,7 +11,7 @@ import {
   listRegisteredEmbeddingProviders,
   restoreRegisteredEmbeddingProviders,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { createEmbeddingProvider, resolveEmbeddingProviderIndexIdentity } from "./embeddings.js";
 
@@ -52,7 +52,7 @@ it("preserves a contract-declared provider and its identity metadata", async ({
   const { config, registry } = createPluginRegistryFixture({ plugins: { enabled: false } });
   const providerOptions = {
     config,
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     provider: "virtual-generic",
     fallback: "none",
     model: "virtual-model",

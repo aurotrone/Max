@@ -84,7 +84,7 @@ if (values["presence-owner"]) {
 const root = path.resolve(values["state-dir"]);
 mkdirSync(root);
 mkdirSync(path.join(root, "tmp"));
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 writeFileSync(
   configPath,
   JSON.stringify({
@@ -109,9 +109,9 @@ writeFileSync(
   }),
 );
 Object.assign(process.env, {
-  AUROTRONE_HOME: root,
-  AUROTRONE_STATE_DIR: path.join(root, "state"),
-  AUROTRONE_CONFIG_PATH: configPath,
+  MAX_HOME: root,
+  MAX_STATE_DIR: path.join(root, "state"),
+  MAX_CONFIG_PATH: configPath,
   TMPDIR: path.join(root, "tmp"),
 });
 const { startGatewayServer } = await import("../../src/gateway/server.js");
@@ -527,21 +527,21 @@ try {
             }
           : [
               {
-                id: "aurotrone-macos",
+                id: "max-macos",
                 platform: "darwin",
                 mode: "ui",
                 deviceFamily: "Mac",
                 modelIdentifier: "Mac16,9",
               },
               {
-                id: "aurotrone-ios",
+                id: "max-ios",
                 platform: "ios",
                 mode: "ui",
                 deviceFamily: "iPhone",
                 modelIdentifier: "iPhone17,1",
               },
               {
-                id: "aurotrone-android",
+                id: "max-android",
                 platform: "android",
                 mode: "ui",
                 deviceFamily: "Android",
@@ -550,7 +550,7 @@ try {
             ][(index - 2) % 3]
         : undefined;
     const identity = {
-      id: "aurotrone-control-ui",
+      id: "max-control-ui",
       version: "dev",
       platform: "web",
       mode: "webchat",

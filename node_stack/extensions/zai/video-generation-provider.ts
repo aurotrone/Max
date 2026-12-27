@@ -1,10 +1,10 @@
-import { toImageDataUrl } from "aurotrone/plugin-sdk/image-generation";
+import { toImageDataUrl } from "max/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveClosestSize,
   resolveGeneratedMediaMaxBytes,
-} from "aurotrone/plugin-sdk/media-generation-runtime";
-import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+} from "max/plugin-sdk/media-generation-runtime";
+import { isProviderApiKeyConfiguredAsync } from "max/plugin-sdk/provider-auth";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
@@ -12,12 +12,12 @@ import {
   postJsonResponse,
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "aurotrone/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   VideoGenerationModeCapabilities,
   VideoGenerationProvider,
-} from "aurotrone/plugin-sdk/video-generation";
+} from "max/plugin-sdk/video-generation";
 import {
   resolveZaiBaseUrl,
   ZAI_CODING_CN_BASE_URL,

@@ -93,8 +93,8 @@ const record = (id: string, lastActiveAt: number) =>
   });
 
 beforeEach(() => {
-  const root = tempDirs.make("aurotrone-worktree-capacity-");
-  env = { ...process.env, AUROTRONE_STATE_DIR: root };
+  const root = tempDirs.make("max-worktree-capacity-");
+  env = { ...process.env, MAX_STATE_DIR: root };
   inventory.records = [];
   inventory.live.clear();
   inventory.reasons.clear();

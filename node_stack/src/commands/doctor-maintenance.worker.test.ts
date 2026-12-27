@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NativeHookRelayBridgeRecord } from "../agents/harness/native-hook-relay-store.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 async function loadFixtureGraph() {
   return {
@@ -15,17 +15,17 @@ async function loadFixtureGraph() {
     updateState: await import("../infra/update-candidate-state.js"),
     generations: (await import("../infra/update-physical-database-generations.js"))
       .readUpdatePhysicalDatabaseGenerations,
-    close: (await import("../state/aurotrone-state-db-cache.js")).closeAurotroneStateDatabaseAsync,
-    version: (await import("../state/aurotrone-state-db-contract.js")).AUROTRONE_STATE_SCHEMA_VERSION,
-    open: (await import("../state/aurotrone-state-db.js")).openAurotroneStateDatabase,
-    statePath: (await import("../state/aurotrone-state-db.paths.js")).resolveAurotroneStateSqlitePath,
-    legacyTables: (await import("../state/aurotrone-state-schema.test-support.js"))
+    close: (await import("../state/max-state-db-cache.js")).closeMaxStateDatabaseAsync,
+    version: (await import("../state/max-state-db-contract.js")).MAX_STATE_SCHEMA_VERSION,
+    open: (await import("../state/max-state-db.js")).openMaxStateDatabase,
+    statePath: (await import("../state/max-state-db.paths.js")).resolveMaxStateSqlitePath,
+    legacyTables: (await import("../state/max-state-schema.test-support.js"))
       .addPreCutoverClientCredentialTablesForTest,
-    context: (await import("../state/aurotrone-state-worker-context.js"))
-      .captureAurotroneStateWorkerContext,
-    execute: (await import("../state/aurotrone-state-worker-store.js")).executeAurotroneStateWorker,
+    context: (await import("../state/max-state-worker-context.js"))
+      .captureMaxStateWorkerContext,
+    execute: (await import("../state/max-state-worker-store.js")).executeMaxStateWorker,
     withEnv: (await import("../test-utils/env.js")).withEnvAsync,
-    withState: (await import("../test-utils/aurotrone-test-state.js")).withAurotroneTestState,
+    withState: (await import("../test-utils/max-test-state.js")).withMaxTestState,
     heartbeat: (await import("./doctor-heartbeat-retirement.js"))
       .maybeMigrateHeartbeatCadenceToCron,
     begin: (await import("./doctor-maintenance.js")).beginDoctorMaintenance,
@@ -55,9 +55,9 @@ const maintenanceOptions = {
   runtime: { log() {}, error() {}, exit() {} },
 };
 const implicitStateEnv = {
-  AUROTRONE_HOME: undefined,
-  AUROTRONE_STATE_DIR: undefined,
-  AUROTRONE_CONFIG_PATH: undefined,
+  MAX_HOME: undefined,
+  MAX_STATE_DIR: undefined,
+  MAX_CONFIG_PATH: undefined,
 };
 function readRelay() {
   return api.execute(api.context(), {
@@ -69,7 +69,7 @@ function readRelay() {
 function claimHistoricalProjection(stateDir: string) {
   const { stateLockPath } = api.gatewayLock.resolveGatewayLockPaths({
     ...process.env,
-    AUROTRONE_STATE_DIR: stateDir,
+    MAX_STATE_DIR: stateDir,
   });
   const descriptor = fs.openSync(stateLockPath, "wx", 0o600);
   fs.closeSync(descriptor);
@@ -87,7 +87,7 @@ describe("Doctor maintenance with shared-state workers", () => {
     async (kind) => {
       await reloadStateDirFixtureGraph();
       await api.withState({ layout: "home", scenario: "external-service" }, async (state) => {
-        const legacy = path.join(state.home, ".aurotrone");
+        const legacy = path.join(state.home, ".max");
         const source = kind === "symlink" ? path.join(state.home, "retained-state") : legacy;
         fs.renameSync(state.stateDir, source);
         const original = fs.statSync(source, { bigint: true });
@@ -147,13 +147,13 @@ describe("Doctor maintenance with shared-state workers", () => {
             VALUES ('doctor-relocation-sentinel', '{"keep":true}', 1);
         `);
           await api.close();
-          const legacy = path.join(state.home, ".aurotrone");
+          const legacy = path.join(state.home, ".max");
           fs.renameSync(state.stateDir, legacy);
           if (scenario === "resident-worker") {
             await api.withEnv(
               {
-                AUROTRONE_STATE_DIR: legacy,
-                AUROTRONE_CONFIG_PATH: path.join(legacy, "aurotrone.json"),
+                MAX_STATE_DIR: legacy,
+                MAX_CONFIG_PATH: path.join(legacy, "max.json"),
               },
               async () => {
                 await api.write({ record: relayRecord(1), updatedAtMs: 1 });
@@ -163,11 +163,11 @@ describe("Doctor maintenance with shared-state workers", () => {
           await api.withEnv(
             {
               ...implicitStateEnv,
-              AUROTRONE_TEST_FAST: "0",
-              AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+              MAX_TEST_FAST: "0",
+              MAX_DISABLE_BUNDLED_PLUGINS: "1",
             },
             async () => {
-              const databasePath = path.join(legacy, "state", "aurotrone.sqlite");
+              const databasePath = path.join(legacy, "state", "max.sqlite");
               const databaseGenerations = scenario.startsWith("receipt-")
                 ? await api.generations([databasePath])
                 : undefined;
@@ -254,14 +254,14 @@ describe("Doctor maintenance with shared-state workers", () => {
         vi.resetModules();
         const [doctor, worker, contexts, relay] = await Promise.all([
           import("./doctor-maintenance.js"),
-          import("../state/aurotrone-state-worker-store.js"),
-          import("../state/aurotrone-state-worker-context.js"),
+          import("../state/max-state-worker-store.js"),
+          import("../state/max-state-worker-context.js"),
           import("../agents/harness/native-hook-relay-store.js"),
         ]);
-        const execute = worker.executeAurotroneStateWorker;
+        const execute = worker.executeMaxStateWorker;
         const write = relay.writeNativeHookRelayBridgeRecord;
         const read = () =>
-          execute(contexts.captureAurotroneStateWorkerContext(), {
+          execute(contexts.captureMaxStateWorkerContext(), {
             type: "nativeHookRelay.read",
             input: { relayId: "doctor" },
           });
@@ -289,7 +289,7 @@ it("releases cron custody before Doctor finishes, without waiting for CLI cleanu
   await api.withState(
     { scenario: "external-service", label: "doctor-cron-custody" },
     async (state) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: { entries: { main: { heartbeat: { every: "30m" } } } },
       };
       await state.writeConfig(cfg);

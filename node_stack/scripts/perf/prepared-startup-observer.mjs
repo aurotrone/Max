@@ -5,7 +5,7 @@ import { syncBuiltinESMExports } from "node:module";
 import sqlite, { DatabaseSync as NativeDatabaseSync } from "node:sqlite";
 import { threadId } from "node:worker_threads";
 
-const output = process.env.AUROTRONE_PREPARED_STARTUP_TRACE;
+const output = process.env.MAX_PREPARED_STARTUP_TRACE;
 const now = () => performance.timeOrigin + performance.now();
 function record(name, startMs, fields = {}) {
   if (!output) {
@@ -28,7 +28,7 @@ function record(name, startMs, fields = {}) {
     process.stderr.write("[prepared-startup] observer could not record a subprocess step\n");
   }
 }
-channel("aurotrone.workspace.capture.step").subscribe((event) => {
+channel("max.workspace.capture.step").subscribe((event) => {
   const { step, elapsedMs, contentHashCount, memoHitCount, statCount } = event;
   record(step, now() - elapsedMs, { contentHashCount, memoHitCount, statCount });
 });

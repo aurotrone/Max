@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { readNestedToolActivity } from "../sessions/nested-tool-activity.js";
 import {
   readSessionTranscriptFailureRunId,
@@ -10,7 +10,7 @@ import {
   readTerminalSourceReplyDeliveryMirror,
   resolveAssistantMessagePhase,
 } from "../shared/chat-message-content.js";
-import { isAurotroneDeliveryMirrorAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
+import { isMaxDeliveryMirrorAssistantMessage } from "../shared/transcript-only-max-assistant.js";
 import {
   extractAssistantTextForSilentCheck,
   hasAssistantDisplayableNonTextContent,
@@ -21,7 +21,7 @@ import {
 } from "./chat-display-projection.helpers.js";
 import { projectPluginInlineView } from "./chat-display-projection.inline-view.js";
 import { mapChatDisplayMessages } from "./chat-display-projection.map.js";
-import { attachAurotroneTranscriptMeta } from "./session-transcript-entry-message.js";
+import { attachMaxTranscriptMeta } from "./session-transcript-entry-message.js";
 
 function turnRowKind(row: unknown): "visible" | "silent" | "activity" | undefined {
   const message = asOptionalRecord(row);
@@ -31,7 +31,7 @@ function turnRowKind(row: unknown): "visible" | "silent" | "activity" | undefine
   if (
     message.stopReason === "error" ||
     message.stopReason === "aborted" ||
-    message.aurotroneRunError ||
+    message.maxRunError ||
     message.customType === "run-failed-before-reply"
   ) {
     return "visible";
@@ -42,7 +42,7 @@ function turnRowKind(row: unknown): "visible" | "silent" | "activity" | undefine
       const block = asOptionalRecord(value);
       if (
         block?.type !== "tool_result" ||
-        block.name !== "mcp__aurotrone__message" ||
+        block.name !== "mcp__max__message" ||
         block.is_error !== false ||
         !Array.isArray(block.content)
       ) {
@@ -77,10 +77,10 @@ function turnRowKind(row: unknown): "visible" | "silent" | "activity" | undefine
   }
   if (
     message.display === true ||
-    message.aurotroneDisplayContent ||
+    message.maxDisplayContent ||
     hasTranscriptMediaFacts(message) ||
     readTerminalSourceReplyDeliveryMirror(message) ||
-    isAurotroneDeliveryMirrorAssistantMessage(message)
+    isMaxDeliveryMirrorAssistantMessage(message)
   ) {
     return "visible";
   }
@@ -108,7 +108,7 @@ function turnRowKind(row: unknown): "visible" | "silent" | "activity" | undefine
     }
     if (
       (message.stopReason === "end_turn" ||
-        asOptionalRecord(message["__aurotrone"])?.runTerminal === true) &&
+        asOptionalRecord(message["__max"])?.runTerminal === true) &&
       (typeof message.content === "string" || Array.isArray(message.content)) &&
       !hasAssistantDisplayableNonTextContent(message) &&
       !extractAssistantTextForSilentCheck(message)?.trim()
@@ -151,7 +151,7 @@ export class ChatTurnVisibility {
   }
 
   observeNative(message: unknown): void {
-    const key = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.turnExternalId;
+    const key = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.turnExternalId;
     if (typeof key === "string") {
       this.observe(key, message);
     }
@@ -193,7 +193,7 @@ export function markSilentTurnActivity(
       turns.outcome(runId) === "silent" &&
       !keepActivityFor?.has(runId) &&
       isChatTurnActivity(message)
-      ? attachAurotroneTranscriptMeta(message, { silentTurnActivity: true })
+      ? attachMaxTranscriptMeta(message, { silentTurnActivity: true })
       : message;
   });
 }

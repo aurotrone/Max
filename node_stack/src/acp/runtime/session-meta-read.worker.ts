@@ -1,5 +1,5 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { expectDefined } from "@max/normalization-core/expect";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { isInternalSessionEffectsKey } from "../../config/sessions/internal-session-key.js";
 import { resolveSqliteSessionKey } from "../../config/sessions/session-accessor.sqlite-scope-helpers.js";
 import {
@@ -12,8 +12,8 @@ import { isIncognitoSessionKey, normalizeAgentId } from "../../routing/session-k
 import {
   CONTENT_VERSION_KEY,
   readStateSchemaContentVersionRow,
-} from "../../state/aurotrone-state-db-schema-version.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+} from "../../state/max-state-db-schema-version.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import {
   acpSessionRowMatchesEntry,
   selectAcpSessionRows,

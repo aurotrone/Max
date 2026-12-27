@@ -55,22 +55,22 @@ describe("renderPluginConsentDialog", () => {
     {
       source: {
         kind: "aurohub",
-        packageName: "@aurotrone/calendar-plus",
+        packageName: "@max/calendar-plus",
         integrity: "sha256-0123456789abcdefghijklmnop",
         integrityKind: "ssri",
       },
-      meta: "Global · AuroHub · @aurotrone/calendar-plus",
+      meta: "Global · AuroHub · @max/calendar-plus",
       provenance: ["Integrity: sha256-0123456789abc…"],
     },
     {
       source: {
         kind: "git",
         spec: "https://***:***@example.com/calendar.git?token=***#main",
-        packageName: "@aurotrone/calendar-plus",
+        packageName: "@max/calendar-plus",
         integrity: "0123456789abcdef0123456789abcdef01234567",
         integrityKind: "git-commit",
       },
-      meta: "Global · Git · @aurotrone/calendar-plus",
+      meta: "Global · Git · @max/calendar-plus",
       provenance: [
         "https://***:***@example.com/calendar.git?token=***#main",
         "Commit: 0123456789abcdef0123…",
@@ -141,7 +141,7 @@ describe("renderPluginConsentDialog", () => {
           normalizedText(span),
         ),
       ).toEqual(provenance);
-      expect(text.split("@aurotrone/calendar-plus")).toHaveLength(2);
+      expect(text.split("@max/calendar-plus")).toHaveLength(2);
       for (const value of [
         "Review required",
         "Requests an elevated permission",
@@ -267,7 +267,7 @@ describe("renderPluginConsentDialog", () => {
 
     expect(confirm?.disabled).toBe(false);
     expect(confirm?.getAttribute("aria-disabled")).toBe("true");
-    const tooltip = confirm?.closest("aurotrone-tooltip") as
+    const tooltip = confirm?.closest("max-tooltip") as
       | (HTMLElement & { content?: string; updateComplete: Promise<unknown> })
       | null;
     await tooltip?.updateComplete;

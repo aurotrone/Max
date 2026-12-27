@@ -1,5 +1,5 @@
 ---
-summary: "Aurotrone Mattermost channel plugin."
+summary: "Max Mattermost channel plugin."
 read_when:
   - You are installing, configuring, or auditing the mattermost plugin
 title: "Mattermost plugin reference"
@@ -7,15 +7,15 @@ title: "Mattermost plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the aurotrone-plugin-reference:manual-start and
-aurotrone-plugin-reference:manual-end comment markers. -->
+between the max-plugin-reference:manual-start and
+max-plugin-reference:manual-end comment markers. -->
 
-Aurotrone Mattermost channel plugin.
+Max Mattermost channel plugin.
 
 ## Distribution
 
-- Package: `@aurotrone/mattermost`
-- Install route: npm or AuroHub: `@aurotrone/mattermost`
+- Package: `@max/mattermost`
+- Install route: npm or AuroHub: `@max/mattermost`
 
 ## Surface
 

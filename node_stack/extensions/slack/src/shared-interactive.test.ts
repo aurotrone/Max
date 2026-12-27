@@ -1,4 +1,4 @@
-import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+import type { MessagePresentation } from "max/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { buildSlackNativeDataAccessibilityText } from "./blocks-fallback.js";
 import {
@@ -40,12 +40,12 @@ describe("buildSlackInteractiveBlocks", () => {
         : [],
     );
     const selectBlock = blocks.find(
-      (block) => block.type === "actions" && block.block_id === "aurotrone_reply_select_1",
+      (block) => block.type === "actions" && block.block_id === "max_reply_select_1",
     ) as {
       elements?: Array<{ placeholder?: { text?: string } }>;
     };
     const buttonBlock = blocks.find(
-      (block) => block.type === "actions" && block.block_id === "aurotrone_reply_buttons_1",
+      (block) => block.type === "actions" && block.block_id === "max_reply_buttons_1",
     ) as {
       elements?: Array<{ value?: string }>;
     };
@@ -159,7 +159,7 @@ describe("buildSlackInteractiveBlocks", () => {
     expect(buttonBlock.elements?.[0]?.value).toBe("a".repeat(2000));
     expect(buttonBlock.elements?.[1]).toEqual({
       type: "button",
-      action_id: "aurotrone:reply_link:1:3",
+      action_id: "max:reply_link:1:3",
       text: {
         type: "plain_text",
         text: "Docs",
@@ -252,14 +252,14 @@ describe("buildSlackInteractiveBlocks", () => {
         approvalKind: "exec" as const,
         decision: "allow-once" as const,
       },
-      actionId: "aurotrone:approval_button:5:1",
+      actionId: "max:approval_button:5:1",
       value:
-        'aurotrone:approval:v1:{"approvalId":"request-1","approvalKind":"exec","decision":"allow-once"}',
+        'max:approval:v1:{"approvalId":"request-1","approvalKind":"exec","decision":"allow-once"}',
     },
     {
       name: "callback",
       action: { type: "callback" as const, value: "plugin:opaque|value" },
-      actionId: "aurotrone:callback_button:5:1",
+      actionId: "max:callback_button:5:1",
       value: "plugin:opaque|value",
     },
     {
@@ -269,7 +269,7 @@ describe("buildSlackInteractiveBlocks", () => {
         questionId: "ask_0123456789abcdef0123456789abcdef",
         optionValue: "Production",
       },
-      actionId: "aurotrone:question_button:5:1",
+      actionId: "max:question_button:5:1",
       value: "slq1:ask_0123456789abcdef0123456789abcdef:0",
     },
   ])(
@@ -288,7 +288,7 @@ describe("buildSlackInteractiveBlocks", () => {
         ),
       ).toMatchObject([
         {
-          block_id: "aurotrone_reply_buttons_5",
+          block_id: "max_reply_buttons_5",
           elements: [{ action_id: actionId, value }],
         },
       ]);
@@ -388,8 +388,8 @@ describe("buildSlackPresentationBlocks", () => {
       {
         type: "actions",
         elements: [
-          { action_id: "aurotrone:question_button:1:1", value: `slq1:${questionId}:1` },
-          { action_id: "aurotrone:question_button:1:3", value: `slq1:${questionId}:0` },
+          { action_id: "max:question_button:1:1", value: `slq1:${questionId}:1` },
+          { action_id: "max:question_button:1:3", value: `slq1:${questionId}:0` },
         ],
       },
     ]);
@@ -441,18 +441,18 @@ describe("buildSlackPresentationBlocks", () => {
     expect(blocks).toEqual([
       {
         type: "actions",
-        block_id: "aurotrone_reply_buttons_1",
+        block_id: "max_reply_buttons_1",
         elements: [
           {
             type: "button",
-            action_id: "aurotrone:approval_button:1:1",
+            action_id: "max:approval_button:1:1",
             text: {
               type: "plain_text",
               text: "Allow once",
               emoji: true,
             },
             value:
-              'aurotrone:approval:v1:{"approvalId":"plugin:req/😀","approvalKind":"plugin","decision":"allow-once"}',
+              'max:approval:v1:{"approvalId":"plugin:req/😀","approvalKind":"plugin","decision":"allow-once"}',
           },
         ],
       },
@@ -520,11 +520,11 @@ describe("buildSlackPresentationBlocks", () => {
     expect(blocks).toEqual([
       {
         type: "actions",
-        block_id: "aurotrone_reply_buttons_1",
+        block_id: "max_reply_buttons_1",
         elements: [
           {
             type: "button",
-            action_id: "aurotrone:reply_button:1:1",
+            action_id: "max:reply_button:1:1",
             text: {
               type: "plain_text",
               text: "Approve",

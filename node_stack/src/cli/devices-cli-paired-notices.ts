@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { sanitizeForLog } from "../../packages/terminal-core/src/ansi.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { PairedDevice } from "../gateway/device-pairing-list.types.js";
@@ -55,16 +55,16 @@ export function findPairedDevicePendingNodeApprovalNotices(
   });
 }
 
-export function aurotroneIdSuffix(device: PairedDevice): string {
-  return device.managedBy === "aurotrone-id" ? " (Aurotrone ID)" : "";
+export function maxIdSuffix(device: PairedDevice): string {
+  return device.managedBy === "max-id" ? " (Max ID)" : "";
 }
 
-export function formatAurotroneIdListNote(paired: PairedDevice[]): string | null {
-  return paired.some((device) => device.managedBy === "aurotrone-id")
-    ? "Browsers marked (Aurotrone ID) connect through Aurotrone ID. Manage them on the Access page."
+export function formatMaxIdListNote(paired: PairedDevice[]): string | null {
+  return paired.some((device) => device.managedBy === "max-id")
+    ? "Browsers marked (Max ID) connect through Max ID. Manage them on the Access page."
     : null;
 }
 
-export function formatKeptAurotroneIdNote(count: number): string {
-  return `Kept ${count} Aurotrone ID browser${count === 1 ? "" : "s"}. Manage them on the Access page.`;
+export function formatKeptMaxIdNote(count: number): string {
+  return `Kept ${count} Max ID browser${count === 1 ? "" : "s"}. Manage them on the Access page.`;
 }

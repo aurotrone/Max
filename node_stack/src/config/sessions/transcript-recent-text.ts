@@ -1,9 +1,9 @@
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import {
   asOptionalRecord,
   asOptionalObjectRecord,
   isStringArray,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   extractAssistantPhaseText,
   extractFirstTextBlock,
@@ -12,8 +12,8 @@ import {
 } from "../../shared/chat-message-content.js";
 import {
   CRON_DIRECT_DELIVERY_CONTEXT_KIND,
-  isTranscriptOnlyAurotroneAssistantMessage,
-} from "../../shared/transcript-only-aurotrone-assistant.js";
+  isTranscriptOnlyMaxAssistantMessage,
+} from "../../shared/transcript-only-max-assistant.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import type {
   SessionTranscriptBoundedMessageTailOptions,
@@ -25,9 +25,9 @@ import {
 } from "./session-accessor.sqlite-visible-cursor.js";
 
 function readPreferredUpstreamUserText(message: {
-  __aurotrone?: unknown;
+  __max?: unknown;
 }): string | null | undefined {
-  const meta = asOptionalObjectRecord(message["__aurotrone"]);
+  const meta = asOptionalObjectRecord(message["__max"]);
   if (typeof meta?.upstreamUserText === "string") {
     return meta.upstreamUserText.trim();
   }
@@ -84,7 +84,7 @@ function extractRecentConversationText(
   ) {
     return undefined;
   }
-  const deliveryMirror = message.aurotroneDeliveryMirror;
+  const deliveryMirror = message.maxDeliveryMirror;
   const includeCronDirectDeliveryContext =
     options.includeCronDirectDeliveryContext === true &&
     deliveryMirror !== null &&
@@ -93,7 +93,7 @@ function extractRecentConversationText(
     "kind" in deliveryMirror &&
     deliveryMirror.kind === CRON_DIRECT_DELIVERY_CONTEXT_KIND;
   const transcriptOnlyAssistant =
-    message.role === "assistant" && isTranscriptOnlyAurotroneAssistantMessage(message);
+    message.role === "assistant" && isTranscriptOnlyMaxAssistantMessage(message);
   const deliveryOnly =
     transcriptOnlyAssistant &&
     (includeCronDirectDeliveryContext ||
@@ -129,7 +129,7 @@ function extractRecentConversationText(
       : {}),
   };
   if (options.includeTurnIdentity) {
-    const metadata = asOptionalRecord(message["__aurotrone"]);
+    const metadata = asOptionalRecord(message["__max"]);
     if (typeof metadata?.runId === "string" && metadata.runId.trim()) {
       entry.runId = metadata.runId;
     }
@@ -153,8 +153,8 @@ function extractRecentConversationText(
         (message.stopReason === "stop" &&
           !message.errorMessage &&
           resolveAssistantMessagePhase(message) !== "commentary" &&
-          message.aurotroneStreamFallback === undefined &&
-          message.aurotroneAsyncDelivery === undefined &&
+          message.maxStreamFallback === undefined &&
+          message.maxAsyncDelivery === undefined &&
           (metadata?.mirrorOrigin === undefined || metadata.runTerminal === true)))
     ) {
       entry.isCompletedAnswer = true;

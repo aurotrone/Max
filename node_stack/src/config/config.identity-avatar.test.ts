@@ -10,7 +10,7 @@ it("rejects avatar paths outside the agent workspace", async () => {
         agents: {
           entries: {
             main: {
-              workspace: path.join(home, "aurotrone"),
+              workspace: path.join(home, "max"),
               identity: { avatar: "../oops.png" },
             },
           },

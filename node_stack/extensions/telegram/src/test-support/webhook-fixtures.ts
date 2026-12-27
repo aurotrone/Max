@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Update } from "grammy/types";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 
 export type TestTelegramMessageUpdate = Update & {
@@ -67,7 +67,7 @@ export function createTelegramPrivateTopicCallback(updateId: number, botId: numb
     message: {
       chat: { id: 1234, type: "private" as const },
       date: 1_736_380_800,
-      from: { id: botId, is_bot: true as const, first_name: "Aurotrone" },
+      from: { id: botId, is_bot: true as const, first_name: "Max" },
       message_id: 10,
       message_thread_id: 42,
     },

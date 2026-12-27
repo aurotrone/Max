@@ -10,10 +10,10 @@ export const emptyPluginCapabilityEvidence = {
   grantsByPluginId: { audit: emptyCapabilitySummary.grants },
 };
 export const emptyPluginPlanEvidence = {
-  detectedFormat: "aurotrone" as const,
+  detectedFormat: "max" as const,
   mapped: [],
   unavailable: [],
-  adapterIdentity: "aurotrone/test",
+  adapterIdentity: "max/test",
   declaredCapabilities: emptyPluginCapabilityEvidence.declared,
   capabilityGrants: emptyPluginCapabilityEvidence.grants,
   capabilityGrantsByPluginId: emptyPluginCapabilityEvidence.grantsByPluginId,
@@ -24,7 +24,7 @@ export function packageInstallPlan(
   ownerAction: "install" | "reuse" = "install",
 ): TemplateAddPlan {
   return {
-    schemaVersion: "aurotrone.templateAddPlan.v1",
+    schemaVersion: "max.templateAddPlan.v1",
     manifestSchemaVersion: 1,
     stability: "experimental",
     dryRun: true,

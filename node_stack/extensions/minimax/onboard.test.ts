@@ -1,7 +1,7 @@
 import {
   expectProviderOnboardMergedLegacyConfig,
   expectProviderOnboardPreservesPrimary,
-} from "aurotrone/plugin-sdk/provider-test-contracts";
+} from "max/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { buildMinimaxApiModelDefinition } from "./model-definitions.js";

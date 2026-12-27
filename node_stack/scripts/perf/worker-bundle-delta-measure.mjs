@@ -35,8 +35,8 @@ assert(Number.isFinite(bytesPerSecond) && bytesPerSecond > 0);
 const repo = process.cwd();
 const output = path.resolve(values.output);
 await fs.mkdir(output);
-process.env.AUROTRONE_STATE_DIR = path.join(output, "gateway-state");
-delete process.env.AUROTRONE_INTERNAL_WORKER_TMPDIR;
+process.env.MAX_STATE_DIR = path.join(output, "gateway-state");
+delete process.env.MAX_INTERNAL_WORKER_TMPDIR;
 const read = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
 const candidateOlder = await read(values.older);
 const candidateNewer = await read(values.newer);
@@ -52,7 +52,7 @@ async function measureSqliteOpen(bundleRoot, home) {
   const state = path.join(home, "sqlite-state");
   await fs.mkdir(state);
   const entry = pathToFileURL(path.join(bundleRoot, "sqlite-store.worker.mjs")).href;
-  const environment = { ...process.env, HOME: home, AUROTRONE_STATE_DIR: state };
+  const environment = { ...process.env, HOME: home, MAX_STATE_DIR: state };
   const started = performance.now();
   const worker = new Worker(
     `const { parentPort } = require("node:worker_threads");
@@ -86,7 +86,7 @@ async function measureSqliteOpen(bundleRoot, home) {
         type: "open",
         input: serialize(undefined),
         moduleUrl: entry,
-        databasePath: path.join(state, "aurotrone.sqlite"),
+        databasePath: path.join(state, "max.sqlite"),
         stateContext: { environment },
       },
       [],
@@ -203,7 +203,7 @@ const internalOrigin = await listen(upstream);
 const proxy = http.createServer((req, res) => {
   requests.push({
     method: req.method,
-    representation: req.headers["x-aurotrone-artifact"] ?? "archive",
+    representation: req.headers["x-max-artifact"] ?? "archive",
   });
   transferStarted ??= performance.now();
   const forward = http.request(
@@ -255,12 +255,12 @@ try {
       activeVariant = variant;
       const [older, newer] = artifacts[variant];
       const home = path.join(output, "home-" + pair + "-" + variant);
-      const runtimes = path.join(home, ".aurotrone-worker/node-runtimes");
-      const packageRoot = path.join(runtimes, "a".repeat(64), "node_modules/aurotrone");
+      const runtimes = path.join(home, ".max-worker/node-runtimes");
+      const packageRoot = path.join(runtimes, "a".repeat(64), "node_modules/max");
       const oldArchive = path.join(
         runtimes,
         "b".repeat(64),
-        "node_modules/aurotrone/worker-artifacts",
+        "node_modules/max/worker-artifacts",
         older.tarballSha256 + ".tgz",
       );
       await fs.mkdir(packageRoot, { recursive: true });
@@ -268,7 +268,7 @@ try {
       await fs.copyFile(older.tarballPath, oldArchive);
       await fs.writeFile(
         path.join(packageRoot, "package.json"),
-        '{"name":"aurotrone","type":"module"}',
+        '{"name":"max","type":"module"}',
       );
       const module = path.join(packageRoot, "installer.ts");
       await fs.writeFile(

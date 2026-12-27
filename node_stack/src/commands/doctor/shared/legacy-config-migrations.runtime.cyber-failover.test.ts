@@ -35,7 +35,7 @@ describe("embedded cyber failover target retirement", () => {
       expect(findLegacyConfigIssues(raw)).toEqual([
         {
           path: "agents.defaults.embeddedAgent.cyberFailover",
-          message: expect.stringContaining('Run "aurotrone doctor --fix"'),
+          message: expect.stringContaining('Run "max doctor --fix"'),
         },
       ]);
 

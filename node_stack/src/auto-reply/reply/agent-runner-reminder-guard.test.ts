@@ -87,7 +87,7 @@ describe("appendUnscheduledReminderNote", () => {
     expect(keptStatus).toBe(status);
     expect(keptError).toBe(error);
     expect(keptLast).toBe(last);
-    const expected = `${text}\n\nNote: Aurotrone didn’t create a new reminder or automation. Check whether one already exists before scheduling another.`;
+    const expected = `${text}\n\nNote: Max didn’t create a new reminder or automation. Check whether one already exists before scheduling another.`;
     expect(guarded?.text).toBe(expected);
     expect(getReplyPayloadMetadata(guarded ?? {})).toEqual({ assistantTranscriptOwned: true });
     expect(appendUnscheduledReminderNote([{ text: expected }], true)).toEqual([{ text: expected }]);

@@ -4,7 +4,7 @@ import path from "node:path";
 
 const VERSION =
   /^(?:Unreleased|\d{4}\.[1-9]\d*\.[1-9]\d*(?:-(?:(?:alpha|beta)\.[1-9]\d*|[1-9]\d*))?)$/u;
-const INDEX_MARKER = "<!-- aurotrone:split-changelog -->";
+const INDEX_MARKER = "<!-- max:split-changelog -->";
 
 /** @typedef {{ rootDir: string, ref?: string }} ChangelogSource */
 
@@ -190,7 +190,7 @@ function validateEntry(section, version, sourcePath, allowDuplicates = false) {
 }
 
 export function changelogFormat(section) {
-  return section.includes("<!-- aurotrone-docs-mirror-v1") ? "docs-mirror" : "initial";
+  return section.includes("<!-- max-docs-mirror-v1") ? "docs-mirror" : "initial";
 }
 
 export function findChangelogSection(markdown, requestedVersion) {
@@ -370,13 +370,13 @@ function renderIndex(releases, hasDuplicates = false) {
     "",
     INDEX_MARKER,
     "",
-    "Release notes: https://docs.aurotrone.ai/releases",
+    "Release notes: https://docs.max.ai/releases",
     "",
     "Each release has its complete changelog below. Audited contribution records are retained separately when available.",
     "",
     ...releases.map(
       (version) =>
-        `- [${version}](${changelogEntryPath(version)}) · [Raw](https://github.com/aurotrone/aurotrone/raw/refs/heads/main/${changelogEntryPath(version)})`,
+        `- [${version}](${changelogEntryPath(version)}) · [Raw](https://github.com/max/Max/raw/refs/heads/main/${changelogEntryPath(version)})`,
     ),
     ...(hasDuplicates
       ? [

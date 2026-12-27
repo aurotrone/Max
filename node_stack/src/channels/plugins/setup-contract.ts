@@ -1,8 +1,8 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { Option } from "commander";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { ChannelSetupAdapter } from "./setup-adapter.types.js";
 
@@ -93,30 +93,30 @@ export type ChannelOwnedSetupContract = Omit<
   metadata: ChannelSetupMetadata;
   parseInput: (input: unknown) => ChannelSetupParseResult;
   resolveAccountId?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId?: string;
     input?: unknown;
   }) => string;
   prepareAccountConfigInput?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: unknown;
     runtime: RuntimeEnv;
   }) => Promise<object> | object;
   applyAccountConfig: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: unknown;
-  }) => AurotroneConfig;
+  }) => MaxConfig;
   afterAccountConfigWritten?: (params: {
-    previousCfg: AurotroneConfig;
-    cfg: AurotroneConfig;
+    previousCfg: MaxConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: unknown;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   validateInput?: (params: {
-    cfg: AurotroneConfig;
+    cfg: MaxConfig;
     accountId: string;
     input: unknown;
   }) => string | null;

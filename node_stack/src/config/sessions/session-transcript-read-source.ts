@@ -5,8 +5,8 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
-import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { resolveMaxAgentSqlitePath } from "../../state/max-agent-db.paths.js";
+import { captureMaxStateReadWorkerContext } from "../../state/max-state-worker-context.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import { resolveSqliteDatabaseScopeIdentity } from "./session-accessor.sqlite-read-scope.js";
 import {
@@ -68,9 +68,9 @@ export async function withSessionTranscriptReadSource<T>(
   );
   signal?.throwIfAborted();
   const storePath =
-    captured.storePath ?? resolveAurotroneAgentSqlitePath({ agentId, env: captured.env });
+    captured.storePath ?? resolveMaxAgentSqlitePath({ agentId, env: captured.env });
   const selected = getOwnedSessionTranscriptReader(captured);
-  const context = captureAurotroneStateReadWorkerContext({ env: captured.env });
+  const context = captureMaxStateReadWorkerContext({ env: captured.env });
   const readResolved = (
     resolved: ResolvedTranscriptReadScope & { path: string },
     identity: DatabasePathIdentity,

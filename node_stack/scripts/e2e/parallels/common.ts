@@ -5,9 +5,9 @@ export { resolveHostIp, resolveHostPort } from "./host-server.ts";
 export * from "./macos-users.ts";
 export {
   extractPackageJsonFromTgz,
-  packAurotrone,
+  packMax,
   packageBuildCommitFromTgz,
-  resolveAurotroneRegistryVersion,
+  resolveMaxRegistryVersion,
 } from "./package-artifact.ts";
 export * from "./parallels-vm.ts";
 export * from "./plugin-isolation.ts";

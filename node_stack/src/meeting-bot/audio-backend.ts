@@ -17,10 +17,10 @@ export type MeetingAudioCommandResult = {
   stderr?: string;
 };
 
-const PIPEWIRE_SINK_NAME = "aurotrone_meeting_audio";
+const PIPEWIRE_SINK_NAME = "max_meeting_audio";
 const PIPEWIRE_MONITOR_NAME = `${PIPEWIRE_SINK_NAME}.monitor`;
 const PIPEWIRE_SOURCE_NAME = PIPEWIRE_SINK_NAME;
-const PIPEWIRE_MEETING_AUDIO_DEVICE_LABEL = "Aurotrone Meeting Audio";
+const PIPEWIRE_MEETING_AUDIO_DEVICE_LABEL = "Max Meeting Audio";
 const BLACKHOLE_MEETING_AUDIO_DEVICE_LABEL = "BlackHole 2ch";
 
 function resolveMeetingAudioBackend(
@@ -149,7 +149,7 @@ export async function ensureMeetingAudioBackend(params: {
     if (loaded.code !== 0) {
       const refreshed = await params.run(["pactl", "list", "short", `${kind}s`], params.timeoutMs);
       if (!pulseListContains(refreshed.stdout ?? "", name)) {
-        assertCommandSucceeded(loaded, `Could not create the Aurotrone PipeWire-Pulse ${kind}`);
+        assertCommandSucceeded(loaded, `Could not create the Max PipeWire-Pulse ${kind}`);
       }
     }
   };

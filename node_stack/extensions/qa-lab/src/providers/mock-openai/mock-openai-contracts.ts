@@ -1,10 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
-import { GATEWAY_RESTART_RESUME_TEXT } from "aurotrone/plugin-sdk/qa-runtime";
-import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
-import { readRequestBodyWithLimit } from "aurotrone/plugin-sdk/webhook-ingress";
+import { GATEWAY_RESTART_RESUME_TEXT } from "max/plugin-sdk/qa-runtime";
+import { asNullableRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "max/plugin-sdk/text-utility-runtime";
+import { readRequestBodyWithLimit } from "max/plugin-sdk/webhook-ingress";
 import type { MockProviderVariant } from "../shared/mock-provider-variant.js";
 import type { QaMockRequestSnapshot } from "../shared/types.js";
 
@@ -285,7 +285,7 @@ export const QA_WHATSAPP_AGENT_MESSAGE_ACTION_UPLOAD_PROMPT_RE =
 export const QA_WHATSAPP_PENDING_HISTORY_TRIGGER_MARKER_RE =
   /\bWHATSAPP_QA_PENDING_HISTORY_TRIGGER_([A-Z0-9]+)\b/u;
 export const QA_WHATSAPP_BROADCAST_PROMPT_RE =
-  /\baurotroneqa broadcast fanout check\s+([A-Z0-9_]+)\b/i;
+  /\bmaxqa broadcast fanout check\s+([A-Z0-9_]+)\b/i;
 export const QA_WHATSAPP_RUNTIME_AGENT_RE = /\bRuntime:\s*[^\n]*\bagent=([A-Za-z0-9_-]+)/i;
 export const QA_WHATSAPP_ACTIVATION_ALWAYS_MARKER_RE =
   /\bWHATSAPP_QA_ACTIVATION_ALWAYS_([A-Z0-9]+)\b/u;
@@ -376,8 +376,8 @@ export const QA_RESTART_RESUME_PROMPT_RE = new RegExp(
 const QA_AUDIO_TRANSCRIPTION_TEXT =
   "Reply with only this exact marker: WHATSAPP_QA_AUDIO_TRANSCRIPT_OK";
 const QA_GROUP_AUDIO_TRANSCRIPTION_TEXT =
-  "aurotroneqa reply with only this exact marker after group audio preflight: WHATSAPP_QA_GROUP_AUDIO_TRANSCRIPT_OK";
-const QA_GROUP_AUDIO_TRIGGER_SENTINEL = "AUROTRONE_QA_GROUP_AUDIO_TRIGGER";
+  "maxqa reply with only this exact marker after group audio preflight: WHATSAPP_QA_GROUP_AUDIO_TRANSCRIPT_OK";
+const QA_GROUP_AUDIO_TRIGGER_SENTINEL = "MAX_QA_GROUP_AUDIO_TRIGGER";
 const QA_MATRIX_VOICE_TRANSCRIPTION_TRIGGER = "MATRIX_QA_VOICE_PREFLIGHT_TRIGGER";
 const QA_MATRIX_VOICE_TRANSCRIPTION_TEXT =
   "C3PLQA reply with only these words Matrix QA voice pre-flight OK.";

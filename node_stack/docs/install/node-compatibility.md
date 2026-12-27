@@ -2,11 +2,11 @@
 summary: "Supported Node.js versions, SQLite requirements, platform limits, and release history"
 title: "Node.js compatibility"
 read_when:
-  - You need to check which Node.js versions Aurotrone supports
+  - You need to check which Node.js versions Max supports
   - You want to understand a Node.js minimum version or platform support change
 ---
 
-This reference covers supported Node.js lines, why the minimum versions exist, and how they changed across Aurotrone releases. For installation steps, see [Node.js](/install/node); for macOS companion app requirements, see [macOS](/platforms/macos).
+This reference covers supported Node.js lines, why the minimum versions exist, and how they changed across Max releases. For installation steps, see [Node.js](/install/node); for macOS companion app requirements, see [macOS](/platforms/macos).
 
 ## Supported versions
 
@@ -21,14 +21,14 @@ This reference covers supported Node.js lines, why the minimum versions exist, a
 
 The exact engines expression is `>=24.16.0 <25 || >=26.1.0`. It remains the documented support policy and the `package.json` engine range used by package managers.
 
-For majors newer than the highest supported floor (currently Node 26), Aurotrone
+For majors newer than the highest supported floor (currently Node 26), Max
 checks well-formed prerelease labels using their numeric core: `27.0.0-head`
 and `27.0.0-nightly20261018f88a1d25e9` are checked as `27.0.0`. Prereleases on
 Node 24 and 26 remain rejected, including `24.22.1-rc.1` and `26.12.1-rc.1`.
 Node 27 development builds are accepted without changing the installer or Docker
 defaults; Node 26 remains recommended and Node 24 remains the CI runtime.
 
-The Bun opt-in runtime requires **Bun 1.4.4+** or the pinned Aurotrone fork; see [Bun compatibility](/install/bun-compatibility).
+The Bun opt-in runtime requires **Bun 1.4.4+** or the pinned Max fork; see [Bun compatibility](/install/bun-compatibility).
 
 The foreground Gateway enables V8's global external-memory accounting on Node
 with V8 13.6 or 14.6. V8 then considers external allocations such as Buffers
@@ -39,7 +39,7 @@ startup options can override this behavior.
 
 Startup, doctor, Gateway runtime selection, update preflight, and installer runtime validation check the actual `node:sqlite` binding: it must be present, load a WAL-safe SQLite library, and preserve embedded and trailing NULs through TEXT, BLOB, and JSON round trips. The check uses an in-memory database and caches the current process result; checks of another executable run the same check in that executable with a bounded timeout. A build within the supported version table is refused if the check fails.
 
-Startup and Gateway runtime selection enforce the compatibility floors above. Node 24.24.0 and 26.15.1 are strongly recommended. Node 26 before 26.15.1 is affected by CVE-2026-143945, a critical `JSON.parse` memory corruption that can let a remote attacker crash the process or run code; Node 24.24.0 and 26.15.0 carry the December 9, 2026 Node.js security fixes; and releases before 24.22.1/26.12.1 also trust public keys compromised in the October 2026 eMudhra incident, including when older roots are supplied explicitly. Compatible Node 24.16.0+ and 26.1.0+ releases below those security patch levels remain accepted when their SQLite checks pass. Startup prefers an already-installed patched Node; otherwise it prints one security warning to stderr and continues. It never downloads a runtime solely for a security patch. The warning leaves machine-readable stdout intact, including `--json`. Native browser entrypoints, exact-process relays, importing hosts and IPC children stay on their compatible runtime and warn in place. After upgrading, restart affected Node.js processes, including the Gateway. `aurotrone update` and Doctor also report the risk rather than refusing solely for this recommendation. Plain `aurotrone security audit` reports `runtime.node_security_patch` for the Node running the audit; it does not infer the Node used by a different Gateway service. Bun is checked under its own policy. Node 22, 23 and 25 remain unsupported.
+Startup and Gateway runtime selection enforce the compatibility floors above. Node 24.24.0 and 26.15.1 are strongly recommended. Node 26 before 26.15.1 is affected by CVE-2026-143945, a critical `JSON.parse` memory corruption that can let a remote attacker crash the process or run code; Node 24.24.0 and 26.15.0 carry the December 9, 2026 Node.js security fixes; and releases before 24.22.1/26.12.1 also trust public keys compromised in the October 2026 eMudhra incident, including when older roots are supplied explicitly. Compatible Node 24.16.0+ and 26.1.0+ releases below those security patch levels remain accepted when their SQLite checks pass. Startup prefers an already-installed patched Node; otherwise it prints one security warning to stderr and continues. It never downloads a runtime solely for a security patch. The warning leaves machine-readable stdout intact, including `--json`. Native browser entrypoints, exact-process relays, importing hosts and IPC children stay on their compatible runtime and warn in place. After upgrading, restart affected Node.js processes, including the Gateway. `max update` and Doctor also report the risk rather than refusing solely for this recommendation. Plain `max security audit` reports `runtime.node_security_patch` for the Node running the audit; it does not infer the Node used by a different Gateway service. Bun is checked under its own policy. Node 22, 23 and 25 remain unsupported.
 
 Installers retain the numeric Node requirement and add the check as a second gate. Package and Git update preflight also require the selected target's `engines.node` range numerically, including any fallback runtime. A passing check cannot relax another package's requirements: an older release may still enforce its version table at startup.
 
@@ -54,27 +54,27 @@ the updater rechecks prefix and service ownership before installation; follow th
 
 ## Why the floors exist
 
-The **SQLite WAL-reset corruption bug** requires a safe loaded library: SQLite **3.51.3+**, **3.50.7+ within 3.50.x**, or **3.44.6+ within 3.44.x**. Aurotrone validates the library actually loaded because Node builds linked to shared system SQLite can use a different version from Node's own metadata.
+The **SQLite WAL-reset corruption bug** requires a safe loaded library: SQLite **3.51.3+**, **3.50.7+ within 3.50.x**, or **3.44.6+ within 3.44.x**. Max validates the library actually loaded because Node builds linked to shared system SQLite can use a different version from Node's own metadata.
 
 Separately, the **`node:sqlite` TEXT decoder** in Node 22.23.x, 24.15.0, 25.9.0, and 26.0.0 silently truncates values at embedded NUL characters. The first fixed releases are Node 24.16.0 and 26.1.0; a WAL-safe SQLite library does not fix this decoder. Node 23 was excluded earlier for incompatible `node:sqlite` behavior.
 
 ## Completed SQLite iterators
 
-Older Node SQLite bindings, including Node 24.18.0, can restart a completed SELECT iterator and leave a reader blocking WAL checkpoints. Aurotrone closes completed iterators and keeps later calls terminal, including after explicit iterator return. If a database WAL keeps growing on an older installation, update Aurotrone and use the recommended Node security patch level above. Do not delete live `-wal` or `-shm` files.
+Older Node SQLite bindings, including Node 24.18.0, can restart a completed SELECT iterator and leave a reader blocking WAL checkpoints. Max closes completed iterators and keeps later calls terminal, including after explicit iterator return. If a database WAL keeps growing on an older installation, update Max and use the recommended Node security patch level above. Do not delete live `-wal` or `-shm` files.
 
 ## V8 compiler settings
 
-Aurotrone keeps Node's default V8 compiler settings, including Maglev and concurrent Sparkplug. Its executable entrypoints close their owned resources, await accepted work, and record `process.exitCode` before returning. They do not force normal termination with `process.exit()`.
+Max keeps Node's default V8 compiler settings, including Maglev and concurrent Sparkplug. Its executable entrypoints close their owned resources, await accepted work, and record `process.exitCode` before returning. They do not force normal termination with `process.exit()`.
 
 On affected Node 24 and 26 releases, forced exit can join a compiler worker that is waiting for main-thread garbage collection, deadlocking after output has already appeared ([nodejs/node#64274](https://github.com/nodejs/node/issues/64274)). Natural shutdown lets Node tear down the isolate before joining the platform workers. The runtime boundary linter rejects `process.exit()` and `process.reallyExit()` so new entrypoints retain this lifecycle. This does not fix unrelated native shutdown stalls, including macOS system-certificate enumeration; system certificate trust remains enabled.
 
 ## Platform consequences
 
-Official Node 24+ macOS binaries are built for **macOS 13.5+**, the oldest release Node supports. macOS does not block them on older releases, and the CLI and Gateway have been observed running on macOS 12 with official Node 24. Aurotrone does not test or support macOS 11 through 13.4, so features that ship their own native binaries can still fail there. The companion app has separate [macOS requirements](/platforms/macos).
+Official Node 24+ macOS binaries are built for **macOS 13.5+**, the oldest release Node supports. macOS does not block them on older releases, and the CLI and Gateway have been observed running on macOS 12 with official Node 24. Max does not test or support macOS 11 through 13.4, so features that ship their own native binaries can still fail there. The companion app has separate [macOS requirements](/platforms/macos).
 
 Supported Node lines have no official **Linux ARMv7** builds. Use a 64-bit operating system on compatible ARM hardware, or another supported host.
 
-On RPM-based distributions, the installer preserves a supported distro-owned Node package that links unsafe system SQLite and provisions a separate user-space runtime for Aurotrone.
+On RPM-based distributions, the installer preserves a supported distro-owned Node package that links unsafe system SQLite and provisions a separate user-space runtime for Max.
 
 ## What the installer provisions
 

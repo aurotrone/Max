@@ -1,7 +1,7 @@
 /// <reference lib="es2024.collection" />
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
 import {
   deleteMemoryCoreWorkspaceEntry,
   readMemoryCoreWorkspaceEntries,
@@ -451,7 +451,7 @@ export async function openSessionBackfillJournal(workspaceDir: string, agentId: 
       // The selected candidate is one of the rewind positions. Copies share its hash, not its citation.
       const outputs = new Map<SessionIngestionCandidate, string>();
       for (const item of selected) {
-        const marker = `<!-- aurotrone:session-import:${item.scope}:${item.hash} -->`;
+        const marker = `<!-- max:session-import:${item.scope}:${item.hash} -->`;
         const line = `- ${item.rendered} ${marker}`;
         const output = corpusOutput(day, line, 0);
         const reserved = prior.reservations.get(item.hash);

@@ -1,22 +1,22 @@
 {
-  "name": "@aurotrone/fastino-provider",
+  "name": "@max/fastino-provider",
   "version": "2026.12.15",
-  "description": "Aurotrone Fastino GLiDE Decision provider plugin.",
+  "description": "Max Fastino GLiDE Decision provider plugin.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*"
+    "@max/plugin-sdk": "workspace:*"
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/fastino-provider",
-      "npmSpec": "@aurotrone/fastino-provider",
+      "aurohubSpec": "aurohub:@max/fastino-provider",
+      "npmSpec": "@max/fastino-provider",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.11.2"
     },
@@ -24,7 +24,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15",
+      "maxVersion": "2026.12.15",
       "bundledDist": false
     },
     "release": {

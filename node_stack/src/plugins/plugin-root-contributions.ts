@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { resolvePluginActivationStateShared } from "./config-activation-shared.js";
 import { normalizePluginsConfigWithResolverCore } from "./config-normalization-shared.js";
 import { resolveMemorySlotDecision } from "./config-state.js";
@@ -9,7 +9,7 @@ import { hasKind } from "./slots.js";
 
 export function* iteratePluginRootContributions(params: {
   metadataSnapshot: Pick<PluginMetadataSnapshot, "manifestRegistry" | "normalizePluginId">;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   contribution: "skills" | "hooks" | "agentSkillsDir";
   isAvailable?: (record: PluginManifestRecord) => boolean;
 }): IterableIterator<{ record: PluginManifestRecord; roots: string[] }> {
@@ -30,7 +30,7 @@ export function* iteratePluginRootContributions(params: {
 
 export function* iterateActivePluginRecords(params: {
   metadataSnapshot: Pick<PluginMetadataSnapshot, "manifestRegistry" | "normalizePluginId">;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   contributes: (record: PluginManifestRecord) => boolean;
   enabledByDefault: boolean;
   isAvailable?: (record: PluginManifestRecord) => boolean;

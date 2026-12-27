@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import { hasCompletionMessageSessionSpawn } from "../../agents/accepted-session-spawn.js";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import {
@@ -735,7 +735,7 @@ export async function deliverFollowupDecision(params: {
   ) {
     await dispatchPayload({
       text:
-        "Follow-up completed, but Aurotrone could not deliver it to the originating channel. " +
+        "Follow-up completed, but Max could not deliver it to the originating channel. " +
         "The reply content was not forwarded to this channel to avoid cross-channel misdelivery.",
       isError: true,
     });

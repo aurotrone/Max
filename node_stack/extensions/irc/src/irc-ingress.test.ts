@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeAurotroneStateDatabaseForTest,
+  closeMaxStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+} from "max/plugin-sdk/channel-ingress-test-runtime";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createIrcIngressMonitor } from "./irc-ingress.js";
 import { setIrcRuntime } from "./runtime.js";
@@ -27,7 +27,7 @@ function createQueue(stateDir: string): IrcIngressQueue {
 async function withQueue<T>(
   fn: (queue: IrcIngressQueue, start: typeof startIngress) => Promise<T>,
 ): Promise<T> {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-irc-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "max-irc-ingress-"));
   const stateDir = await fs.realpath(created);
   const monitors: ReturnType<typeof startIngress>[] = [];
   try {
@@ -40,7 +40,7 @@ async function withQueue<T>(
     for (const ingress of monitors.toReversed()) {
       await ingress.stop();
     }
-    closeAurotroneStateDatabaseForTest();
+    closeMaxStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }
@@ -63,7 +63,7 @@ function startIngress(queue: IrcIngressQueue, dispatch: IrcIngressDispatch) {
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 

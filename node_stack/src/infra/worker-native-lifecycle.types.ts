@@ -7,9 +7,9 @@ import type {
 import type { captureSqliteWorkerEnvironmentData } from "./bun-sqlite-library.js";
 import type { NativeWorkerFailure } from "./worker-native-error.js";
 
-export const NATIVE_WORKER_LIFETIMES_KEY = Symbol.for("aurotrone.nativeWorkerLifetimes");
+export const NATIVE_WORKER_LIFETIMES_KEY = Symbol.for("max.nativeWorkerLifetimes");
 
-export type { NativeWorkerEvents, RetainedNativeWorker } from "@aurotrone/worker-runtime/lifecycle";
+export type { NativeWorkerEvents, RetainedNativeWorker } from "@max/worker-runtime/lifecycle";
 
 export type NativeWorkerTaskPorts = { host: MessagePort; worker: MessagePort };
 

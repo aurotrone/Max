@@ -6,8 +6,8 @@ import {
   type DecisionBatchV2,
   type JsonValue,
   type ProviderDecisionOutcomeV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/decisions";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
 
 function isParallelDecisionModel(modelId: string): boolean {
   return modelId === "parallel/decisions-fast" || modelId === "parallel/decisions-fast:free";

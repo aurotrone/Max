@@ -49,11 +49,11 @@ if (values["state-dir"]) {
   mkdirSync(stateDir, { mode: 0o700 });
 }
 mkdirSync(path.join(stateDir, "home"));
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 writeFileSync(configPath, JSON.stringify({ plugins: { enabled: false } }));
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
 };
 const profilePath = path.join(stateDir, "allocation.heapprofile");
 writeGatewayGcTraceMarker("identify-start", profilePath);

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentIds, resolveAgentDir } from "../agents/agent-scope.js";
 import { AUTH_STORE_VERSION } from "../agents/auth-profiles/constants.js";
@@ -26,7 +26,7 @@ import {
 } from "../agents/plugin-model-catalog.js";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -65,7 +65,7 @@ function hasProviderSecretRef(store: AuthProfileStore, provider: string): boolea
   );
 }
 
-function findProviderSecretRefProfiles(store: AuthProfileStore, cfg: AurotroneConfig) {
+function findProviderSecretRefProfiles(store: AuthProfileStore, cfg: MaxConfig) {
   return Object.entries(store.profiles).filter(([, credential]) => {
     if (credential.type !== "api_key" || !credential.key) {
       return false;
@@ -80,7 +80,7 @@ function collectCredentials(
   providers: unknown,
   store: AuthProfileStore,
   blockedStores: readonly AuthProfileStore[] = [],
-  cfg?: AurotroneConfig,
+  cfg?: MaxConfig,
   catalog = false,
 ): PlaintextCredential[] {
   if (!isRecord(providers)) {
@@ -264,7 +264,7 @@ function collectAgentCatalogs(agentDir: string, warnings: string[], findings: He
       reportWarning(
         `Could not read model catalog ${shortenHomePath(rootPath)}: ${error instanceof Error ? error.message : String(error)}`,
         "catalog-read-failed",
-        "Keep the model catalog. Correct the reported file access or JSON error, then rerun aurotrone doctor --fix to verify credential migration.",
+        "Keep the model catalog. Correct the reported file access or JSON error, then rerun max doctor --fix to verify credential migration.",
         rootPath,
       );
     }
@@ -284,7 +284,7 @@ function collectAgentCatalogs(agentDir: string, warnings: string[], findings: He
         reportWarning(
           `Could not parse generated model catalog for plugin ${catalog.pluginId}.`,
           "catalog-parse-failed",
-          "Keep the agent database and recovery copy. Check the plugin catalog format with its maintainer before retrying aurotrone doctor --fix; use aurotrone models status to identify affected providers.",
+          "Keep the agent database and recovery copy. Check the plugin catalog format with its maintainer before retrying max doctor --fix; use max models status to identify affected providers.",
           catalog.pluginId,
         );
       }
@@ -293,7 +293,7 @@ function collectAgentCatalogs(agentDir: string, warnings: string[], findings: He
     reportWarning(
       `Could not read generated model catalogs for ${shortenHomePath(agentDir)}: ${error instanceof Error ? error.message : String(error)}`,
       "catalog-owner-read-failed",
-      "Keep the agent database and recovery copy. Correct the reported database access error before rerunning aurotrone doctor --fix; do not delete the credential database.",
+      "Keep the agent database and recovery copy. Correct the reported database access error before rerunning max doctor --fix; do not delete the credential database.",
       agentDir,
     );
   }
@@ -301,7 +301,7 @@ function collectAgentCatalogs(agentDir: string, warnings: string[], findings: He
 }
 
 export async function maybeMigrateModelCatalogCredentials(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   prompter: DoctorPrompter;
   runtime: RuntimeEnv;
@@ -355,7 +355,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
     );
   const catalogImports = catalogs.map(({ agentDir, localStore, providers }) => {
     const effectiveStore = mergeAuthProfileStores(mainStore, localStore);
-    if (path.join(agentDir, "aurotrone-agent.sqlite") !== resolveSharedAuthStorePath(env)) {
+    if (path.join(agentDir, "max-agent.sqlite") !== resolveSharedAuthStorePath(env)) {
       for (const [profileId, credential] of Object.entries(localStore.profiles)) {
         const provider = normalizeProviderId(credential.provider);
         const inheritedId = sharedProfileId(mainStore, provider);
@@ -372,7 +372,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
           listAgentIds(params.cfg).find(
             (id) => resolveAgentDir(params.cfg, id, env) === agentDir,
           ) ?? path.basename(path.dirname(agentDir));
-        const command = `aurotrone models auth logout ${shellEscape(profileId)} --agent ${shellEscape(agentId)} --yes`;
+        const command = `max models auth logout ${shellEscape(profileId)} --agent ${shellEscape(agentId)} --yes`;
         reportWarning(
           `Agent-local auth profile "${profileId}" for provider "${provider}" takes precedence over shared profile "${inheritedId}". Its migration origin is unrecorded; credentials were left untouched. After confirming the shared account is intended, remove the local profile with: ${command}`,
           "catalog-profile-shadows-shared",
@@ -392,7 +392,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
         reportWarning(
           `Skipped models.json credential for provider "${credential.provider}" in ${shortenHomePath(agentDir)}: shared auth profile "${inheritedId}" already provides effective credentials. The catalog source was left untouched.`,
           "catalog-credential-shared-auth",
-          "Keep the shared auth profile and original catalog. Check aurotrone models status for the intended account before changing credentials.",
+          "Keep the shared auth profile and original catalog. Check max models status for the intended account before changing credentials.",
           agentDir,
           "recommended",
         );
@@ -429,13 +429,13 @@ export async function maybeMigrateModelCatalogCredentials(params: {
 
   if (detected > 0) {
     note(
-      `Found ${detected} plaintext model credential${detected === 1 ? "" : "s"}. Run aurotrone doctor --fix to copy and verify them in agent SQLite before plaintext catalog authentication is retired.`,
+      `Found ${detected} plaintext model credential${detected === 1 ? "" : "s"}. Run max doctor --fix to copy and verify them in agent SQLite before plaintext catalog authentication is retired.`,
       "Model catalog credentials",
     );
   }
   if (removable > 0) {
     note(
-      `Found ${removable} stored unresolved model credential marker${removable === 1 ? "" : "s"}. Run aurotrone doctor --fix to remove them from agent SQLite.`,
+      `Found ${removable} stored unresolved model credential marker${removable === 1 ? "" : "s"}. Run max doctor --fix to remove them from agent SQLite.`,
       "Model catalog credentials",
     );
   }
@@ -453,8 +453,8 @@ export async function maybeMigrateModelCatalogCredentials(params: {
         category: "recommended",
         message: `${detected} plaintext model credential${detected === 1 ? "" : "s"} and ${removable} unresolved marker${removable === 1 ? "" : "s"} remain pending repair.`,
         fixHint:
-          "Run aurotrone doctor --fix to copy and verify plaintext credentials in agent SQLite and remove unresolved markers. This prepares for catalog auth retirement; keep the original catalog values until verification completes.",
-        docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
+          "Run max doctor --fix to copy and verify plaintext credentials in agent SQLite and remove unresolved markers. This prepares for catalog auth retirement; keep the original catalog values until verification completes.",
+        docsUrl: "https://docs.max.ai/cli/doctor/running#auth-migration-recovery",
       },
     ];
     findings.push(...pending);
@@ -501,7 +501,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
       reportWarning(
         warning,
         "credential-import-failed",
-        "Keep the original catalog values and recovery copy. Correct the reported credential-store error and rerun aurotrone doctor --fix. Check aurotrone models status for the intended accounts.",
+        "Keep the original catalog values and recovery copy. Correct the reported credential-store error and rerun max doctor --fix. Check max models status for the intended accounts.",
         description,
       );
       params.runtime.error(warning);

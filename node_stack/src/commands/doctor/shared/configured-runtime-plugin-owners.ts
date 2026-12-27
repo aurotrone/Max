@@ -1,11 +1,11 @@
 import type { ConfiguredAgentHarnessRuntimeOptions } from "../../../agents/harness-runtimes.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { createInstalledPluginIndexScopeLookup } from "../../../plugins/installed-plugin-index-scope-lookup.js";
 import { loadManifestMetadataSnapshot } from "../../../plugins/manifest-contract-eligibility.js";
 import { collectConfiguredRuntimeIds } from "./configured-runtime-plugin-installs.js";
 
 export function collectConfiguredRuntimePluginIds(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   options: ConfiguredAgentHarnessRuntimeOptions & { env?: NodeJS.ProcessEnv } = {},
 ): string[] {
   const runtimes = collectConfiguredRuntimeIds(cfg, options);

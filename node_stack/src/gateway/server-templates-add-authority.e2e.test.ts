@@ -18,7 +18,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { persistAuthProfileBatch } from "../agents/auth-profiles/upsert-with-lock.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadCronJobsStore } from "../cron/store.js";
 import { flushLogger } from "../logging/logger.js";
 import { auroHubSecurityResponse } from "../plugins/aurohub.test-fixtures.js";
@@ -27,7 +27,7 @@ import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../plugins
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { captureGatewayRootWorkReleaseObserver } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   GatewayClient,
@@ -95,8 +95,8 @@ async function readModelBody(request: IncomingMessage) {
 async function makeFixture(kind: Kind, label: string, effectFile?: string) {
   const dependencyId = `${label}-${kind}-probe`;
   const agentId = `${label}-${kind}-template`;
-  const packageName = `@aurotrone/${agentId}`;
-  const pluginName = `@aurotrone/${dependencyId}`;
+  const packageName = `@max/${agentId}`;
+  const pluginName = `@max/${dependencyId}`;
   const dependencyPath = `${kind}s/${dependencyId}`;
   const skillSource = `---\nname: ${dependencyId}\ndescription: Synthetic public research skill.\n---\nCompare public sources.\n`;
   const files: Record<string, string> =
@@ -108,9 +108,9 @@ async function makeFixture(kind: Kind, label: string, effectFile?: string) {
             version,
             type: "commonjs",
             main: "index.cjs",
-            aurotrone: { extensions: ["./index.cjs"] },
+            max: { extensions: ["./index.cjs"] },
           }),
-          "aurotrone.plugin.json": JSON.stringify({
+          "max.plugin.json": JSON.stringify({
             id: dependencyId,
             contracts: { tools: [`${dependencyId.replaceAll("-", "_")}_tool`] },
             configSchema: { type: "object" },
@@ -132,7 +132,7 @@ async function makeFixture(kind: Kind, label: string, effectFile?: string) {
     "package.json": JSON.stringify({
       name: packageName,
       version,
-      aurotrone: { template: "AURO.md" },
+      max: { template: "AURO.md" },
     }),
     "AURO.md": `---\n${JSON.stringify({
       schemaVersion: 1,
@@ -201,12 +201,12 @@ function setRemoteFixtures(fixtures: Fixture[]) {
         family: external ? "code-plugin" : "template",
         channel: "official",
         isOfficial: true,
-        ownerHandle: "aurotrone",
+        ownerHandle: "max",
         latestVersion: version,
         updatedAt: 0,
         ...(external ? { runtimeId: fixture.dependencyId } : {}),
       },
-      owner: { handle: "aurotrone" },
+      owner: { handle: "max" },
     };
   });
   remote.artifact.mockImplementation(async ({ name }: { name: string }) => {
@@ -251,13 +251,13 @@ function setRemoteFixtures(fixtures: Fixture[]) {
 it.for(["skill", "plugin", "aurohub-plugin"] as const)(
   "fences %s publication for read-only operators and finishes an Add admitted before revocation",
   async (kind, { signal }) => {
-    const state = await createAurotroneTestState({
+    const state = await createMaxTestState({
       label: `bundled-${kind}-authority`,
       env: {
         ...KERNEL_TEST_ENV,
-        AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-        AUROTRONE_DISABLE_BUNDLED_PLUGINS: kind === "plugin" ? undefined : "1",
-        AUROTRONE_SKIP_PROVIDERS: kind === "plugin" ? undefined : "1",
+        MAX_TEST_MINIMAL_GATEWAY: "0",
+        MAX_DISABLE_BUNDLED_PLUGINS: kind === "plugin" ? undefined : "1",
+        MAX_SKIP_PROVIDERS: kind === "plugin" ? undefined : "1",
       },
     });
     const clients: GatewayClient[] = [];
@@ -456,7 +456,7 @@ it.for(["skill", "plugin", "aurohub-plugin"] as const)(
             model: "openai/gpt-4.1",
             models: {
               "openai/gpt-4.1": {
-                agentRuntime: { id: "aurotrone" },
+                agentRuntime: { id: "max" },
                 params: { transport: "sse", openaiWsWarmup: false },
               },
             },
@@ -540,7 +540,7 @@ it.for(["skill", "plugin", "aurohub-plugin"] as const)(
         JSON.stringify({
           name: `@fixture/${localAgentId}`,
           version,
-          aurotrone: { template: "AURO.md" },
+          max: { template: "AURO.md" },
         }),
       );
       const localManifest = `---\nschemaVersion: 1\nagent: { id: ${localAgentId} }\n---\nLocal live instructions.\n`;
@@ -611,7 +611,7 @@ it.for(["skill", "plugin", "aurohub-plugin"] as const)(
         })),
       });
       const effects = async (fixture: Fixture, workspace: string) => {
-        const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
+        const cfg = JSON.parse(await fs.readFile(state.configPath, "utf8")) as MaxConfig;
         const records = await readPersistedInstalledPluginIndexInstallRecordsAsync();
         const dependencyPath =
           kind !== "skill"

@@ -67,9 +67,9 @@ export {
 export { expectPassthroughReplayPolicy } from "./test-helpers/provider-replay-policy.js";
 export { createCapturedThinkingConfigStream } from "./test-helpers/stream-hooks.js";
 export {
-  expectAurotroneLiveTranscriptMarker,
+  expectMaxLiveTranscriptMarker,
   normalizeTranscriptForMatch,
-  AUROTRONE_LIVE_TRANSCRIPT_MARKER_RE,
+  MAX_LIVE_TRANSCRIPT_MARKER_RE,
   runRealtimeSttLiveTest,
   streamAudioForLiveTest,
   synthesizeElevenLabsLiveSpeech,

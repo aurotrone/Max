@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import {
   ErrorCodes,
   errorShape,
@@ -31,7 +31,7 @@ import { signInNeedsApiKeyForVoice } from "../../../agents/voice-sign-in-policy.
 import { collectConfigRuntimeEnvVars, envSnapshotKey } from "../../../config/config-env-values.js";
 import { getRuntimeConfigSnapshotMetadata } from "../../../config/runtime-snapshot.js";
 import { resolveActiveTalkProviderConfig } from "../../../config/talk.js";
-import type { AurotroneConfig } from "../../../config/types.js";
+import type { MaxConfig } from "../../../config/types.js";
 import { isUnresolvedSecretInputError } from "../../../config/types.secrets.js";
 import { resolveConfiguredMediaEntryCapabilities } from "../../../media-understanding/entry-capabilities.js";
 import { resolveProviderRawConfig } from "../../../plugin-sdk/provider-selection-runtime.js";
@@ -92,12 +92,12 @@ import { buildTalkTtsConfig } from "./speech-config.js";
 type TalkCatalogSnapshot = Awaited<ReturnType<typeof buildTalkCatalog>>;
 type TalkCatalogEntry = {
   route: readonly unknown[];
-  ownerConfig: AurotroneConfig;
+  ownerConfig: MaxConfig;
   owners: ReturnType<typeof dictationOwners>;
   cached?: {
     catalog: TalkCatalogSnapshot;
     validity?: {
-      config: AurotroneConfig;
+      config: MaxConfig;
       metadata: ReturnType<typeof getCurrentPluginMetadataSnapshot>;
       profileChange?: () => boolean;
     };
@@ -117,7 +117,7 @@ const CATALOG_REFRESH_DEADLINE_MS = 5_000;
 
 function dictationProviders(
   snapshot: TalkCatalogSnapshot,
-  config: AurotroneConfig,
+  config: MaxConfig,
   metadata: ReturnType<typeof getCurrentPluginMetadataSnapshot>,
   kind?: "streaming" | "media",
 ) {
@@ -140,7 +140,7 @@ function dictationProviders(
     ids.has(resolveProviderIdForAuth(id, { config, storedCredential, metadataSnapshot }));
 }
 
-function dictationOwners(config: AurotroneConfig, agentId: string) {
+function dictationOwners(config: MaxConfig, agentId: string) {
   const owner = tryResolveAmbientOwnerAgentId(config);
   return {
     owner,
@@ -173,7 +173,7 @@ function captureDictationProfiles(owners: ReturnType<typeof dictationOwners>) {
 function watchDictationProfiles(
   snapshot: TalkCatalogSnapshot,
   baseline: ReturnType<typeof captureDictationProfiles>,
-  config: AurotroneConfig,
+  config: MaxConfig,
   metadata: ReturnType<typeof getCurrentPluginMetadataSnapshot>,
 ) {
   const group = snapshot.transcription;
@@ -269,7 +269,7 @@ function watchDictationProfiles(
   };
 }
 
-function dictationSettingsChanged(entry: TalkCatalogEntry, config: AurotroneConfig) {
+function dictationSettingsChanged(entry: TalkCatalogEntry, config: MaxConfig) {
   if (!entry.cached?.validity || entry.cached.validity.config === config) {
     return false;
   }
@@ -310,7 +310,7 @@ function dictationSettingsChanged(entry: TalkCatalogEntry, config: AurotroneConf
       }
     }
   }
-  const settings = (cfg: AurotroneConfig) => {
+  const settings = (cfg: MaxConfig) => {
     const prepared = cfg === previous ? validity.metadata : metadata;
     const relevant = dictationProviders(snapshot, cfg, prepared);
     const media = dictationProviders(snapshot, cfg, prepared, "media");
@@ -355,7 +355,7 @@ function supersedeCatalog(entry: TalkCatalogEntry) {
 
 function readTalkCatalog(
   context: GatewayRequestContext,
-  config: AurotroneConfig,
+  config: MaxConfig,
   params: TalkCatalogParams,
 ): TalkCatalogEntry | undefined {
   const agentId = resolveTalkSessionAgentId(config, params.sessionKey);
@@ -586,7 +586,7 @@ function readTalkCatalog(
           latest.voicePending === retained.voicePending &&
           !lifetime?.aborted
         ) {
-          const withoutDictation = (cfg: AurotroneConfig) => ({
+          const withoutDictation = (cfg: MaxConfig) => ({
             ...cfg,
             talk: { ...cfg.talk, transcription: undefined },
           });
@@ -639,7 +639,7 @@ function readTalkCatalog(
 }
 
 async function buildTalkCatalog(
-  config: AurotroneConfig,
+  config: MaxConfig,
   params: TalkCatalogParams,
   measure: <T>(phase: string, run: () => Promise<T>) => Promise<T>,
   hasSnapshot: boolean,
@@ -736,7 +736,7 @@ function assembleVoiceCatalog(
 }
 
 async function discoverTalkVoiceProviders(
-  config: AurotroneConfig,
+  config: MaxConfig,
   params: TalkCatalogParams,
   realtimeAgentId: string,
   measure: <T>(phase: string, run: () => Promise<T>) => Promise<T>,

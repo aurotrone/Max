@@ -1,6 +1,6 @@
 import { readRegistryWorktree } from "../../agents/worktrees/registry-read.js";
-import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeExistingMaxStateRead } from "../../state/max-state-db-readonly.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { withSettledLocalWorkspace } from "./local-workspace-projection.js";
 
 export async function withSettledLocalWorkspaceProjectionPath<T>(
@@ -13,8 +13,8 @@ export async function withSettledLocalWorkspaceProjectionPath<T>(
   },
   operation: () => Promise<T>,
 ): Promise<T> {
-  const context = captureAurotroneStateWorkerContext({ path: params.databasePath, env: params.env });
-  const reply = await executeExistingAurotroneStateRead(
+  const context = captureMaxStateWorkerContext({ path: params.databasePath, env: params.env });
+  const reply = await executeExistingMaxStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "localWorkspace.byProjectionPath", input: { projectionPath: params.projectionPath } },
     { context, current: true },

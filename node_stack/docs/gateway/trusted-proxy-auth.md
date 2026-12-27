@@ -3,8 +3,8 @@ summary: "Delegate gateway authentication to a trusted reverse proxy (Pomerium, 
 title: "Trusted proxy auth"
 sidebarTitle: "Trusted proxy auth"
 read_when:
-  - Running Aurotrone behind an identity-aware proxy
-  - Setting up Pomerium, Caddy, or nginx with OAuth in front of Aurotrone
+  - Running Max behind an identity-aware proxy
+  - Setting up Pomerium, Caddy, or nginx with OAuth in front of Max
   - Fixing WebSocket 1008 unauthorized errors with reverse proxy setups
   - Deciding where to set HSTS and other HTTP hardening headers
 ---
@@ -84,7 +84,7 @@ The Gateway checks each request in this order:
 With `allowLoopback`, any local process that can connect to the Gateway can impersonate the proxy by sending identity headers. Enable it only when the proxy is the sole local listener for user traffic, direct Gateway access is firewalled, and you trust local processes. The proxy must strip or overwrite client-supplied identity headers; required headers alone do not distinguish it from another process.
 </Warning>
 
-**Local clients.** Clients that bypass the proxy should use `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD`. `aurotrone gateway status` uses that password automatically without `--url`. Update and restart health checks can also reuse the CLI's existing paired device credentials. A loopback request that carries `Forwarded`, any `X-Forwarded-*`, `X-Real-IP`, or Tailscale identity headers does not count as local. While Aurotrone ID is on (`gateway.aurotroneId.enabled`), the same applies to Cloudflare Access identity headers, `Remote-User`, `X-Remote-User`, and the configured `userHeader` and `requiredHeaders`; see [access coexistence](/gateway/remote#aurotrone-id-alongside-existing-access).
+**Local clients.** Clients that bypass the proxy should use `gateway.auth.password` / `MAX_GATEWAY_PASSWORD`. `max gateway status` uses that password automatically without `--url`. Update and restart health checks can also reuse the CLI's existing paired device credentials. A loopback request that carries `Forwarded`, any `X-Forwarded-*`, `X-Real-IP`, or Tailscale identity headers does not count as local. While Max ID is on (`gateway.maxId.enabled`), the same applies to Cloudflare Access identity headers, `Remote-User`, `X-Remote-User`, and the configured `userHeader` and `requiredHeaders`; see [access coexistence](/gateway/remote#max-id-alongside-existing-access).
 
 **Browser origins.** Omit `gateway.controlUi.allowedOrigins` to use `gateway.publicOrigin`, or set an explicit list that overrides it. Browser OAuth sign-in uses the HTTPS `gateway.publicOrigin`, even when the proxy rewrites `Host`; another allowlisted origin does not qualify as a callback address. Operator MCP sign-in requires administrator access.
 
@@ -105,7 +105,7 @@ With `allowLoopback`, any local process that can connect to the Gateway can impe
 
 ### Configure with the wizard
 
-Run `aurotrone configure --section gateway` and select **Trusted Proxy**. If an address or range includes loopback, the wizard shows the security warning and asks whether to allow loopback authentication. **Yes** saves `gateway.auth.trustedProxy.allowLoopback: true`. **No** (the default for a new configuration) leaves it unset, or revokes it when reconfiguring, and loopback proxy requests fail with `trusted_proxy_loopback_source`. `deviceAutoApprove` is preserved.
+Run `max configure --section gateway` and select **Trusted Proxy**. If an address or range includes loopback, the wizard shows the security warning and asks whether to allow loopback authentication. **Yes** saves `gateway.auth.trustedProxy.allowLoopback: true`. **No** (the default for a new configuration) leaves it unset, or revokes it when reconfiguring, and loopback proxy requests fail with `trusted_proxy_loopback_source`. `deviceAutoApprove` is preserved.
 
 ### Changes that apply without a restart
 
@@ -113,13 +113,13 @@ With live configuration reload, changes to `gateway.trustedProxies`, `gateway.al
 
 ## Enterprise browser delegation
 
-Aurotrone Enterprise (OCE) can authorize each browser request without copying its user roster into `allowUsers`. When native browser access is enabled for an OCE-managed Agent, OCE generates these `gateway.auth.trustedProxy` settings and mounts the credential file in the Gateway. No manual configuration is required:
+Max Enterprise (OCE) can authorize each browser request without copying its user roster into `allowUsers`. When native browser access is enabled for an OCE-managed Agent, OCE generates these `gateway.auth.trustedProxy` settings and mounts the credential file in the Gateway. No manual configuration is required:
 
 ```json5
 {
   userHeader: "x-occ-identity",
   delegation: {
-    credentialFile: "/var/run/aurotrone/browser-delegation/browser-key",
+    credentialFile: "/var/run/max/browser-delegation/browser-key",
   },
 }
 ```
@@ -130,7 +130,7 @@ The file contains 64 lowercase hexadecimal characters (32 random bytes). The pro
 | ------------------- | ----------------------------------------------------------------------------------------- |
 | `x-occ-browser-key` | The credential file's value.                                                              |
 | `x-occ-identity`    | The verified subject: the fixed prefix `oce:v1:` and 64 lowercase hexadecimal characters. |
-| `x-aurotrone-scopes` | Exactly `operator.admin` or `operator.sessions.write`.                                    |
+| `x-max-scopes` | Exactly `operator.admin` or `operator.sessions.write`.                                    |
 
 - Trusted-source, required-header, and browser-origin checks still apply. Ingress must strip client-supplied copies of these headers.
 - Delegated scopes are the maximum authority. Roles and session sharing can narrow them; `identityScopes`, device grants, and `deviceAutoApprove` cannot widen them. Delegated connections never enroll devices or issue device tokens.
@@ -162,13 +162,13 @@ You can import a commit-credit name and email from your identity-aware proxy, in
 
 Add this to your existing trust, allowlist, origin, and scope configuration. Name and email must both be present and valid. If configured, `emailVerifiedHeader` must contain exactly `true`; omit the setting only when your organization accepts the proxy's email without a verification claim.
 
-For an Aurotrone Enterprise Agent, set `nameHeader` to `x-occ-git-coauthor-name`, `emailHeader` to `x-occ-git-coauthor-email`, and `emailVerifiedHeader` to `x-occ-git-coauthor-email-verified` in the Agent's `gitCoauthor` configuration. Organization credit is imported only with this exact mapping and a valid signed claim. Sign-in still works without it. The verified name replaces generated profile names, and Settings → Profile shows the SSO email read-only.
+For an Max Enterprise Agent, set `nameHeader` to `x-occ-git-coauthor-name`, `emailHeader` to `x-occ-git-coauthor-email`, and `emailVerifiedHeader` to `x-occ-git-coauthor-email-verified` in the Agent's `gitCoauthor` configuration. Organization credit is imported only with this exact mapping and a valid signed claim. Sign-in still works without it. The verified name replaces generated profile names, and Settings → Profile shows the SSO email read-only.
 
 For Keycloak with OAuth2 Proxy:
 
 1. Populate each user's name and email, and emit `name`, `email`, and, when required, `email_verified` claims.
 2. Configure OAuth2 Proxy to overwrite the three headers from those claims on HTTP requests and WebSocket upgrades, and strip client-supplied copies. Keep the issuer-qualified subject as the principal.
-3. Configure the matching `gitCoauthor` header names in Aurotrone and sign in again.
+3. Configure the matching `gitCoauthor` header names in Max and sign in again.
 4. Each person must enable **Git co-author credit** before their address is published in commits. Importing claims does not enable it.
 
 Each sign-in refreshes the pair; missing or unverified claims clear it. Removing the mapping returns to the GitHub fallback. Changing it requires a new sign-in and renewed consent. See [Git co-author credit](/concepts/user-model#gateway-profile-and-github-credit).
@@ -194,7 +194,7 @@ Use `gateway.auth.identityScopes` to give verified users additional operator sco
 }
 ```
 
-The key is the verified trusted-proxy identity or Tailscale WhoIs login. Email matching is case-insensitive; other identities match exactly. On each connection, Aurotrone adds these scopes to the device's scopes, then applies any `x-aurotrone-scopes` cap.
+The key is the verified trusted-proxy identity or Tailscale WhoIs login. Email matching is case-insensitive; other identities match exactly. On each connection, Max adds these scopes to the device's scopes, then applies any `x-max-scopes` cap.
 
 Grants are session-only and create no pairing records. Token, password, and no-auth connections never receive one. Each grant writes an `info` security log record with the identity, added scopes, method, and connection id, so keep `logging.level` at `info` or more verbose. This log is separate from the [activity audit ledger](/gateway/audit).
 
@@ -222,8 +222,8 @@ Trusted-proxy auth can use the proxy identity to approve new browser and native 
 
 - **Who qualifies:** connections authenticated through `trusted-proxy` by a user that passes `allowUsers`. Token, password, Tailscale, and unauthenticated connections never do.
 - **What qualifies:** browser operator devices (Control UI, WebChat), native macOS, Linux, iOS, and Android clients in UI mode with a signed device identity, and scope upgrades for the same device key. Node connections, role upgrades, and changes to pinned platform or device-family metadata do not. A known device ID with a different key is rejected.
-- **Granted scopes:** the requested scopes that are also in `deviceAutoApprove.scopes`. A request without scopes receives the whole list. With the default list, `operator.questions` is added even when an older client does not request it. An [`x-aurotrone-scopes`](#control-ui-pairing-behavior) header also limits the **persistent** grant; an empty header yields no scopes.
-- **Admin:** `operator.admin` is granted only when you list it. Every proxy-authenticated user can then receive full admin, including requests without scopes. `aurotrone security audit` reports the CRITICAL `gateway.trusted_proxy_device_auto_approve_admin` finding, and the Gateway warns at startup. Prefer a targeted [`identityScopes`](#per-identity-scope-grants) admin grant.
+- **Granted scopes:** the requested scopes that are also in `deviceAutoApprove.scopes`. A request without scopes receives the whole list. With the default list, `operator.questions` is added even when an older client does not request it. An [`x-max-scopes`](#control-ui-pairing-behavior) header also limits the **persistent** grant; an empty header yields no scopes.
+- **Admin:** `operator.admin` is granted only when you list it. Every proxy-authenticated user can then receive full admin, including requests without scopes. `max security audit` reports the CRITICAL `gateway.trusted_proxy_device_auto_approve_admin` finding, and the Gateway warns at startup. Prefer a targeted [`identityScopes`](#per-identity-scope-grants) admin grant.
 
 <Warning>
 This delegates operator device enrollment to the reverse-proxy identity. A compromised proxy account can enroll a persistent device with every configured scope. Keep the Gateway reachable only through the proxy, require strong proxy authentication, overwrite identity headers, and use a narrow `allowUsers` list.
@@ -253,7 +253,7 @@ An administrator can approve a CLI or TUI device for fewer scopes than its clien
 - Set `gateway.roles.default` only to limit people across all their devices.
 
 <Warning>
-The device token authenticates a direct Gateway connection without the proxy identity until it is revoked. Keep the proxy as the only ingress, and run `aurotrone devices remove <deviceId>` when a guest's access ends. `aurotrone security audit` reports `gateway.trusted_proxy_narrow_to_device_grant` while the option is on.
+The device token authenticates a direct Gateway connection without the proxy identity until it is revoked. Keep the proxy as the only ingress, and run `max devices remove <deviceId>` when a guest's access ends. `max security audit` reports `gateway.trusted_proxy_narrow_to_device_grant` while the option is on.
 </Warning>
 
 ## Control UI pairing behavior
@@ -262,7 +262,7 @@ Browsers attach a device identity on every origin, including plain HTTP. A first
 
 If methods fail with `missing scope` after connecting, reload so the browser pairs its device identity, or approve the pending request. See [Control UI insecure HTTP](/web/control-ui/connect-and-pair#insecure-http).
 
-If the proxy sends `x-aurotrone-scopes` on the WebSocket upgrade, it caps both device requests and final session scopes; it never grants scopes. Scope implications hold: an `operator.write` grant with an `operator.read` header keeps read access.
+If the proxy sends `x-max-scopes` on the WebSocket upgrade, it caps both device requests and final session scopes; it never grants scopes. Scope implications hold: an `operator.write` grant with an `operator.read` header keeps read access.
 
 Your proxy policy and `allowUsers` are the effective access control, so keep Gateway ingress locked to trusted proxy IPs.
 
@@ -270,7 +270,7 @@ Custom WebSocket clients, including `client.mode: "backend"`, are not Control UI
 
 ## Operator scopes header
 
-On HTTP API requests, callers may declare operator scopes with a comma-separated `x-aurotrone-scopes` header, for example `x-aurotrone-scopes: operator.read,operator.write`. On WebSocket upgrades the header is only a [cap](#control-ui-pairing-behavior).
+On HTTP API requests, callers may declare operator scopes with a comma-separated `x-max-scopes` header, for example `x-max-scopes: operator.read,operator.write`. On WebSocket upgrades the header is only a [cap](#control-ui-pairing-behavior).
 
 | Header                                      | Result                                                                                                                                                      |
 | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -287,7 +287,7 @@ Use one TLS termination point and apply HSTS there.
 
 <Tabs>
   <Tab title="Proxy TLS termination (recommended)">
-    Set the header at the proxy for your domain. Aurotrone can stay on HTTP behind it.
+    Set the header at the proxy for your domain. Max can stay on HTTP behind it.
 
     ```text
     Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -295,7 +295,7 @@ Use one TLS termination point and apply HSTS there.
 
   </Tab>
   <Tab title="Gateway TLS termination">
-    If Aurotrone itself serves HTTPS directly (no TLS-terminating proxy), set:
+    If Max itself serves HTTPS directly (no TLS-terminating proxy), set:
 
     ```json5
     {
@@ -350,8 +350,8 @@ Cloudflare Access is covered end to end, including the tunnel and node routes, i
 
     ```yaml
     routes:
-      - from: https://aurotrone.example.com
-        to: http://aurotrone-gateway:18789
+      - from: https://max.example.com
+        to: http://max-gateway:18789
         policy:
           - allow:
               or:
@@ -382,11 +382,11 @@ Cloudflare Access is covered end to end, including the tunnel and node routes, i
     Caddyfile snippet:
 
     ```caddy
-    aurotrone.example.com {
+    max.example.com {
         authenticate with oauth2_provider
         authorize with policy1
 
-        reverse_proxy aurotrone:18789 {
+        reverse_proxy max:18789 {
             header_up X-Forwarded-User {http.auth.user.email}
         }
     }
@@ -418,7 +418,7 @@ Cloudflare Access is covered end to end, including the tunnel and node routes, i
         auth_request /oauth2/auth;
         auth_request_set $user $upstream_http_x_auth_request_email;
 
-        proxy_pass http://aurotrone:18789;
+        proxy_pass http://max:18789;
         proxy_set_header X-Auth-Request-Email $user;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -447,9 +447,9 @@ Cloudflare Access is covered end to end, including the tunnel and node routes, i
 
 ## Mixed token configuration
 
-Gateway startup rejects trusted-proxy auth if a shared token is also configured (`gateway.auth.token` or `AUROTRONE_GATEWAY_TOKEN`), because the token would bypass the proxy identity. The error is like `gateway auth mode is trusted-proxy, but a shared token is also configured`. Remove the shared token, or set `gateway.auth.mode` to `"token"`.
+Gateway startup rejects trusted-proxy auth if a shared token is also configured (`gateway.auth.token` or `MAX_GATEWAY_TOKEN`), because the token would bypass the proxy identity. The error is like `gateway auth mode is trusted-proxy, but a shared token is also configured`. Remove the shared token, or set `gateway.auth.mode` to `"token"`.
 
-Internal callers can use `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD` instead. Token fallback is not supported.
+Internal callers can use `gateway.auth.password` / `MAX_GATEWAY_PASSWORD` instead. Token fallback is not supported.
 
 ## Restrict a separate Gateway to one owner
 
@@ -475,7 +475,7 @@ Use a [separate Gateway](/gateway/security/trust-model) when one owner needs a d
 
 ## Security audit
 
-`aurotrone security audit` always flags trusted-proxy auth with a **critical** finding, `gateway.trusted_proxy_auth`, as a reminder that the proxy owns your security. It also checks for missing `trustedProxies` or `userHeader`, empty `allowUsers`, and enabled `allowLoopback`, device auto-approval, or `narrowToDeviceGrant`. Control UI origin findings apply too. See [security audit checks](/gateway/security/audit-checks).
+`max security audit` always flags trusted-proxy auth with a **critical** finding, `gateway.trusted_proxy_auth`, as a reminder that the proxy owns your security. It also checks for missing `trustedProxies` or `userHeader`, empty `allowUsers`, and enabled `allowLoopback`, device auto-approval, or `narrowToDeviceGrant`. Control UI origin findings apply too. See [security audit checks](/gateway/security/audit-checks).
 
 ## Troubleshooting
 
@@ -525,8 +525,8 @@ A Gateway token cannot replace proxy authentication. Do not send identity header
 
     - **Control UI without a device identity:** reload the dashboard so the browser pairs (works over HTTP too), or add an `identityScopes` grant.
     - **Custom automation:** use device identity/pairing, the reserved direct-local `gateway-client` path, or [admin HTTP RPC](/plugins/admin-http-rpc).
-    - **Narrow `x-aurotrone-scopes` on the WebSocket upgrade:** widen it. An empty value yields no scopes.
-    - Do not add the retired `gateway.controlUi.dangerouslyDisableDeviceAuth` key; it is ignored and `aurotrone doctor --fix` removes it.
+    - **Narrow `x-max-scopes` on the WebSocket upgrade:** widen it. An empty value yields no scopes.
+    - Do not add the retired `gateway.controlUi.dangerouslyDisableDeviceAuth` key; it is ignored and `max doctor --fix` removes it.
 
   </Accordion>
   <Accordion title="WebSocket still failing">
@@ -537,10 +537,10 @@ A Gateway token cannot replace proxy authentication. Do not send identity header
 ## Migration from token auth
 
 1. Configure the proxy to authenticate users and pass headers, and test it independently with curl.
-2. Update Aurotrone config with trusted-proxy auth and remove the shared token.
+2. Update Max config with trusted-proxy auth and remove the shared token.
 3. Restart the Gateway.
 4. Test WebSocket connections from the Control UI.
-5. Run `aurotrone security audit` and review findings.
+5. Run `max security audit` and review findings.
 
 ## Related
 

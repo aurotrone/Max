@@ -2,9 +2,9 @@
 summary: "Resolve SecretRefs and give agents curated, audited access to 1Password"
 read_when:
   - You want agents to request curated 1Password secrets
-  - You want Aurotrone config credentials to resolve from 1Password
+  - You want Max config credentials to resolve from 1Password
   - You need per-secret approval policy and audit history
-  - You are configuring a 1Password service account for Aurotrone
+  - You are configuring a 1Password service account for Max
 title: "1Password plugin"
 ---
 
@@ -23,13 +23,13 @@ configured item registry.
 ## Security model
 
 - Service-account authentication only. The token stays in a local credentials
-  file and is never accepted in `aurotrone.json`.
+  file and is never accepted in `max.json`.
 - Curated agent registry only. Agents can list configured slugs, but the plugin
   never enumerates a 1Password vault. SecretRef reads are limited to references
-  explicitly stored on registered Aurotrone credential targets.
+  explicitly stored on registered Max credential targets.
 - Per-slug `auto`, `approve`, or `deny` policy.
 - Approval grants expire. A cached value never bypasses current policy.
-- Every access attempt is recorded in Aurotrone's shared SQLite state. Audit
+- Every access attempt is recorded in Max's shared SQLite state. Audit
   rows include the supplied reason; keep reasons non-sensitive. The broker
   never copies a fetched value or the service token into an audit row.
 - A successful `get` value reaches the model and remains in tool results and
@@ -59,21 +59,21 @@ You need:
 Enable the bundled plugin:
 
 ```bash
-aurotrone plugins enable onepassword
+max plugins enable onepassword
 ```
 
-Create the token directory and file under the Aurotrone state directory:
+Create the token directory and file under the Max state directory:
 
 ```bash
-mkdir -p ~/.aurotrone/credentials/onepassword
-chmod 700 ~/.aurotrone/credentials/onepassword
+mkdir -p ~/.max/credentials/onepassword
+chmod 700 ~/.max/credentials/onepassword
 printf '%s' "$OP_SERVICE_ACCOUNT_TOKEN" > \
-  ~/.aurotrone/credentials/onepassword/service-account-token
-chmod 600 ~/.aurotrone/credentials/onepassword/service-account-token
+  ~/.max/credentials/onepassword/service-account-token
+chmod 600 ~/.max/credentials/onepassword/service-account-token
 unset OP_SERVICE_ACCOUNT_TOKEN
 ```
 
-When `AUROTRONE_STATE_DIR` is set, replace `~/.aurotrone` with that directory.
+When `MAX_STATE_DIR` is set, replace `~/.max` with that directory.
 The plugin warns once when the token file is readable or writable by group or
 other users.
 
@@ -82,10 +82,10 @@ other users.
 Create a secrets apply plan for common model provider keys:
 
 ```bash
-aurotrone onepassword secretref setup \
+max onepassword secretref setup \
   --anthropic-id op://Automation/Anthropic/credential \
   --openrouter-id op://Automation/OpenRouter/credential \
-  --plan-out ./aurotrone-1password-secrets-plan.json
+  --plan-out ./max-1password-secrets-plan.json
 ```
 
 Use `--provider-key <provider=id>` for another model provider, or
@@ -95,11 +95,11 @@ The command requires at least one target and writes a plan. Inspect it, check
 the local `op` and token-file prerequisites, then apply and reload:
 
 ```bash
-aurotrone onepassword secretref status
-aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --allow-exec
-aurotrone secrets audit --check --allow-exec
-aurotrone secrets reload
+max onepassword secretref status
+max secrets apply --from ./max-1password-secrets-plan.json --dry-run --allow-exec
+max secrets apply --from ./max-1password-secrets-plan.json --allow-exec
+max secrets audit --check --allow-exec
+max secrets reload
 ```
 
 Before apply, status can report that the provider itself is not configured yet;
@@ -145,7 +145,7 @@ Manual provider configuration uses the existing plugin id:
 References use `op://<vault>/<item>/<field>` or
 `op://<vault>/<item>/<section>/<field>`. Vault, item, section, and field names
 may contain spaces. The setup command stores references that do not fit
-Aurotrone's shared exec-id grammar in a plugin-local opaque form and decodes them
+Max's shared exec-id grammar in a plugin-local opaque form and decodes them
 only inside the resolver. Very long references should use stable 1Password IDs;
 they are shorter and reduce the number of 1Password API requests.
 
@@ -158,12 +158,12 @@ Windows ACL verification must also succeed. Check provider wiring and local
 readiness with:
 
 ```bash
-aurotrone onepassword secretref status --json
+max onepassword secretref status --json
 ```
 
 ## Configure registered secrets
 
-Add plugin config to `aurotrone.json`:
+Add plugin config to `max.json`:
 
 ```jsonc
 {
@@ -246,7 +246,7 @@ any supplied value, and an unknown value fails the request.
 
 Allow once authorizes only the current tool call. Allow always writes a standing
 grant for that agent and slug to SQLite; other agents must receive their own
-approval. Aurotrone offers allow always only when the caller has a concrete agent
+approval. Max offers allow always only when the caller has a concrete agent
 identity. The grant expires after `grantTtlHours`, which defaults to 720 hours.
 An unresolved or timed-out approval denies the request; the maximum approval
 wait is 600 seconds. The plugin retains up to 1,024 standing grants; at that
@@ -274,7 +274,7 @@ cached values.
 Show readiness and registry counts:
 
 ```bash
-aurotrone onepassword status
+max onepassword status
 ```
 
 This reports whether the token file exists, whether `op` resolved and its path,
@@ -284,8 +284,8 @@ token or secret values.
 Show the 50 most recent audit rows:
 
 ```bash
-aurotrone onepassword audit
-aurotrone onepassword audit --limit 100
+max onepassword audit
+max onepassword audit --limit 100
 ```
 
 Rows are newest first and show timestamp, agent, slug, outcome, an `errorCode`
@@ -300,7 +300,7 @@ It removes the service-account token and any captured secret stdout from that
 detail. Both output streams are capped at 64 KiB; exceeding either cap stops
 the read and returns an output-limit error without child output. Gateway
 degradation warnings still use generic provider failure reasons. After fixing
-the underlying problem, run `aurotrone secrets reload` to retry cold owners.
+the underlying problem, run `max secrets reload` to retry cold owners.
 
 Each cache miss runs `op item get` with the configured item, vault, and exact
 field selector, JSON output, a bounded timeout, and `--cache=false`. The child
@@ -345,4 +345,4 @@ Policy and validation errors:
 
 - [Secrets management](/gateway/secrets)
 - [1Password](/gateway/1password) — the built-in `op://` secret source, and how the plugin, skill, and MCP options compare
-- [`aurotrone secrets`](/cli/secrets) — store, reload, audit, configure, and apply SecretRefs from the CLI
+- [`max secrets`](/cli/secrets) — store, reload, audit, configure, and apply SecretRefs from the CLI

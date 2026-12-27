@@ -3,11 +3,11 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { stripAnsiSequences } from "../../../../packages/terminal-core/src/ansi.js";
 import { createConfigIO } from "../../../../src/config/io.js";
-import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../../../src/config/types.max.js";
 import { withSecureTestNodeCommand } from "../../../../src/secrets/test-node-command.test-support.js";
-import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../../helpers/max-test-instance.js";
 
-type GatewayToken = NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>["token"];
+type GatewayToken = NonNullable<NonNullable<MaxConfig["gateway"]>["auth"]>["token"];
 const DOCTOR_CLI_TIMEOUT_MS = 120_000;
 const DOCTOR_CLI_CALL_COUNT = 6;
 const DOCTOR_SCENARIO_TIMEOUT_MS = DOCTOR_CLI_TIMEOUT_MS * (DOCTOR_CLI_CALL_COUNT + 2);
@@ -21,7 +21,7 @@ it.skipIf(process.platform === "win32")(
   "preserves SecretRef ownership while proving resolution, fallback, exec gating, and token generation",
   { timeout: DOCTOR_SCENARIO_TIMEOUT_MS },
   async () => {
-    const instance = await createAurotroneTestInstance({
+    const instance = await createMaxTestInstance({
       name: "qa-doctor-auth-secretref",
       reserveIdlePort: false,
     });
@@ -40,11 +40,11 @@ it.skipIf(process.platform === "win32")(
     }
 
     async function readToken() {
-      const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+      const config: MaxConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       return config.gateway?.auth?.token;
     }
 
-    async function writeConfig(config: AurotroneConfig): Promise<void> {
+    async function writeConfig(config: MaxConfig): Promise<void> {
       const io = createConfigIO({
         env: instance.env,
         configPath: instance.configPath,
@@ -55,8 +55,8 @@ it.skipIf(process.platform === "win32")(
 
     function localGatewayConfig(
       token?: GatewayToken,
-      providers?: NonNullable<AurotroneConfig["secrets"]>["providers"],
-    ): AurotroneConfig {
+      providers?: NonNullable<MaxConfig["secrets"]>["providers"],
+    ): MaxConfig {
       return {
         gateway: {
           mode: "local",
@@ -82,7 +82,7 @@ it.skipIf(process.platform === "win32")(
     expect(resolvedOutput).not.toContain(resolvedValue);
 
     delete instance.env.QA_DOCTOR_MISSING_GATEWAY_TOKEN;
-    instance.env.AUROTRONE_GATEWAY_TOKEN = "qa-ambient-token-must-not-win";
+    instance.env.MAX_GATEWAY_TOKEN = "qa-ambient-token-must-not-win";
     const unresolvedRef = {
       source: "env" as const,
       provider: "default",
@@ -142,7 +142,7 @@ it.skipIf(process.platform === "win32")(
       expect(execAllowedOutput).not.toContain("qa-exec-token");
     });
 
-    delete instance.env.AUROTRONE_GATEWAY_TOKEN;
+    delete instance.env.MAX_GATEWAY_TOKEN;
     await writeConfig(localGatewayConfig());
     await doctor("--repair", "--yes", "--generate-gateway-token");
     const token = await readToken();

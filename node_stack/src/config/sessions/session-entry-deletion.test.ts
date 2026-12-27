@@ -1,17 +1,17 @@
 import { channel } from "node:diagnostics_channel";
 import { MessageChannel, MessagePort, receiveMessageOnPort } from "node:worker_threads";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import type { DeleteSessionEntryLifecycleParams } from "./session-accessor.lifecycle-types.js";
 import * as archive from "./session-accessor.sqlite-archive.js";
 import { readLifecycleTargetSnapshot } from "./session-accessor.sqlite-entry-store.js";
@@ -33,9 +33,9 @@ vi.mock("./session-accessor.sqlite-maintenance-kick.js", () => ({
 // mock-isolation: Disk-budget maintenance must not evict histories while deletion fixtures assert them.
 vi.mock("./session-history-eviction.js", () => ({ kickSessionHistoryDiskBudgetMaintenance() {} }));
 afterEach(() => vi.restoreAllMocks());
-let state: AurotroneTestState;
+let state: MaxTestState;
 it.aroundEach((run) =>
-  withAurotroneTestState({ scenario: "minimal" }, async (current) => {
+  withMaxTestState({ scenario: "minimal" }, async (current) => {
     state = current;
     await run();
   }),
@@ -44,7 +44,7 @@ it.aroundEach((run) =>
 const initial = { sessionId: "original", updatedAt: 1, label: "initial" };
 const deleted = { deleted: true, archivedTranscripts: [] };
 async function fixture(shared = false) {
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "main",
     ...(shared ? { path: state.path("shared.sqlite") } : {}),
   });
@@ -184,7 +184,7 @@ it.each([false, true])(
   "prepares retained-window references before BEGIN and rechecks writes (%s)",
   async (changed) => {
     const { scope } = await fixture();
-    const database = openAurotroneAgentDatabase({ agentId: "main", path: scope.storePath });
+    const database = openMaxAgentDatabase({ agentId: "main", path: scope.storePath });
     const survivor = "agent:main:survivor";
     seed(
       { ...scope, sessionKey: survivor },
@@ -218,7 +218,7 @@ it.each([false, true])(
       materializedPlans: [],
     };
     const scans: boolean[] = [];
-    const statements = channel("aurotrone.database.statement");
+    const statements = channel("max.database.statement");
     const observe = (event: unknown) => {
       if (
         event &&
@@ -263,7 +263,7 @@ it.each([false, true])(
               if (changed) {
                 seed({ ...scope, sessionKey: survivor }, { sessionId: "survivor", updatedAt: 2 });
               }
-              return runAurotroneAgentWriteTransaction(
+              return runMaxAgentWriteTransaction(
                 write,
                 { agentId: "main", path: database.path },
                 { operationLabel: label },

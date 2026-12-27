@@ -3,7 +3,7 @@ import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { resolveChannelCapabilities } from "./channel-capabilities.js";
-import type { AurotroneConfig } from "./config.js";
+import type { MaxConfig } from "./config.js";
 
 describe("resolveChannelCapabilities", () => {
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe("resolveChannelCapabilities", () => {
       string,
       "telegram" | "slack",
       string,
-      NonNullable<AurotroneConfig["channels"]>["telegram"],
+      NonNullable<MaxConfig["channels"]>["telegram"],
       string[],
     ]
   >([
@@ -76,7 +76,7 @@ describe("resolveChannelCapabilities", () => {
           capabilities: { inlineButtons: "dm" },
         },
       },
-    } as unknown as Partial<AurotroneConfig>;
+    } as unknown as Partial<MaxConfig>;
 
     expect(resolveChannelCapabilities({ cfg, channel: "telegram" })).toBeUndefined();
   });

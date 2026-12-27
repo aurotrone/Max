@@ -1,6 +1,6 @@
 import process from "node:process";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import type { DoctorDatabasePreflight } from "../commands/doctor-database-preflight.js";
 import {
@@ -8,7 +8,7 @@ import {
   formatInvalidConfigDetails,
 } from "../config/io.invalid-config.js";
 import { resolveGatewayPort } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isLoopbackHost, isSecureWebSocketUrl } from "../gateway/net.js";
 import { normalizeWebSocketProtocol } from "../gateway/websocket-protocol.js";
 import { normalizeEnv } from "../infra/env.js";
@@ -141,7 +141,7 @@ async function runGatewayRunFastPath(
     emitCliBanner(VERSION, { argv });
   }
   const program = new Command();
-  program.name("aurotrone");
+  program.name("max");
   program.enablePositionalOptions();
   program.option("--no-color", "Disable ANSI colors", false);
   program.exitOverride((err) => {
@@ -196,7 +196,7 @@ async function resolveBareRootLaunchTarget(): Promise<BareRootLaunchTarget> {
 }
 
 async function resolveConfiguredTuiLaunchTarget(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { hasConfiguredGateway: boolean },
 ): Promise<BareRootLaunchTarget> {
   const gatewayResolution = await resolveReachableGateway(config, options);
@@ -232,7 +232,7 @@ function toReachableGateway(target: GatewayProbeTarget, auth: GatewayProbeAuth):
 }
 
 async function resolveReachableGateway(
-  config: AurotroneConfig,
+  config: MaxConfig,
   options: { hasConfiguredGateway: boolean },
 ): Promise<GatewayResolution> {
   const { targets, auth } = await resolveGatewayProbePlan(config);
@@ -284,7 +284,7 @@ async function resolveReachableGateway(
 }
 
 async function resolveGatewayProbePlan(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<{ targets: GatewayProbeTarget[]; auth: GatewayProbeAuth }> {
   const remoteUrl = normalizeOptionalString(config.gateway?.remote?.url);
   if (normalizeOptionalString(config.gateway?.mode) === "remote" && remoteUrl) {
@@ -318,7 +318,7 @@ function isSafeGatewayProbeTarget(target: GatewayProbeTarget): boolean {
     return isSafeRemoteGatewayProbeUrl(target.url);
   }
   return isSecureWebSocketUrl(target.url, {
-    allowPrivateWs: process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS === "1",
+    allowPrivateWs: process.env.MAX_ALLOW_INSECURE_PRIVATE_WS === "1",
   });
 }
 
@@ -340,13 +340,13 @@ function isSafeRemoteGatewayProbeUrl(url: string): boolean {
     return true;
   }
   return (
-    process.env.AUROTRONE_ALLOW_INSECURE_PRIVATE_WS === "1" &&
+    process.env.MAX_ALLOW_INSECURE_PRIVATE_WS === "1" &&
     isSecureWebSocketUrl(url, { allowPrivateWs: true })
   );
 }
 
 async function resolveLocalGatewayProbeTargets(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): Promise<{ targets: GatewayProbeTarget[]; auth: GatewayProbeAuth }> {
   const [
     { resolveControlUiLinks },
@@ -359,7 +359,7 @@ async function resolveLocalGatewayProbeTargets(
   ]);
   const gateway = config.gateway;
   const configuredPort = resolveGatewayPort(config);
-  const hasExplicitPort = Boolean(normalizeOptionalString(process.env.AUROTRONE_GATEWAY_PORT));
+  const hasExplicitPort = Boolean(normalizeOptionalString(process.env.MAX_GATEWAY_PORT));
   const activePort = hasExplicitPort ? undefined : await readActiveGatewayLockPort();
   const port = activePort ?? configuredPort;
   const connection = await resolveGatewayClientBootstrap({
@@ -433,7 +433,7 @@ function resolveBuiltInMachineOutput({
 
 async function resolvePluginMachineOutput(params: {
   argv: string[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   session?: PluginCliLoadSession;
 }): Promise<boolean> {
   const { primary } = resolveCliArgvInvocation(params.argv);
@@ -454,7 +454,7 @@ async function resolvePluginMachineOutput(params: {
 
 async function isPluginCliRoot(params: {
   primary: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   session?: PluginCliLoadSession;
 }): Promise<boolean | null> {
   try {
@@ -471,7 +471,7 @@ async function isPluginCliRoot(params: {
   }
 }
 
-function createAllowlistAgnosticCliLookupConfig(config: AurotroneConfig): AurotroneConfig {
+function createAllowlistAgnosticCliLookupConfig(config: MaxConfig): MaxConfig {
   if (!Array.isArray(config.plugins?.allow) || config.plugins.allow.length === 0) {
     return config;
   }
@@ -486,7 +486,7 @@ function createAllowlistAgnosticCliLookupConfig(config: AurotroneConfig): Aurotr
 
 async function resolveCliCommandSurfaceOwner(params: {
   primary: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<string | undefined> {
   const { resolveManifestCliCommandSurfaceOwner } =
     await import("../plugins/manifest-command-aliases.runtime.js");
@@ -527,7 +527,7 @@ function resolveUnownedCliPrimaryCandidate(argv: string[]): string | null {
 
 async function assertCliPrimaryOwned(params: {
   argv: string[];
-  config: AurotroneConfig;
+  config: MaxConfig;
   session?: PluginCliLoadSession;
 }): Promise<void> {
   const primary = resolveUnownedCliPrimaryCandidate(params.argv);
@@ -563,7 +563,7 @@ async function assertCliPrimaryOwned(params: {
 
 async function resolveExpectedPluginPolicyError(params: {
   primary: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 }): Promise<Error | undefined> {
   const { resolveManifestCommandAliasOwner, resolveManifestToolOwner } =
     await import("../plugins/manifest-command-aliases.runtime.js");
@@ -588,7 +588,7 @@ export async function runCli(
     runtimeRecoveryEnv?: NodeJS.ProcessEnv;
   } = {},
 ) {
-  delete process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED;
+  delete process.env.MAX_RELEASE_LAUNCHER_FORWARDED;
   holdPackageReleaseLeaseForModule(import.meta.url);
   const runtimeRecoveryEnv = options.runtimeRecoveryEnv ?? { ...process.env };
   const originalArgv = normalizeWindowsArgv(argv);
@@ -714,7 +714,7 @@ async function runCliWithPreparedOutputMode(
     throw new Error(parsedContainer.error);
   }
   const containerTargetName =
-    parsedContainer.container ?? normalizeOptionalString(process.env.AUROTRONE_CONTAINER) ?? null;
+    parsedContainer.container ?? normalizeOptionalString(process.env.MAX_CONTAINER) ?? null;
   const parsedProfile = parseCliProfileArgs(parsedContainer.argv, containerTargetName);
   const hasPreHelpValidationError =
     !parsedProfile.ok || (containerTargetName !== null && parsedProfile.profile !== null);
@@ -850,8 +850,8 @@ async function runCliWithPreparedOutputMode(
   }
   normalizeEnv();
   if (shouldEnsureCliPath(normalizedArgv)) {
-    const { ensureAurotroneCliOnPath } = await import("../infra/path-env.js");
-    ensureAurotroneCliOnPath();
+    const { ensureMaxCliOnPath } = await import("../infra/path-env.js");
+    ensureMaxCliOnPath();
   }
   const mayContainBareSessionUrl = normalizedArgv.slice(2).some((arg) => arg.includes("://"));
   const bareSessionInvocation =
@@ -863,7 +863,7 @@ async function runCliWithPreparedOutputMode(
   let proxyStopPromise: Promise<void> | undefined;
   let proxySignalHandlers: Array<[NodeJS.Signals | "exit", () => void]> = [];
   let unregisterProxySignalExitBarrier: (() => void) | null = null;
-  let bestEffortConfigPromise: Promise<AurotroneConfig> | null = null;
+  let bestEffortConfigPromise: Promise<MaxConfig> | null = null;
   let pluginCliSession: PluginCliLoadSession | undefined;
   const getPluginCliSession = async () => {
     pluginCliSession ??= (
@@ -882,7 +882,7 @@ async function runCliWithPreparedOutputMode(
   });
   const useSourceOnlyBestEffortConfig =
     !(await isCurrentRuntimeSupported()) || cliRoot === "update" || cliRoot === "doctor";
-  const readBestEffortCliConfig = async (): Promise<AurotroneConfig> => {
+  const readBestEffortCliConfig = async (): Promise<MaxConfig> => {
     if (!bestEffortConfigPromise) {
       bestEffortConfigPromise = import("../config/io.js").then(async (configIo) => {
         if (useSourceOnlyBestEffortConfig) {
@@ -957,7 +957,7 @@ async function runCliWithPreparedOutputMode(
       process.once(signal, handler);
     }
   };
-  const replaceStartedProxy = async (config: AurotroneConfig["proxy"]) => {
+  const replaceStartedProxy = async (config: MaxConfig["proxy"]) => {
     await stopStartedProxy();
     const { startProxy } = await import("../infra/net/proxy/proxy-lifecycle.js");
     proxyHandle = await startProxy(config);
@@ -1161,7 +1161,7 @@ async function runCliWithPreparedOutputMode(
     const machineOutput = options.builtInMachineOutput || hasJsonOutputFlag(parseArgv);
     const startupProgress =
       process.stderr.isTTY && !machineOutput
-        ? (await import("./progress.js")).createCliProgress({ label: "Loading Aurotrone CLI…" })
+        ? (await import("./progress.js")).createCliProgress({ label: "Loading Max CLI…" })
         : undefined;
     try {
       const [

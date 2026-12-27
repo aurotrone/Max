@@ -1,11 +1,11 @@
-# 🛡️ @aurotrone/fs-safe
+# 🛡️ @max/fs-safe
 
 ![fs-safe banner](docs/assets/readme-banner.jpg)
 
-[![npm](https://img.shields.io/npm/v/@aurotrone/fs-safe.svg?color=10b981&label=npm)](https://www.npmjs.com/package/@aurotrone/fs-safe)
-[![ci](https://github.com/aurotrone/fs-safe/actions/workflows/ci.yml/badge.svg)](https://github.com/aurotrone/fs-safe/actions/workflows/ci.yml)
-[![node](https://img.shields.io/node/v/@aurotrone/fs-safe.svg?color=10b981)](https://nodejs.org)
-[![license](https://img.shields.io/npm/l/@aurotrone/fs-safe.svg?color=10b981)](LICENSE)
+[![npm](https://img.shields.io/npm/v/@max/fs-safe.svg?color=10b981&label=npm)](https://www.npmjs.com/package/@max/fs-safe)
+[![ci](https://github.com/max/fs-safe/actions/workflows/ci.yml/badge.svg)](https://github.com/max/fs-safe/actions/workflows/ci.yml)
+[![node](https://img.shields.io/node/v/@max/fs-safe.svg?color=10b981)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/@max/fs-safe.svg?color=10b981)](LICENSE)
 [![docs](https://img.shields.io/badge/docs-fs--safe.io-10b981)](https://fs-safe.io)
 
 Capability-style filesystem roots for Node.js apps that handle untrusted relative paths.
@@ -16,7 +16,7 @@ and Windows test fixtures](docs/platform-capabilities.md).
 Think Go's `os.Root` / `OpenInRoot` or Rust's [`cap-std`](https://github.com/bytecodealliance/cap-std), but for Node. Hand `root()` a trusted directory and you get back a handle whose every method resolves relative paths against it and defends against `..`, symlink swaps, hardlink aliases, and TOCTOU rename races. The exact containment strength is reported per mechanism: Linux `openat2` opens are kernel-atomic; guarded Linux fallback, macOS, Windows, and JavaScript paths are best-effort.
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const fs = await root("/safe/workspace");
 await fs.write("notes/today.txt", "hello\n");   // ok
@@ -48,7 +48,7 @@ The same idea has landed in other languages. Go [added `os.Root` and `OpenInRoot
 | `path.resolve().startsWith()` | string check only | – | – | – | – |
 | [`write-file-atomic`](https://www.npmjs.com/package/write-file-atomic) | – | ✓ | – | – | – |
 | Go [`os.Root`](https://go.dev/blog/osroot) / Rust [`cap-std`](https://github.com/bytecodealliance/cap-std) | ✓ | platform | ✓ | ✓ | – |
-| **`@aurotrone/fs-safe`** | **✓** | **✓** | **✓** | **Linux openat2 atomic; others best-effort** | **✓ (ZIP/TAR/gzip/zstd/bzip2)** |
+| **`@max/fs-safe`** | **✓** | **✓** | **✓** | **Linux openat2 atomic; others best-effort** | **✓ (ZIP/TAR/gzip/zstd/bzip2)** |
 
 ## Not a sandbox
 
@@ -57,7 +57,7 @@ This is a **library-level guardrail**, not OS-level isolation. It does not repla
 ## Install
 
 ```sh
-pnpm add @aurotrone/fs-safe
+pnpm add @max/fs-safe
 ```
 
 Requires Node.js 22 or newer. Bun 1.4.2 is also supported with the
@@ -68,7 +68,7 @@ Rust addon on macOS and Linux. See
 Configure native policy before first use:
 
 ```ts
-import { configureFsSafeNative } from "@aurotrone/fs-safe";
+import { configureFsSafeNative } from "@max/fs-safe";
 
 configureFsSafeNative({ mode: "auto" });    // default: native when available
 configureFsSafeNative({ mode: "off" });     // disable the addon; use supported fallbacks
@@ -86,7 +86,7 @@ when concurrent mutation is in scope.
 
 For doctor/startup checks, use
 [`await getFsSafeNativeStatus({ probe: true })`](docs/config.md#getfssafenativestatus-options)
-from `@aurotrone/fs-safe/config` to report whether the native addon is active,
+from `@max/fs-safe/config` to report whether the native addon is active,
 why it is unavailable, and what to do next. Calling it without options only reads
 the cache. Status is per module instance; Workers must be checked separately.
 
@@ -100,7 +100,7 @@ in the [0.6 migration guide](docs/migrating-to-0.6.md).
 ## Quick start
 
 ```ts
-import { root } from "@aurotrone/fs-safe";
+import { root } from "@max/fs-safe";
 
 const fs = await root("/safe/workspace", {
   hardlinks: "reject",
@@ -170,10 +170,10 @@ are advisory; use the operation methods for identity checks at the time of I/O.
 
 The main entry point collects the common root, config, output, lock, native-mode,
 and error exports. Prefer focused subpaths when a consumer needs a narrower
-contract. Low-level helpers that Aurotrone needs to compose higher-level APIs are grouped under
-`@aurotrone/fs-safe/advanced` instead of being separate public leaf contracts.
+contract. Low-level helpers that Max needs to compose higher-level APIs are grouped under
+`@max/fs-safe/advanced` instead of being separate public leaf contracts.
 
-Use [`@aurotrone/fs-safe/pipe`](docs/pipe.md) for native-owned, reopenable anonymous pipes and one-shot child input.
+Use [`@max/fs-safe/pipe`](docs/pipe.md) for native-owned, reopenable anonymous pipes and one-shot child input.
 
 See the [complete subpath catalogue](docs/install.md#subpath-exports) for every entry point and its contents.
 
@@ -182,7 +182,7 @@ See the [complete subpath catalogue](docs/install.md#subpath-exports) for every 
 When two helpers behave differently on the same input, the difference is in the name, not the docs.
 
 ```ts
-import { readJson, tryReadJson } from "@aurotrone/fs-safe/json";
+import { readJson, tryReadJson } from "@max/fs-safe/json";
 
 await tryReadJson("./config.json"); // returns null on missing or invalid
 await readJson("./manifest.json");  // throws on missing or invalid
@@ -205,7 +205,7 @@ whether a completed target is preserved after a parent-directory sync failure.
 File and parent-directory synchronization are opt-in:
 
 ```ts
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
 
 await replaceFileAtomic({
   filePath: "/safe/workspace/state.json",
@@ -231,7 +231,7 @@ Use `writeExternalFileWithinRoot()` when a browser download, renderer, media
 tool, or native library needs an absolute path to write to:
 
 ```ts
-import { writeExternalFileWithinRoot } from "@aurotrone/fs-safe/output";
+import { writeExternalFileWithinRoot } from "@max/fs-safe/output";
 
 await writeExternalFileWithinRoot({
   rootDir: "/safe/workspace/downloads",
@@ -253,7 +253,7 @@ reads, atomic writes, and optional sidecar locking around read-modify-write
 updates:
 
 ```ts
-import { fileStore } from "@aurotrone/fs-safe/store";
+import { fileStore } from "@max/fs-safe/store";
 
 const files = fileStore({ rootDir: "/safe/workspace/state", private: true });
 const store = files.json<{ enabled: boolean }>("settings.json", { lock: true });
@@ -282,7 +282,7 @@ See [Windows fallback prerequisites](docs/install.md#windows-security-fallback)
 when native support is unavailable.
 
 ```ts
-import { readSecureFile } from "@aurotrone/fs-safe/secure-file";
+import { readSecureFile } from "@max/fs-safe/secure-file";
 
 const { buffer } = await readSecureFile({
   filePath: "/var/lib/app/token",
@@ -317,7 +317,7 @@ cancellation contracts.
 `extractArchive()` handles ZIP and TAR behind one API, with traversal checks, blocked-link-type rejection, and entry-count and byte budgets.
 
 ```ts
-import { extractArchive, resolveArchiveKind } from "@aurotrone/fs-safe/archive";
+import { extractArchive, resolveArchiveKind } from "@max/fs-safe/archive";
 
 const kind = resolveArchiveKind(uploadPath);
 if (!kind) throw new Error(`unsupported archive: ${uploadPath}`);
@@ -350,7 +350,7 @@ Boundary and policy failures use `FsSafeError` with a closed `code` union.
 Parsing, callbacks, and underlying I/O can also throw other error types:
 
 ```ts
-import { FsSafeError } from "@aurotrone/fs-safe/errors";
+import { FsSafeError } from "@max/fs-safe/errors";
 
 try {
   await fs.write("../escape.txt", "x");

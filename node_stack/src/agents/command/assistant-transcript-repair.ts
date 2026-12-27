@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { SessionEntry, PendingTranscriptRepairState } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { runAgentHarnessBeforeMessageWriteHook } from "../harness/hook-helpers.js";
@@ -16,7 +16,7 @@ type AssistantTranscriptRepairContext = {
   sessionStore?: Record<string, SessionEntry>;
   storePath: string;
   sessionAgentId: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
 };
 
 const EMPTY_USAGE = buildUsageWithNoCost({});

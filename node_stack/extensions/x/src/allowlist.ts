@@ -1,5 +1,5 @@
-import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveGlobalMap } from "max/plugin-sdk/global-singleton";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import type { XAccountConfig } from "./config-schema.js";
 import type { XGitHubPermission } from "./github.js";
 
@@ -72,7 +72,7 @@ const mutations = resolveGlobalMap<
     allowFrom?: readonly string[];
     github?: XGitHubSnapshot;
   }
->(Symbol.for("aurotrone.x.allowlist-mutations"), "close-and-restart");
+>(Symbol.for("max.x.allowlist-mutations"), "close-and-restart");
 
 export function readPublishedXAllowlist(
   runtime: {

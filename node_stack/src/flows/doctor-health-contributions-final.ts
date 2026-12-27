@@ -1,7 +1,7 @@
 import type { DoctorOptions } from "../commands/doctor-prompter.js";
 import { shouldManageGatewayService } from "../commands/doctor-service-repair-policy.js";
 import { shouldDeferConfiguredPluginInstallRepair } from "../commands/doctor/shared/update-phase.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runFinalConfigValidationHealth } from "./doctor-config-validation-findings.js";
 import { hasActiveGatewayExecCredential } from "./doctor-gateway-exec-credential.js";
 import {
@@ -53,7 +53,7 @@ type PluginVersionRestartReadiness =
   import("../plugins/plugin-version-drift.js").PluginVersionRestartReadiness;
 
 async function collectWorkspaceStatusPluginVersionReadiness(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   options?: Pick<DoctorOptions, "allowExec" | "deep" | "nonInteractive">;
 }): Promise<PluginVersionRestartReadiness | undefined> {
   if (params.cfg.gateway?.mode === "remote" || !(await shouldManageGatewayService())) {
@@ -178,7 +178,7 @@ export function resolveFinalDoctorHealthContributions(params: {
               message: `Plugin ${failure.pluginId} declared ${failure.metadataKey}, but its checker failed to load: ${failure.detail}`,
               target: failure.pluginId,
               requirement: "declared-channel-package-state-capability-loadable",
-              fixHint: `Rebuild or reinstall plugin ${failure.pluginId}, then rerun \`aurotrone doctor\`.`,
+              fixHint: `Rebuild or reinstall plugin ${failure.pluginId}, then rerun \`max doctor\`.`,
             }));
           },
         },

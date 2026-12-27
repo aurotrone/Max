@@ -144,7 +144,7 @@ function expectFileBytes(directory: string, file: string, expected: Buffer) {
 
 function fakeCrabboxEnv(values: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [`AUROTRONE_FAKE_CRABBOX_${key}`, value]),
+    Object.entries(values).map(([key, value]) => [`MAX_FAKE_CRABBOX_${key}`, value]),
   );
 }
 
@@ -153,7 +153,7 @@ function makeFakeCrabbox(helpText: string): string {
   if (cached) {
     return cached;
   }
-  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-fake-crabbox-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "max-fake-crabbox-"));
   tempDirs.push(binDir);
   writeFakeCrabbox(binDir, helpText);
   fakeCrabboxBinDirs.set(helpText, binDir);
@@ -164,26 +164,26 @@ function writeFakeCrabbox(binDir: string, helpText: string): string {
   mkdirSync(binDir, { recursive: true });
   const crabboxPath = path.join(binDir, "crabbox");
   const stampClaimScript = [
-    "const claimPaths = [process.env.AUROTRONE_FAKE_CRABBOX_CLAIM_PATH, process.env.AUROTRONE_FAKE_CRABBOX_EXTRA_CLAIM_PATH].filter(Boolean);",
-    "for (const claimPath of claimPaths) { const claim = fs.existsSync(claimPath) ? JSON.parse(fs.readFileSync(claimPath, 'utf8')) : { leaseID: process.env.AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID }; claim.repoRoot = process.env.AUROTRONE_FAKE_CRABBOX_CLAIM_REPO_ROOT || process.cwd(); fs.mkdirSync(path.dirname(claimPath), { recursive: true }); fs.writeFileSync(claimPath, JSON.stringify(claim) + '\\n', 'utf8'); }",
+    "const claimPaths = [process.env.MAX_FAKE_CRABBOX_CLAIM_PATH, process.env.MAX_FAKE_CRABBOX_EXTRA_CLAIM_PATH].filter(Boolean);",
+    "for (const claimPath of claimPaths) { const claim = fs.existsSync(claimPath) ? JSON.parse(fs.readFileSync(claimPath, 'utf8')) : { leaseID: process.env.MAX_FAKE_CRABBOX_TIMING_LEASE_ID }; claim.repoRoot = process.env.MAX_FAKE_CRABBOX_CLAIM_REPO_ROOT || process.cwd(); fs.mkdirSync(path.dirname(claimPath), { recursive: true }); fs.writeFileSync(claimPath, JSON.stringify(claim) + '\\n', 'utf8'); }",
     "const timingRequested = args.slice(0, args.indexOf('--') < 0 ? args.length : args.indexOf('--')).some((arg) => /^--?timing-json(?:=true)?$/.test(arg));",
-    "const timingLeaseId = process.env.AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID || (timingRequested && optionValue('provider') === 'blacksmith-testbox' && claimPaths.length === 0 ? optionValue('id') || 'tbx_fixture' : '');",
-    "if (timingLeaseId) process.stderr.write(JSON.stringify({ provider: optionValue('provider') === 'boat' ? 'ascii-box' : optionValue('provider'), leaseId: timingLeaseId, exitCode: Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_RUN_STATUS || '0', 10) }) + '\\n');",
+    "const timingLeaseId = process.env.MAX_FAKE_CRABBOX_TIMING_LEASE_ID || (timingRequested && optionValue('provider') === 'blacksmith-testbox' && claimPaths.length === 0 ? optionValue('id') || 'tbx_fixture' : '');",
+    "if (timingLeaseId) process.stderr.write(JSON.stringify({ provider: optionValue('provider') === 'boat' ? 'ascii-box' : optionValue('provider'), leaseId: timingLeaseId, exitCode: Number.parseInt(process.env.MAX_FAKE_CRABBOX_RUN_STATUS || '0', 10) }) + '\\n');",
   ].join("");
   const signalIgnoringDescendantScript = String.raw`
 import fs from "node:fs";
 let finishing = false;
 for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) {
-  if (process.env.AUROTRONE_FAKE_CRABBOX_DRAIN_INTERRUPT && !process.env.AUROTRONE_FAKE_CRABBOX_DENY_GROUP && signal !== "SIGINT") continue;
+  if (process.env.MAX_FAKE_CRABBOX_DRAIN_INTERRUPT && !process.env.MAX_FAKE_CRABBOX_DENY_GROUP && signal !== "SIGINT") continue;
   process.on(signal, () => {
-    const artifact = process.env.AUROTRONE_FAKE_CRABBOX_DELAYED_ARTIFACT;
+    const artifact = process.env.MAX_FAKE_CRABBOX_DELAYED_ARTIFACT;
     if (!artifact || finishing) return;
     finishing = true;
     const finish = () => setTimeout(() => {
       fs.writeFileSync(artifact, "graceful shutdown\n");
       process.exit(0);
     }, 150);
-    if (!process.env.AUROTRONE_FAKE_CRABBOX_DRAIN_INTERRUPT) return finish();
+    if (!process.env.MAX_FAKE_CRABBOX_DRAIN_INTERRUPT) return finish();
     const watcher = fs.watch(".crabbox/captures", checkPeer);
     function checkPeer() {
       if (!fs.existsSync(artifact + ".detached")) return;
@@ -193,17 +193,17 @@ for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) {
     checkPeer();
   });
 }
-const pidPath = process.env.AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH;
+const pidPath = process.env.MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH;
 const tmpPath = pidPath + ".tmp." + process.pid;
 fs.writeFileSync(tmpPath, String(process.pid));
 fs.renameSync(tmpPath, pidPath);
 if (process.send) { process.send("ready"); process.disconnect(); }
-const release = process.env.AUROTRONE_FAKE_CRABBOX_ESCAPED_RELEASE_PATH;
+const release = process.env.MAX_FAKE_CRABBOX_ESCAPED_RELEASE_PATH;
 if (release) {
   setInterval(() => {
     if (!fs.existsSync(release)) return;
     const content = fs.readFileSync("fixture.txt");
-    if (process.env.AUROTRONE_FAKE_CRABBOX_INTERRUPTED_WRITER === "1") {
+    if (process.env.MAX_FAKE_CRABBOX_INTERRUPTED_WRITER === "1") {
       // Reopen for writing after producer loss, without changing source contents.
       fs.writeFileSync("fixture.txt", content);
     }
@@ -227,35 +227,35 @@ const optionValue = (name) => {
   return index >= 0 ? args[index + 1] || "" : assigned?.slice(assigned.indexOf("=") + 1) || "";
 };
 async function main() {
-  if (process.env.AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG) fs.appendFileSync(process.env.AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG, JSON.stringify(args) + "\n");
+  if (process.env.MAX_FAKE_CRABBOX_INVOCATION_LOG) fs.appendFileSync(process.env.MAX_FAKE_CRABBOX_INVOCATION_LOG, JSON.stringify(args) + "\n");
   if (args[0] === "sync-plan") {
-    const ready = process.env.AUROTRONE_FAKE_CRABBOX_SYNC_PLAN_READY_PATH;
+    const ready = process.env.MAX_FAKE_CRABBOX_SYNC_PLAN_READY_PATH;
     if (ready) {
       const temporary = ready + ".tmp." + process.pid;
       fs.writeFileSync(temporary, JSON.stringify({ pid: process.pid, parentPid: process.ppid, cwd: process.cwd() }));
       fs.renameSync(temporary, ready);
       await new Promise(() => setInterval(() => {}, 1000));
     }
-    const excluded = new Set(JSON.parse(process.env.AUROTRONE_FAKE_CRABBOX_PRIVACY_PATHS || "[]"));
+    const excluded = new Set(JSON.parse(process.env.MAX_FAKE_CRABBOX_PRIVACY_PATHS || "[]"));
     const candidates = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
     const topFiles = [...new Set(candidates)].filter((file) => !excluded.has(file) && fs.existsSync(path.dirname(file)) && (() => { try { return !fs.lstatSync(file).isDirectory(); } catch { return false; } })()).map((file) => ({ path: file }));
-    if (process.env.AUROTRONE_FAKE_CRABBOX_SELECTION_UNKNOWN_PATH) topFiles.push({ path: "not-a-source-candidate.txt" });
-    process.stdout.write(JSON.stringify({ candidate: { files: topFiles.length + Number(process.env.AUROTRONE_FAKE_CRABBOX_SELECTION_COUNT_DELTA || "0") }, topFiles })); return;
+    if (process.env.MAX_FAKE_CRABBOX_SELECTION_UNKNOWN_PATH) topFiles.push({ path: "not-a-source-candidate.txt" });
+    process.stdout.write(JSON.stringify({ candidate: { files: topFiles.length + Number(process.env.MAX_FAKE_CRABBOX_SELECTION_COUNT_DELTA || "0") }, topFiles })); return;
   }
-  if (args[0] === "--version") { console.log(process.env.AUROTRONE_FAKE_CRABBOX_VERSION || "crabbox ${fakeCrabboxVersion}"); return; }
+  if (args[0] === "--version") { console.log(process.env.MAX_FAKE_CRABBOX_VERSION || "crabbox ${fakeCrabboxVersion}"); return; }
   if (args[0] === "providers" && args[1] === "--json") {
     process.stdout.write(JSON.stringify([{ provider: "aws", features: ["ssh"] }, { provider: "blacksmith-testbox", features: [] }]));
     return;
   }
   if (args[0] === "__ssh-transport-owner") {
-    if (process.env.AUROTRONE_FAKE_CRABBOX_TRANSPORT_OWNER_UNSUPPORTED === "1") { process.stderr.write("unexpected argument __ssh-transport-owner\n"); process.exit(2); }
+    if (process.env.MAX_FAKE_CRABBOX_TRANSPORT_OWNER_UNSUPPORTED === "1") { process.stderr.write("unexpected argument __ssh-transport-owner\n"); process.exit(2); }
     if (args[1] === "--help") { process.stdout.write("Usage: crabbox __ssh-transport-owner [provider and target flags]\n  -provider string\n    \tprovider\n  -static-host string\n    \tstatic host\n"); return; }
-    if (process.env.AUROTRONE_FAKE_CRABBOX_TRANSPORT_OWNER_INVOCATION_PATH) fs.writeFileSync(process.env.AUROTRONE_FAKE_CRABBOX_TRANSPORT_OWNER_INVOCATION_PATH, JSON.stringify({ args: args.slice(1), cwd: process.cwd() }));
+    if (process.env.MAX_FAKE_CRABBOX_TRANSPORT_OWNER_INVOCATION_PATH) fs.writeFileSync(process.env.MAX_FAKE_CRABBOX_TRANSPORT_OWNER_INVOCATION_PATH, JSON.stringify({ args: args.slice(1), cwd: process.cwd() }));
     const dir = fs.mkdtempSync("/tmp/cbx-transport-");
     const server = require("node:net").createServer((socket) => {
       socket.resume();
       socket.once("end", async () => {
-        await startLeaseMaster(process.env.AUROTRONE_FAKE_CRABBOX_LEASE_MASTER_PID_PATH);
+        await startLeaseMaster(process.env.MAX_FAKE_CRABBOX_LEASE_MASTER_PID_PATH);
         socket.end("{}\n");
       });
     });
@@ -270,33 +270,33 @@ async function main() {
   if (args[0] === "actions" && args[1] === "hydrate" && args[2] === "--help") { process.stdout.write(${JSON.stringify(`${helpText}${fakeHydrateValueOptionHelp}`)}); return; }
   if (args[0] === "doctor") {
     const provider = optionValue("provider"); const target = optionValue("target"); const windowsMode = optionValue("windows-mode");
-    if (process.env.AUROTRONE_FAKE_CRABBOX_DOCTOR_RESPONSE) {
-      const response = JSON.parse(process.env.AUROTRONE_FAKE_CRABBOX_DOCTOR_RESPONSE);
+    if (process.env.MAX_FAKE_CRABBOX_DOCTOR_RESPONSE) {
+      const response = JSON.parse(process.env.MAX_FAKE_CRABBOX_DOCTOR_RESPONSE);
       process.stdout.write(response.stdout ?? JSON.stringify({ ...response.report, provider }));
       process.stderr.write(response.stderr ?? "");
       process.exit(response.status);
     }
-    if (process.env.AUROTRONE_FAKE_CRABBOX_DOCTOR_PROGRESS) process.stderr.write(process.env.AUROTRONE_FAKE_CRABBOX_DOCTOR_PROGRESS + "\n");
-    await wait(Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_DOCTOR_DELAY_MS || "0", 10));
-    if (process.env.AUROTRONE_FAKE_CRABBOX_EXPECT_DOCTOR_TARGET && target !== process.env.AUROTRONE_FAKE_CRABBOX_EXPECT_DOCTOR_TARGET) { process.stderr.write("doctor target mismatch: got=" + target + "\n"); process.exit(64); }
-    if (process.env.AUROTRONE_FAKE_CRABBOX_EXPECT_DOCTOR_WINDOWS_MODE && windowsMode !== process.env.AUROTRONE_FAKE_CRABBOX_EXPECT_DOCTOR_WINDOWS_MODE) { process.stderr.write("doctor windows mode mismatch: got=" + windowsMode + "\n"); process.exit(64); }
-    const malformed = new Set((process.env.AUROTRONE_FAKE_CRABBOX_MALFORMED_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
+    if (process.env.MAX_FAKE_CRABBOX_DOCTOR_PROGRESS) process.stderr.write(process.env.MAX_FAKE_CRABBOX_DOCTOR_PROGRESS + "\n");
+    await wait(Number.parseInt(process.env.MAX_FAKE_CRABBOX_DOCTOR_DELAY_MS || "0", 10));
+    if (process.env.MAX_FAKE_CRABBOX_EXPECT_DOCTOR_TARGET && target !== process.env.MAX_FAKE_CRABBOX_EXPECT_DOCTOR_TARGET) { process.stderr.write("doctor target mismatch: got=" + target + "\n"); process.exit(64); }
+    if (process.env.MAX_FAKE_CRABBOX_EXPECT_DOCTOR_WINDOWS_MODE && windowsMode !== process.env.MAX_FAKE_CRABBOX_EXPECT_DOCTOR_WINDOWS_MODE) { process.stderr.write("doctor windows mode mismatch: got=" + windowsMode + "\n"); process.exit(64); }
+    const malformed = new Set((process.env.MAX_FAKE_CRABBOX_MALFORMED_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
     if (malformed.has(provider)) { process.stdout.write("{not-json\n"); process.exit(1); }
-    const invalid = new Set((process.env.AUROTRONE_FAKE_CRABBOX_INVALID_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
+    const invalid = new Set((process.env.MAX_FAKE_CRABBOX_INVALID_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
     if (invalid.has(provider)) { process.stdout.write(JSON.stringify({ ok: true, provider, checks: [{ status: "ok" }] }) + "\n"); return; }
-    const mismatched = new Set((process.env.AUROTRONE_FAKE_CRABBOX_MISMATCHED_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
+    const mismatched = new Set((process.env.MAX_FAKE_CRABBOX_MISMATCHED_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
     if (mismatched.has(provider)) { process.stdout.write(JSON.stringify({ ok: true, provider: "wrong-provider", checks: [{ status: "ok", check: "broker" }] }) + "\n"); return; }
-    const inconsistent = new Set((process.env.AUROTRONE_FAKE_CRABBOX_INCONSISTENT_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
+    const inconsistent = new Set((process.env.MAX_FAKE_CRABBOX_INCONSISTENT_DOCTOR_PROVIDERS || "").split(",").filter(Boolean));
     if (inconsistent.has(provider)) { process.stdout.write(JSON.stringify({ ok: true, provider, checks: [{ status: "ok", check: "broker" }] }) + "\n"); process.exit(1); }
     const managed = new Set(["aws", "azure", "daytona"]).has(provider);
-    const missingBroker = new Set((process.env.AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS || "").split(",").filter(Boolean));
-    const providerUnauthorized = new Set((process.env.AUROTRONE_FAKE_CRABBOX_PROVIDER_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
+    const missingBroker = new Set((process.env.MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS || "").split(",").filter(Boolean));
+    const providerUnauthorized = new Set((process.env.MAX_FAKE_CRABBOX_PROVIDER_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
     if (providerUnauthorized.has(provider)) { process.stdout.write(JSON.stringify({ ok: false, provider, checks: [{ status: "ok", check: "broker" }, { status: "failed", check: "provider", message: "class=broker_auth hint=crabbox_login unauthorized", details: { class: "broker_auth", hint: "crabbox_login" } }] }) + "\n"); process.exit(1); }
-    const unclassifiedUnauthorized = new Set((process.env.AUROTRONE_FAKE_CRABBOX_UNCLASSIFIED_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
+    const unclassifiedUnauthorized = new Set((process.env.MAX_FAKE_CRABBOX_UNCLASSIFIED_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
     if (unclassifiedUnauthorized.has(provider)) { process.stdout.write(JSON.stringify({ ok: false, provider, checks: [{ status: "failed", check: "broker", message: "coordinator GET /v1/whoami: http 401: unauthorized" }] }) + "\n"); process.exit(1); }
-    const unauthorized = new Set((process.env.AUROTRONE_FAKE_CRABBOX_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
+    const unauthorized = new Set((process.env.MAX_FAKE_CRABBOX_UNAUTHORIZED_PROVIDERS || "").split(",").filter(Boolean));
     if (unauthorized.has(provider)) { process.stdout.write(JSON.stringify({ ok: false, provider, checks: [{ status: "failed", check: "broker", message: "class=broker_auth hint=crabbox_login unauthorized", details: { class: "broker_auth", hint: "crabbox_login" } }] }) + "\n"); process.exit(1); }
-    const unready = new Set((process.env.AUROTRONE_FAKE_CRABBOX_UNREADY_PROVIDERS || "").split(",").filter(Boolean));
+    const unready = new Set((process.env.MAX_FAKE_CRABBOX_UNREADY_PROVIDERS || "").split(",").filter(Boolean));
     const ready = !unready.has(provider) && (!managed || !missingBroker.has(provider)); const checks = [];
     if (managed && !missingBroker.has(provider)) checks.push({ status: "ok", check: "broker", details: { auth: "token" } });
     checks.push({ status: ready ? "ok" : "failed", check: "provider", details: { provider } });
@@ -304,66 +304,66 @@ async function main() {
     process.exit(ready ? 0 : 1);
   }
   if (args[0] === "run" || args[0] === "warmup") { ${stampClaimScript} }
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_RUN_IDENTITY_PATH) fs.writeFileSync(process.env.AUROTRONE_FAKE_CRABBOX_RUN_IDENTITY_PATH, JSON.stringify({ pid: process.pid, parentPid: process.ppid, cwd: process.cwd() }));
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACT_LINKS) {
-    for (const [file, target] of Object.entries(JSON.parse(process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACT_LINKS))) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.symlinkSync(target, file); }
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_RUN_IDENTITY_PATH) fs.writeFileSync(process.env.MAX_FAKE_CRABBOX_RUN_IDENTITY_PATH, JSON.stringify({ pid: process.pid, parentPid: process.ppid, cwd: process.cwd() }));
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_ARTIFACT_LINKS) {
+    for (const [file, target] of Object.entries(JSON.parse(process.env.MAX_FAKE_CRABBOX_ARTIFACT_LINKS))) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.symlinkSync(target, file); }
   }
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACTS) {
-    for (const [file, bytes] of Object.entries(JSON.parse(process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACTS))) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(bytes, "base64")); }
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_ARTIFACTS) {
+    for (const [file, bytes] of Object.entries(JSON.parse(process.env.MAX_FAKE_CRABBOX_ARTIFACTS))) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(bytes, "base64")); }
   }
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACT_FIFO) execFileSync("mkfifo", [process.env.AUROTRONE_FAKE_CRABBOX_ARTIFACT_FIFO]);
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_CORRUPT_CLAIM === "1") fs.writeFileSync(process.env.AUROTRONE_FAKE_CRABBOX_CLAIM_PATH, "{corrupt claim");
-  const runStatus = Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_RUN_STATUS || "0", 10); if (args[0] === "run" && runStatus !== 0) { process.stdout.write(JSON.stringify({ args, cwd: process.cwd() }) + "\n"); process.stderr.write("fake run failure\n"); process.exit(runStatus); }
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_ARTIFACT_FIFO) execFileSync("mkfifo", [process.env.MAX_FAKE_CRABBOX_ARTIFACT_FIFO]);
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_CORRUPT_CLAIM === "1") fs.writeFileSync(process.env.MAX_FAKE_CRABBOX_CLAIM_PATH, "{corrupt claim");
+  const runStatus = Number.parseInt(process.env.MAX_FAKE_CRABBOX_RUN_STATUS || "0", 10); if (args[0] === "run" && runStatus !== 0) { process.stdout.write(JSON.stringify({ args, cwd: process.cwd() }) + "\n"); process.stderr.write("fake run failure\n"); process.exit(runStatus); }
   if (args[0] === "config" && args[1] === "show" && args.includes("--json")) {
-    const status = Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_CONFIG_STATUS || "0", 10);
+    const status = Number.parseInt(process.env.MAX_FAKE_CRABBOX_CONFIG_STATUS || "0", 10);
     if (status !== 0) { process.stderr.write("config unavailable\n"); process.exit(status); }
-    process.stdout.write(Object.hasOwn(process.env, "AUROTRONE_FAKE_CRABBOX_CONFIG_JSON") ? process.env.AUROTRONE_FAKE_CRABBOX_CONFIG_JSON : '{"coordinator":"configured-broker","brokerMode":"managed","brokerAuth":"configured"}');
+    process.stdout.write(Object.hasOwn(process.env, "MAX_FAKE_CRABBOX_CONFIG_JSON") ? process.env.MAX_FAKE_CRABBOX_CONFIG_JSON : '{"coordinator":"configured-broker","brokerMode":"managed","brokerAuth":"configured"}');
     return;
   }
   if (args[0] === "whoami") {
-    await wait(Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_WHOAMI_DELAY_MS || "0", 10));
-    const status = Number.parseInt(process.env.AUROTRONE_FAKE_CRABBOX_WHOAMI_STATUS || "0", 10);
+    await wait(Number.parseInt(process.env.MAX_FAKE_CRABBOX_WHOAMI_DELAY_MS || "0", 10));
+    const status = Number.parseInt(process.env.MAX_FAKE_CRABBOX_WHOAMI_STATUS || "0", 10);
     if (status !== 0) { process.stderr.write('coordinator GET /v1/whoami: http 401: {"error":"unauthorized"}\n'); process.exit(status); }
     process.stdout.write("fake-crabbox-user\n"); return;
   }
   const scriptIndex = args.findIndex((arg) => arg === "--script" || arg === "-script"); const scriptPath = scriptIndex >= 0 ? args[scriptIndex + 1] : "";
   const scriptContent = scriptPath ? fs.readFileSync(scriptPath, "utf8") : "";
-  if (process.env.AUROTRONE_FAKE_CRABBOX_DELETE_CWD_AND_EXIT === "1") {
+  if (process.env.MAX_FAKE_CRABBOX_DELETE_CWD_AND_EXIT === "1") {
     await wait(100); const deletedCwd = process.cwd(); process.chdir(path.parse(deletedCwd).root || "/");
     fs.rmSync(deletedCwd, { recursive: true, force: true }); process.exit(0);
   }
-  if (process.env.AUROTRONE_FAKE_CRABBOX_DELETE_CWD_ONCE === "1") {
+  if (process.env.MAX_FAKE_CRABBOX_DELETE_CWD_ONCE === "1") {
     const deletedCwd = process.cwd(); process.chdir(path.parse(deletedCwd).root || "/");
     fs.rmSync(deletedCwd, { recursive: true, force: true }); let attempts = 1000;
     while (attempts-- > 0 && !fs.existsSync(deletedCwd)) await wait(10);
     if (!fs.existsSync(deletedCwd)) { process.stderr.write("cwd was not restored: " + deletedCwd + "\n"); process.exit(66); }
     process.chdir(deletedCwd);
   }
-  if (process.env.AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH) {
-    const escaped = Boolean(process.env.AUROTRONE_FAKE_CRABBOX_ESCAPED_RELEASE_PATH);
-    const drainInterrupt = process.env.AUROTRONE_FAKE_CRABBOX_DRAIN_INTERRUPT;
+  if (process.env.MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH) {
+    const escaped = Boolean(process.env.MAX_FAKE_CRABBOX_ESCAPED_RELEASE_PATH);
+    const drainInterrupt = process.env.MAX_FAKE_CRABBOX_DRAIN_INTERRUPT;
     if (drainInterrupt) {
       const peer = spawn(process.execPath, ["--input-type=module", "--eval", ${JSON.stringify(signalIgnoringDescendantScript)}], {
         detached: true, stdio: ["ignore", "ignore", "inherit", "ipc"],
-        env: { ...process.env, AUROTRONE_FAKE_CRABBOX_DRAIN_INTERRUPT: "",
-          AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH: process.env.AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH + ".detached",
-          AUROTRONE_FAKE_CRABBOX_DELAYED_ARTIFACT: process.env.AUROTRONE_FAKE_CRABBOX_DELAYED_ARTIFACT + ".detached" },
+        env: { ...process.env, MAX_FAKE_CRABBOX_DRAIN_INTERRUPT: "",
+          MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH: process.env.MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH + ".detached",
+          MAX_FAKE_CRABBOX_DELAYED_ARTIFACT: process.env.MAX_FAKE_CRABBOX_DELAYED_ARTIFACT + ".detached" },
       });
       await require("node:events").once(peer, "message");
     }
-    const child = spawn(process.execPath, ["--input-type=module", "--eval", ${JSON.stringify(signalIgnoringDescendantScript)}], { detached: escaped && !process.env.AUROTRONE_FAKE_CRABBOX_SAME_GROUP, stdio: escaped || drainInterrupt ? ["ignore", "ignore", "inherit", "ipc"] : "ignore" });
-    if (process.env.AUROTRONE_FAKE_CRABBOX_INTERRUPTED_WRITER === "1") {
-      const release = process.env.AUROTRONE_FAKE_CRABBOX_ESCAPED_RELEASE_PATH;
+    const child = spawn(process.execPath, ["--input-type=module", "--eval", ${JSON.stringify(signalIgnoringDescendantScript)}], { detached: escaped && !process.env.MAX_FAKE_CRABBOX_SAME_GROUP, stdio: escaped || drainInterrupt ? ["ignore", "ignore", "inherit", "ipc"] : "ignore" });
+    if (process.env.MAX_FAKE_CRABBOX_INTERRUPTED_WRITER === "1") {
+      const release = process.env.MAX_FAKE_CRABBOX_ESCAPED_RELEASE_PATH;
       // Keep the kernel owner waiting while the leaf independently reopens.
       const timer = setInterval(() => { if (fs.existsSync(release + ".read")) clearInterval(timer); }, 10);
     } else if (escaped || drainInterrupt) child.once("message", () => {
-      if (process.env.AUROTRONE_FAKE_CRABBOX_SIGNAL_EXIT === "1") process.kill(process.pid, "SIGTERM");
-      else process.exit(Number(process.env.AUROTRONE_FAKE_CRABBOX_WRITER_EXIT || "0"));
+      if (process.env.MAX_FAKE_CRABBOX_SIGNAL_EXIT === "1") process.kill(process.pid, "SIGTERM");
+      else process.exit(Number(process.env.MAX_FAKE_CRABBOX_WRITER_EXIT || "0"));
     });
     else setInterval(() => {}, 1000);
     return;
   }
-  if (args[0] === "run" && process.env.AUROTRONE_FAKE_CRABBOX_LEASE_MASTER_PID_PATH) {
+  if (args[0] === "run" && process.env.MAX_FAKE_CRABBOX_LEASE_MASTER_PID_PATH) {
     const owner = process.env.CRABBOX_SSH_TRANSPORT_OWNER;
     if (owner) {
       const socket = require("node:net").createConnection(owner);
@@ -371,20 +371,20 @@ async function main() {
       socket.resume();
       await require("node:events").once(socket, "close");
     } else {
-      await startLeaseMaster(process.env.AUROTRONE_FAKE_CRABBOX_LEASE_MASTER_PID_PATH);
+      await startLeaseMaster(process.env.MAX_FAKE_CRABBOX_LEASE_MASTER_PID_PATH);
     }
   }
-  const bundlePath = ".aurotrone-crabbox-changed-gate.bundle";
-  if (process.env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE) {
+  const bundlePath = ".max-crabbox-changed-gate.bundle";
+  if (process.env.MAX_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE) {
     const git = (args) => execFileSync("git", args, { encoding: "utf8" }).trim();
     const changed = git(["diff", "--name-only", "--no-renames", "main"]).split("\n").filter(Boolean);
-    fs.writeFileSync(process.env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE, JSON.stringify({
+    fs.writeFileSync(process.env.MAX_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE, JSON.stringify({
       base: git(["rev-parse", "main"]), source: git(["rev-parse", "HEAD"]),
       head: fs.readFileSync(".git/HEAD", "utf8").trim(),
       changed,
     }));
   }
-  if (process.env.AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO) fs.copyFileSync(bundlePath, process.env.AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO);
+  if (process.env.MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO) fs.copyFileSync(bundlePath, process.env.MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO);
   process.stdout.write(JSON.stringify({ args, cwd: process.cwd(), scriptContent }) + "\n");
 }
 main().catch((error) => { process.stderr.write(String(error?.stack || error) + "\n"); process.exit(1); });`;
@@ -398,10 +398,10 @@ main().catch((error) => { process.stderr.write(String(error?.stack || error) + "
       crabboxPath,
       [
         'if [ "$#" -eq 1 ] && [ "$1" = "--version" ]; then',
-        '  if [ -n "${AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG:-}" ]; then',
-        `    printf '%s\\n' '["--version"]' >> "$AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG"`,
+        '  if [ -n "${MAX_FAKE_CRABBOX_INVOCATION_LOG:-}" ]; then',
+        `    printf '%s\\n' '["--version"]' >> "$MAX_FAKE_CRABBOX_INVOCATION_LOG"`,
         "  fi",
-        `  printf '%s\\n' "\${AUROTRONE_FAKE_CRABBOX_VERSION:-crabbox ${fakeCrabboxVersion}}"`,
+        `  printf '%s\\n' "\${MAX_FAKE_CRABBOX_VERSION:-crabbox ${fakeCrabboxVersion}}"`,
         "  exit 0",
         "fi",
         'if [ "$#" -eq 2 ] && [ "$1" = "run" ] && [ "$2" = "--help" ]; then',
@@ -417,9 +417,9 @@ main().catch((error) => { process.stderr.write(String(error?.stack || error) + "
         "  exit 0",
         "fi",
         'if [ "$#" -eq 3 ] && [ "$1" = "config" ] && [ "$2" = "show" ] && [ "$3" = "--json" ] &&',
-        '  [ -z "${AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG:-}" ] && [ "${AUROTRONE_FAKE_CRABBOX_CONFIG_STATUS:-0}" = 0 ]; then',
-        '  if [ "${AUROTRONE_FAKE_CRABBOX_CONFIG_JSON+x}" = x ]; then',
-        "    printf '%s' \"$AUROTRONE_FAKE_CRABBOX_CONFIG_JSON\"",
+        '  [ -z "${MAX_FAKE_CRABBOX_INVOCATION_LOG:-}" ] && [ "${MAX_FAKE_CRABBOX_CONFIG_STATUS:-0}" = 0 ]; then',
+        '  if [ "${MAX_FAKE_CRABBOX_CONFIG_JSON+x}" = x ]; then',
+        "    printf '%s' \"$MAX_FAKE_CRABBOX_CONFIG_JSON\"",
         "  else",
         `    printf '%s' ${shellQuote('{"coordinator":"configured-broker","brokerMode":"managed","brokerAuth":"configured"}')}`,
         "  fi",
@@ -430,7 +430,7 @@ main().catch((error) => { process.stderr.write(String(error?.stack || error) + "
         '  case "$arg" in --artifact-glob|-artifact-glob|--script|-script|--timing-json|-timing-json|--timing-json=*|-timing-json=*) fast_run=0 ;; esac',
         "done",
         'if { [ "$1" = "run" ] || [ "$1" = "warmup" ]; } && [ "$fast_run" -eq 1 ] &&',
-        '  [ -z "${AUROTRONE_FAKE_CRABBOX_CLAIM_PATH:-}${AUROTRONE_FAKE_CRABBOX_EXTRA_CLAIM_PATH:-}${AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID:-}${AUROTRONE_FAKE_CRABBOX_RUN_STATUS:-}${AUROTRONE_FAKE_CRABBOX_DELETE_CWD_AND_EXIT:-}${AUROTRONE_FAKE_CRABBOX_DELETE_CWD_ONCE:-}${AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH:-}${AUROTRONE_FAKE_CRABBOX_RUN_IDENTITY_PATH:-}${AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO:-}${AUROTRONE_FAKE_CRABBOX_LEASE_MASTER_PID_PATH:-}" ]; then',
+        '  [ -z "${MAX_FAKE_CRABBOX_CLAIM_PATH:-}${MAX_FAKE_CRABBOX_EXTRA_CLAIM_PATH:-}${MAX_FAKE_CRABBOX_TIMING_LEASE_ID:-}${MAX_FAKE_CRABBOX_RUN_STATUS:-}${MAX_FAKE_CRABBOX_DELETE_CWD_AND_EXIT:-}${MAX_FAKE_CRABBOX_DELETE_CWD_ONCE:-}${MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH:-}${MAX_FAKE_CRABBOX_RUN_IDENTITY_PATH:-}${MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO:-}${MAX_FAKE_CRABBOX_LEASE_MASTER_PID_PATH:-}" ]; then',
         `  printf '${fakeCrabboxProtocol}\\000%s\\000' "$#"`,
         "  printf '%s\\000' \"$@\"",
         "  printf '%s\\000\\000' \"$PWD\"",
@@ -444,7 +444,7 @@ main().catch((error) => { process.stderr.write(String(error?.stack || error) + "
 }
 
 function makeSlowHelpCrabbox(helpText: string, delayMs: number): string {
-  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-slow-help-crabbox-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "max-slow-help-crabbox-"));
   tempDirs.push(binDir);
   const crabboxPath = path.join(binDir, "crabbox");
   const runHelpText = `${helpText}${fakeRunValueOptionHelp}`;
@@ -465,7 +465,7 @@ function testTimingPreload(options: { clockScale?: number; spawnTimeoutMs?: numb
   const key = JSON.stringify(options);
   let preloadPath = timingPreloads.get(key);
   if (!preloadPath) {
-    const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-timing-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "max-crabbox-timing-"));
     tempDirs.push(dir);
     preloadPath = path.join(dir, "preload.cjs");
     const script: string[] = [];
@@ -564,7 +564,7 @@ function makeFakeGit(
   if (cached) {
     return cached;
   }
-  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-fake-git-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "max-fake-git-"));
   tempDirs.push(binDir);
   const gitPath = path.join(binDir, "git");
   const script = String.raw`
@@ -578,11 +578,11 @@ if (args[0] === "worktree" && args[1] === "add") {
 }
 if (args[0] === "-C" && args[2] === "sparse-checkout" && args[3] === "disable") process.exit(0);
 if (args[0] === "-C" && args[2] === "rev-parse") {
-  const value = args[3] === "HEAD" ? process.env.AUROTRONE_FAKE_GIT_HEAD_SHA || "def456" : args[3] === "HEAD^{tree}" ? process.env.AUROTRONE_FAKE_GIT_HEAD_TREE_SHA || "tree456" : args[3].endsWith("^{tree}") ? process.env.AUROTRONE_FAKE_GIT_BASE_TREE_SHA || "base-tree123" : process.env.AUROTRONE_FAKE_GIT_BASE_SHA || "abc123";
+  const value = args[3] === "HEAD" ? process.env.MAX_FAKE_GIT_HEAD_SHA || "def456" : args[3] === "HEAD^{tree}" ? process.env.MAX_FAKE_GIT_HEAD_TREE_SHA || "tree456" : args[3].endsWith("^{tree}") ? process.env.MAX_FAKE_GIT_BASE_TREE_SHA || "base-tree123" : process.env.MAX_FAKE_GIT_BASE_SHA || "abc123";
   process.stdout.write(value + "\n"); process.exit(0);
 }
 if (args[0] === "worktree" && args[1] === "remove") { fs.rmSync(args[3], { recursive: true, force: true }); process.exit(0); }
-const response = new Map(Object.entries(JSON.parse(process.env.AUROTRONE_FAKE_GIT_RESPONSES || "{}"))).get(args.join("\u0000"));
+const response = new Map(Object.entries(JSON.parse(process.env.MAX_FAKE_GIT_RESPONSES || "{}"))).get(args.join("\u0000"));
 // Fingerprinting reads actual install index/object facts; routing decisions remain stubbed.
 if (!response && ["ls-files", "cat-file"].includes(args[0])) {
   const result = require("node:child_process").spawnSync("git", args, { env: { ...process.env, PATH: ${JSON.stringify(process.env.PATH ?? "")} }, stdio: "inherit" });
@@ -662,10 +662,10 @@ function wrapperEnv(helpText: string, options: WrapperOptions): NodeJS.ProcessEn
     CRABBOX_DEFAULT_CLASS: "",
     CRABBOX_SERVER_TYPE: "",
     CRABBOX_CONFIG: "",
-    AUROTRONE_CRABBOX_ALLOW_DIRECT_AWS: "",
-    AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES: "0",
-    AUROTRONE_CRABBOX_SYNC_TMPDIR: artifactTempDirs.make("aurotrone-crabbox-wrapper-sync-"),
-    AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
+    MAX_CRABBOX_ALLOW_DIRECT_AWS: "",
+    MAX_CRABBOX_SYNC_MIN_FREE_BYTES: "0",
+    MAX_CRABBOX_SYNC_TMPDIR: artifactTempDirs.make("max-crabbox-wrapper-sync-"),
+    MAX_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
     ...(options.configJson
       ? fakeCrabboxEnv({
           CONFIG_JSON: JSON.stringify({
@@ -678,7 +678,7 @@ function wrapperEnv(helpText: string, options: WrapperOptions): NodeJS.ProcessEn
       ? fakeCrabboxEnv({ CONFIG_STATUS: String(options.configStatus) })
       : {}),
     ...options.env,
-    AUROTRONE_FAKE_GIT_RESPONSES: JSON.stringify(gitResponses),
+    MAX_FAKE_GIT_RESPONSES: JSON.stringify(gitResponses),
   };
 }
 
@@ -688,7 +688,7 @@ type FakeCrabboxOutput = {
   scriptContent?: string;
 };
 
-const fakeCrabboxProtocol = "AUROTRONE_FAKE_CRABBOX_V1";
+const fakeCrabboxProtocol = "MAX_FAKE_CRABBOX_V1";
 
 function parseFakeCrabboxOutput(result: ReturnType<typeof runWrapper>): FakeCrabboxOutput {
   if (result.stdout.startsWith(`${fakeCrabboxProtocol}\0`)) {
@@ -704,7 +704,7 @@ function parseFakeCrabboxOutput(result: ReturnType<typeof runWrapper>): FakeCrab
 }
 
 function makeInvocationLog(): string {
-  const dir = invocationLogTempDirs.make("aurotrone-crabbox-invocations-");
+  const dir = invocationLogTempDirs.make("max-crabbox-invocations-");
   return path.join(dir, "invocations.jsonl");
 }
 
@@ -825,7 +825,7 @@ function directBrokerConfig(provider: string): Record<string, unknown> {
 }
 
 function makeClaimFixture() {
-  const home = makeTempDir(tempDirs, "aurotrone-crabbox-home-", tmpdir());
+  const home = makeTempDir(tempDirs, "max-crabbox-home-", tmpdir());
   const stateRoot = path.join(home, ".local", "state");
   const claimsDir = path.join(stateRoot, "crabbox", "claims");
   mkdirSync(claimsDir, { recursive: true });
@@ -948,7 +948,7 @@ function expectMirrorDirectories(syncRoot: string, repository: string, allocatio
   const id = readFileSync(path.join(slot, "stage"), "utf8").trim();
   expect(id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u);
   if (allocation) {
-    expect(path.basename(allocation)).toBe(`aurotrone-crabbox-sync-${id}`);
+    expect(path.basename(allocation)).toBe(`max-crabbox-sync-${id}`);
   }
   expect(readdirSync(syncRoot).toSorted()).toEqual(
     ["mirrors", ...(allocation ? [path.basename(allocation)] : [])].toSorted(),
@@ -1046,7 +1046,7 @@ async function runWrapperCleanupProof(
         renameSync(ownerPath, original);
         writeFileSync(
           ownerPath,
-          `import { installKillGroupSeccompFilter } from ${JSON.stringify(pathToFileURL(require.resolve("@aurotrone/proc-safe/test-support")).href)};
+          `import { installKillGroupSeccompFilter } from ${JSON.stringify(pathToFileURL(require.resolve("@max/proc-safe/test-support")).href)};
 installKillGroupSeccompFilter();
 await import(${JSON.stringify(pathToFileURL(original).href)});`,
         );
@@ -1175,8 +1175,8 @@ if (entry === ${JSON.stringify(implementationPath)}) {
       const selected = ${Boolean(preparationCleanupFailure)}
         ? fs.existsSync(${JSON.stringify(preparationPath)}) && target === path.dirname(JSON.parse(fs.readFileSync(${JSON.stringify(preparationPath)}, "utf8")).cwd)
         : ${scriptRemoval}
-          ? path.dirname(target) === ${JSON.stringify(scriptTmpRoot)} && path.basename(target).startsWith("aurotrone-crabbox-source-script-")
-          : (path.basename(target) === "payload" && path.dirname(path.dirname(target)) === ${JSON.stringify(syncRoot)} && path.basename(path.dirname(target)).startsWith("aurotrone-crabbox-sync-")) || (path.dirname(target) === ${JSON.stringify(syncRoot)} && path.basename(target).startsWith("aurotrone-crabbox-sync-"));
+          ? path.dirname(target) === ${JSON.stringify(scriptTmpRoot)} && path.basename(target).startsWith("max-crabbox-source-script-")
+          : (path.basename(target) === "payload" && path.dirname(path.dirname(target)) === ${JSON.stringify(syncRoot)} && path.basename(path.dirname(target)).startsWith("max-crabbox-sync-")) || (path.dirname(target) === ${JSON.stringify(syncRoot)} && path.basename(target).startsWith("max-crabbox-sync-"));
       if (selected) {
         fs.writeFileSync(${JSON.stringify(removalFailurePath)}, JSON.stringify({ path: target }));
         throw Object.assign(new Error("fixture removal denied"), { code: "EACCES", path: target });
@@ -1213,25 +1213,25 @@ if (entry === ${JSON.stringify(implementationPath)}) {
         ].join(path.delimiter),
         CRABBOX_PROVIDER: "",
         PNPM_CONFIG_MODULES_DIR: path.join(repoRoot, "node_modules"),
-        AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: retainedLease ? claimPath : "",
-        AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID: retainedLease ? leaseId : "",
-        AUROTRONE_FAKE_CRABBOX_DESCENDANT_PID_PATH: hasDescendant ? descendantPidPath : "",
-        AUROTRONE_FAKE_CRABBOX_RUN_IDENTITY_PATH: identityPath,
-        AUROTRONE_FAKE_CRABBOX_SYNC_PLAN_READY_PATH:
+        MAX_FAKE_CRABBOX_CLAIM_PATH: retainedLease ? claimPath : "",
+        MAX_FAKE_CRABBOX_TIMING_LEASE_ID: retainedLease ? leaseId : "",
+        MAX_FAKE_CRABBOX_DESCENDANT_PID_PATH: hasDescendant ? descendantPidPath : "",
+        MAX_FAKE_CRABBOX_RUN_IDENTITY_PATH: identityPath,
+        MAX_FAKE_CRABBOX_SYNC_PLAN_READY_PATH:
           proof.kind === "preparation" ? preparationPath : "",
-        AUROTRONE_FAKE_CRABBOX_ESCAPED_RELEASE_PATH: proof.kind === "escaped" ? releasePath : "",
-        AUROTRONE_FAKE_CRABBOX_SAME_GROUP: proof.kind === "escaped" && proof.sameGroup ? "1" : "",
-        AUROTRONE_FAKE_CRABBOX_INTERRUPTED_WRITER: interruptedWriter ? "1" : "",
-        AUROTRONE_FAKE_CRABBOX_SIGNAL_EXIT: signalExit ? "1" : "",
-        AUROTRONE_FAKE_CRABBOX_WRITER_EXIT: failedWriter ? "23" : "0",
-        AUROTRONE_FAKE_CRABBOX_DRAIN_INTERRUPT: drainInterrupt ? "1" : "",
-        AUROTRONE_FAKE_CRABBOX_DENY_GROUP: denyGroup ? "1" : "",
-        AUROTRONE_FAKE_CRABBOX_DELAYED_ARTIFACT: cooperative ? ".crabbox/captures/shutdown.txt" : "",
-        AUROTRONE_FAKE_CRABBOX_RUN_STATUS: proof.kind === "removal" ? String(proof.exitCode) : "0",
+        MAX_FAKE_CRABBOX_ESCAPED_RELEASE_PATH: proof.kind === "escaped" ? releasePath : "",
+        MAX_FAKE_CRABBOX_SAME_GROUP: proof.kind === "escaped" && proof.sameGroup ? "1" : "",
+        MAX_FAKE_CRABBOX_INTERRUPTED_WRITER: interruptedWriter ? "1" : "",
+        MAX_FAKE_CRABBOX_SIGNAL_EXIT: signalExit ? "1" : "",
+        MAX_FAKE_CRABBOX_WRITER_EXIT: failedWriter ? "23" : "0",
+        MAX_FAKE_CRABBOX_DRAIN_INTERRUPT: drainInterrupt ? "1" : "",
+        MAX_FAKE_CRABBOX_DENY_GROUP: denyGroup ? "1" : "",
+        MAX_FAKE_CRABBOX_DELAYED_ARTIFACT: cooperative ? ".crabbox/captures/shutdown.txt" : "",
+        MAX_FAKE_CRABBOX_RUN_STATUS: proof.kind === "removal" ? String(proof.exitCode) : "0",
         ...(proof.kind === "escaped" && (!outcome || interruptedWriter)
-          ? { VITEST: "true", AUROTRONE_TEST_CRABBOX_CHILD_KILL_GRACE_MS: "100" }
+          ? { VITEST: "true", MAX_TEST_CRABBOX_CHILD_KILL_GRACE_MS: "100" }
           : {}),
-        AUROTRONE_FAKE_CRABBOX_ARTIFACTS: JSON.stringify({
+        MAX_FAKE_CRABBOX_ARTIFACTS: JSON.stringify({
           [capturePath]: captureBytes.toString("base64"),
           ...(proof.kind === "removal" && proof.target === "source"
             ? {
@@ -1354,7 +1354,7 @@ if (child.pid) {
 }
 child.once("error", (error) => { console.error(error); process.exit(1); });
 child.once("exit", (code, signal) => {
-  process.stdout.write("\\naurotrone-pnpm-exit:" + JSON.stringify({ status: code, signal }) + "\\n");
+  process.stdout.write("\\nmax-pnpm-exit:" + JSON.stringify({ status: code, signal }) + "\\n");
 });
 `,
         );
@@ -1385,7 +1385,7 @@ child.once("exit", (code, signal) => {
           });
           terminal.onData((data) => {
             output += data;
-            const receipt = /\r?\naurotrone-pnpm-exit:(\{[^\r\n]+\})\r?\n/u.exec(output);
+            const receipt = /\r?\nmax-pnpm-exit:(\{[^\r\n]+\})\r?\n/u.exec(output);
             if (receipt?.[1]) {
               output = output.replace(receipt[0], "");
               reportExit(JSON.parse(receipt[1]));
@@ -1651,7 +1651,7 @@ child.once("exit", (code, signal) => {
             expect(existsSync(syncRoot) ? readdirSync(syncRoot) : []).toEqual([]);
           }
           expect(
-            readdirSync(scriptTmpRoot).filter((name) => name.startsWith("aurotrone-crabbox-")),
+            readdirSync(scriptTmpRoot).filter((name) => name.startsWith("max-crabbox-")),
           ).toEqual([]);
           if (preparationIdentity) {
             expect(isProcessAlive(preparationIdentity.pid)).toBe(false);
@@ -1752,7 +1752,7 @@ child.once("exit", (code, signal) => {
             } else {
               expect(output).toContain("remote script cleanup failed");
               expect(
-                readdirSync(scriptTmpRoot).filter((name) => name.startsWith("aurotrone-crabbox-")),
+                readdirSync(scriptTmpRoot).filter((name) => name.startsWith("max-crabbox-")),
               ).toEqual([path.basename(failedPath)]);
               expectOnlySourceMirror(syncRoot, producer);
             }
@@ -1943,9 +1943,9 @@ function sourceFixtureEnv(home: string, syncRoot: string) {
     GIT_AUTHOR_EMAIL: "fixture@example.invalid",
     GIT_COMMITTER_NAME: "Fixture",
     GIT_COMMITTER_EMAIL: "fixture@example.invalid",
-    AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
-    AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRoot,
-    AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES: "0",
+    MAX_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
+    MAX_CRABBOX_SYNC_TMPDIR: syncRoot,
+    MAX_CRABBOX_SYNC_MIN_FREE_BYTES: "0",
   };
 }
 
@@ -1958,7 +1958,7 @@ function expectGroupedShellCommand(remoteCommand: string, command: string): void
 }
 
 function expectMacosJsBootstrap(remoteCommand: string, command: string): void {
-  expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_macos_js");
+  expect(remoteCommand).toContain("max_crabbox_bootstrap_macos_js");
   expectGroupedShellCommand(remoteCommand, command);
 }
 
@@ -1968,9 +1968,9 @@ function expectMacosPackageCommand(
   beforeGrouped?: (remoteCommand: string) => void,
 ): void {
   expect(output.args).toContain("--shell");
-  expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_macos_js");
+  expect(remoteCommand).toContain("max_crabbox_bootstrap_macos_js");
   expect(remoteCommand).toContain("pnpm --version >&2");
-  expect(remoteCommand).toContain("aurotrone_crabbox_require_macos_swift_63");
+  expect(remoteCommand).toContain("max_crabbox_require_macos_swift_63");
   beforeGrouped?.(remoteCommand);
   expectGroupedShellCommand(remoteCommand, command);
 }
@@ -2044,13 +2044,13 @@ function runDelegatedClaim(args: string[], env: Record<string, string>) {
   if (process.platform === "win32") {
     return runDefaultWrapper(args, { ...cleanSparseSyncOptions, env });
   }
-  const physicalSyncRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-sync-physical-"));
+  const physicalSyncRoot = mkdtempSync(path.join(tmpdir(), "max-crabbox-sync-physical-"));
   const syncRootAlias = `${physicalSyncRoot}-alias`;
   symlinkSync(physicalSyncRoot, syncRootAlias, "dir");
   tempDirs.push(syncRootAlias, physicalSyncRoot);
   const result = runDefaultWrapper(args, {
     ...cleanSparseSyncOptions,
-    env: { ...env, AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRootAlias },
+    env: { ...env, MAX_CRABBOX_SYNC_TMPDIR: syncRootAlias },
   });
   if (result.stdout.trim()) {
     expect(
@@ -2061,7 +2061,7 @@ function runDelegatedClaim(args: string[], env: Record<string, string>) {
 }
 
 const remoteChangedGateEnvPrefix =
-  "AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1 AUROTRONE_CHANGED_LANES_RAW_SYNC=1 CI=1";
+  "MAX_CHECK_CHANGED_REMOTE_CHILD=1 MAX_CHANGED_LANES_RAW_SYNC=1 CI=1";
 const remoteChangedGateExport = `export ${remoteChangedGateEnvPrefix};`;
 const remoteChangedGateFetch = "refs/remotes/origin/main";
 const sparseChangedGateOptions = {
@@ -2084,10 +2084,10 @@ function withSparseSyncRoot(
   env: Record<string, string>,
   check: (fixture: { result: ReturnType<typeof runWrapper>; syncRoot: string }) => void,
 ): void {
-  const syncRoot = path.join(artifactTempDirs.make("aurotrone-crabbox-sparse-sync-"), name);
+  const syncRoot = path.join(artifactTempDirs.make("max-crabbox-sparse-sync-"), name);
   const result = runDefaultWrapper(runArgs("aws", "--", "echo ok"), {
     ...cleanSparseSyncOptions,
-    env: { ...env, AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRoot },
+    env: { ...env, MAX_CRABBOX_SYNC_TMPDIR: syncRoot },
   });
   check({ result, syncRoot });
 }
@@ -2101,7 +2101,7 @@ function runSparseShell(shellScript: string) {
 
 function expectChangedGateGitBootstrap(remoteCommand: string): void {
   expect(remoteCommand).toContain("node -e");
-  expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
+  expect(remoteCommand).toContain(".max-crabbox-changed-gate.bundle");
   expect(remoteCommand).toContain('"baseSha":"abc123"');
   expect(remoteCommand).not.toMatch(/git (?:reset|clean|restore|commit) /u);
   expect(remoteCommand).not.toContain("remote-testbox-sync");
@@ -2157,7 +2157,7 @@ describe("scripts/crabbox-wrapper", () => {
     const wrapperEntry = path.join(repoRoot, "scripts/crabbox-wrapper.mts");
     const stubNamespace = "crabbox-wrapper-fixture";
     const producerStub = path.join(
-      makeTempDir(tempDirs, "aurotrone-source-owner-stub-"),
+      makeTempDir(tempDirs, "max-source-owner-stub-"),
       "producer.mjs",
     );
     writeFileSync(
@@ -2167,10 +2167,10 @@ describe("scripts/crabbox-wrapper", () => {
       import path from "node:path";
       export function prepareCrabboxSourceCapsule({syncRoot, base}) {
         fs.mkdirSync(syncRoot, {recursive:true});
-        const directory = fs.mkdtempSync(path.join(syncRoot,"aurotrone-crabbox-sync-"));
-        const bundlePath = ".aurotrone-crabbox-changed-gate.bundle";
+        const directory = fs.mkdtempSync(path.join(syncRoot,"max-crabbox-sync-"));
+        const bundlePath = ".max-crabbox-changed-gate.bundle";
         fs.writeFileSync(path.join(directory,bundlePath), "fixture capsule");
-        return {directory,bundlePath,staging:{admitted(){},settled(){},preserved(){},hold(){}},sourceSha:"d".repeat(40),baseSha:base === "origin/main" ? process.env.AUROTRONE_FAKE_GIT_BASE_SHA || "abc123" : base,tree:"e".repeat(40),carrier:"f".repeat(40),digest:"a".repeat(64),cleanup(){fs.rmSync(directory,{recursive:true,force:true});}};
+        return {directory,bundlePath,staging:{admitted(){},settled(){},preserved(){},hold(){}},sourceSha:"d".repeat(40),baseSha:base === "origin/main" ? process.env.MAX_FAKE_GIT_BASE_SHA || "abc123" : base,tree:"e".repeat(40),carrier:"f".repeat(40),digest:"a".repeat(64),cleanup(){fs.rmSync(directory,{recursive:true,force:true});}};
       }
     `,
     );
@@ -2204,7 +2204,7 @@ describe("scripts/crabbox-wrapper", () => {
           name: "package-asset-source-owner",
           setup(builder) {
             builder.onResolve(
-              { filter: /^(?:@aurotrone\/(?:fs-safe|proc-safe)(?:\/|$)|@resvg\/resvg-js$)/ },
+              { filter: /^(?:@max\/(?:fs-safe|proc-safe)(?:\/|$)|@resvg\/resvg-js$)/ },
               (args) => ({
                 path: pathToFileURL(require.resolve(args.path)).href,
                 external: true,
@@ -2216,7 +2216,7 @@ describe("scripts/crabbox-wrapper", () => {
           name: "canonical-state-schemas",
           setup(builder) {
             const schemas = createStateSchemaInlinePlugin(repoRoot);
-            builder.onLoad({ filter: /aurotrone-(agent|state)-schema\.ts$/ }, ({ path: id }) => {
+            builder.onLoad({ filter: /max-(agent|state)-schema\.ts$/ }, ({ path: id }) => {
               const watchFiles: string[] = [];
               const source = schemas.load.handler.call(
                 { addWatchFile: (file) => watchFiles.push(file) },
@@ -2269,15 +2269,15 @@ describe("scripts/crabbox-wrapper", () => {
         ),
     );
     bundledSetupPath = path.join(
-      makeTempDir(tempDirs, "aurotrone-crabbox-setup-"),
-      "aurotrone/scripts/crabbox-setup.mjs",
+      makeTempDir(tempDirs, "max-crabbox-setup-"),
+      "max/scripts/crabbox-setup.mjs",
     );
     mkdirSync(path.dirname(bundledSetupPath), { recursive: true });
     copyBundledScript(bundledSetupPath, setupOutput);
   });
 
   it("prepares the supported executable for later workflow steps", () => {
-    const directory = invocationLogTempDirs.make("aurotrone-crabbox-setup-path-");
+    const directory = invocationLogTempDirs.make("max-crabbox-setup-path-");
     const githubPath = path.join(directory, "github-path");
     const invocationLog = makeInvocationLog();
     const result = spawnSync(process.execPath, [bundledSetupPath], {
@@ -2286,9 +2286,9 @@ describe("scripts/crabbox-wrapper", () => {
       env: wrapperEnv(defaultProviderHelp, {
         env: {
           GITHUB_PATH: githubPath,
-          AUROTRONE_STATE_DIR: path.join(directory, "state"),
-          AUROTRONE_FAKE_CRABBOX_VERSION: "crabbox 999.0.0",
-          AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
+          MAX_STATE_DIR: path.join(directory, "state"),
+          MAX_FAKE_CRABBOX_VERSION: "crabbox 999.0.0",
+          MAX_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
         },
       }),
     });
@@ -2307,7 +2307,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.skipIf(process.platform === "win32").each(["blacksmith-testbox"])(
     "upgrades an old binary before metadata and lease commands for %s",
     (provider) => {
-      const root = invocationLogTempDirs.make("aurotrone-crabbox-version-");
+      const root = invocationLogTempDirs.make("max-crabbox-version-");
       const stateDir = path.join(root, "state");
       const platform = process.platform;
       const arch = process.arch === "x64" ? "amd64" : process.arch;
@@ -2325,19 +2325,19 @@ describe("scripts/crabbox-wrapper", () => {
       mkdirSync(path.dirname(candidate));
       writeShellCommand(
         candidate,
-        `AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG=${shellQuote(candidateLog)} exec ${shellQuote(fake)} "$@"`,
+        `MAX_FAKE_CRABBOX_INVOCATION_LOG=${shellQuote(candidateLog)} exec ${shellQuote(fake)} "$@"`,
       );
       writeShellCommand(
         managed,
-        `unset AUROTRONE_FAKE_CRABBOX_VERSION\nexec ${shellQuote(fake)} "$@"`,
+        `unset MAX_FAKE_CRABBOX_VERSION\nexec ${shellQuote(fake)} "$@"`,
       );
       const log = makeInvocationLog();
       const options = {
         extraPathEntries: [path.dirname(candidate)],
         env: {
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_FAKE_CRABBOX_VERSION: "crabbox 0.56.0",
-          AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: log,
+          MAX_STATE_DIR: stateDir,
+          MAX_FAKE_CRABBOX_VERSION: "crabbox 0.56.0",
+          MAX_FAKE_CRABBOX_INVOCATION_LOG: log,
         },
       };
       const result = runDefaultWrapper(runArgs(provider, "--", "true"), options);
@@ -2417,9 +2417,9 @@ describe("scripts/crabbox-wrapper", () => {
         env: fakeCrabboxEnv({ PROVIDER_UNAUTHORIZED_PROVIDERS: "aws" }),
       },
       includes: [
-        "provider=aws requires managed Crabbox broker authentication for Aurotrone proof",
+        "provider=aws requires managed Crabbox broker authentication for Max proof",
         "provider (failed): class=broker_auth hint=crabbox_login",
-        "login --url https://crabbox.aurotrone.ai",
+        "login --url https://crabbox.max.ai",
       ],
     },
     {
@@ -2428,7 +2428,7 @@ describe("scripts/crabbox-wrapper", () => {
       options: {
         env: fakeCrabboxEnv({ UNCLASSIFIED_UNAUTHORIZED_PROVIDERS: "aws" }),
       },
-      includes: ["provider=aws failed readiness for Aurotrone proof"],
+      includes: ["provider=aws failed readiness for Max proof"],
       excludes: ["login --url"],
     },
     {
@@ -2440,8 +2440,8 @@ describe("scripts/crabbox-wrapper", () => {
           brokerAuth: "missing",
         },
         env: {
-          AUROTRONE_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
-          AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "azure,aws",
+          MAX_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
+          MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "azure,aws",
         },
       },
       includes: [
@@ -2455,11 +2455,11 @@ describe("scripts/crabbox-wrapper", () => {
       options: {
         configJson: directBrokerConfig("blacksmith-testbox"),
         env: {
-          AUROTRONE_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
-          AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "azure",
+          MAX_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
+          MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "azure",
         },
       },
-      includes: ["provider=azure failed readiness for Aurotrone proof"],
+      includes: ["provider=azure failed readiness for Max proof"],
     },
     {
       name: "requires broker auth for explicit providers inside workload routing",
@@ -2468,7 +2468,7 @@ describe("scripts/crabbox-wrapper", () => {
         configJson: directBrokerConfig("azure"),
         env: fakeCrabboxEnv({ MISSING_BROKER_PROVIDERS: "azure" }),
       },
-      includes: ["provider=azure failed readiness for Aurotrone proof"],
+      includes: ["provider=azure failed readiness for Max proof"],
     },
     {
       name: "fails closed when no policy provider is ready",
@@ -2492,11 +2492,11 @@ describe("scripts/crabbox-wrapper", () => {
           brokerAuth: "missing",
         },
         env: {
-          AUROTRONE_CRABBOX_ALLOW_DIRECT_AWS: "1",
-          AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "aws",
+          MAX_CRABBOX_ALLOW_DIRECT_AWS: "1",
+          MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "aws",
         },
       },
-      includes: ["provider=aws failed readiness for Aurotrone proof"],
+      includes: ["provider=aws failed readiness for Max proof"],
     },
     {
       name: "rejects untrusted lease reuse through an explicit provider",
@@ -2515,18 +2515,18 @@ describe("scripts/crabbox-wrapper", () => {
     },
     ...(
       [
-        ["malformed JSON", "AUROTRONE_FAKE_CRABBOX_MALFORMED_DOCTOR_PROVIDERS"],
-        ["malformed schema", "AUROTRONE_FAKE_CRABBOX_INVALID_DOCTOR_PROVIDERS"],
-        ["provider mismatch", "AUROTRONE_FAKE_CRABBOX_MISMATCHED_DOCTOR_PROVIDERS"],
-        ["missing broker check", "AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS"],
-        ["inconsistent exit status", "AUROTRONE_FAKE_CRABBOX_INCONSISTENT_DOCTOR_PROVIDERS"],
+        ["malformed JSON", "MAX_FAKE_CRABBOX_MALFORMED_DOCTOR_PROVIDERS"],
+        ["malformed schema", "MAX_FAKE_CRABBOX_INVALID_DOCTOR_PROVIDERS"],
+        ["provider mismatch", "MAX_FAKE_CRABBOX_MISMATCHED_DOCTOR_PROVIDERS"],
+        ["missing broker check", "MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS"],
+        ["inconsistent exit status", "MAX_FAKE_CRABBOX_INCONSISTENT_DOCTOR_PROVIDERS"],
       ] as const
     ).map(([name, envName]) => ({
       name: `fails closed on ${name}`,
       options: {
         env: { [envName]: "aws" },
       },
-      includes: ["provider=aws failed readiness for Aurotrone proof"],
+      includes: ["provider=aws failed readiness for Max proof"],
     })),
     ...[
       {
@@ -2567,8 +2567,8 @@ describe("scripts/crabbox-wrapper", () => {
           brokerAuth: "missing",
         }),
         env: {
-          AUROTRONE_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
-          AUROTRONE_FAKE_CRABBOX_UNAUTHORIZED_PROVIDERS: "azure",
+          MAX_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
+          MAX_FAKE_CRABBOX_UNAUTHORIZED_PROVIDERS: "azure",
         },
       },
       includes: ["provider=azure requires managed Crabbox broker authentication"],
@@ -2592,11 +2592,11 @@ describe("scripts/crabbox-wrapper", () => {
         configJson: directBrokerConfig("daytona"),
         env: {
           CRABBOX_PROVIDER: "daytona",
-          AUROTRONE_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
-          AUROTRONE_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "daytona",
+          MAX_CRABBOX_ALLOW_DIRECT_CLOUD: "1",
+          MAX_FAKE_CRABBOX_MISSING_BROKER_PROVIDERS: "daytona",
         },
       },
-      includes: ["provider=daytona failed readiness for Aurotrone proof"],
+      includes: ["provider=daytona failed readiness for Max proof"],
     },
     ...[
       ["run", "--provider", "aws", "--label", "--help", "--", "echo ok"],
@@ -2611,7 +2611,7 @@ describe("scripts/crabbox-wrapper", () => {
         configJson: directBrokerConfig("aws"),
         env: fakeCrabboxEnv({ MISSING_BROKER_PROVIDERS: "aws" }),
       },
-      includes: ["provider=aws failed readiness for Aurotrone proof"],
+      includes: ["provider=aws failed readiness for Max proof"],
     })),
     {
       name: "does not bypass preparation for a help alias containing a remote payload",
@@ -2800,7 +2800,7 @@ describe("scripts/crabbox-wrapper", () => {
       args: ["run", "--provider", "azure", "--", "echo ok"],
       options: {
         configJson: managedBrokerConfig("azure", { brokerAuth: "missing" }),
-        env: { AUROTRONE_CRABBOX_ALLOW_DIRECT_CLOUD: "1" },
+        env: { MAX_CRABBOX_ALLOW_DIRECT_CLOUD: "1" },
       },
       provider: "azure",
     },
@@ -2952,7 +2952,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.each(
     [
       {
-        flags: ["--fresh-pr=aurotrone/aurotrone#1", "--apply-local-patch"],
+        flags: ["--fresh-pr=max/Max#1", "--apply-local-patch"],
         command: ["node", "scripts/check-changed.mjs"],
       },
       { flags: ["--no-sync"], command: ["node", "scripts/source-fixture.mjs"] },
@@ -2969,7 +2969,7 @@ describe("scripts/crabbox-wrapper", () => {
         },
       },
     );
-    expect(remoteCommand).not.toContain(".aurotrone-crabbox-changed-gate.bundle");
+    expect(remoteCommand).not.toContain(".max-crabbox-changed-gate.bundle");
     if (flags.some((flag) => flag.startsWith("--fresh-pr")) || flags.includes("--no-sync")) {
       expect(output.cwd).toBe(repoRoot);
     }
@@ -2984,7 +2984,7 @@ describe("scripts/crabbox-wrapper", () => {
     ["boat", "command"],
     ["boat", "script"],
   ] as const)("runs native %s no-hydrate %s payloads without Node or pnpm", (provider, mode) => {
-    const cwd = invocationLogTempDirs.make("aurotrone-raw-aws-");
+    const cwd = invocationLogTempDirs.make("max-raw-aws-");
     const emptyPath = path.join(cwd, "empty-path");
     mkdirSync(emptyPath);
     const script =
@@ -3024,8 +3024,8 @@ describe("scripts/crabbox-wrapper", () => {
       const { output, remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs(provider, ...flags, "--", "echo", "--no-hydrate"),
       );
-      expect(remoteCommand.includes(".aurotrone-crabbox-changed-gate.bundle")).toBe(capsule);
-      expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
+      expect(remoteCommand.includes(".max-crabbox-changed-gate.bundle")).toBe(capsule);
+      expect(remoteCommand).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
       const index = output.args.indexOf(flags[0]!);
       expect(output.args.slice(index, index + flags.length)).toEqual(flags);
       if (capsule) {
@@ -3069,8 +3069,8 @@ describe("scripts/crabbox-wrapper", () => {
         runArgs("aws", ...args, "--", "echo", "ok"),
         options,
       );
-      expect(remoteCommand.includes(".aurotrone-crabbox-changed-gate.bundle")).toBe(capsule);
-      expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
+      expect(remoteCommand.includes(".max-crabbox-changed-gate.bundle")).toBe(capsule);
+      expect(remoteCommand).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
       if (!capsule) {
         expect(output.args.slice(-2)).toEqual(["echo", "ok"]);
       }
@@ -3083,7 +3083,7 @@ describe("scripts/crabbox-wrapper", () => {
       const { remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs("blacksmith-testbox", "--", "echo", "payload-ran"),
       );
-      const cwd = realpathSync(invocationLogTempDirs.make("aurotrone-unprepared-testbox-"));
+      const cwd = realpathSync(invocationLogTempDirs.make("max-unprepared-testbox-"));
       if (binding === "overlapping") {
         mkdirSync(path.join(cwd, ".git"));
         symlinkSync(cwd, path.join(cwd, ".git", "crabbox-artifact-root"), "dir");
@@ -3103,11 +3103,11 @@ describe("scripts/crabbox-wrapper", () => {
   it.each([false, true])(
     "rejects reused Testboxes without a key at the selected root (custom state=%s)",
     (customState) => {
-      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
+      const home = invocationLogTempDirs.make("max-crabbox-home-");
       const env = testHomeEnv(home);
       if (customState) {
         env.XDG_STATE_HOME = path.join(home, "selected state");
-        env.AUROTRONE_FAKE_CRABBOX_VERSION = `crabbox ${fakeCrabboxVersion}`;
+        env.MAX_FAKE_CRABBOX_VERSION = `crabbox ${fakeCrabboxVersion}`;
         const legacyKey = path.join(
           testCrabboxConfigDir(home),
           "testboxes",
@@ -3165,7 +3165,7 @@ describe("scripts/crabbox-wrapper", () => {
   ])(
     "delegates reusable Testbox identity $id to Crabbox $version",
     ({ id, createKey, state, version, selectedKey }) => {
-      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
+      const home = invocationLogTempDirs.make("max-crabbox-home-");
       const directory = path.join(home, state);
       const env = {
         ...testHomeEnv(home),
@@ -3174,7 +3174,7 @@ describe("scripts/crabbox-wrapper", () => {
             ? path.toNamespacedPath(directory)
             : directory
           : "",
-        AUROTRONE_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
+        MAX_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
       };
       const keyRoot = selectedKey
         ? path.join(env.XDG_STATE_HOME, "crabbox")
@@ -3207,7 +3207,7 @@ describe("scripts/crabbox-wrapper", () => {
     "relative-state",
     ...(process.platform === "win32" ? ["C:state", "\\state", "/state"] : []),
   ])("rejects the relative lease key root %j before running a reused Testbox", (stateRoot) => {
-    const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
+    const home = invocationLogTempDirs.make("max-crabbox-home-");
     const id = "tbx_relative";
     const legacyKey = path.join(testCrabboxConfigDir(home), "testboxes", id, "id_ed25519");
     mkdirSync(path.dirname(legacyKey), { recursive: true });
@@ -3216,7 +3216,7 @@ describe("scripts/crabbox-wrapper", () => {
       env: {
         ...testHomeEnv(home),
         XDG_STATE_HOME: stateRoot,
-        AUROTRONE_FAKE_CRABBOX_VERSION: `crabbox ${fakeCrabboxVersion}`,
+        MAX_FAKE_CRABBOX_VERSION: `crabbox ${fakeCrabboxVersion}`,
       },
     });
     expect(result).toMatchObject({ status: 2, stdout: "" });
@@ -3226,7 +3226,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.each([{ version: fakeCrabboxVersion, stateDirectory: "state " }])(
     "fails before reuse when a Blacksmith Testbox is claimed by another repo ($version, $stateDirectory)",
     ({ version, stateDirectory }) => {
-      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
+      const home = invocationLogTempDirs.make("max-crabbox-home-");
       const id = "tbx_claimed";
       const stateRoot = path.join(home, ".local", stateDirectory);
       const keyRoot = path.join(stateRoot, "crabbox");
@@ -3241,7 +3241,7 @@ describe("scripts/crabbox-wrapper", () => {
         env: {
           ...testHomeEnv(home),
           XDG_STATE_HOME: stateRoot,
-          AUROTRONE_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
+          MAX_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
         },
       });
 
@@ -3255,7 +3255,7 @@ describe("scripts/crabbox-wrapper", () => {
           env: {
             ...testHomeEnv(home),
             XDG_STATE_HOME: stateRoot,
-            AUROTRONE_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
+            MAX_FAKE_CRABBOX_VERSION: `crabbox ${version}`,
           },
         },
       );
@@ -3309,7 +3309,7 @@ describe("scripts/crabbox-wrapper", () => {
         runArgs(provider, "--id", requestId ?? id, "--", "echo ok"),
         {
           ...fixture.env,
-          AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: claimPath,
+          MAX_FAKE_CRABBOX_CLAIM_PATH: claimPath,
           ...(status > 0 ? fakeCrabboxEnv({ RUN_STATUS: String(status) }) : {}),
         },
       );
@@ -3357,7 +3357,7 @@ describe("scripts/crabbox-wrapper", () => {
       retained: false,
     },
   ])("records retained allocation for $args with exit $status", ({ args, status, retained }) => {
-    const home = invocationLogTempDirs.make("aurotrone-testbox-allocation-");
+    const home = invocationLogTempDirs.make("max-testbox-allocation-");
     const id = "tbx_allocation_fixture";
     const stateRoot = path.join(home, "state");
     const stateDir = path.join(home, "receipts");
@@ -3368,13 +3368,13 @@ describe("scripts/crabbox-wrapper", () => {
       ...testHomeEnv(home),
       XDG_STATE_HOME: stateRoot,
       CODEX_THREAD_ID: "private-fixture-session",
-      AUROTRONE_FAKE_GIT_HEAD_SHA: "d".repeat(40),
-      AUROTRONE_TESTBOX_LEASE_STATE_DIR: stateDir,
-      AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID: id,
+      MAX_FAKE_GIT_HEAD_SHA: "d".repeat(40),
+      MAX_TESTBOX_LEASE_STATE_DIR: stateDir,
+      MAX_FAKE_CRABBOX_TIMING_LEASE_ID: id,
     };
     const allocated = runDefaultWrapper(
       [args[0]!, "--provider", "blacksmith-testbox", ...args.slice(1)],
-      { env: { ...env, AUROTRONE_FAKE_CRABBOX_RUN_STATUS: String(status) } },
+      { env: { ...env, MAX_FAKE_CRABBOX_RUN_STATUS: String(status) } },
     );
     expect(allocated.status, allocated.stderr).toBe(status);
     const delegatedArgs = parseFakeCrabboxOutput(allocated).args;
@@ -3460,9 +3460,9 @@ console.error = function (...args) {
         ),
         {
           ...fixture.env,
-          AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: claimPath,
-          AUROTRONE_FAKE_CRABBOX_EXTRA_CLAIM_PATH: decoyPath,
-          AUROTRONE_FAKE_CRABBOX_TIMING_LEASE_ID: id,
+          MAX_FAKE_CRABBOX_CLAIM_PATH: claimPath,
+          MAX_FAKE_CRABBOX_EXTRA_CLAIM_PATH: decoyPath,
+          MAX_FAKE_CRABBOX_TIMING_LEASE_ID: id,
         },
       );
 
@@ -3506,8 +3506,8 @@ console.error = function (...args) {
         ),
         {
           ...fixture.env,
-          AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: claimPath,
-          AUROTRONE_FAKE_CRABBOX_EXTRA_CLAIM_PATH: siblingPath,
+          MAX_FAKE_CRABBOX_CLAIM_PATH: claimPath,
+          MAX_FAKE_CRABBOX_EXTRA_CLAIM_PATH: siblingPath,
         },
       );
 
@@ -3533,8 +3533,8 @@ console.error = function (...args) {
         runArgs(provider, ...(provider === "aws" ? [] : ["--keep-on-failure"]), "--", "false"),
         {
           ...fixture.env,
-          AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: claimPath,
-          AUROTRONE_FAKE_CRABBOX_RUN_STATUS: "7",
+          MAX_FAKE_CRABBOX_CLAIM_PATH: claimPath,
+          MAX_FAKE_CRABBOX_RUN_STATUS: "7",
         },
       );
 
@@ -3561,8 +3561,8 @@ console.error = function (...args) {
 
       const result = runDelegatedClaim(runArgs(provider, "--id", id, "--", "echo ok"), {
         ...fixture.env,
-        AUROTRONE_FAKE_CRABBOX_CLAIM_PATH: claimPath,
-        AUROTRONE_FAKE_CRABBOX_CLAIM_REPO_ROOT: foreignClaim.repoRoot,
+        MAX_FAKE_CRABBOX_CLAIM_PATH: claimPath,
+        MAX_FAKE_CRABBOX_CLAIM_REPO_ROOT: foreignClaim.repoRoot,
       });
 
       expect(result.status).toBe(0);
@@ -3623,12 +3623,12 @@ console.error = function (...args) {
     [true, ["--provider", "aws"]],
     [true, ["--provider", "aws", "--lease-id", "cbx_new"]],
     [true, [], undefined, { CRABBOX_PROVIDER: "aws" }],
-    [true, ["--provider", "aws"], undefined, { AUROTRONE_CRABBOX_WORKLOAD: "ci-fast" }],
+    [true, ["--provider", "aws"], undefined, { MAX_CRABBOX_WORKLOAD: "ci-fast" }],
     [
       true,
       ["--provider", "aws", "--profile=custom"],
       undefined,
-      { AUROTRONE_CRABBOX_WORKLOAD: "ci-proof" },
+      { MAX_CRABBOX_WORKLOAD: "ci-proof" },
     ],
     [true, ["--provider", "aws"], { capacity: { minMemoryMiB: 8192 } }],
     [false, ["--provider", "aws", "--id", "cbx_existing"]],
@@ -3642,7 +3642,7 @@ console.error = function (...args) {
     [false, ["--provider", "aws"], { capacity: { minMemoryMiB: 32768 } }],
     [false, ["--provider", "aws", "--profile=other"]],
     [false, ["--provider", "aws", "--target", "windows"]],
-    [false, ["--provider", "aws"], undefined, { AUROTRONE_CRABBOX_WORKLOAD: "interactive" }],
+    [false, ["--provider", "aws"], undefined, { MAX_CRABBOX_WORKLOAD: "interactive" }],
     [false, []],
   ])("AWS build memory floor=%s for %j %j %j", (floor, args, overrides, env) => {
     const config = parse(readFileSync(path.join(repoRoot, ".crabbox.yaml"), "utf8"));
@@ -3665,31 +3665,31 @@ console.error = function (...args) {
   it.each<MacosBootstrapCase & { input: string[]; options?: WrapperOptions }>([
     {
       name: "preflights Swift 6.3 for raw AWS macOS Swift app builds",
-      input: ["swift", "build", "--package-path", "apps/macos", "--product", "Aurotrone"],
+      input: ["swift", "build", "--package-path", "apps/macos", "--product", "Max"],
       includes: [
-        "aurotrone_crabbox_require_macos_swift_63",
+        "max_crabbox_require_macos_swift_63",
         "/Applications/Xcode_26*.app",
         "/Applications/Xcode-26*.app",
         "/Applications/Xcode_2[7-9]*.app",
-        'sudo xcode-select -s "$aurotrone_developer"',
-        "Aurotrone macOS app proof requires Swift tools 6.3+",
+        'sudo xcode-select -s "$max_developer"',
+        "Max macOS app proof requires Swift tools 6.3+",
         "xcodebuild -version",
-        "Aurotrone macOS app proof requires Xcode 26.4+",
+        "Max macOS app proof requires Xcode 26.4+",
       ],
-      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      excludes: ["max_crabbox_bootstrap_macos_js"],
       argsIncludes: ["--shell"],
-      grouped: "swift build --package-path apps/macos --product Aurotrone",
+      grouped: "swift build --package-path apps/macos --product Max",
     },
     {
       name: "does not bootstrap JS tooling for env package scripts behind command",
       input: ["command", "env", "-i", "PATH=/usr/bin:/bin", "bash", "scripts/package-mac-app.sh"],
-      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      excludes: ["max_crabbox_bootstrap_macos_js"],
     },
     {
       name: "does not treat node script arguments as changed-gate commands",
       input: ["node", "--trace-warnings", "scripts/other.mjs", "scripts/check-changed.mjs"],
-      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
-      excludes: ["AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1"],
+      includes: ["max_crabbox_bootstrap_macos_js"],
+      excludes: ["MAX_CHECK_CHANGED_REMOTE_CHILD=1"],
       grouped: "node --trace-warnings scripts/other.mjs scripts/check-changed.mjs",
     },
   ])("$name", (entry) => {
@@ -3731,13 +3731,13 @@ console.error = function (...args) {
     expect(output.args).toContain("--no-hydrate");
     expect(output.args).toContain("--script");
     expect(output.args).not.toContain("--shell");
-    expect(output.args.join(" ")).not.toContain("aurotrone_crabbox_bootstrap_wsl2_js");
-    expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_wsl2_js");
+    expect(output.args.join(" ")).not.toContain("max_crabbox_bootstrap_wsl2_js");
+    expect(remoteCommand).toContain("max_crabbox_bootstrap_wsl2_js");
     expect(remoteCommand).toContain("node-v${node_version}-linux-${node_arch}.tar.gz");
     expect(remoteCommand).toContain("sha256sum -c -");
     expect(remoteCommand).toContain("corepack enable --install-directory");
     expect(remoteCommand).toContain("install-dependencies.sh");
-    expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_wsl2_js || exit $?");
+    expect(remoteCommand).toContain("max_crabbox_bootstrap_wsl2_js || exit $?");
     expectChangedGateGitBootstrap(remoteCommand);
     expect(remoteCommand.indexOf("node --version >&2 || return 1")).toBeLessThan(
       remoteCommand.indexOf("node -e"),
@@ -3749,9 +3749,9 @@ console.error = function (...args) {
       remoteCommand.indexOf("pnpm --version >&2"),
     );
     expect(remoteCommand).toContain(
-      `{ aurotrone_crabbox_env ${remoteChangedGateEnvPrefix} corepack pnpm check:changed\n}`,
+      `{ max_crabbox_env ${remoteChangedGateEnvPrefix} corepack pnpm check:changed\n}`,
     );
-    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
+    expect(output.cwd).toContain("max-crabbox-sync-");
     expect(result.stderr).toContain("overlaying the local worktree as changes from abc123");
     expect(result.stderr).toContain("provider=azure");
   });
@@ -3876,40 +3876,40 @@ console.error = function (...args) {
       const { remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs("aws", "--target", "macos", ...args),
       );
-      expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
-      expect(remoteCommand).toContain("aurotrone_crabbox_require_macos_swift_63");
+      expect(remoteCommand).not.toContain("max_crabbox_bootstrap_macos_js");
+      expect(remoteCommand).toContain("max_crabbox_require_macos_swift_63");
     }
   });
 
   it.each([
     [
       "env -i bash scripts/package-mac-app.sh >out.log 2>&1",
-      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh >out.log 2>&1",
+      "max_crabbox_env -i bash scripts/package-mac-app.sh >out.log 2>&1",
     ],
     [
       "env -i bash scripts/package-mac-app.sh && echo done",
-      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh && echo done",
+      "max_crabbox_env -i bash scripts/package-mac-app.sh && echo done",
     ],
     [
       "set -e; env -i bash scripts/package-mac-app.sh",
-      "set -e; aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
+      "set -e; max_crabbox_env -i bash scripts/package-mac-app.sh",
     ],
     [
       "time env -i bash scripts/package-mac-app.sh",
-      "time aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
+      "time max_crabbox_env -i bash scripts/package-mac-app.sh",
     ],
     [
       "(env -i bash scripts/package-mac-app.sh)",
-      "(aurotrone_crabbox_env -i bash scripts/package-mac-app.sh)",
+      "(max_crabbox_env -i bash scripts/package-mac-app.sh)",
     ],
     [
       "if true; then env -i bash scripts/package-mac-app.sh; fi",
-      "if true; then aurotrone_crabbox_env -i bash scripts/package-mac-app.sh; fi",
+      "if true; then max_crabbox_env -i bash scripts/package-mac-app.sh; fi",
     ],
   ])("preserves package-script shell syntax when rewriting %s", (command, expected) => {
     expectMacosPackageCommand(runSuccessfulMacosShell(command), expected, (remoteCommand) => {
       expect(remoteCommand).not.toContain("'>'");
-      expect(remoteCommand).toContain('export AUROTRONE_CRABBOX_BOOTSTRAP_PATH="$PATH";');
+      expect(remoteCommand).toContain('export MAX_CRABBOX_BOOTSTRAP_PATH="$PATH";');
     });
   });
 
@@ -3921,14 +3921,14 @@ console.error = function (...args) {
       "EOF",
     ].join("\n");
     const expectedCommand = [
-      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
+      "max_crabbox_env -i bash scripts/package-mac-app.sh",
       "cat <<EOF",
       "env -i bash scripts/package-mac-app.sh",
       "EOF",
     ].join("\n");
     const run = runSuccessfulMacosShell(shellCommand);
     expectMacosPackageCommand(run, expectedCommand);
-    expect(run.remoteCommand).not.toContain("cat <<EOF\naurotrone_crabbox_env");
+    expect(run.remoteCommand).not.toContain("cat <<EOF\nmax_crabbox_env");
   });
 
   it.each([
@@ -3955,39 +3955,39 @@ console.error = function (...args) {
     {
       name: "does not shadow unrelated env calls in AWS macOS shell commands",
       input: "node --version; env -i PATH=/usr/bin:/bin printenv PATH",
-      includes: ["aurotrone_crabbox_bootstrap_macos_js", "aurotrone_crabbox_env"],
-      excludes: ['env() { aurotrone_crabbox_env "$@"; };'],
+      includes: ["max_crabbox_bootstrap_macos_js", "max_crabbox_env"],
+      excludes: ['env() { max_crabbox_env "$@"; };'],
       grouped: "node --version; env -i PATH=/usr/bin:/bin printenv PATH",
     },
     {
       name: "groups shell commands so fallbacks cannot mask AWS macOS bootstrap failures",
       input: "pnpm check:changed || true",
-      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      includes: ["max_crabbox_bootstrap_macos_js"],
       grouped: `${remoteChangedGateExport} pnpm check:changed || true`,
     },
     {
       name: "does not mistake quoted remote-child markers for shell changed-gate environment",
-      input: 'echo "AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1"; pnpm check:changed',
+      input: 'echo "MAX_CHECK_CHANGED_REMOTE_CHILD=1"; pnpm check:changed',
       options: sparseChangedGateOptions,
       includes: [remoteChangedGateFetch],
-      grouped: `${remoteChangedGateExport} echo "AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1"; pnpm check:changed`,
+      grouped: `${remoteChangedGateExport} echo "MAX_CHECK_CHANGED_REMOTE_CHILD=1"; pnpm check:changed`,
     },
     {
       name: "detects JavaScript commands after hyphenated heredoc delimiters",
       input: "cat <<EOF-JSON\nnode is literal\nEOF-JSON\npnpm --version",
-      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      includes: ["max_crabbox_bootstrap_macos_js"],
       grouped: "cat <<EOF-JSON\nnode is literal\nEOF-JSON\npnpm --version",
     },
     {
       name: "bootstraps raw AWS macOS shell scripts for unquoted heredoc command substitutions",
       input: "cat <<EOF\n$(pnpm --version)\nEOF",
-      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      includes: ["max_crabbox_bootstrap_macos_js"],
       grouped: "cat <<EOF\n$(pnpm --version)\nEOF",
     },
     {
       name: "keeps quoted heredoc command substitutions literal",
       input: "cat <<'EOF'\n$(pnpm --version)\nEOF",
-      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
+      excludes: ["max_crabbox_bootstrap_macos_js"],
     },
   ])("$name", (entry) => {
     expectMacosBootstrap(runSuccessfulMacosShell(entry.input, entry.options), entry);
@@ -4023,7 +4023,7 @@ console.error = function (...args) {
       expect(manager).toBeGreaterThan(receiver);
       expect(remoteCommand).toContain("install-dependencies.sh");
       const payload =
-        "aurotrone_crabbox_env " + remoteChangedGateEnvPrefix + " node scripts/check-changed.mjs";
+        "max_crabbox_env " + remoteChangedGateEnvPrefix + " node scripts/check-changed.mjs";
       if (provider === "aws") {
         expectGroupedShellCommand(remoteCommand, payload);
       } else {
@@ -4037,9 +4037,9 @@ console.error = function (...args) {
       name: "bootstraps AWS macOS script-stdin runs before the uploaded script body",
       input: ["set -euo pipefail", "node -v", "pnpm --version"].join("\n"),
       includes: [
-        "aurotrone_crabbox_bootstrap_macos_js",
+        "max_crabbox_bootstrap_macos_js",
         'if [ ! -d "$TMPDIR" ]; then mkdir -p "$TMPDIR"',
-        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
+        "max_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
         `\n${["set -euo pipefail", "node -v", "pnpm --version"].join("\n")}`,
@@ -4053,9 +4053,9 @@ console.error = function (...args) {
       input: ["#!/usr/bin/env node", "console.log(process.version);"].join("\n"),
       options: ["--", "arg1"],
       includes: [
-        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
-        "cat >\"$tmp_script\" <<'AUROTRONE_CRABBOX_SCRIPT_0'",
-        `\n${["#!/usr/bin/env node", "console.log(process.version);"].join("\n")}\nAUROTRONE_CRABBOX_SCRIPT_0\n`,
+        "max_crabbox_bootstrap_macos_js || exit $?",
+        "cat >\"$tmp_script\" <<'MAX_CRABBOX_SCRIPT_0'",
+        `\n${["#!/usr/bin/env node", "console.log(process.version);"].join("\n")}\nMAX_CRABBOX_SCRIPT_0\n`,
         'chmod 700 "$tmp_script" || exit $?',
         '"$tmp_script" "$@"',
       ],
@@ -4070,7 +4070,7 @@ console.error = function (...args) {
         "\n",
       ),
       includes: [
-        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
+        "max_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
         "bun --version >&2 || return 1",
@@ -4079,26 +4079,26 @@ console.error = function (...args) {
     },
     {
       name: "preflights Swift for AWS macOS script-stdin Swift builds",
-      input: ["set -euo pipefail", "swift build --package-path apps/macos --product Aurotrone"].join(
+      input: ["set -euo pipefail", "swift build --package-path apps/macos --product Max"].join(
         "\n",
       ),
       includes: [
-        "aurotrone_crabbox_bootstrap_macos_js",
-        "aurotrone_crabbox_require_macos_swift_63",
-        "aurotrone_crabbox_require_macos_swift_63 || exit $?",
-        "Aurotrone macOS app proof requires Swift tools 6.3+",
-        "Aurotrone macOS app proof requires Xcode 26.4+",
-        `\n${["set -euo pipefail", "swift build --package-path apps/macos --product Aurotrone"].join("\n")}`,
+        "max_crabbox_bootstrap_macos_js",
+        "max_crabbox_require_macos_swift_63",
+        "max_crabbox_require_macos_swift_63 || exit $?",
+        "Max macOS app proof requires Swift tools 6.3+",
+        "Max macOS app proof requires Xcode 26.4+",
+        `\n${["set -euo pipefail", "swift build --package-path apps/macos --product Max"].join("\n")}`,
       ],
     },
     {
       name: "bootstraps Corepack for AWS macOS script-stdin env shebangs with option values",
-      input: ["#!/usr/bin/env -C /tmp -u AUROTRONE_FAKE_VAR pnpm", "--version"].join("\n"),
+      input: ["#!/usr/bin/env -C /tmp -u MAX_FAKE_VAR pnpm", "--version"].join("\n"),
       includes: [
-        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
+        "max_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
-        `\n${["#!/usr/bin/env -C /tmp -u AUROTRONE_FAKE_VAR pnpm", "--version"].join("\n")}\n`,
+        `\n${["#!/usr/bin/env -C /tmp -u MAX_FAKE_VAR pnpm", "--version"].join("\n")}\n`,
       ],
     },
     {
@@ -4140,17 +4140,17 @@ console.error = function (...args) {
     if (expectSingleShell) {
       expect(output.args.filter((arg) => arg === "--shell")).toHaveLength(1);
     }
-    expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
+    expect(remoteCommand).not.toContain("max_crabbox_bootstrap_macos_js");
   });
 
   it("does not bootstrap non-macOS AWS JavaScript commands", () => {
     const { output, remoteCommand } = runSuccessfulDefaultWrapper(
       runArgs("aws", "--target", "linux", "--", "pnpm", "--version"),
     );
-    expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
+    expect(remoteCommand).not.toContain("max_crabbox_bootstrap_macos_js");
     expect(output.args.slice(0, 5)).toEqual(["run", "--provider", "aws", "--target", "linux"]);
-    expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
-    expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
+    expect(remoteCommand).toContain(".max-crabbox-changed-gate.bundle");
+    expect(remoteCommand).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(sourceReceiverPayload(remoteCommand)).toBe("pnpm --version");
   });
 
@@ -4191,9 +4191,9 @@ console.error = function (...args) {
     },
     {
       provider: "aws",
-      command: ["pnpm", "--filter", "@aurotrone/discord", "test"],
+      command: ["pnpm", "--filter", "@max/discord", "test"],
       shell: false,
-      expected: "pnpm --filter '@aurotrone/discord' test",
+      expected: "pnpm --filter '@max/discord' test",
     },
   ] as const)(
     "restores hydrated modules for $provider Windows commands: $expected",
@@ -4218,9 +4218,9 @@ console.error = function (...args) {
         "$env:CRABBOX_PNPM_MODULES_DIR) { $env:CRABBOX_PNPM_MODULES_DIR } else { $env:PNPM_CONFIG_MODULES_DIR }",
       );
       expect(run.remoteCommand).toContain("hydrated pnpm modules directory does not exist");
-      expect(run.remoteCommand).toContain('mklink /J "$aurotroneSelfModules" "$aurotroneModulesDir"');
+      expect(run.remoteCommand).toContain('mklink /J "$maxSelfModules" "$maxModulesDir"');
       expect(run.remoteCommand).toContain(
-        'mklink /J "$aurotroneWorkspaceModules" "$aurotroneModulesDir"',
+        'mklink /J "$maxWorkspaceModules" "$maxModulesDir"',
       );
       expect(run.remoteCommand).toContain(expected);
     },
@@ -4258,7 +4258,7 @@ console.error = function (...args) {
 
     expect(output.args).toContain("--script");
     expect(output.args).not.toContain("--shell");
-    expect(output.scriptContent).toContain("aurotrone_crabbox_bootstrap_wsl2_js");
+    expect(output.scriptContent).toContain("max_crabbox_bootstrap_wsl2_js");
   });
 
   const itWithPosixLinkedWorktreeFixture = process.platform === "win32" ? it.skip : it;
@@ -4266,9 +4266,9 @@ console.error = function (...args) {
   itWithPosixLinkedWorktreeFixture(
     "finds a Crabbox checkout next to the Git common dir in linked worktrees",
     () => {
-      const fakeWorkspaceParent = mkdtempSync(path.join(tmpdir(), "aurotrone-linked-worktree-"));
+      const fakeWorkspaceParent = mkdtempSync(path.join(tmpdir(), "max-linked-worktree-"));
       tempDirs.push(fakeWorkspaceParent);
-      const gitCommonDir = path.join(fakeWorkspaceParent, "aurotrone", ".git");
+      const gitCommonDir = path.join(fakeWorkspaceParent, "max", ".git");
       const crabboxBinDir = path.join(fakeWorkspaceParent, "crabbox", "bin");
       mkdirSync(gitCommonDir, { recursive: true });
       writeFakeCrabbox(crabboxBinDir, "provider: aws\n");
@@ -4286,8 +4286,8 @@ console.error = function (...args) {
           encoding: "utf8",
           env: {
             ...process.env,
-            AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
-            AUROTRONE_FAKE_GIT_RESPONSES: JSON.stringify(gitResponses),
+            MAX_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
+            MAX_FAKE_GIT_RESPONSES: JSON.stringify(gitResponses),
             PATH: [gitBinDir, path.dirname(nodeExecPath)].join(path.delimiter),
           },
         },
@@ -4317,7 +4317,7 @@ console.error = function (...args) {
 
   if (process.platform !== "win32") {
     it("keeps POSIX PATH lookup semantics for non-executable entries", () => {
-      const staleBinDir = mkdtempSync(path.join(tmpdir(), "aurotrone-stale-crabbox-"));
+      const staleBinDir = mkdtempSync(path.join(tmpdir(), "max-stale-crabbox-"));
       tempDirs.push(staleBinDir);
       writeFileSync(path.join(staleBinDir, "crabbox"), "not executable\n", "utf8");
       const result = runWrapper("provider: aws\n", runArgs("aws", "--", "echo ok"), {
@@ -4378,8 +4378,8 @@ console.error = function (...args) {
       ...cleanSparseSyncOptions,
       configJson: managedBrokerConfig("aws"),
       env: {
-        AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRoot,
-        AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: logPath,
+        MAX_CRABBOX_SYNC_TMPDIR: syncRoot,
+        MAX_FAKE_CRABBOX_INVOCATION_LOG: logPath,
       },
     });
 
@@ -4405,7 +4405,7 @@ console.error = function (...args) {
   it("retries a cold Crabbox whose run --help is slower than the default probe timeout", () => {
     const helpText = "provider: hetzner, aws, local-container, blacksmith-testbox, or cloudflare\n";
     const result = runWrapper(helpText, ["--version"], {
-      env: { CRABBOX_PROVIDER: "aws", AUROTRONE_TEST_CRABBOX_METADATA_PROBE_TIMEOUT_MS: "25" },
+      env: { CRABBOX_PROVIDER: "aws", MAX_TEST_CRABBOX_METADATA_PROBE_TIMEOUT_MS: "25" },
       extraPathEntries: [makeSlowHelpCrabbox(helpText, 80)],
     });
 
@@ -4441,7 +4441,7 @@ console.error = function (...args) {
         cleanSparseSyncOptions,
       );
       expect(result.stderr).toContain("syncing from temporary full checkout");
-      expect(output.cwd).toContain("aurotrone-crabbox-sync-");
+      expect(output.cwd).toContain("max-crabbox-sync-");
       expect(output.args).not.toContain("--no-sync");
       if (reclaim) {
         expect(output.args).toContain("--reclaim");
@@ -4523,7 +4523,7 @@ console.error = function (...args) {
         "HEAD",
       ),
       {
-        env: { AUROTRONE_FAKE_GIT_BASE_SHA: "release123" },
+        env: { MAX_FAKE_GIT_BASE_SHA: "release123" },
         gitResponses: {
           [GIT_CONFIG_SPARSE_KEY]: { stdout: "true\n" },
           [GIT_STATUS_PORCELAIN_KEY]: { stdout: "" },
@@ -4548,8 +4548,8 @@ console.error = function (...args) {
       );
       const stage = "exec node scripts/crabbox-remote-redact.mjs -- bash -c ";
       if (provider === "blacksmith-testbox") {
-        expect(remoteCommand).toMatch(/^export CI=true; aurotrone_source_root=/u);
-        expect(remoteCommand).toContain(`cd "$aurotrone_source_root" || exit $?; ${stage}`);
+        expect(remoteCommand).toMatch(/^export CI=true; max_source_root=/u);
+        expect(remoteCommand).toContain(`cd "$max_source_root" || exit $?; ${stage}`);
         expect(remoteCommand).toMatch(/-- bash -c '.*corepack pnpm check:changed'$/u);
       } else {
         expect(remoteCommand).toContain('"baseSha":"abc123"');
@@ -4595,7 +4595,7 @@ console.error = function (...args) {
       );
       expect(remoteCommand).toContain(`"baseSha":"${base}"`);
       expect(remoteCommand).toContain(`pnpm ${command} --base ${base}`);
-      expect(remoteCommand).not.toContain("AUROTRONE_CHANGED_LANES_RAW_SYNC=1");
+      expect(remoteCommand).not.toContain("MAX_CHANGED_LANES_RAW_SYNC=1");
     },
   );
 
@@ -4653,7 +4653,7 @@ console.error = function (...args) {
   ] as const)(
     "handles source capsule %s without publishing partial source",
     (fault, operation, method, code, errno) => {
-      const root = invocationLogTempDirs.make("aurotrone-capsule-write-failure-");
+      const root = invocationLogTempDirs.make("max-capsule-write-failure-");
       const producer = path.join(root, "producer");
       const syncRoot = path.join(root, "sync");
       const invocationLog = path.join(root, "invocations.jsonl");
@@ -4667,8 +4667,8 @@ console.error = function (...args) {
           path.dirname(process.execPath),
           process.env.PATH ?? "",
         ].join(path.delimiter),
-        AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
-        AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
+        MAX_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
+        MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
       };
       mkdirSync(producer);
       const git = (args: string[]) => {
@@ -4963,7 +4963,7 @@ process.on("exit", () => {
   ] as const)(
     "transports verified source and dependencies (provider=%s, shallow=%s, scenario=%s)",
     (provider, shallow, scenario) => {
-      const root = makeTempDir(tempDirs, "aurotrone-changed-gate-real-git-");
+      const root = makeTempDir(tempDirs, "max-changed-gate-real-git-");
       const installsDependencies =
         scenario === "graph" || scenario === "frozen" || scenario.startsWith("lifecycle");
       const origin = path.join(root, "origin");
@@ -5006,12 +5006,12 @@ process.on("exit", () => {
         TEMP: root,
         PATH: executableDirs.join(path.delimiter),
         GIT_OPTIONAL_LOCKS: "0",
-        AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
-        AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE:
+        MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
+        MAX_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE:
           provider === "blacksmith-testbox" || scenario === "unpublished"
             ? path.join(root, "native-sync.json")
             : "",
-        AUROTRONE_FAKE_CRABBOX_PRIVACY_PATHS: JSON.stringify([
+        MAX_FAKE_CRABBOX_PRIVACY_PATHS: JSON.stringify([
           "private-canary.txt",
           "protected-deleted.ignored",
         ]),
@@ -5238,14 +5238,14 @@ require('node:module').syncBuiltinESMExports();`,
         const run = expectSuccessfulWrapperRun(result);
         let changed: string[] = [];
         if (provider === "blacksmith-testbox") {
-          const native = readJson(env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE);
+          const native = readJson(env.MAX_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE);
           const source = git(producer, ["rev-parse", "HEAD"]);
           expect(native).toMatchObject({
             base: scenario === "captured-base" || scenario === "native-sync" ? base : source,
             source,
             head: source,
           });
-          expect(native.changed).toContain(".aurotrone-crabbox-changed-gate.bundle");
+          expect(native.changed).toContain(".max-crabbox-changed-gate.bundle");
           changed = native.changed;
         }
         if (provider === "boat") {
@@ -5352,7 +5352,7 @@ require('node:module').syncBuiltinESMExports();`,
           );
         }
         if (bundle) {
-          writeFileSync(path.join(transport, ".aurotrone-crabbox-changed-gate.bundle"), bundle);
+          writeFileSync(path.join(transport, ".max-crabbox-changed-gate.bundle"), bundle);
         }
         const scriptFile = path.join(root, name + "-command.sh");
         if (sourceFlags.length) {
@@ -5380,7 +5380,7 @@ require('node:module').syncBuiltinESMExports();`,
               ...env,
               GIT_CONFIG_COUNT: "2",
               GIT_CONFIG_KEY_0: `url.file://${source}.insteadOf`,
-              GIT_CONFIG_VALUE_0: "https://github.com/aurotrone/aurotrone.git",
+              GIT_CONFIG_VALUE_0: "https://github.com/max/Max.git",
               GIT_CONFIG_KEY_1: "protocol.file.allow",
               GIT_CONFIG_VALUE_1: "always",
               ...extraEnv,
@@ -5478,10 +5478,10 @@ require('node:module').syncBuiltinESMExports();`,
           "-e",
           payload,
         ]);
-        const transport = readJson(env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE);
+        const transport = readJson(env.MAX_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE);
         if (provider === "blacksmith-testbox") {
           expect(transport).toMatchObject({ base: source, source, head: source });
-          expect(transport.changed).toEqual([".aurotrone-crabbox-changed-gate.bundle", "owner.txt"]);
+          expect(transport.changed).toEqual([".max-crabbox-changed-gate.bundle", "owner.txt"]);
         } else {
           expect(transport).toMatchObject({ base, source: base, head: base });
         }
@@ -5647,7 +5647,7 @@ require('node:module').syncBuiltinESMExports();`,
             expectFileText(nativeGit, "crabbox/manifest", "native sync receipt\n");
           }
           expect(
-            readdirSync(receiver).filter((name) => name.startsWith(".aurotrone-source-")),
+            readdirSync(receiver).filter((name) => name.startsWith(".max-source-")),
           ).toEqual([]);
         }
         const exactBytes =
@@ -5758,7 +5758,7 @@ require('node:module').syncBuiltinESMExports();`,
           const childPid = Number(/payload-ready (\d+)/u.exec(observed.result.stdout)?.[1]);
           const receiverPid = Number(/receiver-pid=(\d+)/u.exec(observed.result.stdout)?.[1]);
           const backups = readdirSync(receiver).filter((name) =>
-            name.startsWith(".aurotrone-source-"),
+            name.startsWith(".max-source-"),
           );
           const head = runCommand("git", ["rev-parse", "HEAD"], { cwd: receiver });
           const index = path.join(nativeGit, "index");
@@ -5885,7 +5885,7 @@ require('node:module').syncBuiltinESMExports();`,
           readFileSync(path.join(repoRoot, "pnpm-lock.yaml"), "utf8"),
         );
         const dependencyRoot =
-          preparedDependencyRoot ?? dependencyTempDirs.make("aurotrone-capsule-dependencies-");
+          preparedDependencyRoot ?? dependencyTempDirs.make("max-capsule-dependencies-");
         const hydratedSource = path.join(dependencyRoot, "a");
         const selectedSource = path.join(dependencyRoot, "b");
         const dependencyBin = path.join(dependencyRoot, "bin");
@@ -6199,7 +6199,7 @@ require('node:module').syncBuiltinESMExports();`,
               env: {
                 ...env,
                 CRABBOX_CONFIG: config,
-                AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
+                MAX_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
               },
               timeout: 10_000,
             },
@@ -6533,7 +6533,7 @@ require('node:module').syncBuiltinESMExports();`,
           expect(rejected.result.status, failureDetail(rejected.result)).toBe(2);
           expect(rejected.result.stdout).not.toContain("transport fixture reached");
           expect(
-            readdirSync(rejected.receiver).filter((file) => file.startsWith(".aurotrone-source-")),
+            readdirSync(rejected.receiver).filter((file) => file.startsWith(".max-source-")),
           ).toEqual([]);
         }
         return;
@@ -6829,7 +6829,7 @@ cp.spawnSync = (command, args, options) => {
             expectFileText(rejected.receiver, "owner.txt", "native stale bytes\n");
           }
           expect(
-            readdirSync(rejected.receiver).filter((file) => file.startsWith(".aurotrone-source-")),
+            readdirSync(rejected.receiver).filter((file) => file.startsWith(".max-source-")),
           ).toEqual([]);
         }
         for (const [fault, file, message] of [
@@ -6907,13 +6907,13 @@ cp.spawnSync = (command, args, options) => {
           "-m",
           "empty source fixture",
         ]);
-        git(imported.receiver, ["update-ref", "refs/aurotrone/source-capsule", emptyCarrier]);
+        git(imported.receiver, ["update-ref", "refs/max/source-capsule", emptyCarrier]);
         const emptyTreeBundle = path.join(root, "empty-tree.bundle");
         git(imported.receiver, [
           "bundle",
           "create",
           emptyTreeBundle,
-          "refs/aurotrone/source-capsule",
+          "refs/max/source-capsule",
           `^${base}`,
         ]);
         const wrongBundle = path.join(root, "wrong-base.bundle");
@@ -6979,7 +6979,7 @@ cp.spawnSync = (command, args, options) => {
           expect(git(rejected.receiver, ["rev-parse", "HEAD"])).toBe(base);
           expect(readFileSync(path.join(rejected.receiver, ".git", "index"))).toEqual(priorIndex);
         }
-        const reserved = path.join(producer, ".aurotrone-crabbox-changed-gate.bundle");
+        const reserved = path.join(producer, ".max-crabbox-changed-gate.bundle");
         const victim = path.join(external, "canary.txt");
         symlinkSync(victim, reserved);
         rmSync(capturedBundle, { force: true });
@@ -7022,7 +7022,7 @@ cp.spawnSync = (command, args, options) => {
   it.runIf(process.platform === "win32")(
     "selects a real source capsule through a Crabbox .cmd shim",
     () => {
-      const root = invocationLogTempDirs.make("aurotrone-capsule-cmd-");
+      const root = invocationLogTempDirs.make("max-capsule-cmd-");
       const producer = path.join(root, "producer");
       const capturedBundle = path.join(root, "captured.bundle");
       const invocationLog = path.join(root, "invocations.jsonl");
@@ -7038,8 +7038,8 @@ cp.spawnSync = (command, args, options) => {
           path.delimiter,
         ),
         GIT_CONFIG_GLOBAL: emptyGitConfig,
-        AUROTRONE_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
-        AUROTRONE_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
+        MAX_FAKE_CRABBOX_COPY_CHANGED_GATE_BUNDLE_TO: capturedBundle,
+        MAX_FAKE_CRABBOX_INVOCATION_LOG: invocationLog,
       };
       mkdirSync(producer);
       const git = (args: string[]) => {
@@ -7076,7 +7076,7 @@ cp.spawnSync = (command, args, options) => {
       ]);
       expect(readFileSync(capturedBundle).length).toBeGreaterThan(0);
       expect(git(["bundle", "list-heads", capturedBundle])).toMatch(
-        / refs\/aurotrone\/source-capsule$/u,
+        / refs\/max\/source-capsule$/u,
       );
       expect(existsSync(run.output.cwd)).toBe(false);
       expect(readdirSync(path.join(root, "sync"))).toEqual([]);
@@ -7145,19 +7145,19 @@ cp.spawnSync = (command, args, options) => {
         "HEAD",
       ],
       payload:
-        "env AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1 AUROTRONE_CHANGED_LANES_RAW_SYNC=1 CI=1 timeout 1200s node scripts/check-changed.mjs --base origin/main --head HEAD",
+        "env MAX_CHECK_CHANGED_REMOTE_CHILD=1 MAX_CHANGED_LANES_RAW_SYNC=1 CI=1 timeout 1200s node scripts/check-changed.mjs --base origin/main --head HEAD",
     },
     {
       target: "shell",
       command: ["timeout", "1200s", "bash", "-lc", "pnpm check:changed"],
       payload:
-        "env AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1 AUROTRONE_CHANGED_LANES_RAW_SYNC=1 CI=1 timeout 1200s bash -lc 'pnpm check:changed'",
+        "env MAX_CHECK_CHANGED_REMOTE_CHILD=1 MAX_CHANGED_LANES_RAW_SYNC=1 CI=1 timeout 1200s bash -lc 'pnpm check:changed'",
     },
     {
       target: "env -i",
       command: ["env", "-i", "pnpm", "check:changed"],
       payload:
-        "env -i AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1 AUROTRONE_CHANGED_LANES_RAW_SYNC=1 CI=1 pnpm check:changed",
+        "env -i MAX_CHECK_CHANGED_REMOTE_CHILD=1 MAX_CHANGED_LANES_RAW_SYNC=1 CI=1 pnpm check:changed",
     },
   ])("preserves direct $target changed gates after Git bootstrap", ({ command, payload }) => {
     const { output, remoteCommand } = runSuccessfulDefaultWrapper(
@@ -7200,10 +7200,10 @@ cp.spawnSync = (command, args, options) => {
     const renderedCommand = normalizeShellLineEndings(output.args.at(-1) ?? "");
 
     expect(result.status).toBe(0);
-    expect(renderedCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
-    expect(renderedCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
+    expect(renderedCommand).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
+    expect(renderedCommand).toContain(".max-crabbox-changed-gate.bundle");
     const payload = sourceReceiverPayload(renderedCommand);
-    expect(payload).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
+    expect(payload).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(payload).toBe(shell ? command.at(-1) : command.join(" "));
   });
 
@@ -7215,8 +7215,8 @@ cp.spawnSync = (command, args, options) => {
   ])("$name", ({ shellScript }) => {
     const { remoteCommand } = runSparseShell(shellScript);
 
-    expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
-    expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
+    expect(remoteCommand).toContain(".max-crabbox-changed-gate.bundle");
+    expect(remoteCommand).not.toContain("MAX_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(sourceReceiverPayload(remoteCommand)).toBe(shellScript);
   });
 
@@ -7256,7 +7256,7 @@ cp.spawnSync = (command, args, options) => {
     { kind: "capsule", args: [] },
     { kind: "full checkout", args: ["--no-hydrate"] },
   ])("cleans idle mirrors before the $kind disk guard refuses admission", ({ args }) => {
-    const syncRoot = artifactTempDirs.make("aurotrone-crabbox-admission-");
+    const syncRoot = artifactTempDirs.make("max-crabbox-admission-");
     const owner = createMirrorStaging(syncRoot, repoRoot);
     expect(owner).toBeDefined();
     const source = path.join(owner!.staging.payload, "source");
@@ -7272,8 +7272,8 @@ cp.spawnSync = (command, args, options) => {
     const result = runDefaultWrapper(runArgs("aws", ...args, "--", "echo ok"), {
       ...cleanSparseSyncOptions,
       env: {
-        AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRoot,
-        AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES: "999999999999999",
+        MAX_CRABBOX_SYNC_TMPDIR: syncRoot,
+        MAX_CRABBOX_SYNC_MIN_FREE_BYTES: "999999999999999",
       },
       timeoutMs: 30_000,
     });
@@ -7289,28 +7289,28 @@ cp.spawnSync = (command, args, options) => {
       value: "999999999999999",
       includes: [
         "insufficient free disk for Crabbox sparse-sync full checkout",
-        "AUROTRONE_CRABBOX_SYNC_TMPDIR",
-        "AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES",
+        "MAX_CRABBOX_SYNC_TMPDIR",
+        "MAX_CRABBOX_SYNC_MIN_FREE_BYTES",
       ],
     },
     {
       root: ".crabbox-test-invalid-disk-sync-root",
       value: "1024mb",
       includes: [
-        'AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES must be a non-negative integer byte count, got "1024mb"',
+        'MAX_CRABBOX_SYNC_MIN_FREE_BYTES must be a non-negative integer byte count, got "1024mb"',
       ],
     },
     {
       root: ".crabbox-test-unsafe-disk-sync-root",
       value: String(Number.MAX_SAFE_INTEGER + 1),
       includes: [
-        "AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES must be a safe non-negative integer byte count",
+        "MAX_CRABBOX_SYNC_MIN_FREE_BYTES must be a safe non-negative integer byte count",
       ],
     },
   ])("rejects unusable sparse-sync disk limits: $value", ({ root, value, includes }) => {
     withSparseSyncRoot(
       root,
-      { AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES: value },
+      { MAX_CRABBOX_SYNC_MIN_FREE_BYTES: value },
       ({ result, syncRoot }) => {
         expect(result.status).toBe(1);
         for (const text of includes) {
@@ -7324,7 +7324,7 @@ cp.spawnSync = (command, args, options) => {
   it.skipIf(process.platform === "win32")(
     "reports a pnpm-path failure and disposes the unlaunched fixture",
     async ({ signal }) => {
-      const dir = makeTempDir(tempDirs, "aurotrone-pnpm-probe-");
+      const dir = makeTempDir(tempDirs, "max-pnpm-probe-");
       const pnpm = path.join(dir, "pnpm.cjs");
       const checkout = path.join(dir, "checkout-path");
       writeFileSync(
@@ -7447,8 +7447,8 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
       {
         name: "while Crabbox is running",
         env: {
-          AUROTRONE_CRABBOX_SYNC_KEEPALIVE_MS: "10",
-          AUROTRONE_FAKE_CRABBOX_DELETE_CWD_ONCE: "1",
+          MAX_CRABBOX_SYNC_KEEPALIVE_MS: "10",
+          MAX_FAKE_CRABBOX_DELETE_CWD_ONCE: "1",
         },
         includes: [
           "temporary full checkout disappeared while Crabbox was running",
@@ -7458,8 +7458,8 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
       {
         name: "before successful child exit",
         env: {
-          AUROTRONE_CRABBOX_SYNC_KEEPALIVE_MS: "60000",
-          AUROTRONE_FAKE_CRABBOX_DELETE_CWD_AND_EXIT: "1",
+          MAX_CRABBOX_SYNC_KEEPALIVE_MS: "60000",
+          MAX_FAKE_CRABBOX_DELETE_CWD_AND_EXIT: "1",
         },
         includes: ["temporary full checkout vanished before Crabbox finished syncing"],
         exitCode: 1,
@@ -7498,7 +7498,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
       cleanSparseSyncOptions,
     );
 
-    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
+    expect(output.cwd).toContain("max-crabbox-sync-");
     expect(output.args).toContain(
       `--capture-stdout=${path.join(repoRoot, ".artifacts/stdout.log")}`,
     );
@@ -7532,7 +7532,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
   ])(
     "retains native artifacts through the wrapper ($mode, $artifacts, exit=$exitCode, fault=$fault)",
     ({ mode, artifacts, exitCode, fault }) => {
-      const root = realpathSync(artifactTempDirs.make("aurotrone-wrapper-artifacts-"));
+      const root = realpathSync(artifactTempDirs.make("max-wrapper-artifacts-"));
       const producer = path.join(root, "repo");
       const syncRoot = path.join(root, "sync");
       const fixtureWrapper = path.join(producer, ".tmp", "crabbox-wrapper.mjs");
@@ -7547,7 +7547,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
         CRABBOX_TARGET: "",
         CRABBOX_TARGET_OS: "",
         CRABBOX_WINDOWS_MODE: "",
-        AUROTRONE_FAKE_CRABBOX_RUN_STATUS: String(exitCode),
+        MAX_FAKE_CRABBOX_RUN_STATUS: String(exitCode),
       };
       const git = (...args: string[]) => {
         const result = spawnSync("git", args, { cwd: producer, env, encoding: "utf8" });
@@ -7650,7 +7650,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
             cwd: producer,
             env: {
               ...env,
-              AUROTRONE_FAKE_CRABBOX_ARTIFACT_LINKS: JSON.stringify(artifactLinks),
+              MAX_FAKE_CRABBOX_ARTIFACT_LINKS: JSON.stringify(artifactLinks),
               ...(fault === "claim restoration"
                 ? fakeCrabboxEnv({
                     CLAIM_PATH: path.join(
@@ -7666,7 +7666,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
               ...(fault === "nested fifo"
                 ? fakeCrabboxEnv({ ARTIFACT_FIFO: ".crabbox/captures/pipe" })
                 : {}),
-              AUROTRONE_FAKE_CRABBOX_ARTIFACTS: JSON.stringify(
+              MAX_FAKE_CRABBOX_ARTIFACTS: JSON.stringify(
                 Object.fromEntries([
                   ...emittedFiles.map((file) => [file, bytes.toString("base64")]),
                   ...(fault?.includes("dangling") && fault.startsWith("source")
@@ -7785,7 +7785,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
     ({ provider, lease, ownerSupported }) => {
       const retained = provider === "aws" && lease.length > 0;
       const masters = provider === "aws" && ownerSupported;
-      const root = realpathSync(artifactTempDirs.make("aurotrone-wrapper-transport-"));
+      const root = realpathSync(artifactTempDirs.make("max-wrapper-transport-"));
       const producer = path.join(root, "repo");
       const fixtureWrapper = path.join(producer, ".tmp", "crabbox-wrapper.mjs");
       mkdirSync(path.dirname(fixtureWrapper), { recursive: true });
@@ -7801,7 +7801,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
         CRABBOX_TARGET_OS: "",
         CRABBOX_WINDOWS_MODE: "",
         VITEST: "true",
-        AUROTRONE_TEST_CRABBOX_CHILD_KILL_GRACE_MS: "1000",
+        MAX_TEST_CRABBOX_CHILD_KILL_GRACE_MS: "1000",
         ...fakeCrabboxEnv({
           LEASE_MASTER_PID_PATH: masters ? masterPidPath : "",
           TRANSPORT_OWNER_UNSUPPORTED: ownerSupported ? "" : "1",
@@ -7868,6 +7868,6 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
     );
 
     expect(result.stderr).toContain("syncing from temporary full checkout");
-    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
+    expect(output.cwd).toContain("max-crabbox-sync-");
   });
 });

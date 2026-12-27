@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 
 const fixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: () => fixture.root }));
+vi.mock("./tmp-max-dir.js", () => ({ resolvePreferredMaxTmpDir: () => fixture.root }));
 
 let store: ReturnType<typeof createManagedHandoffLeaseStore>;
 let unrelatedConfig: string;
@@ -29,7 +29,7 @@ function seedRow(installRoot: string, owner: string, payload: string) {
 beforeEach(() => {
   fixture.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "handoff-retired-")));
   fs.chmodSync(fixture.root, 0o700);
-  unrelatedConfig = path.join(fixture.root, "aurotrone.json");
+  unrelatedConfig = path.join(fixture.root, "max.json");
   fs.writeFileSync(unrelatedConfig, "{}");
   store = createManagedHandoffLeaseStore();
   const acquired = store.acquire(path.join(fixture.root, "install"), "owner", { kind: "update" });

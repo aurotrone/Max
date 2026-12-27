@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
-import { stateWorkerResourceReceiptMigration } from "../../state/aurotrone-state-db-schema-v37-resource-receipts.js";
+import type { MaxConfig } from "../../config/types.max.js";
+import { stateWorkerResourceReceiptMigration } from "../../state/max-state-db-schema-v37-resource-receipts.js";
 import { resolveSchemaMigrationBackupTables } from "../../state/schema-migration-backup-scope.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { extractSqliteTableSchema } from "../sqlite-schema-sql.js";
@@ -16,8 +16,8 @@ const home = path.resolve("/synthetic/home");
 const env = {
   ...process.env,
   HOME: home,
-  AUROTRONE_STATE_DIR: "/unselected",
-  AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
+  MAX_STATE_DIR: "/unselected",
+  MAX_DISABLE_BUNDLED_PLUGINS: "1",
 };
 const rows = (db: DatabaseSync, sql: string) => db.prepare(sql).all();
 const backupTables = (foundVersion: number, supportedVersion: number) =>
@@ -46,7 +46,7 @@ const legacyWorkspaceSchema = `CREATE TABLE local_workspace_projections (
 
 it.each<{
   label: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   roots: string[];
 }>([
   { label: "selected and retained default", config: {}, roots: [] },
@@ -64,7 +64,7 @@ it.each<{
         enabled: false,
         entries: {
           "voice-call": { config: { store: path.join(home, "first") } },
-          "@aurotrone/voice-call": { config: { store: path.join(home, "second") } },
+          "@max/voice-call": { config: { store: path.join(home, "second") } },
         },
       },
     },
@@ -93,7 +93,7 @@ it.each<{
 ])("discovers $label with the optional plugin absent", ({ config, roots }) => {
   expect(resolveStatePortRoots({ config, stateDir, env })).toEqual(
     [stateDir, path.join(stateDir, "voice-calls"), ...roots].map((root) =>
-      path.join(root, "state", "aurotrone.sqlite"),
+      path.join(root, "state", "max.sqlite"),
     ),
   );
 });
@@ -198,7 +198,7 @@ it("retains the exact predecessor credential tables for PostgreSQL update recove
 
 it("keeps receipt migration and predecessor backups aligned with native column positions", async () => {
   const released = readFileSync(
-    new URL("../../../test/fixtures/sqlite/aurotrone-state-schema-v35.sql", import.meta.url),
+    new URL("../../../test/fixtures/sqlite/max-state-schema-v35.sql", import.meta.url),
     "utf8",
   );
   using source = openNodeSqliteDatabase(":memory:");

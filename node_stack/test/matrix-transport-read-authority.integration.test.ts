@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatrixClient } from "../extensions/matrix/test-api.js";
 import { withChannelReadAuthority } from "../src/shared/channel-read-authority.js";
@@ -53,7 +53,7 @@ function createReader(
   close?: () => Promise<void>,
 ) {
   const runtimeFetch = vi.fn<typeof fetch>(async () => new Response(body));
-  vi.stubGlobal("__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__", {
+  vi.stubGlobal("__MAX_TEST_UNDICI_RUNTIME_DEPS__", {
     Agent: class MockAgent {
       close = close;
     },

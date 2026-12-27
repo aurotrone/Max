@@ -47,7 +47,7 @@ const resolvedConnection = {
   token: "resolved-token",
   tlsFingerprint: "sha256:resolved-pin",
 };
-const createHandoff = (sessionKey = session.key, gatewayUrl = "wss://gateway.example/aurotrone") =>
+const createHandoff = (sessionKey = session.key, gatewayUrl = "wss://gateway.example/max") =>
   encodeResumeHandoff({ sessionKey, gatewayUrl });
 
 function expectNoTui(client: ReturnType<typeof createGatewayClient>) {
@@ -98,7 +98,7 @@ describe("runResumeCommand", () => {
     const result = runResumeCommand(undefined, {});
     if (scenario === "empty") {
       await expect(result).rejects.toThrow(
-        "No recent sessions found. Run `aurotrone sessions` to inspect sessions or `aurotrone tui` to start one.",
+        "No recent sessions found. Run `max sessions` to inspect sessions or `max tui` to start one.",
       );
       expect(mocks.selectStyled).not.toHaveBeenCalled();
     } else {
@@ -137,7 +137,7 @@ describe("runResumeCommand", () => {
 
   it("binds an exact handoff and explicit auth with canonical dashboard presentation", async () => {
     const sessionKey = "agent:main: hostile-'\"$&;|<>^()%![]{}\\`-%PATH% ";
-    const url = "wss://gateway.example/aurotrone/$&;=()+,![]{}'`/%25PATH%25";
+    const url = "wss://gateway.example/max/$&;=()+,![]{}'`/%25PATH%25";
     const client = createGatewayClient([], {
       url: "wss://normalized.example/different-path",
       token: "explicit-token",
@@ -226,7 +226,7 @@ describe("runResumeCommand", () => {
     tty.set(false);
 
     await expect(runResumeCommand("global", {})).rejects.toThrow(
-      "Attaching to a session requires an interactive terminal. Re-run `aurotrone resume [query]` from an interactive terminal.",
+      "Attaching to a session requires an interactive terminal. Re-run `max resume [query]` from an interactive terminal.",
     );
     expect(mocks.connect).not.toHaveBeenCalled();
     expect(mocks.runTui).not.toHaveBeenCalled();
@@ -264,14 +264,14 @@ describe("resume command registration", () => {
     mocks.exit.mockImplementation(() => {
       throw exit;
     });
-    const program = new Command().name("aurotrone");
+    const program = new Command().name("max");
     registerResumeCli(program);
     await expect(program.parseAsync(["resume", "missing"], { from: "user" })).rejects.toBe(exit);
     expect(mocks.exit).toHaveBeenCalledExactlyOnceWith(1);
     expect(mocks.error.mock.calls).toEqual([
       ['No recent session matched "missing".'],
       [
-        "Run `aurotrone resume` to choose from recent sessions or `aurotrone sessions` to inspect all sessions.",
+        "Run `max resume` to choose from recent sessions or `max sessions` to inspect all sessions.",
       ],
     ]);
     expect(client.stop).toHaveBeenCalledOnce();

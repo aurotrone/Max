@@ -18,11 +18,11 @@ import {
   type NodeClaudeSkillInit,
 } from "../infra/node-claude-skill-protocol.js";
 import { removeTemporaryArtifacts } from "../infra/temp-artifact-cleanup.js";
-import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
+import type { MaxPluginNodeHostCommandIo } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { materializeSkillResources } from "../skills/runtime/resources.js";
 
-export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostCommandIo) {
+export async function prepareNodeClaudeSkillSession(io: MaxPluginNodeHostCommandIo) {
   const frames = io.frames;
   if (!frames) {
     throw new Error("Upgrade and restart this node host for Claude skill resource support.");
@@ -112,7 +112,7 @@ export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostC
     const argv: string[] = artifacts ? ["--add-dir", artifacts.directory] : [];
     const workshop = init.workshop;
     if (workshop) {
-      directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-skills-"));
+      directory = await fs.mkdtemp(path.join(os.tmpdir(), "max-node-claude-skills-"));
       assertCurrent();
       const route = `/mcp/${randomUUID()}`;
       server = http.createServer((req, res) => {
@@ -127,7 +127,7 @@ export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostC
             return;
           }
           const mcp = new Server(
-            { name: "aurotrone-node-skills", version: "1" },
+            { name: "max-node-skills", version: "1" },
             { capabilities: { tools: {} } },
           );
           const transport = new NodeStreamableHTTPServerTransport({
@@ -207,7 +207,7 @@ export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostC
         configPath,
         JSON.stringify({
           mcpServers: {
-            aurotrone: {
+            max: {
               type: "http",
               url: `http://127.0.0.1:${address.port}${route}`,
               alwaysLoad: true,
@@ -217,7 +217,7 @@ export async function prepareNodeClaudeSkillSession(io: AurotronePluginNodeHostC
         { mode: 0o600, flag: "wx" },
       );
       assertCurrent();
-      argv.push("--mcp-config", configPath, "--allowedTools", "mcp__aurotrone__skill_library");
+      argv.push("--mcp-config", configPath, "--allowedTools", "mcp__max__skill_library");
     }
     return {
       argv,

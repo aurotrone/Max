@@ -2,14 +2,14 @@ import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
-import * as statePaths from "../state/aurotrone-state-db.paths.js";
+import * as statePaths from "../state/max-state-db.paths.js";
 
 export function useIsolatedStateGuard(): void {
-  const resolveStatePath = statePaths.resolveAurotroneStateSqlitePath;
+  const resolveStatePath = statePaths.resolveMaxStateSqlitePath;
   const openDatabase = nodeSqlite.openNodeSqliteDatabase;
   let restore = () => {};
   beforeEach(() => {
-    const testHome = process.env.AUROTRONE_TEST_HOME;
+    const testHome = process.env.MAX_TEST_HOME;
     if (!testHome) {
       throw new Error("State isolation checks require the shared isolated test home.");
     }
@@ -20,11 +20,11 @@ export function useIsolatedStateGuard(): void {
         resolveIdentityPathViaExistingAncestorSync(pathname),
       );
       if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
-        throw new Error(`Aurotrone state escaped the isolated test home: ${pathname}`);
+        throw new Error(`Max state escaped the isolated test home: ${pathname}`);
       }
     };
     const pathSpy = vi
-      .spyOn(statePaths, "resolveAurotroneStateSqlitePath")
+      .spyOn(statePaths, "resolveMaxStateSqlitePath")
       .mockImplementation((env) => {
         const pathname = resolveStatePath(env);
         assertOwnedPath(pathname);

@@ -1,4 +1,4 @@
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   predictGatewayResourceProfile,
   type GatewayResourceProfile,
@@ -10,7 +10,7 @@ function isConfiguredProfile(value: unknown): value is GatewayResourceProfile["c
   return value === "auto" || value === "standard" || value === "lean";
 }
 
-async function readStartupSourceConfig(): Promise<AurotroneConfig> {
+async function readStartupSourceConfig(): Promise<MaxConfig> {
   const [{ createConfigIO }, { cloneEnvWithPlatformSemantics }, { loadDotEnv }] = await Promise.all(
     [
       import("../config/io.js"),
@@ -25,7 +25,7 @@ async function readStartupSourceConfig(): Promise<AurotroneConfig> {
 
 export async function predictGatewayStartupResourceProfile(
   startupConfigSnapshotRead: GatewayServerOptions["startupConfigSnapshotRead"],
-  readSourceConfig: () => Promise<AurotroneConfig> = readStartupSourceConfig,
+  readSourceConfig: () => Promise<MaxConfig> = readStartupSourceConfig,
 ): Promise<ResourceProfile> {
   const config = startupConfigSnapshotRead
     ? startupConfigSnapshotRead.snapshot.config

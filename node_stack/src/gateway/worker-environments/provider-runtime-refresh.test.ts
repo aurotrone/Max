@@ -27,7 +27,7 @@ describe("worker environment runtime upgrades", () => {
   const currentReceipt = {
     ...support.BOOTSTRAP_RECEIPT,
     bundleHash: "b".repeat(64),
-    aurotroneVersion: "2026.9.27",
+    maxVersion: "2026.9.27",
     protocolFeatures: WORKER_PROTOCOL_FEATURES.toSorted(),
   };
   const installedReceipt = { ...currentReceipt, installKind: "bundle" as const };
@@ -348,13 +348,13 @@ describe("worker environment runtime upgrades", () => {
       const releasedReceipt = {
         ...currentReceipt,
         ...support.BOOTSTRAP_RECEIPT,
-        aurotroneVersion: "2026.9.6",
+        maxVersion: "2026.9.6",
         protocolFeatures: currentReceipt.protocolFeatures,
       };
       const unchanged = change === "unchanged build";
       const targetReceipt = unchanged
         ? releasedReceipt
-        : { ...currentReceipt, aurotroneVersion: releasedReceipt.aurotroneVersion };
+        : { ...currentReceipt, maxVersion: releasedReceipt.maxVersion };
       const h = await setupUpgrade(
         unchanged ? "node" : "ssh",
         "attached",

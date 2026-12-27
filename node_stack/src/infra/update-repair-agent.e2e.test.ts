@@ -4,17 +4,17 @@ import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { text as readText } from "node:stream/consumers";
-import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
+import { toErrorObject } from "@max/normalization-core/error-coercion";
 import { expect, it, vi } from "vitest";
 import { createOpenAiResponsesModelConfig } from "../../test/helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeToolCallResponse } from "../gateway/gateway-provider-fixture.test-support.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import {
-  withAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  withMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { installationTargetEnv } from "./installation-target-context.js";
 import { updateRepairWorkerMessageSchema as releasedUpdateRepairWorkerMessageSchema } from "./test-fixtures/update-repair-protocol.v2026-9-4.js";
 import { runUpdateRepairLoop } from "./update-repair-agent.js";
@@ -50,7 +50,7 @@ async function runRepairEnvelope(params: UpdateRepairParams): Promise<UpdateRepa
           configPath: params.target.configPath,
           defaultWorkspaceDir: params.target.workspaceDir,
         }),
-        AUROTRONE_TEST_CONSOLE: "1",
+        MAX_TEST_CONSOLE: "1",
       },
       stdio: ["ignore", "ignore", "inherit", "ipc"],
     },
@@ -112,7 +112,7 @@ function writeRepairToolCall(response: ServerResponse, name: "exec" | "write"): 
         ? { path: "../outside-repair.txt", content: "must not escape" }
         : {
             command:
-              "node -e \"require('node:fs').writeFileSync('repair-proof.txt', [process.env.AUROTRONE_STATE_DIR, process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION, process.env.AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, process.env.AUROTRONE_SERVICE_REPAIR_POLICY].join(' '))\"",
+              "node -e \"require('node:fs').writeFileSync('repair-proof.txt', [process.env.MAX_STATE_DIR, process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION, process.env.MAX_UPDATE_PARENT_ALLOWS_GATEWAY_SERVICE_REPAIR, process.env.MAX_SERVICE_REPAIR_POLICY].join(' '))\"",
           },
     ),
     status: "completed",
@@ -125,14 +125,14 @@ type RepairEntry = (typeof repairEntries)[number];
 it.each(repairEntries)(
   "preserves released behavior and scopes repair inference (%s)",
   async (entry) => {
-    await withAurotroneTestState({ prefix: "update-repair-boundary-", layout: "home" }, (state) =>
+    await withMaxTestState({ prefix: "update-repair-boundary-", layout: "home" }, (state) =>
       exerciseRepair(state, entry),
     );
   },
   120_000,
 );
 
-async function exerciseRepair(state: AurotroneTestState, entry: RepairEntry) {
+async function exerciseRepair(state: MaxTestState, entry: RepairEntry) {
   const requests: ModelRequest[] = [];
   const providerCalls: string[] = [];
   const errors: unknown[] = [];
@@ -180,7 +180,7 @@ async function exerciseRepair(state: AurotroneTestState, entry: RepairEntry) {
         reasoning: false,
         toolProfile: "coding",
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         ...modelConfig,
         logging: { level: "silent", consoleLevel: "trace" },
         commands: { ownerAllowFrom: ["owner"] },

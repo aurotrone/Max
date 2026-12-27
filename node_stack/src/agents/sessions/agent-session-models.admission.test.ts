@@ -20,12 +20,12 @@ import {
 } from "../../config/sessions/transcript-write-context.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-} from "../../state/aurotrone-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
-import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+} from "../../state/max-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/max-agent-write-admission-state.js";
+import { runMaxAgentWriteAdmission } from "../../state/max-agent-write-admission.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { hasModelFallbackStop } from "../failover-error.js";
 import {
@@ -75,8 +75,8 @@ function expectSelection(
 
 async function closeDatabaseRoots(roots: Iterable<string>) {
   for (const root of roots) {
-    await closeAurotroneAgentDatabasesAsync(root);
-    closeAurotroneAgentDatabasesForTest(root);
+    await closeMaxAgentDatabasesAsync(root);
+    closeMaxAgentDatabasesForTest(root);
   }
 }
 
@@ -154,8 +154,8 @@ describe("model transitions after SQLite write admission", () => {
     const root =
       rootOverride ??
       (env
-        ? fs.realpathSync(tempDirs.make("aurotrone-model-admission-"))
-        : (suiteRoot ??= suiteTempDirs.make("aurotrone-model-admission-")));
+        ? fs.realpathSync(tempDirs.make("max-model-admission-"))
+        : (suiteRoot ??= suiteTempDirs.make("max-model-admission-")));
     const sessionId = `model-admission-${++nextFixtureId}`;
     const target = {
       agentId: "main",
@@ -195,10 +195,10 @@ describe("model transitions after SQLite write admission", () => {
     };
   }
 
-  async function holdAdmission(options: Parameters<typeof runAurotroneAgentWriteAdmission>[0]) {
+  async function holdAdmission(options: Parameters<typeof runMaxAgentWriteAdmission>[0]) {
     const gate = createEnteredGate();
     releases.push(gate.release);
-    const done = track(runAurotroneAgentWriteAdmission(options, gate.wait));
+    const done = track(runMaxAgentWriteAdmission(options, gate.wait));
     await gate.entered;
     return { release: gate.release, done };
   }
@@ -223,7 +223,7 @@ describe("model transitions after SQLite write admission", () => {
       assertCurrent,
       operation,
     ) => {
-      expect(options.env?.AUROTRONE_STATE_DIR).toBe(stateDir);
+      expect(options.env?.MAX_STATE_DIR).toBe(stateDir);
       return await original(options, database, assertCurrent, (scope) =>
         operation({
           execute: async (command, commandOptions) => {
@@ -236,11 +236,11 @@ describe("model transitions after SQLite write admission", () => {
     using observer = vi.spyOn(metadataRuntime, "withSessionMetadataWorker");
     observer.mockImplementation(observeCommands);
     const { session, manager, target } = await createModelSession({
-      env: { AUROTRONE_STATE_DIR: stateDir },
+      env: { MAX_STATE_DIR: stateDir },
     });
     const before = await loadTranscriptEvents(target);
     await session.setModel(nextModel);
-    expect(manager.getSessionTarget()?.env?.AUROTRONE_STATE_DIR).toBe(stateDir);
+    expect(manager.getSessionTarget()?.env?.MAX_STATE_DIR).toBe(stateDir);
     const after = await loadTranscriptEvents(target);
     expect(after.slice(0, before.length)).toEqual(before);
     expect(after.slice(before.length)).toMatchObject([
@@ -276,7 +276,7 @@ describe("model transitions after SQLite write admission", () => {
         activeWriterRunId: fence.expectedWriterRunId,
         lifecycleRevision: fence.expectedLifecycleRevision,
       }));
-      const database = openAurotroneAgentDatabase(options).db;
+      const database = openMaxAgentDatabase(options).db;
       const readRows = () =>
         database
           .prepare(
@@ -344,7 +344,7 @@ describe("model transitions after SQLite write admission", () => {
   });
 
   it("keeps replacement lazy-header bookkeeping when an old header commits", async () => {
-    const root = fs.realpathSync(tempDirs.make("aurotrone-header-adoption-"));
+    const root = fs.realpathSync(tempDirs.make("max-header-adoption-"));
     const target = {
       agentId: "main",
       sessionKey: "agent:main:header-before-rebind",
@@ -385,7 +385,7 @@ describe("model transitions after SQLite write admission", () => {
     async (kind) => {
       const env =
         kind === "storage-root"
-          ? { AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("metadata-root-first-")) }
+          ? { MAX_STATE_DIR: fs.realpathSync(tempDirs.make("metadata-root-first-")) }
           : undefined;
       const { session, manager, settings, registry, options, target, runtime, transitions } =
         await createModelSession({ env });
@@ -398,7 +398,7 @@ describe("model transitions after SQLite write admission", () => {
         kind === "storage-root"
           ? {
               ...target,
-              env: { AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("metadata-root-second-")) },
+              env: { MAX_STATE_DIR: fs.realpathSync(tempDirs.make("metadata-root-second-")) },
             }
           : replacementTarget(target, "replacement");
       if (kind === "session") {
@@ -585,14 +585,14 @@ describe("model transitions after SQLite write admission", () => {
   );
 
   it("retains committed thinking metadata when the stale transcript view cannot be decoded", async () => {
-    const root = tempDirs.make("aurotrone-model-admission-corruption-");
+    const root = tempDirs.make("max-model-admission-corruption-");
     const { session, manager, settings, options, target } = await createModelSession({ root });
     await session.setModel(nextModel);
     const firstModel = manager.getEntries().find((entry) => entry.type === "model_change");
     assert(firstModel, "Fixture must contain its initial model");
     const external = SessionManager.open(target);
     external.appendMessage({ role: "user", content: "Newer durable turn", timestamp: 2 });
-    const database = openAurotroneAgentDatabase(options).db;
+    const database = openMaxAgentDatabase(options).db;
     const eventWhere =
       "WHERE session_id = ? AND seq = (SELECT seq FROM transcript_event_identities WHERE session_id = ? AND event_id = ?)";
     const original = database
@@ -721,7 +721,7 @@ describe("model transitions after SQLite write admission", () => {
     const change = track(session.setModel(nextModel));
     let modelSeenByPeer: string | undefined;
     const peer = track(
-      runAurotroneAgentWriteAdmission(options, () => {
+      runMaxAgentWriteAdmission(options, () => {
         modelSeenByPeer = session.model?.id;
       }),
     );
@@ -736,11 +736,11 @@ describe("model transitions after SQLite write admission", () => {
     const firstRoot = fs.realpathSync(tempDirs.make("metadata-commit-root-first-"));
     const secondRoot = fs.realpathSync(tempDirs.make("metadata-commit-root-second-"));
     const { session, manager, settings, target } = await createModelSession({
-      env: { AUROTRONE_STATE_DIR: firstRoot },
+      env: { MAX_STATE_DIR: firstRoot },
     });
     await session.setModel(nextModel);
     const before = await loadTranscriptEvents(target);
-    const replacement = { ...target, env: { AUROTRONE_STATE_DIR: secondRoot } };
+    const replacement = { ...target, env: { MAX_STATE_DIR: secondRoot } };
     using observer = observeMetadataCommit(undefined, () => manager.setSessionTarget(replacement));
     void observer;
     const failure: unknown = await session.setThinkingLevel("low").catch((error: unknown) => error);
@@ -753,7 +753,7 @@ describe("model transitions after SQLite write admission", () => {
     expect(failure).toBeInstanceOf(SessionMetadataCommittedError);
     expect(failure).toMatchObject({
       committedEntry: expectedEntry,
-      committedTarget: { ...target, env: { AUROTRONE_STATE_DIR: firstRoot } },
+      committedTarget: { ...target, env: { MAX_STATE_DIR: firstRoot } },
     });
     expect(hasModelFallbackStop(failure)).toBe(true);
     expect(() => manager.getEntries()).toThrow(failure);

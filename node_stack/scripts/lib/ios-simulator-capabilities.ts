@@ -28,7 +28,7 @@ export function resolveCapabilityExecutionBudget(
   return Math.min(maximum, remaining);
 }
 
-export const IOS_SIMULATOR_CAPABILITY_SUITE = "AurotroneUITests/SimulatorCapabilityFidelityUITests";
+export const IOS_SIMULATOR_CAPABILITY_SUITE = "MaxUITests/SimulatorCapabilityFidelityUITests";
 export const IOS_SIMULATOR_CAPABILITY_TESTS = [
   `${IOS_SIMULATOR_CAPABILITY_SUITE}/testNetworkPathAndLoopback`,
   `${IOS_SIMULATOR_CAPABILITY_SUITE}/testNotificationCenterDeliveryAndRemoval`,

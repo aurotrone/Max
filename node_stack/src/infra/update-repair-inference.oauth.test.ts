@@ -12,10 +12,10 @@ import {
   writePersistedAuthProfileStoreRaw,
 } from "../agents/auth-profiles/sqlite.js";
 import type { OAuthCredential } from "../agents/auth-profiles/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { selectUpdateRepairInference } from "./update-repair-inference.js";
 
 const mocks = vi.hoisted(() => ({ probe: vi.fn(), refresh: vi.fn() }));
@@ -50,7 +50,7 @@ vi.mock("../system-agent/setup-inference.js", () => ({ verifySetupInference: vi.
 vi.mock("../system-agent/setup-inference-turn.js", () => ({ runSetupInferenceTurn: mocks.probe }));
 // mock-isolation: Select the fixture's configured route without loading real system-agent state.
 vi.mock("../system-agent/inference-route.js", () => ({
-  resolveSystemAgentConfiguredRouteFromConfig: async (config: AurotroneConfig, agentId: string) => {
+  resolveSystemAgentConfiguredRouteFromConfig: async (config: MaxConfig, agentId: string) => {
     const agent = config.agents?.entries?.[agentId];
     const raw = typeof agent?.model === "string" ? agent.model : agent?.model?.primary;
     const [modelLabel, authProfileId] = raw?.split("@") ?? [];
@@ -94,8 +94,8 @@ beforeEach(() => {
 afterEach(() => {
   clearRuntimeAuthProfileStoreSnapshots();
   closeAuthProfileReadPool();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -106,9 +106,9 @@ it.each([
 ])(
   "finds shared OAuth for post-failure repair ($expired expiry, pinned: $pinned)",
   async ({ expired, pinned }) => {
-    const stateDir = tempDirs.make("aurotrone-update-repair-oauth-");
-    vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
-    vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
+    const stateDir = tempDirs.make("max-update-repair-oauth-");
+    vi.stubEnv("MAX_STATE_DIR", stateDir);
+    vi.stubEnv("MAX_AGENT_DIR", undefined);
     vi.stubEnv("PI_CODING_AGENT_DIR", undefined);
     const agentDir = path.join(stateDir, "agents", "owner", "agent");
     const env = { ...process.env };
@@ -122,7 +122,7 @@ it.each([
     writeConfigMachineState(SHARED_AUTH_STORE_STATE_KEY, { location: "state-db" }, { env });
     noteCommittedSharedAuthStoreOwnership({ location: "state-db" }, env);
     writePersistedAuthProfileStoreRaw({ version: 1, profiles: { [profileId]: credential } });
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       plugins: { enabled: false },
       agents: {
         defaults: { systemAgent: { agentId: "owner" } },

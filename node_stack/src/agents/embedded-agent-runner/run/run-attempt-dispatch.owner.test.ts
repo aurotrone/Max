@@ -19,7 +19,7 @@ import { flushLogger, resetLogger, setLoggerOverride } from "../../../logging/lo
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import { buildSkillSnapshot } from "../../../skills/loading/workspace-skill-prompt.js";
-import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../../test-utils/max-test-state.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../../trajectory/runtime-store.sqlite.js";
 import {
   createOperationalRunInstanceRef,
@@ -128,7 +128,7 @@ it.each(dispatchCases)(
       "Git co-authors: add these exact trailers to every commit you make from this session.\n" +
       "Co-authored-by: ada <20+ada@users.noreply.github.com>";
     vi.mocked(resolveSessionGitCoauthorPrompt).mockResolvedValue(gitCoauthorPrompt);
-    await withAurotroneTestState({ label: "harness-owner" }, async (state) => {
+    await withMaxTestState({ label: "harness-owner" }, async (state) => {
       const config = {
         agents: {
           ownership: "explicit" as const,
@@ -166,7 +166,7 @@ it.each(dispatchCases)(
           "add",
           "--quiet",
           "-b",
-          "aurotrone/remote-fixture",
+          "max/remote-fixture",
           checkout,
         ]);
         workspaceDir = await fs.realpath(checkout);
@@ -176,7 +176,7 @@ it.each(dispatchCases)(
           repoFingerprint: "remote-fixture",
           repoRoot,
           path: workspaceDir,
-          branch: "aurotrone/remote-fixture",
+          branch: "max/remote-fixture",
           baseRef: "main",
           ownerKind: "session",
           ownerId: "global",
@@ -370,7 +370,7 @@ it.each(dispatchCases)(
           const cwd = params.cwd ?? params.workspaceDir;
           retainedRetryPreparer?.({ cwd });
           if (retryPreparation === "mutate") {
-            await writeRetrySettings(path.join(cwd, ".aurotrone"), 6);
+            await writeRetrySettings(path.join(cwd, ".max"), 6);
             retainedRetryPreparer?.({ cwd });
           } else if (retryPreparation === "change-cwd") {
             retainedRetryPreparer?.({ cwd: path.join(cwd, "different") });
@@ -733,13 +733,13 @@ it.each(dispatchCases)(
           : undefined;
       if (retryCount !== undefined) {
         const settingsDir = explicitCwd
-          ? path.join(workspaceDir, "packages", "app", ".aurotrone")
+          ? path.join(workspaceDir, "packages", "app", ".max")
           : managedWorkspace && !realManagedWorkspace
-            ? path.join(projection, ".aurotrone")
+            ? path.join(projection, ".max")
             : state.agentDir(agentId);
         await writeRetrySettings(settingsDir, retryCount, 5);
         if (explicitCwd || (managedWorkspace && !realManagedWorkspace)) {
-          await writeRetrySettings(path.join(workspaceDir, ".aurotrone"), 7);
+          await writeRetrySettings(path.join(workspaceDir, ".max"), 7);
         }
       }
       const createHost = harnessHost.createAgentHarnessHostCapabilities;
@@ -979,7 +979,7 @@ it.each(dispatchCases)(
           });
           expect(params.workspaceDir).toBe(workspaceDir);
         } else if (skillCatalog === "sandbox") {
-          const sandboxSkillPath = "/workspace/.aurotrone/sandbox-skills/skills/demo/SKILL.md";
+          const sandboxSkillPath = "/workspace/.max/sandbox-skills/skills/demo/SKILL.md";
           expect(dispatched?.skillsSnapshot?.prompt).toContain(
             `<location>${sandboxSkillPath}</location>`,
           );

@@ -1,5 +1,5 @@
-import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
+import { createAiTransportHost, runWithAiTransportHost } from "@max/ai";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import {
   buildInlineProviderModels,

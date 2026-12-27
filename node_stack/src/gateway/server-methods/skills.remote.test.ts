@@ -21,7 +21,7 @@ import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import { writeSkill } from "../../skills/test-support/e2e-test-helpers.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import { skillsHandlers } from "./skills.js";
@@ -37,17 +37,17 @@ function writeWorkspaceSkill(workspace: string, name: string, metadata?: object)
     dir: path.join(workspace, "skills", name),
     name,
     description: name,
-    ...(metadata ? { metadata: JSON.stringify({ aurotrone: metadata }) } : {}),
+    ...(metadata ? { metadata: JSON.stringify({ max: metadata }) } : {}),
   });
 }
 
 it("reads remote skill status, cards and binary requirements through the workspace binding", async () => {
   const root = tempDirs.make("gateway-remote-skills-");
   vi.stubEnv("HOME", root);
-  vi.stubEnv("AUROTRONE_HOME", root);
+  vi.stubEnv("MAX_HOME", root);
   const bundled = path.join(root, "bundled");
   await fs.mkdir(bundled);
-  vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", bundled);
+  vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", bundled);
   const gateway = path.join(root, "gateway");
   const remote = path.join(root, "remote");
   const hostPlatform = process.platform === "linux" ? "darwin" : "linux";
@@ -128,7 +128,7 @@ it("reads remote skill status, cards and binary requirements through the workspa
 it.each(["unchanged", "revoked", "replaced"] as const)(
   "checks session access after remote discovery: %s",
   async (change) => {
-    await withAurotroneTestState({ label: "remote-skill-session-access" }, async (state) => {
+    await withMaxTestState({ label: "remote-skill-session-access" }, async (state) => {
       const cfg = {
         plugins: { enabled: false },
         skills: { load: { watch: false } },
@@ -211,7 +211,7 @@ it.each(["unchanged", "revoked", "replaced"] as const)(
               skills: expect.arrayContaining([
                 expect.objectContaining({
                   description: "Private procedure",
-                  source: "aurotrone-library",
+                  source: "max-library",
                 }),
               ]),
             },

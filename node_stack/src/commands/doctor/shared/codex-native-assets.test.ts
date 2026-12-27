@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { collectCodexNativeAssetInfoNotes } from "./codex-native-assets.js";
 import { scanCodexNativeAssets } from "./codex-native-assets.test-support.js";
 
@@ -13,7 +13,7 @@ async function writeFile(filePath: string, content = ""): Promise<void> {
   await fs.writeFile(filePath, content, "utf8");
 }
 
-function codexConfig(): AurotroneConfigWithLegacyRoster {
+function codexConfig(): MaxConfigWithLegacyRoster {
   return {
     plugins: { entries: { codex: { enabled: true } } },
     agents: { defaults: { agentRuntime: { id: "codex" } } },
@@ -24,7 +24,7 @@ let root: string;
 let codexHome: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  root = tempDirs.make("aurotrone-doctor-codex-assets-");
+  root = tempDirs.make("max-doctor-codex-assets-");
   codexHome = path.join(root, ".codex");
   env = { CODEX_HOME: codexHome, HOME: root };
 });
@@ -80,7 +80,7 @@ describe("collectCodexNativeAssetInfoNotes", () => {
     expect(notes).toStrictEqual([
       [
         `- Personal Codex CLI assets found (1 skill, 0 plugins, 0 config files, 0 hook files) in ${codexHome} and ${path.join(root, ".agents", "skills")}; native Codex-mode agents use isolated per-agent homes and will not load them.`,
-        "- To review or promote them: install the Codex plugin (aurotrone plugins install npm:@aurotrone/codex), then run aurotrone migrate plan codex.",
+        "- To review or promote them: install the Codex plugin (max plugins install npm:@max/codex), then run max migrate plan codex.",
       ].join("\n"),
     ]);
   });

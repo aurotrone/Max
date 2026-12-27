@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   readBestEffortConfig,
@@ -19,7 +19,7 @@ function resolutionWarning(configPath: string) {
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigOverrides();
 });
 
@@ -30,8 +30,8 @@ const cachePruningConfig = {
 
 it("records why an unparseable config was ignored by best-effort reads", async () => {
   await withTempHome(async (home) => {
-    await fs.mkdir(`${home}/.aurotrone`, { recursive: true });
-    await fs.writeFile(`${home}/.aurotrone/aurotrone.json`, "{ definitely not json", "utf-8");
+    await fs.mkdir(`${home}/.max`, { recursive: true });
+    await fs.writeFile(`${home}/.max/Max.json`, "{ definitely not json", "utf-8");
     using warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     expect(await readSourceConfigBestEffort()).toEqual({});
@@ -43,10 +43,10 @@ it("records why an unparseable config was ignored by best-effort reads", async (
 
 it("preserves Windows case-insensitive env lookup in isolated reads", async () => {
   await withTempHome(async (home) => {
-    const mixedCaseKey = "Aurotrone_Config_Path";
-    const customConfigPath = `${home}/custom-aurotrone.json`;
+    const mixedCaseKey = "Max_Config_Path";
+    const customConfigPath = `${home}/custom-max.json`;
     await withEnvAsync(
-      { AUROTRONE_CONFIG_PATH: undefined, [mixedCaseKey]: customConfigPath },
+      { MAX_CONFIG_PATH: undefined, [mixedCaseKey]: customConfigPath },
       async () => {
         using _ = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
         await fs.writeFile(customConfigPath, '{"gateway":{"mode":"local"}}\n', "utf-8");
@@ -76,8 +76,8 @@ it("does not restore suspicious direct edits from .bak during ordinary reads", a
         agents: { entries: { main: {} } },
       });
       expect(await fs.readFile(configPath, "utf-8")).toBe(directEditRaw);
-      const entries = await fs.readdir(`${home}/.aurotrone`);
-      expect(entries.some((entry) => entry.startsWith("aurotrone.json.clobbered."))).toBe(false);
+      const entries = await fs.readdir(`${home}/.max`);
+      expect(entries.some((entry) => entry.startsWith("max.json.clobbered."))).toBe(false);
     },
   );
 });
@@ -148,7 +148,7 @@ it.each([
 
 it("keeps the plain availability warning for an absent config file", async () => {
   await withTempHome(async (home) => {
-    const configPath = `${home}/.aurotrone/absent.json`;
+    const configPath = `${home}/.max/absent.json`;
     expect(resolutionWarning(configPath)).toContain(`${configPath}: ${unavailable}`);
   });
 });

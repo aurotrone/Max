@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { deserialize } from "node:v8";
-import { getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
+import { getFsSafeNativeConfig } from "@max/fs-safe/config";
 import {
   prepareSessionSourceEffect,
   type PreparedSessionSourceEffect,
@@ -41,15 +41,15 @@ type ProbeCacheEntry = {
 function nativeEnvSignature(): string {
   return [
     process.env.FS_SAFE_NATIVE_MODE ?? "",
-    process.env.AUROTRONE_FS_SAFE_NATIVE_MODE ?? "",
+    process.env.MAX_FS_SAFE_NATIVE_MODE ?? "",
     process.env.FS_SAFE_PYTHON_MODE ?? "",
-    process.env.AUROTRONE_FS_SAFE_PYTHON_MODE ?? "",
+    process.env.MAX_FS_SAFE_PYTHON_MODE ?? "",
   ].join("\0");
 }
 
 function probeCache(): LruCache<ProbeCacheEntry> {
   return resolveGlobalSingleton<LruCache<ProbeCacheEntry>>(
-    Symbol.for("aurotrone.worktreeFilesystemProbeCache"),
+    Symbol.for("max.worktreeFilesystemProbeCache"),
     () => new LruCache<ProbeCacheEntry>(64),
     (cache) => {
       cache.clear();
@@ -78,7 +78,7 @@ async function read(
 ): Promise<FsSafeCopyReply> {
   assertActive(options);
   const runtime = resolveGlobalSingleton<ReadRuntime>(
-    Symbol.for("aurotrone.worktreeFilesystemReads"),
+    Symbol.for("max.worktreeFilesystemReads"),
     () => ({}),
     (owned) => {
       owned.closing ??= (owned.pool?.close() ?? Promise.resolve()).finally(() => {

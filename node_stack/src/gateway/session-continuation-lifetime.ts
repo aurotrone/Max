@@ -9,7 +9,7 @@ type SessionContinuation = {
 };
 
 const continuations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.retainedSessionContinuations"),
+  Symbol.for("max.retainedSessionContinuations"),
   () => new Set<SessionContinuation>(),
 );
 

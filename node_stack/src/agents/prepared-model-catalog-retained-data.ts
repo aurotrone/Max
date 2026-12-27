@@ -2,7 +2,7 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { DiagnosticWorkerRetainedData } from "../infra/diagnostic-process-types.js";
 import { estimateRetainedDataSize } from "../infra/retained-data-size.js";
 import {
@@ -111,7 +111,7 @@ export function measurePreparedCatalogRetainedData(
     >
   >,
   request: PreparedModelCatalogWorkerInput | undefined,
-  generationConfigs: Iterable<AurotroneConfig> = [],
+  generationConfigs: Iterable<MaxConfig> = [],
 ): DiagnosticWorkerRetainedData[] {
   const live = [...generations];
   const contexts = live.map((entry) => getPluginRuntimeLoadContext(entry.pluginRegistry));

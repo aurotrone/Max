@@ -19,10 +19,10 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { asOptionalRecord as record } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord as record } from "@max/normalization-core/record-coerce";
 import { GatewayClient } from "../../packages/gateway-client/src/index.js";
 import { GATEWAY_CLIENT_IDS } from "../../packages/gateway-protocol/src/client-info.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayComputerStatus } from "../../src/gateway/desktop/computer-service.js";
 import {
   parseComputerActResult,
@@ -190,8 +190,8 @@ function editor(state: ComputerActResult) {
   return { element: elements[0], observationId: observation.observationId };
 }
 
-// aurotrone-temp-dir: allow live proof owns a disposable installation and HOME, not operator state.
-const scratch = await mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-computer-proof-"));
+// max-temp-dir: allow live proof owns a disposable installation and HOME, not operator state.
+const scratch = await mkdtemp(path.join(os.tmpdir(), "max-gateway-computer-proof-"));
 const token = randomBytes(32).toString("hex");
 const redact = (value: string) => value.replaceAll(token, "[isolated Gateway token]");
 const failures: string[] = [];
@@ -274,13 +274,13 @@ const closeExecution = async () => {
 
 try {
   const port = await freePort();
-  const configPath = path.join(scratch, "aurotrone.json");
-  const config: AurotroneConfig = {
+  const configPath = path.join(scratch, "max.json");
+  const config: MaxConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
       port,
-      auth: { mode: "token", token: "${AUROTRONE_GATEWAY_TOKEN}" },
+      auth: { mode: "token", token: "${MAX_GATEWAY_TOKEN}" },
       controlUi: { enabled: false },
     },
     desktop: { host: { enabled: true, managed: true } },
@@ -294,27 +294,27 @@ try {
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     HOME: path.join(scratch, "home"),
-    AUROTRONE_HOME: path.join(scratch, "home"),
-    AUROTRONE_STATE_DIR: path.join(scratch, "state"),
-    AUROTRONE_CONFIG_PATH: configPath,
-    AUROTRONE_GATEWAY_TOKEN: token,
+    MAX_HOME: path.join(scratch, "home"),
+    MAX_STATE_DIR: path.join(scratch, "state"),
+    MAX_CONFIG_PATH: configPath,
+    MAX_GATEWAY_TOKEN: token,
     XDG_CONFIG_HOME: path.join(scratch, "xdg-config"),
     XDG_CACHE_HOME: path.join(scratch, "xdg-cache"),
     XDG_DATA_HOME: path.join(scratch, "xdg-data"),
     XDG_RUNTIME_DIR: path.join(scratch, "xdg-runtime"),
     LANG: "C.UTF-8",
     TERM: "xterm-256color",
-    AUROTRONE_NO_RESPAWN: "1",
-    AUROTRONE_SKIP_CHANNELS: "1",
-    AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-    AUROTRONE_SKIP_CRON: "1",
-    AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
-    AUROTRONE_SKIP_CANVAS_HOST: "1",
-    AUROTRONE_CODEX_DISCOVERY_LIVE: "0",
+    MAX_NO_RESPAWN: "1",
+    MAX_SKIP_CHANNELS: "1",
+    MAX_SKIP_GMAIL_WATCHER: "1",
+    MAX_SKIP_CRON: "1",
+    MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
+    MAX_SKIP_CANVAS_HOST: "1",
+    MAX_CODEX_DISCOVERY_LIVE: "0",
   };
   for (const directory of [
     env.HOME,
-    env.AUROTRONE_STATE_DIR,
+    env.MAX_STATE_DIR,
     env.XDG_CONFIG_HOME,
     env.XDG_CACHE_HOME,
     env.XDG_DATA_HOME,
@@ -326,7 +326,7 @@ try {
   }
   phase("starting isolated Gateway with managed desktop and no node");
   child = runtime
-    ? spawn(runtime, ["aurotrone.mjs", "gateway", "run"], {
+    ? spawn(runtime, ["max.mjs", "gateway", "run"], {
         cwd: repoRoot,
         env,
         stdio: ["ignore", "pipe", "pipe"],
@@ -443,7 +443,7 @@ try {
     deliveryMode: "foreground",
   });
   const focused = editor(await act("get_window_state", { windowRef, includeScreenshot: false }));
-  const marker = `Aurotrone Gateway CUA proof ${randomUUID()}`;
+  const marker = `Max Gateway CUA proof ${randomUUID()}`;
   await act("type", {
     windowRef,
     elementRef: focused.element.elementRef,

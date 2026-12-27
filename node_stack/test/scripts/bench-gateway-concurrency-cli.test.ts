@@ -33,7 +33,7 @@ const processInspection = { errorPolicy: "indeterminate" } as const;
 type Scenario = keyof typeof failureMessages;
 
 async function withBenchmark(scenario: Scenario, profile?: string) {
-  const root = tempDirs.make("aurotrone-concurrency-cli-");
+  const root = tempDirs.make("max-concurrency-cli-");
   const tempRoot = path.join(root, "tmp");
   const entry = path.join(root, `${scenario}.mjs`);
   const output = path.join(root, "report.json");
@@ -58,12 +58,12 @@ const spawn = childProcess.spawn;
 childProcess.spawn = (command, args, options) => {
   const role = args[0] === "scripts/e2e/mock-openai-server.mjs" ? "mock" : args.includes(${JSON.stringify(entry)}) ? "gateway" : null;
   if (role === "gateway" && ${scenario === "workload" && !profile}) {
-    options.env.AUROTRONE_BENCH_TEST_COLLISION = "1";
+    options.env.MAX_BENCH_TEST_COLLISION = "1";
   }
   const child = spawn(command, args, options);
   if (role && child.pid) appendFileSync(${JSON.stringify(receipts)}, JSON.stringify({ role, pid: child.pid, startTime: getFileLockProcessStartTime(child.pid), root: options.env.HOME ?? "" }) + "\\n");
   if (role === "gateway") child.on("message", (message) => {
-    if (message.type === "aurotrone-startup-benchmark:stopping") appendFileSync(${JSON.stringify(shutdowns)}, JSON.stringify({ pid: child.pid, type: "ack", accepted: message.accepted }) + "\\n");
+    if (message.type === "max-startup-benchmark:stopping") appendFileSync(${JSON.stringify(shutdowns)}, JSON.stringify({ pid: child.pid, type: "ack", accepted: message.accepted }) + "\\n");
   });
   return child;
 };
@@ -153,7 +153,7 @@ syncBuiltinESMExports();\n`,
       }
     }
     expect(
-      readdirSync(tempRoot).filter((name) => name.startsWith("aurotrone-gateway-concurrency-")),
+      readdirSync(tempRoot).filter((name) => name.startsWith("max-gateway-concurrency-")),
     ).toEqual([]);
     expect(report.failedAttempt.mockProviderExit).toBeDefined();
     expect(report.failedAttempt.mockProviderProcess?.exitEvent).toBeDefined();

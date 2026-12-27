@@ -1,11 +1,11 @@
-import type { AckReactionHandle } from "aurotrone/plugin-sdk/channel-feedback";
+import type { AckReactionHandle } from "max/plugin-sdk/channel-feedback";
 import {
   type buildChannelInboundEventContext,
   type ChannelInboundTurnPlan,
   formatMediaPlaceholderText,
   runChannelInboundEvent,
-} from "aurotrone/plugin-sdk/channel-inbound";
-import { bindIngressLifecycleToReplyOptions } from "aurotrone/plugin-sdk/channel-outbound";
+} from "max/plugin-sdk/channel-inbound";
+import { bindIngressLifecycleToReplyOptions } from "max/plugin-sdk/channel-outbound";
 import {
   createInternalHookEvent,
   deriveInboundMessageHookContext,
@@ -14,10 +14,10 @@ import {
   toPluginMessageContext,
   toPluginMessageReceivedEvent,
   triggerInternalHook,
-} from "aurotrone/plugin-sdk/hook-runtime";
-import { formatAudioTranscriptForAgent } from "aurotrone/plugin-sdk/media-understanding-runtime";
-import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
-import { resolveBatchedReplyThreadingPolicy } from "aurotrone/plugin-sdk/reply-reference";
+} from "max/plugin-sdk/hook-runtime";
+import { formatAudioTranscriptForAgent } from "max/plugin-sdk/media-understanding-runtime";
+import { getGlobalHookRunner } from "max/plugin-sdk/plugin-runtime";
+import { resolveBatchedReplyThreadingPolicy } from "max/plugin-sdk/reply-reference";
 import {
   getIdentityAliasIds,
   getPrimaryIdentityId,

@@ -11,7 +11,7 @@ import { logRejectedLargePayload } from "../../logging/diagnostic-payload.js";
 import { isBrowserCopilotClient, isBrowserOperatorUiClient } from "../../utils/message-channel.js";
 import { resolveHostedPluginSurfaceUrl } from "../hosted-plugin-surface-url.js";
 import { readPreparedGatewayIngressAttribution } from "../ingress-attribution.js";
-import { recordAurotroneIdTunnelActivity } from "../aurotrone-id/tunnel-principal.js";
+import { recordMaxIdTunnelActivity } from "../max-id/tunnel-principal.js";
 import { MAX_PAYLOAD_BYTES } from "../payload-limits.js";
 import { MAX_PREAUTH_PAYLOAD_BYTES } from "../server-constants.js";
 import { startWebSocketKeepalive } from "../websocket-keepalive.js";
@@ -84,8 +84,8 @@ export function attachGatewayWsConnectionHandler(params: AttachGatewayWsConnecti
       connectionKind === "worker" ? takePublicWorkerIngress(socket) : undefined;
     const preauthBudget =
       ingressSocket[GATEWAY_WS_PREAUTH_BUDGET_PROPERTY] ?? params.preauthConnectionBudget;
-    const preauthBudgetKey = ingressSocket["__aurotronePreauthBudgetKey"];
-    ingressSocket["__aurotronePreauthBudgetClaimed"] = true;
+    const preauthBudgetKey = ingressSocket["__maxPreauthBudgetKey"];
+    ingressSocket["__maxPreauthBudgetClaimed"] = true;
     const addresses = resolveSocketAddress(socket);
     const pluginNodeCapabilities =
       connectionKind === "gateway" ? (params.getPluginNodeCapabilities?.() ?? []) : [];
@@ -167,8 +167,8 @@ export function attachGatewayWsConnectionHandler(params: AttachGatewayWsConnecti
         });
         socket.on("pong", () => {
           const client = lifecycle.getClient();
-          if (client?.internal?.aurotroneIdPrincipal) {
-            recordAurotroneIdTunnelActivity(client.internal.aurotroneIdPrincipal);
+          if (client?.internal?.maxIdPrincipal) {
+            recordMaxIdTunnelActivity(client.internal.maxIdPrincipal);
           }
           if (client?.presenceKey) {
             touchPresence(client.presenceKey);

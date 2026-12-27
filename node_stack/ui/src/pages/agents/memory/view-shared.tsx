@@ -1,4 +1,4 @@
-import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
+import { parseDateStringTimestampMs } from "@max/normalization-core/number-coercion";
 import type { JSX } from "@solidjs/web";
 import { Errored, Loading, Show } from "solid-js";
 import { formatUiError } from "../../../lib/format-error.ts";

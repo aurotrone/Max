@@ -5,7 +5,7 @@ import { createCliTtyMock } from "./test-runtime-capture.js";
 const { set: setStdoutIsTty, restore: restoreStdoutIsTty } = createCliTtyMock([process.stdout]);
 const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform")!;
 const bannerOptions = {
-  argv: ["node", "aurotrone"],
+  argv: ["node", "max"],
   commit: "abc1234",
   env: { LANG: "en_US.UTF-8" },
   richTty: false,
@@ -49,8 +49,8 @@ async function captureBanner() {
 
 describe("formatCliBannerLine", () => {
   it.each([
-    ["off", "🦞 Aurotrone 2026.3.7 (abc1234)"],
-    ["default", "🦞 Aurotrone 2026.3.7 (abc1234) — All your chats, one Aurotrone."],
+    ["off", "🦞 Max 2026.3.7 (abc1234)"],
+    ["default", "🦞 Max 2026.3.7 (abc1234) — All your chats, one Max."],
   ] as const)("formats %s tagline mode", (mode, expected) => {
     expect(formatBanner({ mode })).toBe(expected);
   });
@@ -58,15 +58,15 @@ describe("formatCliBannerLine", () => {
     vi.spyOn(Math, "random").mockReturnValue(index === "0" ? 0.75 : 0);
     const line = formatBanner({
       mode: "random",
-      env: { ...bannerOptions.env, AUROTRONE_TAGLINE_INDEX: index },
+      env: { ...bannerOptions.env, MAX_TAGLINE_INDEX: index },
     });
     expect(line).toContain(firstTagline);
-    expect(line).not.toContain("All your chats, one Aurotrone.");
+    expect(line).not.toContain("All your chats, one Max.");
   });
 
   it("drops decorative emoji for generic Linux terminals", () => {
     Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
-    expect(formatBanner()).toBe("Aurotrone 2026.3.7 (abc1234)");
+    expect(formatBanner()).toBe("Max 2026.3.7 (abc1234)");
   });
 });
 
@@ -98,7 +98,7 @@ describe("emitCliBanner", () => {
     { args: ["acp", "-v"], suppressed: false },
   ])("respects banner suppression for $args", async ({ args, suppressed }) => {
     const { emit, hasEmittedCliBanner, write } = await captureBanner();
-    emit({ argv: ["node", "aurotrone", ...args] });
+    emit({ argv: ["node", "max", ...args] });
     expect(write).toHaveBeenCalledTimes(suppressed ? 0 : 1);
     expect(hasEmittedCliBanner()).toBe(!suppressed);
   });

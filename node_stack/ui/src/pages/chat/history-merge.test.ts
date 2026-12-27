@@ -3,8 +3,8 @@ import {
   createSessionProjection,
   reduceSessionProjection,
   type SessionProjectionScope,
-} from "@aurotrone/gateway-client/browser";
-import { expectDefined } from "@aurotrone/normalization-core";
+} from "@max/gateway-client/browser";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it } from "vitest";
 import { createChatSubmissions } from "../../app/chat-submissions.ts";
 import { chatOutboxDeliveryKey } from "../../lib/chat/outbox-store.ts";
@@ -30,7 +30,7 @@ function message(role: "assistant" | "user", text: string, metadata?: Record<str
   return {
     role,
     content: [{ type: "text", text }],
-    ...(metadata === undefined ? {} : { __aurotrone: metadata }),
+    ...(metadata === undefined ? {} : { __max: metadata }),
   };
 }
 
@@ -150,7 +150,7 @@ function authoritativeMessage() {
     content: "Inspect this persisted image",
     timestamp: 456,
     serverField: "authoritative",
-    __aurotrone: {
+    __max: {
       id: "persisted-initial-user",
       idempotencyKey: "initial-run:user",
       runId: "initial-execution",
@@ -168,7 +168,7 @@ it("retains a private command through canonical history only in its requesting c
   const privateMessage = {
     ...canonical,
     content: [{ type: "text", text: "Setup code: synthetic-requester-code" }],
-    aurotronePrivateCommand: {
+    maxPrivateCommand: {
       content: canonical.content,
       text: "Setup code: [login code redacted]",
     },
@@ -199,14 +199,14 @@ it.each(["message", "user", "imported", "session", "agent", "lifecycle"])(
       owner,
       {
         ...saved,
-        content: [...saved.content, { type: "aurotrone_pairing_qr", image_url: imageDataUrl }],
+        content: [...saved.content, { type: "max_pairing_qr", image_url: imageDataUrl }],
       },
       scope,
     );
     const incoming = {
       ...saved,
       ...(change === "user" ? { role: "user" } : {}),
-      __aurotrone: {
+      __max: {
         id: change === "message" ? "another-reply" : "pair-reply",
         ...(change === "imported"
           ? { importedFrom: "claude-cli", cliSessionId: "external", externalId: "pair-reply" }
@@ -264,7 +264,7 @@ it.each(["messagePersisted", "snapshotLoaded"] as const)(
   "sender provenance does not survive authoritative omission in %s",
   (type) => {
     const { owner, initial: handoff } = initialFixture();
-    expect(handoff.message["__aurotrone"]).toHaveProperty("senderIdentity", {
+    expect(handoff.message["__max"]).toHaveProperty("senderIdentity", {
       type: "profile",
       id: "local",
     });
@@ -276,8 +276,8 @@ it.each(["messagePersisted", "snapshotLoaded"] as const)(
         ? { type, message: authoritative }
         : { type, messages: [authoritative] },
     );
-    const metadata = (owner.chatMessages[0] as { __aurotrone: Record<string, unknown> })[
-      "__aurotrone"
+    const metadata = (owner.chatMessages[0] as { __max: Record<string, unknown> })[
+      "__max"
     ];
     for (const key of ["senderIdentity", "senderId", "senderProfileAvatarUrl"]) {
       expect(metadata).not.toHaveProperty(key);
@@ -357,7 +357,7 @@ it("does not revive a consumed delivered copy from the cache or consume foreign 
   delivered.pending = false;
   const imported = {
     ...initial.message,
-    __aurotrone: { ...initial.message["__aurotrone"], importedFrom: "cli", externalId: "peer" },
+    __max: { ...initial.message["__max"], importedFrom: "cli", externalId: "peer" },
   };
   snapshot(owner, [structuredClone(initial.message), imported]);
   expect(owner.chatMessages).toEqual([imported]);
@@ -527,7 +527,7 @@ it.each(["page", "receipt", "custody-first"] as const)(
     const { owner, initial, deliver } = initialFixture(false);
     const steeringMessage = {
       ...initial.message,
-      __aurotrone: { ...initial.message["__aurotrone"], steerTargetRunId: "active-run" },
+      __max: { ...initial.message["__max"], steerTargetRunId: "active-run" },
     };
     const delivered = deliver(steeringMessage);
     const input = {
@@ -587,8 +587,8 @@ it("does not consume a retained correction for a case-distinct sibling thread", 
   const { owner, initial, deliver } = initialFixture(false, "agent:main:main:thread:$Ab");
   const correction = {
     ...initial.message,
-    __aurotrone: {
-      ...initial.message["__aurotrone"],
+    __max: {
+      ...initial.message["__max"],
       kind: "pending-send" as const,
       state: "sending" as const,
     },
@@ -604,7 +604,7 @@ it("does not consume a retained correction for a case-distinct sibling thread", 
     { runId: "initial-run", state: "consumed", consumedByEventId: "sibling-event" },
   ]);
   expect(delivered.pending).toBe(true);
-  expect(expectDefined(delivered.message, "retained correction")["__aurotrone"].state).toBe(
+  expect(expectDefined(delivered.message, "retained correction")["__max"].state).toBe(
     "sending",
   );
   expect(sibling.chatMessages).toEqual([]);

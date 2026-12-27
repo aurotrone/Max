@@ -1,12 +1,12 @@
-import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
-import { resolveNativeSkillsEnabled } from "aurotrone/plugin-sdk/native-command-config-runtime";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import type { AurotroneConfig } from "../runtime-api.js";
+import { readChannelAllowFromStore } from "max/plugin-sdk/conversation-runtime";
+import { resolveNativeSkillsEnabled } from "max/plugin-sdk/native-command-config-runtime";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
+import type { MaxConfig } from "../runtime-api.js";
 import type { ResolvedTelegramAccount } from "./accounts.js";
 import { isNumericTelegramSenderUserId, normalizeTelegramAllowFromEntry } from "./allow-from.js";
 
 export async function collectTelegramSecurityAuditFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   account: ResolvedTelegramAccount;
 }) {

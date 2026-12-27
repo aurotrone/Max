@@ -1,12 +1,12 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../config/io.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as pluginRuntime from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as workerContext from "../state/aurotrone-state-worker-context.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import * as workerContext from "../state/max-state-worker-context.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import type { SqliteWorkerCommand } from "./sqlite-worker-contract.js";
 import type { TelemetryWorkerOperations } from "./telemetry-store.worker.js";
 import type { TelemetryState } from "./telemetry-worker-contract.js";
@@ -18,12 +18,12 @@ import {
 
 const { execute, contexts } = vi.hoisted(() => ({
   execute: vi.fn<(command: SqliteWorkerCommand<TelemetryWorkerOperations>) => Promise<unknown>>(),
-  contexts: [] as AurotroneStateWorkerContext[],
+  contexts: [] as MaxStateWorkerContext[],
 }));
 
-vi.mock("../state/aurotrone-state-worker-store.js", () => ({
-  runAurotroneStateWorkerOperation: (
-    context: AurotroneStateWorkerContext,
+vi.mock("../state/max-state-worker-store.js", () => ({
+  runMaxStateWorkerOperation: (
+    context: MaxStateWorkerContext,
     operation: (scope: { execute: typeof execute }) => Promise<unknown>,
   ) => {
     contexts.push(context);
@@ -32,10 +32,10 @@ vi.mock("../state/aurotrone-state-worker-store.js", () => ({
 }));
 
 let sequence = 0;
-let testState: Awaited<ReturnType<typeof createAurotroneTestState>>;
+let testState: Awaited<ReturnType<typeof createMaxTestState>>;
 let fetchImpl: ReturnType<typeof vi.fn<typeof fetch>>;
-let config: AurotroneConfig;
-function check(readConfig: () => AurotroneConfig = () => config, nowMs?: number) {
+let config: MaxConfig;
+function check(readConfig: () => MaxConfig = () => config, nowMs?: number) {
   vi.spyOn(Date, "now").mockReturnValue(nowMs ?? Date.now());
   return checkTelemetryUpdate(readConfig);
 }
@@ -55,7 +55,7 @@ function pauseOperation<T>(type: SqliteWorkerCommand<TelemetryWorkerOperations>[
 beforeEach(async () => {
   vi.spyOn(pluginRuntime, "getActivePluginRegistry").mockReturnValue(createEmptyPluginRegistry());
   config = { telemetry: { enabled: true } };
-  testState = await createAurotroneTestState({ layout: "state-only", prefix: "telemetry-async-" });
+  testState = await createMaxTestState({ layout: "state-only", prefix: "telemetry-async-" });
   contexts.length = 0;
   fetchImpl = vi.fn<typeof fetch>(async () => Response.json({ version: "2026.8.24" }));
   vi.spyOn(globalThis, "fetch").mockImplementation(fetchImpl);
@@ -73,10 +73,10 @@ beforeEach(async () => {
         throw new Error("Unexpected telemetry worker operation");
     }
   });
-  vi.stubEnv("AUROTRONE_TELEMETRY_ENDPOINT", `https://telemetry.example.invalid/${sequence++}`);
+  vi.stubEnv("MAX_TELEMETRY_ENDPOINT", `https://telemetry.example.invalid/${sequence++}`);
   vi.stubEnv("CI", undefined);
-  vi.stubEnv("AUROTRONE_NO_AUTO_UPDATE", "");
-  vi.stubEnv("AUROTRONE_NIX_MODE", "");
+  vi.stubEnv("MAX_NO_AUTO_UPDATE", "");
+  vi.stubEnv("MAX_NIX_MODE", "");
   vi.stubEnv("DO_NOT_TRACK", "");
   vi.stubEnv("VITEST", undefined);
   vi.stubEnv("NODE_ENV", undefined);
@@ -88,7 +88,7 @@ afterEach(async () => {
 });
 
 it("keeps reads and accepted updates when storage admission is closed", async () => {
-  vi.spyOn(workerContext, "captureAurotroneStateWorkerContext").mockImplementation(() => {
+  vi.spyOn(workerContext, "captureMaxStateWorkerContext").mockImplementation(() => {
     throw new Error("Storage admission is closed");
   });
   const payload = await buildTelemetryPayload(config, { surface: "gateway" });
@@ -102,11 +102,11 @@ it("keeps reads and accepted updates when storage admission is closed", async ()
 
 it("keeps the captured endpoint and storage destination across awaits", async () => {
   const read = pauseOperation<TelemetryState>("telemetry.readState");
-  const endpoint = process.env.AUROTRONE_TELEMETRY_ENDPOINT;
+  const endpoint = process.env.MAX_TELEMETRY_ENDPOINT;
   const checking = check();
   const context = contexts[0];
-  vi.stubEnv("AUROTRONE_STATE_DIR", testState.path("other-state"));
-  vi.stubEnv("AUROTRONE_TELEMETRY_ENDPOINT", "https://telemetry.example.invalid/changed");
+  vi.stubEnv("MAX_STATE_DIR", testState.path("other-state"));
+  vi.stubEnv("MAX_TELEMETRY_ENDPOINT", "https://telemetry.example.invalid/changed");
   read.resolve({});
   await checking;
   expect(context).toBeDefined();
@@ -123,12 +123,12 @@ it.each(["do-not-track", "opt-out", "update-disabled", "CI"] as const)(
       Response.json(
         { version: "2026.8.24" },
         {
-          headers: { "Aurotrone-Installation-Count": "1;20688" },
+          headers: { "Max-Installation-Count": "1;20688" },
         },
       ),
     );
     if (change === "CI") {
-      vi.stubEnv("AUROTRONE_TELEMETRY_ENDPOINT", "https://telemetry.aurotrone.ai/api/latest-version");
+      vi.stubEnv("MAX_TELEMETRY_ENDPOINT", "https://telemetry.max.ai/api/latest-version");
     }
     const checking = check();
     try {
@@ -145,7 +145,7 @@ it.each(["do-not-track", "opt-out", "update-disabled", "CI"] as const)(
       if (change === "CI") {
         vi.stubEnv("CI", "1");
         vi.stubEnv(
-          "AUROTRONE_TELEMETRY_ENDPOINT",
+          "MAX_TELEMETRY_ENDPOINT",
           "https://telemetry.example.invalid/changed-after-capture",
         );
       }
@@ -156,7 +156,7 @@ it.each(["do-not-track", "opt-out", "update-disabled", "CI"] as const)(
     expect(await checking).toEqual({ version: "2026.8.24" });
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(
-      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("Aurotrone-Installation-Count"),
+      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("Max-Installation-Count"),
     ).toBe(false);
   },
 );
@@ -223,7 +223,7 @@ it("joins an accepted write and skips the count request when shutdown begins", a
   fetchImpl.mockResolvedValueOnce(
     Response.json(
       { version: "2026.8.24" },
-      { headers: { "Aurotrone-Installation-Count": "1;20688" } },
+      { headers: { "Max-Installation-Count": "1;20688" } },
     ),
   );
   let settled = false;

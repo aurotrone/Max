@@ -3,9 +3,9 @@ import { join } from "node:path";
 import {
   listHealthChecks,
   type HealthCheck,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/health";
-import { clearHealthChecksForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
+  type MaxConfig,
+} from "max/plugin-sdk/health";
+import { clearHealthChecksForTest } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { collectPolicyEvidence, policyDocumentHash } from "../policy-state.js";
 import { evaluatePolicy } from "./evaluation.js";
@@ -153,7 +153,7 @@ describe("registerPolicyDoctorChecks", () => {
   });
 
   it("reports a missing policy file when the Policy plugin is enabled", async () => {
-    const configPath = join(workspaceDir, "aurotrone.jsonc");
+    const configPath = join(workspaceDir, "max.jsonc");
     await fs.writeFile(configPath, "{}", "utf-8");
 
     const result = await runPolicyChecks(ctx(configPath, cfgWithPolicy()));
@@ -166,7 +166,7 @@ describe("registerPolicyDoctorChecks", () => {
   });
 
   it("does not report a missing policy file when policy is disabled", async () => {
-    const configPath = join(workspaceDir, "aurotrone.jsonc");
+    const configPath = join(workspaceDir, "max.jsonc");
     await fs.writeFile(configPath, "{}", "utf-8");
 
     const result = await runPolicyChecks(ctx(configPath, cfgWithPolicy({ enabled: false })));
@@ -196,7 +196,7 @@ describe("registerPolicyDoctorChecks", () => {
   });
 
   it("reports malformed channel deny rules against a configured policy path", async () => {
-    const configPath = join(workspaceDir, "aurotrone.jsonc");
+    const configPath = join(workspaceDir, "max.jsonc");
     await fs.writeFile(configPath, "{}", "utf-8");
     await fs.writeFile(
       join(workspaceDir, "workspace.policy.jsonc"),
@@ -689,7 +689,7 @@ describe("registerPolicyDoctorChecks", () => {
     const cfg = {
       ...cfgWithPolicy({ expectedHash: "sha256:not-the-policy", workspaceRepairs: true }),
       channels: { telegram: { enabled: true } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const result = await runPolicyChecksFixture(createDeniedTelegramPolicy(), cfg);
 
     expectFindingsToEqual(result.findings, {
@@ -741,7 +741,7 @@ describe("registerPolicyDoctorChecks", () => {
     const cfg = {
       ...cfgWithPolicy({ expectedAttestationHash: "sha256:not-current", workspaceRepairs: true }),
       channels: { telegram: { enabled: true } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const result = await runPolicyChecksFixture(createDeniedTelegramPolicy(), cfg);
 
     expectFindingsToEqual(result.findings, {
@@ -814,7 +814,7 @@ describe("registerPolicyDoctorChecks", () => {
           changed: { provider: "github", mode: "oauth" },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const result = await runPolicyChecksFixture(policy, cfg);
 
     expect(result.findings).toEqual([]);
@@ -854,7 +854,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const result = await runPolicyChecksFixture(policy, cfg);
     const evidence = collectPolicyEvidence(cfg);
 
@@ -864,13 +864,13 @@ describe("registerPolicyDoctorChecks", () => {
           id: "tools-alsoAllow",
           kind: "alsoAllow",
           entries: ["exec"],
-          source: "oc://aurotrone.config/tools/alsoAllow",
+          source: "oc://max.config/tools/alsoAllow",
         }),
         expect.objectContaining({
           id: "reviewer-alsoAllow",
           kind: "alsoAllow",
           entries: ["write"],
-          source: "oc://aurotrone.config/agents/entries/reviewer/tools/alsoAllow",
+          source: "oc://max.config/agents/entries/reviewer/tools/alsoAllow",
         }),
       ]),
     );
@@ -882,7 +882,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("reports configured channels denied by policy", async () => {
     const cfg = cfgWithPolicyOverrides({
       channels: { telegram: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture(
       createDeniedTelegramPolicy("Telegram is not approved for this workspace."),
       null,
@@ -894,9 +894,9 @@ describe("registerPolicyDoctorChecks", () => {
     expectFindingsToEqual(result.findings, {
       checkId: "policy/channels-denied-provider",
       severity: "error",
-      path: "aurotrone config",
-      ocPath: "oc://aurotrone.config/channels/telegram",
-      target: "oc://aurotrone.config/channels/telegram",
+      path: "max config",
+      ocPath: "oc://max.config/channels/telegram",
+      target: "oc://max.config/channels/telegram",
       requirement: "oc://policy.jsonc/channels/denyRules/#0",
       fixHint: "Telegram is not approved for this workspace.",
     });
@@ -909,7 +909,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("repairs denied enabled channels by disabling them when workspace repairs are enabled", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       channels: { telegram: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture(createDeniedTelegramPolicy(), null, 2);
 
     const result = await runPolicyRepairCheck(deniedChannelCheckId, repairCtx(configPath, cfg));
@@ -923,7 +923,7 @@ describe("registerPolicyDoctorChecks", () => {
     const cfg = {
       ...cfgWithPolicy({ workspaceRepairs: false }),
       channels: { telegram: { enabled: true } },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const configPath = await writePolicyFixture(createDeniedTelegramPolicy(), null, 2);
 
     const result = await runPolicyRepairCheck(deniedChannelCheckId, repairCtx(configPath, cfg));
@@ -938,7 +938,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("does not let policy.jsonc enable workspace repairs", async () => {
     const cfg = cfgWithPolicyOverrides({
       channels: { telegram: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture(
       {
         workspaceRepairs: true,
@@ -962,7 +962,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("dry-runs automatic policy narrowing repairs without mutating config", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       tools: { elevated: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({ tools: { elevated: { allow: false } } });
 
     const result = await runPolicyRepairCheck("policy/tools-elevated-enabled", {
@@ -979,7 +979,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("does not repair automatic policy narrowing config without workspace repair opt-in", async () => {
     const cfg = cfgWithPolicyOverrides({
       tools: { elevated: { enabled: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({ tools: { elevated: { allow: false } } });
 
     const result = await runPolicyRepairCheck(
@@ -1005,7 +1005,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture(
       policyForAgents("reviewer", ["reviewer"], { tools: { elevated: { allow: false } } }),
     );
@@ -1029,7 +1029,7 @@ describe("registerPolicyDoctorChecks", () => {
       agents: {
         entries: { reviewer: {} },
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture(
       policyForAgents("reviewer", ["reviewer"], { tools: { elevated: { allow: false } } }),
     );
@@ -1059,7 +1059,7 @@ describe("registerPolicyDoctorChecks", () => {
         },
       },
       diagnostics: { otel: { enabled: true, captureContent: true } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       tools: { elevated: { allow: false } },
       gateway: {
@@ -1118,7 +1118,7 @@ describe("registerPolicyDoctorChecks", () => {
       gateway: {
         http: createGatewayHttpInput(),
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       gateway: {
         http: {
@@ -1155,7 +1155,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("previews review-required gateway bind repair without mutating config", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       gateway: { bind: "lan" },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       gateway: { exposure: { allowNonLoopbackBind: false } },
     });
@@ -1188,7 +1188,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("previews review-required custom gateway bind repair without mutating config", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       gateway: { bind: "custom", customBindHost: "10.0.0.4" },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       gateway: { exposure: { allowNonLoopbackBind: false } },
     });
@@ -1199,7 +1199,7 @@ describe("registerPolicyDoctorChecks", () => {
     );
 
     expectFindingsToEqual(result.findings, {
-      ocPath: "oc://aurotrone.config/gateway/customBindHost",
+      ocPath: "oc://max.config/gateway/customBindHost",
     });
     expect(result.status).toBe("skipped");
     expect(result.changes).toEqual([
@@ -1226,7 +1226,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("previews review-required gateway node command repairs without mutating config", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       gateway: { nodes: { commands: { deny: ["mcp.help"] } } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       gateway: { nodes: { denyCommands: ["mcp.help", "system.run"] } },
     });
@@ -1319,7 +1319,7 @@ describe("registerPolicyDoctorChecks", () => {
           requireMention: false,
         },
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       ingress: {
         channels: {
@@ -1335,7 +1335,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expect(result.status).toBe("repaired");
     expectFindingsToEqual(result.findings, {
-      ocPath: 'oc://aurotrone.config/channels/"team/sebby"/requireMention',
+      ocPath: 'oc://max.config/channels/"team/sebby"/requireMention',
     });
     expect(result.changes).toEqual([
       "Set channels.team/sebby.requireMention=true for policy conformance.",
@@ -1351,7 +1351,7 @@ describe("registerPolicyDoctorChecks", () => {
         defaults: { groupPolicy: "open" },
         telegram: {},
       },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       scopes: {
         telegram: {
@@ -1380,7 +1380,7 @@ describe("registerPolicyDoctorChecks", () => {
     expect(result.config.channels?.telegram).toEqual({});
     expectFindingsToEqual(result.remainingFindings, {
       checkId: "policy/ingress-open-groups-denied",
-      ocPath: "oc://aurotrone.config/channels/defaults/groupPolicy",
+      ocPath: "oc://max.config/channels/defaults/groupPolicy",
       requirement: "oc://policy.jsonc/scopes/telegram/ingress/channels/denyOpenGroups",
     });
   });
@@ -1388,7 +1388,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("does not repair channel ingress config without workspace repair opt-in", async () => {
     const cfg = cfgWithPolicyOverrides({
       channels: { telegram: { groupPolicy: "open" } },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({
       ingress: {
         channels: {
@@ -1414,7 +1414,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("dry-runs required tool deny repairs without mutating config", async () => {
     const cfg = cfgWithWorkspaceRepairs({
       tools: { deny: ["read"] },
-    }) satisfies AurotroneConfig;
+    }) satisfies MaxConfig;
     const configPath = await writePolicyFixture({ tools: { denyTools: ["exec", "write"] } });
 
     const result = await runPolicyRepairCheck("policy/tools-required-deny-missing", {
@@ -1427,12 +1427,12 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/tools-required-deny-missing",
         message: "global tools config does not deny required tool 'exec'.",
-        ocPath: "oc://aurotrone.config/tools/deny",
+        ocPath: "oc://max.config/tools/deny",
       },
       {
         checkId: "policy/tools-required-deny-missing",
         message: "global tools config does not deny required tool 'write'.",
-        ocPath: "oc://aurotrone.config/tools/deny",
+        ocPath: "oc://max.config/tools/deny",
       },
     );
     expect(result.status).toBe("repaired");

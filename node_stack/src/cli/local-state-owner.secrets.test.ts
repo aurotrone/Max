@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { getMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import { resolveCommandSecretRefsViaGateway } from "./command-secret-gateway.js";
 import { useLocalStateOwnerFixture } from "./local-state-owner.fixture.test-support.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
@@ -18,10 +18,10 @@ it.each([
   ["explicit port", 1],
 ] as const)("resolves a nested model SecretRef with %s", async (target, expectedRequests) => {
   vi.stubEnv(
-    "AUROTRONE_GATEWAY_URL",
+    "MAX_GATEWAY_URL",
     target === "explicit URL" ? "ws://localhost:12345" : undefined,
   );
-  vi.stubEnv("AUROTRONE_GATEWAY_PORT", target === "explicit port" ? "12345" : undefined);
+  vi.stubEnv("MAX_GATEWAY_PORT", target === "explicit port" ? "12345" : undefined);
   vi.stubEnv("FIXTURE_NESTED_MODEL_KEY", "synthetic-model-value");
   const otherRoot =
     target === "different state root" ? fixture.roots.make("other-gateway-") : undefined;
@@ -36,12 +36,12 @@ it.each([
     ...operation,
     runLocal: async ({ env }) => {
       if (otherRoot) {
-        vi.stubEnv("AUROTRONE_STATE_DIR", otherRoot);
+        vi.stubEnv("MAX_STATE_DIR", otherRoot);
         await fixture.startOwner();
         fixture.transport.gatewayContext = true;
       }
       if (target === "different config") {
-        vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(env.AUROTRONE_STATE_DIR!, "other.json"));
+        vi.stubEnv("MAX_CONFIG_PATH", path.join(env.MAX_STATE_DIR!, "other.json"));
       }
       return await runWithLocalStateOwner({
         ...operation,
@@ -92,7 +92,7 @@ it("expires the offline hint before the owner finishes closing its resources", a
           },
         }),
       );
-      getAurotroneDatabaseMaintenanceScope()!.own({}, "agent-resources", async () => {
+      getMaxDatabaseMaintenanceScope()!.own({}, "agent-resources", async () => {
         duringClose.resolve();
         await nested;
       });

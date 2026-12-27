@@ -20,7 +20,7 @@ import {
 } from "./launchd-restart-handoff.js";
 
 const execFileAsync = promisify(execFile);
-const defaultEnv = { HOME: "/Users/test", AUROTRONE_PROFILE: "default" };
+const defaultEnv = { HOME: "/Users/test", MAX_PROFILE: "default" };
 function schedule(options: Parameters<typeof scheduleDetachedLaunchdRestartHandoff>[0]) {
   return scheduleDetachedLaunchdRestartHandoff({ env: defaultEnv, ...options });
 }
@@ -64,12 +64,12 @@ async function executeHandoff(
       fs.writeFileSync(file(name), `#!/bin/sh\n${source}\n`, { mode: 0o755 });
     };
     const home = file("home");
-    const stateDir = path.join(home, ".aurotrone");
+    const stateDir = path.join(home, ".max");
     const systemDaemonsDir = file("LaunchDaemons");
     const handoffEnv = {
       HOME: home,
-      AUROTRONE_PROFILE: "default",
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_PROFILE: "default",
+      MAX_STATE_DIR: stateDir,
       BOUNDARY_SERVICE: "synthetic-service",
     };
     vi.stubGlobal("process", {
@@ -87,8 +87,8 @@ async function executeHandoff(
       `LAUNCHCTL_CALLS_PATH="$TMPDIR/launchctl.calls"
 LAUNCHCTL_STUB_DIR="$TMPDIR"
 printf '%s\\n' "$*" >> "$LAUNCHCTL_CALLS_PATH"
-printf '%s:%s:%s\\n' "\${BOUNDARY_PARENT+present}" "\${BOUNDARY_SERVICE+present}" "\${AUROTRONE_PROFILE+present}" >> "$TMPDIR/environment.calls"
-if [ "$1" = "print" ] && [ "$2" = "system/ai.aurotrone.gateway" ]; then
+printf '%s:%s:%s\\n' "\${BOUNDARY_PARENT+present}" "\${BOUNDARY_SERVICE+present}" "\${MAX_PROFILE+present}" >> "$TMPDIR/environment.calls"
+if [ "$1" = "print" ] && [ "$2" = "system/ai.max.gateway" ]; then
   ${systemOwnership === "loaded" ? "exit 0" : "printf 'Could not find service\\n' >&2; exit 113"}
 fi
 ${launchctlStub}
@@ -99,7 +99,7 @@ ${launchctlStub}
     if (systemOwnership === "interrupted extraction") {
       fs.writeFileSync(
         path.join(systemDaemonsDir, "owner.plist"),
-        '<plist version="1.0"><dict><key>Label</key><string>ai.aurotrone.gateway</string></dict></plist>',
+        '<plist version="1.0"><dict><key>Label</key><string>ai.max.gateway</string></dict></plist>',
       );
       writeScript(
         "plutil",
@@ -154,7 +154,7 @@ exec /usr/bin/plutil "$@"
     const readLines = (name: string) => fs.readFileSync(file(name), "utf8").trim().split("\n");
     expect(new Set(readLines("environment.calls"))).toEqual(new Set(["::"]));
     const calls = readLines("launchctl.calls").filter(
-      (call) => call !== "print system/ai.aurotrone.gateway",
+      (call) => call !== "print system/ai.max.gateway",
     );
     const log = fs.readFileSync(path.join(stateDir, "logs", "gateway-restart.log"), "utf8");
     return { calls, exitCode, log };
@@ -215,7 +215,7 @@ it.for(["loaded", "interrupted extraction"] as const)(
     expect(result.log).toContain("restart blocked");
     expect(result.log).toContain(
       scenario === "loaded"
-        ? "loaded system LaunchDaemon system/ai.aurotrone.gateway"
+        ? "loaded system LaunchDaemon system/ai.max.gateway"
         : "could not inspect system LaunchDaemon plist",
     );
   },
@@ -280,7 +280,7 @@ it("sanitizes restart helper environment overrides before spawning", () => {
   expect(options.env.PATH).not.toBe(unsafe.PATH);
   expect(options.env.DYLD_INSERT_LIBRARIES).toBeUndefined();
   expect(options.env.NPM_CONFIG_GLOBALCONFIG).toBeUndefined();
-  expect(options.env.AUROTRONE_PROFILE).toBeUndefined();
+  expect(options.env.MAX_PROFILE).toBeUndefined();
 });
 
 it("rejects invalid launchd labels before spawning the helper", () => {
@@ -288,7 +288,7 @@ it("rejects invalid launchd labels before spawning the helper", () => {
     schedule({
       env: {
         HOME: "/Users/test",
-        AUROTRONE_LAUNCHD_LABEL: "../evil/\n\u001b[31mlabel\u001b[0m",
+        MAX_LAUNCHD_LABEL: "../evil/\n\u001b[31mlabel\u001b[0m",
       },
       mode: "kickstart",
     });

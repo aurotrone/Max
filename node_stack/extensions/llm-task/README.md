@@ -4,7 +4,7 @@ Adds an **optional** agent tool `llm-task` for running **JSON-only** LLM tasks
 (drafting, summarizing, classifying) with optional JSON Schema validation.
 
 Designed to be called from workflow engines (for example, Lobster via
-`aurotrone.invoke --each`) without adding new Aurotrone code per workflow.
+`max.invoke --each`) without adding new Max code per workflow.
 
 ## Enable
 
@@ -63,7 +63,7 @@ Designed to be called from workflow engines (for example, Lobster via
 
 The host-owned `llm` policy authorizes model/profile overrides. Its
 `allowedCompletionModels` restricts every completion, including the resolved agent
-default. Run `aurotrone doctor --fix` once for entries created by older releases;
+default. Run `max doctor --fix` once for entries created by older releases;
 Doctor grants the shipped selection permissions and moves legacy
 `config.allowedModels` values into `llm.allowedCompletionModels` without widening them.
 
@@ -90,7 +90,7 @@ Returns `details.json` containing the parsed JSON (and validates against
 When the selected isolated runtime supports native structured output, the same
 schema also constrains generation. Codex retries with a prompt-level constraint
 when it explicitly rejects the schema dialect; local validation remains the
-final result check. Aurotrone forwards the schema by reference when its JSON
+final result check. Max forwards the schema by reference when its JSON
 encoding fits within 1 KiB; other schemas are not forwarded natively. Callers
 must not mutate the schema after handoff.
 
@@ -104,9 +104,9 @@ must not mutate the schema after handoff.
 
 ## Bundled extension note
 
-This extension depends on Aurotrone internal modules (the embedded agent runner).
-It is intended to ship as a **bundled** Aurotrone extension (like `lobster`) and
+This extension depends on Max internal modules (the embedded agent runner).
+It is intended to ship as a **bundled** Max extension (like `lobster`) and
 be enabled via `plugins.entries` + tool allowlists.
 
 It is **not** currently designed to be copied into
-`~/.aurotrone/extensions` as a standalone plugin directory.
+`~/.max/extensions` as a standalone plugin directory.

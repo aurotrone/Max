@@ -146,7 +146,7 @@ flow:
                     params:
                       - run
                     async: true
-                    expr: "(await env.gateway.call('chat.history', { agentId: 'qa', sessionKey: run.requesterSessionKey, limit: 100, maxChars: 20000 }, { timeoutMs: 10000 })).messages?.filter((message) => message.role === 'assistant' && message.provider === 'aurotrone' && message.model === 'automation-result' && String(message.__aurotrone?.idempotencyKey ?? '').startsWith(`outbound-delivery:announce:v1:${run.childSessionKey}:${run.runId}:text-direct:`)) ?? []"
+                    expr: "(await env.gateway.call('chat.history', { agentId: 'qa', sessionKey: run.requesterSessionKey, limit: 100, maxChars: 20000 }, { timeoutMs: 10000 })).messages?.filter((message) => message.role === 'assistant' && message.provider === 'max' && message.model === 'automation-result' && String(message.__max?.idempotencyKey ?? '').startsWith(`outbound-delivery:announce:v1:${run.childSessionKey}:${run.runId}:text-direct:`)) ?? []"
               - forEach:
                   items:
                     expr: config.cases
@@ -224,13 +224,13 @@ flow:
                           expr: "`terminal ${terminalCase.name}: spawning parent did not acknowledge its completed turn`"
                     - set: appendDirectFallbackProof
                       value:
-                        expr: "directFallbackProofs.push({ case: terminalCase.name, runId: terminalRun.runId, receiptKeys: directFallbackReceipts.map((message) => message.__aurotrone.idempotencyKey) })"
+                        expr: "directFallbackProofs.push({ case: terminalCase.name, runId: terminalRun.runId, receiptKeys: directFallbackReceipts.map((message) => message.__max.idempotencyKey) })"
                     - assert:
                         expr: "matchingOutbound.length === terminalCase.expectedSendCount"
                         message:
                           expr: "`terminal ${terminalCase.name}: expected ${terminalCase.expectedSendCount} outbound, got ${matchingOutbound.length}; messages=${JSON.stringify(state.getSnapshot().messages.slice(-10))} requests=${JSON.stringify(caseRequests)} logs=${JSON.stringify((env.gateway.logs?.().split('\\n') ?? []).filter((line) => /qa-channel|subagent|announce|completion|requester/i.test(line)).slice(-30))}`"
                     - assert:
-                        expr: "caseOutbound.every((candidate) => !String(candidate.text ?? '').includes(config.metadataSentinel) && !String(candidate.text ?? '').includes('BEGIN_AUROTRONE_INTERNAL_CONTEXT'))"
+                        expr: "caseOutbound.every((candidate) => !String(candidate.text ?? '').includes(config.metadataSentinel) && !String(candidate.text ?? '').includes('BEGIN_MAX_INTERNAL_CONTEXT'))"
                         message:
                           expr: "`terminal ${terminalCase.name}: protected internal metadata leaked; outbound=${recentOutboundSummary(state)}`"
                     - assert:
@@ -363,7 +363,7 @@ flow:
                       return { userText, runtimeContext };
                     })()
               - assert:
-                  expr: "privateCompletionProjection.userText.includes('Continue the Aurotrone runtime event.') && !/QA-PARENT-PRIVATE-CHILD1-|MEDIA:/.test(privateCompletionProjection.userText) && privateCompletionProjection.runtimeContext.includes('Internal task completion event') && /MEDIA:[^\\n]*qa-private-result\\.png/.test(privateCompletionProjection.runtimeContext)"
+                  expr: "privateCompletionProjection.userText.includes('Continue the Max runtime event.') && !/QA-PARENT-PRIVATE-CHILD1-|MEDIA:/.test(privateCompletionProjection.userText) && privateCompletionProjection.runtimeContext.includes('Internal task completion event') && /MEDIA:[^\\n]*qa-private-result\\.png/.test(privateCompletionProjection.runtimeContext)"
                   message:
                     expr: "`The private completion was not split into runtime context and a generic user turn: ${JSON.stringify({ projection: privateCompletionProjection, childSessionKeys: privateRuns.map((run) => run.childSessionKey) })}`"
               - set: privateParentIds
@@ -527,7 +527,7 @@ flow:
                     expr: "`restart completion did not use its exact direct-fallback owner: ${JSON.stringify(restartFallbackReceipts)}`"
               - set: appendRestartFallbackProof
                 value:
-                  expr: "directFallbackProofs.push({ case: 'restart', runId: restartRun.runId, receiptKeys: restartFallbackReceipts.map((message) => message.__aurotrone.idempotencyKey) })"
+                  expr: "directFallbackProofs.push({ case: 'restart', runId: restartRun.runId, receiptKeys: restartFallbackReceipts.map((message) => message.__max.idempotencyKey) })"
               - assert:
                   expr: "restartMatches.length === 1"
                   message:

@@ -1,9 +1,9 @@
 import { performance } from "node:perf_hooks";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import {
   asOptionalObjectRecord,
   readStringField,
-} from "@aurotrone/normalization-core/record-coerce";
+} from "@max/normalization-core/record-coerce";
 import {
   type ConnectParams,
   type ResponseFrame,
@@ -136,7 +136,7 @@ export function attachGatewayWsMessageHandler(params: GatewayWsMessageHandlerPar
       ? clientIp
       : undefined;
   const reportedClientIpSource =
-    ingressAttribution.kind === "aurotrone-id-tunnel"
+    ingressAttribution.kind === "max-id-tunnel"
       ? "none"
       : resolveNodePairingClientIpSource({
           reportedClientIp,
@@ -457,7 +457,7 @@ export function attachGatewayWsMessageHandler(params: GatewayWsMessageHandlerPar
             isLocalClient,
             enforceOriginCheckForAnyClient,
             remoteControlUiIngress: remoteIngress,
-            aurotroneIdTunnel: ingressAttribution.kind === "aurotrone-id-tunnel",
+            maxIdTunnel: ingressAttribution.kind === "max-id-tunnel",
             managedTailscaleServe: isManagedTailscaleServeRequest(
               params.upgradeReq,
               ingressAttribution,

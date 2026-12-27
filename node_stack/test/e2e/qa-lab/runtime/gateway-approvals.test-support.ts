@@ -1,6 +1,6 @@
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "max/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../../../packages/gateway-protocol/src/client-info.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE } from "../../../../src/gateway/method-scopes.js";
@@ -36,9 +36,9 @@ export async function runApprovalProof(
   if (plugin) {
     setLoggerOverride({ level: "silent", consoleLevel: "warn", consoleStyle: "compact" });
   }
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
+  const stateDir = process.env.MAX_STATE_DIR;
   if (!stateDir) {
-    throw new Error("AUROTRONE_STATE_DIR is required for gateway QA fixtures");
+    throw new Error("MAX_STATE_DIR is required for gateway QA fixtures");
   }
   const port = await getGatewayTestPort();
   const token = `gateway-${kind}-approvals-qa-token`;

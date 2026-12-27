@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "@max/normalization-core";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodexSessionInitializationFixtureForTest } from "../extensions/codex/test-api.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
@@ -30,19 +30,19 @@ import { sessionChanges } from "../src/sessions/session-row-changes.js";
 import * as upstreamLinks from "../src/sessions/session-upstream-links.js";
 import { readSessionUpstreamLinkInDatabase } from "../src/sessions/session-upstream-links.kernel.js";
 import {
-  openAurotroneAgentDatabase,
-  runAurotroneAgentWriteTransaction,
-} from "../src/state/aurotrone-agent-db.js";
-import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
+  openMaxAgentDatabase,
+  runMaxAgentWriteTransaction,
+} from "../src/state/max-agent-db.js";
+import { openMaxStateDatabase } from "../src/state/max-state-db.js";
 import { observeMainThreadReads } from "../src/test-utils/main-thread-sql-spies.test-support.js";
-import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../src/test-utils/max-test-state.js";
 
 function writeLink(input: Parameters<typeof upstreamLinks.upsertSessionUpstreamLink>[0]) {
   expect(upstreamLinks.upsertSessionUpstreamLink(input)).toBe(true);
 }
 
 function readLink(sessionKey: string, agentId = "main") {
-  return readSessionUpstreamLinkInDatabase(openAurotroneStateDatabase().db, sessionKey, agentId);
+  return readSessionUpstreamLinkInDatabase(openMaxStateDatabase().db, sessionKey, agentId);
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -69,7 +69,7 @@ it.each([
 ])(
   "preserves exactly the committed owner after $flow $failure failure",
   async ({ flow, failure }) => {
-    await withAurotroneTestState({ label: "codex-initialization-owner" }, async (state) => {
+    await withMaxTestState({ label: "codex-initialization-owner" }, async (state) => {
       const agent = createRuntimeAgent();
       const runtime = createPluginRuntimeMock({
         agent,
@@ -91,7 +91,7 @@ it.each([
       const sourceEntry = loadSessionEntry(params.source);
       let expectedSourceEntry = sourceEntry;
       const replaceSource = () => {
-        runAurotroneAgentWriteTransaction(
+        runMaxAgentWriteTransaction(
           (database) =>
             writeSessionEntry(database, params.source.sessionKey, {
               ...expectDefined(sourceEntry, "source"),
@@ -242,7 +242,7 @@ it.each([
               patch = await input.afterCreate!(context);
             } finally {
               if (failure === "import") {
-                openAurotroneAgentDatabase({ agentId: "main" }).db.exec(
+                openMaxAgentDatabase({ agentId: "main" }).db.exec(
                   "DROP TRIGGER reject_import",
                 );
               }
@@ -338,7 +338,7 @@ it.each([
       });
 
       if (failure === "import") {
-        openAurotroneAgentDatabase({ agentId: "main" }).db.exec(
+        openMaxAgentDatabase({ agentId: "main" }).db.exec(
           "CREATE TRIGGER reject_import BEFORE INSERT ON transcript_events WHEN NEW.navigation_type = 'message' BEGIN SELECT RAISE(ABORT, 'injected import failure'); END",
         );
       }

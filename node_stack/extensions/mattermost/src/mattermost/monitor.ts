@@ -1,10 +1,10 @@
-import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
-import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { fanInChannelIngressLifecycles } from "max/plugin-sdk/channel-ingress-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/gateway-runtime";
+import { createRuntimeConfigReader } from "max/plugin-sdk/runtime-config-snapshot";
 import {
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/string-coerce-runtime";
 import { getMattermostRuntime } from "../runtime.js";
 import { createMattermostAccountClient, resolveMattermostAccount } from "./accounts.js";
 import { fetchMattermostMe, type MattermostUser } from "./client.js";
@@ -30,7 +30,7 @@ import { registerMattermostMonitorSlashCommands } from "./monitor-slash.js";
 import type { MattermostMonitorContext } from "./monitor-types.js";
 import { createMattermostConnectOnce, type MattermostEventPayload } from "./monitor-websocket.js";
 import { runWithReconnect } from "./reconnect.js";
-import type { ChannelAccountSnapshot, AurotroneConfig, RuntimeEnv } from "./runtime-api.js";
+import type { ChannelAccountSnapshot, MaxConfig, RuntimeEnv } from "./runtime-api.js";
 import {
   createChannelPairingController,
   resolveAllowlistProviderRuntimeGroupPolicy,
@@ -45,7 +45,7 @@ type MonitorMattermostOpts = {
   botToken?: string;
   baseUrl?: string;
   accountId?: string;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   runtime?: RuntimeEnv;
   abortSignal?: AbortSignal;
   statusSink?: (patch: Partial<ChannelAccountSnapshot>) => void;
@@ -73,7 +73,7 @@ export async function monitorMattermostProvider(opts: MonitorMattermostOpts = {}
         throw new Error(`exit ${code}`);
       },
     } satisfies RuntimeEnv);
-  const cfg = (opts.config ?? core.config.current()) as AurotroneConfig;
+  const cfg = (opts.config ?? core.config.current()) as MaxConfig;
   const readConfig = createRuntimeConfigReader(cfg);
   const resolveDebounceMs = () =>
     core.channel.debounce.resolveInboundDebounceMs({

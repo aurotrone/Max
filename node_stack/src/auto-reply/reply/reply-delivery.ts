@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "max/plugin-sdk/reply-payload";
 import { logVerbose } from "../../globals.js";
 import { trimTextPreservingCode } from "../../shared/text/text-projection.js";
 import {

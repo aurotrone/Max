@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import type { SessionParticipant } from "../../../packages/gateway-protocol/src/schema/session-participant.js";
@@ -49,43 +49,43 @@ async function emitPullRequestSnapshot(
         pullRequests: [
           {
             additions: 128,
-            branch: "aurotrone/session-hovercard-unify",
+            branch: "max/session-hovercard-unify",
             changedFiles: 7,
             checks: { state: "passing", passed: 24, failed: 0, skipped: 2, running: 0 },
             deletions: 34,
             number: 417,
-            owner: "aurotrone",
-            repo: "aurotrone",
+            owner: "max",
+            repo: "max",
             state: "open",
             title: "Restore the session hovercard with compact interactive attribution details",
-            url: "https://github.com/aurotrone/aurotrone/pull/417",
-            author: { login: "aurotrone" },
+            url: "https://github.com/max/Max/pull/417",
+            author: { login: "max" },
           },
           {
             additions: 72,
-            branch: "aurotrone/session-hovercard-unify",
+            branch: "max/session-hovercard-unify",
             changedFiles: 4,
             checks: { state: "pending", passed: 8, failed: 0, skipped: 0, running: 5 },
             deletions: 12,
             number: 418,
-            owner: "aurotrone",
-            repo: "aurotrone",
+            owner: "max",
+            repo: "max",
             state: "draft",
             title: "Follow-up polish",
-            url: "https://github.com/aurotrone/aurotrone/pull/418",
+            url: "https://github.com/max/Max/pull/418",
           },
           {
             additions: 14,
-            branch: "aurotrone/session-hovercard-unify",
+            branch: "max/session-hovercard-unify",
             changedFiles: 2,
             checks: { state: "failing", passed: 10, failed: 2, skipped: 0, running: 0 },
             deletions: 21,
             number: 419,
-            owner: "aurotrone",
-            repo: "aurotrone",
+            owner: "max",
+            repo: "max",
             state: "closed",
             title: "Accessibility follow-up",
-            url: "https://github.com/aurotrone/aurotrone/pull/419",
+            url: "https://github.com/max/Max/pull/419",
           },
         ],
         rateLimited: false,
@@ -188,7 +188,7 @@ suite.define(() => {
       },
       async ({ page }) => {
         await page.addInitScript(() => {
-          localStorage.setItem("aurotrone:sidebar:sessions:collapsed-sections", "[]");
+          localStorage.setItem("max:sidebar:sessions:collapsed-sections", "[]");
         });
         const gateway = await installMockGateway(page, {
           featureMethods: [
@@ -253,7 +253,7 @@ suite.define(() => {
                 worktree: {
                   id: "wt-hovercard-proof",
                   branch: "feature/session-hovercards",
-                  repoRoot: "/work/aurotrone",
+                  repoRoot: "/work/max",
                 },
               },
             ]),
@@ -348,20 +348,20 @@ suite.define(() => {
           "You",
         );
         expect(await card.locator(".session-hovercard__context-text").allTextContents()).toEqual([
-          "aurotrone / feature/session-hovercards",
+          "max / feature/session-hovercards",
         ]);
-        expect(await card.textContent()).not.toContain("/work/aurotrone");
+        expect(await card.textContent()).not.toContain("/work/max");
         await expect
           .poll(() => card.locator(".session-hovercard__created-age").textContent())
           .toBe("3mo");
         expect(await card.locator("time").count()).toBe(0);
         expect(await card.locator(".session-progress-card__heading-actions").count()).toBe(0);
-        const avatar = card.locator("aurotrone-viewer-avatar.session-hovercard__creator-avatar");
+        const avatar = card.locator("max-viewer-avatar.session-hovercard__creator-avatar");
         await avatar.waitFor({ state: "visible" });
         await expect
           .poll(async () => (await avatar.locator(".viewer-avatar").textContent())?.trim())
           .toBe("AK");
-        expect(await card.locator("aurotrone-channel-avatar").count()).toBe(0);
+        expect(await card.locator("max-channel-avatar").count()).toBe(0);
         const pullRequest = card.locator(".session-hovercard__pr-row").first();
         expect(
           await pullRequest.locator(".session-hovercard__pr-state-icon").getAttribute("title"),
@@ -685,7 +685,7 @@ suite.define(() => {
 
   it("refreshes a held avatar after Gateway authentication reconnects", async () => {
     const sessionKey = "agent:main:avatar-auth-reconnect";
-    const channelAvatarUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(sessionKey)}`;
+    const channelAvatarUrl = `/__max__/channel-avatar/${encodeURIComponent(sessionKey)}`;
 
     await suite.withPage(
       { hasTouch: false, ...createControlUiE2eContextOptions() },
@@ -732,7 +732,7 @@ suite.define(() => {
         const card = page.locator(".session-progress-hovercard");
         await card.waitFor({ state: "visible" });
         const cardId = await card.getAttribute("id");
-        const avatar = card.locator("aurotrone-channel-avatar.session-hovercard__creator-avatar");
+        const avatar = card.locator("max-channel-avatar.session-hovercard__creator-avatar");
         const fallback = avatar.locator(".session-hovercard__creator-avatar-fallback");
         await expect.poll(() => fallback.textContent()).toBe("AK");
         expect(await fallback.isVisible()).toBe(true);
@@ -765,8 +765,8 @@ suite.define(() => {
     const now = Date.now();
     const sessionKey = "agent:main:no-progress-card";
     const avatarSessionKey = "agent:main:channel-avatar";
-    const channelAvatarUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(sessionKey)}`;
-    const successfulChannelAvatarUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(avatarSessionKey)}`;
+    const channelAvatarUrl = `/__max__/channel-avatar/${encodeURIComponent(sessionKey)}`;
+    const successfulChannelAvatarUrl = `/__max__/channel-avatar/${encodeURIComponent(avatarSessionKey)}`;
     const lastMessagePreview =
       "The final release notes are ready for review, including <strong>plain text</strong> and rollout details.";
 
@@ -834,12 +834,12 @@ suite.define(() => {
         const card = page.locator(".session-progress-hovercard");
         await card.waitFor({ state: "visible" });
         expect(["left", "right"]).toContain(await card.getAttribute("data-side"));
-        const avatar = card.locator("aurotrone-channel-avatar.session-hovercard__creator-avatar");
+        const avatar = card.locator("max-channel-avatar.session-hovercard__creator-avatar");
         await expect
           .poll(() => avatar.locator(".session-hovercard__creator-avatar-fallback").textContent())
           .toBe("AK");
         expect(await avatar.locator("img.channel-avatar").count()).toBe(0);
-        expect(await card.locator("aurotrone-viewer-avatar").count()).toBe(0);
+        expect(await card.locator("max-viewer-avatar").count()).toBe(0);
         expect(await card.textContent()).not.toContain(lastMessagePreview);
         expect(await card.locator(".session-hovercard__task").count()).toBe(0);
         expect(await card.locator(".session-progress-card").count()).toBe(0);
@@ -852,7 +852,7 @@ suite.define(() => {
           .poll(() => card.locator(".session-hovercard__title").textContent())
           .toBe("Channel avatar");
         const successfulAvatar = card.locator(
-          "aurotrone-channel-avatar.session-hovercard__creator-avatar",
+          "max-channel-avatar.session-hovercard__creator-avatar",
         );
         await expect.poll(() => successfulAvatar.locator("img.channel-avatar").count()).toBe(1);
         expect(

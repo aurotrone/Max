@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString as asNonEmptyString } from "@aurotrone/normalization-core/string-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString as asNonEmptyString } from "@max/normalization-core/string-coerce";
 import type {
   ArtifactSummary,
   ArtifactsListParams,
@@ -142,7 +142,7 @@ function artifactId(parts: {
 }
 
 function resolveMessageSeq(message: Record<string, unknown>, fallback: number): number {
-  const meta = asOptionalRecord(message["__aurotrone"]);
+  const meta = asOptionalRecord(message["__max"]);
   const seq = meta?.seq;
   return typeof seq === "number" && Number.isInteger(seq) && seq > 0 ? seq : fallback;
 }
@@ -703,7 +703,7 @@ export async function selectSessionArtifacts(
     let omittedOversized = false;
     let next: { beforeSeq: number; imageOffset: number } | undefined;
     for (const message of page.messages.toReversed()) {
-      const seq = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.seq;
+      const seq = asOptionalRecord(asOptionalRecord(message)?.["__max"])?.seq;
       if (typeof seq !== "number") {
         continue;
       }

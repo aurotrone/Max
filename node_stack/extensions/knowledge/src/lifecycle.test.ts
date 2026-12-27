@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 import { Check } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
@@ -230,7 +230,7 @@ it("correction is one logical batch preserving originals, evidence, provenance, 
 });
 
 it("serves only the corrected claim to a new memory reader while preserving the original in history", async () => {
-  const registerMemoryCapability = vi.fn<AurotronePluginApi["registerMemoryCapability"]>();
+  const registerMemoryCapability = vi.fn<MaxPluginApi["registerMemoryCapability"]>();
   const onDispose = vi.fn<(dispose: () => Promise<void> | void) => void>();
   const f = await foundation({ registerMemoryCapability, lifecycle: { onDispose } });
   const original = await f.service.create_claim(f.claim(), f.owner);

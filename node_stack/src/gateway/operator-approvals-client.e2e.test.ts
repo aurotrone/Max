@@ -11,7 +11,7 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { removeGatewayTempHome, setupGatewayTempHome } from "./gateway.test-support.js";
@@ -21,7 +21,7 @@ import { startGatewayServer } from "./server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
 import { acquireGatewayE2ePortBlock, startClaimedGateway } from "./test-helpers.listener.js";
 
-const TEST_ENV_KEYS = ["AUROTRONE_GATEWAY_URL", "AUROTRONE_GATEWAY_PASSWORD"];
+const TEST_ENV_KEYS = ["MAX_GATEWAY_URL", "MAX_GATEWAY_PASSWORD"];
 
 type Cleanup = () => Promise<void> | void;
 type Client = Awaited<ReturnType<typeof connectGatewayClient>>;
@@ -63,13 +63,13 @@ describe("operator approval gateway client e2e", () => {
       () => homeEnv.restore(),
       () => removeGatewayTempHome(tempHome),
     );
-    deleteTestEnvValue("AUROTRONE_GATEWAY_TOKEN");
-    const stateDir = path.join(tempHome, ".aurotrone");
+    deleteTestEnvValue("MAX_GATEWAY_TOKEN");
+    const stateDir = path.join(tempHome, ".max");
 
     const claim = await acquireGatewayE2ePortBlock();
     const token = "approval-e2e-token";
     const url = `ws://127.0.0.1:${claim.port}`;
-    setTestEnvValue("AUROTRONE_GATEWAY_PORT", String(claim.port));
+    setTestEnvValue("MAX_GATEWAY_PORT", String(claim.port));
 
     const server = await startClaimedGateway(claim, () =>
       startGatewayServer(claim.port, {
@@ -86,7 +86,7 @@ describe("operator approval gateway client e2e", () => {
         port: claim.port,
         auth: { mode: "token", token },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
     const connect = async (
       scopes: string[] = [APPROVALS_SCOPE],
       deviceIdentity?: ReturnType<typeof loadOrCreateDeviceIdentity>,
@@ -106,7 +106,7 @@ describe("operator approval gateway client e2e", () => {
   }
 
   it("enforces permanent-grant policy through real settings and approval RPCs", async () => {
-    const { connect } = await gatewayFixture("aurotrone-permanent-grant-policy-e2e-");
+    const { connect } = await gatewayFixture("max-permanent-grant-policy-e2e-");
     const client = await connect([ADMIN_SCOPE]);
     const getPolicy = () => client.request<ExecApprovalsSnapshot>("exec.approvals.get", {});
     const initial = await getPolicy();
@@ -182,10 +182,10 @@ describe("operator approval gateway client e2e", () => {
   }, 120_000);
 
   it("uses runtime authority only for generated local gateway URLs", async () => {
-    const { url, localConfig, connect } = await gatewayFixture("aurotrone-approval-client-e2e-");
+    const { url, localConfig, connect } = await gatewayFixture("max-approval-client-e2e-");
     const admin = await connect([ADMIN_SCOPE]);
     const requester = await connect();
-    const resolve = (config: AurotroneConfig, id: string) =>
+    const resolve = (config: MaxConfig, id: string) =>
       withOperatorApprovalsGatewayClient(
         { config, clientDisplayName: "approval resolver" },
         (client) =>
@@ -205,7 +205,7 @@ describe("operator approval gateway client e2e", () => {
         remote: { url },
         auth: localConfig.gateway.auth,
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     await requestExecApproval(requester, "remote-loopback-approval");
     await expect(resolve(remoteLoopbackConfig, "remote-loopback-approval")).rejects.toMatchObject({
@@ -221,7 +221,7 @@ describe("operator approval gateway client e2e", () => {
   }, 120_000);
 
   it("resolves one approval from distinct devices with first-answer-wins semantics", async () => {
-    const { stateDir, connect } = await gatewayFixture("aurotrone-approval-surfaces-e2e-");
+    const { stateDir, connect } = await gatewayFixture("max-approval-surfaces-e2e-");
     const identity = (role: string) =>
       loadOrCreateDeviceIdentity({
         path: path.join(

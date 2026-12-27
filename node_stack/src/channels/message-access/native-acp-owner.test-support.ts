@@ -1,4 +1,4 @@
-import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
+import type { AcpRuntime } from "@max/acp-core/runtime/types";
 import { expect } from "vitest";
 import { getAcpSessionManager, testing } from "../../acp/control-plane/manager.js";
 import { disposeAcpSessionManagerInstance } from "../../acp/control-plane/manager.lifecycle.js";
@@ -8,14 +8,14 @@ import {
   registerAcpRuntimeBackend,
   unregisterAcpRuntimeBackend,
 } from "../../acp/runtime/registry.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import { resolveConfiguredBinding } from "../plugins/configured-binding-registry.js";
 
 export function configureNativeAcp(
-  cfg: AurotroneConfig,
-  state: AurotroneTestState,
+  cfg: MaxConfig,
+  state: MaxTestState,
   channel: "discord" | "telegram",
   publish = () => {},
 ) {

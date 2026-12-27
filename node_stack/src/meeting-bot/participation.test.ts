@@ -5,7 +5,7 @@ import {
 } from "../plugin-state/plugin-state-store.types.js";
 import { serializePluginStoreJson } from "../plugin-state/plugin-store-validation.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import type {
   MeetingParticipationAttempt,
   MeetingParticipationOptions,
@@ -64,7 +64,7 @@ async function withSqliteStore(
 ) {
   const { createPluginStateKeyedStore, resetPluginStateStoreForTests } =
     await import("../plugin-state/plugin-state-store.js");
-  await withAurotroneTestState(
+  await withMaxTestState(
     { label: "meeting-participation", applyEnv: false },
     async (state) => {
       const createStore = () =>

@@ -1,5 +1,5 @@
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
-import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "max/plugin-sdk/ssrf-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { runFirecrawlScrape, runFirecrawlSearch } from "./firecrawl-client.js";
 import { mockFirecrawlResponses } from "./firecrawl-payload.test-support.js";

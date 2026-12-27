@@ -226,7 +226,7 @@ describePosix("native merge outcome with real Git and supervised lock recovery",
 
   function expectReviewedRefusal(f: Fixture, reason: string) {
     proof.pendingGates(f);
-    proof.configureMerge(f, { reviewedHead: f.head, requiredCheckName: "aurotrone/ci-gate" });
+    proof.configureMerge(f, { reviewedHead: f.head, requiredCheckName: "max/ci-gate" });
     expect(proof.expectExit(f.run(), 1).output).toContain(reason);
     expectNoDispatch(f);
   }
@@ -296,7 +296,7 @@ describePosix("native merge outcome with real Git and supervised lock recovery",
           : fault === "persistent UNKNOWN"
             ? "mergeability recalculation remained UNKNOWN"
             : fault.startsWith("strict ")
-              ? "AUROTRONE_PR_STRICT_DRIFT=1"
+              ? "MAX_PR_STRICT_DRIFT=1"
               : fault === "blocked route"
                 ? "selected merge route is blocked"
                 : "PR or main changed during observation",

@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { splitChannelApprovalCapability } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { splitChannelApprovalCapability } from "max/plugin-sdk/approval-delivery-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
-} from "aurotrone/plugin-sdk/approval-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { clearSessionStoreCacheForTest } from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/approval-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { clearSessionStoreCacheForTest } from "max/plugin-sdk/session-store-runtime";
 import { describe, expect, it } from "vitest";
 import { getDiscordApprovalCapability } from "./approval-native.js";
 import { shouldHandleDiscordApprovalRequest } from "./approval-shared.js";
 
-const STORE_PATH = path.join(os.tmpdir(), "aurotrone-discord-approval-native-test.json");
+const STORE_PATH = path.join(os.tmpdir(), "max-discord-approval-native-test.json");
 const NATIVE_APPROVAL_CFG = {
   commands: { ownerAllowFrom: ["discord:555555555"] },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 const NATIVE_DELIVERY_CFG = {
   ...NATIVE_APPROVAL_CFG,
   channels: { discord: { execApprovals: { enabled: true } } },
-} satisfies AurotroneConfig;
+} satisfies MaxConfig;
 const ORIGIN = {
   turnSourceChannel: "discord",
   turnSourceTo: "123456789",
@@ -35,7 +35,7 @@ const execRequest = (request: ExecApprovalRequest["request"]): ExecApprovalReque
 function createDiscordNativeApprovalAdapter() {
   return splitChannelApprovalCapability(getDiscordApprovalCapability());
 }
-const context = (cfg: AurotroneConfig = NATIVE_DELIVERY_CFG, accountId = "main") => ({
+const context = (cfg: MaxConfig = NATIVE_DELIVERY_CFG, accountId = "main") => ({
   cfg,
   accountId,
 });
@@ -47,7 +47,7 @@ function writeStore(store: Record<string, unknown>) {
 
 function resolveOriginTarget(
   request: Partial<PluginApprovalRequest["request"]>,
-  options: { cfg?: AurotroneConfig; accountId?: string } = {},
+  options: { cfg?: MaxConfig; accountId?: string } = {},
 ) {
   return createDiscordNativeApprovalAdapter().nativeAsync?.resolveOriginTarget?.({
     ...context(options.cfg, options.accountId),
@@ -77,7 +77,7 @@ describe("createDiscordNativeApprovalAdapter", () => {
       channels: {
         discord: { execApprovals: { enabled: false, approvers: ["555555555"], target: "channel" } },
       },
-    } satisfies AurotroneConfig;
+    } satisfies MaxConfig;
 
     expect(
       adapter.auth?.getActionAvailabilityState?.({
@@ -128,10 +128,10 @@ describe("createDiscordNativeApprovalAdapter", () => {
           accounts: { main: {}, ops: { execApprovals: { approvers: ["777777777"] } } },
         },
       },
-    } as AurotroneConfig;
+    } as MaxConfig;
     const authorize = async (
       senderId: string,
-      options: { cfg?: AurotroneConfig; accountId?: string } = {},
+      options: { cfg?: MaxConfig; accountId?: string } = {},
     ) =>
       (
         await capability.authorizeActorActionAsync?.({

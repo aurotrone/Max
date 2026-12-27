@@ -29,7 +29,7 @@ scenario:
     - src/gateway/server-chat.ts
   execution:
     kind: flow
-    runtime: aurotrone
+    runtime: max
     summary: Force post-delivery memory maintenance for a synthetic channel turn, then verify its eventual fact, parent lifecycle, and delivery.
     channel: qa-channel
     config:

@@ -1,4 +1,4 @@
-import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
+import { optionalPositiveIntegerSchema } from "max/plugin-sdk/channel-actions";
 import { Type } from "typebox";
 import { resolveGoogleMeetConfig } from "./config.js";
 
@@ -61,7 +61,7 @@ export const GoogleMeetToolSchema = Type.Object({
     Type.String({
       enum: ["agent", "bidi", "transcribe"],
       description:
-        "Join mode. agent uses realtime transcription, the configured Aurotrone agent, and regular TTS. bidi uses the realtime voice model directly. transcribe joins observe-only.",
+        "Join mode. agent uses realtime transcription, the configured Max agent, and regular TTS. bidi uses the realtime voice model directly. transcribe joins observe-only.",
     }),
   ),
   dialInNumber: Type.Optional(

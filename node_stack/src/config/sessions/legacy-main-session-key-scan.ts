@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resolvePathPrefixSync } from "@aurotrone/fs-safe/advanced";
+import { resolvePathPrefixSync } from "@max/fs-safe/advanced";
 import { hasErrnoCode } from "../../infra/errno.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
@@ -9,9 +9,9 @@ import {
   readAgentDatabaseAdmissionRefusal,
 } from "../../state/agent-database-admission.js";
 import {
-  withAurotroneAgentDatabaseReadOnly,
-  type AurotroneAgentReadOnlyDatabase,
-} from "../../state/aurotrone-agent-db-readonly.js";
+  withMaxAgentDatabaseReadOnly,
+  type MaxAgentReadOnlyDatabase,
+} from "../../state/max-agent-db-readonly.js";
 import { readClaim } from "./legacy-main-session-migration-claims.js";
 import type {
   LegacyMainSessionMigrationResult,
@@ -101,13 +101,13 @@ export function readClaimsFromStores(params: {
   const candidates = new Map<PhysicalStore, Array<{ key: string; canonicalKey: string }>>();
   const readStore = <T>(
     store: PhysicalStore,
-    read: (database: AurotroneAgentReadOnlyDatabase) => T,
+    read: (database: MaxAgentReadOnlyDatabase) => T,
   ) => {
     try {
       if (inspectSessionStorePath(store.path) === "missing") {
         return undefined;
       }
-      const result = withAurotroneAgentDatabaseReadOnly(read, {
+      const result = withMaxAgentDatabaseReadOnly(read, {
         agentId: store.databaseAgentId,
         env: params.env,
         path: store.path,

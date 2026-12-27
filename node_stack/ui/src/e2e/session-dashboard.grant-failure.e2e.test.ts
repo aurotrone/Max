@@ -76,10 +76,10 @@ suite.define(() => {
         decision: "granted",
         revision: 1,
       });
-      const toast = page.locator("aurotrone-toast-host .app-toast");
+      const toast = page.locator("max-toast-host .app-toast");
       await toast.waitFor();
       expect(await toast.locator(".app-toast__message").textContent()).toBe(
-        "Aurotrone couldn’t confirm this widget approval.",
+        "Max couldn’t confirm this widget approval.",
       );
       expect(await toast.locator(".app-toast__description").count()).toBe(0);
       expect(await toast.textContent()).not.toContain("internal capability service detail");

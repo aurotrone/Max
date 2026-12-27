@@ -208,7 +208,7 @@ it("rejects a missing offline delete identity before a reconnect can publish its
   });
   h.reconnect();
   await expect(deletion).rejects.toThrow(
-    "Aurotrone couldn’t identify “agent:main:future”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
+    "Max couldn’t identify “agent:main:future”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
   );
   await h.sessions.refresh({ agentId: "main", force: true });
   expect(h.row()?.sessionId).toBe("successor");
@@ -242,7 +242,7 @@ it("rejects a missing delete identity while already connected and draining earli
       {
         target,
         error: new Error(
-          "Aurotrone couldn’t identify “agent:main:missing”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
+          "Max couldn’t identify “agent:main:missing”, so it didn’t queue the deletion. Refresh after reconnecting and try again.",
         ),
       },
     ]);
@@ -476,7 +476,7 @@ it.each(["archive", "delete"])(
     expect(showToast).toHaveBeenCalledExactlyOnceWith({
       severity: undefined,
       placement: "top-right",
-      message: "Aurotrone discarded unsent changes (1).",
+      message: "Max discarded unsent changes (1).",
     });
     expect(h.writes()).toHaveLength(0);
   },
@@ -495,7 +495,7 @@ it("reports targets without an identity while queuing the rest of an offline del
   expect(h.gateway.snapshot.deferredIntentCount).toBe(2);
   const result = await operation;
   const message =
-    "Aurotrone couldn’t identify “agent:main:missing”, so it didn’t queue the deletion. Refresh after reconnecting and try again.";
+    "Max couldn’t identify “agent:main:missing”, so it didn’t queue the deletion. Refresh after reconnecting and try again.";
   expect(result.errors).toEqual([{ target: missing, error: new Error(message) }]);
   expect(showToast).toHaveBeenCalledWith({ severity: "error", message });
   expect(h.sessions.state.error).toBe(message);

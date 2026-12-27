@@ -1,5 +1,5 @@
-import { NATIVE_HISTORICAL_TOOL_CALL } from "@aurotrone/ai/provider-types";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
+import { NATIVE_HISTORICAL_TOOL_CALL } from "@max/ai/provider-types";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
 import { normalizeInputProvenance } from "../../sessions/input-provenance.js";
 import type { AgentMessage } from "../runtime/index.js";
 import {
@@ -66,7 +66,7 @@ export function projectCompletedProjectMoves(messages: AgentMessage[]): AgentMes
     const notice = messages[noticeIndex];
     if (
       notice?.role === "custom" &&
-      notice.customType === "aurotrone.sessions_yield" &&
+      notice.customType === "max.sessions_yield" &&
       asOptionalObjectRecord(notice.details)?.message === moveNotice
     ) {
       changes.set(noticeIndex, undefined);

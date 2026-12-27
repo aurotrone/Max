@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { buildAssistantMessage, buildUsageWithNoCost } from "../agents/stream-message-shared.js";
 import {
@@ -7,11 +7,11 @@ import {
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
 import { resolveFreshSessionTotalTokens } from "../config/sessions/types.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { createGatewaySession } from "./session-create-service.js";
 
 const message = buildAssistantMessage({
-  model: { api: "aurotrone-transcript", provider: "aurotrone", id: "onboarding" },
+  model: { api: "max-transcript", provider: "max", id: "onboarding" },
   content: [{ type: "text", text: "Hi! What would you like to call me?" }],
   stopReason: "stop",
   usage: buildUsageWithNoCost({ input: 0, output: 0 }),
@@ -32,7 +32,7 @@ const create = (
   });
 
 it("commits the initial assistant with the new session before publication and preserves an existing transcript", async () => {
-  await withAurotroneTestState({ label: "session-initial-assistant" }, async () => {
+  await withMaxTestState({ label: "session-initial-assistant" }, async () => {
     const key = "agent:main:initial-assistant";
     let publishedTranscript: ReturnType<typeof loadTranscriptEvents> | undefined;
     const created = await create({
@@ -84,7 +84,7 @@ it("commits the initial assistant with the new session before publication and pr
 });
 
 it("rechecks current authority after preparing the initial transcript and commits neither row nor greeting on refusal", async () => {
-  await withAurotroneTestState({ label: "session-initial-assistant-authority" }, async () => {
+  await withMaxTestState({ label: "session-initial-assistant-authority" }, async () => {
     const key = "agent:main:initial-assistant-revoked";
     let current = true;
     const published = vi.fn();
@@ -111,7 +111,7 @@ it("rechecks current authority after preparing the initial transcript and commit
 });
 
 it("creates a seeded child instead of taking the legacy main-session reset shortcut", async () => {
-  await withAurotroneTestState({ label: "session-initial-assistant-no-reset" }, async () => {
+  await withMaxTestState({ label: "session-initial-assistant-no-reset" }, async () => {
     const cfg = { session: { dmScope: "main" as const } };
     const parent = await create({ cfg, key: "agent:main:main" });
     assert(parent.ok);

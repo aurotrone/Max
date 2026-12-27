@@ -2,14 +2,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { loseFirstCronMutationReply } from "../../../test/helpers/cron/runtime-mutation.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { resolveMessageActionTurnAuthorization } from "../../gateway/message-action-turn-capability.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db-cache.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../../state/max-state-worker-context.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   bindCronJobAdmittedRun,
   bindCronSelfRemovalCommitGuard,
@@ -77,7 +77,7 @@ function makeState(storePath: string) {
 }
 
 function receipts(storePath: string, jobId: string) {
-  return openAurotroneStateDatabase()
+  return openMaxStateDatabase()
     .db.prepare(
       `SELECT receipt_id AS receiptId, status, error_text AS error
          FROM cron_run_receipts
@@ -202,7 +202,7 @@ it("recovers a legacy one-shot end only for its completed scheduled run", async 
   };
   expect(await recoverEnd()).toBeUndefined();
 
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   const rawState = () =>
     db.prepare("SELECT state_json FROM cron_jobs WHERE job_id = ?").get(job.id);
   const original = rawState();
@@ -215,7 +215,7 @@ it("recovers a legacy one-shot end only for its completed scheduled run", async 
   const storeKey = cronStoreKey(storePath);
   const runId = `${createCronExecutionId(job.id, 1010)}:${slot}`;
   const writeSettlement = (nextRunAtMs?: number, preflight = false) =>
-    runAurotroneStateWriteTransaction(({ db: connection }) =>
+    runMaxStateWriteTransaction(({ db: connection }) =>
       recordCronRunInDatabase(connection, {
         storeKey,
         jobId: job.id,
@@ -269,13 +269,13 @@ it("recovers a legacy one-shot end only for its completed scheduled run", async 
 });
 
 it("allocates portable cursors inside the claim and reuses a deleted maximum", async () => {
-  await withAurotroneTestState({ label: "cron-receipt-cursors" }, async (fixture) => {
+  await withMaxTestState({ label: "cron-receipt-cursors" }, async (fixture) => {
     const storePath = fixture.statePath("cron", "jobs.json");
     const jobs = ["first", "second", "third"].map((id) => makeCronReceiptJob(id));
     await saveCronStore(storePath, { version: 1, jobs });
     const first = claimCronRunReceiptForTest(storePath, jobs[0]!, 100);
     const second = claimCronRunReceiptForTest(storePath, jobs[1]!, 100);
-    const db = openAurotroneStateDatabase().db;
+    const db = openMaxStateDatabase().db;
     db.prepare("UPDATE cron_run_receipts SET rowid = 100 WHERE receipt_id = ?").run(
       first.receiptId,
     );
@@ -446,16 +446,16 @@ it.each(["single", "batch"] as const)(
   "lazily creates receipt storage for a direct $case lookup",
   async (testCase) => {
     const { storePath, job } = await storeJob(makeCronReceiptJob("lazy-lookup"));
-    openAurotroneStateDatabase().db.exec("DROP TABLE cron_run_receipts");
+    openMaxStateDatabase().db.exec("DROP TABLE cron_run_receipts");
 
-    const result = runAurotroneStateWriteTransaction(({ db }) =>
+    const result = runMaxStateWriteTransaction(({ db }) =>
       testCase === "single"
         ? findActiveCronRunReceiptInDatabase({ database: db, storePath, jobId: job.id })
         : listActiveCronRunReceiptJobIdsInDatabase(db, storePath),
     );
     expect(result).toEqual(testCase === "single" ? undefined : new Set());
     expect(
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare(
           "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'cron_run_receipts'",
         )
@@ -478,14 +478,14 @@ it.each(["present", "absent"] as const)(
     await saveCronStore(storePath, { version: 1, jobs: [editedJob, untouchedJob] });
     let editedReceipt = claimCronRunReceiptForTest(storePath, editedJob, startedAtMs);
     const untouchedReceipt = claimCronRunReceiptForTest(storePath, untouchedJob, startedAtMs);
-    let database = openAurotroneStateDatabase();
+    let database = openMaxStateDatabase();
     const schemaVersion = database.db.prepare("PRAGMA user_version").get();
     const table = () =>
       database.db
         .prepare("SELECT name FROM sqlite_schema WHERE name = 'cron_run_trigger_state_retirements'")
         .get();
     const readRetirements = () =>
-      runAurotroneStateWriteTransaction(({ db }) => ({
+      runMaxStateWriteTransaction(({ db }) => ({
         edited: isCronRunTriggerStateRetiredInDatabase({ database: db, handle: editedReceipt }),
         untouched: isCronRunTriggerStateRetiredInDatabase({
           database: db,
@@ -493,12 +493,12 @@ it.each(["present", "absent"] as const)(
         }),
       }));
     const retire = () =>
-      runAurotroneStateWriteTransaction(({ db }) => {
+      runMaxStateWriteTransaction(({ db }) => {
         retireCronRunTriggerStateInDatabase({ database: db, handle: editedReceipt });
       });
     const reopen = async () => {
-      await closeAurotroneStateDatabaseByPathAsync(database.path);
-      database = openAurotroneStateDatabase();
+      await closeMaxStateDatabaseByPathAsync(database.path);
+      database = openMaxStateDatabase();
     };
 
     try {
@@ -517,7 +517,7 @@ it.each(["present", "absent"] as const)(
       expect(table()).toEqual(previousTable);
 
       expect(() =>
-        runAurotroneStateWriteTransaction(({ db }) => {
+        runMaxStateWriteTransaction(({ db }) => {
           retireCronRunTriggerStateInDatabase({ database: db, handle: editedReceipt });
           expect(
             isCronRunTriggerStateRetiredInDatabase({ database: db, handle: editedReceipt }),
@@ -554,7 +554,7 @@ it.each([
     const { storePath, job } = await storeJob(makeCronReceiptJob("delivery-commit"));
     const receipt = claimCronRunReceiptForTest(storePath, job, Date.now());
     const readPhase = () =>
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("SELECT delivery_attempt_state FROM cron_run_receipts WHERE receipt_id = ?")
         .get(receipt.receiptId)?.delivery_attempt_state;
     expect(readPhase()).toBe("not-started");
@@ -564,7 +564,7 @@ it.each([
     const settled = vi.fn();
     try {
       const attempt = runCronRuntimeMutation({
-        context: captureAurotroneStateWorkerContext(),
+        context: captureMaxStateWorkerContext(),
         type: "cron.markDeliveryStarted",
         input: { storeKey: receipt.storeKey, handle: receipt },
         assertCurrent: () => {
@@ -613,7 +613,7 @@ it.each(["legacy-running", "legacy-terminal", "started-terminal", "receiptless"]
       const receipt = claimCronRunReceiptForTest(storePath, job, now);
       job.state.runningReceiptId = receipt.receiptId;
       await saveCronStore(storePath, { version: 1, jobs: [job] });
-      openAurotroneStateDatabase()
+      openMaxStateDatabase()
         .db.prepare("UPDATE cron_run_receipts SET delivery_attempt_state = ? WHERE receipt_id = ?")
         .run(kind === "started-terminal" ? "started" : "unknown", receipt.receiptId);
       if (kind !== "legacy-running") {
@@ -685,7 +685,7 @@ it("keeps the pending terminal receipt within 64 rows until reconciliation relea
     history.push(receipt.receiptId);
     await finishOk(receipt, now + 101 + index * 2);
   }
-  const database = openAurotroneStateDatabase().db;
+  const database = openMaxStateDatabase().db;
   const terminalIds = () =>
     database
       .prepare(
@@ -721,7 +721,7 @@ it("keeps the pending terminal receipt within 64 rows until reconciliation relea
     expect(inspectActiveCronRunReceipt({ storePath, jobId: job.id })).toMatchObject({
       receiptId: pending!.receiptId,
     });
-    runAurotroneStateWriteTransaction(({ db }) =>
+    runMaxStateWriteTransaction(({ db }) =>
       finishCronRunReceiptInDatabase({
         database: db,
         receiptSchema: prepareCronRunReceiptWriteSchema(db),
@@ -776,13 +776,13 @@ it("corrects only matching runtime delivery while preserving definition and unre
     }),
   );
   const storeKey = cronStoreKey(storePath);
-  const db = openAurotroneStateDatabase().db;
+  const db = openMaxStateDatabase().db;
   const row = () =>
     db.prepare("SELECT * FROM cron_jobs WHERE store_key = ? AND job_id = ?").get(storeKey, job.id);
   const before = row();
   const state = JSON.parse(String(before?.state_json));
   const settle = () =>
-    runAurotroneStateWriteTransaction(({ db: writer }) =>
+    runMaxStateWriteTransaction(({ db: writer }) =>
       settleCronDeliveryInDatabase(writer, {
         storeKey,
         jobId: job.id,

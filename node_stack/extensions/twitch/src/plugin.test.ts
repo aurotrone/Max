@@ -4,8 +4,8 @@ import {
   expectStopPendingUntilAbort,
   startAccountAndTrackLifecycle,
   waitForStartedMocks,
-} from "aurotrone/plugin-sdk/channel-test-helpers";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { twitchPlugin } from "./plugin.js";
 import { twitchSetupPlugin } from "./setup-surface.js";
@@ -82,16 +82,16 @@ function multiAccountConfig(accessToken = "oauth:secondary-token") {
 
 it.each([
   [
-    "twitch:channel:Aurotrone",
-    "twitch:aurotrone",
+    "twitch:channel:Max",
+    "twitch:max",
     "group",
     expect.objectContaining({
-      sessionKey: "agent:ops:twitch:group:aurotrone",
-      baseSessionKey: "agent:ops:twitch:group:aurotrone",
+      sessionKey: "agent:ops:twitch:group:max",
+      baseSessionKey: "agent:ops:twitch:group:max",
       recipientSessionExact: true,
-      peer: { kind: "group", id: "aurotrone" },
+      peer: { kind: "group", id: "max" },
       chatType: "group",
-      to: "aurotrone",
+      to: "max",
     }),
   ],
   ["twitch:dm:alice", "twitch:user:operator", undefined, null],

@@ -1,8 +1,8 @@
-import { callGatewayTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
-import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
+import { callGatewayTool } from "max/plugin-sdk/agent-harness-runtime";
+import { readStringParam } from "max/plugin-sdk/param-readers";
+import type { AnyAgentTool } from "max/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "max/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "max/plugin-sdk/tool-results";
 
 export async function executeTalkVoiceTool(
   sessionKey: string | undefined,

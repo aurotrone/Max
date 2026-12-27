@@ -5,7 +5,7 @@ import { flush } from "../../test-helpers/solid-settle.ts";
 import { createStorageMock } from "../../test-helpers/storage.ts";
 import { DebugOverlayFrame } from "./debug-overlay-frame-view.tsx";
 
-const key = "aurotrone.debug-overlay.position";
+const key = "max.debug-overlay.position";
 let setMode: Setter<"expanded" | "minimized">;
 let mounted: ReturnType<typeof mountSolid> | undefined;
 const controls = { onClose: vi.fn(), onToggleMode: vi.fn() };

@@ -9,8 +9,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { Worker } from "node:worker_threads";
-import type { DB as StateDatabase } from "../../src/state/aurotrone-state-db.generated.js";
-import type { AurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
+import type { DB as StateDatabase } from "../../src/state/max-state-db.generated.js";
+import type { MaxStateDatabase } from "../../src/state/max-state-db.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -60,9 +60,9 @@ await mkdir(stateDir, { mode: 0o700 });
 const syntheticEnv = {
   PATH: process.env.PATH,
   HOME: stateDir,
-  AUROTRONE_HOME: stateDir,
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
+  MAX_HOME: stateDir,
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
   TMPDIR: stateDir,
 };
 for (const key of Object.keys(process.env)) {
@@ -108,7 +108,7 @@ const mainAllocatedBytes = () => {
   assert(typeof allocated === "number", "Exact allocation counters require Node 26");
   return allocated;
 };
-const state = await import("../../src/state/aurotrone-state-db.js");
+const state = await import("../../src/state/max-state-db.js");
 const inspector = new Session();
 let runtime:
   | ReturnType<
@@ -124,11 +124,11 @@ try {
     await import("../../src/gateway/worker-environments/placement-row-codec.js");
   const { executeSqliteQuerySync, getNodeSqliteKysely } =
     await import("../../src/infra/kysely-sync.js");
-  const { captureAurotroneStateWorkerContext } =
-    await import("../../src/state/aurotrone-state-worker-context.js");
-  const database = withEngineStoreAdmission(() => state.openAurotroneStateDatabase());
+  const { captureMaxStateWorkerContext } =
+    await import("../../src/state/max-state-worker-context.js");
+  const database = withEngineStoreAdmission(() => state.openMaxStateDatabase());
   withEngineStoreAdmission(() =>
-    state.runAurotroneStateWriteTransaction(
+    state.runMaxStateWriteTransaction(
       ({ db }) => {
         for (let index = 0; index < pending; index++) {
           const sessionId = `synthetic-${index}`;
@@ -161,7 +161,7 @@ try {
   const placements = withEngineStoreAdmission(() =>
     createWorkerSessionPlacementStore({ database, now: () => 1000 }),
   );
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   let pendingReads = 0;
   const readPending = placements.listPendingWorkspaceResultsAsync.bind(placements);
   placements.listPendingWorkspaceResultsAsync = (...args) => {
@@ -293,11 +293,11 @@ try {
 } finally {
   inspector.disconnect();
   await runtime?.close();
-  await state.closeAurotroneStateDatabaseAsync();
+  await state.closeMaxStateDatabaseAsync();
   await rm(stateDir, { recursive: true });
 }
 
-async function seedPublicationRequests(database: AurotroneStateDatabase, count: number) {
+async function seedPublicationRequests(database: MaxStateDatabase, count: number) {
   if (count === 0) {
     return;
   }
@@ -308,7 +308,7 @@ async function seedPublicationRequests(database: AurotroneStateDatabase, count: 
   const { digestGitHubPublicationRequest } =
     await import("../../src/gateway/github-publication-receipt.js");
   withEngineStoreAdmission(() =>
-    state.runAurotroneStateWriteTransaction(
+    state.runMaxStateWriteTransaction(
       ({ db }) => {
         for (let index = 0; index < count; index++) {
           const sessionId = `publication-${index}`;

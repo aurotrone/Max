@@ -298,8 +298,8 @@ it.skipIf(process.platform === "win32").for([".", "test/scripts"])(
       `,
       );
       const env = testRunnerFixtureEnv({
-        AUROTRONE_VITEST_RUNTIME: runtime,
-        ...(runtime === "bun" ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
+        MAX_VITEST_RUNTIME: runtime,
+        ...(runtime === "bun" ? { MAX_BUN_PATH: process.execPath } : {}),
       });
       const handle = spawnWatchedVitestProcess({
         pnpmArgs: [

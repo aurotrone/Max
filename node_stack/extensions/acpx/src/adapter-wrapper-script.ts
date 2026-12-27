@@ -1,5 +1,5 @@
 import { RUN_CONFIGURED_COMMAND_SENTINEL } from "./command-line.js";
-import { AUROTRONE_ACPX_LEASE_ID_ARG, AUROTRONE_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
+import { MAX_ACPX_LEASE_ID_ARG, MAX_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
 
 type DiagnosticRedactionRuleSpec = {
   source: string;
@@ -137,12 +137,12 @@ const stderrLogFileNamePrefix = ${params.stderrLogFileNamePrefix ? JSON.stringif
 const stderrLogMaxChars = 256 * 1024;
 
 const openAuroWrapperArgs = new Set([
-  ${JSON.stringify(AUROTRONE_ACPX_LEASE_ID_ARG)},
-  ${JSON.stringify(AUROTRONE_GATEWAY_INSTANCE_ID_ARG)},
+  ${JSON.stringify(MAX_ACPX_LEASE_ID_ARG)},
+  ${JSON.stringify(MAX_GATEWAY_INSTANCE_ID_ARG)},
   ${(params.openAuroWrapperArgs ?? []).map((arg) => JSON.stringify(arg)).join(",\n  ")}
 ]);
 
-function readAurotroneWrapperArg(args, name) {
+function readMaxWrapperArg(args, name) {
   const index = args.indexOf(name);
   if (index < 0) {
     return undefined;
@@ -151,7 +151,7 @@ function readAurotroneWrapperArg(args, name) {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function readAurotroneWrapperArgs(args, name) {
+function readMaxWrapperArgs(args, name) {
   const values = [];
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] !== name) {
@@ -176,7 +176,7 @@ function resolveStderrLogPath(args) {
     return undefined;
   }
   const leaseId =
-    readAurotroneWrapperArg(args, ${JSON.stringify(AUROTRONE_ACPX_LEASE_ID_ARG)}) ||
+    readMaxWrapperArg(args, ${JSON.stringify(MAX_ACPX_LEASE_ID_ARG)}) ||
     "pid-" + process.pid;
   const fileName = stderrLogFileNamePrefix + "." + safeDiagnosticFilePart(leaseId) + ".log";
   return fileURLToPath(new URL("./" + fileName, import.meta.url));
@@ -295,7 +295,7 @@ function finishStderrLog() {
   writeRedactedStderrLog(text);
 }
 
-function stripAurotroneWrapperArgs(args) {
+function stripMaxWrapperArgs(args) {
   const stripped = [];
   for (let index = 0; index < args.length; index += 1) {
     const value = args[index];
@@ -319,7 +319,7 @@ if (stderrLogPath) {
   }
 }
 
-const configuredArgs = stripAurotroneWrapperArgs(rawConfiguredArgs);
+const configuredArgs = stripMaxWrapperArgs(rawConfiguredArgs);
 
 function resolveNpmCliPath() {
   const candidate = path.resolve(
@@ -360,7 +360,7 @@ const args =
     : [...defaultArgs, ...configuredArgs];
 
 if (!command) {
-  console.error("[aurotrone] missing configured ${params.displayName} ACP command");
+  console.error("[max] missing configured ${params.displayName} ACP command");
   process.exitCode = 1;
   return;
 }
@@ -452,7 +452,7 @@ const parentWatcher =
 parentWatcher?.unref?.();
 
 child.on("error", (error) => {
-  console.error(\`[aurotrone] failed to launch ${params.displayName} ACP wrapper: \${error.message}\`);
+  console.error(\`[max] failed to launch ${params.displayName} ACP wrapper: \${error.message}\`);
   childFailed = true;
 });
 

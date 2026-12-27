@@ -15,19 +15,19 @@ import { updateRepairCommand } from "../../cli/update-cli/update-repair-command.
 import * as configReader from "../../config/config.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { appendTranscriptEvent } from "../../config/sessions/session-accessor.sqlite-transcript-write.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
-  closeAurotroneAgentDatabasesAsync,
-  openAurotroneAgentDatabase,
-  resolveAurotroneAgentSqlitePath,
-} from "../../state/aurotrone-agent-db.js";
+  closeMaxAgentDatabasesAsync,
+  openMaxAgentDatabase,
+  resolveMaxAgentSqlitePath,
+} from "../../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
-import { cleanupPostgresStateFixture } from "../../state/aurotrone-state-db.postgres-fixture.test-support.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../../state/max-state-db.paths.js";
+import { cleanupPostgresStateFixture } from "../../state/max-state-db.postgres-fixture.test-support.js";
 import { recordDeferredPluginMigrations } from "../deferred-plugin-migrations.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { createSessionSqliteMigrationRun } from "../session-sqlite-migration-manifest.js";
@@ -39,14 +39,14 @@ import { getDatabaseEngineSelection, withDatabaseEngineSelection } from "./conte
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const connectionRef = {
   source: "env",
   provider: "default",
-  id: "AUROTRONE_UPDATE_TEST_DSN",
+  id: "MAX_UPDATE_TEST_DSN",
 } as const;
-const postgresConfig = (): AurotroneConfig => ({
+const postgresConfig = (): MaxConfig => ({
   plugins: { enabled: false },
   database: { engine: "postgres", postgres: { connection: connectionRef } },
 });
@@ -69,11 +69,11 @@ describe("PostgreSQL updater command admission", () => {
     "reads both migration warning sources from the configured PostgreSQL stores",
     async () => {
       installDatabaseProcessRole("cli-oneshot");
-      vi.stubEnv("AUROTRONE_UPDATE_TEST_DSN", connection);
+      vi.stubEnv("MAX_UPDATE_TEST_DSN", connection);
       const config = postgresConfig();
-      const stateDir = process.env.AUROTRONE_STATE_DIR!;
+      const stateDir = process.env.MAX_STATE_DIR!;
       await fs.mkdir(stateDir, { recursive: true });
-      await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(config));
+      await fs.writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(config));
       vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(fixture.root);
       vi.spyOn(updateCheck, "checkUpdateStatus").mockResolvedValue({
         root: fixture.root,
@@ -90,8 +90,8 @@ describe("PostgreSQL updater command admission", () => {
       });
       const client = new Client({ connectionString: connection });
       await client.connect();
-      const databasePath = resolveAurotroneStateSqlitePath();
-      const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
+      const databasePath = resolveMaxStateSqlitePath();
+      const agentPath = resolveMaxAgentSqlitePath({ agentId: "main" });
       const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
       const sessionKey = "agent:main:recovered";
       const namespaces: string[] = [];
@@ -99,7 +99,7 @@ describe("PostgreSQL updater command admission", () => {
       try {
         const selection = await resolveDatabaseEngineSelection(config, process.env);
         const run = await withDatabaseEngineSelection(selection, async () => {
-          namespaces.push(getPostgresPhysicalFacts(openAurotroneStateDatabase().db)!.namespace);
+          namespaces.push(getPostgresPhysicalFacts(openMaxStateDatabase().db)!.namespace);
           const createdRun = createUpdateRun({ trigger: "cli" });
           finishUpdateRun(createdRun.runId, { status: "succeeded" });
           await recordDeferredPluginMigrations({
@@ -107,7 +107,7 @@ describe("PostgreSQL updater command admission", () => {
               {
                 pluginId: "sample",
                 reason: "Upgrade unfinished.",
-                command: "aurotrone doctor --fix",
+                command: "max doctor --fix",
               },
             ],
           });
@@ -118,10 +118,10 @@ describe("PostgreSQL updater command admission", () => {
             { type: "session", id: "recovered", version: 3 },
           );
           namespaces.push(
-            getPostgresPhysicalFacts(openAurotroneAgentDatabase({ agentId: "main" }).db)!.namespace,
+            getPostgresPhysicalFacts(openMaxAgentDatabase({ agentId: "main" }).db)!.namespace,
           );
-          await closeAurotroneAgentDatabasesAsync();
-          await closeAurotroneStateDatabaseByPathAsync(databasePath);
+          await closeMaxAgentDatabasesAsync();
+          await closeMaxStateDatabaseByPathAsync(databasePath);
           return createdRun;
         });
         const resolved = {
@@ -151,10 +151,10 @@ describe("PostgreSQL updater command admission", () => {
         });
         expect(getDatabaseEngineSelection()).toBeUndefined();
         expect(await fs.readFile(manifestPath)).toEqual(original);
-        expect(anchorTables(databasePath)).toEqual([{ name: "aurotrone_engine_anchor" }]);
-        expect(anchorTables(agentPath)).toEqual([{ name: "aurotrone_engine_anchor" }]);
+        expect(anchorTables(databasePath)).toEqual([{ name: "max_engine_anchor" }]);
+        expect(anchorTables(agentPath)).toEqual([{ name: "max_engine_anchor" }]);
 
-        await fs.writeFile(process.env.AUROTRONE_CONFIG_PATH!, "{");
+        await fs.writeFile(process.env.MAX_CONFIG_PATH!, "{");
         await updateStatusCommand({ json: true });
         const unavailable = vi.mocked(defaultRuntime.writeJson).mock.lastCall?.[0];
         expect(unavailable).toHaveProperty("migrationWarningsError", expect.any(String));
@@ -162,8 +162,8 @@ describe("PostgreSQL updater command admission", () => {
         expect(await fs.readFile(manifestPath)).toEqual(original);
         expect(getDatabaseEngineSelection()).toBeUndefined();
       } finally {
-        await closeAurotroneAgentDatabasesAsync();
-        await closeAurotroneStateDatabaseByPathAsync(databasePath);
+        await closeMaxAgentDatabasesAsync();
+        await closeMaxStateDatabaseByPathAsync(databasePath);
         for (const namespace of namespaces) {
           await client.query(`DROP SCHEMA "${namespace}" CASCADE`);
         }
@@ -177,15 +177,15 @@ describe("PostgreSQL updater command admission", () => {
     "settles update and repair refusals in the selected PostgreSQL ledger (managed profile=%s)",
     async (managedProfile) => {
       if (!managedProfile) {
-        vi.stubEnv("AUROTRONE_UPDATE_TEST_DSN", connection);
+        vi.stubEnv("MAX_UPDATE_TEST_DSN", connection);
       }
       const selectedState = managedProfile
         ? path.join(path.dirname(fixture.root), "managed-profile")
-        : process.env.AUROTRONE_STATE_DIR!;
+        : process.env.MAX_STATE_DIR!;
       const env = {
         ...process.env,
-        AUROTRONE_STATE_DIR: selectedState,
-        AUROTRONE_CONFIG_PATH: path.join(selectedState, "aurotrone.json"),
+        MAX_STATE_DIR: selectedState,
+        MAX_CONFIG_PATH: path.join(selectedState, "max.json"),
       };
       if (managedProfile) {
         const entrypoint = path.join(fixture.root, "dist", "index.js");
@@ -212,12 +212,12 @@ describe("PostgreSQL updater command admission", () => {
       if (managedProfile) {
         await fs.writeFile(
           path.join(selectedState, ".env"),
-          `AUROTRONE_UPDATE_TEST_DSN=${connection}\n`,
+          `MAX_UPDATE_TEST_DSN=${connection}\n`,
         );
       }
       const raw = JSON.stringify(managedProfile ? { ...config, obsoleteSetting: true } : config);
-      await fs.writeFile(env.AUROTRONE_CONFIG_PATH, raw);
-      const databasePath = resolveAurotroneStateSqlitePath(env);
+      await fs.writeFile(env.MAX_CONFIG_PATH, raw);
+      const databasePath = resolveMaxStateSqlitePath(env);
       const client = new Client({ connectionString: connection });
       await client.connect();
       let namespace: string | undefined;
@@ -225,17 +225,17 @@ describe("PostgreSQL updater command admission", () => {
       try {
         const selection = await resolveDatabaseEngineSelection(config, {
           ...env,
-          AUROTRONE_UPDATE_TEST_DSN: connection,
+          MAX_UPDATE_TEST_DSN: connection,
         });
         await withDatabaseEngineSelection(selection, async () => {
           namespace = withEngineStoreAdmission(
-            () => getPostgresPhysicalFacts(openAurotroneStateDatabase({ env }).db)?.namespace,
+            () => getPostgresPhysicalFacts(openMaxStateDatabase({ env }).db)?.namespace,
           );
-          await closeAurotroneStateDatabaseByPathAsync(databasePath);
+          await closeMaxStateDatabaseByPathAsync(databasePath);
         });
         assert(namespace);
         const before = anchorTables(databasePath);
-        expect(before).toEqual([{ name: "aurotrone_engine_anchor" }]);
+        expect(before).toEqual([{ name: "max_engine_anchor" }]);
 
         await expect(update()).rejects.toMatchObject({ code: 1 });
         expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall).toMatchObject([
@@ -256,15 +256,15 @@ describe("PostgreSQL updater command admission", () => {
           ).toHaveLength(3);
         }
         expect(packageUpdate.stagePackageInstallUpdate).not.toHaveBeenCalled();
-        expect(await fs.readFile(env.AUROTRONE_CONFIG_PATH, "utf8")).toBe(raw);
+        expect(await fs.readFile(env.MAX_CONFIG_PATH, "utf8")).toBe(raw);
         expect(anchorTables(databasePath)).toEqual(before);
         expect(getDatabaseEngineSelection()).toBeUndefined();
         if (managedProfile) {
-          expect(env).not.toHaveProperty("AUROTRONE_UPDATE_TEST_DSN");
+          expect(env).not.toHaveProperty("MAX_UPDATE_TEST_DSN");
           await expectNoNativeState();
         }
       } finally {
-        await closeAurotroneStateDatabaseByPathAsync(databasePath);
+        await closeMaxStateDatabaseByPathAsync(databasePath);
         await cleanupPostgresStateFixture(client, databasePath, namespace);
       }
     },
@@ -273,10 +273,10 @@ describe("PostgreSQL updater command admission", () => {
   it.each(["main", "latest"])(
     "refuses an unresolved PostgreSQL connection before creating native state (tag=%s)",
     async (tag) => {
-      const configPath = process.env.AUROTRONE_CONFIG_PATH!;
+      const configPath = process.env.MAX_CONFIG_PATH!;
       await fs.mkdir(path.dirname(configPath), { recursive: true });
       await fs.writeFile(configPath, JSON.stringify({ database: postgresConfig().database }));
-      vi.stubEnv("AUROTRONE_UPDATE_TEST_DSN", undefined);
+      vi.stubEnv("MAX_UPDATE_TEST_DSN", undefined);
       await expect(update(tag)).rejects.toThrow(/resolvable PostgreSQL DSN/);
       await expectNoNativeState();
     },
@@ -285,7 +285,7 @@ describe("PostgreSQL updater command admission", () => {
   it.each(["main", "latest"])(
     "refuses unreadable configuration before defaulting to native state (tag=%s)",
     async (tag) => {
-      await fs.mkdir(process.env.AUROTRONE_CONFIG_PATH!, { recursive: true });
+      await fs.mkdir(process.env.MAX_CONFIG_PATH!, { recursive: true });
       await expect(update(tag)).rejects.toMatchObject({ code: 1 });
       expect(vi.mocked(defaultRuntime.writeJson).mock.lastCall).toMatchObject([
         {

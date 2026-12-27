@@ -9,7 +9,7 @@ read_when:
 # Celeris
 
 Celeris-1.1 Decision answers typed questions with probabilities instead of
-generating chat text. Aurotrone uses its native OpenAI Decisions-compatible endpoint:
+generating chat text. Max uses its native OpenAI Decisions-compatible endpoint:
 
 ```text
 POST https://inference.celeris.ai/celeris-1-decision/v1/decisions
@@ -24,8 +24,8 @@ package metadata alone does not mean it is available on npm or AuroHub.
 From that checkout, install the local plugin:
 
 ```bash
-pnpm aurotrone plugins install ./extensions/celeris
-pnpm aurotrone models auth login --provider celeris --method api-key
+pnpm max plugins install ./extensions/celeris
+pnpm max models auth login --provider celeris --method api-key
 ```
 
 Installation applies to a running local Gateway automatically; otherwise it takes
@@ -57,7 +57,7 @@ JSON is serialized as text in the API's `input` field.
 - Score questions return the native fractional, probability-weighted level and
   its distribution, not a rounded winning level.
 
-Aurotrone preserves reported confidence and token usage. It does not normalize
+Max preserves reported confidence and token usage. It does not normalize
 probabilities, recompute scores, or estimate a bill. Confidence is provider-specific;
 it is not necessarily the selected option's probability. Missing actual cost stays
 missing.
@@ -74,7 +74,7 @@ shared OpenAI Decisions transport's conservative limits of 400 questions and
 255 choices. Score questions accept 2–64 levels. The advertised context ceiling
 is 131,072 tokens; Celeris reserves some of that space for answers, so the usable
 input limit is lower. The upstream body limit is 8 MiB. The provider rejects
-oversized requests; Aurotrone does not truncate or split the evidence.
+oversized requests; Max does not truncate or split the evidence.
 
 The model's URL path is `celeris-1-decision`, even though its request model is
 `celeris-1.1-decision`. Explanations and other `x_celeris` extensions are not

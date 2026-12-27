@@ -75,7 +75,7 @@ export function immutableLayout(
       scope: "system",
       account: options.account,
       stateDir: path.join(parent, "state"),
-      configPath: path.join(parent, "state", "aurotrone.json"),
+      configPath: path.join(parent, "state", "max.json"),
       profile: null,
     }),
     runtime: { path: runtime, identity: packageActivationRuntimeIdentity(runtime) },

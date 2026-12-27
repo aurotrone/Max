@@ -12,7 +12,7 @@ import { resolveTaskScriptPath } from "../daemon/schtasks-layout.js";
 import { formatErrorMessage } from "./errors.js";
 import type { RestartAttempt } from "./restart.types.js";
 import { parseTcpPort, parseTcpPortFromArgs } from "./tcp-port.js";
-import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "./tmp-max-dir.js";
 import { getWindowsCmdExePath } from "./windows-install-roots.js";
 import { encodeWindowsLauncherScript } from "./windows-launcher-encoding.js";
 
@@ -22,22 +22,22 @@ const TASK_RESTART_RETRY_DELAY_SEC = 1;
 
 export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.env): RestartAttempt {
   const taskName =
-    env.AUROTRONE_WINDOWS_TASK_NAME?.trim() || resolveGatewayWindowsTaskName(env.AUROTRONE_PROFILE);
+    env.MAX_WINDOWS_TASK_NAME?.trim() || resolveGatewayWindowsTaskName(env.MAX_PROFILE);
   const taskScriptPath = resolveTaskScriptPath(env);
   const scriptPath = path.join(
-    resolvePreferredAurotroneTmpDir(),
-    `aurotrone-schtasks-restart-${randomUUID()}.cmd`,
+    resolvePreferredMaxTmpDir(),
+    `max-schtasks-restart-${randomUUID()}.cmd`,
   );
   const restartLog = renderCmdRestartLogSetup({ ...process.env, ...env });
   try {
-    const port = parseTcpPortFromArgs(process.argv) ?? parseTcpPort(env.AUROTRONE_GATEWAY_PORT);
+    const port = parseTcpPortFromArgs(process.argv) ?? parseTcpPort(env.MAX_GATEWAY_PORT);
     const entryPath = process.argv[1];
     if (!port || !entryPath) {
       throw new Error("Cannot identify the Gateway entrypoint and port for restart observation");
     }
     const quotedLogPath = restartLog.quotedLogPath;
     const setupLines = restartLog.lines;
-    const recoveryCommand = formatCliCommand("aurotrone gateway restart --force", env);
+    const recoveryCommand = formatCliCommand("max gateway restart --force", env);
     const quotedTaskName = quoteCmdScriptArg(taskName);
     const readinessWaitSeconds = Math.ceil(resolveGatewayStartupTiming("win32").deadlineMs / 1000);
     const waitForExitCommand = [
@@ -57,7 +57,7 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
       `if ($listener.OwningProcess -eq ${process.pid}) { continue }`,
       "$candidate = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + $listener.OwningProcess)",
       `if ($candidate.ExecutablePath -eq ${quotePowerShellArg(process.execPath)} -and $candidate.CommandLine -match ($boundary + $entry + $boundary) -and $candidate.CommandLine -match '(?:^|\\s)gateway(?:\\s|$)') {`,
-      `Write-Output ('aurotrone restart observed source=windows-task-handoff port=${port} pid=' + $listener.OwningProcess)`,
+      `Write-Output ('max restart observed source=windows-task-handoff port=${port} pid=' + $listener.OwningProcess)`,
       "exit 0",
       "}",
       "}",
@@ -70,7 +70,7 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
       "@echo off",
       "setlocal",
       ...setupLines,
-      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] aurotrone restart attempt source=windows-task-handoff target=${quotedTaskName} previousPid=${process.pid} port=${port}`,
+      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] max restart attempt source=windows-task-handoff target=${quotedTaskName} previousPid=${process.pid} port=${port}`,
       `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ${quoteCmdScriptArg(waitForExitCommand)} >> ${quotedLogPath} 2>&1`,
       "if errorlevel 1 goto failed",
       `schtasks /Query /TN ${quotedTaskName} >> ${quotedLogPath} 2>&1`,
@@ -84,7 +84,7 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
       `if %attempts% GEQ ${TASK_RESTART_RETRY_LIMIT} goto fallback`,
       "goto retry",
       ":fallback",
-      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] aurotrone restart fallback source=windows-task-handoff`,
+      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] max restart fallback source=windows-task-handoff`,
     ];
     if (taskScriptPath) {
       const quotedScript = quoteCmdScriptArg(taskScriptPath);
@@ -99,10 +99,10 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
       ":verify",
       `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ${quoteCmdScriptArg(observeReplacementCommand)} >> ${quotedLogPath} 2>&1`,
       "if errorlevel 1 goto failed",
-      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] aurotrone restart finished source=windows-task-handoff`,
+      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] max restart finished source=windows-task-handoff`,
       "goto cleanup",
       ":failed",
-      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] aurotrone restart failed source=windows-task-handoff target=${quotedTaskName} previousPid=${process.pid} port=${port}. No replacement listener verified. Run from an external terminal: ${quoteCmdScriptArg(recoveryCommand)}`,
+      `>> ${quotedLogPath} 2>&1 echo [%DATE% %TIME%] max restart failed source=windows-task-handoff target=${quotedTaskName} previousPid=${process.pid} port=${port}. No replacement listener verified. Run from an external terminal: ${quoteCmdScriptArg(recoveryCommand)}`,
       ":cleanup",
       'del "%~f0" >nul 2>&1',
     );
@@ -114,10 +114,10 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
       }),
     );
     const cmdExePath = getWindowsCmdExePath();
-    const args = ["/d", "/s", "/v:off", "/c", '""%AUROTRONE_RESTART_SCRIPT%""'];
+    const args = ["/d", "/s", "/v:off", "/c", '""%MAX_RESTART_SCRIPT%""'];
     const child = spawn(cmdExePath, args, {
       detached: true,
-      env: { ...process.env, AUROTRONE_RESTART_SCRIPT: scriptPath },
+      env: { ...process.env, MAX_RESTART_SCRIPT: scriptPath },
       stdio: "ignore",
       windowsHide: true,
       windowsVerbatimArguments: true,

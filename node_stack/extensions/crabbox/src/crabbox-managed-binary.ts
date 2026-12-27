@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { root } from "aurotrone/plugin-sdk/file-access-runtime";
-import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
-import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
-import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import type { root } from "max/plugin-sdk/file-access-runtime";
+import { lstatIfExists } from "max/plugin-sdk/path-existence-runtime";
+import type { SpawnResult } from "max/plugin-sdk/process-runtime";
+import { resolveStateDir } from "max/plugin-sdk/state-paths";
 import { runCrabboxProcess } from "./crabbox-process.js";
 import type { CrabboxCommandRunner } from "./crabbox-worker-command.js";
 
 export const CRABBOX_MIN_VERSION = "0.85.1";
-const RELEASE_URL = `https://github.com/aurotrone/crabbox/releases/download/v${CRABBOX_MIN_VERSION}`;
+const RELEASE_URL = `https://github.com/max/crabbox/releases/download/v${CRABBOX_MIN_VERSION}`;
 const RELEASE_HOSTS = ["github.com", "release-assets.githubusercontent.com"];
 const MAX_ARCHIVE_BYTES = 128 * 1024 * 1024;
 const VERSION_TIMEOUT_MS = 30_000;
@@ -154,8 +154,8 @@ async function downloadReleaseFile(
   signal: AbortSignal,
 ) {
   const [{ buildTimeoutAbortSignal }, { fetchWithSsrFGuard }] = await Promise.all([
-    import("aurotrone/plugin-sdk/extension-shared"),
-    import("aurotrone/plugin-sdk/ssrf-runtime"),
+    import("max/plugin-sdk/extension-shared"),
+    import("max/plugin-sdk/ssrf-runtime"),
   ]);
   signal.throwIfAborted();
   const deadline = buildTimeoutAbortSignal({
@@ -261,7 +261,7 @@ async function installManagedBinary(
   await fs.mkdir(parent, { recursive: true, mode: 0o700 });
   const staging = await fs.mkdtemp(path.join(parent, ".install-"));
   try {
-    const { root, sha256File } = await import("aurotrone/plugin-sdk/file-access-runtime");
+    const { root, sha256File } = await import("max/plugin-sdk/file-access-runtime");
     const stagingRoot = await root(staging);
     const target = releaseTarget();
     await downloadReleaseFile(stagingRoot, "checksums.txt", 64 * 1024, signal);
@@ -282,7 +282,7 @@ async function installManagedBinary(
     ) {
       throw new Error(`Crabbox release checksum mismatch for ${target.asset}`);
     }
-    const { extractArchive } = await import("aurotrone/plugin-sdk/archive");
+    const { extractArchive } = await import("max/plugin-sdk/archive");
     signal.throwIfAborted();
     const payload = path.join(staging, "distribution");
     await fs.mkdir(payload, { mode: 0o700 });
@@ -309,7 +309,7 @@ async function installManagedBinary(
     }
     const version = staged.version;
     async function publishInstallation(): Promise<CrabboxBinary> {
-      const { withFileLock } = await import("aurotrone/plugin-sdk/file-lock");
+      const { withFileLock } = await import("max/plugin-sdk/file-lock");
       signal.throwIfAborted();
       return withFileLock(
         `${destination}.publication`,
@@ -413,7 +413,7 @@ export async function ensureManagedCrabboxBinary(
   if (cached) {
     return report(cached);
   }
-  const { toErrorObject } = await import("aurotrone/plugin-sdk/error-runtime");
+  const { toErrorObject } = await import("max/plugin-sdk/error-runtime");
   signal?.throwIfAborted();
   let acquisition = acquisitions.get(binary);
   if (acquisition?.controller.signal.aborted) {

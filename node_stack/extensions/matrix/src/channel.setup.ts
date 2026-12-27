@@ -1,9 +1,9 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
 import { MatrixChannelConfigSchema } from "./config-schema.js";
 import {
   listMatrixAccountIds,

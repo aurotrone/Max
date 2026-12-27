@@ -1,5 +1,5 @@
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
+import { normalizeUniqueTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { formatUiExternalText } from "../lib/format-error.ts";
 import {
   rejectedGatewayHttpAuthorization,

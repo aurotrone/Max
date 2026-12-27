@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { queryObjects } from "node:v8";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
@@ -18,7 +18,7 @@ import {
 import { withExecRequestTurn } from "../../infra/exec-request-context.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.types.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import {
   prepareSystemAgentRunAdmission,
   resolveAdmittedRunActiveAssertion,
@@ -62,7 +62,7 @@ const BASE_RUN_PARAMS = {
     agentId: "main",
     sessionId: "test-session",
     sessionKey: "agent:main:test-key",
-    storePath: "/tmp/aurotrone-test.sqlite",
+    storePath: "/tmp/max-test.sqlite",
   },
   workspaceDir: "/tmp/workspace",
   prompt: "hello",
@@ -260,11 +260,11 @@ describe("embedded run session prompt state", () => {
     { name: "moves command cancellation to an accepted compaction successor", replaced: false },
     { name: "preserves command ownership when a replacement rejects compaction", replaced: true },
   ])("$name", async ({ replaced }) => {
-    await withAurotroneTestState(
+    await withMaxTestState(
       {
         label: "exec-compaction-handoff",
         scenario: "minimal",
-        env: { AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" },
+        env: { MAX_EXEC_SHELL_SNAPSHOT: "0" },
       },
       async (fixture) => {
         setRuntimeConfigSnapshot({});
@@ -272,7 +272,7 @@ describe("embedded run session prompt state", () => {
           agentId: "main",
           sessionId: randomUUID(),
           sessionKey: `agent:main:${randomUUID()}`,
-          storePath: path.join(fixture.agentDir(), "aurotrone-agent.sqlite"),
+          storePath: path.join(fixture.agentDir(), "max-agent.sqlite"),
         };
         await replaceSessionEntry(target, {
           sessionId: target.sessionId,
@@ -649,7 +649,7 @@ describe("embedded run session prompt state", () => {
   it("acknowledges the already persisted policy refusal without writing it again", async () => {
     const blockedMessage = {
       ...makeUserMessage("[blocked by before_agent_run]"),
-      __aurotrone: {
+      __max: {
         beforeAgentRunBlocked: {
           blockedBy: "before_agent_run",
           blockedAt: 123,

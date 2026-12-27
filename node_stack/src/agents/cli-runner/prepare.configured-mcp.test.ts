@@ -6,7 +6,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { mintMcpLoopbackClientGrant as MintMcpLoopbackClientGrant } from "../../gateway/mcp-grant-store.js";
 import { handleMcpJsonRpc } from "../../gateway/mcp-http.handlers.js";
 import {
@@ -215,7 +215,7 @@ describe("configured MCP servers on CLI turns", () => {
       const { sessionTarget } = fixture.session;
       const probeServer = await startProbeServer();
       const scheduler = createTestGatewayScheduler();
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { exec: { host: source === "config" ? "node" : "gateway" } },
@@ -225,7 +225,7 @@ describe("configured MCP servers on CLI turns", () => {
               transport: "streamable-http",
               url: `http://127.0.0.1:${probeServer.port}/mcp`,
             },
-            aurotrone: {
+            max: {
               transport: "streamable-http",
               url: `http://127.0.0.1:${probeServer.port}/mcp`,
             },
@@ -242,7 +242,7 @@ describe("configured MCP servers on CLI turns", () => {
           modelHasVision: false,
           sourceReplyDeliveryMode: "automatic",
           config,
-          toolOverrides: { mcpServers: { aurotrone: false }, webSearch: false },
+          toolOverrides: { mcpServers: { max: false }, webSearch: false },
           ...(source === "run" ? { execOverrides: { host: "node" as const } } : {}),
         });
         try {
@@ -256,7 +256,7 @@ describe("configured MCP servers on CLI turns", () => {
           const bundle = JSON.parse(
             fs.readFileSync(args[args.indexOf("--mcp-config") + 1] ?? "", "utf-8"),
           ) as { mcpServers: Record<string, unknown> };
-          expect(Object.keys(bundle.mcpServers)).toEqual(["aurotrone"]);
+          expect(Object.keys(bundle.mcpServers)).toEqual(["max"]);
           const minted = mintGrant.mock.lastCall?.[0];
           expect(minted).toBeDefined();
           const scoped = await resolveMcpLoopbackScopedTools({
@@ -266,7 +266,7 @@ describe("configured MCP servers on CLI turns", () => {
             bundledTools: minted!.bundledTools,
           });
           const probe = scoped.tools.find((tool) => tool.name === "probe__echo");
-          expect(scoped.tools.some((tool) => tool.name === "aurotrone__echo")).toBe(false);
+          expect(scoped.tools.some((tool) => tool.name === "max__echo")).toBe(false);
           expect(probe).toBeDefined();
           expect(getTextContent(await probe!.execute("configured-mcp", { word: "pong" }))).toBe(
             "probe:pong",
@@ -304,7 +304,7 @@ describe("configured MCP servers on CLI turns", () => {
           inheritedToolAllow: childAllow ?? allow,
         },
       );
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { allow, deny },
@@ -344,7 +344,7 @@ describe("configured MCP servers on CLI turns", () => {
             const bundle = JSON.parse(
               fs.readFileSync(args[args.indexOf("--mcp-config") + 1] ?? "", "utf-8"),
             ) as { mcpServers: Record<string, unknown> };
-            expect(Object.keys(bundle.mcpServers)).toEqual(["aurotrone"]);
+            expect(Object.keys(bundle.mcpServers)).toEqual(["max"]);
             const scoped = minted
               ? await resolveMcpLoopbackScopedTools({
                   cfg: config,
@@ -431,7 +431,7 @@ describe("configured MCP servers on CLI turns", () => {
           "alice",
         );
       }
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         session: { store: sessionTarget.storePath },
         plugins: { enabled: false },
         tools: { allow: ["read", "notes__*"] },
@@ -523,7 +523,7 @@ describe("configured MCP servers on CLI turns", () => {
       url: server.url,
       auth: "oauth" as const,
     };
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       session: { store: sessionTarget.storePath },
       plugins: { enabled: false },
       tools: { allow: ["read", "notes__*"] },

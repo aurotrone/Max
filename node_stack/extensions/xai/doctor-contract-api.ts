@@ -1,5 +1,5 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { asObjectRecord } from "max/plugin-sdk/runtime-doctor-migrations";
 import { isLegacyXaiBuiltinModel } from "./model-definitions.js";
 import { isXaiProviderId } from "./provider-id.js";
 
@@ -115,29 +115,29 @@ function hasLegacyXaiSttEntries(value: unknown): boolean {
 export const legacyConfigRules: LegacyConfigRule[] = [
   ...PLUGIN_MODEL_MIGRATIONS.map((migration) => ({
     path: ["plugins", "entries", "xai", "config", migration.key],
-    message: `plugins.entries.xai.config.${migration.key}.model uses a retired xAI model; run "aurotrone doctor --fix" to use ${migration.targetModel}.`,
+    message: `plugins.entries.xai.config.${migration.key}.model uses a retired xAI model; run "max doctor --fix" to use ${migration.targetModel}.`,
     match: (value: unknown) => isRetiredToolModel(value, migration.retiredModels),
   })),
   ...XAI_MEDIA_MODEL_LIST_PATHS.map((path) => ({
     path: [...path],
-    message: `${path.join(".")} contains an xAI image entry with a retired model; run "aurotrone doctor --fix" to migrate it to grok-4.3.`,
+    message: `${path.join(".")} contains an xAI image entry with a retired model; run "max doctor --fix" to migrate it to grok-4.3.`,
     match: hasRetiredXaiImageMediaEntries,
   })),
   ...XAI_MEDIA_MODEL_LIST_PATHS.map((path) => ({
     path: [...path],
-    message: `${path.join(".")} contains the obsolete xAI grok-stt model selector; run "aurotrone doctor --fix" to remove it.`,
+    message: `${path.join(".")} contains the obsolete xAI grok-stt model selector; run "max doctor --fix" to remove it.`,
     match: hasLegacyXaiSttEntries,
   })),
   {
     path: ["models", "providers", "xai", "models"],
     message:
-      'models.providers.xai.models contains stale generated xAI catalog rows; run "aurotrone doctor --fix" to remove them.',
+      'models.providers.xai.models contains stale generated xAI catalog rows; run "max doctor --fix" to remove them.',
     match: hasLegacyBuiltinCatalogRows,
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
-  config: AurotroneConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: MaxConfig }): {
+  config: MaxConfig;
   changes: string[];
 } {
   let next = cfg;

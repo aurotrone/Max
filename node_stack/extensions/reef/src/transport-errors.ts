@@ -1,6 +1,6 @@
-import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
-import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
-import { classifyTransientNetworkErrorCode } from "aurotrone/plugin-sdk/retry-runtime";
+import { extractErrorCode } from "max/plugin-sdk/error-runtime";
+import { redactSensitiveText } from "max/plugin-sdk/logging-core";
+import { classifyTransientNetworkErrorCode } from "max/plugin-sdk/retry-runtime";
 
 export class ReefRelayUnavailableError extends Error {
   constructor(cause: unknown) {

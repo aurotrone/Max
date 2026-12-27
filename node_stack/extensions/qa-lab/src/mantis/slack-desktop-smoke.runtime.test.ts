@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MantisPhaseTimings } from "../mantis-phase-timer.runtime.js";
@@ -16,7 +16,7 @@ import {
 } from "./slack-desktop-smoke.test-support.js";
 
 // mock-isolation: Preserve actual module exports and create a fresh managed-binary mock per suite.
-vi.mock("@aurotrone/crabbox-provider/cli-runtime-api.js", async () =>
+vi.mock("@max/crabbox-provider/cli-runtime-api.js", async () =>
   (await import("./run.test-support.js")).mockManagedCrabboxBinary(),
 );
 
@@ -108,14 +108,14 @@ describe("mantis Slack desktop smoke runtime", () => {
     const runtimeEnv = {
       PATH: process.env.PATH,
       OPENAI_API_KEY: "openai-runtime-key",
-      AUROTRONE_QA_SLACK_CHANNEL_ID: "C123",
-      AUROTRONE_QA_SLACK_SUT_APP_TOKEN: "app-token",
-      AUROTRONE_QA_SLACK_SUT_BOT_TOKEN: "sut-token",
+      MAX_QA_SLACK_CHANNEL_ID: "C123",
+      MAX_QA_SLACK_SUT_APP_TOKEN: "app-token",
+      MAX_QA_SLACK_SUT_BOT_TOKEN: "sut-token",
     };
     const result = await runFixture(
       {
         env: runtimeEnv,
-        freshPr: "aurotrone/aurotrone#85141",
+        freshPr: "max/Max#85141",
         primaryModel: "openai/gpt-5.4",
         scenarioIds: ["slack-canary"],
         slackUrl: "https://app.slack.com/client/T123/C123",
@@ -137,15 +137,15 @@ describe("mantis Slack desktop smoke runtime", () => {
       "stop",
     ]);
     expect(
-      commands.every((entry) => entry.env?.AUROTRONE_LIVE_OPENAI_KEY === "openai-runtime-key"),
+      commands.every((entry) => entry.env?.MAX_LIVE_OPENAI_KEY === "openai-runtime-key"),
     ).toBe(true);
     const runArgs = remoteCommand(commands)?.args ?? [];
     expect(runArgs.filter((_, index) => runArgs[index - 1] === "--allow-env")).toEqual([
-      "AUROTRONE_LIVE_OPENAI_KEY",
-      "AUROTRONE_MANTIS_SLACK_BOT_TOKEN",
-      "AUROTRONE_MANTIS_SLACK_APP_TOKEN",
-      "AUROTRONE_QA_SLACK_SUT_BOT_TOKEN",
-      "AUROTRONE_QA_SLACK_SUT_APP_TOKEN",
+      "MAX_LIVE_OPENAI_KEY",
+      "MAX_MANTIS_SLACK_BOT_TOKEN",
+      "MAX_MANTIS_SLACK_APP_TOKEN",
+      "MAX_QA_SLACK_SUT_BOT_TOKEN",
+      "MAX_QA_SLACK_SUT_APP_TOKEN",
     ]);
     const remoteScript = expectDefined(runArgs.at(-1), "generated Slack remote script");
     const authScript = expectDefined(
@@ -159,7 +159,7 @@ describe("mantis Slack desktop smoke runtime", () => {
     for (const ok of [true, false]) {
       const write = vi.fn<(chunk: string) => boolean>(() => true);
       const probe = {
-        env: { AUROTRONE_QA_SLACK_SUT_BOT_TOKEN: "fixture-token" },
+        env: { MAX_QA_SLACK_SUT_BOT_TOKEN: "fixture-token" },
         stdout: { write },
         exitCode: 0,
       };
@@ -202,14 +202,14 @@ describe("mantis Slack desktop smoke runtime", () => {
       'sha512sum "$pnpm_archive"',
       "pnpm install --frozen-lockfile --prefer-offline",
       "pnpm build",
-      "aurotrone qa slack",
+      "max qa slack",
       "--scenario 'slack-canary'",
       'slack_qa_output_dir=".artifacts/qa-e2e/mantis/$(basename "$out")/slack-qa"',
       '--output-dir "$slack_qa_output_dir"',
       'timeout --kill-after=15s "${remote_command_timeout_seconds}s" bash -c run_mantis_remote_body >"$out/slack-desktop-command.log" 2>&1 &',
       "MANTIS_REMOTE_HEARTBEAT",
       'tail -n 200 "$diagnostic_file"',
-      "AUROTRONE_MANTIS_SLACK_BROWSER_PROFILE_DIR",
+      "MAX_MANTIS_SLACK_BROWSER_PROFILE_DIR",
       `const response = await fetch("https://slack.com/api/auth.test", {
   method: "POST",
   headers: { authorization: \`Bearer \${token}\` },
@@ -239,13 +239,13 @@ describe("mantis Slack desktop smoke runtime", () => {
     const remoteScript = remoteCommand(result.commands)?.args.at(-1);
     expectContains(remoteScript, [
       "approval_checkpoints=1",
-      'export AUROTRONE_QA_SLACK_CHANNEL_ID="$slack_channel_id"',
+      'export MAX_QA_SLACK_CHANNEL_ID="$slack_channel_id"',
       "--scenario 'slack-approval-exec-native'",
       "--scenario 'slack-approval-plugin-native'",
-      "AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_DIR",
-      "AUROTRONE_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS",
+      "MAX_QA_SLACK_APPROVAL_CHECKPOINT_DIR",
+      "MAX_QA_SLACK_APPROVAL_CHECKPOINT_TIMEOUT_MS",
       'cat >"$out/approval-checkpoint-watcher.mjs"',
-      "AUROTRONE_MANTIS_APPROVAL_BROWSER_BIN",
+      "MAX_MANTIS_APPROVAL_BROWSER_BIN",
       "Rendered from the Slack API message observed by QA",
       "--headless=new",
       "Slack QA exited before all expected approval checkpoints",
@@ -371,8 +371,8 @@ describe("mantis Slack desktop smoke runtime", () => {
           env: {
             CI: "1",
             OPENAI_API_KEY: "openai-runtime-key",
-            AUROTRONE_QA_CONVEX_SECRET_CI: "convex-secret",
-            AUROTRONE_QA_CONVEX_SITE_URL: "https://example.convex.site",
+            MAX_QA_CONVEX_SECRET_CI: "convex-secret",
+            MAX_QA_CONVEX_SITE_URL: "https://example.convex.site",
             PATH: process.env.PATH,
           },
           gatewaySetup: true,
@@ -384,21 +384,21 @@ describe("mantis Slack desktop smoke runtime", () => {
       expect(events.indexOf("acquire")).toBeGreaterThan(events.indexOf("/tmp/crabbox:inspect"));
       expect(events.indexOf("acquire")).toBeLessThan(events.indexOf("/tmp/crabbox:run"));
       const runCommand = remoteCommand(commands);
-      expect(runCommand?.args).toContain("AUROTRONE_QA_CONVEX_SECRET_CI");
-      expect(runCommand?.args).not.toContain("AUROTRONE_QA_CONVEX_SECRET_MAINTAINER");
+      expect(runCommand?.args).toContain("MAX_QA_CONVEX_SECRET_CI");
+      expect(runCommand?.args).not.toContain("MAX_QA_CONVEX_SECRET_MAINTAINER");
       expect(runCommand?.env).toMatchObject({
-        AUROTRONE_MANTIS_SLACK_APP_TOKEN: "xapp-leased",
-        AUROTRONE_MANTIS_SLACK_BOT_TOKEN: "xoxb-leased",
-        AUROTRONE_MANTIS_SLACK_CHANNEL_ID: "CLEASED",
-        AUROTRONE_QA_SLACK_CHANNEL_ID: "CLEASED",
-        AUROTRONE_QA_SLACK_SUT_APP_TOKEN: "xapp-leased",
-        AUROTRONE_QA_SLACK_SUT_BOT_TOKEN: "xoxb-leased",
+        MAX_MANTIS_SLACK_APP_TOKEN: "xapp-leased",
+        MAX_MANTIS_SLACK_BOT_TOKEN: "xoxb-leased",
+        MAX_MANTIS_SLACK_CHANNEL_ID: "CLEASED",
+        MAX_QA_SLACK_CHANNEL_ID: "CLEASED",
+        MAX_QA_SLACK_SUT_APP_TOKEN: "xapp-leased",
+        MAX_QA_SLACK_SUT_BOT_TOKEN: "xoxb-leased",
       });
       const remoteScript = runCommand?.args.at(-1);
       expectContains(remoteScript, [
         "setup_gateway=1",
-        "aurotrone gateway run",
-        '</dev/null >"$out/aurotrone-gateway.log"',
+        "max gateway run",
+        '</dev/null >"$out/max-gateway.log"',
         'kill -0 "$gateway_pid"',
         'disown "$gateway_pid"',
       ]);
@@ -447,8 +447,8 @@ describe("mantis Slack desktop smoke runtime", () => {
         env: gatewaySetup
           ? {
               OPENAI_API_KEY: "openai-runtime-key",
-              AUROTRONE_MANTIS_SLACK_APP_TOKEN: "xapp-direct",
-              AUROTRONE_MANTIS_SLACK_BOT_TOKEN: "xoxb-direct",
+              MAX_MANTIS_SLACK_APP_TOKEN: "xapp-direct",
+              MAX_MANTIS_SLACK_BOT_TOKEN: "xoxb-direct",
               PATH: process.env.PATH,
             }
           : undefined,
@@ -480,7 +480,7 @@ describe("mantis Slack desktop smoke runtime", () => {
     registerMantisCli(qa);
     await qa.parseAsync([
       "node",
-      "aurotrone",
+      "max",
       "mantis",
       "slack-desktop-smoke",
       "--approval-checkpoints",

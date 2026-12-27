@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, expect, test, vi } from "vitest";
 import type { SessionsCompanionStateResult } from "../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -28,8 +28,8 @@ import {
   onSessionIdentityMutation,
   type SessionIdentityMutation,
 } from "../sessions/session-lifecycle-events.js";
-import * as agentDb from "../state/aurotrone-agent-db.js";
-import * as stateDb from "../state/aurotrone-state-db.js";
+import * as agentDb from "../state/max-agent-db.js";
+import * as stateDb from "../state/max-state-db.js";
 import * as repositoryWorkspaces from "../state/session-repository-workspaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
@@ -103,10 +103,10 @@ afterEach(async () => {
   }
   await disposeSessionReadContexts();
   vi.restoreAllMocks();
-  await agentDb.closeAurotroneAgentDatabasesAsync();
-  agentDb.closeAurotroneAgentDatabasesForTest();
-  await stateDb.closeAurotroneStateDatabaseAsync();
-  stateDb.closeAurotroneStateDatabaseForTest();
+  await agentDb.closeMaxAgentDatabasesAsync();
+  agentDb.closeMaxAgentDatabasesForTest();
+  await stateDb.closeMaxStateDatabaseAsync();
+  stateDb.closeMaxStateDatabaseForTest();
 });
 
 test.each(["sessions.reset", "sessions.delete"] as const)(
@@ -210,7 +210,7 @@ test("repository ownership survives reset and archive, then permanent deletion r
   const repository = await repositories.create({
     agentId: "main",
     sessionKey,
-    url: "https://github.com/aurotrone/fixture.git",
+    url: "https://github.com/max/fixture.git",
     runSetupScript: false,
     assertCurrent: () => {},
   });
@@ -268,7 +268,7 @@ test.each(["owner grant", "retained placeholder", "folded sibling", "malformed r
     const repository = await repositories.create({
       agentId: "main",
       sessionKey,
-      url: "https://github.com/aurotrone/fixture.git",
+      url: "https://github.com/max/fixture.git",
       assertCurrent: () => {},
     });
     const original = sessionStoreEntry("repository-cleanup-original", {
@@ -554,7 +554,7 @@ async function createCompanion(runModel?: () => Promise<string>) {
     originalConfig,
     resolveAgentWorkspaceDir(originalConfig, "main"),
   );
-  await publishCompanionRuntime(cfg, process.env.AUROTRONE_CONFIG_PATH);
+  await publishCompanionRuntime(cfg, process.env.MAX_CONFIG_PATH);
   // The Gateway test harness stubs the side fork for /btw tests; Side chat here needs the real one.
   const { runSessionSideFork } = await vi.importActual<
     typeof import("../agents/session-side-fork.js")

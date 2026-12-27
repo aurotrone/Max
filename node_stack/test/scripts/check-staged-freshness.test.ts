@@ -22,7 +22,7 @@ describe("selectStagedFreshnessChecks", () => {
     },
     {
       name: "config docs baseline",
-      trigger: "extensions/example/aurotrone.plugin.json",
+      trigger: "extensions/example/max.plugin.json",
       entrypoint: "scripts/generate-config-doc-baseline.ts",
       script: "config:docs:check",
       args: ["--check", "--staged"],
@@ -31,7 +31,7 @@ describe("selectStagedFreshnessChecks", () => {
   ])(
     "qualifies $name tooling without using the package-script loader or linking it",
     ({ name, trigger, entrypoint, script: packageScript, args, fix }) => {
-      const root = createTempDir("aurotrone-hook-qualified-check-");
+      const root = createTempDir("max-hook-qualified-check-");
       const fixture = createToolingDependencyFixture(root);
       mkdirSync(path.dirname(path.join(fixture.checkout, trigger)), { recursive: true });
       writeFileSync(
@@ -69,13 +69,13 @@ writeFileSync("checker-args", JSON.stringify(process.argv.slice(2)));
         ...process.env,
         NODE_OPTIONS: "",
         NODE_PATH: "",
-        AUROTRONE_PR_TOOLING_ROOT: fixture.tooling,
+        MAX_PR_TOOLING_ROOT: fixture.tooling,
       };
       for (const key of [
         "PNPM_CONFIG_MODULES_DIR",
         "pnpm_config_modules_dir",
         "npm_config_modules_dir",
-        "AUROTRONE_PR_GIT",
+        "MAX_PR_GIT",
       ]) {
         delete env[key];
       }
@@ -118,7 +118,7 @@ writeFileSync("checker-args", JSON.stringify(process.argv.slice(2)));
     [7, "docs/proof with spaces.md"],
     [0, "docs/proof & metadata.md"],
   ] as const)("executes package-script checks (status=%s, path=%s)", (exitCode, docPath) => {
-    const root = createTempDir("aurotrone-hook-pnpm-");
+    const root = createTempDir("max-hook-pnpm-");
     mkdirSync(path.join(root, "docs"));
     writeFileSync(path.join(root, docPath), "# Proof\n");
     writeFileSync(
@@ -160,10 +160,10 @@ writeFileSync("checker-args", JSON.stringify(process.argv.slice(2)));
     [["docs/install/docker.md"], "lint:docs"],
     [["packages/gateway-protocol/src/schema/logs-chat.ts"], "protocol:check"],
     [
-      ["apps/android/app/src/main/java/ai/aurotrone/app/voice/TalkModeManager.kt"],
+      ["apps/android/app/src/main/java/ai/max/app/voice/TalkModeManager.kt"],
       "native:i18n:verify",
     ],
-    [["extensions/x/aurotrone.plugin.json"], "config:docs:check"],
+    [["extensions/x/max.plugin.json"], "config:docs:check"],
     [["src/gateway/AGENTS.md"], "check:agents-md-size"],
   ])("selects the CI-owned check for %j", (paths, script) => {
     expect(scripts(paths)).toContain(script);

@@ -1,4 +1,4 @@
-import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { runUtf8CommandWithTimeout } from "max/plugin-sdk/process-runtime";
 import {
   resolveQaConvexBrokerConnection,
   runQaConvexLookup,
@@ -42,7 +42,7 @@ export async function resolveQaConvexCredentialEnv(
   });
   return {
     ...env,
-    AUROTRONE_QA_CONVEX_SITE_URL: connection.siteUrl,
-    AUROTRONE_QA_CONVEX_SECRET_CI: connection.secret,
+    MAX_QA_CONVEX_SITE_URL: connection.siteUrl,
+    MAX_QA_CONVEX_SECRET_CI: connection.secret,
   };
 }

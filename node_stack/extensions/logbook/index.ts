@@ -1,20 +1,20 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
 import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlerOptions,
-} from "aurotrone/plugin-sdk/gateway-runtime";
+} from "max/plugin-sdk/gateway-runtime";
 import {
   definePluginEntry,
-  type AurotronePluginApi,
-  type AurotronePluginNodeHostCommand,
-} from "aurotrone/plugin-sdk/plugin-entry";
+  type MaxPluginApi,
+  type MaxPluginNodeHostCommand,
+} from "max/plugin-sdk/plugin-entry";
 import {
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "aurotrone/plugin-sdk/process-runtime";
+} from "max/plugin-sdk/process-runtime";
 import { resolveLogbookConfig } from "./src/config.js";
 import { dayKeyFor } from "./src/day.js";
 import { LogbookService } from "./src/service.js";
@@ -44,7 +44,7 @@ function readNumberParam(params: unknown, key: string): number {
   return value;
 }
 
-const logbookNodeHostCommands: AurotronePluginNodeHostCommand[] = [
+const logbookNodeHostCommands: MaxPluginNodeHostCommand[] = [
   {
     command: "logbook.snapshot",
     hasActiveWork: () => false,
@@ -69,7 +69,7 @@ export default definePluginEntry({
   description: "Automatic work journal built from periodic screen snapshots",
   configSchema: logbookConfigSchema,
   nodeHostCommands: logbookNodeHostCommands,
-  register(api: AurotronePluginApi) {
+  register(api: MaxPluginApi) {
     const config = logbookConfigSchema.parse(api.pluginConfig);
     let service: LogbookService | null = null;
 
@@ -123,7 +123,7 @@ export default definePluginEntry({
       apiVersion: 2,
       start: async (ctx) => {
         if (!api.runtimeSource) {
-          throw new Error("Logbook requires an Aurotrone host with runtime entrypoint metadata");
+          throw new Error("Logbook requires an Max host with runtime entrypoint metadata");
         }
         const next = new LogbookService(config, {
           runtime: api.runtime,

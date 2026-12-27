@@ -1,17 +1,17 @@
-import type { AuthProfileStore, AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type { AuthProfileStore, MaxConfig } from "max/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "max/plugin-sdk/provider-auth-runtime";
 import {
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
   type ProviderRequestCapability,
-} from "aurotrone/plugin-sdk/provider-http";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/provider-http";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_FAL_BASE_URL = "https://fal.run";
 
 export async function resolveFalHttpRequestConfig(params: {
   req: {
-    cfg?: AurotroneConfig;
+    cfg?: MaxConfig;
     agentDir?: string;
     authStore?: AuthProfileStore;
   };

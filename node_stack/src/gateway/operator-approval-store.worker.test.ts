@@ -8,14 +8,14 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as readOwner from "../state/aurotrone-state-db-readonly.js";
+import * as readOwner from "../state/max-state-db-readonly.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { deviceDecision } from "./operator-approval-resolution.test-support.js";
 import * as store from "./operator-approval-store.js";
@@ -33,14 +33,14 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function options() {
   return {
-    env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("operator-approval-worker-") },
+    env: { ...process.env, MAX_STATE_DIR: tempDirs.make("operator-approval-worker-") },
   };
 }
 
@@ -108,15 +108,15 @@ it("preserves serialized records, first-answer wins, consumption and history thr
     await store.listTerminalOperatorApprovals({ nowMs: 5000, databaseOptions }),
     native.listTerminalOperatorApprovalsInDatabase(
       { nowMs: 5000 },
-      openAurotroneStateDatabase(originalOptions).db,
+      openMaxStateDatabase(originalOptions).db,
     ),
   );
 });
 
 it("keeps Allow Once executable during approval bookkeeping", async () => {
   const databaseOptions = options();
-  vi.stubEnv("AUROTRONE_STATE_DIR", databaseOptions.env.AUROTRONE_STATE_DIR);
-  const context = captureAurotroneStateWorkerContext(databaseOptions);
+  vi.stubEnv("MAX_STATE_DIR", databaseOptions.env.MAX_STATE_DIR);
+  const context = captureMaxStateWorkerContext(databaseOptions);
   const policy = await updateExecApprovals(
     { update: { kind: "replace", file: { version: 1, defaults: { security: "allowlist" } } } },
     context,
@@ -186,10 +186,10 @@ it("publishes exact native postimages only after the outer commit and retention 
     }
   });
   try {
-    runAurotroneStateWriteTransaction(() => {
+    runMaxStateWriteTransaction(() => {
       native.insertOperatorApprovalInDatabase({ approval: approval("first"), databaseOptions });
       expect(() =>
-        runAurotroneStateWriteTransaction(() => {
+        runMaxStateWriteTransaction(() => {
           nativeTransitions.forceDenyOperatorApprovalInDatabase({
             id: "first",
             status: "cancelled",
@@ -210,7 +210,7 @@ it("publishes exact native postimages only after the outer commit and retention 
     ]);
     native.getOperatorApprovalDetailedInDatabase({ id: "first", nowMs: 10_000, databaseOptions });
     expect(facts.get("first")?.status).toBe("expired");
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) =>
         nativeTransitions.recoverOperatorApprovalsInDatabase({
           runtimeEpoch: "next-runtime",
@@ -221,7 +221,7 @@ it("publishes exact native postimages only after the outer commit and retention 
     );
     expect(facts.get("second")?.status).toBe("cancelled");
     expect(
-      runAurotroneStateWriteTransaction(
+      runMaxStateWriteTransaction(
         (database) =>
           nativeTransitions.recoverOperatorApprovalsInDatabase({
             runtimeEpoch: "next-runtime",
@@ -277,7 +277,7 @@ it("runs startup recovery, lookup, expiry and history without host SQLite calls 
         { id: "old-runtime", status: "cancelled" },
       ],
     });
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     counters.expectIdle();
   } finally {
     counters.restore();
@@ -343,7 +343,7 @@ it.each(["worker", "native-compatibility"] as const)(
           { id: "off-thread", status: "allowed" },
         ],
       });
-      await closeAurotroneStateDatabaseAsync();
+      await closeMaxStateDatabaseAsync();
       counters.expectIdle();
     } finally {
       counters.restore();
@@ -510,9 +510,9 @@ it("commits verdicts during a terminal history read and rejects revoked read aut
   const release = createDeferredCore();
   const unblock = () => release.resolve();
   signal.addEventListener("abort", unblock, { once: true });
-  const executeRead = readOwner.executeExistingAurotroneStateRead;
+  const executeRead = readOwner.executeExistingMaxStateRead;
   const observed = vi
-    .spyOn(readOwner, "executeExistingAurotroneStateRead")
+    .spyOn(readOwner, "executeExistingMaxStateRead")
     .mockImplementationOnce(async (...args) => {
       const result = await executeRead(...args);
       expect(result).toMatchObject({ history: { records: [{ id: "earlier", status: "denied" }] } });
@@ -559,8 +559,8 @@ it("commits verdicts during a terminal history read and rejects revoked read aut
 
 it("leaves the writer free while the host decides approval admission", async () => {
   const databaseOptions = options();
-  openAurotroneStateDatabase(databaseOptions);
-  using contention = probe.writerLock(resolveAurotroneStateSqlitePath(databaseOptions.env));
+  openMaxStateDatabase(databaseOptions);
+  using contention = probe.writerLock(resolveMaxStateSqlitePath(databaseOptions.env));
   probe.admission(workerAdmission, (request, grant, admit) => {
     contention.observe(request.stage);
     admit(request, grant);

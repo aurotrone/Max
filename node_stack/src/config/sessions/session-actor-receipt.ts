@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type {
   SessionActorCommandContext,
   SessionActorHotState,
@@ -147,7 +147,7 @@ export function restoreSessionActorCommittedOutcome<Value>(
     if (
       !isRecord(event) ||
       event.type !== "custom" ||
-      event.customType !== "aurotrone.system-prompt"
+      event.customType !== "max.system-prompt"
     ) {
       continue;
     }

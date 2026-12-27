@@ -6,7 +6,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
+import { rawDataToString } from "@max/gateway-client/websocket-data";
 import { afterEach, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import * as codexPluginModule from "../../extensions/codex/index.js";
@@ -15,7 +15,7 @@ import { modelDefinition } from "../../src/agents/model-auth.fixtures.test-suppo
 import { getPublishedPreparedModelCatalogOwnerSnapshot } from "../../src/agents/prepared-model-catalog.js";
 import { getRuntimeConfig } from "../../src/config/config.js";
 import type { ModelProviderConfig } from "../../src/config/types.models.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { waitForCatalogPublication } from "../../src/gateway/server-methods/models-auth-catalog.test-support.js";
 import { listModels } from "../../src/gateway/server-methods/models-list-result.openai-routes.test-support.js";
 import {
@@ -25,23 +25,23 @@ import {
 import { WITHOUT_OPENAI_ENV_AUTH } from "../../src/gateway/test-helpers.env.js";
 import * as pluginModuleLoader from "../../src/plugins/plugin-module-loader-cache.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 import { createDeferred, withinTest } from "../helpers/promise.js";
 
 afterEach(() => vi.restoreAllMocks());
 it("models.list selects a native user-home API-key catalog through the prepared Gateway owner", async (ctx) => {
   const requests: string[] = [];
-  await withAurotroneTestState({ layout: "state-only", prefix: "native-catalog-" }, (state) =>
+  await withMaxTestState({ layout: "state-only", prefix: "native-catalog-" }, (state) =>
     withEnvAsync(
       {
         ...WITHOUT_OPENAI_ENV_AUTH,
         CODEX_HOME: `${state.home}/codex`,
         SYNTHETIC_ABSENT_KEY: undefined,
-        AUROTRONE_SKIP_CHANNELS: "1",
-        AUROTRONE_SKIP_GMAIL_WATCHER: "1",
-        AUROTRONE_SKIP_CRON: "1",
-        AUROTRONE_SKIP_CANVAS_HOST: "1",
-        AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1",
+        MAX_SKIP_CHANNELS: "1",
+        MAX_SKIP_GMAIL_WATCHER: "1",
+        MAX_SKIP_CRON: "1",
+        MAX_SKIP_CANVAS_HOST: "1",
+        MAX_SKIP_BROWSER_CONTROL_SERVER: "1",
       },
       async () => {
         const socketDir = await mkdtemp(
@@ -89,7 +89,7 @@ it("models.list selects a native user-home API-key catalog through the prepared 
             if (request.id !== undefined) {
               const result =
                 request.method === "initialize"
-                  ? { userAgent: "aurotrone/0.149.1 (test)" }
+                  ? { userAgent: "max/0.149.1 (test)" }
                   : request.method === "account/read"
                     ? { account, requiresOpenaiAuth: true }
                     : request.method === "model/list"
@@ -113,7 +113,7 @@ it("models.list selects a native user-home API-key catalog through the prepared 
           },
           computerUse: { enabled: false },
         };
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: { mode: "local", auth: { mode: "token", token } },
           agents: {
             defaults: {

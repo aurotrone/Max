@@ -1,4 +1,4 @@
-export { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
+export { truncateUtf16Safe } from "@max/normalization-core/utf16-slice";
 export { extractKeywords } from "../../packages/memory-host-sdk/src/host/query-expansion.js";
 export { loadSqliteVecExtension } from "../infra/database-engine/sqlite-vec.js";
 export { ensureSqliteLibrarySelected } from "../infra/bun-sqlite-library.js";
@@ -9,14 +9,14 @@ export {
 } from "../infra/node-sqlite.js";
 
 export {
-  openAurotroneAgentDatabaseReadOnly,
-  withFreshAurotroneAgentDatabaseReadOnly,
-} from "../state/aurotrone-agent-db-readonly-open.js";
+  openMaxAgentDatabaseReadOnly,
+  withFreshMaxAgentDatabaseReadOnly,
+} from "../state/max-agent-db-readonly-open.js";
 export {
-  retainAurotroneAgentDatabaseReadOnly,
-  withAurotroneAgentDatabaseReadOnly,
-} from "../state/aurotrone-agent-db-readonly.js";
-export { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+  retainMaxAgentDatabaseReadOnly,
+  withMaxAgentDatabaseReadOnly,
+} from "../state/max-agent-db-readonly.js";
+export { readMaxAgentDatabaseIdentity } from "../state/max-agent-db-identity.js";
 export {
   decodeMemoryEmbedding,
   parseEmbedding,

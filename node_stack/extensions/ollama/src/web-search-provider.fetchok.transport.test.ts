@@ -1,7 +1,7 @@
-import "aurotrone/plugin-sdk/compiled-subprocess-testing";
-import { expectDefined } from "@aurotrone/normalization-core";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
-import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import "max/plugin-sdk/compiled-subprocess-testing";
+import { expectDefined } from "@max/normalization-core";
+import { withServer } from "max/plugin-sdk/test-env";
+import { raceWithTimeout } from "max/plugin-sdk/time-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 
@@ -20,8 +20,8 @@ async function waitForSocketClose(closed: Promise<void> | undefined): Promise<vo
   });
 }
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: async (...args: Parameters<typeof actual.fetchWithSsrFGuard>) => {
@@ -65,7 +65,7 @@ function createSearchTool(apiKey?: string) {
 
 async function captureSearchError(tool: ReturnType<typeof createSearchTool>): Promise<Error> {
   const error = await tool
-    .execute({ query: "latest aurotrone release" })
+    .execute({ query: "latest max release" })
     .catch((caught: unknown) => caught);
   if (!(error instanceof Error)) {
     throw new Error("expected Ollama web search error");
@@ -130,7 +130,7 @@ describe("ollama web search guarded fetch", () => {
     withSearchServer(async () => {
       loopback.status = status;
       const tool = createSearchTool();
-      await expect(tool.execute({ query: "latest aurotrone release" })).rejects.toMatchObject({
+      await expect(tool.execute({ query: "latest max release" })).rejects.toMatchObject({
         status,
         statusCode: status,
         message: expect.stringContaining(message),
@@ -163,7 +163,7 @@ describe("ollama web search guarded fetch", () => {
       expect(loopback.releases).toBe(1);
       if (!boundary) {
         loopback.status = 200;
-        const result = await tool.execute({ query: "latest aurotrone release" });
+        const result = await tool.execute({ query: "latest max release" });
         expect(result).toMatchObject({ provider: "ollama", count: 1 });
       }
     }),

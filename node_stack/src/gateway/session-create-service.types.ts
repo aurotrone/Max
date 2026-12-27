@@ -1,5 +1,5 @@
-import type { Result } from "@aurotrone/normalization-core/result";
-import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
+import type { Result } from "@max/normalization-core/result";
+import type { FastMode } from "@max/normalization-core/string-coerce";
 import type { ErrorShape, SessionVisibility } from "../../packages/gateway-protocol/src/index.js";
 import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-context.js";
 import type { ModelCatalogSnapshot } from "../agents/model-catalog.types.js";
@@ -17,7 +17,7 @@ import type {
 } from "../config/sessions/session-entry-provenance.js";
 import type { SessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import type { SessionTranscriptAssistantMessage } from "../config/sessions/transcript.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type {
   AgentRuntimeSessionSpawnContext,
   AgentRuntimeSpawnModelAutoSelection,
@@ -116,14 +116,14 @@ export type CreateGatewaySessionResult =
 export type CreateGatewaySessionParams = {
   creationOperation?: SessionCreationOperation;
   onPhase?: (phase: SessionCreatePhase) => void;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   operatorAuthority?: Promise<
     | {
         authority: import("../agents/admitted-run-context.js").AdmittedRunOperatorAuthority;
       }
     | undefined
   >;
-  getCurrentConfig?: () => AurotroneConfig;
+  getCurrentConfig?: () => MaxConfig;
   key?: string;
   agentId?: string;
   label?: string;
@@ -201,7 +201,7 @@ export type CreateGatewaySessionParams = {
     requesterSenderIsOwner?: boolean;
     unclaimedLabel?: true;
     sandbox?: "required";
-    aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
+    maxIdPrincipal?: import("./max-id/tunnel-principal.js").MaxIdTunnelPrincipal;
     skillLibrarySelections?: import("../../packages/gateway-protocol/src/schema/skill-library.js").SkillLibrarySelection[];
     spawnModelAutoSelection?: AgentRuntimeSpawnModelAutoSelection;
   };
@@ -243,7 +243,7 @@ export type GatewaySessionResetParams = {
   creation?: {
     via: SessionCreatedVia;
     actor?: SessionCreatedActor;
-    aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
+    maxIdPrincipal?: import("./max-id/tunnel-principal.js").MaxIdTunnelPrincipal;
   };
   requestingOperatorScopes?: readonly string[];
   requestingOperatorProfileId?: string;

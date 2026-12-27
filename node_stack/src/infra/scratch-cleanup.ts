@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lstatSync } from "node:fs";
 import path from "node:path";
-import { root as openRoot, type Root } from "@aurotrone/fs-safe/root";
+import { root as openRoot, type Root } from "@max/fs-safe/root";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { SCRATCH_TTL_MS } from "../shared/scratch-expiry.js";
 import { hasErrnoCode } from "./errno.js";
@@ -140,7 +140,7 @@ export async function cleanScratch(params: {
           throw new Error("scratch root uses a symlink; entry retained");
         }
         cursor.entries = cursor.filesystem.entries(
-          target.kind === "checkout" ? ".aurotrone/tmp" : ".",
+          target.kind === "checkout" ? ".max/tmp" : ".",
           { order: "filesystem", symlinks: "reject" },
         );
       }
@@ -172,7 +172,7 @@ export async function cleanScratch(params: {
         const runtime = resolveGlobalSingleton<{
           pool?: WorkerTaskPool<ScratchTreeRequest, FsSafeCopyReply>;
         }>(
-          Symbol.for("aurotrone.scratchCleanupTrees"),
+          Symbol.for("max.scratchCleanupTrees"),
           () => ({}),
           async (owned) => {
             const pool = owned.pool;
@@ -295,7 +295,7 @@ export async function cleanScratch(params: {
             continue;
           }
           relativePath = path.join(
-            target.kind === "checkout" ? ".aurotrone/tmp" : ".",
+            target.kind === "checkout" ? ".max/tmp" : ".",
             next.value.name,
           );
           stat = next.value;

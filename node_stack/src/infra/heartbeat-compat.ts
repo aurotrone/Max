@@ -1,9 +1,9 @@
 import { listAgentIds } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { readDefaultProactiveJobReceiptsAsync } from "../cron/proactive-job-receipt.js";
 import type { CronServiceContract } from "../cron/service-contract.js";
 
-async function getLegacyHeartbeatJobIds(cfg: AurotroneConfig): Promise<string[]> {
+async function getLegacyHeartbeatJobIds(cfg: MaxConfig): Promise<string[]> {
   const receipts = await readDefaultProactiveJobReceiptsAsync(undefined, listAgentIds(cfg));
   const ids: string[] = [];
   for (const receipt of Object.values(receipts)) {
@@ -15,7 +15,7 @@ async function getLegacyHeartbeatJobIds(cfg: AurotroneConfig): Promise<string[]>
 }
 
 export async function setLegacyHeartbeatsEnabled(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   cron: CronServiceContract,
   enabled: boolean,
   assertCurrent?: () => void,
@@ -25,7 +25,7 @@ export async function setLegacyHeartbeatsEnabled(
   const jobs = (await cron.list({ includeDisabled: true })).filter((job) => ids.has(job.id));
   if (!jobs.length) {
     throw new Error(
-      "No converted/default proactive automation exists. Run aurotrone doctor --fix or manage ordinary automations; deleted jobs are not recreated.",
+      "No converted/default proactive automation exists. Run max doctor --fix or manage ordinary automations; deleted jobs are not recreated.",
     );
   }
   for (const job of jobs) {
@@ -35,7 +35,7 @@ export async function setLegacyHeartbeatsEnabled(
 }
 
 export async function applyLegacyHeartbeatPromptContribution(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   jobId: string;
   name: string;
   agentId: string;

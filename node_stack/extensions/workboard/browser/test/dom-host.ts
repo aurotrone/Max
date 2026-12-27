@@ -1,4 +1,4 @@
-import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import type { ControlUiHost } from "max/plugin-sdk/control-ui";
 import { vi } from "vitest";
 
 function mockPropsMount(marker: string, tag: "span" | "section" = "span") {

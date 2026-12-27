@@ -1,4 +1,4 @@
-import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalLowercaseString } from "@max/normalization-core/string-coerce";
 import { getLoadedChannelPluginById } from "../channels/plugins/registry-loaded.js";
 import type { ShouldHandleTextCommandsParams } from "./commands-registry.types.js";
 

@@ -250,7 +250,7 @@ export function TemplateUpload() {
     }
   }
   async function readPackagePreview(
-    item: import("@aurotrone/gateway-protocol").TemplateDraftReviewItem,
+    item: import("@max/gateway-protocol").TemplateDraftReviewItem,
   ) {
     const scope = gateway.capture();
     const plan = review();
@@ -269,7 +269,7 @@ export function TemplateUpload() {
             {t("templatesCatalog.reviewingArchive")}
           </p>
         </Show>
-        <aurotrone-modal-actions>
+        <max-modal-actions>
           <button type="button" class="btn" disabled={applying()} onClick={reset}>
             {t(review() || reviewing() ? "common.cancel" : "common.close")}
           </button>
@@ -313,7 +313,7 @@ export function TemplateUpload() {
               </span>
             </button>
           </Show>
-        </aurotrone-modal-actions>
+        </max-modal-actions>
       </>
     );
   }
@@ -356,9 +356,9 @@ export function TemplateUpload() {
         }}
       />
       <Show when={filename()}>
-        <aurotrone-modal-dialog
+        <max-modal-dialog
           label={t("templatesCatalog.importTitle")}
-          style={{ "--aurotrone-modal-width": "620px" }}
+          style={{ "--max-modal-width": "620px" }}
           onModal-cancel={(event: Event) => {
             event.preventDefault();
             if (!applying()) {
@@ -407,7 +407,7 @@ export function TemplateUpload() {
               )}
             </Show>
           </div>
-        </aurotrone-modal-dialog>
+        </max-modal-dialog>
       </Show>
     </Show>
   );

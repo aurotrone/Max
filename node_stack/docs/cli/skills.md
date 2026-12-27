@@ -1,6 +1,6 @@
 ---
 doc-schema-version: 1
-summary: "CLI reference for `aurotrone skills` (search/install/update/verify/list/info/check/lint/library/workshop)"
+summary: "CLI reference for `max skills` (search/install/update/verify/list/info/check/lint/library/workshop)"
 read_when:
   - You want to see which skills are available and ready to run
   - You want to search AuroHub or install skills from AuroHub, Git, or local directories
@@ -10,12 +10,12 @@ read_when:
 title: "Skills CLI"
 ---
 
-# `aurotrone skills`
+# `max skills`
 
 Inspect local skills, search AuroHub, install skills from AuroHub/Git/local
 directories, verify AuroHub skills, and update AuroHub-tracked installs.
 
-Use [`aurotrone plugins`](/cli/plugins) for plugin packages. The standalone
+Use [`max plugins`](/cli/plugins) for plugin packages. The standalone
 [AuroHub CLI](/aurohub/cli) handles [publishing](/aurohub/publishing), registry
 maintenance, and [removing AuroHub skills](/cli/skills#remove-a-aurohub-skill).
 
@@ -29,50 +29,50 @@ Related:
 ## Commands
 
 ```bash
-aurotrone skills search "calendar"
-aurotrone skills search --limit 20 --json
-aurotrone skills install @owner/<slug>
-aurotrone skills install @owner/<slug> --version <version>
-aurotrone skills install skills-sh:<owner>/<repo>/<slug>
-aurotrone skills install git:owner/repo
-aurotrone skills install git:owner/repo@main
-aurotrone skills install ./path/to/skill --as custom-name
-aurotrone skills install @owner/<slug> --force
-aurotrone skills install @owner/<slug> --force-install
-aurotrone skills install @owner/<slug> --acknowledge-install-policy-warning
-aurotrone skills install @owner/<slug> --agent <id>
-aurotrone skills install @owner/<slug> --global
-aurotrone skills update @owner/<slug>
-aurotrone skills update @owner/<slug> --force
-aurotrone skills update @owner/<slug> --force-install
-aurotrone skills update @owner/<slug> --acknowledge-install-policy-warning
-aurotrone skills update @owner/<slug> --global
-aurotrone skills update --all
-aurotrone skills update --all --agent <id>
-aurotrone skills update --all --global
-aurotrone skills verify @owner/<slug>
-aurotrone skills verify @owner/<slug> --json
-aurotrone skills verify @owner/<slug> --version <version>
-aurotrone skills verify @owner/<slug> --tag <tag>
-aurotrone skills verify @owner/<slug> --card
-aurotrone skills verify @owner/<slug> --global
-aurotrone skills list
-aurotrone skills list --eligible
-aurotrone skills list --json
-aurotrone skills list --verbose
-aurotrone skills list --agent <id>
-aurotrone skills info <name>
-aurotrone skills info <name> --json
-aurotrone skills info <name> --agent <id>
-aurotrone skills check
-aurotrone skills check --agent <id>
-aurotrone skills check --json
-aurotrone skills lint
-aurotrone skills workshop list
-aurotrone skills workshop changes --limit 20
-aurotrone skills workshop show <name>
-aurotrone skills workshop archive <name> --reason "Superseded"
-aurotrone skills workshop restore <name>
+max skills search "calendar"
+max skills search --limit 20 --json
+max skills install @owner/<slug>
+max skills install @owner/<slug> --version <version>
+max skills install skills-sh:<owner>/<repo>/<slug>
+max skills install git:owner/repo
+max skills install git:owner/repo@main
+max skills install ./path/to/skill --as custom-name
+max skills install @owner/<slug> --force
+max skills install @owner/<slug> --force-install
+max skills install @owner/<slug> --acknowledge-install-policy-warning
+max skills install @owner/<slug> --agent <id>
+max skills install @owner/<slug> --global
+max skills update @owner/<slug>
+max skills update @owner/<slug> --force
+max skills update @owner/<slug> --force-install
+max skills update @owner/<slug> --acknowledge-install-policy-warning
+max skills update @owner/<slug> --global
+max skills update --all
+max skills update --all --agent <id>
+max skills update --all --global
+max skills verify @owner/<slug>
+max skills verify @owner/<slug> --json
+max skills verify @owner/<slug> --version <version>
+max skills verify @owner/<slug> --tag <tag>
+max skills verify @owner/<slug> --card
+max skills verify @owner/<slug> --global
+max skills list
+max skills list --eligible
+max skills list --json
+max skills list --verbose
+max skills list --agent <id>
+max skills info <name>
+max skills info <name> --json
+max skills info <name> --agent <id>
+max skills check
+max skills check --agent <id>
+max skills check --json
+max skills lint
+max skills workshop list
+max skills workshop changes --limit 20
+max skills workshop show <name>
+max skills workshop archive <name> --reason "Superseded"
+max skills workshop restore <name>
 ```
 
 Read-only browsing (`skills`, `skills list`, `skills check`, and `skills info`)
@@ -83,13 +83,13 @@ installation and other mutations still require valid configuration.
 `search`, `update`, and `verify` use AuroHub directly. `install @owner/<slug>`
 installs a native AuroHub skill. `install skills-sh:<owner>/<repo>/<slug>` asks
 AuroHub to resolve an external listing to its exact synchronized GitHub commit;
-Aurotrone does not download from skills.sh. These entries are shown as
+Max does not download from skills.sh. These entries are shown as
 **Not scanned by AuroHub**, and that trust state is preserved through updates
 and verification. Claimed or AuroHub-scanned skills use `@owner/<slug>`.
 `install git:owner/repo[@ref]` clones an unmanaged Git skill, and `install
 ./path` copies a local skill directory. If the path is a directory symlink, the
 installer copies the target directory rather than installing the link. Use
-`aurotrone skills install .` from the skill directory, or `aurotrone skills install ..`
+`max skills install .` from the skill directory, or `max skills install ..`
 from a child directory. The source folder must not contain the destination
 `skills/` directory. If your `SKILL.md` is at the workspace root, put the skill
 in its own folder and install from there.
@@ -99,11 +99,11 @@ loadable under the same content rules: frontmatter with a description, within
 is copied as a new file, so that link does not fail the check. By default, `install`,
 `update`, and `verify` target the active workspace `skills/` directory; with
 `--global`, they target the shared managed skills directory. `list`/`info`/`check`
-and bare `aurotrone skills` request the selected Gateway's authoritative skill
+and bare `max skills` request the selected Gateway's authoritative skill
 inventory. With a remote Gateway, omit `--agent` to use the Gateway's default
 agent. Use `--agent <id>` to select another agent configured on that Gateway;
 it does not need to be configured on the client.
-A configured remote Gateway or an explicit `AUROTRONE_GATEWAY_URL`
+A configured remote Gateway or an explicit `MAX_GATEWAY_URL`
 never falls back to client-local skills: missing URLs, connection failures, and
 authentication errors remain visible. Only an implicitly selected local Gateway
 can fall back to local inventory when it is unavailable. Workspace-backed
@@ -136,7 +136,7 @@ fail instead of choosing discovery order.
 
 `check` separates **inventory**, **readiness**, and **visibility**:
 
-- **Inventory** means Aurotrone found the skill in a configured root or bundled
+- **Inventory** means Max found the skill in a configured root or bundled
   source and can report its status.
 - **Readiness** means the skill's declared prerequisites are satisfied for the
   selected Gateway or node, so it is eligible to run.
@@ -161,7 +161,7 @@ Git and local directory installs expect `SKILL.md` at the source root. The
 install slug comes from `SKILL.md` frontmatter `name` when it is valid, then
 the source directory or repository name; use `--as <slug>` to override it.
 `--version` is AuroHub-only. Skill installs do not support npm package specs
-or zip/archive paths, and `aurotrone skills update` updates AuroHub-tracked
+or zip/archive paths, and `max skills update` updates AuroHub-tracked
 installs only. When an update reinstalls the same version, the CLI reports
 `Reinstalled` and requests an immediate rescan from the local Gateway, even
 with `skills.load.watch` disabled.
@@ -170,9 +170,9 @@ Gateway-backed skill dependency installs triggered from onboarding or Skills
 settings use the separate `skills.install` request path instead.
 
 When `security.installPolicy` returns `warn` in an interactive terminal,
-Aurotrone prints the reason and findings, then asks `type: '<skill>' to install
+Max prints the reason and findings, then asks `type: '<skill>' to install
 anyway` (or `update anyway`). If the fully rendered review exceeds 4,000
-characters, Aurotrone stops before prompting; reduce or coalesce the
+characters, Max stops before prompting; reduce or coalesce the
 policy output first. A matching answer evaluates the staged skill
 again before continuing. Declined and non-interactive direct CLI commands stop
 before commit; after review, `--acknowledge-install-policy-warning` is the
@@ -204,10 +204,10 @@ The same cancellation applies to pending `verify` and `verify --card` reads.
 | `update @owner/<slug>`           | Updates a single tracked skill. Add `--global` to target the shared managed skills directory instead of the workspace.                                                                                                                                                                                                            |
 | `update --all`                   | Updates tracked AuroHub installs in the selected workspace, or the shared managed skills directory with `--global`.                                                                                                                                                                                                               |
 | `verify @owner/<slug>`           | Prints AuroHub's `aurohub.skill.verify.v1` JSON envelope by default. `--json` is accepted as the explicit machine-output spelling. Bare slugs are accepted for compatibility when the skill is already installed or unambiguous; owner-qualified refs avoid publisher ambiguity.                                                  |
-| `verify` provenance              | When AuroHub returns server-resolved source provenance, verify JSON also includes a commit-pinned `aurotrone.verifiedSourceUrl`. Unavailable or self-declared source URLs stay only in the raw provenance envelope and are not promoted.                                                                                           |
+| `verify` provenance              | When AuroHub returns server-resolved source provenance, verify JSON also includes a commit-pinned `max.verifiedSourceUrl`. Unavailable or self-declared source URLs stay only in the raw provenance envelope and are not promoted.                                                                                           |
 | `verify` version selector        | `verify` uses `.aurohub/origin.json` for installed AuroHub skills, so it verifies the installed version against the registry it came from. `--version` and `--tag` override the version selector but keep that installed registry when origin metadata exists.                                                                    |
 | `verify --card`                  | Prints the generated Skill Card Markdown instead of JSON. Exits non-zero when AuroHub returns `ok: false` or `decision: "fail"`.                                                                                                                                                                                                  |
-| Skill Card fingerprint           | Installed AuroHub bundles can include a generated `skill-card.md`. Aurotrone treats verification as a AuroHub server decision and does not reject an installed skill just because that generated card changes the bundle fingerprint.                                                                                              |
+| Skill Card fingerprint           | Installed AuroHub bundles can include a generated `skill-card.md`. Max treats verification as a AuroHub server decision and does not reject an installed skill just because that generated card changes the bundle fingerprint.                                                                                              |
 | `check --agent <id>`             | Checks the selected agent's workspace and reports which ready skills are actually visible to that agent's prompt or command surface.                                                                                                                                                                                              |
 | `workshop --agent <id>`          | Accepted before or after a Workshop leaf command, for example `workshop --agent <id> list` or `workshop list --agent <id>`. If both are provided, the leaf value wins.                                                                                                                                                            |
 | `list`                           | Default action when no subcommand is provided.                                                                                                                                                                                                                                                                                    |
@@ -225,7 +225,7 @@ reports. Other AuroHub JSON requests retain their 16 MiB limit.
 
 ## Check an agent's skill references
 
-Run `aurotrone skills lint --agent <id>` on the host that holds the agent's
+Run `max skills lint --agent <id>` on the host that holds the agent's
 skills. With no `--agent`, the command uses the workspace agent or configured
 default. It inspects the local file-backed catalog, including Workshop,
 managed, bundled, plugin, personal, extra and workspace skills, using the
@@ -255,7 +255,7 @@ Bare paths without `./`, such as `referencez/gone.md`, are not checked unless
 they name a known source tree or skill resource directory, or explicitly name the owning skill.
 Unanchored source paths such as
 `src/gateway/server.ts` can also refer to the skill's checkout, the selected project, or the
-Aurotrone installation. A path marked `(repo checkout)` uses those source roots too.
+Max installation. A path marked `(repo checkout)` uses those source roots too.
 Fenced examples, external URLs and anchor-only links
 are skipped.
 
@@ -268,7 +268,7 @@ scan and force-install policy before it returns a pinned commit; use
 `--force-install` to install a pending GitHub-backed skill before that scan
 completes. Malicious or blocked community releases are refused. Review
 outcomes print the exact AuroHub audit overview and details link, then continue.
-Official AuroHub skill publishers and bundled Aurotrone skill sources bypass
+Official AuroHub skill publishers and bundled Max skill sources bypass
 this release-trust check.
 
 ## Remove a AuroHub skill
@@ -286,19 +286,19 @@ The CLI asks for confirmation before deleting the skill directory and its
 bare slug, not its original `skills-sh:` reference.
 
 Select the same root where the skill was installed: the agent workspace for an
-agent-specific skill, or the Aurotrone state directory for a shared skill
+agent-specific skill, or the Max state directory for a shared skill
 installed with `--global`:
 
 ```bash
 aurohub --workdir /path/to/agent-workspace uninstall @owner/my-skill
-aurohub --workdir ~/.aurotrone uninstall @owner/my-skill
+aurohub --workdir ~/.max uninstall @owner/my-skill
 ```
 
-If `AUROTRONE_STATE_DIR` is set, use that configured state directory for shared
+If `MAX_STATE_DIR` is set, use that configured state directory for shared
 skills instead:
 
 ```bash
-aurohub --workdir "$AUROTRONE_STATE_DIR" uninstall @owner/my-skill
+aurohub --workdir "$MAX_STATE_DIR" uninstall @owner/my-skill
 ```
 
 The default [skills watcher](/tools/skills#snapshots-and-refresh) picks up the
@@ -306,13 +306,13 @@ removal on the next agent turn. If watching is disabled, start a new session.
 
 ## Personal skill library
 
-`aurotrone skills library` manages the identified caller's skills on the selected
+`max skills library` manages the identified caller's skills on the selected
 Gateway. It uses the same owner-aware service as the Control UI and agent
 workflow; it never writes the library database or revision directories on the
 CLI host.
 
 ```bash
-aurotrone skills library --help
+max skills library --help
 ```
 
 Human-readable library metadata neutralizes terminal control sequences and displays
@@ -322,25 +322,25 @@ embedded tabs and line breaks as visible escapes. JSON retains the original valu
 List your library:
 
 ```bash
-aurotrone skills library list --scope mine --json
+max skills library list --scope mine --json
 ```
 
 Create a private skill from a directory containing `SKILL.md`:
 
 ```bash
-aurotrone skills library create ./my-skill --slug my-skill
+max skills library create ./my-skill --slug my-skill
 ```
 
 Read its stable ID and current revision before editing:
 
 ```bash
-aurotrone skills library read <skill-id> --json
+max skills library read <skill-id> --json
 ```
 
 Update only the instructions while preserving supporting files:
 
 ```bash
-aurotrone skills library update <skill-id> ./SKILL.md --expected-revision <revision-hash>
+max skills library update <skill-id> ./SKILL.md --expected-revision <revision-hash>
 ```
 
 A directory input replaces the complete bundle. A single `SKILL.md` input
@@ -353,7 +353,7 @@ executable flags.
 Import a ZIP privately:
 
 ```bash
-aurotrone skills library import ./my-skill.zip --slug my-skill
+max skills library import ./my-skill.zip --slug my-skill
 ```
 
 Local bundle directories are also accepted, including directory names ending in
@@ -362,7 +362,7 @@ Local bundle directories are also accepted, including directory names ending in
 Import a AuroHub skill without publishing your library:
 
 ```bash
-aurotrone skills library import @owner/<slug> --aurohub --slug my-skill
+max skills library import @owner/<slug> --aurohub --slug my-skill
 ```
 
 `--version <version>` selects a AuroHub version and requires `--aurohub`.
@@ -373,13 +373,13 @@ take `<skill-id> --expected-revision <hash>`. Rollback also requires
 Attach an exact revision to an existing session:
 
 ```bash
-aurotrone skills library attach --session <session-key> --skill-id <skill-id> --revision <revision-hash>
+max skills library attach --session <session-key> --skill-id <skill-id> --revision <revision-hash>
 ```
 
 `detach` takes the same session and skill ID. Refresh one selected skill:
 
 ```bash
-aurotrone skills library refresh --session <session-key> --skill-id <skill-id>
+max skills library refresh --session <session-key> --skill-id <skill-id>
 ```
 
 Omitting `--skill-id` refreshes all selected skills and requires current library
@@ -407,7 +407,7 @@ existing session. Removal preserves already selected revisions. See
 
 ## Skill Workshop
 
-`aurotrone skills workshop` inspects and manages the learned (Workshop) skills
+`max skills workshop` inspects and manages the learned (Workshop) skills
 of the selected agent. Agents create and update these skills themselves; every
 change applies immediately and saves the previous version first. See
 [Skill Workshop](/tools/skill-workshop).
@@ -420,14 +420,14 @@ requirements still apply. Deep security audit also includes these direct Worksho
 skills.
 
 ```bash
-aurotrone skills workshop list
-aurotrone skills workshop changes --limit 20
-aurotrone skills workshop show release-notes
-aurotrone skills workshop show release-notes --file references/checklist.md
-aurotrone skills workshop show release-notes --version <version-id>
-aurotrone skills workshop archive release-notes --reason "Superseded by deploy-notes"
-aurotrone skills workshop restore release-notes
-aurotrone skills workshop restore release-notes --version <version-id>
+max skills workshop list
+max skills workshop changes --limit 20
+max skills workshop show release-notes
+max skills workshop show release-notes --file references/checklist.md
+max skills workshop show release-notes --version <version-id>
+max skills workshop archive release-notes --reason "Superseded by deploy-notes"
+max skills workshop restore release-notes
+max skills workshop restore release-notes --version <version-id>
 ```
 
 | Command                                        | Description                                                                                                                      |

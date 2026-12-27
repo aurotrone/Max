@@ -1,7 +1,7 @@
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { getPluginRegistryForContext, requireActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
-import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import type { MaxTestState } from "../../test-utils/max-test-state.js";
 import {
   getAdmittedRunDelegatedAuthority,
   type AdmittedRunContext,
@@ -26,7 +26,7 @@ export function createAttemptResult(sessionIdUsed: string): EmbeddedRunAttemptRe
 
 export const createHarnessAttemptParams = (
   admittedRunContext: AdmittedRunContext,
-  config?: AurotroneConfig,
+  config?: MaxConfig,
 ): EmbeddedRunAttemptParams =>
   ({
     ...lifecycle.createBaseAttemptParams(),
@@ -37,7 +37,7 @@ export const createHarnessAttemptParams = (
   }) as EmbeddedRunAttemptParams;
 
 export const createHarnessCompactionFixture =
-  (readFixture: () => { state: AurotroneTestState; admittedRunContext: AdmittedRunContext }) =>
+  (readFixture: () => { state: MaxTestState; admittedRunContext: AdmittedRunContext }) =>
   (
     params: Parameters<typeof compactSession>[0],
     options: Partial<Parameters<typeof compactSession>[1]> = {},
@@ -90,7 +90,7 @@ export const privateHarnessParamCases = [
     field: "runtimePluginToolGrant",
     value: { pluginId: "grant-owner", toolNames: ["optional_tool"] },
   },
-  { field: "__aurotroneSourceReplyDeliveryRuntime", value: { currentMode: "automatic" } },
+  { field: "__maxSourceReplyDeliveryRuntime", value: { currentMode: "automatic" } },
   { field: "compactionCountOwner", value: "caller" },
   { field: "completionCheck", value: { unfinishedPlan: true } },
   { field: "preparedSessionTarget", value: { target: {}, assertCurrent: () => undefined } },

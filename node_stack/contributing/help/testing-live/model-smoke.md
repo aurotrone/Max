@@ -37,27 +37,27 @@ inference for models omitted by a cap.
   - Use `getApiKeyForModel` to select models you have creds for
   - Run a small completion per model (and targeted regressions where needed)
 - How to enable:
-  - `pnpm test:live` (or `AUROTRONE_LIVE_TEST=1` if invoking Vitest directly)
-  - Set `AUROTRONE_LIVE_MODELS=modern`, `small`, or `all` (alias for `modern`) to actually run this suite; otherwise it skips, so `pnpm test:live` on its own stays focused on gateway smoke.
+  - `pnpm test:live` (or `MAX_LIVE_TEST=1` if invoking Vitest directly)
+  - Set `MAX_LIVE_MODELS=modern`, `small`, or `all` (alias for `modern`) to actually run this suite; otherwise it skips, so `pnpm test:live` on its own stays focused on gateway smoke.
 - How to select models:
-  - `AUROTRONE_LIVE_MODELS=modern` runs the curated high-signal priority list (see [Live: model matrix](long-context-and-matrix.md#live-model-matrix-what-we-cover))
-  - `AUROTRONE_LIVE_MODELS=small` runs the curated small-model priority list
-  - `AUROTRONE_LIVE_MODELS=all` is an alias for `modern`
-  - or `AUROTRONE_LIVE_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,..."` (comma allowlist)
-  - Local Ollama small-model runs default to `http://127.0.0.1:11434`; set `AUROTRONE_LIVE_OLLAMA_BASE_URL` only for LAN, custom, or Ollama Cloud endpoints.
-  - Modern/all and small sweeps default to their curated-list length as a cap; set `AUROTRONE_LIVE_MAX_MODELS=0` for an exhaustive selected-profile sweep or a positive number for a smaller cap.
-  - Exhaustive sweeps use `AUROTRONE_LIVE_TEST_TIMEOUT_MS` for the whole direct-model test timeout. Default: 60 minutes.
-  - Direct-model checks run with 20-way parallelism by default; set `AUROTRONE_LIVE_MODEL_CONCURRENCY` to override.
+  - `MAX_LIVE_MODELS=modern` runs the curated high-signal priority list (see [Live: model matrix](long-context-and-matrix.md#live-model-matrix-what-we-cover))
+  - `MAX_LIVE_MODELS=small` runs the curated small-model priority list
+  - `MAX_LIVE_MODELS=all` is an alias for `modern`
+  - or `MAX_LIVE_MODELS="openai/gpt-5.6-luna,anthropic/claude-opus-4-6,..."` (comma allowlist)
+  - Local Ollama small-model runs default to `http://127.0.0.1:11434`; set `MAX_LIVE_OLLAMA_BASE_URL` only for LAN, custom, or Ollama Cloud endpoints.
+  - Modern/all and small sweeps default to their curated-list length as a cap; set `MAX_LIVE_MAX_MODELS=0` for an exhaustive selected-profile sweep or a positive number for a smaller cap.
+  - Exhaustive sweeps use `MAX_LIVE_TEST_TIMEOUT_MS` for the whole direct-model test timeout. Default: 60 minutes.
+  - Direct-model checks run with 20-way parallelism by default; set `MAX_LIVE_MODEL_CONCURRENCY` to override.
 - How to select providers:
-  - `AUROTRONE_LIVE_PROVIDERS="google,google-gemini-cli"` (comma allowlist)
+  - `MAX_LIVE_PROVIDERS="google,google-gemini-cli"` (comma allowlist)
 - Where keys come from:
   - By default: profile store and env fallbacks
-  - Set `AUROTRONE_LIVE_REQUIRE_PROFILE_KEYS=1` to enforce **profile store** only
+  - Set `MAX_LIVE_REQUIRE_PROFILE_KEYS=1` to enforce **profile store** only
 - Why this exists:
   - Separates "provider API is broken / key is invalid" from "gateway agent pipeline is broken"
   - Contains small, isolated regressions (example: OpenAI Responses/Codex Responses reasoning replay + tool-call flows)
 
-### Layer 2: Gateway + dev agent smoke (what "@aurotrone" actually does)
+### Layer 2: Gateway + dev agent smoke (what "@max" actually does)
 
 - Test: `src/gateway/gateway-models.profiles.live.test.ts`
 - Goal:
@@ -74,15 +74,15 @@ inference for models omitted by a cap.
   - image check: the test attaches a generated PNG (cat + randomized code) and expects the model to return `cat <CODE>`.
   - Implementation reference: `src/gateway/gateway-models.profiles.live.test.ts` and `test/helpers/live-image-probe.ts`.
 - How to enable:
-  - `pnpm test:live` (or `AUROTRONE_LIVE_TEST=1` if invoking Vitest directly)
+  - `pnpm test:live` (or `MAX_LIVE_TEST=1` if invoking Vitest directly)
 - How to select models:
   - Default: the curated high-signal (`modern`) priority list
-  - `AUROTRONE_LIVE_GATEWAY_MODELS=small` runs the curated small-model list through the full gateway+agent pipeline
-  - `AUROTRONE_LIVE_GATEWAY_MODELS=all` is an alias for `modern`
-  - Or set `AUROTRONE_LIVE_GATEWAY_MODELS="provider/model"` (or comma list) to narrow
-  - Modern/all and small gateway sweeps default to their curated-list length as a cap; set `AUROTRONE_LIVE_GATEWAY_MAX_MODELS=0` for an exhaustive selected sweep or a positive number for a smaller cap.
+  - `MAX_LIVE_GATEWAY_MODELS=small` runs the curated small-model list through the full gateway+agent pipeline
+  - `MAX_LIVE_GATEWAY_MODELS=all` is an alias for `modern`
+  - Or set `MAX_LIVE_GATEWAY_MODELS="provider/model"` (or comma list) to narrow
+  - Modern/all and small gateway sweeps default to their curated-list length as a cap; set `MAX_LIVE_GATEWAY_MAX_MODELS=0` for an exhaustive selected sweep or a positive number for a smaller cap.
 - How to select providers (avoid "OpenRouter everything"):
-  - `AUROTRONE_LIVE_GATEWAY_PROVIDERS="google,google-gemini-cli,openai,anthropic,zai,minimax"` (comma allowlist)
+  - `MAX_LIVE_GATEWAY_PROVIDERS="google,google-gemini-cli,openai,anthropic,zai,minimax"` (comma allowlist)
 - Tool + image checks are always on in this live test:
   - `read` check + `exec+read` check (tool stress)
   - image check runs when the model advertises image input support
@@ -128,8 +128,8 @@ pnpm test:live:thinking-probe -- --provider kimi --model k3
 To see what you can test on your machine (and the exact `provider/model` ids), run:
 
 ```bash
-aurotrone models list
-aurotrone models list --json
+max models list
+max models list --json
 ```
 
 </Tip>

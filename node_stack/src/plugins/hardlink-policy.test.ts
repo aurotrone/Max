@@ -4,7 +4,7 @@ import {
   shouldRejectHardlinkedPluginFiles,
 } from "./hardlink-policy.js";
 
-const nixEnv: NodeJS.ProcessEnv = { AUROTRONE_NIX_MODE: "1" };
+const nixEnv: NodeJS.ProcessEnv = { MAX_NIX_MODE: "1" };
 
 describe("plugin hardlink policy", () => {
   it("does not reject bundled plugin files", () => {
@@ -27,7 +27,7 @@ describe("plugin hardlink policy", () => {
     ).toBe(true);
   });
 
-  it("does not treat AUROTRONE_NIX_MODE as enough by itself", () => {
+  it("does not treat MAX_NIX_MODE as enough by itself", () => {
     expect(
       shouldRejectHardlinkedPluginFiles({
         origin: "config",
@@ -41,14 +41,14 @@ describe("plugin hardlink policy", () => {
     expect(
       shouldRejectHardlinkedPluginFiles({
         origin: "config",
-        rootDir: "/nix/store/aurotrone-plugin",
+        rootDir: "/nix/store/max-plugin",
         env: nixEnv,
       }),
     ).toBe(false);
   });
 
   it("trusts only Nix-store roots in Nix mode for ownership checks", () => {
-    const rootDir = "/nix/store/aurotrone-plugin";
+    const rootDir = "/nix/store/max-plugin";
     expect(isTrustedNixStorePluginRoot({ rootDir, env: nixEnv })).toBe(true);
     expect(isTrustedNixStorePluginRoot({ rootDir, env: {} })).toBe(false);
     expect(isTrustedNixStorePluginRoot({ rootDir: "/nix/storefront", env: nixEnv })).toBe(false);

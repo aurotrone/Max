@@ -1,8 +1,8 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import { isOwnedSessionSandboxed } from "../agents/sandbox/runtime-status.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { isUnscopedSessionHostWorkspace } from "../gateway/session-workspace-roots.js";
 import type { GitCheckoutLocation } from "../infra/git-read-operations.js";
 
@@ -17,7 +17,7 @@ export type SessionGitWorkspace = GitCheckoutLocation & {
 };
 
 export function resolveSessionGitWorkspace(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   agentId: string;
   sessionKey: string;
   entry: InternalSessionEntry;

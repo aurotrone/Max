@@ -165,7 +165,7 @@ export function installColdLoadTitleTrace(input: { sessionKey: string; expectedT
       super.set(host, value);
       if (
         host instanceof HTMLElement &&
-        host.localName === "aurotrone-chat-pane" &&
+        host.localName === "max-chat-pane" &&
         typeof value === "object" &&
         value !== null &&
         "element" in value &&
@@ -244,7 +244,7 @@ export function installColdLoadTitleTrace(input: { sessionKey: string; expectedT
       preserve(factory, "open");
       factory.open = (name, version) => {
         const request = open(name, version);
-        if (name === "aurotrone-chat-snapshots") {
+        if (name === "max-chat-snapshots") {
           request.addEventListener(
             "success",
             (event) => {

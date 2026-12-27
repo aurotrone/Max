@@ -1,12 +1,12 @@
-import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
-import * as authRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createTestPluginApi } from "max/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "max/plugin-sdk/plugin-test-runtime";
+import * as authRuntime from "max/plugin-sdk/provider-auth-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import {
   jsonResponse,
   mockPinnedHostnameResolution,
   requestUrl,
-} from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   executeGoogleResearch as executeParsedGoogleResearch,

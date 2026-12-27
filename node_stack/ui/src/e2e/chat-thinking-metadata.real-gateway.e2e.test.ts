@@ -1,8 +1,8 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
-import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
+import type { MaxTestInstance } from "../../../test/helpers/max-test-instance.ts";
 import type { ModelCatalogResult, SessionsListResult } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { enterControlUiSession } from "../test-helpers/control-ui-session-entry.ts";
@@ -13,7 +13,7 @@ import {
 } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
+const captureUiProof = process.env.MAX_CAPTURE_UI_PROOF === "1";
 const sessionKey = "agent:main:thinking-status";
 const harnessOnlyThinkingLevels = [{ id: "ultra", label: "ultra" }];
 const pageOptions = {
@@ -47,7 +47,7 @@ async function expectSendEnabled(page: Page) {
   await expect
     .poll(() =>
       page
-        .locator("aurotrone-chat-pane.chat-pane-cache__pane--visible .chat-send-btn--send")
+        .locator("max-chat-pane.chat-pane-cache__pane--visible .chat-send-btn--send")
         .isEnabled(),
     )
     .toBe(true);
@@ -101,7 +101,7 @@ async function expectUnselectedUltraChoice(page: Page, currentValue: "" | "off")
   await control.click();
 }
 
-let instance: AurotroneTestInstance;
+let instance: MaxTestInstance;
 const suite = createControlUiE2eSuite({
   name: "Model picker public thinking metadata",
   startServerBeforeBrowser: true,

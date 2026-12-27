@@ -327,21 +327,21 @@ type EmbeddedAttributes<Element extends HTMLElement> = SolidJSX.HTMLAttributes<E
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "aurotrone-portals-page": EmbeddedAttributes<HTMLElementTagNameMap["aurotrone-portals-page"]>;
-      "aurotrone-chat-files-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["aurotrone-chat-files-panel"]
+      "max-portals-page": EmbeddedAttributes<HTMLElementTagNameMap["max-portals-page"]>;
+      "max-chat-files-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["max-chat-files-panel"]
       >;
-      "aurotrone-chat-subagents-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["aurotrone-chat-subagents-panel"]
+      "max-chat-subagents-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["max-chat-subagents-panel"]
       >;
-      "aurotrone-chat-context-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["aurotrone-chat-context-panel"]
+      "max-chat-context-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["max-chat-context-panel"]
       >;
-      "aurotrone-chat-processes-panel": EmbeddedAttributes<
-        HTMLElementTagNameMap["aurotrone-chat-processes-panel"]
+      "max-chat-processes-panel": EmbeddedAttributes<
+        HTMLElementTagNameMap["max-chat-processes-panel"]
       >;
-      "aurotrone-session-discussion": EmbeddedAttributes<
-        HTMLElementTagNameMap["aurotrone-session-discussion"]
+      "max-session-discussion": EmbeddedAttributes<
+        HTMLElementTagNameMap["max-session-discussion"]
       >;
     }
   }

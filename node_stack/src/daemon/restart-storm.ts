@@ -5,7 +5,7 @@ import type { GatewayServiceEnv } from "./service-types.js";
 const RESTART_WINDOW_MS = 10 * 60 * 1000;
 const RESTART_THRESHOLD = 3;
 const MAX_HISTORY_BYTES = 128 * 1024;
-const WARNING_PREFIX = "aurotrone gateway restart-storm warning ";
+const WARNING_PREFIX = "max gateway restart-storm warning ";
 
 export type GatewayForcedRestartSummary = {
   count: number;
@@ -53,7 +53,7 @@ export function readGatewayForcedRestartSummary(
           summary.lastWarningAt = at;
         }
       } else if (
-        /^aurotrone gateway lifecycle source=cli action=restart mode=(?:kickstart|bootout)(?: |$)/.test(
+        /^max gateway lifecycle source=cli action=restart mode=(?:kickstart|bootout)(?: |$)/.test(
           body,
         )
       ) {
@@ -91,8 +91,8 @@ export async function warnAboutGatewayRestartStorm(
     `Gateway restart storm: ${summary.count} external CLI restarts in 10 minutes.`,
     likelyJobs.length > 0
       ? `Likely stray launchd jobs: ${likelyJobs.join(", ")}.`
-      : "Check for a stray keepalive launchd job invoking aurotrone gateway restart.",
-    "Run aurotrone gateway status to inspect jobs and aurotrone doctor --fix to remove eligible stray jobs.",
+      : "Check for a stray keepalive launchd job invoking max gateway restart.",
+    "Run max gateway status to inspect jobs and max doctor --fix to remove eligible stray jobs.",
   ].join(" ");
   try {
     fs.appendFileSync(

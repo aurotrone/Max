@@ -1,16 +1,16 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
-function migratedProvider(cfg: AurotroneConfig): Record<string, unknown> {
+function migratedProvider(cfg: MaxConfig): Record<string, unknown> {
   const providers = cfg.models?.providers as Record<string, Record<string, unknown>> | undefined;
   return providers?.deepinfra ?? {};
 }
 
 const nativeUrl = "https://api.deepinfra.com/v1/inference";
 const baseUrl = "https://api.deepinfra.com/v1/openai";
-const deepinfraConfig = (provider: Record<string, unknown>): AurotroneConfig =>
-  ({ models: { providers: { deepinfra: provider } } }) as unknown as AurotroneConfig;
+const deepinfraConfig = (provider: Record<string, unknown>): MaxConfig =>
+  ({ models: { providers: { deepinfra: provider } } }) as unknown as MaxConfig;
 const migrate = (provider: Record<string, unknown>) =>
   normalizeCompatibilityConfig({ cfg: deepinfraConfig(provider) });
 const credentialUrl = (rest: string) => ["https://user", `password@${rest}`].join(":");
@@ -19,7 +19,7 @@ describe("DeepInfra doctor contract", () => {
   it("flags legacy nativeBaseUrl and /v1/inference baseUrl values", () => {
     const nativeRule = legacyConfigRules.find((rule) => rule.path.at(-1) === "nativeBaseUrl");
     const baseUrlRule = legacyConfigRules.find((rule) => rule.path.at(-1) === "baseUrl");
-    expect(nativeRule?.message).toContain("aurotrone doctor --fix");
+    expect(nativeRule?.message).toContain("max doctor --fix");
     expect([baseUrlRule?.match?.(nativeUrl), baseUrlRule?.match?.(baseUrl)]).toEqual([true, false]);
   });
 

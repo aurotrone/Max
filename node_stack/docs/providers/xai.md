@@ -1,7 +1,7 @@
 ---
-summary: "Use xAI Grok models in Aurotrone"
+summary: "Use xAI Grok models in Max"
 read_when:
-  - You want to use Grok models in Aurotrone
+  - You want to use Grok models in Max
   - You are configuring xAI auth or model ids
 title: "xAI"
 ---
@@ -14,21 +14,21 @@ though xAI's consent screen may show Grok Build.
 
 ```bash
 # New install
-aurotrone onboard --install-daemon --auth-choice xai-oauth
+max onboard --install-daemon --auth-choice xai-oauth
 # Existing install
-aurotrone models auth login --provider xai --method oauth
-aurotrone models auth login --provider xai --method api-key   # or set XAI_API_KEY
+max models auth login --provider xai --method oauth
+max models auth login --provider xai --method api-key   # or set XAI_API_KEY
 ```
 
 OAuth uses a URL and short code you finish in any browser, so it works on a VPS or over
 SSH. With no primary model, setup selects `xai/grok-4.7`. An existing primary model and
-fallbacks are kept; switch with `aurotrone models set xai/grok-4.7`.
+fallbacks are kept; switch with `max models set xai/grok-4.7`.
 
 The same credential also powers `web_search` (provider id `grok`), `x_search`,
 `code_execution`, speech, transcription, and image and video generation. A key in
 `plugins.entries.xai.config.webSearch.apiKey` is a fallback for the model provider.
 
-With OAuth, `aurotrone status --usage`, `/status`, and the Control UI usage cards show
+With OAuth, `max status --usage`, `/status`, and the Control UI usage cards show
 SuperGrok quota and reset time, or "Included usage omitted" when xAI does not report it.
 API credits are billed separately and not shown there.
 
@@ -36,16 +36,16 @@ API credits are billed separately and not shown there.
 
 - **xAI still uses the API-key endpoint or catalog, or `--thinking` rejects a listed
   effort:** run the OAuth login again. Your primary model and fallbacks are kept.
-- **Grok is not the default after sign-in:** run `aurotrone models set xai/grok-4.7`.
-- **Inspect saved profiles:** `aurotrone models auth list --provider xai` and
-  `aurotrone models status`.
+- **Grok is not the default after sign-in:** run `max models set xai/grok-4.7`.
+- **Inspect saved profiles:** `max models auth list --provider xai` and
+  `max models status`.
 - **Account not eligible:** xAI decides who can use OAuth. Use an API key or check your
   subscription with xAI.
 - **`xai: OAuth profile "..." could not be resolved` in the Gateway log:** the sign-in
   expired or was revoked. Run the command the warning prints on the Gateway host.
   OAuth-only models stay unavailable until then.
 
-`xai/auto` is retired. Run `aurotrone doctor --fix` to replace it with `xai/grok-4.7` in
+`xai/auto` is retired. Run `max doctor --fix` to replace it with `xai/grok-4.7` in
 config and sessions. Doctor keeps account pins, fallbacks, and custom endpoints, and
 reports pinned sessions it cannot move.
 
@@ -66,13 +66,13 @@ OAuth login refreshes tokens automatically.
 
 - Reasoning cannot be turned off on Grok 4.5 and later. On models without effort control, `off` does not disable reasoning.
 - With OAuth, models and thinking levels come from your account's listing.
-- Newer releases such as `grok-4.8` work without an Aurotrone update; variants such as `-fast` get no effort control.
-- Above 200k tokens, xAI doubles Grok 4.5, 4.6, and 4.7 rates; Aurotrone's catalog shows the lower rates. An alias priced at zero means the price is unknown. See xAI's [models](https://docs.x.ai/developers/models) and [pricing](https://docs.x.ai/developers/pricing).
+- Newer releases such as `grok-4.8` work without an Max update; variants such as `-fast` get no effort control.
+- Above 200k tokens, xAI doubles Grok 4.5, 4.6, and 4.7 rates; Max's catalog shows the lower rates. An alias priced at zero means the price is unknown. See xAI's [models](https://docs.x.ai/developers/models) and [pricing](https://docs.x.ai/developers/pricing).
 - Your own model rows in config are kept. `models.mode: "replace"` still adds the rows above.
 
 ## Feature coverage
 
-| xAI capability           | Aurotrone surface                                    |
+| xAI capability           | Max surface                                    |
 | ------------------------ | --------------------------------------------------- |
 | Chat / Responses         | `xai/<model>`                                       |
 | Context compaction       | `/compact` and automatic compaction                 |
@@ -110,7 +110,7 @@ Older ids in existing configs still resolve, with unknown pricing:
 | `grok-code-fast-1`, `grok-code-fast`, `grok-code-fast-1-0825`        | Grok Build 0.1                   |
 | `grok-imagine-image-pro`                                             | Grok Imagine Image Quality       |
 
-`aurotrone doctor --fix` updates saved xAI tool defaults, the retired image id, and stale
+`max doctor --fix` updates saved xAI tool defaults, the retired image id, and stale
 catalog rows. It does not pin Grok 4.20 `beta-latest` aliases to a dated snapshot.
 
 ## Features
@@ -130,7 +130,7 @@ Set `enabled: true` for a tool to use it with another provider, or `enabled: fal
 <AccordionGroup>
   <Accordion title="Web search">
     ```bash
-    aurotrone config set tools.web.search.provider grok
+    max config set tools.web.search.provider grok
     ```
 
     Web search uses xAI OAuth first, then `XAI_API_KEY` or a plugin web-search key. Set
@@ -207,7 +207,7 @@ Set `enabled: true` for a tool to use it with another provider, or `enabled: fal
     }
     ```
 
-    - Voices: `eve` (default), or list them with `aurotrone infer tts voices --provider xai`.
+    - Voices: `eve` (default), or list them with `max infer tts voices --provider xai`.
       Custom voice IDs work. Offline, the list is `ara`, `eve`, `leo`, `rex`, `sal`.
     - Formats: `mp3`, `wav`, `pcm`, `mulaw`, `alaw`. Voice notes use MP3, not Opus.
     - Language: a BCP-47 code or `auto`. Speed can be overridden.
@@ -309,7 +309,7 @@ Set `enabled: true` for a tool to use it with another provider, or `enabled: fal
 
   <Accordion title="x_search configuration">
     Set these under `plugins.entries.xai.config.xSearch`, for example
-    `aurotrone config set plugins.entries.xai.config.xSearch.inlineCitations true`:
+    `max config set plugins.entries.xai.config.xSearch.inlineCitations true`:
 
     | Key               | Type    | Default               | Description                           |
     | ----------------- | ------- | --------------------- | ------------------------------------- |

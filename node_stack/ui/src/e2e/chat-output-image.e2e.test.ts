@@ -13,7 +13,7 @@ const suite = createControlUiE2eSuite({ name: "Outputs image preview" });
 suite.define(() => {
   it("opens a managed output as an image and downloads its original bytes", async () => {
     const proof =
-      process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+      process.env.MAX_CAPTURE_UI_PROOF === "1"
         ? createControlUiE2eArtifactDir("output-image")
         : undefined;
     await suite.withPage({ viewport: { width: 1440, height: 900 } }, async ({ page }) => {
@@ -29,7 +29,7 @@ suite.define(() => {
       };
       const imageUrl = `/api/chat/media/outgoing/${encodeURIComponent(sessionKey)}/11111111-1111-4111-8111-111111111111/full`;
       const bytes = await readFile(
-        path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
+        path.join(process.cwd(), "docs/assets/max-banner-dark.png"),
       );
       const pendingArtifact = {
         ...artifact,

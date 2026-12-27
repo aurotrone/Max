@@ -1,16 +1,16 @@
 import type { WebClient } from "@slack/web-api";
 import { ChatStreamer } from "@slack/web-api/dist/chat-stream.js";
-import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { projectAgentToolActivity } from "max/plugin-sdk/agent-harness-runtime";
 import {
   expectDeliveryTraceMatchesGolden,
   runDeliveryTraceScenario,
   type DeliveryTraceInStep,
   type DeliveryTraceStep,
   type TraceEvent,
-} from "aurotrone/plugin-sdk/channel-contract-testing";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { ReplyDispatchKind, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+} from "max/plugin-sdk/channel-contract-testing";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { ReplyDispatchKind, ReplyPayload } from "max/plugin-sdk/reply-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { mergeSlackAccountConfig } from "./accounts.js";
 import {
@@ -43,7 +43,7 @@ type RecordedWireCall = {
 };
 
 type CapturedTurn = Parameters<
-  typeof import("aurotrone/plugin-sdk/channel-inbound").dispatchChannelInboundTurn
+  typeof import("max/plugin-sdk/channel-inbound").dispatchChannelInboundTurn
 >[0];
 type TurnCounts = Record<ReplyDispatchKind, number>;
 type TurnOutcome = { queuedFinal: boolean; counts: TurnCounts };
@@ -76,8 +76,8 @@ const traceState = vi.hoisted((): SlackTraceState => ({
   rejectStartStreamCode: undefined,
 }));
 
-vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
+vi.mock("max/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     dispatchChannelInboundTurn: async (params: CapturedTurn) => {
@@ -119,7 +119,7 @@ vi.mock("./client.js", async (importOriginal) => {
 import { dispatchPreparedSlackMessage } from "./monitor/message-handler/dispatch.js";
 
 afterAll(() => {
-  vi.doUnmock("aurotrone/plugin-sdk/channel-inbound");
+  vi.doUnmock("max/plugin-sdk/channel-inbound");
   vi.doUnmock("./client.js");
   vi.resetModules();
 });
@@ -359,11 +359,11 @@ function createPreparedTraceMessage(scenario: SlackTraceScenarioName): PreparedS
     scenario === "progress-compact-commentary" || progressCard || nativeProgress
       ? progressModes[scenario]
       : { mode: "partial", nativeTransport: NATIVE_SCENARIOS.has(scenario) };
-  const cfg: AurotroneConfig = { channels: { slack: { enabled: true } } };
+  const cfg: MaxConfig = { channels: { slack: { enabled: true } } };
   if (progressCard || nativeProgress) {
     cfg.gateway = {
-      publicOrigin: "https://team.aurotrone.ai",
-      controlUi: { basePath: "/aurotrone" },
+      publicOrigin: "https://team.max.ai",
+      controlUi: { basePath: "/max" },
     };
   }
   const client = traceState.client;
@@ -976,7 +976,7 @@ describe("slack delivery trace goldens", () => {
         { text: "The answer." },
       ]);
       expect(wirePayloads(events, "chat.update").at(-1)).toMatchObject({
-        text: `${title ? `${title}\n\n` : ""}Read — running\n\nOpen in Aurotrone`,
+        text: `${title ? `${title}\n\n` : ""}Read — running\n\nOpen in Max`,
       });
       expect(
         events.some((event) => event.kind === "chat.delete" || event.kind.startsWith("reactions.")),
@@ -1002,7 +1002,7 @@ describe("slack delivery trace goldens", () => {
       });
       const out = events.filter((event) => event.dir === "out");
       const url =
-        "https://team.aurotrone.ai/aurotrone/chat/trace-agent/slack/channel/c0trace/thread/1767225600%2E000100";
+        "https://team.max.ai/max/chat/trace-agent/slack/channel/c0trace/thread/1767225600%2E000100";
       if (surface === "native") {
         expect(out.some((event) => event.kind === "chat.postMessage")).toBe(false);
         expect(out.filter((event) => event.kind === "chat.startStream")).toHaveLength(1);
@@ -1015,10 +1015,10 @@ describe("slack delivery trace goldens", () => {
             chunks: expect.arrayContaining([
               expect.objectContaining({
                 type: "task_update",
-                id: "aurotrone_summary",
+                id: "max_summary",
                 title: "Completed",
                 status: "complete",
-                sources: [{ type: "url_source", url, text: "Open in Aurotrone" }],
+                sources: [{ type: "url_source", url, text: "Open in Max" }],
               }),
             ]),
           }),
@@ -1282,7 +1282,7 @@ describe("slack delivery trace goldens", () => {
         (event) =>
           event.kind === "chat.update" &&
           (event.data as { target?: string } | undefined)?.target === secondCardId &&
-          JSON.stringify(event.data).includes("Open in Aurotrone"),
+          JSON.stringify(event.data).includes("Open in Max"),
       ),
     ).toBe(true);
   });

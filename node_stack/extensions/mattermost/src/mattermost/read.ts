@@ -1,7 +1,7 @@
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
-import { resolveAllowlistProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
-import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import type { ChannelMessageActionContext } from "max/plugin-sdk/channel-contract";
+import { resolveAllowlistProviderRuntimeGroupPolicy } from "max/plugin-sdk/runtime-group-policy";
+import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";
 import { normalizeMattermostMessagingTarget } from "../normalize.js";
 import { resolveMattermostAccount } from "./accounts.js";
 import {
@@ -10,7 +10,7 @@ import {
   fetchMattermostChannelPosts,
   type MattermostPost,
 } from "./client.js";
-import type { AurotroneConfig } from "./runtime-api.js";
+import type { MaxConfig } from "./runtime-api.js";
 
 type ReadContext = Pick<
   ChannelMessageActionContext,
@@ -44,7 +44,7 @@ function isCurrentMattermostReadTarget(params: {
 }
 
 function isConfiguredMattermostReadTarget(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   account: ReturnType<typeof resolveMattermostAccount>;
   channelId: string;
 }): boolean {
@@ -64,7 +64,7 @@ function isConfiguredMattermostReadTarget(params: {
 }
 
 export async function readMattermostMessages(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   channelId: string;
   limit?: number;
   before?: string;

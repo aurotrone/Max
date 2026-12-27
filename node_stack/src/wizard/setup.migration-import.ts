@@ -1,7 +1,7 @@
 import { formatCliCommand } from "../cli/command-format.js";
 import type { OnboardOptions } from "../commands/onboard-types.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getLoadedRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import {
@@ -79,7 +79,7 @@ async function detectSetupMigrationSource(
 }
 
 export async function detectSetupMigrationSources(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   runtime: RuntimeEnv;
 }): Promise<{
   detections: SetupMigrationDetection[];
@@ -127,7 +127,7 @@ function describeSetupMigrationProvider(
 }
 
 function resolveManifestSetupMigrationProviders(
-  baseConfig: AurotroneConfig,
+  baseConfig: MaxConfig,
 ): SetupMigrationProviderDescriptor[] {
   const snapshot = loadManifestContractSnapshot({ config: baseConfig });
   return listAvailableManifestContractPlugins({
@@ -156,7 +156,7 @@ function resolveManifestSetupMigrationProviders(
 }
 
 export async function listSetupMigrationOptions(params: {
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   detections: readonly SetupMigrationDetection[];
   providerDescriptors?: readonly SetupMigrationProviderDescriptor[];
 }): Promise<SetupMigrationOption[]> {
@@ -211,7 +211,7 @@ function assertListedMigrationProvider(
     available.length > 0
       ? ` Available providers: ${available.join(", ")}.`
       : " No migration providers are installed.";
-  const listCommand = formatCliCommand("aurotrone migrate list");
+  const listCommand = formatCliCommand("max migrate list");
   throw new Error(
     `Unknown migration provider "${providerId}".${suffix} Run ${listCommand} to see the current list.`,
   );
@@ -219,7 +219,7 @@ function assertListedMigrationProvider(
 
 async function withSetupMigrationProvider<T>(
   providerId: string,
-  config: AurotroneConfig,
+  config: MaxConfig,
   run: (provider: MigrationProviderPlugin) => Promise<T>,
 ): Promise<T> {
   const { withPluginMigrationProviders } = await import("../plugins/migration-provider-runtime.js");
@@ -234,16 +234,16 @@ async function withSetupMigrationProvider<T>(
 
 export async function runSetupMigrationImport(params: {
   opts: OnboardOptions;
-  baseConfig: AurotroneConfig;
+  baseConfig: MaxConfig;
   detections: readonly SetupMigrationDetection[];
   providerDescriptors?: readonly SetupMigrationProviderDescriptor[];
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
-  readConfigFile: () => Promise<AurotroneConfig>;
+  readConfigFile: () => Promise<MaxConfig>;
   commitConfigFile: (
-    config: AurotroneConfig,
-    expectedConfig: AurotroneConfig,
-  ) => Promise<AurotroneConfig>;
+    config: MaxConfig,
+    expectedConfig: MaxConfig,
+  ) => Promise<MaxConfig>;
   allowProviderBack?: boolean;
   continueOnboarding?: boolean;
 }): Promise<{ kind: "back" } | Awaited<ReturnType<typeof finalizeSetupMigrationPromotion>>> {

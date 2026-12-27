@@ -59,8 +59,8 @@ export function restartGatewayViaSupervisor(): RestartAttempt {
     spawnSync(command, args, { encoding: "utf8", timeout: SPAWN_TIMEOUT_MS });
   if (process.platform === "linux") {
     const unit = normalizeSystemdUnit(
-      process.env.AUROTRONE_SYSTEMD_UNIT,
-      process.env.AUROTRONE_PROFILE,
+      process.env.MAX_SYSTEMD_UNIT,
+      process.env.MAX_PROFILE,
     );
     const userArgs = ["--user", "restart", unit];
     const userRestart = run("systemctl", userArgs);
@@ -92,8 +92,8 @@ export function restartGatewayViaSupervisor(): RestartAttempt {
   }
 
   const label =
-    process.env.AUROTRONE_LAUNCHD_LABEL ||
-    resolveGatewayLaunchAgentLabel(process.env.AUROTRONE_PROFILE);
+    process.env.MAX_LAUNCHD_LABEL ||
+    resolveGatewayLaunchAgentLabel(process.env.MAX_PROFILE);
   const uid = typeof process.getuid === "function" ? process.getuid() : undefined;
   const domain = uid !== undefined ? `gui/${uid}` : "gui/501";
   const target = `${domain}/${label}`;

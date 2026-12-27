@@ -8,14 +8,14 @@ const catalog = {
       title: "Use {runtime}’s native permissions?",
       confirm: "Continue for this session",
       confirmMessage:
-        "{runtime} will run on the Gateway device under its own permissions. Aurotrone’s optional native tool and sandbox restrictions, including workspace-only restrictions, won’t be enforced for this harness. Only this session is changed; other sessions and global configuration stay unchanged. Aurotrone-managed tools keep their own policy checks.",
+        "{runtime} will run on the Gateway device under its own permissions. Max’s optional native tool and sandbox restrictions, including workspace-only restrictions, won’t be enforced for this harness. Only this session is changed; other sessions and global configuration stay unchanged. Max-managed tools keep their own policy checks.",
       retryMessage: "Continue will retry the message you just sent.",
       chooseAnother: "Choose another model to keep this session’s current execution restrictions.",
       refreshFailed:
-        "Aurotrone saved the session update but couldn’t refresh this session. Reload to see the saved model and permissions.\n{error}",
+        "Max saved the session update but couldn’t refresh this session. Reload to see the saved model and permissions.\n{error}",
       reasons: {
         "sandbox-required": "{runtime} can’t run because this session requires a sandbox.",
-        sandbox: "{runtime} runs on the computer running Aurotrone, outside this session’s sandbox.",
+        sandbox: "{runtime} runs on the computer running Max, outside this session’s sandbox.",
         "workspace-only": "{runtime} can’t limit its own file access to this session’s workspace.",
         "permission-mode": "{runtime} can’t enforce this session’s current permissions.",
         "tool-policy":

@@ -1,7 +1,7 @@
 import "./update-command-service-maintenance.test-support.js";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import * as schtasksExec from "../../daemon/schtasks-exec.js";
 import type { GatewayService } from "../../daemon/service.js";
@@ -91,11 +91,11 @@ it.each([
           failureFacts: [expect.objectContaining({ code: "windows-task-elevation-required" })],
           message: expect.stringContaining("elevated terminal (Run as administrator)"),
         });
-        expect(String(failure)).toContain("Rerun aurotrone update");
+        expect(String(failure)).toContain("Rerun max update");
         expect(String(failure)).not.toContain("Config migration has not started");
-        expect(String(failure)).toContain("npm i -g 'aurotrone@<target>' --allow-scripts=aurotrone");
-        expect(String(failure)).toContain("aurotrone doctor --fix");
-        expect(String(failure)).toContain("aurotrone gateway restart");
+        expect(String(failure)).toContain("npm i -g 'max@<target>' --allow-scripts=max");
+        expect(String(failure)).toContain("max doctor --fix");
+        expect(String(failure)).toContain("max gateway restart");
       } else {
         expect(String(failure)).toContain("Scheduled Task disable failed");
         expect(String(failure)).not.toContain("elevated terminal");

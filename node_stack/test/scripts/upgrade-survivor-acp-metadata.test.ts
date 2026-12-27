@@ -4,26 +4,26 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { runDoctorSessionSqlite } from "../../src/commands/doctor-session-sqlite.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import { migrateLegacyAcpSessionMetadata } from "../../src/infra/state-migrations.acp-session-metadata.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../../src/plugins/legacy-session-surfaces.types.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../src/state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseAsync } from "../../src/state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../src/state/max-agent-db.js";
+import { closeMaxStateDatabaseAsync } from "../../src/state/max-state-db.js";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
-import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../../src/test-utils/max-test-state.js";
 
 const assertionsPath = "scripts/e2e/lib/upgrade-survivor/assertions.mjs";
 const groupKey = "agent:main:slack:channel:cupgrade";
 
 it("observes migrated ACP metadata through the survivor command and rejects lost model or identity", async () => {
-  await withAurotroneTestState({ prefix: "aurotrone-survivor-acp-" }, async (state) => {
-    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  await withMaxTestState({ prefix: "max-survivor-acp-" }, async (state) => {
+    const cfg: MaxConfig = { agents: { entries: { main: {} } } };
     await state.writeConfig(cfg);
     const env = {
       ...state.env,
-      AUROTRONE_TEST_WORKSPACE_DIR: state.workspaceDir,
-      AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "acpx-aurotrone-tools-bridge",
-      AUROTRONE_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED: "",
+      MAX_TEST_WORKSPACE_DIR: state.workspaceDir,
+      MAX_UPGRADE_SURVIVOR_SCENARIO: "acpx-max-tools-bridge",
+      MAX_UPGRADE_SURVIVOR_MISSING_LOAD_PATH_SEEDED: "",
     };
     const run = (command: string) =>
       spawnSync(resolveTestNodeExecPath(), [assertionsPath, command], { env, encoding: "utf8" });
@@ -47,16 +47,16 @@ it("observes migrated ACP metadata through the survivor command and rejects lost
       mode: "import",
     });
     expect(imported.targets.flatMap((target) => target.issues)).toEqual([]);
-    await closeAurotroneAgentDatabasesAsync();
-    await closeAurotroneStateDatabaseAsync();
-    const db = new DatabaseSync(state.statePath("state", "aurotrone.sqlite"));
+    await closeMaxAgentDatabasesAsync();
+    await closeMaxStateDatabaseAsync();
+    const db = new DatabaseSync(state.statePath("state", "max.sqlite"));
     try {
       const original = db.prepare("SELECT * FROM acp_sessions").get();
       expect(original?.runtime_options_json).toBe(
         JSON.stringify({ model: "gpt-5.5", runtimeMode: "plan", thinking: "low" }),
       );
       const agentDb = new DatabaseSync(
-        state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
+        state.statePath("agents", "main", "agent", "max-agent.sqlite"),
         { readOnly: true },
       );
       try {

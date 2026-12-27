@@ -342,8 +342,8 @@ describe("provider request config", () => {
     });
 
     expect(resolved).toEqual({
-      "HTTP-Referer": "https://aurotrone.ai",
-      "X-OpenRouter-Title": "Aurotrone",
+      "HTTP-Referer": "https://max.ai",
+      "X-OpenRouter-Title": "Max",
       "X-OpenRouter-Categories": "personal-agent,cli-agent",
       "X-Custom": "1",
     });
@@ -362,7 +362,7 @@ describe("provider request config", () => {
     expect(
       Object.keys(resolved ?? {}).filter((key) => key.toLowerCase() === "user-agent"),
     ).toHaveLength(1);
-    expect(new Headers(omitNullRequestHeaders(resolved)).get("user-agent")).toMatch(/^aurotrone\//);
+    expect(new Headers(omitNullRequestHeaders(resolved)).get("user-agent")).toMatch(/^max\//);
   });
 
   it("drops forbidden header keys while merging", () => {
@@ -400,8 +400,8 @@ describe("provider request config", () => {
       capabilities: { endpointClass: "openai-public", allowsResponsesStore: true },
       headers: {
         authorization: "Bearer test-key",
-        originator: "aurotrone",
-        "User-Agent": expect.stringMatching(/^aurotrone\//),
+        originator: "max",
+        "User-Agent": expect.stringMatching(/^max\//),
         "X-Custom": "1",
       },
     });

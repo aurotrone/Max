@@ -111,7 +111,7 @@ async function assertExternalLaunchAgentMutation(
   env: Record<string, string | undefined>,
   action: "install" | "uninstall",
 ): Promise<void> {
-  const configuredCurrentLabel = process.env.AUROTRONE_LAUNCHD_LABEL?.trim();
+  const configuredCurrentLabel = process.env.MAX_LAUNCHD_LABEL?.trim();
   const candidates = new Set([
     resolveLaunchAgentLabel(env),
     ...(configuredCurrentLabel ? [assertValidLaunchAgentLabel(configuredCurrentLabel)] : []),
@@ -184,7 +184,7 @@ export async function installLaunchAgent(
         const wasLoaded = probe.state !== "not-loaded";
         if (launcherRepair && wasLoaded && compareLaunchAgentDefinitionSync(args.env) !== "match") {
           throw new Error(
-            "Could not verify that the running Gateway matches its saved service settings. Inspect them with aurotrone gateway status --deep. To use the saved settings, run aurotrone gateway stop and retry the install.",
+            "Could not verify that the running Gateway matches its saved service settings. Inspect them with max gateway status --deep. To use the saved settings, run max gateway stop and retry the install.",
           );
         }
         const wasRestorable = wasLoaded && previous !== null;
@@ -192,7 +192,7 @@ export async function installLaunchAgent(
         if (
           wasRestorable &&
           captured.kind === "local" &&
-          args.env.AUROTRONE_SERVICE_KIND !== NODE_SERVICE_KIND
+          args.env.MAX_SERVICE_KIND !== NODE_SERVICE_KIND
         ) {
           const plist = await decodeLaunchdPlistMetadata(previous.contents).catch(
             ignoreNonCleanupCommandError,
@@ -232,7 +232,7 @@ export async function installLaunchAgent(
       domain,
       serviceTarget,
       plistPath: targetPlistPath,
-      actionHint: installing ? "aurotrone gateway install --force" : "aurotrone gateway start",
+      actionHint: installing ? "max gateway install --force" : "max gateway start",
       retryPendingTeardown: true,
       replacement: replacedJob?.programArguments && {
         previousArguments: replacedJob.programArguments,
@@ -286,7 +286,7 @@ export async function installLaunchAgent(
         keepIdle && installed.state === "stopped" && installed.idle && installed.runs === 0;
       if (installed.state !== "running" && !keptIdle) {
         throw new Error(
-          "The repaired Gateway did not start. Run aurotrone gateway status --deep to inspect it.",
+          "The repaired Gateway did not start. Run max gateway status --deep to inspect it.",
         );
       }
     }

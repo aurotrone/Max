@@ -21,7 +21,7 @@ it.each([
     leaseId: "cbx_bootstrap_test",
     enrollment,
   });
-  const runtime = path.join("/fixture", ".aurotrone-worker", "node-runtimes", nodeBootstrap.sha256);
+  const runtime = path.join("/fixture", ".max-worker", "node-runtimes", nodeBootstrap.sha256);
   const output: string[] = [];
   const envValue = "synthetic-private-environment-value";
   const processFixture = {
@@ -59,7 +59,7 @@ it.each([
         throw Object.assign(new Error("missing fixture path"), { code: "ENOENT" });
       },
       readFileSync: () =>
-        JSON.stringify({ name: "aurotrone", version: nodeBootstrap.aurotroneVersion }),
+        JSON.stringify({ name: "max", version: nodeBootstrap.maxVersion }),
     },
     "node:child_process": {
       spawnSync: () => ({

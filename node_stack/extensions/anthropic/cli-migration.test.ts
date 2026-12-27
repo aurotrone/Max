@@ -1,7 +1,7 @@
 import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
-} from "aurotrone/plugin-sdk/plugin-entry";
+} from "max/plugin-sdk/plugin-entry";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../test-support/runtime-spies.js";
 
@@ -10,8 +10,8 @@ const { probeClaudeCliAuthStatus, runUtf8CommandWithTimeout } = vi.hoisted(() =>
   runUtf8CommandWithTimeout: vi.fn(),
 }));
 
-vi.mock("aurotrone/plugin-sdk/process-runtime", async (importActual) => ({
-  ...(await importActual<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
+vi.mock("max/plugin-sdk/process-runtime", async (importActual) => ({
+  ...(await importActual<typeof import("max/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout,
 }));
 
@@ -23,7 +23,7 @@ vi.mock("./cli-auth-seam.js", async (importActual) => ({
 const { buildAnthropicCliMigrationResult } = await import("./cli-migration.js");
 const { resolveKnownAnthropicModelRef } = await import("./claude-model-refs.js");
 const { createTestWizardPrompter, registerSingleProviderPlugin } =
-  await import("aurotrone/plugin-sdk/plugin-test-runtime");
+  await import("max/plugin-sdk/plugin-test-runtime");
 const { default: anthropicPlugin } = await import("./index.js");
 
 beforeEach(() => {
@@ -35,7 +35,7 @@ beforeEach(() => {
 
 afterAll(() => {
   vi.doUnmock("./cli-auth-seam.js");
-  vi.doUnmock("aurotrone/plugin-sdk/process-runtime");
+  vi.doUnmock("max/plugin-sdk/process-runtime");
   vi.resetModules();
 });
 
@@ -91,8 +91,8 @@ function commonContext(config: Config) {
     config,
     opts: {},
     runtime: createRuntimeSpies(),
-    agentDir: "/tmp/aurotrone/agents/main",
-    workspaceDir: "/tmp/aurotrone/workspace",
+    agentDir: "/tmp/max/agents/main",
+    workspaceDir: "/tmp/max/workspace",
   };
 }
 
@@ -184,17 +184,17 @@ describe("anthropic cli migration", () => {
     const result = migrate(
       { primary: "anthropic/claude-opus-4-7", fallbacks: ["anthropic/claude-sonnet-4-6"] },
       {
-        "anthropic/claude-opus-4-7": cliModel("Opus", "aurotrone"),
+        "anthropic/claude-opus-4-7": cliModel("Opus", "max"),
         "anthropic/claude-sonnet-4-6": cliModel("Sonnet", "auto"),
-        "anthropic/*": { agentRuntime: { id: "aurotrone" } },
+        "anthropic/*": { agentRuntime: { id: "max" } },
       },
     );
 
     const defaults = result.configPatch?.agents?.defaults;
     expect(defaults?.models).toEqual({
-      "anthropic/claude-opus-4-7": cliModel("Opus", "aurotrone"),
+      "anthropic/claude-opus-4-7": cliModel("Opus", "max"),
       "anthropic/claude-sonnet-4-6": cliModel("Sonnet"),
-      "anthropic/*": { agentRuntime: { id: "aurotrone" } },
+      "anthropic/*": { agentRuntime: { id: "max" } },
     });
   });
 

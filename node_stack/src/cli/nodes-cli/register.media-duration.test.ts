@@ -36,7 +36,7 @@ describe.each([
 
   async function runCommand(duration?: string) {
     const program = new Command();
-    await registerNodesCli(program, ["node", "aurotrone", "nodes", group]);
+    await registerNodesCli(program, ["node", "max", "nodes", group]);
     await program
       .exitOverride()
       .parseAsync(

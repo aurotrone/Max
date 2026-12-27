@@ -46,7 +46,7 @@ suite.define(() => {
       const menu = page.getByRole("listbox", { name: "Mention a person" });
       await menu.getByRole("option", { name: "Casey Vale Online" }).waitFor();
       await page.keyboard.press("Shift+Tab");
-      if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+      if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
         const surface = page.locator(".agent-chat__composer-shell");
         const frame = await takeControlUiScreenshotFrame(page, surface, [textarea], {
           animations: "disabled",

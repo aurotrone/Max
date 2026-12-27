@@ -3,8 +3,8 @@ import {
   projectAgentHarnessTranscriptMessageForDisplay,
   type AgentHarnessV3,
   type AgentHarnessSettledTurnFinalizationResult,
-} from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+} from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "max/plugin-sdk/agent-harness-session-runtime";
 import { resolveCodexAppServerPreparedAuthHandoff } from "./auth-bridge.js";
 import { resolveCodexBoundedTurnIsolation } from "./bounded-turn-isolation.js";
 import { runBoundedCodexAppServerTurn, type CodexBoundedTurnOptions } from "./bounded-turn.js";

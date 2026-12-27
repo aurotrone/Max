@@ -21,7 +21,7 @@ const workerFailureDiagnostic = [
 
 const conflict = {
   paths: ["src/local.ts", "ui/src/app.ts"],
-  stagedResultRef: "refs/aurotrone/worker-results/claim-proof",
+  stagedResultRef: "refs/max/worker-results/claim-proof",
   totalCount: 2,
 };
 
@@ -171,7 +171,7 @@ suite.define(() => {
       await notice.locator(".chat-workspace-conflict-path-actions button").first().click();
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-        .toBe("git show 'refs/aurotrone/worker-results/claim-proof:src/local.ts'");
+        .toBe("git show 'refs/max/worker-results/claim-proof:src/local.ts'");
 
       await dismiss.click();
       await notice.waitFor({ state: "detached" });
@@ -195,7 +195,7 @@ suite.define(() => {
       {
         customType: "cloud-workspace-recovery-failed",
         content:
-          "Cloud workspace recovery attempt failed: snapshot verification failed. Aurotrone preserved the result and will retry.",
+          "Cloud workspace recovery attempt failed: snapshot verification failed. Max preserved the result and will retry.",
       },
       {
         customType: "run-failed-before-reply",

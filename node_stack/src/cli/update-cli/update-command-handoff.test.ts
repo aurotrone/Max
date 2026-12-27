@@ -2,15 +2,15 @@ import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { expectDefined } from "@aurotrone/normalization-core";
-import * as processIdentity from "@aurotrone/proc-safe/identity";
+import { expectDefined } from "@max/normalization-core";
+import * as processIdentity from "@max/proc-safe/identity";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { installPrivateUpdateHandoffWorker } from "../../../test/helpers/private-update-handoff-store.js";
 import * as serviceMembership from "../../daemon/service-process-membership.js";
 import type { GatewayServiceState } from "../../daemon/service-types.js";
 import * as ancestry from "../../infra/restart-stale-pids.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
+import * as tempRoot from "../../infra/tmp-max-dir.js";
 import { triageTestRuntimeEntrypoints } from "../../infra/triage-runtime.test-support.js";
 import { prepareUpdateFailureReport } from "../../infra/update-failure-report-prepare.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
@@ -31,14 +31,14 @@ import { completeUpdateCommandRun } from "./update-command-run.js";
 
 const UPDATE_HANDOFF_IN_PROGRESS_EXIT_CODE = 75;
 
-vi.mock("@aurotrone/proc-safe/identity", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/identity")>()),
+vi.mock("@max/proc-safe/identity", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/identity")>()),
 }));
 
 const tempDirs = createTrackedTempDirs();
 beforeEach(async () => {
-  const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-parent-control-"));
-  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+  const control = await fs.realpath(await tempDirs.make("max-cli-handoff-parent-control-"));
+  vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -50,24 +50,24 @@ it
   .each(["cancel", "cancel-output-first", "transfer"] as const)(
   "settles the initiating CLI's owned handoff lifetime: %s",
   async (mode) => {
-    const root = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-lifetime-"));
+    const root = await fs.realpath(await tempDirs.make("max-cli-handoff-lifetime-"));
     const callerPath = path.join(root, "caller.mjs");
     const preloadPath = path.join(root, "handoff-order.cjs");
     const tracePath = path.join(root, "trace.jsonl");
     const resultPath = path.join(root, "result.json");
     const managerPath = path.join(root, "manager-calls");
-    const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-control-"));
+    const control = await fs.realpath(await tempDirs.make("max-cli-handoff-control-"));
     const uid = process.getuid?.();
     const leasePath = path.join(
       control,
-      uid === undefined ? "aurotrone" : `aurotrone-${uid}`,
+      uid === undefined ? "max" : `max-${uid}`,
       "managed-update-handoffs.sqlite",
     );
     const readTrace = () => fs.readFile(tracePath, "utf8");
     await fs.mkdir(path.join(root, "dist"));
     await fs.writeFile(
       path.join(root, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "1.0.0", type: "module" }),
+      JSON.stringify({ name: "max", version: "1.0.0", type: "module" }),
     );
     await fs.writeFile(path.join(root, "dist/index.mjs"), "throw new Error('unexpected updater');");
     await fs.writeFile(
@@ -108,12 +108,12 @@ process.stdin.once('end',()=>{if(child.exitCode===null&&child.signalCode===null)
     const gateway = spawn(process.execPath, [gatewayPath], {
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
         TMPDIR: control,
-        AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.handoff-test.${process.pid}`,
-        AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-        AUROTRONE_SUPERVISOR_MODE: undefined,
+        MAX_LAUNCHD_LABEL: `ai.max.handoff-test.${process.pid}`,
+        MAX_UPDATE_RUN_HANDOFF: undefined,
+        MAX_SUPERVISOR_MODE: undefined,
         PATH: `${root}${path.delimiter}${process.env.PATH ?? ""}`,
         NODE_OPTIONS: `--require=${JSON.stringify(preloadPath)}`,
       },
@@ -224,7 +224,7 @@ it("never advises stopping the gateway service or running update from the caller
   expect(message).toContain("inside the gateway process tree");
   expect(message).toContain("from a shell outside the gateway service");
   expect(message).not.toContain("stop the gateway service first");
-  expect(message).not.toContain("aurotrone update");
+  expect(message).not.toContain("max update");
 });
 
 it("allows a caller with verified external ancestry and native membership", () => {
@@ -254,10 +254,10 @@ it.runIf(process.platform === "linux" || process.platform === "darwin").each([
     });
     await withEnvAsync(
       {
-        AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-        AUROTRONE_SERVICE_MARKER: "aurotrone",
-        AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_GATEWAY_SERVICE_PID: String(process.ppid),
+        MAX_UPDATE_RUN_HANDOFF: undefined,
+        MAX_SERVICE_MARKER: "max",
+        MAX_SERVICE_KIND: "gateway",
+        MAX_GATEWAY_SERVICE_PID: String(process.ppid),
         INVOCATION_ID: "fixture-inherited",
       },
       async () => {
@@ -292,7 +292,7 @@ it("adds the chat handoff advice only to ancestry blocks", () => {
 it.runIf(process.platform === "darwin").each([
   [
     "engine incompatibility",
-    "Node 24.21.0 is unsupported; Aurotrone requires >=24.22.1 <25 || >=26.12.1.\nnpm can finish installing without its preinstall check.\nRe-run the installer.\nOn Windows, use the PowerShell installer.\nOr with nvm: nvm install 26 && nvm use 26.\nThen retry aurotrone update.",
+    "Node 24.21.0 is unsupported; Max requires >=24.22.1 <25 || >=26.12.1.\nnpm can finish installing without its preinstall check.\nRe-run the installer.\nOn Windows, use the PowerShell installer.\nOr with nvm: nvm install 26 && nvm use 26.\nThen retry max update.",
     "Node 24.21.0 is unsupported",
   ],
   [
@@ -304,8 +304,8 @@ it.runIf(process.platform === "darwin").each([
 ] as const)(
   "retains bounded startup diagnostics from the live CLI handoff: %s",
   async (kind, output, expected) => {
-    const root = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-diagnostics-"));
-    const control = await fs.realpath(await tempDirs.make("aurotrone-cli-handoff-control-"));
+    const root = await fs.realpath(await tempDirs.make("max-cli-handoff-diagnostics-"));
+    const control = await fs.realpath(await tempDirs.make("max-cli-handoff-control-"));
     const entrypoint = path.join(root, "dist", "index.mjs");
     const managerLog = path.join(control, "manager.log");
     const node = resolveTestNodeExecPath();
@@ -317,7 +317,7 @@ it.runIf(process.platform === "darwin").each([
       `#!${node}\nimport fs from "node:fs";\nfs.appendFileSync(${JSON.stringify(managerLog)}, "called\\n");\nprocess.exit(61);\n`,
       { mode: 0o755 },
     );
-    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+    vi.spyOn(tempRoot, "resolvePreferredMaxTmpDir").mockReturnValue(control);
     vi.spyOn(ancestry, "inspectSelfAndAncestorPidsSync").mockReturnValue({
       pids: new Set([process.pid, process.ppid]),
       complete: true,
@@ -342,12 +342,12 @@ it.runIf(process.platform === "darwin").each([
     await withEnvAsync(
       {
         HOME: root,
-        AUROTRONE_HOME: root,
-        AUROTRONE_STATE_DIR: root,
-        AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
-        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.fixture",
-        AUROTRONE_UPDATE_RUN_HANDOFF: undefined,
-        AUROTRONE_SERVICE_SUPERVISOR: undefined,
+        MAX_HOME: root,
+        MAX_STATE_DIR: root,
+        MAX_CONFIG_PATH: path.join(root, "max.json"),
+        MAX_LAUNCHD_LABEL: "ai.max.fixture",
+        MAX_UPDATE_RUN_HANDOFF: undefined,
+        MAX_SERVICE_SUPERVISOR: undefined,
         TMPDIR: control,
         TMP: control,
         TEMP: control,

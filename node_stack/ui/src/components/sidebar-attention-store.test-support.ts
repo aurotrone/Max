@@ -8,7 +8,7 @@ import { createSidebarAttentionStore } from "../app/sidebar-attention-store.ts";
 import type { SidebarHealthAttention } from "./sidebar-attention-health.ts";
 import { SidebarAttentionStoreOwner } from "./sidebar-attention-store.ts";
 
-export async function readSidebarAurotroneIdAttention(client: GatewayBrowserClient) {
+export async function readSidebarMaxIdAttention(client: GatewayBrowserClient) {
   const { readSidebarHealthAttention } = await import("./sidebar-attention-health.ts");
   let latest: SidebarHealthAttention | null = null;
   readSidebarHealthAttention(
@@ -25,7 +25,7 @@ export async function readSidebarAurotroneIdAttention(client: GatewayBrowserClie
   return vi.waitFor(
     () => {
       if (!latest?.openAuroId) {
-        throw new Error("Aurotrone ID attention has not loaded");
+        throw new Error("Max ID attention has not loaded");
       }
       return latest.openAuroId;
     },

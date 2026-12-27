@@ -6,11 +6,11 @@ import { createScriptTestHarness } from "./test-helpers.js";
 
 const { createTempDir } = createScriptTestHarness();
 const fixtureToken = "ab".repeat(32);
-const tokenLine = `AUROTRONE_GATEWAY_TOKEN=${fixtureToken}\n`;
+const tokenLine = `MAX_GATEWAY_TOKEN=${fixtureToken}\n`;
 const backends = ["openssl", "python3", "od"] as const;
 
 function runFixture(entrypoint: string, backend: (typeof backends)[number], exit: number) {
-  const root = createTempDir("aurotrone-podman-token-");
+  const root = createTempDir("max-podman-token-");
   const { config, command, run } = podmanFixture(root);
   const calls = path.join(root, "podman-calls");
   command("podman", 'printf "%s\\n" "$*" >> "$PODMAN_CALLS"');
@@ -43,7 +43,7 @@ for (const entrypoint of Object.values(podmanEntrypoints)) {
     expect(result.stderr).toContain("fixture random source failed");
     expect(result.status).toBe(7);
     expect(fs.existsSync(token)).toBe(false);
-    expect(`${result.stdout}${result.stderr}`).not.toContain("Generated AUROTRONE_GATEWAY_TOKEN");
+    expect(`${result.stdout}${result.stderr}`).not.toContain("Generated MAX_GATEWAY_TOKEN");
     expect(fs.existsSync(calls) ? fs.readFileSync(calls, "utf8") : "").not.toMatch(/^run /m);
   });
 }

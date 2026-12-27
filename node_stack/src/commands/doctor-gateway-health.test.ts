@@ -12,7 +12,7 @@ import {
 import { createDeferred } from "../../test/helpers/promise.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
 import * as restartHealth from "../cli/daemon-cli/restart-health.constants.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import { expectText } from "../test-utils/text-assertions.js";
 import {
   GATEWAY_HEALTH_CREDENTIALS_REQUIRED_MESSAGE,
@@ -63,9 +63,9 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({
 import { checkGatewayHealth, probeGatewayMemoryStatus } from "./doctor-gateway-health.js";
 
 describe("checkGatewayHealth", () => {
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   const sharedRuntime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
-  const check = (config: AurotroneConfig = cfg) =>
+  const check = (config: MaxConfig = cfg) =>
     checkGatewayHealth({ runtime: sharedRuntime, cfg: config });
   const noteContains = (message: string, title: string) =>
     expect(note).toHaveBeenCalledWith(expect.stringContaining(message), title);
@@ -121,8 +121,8 @@ describe("checkGatewayHealth", () => {
   });
 
   it("reports live paths when status RPC rejects", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/tmp/doctor-cli-state");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/doctor-cli-state/aurotrone.json");
+    vi.stubEnv("MAX_STATE_DIR", "/tmp/doctor-cli-state");
+    vi.stubEnv("MAX_CONFIG_PATH", "/tmp/doctor-cli-state/max.json");
     callGateway.mockImplementation(
       async (options: {
         method?: string;
@@ -132,7 +132,7 @@ describe("checkGatewayHealth", () => {
           options.onHelloOk?.({
             snapshot: {
               stateDir: "/tmp/doctor-gateway-state",
-              configPath: "/tmp/doctor-gateway-state/aurotrone.json",
+              configPath: "/tmp/doctor-gateway-state/max.json",
             },
           });
           throw new Error("status unavailable");
@@ -145,20 +145,20 @@ describe("checkGatewayHealth", () => {
 
     noteContains("CLI and live Gateway use different", "Gateway state directory mismatch");
     noteContains(
-      "the running Gateway still uses the paths it started with. A full restart is required: `aurotrone gateway restart` (not a reload). Then rerun `aurotrone doctor`.",
+      "the running Gateway still uses the paths it started with. A full restart is required: `max gateway restart` (not a reload). Then rerun `max doctor`.",
       "Gateway state directory mismatch",
     );
     expect(readServiceCommand).not.toHaveBeenCalled();
   });
 
   it("reports the offline service state directory", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", "/tmp/doctor-cli-state");
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/doctor-cli-state/aurotrone.json");
-    vi.stubEnv("AUROTRONE_HOME", "/tmp/doctor-cli-home");
+    vi.stubEnv("MAX_STATE_DIR", "/tmp/doctor-cli-state");
+    vi.stubEnv("MAX_CONFIG_PATH", "/tmp/doctor-cli-state/max.json");
+    vi.stubEnv("MAX_HOME", "/tmp/doctor-cli-home");
     callGateway.mockRejectedValueOnce(new Error("ECONNREFUSED"));
     readServiceCommand.mockResolvedValueOnce({
-      programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
-      environment: { AUROTRONE_STATE_DIR: "/tmp/doctor-service-state" },
+      programArguments: ["/usr/bin/max", "gateway", "run"],
+      environment: { MAX_STATE_DIR: "/tmp/doctor-service-state" },
     });
 
     await expectFailed();
@@ -169,7 +169,7 @@ describe("checkGatewayHealth", () => {
     expect(warning).toContain("CLI and installed Gateway service use different");
     expect(warning).toContain("doctor-cli-state");
     expect(warning).toContain("doctor-service-state");
-    expect(warning).toContain("aurotrone gateway install --force");
+    expect(warning).toContain("max gateway install --force");
   });
 
   it.each(["connection details", "service environment"] as const)(
@@ -202,7 +202,7 @@ describe("checkGatewayHealth", () => {
       config: { gateway: { mode: "remote", remote: { url: TEST_GATEWAY_URL } } },
       url: TEST_GATEWAY_URL,
     },
-  ] satisfies Array<{ name: string; config: AurotroneConfig; url: string }>)(
+  ] satisfies Array<{ name: string; config: MaxConfig; url: string }>)(
     "does not use a local service to diagnose $name",
     async ({ config, url }) => {
       buildGatewayConnectionDetails.mockReturnValue({ url });
@@ -267,13 +267,13 @@ describe("checkGatewayHealth", () => {
           "WAL unknown",
           "last complete never observed",
           "2 consecutive blocked observations",
-          "aurotrone gateway restart",
-          "aurotrone status --deep",
+          "max gateway restart",
+          "max status --deep",
         ],
       ],
       ["Secret runtime degradation", ["Check the system clock, then restart the Gateway."]],
       ["Model reasoning", ["set reasoning:true"]],
-      ["Aurotrone version mismatch", ["the running Gateway is Aurotrone 2026.4.23"]],
+      ["Max version mismatch", ["the running Gateway is Max 2026.4.23"]],
     ] as const) {
       for (const fragment of fragments) {
         noteContains(fragment, title);
@@ -372,13 +372,13 @@ describe("checkGatewayHealth", () => {
       method: "channels.status",
       title: "Channel warnings",
       text: "channel probe failed\\nAuthorization: Bearer",
-      retry: "aurotrone channels status --probe",
+      retry: "max channels status --probe",
     },
     {
       method: "diagnostics.stability",
       title: "Telemetry exporters",
       text: "Exporter diagnostics failed: exporter probe failed",
-      retry: "aurotrone gateway stability --type telemetry.exporter",
+      retry: "max gateway stability --type telemetry.exporter",
     },
   ])(
     "sanitizes $method failures without failing health",
@@ -410,8 +410,8 @@ describe("checkGatewayHealth", () => {
     ["auth profile migration required", "doctor --fix"],
     ["secret reference was not found", "secrets reload"],
   ])("reports the Doctor remedy for %s", async (reason, command) => {
-    vi.stubEnv("AUROTRONE_PROFILE", "");
-    vi.stubEnv("AUROTRONE_CONTAINER_HINT", undefined);
+    vi.stubEnv("MAX_PROFILE", "");
+    vi.stubEnv("MAX_CONTAINER_HINT", undefined);
     callGateway
       .mockResolvedValueOnce({
         degradedSecretOwners: [
@@ -427,7 +427,7 @@ describe("checkGatewayHealth", () => {
       .mockResolvedValue({});
     await expectHealthy();
     expect(note).toHaveBeenCalledWith(
-      `- cold route:legacy-agent (auth-profile-legacy:auth-profiles): ${reason}\n  Retry: aurotrone ${command}`,
+      `- cold route:legacy-agent (auth-profile-legacy:auth-profiles): ${reason}\n  Retry: max ${command}`,
       "Secret runtime degradation",
     );
   });
@@ -501,7 +501,7 @@ describe("checkGatewayHealth", () => {
 });
 
 describe("probeGatewayMemoryStatus", () => {
-  const cfg: AurotroneConfig = {};
+  const cfg: MaxConfig = {};
   const runtimeFacts = {
     engine: "llama.cpp",
     state: "ready",

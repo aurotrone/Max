@@ -4,7 +4,7 @@ import { PROCESS_NODE_VERSION_CHECK } from "../../../node-version.mjs";
 import { stripLeadingPackageManagerSeparator } from "../../lib/arg-utils.mts";
 import { resolveProviderConfig } from "../../lib/cross-os-release-checks/config.ts";
 import { parseTcpPort } from "./env-limits.ts";
-import { extractLastAurotroneVersionFromLog } from "./filesystem.ts";
+import { extractLastMaxVersionFromLog } from "./filesystem.ts";
 import { run, say, die, shellQuote, warn } from "./host-command.ts";
 import {
   resolveHostIp,
@@ -16,7 +16,7 @@ import { runSmokeLane } from "./lane-runner.ts";
 import {
   packageBuildCommitFromTgz,
   packageVersionFromTgz,
-  packAurotrone,
+  packMax,
 } from "./package-artifact.ts";
 import { ensureValue, parseMode, parseProvider } from "./provider-auth.ts";
 import type {
@@ -238,7 +238,7 @@ export function posixRefOnboardArgs(
   return [
     "/usr/bin/env",
     `${auth.apiKeyEnv}=${auth.apiKeyValue}`,
-    "aurotrone",
+    "max",
     "onboard",
     "--non-interactive",
     "--mode",
@@ -265,7 +265,7 @@ export function verifyPosixGateway(guest: {
 }): void {
   for (let attempt = 1; attempt <= 8; attempt++) {
     const result = guest.run(
-      ["aurotrone", "gateway", "status", "--deep", "--require-rpc", "--timeout", "15000"],
+      ["max", "gateway", "status", "--deep", "--require-rpc", "--timeout", "15000"],
       { check: false },
     );
     if (result.status === 0) {
@@ -289,7 +289,7 @@ export function posixAgentTurnScript(input: {
 for attempt in 1 2; do
   session_id=${input.sessionIdExpression}
   if [ "$attempt" -gt 1 ]; then session_id=${input.retrySessionIdExpression}; fi
-  rm -f "$HOME/.aurotrone/agents/main/sessions/$session_id.jsonl"
+  rm -f "$HOME/.max/agents/main/sessions/$session_id.jsonl"
   output_file="$(mktemp)"
   set +e
   ${input.command} >"$output_file" 2>&1
@@ -317,7 +317,7 @@ for attempt in 1 2; do
   fi
 done
 if [ "$agent_ok" != true ]; then
-  echo "aurotrone agent finished without OK response" >&2
+  echo "max agent finished without OK response" >&2
   exit 1
 fi`;
 }
@@ -340,7 +340,7 @@ ${managedCommand} "\${gateway_stop_args[@]}"`
     return 1
   fi
 }
-gateway_stop_pids="$({ pgrep -f '^aurotrone-gateway([[:space:]]|$)' || true; gateway_listener_pids; } | sort -u | xargs)"
+gateway_stop_pids="$({ pgrep -f '^max-gateway([[:space:]]|$)' || true; gateway_listener_pids; } | sort -u | xargs)"
 gateway_stop_running() {
   local pid
   for pid in $gateway_stop_pids; do
@@ -382,7 +382,7 @@ export async function startSmokeArtifactServer(input: {
       hostIp: input.hostIp,
       packages: [
         {
-          name: "aurotrone",
+          name: "max",
           version: await expectedPackageTargetVersion(input.artifact),
           tarballPath: input.artifact.path,
         },
@@ -419,7 +419,7 @@ export async function packAndServeSmokeArtifact(
   if (!providerConfig) {
     die(`missing release smoke configuration for provider: ${provider}`);
   }
-  const artifact = await packAurotrone({
+  const artifact = await packMax({
     destination: tgzDir,
     packageSpec,
     requireControlUi,
@@ -471,9 +471,9 @@ export async function installSmokeRuntimeCompanions(input: {
   }
   const version = input
     .readCli(["--version"])
-    .match(/^Aurotrone\s+(\d{4}\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)(?:\s|$)/mu)?.[1];
+    .match(/^Max\s+(\d{4}\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)(?:\s|$)/mu)?.[1];
   if (!version) {
-    throw new Error("could not resolve installed Aurotrone version for runtime companions");
+    throw new Error("could not resolve installed Max version for runtime companions");
   }
   for (const packageName of providerConfig.requiredCompanionPackages) {
     say(`Install reviewed runtime companion: ${packageName}@${version}`);
@@ -520,12 +520,12 @@ export async function expectedPackageBuildCommit(artifact: PackageArtifact): Pro
   return artifact.buildCommitShort || (await packageBuildCommitFromTgz(artifact.path)).slice(0, 7);
 }
 
-export async function extractLastAurotroneVersion(
+export async function extractLastMaxVersion(
   runDir: string,
   phaseName: string,
   pattern: RegExp,
 ): Promise<string> {
-  return await extractLastAurotroneVersionFromLog(path.join(runDir, `${phaseName}.log`), pattern);
+  return await extractLastMaxVersionFromLog(path.join(runDir, `${phaseName}.log`), pattern);
 }
 
 export function buildCommonSmokeSummary(input: {

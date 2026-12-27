@@ -59,9 +59,9 @@ export default extensions;
 `,
     );
     const env = testRunnerFixtureEnv({
-      AUROTRONE_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
-      ...(process.versions.bun ? { AUROTRONE_BUN_PATH: process.execPath } : {}),
-      AUROTRONE_VITEST_FS_MODULE_CACHE_PATH: local("module-cache"),
+      MAX_VITEST_RUNTIME: process.versions.bun ? "bun" : "node",
+      ...(process.versions.bun ? { MAX_BUN_PATH: process.execPath } : {}),
+      MAX_VITEST_FS_MODULE_CACHE_PATH: local("module-cache"),
     });
     const testCommand = resolveVitestTestCommand(
       [

@@ -1,11 +1,11 @@
-import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
-import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelAccountSnapshot } from "max/plugin-sdk/channel-contract";
+import { waitUntilAbort } from "max/plugin-sdk/channel-outbound";
 import {
   channelBlockedPatch,
   channelReadyPatch,
   channelStoppedPatch,
-} from "aurotrone/plugin-sdk/gateway-runtime";
-import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-ingress";
+} from "max/plugin-sdk/gateway-runtime";
+import { registerPluginHttpRoute } from "max/plugin-sdk/webhook-ingress";
 import { createSmsIngressSpool, type SmsIngressLog } from "./ingress-spool.js";
 import { resolveTwilioStatusCallbackUrl } from "./public-webhook-url.js";
 import type { ResolvedSmsAccount } from "./types.js";
@@ -77,7 +77,7 @@ export function collectSmsStartupWarnings(account: ResolvedSmsAccount): string[]
     !resolveTwilioStatusCallbackUrl(account.publicWebhookUrl)
   ) {
     warnings.push(
-      "- SMS: publicWebhookUrl must be a properly encoded absolute HTTP(S) URL with a valid hostname, no embedded credentials, and remain within Aurotrone's 4,000-character callback safety limit; Aurotrone will omit the per-message delivery callback until fixed.",
+      "- SMS: publicWebhookUrl must be a properly encoded absolute HTTP(S) URL with a valid hostname, no embedded credentials, and remain within Max's 4,000-character callback safety limit; Max will omit the per-message delivery callback until fixed.",
     );
   }
   if (account.dmPolicy === "allowlist" && account.allowFrom.length === 0) {

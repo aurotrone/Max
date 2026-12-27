@@ -1,6 +1,6 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
@@ -30,7 +30,7 @@ const isClientFile = (target: unknown) =>
 afterEach(() => vi.clearAllMocks());
 
 it.each(["queued", "before-write"])("rechecks upload policy at %s", async (phase) => {
-  const root = dirs.make("aurotrone-terminal-policy-");
+  const root = dirs.make("max-terminal-policy-");
   let config = { gateway: { uploads: { enabled: true } } };
   const manager = new TerminalSessionManager({ emit: vi.fn(), spawn: async () => makeFakePty() });
   const openRequest = baseOpenRequest({
@@ -45,7 +45,7 @@ it.each(["queued", "before-write"])("rechecks upload policy at %s", async (phase
         if (
           typeof args[0] === "string" &&
           path.dirname(args[0]) === root &&
-          path.basename(args[0]).startsWith("aurotrone-terminal-upload-")
+          path.basename(args[0]).startsWith("max-terminal-upload-")
         ) {
           await gate.hold();
         }

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { gateAgentToolExecution } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { gateAgentToolExecution } from "max/plugin-sdk/agent-runtime-test-contracts";
 import { expect, it } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import { flattenCodexDynamicToolFunctions, type CodexDynamicToolSpec } from "./protocol.js";
@@ -57,7 +57,7 @@ it.each([true, false])(
       if (!available) {
         expect(response).toMatchObject({
           contentItems: [
-            { type: "inputText", text: "Aurotrone tool is not available for this turn: ask_user" },
+            { type: "inputText", text: "Max tool is not available for this turn: ask_user" },
           ],
         });
       }
@@ -104,10 +104,10 @@ it.each([false, true])(
         additionalContext?: AdditionalContext;
       };
       expect(
-        turn.additionalContext?.aurotrone_temporal_context?.value?.includes("use `session_status`"),
+        turn.additionalContext?.max_temporal_context?.value?.includes("use `session_status`"),
       ).toBe(!refused);
       expect(
-        turn.additionalContext?.aurotrone_source_delivery?.value?.includes(
+        turn.additionalContext?.max_source_delivery?.value?.includes(
           "Use `message(action=send)`",
         ),
       ).toBe(!refused);
@@ -146,7 +146,7 @@ it("refreshes task card guidance when an automation reuses an interactive thread
         additionalContext?: AdditionalContext;
       };
       expect(turn.threadId).toBe("thread-1");
-      const delivery = turn.additionalContext?.aurotrone_source_delivery?.value;
+      const delivery = turn.additionalContext?.max_source_delivery?.value;
       for (const name of names) {
         expect(delivery).toContain(
           `${name}: ${allowed.includes(name) ? "available." : "unavailable. Do not call"}`,

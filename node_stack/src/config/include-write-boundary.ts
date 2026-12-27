@@ -1,6 +1,6 @@
 import nodePath from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { isRecord } from "../utils.js";
 import {
@@ -8,7 +8,7 @@ import {
   isInternalIncludeWriteTarget,
   type ConfigIncludeOwnership,
 } from "./includes.js";
-import type { ConfigFileSnapshot } from "./types.aurotrone.js";
+import type { ConfigFileSnapshot } from "./types.max.js";
 
 export type IncludeWriteBoundary = {
   boundaryPath: readonly string[];

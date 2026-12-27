@@ -2,8 +2,8 @@ import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { expect, it, vi } from "vitest";
 import { runDoctorRepairSequence } from "../commands/doctor/repair-sequencing.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { withPluginMetadataSnapshotScope } from "./current-plugin-metadata-snapshot.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -19,8 +19,8 @@ vi.mock("../commands/doctor/shared/missing-configured-plugin-install.js", () => 
 
 it("prepares setup after Doctor config repair before auto-enabling a repaired plugin", async () => {
   expect(isMainThread, "Doctor setup proof requires the plugins fork lane").toBe(true);
-  await withAurotroneTestState(
-    { label: "doctor-repair-setup", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
+  await withMaxTestState(
+    { label: "doctor-repair-setup", env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "doctor-setup-owner";
       const rootDir = state.path("plugin");
@@ -31,9 +31,9 @@ it("prepares setup after Doctor config repair before auto-enabling a repaired pl
           name: "@example/doctor-setup-owner",
           version: "1.0.0",
           type: "commonjs",
-          aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
+          max: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
         },
-        "aurotrone.plugin.json": {
+        "max.plugin.json": {
           id,
           setup: { requiresRuntime: true },
           doctorContract: { configRepair: true },
@@ -45,7 +45,7 @@ it("prepares setup after Doctor config repair before auto-enabling a repaired pl
           api.registerAutoEnableProbe(() => "setup fixture configured");
         } };`,
       });
-      const config: AurotroneConfig = {
+      const config: MaxConfig = {
         plugins: {
           allow: [id],
           entries: { [id]: { config: {} } },
@@ -74,7 +74,7 @@ it("prepares setup after Doctor config repair before auto-enabling a repaired pl
           });
           const result = await runDoctorRepairSequence({
             state: { cfg: config, candidate: config, pendingChanges: false, fixHints: [] },
-            doctorFixCommand: "aurotrone doctor --fix",
+            doctorFixCommand: "max doctor --fix",
             env: state.env,
             pluginMetadataSnapshotState: { current: snapshot },
             runWithPluginMetadataSnapshot: (scope, run) =>

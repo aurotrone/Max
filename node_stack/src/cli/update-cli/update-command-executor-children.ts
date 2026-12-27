@@ -204,12 +204,12 @@ export function createChildOwner(params: {
           const childName = `${randomUUID()}-lineage-${childLineageDigest(original, spawner, candidateParent, databaseIdentity, retainedParent, slot)}`;
           for (const childParent of parents) {
             const acquired = store.acquire(
-              `${childParent.key}/.aurotrone-update-child-${childName}`,
+              `${childParent.key}/.max-update-child-${childName}`,
               params.runId,
               {
                 kind: "update",
                 ...((childParent.key === original.key ||
-                  childParent.key.startsWith(`${original.key}/.aurotrone-update-child-`)) &&
+                  childParent.key.startsWith(`${original.key}/.max-update-child-`)) &&
                 original.version === 2 &&
                 original.action.kind === "update" &&
                 original.action.mutationProtocol
@@ -218,7 +218,7 @@ export function createChildOwner(params: {
               },
               false,
               original.version === 1 &&
-                childParent.key.startsWith(`${original.key}/.aurotrone-update-child-`)
+                childParent.key.startsWith(`${original.key}/.max-update-child-`)
                 ? original
                 : undefined,
               original,

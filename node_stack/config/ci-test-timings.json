@@ -3661,13 +3661,13 @@
     "test/e2e/qa-lab/runtime/openai-compatible-chat-tools.e2e.test.ts": 1,
     "test/e2e/qa-lab/runtime/openai-web-search-minimal-assertions.e2e.test.ts": 1,
     "test/e2e/qa-lab/runtime/openai-web-search-minimal.e2e.test.ts": 1,
-    "test/e2e/qa-lab/runtime/aurotrone-exec-process-lifecycle.e2e.test.ts": 3,
-    "test/e2e/qa-lab/runtime/aurotrone-sandbox-workspace-isolation.e2e.test.ts": 5,
-    "test/e2e/qa-lab/runtime/aurotrone-tool-policy-gates.e2e.test.ts": 1,
-    "test/e2e/qa-lab/runtime/aurotrone-workspace-mutation-tools.e2e.test.ts": 1,
+    "test/e2e/qa-lab/runtime/max-exec-process-lifecycle.e2e.test.ts": 3,
+    "test/e2e/qa-lab/runtime/max-sandbox-workspace-isolation.e2e.test.ts": 5,
+    "test/e2e/qa-lab/runtime/max-tool-policy-gates.e2e.test.ts": 1,
+    "test/e2e/qa-lab/runtime/max-workspace-mutation-tools.e2e.test.ts": 1,
     "test/e2e/qa-lab/runtime/openwebui-probe.e2e.test.ts": 3,
     "test/e2e/qa-lab/runtime/otel-gateway-runtime.e2e.test.ts": 18,
-    "test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts": 5,
+    "test/e2e/qa-lab/runtime/package-max-for-docker.e2e.test.ts": 5,
     "test/e2e/qa-lab/runtime/paired-node-worker-lifecycle-wire.e2e.test.ts": 335,
     "test/e2e/qa-lab/runtime/paired-node-worker-upgrade-wire.e2e.test.ts": 260,
     "test/e2e/qa-lab/runtime/qa-otel-smoke.e2e.test.ts": 26,
@@ -3691,11 +3691,11 @@
     "test/gateway-session-end-shutdown.e2e.test.ts": 20,
     "test/gateway-steer-fifo.e2e.test.ts": 54,
     "test/gateway.multi.e2e.test.ts": 11,
-    "test/huggingface-local-app-aurotrone.e2e.test.ts": 54,
+    "test/huggingface-local-app-max.e2e.test.ts": 54,
     "test/mcp-show-redact.e2e.test.ts": 15,
     "test/onboard-plugin-warnings.e2e.test.ts": 8,
-    "test/aurotrone-launcher-version.e2e.test.ts": 1,
-    "test/aurotrone-launcher.e2e.test.ts": 17,
+    "test/max-launcher-version.e2e.test.ts": 1,
+    "test/max-launcher.e2e.test.ts": 17,
     "test/plugin-cron-registry-owner.e2e.test.ts": 31,
     "test/pr119473-real-runtime-proof.e2e.test.ts": 5,
     "test/pr126853-heartbeat-visible-lane-proof.e2e.test.ts": 5,
@@ -3713,7 +3713,7 @@
           "test/vitest/vitest.agents-core.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/agents/agent-command-local.test.ts"
@@ -3726,7 +3726,7 @@
           "test/vitest/vitest.agents-core.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/agents/prepared-model-catalog-worker.custody.integration.test.ts",
@@ -3741,7 +3741,7 @@
           "test/vitest/vitest.agents-core.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/agents/runtime-plugins.context-engine.integration.test.ts",
@@ -3789,7 +3789,7 @@
           "test/vitest/vitest.cli-process.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/cli/acp-cli-exit.process.test.ts",
@@ -3808,7 +3808,7 @@
           "test/vitest/vitest.commands.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/commands/doctor-config-flow.legacy-composition.test.ts"
@@ -3821,7 +3821,7 @@
           "test/vitest/vitest.extension-database-workers.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "extensions/telegram/src/bot.create-telegram-bot.native-pipeline.test.ts",
@@ -3848,7 +3848,7 @@
           "test/vitest/vitest.gateway-core.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/gateway/gateway-active-memory.test.ts",
@@ -3862,7 +3862,7 @@
           "test/vitest/vitest.gateway-methods-isolated.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/gateway/server-methods/agent.visitor-access.test.ts"
@@ -3876,7 +3876,7 @@
           "test/vitest/vitest.gateway-methods-isolated.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "test/plugins/codex-model-catalog.gateway.test.ts"
@@ -3890,7 +3890,7 @@
           "test/vitest/vitest.gateway-database-workers.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "8"
+          "MAX_VITEST_MAX_WORKERS": "8"
         },
         "includePatterns": [
           "src/gateway/gateway-cron-process-identity.windows.test.ts",
@@ -3914,7 +3914,7 @@
           "test/vitest/vitest.gateway-server.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/gateway/server-sidecar-retention.test.ts"
@@ -3927,7 +3927,7 @@
           "test/vitest/vitest.gateway-server.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/gateway/server.config-patch.test.ts"
@@ -3962,7 +3962,7 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/infra/update-managed-service-handoff-lifecycle.test.ts"
@@ -4009,7 +4009,7 @@
           "test/vitest/vitest.plugin-sdk.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/plugin-sdk/channel-entry-contract.lifecycle.test.ts"
@@ -4022,7 +4022,7 @@
           "test/vitest/vitest.process.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/process/exec.windows.integration.test.ts"
@@ -4047,7 +4047,7 @@
           "test/vitest/vitest.unit-src.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/node-host/linux-node-plugin.integration.test.ts"
@@ -4073,8 +4073,8 @@
           "test/vitest/vitest.agents-core.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/tool-surface-plan.provider-catalog.integration.test.ts"
@@ -4087,8 +4087,8 @@
           "test/vitest/vitest.cli-process.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/agent-command-local.test.ts",
@@ -4109,8 +4109,8 @@
           "test/vitest/vitest.cli-process.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/agent-command-local.test.ts",
@@ -4128,8 +4128,8 @@
           "test/vitest/vitest.commands.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/commands/doctor-agent-database-order.process.test.ts",
@@ -4146,8 +4146,8 @@
           "test/vitest/vitest.gateway-client.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/gateway/gateway-active-memory.test.ts",
@@ -4162,8 +4162,8 @@
           "test/vitest/vitest.gateway-methods-isolated.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/gateway/server-methods/agent.visitor-access.test.ts"
@@ -4177,8 +4177,8 @@
           "test/vitest/vitest.gateway-database-workers.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/gateway/gateway-cron-process-identity.windows.test.ts",
@@ -4206,8 +4206,8 @@
           "test/vitest/vitest.gateway-server.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/gateway/server-sidecar-retention.test.ts"
@@ -4220,8 +4220,8 @@
           "test/vitest/vitest.gateway-server.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/gateway/server.config-patch.test.ts"
@@ -4234,8 +4234,8 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/prepared-model-catalog-worker.custody.integration.test.ts",
@@ -4256,8 +4256,8 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/prepared-model-catalog-worker.custody.integration.test.ts",
@@ -4277,8 +4277,8 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/agents/prepared-model-catalog-worker.custody.integration.test.ts",
@@ -4297,8 +4297,8 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/infra/database-engine/cli-oneshot.postgres.test.ts",
@@ -4312,8 +4312,8 @@
           "test/vitest/vitest.infra.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/infra/update-managed-service-handoff-lifecycle.test.ts"
@@ -4327,8 +4327,8 @@
           "test/vitest/vitest.process.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/process/exec.windows.integration.test.ts"
@@ -4342,8 +4342,8 @@
           "test/vitest/vitest.plugin-sdk.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/plugin-sdk/channel-entry-contract.lifecycle.test.ts"
@@ -4356,8 +4356,8 @@
           "test/vitest/vitest.runtime-config.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/config/config-startup-corpus.test.ts",
@@ -4371,14 +4371,14 @@
           "test/vitest/vitest.tooling.config.ts"
         ],
         "env": {
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all",
-          "AUROTRONE_VITEST_MAX_WORKERS": "2"
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all",
+          "MAX_VITEST_MAX_WORKERS": "2"
         },
         "includePatterns": [
           "src/scripts/ci-changed-scope.windows.test.ts",
           "test/e2e/qa-lab/media/realtime-talk-live.test.ts",
           "test/helpers/auth-wizard.test.ts",
-          "test/aurotrone-npm-postpublish-verify.test.ts",
+          "test/max-npm-postpublish-verify.test.ts",
           "test/scripts-update-gateway.test.ts",
           "test/scripts/browser-cdp-snapshot.test.ts",
           "test/scripts/check-deadcode-exports.test.ts",
@@ -4396,7 +4396,7 @@
           "test/scripts/make-appcast.test.ts",
           "test/scripts/node-cache-disabled-control.test.ts",
           "test/scripts/npm-package-locks-report.test.ts",
-          "test/scripts/aurotrone-npm-publish.test.ts",
+          "test/scripts/max-npm-publish.test.ts",
           "test/scripts/package-manifest.test.ts",
           "test/scripts/parallels-windows-git.test.ts",
           "test/scripts/plugin-update-process-observer.test.ts",
@@ -4430,8 +4430,8 @@
           "test/vitest/vitest.tooling.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "test/e2e/qa-lab/runtime/gateway-support-export-runtime.test.ts",
@@ -4447,8 +4447,8 @@
           "test/vitest/vitest.tooling.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "2",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "2",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "test/scripts/oxlint-config-lifetime.test.ts",
@@ -4483,8 +4483,8 @@
           "test/vitest/vitest.unit-fast.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/plugins/setup-registry.migrations.test.ts"
@@ -4497,8 +4497,8 @@
           "test/vitest/vitest.unit-fast.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/plugins/source-checkout-runtime.test.ts"
@@ -4511,8 +4511,8 @@
           "test/vitest/vitest.unit-src.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/entry.release-launcher.test.ts",
@@ -4526,8 +4526,8 @@
           "test/vitest/vitest.unit-src.config.ts"
         ],
         "env": {
-          "AUROTRONE_VITEST_MAX_WORKERS": "3",
-          "AUROTRONE_CI_TEST_RUNTIME_POLICY": "bun-all"
+          "MAX_VITEST_MAX_WORKERS": "3",
+          "MAX_CI_TEST_RUNTIME_POLICY": "bun-all"
         },
         "includePatterns": [
           "src/node-host/linux-node-plugin.integration.test.ts"
@@ -4617,12 +4617,12 @@
       "test/helpers/gateway-client.test.ts": 1,
       "test/helpers/gateway-multi-acquisition.test.ts": 1,
       "test/helpers/managed-handoff-isolation.test.ts": 5,
-      "test/helpers/aurotrone-test-instance.acquisition.test.ts": 1,
-      "test/helpers/aurotrone-test-instance.port-collision.test.ts": 1,
-      "test/helpers/aurotrone-test-instance.runtime.test.ts": 1,
-      "test/helpers/aurotrone-test-instance.test.ts": 20,
-      "test/helpers/aurotrone-test-instance.unjoined.test.ts": 1,
-      "test/helpers/aurotrone-test-instance.windows-job.test.ts": 1,
+      "test/helpers/max-test-instance.acquisition.test.ts": 1,
+      "test/helpers/max-test-instance.port-collision.test.ts": 1,
+      "test/helpers/max-test-instance.runtime.test.ts": 1,
+      "test/helpers/max-test-instance.test.ts": 20,
+      "test/helpers/max-test-instance.unjoined.test.ts": 1,
+      "test/helpers/max-test-instance.windows-job.test.ts": 1,
       "test/helpers/process-wait.test.ts": 2,
       "test/helpers/qa-gateway-cleanup-lifecycle.test.ts": 2,
       "test/helpers/qa-gateway-cleanup.test.ts": 11,
@@ -4644,9 +4644,9 @@
       "test/non-isolated-runner.test.ts": 16,
       "test/official-channel-catalog.test.ts": 1,
       "test/openai-model-discovery-auth-order.test.ts": 6,
-      "test/aurotrone-npm-postpublish-verify.test.ts": 1,
-      "test/aurotrone-npm-release-check.test.ts": 1,
-      "test/aurotrone-prepack.test.ts": 4,
+      "test/max-npm-postpublish-verify.test.ts": 1,
+      "test/max-npm-release-check.test.ts": 1,
+      "test/max-prepack.test.ts": 4,
       "test/outbound-sanitize-text-delivery.test.ts": 1,
       "test/package-manager-config.test.ts": 1,
       "test/package-scripts.test.ts": 1,
@@ -4735,9 +4735,9 @@
       "test/scripts/check-memory-fd-repro.test.ts": 15,
       "test/scripts/check-no-conflict-markers.test.ts": 1,
       "test/scripts/check-no-random-messaging-tmp.test.ts": 1,
-      "test/scripts/check-aurotrone-package-tarball-control-ui.test.ts": 2,
-      "test/scripts/check-aurotrone-package-tarball.bundled-mcp.test.ts": 36,
-      "test/scripts/check-aurotrone-package-tarball.test.ts": 28,
+      "test/scripts/check-max-package-tarball-control-ui.test.ts": 2,
+      "test/scripts/check-max-package-tarball.bundled-mcp.test.ts": 36,
+      "test/scripts/check-max-package-tarball.test.ts": 28,
       "test/scripts/check-package-dist-imports.test.ts": 2,
       "test/scripts/check-package-patches.test.ts": 1,
       "test/scripts/check-plugin-npm-runtime-builds.test.ts": 1,
@@ -4984,28 +4984,28 @@
       "test/scripts/onboard-first-agent-flow.test.ts": 3,
       "test/scripts/onboard-log-contains.test.ts": 1,
       "test/scripts/openai-image-auth-docker-client.test.ts": 1,
-      "test/scripts/aurotrone-bws-resolver.test.ts": 1,
-      "test/scripts/aurotrone-cross-os-installer.windows.test.ts": 1,
-      "test/scripts/aurotrone-cross-os-release-checks-lanes.test.ts": 1,
-      "test/scripts/aurotrone-cross-os-release-checks-upgrade-lane.test.ts": 1,
-      "test/scripts/aurotrone-cross-os-release-checks.test.ts": 2,
-      "test/scripts/aurotrone-cross-os-release-workflow.test.ts": 1,
-      "test/scripts/aurotrone-live-updater.test.ts": 24,
-      "test/scripts/aurotrone-npm-extended-stable-full-validation-workflow.test.ts": 1,
-      "test/scripts/aurotrone-npm-extended-stable-release.test.ts": 1,
-      "test/scripts/aurotrone-npm-extended-stable-workflow.test.ts": 1,
-      "test/scripts/aurotrone-npm-plugin-recovery-workflow.test.ts": 1,
-      "test/scripts/aurotrone-npm-publish.test.ts": 1,
-      "test/scripts/aurotrone-npm-resume-run.test.ts": 1,
-      "test/scripts/aurotrone-performance-crabbox.test.ts": 4,
-      "test/scripts/aurotrone-performance-gateway-concurrency-workflow.test.ts": 1,
-      "test/scripts/aurotrone-performance-git-lifecycle.test.ts": 101,
-      "test/scripts/aurotrone-performance-source-isolation.test.ts": 4,
-      "test/scripts/aurotrone-performance-source-summary.test.ts": 1,
-      "test/scripts/aurotrone-performance-workflow.test.ts": 11,
-      "test/scripts/aurotrone-release-ready.test.ts": 28,
-      "test/scripts/aurotrone-release-telegram-qa-workflow.test.ts": 16,
-      "test/scripts/aurotrone-test-state.test.ts": 1,
+      "test/scripts/max-bws-resolver.test.ts": 1,
+      "test/scripts/max-cross-os-installer.windows.test.ts": 1,
+      "test/scripts/max-cross-os-release-checks-lanes.test.ts": 1,
+      "test/scripts/max-cross-os-release-checks-upgrade-lane.test.ts": 1,
+      "test/scripts/max-cross-os-release-checks.test.ts": 2,
+      "test/scripts/max-cross-os-release-workflow.test.ts": 1,
+      "test/scripts/max-live-updater.test.ts": 24,
+      "test/scripts/max-npm-extended-stable-full-validation-workflow.test.ts": 1,
+      "test/scripts/max-npm-extended-stable-release.test.ts": 1,
+      "test/scripts/max-npm-extended-stable-workflow.test.ts": 1,
+      "test/scripts/max-npm-plugin-recovery-workflow.test.ts": 1,
+      "test/scripts/max-npm-publish.test.ts": 1,
+      "test/scripts/max-npm-resume-run.test.ts": 1,
+      "test/scripts/max-performance-crabbox.test.ts": 4,
+      "test/scripts/max-performance-gateway-concurrency-workflow.test.ts": 1,
+      "test/scripts/max-performance-git-lifecycle.test.ts": 101,
+      "test/scripts/max-performance-source-isolation.test.ts": 4,
+      "test/scripts/max-performance-source-summary.test.ts": 1,
+      "test/scripts/max-performance-workflow.test.ts": 11,
+      "test/scripts/max-release-ready.test.ts": 28,
+      "test/scripts/max-release-telegram-qa-workflow.test.ts": 16,
+      "test/scripts/max-test-state.test.ts": 1,
       "test/scripts/openshell-workflow.lifecycle.test.ts": 1,
       "test/scripts/openshell-workflow.test.ts": 1,
       "test/scripts/output-root-guard.test.ts": 1,
@@ -5174,8 +5174,8 @@
       "test/scripts/report-test-temp-creations.test.ts": 4,
       "test/scripts/resolve-frozen-codex-live-suite.test.ts": 1,
       "test/scripts/resolve-fs-safe-native-contract.test.ts": 1,
-      "test/scripts/resolve-aurotrone-package-candidate-ip-bypass.test.ts": 1,
-      "test/scripts/resolve-aurotrone-package-candidate.test.ts": 2,
+      "test/scripts/resolve-max-package-candidate-ip-bypass.test.ts": 1,
+      "test/scripts/resolve-max-package-candidate.test.ts": 2,
       "test/scripts/restart-mac.test.ts": 1,
       "test/scripts/root-dependency-ownership-audit.test.ts": 1,
       "test/scripts/root-package-overrides.test.ts": 1,
@@ -5335,7 +5335,7 @@
       "test/scripts/write-unified-entry-dts.test.ts": 20,
       "test/scripts/xcode-test-logs.test.ts": 1,
       "test/setup-home-isolation.test.ts": 1,
-      "test/setup-aurotrone-runtime.plugin-cache.test.ts": 28,
+      "test/setup-max-runtime.plugin-cache.test.ts": 28,
       "test/skill-usage.codex.integration.test.ts": 1,
       "test/slack-download-read-authority.integration.test.ts": 3,
       "test/subagent-announce-origin.integration.test.ts": 5,
@@ -5436,12 +5436,12 @@
       "bun-all:test/helpers/gateway-multi-acquisition.test.ts": 1,
       "bun-all:test/helpers/managed-handoff-isolation.test.ts": 5,
       "bun-all:test/helpers/native-secret-service.test.ts": 1,
-      "bun-all:test/helpers/aurotrone-test-instance.port-collision.test.ts": 1,
-      "bun-all:test/helpers/aurotrone-test-instance.readiness.test.ts": 1,
-      "bun-all:test/helpers/aurotrone-test-instance.runtime.test.ts": 1,
-      "bun-all:test/helpers/aurotrone-test-instance.test.ts": 26,
-      "bun-all:test/helpers/aurotrone-test-instance.unjoined.test.ts": 1,
-      "bun-all:test/helpers/aurotrone-test-process.test.ts": 1,
+      "bun-all:test/helpers/max-test-instance.port-collision.test.ts": 1,
+      "bun-all:test/helpers/max-test-instance.readiness.test.ts": 1,
+      "bun-all:test/helpers/max-test-instance.runtime.test.ts": 1,
+      "bun-all:test/helpers/max-test-instance.test.ts": 26,
+      "bun-all:test/helpers/max-test-instance.unjoined.test.ts": 1,
+      "bun-all:test/helpers/max-test-process.test.ts": 1,
       "bun-all:test/helpers/process-wait.test.ts": 1,
       "bun-all:test/helpers/qa-gateway-cleanup-lifecycle.test.ts": 1,
       "bun-all:test/helpers/qa-gateway-cleanup.test.ts": 4,
@@ -5469,9 +5469,9 @@
       "bun-all:test/npm-publish-plan.test.ts": 1,
       "bun-all:test/official-channel-catalog.test.ts": 1,
       "bun-all:test/openai-responses-session-prefix.integration.test.ts": 2,
-      "bun-all:test/aurotrone-npm-postpublish-verify.test.ts": 4,
-      "bun-all:test/aurotrone-npm-release-check.test.ts": 1,
-      "bun-all:test/aurotrone-prepack.test.ts": 4,
+      "bun-all:test/max-npm-postpublish-verify.test.ts": 4,
+      "bun-all:test/max-npm-release-check.test.ts": 1,
+      "bun-all:test/max-prepack.test.ts": 4,
       "bun-all:test/outbound-sanitize-text-delivery.test.ts": 2,
       "bun-all:test/package-manager-config.test.ts": 1,
       "bun-all:test/package-scripts.test.ts": 1,
@@ -5636,9 +5636,9 @@
       "bun-all:test/scripts/check-no-pairing-store-group-auth.test.ts": 1,
       "bun-all:test/scripts/check-no-random-messaging-tmp.test.ts": 1,
       "bun-all:test/scripts/check-no-raw-http2-imports.test.ts": 1,
-      "bun-all:test/scripts/check-aurotrone-installed-package-budget.test.ts": 1,
-      "bun-all:test/scripts/check-aurotrone-package-tarball-control-ui.test.ts": 3,
-      "bun-all:test/scripts/check-aurotrone-package-tarball.test.ts": 51,
+      "bun-all:test/scripts/check-max-installed-package-budget.test.ts": 1,
+      "bun-all:test/scripts/check-max-package-tarball-control-ui.test.ts": 3,
+      "bun-all:test/scripts/check-max-package-tarball.test.ts": 51,
       "bun-all:test/scripts/check-package-dist-imports.test.ts": 1,
       "bun-all:test/scripts/check-package-patches.test.ts": 1,
       "bun-all:test/scripts/check-pairing-account-scope.test.ts": 1,
@@ -6066,30 +6066,30 @@
       "bun-all:test/scripts/onboard-log-contains.test.ts": 1,
       "bun-all:test/scripts/openai-chat-tools-readiness.test.ts": 1,
       "bun-all:test/scripts/openai-image-auth-docker-client.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-bws-resolver.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-cross-os-installer.windows.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-cross-os-release-checks-lanes.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-cross-os-release-checks-upgrade-lane.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-cross-os-release-checks.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-cross-os-release-workflow.test.ts": 2,
-      "bun-all:test/scripts/aurotrone-live-updater.test.ts": 16,
-      "bun-all:test/scripts/aurotrone-npm-extended-stable-full-validation-workflow.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-npm-extended-stable-workflow.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-npm-plugin-recovery-workflow.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-npm-publication-authority.test.ts": 23,
-      "bun-all:test/scripts/aurotrone-npm-publish.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-npm-resume-run.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-performance-crabbox.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-performance-gateway-concurrency-workflow.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-performance-git-lifecycle.test.ts": 33,
-      "bun-all:test/scripts/aurotrone-performance-source-isolation.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-performance-source-summary.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-performance-workflow.test.ts": 6,
-      "bun-all:test/scripts/aurotrone-release-ready.candidate-cli.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-release-ready.recovery-cli.test.ts": 1,
-      "bun-all:test/scripts/aurotrone-release-ready.test.ts": 50,
-      "bun-all:test/scripts/aurotrone-release-telegram-qa-workflow.test.ts": 9,
-      "bun-all:test/scripts/aurotrone-test-state.test.ts": 1,
+      "bun-all:test/scripts/max-bws-resolver.test.ts": 1,
+      "bun-all:test/scripts/max-cross-os-installer.windows.test.ts": 1,
+      "bun-all:test/scripts/max-cross-os-release-checks-lanes.test.ts": 1,
+      "bun-all:test/scripts/max-cross-os-release-checks-upgrade-lane.test.ts": 1,
+      "bun-all:test/scripts/max-cross-os-release-checks.test.ts": 1,
+      "bun-all:test/scripts/max-cross-os-release-workflow.test.ts": 2,
+      "bun-all:test/scripts/max-live-updater.test.ts": 16,
+      "bun-all:test/scripts/max-npm-extended-stable-full-validation-workflow.test.ts": 1,
+      "bun-all:test/scripts/max-npm-extended-stable-workflow.test.ts": 1,
+      "bun-all:test/scripts/max-npm-plugin-recovery-workflow.test.ts": 1,
+      "bun-all:test/scripts/max-npm-publication-authority.test.ts": 23,
+      "bun-all:test/scripts/max-npm-publish.test.ts": 1,
+      "bun-all:test/scripts/max-npm-resume-run.test.ts": 1,
+      "bun-all:test/scripts/max-performance-crabbox.test.ts": 1,
+      "bun-all:test/scripts/max-performance-gateway-concurrency-workflow.test.ts": 1,
+      "bun-all:test/scripts/max-performance-git-lifecycle.test.ts": 33,
+      "bun-all:test/scripts/max-performance-source-isolation.test.ts": 1,
+      "bun-all:test/scripts/max-performance-source-summary.test.ts": 1,
+      "bun-all:test/scripts/max-performance-workflow.test.ts": 6,
+      "bun-all:test/scripts/max-release-ready.candidate-cli.test.ts": 1,
+      "bun-all:test/scripts/max-release-ready.recovery-cli.test.ts": 1,
+      "bun-all:test/scripts/max-release-ready.test.ts": 50,
+      "bun-all:test/scripts/max-release-telegram-qa-workflow.test.ts": 9,
+      "bun-all:test/scripts/max-test-state.test.ts": 1,
       "bun-all:test/scripts/openrouter-anthropic-alias.test.ts": 1,
       "bun-all:test/scripts/openshell-workflow.lifecycle.test.ts": 2,
       "bun-all:test/scripts/openshell-workflow.test.ts": 1,
@@ -6359,9 +6359,9 @@
       "bun-all:test/scripts/repository-checkpoint-admission.test.ts": 25,
       "bun-all:test/scripts/resolve-frozen-codex-live-suite.test.ts": 1,
       "bun-all:test/scripts/resolve-fs-safe-native-contract.test.ts": 1,
-      "bun-all:test/scripts/resolve-aurotrone-package-candidate-ip-bypass.test.ts": 1,
-      "bun-all:test/scripts/resolve-aurotrone-package-candidate.test.ts": 3,
-      "bun-all:test/scripts/resolve-aurotrone-ref.test.ts": 1,
+      "bun-all:test/scripts/resolve-max-package-candidate-ip-bypass.test.ts": 1,
+      "bun-all:test/scripts/resolve-max-package-candidate.test.ts": 3,
+      "bun-all:test/scripts/resolve-max-ref.test.ts": 1,
       "bun-all:test/scripts/restart-mac.test.ts": 1,
       "bun-all:test/scripts/root-dependency-ownership-audit.test.ts": 1,
       "bun-all:test/scripts/root-package-overrides.test.ts": 1,
@@ -6419,7 +6419,7 @@
       "bun-all:test/scripts/stable-release-source-workflow.test.ts": 1,
       "bun-all:test/scripts/stable-release-source.test.ts": 1,
       "bun-all:test/scripts/stage-bundled-plugin-runtime.test.ts": 1,
-      "bun-all:test/scripts/stage-aurotrone-bun.test.ts": 2,
+      "bun-all:test/scripts/stage-max-bun.test.ts": 2,
       "bun-all:test/scripts/standalone-installers.test.ts": 1,
       "bun-all:test/scripts/standalone-runtime-profile.test.ts": 1,
       "bun-all:test/scripts/state-read-worker-build.test.ts": 16,
@@ -6624,7 +6624,7 @@
       "bun-all:test/scripts/zai-glm54-profile.test.ts": 1,
       "bun-all:test/session-runtime-compat.integration.test.ts": 6,
       "bun-all:test/setup-home-isolation.test.ts": 1,
-      "bun-all:test/setup-aurotrone-runtime.plugin-cache.test.ts": 1,
+      "bun-all:test/setup-max-runtime.plugin-cache.test.ts": 1,
       "bun-all:test/signal-approval-forwarding.integration.test.ts": 16,
       "bun-all:test/slack-download-read-authority.integration.test.ts": 4,
       "bun-all:test/sqlite-domain-command-classification.contract.test.ts": 1,
@@ -6658,10 +6658,10 @@
   },
   "uiE2e": {
     "fileSeconds": {
-      "extensions/aurotrone-id-access/browser/recovery-uses.e2e.test.ts": 41,
+      "extensions/max-id-access/browser/recovery-uses.e2e.test.ts": 41,
       "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts": 76,
       "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts": 44,
-      "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts": 69,
+      "extensions/qa-lab/src/control-ui-max-delegation.real-gateway.e2e.test.ts": 69,
       "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts": 21,
       "extensions/team-reports/browser/avatar.e2e.test.ts": 1,
       "extensions/team-reports/browser/navigation.e2e.test.ts": 5,
@@ -7451,13 +7451,13 @@
       "ui/src/e2e/new-session-sidebar-visibility.e2e.test.ts": 9,
       "ui/src/e2e/nostr-settings-plugin.e2e.test.ts": 8,
       "ui/src/e2e/notification-agent-scope.e2e.test.ts": 5,
-      "ui/src/e2e/aurotrone-id-join-request.e2e.test.ts": 5,
-      "ui/src/e2e/aurotrone-id-member-device-menu.e2e.test.ts": 13,
-      "ui/src/e2e/aurotrone-id-member-welcome.e2e.test.ts": 22,
-      "ui/src/e2e/aurotrone-id-menu.e2e.test.ts": 45,
-      "ui/src/e2e/aurotrone-id-move-keys.e2e.test.ts": 27,
-      "ui/src/e2e/aurotrone-id-off.e2e.test.ts": 24,
-      "ui/src/e2e/aurotrone-id-popup.e2e.test.ts": 10,
+      "ui/src/e2e/max-id-join-request.e2e.test.ts": 5,
+      "ui/src/e2e/max-id-member-device-menu.e2e.test.ts": 13,
+      "ui/src/e2e/max-id-member-welcome.e2e.test.ts": 22,
+      "ui/src/e2e/max-id-menu.e2e.test.ts": 45,
+      "ui/src/e2e/max-id-move-keys.e2e.test.ts": 27,
+      "ui/src/e2e/max-id-off.e2e.test.ts": 24,
+      "ui/src/e2e/max-id-popup.e2e.test.ts": 10,
       "ui/src/e2e/operator-admin.e2e.test.ts": 14,
       "ui/src/e2e/overlay-menu-swap-webkit.e2e.test.ts": 14,
       "ui/src/e2e/people-activity-card.e2e.test.ts": 98,
@@ -7789,7 +7789,7 @@
       "ui/src/e2e/worktrees-recovery.e2e.test.ts": 2,
       "ui/src/e2e/worktrees.e2e.test.ts": 32,
       "ui/src/e2e/x-plugin.e2e.test.ts": 13,
-      "ui/src/lib/aurotrone-id/onepassword-save.retention.e2e.test.ts": 1,
+      "ui/src/lib/max-id/onepassword-save.retention.e2e.test.ts": 1,
       "ui/src/pages/agents-home/templates-catalog.e2e.test.ts": 174,
       "ui/src/pages/agents-home/templates-plugin-names.e2e.test.ts": 20,
       "ui/src/pages/chat/components/chat-aurohub-card.e2e.test.ts": 153,

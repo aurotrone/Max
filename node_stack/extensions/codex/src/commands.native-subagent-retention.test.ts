@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
-import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { resolveDefaultAgentDir } from "max/plugin-sdk/agent-runtime";
+import { KeyedAsyncQueue } from "max/plugin-sdk/keyed-async-queue";
 import { expect, it, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread,
@@ -61,7 +61,7 @@ it.each(["claimed-successor", "retained-successor"] as const)(
         namespace: CODEX_APP_SERVER_BINDING_NAMESPACE,
         maxEntries: CODEX_APP_SERVER_BINDING_MAX_ENTRIES,
         overflowPolicy: "reject-new",
-        env: { ...process.env, AUROTRONE_STATE_DIR: tempDir },
+        env: { ...process.env, MAX_STATE_DIR: tempDir },
       }),
     );
     const pluginConfig = {
@@ -175,7 +175,7 @@ it.each(["claimed-successor", "retained-successor"] as const)(
         deps: createCodexCommandHost({ bindingStore }),
       });
       const reply = await command.handler(createContext(`resume ${threadId}`, undefined, context));
-      expect(reply.text).toContain("Attached this Aurotrone session");
+      expect(reply.text).toContain("Attached this Max session");
       expect(readBinding()).toMatchObject({
         threadId,
         clientId: harness.client.getInstanceId(),

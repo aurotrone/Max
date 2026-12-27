@@ -1,20 +1,20 @@
 import {
   formatAllowlistMatchMeta,
   resolveAllowlistMatchSimple,
-} from "aurotrone/plugin-sdk/allow-from";
-import { logInboundDrop } from "aurotrone/plugin-sdk/channel-inbound";
+} from "max/plugin-sdk/allow-from";
+import { logInboundDrop } from "max/plugin-sdk/channel-inbound";
 import {
   channelIngressRoutes,
   type ChannelIngressContextBinding,
   type StableChannelIngressIdentityParams,
-} from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/channel-ingress-runtime";
+import { normalizeOptionalLowercaseString } from "max/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_ACCOUNT_ID,
   createChannelPairingController,
   isDangerousNameMatchingEnabled,
   resolveDefaultGroupPolicy,
-  type AurotroneConfig,
+  type MaxConfig,
 } from "../../runtime-api.js";
 import { resolveMSTeamsAccountConfig } from "../accounts.js";
 import type {
@@ -114,7 +114,7 @@ function formatMSTeamsSenderReason(params: {
 }
 
 export async function resolveMSTeamsSenderAccess(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   activity: MSTeamsTurnContext["activity"];
   hasControlCommand?: boolean;
@@ -248,7 +248,7 @@ export async function resolveMSTeamsSenderAccess(params: {
 }
 
 export async function admitMSTeamsMessage(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string;
   activity: MSTeamsTurnContext["activity"];
   text: string;

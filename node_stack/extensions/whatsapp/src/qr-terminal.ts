@@ -1,1 +1,1 @@
-export { renderQrTerminal } from "aurotrone/plugin-sdk/media-runtime";
+export { renderQrTerminal } from "max/plugin-sdk/media-runtime";

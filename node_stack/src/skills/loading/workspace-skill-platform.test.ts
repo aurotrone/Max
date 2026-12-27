@@ -23,7 +23,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function createPlatformSkills() {
-  const workspaceDir = tempDirs.make("aurotrone-skill-platform-");
+  const workspaceDir = tempDirs.make("max-skill-platform-");
   const fixtures = [
     ["alias", { os: ["macos"], requires: { bins: ["mac-tool"] } }],
     ["canonical", { os: ["darwin"], requires: { anyBins: ["mac-alternative"] } }],
@@ -41,7 +41,7 @@ async function createPlatformSkills() {
       dir: path.join(workspaceDir, "skills", name),
       name,
       description: `${name} platform fixture`,
-      metadata: JSON.stringify({ aurotrone: { ...metadata, install } }),
+      metadata: JSON.stringify({ max: { ...metadata, install } }),
     });
   }
   return { workspaceDir, entries: loadWorkspaceSkills(workspaceDir, { workspaceOnly: true }) };
@@ -109,7 +109,7 @@ it("includes alias requirements when preparing a Darwin node binary probe", asyn
       name: `${platform}-only`,
       description: `${platform} requirement`,
       metadata: JSON.stringify({
-        aurotrone: { os: [platform], requires: { bins: [`${platform}-tool`] } },
+        max: { os: [platform], requires: { bins: [`${platform}-tool`] } },
       }),
     });
   }
@@ -119,7 +119,7 @@ it("includes alias requirements when preparing a Darwin node binary probe", asyn
   const invoke = vi.fn(async () => ({ ok: true, payload: { bins: [] } }));
   const cfg = { agents: { defaults: { workspace: workspaceDir } }, plugins: { enabled: false } };
   try {
-    vi.stubEnv("AUROTRONE_BUNDLED_SKILLS_DIR", path.join(workspaceDir, ".bundled"));
+    vi.stubEnv("MAX_BUNDLED_SKILLS_DIR", path.join(workspaceDir, ".bundled"));
     setTestSkillsRemoteRegistry(nodeId, { get: session, invoke });
     recordRemoteNodeInfo(session());
     await refreshRemoteNodeBins({ nodeId, cfg });

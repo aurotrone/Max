@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   replaceFileAtomicSync,
   type ReplaceFileAtomicDestinationState,
-} from "@aurotrone/fs-safe/atomic";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
+} from "@max/fs-safe/atomic";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { isMissingPathError } from "../infra/errors.js";
 import { stateRootDirectoryMode } from "../infra/private-dir-mode.js";
@@ -19,7 +19,7 @@ import type { ConfigWriteOptions } from "./io.types.js";
 import type { ConfigFileWritePathSnapshot } from "./io.write-path.types.js";
 import { ConfigMutationConflictError } from "./mutation-conflict.js";
 import { resolveStateDir } from "./paths.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot, MaxConfig } from "./types.js";
 import { createConfigWriteAuthorityGuard } from "./write-authority.js";
 
 export function assertConfigFileWritePathSnapshot(
@@ -139,7 +139,7 @@ export function captureConfigFileWritePathProof(
 export function captureConfigRootWriteTarget(filePath: string, ioFs: typeof fs) {
   if (ioFs.lstatSync(filePath, { throwIfNoEntry: false })?.isSymbolicLink()) {
     throw new ConfigMutationConflictError(
-      `Config writes need a regular file, but ${filePath} is a symlink. Point AUROTRONE_CONFIG_PATH at the real file, or replace the symlink with that file.`,
+      `Config writes need a regular file, but ${filePath} is a symlink. Point MAX_CONFIG_PATH at the real file, or replace the symlink with that file.`,
       { retryable: false },
     );
   }
@@ -616,7 +616,7 @@ export function resolveConfigSizeBaselineBytes(params: {
   }
   const canonical = JSON.stringify(
     stampConfigWriteMetadata(
-      parsed.parsed as AurotroneConfig,
+      parsed.parsed as MaxConfig,
       params.lastTouchedVersionOverride,
       undefined,
       params.env,

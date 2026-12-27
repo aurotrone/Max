@@ -1,4 +1,4 @@
-import { defineSelfHostedOpenAICompatibleProvider } from "aurotrone/plugin-sdk/provider-model-shared";
+import { defineSelfHostedOpenAICompatibleProvider } from "max/plugin-sdk/provider-model-shared";
 import {
   VLLM_DEFAULT_API_KEY_ENV_VAR,
   VLLM_DEFAULT_BASE_URL,
@@ -22,7 +22,7 @@ const provider = defineSelfHostedOpenAICompatibleProvider({
     buildUnknownModelHint: ({ env }) =>
       env[VLLM_DEFAULT_API_KEY_ENV_VAR]?.trim()
         ? undefined
-        : "Check the declared model ID or run `aurotrone models list --refresh --provider vllm` for discovery. " +
+        : "Check the declared model ID or run `max models list --refresh --provider vllm` for discovery. " +
           "If no key is configured for discovery, set VLLM_API_KEY.",
     resolveThinkingProfile,
     normalizeResolvedModel: normalizeVllmResolvedModel,

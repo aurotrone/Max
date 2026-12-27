@@ -1,14 +1,14 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import { describe, expect, it, vi } from "vitest";
 import { assertGatewayAgentsAdmitted } from "../../test/helpers/gateway-agent-admission.js";
-import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
+import { createMaxTestInstance } from "../../test/helpers/max-test-instance.js";
 import { isLiveTestEnabled, useLiveTestRuntimeConfig } from "../agents/live-test-helpers.js";
 import { mergeWorkspaceSetupState } from "../agents/workspace-state-store.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
-import type { AurotroneConfig } from "../config/config.js";
+import type { MaxConfig } from "../config/config.js";
 import type { GatewayClient } from "../gateway/client.js";
 import {
   connectTestGatewayClient,
@@ -19,12 +19,12 @@ import { loadGatewaySessionEntryReadOnlyInWorker } from "../gateway/session-util
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { extractTextFromChatContent } from "../shared/chat-content.js";
 
-const enabled = isLiveTestEnabled() && process.env.AUROTRONE_LIVE_SESSION_EVENT_WAKE === "1";
+const enabled = isLiveTestEnabled() && process.env.MAX_LIVE_SESSION_EVENT_WAKE === "1";
 const describeLive = enabled ? describe : describe.skip;
 const TURN_TIMEOUT_MS = 180_000;
 const MODEL = "openai/gpt-5.6-luna";
 
-async function readMessages(config: AurotroneConfig, sessionKey: string): Promise<unknown[]> {
+async function readMessages(config: MaxConfig, sessionKey: string): Promise<unknown[]> {
   const { storePath, entry } = await loadGatewaySessionEntryReadOnlyInWorker({
     cfg: config,
     key: sessionKey,
@@ -95,23 +95,23 @@ describeLive("session event wake through a live Gateway", () => {
     "continues a completed foreground session for $outcome",
     async ({ exitCode, busySibling }) => {
       if (!process.env.OPENAI_API_KEY?.trim()) {
-        throw new Error("AUROTRONE_LIVE_SESSION_EVENT_WAKE requires OPENAI_API_KEY");
+        throw new Error("MAX_LIVE_SESSION_EVENT_WAKE requires OPENAI_API_KEY");
       }
-      const instance = await createAurotroneTestInstance({
+      const instance = await createMaxTestInstance({
         name: "live-session-event-wake",
         env: {
           ...Object.fromEntries(
             listKnownProviderAuthEnvVarNamesCore().map((name) => [name, undefined]),
           ),
           OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-          AUROTRONE_AGENT_RUNTIME: "aurotrone",
-          AUROTRONE_ALLOW_SLOW_REPLY_TESTS: "1",
-          AUROTRONE_TEST_MINIMAL_GATEWAY: "0",
-          AUROTRONE_SKIP_PROVIDERS: undefined,
-          AUROTRONE_SKIP_CRON: undefined,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
-          AUROTRONE_EXEC_SHELL_SNAPSHOT: "0",
+          MAX_AGENT_RUNTIME: "max",
+          MAX_ALLOW_SLOW_REPLY_TESTS: "1",
+          MAX_TEST_MINIMAL_GATEWAY: "0",
+          MAX_SKIP_PROVIDERS: undefined,
+          MAX_SKIP_CRON: undefined,
+          MAX_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: undefined,
+          MAX_EXEC_SHELL_SNAPSHOT: "0",
         },
       });
       let client: GatewayClient | undefined;
@@ -143,7 +143,7 @@ describeLive("session event wake through a live Gateway", () => {
         if (busySibling) {
           await writeGateFixture(workspace, "sibling", siblingReply, 0);
         }
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           gateway: {
             mode: "local",
             port: instance.port,
@@ -170,7 +170,7 @@ describeLive("session event wake through a live Gateway", () => {
               thinkingDefault: "low",
               timeoutSeconds: 170,
               model: { primary: MODEL },
-              models: { [MODEL]: { agentRuntime: { id: "aurotrone" } } },
+              models: { [MODEL]: { agentRuntime: { id: "max" } } },
               sandbox: { mode: "off" },
             },
           },

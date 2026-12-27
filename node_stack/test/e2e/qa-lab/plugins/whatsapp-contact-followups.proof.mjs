@@ -62,7 +62,7 @@ const hook = registerHooks({
     };
   },
 });
-const { startWhatsAppServer } = await import("@aurotrone/crabline");
+const { startWhatsAppServer } = await import("@max/crabline");
 hook.deregister();
 assert(installed);
 const selfJid = "15550000000@s.whatsapp.net";
@@ -168,23 +168,23 @@ const config = {
   messages: { inbound: { debounceMs: 0, byChannel: { whatsapp: 0 } } },
   plugins: { entries: { whatsapp: { enabled: true } } },
 };
-writeFileSync(root + "/aurotrone.json", JSON.stringify(config), { mode: 0o600 });
+writeFileSync(root + "/max.json", JSON.stringify(config), { mode: 0o600 });
 await new Promise((done) => {
   portProbe.close(done);
 });
 const gw = spawn(
   "corepack",
-  ["pnpm", "aurotrone", "gateway", "run", "--port", String(port), "--bind", "loopback"],
+  ["pnpm", "max", "gateway", "run", "--port", String(port), "--bind", "loopback"],
   {
     env: {
       ...process.env,
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_PATH: root + "/aurotrone.json",
-      AUROTRONE_GATEWAY_PORT: String(port),
-      AUROTRONE_WHATSAPP_WEB_SOCKET_URL: manifest.endpoints.baileysWebSocketUrl,
-      AUROTRONE_RUN_NODE_SKIP_DTS_BUILD: "1",
-      AUROTRONE_NO_RESPAWN: "1",
-      AUROTRONE_SKIP_CRON: "1",
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_PATH: root + "/max.json",
+      MAX_GATEWAY_PORT: String(port),
+      MAX_WHATSAPP_WEB_SOCKET_URL: manifest.endpoints.baileysWebSocketUrl,
+      MAX_RUN_NODE_SKIP_DTS_BUILD: "1",
+      MAX_NO_RESPAWN: "1",
+      MAX_SKIP_CRON: "1",
       NO_COLOR: "1",
     },
     detached: true,

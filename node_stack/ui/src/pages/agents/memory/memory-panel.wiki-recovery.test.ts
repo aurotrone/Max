@@ -75,7 +75,7 @@ it.each(["wiki", "insights"] as const)(
           if (panel === "insights" && fail) {
             throw gatewayRequestError(
               "INVALID_REQUEST",
-              'Memory Wiki dashboards need a compiled snapshot. Run "aurotrone wiki compile", then reload.',
+              'Memory Wiki dashboards need a compiled snapshot. Run "max wiki compile", then reload.',
               { details: { state: "compile-required" } },
             );
           }

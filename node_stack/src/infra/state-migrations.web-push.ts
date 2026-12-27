@@ -1,6 +1,6 @@
 import path from "node:path";
-import { root, type Root } from "@aurotrone/fs-safe";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { root, type Root } from "@max/fs-safe";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -151,7 +151,7 @@ function migrateIntoDatabase(params: {
 }): { importedSubscriptions: number; importedVapidKeys: boolean } {
   let importedSubscriptions = 0;
   let importedVapidKeys = false;
-  runAurotroneStateWriteTransaction(
+  runMaxStateWriteTransaction(
     ({ db }) => {
       ensureWebPushSubscriptionBindingColumns(db);
       const webPushDb = getNodeSqliteKysely<WebPushDatabase>(db);
@@ -236,7 +236,7 @@ function migrateIntoDatabase(params: {
         }
       }
     },
-    { env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir } },
+    { env: { ...process.env, MAX_STATE_DIR: params.stateDir } },
   );
   return { importedSubscriptions, importedVapidKeys };
 }

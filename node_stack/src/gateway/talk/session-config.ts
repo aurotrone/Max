@@ -1,12 +1,12 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveRealtimeVoiceAgentContextInstructions } from "../../agents/realtime-bootstrap-context.js";
 import type { TalkRealtimeConfig } from "../../config/types.gateway.js";
-import type { AurotroneConfig } from "../../config/types.js";
+import type { MaxConfig } from "../../config/types.js";
 import {
   getRealtimeTranscriptionProvider,
   listRealtimeTranscriptionProviders,
@@ -28,7 +28,7 @@ import {
 import { resolveTalkFileTranscriptionConfig } from "./file-transcription.js";
 
 export async function resolveTalkRealtimeProviderInstructions(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   configuredInstructions?: string;
   sessionKey: string;
@@ -39,7 +39,7 @@ export async function resolveTalkRealtimeProviderInstructions(params: {
     .join("\n\n");
 }
 
-function getVoiceCallStreamingConfig(config: AurotroneConfig): {
+function getVoiceCallStreamingConfig(config: MaxConfig): {
   provider?: string;
   providers?: Record<string, Record<string, unknown>>;
 } {
@@ -65,7 +65,7 @@ function getVoiceCallStreamingConfig(config: AurotroneConfig): {
 }
 
 export function listTalkTranscriptionProviders(
-  config: AurotroneConfig,
+  config: MaxConfig,
   configuredProviderIds: Iterable<string | undefined>,
 ) {
   const providers = listRealtimeTranscriptionProviders(config);
@@ -86,14 +86,14 @@ export function listTalkTranscriptionProviders(
 }
 
 type RealtimeProviderWithConfig<TConfig extends Record<string, unknown>> = VoiceModelProvider & {
-  resolveConfig?: (ctx: { cfg: AurotroneConfig; rawConfig: TConfig }) => TConfig;
-  isConfigured?: (ctx: { cfg: AurotroneConfig; providerConfig: TConfig }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg: AurotroneConfig; providerConfig: TConfig }) => Promise<boolean>;
-  resolveConfigAsync?: (ctx: { cfg: AurotroneConfig; rawConfig: TConfig }) => Promise<TConfig>;
+  resolveConfig?: (ctx: { cfg: MaxConfig; rawConfig: TConfig }) => TConfig;
+  isConfigured?: (ctx: { cfg: MaxConfig; providerConfig: TConfig }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg: MaxConfig; providerConfig: TConfig }) => Promise<boolean>;
+  resolveConfigAsync?: (ctx: { cfg: MaxConfig; rawConfig: TConfig }) => Promise<TConfig>;
 };
 
 function voiceProviderConfigContext<T extends Record<string, unknown>>(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   rawConfig: T,
   requestedModel?: string,
   defaultModel?: string,
@@ -111,7 +111,7 @@ function voiceProviderConfigContext<T extends Record<string, unknown>>(
 async function resolveConfiguredVoiceModelDefaultRef<
   TConfig extends Record<string, unknown>,
 >(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   provider: string | undefined;
   providerConfigs: Record<string, TConfig>;
   providers: readonly RealtimeProviderWithConfig<TConfig>[];
@@ -159,7 +159,7 @@ async function resolveConfiguredVoiceModelDefaultRef<
 }
 
 export async function buildTalkRealtimeConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   requestedProvider?: string,
   requestedModel?: string,
 ) {
@@ -203,7 +203,7 @@ export async function buildTalkRealtimeConfig(
 }
 
 export async function buildTalkTranscriptionConfig(
-  config: AurotroneConfig,
+  config: MaxConfig,
   requestedProvider?: string,
   requestedModel?: string,
   agentId?: string,
@@ -276,7 +276,7 @@ async function configuredOrFalseAsync(
 }
 
 export async function resolveConfiguredRealtimeTranscriptionProvider(params: {
-  config: AurotroneConfig;
+  config: MaxConfig;
   configuredProviderId?: string;
   providerConfigs: Record<string, RealtimeTranscriptionProviderConfig>;
   requestedModel?: string;
@@ -326,7 +326,7 @@ export async function resolveConfiguredRealtimeTranscriptionProvider(params: {
   throw new Error("No realtime transcription provider registered");
 }
 
-export async function resolveLocalRecordingCaptionModel(config: AurotroneConfig, agentId: string) {
+export async function resolveLocalRecordingCaptionModel(config: MaxConfig, agentId: string) {
   const selection = await buildTalkTranscriptionConfig(config, undefined, undefined, agentId);
   if (selection.source === "media-understanding") {
     return undefined;
@@ -359,12 +359,12 @@ export async function resolveLocalRecordingCaptionModel(config: AurotroneConfig,
 }
 
 const DEFAULT_REALTIME_INSTRUCTIONS = [
-  "You are Aurotrone's realtime voice interface. Keep spoken replies concise.",
-  `If the user asks for code, repository state, files, current Aurotrone context, tool-backed actions, or deeper reasoning, call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} and then summarize the result naturally.`,
-  `Do not claim you cannot use tools, perform actions, or reach Aurotrone unless ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} returns that failure.`,
-  `When ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} is in progress, speak one brief acknowledgement such as "Let me check that for you", then wait for the final Aurotrone result before answering with the actual result.`,
-  `If Aurotrone is already working through ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} and the user asks in any language for progress, cancellation, a redirect/change, or a follow-up, call ${REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME} with the semantic mode.`,
-  "For greetings and casual chatter while Aurotrone is working, answer naturally and do not redirect the active work.",
+  "You are Max's realtime voice interface. Keep spoken replies concise.",
+  `If the user asks for code, repository state, files, current Max context, tool-backed actions, or deeper reasoning, call ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} and then summarize the result naturally.`,
+  `Do not claim you cannot use tools, perform actions, or reach Max unless ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} returns that failure.`,
+  `When ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} is in progress, speak one brief acknowledgement such as "Let me check that for you", then wait for the final Max result before answering with the actual result.`,
+  `If Max is already working through ${REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME} and the user asks in any language for progress, cancellation, a redirect/change, or a follow-up, call ${REALTIME_VOICE_AGENT_CONTROL_TOOL_NAME} with the semantic mode.`,
+  "For greetings and casual chatter while Max is working, answer naturally and do not redirect the active work.",
 ].join(" ");
 
 export function buildRealtimeInstructions(configuredInstructions?: string): string {

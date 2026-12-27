@@ -14,16 +14,16 @@ import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent
 import * as directoryDurability from "../../infra/directory-durability.js";
 import { createVerifiedSqliteSnapshot } from "../../infra/sqlite-snapshot.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
 import {
-  closeAurotroneAgentDatabaseByPathAsync,
-  closeAurotroneAgentDatabasesAsync,
-  closeAurotroneAgentDatabasesForTest,
-  openAurotroneAgentDatabase,
-  resolveIncognitoAurotroneAgentSqlitePath,
-  runAurotroneAgentWriteTransaction,
-} from "../../state/aurotrone-agent-db.js";
-import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+  closeMaxAgentDatabaseByPathAsync,
+  closeMaxAgentDatabasesAsync,
+  closeMaxAgentDatabasesForTest,
+  openMaxAgentDatabase,
+  resolveIncognitoMaxAgentSqlitePath,
+  runMaxAgentWriteTransaction,
+} from "../../state/max-agent-db.js";
+import { closeMaxStateDatabaseByPathAsync } from "../../state/max-state-db.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
@@ -102,7 +102,7 @@ let seedStorePath: string | undefined;
 const seedDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
     if (seedStorePath) {
-      await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(seedStorePath, "main");
     }
     cleanup();
     seed = undefined;
@@ -123,14 +123,14 @@ afterEach(async () => {
   for (const storePath of stores.splice(0)) {
     await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: storePath });
   }
-  await closeAurotroneAgentDatabasesAsync();
-  closeAurotroneAgentDatabasesForTest();
+  await closeMaxAgentDatabasesAsync();
+  closeMaxAgentDatabasesForTest();
   tempDirs.cleanup();
 });
 
 beforeAll(async () => {
-  const root = seedDirs.make("aurotrone-cold-lifecycle-seed-");
-  seedStorePath = path.join(root, "aurotrone-agent.sqlite");
+  const root = seedDirs.make("max-cold-lifecycle-seed-");
+  seedStorePath = path.join(root, "max-agent.sqlite");
   let fixture: Fixture;
   try {
     fixture = await createColdCurrentSession(seedStorePath);
@@ -138,12 +138,12 @@ beforeAll(async () => {
     try {
       await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: seedStorePath });
     } finally {
-      await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(seedStorePath, "main");
     }
   }
   expect(fixture.descriptor.storage).toBe("file");
   setColdArchiveTime({ agentId: "main", path: seedStorePath }, 1);
-  await closeAurotroneAgentDatabaseByPathAsync(seedStorePath, "main");
+  await closeMaxAgentDatabaseByPathAsync(seedStorePath, "main");
   const snapshotPath = path.join(root, "seed.sqlite");
   await createVerifiedSqliteSnapshot({
     sourcePath: seedStorePath,
@@ -160,7 +160,7 @@ beforeAll(async () => {
 });
 
 async function createColdCurrentSession(
-  storePath = path.join(tempDirs.make("aurotrone-cold-lifecycle-"), "aurotrone-agent.sqlite"),
+  storePath = path.join(tempDirs.make("max-cold-lifecycle-"), "max-agent.sqlite"),
 ) {
   if (seed) {
     stores.push(storePath);
@@ -200,7 +200,7 @@ async function createColdCurrentSession(
       }),
     ).resolves.toMatchObject({ archivedTranscripts: 1 });
   }
-  const database = () => openAurotroneAgentDatabase(options).db;
+  const database = () => openMaxAgentDatabase(options).db;
   const descriptor = readSessionColdTranscript(database(), scope.sessionId);
   if (!descriptor) {
     throw new Error("Expected cold current transcript");
@@ -292,13 +292,13 @@ it.each<[string, string | undefined, Partial<SessionEntry>]>([
   ["initialization pending", "selected", { initializationPending: true }],
 ])("refuses memory compaction after %s", async (_change, selectedRevision, patch) => {
   const agentId = "main";
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-incognito-compact-authority-") };
+  const env = { MAX_STATE_DIR: tempDirs.make("max-incognito-compact-authority-") };
   const scope = {
     agentId,
     env,
     sessionId: "incognito-manual-compact",
     sessionKey: "agent:main:dashboard:incognito-manual-compact",
-    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
+    storePath: resolveIncognitoMaxAgentSqlitePath({ agentId, env }),
   };
   const initialEntry = {
     sessionId: scope.sessionId,
@@ -335,11 +335,11 @@ function createCompactAuthority(
   denied = false,
   selected: { lifecycleRevision?: string } = fixture.entry,
 ) {
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: fixture.scope.agentId,
     path: realpathSync(fixture.scope.storePath),
   });
-  const identity = readAurotroneAgentDatabaseIdentity(database);
+  const identity = readMaxAgentDatabaseIdentity(database);
   const expected = { ...fixture.entry, label: denied ? "required grant" : undefined };
   let current = true;
   const refuse = (): never => {
@@ -457,7 +457,7 @@ async function runAction(action: Action, fixture: Fixture) {
     case "cross-store parent fork": {
       const targetStorePath =
         action === "cross-store parent fork"
-          ? path.join(tempDirs.make("aurotrone-cold-parent-target-"), "aurotrone-agent.sqlite")
+          ? path.join(tempDirs.make("max-cold-parent-target-"), "max-agent.sqlite")
           : undefined;
       if (targetStorePath) {
         stores.push(targetStorePath);
@@ -642,7 +642,7 @@ describe("cold current transcript lifecycle", () => {
         },
       ],
     });
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (db) => retainSessionColdFilesForReset(db, descriptor, chunks),
       { agentId: scope.agentId, path: scope.storePath },
     );
@@ -708,8 +708,8 @@ describe("cold current transcript lifecycle", () => {
     await expect(runSessionColdStorageMaintenance({ config })).resolves.toMatchObject({
       archivedTranscripts: 0,
     });
-    const stateDir = tempDirs.make("aurotrone-detach-pins-");
-    await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
+    const stateDir = tempDirs.make("max-detach-pins-");
+    await withEnvAsync({ MAX_STATE_DIR: stateDir }, async () => {
       try {
         const profile = ensureProfileForEmail("pin@example.test");
         await expect(
@@ -720,7 +720,7 @@ describe("cold current transcript lifecycle", () => {
         await expectDetachmentSkipped(enabled);
         expect(loadSessionEntry(scope)?.sessionId).toBe(scope.sessionId);
       } finally {
-        await closeAurotroneStateDatabaseByPathAsync(path.join(stateDir, "aurotrone.sqlite"));
+        await closeMaxStateDatabaseByPathAsync(path.join(stateDir, "max.sqlite"));
       }
     });
   });
@@ -1090,7 +1090,7 @@ describe("cold current transcript lifecycle", () => {
         identity,
         encoded: prepareConversationIdentities([identity]),
       }));
-      runAurotroneAgentWriteTransaction((database) => {
+      runMaxAgentWriteTransaction((database) => {
         for (const { identity, encoded } of preparedConversations) {
           upsertConversationIdentities(database, encoded, 1);
           linkSessionConversation({
@@ -1115,7 +1115,7 @@ describe("cold current transcript lifecycle", () => {
       let changed = false;
       let inCommitGrant = false;
       const revokeBinding = () => {
-        runAurotroneAgentWriteTransaction((database) => {
+        runMaxAgentWriteTransaction((database) => {
           linkSessionConversation({
             database,
             sessionId: sourceScope.sessionId,
@@ -1252,7 +1252,7 @@ describe("cold current transcript lifecycle", () => {
       const archiveBefore = await fs.readFile(fixture.archivePath);
       const sourceScope = {
         ...fixture.scope,
-        storePath: path.join(tempDirs.make("aurotrone-compact-source-"), "aurotrone-agent.sqlite"),
+        storePath: path.join(tempDirs.make("max-compact-source-"), "max-agent.sqlite"),
       };
       stores.push(sourceScope.storePath);
       const sourceEntry = fixture.entry;

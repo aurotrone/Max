@@ -1,5 +1,5 @@
 {
-  "name": "@aurotrone/session-url-contract",
+  "name": "@max/session-url-contract",
   "version": "0.0.0-private",
   "private": true,
   "type": "module",
@@ -11,6 +11,6 @@
     "./share-build": "./src/share-build.ts"
   },
   "dependencies": {
-    "@aurotrone/normalization-core": "workspace:*"
+    "@max/normalization-core": "workspace:*"
   }
 }

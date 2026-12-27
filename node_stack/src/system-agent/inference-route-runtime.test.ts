@@ -19,7 +19,7 @@ import { runSystemAgentWithInference } from "../commands/system-agent-with-infer
 import { mutateConfigFile, readConfigFileSnapshot } from "../config/config.js";
 import * as configModule from "../config/config.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
@@ -93,7 +93,7 @@ async function configuredRoute(
 }
 
 function directAuth(
-  route: { runConfig: AurotroneConfig | undefined; agentDir?: string },
+  route: { runConfig: MaxConfig | undefined; agentDir?: string },
   store: AuthProfileStore = { version: 1, profiles: {} },
   allowAuthProfileFallback = false,
 ) {
@@ -117,7 +117,7 @@ function bindRoute(
     configuredRoute: route,
     executionRoute: route,
     auth: {
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       ...modelTransport,
       authFingerprint,
       ...(authProfileId ? { authProfileId } : {}),
@@ -131,7 +131,7 @@ async function readRuntime() {
   return snapshot.runtimeConfig ?? snapshot.config;
 }
 
-const saveConfig = (config: AurotroneConfig) => fs.writeFile(configPath, JSON.stringify(config));
+const saveConfig = (config: MaxConfig) => fs.writeFile(configPath, JSON.stringify(config));
 
 async function activate() {
   const snapshot = await readSnapshot();
@@ -160,11 +160,11 @@ function storeKey(value: string) {
 }
 
 beforeEach(async () => {
-  temp = await createTempHomeEnv("aurotrone-setup-runtime-");
-  configPath = path.join(temp.home, ".aurotrone", "aurotrone.json");
-  vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-  vi.stubEnv("AUROTRONE_SECRET_SENTINELS", "1");
-  const config: AurotroneConfig = {
+  temp = await createTempHomeEnv("max-setup-runtime-");
+  configPath = path.join(temp.home, ".max", "max.json");
+  vi.stubEnv("MAX_CONFIG_PATH", configPath);
+  vi.stubEnv("MAX_SECRET_SENTINELS", "1");
+  const config: MaxConfig = {
     plugins: { enabled: false },
     agents: {
       defaults: { model: "fixture/test-model" },
@@ -382,7 +382,7 @@ it.each([
       );
       expect(looksLikeSecretSentinel(auth.apiKey ?? "")).toBe(true);
       params.onSuccessfulAuthBinding?.({
-        agentHarnessId: "aurotrone",
+        agentHarnessId: "max",
         ...modelTransport,
         authFingerprint: fingerprintResolvedProviderAuth(auth),
       });
@@ -438,7 +438,7 @@ it.each([
         const snapshot = await readSnapshot();
         expect(snapshot.runtimeConfig).not.toEqual(snapshot.sourceConfig);
         expect(snapshot.sourceConfig.agents?.defaults?.maxConcurrent).toBeUndefined();
-        expect(binding.execution.runConfig.agents?.entries).toHaveProperty("aurotrone");
+        expect(binding.execution.runConfig.agents?.entries).toHaveProperty("max");
         expect(binding.execution.runConfig.agents?.defaults?.maxConcurrent).toBeGreaterThan(0);
         expect(
           resolveManagedSecretRefRuntimeProviderAuth({
@@ -456,7 +456,7 @@ it.each([
         expect(attemptedOwners).toEqual(["main", "engineering"]);
         expect(boundVerification.binding.execution.agentId).toBe("engineering");
         expect(
-          boundVerification.binding.execution.runConfig.agents?.entries?.aurotrone?.params,
+          boundVerification.binding.execution.runConfig.agents?.entries?.max?.params,
         ).toEqual({
           temperature: 0.1,
         });
@@ -510,7 +510,7 @@ const probeWithSecretRefKey: typeof runEmbeddedAgentOwner = async (params) => {
   const auth = await directAuth({ runConfig: params.config, agentDir: params.agentDir });
   expect(looksLikeSecretSentinel(auth.apiKey ?? "")).toBe(true);
   params.onSuccessfulAuthBinding?.({
-    agentHarnessId: "aurotrone",
+    agentHarnessId: "max",
     ...modelTransport,
     authFingerprint: fingerprintResolvedProviderAuth(auth),
   });
@@ -524,7 +524,7 @@ it.each(["only the provider key", "an unrelated broken skill key"])(
       const cfg = (await readSnapshot()).sourceConfig;
       cfg.skills = {
         entries: { weather: { apiKey: { ...secretRef, id: "MISSING_SKILL_KEY" } } },
-      } as AurotroneConfig["skills"];
+      } as MaxConfig["skills"];
       await saveConfig(cfg);
     }
     clearSecretsRuntimeSnapshot();
@@ -536,7 +536,7 @@ it.each(["only the provider key", "an unrelated broken skill key"])(
 
     expect(error).not.toHaveBeenCalled();
     expect(vi.mocked(runSystemAgent)).toHaveBeenCalledTimes(1);
-    const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+    const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
     expect(saved.models?.providers?.fixture?.apiKey).toEqual(secretRef);
   },
 );
@@ -586,7 +586,7 @@ it("standalone setup keeps a plain provider key working beside a fail-closed Gat
   vi.mocked(runEmbeddedAgentOwner).mockImplementation(async (params) => {
     const auth = await directAuth({ runConfig: params.config, agentDir: params.agentDir });
     params.onSuccessfulAuthBinding?.({
-      agentHarnessId: "aurotrone",
+      agentHarnessId: "max",
       ...modelTransport,
       authFingerprint: fingerprintResolvedProviderAuth(auth),
     });
@@ -616,6 +616,6 @@ it("standalone setup still verifies the SecretRef key after a session config wri
   await expect(verifySetupInference({ runtime: createNonExitingRuntime() })).resolves.toMatchObject(
     { ok: true, modelRef: "fixture/test-model" },
   );
-  const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+  const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
   expect(saved.models?.providers?.fixture?.apiKey).toEqual(secretRef);
 });

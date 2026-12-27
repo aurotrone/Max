@@ -178,12 +178,12 @@ const roles = new Set([
   "swcd",
   "testmanagerd",
   "xctest",
-  "Aurotrone",
-  "AurotroneUITests-Runner",
+  "Max",
+  "MaxUITests-Runner",
 ]);
 
 export function markIosResourcePhase(label) {
-  const file = process.env.AUROTRONE_IOS_RESOURCE_PHASE_PATH;
+  const file = process.env.MAX_IOS_RESOURCE_PHASE_PATH;
   if (file) {
     try {
       writeFileSync(file, phases.has(label) ? label : "other");
@@ -344,7 +344,7 @@ function startTimeline(output) {
   try {
     mkdirSync(path.dirname(output), { recursive: true });
     writeFileSync(output, "", { mode: 0o600 });
-    phaseDir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-ios-resource-"));
+    phaseDir = mkdtempSync(path.join(os.tmpdir(), "max-ios-resource-"));
   } catch {
     return null;
   }
@@ -601,7 +601,7 @@ function main() {
     return;
   }
   let timeline;
-  if (process.env.AUROTRONE_IOS_RESOURCE_DIAGNOSTICS !== "0") {
+  if (process.env.MAX_IOS_RESOURCE_DIAGNOSTICS !== "0") {
     try {
       timeline = startTimeline(output);
     } catch {}
@@ -612,9 +612,9 @@ function main() {
     }
   }
   const env = { ...process.env };
-  delete env.AUROTRONE_IOS_RESOURCE_PHASE_PATH;
+  delete env.MAX_IOS_RESOURCE_PHASE_PATH;
   if (timeline) {
-    env.AUROTRONE_IOS_RESOURCE_PHASE_PATH = timeline.phaseFile;
+    env.MAX_IOS_RESOURCE_PHASE_PATH = timeline.phaseFile;
   }
   const child = childProcess.spawn(command, args, {
     stdio: "inherit",

@@ -1,13 +1,13 @@
-# `@aurotrone/gateway-client`
+# `@max/gateway-client`
 
-Reference WebSocket client for the Aurotrone Gateway protocol. It provides the
-connection state machine used by Aurotrone's own Node and browser clients:
+Reference WebSocket client for the Max Gateway protocol. It provides the
+connection state machine used by Max's own Node and browser clients:
 challenge-based authentication, typed protocol frames, request correlation,
 timeouts, reconnect backoff, device-token handling, and event delivery.
 
 The current wire protocol is version 4. General clients must advertise exactly v4 with
 `minProtocol: 4` and `maxProtocol: 4`. See the
-[Gateway protocol specification](https://docs.aurotrone.ai/gateway/protocol) for
+[Gateway protocol specification](https://docs.max.ai/gateway/protocol) for
 the complete handshake, authentication, role, scope, and method contracts.
 Exact node identities (`role: "node"` plus `mode: "node"`) and diagnostic clients
 can use v3. The built-in node host starts with an exact v4 envelope, then retries
@@ -19,8 +19,8 @@ same bounded negotiation.
 
 ## Versioning
 
-Package versions follow the Aurotrone calendar release train: `YYYY.M.PATCH`,
-including the Aurotrone prerelease suffix when applicable. The package version is
+Package versions follow the Max calendar release train: `YYYY.M.PATCH`,
+including the Max prerelease suffix when applicable. The package version is
 separate from the Gateway's current wire protocol number reported in `hello-ok`.
 
 ## Install
@@ -28,12 +28,12 @@ separate from the Gateway's current wire protocol number reported in `hello-ok`.
 Use the verified stable release with exact pins:
 
 ```bash
-npm install --save-exact @aurotrone/gateway-client@2026.8.1 @aurotrone/gateway-protocol@2026.8.1
+npm install --save-exact @max/gateway-client@2026.8.1 @max/gateway-protocol@2026.8.1
 ```
 
-See the [installation guide](https://docs.aurotrone.ai/gateway/clients#install-the-packages)
+See the [installation guide](https://docs.max.ai/gateway/clients#install-the-packages)
 for package/wire-version rules and recovery from reserved `0.0.0` artifacts.
-Test it with the Gateway version you deploy; the root `aurotrone` CLI has its own
+Test it with the Gateway version you deploy; the root `max` CLI has its own
 package versions and dist-tags.
 
 This release declares Node.js `>=22.19.0`. Node consumers use the `ws` transport
@@ -43,7 +43,7 @@ WebSocket through the browser-safe protocol client surface.
 For device-authenticated Node connections, supply `deviceIdentity` (or
 `hostDeps.loadOrCreateDeviceIdentity`) and the `hostDeps.signDevicePayload` and
 `hostDeps.publicKeyRawBase64UrlFromPem` callbacks. The host also owns device-token
-storage through `GatewayClientHostDeps`; the package does not load Aurotrone's
+storage through `GatewayClientHostDeps`; the package does not load Max's
 local identity or credentials automatically.
 
 Token storage callbacks may return their existing synchronous result or a
@@ -79,28 +79,28 @@ transport lifetime and retains the host's normal storage admission checks.
 
 ## Entry points
 
-- `@aurotrone/gateway-client` exports the Node `GatewayClient`, device-auth
+- `@max/gateway-client` exports the Node `GatewayClient`, device-auth
   helpers, readiness helpers, and timeout utilities.
-- `@aurotrone/gateway-client/browser` exports the browser-safe protocol client,
+- `@max/gateway-client/browser` exports the browser-safe protocol client,
   browser device-auth lifecycle, reconnect policy, and lightweight protocol
   constants. Its module graph does not import Node built-ins or `ws`.
-- `@aurotrone/gateway-client/readiness` exports helpers that delay client startup
+- `@max/gateway-client/readiness` exports helpers that delay client startup
   until the event loop can process Gateway IO.
-- `@aurotrone/gateway-client/timeouts` exports timeout constants and safe timer
+- `@max/gateway-client/timeouts` exports timeout constants and safe timer
   resolution helpers.
-- `@aurotrone/gateway-client/websocket-data` converts every Node `ws` raw-data
+- `@max/gateway-client/websocket-data` converts every Node `ws` raw-data
   shape to UTF-8 text.
 
 ## Node quickstart
 
 ```ts
-import { GatewayClient } from "@aurotrone/gateway-client";
-import { PROTOCOL_VERSION } from "@aurotrone/gateway-protocol/version";
+import { GatewayClient } from "@max/gateway-client";
+import { PROTOCOL_VERSION } from "@max/gateway-protocol/version";
 
 const connected = Promise.withResolvers<void>();
 const client = new GatewayClient({
   url: "ws://127.0.0.1:18789",
-  token: process.env.AUROTRONE_GATEWAY_TOKEN,
+  token: process.env.MAX_GATEWAY_TOKEN,
   minProtocol: PROTOCOL_VERSION, // v4
   maxProtocol: PROTOCOL_VERSION, // v4
   onHelloOk: () => connected.resolve(),
@@ -127,7 +127,7 @@ Gateway accepts a compatible connection, so requests should wait for that callba
 This loopback example uses the default `gateway-client` / `backend` identity.
 It is not a device-pairing example. UI clients should declare their actual `mode`
 and supply the device-auth host callbacks described above; see
-[device identity and pairing](https://docs.aurotrone.ai/gateway/protocol#device-identity-and-pairing).
+[device identity and pairing](https://docs.max.ai/gateway/protocol#device-identity-and-pairing).
 
 For remote connections, prefer `wss://`. The Node client also accepts plaintext
 `ws://` by default for loopback, private/link-local/CGNAT IP addresses, and
@@ -137,7 +137,7 @@ without transport security.
 
 ## Browser clients
 
-Import `@aurotrone/gateway-client/browser` when the host owns the WebSocket
+Import `@max/gateway-client/browser` when the host owns the WebSocket
 adapter and device-key storage. The browser entry includes
 `GatewayProtocolClient` and `GatewayBrowserDeviceAuthLifecycle`; it deliberately
 omits the Node transport, TLS fingerprint handling, and private-network address
@@ -196,7 +196,7 @@ retain their ownership and ordering.
 
 The defaults table and the server policy fields that can replace
 pre-handshake values are documented in the
-[Gateway protocol specification](https://docs.aurotrone.ai/gateway/protocol#client-constants).
+[Gateway protocol specification](https://docs.max.ai/gateway/protocol#client-constants).
 
 Use the `./timeouts` entry point when a host must align readiness or watchdog
 budgets with these defaults. Use the `./readiness` entry point when startup must
@@ -226,7 +226,7 @@ a baseline returns `undefined`; recover the connection instead of displaying
 an incomplete answer. `reduceSessionProjectionRunEvent` uses the same merge
 operation for clients using the shared session projection.
 
-The high-level `@aurotrone/sdk` retains reconstructed chat and assistant-item text
+The high-level `@max/sdk` retains reconstructed chat and assistant-item text
 in its normalized run-event replay, so late readers can recover the text after the initial wire
 snapshot is evicted. Its `rawEvents()` and each normalized event's `raw` field
 still expose the original wire event, including omitted `message` fields.
@@ -261,7 +261,7 @@ returning a run iterator cancels its recovery work.
 
 Reconnect retires old text baselines. Ending the transport event stream also
 releases outstanding-run protection, retaining only bounded replay. Custom
-`AurotroneTransport` implementations must deliver terminal outcomes or end a
+`MaxTransport` implementations must deliver terminal outcomes or end a
 retired event stream; the generic transport interface does not expose reconnect
 notifications and does not receive this automatic reconciliation.
 Confirmed session unsubscribe also releases that session's baseline protection;
@@ -275,15 +275,15 @@ a baseline with a known agent owner.
 
 ## Bundled internals
 
-The retry supervisor and the small `@aurotrone/net-policy/ip` implementation are
+The retry supervisor and the small `@max/net-policy/ip` implementation are
 inlined into the published JavaScript and declarations. They are implementation
 details, not public exports or supported API surfaces. `ipaddr.js` remains an
 external dependency because the inlined IP helpers use its public runtime and
 types.
 
-`ws`, `@aurotrone/gateway-protocol`, and `ipaddr.js` remain external in the
+`ws`, `@max/gateway-protocol`, and `ipaddr.js` remain external in the
 published distribution. Consumers should import protocol types and constants
-from `@aurotrone/gateway-protocol`, not from bundled implementation paths.
+from `@max/gateway-protocol`, not from bundled implementation paths.
 
 ## Contract notes
 

@@ -15,14 +15,14 @@ for (const [method, key] of [["warn", "warnings"], ["error", "errors"]]) {
   console[method] = (...args) => diagnostics[key].push(args.join(" "));
 }`;
 const warning = (reason: string) =>
-  `[update:warning:candidate-config-read-failed] Candidate config read failed: ${reason}. The existing service definition was left unchanged. After the update finishes, run aurotrone gateway install --force with the same --profile or --dev option as this update to refresh it.`;
+  `[update:warning:candidate-config-read-failed] Candidate config read failed: ${reason}. The existing service definition was left unchanged. After the update finishes, run max gateway install --force with the same --profile or --dev option as this update to refresh it.`;
 const simpleRuntime = (before = "", value = "{ valid: true }", factory = false) => `${before}
 const snapshot = () => (${value});
 export function createConfigIO() { return { loadConfig: snapshot${factory ? ", readConfigFileSnapshot: async () => snapshot()" : ""} }; }
 export async function readConfigFileSnapshot() { return snapshot(); }
 export function readCurrentConfigForPolicyCheck() { return snapshot(); }`;
 async function candidateFixture(code: string, files: Record<string, string> = {}, nestedPath = "") {
-  const root = path.join(tempDirs.make("aurotrone-update-config-"), nestedPath);
+  const root = path.join(tempDirs.make("max-update-config-"), nestedPath);
   const dist = path.join(root, "dist");
   for (const [name, contents] of Object.entries({
     "package.json": '{"type":"module"}',
@@ -51,7 +51,7 @@ function runScript(
     cwd,
     encoding: "utf8",
     timeout,
-    env: { ...process.env, NODE_OPTIONS: "", AUROTRONE_UPDATE_IN_PROGRESS: "1", ...env },
+    env: { ...process.env, NODE_OPTIONS: "", MAX_UPDATE_IN_PROGRESS: "1", ...env },
   });
   expect(result.status, result.stderr).toBe(0);
   expect(result.stderr).toBe("");
@@ -82,8 +82,8 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   return result;
 } });
 const parent = await import(${moduleUrl(parentAlias)});
-process.env.AUROTRONE_CONFIG_READ_CHILD = "1";
-const reader = await import(${moduleUrl(alias, "?aurotrone-config-read=1")});
+process.env.MAX_CONFIG_READ_CHILD = "1";
+const reader = await import(${moduleUrl(alias, "?max-config-read=1")});
 assert.deepEqual(await reader.readConfigFileSnapshot(), { valid: true });
 assert.deepEqual(reader.createConfigIO().loadConfig(), { valid: true });
 assert.deepEqual(reader.readCurrentConfigForPolicyCheck(), { valid: true });
@@ -97,8 +97,8 @@ assert.equal(spawns, 0);`;
       "[update:warning:candidate-config-read-recursion] A config reader child cannot launch another reader.",
     ),
     {
-      AUROTRONE_STATE_DIR: root,
-      AUROTRONE_CONFIG_READ_CHILD: "",
+      MAX_STATE_DIR: root,
+      MAX_CONFIG_READ_CHILD: "",
     },
     undefined,
     10_000,
@@ -121,7 +121,7 @@ assert.deepEqual(reader.createConfigIO().loadConfig(), expected);`;
 it("reports a reader exit without a result while withholding the reader's stderr", async () => {
   const { alias } = await candidateFixture(
     simpleRuntime(
-      `if (process.env.AUROTRONE_CONFIG_READ_CHILD === "1") {
+      `if (process.env.MAX_CONFIG_READ_CHILD === "1") {
   process.stderr.write("synthetic-config-secret\\n");
   process.exit(7);
 }`,
@@ -142,7 +142,7 @@ assert.throws(() => reader.readCurrentConfigForPolicyCheck(), { code: "candidate
 it("reads candidate config after a package swap without reusing the driver's dependencies", async () => {
   const { root, dist, alias } = await candidateFixture(
     `import { probePathCaseInsensitiveSync } from "handoff-dependency/advanced";
-if (process.env.AUROTRONE_CONFIG_READ_CHILD === "1") {
+if (process.env.MAX_CONFIG_READ_CHILD === "1") {
   console.log("reader stdout diagnostic");
   process.stdout.write("reader stdout chunk\\n");
 }
@@ -151,7 +151,7 @@ export const createConfigIO = (options = {}) => ({
       generation: probePathCaseInsensitiveSync(),
       pid: process.pid,
       cwd: process.cwd(),
-      selection: options.env?.AUROTRONE_CONFIG_PATH,
+      selection: options.env?.MAX_CONFIG_PATH,
       text: "🦞 café",
     }),
     readConfigFileSnapshot: async () => ({ valid: true, generation: probePathCaseInsensitiveSync() }),
@@ -184,9 +184,9 @@ const candidateBytes = await fs.readFile(candidatePath);
 const driverDependency = await import(dependency);
 assert.equal(driverDependency.generation, 1);
 await fs.writeFile(new URL(dependency), "export const generation = 2; export function probePathCaseInsensitiveSync() { return generation; }\\n");
-process.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+process.env.MAX_UPDATE_IN_PROGRESS = "1";
 const runtime = await import(${moduleUrl(alias)});
-const io = runtime.createConfigIO({ env: { ...process.env, AUROTRONE_CONFIG_PATH: "synthetic-config-selection" } });
+const io = runtime.createConfigIO({ env: { ...process.env, MAX_CONFIG_PATH: "synthetic-config-selection" } });
 const { pid, ...config } = await io.readBestEffortConfig();
 assert.notEqual(pid, process.pid);
 assert.deepEqual(config, { generation: 2, cwd: ${JSON.stringify(root)}, selection: "synthetic-config-selection", text: "🦞 café" });
@@ -214,7 +214,7 @@ assert.equal((await io.readBestEffortConfig()).generation, 2);`;
     script,
     [warning(boundedReason)],
     {
-      AUROTRONE_UPDATE_IN_PROGRESS: process.env.AUROTRONE_UPDATE_IN_PROGRESS,
+      MAX_UPDATE_IN_PROGRESS: process.env.MAX_UPDATE_IN_PROGRESS,
       NODE_DISABLE_COMPILE_CACHE: "1",
     },
     path.dirname(root),
@@ -233,7 +233,7 @@ assert.equal((await io.readBestEffortConfig()).generation, 2);`;
       [],
       {
         NODE_DISABLE_COMPILE_CACHE: "1",
-        AUROTRONE_UPDATE_IN_PROGRESS: marker,
+        MAX_UPDATE_IN_PROGRESS: marker,
       },
     );
   }

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { fetchWithZaloSendContext } from "./send-context.js";
 import type { ZaloEventMessage } from "./types.js";
 

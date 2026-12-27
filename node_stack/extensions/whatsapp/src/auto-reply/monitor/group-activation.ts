@@ -1,10 +1,10 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { normalizeGroupActivation } from "aurotrone/plugin-sdk/group-activation";
-import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { normalizeGroupActivation } from "max/plugin-sdk/group-activation";
+import { getSessionEntryAsync, resolveStorePath } from "max/plugin-sdk/session-store-runtime";
 import { resolveWhatsAppInboundPolicy } from "../../inbound-policy.js";
 
 export async function resolveGroupActivationFor(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   agentId: string;
   sessionKey: string;

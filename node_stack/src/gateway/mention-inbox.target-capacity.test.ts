@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
 import { pageNotification } from "./mention-inbox-input.js";
 import { MENTION_RETENTION_MS, type MentionStoreSource } from "./mention-inbox-store.js";
 import { commitMentionChanges, readMentionSnapshot } from "./mention-inbox-worker.js";
@@ -53,7 +53,7 @@ it("keeps every retained mention visible when query-only target aliases fill the
         ];
       }),
     );
-    const context = captureAurotroneStateWorkerContext();
+    const context = captureMaxStateWorkerContext();
     const snapshot = await readMentionSnapshot(context, -1);
     if (!snapshot) {
       throw new Error("Expected the mention fixture snapshot");

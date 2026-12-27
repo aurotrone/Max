@@ -3,9 +3,9 @@ import fs from "node:fs";
 import { getEnvironmentData } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { prepareStartupClientCredentials } from "../commands/startup-client-credentials.js";
-import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { openMaxStateDatabase } from "../state/max-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { prepareClientCredentialStoreAsync } from "./client-credential-async.js";
 import {
   assertEngineStoreExecutionAllowed,
@@ -18,7 +18,7 @@ import { resolveDatabaseFamilyEngines } from "./database-engine/registry.js";
 import { loadDeviceIdentityIfPresent, loadOrCreateDeviceIdentity } from "./device-identity.js";
 import { dropPostgresTestSchemas } from "./postgres-sync/schema-cleanup.test-support.js";
 
-const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("max.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection)("starts a restored PostgreSQL home on the first attempt", async () => {
@@ -39,15 +39,15 @@ it.skipIf(!connection)("starts a restored PostgreSQL home on the first attempt",
           postgres: config.database.postgres,
         },
         () =>
-          withAurotroneTestState({ label: "original-postgres-home" }, async (original) => {
+          withMaxTestState({ label: "original-postgres-home" }, async (original) => {
             await original.writeConfig(config);
             const identity = loadOrCreateDeviceIdentity({ env: original.env });
-            withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: original.env }));
+            withEngineStoreAdmission(() => openMaxStateDatabase({ env: original.env }));
             await closeStateDatabaseForTest();
             await prepareStartupClientCredentials({ env: original.env, config });
             await closeStateDatabaseForTest();
 
-            await withAurotroneTestState({ label: "restored-postgres-home" }, async (restored) => {
+            await withMaxTestState({ label: "restored-postgres-home" }, async (restored) => {
               fs.cpSync(original.stateDir, restored.stateDir, { recursive: true });
               expect(await prepareClientCredentialStoreAsync(restored.env)).toBe("required");
               await expect(

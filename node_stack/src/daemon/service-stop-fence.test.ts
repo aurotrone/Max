@@ -3,7 +3,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as openAuroTmp from "../infra/tmp-aurotrone-dir.js";
+import * as openAuroTmp from "../infra/tmp-max-dir.js";
 import { createManagedHandoffLeaseStore } from "../infra/update-managed-service-handoff-lease.js";
 import {
   heldServiceLockCoordinate,
@@ -68,7 +68,7 @@ const assertCurrent = () => {
 it("rechecks the original owner after systemd routing reads and before dispatch", async () => {
   vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockImplementation(async () => {
     native.active = false;
-    return { scope: "user", unitName: "aurotrone-gateway.service", unitPath: "/unused/service" };
+    return { scope: "user", unitName: "max-gateway.service", unitPath: "/unused/service" };
   });
   vi.spyOn(systemdTransport, "resolveSystemdUserTransport").mockResolvedValue(undefined);
   const dispatch = vi
@@ -124,7 +124,7 @@ it("rechecks ownership after the asynchronous Windows suppression guard", async 
   });
   await expect(
     suspendScheduledTaskAutoStartForUpdate(
-      { HOME: "/unused", AUROTRONE_WINDOWS_TASK_NAME: "Native Fence Proof" },
+      { HOME: "/unused", MAX_WINDOWS_TASK_NAME: "Native Fence Proof" },
       {
         restoreOnFailure: false,
         beforeMutation: async () => {
@@ -163,7 +163,7 @@ it.each(["suppress", "restore"] as const)(
   "refuses task %s when retained native custody appears during its guard",
   async (operation) => {
     const root = dirs.make("task-native-custody-");
-    vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
+    vi.spyOn(openAuroTmp, "resolvePreferredMaxTmpDir").mockReturnValue(root);
     const store = createManagedHandoffLeaseStore();
     const acquired = store.acquire(root, "run", { kind: "update" });
     if (acquired.kind !== "acquired") {
@@ -198,7 +198,7 @@ it.each(["suppress", "restore"] as const)(
         : resumeScheduledTaskAutoStartAfterUpdate;
     await expect(
       change(
-        { HOME: root, AUROTRONE_WINDOWS_TASK_NAME: "Native Custody Proof" },
+        { HOME: root, MAX_WINDOWS_TASK_NAME: "Native Custody Proof" },
         { beforeMutation },
       ),
     ).rejects.toThrow();

@@ -1,6 +1,6 @@
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
 
-type LearnContribution = Parameters<AurotronePluginApi["registerLearnContribution"]>[0];
+type LearnContribution = Parameters<MaxPluginApi["registerLearnContribution"]>[0];
 
 const KNOWLEDGE_LEARN_TOOL_NAMES = [
   "knowledge_attach_file",

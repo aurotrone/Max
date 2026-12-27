@@ -24,7 +24,7 @@ async function capture(
   text: string,
   scrollTo?: Locator,
 ) {
-  if (process.env.AUROTRONE_CAPTURE_UI_PROOF !== "1") {
+  if (process.env.MAX_CAPTURE_UI_PROOF !== "1") {
     return;
   }
   const dir = createControlUiE2eArtifactDir(scope);
@@ -104,11 +104,11 @@ suite.define(() => {
           await errors.first().waitFor();
           const dialog = page.getByRole("dialog", { name: "Edit board", exact: true });
           const actionToast = dialog.locator(
-            "aurotrone-toast-host .app-toast-lane--top-center [role=alert][data-active=true]",
+            "max-toast-host .app-toast-lane--top-center [role=alert][data-active=true]",
           );
           expect(await actionToast.textContent()).toContain("Board name is reserved");
           expect(await errors.count()).toBe(1);
-          expect(await page.locator("aurotrone-toast-host").count()).toBe(1);
+          expect(await page.locator("max-toast-host").count()).toBe(1);
           expect(await name.inputValue()).toBe("Reserved name");
           expect(await form.getByRole("button", { name: "Save", exact: true }).isEnabled()).toBe(
             true,
@@ -162,7 +162,7 @@ suite.define(() => {
         await persistent.waitFor();
         const retry = surface.getByRole("button", { name: "Retry", exact: true });
         expect(await retry.isVisible()).toBe(true);
-        expect(await page.locator("aurotrone-toast-host [role=alert]").count()).toBe(0);
+        expect(await page.locator("max-toast-host [role=alert]").count()).toBe(0);
         await capture(
           page,
           surface,
@@ -190,7 +190,7 @@ suite.define(() => {
           message: "Board refresh unavailable",
         });
         const arrival = page
-          .locator("aurotrone-toast-host .app-toast-lane--top-right")
+          .locator("max-toast-host .app-toast-lane--top-right")
           .getByRole("alert")
           .filter({ hasText: "Board refresh unavailable" });
         await arrival.waitFor();

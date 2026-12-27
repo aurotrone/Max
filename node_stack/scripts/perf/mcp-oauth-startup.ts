@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { PluginManifestRegistry } from "../../src/plugins/manifest-registry.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -40,9 +40,9 @@ await mkdir(output);
 const stateDir = path.join(output, "state");
 await mkdir(stateDir);
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: stateDir,
-  AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
-  AUROTRONE_HOME: path.join(output, "home"),
+  MAX_STATE_DIR: stateDir,
+  MAX_CONFIG_PATH: path.join(stateDir, "max.json"),
+  MAX_HOME: path.join(output, "home"),
 });
 let initializes = 0;
 const server = createServer((request, response) => {
@@ -63,7 +63,7 @@ assert(address && typeof address !== "string");
 const manifestRegistry: PluginManifestRegistry = {
   plugins: Array.from({ length: 40 }, (_, index) => ({
     id: `synthetic-${index}`,
-    format: "aurotrone",
+    format: "max",
     channels: [],
     providers: [],
     cliBackends: [],
@@ -72,11 +72,11 @@ const manifestRegistry: PluginManifestRegistry = {
     origin: "config",
     rootDir: path.join(output, `plugin-${index}`),
     source: path.join(output, `plugin-${index}/index.js`),
-    manifestPath: path.join(output, `plugin-${index}/aurotrone.plugin.json`),
+    manifestPath: path.join(output, `plugin-${index}/max.plugin.json`),
   })),
   diagnostics: [],
 };
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   plugins: {
     entries: Object.fromEntries(manifestRegistry.plugins.map(({ id }) => [id, { enabled: true }])),
   },
@@ -90,7 +90,7 @@ const cfg: AurotroneConfig = {
     },
   },
 };
-await writeFile(process.env.AUROTRONE_CONFIG_PATH!, JSON.stringify(cfg));
+await writeFile(process.env.MAX_CONFIG_PATH!, JSON.stringify(cfg));
 const sourceUrl = (relative: string) => pathToFileURL(path.join(root, relative)).href;
 const { createSessionMcpRuntime } = (await import(
   sourceUrl("src/agents/agent-bundle-mcp-runtime.ts")
@@ -102,8 +102,8 @@ const { resetMcpStartupBackoff } = (await import(
   sourceUrl("src/agents/mcp-startup-backoff.ts")
 )) as typeof import("../../src/agents/mcp-startup-backoff.js");
 const database = (await import(
-  sourceUrl("src/state/aurotrone-state-db.ts")
-)) as typeof import("../../src/state/aurotrone-state-db.js");
+  sourceUrl("src/state/max-state-db.ts")
+)) as typeof import("../../src/state/max-state-db.js");
 const logging = (await import(
   sourceUrl("src/logging/logger.ts")
 )) as typeof import("../../src/logging/logger.js");
@@ -197,7 +197,7 @@ try {
 } finally {
   resetMcpStartupBackoff();
   inspector.disconnect();
-  await database.closeAurotroneStateDatabaseAsync();
+  await database.closeMaxStateDatabaseAsync();
   server.closeAllConnections();
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));

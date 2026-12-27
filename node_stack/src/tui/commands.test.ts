@@ -31,7 +31,7 @@ describe("parseCommand", () => {
   });
   it("accepts but does not advertise the retired alias", () => {
     expect(parseCommand("/crestodian repair gateway")).toEqual({
-      name: "aurotrone",
+      name: "max",
       args: "repair gateway",
     });
     expect(getSlashCommands().map(({ name }) => name)).not.toContain("crestodian");
@@ -94,7 +94,7 @@ describe("getSlashCommands", () => {
     ["gpt-5.6-sol", "codex"],
     ["gpt-5.6-terra", "codex"],
     ["gpt-5.6-luna", "codex"],
-    ["gpt-5.6-luna", "aurotrone"],
+    ["gpt-5.6-luna", "max"],
   ])("offers ultra for openai/%s on %s", (model, agentRuntime) => {
     const completions = findCommand("think", {
       provider: "openai",

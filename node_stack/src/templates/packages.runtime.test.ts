@@ -19,7 +19,7 @@ import {
   hasPluginLifecycleLease,
   withPluginLifecycleLease,
 } from "../plugins/plugin-lifecycle-lease.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createStatelessTemplatePackageReceipt } from "./package-stateless-receipt.js";
@@ -49,7 +49,7 @@ vi.mock("../plugins/management-mutations.js", () => ({
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeAurotroneStateDatabaseForTest());
+afterEach(() => closeMaxStateDatabaseForTest());
 const integrity = `sha256:${"a".repeat(64)}`;
 type InstallOptions = NonNullable<Parameters<typeof installTemplatePackagesCore>[1]>;
 const realPreflightPluginInstall = preflightPluginInstall;
@@ -81,11 +81,11 @@ const inspectPluginCapabilities = (_rootDir: string, pluginId: string) => ({
 async function runtimeEnv(prefix: string, extra: NodeJS.ProcessEnv = {}) {
   const root = dirs.make(prefix);
   const env = {
-    AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
+    MAX_STATE_DIR: root,
+    MAX_CONFIG_PATH: path.join(root, "max.json"),
     ...extra,
   };
-  await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
+  await fs.writeFile(env.MAX_CONFIG_PATH, "{}");
   return { root, env };
 }
 
@@ -314,8 +314,8 @@ describe("Template committed plugin requirement handoff", () => {
   it.each([false, true])(
     "applies retained writes once after lease release (late failure=%s)",
     async (lateFailure) => {
-      const { root, env } = await runtimeEnv("aurotrone-template-runtime-");
-      Object.assign(env, { AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "bundled") });
+      const { root, env } = await runtimeEnv("max-template-runtime-");
+      Object.assign(env, { MAX_BUNDLED_PLUGINS_DIR: path.join(root, "bundled") });
       const workerEnv = { ...env };
       await withEnvAsync(env, async () => {
         let records: Record<string, PluginInstallRecord> = {};
@@ -366,7 +366,7 @@ describe("Template committed plugin requirement handoff", () => {
                 expectedIntegrity: integrity,
                 expectedPluginId: pluginId,
               });
-              expect(params.env).toEqual({ ...env, AUROTRONE_AUROHUB_URL: "http://127.0.0.1:3323" });
+              expect(params.env).toEqual({ ...env, MAX_AUROHUB_URL: "http://127.0.0.1:3323" });
               const next: Record<string, PluginInstallRecord> = {
                 ...records,
                 [pluginId]: {
@@ -437,7 +437,7 @@ describe("Template source-host plugin collision", () => {
   const pinnedBundledPlugin = {
     kind: "plugin",
     source: "aurohub",
-    ref: "@aurotrone/memory-core",
+    ref: "@max/memory-core",
     version: "2026.7.1",
     integrity,
   } as const;
@@ -455,12 +455,12 @@ describe("Template source-host plugin collision", () => {
       pluginId: "memory-core",
       packageName: pinnedBundledPlugin.ref,
       targetDir: "/tmp/memory-core",
-      artifactInspection: { format: "aurotrone" as const, mapped: ["plugin"], unavailable: [] },
+      artifactInspection: { format: "max" as const, mapped: ["plugin"], unavailable: [] },
       aurohub: { ...testPluginProbe().aurohub, aurohubPackage: pinnedBundledPlugin.ref },
     });
   });
   const sourceHostEnv = (prefix: string) =>
-    runtimeEnv(prefix, { AUROTRONE_DEV_SOURCE_ROOT: process.cwd() });
+    runtimeEnv(prefix, { MAX_DEV_SOURCE_ROOT: process.cwd() });
   const collisionDeps = {
     preflightPlugin,
     probePlugin,
@@ -605,7 +605,7 @@ describe("Template package setup and consent", () => {
             testPluginProbe({
               pluginId: "evidence",
               setup: { providers },
-              artifactInspection: { format: "aurotrone", mapped: ["plugin"], unavailable: [] },
+              artifactInspection: { format: "max", mapped: ["plugin"], unavailable: [] },
             }),
           ),
           inspectPluginCapabilities,

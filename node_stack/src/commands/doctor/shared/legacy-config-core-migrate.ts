@@ -1,10 +1,10 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { readAgentRosterProperty } from "../../../agents/agent-scope-config.js";
 import { getConfigValueAtPath } from "../../../config/config-paths.js";
 import { inheritLegacyDefaultAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { MaxConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { readPluginDoctorContracts } from "../../../plugins/doctor-contract-registry.js";
 import { runPluginSetupConfigMigrations } from "../../../plugins/setup-registry.js";
 import { migrateLegacyCommandOwners } from "../../doctor-command-owner.js";
@@ -32,7 +32,7 @@ import {
 } from "./legacy-web-tools-migrate.js";
 import { migrateReservedMcpServerNames } from "./reserved-mcp-server-name-migrate.js";
 
-function reportInvalidHeartbeatActiveHours(cfg: AurotroneConfig, warnings: string[]): void {
+function reportInvalidHeartbeatActiveHours(cfg: MaxConfig, warnings: string[]): void {
   const reportHeartbeat = (heartbeat: unknown, path: string) => {
     if (!isRecord(heartbeat) || !Object.hasOwn(heartbeat, "activeHours")) {
       return;
@@ -45,7 +45,7 @@ function reportInvalidHeartbeatActiveHours(cfg: AurotroneConfig, warnings: strin
       const field = issue.path.map(String);
       const value = JSON.stringify(getConfigValueAtPath(heartbeat, field));
       warnings.push(
-        `Kept invalid ${path}.${field.join(".")}=${value}: ${issue.message}. Heartbeat migration is deferred; fix the value, then rerun "aurotrone doctor --fix".`,
+        `Kept invalid ${path}.${field.join(".")}=${value}: ${issue.message}. Heartbeat migration is deferred; fix the value, then rerun "max doctor --fix".`,
       );
     }
   };
@@ -53,7 +53,7 @@ function reportInvalidHeartbeatActiveHours(cfg: AurotroneConfig, warnings: strin
   visitAgentEntries(cfg, (agent, path) => reportHeartbeat(agent.heartbeat, `${path}.heartbeat`));
 }
 
-function repairNullAgentWorkspaces(cfg: AurotroneConfig, changes: string[]): void {
+function repairNullAgentWorkspaces(cfg: MaxConfig, changes: string[]): void {
   let repaired = 0;
   visitAgentEntries(cfg, (agent) => {
     if (agent.workspace === null) {
@@ -77,7 +77,7 @@ export async function normalizeCompatibilityConfigValues(
     sourceRaw?: unknown;
   } = {},
 ): Promise<{
-  config: AurotroneConfigWithLegacyRoster;
+  config: MaxConfigWithLegacyRoster;
   changes: string[];
   warnings?: string[];
 }> {

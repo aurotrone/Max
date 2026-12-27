@@ -18,15 +18,15 @@ On Linux, Doctor looks for legacy user services in `$XDG_CONFIG_HOME/systemd/use
 when `XDG_CONFIG_HOME` is absolute, otherwise in `~/.config/systemd/user`. Run
 Doctor with the same `XDG_CONFIG_HOME` as your systemd user manager.
 
-Run `aurotrone gateway status --deep` to inspect the installed service and its
-runtime before choosing a recovery action. Use `aurotrone gateway install` for a
-missing service, `aurotrone gateway start` for an installed service that is not
-loaded, or `aurotrone gateway install --force` from the intended installation to
+Run `max gateway status --deep` to inspect the installed service and its
+runtime before choosing a recovery action. Use `max gateway install` for a
+missing service, `max gateway start` for an installed service that is not
+loaded, or `max gateway install --force` from the intended installation to
 replace its service definition. Externally managed services still belong to
 their supervisor.
 
 Doctor compares the service's package path and version with the active CLI.
-Standalone `aurotrone doctor --fix` and update finalization reconcile eligible,
+Standalone `max doctor --fix` and update finalization reconcile eligible,
 previously running managed services through the native installer; update-time
 Doctor only reports drift. Doctor can refresh installation-only drift in a
 verified, writable packaged service, and repairs recognized stale native policy
@@ -35,17 +35,17 @@ retries) with a backup, reporting changed keys and backup paths. Supported custo
 settings survive; unknown operator edits are left for review, and other command
 or credential changes need interactive confirmation.
 
-- With a remote Gateway profile, `aurotrone doctor --fix` leaves a stopped local
+- With a remote Gateway profile, `max doctor --fix` leaves a stopped local
   Gateway stopped.
 - In local mode, standalone repair starts the managed Gateway and verifies
   readiness when its service targets the current installation. If ownership
   cannot be verified, Doctor leaves it stopped with the reason; inspect it with
-  `aurotrone gateway status --deep` before starting it manually.
+  `max gateway status --deep` before starting it manually.
 - If a running Gateway needs a launcher change to use the active installation,
   Doctor leaves it running and refuses shared-state repair. Run Doctor from the
   installation that owns the Gateway.
 - A stopped service targeting another installation keeps its definition and stop
-  state; run the reported profile-aware `aurotrone gateway install --force` command
+  state; run the reported profile-aware `max gateway install --force` command
   from the intended installation (this may start the service). It keeps the
   service's profile and explicit port.
 - Source checkouts, deployment-owned overrides, and unavailable native inspection
@@ -64,10 +64,10 @@ macOS, failed activation restores the LaunchAgent registration so KeepAlive can
 recover, and the error says whether the job is loaded and gives a recovery
 command. Persistent bootstrap I/O failures need service diagnostics.
 
-After restoration, Doctor runs the same health probe as `aurotrone gateway start`.
+After restoration, Doctor runs the same health probe as `max gateway start`.
 If readiness is not confirmed in time, it leaves the Gateway running and warns,
-with the observed startup phase. Run `aurotrone gateway status --deep` or
-`aurotrone gateway diagnostics export` to investigate.
+with the observed startup phase. Run `max gateway status --deep` or
+`max gateway diagnostics export` to investigate.
 
 When an exited container leaves a Gateway lock in a bind-mounted state directory,
 Doctor waits up to 95 seconds for an unverifiable owner and reclaims the lock once
@@ -78,30 +78,30 @@ must stop first; Doctor names its PID. Do not delete a lock that an active Gatew
 might still own.
 
 When Doctor cannot get state ownership, it includes the schema or filesystem
-error. Manual `aurotrone doctor --fix` reports contention immediately; an
+error. Manual `max doctor --fix` reports contention immediately; an
 agent-database lease refusal names up to three holder PIDs. Inspect those
 processes before stopping them. Updater-run Doctor waits up to 20 minutes by
-default for a non-Gateway Aurotrone process, such as a CLI command, to release
+default for a non-Gateway Max process, such as a CLI command, to release
 state, printing its PID and progress (see [how updates run](/cli/update/how-updates-run#when-restart-is-skipped-or-fails)).
-A shared-state database from a newer Aurotrone build stays unchanged; rerun Doctor
+A shared-state database from a newer Max build stays unchanged; rerun Doctor
 with a build that supports it.
 
 On Windows, Doctor releases a legacy agent database lease without process-start
 identity when it predates the current boot by more than five minutes, and warns
 with the lease ID. Other such leases still block: stop the Gateway and other
-Aurotrone processes, or reboot, then rerun `aurotrone doctor --fix`.
+Max processes, or reboot, then rerun `max doctor --fix`.
 
-If Doctor's output pipe closes (for example, `aurotrone doctor --fix | head -20`)
+If Doctor's output pipe closes (for example, `max doctor --fix | head -20`)
 or it receives SIGINT, SIGTERM or SIGPIPE, it finishes in-progress repairs and
 restores the service before exiting. A repair error also restores the service.
 Doctor prints recovery instructions when it stops a managed Gateway. On Windows,
 maintenance temporarily disables the Scheduled Task's autostart; forced
 termination cannot restore it. Wait for Doctor and its children to exit, fix the
-storage or cleanup failure, then rerun `aurotrone doctor --fix` with the same
-profile. Then check `aurotrone gateway status --deep`; if still stopped, run
-`aurotrone gateway start`, which also re-enables a verified Windows Scheduled Task.
+storage or cleanup failure, then rerun `max doctor --fix` with the same
+profile. Then check `max gateway status --deep`; if still stopped, run
+`max gateway start`, which also re-enables a verified Windows Scheduled Task.
 
-For legacy services or conflicting systemd scopes, run `aurotrone doctor`
+For legacy services or conflicting systemd scopes, run `max doctor`
 interactively to review the findings and confirm supported cleanup. Cleanup
 reports what it removed or skipped; it does not guarantee a replacement service
 will be installed. Explicit repair maintenance skips this separate cleanup flow.
@@ -117,7 +117,7 @@ the failed native check:
 
 - **Linux inspection deadline expired:** the manager check ran out of time. This
   does not mean the user session bus is missing. Check the reported restoration
-  result and run `aurotrone gateway status --deep` after recovery.
+  result and run `max gateway status --deep` after recovery.
 - **Linux user session bus unavailable:** check `XDG_RUNTIME_DIR` and
   `DBUS_SESSION_BUS_ADDRESS` for the service account. A working `systemctl --user`
   command alone is insufficient: effective service inspection also uses
@@ -131,24 +131,24 @@ the failed native check:
 - **macOS system domain unavailable or system LaunchDaemon detected:** have root
   inspect `sudo launchctl print system/<label>` and stop the custom daemon through
   its deployment owner. To retain that supervisor, run Doctor as the state-owning
-  account with the existing `AUROTRONE_SERVICE_REPAIR_POLICY=external` policy.
-  Keep the same `HOME`, `AUROTRONE_STATE_DIR`, and `AUROTRONE_CONFIG_PATH` selectors
+  account with the existing `MAX_SERVICE_REPAIR_POLICY=external` policy.
+  Keep the same `HOME`, `MAX_STATE_DIR`, and `MAX_CONFIG_PATH` selectors
   used by the service. See [Existing system LaunchDaemons](/gateway#existing-system-launchdaemons).
 
-Aurotrone does not manage custom system LaunchDaemons. Running Doctor as root
+Max does not manage custom system LaunchDaemons. Running Doctor as root
 with another account's `HOME` does not add that capability and can create
 root-owned state files.
 
 For either platform, when an external supervisor owns the Gateway, have that
 owner stop it and run Doctor as the state-owning account with
-`AUROTRONE_SERVICE_REPAIR_POLICY=external`. Doctor then skips native service
+`MAX_SERVICE_REPAIR_POLICY=external`. Doctor then skips native service
 inspection and changes, but still checks Gateway, state and agent-database
 ownership. Shutdown and restart stay with the deployment owner. A failed native
 check is never treated as proof that the Gateway is stopped. Health diagnostics
 still check the selected port and a live or starting Gateway.
 
-For a system template such as `aurotrone@.service` with `User=%i`, inspection
-follows the current account's instance (`aurotrone@<user>.service`). Run Doctor as
+For a system template such as `max@.service` with `User=%i`, inspection
+follows the current account's instance (`max@<user>.service`). Run Doctor as
 that account after the system service owner stops its instance.
 
 Doctor waits up to 60 seconds for a starting local Gateway, on its first check and
@@ -182,23 +182,23 @@ source-build command. Doctor does not download a source checkout to repair a
 packaged installation.
 
 Doctor reports obsolete `cache/control-ui-assets` directories left by older
-installs. `aurotrone doctor --fix` removes them; the update command's Doctor pass
+installs. `max doctor --fix` removes them; the update command's Doctor pass
 also runs this repair. Cleanup failures are warnings and do not abort Doctor.
 
 ## Invalid Gateway tokens
 
 Doctor flags active Gateway tokens that are blank or contain the literal string
 `undefined` or `null`. The Gateway rejects these values at startup. To replace an
-inline token, run `aurotrone doctor --fix --generate-gateway-token`, then restart
+inline token, run `max doctor --fix --generate-gateway-token`, then restart
 the Gateway. For a SecretRef, rotate the external secret source instead; doctor
 preserves its reference and leaves password, `none`, and trusted-proxy auth modes
 unchanged. An absent token still uses the normal startup token generation flow.
 
-Known redaction placeholders, including `__AUROTRONE_REDACTED__`, are also invalid
+Known redaction placeholders, including `__MAX_REDACTED__`, are also invalid
 credentials. Doctor and `gateway status --deep` name the affected reference even
 if an older Gateway process still works with its previous in-memory token.
-For a store-backed Gateway token, run `aurotrone doctor --fix` (or
-`aurotrone doctor --generate-gateway-token`). Doctor backs up the database,
+For a store-backed Gateway token, run `max doctor --fix` (or
+`max doctor --generate-gateway-token`). Doctor backs up the database,
 regenerates the value, keeps the SecretRef, its `secret`/`env` kind and allowed
 hosts, and prints the backup path. Restart the Gateway, then reconnect or re-pair
 devices with the new token.
@@ -214,12 +214,12 @@ restart; Doctor preserves trusted-proxy mode instead of generating a token.
 
 ## macOS: `launchctl` env overrides
 
-If you previously ran `launchctl setenv AUROTRONE_GATEWAY_TOKEN ...` (or `...PASSWORD`), that value supplies fallback credentials when local configuration does not supply one. A configured inline credential or active SecretRef takes precedence over its matching environment fallback. A stale fallback can cause persistent "unauthorized" errors when it is selected.
+If you previously ran `launchctl setenv MAX_GATEWAY_TOKEN ...` (or `...PASSWORD`), that value supplies fallback credentials when local configuration does not supply one. A configured inline credential or active SecretRef takes precedence over its matching environment fallback. A stale fallback can cause persistent "unauthorized" errors when it is selected.
 
 ```bash
-launchctl getenv AUROTRONE_GATEWAY_TOKEN
-launchctl getenv AUROTRONE_GATEWAY_PASSWORD
+launchctl getenv MAX_GATEWAY_TOKEN
+launchctl getenv MAX_GATEWAY_PASSWORD
 
-launchctl unsetenv AUROTRONE_GATEWAY_TOKEN
-launchctl unsetenv AUROTRONE_GATEWAY_PASSWORD
+launchctl unsetenv MAX_GATEWAY_TOKEN
+launchctl unsetenv MAX_GATEWAY_PASSWORD
 ```

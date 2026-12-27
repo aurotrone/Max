@@ -1,15 +1,15 @@
-import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
-import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
+import { describeAccountSnapshot } from "max/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "max/plugin-sdk/account-id";
+import { formatAllowFromLowercase } from "max/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "aurotrone/plugin-sdk/channel-config-helpers";
-import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
-import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
-import { resolveConfiguredFromCredentialStatuses } from "aurotrone/plugin-sdk/channel-status";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+} from "max/plugin-sdk/channel-config-helpers";
+import type { ChannelDoctorAdapter } from "max/plugin-sdk/channel-contract";
+import type { ChannelPlugin } from "max/plugin-sdk/channel-core";
+import { resolveConfiguredFromCredentialStatuses } from "max/plugin-sdk/channel-status";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "max/plugin-sdk/lazy-runtime";
 import { inspectDiscordAccount } from "./account-inspect.js";
 import {
   isDiscordAccountEnabledForRuntime,
@@ -72,7 +72,7 @@ const discordDoctor: ChannelDoctorAdapter = {
 };
 
 function resolveDiscordConfigAccessorAccount(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
 }): DiscordConfigAccessorAccount {
   const accountId = normalizeAccountId(

@@ -36,7 +36,7 @@ async function prepareScripts() {
   for (const file of collectRuntimeImportClosure(process.cwd(), sourceEntries)) {
     writeAt(root, file, fs.readFileSync(path.resolve(file)));
   }
-  const dependencies = { "p-map": "*", "@aurotrone/fs-safe": "*", json5: "*" };
+  const dependencies = { "p-map": "*", "@max/fs-safe": "*", json5: "*" };
   for (const name of Object.keys(dependencies)) {
     const target = path.join(root, "node_modules", name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -85,7 +85,7 @@ async function prepareScripts() {
 }
 
 async function createLintFixture(mode: Mode, phase: string, timeout: boolean) {
-  const root = fs.realpathSync(fixture.createTempDir("aurotrone-lint-status-"));
+  const root = fs.realpathSync(fixture.createTempDir("max-lint-status-"));
   fs.cpSync(await (preparedScripts ??= prepareScripts()), root, { recursive: true });
   const write = (relative: string, content: string | Uint8Array) =>
     writeAt(root, relative, content);
@@ -175,16 +175,16 @@ process.stderr.write = (chunk, ...args) => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     CI: "false",
-    AUROTRONE_LINT_TOOL: "oxlint",
+    MAX_LINT_TOOL: "oxlint",
     FIXTURE_CONTROLLER_GUARD_EXIT: phase === "controllers" && mode === "nonzero" ? "7" : "0",
-    AUROTRONE_OXLINT_SHARDS_SERIAL: "1",
+    MAX_OXLINT_SHARDS_SERIAL: "1",
   };
   for (const key of [
     "NODE_OPTIONS",
     "NODE_PATH",
     "PNPM_CONFIG_MODULES_DIR",
     "npm_config_modules_dir",
-    "AUROTRONE_OXLINT_SKIP_PREPARE",
+    "MAX_OXLINT_SKIP_PREPARE",
   ]) {
     delete env[key];
   }
@@ -256,9 +256,9 @@ async function runLintFixture(
       ],
       {
         ...env,
-        AUROTRONE_OXLINT_SHARDS_SERIAL: parallel ? "0" : "1",
-        AUROTRONE_OXLINT_SHARD_HEARTBEAT_MS: "0",
-        AUROTRONE_OXLINT_SHARD_TIMEOUT_MS: timeout ? "1500" : "0",
+        MAX_OXLINT_SHARDS_SERIAL: parallel ? "0" : "1",
+        MAX_OXLINT_SHARD_HEARTBEAT_MS: "0",
+        MAX_OXLINT_SHARD_TIMEOUT_MS: timeout ? "1500" : "0",
       },
       undefined,
       {

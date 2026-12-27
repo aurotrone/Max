@@ -1,6 +1,6 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { moveSingleAccountChannelSectionToDefaultAccount } from "aurotrone/plugin-sdk/setup";
+import { expectDefined } from "@max/normalization-core";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { moveSingleAccountChannelSectionToDefaultAccount } from "max/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { resolveSignalAccount } from "./src/accounts.js";
@@ -8,7 +8,7 @@ import { migrateLegacySignalTransportConfig } from "./src/config-compat.js";
 import { signalDoctor } from "./src/doctor.js";
 import { signalSetupAdapter } from "./src/setup-core.js";
 
-function signalConfig(entry: Record<string, unknown>): AurotroneConfig {
+function signalConfig(entry: Record<string, unknown>): MaxConfig {
   return { channels: { signal: entry } } as never;
 }
 
@@ -21,7 +21,7 @@ describe("Signal Doctor account key repair", () => {
       textChunkLimit: 321,
       replyToMode: "off" as const,
     };
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         signal: { accounts: { "Work Phone": entry, personal: { enabled: false } } },
         telegram: { accounts: { "Work Phone": { enabled: false } } },
@@ -44,7 +44,7 @@ describe("Signal Doctor account key repair", () => {
   it.each(["Work Phone", "Default.", "!!!"])(
     "normalizeCompatibilityConfig and doctor preserve an account without its own number for %s",
     async (key) => {
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         channels: {
           signal: { account: "+12025550123", accounts: { [key]: { enabled: false } } },
         },
@@ -73,7 +73,7 @@ describe("Signal Doctor account key repair", () => {
         "Work Phone": { account: "+12025550123" },
         [key]: { account: "+12025550124" },
       };
-      const cfg: AurotroneConfig = { channels: { signal: { accounts } } };
+      const cfg: MaxConfig = { channels: { signal: { accounts } } };
       const result = normalizeCompatibilityConfig({ cfg });
       expect(result.config.channels?.signal?.accounts).toEqual(accounts);
       expect(result.changes).toEqual([]);
@@ -84,7 +84,7 @@ describe("Signal Doctor account key repair", () => {
   );
 
   it("normalizeCompatibilityConfig keeps root transport while normalizing accounts with owned numbers", () => {
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       channels: {
         signal: {
           transport: { kind: "external-native", url: "http://127.0.0.1:18996" },
@@ -351,7 +351,7 @@ describe("signal transport compatibility", () => {
     expect(result.config).toBe(cfg);
     expect(result.changes).toEqual([]);
     expect(result.warnings).toEqual([
-      "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun aurotrone doctor --fix.",
+      "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun max doctor --fix.",
     ]);
   });
 
@@ -622,17 +622,17 @@ describe("signal transport compatibility", () => {
 
 describe("Signal pending transport migration results", () => {
   const invalidPort =
-    "- channels.signal: legacy httpPort must be an integer between 1 and 65535; correct httpPort, then run aurotrone doctor --fix.";
+    "- channels.signal: legacy httpPort must be an integer between 1 and 65535; correct httpPort, then run max doctor --fix.";
   const invalidUrl =
-    "- channels.signal: legacy httpUrl is invalid; keep the current config, correct httpUrl, then run aurotrone doctor --fix.";
+    "- channels.signal: legacy httpUrl is invalid; keep the current config, correct httpUrl, then run max doctor --fix.";
   const invalidHost =
-    "- channels.signal: legacy httpHost is invalid; keep the current config, correct httpHost, then run aurotrone doctor --fix.";
+    "- channels.signal: legacy httpHost is invalid; keep the current config, correct httpHost, then run max doctor --fix.";
   const invalidSocket =
-    "- channels.signal: invalid transport.socketPath configuration; correct the socket path and remove conflicting HTTP or receiveMode on-start options, then run aurotrone doctor --fix.";
+    "- channels.signal: invalid transport.socketPath configuration; correct the socket path and remove conflicting HTTP or receiveMode on-start options, then run max doctor --fix.";
   const missingAccount =
-    "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun aurotrone doctor --fix.";
+    "- channels.signal: legacy container transport requires an account number; add channels.signal.account (or the relevant channels.signal.accounts.*.account) and rerun max doctor --fix.";
   const unavailable =
-    "- channels.signal: legacy auto transport is ambiguous while its endpoint is unavailable; bring the endpoint online and rerun aurotrone doctor --fix, or replace the retired fields with an explicit account-owned transport in aurotrone.json.";
+    "- channels.signal: legacy auto transport is ambiguous while its endpoint is unavailable; bring the endpoint online and rerun max doctor --fix, or replace the retired fields with an explicit account-owned transport in max.json.";
   const cases: Array<
     [
       string,

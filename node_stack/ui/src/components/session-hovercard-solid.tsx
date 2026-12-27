@@ -1,4 +1,4 @@
-import type { ProgressCard } from "@aurotrone/gateway-protocol";
+import type { ProgressCard } from "@max/gateway-protocol";
 import type { JSX } from "@solidjs/web";
 import { createMemo, For, Show, useContext } from "solid-js";
 import type { SessionParticipant } from "../../../packages/gateway-protocol/src/schema/session-participant.js";
@@ -300,7 +300,7 @@ function SessionAttribution(props: SessionHovercardInput) {
               when={remaining().length > 0}
               fallback={<span class="session-hovercard__attribution-others">{otherLabel()}</span>}
             >
-              <aurotrone-tooltip
+              <max-tooltip
                 class="session-hovercard__participants-tooltip"
                 prop:describe={false}
                 open-on-click
@@ -327,7 +327,7 @@ function SessionAttribution(props: SessionHovercardInput) {
                   count={otherCount()}
                   routing={props.personActivity}
                 />
-              </aurotrone-tooltip>
+              </max-tooltip>
             </Show>
           </Show>
         </span>

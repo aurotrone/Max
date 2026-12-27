@@ -1,15 +1,15 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
+import { redactSensitiveUrlLikeString } from "@max/net-policy/redact-sensitive-url";
 import {
   coerceErrorMessage as normalizeErrorMessage,
   toStringifiedError,
-} from "@aurotrone/normalization-core/error-coercion";
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+} from "@max/normalization-core/error-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import {
   resolveIntegerOption,
   resolvePositiveTimerTimeoutMs,
-} from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import type { Command } from "commander";
 import {
   GATEWAY_CLIENT_MODES,
@@ -22,7 +22,7 @@ import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text
 import { createSafeStreamWriter } from "../../packages/terminal-core/src/stream-writer.js";
 import { colorize, isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { readGatewayDispatchConfig } from "../config/gateway-dispatch-config.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   buildGatewayConnectionDetails,
   isGatewayTransportError,
@@ -85,7 +85,7 @@ type LogsCliOptions = GatewayRpcOpts & {
 type LogsRequestOptions = LogsCliOptions & {
   localPortOverride?: number;
   connection: GatewayConnectionDetails;
-  config?: AurotroneConfig;
+  config?: MaxConfig;
   localConfigUnavailable?: boolean;
 };
 
@@ -182,12 +182,12 @@ async function readSystemdJournalFallback(params: {
   }
   const limit = resolveIntegerOption(params.limit, 1, { min: 1, max: LOGS_MAX_LIMIT });
   const maxBytes = resolveIntegerOption(params.maxBytes, 1, { min: 1, max: LOGS_MAX_BYTES });
-  const unitOverride = process.env.AUROTRONE_SYSTEMD_UNIT?.trim();
+  const unitOverride = process.env.MAX_SYSTEMD_UNIT?.trim();
   const unitName = unitOverride
     ? unitOverride.endsWith(".service")
       ? unitOverride
       : `${unitOverride}.service`
-    : `${runtime.resolveGatewaySystemdServiceName(process.env.AUROTRONE_PROFILE)}.service`;
+    : `${runtime.resolveGatewaySystemdServiceName(process.env.MAX_PROFILE)}.service`;
   const source = `journalctl --user --boot --user-unit=${unitName} _PID=${service.pid}`;
   const args = [
     "--user",
@@ -292,7 +292,7 @@ export function registerLogsCli(program: Command) {
   logs.action(async (rawOpts: LogsCliOptions) => {
     const signal = getAsyncWorkSignal();
     const localPortOverride = resolveGatewayLocalPortOverride(rawOpts);
-    let config: AurotroneConfig;
+    let config: MaxConfig;
     let configUnavailable = false;
     try {
       config = readGatewayDispatchConfig();
@@ -325,7 +325,7 @@ export function registerLogsCli(program: Command) {
       void abortGatewayRecoveryProbe();
       const code = err.code ?? "EPIPE";
       const target = stream === process.stdout ? "stdout" : "stderr";
-      const message = `aurotrone logs: output ${target} closed (${code}). Stopping tail.`;
+      const message = `max logs: output ${target} closed (${code}). Stopping tail.`;
       try {
         clearActiveProgressLine();
         process.stderr.write(`${message}\n`);
@@ -423,7 +423,7 @@ export function registerLogsCli(program: Command) {
         : errorLine(colorize(rich, style, message));
     if (configUnavailable) {
       emitConnectionNotice(
-        `Warning: Configuration could not be read. ${opts.localConfigUnavailable ? "Reading local file logs. " : ""}Run \`${formatCliCommand("aurotrone doctor --fix")}\`.`,
+        `Warning: Configuration could not be read. ${opts.localConfigUnavailable ? "Reading local file logs. " : ""}Run \`${formatCliCommand("max doctor --fix")}\`.`,
         theme.warn,
       );
     }
@@ -577,7 +577,7 @@ export function registerLogsCli(program: Command) {
             await delay(backoffMs, undefined, { signal });
             continue;
           }
-          const hint = `Hint: run \`${formatCliCommand("aurotrone doctor")}\`.`;
+          const hint = `Hint: run \`${formatCliCommand("max doctor")}\`.`;
           const errorText = redactSensitiveUrlLikeString(formatErrorMessage(err));
           const details = projectGatewayConnectionDetailsForDiagnostics(
             isGatewayTransportError(err) ? err.connectionDetails : opts.connection,

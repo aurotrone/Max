@@ -127,12 +127,12 @@ it("gates inventory on current hello, propagates failures, and retires removed n
       },
     ],
   });
-  const root = tempDirs.make("aurotrone-paired-node-readiness-");
+  const root = tempDirs.make("max-paired-node-readiness-");
   const host = await createPairedNodeWorkerHost({
     gateway: {
       wsUrl: "ws://fixture.invalid",
       token: "fixture-token",
-      runtimeEnv: { AUROTRONE_STATE_DIR: "gateway-fixture-state" },
+      runtimeEnv: { MAX_STATE_DIR: "gateway-fixture-state" },
     },
     operator,
     root,
@@ -158,7 +158,7 @@ it("gates inventory on current hello, propagates failures, and retires removed n
   });
   const client = transport.clients.at(-1)!;
   onTestFinished(() => host.stop());
-  expect(client.options.env?.AUROTRONE_STATE_DIR).toBe(path.join(root, "node-state"));
+  expect(client.options.env?.MAX_STATE_DIR).toBe(path.join(root, "node-state"));
   expect(client.request).toHaveBeenCalledOnce();
   const inventory = parseNodeRunnerInventoryDeclaration(client.request.mock.calls[0]?.[1]);
   if (!inventory || !("workerHost" in inventory)) {
@@ -275,10 +275,10 @@ it("settles plugin requests during shutdown and dispatches recovery on the repla
     gateway: {
       wsUrl: "ws://fixture.invalid",
       token: "fixture-token",
-      runtimeEnv: { AUROTRONE_STATE_DIR: "gateway-fixture-state" },
+      runtimeEnv: { MAX_STATE_DIR: "gateway-fixture-state" },
     },
     operator,
-    root: tempDirs.make("aurotrone-paired-node-dispatch-"),
+    root: tempDirs.make("max-paired-node-dispatch-"),
     pluginRuntime: {
       manifest: { caps: ["fixture"], commands: [command] },
       workerHostingEnabled: false,

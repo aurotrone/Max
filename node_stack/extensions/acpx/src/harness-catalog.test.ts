@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "max/plugin-sdk/channel-test-helpers";
 import { expect, it, vi } from "vitest";
 import { inspectNativeModelCatalog } from "./harness-catalog.js";
 

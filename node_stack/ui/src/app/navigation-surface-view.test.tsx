@@ -5,7 +5,7 @@ import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { FloatingUpdateCard } from "./navigation-surface-view.tsx";
 import { navigationSurfaceIsHidden } from "./navigation-surface.ts";
 
-describe("Aurotrone shell update affordance", () => {
+describe("Max shell update affordance", () => {
   it.each([
     { mobileNavLayout: false, onboarding: false },
     { mobileNavLayout: true, onboarding: false },
@@ -27,26 +27,26 @@ describe("Aurotrone shell update affordance", () => {
       />
     ));
     await vi.dynamicImportSettled();
-    const attention = view.container.querySelector("aurotrone-sidebar-attention");
+    const attention = view.container.querySelector("max-sidebar-attention");
     expect(attention !== null).toBe(!surface.mobileNavLayout && !surface.onboarding);
     setRefreshRequired(true);
     flush();
-    expect(view.container.querySelector("aurotrone-sidebar-attention")).toBe(attention);
+    expect(view.container.querySelector("max-sidebar-attention")).toBe(attention);
     await vi.dynamicImportSettled();
     await vi.waitFor(() =>
       expect(
         view.container.querySelector(".refresh-notice__surface")?.getAttribute("aria-label"),
       ).toContain("Reload to get the latest version."),
     );
-    const card = view.container.querySelector("aurotrone-sidebar-update-card");
+    const card = view.container.querySelector("max-sidebar-update-card");
     card!.querySelector<HTMLButtonElement>(".refresh-notice__surface")!.click();
     expect(onRefresh).toHaveBeenCalledOnce();
     setNavCollapsed(false);
     flush();
-    expect(view.container.querySelector("aurotrone-sidebar-attention")).toBeNull();
-    expect(view.container.querySelector("aurotrone-sidebar-update-card")).toBe(card);
+    expect(view.container.querySelector("max-sidebar-attention")).toBeNull();
+    expect(view.container.querySelector("max-sidebar-update-card")).toBe(card);
     setRefreshRequired(false);
     flush();
-    expect(view.container.querySelector("aurotrone-sidebar-update-card")).toBeNull();
+    expect(view.container.querySelector("max-sidebar-update-card")).toBeNull();
   });
 });

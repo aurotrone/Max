@@ -7,9 +7,9 @@ import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 const ASSERTIONS_SCRIPT = "scripts/e2e/lib/openai-web-search-minimal/assertions.mjs";
-const PROMPT = "Return exactly AUROTRONE_SCHEMA_E2E_OK.";
+const PROMPT = "Return exactly MAX_SCHEMA_E2E_OK.";
 const CONTEXT =
-  'Conversation info: ⟦aurotrone:ctx⟧\n```json\n{"sender":{"id":"test-sender"}}\n```\n\n';
+  'Conversation info: ⟦max:ctx⟧\n```json\n{"sender":{"id":"test-sender"}}\n```\n\n';
 const FRAMED_PROMPT = `[Mon 2026-09-28 06:00 UTC] ${CONTEXT}${PROMPT}`;
 
 function runAssertSuccessRequest(logPath: string) {
@@ -28,7 +28,7 @@ describe("openai web-search minimal assertions", () => {
       error: "include native web_search",
     },
   ])("selects the agent after an Activity recap ($effort, $error)", ({ tools, effort, error }) => {
-    const dir = tempDirs.make("aurotrone-web-search-activity-");
+    const dir = tempDirs.make("max-web-search-activity-");
     const logPath = path.join(dir, "requests.jsonl");
     const prompt = PROMPT;
     const bodies = [
@@ -72,14 +72,14 @@ describe("openai web-search minimal assertions", () => {
     ["body prefix", `${CONTEXT}Quoted: ${PROMPT}`, false],
     ["body suffix", `${FRAMED_PROMPT} extra`, false],
     ["marker only in metadata", `${CONTEXT.replace("test-sender", PROMPT)}Other prompt`, false],
-    ["unmarked heading", FRAMED_PROMPT.replace(" ⟦aurotrone:ctx⟧", ""), false],
+    ["unmarked heading", FRAMED_PROMPT.replace(" ⟦max:ctx⟧", ""), false],
     ["invalid JSON", FRAMED_PROMPT.replace('{"sender":', "{sender:"), false],
     ["missing closing fence", FRAMED_PROMPT.replace("\n```\n\n", "\n\n"), false],
     ["missing separator", FRAMED_PROMPT.replace("\n```\n\n", "\n```\n"), false],
   ])(
     "matches only the exact prompt after documented framing: %s",
     (_name, input, accepted, role = "user", model = "gpt-5") => {
-      const logPath = path.join(tempDirs.make("aurotrone-web-search-framing-"), "requests.jsonl");
+      const logPath = path.join(tempDirs.make("max-web-search-framing-"), "requests.jsonl");
       const body = {
         model,
         input: [{ role, content: input }],
@@ -119,7 +119,7 @@ describe("openai web-search minimal rejection log", () => {
       false,
     ],
   ])("requires exact controlled rejection metadata: %s", (_name, text, accepted) => {
-    const logPath = path.join(tempDirs.make("aurotrone-web-search-reject-log-"), "gateway.log");
+    const logPath = path.join(tempDirs.make("max-web-search-reject-log-"), "gateway.log");
     writeFileSync(logPath, text);
     const result = spawnSync(
       process.execPath,

@@ -5,17 +5,17 @@ import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import type { NativeHookRelayBridgeRecord } from "../agents/harness/native-hook-relay-bridge-record.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { createMaxDatabaseMaintenanceScope } from "../state/max-state-db-async-lifecycle.js";
 import {
-  openAurotroneStateDatabase,
-  runAurotroneStateWriteTransaction,
-} from "../state/aurotrone-state-db.js";
-import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
-import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+  openMaxStateDatabase,
+  runMaxStateWriteTransaction,
+} from "../state/max-state-db.js";
+import type { MaxStateWorkerContext } from "../state/max-state-worker-context.types.js";
+import type { MaxStateWorkerOperations } from "../state/max-state-worker-contract.js";
 import {
-  executeAurotroneStateWorker,
-  runAurotroneStateWorkerOperation,
-} from "../state/aurotrone-state-worker-store.js";
+  executeMaxStateWorker,
+  runMaxStateWorkerOperation,
+} from "../state/max-state-worker-store.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
@@ -32,18 +32,18 @@ import {
   runSqliteWorkerStoreOperation,
 } from "./sqlite-worker-store.js";
 
-async function preparedStore(captured: AurotroneStateWorkerContext) {
+async function preparedStore(captured: MaxStateWorkerContext) {
   captured.gatewayServiceInstallation = {
     root: "/fixture/old",
     version: "2026.10.3",
     cliVersion: "2026.10.8",
     databasePath: captured.admission.databasePath,
   };
-  await executeAurotroneStateWorker(captured, {
+  await executeMaxStateWorker(captured, {
     type: "nativeHookRelay.listRecords",
     input: undefined,
   });
-  const store = await openSharedStateSqliteWorkerStore<AurotroneStateWorkerOperations>(
+  const store = await openSharedStateSqliteWorkerStore<MaxStateWorkerOperations>(
     {
       moduleUrl: resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sharedStateStore),
       databasePath: captured.admission.databasePath,
@@ -54,7 +54,7 @@ async function preparedStore(captured: AurotroneStateWorkerContext) {
     throw new Error("Expected the prepared shared-state worker");
   }
   const run = (
-    command: SqliteWorkerCommand<AurotroneStateWorkerOperations>,
+    command: SqliteWorkerCommand<MaxStateWorkerOperations>,
     admit: Parameters<typeof createSqliteWorkerOperationAdmission>[0],
   ) =>
     runSqliteWorkerStoreOperation(
@@ -77,8 +77,8 @@ function relayWrite(index: number, relayId = "queued-writer-relay") {
   } as const;
 }
 
-function readRelay(captured: AurotroneStateWorkerContext, relayId = "queued-writer-relay") {
-  return executeAurotroneStateWorker(captured, {
+function readRelay(captured: MaxStateWorkerContext, relayId = "queued-writer-relay") {
+  return executeMaxStateWorker(captured, {
     type: "nativeHookRelay.read",
     input: { relayId },
   });
@@ -90,7 +90,7 @@ const rejection = (pending: Promise<unknown>) =>
     (error: unknown) => error,
   );
 
-function checkedAdmission(captured: AurotroneStateWorkerContext) {
+function checkedAdmission(captured: MaxStateWorkerContext) {
   return {
     nativeLocations: [captured.admission.databasePath],
     admission: createSqliteWorkerOperationAdmission((request, grant) => {
@@ -102,20 +102,20 @@ function checkedAdmission(captured: AurotroneStateWorkerContext) {
 }
 
 export function registerSharedStateWorkerAdmissionTests(
-  createContext: () => AurotroneStateWorkerContext,
+  createContext: () => MaxStateWorkerContext,
 ): void {
   it("admits before taking the writer lock and requires the live owner through commit", async () => {
     const captured = createContext();
     const { store, run } = await preparedStore(captured);
     const options = { path: captured.admission.databasePath, env: captured.environment };
-    const database = openAurotroneStateDatabase(options);
+    const database = openMaxStateDatabase(options);
     using contention = sqliteWorkerOwnerProbe.writerLock(database.path);
     const owner = acquireGatewayStateOwner({ databasePath: database.path });
     const other = acquireGatewayStateOwner({
       databasePath: createContext().admission.databasePath,
     });
     const scopeFor = (authority: typeof owner, bound = true) =>
-      createAurotroneDatabaseMaintenanceScope({
+      createMaxDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: authority.assertCurrent,
         ...(bound ? { assertDatabaseAccess: authority.assertDatabaseAccess } : {}),
@@ -149,11 +149,11 @@ export function registerSharedStateWorkerAdmissionTests(
         },
       );
     try {
-      expect(() => openAurotroneStateDatabase(options)).toThrow(
+      expect(() => openMaxStateDatabase(options)).toThrow(
         "without an active schema lease or maintenance scope",
       );
       expect(() =>
-        runAurotroneStateWriteTransaction(
+        runMaxStateWriteTransaction(
           ({ db }) => createSqliteAuditRecordKernel(db, auditOptions).register(record("sync")),
           options,
         ),
@@ -233,7 +233,7 @@ export function registerSharedStateWorkerAdmissionTests(
               }
               insideNativeWrite = true;
               try {
-                runAurotroneStateWriteTransaction(
+                runMaxStateWriteTransaction(
                   ({ db }) => {
                     nativeWrites += 1;
                     return db
@@ -263,7 +263,7 @@ export function registerSharedStateWorkerAdmissionTests(
         expect(nativeWrites).toBe(1);
         expect(servicedWhileWaiting).toBe(true);
         expect(stages).toEqual(["transaction", "commit"]);
-        const database = openAurotroneStateDatabase({
+        const database = openMaxStateDatabase({
           path: captured.admission.databasePath,
           env: captured.environment,
         });
@@ -297,7 +297,7 @@ export function registerSharedStateWorkerAdmissionTests(
           }
         });
       try {
-        await runAurotroneStateWorkerOperation(
+        await runMaxStateWorkerOperation(
           captured,
           async (scope) => {
             const head = scope.execute(relayWrite(0));
@@ -355,7 +355,7 @@ export function registerSharedStateWorkerAdmissionTests(
     const canceled = new AbortController();
     const stopped = new Error("synthetic cancellation before post");
     let factories = 0;
-    await runAurotroneStateWorkerOperation(
+    await runMaxStateWorkerOperation(
       captured,
       async (scope) => {
         const head = scope.execute(relayWrite(0, "canceled-before-post"), {
@@ -398,7 +398,7 @@ export function registerSharedStateWorkerAdmissionTests(
     ) {
       const command =
         request.type === "execute"
-          ? (deserialize(request.input) as SqliteWorkerCommand<AurotroneStateWorkerOperations>)
+          ? (deserialize(request.input) as SqliteWorkerCommand<MaxStateWorkerOperations>)
           : undefined;
       nativePost.call(this, request, transferList);
       if (command?.type === "nativeHookRelay.write") {
@@ -407,7 +407,7 @@ export function registerSharedStateWorkerAdmissionTests(
     });
     let factories = 0;
     try {
-      await runAurotroneStateWorkerOperation(
+      await runMaxStateWorkerOperation(
         captured,
         async (scope) => {
           const write = (index: number, signal?: AbortSignal) =>
@@ -468,9 +468,9 @@ export function registerSharedStateWorkerAdmissionTests(
   });
 }
 
-async function prepareSharedStateWorker(captured: AurotroneStateWorkerContext): Promise<Worker> {
+async function prepareSharedStateWorker(captured: MaxStateWorkerContext): Promise<Worker> {
   using posts = vi.spyOn(Worker.prototype, "postMessage");
-  await executeAurotroneStateWorker(captured, {
+  await executeMaxStateWorker(captured, {
     type: "nativeHookRelay.listRecords",
     input: undefined,
   });
@@ -490,7 +490,7 @@ function relayRecord(pid: number): NativeHookRelayBridgeRecord {
   };
 }
 
-export function holdForeignWriter(captured: AurotroneStateWorkerContext) {
+export function holdForeignWriter(captured: MaxStateWorkerContext) {
   const database = openNodeSqliteDatabase(captured.admission.databasePath);
   try {
     database.exec("BEGIN IMMEDIATE");

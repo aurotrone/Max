@@ -34,7 +34,7 @@ function detectContainerEnvironment(): boolean {
 }
 
 export function resolveContainerPublishedGatewayPort(): number | undefined {
-  const raw = process.env.AUROTRONE_CONTAINER_PUBLISHED_GATEWAY_PORT?.trim();
+  const raw = process.env.MAX_CONTAINER_PUBLISHED_GATEWAY_PORT?.trim();
   if (!raw || !isContainerEnvironment()) {
     return undefined;
   }

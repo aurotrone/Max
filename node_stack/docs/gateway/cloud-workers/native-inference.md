@@ -1,21 +1,21 @@
 ---
 doc-schema-version: 1
-summary: "Worker-local inference is retired for Aurotrone sessions; move device profiles to Gateway inference"
+summary: "Worker-local inference is retired for Max sessions; move device profiles to Gateway inference"
 title: "Worker-local inference"
 read_when:
   - A device profile sets settings.inference to "worker"
-  - Dispatch or a turn reports that Aurotrone sessions no longer support worker-local inference
+  - Dispatch or a turn reports that Max sessions no longer support worker-local inference
 ---
 
 # Worker-local inference
 
-Aurotrone sessions on a paired device or cloud worker now run every turn on the
+Max sessions on a paired device or cloud worker now run every turn on the
 Gateway. The Gateway calls the model with its own configured credentials, and
 the coding tools run on the device over the node sandbox. Worker-local
 inference, where the device called the model with node-local credentials, is
-no longer supported for Aurotrone sessions.
+no longer supported for Max sessions.
 
-A device profile with `settings.inference: "worker"` is refused for Aurotrone
+A device profile with `settings.inference: "worker"` is refused for Max
 sessions:
 
 - `sessions.dispatch`, **Move**, and required-profile admission refuse it
@@ -50,14 +50,14 @@ Keep the device profile and switch it to Gateway inference:
 
 Configure the model and its credentials on the Gateway under
 `models.providers`, as for any Gateway-local session. Node-local model
-endpoints, API keys, and secret headers are no longer used for Aurotrone turns.
+endpoints, API keys, and secret headers are no longer used for Max turns.
 Remove them from the node configuration when nothing else on the node needs
 them.
 
 Then move each affected session:
 
 1. Stop the cloud device from the session's placement chip, or run
-   `aurotrone gateway call sessions.reclaim --json --params '{"key":"SESSION_KEY","agentId":"AGENT_ID"}'`.
+   `max gateway call sessions.reclaim --json --params '{"key":"SESSION_KEY","agentId":"AGENT_ID"}'`.
    Wait for a `reclaimed` or `local` placement.
 2. Dispatch the session again to the same profile. Workspace files, history,
    and attachments carry over.
@@ -69,12 +69,12 @@ use Gateway inference.
 
 | Diagnostic                                                               | What to fix                                                                                           |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `uses worker-local inference, which Aurotrone sessions no longer support` | Set `cloudWorkers.profiles.<id>.settings.inference` to `"gateway"` or remove it, then dispatch again. |
+| `uses worker-local inference, which Max sessions no longer support` | Set `cloudWorkers.profiles.<id>.settings.inference` to `"gateway"` or remove it, then dispatch again. |
 | `This session was placed with worker-local inference`                    | Stop the cloud device for that session, change the profile as above, then dispatch the session again. |
 | `settings.inference must be "gateway" or "worker"`                       | Set the profile's `settings.inference` to `"gateway"`, or omit it.                                    |
-| `which Aurotrone device sessions don't support yet`                       | Keep the device's isolation; choose another approved device or run the session on the Gateway.        |
-| `update-required`                                                        | Run `aurotrone update` on the device, then `aurotrone node restart`.                                    |
-| `This device runs Windows`                                               | Aurotrone device sessions need a Linux or macOS node. Pair one, or run the session on the Gateway.     |
+| `which Max device sessions don't support yet`                       | Keep the device's isolation; choose another approved device or run the session on the Gateway.        |
+| `update-required`                                                        | Run `max update` on the device, then `max node restart`.                                    |
+| `This device runs Windows`                                               | Max device sessions need a Linux or macOS node. Pair one, or run the session on the Gateway.     |
 
 ## Upgrade and downgrade
 

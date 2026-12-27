@@ -7,14 +7,14 @@ import type {
 } from "./manifest-types.js";
 
 export function controlUiSource(packageManifest: Record<string, unknown>): string | undefined {
-  const source = isRecord(packageManifest.aurotrone)
-    ? packageManifest.aurotrone.controlUi
+  const source = isRecord(packageManifest.max)
+    ? packageManifest.max.controlUi
     : undefined;
   if (source === undefined) {
     return undefined;
   }
   if (typeof source !== "string" || !source.trim()) {
-    throw new Error("package.json aurotrone.controlUi must name a browser source entrypoint.");
+    throw new Error("package.json max.controlUi must name a browser source entrypoint.");
   }
   return source;
 }

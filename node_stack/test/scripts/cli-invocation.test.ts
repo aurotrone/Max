@@ -12,7 +12,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 const execPath = "/synthetic/node";
-const entryPath = "/synthetic/aurotrone.mjs";
+const entryPath = "/synthetic/max.mjs";
 const execArgv = ["--import", "synthetic-loader"];
 
 it.each([
@@ -21,7 +21,7 @@ it.each([
   ["embedded executable", "file:///synthetic/runtime/", undefined, execArgv, false],
   ["standalone disk script", "file:///synthetic/runtime/", "1", execArgv, true],
 ] as const)("detects source loaders: %s", (_label, root, bunBeBun, argv, expected) => {
-  vi.stubGlobal("__aurotroneStandaloneRootUrl", root);
+  vi.stubGlobal("__maxStandaloneRootUrl", root);
   vi.stubEnv("BUN_BE_BUN", bunBeBun);
   vi.stubEnv("NODE_OPTIONS", "");
   process.execArgv = [...argv];
@@ -29,10 +29,10 @@ it.each([
 });
 
 function expectInvocation(
-  options: Parameters<typeof cli.resolveAurotroneCliInvocation>[0] & { args: string[] },
+  options: Parameters<typeof cli.resolveMaxCliInvocation>[0] & { args: string[] },
   prefix: string[] = [],
 ) {
-  expect(cli.resolveAurotroneCliInvocation(options)).toEqual({
+  expect(cli.resolveMaxCliInvocation(options)).toEqual({
     command: options.execPath ?? process.execPath,
     args: [...prefix, ...options.args],
   });
@@ -40,11 +40,11 @@ function expectInvocation(
 
 it.each([
   ["loose", execPath, entryPath],
-  ["explicit", "/synthetic/aurotrone-wrapper", null],
-  ["embedded", process.execPath, "/synthetic/runtime/aurotrone.mjs"],
+  ["explicit", "/synthetic/max-wrapper", null],
+  ["embedded", process.execPath, "/synthetic/runtime/max.mjs"],
 ] as const)("preserves arguments and chooses the %s CLI prefix", (mode, command, entry) => {
   if (mode === "embedded") {
-    vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///synthetic/runtime/");
+    vi.stubGlobal("__maxStandaloneRootUrl", "file:///synthetic/runtime/");
   }
   const args = ["--profile", "fixture", "doctor", "--non-interactive"];
   expectInvocation(
@@ -62,7 +62,7 @@ function manifestFixture(extra = {}) {
     mode: "jit",
     executable: { path: "renamed-cli", sha256: "a".repeat(64) },
     runtime: { path: "runtime", sha256: "b".repeat(64) },
-    aurotrone: { version: "1", commit: "c".repeat(40) },
+    max: { version: "1", commit: "c".repeat(40) },
     bun: { version: "1" },
     ...extra,
   };
@@ -75,7 +75,7 @@ function manifestFixture(extra = {}) {
 it("projects build facts but trusts the executing image over its sidecar", () => {
   const build = {
     mode: "aot",
-    aurotrone: { version: "2026.10.6", commit: "a".repeat(40) },
+    max: { version: "2026.10.6", commit: "a".repeat(40) },
     bun: { version: "1.4.4", revision: "compiler-revision" },
     target: { platform: "linux", arch: "arm64" },
     build: {
@@ -97,7 +97,7 @@ it("projects build facts but trusts the executing image over its sidecar", () =>
   };
   const { executable, file } = manifestFixture(build);
   expect(cli.getStandaloneRuntimeBuild(executable)).toMatchObject(build);
-  vi.stubGlobal("__aurotroneStandaloneBuildInfo", build);
+  vi.stubGlobal("__maxStandaloneBuildInfo", build);
   fs.writeFileSync(file, "corrupted sidecar metadata");
   expect(cli.getStandaloneRuntimeBuild()).toEqual(build);
 });
@@ -111,14 +111,14 @@ it("uses renamed manifests and rejects unrelated or invalid runtime metadata", (
   expectInvocation({ execPath: executable, args: ["gateway"] });
   expectInvocation({
     execPath: executable,
-    entryPath: path.join(runtime, "aurotrone.mjs"),
+    entryPath: path.join(runtime, "max.mjs"),
     execArgv: ["--max-old-space-size=4096"],
     args: ["--profile", "fixture", "gateway", "--port", "18790"],
   });
   expect(() =>
-    cli.resolveAurotroneCliInvocation({
+    cli.resolveMaxCliInvocation({
       execPath: executable,
-      entryPath: path.join(root, "other-install", "aurotrone.mjs"),
+      entryPath: path.join(root, "other-install", "max.mjs"),
       args: ["doctor"],
     }),
   ).toThrow("cannot run another installation");

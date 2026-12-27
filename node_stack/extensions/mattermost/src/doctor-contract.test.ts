@@ -1,8 +1,8 @@
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 
-function mattermostConfig(entry: Record<string, unknown>): AurotroneConfig {
+function mattermostConfig(entry: Record<string, unknown>): MaxConfig {
   return { channels: { mattermost: entry } } as never;
 }
 

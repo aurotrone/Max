@@ -13,7 +13,7 @@ import { nativeAuth, terminalSession } from "./workspace-terminal.test-support.t
 
 const suite = createConfigSuite("Control UI terminal repaint");
 
-const requestedScreenshotPath = process.env.AUROTRONE_TERMINAL_REPAINT_SCREENSHOT?.trim();
+const requestedScreenshotPath = process.env.MAX_TERMINAL_REPAINT_SCREENSHOT?.trim();
 
 async function terminalCanvasDigest(canvas: Locator): Promise<string> {
   const png = await canvas.screenshot({ animations: "disabled", caret: "hide" });

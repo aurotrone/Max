@@ -16,7 +16,7 @@ import {
   type QaBusSearchMessagesInput,
   type QaBusSnapshotConversation,
   type QaBusThread,
-} from "aurotrone/plugin-sdk/qa-channel-protocol";
+} from "max/plugin-sdk/qa-channel-protocol";
 import {
   buildQaBusSnapshot,
   cloneMessage,
@@ -27,8 +27,8 @@ import {
 } from "./bus-queries.js";
 import { createQaBusWaiterStore, throwQaBusClosed } from "./bus-waiters.js";
 
-const DEFAULT_BOT_ID = "aurotrone";
-const DEFAULT_BOT_NAME = "Aurotrone QA";
+const DEFAULT_BOT_ID = "max";
+const DEFAULT_BOT_NAME = "Max QA";
 
 function normalizeInboundConversation(conversation: QaBusConversation): QaBusConversation {
   const rawKind = (conversation as { kind?: unknown }).kind;

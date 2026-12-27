@@ -1,6 +1,6 @@
 # File store
 
-`fileStore` is exported from `@aurotrone/fs-safe/store`. It is a managed wrapper around `root()` for the common "store files under a directory at known modes, prune old ones, hand back absolute paths" pattern. Useful for caches, ingest staging, generated artifacts, anywhere the consumer wants object-style access plus stream and copy primitives.
+`fileStore` is exported from `@max/fs-safe/store`. It is a managed wrapper around `root()` for the common "store files under a directory at known modes, prune old ones, hand back absolute paths" pattern. Useful for caches, ingest staging, generated artifacts, anywhere the consumer wants object-style access plus stream and copy primitives.
 
 ```ts
 import {
@@ -9,7 +9,7 @@ import {
   type FileStoreOptions,
   type FileStoreWriteOptions,
   type FileStorePruneOptions,
-} from "@aurotrone/fs-safe/store";
+} from "@max/fs-safe/store";
 ```
 
 ## When to reach for it
@@ -131,7 +131,7 @@ retain the shared [read semantics](#reads).
 For boot paths or sync-only integrations:
 
 ```ts
-import { fileStoreSync } from "@aurotrone/fs-safe/store";
+import { fileStoreSync } from "@max/fs-safe/store";
 
 fileStoreSync({ rootDir: "/var/lib/app", private: true }).writeJson("config.json", config);
 ```

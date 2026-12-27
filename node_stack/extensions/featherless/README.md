@@ -1,12 +1,12 @@
-# Aurotrone Featherless AI Provider
+# Max Featherless AI Provider
 
-Official Aurotrone provider plugin for Featherless AI's OpenAI-compatible API.
+Official Max provider plugin for Featherless AI's OpenAI-compatible API.
 
-Install from Aurotrone:
+Install from Max:
 
 ```bash
-aurotrone plugins install @aurotrone/featherless-provider
-aurotrone gateway restart
+max plugins install @max/featherless-provider
+max gateway restart
 ```
 
-See <https://docs.aurotrone.ai/providers/featherless> for setup and configuration.
+See <https://docs.max.ai/providers/featherless> for setup and configuration.

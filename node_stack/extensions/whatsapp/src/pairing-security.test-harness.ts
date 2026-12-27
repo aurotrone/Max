@@ -18,10 +18,10 @@ export function resetPairingSecurityMocks(config: Record<string, unknown>) {
   upsertPairingRequestMock.mockReset().mockResolvedValue({ code: "PAIRCODE", created: true });
 }
 
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
-  >("aurotrone/plugin-sdk/runtime-config-snapshot");
+    typeof import("max/plugin-sdk/runtime-config-snapshot")
+  >("max/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     readRuntimeConfig: (...args: unknown[]) => loadConfigMock(...args),
@@ -29,15 +29,15 @@ vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/conversation-runtime", () => {
+vi.mock("max/plugin-sdk/conversation-runtime", () => {
   return {
     upsertChannelPairingRequest: (...args: unknown[]) => upsertPairingRequestMock(...args),
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/security-runtime", async () => {
-  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/security-runtime")>(
-    "aurotrone/plugin-sdk/security-runtime",
+vi.mock("max/plugin-sdk/security-runtime", async () => {
+  const actual = await vi.importActual<typeof import("max/plugin-sdk/security-runtime")>(
+    "max/plugin-sdk/security-runtime",
   );
   return {
     ...actual,

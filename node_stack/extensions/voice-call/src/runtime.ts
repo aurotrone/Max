@@ -1,8 +1,8 @@
-import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
-import type { PluginLogger, PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { listAgentIds } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "max/plugin-sdk/error-runtime";
+import { isLoopbackHost } from "max/plugin-sdk/gateway-runtime";
+import type { PluginLogger, PluginServiceSchedulerV1 } from "max/plugin-sdk/plugin-entry";
 import {
   assertRealtimeVoiceAgentConsultModelSelectionUnlockedAsync,
   consultRealtimeVoiceAgent,
@@ -10,9 +10,9 @@ import {
   resolveRealtimeVoiceAgentConsultToolsAllow,
   resolveRealtimeVoiceFastContextConsult,
   type RealtimeVoiceAgentConsultTranscriptEntry,
-} from "aurotrone/plugin-sdk/realtime-voice";
-import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
-import type { AurotronePluginApi } from "../api.js";
+} from "max/plugin-sdk/realtime-voice";
+import { normalizeAgentId } from "max/plugin-sdk/routing";
+import type { MaxPluginApi } from "../api.js";
 import { buildCallBriefInstructions } from "./call-brief.js";
 import { createCallDeliveryRuntime } from "./call-delivery-runtime.js";
 import {
@@ -59,7 +59,7 @@ export type VoiceCallRuntime = {
 };
 
 const REALTIME_VOICE_CONSULT_SYSTEM_PROMPT = [
-  "You are the configured Aurotrone agent receiving delegated requests from a live phone voice bridge.",
+  "You are the configured Max agent receiving delegated requests from a live phone voice bridge.",
   "Act on behalf of the caller using the normal available tools when the caller asks you to do work.",
   "Prioritize completing the user's request and returning a fast, speakable result over exhaustive investigation.",
   "For tool-backed status checks, prefer one or two bounded read-only queries before answering.",
@@ -139,7 +139,7 @@ async function resolveProvider(config: VoiceCallConfig): Promise<VoiceCallProvid
   }
 }
 
-function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: AurotroneConfig): string[] {
+function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: MaxConfig): string[] {
   const agentIds = new Set<string>([normalizeAgentId(config.agentId)]);
   for (const agentId of listAgentIds(coreConfig)) {
     agentIds.add(normalizeAgentId(agentId));
@@ -154,7 +154,7 @@ function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: AurotroneConf
 
 async function createRealtimeInstructionsResolver(params: {
   config: VoiceCallConfig & { agentId: string };
-  coreConfig: AurotroneConfig;
+  coreConfig: MaxConfig;
   warn: (message: string) => void;
 }): Promise<(call: CallRecord) => string> {
   const genericConfig: VoiceCallConfig = {
@@ -194,12 +194,12 @@ async function createRealtimeInstructionsResolver(params: {
 export async function createVoiceCallRuntime(params: {
   scheduler: PluginServiceSchedulerV1;
   config: VoiceCallConfig;
-  coreConfig: AurotroneConfig;
-  agentRuntime: AurotronePluginApi["runtime"]["agent"];
+  coreConfig: MaxConfig;
+  agentRuntime: MaxPluginApi["runtime"]["agent"];
   stateRuntime?: VoiceCallStateRuntime["state"];
   ttsRuntime?: TelephonyTtsRuntime;
   logger?: PluginLogger;
-  deliveryRuntime?: Pick<AurotronePluginApi["runtime"], "gateway" | "subagent">;
+  deliveryRuntime?: Pick<MaxPluginApi["runtime"], "gateway" | "subagent">;
   runInServiceContext?: <T>(run: () => T) => T;
 }): Promise<VoiceCallRuntime> {
   params.scheduler.signal.throwIfAborted();
@@ -358,7 +358,7 @@ export async function createVoiceCallRuntime(params: {
             logger: log,
             labels: {
               audienceLabel: "caller",
-              contextName: "Aurotrone memory or session context",
+              contextName: "Max memory or session context",
             },
             liveness: {
               signal: handlerContext.abortSignal,

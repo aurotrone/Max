@@ -57,7 +57,7 @@ describe("persisted auth profile boundary", () => {
         },
       };
       const original = structuredClone(raw);
-      expect(() => coercePersistedAuthProfileStore(raw)).toThrow("aurotrone doctor --fix");
+      expect(() => coercePersistedAuthProfileStore(raw)).toThrow("max doctor --fix");
       expect(raw).toEqual(original);
     },
   );
@@ -164,7 +164,7 @@ describe("persisted auth profile boundary", () => {
           ...raw.profiles["openai:oauth"],
           access: ["wrong"],
           expires: "later",
-          oauthRef: { source: "aurotrone-credentials", provider: "openai", id: "not-a-secret-id" },
+          oauthRef: { source: "max-credentials", provider: "openai", id: "not-a-secret-id" },
         },
         "xai:oauth": { ...raw.profiles["xai:oauth"], deviceAuthorizationEndpoint: ["wrong"] },
         "broken:array": [],

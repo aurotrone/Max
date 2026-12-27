@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { userInfo } from "node:os";
 import path from "node:path";
-import { asNonArrayRecord, isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNonArrayRecord, isRecord } from "@max/normalization-core/record-coerce";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.js";
 import { resolveOsHomeRelativePath } from "../infra/home-dir.js";
 import { loadJsonFileThroughSymlink } from "../infra/json-file.js";
@@ -235,7 +235,7 @@ export async function attestClaudeNativeLoginOwner(
       headers: {
         Authorization: `Bearer ${token.value}`,
         Accept: "application/json",
-        "User-Agent": "aurotrone",
+        "User-Agent": "max",
       },
       redirect: "error",
       signal: AbortSignal.timeout(CLAUDE_OAUTH_PROFILE_TIMEOUT_MS),

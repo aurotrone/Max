@@ -16,7 +16,7 @@ import {
   ArtifactsListResultSchema,
 } from "../../packages/gateway-protocol/src/schema/artifacts.js";
 import { collectUntil } from "../../packages/sdk/src/client.test-support.js";
-import { GatewayClientTransport, Aurotrone } from "../../packages/sdk/src/index.js";
+import { GatewayClientTransport, Max } from "../../packages/sdk/src/index.js";
 import {
   createSdkWebSocketServer,
   replySdkRequest,
@@ -72,7 +72,7 @@ function assertSchema(schema: TSchema, value: unknown, label: string): void {
 async function proveWorkerCreation(): Promise<void> {
   const dateNow = vi.spyOn(Date, "now").mockReturnValue(10_000);
   const gateway = await createSdkWebSocketServer();
-  let oc: Aurotrone | undefined;
+  let oc: Max | undefined;
   try {
     const record: WorkerEnvironmentServiceRecord = {
       resourceReceipt: null,
@@ -127,7 +127,7 @@ async function proveWorkerCreation(): Promise<void> {
         ),
       );
     });
-    oc = new Aurotrone({
+    oc = new Max({
       transport: new GatewayClientTransport({
         url: gateway.url,
         deviceIdentity: null,
@@ -166,7 +166,7 @@ async function proveWorkerCreation(): Promise<void> {
 }
 
 async function proveRealGatewayContracts(): Promise<void> {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sdk-a2-gateway-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "max-sdk-a2-gateway-"));
   const sessionKey = "agent:main:sdk-real-gateway";
   const sessionId = "sdk-real-gateway-session";
   const previousSessionStorePath = testState.sessionStorePath;
@@ -200,7 +200,7 @@ async function proveRealGatewayContracts(): Promise<void> {
       return write;
     });
   let started: Awaited<ReturnType<typeof startServer>> | undefined;
-  let oc: Aurotrone | undefined;
+  let oc: Max | undefined;
   testState.sessionStorePath = path.join(tempDir, "sessions.json");
 
   try {
@@ -231,7 +231,7 @@ async function proveRealGatewayContracts(): Promise<void> {
       await prewarmGatewaySessionHistory(getRuntimeConfig());
       expect(isSessionHistoryWorkerCold()).toBe(false);
     }
-    oc = new Aurotrone({
+    oc = new Max({
       transport: new GatewayClientTransport({
         url: `ws://127.0.0.1:${started.port}`,
         token,

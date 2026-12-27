@@ -121,7 +121,7 @@ export async function performSessionGitHubPreparation(
       context.getRuntimeConfig(),
       authority.operatorWrite ? ["operator.write"] : [],
       actor.kind === "operator" ? actor.profileId : undefined,
-      admitted.requester.snapshot.aurotroneIdPrincipal,
+      admitted.requester.snapshot.maxIdPrincipal,
     );
     using resources = new DisposableStack();
     if (adopting) {

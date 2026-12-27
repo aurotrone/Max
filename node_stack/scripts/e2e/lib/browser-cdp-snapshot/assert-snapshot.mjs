@@ -32,7 +32,7 @@ function snapshotDiagnostic(snapshot) {
 }
 
 const snapshotMaxBytes = readPositiveIntEnvWithEmptyFallback(
-  "AUROTRONE_BROWSER_CDP_SNAPSHOT_MAX_BYTES",
+  "MAX_BROWSER_CDP_SNAPSHOT_MAX_BYTES",
   DEFAULT_SNAPSHOT_MAX_BYTES,
 );
 const snapshot = readBoundedSnapshot(snapshotPath, snapshotMaxBytes);
@@ -40,7 +40,7 @@ const snapshot = readBoundedSnapshot(snapshotPath, snapshotMaxBytes);
 for (const needle of [
   'button "Save"',
   'link "Docs"',
-  "https://docs.aurotrone.ai/browser-cdp-live",
+  "https://docs.max.ai/browser-cdp-live",
   'generic "Clickable Card"',
   "cursor:pointer",
   'Iframe "Child"',

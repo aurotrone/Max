@@ -80,9 +80,9 @@ vi.mock("./client.js", async (importOriginal) => ({
 const { callGatewayCli } = await import("./call.js");
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_GATEWAY_URL", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", undefined);
-  vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", undefined);
+  vi.stubEnv("MAX_GATEWAY_URL", undefined);
+  vi.stubEnv("MAX_GATEWAY_TOKEN", undefined);
+  vi.stubEnv("MAX_GATEWAY_PASSWORD", undefined);
   state.clientOptions = null;
   state.connectErrors = [];
   state.requestedScopes = [];

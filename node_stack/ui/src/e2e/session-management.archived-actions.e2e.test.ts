@@ -36,7 +36,7 @@ const branches = (current: string, other: string) => ({
 
 async function expectVersionAuthority(activePane: Locator, mobile: boolean, disabled: boolean) {
   const capture = async (state: "entry" | "outcome", region: Locator) => {
-    if (disabled && process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+    if (disabled && process.env.MAX_CAPTURE_UI_PROOF === "1") {
       const frame = await takeControlUiScreenshotFrame(activePane.page(), region, [region], {
         elements: [region],
         animations: "disabled",
@@ -146,7 +146,7 @@ suite.define(() => {
           role,
           content: index === 0 ? messageText : "Action proof response.",
           timestamp: baseTime + index,
-          __aurotrone: { id: `archive-action-${role}`, seq: index + 1 },
+          __max: { id: `archive-action-${role}`, seq: index + 1 },
         })),
         mainSessionKey: "agent:main:main",
         methodResponses: {
@@ -162,7 +162,7 @@ suite.define(() => {
       });
 
       await page.goto(support.controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+      const activePane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
       const transcript = activePane.locator(".chat-thread");
       const userBubble = activePane.locator(".chat-group.user .chat-bubble", {
         hasText: messageText,
@@ -179,8 +179,8 @@ suite.define(() => {
               additions: 4,
               branch: "fix/archive-actions",
               deletions: 1,
-              owner: "aurotrone",
-              repo: "aurotrone",
+              owner: "max",
+              repo: "max",
             },
             pullRequests: [],
             rateLimited: false,
@@ -307,7 +307,7 @@ suite.define(() => {
       });
 
       await page.goto(`${suite.server.baseUrl}chat?session=${encodeURIComponent(archived.key)}`);
-      const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
+      const activePane = page.locator("max-chat-pane.chat-pane-cache__pane--active");
 
       const selectedRow = ui.sessionRows(page)(archived.key);
       await ui.visible(selectedRow, 10_000);

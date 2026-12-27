@@ -34,7 +34,7 @@ it("does not widen channels without a catalog secret contract", () => {
 it("widens the installed Tencent manifest schema selected for channel validation", () => {
   const registry = makeRegistry([
     {
-      id: "aurotrone-qqbot",
+      id: "max-qqbot",
       origin: "global",
       channels: ["qqbot"],
       channelConfigs: {
@@ -73,7 +73,7 @@ it("fails closed on QQBot configs that have not run the Tencent 2.0 migration", 
   expect(validate({ allowFrom: ["user123"] })).toBe(false);
   expect(validate({ defaultAccount: "ops", allowFrom: ["OWNER"] })).toBe(false);
   const account = (id: string) => ({
-    allowFrom: ["aurotrone:approval-disabled"],
+    allowFrom: ["max:approval-disabled"],
     accounts: { [id]: { allowFrom: ["OWNER"] } },
   });
   expect(validate(account("default"))).toBe(false);

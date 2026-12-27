@@ -10,7 +10,7 @@ import { isMergePatchObjectKeyAllowed } from "../config/patch-replace-paths.js";
 import type { ConfigWriteAfterWrite } from "../config/runtime-snapshot.js";
 import { projectSetupConfigChanges } from "../config/source-value-projection.js";
 import type { GatewayAuthMode } from "../config/types.gateway.js";
-import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
+import type { ConfigFileSnapshot, MaxConfig } from "../config/types.max.js";
 import { isPlainObject } from "../infra/plain-object.js";
 import {
   transformConfigWithPendingPluginInstalls,
@@ -120,13 +120,13 @@ export type WizardConfigWriteOptions = {
   allowConfigSizeDrop?: boolean;
   baseHash?: string;
   baseSnapshot?: ConfigFileSnapshot;
-  mergeBase?: AurotroneConfig;
+  mergeBase?: MaxConfig;
   writeOptions?: ConfigWriteOptions;
   afterWrite?: ConfigWriteAfterWrite;
 };
 
 export async function writeWizardConfigFile(
-  config: AurotroneConfig,
+  config: MaxConfig,
   opts: WizardConfigWriteOptions = {},
 ) {
   const explicitNullPaths = opts.mergeBase
@@ -173,7 +173,7 @@ export function createWizardInferenceConfigTarget(
   commit: typeof writeWizardConfigFile,
 ): SetupInferenceConfigTarget {
   const write = async (
-    config: AurotroneConfig,
+    config: MaxConfig,
     options: SetupInferenceConfigWriteOptions,
     baseSnapshot?: ConfigFileSnapshot,
   ) => {
@@ -224,11 +224,11 @@ export async function readSetupConfigAuthority(env?: NodeJS.ProcessEnv) {
   };
 }
 
-export async function readValidSetupConfigFile(): Promise<AurotroneConfig> {
+export async function readValidSetupConfigFile(): Promise<MaxConfig> {
   const snapshot = await readSetupConfigFileSnapshot();
   if (!snapshot.valid) {
     throw new Error(
-      "Migration target config became invalid. Run `aurotrone doctor --fix` to apply supported repairs.",
+      "Migration target config became invalid. Run `max doctor --fix` to apply supported repairs.",
     );
   }
   return snapshot.exists ? (snapshot.sourceConfig ?? snapshot.config) : {};
@@ -237,8 +237,8 @@ export async function readValidSetupConfigFile(): Promise<AurotroneConfig> {
 export async function requireRiskAcknowledgement(params: {
   opts: OnboardOptions;
   prompter: WizardPrompter;
-  config: AurotroneConfig;
-}): Promise<AurotroneConfig> {
+  config: MaxConfig;
+}): Promise<MaxConfig> {
   if (params.config.wizard?.securityAcknowledgedAt) {
     return params.config;
   }
@@ -259,7 +259,7 @@ export async function requireRiskAcknowledgement(params: {
   return applySecurityAcknowledgement(params.config);
 }
 
-export function applySecurityAcknowledgement(config: AurotroneConfig): AurotroneConfig {
+export function applySecurityAcknowledgement(config: MaxConfig): MaxConfig {
   if (config.wizard?.securityAcknowledgedAt) {
     return config;
   }
@@ -275,8 +275,8 @@ export function applySecurityAcknowledgement(config: AurotroneConfig): Aurotrone
 export async function requestTelemetryConsent(params: {
   opts: OnboardOptions;
   prompter: WizardPrompter;
-  config: AurotroneConfig;
-}): Promise<AurotroneConfig> {
+  config: MaxConfig;
+}): Promise<MaxConfig> {
   if (params.opts.nonInteractive === true || params.config.telemetry?.consentedAt) {
     return params.config;
   }
@@ -302,7 +302,7 @@ export async function requestTelemetryConsent(params: {
 }
 
 export function resolveQuickstartGatewayDefaults(
-  baseConfig: AurotroneConfig,
+  baseConfig: MaxConfig,
   overrides: QuickstartGatewayOptionOverrides = {},
 ): QuickstartGatewayDefaults {
   const hasExisting =

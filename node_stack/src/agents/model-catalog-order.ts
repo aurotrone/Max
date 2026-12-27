@@ -1,6 +1,6 @@
-import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { parseModelCatalogRef } from "@max/model-catalog-core/model-catalog-refs";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import type { MaxConfig } from "../config/types.max.js";
 import { getRemoteModelCatalogProviderRecommendations } from "../model-catalog/remote-overlay.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
 import { createModelCatalogIdentityKeyResolver } from "./openai-model-routes.js";
@@ -59,7 +59,7 @@ export type ModelPickerRecommendationRank = (
 ) => number | undefined;
 
 export function createModelPickerRecommendationRank(
-  config: AurotroneConfig,
+  config: MaxConfig,
 ): ModelPickerRecommendationRank {
   const keyOf = createModelCatalogIdentityKeyResolver();
   const ranksByProvider = new Map<string, Map<string, number>>();

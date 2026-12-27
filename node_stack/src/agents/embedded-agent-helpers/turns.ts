@@ -1,12 +1,12 @@
-import { projectLegacyRuntimeContextMessage } from "@aurotrone/ai/internal/shared";
-import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { projectLegacyRuntimeContextMessage } from "@max/ai/internal/shared";
+import { normalizeProviderId } from "@max/model-catalog-core/provider-id";
+import { asOptionalObjectRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { hasRuntimeContextMarker } from "../../llm/types.js";
 import { readSessionForkSource } from "../../sessions/input-provenance.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import { projectRecordedModelPrompt } from "../../sessions/user-turn-transcript.message.js";
-import { isStoppedPartialMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
+import { isStoppedPartialMessage } from "../../shared/transcript-only-max-assistant.js";
 import type { AgentMessage } from "../runtime/index.js";
 import { isThinkingLikeBlock } from "../thinking-block.js";
 import { extractToolCallsFromAssistant, extractToolResultId } from "../tool-call-id.js";

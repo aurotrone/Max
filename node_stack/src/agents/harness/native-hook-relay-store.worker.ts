@@ -1,7 +1,7 @@
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
-import { withAurotroneStateDatabaseReadOnly } from "../../state/aurotrone-state-db-readonly.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import type { MaxStateDatabase } from "../../state/max-state-db-contract.js";
+import { withMaxStateDatabaseReadOnly } from "../../state/max-state-db-readonly.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -9,11 +9,11 @@ import type {
 import * as store from "./native-hook-relay-store.kernel.js";
 
 function relayMutation<Input, Output>(
-  mutate: (database: AurotroneStateDatabase, input: Input) => Output,
+  mutate: (database: MaxStateDatabase, input: Input) => Output,
   requiresAdmission = false,
 ) {
   return (input: Input, { open, stateOptions }: WorkerOperationContext): Output =>
-    runAurotroneStateWriteTransaction(
+    runMaxStateWriteTransaction(
       (database) => {
         if (requiresAdmission) {
           requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
@@ -26,7 +26,7 @@ function relayMutation<Input, Output>(
 
 export const nativeHookRelayOperations = {
   "nativeHookRelay.read": (input: { relayId: string }, { stateOptions }) =>
-    withAurotroneStateDatabaseReadOnly(
+    withMaxStateDatabaseReadOnly(
       (database) =>
         store.readNativeHookRelayBridgeRecordFromDatabase({ database, relayId: input.relayId }),
       stateOptions(),

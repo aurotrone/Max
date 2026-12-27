@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createDefaultWorkboardSessionsBoardSpec } from "@aurotrone/workboard-contract";
+import { createDefaultWorkboardSessionsBoardSpec } from "@max/workboard-contract";
 import { expect, it } from "vitest";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import {
@@ -79,7 +79,7 @@ suite.define(() => {
         const circlePaint = await referenceClose.evaluate(paint);
         const groupPaint = await group.evaluate((el) => getComputedStyle(el).backgroundColor);
         const sheetPaint = await details.evaluate((el) => getComputedStyle(el).backgroundColor);
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const refDir = createControlUiE2eArtifactDir("details-reference");
           const frame = await takeControlUiScreenshotFrame(
             reference,
@@ -114,7 +114,7 @@ suite.define(() => {
         await page.getByRole("button", { name: "Edit board", exact: true }).click();
         const form = page.locator(".workboard-board-draft");
         const dir =
-          process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
+          process.env.MAX_CAPTURE_UI_PROOF === "1"
             ? createControlUiE2eArtifactDir("mobile-board-editor")
             : null;
         const capture = async (name: string) => {

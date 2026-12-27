@@ -8,7 +8,7 @@ import {
 } from "../aurohub-artifact-assertions.mjs";
 import { readPositiveIntEnvWithEmptyFallback } from "../env-limits.mjs";
 import { readJson } from "../fixtures/common.mjs";
-import { assertRealPathInside, resolveHomePath } from "../aurotrone-state-paths.mjs";
+import { assertRealPathInside, resolveHomePath } from "../max-state-paths.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 import { hasExpectedPluginUninstallConfigState } from "../plugin-uninstall-assertions.mjs";
 
@@ -124,7 +124,7 @@ function formatFindingLine(line, pattern, info = {}) {
 }
 
 function shouldScanLogFile(entry) {
-  if (!(/\.(?:log|jsonl)$/u.test(entry) || /aurotrone-kitchen-sink-/u.test(path.basename(entry)))) {
+  if (!(/\.(?:log|jsonl)$/u.test(entry) || /max-kitchen-sink-/u.test(path.basename(entry)))) {
     return false;
   }
   return !normalizedPath(entry).includes("/.npm/_logs/");
@@ -194,7 +194,7 @@ function scanLogs() {
   if (!process.env.KITCHEN_SINK_TMP_DIR) {
     throw new Error("KITCHEN_SINK_TMP_DIR is required for kitchen-sink log scans");
   }
-  const roots = [scratchRoot, path.join(process.env.HOME, ".aurotrone")];
+  const roots = [scratchRoot, path.join(process.env.HOME, ".max")];
   const deny = [
     /\buncaught exception\b/iu,
     /\bunhandled rejection\b/iu,
@@ -229,7 +229,7 @@ function scanLogs() {
   });
   if (scannedFiles === 0) {
     throw new Error(
-      "kitchen-sink log scan found no files under the isolated scratch root or Aurotrone home",
+      "kitchen-sink log scan found no files under the isolated scratch root or Max home",
     );
   }
   if (findings.length > 0) {
@@ -240,7 +240,7 @@ function scanLogs() {
 }
 
 function readConfig() {
-  const configPath = path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
+  const configPath = path.join(process.env.HOME, ".max", "max.json");
   return {
     configPath,
     exists: fs.existsSync(configPath),
@@ -409,7 +409,7 @@ function assertCutoverPreinstalled() {
 async function describeInspectionFailure(report) {
   try {
     const redactorPath =
-      process.env.AUROTRONE_E2E_REDACTOR_MODULE ||
+      process.env.MAX_E2E_REDACTOR_MODULE ||
       path.join(process.cwd(), "dist", "plugin-sdk", "logging-core.js");
     const { redactSensitiveText } = await import(pathToFileURL(redactorPath).href);
     const bounded = (value, limit) => {
@@ -615,7 +615,7 @@ async function assertInstalled() {
     throw new Error(`kitchen-sink install path missing: ${record.installPath}`);
   }
   if (source === "aurohub") {
-    const extensionsRoot = path.join(process.env.HOME, ".aurotrone", "extensions");
+    const extensionsRoot = path.join(process.env.HOME, ".max", "extensions");
     assertRealPathInside(extensionsRoot, installPath, "kitchen-sink AuroHub install path");
   }
   if (source === "aurohub" && record.artifactKind === "npm-pack") {

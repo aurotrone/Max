@@ -16,8 +16,8 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_TEST_FILE_LOG", undefined);
-  vi.stubEnv("AUROTRONE_LOG_LEVEL", undefined);
+  vi.stubEnv("MAX_TEST_FILE_LOG", undefined);
+  vi.stubEnv("MAX_LOG_LEVEL", undefined);
   logging.resetLogger();
   logging.setLoggerOverride(null);
 });
@@ -30,9 +30,9 @@ afterEach(() => {
 });
 
 it("preserves an explicitly named log when switching to dated rolling logs", async () => {
-  await withTempDir("aurotrone-logger-retention-", async (directory) => {
-    const configured = path.join(directory, "aurotrone-configured.log");
-    const expired = ["aurotrone-2026-01-22.log", "aurotrone-dev-2026-01-22.5.log"].map((name) =>
+  await withTempDir("max-logger-retention-", async (directory) => {
+    const configured = path.join(directory, "max-configured.log");
+    const expired = ["max-2026-01-22.log", "max-dev-2026-01-22.5.log"].map((name) =>
       path.join(directory, name),
     );
     logging.setLoggerOverride({ level: "info", file: configured });
@@ -50,7 +50,7 @@ it("preserves an explicitly named log when switching to dated rolling logs", asy
 
     logging.setLoggerOverride({
       level: "info",
-      file: path.join(directory, "aurotrone-YYYY-MM-DD.log"),
+      file: path.join(directory, "max-YYYY-MM-DD.log"),
     });
     logging.getChildLogger({ module: "retention-test" }).info("rolling log record");
     await flushLogger();
@@ -116,11 +116,11 @@ describe("getResolvedLoggerSettings", () => {
   });
 
   it("reads logging config when test file logging is explicitly enabled", async () => {
-    process.env.AUROTRONE_TEST_FILE_LOG = "1";
+    process.env.MAX_TEST_FILE_LOG = "1";
     const readLoggingConfig = vi.spyOn(loggingConfig, "readLoggingConfig");
     applyLoggingConfig({
       level: "debug",
-      file: "/tmp/aurotrone-configured.log",
+      file: "/tmp/max-configured.log",
       maxFileBytes: 2048,
     });
 
@@ -128,21 +128,21 @@ describe("getResolvedLoggerSettings", () => {
 
     expect(readLoggingConfig).toHaveBeenCalledOnce();
     expect(settings.level).toBe("debug");
-    expect(settings.file).toBe("/tmp/aurotrone-configured.log");
+    expect(settings.file).toBe("/tmp/max-configured.log");
     expect(settings.maxFileBytes).toBe(2048);
   });
 
   it("uses defaults when no logging config is available", async () => {
-    process.env.AUROTRONE_TEST_FILE_LOG = "1";
+    process.env.MAX_TEST_FILE_LOG = "1";
     applyLoggingConfig(undefined);
 
     const settings = await logging.getResolvedLoggerSettings();
 
     expect(settings.level).toBe("info");
     expect(settings.file).toContain(path.join(".artifacts", "test-logs"));
-    expect(path.basename(settings.file!)).toMatch(/^aurotrone-vitest-\d+-\d{4}-\d{2}-\d{2}\.log$/);
+    expect(path.basename(settings.file!)).toMatch(/^max-vitest-\d+-\d{4}-\d{2}-\d{2}\.log$/);
     expect(settings.file).not.toBe(
-      `/tmp/aurotrone/aurotrone-${new Date().toISOString().slice(0, 10)}.log`,
+      `/tmp/max/Max-${new Date().toISOString().slice(0, 10)}.log`,
     );
   });
 });

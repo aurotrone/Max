@@ -1,24 +1,24 @@
 import { chmod, mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessSupportContext } from "aurotrone/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionBindingScope } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { AgentHarnessSupportContext } from "max/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionBindingScope } from "max/plugin-sdk/agent-harness-session-runtime";
 import {
   getSessionEntry,
   patchSessionEntry,
   upsertSessionEntry,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import {
   useSessionStoreTempDirs,
   withNativeSessionMutationForTest,
-} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/sqlite-runtime-testing";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const runHostPreparedIsolatedCompletion = vi.hoisted(() => vi.fn());
 const runCodexIsolatedCompletion = vi.hoisted(() => vi.fn());
 const runCodexAppServerAttempt = vi.hoisted(() => vi.fn());
 
-vi.mock("aurotrone/plugin-sdk/simple-completion-runtime", () => ({
+vi.mock("max/plugin-sdk/simple-completion-runtime", () => ({
   runHostPreparedIsolatedCompletion,
 }));
 vi.mock("./src/app-server/isolated-completion.js", () => ({
@@ -50,7 +50,7 @@ import {
   type CodexAppServerThreadBinding,
 } from "./src/app-server/session-binding.test-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-harness-reset-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "max-codex-harness-reset-");
 beforeAll(() => setManagedCodexPluginRoot(import.meta.dirname));
 afterAll(() => setManagedCodexPluginRoot(undefined));
 const resetSession = {
@@ -120,7 +120,7 @@ describe("Codex agent harness supports()", () => {
     Object.defineProperty(process, "arch", { value: "riscv64" });
     const nativeDir = sessionDirs.make();
     vi.stubEnv("PATH", nativeDir);
-    vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", "");
+    vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", "");
     setManagedCodexPluginRoot("/missing-codex-plugin");
     try {
       const context = { provider: "openai", requestedRuntime: "codex" } as const;
@@ -134,7 +134,7 @@ describe("Codex agent harness supports()", () => {
       expect(missing.routeSupport?.availability).toEqual(unavailable);
       const workerStateDir = sessionDirs.make();
       const workerRuntimeDir = path.join(workerStateDir, "codex-runtime");
-      vi.stubEnv("AUROTRONE_STATE_DIR", workerStateDir);
+      vi.stubEnv("MAX_STATE_DIR", workerStateDir);
       await mkdir(workerRuntimeDir);
       await writeFile(path.join(workerRuntimeDir, "version"), "a".repeat(64), { mode: 0o600 });
       for (const appServer of [
@@ -150,11 +150,11 @@ describe("Codex agent harness supports()", () => {
           }),
         ).toEqual({ supported: true, priority: 100 });
       }
-      vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", "/custom/env-codex");
+      vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", "/custom/env-codex");
       expect(makeHarness().supports(context)).toEqual(available);
 
       const native = path.join(nativeDir, "codex");
-      vi.stubEnv("AUROTRONE_CODEX_APP_SERVER_BIN", "");
+      vi.stubEnv("MAX_CODEX_APP_SERVER_BIN", "");
       await writeFile(native, "\u007fELF native artifact fixture");
       await chmod(native, 0o755);
       expect(missing.supports(context)).toEqual(unavailable);
@@ -334,7 +334,7 @@ describe("Codex agent harness supports()", () => {
             ? "https://api.openai.com/v1"
             : "https://chatgpt.com/backend-api/codex",
         requestTransportOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+        runtimePolicy: { compatibleIds: ["max", "codex"] },
         preparedAuth,
       },
     });
@@ -351,7 +351,7 @@ describe("Codex agent harness supports()", () => {
         api: "openai-responses",
         baseUrl: "https://relay.example.test/v1",
         requestTransportOverrides: "none",
-        runtimePolicy: { compatibleIds: ["aurotrone"] },
+        runtimePolicy: { compatibleIds: ["max"] },
       },
     });
     expect(result.supported).toBe(false);
@@ -364,14 +364,14 @@ describe("Codex agent harness supports()", () => {
         api: "openai-responses",
         baseUrl: "https://api.openai.com/v1",
         requestTransportOverrides: "present",
-        runtimePolicy: { compatibleIds: ["aurotrone", "codex"] },
+        runtimePolicy: { compatibleIds: ["max", "codex"] },
         preparedAuth: { source: "harness" },
       },
     });
     expect(result).toEqual({
       supported: false,
       reason: "Codex cannot reproduce authored request transport overrides",
-      fallbackRuntime: "aurotrone",
+      fallbackRuntime: "max",
     });
   });
 
@@ -456,8 +456,8 @@ describe("Codex agent harness reset()", () => {
   });
 
   it("withSessionContextReset removes bindings at the session commit boundary", async () => {
-    await withAurotroneTestState({ label: "codex-context-reset" }, async (fixture) => {
-      const storePath = path.join(fixture.stateDir, "aurotrone-agent.sqlite");
+    await withMaxTestState({ label: "codex-context-reset" }, async (fixture) => {
+      const storePath = path.join(fixture.stateDir, "max-agent.sqlite");
       const state = makeSqliteBindingStore(fixture.env);
       const bindingStore = createCodexAppServerBindingStore(state);
       await setBinding(bindingStore, resetIdentity);
@@ -492,7 +492,7 @@ describe("Codex agent harness reset()", () => {
   });
 
   it("withSessionDeletion rejects supervision before invoking the session transaction", async () => {
-    await withAurotroneTestState({ label: "codex-supervision-deletion" }, async (fixture) => {
+    await withMaxTestState({ label: "codex-supervision-deletion" }, async (fixture) => {
       const bindingStore = createCodexAppServerBindingStore(makeSqliteBindingStore(fixture.env));
       const identity = sessionBindingIdentity({
         ...resetSession,
@@ -531,9 +531,9 @@ describe("Codex agent harness reset()", () => {
 describe("Codex agent harness dispose()", () => {
   it("runs this build's shared-client disposer and ignores a bare-name one", async () => {
     const versionedSlot = Symbol.for(
-      `aurotrone.codexAppServerClientDisposer@${codexPluginPackage.version}`,
+      `max.codexAppServerClientDisposer@${codexPluginPackage.version}`,
     );
-    const bareSlot = Symbol.for("aurotrone.codexAppServerClientDisposer");
+    const bareSlot = Symbol.for("max.codexAppServerClientDisposer");
     const globalState = globalThis as Record<symbol, unknown>;
     const previous = { versioned: globalState[versionedSlot], bare: globalState[bareSlot] };
     const versioned = vi.fn(async () => {});

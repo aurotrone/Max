@@ -138,7 +138,7 @@ it("treats auth-profile-source changes as no-op when no auth profile is selected
   ).toBeUndefined();
 });
 
-it("treats auto auth profiles and default aurotrone runtime as matching an unpinned model patch", async () => {
+it("treats auto auth profiles and default max runtime as matching an unpinned model patch", async () => {
   const openAuroEntry: Record<string, unknown> = {
     liveModelSwitchPending: true,
     providerOverride: "anthropic",
@@ -150,7 +150,7 @@ it("treats auto auth profiles and default aurotrone runtime as matching an unpin
       makeShouldSwitchParams({
         currentProvider: "anthropic",
         currentModel: "claude-sonnet-4-6",
-        currentAgentRuntimeOverride: "aurotrone",
+        currentAgentRuntimeOverride: "max",
         currentAuthProfileId: "anthropic:auto-1",
         currentAuthProfileIdSource: "auto",
       }),
@@ -242,13 +242,13 @@ it("still switches when a user-pinned auth profile changes or a user lock is cle
   });
 });
 
-it("still switches between aurotrone and codex when the effective runtime differs", async () => {
+it("still switches between max and codex when the effective runtime differs", async () => {
   expect(
     await resolvePendingSelection(
       {
         providerOverride: "openai",
         modelOverride: "gpt-5.4",
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
       },
       {
         currentProvider: "openai",
@@ -259,7 +259,7 @@ it("still switches between aurotrone and codex when the effective runtime differ
   ).toEqual({
     provider: "openai",
     model: "gpt-5.4",
-    agentRuntimeOverride: "aurotrone",
+    agentRuntimeOverride: "max",
     authProfileId: undefined,
     authProfileIdSource: undefined,
   });
@@ -283,7 +283,7 @@ it("still switches between aurotrone and codex when the effective runtime differ
         },
         currentProvider: "anthropic",
         currentModel: "claude-sonnet-4-6",
-        currentAgentRuntimeOverride: "aurotrone",
+        currentAgentRuntimeOverride: "max",
       },
     ),
   ).toEqual({
@@ -305,14 +305,14 @@ it("still switches between aurotrone and codex when the effective runtime differ
           agents: {
             defaults: {
               models: {
-                "openai/gpt-5.4": { agentRuntime: { id: "aurotrone" } },
+                "openai/gpt-5.4": { agentRuntime: { id: "max" } },
               },
             },
           },
         },
         currentProvider: "openai",
         currentModel: "gpt-5.4",
-        currentAgentRuntimeOverride: "aurotrone",
+        currentAgentRuntimeOverride: "max",
       },
     ),
   ).toBeUndefined();
@@ -336,7 +336,7 @@ it("still switches between aurotrone and codex when the effective runtime differ
         },
         currentProvider: "openai",
         currentModel: "gpt-5.4",
-        currentAgentRuntimeOverride: "aurotrone",
+        currentAgentRuntimeOverride: "max",
       },
     ),
   ).toEqual({
@@ -382,7 +382,7 @@ describe.each(["already-applied", "accepted"] as const)(
         liveModelSwitchPending: true,
         providerOverride: "openai",
         modelOverride: "gpt-5.4",
-        agentRuntimeOverride: "aurotrone",
+        agentRuntimeOverride: "max",
         authProfileOverride: "profile-a",
         authProfileOverrideSource: "user",
       };
@@ -399,7 +399,7 @@ describe.each(["already-applied", "accepted"] as const)(
       const params = makeShouldSwitchParams({
         currentProvider: "openai",
         currentModel: mode === "accepted" ? "gpt-5.5" : "gpt-5.4",
-        currentAgentRuntimeOverride: "aurotrone",
+        currentAgentRuntimeOverride: "max",
         currentAuthProfileId: "profile-a",
         currentAuthProfileIdSource: "user",
       });

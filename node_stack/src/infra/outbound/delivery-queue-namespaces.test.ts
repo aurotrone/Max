@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import {
-  closeAurotroneStateDatabaseAsync,
-  openAurotroneStateDatabase,
-} from "../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseAsync,
+  openMaxStateDatabase,
+} from "../../state/max-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   movePendingDeliveryQueueEntryNamespaceInDatabase,
@@ -23,7 +23,7 @@ import {
   seedDeliveryQueueEntry,
 } from "../delivery-queue-sqlite.test-support.js";
 import type { DeliveryQueueCompletionRetention } from "../delivery-queue-sqlite.types.js";
-import { resolvePreferredAurotroneTmpDir } from "../tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../tmp-max-dir.js";
 import {
   LEGACY_OUTBOUND_DELIVERY_QUEUE_NAME as LEGACY_QUEUE,
   DELIVERY_QUEUE_MEDIA_STAGING_QUEUE_NAME as STAGING_QUEUE,
@@ -38,7 +38,7 @@ describe("outbound delivery namespace ownership", () => {
   let stateDir: string;
 
   const database = () =>
-    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openMaxStateDatabase({ env: { ...process.env, MAX_STATE_DIR: stateDir } });
   const seed = (queueName: string, entry: Parameters<typeof seedDeliveryQueueEntry>[0]["entry"]) =>
     seedDeliveryQueueEntry({ queueName, entry, stateDir });
   const legacyOwner = (status: "pending" | "failed") => ({
@@ -55,13 +55,13 @@ describe("outbound delivery namespace ownership", () => {
   };
 
   beforeEach(() => {
-    rootDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-dq-owner-"));
+    rootDir = fs.mkdtempSync(path.join(resolvePreferredMaxTmpDir(), "max-dq-owner-"));
     stateDir = path.join(rootDir, "state");
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await closeAurotroneStateDatabaseAsync();
+    await closeMaxStateDatabaseAsync();
     fs.rmSync(rootDir, { recursive: true, force: true });
   });
 

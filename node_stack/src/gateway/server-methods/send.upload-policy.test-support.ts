@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, describe, expect, it, vi, type Mock } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
@@ -65,8 +65,8 @@ export function registerSendUploadPolicyTests({
 
     function uploadFixture() {
       const stateDir = tempDirs.make("gateway-send-upload-policy-");
-      env = captureEnv(["AUROTRONE_STATE_DIR"]);
-      setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
+      env = captureEnv(["MAX_STATE_DIR"]);
+      setTestEnvValue("MAX_STATE_DIR", stateDir);
       let enabled = true;
       const context = {
         ...makeContext(),

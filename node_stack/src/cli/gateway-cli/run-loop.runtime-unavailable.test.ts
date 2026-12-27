@@ -12,8 +12,8 @@ import { createLifecycleGate } from "./run-loop.test-support.js";
 // mock-isolation: Runtime recovery must inspect fixture service state, never the host service.
 vi.mock("../../daemon/service-state.js", () => ({ readGatewayServiceState: vi.fn() }));
 // mock-isolation: The fixture's systemd capability is independent of the host native addon.
-vi.mock("@aurotrone/proc-safe/systemd", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@aurotrone/proc-safe/systemd")>()),
+vi.mock("@max/proc-safe/systemd", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@max/proc-safe/systemd")>()),
   isSupported: () => true,
 }));
 
@@ -30,13 +30,13 @@ function diagnose() {
 }
 
 it("closes admission before handing runtime recovery to the supervisor", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
+  process.env.MAX_SYSTEMD_UNIT = "max-fixture.service";
   vi.mocked(readGatewayServiceState).mockResolvedValue({
     installed: true,
     loadState: { status: "loaded" },
     running: true,
     env: {},
-    command: { programArguments: [serviceNodeExecPath, "/fixture/aurotrone.mjs", "gateway", "run"] },
+    command: { programArguments: [serviceNodeExecPath, "/fixture/max.mjs", "gateway", "run"] },
   });
   f.restartGatewayProcessWithFreshPid.mockReturnValue({ mode: "supervised" });
   await f.withRunningGateway(async ({ captureSignal, close, start, exited, loopPromise }) => {
@@ -115,13 +115,13 @@ it.each(["disabled", "failed"] as const)(
 );
 
 it("keeps the process hard-exit watchdog armed while native-worker close is unsettled", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
+  process.env.MAX_SYSTEMD_UNIT = "max-fixture.service";
   vi.mocked(readGatewayServiceState).mockResolvedValue({
     installed: true,
     loadState: { status: "loaded" },
     running: true,
     env: {},
-    command: { programArguments: [serviceNodeExecPath, "/fixture/aurotrone.mjs", "gateway", "run"] },
+    command: { programArguments: [serviceNodeExecPath, "/fixture/max.mjs", "gateway", "run"] },
   });
   f.restartGatewayProcessWithFreshPid.mockReturnValue({ mode: "supervised" });
   const closing = createLifecycleGate();
@@ -162,7 +162,7 @@ it("keeps the process hard-exit watchdog armed while native-worker close is unse
 });
 
 it("records accepted native recovery before arming a forced-exit watchdog", async () => {
-  process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-fixture.service";
+  process.env.MAX_SYSTEMD_UNIT = "max-fixture.service";
   const recording = createLifecycleGate();
   const closing = createLifecycleGate();
   const completeBoot = vi.fn(() => recording.wait());

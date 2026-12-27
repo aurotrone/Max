@@ -21,7 +21,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 async function fixture() {
   const root = await fs.realpath(tempDirs.make("snapshot-watchdog-"));
-  const env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "source"), TMPDIR: root };
+  const env = { HOME: root, MAX_STATE_DIR: path.join(root, "source"), TMPDIR: root };
   const dist = path.join(root, "dist");
   const worker = path.join(dist, runtimeProcessEntrypoints.updateCandidateState.distWorkerPath);
   await fs.mkdir(path.dirname(worker), { recursive: true });
@@ -61,7 +61,7 @@ it("coalesces snapshot progress while its receipt is settling", async () => {
   const observed: string[] = [];
   const operation = prepareUpdateCandidateStateSnapshot({
     candidateRoot: root,
-    stateDir: env.AUROTRONE_STATE_DIR,
+    stateDir: env.MAX_STATE_DIR,
     config: {},
     env,
     workerEnv: () => env,
@@ -89,8 +89,8 @@ it("coalesces snapshot progress while its receipt is settling", async () => {
 
 it("sizes candidate admission to measured state within the update step deadline", async () => {
   const stateDir = await fs.realpath(tempDirs.make("admission-budget-"));
-  const database = path.join(stateDir, "state/aurotrone.sqlite");
-  const params = { config: {}, stateDir, env: { AUROTRONE_STATE_DIR: stateDir } };
+  const database = path.join(stateDir, "state/max.sqlite");
+  const params = { config: {}, stateDir, env: { MAX_STATE_DIR: stateDir } };
   await fs.mkdir(path.dirname(database), { recursive: true });
   await fs.writeFile(database, "");
   await fs.truncate(database, 3 * 1024 ** 3);

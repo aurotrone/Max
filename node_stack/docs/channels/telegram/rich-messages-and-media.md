@@ -8,7 +8,7 @@ title: "Telegram rich messages and media"
 sidebarTitle: "Rich messages and media"
 ---
 
-How Aurotrone formats rich Telegram messages and sends buttons, polls, approvals, widgets, and media. For message flow, previews, commands, topics, and reactions, see [Telegram message behavior](/channels/telegram/messaging).
+How Max formats rich Telegram messages and sends buttons, polls, approvals, widgets, and media. For message flow, previews, commands, topics, and reactions, see [Telegram message behavior](/channels/telegram/messaging).
 
 ## Rich messages and approvals
 
@@ -114,12 +114,12 @@ How Aurotrone formats rich Telegram messages and sends buttons, polls, approvals
   </Accordion>
 
   <Accordion title="Polls and send options">
-    Polls use `aurotrone message poll` and support forum topics:
+    Polls use `max message poll` and support forum topics:
 
 ```bash
-aurotrone message poll --channel telegram --target 123456789 \
+max message poll --channel telegram --target 123456789 \
   --poll-question "Ship it?" --poll-option "Yes" --poll-option "No"
-aurotrone message poll --channel telegram --target -1001234567890:topic:42 \
+max message poll --channel telegram --target -1001234567890:topic:42 \
   --poll-question "Pick a time" --poll-option "10am" --poll-option "2pm" \
   --poll-duration-seconds 300 --poll-public
 ```
@@ -177,7 +177,7 @@ aurotrone message poll --channel telegram --target -1001234567890:topic:42 \
 
     - **No network.** Widgets cannot load CDNs, libraries, or remote images. Use inline SVG or canvas and `data:` URLs.
     - **Limits.** 32 KB of HTML and 4 KB after compression, no text inputs, and at most 10 requests per minute per widget. Widget code cannot send `/` or `!` commands.
-    - **Trial run.** Aurotrone tests the widget in a sandbox first and returns errors to the agent to fix.
+    - **Trial run.** Max tests the widget in a sandbox first and returns errors to the agent to fix.
     - **Taps.** `TelegramWidget.request(data)` reaches the agent as `widget_request: <data>`. The agent updates the widget in place by calling `show_widget` with only a new `state` (at most 1,024 bytes).
     - **Refused delivery.** The production Bot API can refuse widgets for ordinary bots with `INPUT_MEDIA_WIDGET_NOT_ALLOWED`. The agent then answers in plain text.
 
@@ -190,7 +190,7 @@ aurotrone message poll --channel telegram --target -1001234567890:topic:42 \
   <Accordion title="Photo albums, audio, video, and stickers">
     ### Photo albums
 
-    Send multiple image attachments in one `message` tool call. Aurotrone groups photos into albums of up to 10, in order.
+    Send multiple image attachments in one `message` tool call. Max groups photos into albums of up to 10, in order.
 
 ```json5
 {
@@ -299,4 +299,4 @@ aurotrone message poll --channel telegram --target -1001234567890:topic:42 \
 
 ### Inbound attachments that fail to download
 
-A message's attachments share two minutes for lookup and download, and replied-to media gets two more. If one fails, Aurotrone still delivers the message: the agent sees `[media unavailable: download failed]`, and the chat gets "⚠️ Failed to download media. Please try again." Other photos of an album still arrive. Send the failed attachment again to retry.
+A message's attachments share two minutes for lookup and download, and replied-to media gets two more. If one fails, Max still delivers the message: the agent sees `[media unavailable: download failed]`, and the chat gets "⚠️ Failed to download media. Please try again." Other photos of an album still arrive. Send the failed attachment again to retry.

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
+import { asFiniteNumber } from "@max/normalization-core/number-coercion";
+import { normalizeLowercaseStringOrEmpty } from "@max/normalization-core/string-coerce";
 import { normalizePersistedSessionEntryShape } from "../commands/doctor/shared/session-entry-shape.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -11,7 +11,7 @@ import { resolvePersistedSessionStoreOwner } from "../config/sessions/session-st
 import { assertSupportedSessionStoreEntry } from "../config/sessions/supported-session-store.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
 import type { SessionScope } from "../config/sessions/types.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { preparePluginDoctorSessionStoreAgentIds } from "../plugins/doctor-contract-preparation.js";
 import { collectRelevantDoctorPluginIds } from "../plugins/doctor-contract-registry.js";
 import {
@@ -24,8 +24,8 @@ import {
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
 import {
   withArtifactPreservingStateReads,
-  withAurotroneStateDatabaseReadSnapshot,
-} from "../state/aurotrone-state-db-readonly.js";
+  withMaxStateDatabaseReadSnapshot,
+} from "../state/max-state-db-readonly.js";
 import { readDeferredPluginMigrations } from "./deferred-plugin-migrations.js";
 import { preserveDeferredPluginSessionSource } from "./deferred-plugin-session-sources.js";
 import { expandHomePrefix } from "./home-dir.js";
@@ -219,15 +219,15 @@ export function aliasedSessionStoreMigrationWarning(params: {
   count: number;
   storePath: string;
 }): string {
-  return `Deferred ${params.subject} ${params.count} ambiguous session key(s) in aliased store ${params.storePath}; remove filesystem aliases or configure one canonical session.store path, then rerun aurotrone doctor --fix`;
+  return `Deferred ${params.subject} ${params.count} ambiguous session key(s) in aliased store ${params.storePath}; remove filesystem aliases or configure one canonical session.store path, then rerun max doctor --fix`;
 }
 
 export function unresolvedSessionStoreIdentityWarning(subject: string, storePath: string): string {
-  return `Deferred ${subject} for ${storePath}; filesystem identity could not be established for every configured store path. Restore path access or configure one canonical session.store path, then rerun aurotrone doctor --fix`;
+  return `Deferred ${subject} for ${storePath}; filesystem identity could not be established for every configured store path. Restore path access or configure one canonical session.store path, then rerun max doctor --fix`;
 }
 
 export function distinctSessionStoreAliasWarning(subject: string, storePath: string): string {
-  return `Deferred ${subject} in aliased store ${storePath}; atomic replacement cannot update distinct filesystem aliases as one operation. Remove filesystem aliases or configure one canonical session.store path, then rerun aurotrone doctor --fix`;
+  return `Deferred ${subject} in aliased store ${storePath}; atomic replacement cannot update distinct filesystem aliases as one operation. Remove filesystem aliases or configure one canonical session.store path, then rerun max doctor --fix`;
 }
 
 function sessionStoreMayNeedCanonicalization(params: {
@@ -325,7 +325,7 @@ export function removeDirIfEmpty(dir: string) {
 }
 
 type OrphanedSessionKeyParams = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env?: NodeJS.ProcessEnv;
   additionalAgentIds?: readonly string[];
   legacySessionSurfaces: PreparedLegacySessionSurfaces | (() => PreparedLegacySessionSurfaces);
@@ -333,7 +333,7 @@ type OrphanedSessionKeyParams = {
 
 export function readPendingPluginSessionMigrations(env: NodeJS.ProcessEnv) {
   return withArtifactPreservingStateReads(() =>
-    withAurotroneStateDatabaseReadSnapshot(async () => readDeferredPluginMigrations({ env }), {
+    withMaxStateDatabaseReadSnapshot(async () => readDeferredPluginMigrations({ env }), {
       env,
     }),
   );
@@ -510,7 +510,7 @@ async function canonicalizeOrphanedSessionKeys(
     }
     if (storeAliases.hasFinalSymlink) {
       warnings.push(
-        `Deferred session key migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun aurotrone doctor --fix`,
+        `Deferred session key migration in final-component symlink store ${storePath}; configure one canonical session.store path, then rerun max doctor --fix`,
       );
       continue;
     }
@@ -606,7 +606,7 @@ export type SessionStoreOwnership = {
 };
 
 export function resolveSessionStoreOwnership(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   targetAgentId: string;

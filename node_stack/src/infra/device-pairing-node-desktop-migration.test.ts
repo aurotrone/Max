@@ -1,13 +1,13 @@
 import { channel } from "node:diagnostics_channel";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { beforeEach, expect, it } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { reconcileNodePairingOnConnect as reconcile } from "../gateway/node-connect-reconcile.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { closeAurotroneStateDatabaseByPathAsync as closeDatabase } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabase as openDatabase } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseByPathAsync as closeDatabase } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabase as openDatabase } from "../state/max-state-db.js";
 import { migrateLegacyDesktopStreamOptOuts as migrateDesktop } from "./device-pairing-node-desktop-migration.js";
 import {
   approveNodePairing as approveNode,
@@ -27,8 +27,8 @@ import {
 } from "./device-pairing.js";
 import { migrateDoctorPairingStores } from "./state-migrations.pairing.js";
 
-const state = usePairingState("aurotrone-desktop-approval-migration-");
-const nodeId = "aurotrone-macos";
+const state = usePairingState("max-desktop-approval-migration-");
+const nodeId = "max-macos";
 const desktop = {
   nodeId,
   platform: "macos",
@@ -116,7 +116,7 @@ it.each(["desktop", "unrelated"] as const)(
       withArtifactPreservingStateReads(() => migrateDesktop({}, baseDir), { agentDatabases: true }),
     ).rejects.toThrow("shared-state write during artifact-preserving inspection");
     const statements: string[] = [];
-    const observation = channel("aurotrone.database.statement");
+    const observation = channel("max.database.statement");
     const observe = (message: unknown) => {
       if (
         message &&

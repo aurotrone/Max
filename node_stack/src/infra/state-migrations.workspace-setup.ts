@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { Root } from "@aurotrone/fs-safe";
+import type { Root } from "@max/fs-safe";
 import {
   LEGACY_WORKSPACE_ATTESTATION_DIRNAME,
   WORKSPACE_DOCTOR_CLAIM_SUFFIX,
@@ -11,7 +11,7 @@ import {
 import { listWorkspaceStateDirs } from "../agents/workspace-state-dirs.js";
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import { resolveLegacyStateDirs } from "../config/paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { formatErrorMessage } from "./errors.js";
 import { resolveUserPath } from "./home-dir.js";
 import { pathMayExistSync } from "./path-existence.js";
@@ -139,7 +139,7 @@ function addLegacyWorkspaceSources(params: {
 }
 
 export async function detectLegacyWorkspaceState(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   stateDir: string;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
@@ -149,7 +149,7 @@ export async function detectLegacyWorkspaceState(params: {
   if (params.doctorOnlyStateMigrations !== true) {
     return { sources: [], hasLegacy: false };
   }
-  const env = { ...(params.env ?? process.env), AUROTRONE_STATE_DIR: params.stateDir };
+  const env = { ...(params.env ?? process.env), MAX_STATE_DIR: params.stateDir };
   const homedir = params.homedir ?? os.homedir;
   const byPath = new Map<string, LegacyWorkspaceStateSource>();
   const rehearsalInventoryPaths = new Set<string>();
@@ -351,7 +351,7 @@ async function migrateOneSource(params: {
     { readReceipt },
     { importAndRecordReceipt, parseSource },
   ] = await Promise.all([
-    import("@aurotrone/fs-safe"),
+    import("@max/fs-safe"),
     import("./state-migrations.receipts.js"),
     import("./state-migrations.workspace-setup-files.js"),
     import("./state-migrations.workspace-setup-receipts.js"),
@@ -364,7 +364,7 @@ async function migrateOneSource(params: {
     warnings: [
       formatDoctorStateRepairFailure(
         `Failed reading legacy workspace state at ${params.source.sourcePath}: ${formatErrorMessage(error)}`,
-        "Stop the Gateway. Restore this source or its .doctor-importing claim from a verified backup, or rename the unreadable source or claim with a .rejected-<timestamp> suffix to retain its bytes if its setup/attestation history can be discarded. Then rerun aurotrone doctor --fix against the same state/config.",
+        "Stop the Gateway. Restore this source or its .doctor-importing claim from a verified backup, or rename the unreadable source or claim with a .rejected-<timestamp> suffix to retain its bytes if its setup/attestation history can be discarded. Then rerun max doctor --fix against the same state/config.",
       ),
     ],
   });

@@ -14,7 +14,7 @@ import {
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { defaultRuntime } from "../../runtime.js";
 import { getProviderEnvVarsCore } from "../../secrets/provider-env-vars.js";
 import { resolveModelRefOverride } from "../../shared/model-ref-override.js";
@@ -46,7 +46,7 @@ function hasOwnKeys(value: unknown): boolean {
 }
 
 export function resolveCapabilityProviderAgentId(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   rawAgentId: string | undefined,
   surface = "inference provider inspection",
 ): string {
@@ -70,7 +70,7 @@ export function resolveCapabilityAgentOption(
     : inheritOptionFromParent<string>(command, "agent");
 }
 export function providerHasGenericConfig(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   providerId: string;
   agentId?: string;
   envVars?: string[];
@@ -126,8 +126,8 @@ export async function resolveLocalCapabilityRuntimeConfig(params: {
   allowedPaths?: Set<string>;
   forcedActivePaths?: Set<string>;
   optionalActivePaths?: Set<string>;
-  config?: AurotroneConfig;
-}): Promise<AurotroneConfig> {
+  config?: MaxConfig;
+}): Promise<MaxConfig> {
   const cfg =
     params.config ?? (await (getRuntimeConfigSnapshot() ?? captureRuntimeConfigAsyncReader()()));
   const { effectiveConfig } = await resolveCommandConfigWithSecrets({
@@ -162,6 +162,6 @@ export async function resolveLocalCapabilityAgent(params: {
   return { cfg, agentId, agentDir: resolveAgentDir(cfg, agentId) };
 }
 
-export function pinRuntimeConfigSnapshot(config: AurotroneConfig): void {
+export function pinRuntimeConfigSnapshot(config: MaxConfig): void {
   setRuntimeConfigSnapshot(config, getRuntimeConfigSourceSnapshot() ?? undefined);
 }

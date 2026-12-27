@@ -15,7 +15,7 @@ async function loadPluginIndex(env: Record<string, string> = {}) {
 }
 
 function sqlitePath(root: string) {
-  return path.join(root, "state", "aurotrone.sqlite");
+  return path.join(root, "state", "max.sqlite");
 }
 
 function withSqlite<T>(root: string, action: (db: DatabaseSync) => T): T {
@@ -79,8 +79,8 @@ describe("plugin index SQLite E2E helpers", () => {
   let options: { stateDir: string; configPath: string };
   const readRecords = async () => (await loadPluginIndex()).readPluginInstallRecords(options);
   beforeEach(() => {
-    root = tempRoots.make("aurotrone-plugin-index-");
-    options = { stateDir: root, configPath: path.join(root, "aurotrone.json") };
+    root = tempRoots.make("max-plugin-index-");
+    options = { stateDir: root, configPath: path.join(root, "max.json") };
   });
   it("reads legacy install records when SQLite index state is absent", async () => {
     writeLegacyIndex(
@@ -100,7 +100,7 @@ describe("plugin index SQLite E2E helpers", () => {
   ] as const;
   it.each(sources)("rejects oversized %s before parsing it", async (_name, write, column) => {
     write(root, JSON.stringify({ filler: "x".repeat(128) }));
-    const index = await loadPluginIndex({ AUROTRONE_PLUGIN_INDEX_JSON_MAX_BYTES: "64" });
+    const index = await loadPluginIndex({ MAX_PLUGIN_INDEX_JSON_MAX_BYTES: "64" });
     expect(() => index.readPluginInstallIndex(options)).toThrow(
       `plugin index ${column} exceeded 64 bytes`,
     );
@@ -152,7 +152,7 @@ describe("plugin index SQLite E2E helpers", () => {
   });
 
   it("keeps projected plugin fields out of the 64-byte schema v12 receipt budget", async () => {
-    const index = await loadPluginIndex({ AUROTRONE_PLUGIN_INDEX_JSON_MAX_BYTES: "64" });
+    const index = await loadPluginIndex({ MAX_PLUGIN_INDEX_JSON_MAX_BYTES: "64" });
     const installRecords = { demo: { source: "npm" } };
     const plugins = [{ pluginId: "demo", enabled: true }];
     index.writePluginInstallIndexForE2E(

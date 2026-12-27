@@ -1,5 +1,5 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import type { MaxConfig } from "../config/types.max.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { BundledPluginSource } from "./bundled-sources.js";
 import { prepareConfigForDisabledInstall } from "./enable.js";
@@ -52,7 +52,7 @@ export async function installBundledPluginSource(params: {
   beforePersistentApply?: () => void;
   applyRuntime?: Parameters<typeof persistPluginInstall>[0]["applyRuntime"];
   beforePersistentEffect?: Parameters<typeof persistPluginInstall>[0]["beforePersistentEffect"];
-}): Promise<{ pluginId: string; warnings: string[]; config: AurotroneConfig }> {
+}): Promise<{ pluginId: string; warnings: string[]; config: MaxConfig }> {
   const existingEntry = params.snapshot.config.plugins?.entries?.[params.bundledSource.pluginId];
   const configEnablement = resolveBundledPluginConfigEnablement({
     bundledSource: params.bundledSource,
@@ -69,7 +69,7 @@ export async function installBundledPluginSource(params: {
     : prepareConfigForDisabledInstall(params.snapshot.config, params.bundledSource.pluginId);
   const configWarning = shouldEnable
     ? undefined
-    : `Installed bundled plugin "${params.bundledSource.pluginId}" without enabling it because it requires configuration first. Configure it, then run \`aurotrone plugins enable ${params.bundledSource.pluginId}\`.`;
+    : `Installed bundled plugin "${params.bundledSource.pluginId}" without enabling it because it requires configuration first. Configure it, then run \`max plugins enable ${params.bundledSource.pluginId}\`.`;
   const warnings = [params.warning, configWarning].filter((warning): warning is string =>
     Boolean(warning),
   );

@@ -1,12 +1,12 @@
 import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 
 export const accessOrigin = "https://team.cloudflareaccess.com";
-export const accountIdClaim = "https://aurotrone.ai/github-account-id";
+export const accountIdClaim = "https://max.ai/github-account-id";
 const oidcProviderId = "verified-oidc-provider";
-export const cfg: AurotroneConfig = {
+export const cfg: MaxConfig = {
   gateway: {
     auth: {
       mode: "trusted-proxy",
@@ -25,7 +25,7 @@ export const cfg: AurotroneConfig = {
   },
 };
 
-export const githubCfg: AurotroneConfig = {
+export const githubCfg: MaxConfig = {
   gateway: {
     ...cfg.gateway,
     auth: {
@@ -66,6 +66,6 @@ export function oidcIdentity(
     id: "unrelated-oidc-subject",
     email: "ada@example.test",
     idp: { type: "oidc", id: oidcProviderId },
-    [field]: { "https://aurotrone.ai/github-role": "none", [accountIdClaim]: claim },
+    [field]: { "https://max.ai/github-role": "none", [accountIdClaim]: claim },
   };
 }

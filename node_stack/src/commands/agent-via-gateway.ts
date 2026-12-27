@@ -1,9 +1,9 @@
-import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { parseStrictNonNegativeInteger } from "@max/normalization-core/number-coercion";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
 import {
   GATEWAY_CLIENT_CAPS,
@@ -28,7 +28,7 @@ import {
   readGatewayDispatchConfigWithShellEnvFallback,
 } from "../config/gateway-dispatch-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   callGateway,
   isGatewayCredentialsRequiredError,
@@ -102,7 +102,7 @@ type RemoteGatewayRoster = {
 };
 type AgentDispatchOpts = Omit<AgentCliOpts, "messageFile"> & {
   message: string;
-  gatewayDispatchConfig?: AurotroneConfig;
+  gatewayDispatchConfig?: MaxConfig;
   remoteGatewayRoster?: RemoteGatewayRoster;
   localGatewayCompatibilityAgentId?: string;
 };
@@ -116,7 +116,7 @@ function usesImplicitRemoteCompatibilityDefault(roster: RemoteGatewayRoster): bo
   );
 }
 
-function resolveImplicitCliAgentId(cfg: AurotroneConfig, remote?: RemoteGatewayRoster): string {
+function resolveImplicitCliAgentId(cfg: MaxConfig, remote?: RemoteGatewayRoster): string {
   const selected = remote
     ? remote.selectionRequired
       ? undefined
@@ -139,18 +139,18 @@ const AGENT_CLI_SIGNAL_EXIT_CODES: Record<ProcessSignal, number> = {
   SIGTERM: 143,
 };
 
-async function loadRuntimeConfig(): Promise<AurotroneConfig> {
+async function loadRuntimeConfig(): Promise<MaxConfig> {
   const { captureRuntimeConfigAsyncReader } = await import("../config/io.js");
   return await captureRuntimeConfigAsyncReader()();
 }
 
-function usesRemoteGateway(cfg: AurotroneConfig): boolean {
+function usesRemoteGateway(cfg: MaxConfig): boolean {
   return Boolean(
-    cfg.gateway?.mode === "remote" || normalizeOptionalString(process.env.AUROTRONE_GATEWAY_URL),
+    cfg.gateway?.mode === "remote" || normalizeOptionalString(process.env.MAX_GATEWAY_URL),
   );
 }
 
-async function loadRemoteGatewayRoster(cfg: AurotroneConfig): Promise<RemoteGatewayRoster> {
+async function loadRemoteGatewayRoster(cfg: MaxConfig): Promise<RemoteGatewayRoster> {
   const result = await callGateway<AgentsListResult>({
     method: "agents.list",
     beforeDeviceIdentityLoad: prepareCliGatewayStateAccess,
@@ -174,8 +174,8 @@ async function loadRemoteGatewayRoster(cfg: AurotroneConfig): Promise<RemoteGate
 }
 
 async function loadRemoteGatewayRosterWithShellEnvFallback(
-  cfg: AurotroneConfig,
-): Promise<{ config: AurotroneConfig; roster: RemoteGatewayRoster }> {
+  cfg: MaxConfig,
+): Promise<{ config: MaxConfig; roster: RemoteGatewayRoster }> {
   try {
     return { config: cfg, roster: await loadRemoteGatewayRoster(cfg) };
   } catch (error) {
@@ -281,7 +281,7 @@ async function normalizeSessionKeyOptsForDispatch(
   const hasExplicitSessionTarget =
     Boolean(opts.sessionId?.trim()) ||
     [rawSessionKey, rawTo].some((value) => classifySessionKeyShape(value) === "agent");
-  let selectionCfg: AurotroneConfig | undefined;
+  let selectionCfg: MaxConfig | undefined;
   let remoteGatewayRoster: RemoteGatewayRoster | undefined;
   if (opts.local !== true) {
     const cfg = readGatewayDispatchConfig();
@@ -432,7 +432,7 @@ async function agentViaGatewayCommand(
 ) {
   const body = opts.message;
   const explicitSessionKey = opts.sessionKey?.trim();
-  let cfg: AurotroneConfig = opts.gatewayDispatchConfig ?? readGatewayDispatchConfig();
+  let cfg: MaxConfig = opts.gatewayDispatchConfig ?? readGatewayDispatchConfig();
   const remoteGateway = usesRemoteGateway(cfg);
   const remoteRosterIsSole =
     opts.remoteGatewayRoster?.ownership === "sole" ||
@@ -456,7 +456,7 @@ async function agentViaGatewayCommand(
     !hasImplicitGlobalTarget
   ) {
     throwExpectedCliError(
-      `No target session selected. Use --agent <id>, --session-key <key>, --session-id <id>, or --to <E.164>. Run ${formatCliCommand("aurotrone agents list")} to see agents.`,
+      `No target session selected. Use --agent <id>, --session-key <key>, --session-id <id>, or --to <E.164>. Run ${formatCliCommand("max agents list")} to see agents.`,
     );
   }
 
@@ -467,7 +467,7 @@ async function agentViaGatewayCommand(
       opts.remoteGatewayRoster?.agentIds ?? (remoteGateway ? undefined : listAgentIds(cfg));
     if (knownAgents && !knownAgents.includes(agentId)) {
       throwExpectedCliError(
-        `Unknown agent id "${agentIdRaw}". Use "${formatCliCommand("aurotrone agents list")}" to see configured agents.`,
+        `Unknown agent id "${agentIdRaw}". Use "${formatCliCommand("max agents list")}" to see configured agents.`,
       );
     }
   }
@@ -579,7 +579,7 @@ async function agentViaGatewayCommand(
   };
   const follower = createYieldFollower({ json: opts.json, timeoutSeconds, runtime });
   let followedResponse: GatewayAgentResponse | undefined;
-  const dispatchGatewayAgentCall = async (activeCfg: AurotroneConfig) =>
+  const dispatchGatewayAgentCall = async (activeCfg: MaxConfig) =>
     await withProgress(
       {
         label: "Waiting for agent reply…",
@@ -752,7 +752,7 @@ async function agentViaGatewayCommandWithTransientRetries(
           const acceptedNote = acceptedRun ? ` (accepted run ${acceptedRun.runId})` : "";
           runtime.error?.(
             `Gateway agent call ${failureHint}; the Gateway may still be running this turn${acceptedNote}. ` +
-              "Check `aurotrone gateway status` and the session transcript before retrying or rerunning with --local, so the turn does not execute twice.",
+              "Check `max gateway status` and the session transcript before retrying or rerunning with --local, so the turn does not execute twice.",
           );
         }
         throw err;
@@ -777,7 +777,7 @@ export async function agentCliCommand(opts: AgentCliOpts, runtime: RuntimeEnv) {
   }
   if (opts.agent !== undefined && !normalizeAgentIdSelectorStrict(opts.agent).ok) {
     throwExpectedCliError(
-      `Invalid --agent id. Use "${formatCliCommand("aurotrone agents list")}" to see configured agents.`,
+      `Invalid --agent id. Use "${formatCliCommand("max agents list")}" to see configured agents.`,
     );
   }
   if (opts.json === true) {
@@ -794,12 +794,12 @@ export async function agentCliCommand(opts: AgentCliOpts, runtime: RuntimeEnv) {
   const message = messageFile ? await readAgentMessageFile(messageFile) : (opts.message ?? "");
   if (!messageFile && !message.trim()) {
     throwExpectedCliError(
-      `Missing message. Use ${formatCliCommand('aurotrone agent --message "..." --agent <id>')} or ${formatCliCommand("aurotrone agent --message-file <path> --agent <id>")}.`,
+      `Missing message. Use ${formatCliCommand('max agent --message "..." --agent <id>')} or ${formatCliCommand("max agent --message-file <path> --agent <id>")}.`,
     );
   }
   if (isCompactControlCommand(message)) {
     throwExpectedCliError(
-      "Slash commands cannot be executed via --message from the CLI. Use: aurotrone sessions compact <key>",
+      "Slash commands cannot be executed via --message from the CLI. Use: max sessions compact <key>",
     );
   }
   const dispatchOpts = await normalizeSessionKeyOptsForDispatch({ ...rest, message });

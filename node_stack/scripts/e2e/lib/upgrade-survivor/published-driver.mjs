@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   evaluateInstalledPackageBudget,
   measureInstalledPackageTree,
-} from "../../../check-aurotrone-installed-package-budget.mts";
+} from "../../../check-max-installed-package-budget.mts";
 import { runCancelableCommand } from "../../../lib/cancelable-command.mts";
 import { toErrorObject } from "../../../lib/error-format.mts";
 import { hasUnjoinedWork, runManagedCommand } from "../../../lib/managed-child-process.mts";
@@ -51,12 +51,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const [candidateArg, artifactsArg, driverTag = "latest", observation] = process.argv.slice(2);
 const differential = observation === "differential";
 const stockCron = observation === "stock-cron";
-const legacySqlite = process.env.AUROTRONE_PUBLISHED_DRIVER_LEGACY_SQLITE === "1";
-const scopedRestore = process.env.AUROTRONE_PUBLISHED_DRIVER_SCOPED_RESTORE === "1";
-const crashGateway = process.env.AUROTRONE_PUBLISHED_DRIVER_CRASH_GATEWAY === "1";
-const linkedRoot = process.env.AUROTRONE_PUBLISHED_DRIVER_LINKED_ROOT === "1";
-const ownedPrefix = process.env.AUROTRONE_PUBLISHED_DRIVER_OWNED_PREFIX === "1";
-const followUp = process.env.AUROTRONE_PUBLISHED_DRIVER_FOLLOW_UP ?? "";
+const legacySqlite = process.env.MAX_PUBLISHED_DRIVER_LEGACY_SQLITE === "1";
+const scopedRestore = process.env.MAX_PUBLISHED_DRIVER_SCOPED_RESTORE === "1";
+const crashGateway = process.env.MAX_PUBLISHED_DRIVER_CRASH_GATEWAY === "1";
+const linkedRoot = process.env.MAX_PUBLISHED_DRIVER_LINKED_ROOT === "1";
+const ownedPrefix = process.env.MAX_PUBLISHED_DRIVER_OWNED_PREFIX === "1";
+const followUp = process.env.MAX_PUBLISHED_DRIVER_FOLLOW_UP ?? "";
 assert(["", "switch", "rollback"].includes(followUp), "Unknown follow-up mode");
 assert.equal(process.platform, "linux", "The managed-service fixture requires Linux");
 assert(fs.existsSync("/.dockerenv"), "Run through the bare Docker E2E runner");
@@ -80,7 +80,7 @@ assert(
 );
 const workDeadline = cellDeadline - 60_000;
 let commandSignal;
-const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-published-driver-"));
+const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "max-published-driver-"));
 const prefix = ownedPrefix
   ? path.join(runtime, "tools", `node-v${process.versions.node}`)
   : path.join(runtime, "npm");
@@ -88,9 +88,9 @@ if (ownedPrefix) {
   fs.mkdirSync(prefix, { recursive: true });
   fs.symlinkSync(path.basename(prefix), path.join(runtime, "tools", "node"));
 }
-const state = path.join(accountHome, ".aurotrone");
+const state = path.join(accountHome, ".max");
 assert(!fs.existsSync(state), "The published-driver cell requires a fresh account home");
-const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
+const packageRoot = path.join(prefix, "lib/node_modules/max");
 let servingPackageRoot = packageRoot;
 const bin = path.join(prefix, "bin");
 const env = {
@@ -98,13 +98,13 @@ const env = {
   HOME: accountHome,
   TMPDIR: path.join(runtime, "tmp"),
   CI: "true",
-  AUROTRONE_STATE_DIR: state,
-  AUROTRONE_CONFIG_PATH: path.join(state, "aurotrone.json"),
-  AUROTRONE_NO_ONBOARD: "1",
-  AUROTRONE_NO_PROMPT: "1",
-  AUROTRONE_SKIP_PROVIDERS: "1",
-  AUROTRONE_SKIP_CHANNELS: "1",
-  AUROTRONE_DISABLE_BONJOUR: "1",
+  MAX_STATE_DIR: state,
+  MAX_CONFIG_PATH: path.join(state, "max.json"),
+  MAX_NO_ONBOARD: "1",
+  MAX_NO_PROMPT: "1",
+  MAX_SKIP_PROVIDERS: "1",
+  MAX_SKIP_CHANNELS: "1",
+  MAX_DISABLE_BONJOUR: "1",
   npm_config_prefix: prefix,
   NPM_CONFIG_PREFIX: prefix,
   npm_config_cache: path.join(runtime, "npm-cache"),
@@ -113,9 +113,9 @@ const env = {
   npm_config_loglevel: "error",
   XDG_RUNTIME_DIR: path.join(bin, "runtime"),
   DBUS_SESSION_BUS_ADDRESS: `unix:path=${path.join(bin, "runtime/bus")}`,
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: path.join(artifacts, "systemctl.log"),
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: path.join(runtime, "service.pid"),
-  AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: path.join(artifacts, "gateway.log"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_LOG: path.join(artifacts, "systemctl.log"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE: path.join(runtime, "service.pid"),
+  MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG: path.join(artifacts, "gateway.log"),
 };
 for (const directory of [env.HOME, env.TMPDIR, state, bin]) {
   fs.mkdirSync(directory, { recursive: true });
@@ -224,7 +224,7 @@ function packFailingGatewayTrialFixture(candidateTarball, outputTarball) {
       const entry = path.join(packageDir, relative);
       const source = fs.readFileSync(entry, "utf8");
       const start = source.startsWith("#!") ? source.indexOf("\n") + 1 : 0;
-      const crash = `if (process.env.AUROTRONE_LAUNCHER_IPC === "1" && process.argv.includes("gateway")) { console.error("fixture: release trial Gateway exits before listening"); process.exit(1); }\n`;
+      const crash = `if (process.env.MAX_LAUNCHER_IPC === "1" && process.argv.includes("gateway")) { console.error("fixture: release trial Gateway exits before listening"); process.exit(1); }\n`;
       fs.writeFileSync(entry, source.slice(0, start) + crash + source.slice(start));
       const bytes = fs.readFileSync(entry);
       updateFixtureContentInventory(resolveFixturePaths(packageDir), (entries) =>
@@ -250,7 +250,7 @@ async function relabelCandidate(from, to) {
   fs.mkdirSync(dir, { recursive: true });
   await run("candidate-relabel-extract", "tar", ["-xf", candidate, "-C", dir]);
   stampFixtureVersion(path.join(dir, "package"), to);
-  const relabeled = path.join(runtime, "aurotrone-candidate-relabeled.tgz");
+  const relabeled = path.join(runtime, "max-candidate-relabeled.tgz");
   await run("candidate-relabel-pack", "tar", ["-czf", relabeled, "-C", dir, "package"]);
   writeJson("candidate-relabel", { from, to, package: relabeled });
   return relabeled;
@@ -301,7 +301,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
   try {
     let driverVersion = driverTag;
     if (driverTag === "latest") {
-      await run("resolve-driver", "npm", ["view", "aurotrone@latest", "version", "--json"]);
+      await run("resolve-driver", "npm", ["view", "max@latest", "version", "--json"]);
       driverVersion = resolveNpmJsonString(
         JSON.parse(fs.readFileSync(path.join(artifacts, "resolve-driver.stdout"), "utf8")),
       );
@@ -323,14 +323,14 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("install-driver", "npm", [
         "install",
         "-g",
-        `aurotrone@${driverVersion}`,
+        `max@${driverVersion}`,
         "--no-fund",
         "--no-audit",
       ]);
     }
     assert.equal(readJson(path.join(packageRoot, "package.json")).version, driverVersion);
     if (linkedRoot) {
-      const releaseRoot = path.join(prefix, "releases", driverVersion, "lib/node_modules/aurotrone");
+      const releaseRoot = path.join(prefix, "releases", driverVersion, "lib/node_modules/max");
       fs.mkdirSync(path.dirname(releaseRoot), { recursive: true });
       fs.renameSync(packageRoot, releaseRoot);
       fs.symlinkSync(path.relative(path.dirname(packageRoot), releaseRoot), packageRoot);
@@ -379,7 +379,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         signal: commandSignal,
         timeoutMs: Math.max(1, workDeadline - Date.now()),
         extra,
-        run: (args, updateEnv) => run(name, "aurotrone", args, true, updateEnv),
+        run: (args, updateEnv) => run(name, "max", args, true, updateEnv),
       });
     };
 
@@ -389,15 +389,15 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         PATH: env.PATH,
         TMPDIR: env.TMPDIR,
         CI: "1",
-        AUROTRONE_CONFIG_PATH: env.AUROTRONE_CONFIG_PATH,
-        AUROTRONE_STATE_DIR: state,
+        MAX_CONFIG_PATH: env.MAX_CONFIG_PATH,
+        MAX_STATE_DIR: state,
         npm_config_prefix: prefix,
         npm_config_cache: env.npm_config_cache,
       };
-      const cli = path.join(bin, "aurotrone");
+      const cli = path.join(bin, "max");
       await run("driver-version", cli, ["--version"], false, offlineEnv, accountHome);
       fs.writeFileSync(
-        env.AUROTRONE_CONFIG_PATH,
+        env.MAX_CONFIG_PATH,
         '{"gateway":{"mode":"local","bind":"loopback"}}\n',
       );
       const updated = await run(
@@ -418,17 +418,17 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         accountHome,
       );
       const result = output("update");
-      const doctor = result.steps.find((step) => step.name === "aurotrone doctor");
+      const doctor = result.steps.find((step) => step.name === "max doctor");
       assert(doctor && Number.isInteger(doctor.exitCode), "Update did not reach its Doctor child");
       const installedExpectedBuild =
         readJson(path.join(packageRoot, "dist/build-info.json")).buildId === build.buildId;
       const integrity = readDatabase(
-        path.join(state, "state/aurotrone.sqlite"),
+        path.join(state, "state/max.sqlite"),
         (db) => db.prepare("PRAGMA quick_check").get().quick_check,
       );
       const signatures = (doctor.failureFacts ?? []).map((fact) => fact.check + ": " + fact.code);
       if (
-        /Update migration could not take exclusive access to .*aurotrone\.sqlite: another connection still has it open/u.test(
+        /Update migration could not take exclusive access to .*max\.sqlite: another connection still has it open/u.test(
           [doctor.stderrTail, doctor.stdoutTail].join("\n"),
         )
       ) {
@@ -467,7 +467,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         token,
         "--json",
       ];
-      await run(name, "aurotrone", args, version === undefined);
+      await run(name, "max", args, version === undefined);
       const target = output(name).targets.find((entry) => entry.url === `ws://127.0.0.1:${port}`);
       assert(target, "Gateway probe omitted the explicit target");
       if (version !== undefined) {
@@ -495,19 +495,19 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       },
     };
     if (stockCron) {
-      await run("stock-setup", "aurotrone", [
+      await run("stock-setup", "max", [
         "setup",
         "--baseline",
         "--workspace",
         path.join(runtime, "workspaces", "main"),
         "--json",
       ]);
-      config = { ...readJson(env.AUROTRONE_CONFIG_PATH), gateway: config.gateway };
+      config = { ...readJson(env.MAX_CONFIG_PATH), gateway: config.gateway };
     }
     for (const agent of Object.values(config.agents.entries)) {
       fs.mkdirSync(agent.workspace, { recursive: true });
     }
-    fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, `${JSON.stringify(config)}\n`);
+    fs.writeFileSync(env.MAX_CONFIG_PATH, `${JSON.stringify(config)}\n`);
     await run("fixture", "bash", [
       "-c",
       'source "$1"; install_update_restart_systemctl_shim absent',
@@ -519,12 +519,12 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       seedPublishedDriverSessionSources(state);
     }
     if (legacySqlite || process.env.GITHUB_EVENT_NAME !== "pull_request") {
-      await run("seed-state", "aurotrone", ["doctor", "--fix", "--non-interactive"]);
+      await run("seed-state", "max", ["doctor", "--fix", "--non-interactive"]);
     }
     if (legacySqlite) {
       writeJson("sqlite-seeded", seedPublishedDriverLegacySqlite(state));
     }
-    await run("install-service", "aurotrone", ["gateway", "install", "--force", "--json"]);
+    await run("install-service", "max", ["gateway", "install", "--force", "--json"]);
     await ready("before-ready", port);
     if (legacySqlite) {
       const serving = await probe("running-before", driverVersion);
@@ -543,7 +543,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       });
     }
     const gateway = async (name, method, params) => {
-      await run(name, "aurotrone", [
+      await run(name, "max", [
         "gateway",
         "call",
         method,
@@ -561,7 +561,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     };
     const servicePid = async (name, previousPid) => {
       const supervisorPid = fs.readFileSync(
-        env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE,
+        env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_PID_FILE,
         "utf8",
       );
       if (!reportsRun) {
@@ -625,7 +625,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       const backups = packageParents.flatMap((parent) =>
         fs
           .readdirSync(parent)
-          .filter((entry) => /^\.aurotrone[.-]package-(?:backup|activation)-/u.test(entry))
+          .filter((entry) => /^\.max[.-]package-(?:backup|activation)-/u.test(entry))
           .map((entry) => path.join(parent, entry)),
       );
       writeJson(name, assertNoIncognitoArtifacts([state, ...backups], sessions[1].marker));
@@ -649,7 +649,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       const lockPath = path.join(
         state,
         "tmp",
-        `aurotrone-${process.getuid()}`,
+        `max-${process.getuid()}`,
         "gateway.state.lock",
       );
       const holder = readJson(lockPath);
@@ -663,7 +663,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-crashed-service", "systemctl", [
         "--user",
         "stop",
-        "aurotrone-gateway.service",
+        "max-gateway.service",
       ]);
       const retained = readJson(lockPath);
       assert.equal(retained.ownerId, holder.ownerId, "Crash lost its legacy lock");
@@ -681,7 +681,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
     };
     const cloudModel = "deepseek-v4.1-flash:cloud";
     if (scopedRestore) {
-      const beforeUpdate = readJson(env.AUROTRONE_CONFIG_PATH);
+      const beforeUpdate = readJson(env.MAX_CONFIG_PATH);
       beforeUpdate.agents.entries.main.sandbox = { mode: "all", scope: "session" };
       beforeUpdate.agents.entries.fresh = {};
       beforeUpdate.plugins.entries ??= {};
@@ -695,7 +695,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           { id: cloudModel, name: cloudModel, contextWindow: 1_048_576, maxTokens: 1_048_576 },
         ],
       };
-      fs.writeFileSync(env.AUROTRONE_CONFIG_PATH, `${JSON.stringify(beforeUpdate)}\n`);
+      fs.writeFileSync(env.MAX_CONFIG_PATH, `${JSON.stringify(beforeUpdate)}\n`);
     }
     let update;
     let updateFailure;
@@ -723,7 +723,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         throw updateFailure;
       }
     }
-    await run("recorded-run", "aurotrone", ["update", "status", "--json"]);
+    await run("recorded-run", "max", ["update", "status", "--json"]);
     if (differential && typeof update?.status === "number") {
       const recorded = output("recorded-run").lastRun;
       if (!updateFailure) {
@@ -859,7 +859,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-before-repeat", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "aurotrone-gateway.service",
+        "max-gateway.service",
       ]);
       const settledSqlite = inspectPublishedDriverSqlite(state, converted ? 2 : 0);
       writeJson("sqlite-after-stop", settledSqlite);
@@ -872,16 +872,16 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           "Resident activation changed a store",
         );
       }
-      env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+      env.MAX_UPDATE_IN_PROGRESS = "1";
       try {
         await run("repeat-maintenance", process.execPath, [
-          path.join(fs.realpathSync(servingPackageRoot), "aurotrone.mjs"),
+          path.join(fs.realpathSync(servingPackageRoot), "max.mjs"),
           "doctor",
           "--fix",
           "--non-interactive",
         ]);
       } finally {
-        delete env.AUROTRONE_UPDATE_IN_PROGRESS;
+        delete env.MAX_UPDATE_IN_PROGRESS;
       }
       const repeatedSqlite = inspectPublishedDriverSqlite(state, 2);
       writeJson("sqlite-after-repeat", repeatedSqlite);
@@ -899,13 +899,13 @@ process.exitCode = await runCancelableCommand(async (signal) => {
         await run("restart-after-repeat", path.join(bin, "systemctl"), [
           "--user",
           "start",
-          "aurotrone-gateway.service",
+          "max-gateway.service",
         ]);
         await ready("after-repeat-ready", port);
         await run("stop-after-repeat", path.join(bin, "systemctl"), [
           "--user",
           "stop",
-          "aurotrone-gateway.service",
+          "max-gateway.service",
         ]);
       }
     }
@@ -915,7 +915,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       `Candidate package exceeds the 2026.9.3-9.8 updater compatibility budget (${installedTree.entries} entries, ${installedTree.bytes} bytes); see contributing/ci/release-validation/package-acceptance.md#installed-package-tree-budget`,
     );
     if (scopedRestore) {
-      const afterUpdate = readJson(env.AUROTRONE_CONFIG_PATH);
+      const afterUpdate = readJson(env.MAX_CONFIG_PATH);
       assert.equal(
         afterUpdate.models.providers.ollama.models.find((row) => row.id === cloudModel)?.maxTokens,
         1_048_576,
@@ -923,7 +923,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       );
       assert.deepEqual(
         readPublishedDriverConfigBackup({
-          configPath: env.AUROTRONE_CONFIG_PATH,
+          configPath: env.MAX_CONFIG_PATH,
           packageRoot: selectedPackageRelease?.path,
           reportsRun,
         }).plugins.entries["memory-wiki"].config,
@@ -938,7 +938,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-before-scoped-restore", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "aurotrone-gateway.service",
+        "max-gateway.service",
       ]);
       await provePublishedDriverScopedRestore({
         packageRoot: servingPackageRoot,
@@ -957,15 +957,15 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           fs.readFileSync(path.join(firstReleaseRoot, file), "utf8"),
         );
       const firstBefore = firstBytes();
-      const configBeforeFollowUp = readJson(env.AUROTRONE_CONFIG_PATH);
-      const second = path.join(runtime, "aurotrone-follow-up.tgz");
+      const configBeforeFollowUp = readJson(env.MAX_CONFIG_PATH);
+      const second = path.join(runtime, "max-follow-up.tgz");
       const fixture =
         followUp === "rollback"
           ? packFailingGatewayTrialFixture(candidatePackage, second)
           : packFirstHopUpdateFixture(candidatePackage, second, 1);
       writeJson("follow-up-candidate", fixture);
       const switched = await updateTo("follow-up-update", second);
-      await run("follow-up-status", "aurotrone", ["update", "status", "--json"]);
+      await run("follow-up-status", "max", ["update", "status", "--json"]);
       const status = output("follow-up-status");
       writeJson("follow-up-releases", status.packageReleases ?? null);
       assert.deepEqual(firstBytes(), firstBefore, "The previous release changed");
@@ -981,7 +981,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           "The injected candidate failure was not reached",
         );
         assert.match(
-          fs.readFileSync(env.AUROTRONE_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG, "utf8"),
+          fs.readFileSync(env.MAX_UPGRADE_SURVIVOR_SYSTEMCTL_SHIM_DAEMON_LOG, "utf8"),
           /new build failed to start; switched back to /u,
           "The launcher did not report its switch-back",
         );
@@ -1005,7 +1005,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
           "Rollback left an unsettled release trial",
         );
         assert.deepEqual(
-          readJson(env.AUROTRONE_CONFIG_PATH),
+          readJson(env.MAX_CONFIG_PATH),
           configBeforeFollowUp,
           "Rollback left configuration half-migrated",
         );
@@ -1069,7 +1069,7 @@ process.exitCode = await runCancelableCommand(async (signal) => {
       await run("stop-service", path.join(bin, "systemctl"), [
         "--user",
         "stop",
-        "aurotrone-gateway.service",
+        "max-gateway.service",
       ]);
       if (fingerprint && failures.every((error) => error === observedFailure)) {
         const stores = publishedDriverSqliteTargets(state)

@@ -40,7 +40,7 @@ function setup(
   methods: string[] = [],
   defaultAgent?: GatewayAgentRow,
 ) {
-  const state = contextWith(models, "aurotrone", methods);
+  const state = contextWith(models, "max", methods);
   const changed = vi.fn();
   const targetSelected = vi.fn();
   const control = managed.make(() => undefined, changed, targetSelected);
@@ -89,7 +89,7 @@ it.each([
   "restores the %s from stored last-used preferences",
   async (_label, stored, sibling, expected) => {
     const gatewayUrl = "ws://namespaced-upgrade.example";
-    const storageKey = `aurotrone.new-session.preferences.v1:${gatewayUrl}`;
+    const storageKey = `max.new-session.preferences.v1:${gatewayUrl}`;
     localStorage.setItem(
       storageKey,
       JSON.stringify({
@@ -684,7 +684,7 @@ it.each(["model", "runtime"] as const)(
         available: true,
         supportsFastMode: true,
         serviceTiers: ["default", "priority", "ultrafast"],
-        agentRuntime: { id: "aurotrone", source: "model" },
+        agentRuntime: { id: "max", source: "model" },
         runtimeChoices: [
           {
             agentRuntime: { id: "codex", source: "model" },
@@ -872,7 +872,7 @@ describe("runtime choices", () => {
       name: sol.name,
       available: true,
       contextWindow: 1_000_000,
-      agentRuntime: runtime("aurotrone", "worker-turn"),
+      agentRuntime: runtime("max", "worker-turn"),
       thinkingLevels: levels(["medium"], true),
       thinkingDefault: "medium",
       supportsTools: true,
@@ -965,13 +965,13 @@ describe("runtime choices", () => {
       await vi.waitFor(() => expect(control.agentRuntime).toBe("codex"));
       picker.querySelector("summary")!.click();
       flush();
-      find("model-runtime", "aurotrone")!.click();
+      find("model-runtime", "max")!.click();
       expect(control.modelForSubmission()).toBe("");
       expect(control.agentRuntime).toBeUndefined();
       expect(loadNewSessionPreference(gatewayUrl, "main")?.agentRuntime).toBeUndefined();
     } finally {
       control.reset();
-      localStorage.removeItem(`aurotrone.new-session.preferences.v1:${gatewayUrl}`);
+      localStorage.removeItem(`max.new-session.preferences.v1:${gatewayUrl}`);
     }
   });
 

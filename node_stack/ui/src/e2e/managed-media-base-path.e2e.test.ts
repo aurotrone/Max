@@ -10,7 +10,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI managed media under a UI base path",
   startServerBeforeBrowser: true,
 });
-const proofDirParent = process.env.AUROTRONE_MEDIA_PROOF_DIR?.trim() || null;
+const proofDirParent = process.env.MAX_MEDIA_PROOF_DIR?.trim() || null;
 suite.define(() => {
   it("loads managed-media APIs beneath the configured UI base path", async () => {
     const proofDir = proofDirParent
@@ -28,7 +28,7 @@ suite.define(() => {
           "/api/chat/media/outgoing/agent%3Amain%3Amain/00000000-0000-4000-8000-000000000001/full";
         const previewPath = `/rosita${sourcePath.replace(/\/full$/u, "/thumbnail")}`;
         const imageBytes = await readFile(
-          path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
+          path.join(process.cwd(), "docs/assets/max-banner-dark.png"),
         );
         const requests: Array<{ contentType: string; path: string }> = [];
 
@@ -38,7 +38,7 @@ suite.define(() => {
           const contentType = preview ? "image/png" : "text/html";
           requests.push({ contentType, path: requestPath });
           await route.fulfill({
-            body: preview ? imageBytes : "<!doctype html><title>Aurotrone</title>",
+            body: preview ? imageBytes : "<!doctype html><title>Max</title>",
             contentType,
             status: 200,
           });

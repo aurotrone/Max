@@ -3,10 +3,10 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import type { SqliteWorkerStore } from "../infra/sqlite-worker-store.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
-import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
-import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import type { MaxStateDatabase } from "../state/max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
+import { captureMaxStateWorkerContext } from "../state/max-state-worker-context.js";
+import { runMaxStateWorkerOperation } from "../state/max-state-worker-store.js";
 import type { CronJobConfigRevisionResult } from "./config-revision.js";
 import { runCronRuntimeMutation } from "./service/runtime-mutation.js";
 import { invalidateCronJobNames, publishCronJobNames } from "./store/job-name.js";
@@ -111,7 +111,7 @@ export function publishCronJobsStoreMutation(storePath: string, db?: EngineConne
 export async function loadCronJobsStoreWithConfigJobs(
   storePath?: string,
 ): Promise<LoadedCronStore> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const selectedPath = storePath?.trim();
   const storeKey = selectedPath
     ? await prepareMutableCronStoreKey(selectedPath, context)
@@ -123,14 +123,14 @@ export async function loadCronJobsStoreWithConfigJobsByKey(
   storeKey: string | undefined,
   opts?: { includeConfigRevisions?: boolean },
 ): Promise<LoadedCronStore & { configRevisions: Map<string, CronJobConfigRevisionResult> }> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const input =
     storeKey === undefined
       ? { defaultStorePath: resolveDefaultCronStorePath(process.env) }
       : { storeKey };
   let received = false;
   try {
-    return await runAurotroneStateWorkerOperation(context, async (scope) => {
+    return await runMaxStateWorkerOperation(context, async (scope) => {
       const result = await scope.execute({
         type: "cron.loadMutable",
         input: { ...input, ...opts },
@@ -171,7 +171,7 @@ export async function removeStaleCronJobFamilyRowsByKey(
   family: CronJobFamilyIdentity,
   opts?: { commitGuard?: () => void },
 ): Promise<number> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   let removed = 0;
   await runCronRuntimeMutation({
     context,
@@ -222,17 +222,17 @@ function publishCronStoreSaveRevision(storeKey: string, observedRevision: number
 function commitCronStoreNative<Value>(
   storeKey: string,
   operation: (
-    database: AurotroneStateDatabase,
+    database: MaxStateDatabase,
     admittedHooks: CronAdmittedStoreTransactionHooks | undefined,
   ) => Value,
   hooks: CronStoreTransactionHooks | undefined,
   operationLabel?: string,
 ): CronStoreCommit<Value> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const observedRevision = getCronJobsStoreRevision(storeKey);
   let committed = false;
   try {
-    const result = runAurotroneStateWriteTransaction(
+    const result = runMaxStateWriteTransaction(
       (database) => {
         const admittedHooks = hooks
           ? { hooks, receiptSchema: prepareCronRunReceiptWriteSchema(database.db) }
@@ -270,11 +270,11 @@ async function saveCronStoreWithWorker<Value>(
     scope: Pick<SqliteWorkerStore<CronStoreSaveWorkerOperations>, "execute">,
   ) => Promise<CronStoreWriteResult<Value>>,
 ): Promise<CronStoreCommit<Value>> {
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const observedRevision = getCronJobsStoreRevision(storeKey);
   let received = false;
   try {
-    return await runAurotroneStateWorkerOperation(context, async (scope) => {
+    return await runMaxStateWorkerOperation(context, async (scope) => {
       const result = await operation(scope);
       received = true;
       const revision =
@@ -339,7 +339,7 @@ export async function saveCronJobsStoreChanges(
   opts?: CronStoreChangesOptions & { transactionHooks?: CronStoreTransactionHooks },
 ): Promise<CronStoreFile> {
   assertCronStoreCanPersist(next);
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const { transactionHooks, ...options } = opts ?? {};
   const snapshot = transactionHooks
     ? { previous, next, options }
@@ -391,7 +391,7 @@ async function saveCronJobsStoreWithRevision(
   if (!isCronRuntimeOnlySave(opts)) {
     assertCronStoreCanPersist(store);
   }
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const { transactionHooks, ...options } = opts ?? {};
   const input = transactionHooks ? { store, options } : structuredClone({ store, options });
   const storeKey = await prepareMutableCronStoreKey(storePath, context);

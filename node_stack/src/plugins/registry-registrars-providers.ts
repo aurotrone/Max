@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import type {
   AgentHarnessImplementation,
   AgentHarnessRegistrationOptions,
@@ -77,10 +77,10 @@ export function createProviderRegistrars(state: PluginRegistryState) {
       reportRegistrationError(record, "agent harness registration missing id");
       return;
     }
-    if (id === "aurotrone") {
+    if (id === "max") {
       reportRegistrationError(
         record,
-        'agent harness id "aurotrone" is reserved for the built-in runtime',
+        'agent harness id "max" is reserved for the built-in runtime',
       );
       return;
     }
@@ -145,7 +145,7 @@ export function createProviderRegistrars(state: PluginRegistryState) {
     }
     registry.cliBackends.push(
       createRegistration(record, {
-        builtWithAurotroneVersion: record.builtWithAurotroneVersion,
+        builtWithMaxVersion: record.builtWithMaxVersion,
         backend: { ...backend, id },
       }),
     );

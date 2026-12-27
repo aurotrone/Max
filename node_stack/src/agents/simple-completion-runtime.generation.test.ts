@@ -1,6 +1,6 @@
 import { AsyncLocalStorage as InvocationStore } from "node:async_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createApiRegistry } from "@aurotrone/ai";
+import { createApiRegistry } from "@max/ai";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { Model } from "../llm/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -129,7 +129,7 @@ beforeEach(() => {
   const modelRegistry = ModelRegistry.inMemory(authStorage);
   preparedModelRuntime = {
     ...createEmptyPreparedModelRuntimeFixture({
-      agentDir: "/tmp/aurotrone-agent",
+      agentDir: "/tmp/max-agent",
       config: {},
       metadataSnapshot: createPluginMetadataSnapshotFixture(),
       createStores: () => ({ authStorage, modelRegistry }),
@@ -212,7 +212,7 @@ it("keeps route rematerialization and runtime auth on the supplied generation", 
     agentId: "main",
     provider: "openai",
     modelId: "gpt-5.5",
-    agentDir: "/tmp/aurotrone-agent",
+    agentDir: "/tmp/max-agent",
     modelResolver,
   });
 

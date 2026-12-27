@@ -5,12 +5,12 @@ import {
   parseAgentSessionKey,
   toAgentStoreSessionKey,
 } from "../../routing/session-key.js";
-import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
-import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { MaxAgentDatabaseOptions } from "../../state/max-agent-db-contract.js";
+import type { DB as MaxAgentKyselyDatabase } from "../../state/max-agent-db.generated.js";
 import { normalizeStoreSessionKey } from "./store-entry.js";
 
 type SessionSqliteDatabase = Pick<
-  AurotroneAgentKyselyDatabase,
+  MaxAgentKyselyDatabase,
   | "acp_parent_stream_events"
   | "board_tabs"
   | "board_widgets"
@@ -105,7 +105,7 @@ export function resolveSqliteAgentId(params: ResolveSqliteAgentIdParams): string
 
 export function toDatabaseOptions(
   scope: Pick<ResolvedSqliteReadScope, "agentId" | "databaseAgentId" | "env" | "path">,
-): AurotroneAgentDatabaseOptions & { agentId: string } {
+): MaxAgentDatabaseOptions & { agentId: string } {
   return {
     agentId: scope.databaseAgentId ?? scope.agentId,
     ...(scope.env ? { env: scope.env } : {}),

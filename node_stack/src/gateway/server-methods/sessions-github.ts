@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
-import { ok } from "@aurotrone/normalization-core/result";
+import { ok } from "@max/normalization-core/result";
 import { Value } from "typebox/value";
 import {
   ErrorCodes,
@@ -21,7 +21,7 @@ import { GitHubIdentityError } from "../../agents/github-read-identity.js";
 import { getGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { githubAccountAvatarUrl } from "../../shared/github-account-avatar.js";
-import { AurotroneStateLeaseAcquisitionError } from "../../state/aurotrone-state-lease-error.js";
+import { MaxStateLeaseAcquisitionError } from "../../state/max-state-lease-error.js";
 import { errorShapeFromError } from "../error-shape.js";
 import { performSessionGitHubPreparation } from "../github-pr-workspace-preparation.js";
 import { performSessionGitHubAction } from "../github-publication-actions.js";
@@ -186,7 +186,7 @@ function defineSessionGitHubMethod<Method extends SessionGitHubMethod>(
         throw error;
       }
       const acquisition =
-        error instanceof AurotroneStateLeaseAcquisitionError ? error.outcome : undefined;
+        error instanceof MaxStateLeaseAcquisitionError ? error.outcome : undefined;
       const busy = error instanceof SessionWorkspaceReservationBusyError;
       const timedOut = error instanceof GitHubOptionsTimeoutError;
       const forbidden = acquisition

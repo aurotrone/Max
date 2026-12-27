@@ -14,11 +14,11 @@ Use this page when a channel connects but behaves wrong. Run the shared checks f
 Run these in order:
 
 ```bash
-aurotrone status
-aurotrone gateway status
-aurotrone logs --follow
-aurotrone doctor
-aurotrone channels status --probe
+max status
+max gateway status
+max logs --follow
+max doctor
+max channels status --probe
 ```
 
 Healthy baseline:
@@ -34,30 +34,30 @@ These apply to every channel. Use the channel's id in place of `<channel>`.
 
 | Symptom                                         | Check                                                                           | Fix                                                                                                                                                                                                                   |
 | ----------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DMs ignored                                     | `aurotrone pairing list <channel>`                                               | Approve the sender, or change `dmPolicy` / `allowFrom`. See [Pairing](/channels/pairing).                                                                                                                             |
+| DMs ignored                                     | `max pairing list <channel>`                                               | Approve the sender, or change `dmPolicy` / `allowFrom`. See [Pairing](/channels/pairing).                                                                                                                             |
 | Group messages ignored                          | `groupPolicy`, the group allowlist, `requireMention`, mention patterns          | Mention the bot, add the group or sender to the allowlist, or set `requireMention: false` for that group. See [Groups](/channels/groups).                                                                             |
 | Typing or token usage, but no message in a room | `messages.groupChat.visibleReplies` and `messages.groupChat.unmentionedInbound` | In `message_tool` rooms the model must call `message(action=send)`; final text stays private. Keep `visibleReplies: "automatic"` for normal group requests. See [Ambient room events](/channels/ambient-room-events). |
 | Agent watches an ambient room but never posts   | The agent's tool profile                                                        | Room events need `message(action=send)`, which the `minimal` and `coding` profiles omit. Grant `tools.alsoAllow: ["message"]` for that agent.                                                                         |
-| Config change has no effect                     | `aurotrone channels status --probe`                                              | Check [hot reload](/gateway/configuration/hot-reload) status. Restart the Gateway after service environment changes.                                                                                                  |
-| Config validation errors after edits            | `aurotrone doctor`                                                               | Run `aurotrone doctor --fix`.                                                                                                                                                                                          |
-| Replies arrive seconds or minutes late          | `aurotrone doctor`                                                               | Run `aurotrone doctor --fix`. Doctor stops verified stale local TUI clients that slow the Gateway event loop.                                                                                                          |
+| Config change has no effect                     | `max channels status --probe`                                              | Check [hot reload](/gateway/configuration/hot-reload) status. Restart the Gateway after service environment changes.                                                                                                  |
+| Config validation errors after edits            | `max doctor`                                                               | Run `max doctor --fix`.                                                                                                                                                                                          |
+| Replies arrive seconds or minutes late          | `max doctor`                                                               | Run `max doctor --fix`. Doctor stops verified stale local TUI clients that slow the Gateway event loop.                                                                                                          |
 
 ## After an update
 
 Use this when a channel plugin disappears after updating:
 
 ```bash
-aurotrone status --all
-aurotrone doctor --fix
-aurotrone gateway restart
-aurotrone status --all
+max status --all
+max doctor --fix
+max gateway restart
+max status --all
 ```
 
-`plugin load failed: dependency tree corrupted; run aurotrone doctor --fix` in `aurotrone status --all` means the channel is configured but its plugin could not load. `aurotrone doctor --fix` clears stale plugin-runtime dependency symlinks and stale auth shadows, and `aurotrone gateway restart` reloads clean state.
+`plugin load failed: dependency tree corrupted; run max doctor --fix` in `max status --all` means the channel is configured but its plugin could not load. `max doctor --fix` clears stale plugin-runtime dependency symlinks and stale auth shadows, and `max gateway restart` reloads clean state.
 
 ## Gateway up but channel never connects
 
-If the Gateway is healthy but a channel stays stopped after repeated unclean boots, the [crash-loop breaker](/gateway/restart-recovery#safety-valves-and-observability) may be suppressing channel auto-start. Run `aurotrone gateway call channels.start --params '{"channel":"<id>"}'` to start it now, or leave the Gateway running: auto-start resumes after the unclean-boot window drains.
+If the Gateway is healthy but a channel stays stopped after repeated unclean boots, the [crash-loop breaker](/gateway/restart-recovery#safety-valves-and-observability) may be suppressing channel auto-start. Run `max gateway call channels.start --params '{"channel":"<id>"}'` to start it now, or leave the Gateway running: auto-start resumes after the unclean-boot window drains.
 
 While auto-start is suppressed and a channel account is stopped, unclaimed Gateway HTTP paths, including that channel's webhook path, return `503 Service Unavailable` with `Retry-After` instead of `404`. Providers with a `5xx` retry policy, such as Twilio's `#rp=5xx` connection override, can redeliver instead of dropping the request.
 
@@ -86,7 +86,7 @@ Reinstalling the plugin does not fix it. The Gateway's Node process runs with `-
 - `requireMention` must be under `channels.discord.guilds` or a channel entry.
 - A guild or channel `users` allowlist can block the sender.
 
-`aurotrone channels status` and the Control UI warn when the effective policy is `allowlist` but no guilds are configured. If status reports a deferred configuration reload, wait for active work to finish and refresh; a channel stop/start does not apply unpublished configuration.
+`max channels status` and the Control UI warn when the effective policy is `allowlist` but no guilds are configured. If status reports a deferred configuration reload, wait for active work to finish and refresh; a channel stop/start does not apply unpublished configuration.
 
 ### Agent cannot see room history or attachments from other bots
 
@@ -99,15 +99,15 @@ Typical logs:
 - `Slow listener detected ...`
 - `stuck session: sessionKey=agent:...:discord:... state=processing ...`
 
-Discord does not time out queued agent turns; each session keeps its order until the turn completes or aborts. A message that stalls for five minutes before its turn starts is retried. After eight failed attempts Aurotrone drops it and tries to send a short failure reply asking you to try again, if access checks and the reply visibility policy allow it.
+Discord does not time out queued agent turns; each session keeps its order until the turn completes or aborts. A message that stalls for five minutes before its turn starts is retried. After eight failed attempts Max drops it and tries to send a short failure reply asking you to try again, if access checks and the reply visibility policy allow it.
 
 ### Gateway metadata lookup timeout warnings
 
-Aurotrone fetches Discord `/gateway/bot` metadata before connecting. Transient failures fall back to Discord's default gateway URL. The timeout defaults to 30 seconds; `AUROTRONE_DISCORD_GATEWAY_INFO_TIMEOUT_MS` overrides it.
+Max fetches Discord `/gateway/bot` metadata before connecting. Transient failures fall back to Discord's default gateway URL. The timeout defaults to 30 seconds; `MAX_DISCORD_GATEWAY_INFO_TIMEOUT_MS` overrides it.
 
 ### Gateway READY timeout restarts
 
-Aurotrone waits 15 seconds for Discord's `READY` event at startup and 30 seconds after runtime reconnects. Multi-account setups with startup staggering can need more: set `AUROTRONE_DISCORD_READY_TIMEOUT_MS` or `AUROTRONE_DISCORD_RUNTIME_READY_TIMEOUT_MS`.
+Max waits 15 seconds for Discord's `READY` event at startup and 30 seconds after runtime reconnects. Multi-account setups with startup staggering can need more: set `MAX_DISCORD_READY_TIMEOUT_MS` or `MAX_DISCORD_RUNTIME_READY_TIMEOUT_MS`.
 
 Each account start logs `[account] starting account (reason: ...)`. A socket reconnect or resume does not log this line.
 
@@ -168,11 +168,11 @@ The `lark-cli` VC agent skill marks meeting-bot actions as a limited beta. `ErrN
 1. Check the Gateway host clock. Webhook mode rejects signed callbacks more than one hour from the server clock. Verify NTP sync.
 2. Confirm `encryptKey` matches the app's Encrypt Key in Feishu Open Platform / Lark Developer.
 3. Verify the webhook URL path and port match the `channels.feishu.webhook*` configuration.
-4. Check `aurotrone logs --follow` for repeated signature failures from unexpected senders.
+4. Check `max logs --follow` for repeated signature failures from unexpected senders.
 
 ### QR setup does not react in the Feishu mobile app
 
-1. Rerun `aurotrone channels login --channel feishu`.
+1. Rerun `max channels login --channel feishu`.
 2. Choose manual setup.
 3. In Feishu Open Platform, create a self-built app and copy its App ID and App Secret.
 4. Paste those credentials into the setup wizard.
@@ -181,7 +181,7 @@ The `lark-cli` VC agent skill marks meeting-bot actions as a limited beta. `ErrN
 
 1. Reset the App Secret in Feishu Open Platform / Lark Developer.
 2. Update the value in your config.
-3. Verify that [hot reload](/gateway/configuration/hot-reload) applied it with `aurotrone channels status --probe`.
+3. Verify that [hot reload](/gateway/configuration/hot-reload) applied it with `max channels status --probe`.
 
 ## iMessage
 
@@ -190,14 +190,14 @@ The `lark-cli` VC agent skill marks meeting-bot actions as a limited beta. `ErrN
 ```bash
 imsg rpc --help
 imsg status --json
-aurotrone channels status --probe
+max channels status --probe
 ```
 
 If the check reports RPC unsupported, update `imsg`. If private API actions are unavailable, run `imsg launch` in the logged-in macOS user session and check again.
 
 ### Gateway is not running on macOS
 
-The default `cliPath: "imsg"` must run on the Mac signed into Messages. On Linux or Windows, set `channels.imessage.cliPath` to a wrapper that SSHes to that Mac, then run `aurotrone channels status --probe --channel imessage`. See [Remote Mac over SSH](/channels/imessage/setup#remote-mac-over-ssh).
+The default `cliPath: "imsg"` must run on the Mac signed into Messages. On Linux or Windows, set `channels.imessage.cliPath` to a wrapper that SSHes to that Mac, then run `max channels status --probe --channel imessage`. See [Remote Mac over SSH](/channels/imessage/setup#remote-mac-over-ssh).
 
 ```bash
 #!/usr/bin/env bash
@@ -206,26 +206,26 @@ exec ssh -T messages-mac imsg "$@"
 
 ### Replies fail after an app update with AppleScript -1712 or -1743
 
-`channels status --probe` checks RPC and read access, not whether Messages can send, so a healthy probe and working inbound do not prove Messages Automation is allowed. `aurotrone channels status` shows observed send failures as an account warning; it clears after a successful send.
+`channels status --probe` checks RPC and read access, not whether Messages can send, so a healthy probe and working inbound do not prove Messages Automation is allowed. `max channels status` shows observed send failures as an account warning; it clears after a successful send.
 
 - `-1743`: Messages Automation was denied.
 - `-1712`: Apple event timeout. Also check for a hidden permission prompt or an unresponsive Messages.app.
 
 On the Messages Mac, open **System Settings → Privacy & Security → Automation** and allow Messages for the process that runs `imsg`:
 
-- Local app-managed Gateway: the Gateway or launcher process macOS identifies. The send error includes the current runtime path. A switch from Node to Bun, or the first move to `~/.aurotrone/runtime/service/bun`, needs the grant once. Use `aurotrone gateway status --deep` to inspect the service command.
+- Local app-managed Gateway: the Gateway or launcher process macOS identifies. The send error includes the current runtime path. A switch from Node to Bun, or the first move to `~/.max/runtime/service/bun`, needs the grant once. Use `max gateway status --deep` to inspect the service command.
 - SSH or custom wrapper: that Mac's actual SSH or wrapper launch context.
-- A grant to Terminal or Aurotrone.app does not cover a background service.
+- A grant to Terminal or Max.app does not cover a background service.
 
 Then send an explicitly requested test message through the same Gateway. A Terminal-only test does not validate the service. Check queued replies before resending them manually. See [iMessage permissions](/channels/imessage/setup#requirements-and-permissions-macos) and [macOS permissions](/platforms/mac/permissions).
 
 ### macOS permission prompts were missed
 
-Review Full Disk Access and Messages Automation in the logged-in Messages user's session for the process that runs Aurotrone or `imsg`. See [Requirements and permissions](/channels/imessage/setup#requirements-and-permissions-macos).
+Review Full Disk Access and Messages Automation in the logged-in Messages user's session for the process that runs Max or `imsg`. See [Requirements and permissions](/channels/imessage/setup#requirements-and-permissions-macos).
 
 ### Messages send but inbound iMessages do not arrive
 
-First check whether the message reached the Mac. If `chat.db` does not change, Aurotrone cannot receive it, even when `imsg status --json` is healthy.
+First check whether the message reached the Mac. If `chat.db` does not change, Max cannot receive it, even when `imsg status --json` is healthy.
 
 ```bash
 imsg chats --limit 10 --json
@@ -242,7 +242,7 @@ launchctl kickstart -k gui/$(id -u)/com.apple.CommCenter
 launchctl kickstart -k gui/$(id -u)/com.apple.identityservicesd
 launchctl kickstart -k gui/$(id -u)/com.apple.imagent
 imsg launch
-aurotrone gateway restart
+max gateway restart
 ```
 
 Send a fresh iMessage and confirm a new `chat.db` row or `imsg watch` event. Do not run this as a periodic loop; repeated relaunches can interrupt deliveries.

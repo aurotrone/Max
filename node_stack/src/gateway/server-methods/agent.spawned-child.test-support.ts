@@ -35,9 +35,9 @@ import {
 } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../../state/max-state-db.js";
 import { withTestDir } from "../../test-helpers/temp-dir.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
@@ -182,9 +182,9 @@ async function preparePluginChild(root: string, childSessionKey: string) {
 
 export async function withPluginSubagentTestState(
   prefix: string,
-  run: (state: Awaited<ReturnType<typeof createAurotroneTestState>>) => Promise<void>,
+  run: (state: Awaited<ReturnType<typeof createMaxTestState>>) => Promise<void>,
 ): Promise<void> {
-  const state = await createAurotroneTestState({ prefix, layout: "state-only" });
+  const state = await createMaxTestState({ prefix, layout: "state-only" });
   try {
     setRuntimeConfigSnapshot(resolveAgentTestConfig());
     await resetSubagentRegistryForTests({ persist: false });
@@ -206,7 +206,7 @@ export function seedReleasedYieldedSubagentRun(params: {
   budget: number;
 }): void {
   const { previousRunId, childSessionKey, requesterSessionKey, storePath, budget } = params;
-  runAurotroneStateWriteTransaction((database) =>
+  runMaxStateWriteTransaction((database) =>
     writeSubagentRunValuesInDatabase(
       database,
       [
@@ -276,7 +276,7 @@ export function registerPluginSubagentToolForwardingTests() {
     "forwards $label for tracked plugin subagent runs",
     async ({ runId, pluginRuntimeOwnerId, runtimePluginToolGrant, pluginSubagentToolsAllow }) => {
       await withPluginSubagentTestState(
-        "aurotrone-plugin-tool-forwarding-",
+        "max-plugin-tool-forwarding-",
         async ({ stateDir: root }) => {
           const childSessionKey = `agent:main:subagent:${runId}`;
           await preparePluginChild(root, childSessionKey);
@@ -328,7 +328,7 @@ export function registerPluginSubagentAdmissionTests() {
   ])(
     "tracks plugin subagent $identity runs through the registry",
     async ({ runId, inputFailure }) => {
-      await withTestDir({ prefix: "aurotrone-gateway-plugin-subagent-task-" }, async (root) => {
+      await withTestDir({ prefix: "max-gateway-plugin-subagent-task-" }, async (root) => {
         useTestStateDir(root);
         await resetSubagentRegistryForTests({ persist: false });
         const childSessionKey = "agent:work:subagent:plugin-helper";
@@ -437,7 +437,7 @@ export function registerPluginSubagentAdmissionTests() {
     "settles rejected %s plugin registration without touching a replacement",
     async (kind) => {
       await withPluginSubagentTestState(
-        "aurotrone-plugin-rejected-registration-",
+        "max-plugin-rejected-registration-",
         async ({ stateDir: root }) => {
           const runId = `plugin-postcommit-${kind}`;
           const registry = await vi.importActual<

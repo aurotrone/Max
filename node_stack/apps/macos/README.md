@@ -1,4 +1,4 @@
-# Aurotrone macOS app (dev + signing)
+# Max macOS app (dev + signing)
 
 ## Quick dev run
 
@@ -33,14 +33,14 @@ permission UI unless a different presentation mode is intended.
 For background Accessibility automation and window-ID capture, launch the app
 binary with `--no-activate --chat` (or `--dashboard`). Windows remain behind the
 active app; macOS permission/file dialogs and interactive Keychain access are
-deferred. See [launch and debugging](https://docs.aurotrone.ai/platforms/mac/webchat#launch-and-debugging).
+deferred. See [launch and debugging](https://docs.max.ai/platforms/mac/webchat#launch-and-debugging).
 
 ## App profiles
 
 Launch a separately configured app instance with the same profile name used by the CLI:
 
 ```bash
-AUROTRONE_PROFILE=work /Applications/Aurotrone.app/Contents/MacOS/Aurotrone
+MAX_PROFILE=work /Applications/Max.app/Contents/MacOS/Max
 ```
 
 Profile names use 1–64 lowercase letters, numbers, underscores, or hyphens and
@@ -51,12 +51,12 @@ must start with a letter or number. `default` selects the normal app; `gateway`,
 packaging cleanup is host-global. Build/package normally, then launch the named
 profile directly with the command above.
 
-A named profile keeps state in `~/.aurotrone-<name>`, uses its own app defaults,
+A named profile keeps state in `~/.max-<name>`, uses its own app defaults,
 Keychain services, duplicate-instance lock, and the CLI-managed Gateway service
-`ai.aurotrone.<name>`. Unless config or environment selects a port, each profile
+`ai.max.<name>`. Unless config or environment selects a port, each profile
 derives a stable port in the profile `20000...59999` range. The app does not
 install or modify the host-global Mac node
-service or Aurotrone login item while a profile is active. The runtime child node
+service or Max login item while a profile is active. The runtime child node
 still runs in process as usual. App relocation, Sparkle updates, and post-update
 service repair are disabled in profile mode; update the installed app through
 the normal default-profile workflow.
@@ -73,7 +73,7 @@ In Local mode, a named profile only attaches to a listener it can identify as
 its own app child or managed Gateway service. `--attach-only` does not override
 that check, even if a foreground Gateway was started with the same profile name.
 To test against an independently managed foreground Gateway, keep its Local
-configuration unchanged and point only the app's `AUROTRONE_CONFIG_PATH` at a
+configuration unchanged and point only the app's `MAX_CONFIG_PATH` at a
 separate Remote configuration. Select `gateway.remote.transport: direct`, the
 Gateway's explicit WebSocket address (for example, `ws://127.0.0.1:58636` for a
 loopback-only listener), and its matching authentication. Use the same isolated
@@ -84,9 +84,9 @@ state and profile for the app and CLI; do not put credentials in the command lin
 The app accepts the same identity-only contract for all three catalog families:
 
 ```text
-aurotrone://plugins/install?name=aurotrone-hello-world
-aurotrone://skills/install?name=%40alice%2Fcalendar
-aurotrone://templates/install?name=%40maker%2Ftravel-planner
+max://plugins/install?name=max-hello-world
+max://skills/install?name=%40alice%2Fcalendar
+max://templates/install?name=%40maker%2Ftravel-planner
 ```
 
 Encode the exact package name or publisher-qualified skill reference with
@@ -111,7 +111,7 @@ Run the full app suite only in disposable macOS CI or a VM without operator
 credentials or a live Gateway. A test filter or temporary `HOME` is not enough:
 preferences and Keychain use system services, and AppKit/WebKit tests can open
 windows and helper processes. Local subsets need a verified OS sandbox as well
-as test-owned resources. See [native test safety](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#run-native-tests-safely).
+as test-owned resources. See [native test safety](https://github.com/max/Max/blob/main/contributing/platforms/mac/dev-setup.md#run-native-tests-safely).
 
 The `macos-swift` CI job builds tests once, then runs them through
 `scripts/test-macos-native.mts`. The full suite retains default-profile behavior;
@@ -133,7 +133,7 @@ test proof as incomplete and requires the exact commit's `macos-swift` CI result
 
 ## Onboarding development
 
-The welcome page asks where Aurotrone runs. **On this Mac** is selected by
+The welcome page asks where Max runs. **On this Mac** is selected by
 default, so **Next** starts local setup directly. **On another
 computer** opens the remote finder, which reuses network discovery, trusted
 connection settings, and browser Gateway sign-in. Discovery advertisements
@@ -142,18 +142,18 @@ it makes macOS ask for Local Network access; the welcome page checks only this
 Mac's Gateway port. Local setup prepares the runtime, and both local and
 remote setup require a live inference check. Once an AI connection is
 verified, onboarding closes and opens the dashboard destination chosen by AI
-setup (builds with Aurotrone ID offer optional reachability first). **Set up
+setup (builds with Max ID offer optional reachability first). **Set up
 later** starts no Gateway; it ends on a short ready page, along with node and
 browser-Gateway completions.
 
-Native Aurotrone ID enrollment is not implemented in this build. The production
-`OnboardingAurotroneIDService` reports that limitation; it cannot report a linked
+Native Max ID enrollment is not implemented in this build. The production
+`OnboardingMaxIDService` reports that limitation; it cannot report a linked
 auro or an approved device. The native views support injected service results
 for design/testing. Recovery-kit saving, account sign-in, and native node/operator
 transports still need their credential-owning implementations. Node approval and
 chat approval are separate stages: the six-digit node code does not grant chat
 or Gateway administration. Existing address/discovery routes retain their own
-authentication instead of displaying a fabricated Aurotrone ID ceremony.
+authentication instead of displaying a fabricated Max ID ceremony.
 
 `OnboardingRenderTests` captures the real page views without launching the app,
 using the default 630×752-point content rectangle and production mascot metrics.
@@ -161,12 +161,12 @@ The 535-point page area vertically centers shorter pages in production; the
 resulting title gaps are not compressed for screenshots. Navigation is omitted
 rather than presenting an unverified connection as complete. The evidence label
 sits below the content rectangle.
-`OnboardingAurotroneIDRenderTests` captures the actual 574-point-wide sheet view
+`OnboardingMaxIDRenderTests` captures the actual 574-point-wide sheet view
 at its intrinsic height, including Close and without an onboarding mascot. Its
 synthetic service states and missing dependencies are labeled explicitly; they
 are not successful enrollment evidence. Both are opt-in through
-`AUROTRONE_ONBOARDING_RENDER_DIR` and require `CFFIXED_USER_HOME` plus an unreadable
-`AUROTRONE_ONBOARDING_DENIED_FILE` canary. Use the native render sandbox
+`MAX_ONBOARDING_RENDER_DIR` and require `CFFIXED_USER_HOME` plus an unreadable
+`MAX_ONBOARDING_DENIED_FILE` canary. Use the native render sandbox
 (`scripts/macos-health-render.sb`) with private home/state/output directories;
 never treat those environment variables alone as isolation. No Screen Recording
 permission is required for NSHostingView bitmap capture.
@@ -179,7 +179,7 @@ Development bundle (signed but not notarized):
 scripts/package-mac-app.sh
 ```
 
-This creates `dist/Aurotrone.app` and signs it via `scripts/codesign-mac-app.sh`.
+This creates `dist/Max.app` and signs it via `scripts/codesign-mac-app.sh`.
 It is not a distribution artifact. For a notarized app ZIP and DMG, use:
 
 ```bash
@@ -188,14 +188,14 @@ scripts/package-mac-dist.sh
 
 For an unattended Peekaboo elevation host, use the closed Foundation signing
 profile and source-addressed ZIP workflow. `package` is an internal release
-operator command: it requires the Aurotrone Foundation signing identity and
+operator command: it requires the Max Foundation signing identity and
 notarization credentials, and its archive is not a general-download artifact.
 
 ```bash
 scripts/mac-elevation-host.sh package \
   --peekaboo-source-commit <full-peekaboo-sha>
 cd dist/elevation-host
-export PREFIX="Aurotrone-<full-aurotrone-sha>-Peekaboo-<full-peekaboo-sha>-stable"
+export PREFIX="Max-<full-max-sha>-Peekaboo-<full-peekaboo-sha>-stable"
 export INSTALLER_SHA256="<authenticated-installer-sha256>"
 export RECEIPT_SHA256="<authenticated-receipt-sha256>"
 [[ "$(shasum -a 256 "$PREFIX-installer.sh" | awk '{print $1}')" == "$INSTALLER_SHA256" ]] || exit 1
@@ -206,17 +206,17 @@ shasum -a 256 -c "$PREFIX-installer.sh.sha256"
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256"
 ./"$PREFIX-installer.sh" migration-plan \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.max.node.plist"
 ./"$PREFIX-installer.sh" install \
   --archive "$PREFIX.zip" \
   --receipt "$PREFIX.json" \
   --receipt-sha256 "$RECEIPT_SHA256" \
-  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.aurotrone.node.plist"
+  --migrate-launch-agent "$HOME/Library/LaunchAgents/ai.max.node.plist"
 ./"$PREFIX-installer.sh" status --state-dir "<existing-state-dir>"
 ```
 
 The elevation package is ZIP-only, notarized and stapled, contains exactly
-`Aurotrone.app`, omits Apple Events entitlements, records an immutable receipt,
+`Max.app`, omits Apple Events entitlements, records an immutable receipt,
 and verifies a freshly extracted copy. The same source-addressed artifact set
 includes a portable installer copied from that exact Git commit plus separate
 archive and installer checksum files. Transfer the archive, receipt, portable
@@ -234,10 +234,10 @@ paired macOS node identity in the selected state directory. Use
 running background app with no LaunchAgent, use the explicit
 `--adopt-running-app` plan/install option instead. The installer copies no token
 or password: it preserves only the state and config ownership paths, then
-requires the same node identity to reconnect as `aurotrone-macos/node` with the
+requires the same node identity to reconnect as `max-macos/node` with the
 new app version and computer-use capabilities before committing. Installation owns the separate
-`ai.aurotrone.mac.elevation-host` launchd job with `RunAtLoad` and `KeepAlive`.
-It refuses to replace or race the ordinary `ai.aurotrone.mac` Launch at login
+`ai.max.mac.elevation-host` launchd job with `RunAtLoad` and `KeepAlive`.
+It refuses to replace or race the ordinary `ai.max.mac` Launch at login
 job. `recover` restores the recorded prior bundle after a failed cutover;
 `uninstall` removes only the elevation job and preserves the app, state,
 Keychain, TCC, and recovery receipt. Installation exits successfully once the

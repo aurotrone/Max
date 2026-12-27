@@ -1,9 +1,9 @@
-import { expectDefined } from "@aurotrone/normalization-core";
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { expectDefined } from "@max/normalization-core";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { isWellFormedApprovalId } from "../../packages/gateway-protocol/src/schema/approval-id.js";
 import type { ReplyPayload } from "../auto-reply/types.js";
 import type {
@@ -85,13 +85,13 @@ function buildGenericNativeExecApprovalFallbackText(params?: {
 }): string {
   const clients = formatHumanList(listNativeExecApprovalClientLabels(params));
   let manualRecovery =
-    "Print the web app URL with `aurotrone dashboard --no-open`, open it in a browser, then use the approval inbox.";
+    "Print the web app URL with `max dashboard --no-open`, open it in a browser, then use the approval inbox.";
   if (params?.host === "node") {
     const nodeId = normalizeOptionalString(params.nodeId) ?? "<id|name|ip>";
-    manualRecovery += ` Inspect the node's effective exec policy with \`aurotrone approvals get --node ${nodeId}\`.`;
+    manualRecovery += ` Inspect the node's effective exec policy with \`max approvals get --node ${nodeId}\`.`;
   }
   return clients
-    ? `Approve it from the Web UI, or enable a native chat approval client such as ${clients}. ${manualRecovery} If those accounts already know your owner ID via allowFrom or owner config, Aurotrone can often infer approvers automatically.`
+    ? `Approve it from the Web UI, or enable a native chat approval client such as ${clients}. ${manualRecovery} If those accounts already know your owner ID via allowFrom or owner config, Max can often infer approvers automatically.`
     : `Approve it from the Web UI. ${manualRecovery}`;
 }
 

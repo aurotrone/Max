@@ -1,6 +1,6 @@
-import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
-import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import type { ProviderRuntimeModel } from "max/plugin-sdk/plugin-entry";
+import { clearLiveCatalogCacheForTests } from "max/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "max/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuroRouterCapabilityOffer } from "./capability-offers.js";
 import { selectOpenCodeProxyOffer } from "./opencode-offer.js";
@@ -108,7 +108,7 @@ describe("AuroRouter provider catalog", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it("maps every supported catalog protocol to its Aurotrone transport", async () => {
+  it("maps every supported catalog protocol to its Max transport", async () => {
     const fetchGuard = buildFetchGuard();
     const provider = await buildAuroRouterProviderConfig({
       apiKey: "aurorouter-test-key",

@@ -12,7 +12,7 @@ Diagnostics flags turn on extra logging for one subsystem without raising
 ## How it works
 
 - Flags are case-insensitive strings, resolved from `diagnostics.flags` in
-  config plus the `AUROTRONE_DIAGNOSTICS` env override, deduped and lowercased.
+  config plus the `MAX_DIAGNOSTICS` env override, deduped and lowercased.
 - `name.*` matches `name` itself and anything under `name.` (for example
   `telegram.*` matches `telegram.http`).
 - `*` or `all` enables every flag.
@@ -57,7 +57,7 @@ Multiple flags:
 ## Env override (one-off)
 
 ```bash
-AUROTRONE_DIAGNOSTICS=telegram.http,brave.http
+MAX_DIAGNOSTICS=telegram.http,brave.http
 ```
 
 Values split on commas or whitespace. Special values:
@@ -67,7 +67,7 @@ Values split on commas or whitespace. Special values:
 | `0`, `false`, `off`, `none` | Disable all flags, overriding config too |
 | `1`, `true`, `all`, `*`     | Enable every flag                        |
 
-`AUROTRONE_DIAGNOSTICS=0` disables flags from both env and config for that
+`MAX_DIAGNOSTICS=0` disables flags from both env and config for that
 process, useful for temporarily silencing a profiler flag left on in config
 without editing the file.
 
@@ -82,19 +82,19 @@ total, and enable additional detail.
 Enable all profiler-gated spans for one gateway run:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=profiler aurotrone gateway run
+MAX_DIAGNOSTICS=profiler max gateway run
 ```
 
 Enable only reply-dispatch profiler spans:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=reply.profiler aurotrone gateway run
+MAX_DIAGNOSTICS=reply.profiler max gateway run
 ```
 
 Enable only Codex app-server startup/tool/thread profiler spans:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=codex.profiler aurotrone gateway run
+MAX_DIAGNOSTICS=codex.profiler max gateway run
 ```
 
 `profiler` enables both the reply profiler and the Codex profiler; use the
@@ -112,7 +112,7 @@ Or set it in config:
 
 Restart the gateway after changing config flags. To disable a profiler flag,
 remove it from `diagnostics.flags` and restart, or start the process with
-`AUROTRONE_DIAGNOSTICS=0` to override every diagnostics flag for that run.
+`MAX_DIAGNOSTICS=0` to override every diagnostics flag for that run.
 
 ## Timeline artifacts
 
@@ -120,9 +120,9 @@ The `timeline` flag (alias: `diagnostics.timeline`) writes structured startup
 and runtime timing events as JSONL, for external QA harnesses:
 
 ```bash
-AUROTRONE_DIAGNOSTICS=timeline \
-AUROTRONE_DIAGNOSTICS_TIMELINE_PATH=/tmp/aurotrone-timeline.jsonl \
-aurotrone gateway run
+MAX_DIAGNOSTICS=timeline \
+MAX_DIAGNOSTICS_TIMELINE_PATH=/tmp/max-timeline.jsonl \
+max gateway run
 ```
 
 Or enable it in config:
@@ -135,27 +135,27 @@ Or enable it in config:
 }
 ```
 
-The output path always comes from `AUROTRONE_DIAGNOSTICS_TIMELINE_PATH`, even
+The output path always comes from `MAX_DIAGNOSTICS_TIMELINE_PATH`, even
 when the flag itself is set in config; there is no config key for the path.
-See [Environment variables](/help/environment) for where Aurotrone reads
-`AUROTRONE_DIAGNOSTICS`, `AUROTRONE_DIAGNOSTICS_TIMELINE_PATH`, and
-`AUROTRONE_DIAGNOSTICS_EVENT_LOOP` from, and in what precedence order.
+See [Environment variables](/help/environment) for where Max reads
+`MAX_DIAGNOSTICS`, `MAX_DIAGNOSTICS_TIMELINE_PATH`, and
+`MAX_DIAGNOSTICS_EVENT_LOOP` from, and in what precedence order.
 When `timeline` is enabled only from config, the earliest config-loading spans
-are missing because Aurotrone has not read config yet; subsequent startup spans
+are missing because Max has not read config yet; subsequent startup spans
 are captured normally.
 
 Gateway client commands read timeline flags from source config without opening the shared
 state database. This also works when the Gateway is offline.
 
-`AUROTRONE_DIAGNOSTICS=1`, `=all`, and `=*` also enable the timeline, since they
+`MAX_DIAGNOSTICS=1`, `=all`, and `=*` also enable the timeline, since they
 enable every flag. Prefer the scoped `timeline` flag when you only want the
 JSONL artifact and not every other diagnostics flag.
 
 Event-loop delay samples in the timeline need one more opt-in beyond
-`timeline`: set `AUROTRONE_DIAGNOSTICS_EVENT_LOOP=1` (or `on`/`true`/`yes`) on
+`timeline`: set `MAX_DIAGNOSTICS_EVENT_LOOP=1` (or `on`/`true`/`yes`) on
 top of enabling the timeline.
 
-Timeline records use the `aurotrone.diagnostics.v1` envelope and can include
+Timeline records use the `max.diagnostics.v1` envelope and can include
 process ids, phase names, span names, durations, plugin ids, dependency
 counts, event-loop delay samples, provider operation names, child-process exit
 state, and startup error names/messages. Treat timeline files as local
@@ -209,11 +209,11 @@ requests or external runtime billing.
 Flags emit logs into the standard diagnostics log file. By default:
 
 ```
-~/.aurotrone/logs/aurotrone-YYYY-MM-DD.log
+~/.max/logs/max-YYYY-MM-DD.log
 ```
 
-Named profiles use `~/.aurotrone-<profile>/logs/aurotrone-<profile>-YYYY-MM-DD.log`; for
-example, `--dev` uses `aurotrone-dev-YYYY-MM-DD.log`.
+Named profiles use `~/.max-<profile>/logs/max-<profile>-YYYY-MM-DD.log`; for
+example, `--dev` uses `max-dev-YYYY-MM-DD.log`.
 
 If you set `logging.file`, use that path instead. Logs are JSONL (one JSON
 object per line). Redaction still applies; it is always on.
@@ -225,30 +225,30 @@ redaction model.
 Read the active profile's latest log file:
 
 ```bash
-aurotrone logs --plain
+max logs --plain
 # Named profile example:
-aurotrone --profile work logs --plain
+max --profile work logs --plain
 ```
 
 Filter for Telegram HTTP diagnostics:
 
 ```bash
-aurotrone logs --plain --limit 5000 | rg "telegram http error"
+max logs --plain --limit 5000 | rg "telegram http error"
 ```
 
 Filter for Brave Search HTTP diagnostics:
 
 ```bash
-aurotrone logs --plain --limit 5000 | rg "brave http"
+max logs --plain --limit 5000 | rg "brave http"
 ```
 
 Or tail while reproducing:
 
 ```bash
-aurotrone logs --follow --plain | rg "telegram http error"
+max logs --follow --plain | rg "telegram http error"
 ```
 
-For remote gateways, use `aurotrone logs --follow` instead (see
+For remote gateways, use `max logs --follow` instead (see
 [/cli/logs](/cli/logs)).
 
 ## Notes
@@ -284,7 +284,7 @@ the final reply. `inputReady` marks complete command reconstruction before backe
 preparation. Failed requests omit stages they never reached. Timestamps contain no
 SQL text, bindings, or result payloads.
 
-`AUROTRONE_DIAGNOSTICS=sqlite.worker-timing` still forces timing capture and is
+`MAX_DIAGNOSTICS=sqlite.worker-timing` still forces timing capture and is
 sampled at process startup. Without that flag or an interested subscriber, requests
 carry no timing data.
 

@@ -19,7 +19,7 @@ function createHost() {
   return { state, refresh };
 }
 
-const text = "Opened https://github.com/aurotrone/aurotrone/pull/111532";
+const text = "Opened https://github.com/max/Max/pull/111532";
 const message = { role: "assistant", content: [{ type: "text", text }] };
 
 describe("PR refresh emission receipts", () => {
@@ -51,15 +51,15 @@ describe("PR refresh emission receipts", () => {
     { name: "legacy text normalization", first: { text }, second: message, expected: 1 },
     {
       name: "distinct native IDs",
-      first: { ...message, __aurotrone: { id: "first" } },
-      second: { ...message, __aurotrone: { id: "second" } },
+      first: { ...message, __max: { id: "first" } },
+      second: { ...message, __max: { id: "second" } },
       expected: 2,
     },
     {
       name: "import identity before native IDs",
       first: {
         ...message,
-        __aurotrone: {
+        __max: {
           id: "first",
           importedFrom: "fixture",
           cliSessionId: "source",
@@ -68,7 +68,7 @@ describe("PR refresh emission receipts", () => {
       },
       second: {
         ...message,
-        __aurotrone: {
+        __max: {
           id: "second",
           importedFrom: "fixture",
           cliSessionId: "source",
@@ -79,8 +79,8 @@ describe("PR refresh emission receipts", () => {
     },
     {
       name: "distinct sequence identities",
-      first: { ...message, __aurotrone: { seq: 1 } },
-      second: { ...message, __aurotrone: { seq: 2 } },
+      first: { ...message, __max: { seq: 1 } },
+      second: { ...message, __max: { seq: 2 } },
       expected: 2,
     },
   ])("reuses canonical final identity for $name", ({ first, second, expected }) => {
@@ -174,12 +174,12 @@ describe("PR refresh emission receipts", () => {
   it("does not retain or truncate oversized persisted identities", () => {
     const { state, refresh } = createHost();
     const id = "persisted-" + "x".repeat(5_000);
-    const large = { ...message, __aurotrone: { id } };
+    const large = { ...message, __max: { id } };
     refreshPullRequestsForFinalReply(state, "run-1", large);
     refreshPullRequestsForFinalReply(state, "run-1", large);
     refreshPullRequestsForFinalReply(state, "run-1", {
       ...large,
-      __aurotrone: { id: id + "different" },
+      __max: { id: id + "different" },
     });
     expect(refresh).toHaveBeenCalledTimes(3);
   });

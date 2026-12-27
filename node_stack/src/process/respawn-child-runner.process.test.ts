@@ -24,14 +24,14 @@ it.each([
       const timer = ${lifetime === "complete" ? "undefined" : "setInterval(() => {}, 1000)"};
       process.once("SIGTERM", () => { clearInterval(timer); process.stdout.write("settled"); });
 
-      process.send({ parent: getCliParentPid(), marker: process.env.AUROTRONE_CLI_RESPAWN_PARENT,
+      process.send({ parent: getCliParentPid(), marker: process.env.MAX_CLI_RESPAWN_PARENT,
         inheritedPreload: process.execArgv.some(arg => arg.startsWith("data:text/javascript,")) });
     `;
     const child = spawn(resolveTestNodeExecPath(), [...preload, ...moduleArgs, source], {
       stdio: ["ignore", "pipe", "pipe", "ipc"],
       env: {
         ...process.env,
-        ...(transport === "env" ? { AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid) } : {}),
+        ...(transport === "env" ? { MAX_CLI_RESPAWN_PARENT: String(process.pid) } : {}),
       },
     });
     let stdout = "";
@@ -76,7 +76,7 @@ it.for(["preload", "env", "unbound", "mismatched"] as const)(
         process.stdout.write("settled");
       });
       process.send({ pid: process.pid, parent: getCliParentPid(),
-        marker: process.env.AUROTRONE_CLI_RESPAWN_PARENT });
+        marker: process.env.MAX_CLI_RESPAWN_PARENT });
     `;
     const args = [
       ...(transport === "preload" ? ["--import", CLI_PARENT_BOUND_PRELOAD] : []),
@@ -91,7 +91,7 @@ it.for(["preload", "env", "unbound", "mismatched"] as const)(
       import { spawn } from "node:child_process";
       const child = spawn(process.execPath, ${JSON.stringify(args)}, {
         stdio: ["ignore", "inherit", "inherit", "ipc"],
-        env: { ...process.env, ...(${transport === "env" || transport === "mismatched"} ? { AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid + ${transport === "mismatched" ? 1 : 0}) } : {}) },
+        env: { ...process.env, ...(${transport === "env" || transport === "mismatched"} ? { MAX_CLI_RESPAWN_PARENT: String(process.pid + ${transport === "mismatched" ? 1 : 0}) } : {}) },
       });
       child.once("message", message => process.send(message, () => process.exit(0)));
     `,
@@ -139,7 +139,7 @@ it.each(["preload", "env"])("preserves a bound %s Node process without IPC", (tr
       `,
     ],
     {
-      env: { ...process.env, AUROTRONE_CLI_RESPAWN_PARENT: String(process.pid) },
+      env: { ...process.env, MAX_CLI_RESPAWN_PARENT: String(process.pid) },
       encoding: "utf8",
       timeout: 10_000,
     },
@@ -204,7 +204,7 @@ it.runIf(process.platform !== "win32").each([
         : ["../../node-runtime-recovery.mjs", "runRespawnedChild"];
     const source = `
       import { ${run} as run } from ${moduleUrl(module)};
-      process.argv = ${JSON.stringify(["node", "aurotrone", "--profile", "e2e", command])};
+      process.argv = ${JSON.stringify(["node", "max", "--profile", "e2e", command])};
       ${owner === "entry" ? "process.exitCode = " : ""}await run({
         command: process.execPath, args: ['-e', ${JSON.stringify(child)}], env: {},
         ${owner === "entry" ? "onError: console.error" : ""}

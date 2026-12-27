@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBrowserNodeSessionTabRoute } from "../browser-node-proxy.js";
 import { resolveBrowserConfig, resolveProfile } from "../browser/config.js";
@@ -41,13 +41,13 @@ vi.mock("../browser-runtime-state.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../browser-runtime-state.js")>()),
   getOptionalBrowserStateRuntime: m.runtime,
 }));
-vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("max/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: m.config,
   loadConfig: m.config,
 }));
-vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
+vi.mock("max/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/gateway-runtime")>()),
   isNodeCommandAllowed: m.allowed,
   resolveNodeCommandAllowlist: () => [],
 }));
@@ -69,7 +69,7 @@ const upload = {
   envelope: "browser-upload-v1",
   files: [{ name: "report.txt", contentBase64: "aGk=" }],
 };
-const uploadBody = { paths: ["/tmp/aurotrone/uploads/report.txt"], ref: "e12" };
+const uploadBody = { paths: ["/tmp/max/uploads/report.txt"], ref: "e12" };
 const dashboard = { sessionKey: "agent:main:browser-dashboard-proof", name: "service" };
 const click = { method: "POST", target: "node", body: { kind: "click", ref: "e1" } };
 const sessionKey = "agent:main:scope-a";
@@ -155,7 +155,7 @@ beforeEach(() => {
     ...dashboard,
     instanceId: "instance-one",
     paused: false,
-    browserTab: { target: "host", profile: "aurotrone", targetId: "dashboard-tab" },
+    browserTab: { target: "host", profile: "max", targetId: "dashboard-tab" },
   });
   m.prepareUpload.mockReset().mockImplementation(async ({ body }: { body: unknown }) => ({ body }));
   m.runtime.mockReset().mockReturnValue(null);
@@ -195,7 +195,7 @@ it("binds an omitted dashboard POST body to the retained tab", async () => {
   });
   expect(reply(respond)[0]).toBe(true);
   expectDispatch({
-    body: expect.objectContaining({ targetId: "dashboard-tab", profile: "aurotrone" }),
+    body: expect.objectContaining({ targetId: "dashboard-tab", profile: "max" }),
   });
 });
 
@@ -204,7 +204,7 @@ it("normalizes uploads before selecting their node command and preparing files",
   const { respond, nodeRegistry } = await runRequest("hooks/file-chooser/", {
     method: "POST",
     target: "node",
-    body: { paths: ["/tmp/aurotrone/uploads/report.txt"], ref: "e1" },
+    body: { paths: ["/tmp/max/uploads/report.txt"], ref: "e1" },
   });
   expect(nodeInvocation(nodeRegistry)).toMatchObject({
     command: "browser.proxy.upload.v1",
@@ -406,7 +406,7 @@ const errorBody = {
   error: "headed mode needs a display",
   reason: "no_display_for_headed_profile",
   details: {
-    profile: "aurotrone",
+    profile: "max",
     requestedHeadless: false,
     headlessSource: "config",
     displayPresent: false,
@@ -429,14 +429,14 @@ it.each([
 });
 describe("session tab scope", () => {
   const otherSessionKey = "agent:main:scope-b";
-  const resolved = resolveBrowserConfig({ defaultProfile: "aurotrone" });
-  const profile = expectDefined(resolveProfile(resolved, "aurotrone"), "host profile");
+  const resolved = resolveBrowserConfig({ defaultProfile: "max" });
+  const profile = expectDefined(resolveProfile(resolved, "max"), "host profile");
   type DispatchRequest = Parameters<ReturnType<typeof createBrowserRouteDispatcher>["dispatch"]>[0];
   function track(
     targetId: string,
     overrides: Partial<Parameters<typeof trackSessionBrowserTab>[0]> = {},
   ) {
-    return trackSessionBrowserTab({ sessionKey, profile: "aurotrone", targetId, ...overrides });
+    return trackSessionBrowserTab({ sessionKey, profile: "max", targetId, ...overrides });
   }
   function hostResponse(body: unknown, status = 200, afterDispatch?: () => void) {
     m.dispatch.mockImplementation(async (request: DispatchRequest) => {
@@ -463,9 +463,9 @@ describe("session tab scope", () => {
     "filters %s tabs by session, canonical route and profile",
     async (target) => {
       const node = browserNode("canonical-node", { displayName: "Work Browser" });
-      const profileName = target === "host" ? "aurotrone" : "node-profile";
+      const profileName = target === "host" ? "max" : "node-profile";
       const owned = { targetId: "owned", tabId: "t0", url: "", blocked: true };
-      const routeResult = { status: "resolved", profile: profileName, driver: "aurotrone" };
+      const routeResult = { status: "resolved", profile: profileName, driver: "max" };
       if (target === "node") {
         const opened = { ...owned, resolvedProfile: profileName };
         const { respond } = await runRequest(
@@ -513,7 +513,7 @@ describe("session tab scope", () => {
         child,
         referenced,
         { targetId: "other-owned" },
-        { targetId: "outside-aurotrone" },
+        { targetId: "outside-max" },
         { targetId: "profile-collision", tabId: "t1" },
         { targetId: "node-collision", tabId: "t3" },
       ];
@@ -566,7 +566,7 @@ describe("session tab scope", () => {
     async (path) => {
       const opened = {
         targetId: "opened/target",
-        resolvedProfile: "aurotrone",
+        resolvedProfile: "max",
         ownership: {
           status: "durable",
           nativeTargetId: "opened/target",
@@ -592,7 +592,7 @@ describe("session tab scope", () => {
         expect.objectContaining({
           method: "DELETE",
           path: "/tabs/opened%2Ftarget",
-          query: { profile: "aurotrone", targetIdMode: "raw" },
+          query: { profile: "max", targetIdMode: "raw" },
         }),
       );
     },
@@ -612,7 +612,7 @@ describe("session tab scope", () => {
       await track("owned", { now: 1_000 });
       let current = true;
       hostResponse(
-        { targetId: "opened", resolvedProfile: "aurotrone" },
+        { targetId: "opened", resolvedProfile: "max" },
         outcome === "failure" ? 500 : 200,
         () => {
           current = outcome !== "stale";
@@ -628,7 +628,7 @@ describe("session tab scope", () => {
       expect(reply(respond)[0]).toBe(outcome === "success");
       const tracked = await filterTrackedSessionBrowserTabs({
         sessionKey,
-        profile: "aurotrone",
+        profile: "max",
         tabs: [{ targetId: "owned" }, { targetId: "opened" }],
       });
       expect(tracked).toEqual(targetIds.map((targetId) => ({ targetId })));

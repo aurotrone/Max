@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { ToolAvailabilityReport } from "../agents/tool-availability-explanation.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
@@ -11,7 +11,7 @@ const PLUGIN_ID = "tool-availability-gateway-proof";
 
 it("serves api.runtime.agent.explainToolAvailability from a plugin Gateway method", async () => {
   await using state = await createStartupTestState("tool-availability-gateway", {
-    AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
+    MAX_TEST_MINIMAL_GATEWAY: undefined,
   });
   let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
   await runQaGatewayFixture(
@@ -23,11 +23,11 @@ it("serves api.runtime.agent.explainToolAvailability from a plugin Gateway metho
         JSON.stringify({
           name: PLUGIN_ID,
           version: "1.0.0",
-          aurotrone: { extensions: ["./index.cjs"] },
+          max: { extensions: ["./index.cjs"] },
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "aurotrone.plugin.json"),
+        path.join(pluginDir, "max.plugin.json"),
         JSON.stringify({
           id: PLUGIN_ID,
           activation: { onStartup: true },
@@ -48,7 +48,7 @@ it("serves api.runtime.agent.explainToolAvailability from a plugin Gateway metho
         } };`,
       );
       const token = "tool-availability-gateway-token";
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         agents: {
           ownership: "explicit",
           defaults: {

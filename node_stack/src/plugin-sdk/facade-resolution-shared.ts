@@ -1,7 +1,7 @@
 import path from "node:path";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
+import { isRecord } from "@max/normalization-core/record-coerce";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { normalizeTrimmedStringList } from "@max/normalization-core/string-normalization";
 import { areBundledPluginsDisabled, resolveBundledPluginsDir } from "../plugins/bundled-dir.js";
 import { normalizeManifestPlatforms } from "../plugins/manifest-platforms.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
@@ -99,7 +99,7 @@ export type FacadePluginManifestLike = Pick<
 function readBundledPluginManifestRecordFromDir(rootDir: string): FacadePluginManifestLike | null {
   const file = readPluginCacheFile({
     rootDir,
-    relativePath: "aurotrone.plugin.json",
+    relativePath: "max.plugin.json",
     rejectHardlinks: false,
   });
   if (!file.ok) {

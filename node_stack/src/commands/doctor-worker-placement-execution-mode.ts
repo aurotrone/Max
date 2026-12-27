@@ -7,7 +7,7 @@ import {
   type SqlBool,
 } from "kysely";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { DEVICE_WORKER_PROVIDER_ID } from "../gateway/worker-environments/device-provider-identity.js";
 import {
   jsonFirstStringValue,
@@ -19,10 +19,10 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
-import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
-import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/max-state-db-readonly.js";
+import { tableExists } from "../state/max-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/max-state-db.generated.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 
 type MigrationDatabase = Pick<StateDatabase, "worker_session_placements" | "worker_environments">;
 type PlacementBuilder = ExpressionBuilder<MigrationDatabase, "worker_session_placements">;
@@ -35,7 +35,7 @@ const UNSETTLED_ENVIRONMENT_STATES = ["requested", "provisioning"];
 
 type RemoteExecProviderResolver = (providerIds: readonly string[]) => Promise<ReadonlySet<string>>;
 
-function pluginRemoteExecProviders(config: AurotroneConfig): RemoteExecProviderResolver {
+function pluginRemoteExecProviders(config: MaxConfig): RemoteExecProviderResolver {
   return async (providerIds) => {
     const [{ loadPluginManifestRegistryCore }, { loadPluginRegistryHandle }, manifest, registry] =
       await Promise.all([
@@ -192,7 +192,7 @@ const malformedEnvironment =
 type InspectedRows = { work: number; malformed: number; providers: string[] };
 
 async function inspectRows(env: NodeJS.ProcessEnv): Promise<InspectedRows> {
-  const counts = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
+  const counts = await withExistingMaxStateDatabaseArtifactPreservingReadOnlyAsync(
     ({ db }): InspectedRows => {
       if (!tableExists(db, "worker_session_placements")) {
         return { work: 0, malformed: 0, providers: [] };
@@ -265,7 +265,7 @@ function withWarnings(
       : []),
     ...(unsupported.length > 0
       ? [
-          `Left worker placements on provider(s) ${unsupported.join(", ")} at execution_mode worker-turn: the provider is not installed or does not support remote-exec, which Aurotrone sessions now require. Update or enable the provider plugin and run aurotrone doctor --fix again, or move those sessions to the Gateway or another device.`,
+          `Left worker placements on provider(s) ${unsupported.join(", ")} at execution_mode worker-turn: the provider is not installed or does not support remote-exec, which Max sessions now require. Update or enable the provider plugin and run max doctor --fix again, or move those sessions to the Gateway or another device.`,
         ]
       : []),
   ];
@@ -282,7 +282,7 @@ export async function hasWorkerPlacementExecutionModeWork(
 
 export async function migrateWorkerPlacementExecutionMode(
   env: NodeJS.ProcessEnv,
-  options: { config: AurotroneConfig; resolveRemoteExecProviders?: RemoteExecProviderResolver },
+  options: { config: MaxConfig; resolveRemoteExecProviders?: RemoteExecProviderResolver },
 ): Promise<MigrationMessages> {
   const inspected = await inspectRows(env);
   if (inspected.work === 0) {
@@ -304,7 +304,7 @@ export async function migrateWorkerPlacementExecutionMode(
     ...pluginProviders.filter((id) => confirmed.has(id)),
   ];
   const unsupported = pluginProviders.filter((id) => !confirmed.has(id)).toSorted();
-  const rewritten = runAurotroneStateWriteTransaction(
+  const rewritten = runMaxStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<MigrationDatabase>(db);
       const hasEnvironments = tableExists(db, "worker_environments");

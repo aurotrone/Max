@@ -25,7 +25,7 @@ import {
   resolvePluginInteractiveRegistrationsMatch,
 } from "./interactive-registry.js";
 import { resolvePluginRegistryLoadCacheKey } from "./loader-cache.js";
-import { loadAurotronePlugins, resolveRuntimePluginRegistry } from "./loader.js";
+import { loadMaxPlugins, resolveRuntimePluginRegistry } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -71,7 +71,7 @@ import {
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadAurotronePlugins", () => {
+describe("loadMaxPlugins", () => {
   it("emits loader startup trace timings for normal plugin load and register", () => {
     useNoBundledPlugins();
     const plugin = writeSimplePlugin("trace-plugin");
@@ -159,7 +159,7 @@ describe("loadAurotronePlugins", () => {
     ]);
 
     const configEnvRegistry = withEnv({ ENV_CONFIG_PROBE_SECRET: undefined }, () =>
-      loadAurotronePlugins({
+      loadMaxPlugins({
         cache: false,
         workspaceDir: plugin.dir,
         config: {
@@ -214,7 +214,7 @@ describe("loadAurotronePlugins", () => {
     });
     const { details, startupTrace } = createStartupTraceRecorder();
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -349,9 +349,9 @@ describe("loadAurotronePlugins", () => {
       },
     };
     const manifestRegistry = loadPluginManifestRegistryCore({ config });
-    fs.rmSync(path.join(plugin.dir, "aurotrone.plugin.json"));
+    fs.rmSync(path.join(plugin.dir, "max.plugin.json"));
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config,
       manifestRegistry,
@@ -372,9 +372,9 @@ describe("loadAurotronePlugins", () => {
     };
     const metadataSnapshot = loadPluginMetadataSnapshot({ config, env: process.env });
     setCurrentPluginMetadataSnapshot(metadataSnapshot, { config, env: process.env });
-    fs.rmSync(path.join(plugin.dir, "aurotrone.plugin.json"));
+    fs.rmSync(path.join(plugin.dir, "max.plugin.json"));
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config,
       onlyPluginIds: [plugin.id],
@@ -396,7 +396,7 @@ describe("loadAurotronePlugins", () => {
     const metadataSnapshot = loadPluginMetadataSnapshot({ config, env: process.env });
     setCurrentPluginMetadataSnapshot(metadataSnapshot, { config, env: process.env });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       activate: false,
       cache: false,
       config,
@@ -430,8 +430,8 @@ describe("loadAurotronePlugins", () => {
       },
     });
 
-    const registry = withEnv({ AUROTRONE_STATE_DIR: stateDir }, () =>
-      loadAurotronePlugins({
+    const registry = withEnv({ MAX_STATE_DIR: stateDir }, () =>
+      loadMaxPlugins({
         cache: false,
         config: {
           plugins: {
@@ -456,9 +456,9 @@ describe("loadAurotronePlugins", () => {
       body: `module.exports = { id: "bundled", register() {} };`,
       dir: bundledDir,
     });
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -479,7 +479,7 @@ describe("loadAurotronePlugins", () => {
     fs.mkdirSync(pluginRoot, { recursive: true });
     fs.writeFileSync(
       path.join(packageRoot, "package.json"),
-      JSON.stringify({ name: "aurotrone", version: "2026.4.22", type: "module" }),
+      JSON.stringify({ name: "max", version: "2026.4.22", type: "module" }),
       "utf-8",
     );
     fs.writeFileSync(
@@ -487,13 +487,13 @@ describe("loadAurotronePlugins", () => {
       "export const normalizeLowercaseStringOrEmpty = (value) => String(value).toLowerCase();\n",
       "utf-8",
     );
-    const aliasRoot = path.join(bundledDir, "node_modules", "aurotrone");
+    const aliasRoot = path.join(bundledDir, "node_modules", "max");
     const aliasPluginSdkDir = path.join(aliasRoot, "plugin-sdk");
     fs.mkdirSync(aliasPluginSdkDir, { recursive: true });
     fs.writeFileSync(
       path.join(aliasRoot, "package.json"),
       JSON.stringify({
-        name: "aurotrone",
+        name: "max",
         type: "module",
         exports: {
           "./plugin-sdk/string-coerce-runtime": "./plugin-sdk/string-coerce-runtime.js",
@@ -509,7 +509,7 @@ describe("loadAurotronePlugins", () => {
     fs.writeFileSync(
       path.join(pluginRoot, "index.js"),
       [
-        `import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";`,
+        `import { normalizeLowercaseStringOrEmpty } from "max/plugin-sdk/string-coerce-runtime";`,
         `export default {`,
         `  id: "discord",`,
         `  register(api) {`,
@@ -524,10 +524,10 @@ describe("loadAurotronePlugins", () => {
       path.join(pluginRoot, "package.json"),
       JSON.stringify(
         {
-          name: "@aurotrone/discord",
+          name: "@max/discord",
           version: "1.0.0",
           type: "module",
-          aurotrone: { extensions: ["./index.js"] },
+          max: { extensions: ["./index.js"] },
         },
         null,
         2,
@@ -535,7 +535,7 @@ describe("loadAurotronePlugins", () => {
       "utf-8",
     );
     fs.writeFileSync(
-      path.join(pluginRoot, "aurotrone.plugin.json"),
+      path.join(pluginRoot, "max.plugin.json"),
       JSON.stringify(
         {
           id: "discord",
@@ -547,9 +547,9 @@ describe("loadAurotronePlugins", () => {
       ),
       "utf-8",
     );
-    process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
+    process.env.MAX_BUNDLED_PLUGINS_DIR = bundledDir;
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -573,7 +573,7 @@ describe("loadAurotronePlugins", () => {
     fs.writeFileSync(alpha, `module.exports = { id: "alpha", register() {} };`, "utf-8");
     fs.writeFileSync(beta, `module.exports = { id: "beta", register() {} };`, "utf-8");
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       config: {
         plugins: {
@@ -602,7 +602,7 @@ describe("loadAurotronePlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
         expectTelegramLoaded(registry);
       },
     },
@@ -618,7 +618,7 @@ describe("loadAurotronePlugins", () => {
           enabled: true,
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
         expectTelegramLoaded(registry);
       },
     },
@@ -634,7 +634,7 @@ describe("loadAurotronePlugins", () => {
           allow: ["browser"],
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("loaded");
         expect(telegram?.error).toBeUndefined();
@@ -655,7 +655,7 @@ describe("loadAurotronePlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("disabled");
         expect(telegram?.error).toBe("disabled in config");
@@ -675,7 +675,7 @@ describe("loadAurotronePlugins", () => {
           },
         },
       } satisfies PluginLoadConfig,
-      assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
+      assert: (registry: ReturnType<typeof loadMaxPlugins>) => {
         const telegram = registry.plugins.find((entry) => entry.id === "telegram");
         expect(telegram?.status).toBe("disabled");
         expect(telegram?.error).toBe("channel disabled in config");
@@ -686,7 +686,7 @@ describe("loadAurotronePlugins", () => {
     "handles bundled telegram plugin enablement and override rules: $name",
     ({ config, assert }) => {
       setupBundledTelegramPlugin();
-      const registry = loadAurotronePlugins({
+      const registry = loadMaxPlugins({
         cache: false,
         workspaceDir: cachedBundledTelegramDir,
         config,
@@ -703,28 +703,28 @@ describe("loadAurotronePlugins", () => {
     ({ channelEnabled, status, error }) => {
       const dir = makePluginLoaderTempDir();
       writePlugin({
-        id: "aurotrone-demo",
+        id: "max-demo",
         dir,
         body: channelPluginSource({
-          pluginId: "aurotrone-demo",
+          pluginId: "max-demo",
           channelId: "demo",
           label: "Demo",
           docsPath: "/channels/demo",
           blurb: "demo channel",
         }),
       });
-      writePluginMetadata({ dir, id: "aurotrone-demo", channels: ["demo"] });
-      const registry = withEnv({ AUROTRONE_BUNDLED_PLUGINS_DIR: dir }, () =>
-        loadAurotronePlugins({
+      writePluginMetadata({ dir, id: "max-demo", channels: ["demo"] });
+      const registry = withEnv({ MAX_BUNDLED_PLUGINS_DIR: dir }, () =>
+        loadMaxPlugins({
           cache: false,
           workspaceDir: dir,
           config: {
             channels: { demo: { enabled: channelEnabled } },
-            plugins: { entries: { "aurotrone-demo": { enabled: true } } },
+            plugins: { entries: { "max-demo": { enabled: true } } },
           },
         }),
       );
-      const plugin = registry.plugins.find((entry) => entry.id === "aurotrone-demo");
+      const plugin = registry.plugins.find((entry) => entry.id === "max-demo");
       expect(plugin?.status).toBe(status);
       expect(plugin?.error).toBe(error);
     },
@@ -747,7 +747,7 @@ describe("loadAurotronePlugins", () => {
       env: {},
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: autoEnabled.config,
@@ -779,7 +779,7 @@ describe("loadAurotronePlugins", () => {
       env: {},
     });
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: autoEnabled.config,
@@ -810,7 +810,7 @@ describe("loadAurotronePlugins", () => {
       },
     } satisfies PluginLoadConfig;
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: cachedBundledTelegramDir,
       config: {
@@ -851,7 +851,7 @@ describe("loadAurotronePlugins", () => {
       },
     } satisfies PluginLoadConfig;
 
-    const registry = loadAurotronePlugins({
+    const registry = loadMaxPlugins({
       cache: false,
       workspaceDir: bundledDir,
       config,
@@ -868,7 +868,7 @@ describe("loadAurotronePlugins", () => {
   it("preserves package.json metadata for bundled memory plugins", () => {
     const registry = loadBundledMemoryPluginRegistry({
       packageMeta: {
-        name: "@aurotrone/memory-core",
+        name: "@max/memory-core",
         version: "1.2.3",
         description: "Memory plugin package",
       },
@@ -1143,7 +1143,7 @@ describe("loadAurotronePlugins", () => {
   module.exports = { id: "skipped-scoped-only", register() { throw new Error("skipped plugin should not load"); } };`,
         });
 
-        const registry = loadAurotronePlugins({
+        const registry = loadMaxPlugins({
           cache: false,
           config: {
             plugins: {
@@ -1282,7 +1282,7 @@ describe("loadAurotronePlugins", () => {
               },
             },
           },
-        } satisfies Parameters<typeof loadAurotronePlugins>[0];
+        } satisfies Parameters<typeof loadMaxPlugins>[0];
         writePlugin({
           id: "reentrant-snapshot",
           dir: pluginDir,
@@ -1297,8 +1297,8 @@ describe("loadAurotronePlugins", () => {
         const cacheKey = resolvePluginRegistryLoadCacheKey(nestedOptions);
         expect(cacheKey).toMatch(/^[a-f0-9]{64}$/);
         expect(cacheKey).not.toContain(pluginConfigSentinel);
-        const reenter = vi.fn(() => loadAurotronePlugins(nestedOptions));
-        const registry = loadAurotronePlugins({
+        const reenter = vi.fn(() => loadMaxPlugins(nestedOptions));
+        const registry = loadMaxPlugins({
           ...nestedOptions,
           logger: { info: reenter, warn: vi.fn(), error: vi.fn() },
         });
@@ -1334,7 +1334,7 @@ describe("loadAurotronePlugins", () => {
               allow: ["runtime-registry-reentry"],
             },
           },
-        } satisfies Parameters<typeof loadAurotronePlugins>[0];
+        } satisfies Parameters<typeof loadMaxPlugins>[0];
         writePlugin({
           id: "runtime-registry-reentry",
           dir: pluginDir,
@@ -1342,7 +1342,7 @@ describe("loadAurotronePlugins", () => {
         });
 
         const resolve = vi.fn(() => resolveRuntimePluginRegistry(nestedOptions));
-        const registry = loadAurotronePlugins({
+        const registry = loadMaxPlugins({
           ...nestedOptions,
           logger: { info: resolve, warn: vi.fn(), error: vi.fn() },
         });
@@ -1368,12 +1368,12 @@ describe("loadAurotronePlugins", () => {
           },
         };
 
-        const full = loadAurotronePlugins(options);
-        const scoped = loadAurotronePlugins({
+        const full = loadMaxPlugins(options);
+        const scoped = loadMaxPlugins({
           ...options,
           onlyPluginIds: ["allowed-cache-scope"],
         });
-        const scopedAgain = loadAurotronePlugins({
+        const scopedAgain = loadMaxPlugins({
           ...options,
           onlyPluginIds: ["allowed-cache-scope"],
         });
@@ -1417,7 +1417,7 @@ describe("loadAurotronePlugins", () => {
 
     const discovery = await import("./discovery.js");
     const manifestRegistry = await import("./manifest-registry.js");
-    const discoverySpy = vi.spyOn(discovery, "discoverAurotronePlugins");
+    const discoverySpy = vi.spyOn(discovery, "discoverMaxPlugins");
     const manifestSpy = vi.spyOn(manifestRegistry, "loadPluginManifestRegistryCore");
 
     const registry = loadRegistryFromSinglePlugin({
@@ -1520,7 +1520,7 @@ describe("loadAurotronePlugins", () => {
     loadAllowedPlugin(plugin, { onlyPluginIds: ["codex-harness"] });
     expect(listRegisteredAgentHarnessIdsForTest()).toEqual(["codex"]);
 
-    loadAurotronePlugins({
+    loadMaxPlugins({
       cache: false,
       workspaceDir: makePluginLoaderTempDir(),
       config: {
@@ -1554,7 +1554,7 @@ describe("loadAurotronePlugins", () => {
         auth: [],
       });
       api.registerAgentToolResultMiddleware(() => undefined, {
-        runtimes: ["aurotrone"],
+        runtimes: ["max"],
       });
       api.registerHook(
         "gateway:startup",
@@ -1567,7 +1567,7 @@ describe("loadAurotronePlugins", () => {
     });
     updatePluginManifest(plugin, {
       providers: ["rollback-provider"],
-      contracts: { agentToolResultMiddleware: ["aurotrone"] },
+      contracts: { agentToolResultMiddleware: ["max"] },
     });
 
     const loadOptions = {
@@ -1582,7 +1582,7 @@ describe("loadAurotronePlugins", () => {
       onlyPluginIds: ["reload-rollback"],
     };
 
-    const activeRegistry = loadAurotronePlugins(loadOptions);
+    const activeRegistry = loadMaxPlugins(loadOptions);
     const expectRegistrationsIntact = async () => {
       expect(getActivePluginRegistry()).toBe(activeRegistry);
       expect(getRegisteredAgentHarness("codex")).toBeDefined();
@@ -1606,7 +1606,7 @@ describe("loadAurotronePlugins", () => {
       });
 
     try {
-      expect(() => loadAurotronePlugins(loadOptions)).toThrow("corrupt plugin manifest");
+      expect(() => loadMaxPlugins(loadOptions)).toThrow("corrupt plugin manifest");
       await expectRegistrationsIntact();
     } finally {
       manifestSpy.mockRestore();
@@ -1620,7 +1620,7 @@ describe("loadAurotronePlugins", () => {
       };`,
     });
     expect(() =>
-      loadAurotronePlugins({
+      loadMaxPlugins({
         ...loadOptions,
         throwOnLoadError: true,
         config: {
@@ -1670,7 +1670,7 @@ describe("loadAurotronePlugins", () => {
       },
       onlyPluginIds: ["context-engine-reload"],
     };
-    const activeRegistry = loadAurotronePlugins(baseOptions);
+    const activeRegistry = loadMaxPlugins(baseOptions);
     const activeRegistration = getContextEngineRegistration("reload-engine");
 
     const failingPlugin = writePlugin({
@@ -1680,7 +1680,7 @@ describe("loadAurotronePlugins", () => {
       throw new Error("context engine reload failed");`,
     });
     expect(() =>
-      loadAurotronePlugins({
+      loadMaxPlugins({
         ...baseOptions,
         workspaceDir: failingPlugin.dir,
         config: {
@@ -1771,8 +1771,8 @@ describe("loadAurotronePlugins", () => {
       onlyPluginIds: ["internal-hook-reload"],
     };
 
-    loadAurotronePlugins(loadOptions);
-    loadAurotronePlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
+    loadMaxPlugins(loadOptions);
 
     const event = createInternalHookEvent("gateway", "startup", "gateway:startup");
     await triggerInternalHook(event);
@@ -1803,7 +1803,7 @@ describe("loadAurotronePlugins", () => {
       await triggerInternalHook(activeEvent);
       expect(activeEvent.messages).toEqual(["legacy-hook-fired"]);
 
-      loadAurotronePlugins({
+      loadMaxPlugins({
         cache: false,
         workspaceDir: plugin.dir,
         config: {

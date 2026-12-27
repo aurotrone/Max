@@ -2,14 +2,14 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   DecisionProviderV2,
-} from "aurotrone/plugin-sdk/decisions";
-import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/decisions";
+import { createCapturedPluginRegistration } from "max/plugin-sdk/plugin-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import basetenPlugin from "./index.js";
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }));
-vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
+vi.mock("max/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("max/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: async (request: { url: string; init: RequestInit }) => ({
     response: await mocks.fetch(request.url, request.init),
     release: async () => {},

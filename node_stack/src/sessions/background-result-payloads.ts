@@ -1,9 +1,9 @@
-import { mediaKindFromMime } from "@aurotrone/media-core/constants";
-import { isAudioFileName, mimeTypeFromFilePath } from "@aurotrone/media-core/mime";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { mediaKindFromMime } from "@max/media-core/constants";
+import { isAudioFileName, mimeTypeFromFilePath } from "@max/media-core/mime";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
 import { copyReplyPayloadMetadata, type ReplyPayload } from "../auto-reply/reply-payload.js";
 import { resolveMirroredTranscriptText } from "../config/sessions/transcript-mirror.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   attachManagedOutgoingMediaToMessage,
   removeManagedOutgoingMediaBlocks,
@@ -43,7 +43,7 @@ export type BackgroundPayloadsCommitParams = {
   idempotencyKey: string;
   provenance?: BackgroundSessionResultProvenance;
   displayOnly?: true;
-  config: AurotroneConfig;
+  config: MaxConfig;
   signal?: AbortSignal;
   assertCurrent?: () => void;
 };
@@ -124,7 +124,7 @@ function toTranscriptPayload(payload: ReplyPayload): ReplyPayload {
 async function buildResultDisplayContent(params: {
   agentId: string;
   sessionKey: string;
-  config: AurotroneConfig;
+  config: MaxConfig;
   payloads: readonly ReplyPayload[];
   signal?: AbortSignal;
   assertCurrent?: () => void;

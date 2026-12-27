@@ -18,8 +18,8 @@ import { requireMockCallArg } from "./lifecycle.test-helpers.js";
 
 const buildGatewayInstallPlanMock = vi.hoisted(() =>
   vi.fn(async () => ({
-    programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
-    workingDirectory: "/tmp/aurotrone",
+    programArguments: ["/usr/bin/max", "gateway", "run"],
+    workingDirectory: "/tmp/max",
     environment: { TELEGRAM_DEFAULT_BOTTOKEN: "planned-file-token" },
     environmentValueSources: { TELEGRAM_DEFAULT_BOTTOKEN: "file" },
   })),
@@ -27,7 +27,7 @@ const buildGatewayInstallPlanMock = vi.hoisted(() =>
 const resolveGatewayInstallTokenMock = vi.hoisted(() => vi.fn());
 const readConfigFileSnapshotForWriteMock = vi.hoisted(() => vi.fn());
 const readBestEffortConfigMock = vi.hoisted(() => vi.fn());
-const resolveAurotroneWrapperPathMock = vi.hoisted(() => vi.fn());
+const resolveMaxWrapperPathMock = vi.hoisted(() => vi.fn());
 const formatGatewayServiceStartRepairIssuesMock = vi.hoisted(() => vi.fn());
 const defaultRuntimeLogMock = vi.hoisted(() => vi.fn());
 const assertGatewayServiceMutationAllowedMock = vi.hoisted(() => vi.fn());
@@ -48,8 +48,8 @@ vi.mock("../../config/io.js", () => ({
 }));
 
 vi.mock("../../daemon/program-args.js", () => ({
-  AUROTRONE_WRAPPER_ENV_KEY: "AUROTRONE_WRAPPER",
-  resolveAurotroneWrapperPath: resolveAurotroneWrapperPathMock,
+  MAX_WRAPPER_ENV_KEY: "MAX_WRAPPER",
+  resolveMaxWrapperPath: resolveMaxWrapperPathMock,
 }));
 
 vi.mock("../../daemon/runtime-paths.js", () => ({
@@ -71,7 +71,7 @@ vi.mock("../../runtime.js", () => ({
 
 const { repairLoadedGatewayServiceForStart } = await import("./start-repair.js");
 
-const homeEnv = { HOME: "/home/aurotrone" };
+const homeEnv = { HOME: "/home/max" };
 type ServiceCommand = NonNullable<GatewayServiceState["command"]>;
 
 function repairFixture(command: Partial<ServiceCommand> = {}, loaded = true) {
@@ -85,7 +85,7 @@ function repairFixture(command: Partial<ServiceCommand> = {}, loaded = true) {
     running: false,
     env: {},
     command: {
-      programArguments: ["fixture/bin/aurotrone", "gateway", "run"],
+      programArguments: ["fixture/bin/max", "gateway", "run"],
       environment: homeEnv,
       ...command,
     },
@@ -115,19 +115,19 @@ describe("repairLoadedGatewayServiceForStart", () => {
     pinSnapshotMock.mockReset().mockReturnValue({ revision: "empty", stored: false });
     pinMigrationMock.mockReset().mockResolvedValue(undefined);
     vi.stubEnv("HOME", homeEnv.HOME);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", "");
-    vi.stubEnv("AUROTRONE_GATEWAY_PORT", "");
-    vi.stubEnv("AUROTRONE_HOME", "");
-    vi.stubEnv("AUROTRONE_PROFILE", "");
-    vi.stubEnv("AUROTRONE_STATE_DIR", "");
+    vi.stubEnv("MAX_CONFIG_PATH", "");
+    vi.stubEnv("MAX_GATEWAY_PORT", "");
+    vi.stubEnv("MAX_HOME", "");
+    vi.stubEnv("MAX_PROFILE", "");
+    vi.stubEnv("MAX_STATE_DIR", "");
     vi.clearAllMocks();
     resolveGatewayInstallTokenMock.mockReset().mockResolvedValue({ warnings: [] });
     readConfigFileSnapshotForWriteMock.mockReset().mockResolvedValue({
       snapshot: { exists: true, valid: true, sourceConfig: {}, config: {} },
-      writeOptions: { expectedConfigPath: "/tmp/aurotrone.json" },
+      writeOptions: { expectedConfigPath: "/tmp/max.json" },
     });
     readBestEffortConfigMock.mockReset().mockResolvedValue({});
-    resolveAurotroneWrapperPathMock.mockReset().mockResolvedValue("/usr/bin/aurotrone");
+    resolveMaxWrapperPathMock.mockReset().mockResolvedValue("/usr/bin/max");
     formatGatewayServiceStartRepairIssuesMock.mockReset().mockReturnValue("stale service port");
     assertGatewayServiceMutationAllowedMock.mockReset();
     resolveBunRuntimeInfoMock.mockReset().mockResolvedValue({ status: "supported" });
@@ -164,20 +164,20 @@ describe("repairLoadedGatewayServiceForStart", () => {
       expect(result.lifecycle.config).toBe(config);
       expect(result.lifecycle).toMatchObject({
         command: {
-          programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
-          workingDirectory: "/tmp/aurotrone",
+          programArguments: ["/usr/bin/max", "gateway", "run"],
+          workingDirectory: "/tmp/max",
           environment: { TELEGRAM_DEFAULT_BOTTOKEN: "planned-file-token" },
         },
-        env: { HOME: "/home/aurotrone" },
+        env: { HOME: "/home/max" },
       });
     },
   );
 
   it("leaves the service untouched when runtime-pin migration is pending", async () => {
-    const failure = new Error("Runtime pin migration pending; run aurotrone doctor.");
+    const failure = new Error("Runtime pin migration pending; run max doctor.");
     pinMigrationMock.mockRejectedValueOnce(failure);
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/node", "/fixture/aurotrone.mjs", "gateway"],
+      programArguments: ["fixture/bin/node", "/fixture/max.mjs", "gateway"],
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toBe(failure);
     expect(pinSnapshotMock).not.toHaveBeenCalled();
@@ -201,7 +201,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
     "explains $reason without exposing raw details or doing config/token work",
     async ({ guidance, ...capability }) => {
       const { service, state, params } = repairFixture({
-        programArguments: ["fixture/bin/aurotrone", "gateway"],
+        programArguments: ["fixture/bin/max", "gateway"],
       });
       state.env = homeEnv;
       const guarded = {
@@ -233,16 +233,16 @@ describe("repairLoadedGatewayServiceForStart", () => {
     });
     const existingEnvironment = {
       ...homeEnv,
-      AUROTRONE_WRAPPER: "/usr/bin/aurotrone",
+      MAX_WRAPPER: "/usr/bin/max",
       TELEGRAM_DEFAULT_BOTTOKEN: "existing-env-file-token",
     };
     const existingEnvironmentValueSources = { TELEGRAM_DEFAULT_BOTTOKEN: "file" as const };
-    const programArguments = ["fixture/bin/node", "/usr/local/bin/aurotrone", "gateway"];
+    const programArguments = ["fixture/bin/node", "/usr/local/bin/max", "gateway"];
     const { service, state, params } = repairFixture({
       programArguments,
       environment: {
         ...existingEnvironment,
-        AUROTRONE_WRAPPER: "/srv/operator/aurotrone",
+        MAX_WRAPPER: "/srv/operator/max",
         OPERATOR_DROPIN_ONLY: "operator-owned",
         NODE_OPTIONS: "--max-old-space-size=512",
         TELEGRAM_DEFAULT_BOTTOKEN: "operator-drop-in-token",
@@ -273,7 +273,7 @@ describe("repairLoadedGatewayServiceForStart", () => {
     });
     expect(plan.env).not.toHaveProperty("OPERATOR_DROPIN_ONLY");
     expect(plan.pinnedRuntimePath).toBe("/inactive/bun");
-    expect(resolveAurotroneWrapperPathMock).toHaveBeenCalledWith("/usr/bin/aurotrone");
+    expect(resolveMaxWrapperPathMock).toHaveBeenCalledWith("/usr/bin/max");
     expect(resolveBunRuntimeInfoMock).not.toHaveBeenCalled();
     expect(service.install).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -291,15 +291,15 @@ describe("repairLoadedGatewayServiceForStart", () => {
     "repairs installed Bun only with a known probe result ($status, selection error: $sqliteSelectionError)",
     async ({ status, sqliteSelectionError, expectedRuntime }) => {
       const error = new Error("Bun runtime probe failed: EACCES");
-      const selectionError = "Invalid AUROTRONE_SQLITE_LIBRARY";
+      const selectionError = "Invalid MAX_SQLITE_LIBRARY";
       resolveBunRuntimeInfoMock.mockResolvedValue({
         status,
         error,
         ...(sqliteSelectionError ? { sqliteSelectionError: selectionError } : {}),
       });
       const { service, params } = repairFixture({
-        programArguments: ["fixture/bin/bun", "aurotrone", "gateway", "--port", "18789"],
-        environment: { ...homeEnv, AUROTRONE_GATEWAY_PORT: "18789" },
+        programArguments: ["fixture/bin/bun", "max", "gateway", "--port", "18789"],
+        environment: { ...homeEnv, MAX_GATEWAY_PORT: "18789" },
       });
       const repair = repairLoadedGatewayServiceForStart(params);
       if (expectedRuntime === null) {
@@ -322,8 +322,8 @@ describe("repairLoadedGatewayServiceForStart", () => {
       ["command", { launcher: "command" as const }, homeEnv],
       [
         "gateway target environment",
-        { environment: { keys: ["AUROTRONE_STATE_DIR"] } },
-        { ...homeEnv, AUROTRONE_STATE_DIR: "/srv/operator-state" },
+        { environment: { keys: ["MAX_STATE_DIR"] } },
+        { ...homeEnv, MAX_STATE_DIR: "/srv/operator-state" },
       ],
     ])(
       "refuses an ineffective stopped-service repair for a %s override",
@@ -332,21 +332,21 @@ describe("repairLoadedGatewayServiceForStart", () => {
         Object.defineProperty(process, "platform", { value: platform });
         try {
           const managedDefinition = {
-            programArguments: ["fixture/bin/aurotrone", "gateway", "run"],
-            workingDirectory: "/srv/aurotrone",
+            programArguments: ["fixture/bin/max", "gateway", "run"],
+            workingDirectory: "/srv/max",
             environment: homeEnv,
           };
           const { service, params } = repairFixture({
             ...managedDefinition,
             environment,
-            sourcePath: "/home/aurotrone/.config/systemd/user/aurotrone-work.service",
+            sourcePath: "/home/max/.config/systemd/user/max-work.service",
             managedDefinition,
             managedOverrides: overrides,
           });
           await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(
             platform === "win32"
               ? /Scheduled Task.*registered action and working directory/
-              : /systemd drop-in.*systemctl --user cat aurotrone-work\.service/,
+              : /systemd drop-in.*systemctl --user cat max-work\.service/,
           );
           expect(readConfigFileSnapshotForWriteMock).not.toHaveBeenCalled();
           expectNoPlanning(service);
@@ -358,27 +358,27 @@ describe("repairLoadedGatewayServiceForStart", () => {
   });
 
   it("refuses start repair when ambient state, config, and port target a different service", async () => {
-    const installed = resolve(homeEnv.HOME, ".aurotrone");
+    const installed = resolve(homeEnv.HOME, ".max");
     const ambient = resolve(homeEnv.HOME, "stress-state");
-    const configPath = join(ambient, "aurotrone.json");
-    vi.stubEnv("AUROTRONE_STATE_DIR", ambient);
-    vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
+    const configPath = join(ambient, "max.json");
+    vi.stubEnv("MAX_STATE_DIR", ambient);
+    vi.stubEnv("MAX_CONFIG_PATH", configPath);
     const config = { gateway: { port: 18_999 } };
     readConfigFileSnapshotForWriteMock.mockResolvedValue({
       snapshot: { exists: true, valid: true, sourceConfig: config, config },
       writeOptions: { expectedConfigPath: configPath },
     });
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/aurotrone", "gateway", "--port", "18789"],
-      environment: { ...homeEnv, AUROTRONE_GATEWAY_PORT: "18789" },
+      programArguments: ["fixture/bin/max", "gateway", "--port", "18789"],
+      environment: { ...homeEnv, MAX_GATEWAY_PORT: "18789" },
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(
       [
         "Refusing to repair the managed Gateway service because the current invocation targets a different Gateway:",
-        `- AUROTRONE_STATE_DIR: installed=${JSON.stringify(installed)}, ambient=${JSON.stringify(ambient)}`,
-        `- AUROTRONE_CONFIG_PATH: installed=${JSON.stringify(join(installed, "aurotrone.json"))}, ambient=${JSON.stringify(configPath)}`,
+        `- MAX_STATE_DIR: installed=${JSON.stringify(installed)}, ambient=${JSON.stringify(ambient)}`,
+        `- MAX_CONFIG_PATH: installed=${JSON.stringify(join(installed, "max.json"))}, ambient=${JSON.stringify(configPath)}`,
         '- gateway.port: installed="18789", ambient="18999"',
-        "Run `aurotrone gateway start` with the installed state directory, config path, and port (or unset conflicting environment overrides). To retarget intentionally, run `aurotrone gateway install --force`.",
+        "Run `max gateway start` with the installed state directory, config path, and port (or unset conflicting environment overrides). To retarget intentionally, run `max gateway install --force`.",
       ].join("\n"),
     );
     expectNoPlanning(service);
@@ -387,8 +387,8 @@ describe("repairLoadedGatewayServiceForStart", () => {
   it("refuses repair when a legacy service does not identify its installed state directory", async () => {
     vi.stubEnv("HOME", "/home/ambient-user");
     const { service, params } = repairFixture({
-      programArguments: ["fixture/bin/aurotrone", "gateway", "--port", "18789"],
-      environment: { AUROTRONE_GATEWAY_PORT: "18789" },
+      programArguments: ["fixture/bin/max", "gateway", "--port", "18789"],
+      environment: { MAX_GATEWAY_PORT: "18789" },
     });
     await expect(repairLoadedGatewayServiceForStart(params)).rejects.toThrow(
       "installed state directory cannot be determined",

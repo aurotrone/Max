@@ -1,14 +1,14 @@
 # Worker runtime
 
-`@aurotrone/worker-runtime` is Aurotrone's private worker execution package. One
+`@max/worker-runtime` is Max's private worker execution package. One
 scheduler serves ordinary computation and retained tasks: admission, input
 preparation, dispatch, host exchanges, completion, and retirement share the same
 implementation. Resource owners retain their authority and cleanup contracts
 through an explicit host adapter.
 
 Plugins continue to use `WorkerTaskPool` from
-`aurotrone/plugin-sdk/process-runtime` and `serveWorkerTasks` from
-`aurotrone/plugin-sdk/worker-task-server`. Extracting the implementation into this
+`max/plugin-sdk/process-runtime` and `serveWorkerTasks` from
+`max/plugin-sdk/worker-task-server`. Extracting the implementation into this
 workspace package does not change those public SDK entrypoints or add a plugin
 dependency on this private package.
 
@@ -17,10 +17,10 @@ dependency on this private package.
 [Piscina](https://github.com/piscinajs/piscina) and
 [Tinypool](https://github.com/tinylibs/tinypool) provide useful worker-pool
 mechanisms: bounded admission, ready handshakes, direct task channels, explicit
-transfers, and task-scoped async context. Aurotrone applies those ideas within its
+transfers, and task-scoped async context. Max applies those ideas within its
 existing ownership model.
 
-Aurotrone also has tasks whose result becomes available before their owner can
+Max also has tasks whose result becomes available before their owner can
 release the worker, input, or database resources. Those owners need execution
 and cleanup receipts that remain observable even when the caller cannot run
 Promise reactions. Cancellation must respect protected native operations, and
@@ -36,10 +36,10 @@ that lifecycle without leaving a second scheduler or resource owner beside it.
 ## Choose a contributor entrypoint
 
 For a new plugin worker, start with the public
-[worker task admission guide](https://docs.aurotrone.ai/plugins/sdk-overview/infrastructure#worker-task-admission)
-and [cleanup contracts](https://docs.aurotrone.ai/plugins/sdk-runtime/config-and-utilities).
+[worker task admission guide](https://docs.max.ai/plugins/sdk-overview/infrastructure#worker-task-admission)
+and [cleanup contracts](https://docs.max.ai/plugins/sdk-runtime/config-and-utilities).
 Use this README when changing the scheduler, task protocol, or host adapter. The
-[agent runtime architecture](https://github.com/aurotrone/aurotrone/blob/main/contributing/agent-runtime-architecture.md#compute-workers)
+[agent runtime architecture](https://github.com/max/Max/blob/main/contributing/agent-runtime-architecture.md#compute-workers)
 describes how application callers share capacity and retain mutation authority.
 
 ## Run the contributor example
@@ -77,19 +77,19 @@ adopting a polling optimization.
 
 | Entrypoint                           | Purpose                                                                       |
 | ------------------------------------ | ----------------------------------------------------------------------------- |
-| `@aurotrone/worker-runtime`           | Host scheduler, admission capacity, pool types, errors, and owned-task joins. |
-| `@aurotrone/worker-runtime/worker`    | Worker task protocol and native-section control.                              |
-| `@aurotrone/worker-runtime/lifecycle` | Retained operations and worker lifecycle contracts.                           |
+| `@max/worker-runtime`           | Host scheduler, admission capacity, pool types, errors, and owned-task joins. |
+| `@max/worker-runtime/worker`    | Worker task protocol and native-section control.                              |
+| `@max/worker-runtime/lifecycle` | Retained operations and worker lifecycle contracts.                           |
 
 Worker entrypoints use `/worker`; code that only needs retained operations or
 lifecycle types uses `/lifecycle`. Keep those entrypoints independent of the host
-scheduler and Aurotrone's application state. Package source depends on its host
+scheduler and Max's application state. Package source depends on its host
 contracts rather than importing `src/infra` or database owners.
 
 ## Host adapter
 
 `WorkerTaskHost` supplies process-specific capabilities before a pool admits
-work. The Aurotrone adapter in `src/infra/worker-task-host.ts` owns native worker
+work. The Max adapter in `src/infra/worker-task-host.ts` owns native worker
 creation, runtime entrypoint options, temporary-directory cleanup, database fence
 capture, worker accounting, the live-pool registry, and shared compute capacity.
 The package controls when those operations run and holds admission until their
@@ -100,7 +100,7 @@ The Control UI asset reader uses a 16 MiB young generation to reduce committed
 nursery space between read bursts while keeping its workers warm.
 
 Each synchronous pool or rotation pass captures its native workers and asks the
-host to service them. Aurotrone's host binds a pool to one native source, so one
+host to service them. Max's host binds a pool to one native source, so one
 service call advances that shared source. Nested calls capture a fresh pass;
 individual stop and resource operations retain their own servicing. Reference
 changes still check current transport availability and refresh native liveness,
@@ -197,7 +197,7 @@ queue and I/O owners so cancellation removes waiting work before admission.
 
 ### Async context lifetime
 
-Each task captures its caller with an `Aurotrone.WorkerTask` `AsyncResource`.
+Each task captures its caller with an `Max.WorkerTask` `AsyncResource`.
 Preparation, host exchanges, cancellation observers, and settlement callbacks
 run in that task's scope. Worker creation, idle timers, and retirement use the
 pool scope so a warm worker does not retain its first caller.
@@ -214,7 +214,7 @@ resource-release receipt.
 
 ## Diagnostics and benchmarks
 
-The `aurotrone.worker.task` diagnostics channel reports queue, preparation, run,
+The `max.worker.task` diagnostics channel reports queue, preparation, run,
 and transfer durations. `hostWaitMs` adds time spent waiting for host responses;
 it is a component of the existing `runMs`, not an additional duration to add to
 it. `runMs` is elapsed wall time, including startup and completion work, rather

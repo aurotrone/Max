@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
+import { resolveTimerTimeoutMs } from "@max/normalization-core/number-coercion";
 import { resolveSessionAgentIdsStrict } from "../agents/agent-scope.js";
 import type { ModelRef } from "../agents/model-ref-shared.js";
 import { normalizeToolPolicyName } from "../agents/tool-policy.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
 import type { PluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.types.js";
 import type {
@@ -26,7 +26,7 @@ export async function runPluginForkedTurn<T>(
     scope: PluginRuntimeGatewayRequestScope | undefined;
     pluginId: string;
     context: GatewayRequestContext;
-    assertConversationAccess: (cfg: AurotroneConfig) => void;
+    assertConversationAccess: (cfg: MaxConfig) => void;
     authorizeModelOverride: (model: ModelRef, authProfileId?: string) => void;
     resolveGatewayContext?: GatewayContextResolver;
     runtimeLifetime?: AbortSignal;

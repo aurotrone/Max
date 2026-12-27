@@ -47,19 +47,19 @@ read_boolean_env() {
   esac
 }
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
-MODELS_MODE="${AUROTRONE_E2E_MODELS:-both}"
-INSTALL_TAG="${AUROTRONE_INSTALL_TAG:-latest}"
-E2E_PREVIOUS_VERSION="${AUROTRONE_INSTALL_E2E_PREVIOUS:-}"
-SKIP_PREVIOUS="${AUROTRONE_INSTALL_E2E_SKIP_PREVIOUS:-0}"
+INSTALL_URL="${MAX_INSTALL_URL:-https://max.bot/install.sh}"
+MODELS_MODE="${MAX_E2E_MODELS:-both}"
+INSTALL_TAG="${MAX_INSTALL_TAG:-latest}"
+E2E_PREVIOUS_VERSION="${MAX_INSTALL_E2E_PREVIOUS:-}"
+SKIP_PREVIOUS="${MAX_INSTALL_E2E_SKIP_PREVIOUS:-0}"
 OPENAI_API_KEY="${OPENAI_API_KEY:-}"
 ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 ANTHROPIC_API_TOKEN="${ANTHROPIC_API_TOKEN:-}"
-AGENT_TURN_TIMEOUT_SECONDS="$(read_positive_int_env AUROTRONE_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS 300)"
-AGENT_TURNS_PARALLEL="$(read_boolean_env AUROTRONE_INSTALL_E2E_AGENT_TURNS_PARALLEL 1)"
-AGENT_TOOL_SMOKE="$(read_boolean_env AUROTRONE_INSTALL_E2E_AGENT_TOOL_SMOKE 1)"
-OPENAI_AGENT_MODEL="${AUROTRONE_INSTALL_E2E_OPENAI_MODEL:-openai/gpt-5.6-luna}"
-OPENAI_PROVIDER_TIMEOUT_SECONDS="$(read_positive_int_env AUROTRONE_INSTALL_E2E_OPENAI_PROVIDER_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS")"
+AGENT_TURN_TIMEOUT_SECONDS="$(read_positive_int_env MAX_INSTALL_E2E_AGENT_TURN_TIMEOUT_SECONDS 300)"
+AGENT_TURNS_PARALLEL="$(read_boolean_env MAX_INSTALL_E2E_AGENT_TURNS_PARALLEL 1)"
+AGENT_TOOL_SMOKE="$(read_boolean_env MAX_INSTALL_E2E_AGENT_TOOL_SMOKE 1)"
+OPENAI_AGENT_MODEL="${MAX_INSTALL_E2E_OPENAI_MODEL:-openai/gpt-5.6-luna}"
+OPENAI_PROVIDER_TIMEOUT_SECONDS="$(read_positive_int_env MAX_INSTALL_E2E_OPENAI_PROVIDER_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS")"
 
 time_phase() {
   local name="$1"
@@ -101,31 +101,31 @@ mkdir -p "$NPM_CONFIG_PREFIX"
 export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
 
 if [[ "$MODELS_MODE" != "both" && "$MODELS_MODE" != "openai" && "$MODELS_MODE" != "anthropic" ]]; then
-  echo "ERROR: AUROTRONE_E2E_MODELS must be one of: both|openai|anthropic" >&2
+  echo "ERROR: MAX_E2E_MODELS must be one of: both|openai|anthropic" >&2
   exit 2
 fi
 
 if [[ "$MODELS_MODE" == "both" ]]; then
   if [[ -z "$OPENAI_API_KEY" ]]; then
-    echo "ERROR: AUROTRONE_E2E_MODELS=both requires OPENAI_API_KEY." >&2
+    echo "ERROR: MAX_E2E_MODELS=both requires OPENAI_API_KEY." >&2
     exit 2
   fi
   if [[ -z "$ANTHROPIC_API_TOKEN" && -z "$ANTHROPIC_API_KEY" ]]; then
-    echo "ERROR: AUROTRONE_E2E_MODELS=both requires ANTHROPIC_API_TOKEN or ANTHROPIC_API_KEY." >&2
+    echo "ERROR: MAX_E2E_MODELS=both requires ANTHROPIC_API_TOKEN or ANTHROPIC_API_KEY." >&2
     exit 2
   fi
 elif [[ "$MODELS_MODE" == "openai" && -z "$OPENAI_API_KEY" ]]; then
-  echo "ERROR: AUROTRONE_E2E_MODELS=openai requires OPENAI_API_KEY." >&2
+  echo "ERROR: MAX_E2E_MODELS=openai requires OPENAI_API_KEY." >&2
   exit 2
 elif [[ "$MODELS_MODE" == "anthropic" && -z "$ANTHROPIC_API_TOKEN" && -z "$ANTHROPIC_API_KEY" ]]; then
-  echo "ERROR: AUROTRONE_E2E_MODELS=anthropic requires ANTHROPIC_API_TOKEN or ANTHROPIC_API_KEY." >&2
+  echo "ERROR: MAX_E2E_MODELS=anthropic requires ANTHROPIC_API_TOKEN or ANTHROPIC_API_KEY." >&2
   exit 2
 fi
 
 resolve_npm_versions() {
-  EXPECTED_VERSION="$(quiet_npm view "aurotrone@${INSTALL_TAG}" version)"
+  EXPECTED_VERSION="$(quiet_npm view "max@${INSTALL_TAG}" version)"
   if [[ -z "$EXPECTED_VERSION" || "$EXPECTED_VERSION" == "undefined" || "$EXPECTED_VERSION" == "null" ]]; then
-    echo "ERROR: unable to resolve aurotrone@${INSTALL_TAG} version" >&2
+    echo "ERROR: unable to resolve max@${INSTALL_TAG} version" >&2
     return 2
   fi
   if [[ "$SKIP_PREVIOUS" == "1" ]]; then
@@ -133,17 +133,17 @@ resolve_npm_versions() {
   elif [[ -n "$E2E_PREVIOUS_VERSION" ]]; then
     PREVIOUS_VERSION="$E2E_PREVIOUS_VERSION"
   else
-    PREVIOUS_VERSION="$(resolve_previous_npm_version aurotrone "$EXPECTED_VERSION")" || return
+    PREVIOUS_VERSION="$(resolve_previous_npm_version max "$EXPECTED_VERSION")" || return
   fi
   echo "expected=$EXPECTED_VERSION previous=$PREVIOUS_VERSION"
 }
 
 preinstall_previous_version() {
   if [[ "$SKIP_PREVIOUS" == "1" ]]; then
-    echo "Skip preinstall previous (AUROTRONE_INSTALL_E2E_SKIP_PREVIOUS=1)"
+    echo "Skip preinstall previous (MAX_INSTALL_E2E_SKIP_PREVIOUS=1)"
   else
     echo "Preinstall previous (forces installer upgrade path; avoids read() prompt)"
-    quiet_npm install -g "aurotrone@${PREVIOUS_VERSION}"
+    quiet_npm install -g "max@${PREVIOUS_VERSION}"
   fi
 }
 
@@ -155,20 +155,20 @@ run_official_installer() (
 
   curl -fsSL --connect-timeout 10 --max-time 120 "$INSTALL_URL" -o "$installer" || return
   if [[ "$INSTALL_TAG" == "beta" ]]; then
-    AUROTRONE_BETA=1 bash "$installer"
+    MAX_BETA=1 bash "$installer"
   elif [[ "$INSTALL_TAG" != "latest" ]]; then
-    AUROTRONE_VERSION="$INSTALL_TAG" bash "$installer"
+    MAX_VERSION="$INSTALL_TAG" bash "$installer"
   else
     bash "$installer"
   fi
 )
 
 verify_installed_version() {
-  INSTALLED_VERSION="$(aurotrone --version 2>/dev/null | head -n 1 | tr -d '\r')"
-  INSTALLED_VERSION="$(extract_aurotrone_semver "$INSTALLED_VERSION")"
+  INSTALLED_VERSION="$(max --version 2>/dev/null | head -n 1 | tr -d '\r')"
+  INSTALLED_VERSION="$(extract_max_semver "$INSTALLED_VERSION")"
   echo "installed=$INSTALLED_VERSION expected=$EXPECTED_VERSION"
   if [[ "$INSTALLED_VERSION" != "$EXPECTED_VERSION" ]]; then
-    echo "ERROR: expected aurotrone@$EXPECTED_VERSION, got aurotrone@$INSTALLED_VERSION" >&2
+    echo "ERROR: expected max@$EXPECTED_VERSION, got max@$INSTALLED_VERSION" >&2
     return 1
   fi
 }
@@ -185,7 +185,7 @@ set_profile_model() {
   shift 3
   local candidate
   for candidate in "$@"; do
-    if aurotrone --profile "$profile" models "$command" "$candidate" >/dev/null 2>&1; then
+    if max --profile "$profile" models "$command" "$candidate" >/dev/null 2>&1; then
       echo "$candidate"
       return 0
     fi
@@ -208,7 +208,7 @@ run_agent_turn() {
 
   set +e
   timeout --kill-after=15s "${AGENT_TURN_TIMEOUT_SECONDS}s" \
-    aurotrone --profile "$profile" agent \
+    max --profile "$profile" agent \
     --session-id "$session_id" \
     --message "$prompt" \
     --thinking off \
@@ -404,14 +404,14 @@ dump_profile_debug() {
     fi
   fi
 
-  echo "---- aurotrone processes ($profile) ----"
+  echo "---- max processes ($profile) ----"
   for cmdline in /proc/[0-9]*/cmdline; do
     [[ -r "$cmdline" ]] || continue
     local pid
     pid="$(basename "$(dirname "$cmdline")")"
     local command
     command="$(tr '\0' ' ' <"$cmdline" | sed 's/[[:space:]]*$//')"
-    if [[ "$command" == *aurotrone* || "$command" == *node* ]]; then
+    if [[ "$command" == *max* || "$command" == *node* ]]; then
       echo "$pid $command"
     fi
   done
@@ -498,7 +498,7 @@ assert_session_used_tools() {
   if [[ ! -f "$jsonl" ]]; then
     export_workspace="$(mktemp -d)"
     local export_status=0
-    aurotrone --profile "$profile" sessions export-trajectory \
+    max --profile "$profile" sessions export-trajectory \
       --session-key "agent:main:explicit:${session_id}" \
       --agent main \
       --workspace "$export_workspace" \
@@ -508,7 +508,7 @@ assert_session_used_tools() {
       rm -rf "$export_workspace"
       return "$export_status"
     fi
-    jsonl="$export_workspace/.aurotrone/trajectory-exports/scan/events.jsonl"
+    jsonl="$export_workspace/.max/trajectory-exports/scan/events.jsonl"
   fi
   local scan_status=0
   node - <<'NODE' "$jsonl" "$@" || scan_status="$?"
@@ -541,10 +541,10 @@ function readPositiveIntEnv(name, fallback) {
   }
   return Number(raw);
 }
-const maxBytes = readPositiveIntEnv("AUROTRONE_INSTALL_E2E_SESSION_SCAN_BYTES", 16 * 1024 * 1024);
-const maxLineBytes = readPositiveIntEnv("AUROTRONE_INSTALL_E2E_SESSION_LINE_BYTES", 1024 * 1024);
-const maxDepth = readPositiveIntEnv("AUROTRONE_INSTALL_E2E_SESSION_SCAN_DEPTH", 64);
-const maxNodes = readPositiveIntEnv("AUROTRONE_INSTALL_E2E_SESSION_SCAN_NODES", 100000);
+const maxBytes = readPositiveIntEnv("MAX_INSTALL_E2E_SESSION_SCAN_BYTES", 16 * 1024 * 1024);
+const maxLineBytes = readPositiveIntEnv("MAX_INSTALL_E2E_SESSION_LINE_BYTES", 1024 * 1024);
+const maxDepth = readPositiveIntEnv("MAX_INSTALL_E2E_SESSION_SCAN_DEPTH", 64);
+const maxNodes = readPositiveIntEnv("MAX_INSTALL_E2E_SESSION_SCAN_NODES", 100000);
 
 function missingTools() {
   return required
@@ -656,7 +656,7 @@ NODE
 session_jsonl_path() {
   local profile="$1"
   local session_id="$2"
-  echo "$HOME/.aurotrone-${profile}/agents/main/sessions/${session_id}.jsonl"
+  echo "$HOME/.max-${profile}/agents/main/sessions/${session_id}.jsonl"
 }
 
 run_profile() {
@@ -675,7 +675,7 @@ run_profile() {
   else
     auth_args=(--auth-choice apiKey --anthropic-api-key "$ANTHROPIC_API_KEY")
   fi
-  aurotrone --profile "$profile" onboard \
+  max --profile "$profile" onboard \
     --non-interactive \
     --accept-risk \
     --flow quickstart \
@@ -706,7 +706,7 @@ run_profile() {
       "$OPENAI_AGENT_MODEL" \
       "openai/gpt-5.5" \
       "openai/gpt-5.4-mini")"
-    aurotrone --profile "$profile" config set models.providers.openai "{\"baseUrl\":\"https://api.openai.com/v1\",\"models\":[],\"timeoutSeconds\":${OPENAI_PROVIDER_TIMEOUT_SECONDS},\"agentRuntime\":{\"id\":\"aurotrone\"}}" --strict-json >/dev/null
+    max --profile "$profile" config set models.providers.openai "{\"baseUrl\":\"https://api.openai.com/v1\",\"models\":[],\"timeoutSeconds\":${OPENAI_PROVIDER_TIMEOUT_SECONDS},\"agentRuntime\":{\"id\":\"max\"}}" --strict-json >/dev/null
     image_model="$(set_profile_model "$profile" set-image "an image" \
       "openai/gpt-5.4-image-2")"
   else
@@ -738,7 +738,7 @@ run_profile() {
 
   phase_mark_start "Start gateway ($profile)"
   GATEWAY_LOG="$workspace/gateway.log"
-  aurotrone --profile "$profile" gateway --port "$port" --bind loopback >"$GATEWAY_LOG" 2>&1 &
+  max --profile "$profile" gateway --port "$port" --bind loopback >"$GATEWAY_LOG" 2>&1 &
   GATEWAY_PID="$!"
   cleanup_profile() {
     if kill -0 "$GATEWAY_PID" 2>/dev/null; then
@@ -758,12 +758,12 @@ run_profile() {
 
   phase_mark_start "Wait for health ($profile)"
   for _ in $(seq 1 240); do
-    if aurotrone --profile "$profile" health --timeout 5000 --json >/dev/null 2>&1; then
+    if max --profile "$profile" health --timeout 5000 --json >/dev/null 2>&1; then
       break
     fi
     sleep 0.25
   done
-  if ! aurotrone --profile "$profile" health --timeout 60000 --json >"$HEALTH_JSON" 2>&1; then
+  if ! max --profile "$profile" health --timeout 60000 --json >"$HEALTH_JSON" 2>&1; then
     echo "ERROR: gateway health failed ($profile, output=$HEALTH_JSON)" >&2
     dump_profile_debug "$profile" "$HEALTH_JSON" >&2 || true
     return 1
@@ -771,7 +771,7 @@ run_profile() {
   phase_mark_passed "Wait for health ($profile)"
 
   if [[ "$AGENT_TOOL_SMOKE" == "0" ]]; then
-    echo "Skip agent tool smoke ($profile, AUROTRONE_INSTALL_E2E_AGENT_TOOL_SMOKE=0)"
+    echo "Skip agent tool smoke ($profile, MAX_INSTALL_E2E_AGENT_TOOL_SMOKE=0)"
     cleanup_profile
     trap - EXIT
     return 0
@@ -905,11 +905,11 @@ run_profile() {
 }
 
 if [[ "$MODELS_MODE" == "openai" || "$MODELS_MODE" == "both" ]]; then
-  run_profile "e2e-openai" "18789" "/tmp/aurotrone-e2e-openai" "openai"
+  run_profile "e2e-openai" "18789" "/tmp/max-e2e-openai" "openai"
 fi
 
 if [[ "$MODELS_MODE" == "anthropic" || "$MODELS_MODE" == "both" ]]; then
-  run_profile "e2e-anthropic" "18799" "/tmp/aurotrone-e2e-anthropic" "anthropic"
+  run_profile "e2e-anthropic" "18799" "/tmp/max-e2e-anthropic" "anthropic"
 fi
 
 echo "OK"

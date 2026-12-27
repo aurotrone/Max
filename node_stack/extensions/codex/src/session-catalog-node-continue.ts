@@ -1,12 +1,12 @@
-import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveSessionAgentIdsStrict } from "max/plugin-sdk/agent-scope-runtime";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import type { MaxPluginApi } from "max/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
 import {
   createSessionCatalogAdoptionCoordinator,
   publishSessionCatalogHost,
   sessionCatalogAdoptedSourceKey,
-} from "aurotrone/plugin-sdk/session-catalog";
+} from "max/plugin-sdk/session-catalog";
 import type { CodexThread } from "./app-server/protocol.js";
 import { withTimeout } from "./app-server/timeout.js";
 import { createCodexCliNodeConversationBindingData } from "./conversation-binding-data.js";
@@ -235,8 +235,8 @@ async function readNodeCodexHistory(params: {
 
 async function continueNodeCodexSessionInner(params: {
   agentId: string;
-  api: AurotronePluginApi;
-  config: AurotroneConfig;
+  api: MaxPluginApi;
+  config: MaxConfig;
   hostId: string;
   nodeId: string;
   threadId: string;
@@ -313,8 +313,8 @@ async function continueNodeCodexSessionInner(params: {
 
 export async function continueNodeCodexSession(params: {
   agentId?: string;
-  api: AurotronePluginApi;
-  config: AurotroneConfig;
+  api: MaxPluginApi;
+  config: MaxConfig;
   hostId: string;
   threadId: string;
   sourceHomeId?: string;

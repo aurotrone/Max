@@ -39,7 +39,7 @@ export function createFixtureSkillEntry(
       description: `${name} description`,
       filePath: `/skills/${name}/SKILL.md`,
       baseDir: `/skills/${name}`,
-      source: opts?.source ?? "aurotrone-workspace",
+      source: opts?.source ?? "max-workspace",
     }),
     frontmatter: {},
     metadata: opts?.skillKey ? { skillKey: opts.skillKey } : undefined,

@@ -14,34 +14,34 @@ export function registerSharedRuntimeReaderDoctorTests(): void {
   it.each([
     { selector: "STATE_DIRECTORY", sameInstall: false },
     { selector: "STATE_DIRECTORY", sameInstall: true },
-    { selector: "AUROTRONE_PLUGIN_STAGE_DIR", sameInstall: false },
-    { selector: "AUROTRONE_PLUGIN_STAGE_DIR", sameInstall: true },
+    { selector: "MAX_PLUGIN_STAGE_DIR", sameInstall: false },
+    { selector: "MAX_PLUGIN_STAGE_DIR", sameInstall: true },
   ])(
     "preserves a live shared runtime reader through Doctor ($selector, same install: $sameInstall)",
     async ({ selector, sameInstall }) => {
-      const tempDir = tempDirs.make("aurotrone-doctor-shared-runtime-");
+      const tempDir = tempDirs.make("max-doctor-shared-runtime-");
       const inTemp = (...parts: string[]) => path.join(tempDir, ...parts);
-      const stateA = inTemp(".aurotrone");
-      const stateB = inTemp(".aurotrone-peer");
-      const packageRoot = inTemp("prefix-a/node_modules/aurotrone");
-      const readerRoot = sameInstall ? packageRoot : inTemp("prefix-b/node_modules/aurotrone");
+      const stateA = inTemp(".max");
+      const stateB = inTemp(".max-peer");
+      const packageRoot = inTemp("prefix-a/node_modules/max");
+      const readerRoot = sameInstall ? packageRoot : inTemp("prefix-b/node_modules/max");
       const sharedBase = inTemp(
         selector === "STATE_DIRECTORY"
           ? "shared/plugin-runtime-deps"
-          : ".aurotrone-install-stage-shared",
+          : ".max-install-stage-shared",
       );
       const packageHash = createHash("sha256").update(readerRoot).digest("hex").slice(0, 12);
-      const bucket = path.join(sharedBase, `aurotrone-2026.4.29-${packageHash}`);
+      const bucket = path.join(sharedBase, `max-2026.4.29-${packageHash}`);
       const dependency = path.join(bucket, "node_modules", "fixture-runtime-dependency");
       const mirror = path.join(bucket, "dist", "extensions", "fixture-reader");
       const alias = path.join(path.dirname(readerRoot), "fixture-runtime-dependency");
       const unknownFile = path.join(sharedBase, "unknown-consumer", "keep.txt");
-      const databasePath = (stateDir: string) => path.join(stateDir, "state", "aurotrone.sqlite");
+      const databasePath = (stateDir: string) => path.join(stateDir, "state", "max.sqlite");
       const runtimeEnv = (stateDir: string) => ({
         HOME: tempDir,
         USERPROFILE: tempDir,
-        AUROTRONE_HOME: tempDir,
-        AUROTRONE_STATE_DIR: stateDir,
+        MAX_HOME: tempDir,
+        MAX_STATE_DIR: stateDir,
         [selector]: selector === "STATE_DIRECTORY" ? path.dirname(sharedBase) : sharedBase,
       });
       const writeFiles = async (directory: string, files: Record<string, string>) => {
@@ -50,7 +50,7 @@ export function registerSharedRuntimeReaderDoctorTests(): void {
           await fs.writeFile(path.join(directory, name), content);
         }
       };
-      const packageJson = (version: string) => JSON.stringify({ name: "aurotrone", version });
+      const packageJson = (version: string) => JSON.stringify({ name: "max", version });
       for (const stateDir of [stateA, stateB]) {
         await fs.mkdir(path.join(stateDir, "state"), { recursive: true });
         const database = new DatabaseSync(databasePath(stateDir));
@@ -112,7 +112,7 @@ process.send(["ready", version(), fromInstall("fixture-runtime-dependency").valu
         await fs.writeFile(path.join(packageRoot, "package.json"), packageJson("2026.8.1"));
         await runDoctorRepairSequence({
           state: { cfg: {}, candidate: {}, pendingChanges: false, fixHints: [] },
-          doctorFixCommand: "aurotrone doctor --fix",
+          doctorFixCommand: "max doctor --fix",
           env: runtimeEnv(stateA),
         });
         reader.send("read");

@@ -3,7 +3,7 @@
 `withTimeout(promise, timeoutMs, labelOrOptions?)` is a small helper for putting a wall-clock ceiling on an async operation. It rejects with a synthetic timeout error after `timeoutMs` and clears its internal timer when the wrapped promise settles first.
 
 ```ts
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 ```
 
 ## Signature
@@ -29,7 +29,7 @@ Finite delays above Node's single-timer limit (2,147,483,647 ms, about 24.9 days
 ### Simple ceiling
 
 ```ts
-import { withTimeout } from "@aurotrone/fs-safe/advanced";
+import { withTimeout } from "@max/fs-safe/advanced";
 
 const buf = await withTimeout(
   fs.readFile("/srv/big.bin"),
@@ -94,7 +94,7 @@ await writeSecretFileAtomic({ rootDir, filePath, content: JSON.stringify(fresh) 
 ### Compose with archive extraction
 
 ```ts
-import { extractArchive } from "@aurotrone/fs-safe/archive";
+import { extractArchive } from "@max/fs-safe/archive";
 
 await extractArchive({
   archivePath,

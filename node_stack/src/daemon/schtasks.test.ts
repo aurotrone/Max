@@ -50,7 +50,7 @@ function taskAction(pathname: string, args = "", workingDirectory = ""): Registe
 }
 function mockRegisteredTask(
   actions: RegisteredAction[],
-  taskPath = "\\Aurotrone Gateway",
+  taskPath = "\\Max Gateway",
   state = 4,
 ) {
   spawnSync.mockReturnValue({ status: 0, stdout: JSON.stringify({ taskPath, state, actions }) });
@@ -72,22 +72,22 @@ function mockLauncherFiles(files: Map<string, string | Buffer>, fallback?: strin
 }
 const backupArguments = [
   "C:\\Node\\node.exe",
-  "C:\\OtherInstall\\aurotrone.mjs",
+  "C:\\OtherInstall\\max.mjs",
   "gateway",
   "--port",
   "19789",
 ];
-const backupCommand = '"C:\\Node\\node.exe" "C:\\OtherInstall\\aurotrone.mjs" gateway --port 19789';
+const backupCommand = '"C:\\Node\\node.exe" "C:\\OtherInstall\\max.mjs" gateway --port 19789';
 
 describe("readScheduledTaskCommand", () => {
   it("reads a direct registered executable without inventing a launcher", async () => {
     const action = {
-      path: "C:\\Aurotrone\\aurotrone.exe",
+      path: "C:\\Max\\max.exe",
       arguments: 'gateway run --label "literal ^! label"',
     };
     const taskName = "\\Custom\\Gateway";
-    mockRegisteredTask([taskAction(action.path, action.arguments, "C:\\Aurotrone")], taskName);
-    const env = { USERPROFILE: "C:\\Users\\test", AUROTRONE_WINDOWS_TASK_NAME: taskName };
+    mockRegisteredTask([taskAction(action.path, action.arguments, "C:\\Max")], taskName);
+    const env = { USERPROFILE: "C:\\Users\\test", MAX_WINDOWS_TASK_NAME: taskName };
     const readFile = vi.spyOn(fs, "readFile");
     const onEffectiveExecutable = vi.fn();
     await expect(
@@ -98,7 +98,7 @@ describe("readScheduledTaskCommand", () => {
       }),
     ).resolves.toEqual({
       programArguments: [action.path, "gateway", "run", "--label", "literal ^! label"],
-      workingDirectory: "C:\\Aurotrone",
+      workingDirectory: "C:\\Max",
     });
     expect(onEffectiveExecutable).toHaveBeenCalledExactlyOnceWith(action.path);
     await expect(readScheduledTaskRuntime(env, { requireLoaded: true })).resolves.toMatchObject({
@@ -114,13 +114,13 @@ describe("readScheduledTaskCommand", () => {
       const action = taskAction(
         "C:\\Node\\node.exe",
         kind === "environment expansion"
-          ? '"%AUROTRONE_HOME%\\aurotrone.mjs" gateway'
-          : '"C:\\Aurotrone\\aurotrone.mjs gateway',
+          ? '"%MAX_HOME%\\max.mjs" gateway'
+          : '"C:\\Max\\max.mjs gateway',
       );
       mockRegisteredTask([action], "\\Custom\\Gateway");
       await expect(
         readScheduledTaskCommand(
-          { AUROTRONE_WINDOWS_TASK_NAME: "\\Custom\\Gateway" },
+          { MAX_WINDOWS_TASK_NAME: "\\Custom\\Gateway" },
           { requireLoaded: true },
         ),
       ).rejects.toThrow(inspectionError);
@@ -137,7 +137,7 @@ describe("readScheduledTaskCommand", () => {
   ] as const)(
     "reads the registered custom task action instead of the canonical launcher (%s)",
     async (kind) => {
-      const taskName = "\\Aurotrone Gateway Backup";
+      const taskName = "\\Max Gateway Backup";
       const scriptPath = "C:\\Services\\Backup\\gateway.cmd";
       const launcherPath =
         kind === "cmd"
@@ -165,10 +165,10 @@ describe("readScheduledTaskCommand", () => {
           scriptPath,
           [
             "@echo off",
-            'set "AUROTRONE_PROFILE=default"',
-            'set "AUROTRONE_WINDOWS_TASK_NAME=Aurotrone Gateway Backup"',
-            'set "AUROTRONE_STATE_DIR=C:\\Services\\Backup"',
-            'set "AUROTRONE_CONFIG_PATH=C:\\Services\\Backup\\aurotrone.json"',
+            'set "MAX_PROFILE=default"',
+            'set "MAX_WINDOWS_TASK_NAME=Max Gateway Backup"',
+            'set "MAX_STATE_DIR=C:\\Services\\Backup"',
+            'set "MAX_CONFIG_PATH=C:\\Services\\Backup\\max.json"',
             'cd /d "C:\\Services\\Backup"',
             `${backupCommand} < NUL`,
           ].join("\r\n"),
@@ -186,13 +186,13 @@ describe("readScheduledTaskCommand", () => {
       }
       const readFile = mockLauncherFiles(
         files,
-        '@echo off\r\n"C:\\Node\\node.exe" "C:\\DefaultInstall\\aurotrone.mjs" gateway --port 18789\r\n',
+        '@echo off\r\n"C:\\Node\\node.exe" "C:\\DefaultInstall\\max.mjs" gateway --port 18789\r\n',
       );
       const captured: string[] = [];
       const onEffectiveExecutable = vi.fn();
       await expect(
         readScheduledTaskCommand(
-          { USERPROFILE: "C:\\Users\\test", AUROTRONE_WINDOWS_TASK_NAME: taskName },
+          { USERPROFILE: "C:\\Users\\test", MAX_WINDOWS_TASK_NAME: taskName },
           {
             requireEffective: true,
             requireLoaded: true,
@@ -205,9 +205,9 @@ describe("readScheduledTaskCommand", () => {
         workingDirectory: "C:\\Services\\Backup",
         sourcePath: scriptPath,
         environment: {
-          AUROTRONE_PROFILE: "default",
-          AUROTRONE_STATE_DIR: "C:\\Services\\Backup",
-          AUROTRONE_CONFIG_PATH: "C:\\Services\\Backup\\aurotrone.json",
+          MAX_PROFILE: "default",
+          MAX_STATE_DIR: "C:\\Services\\Backup",
+          MAX_CONFIG_PATH: "C:\\Services\\Backup\\max.json",
         },
       });
       expect(readFile).toHaveBeenCalledWith(scriptPath);
@@ -227,7 +227,7 @@ describe("readScheduledTaskCommand", () => {
     "keeps runtime pins bound to the script with %s",
     async (_label, nativeCwd, overridden, scriptCwd?: string, directScript?: boolean) => {
       const scriptPath = "C:\\Services\\Gateway\\gateway.cmd";
-      const env = { AUROTRONE_TASK_SCRIPT: scriptPath };
+      const env = { MAX_TASK_SCRIPT: scriptPath };
       const action = taskAction(
         directScript ? scriptPath : "C:\\Windows\\System32\\cmd.exe",
         directScript ? "" : `/d /s /c ""${scriptPath}""`,
@@ -237,7 +237,7 @@ describe("readScheduledTaskCommand", () => {
       const script = [
         "@echo off",
         ...(scriptCwd ? [`cd /d "${scriptCwd}"`] : []),
-        '"C:\\Node\\node.exe" "C:\\Aurotrone\\aurotrone.mjs" gateway --port 18789 < NUL',
+        '"C:\\Node\\node.exe" "C:\\Max\\max.mjs" gateway --port 18789 < NUL',
       ].join("\r\n");
       const files = new Map([[scriptPath, script]]);
       mockLauncherFiles(files);
@@ -261,10 +261,10 @@ describe("readScheduledTaskCommand", () => {
   );
 
   async function writeScheduledTaskScript(lines: string[], encoding: "utf8" | "gbk" = "utf8") {
-    const tmpDir = temporary.make("aurotrone-schtasks-test-");
+    const tmpDir = temporary.make("max-schtasks-test-");
     const env = {
       USERPROFILE: tmpDir,
-      AUROTRONE_PROFILE: "default",
+      MAX_PROFILE: "default",
     };
     const scriptPath = resolveTaskScriptPath(env);
     const script = ["@echo off", ...lines].join("\r\n");
@@ -280,18 +280,18 @@ describe("readScheduledTaskCommand", () => {
 
   it("reads back GBK launchers whose bytes are also valid UTF-8 (隆) without corruption", async () => {
     const env = await writeScheduledTaskScript(
-      ['cd /d "C:\\Users\\隆\\.aurotrone"', "node gateway.js"],
+      ['cd /d "C:\\Users\\隆\\.max"', "node gateway.js"],
       "gbk",
     );
     expect(await readScheduledTaskCommand(env)).toEqual({
       programArguments: ["node", "gateway.js"],
-      workingDirectory: "C:\\Users\\隆\\.aurotrone",
+      workingDirectory: "C:\\Users\\隆\\.max",
       sourcePath: resolveTaskScriptPath(env),
     });
   });
 
   it("inspects a generated launcher with a trailing-backslash cwd and argument", async () => {
-    const workingDirectory = "C:\\Program Files\\Aurotrone\\";
+    const workingDirectory = "C:\\Program Files\\Max\\";
     const programArguments = ["node.exe", "gateway.js", workingDirectory, "SENTINEL-NEXT", ""];
     const env = await writeScheduledTaskScript([
       buildTaskScript({ workingDirectory, programArguments }),
@@ -317,7 +317,7 @@ describe("readScheduledTaskCommand", () => {
   });
 
   function mockWindowsLauncherFiles() {
-    const env = { USERPROFILE: "C:\\Users\\test", AUROTRONE_PROFILE: "default" };
+    const env = { USERPROFILE: "C:\\Users\\test", MAX_PROFILE: "default" };
     const files = new Map<string, string | Buffer>([
       [resolveTaskScriptPath(env), "@echo off\r\nnode gateway.js\r\n"],
     ]);
@@ -407,7 +407,7 @@ describe("readScheduledTaskCommand", () => {
     );
     mockRegisteredTask(
       kind === "multiple actions" ? [action, action] : [action],
-      "\\Aurotrone Gateway Backup",
+      "\\Max Gateway Backup",
       3,
     );
 
@@ -417,8 +417,8 @@ describe("readScheduledTaskCommand", () => {
           ? `${buildHiddenLauncherScript({ scriptPath })}WScript.Echo "extra executable statement"\r\n`
           : [
               "@echo off",
-              `set "AUROTRONE_WINDOWS_TASK_NAME=${kind === "saved name changed" ? "Other Task" : "Aurotrone Gateway Backup"}"`,
-              'set "AUROTRONE_PROFILE=default"',
+              `set "MAX_WINDOWS_TASK_NAME=${kind === "saved name changed" ? "Other Task" : "Max Gateway Backup"}"`,
+              'set "MAX_PROFILE=default"',
               "node gateway.js",
             ].join("\r\n"),
       ),
@@ -426,15 +426,15 @@ describe("readScheduledTaskCommand", () => {
     await expect(
       effectiveCommand({
         USERPROFILE: "C:\\Users\\test",
-        AUROTRONE_PROFILE: "default",
-        AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway Backup",
+        MAX_PROFILE: "default",
+        MAX_WINDOWS_TASK_NAME: "Max Gateway Backup",
       }),
     ).rejects.toThrow(inspectionError);
   });
 
   it.each([
     'gateway.js>>"C:\\Logs\\out log" 2>&1<NUL',
-    'gateway.js < NUL >> "%USERPROFILE%\\.aurotrone\\logs\\gateway-stdout.log" 2>&1',
+    'gateway.js < NUL >> "%USERPROFILE%\\.max\\logs\\gateway-stdout.log" 2>&1',
   ])("preserves arguments beside quoted or attached operators: %s", async (line) => {
     const env = await writeScheduledTaskScript([`node ${line}`]);
     const result = await readScheduledTaskCommand(env, { requireEffective: true });
@@ -442,9 +442,9 @@ describe("readScheduledTaskCommand", () => {
   });
 
   it("preserves unquoted redirect expansion boundaries", async () => {
-    const target = "%AUROTRONE_TEST_LOG_PATH%";
+    const target = "%MAX_TEST_LOG_PATH%";
     const env = await writeScheduledTaskScript([
-      'set "AUROTRONE_TEST_LOG_PATH=C:\\Logs\\gateway output.log"',
+      'set "MAX_TEST_LOG_PATH=C:\\Logs\\gateway output.log"',
       `node gateway.js --port 18789 < NUL >> ${target} 2>&1`,
     ]);
     const result = await readScheduledTaskCommand(env);

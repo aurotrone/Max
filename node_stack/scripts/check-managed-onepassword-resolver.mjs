@@ -12,13 +12,13 @@ import {
 import { dirname, join } from "node:path";
 
 const prefix = realpathSync(process.argv[2]);
-const installed = join(prefix, "lib/node_modules/aurotrone");
+const installed = join(prefix, "lib/node_modules/max");
 const fixture = mkdtempSync(join(prefix, "managed-onepassword-"));
-const managed = join(fixture, "git-install/releases/candidate/aurotrone");
+const managed = join(fixture, "git-install/releases/candidate/max");
 const id = "op://qa/item/password";
 
 try {
-  const token = join(fixture, ".aurotrone/credentials/onepassword/service-account-token");
+  const token = join(fixture, ".max/credentials/onepassword/service-account-token");
   mkdirSync(dirname(token), { recursive: true });
   writeFileSync(token, "synthetic-qa-token", { mode: 0o600 });
 
@@ -29,7 +29,7 @@ try {
       join(managed, "dist/extensions/onepassword/onepassword-secret-ref-resolver.js"),
     );
     for (let dir = dirname(resolver); ; dir = dirname(dir)) {
-      assert(!existsSync(join(dir, "node_modules/aurotrone")), `Aurotrone alias in ${dir}`);
+      assert(!existsSync(join(dir, "node_modules/max")), `Max alias in ${dir}`);
       if (dir === dirname(dir)) {
         break;
       }

@@ -28,7 +28,7 @@ function makeSkills() {
       return content;
     },
     scan: () => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       return scanNodeHostedSkills();
     },
     warning: (text: string) => expect(warn).toHaveBeenCalledWith(expect.stringContaining(text)),
@@ -46,7 +46,7 @@ afterEach(() => {
 it("resolves custom-profile locators and rejects other nodes, traversal, and symlink escapes", () => {
   const { stateDir, root, skill } = makeSkills();
   skill("profile-skill", "Profile skill");
-  vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+  vi.stubEnv("MAX_STATE_DIR", stateDir);
   const resolve = (locator: string) => resolveNodeHostedSkillDirectory(locator, "node-1");
   expect(resolve("node://node-1/skills/profile-skill")).toBe(path.join(root, "profile-skill"));
   for (const locator of [
@@ -69,7 +69,7 @@ it("resolves custom-profile locators and rejects other nodes, traversal, and sym
 
 it("treats a missing skills directory as an empty fresh-node inventory", () => {
   const { root, warn } = makeSkills();
-  vi.stubEnv("AUROTRONE_STATE_DIR", root);
+  vi.stubEnv("MAX_STATE_DIR", root);
   expect(scanNodeHostedSkills()).toEqual([]);
   expect(warn).not.toHaveBeenCalled();
 });

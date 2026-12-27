@@ -1,14 +1,14 @@
 import { request, type ClientRequest, type RequestListener } from "node:http";
 import { createConnection, type Socket } from "node:net";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   getActivePluginRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
-import { createFixtureLifetime, postRawWebhook, withServer } from "aurotrone/plugin-sdk/test-env";
-import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+} from "max/plugin-sdk/plugin-test-runtime";
+import { createFixtureLifetime, postRawWebhook, withServer } from "max/plugin-sdk/test-env";
+import { withinTest } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { startSmsGatewayAccount } from "./gateway.js";
 import type { SmsChannelRuntime } from "./inbound.js";
@@ -309,7 +309,7 @@ it.each(["source", "route"] as const)(
           );
           await during.text();
           expect(during.status).toBe(scope === "source" ? 200 : 429);
-          expect(during.headers.get("x-aurotrone-delivery-accepted")).toBe(
+          expect(during.headers.get("x-max-delivery-accepted")).toBe(
             scope === "source" ? "durable" : null,
           );
 
@@ -353,7 +353,7 @@ it.each(["source", "route"] as const)(
           );
 
           expect(admitted.status).toBe(200);
-          expect(admitted.headers.get("x-aurotrone-delivery-accepted")).toBe("durable");
+          expect(admitted.headers.get("x-max-delivery-accepted")).toBe("durable");
           expect(enqueueSmsIngress).toHaveBeenCalledTimes(scope === "source" ? 2 : 1);
           expect(enqueueSmsIngress).toHaveBeenLastCalledWith(recoveryForm);
         } catch (error) {

@@ -5,7 +5,7 @@ import {
 import { normalizeProviderId } from "../../agents/model-selection.js";
 import { resolveCompatibleAgentRuntimeForProvider } from "../../agents/session-runtime-compat.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 
 type ModelRuntimeDirectiveResolution =
   | { kind: "unchanged" }
@@ -17,7 +17,7 @@ export function resolveModelRuntimeDirective(params: {
   rawRuntime?: string;
   provider: string;
   previousProvider?: string;
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   sessionEntry?: Pick<SessionEntry, "agentRuntimeOverride">;
 }): ModelRuntimeDirectiveResolution {
   const requestedRuntime = params.rawRuntime?.trim();

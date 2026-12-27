@@ -1,8 +1,8 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
-import type { WizardPrompter } from "aurotrone/plugin-sdk/setup";
-import { jsonResponse, requestBodyText, requestUrl } from "aurotrone/plugin-sdk/test-env";
-import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { applyProviderAuthConfigPatch } from "max/plugin-sdk/provider-auth";
+import type { WizardPrompter } from "max/plugin-sdk/setup";
+import { jsonResponse, requestBodyText, requestUrl } from "max/plugin-sdk/test-env";
+import { oversizedJsonResponse } from "max/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOllamaModelDefinition } from "./provider-models.js";
 import { ensureOllamaModelPulled, promptAndConfigureOllama } from "./setup.js";
@@ -25,8 +25,8 @@ const fetchWithSsrFGuardMock = vi.hoisted(() =>
   })),
 );
 
-vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
+vi.mock("max/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("max/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (...args: Parameters<typeof actual.fetchWithSsrFGuard>) =>
@@ -165,7 +165,7 @@ describe("ollama setup", () => {
   );
 
   it("Docker setup hints the host Ollama endpoint and uses it for blank input", async () => {
-    vi.stubEnv("AUROTRONE_DOCKER_SETUP", "1");
+    vi.stubEnv("MAX_DOCKER_SETUP", "1");
     const text = vi.fn().mockResolvedValueOnce("");
     const { result, fetchMock } = await configureInteractive({ tags: ["llama3:8b"] }, { text });
 
@@ -196,7 +196,7 @@ describe("ollama setup", () => {
     ["https://ollama.example:11434", "https://ollama.example:11434"],
     ["  ", "http://127.0.0.1:11434"],
   ])("normalizes interactive base URL %j before requests and config", async (input, baseUrl) => {
-    vi.stubEnv("AUROTRONE_DOCKER_SETUP", "");
+    vi.stubEnv("MAX_DOCKER_SETUP", "");
     const { result, fetchMock } = await configureInteractive(
       { tags: ["llama3:8b"] },
       { text: vi.fn().mockResolvedValueOnce(input) },
@@ -688,7 +688,7 @@ describe("ollama setup", () => {
   ])(
     "normalizes non-interactive base URL %j before requests and config",
     async (input, baseUrl) => {
-      vi.stubEnv("AUROTRONE_DOCKER_SETUP", "");
+      vi.stubEnv("MAX_DOCKER_SETUP", "");
       const { fetchMock, configure, runtime } = startNonInteractive({ tags: ["llama3:8b"] });
       const opts = { customBaseUrl: input, customModelId: "llama3:8b" };
 

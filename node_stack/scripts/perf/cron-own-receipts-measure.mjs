@@ -21,7 +21,7 @@ const { values } = parseArgs({
 });
 assert(values["state-dir"] && global.gc, "--state-dir and --expose-gc required");
 const root = path.resolve(values["state-dir"]);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 const marker = path.join(root, "cron-own-receipts-fixture.json");
 const iterations = Number(values.iterations);
 assert(Number.isSafeInteger(iterations) && iterations > 0);
@@ -36,9 +36,9 @@ if (values.seed) {
   assert(values.output && existsSync(marker), "--output and a seeded synthetic fixture required");
 }
 Object.assign(process.env, {
-  AUROTRONE_STATE_DIR: root,
-  AUROTRONE_CONFIG_PATH: configPath,
-  AUROTRONE_SKIP_CRON: "1",
+  MAX_STATE_DIR: root,
+  MAX_CONFIG_PATH: configPath,
+  MAX_SKIP_CRON: "1",
 });
 const sources = [
   "src/gateway/server-methods/cron-caller-scope.ts",
@@ -71,8 +71,8 @@ const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snap
 const cfg = JSON.parse(await readFile(configPath, "utf8"));
 setRuntimeConfigSnapshot(cfg);
 const { saveCronStore } = await import("../../src/cron/store.js");
-const { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseAsync } =
-  await import("../../src/state/aurotrone-state-db.js");
+const { runMaxStateWriteTransaction, closeMaxStateDatabaseAsync } =
+  await import("../../src/state/max-state-db.js");
 const { recordCronRunInDatabase } = await import("../../src/cron/store/run-history.kernel.js");
 const { cronRunLogEntryToDetail } = await import("../../src/cron/run-history-detail.js");
 const { cronStoreKey } = await import("../../src/cron/store/key.js");
@@ -114,7 +114,7 @@ try {
         state: {},
       })),
     });
-    runAurotroneStateWriteTransaction(({ db }) => {
+    runMaxStateWriteTransaction(({ db }) => {
       for (let job = 0; job < jobs; job++) {
         for (let run = 0; run < runsPerJob; run++) {
           const jobId = `synthetic-${job}`,
@@ -326,6 +326,6 @@ try {
     }
   }
 } finally {
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

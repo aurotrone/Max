@@ -6,17 +6,17 @@ import {
   runExclusiveSqliteSessionWrite,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import * as sessionMembers from "../config/sessions/session-sharing-store.native.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
-import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
+import { openMaxAgentDatabase } from "../state/max-agent-db.js";
+import { linkMaxIdUserProfile } from "../state/user-profile-max-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  setAurotroneIdMemberAccountLookup,
-  setAurotroneIdTunnelPrincipalLookup,
-  type AurotroneIdTunnelPrincipal,
-} from "./aurotrone-id/tunnel-principal.js";
+  setMaxIdMemberAccountLookup,
+  setMaxIdTunnelPrincipalLookup,
+  type MaxIdTunnelPrincipal,
+} from "./max-id/tunnel-principal.js";
 import {
   chatSendOwner,
   createGuestSandboxSessionConfig,
@@ -183,12 +183,12 @@ test.each(
     const { storePath } = await createSessionStoreDir();
     const profile = ensureProfileForEmail("linked-member-session-creator@example.test");
     setUserProfileRole(profile.id, "member");
-    const cfg: AurotroneConfig = {
+    const cfg: MaxConfig = {
       ...getRuntimeConfig(),
       session: { ...getRuntimeConfig().session, store: storePath },
       gateway: {
         ...getRuntimeConfig().gateway,
-        aurotroneId: { enabled: true },
+        maxId: { enabled: true },
         roles: {
           default: defaultRole,
           definitions: {
@@ -203,23 +203,23 @@ test.each(
       },
     };
     setRuntimeConfigSnapshot(cfg);
-    const principal: AurotroneIdTunnelPrincipal = {
+    const principal: MaxIdTunnelPrincipal = {
       kind: "member",
       peerKey: `iroh:${"ab".repeat(32)}`,
       accountId: "linked-member",
       role: "admin",
     };
-    linkAurotroneIdUserProfile(
+    linkMaxIdUserProfile(
       { profileId: profile.id, accountId: principal.accountId, email: null },
       {},
     );
-    setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-    setAurotroneIdTunnelPrincipalLookup(() => principal);
+    setMaxIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+    setMaxIdTunnelPrincipalLookup(() => principal);
     const localClient = {
       connect: gatewayConnect(["operator.read", "operator.write"]),
       authenticatedUserProfile: gatewayProfile(profile.id),
     };
-    const memberClient = { ...localClient, internal: { aurotroneIdPrincipal: principal } };
+    const memberClient = { ...localClient, internal: { maxIdPrincipal: principal } };
     const context = { getRuntimeConfig: () => cfg };
     const key = "agent:main:dashboard:member-agent-denied";
     try {
@@ -276,8 +276,8 @@ test.each(
         loadSessionEntry({ agentId: "main", sessionKey: allowedKey, storePath }),
       ).toBeDefined();
     } finally {
-      setAurotroneIdTunnelPrincipalLookup(undefined);
-      setAurotroneIdMemberAccountLookup(undefined);
+      setMaxIdTunnelPrincipalLookup(undefined);
+      setMaxIdMemberAccountLookup(undefined);
     }
   },
 );
@@ -397,7 +397,7 @@ test("sessions.create revalidates parent participation before committing a fork 
     "session.transcript.batch",
   );
   await writerEntered.promise;
-  const database = openAurotroneAgentDatabase({
+  const database = openMaxAgentDatabase({
     agentId: "main",
     ...(resolvedStore.path ? { path: resolvedStore.path } : {}),
   });

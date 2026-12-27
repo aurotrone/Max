@@ -52,7 +52,7 @@ let hasUnjoinedFixture = false;
 const readJson = async <T>(file: string): Promise<T> => JSON.parse(await fs.readFile(file, "utf8"));
 
 beforeAll(async () => {
-  // aurotrone-temp-dir: allow retain native-fork state if process-tree shutdown fails.
+  // max-temp-dir: allow retain native-fork state if process-tree shutdown fails.
   fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ui-lifetime-forks-")));
   await fs.symlink(
     path.join(repoRoot, "node_modules"),
@@ -140,10 +140,10 @@ async function startNativeFixtures(modes: [FixtureMode, ...FixtureMode[]], signa
       UI_LIFETIME_HOOK_TIMEOUT_MS: String(hookTimeout),
       HOME: path.join(invocationRoot, "home"),
       USERPROFILE: path.join(invocationRoot, "home"),
-      AUROTRONE_HOME: path.join(invocationRoot, "home"),
-      AUROTRONE_STATE_DIR: path.join(invocationRoot, "home/.aurotrone"),
-      AUROTRONE_CONFIG_PATH: path.join(invocationRoot, "home/.aurotrone/aurotrone.json"),
-      AUROTRONE_UI_E2E_DIAGNOSTIC_DIR: path.join(invocationRoot, "diagnostics"),
+      MAX_HOME: path.join(invocationRoot, "home"),
+      MAX_STATE_DIR: path.join(invocationRoot, "home/.max"),
+      MAX_CONFIG_PATH: path.join(invocationRoot, "home/.max/Max.json"),
+      MAX_UI_E2E_DIAGNOSTIC_DIR: path.join(invocationRoot, "diagnostics"),
       TMPDIR: path.join(invocationRoot, "tmp"),
       TMP: path.join(invocationRoot, "tmp"),
       TEMP: path.join(invocationRoot, "tmp"),

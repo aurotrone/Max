@@ -71,7 +71,7 @@ suite.define(() => {
           let picker = await openProvider();
           let search = picker.getByRole("textbox");
           await search.fill("openai");
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             const artifacts = createControlUiE2eArtifactDir("usage-filter-readiness");
             const frame = await takeControlUiScreenshotFrame(page, picker, [picker], {
               elements: [picker],

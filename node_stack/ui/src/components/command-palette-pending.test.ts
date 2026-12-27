@@ -209,9 +209,9 @@ describe("CommandPalette pending searches", () => {
   it.each([
     [
       "partial",
-      "Aurotrone couldn’t search messages. You can still search session titles and details.",
+      "Max couldn’t search messages. You can still search session titles and details.",
     ],
-    ["model failure", "Aurotrone couldn’t load the model list. Edit your search to try again."],
+    ["model failure", "Max couldn’t load the model list. Edit your search to try again."],
   ] as const)("does not announce empty success for %s transcript results", async (name, notice) => {
     const { palette, query } = await emptyTranscriptSearch((method) => {
       if (method !== "sessions.search") {
@@ -600,7 +600,7 @@ describe("CommandPalette session search", () => {
     expect(items[1]?.getAttribute("href")).toContain("?message=message&transcript=context");
     expect(items[1]?.textContent).toContain("needle appears only in the conversation body");
     expect(palette.textContent).not.toMatch(
-      /Search notices|may be incomplete|Aurotrone couldn’t finish the search/,
+      /Search notices|may be incomplete|Max couldn’t finish the search/,
     );
     expect(normalize.mock.contexts).not.toContain("unmatched fixture");
     findPaletteOption(palette, "needle")!.click();

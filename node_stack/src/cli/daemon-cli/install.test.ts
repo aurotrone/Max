@@ -60,7 +60,7 @@ function expectFailure(...messages: string[]) {
 }
 
 function loadedService(command: Partial<GatewayServiceCommandConfig> = {}) {
-  const installed = { programArguments: ["aurotrone", "gateway", "run"], ...command };
+  const installed = { programArguments: ["max", "gateway", "run"], ...command };
   service.isLoaded.mockResolvedValue(true);
   service.readCommand.mockResolvedValue(installed);
   return installed;
@@ -99,13 +99,13 @@ describe("runDaemonInstall", () => {
 
     expect(actionState.failed).toEqual([]);
     expect(runtimeLogs.at(-1)).toContain(
-      "Runtime readiness has not been checked; startup may still be in progress. Run aurotrone gateway start to wait until it is ready.",
+      "Runtime readiness has not been checked; startup may still be in progress. Run max gateway start to wait until it is ready.",
     );
   });
 
   it("runs pin admission before planning and preserves the service on refusal", async () => {
     pinMigrationMock.mockRejectedValueOnce(
-      new Error("Runtime pin migration conflict; run aurotrone doctor."),
+      new Error("Runtime pin migration conflict; run max doctor."),
     );
 
     await runDaemonInstall({ json: true, force: true });
@@ -117,7 +117,7 @@ describe("runDaemonInstall", () => {
   it.each([true, false])(
     "attests pre-write service holds only from native refusal facts (%s)",
     async (typed) => {
-      const message = "Service is masked. Run `systemctl --user unmask aurotrone-gateway.service`.";
+      const message = "Service is masked. Run `systemctl --user unmask max-gateway.service`.";
       service.readCommand.mockRejectedValueOnce(
         typed ? new ServiceStartRefusalError({ reason: "masked", message }) : new Error(message),
       );
@@ -145,12 +145,12 @@ describe("runDaemonInstall", () => {
       definition: expected.definition,
     });
     function recoveryFixture(runtime: "node" | "bun" | "standalone" = "node") {
-      const root = tempDirs.make("aurotrone-restore-cli-");
+      const root = tempDirs.make("max-restore-cli-");
       const executable = path.join(
         root,
         runtime === "node" && process.platform === "win32" ? "node.exe" : runtime,
       );
-      const entrypoint = path.join(root, "aurotrone.mjs");
+      const entrypoint = path.join(root, "max.mjs");
       const sqliteLibrary = path.join(root, "libsqlite3.dylib");
       for (const file of [executable, entrypoint, sqliteLibrary]) {
         fs.writeFileSync(file, "", { mode: 0o755 });
@@ -164,7 +164,7 @@ describe("runDaemonInstall", () => {
             mode: "aot",
             executable: { path: "standalone" },
             runtime: { path: "runtime" },
-            aurotrone: { version: "2026.10.25" },
+            max: { version: "2026.10.25" },
             bun: { version: "1.4.4" },
           }),
         );
@@ -198,11 +198,11 @@ describe("runDaemonInstall", () => {
       if (name === "inherited wrapper") {
         service.readCommand.mockResolvedValue({
           programArguments: [cli.executable, cli.entrypoint],
-          environment: { AUROTRONE_WRAPPER: "/wrapper" },
+          environment: { MAX_WRAPPER: "/wrapper" },
         });
       }
       if (name === "update reconciliation") {
-        process.env.AUROTRONE_UPDATE_IN_PROGRESS = "1";
+        process.env.MAX_UPDATE_IN_PROGRESS = "1";
       }
       if (name === "invalid entrypoint") {
         cli.entrypoint = "relative/path";
@@ -225,7 +225,7 @@ describe("runDaemonInstall", () => {
           entrypoint: runtime === "standalone" ? null : files.entrypoint,
           sqliteLibrary: library ? files.sqliteLibrary : null,
         };
-        process.env.AUROTRONE_SQLITE_LIBRARY = "/installer/libsqlite3.dylib";
+        process.env.MAX_SQLITE_LIBRARY = "/installer/libsqlite3.dylib";
         if (runtime !== "node") {
           const probe = nodeProbeOutput("26.12.1");
           runExecMock.mockResolvedValue({
@@ -254,16 +254,16 @@ describe("runDaemonInstall", () => {
           env: plan.env,
         });
         for (const call of runExecMock.mock.calls) {
-          expect(call[2].baseEnv.AUROTRONE_SQLITE_LIBRARY).toBe(
+          expect(call[2].baseEnv.MAX_SQLITE_LIBRARY).toBe(
             library ? cli.sqliteLibrary : undefined,
           );
         }
         if (library) {
-          expect(plan.env).toHaveProperty("AUROTRONE_SQLITE_LIBRARY", cli.sqliteLibrary);
+          expect(plan.env).toHaveProperty("MAX_SQLITE_LIBRARY", cli.sqliteLibrary);
         } else {
-          expect(plan.env).not.toHaveProperty("AUROTRONE_SQLITE_LIBRARY");
+          expect(plan.env).not.toHaveProperty("MAX_SQLITE_LIBRARY");
         }
-        expect(process.env.AUROTRONE_SQLITE_LIBRARY).toBe("/installer/libsqlite3.dylib");
+        expect(process.env.MAX_SQLITE_LIBRARY).toBe("/installer/libsqlite3.dylib");
       },
     );
   });
@@ -345,7 +345,7 @@ describe("runDaemonInstall", () => {
         "Gateway install blocked",
         "gateway.bind=lan",
         "gateway.auth.mode=none",
-        "aurotrone config set gateway.auth.mode token",
+        "max config set gateway.auth.mode token",
       ],
     ],
     ["tailnet", "127.0.0.1", undefined, ["can later resolve to a Tailnet interface"]],
@@ -393,7 +393,7 @@ describe("runDaemonInstall", () => {
   it("refreshes changed service start mode with local primary", async () => {
     setConfig({ gateway: { mode: "local", auth: { mode: "token" } } });
     const command = (override: boolean) =>
-      ["aurotrone", "gateway", "run"].concat(override ? ["--allow-unconfigured"] : []);
+      ["max", "gateway", "run"].concat(override ? ["--allow-unconfigured"] : []);
     const environment = { NODE_EXTRA_CA_CERTS: "/etc/ssl/certs/ca-certificates.crt" };
     resolveNodeStartupTlsEnvironmentMock.mockReturnValue(environment);
     loadedService({ programArguments: command(true), environment });
@@ -407,13 +407,13 @@ describe("runDaemonInstall", () => {
   });
 
   it.each([
-    { failure: "probe", message: "aurotrone gateway install --force" },
+    { failure: "probe", message: "max gateway install --force" },
     { failure: "no-replacement", message: "No supported Node runtime is available" },
   ])(
     "refuses runtime repair on $failure without claiming success",
     async ({ failure, message }) => {
       const oldNode = failure === "probe" ? resolveTestNodeExecPath() : "/opt/old/bin/node";
-      loadedService({ programArguments: [oldNode, "/opt/aurotrone/dist/index.js", "gateway"] });
+      loadedService({ programArguments: [oldNode, "/opt/max/dist/index.js", "gateway"] });
       runExecMock.mockImplementation(async () => {
         if (failure === "probe") {
           throw new Error("runtime probe timed out");
@@ -427,16 +427,16 @@ describe("runDaemonInstall", () => {
     },
   );
 
-  it("reinstalls when the loaded service still embeds AUROTRONE_GATEWAY_TOKEN", async () => {
+  it("reinstalls when the loaded service still embeds MAX_GATEWAY_TOKEN", async () => {
     const managedDefinition = {
       programArguments: [
         "/usr/bin/node",
         "--max-old-space-size=24576",
         "--require=/tmp/service-preload.js",
-        "/usr/local/bin/aurotrone",
+        "/usr/local/bin/max",
         "gateway",
       ],
-      environment: { AUROTRONE_GATEWAY_TOKEN: "stale-service-token" },
+      environment: { MAX_GATEWAY_TOKEN: "stale-service-token" },
     };
     const existingCommand = loadedService({
       ...managedDefinition,
@@ -449,35 +449,35 @@ describe("runDaemonInstall", () => {
       expect(options).toEqual(expect.objectContaining({ existingCommand }));
     }
     expect(actionState.warnings).toContain(
-      "Gateway service AUROTRONE_GATEWAY_TOKEN differs from the current install plan; refreshing the install.",
+      "Gateway service MAX_GATEWAY_TOKEN differs from the current install plan; refreshing the install.",
     );
   });
 
   it("rejects an unsupported --runtime bun before replacing the durable copy a service runs", async () => {
-    const root = tempDirs.make("aurotrone-npx-bun-");
-    const npxPackage = path.join(root, ".npm", "_npx", "abc", "node_modules", "aurotrone");
+    const root = tempDirs.make("max-npx-bun-");
+    const npxPackage = path.join(root, ".npm", "_npx", "abc", "node_modules", "max");
     fs.mkdirSync(npxPackage, { recursive: true });
     fs.writeFileSync(
       path.join(npxPackage, "package.json"),
-      '{"name":"aurotrone","version":"1.2.3"}',
+      '{"name":"max","version":"1.2.3"}',
     );
-    fs.writeFileSync(path.join(npxPackage, "aurotrone.mjs"), "");
+    fs.writeFileSync(path.join(npxPackage, "max.mjs"), "");
     fs.mkdirSync(path.join(npxPackage, "dist"));
     fs.writeFileSync(path.join(npxPackage, "dist", "index.js"), "");
     const durablePackage = path.join(
-      resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, ".aurotrone", "npm")).globalRoot,
-      "aurotrone",
+      resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, ".max", "npm")).globalRoot,
+      "max",
     );
     fs.mkdirSync(durablePackage, { recursive: true });
     const durableManifest = path.join(durablePackage, "package.json");
-    fs.writeFileSync(durableManifest, '{"name":"aurotrone","version":"1.0.0"}');
-    fs.writeFileSync(path.join(durablePackage, "aurotrone.mjs"), "");
+    fs.writeFileSync(durableManifest, '{"name":"max","version":"1.0.0"}');
+    fs.writeFileSync(path.join(durablePackage, "max.mjs"), "");
     process.env.HOME = root;
-    delete process.env.AUROTRONE_STATE_DIR;
+    delete process.env.MAX_STATE_DIR;
     process.env.PATH = path.join(root, "no-bun");
     vi.spyOn(process, "argv", "get").mockReturnValue([
       process.execPath,
-      path.join(npxPackage, "aurotrone.mjs"),
+      path.join(npxPackage, "max.mjs"),
       "gateway",
       "install",
     ]);
@@ -502,7 +502,7 @@ describe("runDaemonInstall", () => {
     loadedService({
       programArguments: [
         "/usr/bin/node",
-        path.join(npxPackage, "aurotrone", "aurotrone.mjs"),
+        path.join(npxPackage, "max", "max.mjs"),
         "gateway",
         "--port",
         "18789",
@@ -527,7 +527,7 @@ describe("runDaemonInstall", () => {
   });
 
   it("returns already-installed when the embedded gateway token matches the install plan", async () => {
-    const environment = { AUROTRONE_GATEWAY_TOKEN: "durable-token" };
+    const environment = { MAX_GATEWAY_TOKEN: "durable-token" };
     const command = loadedService({ environment });
     buildGatewayInstallPlanMock.mockResolvedValueOnce({
       ...command,
@@ -542,13 +542,13 @@ describe("runDaemonInstall", () => {
 
   it("reinstalls when wrapper command matches but wrapper env is missing", async () => {
     loadedService({
-      programArguments: ["/usr/local/bin/aurotrone-doppler", "gateway", "run"],
+      programArguments: ["/usr/local/bin/max-doppler", "gateway", "run"],
       environment: {},
     });
 
-    await expectReinstall({ wrapper: "/usr/local/bin/aurotrone-doppler" });
+    await expectReinstall({ wrapper: "/usr/local/bin/max-doppler" });
     expect(actionState.warnings).toContain(
-      "Gateway service AUROTRONE_WRAPPER differs from the current wrapper install plan; refreshing the install.",
+      "Gateway service MAX_WRAPPER differs from the current wrapper install plan; refreshing the install.",
     );
   });
 
@@ -575,12 +575,12 @@ describe("runDaemonInstall", () => {
       .spyOn(await import("./lifecycle.js"), "tryAdoptManagedGatewayPackage")
       .mockResolvedValue(undefined);
     const { resolvePrefix } = await import("../../update/store.js");
-    const wrapper = "/usr/local/bin/aurotrone-doppler";
-    process.env.AUROTRONE_WRAPPER = wrapper;
+    const wrapper = "/usr/local/bin/max-doppler";
+    process.env.MAX_WRAPPER = wrapper;
     loadedService({
       programArguments: [
         resolveTestNodeExecPath(),
-        path.join(resolvePrefix(), "aurotrone-launcher.mjs"),
+        path.join(resolvePrefix(), "max-launcher.mjs"),
         "gateway",
       ],
     });
@@ -646,9 +646,9 @@ describe("runDaemonInstall", () => {
   it("does not reuse stale service control env during forced reinstall", async () => {
     loadedService({
       environment: {
-        AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-manual",
-        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-doctor-manual/aurotrone.json",
-        AUROTRONE_GATEWAY_TOKEN: "stale-service-token",
+        MAX_STATE_DIR: "/tmp/max-doctor-manual",
+        MAX_CONFIG_PATH: "/tmp/max-doctor-manual/max.json",
+        MAX_GATEWAY_TOKEN: "stale-service-token",
         PATH: "/tmp/doctor-bin:/usr/bin",
         NODE_OPTIONS: "--require /tmp/evil.js",
         OPENAI_API_KEY: "service-openai-key",
@@ -661,9 +661,9 @@ describe("runDaemonInstall", () => {
     const env = readFirstInstallPlanArg().env as Record<string, string | undefined>;
     expect(env.OPENAI_API_KEY).toBe("service-openai-key");
     for (const key of [
-      "AUROTRONE_STATE_DIR",
-      "AUROTRONE_CONFIG_PATH",
-      "AUROTRONE_GATEWAY_TOKEN",
+      "MAX_STATE_DIR",
+      "MAX_CONFIG_PATH",
+      "MAX_GATEWAY_TOKEN",
       "NODE_OPTIONS",
     ]) {
       expect(env[key]).toBeUndefined();

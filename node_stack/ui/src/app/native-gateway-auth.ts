@@ -1,18 +1,18 @@
-import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { gatewayCredentialScope } from "@max/gateway-client/browser";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { t } from "../i18n/index.ts";
 import { formatConnectionError } from "../lib/connection-error.ts";
 import { listen } from "../lib/reactive/listener.ts";
 import type { ChallengeMessage, NativeGatewayConnectAuth } from "./native-gateway-auth-contract.ts";
 
 type NativeAuthHost = Window & {
-  AurotroneNativeGatewayAuth?: {
+  MaxNativeGatewayAuth?: {
     postMessage(message: string): void | Promise<unknown>;
     onmessage?: ((event: { data: string }) => void) | null;
   };
   webkit?: {
     messageHandlers?: {
-      AurotroneNativeGatewayAuth?: { postMessage(message: ChallengeMessage): Promise<unknown> };
+      MaxNativeGatewayAuth?: { postMessage(message: ChallengeMessage): Promise<unknown> };
     };
   };
 };
@@ -23,10 +23,10 @@ export function createNativeGatewayConnectAuth(
 ): NativeGatewayConnectAuth {
   // SAFETY: This only adds optional app bridge properties; presence and responses are validated below.
   const host = window as NativeAuthHost;
-  const bridge = host.AurotroneNativeGatewayAuth;
-  const webkit = host.webkit?.messageHandlers?.AurotroneNativeGatewayAuth;
+  const bridge = host.MaxNativeGatewayAuth;
+  const webkit = host.webkit?.messageHandlers?.MaxNativeGatewayAuth;
   if (webkit) {
-    host.dispatchEvent(new Event("aurotrone:native-gateway-auth-ready"));
+    host.dispatchEvent(new Event("max:native-gateway-auth-ready"));
   }
   const pending = new Map<string, (reply: Record<string, unknown>) => void>();
   const waitingForPort = new Map<string, string>();
@@ -71,7 +71,7 @@ export function createNativeGatewayConnectAuth(
       }
       if (
         !isRecord(value) ||
-        value.type !== "aurotrone.native-control-auth" ||
+        value.type !== "max.native-control-auth" ||
         typeof value.gatewayUrl !== "string" ||
         gatewayCredentialScope(value.gatewayUrl) !== gatewayCredentialScope(gatewayUrl)
       ) {

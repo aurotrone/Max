@@ -1,17 +1,17 @@
-import { coerceNativeSetting, normalizeAllowFromList } from "aurotrone/plugin-sdk/channel-policy";
+import { coerceNativeSetting, normalizeAllowFromList } from "max/plugin-sdk/channel-policy";
 import type {
   DiscordGuildChannelConfig,
   DiscordGuildEntry,
-  AurotroneConfig,
-} from "aurotrone/plugin-sdk/config-contracts";
-import { readChannelAllowFromStore } from "aurotrone/plugin-sdk/conversation-runtime";
-import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+  MaxConfig,
+} from "max/plugin-sdk/config-contracts";
+import { readChannelAllowFromStore } from "max/plugin-sdk/conversation-runtime";
+import { isDangerousNameMatchingEnabled } from "max/plugin-sdk/dangerous-name-runtime";
 import {
   resolveNativeCommandsEnabled,
   resolveNativeSkillsEnabled,
-} from "aurotrone/plugin-sdk/native-command-config-runtime";
-import type { AurotronePluginSecurityAuditCollector } from "aurotrone/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+} from "max/plugin-sdk/native-command-config-runtime";
+import type { MaxPluginSecurityAuditCollector } from "max/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "max/plugin-sdk/string-coerce-runtime";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 import { isDiscordMutableAllowEntry } from "./security-doctor.js";
 
@@ -53,13 +53,13 @@ function listBroadMemberTargetPaths(params: {
 }
 
 export async function collectDiscordSecurityAuditFindings(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   accountId?: string | null;
   account: ResolvedDiscordAccount;
   orderedAccountIds: string[];
   hasExplicitAccountPath: boolean;
 }) {
-  const findings: Awaited<ReturnType<AurotronePluginSecurityAuditCollector>> = [];
+  const findings: Awaited<ReturnType<MaxPluginSecurityAuditCollector>> = [];
   const discordCfg = params.account.config ?? {};
   const accountId =
     normalizeOptionalString(params.accountId) ?? params.account.accountId ?? "default";

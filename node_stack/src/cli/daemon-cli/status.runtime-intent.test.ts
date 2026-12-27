@@ -18,9 +18,9 @@ const service = createMockGatewayService();
 const params = {
   kind: "gateway" as const,
   service,
-  command: { programArguments: ["/managed/node", "/managed/aurotrone/dist/entry.js"] },
+  command: { programArguments: ["/managed/node", "/managed/max/dist/entry.js"] },
   env: { HOME: "/fixture" },
-  serviceEnv: { HOME: "/fixture", AUROTRONE_CONFIG_PATH: "/fixture/profile.json" },
+  serviceEnv: { HOME: "/fixture", MAX_CONFIG_PATH: "/fixture/profile.json" },
   inspectionKnown: true,
 };
 
@@ -44,10 +44,10 @@ it.each(["gateway", "node"] as const)(
         service: kind === "node" ? resolveNodeService() : service,
         command: {
           ...params.command,
-          environment: { AUROTRONE_GATEWAY_PASSWORD: password, AUROTRONE_PROFILE: profile },
+          environment: { MAX_GATEWAY_PASSWORD: password, MAX_PROFILE: profile },
           managedDefinition: {
             ...params.command,
-            environment: { AUROTRONE_GATEWAY_PASSWORD: password },
+            environment: { MAX_GATEWAY_PASSWORD: password },
           },
         },
       });
@@ -61,7 +61,7 @@ it.each(["gateway", "node"] as const)(
       expect.any(Object),
     );
     if (kind === "node") {
-      const identity = { AUROTRONE_SERVICE_KIND: "node", AUROTRONE_SYSTEMD_UNIT: "aurotrone-node" };
+      const identity = { MAX_SERVICE_KIND: "node", MAX_SYSTEMD_UNIT: "max-node" };
       expect(capability).toHaveBeenCalledWith(
         expect.objectContaining({ ...params.env, ...identity }),
         expect.objectContaining({
@@ -84,7 +84,7 @@ it("does not turn malformed or stale pin records into absence", async () => {
 it("reports pending migration without reading a pin or claiming it is unpinned", async () => {
   vi.mocked(readDaemonRuntimePinMigrationPending).mockReturnValueOnce(true);
   expect(await inspectServiceRuntimeIntent(params)).toEqual({
-    runtimeIntent: { status: "migrationPending", nextStep: "run aurotrone doctor" },
+    runtimeIntent: { status: "migrationPending", nextStep: "run max doctor" },
   });
   expect(readDaemonRuntimePin).not.toHaveBeenCalled();
 });

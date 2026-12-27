@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "@aurotrone/fs-safe/atomic";
-import { hasNonEmptyString, stableStringify } from "@aurotrone/normalization-core";
-import { normalizeOptionalString as normalizeOptionalStringValue } from "@aurotrone/normalization-core/string-coerce";
+import { replaceFileAtomic } from "@max/fs-safe/atomic";
+import { hasNonEmptyString, stableStringify } from "@max/normalization-core";
+import { normalizeOptionalString as normalizeOptionalStringValue } from "@max/normalization-core/string-coerce";
 import {
   getAgentWorkspaceAccess,
   WorkspaceAccessUnavailableError,

@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asOptionalRecord } from "@max/normalization-core/record-coerce";
 import type { MessageGroup } from "../../../lib/chat/chat-types.ts";
 import { prepareChatHistoryFixture } from "../../../test-helpers/chat-activity-fixtures.ts";
 import { attachHistoryActivity } from "../chat-history-snapshot.ts";
@@ -153,7 +153,7 @@ export const createCanvasPreview = (params: {
   render: "url",
   viewId: params.viewId,
   title: params.title ?? "Inline demo",
-  url: params.url ?? `/__aurotrone__/canvas/documents/${params.viewId}/index.html`,
+  url: params.url ?? `/__max__/canvas/documents/${params.viewId}/index.html`,
   preferredHeight: params.preferredHeight ?? 360,
 });
 

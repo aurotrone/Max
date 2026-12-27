@@ -13,7 +13,7 @@ export function matchCronStreamLines(
   signal?: AbortSignal,
 ): Promise<boolean> {
   const state = resolveGlobalSingleton<MatcherRuntime>(
-    Symbol.for("aurotrone.cronStreamMatcher"),
+    Symbol.for("max.cronStreamMatcher"),
     () => ({}),
     (runtime) => {
       runtime.closing ??= (async () => {

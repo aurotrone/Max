@@ -27,7 +27,7 @@ const controlsHtml =
   "<style>button{min-width:30px;min-height:25px}</style><main></main><output></output>";
 
 function withSnapshotPage(html: string, run: Parameters<typeof withChromiumPage>[2]) {
-  return withChromiumPage(tempDirs.make("aurotrone-role-snapshot-"), html, run);
+  return withChromiumPage(tempDirs.make("max-role-snapshot-"), html, run);
 }
 
 async function expectPolicyDenied(capture: Promise<unknown>) {
@@ -71,7 +71,7 @@ async function withCdpSend(
   }
 }
 
-describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
+describe.runIf(process.env.MAX_BROWSER_SNAPSHOT_E2E === "1")(
   "Chromium snapshot-to-action name fidelity",
   () => {
     it.each(["injection", "lookup"] as const)(
@@ -85,13 +85,13 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
             let failed = false;
             const send: CdpProtocolSend = async (method, params) => {
               if (!failed && phase === "lookup" && method === "DOM.getDocument") {
-                expect(await page.locator("[data-aurotrone-cdp-ci]").count()).toBe(1);
+                expect(await page.locator("[data-max-cdp-ci]").count()).toBe(1);
                 failed = true;
                 throw new Error("Synthetic DOM lookup failure");
               }
               const result = await nativeSend(method, params);
               if (!failed && phase === "injection" && method === "Runtime.evaluate") {
-                expect(await page.locator("[data-aurotrone-cdp-ci]").count()).toBe(1);
+                expect(await page.locator("[data-max-cdp-ci]").count()).toBe(1);
                 failed = true;
                 throw new Error("Synthetic lost injection reply");
               }
@@ -100,7 +100,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
             try {
               await snapshotRoleViaCdpSession({ send });
               expect(failed).toBe(true);
-              expect(await page.locator("[data-aurotrone-cdp-ci]").count()).toBe(0);
+              expect(await page.locator("[data-max-cdp-ci]").count()).toBe(0);
             } finally {
               await session.detach();
             }
@@ -730,7 +730,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
             .evaluate((input) => input.setAttribute("type", "text"));
           expect(JSON.stringify(await capture())).not.toMatch(/654321|SECRET-PIN/);
           expect(
-            await page.locator("input[hidden]").getAttribute("data-aurotrone-password"),
+            await page.locator("input[hidden]").getAttribute("data-max-password"),
           ).toBeNull();
         },
       );
@@ -752,7 +752,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
           });
           expect(result.snapshot).toContain("Order 123456");
           expect(JSON.stringify(result)).not.toContain("SECRET-CHILD");
-          expect(await hidden.getAttribute("data-aurotrone-password")).toBeNull();
+          expect(await hidden.getAttribute("data-max-password")).toBeNull();
         },
       );
     }, 30_000);
@@ -855,7 +855,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
             browserProxyMode: "explicit-browser-proxy",
           }),
         ).rejects.toThrow("proxy-routed");
-        expect(await input.getAttribute("data-aurotrone-password")).toBeNull();
+        expect(await input.getAttribute("data-max-password")).toBeNull();
       });
     }, 30_000);
 
@@ -900,14 +900,14 @@ describe.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
           const selected = { ...target, cdpPolicy: {}, frameSelector: "iframe#main" };
           const input = page.frameLocator("iframe#main").locator("input[type=password]");
           await expectPolicyDenied(snapshotRoleViaPlaywright({ ...selected, ssrfPolicy }));
-          expect(await input.getAttribute("data-aurotrone-password")).toBeNull();
+          expect(await input.getAttribute("data-max-password")).toBeNull();
           const scoped = await snapshotRoleViaPlaywright({
             ...selected,
             ssrfPolicy: { ...strict, allowedHostnames: ["a.example.localhost", "127.0.0.1"] },
           });
           expect(JSON.stringify(scoped)).not.toContain("SECRET-PIN");
           expect(scoped.snapshot).toContain("visible@example.test");
-          expect(await input.getAttribute("data-aurotrone-password")).toBe("");
+          expect(await input.getAttribute("data-max-password")).toBe("");
           const unguarded = await snapshotRoleViaPlaywright({
             ...target,
             cdpPolicy: {},

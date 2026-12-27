@@ -322,7 +322,7 @@ export async function inspectLocalAudioSelection(language?: string): Promise<Loc
       resolvedCommand: sherpaCommand ?? undefined,
       ready: sherpaReady,
       requestedBackend: "cpu",
-      evidence: "Aurotrone auto args omit --provider, so sherpa-onnx uses its CPU default",
+      evidence: "Max auto args omit --provider, so sherpa-onnx uses its CPU default",
       reason: sherpaReady ? undefined : "SHERPA_ONNX_MODEL_DIR is missing required model files",
       args: sherpaArgs,
     },

@@ -1,4 +1,4 @@
-import { normalizeStringifiedOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeStringifiedOptionalString } from "@max/normalization-core/string-coerce";
 import { parseDurationMs } from "../../../cli/parse-duration.js";
 import { getRecord, type LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
 import { deleteRetiredPath, moveLegacyConfigKey } from "./legacy-config-record-shared.js";
@@ -33,11 +33,11 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_SESSION: LegacyConfigMigrationSpec
       {
         path: ["session", "maintenance", "pruneDays"],
         message:
-          'session.maintenance.pruneDays was renamed to pruneAfter. Run "aurotrone doctor --fix".',
+          'session.maintenance.pruneDays was renamed to pruneAfter. Run "max doctor --fix".',
       },
       {
         path: ["session", "resetByType", "dm"],
-        message: 'session.resetByType.dm was renamed to direct. Run "aurotrone doctor --fix".',
+        message: 'session.resetByType.dm was renamed to direct. Run "max doctor --fix".',
       },
     ],
     apply: (raw, changes) => {
@@ -57,7 +57,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_SESSION: LegacyConfigMigrationSpec
       {
         path: ["session", "maintenance"],
         message:
-          'session.maintenance.rotateBytes is deprecated and ignored; run "aurotrone doctor --fix" to remove it.',
+          'session.maintenance.rotateBytes is deprecated and ignored; run "max doctor --fix" to remove it.',
         match: (value) => Object.hasOwn(getRecord(value) ?? {}, "rotateBytes"),
       },
     ],
@@ -73,13 +73,13 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_SESSION: LegacyConfigMigrationSpec
       {
         path: ["session", "maintenance"],
         message:
-          'session.maintenance.pruneAfter is a zero duration — this causes immediate deletion of eligible stale/non-preserved session entries. Run "aurotrone doctor --fix" to remove it so the documented 30d default applies.',
+          'session.maintenance.pruneAfter is a zero duration — this causes immediate deletion of eligible stale/non-preserved session entries. Run "max doctor --fix" to remove it so the documented 30d default applies.',
         match: (raw) => hasZeroDuration(raw, "pruneAfter"),
       },
       {
         path: ["session", "maintenance"],
         message:
-          'session.maintenance.resetArchiveRetention is a zero duration — this causes immediate deletion of all reset transcript archives. Run "aurotrone doctor --fix" to remove it so the keep-by-default archive retention applies.',
+          'session.maintenance.resetArchiveRetention is a zero duration — this causes immediate deletion of all reset transcript archives. Run "max doctor --fix" to remove it so the keep-by-default archive retention applies.',
         match: (raw) => hasZeroDuration(raw, "resetArchiveRetention"),
       },
     ],

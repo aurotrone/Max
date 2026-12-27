@@ -1,4 +1,4 @@
-import type { Api, Model, SimpleStreamOptions, StreamFn } from "@aurotrone/llm-core";
+import type { Api, Model, SimpleStreamOptions, StreamFn } from "@max/llm-core";
 import { getAiTransportHost } from "../host.js";
 import { resolveAnthropicTransportOptions } from "./anthropic-transport-options.js";
 import { createAnthropicMessagesTransportStreamFn } from "./anthropic-transport-stream.js";
@@ -18,9 +18,9 @@ import {
 import { resolveOpencodeSessionHeaders } from "./session-affinity.js";
 
 const SIMPLE_TRANSPORT_API_ALIAS: Record<string, Api> = {
-  "openai-completions": "aurotrone-openai-completions-transport",
-  "anthropic-messages": "aurotrone-anthropic-messages-transport",
-  "google-generative-ai": "aurotrone-google-generative-ai-transport",
+  "openai-completions": "max-openai-completions-transport",
+  "anthropic-messages": "max-anthropic-messages-transport",
+  "google-generative-ai": "max-google-generative-ai-transport",
 };
 
 type ProviderTransportStreamContext = {
@@ -222,7 +222,7 @@ export function resolvePromptCachePrewarmRefusal(
 
 export function resolveTransportAwareSimpleApi(api: Api): Api | undefined {
   if (OPENAI_RESPONSES_APIS.has(api)) {
-    const alias = `aurotrone-${api}-transport` as Api;
+    const alias = `max-${api}-transport` as Api;
     return OPENAI_RESPONSES_APIS.has(alias) ? alias : undefined;
   }
   return SIMPLE_TRANSPORT_API_ALIAS[api];
@@ -249,7 +249,7 @@ export function createTransportAwareStreamFnForModel(
 }
 
 export {
-  createSupportedTransportStreamFn as createAurotroneTransportStreamFnForModel,
+  createSupportedTransportStreamFn as createMaxTransportStreamFnForModel,
   createSupportedTransportStreamFn as createBoundaryAwareStreamFnForModel,
   createTransportAwareStreamFnForModel as buildTransportAwareSimpleStreamFn,
 };

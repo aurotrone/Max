@@ -1,10 +1,10 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it, vi } from "vitest";
 import * as sessionEventHandoff from "../auto-reply/reply/session-event-handoff.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import type { CronServiceDeps } from "../cron/service/state.js";
 import { drainSystemEvents, peekSystemEvents } from "../infra/system-events.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../plugin-sdk/session-transcript-runtime.js";
@@ -57,7 +57,7 @@ async function createNoticeFixture(deps?: Parameters<typeof createCronFixture>[2
   const config = {
     agents: { entries: { main: { model: "openai/gpt-4.1" } } },
     plugins: { enabled: false },
-  } as AurotroneConfig;
+  } as MaxConfig;
   setRuntimeConfigSnapshot(config);
   const { context } = createCronFixture(undefined, config, deps);
   const job = await context.cron.add({
@@ -101,9 +101,9 @@ it("posts a scheduled job's sign-in notice to its owner without starting another
   await expect(enqueue.mock.results[0]?.value).resolves.toEqual({ ok: true });
   const text = [
     'Automation "Health check" failed',
-    "Aurotrone couldn’t sign in to the model provider.",
-    "Check the provider account under Models in the Aurotrone app.",
-    "Aurotrone will check again on a later scheduled run.",
+    "Max couldn’t sign in to the model provider.",
+    "Check the provider account under Models in the Max app.",
+    "Max will check again on a later scheduled run.",
   ].join("\n");
   expect(enqueue).toHaveBeenCalledWith(
     text,

@@ -11,7 +11,7 @@ scenario:
       - automation.wake-and-cooldown-handling
       - channels.qa-channel-final-reply
   regressionRefs:
-    - aurotrone/aurotrone#97067
+    - max/Max#97067
   gatewayConfigPatch:
     agents:
       defaults:
@@ -134,9 +134,9 @@ flow:
               expr: "`ordinary inbound lost routing metadata: ${JSON.stringify({ prompt: normalRequest.prompt, allInputText: normalRequest.allInputText })}`"
         - set: normalRuntimeContextInput
           value:
-            expr: "(Array.isArray(normalRequest.body?.input) ? normalRequest.body.input : []).find((item) => ['developer', 'system'].includes(String(item?.role ?? '')) && Array.isArray(item?.content) && item.content.some((part) => String(part?.text ?? '').startsWith('Aurotrone runtime context:\\n') && String(part?.text ?? '').includes(config.normalRoute)))"
+            expr: "(Array.isArray(normalRequest.body?.input) ? normalRequest.body.input : []).find((item) => ['developer', 'system'].includes(String(item?.role ?? '')) && Array.isArray(item?.content) && item.content.some((part) => String(part?.text ?? '').startsWith('Max runtime context:\\n') && String(part?.text ?? '').includes(config.normalRoute)))"
         - assert:
-            expr: "Boolean(normalRuntimeContextInput) && !String(normalRequest.raw ?? '').includes('<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>') && !String(normalRequest.raw ?? '').includes('<<<END_AUROTRONE_INTERNAL_CONTEXT>>>')"
+            expr: "Boolean(normalRuntimeContextInput) && !String(normalRequest.raw ?? '').includes('<<<BEGIN_MAX_INTERNAL_CONTEXT>>>') && !String(normalRequest.raw ?? '').includes('<<<END_MAX_INTERNAL_CONTEXT>>>')"
             message:
               expr: "`ordinary inbound did not use delimiter-free application context: ${JSON.stringify({ input: normalRequest.body?.input, raw: String(normalRequest.raw ?? '').slice(0, 2000) })}`"
         - call: waitForOutboundMessage
@@ -147,4 +147,4 @@ flow:
                 params: [candidate]
                 expr: "candidate.direction === 'outbound' && candidate.conversation.kind === 'direct' && candidate.conversation.id === config.normalConversationId && String(candidate.text ?? '').trim() === config.normalMarker"
             - expr: "liveTurnTimeoutMs(env, 60000)"
-      detailsExpr: "JSON.stringify({ verdict: 'PASS', normalConversationInfoPresent: String(normalRequest.allInputText ?? '').includes('Conversation info:'), normalRawRoutePresent: String(normalRequest.allInputText ?? '').includes(config.normalRoute), runtimeContextRole: normalRuntimeContextInput.role, legacyDelimiterPresent: String(normalRequest.raw ?? '').includes('<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>'), deliveredTo: `${normalOutbound.conversation.kind}:${normalOutbound.conversation.id}`, deliveredText: normalOutbound.text })"
+      detailsExpr: "JSON.stringify({ verdict: 'PASS', normalConversationInfoPresent: String(normalRequest.allInputText ?? '').includes('Conversation info:'), normalRawRoutePresent: String(normalRequest.allInputText ?? '').includes(config.normalRoute), runtimeContextRole: normalRuntimeContextInput.role, legacyDelimiterPresent: String(normalRequest.raw ?? '').includes('<<<BEGIN_MAX_INTERNAL_CONTEXT>>>'), deliveredTo: `${normalOutbound.conversation.kind}:${normalOutbound.conversation.id}`, deliveredText: normalOutbound.text })"

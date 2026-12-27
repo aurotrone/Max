@@ -6,18 +6,18 @@ read_when:
   - An install reports a runtime compatibility warning
 ---
 
-Aurotrone reports runtime compatibility hazards after a code plugin's production
+Max reports runtime compatibility hazards after a code plugin's production
 dependencies have been materialized and before activation. The same static
 inspection is available to plugin authors without importing or running their
 plugin:
 
 ```bash
-aurotrone plugins lint --root ./my-plugin
-aurotrone plugins lint --root ./my-plugin --json
+max plugins lint --root ./my-plugin
+max plugins lint --root ./my-plugin --json
 ```
 
 Install the plugin's dependencies first. The inspection follows materialized
-production, optional, and peer dependencies, excluding the host's `aurotrone`
+production, optional, and peer dependencies, excluding the host's `max`
 peer and development dependencies. Each warning identifies its package name,
 version, source file, line, and rule. Tests, fixtures, declarations, and nested
 `node_modules` directories are not scanned as package source; each resolved
@@ -28,9 +28,9 @@ package manifests and source files. It does not say that the plugin is compatibl
 with the host. `scannedPackages` and `scannedFiles` are inspection counts.
 Missing required dependencies or peers and malformed dependency metadata make
 coverage incomplete. Optional dependencies and peers explicitly marked optional
-can be absent. An absent `aurotrone` dependency does not produce a missing-dependency
+can be absent. An absent `max` dependency does not produce a missing-dependency
 warning: the host-link owner supplies it after install checks. Existing
-Aurotrone dependency directories still undergo the normal admission checks.
+Max dependency directories still undergo the normal admission checks.
 
 ## What the warnings mean
 

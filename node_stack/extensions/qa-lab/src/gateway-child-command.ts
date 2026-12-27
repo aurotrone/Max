@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, writeSync } from "node:fs";
 import path from "node:path";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
 import {
   appendQaChildOutput,
   appendQaChildOutputTail,
@@ -44,7 +44,7 @@ export function resolveQaGatewayChildCommand(repoRoot: string): QaGatewayChildCo
   }
 
   throw new Error(
-    "Aurotrone CLI entry not found: expected scripts/run-node.mjs or dist/index.(m)js",
+    "Max CLI entry not found: expected scripts/run-node.mjs or dist/index.(m)js",
   );
 }
 
@@ -80,7 +80,7 @@ export async function runQaGatewayCliCommand(params: {
   const hasStdin = params.stdin !== undefined;
   const child = spawn(params.executablePath, [...params.argsPrefix, ...params.args], {
     cwd: params.cwd,
-    env: { ...params.env, AUROTRONE_CLI: "1" },
+    env: { ...params.env, MAX_CLI: "1" },
     detached: process.platform !== "win32",
     stdio: [hasStdin ? "pipe" : "ignore", "pipe", "pipe"],
   });
@@ -160,7 +160,7 @@ export async function runQaGatewayCliCommand(params: {
     }
     const stdoutText = readQaChildOutput(stdout);
     if (failure || exitCode !== 0) {
-      const reason = failure?.message ?? `Aurotrone CLI exited ${exitCode}`;
+      const reason = failure?.message ?? `Max CLI exited ${exitCode}`;
       const stderrText = formatQaChildOutputTail(stderr, "stderr");
       failure = createQaGatewayCliError(
         `${reason}: ${[stderrText, stdoutText].filter(Boolean).join("\n")}`,

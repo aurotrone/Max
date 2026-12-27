@@ -52,7 +52,7 @@ export async function runLiveTransportQaSuiteCommand(params: {
   }
   const credentialSource =
     options.credentialSource?.trim() ||
-    process.env.AUROTRONE_QA_CREDENTIAL_SOURCE?.trim() ||
+    process.env.MAX_QA_CREDENTIAL_SOURCE?.trim() ||
     (agentE2e ? "convex" : undefined);
   const channelDriver = resolveDedicatedChannelDriver(options.channelDriver);
   if (agentE2e && channelDriver !== "live") {
@@ -169,7 +169,7 @@ export async function runLiveTransportQaSuiteCommand(params: {
           credentialSource,
           credentialRole:
             options.credentialRole?.trim() ||
-            (agentE2e ? process.env.AUROTRONE_QA_CREDENTIAL_ROLE?.trim() || "ci" : undefined),
+            (agentE2e ? process.env.MAX_QA_CREDENTIAL_ROLE?.trim() || "ci" : undefined),
         }),
     explicitScenarioSelection: agentE2e || Boolean(options.scenarioIds?.length),
   });

@@ -209,7 +209,7 @@ it("retains an explicit native runtime while a required create is restored", () 
       agentId: params.agentId,
       message: "",
       model: "openai/available-model",
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       worktree: true,
       worktreeSource: "empty",
     },

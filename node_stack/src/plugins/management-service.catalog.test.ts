@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { joinAuroHubPluginCatalog } from "./catalog-discovery.js";
 import {
   emptyMetadataSnapshot,
@@ -63,9 +63,9 @@ const {
 } = await import("./management-service.js");
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const listLocalPlugins = (config: AurotroneConfig = {}) =>
+const listLocalPlugins = (config: MaxConfig = {}) =>
   listManagedPlugins({ config, env: {}, officialCatalog: { entries: [] } });
-const iconSources = (pluginId: string, config: AurotroneConfig = {}, env = {}) =>
+const iconSources = (pluginId: string, config: MaxConfig = {}, env = {}) =>
   resolveManagedPluginIconSources({ config, env, pluginId });
 const activityIcon = (pluginId: string, toolName?: string) =>
   resolveManagedPluginActivityIconSource({ config: {}, env: {}, pluginId, toolName });
@@ -115,7 +115,7 @@ describe("managed plugin catalog", () => {
 
   describe("authored credential validation", () => {
     const secretRef = { source: "store", provider: "default", id: "TEST_PLUGIN_KEY" };
-    const configured = (config?: Record<string, unknown>, enabled = true): AurotroneConfig => ({
+    const configured = (config?: Record<string, unknown>, enabled = true): MaxConfig => ({
       plugins: { entries: { "ref-plugin": { enabled, ...(config ? { config } : {}) } } },
     });
 
@@ -197,8 +197,8 @@ describe("managed plugin catalog", () => {
       {
         ...hostedDiffsEntry,
         name: "community/impostor",
-        aurotrone: {
-          ...hostedDiffsEntry.aurotrone,
+        max: {
+          ...hostedDiffsEntry.max,
           install: { aurohubSpec: "aurohub:community/impostor", defaultChoice: "aurohub" },
         },
       },
@@ -234,12 +234,12 @@ describe("managed plugin catalog", () => {
       aurohubUrl,
       activeRegistry,
       matches,
-      registryEnv: "AUROTRONE_AUROHUB_URL" | "AUROHUB_URL" = "AUROTRONE_AUROHUB_URL",
+      registryEnv: "MAX_AUROHUB_URL" | "AUROHUB_URL" = "MAX_AUROHUB_URL",
     ) => {
-      vi.stubEnv("AUROTRONE_AUROHUB_URL", undefined);
+      vi.stubEnv("MAX_AUROHUB_URL", undefined);
       vi.stubEnv("AUROHUB_URL", undefined);
       vi.stubEnv(registryEnv, activeRegistry);
-      const packageName = "@aurotrone/diffs";
+      const packageName = "@max/diffs";
       mockMetadata({
         enabled: false,
         id: "diffs",
@@ -389,8 +389,8 @@ describe("managed plugin catalog", () => {
           origin === "official"
             ? [
                 {
-                  name: "@aurotrone/workboard",
-                  aurotrone: {
+                  name: "@max/workboard",
+                  max: {
                     plugin: { id },
                     catalog: { featured: true },
                     icon,
@@ -432,8 +432,8 @@ describe("managed plugin catalog", () => {
   });
 
   it.each([
-    ["external publisher, including an Aurotrone package scope", "global", "aurohub", "alice", true],
-    ["Aurotrone publisher", "global", "aurohub", "Aurotrone", false],
+    ["external publisher, including an Max package scope", "global", "aurohub", "alice", true],
+    ["Max publisher", "global", "aurohub", "Max", false],
     ["unknown publisher", "global", "aurohub", undefined, false],
     ["bundled plugin", "bundled", "aurohub", "alice", false],
     ["npm scope is not publisher provenance", "global", "npm", "alice", false],
@@ -450,8 +450,8 @@ describe("managed plugin catalog", () => {
           installRecord: {
             source,
             aurohubUrl: "https://aurohub.ai",
-            aurohubPackage: "@aurotrone/workboard",
-            spec: "@aurotrone/workboard",
+            aurohubPackage: "@max/workboard",
+            spec: "@max/workboard",
           },
         }),
       );
@@ -503,7 +503,7 @@ describe("managed plugin catalog", () => {
     await listLocalPlugins();
     expect(mocks.pluginDetail).toHaveBeenCalledTimes(2);
     clearManagedPluginCatalogCache();
-    mocks.pluginDetail.mockResolvedValue({ ownerHandle: "aurotrone" });
+    mocks.pluginDetail.mockResolvedValue({ ownerHandle: "max" });
     expect((await listLocalPlugins()).plugins[0]).not.toHaveProperty("hasToolBrandIcon");
     expect(mocks.pluginDetail).toHaveBeenCalledTimes(3);
   });

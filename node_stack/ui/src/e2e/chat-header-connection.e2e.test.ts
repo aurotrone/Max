@@ -17,7 +17,7 @@ suite.define(() => {
         baseUrl: suite.server.baseUrl,
         transcriptMessages: 4,
       });
-      await page.route("**/__aurotrone__/**", async (route) => {
+      await page.route("**/__max__/**", async (route) => {
         const asset = fixture.assets.get(new URL(route.request().url()).pathname);
         if (asset) {
           await route.fulfill({ status: 200, ...asset });
@@ -38,7 +38,7 @@ suite.define(() => {
       await versions.waitFor();
       expect(await gateway.getRequests("sessions.branches.list")).toHaveLength(0);
       const capture = async (state: string, region: typeof versions) => {
-        if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+        if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
           const frame = await takeControlUiScreenshotFrame(page, region, [region], {
             elements: [region],
             animations: "disabled",
@@ -102,7 +102,7 @@ suite.define(() => {
             }
           }
         }, fixture.paneChromeSettings);
-        await page.route("**/__aurotrone__/**", async (route) => {
+        await page.route("**/__max__/**", async (route) => {
           const asset = fixture.assets.get(new URL(route.request().url()).pathname);
           if (asset) {
             await route.fulfill({ status: 200, ...asset });
@@ -142,7 +142,7 @@ suite.define(() => {
           .poll(() =>
             page.evaluate(async () => {
               if (
-                !(await indexedDB.databases()).some((db) => db.name === "aurotrone-chat-snapshots")
+                !(await indexedDB.databases()).some((db) => db.name === "max-chat-snapshots")
               ) {
                 return false;
               }
@@ -153,13 +153,13 @@ suite.define(() => {
                     reject(request.error ?? new Error("Snapshot request failed")),
                   );
                 });
-              const db = await result(indexedDB.open("aurotrone-chat-snapshots"));
+              const db = await result(indexedDB.open("max-chat-snapshots"));
               try {
                 return (
                   (await result(db.transaction("snapshots").objectStore("snapshots").count())) >
                     0 &&
                   Object.keys(localStorage).some((key) =>
-                    key.startsWith("aurotrone.control.bootRecord.v1:"),
+                    key.startsWith("max.control.bootRecord.v1:"),
                   )
                 );
               } finally {
@@ -204,7 +204,7 @@ suite.define(() => {
           await Reflect.get(pane, "sessionSnapshotStore").flush();
         });
         const capture = async (name: string) => {
-          if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
+          if (process.env.MAX_CAPTURE_UI_PROOF === "1") {
             await page.screenshot({ path: path.join(suite.artifactDir, `${face}-${name}.png`) });
           }
         };
@@ -281,7 +281,7 @@ suite.define(() => {
         // Menu visibility can precede the title's Solid commit. Measure the
         // header only after its owning pane has committed.
         await header.evaluate(async (element) => {
-          const pane = element.closest("aurotrone-chat-pane");
+          const pane = element.closest("max-chat-pane");
           if (!pane) {
             throw new Error("Header lost its owning pane");
           }

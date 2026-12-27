@@ -30,7 +30,7 @@ describe("registerNodesCli plugin registration", () => {
   });
 
   async function registerWithArgv(...args: string[]) {
-    process.argv = ["node", "aurotrone", "nodes", ...args];
+    process.argv = ["node", "max", "nodes", ...args];
     const program = new Command();
     await registerNodesCli(program);
     return program;
@@ -76,7 +76,7 @@ describe("registerNodesCli plugin registration", () => {
 
     expect(help).toContain(`--params '{"bins":["uname"]}'`);
     expect(help).not.toContain(`--params '{"name":"uname"}'`);
-    expect(help).toContain("aurotrone nodes pending");
-    expect(help).not.toContain("aurotrone nodes pairing pending");
+    expect(help).toContain("max nodes pending");
+    expect(help).not.toContain("max nodes pairing pending");
   });
 });

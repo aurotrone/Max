@@ -1,6 +1,6 @@
 import path from "node:path";
-import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
-import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { writeExternalFileWithinRoot } from "max/plugin-sdk/security-runtime";
+import { readNonBlankString } from "max/plugin-sdk/string-coerce-runtime";
 import { ensureOutputDirectory } from "./output-directories.js";
 
 export async function writeExternalFileWithinOutputRoot(params: {

@@ -3,18 +3,18 @@ import {
   asDateTimestampMs,
   isFutureDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "@aurotrone/normalization-core/number-coercion";
+} from "@max/normalization-core/number-coercion";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import { requireMaxStateDatabaseIdentity } from "../../state/max-state-db-cache.js";
 import {
-  runAurotroneStateWriteTransaction,
-  type AurotroneStateDatabase,
-  type AurotroneStateDatabaseOptions,
-} from "../../state/aurotrone-state-db.js";
+  runMaxStateWriteTransaction,
+  type MaxStateDatabase,
+  type MaxStateDatabaseOptions,
+} from "../../state/max-state-db.js";
 import { SkillUploadRequestError } from "./upload-store-error.js";
 import {
   assertNotExpired,
@@ -28,7 +28,7 @@ import {
   type SkillUploadDatabase,
 } from "./upload-store.sqlite.js";
 
-type Options = AurotroneStateDatabaseOptions & { database: AurotroneStateDatabase };
+type Options = MaxStateDatabaseOptions & { database: MaxStateDatabase };
 const MAX_ACTIVE_SKILL_UPLOADS = 32;
 
 export function beginSkillUploadInDatabase(
@@ -45,7 +45,7 @@ export function beginSkillUploadInDatabase(
   admit?: (stage: "transaction" | "commit") => void,
 ) {
   const { slug, force, sizeBytes, sha256, keyHash, ttlMs } = params;
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     admit?.("transaction");
     const createdAt = Date.now();
     const expiresAt = resolveExpiresAtMsFromDurationMs(ttlMs, { nowMs: createdAt });
@@ -132,7 +132,7 @@ export function appendSkillUploadChunkInDatabase(
 ) {
   const { uploadId, offset, decoded } = params;
   assertNotExpired(requireUploadMetadata(uploadId, options), Date.now(), options);
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     admit?.("transaction");
     const kysely = getNodeSqliteKysely<SkillUploadDatabase>(db);
     const row = requireUploadMetadataInDatabase(db, kysely, uploadId);
@@ -182,7 +182,7 @@ export function claimSkillUploadInDatabase(
 ) {
   const { uploadId, leaseOwner, installLeaseMs } = params;
   assertNotExpired(requireUploadMetadata(uploadId, options), Date.now(), options);
-  return runAurotroneStateWriteTransaction(({ db }) => {
+  return runMaxStateWriteTransaction(({ db }) => {
     const kysely = getNodeSqliteKysely<SkillUploadDatabase>(db);
     const current = executeSqliteQueryTakeFirstSync(
       db,
@@ -251,7 +251,7 @@ export function listExpiredSkillUploadsInDatabase(_input: undefined, options: Op
 }
 
 export function deleteExpiredSkillUploadInDatabase(params: { uploadId: string }, options: Options) {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     ({ db }) =>
       deleteExpiredSkillUploadUnlessLeasedInDatabase(db, {
         uploadId: params.uploadId,
@@ -265,8 +265,8 @@ export function releaseSkillUploadInDatabase(
   params: { uploadId: string; owner: string; sharedStateIdentity: string },
   options: Options,
 ): void {
-  runAurotroneStateWriteTransaction((current) => {
-    if (requireAurotroneStateDatabaseIdentity(current).key !== params.sharedStateIdentity) {
+  runMaxStateWriteTransaction((current) => {
+    if (requireMaxStateDatabaseIdentity(current).key !== params.sharedStateIdentity) {
       throw new Error("Skill upload cleanup cannot adopt a replacement shared database");
     }
     const { db } = current;

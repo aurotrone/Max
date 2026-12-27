@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import { IncomingMessage, type ServerResponse } from "node:http";
 import { Socket } from "node:net";
 import type { webhook } from "@line/bot-sdk";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
-import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
-import { createMockIncomingRequest, withServer } from "aurotrone/plugin-sdk/test-env";
-import { WEBHOOK_IN_FLIGHT_DEFAULTS } from "aurotrone/plugin-sdk/webhook-request-guards";
+import { expectDefined } from "@max/normalization-core";
+import type { ChannelInboundTurnPlan } from "max/plugin-sdk/channel-inbound";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import type { ReplyPayload } from "max/plugin-sdk/reply-runtime";
+import type { RuntimeEnv } from "max/plugin-sdk/runtime-env";
+import { createMockIncomingRequest, withServer } from "max/plugin-sdk/test-env";
+import { WEBHOOK_IN_FLIGHT_DEFAULTS } from "max/plugin-sdk/webhook-request-guards";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLineWebhookSpool } from "./webhook-spool.js";
 import { createEvent, withQueue } from "./webhook-spool.test-support.js";
@@ -56,17 +56,17 @@ function requireBot(index = 0) {
 // mock-isolation: Drive lifecycle with the fixture-owned bot instead of starting a LINE client.
 vi.mock("./bot.js", () => ({ createLineBot: createLineBotMock }));
 
-vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+vi.mock("max/plugin-sdk/runtime-env", async (importOriginal) => {
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/runtime-env")>()),
     danger: (value: unknown) => String(value),
     logVerbose: vi.fn(),
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
+vi.mock("max/plugin-sdk/webhook-ingress", async (importOriginal) => {
   return {
-    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>()),
+    ...(await importOriginal<typeof import("max/plugin-sdk/webhook-ingress")>()),
     registerWebhookTargetWithPluginRoute: registerWebhookTargetWithPluginRouteMock,
   };
 });
@@ -96,7 +96,7 @@ function dispatchInbound(
     sessionKey = "line:C1",
     ...input
   }: InboundFixture,
-  cfg: AurotroneConfig = {},
+  cfg: MaxConfig = {},
 ) {
   const onMessage = expectDefined(
     createLineBotMock.mock.calls[0]?.[0]?.onMessage,
@@ -150,7 +150,7 @@ async function expectWebhookResponse(
 ) {
   expect({
     status: response.status,
-    marker: response.headers.get("x-aurotrone-delivery-accepted"),
+    marker: response.headers.get("x-max-delivery-accepted"),
     body: await response.json(),
   }).toEqual({ status, marker, body });
   expect(response.headers.get("content-type")).toBe("application/json");
@@ -163,8 +163,8 @@ describe("monitorLineProvider lifecycle", () => {
 
   afterAll(() => {
     vi.doUnmock("./bot.js");
-    vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
-    vi.doUnmock("aurotrone/plugin-sdk/webhook-ingress");
+    vi.doUnmock("max/plugin-sdk/runtime-env");
+    vi.doUnmock("max/plugin-sdk/webhook-ingress");
     vi.doUnmock("./auto-reply-delivery.js");
     vi.resetModules();
   });
@@ -433,7 +433,7 @@ describe("monitorLineProvider lifecycle", () => {
     }
   });
 
-  it.each<[string, InboundFixture, AurotroneConfig, unknown]>([
+  it.each<[string, InboundFixture, MaxConfig, unknown]>([
     [
       "dispatcherOptions.humanDelay",
       { replyToken: "reply-token", agentId: "ops", sessionKey: "line:U1" },

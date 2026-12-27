@@ -102,7 +102,7 @@ it.each([false, true])(
     state.chatMessages = [
       {
         role: "assistant",
-        __aurotrone: { id: "message-40", seq: 40, truncated: true },
+        __max: { id: "message-40", seq: 40, truncated: true },
         content: "",
       },
       ...state.chatMessages.slice(1),

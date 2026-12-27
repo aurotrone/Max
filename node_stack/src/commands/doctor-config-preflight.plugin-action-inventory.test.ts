@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { writeAurotroneConfig } from "../config/test-helpers.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { writeMaxConfig } from "../config/test-helpers.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { runSessionTranscriptsHealth } from "../flows/doctor-health-contribution-runners.state.js";
 import {
   readDeferredPluginMigrations,
@@ -15,11 +15,11 @@ import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contra
 import { writePersistedInstalledPluginIndexInstallRecordsWithLease } from "../plugins/installed-plugin-index-records.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeMaxAgentDatabasesForTest } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { assertDoctorPreflightMigrationsComplete } from "./doctor-config-preflight-migrations.js";
@@ -37,17 +37,17 @@ const contents = (root: string, name: string) => fs.readFileSync(path.join(root,
 
 afterEach(() => {
   clearPluginDoctorContractRegistryCache();
-  closeAurotroneAgentDatabasesForTest();
-  closeAurotroneStateDatabaseForTest();
+  closeMaxAgentDatabasesForTest();
+  closeMaxStateDatabaseForTest();
 });
 
 it.each(["deferred-doctor", "doctor"] as const)(
   "keeps %s post-session execution bound to the admitted external plugin inventory",
   async (caller) => {
     await withHome(async (home) => {
-      const stateDir = path.join(home, ".aurotrone");
+      const stateDir = path.join(home, ".max");
       const bundledRoot = path.join(home, "bundled");
-      const externalRoot = path.join(home, "npm", "lib", "node_modules", "@aurotrone");
+      const externalRoot = path.join(home, "npm", "lib", "node_modules", "@max");
       const externalPath = (pluginId: string) => path.join(externalRoot, pluginId);
       for (const root of [bundledRoot, externalRoot]) {
         for (const { pluginId, id } of actions) {
@@ -62,16 +62,16 @@ it.each(["deferred-doctor", "doctor"] as const)(
             );
           fs.mkdirSync(pluginRoot, { recursive: true });
           write("package.json", {
-            name: `@aurotrone/${pluginId}`,
+            name: `@max/${pluginId}`,
             version,
             type: "commonjs",
-            aurotrone: {
+            max: {
               extensions: ["./index.cjs"],
               compat: { pluginApi: `>=${version}` },
-              build: { aurotroneVersion: version },
+              build: { maxVersion: version },
             },
           });
-          write("aurotrone.plugin.json", {
+          write("max.plugin.json", {
             id: pluginId,
             configSchema: {},
             doctorContract: { stateMigrations: [action] },
@@ -92,7 +92,7 @@ module.exports = { stateMigrations: [{
           );
         }
       }
-      const cfg: AurotroneConfig = {
+      const cfg: MaxConfig = {
         gateway: { mode: "local" },
         agents: { entries: { main: { workspace: path.join(home, "workspace") } } },
         plugins: {
@@ -101,18 +101,18 @@ module.exports = { stateMigrations: [{
           load: { paths: actions.map(({ pluginId }) => externalPath(pluginId)) },
         },
       };
-      const configPath = await writeAurotroneConfig(home, cfg);
+      const configPath = await writeMaxConfig(home, cfg);
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: stateDir,
-          AUROTRONE_CONFIG_PATH: configPath,
-          AUROTRONE_BUNDLED_PLUGINS_DIR: bundledRoot,
-          AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-          AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+          MAX_STATE_DIR: stateDir,
+          MAX_CONFIG_PATH: configPath,
+          MAX_BUNDLED_PLUGINS_DIR: bundledRoot,
+          MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+          MAX_DISABLE_BUNDLED_PLUGINS: undefined,
         },
         async () => {
           const env = process.env;
-          openAurotroneStateDatabase({ env });
+          openMaxStateDatabase({ env });
           if (caller === "deferred-doctor") {
             await withPluginLifecycleLease({ env }, (lease) =>
               writePersistedInstalledPluginIndexInstallRecordsWithLease(
@@ -121,7 +121,7 @@ module.exports = { stateMigrations: [{
                     pluginId,
                     {
                       source: "npm" as const,
-                      spec: `@aurotrone/${pluginId}@${version}`,
+                      spec: `@max/${pluginId}@${version}`,
                       version,
                       installPath: externalPath(pluginId),
                     },
@@ -137,7 +137,7 @@ module.exports = { stateMigrations: [{
                   {
                     pluginId: "codex",
                     reason: "Package convergence warning",
-                    command: "aurotrone update repair",
+                    command: "max update repair",
                     requiresStateMigration: true as const,
                   },
                 ]

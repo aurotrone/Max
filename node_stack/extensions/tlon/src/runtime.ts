@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "max/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeStore } from "max/plugin-sdk/runtime-store";
 
 const { setRuntime: setTlonRuntime, getRuntime: getTlonRuntime } =
   createPluginRuntimeStore<PluginRuntime>({

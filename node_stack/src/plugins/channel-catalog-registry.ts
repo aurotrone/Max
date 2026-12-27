@@ -1,11 +1,11 @@
-import { normalizeOptionalString as resolveOptionalString } from "@aurotrone/normalization-core/string-coerce";
+import { normalizeOptionalString as resolveOptionalString } from "@max/normalization-core/string-coerce";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   getCurrentPluginMetadataSnapshotState,
   getGatewayPluginMetadataSnapshot,
 } from "./current-plugin-metadata-state.js";
-import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverMaxPlugins, type PluginDiscoveryResult } from "./discovery.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "./installed-plugin-index-record-reader.js";
 import { resolveInstalledPluginIndexStorePath } from "./installed-plugin-index-store-path.js";
 import { resolvePluginTrust } from "./installed-plugin-record-match.js";
@@ -42,7 +42,7 @@ export function listChannelCatalogEntries(
   const installRecords =
     params.installRecords ?? (discovery ? undefined : resolveInstallRecords(params));
   if (!discovery) {
-    discovery = discoverAurotronePlugins({
+    discovery = discoverMaxPlugins({
       workspaceDir: params.workspaceDir,
       env: params.env,
       extraPaths: params.extraPaths,
@@ -108,7 +108,7 @@ function resolveInstallRecords(
     return loadInstalledPluginIndexInstallRecordsSync(params.env ? { env: params.env } : {});
   } catch (error) {
     log.warn(
-      "Channel catalog could not load plugin installation records; installed channels may be missing. Run aurotrone doctor to inspect plugin state.",
+      "Channel catalog could not load plugin installation records; installed channels may be missing. Run max doctor to inspect plugin state.",
       { error },
     );
     return undefined;

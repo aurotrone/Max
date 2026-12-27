@@ -1,6 +1,6 @@
-import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
-import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { isPromiseLike } from "@max/normalization-core/promise-like";
+import { normalizeOptionalString } from "@max/normalization-core/string-coerce";
+import { resolveSendableOutboundReplyParts } from "max/plugin-sdk/reply-payload";
 import { markdownToIR } from "../../packages/markdown-core/src/ir.js";
 import { detectToolCallShapedText } from "../../packages/tool-call-repair/src/index.js";
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
@@ -30,7 +30,7 @@ import {
   extractStandaloneMessageToolText,
   shouldSuppressSourceReplyOutput,
   isOpenAiCompletionsAssistantMessage,
-  isSubscribeTranscriptOnlyAurotroneAssistantMessage,
+  isSubscribeTranscriptOnlyMaxAssistantMessage,
   resolveAssistantStreamBlockIndex,
   resolveAssistantStreamItemId,
   scopeAssistantMessageToStreamBlock,
@@ -71,7 +71,7 @@ export function handleMessageStart(
   sourceMessageId?: string,
 ) {
   const msg = evt.message;
-  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyAurotroneAssistantMessage(msg)) {
+  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyMaxAssistantMessage(msg)) {
     return;
   }
 
@@ -107,7 +107,7 @@ export function handleMessageEnd(
     ctx.state.lastAssistant = undefined;
     return;
   }
-  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyAurotroneAssistantMessage(msg)) {
+  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyMaxAssistantMessage(msg)) {
     return;
   }
 
@@ -343,8 +343,8 @@ export function handleMessageEnd(
     (preparedReply.terminalReply.disposition !== "visible" || !cleanedText.trim()) &&
     mediaUrls.length === 0 &&
     !parsedText.audioAsVoice &&
-    !assistantMessage.aurotroneDelivery?.audioAsVoice &&
-    !assistantMessage.aurotroneDelivery?.tts?.text?.trim();
+    !assistantMessage.maxDelivery?.audioAsVoice &&
+    !assistantMessage.maxDelivery?.tts?.text?.trim();
   ctx.state.keptAnswer = addsNothing ? ctx.state.inputAnswer : undefined;
   if (
     !addsNothing &&

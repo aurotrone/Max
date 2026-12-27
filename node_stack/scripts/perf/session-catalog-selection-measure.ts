@@ -8,10 +8,10 @@ import path from "node:path";
 import { constants, monitorEventLoopDelay, PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn, setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import type { SessionCatalog } from "../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import type { MaxConfig } from "../../src/config/types.max.js";
 import type { GatewayRequestContext } from "../../src/gateway/server-methods/types.js";
 import type { SessionCatalogProvider } from "../../src/plugins/session-catalog.js";
 import { writeGatewayGcTraceMarker, readGatewayGcTrace } from "../lib/gateway-bench-profile.ts";
@@ -63,19 +63,19 @@ if (values["state-dir"]) {
 for (const directory of ["home", "tmp"]) {
   mkdirSync(path.join(stateDir, directory));
 }
-const configPath = path.join(stateDir, "aurotrone.json");
+const configPath = path.join(stateDir, "max.json");
 const agents = ["main", "work"];
 for (let index = 2; index < integer("agents", 2); index++) {
   agents.push(`work-${index}`);
 }
-const cfg: AurotroneConfig = {
+const cfg: MaxConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agents.map((id) => [id, {}])) },
   plugins: { enabled: false },
 };
 writeFileSync(configPath, JSON.stringify(cfg));
 process.env = {
   ...createGatewayBenchEnv(path.join(stateDir, "home"), configPath, { startupTrace: false }),
-  AUROTRONE_STATE_DIR: stateDir,
+  MAX_STATE_DIR: stateDir,
   TMPDIR: process.env.TMPDIR,
 };
 const profilePath = path.join(stateDir, "allocation.heapprofile");
@@ -87,8 +87,8 @@ const [
   { setRuntimeConfigSnapshot },
   { replaceSessionEntrySync },
   { writeSessionEntry },
-  { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
-  { closeAurotroneStateDatabaseAsync },
+  { runMaxAgentWriteTransaction, closeMaxAgentDatabasesAsync },
+  { closeMaxStateDatabaseAsync },
   { createSessionRowProjection },
   { bindSessionRowProjection },
   { sessionCatalogHandlers },
@@ -104,8 +104,8 @@ const [
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/aurotrone-agent-db.js"),
-  import("../../src/state/aurotrone-state-db.js"),
+  import("../../src/state/max-agent-db.js"),
+  import("../../src/state/max-state-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-row-projection-access.js"),
   import("../../src/gateway/server-methods/session-catalog.js"),
@@ -324,7 +324,7 @@ const observer = new PerformanceObserver((list) =>
 const loop = monitorEventLoopDelay({ resolution: 1 });
 try {
   for (const agentId of agents) {
-    runAurotroneAgentWriteTransaction(
+    runMaxAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < sessionsPerAgent; index++) {
           writeSessionEntry(database, keyFor(agentId, index), entryFor(agentId, index));
@@ -730,6 +730,6 @@ try {
   }
   retireSessionCatalogLists(cfg);
   projection?.dispose();
-  await closeAurotroneAgentDatabasesAsync();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxAgentDatabasesAsync();
+  await closeMaxStateDatabaseAsync();
 }

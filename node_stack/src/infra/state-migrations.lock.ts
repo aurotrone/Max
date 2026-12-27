@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { closeAurotroneStateDatabaseWorkersByPathAsync } from "../state/aurotrone-state-db-cache.js";
-import { openAurotroneStateDatabaseForDoctor } from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { closeMaxStateDatabaseWorkersByPathAsync } from "../state/max-state-db-cache.js";
+import { openMaxStateDatabaseForDoctor } from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { formatErrorMessage } from "./errors.js";
 import { formatGatewayLockFailure } from "./gateway-lock-diagnostics.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -24,7 +24,7 @@ type LegacyMigrationStateLockOptions = {
 export async function withLegacyMigrationStateLock(
   options: LegacyMigrationStateLockOptions,
 ): Promise<MigrationMessages> {
-  const env = { ...(options.env ?? process.env), AUROTRONE_STATE_DIR: options.stateDir };
+  const env = { ...(options.env ?? process.env), MAX_STATE_DIR: options.stateDir };
   let lock: Awaited<ReturnType<typeof acquireGatewayLock>>;
   try {
     lock = await acquireGatewayLock({
@@ -37,7 +37,7 @@ export async function withLegacyMigrationStateLock(
   } catch (error) {
     const detail = options.formatAcquireError?.(error) ?? formatGatewayLockFailure(error);
     const guidance =
-      options.retryGuidance ?? "Resolve the lock failure, then run `aurotrone doctor --fix` again.";
+      options.retryGuidance ?? "Resolve the lock failure, then run `max doctor --fix` again.";
     return {
       changes: [],
       warnings: [`Failed migrating ${options.label}: ${detail}. ${guidance}`],
@@ -54,11 +54,11 @@ export async function withLegacyMigrationStateLock(
   let releaseError: unknown;
   try {
     result = await lock.run(async () => {
-      const statePath = resolveAurotroneStateSqlitePath(env);
+      const statePath = resolveMaxStateSqlitePath(env);
       if (hasUpdateDoctorMigrationCapture() && existsSync(statePath)) {
-        await closeAurotroneStateDatabaseWorkersByPathAsync(statePath);
+        await closeMaxStateDatabaseWorkersByPathAsync(statePath);
         lock.assertCurrent();
-        await openAurotroneStateDatabaseForDoctor({ env });
+        await openMaxStateDatabaseForDoctor({ env });
         lock.assertCurrent();
       }
       return options.run(env);

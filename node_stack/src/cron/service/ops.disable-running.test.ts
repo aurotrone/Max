@@ -5,9 +5,9 @@ import {
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../../test-utils/max-test-state.js";
 import { createTestCronOperatorSource } from "../execution-context.test-support.js";
 import { retireActiveCronTaskRunTracking } from "./active-run-cancellation.js";
 import { resolveCronOperatorExecutionRevision } from "./jobs-tool-policy.js";
@@ -17,10 +17,10 @@ import { run } from "./ops-run.js";
 import { createCronRunFixture, createHeldCronRunner } from "./ops.test-support.js";
 
 const fixtures = setupCronRegressionFixtures({ prefix: "cron-disable-running-" });
-let profiles: AurotroneTestState | undefined;
+let profiles: MaxTestState | undefined;
 let owners: { alice: string; bob: string };
 beforeEach(async () => {
-  profiles = await createAurotroneTestState({ scenario: "minimal" });
+  profiles = await createMaxTestState({ scenario: "minimal" });
   owners = {
     alice: ensureProfileForEmail("alice@example.test").id,
     bob: ensureProfileForEmail("bob@example.test").id,

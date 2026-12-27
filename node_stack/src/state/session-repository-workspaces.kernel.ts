@@ -16,9 +16,9 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { ensureSessionRepositoryWorkspaceSchema } from "./aurotrone-state-db-schema-additive.js";
-import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
-import type { DB, SessionRepositoryWorkspaces } from "./aurotrone-state-db.generated.js";
+import { ensureSessionRepositoryWorkspaceSchema } from "./max-state-db-schema-additive.js";
+import { tableExists } from "./max-state-db-schema-helpers.js";
+import type { DB, SessionRepositoryWorkspaces } from "./max-state-db.generated.js";
 import {
   assertRepositoryWorkspaceDiskIdentity,
   requireRepositoryWorkspaceDiskAuthority,
@@ -59,7 +59,7 @@ const findByOwner = createSqliteQueryCache((db) =>
   ),
 );
 const manifestPattern = /^sha256:[a-f0-9]{64}$/u;
-const resultRefPattern = /^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u;
+const resultRefPattern = /^refs\/max\/worker-results\/[A-Za-z0-9-]+$/u;
 
 function bounded(value: string, field: string, limit: number): string {
   const result = value.trim();
@@ -158,7 +158,7 @@ export function createSessionRepositoryWorkspaceInDatabase(
     }
     return { ...changed(db, existing), changed: false };
   }
-  const branchPrefix = input.branchPrefix ?? "aurotrone";
+  const branchPrefix = input.branchPrefix ?? "max";
   if (branch === undefined && !REPOSITORY_BRANCH_PREFIX_PATTERN.test(branchPrefix)) {
     throw new Error("Repository branch prefix is invalid");
   }

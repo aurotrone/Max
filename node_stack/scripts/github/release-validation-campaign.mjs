@@ -1,4 +1,4 @@
-const CAMPAIGN_SCHEMA = "aurotrone.release-validation-campaign/v1";
+const CAMPAIGN_SCHEMA = "max.release-validation-campaign/v1";
 const CAMPAIGN_LABEL = "release-validation";
 const FINDING_LABEL = "release-validation-finding";
 const CAMPAIGN_LABEL_COLOR = "0E8A16";
@@ -8,7 +8,7 @@ const BETA_TAG_PATTERN = /^v(\d{4})\.(\d+)\.(\d+)-beta\.([1-9]\d*)$/u;
 const STABLE_TAG_PATTERN = /^v(\d{4})\.(\d+)\.(\d+)$/u;
 const FULL_SHA_PATTERN = /^[0-9a-f]{40}$/u;
 const PLACEHOLDER_PATTERN = /\{\{([A-Z0-9_]+)\}\}/gu;
-const ALLOWED_PLACEHOLDERS = new Set(["AUROTRONE", "RESTART_GATEWAY"]);
+const ALLOWED_PLACEHOLDERS = new Set(["MAX", "RESTART_GATEWAY"]);
 
 function labelName(label) {
   return typeof label === "string" ? label : label?.name;
@@ -46,7 +46,7 @@ function validateBetaBody(body, { tag, stableTrain, releaseUrl, releaseCommit, g
     throw new Error("Release-validation campaign body exceeds the issue-body safety limit");
   }
 
-  const marker = `<!-- aurotrone-release-validation:${stableTrain} -->`;
+  const marker = `<!-- max-release-validation:${stableTrain} -->`;
   const requiredOnce = [
     marker,
     `- Current beta: [${tag}](${releaseUrl})`,
@@ -106,7 +106,7 @@ export function validateReleaseValidationCampaignArtifact(
     throw new Error(`Campaign artifact stable train ${stableTrain} does not match ${tag}`);
   }
   const releaseUrl = requireString(artifact.releaseUrl, "releaseUrl");
-  const expectedReleaseUrl = `https://github.com/aurotrone/aurotrone/releases/tag/${tag}`;
+  const expectedReleaseUrl = `https://github.com/max/Max/releases/tag/${tag}`;
   if (releaseUrl !== expectedReleaseUrl) {
     throw new Error(`Campaign artifact release URL must be ${expectedReleaseUrl}`);
   }
@@ -149,7 +149,7 @@ export function validateReleaseValidationCampaignArtifact(
     throw new Error("Campaign artifact guidance main SHA does not match the workflow checkout");
   }
   const title = requireString(artifact.title, "title");
-  const expectedTitle = `Aurotrone ${parsedTag.displayVersion} beta feedback`;
+  const expectedTitle = `Max ${parsedTag.displayVersion} beta feedback`;
   if (title !== expectedTitle) {
     throw new Error(`Campaign artifact title must be ${expectedTitle}`);
   }
@@ -180,13 +180,13 @@ async function ensureLabel({ github, owner, repo, name, color, description }) {
 }
 
 function hasMarker(issue, stableTrain) {
-  return issue.body?.includes(`<!-- aurotrone-release-validation:${stableTrain} -->`);
+  return issue.body?.includes(`<!-- max-release-validation:${stableTrain} -->`);
 }
 
 function hasLegacyMarker(issue, stableTrain) {
   const escapedTrain = stableTrain.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
   return new RegExp(
-    `<!-- aurotrone-release-validation:${escapedTrain}-beta\\.[1-9]\\d* -->`,
+    `<!-- max-release-validation:${escapedTrain}-beta\\.[1-9]\\d* -->`,
     "u",
   ).test(issue.body ?? "");
 }
@@ -300,7 +300,7 @@ export async function runReleaseValidationCampaignPublish({
     repo,
     name: CAMPAIGN_LABEL,
     color: CAMPAIGN_LABEL_COLOR,
-    description: "Canonical Aurotrone release-validation campaign",
+    description: "Canonical Max release-validation campaign",
   });
   await ensureLabel({
     github,

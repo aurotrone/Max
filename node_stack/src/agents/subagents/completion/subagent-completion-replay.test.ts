@@ -1,4 +1,4 @@
-import { isRecord } from "@aurotrone/normalization-core/record-coerce";
+import { isRecord } from "@max/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../../../test/helpers/temp-dir.js";
@@ -9,13 +9,13 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import { throwCollectedErrors } from "../../../infra/error-graph-internal.js";
-import { resolvePreferredAurotroneTmpDir } from "../../../infra/tmp-aurotrone-dir.js";
+import { resolvePreferredMaxTmpDir } from "../../../infra/tmp-max-dir.js";
 import {
   getActiveGatewayRootWorkCount,
   waitForGatewayRootWorkIdle,
 } from "../../../process/gateway-work-admission.js";
-import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
-import * as stateDb from "../../../state/aurotrone-state-db.js";
+import { closeMaxAgentDatabasesAsync } from "../../../state/max-agent-db.js";
+import * as stateDb from "../../../state/max-state-db.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { loadSubagentRegistryFromSqlite } from "../registry/subagent-registry-state.fixture.test-support.js";
@@ -29,15 +29,15 @@ import {
 
 const tempDirs = createTempDirTracker();
 
-const env = captureEnv(["AUROTRONE_STATE_DIR"]);
+const env = captureEnv(["MAX_STATE_DIR"]);
 const settle = settleSubagentRegistryPersistenceWork;
 beforeEach(() => {
   if (tempDirs.dirs.size > 0) {
     throw new Error("Previous completion replay fixture cleanup is incomplete");
   }
   setTestEnvValue(
-    "AUROTRONE_STATE_DIR",
-    tempDirs.make("aurotrone-completion-replay-", resolvePreferredAurotroneTmpDir()),
+    "MAX_STATE_DIR",
+    tempDirs.make("max-completion-replay-", resolvePreferredMaxTmpDir()),
   );
   config.setRuntimeConfigSnapshot({});
 });
@@ -55,11 +55,11 @@ afterEach(async () => {
   if (getActiveGatewayRootWorkCount() === 0) {
     await collect(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeAurotroneAgentDatabasesAsync(dir);
+        await closeMaxAgentDatabasesAsync(dir);
       }
-      await stateDb.closeAurotroneStateDatabaseAsync();
+      await stateDb.closeMaxStateDatabaseAsync();
       subagentRuns.clear();
-      stateDb.closeAurotroneStateDatabaseForTest();
+      stateDb.closeMaxStateDatabaseForTest();
       config.clearRuntimeConfigSnapshot();
       await collect(tempDirs.cleanup);
       env.restore();

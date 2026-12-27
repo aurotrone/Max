@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import {
   resolveAuthStoreReadOnlyValidUntil,
   resolveStoredCredentialReadOnlyAvailability,
 } from "./read-only-availability.js";
 import type { AuthProfileStore } from "./types.js";
 
-const cfg = { secrets: { providers: { vault: { source: "env" } } } } satisfies AurotroneConfig;
+const cfg = { secrets: { providers: { vault: { source: "env" } } } } satisfies MaxConfig;
 const missingRef = (id: string) => ({ source: "env" as const, provider: "vault", id });
 type AvailabilityParams = Parameters<typeof resolveStoredCredentialReadOnlyAvailability>[0];
 function expectAvailability(

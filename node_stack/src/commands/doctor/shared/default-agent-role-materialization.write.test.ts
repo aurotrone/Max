@@ -4,22 +4,22 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createConfigIO, resetConfigRuntimeState } from "../../../config/io.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import { makeCronJob } from "../../../cron/delivery.test-helpers.js";
 import { cronStoreKey } from "../../../cron/store/key.js";
 import { replaceCronRows } from "../../../cron/store/row-codec.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
 import {
-  closeAurotroneStateDatabaseForTest,
-  openAurotroneStateDatabase,
-} from "../../../state/aurotrone-state-db.js";
+  closeMaxStateDatabaseForTest,
+  openMaxStateDatabase,
+} from "../../../state/max-state-db.js";
 import { createCanonicalAgentConfigFixture } from "../../../test-utils/config-roster.js";
 
 const roots: string[] = [];
 
-function configIO(root: string, env: NodeJS.ProcessEnv = { HOME: root, AUROTRONE_TEST_FAST: "1" }) {
+function configIO(root: string, env: NodeJS.ProcessEnv = { HOME: root, MAX_TEST_FAST: "1" }) {
   return createConfigIO({
-    configPath: path.join(root, "aurotrone.json"),
+    configPath: path.join(root, "max.json"),
     env,
     homedir: () => root,
     observe: false,
@@ -32,10 +32,10 @@ async function setupConfig(
   envOverrides: NodeJS.ProcessEnv = {},
   files: Record<string, string> = {},
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-default-roles-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "max-default-roles-"));
   roots.push(root);
-  const configPath = path.join(root, "aurotrone.json");
-  const env: NodeJS.ProcessEnv = { HOME: root, AUROTRONE_TEST_FAST: "1", ...envOverrides };
+  const configPath = path.join(root, "max.json");
+  const env: NodeJS.ProcessEnv = { HOME: root, MAX_TEST_FAST: "1", ...envOverrides };
   for (const [name, contents] of Object.entries(files)) {
     await fs.writeFile(path.join(root, name), contents, "utf8");
   }
@@ -45,7 +45,7 @@ async function setupConfig(
 }
 
 afterEach(async () => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   resetConfigRuntimeState();
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
@@ -85,7 +85,7 @@ describe("default role materialization authored writes", () => {
       explicitSetValueSource: doctorCandidate,
     });
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf-8")) as AurotroneConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf-8")) as MaxConfig;
     expect(persisted.agents?.defaults?.model).toBe("${DEFAULT_MODEL}");
     expect(persisted.agents?.entries?.ops?.workspace).toBe("/srv/ops");
     expect(persisted.agents?.ownership).toBe("explicit");
@@ -144,7 +144,7 @@ describe("default role materialization authored writes", () => {
       { baseSnapshot: snapshot, allowedAgentRosterRemovals: ["ops"] },
     );
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
     expect(persisted.agents?.entries?.research?.workspace).toBe("/srv/fleet/research");
   });
 
@@ -173,10 +173,10 @@ describe("default role materialization authored writes", () => {
       agents: { list: [{ id: "ops", default: true }, { id: "research" }] },
     }));
     const storePath = path.join(root, "custom-cron", "jobs.json");
-    env.AUROTRONE_STATE_DIR = root;
+    env.MAX_STATE_DIR = root;
     writeConfigMachineState("cron.store", storePath, { env });
     const storeKey = cronStoreKey(storePath);
-    const database = openAurotroneStateDatabase({ env }).db;
+    const database = openMaxStateDatabase({ env }).db;
     replaceCronRows(database, storeKey, {
       version: 1,
       jobs: [makeCronJob({ id: "ownerless" }), makeCronJob({ id: "owned", agentId: "research" })],
@@ -188,7 +188,7 @@ describe("default role materialization authored writes", () => {
     });
     const beforeConfig = await fs.readFile(configPath, "utf8");
     const readRows = () =>
-      openAurotroneStateDatabase({ env })
+      openMaxStateDatabase({ env })
         .db.prepare(
           "SELECT * FROM cron_jobs WHERE store_key IN (?, ?) ORDER BY store_key, sort_order, job_id",
         )
@@ -210,7 +210,7 @@ describe("default role materialization authored writes", () => {
     await expect(write).rejects.toMatchObject({
       code: "CONFIG_WRITE_REJECTED",
       refusal: "cron-owner-safety",
-      message: expect.stringContaining("aurotrone doctor --fix"),
+      message: expect.stringContaining("max doctor --fix"),
     });
     await expect(fs.readFile(configPath, "utf8")).resolves.toBe(beforeConfig);
     expect(readRows()).toEqual(beforeRows);
@@ -258,7 +258,7 @@ describe("default role materialization authored writes", () => {
       { baseSnapshot: canonical, explicitSetPaths: [["gateway", "port"]] },
     );
 
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as MaxConfig;
     expect(persisted.gateway?.port).toBe(19001);
     expect(persisted.agents?.ownership).toBe("explicit");
     expect(persisted.agents?.entries?.research).not.toHaveProperty("default");

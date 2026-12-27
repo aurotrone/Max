@@ -1,4 +1,4 @@
-import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { runMaxStateWriteTransaction } from "../state/max-state-db.js";
 import {
   replacePendingDeliveryQueueEntryInDatabase,
   movePendingDeliveryQueueEntryNamespaceInDatabase,
@@ -20,7 +20,7 @@ export function replacePendingDeliveryQueueEntry(
   },
   context?: DeliveryQueueStateContext,
 ): boolean {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => replacePendingDeliveryQueueEntryInDatabase(database, params),
     { env: resolveDeliveryQueueStateEnv(params.stateDir, context) },
     { operationLabel: "replace pending delivery queue entry" },
@@ -31,7 +31,7 @@ export function movePendingDeliveryQueueEntryNamespace(
   params: MovePendingDeliveryQueueEntryNamespaceParams,
   context?: DeliveryQueueStateContext,
 ): "moved" | "source-changed" | "destination-exists" | "staging-missing" {
-  return runAurotroneStateWriteTransaction(
+  return runMaxStateWriteTransaction(
     (database) => movePendingDeliveryQueueEntryNamespaceInDatabase(database, params),
     { env: resolveDeliveryQueueStateEnv(params.stateDir, context) },
     { operationLabel: "migrate delivery queue namespace" },

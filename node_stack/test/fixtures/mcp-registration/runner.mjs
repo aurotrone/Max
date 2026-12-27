@@ -36,11 +36,11 @@ fs.writeFileSync(
     name: "mcp-registration-fixture",
     version: "0.0.0",
     main: "index.cjs",
-    aurotrone: { extensions: ["./index.cjs"] },
+    max: { extensions: ["./index.cjs"] },
   }),
 );
 fs.writeFileSync(
-  path.join(pluginDir, "aurotrone.plugin.json"),
+  path.join(pluginDir, "max.plugin.json"),
   JSON.stringify({
     id,
     name: "Native MCP registration fixture",
@@ -62,7 +62,7 @@ fs.writeFileSync(
     },
   }),
 );
-const configFile = path.join(stateDir, "aurotrone.json");
+const configFile = path.join(stateDir, "max.json");
 fs.writeFileSync(
   configFile,
   JSON.stringify({
@@ -123,10 +123,10 @@ const transport = new StdioClientTransport({
   stderr: "pipe",
   env: {
     HOME: path.join(root, "home"),
-    AUROTRONE_STATE_DIR: stateDir,
-    AUROTRONE_CONFIG_PATH: configFile,
-    AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    ...(sdkHost ? { AUROTRONE_DEV_SOURCE_ROOT: sdkHost } : {}),
+    MAX_STATE_DIR: stateDir,
+    MAX_CONFIG_PATH: configFile,
+    MAX_DISABLE_BUNDLED_PLUGINS: "1",
+    ...(sdkHost ? { MAX_DEV_SOURCE_ROOT: sdkHost } : {}),
   },
 });
 const client = new Client(

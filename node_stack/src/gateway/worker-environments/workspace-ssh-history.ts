@@ -32,7 +32,7 @@ export function createSshWorkspaceHistoryTransfer(params: {
 }) {
   const remoteGitPackPath = path.posix.join(
     path.posix.dirname(params.remoteWorkspaceDir),
-    `.aurotrone-result-${randomBytes(16).toString("hex")}.pack`,
+    `.max-result-${randomBytes(16).toString("hex")}.pack`,
   );
   let captureStarted = false;
   let gitHistory: WorkerWorkspaceGitHistory | undefined;

@@ -1,6 +1,6 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { resolveAgentSessionDirsFromAgentsDirSync } from "../../agents/session-dirs.js";
 import {
   readDatabasePathIdentitySync,
@@ -10,19 +10,19 @@ import {
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  AUROTRONE_AGENT_SCHEMA_VERSION,
-  type AurotroneRegisteredAgentDatabase,
-} from "../../state/aurotrone-agent-db-contract.js";
-import type { AgentDatabaseRegistryMutation } from "../../state/aurotrone-agent-db-registry-listing.js";
-import { matchesAgentDatabaseReadCandidatePath } from "../../state/aurotrone-agent-db-resources.js";
+  MAX_AGENT_SCHEMA_VERSION,
+  type MaxRegisteredAgentDatabase,
+} from "../../state/max-agent-db-contract.js";
+import type { AgentDatabaseRegistryMutation } from "../../state/max-agent-db-registry-listing.js";
+import { matchesAgentDatabaseReadCandidatePath } from "../../state/max-agent-db-resources.js";
 import {
-  createAurotroneAgentDatabasePathMatcher,
-  isIncognitoAurotroneAgentSqlitePath,
+  createMaxAgentDatabasePathMatcher,
+  isIncognitoMaxAgentSqlitePath,
   type AgentDatabasePathIdentity,
-} from "../../state/aurotrone-agent-db.paths.js";
+} from "../../state/max-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../legacy.default-agent-owner.js";
-import type { AurotroneConfig } from "../types.aurotrone.js";
+import type { MaxConfig } from "../types.max.js";
 import { resolveSqliteAgentId } from "./session-accessor.sqlite-scope-helpers.js";
 import {
   listSqliteTargetCandidatePathsForSessionStorePath,
@@ -70,7 +70,7 @@ import {
 
 export type SessionStoreTargetPreparationRequest =
   | { storePath: string; captureIdentity?: false }
-  | { config: AurotroneConfig; agentIds: string[]; env: NodeJS.ProcessEnv; captureIdentity?: false }
+  | { config: MaxConfig; agentIds: string[]; env: NodeJS.ProcessEnv; captureIdentity?: false }
   | ({ inventory: true; captureIdentity?: false } & CapturedSessionStoreTargetInventory)
   | {
       observePaths: {
@@ -98,7 +98,7 @@ export type SessionStoreTargetPreparationRequest =
 export function prepareSessionStoreTargetCandidates(request: SessionStoreTargetPreparationRequest) {
   if ("observePaths" in request) {
     const input = request.observePaths;
-    const paths = createAurotroneAgentDatabasePathMatcher(input.observations);
+    const paths = createMaxAgentDatabasePathMatcher(input.observations);
     if (!paths.isCurrent()) {
       throw new Error("Session store changed while preparing its metadata. Retry the request.");
     }
@@ -337,7 +337,7 @@ export function createSessionStoreRegistryMutationFilter(params: {
 }) {
   return (
     mutation: AgentDatabaseRegistryMutation,
-    entries: readonly AurotroneRegisteredAgentDatabase[] | undefined,
+    entries: readonly MaxRegisteredAgentDatabase[] | undefined,
   ) =>
     mutation.sources.every((source) => {
       const sameCapturedRegistration = params.captured.some(
@@ -358,7 +358,7 @@ export function createSessionStoreRegistryMutationFilter(params: {
       );
       if (
         mutation.kind === "upsert" &&
-        source.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION &&
+        source.schemaVersion === MAX_AGENT_SCHEMA_VERSION &&
         (sameCapturedRegistration ||
           params.preparedSources.some(
             (prepared) =>
@@ -428,7 +428,7 @@ function qualifySessionStoreTargetInventory(
     const target = resolveUnsuffixedSqliteTargetFromSessionStorePath(storePath);
     if (
       selection === undefined &&
-      agentIds.some((agentId) => isIncognitoAurotroneAgentSqlitePath(target.path, { agentId, env }))
+      agentIds.some((agentId) => isIncognitoMaxAgentSqlitePath(target.path, { agentId, env }))
     ) {
       throw new Error("Incognito session discovery requires its process-held owner");
     }
@@ -473,7 +473,7 @@ function qualifySessionStoreTargetInventory(
 }
 
 export function prepareSessionStoreTargetInventory(
-  cfg: AurotroneConfig,
+  cfg: MaxConfig,
   inputAgentIds: readonly string[],
   inputEnv?: NodeJS.ProcessEnv,
   selection?: SessionStoreTargetInventoryRequest["selection"],
@@ -596,7 +596,7 @@ export function readSessionStoreTargetInventory(
                 physical,
                 {
                   agentId: physical.agentId,
-                  path: isIncognitoAurotroneAgentSqlitePath(physical.storePath, {
+                  path: isIncognitoMaxAgentSqlitePath(physical.storePath, {
                     agentId: physical.agentId,
                     env,
                   })

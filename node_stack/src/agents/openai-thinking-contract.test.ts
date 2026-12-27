@@ -1,12 +1,12 @@
-import { createLlmRuntime } from "@aurotrone/ai";
-import { Agent, type StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createLlmRuntime } from "@max/ai";
+import { Agent, type StreamFn } from "max/plugin-sdk/agent-core";
 import {
   type Context,
   type Model,
   type SimpleStreamOptions,
   streamSimple,
-} from "aurotrone/plugin-sdk/llm";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+} from "max/plugin-sdk/llm";
+import { withServer } from "max/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import {
   resolveSupportedThinkingLevelFromProfile,
@@ -57,7 +57,7 @@ describe("OpenAI thinking contract", () => {
       provider: "openai",
       model: model.id,
       catalog: [model],
-      agentRuntime: "aurotrone",
+      agentRuntime: "max",
       providerPolicySource: openAIThinkingPolicyRegistry(),
     });
     const level = resolveSupportedThinkingLevelFromProfile(profile, "high");
@@ -83,7 +83,7 @@ describe("OpenAI thinking contract", () => {
   });
 
   it.each([
-    { agentRuntime: "aurotrone", nativeUltra: false },
+    { agentRuntime: "max", nativeUltra: false },
     { agentRuntime: "codex", nativeUltra: true },
   ])("honors Max opt-out with $agentRuntime Ultra provenance", ({ agentRuntime, nativeUltra }) => {
     const profile = resolveThinkingProfile({
@@ -219,7 +219,7 @@ describe("OpenAI thinking contract", () => {
         thinkingLevel,
         thinkingExplicit,
       });
-      expect(payload).not.toHaveProperty("aurotroneThinkingExplicit");
+      expect(payload).not.toHaveProperty("maxThinkingExplicit");
       expect(payload.chat_template_kwargs).toMatchObject({ enable_thinking: enabled });
       if (expectedEffort) {
         expect(payload.chat_template_kwargs).toMatchObject({ reasoning_effort: expectedEffort });
@@ -301,7 +301,7 @@ describe("OpenAI thinking contract", () => {
         mode: "standalone",
       });
       expect(completions).not.toHaveProperty("chat_template_kwargs.reasoning_effort");
-      expect(completions).not.toHaveProperty("aurotroneThinkingExplicit");
+      expect(completions).not.toHaveProperty("maxThinkingExplicit");
     },
   );
 
@@ -493,11 +493,11 @@ async function captureHttpProviderPayload(params: {
         providerStream(requestModel, context, {
           ...options,
           ...(params.thinkingExplicit !== undefined
-            ? { aurotroneThinkingExplicit: params.thinkingExplicit }
+            ? { maxThinkingExplicit: params.thinkingExplicit }
             : {}),
           apiKey: "synthetic-test-key",
           ...(params.reasoningSummary ? { reasoningSummary: params.reasoningSummary } : {}),
-        } as SimpleStreamOptions & { aurotroneThinkingExplicit?: boolean });
+        } as SimpleStreamOptions & { maxThinkingExplicit?: boolean });
       const wrapped = { streamFn };
       if (params.provider) {
         applyExtraParamsToAgent(

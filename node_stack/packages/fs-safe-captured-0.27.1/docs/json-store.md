@@ -1,13 +1,13 @@
 # JSON store
 
-`jsonStore` is exported from `@aurotrone/fs-safe/store`. It is the single-path
+`jsonStore` is exported from `@max/fs-safe/store`. It is the single-path
 convenience wrapper for `fileStore(...).json(...)`: a small read-modify-write
 handle around a single JSON file. It bakes in atomic writes, explicit fallback
 reads, and optional cross-process locking via
 [`acquireFileLock`](sidecar-lock.md).
 
 ```ts
-import { jsonStore } from "@aurotrone/fs-safe/store";
+import { jsonStore } from "@max/fs-safe/store";
 
 const settings = jsonStore<{ theme: "light" | "dark"; volume: number }>({
   filePath: "/var/lib/app/settings.json",
@@ -22,7 +22,7 @@ If you already have a store/root context, prefer binding the JSON file from that
 store:
 
 ```ts
-import { fileStore } from "@aurotrone/fs-safe/store";
+import { fileStore } from "@max/fs-safe/store";
 
 const files = fileStore({ rootDir: "/var/lib/app", private: true });
 const settings = files.json<Settings>("settings.json", { lock: true });

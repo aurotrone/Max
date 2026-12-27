@@ -1,7 +1,7 @@
-import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
-import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
+import { createDeferred } from "max/plugin-sdk/extension-shared";
+import { DEFAULT_ACCOUNT_ID } from "max/plugin-sdk/setup";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
+import type { MSTeamsConfig, MaxConfig } from "../runtime-api.js";
 import { msteamsSetupWizard } from "./setup-surface.js";
 
 const hasConfiguredMSTeamsCredentials = vi.hoisted(() => vi.fn());
@@ -27,7 +27,7 @@ vi.mock("./oauth.js", async (importOriginal) => {
   return { ...actual, loginMSTeamsDelegated };
 });
 
-function teamsConfig(msteams: MSTeamsConfig): AurotroneConfig {
+function teamsConfig(msteams: MSTeamsConfig): MaxConfig {
   return { channels: { msteams } };
 }
 

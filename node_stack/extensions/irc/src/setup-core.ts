@@ -2,16 +2,16 @@ import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "aurotrone/plugin-sdk/channel-setup";
-import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
-import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+} from "max/plugin-sdk/channel-setup";
+import { parseTcpPort } from "max/plugin-sdk/number-runtime";
+import { normalizeAccountId } from "max/plugin-sdk/routing";
 import {
   applyAccountNameToChannelSection,
   createSetupInputPresenceValidator,
   createTopLevelChannelAllowFromSetter,
   createTopLevelChannelDmPolicySetter,
   patchScopedAccountConfig,
-} from "aurotrone/plugin-sdk/setup";
+} from "max/plugin-sdk/setup";
 import type { CoreConfig, IrcAccountConfig, IrcNickServConfig } from "./types.js";
 
 const channel = "irc" as const;

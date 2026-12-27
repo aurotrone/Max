@@ -1,4 +1,4 @@
-import { readSessionMessageIdentity } from "@aurotrone/gateway-client/browser";
+import { readSessionMessageIdentity } from "@max/gateway-client/browser";
 import type { Accessor } from "solid-js";
 import { CHAT_PENDING_INPUT_MESSAGE_PREFIX } from "../../../../../packages/gateway-protocol/src/schema/chat-history-constants.js";
 import { unwrapToolCallForDisplay } from "../../../../../src/agents/tool-display-call.js";

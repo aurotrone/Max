@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { BrowserConfig, BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
-import { withEnv, withTempDir } from "aurotrone/plugin-sdk/test-env";
-import { resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { BrowserConfig, BrowserProfileConfig } from "max/plugin-sdk/config-contracts";
+import { withEnv, withTempDir } from "max/plugin-sdk/test-env";
+import { resolveUserPath } from "max/plugin-sdk/text-utility-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   getManagedBrowserMissingDisplayError,
@@ -14,7 +14,7 @@ import {
 } from "./config.js";
 import { getBrowserProfileCapabilities } from "./profile-capabilities.js";
 
-const BROWSER_HEADLESS_ENV_KEY = "AUROTRONE_BROWSER_HEADLESS";
+const BROWSER_HEADLESS_ENV_KEY = "MAX_BROWSER_HEADLESS";
 
 function resolveRequiredProfile(config: BrowserConfig, profileName: string) {
   const profile = resolveProfile(resolveBrowserConfig(config), profileName);
@@ -67,7 +67,7 @@ describe("browser config", () => {
         cdpUrl,
         attachOnly: true,
         headless: true,
-        driver: "aurotrone",
+        driver: "max",
       });
       expect(profile.executablePath).toBeUndefined();
       expect(isLocalManagedProfile(profile)).toBe(false);
@@ -161,7 +161,7 @@ describe("browser config", () => {
       "__proto__",
       "constructor",
       "user",
-      "aurotrone",
+      "max",
       "chrome",
     ]);
     expect(Object.getPrototypeOf(resolved.profiles)).toBe(Object.prototype);
@@ -191,8 +191,8 @@ describe("browser config", () => {
       sweepMinutes: 5,
     });
     expect(resolveProfile(resolved, resolved.defaultProfile)).toMatchObject({
-      name: "aurotrone",
-      driver: "aurotrone",
+      name: "max",
+      driver: "max",
       engine: "chromium",
       cdpPort: 18800,
       cdpUrl: "http://127.0.0.1:18800",
@@ -239,7 +239,7 @@ describe("browser config", () => {
     }
   });
 
-  it.each(["extension", "aurotrone"] as const)(
+  it.each(["extension", "max"] as const)(
     "reserves explicit %s ports before relay allocation",
     (driver) => {
       const resolved = resolveBrowserConfig(withProfile("pinned", { driver, cdpPort: 18799 }));
@@ -273,12 +273,12 @@ describe("browser config", () => {
 
   it("normalizes config without reading or rewriting the relay secret", async () => {
     const content = `${"a1".repeat(32)}\n`;
-    await withTempDir("aurotrone-config-relay-", async (dir) => {
+    await withTempDir("max-config-relay-", async (dir) => {
       const stateDir = fs.realpathSync(dir);
       const credentials = path.join(stateDir, "credentials");
       fs.mkdirSync(credentials, { mode: 0o700 });
       const secretPath = path.join(credentials, "browser-extension-relay.secret");
-      withEnv({ AUROTRONE_STATE_DIR: stateDir, AUROTRONE_OAUTH_DIR: credentials }, () => {
+      withEnv({ MAX_STATE_DIR: stateDir, MAX_OAUTH_DIR: credentials }, () => {
         const withoutSecret = resolveBrowserConfig(undefined);
         fs.writeFileSync(secretPath, content, { flag: "wx", mode: 0o600 });
         expect(resolveBrowserConfig(undefined)).toEqual(withoutSecret);
@@ -295,7 +295,7 @@ describe("browser config", () => {
 
     resolved.extensionRelayInternalTokens.chrome = "process-only-token";
     expect(resolveProfile(resolved, "chrome")?.cdpUrl).toBe(
-      `http://aurotrone-internal:process-only-token@127.0.0.1:${resolved.extensionRelayDefaultPort}`,
+      `http://max-internal:process-only-token@127.0.0.1:${resolved.extensionRelayDefaultPort}`,
     );
   });
 
@@ -311,11 +311,11 @@ describe("browser config", () => {
     ["19001", undefined, 19003, 19012],
     [undefined, 19011, 19013, 19022],
   ] as const)("derives ports from env=%s gateway.port=%s", (env, port, controlPort, cdpPort) => {
-    withEnv({ AUROTRONE_GATEWAY_PORT: env }, () => {
+    withEnv({ MAX_GATEWAY_PORT: env }, () => {
       const resolved = resolveBrowserConfig(undefined, { gateway: { port } });
       expect(resolved.controlPort).toBe(controlPort);
       expect(resolveProfile(resolved, "chrome-relay")).toBe(null);
-      expect(resolveProfile(resolved, "aurotrone")).toMatchObject({
+      expect(resolveProfile(resolved, "max")).toMatchObject({
         cdpPort,
         cdpUrl: `http://127.0.0.1:${cdpPort}`,
       });
@@ -345,7 +345,7 @@ describe("browser config", () => {
   );
 
   it("supports explicit CDP URLs for the default profile", () => {
-    expect(resolveRequiredProfile({ cdpUrl: "http://example.com:9222" }, "aurotrone")).toMatchObject(
+    expect(resolveRequiredProfile({ cdpUrl: "http://example.com:9222" }, "max")).toMatchObject(
       {
         cdpPort: 9222,
         cdpUrl: "http://example.com:9222",
@@ -402,19 +402,19 @@ describe("browser config", () => {
     };
 
     it.each<[BrowserConfig, string, boolean, string, string?, boolean?]>([
-      [{}, "aurotrone", true, "default"],
+      [{}, "max", true, "default"],
       [withProfile("remote", { cdpUrl: "http://10.0.0.42:9222" }), "remote", false, "default"],
       [
-        withProfile("aurotrone", { cdpPort: 18800, headless: false }, { headless: true }),
-        "aurotrone",
+        withProfile("max", { cdpPort: 18800, headless: false }, { headless: true }),
+        "max",
         false,
         "profile",
       ],
-      [{ headless: false }, "aurotrone", false, "config"],
-      [withProfile("aurotrone", { cdpPort: 18800, headless: false }), "aurotrone", true, "env", "1"],
+      [{ headless: false }, "max", false, "config"],
+      [withProfile("max", { cdpPort: 18800, headless: false }), "max", true, "env", "1"],
       [
-        withProfile("aurotrone", { cdpPort: 18800, headless: false }, { headless: false }),
-        "aurotrone",
+        withProfile("max", { cdpPort: 18800, headless: false }, { headless: false }),
+        "max",
         true,
         "request",
         "0",
@@ -437,7 +437,7 @@ describe("browser config", () => {
 
     it("returns an actionable error only when headed mode is explicitly selected", () => {
       const defaultResolved = resolveBrowserConfig({});
-      const defaultProfile = resolveProfile(defaultResolved, "aurotrone")!;
+      const defaultProfile = resolveProfile(defaultResolved, "max")!;
       expect(
         getManagedBrowserMissingDisplayError(defaultResolved, defaultProfile, {
           platform: "linux",
@@ -446,16 +446,16 @@ describe("browser config", () => {
       ).toBeNull();
 
       const profileResolved = resolveBrowserConfig(
-        withProfile("aurotrone", { cdpPort: 18800, headless: false }),
+        withProfile("max", { cdpPort: 18800, headless: false }),
       );
-      const profile = resolveProfile(profileResolved, "aurotrone")!;
+      const profile = resolveProfile(profileResolved, "max")!;
       expect(
         getManagedBrowserMissingDisplayError(profileResolved, profile, {
           platform: "linux",
           env: noDisplayEnv,
         }),
       ).toMatchObject({
-        message: expect.stringContaining("browser.profiles.aurotrone.headless=false"),
+        message: expect.stringContaining("browser.profiles.max.headless=false"),
         headlessSource: "profile",
       });
 
@@ -482,7 +482,7 @@ describe("browser config", () => {
     {
       name: "preserves wss:// cdpUrl with query params for the default profile",
       config: { cdpUrl: "wss://connect.browserbase.com?apiKey=test-key" },
-      profileName: "aurotrone",
+      profileName: "max",
       expected: {
         cdpUrl: "wss://connect.browserbase.com/?apiKey=test-key",
         cdpHost: "connect.browserbase.com",
@@ -504,26 +504,26 @@ describe("browser config", () => {
     },
     {
       name: "URL with non-default port wins over cdpPort",
-      config: withProfile("aurotrone", { cdpPort: 18800, cdpUrl: "http://127.0.0.1:9222" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpPort: 18800, cdpUrl: "http://127.0.0.1:9222" }),
+      profileName: "max",
       expected: { cdpPort: 9222, cdpUrl: "http://127.0.0.1:9222" },
     },
     {
       name: "URL with explicit default port :80 wins over cdpPort",
-      config: withProfile("aurotrone", { cdpPort: 18800, cdpUrl: "http://127.0.0.1:80" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpPort: 18800, cdpUrl: "http://127.0.0.1:80" }),
+      profileName: "max",
       expected: { cdpPort: 80, cdpUrl: "http://127.0.0.1:80" },
     },
     {
       name: "URL without port defers to cdpPort",
-      config: withProfile("aurotrone", { cdpPort: 18800, cdpUrl: "http://127.0.0.1" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpPort: 18800, cdpUrl: "http://127.0.0.1" }),
+      profileName: "max",
       expected: { cdpPort: 18800, cdpUrl: "http://127.0.0.1:18800" },
     },
     {
       name: "URL without port and no cdpPort falls back to protocol default",
-      config: withProfile("aurotrone", { cdpUrl: "https://remote-browser.example.com" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpUrl: "https://remote-browser.example.com" }),
+      profileName: "max",
       expected: { cdpPort: 443, cdpUrl: "https://remote-browser.example.com" },
     },
     {
@@ -543,14 +543,14 @@ describe("browser config", () => {
     },
     {
       name: "IPv6 URL without port defers to cdpPort",
-      config: withProfile("aurotrone", { cdpPort: 18800, cdpUrl: "http://[::1]" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpPort: 18800, cdpUrl: "http://[::1]" }),
+      profileName: "max",
       expected: { cdpPort: 18800, cdpUrl: "http://[::1]:18800" },
     },
     {
       name: "IPv6 URL with explicit port wins over cdpPort",
-      config: withProfile("aurotrone", { cdpPort: 18800, cdpUrl: "http://[::1]:9222" }),
-      profileName: "aurotrone",
+      config: withProfile("max", { cdpPort: 18800, cdpUrl: "http://[::1]:9222" }),
+      profileName: "max",
       expected: { cdpPort: 9222, cdpUrl: "http://[::1]:9222" },
     },
     {
@@ -578,26 +578,26 @@ describe("browser config", () => {
   ] as const)("preserves explicit default port and URL details: %s", (cdpUrl, cdpPort) => {
     expect(
       resolveRequiredProfile(
-        withProfile("aurotrone", { cdpPort: 18800, cdpUrl, driver: "aurotrone" }),
-        "aurotrone",
+        withProfile("max", { cdpPort: 18800, cdpUrl, driver: "max" }),
+        "max",
       ),
     ).toMatchObject({ cdpPort, cdpUrl });
   });
 
   it("userinfo colons without a URL port defer to cdpPort", () => {
-    const config = withProfile("aurotrone", {
+    const config = withProfile("max", {
       cdpPort: 18800,
       cdpUrl: "http://user:pass@127.0.0.1/json/version",
-      driver: "aurotrone",
+      driver: "max",
     });
-    expect(resolveRequiredProfile(config, "aurotrone")).toMatchObject({
+    expect(resolveRequiredProfile(config, "max")).toMatchObject({
       cdpPort: 18800,
       cdpUrl: "http://user:pass@127.0.0.1:18800/json/version",
     });
   });
 
-  it("rejects aurotrone profiles without cdpPort or cdpUrl", () => {
-    const resolved = resolveBrowserConfig(withProfile("bad", { driver: "aurotrone" }));
+  it("rejects max profiles without cdpPort or cdpUrl", () => {
+    const resolved = resolveBrowserConfig(withProfile("bad", { driver: "max" }));
     expect(() => resolveProfile(resolved, "bad")).toThrow("must define cdpPort or cdpUrl");
   });
 
@@ -799,7 +799,7 @@ describe("browser config", () => {
     const existingSession = resolveProfile(resolved, "chrome-live")!;
     expect(getBrowserProfileCapabilities(existingSession).usesChromeMcp).toBe(true);
 
-    const managed = resolveProfile(resolved, "aurotrone")!;
+    const managed = resolveProfile(resolved, "max")!;
     expect(getBrowserProfileCapabilities(managed).usesChromeMcp).toBe(false);
 
     const work = resolveProfile(resolved, "work")!;

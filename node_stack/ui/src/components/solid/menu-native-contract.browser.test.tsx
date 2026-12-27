@@ -21,7 +21,7 @@ import {
   trigger,
 } from "../../test-helpers/solid-menu.tsx";
 import { waitForSolid } from "../../test-helpers/solid-settle.ts";
-import { ModalDialog, type AurotroneModalDialog } from "../modal-dialog.tsx";
+import { ModalDialog, type MaxModalDialog } from "../modal-dialog.tsx";
 import { Icon } from "./icon.tsx";
 import { Kbd } from "./kbd.tsx";
 import { LazyViewError } from "./lazy-view-error.tsx";
@@ -66,7 +66,7 @@ afterEach(async () => {
 
 it("releases and reacquires compact Versions demand when its rendered section changes", async () => {
   const changed = vi.fn();
-  const menu = document.createElement("aurotrone-chat-header-session-menu");
+  const menu = document.createElement("max-chat-header-session-menu");
   const versions = {
     branches: [],
     query: { status: "ready" as const },
@@ -675,7 +675,7 @@ function positionTrigger(style: Partial<CSSStyleDeclaration>) {
   Object.assign(trigger().style, { position: "fixed" }, style);
 }
 
-const modalDialog = (host: AurotroneModalDialog) =>
+const modalDialog = (host: MaxModalDialog) =>
   host.querySelector<HTMLDialogElement>(":scope > .oc-modal-dialog")!;
 const makeElement = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -698,7 +698,7 @@ function renderModal(
   initialFocus?: () => HTMLElement,
   container?: HTMLElement,
 ) {
-  let handle!: AurotroneModalDialog;
+  let handle!: MaxModalDialog;
   const view = render(
     () => (
       <ModalDialog label={label} initialFocus={initialFocus} ref={(value) => (handle = value)}>

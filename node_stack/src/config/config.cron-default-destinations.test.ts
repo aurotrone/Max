@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { CronConfig } from "./types.cron.js";
 import { validateConfigObject, validateConfigObjectWithPlugins } from "./validation.js";
-import { AurotroneSchema } from "./zod-schema.js";
+import { MaxSchema } from "./zod-schema.js";
 
 const unknownChannel = (channel: string) =>
   `unknown channel id: ${channel} (install its channel plugin or correct this setting)`;
 
 function validateCron(cron: CronConfig) {
   return validateConfigObjectWithPlugins(
-    { agents: { entries: { aurotrone: {} } }, cron, plugins: { enabled: false } },
+    { agents: { entries: { max: {} } }, cron, plugins: { enabled: false } },
     {
       pluginMetadataSnapshot: {
         manifestRegistry: {
@@ -83,7 +83,7 @@ describe("cron default destination channels", () => {
 
 describe("cron.agents keys", () => {
   it("rejects keys that resolve to the same agent id", () => {
-    const result = AurotroneSchema.safeParse({
+    const result = MaxSchema.safeParse({
       cron: {
         agents: {
           Ops: { delivery: { channel: "telegram", to: "1" } },

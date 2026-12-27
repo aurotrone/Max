@@ -158,7 +158,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
   });
 
   it("joins FIFO signal consumption through close and keeps a queued Stop over a later update", async () => {
-    process.env.AUROTRONE_SUPERVISOR_MODE = "external";
+    process.env.MAX_SUPERVISOR_MODE = "external";
     const first = createDeferredCore<null>();
     const second = createDeferredCore<null>();
     const closing = createLifecycleGate();
@@ -342,7 +342,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
   it.each(["settled", "rejected", "retired"] as const)(
     "joins the system-service helper until %s",
     async (outcome) => {
-      process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+      process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
       restartProcess.mockReturnValue({ mode: "supervised" });
       const helper = createLifecycleGate();
       const closing = createDeferredCore<"closed">();
@@ -476,8 +476,8 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
     "leaves restart ownership with the launcher after installation replacement=%s",
     async (replaced) => {
       fixtures.setPlatform("darwin");
-      process.env.AUROTRONE_LAUNCHER_IPC = "1";
-      process.env.AUROTRONE_LAUNCHD_LABEL = "ai.aurotrone.gateway";
+      process.env.MAX_LAUNCHER_IPC = "1";
+      process.env.MAX_LAUNCHD_LABEL = "ai.max.gateway";
       restartProcess.mockReturnValue({ mode: "supervised", exitCode: 0 });
       const nativeHandoff = vi.spyOn(loopExit, "waitForLaunchdRestartHandoff");
       try {
@@ -523,7 +523,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
             ? untrackedOwner
             : undefined;
       if (supervised) {
-        process.env.AUROTRONE_SYSTEMD_UNIT = "aurotrone-gateway.service";
+        process.env.MAX_SYSTEMD_UNIT = "max-gateway.service";
       }
       restartProcess.mockReturnValue(restart);
       const closing = createLifecycleGate();
@@ -571,7 +571,7 @@ export function registerGatewayRequestTests(fixtures: UpdateRespawnFixtures): vo
           );
           if (!supervised) {
             expect(gatewayLog.error).toHaveBeenCalledWith(
-              expect.stringContaining("aurotrone gateway run"),
+              expect.stringContaining("max gateway run"),
             );
           }
           if (owner) {

@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { collectPluginReloadTargets } from "../cli/update-cli/update-command-plugin-records.js";
 import { maybeRepairBundledPluginLoadPaths } from "../commands/doctor/shared/bundled-plugin-load-paths.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import type { MaxConfig } from "../config/types.max.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
 import { createInstalledPluginOwnershipResolver } from "./installed-plugin-package-ownership.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -32,18 +32,18 @@ describe("plugin sync bundled load paths", () => {
   ] as const)(
     "$channel sync of a $source install leaves the shape Doctor keeps",
     async ({ channel, source }) => {
-      await withAurotroneTestState({ label: "bundled-load-paths" }, async (state) => {
-        const current = state.path("aurotrone");
-        const previous = state.path("previous-aurotrone");
+      await withMaxTestState({ label: "bundled-load-paths" }, async (state) => {
+        const current = state.path("max");
+        const previous = state.path("previous-max");
         for (const root of [current, previous]) {
-          writeJsonFile(path.join(root, "package.json"), { name: "aurotrone" });
+          writeJsonFile(path.join(root, "package.json"), { name: "max" });
           writeCohortPackage(path.join(root, "dist", "extensions", "brave"), "brave");
         }
-        vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(`${current}/`).href);
+        vi.stubGlobal("__maxStandaloneRootUrl", pathToFileURL(`${current}/`).href);
         const bundledPath = path.join(current, "dist", "extensions", "brave");
         const previousPath = path.join(previous, "dist", "extensions", "brave");
         bundledSources.set("brave", { pluginId: "brave", localPath: bundledPath });
-        const config: AurotroneConfig = {
+        const config: MaxConfig = {
           plugins: {
             load: {
               paths: [source === "linked" ? previousPath : state.path("linked-plugin")],
@@ -59,7 +59,7 @@ describe("plugin sync bundled load paths", () => {
                       installPath: source === "path" ? bundledPath : previousPath,
                       version: "2026.11.10",
                     }
-                  : { source, spec: "@aurotrone/brave", installPath: state.path("npm", "brave") },
+                  : { source, spec: "@max/brave", installPath: state.path("npm", "brave") },
             },
           },
         };

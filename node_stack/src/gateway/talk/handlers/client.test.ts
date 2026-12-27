@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as nextEventLoopTurn } from "node:timers/promises";
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   awaitGateBeforeSettlement,
@@ -115,7 +115,7 @@ vi.mock("../../../agents/bootstrap-files.js", () => ({
   resolveBootstrapFilesForRun: async () => [],
 }));
 
-const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
+const envSnapshot = captureEnv(["MAX_STATE_DIR"]);
 const sessionKey = "agent:main:main";
 const sessionId = "voice-transcript-session";
 let tempDir: string;
@@ -289,7 +289,7 @@ function callTool(control: ReturnType<ReturnType<typeof toolBrowser>["control"]>
   control.onToolCall?.({
     itemId: "item-selection",
     callId: "call-selection",
-    name: "aurotrone_agent_consult",
+    name: "max_agent_consult",
     args: { question: "Change voice and keep working" },
   });
 }
@@ -355,9 +355,9 @@ beforeEach(async () => {
   resetGatewayWorkAdmission();
   ownedVoiceSessionId = undefined;
   tempDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-talk-transcript-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "max-talk-transcript-")),
   );
-  setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
+  setTestEnvValue("MAX_STATE_DIR", tempDir);
   setRuntimeConfigSnapshot({ agents: { defaults: { model: "anthropic/claude-opus-4-6" } } });
   await replaceSessionEntry({ agentId: "main", sessionKey }, { sessionId, updatedAt: Date.now() });
 });

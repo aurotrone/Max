@@ -65,7 +65,7 @@ if (!customElements.get("mcp-app-view")) {
   customElements.define("mcp-app-view", TestMcpAppView);
 }
 
-type BoardWidgetCell = HTMLElementTagNameMap["aurotrone-board-widget-cell"];
+type BoardWidgetCell = HTMLElementTagNameMap["max-board-widget-cell"];
 
 function widget(overrides: Partial<BoardWidget> = {}): BoardWidget {
   return boardWidget({
@@ -462,7 +462,7 @@ describe("board MCP App cell lifecycle", () => {
     const view = app(cell)!;
     const teardown = vi.spyOn(view, "teardown").mockImplementation(() => retired.promise);
     view.dispatchEvent(
-      new CustomEvent("aurotrone-mcp-app-view-expired", { bubbles: true, composed: true }),
+      new CustomEvent("max-mcp-app-view-expired", { bubbles: true, composed: true }),
     );
     await settle(cell);
     expect(teardown).toHaveBeenCalled();

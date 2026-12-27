@@ -9,14 +9,14 @@ import { readDarwinProcessCommand } from "./darwin-process-command.js";
 it.runIf(process.platform === "darwin")(
   "inspects exact child arguments and selected environment on the main thread and a Worker",
   async ({ signal }) => {
-    const args = ["/app with spaces/aurotrone.mjs", "", '"quoted"', "工作"];
+    const args = ["/app with spaces/max.mjs", "", '"quoted"', "工作"];
     const script = "process.on('message', () => process.exit(0)); process.send('ready');";
     const argv = [process.execPath, "--eval", script, "--", ...args];
     const expected = { argv, executable: process.execPath, serviceMarker: "fixture" };
     const child = spawn(process.execPath, argv.slice(1), {
       env: {
         ...process.env,
-        AUROTRONE_SERVICE_MARKER: "fixture",
+        MAX_SERVICE_MARKER: "fixture",
         UNRELATED_PRIVATE_VALUE: "must-not-escape",
       },
       stdio: ["ignore", "ignore", "pipe", "ipc"],
@@ -83,7 +83,7 @@ it.runIf(
     !(process.arch === "x64" && os.cpus()[0]?.model.includes("Apple")),
 )("reads a system command whose argument image may omit its environment", async () => {
   const child = spawn("/bin/sleep", ["30"], {
-    env: { ...process.env, AUROTRONE_SERVICE_MARKER: "fixture" },
+    env: { ...process.env, MAX_SERVICE_MARKER: "fixture" },
     stdio: "ignore",
   });
   try {

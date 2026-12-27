@@ -3,12 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
 import * as logger from "../logger.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool as createExecToolImpl } from "./bash-tools.exec-run.js";
@@ -111,15 +111,15 @@ beforeEach(() => {
     "USERPROFILE",
     "HOMEDRIVE",
     "HOMEPATH",
-    "AUROTRONE_HOME",
-    "AUROTRONE_STATE_DIR",
+    "MAX_HOME",
+    "MAX_STATE_DIR",
     "SHELL",
   ]);
-  tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-exec-security-floor-"));
+  tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "max-exec-security-floor-"));
   setTestEnvValue("HOME", tempRoot);
   setTestEnvValue("USERPROFILE", tempRoot);
-  setTestEnvValue("AUROTRONE_HOME", tempRoot);
-  setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempRoot, "state"));
+  setTestEnvValue("MAX_HOME", tempRoot);
+  setTestEnvValue("MAX_STATE_DIR", path.join(tempRoot, "state"));
   if (process.platform === "win32") {
     const parsed = path.parse(tempRoot);
     setTestEnvValue("HOMEDRIVE", parsed.root.slice(0, 2));
@@ -135,7 +135,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   envSnapshot.restore();
   if (tempRoot) {
     fs.rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
@@ -444,7 +444,7 @@ it("honors normalized auto mode before elevated full bypass", async () => {
 
 it("keeps default reviewer settings and cancellation scoped to each execution", async () => {
   const reviewer = { model: "synthetic/reviewer-first" };
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     tools: { exec: { reviewer: { model: "synthetic/reviewer-global" } } },
     agents: { entries: { main: { tools: { exec: { reviewer } } } } },
   };

@@ -35,9 +35,9 @@ function createGitFixture(base: string, options: { partial?: boolean } = {}) {
   git(base, "init", "--bare", "--initial-branch=main", remote);
   git(remote, "config", "uploadpack.allowFilter", "true");
   git(source, "init", "--initial-branch=main");
-  git(source, "config", "user.name", "Aurotrone Test");
-  git(source, "config", "user.email", "aurotrone@example.com");
-  commitFile(source, "package.json", JSON.stringify({ name: "aurotrone", version: "2026.9.1" }));
+  git(source, "config", "user.name", "Max Test");
+  git(source, "config", "user.email", "max@example.com");
+  commitFile(source, "package.json", JSON.stringify({ name: "max", version: "2026.9.1" }));
   git(source, "remote", "add", "origin", remote);
   git(source, "push", "--set-upstream", "origin", "main");
   git(
@@ -110,7 +110,7 @@ it("distinguishes a stale cached ref from an unreachable remote during a dry-run
   const stale = await inspectFailure(checkout);
   expect(stale.message).toContain("cached origin/main differs from current remote origin/main");
   expect(stale.message).toContain("dry-run leaves local refs and objects unchanged");
-  expect(stale.message).toContain("aurotrone update will fetch and validate the selected target");
+  expect(stale.message).toContain("max update will fetch and validate the selected target");
   expect(stale.message).not.toContain("Check Git remote access");
   expect(git(checkout, "rev-parse", "origin/main")).toBe(cachedBefore);
 
@@ -176,7 +176,7 @@ it.each(["incompatible", "compatible", "uncached"] as const)(
     commitFile(
       source,
       "package.json",
-      JSON.stringify({ name: "aurotrone", engines: { node: engine } }),
+      JSON.stringify({ name: "max", engines: { node: engine } }),
     );
     git(source, "push", "origin", "main");
     if (scenario !== "uncached") {
@@ -223,10 +223,10 @@ it.each([
   ["blank sha", true, null, "blank"],
 ] as const)("inspects --sha (%s)", async (_name, shouldRestart, requestedChannel, mode) => {
   const { checkout, source } = createGitFixture(tempDirs.make("git-sha-preview-"));
-  commitFile(source, "package.json", '{"name":"aurotrone","engines":{"node":">=999.0.0"}}');
+  commitFile(source, "package.json", '{"name":"max","engines":{"node":">=999.0.0"}}');
   const pinned = git(source, "rev-parse", "HEAD");
   const sha = mode === "blank" ? "   " : pinned;
-  commitFile(source, "package.json", '{"name":"aurotrone","engines":{"node":">=24.0.0"}}');
+  commitFile(source, "package.json", '{"name":"max","engines":{"node":">=24.0.0"}}');
   git(source, "push", "origin", "main");
   git(checkout, "fetch", "origin");
   vi.spyOn(databaseContexts, "inspectUpdateDatabaseContexts").mockResolvedValue({

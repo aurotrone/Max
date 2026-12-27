@@ -1,5 +1,5 @@
 import { ChannelType } from "discord-api-types/v10";
-import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MaxConfig } from "max/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   auditDiscordChannelPermissionsWithFetcher as auditPermissions,
@@ -7,12 +7,12 @@ import {
 } from "./audit-core.js";
 
 const fetchPermissions = vi.fn();
-function legacyConfig(channels: Record<string, { allow: boolean }>): AurotroneConfig {
+function legacyConfig(channels: Record<string, { allow: boolean }>): MaxConfig {
   return {
     channels: { discord: { guilds: { "123": { channels } } } },
-  } as unknown as AurotroneConfig;
+  } as unknown as MaxConfig;
 }
-function audit(channelIds: string[], cfg: AurotroneConfig) {
+function audit(channelIds: string[], cfg: MaxConfig) {
   return auditPermissions({
     cfg,
     token: "t",

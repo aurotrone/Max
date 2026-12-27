@@ -1,9 +1,9 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "@aurotrone/normalization-core/string-coerce";
+} from "@max/normalization-core/string-coerce";
 import { resolveThinkingSelectionForModel, type ThinkLevel } from "../../../auto-reply/thinking.js";
-import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../../config/types.max.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
 import { isCatalogOnlyProfileDefault } from "../../../plugins/provider-manifest-defaults.js";
 import type { ProviderRuntimeModel } from "../../../plugins/provider-runtime-model.types.js";
@@ -50,7 +50,7 @@ export function resolveEmbeddedRuntimePluginPreparation(
 
 export function resolveEmbeddedRuntimePluginSelections(input: {
   run: RunEmbeddedAgentParamsWithSessionFile;
-  config: AurotroneConfig;
+  config: MaxConfig;
   agentId: string;
   manifestPlugins: PluginMetadataSnapshot;
   requestedModel: ReturnType<typeof resolveInitialEmbeddedRunModel>;

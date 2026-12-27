@@ -1,10 +1,10 @@
-import type { FsSafeNativeMode } from "@aurotrone/fs-safe/config";
+import type { FsSafeNativeMode } from "@max/fs-safe/config";
 import {
   FsSafeError,
   type FsSafeErrorCode,
   type FsSafeErrorDetails,
-} from "@aurotrone/fs-safe/errors";
-import { readSecretFileSync, type SecretFileReadOptions } from "@aurotrone/fs-safe/secret";
+} from "@max/fs-safe/errors";
+import { readSecretFileSync, type SecretFileReadOptions } from "@max/fs-safe/secret";
 import { withWorkerFsSafeNativeMode } from "./worker-fs-safe.js";
 import { encodeNativeWorkerFailure, type NativeWorkerFailure } from "./worker-native-error.js";
 import { serveWorkerTasks } from "./worker-task-server.js";

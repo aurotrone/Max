@@ -19,14 +19,14 @@ native command registration refresh the channel.
 
 ### Group bot identity
 
-In groups and forum topics, an explicit mention of the configured bot handle addresses the selected Aurotrone agent. An example handle is `@my_bot`. This holds even when the agent persona name differs from the Telegram username. Group silence policy still applies to unrelated traffic, but the bot handle itself is never "someone else."
+In groups and forum topics, an explicit mention of the configured bot handle addresses the selected Max agent. An example handle is `@my_bot`. This holds even when the agent persona name differs from the Telegram username. Group silence policy still applies to unrelated traffic, but the bot handle itself is never "someone else."
 
 <Tabs>
   <Tab title="DM policy">
     `channels.telegram.dmPolicy` (default `pairing`) and `channels.telegram.allowFrom` follow the shared [DM policies](/channels/pairing#dm-policies). Telegram specifics:
 
-    - `allowFrom` accepts numeric Telegram user IDs. `telegram:` / `tg:` prefixes are accepted and normalized. Setup asks for numeric IDs only; `aurotrone doctor --fix` resolves older `@username` entries to numeric IDs (best-effort, requires a bot token).
-    - `dmPolicy: "allowlist"` with empty `allowFrom` is rejected by config validation. `aurotrone doctor --fix` can recover pairing-store entries into `allowFrom` for allowlist flows.
+    - `allowFrom` accepts numeric Telegram user IDs. `telegram:` / `tg:` prefixes are accepted and normalized. Setup asks for numeric IDs only; `max doctor --fix` resolves older `@username` entries to numeric IDs (best-effort, requires a bot token).
+    - `dmPolicy: "allowlist"` with empty `allowFrom` is rejected by config validation. `max doctor --fix` can recover pairing-store entries into `allowFrom` for allowlist flows.
     - `dmPolicy: "open"` lets any Telegram account that finds or guesses the bot username command the bot. Use it only for intentionally public bots with tightly restricted tools.
     - In multi-account configs, a restrictive top-level `channels.telegram.allowFrom` is a safety boundary. An account-level `allowFrom: ["*"]` does not make that account public unless the merged effective allowlist still contains an explicit wildcard.
     - To be authorized for both DMs and group commands with one identity, put your numeric user ID in `channels.telegram.allowFrom`. For owner-only commands, `commands.ownerAllowFrom` must contain `telegram:<your user id>`; see [Pairing](/channels/pairing#approve-from-the-cli) for `--owner`.
@@ -46,11 +46,11 @@ In groups and forum topics, an explicit mention of the configured bot handle add
 }
 ```
 
-    A matching `toolsBySender` entry replaces `tools` for that DM. An exact chat entry replaces the whole `"*"` entry; it does not inherit wildcard fields. Account-level `direct` replaces the root `direct` map when present and inherits it only when omitted. The selected direct policy, global policy, per-agent policy, `tools.toolsBySender`, and `agents.<id>.tools.toolsBySender` apply as intersecting layers; a deny in any layer still blocks the tool. Codex uses policy-filtered Aurotrone tools for explicitly restricted turns and keeps its native tool surface for default profile narrowing. ACP-bound sessions reject a restrictive direct policy when their runtime cannot enforce it.
+    A matching `toolsBySender` entry replaces `tools` for that DM. An exact chat entry replaces the whole `"*"` entry; it does not inherit wildcard fields. Account-level `direct` replaces the root `direct` map when present and inherits it only when omitted. The selected direct policy, global policy, per-agent policy, `tools.toolsBySender`, and `agents.<id>.tools.toolsBySender` apply as intersecting layers; a deny in any layer still blocks the tool. Codex uses policy-filtered Max tools for explicitly restricted turns and keeps its native tool surface for default profile narrowing. ACP-bound sessions reject a restrictive direct policy when their runtime cannot enforce it.
 
     ### Finding your Telegram user ID
 
-    Safer (no third-party bot): with DM policy `pairing`, DM your bot and read `Your Telegram user id` in its pairing reply. You can also run `aurotrone logs --follow` and read `senderUserId` in the `telegram pairing request` entry. Both come from the incoming message's `from.id`.
+    Safer (no third-party bot): with DM policy `pairing`, DM your bot and read `Your Telegram user id` in its pairing reply. You can also run `max logs --follow` and read `senderUserId` in the `telegram pairing request` entry. Both come from the incoming message's `from.id`.
 
     Use your numeric user ID for `allowFrom`, not a phone number, username, chat/group ID, or the bot's ID. Stop following once you have the ID and keep unrelated log content private. If your current policy prevents this flow, use an already verified ID; do not broaden access just to discover it.
 
@@ -172,7 +172,7 @@ curl "https://api.telegram.org/bot<bot_token>/getUpdates"
 }
 ```
 
-    This option applies only when Aurotrone knows that the receiving bot created the forum topic. A topic's `requireMentionInBotThreads` overrides the selected group setting. Set it to `true` to require a mention in those topics, even when ordinary `requireMention` is `false` or the message replies to the bot. Native and authorized control commands keep their existing behavior. Omit the option to preserve the existing mention policy.
+    This option applies only when Max knows that the receiving bot created the forum topic. A topic's `requireMentionInBotThreads` overrides the selected group setting. Set it to `true` to require a mention in those topics, even when ordinary `requireMention` is `false` or the message replies to the bot. Native and authorized control commands keep their existing behavior. Omit the option to preserve the existing mention policy.
 
     Telegram must deliver ordinary group messages for `false` to work: disable privacy mode or make the bot a group admin. See [Privacy mode and group visibility](/channels/telegram/setup#privacy-mode-and-group-visibility). Group and sender authorization, group silence policy, and visible-reply policy still apply. See [Bot-created forum topics](/channels/telegram/messaging#bot-created-forum-topics) for ownership tracking and its limits.
 
@@ -195,7 +195,7 @@ curl "https://api.telegram.org/bot<bot_token>/getUpdates"
 
     With `ingest: true`, mention-skipped group messages are delivered to the internal `message:received` hook in addition to being retained in history. They never trigger an agent turn. The value is inherited: a topic that leaves `ingest` unset uses the group's setting.
 
-    When `requireMention` is on and a group message contains audio but no text, Aurotrone first transcribes the audio to check whether it mentions the bot. Set `disableAudioPreflight: true` to skip that preflight transcription (for example, when group members routinely send voice notes that should not start a turn):
+    When `requireMention` is on and a group message contains audio but no text, Max first transcribes the audio to check whether it mentions the bot. Set `disableAudioPreflight: true` to skip that preflight transcription (for example, when group members routinely send voice notes that should not start a turn):
 
 ```json5
 {
@@ -214,9 +214,9 @@ curl "https://api.telegram.org/bot<bot_token>/getUpdates"
 
     `disableAudioPreflight` applies only when audio arrives without accompanying text in a group that requires a mention. It is inherited the same way as `ingest`: a topic that leaves it unset uses the group's setting.
 
-    Group history context is bounded by `historyLimit` (default 50). Set `channels.telegram.historyLimit: 0` to disable the automatic window without deleting retained group messages or disabling explicit history reads. See [Retained group history](/channels/telegram/messaging#retained-group-history). `aurotrone doctor --fix` removes the retired `includeGroupHistoryContext` key.
+    Group history context is bounded by `historyLimit` (default 50). Set `channels.telegram.historyLimit: 0` to disable the automatic window without deleting retained group messages or disabling explicit history reads. See [Retained group history](/channels/telegram/messaging#retained-group-history). `max doctor --fix` removes the retired `includeGroupHistoryContext` key.
 
-    Getting the group chat ID: forward a group message to `@userinfobot` / `@getidsbot`, read `chat.id` from `aurotrone logs --follow`, inspect Bot API `getUpdates`, or (once the group is allowed) run `/whoami@<bot_username>`.
+    Getting the group chat ID: forward a group message to `@userinfobot` / `@getidsbot`, read `chat.id` from `max logs --follow`, inspect Bot API `getUpdates`, or (once the group is allowed) run `/whoami@<bot_username>`.
 
   </Tab>
 </Tabs>

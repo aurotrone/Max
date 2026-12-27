@@ -52,7 +52,7 @@ const lists = parseStrictIntegerOption({
   fallback: 100,
 });
 assert(sessions <= 200 && lists <= 1000);
-const configPath = path.join(root, "aurotrone.json");
+const configPath = path.join(root, "max.json");
 type Snapshot = {
   cpu: NodeJS.CpuUsage;
   metrics: ReturnType<typeof getSessionRowSelectionMetrics>["materialization"];
@@ -110,7 +110,7 @@ async function measure() {
     cwd: repoRoot,
     env: createGatewayBenchEnv(path.join(root, "home"), configPath, {
       caseEnv: {
-        AUROTRONE_STATE_DIR: path.join(root, "state"),
+        MAX_STATE_DIR: path.join(root, "state"),
         TMPDIR: path.join(root, "tmp"),
       },
     }),

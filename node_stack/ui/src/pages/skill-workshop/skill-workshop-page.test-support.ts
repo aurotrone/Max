@@ -64,7 +64,7 @@ export function createContext(
     basePath: "",
     gateway: { snapshot, subscribe },
     config: {
-      current: { assistantIdentity: { name: "Aurotrone" } },
+      current: { assistantIdentity: { name: "Max" } },
       subscribe,
     },
     agents: { state: { agentsList: null }, subscribe },

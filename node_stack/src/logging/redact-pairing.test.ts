@@ -63,7 +63,7 @@ describe("pairing credential log egress", () => {
       bootstrapToken: "synthetic-retained-bootstrap",
     });
     const qr = await renderQrTerminal(longCode, { small: true });
-    const message = `Pairing QR\nScan this with the Aurotrone mobile app (Onboarding -> Scan QR).\n\n${qr}\n\nSetup code: ${longCode}\nGateway: wss://gateway.example.test/`;
+    const message = `Pairing QR\nScan this with the Max mobile app (Onboarding -> Scan QR).\n\n${qr}\n\nSetup code: ${longCode}\nGateway: wss://gateway.example.test/`;
     const record = serializeFileLogRecord({ "0": message }, [{ key: "0", json: false }]);
     expect(JSON.parse(record).message).toContain("...(truncated)");
     const output = redactSensitiveLines([record], resolveRedactOptions()).join("\n");

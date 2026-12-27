@@ -7,7 +7,7 @@ import { subscribeSubagentRunChanges } from "../agents/subagents/registry/subage
 import { listSubagentRunsForRequester } from "../agents/subagents/registry/subagent-registry-read.js";
 import { resetSubagentRegistryForTests } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import { peekSystemEvents } from "../infra/system-events.js";
-import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../test-utils/max-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
   createSubagentModelConfig,
@@ -62,7 +62,7 @@ it("settles silent and visible parent completions once through the real provider
       }
     },
   });
-  const state = await createAurotroneTestState({ label: "quiet-subagent-completion" });
+  const state = await createMaxTestState({ label: "quiet-subagent-completion" });
   const gateway = await startGatewayWithClient({
     cfg: createSubagentModelConfig(state.workspaceDir, {
       baseUrl: `${model.baseUrl}/v1`,

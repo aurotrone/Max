@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => {
     typeof import("../agents/model-runtime-choice.js").preparePublishedModelRuntimeChoice
   >(async ({ runtimeId, preferredRuntimeId }) => ({
     kind: "ready",
-    runtimeId: runtimeId ?? preferredRuntimeId ?? "aurotrone",
+    runtimeId: runtimeId ?? preferredRuntimeId ?? "max",
     validate: validateRuntime,
   }));
   const effects = {

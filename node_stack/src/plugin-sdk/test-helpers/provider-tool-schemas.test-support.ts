@@ -36,7 +36,7 @@ export function useProviderToolSchemaRuntimeForTest(pluginIds: readonly string[]
       try {
         return {
           metadataSnapshot: metadata.loadPluginMetadataSnapshot({ config }),
-          pluginRegistry: loader.loadAurotronePlugins({
+          pluginRegistry: loader.loadMaxPlugins({
             config,
             onlyPluginIds: [...pluginIds],
             activate: false,

@@ -1,5 +1,5 @@
-import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
-import { asOptionalRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { HistoryEntry } from "max/plugin-sdk/reply-history";
+import { asOptionalRecord, isRecord } from "max/plugin-sdk/string-coerce-runtime";
 import type {
   TelegramAmbientTranscriptWatermark,
   TelegramPromptContextEntry,
@@ -15,7 +15,7 @@ export function buildTelegramSelfSenderName(
     configuredName?.trim() ||
     telegramIdentity?.first_name?.trim() ||
     telegramIdentity?.username?.trim() ||
-    "Aurotrone";
+    "Max";
   return `${name}${TELEGRAM_SELF_SENDER_SUFFIX}`;
 }
 

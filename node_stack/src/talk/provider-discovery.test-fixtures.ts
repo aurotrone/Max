@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -8,7 +8,7 @@ import {
   writePlugin,
 } from "../plugins/loader.test-fixtures.js";
 
-export function createVoiceProviderFixture(policy: AurotroneConfig["plugins"] = {}) {
+export function createVoiceProviderFixture(policy: MaxConfig["plugins"] = {}) {
   const root = fs.realpathSync(makePluginLoaderTempDir());
   const workspace = path.join(root, "workspace");
   mkdirSafe(workspace);
@@ -31,7 +31,7 @@ export function createVoiceProviderFixture(policy: AurotroneConfig["plugins"] = 
       } };`,
     });
     fs.writeFileSync(
-      path.join(plugin.dir, "aurotrone.plugin.json"),
+      path.join(plugin.dir, "max.plugin.json"),
       JSON.stringify({
         id,
         configSchema: EMPTY_PLUGIN_SCHEMA,
@@ -40,10 +40,10 @@ export function createVoiceProviderFixture(policy: AurotroneConfig["plugins"] = 
     );
     fs.writeFileSync(
       path.join(plugin.dir, "package.json"),
-      JSON.stringify({ aurotrone: { extensions: ["./index.cjs"] } }),
+      JSON.stringify({ max: { extensions: ["./index.cjs"] } }),
     );
   }
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     agents: { defaults: { workspace } },
     plugins: {
       allow: ["active-voice", "configured-voice"],
@@ -58,10 +58,10 @@ export function createVoiceProviderFixture(policy: AurotroneConfig["plugins"] = 
   return {
     cfg,
     env: {
-      AUROTRONE_STATE_DIR: path.join(root, "state"),
-      AUROTRONE_BUNDLED_PLUGINS_DIR: path.join(root, "extensions"),
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_STATE_DIR: path.join(root, "state"),
+      MAX_BUNDLED_PLUGINS_DIR: path.join(root, "extensions"),
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
     },
   };
 }

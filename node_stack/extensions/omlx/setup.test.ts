@@ -1,21 +1,21 @@
-import type { ProviderAppGuidedSetupContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderAppGuidedSetupContext } from "max/plugin-sdk/plugin-entry";
 import {
   createQueuedWizardPrompter,
   createNonExitingRuntimeEnv,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   applyProviderAuthConfigPatch,
   buildApiKeyCredential,
   ensureAuthProfileStoreAsync,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-auth";
-import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-auth";
+import type { ModelProviderConfig } from "max/plugin-sdk/provider-model-shared";
 import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderCatalogContext,
-} from "aurotrone/plugin-sdk/provider-setup";
-import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
+} from "max/plugin-sdk/provider-setup";
+import { withMaxTestState } from "max/plugin-sdk/test-state";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import {
   configureOmlxInteractive,
@@ -29,7 +29,7 @@ import {
 
 const modelId = "mlx-community/Qwen3-4B-Instruct-4bit";
 const localUrl = "http://127.0.0.1:8000/v1";
-function configWithProvider(overrides: Partial<ModelProviderConfig>): AurotroneConfig {
+function configWithProvider(overrides: Partial<ModelProviderConfig>): MaxConfig {
   return { models: { providers: { omlx: { baseUrl: localUrl, models: [], ...overrides } } } };
 }
 
@@ -88,7 +88,7 @@ function interactiveContext(key = "", baseUrl = `${localUrl}/`): ProviderAuthCon
 }
 
 function nonInteractiveContext(
-  config: AurotroneConfig = {},
+  config: MaxConfig = {},
 ): ProviderAuthMethodNonInteractiveContext {
   return {
     authChoice: "omlx",
@@ -103,7 +103,7 @@ function nonInteractiveContext(
   };
 }
 
-async function expectSetupFailure(expected: RegExp, config: AurotroneConfig = {}) {
+async function expectSetupFailure(expected: RegExp, config: MaxConfig = {}) {
   const interactive = { ...interactiveContext(), config };
   const failure = configureOmlxInteractive(interactive);
   await expect(failure).rejects.toThrow(expected);
@@ -134,7 +134,7 @@ describe("oMLX setup through the inference catalog", () => {
     const fetchMock = fixture();
     vi.stubEnv("OMLX_API_KEY", envKey);
     vi.stubEnv("OMLX_MISSING_KEY", undefined);
-    await withAurotroneTestState({ label: "omlx-setup-profile" }, async (state) => {
+    await withMaxTestState({ label: "omlx-setup-profile" }, async (state) => {
       await state.writeAuthProfiles({
         version: 1,
         profiles: {
@@ -377,7 +377,7 @@ describe("oMLX setup through the inference catalog", () => {
       } as const;
       vi.stubEnv("OMLX_API_KEY", ambientKey);
       vi.stubEnv(selectedRef.id, selectedKey);
-      await withAurotroneTestState({ label: "omlx-initial-credential" }, async (state) => {
+      await withMaxTestState({ label: "omlx-initial-credential" }, async (state) => {
         const expectedCredential = {
           type: "api_key",
           provider: "omlx",
@@ -393,7 +393,7 @@ describe("oMLX setup through the inference catalog", () => {
             "omlx:default": { type: "api_key", provider: "omlx", key: "other-agent-key" },
           },
         });
-        let config: AurotroneConfig;
+        let config: MaxConfig;
         if (mode === "interactive") {
           const ctx = interactiveContext(selectedKey);
           ctx.agentDir = agentDir;
@@ -687,7 +687,7 @@ describe("oMLX setup through the inference catalog", () => {
     fixture([
       { id: modelId, model_type: "llm", max_model_len: 32_768, parameterCount: 4_000_000_000 },
     ]);
-    const config: AurotroneConfig = { models: { mode: "replace" } };
+    const config: MaxConfig = { models: { mode: "replace" } };
     const live = await discoverOmlxProvider(catalogContext());
     assert(live && "provider" in live);
     expect(live.provider.models).toMatchObject([{ id: modelId, parameterCount: 4_000_000_000 }]);

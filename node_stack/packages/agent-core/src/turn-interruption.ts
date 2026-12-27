@@ -1,5 +1,5 @@
-import type { AssistantMessage, Model } from "@aurotrone/llm-core";
-import { coerceErrorMessage, extractErrorCode } from "@aurotrone/normalization-core/error-coercion";
+import type { AssistantMessage, Model } from "@max/llm-core";
+import { coerceErrorMessage, extractErrorCode } from "@max/normalization-core/error-coercion";
 import { temporaryAuthorizationFailureKind } from "./errors.js";
 import type { AgentEvent, AgentMessage } from "./types.js";
 
@@ -52,7 +52,7 @@ export async function appendInterruptedTurnMessage(
 ): Promise<void> {
   const interruption: AgentMessage = {
     role: "custom",
-    customType: "aurotrone:turn-aborted",
+    customType: "max:turn-aborted",
     content: INTERRUPTED_TURN_GUIDANCE,
     display: false,
     timestamp: Date.now(),

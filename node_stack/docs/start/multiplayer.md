@@ -1,27 +1,27 @@
 ---
-summary: "Run Aurotrone as a multiplayer auro: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
+summary: "Run Max as a multiplayer auro: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
 read_when:
-  - Setting up Aurotrone for a team or shared workspace
+  - Setting up Max for a team or shared workspace
   - Adding teammates to an existing gateway
   - Deciding between a personal auro, one multiplayer auro, or separate gateways
-  - Deploying an always-on Aurotrone server for a trusted team
+  - Deploying an always-on Max server for a trusted team
   - Connecting Cloudflare sign-in to Gateway profiles and GitHub identities
   - Operating separate collaboration and release Gateways
 title: "Multiplayer"
 doc-schema-version: 1
 ---
 
-Aurotrone runs in one of two shapes. A **personal auro** is one person's assistant on their own machine - see [Personal assistant setup](/start/aurotrone). A **multiplayer auro** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
+Max runs in one of two shapes. A **personal auro** is one person's assistant on their own machine - see [Personal assistant setup](/start/max). A **multiplayer auro** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
 
 This page covers both halves of running a multiplayer auro. [Quick setup](#quick-setup) gets a team working together on any always-on host. [Production deployment](#production-deployment) adds the always-on Linux pieces: Cloudflare Tunnel and Access, individual sign-in, verified GitHub identity, role bootstrap, read-only sharing from another Gateway, and recoverable operations.
 
-## How we build Aurotrone with Aurotrone
+## How we build Max with Max
 
-We use [team.aurotrone.ai](https://team.aurotrone.ai) as a multiplayer auro and shared development
-workspace for Aurotrone itself. Maintainers and agents work through repository
+We use [team.max.ai](https://team.max.ai) as a multiplayer auro and shared development
+workspace for Max itself. Maintainers and agents work through repository
 changes in the same conversations:
 
-1. **Start a repository task.** Choose the Aurotrone project in **New session**
+1. **Start a repository task.** Choose the Max project in **New session**
    and select **Worktree** for a [managed branch and checkout](/concepts/managed-worktrees).
    Give the agent a concrete change and the checks that demonstrate it works.
 2. **Work together.** Teammates with access can open the session, add context,
@@ -33,7 +33,7 @@ changes in the same conversations:
    [GitHub publication account](/concepts/user-model#github-connections).
    The linked pull request and its CI details stay available in the conversation.
 
-![An Aurotrone development task on our multiplayer auro, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
+![An Max development task on our multiplayer auro, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
 
 The screenshot shows a live repository task, cropped to its conversation.
 See [Chat and code review](/web/control-ui/chat) for the diff, file, and PR controls.
@@ -79,7 +79,7 @@ use this definition under `gateway.roles.definitions`:
 
 Assign the role, then grant **Participate** on the intended session. The role
 ceiling alone does not grant membership. The session must use Gateway-local
-Aurotrone execution; native/CLI runtimes and remote workers cannot enforce this
+Max execution; native/CLI runtimes and remote workers cannot enforce this
 participant ceiling.
 
 `invitedPermission` sets the participant's permission ceiling: `read-only`,
@@ -118,7 +118,7 @@ discovery, skill, image, progress, GitHub publication, native child, and
 [conversation move](/tools/session-project) tools.
 Both lists accept ordinary tool names, groups, and wildcards for core, plugin,
 and MCP tools that are otherwise offered and authorized. There is no fixed upper
-allowlist, but the `aurotrone` tool and Gateway configuration, role, membership,
+allowlist, but the `max` tool and Gateway configuration, role, membership,
 and restart mutations remain denied, even with `"*"`. Installing, uninstalling,
 enabling, or disabling plugins changes Gateway configuration and is also denied.
 Plugin reload is denied because it can approve new plugin capabilities.
@@ -135,7 +135,7 @@ agent-owned or shared resources; this tool policy does not sandbox them.
 Allowing `exec` keeps permission ceilings, approvals, and sandbox policy in force;
 its starting directory and file tools remain bounded to the session root.
 
-`sessions_spawn` permits hidden, same-agent, Gateway-local Aurotrone children, not
+`sessions_spawn` permits hidden, same-agent, Gateway-local Max children, not
 visible sessions, other roots, agents, workers, or runtimes. Children retain the
 original invitation, root, tool and permission ceilings; each new child turn
 rechecks current access. Child exec approvals require the original session
@@ -150,7 +150,7 @@ default list and child restrictions.
 ## Before you begin
 
 - A host for the Gateway that stays on: a small VPS, an office Mac, or any [supported install target](/install).
-- Aurotrone installed and onboarded on that host - see [Getting started](/start/getting-started).
+- Max installed and onboarded on that host - see [Getting started](/start/getting-started).
 - A chat workspace the team already uses (Discord, Google Chat, Mattermost, Microsoft Teams, Slack, Telegram, ...) - see [Channels](/channels).
 - A strong latest-generation model. Shared gateways see more varied input than a solo setup, and modern models are substantially more resistant to prompt injection - see [Security](/gateway/security/prompt-injection).
 - Optional: teammates' GitHub accounts, if you want verified identity and commit credit.
@@ -158,7 +158,7 @@ default list and child restrictions.
 A [production deployment](#production-deployment) additionally needs:
 
 - A Linux host with persistent storage and a dedicated service account. Use a
-  [supported Node runtime](/install/node) and an [Aurotrone installation](/install).
+  [supported Node runtime](/install/node) and an [Max installation](/install).
   Plan its storage layout first; see [Optimal setup](#optimal-setup).
 - A Cloudflare-managed domain, Zero Trust account, and `cloudflared` on the host.
 - An identity provider and an explicit policy for who may sign in.
@@ -201,7 +201,7 @@ Connect the channel your team lives in. Example: a Slack bot, allowed in one tea
 }
 ```
 
-Group chats are a first-class deployment. The defaults are already team-shaped. Group access is allowlisted per room, and replies require a mention. DMs stay on the pairing default: the first time a teammate DMs the bot they get a pairing code. Approve it with `aurotrone pairing approve slack <code>`. So the bot participates when addressed and stays quiet otherwise. In a private room whose members you trust, that is all the gating you need. For broad or public rooms, add sender allowlists and `contextVisibility` - see [Groups](/channels/groups).
+Group chats are a first-class deployment. The defaults are already team-shaped. Group access is allowlisted per room, and replies require a mention. DMs stay on the pairing default: the first time a teammate DMs the bot they get a pairing code. Approve it with `max pairing approve slack <code>`. So the bot participates when addressed and stays quiet otherwise. In a private room whose members you trust, that is all the gating you need. For broad or public rooms, add sender allowlists and `contextVisibility` - see [Groups](/channels/groups).
 
 If the same people should be allowed across several channels, define the list once as an [access group](/channels/access-groups) and reference it from each channel's allowlist.
 
@@ -226,7 +226,7 @@ To let teammates read selected sessions from a personal Gateway without controll
 Configure `gateway.roles.definitions` and `gateway.roles.default` to govern all
 authenticated profiles. The default also supplies a fallback for people without
 a matching assignment. Without a default, explicit assignments govern only
-current Aurotrone ID members through their canonical linked profile, on every
+current Max ID members through their canonical linked profile, on every
 identified sign-in route. A stored identity link alone is not membership.
 Nonmembers retain their existing access and require a default for named
 `users.setRole` assignments; clearing an assignment remains allowed.
@@ -257,14 +257,14 @@ Each role supplies a policy: which sessions they can touch, which agents they ca
 
 Give guests the session-only `operator.sessions.write` scope, which also permits reading. `operator.read` and `operator.write` are Gateway-wide: they add channel sends, node and computer control, logs, the user directory, and other shared surfaces that a guest does not need. With `sessions.others: "view"`, guests can still read every shared session, including tool output. Keep sensitive work in draft sessions.
 
-A guest's CLI stays within a session-only device grant. `aurotrone gateway call` requests the session scope for session methods such as `sessions.list`, and `aurotrone tui` connects with the grant itself. Until the grant is stored, a connection cannot know it: its request is refused with a scope-upgrade request that reports the approved scopes, and the CLI retries within them. The TUI stores the grant with the device token the Gateway returns, and later connections then fit it and file no request. `aurotrone gateway call` stores no token, and a trusted-proxy Gateway returns none to the TUI, so behind trusted-proxy auth each connection is refused once before it retries. Set [`gateway.auth.trustedProxy.narrowToDeviceGrant`](/gateway/trusted-proxy-auth#approved-cli-and-tui-grants) to have the Gateway connect such devices within their grant from the first connection, with no request at all. Methods that need a Gateway-wide scope, such as `status`, and the TUI's command list and pending approvals stay unavailable.
+A guest's CLI stays within a session-only device grant. `max gateway call` requests the session scope for session methods such as `sessions.list`, and `max tui` connects with the grant itself. Until the grant is stored, a connection cannot know it: its request is refused with a scope-upgrade request that reports the approved scopes, and the CLI retries within them. The TUI stores the grant with the device token the Gateway returns, and later connections then fit it and file no request. `max gateway call` stores no token, and a trusted-proxy Gateway returns none to the TUI, so behind trusted-proxy auth each connection is refused once before it retries. Set [`gateway.auth.trustedProxy.narrowToDeviceGrant`](/gateway/trusted-proxy-auth#approved-cli-and-tui-grants) to have the Gateway connect such devices within their grant from the first connection, with no request at all. Methods that need a Gateway-wide scope, such as `status`, and the TUI's command list and pending approvals stay unavailable.
 
 For these profile-based connections, assign roles with the `users.setRole` Gateway method; see [Named operator roles](/gateway/operator-scopes#named-operator-roles) for the full policy surface and [Permission modes](/gateway/permission-modes) for per-session tool posture. To admit and expire individual outside guests, see [Invite guests](#invite-guests).
 
-[Aurotrone ID members](/concepts/experimental-features#member-roles) use that same
+[Max ID members](/concepts/experimental-features#member-roles) use that same
 profile role on every sign-in route. Invite approval assigns the role to their
 linked profile; afterwards owners and administrators change it in
-**Settings → Team → Roles** or with `users.setRole`. Turning on Aurotrone ID installs editable `operator`, `viewer`, and
+**Settings → Team → Roles** or with `users.setRole`. Turning on Max ID installs editable `operator`, `viewer`, and
 `guest` definitions without setting a default. Members with no resolvable role or
 no granted scopes cannot connect. Clearing an assignment exposes any configured
 mapping or default rather than disabling that fallback. Role changes disconnect
@@ -345,7 +345,7 @@ guest pull requests come from the fork, where GitHub withholds secrets from
 
 - Mention the bot in the allowed team channel and confirm it replies there.
 - Open the Control UI as two different people: both should see the session, its owner avatar, and each other's presence.
-- Run `aurotrone security audit` on the host and resolve anything it flags about inbound access or exposure.
+- Run `max security audit` on the host and resolve anything it flags about inbound access or exposure.
 
 ### Test roles locally
 
@@ -401,9 +401,9 @@ this section first.
    }
    ```
 
-   Also set `AUROTRONE_GATEWAY_PASSWORD` for the Gateway and for your local
+   Also set `MAX_GATEWAY_PASSWORD` for the Gateway and for your local
    maintenance shell. Trusted-proxy mode does not accept a shared token, and
-   local commands such as `aurotrone users list` use this password.
+   local commands such as `max users list` use this password.
 
 2. Run a proxy that signs people in and passes their name to the Gateway. This
    example uses [Caddy](https://caddyserver.com/). Create each password hash
@@ -434,17 +434,17 @@ this section first.
 
 3. Sign in as each test account through `http://127.0.0.1:8080`. If the Control
    UI asks to [pair the browser](/gateway/trusted-proxy-auth#control-ui-pairing-behavior),
-   run `aurotrone devices approve <requestId>` for that request in the maintenance
+   run `max devices approve <requestId>` for that request in the maintenance
    shell and wait for the browser to connect. The first successful connection
    creates a profile with the default role. Once both accounts have
    connected, list their profile IDs and assign roles from the maintenance shell.
    `users.setRole` takes a profile ID, not an email address:
 
    ```bash
-   aurotrone users list --json
-   aurotrone gateway call users.setRole \
+   max users list --json
+   max gateway call users.setRole \
      --params '{"profileId":"<alice-profile-id>","role":"administrator"}' --json
-   aurotrone gateway call users.setRole \
+   max gateway call users.setRole \
      --params '{"profileId":"<bob-profile-id>","role":"member"}' --json
    ```
 
@@ -489,8 +489,8 @@ own hostnames; each Gateway needs its own configuration and state.
 A busy multiplayer auro runs many agents, managed worktrees, and SQLite databases on
 one host. Its storage layout decides how responsive it stays under that load.
 
-**Keep Aurotrone state off the worktree filesystem.** Put the state directory
-(`~/.aurotrone` by default, or [`AUROTRONE_STATE_DIR`](/help/environment)) on XFS
+**Keep Max state off the worktree filesystem.** Put the state directory
+(`~/.max` by default, or [`MAX_STATE_DIR`](/help/environment)) on XFS
 or ext4. Put managed worktrees on Btrfs with
 [`worktreeRoot`](/concepts/managed-worktrees#choose-where-worktrees-are-stored),
 where snapshots make new checkouts nearly instant; XFS reflinks also work. See
@@ -500,17 +500,17 @@ Btrfs commits are filesystem-wide. While a commit runs, SQLite reads and writes
 that update file metadata can wait for it, and worktree snapshot creation and
 deletion make commits long. On a busy shared Btrfs volume we have measured
 single commits that took minutes and database commits that stalled for seconds.
-Aurotrone already creates SQLite stores with
+Max already creates SQLite stores with
 [NOCOW on Btrfs](/reference/database-schemas/integrity-and-recovery#btrfs-and-nocow),
 which limits fragmentation but does not remove these waits.
 
-Keep the whole state directory on one filesystem. Aurotrone moves files between
+Keep the whole state directory on one filesystem. Max moves files between
 its subdirectories with renames, and a rename cannot cross filesystems.
 
 **Mount with `noatime`.** Under the default `relatime`, a database that is
 written continuously gets an access-time update on almost every read. On Btrfs,
 each update joins the current transaction and can wait for a running commit;
-`lazytime` does not avoid this on Btrfs. Aurotrone does not read access times.
+`lazytime` does not avoid this on Btrfs. Max does not read access times.
 You can switch a mounted filesystem without a restart, then add `noatime` to its
 `/etc/fstab` entry:
 
@@ -538,14 +538,14 @@ Complete [Getting started](/start/getting-started) as the account that will run
 the Gateway, including model setup and managed-service installation:
 
 ```bash
-aurotrone onboard --install-daemon
-aurotrone gateway status --deep
+max onboard --install-daemon
+max gateway status --deep
 ```
 
 Keep subsequent configuration, backup, and update commands under that same
 account. Running setup as root later creates a different home and can select a
-different Gateway. Preserve any custom `AUROTRONE_STATE_DIR`,
-`AUROTRONE_CONFIG_PATH`, and profile selector in the service and maintenance
+different Gateway. Preserve any custom `MAX_STATE_DIR`,
+`MAX_CONFIG_PATH`, and profile selector in the service and maintenance
 environment. On Linux, verify that the user service remains available after
 logout; see [Gateway service management](/cli/gateway/service).
 
@@ -580,7 +580,7 @@ ingress:
 
 Protect the tunnel credential file and run `cloudflared` as a service. Preserve a
 private local maintenance password using a [SecretRef](/gateway/secrets); the
-example below expects `AUROTRONE_GATEWAY_PASSWORD` to be available to both the
+example below expects `MAX_GATEWAY_PASSWORD` to be available to both the
 Gateway service and the owning account's CLI. Do not distribute that password to
 teammates: local password access represents the shared owner.
 
@@ -596,7 +596,7 @@ models, and channels:
     trustedProxies: ["127.0.0.1", "::1"],
     auth: {
       mode: "trusted-proxy",
-      password: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_PASSWORD" },
+      password: { source: "env", provider: "default", id: "MAX_GATEWAY_PASSWORD" },
       identityScopes: {
         "admin@example.com": ["operator.admin"],
       },
@@ -634,18 +634,18 @@ models, and channels:
 }
 ```
 
-Remove any earlier `gateway.auth.token` and `AUROTRONE_GATEWAY_TOKEN` when switching
+Remove any earlier `gateway.auth.token` and `MAX_GATEWAY_TOKEN` when switching
 to trusted-proxy auth: a shared token is incompatible with this mode. The private
 local password fallback is supported. Validate the configuration, then use the
 owning service's lifecycle to activate setup changes:
 
 ```bash
-aurotrone config validate --json
-aurotrone gateway restart
-aurotrone gateway status --deep
+max config validate --json
+max gateway restart
+max gateway status --deep
 ```
 
-`allowLoopback` trusts local processes as well as `cloudflared`. Aurotrone checks
+`allowLoopback` trusts local processes as well as `cloudflared`. Max checks
 the proxy source and required headers; their presence is not Access JWT
 signature verification. The external authentication boundary is Access plus the
 private origin. Do not run hostile workloads with access to this listener. See
@@ -656,7 +656,7 @@ requirements.
 
 #### Set the public URL once
 
-`publicOrigin` tells Aurotrone which external URL to advertise and supplies the
+`publicOrigin` tells Max which external URL to advertise and supplies the
 default browser-origin allowlist. For a Control UI served from that same origin,
 leave `gateway.controlUi.allowedOrigins` unset.
 
@@ -674,7 +674,7 @@ uses a path prefix, configure `gateway.controlUi.basePath` separately.
 For an existing server missing only this setting:
 
 ```bash
-aurotrone config set gateway.publicOrigin https://team.example.com --expect-current-absent
+max config set gateway.publicOrigin https://team.example.com --expect-current-absent
 ```
 
 This conditional write refuses to overwrite an existing value. With live config
@@ -687,7 +687,7 @@ rather than copying the first server's URL.
 
 Existing installations retain their explicit allowlists, including values saved
 by earlier setup or Doctor runs. After upgrading to a version with this default,
-remove the list with `aurotrone config unset gateway.controlUi.allowedOrigins` if
+remove the list with `max config unset gateway.controlUi.allowedOrigins` if
 you want it to follow `publicOrigin`; check that no additional UI origin is needed
 first. Startup and Doctor leave the inherited default out of saved config.
 
@@ -698,8 +698,8 @@ profile is created, initially with the observer role. From the local maintenance
 shell, list profiles and identify the verified person:
 
 ```bash
-aurotrone users list --json
-aurotrone gateway call users.setRole \
+max users list --json
+max gateway call users.setRole \
   --params '{"profileId":"<administrator-profile-id>","role":"administrator"}' \
   --json
 ```
@@ -766,7 +766,7 @@ changes to the guest's own sessions, not to sessions they were invited to read.
 
 Guests can create sandboxed sessions on the listed agents and publish open or
 explicitly requested draft pull requests from their own sessions through the
-shared GitHub account. They cannot merge through Aurotrone. Before inviting anyone, review the paths a
+shared GitHub account. They cannot merge through Max. Before inviting anyone, review the paths a
 required sandbox does not contain, listed under
 [Named operator roles](/gateway/operator-scopes#named-operator-roles), and
 [Workflow and CI changes](/gateway/config-tools/github-identity#workflow-and-ci-changes)
@@ -783,7 +783,7 @@ Keep these responsibilities separate:
 | What that person may do      | Connection scopes and named operator roles   |
 | Which account publishes code | System, agent, or personal GitHub connection |
 
-With the GitHub identity provider in Access, Aurotrone queries Access's identity
+With the GitHub identity provider in Access, Max queries Access's identity
 endpoint, verifies that its email matches the authenticated proxy principal, and
 resolves the immutable numeric GitHub account ID to its current login. Names and
 avatars can then update through normal sign-in/profile synchronization. Saved
@@ -801,7 +801,7 @@ changing providers or email addresses, link the new verified address to the
 existing person from an administrator's maintenance session:
 
 ```bash
-aurotrone users link-email new-address@example.com \
+max users link-email new-address@example.com \
   --to <existing-profile-id> --json
 ```
 
@@ -872,7 +872,7 @@ clients need `gateway.remote.edgeAuth` and their own Access login; see
 Nodes and cloud workers need a route that authenticates every required join,
 WebSocket, and transfer request. Prefer the Access service-token setup in
 [Cloudflare machine access](/gateway/cloudflare-access#step-4-decide-how-nodes-and-workers-get-in).
-A browser working while `aurotrone connect` receives HTTP 302 means the machine
+A browser working while `max connect` receives HTTP 302 means the machine
 request reached Access, not that node pairing succeeded. Keep machine credentials
 out of browser links and do not bypass Access for the whole Gateway.
 
@@ -945,8 +945,8 @@ separate authenticated machine endpoint, set
 `plugins.entries.device-pair.config.publicUrl` to its URL instead:
 
 ```bash
-aurotrone plugins enable session-share
-aurotrone devices join-code
+max plugins enable session-share
+max devices join-code
 ```
 
 Join codes retain existing Tailscale, remote, and bind-derived routes before
@@ -959,8 +959,8 @@ On the source, run the node under the source Gateway's account, state directory,
 and configuration, with exactly the two read-only session commands:
 
 ```bash
-aurotrone connect <join-url> --service \
-  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
+max connect <join-url> --service \
+  --commands max.sessions.list.v1,max.sessions.read.v1
 ```
 
 Approve the intended device on the receiver and confirm the two-command
@@ -981,8 +981,8 @@ and requires source access.
 
 Use both host checks and two real user accounts:
 
-1. Run `aurotrone config validate --json`, `aurotrone gateway status --deep`, and
-   `aurotrone security audit` as the service owner. Resolve unintended exposure.
+1. Run `max config validate --json`, `max gateway status --deep`, and
+   `max security audit` as the service owner. Resolve unintended exposure.
 2. Confirm that an unauthenticated public request meets Access, then sign in and
    reach a connected Control UI. An Access redirect alone does not prove Gateway
    health.
@@ -1001,7 +1001,7 @@ Use both host checks and two real user accounts:
 ## Keep operations recoverable
 
 Use one lifecycle owner per installation. For a normal managed installation,
-use `aurotrone update` and the native Gateway service commands. If an external
+use `max update` and the native Gateway service commands. If an external
 deployment system owns the service, use that owner instead; do not race it with
 a second updater, a direct restart, or an in-place source build. Coordinate an
 interruption with the team and verify the serving version after activation.
@@ -1015,8 +1015,8 @@ environment labels distinct through `gateway.controlUi.environment`.
 Create and verify a backup before substantial updates:
 
 ```bash
-aurotrone backup create --verify
-aurotrone backup restore <archive.tar.gz> --target <fresh-restore-directory>
+max backup create --verify
+max backup restore <archive.tar.gz> --target <fresh-restore-directory>
 ```
 
 The restore command stages recovery data; activating it is a separate offline
@@ -1032,7 +1032,7 @@ environment, not only an SSH shell. On Btrfs, inspect metadata allocation and
 retained snapshots as well as `df`: snapshots can pin space after files are
 deleted. Retire only known disposable data and completed recovery points.
 
-For rootless Podman sandboxes, budget one kernel session keyring per running container under the Gateway service user's per-user quota. On a busy host, set `kernel.keys.maxkeys=2000` and `kernel.keys.maxbytes=200000` with `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000`, and persist both values in `/etc/sysctl.d/61-aurotrone-keyring-quota.conf`. A `create keyring: Disk quota exceeded` error can mean this quota is exhausted even when the filesystem has space; inspect `sysctl kernel.keys.maxkeys kernel.keys.maxbytes` on the container engine host.
+For rootless Podman sandboxes, budget one kernel session keyring per running container under the Gateway service user's per-user quota. On a busy host, set `kernel.keys.maxkeys=2000` and `kernel.keys.maxbytes=200000` with `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000`, and persist both values in `/etc/sysctl.d/61-max-keyring-quota.conf`. A `create keyring: Disk quota exceeded` error can mean this quota is exhausted even when the filesystem has space; inspect `sysctl kernel.keys.maxkeys kernel.keys.maxbytes` on the container engine host.
 
 Monitor process restarts, readiness, channel connectivity, storage, and real
 session/model failures. Keep incident alerts outside the Gateway that might be
@@ -1060,7 +1060,7 @@ to establish that the service can complete work.
 
 ## Related
 
-- [Why Aurotrone: working together](/start/why-aurotrone#working-together) - the team collaboration surfaces in one place
+- [Why Max: working together](/start/why-max#working-together) - the team collaboration surfaces in one place
 - [Multi-user mode](/concepts/multi-user) - ownership, participants, and owner filtering in depth
 - [Operator scopes](/gateway/operator-scopes) - connection roles, scopes, and role assignment
 - [Groups](/channels/groups) - group behavior, mention gating, and context visibility

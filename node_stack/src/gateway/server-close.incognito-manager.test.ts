@@ -6,7 +6,7 @@ import { SessionManager } from "../agents/sessions/session-manager.js";
 import type { SessionActor } from "../config/sessions/session-actor-contract.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveIncognitoMaxAgentSqlitePath } from "../state/max-agent-db.paths.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 
 it("settles an accepted memory manager append before the real close retires its owner", async ({
@@ -20,7 +20,7 @@ it("settles an accepted memory manager append before the real close retires its 
   try {
     const owner = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: fixture.state.env }),
+      path: resolveIncognitoMaxAgentSqlitePath({ agentId: "main", env: fixture.state.env }),
     });
     const entry = {
       sessionId: "close",

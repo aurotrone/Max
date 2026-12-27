@@ -33,7 +33,7 @@ export function installConnectedControlUiServerSuite(
   });
 
   beforeEach(() => {
-    process.env.AUROTRONE_GATEWAY_TOKEN = token;
+    process.env.MAX_GATEWAY_TOKEN = token;
     testState.gatewayAuth = { mode: "token", token };
   });
 

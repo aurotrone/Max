@@ -84,7 +84,7 @@ describe("appendExactAssistantMessageToSessionTranscript - source fidelity", () 
           ...params,
           message: createExactAssistantMessage({
             text,
-            provider: "aurotrone",
+            provider: "max",
             model: "legacy-assistant",
           }),
         })

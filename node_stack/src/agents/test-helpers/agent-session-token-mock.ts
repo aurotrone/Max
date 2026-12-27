@@ -24,9 +24,9 @@ const agentSessionTokenMocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("aurotrone/plugin-sdk/agent-sessions", async () => {
+vi.mock("max/plugin-sdk/agent-sessions", async () => {
   const actual = await vi.importActual<typeof import("../sessions/index.js")>(
-    "aurotrone/plugin-sdk/agent-sessions",
+    "max/plugin-sdk/agent-sessions",
   );
   return {
     ...actual,

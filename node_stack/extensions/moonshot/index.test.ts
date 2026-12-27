@@ -1,27 +1,27 @@
-import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
-import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createOpenAICompletionsTransportStreamFn } from "@max/ai/transports";
+import { expectDefined } from "@max/normalization-core";
+import type { StreamFn } from "max/plugin-sdk/agent-core";
+import { attachModelProviderRequestTransport } from "max/plugin-sdk/agent-harness-runtime";
 import {
   createAssistantMessageEventStream,
   type Context,
   type Model,
   type ProviderContext,
-} from "aurotrone/plugin-sdk/llm";
+} from "max/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   registerSingleProviderPlugin,
-} from "aurotrone/plugin-sdk/plugin-test-runtime";
+} from "max/plugin-sdk/plugin-test-runtime";
 import {
   resolveAgentModelPrimaryValue,
-  type AurotroneConfig,
-} from "aurotrone/plugin-sdk/provider-onboard";
-import { createCapturedThinkingConfigStream } from "aurotrone/plugin-sdk/provider-test-contracts";
-import { withServer } from "aurotrone/plugin-sdk/test-env";
+  type MaxConfig,
+} from "max/plugin-sdk/provider-onboard";
+import { createCapturedThinkingConfigStream } from "max/plugin-sdk/provider-test-contracts";
+import { withServer } from "max/plugin-sdk/test-env";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { wrapMoonshotStream } from "./native-video.js";
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 import {
   buildMoonshotProvider,
   MOONSHOT_BASE_URL,
@@ -35,7 +35,7 @@ beforeAll(async () => {
   provider = await registerSingleProviderPlugin(plugin);
 });
 
-async function applyConfig(methodId: string, config: AurotroneConfig) {
+async function applyConfig(methodId: string, config: MaxConfig) {
   const runNonInteractive = provider.auth.find(
     (method) => method.id === methodId,
   )!.runNonInteractive!;
@@ -360,7 +360,7 @@ it("sends ordered video_url content through the real Chat Completions transport"
       });
       await stream.result();
       const body = JSON.stringify(callerPayload);
-      expect(body).not.toMatch(/__aurotrone|\/private\//u);
+      expect(body).not.toMatch(/__max|\/private\//u);
       expect(body).toContain(MP4_A);
       expect(requestBody).toHaveProperty("reasoning_effort", "max");
       expect(requestBody).not.toHaveProperty("thinking");

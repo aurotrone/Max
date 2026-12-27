@@ -1,5 +1,5 @@
 # Standalone lock/recovery shells also use the wrapper's selected executable.
-pr_git() { "${AUROTRONE_PR_GIT:-${GIT_EXEC:-git}}" "$@"; }
+pr_git() { "${MAX_PR_GIT:-${GIT_EXEC:-git}}" "$@"; }
 
 pr_remote_branch_sha() {
   local remote_refs remote_sha

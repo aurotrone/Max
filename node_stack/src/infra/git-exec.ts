@@ -68,7 +68,7 @@ export class GitCommandTimeoutError extends Error {
 }
 
 const gitRefMutations = resolveGlobalSingleton(
-  Symbol.for("aurotrone.gitRefMutations"),
+  Symbol.for("max.gitRefMutations"),
   () => new KeyedAsyncQueue(),
 );
 const refMutationLog = createSubsystemLogger("git/ref-mutation");

@@ -1,6 +1,6 @@
-# Aurotrone iOS
+# Max iOS
 
-Aurotrone iOS is the officially released iPhone app. It connects to an Aurotrone Gateway as a `role: node` for chat, voice, approvals, sharing, and device-aware automation.
+Max iOS is the officially released iPhone app. It connects to an Max Gateway as a `role: node` for chat, voice, approvals, sharing, and device-aware automation.
 
 ## Distribution Status
 
@@ -13,7 +13,7 @@ Aurotrone iOS is the officially released iPhone app. It connects to an Aurotrone
 - UI and onboarding changes ship through normal app releases.
 - The native agent picker, agent list, and chat toolbar show configured agent images. Missing or unreadable images fall back to the agent's emoji or initials. Images use bounded inline data or authenticated Gateway avatar routes.
 - Upgrade migrations support data written by releases shipped on or after July 1, 2026. Earlier UserDefaults gateway locations are no longer imported; reconnect from Gateway settings if needed. Push registrations without a relay profile are refreshed through normal registration.
-- Connections use the current `aurotrone-ios` client identity without pre-rename retries or undocumented legacy client-ID overrides. Talk credentials come from the Gateway's configuration; local provider keys whose writer retired before July are no longer read.
+- Connections use the current `max-ios` client identity without pre-rename retries or undocumented legacy client-ID overrides. Talk credentials come from the Gateway's configuration; local provider keys whose writer retired before July are no longer read.
 - Some node commands require foreground access because of iOS platform limits.
 - Embedded Settings can answer HTTP Basic authentication challenges using the Gateway's configured `Authorization: Basic ...` custom header. Credentials stay in native code and are supplied only to the same HTTPS origin, including its resource and WebSocket requests. Other custom header schemes and the Desktop/Terminal browser SSO flows are unchanged.
 - Permissions, background behavior, and push delivery are documented below so release and support checks stay explicit.
@@ -64,7 +64,7 @@ pnpm ios:open
 ```
 
 3. In Xcode:
-   - Scheme: `Aurotrone`
+   - Scheme: `Max`
    - Destination: connected iPhone (recommended for real behavior)
    - Build configuration: `Debug`
    - Run (`Product` -> `Run`)
@@ -80,7 +80,7 @@ pnpm ios:gen
 
 ### Watch companion build requirements
 
-The normal `Aurotrone` iPhone scheme embeds the Watch app, so even an iPhone-only
+The normal `Max` iPhone scheme embeds the Watch app, so even an iPhone-only
 build compiles the native Watch WebRTC library. Install the official
 [rustup toolchain manager](https://rustup.rs/), then install the pinned compiler
 and standard-library sources:
@@ -109,25 +109,25 @@ Verify the pinned Cargo is reachable from the build environment:
 cargo +nightly-2026-10-02 --version
 ```
 
-`apps/shared/AurotroneWatchRTC/build.sh` uses that exact toolchain with
+`apps/shared/MaxWatchRTC/build.sh` uses that exact toolchain with
 `cargo --locked` and `-Z build-std`; it never installs a toolchain or changes the
 global default. Select Xcode through its command-line-tool setting or
 `DEVELOPER_DIR`. The Watch device and simulator slices were verified with the
 watchOS 27 SDK; the app's deployment target remains watchOS 11. See the
-[native Watch module README](../shared/AurotroneWatchRTC/README.md) for supported
+[native Watch module README](../shared/MaxWatchRTC/README.md) for supported
 architectures, build output locations, and dependency notices.
 
 Run app tests on a simulator from the repo root with `pnpm ios:test`. With no
-arguments it runs the `Aurotrone` scheme (`AurotroneTests` and
-`AurotroneLogicTests`). Pass suite names (`pnpm ios:test TalkModeManagerTests`)
+arguments it runs the `Max` scheme (`MaxTests` and
+`MaxLogicTests`). Pass suite names (`pnpm ios:test TalkModeManagerTests`)
 or `Target/Suite[/test]` selectors to run fewer; a name that matches no test
-fails the run. `AurotroneUITests` selectors run through their own scheme. Set
+fails the run. `MaxUITests` selectors run through their own scheme. Set
 `IOS_SIM` to a simulator name or UDID to choose the device. The command prints
 failures and counts; the full log and `.xcresult` stay in
 `apps/ios/build/TestResults`.
 
 The **iOS Release E2E** workflow's manual `capability_fidelity` option runs one fresh
-stock/SimSlim pair through `AurotroneUITests/SimulatorCapabilityFidelityUITests`.
+stock/SimSlim pair through `MaxUITests/SimulatorCapabilityFidelityUITests`.
 It checks a satisfied network path and an owned loopback response, then actual
 Notification Center delivery and exact-request removal in the foreground app,
 preserving a separate delivered notification and a pending probe request.
@@ -149,25 +149,25 @@ headroom within the 90-minute job for cancellation, owned cleanup and upload.
 Setup steps are individually bounded; their combined capability-mode limits are
 under 70 minutes, so a stalled installer cannot consume the finalization window.
 
-Run `AurotroneWatchTests` through the `AurotroneWatchApp` scheme for configuration,
+Run `MaxWatchTests` through the `MaxWatchApp` scheme for configuration,
 call lifecycle, and native codec coverage. These tests and signed simulator
 builds do not prove a real Watch microphone/speaker route, background audio,
 wrist-down behavior, Wi-Fi/cellular handoff, or multi-hour battery endurance.
 A native macOS provider roundtrip is interoperability evidence, not Watch
 hardware proof. Validate those behaviors separately through a physical Watch's
 normal **Enable Standalone Voice → Talk on Watch → Start** flow; see
-[Watch setup and limits](https://docs.aurotrone.ai/platforms/ios#standalone-voice).
+[Watch setup and limits](https://docs.max.ai/platforms/ios#standalone-voice).
 
 ## Share extension UI qualification
 
 Use a dedicated, task-owned simulator with sample Photos and a deliberately
 selected isolated session. Never use an operator Gateway or daily-use simulator.
-`AUROTRONE_IOS_SHARE_PROOF` is test-only: unset skips the three integration tests,
+`MAX_IOS_SHARE_PROOF` is test-only: unset skips the three integration tests,
 `wire` or `gateway` selects that mode, and an unrecognized value fails. The other
 recognized mode skips; the ordinary unpaired test skips while the flag is set.
 
 Prepare owned copies of the fixtures and Gateway recipe from the
-[qualification artifacts](https://github.com/aurotrone/aurotrone/pull/191514#issuecomment-6596234392),
+[qualification artifacts](https://github.com/max/Max/pull/191514#issuecomment-6596234392),
 recording any checkout/hold-path adaptations and hashes. For `wire`, start
 `node share-wire-fixture.cjs` on `127.0.0.1:19876` and manually prepare the Share
 relay for that fixture. For `gateway`, start `node share-provider-fixture.cjs` and
@@ -180,11 +180,11 @@ Misconfigured manual setup can fail the tests; missing wire service retains the
 original request/HTTP failure assertions. Run the selected mode with:
 
 ```bash
-export TEST_RUNNER_AUROTRONE_IOS_SHARE_PROOF=wire # or gateway
-xcodebuild -project apps/ios/Aurotrone.xcodeproj -scheme AurotroneUITests \
+export TEST_RUNNER_MAX_IOS_SHARE_PROOF=wire # or gateway
+xcodebuild -project apps/ios/Max.xcodeproj -scheme MaxUITests \
   -destination "platform=iOS Simulator,id=${SHARE_PROOF_SIMULATOR:?}" \
   -testLanguage en -testRegion US -parallel-testing-enabled NO \
-  -only-testing:AurotroneUITests/ShareExtensionUITests test
+  -only-testing:MaxUITests/ShareExtensionUITests test
 ```
 
 Without the flag, run the unpaired case only on an unpaired simulator. Stop only
@@ -199,19 +199,19 @@ Prereqs:
 - `xcodegen`
 - The pinned [Watch Rust toolchain](#watch-companion-build-requirements)
 - Ruby 4.0.7 and Bundler 4.0.23 (`fastlane` is installed from `apps/ios/Gemfile.lock`)
-- Apple account signed into Xcode for the official Aurotrone team (`FWJYW4S8P8`)
-- Fastlane Apple Developer Portal session for the official Aurotrone team when creating bundle IDs or enabling services
+- Apple account signed into Xcode for the official Max team (`FWJYW4S8P8`)
+- Fastlane Apple Developer Portal session for the official Max team when creating bundle IDs or enabling services
 - Release-owner access to the encrypted signing repo password (`MATCH_PASSWORD`)
-- App Store Connect app already created for `ai.aurotronefoundation.app`
+- App Store Connect app already created for `ai.maxfoundation.app`
 - App Store Connect API key set up in Keychain via `scripts/ios-app-store-connect-keychain-setup.sh` when auto-resolving a build number or uploading to App Store Connect
 
 Release behavior:
 
-- Local development uses the official `ai.aurotronefoundation.app*` bundle IDs when the Aurotrone team is available, and unique `ai.aurotronefoundation.app.test.*` bundle IDs only for other development teams.
-- App Store release uses official `ai.aurotronefoundation.app*` bundle IDs through a temporary generated xcconfig in `apps/ios/build/AppStoreRelease.xcconfig`.
+- Local development uses the official `ai.maxfoundation.app*` bundle IDs when the Max team is available, and unique `ai.maxfoundation.app.test.*` bundle IDs only for other development teams.
+- App Store release uses official `ai.maxfoundation.app*` bundle IDs through a temporary generated xcconfig in `apps/ios/build/AppStoreRelease.xcconfig`.
 - App Store release uses manual `Apple Distribution` signing with profile names pinned in `apps/ios/Config/AppStoreSigning.json`.
 - Fastlane owns one-time Developer Portal setup, encrypted `match` signing sync to the repo/branch pinned in `apps/ios/Config/AppStoreSigning.json`, and release handling.
-- App Store release also switches the app to `AurotronePushMode=appStore`, which derives relay transport, official distribution, the official production relay, production APNs, production relay profile, `appleStrict` proof, and the App-Attest-capable entitlement file.
+- App Store release also switches the app to `MaxPushMode=appStore`, which derives relay transport, official distribution, the official production relay, production APNs, production relay profile, `appleStrict` proof, and the App-Attest-capable entitlement file.
 - `pnpm ios:release:upload` generates reviewed notes and App Store screenshots, archives and validates the IPA, stages screenshots and the rendered `apps/ios/APP-REVIEW-NOTES-APPLE.md` attachment, uploads the IPA, waits for Apple processing, then stages the saved notes and selects the build.
 - Agent-driven App Store uploads must use `pnpm ios:release:upload` as the only release path. If that command fails, stop and fix the failing screenshot, metadata, archive, validation, or upload step before trying again.
 - Do not treat `pnpm ios:release:archive`, `asc builds upload`, `asc release stage`, `asc publish appstore`, direct Fastlane lanes, or App Store Connect mutation commands as fallback upload paths after `pnpm ios:release:upload` fails.
@@ -231,7 +231,7 @@ Release behavior:
 
 Relay behavior for App Store builds:
 
-- App Store release builds use the official hosted relay at `https://ios-push-relay.aurotrone.ai`.
+- App Store release builds use the official hosted relay at `https://ios-push-relay.max.ai`.
 - App Store release builds reject custom relay URL overrides. Future self-hosted relay support should use a separate explicit release path, not the public App Store build lane.
 
 Signing setup commands:
@@ -318,10 +318,10 @@ scripts/ios-app-store-connect-keychain-setup.sh \
 This should create `apps/ios/fastlane/.env` with non-secret App Store Connect variables while the private key stays in Keychain.
 
 3. Confirm the App Store Connect app and Apple Developer identifiers/capabilities exist for:
-   - `ai.aurotronefoundation.app`
-   - `ai.aurotronefoundation.app.share`
-   - `ai.aurotronefoundation.app.activitywidget`
-   - `ai.aurotronefoundation.app.watchkitapp`
+   - `ai.maxfoundation.app`
+   - `ai.maxfoundation.app.share`
+   - `ai.maxfoundation.app.activitywidget`
+   - `ai.maxfoundation.app.watchkitapp`
 
    The main app and share extension must both be associated with the App Group pinned in `apps/ios/Config/AppStoreSigning.json`. The main app must also have App Attest enabled.
 
@@ -365,16 +365,16 @@ See `apps/ios/VERSIONING.md` for the detailed spec.
 ## APNs Expectations For Local/Manual Builds
 
 - The app calls `registerForRemoteNotifications()` at launch.
-- `apps/ios/Sources/Aurotrone.entitlements` derives `aps-environment` from the active build configuration/signing override.
-- App Attest relay builds use `apps/ios/Sources/AurotroneAppAttest.entitlements`; local/direct builds do not require App Attest provisioning.
+- `apps/ios/Sources/Max.entitlements` derives `aps-environment` from the active build configuration/signing override.
+- App Attest relay builds use `apps/ios/Sources/MaxAppAttest.entitlements`; local/direct builds do not require App Attest provisioning.
 - APNs token registration to gateway happens only after gateway connection (`push.apns.register`).
-- Local/manual Debug builds default to `AurotronePushMode=localSandbox`, direct APNs registration, and a development `aps-environment` entitlement. Local/manual Release builds default to `AurotronePushMode=localProduction` and direct production APNs registration.
+- Local/manual Debug builds default to `MaxPushMode=localSandbox`, direct APNs registration, and a development `aps-environment` entitlement. Local/manual Release builds default to `MaxPushMode=localProduction` and direct production APNs registration.
 - Your selected team/profile must support Push Notifications for the app bundle ID you are signing.
 - If push capability or provisioning is wrong, APNs registration fails at runtime (check Xcode logs for `APNs registration failed`).
-- The gateway host also needs direct APNs auth configured separately with `AUROTRONE_APNS_TEAM_ID`, `AUROTRONE_APNS_KEY_ID`, and either `AUROTRONE_APNS_PRIVATE_KEY_P8` or `AUROTRONE_APNS_PRIVATE_KEY_PATH`.
-- Recommended gateway-host storage for the APNs `.p8` file is `~/.aurotrone/credentials/apns/AuthKey_<KEYID>.p8` with restrictive permissions, then point `AUROTRONE_APNS_PRIVATE_KEY_PATH` at that file.
+- The gateway host also needs direct APNs auth configured separately with `MAX_APNS_TEAM_ID`, `MAX_APNS_KEY_ID`, and either `MAX_APNS_PRIVATE_KEY_P8` or `MAX_APNS_PRIVATE_KEY_PATH`.
+- Recommended gateway-host storage for the APNs `.p8` file is `~/.max/credentials/apns/AuthKey_<KEYID>.p8` with restrictive permissions, then point `MAX_APNS_PRIVATE_KEY_PATH` at that file.
 - `apps/ios/fastlane/.env` only covers App Store Connect / Fastlane auth; it does not provide gateway APNs credentials for local direct-push testing.
-- Debug builds default to sandbox APNs through `AurotronePushMode=localSandbox`; Release builds default to production APNs through `AurotronePushMode=localProduction`.
+- Debug builds default to sandbox APNs through `MaxPushMode=localSandbox`; Release builds default to production APNs through `MaxPushMode=localProduction`.
 
 ## APNs Expectations For Official Builds
 
@@ -384,7 +384,7 @@ See `apps/ios/VERSIONING.md` for the detailed spec.
 - The app persists the relay handle metadata locally so reconnects can republish the gateway registration without re-registering on every connect.
 - If the relay base URL changes in a later build, the app refreshes the relay registration instead of reusing the old relay origin.
 - App Store release mode uses the internal `production` relay profile, production APNs, App Attest, and a StoreKit app transaction JWS during registration.
-- Gateway-side relay sending is configured through `gateway.push.apns.relay.baseUrl` in `aurotrone.json`. `AUROTRONE_APNS_RELAY_BASE_URL` remains a temporary env override only.
+- Gateway-side relay sending is configured through `gateway.push.apns.relay.baseUrl` in `max.json`. `MAX_APNS_RELAY_BASE_URL` remains a temporary env override only.
 
 ## Official Build Relay Trust Model
 
@@ -406,7 +406,7 @@ See `apps/ios/VERSIONING.md` for the detailed spec.
   - Production APNs credentials and raw official-build APNs tokens stay in the relay deployment,
     not on the gateway.
 
-This limits the hosted relay to genuine official Aurotrone builds and lets each
+This limits the hosted relay to genuine official Max builds and lets each
 Gateway send pushes only to iOS devices paired with it.
 
 ## What Works Now (Concrete)
@@ -423,7 +423,7 @@ Gateway send pushes only to iOS devices paired with it.
 
 ## Computer Use Relationship
 
-The iOS app is not a Codex Computer Use backend. Computer Use and `cua-driver mcp` are macOS desktop-control paths; iOS exposes device capabilities as Aurotrone node commands through the gateway. Agents can drive the iPhone camera, screen recorder, location, voice, and other node capabilities with `node.invoke`, subject to iOS foreground/background limits.
+The iOS app is not a Codex Computer Use backend. Computer Use and `cua-driver mcp` are macOS desktop-control paths; iOS exposes device capabilities as Max node commands through the gateway. Agents can drive the iPhone camera, screen recorder, location, voice, and other node capabilities with `node.invoke`, subject to iOS foreground/background limits.
 
 ## Location Automation Use Case (Testing)
 
@@ -491,7 +491,7 @@ Automatic wake/reconnect hardening:
 5. If network path is unclear:
    - switch to manual host/port + TLS in Gateway Advanced settings
 6. In Xcode console, filter for subsystem/category signals:
-   - `ai.aurotronefoundation.app`
+   - `ai.maxfoundation.app`
    - `GatewayDiag`
    - `APNs registration failed`
 7. Validate background expectations:

@@ -6,7 +6,7 @@ import { normalizeSecretInput } from "../../utils/normalize-secret-input.js";
 export class SkillApiKeyReferenceError extends Error {
   constructor(skillKey: string) {
     super(
-      `API key not saved — skills.entries.${skillKey}.apiKey is set by a SecretRef or environment variable. Change it in Settings Raw mode or aurotrone.json.`,
+      `API key not saved — skills.entries.${skillKey}.apiKey is set by a SecretRef or environment variable. Change it in Settings Raw mode or max.json.`,
     );
     this.name = "SkillApiKeyReferenceError";
   }

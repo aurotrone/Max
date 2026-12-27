@@ -447,7 +447,7 @@ export function createPluginNativeAdmission(
         assertPluginNativeNamespaceHost(namespace, hostRoot, rootDir);
         continue;
       }
-      const link = path.join(namespace.capturedRoot, "node_modules", "aurotrone");
+      const link = path.join(namespace.capturedRoot, "node_modules", "max");
       const present = fs.lstatSync(link, { throwIfNoEntry: false });
       let linkedHost: string | undefined;
       if (present) {
@@ -476,7 +476,7 @@ export function createPluginNativeAdmission(
         });
         fs.symlinkSync(
           hostRoot,
-          path.join(replacement.capturedRoot, "node_modules", "aurotrone"),
+          path.join(replacement.capturedRoot, "node_modules", "max"),
           "junction",
         );
         for (const [alias, selectedNamespace] of selected) {

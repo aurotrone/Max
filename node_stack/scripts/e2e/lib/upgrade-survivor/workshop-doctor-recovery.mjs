@@ -47,13 +47,13 @@ function writeJson(filename, value) {
 }
 
 function databasePath(stateDir) {
-  const filename = path.join(stateDir, "state", "aurotrone.sqlite");
+  const filename = path.join(stateDir, "state", "max.sqlite");
   assert(fs.statSync(filename).isFile(), "Published baseline did not create shared SQLite state");
   return filename;
 }
 
 function buildIdentity(manifest, buildInfo) {
-  assert.equal(manifest.name, "aurotrone");
+  assert.equal(manifest.name, "max");
   assert.equal(typeof manifest.version, "string");
   JSON.parse(buildInfo.toString("utf8"));
   return { version: manifest.version, buildInfoSha256: sha256(buildInfo) };
@@ -282,7 +282,7 @@ function seedPhysicalIndex(stateDir, artifactRoot, stage) {
     ...damaged,
     recoveryDirectories: fs
       .readdirSync(path.dirname(filename))
-      .filter((name) => name.startsWith("aurotrone-index-recovery-")),
+      .filter((name) => name.startsWith("max-index-recovery-")),
   };
   writeJson(path.join(artifactRoot, `physical-${stage}-seeded.json`), seeded);
   return seeded;
@@ -381,7 +381,7 @@ function assertPhysicalDoctorRepair(stateDir, artifactRoot, observations, logPat
     .readdirSync(path.dirname(filename))
     .filter(
       (name) =>
-        name.startsWith("aurotrone-index-recovery-") && !seeded.recoveryDirectories.includes(name),
+        name.startsWith("max-index-recovery-") && !seeded.recoveryDirectories.includes(name),
     );
   assert.equal(directories.length, 1, "Doctor must retain one new damaged-image backup");
   const backupPath = path.join(path.dirname(filename), directories[0], "database.sqlite");
@@ -434,14 +434,14 @@ function assertPhysicalDoctorRepair(stateDir, artifactRoot, observations, logPat
 
 function observeProcess() {
   const role = process.argv[2];
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
-  const observations = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const stateDir = process.env.MAX_STATE_DIR;
+  const observations = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
   if (
     !isMainThread ||
     !["update", "doctor"].includes(role) ||
     !observations ||
     !stateDir ||
-    stateDir !== process.env.AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR
+    stateDir !== process.env.MAX_UPGRADE_SURVIVOR_WORKSHOP_STATE_DIR
   ) {
     return;
   }
@@ -452,8 +452,8 @@ function observeProcess() {
       identity = installedIdentity(root);
     }
   } catch {}
-  const legacyFixture = process.env.AUROTRONE_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE;
-  const doctorResultPath = process.env.AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
+  const legacyFixture = process.env.MAX_UPGRADE_SURVIVOR_WORKSHOP_LEGACY_FIXTURE;
+  const doctorResultPath = process.env.MAX_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH;
   let malformedAtStart;
   let physicalIndexCorruptAtStart;
   let legacySeed;
@@ -481,7 +481,7 @@ function observeProcess() {
     pid: process.pid,
     parentPid: process.ppid,
     identity,
-    updateInProgress: process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1",
+    updateInProgress: process.env.MAX_UPDATE_IN_PROGRESS === "1",
     malformedAtStart,
     physicalIndexCorruptAtStart,
     ...(legacyAtStart ? { legacyAtStart } : {}),
@@ -515,7 +515,7 @@ function readWorkshopDoctorResult(filename) {
   assert(path.isAbsolute(filename), "Doctor IPC path must be absolute");
   assert.match(
     path.basename(filename),
-    /^aurotrone-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu,
+    /^max-update-doctor-\d+-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/iu,
   );
   const stat = fs.lstatSync(filename);
   assert(stat.isFile() && stat.size <= 256 * 1024, "Invalid Doctor IPC file");
@@ -778,12 +778,12 @@ const direct =
   process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (direct) {
   const [mode, first, second, third, fourth] = process.argv.slice(2);
-  const stateDir = process.env.AUROTRONE_STATE_DIR;
-  const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
+  const stateDir = process.env.MAX_STATE_DIR;
+  const artifacts = process.env.MAX_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
   assert(stateDir && artifacts, "Missing isolated survivor paths");
   if (mode === "configure") {
-    assert(process.env.AUROTRONE_CONFIG_PATH, "Missing isolated config path");
-    writeJson(process.env.AUROTRONE_CONFIG_PATH, {
+    assert(process.env.MAX_CONFIG_PATH, "Missing isolated config path");
+    writeJson(process.env.MAX_CONFIG_PATH, {
       gateway: {
         mode: "local",
         bind: "loopback",

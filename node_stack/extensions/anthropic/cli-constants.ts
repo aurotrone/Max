@@ -1,4 +1,4 @@
-import manifest from "./aurotrone.plugin.json" with { type: "json" };
+import manifest from "./max.plugin.json" with { type: "json" };
 
 export const CLAUDE_CLI_BACKEND_ID = "claude-cli";
 export const CLAUDE_CLI_COMMAND = "claude";
@@ -7,7 +7,7 @@ export const CLAUDE_CLI_OFF_THINKING_PROFILE = {
   levels: [{ id: "off" }],
   defaultLevel: "off",
 } as const;
-export const CLAUDE_CLI_NATIVE_AUTH_MARKER = ["aurotrone", "claude-cli-native-auth"].join(":");
+export const CLAUDE_CLI_NATIVE_AUTH_MARKER = ["max", "claude-cli-native-auth"].join(":");
 
 export const CLAUDE_CLI_CLEAR_ENV = [
   "ANTHROPIC_API_KEY",
@@ -85,4 +85,4 @@ export const CLAUDE_CLI_SESSION_ID_FIELDS = [
   "conversationId",
 ] as const;
 
-export const AUROTRONE_MCP_TOOL_PREFIX = "mcp__aurotrone__";
+export const MAX_MCP_TOOL_PREFIX = "mcp__max__";

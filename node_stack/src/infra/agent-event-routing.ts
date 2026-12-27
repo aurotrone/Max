@@ -10,7 +10,7 @@ import {
 import type { AgentRunContext } from "./agent-run-registry.types.js";
 
 export function getAgentEventState(): AgentEventState {
-  return resolveGlobalSingleton<AgentEventState>(Symbol.for("aurotrone.agentEvents.state"), () => ({
+  return resolveGlobalSingleton<AgentEventState>(Symbol.for("max.agentEvents.state"), () => ({
     runs: new Map(),
     listeners: { registrations: [] },
     runListeners: new Map(),

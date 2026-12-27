@@ -23,15 +23,15 @@ export type GitReleaseTrial = {
 };
 
 const LAUNCHER_SOURCE = String.raw`#!/usr/bin/env node
-// Aurotrone release launcher, written by aurotrone update. Services and the CLI on PATH run this file.
+// Max release launcher, written by max update. Services and the CLI on PATH run this file.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const prefix = path.dirname(fileURLToPath(import.meta.url));
-const slot = path.join(prefix, "aurotrone");
+const slot = path.join(prefix, "max");
 const trialFile = path.join(prefix, "releases", "${GIT_RELEASE_TRIAL}");
-// Only a Gateway run is a start: "aurotrone gateway" or "aurotrone gateway run", never another
+// Only a Gateway run is a start: "max gateway" or "max gateway run", never another
 // "gateway" subcommand. The Windows task supervisor only starts the Gateway child, through this
 // launcher (it reads the global below), so only the child's starts count. During a trial the
 // supervisor runs the trial's previous release: a trial release that fails to load must not take
@@ -40,7 +40,7 @@ const trialFile = path.join(prefix, "releases", "${GIT_RELEASE_TRIAL}");
 // switch back. An unknown value flag
 // can make a start look like a subcommand; it is then not counted (accepted). The launcher knows
 // only its own state directory: a run for another profile through this install's PATH entry
-// ("aurotrone --profile x gateway") counts as this install's start (accepted, Ayaan 2026-11-20).
+// ("max --profile x gateway") counts as this install's start (accepted, Ayaan 2026-11-20).
 const valueFlags = new Set(${JSON.stringify([...ROOT_VALUE_FLAGS, ...GATEWAY_RUN_VALUE_FLAGS, WINDOWS_TASK_SUPERVISOR_CHILD_FLAG])});
 // As the CLI's command-path parser: after "--" every argument is a literal positional.
 const positionals = [];
@@ -65,7 +65,7 @@ const gatewayRun =
   (positionals.length === 1 || (positionals.length === 2 && positionals[1] === "run"));
 const supervisor = process.argv.includes("${WINDOWS_TASK_SUPERVISOR_FLAG}");
 const counts = gatewayRun && !supervisor;
-globalThis[Symbol.for("aurotrone.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
+globalThis[Symbol.for("max.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
 
 // Upgraded state keeps each replaced file as "<file>.pre-<generation>". Restore them
 // together: a trial's WAL, journal, SHM or seal must never pair with a restored
@@ -103,7 +103,7 @@ if (trial?.pending && counts) {
     switchLink(trial.target);
   }
   // A deferred conversion left the 7db69bedeab6-era link on the old release; it now follows.
-  const legacySlot = path.join(prefix, "lib", "node_modules", "aurotrone");
+  const legacySlot = path.join(prefix, "lib", "node_modules", "max");
   if (fs.lstatSync(legacySlot, { throwIfNoEntry: false })?.isSymbolicLink()) {
     const temporary = legacySlot + ".follow-" + process.pid;
     const followText = process.platform === "win32" ? slot : path.relative(path.dirname(legacySlot), slot);
@@ -150,7 +150,7 @@ if (trial && counts) {
     }
     switchLink(trial.previous);
     fs.rmSync(trialFile, { force: true });
-    console.error("aurotrone: release " + trial.target + " failed to start twice; switched back to " + trial.previous);
+    console.error("max: release " + trial.target + " failed to start twice; switched back to " + trial.previous);
   } else {
     writeTrial({ ...trial, attempts: trial.attempts + 1 });
   }
@@ -181,7 +181,7 @@ await import(pathToFileURL(supervisorEntry ?? process.argv[1]).href);
 export async function writeGitReleaseLauncher(prefix: string): Promise<string> {
   const launcher = path.join(prefix, GIT_RELEASE_LAUNCHER);
   const current = await fs.readFile(launcher, "utf8").catch(() => null);
-  const format = current?.match(/^\/\/ Aurotrone launcher format: (\d+)$/m);
+  const format = current?.match(/^\/\/ Max launcher format: (\d+)$/m);
   if (format && Number(format[1]) >= 2) {
     return launcher;
   }

@@ -1,8 +1,8 @@
-import { expectDefined } from "@aurotrone/normalization-core";
+import { expectDefined } from "@max/normalization-core";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { addSessionMemberInWorker } from "../../config/sessions/session-sharing-store.async.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import { createApprovalSessionFixture } from "./approval.test-support.js";
 import { createExecApprovalHandlers } from "./exec-approval.js";
@@ -14,7 +14,7 @@ import {
 
 it("lists and resolves only exec approvals raised by an invited caller's profile", async (testContext) => {
   const { sessionKey } = await createApprovalSessionFixture(testContext);
-  const cfg: AurotroneConfig = {
+  const cfg: MaxConfig = {
     gateway: {
       roles: {
         default: "invited",

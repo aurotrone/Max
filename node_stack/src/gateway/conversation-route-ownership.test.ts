@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { ChannelMessagingAdapter } from "../channels/plugins/types.core.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
@@ -15,7 +15,7 @@ type Conversation = Parameters<
   typeof resolveConversationRouteEligibilitiesForAgent
 >[0]["conversations"][number];
 
-function resolveRoute(config: AurotroneConfig, agentId: string, conversation: Conversation) {
+function resolveRoute(config: MaxConfig, agentId: string, conversation: Conversation) {
   return resolveConversationRouteEligibilitiesForAgent({
     config,
     agentId,
@@ -32,7 +32,7 @@ const baseConversation = {
   target: "group:topic-42",
 };
 
-function configWithPeer(id: string, teamId?: string): AurotroneConfig {
+function configWithPeer(id: string, teamId?: string): MaxConfig {
   return {
     agents: { entries: { main: {}, finance: {} } },
     bindings: [
@@ -86,7 +86,7 @@ describe("resolveConversationRouteEligibilitiesForAgent", () => {
   });
 });
 
-const pluginRouteConfig: AurotroneConfig = {
+const pluginRouteConfig: MaxConfig = {
   agents: { entries: { main: {} } },
 };
 

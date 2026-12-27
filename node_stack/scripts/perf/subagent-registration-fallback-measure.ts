@@ -32,11 +32,11 @@ const iterations = count("iterations", 3000);
 const output = path.resolve(values.output);
 await mkdir(path.dirname(output), { recursive: true });
 const root = await mkdtemp(path.join(path.dirname(output), "state-"));
-process.env.AUROTRONE_STATE_DIR = root;
-process.env.AUROTRONE_HOME = root;
-process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-process.env.AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE = "1";
-await writeFile(process.env.AUROTRONE_CONFIG_PATH, "{}\n");
+process.env.MAX_STATE_DIR = root;
+process.env.MAX_HOME = root;
+process.env.MAX_CONFIG_PATH = path.join(root, "max.json");
+process.env.MAX_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE = "1";
+await writeFile(process.env.MAX_CONFIG_PATH, "{}\n");
 const relativeOwner = "src/agents/subagents/registry/subagent-registry-state.ts";
 const ownerUrl = new URL(`../../${relativeOwner}`, import.meta.url);
 const sourceFile = values["source-dir"]
@@ -62,11 +62,11 @@ const {
 } = await import("../../src/agents/subagents/registry/subagent-registry-state.js");
 const { saveSubagentRegistryToSqlite } =
   await import("../../src/agents/subagents/registry/subagent-registry-state.fixture.test-support.js");
-const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { closeMaxStateDatabaseAsync } = await import("../../src/state/max-state-db.js");
 const { subagentRuns } =
   await import("../../src/agents/subagents/registry/subagent-registry-memory.js");
-const { captureAurotroneStateWorkerContext } =
-  await import("../../src/state/aurotrone-state-worker-context.js");
+const { captureMaxStateWorkerContext } =
+  await import("../../src/state/max-state-worker-context.js");
 assert(!values["source-dir"] || overrideLoaded, "Baseline override was not loaded");
 const selected = "synthetic-0";
 const child = `agent:main:subagent:${selected}`;
@@ -101,7 +101,7 @@ function sampledBytes(node: HeapProfiler.SamplingHeapProfileNode): number {
 }
 try {
   seed();
-  const context = captureAurotroneStateWorkerContext();
+  const context = captureMaxStateWorkerContext();
   const prepare = () => prepareSubagentRegistrationRows(child, [selected], context);
   let measurement: object;
   const hostLoad = loadavg();
@@ -187,6 +187,6 @@ try {
 } finally {
   subagentRuns.clear();
   clearSubagentRunsReadCacheForTest();
-  await closeAurotroneStateDatabaseAsync();
+  await closeMaxStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

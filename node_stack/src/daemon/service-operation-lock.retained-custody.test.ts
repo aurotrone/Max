@@ -39,8 +39,8 @@ vi.mock("../shared/pid-alive.js", async (original) => ({
   getFileLockProcessStartTime: () => 123,
 }));
 vi.mock("../process/child-process-tree.js", () => ({ isChildProcessTreeAlive: () => false }));
-vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
-  resolvePreferredAurotroneTmpDir: () => fixture.root,
+vi.mock("../infra/tmp-max-dir.js", () => ({
+  resolvePreferredMaxTmpDir: () => fixture.root,
 }));
 
 let env: NodeJS.ProcessEnv;
@@ -53,7 +53,7 @@ beforeEach(async () => {
   fixture.nativeCalls.mockClear();
   fixture.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "service-borrower-pure-")));
   fs.chmodSync(fixture.root, 0o700);
-  env = { HOME: fixture.root, AUROTRONE_PROFILE: path.basename(fixture.root).toLowerCase() };
+  env = { HOME: fixture.root, MAX_PROFILE: path.basename(fixture.root).toLowerCase() };
   installRoot = path.join(fixture.root, "install");
   fs.mkdirSync(installRoot);
   source = {

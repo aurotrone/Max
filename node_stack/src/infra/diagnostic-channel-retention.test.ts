@@ -8,14 +8,14 @@ afterEach(() => fixture.cleanup());
 it("delivers critical memory pressure to a subscriber that joins after collection", async ({
   signal,
 }) => {
-  const root = fixture.createTempDir("aurotrone-diagnostic-channel-retention-");
+  const root = fixture.createTempDir("max-diagnostic-channel-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => [
         "--expose-gc",
         ...workerArgv(new URL("./diagnostic-channel-retention.test-support.ts", import.meta.url)),
       ],
-      { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root, NODE_OPTIONS: "" },
+      { ...process.env, HOME: root, MAX_STATE_DIR: root, NODE_OPTIONS: "" },
       undefined,
       {
         signal,

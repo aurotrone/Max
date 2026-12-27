@@ -24,8 +24,8 @@ import {
 import { loadPluginCohortRecovery } from "../infra/update-run-recovery-store.js";
 import { beginUpdatePluginCohort } from "../plugins/update-cohort-recovery.js";
 import * as exec from "../process/exec.js";
-import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
-import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { closeMaxStateDatabaseForTest } from "../state/max-state-db.js";
+import { withMaxTestState } from "../test-utils/max-test-state.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import { finalizeRestartUpdateRun } from "./server-restart-update-run.js";
 
@@ -38,7 +38,7 @@ vi.mock("../version.js", async (importOriginal) => ({
 const directories = createTempDirTracker();
 const executorFixture = useExecutorFixture("restart-cohort-command-");
 function prepareRestartState(prefix: string) {
-  vi.stubEnv("AUROTRONE_STATE_DIR", directories.make(prefix));
+  vi.stubEnv("MAX_STATE_DIR", directories.make(prefix));
   setRuntimeConfigSnapshot({});
 }
 
@@ -70,7 +70,7 @@ function prepareManagedRestore(
 }
 
 afterEach(() => {
-  closeAurotroneStateDatabaseForTest();
+  closeMaxStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.unstubAllEnvs();
   runtimeBuildId = null;
@@ -83,10 +83,10 @@ describe("update restart verification ownership", () => {
     "launches post-ready cohort settlement with its private command environment (%s config)",
     async (layout) => {
       const { root } = executorFixture();
-      await withAurotroneTestState({ layout, applyEnv: true }, async (state) => {
+      await withMaxTestState({ layout, applyEnv: true }, async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });
         await fs.mkdir(state.home, { recursive: true, mode: 0o700 });
-        for (const key of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
+        for (const key of ["HOME", "USERPROFILE", "MAX_HOME"]) {
           vi.stubEnv(key, state.home);
         }
         const scratch = state.path("scratch");
@@ -111,12 +111,12 @@ describe("update restart verification ownership", () => {
           });
         });
         const context = captureDeliveryQueueStateContext();
-        vi.stubEnv("AUROTRONE_STATE_DIR", directories.make("unrelated-restart-state-"));
+        vi.stubEnv("MAX_STATE_DIR", directories.make("unrelated-restart-state-"));
         const expected = {
           HOME: state.home,
           TMPDIR: scratch,
-          AUROTRONE_STATE_DIR: state.stateDir,
-          AUROTRONE_CONFIG_PATH: state.configPath,
+          MAX_STATE_DIR: state.stateDir,
+          MAX_CONFIG_PATH: state.configPath,
         };
         const execute = exec.runUtf8CommandWithTimeout;
         vi.spyOn(exec, "runUtf8CommandWithTimeout").mockImplementation(async (_argv, options) =>
@@ -249,7 +249,7 @@ describe("update restart verification ownership", () => {
     prepareRestartState("update-managed-restore-");
     const restoredVersion = "1.2.3";
     const targetVersion = "2.0.0";
-    vi.stubEnv("AUROTRONE_VERSION", restoredVersion);
+    vi.stubEnv("MAX_VERSION", restoredVersion);
     runtimeBuildId = "build-restored";
     const payload = prepareManagedRestore(
       { trigger: "api", target: { version: targetVersion } },
@@ -264,7 +264,7 @@ describe("update restart verification ownership", () => {
   it("regrades a restored-version boot reporting a different build against the update target", async () => {
     prepareRestartState("update-managed-restore-build-mismatch-");
     const restoredVersion = "1.2.3";
-    vi.stubEnv("AUROTRONE_VERSION", restoredVersion);
+    vi.stubEnv("MAX_VERSION", restoredVersion);
     runtimeBuildId = "build-other";
     const payload = prepareManagedRestore(
       { trigger: "api", target: { version: "2.0.0" } },
@@ -278,7 +278,7 @@ describe("update restart verification ownership", () => {
   it("reuses a restored-version verification recorded without build identity", async () => {
     prepareRestartState("update-managed-restore-build-unrecorded-");
     const restoredVersion = "1.2.3";
-    vi.stubEnv("AUROTRONE_VERSION", restoredVersion);
+    vi.stubEnv("MAX_VERSION", restoredVersion);
     runtimeBuildId = "build-other";
     const payload = prepareManagedRestore(
       { trigger: "api", target: { version: "2.0.0" } },

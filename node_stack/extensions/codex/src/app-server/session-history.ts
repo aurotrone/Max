@@ -1,19 +1,19 @@
-import { resolveAgentHarnessHistoryLimits } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentHarnessHistoryLimits } from "max/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentMessage } from "max/plugin-sdk/agent-harness-runtime";
 import {
   readCodexBoundedSessionHistory,
   sealCodexPromptHistoryMessage,
-} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+} from "max/plugin-sdk/codex-session-transcript-runtime";
 import {
   getSessionEntryAsync,
   parseSqliteSessionFileMarker,
   type SqliteSessionFileMarker,
-} from "aurotrone/plugin-sdk/session-store-runtime";
+} from "max/plugin-sdk/session-store-runtime";
 import type {
   TranscriptTurnAdmission,
   SessionTranscriptTargetParams,
-} from "aurotrone/plugin-sdk/session-transcript-runtime";
-import { resolveSessionTranscriptIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+} from "max/plugin-sdk/session-transcript-runtime";
+import { resolveSessionTranscriptIdentity } from "max/plugin-sdk/session-transcript-runtime";
 import {
   consumeCodexHistory,
   readCodexNativeHistory,

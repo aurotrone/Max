@@ -1,6 +1,6 @@
-import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
-import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import type { ChannelIngressContextBinding } from "max/plugin-sdk/channel-ingress-runtime";
+import { safeEqualSecret } from "max/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "max/plugin-sdk/text-utility-runtime";
 import { getSynologyRuntime } from "./runtime.js";
 
 export function validateToken(received: string, expected: string): boolean {

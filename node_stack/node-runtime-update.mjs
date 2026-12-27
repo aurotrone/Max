@@ -39,7 +39,7 @@ export async function resolveUpdatedNodeRuntime(
   recoveryRoot,
   { allowInstall = true, env = process.env, acceptVersion, nodeVersion, installCommand } = {},
 ) {
-  if (env.AUROTRONE_NODE_UPDATE_RESPAWNED === "1" && !installCommand) {
+  if (env.MAX_NODE_UPDATE_RESPAWNED === "1" && !installCommand) {
     return null;
   }
   const privatePaths = { allowMissing: true, trustedRoot: recoveryRoot };
@@ -77,7 +77,7 @@ export async function resolveUpdatedNodeRuntime(
 
   if (!installCommand) {
     process.stderr.write(
-      "Install a compatible Node.js for Aurotrone only and retry this command.\n" +
+      "Install a compatible Node.js for Max only and retry this command.\n" +
         "The Node.js installation will not change system Node.js, shell settings, or Gateway services.\n",
     );
     if (!(await confirmNodeUpdate())) {
@@ -133,13 +133,13 @@ export async function resolveUpdatedNodeRuntime(
   ) {
     if (!installCommand) {
       process.stderr.write(
-        "aurotrone: Node.js update failed; install a compatible Node.js manually.\n",
+        "max: Node.js update failed; install a compatible Node.js manually.\n",
       );
     }
     return null;
   }
   if (!installCommand) {
-    process.stderr.write("aurotrone: Node.js updated. Retrying your command.\n");
+    process.stderr.write("max: Node.js updated. Retrying your command.\n");
   }
   return installedPath;
 }

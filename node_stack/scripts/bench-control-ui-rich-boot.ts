@@ -167,7 +167,7 @@ async function bundleInfo(bundle: string) {
   } | null;
   return {
     buildId,
-    cacheName: `aurotrone-control-${buildId}${offline ? `-${offline.id}` : ""}`,
+    cacheName: `max-control-${buildId}${offline ? `-${offline.id}` : ""}`,
     bootAssets: offline?.assets.map((asset) => asset.path) ?? [],
   };
 }
@@ -332,7 +332,7 @@ try {
                 ({ gatewayUrl, prefs }) => {
                   if (location.origin !== "null") {
                     localStorage.setItem(
-                      `aurotrone.control.settings.v1:${gatewayUrl}`,
+                      `max.control.settings.v1:${gatewayUrl}`,
                       JSON.stringify({ gatewayUrl, ...prefs }),
                     );
                   }
@@ -364,7 +364,7 @@ try {
               }) => {
                 const nextBuildId =
                   location.origin !== "null"
-                    ? sessionStorage.getItem("aurotrone.control-ui-e2e.serverBuildId")
+                    ? sessionStorage.getItem("max.control-ui-e2e.serverBuildId")
                     : null;
                 const bootstrapJson = nextBuildId
                   ? JSON.stringify({ ...JSON.parse(bootstrap), serverBuildId: nextBuildId })
@@ -489,7 +489,7 @@ try {
                       const readiness = Reflect.get(window, "__richRiskReadiness");
                       return (
                         location.pathname === expectedPath &&
-                        globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO?.buildId === targetBuildId &&
+                        globalThis.MAX_CONTROL_UI_BUILD_INFO?.buildId === targetBuildId &&
                         readiness?.composerMs &&
                         (route === "new" || (readiness?.finalMs && readiness?.activeMs)) &&
                         (!fonts || readiness.usableMs)
@@ -514,7 +514,7 @@ try {
                 clearTimeout(deadline);
               }
               const renderedBuildId = await targetPage.evaluate(
-                () => globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO?.buildId,
+                () => globalThis.MAX_CONTROL_UI_BUILD_INFO?.buildId,
               );
               if (renderedBuildId !== expectedBuildId) {
                 throw new Error(
@@ -567,7 +567,7 @@ try {
                 };
               });
               const nativeAuthUrl = new URL(bootUrl(baseUrl));
-              nativeAuthUrl.searchParams.set("aurotrone_http_auth", "1");
+              nativeAuthUrl.searchParams.set("max_http_auth", "1");
               server.requests.length = 0;
               await page.goto(nativeAuthUrl.href);
               workerSetup.nativeAuthRequests = server.requests.filter(
@@ -679,7 +679,7 @@ try {
                   () => performance.timeOrigin + performance.now(),
                 );
                 await page.evaluate((nextBuildId) => {
-                  (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setServerBuildId(
+                  (window as MockGatewayWindow).maxControlUiE2eGateway!.setServerBuildId(
                     nextBuildId,
                   );
                 }, buildId);
@@ -738,7 +738,7 @@ try {
               timeOrigin: performance.timeOrigin,
               readiness: Reflect.get(window, "__richRiskReadiness"),
               visibility: document.visibilityState,
-              renderedBuildId: globalThis.AUROTRONE_CONTROL_UI_BUILD_INFO?.buildId,
+              renderedBuildId: globalThis.MAX_CONTROL_UI_BUILD_INFO?.buildId,
               workerEvents: Reflect.get(window, "__richRiskWorkerEvents"),
               navigation: performance.getEntriesByType("navigation").map((entry) => entry.toJSON()),
               resources: performance.getEntriesByType("resource").map((entry) => ({

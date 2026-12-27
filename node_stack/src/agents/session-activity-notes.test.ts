@@ -20,11 +20,11 @@ function assistant(ts: number, text: string, delta: string) {
 
 describe("session activity assistant buffering", () => {
   it("preserves split internal-context filtering when the forced flush follows a burst", () => {
-    assistant(1_000, "visible\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\n", "visible");
+    assistant(1_000, "visible\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\n", "visible");
     assistant(
       1_050,
-      "visible\n<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\nsecret\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\nafter",
-      "secret\n<<<END_AUROTRONE_INTERNAL_CONTEXT>>>\nafter",
+      "visible\n<<<BEGIN_MAX_INTERNAL_CONTEXT>>>\nsecret\n<<<END_MAX_INTERNAL_CONTEXT>>>\nafter",
+      "secret\n<<<END_MAX_INTERNAL_CONTEXT>>>\nafter",
     );
 
     flushSessionActivityAssistantNote(state);

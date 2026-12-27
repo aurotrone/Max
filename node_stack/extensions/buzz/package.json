@@ -1,10 +1,10 @@
 {
-  "name": "@aurotrone/buzz",
+  "name": "@max/buzz",
   "version": "2026.12.15",
-  "description": "Connect Aurotrone agents to Buzz rooms",
+  "description": "Connect Max agents to Buzz rooms",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aurotrone/aurotrone"
+    "url": "https://github.com/max/Max"
   },
   "type": "module",
   "dependencies": {
@@ -12,18 +12,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@aurotrone/plugin-sdk": "workspace:*",
-    "aurotrone": "workspace:*"
+    "@max/plugin-sdk": "workspace:*",
+    "max": "workspace:*"
   },
   "peerDependencies": {
-    "aurotrone": ">=2026.12.15"
+    "max": ">=2026.12.15"
   },
   "peerDependenciesMeta": {
-    "aurotrone": {
+    "max": {
       "optional": true
     }
   },
-  "aurotrone": {
+  "max": {
     "extensions": [
       "./index.ts"
     ],
@@ -45,7 +45,7 @@
       "selectionLabel": "Buzz",
       "docsPath": "/channels/buzz",
       "docsLabel": "buzz",
-      "blurb": "Connect Aurotrone agents to Buzz team rooms.",
+      "blurb": "Connect Max agents to Buzz team rooms.",
       "markdownCapable": true,
       "order": 56,
       "setup": {
@@ -82,8 +82,8 @@
       }
     },
     "install": {
-      "aurohubSpec": "aurohub:@aurotrone/buzz",
-      "npmSpec": "@aurotrone/buzz",
+      "aurohubSpec": "aurohub:@max/buzz",
+      "npmSpec": "@max/buzz",
       "defaultChoice": "npm",
       "minHostVersion": ">=2026.7.2"
     },
@@ -91,7 +91,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "aurotroneVersion": "2026.12.15"
+      "maxVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

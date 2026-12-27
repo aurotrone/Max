@@ -10,7 +10,7 @@ describe("Codex auth profile recovery", () => {
     const request = vi.fn();
     const rejection = await applyCodexAppServerAuthProfile({
       client: { request } as never,
-      agentDir: "/tmp/aurotrone-agent",
+      agentDir: "/tmp/max-agent",
       authProfileId: "openai:work",
       authProfileStore: { version: 1, profiles: {} },
       authRequirement: "subscription",
@@ -27,7 +27,7 @@ describe("Codex auth profile recovery", () => {
     expect(rejection).toMatchObject({
       code: "selected_auth_profile_unavailable",
       message: expect.stringContaining(
-        'auth profile "openai:work" was not found in the Aurotrone credential store.',
+        'auth profile "openai:work" was not found in the Max credential store.',
       ),
     });
     expect(rejection).not.toHaveProperty("status");
@@ -39,7 +39,7 @@ describe("Codex auth profile recovery", () => {
     const startSpy = vi.spyOn(CodexAppServerClient, "start");
     const rejection = await getSharedCodexAppServerClient({
       startOptions: { transport: "stdio", command: "codex", args: ["app-server"], headers: {} },
-      agentDir: "/tmp/aurotrone-agent",
+      agentDir: "/tmp/max-agent",
       preparedAuth: {
         kind: "profile",
         profileId: "openai:work",
@@ -49,7 +49,7 @@ describe("Codex auth profile recovery", () => {
 
     expect(rejection).toMatchObject({
       code: "selected_auth_profile_unavailable",
-      message: expect.stringContaining("was not found in the Aurotrone credential store"),
+      message: expect.stringContaining("was not found in the Max credential store"),
     });
     expect(rejection).not.toHaveProperty("status");
     expect(startSpy).not.toHaveBeenCalled();

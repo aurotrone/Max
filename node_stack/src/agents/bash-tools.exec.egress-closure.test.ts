@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import {
   startSecretEgressProxyServer,
@@ -13,9 +13,9 @@ import {
 } from "../secrets/egress-proxy/registry.js";
 import * as secretStore from "../secrets/store/secret-store.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import {
   createOperationalRunInstanceRef,
   getAdmittedRunDelegatedAuthority,
@@ -31,7 +31,7 @@ import {
   withGatewayToolCallerIdentity,
 } from "./tools/gateway-caller-context.js";
 
-let state: AurotroneTestState | undefined;
+let state: MaxTestState | undefined;
 let proxy: SecretEgressProxyHandle | undefined;
 const admissions: PreparedAgentRunAdmission[] = [];
 
@@ -53,10 +53,10 @@ afterEach(async () => {
 });
 
 beforeEach(async () => {
-  state = await createAurotroneTestState({
-    prefix: "aurotrone-exec-egress-closure-",
+  state = await createMaxTestState({
+    prefix: "max-exec-egress-closure-",
     layout: "state-only",
-    env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { MAX_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   proxy = await startSecretEgressProxyServer({
     caDir: state.path("proxy-ca"),
@@ -72,7 +72,7 @@ it.each(["close", "abort"] as const)(
     if (!state || !proxy) {
       throw new Error("Expected the isolated exec fixture");
     }
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       agents: {
         defaults: { workspace: state.workspaceDir, skipBootstrap: true },
         entries: { probe: { workspace: state.workspaceDir } },

@@ -96,7 +96,7 @@ export function sqliteSnapshotStagingError(
       capacityDetail = `; estimated ${estimatedBytes} bytes needed; ${availableBytes === undefined ? "available bytes unknown" : `${availableBytes} bytes available`}; source ${liveWal ? "has live WAL sidecars" : "has no live WAL sidecars"}`;
     } catch {}
   }
-  const selector = process.env.AUROTRONE_UPDATE_IN_PROGRESS === "1" ? "TMPDIR" : "XDG_CACHE_HOME";
+  const selector = process.env.MAX_UPDATE_IN_PROGRESS === "1" ? "TMPDIR" : "XDG_CACHE_HOME";
   const message = `${cause instanceof Error ? cause.message : String(cause)}${sqliteErrcode !== undefined ? ` (SQLite errcode=${sqliteErrcode})` : ""}; snapshot staging root ${allocation ? tempDir : path.dirname(tempDir)}${capacityDetail}: ${guidance} or set ${selector} to a writable filesystem`;
   const error =
     capacity && !cleanupFailure && readSqliteInspectionOperation(cause) !== "source"
@@ -190,7 +190,7 @@ export function createSqliteSnapshotStagingTokenSync(
     try {
       directory = createPrivateSqliteTempDirectorySync(
         root,
-        allowLegacyWorker ? `aurotrone-sqlite-readonly-${process.pid}-` : prefix,
+        allowLegacyWorker ? `max-sqlite-readonly-${process.pid}-` : prefix,
       );
     } catch (error) {
       throw sqliteSnapshotStagingError(root, error, true);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
+import { asNullableRecord } from "@max/normalization-core/record-coerce";
 import { Value } from "typebox/value";
 import { beforeEach, describe, expect, it, onTestFinished, vi, type MockInstance } from "vitest";
 import { GatewayClientRequestError } from "../../../packages/gateway-client/src/request-error.js";
@@ -9,7 +9,7 @@ import {
   QuestionWaitAnswerParamsSchema,
 } from "../../../packages/gateway-protocol/src/schema/questions.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import { SecretRefSchema } from "../../config/zod-schema.core.js";
 import { QuestionManager, QuestionManagerError } from "../../gateway/question-manager.js";
 import { isEmbeddedMode, setEmbeddedMode } from "../../infra/embedded-mode.js";
@@ -299,7 +299,7 @@ describe("secrets tool", () => {
           name: secretName,
         }),
       ).rejects.toThrow(
-        "Secret store requests need a running Gateway; ask the operator to run `aurotrone secrets store` or use the Control UI.",
+        "Secret store requests need a running Gateway; ask the operator to run `max secrets store` or use the Control UI.",
       );
       expect(events).toEqual([]);
       expect(broker.list().questions).toEqual([]);
@@ -311,7 +311,7 @@ describe("secrets tool", () => {
   });
 
   it("returns a valid shared-default store ref without claiming chat text", async () => {
-    const config: AurotroneConfig = {
+    const config: MaxConfig = {
       secrets: {
         defaults: { store: "teamstore" },
         providers: { teamstore: { source: "env" } },

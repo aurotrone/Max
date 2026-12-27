@@ -23,16 +23,16 @@ function probe(source: string, env: NodeJS.ProcessEnv = {}, runtime = resolveTes
 
 describe("warning filter", () => {
   it("routes only Node's warning printer at WARN across repeated capture setup", () => {
-    const tempDir = tempDirs.make("aurotrone-warning-filter-");
+    const tempDir = tempDirs.make("max-warning-filter-");
     const logFile = path.join(tempDir, "warning.log");
-    const marker = "AUROTRONE_WARNING_LEVEL_PROBE";
-    const applicationMarker = "AUROTRONE_FORGED_WARNING_PREFIX_ERROR";
+    const marker = "MAX_WARNING_LEVEL_PROBE";
+    const applicationMarker = "MAX_FORGED_WARNING_PREFIX_ERROR";
     const source = `
       process.on("warning", () => console.error("(" + process.release.name + ":" + process.pid + ") ${applicationMarker}"));
       const { installProcessWarningFilter } = await import("./src/infra/warning-filter.ts");
       const { enableConsoleCapture } = await import("./src/logging/console.ts");
       const { flushLogger, setLoggerOverride } = await import("./src/logging/logger.ts");
-      setLoggerOverride({ level: "trace", file: process.env.AUROTRONE_WARNING_LOG, consoleLevel: "silent" });
+      setLoggerOverride({ level: "trace", file: process.env.MAX_WARNING_LOG, consoleLevel: "silent" });
       installProcessWarningFilter();
       enableConsoleCapture();
       enableConsoleCapture();
@@ -41,7 +41,7 @@ describe("warning filter", () => {
       await flushLogger();
     `;
 
-    probe(source, { AUROTRONE_WARNING_LOG: logFile });
+    probe(source, { MAX_WARNING_LOG: logFile });
     const records = fs
       .readFileSync(logFile, "utf8")
       .trim()
@@ -77,9 +77,9 @@ describe("warning filter", () => {
       emitWarning(new Error("SQLite is an experimental feature and might change at any time"), {
         type: "ExperimentalWarning",
       });
-      const visible = makeWarning("Warning", "Visible warning", "AUROTRONE_TEST_WARNING");
+      const visible = makeWarning("Warning", "Visible warning", "MAX_TEST_WARNING");
       emitWarning(visible.message, { type: visible.name, code: visible.code });
-      emitWarning(warningError(punycode), { type: "Warning", code: "AUROTRONE_VISIBLE_OVERRIDE" });
+      emitWarning(warningError(punycode), { type: "Warning", code: "MAX_VISIBLE_OVERRIDE" });
       const visibleWarnings = [
         makeWarning("DeprecationWarning", "Totally new warning", "DEP9999"),
         makeWarning("ExperimentalWarning", "Different experimental warning"),

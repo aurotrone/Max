@@ -41,13 +41,13 @@ vi.mock("../infra/is-main.js", () => ({ isMainModule: () => true }));
 vi.mock("../entry.version-fast-path.js", () => ({ tryHandleRootVersionFastPath: () => false }));
 vi.mock("../entry.compile-cache.js", () => ({
   resolveEntryInstallRoot: () => process.cwd(),
-  enableAurotroneCompileCache() {},
-  respawnWithoutAurotroneCompileCacheIfNeeded: async () => false,
+  enableMaxCompileCache() {},
+  respawnWithoutMaxCompileCacheIfNeeded: async () => false,
 }));
 vi.mock("../entry.respawn.js", () => ({ buildCliRespawnPlan: () => null }));
-vi.mock("../infra/aurotrone-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/aurotrone-exec-env.js")>()),
-  ensureAurotroneExecMarkerOnProcess() {},
+vi.mock("../infra/max-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/max-exec-env.js")>()),
+  ensureMaxExecMarkerOnProcess() {},
 }));
 vi.mock("../infra/warning-filter.js", () => ({ installProcessWarningFilter() {} }));
 vi.mock("../infra/unhandled-rejections.js", async (importOriginal) => ({
@@ -59,7 +59,7 @@ vi.mock("../logging/console.js", async (importOriginal) => ({
   enableConsoleCapture() {},
   routeLogsToStderr() {},
 }));
-vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath() {} }));
+vi.mock("../infra/path-env.js", () => ({ ensureMaxCliOnPath() {} }));
 vi.mock("./dotenv.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./dotenv.js")>()),
   loadCliDotEnv() {},
@@ -163,7 +163,7 @@ function resourceHarness(id: string) {
 
 const argv = [
   "node",
-  "aurotrone",
+  "max",
   "onboard",
   "--non-interactive",
   "--accept-risk",
@@ -234,10 +234,10 @@ describe("CLI process harness cleanup", () => {
   it("retires an activated CLI plugin without a harness at command exit", async () => {
     const dir = temp.make("cli-root-registry-");
     const id = "cli-retirement-fixture";
-    const event = "aurotrone:test:cli-root-retired";
+    const event = "max:test:cli-root-retired";
     const cleanup = vi.fn();
     fs.writeFileSync(
-      path.join(dir, "aurotrone.plugin.json"),
+      path.join(dir, "max.plugin.json"),
       JSON.stringify({ id, configSchema: { type: "object", additionalProperties: false } }),
     );
     const entry = path.join(dir, "index.cjs");
@@ -250,7 +250,7 @@ describe("CLI process harness cleanup", () => {
         event +
         '"); } }); } };',
     );
-    vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
+    vi.stubEnv("MAX_STATE_DIR", path.join(dir, "state"));
     process.on(event, cleanup);
     dispatch.run = async () => {
       const { ensureCliPluginRegistryLoaded } = await import("./plugin-registry-loader.js");
@@ -303,7 +303,7 @@ describe("CLI process harness cleanup", () => {
       });
     let artifact: ReturnType<typeof capturePluginGenerationArtifact> | undefined;
     dispatch.run = async () => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       const host = getBoundLegacyPluginSdkResourceHost();
       expect(host).toBeDefined();
       expect(host?.scheduler).toBe(scheduler);
@@ -350,7 +350,7 @@ describe("CLI process harness cleanup", () => {
       let gateway: ReturnType<typeof retainGatewayPluginMetadata> | undefined;
       let artifact: ReturnType<typeof capturePluginGenerationArtifact> | undefined;
       const failure = new Error("fixture command failed");
-      vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
+      vi.stubEnv("MAX_STATE_DIR", stateDir);
       dispatch.run = async () => {
         const cache = getPluginCache();
         artifact = capturePluginGenerationArtifact(source);
@@ -398,7 +398,7 @@ describe("CLI process harness cleanup", () => {
           getGatewayRunRuntimeHooks().onProcessResourcesSettled?.(receipt);
         }
       };
-      await runCli(["node", "aurotrone", "gateway"]);
+      await runCli(["node", "max", "gateway"]);
       expect(installUnhandledRejectionHandlerMock).toHaveBeenCalledOnce();
       expect(dispatch.memoryClosed).toHaveBeenCalledTimes(receipt ? 0 : 1);
     },
@@ -656,7 +656,7 @@ describe("CLI process harness cleanup", () => {
               retainConsoleRoutingUntilProcessExit: true,
             });
           };
-          process.argv = ["node", "aurotrone", "gateway"];
+          process.argv = ["node", "max", "gateway"];
           await runProcessEntry();
         }
         expect(resource.snapshot()).toEqual({ disposeCalls: 0, exitCode: null, signalCode: null });

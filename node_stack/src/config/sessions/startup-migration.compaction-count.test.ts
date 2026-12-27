@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
-import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { openMaxAgentDatabase } from "../../state/max-agent-db.js";
+import { withMaxTestState } from "../../test-utils/max-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptEvent,
@@ -10,10 +10,10 @@ import {
 import { runSessionStartupMigration } from "./startup-migration-runtime.js";
 
 it("repairs the missing count of rotated and in-place cuts once, from the selected reset window", async () =>
-  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+  withMaxTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
-    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+    const database = openMaxAgentDatabase({ agentId: "main", env: state.env });
     const key = (name: string) => ({
       agentId: "main",
       env: state.env,

@@ -16,7 +16,7 @@ import { jsonResult } from "../../agents/tools/common.js";
 import { sendDurableMessageBatchCore } from "../../channels/message/send.js";
 import type { ChannelMessageActionAdapter } from "../../channels/plugins/types.public.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import type { MaxConfig } from "../../config/types.max.js";
 import type { DecisionOutcome } from "../../decisions/host-outcomes.js";
 import { stripNormalizedTargetProviderPrefixes } from "../../infra/outbound/target-normalization.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
@@ -26,7 +26,7 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { createMaxTestState } from "../../test-utils/max-test-state.js";
 import { dispatchInboundMessageWithBufferedDispatcher } from "../dispatch.js";
 import type { TemplateContext } from "../templating.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
@@ -78,9 +78,9 @@ export function judgment(choice: "reply" | "silent"): DecisionOutcome {
 }
 
 export async function createGroupReplyFixture() {
-  const state = await createAurotroneTestState({
+  const state = await createMaxTestState({
     label: "group-participation-reply",
-    env: { AUROTRONE_ALLOW_SLOW_REPLY_TESTS: "1" },
+    env: { MAX_ALLOW_SLOW_REPLY_TESTS: "1" },
   });
   const scheduler = createTestGatewayScheduler();
   await setSessionMcpRuntimeScheduler(scheduler);
@@ -113,7 +113,7 @@ export async function createGroupReplyFixture() {
   });
   const modelUrl = await listenLoopback(server);
   const storePath = path.join(state.sessionsDir(), "sessions.json");
-  const config: AurotroneConfig = {
+  const config: MaxConfig = {
     agents: {
       entries: { main: { workspace: state.workspaceDir } },
       defaults: {

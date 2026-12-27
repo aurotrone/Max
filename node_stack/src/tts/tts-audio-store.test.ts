@@ -9,7 +9,7 @@ import { persistTtsAudioToMediaStore } from "./tts-audio-store.js";
 
 describe("TTS audio media store", () => {
   it("saves allowlisted speech output and prunes it through media maintenance", async () => {
-    const tempHome = await createTempHomeEnv("aurotrone-tts-media-store-");
+    const tempHome = await createTempHomeEnv("max-tts-media-store-");
     try {
       const audioBuffer = Buffer.from("OggS test voice");
       const reason = new Error("Turn stopped before audio publication");
@@ -29,13 +29,13 @@ describe("TTS audio media store", () => {
       });
 
       expect(path.dirname(audioPath)).toBe(
-        path.join(tempHome.home, ".aurotrone", "media", "tool-speech-synthesis"),
+        path.join(tempHome.home, ".max", "media", "tool-speech-synthesis"),
       );
       expect(path.basename(audioPath)).toMatch(/^voice---[a-f0-9-]+\.ogg$/);
       await expect(fs.readFile(audioPath)).resolves.toEqual(audioBuffer);
 
       const localRoots = getAgentScopedMediaLocalRoots({});
-      expect(localRoots).toContain(path.join(tempHome.home, ".aurotrone", "media"));
+      expect(localRoots).toContain(path.join(tempHome.home, ".max", "media"));
 
       const expired = Date.now() - 10_000;
       await fs.utimes(audioPath, expired / 1000, expired / 1000);

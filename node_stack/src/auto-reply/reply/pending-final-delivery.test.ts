@@ -1,4 +1,4 @@
-import { expectDefined } from "@aurotrone/normalization-core/expect";
+import { expectDefined } from "@max/normalization-core/expect";
 import { expect, it } from "vitest";
 import { withAssistantReplySource } from "../../agents/embedded-agent-reply-source.js";
 import {
@@ -132,14 +132,14 @@ it.each([
   {
     name: "old explicit quote",
     transcript:
-      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"aurotroneDelivery":{"replyToId":"90"}}',
+      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"maxDelivery":{"replyToId":"90"}}',
     expectedTarget: "90",
     expectedText: undefined,
   },
   {
     name: "new implicit source",
     transcript:
-      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"aurotroneDelivery":{"sourceMessageId":"101"}}',
+      '{"role":"assistant","content":[{"type":"text","text":"Stored answer"}],"maxDelivery":{"sourceMessageId":"101"}}',
     expectedTarget: "101",
     expectedText: "Stored answer",
   },
@@ -152,11 +152,11 @@ it.each([
     const payload = withAssistantReplySource(
       {
         text: projected?.text,
-        ...(projected?.aurotroneDelivery?.replyToId
-          ? { replyToId: projected.aurotroneDelivery.replyToId }
+        ...(projected?.maxDelivery?.replyToId
+          ? { replyToId: projected.maxDelivery.replyToId }
           : {}),
       },
-      projected?.aurotroneDelivery?.sourceMessageId,
+      projected?.maxDelivery?.sourceMessageId,
     );
     const finals = applyReplyThreading({
       payloads: [payload],

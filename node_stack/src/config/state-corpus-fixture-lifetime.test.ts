@@ -8,9 +8,9 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/pr
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as doctor from "../commands/doctor-config-preflight.js";
 import * as workers from "../infra/sqlite-readonly-worker.js";
-import * as agentDatabases from "../state/aurotrone-agent-db.js";
-import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
-import * as stateDatabase from "../state/aurotrone-state-db.js";
+import * as agentDatabases from "../state/max-agent-db.js";
+import { registerMaxStateDatabaseAsyncResource } from "../state/max-state-db-cache.js";
+import * as stateDatabase from "../state/max-state-db.js";
 import { captureEnv as captureRestorableEnv } from "../test-utils/env.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { createConfigIO } from "./io.js";
@@ -20,11 +20,11 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const envKeys = [
   "HOME",
   "USERPROFILE",
-  "AUROTRONE_TEST_HOME",
-  "AUROTRONE_STATE_DIR",
-  "AUROTRONE_CONFIG_PATH",
-  "AUROTRONE_BUNDLED_PLUGINS_DIR",
-  "AUROTRONE_DISABLE_BUNDLED_PLUGINS",
+  "MAX_TEST_HOME",
+  "MAX_STATE_DIR",
+  "MAX_CONFIG_PATH",
+  "MAX_BUNDLED_PLUGINS_DIR",
+  "MAX_DISABLE_BUNDLED_PLUGINS",
 ];
 const captureEnv = () => Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
 const waitForPhase = (gate: { promise: Promise<void> }, body: Promise<void>, phase: string) =>
@@ -32,7 +32,7 @@ const waitForPhase = (gate: { promise: Promise<void> }, body: Promise<void>, pha
 
 function expectRetainedInputs(home: string) {
   expect(process.env.HOME).toBe(home);
-  expect(fs.existsSync(path.join(home, ".aurotrone", "aurotrone.json"))).toBe(true);
+  expect(fs.existsSync(path.join(home, ".max", "max.json"))).toBe(true);
 }
 
 function observeWorkerClose(
@@ -63,11 +63,11 @@ afterEach(restoreMocksAndEnvs);
 it("joins an aborted Doctor phase and database cleanup before removing inputs or restoring env", async () => {
   const originalEnv = captureEnv();
   const fixture = createStateStartupCorpusFixture();
-  const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
+  const closeAgents = agentDatabases.closeMaxAgentDatabasesAsync;
   const homes: string[] = [];
   const events: string[] = [];
   observeWorkerClose(async (scope) => {
-    expect(fs.existsSync(process.env.AUROTRONE_CONFIG_PATH!)).toBe(true);
+    expect(fs.existsSync(process.env.MAX_CONFIG_PATH!)).toBe(true);
     events.push("scope-close");
     await scope.close();
   });
@@ -85,7 +85,7 @@ it("joins an aborted Doctor phase and database cleanup before removing inputs or
     let unregisterState: (() => void) | undefined;
     const preflight = vi.spyOn(doctor, "runDoctorConfigPreflight").mockImplementation(async () => {
       const snapshot = await createConfigIO({
-        configPath: process.env.AUROTRONE_CONFIG_PATH,
+        configPath: process.env.MAX_CONFIG_PATH,
         env: process.env,
         homedir: () => process.env.HOME!,
         observe: false,
@@ -95,13 +95,13 @@ it("joins an aborted Doctor phase and database cleanup before removing inputs or
       return { snapshot, baseConfig: snapshot.sourceConfig };
     });
     const databases = vi
-      .spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync")
+      .spyOn(agentDatabases, "closeMaxAgentDatabasesAsync")
       .mockImplementation(async (stateDir) => {
         databaseEntered.resolve();
         await releaseDatabase.promise;
         await closeAgents(stateDir);
         events.push("database-close");
-        unregisterState = registerAurotroneStateDatabaseAsyncResource({
+        unregisterState = registerMaxStateDatabaseAsyncResource({
           async close() {
             stateEntered.resolve();
             await releaseState.promise;
@@ -188,13 +188,13 @@ it.skipIf(process.platform === "win32")(
         },
       };
     });
-    const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
+    const closeAgents = agentDatabases.closeMaxAgentDatabasesAsync;
     let unregister: (() => void) | undefined;
-    vi.spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync").mockImplementation(
+    vi.spyOn(agentDatabases, "closeMaxAgentDatabasesAsync").mockImplementation(
       async (stateDir) => {
         await closeAgents(stateDir);
         if (!unregister && stages.at(-1) === "database-close") {
-          unregister = registerAurotroneStateDatabaseAsyncResource({
+          unregister = registerMaxStateDatabaseAsyncResource({
             async close() {
               entered.resolve();
               await release.promise;
@@ -208,7 +208,7 @@ it.skipIf(process.platform === "win32")(
     try {
       await waitForPhase(entered, body, "shared-state resource drain");
       const home = process.env.HOME!;
-      expect(fs.existsSync(path.join(home, ".aurotrone", "aurotrone.json"))).toBe(true);
+      expect(fs.existsSync(path.join(home, ".max", "max.json"))).toBe(true);
       expect(stages.filter((stage) => stage === "database-integrity")).toEqual([]);
       expect(stages.filter((stage) => stage === "doctor-repair")).toHaveLength(1);
       release.resolve();
@@ -240,15 +240,15 @@ it("retains fixture inputs and env when database or worker-scope cleanup cannot 
   const databaseFailure = new Error("synthetic database close failure");
   const stateFailure = new Error("synthetic shared-state close failure");
   const scopeFailure = new Error("synthetic scope close failure");
-  const closeAgents = agentDatabases.closeAurotroneAgentDatabasesAsync;
+  const closeAgents = agentDatabases.closeMaxAgentDatabasesAsync;
   const cleanupOrder: string[] = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(doctor, "runDoctorConfigPreflight").mockRejectedValue(bodyFailure);
-  vi.spyOn(agentDatabases, "closeAurotroneAgentDatabasesAsync").mockImplementation(
+  vi.spyOn(agentDatabases, "closeMaxAgentDatabasesAsync").mockImplementation(
     rejectAfterClose(closeAgents, cleanupOrder, "database-close", databaseFailure),
   );
-  const closeShared = stateDatabase.closeAurotroneStateDatabaseAsync;
-  vi.spyOn(stateDatabase, "closeAurotroneStateDatabaseAsync").mockImplementation(
+  const closeShared = stateDatabase.closeMaxStateDatabaseAsync;
+  vi.spyOn(stateDatabase, "closeMaxStateDatabaseAsync").mockImplementation(
     rejectAfterClose(closeShared, cleanupOrder, "state-close", stateFailure),
   );
   observeWorkerClose((scope) =>

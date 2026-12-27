@@ -1,5 +1,5 @@
 import { toUSVString } from "node:util";
-import { err, ok, type Result } from "@aurotrone/normalization-core/result";
+import { err, ok, type Result } from "@max/normalization-core/result";
 import { readSqliteDatabaseSiblingWriteRevision } from "../../infra/sqlite-database-admission.js";
 import {
   getAdmittedSqliteSchemaFacts,
@@ -7,9 +7,9 @@ import {
 } from "../../infra/sqlite-schema-facts.js";
 import type { SessionRowFacts } from "../../sessions/session-row-changes.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
-import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
-import { readAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
-import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { findMaxAgentDatabaseIdentity } from "../../state/max-agent-db-identity.js";
+import { readMaxAgentDatabase } from "../../state/max-agent-db-readonly-open.js";
+import type { MaxAgentDatabase } from "../../state/max-agent-db.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import type { ExactSessionEntry } from "./session-accessor.sqlite-contract.js";
 import {
@@ -120,7 +120,7 @@ function readCachedExactSessionEntries(
 }
 
 export function readExactSessionEntryCandidatesInDatabase(
-  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<MaxAgentDatabase, "agentId" | "db" | "path">,
   requests: readonly (readonly string[])[],
   projection: SessionEntryReadScope["projection"] | "delivery",
   options: { validation?: "canonical" } = {},
@@ -154,7 +154,7 @@ export function readExactSessionEntryCandidatesInDatabase(
     }
     let result: Result<ExactSessionEntry | undefined, unknown>;
     try {
-      const read = readAurotroneAgentDatabase(database, () => readPrepared(sessionKey));
+      const read = readMaxAgentDatabase(database, () => readPrepared(sessionKey));
       if (!read.found) {
         throw new SessionMetadataUnavailableError(read.reason);
       }
@@ -187,7 +187,7 @@ export function readExactSessionEntryCandidatesInDatabase(
   });
 }
 
-export function prepareSessionEntryCacheWrite(database: AurotroneAgentDatabase) {
+export function prepareSessionEntryCacheWrite(database: MaxAgentDatabase) {
   const before =
     !readSessionActorTransactionState(database) &&
     sessionEntryCaches.has(database.db) &&
@@ -204,7 +204,7 @@ export function prepareSessionEntryCacheWrite(database: AurotroneAgentDatabase) 
 }
 
 export function trackSessionEntryCacheWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   write: () => void,
 ): SqliteSessionEntryCacheWriteGeneration | undefined {
   const complete = prepareSessionEntryCacheWrite(database);
@@ -213,7 +213,7 @@ export function trackSessionEntryCacheWrite(
 }
 
 export function preserveSessionEntryCacheAcrossWrite(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   write: () => void,
 ): void {
   const writeGeneration = trackSessionEntryCacheWrite(database, write);
@@ -368,7 +368,7 @@ export function publishSessionEntryCacheInvalidation(
     ...(entry ? { entry } : {}),
     fullEntry,
   });
-  const identity = findAurotroneAgentDatabaseIdentity(database);
+  const identity = findMaxAgentDatabaseIdentity(database);
   const sharingChange =
     update.sharingUnchanged || facts?.kind === "unchanged" || facts?.kind === "participants"
       ? "unchanged"
@@ -401,7 +401,7 @@ export function publishSessionEntryCacheInvalidation(
 }
 
 export function publishSessionEntryCacheParticipantUpdate(
-  database: AurotroneAgentDatabase,
+  database: MaxAgentDatabase,
   sessionKey: string,
   params: {
     writeGeneration: SqliteSessionEntryCacheWriteGeneration | undefined;

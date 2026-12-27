@@ -4,13 +4,13 @@ import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { text as consumeText } from "node:stream/consumers";
-import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
-import { coerceErrorMessage as errorMessage } from "aurotrone/plugin-sdk/error-runtime";
-import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
+import { runTasksWithConcurrency } from "max/plugin-sdk/concurrency-runtime";
+import { coerceErrorMessage as errorMessage } from "max/plugin-sdk/error-runtime";
+import { runCommandBuffered } from "max/plugin-sdk/process-runtime";
 import {
   DEFAULT_SECRET_FILE_MAX_BYTES,
   tryReadSecretFileSync,
-} from "aurotrone/plugin-sdk/secret-file-runtime";
+} from "max/plugin-sdk/secret-file-runtime";
 import { resolveTrustedOnePasswordCli } from "./onepassword-op-path.js";
 import { resolveOnePasswordSecretReference } from "./onepassword-secret-id.js";
 
@@ -70,8 +70,8 @@ function resolveOsHome() {
   return path.resolve(home);
 }
 
-function resolveAurotroneHome() {
-  const explicit = process.env.AUROTRONE_HOME?.trim();
+function resolveMaxHome() {
+  const explicit = process.env.MAX_HOME?.trim();
   if (!explicit) {
     return resolveOsHome();
   }
@@ -82,23 +82,23 @@ function resolveAurotroneHome() {
 }
 
 function resolveStateDir() {
-  const override = process.env.AUROTRONE_STATE_DIR?.trim();
+  const override = process.env.MAX_STATE_DIR?.trim();
   if (override) {
     if (override === "~" || override.startsWith("~/") || override.startsWith("~\\")) {
-      return path.resolve(override.replace(/^~(?=$|[\\/])/u, () => resolveAurotroneHome()));
+      return path.resolve(override.replace(/^~(?=$|[\\/])/u, () => resolveMaxHome()));
     }
     return path.resolve(override);
   }
-  const home = resolveAurotroneHome();
-  const profile = process.env.AUROTRONE_PROFILE?.trim();
+  const home = resolveMaxHome();
+  const profile = process.env.MAX_PROFILE?.trim();
   if (profile && profile.toLowerCase() !== "default") {
     if (!/^[A-Za-z0-9_-]+$/u.test(profile)) {
-      throw new Error("invalid Aurotrone profile name");
+      throw new Error("invalid Max profile name");
     }
-    return path.join(home, `.aurotrone-${profile}`);
+    return path.join(home, `.max-${profile}`);
   }
-  const current = path.join(home, ".aurotrone");
-  const legacy = path.join(home, ".aurotrone");
+  const current = path.join(home, ".max");
+  const legacy = path.join(home, ".max");
   return fsSync.existsSync(current) || !fsSync.existsSync(legacy) ? current : legacy;
 }
 
@@ -184,7 +184,7 @@ async function runOpRead(opCommand, token, secretReference) {
     throw new Error("op read could not be started.");
   }
   if (result.code !== 0) {
-    const { redactSensitiveText } = await import("aurotrone/plugin-sdk/security-runtime");
+    const { redactSensitiveText } = await import("max/plugin-sdk/security-runtime");
     let detail = result.stderr.toString("utf8").replaceAll(token, "***");
     const secret = result.stdout.toString("utf8");
     if (secret) {

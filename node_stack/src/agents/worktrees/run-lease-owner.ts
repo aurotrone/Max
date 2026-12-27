@@ -1,8 +1,8 @@
-import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
+import { safeParseJsonRecord } from "@max/normalization-core/json-coercion";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { isLockOwnerDefinitelyStale } from "../../infra/stale-lock-file.js";
-import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { DB } from "../../state/max-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import { WorktreeRemovalContentionError } from "./errors.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
@@ -150,7 +150,7 @@ export function assertRegistryMutationCustody(
   ).rows[0];
   if (
     record?.removed_at == null ||
-    !record.snapshot_ref?.startsWith("refs/aurotrone/snapshots/exact-")
+    !record.snapshot_ref?.startsWith("refs/max/snapshots/exact-")
   ) {
     return;
   }

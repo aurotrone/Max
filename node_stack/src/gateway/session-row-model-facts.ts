@@ -9,7 +9,7 @@ import { resolveSessionConfiguredDefault } from "../agents/session-model-ref.js"
 import { resolveSelectedAndActiveModel } from "../auto-reply/model-runtime.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions.js";
 import { resolveSessionModelOverrideRouteResolution } from "../config/sessions/model-override-provenance.js";
-import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import type { MaxConfig } from "../config/types.max.js";
 import {
   resolveProjectedAgentRunModel,
   type ProjectedAgentRunIndex,
@@ -118,7 +118,7 @@ export function prepareSessionRowModelSearch(
     "cfg" | "modelCatalog" | "rowContext"
   > & { rows: Iterable<ModelSearchRow> },
 ) {
-  const fields = new Set<string>(["aurotrone", "codex", "auto", "acpx", "-"]);
+  const fields = new Set<string>(["max", "codex", "auto", "acpx", "-"]);
   const providers = new Set<string>();
   const models = new Set<string>();
   let refs = new Map<string, Set<string>>();
@@ -331,7 +331,7 @@ export function prepareSessionRowModelSearch(
 const NO_ROW_MODEL_IDENTITY: { provider?: string; model?: string } = {};
 
 type SessionRowModelInputs = {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   key: string;
   agentId: string;
   entry?: SessionEntry;
@@ -447,7 +447,7 @@ export function readSessionRowModelFacts(
 }
 
 export function resolveGatewaySessionActiveModel(params: {
-  cfg: AurotroneConfig;
+  cfg: MaxConfig;
   active?: boolean;
   activeModel?: { provider: string; model: string } | null;
   terminalModel?: { modelProvider: string; model: string } | null;

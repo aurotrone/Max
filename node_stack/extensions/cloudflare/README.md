@@ -1,13 +1,13 @@
-# Cloudflare Aurotrone plugin
+# Cloudflare Max plugin
 
-Official Aurotrone plugin for Cloudflare R2 storage locations.
+Official Max plugin for Cloudflare R2 storage locations.
 
 ## Install
 
 ```sh
-aurotrone plugins install @aurotrone/cloudflare
+max plugins install @max/cloudflare
 ```
 
 ## Docs
 
-See `docs/plugins/cloudflare.md` in the Aurotrone repository, or the published docs at <https://docs.aurotrone.ai/plugins/cloudflare>, for bucket setup, credentials, and storage configuration.
+See `docs/plugins/cloudflare.md` in the Max repository, or the published docs at <https://docs.max.ai/plugins/cloudflare>, for bucket setup, credentials, and storage configuration.

@@ -7,10 +7,10 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { withAgentDeletionWorkerDatabaseCleanup } from "./agent-deletion-cleanup.js";
 import type { AgentDeletionWorkerGuard } from "./agent-deletion-worker-contract.js";
 import { assertAgentDeletionWorkerPredicate } from "./agent-deletion.worker.js";
-import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
-import { runAurotroneStateWriteTransaction } from "./aurotrone-state-db.js";
-import { verifyAurotroneStateLeaseOwnership } from "./aurotrone-state-lease-storage.js";
-import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "./aurotrone-state-lease-worker.js";
+import type { MaxStateDatabase } from "./max-state-db-contract.js";
+import { runMaxStateWriteTransaction } from "./max-state-db.js";
+import { verifyMaxStateLeaseOwnership } from "./max-state-lease-storage.js";
+import { assertMaxStateLeaseWorkerOwnedInTransaction } from "./max-state-lease-worker.js";
 
 const log = createSubsystemLogger("state/agent-deletion");
 
@@ -45,7 +45,7 @@ export function withAgentDeletionWorkerCleanup<T>(
     path: string;
     statePath: string;
     env: NodeJS.ProcessEnv;
-    shared: () => AurotroneStateDatabase;
+    shared: () => MaxStateDatabase;
     assertFileCurrent: () => void;
   },
   run: () => T,
@@ -60,8 +60,8 @@ export function withAgentDeletionWorkerCleanup<T>(
     });
     target.assertFileCurrent();
   };
-  const assertLease = (database: AurotroneStateDatabase) => {
-    verifyAurotroneStateLeaseOwnership({
+  const assertLease = (database: MaxStateDatabase) => {
+    verifyMaxStateLeaseOwnership({
       ...guard.lease,
       leaseLabel: "agent deletion",
       transaction: database.db,
@@ -98,14 +98,14 @@ export function withAgentDeletionWorkerCleanup<T>(
         let committed = false;
         try {
           withLeaseAdmission(guard, (inLeaseAdmission) =>
-            runAurotroneStateWriteTransaction(
+            runMaxStateWriteTransaction(
               (database) => {
                 inLeaseAdmission(() =>
-                  assertAurotroneStateLeaseWorkerOwnedInTransaction(database.db, guard.lease),
+                  assertMaxStateLeaseWorkerOwnedInTransaction(database.db, guard.lease),
                 );
                 assertAgentDeletionWorkerPredicate(database, guard.predicate);
                 inLeaseAdmission(() =>
-                  assertAurotroneStateLeaseWorkerOwnedInTransaction(
+                  assertMaxStateLeaseWorkerOwnedInTransaction(
                     database.db,
                     guard.lease,
                     "write",

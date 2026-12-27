@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "max/plugin-sdk/number-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   callQaBrowserRequest,
@@ -60,13 +60,13 @@ describe("browser-runtime", () => {
 
     await qaBrowserOpenTab(env, {
       url: "http://127.0.0.1:43124/control-ui/chat?session=test",
-      profile: "aurotrone",
+      profile: "max",
     });
 
     expectRequest(env, {
       method: "POST",
       path: "/tabs/open",
-      query: { profile: "aurotrone" },
+      query: { profile: "max" },
       body: { url: "http://127.0.0.1:43124/control-ui/chat?session=test" },
     });
   });
@@ -98,7 +98,7 @@ describe("browser-runtime", () => {
     const env = createEnv();
 
     await qaBrowserAct(env, {
-      profile: "aurotrone",
+      profile: "max",
       request: { kind: "type", ref: "12", text: "hello", submit: true },
       timeoutMs: 9_000,
     });
@@ -108,7 +108,7 @@ describe("browser-runtime", () => {
       {
         method: "POST",
         path: "/act",
-        query: { profile: "aurotrone" },
+        query: { profile: "max" },
         body: { kind: "type", ref: "12", text: "hello", submit: true },
       },
       9_000,

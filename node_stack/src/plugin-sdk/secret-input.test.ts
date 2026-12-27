@@ -20,14 +20,14 @@ describe("plugin-sdk secret input helpers", () => {
   ])("reads the first normalized nonempty provider env value ($expected)", (testCase) => {
     withEnv(
       {
-        AUROTRONE_TEST_PROVIDER_PRIMARY: testCase.primary,
-        AUROTRONE_TEST_PROVIDER_FALLBACK: testCase.fallback,
+        MAX_TEST_PROVIDER_PRIMARY: testCase.primary,
+        MAX_TEST_PROVIDER_FALLBACK: testCase.fallback,
       },
       () => {
         expect(
           readProviderEnvValue([
-            "AUROTRONE_TEST_PROVIDER_PRIMARY",
-            "AUROTRONE_TEST_PROVIDER_FALLBACK",
+            "MAX_TEST_PROVIDER_PRIMARY",
+            "MAX_TEST_PROVIDER_FALLBACK",
           ]),
         ).toBe(testCase.expected);
       },

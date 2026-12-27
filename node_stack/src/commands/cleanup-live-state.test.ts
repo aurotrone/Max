@@ -4,7 +4,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { hasNodeErrorCode } from "@aurotrone/fs-safe/path";
+import { hasNodeErrorCode } from "@max/fs-safe/path";
 import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope-config.js";
@@ -49,7 +49,7 @@ import { resolveClientCredentialStorePath } from "../infra/client-credential-pat
 import { resolveGatewayDotEnvPath } from "../infra/dotenv-global-paths.js";
 import { resolveUserPath, withUserPathBaseDirectory } from "../infra/home-dir.js";
 import { isFileLoggingSuppressed, withoutFileLogging } from "../logging/state.js";
-import { discoverAurotronePlugins } from "../plugins/discovery.js";
+import { discoverMaxPlugins } from "../plugins/discovery.js";
 import { writePersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import { readCurrentInstalledPluginIndex } from "../plugins/installed-plugin-index-store.js";
 import { loadInstalledPluginIndex } from "../plugins/installed-plugin-index.js";
@@ -58,21 +58,21 @@ import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createNonExitingRuntime, defaultRuntime } from "../runtime.js";
 import {
-  inspectAurotroneRegisteredAgentDatabases,
-  registerAurotroneAgentDatabase,
-  unregisterAurotroneAgentDatabase,
-} from "../state/aurotrone-agent-db-registry.js";
-import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+  inspectMaxRegisteredAgentDatabases,
+  registerMaxAgentDatabase,
+  unregisterMaxAgentDatabase,
+} from "../state/max-agent-db-registry.js";
+import { closeMaxAgentDatabaseByPathAsync } from "../state/max-agent-db.js";
 import {
-  closeAurotroneStateDatabaseByPathAsync,
-  openAurotroneStateDatabase,
-} from "../state/aurotrone-state-db.js";
-import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+  closeMaxStateDatabaseByPathAsync,
+  openMaxStateDatabase,
+} from "../state/max-state-db.js";
+import { resolveMaxStateSqlitePath } from "../state/max-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createAurotroneTestState,
-  type AurotroneTestState,
-} from "../test-utils/aurotrone-test-state.js";
+  createMaxTestState,
+  type MaxTestState,
+} from "../test-utils/max-test-state.js";
 import { shortenHomeInString } from "../utils.js";
 import { resolveCleanupPlanForDryRun } from "./cleanup-plan.js";
 import * as cleanupUtils from "./cleanup-utils.js";
@@ -100,7 +100,7 @@ const { resetCommand } = await import("./reset.js");
 const { uninstallCommand } = await import("./uninstall.js");
 
 const liveOwners = new Set<ChildProcess>();
-const testStates = new Set<AurotroneTestState>();
+const testStates = new Set<MaxTestState>();
 
 async function stopLiveStateOwner(child: ChildProcess): Promise<void> {
   liveOwners.delete(child);
@@ -135,7 +135,7 @@ afterEach(async () => {
   }
 });
 
-async function startLiveStateOwner(state: AurotroneTestState): Promise<ChildProcess> {
+async function startLiveStateOwner(state: MaxTestState): Promise<ChildProcess> {
   const lockModuleUrl = pathToFileURL(path.resolve("src/infra/gateway-lock.ts")).href;
   const script = `
     import path from "node:path";
@@ -143,7 +143,7 @@ async function startLiveStateOwner(state: AurotroneTestState): Promise<ChildProc
     const { acquireGatewayLock } = await import(${JSON.stringify(lockModuleUrl)});
     const lock = await acquireGatewayLock({ allowInTests: true, env: process.env, port: 18789 });
     if (!lock) throw new Error("live owner did not acquire the Gateway lock");
-    const databasePath = path.join(process.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
+    const databasePath = path.join(process.env.MAX_STATE_DIR, "state", "max.sqlite");
     const database = new DatabaseSync(databasePath);
     database.exec("PRAGMA journal_mode = WAL; CREATE TABLE live_owner (value TEXT); INSERT INTO live_owner VALUES ('held');");
     process.send?.("ready");
@@ -161,7 +161,7 @@ async function startLiveStateOwner(state: AurotroneTestState): Promise<ChildProc
   }
   const child = spawn(
     process.execPath,
-    ["--import", "tsx", "--input-type=module", "--eval", script, "aurotrone", "gateway"],
+    ["--import", "tsx", "--input-type=module", "--eval", script, "max", "gateway"],
     { cwd: path.resolve("."), env, stdio: ["ignore", "ignore", "pipe", "ipc"] },
   );
   liveOwners.add(child);
@@ -183,8 +183,8 @@ async function startLiveStateOwner(state: AurotroneTestState): Promise<ChildProc
 }
 
 async function makeState(env?: NodeJS.ProcessEnv) {
-  const state = await createAurotroneTestState({
-    prefix: "aurotrone-cleanup-",
+  const state = await createMaxTestState({
+    prefix: "max-cleanup-",
     env,
     layout: "split",
     scenario: "minimal",
@@ -201,7 +201,7 @@ async function makeSelectedWorkspace(env?: NodeJS.ProcessEnv) {
   return { state, workspace };
 }
 
-function writeWorkspacePair(state: AurotroneTestState, main: string, other: string) {
+function writeWorkspacePair(state: MaxTestState, main: string, other: string) {
   return state.writeConfig({
     agents: {
       ownership: "explicit",
@@ -215,7 +215,7 @@ function readCoreConfigSnapshot() {
 }
 
 function makeDefaultWorkspaceState() {
-  return makeState({ AUROTRONE_WORKSPACE_DIR: undefined, AUROTRONE_PROFILE: undefined });
+  return makeState({ MAX_WORKSPACE_DIR: undefined, MAX_PROFILE: undefined });
 }
 
 function isWindowsLinkPermissionError(error: unknown) {
@@ -225,15 +225,15 @@ function isWindowsLinkPermissionError(error: unknown) {
   );
 }
 
-async function seedClosedSession(state: AurotroneTestState, sessionKey: string, sessionId: string) {
+async function seedClosedSession(state: MaxTestState, sessionKey: string, sessionId: string) {
   const session = {
     agentId: "main",
     sessionKey,
-    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
+    storePath: path.join(state.agentDir(), "max-agent.sqlite"),
   };
   const entry = { sessionId, updatedAt: Date.now() };
   await replaceSessionEntry(session, entry);
-  await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+  await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
   return { session, entry };
 }
 
@@ -261,7 +261,7 @@ async function expectAliasCanBeReseeded(alias: string) {
   ).resolves.toMatchObject({ bootstrapSeededAt: "2026-01-02T00:00:00.000Z" });
 }
 
-async function writeAliasLegacyMarkers(state: AurotroneTestState, alias: string) {
+async function writeAliasLegacyMarkers(state: MaxTestState, alias: string) {
   const key = createHash("sha256").update(path.resolve(alias)).digest("hex");
   const sources = [
     path.join(state.stateDir, "workspace-attestations", `${key}.attested`),
@@ -270,7 +270,7 @@ async function writeAliasLegacyMarkers(state: AurotroneTestState, alias: string)
   const candidates = sources.flatMap((source) => [source, `${source}.doctor-importing`]);
   for (const candidate of candidates) {
     await fs.mkdir(path.dirname(candidate), { recursive: true });
-    await fs.writeFile(candidate, "aurotrone-workspace-attestation:v1\n");
+    await fs.writeFile(candidate, "max-workspace-attestation:v1\n");
   }
   return candidates;
 }
@@ -315,7 +315,7 @@ it.for(["missing", "legacy", "parse", "include", "valid-include"] as const)(
       return createIO(options);
     });
     const observe = vi.spyOn(await import("../config/io.observe.js"), "observeConfigSnapshot");
-    const activate = vi.spyOn(await import("../plugins/loader.js"), "loadAurotronePlugins");
+    const activate = vi.spyOn(await import("../plugins/loader.js"), "loadMaxPlugins");
     const runtime = quietRuntime();
 
     const plan = await resolveCleanupPlanForDryRun(runtime);
@@ -349,10 +349,10 @@ it.for(["workspace-env", "workspace-tilde"] as const)(
   "previews invalid config with its captured %s path context without publishing it",
   async (kind) => {
     const state = await makeState({
-      AUROTRONE_STATE_DIR: undefined,
-      AUROTRONE_OAUTH_DIR: undefined,
-      AUROTRONE_WORKSPACE_DIR: undefined,
-      AUROTRONE_PROFILE: undefined,
+      MAX_STATE_DIR: undefined,
+      MAX_OAUTH_DIR: undefined,
+      MAX_WORKSPACE_DIR: undefined,
+      MAX_PROFILE: undefined,
     });
     const selectedState = path.join(state.home, "source-state");
     const oauthDir = path.join(state.home, "source-credentials");
@@ -360,9 +360,9 @@ it.for(["workspace-env", "workspace-tilde"] as const)(
     const configBytes = JSON.stringify({
       env: {
         vars: {
-          AUROTRONE_STATE_DIR: selectedState,
-          AUROTRONE_OAUTH_DIR: oauthDir,
-          AUROTRONE_WORKSPACE_DIR: workspace,
+          MAX_STATE_DIR: selectedState,
+          MAX_OAUTH_DIR: oauthDir,
+          MAX_WORKSPACE_DIR: workspace,
         },
       },
       agents: {
@@ -372,7 +372,7 @@ it.for(["workspace-env", "workspace-tilde"] as const)(
       },
     });
     await fs.writeFile(state.configPath, configBytes);
-    const keys = ["AUROTRONE_STATE_DIR", "AUROTRONE_OAUTH_DIR", "AUROTRONE_WORKSPACE_DIR"];
+    const keys = ["MAX_STATE_DIR", "MAX_OAUTH_DIR", "MAX_WORKSPACE_DIR"];
     const before = keys.map((key) => process.env[key]);
 
     const plan = await resolveCleanupPlanForDryRun(quietRuntime());
@@ -390,17 +390,17 @@ it.for(["workspace-env", "workspace-tilde"] as const)(
 
 it("previews a missing config with dotenv paths loaded once into the private environment", async () => {
   const state = await makeState({
-    AUROTRONE_OAUTH_DIR: undefined,
-    AUROTRONE_WORKSPACE_DIR: undefined,
-    AUROTRONE_PROFILE: undefined,
+    MAX_OAUTH_DIR: undefined,
+    MAX_WORKSPACE_DIR: undefined,
+    MAX_PROFILE: undefined,
   });
   const oauthDir = path.join(state.home, "dotenv-credentials");
   const workspace = path.join(state.home, "dotenv-workspace");
   const dotenv = path.join(state.stateDir, ".env");
-  const bytes = `AUROTRONE_OAUTH_DIR=${oauthDir}\nAUROTRONE_WORKSPACE_DIR=${workspace}\n`;
+  const bytes = `MAX_OAUTH_DIR=${oauthDir}\nMAX_WORKSPACE_DIR=${workspace}\n`;
   await fs.writeFile(dotenv, bytes);
   await fs.unlink(state.configPath);
-  const keys = ["AUROTRONE_OAUTH_DIR", "AUROTRONE_WORKSPACE_DIR"];
+  const keys = ["MAX_OAUTH_DIR", "MAX_WORKSPACE_DIR"];
   const before = keys.map((key) => process.env[key]);
   const load = vi.spyOn(await import("../infra/dotenv.js"), "loadDotEnv");
 
@@ -420,8 +420,8 @@ it.for(["state", "workspace", "full", "unsafe-home"] as const)(
   "uses captured state and home for %s preview without mutating their claims",
   async (scope) => {
     const state = await makeDefaultWorkspaceState();
-    state.envVars.AUROTRONE_HOME = undefined;
-    state.envVars.AUROTRONE_STATE_DIR = undefined;
+    state.envVars.MAX_HOME = undefined;
+    state.envVars.MAX_STATE_DIR = undefined;
     state.applyEnv();
     const selectedHome = state.path("preview-home");
     const selectedState = path.join(selectedHome, "preview-state");
@@ -431,13 +431,13 @@ it.for(["state", "workspace", "full", "unsafe-home"] as const)(
     const note = path.join(workspace, "MEMORY.md");
     await fs.writeFile(note, "Retain workspace bytes during preview");
     await state.writeConfig({
-      env: { vars: { AUROTRONE_HOME: selectedHome, AUROTRONE_STATE_DIR: selectedState } },
+      env: { vars: { MAX_HOME: selectedHome, MAX_STATE_DIR: selectedState } },
       agents: {
         ownership: "explicit",
         entries: { main: { workspace: scope === "unsafe-home" ? "~" : workspace } },
       },
     });
-    const env = { ...process.env, AUROTRONE_HOME: selectedHome, AUROTRONE_STATE_DIR: selectedState };
+    const env = { ...process.env, MAX_HOME: selectedHome, MAX_STATE_DIR: selectedState };
     const selected = resolveLegacyWorkspaceSourcePaths(workspace, { env }).stateDirAttestationPaths;
     const decoys = resolveLegacyWorkspaceSourcePaths(workspace).stateDirAttestationPaths;
     for (const claim of [...selected, ...decoys]) {
@@ -481,8 +481,8 @@ it.for(["state", "workspace", "full", "unsafe-home"] as const)(
       }
     }
     expect(await readFiles(files)).toEqual(before);
-    expect(process.env.AUROTRONE_HOME).toBeUndefined();
-    expect(process.env.AUROTRONE_STATE_DIR).toBeUndefined();
+    expect(process.env.MAX_HOME).toBeUndefined();
+    expect(process.env.MAX_STATE_DIR).toBeUndefined();
   },
 );
 
@@ -509,7 +509,7 @@ function expectWorkspaceRemovalRefused(runtime: ReturnType<typeof quietRuntime>,
 
 async function expectWorkspaceRefusalPreserves(
   paths: readonly string[],
-  expectedError = "retained Aurotrone state",
+  expectedError = "retained Max state",
 ) {
   const before = await readFiles(paths);
   for (const dryRun of [true, false]) {
@@ -582,7 +582,7 @@ for (const kind of ["missing", "unreadable", "invalid-nested", "partial-chain"] 
             expect.stringContaining(
               dryRun
                 ? "Cannot verify retained configuration:"
-                : "Cannot safely remove Aurotrone state",
+                : "Cannot safely remove Max state",
             ),
           );
           expect(await readFiles(files)).toEqual(before);
@@ -625,7 +625,7 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       const state = await makeState();
       const storePath =
         layout === "agent-layout"
-          ? state.path("custom-agent", "agent", "aurotrone-agent.sqlite")
+          ? state.path("custom-agent", "agent", "max-agent.sqlite")
           : state.path("external-history", "sessions.sqlite");
       await fs.mkdir(path.dirname(storePath), { recursive: true });
       const fixture = await createSessionColdStorageFixture(storePath);
@@ -685,7 +685,7 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       expect(() => loadTranscriptEventsSync(fixture.scope)).toThrow(/cold storage/);
       const archiveBytes = await readFiles(archiveFiles);
       const coldDirectory = resolveSessionColdArchiveDirectory(storePath);
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(storePath, "main");
       let workspace = coldDirectory;
       let configuredStore = storePath;
       if (layout === "database-link") {
@@ -699,9 +699,9 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       }
       if (layout === "database-link" || layout === "agent-layout") {
         // Configured paths alone must reveal these cold directories.
-        unregisterAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+        unregisterMaxAgentDatabase({ agentId: "main", path: storePath, env: state.env });
         expect(
-          (await inspectAurotroneRegisteredAgentDatabases({ env: state.env })).some(
+          (await inspectMaxRegisteredAgentDatabases({ env: state.env })).some(
             (entry) => entry.path === storePath,
           ),
         ).toBe(false);
@@ -725,7 +725,7 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       expect(await readFiles(archiveFiles)).toEqual(archiveBytes);
       await restoreSessionColdTranscript(fixture.scope);
       expect(loadTranscriptEventsSync(fixture.scope)).toEqual(original);
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(storePath, "main");
 
       const sibling = path.join(path.dirname(coldDirectory), "unrelated-workspace");
       await fs.mkdir(sibling);
@@ -733,9 +733,9 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       config.agents.entries.main.workspace = sibling;
       await state.writeConfig(config);
       if (layout === "agent-layout") {
-        unregisterAurotroneAgentDatabase({ agentId: "main", path: storePath, env: state.env });
+        unregisterMaxAgentDatabase({ agentId: "main", path: storePath, env: state.env });
         expect(
-          (await inspectAurotroneRegisteredAgentDatabases({ env: state.env })).some(
+          (await inspectMaxRegisteredAgentDatabases({ env: state.env })).some(
             (entry) => entry.path === storePath,
           ),
         ).toBe(false);
@@ -745,7 +745,7 @@ for (const layout of ["configured", "database-link", "agent-layout", "cold-link"
       await expect(fs.lstat(sibling)).rejects.toMatchObject({ code: "ENOENT" });
       expect(await readFiles(archiveFiles)).toEqual(archiveBytes);
       expect(loadTranscriptEventsSync(fixture.scope)).toEqual(original);
-      await closeAurotroneAgentDatabaseByPathAsync(storePath, "main");
+      await closeMaxAgentDatabaseByPathAsync(storePath, "main");
     },
   );
 }
@@ -877,7 +877,7 @@ it.for(["json", "singleValue"] as const)(
     await fs.mkdir(workspace);
     await fs.mkdir(home);
     await fs.writeFile(credential, "unused provider bytes");
-    await withEnvAsync({ HOME: home, USERPROFILE: home, AUROTRONE_HOME: home }, async () => {
+    await withEnvAsync({ HOME: home, USERPROFILE: home, MAX_HOME: home }, async () => {
       await state.writeConfig({
         agents: { entries: { main: { workspace } } },
         secrets: {
@@ -916,11 +916,11 @@ it("refuses a home-relative provider shared by different Gateway and CLI homes",
   });
   expect(
     await withEnvAsync(
-      { HOME: workspace, USERPROFILE: workspace, AUROTRONE_HOME: workspace },
+      { HOME: workspace, USERPROFILE: workspace, MAX_HOME: workspace },
       async () => resolveUserPath("~/private.json"),
     ),
   ).toBe(credential);
-  await withEnvAsync({ HOME: cliHome, USERPROFILE: cliHome, AUROTRONE_HOME: cliHome }, async () => {
+  await withEnvAsync({ HOME: cliHome, USERPROFILE: cliHome, MAX_HOME: cliHome }, async () => {
     expect(resolveUserPath("~/private.json")).toBe(decoy);
     await expectWorkspaceRefusalPreserves(
       [state.configPath, credential, decoy],
@@ -946,7 +946,7 @@ it.for(["outside", "inside"] as const)(
     const identity = await fs.stat(credential, { bigint: true });
     expect(
       await withEnvAsync(
-        { HOME: gatewayHome, USERPROFILE: gatewayHome, AUROTRONE_HOME: gatewayHome },
+        { HOME: gatewayHome, USERPROFILE: gatewayHome, MAX_HOME: gatewayHome },
         async () => resolveUserPath("~/secrets.json"),
       ),
     ).toBe(credential);
@@ -962,7 +962,7 @@ it.for(["outside", "inside"] as const)(
       }),
     );
     await withEnvAsync(
-      { HOME: cliHome, USERPROFILE: cliHome, AUROTRONE_HOME: cliHome, CLEANUP_PIN_PROVIDER: "file" },
+      { HOME: cliHome, USERPROFILE: cliHome, MAX_HOME: cliHome, CLEANUP_PIN_PROVIDER: "file" },
       async () => {
         expect(resolveUserPath("~/secrets.json")).toBe(decoy);
         const original = await readCoreConfigSnapshot();
@@ -1373,7 +1373,7 @@ it.skipIf(process.platform === "win32")(
     };
     const entry = { sessionId: "unlistable-family-session", updatedAt: Date.now() };
     await replaceSessionEntry(session, entry);
-    await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+    await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
     const orphan = path.join(directory, "history.main.3.sqlite-wal");
     const target = path.join(workspace, "retained-wal");
     await fs.writeFile(target, "retained orphan sidecar");
@@ -1402,7 +1402,7 @@ it.skipIf(process.platform === "win32")(
       await fs.chmod(directory, mode);
     }
     expect(loadSessionEntry(session)).toMatchObject(entry);
-    await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+    await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
   },
 );
 
@@ -1491,12 +1491,12 @@ it("refuses a home-relative agent directory from a different cleanup home", asyn
     JSON.stringify({ agents: { entries: { main: { workspace, agentDir: "~/agent" } } } }),
   );
   await withEnvAsync(
-    { HOME: workspace, USERPROFILE: workspace, AUROTRONE_HOME: workspace },
+    { HOME: workspace, USERPROFILE: workspace, MAX_HOME: workspace },
     async () => {
       expect(resolveUserPath("~/agent")).toBe(agentDir);
     },
   );
-  await withEnvAsync({ HOME: cliHome, USERPROFILE: cliHome, AUROTRONE_HOME: cliHome }, async () => {
+  await withEnvAsync({ HOME: cliHome, USERPROFILE: cliHome, MAX_HOME: cliHome }, async () => {
     expect(resolveUserPath("~/agent")).not.toBe(agentDir);
     await expectWorkspaceRefusalPreserves(
       [state.configPath, retained],
@@ -1526,9 +1526,9 @@ it.skipIf(process.platform === "win32")(
 it("retains the layout-defined gateway.env even when cleanup HOME differs", async () => {
   const state = await makeState();
   const gatewayHome = state.path("gateway-home");
-  const stateDir = path.join(gatewayHome, ".aurotrone");
+  const stateDir = path.join(gatewayHome, ".max");
   const workspace = path.join(gatewayHome, ".config");
-  const gatewayEnv = path.join(workspace, "aurotrone", "gateway.env");
+  const gatewayEnv = path.join(workspace, "max", "gateway.env");
   const cliHome = state.path("cli-home");
   await fs.mkdir(path.dirname(gatewayEnv), { recursive: true });
   await fs.mkdir(stateDir);
@@ -1536,7 +1536,7 @@ it("retains the layout-defined gateway.env even when cleanup HOME differs", asyn
   await fs.writeFile(gatewayEnv, "SYNTHETIC_RETAINED=one\n");
   await state.writeConfig({ agents: { entries: { main: { workspace } } } });
   await withEnvAsync(
-    { HOME: cliHome, USERPROFILE: cliHome, AUROTRONE_HOME: cliHome, AUROTRONE_STATE_DIR: stateDir },
+    { HOME: cliHome, USERPROFILE: cliHome, MAX_HOME: cliHome, MAX_STATE_DIR: stateDir },
     async () => {
       await expectWorkspaceRefusalPreserves([state.configPath, gatewayEnv]);
     },
@@ -1568,7 +1568,7 @@ it("requires a pinned workspace path even when the current shell uses the same h
     state.configPath,
     JSON.stringify({ agents: { entries: { main: { workspace: "~/project" } } } }),
   );
-  await withEnvAsync({ HOME: home, USERPROFILE: home, AUROTRONE_HOME: home }, async () => {
+  await withEnvAsync({ HOME: home, USERPROFILE: home, MAX_HOME: home }, async () => {
     expect(resolveUserPath("~/project")).toBe(workspace);
     await expectWorkspaceRefusalPreserves(
       [state.configPath, marker],
@@ -1582,12 +1582,12 @@ it("requires a pinned workspace path even when the current shell uses the same h
   });
 });
 
-it("conservatively retains a potential legacy env file beside a custom .aurotrone state", async () => {
+it("conservatively retains a potential legacy env file beside a custom .max state", async () => {
   const state = await makeState();
   const layout = state.path("custom-layout");
-  const stateDir = path.join(layout, ".aurotrone");
+  const stateDir = path.join(layout, ".max");
   const workspace = path.join(layout, ".config");
-  const potentialEnv = path.join(workspace, "aurotrone", "gateway.env");
+  const potentialEnv = path.join(workspace, "max", "gateway.env");
   const currentHome = state.path("unrelated-home");
   await fs.mkdir(path.dirname(potentialEnv), { recursive: true });
   await fs.mkdir(stateDir);
@@ -1599,8 +1599,8 @@ it("conservatively retains a potential legacy env file beside a custom .aurotron
     {
       HOME: currentHome,
       USERPROFILE: currentHome,
-      AUROTRONE_HOME: currentHome,
-      AUROTRONE_STATE_DIR: stateDir,
+      MAX_HOME: currentHome,
+      MAX_STATE_DIR: stateDir,
     },
     async () => {
       await expectWorkspaceRefusalPreserves([state.configPath, potentialEnv]);
@@ -1625,7 +1625,7 @@ it("does not mask a session-family I/O error as a permission failure", async () 
   await expectWorkspaceRefusalPreserves([state.configPath, marker], error.message);
 });
 
-async function configureRetainedPlugin(state: AurotroneTestState, workspace: string) {
+async function configureRetainedPlugin(state: MaxTestState, workspace: string) {
   const plugin = await writeRetainedResourcePlugin(state, {
     scope: "state",
     relativePath: "retention-owner/data",
@@ -1637,7 +1637,7 @@ async function configureRetainedPlugin(state: AurotroneTestState, workspace: str
   return plugin;
 }
 
-async function linkRetainedPluginData(state: AurotroneTestState, retained: string) {
+async function linkRetainedPluginData(state: MaxTestState, retained: string) {
   const resource = state.statePath("retention-owner", "data");
   await fs.mkdir(path.dirname(resource));
   await fs.symlink(retained, resource);
@@ -1649,7 +1649,7 @@ async function linkRetainedPluginData(state: AurotroneTestState, retained: strin
 }
 
 async function writeRetainedResourcePlugin(
-  state: AurotroneTestState,
+  state: MaxTestState,
   resource: {
     scope: "state" | "agent";
     relativePath: string;
@@ -1659,7 +1659,7 @@ async function writeRetainedResourcePlugin(
   const plugin = state.path("resource-plugin");
   await fs.mkdir(plugin);
   await fs.writeFile(
-    path.join(plugin, "aurotrone.plugin.json"),
+    path.join(plugin, "max.plugin.json"),
     JSON.stringify({
       id: "retention-owner",
       configSchema: { type: "object", additionalProperties: false },
@@ -1686,7 +1686,7 @@ it.skipIf(process.platform === "win32").for([
   "retains $scope declarations from a $location plugin without its runtime",
   async ({ location, scope }) => {
     const { state, workspace } = await makeSelectedWorkspace({
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     });
     const shared = state.path("shared-workspace");
     await fs.mkdir(shared);
@@ -1707,7 +1707,7 @@ it.skipIf(process.platform === "win32").for([
       location === "workspace" || location === "shared"
         ? path.join(
             location === "workspace" ? workspace : shared,
-            ".aurotrone",
+            ".max",
             "extensions",
             "retention-owner",
           )
@@ -1723,8 +1723,8 @@ it.skipIf(process.platform === "win32").for([
     }
     const envOverrides =
       location === "bundled"
-        ? { AUROTRONE_BUNDLED_PLUGINS_DIR: bundle, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0" }
-        : { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+        ? { MAX_BUNDLED_PLUGINS_DIR: bundle, MAX_DISABLE_BUNDLED_PLUGINS: "0" }
+        : { MAX_DISABLE_BUNDLED_PLUGINS: "1" };
     const loadPath =
       location === "file" || location === "missing-file"
         ? path.join(plugin, "entry.ts")
@@ -1762,7 +1762,7 @@ it.skipIf(process.platform === "win32").for([
         await fs.writeFile(
           path.join(plugin, "package.json"),
           JSON.stringify({
-            aurotrone: { extensions: ["./entry.ts"], runtimeExtensions: ["./missing.js"] },
+            max: { extensions: ["./entry.ts"], runtimeExtensions: ["./missing.js"] },
           }),
         );
       }
@@ -1782,7 +1782,7 @@ it.skipIf(process.platform === "win32").for([
         relativePath: "retention-owner/data",
         disposition: "include",
       });
-      const files = [state.configPath, notes, retained, path.join(plugin, "aurotrone.plugin.json")];
+      const files = [state.configPath, notes, retained, path.join(plugin, "max.plugin.json")];
       await expectWorkspaceRefusalPreserves(files);
       expect(await fs.readlink(resource)).toBe(retained);
       // A declaration retains only its resource, not every sibling workspace.
@@ -1802,8 +1802,8 @@ it.skipIf(process.platform === "win32").for(["workspace", "tracked"] as const)(
   "uses fresh retained discovery with a persisted index and %s plugin",
   async (kind) => {
     const { state, workspace } = await makeSelectedWorkspace({
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-      AUROTRONE_DEV_SOURCE_ROOT: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "1",
+      MAX_DEV_SOURCE_ROOT: undefined,
     });
     const retained = path.join(workspace, "plugin-data");
     await fs.writeFile(retained, "retained plugin bytes");
@@ -1833,7 +1833,7 @@ it.skipIf(process.platform === "win32").for(["workspace", "tracked"] as const)(
       artifactPreservingReadOnly: true,
     });
     expect(persisted).not.toBeNull();
-    const database = resolveAurotroneStateSqlitePath(state.env);
+    const database = resolveMaxStateSqlitePath(state.env);
     await withPluginCache(createPluginCache(), async () => {
       const warm = resolvePluginMetadataSnapshot(options);
       expect(warm.registrySource).toBe("persisted");
@@ -1843,11 +1843,11 @@ it.skipIf(process.platform === "win32").for(["workspace", "tracked"] as const)(
           scope: "state",
           relativePath: "retention-owner/data",
         });
-        const destination = path.join(workspace, ".aurotrone", "extensions", "retention-owner");
+        const destination = path.join(workspace, ".max", "extensions", "retention-owner");
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await fs.rename(added, destination);
       }
-      await closeAurotroneStateDatabaseByPathAsync(database);
+      await closeMaxStateDatabaseByPathAsync(database);
       const before = await readFiles([database, state.configPath, retained]);
       const inventory = resolveRetainedPluginResources({ ...options, workspaceDirs: [workspace] });
       expect(inventory.resources).toContainEqual(
@@ -1878,7 +1878,7 @@ it.skipIf(process.platform === "win32").for(["implicit", "runtime"] as const)(
       return;
     }
     const { state, workspace } = await makeSelectedWorkspace(
-      kind === "runtime" ? { AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" } : undefined,
+      kind === "runtime" ? { MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1" } : undefined,
     );
     const retained = path.join(workspace, "plugin-data");
     await fs.writeFile(retained, "retained implicit plugin bytes");
@@ -1905,7 +1905,7 @@ it.skipIf(process.platform === "win32").for(["implicit", "runtime"] as const)(
       await fs.writeFile(
         path.join(installed, "package.json"),
         JSON.stringify({
-          aurotrone: { extensions: ["./entry.ts"], runtimeExtensions: ["./index.ts"] },
+          max: { extensions: ["./entry.ts"], runtimeExtensions: ["./index.ts"] },
         }),
       );
     }
@@ -1915,11 +1915,11 @@ it.skipIf(process.platform === "win32").for(["implicit", "runtime"] as const)(
     });
     const envOverrides =
       kind === "runtime"
-        ? { AUROTRONE_BUNDLED_PLUGINS_DIR: bundle, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0" }
+        ? { MAX_BUNDLED_PLUGINS_DIR: bundle, MAX_DISABLE_BUNDLED_PLUGINS: "0" }
         : {};
     const inspect = () =>
       withPluginCache(createPluginCache(), () =>
-        discoverAurotronePlugins({
+        discoverMaxPlugins({
           env: { ...state.env, ...envOverrides },
           workspaceDir: workspace,
           installRecords: {},
@@ -1994,7 +1994,7 @@ it.skipIf(process.platform === "win32")(
     const retained = path.join(workspace, "plugin-state");
     await fs.writeFile(retained, "shared plugin data");
     const { plugin, resource } = await linkRetainedPluginData(state, retained);
-    const discovered = path.join(shared, ".aurotrone", "extensions", "retention-owner");
+    const discovered = path.join(shared, ".max", "extensions", "retention-owner");
     await fs.mkdir(path.dirname(discovered), { recursive: true });
     await fs.rename(plugin, discovered);
     await state.writeConfig({
@@ -2008,7 +2008,7 @@ it.skipIf(process.platform === "win32")(
     await expectWorkspaceRefusalPreserves([
       state.configPath,
       retained,
-      path.join(discovered, "aurotrone.plugin.json"),
+      path.join(discovered, "max.plugin.json"),
     ]);
     expect(await fs.readlink(resource)).toBe(retained);
   },
@@ -2018,9 +2018,9 @@ it.runIf(process.platform === "win32")(
   "preserves mixed-case Windows environment lookups during retained plugin discovery",
   async () => {
     const { state, workspace } = await makeSelectedWorkspace({
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: "0",
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     });
     const retained = path.join(workspace, "plugin-state");
     await fs.writeFile(retained, "retained Windows plugin data");
@@ -2033,20 +2033,20 @@ it.runIf(process.platform === "win32")(
     const bundle = state.path("mixed-case-bundle");
     await fs.mkdir(bundle);
     await fs.rename(plugin, path.join(bundle, "retention-owner"));
-    const key = "Aurotrone_Bundled_Plugins_Dir";
+    const key = "Max_Bundled_Plugins_Dir";
     await withEnvAsync({ [key]: bundle }, async () => {
-      expect(process.env.AUROTRONE_BUNDLED_PLUGINS_DIR).toBe(bundle);
+      expect(process.env.MAX_BUNDLED_PLUGINS_DIR).toBe(bundle);
       await state.writeConfig({ agents: { entries: { main: { workspace } } } });
       const before = await readFiles([state.configPath, retained]);
       const runtime = quietRuntime();
       const preview = await resolveCleanupPlanForDryRun(runtime);
-      expect(preview.env?.AUROTRONE_BUNDLED_PLUGINS_DIR).toBe(bundle);
+      expect(preview.env?.MAX_BUNDLED_PLUGINS_DIR).toBe(bundle);
       expect(Object.keys(preview.env ?? {})).toContain(key);
 
       await expectWorkspaceRemovalRefused(runtime, true);
 
       expect(runtime.error).toHaveBeenCalledWith(
-        expect.stringContaining("retained Aurotrone state"),
+        expect.stringContaining("retained Max state"),
       );
       expect(await readFiles([state.configPath, retained])).toEqual(before);
       expect(process.env[key]).toBe(bundle);
@@ -2072,7 +2072,7 @@ it.skipIf(process.platform === "win32").for(["directory", "ancestor"] as const)(
     await fs.writeFile(notes, "selected workspace bytes");
     await fs.writeFile(retained, "retained plugin bytes");
     const { plugin, resource } = await linkRetainedPluginData(state, retained);
-    const extensions = path.join(shared, ".aurotrone", "extensions");
+    const extensions = path.join(shared, ".max", "extensions");
     await fs.mkdir(extensions, { recursive: true });
     await fs.rename(plugin, path.join(extensions, "retention-owner"));
     const writeConfig = (selected: string) =>
@@ -2128,9 +2128,9 @@ it.skipIf(process.platform === "win32")(
   "uses the private preview environment for retained plugin inventory",
   async () => {
     const { state, workspace } = await makeSelectedWorkspace({
-      AUROTRONE_BUNDLED_PLUGINS_DIR: undefined,
-      AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
-      AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
+      MAX_BUNDLED_PLUGINS_DIR: undefined,
+      MAX_DISABLE_BUNDLED_PLUGINS: undefined,
+      MAX_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
     });
     const retained = path.join(workspace, "plugin-state");
     await fs.writeFile(retained, "retained plugin bytes");
@@ -2141,22 +2141,22 @@ it.skipIf(process.platform === "win32")(
     await fs.rename(plugin, bundledPlugin);
     await state.writeConfig({
       env: {
-        vars: { AUROTRONE_BUNDLED_PLUGINS_DIR: bundle, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0" },
+        vars: { MAX_BUNDLED_PLUGINS_DIR: bundle, MAX_DISABLE_BUNDLED_PLUGINS: "0" },
       },
       agents: { entries: { main: { workspace } } },
       plugins: { enabled: false },
     });
-    const files = [state.configPath, retained, path.join(bundledPlugin, "aurotrone.plugin.json")];
+    const files = [state.configPath, retained, path.join(bundledPlugin, "max.plugin.json")];
     const before = await readFiles(files);
     const runtime = quietRuntime();
 
     await expectWorkspaceRemovalRefused(runtime, true);
 
-    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("retained Aurotrone state"));
+    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("retained Max state"));
     expect(await readFiles(files)).toEqual(before);
     expect(await fs.readlink(resource)).toBe(retained);
-    expect(process.env.AUROTRONE_BUNDLED_PLUGINS_DIR).toBeUndefined();
-    expect(process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS).toBeUndefined();
+    expect(process.env.MAX_BUNDLED_PLUGINS_DIR).toBeUndefined();
+    expect(process.env.MAX_DISABLE_BUNDLED_PLUGINS).toBeUndefined();
   },
 );
 
@@ -2174,7 +2174,7 @@ it.skipIf(process.platform === "win32")(
     await fs.mkdir(path.dirname(resource));
     await fs.writeFile(resource, "retained plugin bytes");
     const plugin = await configureRetainedPlugin(state, workspace);
-    const manifestPath = path.join(plugin, "aurotrone.plugin.json");
+    const manifestPath = path.join(plugin, "max.plugin.json");
     const mode = (await fs.stat(manifestPath)).mode & 0o777;
     const paths = [state.configPath, notes, resource];
     const before = await readFiles(paths);
@@ -2211,7 +2211,7 @@ it.skipIf(process.platform === "win32").for(["load", "workspace"] as const)(
     const retained = path.join(workspace, "plugin-state");
     await fs.writeFile(retained, "retained plugin bytes");
     const { plugin } = await linkRetainedPluginData(state, retained);
-    const gatewayPlugin = path.join(gatewayWorkspace, ".aurotrone", "extensions", "retention-owner");
+    const gatewayPlugin = path.join(gatewayWorkspace, ".max", "extensions", "retention-owner");
     await fs.mkdir(path.dirname(gatewayPlugin), { recursive: true });
     await fs.rename(plugin, gatewayPlugin);
     const decoy = state.path("empty-plugin-root");
@@ -2233,7 +2233,7 @@ it.skipIf(process.platform === "win32").for(["load", "workspace"] as const)(
       { CLEANUP_DISCOVERY_ROOT: selector === "workspace" ? workspace : decoy },
       async () => {
         await expectWorkspaceRefusalPreserves(
-          [state.configPath, retained, path.join(gatewayPlugin, "aurotrone.plugin.json")],
+          [state.configPath, retained, path.join(gatewayPlugin, "max.plugin.json")],
           selector === "workspace" ? "agents.entries.main.workspace" : "plugins.load.paths[0]",
         );
       },
@@ -2314,7 +2314,7 @@ it("removes regenerable plugin data without treating an unrelated invalid manife
   const invalid = state.path("invalid-plugin");
   await fs.mkdir(invalid);
   await fs.writeFile(
-    path.join(invalid, "aurotrone.plugin.json"),
+    path.join(invalid, "max.plugin.json"),
     JSON.stringify({
       id: "invalid-owner",
       configSchema: { type: "object" },
@@ -2430,17 +2430,17 @@ describe.each([
     { agentId: "constructor", warningPath: "agents.entries.constructor.workspace" },
     { agentId: "123", warningPath: undefined },
   ])("handles workspace warning $warningPath for $agentId", async ({ agentId, warningPath }) => {
-    const state = await makeState({ AUROTRONE_TEST_MISSING_WORKSPACE: undefined });
+    const state = await makeState({ MAX_TEST_MISSING_WORKSPACE: undefined });
     await state.writeConfig({
       ...(!warningPath
-        ? { env: { vars: { constructor: "${AUROTRONE_TEST_MISSING_WORKSPACE}" } } }
+        ? { env: { vars: { constructor: "${MAX_TEST_MISSING_WORKSPACE}" } } }
         : {}),
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
         entries: {
           [agentId]: {
-            workspace: warningPath ? "${AUROTRONE_TEST_MISSING_WORKSPACE}" : state.workspaceDir,
+            workspace: warningPath ? "${MAX_TEST_MISSING_WORKSPACE}" : state.workspaceDir,
           },
           main: { workspace: state.workspaceDir },
         },
@@ -2488,7 +2488,7 @@ it.each([
       // Keep native parent/child lock semantics while excluding the host's installed app.
       const removePath = cleanupUtils.removePath;
       vi.spyOn(cleanupUtils, "removePath").mockImplementation((target, runtime, options) =>
-        target === "/Applications/Aurotrone.app"
+        target === "/Applications/Max.app"
           ? Promise.resolve({ ok: true })
           : removePath(target, runtime, options),
       );
@@ -2501,14 +2501,14 @@ it.each([
     const markerPath = await state.writeText("keep.txt", "preserved");
     await fs.mkdir(path.dirname(workspacePath), { recursive: true });
     await fs.writeFile(workspacePath, Buffer.from([0, 1, 2, 3, 255]));
-    const cachePath = await state.writeText("completions/aurotrone.bash", "# cached completion\n");
+    const cachePath = await state.writeText("completions/max.bash", "# cached completion\n");
     const profilePath = path.join(state.home, ".bashrc");
     const retainedProfile = '# User settings\r\nexport PATH="$HOME/.local/bin:$PATH"\n';
-    const completionHook = `# Aurotrone Completion\nsource "${cachePath}"\n`;
+    const completionHook = `# Max Completion\nsource "${cachePath}"\n`;
     await fs.mkdir(state.home, { recursive: true });
     await fs.writeFile(profilePath, completionHook + retainedProfile);
 
-    const databasePath = state.statePath("state", "aurotrone.sqlite");
+    const databasePath = state.statePath("state", "max.sqlite");
     await fs.mkdir(path.dirname(databasePath), { recursive: true });
     const owner = await startLiveStateOwner(state);
     const livePaths = [databasePath, `${databasePath}-wal`, `${databasePath}-shm`];
@@ -2616,15 +2616,15 @@ it.each([
   const storePath =
     layout === "registered-external" || layout === "configured-session"
       ? path.join(workspace, "sessions.sqlite")
-      : path.join(state.agentDir(), "aurotrone-agent.sqlite");
+      : path.join(state.agentDir(), "max-agent.sqlite");
   const agentId = layout === "registered-external" ? "retired" : "main";
   const session = { agentId, sessionKey: `agent:${agentId}:retained`, storePath };
   const entry = { sessionId: "retained-session", updatedAt: Date.now() };
   await fs.mkdir(workspace, { recursive: true });
   await replaceSessionEntry(session, entry);
-  await closeAurotroneAgentDatabaseByPathAsync(storePath, agentId);
+  await closeMaxAgentDatabaseByPathAsync(storePath, agentId);
   if (layout === "registered-external") {
-    registerAurotroneAgentDatabase({ agentId, path: storePath, env: state.env, schemaVersion: 1 });
+    registerMaxAgentDatabase({ agentId, path: storePath, env: state.env, schemaVersion: 1 });
   }
   await state.writeConfig({
     agents: { entries: { main: { workspace } } },
@@ -2637,10 +2637,10 @@ it.each([
   for (const dryRun of [true, false]) {
     const runtime = quietRuntime();
     await expectWorkspaceRemovalRefused(runtime, dryRun);
-    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("retained Aurotrone state"));
+    expect(runtime.error).toHaveBeenCalledWith(expect.stringContaining("retained Max state"));
     expect(await readFiles(files)).toEqual(before);
     expect(loadSessionEntry(session)).toMatchObject(entry);
-    await closeAurotroneAgentDatabaseByPathAsync(storePath, agentId);
+    await closeMaxAgentDatabaseByPathAsync(storePath, agentId);
   }
 });
 
@@ -2678,7 +2678,7 @@ it.skipIf(process.platform === "win32").for(["file", "link"] as const)(
         expect(await fs.readFile(state.configPath)).toEqual(config);
         expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(true);
         expect(loadSessionEntry(session)).toMatchObject(entry);
-        await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+        await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
         if (dryRun) {
           await expect(fs.readFile(marker, "utf8")).resolves.toBe("Selected workspace contents");
         } else {
@@ -2718,7 +2718,7 @@ it.skipIf(process.platform === "win32").for(["parent", "link", "target", "pivot"
         const runtime = quietRuntime();
         await expectWorkspaceRemovalRefused(runtime, dryRun);
         expect(runtime.error).toHaveBeenCalledWith(
-          expect.stringMatching(/Cannot verify|retained Aurotrone state/),
+          expect.stringMatching(/Cannot verify|retained Max state/),
         );
         expect(await fs.readFile(state.configPath)).toEqual(before);
         expect(await fs.readFile(target)).toEqual(before);
@@ -2800,7 +2800,7 @@ it.for(["include", "include-link", "relative-link", "absolute-link"] as const)(
         const runtime = quietRuntime();
         await expectWorkspaceRemovalRefused(runtime, dryRun);
         expect(runtime.error).toHaveBeenCalledWith(
-          expect.stringContaining("retained Aurotrone state"),
+          expect.stringContaining("retained Max state"),
         );
         expect(await readFiles([state.configPath, sourcePath, marker])).toEqual(before);
         expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(true);
@@ -2852,26 +2852,26 @@ it.for(["link", "ancestor"] as const)(
     const marker = path.join(project, "MEMORY.md");
     await fs.writeFile(marker, "retained project notes");
     await state.writeConfig({ agents: { entries: { main: { workspace: selected } } } });
-    const source = path.join(target, "aurotrone.json");
+    const source = path.join(target, "max.json");
     await fs.rename(state.configPath, source);
-    const activeConfig = path.join(link, "aurotrone.json");
+    const activeConfig = path.join(link, "max.json");
     const { session, entry } = await seedClosedSession(
       state,
       "agent:main:case-retained",
       "case-retained-session",
     );
     const before = await readFiles([activeConfig, source, marker]);
-    await withEnvAsync({ AUROTRONE_CONFIG_PATH: activeConfig }, async () => {
+    await withEnvAsync({ MAX_CONFIG_PATH: activeConfig }, async () => {
       for (const dryRun of [true, false]) {
         const runtime = quietRuntime();
         await expectWorkspaceRemovalRefused(runtime, dryRun);
         expect(runtime.error).toHaveBeenCalledWith(
-          expect.stringContaining("retained Aurotrone state"),
+          expect.stringContaining("retained Max state"),
         );
         expect(await readFiles([activeConfig, source, marker])).toEqual(before);
         expect((await readConfigFileSnapshot({ observe: false })).valid).toBe(true);
         expect(loadSessionEntry(session)).toMatchObject(entry);
-        await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
+        await closeMaxAgentDatabaseByPathAsync(session.storePath, session.agentId);
       }
     });
   },
@@ -2907,11 +2907,11 @@ it("unlinks a distinct case-sensitive configuration alias without removing the r
   }
   await fs.symlink(target, selected, "dir");
   await state.writeConfig({ agents: { entries: { main: { workspace: selected } } } });
-  const source = path.join(target, "aurotrone.json");
+  const source = path.join(target, "max.json");
   await fs.rename(state.configPath, source);
-  const activeConfig = path.join(link, "aurotrone.json");
+  const activeConfig = path.join(link, "max.json");
   const before = await readFiles([activeConfig, source]);
-  await withEnvAsync({ AUROTRONE_CONFIG_PATH: activeConfig }, async () => {
+  await withEnvAsync({ MAX_CONFIG_PATH: activeConfig }, async () => {
     await uninstallWorkspaces();
     await expect(fs.lstat(selected)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await readFiles([activeConfig, source])).toEqual(before);
@@ -3025,7 +3025,7 @@ it.runIf(process.platform !== "win32").each(["requested", "canonical"] as const)
     await writeWorkspacePair(state, other, spelling === "requested" ? requested : home);
     const config = await fs.readFile(state.configPath);
 
-    await withEnvAsync({ AUROTRONE_HOME: requested }, async () => {
+    await withEnvAsync({ MAX_HOME: requested }, async () => {
       for (const dryRun of [true, false]) {
         await expect(uninstallWorkspaces(dryRun)).rejects.toThrow("unsafe workspace path");
         expect(await fs.readFile(path.join(home, "MEMORY.md"), "utf8")).toBe("keep home");
@@ -3046,14 +3046,14 @@ it("uses explicit retained state for legacy-only cleanup when ambient state diff
   const otherClaims = [otherClaim, `${otherClaim}.doctor-importing`];
   for (const claim of otherClaims) {
     await fs.mkdir(path.dirname(claim), { recursive: true });
-    await fs.writeFile(claim, "aurotrone-workspace-attestation:v1\n");
+    await fs.writeFile(claim, "max-workspace-attestation:v1\n");
   }
   await state.writeConfig({ agents: { entries: { main: { workspace } } } });
   const { env: previewEnv, ...retainedState } = await resolveCleanupPlanForDryRun(quietRuntime());
-  expect(previewEnv?.AUROTRONE_STATE_DIR).toBe(state.stateDir);
+  expect(previewEnv?.MAX_STATE_DIR).toBe(state.stateDir);
   const before = await readFiles([...ownedClaims, ...otherClaims]);
 
-  await withEnvAsync({ AUROTRONE_STATE_DIR: otherState }, async () => {
+  await withEnvAsync({ MAX_STATE_DIR: otherState }, async () => {
     for (const dryRun of [true, false]) {
       expect(
         await cleanupUtils.removeWorkspaceDirs(retainedState.workspaceDirs, quietRuntime(), {
@@ -3072,7 +3072,7 @@ it("uses explicit retained state for legacy-only cleanup when ambient state diff
     await expect(fs.lstat(claim)).rejects.toMatchObject({ code: "ENOENT" });
   }
   for (const claim of otherClaims) {
-    expect(await fs.readFile(claim, "utf8")).toBe("aurotrone-workspace-attestation:v1\n");
+    expect(await fs.readFile(claim, "utf8")).toBe("max-workspace-attestation:v1\n");
   }
 });
 
@@ -3108,7 +3108,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
     const historicalClaims = [historical, `${historical}.doctor-importing`];
     for (const claim of [...localClaims, ...historicalClaims]) {
       await fs.mkdir(path.dirname(claim), { recursive: true });
-      await fs.writeFile(claim, "aurotrone-workspace-attestation:v1\n");
+      await fs.writeFile(claim, "max-workspace-attestation:v1\n");
     }
     await state.writeConfig({
       agents: {
@@ -3132,7 +3132,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
       if (selected) {
         await expect(fs.lstat(claim)).rejects.toMatchObject({ code: "ENOENT" });
       } else {
-        expect(await fs.readFile(claim, "utf8")).toBe("aurotrone-workspace-attestation:v1\n");
+        expect(await fs.readFile(claim, "utf8")).toBe("max-workspace-attestation:v1\n");
       }
     }
     expect((await listWorkspaceStateAliases()).some((entry) => entry.workspacePath === alias)).toBe(
@@ -3180,7 +3180,7 @@ it.runIf(process.platform !== "win32").for([
         : []),
     ];
     for (const claim of canonicalClaims) {
-      await fs.writeFile(claim, "aurotrone-workspace-attestation:v1\n");
+      await fs.writeFile(claim, "max-workspace-attestation:v1\n");
     }
     const lexicalClaims = markers.filter((candidate) => !candidate.startsWith(parent));
     const retained = await readFiles(canonicalClaims);
@@ -3237,7 +3237,7 @@ it.runIf(process.platform !== "win32")(
 
     expect((await fs.lstat(loop)).isSymbolicLink()).toBe(true);
     expect(await fs.readFile(`${loop}.doctor-importing`, "utf8")).toBe(
-      "aurotrone-workspace-attestation:v1\n",
+      "max-workspace-attestation:v1\n",
     );
     for (const claim of markers.filter((candidate) => !candidate.startsWith(parent))) {
       await expect(fs.lstat(claim)).rejects.toMatchObject({ code: "ENOENT" });
@@ -3271,7 +3271,7 @@ it.runIf(process.platform !== "win32").for([
     const before = await readWorkspaceStateSnapshot(finalTarget, { readOnly: true });
     const markers = await writeAliasLegacyMarkers(state, alias);
     const finalClaim = `${finalTarget}.attested`;
-    await fs.writeFile(finalClaim, "aurotrone-workspace-attestation:v1\n");
+    await fs.writeFile(finalClaim, "max-workspace-attestation:v1\n");
     await writeWorkspacePair(state, leafFirst ? alias : parent, leafFirst ? parent : alias);
     const rm = fs.rm;
     const removal = vi.spyOn(fs, "rm").mockImplementation(async (entry, options) => {
@@ -3295,7 +3295,7 @@ it.runIf(process.platform !== "win32").for([
       const physical = claim.startsWith(parent) ? `${child}${claim.slice(alias.length)}` : claim;
       await expect(fs.lstat(physical)).rejects.toMatchObject({ code: "ENOENT" });
     }
-    expect(await fs.readFile(finalClaim, "utf8")).toBe("aurotrone-workspace-attestation:v1\n");
+    expect(await fs.readFile(finalClaim, "utf8")).toBe("max-workspace-attestation:v1\n");
     expect(await readWorkspaceStateSnapshot(finalTarget, { readOnly: true })).toEqual(before);
   },
 );
@@ -3411,7 +3411,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
     const before = await readWorkspaceStateSnapshot(target, { readOnly: true });
     const markers = await writeAliasLegacyMarkers(state, alias);
     const targetMarker = `${target}.attested`;
-    await fs.writeFile(targetMarker, "aurotrone-workspace-attestation:v1\n");
+    await fs.writeFile(targetMarker, "max-workspace-attestation:v1\n");
     await writeWorkspacePair(state, linkFirst ? alias : target, linkFirst ? target : alias);
     const rm = fs.rm;
     const removal = vi.spyOn(fs, "rm").mockImplementation(async (entry, options) => {
@@ -3430,7 +3430,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
     for (const marker of markers) {
       await expect(fs.lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     }
-    expect(await fs.readFile(targetMarker, "utf8")).toBe("aurotrone-workspace-attestation:v1\n");
+    expect(await fs.readFile(targetMarker, "utf8")).toBe("max-workspace-attestation:v1\n");
     expect(await readWorkspaceStateSnapshot(target, { readOnly: true })).toEqual(before);
     await fs.mkdir(alias);
     await expectAliasCanBeReseeded(alias);
@@ -3537,8 +3537,8 @@ it.runIf(process.platform !== "win32")(
     expect(markers).toHaveLength(2);
     for (const marker of markers) {
       await fs.mkdir(path.dirname(marker), { recursive: true });
-      await fs.writeFile(marker, "aurotrone-workspace-attestation:v1\n");
-      await fs.writeFile(`${marker}.doctor-importing`, "aurotrone-workspace-attestation:v1\n");
+      await fs.writeFile(marker, "max-workspace-attestation:v1\n");
+      await fs.writeFile(`${marker}.doctor-importing`, "max-workspace-attestation:v1\n");
     }
     await expect(assertNoUnmigratedWorkspaceState({ workspaceDir: workspace })).rejects.toThrow();
     await uninstallWorkspaces();
@@ -3631,7 +3631,7 @@ it.runIf(process.platform !== "win32").each([false, true])(
     const sibling = `${child}.attested`;
     const claim = `${sibling}.doctor-importing`;
     for (const marker of [sibling, claim]) {
-      await fs.writeFile(marker, "aurotrone-workspace-attestation:v1\n");
+      await fs.writeFile(marker, "max-workspace-attestation:v1\n");
     }
     await uninstallWorkspaces();
     for (const removed of [selectedContainer, child, sibling, claim]) {
@@ -3729,7 +3729,7 @@ it.runIf(process.platform !== "win32")(
   async () => {
     const state = await makeState();
     const workspace = state.path("real-workspace");
-    const extensions = path.join(workspace, ".aurotrone", "extensions");
+    const extensions = path.join(workspace, ".max", "extensions");
     await fs.mkdir(path.dirname(extensions), { recursive: true });
     await fs.symlink(extensions, extensions, "dir");
     const notes = path.join(workspace, "MEMORY.md");
@@ -3772,7 +3772,7 @@ it("preserves a live unmanaged Gateway workspace when uninstall selects service 
   await fs.mkdir(state.workspaceDir, { recursive: true });
   const marker = path.join(state.workspaceDir, "project.txt");
   await fs.writeFile(marker, "user data");
-  openAurotroneStateDatabase({ env: state.env });
+  openMaxStateDatabase({ env: state.env });
   const owner = await startLiveStateOwner(state);
   const runtime = quietRuntime();
   const uninstall = () =>
@@ -3813,8 +3813,8 @@ describe.each(["missing", "valid-main-only", "dangling-link"] as const)(
         );
       }
       const bytes = await readFiles(files);
-      openAurotroneStateDatabase({ env: state.env });
-      const databasePath = state.statePath("state", "aurotrone.sqlite");
+      openMaxStateDatabase({ env: state.env });
+      const databasePath = state.statePath("state", "max.sqlite");
       await expect(fs.access(databasePath)).resolves.toBeUndefined();
       const runtime = quietRuntime();
       const uninstall = (options: { dryRun?: boolean; workspace?: boolean } = {}) =>
@@ -3878,14 +3878,14 @@ it.each(["state root", "workspace ancestor"] as const)(
     await fs.mkdir(workspace, { recursive: true });
     await fs.writeFile(notes, "Retained workspace notes");
     await fs.writeFile(selected, "Selected credentials");
-    state.envVars.AUROTRONE_OAUTH_DIR = credentials;
+    state.envVars.MAX_OAUTH_DIR = credentials;
     state.applyEnv();
     await state.writeConfig({
       agents: { ownership: "explicit", entries: { main: { workspace } } },
     });
-    expect(process.env.AUROTRONE_OAUTH_DIR).toBe(credentials);
-    openAurotroneStateDatabase({ env: state.env });
-    const database = state.statePath("state", "aurotrone.sqlite");
+    expect(process.env.MAX_OAUTH_DIR).toBe(credentials);
+    openMaxStateDatabase({ env: state.env });
+    const database = state.statePath("state", "max.sqlite");
     const runtime = quietRuntime();
     const uninstall = (dryRun = false) =>
       uninstallCommand(runtime, { state: true, yes: true, nonInteractive: true, dryRun });
@@ -3905,7 +3905,7 @@ it.each(["state root", "workspace ancestor"] as const)(
 );
 
 it("preserves case-equivalent default workspace names through a roster-loss retry", async (context) => {
-  const state = await makeState({ AUROTRONE_WORKSPACE_DIR: undefined, AUROTRONE_PROFILE: undefined });
+  const state = await makeState({ MAX_WORKSPACE_DIR: undefined, MAX_PROFILE: undefined });
   const directories = [state.statePath("Workspace"), state.statePath("Workspace-support")];
   for (const directory of directories) {
     await fs.rm(path.join(path.dirname(directory), path.basename(directory).toLowerCase()), {
@@ -3993,7 +3993,7 @@ it.for(["directory", "regular file"] as const)(
     const contentPath = kind === "directory" ? path.join(markerPath, "MEMORY.md") : markerPath;
     await fs.mkdir(path.dirname(contentPath), { recursive: true });
     await fs.writeFile(contentPath, "User workspace content");
-    openAurotroneStateDatabase({ env: state.env });
+    openMaxStateDatabase({ env: state.env });
     const runtime = quietRuntime();
     const uninstall = (options: { dryRun?: boolean; workspace?: boolean } = {}) =>
       uninstallCommand(runtime, { state: true, yes: true, nonInteractive: true, ...options });
@@ -4030,7 +4030,7 @@ it.for(["file", "symlink"] as const)(
   "removes selected config %s inside a preserved workspace",
   async (kind, context) => {
     const state = await makeDefaultWorkspaceState();
-    const selectedConfig = state.statePath("workspace-settings", "aurotrone.json");
+    const selectedConfig = state.statePath("workspace-settings", "max.json");
     const notes = state.statePath("workspace-settings", "MEMORY.md");
     const externalConfig = state.path("external-config.json");
     const config = JSON.stringify({ agents: { ownership: "explicit", entries: { main: {} } } });
@@ -4051,8 +4051,8 @@ it.for(["file", "symlink"] as const)(
     }
     await fs.writeFile(notes, "Retained settings workspace notes");
     await fs.unlink(state.configPath);
-    state.envVars.AUROTRONE_CONFIG_PATH = selectedConfig;
-    state.env.AUROTRONE_CONFIG_PATH = selectedConfig;
+    state.envVars.MAX_CONFIG_PATH = selectedConfig;
+    state.env.MAX_CONFIG_PATH = selectedConfig;
     state.applyEnv();
     const runtime = quietRuntime();
     const uninstall = (dryRun = false) =>
@@ -4065,7 +4065,7 @@ it.for(["file", "symlink"] as const)(
         .mocked(runtime.log)
         .mock.calls.map(([message]) => message)
         .join("\n"),
-    ).toContain("workspace-settings/aurotrone.json".split("/").join(path.sep));
+    ).toContain("workspace-settings/max.json".split("/").join(path.sep));
     await expect(uninstall()).resolves.toBeUndefined();
     await expect(fs.lstat(selectedConfig)).rejects.toMatchObject({ code: "ENOENT" });
     await expect(fs.readFile(notes, "utf8")).resolves.toBe("Retained settings workspace notes");
@@ -4099,8 +4099,8 @@ it.for([
         context.skip();
         return;
       }
-      state.envVars.AUROTRONE_STATE_DIR = requestedStateDir;
-      state.env.AUROTRONE_STATE_DIR = requestedStateDir;
+      state.envVars.MAX_STATE_DIR = requestedStateDir;
+      state.env.MAX_STATE_DIR = requestedStateDir;
       state.applyEnv();
     }
     const workspace = path.join(requestedStateDir, "workspace-support");
@@ -4118,7 +4118,7 @@ it.for([
       await state.writeConfig({ agents: { ownership: "explicit", entries: { main: {} } } });
     }
     const sources = resolveLegacyWorkspaceSourcePaths(workspace, {
-      env: { ...state.env, AUROTRONE_STATE_DIR: state.stateDir },
+      env: { ...state.env, MAX_STATE_DIR: state.stateDir },
       homedir: () => state.home,
     });
     const claims = sources.stateDirAttestationPaths
@@ -4221,8 +4221,8 @@ it.skipIf(process.platform !== "linux")(
   "uninstalls state and workspace with no manager or installed service",
   async () => {
     mockSystemAccountHome();
-    const state = await createAurotroneTestState({
-      prefix: "aurotrone-managerless-uninstall-",
+    const state = await createMaxTestState({
+      prefix: "max-managerless-uninstall-",
       layout: "home",
       scenario: "minimal",
       applyEnv: true,
@@ -4231,7 +4231,7 @@ it.skipIf(process.platform !== "linux")(
         DBUS_SYSTEM_BUS_ADDRESS: undefined,
         SYSTEMD_UNIT_PATH: undefined,
         SUDO_USER: undefined,
-        AUROTRONE_SERVICE_MARKER: undefined,
+        MAX_SERVICE_MARKER: undefined,
       },
     });
     testStates.add(state);
